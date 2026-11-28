@@ -48,11 +48,6 @@
 .quest-connector { position: absolute; z-index: -1; top: 46px; left: calc(50% + var(--step-offset) * var(--quest-swing)); width: max(2px, calc(var(--step-dx, 1) * var(--quest-swing))); height: calc(100% + var(--tr-vao) + var(--tr-extra, 0px)); transform: scaleX(var(--step-direction)); transform-origin: left; pointer-events: none; overflow: visible; }
 /* A linha da etapa ocupa a largura do mapa; o nó e o rótulo são posicionados dentro dela (ver trilha.css). */
 .quest-step { display: grid; justify-items: center; align-content: start; position: relative; inline-size: 100%; padding: 92px 0 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; scroll-margin-block: 120px; }
-.quest-finish-line { display: flex; align-items: center; gap: 16px; padding: 20px 0; border-top: 1px solid var(--ds-fio); margin-top: 40px; }
-.quest-finish-line>span { color: var(--quest-gold); }
-.quest-finish-line>div { flex: 1; }
-.quest-finish-line strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); }
-.quest-finish-line p { font-size: var(--ds-text-small); color: var(--quest-muted); line-height: 1.6; margin-top: 6px; overflow-wrap: anywhere; }
 .quest-origin { font-size: var(--ds-text-small); margin-top: 16px; }
 .quest-append { border-top: 1px solid var(--ds-fio); padding-top: 14px; }
 .quest-append>summary { display: flex; align-items: center; gap: 8px; cursor: pointer; min-height: 48px; color: rgb(var(--el-gold) / .8); }
@@ -188,8 +183,6 @@
 /* Vocabulary and task-first entry, aligned with the existing domain. */
 /* Guia: .ds-grupo[data-tom=guia] com .ds-linha navegaveis (o chevron aponta para a direita). */
 .activity-guide { margin-bottom: 20px; }
-.activity-guide nav { display: grid; gap: 0; padding-bottom: 8px; }
-.activity-guide nav a > span { display: grid; gap: 4px; min-width: 0; }
 .activity-guide strong { font-size: var(--ds-text-small); font-weight: 500; color: rgb(var(--el-text)); }
 .activity-guide small { font-size: var(--ds-text-micro); line-height: 1.5; color: rgb(var(--el-muted)); }
 :is(.activity-guide,.quest-chapter) .ds-linha-chevron { transform: rotate(-90deg); }

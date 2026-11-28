@@ -5,7 +5,7 @@ import { CartaDeRitual } from '@/components/rituals/CartaDeRitual';
 import { CenaRituais } from '@/components/rituals/CenaRituais';
 import { BuscaRituais } from '@/components/rituals/BuscaRituais';
 import { AlternadorRituais } from '@/components/rituals/AlternadorRituais';
-import { EstadoVazioRitual } from '@/components/rituals/EstadoVazioRitual';
+import { EstadoVazioRitual, type SugestaoDeRitual } from '@/components/rituals/EstadoVazioRitual';
 import { CelebracaoRitual } from '@/components/rituals/CelebracaoRitual';
 import { Contagem } from '@/components/motion/Contagem';
 import '@/components/rituals/rituals.css';
@@ -732,7 +732,7 @@ export const Rituais: React.FC = () => {
                 ))}
               </div>
             ) : (
-              <EmptyState type="pending" filtered={!!searchQuery || !!filterElement} onClear={() => { setSearchQuery(''); setFilterElement(null); }} onCreate={() => { setQuickElement(filterElement ?? 'terra'); setShowQuickCreate(true); }} />
+              <EmptyState type="pending" filtered={!!searchQuery || !!filterElement} onClear={() => { setSearchQuery(''); setFilterElement(null); }} elemento={filterElement} onCreate={sugestao => { setQuickElement(sugestao?.elemento ?? filterElement ?? 'terra'); if (sugestao) { setQuickCreateName(sugestao.texto); setQuickAreaId(null); } setShowQuickCreate(true); }} />
             )}
           </AnimatePresence>
 
@@ -783,7 +783,7 @@ export const Rituais: React.FC = () => {
                 ))}
               </div>
             ) : (
-              <EmptyState type="completed" filtered={!!searchQuery || !!filterElement} onClear={() => { setSearchQuery(''); setFilterElement(null); }} />
+              <EmptyState type="completed" filtered={!!searchQuery || !!filterElement} onClear={() => { setSearchQuery(''); setFilterElement(null); }} elemento={filterElement} />
             )}
           </AnimatePresence>
         </TabsContent>
@@ -1268,11 +1268,12 @@ interface EmptyStateProps {
   type: 'pending' | 'completed';
   filtered?: boolean;
   onClear?: () => void;
-  onCreate?: () => void;
+  elemento?: ElementId | null;
+  onCreate?: (sugestao?: SugestaoDeRitual) => void;
 }
 
-const EmptyState: React.FC<EmptyStateProps> = ({ type, onCreate, filtered, onClear }) => (
-  <EstadoVazioRitual tipo={type} filtrado={filtered} aoLimpar={onClear} aoCriar={onCreate} />
+const EmptyState: React.FC<EmptyStateProps> = ({ type, onCreate, filtered, onClear, elemento }) => (
+  <EstadoVazioRitual tipo={type} filtrado={filtered} elemento={elemento} aoLimpar={onClear} aoCriar={onCreate} />
 );
 
 /** Explicit selection, independent of optional life-area categorization. */

@@ -203,16 +203,26 @@
   position: relative;
   display: block;
   color: var(--elem-acento);
-  animation: cq-flutuar calc(var(--ds-duration-conjure) * 5) ease-in-out calc(var(--ordem) * var(--ds-duration-reveal) * -1) infinite alternate;
 }
 .cq-vazio-runa:is(:nth-child(2), :nth-child(3)) { margin-bottom: 12px; }
 .cq-vazio-runa::before { content: ''; position: absolute; inset: -8px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--elem-aura) 30%, transparent), transparent 68%); }
 .cq-vazio-runa > svg { position: relative; filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--elem-aura) 40%, transparent)); }
+/* the sleeping chain: three diamonds in a diagonal, a brass thread, the four-colour ring in the first; one entrance, no float */
+.cq-corrente { position: relative; display: block; inline-size: 148px; block-size: 104px; margin-bottom: 4px; }
+.cq-corrente::before { content: ''; position: absolute; inset-inline-start: 20px; inset-block-start: 20px; inline-size: 108px; block-size: 64px; background: linear-gradient(to top right, transparent calc(50% - 1px), color-mix(in srgb, var(--mat-latao) 55%, transparent) calc(50% - 1px), color-mix(in srgb, var(--mat-latao) 55%, transparent) calc(50% + 1px), transparent calc(50% + 1px)); }
+.cq-corrente-no { position: absolute; display: grid; place-items: center; inline-size: 40px; block-size: 40px; inset-inline-start: calc(var(--ordem) * 54px); inset-block-start: calc(var(--ordem) * 32px); animation: cq-corrente-chega var(--ds-duration-settle) var(--ds-ease-conjure) calc(var(--ordem) * var(--ds-stagger)) backwards; }
+.cq-corrente-no > i { position: relative; display: grid; place-items: center; inline-size: 28px; block-size: 28px; box-sizing: border-box; border: 1.5px solid color-mix(in srgb, var(--mat-latao) 60%, transparent); background: rgb(var(--el-canvas)); transform: rotate(45deg); }
+.cq-corrente-no:first-child > i { border-color: var(--mat-latao); }
+.cq-corrente-anel { inline-size: 14px; block-size: 14px; border-radius: 50%; transform: rotate(-45deg); background: conic-gradient(var(--element-terra), var(--element-fogo), var(--element-agua), var(--element-ar), var(--element-terra)); -webkit-mask: radial-gradient(circle, transparent 3px, #000 3.5px); mask: radial-gradient(circle, transparent 3px, #000 3.5px); }
+@keyframes cq-corrente-chega { from { opacity: 0; transform: translateY(8px); } }
+.cq-vazio[data-compacto] .cq-corrente { inline-size: 96px; block-size: 28px; }
+.cq-vazio[data-compacto] .cq-corrente::before { inset-inline-start: 14px; inset-block-start: 13px; inline-size: 68px; block-size: 2px; background: color-mix(in srgb, var(--mat-latao) 45%, transparent); }
+.cq-vazio[data-compacto] .cq-corrente-no { inline-size: 24px; block-size: 24px; inset-inline-start: calc(var(--ordem) * 36px); inset-block-start: 2px; }
+.cq-vazio[data-compacto] .cq-corrente-no > i { inline-size: 16px; block-size: 16px; }
 .cq-vazio[data-compacto] .cq-vazio-runas { margin-bottom: 0; }
 .cq-vazio[data-compacto] .cq-vazio-runa { opacity: .7; }
 .cq-vazio h3 { text-wrap: balance; }
 .cq-vazio .ds-botao { margin-top: 4px; }
-@keyframes cq-flutuar { from { transform: translateY(0); } to { transform: translateY(-6px); } }
 
 /* ---------- The detail sheet: it arrives on a spring ---------- */
 .quest-dialog.quest-catalog-detail {
@@ -310,9 +320,10 @@
   .cq-luz, .cq-resumo-luz { translate: none; }
   .cq-cena *, .cq-cena *::before, .cq-cena *::after,
   .quest-catalog-detail, .quest-catalog-detail *,
-  .quest-map .quest-finish-line,
+  .quest-map .tr-selo-final, .tr-brasao,
   .achievement-reward-result, .cq-celebra *, .quest-chapters > .quest-chapter, .quest-chapter-content > ul > li { animation: none !important; }
   .cq-celebra i, .cq-celebra-anel { display: none; }
+  .cq-corrente-no { animation: none; }
   .cq-cena .quest-catalog-actions :is(.quest-primary, .ds-botao),
   .cq-painel::before, .cq-painel::after,
   :is(.cq-cena, .quest-catalog-detail) .ds-medidor[data-forma="fio"]::after,
@@ -338,14 +349,5 @@
 .quest-board, .quest-map {
   --quest-grao: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .55 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.16'/%3E%3C/svg%3E");
 }
-/* the climb: a ruler of steps above the path (last in the markup, first on screen) */
+/* the crest sits above the path (last in the markup, first on screen); see brasao-da-trilha.css */
 .quest-map { display: flex; flex-direction: column; }
-.quest-subida { order: -1; }
-.quest-subida { display: grid; gap: 8px; margin-block: 4px 18px; padding: 12px 14px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--quest-accent) 30%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--quest-accent) 10%, transparent), transparent), rgb(var(--el-canvas) / .55); box-shadow: 0 4px 0 rgb(0 0 0 / .3), inset 0 1px 0 rgb(255 255 255 / .1); }
-.quest-subida-rotulo { font: 600 var(--ds-text-micro)/1.2 Inter, system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--quest-accent); }
-.quest-subida-degraus { display: flex; align-items: flex-end; gap: 4px; block-size: 28px; }
-.quest-subida-degraus > i { flex: 1 1 0; min-inline-size: 6px; border-radius: 4px 4px 2px 2px; block-size: calc(8px + var(--i, 0) * 1.7px); background: rgb(var(--el-muted) / .22); transition: background var(--ds-duration-settle) var(--ds-ease), box-shadow var(--ds-duration-settle) var(--ds-ease); }
-.quest-subida-degraus > i[data-feito='true'] { background: linear-gradient(180deg, color-mix(in srgb, var(--quest-accent) 75%, #fff), var(--quest-accent)); box-shadow: 0 0 8px color-mix(in srgb, var(--quest-accent) 55%, transparent); }
-.quest-subida-degraus > i[data-atual='true'] { background: color-mix(in srgb, var(--quest-accent) 35%, transparent); outline: 1px solid var(--quest-accent); }
-.quest-subida[data-completa] { border-color: rgb(var(--el-gold) / .6); }
-.quest-subida[data-completa] .quest-subida-rotulo { color: rgb(var(--el-gold)); }

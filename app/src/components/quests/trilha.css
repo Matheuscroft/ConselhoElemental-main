@@ -288,7 +288,7 @@
 /* O trecho que sai de uma etapa feita fica em ouro; o que sai da próxima fica no fio de base. */
 .quest-path > li[data-estado="feita"] .tr-fio-ouro { opacity: 1; }
 .quest-map .quest-connector { animation: tr-aparecer var(--ds-duration-reveal) var(--ds-ease) calc(var(--passo, 0) * var(--ds-stagger) + var(--ds-stagger) * 2) backwards; }
-.quest-map .quest-finish-line { animation: tr-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--passo-total, 0) * var(--ds-stagger) + var(--ds-stagger) * 2) backwards; }
+.quest-map .tr-selo-final { animation: tr-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--passo-total, 0) * var(--ds-stagger) + var(--ds-stagger) * 2) backwards; }
 
 /* ---------- Etapa recém-concluída: o medalhão assenta, uma onda de ouro, o ganho sobe ---------- */
 .tr-no-caixa[data-acabou] .tr-no-medalhao { animation: tr-assenta var(--ds-duration-settle) var(--ds-ease-conjure) both; }
@@ -507,7 +507,7 @@
 /* ---------- Movimento reduzido: os mesmos estados, sem deslocamento; só trocas de opacity ---------- */
 @media (prefers-reduced-motion: reduce) {
   .tr-no-caixa, .tr-no-caixa[data-acabou] .tr-no-medalhao, .tr-feixe, .tr-comecar, .quest-step-label.tr-placa,
-  .quest-map .quest-connector, .quest-map .quest-finish-line { animation: none; }
+  .quest-map .quest-connector, .quest-map .tr-selo-final { animation: none; }
   .tr-no-caixa, .tr-no-selecao, .tr-fio-ouro { transition: none; }
   .quest-step:active .tr-no-caixa { transform: none; }
   .tr-onda, .tr-xp { display: none; }

@@ -89,9 +89,9 @@ export const Jornadas: React.FC = () => {
             ))}
           </div>
         ) : (
-          <VazioConquista
-            titulo="Nenhuma jornada ativa"
-            texto="Comece uma nova jornada para desafiar-se!"
+          <VazioConquista forma="corrente"
+            titulo="Nenhuma jornada em curso"
+            texto="Escolha uma meta de médio prazo e divida em etapas."
             acao={<button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setShowCreateQuest(true)}><ArcaneIcon name="criar" size={18} />Criar só com nome</button>}
           />
         )}
@@ -109,7 +109,7 @@ export const Jornadas: React.FC = () => {
               ))}
             </div>
           ) : (
-            <VazioConquista compacto titulo="Nenhuma jornada concluída" texto="Complete jornadas para vê-las aqui." />
+            <VazioConquista forma="corrente" compacto titulo="Nenhuma jornada selada ainda" texto="As jornadas concluídas aparecem aqui." />
           )}
         </details>
 

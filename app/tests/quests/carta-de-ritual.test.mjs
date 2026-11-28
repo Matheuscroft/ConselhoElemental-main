@@ -92,9 +92,9 @@ test('o selo se segura: rotulo, dica, quatro quadrantes, e o tempo vive numa con
   const html = carta({ aberta: true });
   assert.match(html, /aria-label="Segure para concluir Regar as plantas"/);
   assert.match(html, /aria-describedby="[^"]+"/);
-  assert.match(html, /Mantenha pressionado por 4 segundos/);
+  assert.match(html, /Mantenha pressionado por 2 segundos/);
   assert.ok(html.includes('Concluir agora'), 'o menu guarda a alternativa instantanea') ;
-  assert.equal(selar.TEMPO_DE_SELAR_MS, 4000);
+  assert.equal(selar.TEMPO_DE_SELAR_MS, 2000);
   const fonte = ler('src/components/rituals/CartaDeRitual.tsx');
   assert.match(fonte, /onContextMenu/);
   assert.match(fonte, /onPointerCancel/);
@@ -106,14 +106,14 @@ test('o selo se segura: rotulo, dica, quatro quadrantes, e o tempo vive numa con
 test('progressoDeSelar: um quadrante por fatia, completo no fim, entradas ruins valem zero', () => {
   const { progressoDeSelar } = selar;
   assert.deepEqual({ ...progressoDeSelar(0) }, { fracao: 0, acesos: 0, completo: false });
-  assert.equal(progressoDeSelar(999).acesos, 0);
-  assert.equal(progressoDeSelar(1000).acesos, 1);
-  assert.equal(progressoDeSelar(2500).acesos, 2);
-  assert.equal(progressoDeSelar(3999).acesos, 3);
-  assert.equal(progressoDeSelar(3999).completo, false);
-  assert.deepEqual({ ...progressoDeSelar(4000) }, { fracao: 1, acesos: 4, completo: true });
+  assert.equal(progressoDeSelar(499).acesos, 0);
+  assert.equal(progressoDeSelar(500).acesos, 1);
+  assert.equal(progressoDeSelar(1250).acesos, 2);
+  assert.equal(progressoDeSelar(1999).acesos, 3);
+  assert.equal(progressoDeSelar(1999).completo, false);
+  assert.deepEqual({ ...progressoDeSelar(2000) }, { fracao: 1, acesos: 4, completo: true });
   assert.equal(progressoDeSelar(9000).fracao, 1);
   assert.equal(progressoDeSelar(-5).acesos, 0);
   assert.equal(progressoDeSelar(NaN).fracao, 0);
-  assert.equal(progressoDeSelar(1000, 2000).acesos, 2, 'o total pode mudar');
+  assert.equal(progressoDeSelar(1000, 4000).acesos, 1, 'o total pode mudar');
 });

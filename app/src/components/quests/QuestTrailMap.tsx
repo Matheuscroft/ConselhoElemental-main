@@ -1,9 +1,11 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import { ArcaneIcon, ElementIcon } from '@/components/elemental/ArcaneIcon';
+import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import { QuestRune } from './QuestRune';
+import { BrasaoDaTrilha, HEXAGONO } from './BrasaoDaTrilha';
 import type { QuestStep, QuestTrail } from './quest-path';
 import './quests-uau.css';
 import './trilha.css';
+import './brasao-da-trilha.css';
 
 /** The sway of the path: one slow sine over eight steps, so neighbouring nodes differ by at most ~0.77 swings (no zigzag). */
 const desloc = (indice: number) => Math.round(Math.sin(indice * Math.PI / 4) * 1000) / 1000;
@@ -33,8 +35,6 @@ export function QuestTrailMap({ trail, selectedKey, onSelect, detail, emAndament
   recemConcluida?: string;
 }) {
   const progresso = trail.total > 0 ? trail.done / trail.total : 0;
-  const marcos = Math.min(trail.total, 12);
-  const feitos = trail.total > 0 ? Math.round((trail.done / trail.total) * marcos) : 0;
   const estados = trail.steps.map(step => estadoDaEtapa(step, trail.next?.key === step.key, emAndamento));
   const luz = (e?: EstadoDaEtapa) => e === 'proxima' || e === 'andamento';
   return <div className="quest-map tr-mapa" data-element={trail.element} style={{ '--passo-total': Math.min(trail.steps.length, 14) } as CSSProperties}>
@@ -67,11 +67,28 @@ export function QuestTrailMap({ trail, selectedKey, onSelect, detail, emAndament
         </li>;
       })}
     </ol>
-    {trail.steps.length > 0 && <div className="quest-finish-line" data-completa={trail.total > 0 && trail.done === trail.total ? '' : undefined}><span><ArcaneIcon name="conquista" size={26} /></span><div><strong>{trail.total > 0 && trail.done === trail.total ? 'Rituais da trilha concluídos' : 'Sua conquista, passo a passo'}</strong><p>{trail.reward || 'Cada etapa faz parte da sua jornada.'}</p></div><ElementIcon element={trail.element} size={23} /></div>}
-    {trail.total > 0 && <div className="quest-subida" data-completa={trail.done === trail.total ? '' : undefined}>
-      <span className="quest-subida-rotulo">{trail.done === trail.total ? 'Trilha completa' : `Subindo · etapa ${trail.done + 1} de ${trail.total}`}</span>
-      <span className="quest-subida-degraus" aria-hidden="true">{Array.from({ length: marcos }, (_, i) => <i key={i} data-feito={i < feitos} data-atual={i === feitos && trail.done < trail.total} style={{ '--i': i } as CSSProperties} />)}</span>
-    </div>}
+    {trail.steps.length > 0 && <SeloFinal trail={trail} />}
+    {trail.total > 0 && <BrasaoDaTrilha tipo={trail.kind === 'quest' ? 'jornada' : 'obra'} element={trail.element} done={trail.done} total={trail.total} />}
+  </div>;
+}
+
+/** The final seal at the end of the chain: a sleeping brass shield; gold outline when every ritual is done and the conquest is
+ *  still to be confirmed (the panel below does that); gold fill with a diamond stamp once sealed. No loop. A plain function. */
+function SeloFinal({ trail }: { trail: QuestTrail }) {
+  const prontos = trail.total > 0 && trail.done === trail.total;
+  const estado = trail.completed ? 'selado' : prontos ? 'pronto' : 'adormecido';
+  const rotulo = trail.kind === 'quest' ? 'Selo da Jornada' : 'Selo da Grande Obra';
+  return <div className="tr-selo-final" data-selo={estado}>
+    <span className="tr-selo-escudo" aria-hidden="true">
+      <svg viewBox="0 0 160 180" focusable="false"><path className="tr-selo-fundo" d={HEXAGONO} /><path className="tr-selo-traco" d={HEXAGONO} /></svg>
+      {estado === 'selado' ? <span className="tr-selo-carimbo"><ArcaneIcon name="concluir" size={14} /></span> : <ArcaneIcon name="conquista" size={38} />}
+    </span>
+    <div>
+      <strong>{rotulo}</strong>
+      <span className="tr-selo-estado">{estado === 'selado' ? 'Conquista selada' : estado === 'pronto' ? 'Pronto para selar' : 'Ainda adormecido'}</span>
+      {estado === 'pronto' && <span className="tr-selo-dica">Confirme logo abaixo, em Feche este capítulo.</span>}
+      <p>{trail.reward || 'Cada etapa faz parte da sua jornada.'}</p>
+    </div>
   </div>;
 }
 

@@ -251,14 +251,14 @@ interface ProjectListProps {
 const ProjectList: React.FC<ProjectListProps> = ({ projects, trilhas, completed, archived, onSelect, onCreate }) => {
   if (projects.length === 0) {
     return (
-      <VazioConquista
+      <VazioConquista forma="corrente"
         compacto={!!(completed || archived)}
-        titulo={archived ? 'Nenhuma obra arquivada' : completed ? 'Nenhuma obra concluída' : 'Nenhuma obra ativa'}
+        titulo={archived ? 'Nenhuma obra arquivada' : completed ? 'Nenhuma obra selada ainda' : 'Nenhuma obra em construção'}
         texto={archived
-          ? 'Projetos arquivados aparecerão aqui.'
+          ? 'As obras arquivadas aparecem aqui.'
           : completed
-            ? 'Complete projetos para vê-los aqui.'
-            : 'Comece um novo projeto para organizar suas metas!'}
+            ? 'As obras concluídas aparecem aqui.'
+            : 'Uma Grande Obra reúne capítulos e jornadas de longo prazo.'}
         acao={!archived && !completed && onCreate
           ? <button type="button" className="ds-botao" data-tipo="secundario" onClick={onCreate}><ArcaneIcon name="criar" size={18} />Criar só com nome</button>
           : undefined}

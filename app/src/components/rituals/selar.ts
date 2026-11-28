@@ -1,7 +1,7 @@
 import type { ElementId } from '@/types';
 
 /** Quanto se segura o selo para concluir. Mude aqui: o resto (quadrantes, anel, sons) acompanha. */
-export const TEMPO_DE_SELAR_MS = 4000;
+export const TEMPO_DE_SELAR_MS = 2000;
 export const QUADRANTES_DO_SELO = 4;
 /** Por quanto tempo a mensagem de conclusão fica na tela. */
 export const MENSAGEM_DE_SELO_MS = 1600;

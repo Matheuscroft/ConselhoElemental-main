@@ -1,0 +1,49 @@
+/*
+ * O brasão da trilha e o selo final. Cor do elemento = onde você está (o kicker e o losango atual); ouro fosco = o que
+ * já foi conquistado; latão = o que falta e a moldura. Sem vidro, sem cadeado. O brasão entra uma vez e fica parado.
+ */
+.tr-brasao { order: -1; position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 14px; align-items: center; margin-block: 4px 6px; animation: tr-subir var(--ds-duration-settle) var(--ds-ease) backwards; }
+.tr-brasao-escudo { grid-area: 1 / 1; inline-size: 64px; block-size: 72px; overflow: visible; }
+.tr-brasao-fundo { fill: color-mix(in srgb, var(--quest-accent) 14%, rgb(var(--el-canvas))); }
+.tr-brasao-traco { fill: none; stroke: var(--mat-latao); stroke-width: 3; stroke-linejoin: round; }
+.tr-brasao-filete { fill: none; stroke: var(--mat-latao); stroke-width: 1.5; opacity: .6; }
+.tr-brasao-miolo { grid-area: 1 / 1; display: grid; place-items: center; align-content: center; text-align: center; padding-block-end: 8px; color: rgb(var(--el-text)); }
+.tr-brasao-miolo > b { font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-display); line-height: 1; }
+.tr-brasao-miolo > small { font-size: var(--ds-text-micro); line-height: 1.1; color: rgb(var(--el-muted)); }
+.tr-brasao-texto { display: grid; gap: 4px; min-inline-size: 0; }
+.tr-brasao-kicker { font-size: var(--ds-text-micro); line-height: 1.2; letter-spacing: .1em; text-transform: uppercase; color: var(--quest-accent); }
+.tr-brasao-texto > strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.25; color: rgb(var(--el-text)); overflow-wrap: anywhere; }
+.tr-brasao-nota { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.tr-brasao-losangos { display: flex; flex-wrap: wrap; gap: 6px; padding-block: 3px 0; }
+.tr-brasao-losangos > i { inline-size: 10px; block-size: 10px; box-sizing: border-box; border: 1.5px solid color-mix(in srgb, var(--mat-latao) 70%, transparent); transform: rotate(45deg); }
+.tr-brasao-losangos > i[data-marco='feito'] { background: rgb(var(--el-gold)); border-color: rgb(var(--el-gold)); }
+.tr-brasao-losangos > i[data-marco='atual'] { border-color: var(--quest-accent); }
+.tr-brasao-filete-base { grid-column: 1 / -1; margin-block: 14px 8px; }
+.tr-brasao[data-completa] .tr-brasao-fundo { fill: rgb(var(--el-gold) / .18); }
+.tr-brasao[data-completa] .tr-brasao-traco { stroke: rgb(var(--el-gold)); }
+.tr-brasao[data-completa] .tr-brasao-miolo { color: rgb(var(--el-gold)); }
+.tr-brasao[data-completa] .tr-brasao-kicker { color: rgb(var(--el-gold)); }
+
+/* the final seal at the end of the chain */
+.tr-selo-final { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 16px; align-items: center; margin-block: 40px 20px; padding-top: 20px; border-top: 1px solid var(--ds-fio); }
+.tr-selo-escudo { position: relative; display: grid; place-items: center; inline-size: 88px; block-size: 100px; color: color-mix(in srgb, var(--mat-latao) 80%, transparent); }
+.tr-selo-escudo > svg:first-child { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+.tr-selo-escudo > :is(svg + svg, svg + span) { position: relative; }
+.tr-selo-fundo { fill: rgb(var(--el-canvas)); }
+.tr-selo-traco { fill: none; stroke: var(--mat-latao); stroke-width: 4; stroke-linejoin: round; opacity: .7; }
+.tr-selo-final strong { display: block; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); }
+.tr-selo-estado { display: block; margin-top: 2px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.tr-selo-dica { display: block; margin-top: 2px; font-size: var(--ds-text-micro); color: rgb(var(--el-gold)); }
+.tr-selo-final p { margin: 6px 0 0; font-size: var(--ds-text-small); line-height: 1.6; color: rgb(var(--el-muted)); overflow-wrap: anywhere; }
+.tr-selo-final[data-selo='pronto'] .tr-selo-traco { stroke: rgb(var(--el-gold)); opacity: 1; }
+.tr-selo-final[data-selo='pronto'] .tr-selo-escudo { color: rgb(var(--el-gold)); }
+.tr-selo-final[data-selo='pronto'] .tr-selo-estado { color: rgb(var(--el-gold)); }
+.tr-selo-final[data-selo='selado'] .tr-selo-fundo { fill: rgb(var(--el-gold) / .18); }
+.tr-selo-final[data-selo='selado'] .tr-selo-traco { stroke: rgb(var(--el-gold)); opacity: 1; }
+.tr-selo-final[data-selo='selado'] .tr-selo-escudo { color: rgb(var(--el-gold)); }
+.tr-selo-carimbo { position: relative; display: grid; place-items: center; inline-size: 26px; block-size: 26px; box-sizing: border-box; border: 1.5px solid rgb(var(--el-gold)); background: rgb(var(--el-canvas)); transform: rotate(45deg); }
+.tr-selo-carimbo > svg { transform: rotate(-45deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tr-brasao, .quest-map .tr-selo-final { animation: none; }
+}
