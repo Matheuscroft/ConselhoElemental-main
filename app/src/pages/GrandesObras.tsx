@@ -100,7 +100,9 @@ export const GrandesObras: React.FC = () => {
           </div>
         </header>
 
-        <ResumoConquistas total={projects.length} ativas={activeProjects.length} media={media} rotuloMedia="Progresso médio das obras" />
+        <ResumoConquistas total={projects.length} ativas={activeProjects.length} media={media}
+          unidade={{ um: 'obra', varios: 'obras', ativa: 'ativa', ativas: 'ativas', construcao: 'catedral em construção' }}
+          convite="A catedral espera a primeira pedra. Comece uma Grande Obra." />
 
         <div className="ds-secao">
           <h2>Ativas</h2>

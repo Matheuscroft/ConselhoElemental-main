@@ -1,0 +1,32 @@
+/* The stone arch of the cathedral under construction (Grandes Obras and Jornadas). Only opacity moves. */
+.cq-arco { justify-items: center; gap: 10px; padding-block: 20px 16px; }
+.cq-arco-desenho { display: block; inline-size: min(100%, 208px); block-size: auto; overflow: visible; }
+.cq-arco-aduela {
+  fill: rgb(var(--el-text) / 14%);
+  stroke: rgb(var(--el-surface));
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.cq-arco-aduela[data-feita] { fill: var(--mat-latao); }
+.cq-arco-aduela[data-proxima] {
+  fill: color-mix(in srgb, var(--mat-latao) 70%, transparent);
+  animation: cq-arco-respira var(--ds-duration-conjure) var(--ds-ease) infinite alternate;
+}
+.cq-arco-base { stroke: color-mix(in srgb, var(--mat-latao) 45%, transparent); stroke-width: 1.5; stroke-linecap: round; }
+.cq-arco-legenda, .cq-arco-convite {
+  margin: 0;
+  max-inline-size: 100%;
+  font-family: var(--ds-font-heading);
+  font-size: var(--ds-text-small);
+  font-weight: 500;
+  letter-spacing: .06em;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+  color: rgb(var(--el-text));
+}
+.cq-arco-convite { color: rgb(var(--el-text) / 78%); }
+@keyframes cq-arco-respira { from { opacity: .35; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .cq-arco-aduela[data-proxima] { animation: none; opacity: .7; }
+}

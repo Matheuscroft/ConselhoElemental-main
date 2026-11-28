@@ -74,7 +74,9 @@ export const Jornadas: React.FC = () => {
           </div>
         </header>
 
-        <ResumoConquistas total={quests.length} ativas={activeQuests.length} media={media} rotuloMedia="Progresso médio das jornadas" />
+        <ResumoConquistas total={quests.length} ativas={activeQuests.length} media={media}
+          unidade={{ um: 'jornada', varios: 'jornadas', ativa: 'ativa', ativas: 'ativas', construcao: 'trilha em construção' }}
+          convite="O arco espera o primeiro passo. Comece uma Jornada." />
 
         <p className="ds-nota">Abra a trilha para escolher um ritual. Use Detalhes para consultar a descrição e a recompensa. {completedQuests.length} de {quests.length} jornadas completadas.</p>
 
