@@ -7,6 +7,7 @@ import { ResourceMeter } from '@/components/grimorio/ResourceMeter';
 import { ElementMasteryCard } from '@/components/grimorio/ElementMasteryCard';
 import { useGrimoireAnchor } from '@/components/grimorio/useGrimoireAnchor';
 import { useSecaoAtiva } from '@/components/grimorio/useSecaoAtiva';
+import { DiarioDoAprendiz } from '@/components/diario/DiarioDoAprendiz';
 import { GrimoireHistory } from '@/components/grimorio/GrimoireHistory';
 import { CenaGrimorio } from '@/components/grimorio/CenaGrimorio';
 import { useEntradaGrimorio } from '@/components/grimorio/useEntradaGrimorio';
@@ -24,7 +25,7 @@ import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Responsi
 import './grimorio.css';
 import { hpDoDia } from '@/lib/recursos/vitalidade';
 
-const SECOES = [["grimoire-character", "Personagem", "Personagem", "corpo"], ["grimoire-elements", "Elementos", "Elementos", "estacoes"], ["grimoire-history", "Histórico", "Histórico", "historico"], ["grimoire-backup", "Cópia", "Cópia de segurança", "arquivo"]] as const;
+const SECOES = [["grimoire-character", "Personagem", "Personagem", "corpo"], ["grimoire-diario", "Diário", "Diário do Aprendiz", "grimorio"], ["grimoire-elements", "Elementos", "Elementos", "estacoes"], ["grimoire-history", "Histórico", "Histórico", "historico"], ["grimoire-backup", "Cópia", "Cópia de segurança", "arquivo"]] as const;
 const format = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 
 export function Grimorio() {
@@ -127,6 +128,8 @@ function GrimorioContent() {
         <div className="ds-cifra" data-luz=""><span className="gr-brilho" aria-hidden="true" /><span><Contagem valor={acesa ? user.totalScore : 0} formatar={format} /></span><small>Pontos totais</small></div>
         <a className="ds-cifra" href="#grimoire-history" data-luz=""><span className="gr-brilho" aria-hidden="true" /><span><Contagem valor={acesa ? totalHabitCompletions : 0} formatar={format} /></span><small>Conclusões de ciclos</small></a>
       </section>
+
+      <DiarioDoAprendiz />
 
       <section ref={elementosRef} id="grimoire-elements" tabIndex={-1} className="grimoire-elements" data-chegou={elementosChegaram} aria-labelledby="grimoire-elements-title">
         <div className="ds-secao"><h2 id="grimoire-elements-title">Maestria elemental</h2></div>

@@ -400,7 +400,7 @@
 .gr-abas {
   --aba-i: 0;
   position: sticky; z-index: 20; inset-block-start: calc(56px + env(safe-area-inset-top));
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
   width: 100%; margin: 0 0 var(--ds-ritmo-secao); padding: 4px;
   border-radius: var(--ds-raio-runa);
   background-color: rgb(var(--el-canvas) / 88%);
@@ -408,8 +408,9 @@
 .gr-abas[data-ativa="1"] { --aba-i: 1; }
 .gr-abas[data-ativa="2"] { --aba-i: 2; }
 .gr-abas[data-ativa="3"] { --aba-i: 3; }
+.gr-abas[data-ativa="4"] { --aba-i: 4; }
 .gr-abas-indicador {
-  position: absolute; z-index: 0; inset-block: 4px; inset-inline-start: 4px; width: calc((100% - 8px) / 4);
+  position: absolute; z-index: 0; inset-block: 4px; inset-inline-start: 4px; width: calc((100% - 8px) / 5);
   border: 1px solid color-mix(in srgb, var(--semana-acento) 45%, transparent);
   border-radius: var(--ds-raio-controle);
   background: linear-gradient(180deg, color-mix(in srgb, var(--semana-acento) 24%, transparent), color-mix(in srgb, var(--semana-acento) 10%, transparent));
@@ -421,7 +422,7 @@
 .gr-abas > a {
   position: relative; z-index: 1; display: grid; justify-items: center; align-content: center; gap: 3px;
   min-height: 58px; padding: 6px 2px; border-radius: var(--ds-raio-controle);
-  color: rgb(var(--el-muted)); font-family: var(--ds-font-body); font-size: clamp(.72rem, 3.2vw, .8125rem); font-weight: 500; line-height: 1.2; white-space: nowrap; text-decoration: none;
+  color: rgb(var(--el-muted)); font-family: var(--ds-font-body); font-size: var(--ds-text-micro); letter-spacing: -.02em; font-weight: 500; line-height: 1.2; white-space: nowrap; text-decoration: none;
   transition: color var(--ds-duration-feedback) var(--ds-ease), transform var(--ds-duration-settle) var(--ds-ease-conjure);
 }
 .gr-abas > a > svg { transition: color var(--ds-duration-feedback) var(--ds-ease), transform var(--ds-duration-settle) var(--ds-ease-conjure), filter var(--ds-duration-feedback) var(--ds-ease); }
