@@ -79,8 +79,7 @@
 .dom-cena :is(.domain-section-nav button, .domain-section-jump):active { scale: .95; transition-duration: var(--ds-duration-press); }
 
 /* ---------- The one pane of glass: recipe on the markup, dressing here ---------- */
-.dom-resumo { position: relative; margin: 0 0 var(--ds-ritmo-secao); }
-.dom-resumo-luz, .dom-showcase-luz {
+.dom-showcase-luz {
   position: absolute;
   inset: -32px -8px -24px;
   pointer-events: none;
@@ -101,7 +100,6 @@
     rgb(var(--el-surface) / 96%);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%), inset 0 -1px 0 rgb(0 0 0 / 32%), var(--ds-lift);
 }
-.dom-resumo .dom-painel { display: grid; gap: 16px; padding: 18px 16px; }
 /* The rim: one pixel of light, brightest where the finger is; at rest it sits at the top edge. */
 .dom-painel::before {
   content: '';
@@ -131,30 +129,8 @@
   transition: opacity var(--ds-duration-settle) var(--ds-ease);
 }
 .dom-painel[data-luz-acesa]::before, .dom-painel[data-luz-acesa]::after { opacity: 1; transition-duration: var(--ds-duration-feedback); }
-.dom-resumo .ds-cifra { font-size: var(--ds-fluid-display); text-shadow: 0 0 22px color-mix(in srgb, var(--semana-aura) 38%, transparent); }
-.dom-resumo .ds-cifra > small { text-shadow: none; }
-.dom-resumo .ds-medidor { --medidor-cor: var(--semana-acento); }
-.dom-numero { white-space: nowrap; }
-.dom-cena .dom-resumo .ds-medidor[data-forma="fio"] { overflow: visible; border-radius: var(--ds-raio-controle); }
-.dom-cena .dom-resumo .ds-medidor[data-forma="fio"]::after {
-  border-radius: inherit;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--medidor-cor) 52%, transparent), var(--medidor-cor));
-  box-shadow: 0 0 10px color-mix(in srgb, var(--medidor-cor) 60%, transparent);
-  transition: transform var(--ds-duration-conjure) var(--ds-ease);
-}
-.dom-cena .dom-resumo .ds-medidor[data-forma="fio"][data-conquista]::after { background: rgb(var(--el-gold)); box-shadow: 0 0 12px rgb(var(--el-gold) / .6); }
-
-/* ---------- The four elements: a rail that lights up where it opens ---------- */
-.dom-cena .domain-rail-card {
-  border-radius: var(--ds-raio-runa);
-  transition: flex-grow var(--ds-duration-reveal) var(--ds-ease), border-color var(--ds-duration-feedback), box-shadow var(--ds-duration-settle) var(--ds-ease), scale var(--ds-duration-settle) var(--ds-ease-conjure);
-}
-.dom-cena .domain-rail-card:active { scale: .97; transition-duration: var(--ds-duration-reveal), var(--ds-duration-feedback), var(--ds-duration-settle), var(--ds-duration-press); }
-.dom-cena .domain-rail-card[data-open="true"] { box-shadow: 0 0 38px rgb(var(--domain-tint) / .26), inset 0 1px 0 rgb(255 255 255 / .12); }
-.dom-cena .domain-rail-art img { filter: drop-shadow(0 8px 18px rgb(var(--domain-tint) / .3)); }
-.dom-cena .domain-rail-card[data-open="true"] .domain-rail-art img { animation: dom-flutuar calc(var(--ds-duration-conjure) * 5) ease-in-out infinite alternate; }
-@keyframes dom-flutuar { from { transform: translateY(0); } to { transform: translateY(-8px); } }
-.dom-cena .domains-section-heading > button[aria-pressed="true"] { border-radius: var(--ds-raio-controle); }
+/* The one line under the button: how many areas are linked. */
+.dom-legenda { margin: calc(var(--ds-ritmo-secao) * -.5) 0 var(--ds-ritmo-secao); color: rgb(var(--el-muted)); font: 500 var(--ds-text-small)/1.4 var(--ds-font-heading); letter-spacing: .04em; }
 
 /* ---------- The link filter: a brass two-state segment (same frame as the astrolabe's) ---------- */
 .dom-filtro { display: flex; flex: 1 1 100%; min-width: 0; gap: 4px; padding: 4px; border: 1px solid var(--mat-latao); border-radius: 10px; outline: 1px solid rgb(var(--el-gold) / .15); outline-offset: 2px; }
@@ -311,32 +287,27 @@
 .dom-cena[data-entrada="plena"] .domains-heading > * { animation: dom-subir var(--ds-duration-settle) var(--ds-ease) var(--ds-duration-reveal) backwards; }
 .dom-cena[data-entrada="plena"] .domains-heading > :nth-child(2) { animation-delay: calc(var(--ds-duration-reveal) + var(--ds-stagger) * 2); }
 .dom-cena[data-entrada="plena"] .domains-heading > :nth-child(3) { animation-delay: calc(var(--ds-duration-reveal) + var(--ds-stagger) * 4); }
-.dom-cena[data-entrada="plena"] .dom-resumo { animation: dom-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 6) backwards; }
 .dom-cena[data-entrada="plena"] .domain-section-nav { animation: dom-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 8) backwards; }
 .dom-cena[data-entrada="plena"][data-tela="lista"] > section { animation: dom-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 10) backwards; }
-.dom-cena[data-entrada="plena"] .domain-rail-card { animation: dom-chegar var(--ds-duration-settle) var(--ds-ease-conjure) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 10) backwards; }
-.dom-cena[data-entrada="plena"] .domain-rail-card:nth-child(2) { animation-delay: calc(var(--ds-duration-reveal) + var(--ds-stagger) * 12); }
-.dom-cena[data-entrada="plena"] .domain-rail-card:nth-child(3) { animation-delay: calc(var(--ds-duration-reveal) + var(--ds-stagger) * 14); }
-.dom-cena[data-entrada="plena"] .domain-rail-card:nth-child(4) { animation-delay: calc(var(--ds-duration-reveal) + var(--ds-stagger) * 16); }
 .dom-cena[data-entrada="plena"][data-tela="detalhe"] .domains-back { animation: dom-subir var(--ds-duration-settle) var(--ds-ease) var(--ds-duration-reveal) backwards; }
 .dom-cena[data-entrada="plena"][data-tela="detalhe"] .dom-showcase-cena { animation: dom-mola var(--ds-duration-settle) var(--ds-ease-conjure) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 3) backwards; }
 .dom-cena[data-entrada="plena"][data-tela="detalhe"] .domain-area-navigator { animation: dom-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 7) backwards; }
 .dom-cena[data-entrada="plena"][data-tela="detalhe"] .domains-library { animation: dom-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 9) backwards; }
-@keyframes dom-chegar { from { opacity: 0; transform: translateY(18px) scale(.94); } }
+@keyframes dom-flutuar { from { transform: translateY(0); } to { transform: translateY(-8px); } }
 /* Coming back from another screen: the scene is already known, so it only fades in. */
-.dom-cena[data-entrada="breve"] :is(.domains-heading, .dom-resumo, .dom-showcase-cena) { animation: dom-aparecer var(--ds-duration-reveal) var(--ds-ease) backwards; }
+.dom-cena[data-entrada="breve"] :is(.domains-heading, .dom-legenda, .dom-showcase-cena) { animation: dom-aparecer var(--ds-duration-reveal) var(--ds-ease) backwards; }
 
 /* ---------- System preferences ---------- */
 @media (prefers-reduced-transparency: reduce) {
   .dom-cena .dom-painel { background: rgb(var(--el-surface) / 96%); }
-  .dom-resumo-luz, .dom-showcase-luz, .dom-luz { display: none; }
+  .dom-showcase-luz, .dom-luz { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dom-luz, .dom-resumo-luz, .dom-showcase-luz, .dom-cena .domain-showcase-art { translate: none; }
+  .dom-luz, .dom-showcase-luz, .dom-cena .domain-showcase-art { translate: none; }
   .dom-cena *, .dom-cena *::before, .dom-cena *::after { animation: none !important; }
   .dom-painel::before, .dom-painel::after, .dom-filtro button, .dom-brasao,
   .dom-cena .domain-subarea, .dom-cena .domain-subarea::before,
-  .dom-cena .domain-rail-card, .dom-cena .domain-showcase-toggle, .dom-cena .domain-showcase-toggle svg,
+  .dom-cena .domain-showcase-toggle, .dom-cena .domain-showcase-toggle svg,
   .dom-cena .domain-neighbors a,
   .dom-sigilo-anel, .dom-sigilo-centro, .dom-cena .domains-heading .elemental-action { transition: none; }
 }
