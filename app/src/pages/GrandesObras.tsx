@@ -3,11 +3,11 @@ import { ProjectChapters } from '@/components/quests/ProjectChapters';
 import { QuestComposer } from '@/components/quests/QuestComposer';
 import { QuestRune } from '@/components/quests/QuestRune';
 import { Link, useNavigate } from 'react-router-dom';
-import { buildQuestTrails, trailHref } from '@/components/quests/quest-path';
+import { buildQuestTrails, trailHref, type QuestTrail } from '@/components/quests/quest-path';
 import '@/components/quests/quests.css';
 import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
-import { ShowcaseCard } from '@/components/elemental/ShowcaseCard';
 import { MarcaElemento } from '@/components/elemental/blocos';
+import { CartaDeTrilha } from '@/components/quests/CartaDeTrilha';
 import { CenaConquistas } from '@/components/quests/CenaConquistas';
 import { NumeroVivo } from '@/components/quests/NumeroVivo';
 import { ProgressoVivo } from '@/components/quests/ProgressoVivo';
@@ -28,13 +28,14 @@ import type { Project } from '@/types';
 
 export const GrandesObras: React.FC = () => {
   const { currentAccountId, projects: storedProjects, tasks, habits, quests, addProject, addMissionToProject } = useAppStore();
-  const projects = useMemo(() => {
+  const { projects, trilhas } = useMemo(() => {
     const trails = buildQuestTrails({ projects: storedProjects, tasks, habits, quests });
-    return storedProjects.map(p => {
+    const lista = storedProjects.map(p => {
       const trail = trails.find(t => t.kind === 'project' && t.id === p.id)!;
       return { ...p, status: trail.completed ? 'completed' as const : p.status,
         progress: trail.completed ? 100 : trail.total ? Math.round(100 * trail.done / trail.total) : 0 };
     });
+    return { projects: lista, trilhas: new Map(trails.filter(t => t.kind === 'project').map(t => [t.id, t])) };
   }, [storedProjects, tasks, habits, quests]);
   const navigate = useNavigate();
   const [selection, setSelection] = useState<{ id: string; accountId: string | null } | null>(null);
@@ -105,7 +106,7 @@ export const GrandesObras: React.FC = () => {
           <h2>Ativas</h2>
           <span className="ds-contagem">{activeProjects.length}</span>
         </div>
-        <ProjectList projects={activeProjects} onSelect={openProjectDetail} onCreate={() => setShowCreateProject(true)} />
+        <ProjectList projects={activeProjects} trilhas={trilhas} onSelect={openProjectDetail} onCreate={() => setShowCreateProject(true)} />
 
         <details className="ds-grupo">
           <summary>
@@ -113,7 +114,7 @@ export const GrandesObras: React.FC = () => {
             <small>({completedProjects.length})</small>
             <ArcaneIcon name="chevron" size={16} />
           </summary>
-          <ProjectList projects={completedProjects} completed onSelect={openProjectDetail} />
+          <ProjectList projects={completedProjects} trilhas={trilhas} completed onSelect={openProjectDetail} />
         </details>
 
         <details className="ds-grupo">
@@ -122,7 +123,7 @@ export const GrandesObras: React.FC = () => {
             <small>({archivedProjects.length})</small>
             <ArcaneIcon name="chevron" size={16} />
           </summary>
-          <ProjectList projects={archivedProjects} archived onSelect={openProjectDetail} />
+          <ProjectList projects={archivedProjects} trilhas={trilhas} archived onSelect={openProjectDetail} />
         </details>
 
         {/* Detalhe da obra */}
@@ -240,13 +241,14 @@ export const GrandesObras: React.FC = () => {
 
 interface ProjectListProps {
   projects: Project[];
+  trilhas: Map<string, QuestTrail>;
   completed?: boolean;
   archived?: boolean;
   onSelect: (project: Project) => void;
   onCreate?: () => void;
 }
 
-const ProjectList: React.FC<ProjectListProps> = ({ projects, completed, archived, onSelect, onCreate }) => {
+const ProjectList: React.FC<ProjectListProps> = ({ projects, trilhas, completed, archived, onSelect, onCreate }) => {
   if (projects.length === 0) {
     return (
       <VazioConquista
@@ -267,7 +269,7 @@ const ProjectList: React.FC<ProjectListProps> = ({ projects, completed, archived
   return (
     <div className="cq-lista">
       {projects.map((project, index) => (
-        <ProjectCard key={project.id} project={project} ordem={index} completed={completed} archived={archived} onClick={() => onSelect(project)} />
+        <ProjectCard key={project.id} project={project} trail={trilhas.get(project.id)} ordem={index} completed={completed} archived={archived} onClick={() => onSelect(project)} />
       ))}
     </div>
   );
@@ -275,17 +277,15 @@ const ProjectList: React.FC<ProjectListProps> = ({ projects, completed, archived
 
 interface ProjectCardProps {
   project: Project;
+  trail?: QuestTrail;
   completed?: boolean;
   archived?: boolean;
   ordem?: number;
   onClick?: () => void;
 }
 
-const ProjectCard: React.FC<ProjectCardProps> = ({ project, completed, archived, ordem, onClick }) => {
-  const area = project.areaId ? getAreaById(project.areaId) : null;
-  const totalItems = project.missions.length + project.quests.length + project.tasks.length + project.habits.length;
-  return <article className="quest-catalog-card" data-element={project.elementId}><ShowcaseCard viva ordem={ordem} conquistada={completed} title={project.title} description={project.description} element={project.elementId}
-    status={archived ? 'Obra arquivada' : completed ? 'Obra concluída' : 'Obra em andamento'} progress={project.progress}
-    chips={[...(area ? [area.name] : []), `${totalItems} itens`, ...(project.missions.length ? [`${project.missions.length} capítulos`] : [])]}
-    reward={project.reward} onOpen={onClick} /><Link className="ds-elo" to={trailHref(`project:${project.id}`)} aria-label={`Abrir trilha de ${project.title}`}>{archived || completed ? 'Consultar trilha' : 'Abrir trilha'}<ArcaneIcon name="chevron" size={16} /></Link></article>;
-};
+const ProjectCard: React.FC<ProjectCardProps> = ({ project, trail, completed, archived, ordem, onClick }) => (
+  <CartaDeTrilha tipo="obra" title={project.title} element={project.elementId} done={trail?.done ?? 0} total={trail?.total ?? 0}
+    proxima={trail?.next?.title} capitulo={project.missions.length > 1 ? trail?.next?.chapter : undefined}
+    selada={completed} arquivada={archived} ordem={ordem} href={trailHref(`project:${project.id}`)} onDetalhes={() => onClick?.()} />
+);

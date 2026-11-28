@@ -2,11 +2,11 @@ import { AchievementCompletion } from '@/components/quests/AchievementCompletion
 import { QuestComposer } from '@/components/quests/QuestComposer';
 import { QuestRune } from '@/components/quests/QuestRune';
 import { Link, useNavigate } from 'react-router-dom';
-import { buildQuestTrails, trailHref } from '@/components/quests/quest-path';
+import { buildQuestTrails, trailHref, type QuestTrail } from '@/components/quests/quest-path';
 import '@/components/quests/quests.css';
 import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
-import { ShowcaseCard } from '@/components/elemental/ShowcaseCard';
 import { MarcaElemento } from '@/components/elemental/blocos';
+import { CartaDeTrilha } from '@/components/quests/CartaDeTrilha';
 import { CenaConquistas } from '@/components/quests/CenaConquistas';
 import { ProgressoVivo } from '@/components/quests/ProgressoVivo';
 import { ResumoConquistas } from '@/components/quests/ResumoConquistas';
@@ -26,13 +26,14 @@ import type { Quest } from '@/types';
 
 export const Jornadas: React.FC = () => {
   const { currentAccountId, quests: storedQuests, projects, tasks, habits, addQuest } = useAppStore();
-  const quests = useMemo(() => {
+  const { quests, trilhas } = useMemo(() => {
     const trails = buildQuestTrails({ quests: storedQuests, projects, tasks, habits });
-    return storedQuests.map(q => {
+    const lista = storedQuests.map(q => {
       const trail = trails.find(t => t.kind === 'quest' && t.id === q.id)!;
       return { ...q, isCompleted: trail.completed, progress: trail.completed ? 100 : trail.total ? Math.round(100 * trail.done / trail.total) : 0,
         tasks: trail.steps.filter(s => s.kind === 'task').map(s => tasks.find(t => t.id === s.id) ?? q.tasks.find(t => t.id === s.id)).filter((t): t is NonNullable<typeof t> => !!t) };
     });
+    return { quests: lista, trilhas: new Map(trails.filter(t => t.kind === 'quest').map(t => [t.id, t])) };
   }, [storedQuests, projects, tasks, habits]);
   const navigate = useNavigate();
   const [selection, setSelection] = useState<{ id: string; accountId: string | null } | null>(null);
@@ -75,7 +76,7 @@ export const Jornadas: React.FC = () => {
 
         <ResumoConquistas total={quests.length} ativas={activeQuests.length} media={media} rotuloMedia="Progresso médio das jornadas" />
 
-        <p className="ds-nota">Abra a trilha para escolher um ritual. Expanda o cartão para consultar detalhes e recompensas. {completedQuests.length} de {quests.length} jornadas completadas.</p>
+        <p className="ds-nota">Abra a trilha para escolher um ritual. Use Detalhes para consultar a descrição e a recompensa. {completedQuests.length} de {quests.length} jornadas completadas.</p>
 
         <div className="ds-secao">
           <h2>Ativas</h2>
@@ -84,7 +85,7 @@ export const Jornadas: React.FC = () => {
         {activeQuests.length > 0 ? (
           <div className="cq-lista">
             {activeQuests.map((quest, index) => (
-              <QuestCard key={quest.id} quest={quest} ordem={index} onClick={() => openQuestDetail(quest)} />
+              <QuestCard key={quest.id} quest={quest} trail={trilhas.get(quest.id)} ordem={index} onClick={() => openQuestDetail(quest)} />
             ))}
           </div>
         ) : (
@@ -104,7 +105,7 @@ export const Jornadas: React.FC = () => {
           {completedQuests.length > 0 ? (
             <div className="cq-lista">
               {completedQuests.map((quest, index) => (
-                <QuestCard key={quest.id} quest={quest} ordem={index} completed onClick={() => openQuestDetail(quest)} />
+                <QuestCard key={quest.id} quest={quest} trail={trilhas.get(quest.id)} ordem={index} completed onClick={() => openQuestDetail(quest)} />
               ))}
             </div>
           ) : (
@@ -212,17 +213,13 @@ export const Jornadas: React.FC = () => {
 
 interface QuestCardProps {
   quest: Quest;
+  trail?: QuestTrail;
   completed?: boolean;
   ordem?: number;
   onClick?: () => void;
 }
 
-const QuestCard: React.FC<QuestCardProps> = ({ quest, completed, ordem, onClick }) => {
-  const area = quest.areaId ? getAreaById(quest.areaId) : null;
-  const totalItems = quest.tasks.length + quest.habits.length;
-  const completedItems = quest.tasks.filter(t => t.isCompleted).length + quest.habits.filter(h => h.isCompleted).length;
-  return <article className="quest-catalog-card" data-element={quest.elementId}><ShowcaseCard viva ordem={ordem} conquistada={completed} title={quest.title} description={quest.description} element={quest.elementId}
-    status={completed ? 'Jornada concluída' : 'Jornada em andamento'} progress={quest.progress}
-    chips={[...(area ? [area.name] : []), `${completedItems}/${totalItems} itens`, ...(quest.dueDate ? [new Date(quest.dueDate).toLocaleDateString('pt-BR')] : [])]}
-    reward={quest.reward} onOpen={onClick} /><Link className="ds-elo" to={trailHref(`quest:${quest.id}`)} aria-label={`Abrir trilha de ${quest.title}`}>{completed ? 'Consultar trilha' : 'Abrir trilha'}<ArcaneIcon name="chevron" size={16} /></Link></article>;
-};
+const QuestCard: React.FC<QuestCardProps> = ({ quest, trail, completed, ordem, onClick }) => (
+  <CartaDeTrilha tipo="jornada" title={quest.title} element={quest.elementId} done={trail?.done ?? 0} total={trail?.total ?? 0}
+    proxima={trail?.next?.title} selada={completed} ordem={ordem} href={trailHref(`quest:${quest.id}`)} onDetalhes={() => onClick?.()} />
+);

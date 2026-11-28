@@ -1,0 +1,148 @@
+/*
+ * Carta de trilha (lista de Jornadas e Grandes Obras). Superfície .ds-pane, sem vidro.
+ * Cor do elemento = onde você está; ouro fosco = o que já foi feito; latão = o que ainda vem e a moldura.
+ * Movimento só em transform e opacity, pelos tokens de duração.
+ */
+.tr-carta.ds-pane {
+  --tr-latao-fio: color-mix(in srgb, var(--mat-latao) 45%, transparent);
+  position: relative;
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  box-sizing: border-box;
+  padding: 16px 14px 12px 12px;
+  border-radius: 16px;
+  border-color: var(--tr-latao-fio);
+  background:
+    linear-gradient(90deg, var(--elem-tinta), transparent 62%),
+    var(--ds-surface-raised);
+  animation: tr-carta-chega var(--ds-duration-settle) var(--ds-ease) calc(var(--cq-base, 0ms) + var(--i, 0) * var(--ds-stagger)) backwards;
+}
+.tr-carta + .tr-carta { margin-top: var(--ds-ritmo-lista, 12px); }
+
+/* Cantoneiras de latão, só em gradiente: quatro "L" a 6px das bordas. */
+.tr-carta::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  opacity: .7;
+  background:
+    linear-gradient(var(--tr-latao-fio), var(--tr-latao-fio)) left top / 14px 1.5px no-repeat,
+    linear-gradient(var(--tr-latao-fio), var(--tr-latao-fio)) left top / 1.5px 14px no-repeat,
+    linear-gradient(var(--tr-latao-fio), var(--tr-latao-fio)) right top / 14px 1.5px no-repeat,
+    linear-gradient(var(--tr-latao-fio), var(--tr-latao-fio)) right top / 1.5px 14px no-repeat,
+    linear-gradient(var(--tr-latao-fio), var(--tr-latao-fio)) left bottom / 14px 1.5px no-repeat,
+    linear-gradient(var(--tr-latao-fio), var(--tr-latao-fio)) left bottom / 1.5px 14px no-repeat,
+    linear-gradient(var(--tr-latao-fio), var(--tr-latao-fio)) right bottom / 14px 1.5px no-repeat,
+    linear-gradient(var(--tr-latao-fio), var(--tr-latao-fio)) right bottom / 1.5px 14px no-repeat;
+}
+
+/* Arco à esquerda: janela com o selo do elemento e um filete de latão. */
+.tr-carta-arco {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 10px;
+  inline-size: 76px;
+  block-size: 124px;
+  box-sizing: border-box;
+  border-radius: 50% 50% 12px 12px;
+  border: 1px solid var(--tr-latao-fio);
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 38%, color-mix(in srgb, var(--elem-aura) 26%, transparent), transparent 75%),
+    var(--elem-tinta),
+    var(--ds-surface-sunken);
+}
+.tr-carta-arco::after {
+  content: "";
+  inline-size: 22px;
+  block-size: 1px;
+  background: var(--mat-latao);
+}
+.tr-carta-carimbo {
+  position: absolute;
+  inset-block-end: 8px;
+  inset-inline-start: 50%;
+  display: grid;
+  place-items: center;
+  inline-size: 18px;
+  block-size: 18px;
+  box-sizing: border-box;
+  border: 1px solid rgb(var(--el-gold));
+  background: rgb(var(--el-canvas));
+  color: rgb(var(--el-gold));
+  transform: translateX(-50%) rotate(45deg);
+}
+.tr-carta-carimbo > svg { transform: rotate(-45deg); }
+
+.tr-carta-corpo { min-inline-size: 0; display: grid; gap: 4px; }
+.tr-carta-kicker {
+  margin: 0;
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-text-micro);
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--elem-acento);
+}
+.tr-carta-titulo {
+  margin: 0;
+  font-family: var(--ds-font-heading);
+  font-size: var(--ds-text-lead);
+  font-weight: 500;
+  line-height: 1.25;
+  color: rgb(var(--el-text));
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.tr-carta-meta {
+  margin: 0;
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-text-small);
+  line-height: 1.4;
+  color: rgb(var(--el-muted));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Barra de losangos: ouro fosco nas feitas, cor do elemento na atual, latão nas que faltam. */
+.tr-carta-losangos { display: flex; flex-wrap: wrap; gap: 9px; padding-block: 8px 6px; padding-inline-start: 2px; }
+.tr-carta-losangos > i {
+  inline-size: 8px;
+  block-size: 8px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--mat-latao);
+  background: transparent;
+  transform: rotate(45deg);
+  animation: tr-carta-acende var(--ds-duration-reveal) var(--ds-ease) calc(var(--cq-base, 0ms) + var(--ds-duration-settle) + var(--n, 0) * var(--ds-stagger) / 2) backwards;
+}
+.tr-carta-losangos > i[data-marco="feito"] { border-color: rgb(var(--el-gold) / .85); background: rgb(var(--el-gold) / .72); }
+.tr-carta-losangos > i[data-marco="atual"] { border-color: var(--elem-acento); background: color-mix(in srgb, var(--elem-acento) 24%, transparent); }
+.tr-carta-losangos > i[data-marco="resta"] { opacity: .75; }
+
+.tr-carta-acoes { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.tr-carta-acoes > .ds-botao { min-block-size: 44px; padding-inline: 14px; gap: 8px; font-size: var(--ds-text-small); }
+.tr-carta-acoes > .ds-botao > svg { transition: transform var(--ds-duration-settle) var(--ds-ease-conjure); }
+.tr-carta-acoes > .ds-elo { min-inline-size: 44px; justify-content: center; padding-inline: 8px; color: rgb(var(--el-muted)); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+@media (hover: hover) {
+  .tr-carta-acoes > .ds-botao:hover > svg { transform: translateX(3px); }
+}
+
+/* Selada: moldura em ouro fosco. Arquivada: tudo a 60%. */
+.tr-carta[data-estado="selada"].ds-pane { --tr-latao-fio: rgb(var(--el-gold) / .55); border-color: rgb(var(--el-gold) / .5); }
+.tr-carta[data-estado="arquivada"] > * { opacity: .6; }
+
+@keyframes tr-carta-chega { from { opacity: 0; transform: translateY(16px) scale(.98); } }
+@keyframes tr-carta-acende { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tr-carta.ds-pane, .tr-carta-losangos > i { animation: none; }
+  .tr-carta-acoes > .ds-botao > svg { transition: none; }
+}
