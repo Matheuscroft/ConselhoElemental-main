@@ -857,7 +857,7 @@ export const Rituais: React.FC = () => {
 
       {/* Quick Create Modal */}
       <Dialog open={showQuickCreate} onOpenChange={setShowQuickCreate}>
-        <DialogContent className="ds-folha quest-quick-create rc-dialogo" aria-labelledby="ritual-create-title" aria-describedby="ritual-create-description">
+        <DialogContent className="cycle-dialog cycle-composer-dialog cr-dialogo" aria-labelledby="ritual-create-title" aria-describedby="ritual-create-description">
           <DialogHeader>
             <DialogTitle id="ritual-create-title">Novo ritual</DialogTitle>
             <DialogDescription id="ritual-create-description">
