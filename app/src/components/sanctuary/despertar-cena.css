@@ -274,11 +274,8 @@
 .despertar-som {
   padding-inline: 16px;
   border: 1px solid rgb(244 236 224 / 22%);
-  background: rgb(7 11 18 / 35%);
+  background: rgb(7 11 18 / 80%);
   color: rgb(244 236 224 / 70%);
-  /* Safari 17 and earlier only blur behind the prefixed property. */
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
 }
 
 /* Always reachable, never asking to be read before the scene is. */

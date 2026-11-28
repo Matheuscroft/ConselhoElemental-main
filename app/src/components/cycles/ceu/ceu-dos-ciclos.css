@@ -118,10 +118,8 @@
   gap: 8px;
   min-height: 56px;
   padding: 8px 10px 8px 12px;
-  background: rgb(var(--ceu-vidro) / .66);
+  background: rgb(var(--ceu-vidro) / .96);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .10), var(--ds-rim);
-  -webkit-backdrop-filter: blur(var(--ceu-blur)) saturate(var(--ceu-sat));
-  backdrop-filter: blur(var(--ceu-blur)) saturate(var(--ceu-sat));
   color: rgb(var(--el-text));
 }
 .ceu-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }

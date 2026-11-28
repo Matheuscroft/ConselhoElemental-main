@@ -130,7 +130,7 @@
   margin-block-start: 4px;
   padding: 16px;
   border-radius: 16px;
-  background: rgb(var(--el-surface) / 62%);
+  background: rgb(var(--el-surface) / 96%);
   animation: boas-painel var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-stagger) * 8) both;
 }
 

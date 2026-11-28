@@ -104,11 +104,9 @@
   padding: 0 16px;
   border-radius: 999px;
   border: 1px solid rgb(255 255 255 / 0.12);
-  background: rgb(31 25 23 / 0.5);
+  background: rgb(31 25 23 / 0.94);
   color: var(--grimorio-texto);
   font: 600 14px/1 var(--ds-font-body, Inter, system-ui, sans-serif);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
 }
 .grimorio-pilula:active { transform: translateY(1px); }
 .grimorio-pilula:focus-visible { outline: 2px solid #f6ede0; outline-offset: 2px; }

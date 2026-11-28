@@ -4,10 +4,6 @@
  * or earned. Two rows on a phone (place, then the resource thread); one row
  * from 1180px.
  */
-/* The blur radius is a registered length so the Sanctuary header can fade it
-   in; the one blur declaration below reads it, and nothing else blurs. */
-@property --hdr-desfoque { syntax: '<length>'; inherits: false; initial-value: 8px; }
-
 .elemental-topbar {
   --hdr-linha: 52px;
   --hdr-hud: 44px;
@@ -17,10 +13,7 @@
   top: 0;
   z-index: 40;
   padding-top: env(safe-area-inset-top);
-  background: var(--ds-surface-float);
-  --hdr-desfoque: var(--ds-blur-soft);
-  -webkit-backdrop-filter: blur(var(--hdr-desfoque));
-  backdrop-filter: blur(var(--hdr-desfoque));
+  background: var(--ds-surface-solid);
   border-bottom: 1px solid var(--hdr-fio);
 }
 
@@ -271,7 +264,6 @@
   box-sizing: border-box;
   block-size: calc(var(--hdr-linha) + env(safe-area-inset-top));
   padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
-  --hdr-desfoque: 0px;
   background-color: transparent;
   border-bottom: 0;
   border-radius: 0;
@@ -279,8 +271,7 @@
     margin-inline var(--ds-duration-settle) var(--ds-ease),
     padding-inline var(--ds-duration-settle) var(--ds-ease),
     border-radius var(--ds-duration-settle) var(--ds-ease),
-    background-color var(--ds-duration-settle) var(--ds-ease),
-    --hdr-desfoque var(--ds-duration-settle) var(--ds-ease);
+    background-color var(--ds-duration-settle) var(--ds-ease);
 }
 /* The inner row dissolves, so its controls and the HUD share one flex line. */
 .elemental-topbar[data-lugar="santuario"] .elemental-topbar-inner { display: contents; }
@@ -333,8 +324,7 @@
   padding-inline: 8px;
   margin-inline: var(--hdr-pilula);
   border-radius: var(--hdr-raio);
-  --hdr-desfoque: var(--ds-blur-soft);
-  background-color: var(--ds-surface-float);
+  background-color: var(--ds-surface-solid);
 }
 .elemental-topbar[data-lugar="santuario"][data-condensado="true"]::before { opacity: 1; }
 /* In the pill the wordmark gives way to the sigil alone: the pill is narrower than the bar and the wordmark cut the account button. */
@@ -370,8 +360,8 @@
   }
 }
 @keyframes hdr-condensar {
-  from { margin-inline: 0; padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); border-radius: 0; background-color: transparent; --hdr-desfoque: 0px; }
-  to { margin-inline: var(--hdr-pilula); padding-inline: 8px; border-radius: 16px; background-color: var(--ds-surface-float); --hdr-desfoque: var(--ds-blur-soft); }
+  from { margin-inline: 0; padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); border-radius: 0; background-color: transparent; }
+  to { margin-inline: var(--hdr-pilula); padding-inline: 8px; border-radius: 16px; background-color: var(--ds-surface-solid); }
 }
 @keyframes hdr-luz { from { opacity: 1; } to { opacity: 0; } }
 @keyframes hdr-borda { from { opacity: 0; } to { opacity: 1; } }
@@ -454,6 +444,5 @@
   .elemental-topbar[data-lugar="santuario"]::after { animation: none; }
   .elemental-topbar[data-lugar="santuario"][data-condensado="true"] {
     background-color: rgb(var(--el-surface));
-    --hdr-desfoque: 0px;
-  }
+    }
 }

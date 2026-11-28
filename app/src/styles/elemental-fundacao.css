@@ -84,7 +84,7 @@
 /*
  * Surface: how far a thing sits from the page, and what it is made of.
  *
- * Glass is not a decoration to spread: `backdrop-filter` is among the most
+ * There is no glass any more: `backdrop-filter` was among the most
  * expensive things a browser does, and stacking it is how a phone drops
  * frames. It is reserved for what actually floats over content -- an
  * overlay, a sticky bar, the one card in focus. Everything else is a tinted
@@ -96,7 +96,9 @@
 :root {
   --ds-surface-sunken: rgb(var(--el-canvas) / 60%);
   --ds-surface-raised: rgb(var(--el-surface) / 72%);
-  --ds-surface-float: rgb(var(--el-surface) / 86%);
+  --ds-surface-float: rgb(var(--el-surface) / 97%);
+  /* No glass: whatever floats over scrolling content is a solid surface (the blur was removed app-wide). */
+  --ds-surface-solid: rgb(var(--el-surface) / 98%);
 
   --ds-edge: 1px solid rgb(255 255 255 / 9%);
   --ds-edge-lit: 1px solid rgb(var(--el-gold) / 38%);
@@ -116,19 +118,15 @@
  * places where the blur silently did nothing on an iPhone.
  */
 .ds-glass {
-  background: var(--ds-surface-raised);
+  background: var(--ds-surface-solid);
   border: var(--ds-edge);
   box-shadow: var(--ds-rim), var(--ds-lift-near);
-  -webkit-backdrop-filter: blur(var(--ds-blur-soft));
-  backdrop-filter: blur(var(--ds-blur-soft));
 }
 
 .ds-glass-float {
-  background: var(--ds-surface-float);
+  background: var(--ds-surface-solid);
   border: var(--ds-edge);
   box-shadow: var(--ds-rim), var(--ds-lift);
-  -webkit-backdrop-filter: blur(var(--ds-blur-strong));
-  backdrop-filter: blur(var(--ds-blur-strong));
 }
 
 /* The same material without the cost, for anything that is not floating. */

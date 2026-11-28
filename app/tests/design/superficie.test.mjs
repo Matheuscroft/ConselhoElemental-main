@@ -8,7 +8,7 @@ const src = resolve(root, 'src');
 
 const walk = (dir) => readdirSync(dir).flatMap((entry) => {
   const path = join(dir, entry);
-  return statSync(path).isDirectory() ? walk(path) : /\.(css|tsx)$/.test(path) ? [path] : [];
+  return statSync(path).isDirectory() ? walk(path) : /\.(css|tsx?)$/.test(path) ? [path] : [];
 });
 
 const todos = walk(src).map((path) => [relative(root, path), readFileSync(path, 'utf8')]);
@@ -32,54 +32,29 @@ test('every blur carries its prefixed twin, or it does nothing on an iPhone', ()
 });
 
 /**
- * The glass budget. backdrop-filter is among the most expensive things a
- * browser does, and the app is meant to run on a phone. Glass belongs to
- * what actually floats over content; everything else uses `.ds-pane`, which
- * is the same material without the cost and reads almost the same on a dark
- * theme.
- *
- * The number may fall, never rise. Lower it whenever one goes.
- *
- * It went to 12 for the showcase card's foot of blur, deliberately: a real
- * progressive blur costs a backdrop-filter per step, and one layer with a
- * gradient mask reads the same for one. It only exists while a card is open,
- * so on a list of twenty journeys the runtime cost is a single blurred strip.
+ * No glass (Fábio, 28/11/2026). The app no longer blurs anything behind a
+ * surface: whatever floats over scrolling content is a solid surface
+ * (`.ds-glass`/`.ds-glass-float` are kept as names, but are opaque recipes).
+ * The ceiling is zero and must stay zero: no new backdrop-filter, no
+ * `backdrop-blur-*` class.
  */
-const TETO_VIDRO = 13;
-// 15 is a photograph of reality, not a goal: 11 declarations in .css plus four
-// Tailwind `backdrop-blur-*` classes that escaped the old guard. The four are
-// MobileBottomNav, Auth and the two VideoExercisePlayer. They should fall.
-// 16, approved by Fábio (09/11/2026): the glass sill of the two sky buttons in
-// Ciclos (`.ceu-peitoril`, one declaration for Moon and Season, each blurring
-// its own canvas). If it goes, the number goes back to 15.
-// 13 (15/11/2026): the count had already fallen to 12 without the ceiling
-// following it (the old login page and its blurs were deleted). The Sanctuary's
-// altar adds one, `.ep-next.ep-vidro`: the single real pane of that screen,
-// with the week's light behind it, asked for by Fábio. 12 + 1 = 13, so the
-// ceiling still comes down by two. On that screen at most three blurred
-// surfaces are visible at once (top bar, bottom navigation, altar) and none of
-// them sits over another.
-// 14 (15/11/2026): Pilares' UAU pass adds `.palco-leitura`, the single real pane
-// of that screen (the selected element's card, with that element's light behind
-// it), as asked by Fábio ("vidro real"). Same budget on screen: top bar, bottom
-// navigation and that card, none over another.
-// 15 (16/11/2026): Rituals' UAU pass adds `.rit-busca`, the single real pane of
-// that screen (search and filter, with the week's light behind it), as asked by
-// Fábio ("vidro real"). Cycles' pass adds none: its day panel reuses the existing
-// `.ds-glass-float`. Same budget on screen: top bar, bottom navigation and that one pane.
-// 14 (16/11/2026): the Training module's UAU pass adds none (every screen reuses
-// `.ds-glass-float`) and removes the `backdrop-blur-md` on the video player's play
-// button, so the real count falls from 15 to 14 and the ceiling follows it down.
-// 13 (17/11/2026): CSS cleanup removed the orphan `.cycle-completion-notice` (no markup used it) and its blur.
-// 13 again (17/11/2026): the bottom bar is full width and near-opaque, with no blur, so the ceiling returns to 13.
+const TETO_VIDRO = 0;
 
-test('the app does not spread glass', () => {
+test('the app has no glass: no backdrop-filter anywhere', () => {
   const total = todos.reduce((soma, [arquivo, texto]) => soma
     + (arquivo.endsWith('.css') ? (texto.match(semPrefixo) ?? []).length : (texto.match(classesBlur) ?? []).length), 0);
   assert.ok(
     total <= TETO_VIDRO,
-    `blurred surfaces rose from ${TETO_VIDRO} to ${total}. Use .ds-pane unless the thing truly floats over content.`,
+    `found ${total} blurred surface(s); the ceiling is ${TETO_VIDRO}. Use a solid surface (.ds-pane / .ds-glass-float) instead of backdrop-filter.`,
   );
+});
+
+test('no script animates or sets a backdrop filter either', () => {
+  const achados = todos
+    .filter(([arquivo]) => /\.tsx?$/.test(arquivo))
+    .filter(([, texto]) => /backdropFilter|WebkitBackdropFilter/.test(texto))
+    .map(([arquivo]) => arquivo);
+  assert.deepEqual(achados, [], 'backdropFilter is glass by another name');
 });
 
 test('the surface recipes exist and carry their own prefix', () => {

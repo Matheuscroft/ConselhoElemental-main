@@ -39,11 +39,9 @@
   color: rgb(var(--el-text));
   background:
     linear-gradient(135deg, color-mix(in srgb, var(--noticia-tinta) 70%, transparent), transparent 60%),
-    var(--ds-surface-float);
+    var(--ds-surface-solid);
   border: 1px solid color-mix(in srgb, var(--noticia-acento) 45%, transparent);
   box-shadow: var(--ds-rim), var(--ds-lift), 0 0 1.5rem color-mix(in srgb, var(--noticia-aura) 24%, transparent);
-  -webkit-backdrop-filter: blur(var(--ds-blur-strong));
-  backdrop-filter: blur(var(--ds-blur-strong));
   animation: noticia-entra var(--ds-duration-settle) var(--ds-ease-conjure) backwards;
 }
 .noticia.is-saindo { animation: noticia-sai var(--ds-duration-reveal) var(--ds-ease-exit) both; }

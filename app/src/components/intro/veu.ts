@@ -98,18 +98,11 @@ export function criarVeu(): Veu {
       animacoes = animacoes.filter((a) => a.playState !== 'finished');
       if (tom === 'luz') {
         // continuidade de tom: a luz quente passa pelo crepúsculo da cena e se abre sobre a tela escura do app,
-        // com um desfoque leve que se dissolve junto (o "movimento" da passagem)
-        const desfoque = CSS.supports?.('backdrop-filter', 'blur(1px)') || CSS.supports?.('-webkit-backdrop-filter', 'blur(1px)');
+        // (sem desfoque: só opacidade)
         const passos: Promise<void>[] = [
           animar(luz, [{ opacity: 1 }, { opacity: 0.55, offset: 0.3 }, { opacity: 0 }], ms, 'cubic-bezier(0.2, 0.6, 0.35, 1)'),
           animar(noite, [{ opacity: 0 }, { opacity: 0.5, offset: 0.35 }, { opacity: 0 }], ms, 'ease-out'),
         ];
-        if (desfoque) {
-          passos.push(animar(el, [
-            { backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' } as Keyframe,
-            { backdropFilter: 'blur(0px)', WebkitBackdropFilter: 'blur(0px)' } as Keyframe,
-          ], ms * 0.8, 'ease-out'));
-        }
         await Promise.all(passos);
       } else {
         await animar(noite, [{ opacity: 1 }, { opacity: 0 }], ms, 'ease-out');
