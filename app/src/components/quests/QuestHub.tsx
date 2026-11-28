@@ -1,5 +1,5 @@
 import { AchievementCompletion } from './AchievementCompletion';
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAppStore } from '@/stores/appStore';
@@ -40,15 +40,67 @@ export function QuestHub({ onManageTask }: { onManageTask: (id: string) => void 
   const board = useRef<HTMLDivElement>(null);
   const focusNext = useRef(false);
   const explicitStep = params.get('etapa');
+  // Tocar no nó abre o painel; tocar de novo recolhe e devolve a tela a onde estava antes da abertura.
+  const [fechada, setFechada] = useState(false);
+  const aberta = fechada ? undefined : selected?.key;
+  const viaToque = useRef(false);
+  const rolagemSalva = useRef<{ alvo: HTMLElement; topo: number } | null>(null);
+  const rolagem = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  const rolador = (): HTMLElement => {
+    for (let el = board.current?.parentElement ?? null; el; el = el.parentElement) {
+      const { overflowY } = getComputedStyle(el);
+      if ((overflowY === 'auto' || overflowY === 'scroll') && el.scrollHeight > el.clientHeight) return el;
+    }
+    return (document.scrollingElement ?? document.documentElement) as HTMLElement;
+  };
   useEffect(() => {
-    if (explicitStep) board.current?.querySelector<HTMLElement>('.quest-step[aria-expanded=true]')?.scrollIntoView({ block: 'nearest' });
+    if (explicitStep && !viaToque.current) board.current?.querySelector<HTMLElement>('.quest-step[aria-expanded=true]')?.scrollIntoView({ block: 'nearest' });
   }, [explicitStep]);
+  // Ao abrir, se o painel ficar fora da tela (a barra de baixo ocupa ~96 px), rola o mínimo para mostrá-lo.
+  useEffect(() => {
+    if (!aberta || !viaToque.current) return;
+    viaToque.current = false;
+    const quadro = requestAnimationFrame(() => {
+      const painel = board.current?.querySelector<HTMLElement>('.quest-step-detail');
+      if (!painel) return;
+      const alvo = rolador();
+      const rect = painel.getBoundingClientRect();
+      const limite = window.innerHeight - 104;
+      if (rect.bottom > limite) alvo.scrollBy({ top: Math.min(rect.bottom - limite, Math.max(0, rect.top - 120)), behavior: rolagem() });
+    });
+    return () => cancelAnimationFrame(quadro);
+  }, [aberta]);
+  const alternar = (key: string) => {
+    if (!trail) return;
+    if (aberta === key) {
+      setFechada(true);
+      const salvo = rolagemSalva.current; rolagemSalva.current = null;
+      if (salvo?.alvo.isConnected) requestAnimationFrame(() => salvo.alvo.scrollTo({ top: salvo.topo, behavior: rolagem() }));
+      return;
+    }
+    viaToque.current = true;
+    if (!aberta || !rolagemSalva.current) { const alvo = rolador(); rolagemSalva.current = { alvo, topo: alvo.scrollTop }; }
+    select(trail.key, key);
+  };
+  // Esc recolhe o painel (menos quando uma janela está aberta) e devolve o foco ao nó.
+  useEffect(() => {
+    if (!aberta) return;
+    const aoTeclar = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('[role=dialog]')) return;
+      const no = board.current?.querySelector<HTMLElement>('.quest-step[aria-expanded=true]');
+      alternar(aberta);
+      no?.focus();
+    };
+    document.addEventListener('keydown', aoTeclar);
+    return () => document.removeEventListener('keydown', aoTeclar);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aberta, trail?.key]);
   const timerTask = tasks.find(t => t.id === timerId);
   const ownsTimer = !!timerId && ownsRitualTimer(state, { accountId: currentAccountId, taskId: timerId });
   const runningTask = timer.entityType === 'TASK' ? tasks.find(t => t.id === timer.entityId && !t.isCompleted) : undefined;
   const select = (key: string, step?: string) => {
     setParams(previous => { const next = new URLSearchParams(previous); next.delete('view'); next.set('trilha', key); if (step) next.set('etapa', step); else next.delete('etapa'); return next; }, { state: { questStepSelection: key === trail?.key && !!step } });
-    setMessage('');
+    setMessage(''); setFechada(false);
   };
   const begin = (id: string, trigger: HTMLElement) => {
     const task = useAppStore.getState().tasks.find(t => t.id === id);
@@ -85,12 +137,28 @@ export function QuestHub({ onManageTask }: { onManageTask: (id: string) => void 
     if (returnFocus.current?.isConnected) returnFocus.current.focus(); else hubTitle.current?.focus();
   };
   const detail = (step: QuestStep) => {
-    if (!step.available) return <p>Este ritual não está mais disponível. Você pode revisar a composição em {trail.kind === 'project' ? 'Grandes Obras' : 'Jornadas'}.</p>;
-    if (step.completed) return <><p><ArcaneIcon name="concluir" size={16} />Ritual concluído. Seu resultado está no histórico.</p><button className="quest-secondary" onClick={() => onManageTask(step.id)}>Ver ritual e resultado</button></>;
-    if (trail.archived || trail.completed) return <p>Esta trilha está {trail.archived ? 'arquivada' : 'concluída'}. Revise seu estado na página de origem para continuar.</p>;
-    if (step.native || step.kind === 'habit') return <><p>{step.native ? 'Continue este treino no módulo de Treinos.' : 'Este ciclo se repete na sua rotina e tem seu próprio calendário.'}</p><Link className="quest-primary" to={step.native ? '/treinos' : '/ciclos'}>{step.native ? 'Abrir treino' : 'Abrir ciclos'}</Link></>;
-    if (step.hasChildren) return <><p>Este ritual tem subetapas. Abra seus detalhes para acompanhar cada uma.</p><button className="quest-primary" onClick={() => onManageTask(step.id)}>Abrir subetapas</button></>;
-    return <><strong className="quest-balao-titulo">{step.title}</strong><small className="quest-balao-sub">{step.plannedMinutes !== null ? `${step.plannedMinutes} min planejados` : 'Conclua quando terminar'}</small><div className="quest-detail-actions"><button className="quest-primary quest-botao3d" onClick={event => begin(step.id, event.currentTarget)}><ArcaneIcon name="iniciar" size={17} />{timer.entityId === step.id && timer.entityType === 'TASK' ? 'Retomar etapa' : 'Iniciar etapa'}</button><button className="quest-text-button" onClick={() => onManageTask(step.id)}>Detalhes e edição</button></div></>;
+    const indice = trail.steps.findIndex(item => item.key === step.key);
+    const emCurso = timer.entityType === 'TASK' && timer.entityId === step.id && !step.completed;
+    const estado = !step.available ? 'Indisponível' : step.completed ? 'Concluída' : step.kind === 'habit' ? 'Ciclo recorrente'
+      : emCurso ? (timer.isRunning ? 'Em andamento' : 'Pausado') : trail.next?.key === step.key ? 'Próxima' : '';
+    const kicker = [trail.kind === 'project' ? step.chapter : '', `Etapa ${indice + 1}`, estado].filter(Boolean).join(' · ');
+    const xp = step.xp ? `+${Number.isInteger(step.xp) ? step.xp : step.xp.toFixed(1)} XP` : '';
+    const painel = (caso: string, meta: ReactNode, acoes?: ReactNode) => <div className="tr-painel tr-moldura" data-caso={caso}>
+      <span className="tr-painel-kicker">{kicker}</span>
+      <strong className="tr-painel-titulo">{step.title}</strong>
+      <hr className="ds-filete" />
+      <p className="tr-painel-meta">{meta}</p>
+      {acoes && <div className="tr-painel-acoes">{acoes}</div>}
+    </div>;
+    if (!step.available) return painel('indisponivel', <>Este ritual não está mais disponível. Você pode revisar a composição em {trail.kind === 'project' ? 'Grandes Obras' : 'Jornadas'}.</>);
+    if (step.completed) return painel('feita', <><ArcaneIcon name="concluir" size={16} />{['Concluída', xp, 'Resultado no histórico'].filter(Boolean).join(' · ')}</>, <button className="ds-botao" data-tipo="secundario" onClick={() => onManageTask(step.id)}>Ver ritual e resultado</button>);
+    if (trail.archived || trail.completed) return painel('encerrada', <>Esta trilha está {trail.archived ? 'arquivada' : 'concluída'}. Revise seu estado na página de origem para continuar.</>);
+    if (step.native || step.kind === 'habit') return painel('ciclo', step.native ? 'Continue este treino no módulo de Treinos.' : 'Este ciclo se repete na sua rotina e tem seu próprio calendário.', <Link className="tr-iniciar" data-tipo="primario" to={step.native ? '/treinos' : '/ciclos'}><Placa icone="ciclo">{step.native ? 'Abrir treino' : 'Abrir ciclos'}</Placa></Link>);
+    if (step.hasChildren) return painel('subetapas', 'Este ritual tem subetapas. Abra seus detalhes para acompanhar cada uma.', <button className="tr-iniciar" data-tipo="primario" onClick={() => onManageTask(step.id)}><Placa icone="ritual">Abrir subetapas</Placa></button>);
+    return painel('padrao', step.plannedMinutes !== null ? `${step.plannedMinutes} min planejados` : 'Conclua quando terminar', <>
+      <button className="tr-iniciar" data-tipo="primario" onClick={event => begin(step.id, event.currentTarget)}><Placa icone="iniciar">{emCurso ? 'Retomar etapa' : 'Iniciar etapa'}</Placa></button>
+      <button className="ds-elo" onClick={() => onManageTask(step.id)}>Detalhes e edição</button>
+    </>);
   };
   return <section className="quest-hub" aria-labelledby="quest-hub-title">
     <header className="quest-section-heading"><div><h1 id="quest-hub-title" ref={hubTitle} tabIndex={-1}>Trilhas de conquistas</h1><p>Execute os rituais das suas Jornadas e Grandes Obras. Ciclos seguem seu próprio calendário.</p></div></header>
@@ -104,7 +172,7 @@ export function QuestHub({ onManageTask }: { onManageTask: (id: string) => void 
       <div className="quest-board" data-element={trail.element} ref={board}>
         <header className="quest-banner"><span className="quest-banner-seal"><QuestRune element={trail.element} size={60} /></span><div><span className="quest-kicker">{trail.kind === 'quest' ? 'Jornada' : 'Grande Obra'}</span><h2>{trail.title}</h2>{trail.description && <p>{trail.description}</p>}<div className="quest-progress-label"><span>{trail.done} de {trail.total} rituais concluídos</span>{trail.steps.some(s => s.kind === 'habit') && <span>{trail.steps.filter(s => s.kind === 'habit').length} ciclos vinculados</span>}</div><QuestProgress done={trail.done} total={trail.total} /></div></header>
         <div className="quest-board-body"><p className="quest-freedom">{trail.archived ? 'Trilha arquivada. Seu percurso continua disponível para consulta.' : trail.completed ? 'Trilha concluída. Explore o percurso e seus resultados.' : 'A próxima etapa é uma sugestão. Você pode escolher qualquer ritual.'}</p>
-          {trail.steps.length ? <QuestTrailMap trail={trail} selectedKey={selected?.key} onSelect={key => select(trail.key, key)} detail={detail} /> : <div className="quest-empty"><ArcaneIcon name="jornada" size={42} /><h3>O primeiro passo é seu</h3><p>Adicione um ritual para começar a desenhar esta trilha.</p></div>}
+          {trail.steps.length ? <QuestTrailMap trail={trail} selectedKey={aberta} onSelect={alternar} detail={detail} emAndamento={timer.entityType === 'TASK' ? timer.entityId ?? undefined : undefined} pausado={!timer.isRunning} /> : <div className="quest-empty"><ArcaneIcon name="jornada" size={42} /><h3>O primeiro passo é seu</h3><p>Adicione um ritual para começar a desenhar esta trilha.</p></div>}
           {!trail.archived && !trail.completed && <AppendStep key={trail.key} trail={trail} accountId={currentAccountId} />}
           <AchievementCompletion kind={trail.kind} id={trail.id} />
           <Link className="quest-origin" to={trail.kind === 'project' ? '/grandes-obras' : '/jornadas'}>Gerenciar {trail.kind === 'project' ? 'Grandes Obras e capítulos' : 'Jornadas'}</Link>
@@ -129,6 +197,11 @@ export function QuestHub({ onManageTask }: { onManageTask: (id: string) => void 
   </section>;
 }
 
+/** A placa dourada do botão principal do painel: o losango à esquerda guarda o glifo; o rótulo vai em Cinzel. */
+function Placa({ icone, children }: { icone: 'iniciar' | 'ciclo' | 'ritual'; children: ReactNode }) {
+  return <span className="tr-iniciar-placa"><span className="tr-iniciar-gema" aria-hidden="true"><ArcaneIcon name={icone} size={14} /></span>{children}</span>;
+}
+
 function AppendStep({ trail, accountId }: { trail: ReturnType<typeof buildQuestTrails>[number]; accountId: string | null }) {
   const [title, setTitle] = useState('');
   const [chapter, setChapter] = useState(trail.chapters[0]?.id ?? '');
@@ -139,5 +212,5 @@ function AppendStep({ trail, accountId }: { trail: ReturnType<typeof buildQuestT
     try { appendQuestStep(useAppStore.getState, accountId, trail.key, title, chapter); setTitle(''); setError(''); setConfirmation('Etapa adicionada à trilha.'); }
     catch (reason) { setConfirmation(''); setError(reason instanceof Error ? reason.message : 'Não foi possível adicionar a etapa.'); }
   };
-  return <details className="quest-append"><summary><ArcaneIcon name="criar" size={18} />Adicionar etapa</summary>{trail.kind === 'project' && !trail.chapters.length ? <p>Crie um capítulo em <Link to="/grandes-obras">Grandes Obras</Link> para organizar suas próximas etapas.</p> : <form className="quest-form" onSubmit={submit}><label className="ds-campo"><span>Nome do ritual</span><input required value={title} onChange={e => { setTitle(e.target.value); setConfirmation(''); }} placeholder="Um passo concreto para sua conquista" /></label>{trail.kind === 'project' && <label className="ds-campo"><span>Capítulo</span><select value={chapter} onChange={e => setChapter(e.target.value)}>{trail.chapters.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}</select></label>}<button className="quest-primary" type="submit">Adicionar ritual</button>{error && <p className="quest-error" role="alert">{error}</p>}{confirmation && <p role="status">{confirmation}</p>}</form>}</details>;
+  return <details className="quest-append"><summary><ArcaneIcon name="criar" size={18} />Adicionar etapa</summary>{trail.kind === 'project' && !trail.chapters.length ? <p>Crie um capítulo em <Link to="/grandes-obras">Grandes Obras</Link> para organizar suas próximas etapas.</p> : <form className="quest-form" onSubmit={submit}><label className="ds-campo"><span>Nome do ritual</span><input required value={title} onChange={e => { setTitle(e.target.value); setConfirmation(''); }} placeholder="Um passo concreto para sua conquista" /></label>{trail.kind === 'project' && <label className="ds-campo"><span>Capítulo</span><select value={chapter} onChange={e => setChapter(e.target.value)}>{trail.chapters.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}</select></label>}<button className="ds-botao" data-tipo="secundario" type="submit">Adicionar ritual</button>{error && <p className="quest-error" role="alert">{error}</p>}{confirmation && <p role="status">{confirmation}</p>}</form>}</details>;
 }

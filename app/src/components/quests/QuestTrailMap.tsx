@@ -32,29 +32,32 @@ export function QuestTrailMap({ trail, selectedKey, onSelect, detail, emAndament
   const progresso = trail.total > 0 ? trail.done / trail.total : 0;
   const marcos = Math.min(trail.total, 12);
   const feitos = trail.total > 0 ? Math.round((trail.done / trail.total) * marcos) : 0;
+  const estados = trail.steps.map(step => estadoDaEtapa(step, trail.next?.key === step.key, emAndamento));
+  const luz = (e?: EstadoDaEtapa) => e === 'proxima' || e === 'andamento';
   return <div className="quest-map tr-mapa" data-element={trail.element} style={{ '--passo-total': Math.min(trail.steps.length, 14) } as CSSProperties}>
     <ol className="quest-path" aria-label={`Etapas de ${trail.title}`}>
       {trail.steps.map((step, index) => {
         const selected = selectedKey === step.key;
         const next = trail.next?.key === step.key;
-        const estado = estadoDaEtapa(step, next, emAndamento);
+        const estado = estados[index];
         const detailId = `quest-detail-${encodeURIComponent(trail.key)}-${index}`;
         const offset = OFFSETS[index % OFFSETS.length];
+        const lado = offset > 0 ? 'esq' : offset < 0 ? 'dir' : index % 4 === 0 ? 'dir' : 'esq';
         const delta = OFFSETS[(index + 1) % OFFSETS.length] - offset;
         const estadoTexto = estado === 'indisponivel' ? 'Indisponível'
           : estado === 'feita' ? (step.xp ? <>Concluída <b className="quest-xp-chip">+{xpTexto(step.xp)} XP</b></> : 'Concluída')
           : estado === 'ciclo' ? 'Ciclo recorrente'
           : estado === 'andamento' ? (pausado ? 'Pausado' : 'Em andamento')
           : estado === 'proxima' ? 'Próxima etapa' : 'Disponível';
-        return <li key={step.key} style={{ '--step-offset': offset, '--step-direction': delta, '--passo': Math.min(index, 14), '--prog': progresso } as CSSProperties} data-estado={estado} data-complete={step.available && step.completed} data-next={next} data-available={step.available} data-selected={selected}>
+        return <li key={step.key} style={{ '--step-offset': offset, '--step-direction': delta, '--passo': Math.min(index, 14), '--prog': progresso, '--tr-extra': luz(estados[index + 1]) ? '28px' : '0px' } as CSSProperties} data-estado={estado} data-lado={lado} data-complete={step.available && step.completed} data-next={next} data-available={step.available} data-selected={selected}>
           {index < trail.steps.length - 1 && <svg className="quest-connector" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path className="tr-fio" d="M0 0 C0 50 100 50 100 100" /><path className="tr-fio-ouro" d="M0 0 C0 50 100 50 100 100" /></svg>}
           <button type="button" className="quest-step tr-no" onClick={() => onSelect(step.key)} aria-expanded={selected} aria-controls={selected ? detailId : undefined} aria-current={next ? 'step' : undefined}>
             <NoDaEtapa estado={estado} xp={step.xp ?? 0} aviso={estado === 'andamento' ? (pausado ? 'Pausado' : 'Em andamento') : 'Começar'}>
-              {estado === 'indisponivel' ? <ArcaneIcon name="alerta" size={24} />
-                : estado === 'feita' ? <ArcaneIcon name="concluir" size={26} />
-                : estado === 'ciclo' ? <ArcaneIcon name="ciclo" size={26} />
-                : estado === 'andamento' ? <ArcaneIcon name="iniciar" size={26} />
-                : <QuestRune element={trail.element} size={32} />}
+              {estado === 'indisponivel' ? <ArcaneIcon name="alerta" size={30} />
+                : estado === 'feita' ? <ArcaneIcon name="concluir" size={34} />
+                : estado === 'ciclo' ? <ArcaneIcon name="ciclo" size={34} />
+                : estado === 'andamento' ? <ArcaneIcon name="iniciar" size={34} />
+                : <QuestRune element={trail.element} size={40} />}
             </NoDaEtapa>
             <span className="quest-step-label tr-placa"><small className="ds-meta">{step.chapter && <span>{step.chapter}</span>}<span>Etapa {index + 1}</span></small><strong>{step.title}</strong><span className="tr-estado">{estadoTexto}</span></span>
           </button>

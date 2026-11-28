@@ -38,7 +38,7 @@
   inline-size: 280px;
   block-size: 280px;
   left: calc(50% + var(--step-offset) * var(--quest-swing) - 140px);
-  top: calc(56px - 140px);
+  top: calc(46px - 140px);
   background: radial-gradient(circle, color-mix(in srgb, var(--elem-acento) 14%, transparent), transparent 70%);
   pointer-events: none;
 }
@@ -53,8 +53,9 @@
   --tr-filete: color-mix(in srgb, var(--mat-latao) 28%, transparent);
   --tr-filete-largura: 1px;
   --tr-vertice: var(--tr-moldura);
-  --tr-medalhao: rgb(var(--el-canvas));
-  --tr-glifo: color-mix(in srgb, var(--elem-acento) 60%, transparent);
+  --tr-medalhao: radial-gradient(circle at 50% 36%, color-mix(in srgb, var(--elem-acento) 24%, rgb(var(--el-surface))) 0, color-mix(in srgb, var(--elem-acento) 9%, rgb(var(--el-surface))) 100%);
+  --tr-glifo: color-mix(in srgb, var(--elem-acento) 78%, rgb(var(--el-surface)));
+  --tr-halo: 0 0 0 transparent;
   --tr-glifo-luz: none;
   --tr-estado: rgb(var(--el-muted));
 }
@@ -64,17 +65,18 @@
   --tr-filete: var(--elem-acento);
   --tr-filete-largura: 1.5px;
   --tr-vertice: var(--mat-latao);
-  --tr-medalhao: radial-gradient(circle at 50% 40%, var(--elem-tinta), transparent 75%), rgb(var(--el-canvas));
-  --tr-glifo: var(--elem-acento);
-  --tr-glifo-luz: drop-shadow(0 0 6px color-mix(in srgb, var(--elem-acento) 60%, transparent));
+  --tr-medalhao: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--elem-acento) 78%, rgb(var(--el-surface))) 0, color-mix(in srgb, var(--elem-acento) 44%, rgb(var(--el-surface))) 66%, color-mix(in srgb, var(--elem-acento) 26%, rgb(var(--el-surface))) 100%);
+  --tr-glifo: color-mix(in srgb, var(--elem-acento) 25%, white);
+  --tr-glifo-luz: drop-shadow(0 0 7px color-mix(in srgb, var(--elem-acento) 80%, transparent));
+  --tr-halo: 0 0 22px color-mix(in srgb, var(--elem-acento) 50%, transparent);
   --tr-estado: var(--elem-acento);
 }
 .quest-path > li[data-estado="feita"] {
   --tr-moldura: rgb(var(--el-gold));
   --tr-filete: rgb(var(--el-gold) / .5);
   --tr-vertice: rgb(var(--el-gold));
-  --tr-medalhao: color-mix(in srgb, rgb(var(--el-gold)) 20%, rgb(var(--el-canvas)));
-  --tr-glifo: rgb(var(--el-gold));
+  --tr-medalhao: radial-gradient(circle at 50% 36%, color-mix(in srgb, rgb(var(--el-gold)) 42%, rgb(var(--el-surface))) 0, color-mix(in srgb, rgb(var(--el-gold)) 22%, rgb(var(--el-surface))) 100%);
+  --tr-glifo: color-mix(in srgb, rgb(var(--el-gold)) 70%, white);
   --tr-estado: rgb(var(--el-gold));
 }
 .quest-path > li[data-estado="ciclo"] {
@@ -83,19 +85,20 @@
 .quest-path > li[data-estado="indisponivel"] {
   --tr-moldura: color-mix(in srgb, var(--mat-latao) 25%, transparent);
   --tr-filete: color-mix(in srgb, var(--mat-latao) 14%, transparent);
-  --tr-medalhao: color-mix(in srgb, rgb(var(--el-canvas)) 40%, rgb(var(--el-surface)));
+  --tr-medalhao: color-mix(in srgb, rgb(var(--el-surface)) 88%, white);
   --tr-glifo: rgb(var(--el-muted));
 }
 
 /* ---------- O nó: um losango de latão com um medalhão redondo dentro ---------- */
 .tr-no-caixa {
-  position: relative;
+  position: absolute;
+  top: 0;
+  left: calc(50% + var(--step-offset) * var(--quest-swing) - 46px);
   display: grid;
   place-items: center;
-  inline-size: 76px;
-  block-size: 76px;
-  flex: 0 0 auto;
-  margin-block: 8px;
+  inline-size: 92px;
+  block-size: 92px;
+  margin: 0;
   transition: transform var(--ds-duration-settle) var(--ds-ease-conjure);
   animation: tr-acender var(--ds-duration-settle) var(--ds-ease-conjure) calc(var(--passo, 0) * var(--ds-stagger)) backwards;
 }
@@ -103,7 +106,7 @@
 /* A moldura: um quadrado de 54 px girado 45 graus. O filete vai por dentro; os quatro vértices ganham um mini-losango. */
 .tr-no-moldura {
   position: absolute;
-  inset: 11px;
+  inset: 13px;
   box-sizing: border-box;
   transform: rotate(45deg);
   border: 1.5px solid var(--tr-moldura);
@@ -142,12 +145,13 @@
   position: relative;
   display: grid;
   place-items: center;
-  inline-size: 46px;
-  block-size: 46px;
+  inline-size: 60px;
+  block-size: 60px;
   border-radius: 50%;
   background: var(--tr-medalhao);
   color: var(--tr-glifo);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), inset 0 -6px 10px rgb(0 0 0 / .3), 0 10px 18px -8px rgb(0 0 0 / .6);
+  /* Bisel: aro claro de 1 px, luz em cima, sombra embaixo, sombra projetada e, nos estados acesos, um halo do elemento. */
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), inset 0 2px 0 rgb(255 255 255 / .34), inset 0 -10px 14px rgb(0 0 0 / .38), 0 10px 16px -6px rgb(0 0 0 / .75), var(--tr-halo, 0 0 0 transparent);
 }
 .tr-no-medalhao > svg { filter: var(--tr-glifo-luz); }
 /* Em andamento: um anel estático, preenchido até a metade, na cor do elemento. */
@@ -167,7 +171,7 @@
   inset-inline-start: 50%;
   inset-block-end: 50%;
   inline-size: 28px;
-  block-size: 72px;
+  block-size: 46px;
   margin-inline-start: -14px;
   pointer-events: none;
   background: linear-gradient(to top, color-mix(in srgb, var(--elem-acento) 85%, transparent), transparent);
@@ -215,12 +219,16 @@
 
 /* ---------- O rótulo, em placa ---------- */
 .quest-step-label.tr-placa {
+  /* O rótulo fica ao lado do nó, do lado oposto ao do balanço, e nunca passa do espaço entre o nó e a borda do mapa. */
+  --tr-cx: calc(50% + var(--step-offset) * var(--quest-swing));
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  inline-size: fit-content;
   min-width: 0;
-  max-inline-size: 100%;
   display: grid;
-  justify-items: center;
-  gap: 3px;
-  padding: 6px 12px;
+  gap: 1px;
+  padding: 4px 8px;
   border-radius: 12px;
   background: rgb(var(--el-canvas) / .86);
   overflow-wrap: anywhere;
@@ -235,11 +243,25 @@
   letter-spacing: .08em;
   text-transform: uppercase;
 }
-.tr-placa strong { color: var(--quest-text); font-size: var(--ds-text-body); font-weight: 600; line-height: 1.4; }
-.quest-path > li:is([data-estado="proxima"], [data-estado="andamento"]) .tr-placa strong { font-size: var(--ds-text-lead); }
+.tr-placa strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; color: var(--quest-text); font-size: var(--ds-text-small); font-weight: 600; line-height: 1.4; }
+.quest-path > li:is([data-estado="proxima"], [data-estado="andamento"]) .tr-placa strong { font-size: var(--ds-text-body); }
 .tr-estado { color: var(--tr-estado); font-size: var(--ds-text-micro); line-height: 1.4; }
 .quest-path > li:is([data-estado="proxima"], [data-estado="andamento"], [data-estado="feita"]) .tr-estado { font-weight: 600; }
 .quest-path > li[data-estado="indisponivel"] .tr-placa { opacity: .6; }
+/* Lado do rótulo: o oposto ao do balanço; no centro, alterna. data-lado vem do mapa. */
+.quest-path > li[data-lado="dir"] .tr-placa { left: calc(var(--tr-cx) + 54px); max-inline-size: calc(100% - var(--tr-cx) - 54px); justify-items: start; text-align: start; }
+.quest-path > li[data-lado="esq"] .tr-placa { right: calc(100% - var(--tr-cx) + 54px); max-inline-size: calc(var(--tr-cx) - 54px); justify-items: end; text-align: end; }
+.quest-path > li[data-lado="esq"] .tr-placa .ds-meta { justify-content: flex-end; }
+.quest-path > li[data-lado="dir"] .tr-placa .ds-meta { justify-content: flex-start; }
+/* A plaqueta "Começar" sobe acima do nó: a etapa que a leva ganha folga em cima. */
+.quest-path > li:is([data-estado="proxima"], [data-estado="andamento"]) { margin-block-start: 28px; }
+/* O anel de foco acompanha o nó e o rótulo, não a linha inteira. */
+.quest-step:focus-visible { outline: none; }
+.quest-step:focus-visible .tr-no-selecao { opacity: 1; }
+.quest-step:focus-visible .tr-placa { outline: 2px solid rgb(var(--el-gold) / .8); outline-offset: 2px; }
+.tr-estado { display: flex; flex-wrap: wrap; gap: 0 4px; }
+.quest-path > li[data-lado="esq"] .tr-estado { justify-content: flex-end; }
+
 /* O ganho, em placa de ouro fosco. */
 .quest-xp-chip {
   display: inline-block;
@@ -279,7 +301,7 @@
 .tr-no-caixa[data-acabou] .tr-no-medalhao { animation: tr-assenta var(--ds-duration-settle) var(--ds-ease-conjure) both; }
 .tr-onda {
   position: absolute;
-  inset: 15px;
+  inset: 19px;
   border: 1.5px solid rgb(var(--el-gold));
   border-radius: 50%;
   pointer-events: none;
@@ -304,6 +326,179 @@
   animation: tr-xp var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-stagger) * 4) both;
 }
 
+/* ---------- O painel da etapa: escuro, com moldura de latão e cantoneiras; o elemento só tinge borda e véu ---------- */
+/* A caixa de fora só posiciona (âncora e origem do movimento); o cartão escuro é o .tr-painel, a ~88% do mapa. */
+.quest-map .quest-step-detail {
+  position: relative;
+  margin: 12px 0 0;
+  overflow-wrap: anywhere;
+  transform-origin: calc(50% + var(--step-offset, 0) * var(--quest-swing)) 0;
+  animation: tr-painel-abre var(--ds-duration-reveal) var(--ds-ease-conjure) both;
+}
+/* A âncora: um losango de latão colado à borda de cima do cartão, alinhado ao centro do nó. */
+.quest-map .quest-step-detail::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inline-size: 12px;
+  block-size: 12px;
+  top: -6px;
+  left: calc(50% + var(--step-offset, 0) * var(--quest-swing) - 6px);
+  box-sizing: border-box;
+  transform: rotate(45deg);
+  background-color: rgb(var(--el-surface));
+  border-top: 1px solid var(--mat-latao);
+  border-left: 1px solid var(--mat-latao);
+}
+.tr-painel {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  inline-size: 88%;
+  margin-inline: auto;
+  padding: 12px 16px 6px;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  border: 1px solid color-mix(in srgb, var(--mat-latao) 70%, var(--elem-acento) 30%);
+  border-radius: 16px;
+  background-color: rgb(var(--el-surface) / .97);
+  background-image: radial-gradient(ellipse 80% 60% at 50% 0, color-mix(in srgb, var(--elem-acento) 12%, transparent), transparent);
+  box-shadow: var(--ds-lift-near);
+}
+.tr-painel-kicker {
+  color: var(--elem-acento);
+  font-size: var(--ds-text-micro);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.tr-painel-titulo {
+  color: rgb(var(--el-text));
+  font-family: var(--ds-font-heading);
+  font-size: var(--ds-text-lead);
+  font-weight: 500;
+  line-height: 1.3;
+}
+.tr-painel > .ds-filete { inline-size: 64%; margin: 4px auto 6px; }
+.tr-painel-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: rgb(var(--el-muted));
+  font-size: var(--ds-text-small);
+  line-height: 1.6;
+}
+.tr-painel-meta > svg { flex: 0 0 auto; color: rgb(var(--el-gold)); }
+.tr-painel-acoes { display: grid; justify-items: center; gap: 0; margin-block-start: 10px; }
+.tr-painel-acoes > .ds-elo {
+  justify-content: center;
+  min-inline-size: 44px;
+  min-block-size: 40px;
+  padding-inline: 8px;
+  color: rgb(var(--el-muted));
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.tr-painel[data-caso="feita"] .tr-painel-kicker { color: rgb(var(--el-gold)); }
+.tr-painel[data-caso="indisponivel"] .tr-painel-titulo { color: rgb(var(--el-muted)); }
+/* As quatro cantoneiras de filigrana, só com gradientes: um L de latão e um mini-losango no vértice. */
+.tr-moldura::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--mat-latao), var(--mat-latao)) 0 0 / 14px 1.5px no-repeat,
+    linear-gradient(var(--mat-latao), var(--mat-latao)) 0 0 / 1.5px 14px no-repeat,
+    linear-gradient(var(--mat-latao), var(--mat-latao)) 100% 0 / 14px 1.5px no-repeat,
+    linear-gradient(var(--mat-latao), var(--mat-latao)) 100% 0 / 1.5px 14px no-repeat,
+    linear-gradient(var(--mat-latao), var(--mat-latao)) 0 100% / 14px 1.5px no-repeat,
+    linear-gradient(var(--mat-latao), var(--mat-latao)) 0 100% / 1.5px 14px no-repeat,
+    linear-gradient(var(--mat-latao), var(--mat-latao)) 100% 100% / 14px 1.5px no-repeat,
+    linear-gradient(var(--mat-latao), var(--mat-latao)) 100% 100% / 1.5px 14px no-repeat;
+}
+
+/* ---------- O botão do painel: uma placa dourada com pontas em entalhe, moldura de latão, lábio e brilho de topo ---------- */
+.tr-iniciar {
+  --tr-ponta: 14px;
+  --tr-labio: 4px;
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  block-size: 50px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgb(var(--el-canvas));
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  filter: drop-shadow(0 6px 6px rgb(0 0 0 / .45));
+  -webkit-tap-highlight-color: transparent;
+}
+/* O lábio: a mesma placa, mais escura, 4 px abaixo. */
+.tr-iniciar::before {
+  content: '';
+  position: absolute;
+  inset: var(--tr-labio) 0 0;
+  clip-path: polygon(var(--tr-ponta) 0, calc(100% - var(--tr-ponta)) 0, 100% 50%, calc(100% - var(--tr-ponta)) 100%, var(--tr-ponta) 100%, 0 50%);
+  background: color-mix(in srgb, rgb(var(--el-gold)) 48%, black);
+}
+.tr-iniciar-placa {
+  position: absolute;
+  inset: 0 0 var(--tr-labio);
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-inline: 22px;
+  clip-path: polygon(var(--tr-ponta) 0, calc(100% - var(--tr-ponta)) 0, 100% 50%, calc(100% - var(--tr-ponta)) 100%, var(--tr-ponta) 100%, 0 50%);
+  background: var(--mat-latao);
+  font-family: var(--ds-font-heading);
+  font-size: var(--ds-text-small);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: transform var(--ds-duration-press) var(--ds-ease);
+}
+/* A face dourada, 1,5 px para dentro da moldura de latão, com o brilho de topo. */
+.tr-iniciar-placa::before {
+  content: '';
+  position: absolute;
+  inset: 1.5px;
+  z-index: -1;
+  clip-path: polygon(calc(var(--tr-ponta) - 1px) 0, calc(100% - var(--tr-ponta) + 1px) 0, 100% 50%, calc(100% - var(--tr-ponta) + 1px) 100%, calc(var(--tr-ponta) - 1px) 100%, 0 50%);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / .5) 0, rgb(255 255 255 / 0) 48%),
+    linear-gradient(180deg, color-mix(in srgb, rgb(var(--el-gold)) 82%, white) 0, rgb(var(--el-gold)) 55%, color-mix(in srgb, rgb(var(--el-gold)) 84%, black) 100%);
+}
+/* O losango à esquerda guarda o glifo, como uma gema engastada. */
+.tr-iniciar-gema {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  inline-size: 24px;
+  block-size: 24px;
+}
+.tr-iniciar-gema::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  transform: rotate(45deg);
+  background: rgb(var(--el-canvas));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mat-latao) 80%, transparent), 0 1px 0 rgb(255 255 255 / .35);
+}
+.tr-iniciar-gema > svg { position: relative; color: rgb(var(--el-gold)); }
+.tr-iniciar:active .tr-iniciar-placa { transform: translateY(var(--tr-labio)); }
+.tr-iniciar:focus-visible { outline: 2px solid rgb(var(--el-gold) / .8); outline-offset: 3px; }
+
 /* ---------- Os batimentos ---------- */
 @keyframes tr-acender { from { opacity: 0; scale: .6; } }
 @keyframes tr-subir { from { opacity: 0; transform: translateY(8px); } }
@@ -311,6 +506,7 @@
 @keyframes tr-plaqueta { from { opacity: 0; transform: translateY(6px); } }
 @keyframes tr-feixe-acende { from { opacity: 0; } }
 @keyframes tr-feixe-respira { from { opacity: 1; } to { opacity: .6; } }
+@keyframes tr-painel-abre { from { opacity: 0; transform: translateY(-8px) scale(.98); } }
 @keyframes tr-assenta { 0% { transform: scale(.9); } 55% { transform: scale(1.08); } 100% { transform: scale(1); } }
 @keyframes tr-onda { from { opacity: .8; transform: scale(.8); } to { opacity: 0; transform: scale(1.8); } }
 @keyframes tr-xp { 0% { opacity: 0; transform: translateY(8px); } 25% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-40px); } }
@@ -322,4 +518,6 @@
   .tr-no-caixa, .tr-no-selecao, .tr-fio-ouro { transition: none; }
   .quest-step:active .tr-no-caixa { transform: none; }
   .tr-onda, .tr-xp { display: none; }
+  .quest-map .quest-step-detail { animation: none; }
+  .tr-iniciar-placa { transition: none; }
 }

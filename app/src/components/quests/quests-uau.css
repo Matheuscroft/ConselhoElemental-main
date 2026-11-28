@@ -325,50 +325,12 @@
 /* Number and its suffix stay one item, so a grid parent (.ds-cifra) never drops the % to its own row. */
 .cq-numero { white-space: nowrap; }
 
-/* ---------- The detail bubble and its button (the panel is redone in the next batch; the map itself lives in trilha.css) ---------- */
-.quest-map { --quest-lip: color-mix(in srgb, var(--quest-accent) 38%, #000); }
-
-/* The detail opens as a bubble from the stone, with a spring. The main button has a lip too. */
-.quest-step-detail { transform-origin: calc(50% + var(--step-offset, 0) * var(--quest-swing)) 0; animation: cq-balao var(--ds-duration-settle) var(--ds-ease-conjure) both; }
-@keyframes cq-balao { 0% { opacity: 0; transform: translateY(-10px) scale(.9); } 60% { opacity: 1; transform: translateY(2px) scale(1.02); } 100% { opacity: 1; transform: none; } }
-.quest-step-detail .quest-primary { box-shadow: 0 4px 0 color-mix(in srgb, var(--quest-gold) 45%, #000); transition: transform var(--ds-duration-press) var(--ds-ease), box-shadow var(--ds-duration-press) var(--ds-ease); }
-.quest-step-detail .quest-primary:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 color-mix(in srgb, var(--quest-gold) 45%, #000); }
-
-@media (prefers-reduced-motion: reduce) {
-  .quest-step-detail { animation: none; }
-  .quest-step-detail .quest-primary { transition: none; }
-}
-
-/* The bubble: solid in the element's colour, with its own lip and a tail pointing at the stone. */
-.quest-map .quest-step-detail {
-  padding: 16px 16px 14px; border: 0; border-radius: 18px;
-  background: var(--quest-accent); color: var(--quest-ink);
-  box-shadow: 0 5px 0 var(--quest-lip), 0 14px 28px rgb(0 0 0 / .32);
-  display: grid; gap: 4px;
-}
-.quest-map .quest-step-detail::before { background: var(--quest-accent); border: 0; }
-.quest-map .quest-step-detail p { color: var(--quest-ink); }
-.quest-balao-titulo { display: block; font: 700 var(--ds-text-lead)/1.25 Inter, system-ui, sans-serif; color: var(--quest-ink); }
-.quest-balao-sub { display: block; font-size: var(--ds-text-small); color: color-mix(in srgb, var(--quest-ink) 72%, transparent); margin-block-end: 8px; }
-.quest-map .quest-step-detail .quest-detail-actions { display: grid; gap: 4px; }
-.quest-map .quest-step-detail .quest-text-button { color: color-mix(in srgb, var(--quest-ink) 78%, transparent); font-weight: 600; }
-
-/* The deep button: a lip, a top highlight, a shine that sweeps across now and then, and it sinks when pressed. */
-.quest-map .quest-botao3d {
-  position: relative; isolation: isolate; overflow: hidden; min-block-size: 52px; border: 0; border-radius: 14px;
-  background: #fff7e4; color: color-mix(in srgb, var(--quest-accent) 38%, #14100a);
-  font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
-  box-shadow: 0 5px 0 #cdbd96, inset 0 2px 0 rgb(255 255 255 / .9);
-}
-.quest-map .quest-step-detail .quest-botao3d { box-shadow: 0 5px 0 #cdbd96, inset 0 2px 0 rgb(255 255 255 / .9); }
-.quest-map .quest-step-detail .quest-botao3d:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 0 0 #cdbd96, inset 0 2px 0 rgb(255 255 255 / .9); }
-
 /* Primary buttons everywhere get the same lip and press. */
-.ds-botao[data-tipo="primario"], .quest-primary:not(.quest-botao3d) {
+.ds-botao[data-tipo="primario"], .quest-primary {
   box-shadow: 0 4px 0 color-mix(in srgb, rgb(var(--el-gold)) 48%, #000), inset 0 1px 0 rgb(255 255 255 / .38);
   transition: transform var(--ds-duration-press) var(--ds-ease), box-shadow var(--ds-duration-press) var(--ds-ease);
 }
-.ds-botao[data-tipo="primario"]:active:not(:disabled), .quest-primary:not(.quest-botao3d):active:not(:disabled) {
+.ds-botao[data-tipo="primario"]:active:not(:disabled), .quest-primary:active:not(:disabled) {
   transform: translateY(4px); box-shadow: 0 0 0 color-mix(in srgb, rgb(var(--el-gold)) 48%, #000), inset 0 1px 0 rgb(255 255 255 / .38);
 }
 
@@ -387,19 +349,3 @@
 .quest-subida-degraus > i[data-atual='true'] { background: color-mix(in srgb, var(--quest-accent) 35%, transparent); outline: 1px solid var(--quest-accent); }
 .quest-subida[data-completa] { border-color: rgb(var(--el-gold) / .6); }
 .quest-subida[data-completa] .quest-subida-rotulo { color: rgb(var(--el-gold)); }
-
-/* the buttons of a step: raised, with a deep lip, a lit top edge and a light grain */
-.quest-step-detail { background-image: var(--quest-grao); background-size: 120px 120px; }
-.quest-step-detail .quest-primary {
-  min-block-size: 56px; background-image: var(--quest-grao); background-size: 120px 120px;
-  box-shadow: 0 8px 0 color-mix(in srgb, var(--quest-gold) 42%, #000), 0 16px 22px -10px color-mix(in srgb, var(--quest-gold) 55%, transparent), inset 0 2px 0 rgb(255 255 255 / .6), inset 0 14px 14px -10px rgb(255 255 255 / .3), inset 0 -4px 6px rgb(0 0 0 / .14);
-  transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), box-shadow var(--ds-duration-settle) var(--ds-ease-conjure);
-}
-.quest-step-detail .quest-primary:active:not(:disabled) { transform: translateY(8px) scale(.985); box-shadow: 0 0 0 color-mix(in srgb, var(--quest-gold) 42%, #000), inset 0 3px 8px rgb(0 0 0 / .25); transition-duration: var(--ds-duration-press); }
-.quest-step-detail .quest-secondary { min-block-size: 52px; box-shadow: 0 6px 0 rgb(0 0 0 / .4), inset 0 1px 0 rgb(255 255 255 / .14), inset 0 10px 12px -10px rgb(255 255 255 / .12); transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), box-shadow var(--ds-duration-settle) var(--ds-ease-conjure); }
-.quest-step-detail .quest-secondary:active:not(:disabled) { transform: translateY(6px); box-shadow: 0 0 0 transparent, inset 0 3px 8px rgb(0 0 0 / .3); transition-duration: var(--ds-duration-press); }
-
-@media (prefers-reduced-motion: reduce) {
-  .quest-step-detail .quest-primary, .quest-step-detail .quest-secondary { transition: none; }
-}
-

@@ -42,16 +42,12 @@
 .quest-board-body { padding: 24px clamp(16px,4vw,40px); }
 .quest-freedom { color: var(--quest-muted); font-size: var(--ds-text-small); line-height: 1.6; margin-bottom: var(--ds-ritmo-secao); }
 /* R12-A: the node moves along the path; expanded content keeps a stable width. Looks of node, label and chain: trilha.css. */
-.quest-map { --quest-accent: var(--elem-acento); --quest-swing: clamp(34px, 16vw, 68px); }
-.quest-path { list-style: none; padding: 32px 0 0; margin: 0 auto; width: 100%; max-width: 620px; }
-.quest-path>li { position: relative; margin: 0 0 40px; isolation: isolate; }
-.quest-connector { position: absolute; z-index: -1; top: 56px; left: calc(50% + var(--step-offset) * var(--quest-swing)); width: var(--quest-swing); height: calc(100% + 40px); transform: scaleX(var(--step-direction)); transform-origin: left; pointer-events: none; overflow: visible; }
-.quest-step { display: flex; flex-direction: column; align-items: center; position: relative; gap: 6px; padding: 10px 8px 12px; width: min(250px, calc(100% - 2 * var(--quest-swing))); margin-inline: auto; transform: translateX(calc(var(--step-offset) * var(--quest-swing))); text-align: center; border-radius: var(--ds-raio-runa); scroll-margin-block: 120px; }
-.quest-step-detail { position: relative; margin: 16px 0 0; padding: clamp(16px,3vw,24px); border: 1px solid color-mix(in srgb, var(--quest-accent) 50%, transparent); border-radius: var(--ds-raio-runa); background: rgb(var(--el-surface,20 27 39) / .97); box-shadow: var(--ds-lift-near); transform-origin: calc(50% + var(--step-offset) * var(--quest-swing)) top; animation: quest-reveal var(--quest-panel) var(--quest-ease-out); overflow-wrap: anywhere; }
-.quest-step-detail::before { content: ''; position: absolute; width: 12px; height: 12px; top: -7px; left: calc(50% + var(--step-offset) * var(--quest-swing) - 6px); background: rgb(var(--el-surface,20 27 39)); border-top: 1px solid color-mix(in srgb, var(--quest-accent) 50%, transparent); border-left: 1px solid color-mix(in srgb, var(--quest-accent) 50%, transparent); transform: rotate(45deg); }
-.quest-step-detail p { display: flex; align-items: center; gap: 8px; font-size: var(--ds-text-small); color: var(--quest-text); line-height: 1.65; margin-bottom: 16px; }
-.quest-step-detail p:last-child { margin: 0; }
-.quest-detail-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.quest-map { --quest-accent: var(--elem-acento); --quest-swing: clamp(28px, 13vw, 56px); --tr-vao: 12px; }
+.quest-path { list-style: none; display: flex; flex-direction: column; padding: 8px 0 0; margin: 0 auto; width: 100%; max-width: 620px; }
+.quest-path>li { position: relative; margin: 0 0 var(--tr-vao); isolation: isolate; }
+.quest-connector { position: absolute; z-index: -1; top: 46px; left: calc(50% + var(--step-offset) * var(--quest-swing)); width: var(--quest-swing); height: calc(100% + var(--tr-vao) + var(--tr-extra, 0px)); transform: scaleX(var(--step-direction)); transform-origin: left; pointer-events: none; overflow: visible; }
+/* A linha da etapa ocupa a largura do mapa; o nó e o rótulo são posicionados dentro dela (ver trilha.css). */
+.quest-step { display: block; position: relative; inline-size: 100%; block-size: 92px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; scroll-margin-block: 120px; }
 .quest-finish-line { display: flex; align-items: center; gap: 16px; padding: 20px 0; border-top: 1px solid var(--ds-fio); margin-top: 40px; }
 .quest-finish-line>span { color: var(--quest-gold); }
 .quest-finish-line>div { flex: 1; }
@@ -120,24 +116,18 @@
 .quest-home-copy strong { font-weight: 500; line-height: 1.4; font-size: var(--ds-text-body); }
 .quest-home-copy small { color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
 .quest-home-linha .ds-medidor { margin-top: 2px; }
-@keyframes quest-reveal { from { opacity: .5; transform: scale(.97); } to { opacity: 1; transform: scale(1); } }
 @media(max-width:600px) {
   .quest-section-heading { align-items: stretch; flex-direction: column; gap: 16px; }
   .quest-section-heading>.quest-primary { align-self: flex-start; }
   .quest-banner { padding: 20px 16px; gap: 14px; align-items: flex-start; }
   .quest-banner-seal { flex-basis: 46px; width: 46px; height: 56px; }
   .quest-banner-seal svg { width: 28px; height: 28px; }
-  .quest-step { gap: 12px; }
-  .quest-step-detail { padding: 15px 12px; }
-  .quest-detail-actions { display: grid; }
-  .quest-step-label strong { font-size: var(--ds-text-small); }
   .quest-resume { flex-wrap: wrap; }
 }
 @media(max-width:480px) {
   .quest-dialog { padding: 20px; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .quest-step-detail { animation: none; }
   .quest-step:is(:hover,:active) .quest-step-stone { transform: none; }
   .quest-primary,.quest-secondary,.quest-text-button,.quest-step-chevron,.quest-step-stone,.quest-step-stone::after { transition: none; }
 }
