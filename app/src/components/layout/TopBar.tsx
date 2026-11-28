@@ -29,6 +29,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { GlifoCeu } from '@/components/elemental/GlifoCeu';
+import { signoDoCeu } from '@/components/elemental/glifos-ceu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
@@ -279,7 +281,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             <p className="text-xs" aria-live="polite">
               {signo ? (
                 <span style={{ color: signo.colour }}>
-                  {signo.icon} {signo.name} · {ELEMENTO_DA_AURA[signo.element]}
+                  {signoDoCeu(signo.icon) ? <GlifoCeu signo={signo.icon} size={16} /> : signo.icon} {signo.name} · {ELEMENTO_DA_AURA[signo.element]}
                 </span>
               ) : (
                 <span className="text-white/60">Sem data, a aura fica dourada.</span>

@@ -2,6 +2,10 @@ import { useMemo, type CSSProperties } from 'react';
 import type { DayAggregate } from '@/lib/temporal/metrics';
 import { toDayStamp } from '@/lib/temporal/date';
 import { getMoonPhase, getMeteorShowerPeak, getZodiacIngress, getZodiacSign } from '@/constants';
+import { GlifoCeu } from '@/components/elemental/GlifoCeu';
+import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
+import { faseDaLua, signoDoCeu } from '@/components/elemental/glifos-ceu';
+import { useHemisphereView } from './celestial/useHemisphereView';
 import { calor, elementosDoDia } from './elementos-dos-dias';
 import { useDirecao } from './useDirecao';
 import { useElementosDosDias } from './useElementosDosDias';
@@ -18,6 +22,8 @@ export function CalendarioDosDias({ weeks, daysByStamp, anchorDate, selectedDayS
   weeks: Date[][]; daysByStamp: ReadonlyMap<number, DayAggregate>; anchorDate: Date;
   selectedDayStamp: number | null; onSelect: (stamp: number) => void; chave: string;
 }) {
+  const [hemisferio] = useHemisphereView();
+  const sul = hemisferio === 'south';
   const elementos = useElementosDosDias();
   const direcao = useDirecao(chave);
   const maior = useMemo(() => [...daysByStamp.values()].reduce((mais, day) => Math.max(mais, day.totalCompleted), 0), [daysByStamp]);
@@ -51,9 +57,9 @@ export function CalendarioDosDias({ weeks, daysByStamp, anchorDate, selectedDayS
               >
                 <strong>{date.getDate()}</strong>
                 <span className="temporal-cal-ceu" title={ceu.replace('. ', ' • ')} aria-hidden="true">
-                  <span>{moonPhase.icon}</span>
-                  {meteorPeak ? <span>{meteorPeak.icon}</span> : null}
-                  {zodiacIngress ? <span>{zodiacIngress.icon}</span> : null}
+                  <span>{faseDaLua(moonPhase.name) ? <GlifoCeu fase={moonPhase.name} sul={sul} size={14} /> : moonPhase.icon}</span>
+                  {meteorPeak ? <span><ArcaneIcon name="meteoro" size={14} /></span> : null}
+                  {zodiacIngress ? <span>{signoDoCeu(zodiacIngress.icon) ? <GlifoCeu signo={zodiacIngress.icon} size={14} /> : zodiacIngress.icon}</span> : null}
                 </span>
                 <em className="temporal-marcas" aria-hidden="true">
                   {pontosDeAgenda(day?.commitmentsCount ?? 0).map((ponto) => <i key={ponto} className="temporal-marca-agenda" />)}

@@ -25,6 +25,8 @@ import type { TemporalCommitment } from '@/lib/temporal';
 import type { Commitment } from '@/types';
 import { WEEKDAYS_SHORT, getZodiacIngresses } from '@/constants';
 import { TemporalLayout } from '@/pages/temporal/TemporalLayout';
+import { GlifoCeu } from '@/components/elemental/GlifoCeu';
+import { signoDoCeu } from '@/components/elemental/glifos-ceu';
 import { DayDetailsDialog } from '@/components/temporal/DayDetailsDialog';
 import {
   isGoogleCalendarIntegrationEnabled,
@@ -294,7 +296,7 @@ export const TemporalCalendarPage: React.FC = () => {
             filteredZodiacIngresses.map((entry) => (
               <article key={entry.date.toISOString()} className="temporal-cartao">
                 <div className="temporal-cartao-linha">
-                  <p>{entry.icon} {entry.name}</p>
+                  <p>{signoDoCeu(entry.icon) ? <GlifoCeu signo={entry.icon} size={16} /> : entry.icon} {entry.name}</p>
                   <span className="temporal-etiqueta">
                     {entry.planet}
                   </span>
