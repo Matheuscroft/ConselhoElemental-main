@@ -25,7 +25,7 @@
 
 /* Heading rhythm inside the scenes (the temporal stylesheet gives these a margin of their own). */
 .lua-painel .lunar-description, .lua-painel .lunar-update { margin: 0; }
-.lua-painel .temporal-eyebrow, .est-painel .temporal-eyebrow { margin: 0 0 4px; }
+.lua-painel .temporal-eyebrow { margin: 0 0 4px; }
 
 /* ======================================================================== */
 /* Moon                                                                      */
@@ -97,8 +97,7 @@
 .lua-quando { margin: 4px 0 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .lua-volta { justify-self: start; min-height: 44px; padding: 8px 16px; border: 1px solid var(--mat-latao); border-radius: var(--ds-raio-controle); color: rgb(var(--el-gold)); font-size: var(--ds-text-small); }
 .lua-volta:hover { background: rgb(var(--el-gold) / .12); }
-.lua-painel,
-.est-painel {
+.lua-painel {
   display: grid;
   gap: 14px;
   padding: 18px 16px;
@@ -111,7 +110,7 @@
 }
 .lua-cabeca { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-width: 0; }
 .lua-nome { min-width: 0; }
-.lua-palco h3, .est-painel h3 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; overflow-wrap: anywhere; }
+.lua-palco h3 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; overflow-wrap: anywhere; }
 .lua-pct { flex: 0 0 auto; margin: 0; text-align: right; }
 .lua-pct-numero { display: block; font-family: var(--ds-font-heading); font-size: var(--ds-fluid-display); line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 0 22px color-mix(in srgb, var(--semana-aura) 38%, transparent); }
 .lua-pct-numero small { margin-left: 2px; font-size: var(--ds-text-lead); text-shadow: none; color: rgb(var(--el-muted)); }
@@ -169,38 +168,8 @@
 /* Seasons                                                                   */
 /* ======================================================================== */
 
-.est-palco { position: relative; display: grid; min-width: 0; }
-.est-ceu { grid-area: 1 / 1; position: relative; min-height: 360px; border-radius: var(--ds-raio-runa); overflow: clip; background: rgb(var(--ceu-topo)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%); }
-/* The glass floats in the middle of the landscape: sky and sun above it, the horizon below it, the weather behind it. */
-.est-vidro { grid-area: 1 / 1; align-self: end; z-index: 1; margin: 150px 12px 84px; }
-.est-painel { background: var(--cena-grao), linear-gradient(180deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 2%) 36%, transparent), rgb(var(--ceu-vidro) / 96%); }
-.est-painel h3 { font-size: var(--ds-fluid-display); letter-spacing: .02em; text-shadow: 0 0 24px rgb(var(--ceu-cor) / .4); }
-.est-titulo { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); line-height: 1.4; color: rgb(var(--ceu-cor)); }
-.est-proxima { margin: 0; font-size: var(--ds-text-small); line-height: 1.6; color: rgb(var(--el-text)); max-width: 52ch; }
-.est-dias { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--ds-fio); }
-.est-dias-numero { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-fluid-display); line-height: 1; font-variant-numeric: tabular-nums; color: rgb(var(--ceu-cor)); text-shadow: 0 0 22px rgb(var(--ceu-cor) / .45); }
-.est-dias-numero small { font-family: var(--ds-font-body); font-size: var(--ds-text-small); text-shadow: none; color: rgb(var(--el-text)); }
-.est-dias-fio { display: grid; gap: 8px; }
-.est-dias-fio > span:first-child { font-size: var(--ds-text-micro); color: rgb(var(--el-text)); font-variant-numeric: tabular-nums; }
-.est-barra { display: block; height: 4px; border-radius: var(--ds-raio-controle); background: rgb(var(--el-muted) / .3); overflow: hidden; }
-.est-barra-feita { display: block; height: 100%; background: linear-gradient(90deg, rgb(var(--ceu-cor) / .5), rgb(var(--ceu-cor))); box-shadow: 0 0 10px rgb(var(--ceu-cor) / .6); transform-origin: left center; transform: scaleX(var(--est-progresso, 0)); }
-.est-painel .temporal-select { color: rgb(var(--el-text)); }
 
 /* ---------- The wheel of the year ---------- */
-.est-roda { display: grid; place-items: center; }
-.est-roda-corpo { position: relative; width: min(100%, 300px); aspect-ratio: 1; }
-.est-roda-svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.est-roda-fio { stroke: rgb(var(--el-muted) / .2); stroke-width: 1; }
-.est-roda-giro { transform-origin: 120px 120px; animation: lua-gira calc(var(--ds-duration-conjure) * 50) linear infinite; }
-.est-roda-pontos { stroke: rgb(var(--el-gold) / .32); stroke-width: 1; stroke-dasharray: 1 5; stroke-linecap: round; }
-.est-roda-arco { stroke: rgb(var(--cor)); stroke-width: 16; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; opacity: .36; }
-.est-roda-estacao[data-atual] .est-roda-arco { opacity: 1; stroke-width: 18; }
-.est-roda-icone { stroke: rgb(var(--el-canvas)); opacity: .7; }
-.est-roda-marca { fill: rgb(var(--el-gold)); stroke: rgb(var(--el-canvas)); stroke-width: 2; }
-.est-roda-pulso { fill: rgb(var(--el-gold) / .3); transform-box: fill-box; transform-origin: center; animation: lua-onda calc(var(--ds-duration-conjure) * 3) ease-out infinite; }
-.est-roda-centro { position: absolute; inset: 22%; display: grid; place-content: center; justify-items: center; gap: 2px; text-align: center; }
-.est-roda-centro span { font-size: var(--ds-text-micro); line-height: 1.3; color: rgb(var(--el-muted)); }
-.est-roda-centro strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-display); line-height: 1; font-variant-numeric: tabular-nums; color: rgb(var(--ceu-cor)); text-shadow: 0 0 22px rgb(var(--ceu-cor) / .45); }
 
 /* ======================================================================== */
 /* The arrival, once per opening of the app                                  */
@@ -222,17 +191,10 @@
 .cena[data-entrada="plena"] .lua-agora { animation: lua-viaja var(--ds-duration-conjure) var(--ds-ease) calc(var(--cena-base) + var(--ds-stagger)) backwards; }
 .cena:is(.lua-cena, .est-cena)[data-entrada="plena"] > :is(.temporal-note, .temporal-journey-link, .temporal-source) { animation: cena-aparecer var(--ds-duration-settle) var(--ds-ease) var(--ds-duration-conjure) backwards; }
 
-.cena[data-entrada="plena"] .est-ceu { animation: cena-aparecer var(--ds-duration-conjure) var(--ds-ease) backwards; }
-.cena[data-entrada="plena"] .est-painel { animation: cena-subir var(--ds-duration-conjure) var(--ds-ease) var(--ds-duration-reveal) backwards; }
-.cena[data-entrada="plena"] .est-barra-feita { animation: lua-traca var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-duration-settle)) backwards; }
-.cena[data-entrada="plena"] .est-roda-arco { animation: est-traca var(--ds-duration-conjure) var(--ds-ease) calc(var(--cena-base) + var(--i, 0) * var(--ds-stagger) * 2) backwards; }
-.cena[data-entrada="plena"] .est-roda-icone { animation: cena-aparecer var(--ds-duration-settle) var(--ds-ease) calc(var(--cena-base) + var(--ds-duration-settle)) backwards; }
-.cena[data-entrada="plena"] .est-roda-hoje { animation: cena-aparecer var(--ds-duration-settle) var(--ds-ease) calc(var(--cena-base) + var(--ds-duration-conjure)) backwards; }
-.cena[data-entrada="plena"] .est-roda-centro { animation: cena-surgir var(--ds-duration-settle) var(--ds-ease-conjure) calc(var(--cena-base) + var(--ds-stagger)) backwards; }
 .cena[data-entrada="plena"] .season-explorer { animation: cena-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--cena-base) + var(--ds-duration-reveal)) backwards; }
 
 /* Coming back from another screen: the scene is already known, so it only fades in. */
-.cena[data-entrada="breve"] :is(.lua-palco, .lua-ciclo, .est-palco, .est-roda-secao, .est-explorar) { animation: cena-aparecer var(--ds-duration-reveal) var(--ds-ease) backwards; }
+.cena[data-entrada="breve"] :is(.lua-palco, .lua-ciclo, .est-palco, .est-explorar) { animation: cena-aparecer var(--ds-duration-reveal) var(--ds-ease) backwards; }
 
 .lua-fase:nth-child(1) { --n: 0; } .lua-fase:nth-child(2) { --n: 1; } .lua-fase:nth-child(3) { --n: 2; } .lua-fase:nth-child(4) { --n: 3; }
 .lua-fase:nth-child(5) { --n: 4; } .lua-fase:nth-child(6) { --n: 5; } .lua-fase:nth-child(7) { --n: 6; } .lua-fase:nth-child(8) { --n: 7; }
@@ -241,13 +203,12 @@
 @keyframes lua-floresce { from { opacity: 0; scale: .6; } }
 @keyframes lua-traca { from { transform: scaleX(0); } }
 @keyframes lua-viaja { from { opacity: 0; translate: 0 0; } }
-@keyframes est-traca { from { stroke-dashoffset: 1; } }
 
 /* ---------- Reduced motion: the same end, without the way ---------- */
 @media (prefers-reduced-motion: reduce) {
   .lua-estrela { animation: none; opacity: .55; }
   .lua-halo { animation: none; scale: 1.3; translate: none; }
-  .lua-agora::after, .est-roda-giro, .est-roda-pulso { animation: none; }
+  .lua-agora::after { animation: none; }
   .lua-agora::after { opacity: .5; }
   .lua-estrelas, .lua-esfera { translate: none; }
   .lua-aro-giro, .lua-marca, .lua-real, .lua-mascara { transition: none; }
@@ -255,17 +216,69 @@
   .cena[data-entrada="plena"] :is(.lua-estrelas, .lua-esfera, .lua-aro-giro, .lua-painel, .lua-ciclo > .temporal-section-heading, .lua-fase, .lua-linha-feita, .lua-agora) { animation: none; }
   .cena[data-entrada="plena"] .lua-halo { animation: none; }
   .cena:is(.lua-cena, .est-cena)[data-entrada="plena"] > :is(.temporal-note, .temporal-journey-link, .temporal-source) { animation: none; }
-  .cena[data-entrada="plena"] :is(.est-ceu, .est-painel, .est-barra-feita, .est-roda-arco, .est-roda-icone, .est-roda-hoje, .est-roda-centro, .season-explorer) { animation: none; }
-  .cena[data-entrada="breve"] :is(.lua-palco, .lua-ciclo, .est-palco, .est-roda-secao, .est-explorar) { animation: none; }
+  .cena[data-entrada="plena"] .season-explorer { animation: none; }
+  .cena[data-entrada="breve"] :is(.lua-palco, .lua-ciclo, .est-palco, .est-explorar) { animation: none; }
 }
 
 /* Someone who asked the system for less transparency gets panes that are nearly solid, so the blur has nothing left to show. */
 @media (prefers-reduced-transparency: reduce) {
   .lua-painel { background: rgb(var(--el-surface) / 96%); }
-  .est-painel { background: rgb(var(--ceu-vidro) / 96%); }
 }
 
 /* The ribbons at the top (week, month, year, calendar; Moon and Seasons) take the brass frame of ds-segmento. */
 .temporal-lunar .temporal-navigation { border-color: var(--mat-latao); outline: 1px solid rgb(var(--el-gold) / .15); outline-offset: 2px; }
 .temporal-lunar .temporal-ceu > a { border-color: var(--mat-latao); }
 .temporal-lunar .temporal-ceu > a[aria-current='page'] { border-color: rgb(var(--el-gold) / .6); }
+
+/* ---------- Seasons: the clock of the year ---------- */
+.est-palco { position: relative; display: grid; gap: 16px; min-width: 0; padding: 18px 14px 16px; border-radius: var(--ds-raio-runa); overflow: clip; isolation: isolate; background: rgb(var(--ceu-topo)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%); }
+.est-ceu { position: absolute; inset: 0; z-index: -1; }
+.est-camada { position: absolute; inset: 0; background: rgb(var(--ceu-topo)); }
+.est-camada[data-fase="entra"] { animation: est-entra var(--ds-duration-settle) var(--ds-ease) both; }
+.est-camada[data-fase="sai"] { animation: est-sai var(--ds-duration-settle) var(--ds-ease) both; }
+/* The halo is the element's own ink, behind the ring and the title. */
+.est-halo { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 55% at 50% 30%, color-mix(in srgb, var(--est-tinta) 34%, transparent), transparent 70%); }
+.est-camada::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 38%, rgb(var(--ceu-topo) / .88) 72%); }
+
+.est-relogio { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.est-anel-caixa { position: relative; width: 100%; max-width: 280px; aspect-ratio: 1; justify-self: center; container-type: inline-size; }
+.est-anel { position: absolute; inset: 0; transform: rotate(calc(var(--giro) * 1deg)); transition: transform var(--ds-duration-settle) var(--ds-ease); }
+.est-anel-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.est-setor { fill: color-mix(in srgb, var(--cor) 16%, transparent); stroke: color-mix(in srgb, var(--cor) 45%, transparent); stroke-width: 1; cursor: pointer; transition: fill var(--ds-duration-settle) var(--ds-ease); }
+.est-setor[data-ativo] { fill: color-mix(in srgb, var(--cor) 42%, transparent); stroke: var(--cor); stroke-width: 1.5; }
+.est-ponteiro line { stroke: rgb(var(--el-gold)); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.est-ponteiro circle { fill: rgb(var(--el-gold)); stroke: rgb(var(--el-canvas)); stroke-width: 2; pointer-events: none; }
+.est-selo { position: absolute; left: 50%; top: 50%; width: 0; height: 0; display: grid; place-items: center; pointer-events: none;
+  transform: rotate(calc(var(--a) * 1deg)) translateY(-38cqw) rotate(calc((var(--a) + var(--giro)) * -1deg));
+  transition: transform var(--ds-duration-settle) var(--ds-ease); }
+.est-selo > * { flex: none; }
+.est-miolo { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+
+.est-indice { display: grid; gap: 8px; }
+.est-mini { display: flex; align-items: center; gap: 8px; min-width: 96px; min-height: 52px; padding: 6px 10px 6px 6px; text-align: left; color: rgb(var(--el-text)); border: 1px solid var(--ds-fio); border-radius: var(--ds-raio-controle); background: rgb(var(--ceu-topo) / .72); transition: border-color var(--ds-duration-settle) var(--ds-ease), opacity var(--ds-duration-settle) var(--ds-ease); opacity: .78; }
+.est-mini[aria-selected="true"] { opacity: 1; border-color: var(--est-tinta); box-shadow: 0 0 0 1px color-mix(in srgb, var(--est-tinta) 55%, transparent); }
+.est-mini:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+.est-mini-quadro { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--ds-raio-controle); background: linear-gradient(160deg, color-mix(in srgb, var(--est-tinta) 30%, transparent), transparent), rgb(var(--ceu-topo)); }
+.est-mini-texto { display: grid; min-width: 0; }
+.est-mini-nome { font-size: var(--ds-text-small); line-height: 1.2; }
+.est-mini-data { font-size: var(--ds-text-micro); line-height: 1.3; color: rgb(var(--el-muted)); }
+
+.est-textos { display: grid; min-width: 0; }
+.est-texto { grid-area: 1 / 1; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.est-texto[data-fase="entra"] { animation: est-entra var(--ds-duration-settle) var(--ds-ease) both; }
+.est-texto[data-fase="sai"] { animation: est-sai var(--ds-duration-settle) var(--ds-ease) both; pointer-events: none; }
+.est-texto .temporal-eyebrow { margin: 0; }
+.est-texto h3 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-display); line-height: 1.1; letter-spacing: .02em; color: rgb(var(--el-text)); text-shadow: 0 0 24px color-mix(in srgb, var(--est-tinta) 55%, transparent); }
+.est-frase { margin: 0; max-width: 46ch; font-size: var(--ds-text-body); line-height: 1.55; color: rgb(var(--el-text)); }
+.est-regente { display: flex; align-items: center; gap: 10px; margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-text)); }
+.est-regente strong { font-family: var(--ds-font-heading); font-weight: 500; color: var(--est-tinta); }
+.est-proxima { margin: 0; max-width: 52ch; font-size: var(--ds-text-small); line-height: 1.6; color: rgb(var(--el-text)); font-variant-numeric: tabular-nums; }
+.est-hemisferio { color: rgb(var(--el-text)); }
+@keyframes est-entra { from { opacity: 0; } }
+@keyframes est-sai { to { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .est-anel, .est-selo, .est-setor, .est-mini { transition: none; }
+  .est-camada, .est-texto { animation: none !important; }
+  .est-camada[data-fase="sai"], .est-texto[data-fase="sai"] { display: none; }
+}
