@@ -8,10 +8,10 @@ const {ElementalXpBadge}=loadComponent('src/components/rewards/ElementalXpBadge.
 const {ExperienceIcon}=loadComponent('src/components/rewards/ExperienceIcon.tsx');
 const html=(Component,props)=>renderToStaticMarkup(React.createElement(Component,props));
 
-test('coloured elemental SVGs and XP medallions keep distinct artwork, names and unique gradient references in one tree',()=>{
+test('elemental line glyphs and XP medallions keep distinct artwork, names and unique gradient references in one tree',()=>{
  const tree=React.createElement('div',{},...['terra','fogo','agua','ar'].flatMap(element=>[React.createElement(ElementIcon,{key:element,element,label:element}),React.createElement(ElementalXpBadge,{key:element+'-xp',element,value:'50'})]));
  const markup=renderToStaticMarkup(tree);
- const ids=[...markup.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);assert.ok(ids.length>8);assert.equal(new Set(ids).size,ids.length);
+ const ids=[...markup.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);assert.ok(ids.length>=4);assert.equal(new Set(ids).size,ids.length);
  for(const match of markup.matchAll(/url\(#([^)]+)\)/g))assert.ok(ids.includes(match[1]),match[1]);
  for(const element of ['terra','fogo','agua','ar'])assert.ok(markup.includes(`aria-label="${element}"`));
  assert.match(html(ExperienceIcon,{label:'Experiência'}),/role="img"/);

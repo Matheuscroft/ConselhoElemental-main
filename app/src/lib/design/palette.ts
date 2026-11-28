@@ -20,7 +20,7 @@ export const ACENTO: Record<ElementoId, string> = {
   terra: '#a3ce9b',
   fogo: '#f5ad83',
   agua: '#8bcee3',
-  ar: '#d2e6df',
+  ar: '#dfcef6',
 };
 
 /** Behind something, as a wash. Dark enough to carry text over it. */
@@ -28,7 +28,7 @@ export const TINTA: Record<ElementoId, string> = {
   terra: '#263e36',
   fogo: '#4b302b',
   agua: '#203d4e',
-  ar: '#34424b',
+  ar: '#392d49',
 };
 
 /**
@@ -39,5 +39,5 @@ export const AURA: Record<ElementoId, string> = {
   terra: '#86e07a',
   fogo: '#ff8a4d',
   agua: '#5cc8f5',
-  ar: '#b8f0e4',
+  ar: '#c49cf5',
 };

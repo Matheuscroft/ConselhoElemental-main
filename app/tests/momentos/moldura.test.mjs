@@ -10,7 +10,7 @@ import {
 } from '../../src/lib/momentos/moldura.ts';
 
 const d = (dia, feitos, total) => ({ dia, feitos, total });
-const aura = { fogo: '#ff8a4d', agua: '#5cc8f5', ar: '#b8f0e4', terra: '#86e07a' };
+const aura = { fogo: '#ff8a4d', agua: '#5cc8f5', ar: '#c49cf5', terra: '#86e07a' };
 
 test('completar o último ciclo do dia aberto conquista o dia', () => {
   assert.equal(diaConquistado(d('2026-11-09', 2, 3), d('2026-11-09', 3, 3)), true);

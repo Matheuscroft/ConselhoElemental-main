@@ -13,7 +13,21 @@
   --element-terra: #a3ce9b;
   --element-fogo: #f5ad83;
   --element-agua: #8bcee3;
-  --element-ar: #d2e6df;
+  --element-ar: #dfcef6;
+
+  /* Tokens do selo e do latao (ainda nao usados em componentes). */
+  --selo-anel: #4b6a8f;
+  --selo-anel-claro: #5b7da6;
+  --selo-anel-fio: rgb(75 106 143 / .5);
+  --selo-placa: radial-gradient(circle at 50% 32%, rgb(var(--el-raised)) 0, rgb(var(--el-canvas)) 72%);
+  --selo-ouro: radial-gradient(circle at 50% 30%, #efdcaa 0, rgb(var(--el-gold)) 50%, #9c7f45 100%);
+  --selo-ouro-aro: #f0dca8;
+  --selo-ouro-fio: rgb(var(--el-action) / .8);
+  --selo-feixe: radial-gradient(ellipse 50% 100% at 50% 100%, rgb(var(--el-gold) / .5), transparent 70%);
+  --selo-sombra: 0 2px 6px rgb(0 0 0 / .45);
+  --selo-desligado: rgb(var(--el-muted) / .28);
+  --mat-latao: color-mix(in srgb, rgb(var(--el-action)) 90%, white);
+  --mat-ouro: rgb(var(--el-gold));
 
   /*
    * The type scale. Seven steps, because the app had 82 different font sizes

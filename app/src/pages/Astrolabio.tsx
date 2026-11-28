@@ -13,6 +13,7 @@ import { zodiacProfileAt } from '@/lib/sanctuary/zodiac';
 import { AppLayout } from '@/components/layout';
 import { useAppStore } from '@/stores/appStore';
 import { ELEMENTS, type ElementId } from '@/constants';
+import { ACENTO } from '@/lib/design/palette';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, PieChart, Pie } from 'recharts';
 import '@/styles/elemental-design-system.css';
@@ -35,10 +36,10 @@ function AstrolabioWorkspace() {
   const entries = useMemo(() => buildGrimoireHistory({ actions, tasks, habits, logs: executionLogs }), [actions, tasks, habits, executionLogs]);
   const series = useMemo(() => recordedHistorySeries(entries, timeRange === 'week' ? 7 : timeRange === 'month' ? 30 : 365, now), [entries, timeRange, now]);
   const historyData = series.days;
-  const pieData = elementScores.map(score => ({ name: ELEMENTS[score.elementId].name, value: score.score, color: ELEMENTS[score.elementId].color }));
+  const pieData = elementScores.map(score => ({ name: ELEMENTS[score.elementId].name, value: score.score, color: ACENTO[score.elementId] }));
   const taskByElement = (Object.keys(ELEMENTS) as ElementId[]).map(elementId => {
     const elementTasks = tasks.filter(t => t.elementId === elementId && t.isCompleted);
-    return { elementId, element: ELEMENTS[elementId].name, count: elementTasks.length, color: ELEMENTS[elementId].color };
+    return { elementId, element: ELEMENTS[elementId].name, count: elementTasks.length, color: ACENTO[elementId] };
   });
   const hasScores = pieData.some(entry => entry.value > 0);
   const maxTasks = Math.max(1, ...taskByElement.map(entry => entry.count));

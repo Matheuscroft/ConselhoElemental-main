@@ -21,6 +21,8 @@
 - `.agents/skills/composition-patterns/SKILL.md`: composição de componentes React quando houver necessidade de reutilização ou APIs complexas.
 - `.agents/skills/webapp-testing/SKILL.md`: testes no navegador; aproveitar testes existentes, sem migração automática de ferramentas.
 - `.agents/skills/improve-animations/SKILL.md`: revisão de movimento na etapa de polimento.
+- `.agents/skills/motion-design/SKILL.md`: princípios de movimento (emoção, coreografia, estados); os cinco batimentos do app prevalecem. Origem: LottieFiles/motion-design-skill (MIT).
+- `.agents/skills/motion-react/SKILL.md`: boas práticas de animação em React/CSS e desempenho; o projeto usa `framer-motion`. Origem: motiondivision/ai-kit (MIT).
 - Aplicar conforme a tarefa, sem carregar todas indiscriminadamente. A documentação canônica e as referências do usuário prevalecem sobre recomendações genéricas.
 
 # Coordenação do Conselho Elemental

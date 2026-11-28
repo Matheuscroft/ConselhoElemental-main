@@ -1,8 +1,9 @@
 import { useId, type CSSProperties } from 'react';
 import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
+import { SeloElemental } from '@/components/elemental/SeloElemental';
 import type { ElementId } from '@/types';
 
-/** One orb of each element, resting in an arc: the four forces waiting for a first ritual. */
+/** One seal of each element, resting in an arc: the four forces waiting for a first ritual. */
 const ORBES: readonly ElementId[] = ['fogo', 'terra', 'agua', 'ar'];
 
 interface EstadoVazioRitualProps {
@@ -27,7 +28,7 @@ export function EstadoVazioRitual({ tipo, filtrado = false, aoLimpar, aoCriar }:
   return <div className="rit-vazio" role="group" aria-labelledby={id} data-tipo={tipo}>
     <div className="rit-vazio-orbes" aria-hidden="true">
       {ORBES.map((elemento, ordem) => <span key={elemento} className="rit-vazio-orbe" data-element={elemento} style={{ '--ordem': ordem } as CSSProperties}>
-        <img src={`/sanctuary/elements/${elemento}-v1.webp`} width={128} height={128} alt="" loading="lazy" />
+        <SeloElemental element={elemento} size="vazio" diametro={32} decorativo />
       </span>)}
     </div>
     <h3 id={id}>{titulo}</h3>

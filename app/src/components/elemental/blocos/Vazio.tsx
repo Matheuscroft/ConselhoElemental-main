@@ -1,7 +1,8 @@
 import { useId, type ReactNode } from 'react';
-import { CycleSigil, type ElementoDoCiclo } from '@/components/cycles/CycleSigil';
+import { SeloElemental } from '@/components/elemental/SeloElemental';
+import type { ElementId } from '@/types';
 
-const LOSANGO: ElementoDoCiclo[] = ['fogo', 'agua', 'ar', 'terra'];
+const LOSANGO: ElementId[] = ['fogo', 'agua', 'ar', 'terra'];
 
 export interface VazioProps {
   titulo: string;
@@ -11,13 +12,13 @@ export interface VazioProps {
   compacto?: boolean;
 }
 
-/** Estado vazio que convida a agir: quatro sigilos em losango, título, texto e uma ação. Sem scroll próprio. */
+/** Estado vazio que convida a agir: quatro selos em losango, título, texto e uma ação. Sem scroll próprio. */
 export function Vazio({ titulo, texto, acao, compacto = false }: VazioProps) {
   const id = useId();
   return (
     <div className="ds-vazio" role="group" aria-labelledby={id} data-compacto={compacto ? '' : undefined}>
       <span className="ds-vazio-losango" aria-hidden="true">
-        {LOSANGO.map((element) => <CycleSigil key={element} element={element} size="card" />)}
+        {LOSANGO.map((element) => <SeloElemental key={element} element={element} size="filtro" diametro={compacto ? 14 : 20} decorativo />)}
       </span>
       <h3 id={id}>{titulo}</h3>
       {texto ? <p>{texto}</p> : null}

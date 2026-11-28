@@ -19,12 +19,12 @@
   --tinta-terra: #263e36;
   --tinta-fogo: #4b302b;
   --tinta-agua: #203d4e;
-  --tinta-ar: #34424b;
+  --tinta-ar: #392d49;
   /* Luz que sai de uma pessoa (AURA). */
   --aura-terra: #86e07a;
   --aura-fogo: #ff8a4d;
   --aura-agua: #5cc8f5;
-  --aura-ar: #b8f0e4;
+  --aura-ar: #c49cf5;
 
   /* Neutros: valem quando nenhum ancestral declara data-element. */
   --elem-acento: rgb(var(--el-muted));
@@ -194,6 +194,13 @@
 .ds-cabecalho > h1 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; }
 .ds-cabecalho > p { max-width: 52ch; margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
 .ds-cabecalho > .ds-cabecalho-acao { margin-top: 12px; }
+/* Filete dourado: .ds-filete como bloco, e sob .ds-cabecalho por pseudo-elementos, dentro da margem existente. */
+.ds-filete { position: relative; height: 9px; margin: 12px 0; border: 0; background: linear-gradient(90deg, transparent 0%, var(--mat-latao) 12%, var(--mat-latao) calc(50% - 9px), transparent calc(50% - 9px), transparent calc(50% + 9px), var(--mat-latao) calc(50% + 9px), var(--mat-latao) 88%, transparent 100%) center / 100% 1px no-repeat; }
+.ds-filete::before, .ds-cabecalho::before { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; box-sizing: border-box; border: 1px solid var(--mat-latao); background: rgb(var(--el-canvas)); transform: translate(-50%, -50%) rotate(45deg); }
+.ds-filete::after { content: ""; position: absolute; left: 50%; top: 50%; width: 2px; height: 2px; background: var(--mat-latao); transform: translate(-50%, -50%) rotate(45deg); }
+.ds-cabecalho { position: relative; }
+.ds-cabecalho::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% + 4px); height: 9px; pointer-events: none; background: linear-gradient(90deg, transparent 0%, var(--mat-latao) 12%, var(--mat-latao) calc(50% - 9px), transparent calc(50% - 9px), transparent calc(50% + 9px), var(--mat-latao) calc(50% + 9px), var(--mat-latao) 88%, transparent 100%) center / 100% 1px no-repeat; }
+.ds-cabecalho::before { top: calc(100% + 8.5px); }
 @media (min-width: 480px) {
   .ds-cabecalho:has(> .ds-cabecalho-acao) { grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: 16px; }
   .ds-cabecalho > h1, .ds-cabecalho > p { grid-column: 1; }
@@ -279,11 +286,10 @@
 .ds-vazio { display: grid; justify-items: center; gap: 12px; padding: 32px 20px; text-align: center; border: 1px dashed rgb(var(--el-gold) / .3); border-radius: var(--ds-raio-runa); background: var(--ds-surface-sunken); color: rgb(var(--el-muted)); }
 .ds-vazio h2, .ds-vazio h3 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.5; color: rgb(var(--el-text)); }
 .ds-vazio p { max-width: 46ch; margin: 0; font-size: var(--ds-text-micro); line-height: 1.7; }
-.ds-vazio-losango { display: grid; grid-template-columns: repeat(2, 14px); grid-template-rows: repeat(2, 14px); gap: 4px; margin: 10px 0; transform: rotate(45deg); color: rgb(var(--el-muted)); }
-.ds-vazio-losango > svg { width: 14px; height: 14px; transform: rotate(-45deg); color: rgb(var(--el-muted)); fill: none; stroke: currentColor; }
+.ds-vazio-losango { display: grid; grid-template-columns: repeat(2, 20px); grid-template-rows: repeat(2, 20px); gap: 2px; margin: 5px 0; transform: rotate(45deg); }
+.ds-vazio-losango > .ds-medalhao { transform: rotate(-45deg); }
 .ds-vazio[data-compacto] { padding: 20px 16px; gap: 8px; }
-.ds-vazio[data-compacto] .ds-vazio-losango { grid-template-columns: repeat(2, 10px); grid-template-rows: repeat(2, 10px); gap: 3px; margin: 6px 0; }
-.ds-vazio[data-compacto] .ds-vazio-losango > svg { width: 10px; height: 10px; }
+.ds-vazio[data-compacto] .ds-vazio-losango { grid-template-columns: repeat(2, 14px); grid-template-rows: repeat(2, 14px); gap: 2px; margin: 2.5px 0; }
 .ds-vazio > button { min-height: 44px; padding: 10px 16px; border: 1px solid rgb(var(--el-gold) / .4); border-radius: var(--ds-raio-controle); background: none; color: rgb(var(--el-gold)); font-size: var(--ds-text-small); font-weight: 600; cursor: pointer; }
 
 /* ---------- Campo ---------- */
@@ -347,11 +353,50 @@
 .ds-nota { max-width: 46ch; margin: 0; font-size: var(--ds-text-micro); line-height: 1.6; color: rgb(var(--el-muted)); }
 
 /* ---------- Movimento reduzido: uma neutralizacao para cada animacao e transicao acima ---------- */
+/* ---------- Medalhão elemental: disco com o glifo do elemento ----------
+   Placa e anel no ::before, ouro no ::after (aceso quando ativo), gema no anel, feixe atrás.
+   Só transform e opacity se movem. O ativo vem da prop (data-ativo) ou do invólucro (aria-*). */
+.ds-medalhao { --md-s: 1; --md-t: var(--ds-duration-reveal); --md-anel: var(--selo-anel); --md-gema: 5px; --md-gema-y: 0; isolation: isolate; position: relative; display: inline-grid; place-items: center; inline-size: var(--md-d, 40px); block-size: var(--md-d, 40px); flex: none; color: var(--md-cor); }
+.ds-medalhao[data-size="vazio"] { --md-gema: 7px; }
+.ds-medalhao--sobre-elevada { --md-anel: var(--selo-anel-claro); }
+.ds-medalhao::before, .ds-medalhao::after { content: ""; position: absolute; inset: 0; box-sizing: border-box; border-radius: 50%; pointer-events: none; transform: scale(var(--md-s)); transition: opacity var(--ds-duration-feedback) var(--ds-ease), transform var(--md-t) var(--ds-ease); }
+.ds-medalhao::before { border: 1.5px solid var(--md-anel); background: radial-gradient(circle closest-side, transparent calc(50% - 4.5px), var(--selo-anel-fio) calc(50% - 4.5px), var(--selo-anel-fio) calc(50% - 3.75px), transparent calc(50% - 3.75px)), var(--selo-placa); box-shadow: var(--selo-sombra); }
+.ds-medalhao::after { border: 1.5px solid var(--selo-ouro-aro); background: radial-gradient(circle closest-side, transparent calc(50% - 4.5px), var(--selo-ouro-fio) calc(50% - 4.5px), var(--selo-ouro-fio) calc(50% - 3.75px), transparent calc(50% - 3.75px)), var(--selo-ouro); opacity: 0; }
+.ds-medalhao > svg { position: relative; z-index: 1; grid-area: 1 / 1; transform: scale(var(--md-s)); transition: opacity var(--ds-duration-feedback) var(--ds-ease), transform var(--md-t) var(--ds-ease); }
+.ds-medalhao > .ds-medalhao-glifo-ativo { opacity: 0; }
+.ds-medalhao-gema { position: absolute; z-index: 2; left: 50%; bottom: var(--md-gema-y); inline-size: var(--md-gema); block-size: var(--md-gema); box-sizing: border-box; border: 1px solid rgb(var(--el-canvas)); background: var(--md-cor); transform: translate(-50%, 50%) rotate(45deg); pointer-events: none; }
+.ds-medalhao-feixe { position: absolute; z-index: -1; left: 50%; bottom: 50%; inline-size: calc(var(--md-d, 40px) * .55); block-size: calc(var(--md-d, 40px) * .9); translate: -50% 0; transform: scaleY(.6); transform-origin: 50% 100%; background: var(--selo-feixe); opacity: 0; pointer-events: none; transition: opacity var(--ds-duration-settle) var(--ds-ease), transform var(--ds-duration-settle) var(--ds-ease); }
+
+/* Ativo: ouro aceso, disco 10% maior, glifo em tinta escura, feixe de pé. */
+.ds-medalhao[data-ativo], :is([aria-selected="true"], [aria-pressed="true"], [aria-current="true"], [aria-current="page"]) .ds-medalhao { --md-s: 1.1; --md-gema-y: calc(var(--md-d, 40px) * -.05); }
+.ds-medalhao[data-ativo]::after, :is([aria-selected="true"], [aria-pressed="true"], [aria-current="true"], [aria-current="page"]) .ds-medalhao::after { opacity: 1; }
+.ds-medalhao[data-ativo] > svg, :is([aria-selected="true"], [aria-pressed="true"], [aria-current="true"], [aria-current="page"]) .ds-medalhao > svg { opacity: 0; }
+.ds-medalhao[data-ativo] > .ds-medalhao-glifo-ativo, :is([aria-selected="true"], [aria-pressed="true"], [aria-current="true"], [aria-current="page"]) .ds-medalhao > .ds-medalhao-glifo-ativo { opacity: 1; }
+.ds-medalhao[data-ativo] .ds-medalhao-feixe, :is([aria-selected="true"], [aria-pressed="true"], [aria-current="true"], [aria-current="page"]) .ds-medalhao .ds-medalhao-feixe { opacity: 1; transform: scaleY(1); }
+
+/* Desabilitado: anel apagado, glifo e gema a 40%, sem feixe nem ouro. */
+.ds-medalhao[data-desabilitado], :is(:disabled, [aria-disabled="true"]) .ds-medalhao { --md-anel: var(--selo-desligado); }
+.ds-medalhao[data-desabilitado] > svg, .ds-medalhao[data-desabilitado] .ds-medalhao-gema, :is(:disabled, [aria-disabled="true"]) .ds-medalhao > svg, :is(:disabled, [aria-disabled="true"]) .ds-medalhao .ds-medalhao-gema { opacity: .4; }
+.ds-medalhao[data-desabilitado]::after, .ds-medalhao[data-desabilitado] .ds-medalhao-feixe, :is(:disabled, [aria-disabled="true"]) .ds-medalhao::after, :is(:disabled, [aria-disabled="true"]) .ds-medalhao .ds-medalhao-feixe { opacity: 0; }
+
+/* Controle: o invólucro dá a área de toque de 44px e o foco. */
+.ds-medalhao-botao { display: inline-grid; place-items: center; min-inline-size: 44px; min-block-size: 44px; padding: 0; border: 0; border-radius: 12px; background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ds-medalhao-botao:disabled, .ds-medalhao-botao[aria-disabled="true"] { cursor: default; }
+.ds-medalhao-botao:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+.ds-medalhao-botao:active:not(:disabled) .ds-medalhao { --md-s: .96; --md-t: var(--ds-duration-press); }
+@media (hover: hover) {
+  .ds-medalhao-botao:hover:not(:disabled) .ds-medalhao:not([data-ativo]) { --md-anel: var(--selo-anel-claro); }
+}
+
+.ds-medalhao-conjunto { display: inline-grid; justify-items: center; gap: 6px; }
+.ds-medalhao-nome { font-size: var(--ds-text-micro); line-height: 1.3; color: rgb(var(--el-muted)); }
+
 @media (prefers-reduced-motion: reduce) {
   .ds-runa-conteudo { animation: none; }
   .ds-runa[data-selando] .ds-selo, .ds-runa[data-selando] .ds-selo::before, .ds-runa[data-selando] .ds-selo::after { animation: none; }
   .ds-selo::before, .ds-botao, .ds-runa-chevron, .ds-grupo > summary > svg, .ds-medidor[data-forma="fio"]::after, .ds-medidor[data-forma="anel"] .ds-medidor-arco { transition: none; }
   .ds-botao:active:not(:disabled) { transform: none; }
+  .ds-medalhao::before, .ds-medalhao::after, .ds-medalhao-feixe, .ds-medalhao > svg { transition: none; }
 }
 
 /* The older Tabs component paints its own active background and shadow; the text tabs carry only the underline. */

@@ -257,26 +257,26 @@ export const SIGILOS: Record<string, Sigilo> = {
     ornamento: 'M12 2.3h.01 M2.5 21.5h.01 M21.5 21.5h.01',
   },
 
-  // Elementos: mesmos triangulos de CycleSigil, agora com fio duplo interno e pontos nos vertices.
+  // Elementos: cristal, chama, gota com onda e espiral de vento, em traco fino (so M L H V A Z).
   fogo: {
-    traco: 'M12 4.3 19.7 18H4.3Z',
-    nucleo: 'M12 4.3 19.7 18H4.3Z',
-    ornamento: 'M12 7 17.4 16.6H6.6Z M12 2.4h.01 M21.6 19.2h.01 M2.4 19.2h.01',
+    traco: 'M12.5 2.5A10 10 0 0 1 18.5 14.5 6.5 6.5 0 0 1 5.5 14.5 7 7 0 0 1 8.5 8.5 4.5 4.5 0 0 0 11 11.5 9 9 0 0 0 12.5 2.5Z M12 13A6 6 0 0 1 14.6 17.4 2.6 2.6 0 0 1 9.4 17.4 6 6 0 0 1 12 13Z',
+    nucleo: 'M12 13A6 6 0 0 1 14.6 17.4 2.6 2.6 0 0 1 9.4 17.4 6 6 0 0 1 12 13Z',
+    ornamento: 'M19.5 5.5h.01 M4.5 6h.01 M17 2h.01',
   },
   ar: {
-    traco: 'M12 4.3 19.7 18H4.3Z M7.5 13h9',
-    nucleo: 'M12 4.3 19.7 18H4.3Z',
-    ornamento: 'M12 7 17.4 16.6H6.6Z M12 2.4h.01 M21.6 19.2h.01 M2.4 19.2h.01 M12 21.6h.01',
+    traco: 'M13.5 9A2 2 0 0 1 13.5 13 4 4 0 0 1 13.5 5 6 6 0 0 1 13.5 17H3 M6 20h9',
+    nucleo: 'M13.5 9A2 2 0 0 1 13.5 13 2 2 0 0 1 13.5 9Z',
+    ornamento: 'M3 13.5h2.5 M21 4.5h.01 M17.5 20h2.5',
   },
   agua: {
-    traco: 'M4.3 6h15.4L12 19.7Z',
-    nucleo: 'M4.3 6h15.4L12 19.7Z',
-    ornamento: 'M6.6 7.4h10.8L12 17Z M2.4 4.8h.01 M21.6 4.8h.01 M12 21.6h.01',
+    traco: 'M12 2.5 6.74 12.12A6 6 0 1 0 17.26 12.12Z M6.1 16A4 4 0 0 1 12 16 4 4 0 0 0 17.9 16',
+    nucleo: 'M6.1 16A4 4 0 0 1 12 16 4 4 0 0 0 17.9 16 6 6 0 0 1 6.1 16Z',
+    ornamento: 'M2.5 20.5h2.5 M19 20.5h2.5',
   },
   terra: {
-    traco: 'M4.3 6h15.4L12 19.7Z M7.5 13h9',
-    nucleo: 'M4.3 6h15.4L12 19.7Z',
-    ornamento: 'M6.6 7.4h10.8L12 17Z M2.4 4.8h.01 M21.6 4.8h.01 M12 21.6h.01 M12 2.4h.01',
+    traco: 'M12 2.5 18 7.5 16.5 17 12 19.5 7.5 17 6 7.5Z M6 7.5 12 10.5 18 7.5 M12 10.5V19.5 M4 21.5h16',
+    nucleo: 'M6 7.5 12 2.5 18 7.5 12 10.5Z',
+    ornamento: 'M3.5 17.5 5 16 M20.5 17.5 19 16',
   },
 
   // Variantes de rota

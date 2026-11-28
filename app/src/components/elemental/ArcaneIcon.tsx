@@ -1,14 +1,9 @@
-import { ColoredElementIcon } from './ColoredElementIcon';
 import type { CSSProperties } from 'react';
 import type { ElementId } from '@/types';
 import { SIGILOS } from './sigilos';
 
 /** Legacy 24-unit linework, kept only as fallback; SIGILOS wins. The count may only shrink (see tests/elemental/sigilos.test.mjs). Meaning comes from the adjacent label, never color alone. */
 const PATHS = {
-  terra: 'M4 17 8 8l7-4 5 11-5 5-11-3Z M8 8l4 6 3-10 M4 17l8-3 3 6 M12 14l8 1',
-  fogo: 'M13 3c1 5 6 7 6 12a7 7 0 0 1-14 0c0-3 2-5 4-7 0 3 1 4 2 5 2-3 3-6 2-10Z M12 14c-2 2-3 3-2 5s4 2 4-1c0-1-1-3-2-4Z',
-  agua: 'M12 3C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-12Z M6 15c3-3 9 3 12 0 M9 18c2 1 4 1 6 0',
-  ar: 'M4 9h11c4 0 4-6 0-6-2 0-3 1-3 3 M2 13h16c5 0 5 7 0 7-2 0-3-1-3-3 M6 17h4 M5 5h2',
   santuario: 'M12 2 15 9l7 3-7 3-3 7-3-7-7-3 7-3 3-7Z M12 8v8 M8 12h8',
   ritual: 'M6 4h12v16H6Z M9 8h6 M9 12l2 2 4-4 M4 4h2 M18 20h2',
   ciclo: 'M18 6a8 8 0 1 0 2 10 M18 2v5h-5 M12 8l3 4-3 4-3-4 3-4Z',
@@ -44,17 +39,18 @@ const PATHS = {
 export type ArcaneIconName = keyof typeof SIGILOS | keyof typeof PATHS;
 interface IconProps { size?: number | string; className?: string; label?: string; style?: CSSProperties }
 
-export function ArcaneIcon({ name, size = '1em', className = '', label, style, ativo = false }: IconProps & { name: ArcaneIconName; ativo?: boolean }) {
+export function ArcaneIcon({ name, size = '1em', className = '', label, style, ativo = false, semOrnamento = false }: IconProps & { name: ArcaneIconName; ativo?: boolean; semOrnamento?: boolean }) {
   const sigilo = SIGILOS[name];
   const traco = sigilo ? sigilo.traco : PATHS[name as keyof typeof PATHS];
   const pequeno = typeof size === 'number' && size <= 16;
   const stroke = pequeno ? 2 : 1.5;
   const brilho = ativo ? { filter: 'drop-shadow(0 0 3px currentColor)' } : null;
-  return <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" className={`arcane-icon ${className}`} style={{ display: 'inline-block', verticalAlign: '-0.15em', flexShrink: 0, ...brilho, ...style }} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} focusable="false">{!pequeno && sigilo?.ornamento ? <path d={sigilo.ornamento} strokeWidth={1} opacity={0.55} fill="none" /> : null}<path d={traco} />{ativo && sigilo?.nucleo ? <path d={sigilo.nucleo} fill="currentColor" /> : null}</svg>;
+  return <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" className={`arcane-icon ${className}`} style={{ display: 'inline-block', verticalAlign: '-0.15em', flexShrink: 0, ...brilho, ...style }} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} focusable="false">{!pequeno && !semOrnamento && sigilo?.ornamento ? <path d={sigilo.ornamento} strokeWidth={1} opacity={0.55} fill="none" /> : null}<path d={traco} />{ativo && sigilo?.nucleo ? <path d={sigilo.nucleo} fill="currentColor" /> : null}</svg>;
 }
 
 export function ElementIcon({ element, tone = 'color', ...props }: IconProps & { element: ElementId; tone?: 'color' | 'outline' }) {
-  return tone === 'outline' ? <ArcaneIcon {...props} name={element} /> : <ColoredElementIcon {...props} element={element} />;
+  if (tone === 'outline') return <ArcaneIcon {...props} name={element} />;
+  return <ArcaneIcon {...props} name={element} style={{ color: `var(--element-${element})`, ...props.style }} />;
 }
 
 export const ROUTE_ICONS: Record<string, ArcaneIconName> = {

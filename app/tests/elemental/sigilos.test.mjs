@@ -12,7 +12,7 @@ const { ArcaneIcon, RouteIcon, ROUTE_ICONS } = loadComponent('src/components/ele
 const { APP_ROUTES } = loadComponent('src/lib/app-routes.ts');
 
 /** Teto do PATHS antigo: so pode cair. */
-const TETO_PATHS_LEGADO = 35;
+const TETO_PATHS_LEGADO = 31;
 const source = readFileSync(join(root, 'src/components/elemental/ArcaneIcon.tsx'), 'utf8');
 const bloco = source.slice(source.indexOf('const PATHS = {'), source.indexOf('} as const;'));
 const legados = [...bloco.matchAll(/^\s{2}(\w+):\s*'/gm)].map((m) => m[1]);

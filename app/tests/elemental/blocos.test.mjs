@@ -10,11 +10,13 @@ const { Medidor } = loadComponent('src/components/elemental/blocos/Medidor.tsx')
 const render = (el) => renderToStaticMarkup(el);
 const h = React.createElement;
 
-test('Vazio: quatro sigilos, h3, ação e data-compacto', () => {
+test('Vazio: quatro selos elementais, h3, ação e data-compacto', () => {
   const html = render(h(Vazio, { titulo: 'Nada ainda', texto: 'Comece', acao: h('button', null, 'Criar'), compacto: true }));
   assert.match(html, /class="ds-vazio"/);
   assert.match(html, /data-compacto/);
-  assert.equal((html.match(/class="cycle-sigil"/g) ?? []).length, 4);
+  // Os quatro sigilos de ciclo deram lugar a quatro medalhões, um por elemento, só decorativos.
+  assert.equal((html.match(/class="ds-medalhao"/g) ?? []).length, 4);
+  for (const el of ['fogo', 'agua', 'ar', 'terra']) assert.ok(html.includes(`data-element="${el}"`), el);
   assert.match(html, /<h3[^>]*>Nada ainda<\/h3>/);
   assert.match(html, /<button>Criar<\/button>/);
   assert.match(html, /class="ds-vazio-losango"/);

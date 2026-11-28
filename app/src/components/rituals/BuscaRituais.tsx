@@ -1,4 +1,5 @@
-import { ArcaneIcon, ElementIcon } from '@/components/elemental/ArcaneIcon';
+import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
+import { SeloElemental } from '@/components/elemental/SeloElemental';
 import { Input } from '@/components/ui/input';
 import {
   DropdownMenu,
@@ -41,8 +42,8 @@ export function BuscaRituais({ busca, aoBuscar, filtro, aoFiltrar }: BuscaRituai
           Todos os elementos
         </DropdownMenuItem>
         {Object.values(ELEMENTS).map((elemento) => (
-          <DropdownMenuItem key={elemento.id} onClick={() => aoFiltrar(elemento.id)}>
-            <ElementIcon element={elemento.id} />
+          <DropdownMenuItem key={elemento.id} onClick={() => aoFiltrar(elemento.id)} aria-current={filtro === elemento.id ? 'true' : undefined}>
+            <SeloElemental element={elemento.id} size="filtro" ativo={filtro === elemento.id} sobreElevada decorativo />
             {elemento.name}
           </DropdownMenuItem>
         ))}
