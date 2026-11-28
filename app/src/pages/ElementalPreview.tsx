@@ -15,6 +15,7 @@ import { ElementoVazio } from '@/components/elemento/ElementoVazio';
 import { AREAS, ELEMENTS, type ElementId } from '@/constants';
 import { ACENTO, AURA } from '@/lib/design/palette';
 import { conclusoesDoApp, elementoDaSemana } from '@/lib/momentos/elemento-da-semana';
+import { PrimeiroRitualCartao, ProximoCapitulo, usePrimeiroRitual } from '@/components/diario/PrimeiroRitual';
 import { Contagem } from '@/components/motion/Contagem';
 import { useLuzDoToque } from '@/components/sanctuary/useCenaViva';
 import { useAppStore } from '@/stores/appStore';
@@ -65,10 +66,13 @@ function SanctuaryComposition() {
 
   // With nothing waiting, creating the first ritual is the one thing to do here.
   const temPendentes = tasks.some((task) => !task.isCompleted);
+  // The first-ritual card is the only gold on the screen while it exists; "Criar ritual" steps back.
+  const primeiro = usePrimeiroRitual();
+  const comCartao = primeiro.modo === 'sugestao' || primeiro.modo === 'concluir';
   const faltam = Math.max(0, level.xpToNextLevel - (level.xpTotal - level.xpAtLevelStart));
 
   return <>
-    <div ref={cenaRef} className="ep-cena" data-entrada={entrada} style={luzDaSemana}>
+    <div ref={cenaRef} className="ep-cena" data-entrada={entrada} data-primeiro={primeiro.modo ? '' : undefined} style={luzDaSemana}>
       <section className="ep-sanctuary" aria-labelledby="ep-title">
         <div className="ep-character-navigation"><Constelacao fracao={level.progressFraction} /></div>
         <div className="ep-identity">
@@ -80,8 +84,11 @@ function SanctuaryComposition() {
       <div className="ep-altar">
         <div className="ep-altar-luz" aria-hidden="true" />
         <section className="ep-next ds-altar ep-vidro" data-luz aria-labelledby="ep-next-heading">
-          <div className="ds-secao ep-next-heading"><h2 id="ep-next-heading">Seu próximo passo</h2><Link className="ds-botao ep-mola" data-tipo={temPendentes ? 'secundario' : 'primario'} to="/invocar"><ArcaneIcon name="criar" size={18} />Criar ritual</Link></div>
-          <SanctuaryRituals key={currentAccountId ?? "local"} />
+          <div className="ds-secao ep-next-heading"><h2 id="ep-next-heading">Seu próximo passo</h2><Link className="ds-botao ep-mola" data-tipo={temPendentes || comCartao ? 'secundario' : 'primario'} to="/invocar"><ArcaneIcon name="criar" size={18} />Criar ritual</Link></div>
+          {comCartao ? <PrimeiroRitualCartao key={currentAccountId ?? 'local'} estado={primeiro} /> : <>
+            <ProximoCapitulo estado={primeiro} />
+            <SanctuaryRituals key={currentAccountId ?? "local"} />
+          </>}
         </section>
       </div>
       <div className="ep-painel ep-revela" data-luz><QuestNextSteps /></div>

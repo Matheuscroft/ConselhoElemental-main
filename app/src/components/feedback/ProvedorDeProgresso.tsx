@@ -5,6 +5,9 @@ import { ativarSom, tocarConclusao, tocarConquista, tocarNivel, tocarToque } fro
 import { detectarEventos, type EstadoLido } from '@/lib/progresso/eventos';
 import { emitirAscensao } from '@/lib/progresso/canal';
 import { CerimoniaDeNivel } from '@/components/cerimonia/CerimoniaDeNivel';
+import { Cerimonia } from '@/components/cerimonia/Cerimonia';
+import { lerDiario, marcarPrimeiroRitual, premioDoPrimeiroRitual, primeiraConclusaoPaga, type ElementoDoRitual } from '@/lib/diario';
+import type { Premio } from '@/lib/cerimonia/cerimonia';
 import {
   adicionarPedido, atrasoDaCerimonia, concluirPedido, fracaoAntesDoGanho, pedidoAtual, progressoDoNivel, xpParaNivel,
   type PedidoDeNivel,
@@ -14,6 +17,8 @@ import { empilhar, intensidadeDoXp, noticiasDeConclusoes, remover, type Noticia 
 
 const lerEstado = (s: { habits: unknown; actions: unknown; user: unknown; quests?: unknown[]; projects?: unknown[] }) =>
   ({ habits: s.habits, actions: s.actions, user: s.user, conquistas: [...(s.quests ?? []), ...(s.projects ?? [])] }) as unknown as EstadoLido;
+
+const CHAVE_DE_XP: Record<ElementoDoRitual, 'xp_earth' | 'xp_fire' | 'xp_water' | 'xp_air'> = { terra: 'xp_earth', fogo: 'xp_fire', agua: 'xp_water', ar: 'xp_air' };
 
 type Disparo = (de: number, para: number, titulo: string) => void;
 let disparoDeTeste: Disparo | null = null;
@@ -34,6 +39,7 @@ export const dispararCerimoniaDeNivelDeTeste: Disparo | undefined = import.meta.
 export function ProvedorDeProgresso() {
   const [fila, setFila] = useState<Noticia[]>([]);
   const [cerimonias, setCerimonias] = useState<PedidoDeNivel[]>([]);
+  const [primeiroRitual, setPrimeiroRitual] = useState<Premio | null>(null);
   const navegar = useNavigate();
   const contador = useRef(0);
 
@@ -56,15 +62,25 @@ export function ProvedorDeProgresso() {
     if (import.meta.env.DEV) {
       (window as unknown as Record<string, unknown>).__cerimoniaNivel = disparoDeTeste;
     }
-    const pararHidratacao = useAppStore.persist?.onHydrate(() => { hidratando = true; setFila([]); setCerimonias([]); });
+    const pararHidratacao = useAppStore.persist?.onHydrate(() => { hidratando = true; setFila([]); setCerimonias([]); setPrimeiroRitual(null); });
     const pararFim = useAppStore.persist?.onFinishHydration(() => { hidratando = false; });
     const parar = useAppStore.subscribe((depois, antes) => {
-      if (depois.currentAccountId !== antes.currentAccountId) { setFila([]); setCerimonias([]); return; }
+      if (depois.currentAccountId !== antes.currentAccountId) { setFila([]); setCerimonias([]); setPrimeiroRitual(null); return; }
       if (hidratando) return;
       if (depois.habits === antes.habits && depois.actions === antes.actions && depois.user === antes.user && depois.quests === antes.quests && depois.projects === antes.projects) return;
       let eventos;
       try { eventos = detectarEventos(lerEstado(antes), lerEstado(depois)); } catch { return; }
       if (!eventos.length) return;
+
+      // The first paid ritual of a new account earns the full ceremony, once. The notice still plays.
+      try {
+        const primeira = primeiraConclusaoPaga({ acoes: antes.actions, habitos: antes.habits }, { acoes: depois.actions, habitos: depois.habits }, lerDiario(depois.currentAccountId));
+        if (primeira) {
+          const chave = CHAVE_DE_XP[primeira.elemento];
+          marcarPrimeiroRitual(depois.currentAccountId, { celebrado: true });
+          setPrimeiroRitual(premioDoPrimeiroRitual(primeira, antes.user[chave], depois.user[chave]) as Premio);
+        }
+      } catch { /* the ceremony is only an answer: never in the way of the completion */ }
 
       const conclusoes = eventos.flatMap((e) => (e.tipo === 'conclusao' ? [e] : []));
       const novas: Noticia[] = noticiasDeConclusoes(conclusoes, novoId);
@@ -135,7 +151,8 @@ export function ProvedorDeProgresso() {
           ))}
         </div>
       ) : null}
-      {cerimonia && progresso ? (
+      {primeiroRitual ? <Cerimonia premio={primeiroRitual} onFechar={() => setPrimeiroRitual(null)} /> : null}
+      {cerimonia && !primeiroRitual && progresso ? (
         <CerimoniaDeNivel
           key={cerimonia.id}
           de={cerimonia.de}

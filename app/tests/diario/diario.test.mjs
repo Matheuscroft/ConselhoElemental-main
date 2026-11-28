@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { derivarDiario, CAPITULO_IDS, PROVA_IDS, PROVAS, CARTAS, diarioVazio, normalizarDiario, lerDiario, gravarDiario, chaveDoDiario } from '../../src/lib/diario/index.ts';
@@ -170,4 +171,19 @@ test('armazenamento bloqueado nunca quebra', () => {
     assert.deepEqual(lerDiario('abc'), diarioVazio());
     assert.doesNotThrow(() => gravarDiario('abc', diarioVazio()));
   }, { bloqueado: true });
+});
+
+test('a primeira carga é marcada na primeira vista do Santuário com conta, não ao abrir o Grimório', () => {
+  const lerFonte = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+  const santuario = lerFonte('../../src/pages/ElementalPreview.tsx');
+  const cartao = lerFonte('../../src/components/diario/PrimeiroRitual.tsx');
+  assert.match(santuario, /usePrimeiroRitual\(\)/);
+  assert.match(cartao, /useDiario\(\)/, 'o Santuário lê o Diário, e a leitura grava a primeira carga');
+  // Um testador novo que só abre o Diário no 3º dia não é conta antiga.
+  const noSantuario = derivarDiario({ ...base, entrou: true, areasEscolhidas: 1 }, diarioVazio(), AGORA);
+  assert.ok(noSantuario.local.primeiraCarga);
+  const diaTres = derivarDiario({ ...base, entrou: true, areasEscolhidas: 1, acoes: [ritual(ONTEM)] }, noSantuario.local, new Date(2026, 10, 30));
+  assert.equal(diaTres.contaAntiga, false);
+  // Sem a marca do Santuário, o histórico de ontem faria dessa mesma conta uma conta antiga.
+  assert.equal(derivarDiario({ ...base, entrou: true, areasEscolhidas: 1, acoes: [ritual(ONTEM)] }, diarioVazio(), new Date(2026, 10, 30)).contaAntiga, true);
 });

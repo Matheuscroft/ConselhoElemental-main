@@ -1,0 +1,19 @@
+/* O cartão do primeiro ritual e o "Próximo capítulo": cabem acima do dock a 390 px. Só transform e opacity se movem. */
+.pr-cartao { display: grid; gap: 10px; padding: 14px; border: 1px solid rgb(var(--el-gold) / .35); border-radius: var(--ds-raio-runa); background: rgb(var(--el-canvas) / .5); }
+.pr-cartao[data-element] { border-color: color-mix(in srgb, var(--pr-cor) 55%, transparent); }
+.pr-proximo { border-color: var(--ds-fio); }
+.pr-cabeca { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.pr-cabeca > div { min-width: 0; }
+.pr-cabeca h3 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.25; color: rgb(var(--el-text)); }
+.pr-meta { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); overflow-wrap: anywhere; }
+.pr-texto { margin: 0; font-size: var(--ds-text-body); line-height: 1.4; color: rgb(var(--el-text)); overflow-wrap: anywhere; text-wrap: pretty; }
+.pr-detalhe { margin: 0; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.pr-acoes { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; }
+.pr-acoes[data-um] { grid-template-columns: minmax(0, 1fr); }
+.pr-acoes > .ds-botao, .pr-acoes > .ds-elo { min-height: 44px; justify-content: center; text-align: center; }
+.pr-proximo .pr-acoes { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.pr-agora-nao { justify-self: center; min-height: 40px; }
+
+/* Com o cartão no ar, o bloco sobe acima do personagem: a 390x844 o cartão inteiro cabe acima do dock, sem rolar. */
+.ep-cena[data-primeiro] { display: flex; flex-direction: column; }
+.ep-cena[data-primeiro] > .ep-altar { order: -1; margin: 12px 0 var(--ds-ritmo-lista); }

@@ -124,6 +124,7 @@ export function derivarDiario(estado: EstadoDoDiario, local: DiarioLocal = diari
     capitulos: { ...local.capitulos },
     provas: { ...local.provas },
     visitas: { ...local.visitas },
+    ...(local.primeiroRitual ? { primeiroRitual: { ...local.primeiroRitual } } : {}),
   };
   for (const c of capitulos) {
     for (const p of c.provas) if (p.feita && !novo.provas[p.id]?.selada) novo.provas[p.id] = { selada: stamp, ...(contaAntiga ? { celebrada: true as const } : {}) };

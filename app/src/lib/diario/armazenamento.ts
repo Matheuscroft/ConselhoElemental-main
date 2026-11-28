@@ -16,6 +16,17 @@ export interface DiarioLocal {
   capitulos: Partial<Record<CapituloId, { selado?: Iso }>>;
   provas: Partial<Record<ProvaId, { selada?: Iso; celebrada?: true }>>;
   visitas: Partial<Record<VisitaId, Iso>>;
+  /** Preferências do primeiro ritual: só marcas de tela, nunca dados da conta. */
+  primeiroRitual?: PrimeiroRitualLocal;
+}
+
+export interface PrimeiroRitualLocal {
+  /** O ritual que o cartão criou, para o cartão voltar no estado "Concluir" depois de recarregar. */
+  tarefaId?: string;
+  /** A cerimônia da primeira conclusão já foi vista (uma vez por conta). */
+  celebrado?: true;
+  /** "Próximo capítulo" já foi aberto ou dispensado. */
+  proximoDispensado?: true;
 }
 
 export const diarioVazio = (): DiarioLocal => ({ versao: 1, capitulos: {}, provas: {}, visitas: {} });
@@ -47,6 +58,12 @@ export function normalizarDiario(bruto: unknown): DiarioLocal {
     const visto = iso(v);
     if (visto) saida.visitas[id as VisitaId] = visto;
   }
+  const p = objeto(o.primeiroRitual);
+  const primeiro: PrimeiroRitualLocal = {};
+  if (typeof p.tarefaId === 'string' && p.tarefaId.length > 0 && p.tarefaId.length <= 80) primeiro.tarefaId = p.tarefaId;
+  if (p.celebrado === true) primeiro.celebrado = true;
+  if (p.proximoDispensado === true) primeiro.proximoDispensado = true;
+  if (Object.keys(primeiro).length > 0) saida.primeiroRitual = primeiro;
   return saida;
 }
 
@@ -63,8 +80,23 @@ export function lerDiario(contaId: string | null | undefined): DiarioLocal {
 export function gravarDiario(contaId: string | null | undefined, diario: DiarioLocal): void {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(chaveDoDiario(contaId), JSON.stringify(diario));
+    // As marcas do primeiro ritual podem ter sido gravadas por outra tela depois desta leitura: nunca as desfaz.
+    const guardado = lerDiario(contaId).primeiroRitual;
+    const junto = guardado || diario.primeiroRitual ? { ...guardado, ...diario.primeiroRitual, ...(guardado?.celebrado ? { celebrado: true as const } : {}), ...(guardado?.proximoDispensado ? { proximoDispensado: true as const } : {}) } : undefined;
+    const saida: DiarioLocal = { ...diario, primeiroRitual: junto };
+    if (!junto) delete saida.primeiroRitual;
+    window.localStorage.setItem(chaveDoDiario(contaId), JSON.stringify(saida));
   } catch {
     // Nada a recuperar: o Diário só vai recalcular na próxima abertura.
   }
+}
+
+export const EVENTO_DO_DIARIO = 'ce:diario:mudou';
+
+/** Soma uma marca do primeiro ritual ao que já está guardado e avisa as telas abertas. */
+export function marcarPrimeiroRitual(contaId: string | null | undefined, marca: Partial<PrimeiroRitualLocal>): void {
+  if (typeof window === 'undefined') return;
+  const atual = lerDiario(contaId);
+  gravarDiario(contaId, { ...atual, primeiroRitual: { ...atual.primeiroRitual, ...marca } });
+  try { window.dispatchEvent(new CustomEvent(EVENTO_DO_DIARIO)); } catch { /* sem eventos: as telas leem de novo na próxima abertura */ }
 }
