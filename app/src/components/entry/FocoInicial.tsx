@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { ElementIcon } from '@/components/elemental/ArcaneIcon';
+import { GlifoArea } from '@/components/elemental/GlifoArea';
 import { FundoGrimorio } from '@/components/entry/FundoGrimorio';
 import { useLuzDoToque, useParalaxe } from '@/components/sanctuary/useCenaViva';
 import { ACENTO, AURA } from '@/lib/design/palette';
@@ -112,6 +113,7 @@ export function FocoInicial({ iniciais = [], despertou = false, aoConcluir, aoVo
                 return (
                   <button key={area.id} type="button" className="foco-area" aria-pressed={marcada} style={{ '--i': indice } as CSSProperties} onClick={() => alternar(area.id)}>
                     <span className="foco-visto" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>
+                    <GlifoArea areaId={area.id} style={{ marginInlineEnd: 8 }} />
                     <span>{area.nome}</span>
                   </button>
                 );

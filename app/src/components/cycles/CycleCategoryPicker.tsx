@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ELEMENTS } from '@/constants';
+import { GlifoArea } from '@/components/elemental/GlifoArea';
 import { ACENTO } from '@/lib/design/palette';
 import type { Area, ElementId } from '@/types';
 import { ElementStackSlider } from './ElementStackSlider';
@@ -23,7 +24,7 @@ function Trilho({ titulo, itens, escolhido, aoEscolher, cor }: {
       </header>
       <div ref={trilho} className="cp-trilho" data-aberto={aberto || undefined}>
         {itens.map((area, i) => (
-          <button key={area.id} type="button" aria-pressed={escolhido === area.id} style={{ '--i': i } as CSSProperties} onClick={() => aoEscolher(escolhido === area.id ? null : area)}>{area.name}</button>
+          <button key={area.id} type="button" aria-pressed={escolhido === area.id} style={{ '--i': i } as CSSProperties} onClick={() => aoEscolher(escolhido === area.id ? null : area)}><GlifoArea areaId={area.id} style={{ marginInlineEnd: 8 }} />{area.name}</button>
         ))}
       </div>
     </section>
