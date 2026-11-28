@@ -79,7 +79,7 @@ export function conteudoDoRitmo({ ritmo, onRitmo, editor, personalizar, onPerson
       <h4 className="cr-subtitulo">Quanto vale?</h4>
       <CartoesDeValor rotulo="Esforço do ciclo" valor={esforco} onChange={onEsforco} opcoes={ESFORCOS.map((e) => ({ valor: e.pontos, nome: e.nome, dica: e.dica }))} />
       <h4 className="cr-subtitulo">Quanto tempo leva?</h4>
-      <ReguaDeTempo rotulo="Tempo previsto" valor={minutos} onChange={onMinutos} nos={DURACOES.map((d) => ({ valor: d, rotulo: rotuloDuracao(d) }))} />
+      <ReguaDeTempo rotulo="Tempo previsto" valor={minutos} onChange={onMinutos} nos={DURACOES.map((d) => (d === 0 ? { valor: d, rotulo: 'Sem', nome: rotuloDuracao(d) } : { valor: d, rotulo: rotuloDuracao(d) }))} />
     </>
   );
 }

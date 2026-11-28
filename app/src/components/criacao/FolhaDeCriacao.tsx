@@ -94,7 +94,7 @@ export function FolhaDeCriacao({ tipo, modo = 'folha', etapas, elemento: element
   const rodape = typeof etapa.rodape === 'function' ? etapa.rodape({ ir }) : etapa.rodape;
 
   return (
-    <form className="cr-folha" data-tipo={tipo} data-modo={modo} data-elemento={elemento ?? undefined} data-passo={passo} style={estilo}
+    <form className="cr-folha" data-tipo={tipo} data-modo={modo} data-elemento={elemento ?? undefined} data-passo={passo} data-heroi={passo === 0 || undefined} style={estilo}
       onSubmit={(evento) => { evento.preventDefault(); if (!etapa.pronta) return; if (ultimo) onConcluir(); else avancar(); }}>
       <span className="cr-wash" aria-hidden="true" />
       <span className="cr-borda" aria-hidden="true" />
@@ -102,7 +102,7 @@ export function FolhaDeCriacao({ tipo, modo = 'folha', etapas, elemento: element
 
       <header className="cr-cabeca">
         {elemento
-          ? <span key={elemento} className="cr-selo"><SeloElemental element={elemento} diametro={52} ativo decorativo /></span>
+          ? <span key={elemento} className="cr-selo"><SeloElemental element={elemento} diametro={passo === 0 ? 88 : 52} ativo decorativo /></span>
           : <span className="cr-selo-neutro" aria-hidden="true"><ArcaneIcon name={ICONES[tipo]} size={26} /></span>}
         <div>
           <small className="cr-kicker">{kicker}</small>
@@ -117,7 +117,7 @@ export function FolhaDeCriacao({ tipo, modo = 'folha', etapas, elemento: element
           <li key={e.id} data-estado={i < passo ? 'feito' : i === passo ? 'atual' : 'depois'}>
             <button type="button" disabled={i > passo && !etapa.pronta} aria-current={i === passo ? 'step' : undefined} data-complete={i < passo ? 'true' : undefined}
               onClick={() => { if (i <= passo || etapa.pronta) ir(i); }}>
-              <i aria-hidden="true">{i < passo ? <ArcaneIcon name="concluir" size={10} semOrnamento /> : null}</i><span>{e.rotulo}</span>
+              <i aria-hidden="true">{i < passo ? <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 6.4 5 8.8 9.6 3.6" /></svg> : null}</i><span>{e.rotulo}</span>
             </button>
           </li>
         ))}

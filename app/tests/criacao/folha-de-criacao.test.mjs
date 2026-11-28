@@ -124,7 +124,7 @@ test('esforço, tempo, ritmo e sugestões entregam exatamente os mesmos valores 
     esforco: 1, onEsforco: (v) => chamadas.esforco.push(v), minutos: 0, onMinutos: (v) => chamadas.minutos.push(v),
   });
   const todos = botoes(passo3);
-  const por = (rotulo) => todos.filter((b) => texto(b.children).includes(rotulo));
+  const por = (rotulo) => todos.filter((b) => (b['aria-label'] ?? texto(b.children)).includes(rotulo));
   for (const nome of ['Leve', 'Médio', 'Intenso']) por(nome)[0].onClick();
   assert.deepEqual(chamadas.esforco, [1, 3, 5]);
   for (const nome of ['Sem tempo', '5 min', '15 min', '30 min', '1 h']) por(nome)[0].onClick();
