@@ -10,6 +10,8 @@ interface FitnessHeaderProps {
   /** Ação à direita (ex.: botão de compartilhar). Mantém o título centralizado. */
   action?: React.ReactNode;
   /** Sobre imagem/hero: sem espaçamento extra inferior. */
+  /** O título já está na HUD do app (casca com `hudTitle`): aqui ficam só a seta, o subtítulo e a ação. */
+  hud?: boolean;
   className?: string;
 }
 
@@ -24,6 +26,7 @@ export const FitnessHeader: React.FC<FitnessHeaderProps> = ({
   onBack,
   backLabel = 'Voltar',
   action,
+  hud = false,
   className,
 }) => (
   <header className={cn('fitness-elemental-header tr-cabecalho grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-2', className)}>
@@ -40,8 +43,8 @@ export const FitnessHeader: React.FC<FitnessHeaderProps> = ({
       <span aria-hidden="true" />
     )}
     <div className="tr-cabecalho-texto min-w-0 text-center">
-      <h1 className="tr-titulo">{title}</h1>
-      {subtitle && <p className="tr-subtitulo">{subtitle}</p>}
+      {hud ? null : <h1 className="tr-titulo">{title}</h1>}
+      {subtitle && <p className="tr-subtitulo" data-hud={hud || undefined}>{subtitle}</p>}
     </div>
     <div className="flex justify-end">{action}</div>
   </header>

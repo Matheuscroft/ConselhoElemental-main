@@ -6,6 +6,7 @@ import { AllRoutesSheet } from '@/components/layout/AllRoutesSheet';
 import React, { useContext, useEffect, useState } from 'react';
 import { FitnessEmbeddedContext } from './FitnessEmbeddedContext';
 import { Sidebar } from '@/components/layout/Sidebar';
+import { TopBar } from '@/components/layout/TopBar';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 import { useAppStore } from '@/stores/appStore';
 import { cn } from '@/lib/utils';
@@ -26,6 +27,8 @@ interface FitnessPageShellProps {
   bleed?: boolean;
   /** Remove o espaçamento superior (hero encosta no topo da tela). */
   flushTop?: boolean;
+  /** Título do cabeçalho com a HUD do app (Cinzel, tinta da Terra). Sem ele, a casca não desenha cabeçalho. */
+  hudTitle?: string;
   className?: string;
 }
 
@@ -44,6 +47,7 @@ export const FitnessPageShell: React.FC<FitnessPageShellProps> = ({
   fixedActionHeight,
   bleed = false,
   flushTop = false,
+  hudTitle,
   className,
 }) => {
   const [routesOpen, setRoutesOpen] = useState(false);
@@ -53,6 +57,7 @@ export const FitnessPageShell: React.FC<FitnessPageShellProps> = ({
   // The scene is for the screens of the module that live in the open; the
   // immersive execution and the embedded content keep their own calm.
   const comCena = !embedded && !fullscreen;
+  const comHud = comCena && !!hudTitle;
   const { cenaRef, entrada, luz } = useCenaTreinos(comCena);
 
   // O AppLayout normalmente mantém o relógio do timer global; como esta casca
@@ -72,8 +77,9 @@ export const FitnessPageShell: React.FC<FitnessPageShellProps> = ({
       : 'pb-[calc(2.5rem+env(safe-area-inset-bottom))]';
 
   return (
-    <div className={cn('fitness-elemental min-h-dvh font-sans text-fitness-text antialiased overflow-x-hidden', focused ? 'bg-fitness-canvas' : 'bg-transparent')}>
+    <div className={cn('fitness-elemental min-h-dvh font-sans text-fitness-text antialiased overflow-x-clip', focused ? 'bg-fitness-canvas' : 'bg-transparent')}>
       {!fullscreen && <Sidebar />}
+      {comHud && <TopBar title={hudTitle} />}
       <AllRoutesSheet open={routesOpen} onOpenChange={setRoutesOpen} variant="fitness" />
       <main
         id="main-content"
@@ -87,7 +93,7 @@ export const FitnessPageShell: React.FC<FitnessPageShellProps> = ({
           'relative mx-auto',
           comCena && 'tr-cena',
           fullscreen ? 'max-w-xl' : focused ? 'mx-auto max-w-xl md:ml-72 md:mr-0 md:max-w-none' : 'max-w-md md:ml-72 md:mr-0 md:max-w-none',
-          !flushTop && 'pt-[calc(1.5rem+env(safe-area-inset-top))]',
+          !flushTop && (comHud ? 'pt-4' : 'pt-[calc(1.5rem+env(safe-area-inset-top))]'),
           bottomPadding,
           className
         )}

@@ -1,8 +1,7 @@
 import { useFitnessHistory } from '@/lib/fitness/use-fitness-history';
 import React, { useMemo, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Activity, CalendarDays, UserRound } from 'lucide-react';
-import { FITNESS_ICONS } from '@/components/fitness-kit/FitnessGlyph';
+import { CalendarDays, UserRound } from 'lucide-react';
 import {
   FitnessTopTabs,
   FitnessButton,
@@ -91,8 +90,7 @@ const HealthToday: React.FC = () => {
 
       <RingsOverview
         metrics={rings}
-        ariaLabel="Recursos e exercício de hoje"
-        center={{ value: weekSessions, max: WEEKLY_SESSIONS_GOAL }}
+        ariaLabel="Treinos da semana, exercício de hoje e Prana"
         arrivalKey="hoje-aneis"
       />
 
@@ -100,11 +98,10 @@ const HealthToday: React.FC = () => {
       <div className="saude-metricas">
         <SaudeMetrica
           title={measuredLoad ? 'Carga percebida' : 'Tempo ativo'}
-          icon={FITNESS_ICONS.strength}
           order={3}
           arrivalKey="hoje-volume"
           value={measuredLoad ? { value: volumeTotal, format: whole, unit: 'u.a.' } : { value: volumeTotal, format: formatMinutes }}
-          emptyText={weekHasData ? undefined : 'Sem treinos esta semana. O primeiro risco da linha nasce aqui.'}
+          emptyText={weekHasData ? undefined : 'Sem treinos esta semana. Que tal começar hoje? O primeiro risco nasce no seu treino.'}
           summary={`Volume por dia nesta semana: ${volumeValues.map((value) => Math.round(value)).join(', ')} ${measuredLoad ? 'u.a.' : 'min'}`}
         >
           {(arrived) => <MiniSparkline values={volumeValues} color={luz.acento} height={72} arrived={arrived} />}
@@ -112,11 +109,10 @@ const HealthToday: React.FC = () => {
 
         <SaudeMetrica
           title="Atividade"
-          icon={Activity}
           order={4}
           arrivalKey="hoje-atividade"
           value={{ value: activeDays, format: whole, unit: activeDays === 1 ? 'dia' : 'dias' }}
-          emptyText={weekHasData ? undefined : 'Sem treinos esta semana. Cada dia de treino acende uma barra.'}
+          emptyText={weekHasData ? undefined : 'Sem treinos esta semana. Cada dia em que você treina acende uma barra.'}
         >
           {(arrived) => (
             <MiniBars
@@ -139,7 +135,7 @@ const HealthToday: React.FC = () => {
       </nav>
 
       <p className="saude-nota saude-entra" style={ordem(5)}>
-        Prana é um recurso do jogo. A referência semanal é de 3 treinos. O anel de exercício usa 30 minutos como referência visual diária. Minutos ativos incluem estimativas das séries por repetição.
+        Prana é um recurso do jogo. A referência semanal é de 3 treinos. A pedra de exercício acende até 30 minutos, a referência visual diária. Minutos ativos incluem estimativas das séries por repetição.
       </p>
 
       <div className="saude-acao-final saude-entra" style={ordem(6)}>

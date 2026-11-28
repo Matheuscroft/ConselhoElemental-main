@@ -126,66 +126,56 @@
 }
 .saude-cena :is(.ds-pane, .saude-vidro) { color: rgb(var(--el-text)); }
 
-/* ---------- O herói de Hoje: três anéis que se desenham ---------- */
-.saude-aneis {
+/* ---------- O herói de Hoje: três pedras de latão que acendem ---------- */
+.saude-pedras { padding: 20px 12px 18px; border-radius: var(--ds-raio-runa); }
+.saude-pedras-lista { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.saude-pedra { display: grid; justify-items: center; align-content: start; gap: 6px; min-inline-size: 0; text-align: center; }
+.saude-pedra-losango {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
-  align-items: center;
-  gap: 16px;
-  padding: 20px;
-  border-radius: var(--ds-raio-runa);
+  place-items: center;
+  inline-size: 64px;
+  block-size: 64px;
+  margin-block-end: 6px;
+  color: rgb(var(--el-gold));
 }
-.saude-aneis-palco { position: relative; inline-size: 100%; max-inline-size: 11rem; aspect-ratio: 1; justify-self: center; }
-.saude-aneis-palco svg { position: relative; display: block; inline-size: 100%; block-size: 100%; overflow: visible; }
-
-.saude-anel-arco, .saude-anel-halo {
-  stroke-dasharray: .01 100;
-  opacity: 0;
-  transition:
-    stroke-dasharray calc(var(--ds-duration-conjure) * 2) var(--ds-ease) calc(var(--ds-duration-settle) + var(--ds-stagger) * 3 * var(--ordem, 0)),
-    opacity var(--ds-duration-feedback) var(--ds-ease) calc(var(--ds-duration-settle) + var(--ds-stagger) * 3 * var(--ordem, 0));
-}
-.saude-anel[data-chegou='true'] :is(.saude-anel-arco, .saude-anel-halo) { stroke-dasharray: var(--arco) 100; }
-.saude-anel[data-chegou='true'] .saude-anel-arco { opacity: 1; }
-.saude-anel[data-chegou='true'] .saude-anel-halo { opacity: .2; }
-
-/* O brilho que percorre: uma varredura de luz dando a volta nos anéis, sem parar. */
-.saude-varredura {
+.saude-pedra-losango::before,
+.saude-pedra-brilho {
+  content: '';
   position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  pointer-events: none;
-  background: conic-gradient(from 0deg, transparent 0 58%, color-mix(in srgb, var(--saude-acento) 50%, transparent) 90%, rgb(255 255 255 / .6) 100%);
-  -webkit-mask-image: radial-gradient(circle closest-side, transparent 0 47%, #000 48% 98%, transparent 99%);
-  mask-image: radial-gradient(circle closest-side, transparent 0 47%, #000 48% 98%, transparent 99%);
-  opacity: .55;
-  animation: saude-gira calc(var(--ds-duration-conjure) * 12) linear infinite;
+  inset: 8px;
+  transform: rotate(45deg);
+  border-radius: 6px;
 }
-@keyframes saude-gira { to { transform: rotate(1turn); } }
+.saude-pedra-losango::before {
+  border: 1px solid rgb(var(--el-gold) / .6);
+  background: linear-gradient(145deg, rgb(var(--el-gold) / .16), rgb(var(--el-surface) / .9));
+  box-shadow: inset 0 0 0 3px rgb(var(--el-canvas) / .7), inset 0 0 0 4px rgb(var(--el-gold) / .22);
+}
+.saude-pedra-brilho {
+  background: radial-gradient(circle, rgb(var(--el-gold) / .55), transparent 72%);
+  opacity: 0;
+  transition: opacity calc(var(--ds-duration-conjure) * 2) var(--ds-ease) calc(var(--ds-duration-settle) + var(--ds-stagger) * 3 * var(--ordem, 0));
+}
+.saude-pedras[data-chegou='true'] .saude-pedra-brilho { opacity: calc(.12 + var(--ate, 0) * .88); }
+.saude-pedra-losango svg { position: relative; }
+.saude-pedra strong { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums; color: rgb(var(--el-text)); white-space: nowrap; }
+.saude-pedra p { margin: 0; max-inline-size: 100%; font-size: var(--ds-text-micro); line-height: 1.35; color: rgb(var(--el-muted)); text-wrap: balance; }
 
-.saude-aneis-centro { position: absolute; inset: 27%; display: grid; place-content: center; justify-items: center; text-align: center; }
-.saude-aneis-centro strong { font-family: var(--ds-font-heading); font-size: var(--ds-text-title); font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; color: rgb(var(--el-gold)); text-shadow: 0 0 18px color-mix(in srgb, var(--saude-aura) 50%, transparent); }
-.saude-aneis-centro small { font-size: var(--ds-text-micro); line-height: 1.2; color: rgb(var(--el-muted)); }
-
-.saude-legenda { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; min-inline-size: 0; }
-.saude-legenda li { display: flex; align-items: flex-start; gap: 10px; min-inline-size: 0; }
-.saude-legenda-sigilo { flex: none; inline-size: 12px; block-size: 12px; margin-block-start: 5px; border-radius: 50%; background: var(--cor); box-shadow: 0 0 10px color-mix(in srgb, var(--cor) 70%, transparent); }
-.saude-legenda-texto { min-inline-size: 0; }
-.saude-legenda-texto p { margin: 0; font-size: var(--ds-text-small); line-height: 1.3; color: rgb(var(--el-muted)); text-wrap: balance; }
-.saude-legenda-texto strong { display: block; margin-block-start: 2px; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; line-height: 1.25; font-variant-numeric: tabular-nums; color: rgb(var(--el-text)); }
-
-/* Os mesmos anéis, sem vidro, dentro de "Atividade de treino". */
-.saude-aneis-painel { padding: 14px; }
-.saude-aneis-painel .saude-aneis-palco { max-inline-size: 8rem; }
-.saude-detalhes .saude-aneis-painel { margin-block-start: 4px; border: 0; background: rgb(var(--el-canvas) / .35); box-shadow: none; }
+/* As mesmas pedras, menores, dentro de "Atividade de treino". */
+.saude-pedras-painel { padding: 14px 8px; }
+.saude-pedras-painel .saude-pedra-losango { inline-size: 52px; block-size: 52px; }
+.saude-pedras-painel .saude-pedra-losango::before, .saude-pedras-painel .saude-pedra-brilho { inset: 6px; }
+.saude-detalhes .saude-pedras-painel { margin-block-start: 4px; border: 0; background: rgb(var(--el-canvas) / .35); box-shadow: none; }
 
 /* ---------- Cartões de métrica da semana ---------- */
 .saude-metricas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .saude-cena .saude-metrica {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas: 'sigilo valor' 'titulo titulo' 'corpo corpo';
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'titulo valor' 'corpo corpo';
+  align-items: start;
+  align-content: start;
   gap: 10px 8px;
   min-inline-size: 0;
   padding: 14px;
@@ -194,19 +184,6 @@
     radial-gradient(ellipse 120% 120% at 0 0, color-mix(in srgb, var(--saude-aura) 10%, transparent), transparent 62%),
     var(--ds-surface-raised);
 }
-.saude-metrica-sigilo {
-  grid-area: sigilo;
-  display: grid;
-  place-items: center;
-  inline-size: 36px;
-  block-size: 36px;
-  border-radius: var(--ds-raio-controle);
-  border: 1px solid color-mix(in srgb, var(--saude-acento) 40%, transparent);
-  background: color-mix(in srgb, var(--saude-acento) 12%, transparent);
-  color: var(--saude-acento);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--saude-aura) 22%, transparent);
-}
-.saude-metrica-sigilo svg { inline-size: 20px; block-size: 20px; }
 .saude-metrica-valor { grid-area: valor; justify-self: end; text-align: end; min-inline-size: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; color: rgb(var(--el-text)); }
 .saude-metrica-valor span { margin-inline-start: 3px; font-family: var(--ds-font-body); font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 /* O nome inteiro, na própria linha: quebra só entre palavras, nunca no meio de uma. */
@@ -224,15 +201,9 @@
   text-wrap: balance;
 }
 .saude-metrica-corpo { grid-area: corpo; min-inline-size: 0; }
-.saude-metrica-vazio { grid-area: corpo; display: grid; gap: 8px; }
+.saude-metrica-vazio { grid-area: corpo; display: grid; justify-items: start; gap: 8px; }
+.saude-metrica-selo { display: grid; place-items: center; inline-size: 40px; block-size: 40px; }
 .saude-metrica-vazio p { margin: 0; font-size: var(--ds-text-micro); line-height: 1.45; color: rgb(var(--el-muted)); text-wrap: pretty; }
-.saude-metrica-fantasma {
-  display: block;
-  block-size: 28px;
-  border-block-end: 1px dashed rgb(var(--el-muted) / .4);
-  background: radial-gradient(ellipse 60% 100% at 50% 100%, color-mix(in srgb, var(--saude-acento) 24%, transparent), transparent 100%);
-  animation: saude-respira calc(var(--ds-duration-conjure) * 8) ease-in-out infinite;
-}
 @keyframes saude-respira { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
 
 /* O mini-gráfico: a linha é revelada da esquerda para a direita. */
@@ -518,9 +489,6 @@
 
 /* ---------- Telas estreitas (360px) ---------- */
 @media (max-width: 380px) {
-  .saude-aneis { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px; }
-  .saude-aneis-palco { max-inline-size: 10rem; }
-  .saude-legenda li { align-items: center; }
   .saude-metricas { gap: 10px; }
   .saude-cena .saude-metrica { padding: 12px; }
   .saude-metrica-valor { font-size: var(--ds-text-body); }
@@ -541,9 +509,8 @@
 @media (prefers-reduced-motion: reduce) {
   .saude-cena[data-entrada='plena'] .saude-aura,
   .saude-cena[data-entrada='plena'] .saude-entra { animation: none; }
-  .saude-varredura, .saude-vazio-anel, .saude-silhueta-luz, .saude-metrica-fantasma,
+  .saude-vazio-anel, .saude-silhueta-luz,
   .saude-ponto::after, .saude-barra[data-hoje] .saude-barra-preenche::after { animation: none; }
-  .saude-varredura { opacity: .3; }
   .saude-ponto::after { display: none; }
   .saude-barra[data-hoje] .saude-barra-preenche::after { display: none; }
   .saude-cena button.saude-runa:active, .saude-cena .saude-atalho:active { transform: none; }

@@ -7,7 +7,7 @@ export { FitnessEmptyState } from './FitnessEmptyState';
 export { FitnessListRow } from './FitnessListRow';
 export { FitnessTopTabs, FitnessBottomNav, FitnessCreateWorkoutFab, FitnessModuleFab, NEW_WORKOUT_PATH } from './FitnessBottomNav';
 export { SectionHeader } from './SectionHeader';
-export { MetricRing, type RingMetric } from './MetricRing';
+export type { RingMetric } from './MetricRing';
 export { RingsOverview } from './RingsOverview';
 export { ChartWidget } from './ChartWidget';
 export { HeartRateChart, type HeartRatePoint } from './HeartRateChart';

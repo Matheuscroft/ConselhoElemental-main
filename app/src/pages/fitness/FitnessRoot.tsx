@@ -166,9 +166,11 @@ function FitnessLibraryRoot() {
   const closeCreator = () => { setCreateOpen(false); const next = new URLSearchParams(params); next.delete('novo'); next.delete('exercise'); setParams(next, { replace: true }); };
   const adaptedDetail = detail ? { ...detail, category: detail.modality } : null;
 
-  return <FitnessPageShell focused withNav showPageMap={false}>
+  const tituloHud = (tab === 'workouts' && modality ? modality.label : { workouts: 'Treinos', history: 'Histórico', body: 'Meu corpo', health: 'Saúde' }[tab]) ?? 'Treinos';
+
+  return <FitnessPageShell focused withNav showPageMap={false} hudTitle={tituloHud}>
     <div className="mx-auto max-w-xl">
-      <FitnessHeader title={tab === 'workouts' && modality ? modality.label : { workouts: 'Exercício Físico', history: 'Histórico', body: 'Meu corpo', health: 'Saúde' }[tab] ?? 'Treinos'} subtitle={tab === 'workouts' && modality ? 'Exercícios, treinos e sequências' : 'Seu movimento, sua evolução'} onBack={() => { if (tab === 'workouts' && modality) { const next = new URLSearchParams(params); next.delete('modalidade'); next.delete('source'); setParams(next); } else navigate('/pilares'); }} backLabel={tab === 'workouts' && modality ? 'Voltar às modalidades' : 'Voltar aos Pilares'} />
+      <FitnessHeader hud title={tituloHud} subtitle={tab === 'workouts' && modality ? 'Exercícios, treinos e sequências' : 'Seu movimento, sua evolução'} onBack={() => { if (tab === 'workouts' && modality) { const next = new URLSearchParams(params); next.delete('modalidade'); next.delete('source'); setParams(next); } else navigate('/pilares'); }} backLabel={tab === 'workouts' && modality ? 'Voltar às modalidades' : 'Voltar aos Pilares'} />
       <Tabs value={tab} onValueChange={selectTab} className="mt-6">
         <TabsList aria-label="Seções de Exercício Físico" data-ativa={tab} className="fitness-elemental-tabs tr-abas ds-glass-float">
           <span className="tr-abas-indicador" aria-hidden="true" />
