@@ -96,21 +96,26 @@
 .quest-dialog [data-slot=dialog-header] { padding-right: 26px; text-align: left; }
 .quest-dialog [data-slot=dialog-title] { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-title); line-height: 1.3; color: var(--quest-text); }
 .quest-dialog [data-slot=dialog-description] { color: var(--quest-muted); line-height: 1.65; }
-.quest-dialog-close { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--quest-muted); }
 .quest-form { display: grid; gap: 20px; }
 .quest-form fieldset { border: 0; padding: 0; }
 .quest-form legend { margin-bottom: 12px; }
-.quest-element-choice { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
-.quest-element-choice label { position: relative; }
-.quest-element-choice input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
-.quest-element-choice span { display: grid; justify-items: center; gap: 8px; min-height: 44px; padding: 12px 4px; border: 1px solid rgb(var(--el-muted) / .3); border-radius: var(--ds-raio-controle); color: var(--quest-muted); }
-.quest-element-choice input:focus-visible+span { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
-.quest-composer-steps p { line-height: 1.6; margin-bottom: 8px; }
-.quest-composer-steps>div { display: flex; align-items: center; gap: 8px; }
-.quest-composer-steps>div>label { flex: 1; }
-.quest-composer-steps>div>button { width: 44px; min-height: 44px; flex-shrink: 0; display: grid; place-items: center; }
-.quest-composer-steps>div>button:disabled { opacity: .35; }
-.quest-form-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; padding-bottom: 5px; }
+/* Nova Jornada / Nova Grande Obra na Folha de Criacao: a forma (dois cartoes) e as etapas (linhas numeradas). */
+.cr-escolhas[data-colunas='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cr-escolhas > .qc-forma { justify-items: center; align-content: center; gap: 4px; min-block-size: 96px; padding: 12px 8px; text-align: center; color: rgb(var(--el-muted)); }
+.qc-forma > svg { color: rgb(var(--el-muted)); transition: color var(--ds-duration-feedback) var(--ds-ease); }
+.qc-forma strong { font-family: var(--ds-font-heading); font-size: var(--ds-text-body); font-weight: 600; color: rgb(var(--el-text)); }
+.qc-forma small { font-size: var(--ds-text-micro); line-height: 1.3; color: rgb(var(--el-muted)); }
+.qc-forma[aria-pressed='true'] > svg { color: var(--cr-acento); }
+.qc-capitulo { display: grid; gap: 6px; }
+.qc-capitulo > .cr-subtitulo { margin: 0; }
+.qc-linhas { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.qc-linha { display: grid; grid-template-columns: 28px minmax(0, 1fr) 44px; align-items: center; gap: 8px; }
+.qc-linha > .ds-botao { min-block-size: 44px; min-inline-size: 44px; padding: 0; display: grid; place-items: center; }
+.qc-linha .cr-campo input { min-block-size: 48px; padding-block: 10px; font-size: var(--ds-text-body); }
+.qc-no { position: relative; display: grid; place-items: center; inline-size: 28px; block-size: 28px; }
+.qc-no > i { position: absolute; inset: 4px; box-sizing: border-box; border: 1.5px solid var(--mat-latao); background: rgb(var(--el-canvas)); transform: rotate(45deg); }
+.qc-no > b { position: relative; font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); font-weight: 600; color: var(--cr-acento); }
+.qc-mais { justify-self: start; min-block-size: 44px; }
 .quest-receipt { text-align: center; }
 .quest-receipt [data-slot=dialog-header] { align-items: center; text-align: center; padding-right: 0; }
 .quest-receipt-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin: 8px 0; }
@@ -170,13 +175,6 @@
 .quest-step[aria-expanded=true] .quest-rune[data-element=fogo] .quest-rune-core { animation: quest-flame-rise var(--ds-duration-feedback) var(--quest-ease-out) both; }
 .quest-step[aria-expanded=true] .quest-rune[data-element=agua] .quest-rune-current { animation: quest-water-flow var(--ds-duration-feedback) ease-out both; }
 .quest-step[aria-expanded=true] .quest-rune-vortex { animation: quest-air-turn var(--ds-duration-feedback) var(--quest-ease-out) both; }
-.quest-element-choice input:checked+span { border-color: rgb(var(--el-gold) / .6); color: var(--quest-gold); background: rgb(var(--el-gold) / .08); }
-.quest-element-choice span { transition: border-color var(--ds-duration-feedback), background-color var(--ds-duration-feedback); }
-.quest-element-choice .quest-rune[data-element=terra] { color: var(--element-terra); }
-.quest-element-choice .quest-rune[data-element=fogo] { color: var(--element-fogo); }
-.quest-element-choice .quest-rune[data-element=agua] { color: var(--element-agua); }
-.quest-element-choice .quest-rune[data-element=ar] { color: var(--element-ar); }
-.quest-element-choice input:checked+span .quest-rune-glint { animation: quest-rune-light var(--ds-duration-feedback) ease-out; }
 /* Medidor fio: a barra de progresso da trilha (accent no percurso, ouro no recibo). */
 .quest-progress { height: 4px; border-radius: var(--ds-raio-controle); overflow: hidden; background: rgb(var(--el-muted) / .2); }
 .quest-progress>span { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--elem-acento); transform-origin: left; transition: transform var(--ds-duration-settle) var(--quest-ease-out); }
@@ -207,7 +205,7 @@
 @media (max-width: 380px) { .quest-receipt-stats { grid-template-columns: 1fr; } .quest-receipt-stats>div { flex-direction: row; align-items: center; padding: 12px 0; border-inline-start: 0; } .quest-receipt-stats dt { flex-direction: row; text-align: left; } .quest-receipt-stats dd { margin: 0 0 0 auto; } }
 @media (prefers-reduced-motion: reduce) {
   .quest-rune *,.quest-victory *,.quest-receipt-stats>div { animation: none !important; }
-  .quest-step-face,.quest-progress>span,.quest-element-choice span { transition: none; }
+  .quest-step-face,.quest-progress>span { transition: none; }
   .quest-step:is(:hover,:active) .quest-step-face { transform: none; }
 }
 
@@ -229,11 +227,8 @@
 .quest-quick-create>div.space-y-4 { padding: 0; }
 .quest-quick-create input { min-height: 48px; font-size: var(--ds-text-body); background: var(--ds-surface-sunken); border-color: rgb(var(--el-muted) / .18); border-radius: var(--ds-raio-controle); }
 .quest-quick-create button { min-height: 48px; }
-.quest-dialog:has(.quest-form-footer) { scroll-padding-bottom: 100px; }
-.quest-form-footer { position: sticky; bottom: -24px; display: grid; grid-template-columns: 1fr 1.4fr; background: rgb(var(--el-canvas)); border-top: 1px solid rgb(var(--el-muted) / .15); padding-top: 16px; padding-bottom: max(16px, env(safe-area-inset-bottom)); z-index: 1; }
 @media(max-width:600px) {
   .quest-catalog-actions { width: 100%; grid-template-columns: 1fr; }
-  .quest-form-footer { bottom: -20px; }
 }
 
 /* Vocabulary and task-first entry, aligned with the existing domain. */
