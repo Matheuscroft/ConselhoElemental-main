@@ -3,7 +3,7 @@ import { Plus, Search, X } from 'lucide-react';
 import type { Exercise, WorkoutTemplate } from '@/types/workout';
 import { CATEGORY_LABELS } from '@/lib/workout/workout-labels';
 import { getWorkoutPresentation } from '@/lib/workout/workout-focus';
-import { FITNESS_ICONS, FitnessGlyph } from '@/components/fitness-kit/FitnessGlyph';
+import { FITNESS_ICONS } from '@/components/fitness-kit/FitnessGlyph';
 import { FitnessListRow } from '@/components/fitness-kit/FitnessListRow';
 import { FitnessEmptyState } from '@/components/fitness-kit/FitnessEmptyState';
 import { FitnessButton } from '@/components/fitness-kit/FitnessButton';
@@ -51,7 +51,7 @@ export function SavedWorkoutLibrary({ templates, catalog, onOpen, onExplore }: {
       {matches.length === 0 && <div className="tr-vazio" data-compacto="true"><p className="tr-vazio-texto">Nenhum treino corresponde à busca.</p><button type="button" onClick={clearSearch} className="tr-secao-acao min-h-11 px-3 outline-none focus-visible:ring-2 focus-visible:ring-fitness-primary">Mostrar todos os treinos</button></div>}
       {matches.length > PAGE_SIZE && <button type="button" onClick={() => setLimit((current) => current >= matches.length ? PAGE_SIZE : current + PAGE_SIZE)} className="min-h-11 w-full rounded-xl border border-fitness-primary/30 px-4 text-sm font-medium text-fitness-primary outline-none focus-visible:ring-2 focus-visible:ring-fitness-primary">{limit >= matches.length ? 'Mostrar menos' : `Mostrar mais ${Math.min(PAGE_SIZE, matches.length - limit)} treinos`}</button>}
     </> : <FitnessEmptyState
-      icon={<FitnessGlyph name="strength" size={30} />}
+      element="terra"
       title="Seu primeiro treino começa aqui"
       message="Seus treinos salvos aparecerão aqui, e cada série que você fizer fica selada só para você. Escolha uma modalidade abaixo para montar o primeiro."
       action={<FitnessButton size="md" className="w-full max-w-xs" onClick={onExplore}><Plus size={18} aria-hidden="true" />Novo treino</FitnessButton>}

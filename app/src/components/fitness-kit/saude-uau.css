@@ -313,18 +313,14 @@
   inline-size: 72px;
   block-size: 72px;
   border-radius: 50%;
-  color: var(--saude-acento);
   background: radial-gradient(circle, color-mix(in srgb, var(--saude-aura) 24%, transparent), transparent 70%);
 }
-.saude-vazio-sigilo svg { inline-size: 32px; block-size: 32px; }
-.saude-vazio-anel { position: absolute; inset: 4px; border-radius: 50%; border: 1px dashed color-mix(in srgb, var(--saude-acento) 55%, transparent); animation: saude-gira calc(var(--ds-duration-conjure) * 30) linear infinite; }
 .saude-vazio h3 { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; line-height: 1.3; color: rgb(var(--el-text)); text-wrap: balance; overflow-wrap: normal; }
 .saude-vazio p { margin: 0; max-inline-size: 22rem; font-size: var(--ds-text-small); line-height: 1.55; color: rgb(var(--el-muted)); text-wrap: pretty; }
 .saude-vazio > button { margin-block-start: 6px; }
 .saude-vazio[data-compacto] { gap: 8px; padding: 10px 8px 6px; }
 .saude-vazio[data-compacto] .saude-vazio-sigilo { inline-size: 48px; block-size: 48px; }
-.saude-vazio[data-compacto] .saude-vazio-sigilo svg { inline-size: 22px; block-size: 22px; }
-.saude-vazio-painel { padding: 8px 12px 12px; border-radius: var(--ds-raio-runa); min-inline-size: 0; }
+.saude-vazio[data-compacto] .saude-vazio-painel { padding: 8px 12px 12px; border-radius: var(--ds-raio-runa); min-inline-size: 0; }
 
 /* ---------- Corpo: a silhueta com luz atrás e pontos que acendem ---------- */
 .saude-corpo { display: grid; gap: 14px; padding: 18px 16px 16px; border-radius: var(--ds-raio-runa); min-inline-size: 0; }

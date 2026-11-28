@@ -342,7 +342,7 @@
 /* ---------- An empty page invites ---------- */
 .gr-vazio {
   position: relative; isolation: isolate; display: grid; justify-items: center; gap: 12px; padding: 28px 20px 24px; text-align: center; overflow: clip;
-  border: 1px dashed rgb(var(--el-gold) / .3); border-radius: var(--ds-raio-runa);
+  border: 1px solid rgb(var(--el-gold) / .3); border-radius: var(--ds-raio-runa);
   background: radial-gradient(ellipse 80% 60% at 50% 0, color-mix(in srgb, var(--semana-aura) 16%, transparent), transparent 100%), var(--ds-surface-sunken);
 }
 .gr-vazio h3 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.4; color: rgb(var(--el-text)); }

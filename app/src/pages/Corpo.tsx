@@ -3,7 +3,7 @@ import { useFitnessHistory } from '@/lib/fitness/use-fitness-history';
 import React, { useMemo, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useShallow } from 'zustand/react/shallow';
-import { ChevronDown, Scale, Trash2 } from 'lucide-react';
+import { ChevronDown, Trash2 } from 'lucide-react';
 import {
   BodyMetricsCard,
   FitnessTopTabs,
@@ -85,7 +85,7 @@ const BodyContent: React.FC<{ embedded: boolean }> = ({ embedded }) => {
           </div>
           {history.length === 0 ? (
             <div className="ds-pane saude-vazio-painel saude-entra" style={ordem(5)}>
-              <SaudeVazio compact icon={Scale} title="Nenhuma avaliação ainda" text="Sua primeira avaliação, feita no cartão acima, vira a primeira runa desta lista." />
+              <SaudeVazio compact element="terra" title="Nenhuma avaliação ainda" text="Sua primeira avaliação, feita no cartão acima, vira a primeira runa desta lista." />
             </div>
           ) : (
             <ul className="saude-lista">
@@ -130,7 +130,7 @@ const BodyContent: React.FC<{ embedded: boolean }> = ({ embedded }) => {
           </div>
           {recent.length === 0 ? (
             <div className="ds-pane saude-vazio-painel saude-entra" style={ordem(8)}>
-              <SaudeVazio compact icon={CATEGORY_ICONS.mixed} title="Nenhum treino concluído" text="Seus treinos concluídos aparecem aqui." />
+              <SaudeVazio compact element="fogo" title="Nenhum treino concluído" text="Seus treinos concluídos aparecem aqui." />
             </div>
           ) : (
             <div className="saude-lista">

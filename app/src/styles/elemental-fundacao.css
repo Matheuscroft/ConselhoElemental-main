@@ -9,6 +9,11 @@
  * needs them in JavaScript, and a test fails if the two disagree.
  */
 :root {
+  /* As famílias de texto valem em toda a página: antes só existiam dentro de .elemental-system, e títulos feitos com
+     var(--ds-font-heading) caíam em Inter nas telas fora dele (Jornadas, Estações, Treinos, Saúde). */
+  --ds-font-heading: Cinzel, Georgia, serif;
+  --ds-font-body: Inter, 'Inter Fallback', system-ui, sans-serif;
+
   /* The four elements, as the interface accents them. */
   --element-terra: #a3ce9b;
   --element-fogo: #f5ad83;

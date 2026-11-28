@@ -86,7 +86,6 @@
 .quest-empty { display: grid; justify-items: center; gap: 16px; text-align: center; padding: 32px 20px; }
 .quest-empty h2 { max-width: 32ch; font-size: var(--ds-text-title); font-weight: 500; line-height: 1.4; }
 .quest-empty p { max-width: 46ch; color: var(--quest-muted); line-height: 1.7; }
-.quest-empty-seal { color: var(--quest-muted); padding: 25px; border: 1px dashed rgb(var(--el-gold) / .3); border-radius: 50%; }
 .quest-related { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 20px; font-size: var(--ds-text-small); }
 .quest-resume { display: flex; align-items: center; justify-content: space-between; gap: 16px; border: var(--ds-edge-lit); border-radius: var(--ds-raio-runa); padding: 14px 16px; margin-bottom: 20px; }
 .quest-resume>span { display: flex; align-items: center; gap: 10px; min-width: 0; overflow-wrap: anywhere; font-size: var(--ds-text-small); }
@@ -252,7 +251,7 @@ details.activity-guide[open] > summary > svg { transform: none; }
 .quest-chapters { display: grid; gap: 12px; }
 .quest-chapters>.quest-chapter + .quest-chapter { margin-top: 0; }
 .quest-chapter-help,.quest-chapter-empty small { color: var(--quest-muted); font-size: var(--ds-text-small); line-height: 1.65; }
-.quest-chapter-empty { padding: 20px; border: 1px dashed rgb(var(--el-gold) / .3); border-radius: var(--ds-raio-runa); }
+.quest-chapter-empty { padding: 20px; border: 1px solid rgb(var(--el-gold) / .3); border-radius: var(--ds-raio-runa); }
 .quest-chapter-empty p { margin-bottom: 8px; }
 .quest-chapter>summary { display: flex; align-items: center; gap: 12px; min-height: 56px; list-style: none; cursor: pointer; }
 .quest-chapter summary::-webkit-details-marker { display: none; }

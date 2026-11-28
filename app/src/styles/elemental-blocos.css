@@ -283,7 +283,7 @@
 .ds-cifra > small { font-family: var(--ds-font-body); font-weight: 400; font-size: var(--ds-text-micro); line-height: 1.4; color: rgb(var(--el-muted)); }
 
 /* ---------- Vazio ---------- */
-.ds-vazio { display: grid; justify-items: center; gap: 12px; padding: 32px 20px; text-align: center; border: 1px dashed rgb(var(--el-gold) / .3); border-radius: var(--ds-raio-runa); background: var(--ds-surface-sunken); color: rgb(var(--el-muted)); }
+.ds-vazio { display: grid; justify-items: center; gap: 12px; padding: 32px 20px; text-align: center; border: 1px solid rgb(var(--el-gold) / .3); border-radius: var(--ds-raio-runa); background: var(--ds-surface-sunken); color: rgb(var(--el-muted)); }
 .ds-vazio h2, .ds-vazio h3 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.5; color: rgb(var(--el-text)); }
 .ds-vazio p { max-width: 46ch; margin: 0; font-size: var(--ds-text-micro); line-height: 1.7; }
 .ds-vazio-losango { display: grid; grid-template-columns: repeat(2, 20px); grid-template-rows: repeat(2, 20px); gap: 2px; margin: 5px 0; transform: rotate(45deg); }

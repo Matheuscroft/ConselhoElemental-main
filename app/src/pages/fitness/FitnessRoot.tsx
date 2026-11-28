@@ -200,7 +200,7 @@ function FitnessLibraryRoot() {
               <div className="tr-meus-cab"><h2 id="fitness-modality-templates" className="tr-secao-titulo">Meus treinos <span className="tr-meus-contagem">{selectedTemplates.length}</span></h2></div>
               {selectedTemplates.map((template, index) => <TemplateCard key={template.id} template={template} catalog={selectedCatalog} element={elementoDaModalidade(modality.id)} index={index} />)}
               {!selectedTemplates.length && <FitnessEmptyState
-                icon={<modality.icon className="h-7 w-7" strokeWidth={1.55} />}
+                element={elementoDaModalidade(modality.id)}
                 title={`Seu primeiro treino de ${modality.label}`}
                 message="Escolha exercícios desta modalidade e monte um treino só seu. Cada série que você fizer fica selada para você."
                 action={<FitnessButton size="md" variant="secondary" className="w-full max-w-xs" onClick={() => {

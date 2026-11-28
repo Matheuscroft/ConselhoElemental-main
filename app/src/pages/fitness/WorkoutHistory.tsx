@@ -12,7 +12,6 @@ import { elementoDaModalidade } from '@/components/fitness-kit/saude-luz';
 import { SaudeCabeca, SaudeNumeroVivo } from '@/components/fitness-kit/saude-painel';
 import { RecordesDaAba } from '@/components/fitness-kit/historico-recordes';
 import { SaudeVazio } from '@/components/fitness-kit/saude-vazio';
-import { FITNESS_ICONS } from '@/components/fitness-kit/FitnessGlyph';
 import { mapSessionsToHistoryItems } from '@/lib/fitness-kit/adapters';
 import { FITNESS_COPY } from '@/lib/fitness-kit/copy';
 import { formatDayLabel, formatMonthLabel } from '@/lib/fitness-kit/format';
@@ -121,7 +120,7 @@ export const WorkoutHistory: React.FC = () => {
           {!hasAnyCompleted ? (
             <div className="saude-vazio-painel saude-vidro ds-glass-float saude-entra" style={{ '--ordem': 1 } as CSSProperties}>
               <SaudeVazio
-                icon={FITNESS_ICONS.strength}
+                element="fogo"
                 title="Seu histórico começa no primeiro treino"
                 text={FITNESS_COPY.empty.history}
                 action={<FitnessButton variant="primary" onClick={() => navigate(startPath)}>Iniciar treino</FitnessButton>}
@@ -136,7 +135,7 @@ export const WorkoutHistory: React.FC = () => {
           {items.length === 0 ? (hasAnyCompleted && (
             <div className="ds-pane saude-vazio-painel saude-entra" style={{ '--ordem': 2 } as CSSProperties}>
               <SaudeVazio
-                icon={HistoryIcon}
+                element="agua"
                 title={isMonthEmpty ? 'Este mês ainda está em branco' : 'Nada por aqui'}
                 text="Nenhum treino registrado neste período."
                 action={isMonthEmpty ? (

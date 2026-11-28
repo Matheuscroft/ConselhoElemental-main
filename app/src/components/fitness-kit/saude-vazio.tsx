@@ -1,8 +1,10 @@
 import React, { useId } from 'react';
-import type { LucideIcon } from 'lucide-react';
+import { SeloElemental } from '@/components/elemental/SeloElemental';
+import type { ElementId } from '@/types';
 
 interface SaudeVazioProps {
-  icon: LucideIcon;
+  /** Elemento do selo que abre o convite; é só apresentação, nunca pontua. */
+  element: ElementId;
   title: string;
   text: string;
   /** Um convite, não um erro: normalmente o botão que começa o que falta. */
@@ -11,14 +13,13 @@ interface SaudeVazioProps {
   compact?: boolean;
 }
 
-/** Estado vazio como convite: um sigilo que respira na luz da semana, uma frase e o próximo passo. */
-export const SaudeVazio: React.FC<SaudeVazioProps> = ({ icon: Icon, title, text, action, compact = false }) => {
+/** Estado vazio como convite: o Selo do elemento na luz da semana, uma frase e o próximo passo. */
+export const SaudeVazio: React.FC<SaudeVazioProps> = ({ element, title, text, action, compact = false }) => {
   const id = useId();
   return (
     <div className="saude-vazio" data-compacto={compact || undefined} role="group" aria-labelledby={id}>
       <span className="saude-vazio-sigilo" aria-hidden="true">
-        <span className="saude-vazio-anel" />
-        <Icon strokeWidth={1.6} />
+        <SeloElemental element={element} size="vazio" diametro={compact ? 44 : 56} decorativo />
       </span>
       <h3 id={id}>{title}</h3>
       <p>{text}</p>

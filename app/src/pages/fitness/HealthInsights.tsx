@@ -1,7 +1,6 @@
 import { useFitnessHistory } from '@/lib/fitness/use-fitness-history';
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Sprout } from 'lucide-react';
 import {
   BodyMetricsCard,
   FitnessButton,
@@ -60,7 +59,7 @@ const HealthEvolution: React.FC = () => {
           summary={hasTrend ? `${measuredLoad ? 'Carga percebida' : 'Tempo ativo'} por dia nesta semana: ${trend.map((point) => `${point.label} ${point.value} ${measuredLoad ? 'u.a.' : 'min'}`).join(', ')}` : undefined}
           empty={hasTrend ? undefined : (
             <SaudeVazio
-              icon={Sprout}
+              element="agua"
               title="A linha da semana espera o primeiro treino"
               text={FITNESS_COPY.empty.trend}
               action={<FitnessButton size="md" onClick={() => navigate('/treinos')}>Iniciar treino</FitnessButton>}

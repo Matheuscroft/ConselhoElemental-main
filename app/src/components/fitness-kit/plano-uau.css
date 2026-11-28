@@ -70,7 +70,7 @@
   justify-items: start;
   gap: 6px;
   padding: 14px;
-  border: 1px dashed color-mix(in srgb, var(--pl-acento) 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--pl-acento) 40%, transparent);
   border-radius: var(--ds-raio-controle);
   background: color-mix(in srgb, var(--pl-acento) 6%, transparent);
 }

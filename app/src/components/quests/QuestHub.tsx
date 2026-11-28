@@ -13,6 +13,7 @@ import { appendQuestStep, finishQuestStep } from './quest-commands';
 import { ActivityGuide } from './ActivityGuide';
 import { QuestTrailMap } from './QuestTrailMap';
 import { QuestRune } from './QuestRune';
+import { VazioConquista } from './VazioConquista';
 import { QuestProgress } from './QuestResultStats';
 import { QuestCompletionBody, type QuestReceipt } from './QuestCompletionBody';
 import { describeQuestMilestone } from './quest-milestone';
@@ -109,7 +110,7 @@ export function QuestHub({ onManageTask }: { onManageTask: (id: string) => void 
           <Link className="quest-origin" to={trail.kind === 'project' ? '/grandes-obras' : '/jornadas'}>Gerenciar {trail.kind === 'project' ? 'Grandes Obras e capítulos' : 'Jornadas'}</Link>
         </div>
       </div>
-    </> : <div className="quest-empty quest-board"><span className="quest-empty-seal"><ArcaneIcon name="jornada" size={64} /></span><h2>Uma grande conquista começa com um ritual</h2><p>Crie uma Jornada ou Grande Obra e organize seus rituais em etapas. Sua próxima ação também aparecerá no Santuário.</p><p>Jornadas organizam conquistas. Grandes Obras reúnem projetos com capítulos.</p></div>}
+    </> : <VazioConquista titulo="Uma grande conquista começa com um ritual" texto="Crie uma Jornada ou Grande Obra e organize seus rituais em etapas. Sua próxima ação também aparecerá no Santuário." acao={<Link className="ds-botao" data-tipo="secundario" to="/jornadas">Criar uma Jornada</Link>} />}
     <nav className="quest-related" aria-label="Organização das conquistas"><Link to="/jornadas"><ArcaneIcon name="jornada" />Jornadas</Link><Link to="/grandes-obras"><ArcaneIcon name="obra" />Grandes Obras</Link><Link to="/grimorio#grimoire-history"><ArcaneIcon name="grimorio" />Meu histórico</Link></nav>
     <Dialog open={ownsTimer && !!timerTask} onOpenChange={open => { if (!open) setTimerId(null); }}><DialogContent className="foco-dialog" showCloseButton={false} onCloseAutoFocus={event => { if (receipt) event.preventDefault(); else restoreFocus(event); }} aria-labelledby="quest-timer-title" aria-describedby="quest-timer-description"><DialogHeader className="sr-only"><DialogTitle id="quest-timer-title">Ritual em andamento</DialogTitle><DialogDescription id="quest-timer-description">Seu tempo continua registrado ao fechar esta janela.</DialogDescription></DialogHeader>{timerTask && <ElementalTimer title={timerTask.title} element={timerTask.elementId} time={formatTime(timer.elapsedSeconds)} running={timer.isRunning} elapsedSeconds={timer.elapsedSeconds} plannedMinutes={timerTask.plannedTimeMinutes ?? undefined} onToggle={() => toggleRitualTimer(useAppStore.getState, { accountId: currentAccountId, taskId: timerTask.id })} onComplete={finish} onMinimize={() => setTimerId(null)} celebrar={false} />}</DialogContent></Dialog>
     <Dialog open={!!receipt} onOpenChange={open => { if (!open) setReceipt(null); }}>

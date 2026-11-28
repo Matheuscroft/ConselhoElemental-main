@@ -1,5 +1,6 @@
 import { ExperienceIcon } from '@/components/rewards/ExperienceIcon';
 import { ElementIcon } from '@/components/elemental/ArcaneIcon';
+import { SeloElemental } from '@/components/elemental/SeloElemental';
 import { FitnessGlyph } from '@/components/fitness-kit/FitnessGlyph';
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type FormEventHandler, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, Check, ChevronDown, Film, Grid2X2, ImageOff, Plus, Search, SlidersHorizontal, Trash2 } from 'lucide-react';
@@ -241,7 +242,7 @@ export function NativeTemplateDialog({ catalog, modality, presetId, template, le
         <section className="dg-secao" aria-labelledby={`${formId}-treino`}>
           <div className="dg-secao-cab"><h3 id={`${formId}-treino`} className="dg-secao-titulo">Seu treino</h3><span className="dg-secao-meta">{plans.length} {plans.length === 1 ? 'exercício' : 'exercícios'} · {totalSeries} {totalSeries === 1 ? 'série' : 'séries'}</span></div>
           {plans.length === 0 && <div className="dg-vazio">
-            <span className="dg-vazio-sigilo" aria-hidden="true"><SigiloModalidade size={28} strokeWidth={1.55} /></span>
+            <span className="dg-vazio-sigilo" aria-hidden="true"><SeloElemental element={elemento} size="vazio" diametro={52} decorativo /></span>
             <p className="dg-vazio-titulo">Seu treino começa aqui</p>
             <p className="dg-vazio-texto">Escolha um exercício no catálogo ou crie um exercício próprio. Cada um entra como uma runa, na ordem em que você o adiciona.</p>
             <button type="button" className="dg-btn" data-tipo="secundario" onClick={irAoCatalogo}><Plus size={16} aria-hidden="true" />Ver o catálogo</button>

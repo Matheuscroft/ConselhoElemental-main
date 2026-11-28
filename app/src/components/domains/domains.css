@@ -65,7 +65,7 @@
 .domain-subarea-heading > svg { color: rgb(var(--el-gold)); }
 .domain-module-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; margin: 0 20px 12px; color: rgb(var(--el-gold)); font-size: var(--ds-text-small); }
 .domain-subarea-actions .domain-delete { color: #f2a4aa; }
-.domain-empty { display: grid; justify-items: center; text-align: center; padding: 36px 24px; gap: 16px; border: 1px dashed rgb(var(--el-muted) / .3); border-radius: 24px; background: rgb(var(--el-surface) / .4); }
+.domain-empty { display: grid; justify-items: center; text-align: center; padding: 36px 24px; gap: 16px; border: 1px solid rgb(var(--el-muted) / .3); border-radius: 24px; background: rgb(var(--el-surface) / .4); }
 .domain-empty > svg { color: rgb(var(--el-gold)); }
 .domain-empty h3 { font: 500 1.2rem/1.5 var(--ds-font-heading); }
 .domain-empty p { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); line-height: 1.6; }

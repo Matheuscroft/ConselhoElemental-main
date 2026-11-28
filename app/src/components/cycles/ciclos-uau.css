@@ -181,6 +181,26 @@
 .cycles-workspace .aba-grupo > button:active { scale: .95; transition-duration: var(--ds-duration-press); }
 .cycles-workspace .aba-grupo > button > span { font-variant-numeric: tabular-nums; }
 
+/* Rotina / Sequências: o mesmo segmentado do Temporal e de Rituais, uma trilha com moldura e a marca que desliza. */
+.cycles-workspace .cycles-view-switch.aba-grupo {
+  isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; padding: 4px;
+  border: var(--ds-edge); border-radius: 16px; background: var(--ds-surface-sunken); box-shadow: inset 0 1px 6px rgb(0 0 0 / 28%);
+}
+.cycles-workspace .cycles-view-switch.aba-grupo > button {
+  position: relative; z-index: 1; min-block-size: 44px; padding: 0 12px; border: 0; border-radius: 12px; justify-content: center;
+  color: rgb(var(--el-muted)); font-size: var(--ds-text-small); font-weight: 500;
+}
+.cycles-workspace .cycles-view-switch.aba-grupo > button[aria-pressed='true'] { color: rgb(var(--el-gold)); background: transparent; box-shadow: none; }
+.cycles-workspace .cycles-view-switch.aba-grupo > button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: -2px; }
+.cycles-workspace .cycles-view-switch.aba-grupo > .aba-indicador {
+  inset-block: 4px; block-size: auto; z-index: 0; border: 1px solid rgb(var(--el-gold) / .42); border-radius: 12px;
+  background: linear-gradient(180deg, rgb(var(--el-gold) / .26), rgb(var(--el-gold) / .09));
+  box-shadow: 0 0 20px rgb(var(--el-gold) / .16), inset 0 1px 0 rgb(255 255 255 / 16%);
+}
+.cycles-workspace .cycles-view-switch.aba-grupo:not([data-pronto='true']) > button[aria-pressed='true'] {
+  border: 1px solid rgb(var(--el-gold) / .42); background: linear-gradient(180deg, rgb(var(--el-gold) / .26), rgb(var(--el-gold) / .09));
+}
+
 /* ---------- Empty states that invite ---------- */
 .cycles-workspace :is(.cycle-empty, .cycle-welcome-showcase, .cycle-filter-empty) {
   background:

@@ -424,7 +424,7 @@
 
 .rit-trilhas-aviso {
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 12px; margin: 0 0 var(--ds-ritmo-cabeca); padding: 12px 14px;
-  border: 1px dashed color-mix(in srgb, var(--semana-acento, rgb(var(--el-gold))) 45%, transparent); border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--semana-acento, rgb(var(--el-gold))) 45%, transparent); border-radius: 16px;
   background: color-mix(in srgb, var(--semana-acento, rgb(var(--el-gold))) 6%, transparent); animation: rit-subir var(--ds-duration-settle) var(--ds-ease) both;
 }
 .rit-trilhas-aviso > span { display: grid; place-items: center; inline-size: 36px; block-size: 36px; border-radius: 50%; color: var(--semana-acento, rgb(var(--el-gold))); background: color-mix(in srgb, var(--semana-acento, rgb(var(--el-gold))) 14%, transparent); }

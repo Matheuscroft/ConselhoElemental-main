@@ -368,25 +368,13 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
-  margin-bottom: 4px;
-  border: 1px solid color-mix(in srgb, var(--semana-acento, rgb(var(--el-gold))) 45%, transparent);
+  width: 72px;
+  height: 72px;
+  margin-bottom: 0;
   border-radius: 50%;
-  color: var(--semana-acento, rgb(var(--el-gold)));
-  background: radial-gradient(circle at 50% 32%, color-mix(in srgb, var(--semana-aura, rgb(var(--el-gold))) 30%, transparent), color-mix(in srgb, var(--semana-aura, rgb(var(--el-gold))) 6%, transparent) 72%), rgb(var(--el-canvas) / 40%);
-  box-shadow: 0 0 28px color-mix(in srgb, var(--semana-aura, rgb(var(--el-gold))) 26%, transparent), inset 0 1px 0 rgb(255 255 255 / 12%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--semana-aura, rgb(var(--el-gold))) 24%, transparent), transparent 70%);
 }
-.tr-vazio[data-compacto="true"] .tr-vazio-sigilo { width: 44px; height: 44px; margin-bottom: 0; }
-.tr-vazio-sigilo::before {
-  content: '';
-  position: absolute;
-  inset: -8px;
-  border: 1px dashed color-mix(in srgb, var(--semana-acento, rgb(var(--el-gold))) 36%, transparent);
-  border-radius: 50%;
-  animation: tr-respirar calc(var(--ds-duration-conjure) * 5) ease-in-out infinite alternate;
-}
-.tr-vazio[data-compacto="true"] .tr-vazio-sigilo::before { inset: -5px; }
+.tr-vazio[data-compacto="true"] .tr-vazio-sigilo { width: 56px; height: 56px; }
 .tr-vazio-titulo { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.4; color: rgb(var(--el-text)); text-wrap: balance; }
 .tr-vazio-texto { max-width: 36ch; margin: 0; font-size: var(--ds-text-small); line-height: 1.6; color: rgb(var(--el-muted)); text-wrap: pretty; }
 .tr-vazio .tr-botao { min-height: 48px; margin-top: 4px; }
@@ -414,7 +402,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .tr-luz, .tr-sigilo { translate: none; }
-  .tr-vazio-sigilo::before, .tr-sigilo::before, .tr-runa[data-luz-acesa] .tr-sigilo::before { animation: none; }
+  .tr-sigilo::before, .tr-runa[data-luz-acesa] .tr-sigilo::before { animation: none; }
   .tr-grade > .tr-runa, .tr-vazio, .tr-meus, .tr-cena[data-entrada] .tr-luz, .tr-cena[data-entrada] .tr-cabecalho > *, .tr-cena[data-entrada] .tr-abas { animation: none; }
   .tr-cena[data-entrada] :is(.tr-novo, .tr-vazio .tr-botao)::after { display: none; }
   .tr-abas-indicador { transition: none; }

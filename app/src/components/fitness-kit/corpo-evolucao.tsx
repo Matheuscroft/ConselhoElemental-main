@@ -1,5 +1,4 @@
 import React, { useId, useMemo, useState } from 'react';
-import { Ruler } from 'lucide-react';
 import { BODY_MEASUREMENT_FIELDS } from '@/components/workout';
 import { medidaPadrao, medidasComDados, serieDaMedida, variacao, type ChaveMedida } from '@/lib/fitness/corpo-evolucao';
 import type { BodyMeasurement } from '@/types/workout';
@@ -54,7 +53,7 @@ export const CorpoEvolucao: React.FC<CorpoEvolucaoProps> = ({ history, color, or
         <>
           {disponiveis.length > 1 && <ChipsDaMedida baseId={baseId} disponiveis={disponiveis} chave={chave} onEscolher={setEscolhida} />}
           <SaudeVazio
-            icon={Ruler}
+            element="terra"
             title={`A curva de ${nome.toLowerCase()} começa aqui`}
             text={`Registre pelo menos duas avaliações com ${nome.toLowerCase()} para acompanhar sua evolução.`}
             action={<FitnessButton size="md" variant="secondary" onClick={onRecord}>Registrar avaliação</FitnessButton>}

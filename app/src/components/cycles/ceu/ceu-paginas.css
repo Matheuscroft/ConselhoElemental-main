@@ -182,7 +182,7 @@
 .est-vidro { grid-area: 1 / 1; align-self: end; z-index: 1; margin: 150px 12px 84px; }
 .est-painel { background: var(--cena-grao), linear-gradient(180deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 2%) 36%, transparent), rgb(var(--ceu-vidro) / 52%); }
 .est-painel h3 { font-size: var(--ds-fluid-display); letter-spacing: .02em; text-shadow: 0 0 24px rgb(var(--ceu-cor) / .4); }
-.est-titulo { margin: 0; font-size: var(--ds-text-lead); line-height: 1.4; color: rgb(var(--ceu-cor)); }
+.est-titulo { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); line-height: 1.4; color: rgb(var(--ceu-cor)); }
 .est-proxima { margin: 0; font-size: var(--ds-text-small); line-height: 1.6; color: rgb(var(--el-text)); max-width: 52ch; }
 .est-dias { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--ds-fio); }
 .est-dias-numero { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-fluid-display); line-height: 1; font-variant-numeric: tabular-nums; color: rgb(var(--ceu-cor)); text-shadow: 0 0 22px rgb(var(--ceu-cor) / .45); }

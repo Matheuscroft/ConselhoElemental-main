@@ -1,7 +1,7 @@
 import { useFitnessHistory } from '@/lib/fitness/use-fitness-history';
 import React, { useMemo, useState, type CSSProperties } from 'react';
 import { addWeeks, format } from 'date-fns';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import {
   FitnessButton,
@@ -62,7 +62,7 @@ const HealthWeek: React.FC = () => {
           highlight={hasData ? { value: total, format: formatMinutes } : undefined}
           empty={hasData ? undefined : (
             <SaudeVazio
-              icon={CalendarDays}
+              element="fogo"
               title={offset === 0 ? 'Uma semana inteira pela frente' : 'Semana sem treinos'}
               text={FITNESS_COPY.empty.weekly}
               action={offset === 0 ? <FitnessButton size="md" onClick={() => navigate('/treinos')}>Iniciar treino</FitnessButton> : undefined}

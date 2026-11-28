@@ -136,6 +136,6 @@ export function MuscleExerciseCatalog({ exercises, onSelect, icon = FITNESS_ICON
     </> : <div className="mo-lista">{visible.slice(0,limit).map(exerciseRow)}
       {limit < visible.length && <button type="button" className="mo-mais" onClick={() => setLimit(value => value + 12)}>Ver mais {Math.min(12,visible.length-limit)} exercícios · {Math.min(limit,visible.length)} de {visible.length}</button>}
     </div>}
-    {!visible.length && <FitnessEmptyState compact icon={<Search size={20} strokeWidth={1.5} />} message={exercises.length ? 'Nenhum exercício encontrado. Tente outro termo ou limpe os filtros.' : 'Esta modalidade ainda não tem exercícios no catálogo.'} />}
+    {!visible.length && <FitnessEmptyState compact element="terra" message={exercises.length ? 'Nenhum exercício encontrado. Tente outro termo ou limpe os filtros.' : 'Esta modalidade ainda não tem exercícios no catálogo.'} />}
   </div>;
 }

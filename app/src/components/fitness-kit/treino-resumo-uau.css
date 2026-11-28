@@ -37,7 +37,7 @@
 .mb-lista[data-element] [data-lider] .mb-valor { color: var(--elem-acento); font-weight: 600; }
 
 /* ---------- Evolucao vazia: um convite, nao uma caixa de texto ---------- */
-.dg-convite { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 14px; border: 1px dashed color-mix(in srgb, var(--dg-acento) 40%, transparent); border-radius: var(--ds-raio-controle); background: radial-gradient(ellipse 90% 140% at 0 50%, color-mix(in srgb, var(--dg-aura) 14%, transparent), transparent 70%); }
+.dg-convite { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 14px; border: 1px solid color-mix(in srgb, var(--dg-acento) 40%, transparent); border-radius: var(--ds-raio-controle); background: radial-gradient(ellipse 90% 140% at 0 50%, color-mix(in srgb, var(--dg-aura) 14%, transparent), transparent 70%); }
 .dg-convite-selo { display: grid; flex: 0 0 auto; place-items: center; width: 48px; height: 48px; border: 1px solid color-mix(in srgb, var(--dg-acento) 55%, transparent); border-radius: 50%; color: var(--dg-acento); box-shadow: 0 0 18px color-mix(in srgb, var(--dg-aura) 30%, transparent); animation: dg-respirar calc(var(--ds-duration-conjure) * 4) ease-in-out infinite alternate; }
 .dg-convite-texto { margin: 0; min-width: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); text-wrap: pretty; }
 .dg-convite-texto strong { display: block; font-weight: 600; color: rgb(var(--el-text)); }

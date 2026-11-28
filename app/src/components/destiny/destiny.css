@@ -53,7 +53,7 @@
 .destiny-options li > div { min-width: 0; }
 .destiny-options strong { font-weight: 500; font-size: var(--ds-text-small); overflow-wrap: anywhere; }
 .destiny-options li small { display: block; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); margin-top: 4px; }
-.destiny-empty { text-align: center; padding: 24px 18px; margin-top: 20px; border: 1px dashed rgb(var(--el-gold) / .35); border-radius: 20px; }
+.destiny-empty { text-align: center; padding: 24px 18px; margin-top: 20px; border: 1px solid rgb(var(--el-gold) / .35); border-radius: 20px; }
 .destiny-empty > svg { color: rgb(var(--el-gold)); }
 .destiny-empty h2 { font: 500 18px/1.5 var(--ds-font-heading); margin: 12px 0; }
 .destiny-empty p { font-size: var(--ds-text-small); line-height: 1.6; color: rgb(var(--el-muted)); }

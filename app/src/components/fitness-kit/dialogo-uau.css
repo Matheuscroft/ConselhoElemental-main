@@ -416,7 +416,7 @@
   gap: 10px;
   padding: 24px 18px 20px;
   overflow: clip;
-  border: 1px dashed color-mix(in srgb, var(--dg-acento) 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--dg-acento) 40%, transparent);
   border-radius: var(--ds-raio-runa);
   text-align: center;
   background: radial-gradient(ellipse 80% 70% at 50% 0, color-mix(in srgb, var(--dg-aura) 16%, transparent), transparent 100%), var(--ds-surface-sunken);
@@ -425,16 +425,11 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
-  margin-bottom: 4px;
-  border: 1px solid color-mix(in srgb, var(--dg-acento) 45%, transparent);
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
-  color: var(--dg-acento);
-  background: radial-gradient(circle at 50% 32%, color-mix(in srgb, var(--dg-aura) 30%, transparent), color-mix(in srgb, var(--dg-aura) 6%, transparent) 72%), rgb(var(--el-canvas) / 40%);
-  box-shadow: 0 0 26px color-mix(in srgb, var(--dg-aura) 24%, transparent), inset 0 1px 0 rgb(255 255 255 / 12%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--dg-aura) 24%, transparent), transparent 70%);
 }
-.dg-vazio-sigilo::before { content: ''; position: absolute; inset: -7px; border: 1px dashed color-mix(in srgb, var(--dg-acento) 36%, transparent); border-radius: 50%; animation: dg-respirar calc(var(--ds-duration-conjure) * 5) ease-in-out infinite alternate; }
 .dg-vazio-titulo { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.4; text-wrap: balance; }
 .dg-vazio-texto { max-width: 36ch; margin: 0; font-size: var(--ds-text-small); line-height: 1.6; color: rgb(var(--el-muted)); text-wrap: pretty; }
 .dg-vazio .dg-btn { margin-top: 4px; }

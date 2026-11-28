@@ -18,7 +18,7 @@
 .workout-builder-section-title h3 { font-family:Cinzel,Georgia,serif; font-size: var(--ds-text-body); font-weight:600; line-height:1.3; }
 .workout-builder-section-title > span { color:rgb(var(--el-muted)); font-size: var(--ds-text-micro); white-space:nowrap; }
 .workout-builder-section-title .workout-builder-count { color:rgb(var(--el-gold)); }
-.workout-builder-empty { display:flex; align-items:center; gap:12px; padding:16px; border:1px dashed rgb(var(--el-muted) / .3); border-radius:14px; color:rgb(var(--el-muted)); }
+.workout-builder-empty { display:flex; align-items:center; gap:12px; padding:16px; border:1px solid rgb(var(--el-muted) / .3); border-radius:14px; color:rgb(var(--el-muted)); }
 .workout-builder-empty p { font-size: var(--ds-text-micro); line-height:1.5; }.workout-builder-empty p span { display:block; color:rgb(var(--el-muted)); font-size: var(--ds-text-micro); margin-top:3px; }
 .workout-builder-selected { display:flex; flex-direction:column; gap:10px; }
 .workout-builder-exercise { border:1px solid rgb(var(--el-muted) / .24); background:rgb(var(--el-raised) / .65); border-radius:14px; overflow:hidden; }
