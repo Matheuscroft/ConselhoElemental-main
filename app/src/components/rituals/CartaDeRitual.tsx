@@ -686,7 +686,7 @@ export const CartaDeRitual: React.FC<CartaDeRitualProps> = ({
           >
             <div className="rc-miolo">
               <div className="rc-janela" aria-hidden="true">
-                <SeloElemental element={element.id} size="vazio" diametro={64} decorativo />
+                <SeloElemental element={element.id} size="vazio" diametro={44} decorativo />
               </div>
               <div className="rc-texto">
                 {task.description && <p className="ds-nota rc-descricao">{task.description}</p>}
@@ -799,9 +799,11 @@ export const CartaDeRitual: React.FC<CartaDeRitualProps> = ({
 
             <div className="rc-acoes">
               {!completed && onStart && (
-                <button type="button" className="ds-botao rc-iniciar" data-tipo="secundario" onClick={onStart}>
-                  <ArcaneIcon name="iniciar" size={16} />
-                  {emAndamento ? 'Continuar' : 'Iniciar'}
+                <button type="button" className="rc-iniciar" data-tipo="secundario" onClick={onStart}>
+                  <span className="rc-iniciar-placa">
+                    <span className="rc-iniciar-gema" aria-hidden="true"><ArcaneIcon name="iniciar" size={14} /></span>
+                    {emAndamento ? 'Continuar' : 'Iniciar'}
+                  </span>
                 </button>
               )}
               {selo}

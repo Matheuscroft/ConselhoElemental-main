@@ -629,12 +629,14 @@ export const Rituais: React.FC = () => {
         <div className="ds-cabecalho-acao">
           <button
             type="button"
-            className="ds-botao rit-novo"
+            className="rit-novo"
             data-tipo="primario"
             onClick={() => { setQuickElement(filterElement ?? 'terra'); setShowQuickCreate(true); }}
           >
-            <ArcaneIcon name="criar" size={18} />
-            Novo ritual
+            <span className="rit-novo-placa">
+              <span className="rit-novo-gema" aria-hidden="true"><ArcaneIcon name="criar" size={14} /></span>
+              Novo ritual
+            </span>
           </button>
         </div>
       </header>
