@@ -1,0 +1,100 @@
+import { dateFromInput } from '@/lib/temporal/recurrence';
+import type { ElementId } from '@/types';
+import type { RecurrenceEditorValue } from '@/components/cycles/RecurrenceEditor';
+
+/**
+ * What each invocation hands to the store, kept apart from the screen so the screen can be rebuilt without touching it.
+ * This is the logic the page always had, moved as it was: the values, their order and the defaults are unchanged
+ * (a ritual's `baseValue` is 1 and its effort is the five-level scale; a cycle's `plannedPoints` is effort x 5;
+ * a journey and a great work carry 50 and 100 bonus XP). Nothing here writes, scores or persists.
+ */
+
+export type InvocationKind = 'ACTION' | 'HABIT' | 'QUEST' | 'PROJECT' | 'DRAFT';
+
+/** The multiplier of each of the five effort levels, in order. */
+export const EFFORT_MULTIPLIERS = [1, 1.2, 1.5, 2, 2.8] as const;
+
+export interface InvocationFields {
+  title: string;
+  description: string;
+  element: ElementId;
+  /** The area id, or 'none' when the person left it out. */
+  area: string;
+  effortLevel: number;
+  plannedTime: number;
+  schedule: RecurrenceEditorValue;
+  dueDate: string;
+  reward: string;
+}
+
+type AreaRef = { id: string; elementId: string };
+
+export type InvocationPlan =
+  | { kind: 'ACTION'; data: { title: string; dueDate: string | null; description: string; baseValue: number; effortLevel: number; plannedTimeMinutes: number; areaPrimaryId: string | null; elementId: ElementId } }
+  | { kind: 'HABIT'; data: { name: string; description: string; areaId: string; elementId: ElementId; plannedTimeMinutes: number; plannedPoints: number; recurrenceType: RecurrenceEditorValue['type']; recurrenceConfig: RecurrenceEditorValue['config'] } }
+  | { kind: 'QUEST' | 'PROJECT'; data: { title: string; description: string; areaId: string; elementId: ElementId; status: 'active'; dueDate: Date | null; reward: string | undefined; xpBonus: number } }
+  | { kind: 'DRAFT'; title: string; description: string };
+
+/** The areas of the element in view, which is where an unchosen area falls back to the first one. */
+export function areasDoElemento<T extends AreaRef>(areas: readonly T[], element: ElementId): T[] {
+  return areas.filter(area => area.elementId === element);
+}
+
+/** The command and the values for one invocation. Throws on an invalid calendar date, exactly as the page did. */
+export function planoDaInvocacao(kind: InvocationKind, fields: InvocationFields, areas: readonly AreaRef[]): InvocationPlan {
+  const { title, description, element, area, effortLevel, plannedTime, schedule, dueDate, reward } = fields;
+  const filteredAreas = areasDoElemento(areas, element);
+  switch (kind) {
+    case 'ACTION':
+      return { kind, data: {
+        title: title.trim(),
+        dueDate: dueDate || null,
+        description: description.trim(),
+        baseValue: 1,
+        effortLevel,
+        plannedTimeMinutes: plannedTime,
+        areaPrimaryId: area === 'none' ? null : area,
+        elementId: element,
+      } };
+    case 'HABIT':
+      return { kind, data: {
+        name: title.trim(),
+        description: description.trim(),
+        areaId: area === 'none' ? filteredAreas[0].id : area,
+        elementId: element,
+        plannedTimeMinutes: plannedTime,
+        plannedPoints: effortLevel * 5,
+        recurrenceType: schedule.type,
+        recurrenceConfig: schedule.config,
+      } };
+    case 'QUEST':
+    case 'PROJECT':
+      return { kind, data: {
+        title: title.trim(),
+        description: description.trim(),
+        areaId: area === 'none' ? filteredAreas[0].id : area,
+        elementId: element,
+        status: 'active',
+        dueDate: dateFromInput(dueDate),
+        reward: reward || undefined,
+        xpBonus: kind === 'QUEST' ? 50 : 100,
+      } };
+    case 'DRAFT':
+      return { kind, title: title.trim(), description: description.trim() };
+  }
+}
+
+/** The line "Pontos" of the review: what a ritual earns once, what a cycle earns each day, or the bonus of a conquest. */
+export function pontosDaInvocacao(kind: InvocationKind, effortLevel: number): string {
+  if (kind === 'ACTION') return `+${(1 * EFFORT_MULTIPLIERS[effortLevel - 1]).toFixed(1)}`;
+  if (kind === 'HABIT') return `+${effortLevel * 5} por dia`;
+  return 'Agrega + bônus XP';
+}
+
+/** "5 min", "1 h", "1 h 30": the time of a ritual or a cycle, said short. */
+export function rotuloDeTempo(minutos: number): string {
+  if (minutos < 60) return `${minutos} min`;
+  const horas = Math.floor(minutos / 60);
+  const resto = minutos % 60;
+  return resto ? `${horas} h ${resto}` : `${horas} h`;
+}

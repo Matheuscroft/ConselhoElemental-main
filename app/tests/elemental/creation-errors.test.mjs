@@ -16,16 +16,25 @@ const motionTokens = (() => {
 })();
 import { loadComponent } from './load-component.mjs';
 const recurrence = loadComponent('src/lib/temporal/recurrence.ts');
+const payload = loadComponent('src/components/invocation/invocation-payload.ts');
 const require = createRequire(import.meta.url);
 const types = ['ACTION', 'HABIT', 'QUEST', 'PROJECT', 'DRAFT'].map(id => ({ id, name: id, icon: 'forja' }));
 const collection = { ACTION: 'tasks', HABIT: 'habits', QUEST: 'quests', PROJECT: 'projects', DRAFT: 'drafts' };
 const flatten = node => !node || typeof node !== 'object' ? [] : Array.isArray(node) ? node.flatMap(flatten) : [node, ...flatten(node.props?.children)];
+// The Invocar page is rebuilt on the Creation Sheet, which owns which step is shown. The harness stands in for the sheet:
+// it keeps the step, shows only the current step's content and error, and answers the footer buttons the way the sheet does
+// (Back, Continue with `aoAvancar`, the final action) and runs the `aoSair` of a step that leaves, as its unmount would.
+const FOLHA = 'FolhaDeCriacao';
 const text = node => Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node?.props?.children) : String(node ?? '');
 
 /** Runs page handlers against an isolated store double. No browser, persistence or account is accessed. */
 function fixture(page, client = null) {
   const slots = [], refs = [], calls = [], cleanups = [];
-  let si = 0, ri = 0, tree, mode = 'ok', mounted = false, key;
+  let si = 0, ri = 0, tree, mode = 'ok', mounted = false, key, passo = 0;
+  const flat = node => !node || typeof node !== 'object' ? [] : Array.isArray(node) ? node.flatMap(flat)
+    : node.type === FOLHA ? [node, ...flat(node.props.etapas[passo].conteudo), ...flat(node.props.erro)] : [node, ...flat(node.props?.children)];
+  const folha = () => flat(tree).find(n => n.type === FOLHA)?.props;
+  function irPara(novo) { flat(folha().etapas[passo].conteudo).filter(n => n.type === 'PassoDaInvocacao').forEach(n => n.props.aoSair()); passo = novo; }
   const state = { currentAccountId: 'isolated', tasks: [], habits: [], quests: [], projects: [], drafts: [] };
   function command(name, perform) {
     return (...args) => {
@@ -67,7 +76,8 @@ function fixture(page, client = null) {
     // would fail only at render. The module has no imports of its own.
     if (id === '@/lib/motion/motion') return motionTokens;
     if (id === 'react-router-dom') return { useNavigate: () => () => {} };
-    if (id.includes('InvocationChoices')) return { ...Object.fromEntries(['InvocationChoices', 'InvocationProgress', 'InvocationStepTitle'].map(n => [n, n])), INVOCATION_TYPES: types };
+    if (id.includes('InvocationChoices')) return { ...Object.fromEntries(['InvocationChoices', 'PassoDaInvocacao'].map(n => [n, n])), INVOCATION_TYPES: types, INVOCATION_PLACEHOLDERS: Object.fromEntries(types.map(t => [t.id, `Ex.: ${t.id}`])) };
+    if (id.includes('invocation-payload')) return payload;
     if (id === '@/constants') return { AREAS: [{ id: 'area', elementId: 'terra' }], ELEMENTS: { terra: { name: 'Terra' } }, EFFORT_LABELS: Object.fromEntries([1, 2, 3, 4, 5].map(n => [n, { label: 'Esforco', description: 'Descricao' }])) };
     if (id.includes('useMotionPreference')) return { useMotionPreference: () => true };
     if (id === '@/lib/supabase') return { isSupabaseAuthEnabled: !!client, supabase: client };
@@ -75,19 +85,35 @@ function fixture(page, client = null) {
     return stub;
   }, mod, mod.exports);
   const getWorkspace = () => page === 'Forja' ? mod.exports.Forja().props.children : mod.exports.Invocar();
-  function unmount() { cleanups.splice(0).forEach(cleanup => cleanup?.()); slots.length = refs.length = 0; mounted = false; }
+  function unmount() { cleanups.splice(0).forEach(cleanup => cleanup?.()); slots.length = refs.length = 0; mounted = false; passo = 0; }
   function render() {
     const workspace = getWorkspace();
     if (key !== workspace.key) { unmount(); key = workspace.key; }
     si = ri = 0; tree = workspace.type(workspace.props); mounted = true;
   }
-  function find(predicate) { return flatten(tree).find(predicate)?.props; }
+  function find(predicate) { return flat(tree).find(predicate)?.props; }
   render();
   return { state, calls, render, unmount, mode(value) { mode = value; }, find,
     input(id, value) { const input = find(n => n.props?.id === id); assert.ok(input, id); input.onChange({ target: { value } }); render(); },
-    click(label) { const button = find(n => typeof n.props?.onClick === 'function' && text(n.props.children) === label); assert.ok(button, label); const result = button.onClick(); render(); return result; },
+    click(label) {
+      const button = find(n => typeof n.props?.onClick === 'function' && text(n.props.children) === label);
+      let result;
+      if (button) result = button.onClick();
+      else {
+        const sheet = folha(); assert.ok(sheet, label);
+        const last = passo === sheet.etapas.length - 1;
+        const primary = last ? sheet.acaoFinal : sheet.rotuloContinuar?.(passo) ?? 'Continuar';
+        if (label === primary) {
+          assert.ok(sheet.etapas[passo].pronta, `${label} is disabled on this step`);
+          if (last) result = sheet.onConcluir(); else { sheet.aoAvancar?.(passo); irPara(passo + 1); }
+        } else if (label === (passo === 0 ? 'Cancelar' : 'Voltar')) { if (passo === 0) sheet.onCancelar(); else irPara(passo - 1); }
+        else assert.fail(`no button "${label}"`);
+      }
+      render(); return result;
+    },
+    sheet() { return folha(); }, step() { return passo; },
     submit() { const form = find(n => n.type === 'form' && n.props.className === 'forge-edit') ?? find(n => n.type === 'form'); assert.ok(form); form.onSubmit({ preventDefault() {} }); render(); },
-    alerts() { return flatten(tree).filter(n => n.props?.role === 'alert').map(n => text(n.props.children)); },
+    alerts() { return flat(tree).filter(n => n.props?.role === 'alert').map(n => text(n.props.children)); },
     open(action) { const card = find(n => n.type === 'ForgeDraftCard'); assert.ok(card); const previous = globalThis.document; globalThis.document = { activeElement: null, getElementById: () => null }; try { card[action]('existing'); } finally { globalThis.document = previous; } render(); },
   };
 }
@@ -137,17 +163,19 @@ test('Forja reports an uncertain conversion even when the source draft disappear
 test('Invocar preserves all five creation forms on failure and calls the original command once on success', () => {
   for (const type of Object.keys(collection)) {
     const f = fixture('Invocar'); f.find(n => n.type === 'InvocationChoices').onChange(type); f.render();
-    f.click(`Continuar com ${type}`); f.input('invocar-title', ' Minha atividade '); f.input('invocar-description', 'Meu contexto');
+    f.click(`Continuar com ${type}`); f.input('invocar-title', ' Minha atividade ');
+    if (type !== 'DRAFT') f.click('Acrescentar detalhes'); // the description waits behind this link, except for a draft
+    f.input('invocar-description', 'Meu contexto');
     f.click('Continuar');
     for (const mode of ['throw', 'silent', 'unconfirmed']) {
       f.mode(mode); f.click('Invocar'); assert.equal(f.alerts().length, 1);
-      assert.equal(f.find(n => n.type === 'Dialog').open, false);
+      assert.equal(f.find(n => n.type === 'CreationResult'), undefined);
     }
     f.click('Voltar'); assert.equal(f.find(n => n.props?.id === 'invocar-title').value, ' Minha atividade ');
     assert.equal(f.find(n => n.props?.id === 'invocar-description').value, 'Meu contexto'); f.click('Continuar');
-    f.mode('ok'); const click = f.find(n => typeof n.props?.onClick === 'function' && text(n.props.children) === 'Invocar').onClick;
-    click(); click(); f.render(); assert.equal(f.state[collection[type]].length, 1);
-    assert.equal(f.alerts().length, 0); assert.equal(f.find(n => n.type === 'Dialog').open, true);
+    f.mode('ok'); const conclude = f.sheet().onConcluir;
+    conclude(); conclude(); f.render(); assert.equal(f.state[collection[type]].length, 1);
+    assert.equal(f.alerts().length, 0); assert.ok(f.find(n => n.type === 'CreationResult'));
     const entity = f.state[collection[type]][0]; assert.equal(entity.title ?? entity.name, 'Minha atividade');
     assert.equal(entity.description ?? entity.notes, 'Meu contexto');
     if (type === 'ACTION') assert.deepEqual([entity.baseValue, entity.effortLevel, entity.plannedTimeMinutes], [1, 2, 30]);
@@ -186,7 +214,7 @@ test('Invocar does not show success or retry automatically when an exception fol
   const f = fixture('Invocar'); f.click('Continuar com ACTION');
   f.input('invocar-title', 'Atividade'); f.click('Continuar'); f.mode('after-write'); f.click('Invocar');
   assert.equal(f.state.tasks.length, 1); assert.equal(f.calls.length, 1);
-  assert.equal(f.find(n => n.type === 'Dialog').open, false);
+  assert.equal(f.find(n => n.type === 'CreationResult'), undefined);
   assert.match(f.alerts()[0], /Confira a lista de destino/);
   f.click('Voltar'); assert.equal(f.find(n => n.props?.id === 'invocar-title').value, 'Atividade');
 });
@@ -259,7 +287,7 @@ test('Invocar ignores a response after account switch before render and aborts o
 
 test('stale manual submit handlers cannot create or edit in another account', () => {
   const f=fixture('Invocar'); f.click('Continuar com ACTION'); f.input('invocar-title','Conta original'); f.click('Continuar');
-  const submit=f.find(n=>typeof n.props?.onClick==='function'&&text(n.props.children)==='Invocar').onClick;
+  const submit=f.sheet().onConcluir;
   f.state.currentAccountId='another'; submit(); assert.equal(f.calls.length,0); f.render(); f.click('Continuar com ACTION'); assert.equal(inputValue(f,'invocar-title'),'');
   for(const action of ['capture','onEdit','onDelete','onClassify']) {
     const forge=fixture('Forja'); forge.state.drafts=[{id:'existing',title:'Ideia original'}]; forge.render(); let invoke;

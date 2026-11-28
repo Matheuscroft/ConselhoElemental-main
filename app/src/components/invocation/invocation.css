@@ -1,90 +1,111 @@
-.invocation { width: min(100%, 760px); margin: 0 auto; padding-bottom: 24px; }
+/*
+ * Invocar on the Creation Sheet, in page mode: the same head, steps, stage and foot as every creation in the app
+ * (src/styles/elemental-criacao.css), filling the page instead of rising as a sheet. This file only holds what is the
+ * invocation's own: the page frame, the five doors, the review parchment and the seal of creation.
+ * Only transform, opacity and colour move; every time is a token; reduced motion keeps the same screens, still.
+ */
 
-/* Passo a passo: sequencia de verdade, os numeros ficam como selos de 28. O fio de luz por baixo e do invocation-uau.css. */
-.invocation-progresso { position: relative; margin: 0 0 var(--ds-ritmo-secao); overflow-x: clip; }
-.invocation-progress { display: flex; padding: 0 0 12px; list-style: none; margin: 0; gap: 0; }
-.invocation-progress li { flex: 1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; min-height: 44px; padding-right: 8px; color: rgb(var(--el-muted)); }
-.invocation-progress li>span:first-child { display: grid; place-items: center; flex: 0 0 28px; width: 28px; height: 28px; border: 1px solid rgb(var(--el-muted) / .3); border-radius: 50%; font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); line-height: 1; }
-.invocation-progress strong { font-weight: 500; font-size: var(--ds-text-micro); }
-.invocation-progress li[aria-current="step"] { color: rgb(var(--el-gold)); }
-.invocation-progress li[aria-current="step"]>span:first-child { background: rgb(var(--el-gold)); border-color: rgb(var(--el-gold)); color: rgb(var(--el-canvas)); }
-.invocation-progress li[data-complete="true"]>span:first-child { color: rgb(var(--el-gold)); border-color: rgb(var(--el-gold) / .6); }
+/* ---------- the page frame: the sheet fills the space between the top bar and the dock ---------- */
+.invocar-pagina { --inv-folga: 8.9rem; inline-size: min(100%, 640px); margin-inline: auto; block-size: calc(100dvh - var(--inv-folga) - env(safe-area-inset-bottom)); min-block-size: 540px; max-block-size: 880px; position: relative; }
+.invocar-pagina > .cr-folha, .invocar-pagina > .cr-selo-final { block-size: 100%; }
+.invocar-pagina > .cr-folha { background: rgb(var(--el-canvas)); border-radius: 16px; }
+/* the grip is not drawn in page mode, so the sheet has five rows: head, rule, steps, stage (the one that grows) and foot */
+.invocar-pagina > .cr-folha { grid-template-rows: auto auto auto minmax(0, 1fr) auto; }
 
-.invocation-step { display: grid; gap: 24px; }
-.invocation-step-title h2 { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-title); line-height: 1.3; }
-.invocation-step-title p { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); line-height: 1.6; margin-top: 4px; }
+/* step one keeps the head compact (a row, not the hero of the wizards) so the five doors have the room */
+.invocar-pagina .cr-folha[data-heroi] .cr-cabeca { flex-direction: row; justify-content: flex-start; text-align: start; gap: 14px; min-block-size: 72px; padding: 6px 18px 0; }
+.invocar-pagina .cr-folha .cr-cabeca { padding-inline-end: 18px; }
+.invocar-pagina .cr-folha[data-heroi] .cr-cabeca > div { justify-items: start; gap: 2px; }
+.invocar-pagina .cr-folha[data-heroi] .cr-selo, .invocar-pagina .cr-folha[data-heroi] .cr-selo-neutro { inline-size: 52px; block-size: 52px; }
+.invocar-pagina .cr-folha[data-heroi] .cr-selo-neutro > svg { inline-size: 26px; block-size: 26px; }
+.invocar-pagina .cr-folha[data-heroi] .cr-nome { font-size: var(--ds-text-lead); -webkit-line-clamp: 1; }
+.invocar-pagina .cr-folha[data-heroi] .cr-meta { white-space: nowrap; }
+/* the page has no ✕ and no grip: the head and the stage use the whole width */
+.invocar-pagina .cr-palco { scroll-padding-block-end: 24px; }
 
-/* Escolhas: runas de raio 16 com veu; o sigilo nao tem moldura propria. */
-.invocation-choices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--ds-ritmo-lista); min-width: 0; margin: 0; padding: 0; border: 0; }
-.invocation-choice { position: relative; cursor: pointer; min-width: 0; }
-.invocation-choice + .invocation-choice { margin-top: 0; }
-.invocation-choice[data-draft="true"] { grid-column: 1/-1; }
-.invocation-choice>input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.invocation-choice-face.ds-runa { height: 100%; box-sizing: border-box; align-content: start; gap: 6px; margin-top: 0; transition: border-color var(--ds-duration-feedback) var(--ds-ease), background-color var(--ds-duration-feedback) var(--ds-ease); }
-.invocation-choice input:checked+.invocation-choice-face { border-color: rgb(var(--el-gold)); background: linear-gradient(rgb(var(--el-gold) / .08), rgb(var(--el-gold) / .08)), var(--ds-surface-raised); }
-.invocation-choice input:focus-visible+.invocation-choice-face { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
-.invocation-choice-sigil { display: grid; place-items: center; width: 44px; height: 44px; color: rgb(var(--el-gold)); }
-.invocation-choice-face strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.3; overflow-wrap: anywhere; }
-.invocation-choice-face>span:not(.invocation-choice-sigil, .invocation-choice-check) { font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-text)); }
-.invocation-choice-face small { color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); line-height: 1.6; }
-.invocation-choice-check { position: absolute; top: 16px; right: 16px; color: rgb(var(--el-gold)); visibility: hidden; }
-.invocation-choice input:checked+.invocation-choice-face .invocation-choice-check { visibility: visible; }
-.invocation-choice[data-draft="true"] .invocation-choice-face { grid-template-columns: 44px minmax(0,1fr); column-gap: 16px; }
-.invocation-choice[data-draft="true"] .invocation-choice-sigil { grid-row: 1/4; align-self: center; }
-.invocation-choice[data-draft="true"] .invocation-choice-face strong { padding-right: 24px; }
+/* an invocation always has an element (Earth until another is in view), so the stack offers no "no element" */
+.invocar-pagina .es-limpar { display: none; }
 
-/* Pe fixo: acima da navegacao inferior (64px + area segura). */
-.invocation-pe.ds-folha-pe { bottom: calc(64px + env(safe-area-inset-bottom)); margin-top: 8px; }
-.invocation-pe[data-unico] { grid-template-columns: 1fr; }
-@media (min-width: 480px) { .invocation-pe.ds-folha-pe { bottom: calc(64px + env(safe-area-inset-bottom)); } }
+/* ---------- step one: the five doors ---------- */
+.invocation-choices { display: grid; gap: 8px; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.invocation-choice { position: relative; display: block; cursor: pointer; min-inline-size: 0; animation: cr-item var(--ds-duration-settle) var(--ds-ease-conjure) calc(var(--i, 0) * var(--ds-stagger)) both; }
+.invocation-choice > input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
+.invocation-choice-face { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; column-gap: 14px; min-block-size: 64px; box-sizing: border-box; padding: 8px 14px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--mat-latao) 30%, transparent); background: linear-gradient(180deg, rgb(255 255 255 / 5%), transparent), var(--ds-surface-sunken); box-shadow: 0 4px 0 rgb(0 0 0 / 32%), var(--ds-rim); transition: transform var(--ds-duration-press) var(--ds-ease), box-shadow var(--ds-duration-feedback) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease), background var(--ds-duration-feedback) var(--ds-ease); }
+.invocation-choice input:checked + .invocation-choice-face { border-color: rgb(var(--el-gold)); background: linear-gradient(180deg, rgb(var(--el-gold) / .22), rgb(var(--el-gold) / .07)); box-shadow: 0 5px 0 color-mix(in srgb, rgb(var(--el-gold)) 34%, #000), 0 12px 24px -12px rgb(var(--el-gold) / .5), var(--ds-rim); transform: translateY(-2px); }
+.invocation-choice:active input + .invocation-choice-face { transform: translateY(4px); box-shadow: inset 0 2px 8px rgb(0 0 0 / 35%); }
+.invocation-choice input:focus-visible + .invocation-choice-face { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+.invocation-choice-sigil { --md-d: 44px; --md-cor: rgb(var(--el-gold)); }
+.invocation-choice-sigil .ds-medalhao-glifo-ativo { color: rgb(var(--el-canvas)); }
+.invocation-choice-texto { display: grid; gap: 1px; min-inline-size: 0; }
+.invocation-choice-texto strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.25; letter-spacing: .02em; overflow-wrap: anywhere; }
+.invocation-choice-texto > span { font-size: var(--ds-text-small); line-height: 1.35; color: rgb(var(--el-text)); }
+.invocation-choice-texto small { font-size: var(--ds-text-micro); line-height: 1.35; color: rgb(var(--el-muted)); }
+@media (hover: hover) { .invocation-choice:hover .invocation-choice-face { border-color: rgb(var(--el-gold) / .65); } }
 
-.invocation-ai { display: grid; gap: 12px; }
+/* ---------- step two: the draft helper, the details link ---------- */
+.invocation-ai { display: grid; gap: 12px; padding: 14px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--mat-latao) 30%, transparent); background: var(--ds-surface-sunken); }
 .invocation-ai .ds-secao { margin: 0; }
-.invocation-consent { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
-.invocation-consent input { flex: 0 0 24px; width: 24px; height: 24px; margin: 0; accent-color: rgb(var(--el-gold)); }
+.invocation-consent { display: flex; align-items: flex-start; gap: 12px; min-block-size: 44px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.invocation-consent input { flex: 0 0 24px; inline-size: 24px; block-size: 24px; margin: 0; accent-color: rgb(var(--cr-acento, var(--el-gold))); }
 .invocation-consent input:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+.inv-detalhes { justify-self: start; color: var(--cr-acento); text-decoration: underline; text-underline-offset: 4px; font-size: var(--ds-text-small); font-weight: 600; }
+.inv-detalhes-campo textarea { min-block-size: 96px; max-block-size: 240px; resize: vertical; }
 
-/* Elemento: quatro selos de 48 com o triangulo do elemento (20). */
-.invocation-elements { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
-.invocation-element { display: grid; justify-items: center; gap: 4px; min-width: 0; }
-.invocation-element .ds-selo { --ds-disco: 40px; flex-basis: 48px; width: 48px; height: 48px; min-width: 48px; min-height: 48px; }
-.invocation-element .ds-selo > svg { width: 20px; height: 20px; opacity: 1; }
-.invocation-element>span { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
-.invocation-element:has([aria-pressed="true"])>span { color: var(--elem-acento); }
+/* ---------- step three: value, time, the parchment ---------- */
+.inv-esforco-nota { margin: 0; }
+.invocation-time { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 14px; row-gap: 0; }
+.invocation-label { grid-column: 1 / -1; font-size: var(--ds-text-micro); line-height: 1.4; color: rgb(var(--el-muted)); }
+.invocation-time-range { inline-size: 100%; min-inline-size: 0; min-block-size: 44px; }
+.invocation-time-value { min-inline-size: 64px; text-align: end; font-family: var(--ds-font-heading); font-size: var(--ds-text-body); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--cr-acento); }
 
-/* Esforco: cinco cifras selecionaveis. */
-.invocation-effort { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 8px; }
-.invocation-effort .ds-cifra { min-height: 48px; padding: 4px 0; justify-items: center; text-align: center; border: 0; border-bottom: 2px solid transparent; background: none; color: rgb(var(--el-muted)); cursor: pointer; }
-.invocation-effort .ds-cifra:first-child { padding-left: 0; }
-.invocation-effort .ds-cifra[aria-pressed="true"] { color: rgb(var(--el-gold)); border-bottom-color: rgb(var(--el-gold)); }
-.invocation-effort .ds-cifra:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
-.invocation-time { display: flex; align-items: center; gap: 16px; }
-.invocation-time-value { min-width: 64px; text-align: right; font-family: var(--ds-font-heading); font-variant-numeric: tabular-nums; color: rgb(var(--el-gold)); }
-.invocation .invocation-time .invocation-time-range { width: auto; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; accent-color: rgb(var(--el-gold)); cursor: pointer; }
-.invocation-label { font-size: var(--ds-text-micro); line-height: 1.4; color: rgb(var(--el-muted)); }
-
-/* Revisao: <dl> em linhas sem caixa. */
-.invocation-review { overflow-wrap: anywhere; }
-.invocation-review .ds-secao { margin: 0 0 var(--ds-ritmo-lista); }
-.invocation-review p { line-height: 1.65; }
-.invocation-review .invocation-review-name { font-size: var(--ds-text-lead); margin-block: 0 4px; }
-.invocation-review dl { margin: 12px 0 0; }
-.invocation-review dt { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
-.invocation-review dd { margin: 0; text-align: right; font-size: var(--ds-text-small); display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; }
-.invocation-review dd[data-ouro] { font-family: var(--ds-font-heading); color: rgb(var(--el-gold)); }
-.invocation-review dd[data-bloco] { display: block; text-align: left; white-space: pre-wrap; grid-column: 1/-1; }
-.invocation-review .ds-linha[data-densa]:has(dd[data-bloco]) { grid-template-columns: 1fr; gap: 2px; padding: 12px 0; }
+.cr-pergaminho { position: relative; display: grid; gap: 4px; margin-block-start: 6px; padding: 16px 16px 8px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--mat-latao) 70%, var(--cr-acento) 30%); background: linear-gradient(180deg, color-mix(in srgb, var(--cr-acento) 8%, transparent), transparent 60%), var(--ds-surface-sunken); overflow-wrap: anywhere; }
+.cr-pergaminho > i { position: absolute; inline-size: 8px; block-size: 8px; background: var(--mat-latao); transform: rotate(45deg); }
+.cr-pergaminho > i:nth-of-type(1) { inset: -5px auto auto -5px; }
+.cr-pergaminho > i:nth-of-type(2) { inset: -5px -5px auto auto; }
+.cr-pergaminho > i:nth-of-type(3) { inset: auto auto -5px -5px; }
+.cr-pergaminho > i:nth-of-type(4) { inset: auto -5px -5px auto; }
+.cr-pergaminho > h3 { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--cr-acento); }
+.inv-linhas { list-style: none; margin: 0; padding: 0; display: grid; }
+.inv-linhas > li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; min-block-size: 52px; padding-block: 6px; border-block-start: 1px solid color-mix(in srgb, var(--mat-latao) 22%, transparent); }
+.inv-linhas > li:first-child { border-block-start: 0; }
+.inv-linha-glifo { display: grid; place-items: center; color: var(--cr-acento); }
+.inv-linha-texto { display: grid; gap: 0; min-inline-size: 0; }
+.inv-linha-texto small { font-size: var(--ds-text-micro); line-height: 1.3; color: rgb(var(--el-muted)); }
+.inv-linha-texto strong { font-size: var(--ds-text-body); font-weight: 500; line-height: 1.35; white-space: pre-wrap; }
+.inv-linha-texto strong[data-ouro] { font-family: var(--ds-font-heading); color: rgb(var(--el-gold)); }
+.inv-linha-texto strong[data-suave] { color: rgb(var(--el-muted)); font-weight: 400; }
+.inv-mudar { color: var(--cr-acento); text-decoration: underline; text-underline-offset: 4px; font-size: var(--ds-text-micro); font-weight: 600; min-inline-size: 44px; justify-content: flex-end; }
+.cr-pergaminho > .ds-nota { margin: 4px 0 8px; }
 .invocation-erro { color: var(--ds-perigo); font-size: var(--ds-text-small); }
 
-.invocation-success.ds-folha { text-align: center; }
-.invocation-success-icon { display: grid; place-items: center; color: rgb(var(--el-gold)); margin: 0 auto 8px; width: 56px; height: 56px; }
+/* ---------- the seal of creation: the confirmation screen ---------- */
+.cr-selo-final { --final-cor: rgb(var(--el-gold)); position: relative; isolation: isolate; display: grid; grid-template-rows: minmax(0, 1fr) auto; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--mat-latao) 70%, var(--final-cor) 30%); background: rgb(var(--el-canvas)); overflow: clip; }
+.cr-selo-final-wash { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse 80% 46% at 50% 22%, color-mix(in srgb, var(--final-cor) 24%, transparent), transparent 74%), radial-gradient(ellipse 80% 100% at 50% 100%, color-mix(in srgb, var(--final-cor) 10%, transparent), transparent 75%); }
+.cr-selo-final-corpo { display: grid; align-content: center; justify-items: center; gap: 12px; padding: 24px 24px 12px; text-align: center; min-block-size: 0; }
+.cr-selo-final-selo { position: relative; display: grid; place-items: center; inline-size: 96px; block-size: 96px; animation: inv-conjurar var(--ds-duration-conjure) var(--ds-ease-conjure) both; }
+.cr-selo-final-anel { position: absolute; inset: 14px; border: 2px solid var(--final-cor); border-radius: 50%; opacity: 0; animation: inv-anel var(--ds-duration-conjure) var(--ds-ease) var(--ds-duration-reveal) both; }
+.cr-selo-final-neutro { position: relative; display: grid; place-items: center; inline-size: 64px; block-size: 64px; border-radius: 50%; color: rgb(var(--el-gold)); background: conic-gradient(var(--element-terra), var(--element-fogo), var(--element-agua), var(--element-ar), var(--element-terra)); }
+.cr-selo-final-neutro::before { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: rgb(var(--el-canvas)); }
+.cr-selo-final-neutro > svg { position: relative; }
+.cr-selo-final-kicker { color: var(--final-cor); font-size: var(--ds-text-micro); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.invocation-result-title { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-title); font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; outline: none; }
+.cr-selo-final-corpo > .ds-nota { margin: 0; max-inline-size: 30ch; }
+.cr-selo-final-corpo > :is(small, h2, p) { animation: inv-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-stagger)) backwards; }
+.cr-selo-final-pe { display: grid; justify-items: center; gap: 4px; padding: 10px 24px max(16px, env(safe-area-inset-bottom)); border-block-start: 1px solid color-mix(in srgb, var(--mat-latao) 30%, transparent); }
+.cr-selo-final-pe .ds-botao { inline-size: 100%; min-block-size: 54px; font-size: var(--ds-text-body); font-weight: 600; text-decoration: none; text-align: center; white-space: normal; }
+.cr-selo-final-pe .ds-elo { text-decoration: underline; text-underline-offset: 4px; font-size: var(--ds-text-small); }
+@keyframes inv-conjurar { from { opacity: 0; transform: scale(.3) rotate(-18deg); } to { opacity: 1; transform: none; } }
+@keyframes inv-anel { from { opacity: .9; transform: scale(.5); } to { opacity: 0; transform: scale(2.2); } }
+@keyframes inv-subir { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
-.invocation-result { display: grid; gap: 12px; padding-top: 8px; }
-.invocation-result-title { font-size: var(--ds-text-lead); font-weight: 600; overflow-wrap: anywhere; }
-.invocation-result > p { line-height: 1.6; }
-.invocation-result .ds-botao { white-space: normal; text-align: center; text-decoration: none; }
+@media (min-width: 768px) {
+  .invocar-pagina { --inv-folga: 8rem; }
+}
 
-@media(hover:hover) { .invocation-choice:hover .invocation-choice-face { border-color: rgb(var(--el-gold) / .65); } }
-@media(prefers-reduced-motion:reduce) {
-  .invocation-choice-face.ds-runa { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .invocation-choice { animation: none; }
+  .invocation-choice-face { transition: none; }
+  .invocation-choice input:checked + .invocation-choice-face, .invocation-choice:active input + .invocation-choice-face { transform: none; }
+  .cr-selo-final-selo, .cr-selo-final-anel, .cr-selo-final-corpo > :is(small, h2, p) { animation: none; }
+  .cr-selo-final-anel { opacity: 0; }
 }

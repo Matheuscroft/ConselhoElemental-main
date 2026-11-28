@@ -1,70 +1,61 @@
 import { RecurrenceEditor, type RecurrenceEditorValue } from '@/components/cycles/RecurrenceEditor';
+import { CycleCategoryPicker } from '@/components/cycles/CycleCategoryPicker';
+import { CartoesDeValor } from '@/components/criacao/CartoesDeValor';
+import { FolhaDeCriacao, type Etapa } from '@/components/criacao/FolhaDeCriacao';
+import { ReguaDeTempo } from '@/components/criacao/ReguaDeTempo';
 import { dateFromInput, defaultRecurrenceConfig, validateRecurrence } from '@/lib/temporal/recurrence';
-import { InvocationChoices, InvocationProgress, InvocationStepTitle, INVOCATION_TYPES } from '@/components/invocation/InvocationChoices';
+import { PassoDaInvocacao, InvocationChoices, INVOCATION_PLACEHOLDERS, INVOCATION_TYPES } from '@/components/invocation/InvocationChoices';
+import { EFFORT_MULTIPLIERS, planoDaInvocacao, type InvocationKind, pontosDaInvocacao, rotuloDeTempo } from '@/components/invocation/invocation-payload';
 import '@/styles/elemental-design-system.css';
 import '@/components/invocation/invocation.css';
-import '@/components/invocation/invocation-uau.css';
-import { ArcaneIcon, ElementIcon } from '@/components/elemental/ArcaneIcon';
+import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence } from 'framer-motion';
-import { PassoInvocar } from '@/components/invocation/PassoInvocar';
-import { CenaInvocar } from '@/components/invocation/CenaInvocar';
 import { CreationResult } from '@/components/invocation/CreationResult';
 import { useNavigate } from 'react-router-dom';
 import { AppLayout } from '@/components/layout';
 import { useAppStore } from '@/stores/appStore';
 import { AREAS, ELEMENTS, EFFORT_LABELS } from '@/constants';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import type { ElementId } from '@/types';
 import { isSupabaseAuthEnabled, supabase } from '@/lib/supabase';
 
-export const Invocar: React.FC = () => {
+/** The reference knots of the time ruler; the fine control under it keeps every five minutes from 5 to 120. */
+const NOS_DE_TEMPO = [5, 15, 30, 60, 90, 120] as const;
+
+/** Both are for opening the page on a given step and kind (a link or a test); the route renders it with neither. */
+export interface InvocarProps { etapaInicial?: number; tipoInicial?: InvocationKind }
+
+export const Invocar: React.FC<InvocarProps> = (props: InvocarProps = {}) => {
   const accountId = useAppStore(state => state.currentAccountId);
-  return <InvocationWorkspace key={accountId === null ? 'local' : `account:${accountId}`} accountId={accountId} />;
+  return <InvocationWorkspace key={accountId === null ? 'local' : `account:${accountId}`} accountId={accountId} {...props} />;
 };
 
-function InvocationWorkspace({ accountId }: { accountId: string | null }) {
+function InvocationWorkspace({ accountId, etapaInicial, tipoInicial = 'ACTION' }: { accountId: string | null } & InvocarProps) {
   const navigate = useNavigate();
   const { addTask, addHabit, addQuest, addProject, addDraft } = useAppStore();
-  
-  const [{ step, direction }, setStepState] = useState({ step: 1, direction: 1 });
-  const setStep = (next: number) => {
-    cancelSuggestion();
-    setCreationError('');
-    setStepState(current => ({ step: next, direction: next > current.step ? 1 : -1 }));
-  };
+
   const submitted = useRef(false);
-  const [entityType, setEntityType] = useState<'ACTION' | 'HABIT' | 'QUEST' | 'PROJECT' | 'DRAFT'>('ACTION');
-  
+  /** The sheet's own way to jump to a step, kept for the "Mudar" links of the review. */
+  const irParaEtapa = useRef<((etapa: number) => void) | null>(null);
+  const [entityType, setEntityType] = useState<InvocationKind>(tipoInicial);
+
   // Common fields
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [showDetails, setShowDetails] = useState(false);
   const [selectedElement, setSelectedElement] = useState<ElementId>('terra');
   const [selectedArea, setSelectedArea] = useState<string>('none');
-  
+
   // Task specific
   const [effortLevel, setEffortLevel] = useState(2);
   const [plannedTime, setPlannedTime] = useState(30);
-  
+
   // Habit specific
   const [schedule, setSchedule] = useState<RecurrenceEditorValue>(() => ({ type: 'DAILY', config: defaultRecurrenceConfig('DAILY', new Date()) }));
-  
+
   // Quest/Project specific
   const [dueDate, setDueDate] = useState('');
   const [reward, setReward] = useState('');
-  
+
   const [showSuccess, setShowSuccess] = useState(false);
   const [creationError, setCreationError] = useState('');
   const [createdEntity, setCreatedEntity] = useState<{ type: string; title: string } | null>(null);
@@ -140,8 +131,10 @@ function InvocationWorkspace({ accountId }: { accountId: string | null }) {
   };
 
   const selectedType = INVOCATION_TYPES.find(type => type.id === entityType)!;
-
-  const filteredAreas = AREAS.filter(area => area.elementId === selectedElement);
+  const isDraft = entityType === 'DRAFT';
+  const hasEffort = entityType === 'ACTION' || entityType === 'HABIT';
+  const name = title.trim();
+  const areaChosen = AREAS.find(area => area.id === selectedArea);
 
   const handleSubmit = () => {
     if (useAppStore.getState().currentAccountId !== accountId || submitted.current) return;
@@ -158,68 +151,34 @@ function InvocationWorkspace({ accountId }: { accountId: string | null }) {
     setCreationError('');
     try {
       let entity: { id: string; type: string; title: string } | null = null;
+      const plan = planoDaInvocacao(entityType, { title, description, element: selectedElement, area: selectedArea, effortLevel, plannedTime, schedule, dueDate, reward }, AREAS);
 
-      switch (entityType) {
-        case 'ACTION':
-          const task = addTask({
-            title: title.trim(),
-            dueDate: dueDate || null,
-            description: description.trim(),
-            baseValue: 1,
-            effortLevel,
-            plannedTimeMinutes: plannedTime,
-            areaPrimaryId: selectedArea === 'none' ? null : selectedArea,
-            elementId: selectedElement,
-          });
+      switch (plan.kind) {
+        case 'ACTION': {
+          const task = addTask(plan.data);
           entity = { id: task.id, type: 'Ritual', title: task.title };
           break;
-
-        case 'HABIT':
-          const habit = addHabit({
-            name: title.trim(),
-            description: description.trim(),
-            areaId: selectedArea === 'none' ? filteredAreas[0].id : selectedArea,
-            elementId: selectedElement,
-            plannedTimeMinutes: plannedTime,
-            plannedPoints: effortLevel * 5,
-            recurrenceType: schedule.type,
-            recurrenceConfig: schedule.config,
-          });
+        }
+        case 'HABIT': {
+          const habit = addHabit(plan.data);
           entity = { id: habit.id, type: 'Ciclo', title: habit.name };
           break;
-
-        case 'QUEST':
-          const quest = addQuest({
-            title: title.trim(),
-            description: description.trim(),
-            areaId: selectedArea === 'none' ? filteredAreas[0].id : selectedArea,
-            elementId: selectedElement,
-            status: 'active',
-            dueDate: dateFromInput(dueDate),
-            reward: reward || undefined,
-            xpBonus: 50,
-          });
+        }
+        case 'QUEST': {
+          const quest = addQuest(plan.data);
           entity = { id: quest.id, type: 'Jornada', title: quest.title };
           break;
-
-        case 'PROJECT':
-          const project = addProject({
-            title: title.trim(),
-            description: description.trim(),
-            areaId: selectedArea === 'none' ? filteredAreas[0].id : selectedArea,
-            elementId: selectedElement,
-            status: 'active',
-            dueDate: dateFromInput(dueDate),
-            reward: reward || undefined,
-            xpBonus: 100,
-          });
+        }
+        case 'PROJECT': {
+          const project = addProject(plan.data);
           entity = { id: project.id, type: 'Grande Obra', title: project.title };
           break;
-
-        case 'DRAFT':
-          const draft = addDraft(title.trim(), description.trim());
+        }
+        case 'DRAFT': {
+          const draft = addDraft(plan.title, plan.description);
           entity = { id: draft.id, type: 'Rascunho', title: draft.title };
           break;
+        }
       }
 
       const state = useAppStore.getState();
@@ -233,299 +192,195 @@ function InvocationWorkspace({ accountId }: { accountId: string | null }) {
     }
   };
 
-  // From the second step on, the room takes the colour of the element being shaped.
-  const elementoDaCena = step > 1 && entityType !== 'DRAFT' ? selectedElement : null;
+  /** A step that leaves the screen (forward or back) stops a pending suggestion and drops a stale error, as the old step buttons did. */
+  const sairDaEtapa = () => { cancelSuggestion(); setCreationError(''); };
 
-  const canProceed = () => {
-    if (step === 1) return true;
-    if (step === 2) return title.trim().length > 0;
-    if (step === 3) return true;
-    return false;
-  };
+  const mudar = (etapa: number, oQue: string) => (
+    <button type="button" className="ds-elo inv-mudar" onClick={() => irParaEtapa.current?.(etapa)}>Mudar<span className="sr-only"> {oQue}</span></button>
+  );
+
+  const tempoPronto = hasEffort ? `${EFFORT_LABELS[effortLevel].label} · ${rotuloDeTempo(plannedTime)}` : '';
+  const resumo = [name, selectedType.name, isDraft ? '' : ELEMENTS[selectedElement].name, isDraft ? '' : areaChosen?.name ?? '', tempoPronto].filter(Boolean).join(' · ');
+
+  const passoEscolher = (
+    <>
+      <InvocationChoices value={entityType} onChange={setEntityType} />
+      <PassoDaInvocacao aoSair={sairDaEtapa} />
+    </>
+  );
+
+  const detalhesVisiveis = showDetails || isDraft || description.trim() !== '';
+  const passoForma = (
+    <>
+      {isDraft && (
+        <section aria-labelledby="draft-ai-heading" className="invocation-ai">
+          <div className="ds-secao" data-nivel="2"><h3 id="draft-ai-heading">Ajuda para escrever</h3></div>
+          <p className="ds-nota">Descreva sua ideia para receber um título e uma descrição. Você revisa antes de salvar.</p>
+          <label className="ds-campo" htmlFor="draft-ai-message"><span>Sua ideia</span>
+          <textarea id="draft-ai-message" name="draftIdea" autoComplete="off" value={aiMessage} maxLength={2000} disabled={aiBusy}
+            onChange={e => setAiMessage(e.target.value)} placeholder="Ex.: organizar meus materiais de estudo" /></label>
+          <label className="invocation-consent">
+            <input type="checkbox" checked={aiConsent} disabled={aiBusy}
+              onChange={e => setAiConsent(e.target.checked)} />
+            <span>Autorizo enviar apenas este texto à Cloudflare para gerar a sugestão.</span>
+          </label>
+          {!isSupabaseAuthEnabled && <p className="ds-nota">A IA precisa de uma conta conectada. Preencha o rascunho abaixo manualmente.</p>}
+          <button type="button" onClick={requestSuggestion}
+            disabled={aiBusy || !aiConsent || !aiMessage.trim() || !isSupabaseAuthEnabled}
+            className="ds-botao" data-tipo="secundario">
+            {aiBusy ? 'Gerando sugestão…' : 'Sugerir título e descrição'}
+          </button>
+          {aiBusy && <button type="button" onClick={cancelSuggestion} className="ds-botao" data-tipo="fantasma">Cancelar sugestão</button>}
+          <p role="status" aria-live="polite" className="ds-nota">{aiStatus}</p>
+        </section>
+      )}
+
+      <label className="cr-campo" htmlFor="invocar-title">
+        <span className="sr-only">Nome</span>
+        <input id="invocar-title" placeholder={INVOCATION_PLACEHOLDERS[entityType]} value={title} disabled={aiBusy} enterKeyHint="next"
+          onChange={(e) => setTitle(e.target.value)} />
+      </label>
+
+      {detalhesVisiveis ? (
+        <label className="ds-campo inv-detalhes-campo" htmlFor="invocar-description">
+          <span>Descrição (opcional)</span>
+          <textarea id="invocar-description" placeholder="Detalhes adicionais..." value={description} disabled={aiBusy}
+            onChange={(e) => setDescription(e.target.value)} />
+        </label>
+      ) : (
+        <button type="button" className="ds-elo inv-detalhes" aria-expanded="false" onClick={() => setShowDetails(true)}>
+          <ArcaneIcon name="criar" size={17} />Acrescentar detalhes
+        </button>
+      )}
+
+      {!isDraft && (
+        <CycleCategoryPicker semConfirmar rotulo={`Qual elemento rege ${selectedType.name === 'Ritual' ? 'este ritual' : selectedType.name === 'Ciclo' ? 'este ciclo' : selectedType.name === 'Jornada' ? 'esta jornada' : 'esta grande obra'}?`}
+          areas={AREAS} elemento={selectedElement} areaId={selectedArea === 'none' ? null : selectedArea}
+          onElemento={(el) => { if (el && el !== selectedElement) { setSelectedElement(el); setSelectedArea('none'); } }}
+          onArea={(area) => setSelectedArea(area ? area.id : 'none')} />
+      )}
+      <PassoDaInvocacao aoSair={sairDaEtapa} />
+    </>
+  );
+
+  const dataLabel = entityType === 'ACTION' ? 'Data planejada (opcional)' : 'Data limite (opcional)';
+  const passoRevisar = (
+    <>
+      {hasEffort && (
+        <>
+          <h4 className="cr-subtitulo">Quanto vale?</h4>
+          <CartoesDeValor rotulo="Nível de esforço" valor={effortLevel} onChange={setEffortLevel}
+            opcoes={[1, 2, 3, 4, 5].map(level => ({ valor: level, nome: EFFORT_LABELS[level].label, dica: `×${String(EFFORT_MULTIPLIERS[level - 1]).replace('.', ',')}` }))} />
+          <p className="ds-nota inv-esforco-nota">{EFFORT_LABELS[effortLevel].label}: {EFFORT_LABELS[effortLevel].description}</p>
+
+          <h4 className="cr-subtitulo">Quanto tempo leva?</h4>
+          <ReguaDeTempo rotulo="Tempo estimado, pontos de referência" valor={plannedTime} onChange={setPlannedTime}
+            nos={NOS_DE_TEMPO.map(min => ({ valor: min, rotulo: rotuloDeTempo(min), nome: `${min} minutos` }))} />
+          <div className="invocation-time">
+            <label htmlFor="invocar-time" className="invocation-label">Ajuste fino, de 5 em 5 minutos</label>
+            <input id="invocar-time" type="range" aria-valuetext={`${plannedTime} minutos`} value={plannedTime}
+              onChange={event => setPlannedTime(Number(event.target.value))} min={5} max={120} step={5} className="invocation-time-range" />
+            <output htmlFor="invocar-time" className="invocation-time-value">{rotuloDeTempo(plannedTime)}</output>
+          </div>
+        </>
+      )}
+
+      {/* Recurrence for Habits */}
+      {entityType === 'HABIT' && <RecurrenceEditor value={schedule} onChange={setSchedule} />}
+
+      {/* Due date for Rituals, Quests and Projects */}
+      {(entityType === 'ACTION' || entityType === 'QUEST' || entityType === 'PROJECT') && (
+        <label className="ds-campo" htmlFor="invocar-due">
+          <span>{dataLabel}</span>
+          <input id="invocar-due" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+        </label>
+      )}
+
+      {/* Reward for Quests and Projects */}
+      {(entityType === 'QUEST' || entityType === 'PROJECT') && (
+        <label className="ds-campo" htmlFor="invocar-reward">
+          <span>Recompensa (opcional)</span>
+          <input id="invocar-reward" placeholder="Ex: Um dia de descanso..." value={reward} onChange={(e) => setReward(e.target.value)} />
+        </label>
+      )}
+
+      {/* The parchment: what is about to be invoked, with a way back to each part */}
+      <section className="cr-pergaminho" aria-labelledby="invocation-review-heading" data-element={isDraft ? undefined : selectedElement}>
+        <i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" />
+        <h3 id="invocation-review-heading">Sua invocação</h3>
+        <ul className="inv-linhas">
+          <li>
+            <span className="inv-linha-glifo" aria-hidden="true"><ArcaneIcon name={selectedType.icon} size={18} /></span>
+            <span className="inv-linha-texto"><small>Tipo</small><strong>{selectedType.name}</strong></span>
+            {mudar(0, 'o tipo')}
+          </li>
+          <li>
+            <span className="inv-linha-glifo" aria-hidden="true"><ArcaneIcon name="forja" size={18} /></span>
+            <span className="inv-linha-texto"><small>Nome</small><strong data-bloco="">{name}</strong></span>
+            {mudar(1, 'o nome')}
+          </li>
+          {isDraft && (
+            <li>
+              <span className="inv-linha-glifo" aria-hidden="true"><ArcaneIcon name="grimorio" size={18} /></span>
+              <span className="inv-linha-texto"><small>Descrição</small><strong data-bloco="" data-suave={description.trim() ? undefined : ''}>{description.trim() || 'Sem descrição.'}</strong></span>
+              {mudar(1, 'a descrição')}
+            </li>
+          )}
+          {!isDraft && description.trim() && (
+            <li>
+              <span className="inv-linha-glifo" aria-hidden="true"><ArcaneIcon name="grimorio" size={18} /></span>
+              <span className="inv-linha-texto"><small>Descrição</small><strong data-bloco="">{description.trim()}</strong></span>
+              {mudar(1, 'a descrição')}
+            </li>
+          )}
+          {!isDraft && (
+            <>
+              <li>
+                <span className="inv-linha-glifo" aria-hidden="true"><ArcaneIcon name={selectedElement} size={18} /></span>
+                <span className="inv-linha-texto"><small>Elemento</small><strong>{ELEMENTS[selectedElement].name}{areaChosen ? ` · ${areaChosen.name}` : ''}</strong></span>
+                {mudar(1, 'o elemento')}
+              </li>
+              <li>
+                <span className="inv-linha-glifo" aria-hidden="true"><ArcaneIcon name="conquista" size={18} /></span>
+                <span className="inv-linha-texto"><small>Pontos</small><strong data-ouro="">{pontosDaInvocacao(entityType, effortLevel)}</strong></span>
+              </li>
+            </>
+          )}
+        </ul>
+        {isDraft && <p className="ds-nota">Nada foi salvo. Confirme em Invocar para salvar este rascunho ou volte para editar.</p>}
+      </section>
+      <PassoDaInvocacao aoSair={sairDaEtapa} />
+    </>
+  );
+
+  const etapas: Etapa[] = [
+    {
+      id: 'escolher', rotulo: 'Escolher', pergunta: 'O que deseja invocar?', pronta: true, elemento: null,
+      conteudo: passoEscolher, rodape: `${selectedType.description} ${selectedType.example}`,
+    },
+    {
+      id: 'forma', rotulo: 'Dar forma', pergunta: 'Dê forma à sua intenção', apoio: `${selectedType.name}: comece pelo nome e acrescente o que fizer sentido.`, pronta: Boolean(name) && !aiBusy,
+      conteudo: passoForma, rodape: name ? `${name} · ${selectedType.name}` : 'Dê um nome para continuar',
+    },
+    {
+      id: 'revisar', rotulo: 'Revisar', pergunta: 'Revise sua invocação', apoio: 'Ajuste os detalhes. O item será salvo ao confirmar.', pronta: Boolean(name),
+      conteudo: passoRevisar,
+      rodape: ({ ir }) => { irParaEtapa.current = ir; return resumo; },
+    },
+  ];
 
   return (
     <AppLayout showBackButton title="Invocar">
-      <CenaInvocar elemento={elementoDaCena}>
-      <header className="ds-cabecalho inv-cabecalho"><h1>Invocar</h1><p>Dê forma ao seu próximo passo.</p></header>
-      <InvocationProgress step={step} />
-
-      {/* The one real pane of glass of this screen, with the room's light behind it. It stays while the steps change inside it. */}
-      <div className="inv-altar">
-      <div className="inv-altar-luz" aria-hidden="true" />
-      <div className="inv-painel ds-glass-float" data-luz="">
-      {/* Step 1: Type Selection */}
-      <AnimatePresence mode="popLayout" initial={false} custom={direction}>
-        {step === 1 && (
-          <PassoInvocar key="step1" direction={direction}>
-            <InvocationStepTitle description="Escolha o formato que combina com sua intenção.">O que deseja invocar?</InvocationStepTitle>
-            <InvocationChoices value={entityType} onChange={setEntityType} />
-            <div className="ds-folha-pe invocation-pe" data-unico=""><button type="button" onClick={() => setStep(2)} className="ds-botao" data-tipo="primario">
-              Continuar com {selectedType.name}
-            </button></div>
-          </PassoInvocar>
-        )}
-
-        {/* Step 2: Basic Info */}
-        {step === 2 && (
-          <PassoInvocar key="step2" direction={direction}>
-            <InvocationStepTitle focus={false} description={`${selectedType.name}: comece pelo nome e acrescente o que fizer sentido.`}>Dê forma à sua intenção</InvocationStepTitle>
-
-            {entityType === 'DRAFT' && (
-              <section aria-labelledby="draft-ai-heading" className="invocation-ai">
-                <div className="ds-secao" data-nivel="2"><h3 id="draft-ai-heading">Ajuda para escrever</h3></div>
-                <p className="ds-nota">Descreva sua ideia para receber um título e uma descrição. Você revisa antes de salvar.</p>
-                <label className="ds-campo" htmlFor="draft-ai-message"><span>Sua ideia</span>
-                <textarea id="draft-ai-message" name="draftIdea" autoComplete="off" value={aiMessage} maxLength={2000} disabled={aiBusy}
-                  onChange={e => setAiMessage(e.target.value)} placeholder="Ex.: organizar meus materiais de estudo" /></label>
-                <label className="invocation-consent">
-                  <input type="checkbox" checked={aiConsent} disabled={aiBusy}
-                    onChange={e => setAiConsent(e.target.checked)} />
-                  <span>Autorizo enviar apenas este texto à Cloudflare para gerar a sugestão.</span>
-                </label>
-                {!isSupabaseAuthEnabled && <p className="ds-nota">A IA precisa de uma conta conectada. Preencha o rascunho abaixo manualmente.</p>}
-                <button type="button" onClick={requestSuggestion}
-                  disabled={aiBusy || !aiConsent || !aiMessage.trim() || !isSupabaseAuthEnabled}
-                  className="ds-botao" data-tipo="secundario">
-                  {aiBusy ? 'Gerando sugestão…' : 'Sugerir título e descrição'}
-                </button>
-                {aiBusy && <button type="button" onClick={cancelSuggestion} className="ds-botao" data-tipo="fantasma">Cancelar sugestão</button>}
-                <p role="status" aria-live="polite" className="ds-nota">{aiStatus}</p>
-              </section>
-            )}
-            
-            <label className="ds-campo" htmlFor="invocar-title">
-              <span>Nome</span>
-              <input
-                id="invocar-title"
-                placeholder="Nome do item..."
-                value={title}
-                disabled={aiBusy}
-                onChange={(e) => setTitle(e.target.value)}
-                autoFocus
-              />
-            </label>
-
-            <label className="ds-campo" htmlFor="invocar-description">
-              <span>Descrição (opcional)</span>
-              <textarea
-                id="invocar-description"
-                placeholder="Detalhes adicionais..."
-                value={description}
-                disabled={aiBusy}
-                onChange={(e) => setDescription(e.target.value)}
-              />
-            </label>
-
-            {entityType !== 'DRAFT' && (
-              <>
-                <div className="ds-campo">
-                  <span id="invocar-element-label">Elemento</span>
-                  <div className="invocation-elements" role="group" aria-labelledby="invocar-element-label">
-                    {(Object.keys(ELEMENTS) as ElementId[]).map((id) => (
-                      <div key={id} className="invocation-element" data-element={id}>
-                        <button
-                          type="button"
-                          className="ds-selo"
-                          aria-pressed={selectedElement === id}
-                          aria-label={ELEMENTS[id].name}
-                          onClick={() => {
-                            setSelectedElement(id);
-                            setSelectedArea('none');
-                          }}
-                        >
-                          <ElementIcon element={id} size={20} tone="outline" />
-                        </button>
-                        <span aria-hidden="true">{ELEMENTS[id].name}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="ds-campo">
-                  <span id="invocar-area-label">Área (opcional)</span>
-                  <Select value={selectedArea} onValueChange={setSelectedArea}>
-                    <SelectTrigger id="invocar-area" aria-labelledby="invocar-area-label" className="ds-campo-controle">
-                      <SelectValue placeholder="Selecione uma área" />
-                    </SelectTrigger>
-                    <SelectContent className="ds-menu">
-                      <SelectItem value="none">Sem categoria</SelectItem>
-                      {filteredAreas.map((area) => (
-                        <SelectItem key={area.id} value={area.id}>
-                          {area.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </>
-            )}
-            
-            <div className="ds-folha-pe invocation-pe">
-              <button type="button" onClick={() => setStep(1)} className="ds-botao" data-tipo="secundario">
-                Voltar
-              </button>
-              <button type="button" onClick={() => setStep(3)} disabled={aiBusy || !canProceed()} className="ds-botao" data-tipo="primario">
-                Continuar
-              </button>
-            </div>
-          </PassoInvocar>
-        )}
-
-        {/* Step 3: Details */}
-        {step === 3 && (
-          <PassoInvocar key="step3" direction={direction}>
-            <InvocationStepTitle description="Ajuste os detalhes. O item será salvo ao confirmar.">Revise sua invocação</InvocationStepTitle>
-            
-            {/* Effort Level (for tasks and habits) */}
-            {(entityType === 'ACTION' || entityType === 'HABIT') && (
-              <div className="ds-campo">
-                <span id="invocar-effort-label">Nível de esforço</span>
-                <div className="ds-cifras invocation-effort" role="group" aria-labelledby="invocar-effort-label">
-                  {[1, 2, 3, 4, 5].map((level) => (
-                    <button
-                      key={level}
-                      type="button"
-                      className="ds-cifra"
-                      aria-pressed={effortLevel === level}
-                      aria-label={`Esforço ${level}: ${EFFORT_LABELS[level].label}`}
-                      onClick={() => setEffortLevel(level)}
-                    >
-                      {level}
-                      <small>×{[1, 1.2, 1.5, 2, 2.8][level - 1]}</small>
-                    </button>
-                  ))}
-                </div>
-                <p className="ds-nota">
-                  {EFFORT_LABELS[effortLevel].label}: {EFFORT_LABELS[effortLevel].description}
-                </p>
-              </div>
-            )}
-            
-            {/* Time */}
-            {(entityType === 'ACTION' || entityType === 'HABIT') && (
-              <div className="ds-campo" data-sem-controle="">
-                <label htmlFor="invocar-time" className="invocation-label">Tempo estimado</label>
-                <div className="invocation-time">
-                  <input
-                    id="invocar-time"
-                    type="range"
-                    aria-valuetext={`${plannedTime} minutos`}
-                    value={plannedTime}
-                    onChange={event => setPlannedTime(Number(event.target.value))}
-                    min={5}
-                    max={120}
-                    step={5}
-                    className="invocation-time-range flex-1"
-                  />
-                  <span className="invocation-time-value">{plannedTime}min</span>
-                </div>
-              </div>
-            )}
-            
-            {/* Recurrence for Habits */}
-            {entityType === 'HABIT' && <RecurrenceEditor value={schedule} onChange={setSchedule} />}
-
-            {/* Due date for Quests and Projects */}
-            {(entityType === 'ACTION' || entityType === 'QUEST' || entityType === 'PROJECT') && (
-              <label className="ds-campo" htmlFor="invocar-due">
-                <span>{entityType === 'ACTION' ? 'Data planejada (opcional)' : 'Data limite (opcional)'}</span>
-                <input
-                  id="invocar-due"
-                  type="date"
-                  value={dueDate}
-                  onChange={(e) => setDueDate(e.target.value)}
-                />
-              </label>
-            )}
-            
-            {/* Reward for Quests and Projects */}
-            {(entityType === 'QUEST' || entityType === 'PROJECT') && (
-              <label className="ds-campo" htmlFor="invocar-reward">
-                <span>Recompensa (opcional)</span>
-                <input
-                  id="invocar-reward"
-                  placeholder="Ex: Um dia de descanso..."
-                  value={reward}
-                  onChange={(e) => setReward(e.target.value)}
-                />
-              </label>
-            )}
-            
-            {/* Summary */}
-            <section className="invocation-review" aria-labelledby="invocation-review-heading" data-element={entityType === 'DRAFT' ? undefined : selectedElement}>
-              <div className="ds-secao" data-nivel="2"><h3 id="invocation-review-heading">Sua invocação</h3></div>
-              {entityType !== 'DRAFT' && <><p className="invocation-review-name">{title.trim()}</p>{description.trim() && <p className="ds-nota whitespace-pre-wrap">{description.trim()}</p>}</>}
-              <dl>
-                <div className="ds-linha" data-densa>
-                  <dt>Tipo</dt>
-                  <dd>{entityType === 'ACTION' ? 'Ritual' : entityType === 'HABIT' ? 'Ciclo' : entityType === 'QUEST' ? 'Jornada' : entityType === 'PROJECT' ? 'Grande Obra' : 'Rascunho'}</dd>
-                </div>
-                {entityType === 'DRAFT' && (
-                  <>
-                    <div className="ds-linha" data-densa>
-                      <dt>Nome</dt>
-                      <dd data-bloco="">{title.trim()}</dd>
-                    </div>
-                    <div className="ds-linha" data-densa>
-                      <dt>Descrição</dt>
-                      <dd data-bloco="">{description.trim() || 'Sem descrição.'}</dd>
-                    </div>
-                  </>
-                )}
-                {entityType !== 'DRAFT' && (
-                  <>
-                    <div className="ds-linha" data-densa>
-                      <dt>Elemento</dt>
-                      <dd><ElementIcon element={selectedElement} size={16} /> {ELEMENTS[selectedElement].name}</dd>
-                    </div>
-                    <div className="ds-linha" data-densa>
-                      <dt>Pontos</dt>
-                      <dd data-ouro="">
-                        {entityType === 'ACTION'
-                          ? `+${(1 * [1, 1.2, 1.5, 2, 2.8][effortLevel - 1]).toFixed(1)}`
-                          : entityType === 'HABIT'
-                            ? `+${effortLevel * 5} por dia`
-                            : 'Agrega + bônus XP'}
-                      </dd>
-                    </div>
-                  </>
-                )}
-              </dl>
-              {entityType === 'DRAFT' && (
-                <p className="ds-nota">
-                  Nada foi salvo. Confirme em Invocar para salvar este rascunho ou volte para editar.
-                </p>
-              )}
-            </section>
-            
-            {creationError && <p role="alert" className="invocation-erro">{creationError}</p>}
-            <div className="ds-folha-pe invocation-pe">
-              <button type="button" onClick={() => setStep(2)} className="ds-botao" data-tipo="secundario">
-                Voltar
-              </button>
-              <button type="button" onClick={handleSubmit} disabled={!title.trim()} className="ds-botao" data-tipo="primario">
-                <ArcaneIcon name="invocar" size={18} />
-                Invocar
-              </button>
-            </div>
-          </PassoInvocar>
-        )}
-      </AnimatePresence>
+      <div className="invocar-pagina elemental-system invocation">
+        <h1 className="sr-only">Invocar</h1>
+        {showSuccess && createdEntity
+          ? <CreationResult type={entityType} title={createdEntity.title} elemento={isDraft ? null : selectedElement} />
+          : <FolhaDeCriacao tipo="invocar" modo="pagina" etapaInicial={etapaInicial} rotuloDosPassos="Etapas da invocação" etapas={etapas} elemento={isDraft ? null : selectedElement}
+              cabeca={{ nome: name || selectedType.name, meta: name ? selectedType.name : 'Criar ritual, ciclo ou trilha' }}
+              resumo={resumo} acaoFinal="Invocar" rotuloContinuar={passo => (passo === 0 ? `Continuar com ${selectedType.name}` : 'Continuar')}
+              onConcluir={handleSubmit} onCancelar={() => navigate('/santuario')}
+              erro={creationError ? <p role="alert" className="invocation-erro">{creationError}</p> : null} />}
       </div>
-      </div>
-      </CenaInvocar>
-
-      {/* Success Dialog */}
-      <Dialog open={showSuccess} onOpenChange={open => { if (!open) navigate('/santuario'); }}>
-        <DialogContent className="ds-folha elemental-system invocation-success" data-element={entityType === 'DRAFT' ? undefined : selectedElement} aria-describedby="invocation-success-description">
-          <DialogHeader>
-            <DialogTitle>
-              Invocação criada
-            </DialogTitle>
-          </DialogHeader>
-          {createdEntity && <CreationResult type={entityType} title={createdEntity.title} elemento={entityType === 'DRAFT' ? null : selectedElement} />}
-        </DialogContent>
-      </Dialog>
     </AppLayout>
   );
-};
+}
