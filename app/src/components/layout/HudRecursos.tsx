@@ -19,7 +19,12 @@ interface Conta {
   /** Arc of the gauge ring, 0..100. Streak has no ring. */
   readonly medida: number | null;
   readonly cor: string;
+  /** One short line shown on the card. */
   readonly dica: string;
+  /** The full rule, kept for the accessible name and the tooltip. */
+  readonly regra: string;
+  /** Filled segments of the mini bar, 0..SEGMENTOS. */
+  readonly segmentos: number;
 }
 
 const SIGILO_DA_CONTA: Record<RecursoId, ArcaneIconName> = {
@@ -27,6 +32,10 @@ const SIGILO_DA_CONTA: Record<RecursoId, ArcaneIconName> = {
 };
 const LIMITE_BAIXO = 20;
 const ROLAGEM_PARA_FECHAR = 24;
+const SEGMENTOS = 10;
+const DIAS_DA_ESCADA = 7;
+
+const segmentosDe = (medida: number) => Math.round((limitar(medida) / 100) * SEGMENTOS);
 
 const limitar = (valor: number) => Math.max(0, Math.min(100, valor));
 /** How much of the seal ring the travelling glint covers, in 0..1 of its length. */
@@ -103,10 +112,10 @@ export function HudRecursos() {
   }
 
   const contas: readonly Conta[] = [
-    { id: 'ofensiva', nome: 'Ofensiva', valor: ofensiva, estado: ofensiva > 0 ? 'ativo' : 'repouso', medida: null, cor: ACENTO.fogo, dica: ofensiva === 1 ? 'dia seguido' : 'dias seguidos' },
-    { id: 'vida', nome: 'Vida', valor: hp, estado: hp >= HP_MAXIMO ? 'cheio' : hp > HP_BASE ? 'normal' : 'base', medida: limitar(hp), cor: ACENTO.terra, dica: '+5 por ciclo hoje' },
-    { id: 'stamina', nome: 'Stamina', valor: stamina, estado: stamina >= 100 ? 'cheio' : estadoDeReserva(stamina), medida: limitar(stamina), cor: ACENTO.agua, dica: '+8 por ritual hoje; treinos gastam' },
-    { id: 'prana', nome: 'Prana', valor: prana, estado: estadoDeReserva(prana), medida: limitar(prana), cor: ACENTO.ar, dica: 'cresce com sua pontuação; treinos gastam' },
+    { id: 'ofensiva', nome: 'Ofensiva', valor: ofensiva, estado: ofensiva > 0 ? 'ativo' : 'repouso', medida: null, cor: ACENTO.fogo, dica: ofensiva === 1 ? 'dia seguido' : 'dias seguidos', regra: ofensiva === 1 ? 'dia seguido' : 'dias seguidos', segmentos: Math.min(ofensiva, DIAS_DA_ESCADA) },
+    { id: 'vida', nome: 'Vida', valor: hp, estado: hp >= HP_MAXIMO ? 'cheio' : hp > HP_BASE ? 'normal' : 'base', medida: limitar(hp), cor: ACENTO.terra, dica: '+5 por ciclo hoje', regra: '+5 por ciclo hoje', segmentos: segmentosDe(hp) },
+    { id: 'stamina', nome: 'Stamina', valor: stamina, estado: stamina >= 100 ? 'cheio' : estadoDeReserva(stamina), medida: limitar(stamina), cor: ACENTO.agua, dica: '+8 por ritual', regra: '+8 por ritual hoje; treinos gastam', segmentos: segmentosDe(stamina) },
+    { id: 'prana', nome: 'Prana', valor: prana, estado: estadoDeReserva(prana), medida: limitar(prana), cor: ACENTO.ar, dica: 'cresce com a pontuação', regra: 'cresce com sua pontuação; treinos gastam', segmentos: segmentosDe(prana) },
   ];
 
   const nomeAcessivel = `Nível ${nivel.level}, ${xpNoNivel} de ${nivel.xpToNextLevel} XP. Ofensiva ${ofensiva} ${ofensiva === 1 ? 'dia' : 'dias'}, vida ${hp} de 100, stamina ${stamina} de 100, prana ${prana} de 100. ${aberto ? 'Ocultar' : 'Mostrar'} detalhes`;
@@ -165,9 +174,13 @@ export function HudRecursos() {
       <div id="hud-bandeja" className="hud-bandeja ds-pane" data-aberto={aberto}>
         <div className="hud-bandeja-miolo">
           <div className="hud-bandeja-conteudo">
-            <p className="hud-bandeja-nivel">
-              Nível <Contagem valor={nivel.level} beat="settle" />, faltam <Contagem valor={faltam} beat="settle" /> XP
-            </p>
+            <div className="hud-heroi">
+              <span className="hud-heroi-selo" aria-hidden="true"><Contagem valor={nivel.level} beat="settle" /></span>
+              <div className="hud-heroi-texto">
+                <p className="hud-heroi-nivel">Nível <Contagem valor={nivel.level} beat="settle" /></p>
+                <p className="hud-heroi-apoio"><Contagem valor={faltam} beat="settle" /> XP para o nível {nivel.level + 1}</p>
+              </div>
+            </div>
             <div
               className="hud-bandeja-barra"
               role="progressbar"
@@ -175,16 +188,27 @@ export function HudRecursos() {
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={porcento}
+              aria-valuetext={`${porcento}%, faltam ${faltam} XP`}
             >
               <span style={{ inlineSize: `${porcento}%` }} />
             </div>
             <dl className="hud-grade">
               {contas.map((conta) => (
-                <div key={conta.id} className="hud-item" data-recurso={conta.id} data-estado={conta.estado} style={{ '--hud-cor': conta.cor } as CSSProperties}>
-                  <dt><ArcaneIcon name={SIGILO_DA_CONTA[conta.id]} size={20} />{conta.nome}</dt>
+                <div key={conta.id} className="hud-item ds-pane" data-recurso={conta.id} data-estado={conta.estado} style={{ '--hud-cor': conta.cor } as CSSProperties} title={`${conta.nome}: ${conta.regra}`} aria-label={`${conta.nome}: ${conta.valor}${conta.medida !== null ? ' de 100' : ''}, ${conta.regra}`}>
+                  <dt>
+                    <span className="ds-medalhao hud-item-selo" style={{ '--md-d': '48px', '--md-cor': conta.cor } as CSSProperties}>
+                      <ArcaneIcon name={SIGILO_DA_CONTA[conta.id]} size={30} ativo={conta.estado === 'ativo' || conta.estado === 'cheio'} />
+                    </span>
+                    <span className="hud-item-nome">{conta.nome}</span>
+                  </dt>
                   <dd>
-                    <Contagem valor={conta.valor} beat="settle" />
-                    {conta.medida !== null ? '/100' : ''}
+                    <span className="hud-item-valor">
+                      <Contagem valor={conta.valor} beat="settle" />
+                      {conta.medida !== null && <span className="hud-item-de">/100</span>}
+                    </span>
+                    <span className="hud-segmentos" aria-hidden="true" data-total={conta.medida === null ? DIAS_DA_ESCADA : SEGMENTOS}>
+                      {Array.from({ length: conta.medida === null ? DIAS_DA_ESCADA : SEGMENTOS }, (_, i) => <i key={i} data-cheio={i < conta.segmentos} />)}
+                    </span>
                     <small>{conta.dica}</small>
                   </dd>
                 </div>

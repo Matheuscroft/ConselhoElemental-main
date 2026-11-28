@@ -49,25 +49,27 @@ export const SIGILOS: Record<string, Sigilo> = {
   },
 
   // Recursos
+  // Chama facetada sobre uma escada de tres degraus: dias seguidos empilhados.
   ofensiva: {
-    traco: 'M12 3.5 18 14H6Z M6 16.5h12 M8 19h8 M10 21.5h4',
-    nucleo: 'M12 3.5 18 14H6Z',
-    ornamento: 'M5.5 6.5 7 8 M18.5 6.5 17 8 M2.5 12.5h.01 M21.5 12.5h.01 M12 1.5h.01',
+    traco: 'M12 2.5 16.8 8.5 17.6 12.4 14.6 14.6H9.4L6.4 12.4 7.2 8.5 10 10.6Z M12 7.4 14.4 11 13.2 13H10.8L9.6 11Z M7 17h10 M9 19.4h6 M10.8 21.8h2.4',
+    nucleo: 'M12 7.4 14.4 11 13.2 13H10.8L9.6 11Z',
+    ornamento: 'M4.5 6.5 6 8 M19.5 6.5 18 8 M2.5 13h.01 M21.5 13h.01 M12 1.2h.01',
   },
+  // Coracao facetado: dois arcos, ponta inferior e facetas que cortam o centro.
   vida: {
-    traco: 'M5 5h14l-7 15Z M8.2 10.5h7.6',
-    nucleo: 'M8.2 10.5h7.6L12 20Z',
-    ornamento: 'M3 3h2 M19 3h2 M12 22.4h.01 M3 7.5h.01 M21 7.5h.01',
+    traco: 'M12 20.5 4.2 12.3A5.2 5.2 0 0 1 12 6.3 5.2 5.2 0 0 1 19.8 12.3Z M8 9.8 12 12 16 9.8 M12 12v8.5',
+    nucleo: 'M5.6 13.6 12 11.8 18.4 13.6 12 20.5Z',
+    ornamento: 'M3 3h2 M19 3h2 M12 22.6h.01 M2.4 8h.01 M21.6 8h.01',
   },
-  // Gema em losango com raio fechado dentro: resistencia contida, legivel a 24px.
+  // Raio grande dentro de uma gema em losango: resistencia contida, legivel a 14px.
   stamina: {
-    traco: 'M12 3 20 12 12 21 4 12Z M13.5 6.8 8.6 13h3.4l-1.5 4.2 5-6.2H12Z',
-    nucleo: 'M13.5 6.8 8.6 13h3.4l-1.5 4.2 5-6.2H12Z',
+    traco: 'M12 2.5 20.5 12 12 21.5 3.5 12Z M13.6 5.8 8 12.9h3.6l-1.2 5.3 5.6-7.2h-3.6Z',
+    nucleo: 'M13.6 5.8 8 12.9h3.6l-1.2 5.3 5.6-7.2h-3.6Z',
     ornamento: 'M12 1.2h.01 M12 22.8h.01 M1.2 12h.01 M22.8 12h.01 M6.5 5.5h.01 M17.5 5.5h.01 M6.5 18.5h.01 M17.5 18.5h.01',
   },
-  // Taijitu: circulo com curva em S e dois pontos; o sopro vital em equilibrio.
+  // Taijitu: circulo com curva em S e dois aneis pequenos; o sopro vital em equilibrio.
   prana: {
-    traco: `${C8} M12 4a4 4 0 0 1 0 8 4 4 0 0 0 0 8 M12 8h.01 M12 16h.01`,
+    traco: `${C8} M12 4a4 4 0 0 1 0 8 4 4 0 0 0 0 8 M12 6.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 1 0 0-2.4Z M12 14.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 1 0 0-2.4Z`,
     nucleo: 'M12 4a8 8 0 0 0 0 16 4 4 0 0 1 0-8 4 4 0 0 0 0-8Z',
     ornamento: 'M12 2.4a9.6 9.6 0 1 0 0 19.2 9.6 9.6 0 1 0 0-19.2Z M1.6 12h.01 M22.4 12h.01',
   },
