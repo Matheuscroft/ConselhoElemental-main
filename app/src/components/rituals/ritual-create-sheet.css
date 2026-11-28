@@ -1,2 +1,11 @@
 /* "Novo ritual" now lives on the Creation Sheet (src/styles/elemental-criacao.css); this only holds what is the ritual's own. */
 .rc-so-nome { justify-self: start; min-block-size: 44px; padding: 0; font-size: var(--ds-text-small); }
+
+/* step two: the element card is the ruler; its arrows become brass medallions and "Sem elemento" the foot's link (the slider keeps its own file) */
+.cr-folha[data-tipo='ritual'] .es-controles button { border: 1px solid color-mix(in srgb, var(--mat-latao) 70%, #000); background: linear-gradient(180deg, color-mix(in srgb, var(--mat-latao) 85%, #fff), color-mix(in srgb, var(--mat-latao) 60%, #000)); color: rgb(var(--el-canvas)); box-shadow: var(--ds-rim), 0 3px 0 rgb(0 0 0 / 30%); }
+.cr-folha[data-tipo='ritual'] .es-controles button:active { background: color-mix(in srgb, var(--mat-latao) 60%, #000); color: rgb(var(--el-canvas)); box-shadow: none; }
+.cr-folha[data-tipo='ritual'] .es-controles button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+.cr-folha[data-tipo='ritual'] .es-limpar { color: rgb(var(--el-gold) / .8); font-size: var(--ds-text-micro); }
+@media (prefers-reduced-motion: reduce) {
+  .cr-folha[data-tipo='ritual'] .es-controles button { transition: none; }
+}

@@ -1,10 +1,10 @@
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { AnimatePresence, motion, useIsPresent } from 'framer-motion';
 import { ArcaneIcon, type ArcaneIconName } from '@/components/elemental/ArcaneIcon';
 import { SeloElemental } from '@/components/elemental/SeloElemental';
 import { useMotionPreference } from '@/components/motion/useMotionPreference';
 import { ELEMENTS } from '@/constants';
-import { beat } from '@/lib/motion/motion';
+import { beat, DURATION } from '@/lib/motion/motion';
 import { ACENTO, type ElementoId } from '@/lib/design/palette';
 import '@/styles/elemental-criacao.css';
 
@@ -51,6 +51,12 @@ export interface FolhaDeCriacaoProps {
   rotuloDosPassos?: string;
   /** The step it opens on (0 by default); a deep link or a test can open any step. */
   etapaInicial?: number;
+  /**
+   * The mature sheet (the new ritual): the head becomes the card the thing will be in the list (arch window with the seal,
+   * title, and the meta once the last step is reached), the gold action sends a ring of light once the sheet is complete,
+   * and creating seals the card before the sheet goes down. Off by default, so the other flows keep their head.
+   */
+  madura?: boolean;
 }
 
 /** One step: it slides in from the side you are going to (only a fade when motion is reduced) and cannot be touched while leaving. */
@@ -76,11 +82,16 @@ function EtapaAnimada({ chave, direcao, reduzido, aoTerminar, children }: { chav
  * gold action. It owns only which step you are on; the values belong to whoever renders it, so the command that creates
  * the thing is untouched. The element's colour washes every step; with no element the wash is the four-colour ring.
  */
-export function FolhaDeCriacao({ tipo, modo = 'folha', etapas, elemento: elementoDaFolha, cabeca, resumo, acaoFinal, rotuloContinuar, aoAvancar, onConcluir, onCancelar, erro, rotuloDosPassos = 'Passos da criação', etapaInicial = 0 }: FolhaDeCriacaoProps) {
+export function FolhaDeCriacao({ tipo, modo = 'folha', etapas, elemento: elementoDaFolha, cabeca, resumo, acaoFinal, rotuloContinuar, aoAvancar, onConcluir, onCancelar, erro, rotuloDosPassos = 'Passos da criação', etapaInicial = 0, madura = false }: FolhaDeCriacaoProps) {
   const [passo, setPasso] = useState(Math.min(Math.max(etapaInicial, 0), etapas.length - 1));
   const [direcao, setDirecao] = useState<1 | -1>(1);
   const reduzido = useMotionPreference();
   const perguntaRef = useRef<HTMLHeadingElement>(null);
+  const [selando, setSelando] = useState(false);
+  const selo = useRef<number | undefined>(undefined);
+  // the seal timer never outlives the sheet, and a creation that fails (the caller shows an error) releases the card
+  useEffect(() => () => window.clearTimeout(selo.current), []);
+  const selado = selando && !erro;
   const etapa = etapas[passo];
   const ultimo = passo === etapas.length - 1;
   const elemento = etapa.elemento !== undefined ? etapa.elemento : elementoDaFolha;
@@ -91,25 +102,47 @@ export function FolhaDeCriacao({ tipo, modo = 'folha', etapas, elemento: element
 
   const estilo = { '--cr-n': etapas.length, '--cr-prog': etapas.length > 1 ? passo / (etapas.length - 1) : 0, ...(elemento ? { '--cr-cor': ACENTO[elemento] } : {}) } as CSSProperties;
   const kicker = [KICKERS[tipo], elemento ? ELEMENTS[elemento].name : ''].filter(Boolean).join(' · ');
+  /** Creating: on the mature sheet the card is sealed for one settle beat (still when motion is reduced), then the caller creates. */
+  const concluir = () => {
+    if (!madura || reduzido) { onConcluir(); return; }
+    if (selado) return;
+    setSelando(true);
+    selo.current = window.setTimeout(onConcluir, DURATION.settle);
+  };
   const rodape = typeof etapa.rodape === 'function' ? etapa.rodape({ ir }) : etapa.rodape;
 
   return (
-    <form className="cr-folha" data-tipo={tipo} data-modo={modo} data-elemento={elemento ?? undefined} data-passo={passo} data-heroi={passo === 0 || undefined} style={estilo}
-      onSubmit={(evento) => { evento.preventDefault(); if (!etapa.pronta) return; if (ultimo) onConcluir(); else avancar(); }}>
+    <form className="cr-folha" data-tipo={tipo} data-modo={modo} data-elemento={elemento ?? undefined} data-passo={passo} data-heroi={(passo === 0 && !madura) || undefined} data-madura={madura || undefined} style={estilo}
+      onSubmit={(evento) => { evento.preventDefault(); if (!etapa.pronta) return; if (ultimo) concluir(); else avancar(); }}>
       <span className="cr-wash" aria-hidden="true" />
       <span className="cr-borda" aria-hidden="true" />
       <span className="cr-alca" aria-hidden="true" />
 
-      <header className="cr-cabeca">
-        {elemento
-          ? <span key={elemento} className="cr-selo"><SeloElemental element={elemento} diametro={passo === 0 ? 88 : 52} ativo decorativo /></span>
-          : <span className="cr-selo-neutro" aria-hidden="true"><ArcaneIcon name={ICONES[tipo]} size={26} /></span>}
-        <div>
-          <small className="cr-kicker">{kicker}</small>
-          <strong className="cr-nome">{cabeca.nome}</strong>
-          {cabeca.meta ? <p className="cr-meta">{cabeca.meta}</p> : null}
-        </div>
-      </header>
+      {madura ? (
+        <header className="cr-cabeca cr-previa" data-selando={selado || undefined}>
+          <span className="cr-janela" aria-hidden="true">
+            {elemento
+              ? <span key={elemento} className="cr-selo"><SeloElemental element={elemento} diametro={40} ativo decorativo /></span>
+              : <span className="cr-selo-neutro"><ArcaneIcon name={ICONES[tipo]} size={22} /></span>}
+          </span>
+          <div>
+            <small className="cr-kicker">{kicker}</small>
+            <strong className="cr-nome">{cabeca.nome}</strong>
+            {cabeca.meta && ultimo ? <p className="cr-meta">{cabeca.meta}</p> : null}
+          </div>
+        </header>
+      ) : (
+        <header className="cr-cabeca">
+          {elemento
+            ? <span key={elemento} className="cr-selo"><SeloElemental element={elemento} diametro={passo === 0 ? 88 : 52} ativo decorativo /></span>
+            : <span className="cr-selo-neutro" aria-hidden="true"><ArcaneIcon name={ICONES[tipo]} size={26} /></span>}
+          <div>
+            <small className="cr-kicker">{kicker}</small>
+            <strong className="cr-nome">{cabeca.nome}</strong>
+            {cabeca.meta ? <p className="cr-meta">{cabeca.meta}</p> : null}
+          </div>
+        </header>
+      )}
       <hr className="ds-filete" />
 
       <ol className="cr-passos" aria-label={rotuloDosPassos}>
@@ -140,7 +173,14 @@ export function FolhaDeCriacao({ tipo, modo = 'folha', etapas, elemento: element
         <div className="cr-resumo" aria-live="polite">{rodape ?? (ultimo ? resumo : '')}</div>
         <div className="cr-botoes">
           <button type="button" className="ds-botao" data-tipo="secundario" onClick={passo === 0 ? onCancelar : () => ir(passo - 1)}>{passo === 0 ? 'Cancelar' : 'Voltar'}</button>
-          <button type="submit" className="ds-botao" data-tipo="primario" disabled={!etapa.pronta}>{ultimo ? acaoFinal : rotuloContinuar?.(passo) ?? 'Continuar'}</button>
+          {madura ? (
+            <span className="cr-primario">
+              <button type="submit" className="ds-botao" data-tipo="primario" disabled={!etapa.pronta || selado}>{ultimo ? acaoFinal : rotuloContinuar?.(passo) ?? 'Continuar'}</button>
+              {ultimo && etapa.pronta ? <span className="cr-anel" aria-hidden="true" /> : null}
+            </span>
+          ) : (
+            <button type="submit" className="ds-botao" data-tipo="primario" disabled={!etapa.pronta}>{ultimo ? acaoFinal : rotuloContinuar?.(passo) ?? 'Continuar'}</button>
+          )}
         </div>
       </footer>
     </form>

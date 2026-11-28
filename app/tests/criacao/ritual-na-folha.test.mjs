@@ -104,3 +104,72 @@ test('a folha do ritual não traz vidro, tamanho de fonte nem duração escritos
   }
   assert.match(cssSheet, /font-size: var\(--ds-text-small\)/);
 });
+
+// ---- lote R5: o Novo ritual maduro (a mesma Folha, só a cabeça, as cartas e o valor mudam) ----
+const { CartoesDeValor } = loadComponent('src/components/criacao/CartoesDeValor.tsx');
+const { ReguaDeTempo } = loadComponent('src/components/criacao/ReguaDeTempo.tsx');
+const { LequeDeCartas } = loadComponent('src/components/criacao/LequeDeCartas.tsx');
+const { FolhaDeCriacao } = loadComponent('src/components/criacao/FolhaDeCriacao.tsx');
+const cssFolha = semComentarios(ler('src/styles/elemental-criacao.css'));
+
+test('a cabeça do ritual é a carta: janela em arco com o selo, título e a meta só na última etapa', () => {
+  const html = render({ name: 'Organizar a mesa' });
+  assert.match(html, /class="cr-folha"[^>]*data-madura="true"/);
+  assert.match(html, /<header class="cr-cabeca cr-previa">/);
+  assert.match(html, /class="cr-janela"/);
+  assert.doesNotMatch(html, /data-heroi=/, 'a prévia tem 72 px nas três etapas, sem a cabeça gigante');
+  assert.doesNotMatch(html, /class="cr-meta"/, 'a meta (tempo e pontos) só chega na etapa 3');
+  const etapas = [0, 1, 2].map((i) => ({ id: `e${i}`, rotulo: `E${i}`, pergunta: 'P?', pronta: true, conteudo: null }));
+  const ultima = renderToStaticMarkup(React.createElement(FolhaDeCriacao, { tipo: 'ritual', madura: true, etapaInicial: 2, etapas, elemento: 'agua', cabeca: { nome: 'X', meta: 'Médio · 15 min · +3 pts' }, resumo: 'X', acaoFinal: 'Criar ritual', onConcluir: noop, onCancelar: noop }));
+  assert.match(ultima, /<p class="cr-meta">Médio · 15 min · \+3 pts<\/p>/);
+  assert.match(ultima, /class="cr-anel"/, 'completa, o anel de luz sai do botão');
+  assert.equal((ultima.match(/data-tipo="primario"/g) ?? []).length, 1);
+  assert.doesNotMatch(renderToStaticMarkup(React.createElement(FolhaDeCriacao, { tipo: 'ciclo', etapaInicial: 2, etapas, elemento: null, cabeca: { nome: 'X' }, resumo: 'X', acaoFinal: 'Ok', onConcluir: noop, onCancelar: noop })), /cr-previa|cr-primario|data-madura/, 'os outros fluxos não mudam');
+});
+
+test('as sugestões são um leque de cartas e entregam o mesmo valor; a etapa 1 segue com um só primário', () => {
+  const html = render();
+  assert.match(html, /class="cr-leque"/);
+  assert.equal((html.match(/data-tipo="primario"/g) ?? []).length, 1);
+  const toques = [];
+  const el = LequeDeCartas({ titulo: 'T', cartas: folha.SUGESTOES_DE_RITUAL.map((s) => ({ chave: s.texto, texto: s.texto, elemento: s.elemento, valor: s })), ativa: 'Organizar a mesa', onEscolher: (v) => toques.push(v.texto) });
+  const botoes = el.props.children[1].props.children;
+  assert.equal(botoes.length, 5);
+  botoes.forEach((b) => b.props.onClick());
+  assert.deepEqual(toques, folha.SUGESTOES_DE_RITUAL.map((s) => s.texto));
+  assert.equal(botoes[4].props['aria-pressed'], true);
+  assert.match(cssFolha, /\.cr-leque/);
+  assert.match(cssFolha, /inline-size: 96px; block-size: 128px/);
+});
+
+test('esforço em runas e tempo com leitura gravam exatamente os mesmos valores de antes', () => {
+  const pontos = []; const minutos = [];
+  const opcoes = ESFORCOS.map((e) => ({ valor: e.pontos, nome: e.nome, dica: e.dica }));
+  const runas = CartoesDeValor({ opcoes, valor: 3, onChange: (v) => pontos.push(v), rotulo: 'Esforço', variante: 'runas' });
+  const html = renderToStaticMarkup(runas);
+  assert.equal((html.match(/class="cr-runas"/g) ?? []).length, 3);
+  assert.equal((html.match(/data-aceso="true"/g) ?? []).length, 6, '1 + 2 + 3 losangos acesos');
+  ['+1 pts', '+3 pts', '+5 pts'].forEach((t) => assert.match(html, new RegExp(t.replace('+', '\\+'))));
+  runas.props.children.forEach((b) => b.props.onClick());
+  assert.deepEqual(pontos, [1, 3, 5]);
+  const nos = DURACOES.map((d) => (d === 0 ? { valor: d, rotulo: 'Sem', nome: 'Sem tempo' } : { valor: d, rotulo: `${d} min` }));
+  const regua = ReguaDeTempo({ nos, valor: 15, onChange: (v) => minutos.push(v), rotulo: 'Tempo', leitura: true });
+  assert.match(renderToStaticMarkup(regua), /class="cr-regua-leitura"[^>]*>15 min</);
+  regua.props.children[1].props.children.forEach((b) => b.props.onClick());
+  assert.deepEqual(minutos, [0, 5, 15, 30, 60]);
+  // a Invocação e o Ciclo seguem com as chamas e a régua simples
+  assert.match(renderToStaticMarkup(CartoesDeValor({ opcoes, valor: 1, onChange: noop, rotulo: 'E' })), /class="cr-chama"/);
+  assert.doesNotMatch(renderToStaticMarkup(ReguaDeTempo({ nos, valor: 0, onChange: noop, rotulo: 'T' })), /cr-regua-leitura/);
+});
+
+test('o selar da confirmação só usa os batimentos: nada de blur, fonte ou duração escritos à mão, e o movimento reduzido apaga', () => {
+  for (const arquivo of ['LequeDeCartas', 'FolhaDeCriacao', 'CartoesDeValor', 'ReguaDeTempo']) {
+    const fonte = semComentarios(ler(`src/components/criacao/${arquivo}.tsx`));
+    assert.doesNotMatch(fonte, /backdropFilter|backdrop-filter|fontSize|font-size|\bduration:\s*\d|setTimeout\([^)]*,\s*\d/, arquivo);
+  }
+  assert.match(ler('src/components/criacao/FolhaDeCriacao.tsx'), /setTimeout\(onConcluir, DURATION\.settle\)/);
+  assert.match(ler('src/components/criacao/FolhaDeCriacao.tsx'), /if \(!madura \|\| reduzido\) \{ onConcluir\(\); return; \}/);
+  const reduzido = cssFolha.slice(cssFolha.indexOf('@media (prefers-reduced-motion: reduce)'));
+  for (const classe of ['.cr-anel', '.cr-previa[data-selando]', '.cr-cartas-secao .cr-leque .cr-carta']) assert.ok(reduzido.includes(classe), `${classe} em movimento reduzido`);
+  assert.doesNotMatch(cssFolha, /infinite/);
+});

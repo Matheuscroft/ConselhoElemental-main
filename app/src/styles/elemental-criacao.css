@@ -147,6 +147,46 @@
 .cr-folha[data-heroi] .cr-nome { font-size: var(--ds-text-title); -webkit-line-clamp: 2; }
 .cr-folha[data-heroi] .cr-meta { white-space: normal; }
 
+/* ---------- the mature sheet (data-madura): the head is the card, the fan of suggestions, runes, the ruler's reading, the ring ---------- */
+/* the card the ritual will be in the list: arch window with the seal, title, meta; the veil comes from the left in the element's colour */
+.cr-folha[data-madura] .cr-cabeca.cr-previa { position: relative; gap: 12px; min-block-size: 72px; margin: 10px 64px 0 18px; padding: 6px 12px 6px 8px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--mat-latao) 60%, var(--cr-acento) 40%); background: linear-gradient(90deg, color-mix(in srgb, var(--cr-acento) 18%, transparent), transparent 72%), var(--ds-surface-sunken); box-shadow: var(--ds-rim); }
+.cr-janela { flex: none; display: grid; place-items: center; inline-size: 48px; block-size: 60px; border-radius: 50% 50% 12px 12px; border: 1px solid color-mix(in srgb, var(--mat-latao) 60%, var(--cr-acento) 40%); background: linear-gradient(180deg, color-mix(in srgb, var(--cr-acento) 30%, transparent), color-mix(in srgb, var(--cr-acento) 6%, transparent)); transition: border-color var(--ds-duration-conjure) var(--ds-ease); }
+.cr-previa .cr-selo, .cr-previa .cr-selo-neutro { inline-size: 40px; block-size: 40px; }
+.cr-previa .cr-nome { -webkit-line-clamp: 2; }
+.cr-previa:has(.cr-meta) .cr-nome { -webkit-line-clamp: 1; }
+.cr-previa .cr-meta { animation: cr-item var(--ds-duration-settle) var(--ds-ease-conjure) both; }
+.cr-previa::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; border: 2px solid color-mix(in srgb, var(--mat-latao) 70%, #fff); opacity: 0; pointer-events: none; }
+.cr-previa[data-selando] { animation: cr-sela var(--ds-duration-settle) var(--ds-ease-conjure) both; }
+.cr-previa[data-selando]::after { animation: cr-acende var(--ds-duration-settle) var(--ds-ease) both; }
+@keyframes cr-sela { from { transform: none; } to { transform: translateY(-8px) scale(1.03); } }
+@keyframes cr-acende { from { opacity: 0; } to { opacity: 1; } }
+
+/* step one: the hand of 96 x 128 spell cards, fanned, scrolling sideways; the chosen one rises and takes a brass frame */
+.cr-leque { display: flex; padding: 24px 36px 30px; margin-inline: -18px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; }
+.cr-leque::-webkit-scrollbar { display: none; }
+.cr-cartas-secao .cr-leque .cr-carta { --rot: 0deg; --lift: 0px; position: relative; flex: none; display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center; align-items: start; gap: 6px; inline-size: 96px; block-size: 128px; min-block-size: 0; margin-inline: -4px; padding: 10px 8px 8px; text-align: center; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--mat-latao) 45%, var(--carta-cor) 55%); background: linear-gradient(180deg, color-mix(in srgb, var(--carta-cor) 24%, var(--carta-tinta, var(--ds-surface-sunken))), var(--carta-tinta, var(--ds-surface-sunken))); box-shadow: 0 8px 14px -8px rgb(0 0 0 / 70%), var(--ds-rim); transform: translateY(var(--lift)) rotate(var(--rot)); transform-origin: 50% 120%; scroll-snap-align: center; animation: cr-abre var(--ds-duration-settle) var(--ds-ease-conjure) calc(var(--i, 0) * var(--ds-stagger)) backwards; transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), border-color var(--ds-duration-feedback) var(--ds-ease), box-shadow var(--ds-duration-feedback) var(--ds-ease); }
+.cr-cartas-secao .cr-leque .cr-carta[data-ativa] { z-index: 2; border-color: var(--mat-latao); font-weight: inherit; color: rgb(var(--el-text)); background: linear-gradient(180deg, color-mix(in srgb, var(--carta-cor) 24%, var(--carta-tinta, var(--ds-surface-sunken))), var(--carta-tinta, var(--ds-surface-sunken))); box-shadow: 0 0 0 1px var(--mat-latao), 0 14px 20px -10px color-mix(in srgb, var(--carta-cor) 60%, transparent), var(--ds-rim); transform: translateY(-12px) rotate(var(--rot)); }
+.cr-cartas-secao .cr-leque .cr-carta:active { transform: translateY(-4px) rotate(var(--rot)); box-shadow: 0 8px 14px -8px rgb(0 0 0 / 70%); }
+.cr-carta-texto { font-size: var(--ds-text-micro); line-height: 1.3; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+@keyframes cr-abre { from { opacity: 0; transform: translateY(0) rotate(0deg); } }
+
+/* step three: weight runes (one to three lit diamonds) and the ruler that names the chosen time */
+.cr-valor[data-runa] { gap: 4px; }
+.cr-runas { display: flex; gap: 8px; align-items: center; block-size: 18px; }
+.cr-runas > i { inline-size: 9px; block-size: 9px; box-sizing: border-box; border: 1.5px solid color-mix(in srgb, var(--mat-latao) 55%, transparent); transform: rotate(45deg); transition: background var(--ds-duration-feedback) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease), box-shadow var(--ds-duration-feedback) var(--ds-ease); }
+.cr-runas > i[data-aceso] { background: var(--mat-latao); border-color: var(--mat-latao); }
+.cr-valor[data-runa][aria-pressed='true'] .cr-runas > i[data-aceso] { background: var(--cr-acento); border-color: var(--cr-acento); box-shadow: 0 0 8px color-mix(in srgb, var(--cr-acento) 60%, transparent); }
+.cr-regua-bloco { display: grid; gap: 4px; }
+.cr-regua-leitura { margin: 0; inline-size: calc(100% / var(--cr-n-regua, 5)); text-align: center; white-space: nowrap; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; line-height: 1.3; color: var(--cr-acento); transform: translateX(calc(var(--cr-i, 0) * 100%)); transition: transform var(--ds-duration-settle) var(--ds-ease-conjure); }
+.cr-regua-bloco .cr-regua > button[aria-pressed='true'] > i { inline-size: 20px; block-size: 20px; margin-block: -3px; border-radius: 50%; transform: none; border: 2px solid var(--mat-latao); background: var(--cr-acento); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cr-acento) 28%, transparent), 0 0 12px color-mix(in srgb, var(--cr-acento) 55%, transparent); }
+.cr-regua-bloco .cr-regua > button[aria-pressed='true'] > span { opacity: 0; }
+
+/* the foot: when the sheet is complete one ring of light leaves the gold action, once */
+.cr-primario { position: relative; display: grid; }
+.cr-primario > .ds-botao { inline-size: 100%; }
+.cr-anel { position: absolute; inset: 0; border-radius: 12px; border: 2px solid rgb(var(--el-gold)); pointer-events: none; opacity: 0; animation: cr-anel var(--ds-duration-conjure) var(--ds-ease) both; }
+@keyframes cr-anel { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.08, 1.45); } }
+
 @media (min-width: 768px) {
   .cr-palco { padding-inline: 24px; }
   .cr-pe { padding-inline: 24px; }
@@ -155,7 +195,10 @@
 @media (prefers-reduced-motion: reduce) {
   .cr-dialogo[data-state='open'] { animation-name: cr-aparece; }
   .cr-dialogo[data-state='closed'] { animation-name: cr-some; }
-  .cr-selo, .cr-wash::after, .cr-cartas-secao .cr-carta, .cr-escolhas > button { animation: none; }
-  .cr-folha, .cr-wash::before, .cr-wash::after, .cr-passos::after, .cr-passos button, .cr-passos button > i, .cr-campo input, .cr-carta, .cr-escolhas > button, .cr-semana > i, .cr-chama > i, .cr-personalizar svg, .cr-regua > button, .cr-regua > button > i { transition: none; }
+  .cr-selo, .cr-wash::after, .cr-cartas-secao .cr-carta, .cr-escolhas > button, .cr-cartas-secao .cr-leque .cr-carta, .cr-previa .cr-meta, .cr-previa[data-selando], .cr-previa[data-selando]::after, .cr-anel { animation: none; }
+  .cr-previa[data-selando]::after { opacity: 1; }
+  .cr-anel { display: none; }
+  .cr-folha, .cr-wash::before, .cr-wash::after, .cr-passos::after, .cr-passos button, .cr-passos button > i, .cr-campo input, .cr-carta, .cr-escolhas > button, .cr-semana > i, .cr-chama > i, .cr-personalizar svg, .cr-regua > button, .cr-regua > button > i, .cr-janela, .cr-cartas-secao .cr-leque .cr-carta, .cr-runas > i, .cr-regua-leitura { transition: none; }
   .cr-escolhas > button[aria-pressed='true'], .cr-escolhas > button:active, .cr-carta:active, .cr-regua > button:active > i { transform: none; }
+  .cr-cartas-secao .cr-leque .cr-carta:active { transform: translateY(var(--lift)) rotate(var(--rot)); }
 }
