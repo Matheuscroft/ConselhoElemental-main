@@ -5,6 +5,7 @@ import { recordedHistorySeries } from '@/components/grimorio/recorded-history-se
 import { useLiveDate } from '@/components/temporal/celestial/useLiveDate';
 import { ArcaneIcon, ElementIcon } from '@/components/elemental/ArcaneIcon';
 import { ElementReading, RecordedDaysTable } from '@/components/astrolabio/AstrolabioReadings';
+import { ArcoRitmoAstrolabio } from '@/components/astrolabio/ArcoRitmoAstrolabio';
 import { CenaAstrolabio } from '@/components/astrolabio/CenaAstrolabio';
 import { NumeroAstrolabio } from '@/components/astrolabio/NumeroAstrolabio';
 import { RodaAstrolabio } from '@/components/astrolabio/RodaAstrolabio';
@@ -15,7 +16,7 @@ import { useAppStore } from '@/stores/appStore';
 import { ELEMENTS, type ElementId } from '@/constants';
 import { ACENTO } from '@/lib/design/palette';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, PieChart, Pie } from 'recharts';
+import { Tooltip, ResponsiveContainer, Cell, PieChart, Pie } from 'recharts';
 import '@/styles/elemental-design-system.css';
 import '@/components/astrolabio/astrolabio.css';
 import '@/components/astrolabio/astrolabio-uau.css';
@@ -75,19 +76,12 @@ function AstrolabioWorkspace() {
       <TabsContent value="evolution">
         <section className="astrolabe-panel ds-pane" aria-labelledby="astrolabe-evolution-title">
           <div className="astrolabe-panel-heading"><div><h2 id="astrolabe-evolution-title">Seu ritmo ao longo dos dias</h2><p>Pontuação registrada por dia</p></div>
-            <div className="astrolabe-period" role="group" aria-label="Período da evolução">{(['week', 'month', 'year'] as const).map(range => <button key={range} type="button" aria-pressed={timeRange === range} onClick={() => setTimeRange(range)}>{range === 'week' ? '7 dias' : range === 'month' ? '30 dias' : '365 dias'}</button>)}</div>
+            <div className="ds-segmento" role="group" aria-label="Período da evolução">{(['week', 'month', 'year'] as const).map(range => <button key={range} type="button" aria-pressed={timeRange === range} onClick={() => setTimeRange(range)}>{range === 'week' ? '7 dias' : range === 'month' ? '30 dias' : '365 dias'}</button>)}</div>
           </div>
           <p className="astrolabe-period-caption" aria-live="polite">{new Date(historyData[0].stamp).toLocaleDateString('pt-BR')} a {new Date(historyData[historyData.length - 1].stamp).toLocaleDateString('pt-BR')} · {series.recordedCount} registros com pontuação</p>
           {series.recordedCount > 0 ? <>
-            <div className="astrolabe-chart" role="img" aria-label="Gráfico de pontuação diária. Valores completos na tabela a seguir.">
-              <ResponsiveContainer width="100%" height="100%"><LineChart data={historyData} margin={{ left: -20, right: 16, top: 16, bottom: 8 }}>
-                <CartesianGrid strokeDasharray="3 6" stroke="rgb(var(--el-muted) / .12)" vertical={false} />
-                <XAxis dataKey="date" tick={{ fill: 'rgb(var(--el-muted))', fontSize: 12 }} stroke="rgb(var(--el-muted) / .3)" minTickGap={28} />
-                <YAxis tick={{ fill: 'rgb(var(--el-muted))', fontSize: 12 }} stroke="rgb(var(--el-muted) / .3)" />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Line type="linear" name="Pontos registrados" dataKey="points" stroke="rgb(var(--el-gold))" strokeWidth={2.5} dot={false} activeDot={{ r: 5 }} isAnimationActive={false} />
-              </LineChart></ResponsiveContainer>
-            </div><RecordedDaysTable days={historyData} />
+            <ArcoRitmoAstrolabio key={`${timeRange}:${historyData[0].stamp}`} dias={historyData} />
+            <RecordedDaysTable days={historyData} />
           </> : <VazioAstrolabio className="astrolabe-empty" titulo="Seu ritmo ainda vai aparecer aqui"><p>Não há pontuações com data registrada neste período. Consulte outro intervalo ou acompanhe suas atividades.</p><Link to="/rituais" className="elemental-action elemental-action-secondary">Ver meus Rituais</Link></VazioAstrolabio>}
           <p className="astrolabe-note">O período filtra apenas esta evolução. O gráfico usa os registros disponíveis; não reconstrói pontuações antigas ausentes.</p>
         </section>

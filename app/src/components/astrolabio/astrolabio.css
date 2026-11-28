@@ -24,11 +24,10 @@
 .astrolabe-panel { padding: 24px; border: 1px solid rgb(var(--el-muted) / .22); border-radius: 24px; background: rgb(var(--el-surface) / .65); }
 .astrolabe-panel-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; }
 .astrolabe-panel-heading p { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); margin-top: 6px; }
-.astrolabe-period { display: flex; gap: 4px; padding: 4px; border: 1px solid rgb(var(--el-muted) / .2); border-radius: 13px; }
-.astrolabe-period button { min-height: 44px; padding: 8px 14px; border-radius: 9px; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
-.astrolabe-period button[aria-pressed="true"] { background: rgb(var(--el-gold) / .16); color: rgb(var(--el-gold)); box-shadow: inset 0 -2px rgb(var(--el-gold)); }
+.ds-segmento { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--mat-latao); border-radius: 10px; outline: 1px solid rgb(var(--el-gold) / .15); outline-offset: 2px; }
+.ds-segmento button { min-height: 44px; padding: 8px 14px; border-radius: 6px; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
+.ds-segmento button[aria-pressed="true"] { background: rgb(var(--el-gold) / .16); color: rgb(var(--el-gold)); box-shadow: inset 0 -2px rgb(var(--el-gold)); }
 .astrolabe-period-caption { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); margin-top: 18px; line-height: 1.6; }
-.astrolabe-chart { height: 280px; margin-top: 16px; width: 100%; min-width: 0; }
 .astrolabe-note { font-size: var(--ds-text-small); line-height: 1.7; color: rgb(var(--el-muted)); margin-top: 12px; max-width: 76ch; }
 .astrolabe-empty { display: grid; justify-items: center; gap: 14px; text-align: center; padding: 40px 0; }
 .astrolabe-empty > svg { color: rgb(var(--el-gold)); }
@@ -92,8 +91,8 @@
   .astrolabe-overview dl > div { padding: 18px 14px; }
   .astrolabe-element-art { width: 64px; flex-basis: 64px; }
   .astrolabe-element summary { gap: 10px; }
-  .astrolabe-period { width: 100%; }
-  .astrolabe-period button { flex: 1; padding-inline: 8px; }
+  .ds-segmento { width: 100%; }
+  .ds-segmento button { flex: 1; padding-inline: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .astrolabe-workspace * { animation: none !important; transition-duration: 0ms !important; } }
 

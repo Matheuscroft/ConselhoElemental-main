@@ -227,14 +227,14 @@
 
 /* ---------- Panels ---------- */
 .ast-cena .astrolabe-panel { padding: 24px; border: var(--ds-edge); border-radius: var(--ds-raio-runa); background: var(--ds-surface-raised); box-shadow: var(--ds-rim), var(--ds-lift-near); }
-.ast-cena .astrolabe-period {
+.ast-cena .ds-segmento {
   position: relative;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
   border-radius: var(--ds-raio-runa);
 }
-.ast-cena .astrolabe-period::before {
+.ast-cena .ds-segmento::before {
   content: '';
   position: absolute;
   inset: 4px auto 4px 4px;
@@ -244,13 +244,10 @@
   box-shadow: inset 0 -2px rgb(var(--el-gold));
   transition: translate var(--ds-duration-settle) var(--ds-ease-conjure);
 }
-.ast-cena .astrolabe-period:has(> :nth-child(2)[aria-pressed="true"])::before { translate: calc(100% + 4px) 0; }
-.ast-cena .astrolabe-period:has(> :nth-child(3)[aria-pressed="true"])::before { translate: calc(200% + 8px) 0; }
-.ast-cena .astrolabe-period button { position: relative; border-radius: var(--ds-raio-controle); transition: color var(--ds-duration-feedback) var(--ds-ease); }
-.ast-cena .astrolabe-period button[aria-pressed="true"] { background: transparent; box-shadow: none; }
-/* The line is drawn from the left, as if the days were being walked. */
-.ast-cena .astrolabe-chart { animation: ast-revelar calc(var(--ds-duration-conjure) * 1.5) var(--ds-ease) backwards; }
-@keyframes ast-revelar { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.ast-cena .ds-segmento:has(> :nth-child(2)[aria-pressed="true"])::before { translate: calc(100% + 4px) 0; }
+.ast-cena .ds-segmento:has(> :nth-child(3)[aria-pressed="true"])::before { translate: calc(200% + 8px) 0; }
+.ast-cena .ds-segmento button { position: relative; border-radius: var(--ds-raio-controle); transition: color var(--ds-duration-feedback) var(--ds-ease); }
+.ast-cena .ds-segmento button[aria-pressed="true"] { background: transparent; box-shadow: none; }
 .ast-cena .astrolabe-table-scroll, .ast-cena .astrolabe-records { border-radius: var(--ds-raio-controle); }
 .ast-cena .astrolabe-donut { filter: drop-shadow(0 0 16px color-mix(in srgb, var(--semana-aura) 26%, transparent)); animation: ast-desvelar var(--ds-duration-conjure) var(--ds-ease-conjure) backwards; }
 .ast-cena .astrolabe-legend > div { animation: ast-subir var(--ds-duration-settle) var(--ds-ease) backwards; }
@@ -352,7 +349,7 @@
 @media (prefers-reduced-motion: reduce) {
   .ast-luz, .ast-resumo-luz, .ast-roda { translate: none; }
   .ast-cena *, .ast-cena *::before, .ast-cena *::after { animation: none !important; }
-  .ast-painel::before, .ast-painel::after, .ast-cena .astrolabe-tabs [role="tablist"]::before, .ast-cena .astrolabe-period::before,
+  .ast-painel::before, .ast-painel::after, .ast-cena .astrolabe-tabs [role="tablist"]::before, .ast-cena .ds-segmento::before,
   .ast-cena .astrolabe-tabs [role="tab"], .ast-cena .astrolabe-element, .ast-cena .astrolabe-element::before,
   .ast-cena .astrolabe-element summary, .ast-cena .astrolabe-element summary > svg,
   .ast-cena .astrolabe-heading > a, .ast-cena .astrolabe-completions > a { transition: none; }
