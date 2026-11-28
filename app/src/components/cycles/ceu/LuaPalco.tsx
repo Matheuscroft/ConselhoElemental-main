@@ -1,5 +1,6 @@
-import { lazy, Suspense, type CSSProperties } from 'react';
+import { lazy, Suspense, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { RefreshCw } from 'lucide-react';
+import { GlifoCeu } from '@/components/elemental/GlifoCeu';
 import { Contagem } from '@/components/motion/Contagem';
 import { MoonDisc } from '@/components/temporal/celestial/MoonDisc';
 import type { LunarSnapshot } from '@/components/temporal/celestial/lunar-presentation';
@@ -49,11 +50,36 @@ function faltam(data: Date, agora: Date) {
   return { dias: Math.ceil(ms / DIA_MS), horas: Math.max(1, Math.ceil(ms / 3_600_000)) };
 }
 
+/** The eight names of the month, with the phase angle and side each disc is drawn with (the Sun-Moon angle falls to 0 at full). */
+const FASES = [
+  { nome: 'Lua Nova', chave: 'nova', graus: 0 },
+  { nome: 'Lua Crescente', chave: 'crescente', graus: 45 },
+  { nome: 'Quarto Crescente', chave: 'quarto-crescente', graus: 90 },
+  { nome: 'Gibosa Crescente', chave: 'gibosa', graus: 135 },
+  { nome: 'Lua Cheia', chave: 'cheia', graus: 180 },
+  { nome: 'Gibosa Minguante', chave: 'minguante', graus: 225 },
+  { nome: 'Quarto Minguante', chave: 'quarto-minguante', graus: 270 },
+  { nome: 'Lua Balsâmica', chave: 'balsamica', graus: 315 },
+] as const;
+
+const PASSO = 45;
+/** Radius of the marks, in percent of the ring's square. */
+const RAIO_MARCAS = 43;
+
+type Marco = { readonly name: string; readonly quarter: number; readonly at: Date };
+
+/** Which of the eight phases is current: by name, and by the angle if the name is not one of the eight. */
+function faseAtual(moon: LunarSnapshot) {
+  const porNome = FASES.findIndex((f) => f.nome === moon.name);
+  return porNome >= 0 ? porNome : Math.round((moon.longitude % 360) / PASSO) % 8;
+}
+
 export interface LuaPalcoProps {
   readonly moon: LunarSnapshot;
   readonly south: boolean;
   readonly now: Date;
-  readonly proxima: { readonly name: string; readonly quarter: number; readonly at: Date } | undefined;
+  readonly proxima: Marco | undefined;
+  readonly proximas: readonly Marco[];
   readonly hemisphere: 'north' | 'south';
   readonly onHemisphere: (valor: 'north' | 'south') => void;
   readonly onAtualizar: () => void;
@@ -65,7 +91,7 @@ export interface LuaPalcoProps {
  * glass with the phase, the share that is lit and what comes next. It reads
  * the same snapshot the page always read.
  */
-export function LuaPalco({ moon, south, now, proxima, hemisphere, onHemisphere, onAtualizar }: LuaPalcoProps) {
+export function LuaPalco({ moon, south, now, proxima, proximas, hemisphere, onHemisphere, onAtualizar }: LuaPalcoProps) {
   const entrada = useEntradaDaCena();
   const luz = luzDaLua({ illuminated: moon.illuminated, waxing: moon.waxing }, south);
   const porcentagem = porcentagemIluminada(moon.illuminated);
@@ -74,20 +100,126 @@ export function LuaPalco({ moon, south, now, proxima, hemisphere, onHemisphere, 
   const diasParaProxima = useDeZero(falta?.dias ?? 0, ABERTURA_DA_TELA_MS / 2, entrada === 'plena');
   const timeLabel = hora(now);
 
+  // The mirror: step 0 is the phase of today, steps 1 to 7 the phases that follow; the ring turns the chosen one to the top.
+  const atual = faseAtual(moon);
+  const [passo, setPasso] = useState(0);
+  const [giro, setGiro] = useState(0);
+  const [arrastando, setArrastando] = useState(false);
+  const aroRef = useRef<HTMLDivElement>(null);
+  const arrasto = useRef<{ ultimo: number; soma: number; inicio: number } | null>(null);
+  const escolher = (valor: number) => {
+    const limpo = Math.max(0, Math.min(7, valor));
+    setPasso(limpo);
+    setGiro(-limpo * PASSO);
+  };
+  const anguloDoDedo = (evento: PointerEvent) => {
+    const caixa = aroRef.current?.getBoundingClientRect();
+    if (!caixa) return 0;
+    return (Math.atan2(evento.clientY - (caixa.top + caixa.height / 2), evento.clientX - (caixa.left + caixa.width / 2)) * 180) / Math.PI;
+  };
+  const aoPressionar = (evento: PointerEvent<SVGSVGElement>) => {
+    evento.currentTarget.setPointerCapture(evento.pointerId);
+    arrasto.current = { ultimo: anguloDoDedo(evento), soma: 0, inicio: giro };
+    setArrastando(true);
+  };
+  const aoArrastar = (evento: PointerEvent<SVGSVGElement>) => {
+    const atualArrasto = arrasto.current;
+    if (!atualArrasto) return;
+    const angulo = anguloDoDedo(evento);
+    let delta = angulo - atualArrasto.ultimo;
+    if (delta > 180) delta -= 360;
+    if (delta < -180) delta += 360;
+    atualArrasto.ultimo = angulo;
+    atualArrasto.soma += delta;
+    const novo = Math.max(-7 * PASSO, Math.min(0, atualArrasto.inicio + atualArrasto.soma));
+    setGiro(novo);
+    setPasso(Math.round(-novo / PASSO));
+  };
+  const aoSoltar = () => {
+    if (!arrasto.current) return;
+    arrasto.current = null;
+    setArrastando(false);
+    setGiro(-passo * PASSO);
+  };
+  const aoTeclar = (evento: KeyboardEvent) => {
+    const mapa: Record<string, number> = { ArrowRight: passo + 1, ArrowUp: passo + 1, ArrowLeft: passo - 1, ArrowDown: passo - 1, Home: 0, End: 7 };
+    if (!(evento.key in mapa)) return;
+    evento.preventDefault();
+    escolher(mapa[evento.key]);
+  };
+
+  const indiceEscolhido = (atual + passo) % 8;
+  const escolhida = FASES[indiceEscolhido];
+  const marcoDaFase = (indice: number) => proximas.find((e) => e.quarter === (indice % 2 === 0 ? indice / 2 : ((indice + 1) % 8) / 2));
+  const marco = passo > 0 ? marcoDaFase(indiceEscolhido) : undefined;
+  const quandoEscolhida = passo === 0
+    ? `Fase de hoje, ${dataCurta(now)}`
+    : marco
+      ? (indiceEscolhido % 2 === 0 ? `${dataCurta(marco.at)}, ${hora(marco.at)}` : `Até ${dataCurta(marco.at)}`)
+      : 'Nas próximas semanas';
+
   return (
     <section className="lua-palco" aria-labelledby="lunar-phase-title" style={{ '--lua-halo': luz.halo.toFixed(3), '--lua-estrelas': luz.estrelas.toFixed(3) } as CSSProperties}>
-      <div className="lua-ceu" role="img" aria-label={`${moon.name}, ${(moon.illuminated * 100).toFixed(1)}% iluminada. Vista de referência do hemisfério ${south ? 'Sul' : 'Norte'}.`}>
+      <div className="lua-ceu">
         <div className="lua-estrelas" aria-hidden="true">
           {ESTRELAS.map((e, i) => (
             <span key={i} className="lua-estrela" style={{ left: `${e.x}%`, top: `${e.y}%`, width: e.tamanho, height: e.tamanho, '--e-atraso': e.atraso, '--e-ciclo': e.ciclo } as CSSProperties} />
           ))}
         </div>
-        <div className="lua-halo" aria-hidden="true" />
-        <div className="lua-aneis" aria-hidden="true"><span className="lua-anel" /><span className="lua-anel lua-anel-contra" /></div>
-        <div className="lua-esfera">
-          <Suspense fallback={<div className="celestial-moon-render"><div className="celestial-moon-fallback"><MoonDisc phaseAngle={moon.phaseAngle} waxing={moon.waxing} south={south} /></div></div>}>
-            <MoonScene moon={moon} south={south} />
-          </Suspense>
+        <div
+          ref={aroRef}
+          className="lua-aro"
+          data-arrastando={arrastando || undefined}
+          role="slider"
+          tabIndex={0}
+          aria-label="Fases da Lua. Arraste o aro ou use as setas para ver as próximas fases."
+          aria-valuemin={0}
+          aria-valuemax={7}
+          aria-valuenow={passo}
+          aria-valuetext={`${escolhida.nome}, ${quandoEscolhida}`}
+          onKeyDown={aoTeclar}
+        >
+          <div className="lua-halo" aria-hidden="true" />
+          <div
+            className="lua-esfera"
+            role="img"
+            aria-label={`${moon.name}, ${(moon.illuminated * 100).toFixed(1)}% iluminada. Vista de referência do hemisfério ${south ? 'Sul' : 'Norte'}.`}
+          >
+            <div className="lua-real" data-visivel={passo === 0 || undefined}>
+              <Suspense fallback={<div className="celestial-moon-render"><div className="celestial-moon-fallback"><MoonDisc phaseAngle={moon.phaseAngle} waxing={moon.waxing} south={south} /></div></div>}>
+                <MoonScene moon={moon} south={south} />
+              </Suspense>
+            </div>
+            {FASES.map((fase, indice) => (
+              <span key={fase.nome} className="lua-mascara" data-visivel={(indice === indiceEscolhido && passo > 0) || undefined} aria-hidden="true">
+                <MoonDisc phaseAngle={Math.abs(180 - fase.graus)} waxing={fase.graus < 180} south={south} />
+              </span>
+            ))}
+          </div>
+          <div className="lua-aro-giro" data-parado={arrastando || undefined} style={{ transform: `rotate(${giro}deg)` }} aria-hidden="true">
+            {Array.from({ length: 8 }, (_, ordem) => {
+              const angulo = ordem * PASSO;
+              const fase = FASES[(atual + ordem) % 8];
+              const radianos = (angulo * Math.PI) / 180;
+              return (
+                <span
+                  key={ordem}
+                  className="lua-marca"
+                  data-escolhida={ordem === passo || undefined}
+                  data-agora={ordem === 0 || undefined}
+                  style={{ left: `${50 + RAIO_MARCAS * Math.sin(radianos)}%`, top: `${50 - RAIO_MARCAS * Math.cos(radianos)}%`, transform: `translate(-50%, -50%) rotate(${-(angulo + giro)}deg)` }}
+                >
+                  <GlifoCeu fase={fase.chave} sul={south} size={20} />
+                </span>
+              );
+            })}
+          </div>
+          <svg className="lua-aro-aro" viewBox="0 0 100 100" aria-hidden="true" onPointerDown={aoPressionar} onPointerMove={aoArrastar} onPointerUp={aoSoltar} onPointerCancel={aoSoltar}>
+            <circle className="lua-aro-externo" cx="50" cy="50" r="49.4" />
+            <circle className="lua-aro-interno" cx="50" cy="50" r="37" />
+            <circle className="lua-aro-faixa" cx="50" cy="50" r="43.2" />
+            <path className="lua-aro-ponteiro" d="M50 .8 53 4.2 50 7.6 47 4.2Z" />
+          </svg>
         </div>
       </div>
 
@@ -96,20 +228,32 @@ export function LuaPalco({ moon, south, now, proxima, hemisphere, onHemisphere, 
         <div className="lua-painel ds-glass-float" data-luz="">
           <div className="lua-cabeca">
             <div className="lua-nome">
-              <p className="temporal-eyebrow">Lua agora · {dataCurta(now)}</p>
-              <h3 id="lunar-phase-title">{moon.name}</h3>
+              <p className="temporal-eyebrow">{passo === 0 ? `Lua agora · ${dataCurta(now)}` : 'Fase escolhida'}</p>
+              <h3 id="lunar-phase-title" aria-live="polite">{escolhida.nome}</h3>
+              {passo > 0 ? <p className="lua-quando">{quandoEscolhida}</p> : null}
             </div>
-            <p className="lua-pct" aria-hidden="true">
-              <span className="lua-pct-numero"><Contagem valor={mostrada} formatar={(v) => v.toLocaleString('pt-BR')} /><small>%</small></span>
-              <span className="lua-pct-rotulo">iluminada</span>
-            </p>
+            {passo === 0 ? (
+              <p className="lua-pct" aria-hidden="true">
+                <span className="lua-pct-numero"><Contagem valor={mostrada} formatar={(v) => v.toLocaleString('pt-BR')} /><small>%</small></span>
+                <span className="lua-pct-rotulo">iluminada</span>
+              </p>
+            ) : null}
           </div>
-          <p className="lunar-description">{moon.waxing ? 'A porção iluminada está aumentando ao longo do ciclo.' : 'A porção iluminada está diminuindo ao longo do ciclo.'}</p>
-          <dl className="lua-fatos">
-            <div><dt>Distância da Terra</dt><dd>{Math.round(moon.distanceKm).toLocaleString('pt-BR')}<small>km</small></dd></div>
-            <div><dt>Dia do ciclo</dt><dd>{diaDoCiclo(moon.longitude)}<small>de cerca de 30</small></dd></div>
-          </dl>
-          {proxima && falta ? (
+          {passo === 0 ? (
+            <>
+              <p className="lunar-description">{moon.waxing ? 'A porção iluminada está aumentando ao longo do ciclo.' : 'A porção iluminada está diminuindo ao longo do ciclo.'}</p>
+              <dl className="lua-fatos">
+                <div><dt>Distância da Terra</dt><dd>{Math.round(moon.distanceKm).toLocaleString('pt-BR')}<small>km</small></dd></div>
+                <div><dt>Dia do ciclo</dt><dd>{diaDoCiclo(moon.longitude)}<small>de cerca de 30</small></dd></div>
+              </dl>
+            </>
+          ) : (
+            <>
+              <p className="lunar-description">Hoje a Lua está {moon.name.toLowerCase()}, com {porcentagem.toLocaleString('pt-BR')}% iluminada, no dia {diaDoCiclo(moon.longitude)} do ciclo.</p>
+              <button type="button" className="lua-volta" onClick={() => escolher(0)}>Voltar para agora</button>
+            </>
+          )}
+          {passo === 0 && proxima && falta ? (
             <div className="lua-proxima">
               <MoonDisc phaseAngle={proxima.quarter === 0 ? 180 : proxima.quarter === 2 ? 0 : 90} waxing={proxima.quarter < 2} south={south} />
               <div>
@@ -131,18 +275,6 @@ export function LuaPalco({ moon, south, now, proxima, hemisphere, onHemisphere, 
     </section>
   );
 }
-
-/** The eight names of the month, with the phase angle and side each disc is drawn with (the Sun-Moon angle falls to 0 at full). */
-const FASES = [
-  { nome: 'Lua Nova', graus: 0 },
-  { nome: 'Lua Crescente', graus: 45 },
-  { nome: 'Quarto Crescente', graus: 90 },
-  { nome: 'Gibosa Crescente', graus: 135 },
-  { nome: 'Lua Cheia', graus: 180 },
-  { nome: 'Gibosa Minguante', graus: 225 },
-  { nome: 'Quarto Minguante', graus: 270 },
-  { nome: 'Lua Balsâmica', graus: 315 },
-] as const;
 
 /** The month as a line that draws itself: eight discs, the stretch already travelled lit, and a marker where the Moon is. */
 export function LuaCiclo({ moon, south }: { moon: LunarSnapshot; south: boolean }) {
