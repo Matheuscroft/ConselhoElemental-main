@@ -3108,7 +3108,7 @@ export const Ciclos: React.FC = () => {
 
       {/* Quick Create Cycle Modal */}
       <Dialog open={showQuickCreateCycle} onOpenChange={setShowQuickCreateCycle}>
-        <DialogContent onCloseAutoFocus={(event) => { event.preventDefault(); newCycleTriggerRef.current?.focus(); }} aria-labelledby="cycles-create-title" aria-describedby="cycles-create-description" className="cycle-dialog cycle-composer-dialog">
+        <DialogContent onCloseAutoFocus={(event) => { event.preventDefault(); newCycleTriggerRef.current?.focus(); }} aria-labelledby="cycles-create-title" aria-describedby="cycles-create-description" className="cycle-dialog cycle-composer-dialog cr-dialogo">
           <DialogHeader><DialogTitle id="cycles-create-title">Criar ciclo</DialogTitle><DialogDescription id="cycles-create-description">Transforme uma pequena ação em parte da sua rotina.</DialogDescription></DialogHeader>
           <CycleCreationWizard name={quickCreateCycleName} onNameChange={setQuickCreateCycleName}
             areas={allAreasForEdit} elemento={quickCreateElement} areaId={quickCreateAreaId}

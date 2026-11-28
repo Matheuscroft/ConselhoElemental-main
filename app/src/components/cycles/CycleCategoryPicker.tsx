@@ -36,7 +36,7 @@ function Trilho({ titulo, itens, escolhido, aoEscolher, cor }: {
  * vertical stack slider; the area (the category) and the focus (its subcategory) are compact rows that appear under it,
  * so the whole choice fits in one screen. Controlled: it creates nothing.
  */
-export function CycleCategoryPicker({ areas, elemento, areaId, onElemento, onArea, subareas = [], subareaId = null, onSubarea, rotulo = 'Qual elemento rege este ciclo?' }: {
+export function CycleCategoryPicker({ areas, elemento, areaId, onElemento, onArea, subareas = [], subareaId = null, onSubarea, semConfirmar = false, onAtivoChange, rotulo = 'Qual elemento rege este ciclo?' }: {
   /** Top-level categories, built-in and the person's own. */
   areas: readonly Area[];
   elemento: ElementId | null;
@@ -51,6 +51,9 @@ export function CycleCategoryPicker({ areas, elemento, areaId, onElemento, onAre
   grande?: boolean;
   /** The question above the slider. */
   rotulo?: string;
+  /** The element in view is the chosen one: the slider has no confirm button and says what is in view through `onAtivoChange`. */
+  semConfirmar?: boolean;
+  onAtivoChange?: (elemento: ElementId) => void;
 }) {
   const doElemento = elemento ? areas.filter((area) => area.elementId === elemento) : [];
   const cor = elemento ? ACENTO[elemento] : 'rgb(var(--el-gold))';
@@ -58,7 +61,7 @@ export function CycleCategoryPicker({ areas, elemento, areaId, onElemento, onAre
     <div className="cycle-picker">
       <fieldset className="cycle-picker-grupo">
         <legend>{rotulo} <small>opcional</small></legend>
-        <ElementStackSlider elemento={elemento} onElemento={onElemento} />
+        <ElementStackSlider elemento={elemento} onElemento={onElemento} semConfirmar={semConfirmar} onAtivoChange={onAtivoChange} />
       </fieldset>
       {elemento ? <Trilho key={elemento} titulo={`Área de ${ELEMENTS[elemento].name}`} itens={doElemento} escolhido={areaId} aoEscolher={onArea} cor={cor} /> : null}
       {elemento && areaId && onSubarea && subareas.length > 0

@@ -1,0 +1,150 @@
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { AnimatePresence, motion, useIsPresent } from 'framer-motion';
+import { ArcaneIcon, type ArcaneIconName } from '@/components/elemental/ArcaneIcon';
+import { SeloElemental } from '@/components/elemental/SeloElemental';
+import { useMotionPreference } from '@/components/motion/useMotionPreference';
+import { ELEMENTS } from '@/constants';
+import { beat } from '@/lib/motion/motion';
+import { ACENTO, type ElementoId } from '@/lib/design/palette';
+import '@/styles/elemental-criacao.css';
+
+export interface Etapa {
+  id: string;
+  rotulo: string;
+  pergunta: string;
+  /** The supporting sentence under the question. */
+  apoio?: string;
+  /** Whether the person can leave this step forward. */
+  pronta: boolean;
+  /** The element that washes the sheet on this step, when it differs from the one the caller holds (null shows the ring). */
+  elemento?: ElementoId | null;
+  conteudo: ReactNode;
+  /** What the foot says on this step; the final summary is the default. A function receives the way to jump on. */
+  rodape?: ReactNode | ((acoes: { ir: (etapa: number) => void }) => ReactNode);
+}
+
+export type TipoDeCriacao = 'ciclo' | 'ritual' | 'jornada' | 'obra' | 'invocar';
+
+const KICKERS: Record<TipoDeCriacao, string> = { ciclo: 'Novo ciclo', ritual: 'Novo ritual', jornada: 'Nova jornada', obra: 'Nova grande obra', invocar: 'Invocar' };
+const ICONES: Record<TipoDeCriacao, ArcaneIconName> = { ciclo: 'ciclo', ritual: 'ritual', jornada: 'jornada', obra: 'obra', invocar: 'invocar' };
+
+export interface FolhaDeCriacaoProps {
+  tipo: TipoDeCriacao;
+  /** "folha" is the bottom sheet; "pagina" is the same anatomy without the grip, for a whole page. */
+  modo?: 'folha' | 'pagina';
+  etapas: readonly Etapa[];
+  /** The element that washes the sheet: null shows the ring of the four colours. */
+  elemento: ElementoId | null;
+  /** `area` is only for callers that want to name it elsewhere; the kicker stays short (kind and element). */
+  cabeca: { nome: string; meta?: ReactNode; area?: string | null };
+  /** The whole sentence the foot shows on the last step. */
+  resumo: string;
+  /** The gold action of the last step: "Conjurar ciclo", "Criar ritual". */
+  acaoFinal: string;
+  rotuloContinuar?: (etapa: number) => string;
+  /** Runs when the person goes forward by the primary action, before the step changes. */
+  aoAvancar?: (de: number) => void;
+  onConcluir: () => void;
+  onCancelar: () => void;
+  /** Shown in the foot, without clearing anything; pass it already as role="alert". */
+  erro?: ReactNode;
+  rotuloDosPassos?: string;
+  /** The step it opens on (0 by default); a deep link or a test can open any step. */
+  etapaInicial?: number;
+}
+
+/** One step: it slides in from the side you are going to (only a fade when motion is reduced) and cannot be touched while leaving. */
+function EtapaAnimada({ chave, direcao, reduzido, aoTerminar, children }: { chave: string; direcao: 1 | -1; reduzido: boolean; aoTerminar: () => void; children: ReactNode }) {
+  const presente = useIsPresent();
+  return (
+    <motion.div key={chave} className="cr-etapa-motion" inert={!presente} custom={direcao}
+      initial="entra" animate="visivel" exit="sai"
+      variants={{
+        entra: (d: number) => ({ opacity: 0, x: reduzido ? 0 : d * 24 }),
+        visivel: { opacity: 1, x: 0, transition: beat(reduzido ? 'feedback' : 'reveal') },
+        sai: { opacity: 0, x: 0, transition: beat('feedback') },
+      }}
+      onAnimationComplete={(estado) => { if (estado === 'visivel') aoTerminar(); }}>
+      {children}
+    </motion.div>
+  );
+}
+
+/**
+ * The one sheet everything is created on: a living head (the element's seal, what is being created, the sentence it is
+ * becoming), a brass line of steps, one question at a time on a scrolling stage, and a fixed foot with Back and a single
+ * gold action. It owns only which step you are on; the values belong to whoever renders it, so the command that creates
+ * the thing is untouched. The element's colour washes every step; with no element the wash is the four-colour ring.
+ */
+export function FolhaDeCriacao({ tipo, modo = 'folha', etapas, elemento: elementoDaFolha, cabeca, resumo, acaoFinal, rotuloContinuar, aoAvancar, onConcluir, onCancelar, erro, rotuloDosPassos = 'Passos da criação', etapaInicial = 0 }: FolhaDeCriacaoProps) {
+  const [passo, setPasso] = useState(Math.min(Math.max(etapaInicial, 0), etapas.length - 1));
+  const [direcao, setDirecao] = useState<1 | -1>(1);
+  const reduzido = useMotionPreference();
+  const perguntaRef = useRef<HTMLHeadingElement>(null);
+  const etapa = etapas[passo];
+  const ultimo = passo === etapas.length - 1;
+  const elemento = etapa.elemento !== undefined ? etapa.elemento : elementoDaFolha;
+  const ir = (proximo: number) => { if (proximo === passo || proximo < 0 || proximo >= etapas.length) return; setDirecao(proximo > passo ? 1 : -1); setPasso(proximo); };
+  const avancar = () => { if (!etapa.pronta) return; aoAvancar?.(passo); ir(passo + 1); };
+  // each step takes the focus once it has arrived, so a screen reader and the keyboard follow the screen
+  const focarPergunta = () => { if (passo > 0) perguntaRef.current?.focus({ preventScroll: true }); };
+
+  const estilo = { '--cr-n': etapas.length, '--cr-prog': etapas.length > 1 ? passo / (etapas.length - 1) : 0, ...(elemento ? { '--cr-cor': ACENTO[elemento] } : {}) } as CSSProperties;
+  const kicker = [KICKERS[tipo], elemento ? ELEMENTS[elemento].name : ''].filter(Boolean).join(' · ');
+  const rodape = typeof etapa.rodape === 'function' ? etapa.rodape({ ir }) : etapa.rodape;
+
+  return (
+    <form className="cr-folha" data-tipo={tipo} data-modo={modo} data-elemento={elemento ?? undefined} data-passo={passo} style={estilo}
+      onSubmit={(evento) => { evento.preventDefault(); if (!etapa.pronta) return; if (ultimo) onConcluir(); else avancar(); }}>
+      <span className="cr-wash" aria-hidden="true" />
+      <span className="cr-borda" aria-hidden="true" />
+      <span className="cr-alca" aria-hidden="true" />
+
+      <header className="cr-cabeca">
+        {elemento
+          ? <span key={elemento} className="cr-selo"><SeloElemental element={elemento} diametro={52} ativo decorativo /></span>
+          : <span className="cr-selo-neutro" aria-hidden="true"><ArcaneIcon name={ICONES[tipo]} size={26} /></span>}
+        <div>
+          <small className="cr-kicker">{kicker}</small>
+          <strong className="cr-nome">{cabeca.nome}</strong>
+          {cabeca.meta ? <p className="cr-meta">{cabeca.meta}</p> : null}
+        </div>
+      </header>
+      <hr className="ds-filete" />
+
+      <ol className="cr-passos" aria-label={rotuloDosPassos}>
+        {etapas.map((e, i) => (
+          <li key={e.id} data-estado={i < passo ? 'feito' : i === passo ? 'atual' : 'depois'}>
+            <button type="button" disabled={i > passo && !etapa.pronta} aria-current={i === passo ? 'step' : undefined} data-complete={i < passo ? 'true' : undefined}
+              onClick={() => { if (i <= passo || etapa.pronta) ir(i); }}>
+              <i aria-hidden="true">{i < passo ? <ArcaneIcon name="concluir" size={10} semOrnamento /> : null}</i><span>{e.rotulo}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+
+      <div className="cr-palco" data-direcao={direcao === 1 ? 'avanca' : 'volta'}>
+        <AnimatePresence mode="wait" initial={false} custom={direcao}>
+          <EtapaAnimada key={etapa.id} chave={etapa.id} direcao={direcao} reduzido={reduzido} aoTerminar={focarPergunta}>
+            <section className="cr-etapa" aria-labelledby={`cr-pergunta-${etapa.id}`}>
+              <h3 id={`cr-pergunta-${etapa.id}`} ref={perguntaRef} className="cr-pergunta" tabIndex={-1}>{etapa.pergunta}</h3>
+              {etapa.apoio ? <p className="cr-apoio">{etapa.apoio}</p> : null}
+              {etapa.conteudo}
+            </section>
+          </EtapaAnimada>
+        </AnimatePresence>
+      </div>
+
+      <footer className="cr-pe">
+        {erro ? <div className="cr-erro">{erro}</div> : null}
+        <div className="cr-resumo" aria-live="polite">{rodape ?? (ultimo ? resumo : '')}</div>
+        <div className="cr-botoes">
+          <button type="button" className="ds-botao" data-tipo="secundario" onClick={passo === 0 ? onCancelar : () => ir(passo - 1)}>{passo === 0 ? 'Cancelar' : 'Voltar'}</button>
+          <button type="submit" className="ds-botao" data-tipo="primario" disabled={!etapa.pronta}>{ultimo ? acaoFinal : rotuloContinuar?.(passo) ?? 'Continuar'}</button>
+        </div>
+      </footer>
+    </form>
+  );
+}
+
+export default FolhaDeCriacao;
