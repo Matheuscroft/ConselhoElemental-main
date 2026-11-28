@@ -17,19 +17,25 @@ test('the routine card carries the element variables and the state attributes', 
   assert.ok(!source.includes('animationend'), 'the seal flag is cleared by timer, not animationend');
 });
 
-test('the card title is no longer struck through and the checkbox keeps its contract', () => {
+// Mudança de propósito (lote I2, "a roda dos dias"): o checkbox de cada cartão virou o selo de SEGURAR PARA SELAR da
+// Carta de Ritual, e os concluídos deixaram o grupo "Selados" para ficar acesos no cordão do seu elemento.
+test('the card title is no longer struck through and the seal keeps the completion contract', () => {
   assert.ok(!habitCard.includes('line-through'));
-  assert.match(habitCard, /role="checkbox" aria-checked=\{completed\}/);
-  assert.match(habitCard, /<CycleSigil element=\{element\.id\} size="card" filled=\{completed\}/);
-  // sealing only happens when marking done, never on unmarking
-  assert.match(habitCard, /if \(completed\) handleQuickUncompleteHabit\(habit\); else \{ handleQuickCompleteHabit\(habit\); marcarSelando\(habit\.id\)/);
+  assert.match(habitCard, /<FitaDaConta element=\{element\.id\} titulo=\{habit\.name\} concluido=\{completed\}/);
+  // the hold calls the very same handlers the old checkbox called; sealing only happens when marking done
+  assert.match(habitCard, /const concluirPeloSelo = \(\) => \{ handleQuickCompleteHabit\(habit\); marcarSelando\(habit\.id\); \}/);
+  assert.match(habitCard, /onDesfazer=\{\(\) => handleQuickUncompleteHabit\(habit\)\}/);
+  // the accessible alternative to holding is instant and uses the same handler
+  assert.match(habitCard, /className="cyc-concluir-agora" onClick=\{concluirPeloSelo\}/);
+  assert.ok(habitCard.includes('Ações de ${habit.name}'), 'the actions menu is kept');
+  assert.ok(habitCard.includes('<CycleDailyCounter'), 'the counter is kept');
 });
 
-test('completed cycles are grouped in a collapsed "Selados" group and the toolbar gets the seal trail', () => {
-  assert.ok(source.includes('cycle-sealed-group'));
-  assert.ok(source.includes('Selados ('));
-  assert.match(source, /useState\(false\);/);
-  assert.match(source, /selosAbertos/);
+test('cycles are grouped in one cord per element, one open at a time, and the toolbar keeps the seal trail', () => {
+  assert.ok(source.includes('agruparPorElemento(orderedVisibleCards, cardElementId)'));
+  assert.ok(source.includes('CabecalhoDoCordao'));
+  assert.ok(!source.includes('cycle-sealed-group') && !source.includes('selosAbertos'), 'the "Selados" fold is gone');
+  assert.match(source, /const \[contaAberta, setContaAberta\] = useState<string \| null>\(null\)/);
   assert.ok(source.includes('selos={'));
   assert.match(source, /groupSealed = cycleFilters\.status === 'all'/);
 });

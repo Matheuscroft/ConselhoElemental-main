@@ -1,0 +1,172 @@
+/*
+ * A roda dos dias: os ciclos como contas num fio de latão, em cordões por elemento.
+ * Cor do elemento = de quem é; latão = o fio e a moldura; ouro fosco = o que foi feito hoje.
+ * Nunca há botão dourado cheio aqui: o único é "Novo ciclo". Movimento só em transform e opacity, pelos tokens.
+ */
+.cyc-fio { display: grid; gap: 8px; margin-block-start: 16px; }
+
+/* ---------- O cordão: um elemento, lavado pela tinta dele ---------- */
+.cyc-cordao {
+  position: relative;
+  padding: 12px 12px 14px;
+  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--mat-latao) 32%, transparent);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--elem-tinta) 70%, transparent), transparent 62%),
+    color-mix(in srgb, var(--ds-surface-sunken) 55%, transparent);
+}
+.cyc-cordao-cab { display: flex; align-items: center; gap: 12px; margin-block-end: 12px; padding-inline: 2px; }
+.cyc-cordao-cab > h4 { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; letter-spacing: .06em; line-height: 1.2; color: rgb(var(--el-text)); }
+.cyc-cordao-conta { margin-inline-start: auto; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); white-space: nowrap; }
+.cyc-cordao-conta > b { font-family: var(--ds-font-heading); font-size: var(--ds-text-small); font-weight: 700; color: var(--elem-acento); }
+.cyc-fio > .ds-filete { margin: 4px 0; }
+
+/* ---------- O fio: aparece entre uma conta e a outra (cada conta traz o trecho logo abaixo dela) ---------- */
+.cyc-cordao-lista { position: relative; display: grid; gap: 8px; }
+.cyc-cordao-lista > .cycle-routine-card { margin-top: 0; }
+
+/* ---------- A conta ---------- */
+.cycles-workspace .cycle-routine-card.cyc-conta {
+  --rc-latao: color-mix(in srgb, var(--mat-latao) 60%, var(--elem-acento) 40%);
+  position: relative;
+  display: block;
+  padding: 10px 12px 10px 10px;
+  border-radius: 16px;
+  border-color: var(--rc-latao);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--elem-tinta) 55%, transparent), transparent 70%),
+    var(--ds-surface-raised);
+  transition: border-color var(--ds-duration-settle) var(--ds-ease);
+}
+.cyc-conta[data-completed="true"] { border-color: rgb(var(--el-gold) / .4); }
+.cyc-conta[data-em-andamento] { --rc-latao: color-mix(in srgb, var(--elem-acento) 70%, var(--mat-latao) 30%); }
+.cyc-conta[data-completed="true"] .cyc-fita-titulo { color: rgb(var(--el-text) / .88); }
+/* Ouro fosco: o selo feito perde o brilho do elemento. */
+.cyc-conta[data-completed="true"] .rc-selo-concluir[aria-pressed="true"] .rc-quadrante-luz { fill: color-mix(in srgb, rgb(var(--el-gold)) 70%, black); stroke: transparent; opacity: .7; }
+/* O fio acende em ouro fosco no trecho logo abaixo de uma conta feita. */
+.cyc-conta::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block-start: 100%;
+  inset-inline-start: 31px;
+  inline-size: 2px;
+  block-size: 8px;
+  background: color-mix(in srgb, var(--mat-latao) 70%, transparent);
+}
+.cyc-conta[data-completed="true"]::after { background: color-mix(in srgb, rgb(var(--el-gold)) 62%, black); }
+.cyc-cordao-lista > .cyc-conta:last-child::after { display: none; }
+
+/* ---------- A fita: selo | título + semana | ofensiva ---------- */
+.cyc-selo-casca { display: contents; }
+.cyc-fita { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 12px; }
+.cyc-fita-corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "titulo seta" "semana ofensiva";
+  align-items: center;
+  gap: 4px 8px;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cyc-fita-corpo:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; border-radius: 8px; }
+.cyc-fita-titulo { grid-area: titulo; min-inline-size: 0; font-size: var(--ds-text-body); font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cyc-conta[data-aberta] .cyc-fita-titulo { -webkit-line-clamp: unset; display: block; }
+.cyc-fita-seta { grid-area: seta; color: rgb(var(--el-muted)); transition: transform var(--ds-duration-settle) var(--ds-ease); }
+.cyc-conta[data-aberta] .cyc-fita-seta { transform: rotate(180deg); }
+.cyc-semana { grid-area: semana; display: flex; align-items: center; gap: 6px; }
+.cyc-semana > i { inline-size: 7px; block-size: 7px; box-sizing: border-box; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--mat-latao) 70%, transparent); }
+.cyc-semana > i[data-ponto="feito"] { border-color: transparent; background: color-mix(in srgb, rgb(var(--el-gold)) 72%, black); }
+.cyc-semana > i[data-ponto="hoje"] { inline-size: 9px; block-size: 9px; border: 1.5px solid var(--elem-acento); box-shadow: 0 0 6px color-mix(in srgb, var(--elem-aura) 60%, transparent); }
+.cyc-ofensiva { grid-area: ofensiva; justify-self: end; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); white-space: nowrap; }
+.cyc-ofensiva > b { font-family: var(--ds-font-heading); font-size: var(--ds-text-small); font-weight: 700; color: rgb(var(--el-gold)); }
+
+/* ---------- A conta aberta ---------- */
+.cyc-aberta {
+  margin-block-start: 10px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid color-mix(in srgb, var(--mat-latao) 45%, transparent);
+  animation: cyc-abrir var(--ds-duration-settle) var(--ds-ease) backwards;
+}
+@keyframes cyc-abrir { from { opacity: 0; transform: translateY(-6px); } }
+.cyc-aberta-topo { display: flex; align-items: center; gap: 8px; }
+.cyc-aberta-topo > .cyc-concluir-agora { margin-inline-end: auto; padding-inline: 14px; border: 1px solid color-mix(in srgb, var(--elem-acento) 55%, transparent); border-radius: 12px; background: none; color: var(--elem-acento); font-size: var(--ds-text-small); font-weight: 600; }
+.cyc-aberta-topo > .cyc-concluir-agora:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+.cyc-aberta-topo > :last-child:not(.cyc-concluir-agora) { margin-inline-start: auto; }
+.cyc-aberta-topo > .cyc-concluir-agora ~ :is(.cycle-children-disclosure, .cyc-acoes) { margin-inline-start: 0; }
+.cyc-aberta-descricao { margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+.cyc-aberta .cycle-main-content { gap: 12px; }
+
+/* ---------- "Novo ciclo": a placa da família (a mesma de "Novo ritual"), o único dourado cheio da tela ---------- */
+.cycles-workspace .cyc-novo {
+  --cyc-ponta: 14px;
+  --cyc-labio: 4px;
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  inline-size: 168px;
+  block-size: 52px;
+  min-block-size: 52px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgb(var(--el-canvas));
+  font: inherit;
+  cursor: pointer;
+  filter: drop-shadow(0 6px 6px rgb(0 0 0 / .45));
+  -webkit-tap-highlight-color: transparent;
+}
+.cyc-novo::before, .cyc-novo-placa, .cyc-novo-placa::before {
+  clip-path: polygon(var(--cyc-ponta) 0, calc(100% - var(--cyc-ponta)) 0, 100% 50%, calc(100% - var(--cyc-ponta)) 100%, var(--cyc-ponta) 100%, 0 50%);
+}
+.cyc-novo::before { content: ''; position: absolute; inset: var(--cyc-labio) 0 0; background: color-mix(in srgb, rgb(var(--el-gold)) 48%, black); }
+.cyc-novo-placa {
+  position: absolute;
+  inset: 0 0 var(--cyc-labio);
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-inline: 18px;
+  background: var(--mat-latao);
+  font-family: var(--ds-font-heading);
+  font-size: var(--ds-text-small);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: transform var(--ds-duration-press) var(--ds-ease);
+}
+.cyc-novo-placa::before {
+  content: '';
+  position: absolute;
+  inset: 1.5px;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / .5) 0, rgb(255 255 255 / 0) 48%),
+    linear-gradient(180deg, color-mix(in srgb, rgb(var(--el-gold)) 82%, white) 0, rgb(var(--el-gold)) 55%, color-mix(in srgb, rgb(var(--el-gold)) 84%, black) 100%);
+}
+.cyc-novo-gema { position: relative; display: grid; place-items: center; flex: 0 0 auto; inline-size: 26px; block-size: 26px; }
+.cyc-novo-gema::before { content: ''; position: absolute; inset: 4px; transform: rotate(45deg); background: rgb(var(--el-canvas)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mat-latao) 80%, transparent), 0 1px 0 rgb(255 255 255 / .35); }
+.cyc-novo-gema > svg { position: relative; color: rgb(var(--el-gold)); }
+.cycles-workspace .cyc-novo:active .cyc-novo-placa { transform: translateY(var(--cyc-labio)); }
+.cycles-workspace .cyc-novo:focus-visible { outline: 2px solid rgb(var(--el-gold) / .8); outline-offset: 3px; }
+@media (max-width: 600px) { .cycles-workspace .cycles-header .cyc-novo { inline-size: 100%; } }
+
+/* O botão do estado vazio é discreto: o dourado cheio da tela já é a placa do topo. */
+.cycle-empty .cyc-vazio-acao { min-block-size: 44px; padding: 10px 18px; border: 1px solid rgb(var(--el-gold) / .4); border-radius: 12px; background: none; color: rgb(var(--el-gold)); font-size: var(--ds-text-small); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cyc-aberta { animation: none; }
+  .cyc-fita-seta, .cyc-novo-placa, .cycles-workspace .cycle-routine-card.cyc-conta { transition: none; }
+}

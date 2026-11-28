@@ -24,6 +24,8 @@ import { MaestriaDosCiclos } from '@/components/cycles/MaestriaDosCiclos';
 import { AbasDeslizantes } from '@/components/cycles/AbasDeslizantes';
 import { ACENTO, AURA, TINTA, type ElementoId } from '@/lib/design/palette';
 import { CycleSigil } from '@/components/cycles/CycleSigil';
+import { CabecalhoDoCordao, CorpoDaConta, FitaDaConta } from '@/components/cycles/ContaDoFio';
+import { agruparPorElemento, semanaDoCiclo } from '@/components/cycles/conta-do-fio';
 import { BotaoLua } from '@/components/cycles/ceu/BotaoLua';
 import { BotaoEstacao } from '@/components/cycles/ceu/BotaoEstacao';
 import { lunarSnapshot } from '@/components/temporal/celestial/lunar-presentation';
@@ -244,7 +246,8 @@ export const Ciclos: React.FC = () => {
   const [dragOverMixedCard, setDragOverMixedCard] = useState<{ type: 'habit' | 'sequence'; id: string } | null>(null);
   // Presentation only: ids whose seal is playing (cleared by a timer, never by an animation event) and the "Selados" group fold.
   const [selando, setSelando] = useState<ReadonlySet<string>>(() => new Set());
-  const [selosAbertos, setSelosAbertos] = useState(false);
+  // Só uma conta fica aberta por vez; as outras seguem fitas. Estado de tela, nada é gravado.
+  const [contaAberta, setContaAberta] = useState<string | null>(null);
   const marcarSelando = useCallback((habitId: string) => {
     setSelando((prev) => new Set(prev).add(habitId));
     window.setTimeout(() => setSelando((prev) => { const next = new Set(prev); next.delete(habitId); return next; }), DURATION.settle);
@@ -1851,7 +1854,9 @@ export const Ciclos: React.FC = () => {
       <div ref={cenaRef} className="cycles-workspace" data-entrada={entrada} style={luzDaSemana}>
       <header className="cycles-header">
         <div className="cycles-heading"><span className="cycles-emblem"><ArcaneIcon name="ciclo" size={30} /></span><div><h2>Ciclos</h2><p>Hábitos que aparecem nos dias da sua recorrência.</p><small><Contagem valor={habits.length} /> {habits.length === 1 ? 'ciclo cadastrado' : 'ciclos cadastrados'}</small></div></div>
-        <Button ref={newCycleTriggerRef} onClick={() => setShowQuickCreateCycle(true)} className="cycle-primary"><Plus size={18} aria-hidden="true" />Novo ciclo</Button>
+        <button ref={newCycleTriggerRef} type="button" className="cyc-novo" data-tipo="primario" onClick={() => setShowQuickCreateCycle(true)}>
+          <span className="cyc-novo-placa"><span className="cyc-novo-gema" aria-hidden="true"><ArcaneIcon name="criar" size={14} /></span>Novo ciclo</span>
+        </button>
       </header>
       <PlacarElemental aoAbrir={() => {
         const section = insightsRef.current;
@@ -1953,7 +1958,7 @@ export const Ciclos: React.FC = () => {
         />}
         <AnimatePresence mode="popLayout">
           {visibleCycleCards.length > 0 ? (
-            <div className="space-y-3">
+            <div className="cyc-fio">
               {(() => {
               const renderCard = (card: (typeof visibleCycleCards)[number], sealedGroup: boolean) => {
                 const cartao = cartaoDeCiclo(visibleCycleCards.indexOf(card));
@@ -2237,15 +2242,20 @@ export const Ciclos: React.FC = () => {
                   ? `+${Math.round(habit.plannedPoints)} ${areaDisplayName}${subarea ? ` | ${subarea.name}` : ''}`
                   : null;
 
+                const aberta = contaAberta === habit.id;
+                const idCorpo = `conta-${habit.id}`;
+                const concluirPeloSelo = () => { handleQuickCompleteHabit(habit); marcarSelando(habit.id); };
+
                 return (
                   <motion.div
                     key={`${chaveDoDia(selectedDate)}:${habit.id}`}
                     data-completed={completed} data-element={element.id}
+                    data-aberta={aberta ? '' : undefined}
                     data-em-andamento={activeHabit === habit.id ? 'true' : undefined}
                     data-selando={selando.has(habit.id) ? 'true' : undefined}
                     data-drag-over={dragOverMixedCard?.type === 'habit' && dragOverMixedCard.id === habit.id ? 'true' : undefined}
                     style={{ '--cyc-acento': ACENTO[element.id], '--cyc-tinta': TINTA[element.id], '--cyc-aura': AURA[element.id], '--cycle-accent': 'var(--cyc-acento)' } as React.CSSProperties}
-                    layout
+                    layout="position"
                     initial={cartao.initial}
                     animate={cartao.animate}
                     exit={{ opacity: 0, scale: 0.95 }}
@@ -2255,35 +2265,24 @@ export const Ciclos: React.FC = () => {
                     onDragOver={sealedGroup ? undefined : (event) => handleMixedCardDragOver(event as unknown as React.DragEvent<HTMLDivElement>, 'habit', habit.id)}
                     onDrop={() => canReorderVisibleCards && !sealedGroup && handleMixedCardDrop('habit', habit.id)}
                     onDragEnd={handleMixedCardDragEnd}
-                    className="cycle-routine-card ds-runa ds-pane relative p-4 transition-all"
+                    className="cycle-routine-card cyc-conta ds-pane relative"
                   >
                     <span className="cycle-luz" aria-hidden="true" />
+                    <FitaDaConta element={element.id} titulo={habit.name} concluido={completed} aberta={aberta} idDoCorpo={idCorpo}
+                      semana={semanaDoCiclo(habit.completions, selectedDate)} ofensiva={habit.streak || 0}
+                      onAlternar={() => setContaAberta(aberta ? null : habit.id)}
+                      onConcluir={concluirPeloSelo} onDesfazer={() => handleQuickUncompleteHabit(habit)} />
+                    {aberta && <CorpoDaConta id={idCorpo}>
                     <div className="cycle-main-row">
                       <div className="cycle-main-content flex-1 min-w-0">
-                        <div className="cycle-card-heading flex items-start justify-between">
-                          <div>
-                            <div className="cycle-task-title">
-                              <button type="button" role="checkbox" aria-checked={completed}
-                                aria-label={`${completed ? 'Desmarcar' : 'Concluir'} ${habit.name}`}
-                                className="ds-selo cycle-task-checkbox" onClick={event => { event.stopPropagation(); if (completed) handleQuickUncompleteHabit(habit); else { handleQuickCompleteHabit(habit); marcarSelando(habit.id); } }}>
-                                <CycleSigil element={element.id} size="card" filled={completed} />
-                                {completed && <Check size={16} aria-hidden="true" />}
-                              </button>
-                              <p className="cycle-task-name font-medium">
-                              {habit.name}
-                              </p>
-                              {childHabits.length > 0 && <button type="button" className="cycle-children-disclosure" aria-expanded={!!habit.isExpanded}
+                        <div className="cyc-aberta-topo">
+                          {!completed && <button type="button" className="cyc-concluir-agora" onClick={concluirPeloSelo}>Concluir agora</button>}
+                          {childHabits.length > 0 && <button type="button" className="cycle-children-disclosure" aria-expanded={!!habit.isExpanded}
                                 aria-label={`${habit.isExpanded ? 'Recolher' : 'Mostrar'} subitens de ${habit.name}`}
                                 onClick={(event) => { event.stopPropagation(); toggleHabitChildExpansion(habit.id); }}>
                                 <ChevronDown size={18} className={`transition-transform ${habit.isExpanded ? '' : '-rotate-90'}`} aria-hidden="true" />
                               </button>}
-                            </div>
-                            {habit.description && (
-                              <p className="text-xs text-white/40 mt-0.5 line-clamp-1">{habit.description}</p>
-                            )}
-                          </div>
-
-                          <div className="flex items-center gap-1">
+                          <div className="cyc-acoes flex items-center gap-1">
                               {!completed && (
                               <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
@@ -2353,6 +2352,7 @@ export const Ciclos: React.FC = () => {
                               )}
                           </div>
                         </div>
+                        {habit.description && <p className="cyc-aberta-descricao">{habit.description}</p>}
 
                         <div className="cycle-card-metadata">
                           <div className="cycle-meta-line">
@@ -2413,17 +2413,25 @@ export const Ciclos: React.FC = () => {
                       )}
                     </div>
                     </div>
+                    </CorpoDaConta>}
                   </motion.div>
                 );
               };
+              // Contas no fio: um cordão por elemento. Só apresentação; a ordem de dentro é a que já vinha.
+              const cordoes = agruparPorElemento(orderedVisibleCards, cardElementId);
               return <>
-                {pendingVisibleCards.map((card) => renderCard(card, false))}
-                {groupSealed && (
-                  <details className="ds-grupo cycle-sealed-group" open={selosAbertos} onToggle={(event) => setSelosAbertos(event.currentTarget.open)}>
-                    <summary>Selados ({sealedVisibleCards.length})</summary>
-                    <div className="space-y-3">{sealedVisibleCards.map((card) => renderCard(card, true))}</div>
-                  </details>
-                )}
+                {cordoes.map((cordao, indice) => {
+                  const idTitulo = `cordao-${cordao.element}`;
+                  return <React.Fragment key={cordao.element}>
+                    {indice > 0 && <hr className="ds-filete" aria-hidden="true" />}
+                    <section className="cyc-cordao" data-element={cordao.element} aria-labelledby={idTitulo}>
+                      <CabecalhoDoCordao id={idTitulo} element={cordao.element} feitos={cordao.itens.filter(isMixedCardCompleted).length} total={cordao.itens.length} />
+                      <div className="cyc-cordao-lista">
+                        {cordao.itens.map((card) => renderCard(card, groupSealed && isSealedInGroup(card)))}
+                      </div>
+                    </section>
+                  </React.Fragment>;
+                })}
               </>;
               })()}
             </div>
@@ -3147,10 +3155,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({ onCreate }) => (
     <p className="text-white/50 text-sm mb-4">
       Esta data ainda não tem ciclos. Crie um hábito ou escolha outro dia no calendário.
     </p>
-    <Button onClick={onCreate}>
-      <Plus className="w-4 h-4 mr-2" />
-      Criar ciclo
-    </Button>
+    <button type="button" className="cyc-vazio-acao" onClick={onCreate}>Criar ciclo</button>
     </div>
   </motion.div>
 );

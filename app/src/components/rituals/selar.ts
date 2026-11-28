@@ -32,7 +32,7 @@ export function progressoDeSelar(decorridoMs: number, total = TEMPO_DE_SELAR_MS,
  * Vive direto no corpo da página, porque a carta concluída sai da lista no mesmo instante.
  * Só transform e opacity; em movimento reduzido não há partículas, só a mensagem.
  */
-export function estourarSelo(alvo: Element | null, elemento: ElementId, reduzido: boolean): void {
+export function estourarSelo(alvo: Element | null, elemento: ElementId, reduzido: boolean, texto: string = TEXTO_DE_SELO): void {
   if (typeof document === 'undefined') return;
   const caixa = alvo?.getBoundingClientRect();
   const x = caixa ? caixa.left + caixa.width / 2 : window.innerWidth / 2;
@@ -58,7 +58,7 @@ export function estourarSelo(alvo: Element | null, elemento: ElementId, reduzido
   mensagem.className = 'rc-mensagem';
   mensagem.setAttribute('role', 'status');
   mensagem.dataset.element = elemento;
-  mensagem.textContent = TEXTO_DE_SELO;
+  mensagem.textContent = texto;
   mensagem.style.top = `${Math.max(16, y - 64)}px`;
   mensagem.style.animationDuration = `${MENSAGEM_DE_SELO_MS}ms`;
   document.body.append(raiz, mensagem);

@@ -91,6 +91,8 @@ interface SeloDeConclusaoProps {
   onConcluir?: () => void;
   /** Toque simples: só desfaz a conclusão de um ritual já selado. */
   onDesfazer?: () => void;
+  /** Frase do estouro ao completar (padrão: a de ritual). */
+  mensagem?: string;
 }
 
 /**
@@ -98,7 +100,7 @@ interface SeloDeConclusaoProps {
  * (TEMPO_DE_SELAR_MS): um quadrante acende por fatia e o anel avança junto; soltar antes cancela.
  * Nunca é dourado cheio: o único botão dourado da tela é "Novo ritual".
  */
-export function SeloDeConclusao({ titulo, elemento, concluido, grande = false, progresso = null, onConcluir, onDesfazer }: SeloDeConclusaoProps) {
+export function SeloDeConclusao({ titulo, elemento, concluido, grande = false, progresso = null, onConcluir, onDesfazer, mensagem }: SeloDeConclusaoProps) {
   const reduzido = useMotionPreference();
   const idDica = useId();
   const botao = useRef<HTMLButtonElement>(null);
@@ -106,6 +108,8 @@ export function SeloDeConclusao({ titulo, elemento, concluido, grande = false, p
   const quadro = useRef(0);
   const acesosRef = useRef(0);
   const porTeclado = useRef(false);
+  /** Soltar o dedo depois de selar gera um clique no mesmo selo, que já virou 'feito': ele não pode desfazer. */
+  const ignorarCliqueDeSoltar = useRef(false);
   const [acesos, setAcesos] = useState(0);
   const [segurando, setSegurando] = useState(false);
   const [estourou, setEstourou] = useState(false);
@@ -135,7 +139,9 @@ export function SeloDeConclusao({ titulo, elemento, concluido, grande = false, p
         if (estado.acesos > 0 && !estado.completo) tocarPonto(elemento, estado.acesos - 1);
       }
       if (estado.completo) {
-        estourarSelo(botao.current, elemento, reduzido);
+        estourarSelo(botao.current, elemento, reduzido, mensagem);
+        ignorarCliqueDeSoltar.current = true;
+        window.setTimeout(() => { ignorarCliqueDeSoltar.current = false; }, 700);
         tocarSelo();
         setEstourou(true);
         cancelAnimationFrame(quadro.current);
@@ -160,7 +166,7 @@ export function SeloDeConclusao({ titulo, elemento, concluido, grande = false, p
       aria-label={concluido ? `Desfazer conclusão de ${titulo}` : `Segure para concluir ${titulo}`}
       aria-describedby={concluido ? undefined : idDica}
       title={concluido ? 'Desfazer conclusão' : 'Segure para concluir'}
-      onClick={concluido ? onDesfazer : undefined}
+      onClick={concluido ? () => { if (ignorarCliqueDeSoltar.current) { ignorarCliqueDeSoltar.current = false; return; } onDesfazer?.(); } : undefined}
       onContextMenu={(evento) => evento.preventDefault()}
       onPointerDown={(evento) => { if (evento.button === 0) { porTeclado.current = false; comecar(); } }}
       onPointerUp={parar}
