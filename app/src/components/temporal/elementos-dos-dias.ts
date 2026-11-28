@@ -32,3 +32,13 @@ export function elementosDoDia(contagem: ContagemDoDia | undefined): ElementoDoD
 export function calor(valor: number, maximo: number): number {
   return maximo > 0 && valor > 0 ? Math.min(1, Math.max(0.18, valor / maximo)) : 0;
 }
+
+/** The element with most completions in the day; a tie goes to the first in the fixed order. */
+export function elementoDominante(contagem: ContagemDoDia | undefined): ElementoDoDia | undefined {
+  if (!contagem) return undefined;
+  let melhor: ElementoDoDia | undefined;
+  for (const elemento of ORDEM_DOS_ELEMENTOS) {
+    if (contagem[elemento] > 0 && (!melhor || contagem[elemento] > contagem[melhor])) melhor = elemento;
+  }
+  return melhor;
+}

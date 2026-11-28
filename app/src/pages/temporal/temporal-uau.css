@@ -64,7 +64,9 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0;
   padding: 4px;
-  border: var(--ds-edge);
+  border: 1px solid var(--mat-latao);
+  outline: 1px solid rgb(var(--el-gold) / .15);
+  outline-offset: 2px;
   border-radius: 16px;
   background: var(--ds-surface-sunken);
   box-shadow: inset 0 1px 6px rgb(0 0 0 / 28%);
@@ -109,6 +111,10 @@
     opacity var(--ds-duration-feedback) var(--ds-ease);
 }
 .temporal-navigation[data-pronto='true'] > .temporal-aba-marca { opacity: 1; }
+/* The lozenge of the active scale, at the foot of its item. */
+.temporal-navigation > a[aria-current='page']::after { content: ""; position: absolute; inset-inline-start: 50%; inset-block-end: 3px; inline-size: 6px; block-size: 6px; background: rgb(var(--el-gold)); transform: translateX(-50%) rotate(45deg); }
+/* Changing scale zooms the weave: it settles from a little smaller. */
+.temporal-surface .temporal-corpo { animation: temporal-zoom var(--ds-duration-settle) var(--ds-ease) backwards; }
 
 /* The sky is a neighbour of the time, not one of its views. */
 .temporal-ceu { display: flex; gap: 8px; margin-top: 8px; }
@@ -233,56 +239,52 @@
 }
 .temporal-calendario::-webkit-scrollbar { display: none; }
 
-/* ---------- Semana: the days as runes with a ring that draws itself ---------- */
+/* ---------- Semana: the loom. Each day is a thread; its height is what was done, its ink the day's element ---------- */
 .temporal-week-days { gap: 6px; padding-block: 4px; }
 .temporal-week-days > button {
   position: relative;
   isolation: isolate;
-  min-height: 108px;
-  padding: 8px 2px 10px;
-  gap: 4px;
-  border-color: var(--ds-fio);
-  border-radius: 16px;
-  background: var(--ds-surface-raised);
-  box-shadow: var(--ds-rim);
-  transition: scale var(--ds-duration-settle) var(--ds-ease-conjure), border-color var(--ds-duration-feedback) var(--ds-ease), background-color var(--ds-duration-feedback) var(--ds-ease), box-shadow var(--ds-duration-settle) var(--ds-ease);
+  min-height: 176px;
+  padding: 8px 2px 8px;
+  gap: 6px;
+  justify-content: flex-start;
+  border-color: transparent;
+  border-radius: 12px;
+  background: transparent;
+  transition: scale var(--ds-duration-settle) var(--ds-ease-conjure), border-color var(--ds-duration-feedback) var(--ds-ease), background-color var(--ds-duration-feedback) var(--ds-ease);
 }
 .temporal-week-days > button:active { scale: .94; transition-duration: var(--ds-duration-press); }
-.temporal-week-days > button > span:first-child { text-transform: capitalize; letter-spacing: .04em; }
-.temporal-runa-anel { position: relative; display: grid; place-items: center; inline-size: 40px; block-size: 40px; }
-.temporal-runa-anel svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
-.temporal-runa-anel circle { fill: none; stroke-width: 3; }
-.temporal-anel-trilha { stroke: rgb(var(--el-muted) / .22); }
-.temporal-anel-arco {
-  stroke: var(--semana-acento);
-  stroke-linecap: round;
-  stroke-dasharray: calc(var(--parte, 0) * 100) 100;
-  transform-box: view-box;
-  transform-origin: 20px 20px;
-  rotate: -90deg;
-  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--semana-aura) 70%, transparent));
+.temporal-fio-dia { text-transform: capitalize; letter-spacing: .04em; }
+.temporal-fio { position: relative; display: flex; align-items: flex-end; justify-content: center; inline-size: 100%; block-size: 96px; }
+.temporal-fio::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 50%; border-inline-start: 1px solid rgb(var(--el-muted) / .35); translate: -50% 0; }
+.temporal-fio-tinta {
+  position: relative;
+  inline-size: 8px;
+  block-size: 100%;
+  border-radius: 4px 4px 0 0;
+  background: var(--tinta, var(--semana-acento));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--tinta, var(--semana-aura)) 55%, transparent);
+  transform-origin: 50% 100%;
+  transform: scaleY(var(--parte, 0));
 }
-.temporal-week-days .temporal-runa-anel strong { position: relative; font-family: var(--ds-font-heading); font-size: var(--ds-text-small); font-weight: 500; line-height: 1; color: rgb(var(--el-text)); }
+.temporal-fio-tinta[data-element='fogo'] { --tinta: var(--element-fogo); }
+.temporal-fio-tinta[data-element='agua'] { --tinta: var(--element-agua); }
+.temporal-fio-tinta[data-element='ar'] { --tinta: var(--element-ar); }
+.temporal-fio-tinta[data-element='terra'] { --tinta: var(--element-terra); }
+/* The brass thread at the foot of the loom; today carries the lozenge. */
+.temporal-fio-base { position: relative; inline-size: 100%; block-size: 2px; border-radius: 1px; background: var(--mat-latao); }
+.temporal-week-days > button[data-tempo='hoje'] .temporal-fio-base::after { content: ""; position: absolute; inset-inline-start: 50%; inset-block-start: 50%; inline-size: 9px; block-size: 9px; background: rgb(var(--el-gold)); box-shadow: 0 0 8px color-mix(in srgb, var(--semana-aura) 70%, transparent); transform: translate(-50%, -50%) rotate(45deg); }
+.temporal-week-days > button[data-tempo='passado'] :is(.temporal-fio, .temporal-fio-dia) { opacity: .62; }
+.temporal-week-days > button[data-tempo='futuro'] .temporal-fio::before { border-inline-start: 1px dashed rgb(var(--el-muted) / .5); }
+.temporal-week-days > button[data-tempo='futuro'] .temporal-fio-base { background: transparent; border-block-start: 1px dashed var(--mat-latao); }
+.temporal-week-days .temporal-fio-numero { font-family: var(--ds-font-heading); font-size: var(--ds-text-small); font-weight: 500; line-height: 1; color: rgb(var(--el-text)); }
 .temporal-week-days > button > small { min-block-size: 1.2em; font-size: var(--ds-text-micro); line-height: 1.2; font-variant-numeric: tabular-nums; }
-/* Today: a lamp is lit behind the rune. */
-.temporal-week-days > button[aria-current='date'] {
-  border-color: rgb(var(--el-gold) / .55);
-  background:
-    radial-gradient(ellipse 90% 60% at 50% 22%, color-mix(in srgb, var(--semana-aura) 30%, transparent), transparent 100%),
-    var(--ds-surface-raised);
-  box-shadow: var(--ds-rim), 0 0 26px color-mix(in srgb, var(--semana-aura) 26%, transparent);
-}
-.temporal-week-days > button[aria-current='date'] > span:first-child { color: rgb(var(--el-gold)); }
-.temporal-week-days > button[aria-current='date'] .temporal-anel-trilha { stroke: rgb(var(--el-gold) / .45); }
-/* The day in focus: lifted, and lit from within by the week's colour. */
+.temporal-week-days > button[aria-current='date'] > .temporal-fio-dia { color: rgb(var(--el-gold)); }
+/* The day in focus: a framed thread, lit from within by the week's colour. */
 .temporal-week-days > button[aria-pressed='true'] {
-  scale: 1.04;
   color: rgb(var(--el-text));
-  border-color: color-mix(in srgb, var(--semana-acento) 70%, transparent);
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--semana-acento) 20%, transparent), transparent 80%),
-    rgb(var(--el-surface) / 80%);
-  box-shadow: var(--ds-rim), var(--ds-lift-near), 0 0 24px color-mix(in srgb, var(--semana-aura) 32%, transparent);
+  border-color: color-mix(in srgb, var(--semana-acento) 60%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--semana-acento) 14%, transparent), transparent 80%);
 }
 .temporal-week-days > button[aria-pressed='true']:active { scale: 1; }
 
@@ -585,17 +587,18 @@
 .temporal-mapa-grade[data-direcao] .temporal-mapa-mes { animation: temporal-acender var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-stagger) * var(--i, 0)) backwards; }
 .temporal-surface[data-entrada='plena'] .temporal-month-showcase,
 .temporal-month-grid[data-direcao] .temporal-month-showcase { animation: temporal-acender var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-stagger) * var(--i, 0)) backwards; }
-.temporal-surface[data-entrada='plena'] .temporal-anel-arco,
-.temporal-week-days[data-direcao] .temporal-anel-arco { animation: temporal-tracar var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-stagger) * var(--i, 0)) backwards; }
+.temporal-surface[data-entrada='plena'] .temporal-fio-tinta,
+.temporal-week-days[data-direcao] .temporal-fio-tinta { animation: temporal-tecer var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-stagger) * var(--i, 0)) backwards; }
 
 /* Coming back from another screen: the scene is already known, so it only fades in. */
-.temporal-surface[data-entrada='breve'] .temporal-corpo { animation: temporal-aparecer var(--ds-duration-reveal) var(--ds-ease) backwards; }
+
 
 @keyframes temporal-aparecer { from { opacity: 0; } }
 @keyframes temporal-subir { from { opacity: 0; transform: translateY(14px); } }
 @keyframes temporal-erguer { from { opacity: 0; translate: 0 10px; } }
 @keyframes temporal-acender { from { opacity: .2; filter: saturate(0); } }
-@keyframes temporal-tracar { from { stroke-dasharray: 0 100; } }
+@keyframes temporal-tecer { from { transform: scaleY(0); } }
+@keyframes temporal-zoom { from { opacity: 0; transform: scale(.96); } }
 @keyframes temporal-respira { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
 
 /* ---------- Small screens ---------- */

@@ -7,7 +7,7 @@ import { TemporalDayAgenda } from '@/components/temporal/TemporalDayAgenda';
 import { useTemporalView } from '@/components/temporal/useTemporalView';
 import { useDirecao } from '@/components/temporal/useDirecao';
 import { useElementosDosDias } from '@/components/temporal/useElementosDosDias';
-import { elementosDoDia } from '@/components/temporal/elementos-dos-dias';
+import { elementoDominante } from '@/components/temporal/elementos-dos-dias';
 import { Contagem } from '@/components/motion/Contagem';
 import { dateToInput } from '@/lib/temporal/recurrence';
 
@@ -44,25 +44,23 @@ export const TemporalWeekPage = () => {
       <button type="button" className="temporal-action" onClick={() => setSelectedDayStamp(Date.now())}>Ir para hoje</button>
       <label>Semana começa em<select value={weekStartsOn} onChange={event => setWeekStartsOn(Number(event.target.value) as 0 | 1)}><option value={0}>Domingo</option><option value={1}>Segunda</option></select></label>
     </div>
-    <div className="temporal-week-days" key={dateToInput(interval.start)} data-direcao={direcao} role="group" aria-label="Dias da semana">
+    <div className="temporal-week-days" key={dateToInput(interval.start)} data-direcao={direcao} data-tear role="group" aria-label="Dias da semana">
       {interval.days.map((day, index) => {
         const total = Math.max(day.commitmentsCount, day.totalCompleted);
-        const feitos = elementosDoDia(elementos.get(day.dayStamp));
+        const dominante = elementoDominante(elementos.get(day.dayStamp));
         return <button key={day.dayStamp} type="button" aria-pressed={selected?.dayStamp === day.dayStamp} aria-current={day.dayStamp === today ? 'date' : undefined}
           aria-controls="temporal-selected-day" aria-label={`${day.date.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}, ${day.commitmentsCount} na agenda, ${day.totalCompleted} registros de conclusão`}
-          style={{ '--parte': total > 0 ? (day.totalCompleted / total).toFixed(3) : '0', '--i': index } as CSSProperties}
+          data-tempo={day.dayStamp === today ? 'hoje' : (day.dayStamp ?? 0) < (today ?? 0) ? 'passado' : 'futuro'} style={{ '--parte': total > 0 ? (day.totalCompleted / total).toFixed(3) : '0', '--i': index } as CSSProperties}
           onClick={() => setSelectedDayStamp(day.dayStamp)}>
-          <span>{day.date.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}</span>
-          <span className="temporal-runa-anel" aria-hidden="true">
-            <svg viewBox="0 0 40 40" focusable="false"><circle className="temporal-anel-trilha" cx="20" cy="20" r="17" />{day.totalCompleted > 0 && <circle className="temporal-anel-arco" cx="20" cy="20" r="17" pathLength={100} />}</svg>
-            <strong>{day.date.getDate()}</strong>
-          </span>
+          <span className="temporal-fio-dia">{day.date.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}</span>
+          <span className="temporal-fio" aria-hidden="true"><i className="temporal-fio-tinta" data-element={dominante} /></span>
+          <span className="temporal-fio-base" aria-hidden="true" />
+          <strong className="temporal-fio-numero">{day.date.getDate()}</strong>
           <small aria-hidden="true">{day.commitmentsCount > 0 ? day.commitmentsCount : '\u00a0'}</small>
-          <em className="temporal-marcas" aria-hidden="true">{feitos.map((elemento) => <i key={elemento} className="temporal-marca-elemento" data-element={elemento} />)}</em>
         </button>;
       })}
     </div>
-    <p className="temporal-legenda">O anel mostra o que foi concluído do que estava na agenda; o número abaixo é a agenda do dia.</p>
+    <p className="temporal-legenda">A altura do fio mostra o que foi concluído do que estava na agenda; o número abaixo é a agenda do dia.</p>
     {selected && <div className="temporal-vidro">
       <div className="temporal-vidro-luz" aria-hidden="true" />
       <section id="temporal-selected-day" className="temporal-selected-day ds-glass-float" data-luz aria-labelledby="temporal-selected-heading">
