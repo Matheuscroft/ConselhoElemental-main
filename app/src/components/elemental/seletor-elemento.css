@@ -1,0 +1,11 @@
+/*
+ * The compact element chooser: four seals in one row, the name below each, never a sideways scroll.
+ * The veil and the border wash are pseudo-element opacity (no colour animation); the colour arrives at once as --selo-wash.
+ */
+.seletor-elemento { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(var(--sel-n, 4), minmax(0, 1fr)); align-items: start; justify-items: center; min-inline-size: 0; max-inline-size: 100%; padding: 6px 4px; border-radius: 16px; overflow-x: clip; }
+.seletor-elemento::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: color-mix(in srgb, var(--selo-wash, transparent) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, rgb(var(--el-gold)) 40%, var(--selo-wash, transparent)); opacity: 0; transition: opacity var(--ds-duration-conjure) var(--ds-ease); }
+.seletor-elemento[data-elemento]::before { opacity: 1; }
+.seletor-elemento-item { inline-size: 100%; min-inline-size: 44px; min-block-size: 44px; padding: 4px 2px; border-radius: 12px; }
+.seletor-elemento-item .ds-medalhao-nome { color: rgb(var(--el-muted)); transition: color var(--ds-duration-feedback) var(--ds-ease); }
+.seletor-elemento-item[aria-checked='true'] .ds-medalhao-nome { color: rgb(var(--el-gold)); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .seletor-elemento::before, .seletor-elemento-item .ds-medalhao-nome { transition: none; } }

@@ -74,3 +74,6 @@
 
 /* in the creation steps the step already asks the question: the legend stays for screen readers only */
 .ciclo-assistente .cycle-picker-grupo > legend { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* without the confirm button the footer holds only the "Sem elemento" link, and the card is the choice */
+.es-rodape[data-sem-confirmar] { justify-content: center; }

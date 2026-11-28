@@ -1,17 +1,19 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import { ELEMENTS } from '@/constants';
+import { AURA } from '@/lib/design/palette';
 import type { ElementId } from '@/types';
 import './element-stack-slider.css';
 
-const ORDEM: readonly ElementId[] = ['terra', 'fogo', 'agua', 'ar'];
+const ORDEM_PADRAO: readonly ElementId[] = ['terra', 'fogo', 'agua', 'ar'];
 
 /** The flat, saturated colour each slide washes the card with, and the ink that reads on it. */
 const FUNDO: Record<ElementId, { cor: string; tinta: string }> = {
   terra: { cor: '#86c46f', tinta: '#0f1f10' },
   fogo: { cor: '#ff8a4a', tinta: '#2a0f05' },
   agua: { cor: '#4aa9ec', tinta: '#06182a' },
-  ar: { cor: '#d3e6ef', tinta: '#0e1a22' },
+  // the Air card is the project's lilac (palette.ts), no longer the old ice blue; the ink stays the dark one
+  ar: { cor: AURA.ar, tinta: '#0e1a22' },
 };
 
 /** The giant word, letter by letter: the old one leaves upward (or downward) and the new one rolls in behind it. */
@@ -33,8 +35,24 @@ function Palavra({ texto, saindo, direcao }: { texto: string; saindo: string | n
  * Slide with the arrows, a vertical swipe, the keyboard (↑ ↓) or the dots; "Escolher" commits, so browsing is free.
  * Controlled: it creates nothing, the caller owns the chosen element.
  */
-export function ElementStackSlider({ elemento, onElemento }: { elemento: ElementId | null; onElemento: (elemento: ElementId | null) => void }) {
-  const [indice, setIndice] = useState(() => Math.max(0, ORDEM.indexOf(elemento ?? 'terra')));
+export interface ElementStackSliderProps {
+  elemento: ElementId | null;
+  onElemento: (elemento: ElementId | null) => void;
+  /** When true the full "Escolher X" button leaves: the element in view IS the chosen one and `onElemento` fires at every change. Default false keeps the old behaviour. */
+  semConfirmar?: boolean;
+  /** Called whenever the element in view changes by the user (and once on mount in `semConfirmar`), chosen or not. */
+  onAtivoChange?: (elemento: ElementId) => void;
+  /** A subset of the elements, in the canonical order. */
+  elementos?: readonly ElementId[];
+  /** Shows the "Sem elemento" link while something is chosen. Default true. */
+  permitirLimpar?: boolean;
+}
+
+export function ElementStackSlider({ elemento, onElemento, semConfirmar = false, onAtivoChange, elementos, permitirLimpar = true }: ElementStackSliderProps) {
+  const chave = elementos?.join(',') ?? '';
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `chave` is the stable identity of `elementos`
+  const ORDEM = useMemo(() => (elementos && elementos.length > 0 ? ORDEM_PADRAO.filter((id) => elementos.includes(id)) : ORDEM_PADRAO), [chave]);
+  const [indice, setIndice] = useState(() => Math.max(0, ORDEM.indexOf(elemento ?? ORDEM[0])));
   const [saindo, setSaindo] = useState<string | null>(null);
   const [direcao, setDirecao] = useState<1 | -1>(1);
   const [visto, setVisto] = useState(elemento);
@@ -48,9 +66,9 @@ export function ElementStackSlider({ elemento, onElemento }: { elemento: Element
     setDirecao(novo > indice ? 1 : -1);
     setSaindo(ELEMENTS[ORDEM[indice]].name);
     setIndice(novo);
-  }, [indice]);
+  }, [ORDEM, indice]);
   // Someone else changed the element (a suggestion filled it): follow it (adjusted while rendering, React's own pattern).
-  if (elemento !== visto) { setVisto(elemento); if (elemento) mover(ORDEM.indexOf(elemento)); }
+  if (elemento !== visto) { setVisto(elemento); if (elemento && ORDEM.includes(elemento)) mover(ORDEM.indexOf(elemento)); }
   // the old word is gone after its exit
   useEffect(() => {
     if (!saindo) return undefined;
@@ -58,7 +76,21 @@ export function ElementStackSlider({ elemento, onElemento }: { elemento: Element
     return () => window.clearTimeout(fim);
   }, [saindo]);
 
-  const ir = useCallback((passo: 1 | -1) => mover((indice + passo + ORDEM.length) % ORDEM.length), [indice, mover]);
+  /** A move the user asked for: slide, tell the caller what is in view and, without the confirm button, choose it. */
+  const ir = useCallback((passo: 1 | -1) => {
+    const novo = (indice + passo + ORDEM.length) % ORDEM.length;
+    if (novo === indice) return;
+    mover(novo);
+    onAtivoChange?.(ORDEM[novo]);
+    if (semConfirmar) onElemento(ORDEM[novo]);
+  }, [ORDEM, indice, mover, onAtivoChange, onElemento, semConfirmar]);
+  // without the confirm button the first element in view is announced once, so the caller never holds a stale "none"
+  const anunciado = useRef(false);
+  useEffect(() => {
+    if (!semConfirmar || anunciado.current) return;
+    anunciado.current = true;
+    onAtivoChange?.(ORDEM[indice]);
+  }, [ORDEM, indice, onAtivoChange, semConfirmar]);
   const aoTeclar = (evento: KeyboardEvent<HTMLDivElement>) => {
     if (evento.key === 'ArrowDown' || evento.key === 'ArrowRight') { evento.preventDefault(); ir(1); }
     if (evento.key === 'ArrowUp' || evento.key === 'ArrowLeft') { evento.preventDefault(); ir(-1); }
@@ -94,11 +126,13 @@ export function ElementStackSlider({ elemento, onElemento }: { elemento: Element
         </div>
       </div>
       <p className="sr-only" aria-live="polite">{ELEMENTS[atual].name}, {indice + 1} de {ORDEM.length}. {ELEMENTS[atual].description}</p>
-      <div className="es-rodape">
-        <button type="button" className="es-escolher" aria-pressed={escolhido} onClick={() => onElemento(escolhido ? null : atual)}>
-          {escolhido ? <>✓ {ELEMENTS[atual].name} escolhido</> : <>Escolher {ELEMENTS[atual].name}</>}
-        </button>
-        {elemento ? <button type="button" className="es-limpar" onClick={() => onElemento(null)}>Sem elemento</button> : null}
+      <div className="es-rodape" data-sem-confirmar={semConfirmar ? '' : undefined}>
+        {semConfirmar ? null : (
+          <button type="button" className="es-escolher" aria-pressed={escolhido} onClick={() => onElemento(escolhido ? null : atual)}>
+            {escolhido ? <>✓ {ELEMENTS[atual].name} escolhido</> : <>Escolher {ELEMENTS[atual].name}</>}
+          </button>
+        )}
+        {elemento && permitirLimpar ? <button type="button" className="es-limpar" onClick={() => onElemento(null)}>Sem elemento</button> : null}
       </div>
     </div>
   );
