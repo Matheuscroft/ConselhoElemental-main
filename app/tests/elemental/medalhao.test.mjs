@@ -73,3 +73,10 @@ test('movimento reduzido apaga exatamente as transicoes do medalhao', () => {
   const reduzido = regras.slice(regras.indexOf('@media (prefers-reduced-motion: reduce)'));
   assert.ok(reduzido.includes('.ds-medalhao::before, .ds-medalhao::after, .ds-medalhao-feixe, .ds-medalhao > svg { transition: none; }'));
 });
+
+test('grimorio: o cartao de maestria usa o selo, nao a miniatura fotografica', () => {
+  const fonte = readFileSync(resolve(root, 'src/components/grimorio/ElementMasteryCard.tsx'), 'utf8');
+  assert.match(fonte, /<SeloElemental/);
+  assert.doesNotMatch(fonte, /<img/);
+  assert.doesNotMatch(fonte, /\/sanctuary\/elements\//);
+});

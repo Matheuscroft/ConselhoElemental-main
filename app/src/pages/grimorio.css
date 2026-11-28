@@ -55,6 +55,7 @@
 .grimoire-element > summary:focus-visible, .grimoire-timeline summary:focus-visible { outline-offset: 2px; border-radius: var(--ds-raio-controle); }
 .grimoire-element-art { flex: 0 0 64px; width: 64px; height: 64px; position: relative; display: grid; place-items: center; color: var(--elem-acento); }
 .grimoire-element-art img { position: absolute; inset: 9px; width: calc(100% - 18px); height: calc(100% - 18px); object-fit: contain; }
+.grimoire-element-selo { position: absolute; inset: 0; display: grid; place-items: center; }
 .grimoire-element-name { display: grid; flex: 1; gap: 4px; min-width: 0; }
 .grimoire-element-name strong { font-family: Cinzel, Georgia, serif; font-weight: 500; font-size: var(--ds-text-lead); color: var(--elem-acento); }
 .grimoire-element-name > span { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
