@@ -1,0 +1,325 @@
+/*
+ * Trilhas no idioma de Hogwarts Legacy: o fundo do mapa, o nó (losango de latão com medalhão) e a corrente.
+ * Regra de cor: cor do elemento = onde você está agora; ouro fosco = o que já foi conquistado; latão = o que
+ * ainda vem e o que emoldura. Sem vidro, sem backdrop-filter, sem tracejado. Só opacity e transform se movem,
+ * pelos batimentos --ds-duration-* e --ds-stagger. O repouso é parado; a única exceção é a respiração lenta do
+ * feixe da próxima etapa (em opacity, no batimento mais longo, com número finito de voltas).
+ * Prefixo tr-. Os seis estados vêm de li[data-estado]: adormecida, proxima, andamento, feita, ciclo, indisponivel.
+ */
+
+/* ---------- O fundo: base azul-marinho, véu do elemento, poeira estática e vinheta lateral ---------- */
+.quest-board {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(90deg, rgb(var(--el-canvas) / .5) 0, transparent 10%, transparent 90%, rgb(var(--el-canvas) / .5) 100%),
+    radial-gradient(circle at center, rgb(255 255 255 / .16) 0 1px, transparent 1.5px) 0 0 / 96px 96px,
+    radial-gradient(circle at center, rgb(255 255 255 / .08) 0 1px, transparent 1.5px) 31px 47px / 140px 140px,
+    radial-gradient(ellipse 90% 38% at 50% 0, var(--elem-tinta), transparent 72%),
+    rgb(var(--el-surface));
+}
+/* O grão que já existe, a meia força, atrás do conteúdo. */
+.quest-board::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--quest-grao);
+  background-size: 120px 120px;
+  opacity: .5;
+}
+.tr-mapa { position: relative; }
+/* Um foco discreto atrás da etapa atual. */
+.quest-path > li:is([data-estado="proxima"], [data-estado="andamento"])::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inline-size: 280px;
+  block-size: 280px;
+  left: calc(50% + var(--step-offset) * var(--quest-swing) - 140px);
+  top: calc(56px - 140px);
+  background: radial-gradient(circle, color-mix(in srgb, var(--elem-acento) 14%, transparent), transparent 70%);
+  pointer-events: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .quest-board { background: radial-gradient(ellipse 90% 38% at 50% 0, var(--elem-tinta), transparent 72%), rgb(var(--el-surface)); }
+  .quest-board::before { display: none; }
+}
+
+/* ---------- Os seis estados: só variáveis; o desenho do nó é um só ---------- */
+.quest-path > li {
+  --tr-moldura: color-mix(in srgb, var(--mat-latao) 55%, transparent);
+  --tr-filete: color-mix(in srgb, var(--mat-latao) 28%, transparent);
+  --tr-filete-largura: 1px;
+  --tr-vertice: var(--tr-moldura);
+  --tr-medalhao: rgb(var(--el-canvas));
+  --tr-glifo: color-mix(in srgb, var(--elem-acento) 60%, transparent);
+  --tr-glifo-luz: none;
+  --tr-estado: rgb(var(--el-muted));
+}
+.quest-path > li[data-estado="proxima"],
+.quest-path > li[data-estado="andamento"] {
+  --tr-moldura: var(--mat-latao);
+  --tr-filete: var(--elem-acento);
+  --tr-filete-largura: 1.5px;
+  --tr-vertice: var(--mat-latao);
+  --tr-medalhao: radial-gradient(circle at 50% 40%, var(--elem-tinta), transparent 75%), rgb(var(--el-canvas));
+  --tr-glifo: var(--elem-acento);
+  --tr-glifo-luz: drop-shadow(0 0 6px color-mix(in srgb, var(--elem-acento) 60%, transparent));
+  --tr-estado: var(--elem-acento);
+}
+.quest-path > li[data-estado="feita"] {
+  --tr-moldura: rgb(var(--el-gold));
+  --tr-filete: rgb(var(--el-gold) / .5);
+  --tr-vertice: rgb(var(--el-gold));
+  --tr-medalhao: color-mix(in srgb, rgb(var(--el-gold)) 20%, rgb(var(--el-canvas)));
+  --tr-glifo: rgb(var(--el-gold));
+  --tr-estado: rgb(var(--el-gold));
+}
+.quest-path > li[data-estado="ciclo"] {
+  --tr-vertice: var(--elem-acento);
+}
+.quest-path > li[data-estado="indisponivel"] {
+  --tr-moldura: color-mix(in srgb, var(--mat-latao) 25%, transparent);
+  --tr-filete: color-mix(in srgb, var(--mat-latao) 14%, transparent);
+  --tr-medalhao: color-mix(in srgb, rgb(var(--el-canvas)) 40%, rgb(var(--el-surface)));
+  --tr-glifo: rgb(var(--el-muted));
+}
+
+/* ---------- O nó: um losango de latão com um medalhão redondo dentro ---------- */
+.tr-no-caixa {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 76px;
+  block-size: 76px;
+  flex: 0 0 auto;
+  margin-block: 8px;
+  transition: transform var(--ds-duration-settle) var(--ds-ease-conjure);
+  animation: tr-acender var(--ds-duration-settle) var(--ds-ease-conjure) calc(var(--passo, 0) * var(--ds-stagger)) backwards;
+}
+.quest-step:active .tr-no-caixa { transform: scale(.96); transition-duration: var(--ds-duration-press); }
+/* A moldura: um quadrado de 54 px girado 45 graus. O filete vai por dentro; os quatro vértices ganham um mini-losango. */
+.tr-no-moldura {
+  position: absolute;
+  inset: 11px;
+  box-sizing: border-box;
+  transform: rotate(45deg);
+  border: 1.5px solid var(--tr-moldura);
+  background: rgb(var(--el-canvas));
+}
+.tr-no-moldura::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: var(--tr-filete-largura) solid var(--tr-filete);
+}
+.tr-no-moldura::after {
+  content: '';
+  position: absolute;
+  inset: -3.5px;
+  background:
+    linear-gradient(var(--tr-vertice), var(--tr-vertice)) 0 0 / 5px 5px no-repeat,
+    linear-gradient(var(--tr-vertice), var(--tr-vertice)) 100% 0 / 5px 5px no-repeat,
+    linear-gradient(var(--tr-vertice), var(--tr-vertice)) 0 100% / 5px 5px no-repeat,
+    linear-gradient(var(--tr-vertice), var(--tr-vertice)) 100% 100% / 5px 5px no-repeat;
+}
+.quest-path > li[data-estado="indisponivel"] .tr-no-moldura::after { display: none; }
+/* A seleção: um segundo losango de latão, a 8 px da moldura. */
+.tr-no-selecao {
+  position: absolute;
+  inset: 3px;
+  transform: rotate(45deg);
+  border: 1.5px solid var(--mat-latao);
+  opacity: 0;
+  transition: opacity var(--ds-duration-feedback) var(--ds-ease);
+  pointer-events: none;
+}
+.quest-step[aria-expanded="true"] .tr-no-selecao { opacity: 1; }
+/* O medalhão: relevo estático, sem lábio, sem domo de vidro, sem aro iridescente. */
+.tr-no-medalhao {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 46px;
+  block-size: 46px;
+  border-radius: 50%;
+  background: var(--tr-medalhao);
+  color: var(--tr-glifo);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), inset 0 -6px 10px rgb(0 0 0 / .3), 0 10px 18px -8px rgb(0 0 0 / .6);
+}
+.tr-no-medalhao > svg { filter: var(--tr-glifo-luz); }
+/* Em andamento: um anel estático, preenchido até a metade, na cor do elemento. */
+.quest-path > li[data-estado="andamento"] .tr-no-medalhao::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: conic-gradient(var(--elem-acento) 0 50%, transparent 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), black calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), black calc(100% - 2px));
+}
+
+/* ---------- A próxima etapa: um feixe que acende uma vez, respira devagar e a plaqueta "Começar" ---------- */
+.tr-feixe {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-end: 50%;
+  inline-size: 28px;
+  block-size: 72px;
+  margin-inline-start: -14px;
+  pointer-events: none;
+  background: linear-gradient(to top, color-mix(in srgb, var(--elem-acento) 85%, transparent), transparent);
+  clip-path: polygon(43% 100%, 57% 100%, 100% 0, 0 0);
+  -webkit-mask-image: radial-gradient(ellipse 60% 100% at 50% 100%, black 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 60% 100% at 50% 100%, black 30%, transparent 100%);
+  /* Acende uma vez; depois respira no batimento mais longo. 50 voltas (cerca de um minuto) e para: nada gira para sempre. */
+  animation:
+    tr-feixe-acende var(--ds-duration-conjure) var(--ds-ease) calc(var(--passo, 0) * var(--ds-stagger)) backwards,
+    tr-feixe-respira var(--ds-duration-conjure) ease-in-out calc(var(--passo, 0) * var(--ds-stagger) + var(--ds-duration-conjure)) 50 alternate;
+}
+.tr-comecar {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-end: calc(100% + 6px);
+  translate: -50% 0;
+  padding: 6px 12px;
+  border: 1px solid var(--mat-latao);
+  border-radius: 12px;
+  background: rgb(var(--el-surface));
+  color: var(--elem-acento);
+  font-size: var(--ds-text-micro);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: tr-plaqueta var(--ds-duration-reveal) var(--ds-ease) calc(var(--passo, 0) * var(--ds-stagger) + var(--ds-stagger) * 2) backwards;
+}
+/* O entalhe em losango, apontando o nó. */
+.tr-comecar::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: 100%;
+  inline-size: 8px;
+  block-size: 8px;
+  margin: -4px 0 0 -4px;
+  transform: rotate(45deg);
+  background: rgb(var(--el-surface));
+  border-right: 1px solid var(--mat-latao);
+  border-bottom: 1px solid var(--mat-latao);
+}
+
+/* ---------- O rótulo, em placa ---------- */
+.quest-step-label.tr-placa {
+  min-width: 0;
+  max-inline-size: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgb(var(--el-canvas) / .86);
+  overflow-wrap: anywhere;
+  animation: tr-subir var(--ds-duration-reveal) var(--ds-ease) calc(var(--passo, 0) * var(--ds-stagger) + var(--ds-stagger)) backwards;
+}
+/* O nome da Jornada se repete em cada etapa: o nó e "Etapa N" já dizem o bastante. */
+.tr-placa .ds-meta > span:not(:last-child) { display: none; }
+.tr-placa small {
+  color: var(--quest-muted);
+  font-size: var(--ds-text-micro);
+  line-height: 1.4;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.tr-placa strong { color: var(--quest-text); font-size: var(--ds-text-body); font-weight: 600; line-height: 1.4; }
+.quest-path > li:is([data-estado="proxima"], [data-estado="andamento"]) .tr-placa strong { font-size: var(--ds-text-lead); }
+.tr-estado { color: var(--tr-estado); font-size: var(--ds-text-micro); line-height: 1.4; }
+.quest-path > li:is([data-estado="proxima"], [data-estado="andamento"], [data-estado="feita"]) .tr-estado { font-weight: 600; }
+.quest-path > li[data-estado="indisponivel"] .tr-placa { opacity: .6; }
+/* O ganho, em placa de ouro fosco. */
+.quest-xp-chip {
+  display: inline-block;
+  margin-inline-start: 4px;
+  padding: 1px 8px;
+  border: 1px solid rgb(var(--el-gold) / .6);
+  border-radius: 12px;
+  background: rgb(var(--el-gold) / .12);
+  color: rgb(var(--el-gold));
+  font-size: var(--ds-text-micro);
+  font-weight: 700;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- A corrente: um fio de latão que acende em ouro conforme a trilha avança ---------- */
+.tr-fio, .tr-fio-ouro {
+  fill: none;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.tr-fio { stroke: color-mix(in srgb, var(--mat-latao) 35%, transparent); stroke-width: 2px; }
+.tr-fio-ouro {
+  stroke: rgb(var(--el-gold));
+  stroke-width: 2.5px;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px rgb(var(--el-gold) / .5));
+  transition: opacity var(--ds-duration-conjure) var(--ds-ease);
+}
+/* O trecho que sai de uma etapa feita fica em ouro; o que sai da próxima fica no fio de base. */
+.quest-path > li[data-estado="feita"] .tr-fio-ouro { opacity: 1; }
+.quest-map .quest-connector { animation: tr-aparecer var(--ds-duration-reveal) var(--ds-ease) calc(var(--passo, 0) * var(--ds-stagger) + var(--ds-stagger) * 2) backwards; }
+.quest-map .quest-finish-line { animation: tr-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--passo-total, 0) * var(--ds-stagger) + var(--ds-stagger) * 2) backwards; }
+
+/* ---------- Etapa recém-concluída: o medalhão assenta, uma onda de ouro, o ganho sobe ---------- */
+.tr-no-caixa[data-acabou] .tr-no-medalhao { animation: tr-assenta var(--ds-duration-settle) var(--ds-ease-conjure) both; }
+.tr-onda {
+  position: absolute;
+  inset: 15px;
+  border: 1.5px solid rgb(var(--el-gold));
+  border-radius: 50%;
+  pointer-events: none;
+  animation: tr-onda var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-stagger) * 2) both;
+}
+.tr-xp {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: 0;
+  translate: -50% 0;
+  padding: 4px 10px;
+  border: 1px solid rgb(var(--el-gold) / .7);
+  border-radius: 12px;
+  background: rgb(var(--el-canvas));
+  color: rgb(var(--el-gold));
+  font-size: var(--ds-text-small);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: tr-xp var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-stagger) * 4) both;
+}
+
+/* ---------- Os batimentos ---------- */
+@keyframes tr-acender { from { opacity: 0; scale: .6; } }
+@keyframes tr-subir { from { opacity: 0; transform: translateY(8px); } }
+@keyframes tr-aparecer { from { opacity: 0; } }
+@keyframes tr-plaqueta { from { opacity: 0; transform: translateY(6px); } }
+@keyframes tr-feixe-acende { from { opacity: 0; } }
+@keyframes tr-feixe-respira { from { opacity: 1; } to { opacity: .6; } }
+@keyframes tr-assenta { 0% { transform: scale(.9); } 55% { transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes tr-onda { from { opacity: .8; transform: scale(.8); } to { opacity: 0; transform: scale(1.8); } }
+@keyframes tr-xp { 0% { opacity: 0; transform: translateY(8px); } 25% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-40px); } }
+
+/* ---------- Movimento reduzido: os mesmos estados, sem deslocamento; só trocas de opacity ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .tr-no-caixa, .tr-no-caixa[data-acabou] .tr-no-medalhao, .tr-feixe, .tr-comecar, .quest-step-label.tr-placa,
+  .quest-map .quest-connector, .quest-map .quest-finish-line { animation: none; }
+  .tr-no-caixa, .tr-no-selecao, .tr-fio-ouro { transition: none; }
+  .quest-step:active .tr-no-caixa { transform: none; }
+  .tr-onda, .tr-xp { display: none; }
+}

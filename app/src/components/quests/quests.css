@@ -30,7 +30,8 @@
 .quest-picker { margin-bottom: var(--ds-ritmo-cabeca); }
 .quest-picker select,.quest-form :is(input:not([type=radio]),select) { display: block; width: 100%; min-height: 48px; box-sizing: border-box; border: 1px solid rgb(var(--el-muted) / .18); border-radius: var(--ds-raio-controle); background-color: var(--ds-surface-sunken); color: var(--quest-text); padding: 10px 14px; font-size: var(--ds-text-body); }
 .quest-picker select:focus,.quest-form :is(input:not([type=radio]),select):focus { border-color: rgb(var(--el-gold) / .6); }
-.quest-board { border: var(--ds-edge); border-radius: var(--ds-raio-runa); overflow: hidden; background: radial-gradient(ellipse 120% 140% at 0 0, var(--elem-tinta), transparent 60%), var(--ds-surface-raised); }
+/* The board's ground (navy, element veil, dust, side vignette) lives in trilha.css; only the frame stays here. */
+.quest-board { border: var(--ds-edge); border-radius: var(--ds-raio-runa); overflow: hidden; }
 .quest-banner { padding: 24px; display: flex; align-items: center; gap: 20px; border-bottom: 1px solid var(--ds-fio); }
 .quest-banner>div { flex: 1; min-width: 0; }
 .quest-banner h2 { font-size: var(--ds-fluid-title); font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
@@ -40,32 +41,12 @@
 .quest-progress-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: var(--ds-text-micro); color: var(--quest-muted); margin: 16px 0 10px; }
 .quest-board-body { padding: 24px clamp(16px,4vw,40px); }
 .quest-freedom { color: var(--quest-muted); font-size: var(--ds-text-small); line-height: 1.6; margin-bottom: var(--ds-ritmo-secao); }
-/* R12-A: the node moves along the path; expanded content keeps a stable width. */
-.quest-map { --quest-accent: var(--elem-acento); --quest-swing: clamp(24px, 9vw, 64px); }
-.quest-path { list-style: none; padding: 8px 0 0; margin: 0 auto; max-width: 620px; }
+/* R12-A: the node moves along the path; expanded content keeps a stable width. Looks of node, label and chain: trilha.css. */
+.quest-map { --quest-accent: var(--elem-acento); --quest-swing: clamp(34px, 16vw, 68px); }
+.quest-path { list-style: none; padding: 32px 0 0; margin: 0 auto; width: 100%; max-width: 620px; }
 .quest-path>li { position: relative; margin: 0 0 40px; isolation: isolate; }
-.quest-connector { position: absolute; z-index: -1; top: 40px; left: calc(50% + var(--step-offset) * var(--quest-swing)); width: var(--quest-swing); height: calc(100% + 40px); transform: scaleX(var(--step-direction)); transform-origin: left; pointer-events: none; overflow: visible; }
-.quest-connector path { fill: none; stroke: rgb(var(--el-muted) / .5); stroke-width: 3px; stroke-dasharray: 3 8; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .6; }
-.quest-path>li[data-complete=true] .quest-connector path { stroke: var(--quest-accent); stroke-dasharray: none; opacity: .65; }
-.quest-step { display: flex; flex-direction: column; align-items: center; position: relative; gap: 14px; padding: 10px 8px; width: min(250px, calc(100% - 2 * var(--quest-swing))); margin-inline: auto; transform: translateX(calc(var(--step-offset) * var(--quest-swing))); text-align: center; border-radius: var(--ds-raio-runa); min-height: 164px; scroll-margin-block: 120px; }
-.quest-step-stone { position: relative; display: grid; place-items: center; width: 72px; height: 66px; flex: 0 0 66px; border-radius: 50%; background: var(--ds-surface-raised); color: var(--quest-accent); border: 1.5px solid color-mix(in srgb, var(--quest-accent) 55%, transparent); }
-.quest-step-stone::after { content: ''; position: absolute; inset: -8px; border: 1.5px solid transparent; border-radius: 50%; pointer-events: none; transition: border-color var(--ds-duration-feedback) var(--ds-ease); }
-.quest-step[aria-expanded=true] .quest-step-stone::after { border-color: var(--quest-accent); }
-.quest-path>li[data-next=true] .quest-step-stone { background: var(--quest-accent); color: var(--quest-ink); border-color: var(--quest-accent); }
-.quest-path>li[data-complete=true] .quest-step-stone { background: color-mix(in srgb, var(--quest-accent) 18%, rgb(var(--el-surface))); color: var(--quest-accent); border-color: var(--quest-accent); }
-.quest-path>li[data-available=false] .quest-step-stone { background: rgb(var(--el-surface)); color: var(--quest-muted); border-color: rgb(var(--el-muted) / .4); }
-.quest-path>li[data-available=false] .quest-step-label>span { color: var(--quest-muted); }
-/* Keep the base stationary; only the face responds to pressure. */
-.quest-step-face { display: grid; place-items: center; width: 100%; height: 100%; border-radius: inherit; background: inherit; transition: transform var(--quest-press) var(--quest-ease-out); }
-.quest-step:active .quest-step-face { transform: scale(.97); }
-@media (hover:hover) { .quest-step:hover:not(:active) .quest-step-face { transform: translateY(-2px); } }
-.quest-step-label { min-width: 0; width: 100%; display: grid; gap: 5px; overflow-wrap: anywhere; border-radius: var(--ds-raio-controle); padding: 8px 6px; background: rgb(var(--el-canvas,8 11 18) / .94); }
-.quest-step-label small { color: var(--quest-muted); font-size: var(--ds-text-micro); line-height: 1.5; }
-.quest-step-label strong { color: var(--quest-text); font-size: var(--ds-text-body); font-weight: 600; line-height: 1.5; }
-.quest-step-label>span { color: var(--quest-accent); font-size: var(--ds-text-micro); }
-.quest-path>li[data-next=true] .quest-step-label>span { font-weight: 600; }
-.quest-step-chevron { color: var(--quest-muted); transition: transform var(--ds-duration-reveal) var(--ds-ease); }
-.quest-step[aria-expanded=true] .quest-step-chevron { transform: rotate(180deg); color: var(--quest-accent); }
+.quest-connector { position: absolute; z-index: -1; top: 56px; left: calc(50% + var(--step-offset) * var(--quest-swing)); width: var(--quest-swing); height: calc(100% + 40px); transform: scaleX(var(--step-direction)); transform-origin: left; pointer-events: none; overflow: visible; }
+.quest-step { display: flex; flex-direction: column; align-items: center; position: relative; gap: 6px; padding: 10px 8px 12px; width: min(250px, calc(100% - 2 * var(--quest-swing))); margin-inline: auto; transform: translateX(calc(var(--step-offset) * var(--quest-swing))); text-align: center; border-radius: var(--ds-raio-runa); scroll-margin-block: 120px; }
 .quest-step-detail { position: relative; margin: 16px 0 0; padding: clamp(16px,3vw,24px); border: 1px solid color-mix(in srgb, var(--quest-accent) 50%, transparent); border-radius: var(--ds-raio-runa); background: rgb(var(--el-surface,20 27 39) / .97); box-shadow: var(--ds-lift-near); transform-origin: calc(50% + var(--step-offset) * var(--quest-swing)) top; animation: quest-reveal var(--quest-panel) var(--quest-ease-out); overflow-wrap: anywhere; }
 .quest-step-detail::before { content: ''; position: absolute; width: 12px; height: 12px; top: -7px; left: calc(50% + var(--step-offset) * var(--quest-swing) - 6px); background: rgb(var(--el-surface,20 27 39)); border-top: 1px solid color-mix(in srgb, var(--quest-accent) 50%, transparent); border-left: 1px solid color-mix(in srgb, var(--quest-accent) 50%, transparent); transform: rotate(45deg); }
 .quest-step-detail p { display: flex; align-items: center; gap: 8px; font-size: var(--ds-text-small); color: var(--quest-text); line-height: 1.65; margin-bottom: 16px; }

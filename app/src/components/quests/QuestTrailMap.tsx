@@ -3,28 +3,60 @@ import { ArcaneIcon, ElementIcon } from '@/components/elemental/ArcaneIcon';
 import { QuestRune } from './QuestRune';
 import type { QuestStep, QuestTrail } from './quest-path';
 import './quests-uau.css';
+import './trilha.css';
 
 const OFFSETS = [0, 1, 0, -1];
-export function QuestTrailMap({ trail, selectedKey, onSelect, detail }: {
+
+/** The six states a node can be in. There is no "locked": every step stays selectable, and a removed ritual is "indisponivel". */
+export type EstadoDaEtapa = 'adormecida' | 'proxima' | 'andamento' | 'feita' | 'ciclo' | 'indisponivel';
+
+function estadoDaEtapa(step: QuestStep, next: boolean, emAndamento?: string): EstadoDaEtapa {
+  if (!step.available) return 'indisponivel';
+  if (step.completed) return 'feita';
+  if (step.kind === 'habit') return 'ciclo';
+  if (emAndamento && (emAndamento === step.key || emAndamento === step.id)) return 'andamento';
+  return next ? 'proxima' : 'adormecida';
+}
+
+const xpTexto = (xp: number) => Number.isInteger(xp) ? String(xp) : xp.toFixed(1);
+
+/**
+ * The map of one trail. A plain function (no hooks): the test calls it directly. Per step the first child of the <li> is the
+ * connector (or false) and the second is the <button>; nothing but the steps is a button.
+ * `emAndamento` is the id or key of the step whose timer is running or paused; `pausado` says which of the two.
+ */
+export function QuestTrailMap({ trail, selectedKey, onSelect, detail, emAndamento, pausado }: {
   trail: QuestTrail; selectedKey?: string; onSelect: (key: string) => void; detail: (step: QuestStep) => ReactNode;
+  emAndamento?: string; pausado?: boolean;
 }) {
   const progresso = trail.total > 0 ? trail.done / trail.total : 0;
   const marcos = Math.min(trail.total, 12);
   const feitos = trail.total > 0 ? Math.round((trail.done / trail.total) * marcos) : 0;
-  return <div className="quest-map" data-element={trail.element} style={{ '--passo-total': Math.min(trail.steps.length, 14) } as CSSProperties}>
+  return <div className="quest-map tr-mapa" data-element={trail.element} style={{ '--passo-total': Math.min(trail.steps.length, 14) } as CSSProperties}>
     <ol className="quest-path" aria-label={`Etapas de ${trail.title}`}>
       {trail.steps.map((step, index) => {
         const selected = selectedKey === step.key;
         const next = trail.next?.key === step.key;
+        const estado = estadoDaEtapa(step, next, emAndamento);
         const detailId = `quest-detail-${encodeURIComponent(trail.key)}-${index}`;
         const offset = OFFSETS[index % OFFSETS.length];
         const delta = OFFSETS[(index + 1) % OFFSETS.length] - offset;
-        return <li key={step.key} style={{ '--step-offset': offset, '--step-direction': delta, '--passo': Math.min(index, 14), '--prog': progresso } as CSSProperties} data-complete={step.available && step.completed} data-next={next} data-available={step.available} data-selected={selected}>
-          {index < trail.steps.length - 1 && <svg className="quest-connector" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 C0 50 100 50 100 100" /></svg>}
-          <button type="button" className="quest-step" onClick={() => onSelect(step.key)} aria-expanded={selected} aria-controls={selected ? detailId : undefined} aria-current={next ? 'step' : undefined}>
-            <PedraDaEtapa concluida={step.available && step.completed} proxima={next} xp={step.xp ?? 0}><span className="quest-step-face">{!step.available ? <ArcaneIcon name="alerta" size={27} /> : step.completed ? <ArcaneIcon name="concluir" size={27} /> : step.kind === 'habit' ? <ArcaneIcon name="ciclo" size={27} /> : <QuestRune element={trail.element} size={46} />}</span></PedraDaEtapa>
-            <span className="quest-step-label"><small className="ds-meta">{step.chapter && <span>{step.chapter}</span>}<span>Etapa {index + 1}</span></small><strong>{step.title}</strong><span>{!step.available ? 'Indisponível' : step.completed ? (step.xp ? <>Concluído <b className="quest-xp-chip">+{Number.isInteger(step.xp) ? step.xp : step.xp.toFixed(1)} XP</b></> : 'Concluído') : step.kind === 'habit' ? 'Ciclo recorrente' : next ? 'Próxima etapa' : 'Disponível'}</span></span>
-            <ArcaneIcon name="chevron" className="quest-step-chevron" size={17} />
+        const estadoTexto = estado === 'indisponivel' ? 'Indisponível'
+          : estado === 'feita' ? (step.xp ? <>Concluída <b className="quest-xp-chip">+{xpTexto(step.xp)} XP</b></> : 'Concluída')
+          : estado === 'ciclo' ? 'Ciclo recorrente'
+          : estado === 'andamento' ? (pausado ? 'Pausado' : 'Em andamento')
+          : estado === 'proxima' ? 'Próxima etapa' : 'Disponível';
+        return <li key={step.key} style={{ '--step-offset': offset, '--step-direction': delta, '--passo': Math.min(index, 14), '--prog': progresso } as CSSProperties} data-estado={estado} data-complete={step.available && step.completed} data-next={next} data-available={step.available} data-selected={selected}>
+          {index < trail.steps.length - 1 && <svg className="quest-connector" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path className="tr-fio" d="M0 0 C0 50 100 50 100 100" /><path className="tr-fio-ouro" d="M0 0 C0 50 100 50 100 100" /></svg>}
+          <button type="button" className="quest-step tr-no" onClick={() => onSelect(step.key)} aria-expanded={selected} aria-controls={selected ? detailId : undefined} aria-current={next ? 'step' : undefined}>
+            <NoDaEtapa estado={estado} xp={step.xp ?? 0} aviso={estado === 'andamento' ? (pausado ? 'Pausado' : 'Em andamento') : 'Começar'}>
+              {estado === 'indisponivel' ? <ArcaneIcon name="alerta" size={24} />
+                : estado === 'feita' ? <ArcaneIcon name="concluir" size={26} />
+                : estado === 'ciclo' ? <ArcaneIcon name="ciclo" size={26} />
+                : estado === 'andamento' ? <ArcaneIcon name="iniciar" size={26} />
+                : <QuestRune element={trail.element} size={32} />}
+            </NoDaEtapa>
+            <span className="quest-step-label tr-placa"><small className="ds-meta">{step.chapter && <span>{step.chapter}</span>}<span>Etapa {index + 1}</span></small><strong>{step.title}</strong><span className="tr-estado">{estadoTexto}</span></span>
           </button>
           {selected && <div id={detailId} className="quest-step-detail">{detail(step)}</div>}
         </li>;
@@ -38,24 +70,28 @@ export function QuestTrailMap({ trail, selectedKey, onSelect, detail }: {
   </div>;
 }
 
-/** The stone of one step. When the step becomes done while it is on screen, it leaps and bursts sparks;
- *  mounting an already finished step celebrates nothing. Hooks live here so the map stays a plain function. */
-function PedraDaEtapa({ concluida, proxima, xp = 0, children }: { concluida: boolean; proxima: boolean; xp?: number; children: ReactNode }) {
+/** The node of one step: a brass diamond with a round medallion inside. When the step becomes done while it is on screen,
+ *  the medallion settles, a gold ring spreads once and the XP rises; mounting an already finished step celebrates nothing.
+ *  Hooks live here so the map stays a plain function. */
+function NoDaEtapa({ estado, xp = 0, aviso, children }: { estado: EstadoDaEtapa; xp?: number; aviso: string; children: ReactNode }) {
+  const concluida = estado === 'feita';
   const [antes, setAntes] = useState(concluida);
   const [acabou, setAcabou] = useState(false);
   // Adjusted while rendering (React's own pattern for state that follows a prop), not in an effect.
   if (concluida !== antes) { setAntes(concluida); if (concluida) setAcabou(true); }
   useEffect(() => {
     if (!acabou) return;
-    const fim = window.setTimeout(() => setAcabou(false), 2200);
+    const fim = window.setTimeout(() => setAcabou(false), 1600);
     return () => window.clearTimeout(fim);
   }, [acabou]);
-  return <span className="quest-step-stone" aria-hidden="true" data-acabou={acabou ? '' : undefined}>
-    {proxima && <span className="quest-step-raios" />}
-    {proxima && <svg className="quest-step-anel" viewBox="0 0 100 100"><circle className="quest-step-anel-trilho" cx="50" cy="50" r="46" pathLength="1" /><circle className="quest-step-anel-fio" cx="50" cy="50" r="46" pathLength="1" /><circle className="quest-step-anel-brilho" cx="50" cy="50" r="46" pathLength="1" /></svg>}
-    {proxima && <span className="quest-step-dica">Começar</span>}
-    {acabou && <span className="quest-step-fagulhas">{[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(n => <i key={n} data-tom={n % 3} style={{ '--faisca': n } as CSSProperties} />)}</span>}
-    {acabou && xp > 0 && <span className="quest-step-xp">+{Number.isInteger(xp) ? xp : xp.toFixed(1)} XP</span>}
-    {children}
+  const luz = estado === 'proxima' || estado === 'andamento';
+  return <span className="tr-no-caixa" aria-hidden="true" data-acabou={acabou ? '' : undefined}>
+    {luz && <span className="tr-feixe" />}
+    {luz && <span className="tr-comecar">{aviso}</span>}
+    <span className="tr-no-selecao" />
+    <span className="tr-no-moldura" />
+    <span className="tr-no-medalhao">{children}</span>
+    {acabou && <span className="tr-onda" />}
+    {acabou && xp > 0 && <span className="tr-xp">+{xpTexto(xp)} XP</span>}
   </span>;
 }

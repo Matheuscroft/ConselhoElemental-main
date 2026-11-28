@@ -264,28 +264,6 @@
 .quest-chapter-content > ul > li:nth-child(n+6) { --n: 5; }
 .quest-chapter-empty { background: radial-gradient(ellipse 80% 60% at 50% 0, color-mix(in srgb, rgb(var(--el-gold)) 8%, transparent), transparent 100%); }
 
-/* ---------- The trail lights up, step by step ---------- */
-.quest-map .quest-step-stone { animation: cq-acender var(--ds-duration-settle) var(--ds-ease-conjure) calc(var(--passo, 0) * var(--ds-stagger) * 2) backwards; }
-@keyframes cq-acender { from { opacity: 0; scale: .5; } }
-.quest-map .quest-step-label { animation: cq-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--passo, 0) * var(--ds-stagger) * 2 + var(--ds-stagger) * 2) backwards; }
-.quest-map .quest-connector { animation: cq-aparecer var(--ds-duration-settle) var(--ds-ease) calc(var(--passo, 0) * var(--ds-stagger) * 2 + var(--ds-stagger) * 3) backwards; }
-.quest-map .quest-finish-line { animation: cq-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--passo-total, 0) * var(--ds-stagger) * 2 + var(--ds-stagger) * 2) backwards; }
-/* What is done keeps its light; what is next breathes. */
-.quest-path > li[data-complete="true"] .quest-step-stone { box-shadow: 0 0 22px color-mix(in srgb, var(--quest-accent) 42%, transparent), inset 0 1px 0 rgb(255 255 255 / .12); }
-.quest-path > li[data-complete="true"] .quest-connector path { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--quest-accent) 60%, transparent)); }
-.quest-path > li[data-next="true"] .quest-step-stone { box-shadow: 0 0 26px color-mix(in srgb, var(--quest-accent) 55%, transparent), inset 0 1px 0 rgb(255 255 255 / .35); }
-.quest-path > li[data-next="true"] .quest-step-stone::before {
-  content: '';
-  position: absolute;
-  inset: -16px;
-  z-index: -1;
-  border-radius: 50%;
-  pointer-events: none;
-  background: radial-gradient(circle, color-mix(in srgb, var(--quest-accent) 36%, transparent), transparent 68%);
-  animation: cq-respirar calc(var(--ds-duration-conjure) * 4) ease-in-out infinite alternate;
-}
-@keyframes cq-respirar { from { transform: scale(.9); opacity: .6; } to { transform: scale(1.1); opacity: 1; } }
-
 /* ---------- Closing a Journey or a Great Work: the same flourish as a sealed ritual ---------- */
 .achievement-completion[data-conquistada] { border-color: rgb(var(--el-gold) / .4); }
 .achievement-completion[data-conquistada] .achievement-heading > svg { filter: drop-shadow(0 0 8px rgb(var(--el-gold) / .5)); }
@@ -332,7 +310,7 @@
   .cq-luz, .cq-resumo-luz { translate: none; }
   .cq-cena *, .cq-cena *::before, .cq-cena *::after,
   .quest-catalog-detail, .quest-catalog-detail *,
-  .quest-map .quest-step-stone, .quest-map .quest-step-stone::before, .quest-map .quest-step-label, .quest-map .quest-connector, .quest-map .quest-finish-line,
+  .quest-map .quest-finish-line,
   .achievement-reward-result, .cq-celebra *, .quest-chapters > .quest-chapter, .quest-chapter-content > ul > li { animation: none !important; }
   .cq-celebra i, .cq-celebra-anel { display: none; }
   .cq-cena .quest-catalog-actions :is(.quest-primary, .ds-botao),
@@ -347,32 +325,8 @@
 /* Number and its suffix stay one item, so a grid parent (.ds-cifra) never drops the % to its own row. */
 .cq-numero { white-space: nowrap; }
 
-/* ---------- A trail that feels alive: stones with a lip, a floating next step, a bubble that pops ---------- */
-.quest-map { --quest-swing: clamp(30px, 14vw, 64px); --quest-lip: color-mix(in srgb, var(--quest-accent) 42%, #000); }
-
-/* The stone has a lip under its face; a press sinks it into the lip. */
-.quest-map .quest-step-stone { box-shadow: 0 6px 0 var(--quest-lip); transition: translate var(--ds-duration-press) var(--ds-ease), box-shadow var(--ds-duration-press) var(--ds-ease); }
-.quest-path > li[data-complete="true"] .quest-step-stone { box-shadow: 0 6px 0 var(--quest-lip), 0 0 22px color-mix(in srgb, var(--quest-accent) 38%, transparent); }
-.quest-path > li[data-next="true"] .quest-step-stone { box-shadow: 0 6px 0 var(--quest-lip), 0 0 26px color-mix(in srgb, var(--quest-accent) 50%, transparent); }
-.quest-path > li[data-available="false"] .quest-step-stone { box-shadow: 0 6px 0 rgb(0 0 0 / .45); }
-.quest-map .quest-step:active .quest-step-stone { translate: 0 4px; box-shadow: 0 2px 0 var(--quest-lip); }
-
-/* The next step floats, with its progress ring and a bouncing "Começar". */
-.quest-path > li[data-next="true"] .quest-step-face { animation: cq-flutuar calc(var(--ds-duration-conjure) * 3) ease-in-out infinite alternate; }
-@keyframes cq-flutuar { from { transform: translateY(0); } to { transform: translateY(-5px); } }
-.quest-step-anel { position: absolute; inset: -12px; inline-size: calc(100% + 24px); block-size: calc(100% + 24px); rotate: -90deg; overflow: visible; pointer-events: none; }
-.quest-step-anel circle { fill: none; stroke-width: 4; }
-.quest-step-anel-trilho { stroke: color-mix(in srgb, var(--quest-accent) 24%, transparent); }
-.quest-step-anel-fio { stroke: var(--quest-accent); stroke-linecap: round; stroke-dasharray: calc(var(--prog, 0) * .94 + .04) 1; animation: cq-anel-tracar calc(var(--ds-duration-conjure) * 2) var(--ds-ease) backwards; }
-@keyframes cq-anel-tracar { from { stroke-dasharray: 0 1; } }
-.quest-step-dica {
-  position: absolute; z-index: 2; inset-block-start: -44px; inset-inline-start: 50%; translate: -50% 0;
-  padding: 7px 12px; border: 2px solid var(--quest-accent); border-radius: 12px; background: var(--ds-surface-raised);
-  color: var(--quest-accent); font: 700 var(--ds-text-micro)/1 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
-  animation: cq-quicar calc(var(--ds-duration-conjure) * 2) ease-in-out infinite;
-}
-.quest-step-dica::after { content: ''; position: absolute; inset-block-end: -7px; inset-inline-start: 50%; inline-size: 10px; block-size: 10px; margin-inline-start: -5px; background: var(--ds-surface-raised); border-inline-end: 2px solid var(--quest-accent); border-block-end: 2px solid var(--quest-accent); rotate: 45deg; }
-@keyframes cq-quicar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+/* ---------- The detail bubble and its button (the panel is redone in the next batch; the map itself lives in trilha.css) ---------- */
+.quest-map { --quest-lip: color-mix(in srgb, var(--quest-accent) 38%, #000); }
 
 /* The detail opens as a bubble from the stone, with a spring. The main button has a lip too. */
 .quest-step-detail { transform-origin: calc(50% + var(--step-offset, 0) * var(--quest-swing)) 0; animation: cq-balao var(--ds-duration-settle) var(--ds-ease-conjure) both; }
@@ -380,59 +334,9 @@
 .quest-step-detail .quest-primary { box-shadow: 0 4px 0 color-mix(in srgb, var(--quest-gold) 45%, #000); transition: transform var(--ds-duration-press) var(--ds-ease), box-shadow var(--ds-duration-press) var(--ds-ease); }
 .quest-step-detail .quest-primary:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 color-mix(in srgb, var(--quest-gold) 45%, #000); }
 
-/* A step just done: the stone leaps, a ring and sparks burst out of it. */
-.quest-step-stone[data-acabou] { animation: cq-pulo calc(var(--ds-duration-conjure) * 1.5) var(--ds-ease-conjure) both; }
-@keyframes cq-pulo {
-  0% { scale: 1; rotate: 0deg; }
-  30% { scale: 1.3; rotate: -7deg; }
-  55% { scale: .93; rotate: 4deg; }
-  78% { scale: 1.07; rotate: 0deg; }
-  100% { scale: 1; }
-}
-.quest-step-fagulhas { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-.quest-step-fagulhas::before { content: ''; position: absolute; inset: 4px; border: 3px solid var(--quest-accent); border-radius: 50%; animation: cq-onda calc(var(--ds-duration-conjure) * 1.4) var(--ds-ease) both; }
-@keyframes cq-onda { from { opacity: .9; transform: scale(.7); } to { opacity: 0; transform: scale(1.9); } }
-.quest-step-fagulhas i {
-  --giro: calc(var(--faisca) * 45deg);
-  position: absolute; inset-block-start: 50%; inset-inline-start: 50%; inline-size: 8px; block-size: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
-  background: rgb(var(--el-gold)); box-shadow: 0 0 8px rgb(var(--el-gold) / .8);
-  animation: cq-fagulha calc(var(--ds-duration-conjure) * 1.5) var(--ds-ease) both;
-}
-@keyframes cq-fagulha { from { opacity: 1; transform: rotate(var(--giro)) translateY(-10px) scale(1); } to { opacity: 0; transform: rotate(var(--giro)) translateY(-62px) scale(.3); } }
-
-/* The reward chest at the end wobbles once the whole trail is done. */
-.quest-finish-line[data-completa] > span { transform-origin: 50% 100%; animation: cq-bau calc(var(--ds-duration-conjure) * 4) ease-in-out infinite; }
-@keyframes cq-bau { 0%, 55%, 100% { rotate: 0deg; } 65% { rotate: -9deg; } 75% { rotate: 9deg; } 85% { rotate: -5deg; } 93% { rotate: 3deg; } }
-
 @media (prefers-reduced-motion: reduce) {
-  .quest-path > li[data-next="true"] .quest-step-face, .quest-step-dica, .quest-step-anel-fio, .quest-step-detail,
-  .quest-step-stone[data-acabou], .quest-step-fagulhas::before, .quest-step-fagulhas i, .quest-finish-line[data-completa] > span { animation: none; }
-  .quest-map .quest-step-stone, .quest-step-detail .quest-primary { transition: none; }
-}
-
-/* ---------- Trail refinements: a wider path, bigger stones, labels that do not weigh the path down ---------- */
-.quest-map { --quest-swing: clamp(34px, 16vw, 68px); }
-.quest-map .quest-step-stone { inline-size: 84px; block-size: 78px; flex-basis: 78px; }
-.quest-map .quest-step { min-block-size: 176px; }
-/* The journey's name repeats on every step: the stone and "Etapa N" say enough. */
-.quest-map .quest-step-label .ds-meta > span:not(:last-child) { display: none; }
-.quest-map .quest-step-label { background: rgb(var(--el-canvas) / .78); inline-size: auto; max-inline-size: 100%; padding: 4px 12px; gap: 3px; border-radius: 12px; }
-.quest-path > li[data-complete="true"] .quest-step-label strong { color: rgb(var(--el-muted)); font-weight: 500; }
-.quest-path > li[data-next="true"] .quest-step-label strong { font-size: var(--ds-text-lead); }
-.quest-path > li[data-available="false"] .quest-step-label { opacity: .6; }
-
-/* ---------- Duolingo-like depth: the bubble takes the element's colour, the button has a lip and a sweeping shine ---------- */
-/* The ring around the next stone is four arcs, with a glint that runs along it; soft rays turn behind it. */
-.quest-step-anel-trilho { stroke-dasharray: .215 .035; }
-.quest-step-anel-fio { stroke-linecap: butt; }
-.quest-step-anel-brilho { stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: .07 .93; opacity: .85; transform-origin: 50px 50px; animation: cq-gira calc(var(--ds-duration-conjure) * 5) linear infinite; }
-@keyframes cq-gira { to { transform: rotate(360deg); } }
-.quest-step-raios {
-  position: absolute; inset: -34px; z-index: -1; border-radius: 50%; pointer-events: none; opacity: .5;
-  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--quest-accent) 34%, transparent) 0 5deg, transparent 5deg 20deg);
-  -webkit-mask-image: radial-gradient(circle, transparent 34%, #000 50%, transparent 72%);
-  mask-image: radial-gradient(circle, transparent 34%, #000 50%, transparent 72%);
-  animation: cq-gira calc(var(--ds-duration-conjure) * 22) linear infinite;
+  .quest-step-detail { animation: none; }
+  .quest-step-detail .quest-primary { transition: none; }
 }
 
 /* The bubble: solid in the element's colour, with its own lip and a tail pointing at the stone. */
@@ -456,12 +360,6 @@
   font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
   box-shadow: 0 5px 0 #cdbd96, inset 0 2px 0 rgb(255 255 255 / .9);
 }
-.quest-botao3d::after {
-  content: ''; position: absolute; inset-block: -20%; inset-inline-start: -40%; inline-size: 28%; z-index: -1; pointer-events: none;
-  background: linear-gradient(100deg, transparent, rgb(255 255 255 / .85), transparent); transform: skewX(-22deg) translateX(-100%);
-  animation: cq-brilho calc(var(--ds-duration-conjure) * 5) ease-in-out infinite;
-}
-@keyframes cq-brilho { 0%, 55% { transform: skewX(-22deg) translateX(-120%); } 85%, 100% { transform: skewX(-22deg) translateX(560%); } }
 .quest-map .quest-step-detail .quest-botao3d { box-shadow: 0 5px 0 #cdbd96, inset 0 2px 0 rgb(255 255 255 / .9); }
 .quest-map .quest-step-detail .quest-botao3d:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 0 0 #cdbd96, inset 0 2px 0 rgb(255 255 255 / .9); }
 
@@ -474,62 +372,10 @@
   transform: translateY(4px); box-shadow: 0 0 0 color-mix(in srgb, rgb(var(--el-gold)) 48%, #000), inset 0 1px 0 rgb(255 255 255 / .38);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .quest-step-anel-brilho, .quest-step-raios, .quest-botao3d::after { animation: none; }
-  .quest-botao3d::after { display: none; }
-}
-
-/* ---- Etapa concluída, segunda passada: faíscas na cor do elemento, o ganho sobe da pedra e o caminho adiante se acende ---- */
-.quest-step-fagulhas i { --giro: calc(var(--faisca) * 30deg); }
-.quest-step-fagulhas i[data-tom='0'] { background: var(--quest-accent); box-shadow: 0 0 10px var(--quest-accent); }
-.quest-step-fagulhas i[data-tom='1'] { background: rgb(var(--el-gold)); }
-.quest-step-fagulhas i[data-tom='2'] { inline-size: 5px; block-size: 5px; margin: -2.5px 0 0 -2.5px; background: #fff; box-shadow: 0 0 8px var(--quest-accent); animation-duration: calc(var(--ds-duration-conjure) * 2); }
-@keyframes cq-fagulha { from { opacity: 1; transform: rotate(var(--giro)) translateY(-10px) scale(1); } to { opacity: 0; transform: rotate(var(--giro)) translateY(-78px) scale(.3); } }
-.quest-step-xp {
-  position: absolute; z-index: 4; inset-inline-start: 50%; inset-block-start: 0; translate: -50% 0; padding: 4px 10px; border-radius: 50px; white-space: nowrap; pointer-events: none;
-  font: 700 var(--ds-text-small)/1 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; color: rgb(5 7 12);
-  background: linear-gradient(180deg, #fff3cf, var(--quest-accent)); box-shadow: 0 0 18px color-mix(in srgb, var(--quest-accent) 70%, transparent);
-  animation: cq-xp-sobe calc(var(--ds-duration-conjure) * 3) var(--ds-ease) both;
-}
-@keyframes cq-xp-sobe { 0% { opacity: 0; transform: translateY(8px) scale(.6); } 18% { opacity: 1; transform: translateY(-14px) scale(1.12); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-64px) scale(1); } }
-/* the stone keeps a glow once done, and the path ahead lights up */
-.quest-path > li[data-complete='true'] .quest-step-stone { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--quest-accent) 45%, transparent)); }
-.quest-path > li[data-complete='true'] .quest-connector path { stroke-width: 4px; animation: cq-conector-acende calc(var(--ds-duration-conjure) * 2) var(--ds-ease) both; }
-@keyframes cq-conector-acende { from { opacity: .2; filter: drop-shadow(0 0 0 transparent); } 40% { opacity: 1; filter: drop-shadow(0 0 10px var(--quest-accent)); } to { opacity: .65; } }
-@media (prefers-reduced-motion: reduce) { .quest-step-xp, .quest-path > li[data-complete='true'] .quest-connector path { animation: none; } .quest-step-xp { display: none; } }
-
-/* ==========================================================================
-   Etapas que saltam da tela. Cada pedra é um disco em relevo, com lábio fundo, brilho no topo e um grão leve; a
-   concluída sobe mais alto (um degrau acima das que faltam), a próxima chama a atenção. Uma régua de subida mostra
-   a escalada, e o caminho entre pedras concluídas se acende e corre. Só transform, sombras e cor se movem.
-   ========================================================================== */
-.quest-map {
-  --quest-lip: color-mix(in srgb, var(--quest-accent) 38%, #000);
+/* The grain is shared by the board (trilha.css) and the detail bubble. */
+.quest-board, .quest-map {
   --quest-grao: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .55 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.16'/%3E%3C/svg%3E");
 }
-.quest-map .quest-step-stone {
-  inline-size: 84px; block-size: 78px;
-  background-image: var(--quest-grao), radial-gradient(ellipse 80% 70% at 35% 22%, rgb(255 255 255 / .3), transparent 62%), linear-gradient(180deg, transparent 55%, rgb(0 0 0 / .22));
-  background-size: 120px 120px, 100% 100%, 100% 100%;
-  box-shadow: 0 7px 0 var(--quest-lip), 0 18px 22px -10px rgb(0 0 0 / .65), inset 0 2px 0 rgb(255 255 255 / .34), inset 0 -8px 12px rgb(0 0 0 / .22);
-}
-/* pending steps sit low; the finished ones are lifted, so the climb reads at a glance */
-.quest-path > li[data-complete="true"] .quest-step-stone {
-  box-shadow: 0 11px 0 var(--quest-lip), 0 0 28px color-mix(in srgb, var(--quest-accent) 46%, transparent), 0 24px 26px -10px color-mix(in srgb, var(--quest-accent) 40%, transparent), inset 0 2px 0 rgb(255 255 255 / .4), inset 0 -8px 12px rgb(0 0 0 / .2);
-  translate: 0 -4px;
-}
-.quest-path > li[data-next="true"] .quest-step-stone {
-  box-shadow: 0 9px 0 var(--quest-lip), 0 0 34px color-mix(in srgb, var(--quest-accent) 60%, transparent), 0 22px 28px -10px color-mix(in srgb, var(--quest-accent) 50%, transparent), inset 0 2px 0 rgb(255 255 255 / .5), inset 0 -8px 12px rgb(0 0 0 / .18);
-}
-.quest-path > li[data-available="false"] .quest-step-stone { box-shadow: 0 4px 0 rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 255 255 / .12); }
-.quest-map .quest-step:active .quest-step-stone { translate: 0 6px; box-shadow: 0 1px 0 var(--quest-lip), inset 0 3px 8px rgb(0 0 0 / .3); transition-duration: var(--ds-duration-press); }
-.quest-map .quest-step-stone { transition: translate var(--ds-duration-settle) var(--ds-ease-conjure), box-shadow var(--ds-duration-settle) var(--ds-ease-conjure); }
-.quest-path > li[data-complete="true"] .quest-step-face { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--quest-accent) 70%, transparent)); }
-
-/* the path between finished stones is lit and runs forward */
-.quest-path > li[data-complete="true"] .quest-connector path { stroke-dasharray: 10 8; stroke-width: 5px; animation: cq-conector-corre calc(var(--ds-duration-conjure) * 5) linear infinite, cq-conector-acende calc(var(--ds-duration-conjure) * 2) var(--ds-ease) both; }
-@keyframes cq-conector-corre { to { stroke-dashoffset: -36; } }
-
 /* the climb: a ruler of steps above the path (last in the markup, first on screen) */
 .quest-map { display: flex; flex-direction: column; }
 .quest-subida { order: -1; }
@@ -538,8 +384,7 @@
 .quest-subida-degraus { display: flex; align-items: flex-end; gap: 4px; block-size: 28px; }
 .quest-subida-degraus > i { flex: 1 1 0; min-inline-size: 6px; border-radius: 4px 4px 2px 2px; block-size: calc(8px + var(--i, 0) * 1.7px); background: rgb(var(--el-muted) / .22); transition: background var(--ds-duration-settle) var(--ds-ease), box-shadow var(--ds-duration-settle) var(--ds-ease); }
 .quest-subida-degraus > i[data-feito='true'] { background: linear-gradient(180deg, color-mix(in srgb, var(--quest-accent) 75%, #fff), var(--quest-accent)); box-shadow: 0 0 8px color-mix(in srgb, var(--quest-accent) 55%, transparent); }
-.quest-subida-degraus > i[data-atual='true'] { background: color-mix(in srgb, var(--quest-accent) 35%, transparent); outline: 1px solid var(--quest-accent); animation: cq-degrau-pisca calc(var(--ds-duration-conjure) * 2.5) ease-in-out infinite alternate; }
-@keyframes cq-degrau-pisca { from { opacity: .55; } to { opacity: 1; } }
+.quest-subida-degraus > i[data-atual='true'] { background: color-mix(in srgb, var(--quest-accent) 35%, transparent); outline: 1px solid var(--quest-accent); }
 .quest-subida[data-completa] { border-color: rgb(var(--el-gold) / .6); }
 .quest-subida[data-completa] .quest-subida-rotulo { color: rgb(var(--el-gold)); }
 
@@ -555,61 +400,6 @@
 .quest-step-detail .quest-secondary:active:not(:disabled) { transform: translateY(6px); box-shadow: 0 0 0 transparent, inset 0 3px 8px rgb(0 0 0 / .3); transition-duration: var(--ds-duration-press); }
 
 @media (prefers-reduced-motion: reduce) {
-  .quest-path > li[data-complete="true"] .quest-connector path, .quest-subida-degraus > i[data-atual='true'] { animation: none; }
-  .quest-map .quest-step-stone, .quest-step-detail .quest-primary, .quest-step-detail .quest-secondary { transition: none; }
+  .quest-step-detail .quest-primary, .quest-step-detail .quest-secondary { transition: none; }
 }
 
-.quest-xp-chip { display: inline-block; margin-inline-start: 4px; padding: 1px 8px; border-radius: 50px; white-space: nowrap; font: 700 var(--ds-text-micro)/1.5 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; color: rgb(8 11 18); background: var(--quest-accent); box-shadow: 0 0 10px color-mix(in srgb, var(--quest-accent) 50%, transparent); }
-
-/* ==========================================================================
-   Cristal: a mesma pedra de sempre (disco em relevo, lábio fundo, afunda ao apertar), agora de vidro translúcido.
-   A face deixa passar a cor do elemento, um domo de luz brilha no alto, o aro tem um fio iridescente e o fundo
-   refrata uma luz quente. É só fundo, sombra e dois pseudo-elementos da face: a profundidade e o toque não mudam.
-   ========================================================================== */
-.quest-map .quest-step-stone {
-  --cristal: var(--quest-accent);
-  background-color: color-mix(in srgb, var(--cristal) 16%, rgb(var(--el-canvas) / .7));
-  background-image:
-    radial-gradient(110% 80% at 28% 14%, rgb(255 255 255 / .5), transparent 46%),
-    radial-gradient(90% 62% at 72% 104%, color-mix(in srgb, var(--cristal) 60%, transparent), transparent 72%),
-    linear-gradient(165deg, color-mix(in srgb, var(--cristal) 34%, transparent), color-mix(in srgb, var(--cristal) 6%, rgb(var(--el-canvas))) 78%);
-  border: 1.5px solid rgb(255 255 255 / .38);
-  box-shadow: 0 6px 0 var(--quest-lip), 0 16px 22px -10px color-mix(in srgb, var(--cristal) 55%, #000),
-    inset 0 2px 0 rgb(255 255 255 / .6), inset 0 -12px 16px color-mix(in srgb, var(--cristal) 40%, transparent), inset 0 0 24px rgb(255 255 255 / .1);
-  overflow: visible;
-}
-.quest-map .quest-step-stone .quest-step-face { position: relative; isolation: isolate; background: none; }
-/* the dome of light on top of the glass */
-.quest-map .quest-step-stone .quest-step-face::before {
-  content: ''; position: absolute; z-index: -1; inset-inline: 14% ; inset-block-start: 5%; block-size: 38%; border-radius: 50% 50% 46% 46% / 70% 70% 40% 40%;
-  background: linear-gradient(180deg, rgb(255 255 255 / .6), rgb(255 255 255 / .06)); pointer-events: none;
-}
-/* a thin iridescent edge, like light bending through the glass */
-.quest-map .quest-step-stone .quest-step-face::after {
-  content: ''; position: absolute; z-index: -1; inset: 0; border-radius: 50%; pointer-events: none; padding: 2px;
-  background: conic-gradient(from 210deg, rgb(255 140 200 / .75), rgb(130 120 255 / .8), rgb(70 210 255 / .75), rgb(255 255 255 / .6), rgb(255 190 120 / .75), rgb(255 140 200 / .75));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask-composite: exclude;
-  opacity: .8;
-}
-/* finished: the glass is lit from inside; next: a stronger fill; unavailable: frosted and quiet */
-.quest-path > li[data-complete="true"] .quest-step-stone {
-  --cristal: var(--quest-accent);
-  background-color: color-mix(in srgb, var(--cristal) 34%, rgb(var(--el-canvas) / .6));
-  box-shadow: 0 6px 0 var(--quest-lip), 0 0 30px color-mix(in srgb, var(--cristal) 50%, transparent), 0 16px 22px -10px color-mix(in srgb, var(--cristal) 55%, #000),
-    inset 0 2px 0 rgb(255 255 255 / .65), inset 0 -12px 16px color-mix(in srgb, var(--cristal) 55%, transparent), inset 0 0 24px rgb(255 255 255 / .16);
-}
-.quest-path > li[data-next="true"] .quest-step-stone {
-  background-color: color-mix(in srgb, var(--cristal) 50%, rgb(var(--el-canvas) / .5));
-  box-shadow: 0 6px 0 var(--quest-lip), 0 0 34px color-mix(in srgb, var(--cristal) 60%, transparent), 0 16px 22px -10px color-mix(in srgb, var(--cristal) 60%, #000),
-    inset 0 2px 0 rgb(255 255 255 / .7), inset 0 -12px 16px color-mix(in srgb, var(--cristal) 60%, transparent), inset 0 0 26px rgb(255 255 255 / .2);
-}
-.quest-path > li[data-next="true"] .quest-step-stone .quest-step-face { color: #fff; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .45)); }
-.quest-path > li[data-available="false"] .quest-step-stone {
-  --cristal: rgb(var(--el-muted));
-  background-color: rgb(var(--el-surface) / .55);
-  box-shadow: 0 5px 0 rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 255 255 / .22), inset 0 -8px 12px rgb(0 0 0 / .3);
-}
-.quest-path > li[data-available="false"] .quest-step-stone .quest-step-face::after { opacity: .25; }
-/* the press is unchanged: it sinks into its lip */
-.quest-map .quest-step:active .quest-step-stone { translate: 0 4px; box-shadow: 0 2px 0 var(--quest-lip), inset 0 2px 0 rgb(255 255 255 / .5), inset 0 -8px 12px color-mix(in srgb, var(--cristal) 40%, transparent); }
-@media (prefers-reduced-motion: reduce) { .quest-map .quest-step-stone .quest-step-face::before, .quest-map .quest-step-stone .quest-step-face::after { transition: none; } }
