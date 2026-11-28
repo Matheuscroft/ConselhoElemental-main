@@ -21,7 +21,51 @@ html, body { background: rgb(var(--el-canvas)); color: rgb(var(--el-text)); }
 [data-slot="progress-indicator"], [data-slot="slider-range"] { background: rgb(var(--el-gold)) !important; }
 [data-slot="slider-thumb"] { background: rgb(var(--el-gold)) !important; border-color: rgb(var(--el-surface)) !important; }
 input:focus, textarea:focus { box-shadow: 0 0 0 2px rgb(var(--el-gold) / .4); }
-.aurora-background { background: rgb(var(--el-canvas)); }
+/* Fundo por area. Camadas, da mais funda: base azul-marinho, neblina, lavagem de cor, poeira, vinheta.
+   Intensidade: --fundo-int (0 a 1.5, geral), --fundo-nevoa e --fundo-poeira por area, --w-* por tom.
+   So transform e opacity; so as tres neblinas animam; nenhum filtro de desfoque. */
+.aurora-background.fundo {
+  --fundo-int: 1.5; --fundo-nevoa: .55; --fundo-poeira: .5;
+  --w-terra: 0; --w-fogo: 0; --w-agua: 0; --w-ar: 0; --w-ouro: 0; --w-prata: 0;
+  --fundo-deriva-a: 46s; --fundo-deriva-b: 58s; --fundo-deriva-c: 38s;
+  background: rgb(var(--el-canvas));
+}
+.fundo[data-area="santuario"] { --fundo-nevoa: .55; --w-ouro: .11; }
+.fundo[data-area="pilares"] { --fundo-nevoa: .5; --w-terra: .05; --w-fogo: .05; --w-agua: .06; --w-ar: .05; }
+.fundo[data-area="elemento"] { --fundo-nevoa: .5; }
+.fundo[data-area="elemento"][data-element="terra"] { --w-terra: .12; }
+.fundo[data-area="elemento"][data-element="fogo"] { --w-fogo: .12; }
+.fundo[data-area="elemento"][data-element="agua"] { --w-agua: .12; }
+.fundo[data-area="elemento"][data-element="ar"] { --w-ar: .12; }
+.fundo[data-area="trilhas"] { --fundo-nevoa: 1; --w-prata: .05; --fundo-poeira: .3; }
+.fundo[data-area="lua"] { --fundo-nevoa: .3; --w-prata: .1; --fundo-poeira: .65; }
+.fundo[data-area="treinos"] { --fundo-nevoa: .1; --fundo-poeira: .25; }
+.fundo > * { position: absolute; pointer-events: none; }
+.fundo-nevoa {
+  inline-size: 130%; block-size: 62%; border-radius: 50%;
+  opacity: calc(var(--fundo-nevoa) * var(--fundo-int));
+  transition: opacity var(--ds-duration-settle) var(--ds-ease);
+  will-change: transform; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-direction: alternate;
+}
+.fundo-nevoa-a { inset-block-start: -14%; inset-inline-start: -30%; background: radial-gradient(ellipse closest-side, rgb(112 134 163 / 30%), transparent); animation-name: fundo-deriva-a; animation-duration: var(--fundo-deriva-a); }
+.fundo-nevoa-b { inset-block-end: -12%; inset-inline-end: -35%; background: radial-gradient(ellipse closest-side, rgb(96 118 148 / 26%), transparent); animation-name: fundo-deriva-b; animation-duration: var(--fundo-deriva-b); }
+.fundo-nevoa-c { inset-block-start: 30%; inset-inline-start: -10%; block-size: 46%; background: radial-gradient(ellipse closest-side, rgb(134 152 176 / 20%), transparent); animation-name: fundo-deriva-c; animation-duration: var(--fundo-deriva-c); }
+@keyframes fundo-deriva-a { from { transform: translate3d(-4%, -3%, 0); } to { transform: translate3d(8%, 6%, 0); } }
+@keyframes fundo-deriva-b { from { transform: translate3d(5%, 3%, 0); } to { transform: translate3d(-8%, -5%, 0); } }
+@keyframes fundo-deriva-c { from { transform: translate3d(-6%, 2%, 0); } to { transform: translate3d(6%, -4%, 0); } }
+.fundo-lavagem { inset: 0; opacity: 0; transition: opacity var(--ds-duration-settle) var(--ds-ease); }
+.fundo-lavagem[data-tom="terra"] { background: radial-gradient(ellipse 90% 55% at 50% 14%, var(--element-terra), transparent 72%); opacity: calc(var(--w-terra) * var(--fundo-int)); }
+.fundo-lavagem[data-tom="fogo"] { background: radial-gradient(ellipse 90% 55% at 50% 14%, var(--element-fogo), transparent 72%); opacity: calc(var(--w-fogo) * var(--fundo-int)); }
+.fundo-lavagem[data-tom="agua"] { background: radial-gradient(ellipse 90% 55% at 50% 14%, var(--element-agua), transparent 72%); opacity: calc(var(--w-agua) * var(--fundo-int)); }
+.fundo-lavagem[data-tom="ar"] { background: radial-gradient(ellipse 90% 55% at 50% 14%, var(--element-ar), transparent 72%); opacity: calc(var(--w-ar) * var(--fundo-int)); }
+.fundo-lavagem[data-tom="ouro"] { background: radial-gradient(ellipse 62% 20% at 50% 20%, rgb(var(--el-gold)), transparent 72%); opacity: calc(var(--w-ouro) * var(--fundo-int)); }
+.fundo-lavagem[data-tom="prata"] { background: radial-gradient(ellipse 80% 50% at 50% 30%, rgb(206 214 228), transparent 72%); opacity: calc(var(--w-prata) * var(--fundo-int)); }
+.fundo-poeira { inset: 0; opacity: calc(var(--fundo-poeira) * var(--fundo-int)); transition: opacity var(--ds-duration-settle) var(--ds-ease); }
+.fundo-poeira > span { position: absolute; inline-size: 2px; block-size: 2px; border-radius: 50%; background: rgb(226 233 245); }
+.fundo-vinheta { inset: 0; background: radial-gradient(ellipse 120% 100% at 50% 45%, transparent 50%, rgb(3 5 10 / 60%)); }
+@media (prefers-reduced-motion: reduce) {
+  .fundo-nevoa { animation: none; will-change: auto; }
+}
 .custom-scrollbar::-webkit-scrollbar-thumb { background: rgb(var(--el-gold) / .3); }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgb(var(--el-gold) / .5); }
 
