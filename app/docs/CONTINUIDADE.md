@@ -1,3 +1,40 @@
+## Skin elemental, lotes 1–3 e polimento — em revisão, commitada localmente, não publicada (28/11/2026)
+
+Ponto de retomada: worktree `/Users/fabioandre/Developer/Conselheiro_Elemental_MAIN/.claude/worktrees/intelligent-raman-e0c6bf`, branch `claude/intelligent-raman-e0c6bf`. Base `origin/main` `401dada` mais três commits locais, **sem push**: `7bbb296` (lotes 1–3 da skin), `c808816` (merge de origin/main; o worktree estava 52 commits atrás, sem conflitos) e `a4e1d76` (polimento). Conferido por `git log` nesta data. Estado: **em revisão**; nenhum item aceito. Só o orquestrador marca aceite. Nada publicado na main.
+
+Versão: **0.1.145 mantida**. Esta entrega é documental e não traz bump; publicação e versão são decisão de Fábio, ainda não autorizada. `docs/CHANGELOG.md` não existe em `app/docs` deste checkout, então nenhuma entrada de changelog foi criada.
+
+Arquivos fora deste lote, preexistentes e não tocados por esta entrega: `app/vite.config.ts` aparece modificado no `git status`; `app/node_modules` e `app/tests/dev/` estão não rastreados.
+
+O que foi feito, por lote:
+- **Lote 1 (tokens):** ar de ciano para lilás `#dfcef6` em `palette.ts`, `elemental-fundacao.css`, `elemental-blocos.css`, `ciclos.css`, `App.css` e `Astrolabio.tsx`; tokens `--selo-*` e `--mat-*`; filete dourado `.ds-filete` sob `.ds-cabecalho`; teste novo `tests/design/contraste.test.mjs`. Base azul-marinho mantida por decisão de Fábio.
+- **Lote 2 (glifos):** `sigilos.ts` redesenhou terra (cristal), fogo (chama), água (gota com onda) e ar (espiral de vento). `ElementIcon` passa a usar `ArcaneIcon` colorido; `ColoredElementIcon.tsx` removido; `PATHS` legado de 35 para 31. Testes novos `tests/design/selos.test.mjs` e ajuste em `xp-visual.test.mjs`.
+- **Lote 3 (selo):** componente `SeloElemental` e classe `.ds-medalhao` (anel, gema, ouro ao ativar, feixe), aplicado em `ElementoVazio`, `Vazio`, `VazioConquista`, `EstadoVazioRitual` e no filtro de `BuscaRituais`. Teste novo `tests/design/medalhao.test.mjs`; `blocos.test.mjs` atualizado.
+- **Polimento:** margem do cabeçalho de 12 para 20 px; botão "Criar um ritual" do estado vazio de Rituais passou a secundário.
+- **Skills de terceiros** instaladas em `app/.agents/skills`: `motion-design` (LottieFiles, MIT) e `motion-react` (Motion AI Kit, MIT), com regras do projeto no topo (cinco batimentos prevalecem; framer-motion fica; sem MCP externo). Registradas em `app/AGENTS.md`.
+- **Avaliadas e não instaladas:** plugin Scenario para Blender (IA generativa, exige conta e créditos); react-postprocessing (risco de FPS no iPhone, só após medir); Hairline; Anatomy Reveal.
+
+Evidências relatadas pelo orquestrador (**não reexecutadas por este registro**; Tank não rodou nenhum comando de teste nesta entrega):
+- `node --test` em `tests/` e `scripts/`: 1257/1257.
+- `tsc` sem erros.
+- `npm run verify:release`: exit 0 (tipos, testes, lint).
+- `npm run build` com `VITE_QA_BYPASS_AUTH=false`: exit 0.
+- QA visual no navegador a 390 px: sem bloqueantes.
+
+Achados do QA visual, abertos:
+- Alvos de toque do botão "Ações" de `/ciclos` não medidos.
+- Ordem dos elementos diferente entre o filtro e a roda.
+- Esfera do Ar no Santuário ainda ciano.
+- Orbe webp do Ar ainda ciano; Fábio refará os orbes no Blender.
+
+Não testado: iPhone real; WebKit; 768 px; movimento reduzido; estouro horizontal depois do polimento (checagem de estouro da skill não registrada como executada).
+
+Não feito (fora dos lotes 1–3): indicadores de elemento da TopBar; `RunasVazias` de Domínios, Cassino e Astrolábio; miniaturas fotográficas do Grimório e dos Elementos.
+
+Decisões de Fábio, com fonte na conversa de orquestração de 28/11/2026: base azul-marinho mantida; nomes mágicos mantidos com subtítulo funcional; sons mágicos desejados, desligados por padrão; Blender criado por ele do zero, sem IA; ele testa no iPhone. O orquestrador decide modelo e esforço dos agentes; Opus só na aba lateral "Time de frontend", com aviso prévio.
+
+Próximo passo: o orquestrador revisa e decide o aceite; depois faz `git fetch` e confere o merge. Publicar na main só com autorização de Fábio, com decisão de versão e changelog. Próximos lotes planejados: Lote 4 (glifos de área da vida e do céu; maestria do Grimório; TopBar); primeira experiência (primeiro ritual guiado, Diário do Aprendiz, três portas principais); sons; criador de personagem.
+
 ## Causa provável do reset de 23/11 e correção: criar o primeiro perfil não descarta mais o progresso (23/11/2026)
 
 Causa (reproduzida por teste, `tests/backup/new-profile-keeps-progress.test.mjs`): `createAccount(nome, false)` (botão "Criar e ativar perfil" da barra superior, `TopBar.tsx`) numa conta **sem perfil** com progresso guardava o perfil ativo só `if (currentProfile)`. Sem perfil ativo, o progresso fica apenas nas listas de nível superior, e o perfil vazio as **sobrescrevia sem guardar nada**. A sincronização seguinte enviou o núcleo vazio à conta (duas gravações em 23/11 às 03:15 e 03:19), e o servidor guarda só a última revisão. Bate com a conta de Fábio: `currentAccountId` apontando para o perfil novo e o núcleo vazio.

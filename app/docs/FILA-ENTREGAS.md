@@ -1,3 +1,7 @@
+## FE-SKIN-1 — skin elemental, lotes 1–3 e polimento — em revisão, não publicado (28/11/2026)
+
+Entregue localmente no branch `claude/intelligent-raman-e0c6bf` (commits `7bbb296`, `c808816`, `a4e1d76`, sem push): tokens de cor e selo, glifos elementais redesenhados, componente `SeloElemental` em telas de elemento e polimento de cabeçalho e de Rituais. Detalhe, evidências e pendências em [CONTINUIDADE.md](CONTINUIDADE.md), seção "Skin elemental, lotes 1–3 e polimento". Versão 0.1.145 mantida. Estado: em revisão; nenhum item aceito. Só o orquestrador marca aceite. Pendentes: QA em iPhone real, WebKit, 768 px e movimento reduzido; itens abertos listados na continuidade.
+
 ## FE-UAU-2 — passada UAU: foco, Corpo, Treinos, level up e Constelação — publicado na main; aceite pendente (17/11/2026)
 
 Continuação de FE-UAU-1. Detalhe por commit, arquivos e pontos em aberto em [CONTINUIDADE.md](CONTINUIDADE.md), seção "Passada UAU: lotes publicados na main de 16 a 17/11/2026". Pesquisa de origem: [plans/PESQUISA-UAU.md](plans/PESQUISA-UAU.md).
