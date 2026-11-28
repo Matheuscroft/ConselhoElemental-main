@@ -36,7 +36,7 @@ export function EstadoVazioRitual({ tipo, filtrado = false, aoLimpar, aoCriar }:
     {filtrado
       ? <button type="button" className="ds-botao" data-tipo="secundario" onClick={aoLimpar}>Limpar busca e filtros</button>
       : tipo === 'pending' && aoCriar
-        ? <button type="button" className="ds-botao rit-vazio-acao" data-tipo="primario" onClick={aoCriar}><ArcaneIcon name="criar" size={18} />Criar um ritual</button>
+        ? <button type="button" className="ds-botao rit-vazio-acao" data-tipo="secundario" onClick={aoCriar}><ArcaneIcon name="criar" size={18} />Criar um ritual</button>
         : null}
   </div>;
 }
