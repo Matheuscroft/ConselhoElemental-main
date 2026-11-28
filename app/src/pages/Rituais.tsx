@@ -1,9 +1,10 @@
 import { toast } from 'sonner';
 import { operationalDateKey, dateToInput } from '@/lib/temporal/recurrence';
 import { TaskCompletionFeedback } from '@/components/rewards/TaskCompletionFeedback';
-import { RitualShowcase } from '@/components/rituals/RitualShowcase';
+import { CartaDeRitual } from '@/components/rituals/CartaDeRitual';
 import { CenaRituais } from '@/components/rituals/CenaRituais';
 import { BuscaRituais } from '@/components/rituals/BuscaRituais';
+import { AlternadorRituais } from '@/components/rituals/AlternadorRituais';
 import { EstadoVazioRitual } from '@/components/rituals/EstadoVazioRitual';
 import { CelebracaoRitual } from '@/components/rituals/CelebracaoRitual';
 import { Contagem } from '@/components/motion/Contagem';
@@ -22,7 +23,6 @@ import { AppLayout } from '@/components/layout';
 import { ScoreHierarchyPanel } from '@/components/cards';
 import { useAppStore } from '@/stores/appStore';
 import { 
-  getAreaById, 
   formatDuration, 
   formatTime,
   ELEMENTS,
@@ -30,9 +30,6 @@ import {
   AREAS,
 } from '@/constants';
 import { Input } from '@/components/ui/input';
-import { MarcaElemento, Medidor } from '@/components/elemental/blocos';
-import { CycleSigil } from '@/components/cycles/CycleSigil';
-import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Select,
@@ -48,14 +45,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import type { Task, TaskItem, ElementId, Area } from '@/types';
+import type { TaskItem, ElementId } from '@/types';
 
 export const Rituais: React.FC = () => {
   const navigate = useNavigate();
@@ -113,6 +103,8 @@ export const Rituais: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterElement, setFilterElement] = useState<ElementId | null>(null);
   const [activeTab, setActiveTab] = useState('pending');
+  // Só uma carta fica aberta por vez; as outras são fitas. undefined = ainda não escolheu (abre a primeira).
+  const [cartaEscolhida, setCartaEscolhida] = useState<string | null | undefined>(undefined);
   const [manualActiveTask, setActiveTask] = useState<string | null>(null);
   const [manualShowTimer, setShowTimer] = useState(false);
   const returnedTask = questParams.get('cronometro') === '1' && timer.entityType === 'TASK'
@@ -172,6 +164,7 @@ export const Rituais: React.FC = () => {
         setSearchQuery(task.title);
         setFilterElement(null);
         setActiveTab(task.isCompleted ? 'completed' : 'pending');
+        setCartaEscolhida(task.id);
       }
     }
   }
@@ -198,6 +191,12 @@ export const Rituais: React.FC = () => {
   const filteredTasks = matchingTasks.filter((task) => activeTab === 'completed' ? task.isCompleted : !task.isCompleted);
   // Selados: os concluídos aparecem recolhidos no fim de Pendentes; só muda a exibição, não a ordem.
   const sealedTasks = matchingTasks.filter((task) => task.isCompleted);
+  const cartaAbertaId = cartaEscolhida === undefined ? (activeTab === 'pending' ? filteredTasks[0]?.id ?? null : null) : cartaEscolhida;
+  const alternarCarta = (taskId: string) => setCartaEscolhida(cartaAbertaId === taskId ? null : taskId);
+  const faixaDaTrilha = (taskId: string) => {
+    const trilha = trilhas.find(item => item.steps.some(step => step.kind === 'task' && step.id === taskId));
+    return trilha ? `${trilha.kind === 'quest' ? 'Jornada' : 'Grande Obra'} · ${trilha.title}` : undefined;
+  };
 
   // Stats
   const pendingCount = tasksDaLista.filter(t => !t.isCompleted).length;
@@ -611,11 +610,7 @@ export const Rituais: React.FC = () => {
     <AppLayout>
       <MotionConfig reducedMotion="user">
       <div className="ritual-page">
-      <nav className="rit-visao ds-glass-float" aria-label="Visualização dos rituais" data-ativa={showQuestList ? 'lista' : 'trilhas'}>
-        <span className="rit-visao-indicador" aria-hidden="true" />
-        <Link to="/rituais" aria-current={showQuestList ? 'page' : undefined}><ArcaneIcon name="ritual" size={20} /><span>Rituais</span><b>{pendingCount}</b></Link>
-        <Link to="/rituais?view=trilhas" aria-current={!showQuestList ? 'page' : undefined}><ArcaneIcon name="jornada" size={20} /><span>Trilhas</span><b>{trilhasAbertas}</b></Link>
-      </nav>
+      <AlternadorRituais ativa={showQuestList ? 'lista' : 'trilhas'} pendentes={pendingCount} trilhas={trilhasAbertas} />
       {showQuestList && <TaskCompletionFeedback key={questAccountId} />}
       {!showQuestList && <QuestHub key={questAccountId} onManageTask={id => {
         const task = tasks.find(item => item.id === id);
@@ -624,12 +619,13 @@ export const Rituais: React.FC = () => {
         setSearchQuery(task?.title ?? '');
         setFilterElement(null);
         setActiveTab(task?.isCompleted ? 'completed' : 'pending');
+        setCartaEscolhida(id);
       }} />}
       {showQuestList && <CenaRituais>
       {/* Cabeçalho */}
       <header className="ds-cabecalho rit-cabecalho">
         <h1>Rituais</h1>
-        <p>Tarefas que você faz uma vez. As etapas de Jornadas e Grandes Obras ficam em Trilhas.</p>
+        <p>Tarefas que você faz uma vez.</p>
         <div className="ds-cabecalho-acao">
           <button
             type="button"
@@ -644,36 +640,18 @@ export const Rituais: React.FC = () => {
       </header>
 
       {etapasEmTrilhas.length > 0 && (
-        <div className="rit-trilhas-aviso" data-aberto={mostrarEtapas || undefined}>
-          <span aria-hidden="true"><ArcaneIcon name="jornada" size={20} /></span>
-          <p><b>{etapasEmTrilhas.length} {etapasEmTrilhas.length === 1 ? 'etapa' : 'etapas'}</b> de Jornadas e Grandes Obras {mostrarEtapas ? 'aparecem aqui junto' : 'ficam em Trilhas'}.</p>
-          <div className="rit-trilhas-acoes">
-            <Link to="/rituais?view=trilhas">Ver trilhas</Link>
-            <button type="button" aria-pressed={mostrarEtapas} onClick={() => setMostrarEtapas(v => !v)}>{mostrarEtapas ? 'Ocultar' : 'Mostrar aqui'}</button>
-          </div>
-        </div>
+        <p className="rit-trilhas-aviso" data-aberto={mostrarEtapas || undefined}>
+          <ArcaneIcon name="jornada" size={16} />
+          <span>{etapasEmTrilhas.length} {etapasEmTrilhas.length === 1 ? 'etapa' : 'etapas'} de Jornadas e Grandes Obras {mostrarEtapas ? 'aparecem aqui junto' : 'ficam em Trilhas'} ·</span>
+          <button type="button" aria-pressed={mostrarEtapas} onClick={() => setMostrarEtapas(v => !v)}>{mostrarEtapas ? 'Ocultar' : 'Mostrar aqui'}</button>
+          <Link to="/rituais?view=trilhas">Ver trilhas</Link>
+        </p>
       )}
 
       <ActivityGuide />
 
       {/* Busca e filtro: uma só superfície de vidro */}
       <BuscaRituais busca={searchQuery} aoBuscar={setSearchQuery} filtro={filterElement} aoFiltrar={setFilterElement} />
-
-      {/* Filtro ativo */}
-      <AnimatePresence>
-        {filterElement && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="rit-chip-linha"
-          >
-            <button type="button" className="ritual-filter-chip" data-element={filterElement} onClick={() => setFilterElement(null)} aria-label={`Remover filtro de ${ELEMENTS[filterElement].name}`}>
-              <ElementIcon element={filterElement} /> {ELEMENTS[filterElement].name} <ArcaneIcon name="fechar" size={16} />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Abas: Pendentes (com Selados recolhido no fim) e Feitos (concluídos direto, sem recolher) */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -692,9 +670,13 @@ export const Rituais: React.FC = () => {
             {filteredTasks.length > 0 ? (
               <div className="space-y-3 rit-lista">
                 {filteredTasks.map((task) => (
-                  <TaskCard 
+                  <CartaDeRitual 
                     key={task.id} 
                     task={task}
+                    aberta={cartaAbertaId === task.id}
+                    onAlternar={() => alternarCarta(task.id)}
+                    faixaTrilha={faixaDaTrilha(task.id)}
+                    tempoDecorrido={timer.entityType === 'TASK' && timer.entityId === task.id ? timer.elapsedSeconds : undefined}
                     customAreas={customAreas}
                     customSubareas={customSubareas}
                     onStart={() => handleStartTask(task.id)}
@@ -763,9 +745,13 @@ export const Rituais: React.FC = () => {
               </summary>
               <div className="space-y-3">
                 {sealedTasks.map((task) => (
-                  <TaskCard 
+                  <CartaDeRitual 
                     key={task.id} 
                     task={task}
+                    aberta={cartaAbertaId === task.id}
+                    onAlternar={() => alternarCarta(task.id)}
+                    faixaTrilha={faixaDaTrilha(task.id)}
+                    tempoDecorrido={timer.entityType === 'TASK' && timer.entityId === task.id ? timer.elapsedSeconds : undefined}
                     customAreas={customAreas}
                     customSubareas={customSubareas}
                     completed
@@ -782,9 +768,13 @@ export const Rituais: React.FC = () => {
             {filteredTasks.length > 0 ? (
               <div className="space-y-3 rit-lista">
                 {filteredTasks.map((task) => (
-                  <TaskCard 
+                  <CartaDeRitual 
                     key={task.id} 
                     task={task}
+                    aberta={cartaAbertaId === task.id}
+                    onAlternar={() => alternarCarta(task.id)}
+                    faixaTrilha={faixaDaTrilha(task.id)}
+                    tempoDecorrido={timer.entityType === 'TASK' && timer.entityId === task.id ? timer.elapsedSeconds : undefined}
                     customAreas={customAreas}
                     customSubareas={customSubareas}
                     completed
@@ -1271,695 +1261,6 @@ export const Rituais: React.FC = () => {
       </div>
       </MotionConfig>
     </AppLayout>
-  );
-};
-
-interface TaskCardProps {
-  task: Task;
-  customAreas: Area[];
-  customSubareas: Record<string, Area[]>;
-  completed?: boolean;
-  onStart?: () => void;
-  onComplete?: () => void;
-  onUncomplete?: () => void;
-  onDelete?: () => void;
-    onDuplicate?: () => void;
-    onConvertToCycle?: () => void;
-  onToggleExpand?: () => void;
-  onStartAddItem?: (parentItemId: string | null) => void;
-  onCancelAddItem?: () => void;
-  onSubmitItem?: (parentItemId: string | null) => void;
-  addItemTarget?: { taskId: string; parentItemId: string | null } | null;
-  newItemTitle?: string;
-  setNewItemTitle?: (value: string) => void;
-  newItemValue?: number;
-  setNewItemValue?: (value: number) => void;
-  newItemMinutes?: string;
-  setNewItemMinutes?: (value: string) => void;
-  onCompleteItem?: (itemId: string) => void;
-  onUncompleteItem?: (itemId: string) => void;
-  onDeleteItem?: (itemId: string) => void;
-  onToggleItemExpand?: (itemId: string) => void;
-  onMoveItemUp?: (itemId: string) => void;
-  onMoveItemDown?: (itemId: string) => void;
-  onOpenEdit?: () => void;
-  onOpenEditItem?: (taskId: string, itemId: string) => void;
-  onMoveUp?: () => void;
-  onMoveDown?: () => void;
-  draggable?: boolean;
-  isDragOver?: boolean;
-  onDragStart?: () => void;
-  onDragOver?: () => void;
-  onDrop?: () => void;
-  onDragEnd?: () => void;
-}
-
-const TaskCard: React.FC<TaskCardProps> = ({
-  task,
-  customAreas,
-  customSubareas,
-  completed = false,
-  onStart,
-  onComplete,
-  onUncomplete,
-  onDelete,
-    onDuplicate,
-    onConvertToCycle,
-  onToggleExpand,
-  onStartAddItem,
-  onCancelAddItem,
-  onSubmitItem,
-  addItemTarget,
-  newItemTitle = '',
-  setNewItemTitle,
-  newItemValue = 1,
-  setNewItemValue,
-  newItemMinutes = '',
-  setNewItemMinutes,
-  onCompleteItem,
-  onUncompleteItem,
-  onDeleteItem,
-  onOpenEditItem,
-  onToggleItemExpand,
-  onMoveItemUp,
-  onMoveItemDown,
-  onOpenEdit,
-  onMoveUp,
-  onMoveDown,
-  draggable = false,
-  isDragOver = false,
-  onDragStart,
-  onDragOver,
-  onDrop,
-  onDragEnd,
-}) => {
-  const topAreasForDisplay = useMemo(() => [...AREAS, ...customAreas], [customAreas]);
-  const areaLookup = useMemo(() => {
-    const map = new Map<string, Area>();
-
-    topAreasForDisplay.forEach((area) => {
-      map.set(area.id, area);
-      (area.subareas || []).forEach((subarea) => map.set(subarea.id, subarea));
-    });
-
-    Object.values(customSubareas).forEach((subareas) => {
-      subareas.forEach((subarea) => map.set(subarea.id, subarea));
-    });
-
-    return map;
-  }, [topAreasForDisplay, customSubareas]);
-
-  const area = task.areaPrimaryId ? areaLookup.get(task.areaPrimaryId) : null;
-  const element = area ? ELEMENTS[area.elementId] : ELEMENTS[task.elementId];
-  const primarySubareaId = task.subareaPrimaryId
-    || (task.areaSecondaryId1?.startsWith('subarea-') ? task.areaSecondaryId1 : null);
-  const subarea = primarySubareaId ? areaLookup.get(primarySubareaId) : null;
-  const secondaryAreaId = task.areaSecondaryId1 && !task.areaSecondaryId1.startsWith('subarea-')
-    ? task.areaSecondaryId1
-    : null;
-  const tertiaryAreaId = task.areaSecondaryId2 && !task.areaSecondaryId2.startsWith('subarea-')
-    ? task.areaSecondaryId2
-    : null;
-  const secondaryArea = secondaryAreaId ? areaLookup.get(secondaryAreaId) : null;
-  const tertiaryArea = tertiaryAreaId ? areaLookup.get(tertiaryAreaId) : null;
-  const secondarySubarea = task.subareaSecondaryId1 ? areaLookup.get(task.subareaSecondaryId1) : null;
-  const tertiarySubarea = task.subareaSecondaryId2 ? areaLookup.get(task.subareaSecondaryId2) : null;
-
-  // 🎯 Calcular score a partir dos filhos quando é agregador
-  const getTotalValueFromChildren = (items: TaskItem[]): number => {
-    return items.reduce((total, item) => {
-      if (item.childItems.length > 0) {
-        return total + getTotalValueFromChildren(item.childItems);
-      }
-      return total + (item.semanticType === 'valuable' ? (item.baseValue || 0) : 0);
-    }, 0);
-  };
-
-  const totalItems = task.childItems.length;
-  const isAggregator = totalItems > 0;
-  const aggregatedValue = isAggregator ? getTotalValueFromChildren(task.childItems) : 0;
-  const score = isAggregator 
-    ? aggregatedValue // Para agregador, usar valor total dos filhos
-    : (task.baseValue || 1) * (task.effortLevel ? [1, 1.2, 1.5, 2, 2.8][task.effortLevel - 1] : 1);
-
-  const completedItems = task.childItems.filter(i => i.isCompleted).length;
-
-  // Display names with fallback for legacy IDs and unclassified items
-  const areaDisplayName = area?.name || 'Sem Categoria';
-  const subareaDisplayName = subarea?.name || null;
-  const secondaryAreaDisplayName = secondaryArea?.name || null;
-  const tertiaryAreaDisplayName = tertiaryArea?.name || null;
-  const secondarySubareaDisplayName = secondarySubarea?.name || null;
-  const tertiarySubareaDisplayName = tertiarySubarea?.name || null;
-
-  // 🎯 Badge label com pontuação correta (agregada se for agregador)
-  // Se não for agregador, mostrar seu próprio score
-  // Se for agregador, será calculado depois baseado nos filhos
-  const primaryAreaBadgeLabel = task.areaPrimaryId && !isAggregator
-    ? `+${Math.round(score)} ${areaDisplayName}${subareaDisplayName ? ` | ${subareaDisplayName}` : ''}`
-    : null;
-  const secondaryAreaBadgeLabel = secondaryAreaDisplayName && !isAggregator
-    ? `+2 ${secondaryAreaDisplayName}${secondarySubareaDisplayName ? ` | ${secondarySubareaDisplayName}` : ''}`
-    : null;
-  const tertiaryAreaBadgeLabel = tertiaryAreaDisplayName && !isAggregator
-    ? `+3 ${tertiaryAreaDisplayName}${tertiarySubareaDisplayName ? ` | ${tertiarySubareaDisplayName}` : ''}`
-    : null;
-
-  // 🎯 Calcular áreas agregadas dos filhos
-  const getAggregatedAreas = (items: TaskItem[]): Record<string, { points: number; subareaId?: string | null }> => {
-    const areaTotals: Record<string, { points: number; subareaIds: Set<string | null> }> = {};
-    const processItem = (item: TaskItem) => {
-      if (item.childItems.length > 0) {
-        // Se tem filhos, processar recursivamente
-        item.childItems.forEach(processItem);
-      } else {
-        // Leaf node - contar área se tiver valor
-        const itemValue = item.semanticType === 'valuable' ? (item.baseValue || 0) : 0;
-        if (item.areaPrimaryId && itemValue > 0) {
-          if (!areaTotals[item.areaPrimaryId]) {
-            areaTotals[item.areaPrimaryId] = { points: 0, subareaIds: new Set() };
-          }
-          areaTotals[item.areaPrimaryId].points += itemValue;
-          areaTotals[item.areaPrimaryId].subareaIds.add(item.subareaPrimaryId || null);
-        }
-      }
-    };
-    items.forEach(processItem);
-    
-    // Converter para formato final: se há apenas uma subarea única, incluir; senão, sem subarea
-    const result: Record<string, { points: number; subareaId?: string | null }> = {};
-    for (const [areaId, data] of Object.entries(areaTotals)) {
-      result[areaId] = {
-        points: data.points,
-        subareaId: data.subareaIds.size === 1 ? Array.from(data.subareaIds)[0] : undefined
-      };
-    }
-    return result;
-  };
-
-  const aggregatedAreas = totalItems > 0 ? getAggregatedAreas(task.childItems) : {};
-  const aggregatedAreaList = Object.entries(aggregatedAreas)
-    .sort((a, b) => {
-      // Colocar "sem-categoria" por último
-      if (a[0] === 'sem-categoria') return 1;
-      if (b[0] === 'sem-categoria') return -1;
-      // Demais: ordenar por valor (maior primeiro)
-      return b[1].points - a[1].points;
-    });
-
-  const isAddTargetFor = (parentItemId: string | null) =>
-    addItemTarget?.taskId === task.id && addItemTarget?.parentItemId === parentItemId;
-
-  const getItemAggregate = (item: TaskItem): { value: number; time: number } => {
-    if (item.childItems.length > 0) {
-      return item.childItems.reduce(
-        (acc, child) => {
-          const childAgg = getItemAggregate(child);
-          return {
-            value: acc.value + childAgg.value,
-            time: acc.time + childAgg.time,
-          };
-        },
-        { value: 0, time: 0 }
-      );
-    }
-
-    return {
-      value: item.semanticType === 'valuable' ? (item.baseValue || 0) : 0,
-      time: item.plannedTimeMinutes || 0,
-    };
-  };
-
-  /** Formulário de novo item ou subitem: campos de 48, alvos de 44, quebra de linha no celular. */
-  const renderAddRow = (parentItemId: string | null, kind: 'item' | 'subitem') => (
-    <div className="flex flex-wrap items-center gap-2 min-w-0">
-      <label className="ds-campo flex-1 basis-48 min-w-0">
-        <span className="sr-only">Nome do {kind}</span>
-        <Input
-          value={newItemTitle}
-          onChange={(e) => setNewItemTitle?.(e.target.value)}
-          placeholder={kind === 'subitem' ? 'Novo subitem...' : 'Novo item...'}
-          aria-label={`Nome do ${kind}`}
-          autoFocus
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') onSubmitItem?.(parentItemId);
-            if (e.key === 'Escape') onCancelAddItem?.();
-          }}
-        />
-      </label>
-      <label className="ds-campo w-24">
-        <span className="sr-only">Pontos</span>
-        <Input
-          type="number"
-          min={1}
-          value={newItemValue}
-          onChange={(e) => setNewItemValue?.(Number(e.target.value))}
-          placeholder="Pts"
-          aria-label="Valor do item em pontos"
-        />
-      </label>
-      <label className="ds-campo w-24">
-        <span className="sr-only">Minutos</span>
-        <Input
-          type="number"
-          min={0}
-          value={newItemMinutes}
-          onChange={(e) => setNewItemMinutes?.(e.target.value)}
-          placeholder="Min"
-          aria-label="Duração prevista em minutos"
-        />
-      </label>
-      <button type="button" className="ds-botao" data-icone="" data-tipo="fantasma" onClick={() => onCancelAddItem?.()} title="Cancelar" aria-label="Cancelar">
-        <ArcaneIcon name="fechar" size={16} />
-      </button>
-      <button type="button" className="ds-botao" data-icone="" data-tipo="secundario" aria-label={`Adicionar ${kind}`} onClick={() => onSubmitItem?.(parentItemId)}>
-        <ArcaneIcon name="criar" size={18} />
-      </button>
-    </div>
-  );
-
-  const renderTaskItems = (items: TaskItem[], depth = 0, parentItemId: string | null = null) => {
-    const sortedItems = [...items].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
-
-    return (
-      <div className={depth > 0 ? 'ml-4 pl-3' : ''}>
-        {sortedItems.map((item) => {
-          const hasChildren = item.childItems.length > 0;
-          const isExpanded = item.isExpanded ?? false;
-          const showAddInput = isAddTargetFor(item.id);
-          const itemAggregate = getItemAggregate(item);
-          
-          // Badge unificado de área para filhos/netos (mesmo padrão do pai)
-          const itemArea = item.areaPrimaryId ? areaLookup.get(item.areaPrimaryId) : null;
-          const itemSubarea = item.subareaPrimaryId ? areaLookup.get(item.subareaPrimaryId) : null;
-          const itemAreaDisplayName = itemArea?.name || 'Sem Categoria';
-          const itemSubareaDisplayName = itemSubarea?.name || null;
-          
-          // Se é agregador (tem filhos), não mostra seu próprio badge, só os agregados dos netos
-          const itemPrimaryBadgeLabel = item.areaPrimaryId && !hasChildren
-            ? `+${Math.round(itemAggregate.value)} ${itemAreaDisplayName}${itemSubareaDisplayName ? ` | ${itemSubareaDisplayName}` : ''}`
-            : null;
-          
-          // 🎯 Calcular badges agregados dos netos (se for agregador)
-          const itemAggregatedAreas = hasChildren ? getAggregatedAreas(item.childItems) : {};
-          const itemAggregatedAreaList = Object.entries(itemAggregatedAreas)
-            .sort((a, b) => {
-              // Colocar "sem-categoria" por último
-              if (a[0] === 'sem-categoria') return 1;
-              if (b[0] === 'sem-categoria') return -1;
-              // Demais: ordenar por valor (maior primeiro)
-              return b[1].points - a[1].points;
-            });
-
-          return (
-            <React.Fragment key={item.id}>
-              <div className="ds-linha" data-densa="" data-estado={item.isCompleted ? 'selado' : undefined} data-element={element.id}>
-                <div className="flex min-w-0 items-center gap-1">
-                  {!item.isCompleted ? (
-                    <button
-                      type="button"
-                      className="ds-selo"
-                      data-tamanho="filho"
-                      onClick={() => onCompleteItem?.(item.id)}
-                      aria-label={`Concluir ${item.title}`}
-                    >
-                      <CycleSigil element={element.id} size="trail" />
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className="ds-selo"
-                      data-tamanho="filho"
-                      aria-pressed="true"
-                      onClick={() => onUncompleteItem?.(item.id)}
-                      aria-label={`Desmarcar ${item.title}`}
-                      title="Desmarcar"
-                    >
-                      <CycleSigil element={element.id} size="trail" filled />
-                    </button>
-                  )}
-
-                  <div className="min-w-0 flex-1">
-                    <p className="m-0">{item.title}</p>
-                    <div className="ds-meta">
-                      {itemArea && itemPrimaryBadgeLabel && (
-                        <Badge 
-                          style={{ 
-                            backgroundColor: `${itemArea.color}20`, 
-                            color: itemArea.color,
-                            borderColor: `${itemArea.color}80`
-                          }}
-                          className="px-1.5 py-0 border"
-                        >
-                          {itemPrimaryBadgeLabel}
-                        </Badge>
-                      )}
-                      {/* 🎯 Badges agregados dos netos (se for agregador) */}
-                      {hasChildren && itemAggregatedAreaList.map(([areaId, data]) => {
-                        const aggArea = areaLookup.get(areaId);
-                        const aggSubarea = data.subareaId ? areaLookup.get(data.subareaId) : undefined;
-                        const aggAreaName = aggArea?.name || (areaId === 'sem-categoria' ? 'Sem Categoria' : null);
-                        if (!aggAreaName) return null;
-                        return (
-                          <Badge 
-                            key={areaId}
-                            style={{ 
-                              backgroundColor: `${aggArea?.color || '#9CA3AF'}10`, 
-                              color: aggArea?.color || '#D1D5DB',
-                              borderColor: `${aggArea?.color || '#9CA3AF'}50`
-                            }}
-                            className="px-1.5 py-0 border"
-                          >
-                            +{Math.round(data.points)} {aggAreaName}
-                            {aggSubarea ? ` | ${aggSubarea.name}` : ''}
-                          </Badge>
-                        );
-                      })}
-                      {itemAggregate.time > 0 && (
-                        <span>
-                          <ArcaneIcon name="relogio" size={12} />
-                          {itemAggregate.time < 1 
-                            ? `${Math.round(itemAggregate.time * 60)}s`
-                            : `${itemAggregate.time}min`
-                          }
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center">
-                  {hasChildren && (
-                    <button
-                      type="button"
-                      className="ds-botao"
-                      data-icone=""
-                      data-tipo="fantasma"
-                      onClick={() => onToggleItemExpand?.(item.id)}
-                      aria-expanded={isExpanded}
-                      aria-label={`Subitens de ${item.title}`}
-                    >
-                      <ArcaneIcon name="chevron" size={16} style={isExpanded ? { transform: 'rotate(180deg)' } : undefined} />
-                    </button>
-                  )}
-
-                  <button
-                    type="button"
-                    className="ds-botao"
-                    data-icone=""
-                    data-tipo="fantasma"
-                    onClick={() => onStartAddItem?.(item.id)}
-                    title="Adicionar subitem"
-                    aria-label={`Adicionar subitem em ${item.title}`}
-                  >
-                    <ArcaneIcon name="criar" size={16} />
-                  </button>
-
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <button
-                        type="button"
-                        className="ds-botao"
-                        data-icone=""
-                        data-tipo="fantasma"
-                        title="Mais opções"
-                        aria-label={`Mais opções de ${item.title}`}
-                      >
-                        <ArcaneIcon name="mais" size={16} />
-                      </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="ds-menu w-48">
-                      <DropdownMenuItem onClick={() => onOpenEditItem?.(task.id, item.id)}>
-                        <ArcaneIcon name="editar" size={16} />
-                        Editar
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => onMoveItemUp?.(item.id)}>
-                        <ArcaneIcon name="seta" size={16} style={{ transform: 'rotate(-90deg)' }} />
-                        Mover para cima
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => onMoveItemDown?.(item.id)}>
-                        <ArcaneIcon name="seta" size={16} style={{ transform: 'rotate(90deg)' }} />
-                        Mover para baixo
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem 
-                        onClick={() => onDeleteItem?.(item.id)}
-                        style={{ color: 'var(--ds-perigo)' }}
-                      >
-                        <ArcaneIcon name="excluir" size={16} />
-                        Excluir
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-              </div>
-
-              {showAddInput && (
-                <div className="pl-7 py-2">
-                  {renderAddRow(item.id, 'subitem')}
-                </div>
-              )}
-
-              {hasChildren && isExpanded && (
-                <div className="mt-2">
-                  {renderTaskItems(item.childItems, depth + 1, item.id)}
-                </div>
-              )}
-            </React.Fragment>
-          );
-        })}
-
-        {parentItemId === null && isAddTargetFor(parentItemId) && (
-          <div className="mt-2">
-            {renderAddRow(null, 'item')}
-          </div>
-        )}
-      </div>
-    );
-  };
-
-  const dueLabel = task.dueDate ? task.dueDate.split('-').reverse().slice(0, 2).join('/') : null;
-  const xpOfCompletion = completed ? task.completionXp?.amount : undefined;
-
-  return (
-    <motion.div
-      layout
-      draggable={draggable}
-      onDragStart={onDragStart}
-      onDragOver={(event) => {
-        event.preventDefault();
-        onDragOver?.();
-      }}
-      onDrop={(event) => {
-        event.preventDefault();
-        onDrop?.();
-      }}
-      onDragEnd={onDragEnd}
-      className={`ritual-showcase-shell ${isDragOver ? 'is-drag-over' : ''}`}
-      data-drag-over={isDragOver ? 'true' : undefined}
-    >
-      <RitualShowcase
-        title={task.title}
-        description={task.description}
-        element={element.id}
-        completed={completed}
-        status={completed ? 'Concluído' : task.isInProgress ? 'Em andamento' : 'Pendente'}
-        summary={totalItems > 0 ? `${completedItems} de ${totalItems} itens concluídos` : areaDisplayName}
-        actions={<>
-          {!completed && onStart && (
-            <button type="button" className="ds-botao" data-tipo="fantasma" onClick={onStart}>
-              <ArcaneIcon name="iniciar" size={16} />
-              Iniciar
-            </button>
-          )}
-          {!completed && onComplete && (
-            <button
-              type="button"
-              className="ds-botao"
-              data-tipo="primario"
-              onClick={onComplete}
-              aria-label={`Concluir ${task.title}`}
-            >
-              <ArcaneIcon name="concluir" size={16} />
-              Concluir
-            </button>
-          )}
-          {completed && (
-            <button
-              type="button"
-              className="ds-selo"
-              data-element={element.id}
-              aria-pressed="true"
-              onClick={onUncomplete}
-              aria-label={`Desfazer conclusão de ${task.title}`}
-              title="Desfazer conclusão"
-            >
-              <CycleSigil element={element.id} size="card" filled />
-            </button>
-          )}
-        </>}
-      >
-        <ul className="ds-meta">
-          <li><MarcaElemento elemento={element.id} /></li>
-          {xpOfCompletion != null
-            ? <li>+{xpOfCompletion} XP</li>
-            : <li>+{Math.round(score)} pts</li>}
-          {dueLabel && <li><ArcaneIcon name="relogio" size={12} />Prazo {dueLabel}</li>}
-          {totalItems > 0 && <li>{completedItems} de {totalItems}</li>}
-          {task.plannedTimeMinutes != null && task.plannedTimeMinutes > 0 && (
-            <li><ArcaneIcon name="relogio" size={12} />{formatDuration(task.plannedTimeMinutes)}</li>
-          )}
-        </ul>
-
-        <div className="ritual-detail-toolbar">
-          {!completed && (
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                className="ds-botao"
-                data-tipo="fantasma"
-                onClick={() => onStartAddItem?.(null)}
-                title="Adicionar item"
-              >
-                <ArcaneIcon name="criar" size={16} /> Adicionar item
-              </button>
-
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button type="button" className="ds-botao" data-icone="" data-tipo="fantasma" aria-label={`Opções de ${task.title}`}>
-                    <ArcaneIcon name="mais" size={16} />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="ds-menu">
-                  <DropdownMenuItem onClick={onMoveUp}>
-                    <ArcaneIcon name="seta" size={16} style={{ transform: 'rotate(-90deg)' }} />
-                    Mover para cima
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={onMoveDown}>
-                    <ArcaneIcon name="seta" size={16} style={{ transform: 'rotate(90deg)' }} />
-                    Mover para baixo
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={onDuplicate}>
-                    <ArcaneIcon name="ritual" size={16} />
-                    Duplicar
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={onConvertToCycle}>
-                    <ArcaneIcon name="ciclo" size={16} />
-                    Transformar em Ciclo
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={onOpenEdit}>
-                    <ArcaneIcon name="editar" size={16} />
-                    Editar
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={onDelete} style={{ color: 'var(--ds-perigo)' }}>
-                    <ArcaneIcon name="excluir" size={16} />
-                    Excluir
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          )}
-        </div>
-
-        {/* Badges de área (cores vêm dos dados da área) */}
-        <div className="ds-meta mt-2">
-          {primaryAreaBadgeLabel && (
-            <Badge 
-              variant="outline"
-              style={{ 
-                backgroundColor: task.areaPrimaryId ? `${(area?.color || element.color)}15` : 'rgba(255,255,255,0.05)', 
-                borderColor: task.areaPrimaryId ? `${(area?.color || element.color)}40` : 'rgba(255,255,255,0.1)',
-                color: task.areaPrimaryId ? (area?.color || element.color) : '#ffffff'
-              }}
-            >
-              {primaryAreaBadgeLabel}
-            </Badge>
-          )}
-
-          {secondaryAreaBadgeLabel && (
-            <Badge 
-              variant="outline"
-              style={{ 
-                backgroundColor: `${(secondaryArea?.color || element.color)}12`, 
-                borderColor: `${(secondaryArea?.color || element.color)}30`,
-                color: secondaryArea?.color || element.color 
-              }}
-            >
-              {secondaryAreaBadgeLabel}
-            </Badge>
-          )}
-
-          {tertiaryAreaBadgeLabel && (
-            <Badge 
-              variant="outline"
-              style={{ 
-                backgroundColor: `${(tertiaryArea?.color || element.color)}12`, 
-                borderColor: `${(tertiaryArea?.color || element.color)}30`,
-                color: tertiaryArea?.color || element.color 
-              }}
-            >
-              {tertiaryAreaBadgeLabel}
-            </Badge>
-          )}
-          
-          {/* 🎯 Badges de áreas agregadas dos filhos (formato unificado: +X AreaName) */}
-          {totalItems > 0 && aggregatedAreaList.map(([areaId, data]) => {
-            const aggArea = AREAS.find(a => a.id === areaId);
-            const aggSubarea = data.subareaId ? getAreaById(data.subareaId) : undefined;
-            if (!aggArea) return null;
-            return (
-              <Badge 
-                key={areaId}
-                variant="outline"
-                style={{ 
-                  backgroundColor: `${aggArea.color}10`, 
-                  borderColor: `${aggArea.color}50`,
-                  color: aggArea.color 
-                }}
-              >
-                +{Math.round(data.points)} {aggArea.name}
-                {aggSubarea ? ` | ${aggSubarea.name}` : ''}
-              </Badge>
-            );
-          })}
-        </div>
-
-        {totalItems === 0 && isAddTargetFor(null) && (
-          <div className="mt-2">
-            {renderAddRow(null, 'item')}
-          </div>
-        )}
-
-        {/* Resumo dos subitens: fio no acento do elemento */}
-        {totalItems > 0 && (
-          <div className="mt-2 flex items-center gap-2" data-element={element.id}>
-            <button
-              type="button"
-              className="ds-botao"
-              data-tipo="fantasma"
-              onClick={onToggleExpand}
-              aria-expanded={!!task.isExpanded}
-            >
-              <ArcaneIcon name="chevron" size={16} style={task.isExpanded ? { transform: 'rotate(180deg)' } : undefined} />
-              {completedItems}/{totalItems} itens
-            </button>
-            <div className="flex-1">
-              <Medidor valor={completedItems / totalItems} rotulo={`${completedItems} de ${totalItems} itens concluídos`} />
-            </div>
-          </div>
-        )}
-
-        {/* Subitens expandidos */}
-        {task.isExpanded && totalItems > 0 && (
-          <div className="mt-3">
-            {renderTaskItems(task.childItems)}
-          </div>
-        )}
-
-      </RitualShowcase>
-    </motion.div>
   );
 };
 

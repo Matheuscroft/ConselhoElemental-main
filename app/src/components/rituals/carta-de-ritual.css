@@ -1,0 +1,218 @@
+/*
+ * Carta de ritual: fita (fechada) e carta (aberta). Superfície .ds-pane, sem vidro.
+ * Cor do elemento = de quem é; latão = moldura; ouro fosco = o que já foi selado.
+ * Nunca há botão dourado aqui: o único dourado da tela é "Novo ritual".
+ * Movimento só em transform e opacity, pelos tokens de duração.
+ */
+.rc-casca { border-radius: 16px; }
+.rc-casca.is-drag-over { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }
+.rc-casca > .rc { animation: rit-chegar var(--ds-duration-settle) var(--ds-ease) calc(var(--rit-base, calc(var(--ds-stagger) * 0)) + var(--i, 0) * var(--ds-stagger)) backwards; }
+
+.rc.ds-pane {
+  --rc-latao: color-mix(in srgb, var(--mat-latao) 60%, var(--elem-acento) 40%);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  box-sizing: border-box;
+  overflow: clip;
+  border-radius: 16px;
+  border-color: var(--rc-latao);
+  color: rgb(var(--el-text));
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--elem-tinta) 70%, transparent), transparent 70%),
+    var(--ds-surface-raised);
+  transition: border-color var(--ds-duration-settle) var(--ds-ease);
+}
+.rc[data-estado="andamento"] { --rc-latao: color-mix(in srgb, var(--elem-acento) 70%, var(--mat-latao) 30%); }
+.rc[data-estado="selado"].ds-pane { border-color: rgb(var(--el-gold) / .55); }
+
+/* A carta aberta é lavada pelo véu do elemento e ganha as cantoneiras de latão. */
+.rc[data-aberta].ds-pane {
+  background:
+    radial-gradient(ellipse 70% 50% at 18% 30%, color-mix(in srgb, var(--elem-aura) 22%, transparent), transparent 100%),
+    linear-gradient(135deg, var(--elem-tinta), transparent 78%),
+    var(--ds-surface-raised);
+}
+.rc[data-aberta]::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .7;
+  background:
+    linear-gradient(var(--rc-latao), var(--rc-latao)) left top / 14px 1.5px no-repeat,
+    linear-gradient(var(--rc-latao), var(--rc-latao)) left top / 1.5px 14px no-repeat,
+    linear-gradient(var(--rc-latao), var(--rc-latao)) right top / 14px 1.5px no-repeat,
+    linear-gradient(var(--rc-latao), var(--rc-latao)) right top / 1.5px 14px no-repeat,
+    linear-gradient(var(--rc-latao), var(--rc-latao)) left bottom / 14px 1.5px no-repeat,
+    linear-gradient(var(--rc-latao), var(--rc-latao)) left bottom / 1.5px 14px no-repeat,
+    linear-gradient(var(--rc-latao), var(--rc-latao)) right bottom / 14px 1.5px no-repeat,
+    linear-gradient(var(--rc-latao), var(--rc-latao)) right bottom / 1.5px 14px no-repeat;
+}
+.rc > :is(.rit-borda, .rit-brilho) { z-index: 0; }
+.rc[data-luz-acesa] > :is(.rit-brilho, .rit-borda) { opacity: 1; transition-duration: var(--ds-duration-feedback); }
+
+/* Etapa de trilha: faixa de latão no topo. */
+.rc-faixa-trilha {
+  margin: 0;
+  padding: 4px 14px;
+  font-size: var(--ds-text-micro);
+  font-weight: 600;
+  letter-spacing: .04em;
+  color: rgb(var(--el-canvas));
+  background: var(--mat-latao);
+}
+
+/* ---------- Fita ---------- */
+.rc-fita { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; min-block-size: 72px; padding-inline-end: 12px; }
+.rc-fita-corpo {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 72px;
+  padding: 0 0 0 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.rc-fita-texto { display: grid; gap: 2px; flex: 1; min-inline-size: 0; }
+.rc-titulo {
+  display: block;
+  overflow: hidden;
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-text-body);
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rc-meta { display: block; overflow: hidden; font-size: var(--ds-text-micro); line-height: 1.4; color: rgb(var(--el-muted)); text-overflow: ellipsis; white-space: nowrap; }
+.rc-chevron { flex: none; color: rgb(var(--el-muted)); transition: transform var(--ds-duration-settle) var(--ds-ease-conjure); }
+.rc[data-aberta] .rc-chevron { transform: rotate(180deg); }
+
+/* Aberta: o título vira Cinzel em até duas linhas e a meta passa para o corpo. */
+.rc[data-aberta] .rc-fita { padding-block-start: 6px; }
+.rc[data-aberta] .rc-titulo {
+  display: -webkit-box;
+  font-family: var(--ds-font-heading);
+  font-size: var(--ds-text-lead);
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: normal;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.rc[data-aberta] .rc-meta { display: none; }
+
+/* ---------- Carta aberta ---------- */
+.rc-corpo { position: relative; z-index: 1; display: grid; gap: 12px; padding: 0 14px 14px; min-inline-size: 0; }
+.rc-miolo { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; align-items: start; }
+.rc-janela {
+  display: grid;
+  place-items: center;
+  inline-size: 88px;
+  block-size: 120px;
+  box-sizing: border-box;
+  border: 1px solid var(--rc-latao);
+  border-radius: 50% 50% 12px 12px;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 38%, color-mix(in srgb, var(--elem-aura) 30%, transparent), transparent 75%),
+    var(--elem-tinta),
+    var(--ds-surface-sunken);
+}
+.rc-texto { display: grid; gap: 8px; min-inline-size: 0; }
+.rc-descricao { margin: 0; max-width: none; font-size: var(--ds-text-small); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rc-corpo p, .rc-corpo li { overflow-wrap: anywhere; }
+.rc-corpo button { min-height: 44px; min-width: 44px; }
+.rc-corpo input { min-height: 44px; font-size: var(--ds-text-body); }
+.rc-corpo [data-slot=badge] { white-space: normal; overflow-wrap: anywhere; font-size: var(--ds-text-micro); line-height: 1.5; padding: 5px 9px; }
+.rc-corpo .flex.items-center.gap-2.p-2 { flex-wrap: wrap; }
+.rc-corpo .flex.items-center.gap-2.p-2 > .flex-1 { flex-basis: 120px; }
+.rc-corpo .ml-4 { margin-left: 10px; padding-left: 10px; }
+
+/* Barra de ações: Iniciar, o selo de concluir e o menu. Nenhuma é dourada. */
+.rc-acoes { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-block-size: 56px; padding-top: 12px; border-top: 1px solid var(--ds-fio); }
+.rc-acoes > .rc-iniciar { flex: 1; min-block-size: 52px; margin-inline-end: auto; }
+.rc-acoes > .rc-iniciar + .rc-selo-concluir { margin-inline-start: 0; }
+
+/* ---------- Selo de conclusão: anel de latão, losango, quatro quadrantes ---------- */
+.rc-selo-concluir {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--elem-acento);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: transform var(--ds-duration-settle) var(--ds-ease-conjure);
+}
+.rc-selo-concluir[data-tamanho="grande"] { inline-size: 56px; block-size: 56px; }
+.rc-selo-concluir:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+.rc-selo-concluir svg { inline-size: 100%; block-size: 100%; overflow: visible; }
+.rc-anel { fill: rgb(var(--el-canvas) / .55); stroke: var(--mat-latao); stroke-width: 2; }
+.rc-anel-tempo { fill: none; stroke: var(--elem-acento); stroke-width: 3; stroke-linecap: round; }
+.rc-quadrante { fill: transparent; stroke: color-mix(in srgb, var(--mat-latao) 55%, transparent); stroke-width: 1; }
+/* The lit half of each quadrant lives on its own layer, so lighting it is only opacity and transform. */
+.rc-quadrante-luz { fill: var(--elem-acento); stroke: var(--elem-aura); stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.6); transition: opacity var(--ds-duration-reveal) var(--ds-ease), transform var(--ds-duration-reveal) var(--ds-ease-conjure); transition-delay: calc((3 - var(--q)) * var(--ds-stagger)); }
+.rc-selo-concluir[data-segurando] .rc-quadrante-luz { transition-delay: calc(var(--ds-stagger) * 0); }
+.rc-selo-concluir g[data-aceso] .rc-quadrante-luz { opacity: 1; transform: scale(1); transition-delay: calc(var(--ds-stagger) * 0); }
+.rc-losango { fill: none; stroke: var(--mat-latao); stroke-width: 1.25; }
+.rc-anel-selar { fill: none; stroke: rgb(var(--el-gold)); stroke-width: 3; stroke-linecap: round; stroke-dasharray: calc(var(--selar, 0) * 100) 100; opacity: 0; transition: opacity var(--ds-duration-feedback) var(--ds-ease); }
+/* Holding: the seal grows a little, from its centre, without touching the layout. */
+.rc-selo-concluir[data-segurando] { transform: scale(1.15); }
+.rc-selo-concluir[data-segurando] .rc-anel-selar { opacity: 1; }
+.rc-selo-concluir[data-estouro] { animation: rc-estourar var(--ds-duration-conjure) var(--ds-ease-conjure) both; }
+.rc-selo-concluir[aria-pressed="true"] .rc-anel { stroke: rgb(var(--el-gold)); }
+.rc-selo-concluir[aria-pressed="true"] .rc-quadrante-luz { opacity: 1; transform: scale(1); animation: rc-acender var(--ds-duration-reveal) var(--ds-ease-conjure) calc(var(--q) * var(--ds-stagger)) backwards; }
+.rc-selo-concluir[aria-pressed="true"] .rc-losango { fill: rgb(var(--el-gold)); stroke: rgb(var(--el-gold)); }
+@keyframes rc-estourar { 40% { transform: scale(1.3); } }
+@keyframes rc-acender { from { opacity: 0; transform: scale(.4); } }
+
+/* O estouro (partículas e mensagem) mora direto no corpo da página, criado por selar.ts. */
+.rc-estouro { position: fixed; z-index: 90; inline-size: 0; block-size: 0; pointer-events: none; }
+.rc-estouro > i { position: absolute; inline-size: 6px; block-size: 6px; margin: -3px; border-radius: 50%; animation: rc-faisca var(--ds-duration-conjure) var(--ds-ease) both; }
+@keyframes rc-faisca { from { opacity: 1; transform: translate(0, 0) scale(1); } to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.3); } }
+.rc-mensagem {
+  position: fixed;
+  z-index: 91;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  padding: 8px 16px;
+  border: 1px solid var(--mat-latao);
+  border-radius: 999px;
+  background: rgb(var(--el-canvas) / .94);
+  color: rgb(var(--el-text));
+  font-family: var(--ds-font-heading);
+  font-size: var(--ds-text-small);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: rc-mensagem var(--ds-duration-conjure) var(--ds-ease) both;
+}
+@keyframes rc-mensagem { from { opacity: 0; transform: translateY(8px); } 12%, 80% { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-4px); } }
+
+@media (max-width: 600px) {
+  .rc-fita-corpo { padding-inline-start: 12px; gap: 10px; }
+  .rc-corpo { padding-inline: 12px; }
+  .rc-corpo .ml-4 { margin-left: 4px; padding-left: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rc-casca > .rc, .rc-selo-concluir[aria-pressed="true"] .rc-quadrante-luz, .rc-selo-concluir[data-estouro] { animation: none; }
+  .rc-chevron, .rc-selo-concluir, .rc-quadrante-luz { transition: none; }
+  .rc-selo-concluir[data-segurando] { transform: none; }
+  .rc-quadrante-luz { transform: none; }
+}
