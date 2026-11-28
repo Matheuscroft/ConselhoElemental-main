@@ -2,7 +2,7 @@ import { useId, useRef, type CSSProperties } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { DISCOVERY_NAVIGATION_OPTIONS } from '@/components/layout/discovery-scroll';
 import { ATLAS_GROUPS, readAtlasFilters, updateAtlasFilters } from '@/components/elemental/atlas-navigation';
-import { ArcaneIcon, RouteIcon, type ArcaneIconName } from '@/components/elemental/ArcaneIcon';
+import { ArcaneIcon, RouteIcon } from '@/components/elemental/ArcaneIcon';
 import { matchesAreaName } from '@/components/elemental/navigation';
 import type { AppRoute, RouteGroup } from '@/lib/app-routes';
 import type { ElementId } from '@/types';
@@ -15,12 +15,21 @@ export function filtrarPaginas(routes: AppRoute[], query: string, group: RouteGr
   return routes.filter((route) => (!group || route.group === group) && matchesAreaName(`${route.label} ${route.description} ${route.group}`, query));
 }
 
-const GRUPOS: Record<RouteGroup, { icone: ArcaneIconName; elemento: ElementId; texto: string }> = {
-  'Núcleo': { icone: 'santuario', elemento: 'fogo', texto: 'Suas ações, evolução e conhecimento.' },
-  'Tempo e ciclos': { icone: 'ciclo', elemento: 'ar', texto: 'Organize a rotina e acompanhe seus planos.' },
-  'Treino': { icone: 'treino', elemento: 'terra', texto: 'Treinos, histórico e cuidado com o corpo.' },
-  'Domínios': { icone: 'dominios', elemento: 'agua', texto: 'Explore suas áreas da vida e recompensas.' },
+const GRUPOS: Record<RouteGroup, { elemento: ElementId; texto: string }> = {
+  'Núcleo': { elemento: 'fogo', texto: 'Suas ações, evolução e conhecimento.' },
+  'Tempo e ciclos': { elemento: 'ar', texto: 'Organize a rotina e acompanhe seus planos.' },
+  'Treino': { elemento: 'terra', texto: 'Treinos, histórico e cuidado com o corpo.' },
+  'Domínios': { elemento: 'agua', texto: 'Explore suas áreas da vida e recompensas.' },
 };
+
+/** Capítulos em algarismos romanos (1 a 4 bastam, mas a regra vale até 39). */
+function romano(n: number): string {
+  const tabela: Array<[number, string]> = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+  let resto = n;
+  let saida = '';
+  for (const [valor, letra] of tabela) while (resto >= valor) { saida += letra; resto -= valor; }
+  return saida;
+}
 
 /** Past this many, the cascade does not wait any longer: the last runes arrive together. */
 const CASCATA_MAXIMA = 10;
@@ -98,29 +107,30 @@ export function MapaDeRunas({ routes, liveStatus }: { routes: AppRoute[]; liveSt
           const visual = GRUPOS[item];
           const daqui = resultados.filter((rota) => rota.group === item);
           return (
-            <section key={item} className="mapa-grupo" data-element={visual.elemento} style={{ '--k': ordemDe(daqui[0].id) } as CSSProperties}>
+            <section key={item} className="mapa-grupo" data-element={visual.elemento} style={{ '--k': ordemDe(daqui[0].id) } as CSSProperties} aria-labelledby={`${idBusca}-${item}`}>
               <header className="mapa-grupo-cabeca">
-                <span className="mapa-selo"><ArcaneIcon name={visual.icone} size={28} /></span>
+                <span className="mapa-capitulo" aria-hidden="true">{romano(ATLAS_GROUPS.indexOf(item) + 1)}</span>
                 <div>
-                  <h2>{item}</h2>
+                  <h2 id={`${idBusca}-${item}`}><span className="sr-only">Capítulo {ATLAS_GROUPS.indexOf(item) + 1}: </span>{item}</h2>
                   <p>{visual.texto}</p>
                 </div>
                 <span className="mapa-grupo-conta">{daqui.length}<span className="sr-only"> páginas</span></span>
               </header>
               <ul className="mapa-runas">
-                {daqui.map((rota) => {
+                {daqui.map((rota, indice) => {
                   const elemento = elementoDaRota(rota.id) ?? visual.elemento;
                   const estado = liveStatus[rota.id];
+                  const atual = rota.id === 'mapa';
                   return (
                     <li key={rota.id} className="mapa-item" style={{ '--k': ordemDe(rota.id) } as CSSProperties}>
-                      <Link to={rota.path} className="mapa-runa elemental-press" data-element={elemento} data-luz="">
-                        <span className="mapa-runa-selo"><RouteIcon routeId={rota.id} size={28} /></span>
+                      <Link to={rota.path} className="mapa-runa" data-element={elemento} aria-current={atual ? 'page' : undefined}>
+                        <span className="mapa-runa-num" aria-hidden="true">{indice + 1}</span>
+                        <span className="mapa-runa-glifo"><RouteIcon routeId={rota.id} size={24} /></span>
                         <span className="mapa-runa-texto">
                           <span className="mapa-runa-nome"><Destacado texto={rota.label} busca={query} /></span>
                           <span className="mapa-runa-descricao"><Destacado texto={rota.description} busca={query} /></span>
                           {estado ? <span className="mapa-runa-estado">{estado}</span> : null}
                         </span>
-                        <ArcaneIcon name="chevron" size={16} className="mapa-runa-seta" />
                       </Link>
                     </li>
                   );
