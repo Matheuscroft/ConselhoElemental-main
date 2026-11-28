@@ -6,7 +6,6 @@ import { useAppStore } from '@/stores/appStore';
 import { AREAS, ELEMENTS } from '@/constants';
 import './pilares.css';
 import '@/components/elemental/element-discovery.css';
-import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import { EquilibrioElemental } from '@/components/pilares/EquilibrioElemental';
 
 export const Pilares = () => {
@@ -38,14 +37,6 @@ export const Pilares = () => {
         total={total}
         areasAtivas={activeCount}
       />
-      <section className="ds-altar pillars-altar" aria-labelledby="pillars-altar-title">
-        <span className="pillars-altar-sigilo" aria-hidden="true"><ArcaneIcon name="invocar" size={28} /></span>
-        <div className="pillars-altar-texto">
-          <h3 id="pillars-altar-title">Transforme intenção em prática</h3>
-          <p>Crie um ritual para uma das suas áreas de vida.</p>
-        </div>
-        <Link className="ds-botao pillars-altar-acao" data-tipo="secundario" to="/invocar">Criar ritual</Link>
-      </section>
     </div>
   </AppLayout>;
 };
