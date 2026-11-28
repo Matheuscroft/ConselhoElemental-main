@@ -235,25 +235,25 @@
     visibility 0s;
 }
 .hud-bandeja-miolo { min-block-size: 0; overflow: hidden; border-radius: inherit; }
-.hud-bandeja-conteudo { display: grid; gap: 14px; padding: 16px; }
+.hud-bandeja-conteudo { display: grid; gap: 12px; padding: 12px; }
 
 /* Hero: the level is the figure of the tray. */
-.hud-heroi { display: flex; align-items: center; gap: 14px; min-inline-size: 0; }
+.hud-heroi { display: flex; align-items: center; gap: 12px; min-inline-size: 0; }
 .hud-heroi-selo {
   position: relative; flex: none; display: grid; place-items: center;
-  inline-size: 56px; block-size: 56px; border-radius: 50%; box-sizing: border-box;
+  inline-size: 48px; block-size: 48px; border-radius: 50%; box-sizing: border-box;
   border: 1.5px solid rgb(var(--el-gold) / .75);
   background: radial-gradient(circle closest-side, transparent calc(50% - 5px), rgb(var(--el-gold) / .35) calc(50% - 5px), rgb(var(--el-gold) / .35) calc(50% - 4px), transparent calc(50% - 4px)), linear-gradient(rgb(var(--el-gold) / .12), rgb(var(--el-gold) / .12)), rgb(var(--el-surface));
   color: rgb(var(--el-gold));
-  font: 500 var(--ds-text-title)/1 Cinzel, Georgia, serif; font-variant-numeric: tabular-nums;
+  font: 500 var(--ds-text-lead)/1 Cinzel, Georgia, serif; font-variant-numeric: tabular-nums;
 }
-.hud-heroi-texto { min-inline-size: 0; display: grid; gap: 2px; }
+.hud-heroi-texto { min-inline-size: 0; display: grid; gap: 0; }
 .hud-heroi-nivel { margin: 0; color: rgb(var(--el-text)); font: 500 var(--ds-text-display)/1.1 Cinzel, Georgia, serif; font-variant-numeric: tabular-nums; }
 .hud-heroi-apoio { margin: 0; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); line-height: 1.4; font-variant-numeric: tabular-nums; }
 
 /* XP bar: thick, brass rim, diamond at the tip. */
 .hud-bandeja-barra {
-  position: relative; block-size: 9px; border-radius: 999px; box-sizing: border-box;
+  position: relative; block-size: 8px; border-radius: 999px; box-sizing: border-box;
   background: rgb(var(--el-muted) / 16%);
   border: 1px solid rgb(var(--el-gold) / .5);
   margin-inline-end: 6px;
@@ -261,32 +261,40 @@
 .hud-bandeja-barra > span { position: relative; display: block; block-size: 100%; border-radius: inherit; background: rgb(var(--el-gold)); }
 .hud-bandeja-barra > span::after {
   content: ""; position: absolute; inset-block-start: 50%; inset-inline-end: -6px;
-  inline-size: 11px; block-size: 11px; margin-block-start: -5.5px;
+  inline-size: 10px; block-size: 10px; margin-block-start: -5px;
   background: rgb(var(--el-gold)); border: 1px solid rgb(var(--el-surface));
   transform: rotate(45deg); box-sizing: border-box;
 }
 
-.hud-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.hud-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
 .hud-item {
-  position: relative; min-inline-size: 0; display: grid; gap: 8px; padding: 12px; margin: 0;
+  position: relative; min-inline-size: 0; display: grid; gap: 8px; padding: 8px 10px 10px; margin: 0;
   color: var(--hud-cor); border-radius: var(--ds-radius-md, 12px);
   border: 1.5px solid rgb(var(--el-gold) / .55);
   background: linear-gradient(color-mix(in srgb, var(--hud-cor) 13%, transparent), color-mix(in srgb, var(--hud-cor) 4%, transparent)), rgb(var(--el-surface));
   box-shadow: inset 0 0 0 3px rgb(var(--el-surface)), inset 0 0 0 4px rgb(var(--el-gold) / .22);
 }
-.hud-item dt { display: flex; align-items: center; gap: 10px; min-inline-size: 0; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
+.hud-item dt { display: flex; align-items: center; gap: 8px; min-inline-size: 0; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
 .hud-item-selo { color: var(--hud-cor); }
-.hud-item-nome { min-inline-size: 0; overflow-wrap: anywhere; }
-.hud-item dd { margin: 0; display: grid; gap: 6px; color: rgb(var(--el-text)); }
-.hud-item-valor { font: 500 var(--ds-text-display)/1.1 Cinzel, Georgia, serif; font-variant-numeric: tabular-nums; }
+.hud-item-nome { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hud-item dd { margin: 0; display: grid; gap: 4px; color: rgb(var(--el-text)); }
+.hud-item-valor { font: 500 var(--ds-text-title)/1.15 Cinzel, Georgia, serif; font-variant-numeric: tabular-nums; }
 .hud-item-de { margin-inline-start: 2px; color: rgb(var(--el-muted)); font: 400 var(--ds-text-micro)/1 Inter, system-ui, sans-serif; }
-.hud-item dd > small { display: block; color: rgb(var(--el-muted)); font: 400 var(--ds-text-micro)/1.35 Inter, system-ui, sans-serif; }
-.hud-segmentos { display: flex; gap: 2px; }
-.hud-segmentos > i { flex: 1 1 0; block-size: 5px; border-radius: 1px; background: rgb(var(--el-muted) / 22%); }
+.hud-item dd > small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: rgb(var(--el-muted)); font: 400 var(--ds-text-micro)/1.35 Inter, system-ui, sans-serif; }
+.hud-segmentos { display: flex; gap: 2px; margin-block: 2px; }
+.hud-segmentos > i { flex: 1 1 0; block-size: 4px; border-radius: 1px; background: rgb(var(--el-muted) / 28%); }
 .hud-segmentos > i[data-cheio="true"] { background: var(--hud-cor); }
 .hud-item[data-estado="repouso"] { color: rgb(var(--el-muted)); }
 .hud-item[data-estado="repouso"] .hud-item-selo { color: rgb(var(--el-muted)); }
 .hud-item[data-estado="esgotado"] .hud-item-valor { color: rgb(var(--el-muted)); }
+/* Empty, low and full read apart without colour alone: dashed rim and dimmed seal when empty,
+   a pulsing last segment when low, a brighter rim when full. Only opacity moves. */
+.hud-item[data-estado="esgotado"] { border-style: dashed; }
+.hud-item[data-estado="esgotado"] .hud-item-selo { opacity: .5; }
+.hud-item[data-estado="cheio"] { border-color: rgb(var(--el-gold)); }
+.hud-item[data-estado="baixo"] .hud-item-valor { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.hud-item[data-estado="baixo"] .hud-segmentos > i[data-cheio="true"] { animation: hud-critico calc(var(--ds-duration-conjure) * 5) ease-in-out infinite; }
+@keyframes hud-critico { 50% { opacity: .45; } }
 
 /* -- Sanctuary: one floating line over the scene --
    No band and no base border: the controls float, with only a fall of light
@@ -473,7 +481,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hud-selo-brilho, .hud-selo-pulso, .hud-nivel .hud-selo-anel { animation: none; }
+  .hud-selo-brilho, .hud-selo-pulso, .hud-nivel .hud-selo-anel, .hud-item .hud-segmentos > i { animation: none; }
   .hud-trilho > span, .hud-anel-arco, .hud-selo-fio, .hud-selo-recorte, .hud-selo-wrap, .hud-contas, .elemental-topbar[data-lugar="santuario"], .elemental-topbar[data-lugar="santuario"]::before, .elemental-topbar[data-lugar="santuario"]::after, .hud-bandeja, .elemental-topbar button, .elemental-topbar-abas a { transition: none; }
 }
 

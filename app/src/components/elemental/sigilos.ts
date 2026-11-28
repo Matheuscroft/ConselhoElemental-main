@@ -48,30 +48,27 @@ export const SIGILOS: Record<string, Sigilo> = {
     ornamento: `${CANT} M12 1.5h.01 M12 22.5h.01`,
   },
 
-  // Recursos
-  // Chama facetada sobre uma escada de tres degraus: dias seguidos empilhados.
+  // Recursos: silhuetas grandes, fechadas e legiveis a 14px. O nucleo e a area solida (ativo); os vazados
+  // (miolo, brilho) usam o sentido contrario de desenho para furar o preenchimento.
+  // Chama unica de facetas com miolo vazado (sem escada): dias seguidos como uma so labareda.
   ofensiva: {
-    traco: 'M12 2.5 16.8 8.5 17.6 12.4 14.6 14.6H9.4L6.4 12.4 7.2 8.5 10 10.6Z M12 7.4 14.4 11 13.2 13H10.8L9.6 11Z M7 17h10 M9 19.4h6 M10.8 21.8h2.4',
-    nucleo: 'M12 7.4 14.4 11 13.2 13H10.8L9.6 11Z',
-    ornamento: 'M4.5 6.5 6 8 M19.5 6.5 18 8 M2.5 13h.01 M21.5 13h.01 M12 1.2h.01',
+    traco: 'M13 2 18 8.5 19.5 14 17 19.5 12 22 7 19.5 4.5 14 7 9.5 9.5 12 10 6Z M12 10.5 15.5 15.5 14.2 19.5H9.8L8.5 15.5Z',
+    nucleo: 'M13 2 18 8.5 19.5 14 17 19.5 12 22 7 19.5 4.5 14 7 9.5 9.5 12 10 6Z M12 10.5 8.5 15.5 9.8 19.5H14.2L15.5 15.5Z',
   },
-  // Coracao facetado: dois arcos, ponta inferior e facetas que cortam o centro.
+  // Coracao facetado; a faceta do alto esquerdo e o brilho: fica vazada quando o estado e ativo.
   vida: {
-    traco: 'M12 20.5 4.2 12.3A5.2 5.2 0 0 1 12 6.3 5.2 5.2 0 0 1 19.8 12.3Z M8 9.8 12 12 16 9.8 M12 12v8.5',
-    nucleo: 'M5.6 13.6 12 11.8 18.4 13.6 12 20.5Z',
-    ornamento: 'M3 3h2 M19 3h2 M12 22.6h.01 M2.4 8h.01 M21.6 8h.01',
+    traco: 'M12 21 3 11V7.5L6.5 4H9L12 7 15 4H17.5L21 7.5V11Z M3 11 7.8 12.6 12 7',
+    nucleo: 'M12 21 3 11 7.8 12.6 12 7 15 4H17.5L21 7.5V11Z',
   },
-  // Raio grande dentro de uma gema em losango: resistencia contida, legivel a 14px.
+  // Raio grosso e centrado no losango: resistencia contida, solido no estado ativo.
   stamina: {
-    traco: 'M12 2.5 20.5 12 12 21.5 3.5 12Z M13.6 5.8 8 12.9h3.6l-1.2 5.3 5.6-7.2h-3.6Z',
-    nucleo: 'M13.6 5.8 8 12.9h3.6l-1.2 5.3 5.6-7.2h-3.6Z',
-    ornamento: 'M12 1.2h.01 M12 22.8h.01 M1.2 12h.01 M22.8 12h.01 M6.5 5.5h.01 M17.5 5.5h.01 M6.5 18.5h.01 M17.5 18.5h.01',
+    traco: 'M12 1.5 22 12 12 22.5 2 12Z M14 4.5 7.5 13.2H11.4L10 19.5 16.5 10.8H12.6Z',
+    nucleo: 'M14 4.5 7.5 13.2H11.4L10 19.5 16.5 10.8H12.6Z',
   },
-  // Taijitu: circulo com curva em S e dois aneis pequenos; o sopro vital em equilibrio.
+  // Taijitu limpo: circulo, curva em S e dois pontos cheios; a metade esquerda enche no estado ativo.
   prana: {
-    traco: `${C8} M12 4a4 4 0 0 1 0 8 4 4 0 0 0 0 8 M12 6.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 1 0 0-2.4Z M12 14.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 1 0 0-2.4Z`,
-    nucleo: 'M12 4a8 8 0 0 0 0 16 4 4 0 0 1 0-8 4 4 0 0 0 0-8Z',
-    ornamento: 'M12 2.4a9.6 9.6 0 1 0 0 19.2 9.6 9.6 0 1 0 0-19.2Z M1.6 12h.01 M22.4 12h.01',
+    traco: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18Z M12 3a4.5 4.5 0 0 1 0 9 4.5 4.5 0 0 0 0 9 M12 6.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z M12 14.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z',
+    nucleo: 'M12 3a9 9 0 0 0 0 18 4.5 4.5 0 0 1 0-9 4.5 4.5 0 0 0 0-9Z',
   },
 
   // Acoes (mais limpas: so um acento)
