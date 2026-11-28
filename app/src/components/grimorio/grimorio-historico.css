@@ -1,0 +1,32 @@
+/* Histórico: o livro-razão. Dias são páginas datadas; o filete é de latão. Movimento só por opacity e transform. */
+.grimoire-history .grimoire-history-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.gr-segmento { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; border: 1px solid var(--ds-latao-fio, rgb(var(--el-muted) / .3)); border-radius: var(--ds-raio-controle); min-width: 0; }
+.gr-segmento-item { flex: 1 1 auto; min-height: 44px; padding: 0 10px; border: 0; border-radius: calc(var(--ds-raio-controle) - 2px); background: transparent; color: rgb(var(--el-muted)); font: inherit; font-size: var(--ds-text-small); cursor: pointer; transition: color var(--ds-duration-feedback) var(--ds-ease), background-color var(--ds-duration-feedback) var(--ds-ease); }
+.gr-segmento-item[aria-checked='true'] { color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .1); box-shadow: inset 0 0 0 1px rgb(var(--el-gold) / .55); }
+.gr-segmento-item:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+
+.grimoire-timeline > li.gr-dia { border-top: 0; padding-top: 6px; }
+.grimoire-timeline > li.gr-dia + li.gr-dia { margin-top: 10px; }
+.gr-dia-titulo { margin: 0; font-weight: 500; }
+.gr-dia-botao { display: flex; align-items: baseline; gap: 10px; width: 100%; min-height: 44px; padding: 8px 0; border: 0; background: transparent; color: rgb(var(--el-text, var(--el-gold))); font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); line-height: 1.3; text-align: left; cursor: pointer; }
+.gr-dia-botao > span:first-child { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.gr-dia-botao:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; border-radius: var(--ds-raio-controle); }
+.gr-dia-conta { flex: 0 0 auto; font-family: var(--ds-font-body); font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.gr-dia-botao > svg { flex: 0 0 16px; align-self: center; color: rgb(var(--el-gold)); transition: transform var(--ds-duration-reveal) var(--ds-ease); transform: rotate(90deg); }
+.gr-dia[data-aberto='false'] .gr-dia-botao > svg { transform: rotate(0deg); }
+.gr-dia-filete { display: block; height: 1px; background: linear-gradient(90deg, rgb(var(--el-gold) / .7), rgb(var(--el-gold) / .08)); }
+.gr-dia-lista { list-style: none; margin: 0; padding: 0; }
+.gr-dia-lista[hidden] { display: none; }
+.gr-dia-lista > li { min-width: 0; animation: gr-dia-abrir var(--ds-duration-reveal) var(--ds-ease) both; animation-delay: calc(var(--i, 0) * var(--ds-stagger)); }
+.gr-dia-lista > li + li { border-top: 1px solid rgb(var(--el-muted) / .12); }
+/* Cinco batimentos: do quinto registro em diante entram juntos. */
+.gr-dia-lista > :nth-child(2) { --i: 1; }
+.gr-dia-lista > :nth-child(3) { --i: 2; }
+.gr-dia-lista > :nth-child(4) { --i: 3; }
+.gr-dia-lista > :nth-child(n+5) { --i: 4; }
+.gr-selo-meta { display: inline-flex; align-items: center; }
+@keyframes gr-dia-abrir { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .gr-dia-lista > li { animation: none; }
+  .gr-dia-botao > svg, .gr-segmento-item { transition: none; }
+}

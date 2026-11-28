@@ -1,4 +1,4 @@
-import type { Action, ExecutionLog, Habit, Task } from '@/types';
+import type { Action, ElementId, ExecutionLog, Habit, Task } from '@/types';
 
 export type HistoryKind = 'ritual' | 'ciclo' | 'treino' | 'atividade';
 export interface GrimoireEntry {
@@ -9,6 +9,8 @@ export interface GrimoireEntry {
   points: number | null;
   minutes: number | null;
   completed: boolean;
+  /** Só quando o registro tem um sujeito conhecido; nunca estimado. */
+  elementId?: ElementId;
 }
 
 const dateOf = (value: unknown): Date | null => {
@@ -18,6 +20,7 @@ const dateOf = (value: unknown): Date | null => {
 };
 const recordedNumber = (value: unknown): number | null => typeof value === 'number' && Number.isFinite(value) ? value : null;
 const dayKey = (date: Date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+const withElement = (subject?: { elementId?: ElementId } | null): { elementId?: ElementId } => subject?.elementId ? { elementId: subject.elementId } : {};
 const kindOf = (item?: { sourceModule?: string; lifecycleType?: string | null }): HistoryKind => {
   if (item?.sourceModule === 'modulo_treino') return 'treino';
   if (item?.lifecycleType === 'HABIT') return 'ciclo';
@@ -74,6 +77,7 @@ export function buildGrimoireHistory({ actions, tasks, habits, logs }: {
       points: recordedNumber(log.executedValue),
       minutes: recordedNumber(log.actualTimeMinutes),
       completed: log.fullCompletion,
+      ...withElement(subject),
     });
   }
   for (const task of allTasks.values()) {
@@ -81,7 +85,7 @@ export function buildGrimoireHistory({ actions, tasks, habits, logs }: {
     entries.set(`task:${task.id}`, {
       id: `task:${task.id}`, title: task.title, kind: kindOf(task),
       date: dateOf(task.completedAt), points: recordedNumber(task.completedScore),
-      minutes: recordedNumber(task.actualTimeMinutes), completed: true,
+      minutes: recordedNumber(task.actualTimeMinutes), completed: true, ...withElement(task),
     });
   }
   for (const habit of allHabits.values()) {
@@ -91,7 +95,7 @@ export function buildGrimoireHistory({ actions, tasks, habits, logs }: {
       entries.set(`habit:${habit.id}:${completion.id}`, {
         id: `habit:${habit.id}:${completion.id}`, title: habit.name || habit.title, kind: kindOf(habit), date,
         points: recordedNumber(completion.executedScore ?? completion.scoreEarned),
-        minutes: recordedNumber(completion.timeSpentMinutes), completed: true,
+        minutes: recordedNumber(completion.timeSpentMinutes), completed: true, ...withElement(habit),
       });
     }
   }
@@ -99,13 +103,14 @@ export function buildGrimoireHistory({ actions, tasks, habits, logs }: {
     (b.date?.getTime() ?? -Infinity) - (a.date?.getTime() ?? -Infinity) || a.id.localeCompare(b.id));
 }
 
-export function filterGrimoireHistory(entries: GrimoireEntry[], query: string, kind: 'all' | HistoryKind, period: 'all' | '7' | '30', now = new Date()) {
+export function filterGrimoireHistory(entries: GrimoireEntry[], query: string, kind: 'all' | HistoryKind, period: 'all' | '7' | '30', now = new Date(), element: 'all' | ElementId = 'all') {
   const normalize = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   if (period !== 'all') start.setDate(start.getDate() - (Number(period) - 1));
   const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
   return entries.filter(entry => (kind === 'all' || entry.kind === kind)
+    && (element === 'all' || entry.elementId === element)
     && terms.every(term => normalize(entry.title).includes(term))
     && (period === 'all' || (entry.date != null && entry.date >= start && entry.date < end)));
 }
