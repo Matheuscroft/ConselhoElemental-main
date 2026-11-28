@@ -219,11 +219,10 @@
 
 /* ---------- O rótulo, em placa ---------- */
 .quest-step-label.tr-placa {
-  /* O rótulo fica ao lado do nó, do lado oposto ao do balanço, e nunca passa do espaço entre o nó e a borda do mapa. */
-  --tr-cx: calc(50% + var(--step-offset) * var(--quest-swing));
-  position: absolute;
-  top: 50%;
-  translate: 0 -50%;
+  /* O rótulo fica centrado sob o nó e acompanha o balanço suave do caminho. */
+  position: relative;
+  inset-inline-start: calc(var(--step-offset) * var(--quest-swing));
+  max-inline-size: min(220px, 100%);
   inline-size: fit-content;
   min-width: 0;
   display: grid;
@@ -248,19 +247,13 @@
 .tr-estado { color: var(--tr-estado); font-size: var(--ds-text-micro); line-height: 1.4; }
 .quest-path > li:is([data-estado="proxima"], [data-estado="andamento"], [data-estado="feita"]) .tr-estado { font-weight: 600; }
 .quest-path > li[data-estado="indisponivel"] .tr-placa { opacity: .6; }
-/* Lado do rótulo: o oposto ao do balanço; no centro, alterna. data-lado vem do mapa. */
-.quest-path > li[data-lado="dir"] .tr-placa { left: calc(var(--tr-cx) + 54px); max-inline-size: calc(100% - var(--tr-cx) - 54px); justify-items: start; text-align: start; }
-.quest-path > li[data-lado="esq"] .tr-placa { right: calc(100% - var(--tr-cx) + 54px); max-inline-size: calc(var(--tr-cx) - 54px); justify-items: end; text-align: end; }
-.quest-path > li[data-lado="esq"] .tr-placa .ds-meta { justify-content: flex-end; }
-.quest-path > li[data-lado="dir"] .tr-placa .ds-meta { justify-content: flex-start; }
 /* A plaqueta "Começar" sobe acima do nó: a etapa que a leva ganha folga em cima. */
 .quest-path > li:is([data-estado="proxima"], [data-estado="andamento"]) { margin-block-start: 28px; }
 /* O anel de foco acompanha o nó e o rótulo, não a linha inteira. */
 .quest-step:focus-visible { outline: none; }
 .quest-step:focus-visible .tr-no-selecao { opacity: 1; }
 .quest-step:focus-visible .tr-placa { outline: 2px solid rgb(var(--el-gold) / .8); outline-offset: 2px; }
-.tr-estado { display: flex; flex-wrap: wrap; gap: 0 4px; }
-.quest-path > li[data-lado="esq"] .tr-estado { justify-content: flex-end; }
+.tr-estado { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 4px; }
 
 /* O ganho, em placa de ouro fosco. */
 .quest-xp-chip {

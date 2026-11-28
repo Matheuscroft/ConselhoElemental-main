@@ -5,7 +5,8 @@ import type { QuestStep, QuestTrail } from './quest-path';
 import './quests-uau.css';
 import './trilha.css';
 
-const OFFSETS = [0, 1, 0, -1];
+/** The sway of the path: one slow sine over eight steps, so neighbouring nodes differ by at most ~0.77 swings (no zigzag). */
+const desloc = (indice: number) => Math.round(Math.sin(indice * Math.PI / 4) * 1000) / 1000;
 
 /** The six states a node can be in. There is no "locked": every step stays selectable, and a removed ritual is "indisponivel". */
 export type EstadoDaEtapa = 'adormecida' | 'proxima' | 'andamento' | 'feita' | 'ciclo' | 'indisponivel';
@@ -25,9 +26,11 @@ const xpTexto = (xp: number) => Number.isInteger(xp) ? String(xp) : xp.toFixed(1
  * connector (or false) and the second is the <button>; nothing but the steps is a button.
  * `emAndamento` is the id or key of the step whose timer is running or paused; `pausado` says which of the two.
  */
-export function QuestTrailMap({ trail, selectedKey, onSelect, detail, emAndamento, pausado }: {
+export function QuestTrailMap({ trail, selectedKey, onSelect, detail, emAndamento, pausado, recemConcluida }: {
   trail: QuestTrail; selectedKey?: string; onSelect: (key: string) => void; detail: (step: QuestStep) => ReactNode;
   emAndamento?: string; pausado?: boolean;
+  /** Key of the step whose receipt was just closed: only then does its node celebrate. */
+  recemConcluida?: string;
 }) {
   const progresso = trail.total > 0 ? trail.done / trail.total : 0;
   const marcos = Math.min(trail.total, 12);
@@ -41,18 +44,17 @@ export function QuestTrailMap({ trail, selectedKey, onSelect, detail, emAndament
         const next = trail.next?.key === step.key;
         const estado = estados[index];
         const detailId = `quest-detail-${encodeURIComponent(trail.key)}-${index}`;
-        const offset = OFFSETS[index % OFFSETS.length];
-        const lado = offset > 0 ? 'esq' : offset < 0 ? 'dir' : index % 4 === 0 ? 'dir' : 'esq';
-        const delta = OFFSETS[(index + 1) % OFFSETS.length] - offset;
+        const offset = desloc(index);
+        const delta = Math.round((desloc(index + 1) - offset) * 1000) / 1000;
         const estadoTexto = estado === 'indisponivel' ? 'Indisponível'
           : estado === 'feita' ? (step.xp ? <>Concluída <b className="quest-xp-chip">+{xpTexto(step.xp)} XP</b></> : 'Concluída')
           : estado === 'ciclo' ? 'Ciclo recorrente'
           : estado === 'andamento' ? (pausado ? 'Pausado' : 'Em andamento')
           : estado === 'proxima' ? 'Próxima etapa' : 'Disponível';
-        return <li key={step.key} style={{ '--step-offset': offset, '--step-direction': delta, '--passo': Math.min(index, 14), '--prog': progresso, '--tr-extra': luz(estados[index + 1]) ? '28px' : '0px' } as CSSProperties} data-estado={estado} data-lado={lado} data-complete={step.available && step.completed} data-next={next} data-available={step.available} data-selected={selected}>
+        return <li key={step.key} style={{ '--step-offset': offset, '--step-direction': delta < 0 ? -1 : 1, '--step-dx': Math.abs(delta), '--passo': Math.min(index, 14), '--prog': progresso, '--tr-extra': luz(estados[index + 1]) ? '28px' : '0px' } as CSSProperties} data-estado={estado} data-complete={step.available && step.completed} data-next={next} data-available={step.available} data-selected={selected}>
           {index < trail.steps.length - 1 && <svg className="quest-connector" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path className="tr-fio" d="M0 0 C0 50 100 50 100 100" /><path className="tr-fio-ouro" d="M0 0 C0 50 100 50 100 100" /></svg>}
-          <button type="button" className="quest-step tr-no" onClick={() => onSelect(step.key)} aria-expanded={selected} aria-controls={selected ? detailId : undefined} aria-current={next ? 'step' : undefined}>
-            <NoDaEtapa estado={estado} xp={step.xp ?? 0} aviso={estado === 'andamento' ? (pausado ? 'Pausado' : 'Em andamento') : 'Começar'}>
+          <button type="button" className="quest-step tr-no" onClick={() => onSelect(step.key)} aria-expanded={selected} aria-controls={selected ? detailId : undefined} aria-current={next ? 'step' : undefined} data-etapa={step.key}>
+            <NoDaEtapa celebrar={recemConcluida === step.key} estado={estado} xp={step.xp ?? 0} aviso={estado === 'andamento' ? (pausado ? 'Pausado' : 'Em andamento') : 'Começar'}>
               {estado === 'indisponivel' ? <ArcaneIcon name="alerta" size={30} />
                 : estado === 'feita' ? <ArcaneIcon name="concluir" size={34} />
                 : estado === 'ciclo' ? <ArcaneIcon name="ciclo" size={34} />
@@ -73,15 +75,15 @@ export function QuestTrailMap({ trail, selectedKey, onSelect, detail, emAndament
   </div>;
 }
 
-/** The node of one step: a brass diamond with a round medallion inside. When the step becomes done while it is on screen,
- *  the medallion settles, a gold ring spreads once and the XP rises; mounting an already finished step celebrates nothing.
- *  Hooks live here so the map stays a plain function. */
-function NoDaEtapa({ estado, xp = 0, aviso, children }: { estado: EstadoDaEtapa; xp?: number; aviso: string; children: ReactNode }) {
+/** The node of one step: a brass diamond with a round medallion inside. The node celebrates (the medallion settles, a gold ring
+ *  spreads once and the XP rises) when `celebrar` turns on, which the hub does only after the step's receipt is closed;
+ *  mounting an already finished step celebrates nothing. Hooks live here so the map stays a plain function. */
+function NoDaEtapa({ estado, xp = 0, aviso, celebrar = false, children }: { estado: EstadoDaEtapa; xp?: number; aviso: string; celebrar?: boolean; children: ReactNode }) {
   const concluida = estado === 'feita';
-  const [antes, setAntes] = useState(concluida);
+  const [antes, setAntes] = useState(celebrar);
   const [acabou, setAcabou] = useState(false);
   // Adjusted while rendering (React's own pattern for state that follows a prop), not in an effect.
-  if (concluida !== antes) { setAntes(concluida); if (concluida) setAcabou(true); }
+  if (celebrar !== antes) { setAntes(celebrar); if (celebrar && concluida) setAcabou(true); }
   useEffect(() => {
     if (!acabou) return;
     const fim = window.setTimeout(() => setAcabou(false), 1600);

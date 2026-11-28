@@ -34,11 +34,18 @@ export function QuestHub({ onManageTask }: { onManageTask: (id: string) => void 
   const selected = trail?.steps.find(s => s.key === params.get('etapa')) ?? trail?.next ?? trail?.steps[0];
   const [timerId, setTimerId] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<QuestReceipt | null>(null);
+  // The receipt stays in state while its sheet slides out; `reciboAberto` is what opens and closes it.
+  const [reciboAberto, setReciboAberto] = useState(false);
+  // The step that was just finished: its node celebrates only once the receipt is closed.
+  const pendente = useRef<string | undefined>(undefined);
+  const [celebrar, setCelebrar] = useState<string | undefined>();
+  const focoNaFinal = useRef(false);
   const [message, setMessage] = useState('');
   const returnFocus = useRef<HTMLElement | null>(null);
   const hubTitle = useRef<HTMLHeadingElement>(null);
   const board = useRef<HTMLDivElement>(null);
   const focusNext = useRef(false);
+  const focoDoNo = useRef<string | undefined>(undefined);
   const explicitStep = params.get('etapa');
   // Tocar no nó abre o painel; tocar de novo recolhe e devolve a tela a onde estava antes da abertura.
   const [fechada, setFechada] = useState(false);
@@ -120,10 +127,14 @@ export function QuestHub({ onManageTask }: { onManageTask: (id: string) => void 
     const levelBefore = before.getLevelProgress().level;
     const result = finishQuestStep(useAppStore.getState, currentAccountId, timerId);
     setTimerId(null);
+    setCelebrar(undefined);
+    pendente.current = result ? beforeTrails.flatMap(item => item.steps).find(step => step.kind === 'task' && step.id === timerId)?.key : undefined;
+    focoDoNo.current = pendente.current;
     if (result) {
       const after = useAppStore.getState();
       const updatedTrail = buildQuestTrails(after).find(item => item.key === sourceTrail?.key);
       setReceipt({ ...result, milestone: describeQuestMilestone(sourceTrail, updatedTrail, timerId, levelBefore, after.getLevelProgress().level) });
+      setReciboAberto(true);
     }
     else setMessage('A conclusão não foi registrada. Confira a atividade na lista de Rituais.');
   };
@@ -132,10 +143,20 @@ export function QuestHub({ onManageTask }: { onManageTask: (id: string) => void 
     if (focusNext.current) {
       focusNext.current = false;
       const next = board.current?.querySelector<HTMLElement>('.quest-step[aria-expanded=true]');
-      if (next) { next.focus(); return; }
+      if (next) { next.focus({ preventScroll: true }); return; }
     }
-    if (returnFocus.current?.isConnected) returnFocus.current.focus(); else hubTitle.current?.focus();
+    if (focoNaFinal.current) {
+      focoNaFinal.current = false;
+      const altar = board.current?.querySelector<HTMLElement>('[data-altar-conclusao]') ?? document.querySelector<HTMLElement>('[data-altar-conclusao]');
+      if (altar) { altar.focus({ preventScroll: true }); altar.scrollIntoView({ block: 'nearest', behavior: rolagem() }); return; }
+    }
+    // The map stays where it was: focus goes back to the node that was just finished, never up to the page title.
+    const chave = focoDoNo.current; focoDoNo.current = undefined;
+    const no = chave ? Array.from(board.current?.querySelectorAll<HTMLElement>('.quest-step[data-etapa]') ?? []).find(item => item.dataset.etapa === chave) : undefined;
+    if (no) { no.focus({ preventScroll: true }); return; }
+    if (returnFocus.current?.isConnected) returnFocus.current.focus({ preventScroll: true }); else hubTitle.current?.focus({ preventScroll: true });
   };
+  const fecharRecibo = () => { setReciboAberto(false); setCelebrar(pendente.current); };
   const detail = (step: QuestStep) => {
     const indice = trail.steps.findIndex(item => item.key === step.key);
     const emCurso = timer.entityType === 'TASK' && timer.entityId === step.id && !step.completed;
@@ -172,7 +193,7 @@ export function QuestHub({ onManageTask }: { onManageTask: (id: string) => void 
       <div className="quest-board" data-element={trail.element} ref={board}>
         <header className="quest-banner"><span className="quest-banner-seal"><QuestRune element={trail.element} size={60} /></span><div><span className="quest-kicker">{trail.kind === 'quest' ? 'Jornada' : 'Grande Obra'}</span><h2>{trail.title}</h2>{trail.description && <p>{trail.description}</p>}<div className="quest-progress-label"><span>{trail.done} de {trail.total} rituais concluídos</span>{trail.steps.some(s => s.kind === 'habit') && <span>{trail.steps.filter(s => s.kind === 'habit').length} ciclos vinculados</span>}</div><QuestProgress done={trail.done} total={trail.total} /></div></header>
         <div className="quest-board-body"><p className="quest-freedom">{trail.archived ? 'Trilha arquivada. Seu percurso continua disponível para consulta.' : trail.completed ? 'Trilha concluída. Explore o percurso e seus resultados.' : 'A próxima etapa é uma sugestão. Você pode escolher qualquer ritual.'}</p>
-          {trail.steps.length ? <QuestTrailMap trail={trail} selectedKey={aberta} onSelect={alternar} detail={detail} emAndamento={timer.entityType === 'TASK' ? timer.entityId ?? undefined : undefined} pausado={!timer.isRunning} /> : <div className="quest-empty"><ArcaneIcon name="jornada" size={42} /><h3>O primeiro passo é seu</h3><p>Adicione um ritual para começar a desenhar esta trilha.</p></div>}
+          {trail.steps.length ? <QuestTrailMap trail={trail} selectedKey={aberta} onSelect={alternar} detail={detail} emAndamento={timer.entityType === 'TASK' ? timer.entityId ?? undefined : undefined} pausado={!timer.isRunning} recemConcluida={celebrar} /> : <div className="quest-empty"><ArcaneIcon name="jornada" size={42} /><h3>O primeiro passo é seu</h3><p>Adicione um ritual para começar a desenhar esta trilha.</p></div>}
           {!trail.archived && !trail.completed && <AppendStep key={trail.key} trail={trail} accountId={currentAccountId} />}
           <AchievementCompletion kind={trail.kind} id={trail.id} />
           <Link className="quest-origin" to={trail.kind === 'project' ? '/grandes-obras' : '/jornadas'}>Gerenciar {trail.kind === 'project' ? 'Grandes Obras e capítulos' : 'Jornadas'}</Link>
@@ -180,17 +201,23 @@ export function QuestHub({ onManageTask }: { onManageTask: (id: string) => void 
       </div>
     </> : <VazioConquista titulo="Uma grande conquista começa com um ritual" texto="Crie uma Jornada ou Grande Obra e organize seus rituais em etapas. Sua próxima ação também aparecerá no Santuário." acao={<Link className="ds-botao" data-tipo="secundario" to="/jornadas">Criar uma Jornada</Link>} />}
     <nav className="quest-related" aria-label="Organização das conquistas"><Link to="/jornadas"><ArcaneIcon name="jornada" />Jornadas</Link><Link to="/grandes-obras"><ArcaneIcon name="obra" />Grandes Obras</Link><Link to="/grimorio#grimoire-history"><ArcaneIcon name="grimorio" />Meu histórico</Link></nav>
-    <Dialog open={ownsTimer && !!timerTask} onOpenChange={open => { if (!open) setTimerId(null); }}><DialogContent className="foco-dialog" showCloseButton={false} onCloseAutoFocus={event => { if (receipt) event.preventDefault(); else restoreFocus(event); }} aria-labelledby="quest-timer-title" aria-describedby="quest-timer-description"><DialogHeader className="sr-only"><DialogTitle id="quest-timer-title">Ritual em andamento</DialogTitle><DialogDescription id="quest-timer-description">Seu tempo continua registrado ao fechar esta janela.</DialogDescription></DialogHeader>{timerTask && <ElementalTimer title={timerTask.title} element={timerTask.elementId} time={formatTime(timer.elapsedSeconds)} running={timer.isRunning} elapsedSeconds={timer.elapsedSeconds} plannedMinutes={timerTask.plannedTimeMinutes ?? undefined} onToggle={() => toggleRitualTimer(useAppStore.getState, { accountId: currentAccountId, taskId: timerTask.id })} onComplete={finish} onMinimize={() => setTimerId(null)} celebrar={false} />}</DialogContent></Dialog>
-    <Dialog open={!!receipt} onOpenChange={open => { if (!open) setReceipt(null); }}>
-      <DialogContent className="quest-dialog quest-receipt" onCloseAutoFocus={restoreFocus} aria-labelledby="quest-receipt-title" aria-describedby="quest-receipt-description">
+    <Dialog open={ownsTimer && !!timerTask} onOpenChange={open => { if (!open) setTimerId(null); }}><DialogContent className="foco-dialog" showCloseButton={false} onCloseAutoFocus={event => { if (reciboAberto) event.preventDefault(); else restoreFocus(event); }} aria-labelledby="quest-timer-title" aria-describedby="quest-timer-description"><DialogHeader className="sr-only"><DialogTitle id="quest-timer-title">Ritual em andamento</DialogTitle><DialogDescription id="quest-timer-description">Seu tempo continua registrado ao fechar esta janela.</DialogDescription></DialogHeader>{timerTask && <ElementalTimer title={timerTask.title} element={timerTask.elementId} time={formatTime(timer.elapsedSeconds)} running={timer.isRunning} elapsedSeconds={timer.elapsedSeconds} plannedMinutes={timerTask.plannedTimeMinutes ?? undefined} onToggle={() => toggleRitualTimer(useAppStore.getState, { accountId: currentAccountId, taskId: timerTask.id })} onComplete={finish} onMinimize={() => setTimerId(null)} celebrar={false} />}</DialogContent></Dialog>
+    <Dialog open={reciboAberto && !!receipt} onOpenChange={open => { if (!open) fecharRecibo(); }}>
+      <DialogContent className="tr-recibo tr-moldura" overlayClassName="tr-recibo-veu" showCloseButton={false} onCloseAutoFocus={restoreFocus}
+        data-element={receipt?.element ?? trail?.element} data-final={receipt?.milestone.trail?.allRitualsDone ? '' : undefined}
+        aria-labelledby="quest-receipt-title" aria-describedby="quest-receipt-description">
         {receipt && <QuestCompletionBody receipt={receipt}
           nextTitle={trails.find(item => item.key === receipt.milestone.trail?.key)?.next?.title}
-          onDismiss={() => setReceipt(null)}
+          kind={trails.find(item => item.key === receipt.milestone.trail?.key)?.kind === 'project' ? 'project' : 'quest'}
+          onDismiss={fecharRecibo}
           onContinue={() => {
             const destination = trails.find(item => item.key === receipt.milestone.trail?.key);
-            focusNext.current = Boolean(destination);
-            setReceipt(null);
-            if (destination) select(destination.key, destination.next?.key);
+            // With a next step the map moves there; without one the sheet just closes (the URL already points at this trail,
+            // so nothing is rewritten and the screen does not jump to the top).
+            focusNext.current = Boolean(destination?.next);
+            focoNaFinal.current = !destination?.next && Boolean(receipt.milestone.trail?.allRitualsDone);
+            fecharRecibo();
+            if (destination?.next) select(destination.key, destination.next.key);
           }} />}
       </DialogContent>
     </Dialog>

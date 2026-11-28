@@ -57,6 +57,7 @@ export function RewardSummary({ xp, elements = [], progress, fromLevel, animate 
     {validProgress && <div className="elemental-reward-progress"><div><span>Nível {progress.level}</span><span>{format(levelXp)} / {format(progress.xpToNextLevel)} XP</span></div>
       <div className="elemental-reward-track" role="progressbar" aria-label="Experiência para o próximo nível" aria-valuemin={0} aria-valuemax={progress.xpToNextLevel} aria-valuenow={levelXp}>
         <span style={{ transform: `scaleX(${levelXp / progress.xpToNextLevel})` }} />
+        {levelXp > 0 ? <i className="elemental-reward-cabeca" style={{ '--fim': levelXp / progress.xpToNextLevel } as CSSProperties} aria-hidden="true" /> : null}
         {ganhoLarg > 0.002 ? <i className="elemental-reward-ganho" style={{ '--ini': ganhoIni, '--larg': ganhoLarg } as CSSProperties} aria-hidden="true" /> : null}
       </div>
     </div>}

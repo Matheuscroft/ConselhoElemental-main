@@ -42,12 +42,12 @@
 .quest-board-body { padding: 24px clamp(16px,4vw,40px); }
 .quest-freedom { color: var(--quest-muted); font-size: var(--ds-text-small); line-height: 1.6; margin-bottom: var(--ds-ritmo-secao); }
 /* R12-A: the node moves along the path; expanded content keeps a stable width. Looks of node, label and chain: trilha.css. */
-.quest-map { --quest-accent: var(--elem-acento); --quest-swing: clamp(28px, 13vw, 56px); --tr-vao: 12px; }
+.quest-map { --quest-accent: var(--elem-acento); --quest-swing: clamp(28px, 11vw, 48px); --tr-vao: 40px; }
 .quest-path { list-style: none; display: flex; flex-direction: column; padding: 8px 0 0; margin: 0 auto; width: 100%; max-width: 620px; }
 .quest-path>li { position: relative; margin: 0 0 var(--tr-vao); isolation: isolate; }
-.quest-connector { position: absolute; z-index: -1; top: 46px; left: calc(50% + var(--step-offset) * var(--quest-swing)); width: var(--quest-swing); height: calc(100% + var(--tr-vao) + var(--tr-extra, 0px)); transform: scaleX(var(--step-direction)); transform-origin: left; pointer-events: none; overflow: visible; }
+.quest-connector { position: absolute; z-index: -1; top: 46px; left: calc(50% + var(--step-offset) * var(--quest-swing)); width: max(2px, calc(var(--step-dx, 1) * var(--quest-swing))); height: calc(100% + var(--tr-vao) + var(--tr-extra, 0px)); transform: scaleX(var(--step-direction)); transform-origin: left; pointer-events: none; overflow: visible; }
 /* A linha da etapa ocupa a largura do mapa; o nó e o rótulo são posicionados dentro dela (ver trilha.css). */
-.quest-step { display: block; position: relative; inline-size: 100%; block-size: 92px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; scroll-margin-block: 120px; }
+.quest-step { display: grid; justify-items: center; align-content: start; position: relative; inline-size: 100%; padding: 92px 0 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; scroll-margin-block: 120px; }
 .quest-finish-line { display: flex; align-items: center; gap: 16px; padding: 20px 0; border-top: 1px solid var(--ds-fio); margin-top: 40px; }
 .quest-finish-line>span { color: var(--quest-gold); }
 .quest-finish-line>div { flex: 1; }
@@ -93,17 +93,6 @@
 .qc-no > i { position: absolute; inset: 4px; box-sizing: border-box; border: 1.5px solid var(--mat-latao); background: rgb(var(--el-canvas)); transform: rotate(45deg); }
 .qc-no > b { position: relative; font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); font-weight: 600; color: var(--cr-acento); }
 .qc-mais { justify-self: start; min-block-size: 44px; }
-.quest-receipt { text-align: center; }
-.quest-receipt [data-slot=dialog-header] { align-items: center; text-align: center; padding-right: 0; }
-.quest-receipt-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin: 8px 0; }
-.quest-receipt-stats>div { min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 8px 6px; border-inline-start: 1px solid var(--ds-fio); animation: quest-metric var(--ds-duration-reveal) var(--quest-ease-out) both; }
-.quest-receipt-stats>div:first-child { border-inline-start: 0; }
-.quest-receipt-stats>div:nth-child(2) { animation-delay: var(--ds-stagger); }
-.quest-receipt-stats>div:nth-child(3) { animation-delay: calc(var(--ds-stagger) * 2); }
-.quest-receipt-stats dt { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: var(--ds-text-micro); color: var(--quest-muted); }
-.quest-receipt-stats dt svg { color: var(--quest-gold); }
-.quest-receipt-stats dd { margin: auto 0 0; color: var(--quest-text); font-family: var(--ds-font-heading); font-size: var(--ds-fluid-lead); font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.quest-receipt>p { font-size: var(--ds-text-small); color: var(--quest-muted); }
 /* Alternador de visao: abas de texto, como .ds-abas. */
 .quest-view-switch { display: flex; gap: 24px; margin: 0 auto var(--ds-ritmo-secao); max-width: 960px; overflow-x: auto; scrollbar-width: none; }
 .quest-view-switch::-webkit-scrollbar { display: none; }
@@ -149,7 +138,6 @@
 /* Medidor fio: a barra de progresso da trilha (accent no percurso, ouro no recibo). */
 .quest-progress { height: 4px; border-radius: var(--ds-raio-controle); overflow: hidden; background: rgb(var(--el-muted) / .2); }
 .quest-progress>span { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--elem-acento); transform-origin: left; transition: transform var(--ds-duration-settle) var(--quest-ease-out); }
-.quest-receipt .quest-progress>span { background: var(--quest-gold); }
 .quest-victory { width: 160px; max-width: 55vw; margin: -8px auto 0; color: var(--quest-gold); pointer-events: none; }
 .quest-victory svg { display: block; width: 100%; height: auto; overflow: visible; }
 .quest-victory-halo,.quest-victory-orbit,.quest-victory-sparks,.quest-victory-medal { transform-origin: 80px 80px; }
@@ -158,10 +146,6 @@
 .quest-victory-orbit { animation: quest-orbit-settle var(--ds-duration-conjure) var(--quest-ease-out) both; }
 .quest-victory-sparks { animation: quest-sparks-reveal var(--ds-duration-conjure) ease-out both; }
 .quest-victory-check { stroke-dasharray: 1; stroke-dashoffset: 0; animation: quest-check-draw var(--ds-duration-settle) ease-out calc(var(--ds-stagger) * 2) both; }
-.quest-receipt { background: linear-gradient(rgb(var(--el-gold) / .06), rgb(var(--el-gold) / .06)), rgb(var(--el-canvas)); }
-.quest-receipt [data-slot=dialog-title] { font-size: var(--ds-fluid-title); }
-.quest-receipt [data-slot=dialog-description] { overflow-wrap: anywhere; }
-.quest-receipt>.quest-primary { width: 100%; min-height: 48px; }
 @keyframes quest-metric { from { opacity: .5; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes quest-rune-light { 0% { opacity: .35; transform: scale(.75); } 45% { opacity: 1; transform: scale(1.18); } 100% { opacity: 1; transform: scale(1); } }
 @keyframes quest-earth-settle { from { transform: translateY(-2px); } to { transform: translateY(0); } }
@@ -173,9 +157,8 @@
 @keyframes quest-orbit-settle { from { opacity: .1; transform: rotate(-25deg); } to { opacity: .6; transform: rotate(0); } }
 @keyframes quest-sparks-reveal { 0% { opacity: 0; transform: scale(.65); } 35% { opacity: .9; } 100% { opacity: .45; transform: scale(1); } }
 @keyframes quest-check-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@media (max-width: 380px) { .quest-receipt-stats { grid-template-columns: 1fr; } .quest-receipt-stats>div { flex-direction: row; align-items: center; padding: 12px 0; border-inline-start: 0; } .quest-receipt-stats dt { flex-direction: row; text-align: left; } .quest-receipt-stats dd { margin: 0 0 0 auto; } }
 @media (prefers-reduced-motion: reduce) {
-  .quest-rune *,.quest-victory *,.quest-receipt-stats>div { animation: none !important; }
+  .quest-rune *,.quest-victory * { animation: none !important; }
   .quest-step-face,.quest-progress>span { transition: none; }
   .quest-step:is(:hover,:active) .quest-step-face { transform: none; }
 }
@@ -236,20 +219,12 @@ details.quest-chapter[open] > summary .ds-runa-chevron { transform: rotate(180de
 @media(prefers-reduced-motion:reduce) { details.quest-chapter[open] > summary .ds-runa-chevron { transition: none; } }
 
 /* R28-E: confirmed milestones, with controls available throughout the reveal. */
-.quest-receipt { max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; }
-.quest-receipt .quest-victory { width: 112px; margin: 0 auto; }
 /* Marco de nivel: ds-linha com ds-selo cheio (o unico lugar do recibo em ouro). */
 .quest-level-milestone { display: grid; grid-template-columns: 44px minmax(0,1fr); align-items: center; gap: 12px; padding: 8px 0; border-block: 1px solid rgb(var(--el-gold) / .3); color: var(--quest-gold); text-align: left; animation: quest-metric var(--ds-duration-reveal) var(--quest-ease-out) both; }
 .quest-level-milestone>.ds-selo { --elem-acento: var(--quest-gold); cursor: default; pointer-events: none; }
 .quest-level-milestone>div { display: grid; gap: 2px; min-width: 0; }
 .quest-level-milestone span { font-size: var(--ds-text-micro); color: var(--quest-muted); }
 .quest-level-milestone strong { display: flex; align-items: center; gap: 8px; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); }
-.quest-receipt-trail { text-align: left; padding: 14px 0; border-block: 1px solid var(--ds-fio); }
-.quest-receipt-trail strong, .quest-receipt-next strong { overflow-wrap: anywhere; }
-.quest-receipt-trail p { color: var(--quest-muted); font-size: var(--ds-text-micro); margin: 8px 0; }
-.quest-receipt-trail .quest-progress { margin: 10px 0; }
-.quest-receipt-actions { display: grid; gap: 8px; }
-.quest-receipt-actions button { width: 100%; min-height: 48px; }
 @media (prefers-reduced-motion: reduce) { .quest-level-milestone { animation: none; } }
 
 /* A single, explicit closing action: bonus and recurring activities stay distinct. */

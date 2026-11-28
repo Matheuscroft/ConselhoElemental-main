@@ -127,30 +127,23 @@ test('interação do painel: tocar de novo recolhe, a rolagem é salva e restaur
   assert.match(hub, /aria-expanded|selectedKey=\{aberta\}/);
 });
 
-test('rótulo ao lado do nó: lado oposto ao balanço, sem invadir o fio nem o nó vizinho, em 360 e 390 px (6 a 10 etapas)', () => {
+test('caminho suave: balanço senoidal contínuo, rótulo sob o nó, nenhum rótulo lateral e passo vertical sem sobreposição', () => {
   for (const n of [6, 10]) {
     const live = Array.from({ length: n }, (_, i) => task(`t${i}`));
     const html = render({ live, snap: live });
-    const lis = [...html.matchAll(/<li style="([^"]*)" data-estado="[^"]*" data-lado="(esq|dir)"/g)];
+    assert.doesNotMatch(html, /data-lado/);
+    const lis = [...html.matchAll(/<li style="([^"]*)"/g)].map(m => m[1]);
     assert.equal(lis.length, n);
-    const off = lis.map(m => Number(m[1].match(/--step-offset:(-?\d+)/)[1]));
-    for (const largura of [294, 324]) { // largura útil do mapa a 360 e a 390 px
-      const swing = Math.min(56, Math.max(28, (largura + 64) * 0.13));
-      lis.forEach((m, i) => {
-        const cx = largura / 2 + off[i] * swing;
-        const lado = m[2];
-        if (off[i] > 0) assert.equal(lado, 'esq');
-        if (off[i] < 0) assert.equal(lado, 'dir');
-        const livre = lado === 'dir' ? largura - (cx + 54) : cx - 54;
-        assert.ok(livre >= 90, `etapa ${i + 1} a ${largura}px: só ${livre}px para o rótulo`);
-        // o fio vai do centro deste nó ao do vizinho; o rótulo tem de ficar fora desse trecho
-        for (const j of [i - 1, i + 1]) {
-          if (j < 0 || j >= n) continue;
-          const fim = largura / 2 + off[j] * swing;
-          const borda = lado === 'dir' ? cx + 54 : cx - 54;
-          assert.ok(lado === 'dir' ? borda > Math.max(cx, fim) : borda < Math.min(cx, fim), `etapa ${i + 1}: o rótulo toca o fio`);
-        }
-      });
-    }
+    const off = lis.map(m => Number(m.match(/--step-offset:(-?[\d.]+)/)[1]));
+    // contínuo: nenhum salto brusco entre vizinhos e a direção do balanço muda devagar, não a cada etapa
+    for (let i = 1; i < n; i++) assert.ok(Math.abs(off[i] - off[i - 1]) <= 0.8, `etapa ${i + 1}: salto de ${off[i] - off[i - 1]}`);
+    const viradas = off.slice(2).filter((v, i) => Math.sign(v - off[i + 1]) !== Math.sign(off[i + 1] - off[i])).length;
+    assert.ok(viradas <= Math.ceil(n / 4), `o balanço vira ${viradas} vezes em ${n} etapas`);
+    assert.equal(new Set(off).size > 3, true);
   }
+  const quests = readFileSync('src/components/quests/quests.css', 'utf8');
+  // vertical: o nó (92) mais a folga do rótulo (padding-top 96) e o vão (28) deixam o passo entre 150 e 210 px
+  assert.match(quests, /\.quest-step \{[^}]*padding: 92px 0 0/);
+  assert.match(quests, /--tr-vao: 40px/);
+  assert.match(quests, /--quest-swing: clamp\(28px, 11vw, 48px\)/);
 });

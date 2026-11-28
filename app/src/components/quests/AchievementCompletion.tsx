@@ -69,7 +69,7 @@ function CompletionPanel({ kind, id }: { kind: AchievementKind; id: string }) {
     {plan.trail.archived ? <p>Esta obra está arquivada.</p> : !completed && !plan.canComplete ? <p>
       {plan.pending.length ? <>{plan.pending.length} rituais ainda precisam de conclusão ou revisão. <Link to={trailHref(plan.trail.key)}>Ver etapas</Link></> : 'O valor do bônus precisa de revisão antes da conclusão.'}
     </p> : <>
-      {!reviewing ? <button type="button" className="quest-secondary" onClick={() => { busy.current = false; setReview(plan.signature); setResult(null); setError(''); }}>
+      {!reviewing ? <button type="button" className="quest-secondary" data-altar-conclusao="" onClick={() => { busy.current = false; setReview(plan.signature); setResult(null); setError(''); }}>
         <ArcaneIcon name={completed ? 'desfazer' : 'concluir'} size={18} />{completed ? `Reabrir ${label}` : `Concluir ${label}`}
       </button> : <div className="achievement-review">
         <p>{completed ? `Reabrir retira somente o bônus registrado de ${number(plan.amount)} XP. Os rituais e seus ganhos ficam preservados.`
