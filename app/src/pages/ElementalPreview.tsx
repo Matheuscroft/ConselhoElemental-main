@@ -18,6 +18,7 @@ import { conclusoesDoApp, elementoDaSemana } from '@/lib/momentos/elemento-da-se
 import { Contagem } from '@/components/motion/Contagem';
 import { useLuzDoToque } from '@/components/sanctuary/useCenaViva';
 import { useAppStore } from '@/stores/appStore';
+import { tocarTrocaDeElemento } from '@/lib/audio';
 import { ELEMENT_ORDER as ORDER, elementHref, parseElement, previewRedirect, legacyElementHref, areaFilters, updateAreaFilters, matchesAreaName } from '@/components/elemental/navigation';
 import './elemental-preview.css';
 import '@/components/elemento/elemento-uau.css';
@@ -167,6 +168,12 @@ export default function ElementalPreview() {
   const requested = elementId ?? params.get('elemento');
   const id = parseElement(requested);
   const redirect = previewRedirect(location.pathname, location.search) ?? (!elementId ? legacyElementHref(location.search) : undefined);
+  const elementoAnterior = useRef<ElementId | undefined>(undefined);
+  useEffect(() => {
+    const anterior = elementoAnterior.current;
+    elementoAnterior.current = id;
+    if (anterior && id && anterior !== id) tocarTrocaDeElemento(anterior, id);
+  }, [id]);
   const mainRef = useRef<HTMLElement>(null);
   const previousPage = useRef<string | undefined>(undefined);
   useEffect(() => {

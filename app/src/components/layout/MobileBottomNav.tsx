@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArcaneIcon, RouteIcon } from '@/components/elemental/ArcaneIcon';
+import { APP_ROUTES } from '@/lib/app-routes';
 import { AllRoutesSheet } from './AllRoutesSheet';
 import './dock-nav.css';
+
+const subtitulo = (path: string) => APP_ROUTES.find((rota) => rota.path === path)?.description;
 
 const ITEMS = [
   { label: 'Santuário', path: '/santuario', active: (path: string) => path === '/santuario' },
@@ -27,7 +30,7 @@ export const MobileBottomNav: React.FC = () => {
           {ITEMS.map(({ label, path, active }) => {
             const selected = active(pathname);
             return (
-              <button key={path} type="button" onClick={() => navigate(path)} aria-current={selected ? 'page' : undefined} className="dock-nav__item">
+              <button key={path} type="button" onClick={() => navigate(path)} aria-current={selected ? 'page' : undefined} aria-description={subtitulo(path)} className="dock-nav__item">
                 <RouteIcon routeId={path.slice(1)} size={24} />
                 <span>{label}</span>
               </button>

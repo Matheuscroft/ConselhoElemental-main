@@ -34,7 +34,8 @@ export type Timbre =
   | 'sub'
   | 'coro'
   | 'swell'
-  | 'clique';
+  | 'clique'
+  | 'tique';
 
 export interface Voz {
   readonly timbre: Timbre;
@@ -55,7 +56,7 @@ export interface Voz {
   readonly semente: number;
 }
 
-export type Sinal = 'conclusao' | 'nivel' | 'troca' | 'toque' | 'conquista';
+export type Sinal = 'conclusao' | 'nivel' | 'troca' | 'toque' | 'conquista' | 'ponto' | 'abertura' | 'selo';
 
 export interface Partitura {
   readonly sinal: Sinal;
@@ -142,6 +143,22 @@ function construtor(chave: string) {
   };
 }
 
+/** Reduced motion keeps only the first layer of a long cue, ringing for at most this long. */
+export const LIMITE_CAMADA_REDUZIDA = 0.5;
+const ATRASO_PRIMEIRA_CAMADA = 0.2;
+
+/**
+ * First layer of a score only: voices that start within 0.2 s, each cut so
+ * nothing rings past 0.5 s. Used by reduced motion for the long cues.
+ */
+export function primeiraCamada(p: Partitura): Partitura {
+  const vozes = p.vozes
+    .filter((v) => v.atraso <= ATRASO_PRIMEIRA_CAMADA)
+    .map((v) => ({ ...v, dur: arred(Math.min(v.dur, LIMITE_CAMADA_REDUZIDA - v.atraso)) }));
+  const fim = vozes.reduce((max, v) => Math.max(max, v.atraso + v.dur), 0);
+  return { ...p, chave: `${p.chave}:curto`, duracao: arred(fim), vozes, reverb: Math.min(p.reverb, 0.2) };
+}
+
 /* ------------------------------------------------------------------ */
 
 /** Intensity is quantized to three steps: 0, 0.5, 1 (also the cache steps). */
@@ -214,7 +231,12 @@ export function conclusao(elemento: ElementoSom, intensidade = 0.5): Partitura {
  * fifth degree, octave) + wide harp arpeggio + soft sub-bass + crystal
  * shimmer (about 2.7 s). Level 5+ adds one more glint.
  */
-export function nivel(elemento: ElementoSom, nivelAlcancado = 2): Partitura {
+export function nivel(elemento: ElementoSom, nivelAlcancado = 2, reduzido = false): Partitura {
+  const completa = nivelCompleto(elemento, nivelAlcancado);
+  return reduzido ? primeiraCamada(completa) : completa;
+}
+
+function nivelCompleto(elemento: ElementoSom, nivelAlcancado: number): Partitura {
   const n = Math.round(limitar(nivelAlcancado, 2, 10));
   const faixa = n <= 2 ? 2 : n < 5 ? 3 : 5;
   const chave = `nivel:${elemento}:${faixa}`;
@@ -269,7 +291,12 @@ export function toque(): Partitura {
 }
 
 /** The big one for milestones (about 3.3 s): harp + bells + soft synthetic choir. */
-export function conquista(): Partitura {
+export function conquista(reduzido = false): Partitura {
+  const completa = conquistaCompleta();
+  return reduzido ? primeiraCamada(completa) : completa;
+}
+
+function conquistaCompleta(): Partitura {
   const chave = 'conquista';
   const b = construtor(chave);
   const humano = rng(hash(chave));
@@ -291,4 +318,55 @@ export function conquista(): Partitura {
   b.add('cristal', freqGrau(10), 1.4, 1.9, 0.35, { brilho: 0.9, pan: 0.35 });
   b.add('cristal', freqGrau(12), 1.7, 1.6, 0.25, { brilho: 0.9, pan: -0.35 });
   return partitura('conquista', chave, b.vozes, 0.65, 0.42);
+}
+
+/** Most ticks a counting sequence plays, and the closest two may be (ms). */
+export const MAX_TIQUES_PONTO = 8;
+export const INTERVALO_PONTO_MS = 90;
+
+/**
+ * Which steps of a counting sequence of `total` steps make a tick: all of them
+ * up to 8, and only the first and the last above that.
+ */
+export function passosDePonto(total: number): number[] {
+  const n = Math.max(0, Math.floor(Number.isFinite(total) ? total : 0));
+  if (n <= MAX_TIQUES_PONTO) return Array.from({ length: n }, (_, i) => i);
+  return [0, n - 1];
+}
+
+/**
+ * One crystal tick for a point gained (0.04 s). It sits on the element's tonic
+ * one octave up and climbs one pentatonic degree per step, so a count rises
+ * like a small scale. `passo` counts from 0 and is capped at the 8th tick.
+ */
+export function ponto(elemento: ElementoSom, passo = 0): Partitura {
+  const p = Math.round(limitar(passo, 0, MAX_TIQUES_PONTO - 1));
+  const chave = `ponto:${elemento}:${p}`;
+  const b = construtor(chave);
+  b.add('tique', freqGrau(GRAU_TONICA[elemento] + 5 + p), 0, 0.04, 1, { brilho: 0.5 });
+  return partitura('ponto', chave, b.vozes, 0.12, 0);
+}
+
+/**
+ * Opens a ceremony (about 1.1 s): a pink-noise breath through a 300-1800 Hz
+ * band that rises and falls in 0.36 s, then at 0.24 s a bell on the element's
+ * tonic (D5, F#5, A5 or B5) that rings for 0.9 s.
+ */
+export function abertura(elemento: ElementoSom, reduzido = false): Partitura {
+  const chave = `abertura:${elemento}`;
+  const b = construtor(chave);
+  b.add('sopro', 300, 0, 0.36, 0.8, { freq2: 1800, brilho: 0.5 });
+  b.add('sino', tonica(elemento, 1), 0.24, 0.9, 0.85, { brilho: 0.6, pan: 0.1 });
+  const completa = partitura('abertura', chave, b.vozes, 0.4, 0.3);
+  return reduzido ? primeiraCamada(completa) : completa;
+}
+
+/** A chapter sealed (about 1.1 s): harp D4 then A4, 110 ms apart, then a bell on D5. Neutral: no element. */
+export function selo(): Partitura {
+  const chave = 'selo';
+  const b = construtor(chave);
+  b.add('harpa', freqGrau(0), 0, 0.9, 0.75, { brilho: 0.6, pan: -0.15 });
+  b.add('harpa', freqGrau(3), 0.11, 0.9, 0.8, { brilho: 0.6, pan: 0.15 });
+  b.add('sino', freqGrau(5), 0.22, 0.9, 0.7, { brilho: 0.6 });
+  return partitura('selo', chave, b.vozes, 0.4, 0.3);
 }

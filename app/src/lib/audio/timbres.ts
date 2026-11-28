@@ -149,6 +149,13 @@ function clique(sr: number, n: number, v: Voz): Float32Array {
   return aditivo(sr, n, partes, 0.0008);
 }
 
+/** Tick for counting points: a sine with its 3rd harmonic at -18 dB, 1 ms attack, about 40 ms decay. */
+function tique(sr: number, n: number, v: Voz): Float32Array {
+  const f = freqSegura(v.freq, sr);
+  const tau = Math.max(0.004, v.dur / 4);
+  return aditivo(sr, n, [{ f, a: 1, tau }, { f: f * 3, a: 0.126, tau }], 0.001);
+}
+
 /* ---------------- harp: Karplus-Strong ---------------- */
 
 function harpa(sr: number, n: number, v: Voz, rnd: () => number): Float32Array {
@@ -475,6 +482,7 @@ export function renderizarVoz(sr: number, v: Voz): Float32Array {
     case 'coro': buf = coro(sr, n, v); break;
     case 'swell': buf = swell(sr, n, v); break;
     case 'clique': buf = clique(sr, n, v); break;
+    case 'tique': buf = tique(sr, n, v); break;
     default: buf = new Float32Array(n);
   }
   for (let i = 0; i < buf.length; i += 1) if (!Number.isFinite(buf[i])) buf[i] = 0;

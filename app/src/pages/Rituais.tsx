@@ -629,7 +629,7 @@ export const Rituais: React.FC = () => {
       {/* Cabeçalho */}
       <header className="ds-cabecalho rit-cabecalho">
         <h1>Rituais</h1>
-        <p>Tarefas pontuais, para fazer no seu ritmo. As etapas das suas Jornadas e Grandes Obras ficam em Trilhas.</p>
+        <p>Tarefas que você faz uma vez. As etapas de Jornadas e Grandes Obras ficam em Trilhas.</p>
         <div className="ds-cabecalho-acao">
           <button
             type="button"

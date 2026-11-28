@@ -26,6 +26,7 @@ export const Pilares = () => {
     <div className="elemental-pillars">
       <header className="ds-cabecalho pillars-heading">
         <h1>Pilares Elementais</h1>
+        <p className="pillars-sub">Seus quatro elementos em equilíbrio</p>
         <Link className="ds-elo pillars-manage" to="/dominios">Gerenciar áreas</Link>
       </header>
       <section className="pillars-explore" aria-labelledby="pillars-explore-title">

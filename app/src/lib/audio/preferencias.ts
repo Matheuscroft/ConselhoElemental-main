@@ -12,7 +12,7 @@ export interface PreferenciasSom {
 }
 
 export const CHAVE_SOM = 'conselho-elemental:som';
-export const PADROES_SOM: Readonly<PreferenciasSom> = Object.freeze({ ligado: true, volume: 0.6, haptico: true });
+export const PADROES_SOM: Readonly<PreferenciasSom> = Object.freeze({ ligado: false, volume: 0.6, haptico: true });
 
 type Ouvinte = (preferencias: PreferenciasSom) => void;
 const ouvintes = new Set<Ouvinte>();

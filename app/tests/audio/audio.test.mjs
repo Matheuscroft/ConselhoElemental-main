@@ -197,7 +197,8 @@ test('preferences: defaults, persistence, invalid values, clamping, subscribe', 
   const antes = globalThis.localStorage;
   globalThis.localStorage = memoria();
   try {
-    assert.deepEqual(prefs.lerPreferencias(), { ligado: true, volume: 0.6, haptico: true });
+    // Mudança intencional (decisão do Fábio, lote B1): o som nasce DESLIGADO em todo aparelho que nunca salvou preferência.
+    assert.deepEqual(prefs.lerPreferencias(), { ligado: false, volume: 0.6, haptico: true });
     const vistos = [];
     const sair = prefs.assinarPreferencias((p) => vistos.push(p));
     prefs.salvarPreferencias({ volume: 7, ligado: false });
@@ -209,13 +210,16 @@ test('preferences: defaults, persistence, invalid values, clamping, subscribe', 
     prefs.salvarPreferencias({ haptico: false });
     assert.equal(vistos.length, 2);
     globalThis.localStorage.setItem(prefs.CHAVE_SOM, '{"ligado":"sim","volume":"alto","haptico":false}');
-    assert.deepEqual(prefs.lerPreferencias(), { ligado: true, volume: 0.6, haptico: false });
+    assert.deepEqual(prefs.lerPreferencias(), { ligado: false, volume: 0.6, haptico: false });
     globalThis.localStorage.setItem(prefs.CHAVE_SOM, '{"volume":99}');
     assert.equal(prefs.lerPreferencias().volume, 1);
     for (const lixo of ['not json', 'null', '[1]', '"x"']) {
       globalThis.localStorage.setItem(prefs.CHAVE_SOM, lixo);
-      assert.deepEqual(prefs.lerPreferencias(), { ligado: true, volume: 0.6, haptico: true });
+      assert.deepEqual(prefs.lerPreferencias(), { ligado: false, volume: 0.6, haptico: true });
     }
+    // Quem já salvou preferência mantém o que salvou, inclusive "ligado".
+    globalThis.localStorage.setItem(prefs.CHAVE_SOM, '{"ligado":true,"volume":0.3,"haptico":true}');
+    assert.deepEqual(prefs.lerPreferencias(), { ligado: true, volume: 0.3, haptico: true });
     globalThis.localStorage = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } };
     assert.doesNotThrow(() => prefs.salvarPreferencias({ volume: 0.2 }));
     assert.equal(prefs.lerPreferencias().volume, 0.6);
@@ -268,6 +272,9 @@ test('engine with a fake context: gesture gate, mute, hidden, polyphony, rate li
     m.tocar(cues.toque());
     assert.equal(fontes.length, 0, 'nothing before activation');
     assert.equal(await m.ativarSom(), true);
+    m.tocar(cues.toque());
+    assert.equal(fontes.length, 0, 'sound is off by default: nothing plays until the person turns it on');
+    prefs.salvarPreferencias({ ligado: true });
     m.tocar(cues.toque());
     assert.equal(fontes.length, 1);
     oculto = true;

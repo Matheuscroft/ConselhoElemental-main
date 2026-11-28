@@ -66,7 +66,7 @@ export const Jornadas: React.FC = () => {
       <CenaConquistas tela="jornadas" className="quest-catalog">
         <header className="ds-cabecalho">
           <h1>Jornadas</h1>
-          <p>Quests são conquistas intermediárias, organizadas em rituais.</p>
+          <p>Metas em etapas, médio prazo. Cada etapa é um ritual.</p>
           <div className="ds-cabecalho-acao quest-catalog-actions">
             <QuestComposer key={currentAccountId ?? 'local'} initialKind="quest" triggerLabel="Nova Jornada" onCreated={key => navigate(trailHref(key))} />
             <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setShowCreateQuest(true)}>Criar só com nome</button>

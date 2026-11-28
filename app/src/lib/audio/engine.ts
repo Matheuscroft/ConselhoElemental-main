@@ -1,4 +1,4 @@
-import type { Partitura } from './cues';
+import { INTERVALO_PONTO_MS, type Partitura } from './cues';
 import { assinarPreferencias, lerPreferencias } from './preferencias';
 import { renderizarPartitura } from './render';
 import { renderizarReverb } from './timbres';
@@ -32,6 +32,8 @@ export interface Motor {
   tocar(partitura: Partitura): void;
   /** Rate-limited entry for completions: at most one per 80 ms, bursts coalesced. */
   tocarConclusao(partitura: Partitura): void;
+  /** Counting ticks: one is dropped when it comes closer than 90 ms to the one before. */
+  tocarPonto(partitura: Partitura): void;
   readonly ativo: boolean;
   readonly vozesAtivas: number;
 }
@@ -62,6 +64,7 @@ export function criarMotor(opcoes: OpcoesMotor = {}): Motor {
   const vozes: VozAtiva[] = [];
   const cache = new Map<string, AudioBuffer>();
   let ultimaConclusaoMs = -Infinity;
+  let ultimoPontoMs = -Infinity;
   let pendente: Partitura | null = null;
   let temporizador: ReturnType<typeof setTimeout> | null = null;
 
@@ -123,7 +126,18 @@ export function criarMotor(opcoes: OpcoesMotor = {}): Motor {
     }
   }
 
+  /** iOS Safari 16.4+: "ambient" follows the silent switch and does not stop the user's music. */
+  function sessaoAmbiente() {
+    try {
+      const sessao = (globalThis as { navigator?: { audioSession?: { type: string } } }).navigator?.audioSession;
+      if (sessao) sessao.type = 'ambient';
+    } catch {
+      /* not supported or refused */
+    }
+  }
+
   async function ativarSom(): Promise<boolean> {
+    sessaoAmbiente();
     try {
       if (!construir() || !ctx) return false;
       if (ctx.state === 'suspended') await ctx.resume();
@@ -238,10 +252,19 @@ export function criarMotor(opcoes: OpcoesMotor = {}): Motor {
     if (!temporizador) temporizador = setTimeout(emitirPendente, Math.max(0, espera));
   }
 
+  function tocarPonto(partitura: Partitura): void {
+    if (!ativo) return;
+    const agora = agoraMs();
+    if (agora - ultimoPontoMs < INTERVALO_PONTO_MS) return;
+    ultimoPontoMs = agora;
+    tocar(partitura);
+  }
+
   return {
     ativarSom,
     tocar,
     tocarConclusao,
+    tocarPonto,
     get ativo() {
       return ativo;
     },
