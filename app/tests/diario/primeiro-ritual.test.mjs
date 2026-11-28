@@ -72,6 +72,7 @@ test('o texto da cerimônia concorda em gênero e cabe no teto', () => {
   assert.equal(agua.destrave.detalhe, 'Você ganhou 3 de Água. Isso faz a Água subir.');
   assert.equal(premioDoPrimeiroRitual({ elemento: 'fogo', ganho: 2 }, 0, 2).destrave.detalhe, 'Você ganhou 2 de Fogo. Isso faz o Fogo subir.');
   assert.equal(premioDoPrimeiroRitual({ elemento: 'terra', ganho: 2 }, 0, 2).destrave.detalhe, 'Você ganhou 2 de Terra. Isso faz a Terra subir.');
+  assert.equal(premioDoPrimeiroRitual({ elemento: 'terra', ganho: 1 }, 0, 1).destrave.detalhe, 'Você ganhou 1 ponto de Terra. Isso faz a Terra subir.');
   assert.equal(premioDoPrimeiroRitual({ elemento: 'ar', ganho: 2 }, 0, 2).destrave.detalhe, 'Você ganhou 2 de Ar. Isso faz o Ar subir.');
   assert.deepEqual(agua.numero, { rotulo: 'pontos de Água', de: 10, para: 13 });
   assert.ok(duracaoTotal(agua) <= TETO_TOTAL);

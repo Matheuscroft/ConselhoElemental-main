@@ -1,0 +1,135 @@
+/*
+ * O altar do dia: a mesa (quatro nichos em arco, um por elemento) e o pé (jornadas num caminho, constância num fio).
+ * Latão emoldura (filetes, prateleira, fio); a cor do elemento lava o nicho e o painel; o único dourado cheio é o botão
+ * de iniciar o primeiro ritual. Sem vidro, sem font-size próprio. Só transform e opacity se movem, pelos tokens de duração.
+ */
+
+/* A moldura da mesa: latão por fora, um filete mais fino por dentro, e a luz da semana lavando o fundo. */
+.alt-mesa {
+  padding: 18px 16px 16px;
+  border-color: color-mix(in srgb, var(--mat-latao) 55%, transparent);
+  box-shadow: var(--ds-rim), var(--ds-lift-near), inset 0 0 0 4px rgb(var(--el-canvas) / .55), inset 0 0 0 5px color-mix(in srgb, var(--mat-latao) 26%, transparent);
+  background:
+    var(--ep-grao),
+    radial-gradient(ellipse 90% 60% at 50% 0, color-mix(in srgb, var(--semana-aura) 14%, transparent), transparent 75%),
+    var(--ds-surface-raised);
+}
+.ep-altar { margin-bottom: 0; }
+.ep-altar .alt-filete-topo { margin: 0 0 14px; }
+.ep-cena[data-primeiro] .alt-filete-topo { display: none; }
+.alt-mesa > .ds-secao { margin-bottom: 14px; }
+.alt-mesa .ds-secao > h2 { letter-spacing: .06em; }
+
+/* O pé do altar: a mesma moldura, sem o arco; três fios separados por filetes. */
+.alt-pe {
+  margin-top: -1px;
+  padding: 18px 16px 8px;
+  border-color: color-mix(in srgb, var(--mat-latao) 40%, transparent);
+  border-top-left-radius: 0; border-top-right-radius: 0;
+}
+.ep-cena[data-primeiro] .alt-pe { margin-top: 0; border-top-left-radius: var(--ds-raio-runa); border-top-right-radius: var(--ds-raio-runa); }
+.alt-pe > .ds-filete, .alt-painel > .alt-filete { margin: 10px 0; }
+.alt-pe .quest-home { margin-block: 0; }
+.alt-pe .ds-secao { margin-top: 0; }
+.alt-pe .ds-secao > h2 { font-size: var(--ds-text-lead); letter-spacing: .04em; }
+.alt-pe .ep-all-paths { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; }
+
+/* Os nichos: arcos de pedra sobre uma prateleira de latão. O aceso cresce; os outros recuam. */
+.alt-tabuleiro { min-width: 0; }
+.alt-nichos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; align-items: end; padding: 12px 0 0; border-bottom: 1px solid var(--mat-latao); }
+.alt-nicho {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  min-height: 116px;
+  padding: 12px 2px 10px;
+  border: 1px solid color-mix(in srgb, var(--mat-latao) 45%, transparent);
+  border-bottom: 0;
+  border-radius: 50% 50% 12px 12px / 38% 38% 12px 12px;
+  background:
+    radial-gradient(ellipse 100% 80% at 50% 0, color-mix(in srgb, var(--alt-cor) 16%, transparent), transparent 85%),
+    rgb(var(--el-canvas) / .5);
+  color: rgb(var(--el-muted));
+  cursor: pointer;
+  opacity: .8;
+  transform: scale(.94);
+  transform-origin: 50% 100%;
+  transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), opacity var(--ds-duration-feedback) var(--ds-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.alt-nicho[data-vazio] { opacity: .6; }
+.alt-nicho[data-ativo] {
+  z-index: 1;
+  opacity: 1;
+  transform: scale(1.07);
+  border-color: color-mix(in srgb, var(--alt-cor) 65%, var(--mat-latao));
+  background:
+    radial-gradient(ellipse 100% 90% at 50% 0, color-mix(in srgb, var(--alt-cor) 34%, transparent), transparent 90%),
+    rgb(var(--el-canvas) / .6);
+  color: rgb(var(--el-text));
+}
+.alt-nicho[aria-pressed="true"] .ds-medalhao { --md-s: 1; --md-gema-y: 0; }
+.alt-nicho[aria-pressed="true"] .ds-medalhao::after, .alt-nicho[aria-pressed="true"] .ds-medalhao .ds-medalhao-feixe, .alt-nicho[aria-pressed="true"] .ds-medalhao > .ds-medalhao-glifo-ativo { opacity: 0; }
+.alt-nicho[aria-pressed="true"] .ds-medalhao > svg:not(.ds-medalhao-glifo-ativo) { opacity: 1; }
+.alt-nicho[aria-pressed="true"] .ds-medalhao::before { border-color: var(--alt-cor); }
+.alt-nicho:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+.alt-nicho-nome { margin-top: 4px; font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); letter-spacing: .08em; text-transform: uppercase; color: var(--alt-cor); }
+.alt-nicho-conta { font-size: var(--ds-text-micro); line-height: 1.25; font-variant-numeric: tabular-nums; }
+
+/* O painel do nicho aceso: os rituais como fitas, o ciclo logo abaixo. A cor do elemento lava o fundo. */
+.alt-painel {
+  position: relative;
+  margin: 0 -16px -16px;
+  padding: 14px 16px 12px;
+  border-radius: 0 0 calc(var(--ds-raio-runa) - 1px) calc(var(--ds-raio-runa) - 1px);
+  background: radial-gradient(ellipse 110% 70% at 50% 0, color-mix(in srgb, var(--alt-cor) 12%, transparent), transparent 80%);
+  animation: ep-aparecer var(--ds-duration-settle) var(--ds-ease) backwards;
+}
+.alt-painel .ep-section-line { margin: 0 0 2px; }
+.alt-painel .ep-section-line h3 { font-family: var(--ds-font-heading); font-size: var(--ds-text-body); letter-spacing: .04em; }
+.alt-fitas { list-style: none; margin: 0; padding: 0; }
+.alt-fita { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px; padding-inline-start: 16px; border-bottom: 1px solid var(--ds-fio); }
+.alt-fita::before { content: ''; position: absolute; inset-inline-start: 2px; inset-block-start: 50%; inline-size: 7px; block-size: 7px; box-sizing: border-box; border: 1.5px solid var(--alt-cor); transform: translateY(-50%) rotate(45deg); }
+.alt-fita:last-child { border-bottom: 0; }
+.alt-kicker { margin-bottom: 2px; font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); letter-spacing: .1em; text-transform: uppercase; color: var(--alt-cor); }
+.alt-ciclo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 44px; padding-block: 10px; color: rgb(var(--el-text)); }
+.alt-ciclo-nome { min-width: 0; overflow-wrap: anywhere; font-size: var(--ds-text-small); }
+.alt-ciclo-nota { flex: none; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.alt-vazio { padding-block: 8px; }
+
+/* Jornadas: um escudo por trilha e um fio de latão ligando um ao outro. */
+.alt-caminho { position: relative; list-style: none; margin: 0; padding: 0; }
+.alt-caminho > li { position: relative; }
+.alt-caminho > li + li::before { content: ''; position: absolute; inset-inline-start: 25px; inset-block: -10px auto; block-size: 20px; inline-size: 1px; background: var(--mat-latao); opacity: .6; }
+.alt-passo { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 64px; padding-block: 8px; color: rgb(var(--el-text)); }
+.alt-escudo { position: relative; display: grid; place-items: center; inline-size: 52px; block-size: 58px; }
+.alt-escudo > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+.alt-escudo-fundo { fill: color-mix(in srgb, var(--alt-cor) 16%, rgb(var(--el-canvas))); stroke: var(--mat-latao); stroke-width: 5; stroke-linejoin: round; }
+.alt-escudo > b { position: relative; padding-block-end: 4px; font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-small); font-variant-numeric: tabular-nums; }
+.alt-escudo > b > small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); font-weight: 400; }
+.alt-passo-texto { display: grid; gap: 3px; min-width: 0; }
+.alt-passo-texto > strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); line-height: 1.3; overflow-wrap: anywhere; }
+.alt-passo-texto > small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); overflow-wrap: anywhere; }
+.alt-losangos { display: flex; flex-wrap: wrap; gap: 6px; padding-block: 3px 0; }
+.alt-losangos > i { inline-size: 9px; block-size: 9px; box-sizing: border-box; border: 1.5px solid color-mix(in srgb, var(--mat-latao) 70%, transparent); transform: rotate(45deg); }
+.alt-losangos > i[data-marco='feito'] { background: var(--alt-cor); border-color: var(--alt-cor); }
+.alt-losangos > i[data-marco='atual'] { border-color: var(--alt-cor); }
+.alt-passo:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; border-radius: 12px; }
+
+/* Constância: um fio e uma conta por ciclo. */
+.alt-contas { position: relative; display: flex; align-items: center; justify-content: flex-start; gap: 22px; margin: 6px 4px 2px; padding: 0; list-style: none; }
+.alt-contas::before { content: ''; position: absolute; inset-inline: 0; max-inline-size: 100%; inset-block-start: 50%; block-size: 1px; background: var(--mat-latao); opacity: .5; }
+.alt-contas > li { position: relative; display: grid; place-items: center; min-inline-size: 18px; min-block-size: 24px; color: var(--alt-cor); }
+.alt-contas > li > i { inline-size: 11px; block-size: 11px; box-sizing: border-box; border: 1.5px solid var(--alt-cor); background: rgb(var(--el-canvas)); transform: rotate(45deg); }
+.alt-contas > li[data-feito] > i { background: var(--alt-cor); }
+.alt-contas-mais { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); background: var(--ds-surface-raised); padding-inline: 4px; }
+.alt-constancia-nota { margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  .alt-nicho, .alt-painel { transition: none; animation: none; }
+}
+
+/* O cartão do primeiro ritual dentro da mesa: Cinzel no título e a tinta do elemento lavando o fundo. */
+.alt-mesa .pr-cartao { background: radial-gradient(ellipse 110% 70% at 50% 0, color-mix(in srgb, var(--pr-cor, var(--mat-latao)) 14%, transparent), transparent 80%), rgb(var(--el-canvas) / .5); }
+.alt-mesa .pr-cabeca h3 { font-family: var(--ds-font-heading); letter-spacing: .03em; }

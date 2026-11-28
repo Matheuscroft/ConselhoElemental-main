@@ -25,6 +25,8 @@ import './elemental-preview.css';
 import '@/components/elemento/elemento-uau.css';
 import { AURA_SEM_SIGNO, Constelacao, ElementSigil } from '@/components/sanctuary/Constelacao';
 import '@/components/sanctuary/constelacao.css';
+import '@/components/sanctuary/altar.css';
+import { FioDaConstancia } from '@/components/sanctuary/FioDaConstancia';
 
 /**
  * The whole entrance plays once per time the app is opened. Coming back to the
@@ -82,18 +84,22 @@ function SanctuaryComposition() {
         </div>
       </section>
       <div className="ep-altar">
-        <div className="ep-altar-luz" aria-hidden="true" />
-        <section className="ep-next ds-altar ep-vidro" data-luz aria-labelledby="ep-next-heading">
-          <div className="ds-secao ep-next-heading"><h2 id="ep-next-heading">Seu próximo passo</h2><Link className="ds-botao ep-mola" data-tipo={temPendentes || comCartao ? 'secundario' : 'primario'} to="/invocar"><ArcaneIcon name="criar" size={18} />Criar ritual</Link></div>
+        <hr className="ds-filete alt-filete-topo" aria-hidden="true" />
+        <section className="ep-next ds-pane ep-painel alt-mesa" data-luz aria-labelledby="ep-next-heading">
+          <div className="ds-secao ep-next-heading"><h2 id="ep-next-heading">O altar do dia</h2><Link className="ds-botao ep-mola" data-tipo={temPendentes || comCartao ? 'secundario' : 'primario'} to="/invocar"><ArcaneIcon name="criar" size={18} />Criar ritual</Link></div>
           {comCartao ? <PrimeiroRitualCartao key={currentAccountId ?? 'local'} estado={primeiro} /> : <>
             <ProximoCapitulo estado={primeiro} />
-            <SanctuaryRituals key={currentAccountId ?? "local"} />
+            <SanctuaryRituals key={currentAccountId ?? "local"} elementoDoDia={semana} />
           </>}
         </section>
       </div>
-      <div className="ep-painel ep-revela" data-luz><QuestNextSteps /></div>
-      <Link className="ds-linha ep-cycle ep-painel ep-revela" data-luz to="/ciclos"><ArcaneIcon className="ds-linha-sigilo" name="ciclo" size={28} /><div><h3>O poder da constância</h3><p className="ds-nota">Encontre seus hábitos e sequências em Ciclos.</p></div><ArcaneIcon className="ds-linha-chevron" name="seta" size={16} /></Link>
-      <Link className="ds-elo ep-all-paths ep-revela" to="/mapa"><ArcaneIcon name="mapa" size={16} />Todos os caminhos</Link>
+      <div className="alt-pe ds-pane ep-painel ep-revela" data-luz>
+        <QuestNextSteps />
+        <hr className="ds-filete alt-filete" aria-hidden="true" />
+        <FioDaConstancia />
+        <hr className="ds-filete alt-filete" aria-hidden="true" />
+        <Link className="ds-elo ep-all-paths" to="/mapa"><ArcaneIcon name="mapa" size={16} />Todos os caminhos</Link>
+      </div>
     </div>
   </>;
 }

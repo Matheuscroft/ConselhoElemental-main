@@ -95,11 +95,6 @@
 .quest-view-switch a[aria-current=page] { color: var(--quest-gold); border-bottom-color: var(--quest-gold); }
 .quest-home { margin-block: var(--ds-ritmo-secao); }
 .quest-home .ds-secao { margin-top: 0; }
-.quest-home-lista { display: grid; }
-.quest-home-copy { display: grid; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
-.quest-home-copy strong { font-weight: 500; line-height: 1.4; font-size: var(--ds-text-body); }
-.quest-home-copy small { color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
-.quest-home-linha .ds-medidor { margin-top: 2px; }
 @media(max-width:600px) {
   .quest-section-heading { align-items: stretch; flex-direction: column; gap: 16px; }
   .quest-section-heading>.quest-primary { align-self: flex-start; }
