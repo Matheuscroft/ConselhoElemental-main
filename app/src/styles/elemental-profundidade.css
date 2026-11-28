@@ -107,3 +107,70 @@ select:not([multiple]):not([data-slot]) {
 [role="alertdialog"] button:not(:disabled) { box-shadow: 0 3px 0 var(--ds-labio-fio), var(--ds-realce-suave); }
 [role="alertdialog"] button:last-of-type:not(:disabled) { box-shadow: 0 4px 0 var(--ds-labio-ouro), var(--ds-realce); }
 [role="alertdialog"] button:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+
+/* ==========================================================================
+   Segunda camada: mais volume e mola. O botão principal ganha um lábio mais fundo, gloss e sombra interna feitos só
+   de sombras (nunca tocam o fundo do botão), uma luz projetada na cor do ouro que respira e, ao soltar, a mola do
+   sistema. Só transform e box-shadow se movem.
+   ========================================================================== */
+:root {
+  --ds-labio-fundo: color-mix(in srgb, rgb(var(--el-gold)) 34%, #000);
+  --ds-gloss-topo: inset 0 1px 0 rgb(255 255 255 / .6), inset 0 14px 14px -10px rgb(255 255 255 / .28), inset 0 -3px 5px rgb(0 0 0 / .16);
+}
+[class].ds-botao[data-tipo="primario"]:not(:disabled),
+[class].elemental-action:not(.elemental-action-secondary):not(:disabled),
+[class].quest-primary:not(.quest-botao3d):not(:disabled),
+[class].cycle-primary:not(:disabled),
+[class].tr-novo,
+[class].cycle-composer footer button[type="submit"]:not(:disabled),
+[data-slot="button"][data-variant="default"]:not(:disabled) {
+  box-shadow: 0 6px 0 var(--ds-labio-fundo), 0 14px 22px -10px color-mix(in srgb, var(--cc-acento, rgb(var(--el-gold))) 55%, transparent), var(--ds-gloss-topo);
+  transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), box-shadow var(--ds-duration-settle) var(--ds-ease-conjure), background-color var(--ds-duration-feedback) var(--ds-ease);
+  animation: ds-respira 3.4s ease-in-out infinite alternate;
+}
+@keyframes ds-respira {
+  from { box-shadow: 0 6px 0 var(--ds-labio-fundo), 0 12px 18px -10px color-mix(in srgb, var(--cc-acento, rgb(var(--el-gold))) 40%, transparent), var(--ds-gloss-topo); }
+  to { box-shadow: 0 6px 0 var(--ds-labio-fundo), 0 18px 28px -8px color-mix(in srgb, var(--cc-acento, rgb(var(--el-gold))) 75%, transparent), var(--ds-gloss-topo); }
+}
+@media (hover: hover) {
+  [class].ds-botao[data-tipo="primario"]:hover:not(:disabled),
+  [class].cycle-primary:hover:not(:disabled),
+  [class].quest-primary:not(.quest-botao3d):hover:not(:disabled),
+  [class].cycle-composer footer button[type="submit"]:hover:not(:disabled) { transform: translateY(-2px); }
+}
+[class].ds-botao[data-tipo="primario"]:active:not(:disabled),
+[class].elemental-action:not(.elemental-action-secondary):active:not(:disabled),
+[class].quest-primary:not(.quest-botao3d):active:not(:disabled),
+[class].cycle-primary:active:not(:disabled),
+[class].tr-novo:active,
+[class].cycle-composer footer button[type="submit"]:active:not(:disabled),
+[data-slot="button"][data-variant="default"]:active:not(:disabled) {
+  transform: translateY(6px) scale(.985);
+  box-shadow: 0 0 0 var(--ds-labio-fundo), 0 3px 8px -3px color-mix(in srgb, var(--cc-acento, rgb(var(--el-gold))) 50%, transparent), inset 0 2px 6px rgb(0 0 0 / .22);
+  transition-duration: var(--ds-duration-press);
+  animation: none;
+}
+
+/* secundário: lábio de 4px com sombra interna de topo; afunda e volta com mola */
+[class].ds-botao[data-tipo="secundario"]:not(:disabled),
+[class].elemental-action-secondary:not(:disabled),
+[class].quest-secondary:not(:disabled),
+[class].cycle-composer footer button[type="button"]:not(:disabled),
+[data-slot="button"][data-variant="outline"]:not(:disabled) {
+  box-shadow: 0 4px 0 var(--ds-labio-fio), 0 10px 16px -10px rgb(0 0 0 / .6), inset 0 1px 0 rgb(255 255 255 / .16), inset 0 10px 12px -10px rgb(255 255 255 / .1);
+  transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), box-shadow var(--ds-duration-settle) var(--ds-ease-conjure), background-color var(--ds-duration-feedback) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease);
+}
+[class].ds-botao[data-tipo="secundario"]:active:not(:disabled),
+[class].elemental-action-secondary:active:not(:disabled),
+[class].quest-secondary:active:not(:disabled),
+[class].cycle-composer footer button[type="button"]:active:not(:disabled),
+[data-slot="button"][data-variant="outline"]:active:not(:disabled) {
+  transform: translateY(4px) scale(.985); box-shadow: 0 0 0 var(--ds-labio-fio), inset 0 2px 6px rgb(0 0 0 / .25); transition-duration: var(--ds-duration-press);
+}
+/* botões de alternar: o escolhido tem volume e brilho */
+[class].ds-botao[aria-pressed="true"]:not(:disabled) { box-shadow: 0 4px 0 color-mix(in srgb, currentColor 34%, #000), 0 12px 18px -10px color-mix(in srgb, currentColor 55%, transparent), inset 0 1px 0 rgb(255 255 255 / .2), inset 0 10px 12px -10px rgb(255 255 255 / .14); }
+
+@media (prefers-reduced-motion: reduce) {
+  [class].ds-botao[data-tipo="primario"], [class].elemental-action, [class].quest-primary, [class].cycle-primary, [class].tr-novo,
+  [class].cycle-composer footer button[type="submit"], [data-slot="button"][data-variant="default"] { animation: none; }
+}

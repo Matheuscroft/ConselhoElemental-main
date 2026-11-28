@@ -608,11 +608,13 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
     <button type="button" disabled={cannotAct} onClick={()=>connectJourney()}>{spinner}Abrir o app</button>
     {feedback('Não deu para abrir agora. Seu progresso continua guardado.')}
     {error && <a className="restore-workspace-secondary account-outline-link" href="/?progresso=local">Continuar só neste aparelho</a>}
+    {error && <a className="account-text-link" href="/?progresso=reparar">Não abre de jeito nenhum? Reparar este aparelho</a>}
   </> });
   const stepMetade = () => resolution ? { title: 'Terminar o que ficou pela metade', lead: 'Uma escolha de progresso foi interrompida. Seu progresso está protegido.', body: <>
     {closedTabs}
     {panelInStep && panel}
     {feedback('Não deu para terminar agora. Seu progresso continua protegido.')}
+    <a className="account-text-link" href="/?progresso=reparar">Continua travado? Reparar este aparelho</a>
   </> } : { title: 'Terminar o que ficou pela metade', lead: 'Uma gravação na conta foi interrompida. Seu progresso está protegido.', body: <>
     <button type="button" disabled={cannotAct} onClick={()=>connectJourney()}>{spinner}Verificar e terminar</button>
     {failure('Não deu para terminar agora. Seu progresso continua protegido.')}
@@ -621,6 +623,7 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
       <button type="button" className="restore-workspace-secondary" disabled={cannotAct||!pendingRetryConsent} onClick={completePendingJourney}>Gravar de novo</button>
     </>}
     {statusLine}
+    <a className="account-text-link" href="/?progresso=reparar">Continua travado? Reparar este aparelho</a>
   </> };
   const stepAjuste = () => ({ title: blockKind === 'progress' ? 'Alguns dados deste aparelho precisam de ajuste' : blockKind === 'restore' ? 'Uma importação ficou pela metade' : 'Reconectar este aparelho', lead: 'Nada do seu progresso é apagado.', body: blockKind === 'progress' ? <>
     {progressRepair ? <>
@@ -774,6 +777,6 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
     </section>
     {!view && <><p role="status" aria-live="polite">{busy?'Aguarde, não feche esta página…':message}</p>{error&&<p role="alert" className="restore-workspace-error">{error}</p>}</>}
   </main></div>
-    <footer className="entry-footer"><a href="/privacidade.html">Privacidade</a></footer>
+    <footer className="entry-footer"><a href="/privacidade.html">Privacidade</a><span aria-hidden="true"> · </span><a href="/?progresso=reparar">Reparar este aparelho</a></footer>
   </div>;
 }

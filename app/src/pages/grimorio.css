@@ -7,7 +7,7 @@
 .grimoire-workspace :is(h1, h2, h3) { font-family: Cinzel, Georgia, serif; font-weight: 500; }
 .grimoire-workspace :is(a, button, summary, input, select):focus-visible,
 .grimoire-dialog :is(a, button, input):focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 4px; }
-.grimoire-workspace :is(section, h2)[id] { scroll-margin-top: 100px; }
+.grimoire-workspace :is(section, h2)[id] { scroll-margin-top: 136px; }
 .grimoire-workspace .ds-nota { margin-top: -8px; margin-bottom: var(--ds-ritmo-cabeca); }
 /* The sheet is the screen's one real pane of glass: the system's own .ds-glass-float on the markup, so this file declares no blur. It only dresses the glass (clearer fill, specular edge, grain; see the UAU block below). */
 .grimoire-workspace .grimoire-sheet {
@@ -24,9 +24,9 @@
 .grimoire-identity { position: relative; z-index: 1; padding-right: 96px; min-height: 205px; }
 .grimoire-rank { display: flex; align-items: center; gap: 7px; color: rgb(var(--el-gold)); font-size: var(--ds-text-micro); line-height: 1.6; }
 .grimoire-identity h2 { margin-top: 10px; font-size: var(--ds-fluid-display-cq); line-height: 1.25; overflow-wrap: anywhere; }
-.grimoire-profile-actions { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 8px; margin-left: -12px; }
-.grimoire-profile-actions .ds-botao { min-height: 44px; font-weight: 500; }
-.grimoire-streak { margin: 8px 0 20px; }
+.grimoire-profile-actions { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 2px 0 18px; }
+.grimoire-profile-actions .ds-botao { min-height: 44px; justify-content: center; gap: 6px; padding-inline: 8px; font-size: clamp(.8rem, 3.6vw, .875rem); font-weight: 500; white-space: nowrap; border: 1px solid rgb(var(--el-gold) / .28); border-radius: var(--ds-raio-controle); background: rgb(var(--el-canvas) / .35); }
+.grimoire-streak { display: grid; gap: 2px; margin: 10px 0 0; }
 .grimoire-streak > span:first-child { color: var(--elem-acento); }
 .grimoire-portrait { position: absolute; z-index: 0; pointer-events: none; top: 24px; right: 7px; width: 106px; height: 205px; display: flex; align-items: center; justify-content: center; color: rgb(var(--el-gold)); }
 .grimoire-portrait > img { position: relative; width: 100%; height: 100%; object-fit: contain; object-position: center; filter: drop-shadow(0 0 22px color-mix(in srgb, var(--semana-aura) 34%, transparent)); }
@@ -105,6 +105,7 @@
   .grimoire-portrait > img { width: 100%; height: 360px; }
   .grimoire-portrait-seal { bottom: 12px; }
   .grimoire-identity { grid-column: 2; padding-right: 0; min-height: 0; }
+  .grimoire-profile-actions { grid-column: 2; }
   .grimoire-resources { grid-column: 2; padding: 20px; }
   .grimoire-sheet-footer { grid-column: 1 / -1; border-top: 1px solid var(--grimoire-line); padding-top: 10px; }
   .grimoire-history-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 12px 20px; }
@@ -365,7 +366,7 @@
 .gr-cena[data-entrada="plena"] .gr-luz { animation: gr-aparecer var(--ds-duration-conjure) var(--ds-ease) backwards; }
 .gr-cena[data-entrada="plena"] .gr-cabecalho > * { animation: gr-subir var(--ds-duration-settle) var(--ds-ease) var(--ds-duration-reveal) backwards; }
 .gr-cena[data-entrada="plena"] .gr-cabecalho > :nth-child(2) { animation-delay: calc(var(--ds-duration-reveal) + var(--ds-stagger) * 2); }
-.gr-cena[data-entrada="plena"] > .ds-abas { animation: gr-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 4) backwards; }
+.gr-cena[data-entrada="plena"] > .gr-abas { animation: gr-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 4) backwards; }
 .gr-cena[data-entrada="plena"] .grimoire-sheet { animation: gr-chegar var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 4) backwards; }
 .gr-cena[data-entrada="plena"] .grimoire-portrait-ring { animation: gr-anel-chegar var(--ds-duration-conjure) var(--ds-ease-conjure) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 6) backwards; }
 .gr-cena[data-entrada="plena"] .grimoire-portrait > img { animation: gr-subir var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 8) backwards, gr-respirar calc(var(--ds-duration-conjure) * 7) ease-in-out calc(var(--ds-duration-conjure) * 2) infinite alternate; }
@@ -394,10 +395,39 @@
   .gr-anel-cometa, .gr-fio { display: none; }
 }
 
-/* The section tabs stay under the top bar while the page is read, and light the section being read. */
-.gr-cena .ds-abas {
-  position: sticky; z-index: 20; inset-block-start: calc(52px + env(safe-area-inset-top));
-  margin-inline: -16px; padding-inline: 16px; background: rgb(var(--el-canvas) / .94);
+/* The section selector: the same glass pill as Treinos, with the lit mark that slides to the section being read. Sticky under the top bar. */
+.gr-abas {
+  --aba-i: 0;
+  position: sticky; z-index: 20; inset-block-start: calc(56px + env(safe-area-inset-top));
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%; margin: 0 0 var(--ds-ritmo-secao); padding: 4px;
+  border-radius: var(--ds-raio-runa);
+  background-color: rgb(var(--el-canvas) / 88%);
 }
-.gr-cena .ds-abas > a { transition: color var(--ds-duration-feedback) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease); }
-@media (min-width: 768px) { .gr-cena .ds-abas { inset-block-start: 0; margin-inline: 0; padding-inline: 0; } }
+.gr-abas[data-ativa="1"] { --aba-i: 1; }
+.gr-abas[data-ativa="2"] { --aba-i: 2; }
+.gr-abas[data-ativa="3"] { --aba-i: 3; }
+.gr-abas-indicador {
+  position: absolute; z-index: 0; inset-block: 4px; inset-inline-start: 4px; width: calc((100% - 8px) / 4);
+  border: 1px solid color-mix(in srgb, var(--semana-acento) 45%, transparent);
+  border-radius: var(--ds-raio-controle);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--semana-acento) 24%, transparent), color-mix(in srgb, var(--semana-acento) 10%, transparent));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%), 0 6px 18px color-mix(in srgb, var(--semana-acento) 18%, transparent);
+  transform: translateX(calc(var(--aba-i, 0) * 100%));
+  transition: transform var(--ds-duration-settle) var(--ds-ease-conjure);
+  pointer-events: none;
+}
+.gr-abas > a {
+  position: relative; z-index: 1; display: grid; justify-items: center; align-content: center; gap: 3px;
+  min-height: 58px; padding: 6px 2px; border-radius: var(--ds-raio-controle);
+  color: rgb(var(--el-muted)); font-family: var(--ds-font-body); font-size: clamp(.72rem, 3.2vw, .8125rem); font-weight: 500; line-height: 1.2; white-space: nowrap; text-decoration: none;
+  transition: color var(--ds-duration-feedback) var(--ds-ease), transform var(--ds-duration-settle) var(--ds-ease-conjure);
+}
+.gr-abas > a > svg { transition: color var(--ds-duration-feedback) var(--ds-ease), transform var(--ds-duration-settle) var(--ds-ease-conjure), filter var(--ds-duration-feedback) var(--ds-ease); }
+.gr-abas > a[aria-current] { color: rgb(var(--el-text)); }
+.gr-abas > a[aria-current] > svg { color: var(--semana-acento); transform: translateY(-1px) scale(1.08); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--semana-acento) 55%, transparent)); }
+.gr-abas > a:active { transform: scale(.96); transition-duration: var(--ds-duration-press); }
+.gr-abas > a:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: -2px; }
+@media (hover: hover) { .gr-abas > a:hover { color: rgb(var(--el-text)); } }
+@media (min-width: 768px) { .gr-abas { inset-block-start: 0; } }
+@media (prefers-reduced-motion: reduce) { .gr-abas-indicador { transition: none; } }

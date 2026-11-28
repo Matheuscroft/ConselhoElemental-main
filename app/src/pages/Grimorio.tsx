@@ -24,7 +24,7 @@ import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Responsi
 import './grimorio.css';
 import { hpDoDia } from '@/lib/recursos/vitalidade';
 
-const SECOES = [["grimoire-character", "Personagem"], ["grimoire-elements", "Elementos"], ["grimoire-history", "Histórico"], ["grimoire-backup", "Cópia de segurança"]] as const;
+const SECOES = [["grimoire-character", "Personagem", "Personagem", "corpo"], ["grimoire-elements", "Elementos", "Elementos", "estacoes"], ["grimoire-history", "Histórico", "Histórico", "historico"], ["grimoire-backup", "Cópia", "Cópia de segurança", "arquivo"]] as const;
 const format = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 
 export function Grimorio() {
@@ -34,10 +34,6 @@ export function Grimorio() {
 
 function GrimorioContent() {
   const secaoAtiva = useSecaoAtiva(SECOES.map(([id]) => id));
-  // The active tab is brought into view in its own bar: with four tabs on a phone the last one hides at the edge.
-  useEffect(() => {
-    document.querySelector<HTMLElement>('.gr-cena .ds-abas > a[aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
-  }, [secaoAtiva]);
   useGrimoireAnchor();
   const { entrada, acesa } = useEntradaGrimorio();
   const reduzido = useMotionPreference();
@@ -98,7 +94,7 @@ function GrimorioContent() {
   return <AppLayout>
     <CenaGrimorio entrada={entrada}>
       <header className="ds-cabecalho gr-cabecalho"><h1>Meu Grimório</h1><p>Seu personagem. Cada conquista, uma nova página.</p></header>
-      <nav className="ds-abas" aria-label="Seções do Grimório">{SECOES.map(([id, rotulo]) => <a key={id} href={`#${id}`} aria-current={secaoAtiva === id ? 'location' : undefined}>{rotulo}</a>)}</nav>
+      <nav className="gr-abas ds-glass-float" aria-label="Seções do Grimório" data-ativa={Math.max(0, SECOES.findIndex(([id]) => id === secaoAtiva))}><span className="gr-abas-indicador" aria-hidden="true" />{SECOES.map(([id, rotulo, nome, icone]) => <a key={id} href={`#${id}`} aria-label={nome} aria-current={secaoAtiva === id ? 'location' : undefined}><ArcaneIcon name={icone} size={20} /><span>{rotulo}</span></a>)}</nav>
 
       <section id="grimoire-character" tabIndex={-1} className="grimoire-sheet ds-glass-float" data-luz="" aria-labelledby="grimoire-character-name">
         <div className="grimoire-portrait" aria-hidden="true">
@@ -109,9 +105,9 @@ function GrimorioContent() {
         <div className="grimoire-identity">
           <p className="grimoire-rank ds-meta"><ArcaneIcon name="conquista" size={18} /><span>{levelProgress.title}</span><span>Nível {levelProgress.level}</span></p>
           <h2 id="grimoire-character-name">{user.name}</h2>
-          <div className="grimoire-profile-actions"><button ref={nameTrigger} className="ds-botao" data-tipo="fantasma" type="button" onClick={() => { setNewName(user.name); setEditName(true); }}><ArcaneIcon name="editar" size={16} />Editar nome</button><button ref={avatarTrigger} className="ds-botao" data-tipo="fantasma" type="button" onClick={() => setShowAvatarDialog(true)}><ArcaneIcon name="santuario" size={16} />Ícone do perfil</button></div>
           <div className="grimoire-streak ds-meta" data-element="fogo"><span><ArcaneIcon name="ofensiva" size={17} />{user.streak} {user.streak === 1 ? 'dia seguido' : 'dias seguidos'}</span><span>Recorde: {user.longestStreak} {user.longestStreak === 1 ? 'dia' : 'dias'}</span></div>
         </div>
+        <div className="grimoire-profile-actions"><button ref={nameTrigger} className="ds-botao" data-tipo="secundario" type="button" onClick={() => { setNewName(user.name); setEditName(true); }}><ArcaneIcon name="editar" size={16} />Editar nome</button><button ref={avatarTrigger} className="ds-botao" data-tipo="secundario" type="button" onClick={() => setShowAvatarDialog(true)}><ArcaneIcon name="santuario" size={16} />Ícone do perfil</button></div>
         <div className="grimoire-resources ds-pane">
           <div className="grimoire-resource-grid">
             <ResourceMeter label="Vitalidade · HP" value={hp} maximum={100} color={ACENTO.terra} icon={<ArcaneIcon name="vida" size={18} />} chegou={acesa} ordem={0} />

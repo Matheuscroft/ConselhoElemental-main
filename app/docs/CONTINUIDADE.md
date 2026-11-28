@@ -1,3 +1,63 @@
+## Causa provável do reset de 23/11 e correção: criar o primeiro perfil não descarta mais o progresso (23/11/2026)
+
+Causa (reproduzida por teste, `tests/backup/new-profile-keeps-progress.test.mjs`): `createAccount(nome, false)` (botão "Criar e ativar perfil" da barra superior, `TopBar.tsx`) numa conta **sem perfil** com progresso guardava o perfil ativo só `if (currentProfile)`. Sem perfil ativo, o progresso fica apenas nas listas de nível superior, e o perfil vazio as **sobrescrevia sem guardar nada**. A sincronização seguinte enviou o núcleo vazio à conta (duas gravações em 23/11 às 03:15 e 03:19), e o servidor guarda só a última revisão. Bate com a conta de Fábio: `currentAccountId` apontando para o perfil novo e o núcleo vazio.
+
+Correção (só cliente, `src/stores/appStore.ts`): nesse caso o progresso anterior vira um perfil próprio ("Perfil anterior" ou o nome do personagem), alcançável pelo menu de perfis. Quem não tem progresso ou já tem perfil ativo não muda de comportamento. Nenhuma regra de pontuação, de dados ou de formato do arquivo foi alterada.
+
+Ainda **não** feito, fora do escopo do cliente e dependente do Matheus e do dono do produto: (1) histórico das últimas N revisões no servidor, em vez de só a última; (2) trava no `commit_account` contra uma gravação que esvazia o núcleo de uma conta que tinha dados; (3) backup (o plano gratuito do Supabase não tem). Também **não** verificado: iPhone real e a criação de perfil na interface.
+
+## Reparar este aparelho: `/?progresso=reparar` (23/11/2026)
+
+Motivo: em 23/11 a conta de Fábio teve o núcleo esvaziado por duas gravações (03:15 e 03:19) depois de criar um perfil, e o Safari e o Chrome ficaram presos em "O progresso online mudou ou não corresponde ao vínculo salvo", sem saída (a comparação por arquivos falhava no iPhone com "Este arquivo não corresponde à versão conferida", e "Continuar só neste aparelho" voltava à mesma tela). A conta foi restaurada pelo fluxo oficial com o save de 14/11; a causa do reset **não** foi confirmada.
+
+Mudança (só cliente, sem tocar em conta, banco, pontuação ou contratos): nova rota `/?progresso=reparar` (`src/mount-device-repair.ts`, lógica em `src/lib/backup/device-repair.ts`). Duas ações: baixar uma cópia bruta de tudo o que este navegador guarda (sem interpretar nada, inclui vínculo e pendências) e limpar `localStorage`, `sessionStorage` e os bancos IndexedDB **deste navegador**, indo para `/auth`. Depois do login, um aparelho sem progresso recebe o da conta sozinho (`connectJourney` → `receiveReviewedAccountProgress`, sem arquivos). Também há um link para a rota na tela "Este aparelho já está ligado à sua conta" quando ela mostra erro. Testes: `tests/backup/device-repair.test.mjs`.
+
+Não verificado: iPhone real (Safari/PWA) e o comportamento do login e do "trazer" no aparelho limpo; a causa do reset; recuperação da semana de 14 a 21/11 (o plano gratuito do Supabase não tem backup).
+
+## Intro 3D "O Grimório": cerimônia completa e integrada ao primeiro acesso, commitada localmente, aguardando o ok do Fábio no P3 (22/11/2026)
+
+Ponto de retomada: worktree `.claude/worktrees/conselho-elemental-intro-3d-bbe8ba`, branch `claude/intro-grimorio` (base `d096dc6`), **sem push**. Registro vivo: `/Users/fabioandre/Pictures/PRINT/intro-refs/PROGRESSO-INTRO.md`.
+
+Integração (etapa 5): `PrimeiroAcesso` carrega o `GrimorioCena` sob demanda no lugar do `DespertarCena` (mesmo fallback "Abrindo o santuário…", mesmos destinos: concluir → `avancar(true)`, pular → `avancar(false)`, e o pai continua gravando `ce:inicio:despertar-visto`); `DespertarRota` (`/despertar`) usa o Grimório e volta ao Santuário nos dois casos. Novo `AberturaSegura`: se o próprio shell falhar ao carregar, segue como se tivesse pulado. O `DespertarCena` antigo e os testes dele continuam no repositório, sem uso, para rollback; removê-los depois da aprovação.
+
+A cerimônia nos níveis A (WebGPU) e B (WebGL2): abrir o fecho; lenda; Água (seguir o sulco com a gota); Terra (segurar a pedra); Fogo (riscar o fio de luz); Ar (puxar a ponta da página); Conselho (anel de ouro, luz desce ao fecho, cavidades acendem; Dmaj9); final com Começar. Cada gesto tem alternativa de toque e botão acessível que segue o alvo. Nível C (reduzir movimento, aparelho lento, falha de GPU): imagens estáticas da própria cena (fechado, aberto, final com o Selo completo) e avanço por toque. Correção importante desta passada: cada montagem do 3D cria o próprio canvas (no WebGL2, duas montagens dividindo um canvas derrubavam o contexto e caíam para o C).
+
+Verificado no Chrome do Mac em 390 × 844: primeiro acesso real (`/?progresso=inicio`) abre o Grimório; Pular grava a marca, desmonta a cena e mostra "Pergunta 1 de 4"; reduzir movimento leva ao C até o Começar; nível B a 60 qps; vídeo da cerimônia com som em `intro-refs/blender/capturas/P2/cerimonia-P2-com-som.mp4`. `verify:release` e build verdes (registro no PROGRESSO).
+
+Retornos do Fábio no iPhone (22–23/11), commitados: botão "Continuar" legível e fundo do Grimório nas perguntas 1–4 (`da5dea0`); legendas revistas (lenda por linha, rodapé ordenado, legendas de som, frase final assinada) (`3060f05`); vazamento de brilho acima de "Bem-vindo" (`48e7ec4`); altar de pedra novo (`76bc62c`); trilha composta original no lugar do pad (`d521903`: laço de 32 s em Ré, uma haste por elemento em fase, resolução no Selo; 884 KB em `public/intro/som`, baixados depois do primeiro toque; medido −18,7 LUFS com a cama cheia, pico −3,1 dBFS no render offline). Depois, a pedido dele, trilha épica v2 tocada com amostras orquestrais do VSCO 2 Community Edition (CC0), tema nas trompas, música mais alta frente aos efeitos e corte depois do limitador (o compressor do Web Audio somava ganho de compensação) (`11ecca3`). Rodada 4 (`c1a54d9`, `7c9eee1`): o dedo aplicado dentro do laço de render, ritmo medido (60 uniforme, 120 só se sustentar, escala adaptativa antes do C, 30 Hz do baixo consumo não cai), shaders aquecidos sob o pôster, e a transição "entrar na história" (mergulho no Selo, véu fora do React, `onComplete` uma vez no pico); Laboratório com medidor e opções. Medido só no Chrome do Mac a 60 Hz.
+
+Não verificado: iPhone (Safari/WebKit, PWA), dedo real (gestos exercidos com eventos de ponteiro sintéticos), som ouvido por pessoa (só medido), latência de áudio no aparelho, temperatura e bateria, 4G real.
+
+**Parar aqui:** push e publicação na main exigem aprovação expressa do Fábio (P3).
+
+## Intro 3D "O Grimório": lookdev do livro e checkpoint P1, commitados localmente (22/11/2026)
+
+Ponto de retomada: worktree `.claude/worktrees/conselho-elemental-intro-3d-bbe8ba`, branch `claude/intro-grimorio` (base `d096dc6`), **sem push**. Commits `d726392` a `fa23ae8`. Ler primeiro `/Users/fabioandre/Pictures/PRINT/intro-refs/PROGRESSO-INTRO.md`. Autonomia total (adendo §9): P0 e P1 viraram checkpoints sem parada; P3 (integração e publicação) continua exigindo aprovação expressa do Fábio.
+
+O que existe no app (nada ligado ao fluxo de entrada ainda; `PrimeiroAcesso` e `DespertarRota` seguem com o `DespertarCena` atual):
+- `src/lib/intro/`: máquina da cerimônia, regras dos quatro gestos com alternativa de toque, níveis A/B/C com monitor de quadros, textos da lenda e da tela final, motor de som Web Audio (barramento de cues, limitador, render offline). 13 testes em `tests/intro/`.
+- `src/components/intro/GrimorioCena.tsx`: mesmo contrato do `DespertarCena` (`at`, `cityId`, `onSkip`, `onComplete({ soundEnabled })`), 3D sob demanda (`cena/`: WebGPU + TSL, WebGL2 como B), estático como C com o livro fechado antes da abertura e aberto depois. Pular sempre visível; alvo acessível de 56 px sobre o fecho.
+- `public/intro/`: livro e cenário em GLB (meshopt), texturas cozidas no Blender em WebP, pôsteres estáticos; 2,52 MB no total.
+- Laboratório, aba Grimório: ensaio com escolha de nível e diagnóstico ao vivo (nível escolhido à mão não cai para o estático).
+
+Lookdev do livro (pedido do Fábio, nota mínima 8): couro, latão, papel, relevo e luz de borda com nota 8. Checkpoint P1: vídeo com som em `intro-refs/blender/capturas/P1/abertura-P1-com-som.mp4`, scorecard em `SCORECARD-P1.md` (profundidade 6,5, partículas 7, composição e movimento 7,5: continuam nas etapas dos gestos).
+
+Medições: `verify:release` verde (1205 testes) em 22/11; build ok; pacote de entrada inalterado; código da cena ≈ 411 KB gzip no 1º acesso (teto ~400: addons importam `three`); ≈ 58,9 mil triângulos; 55 chamadas de desenho (o livro não chega a ≤ 8, desvio registrado); 60 qps no M1. Som: cama −18,1 LUFS, pico −5,2 dBFS.
+
+Não verificado: iPhone real (PWA), som ouvido por pessoa (só medido), latência de áudio no aparelho, temperatura e bateria, 4G real, nível B depois da passada de luz.
+
+## Intro 3D "O Grimório": etapa 0 entregue, portão P0 aguardando Fábio (22/11/2026)
+
+Ponto de retomada: worktree `.claude/worktrees/conselho-elemental-intro-3d-bbe8ba`, branch `claude/intro-grimorio` criada de `origin/main` (`d096dc6`), sem push. O registro vivo da obra fica fora do repositório: `/Users/fabioandre/Pictures/PRINT/intro-refs/PROGRESSO-INTRO.md` (ler primeiro ao retomar). Nenhum código do app foi alterado nesta etapa; só este registro.
+
+Entregue na etapa 0 (tudo em `intro-refs/`, fora do repositório): direção de arte da cena (`blender/00-direcao-de-arte-da-cena.md`), estudo do Selo do Conselho com três variantes (`blender/selo/`), previs no Blender com câmera, tempo e ritmo da sequência inteira (`blender/grimorio.blend`, marco `grimorio_v01_previs.blend`, script `blender/scripts/previs_anim.py`), dez quadros-chave, comparação lado a lado com os keyframes K1a/K2/K3, animatic sem som, prancha `blender/P0-prancha.html`, brief de som e cue sheet (`audio/`).
+
+Ativos externos: só Poly Haven (CC0), ligado por Fábio em 22/11. Rock 01 no plinto e nas rochas, Brown Leather como grão do couro e Qwantani Moon Noon Pure Sky só como iluminação no Blender. Registro e pesos em `intro-refs/blender/ASSETS-LICENCAS.md`: ≈ 0,11–0,25 MB no app (WebP medido), dentro do teto de 4 MB. Motor medido: WebGPU + TSL com compute e bloom ≈ 248 KB gzip contra ≈ 133 KB do WebGL (núcleo compartilhado). Decisão: `WebGPURenderer`, com o backend WebGL2 dele como nível B.
+
+Propostas aguardando aprovação no P0: Selo variante B (divisórias curvas de 16°); fecho de ouro articulado com cabeça-Selo como único alvo de abrir e pagamento final no fecho; Ar levanta e assenta a ponta da página (sem virar); câmera de gesto próxima; lenda revelada por orações (a Cinzel só tem capitulares); acorde Dmaj9.
+
+Não verificado: nada roda no web ainda (peso, quadros por segundo e alvos de toque são estimativas); tempos de gesto simulados; previs sem som; nenhum teste em iPhone. Recursos pendentes: Higgsfield com 8,5 créditos no plano free (licença comercial não confirmada); `toktx` (KTX2) e `numpy` não instalados.
+
 ## Passada UAU: lotes publicados na main de 16 a 17/11/2026 (4587076 a 6dd6146)
 
 Registro só documental, escrito em 17/11/2026 a partir de `git log`, `git show --stat` dos commits e `PESQUISA-UAU.md`. Não alterou código, testes, versão nem manifests; nada foi commitado por ele. Os commits abaixo estão na `main` (HEAD `6dd6146`). A publicação do `2db5167` (Santuário) e as passadas intermediárias de outras telas (`540cb9c` a `a3552db`, entre `118a048` e `4587076`) aparecem no log, mas não foram detalhadas aqui. Evidência de testes (`verify:release`, build) e de CI/Vercel destes lotes não foi reexecutada nem conferida neste registro. Aceite pendente do orquestrador.
