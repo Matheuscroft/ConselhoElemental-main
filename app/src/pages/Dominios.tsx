@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Plus, Search, X } from 'lucide-react';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { DomainCatalogue } from '@/components/domains/DomainCatalogue';
 import { DomainSectionJump } from '@/components/domains/DomainNavigation';
 import { readDomainFilters, domainFilterSearch, type DomainFilters } from '@/components/domains/navigation';
 import { focusDomainSection } from '@/components/domains/navigation';
@@ -15,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { CenaDominios } from '@/components/dominios/CenaDominios';
+import { LequeDeBrasoes } from '@/components/dominios/LequeDeBrasoes';
 import { ResumoDominios } from '@/components/dominios/ResumoDominios';
 import '@/styles/elemental-design-system.css';
 import '@/components/domains/domains.css';
@@ -127,13 +127,13 @@ function DomainsWorkspace() {
     </section>
     <section className="domains-library" aria-labelledby="domains-areas-heading">
       <div className="domains-section-heading"><h2 id="domains-areas-heading" tabIndex={-1}>{selectedElement ? `Áreas de ${ELEMENTS[selectedElement].name}` : 'Todas as áreas'}</h2><DomainSectionJump target="domains-elements-heading">Trocar elemento</DomainSectionJump></div>
-      <div className="domains-toolbar"><div className="domains-mode" role="group" aria-label="Vínculo das áreas">
+      <div className="domains-toolbar"><div className="dom-filtro" role="group" aria-label="Vínculo das áreas">
         <button type="button" aria-pressed={listMode === 'active'} onClick={() => setListMode('active')}>Vinculadas ({filteredAreas.filter(area => activeAreaSet.has(area.id)).length})</button>
         <button type="button" aria-pressed={listMode === 'inactive'} onClick={() => setListMode('inactive')}>Desvinculadas ({filteredAreas.filter(area => !activeAreaSet.has(area.id)).length})</button>
       </div><div className="domains-search"><Search size={18} aria-hidden="true" /><Input id="domains-area-search" type="search" aria-label="Buscar área por nome ou descrição" placeholder="Buscar área…" value={search} onChange={event => setSearch(event.target.value)} /></div></div>
       {(selectedElement || search || listMode === 'inactive') && <div className="domain-filter-summary" aria-label="Filtros aplicados">{selectedElement && <button type="button" onClick={() => setSelectedElement(null)} aria-label={`Remover filtro ${ELEMENTS[selectedElement].name}`}>{ELEMENTS[selectedElement].name}<X size={14} aria-hidden="true" /></button>}{search && <button type="button" onClick={() => setSearch('')} aria-label="Limpar busca">Busca: {search}<X size={14} aria-hidden="true" /></button>}<button type="button" onClick={() => updateFilters({ element: null, mode: 'active', query: '', expanded: null })}>Limpar filtros</button></div>}
       <p className="domains-result" role="status">{searchedAreas.length} {searchedAreas.length === 1 ? 'área encontrada' : 'áreas encontradas'}</p>
-      <DomainCatalogue areas={searchedAreas} scores={areaScores} activeAreas={activeAreaSet} selectedElement={selectedElement} expanded={filters.expanded} searching={!!search.trim()} returnSearch={domainFilterSearch(filters)} onExpand={expanded => updateFilters({ expanded })} onToggle={toggleAreaLink} />
+      <LequeDeBrasoes areas={searchedAreas} scores={areaScores} activeAreas={activeAreaSet} selectedElement={selectedElement} expanded={filters.expanded} searching={!!search.trim()} returnSearch={domainFilterSearch(filters)} onExpand={expanded => updateFilters({ expanded })} onToggle={toggleAreaLink} />
       {searchedAreas.length === 0 && <DomainEmpty title={search ? 'Nenhuma área encontrada' : listMode === 'active' ? 'Nenhuma área vinculada neste elemento' : 'Todas as áreas deste elemento estão vinculadas'}><p>{search ? 'Tente outra palavra ou limpe a busca.' : 'Alterne o vínculo ou explore outro elemento.'}</p><button type="button" className="elemental-action elemental-action-secondary" onClick={() => { if (search) setSearch(''); else setListMode(listMode === 'active' ? 'inactive' : 'active'); }}>{search ? 'Limpar busca' : listMode === 'active' ? 'Ver desvinculadas' : 'Ver vinculadas'}</button></DomainEmpty>}
     </section>
     <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}><DialogContent onCloseAutoFocus={event => { event.preventDefault(); createButtonRef.current?.focus(); }} className="elemental-system domain-dialog" aria-labelledby="domain-create-title" aria-describedby="domain-create-description"><DialogHeader><DialogTitle id="domain-create-title">Uma nova área para sua vida</DialogTitle><DialogDescription id="domain-create-description">Dê um nome e escolha o elemento. Sua nova área será vinculada automaticamente.</DialogDescription></DialogHeader>
