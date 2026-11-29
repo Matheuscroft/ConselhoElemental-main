@@ -293,7 +293,7 @@
 .gr-grafico-cabeca strong > span { font-family: var(--ds-font-body); font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 .gr-grafico-cabeca p { font-size: var(--ds-text-micro); line-height: 1.4; text-align: right; color: rgb(var(--el-muted)); }
 .gr-grafico-area { position: relative; min-height: 44px; touch-action: pan-y; cursor: crosshair; }
-.gr-grafico-area > svg { display: block; width: 100%; height: auto; aspect-ratio: 300 / 88; overflow: visible; }
+.gr-grafico-area > svg { display: block; width: calc(100% - 12px); margin-inline: 6px; height: auto; aspect-ratio: 300 / 88; overflow: visible; }
 .gr-grafico-base { stroke: rgb(var(--el-muted) / .24); stroke-width: 1; stroke-dasharray: 3 5; }
 .gr-grafico-topo { stop-color: var(--semana-acento); stop-opacity: .34; }
 .gr-grafico-fundo { stop-color: var(--semana-acento); stop-opacity: 0; }
@@ -430,6 +430,8 @@
 .gr-abas > a[aria-current] > svg { color: var(--semana-acento); transform: translateY(-1px) scale(1.08); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--semana-acento) 55%, transparent)); }
 .gr-abas > a:active { transform: scale(.96); transition-duration: var(--ds-duration-press); }
 .gr-abas > a:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: -2px; }
+/* A 390px ou menos, "Personagem" ganha folga lateral dentro do seu quinto da pílula. */
+@media (max-width: 400px) { .gr-abas > a { letter-spacing: -.045em; padding-inline: 1px; } }
 @media (hover: hover) { .gr-abas > a:hover { color: rgb(var(--el-text)); } }
 @media (min-width: 768px) { .gr-abas { inset-block-start: 0; } }
 @media (prefers-reduced-motion: reduce) { .gr-abas-indicador { transition: none; } }

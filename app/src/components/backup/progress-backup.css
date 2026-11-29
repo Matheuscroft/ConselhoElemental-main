@@ -1,11 +1,13 @@
-.progress-backup { padding: 22px; border: 1px solid var(--grimoire-line); border-radius: 24px; background: rgb(var(--el-surface) / .8); margin-top: 28px; }
+.progress-backup { padding: 22px; border: 1px solid var(--grimoire-line); border-radius: 24px; background: rgb(var(--el-surface) / .8); margin-top: var(--ds-ritmo-secao); }
 .progress-backup-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .progress-backup-heading > svg { flex-shrink: 0; color: rgb(var(--el-gold)); }
 .progress-backup h2 { font-size: var(--ds-fluid-title-cq); }
 .progress-backup p { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); line-height: 1.6; margin-block: 8px; overflow-wrap: anywhere; }
-.progress-backup-actions { display: grid; gap: 10px; margin-block: 18px; }
+.progress-backup-actions { display: grid; grid-auto-rows: 1fr; gap: 10px; margin-block: 18px; }
 .progress-backup button,.progress-backup summary { min-height: 44px; padding: 12px; border-radius: 12px; }
 .progress-backup button { display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid rgb(var(--el-gold) / .35); color: rgb(var(--el-gold)); }
+.progress-backup-actions > :is(a, button) { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 12px 8px; border: 1px solid rgb(var(--el-gold) / .35); border-radius: 12px; color: rgb(var(--el-gold)); text-align: center; text-decoration: none; }
+.progress-backup-actions > :is(a, button) > svg { flex: none; }
 .progress-backup-actions > button:first-child { background: rgb(var(--el-gold)); color: #10141d; font-weight: 600; }
 .progress-backup button:disabled { opacity: .5; cursor: wait; }
 .progress-backup :is(button,summary,a):focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }

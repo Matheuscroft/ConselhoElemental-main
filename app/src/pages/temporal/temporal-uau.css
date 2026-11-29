@@ -158,6 +158,8 @@
 }
 .temporal-action:active { scale: .95; transition-duration: var(--ds-duration-press); }
 .temporal-week-options select { border-radius: 12px; font-size: var(--ds-text-small); }
+/* O botão e o seletor da mesma linha têm a mesma altura. */
+.temporal-week-options :is(.temporal-action, select) { min-block-size: 48px; box-sizing: border-box; }
 
 /* ---------- The one pane of glass of each screen ---------- */
 .temporal-vidro { position: relative; }

@@ -141,10 +141,13 @@
 .pl-dia:active { transform: scale(.94); transition-duration: var(--ds-duration-press); }
 .pl-dia:focus-visible { outline: 2px solid rgb(var(--el-gold) / .85); outline-offset: -2px; }
 .pl-dia[data-selecionado] { color: rgb(var(--el-text)); }
-.pl-dia-rotulo { font-size: var(--ds-text-micro); line-height: 1.2; letter-spacing: .06em; text-transform: uppercase; }
+.pl-dia-rotulo { position: relative; font-size: var(--ds-text-micro); line-height: 1.2; letter-spacing: .06em; text-transform: uppercase; }
 .pl-dia-numero { font-size: var(--ds-text-body); font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; color: rgb(var(--el-text)); }
 .pl-dia[data-hoje] .pl-dia-numero { color: var(--pl-acento); }
-.pl-dia[data-hoje] .pl-dia-rotulo::after { content: ''; display: block; width: 4px; height: 4px; margin: 2px auto 0; border-radius: 50%; background: var(--pl-acento); }
+/* O ponto de hoje não ocupa linha: o dia ativo fica na mesma altura dos outros. */
+.pl-dia[data-hoje] .pl-dia-rotulo::after { content: ''; position: absolute; inset-inline-start: 50%; inset-block-start: 100%; width: 4px; height: 4px; margin: 1px 0 0 -2px; border-radius: 50%; background: var(--pl-acento); }
+/* A 360px a faixa de sete dias mantém 44px de largura por dia. */
+@media (max-width: 380px) { .pl-cartao { padding-inline: 8px; } }
 @media (hover: hover) {
   .pl-dia:hover { color: rgb(var(--el-text)); }
 }

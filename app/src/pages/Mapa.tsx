@@ -21,12 +21,14 @@ export const Mapa: React.FC = () => {
   const activeSession = getActiveSession();
   const stats = getWorkoutStats();
 
+  const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
+  const streak = getStreak();
   const liveStatus: Record<string, string> = {
-    santuario: `Sequência de ${getStreak()} dia(s)`,
-    rituais: `${getCompletedTasksToday()} concluído(s) hoje`,
-    ciclos: `${getCompletedHabitsToday()} hábito(s) hoje`,
-    treinos: activeSession ? 'Sessão em andamento' : `${getPlannedWorkouts().length} planejado(s)`,
-    'treinos-historico': `${stats.completedWorkouts} concluído(s)`,
+    santuario: `Sequência de ${plural(streak, 'dia', 'dias')}`,
+    rituais: `${plural(getCompletedTasksToday(), 'concluído', 'concluídos')} hoje`,
+    ciclos: `${plural(getCompletedHabitsToday(), 'hábito', 'hábitos')} hoje`,
+    treinos: activeSession ? 'Sessão em andamento' : plural(getPlannedWorkouts().length, 'planejado', 'planejados'),
+    'treinos-historico': plural(stats.completedWorkouts, 'concluído', 'concluídos'),
   };
 
   return (

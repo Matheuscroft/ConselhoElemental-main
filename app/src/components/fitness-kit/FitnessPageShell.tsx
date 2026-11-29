@@ -104,7 +104,7 @@ export const FitnessPageShell: React.FC<FitnessPageShellProps> = ({
             <LayoutGrid className="h-5 w-5" aria-hidden="true" /> {!focused && 'Todas as páginas'}
           </button>
         </div>}
-        <div className={cn('mx-auto w-full', focused ? 'md:max-w-xl' : 'md:max-w-md', !bleed && 'px-6')}>{children}</div>
+        <div className={cn('mx-auto w-full', focused ? 'md:max-w-xl' : 'md:max-w-md', !bleed && 'px-4')}>{children}</div>
       </main>
       {!fullscreen && <MobileBottomNav />}
     </div>

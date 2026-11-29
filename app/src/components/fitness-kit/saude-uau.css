@@ -199,6 +199,8 @@
   word-break: normal;
   hyphens: manual;
   text-wrap: balance;
+  /* Duas linhas reservadas: o corpo dos cartões irmãos começa na mesma altura. */
+  min-block-size: 2.6em;
 }
 .saude-metrica-corpo { grid-area: corpo; min-inline-size: 0; }
 .saude-metrica-vazio { grid-area: corpo; display: grid; justify-items: start; gap: 8px; }
@@ -480,12 +482,12 @@
 .saude-dia-linha { flex: none; inline-size: 56px; }
 
 /* ---------- Atalhos e fecho de Hoje ---------- */
-.saude-atalhos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-block-start: 20px; }
+.saude-atalhos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-block-start: 20px; }
 .saude-cena .saude-atalho { display: flex; align-items: center; justify-content: center; gap: 8px; min-block-size: 52px; padding: 0 12px; border-radius: var(--ds-raio-runa); font-size: var(--ds-text-body); font-weight: 500; color: rgb(var(--el-text)); cursor: pointer; transition: border-color var(--ds-duration-feedback) var(--ds-ease), transform var(--ds-duration-settle) var(--ds-ease-conjure); }
 .saude-cena .saude-atalho:active { transform: scale(.985); transition-duration: var(--ds-duration-press); }
 .saude-atalho svg { flex: none; inline-size: 20px; block-size: 20px; color: rgb(var(--el-gold)); }
 @media (hover: hover) { .saude-cena .saude-atalho:hover { border-color: rgb(var(--el-gold) / .45); } }
-.saude-acao-final { display: flex; justify-content: center; margin-block-start: 28px; padding-inline: 16px; }
+.saude-acao-final { display: flex; justify-content: center; margin-block-start: 28px; }
 
 /* ---------- Telas estreitas (360px) ---------- */
 @media (max-width: 380px) {

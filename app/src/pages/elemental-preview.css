@@ -112,7 +112,6 @@
 .ep-next .ds-secao > h2 { flex: 1; min-width: 0; text-wrap: balance; }
 .ep-next .ds-secao .ds-botao { flex: 0 0 auto; }
 .ep-next .ep-section-line { flex-wrap: wrap; margin: 0 0 4px; }
-.ep-next .ep-section-line .ds-elo { margin-right: -2px; }
 .ep-ritual-title { display: flex; align-items: center; min-height: 44px; min-width: 0; overflow-wrap: anywhere; font-size: var(--ds-text-small); color: rgb(var(--el-text)); }
 .ep-ritual-start { min-height: 44px; padding-inline: 12px; }
 .ep-active-session { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; margin-bottom: 12px; }

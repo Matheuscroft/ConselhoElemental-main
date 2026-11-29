@@ -70,14 +70,14 @@ export const TrendAreaChart: React.FC<TrendAreaChartProps> = ({
     <div style={{ height }} className="w-full">
       {arrived && (
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data} margin={{ top: 12, right: 8, bottom: highlight === undefined ? 0 : 12, left: 8 }}>
+          <AreaChart data={data} margin={{ top: 12, right: 12, bottom: highlight === undefined ? 0 : 12, left: 12 }}>
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor={color} stopOpacity={0.45} />
                 <stop offset="100%" stopColor={color} stopOpacity={0} />
               </linearGradient>
             </defs>
-            <XAxis dataKey="label" axisLine={false} tickLine={false} tick={highlight === undefined ? TICK_STYLE : renderTick} interval={0} tickMargin={10} />
+            <XAxis dataKey="label" axisLine={false} tickLine={false} tick={highlight === undefined ? TICK_STYLE : renderTick} interval={0} tickMargin={10} padding={{ left: 14, right: 14 }} height={highlight === undefined ? 30 : 40} />
             {fitRange && <YAxis hide domain={[low - pad, high + pad]} />}
             <Tooltip content={<TrendTooltip unit={unit} decimals={decimals} />} cursor={{ stroke: 'rgba(255,255,255,0.08)' }} />
             <Area

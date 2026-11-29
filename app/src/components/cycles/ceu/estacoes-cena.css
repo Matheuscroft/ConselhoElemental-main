@@ -230,6 +230,7 @@
 /* Reserva em CSS por distância da ativa; o JS afina de forma contínua com a rolagem. */
 .esc-mini[data-dist="1"] { opacity: .75; }
 .esc-mini[data-dist="2"] { opacity: .5; }
+.esc-mini { transform-origin: right center; }
 .esc-mini[data-ativa] { opacity: 1; transform: scale(1.15); }
 .esc-mini:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; z-index: 1; }
 /* O aro branco de 2 px é um só: desliza (transform) até a miniatura tocada. */
@@ -244,6 +245,7 @@
   border-radius: 14px;
   pointer-events: none;
   z-index: 2;
+  transform-origin: right center;
   transform: translateY(calc(var(--pos, 0) * (var(--mini) + var(--vao)))) scale(1.15);
   transition: transform var(--ds-duration-feedback) var(--ds-ease);
 }

@@ -63,7 +63,7 @@ export function ProgressBackup() {
     <div className="progress-backup-heading"><ShieldCheck size={28} aria-hidden="true" /><div><h2 id="progress-backup-heading">Guarde sua jornada</h2><p>Uma cópia do progresso local para guardar com você.</p></div></div>
     <p>Inclui personagem, atividades, conclusões, conquistas e os dados de Treinos de todas as contas locais deste app.</p>
     <div className="progress-backup-actions">
-      <a className="progress-backup-import" href="/?progresso=restaurar"><FileCheck2 size={20} aria-hidden="true" />Importar progresso neste dispositivo</a>
+      <a className="progress-backup-import" href="/?progresso=restaurar"><FileCheck2 size={20} aria-hidden="true" />Importar neste dispositivo</a>
       <button type="button" onClick={download} disabled={busy}><Download size={20} aria-hidden="true" />Baixar cópia do progresso</button>
       <button type="button" onClick={() => fileInput.current?.click()} disabled={busy}><FileCheck2 size={20} aria-hidden="true" />Conferir arquivo sem importar</button>
       <input ref={fileInput} type="file" accept="application/json,.json" hidden aria-label="Arquivo de backup" onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file) inspect(file); }} />

@@ -85,7 +85,7 @@ function AstrolabioWorkspace() {
           <div className="astrolabe-panel-heading"><div><h2 id="astrolabe-evolution-title">Seu ritmo ao longo dos dias</h2><p>Pontuação registrada por dia</p></div>
             <div className="ds-segmento" role="group" aria-label="Período da evolução">{(['week', 'month', 'year'] as const).map(range => <button key={range} type="button" aria-pressed={timeRange === range} onClick={() => setTimeRange(range)}>{range === 'week' ? '7 dias' : range === 'month' ? '30 dias' : '365 dias'}</button>)}</div>
           </div>
-          <p className="astrolabe-period-caption" aria-live="polite">{new Date(historyData[0].stamp).toLocaleDateString('pt-BR')} a {new Date(historyData[historyData.length - 1].stamp).toLocaleDateString('pt-BR')} · {series.recordedCount} registros com pontuação</p>
+          <p className="astrolabe-period-caption" aria-live="polite">{new Date(historyData[0].stamp).toLocaleDateString('pt-BR')} a {new Date(historyData[historyData.length - 1].stamp).toLocaleDateString('pt-BR')} · {series.recordedCount} {series.recordedCount === 1 ? 'registro' : 'registros'} com pontuação</p>
           {series.recordedCount > 0 ? <>
             <ArcoRitmoAstrolabio key={`${timeRange}:${historyData[0].stamp}`} dias={historyData} />
             <RecordedDaysTable days={historyData} />

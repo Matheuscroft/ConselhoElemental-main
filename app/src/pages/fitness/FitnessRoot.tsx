@@ -174,7 +174,7 @@ function FitnessLibraryRoot() {
 
   return <FitnessPageShell focused withNav showPageMap={false} hudTitle={tituloHud}>
     <div className="mx-auto max-w-xl">
-      {tab === 'workouts' && !modality && <div className="-mx-2 md:mx-0"><CapaDeAba capa="treinos" titulo={rotaTreinos.label} subtitulo={`${rotaTreinos.description}. Cada caminho tem a luz de um elemento.`} /></div>}
+      {tab === 'workouts' && !modality && <div><CapaDeAba capa="treinos" titulo={rotaTreinos.label} subtitulo={`${rotaTreinos.description}. Cada caminho tem a luz de um elemento.`} /></div>}
       <FitnessHeader hud title={tituloHud} subtitle={tab === 'workouts' && modality ? 'Exercícios, treinos e sequências' : 'Seu movimento, sua evolução'} onBack={() => { if (tab === 'workouts' && modality) { const next = new URLSearchParams(params); next.delete('modalidade'); next.delete('source'); setParams(next); } else navigate('/pilares'); }} backLabel={tab === 'workouts' && modality ? 'Voltar às modalidades' : 'Voltar aos Pilares'} />
       <Tabs value={tab} onValueChange={selectTab} className="mt-6">
         <TabsList aria-label="Seções de Exercício Físico" data-ativa={tab} className="fitness-elemental-tabs tr-abas ds-glass-float">

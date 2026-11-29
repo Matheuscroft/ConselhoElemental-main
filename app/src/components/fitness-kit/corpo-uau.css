@@ -43,7 +43,7 @@
   border: var(--ds-edge);
   background: rgb(var(--el-canvas) / .4);
 }
-.corpo-variacao-linha dt { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.corpo-variacao-linha dt { font-size: var(--ds-text-micro); text-wrap: balance; color: rgb(var(--el-muted)); }
 .corpo-variacao-linha dd { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; font-variant-numeric: tabular-nums; color: rgb(var(--el-text)); white-space: nowrap; }
 .corpo-variacao-linha dd span { margin-inline-start: 4px; font-family: var(--ds-font-body); font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 

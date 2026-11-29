@@ -54,7 +54,7 @@ export function SavedWorkoutLibrary({ templates, catalog, onOpen, onExplore }: {
       element="terra"
       title="Seu primeiro treino começa aqui"
       message="Seus treinos salvos aparecerão aqui, e cada série que você fizer fica selada só para você. Escolha uma modalidade abaixo para montar o primeiro."
-      action={<FitnessButton size="md" className="w-full max-w-xs" onClick={onExplore}><Plus size={18} aria-hidden="true" />Novo treino</FitnessButton>}
+      action={<FitnessButton size="md" className="w-full" onClick={onExplore}><Plus size={18} aria-hidden="true" />Novo treino</FitnessButton>}
     />}
   </section>;
 }

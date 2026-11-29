@@ -26,8 +26,10 @@
 .domains-mode { display: flex; gap: 4px; padding: 4px; background: rgb(var(--el-surface)); border: 1px solid rgb(var(--el-muted) / .2); border-radius: 14px; }
 .domains-mode button { min-height: 48px; padding: 8px 12px; border-radius: 10px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .domains-mode button[aria-pressed="true"] { background: rgb(var(--el-gold) / .13); color: rgb(var(--el-gold)); box-shadow: inset 0 -2px rgb(var(--el-gold)); }
-.domains-search { display: flex; align-items: center; gap: 10px; flex: 1 1 230px; max-width: 360px; color: rgb(var(--el-muted)); }
-.domains-search input { min-width: 0; }
+.domains-search { position: relative; display: flex; align-items: center; flex: 1 1 230px; max-width: 360px; color: rgb(var(--el-muted)); }
+/* A lupa mora dentro do campo, como em Rituais. */
+.domains-search > svg { position: absolute; inset-inline-start: 14px; inset-block-start: 50%; translate: 0 -50%; pointer-events: none; }
+.domains-search input { min-width: 0; inline-size: 100%; padding-inline-start: 42px; }
 .domains-result { color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); margin: 0 0 16px; }
 .domains-area-grid, .domains-subarea-grid { display: grid; gap: 16px; align-items: start; }
 .domain-area, .domain-subarea { min-width: 0; border: 1px solid rgb(var(--el-muted) / .22); background: linear-gradient(130deg, rgb(var(--el-raised) / .55), rgb(var(--el-surface) / .8)); border-radius: 22px; overflow: hidden; }
@@ -120,7 +122,7 @@
 @media (prefers-reduced-motion: reduce) { .domains-workspace *, .domain-dialog * { transition-duration: 0ms !important; animation: none !important; } }
 
 /* R20: section shortcuts and context-preserving navigation, without changing the approved covers. */
-.domain-section-nav { display: flex; flex-wrap: wrap; gap: 10px; margin: -12px 0 24px; }
+.domain-section-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: -12px 0 24px; }
 .domain-section-nav button, .domain-section-jump { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 12px; border: 1px solid rgb(var(--el-gold) / .22); border-radius: 12px; color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .04); font-size: var(--ds-text-small); }
 .domain-section-nav button:hover, .domain-section-jump:hover { background: rgb(var(--el-gold) / .1); }
 .domain-rail-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 12px; }

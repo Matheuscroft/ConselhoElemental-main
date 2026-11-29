@@ -139,7 +139,7 @@ const HealthToday: React.FC = () => {
       </p>
 
       <div className="saude-acao-final saude-entra" style={ordem(6)}>
-        <FitnessButton className="w-full max-w-[19rem]" onClick={() => navigate(NEW_WORKOUT_PATH)}>
+        <FitnessButton className="w-full" onClick={() => navigate(NEW_WORKOUT_PATH)}>
           {FITNESS_COPY.newWorkout}
         </FitnessButton>
       </div>

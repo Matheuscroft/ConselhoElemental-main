@@ -69,7 +69,7 @@ const BodyContent: React.FC<{ embedded: boolean }> = ({ embedded }) => {
             <dl>
               {extraFields.map((field) => <div key={field.key} className="saude-extra">
                 <dt>{field.label}</dt>
-                <dd>{latest?.[field.key]}<span>{field.unit}</span></dd>
+                <dd>{typeof latest?.[field.key] === 'number' ? (latest[field.key] as number).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) : latest?.[field.key]}<span>{field.unit}</span></dd>
                 <VariacaoDiscreta history={history} chave={field.key as ChaveMedida} unidade={field.unit} />
               </div>)}
             </dl>
@@ -107,7 +107,7 @@ const BodyContent: React.FC<{ embedded: boolean }> = ({ embedded }) => {
                     </div>
                     <dl className="saude-avaliacao-medidas">
                       {BODY_MEASUREMENT_FIELDS.filter((field) => typeof measurement[field.key] === 'number').map((field) => (
-                        <div key={field.key}><dt>{field.label}</dt><dd>{measurement[field.key]} {field.unit}</dd></div>
+                        <div key={field.key}><dt>{field.label}</dt><dd>{(measurement[field.key] as number).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} {field.unit}</dd></div>
                       ))}
                     </dl>
                   </li>

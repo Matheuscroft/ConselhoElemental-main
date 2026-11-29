@@ -107,9 +107,8 @@
   font-size: var(--ds-text-small);
   line-height: 1.4;
   color: rgb(var(--el-muted));
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 
 /* Barra de losangos: ouro fosco nas feitas, cor do elemento na atual, latão nas que faltam. */

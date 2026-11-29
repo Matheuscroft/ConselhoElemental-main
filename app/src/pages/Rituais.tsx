@@ -645,7 +645,7 @@ export const Rituais: React.FC = () => {
       {etapasEmTrilhas.length > 0 && (
         <p className="rit-trilhas-aviso" data-aberto={mostrarEtapas || undefined}>
           <ArcaneIcon name="jornada" size={16} />
-          <span>{etapasEmTrilhas.length} {etapasEmTrilhas.length === 1 ? 'etapa' : 'etapas'} de Jornadas e Grandes Obras {mostrarEtapas ? 'aparecem aqui junto' : 'ficam em Trilhas'} ·</span>
+          <span>{etapasEmTrilhas.length} {etapasEmTrilhas.length === 1 ? 'etapa' : 'etapas'} de Jornadas e Grandes Obras {mostrarEtapas ? 'aparecem aqui junto' : 'ficam em Trilhas'}</span>
           <button type="button" aria-pressed={mostrarEtapas} onClick={() => setMostrarEtapas(v => !v)}>{mostrarEtapas ? 'Ocultar' : 'Mostrar aqui'}</button>
           <Link to="/rituais?view=trilhas">Ver trilhas</Link>
         </p>
