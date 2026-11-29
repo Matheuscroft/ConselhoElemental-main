@@ -128,8 +128,8 @@
   --capa-base: rgb(14 22 44);
   --capa-claro: rgb(238 214 160);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 30%);
-  grid-template-areas: "texto quadro" "acao acao";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 40%);
+  grid-template-areas: "texto quadro" "acao quadro";
   align-items: center;
   gap: 6px 16px;
   block-size: auto;
