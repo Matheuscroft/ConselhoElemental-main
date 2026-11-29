@@ -109,6 +109,7 @@ export const WorkoutHistory: React.FC = () => {
           <p>Somente 0 XP, menos de 1 minuto e nenhuma série realizada. Eventual Prana é revertido pelo recibo original.</p>
         </div>}
         <SaudeCabeca
+          tituloNaCapa={embedded}
           level={embedded ? 'section' : 'page'}
           title="Histórico de treinos"
           subtitle={periodLabel}

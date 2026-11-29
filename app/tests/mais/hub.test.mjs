@@ -41,7 +41,7 @@ test('a busca é type=search com rótulo, e o status vive logo abaixo', () => {
   assert.ok(entrada, 'input type=search');
   const id = entrada.match(/\bid="([^"]+)"/)[1];
   assert.ok(html.includes(`for="${id}"`), 'label ligado ao campo');
-  assert.ok(html.includes('placeholder="Buscar uma página: lua, treino, semana"'));
+  assert.ok(html.includes('placeholder="Buscar uma página…"'));
   assert.ok(html.includes('role="status"'));
   assert.ok(html.indexOf('role="status"') > html.indexOf('type="search"'));
   assert.ok(html.indexOf('role="status"') < html.indexOf('hub-corpo'));

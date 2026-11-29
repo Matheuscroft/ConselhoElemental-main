@@ -354,3 +354,6 @@
   .ast-cena .astrolabe-element summary, .ast-cena .astrolabe-element summary > svg,
   .ast-cena .astrolabe-heading > a, .ast-cena .astrolabe-completions > a { transition: none; }
 }
+
+/* Panorama sem pontuação: o convite ocupa o lugar da roda vazia, sem caixa dentro da caixa. */
+.ast-cena .ast-panorama-vazio { background: none; padding: 28px 16px 24px; }

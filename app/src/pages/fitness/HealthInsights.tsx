@@ -42,6 +42,7 @@ const HealthEvolution: React.FC = () => {
   return (
     <>
       <SaudeCabeca
+        tituloNaCapa
         title={FITNESS_COPY.insights}
         subtitle={FITNESS_COPY.thisWeek}
         actionLabel="Ver semana"

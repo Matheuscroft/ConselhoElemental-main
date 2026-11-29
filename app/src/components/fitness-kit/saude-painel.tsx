@@ -11,10 +11,12 @@ export const SaudeCabeca: React.FC<{
   onAction?: () => void;
   /** `page` quando a vista é a própria página (h1); dentro das abas do módulo é `section`. */
   level?: 'page' | 'section';
-}> = ({ title, subtitle, actionLabel, onAction, level = 'section' }) => (
+  /** O título já está na capa difusa da aba: aqui ele fica só para leitores de tela. */
+  tituloNaCapa?: boolean;
+}> = ({ title, subtitle, actionLabel, onAction, level = 'section', tituloNaCapa = false }) => (
   <header className="saude-cabeca saude-entra" style={{ '--ordem': 0 } as CSSProperties}>
     <div>
-      {level === 'page' ? <h1>{title}</h1> : <h2>{title}</h2>}
+      {level === 'page' ? <h1>{title}</h1> : <h2 className={tituloNaCapa ? 'sr-only' : undefined}>{title}</h2>}
       {subtitle && <p>{subtitle}</p>}
     </div>
     {actionLabel && onAction && <button type="button" onClick={onAction} className="saude-link">{actionLabel}</button>}

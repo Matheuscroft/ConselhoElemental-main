@@ -1,10 +1,11 @@
 import { CapaDeAba } from '@/components/ui/CapaDeAba';
+import type { CapaChave } from '@/lib/design/capas';
 import { APP_ROUTES } from '@/lib/app-routes';
 import { ElementalXpBadge } from '@/components/rewards/ElementalXpBadge';
 import { FITNESS_ICONS, FitnessGlyph } from '@/components/fitness-kit/FitnessGlyph';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { CalendarDays, Check, Eye, Plus, Play, Repeat2, Pencil, ChevronDown, Trash2 } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Check, Eye, Plus, Play, Repeat2, Pencil, ChevronDown, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useWorkoutStore } from '@/stores/workoutStore';
 import { useAppStore } from '@/stores/appStore';
@@ -36,6 +37,8 @@ import type { Exercise, WorkoutExerciseCategory, WorkoutTemplate } from '@/types
 import { CATEGORY_ICONS, CATEGORY_LABELS } from '@/lib/workout';
 import type { CategoryOption } from '@/components/fitness-kit';
 import { RunningReferenceIcon, CoreReferenceIcon, SwimmingReferenceIcon, MartialArtsReferenceIcon, YogaReferenceIcon, CyclingReferenceIcon } from '@/components/fitness-kit/WorkoutReferenceIcons';
+
+const CAPA_DA_ABA: Record<string, CapaChave> = { history: 'treinos_historico', body: 'treinos_corpo', health: 'treinos_saude' };
 
 const rotaTreinos = APP_ROUTES.find(r => r.id === 'treinos')!;
 
@@ -172,10 +175,19 @@ function FitnessLibraryRoot() {
 
   const tituloHud = (tab === 'workouts' && modality ? modality.label : { workouts: 'Treinos', history: 'Histórico', body: 'Meu corpo', health: 'Saúde' }[tab]) ?? 'Treinos';
 
+  const visaoSaude = params.get('view') ?? 'overview';
+  const subtituloDaAba = tab === 'health'
+    ? { overview: 'Como o seu dia está indo', insights: 'A evolução da sua semana', week: 'O resumo da semana' }[visaoSaude] ?? 'Como o seu dia está indo'
+    : tab === 'history' ? 'Cada treino concluído, em ordem' : 'Medidas e evolução do seu corpo';
+
   return <FitnessPageShell focused withNav showPageMap={false} hudTitle={tituloHud}>
     <div className="mx-auto max-w-xl">
       {tab === 'workouts' && !modality && <div><CapaDeAba capa="treinos" variante="difusa" titulo={rotaTreinos.label} subtitulo="Cada caminho tem a luz de um elemento" /></div>}
-      <FitnessHeader hud title={tituloHud} subtitle={tab === 'workouts' && modality ? 'Exercícios, treinos e sequências' : 'Seu movimento, sua evolução'} onBack={() => { if (tab === 'workouts' && modality) { const next = new URLSearchParams(params); next.delete('modalidade'); next.delete('source'); setParams(next); } else navigate('/pilares'); }} backLabel={tab === 'workouts' && modality ? 'Voltar às modalidades' : 'Voltar aos Pilares'} />
+      {tab === 'workouts' && !modality && <FitnessHeader hud title={tituloHud} subtitle="Seu movimento, sua evolução" onBack={() => navigate('/pilares')} backLabel="Voltar aos Pilares" />}
+      {tab === 'workouts' && modality && <CapaDeAba capa="treinos_modalidade" variante="difusa" titulo={modality.label} subtitulo="Exercícios, treinos e sequências" acao={
+        <FitnessButton size="md" variant="secondary" onClick={() => { const next = new URLSearchParams(params); next.delete('modalidade'); next.delete('source'); setParams(next); }}><ArrowLeft size={18} aria-hidden="true" />Modalidades</FitnessButton>
+      } />}
+      {tab !== 'workouts' && <CapaDeAba capa={CAPA_DA_ABA[tab]} variante="difusa" titulo={tituloHud} subtitulo={subtituloDaAba} />}
       <Tabs value={tab} onValueChange={selectTab} className="mt-6">
         <TabsList aria-label="Seções de Exercício Físico" data-ativa={tab} className="fitness-elemental-tabs tr-abas ds-glass-float">
           <span className="tr-abas-indicador" aria-hidden="true" />
@@ -231,8 +243,9 @@ function FitnessLibraryRoot() {
           <TabsContent value="history" className="mt-6"><WorkoutHistory /></TabsContent>
           <TabsContent value="body" className="mt-6"><Corpo embedded /></TabsContent>
           <TabsContent value="health" className="mt-6">
-            <nav aria-label="Visões de saúde" className="mb-6 flex gap-2 overflow-x-auto">
-              {([['overview', 'Hoje'], ['insights', 'Evolução'], ['week', 'Semana']] as const).map(([value, label]) => <button key={value} type="button" aria-current={(params.get('view') ?? 'overview') === value ? 'page' : undefined} onClick={() => updateParam('view', value)} className={`min-h-11 flex-1 rounded-full px-3 text-sm focus-visible:ring-2 focus-visible:ring-fitness-primary ${(params.get('view') ?? 'overview') === value ? 'bg-fitness-primary/20 text-fitness-primary' : 'bg-fitness-surface text-fitness-muted'}`}>{label}</button>)}
+            <nav aria-label="Visões de saúde" data-ativa={visaoSaude} className="fitness-elemental-tabs tr-abas tr-abas-tres ds-pane mb-6">
+              <span className="tr-abas-indicador" aria-hidden="true" />
+              {([['overview', 'Hoje'], ['insights', 'Evolução'], ['week', 'Semana']] as const).map(([value, label]) => <button key={value} type="button" aria-current={visaoSaude === value ? 'page' : undefined} onClick={() => updateParam('view', value)} className="tr-aba">{label}</button>)}
             </nav>
             {params.get('view') === 'week' ? <HealthWeeklySummary /> : params.get('view') === 'insights' ? <HealthInsights /> : <HealthDashboard />}
           </TabsContent>

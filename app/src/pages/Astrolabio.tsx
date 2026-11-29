@@ -66,8 +66,10 @@ function AstrolabioWorkspace() {
       <div className="ast-resumo">
         <span className="ast-resumo-luz" aria-hidden="true" />
         <div className="ast-painel ds-glass-float" data-luz>
-          <RodaAstrolabio pontuacoes={elementScores} sol={sol} />
-          <p className="ast-legenda"><span>Sol em <strong>{sol.name}</strong></span><span>{destaque ? <>Em destaque: <strong>{ELEMENTS[destaque.elementId].name}</strong></> : 'A roda acende com a primeira pontuação'}</span></p>
+          {hasScores ? <>
+            <RodaAstrolabio pontuacoes={elementScores} sol={sol} />
+            <p className="ast-legenda"><span>Sol em <strong>{sol.name}</strong></span><span>{destaque ? <>Em destaque: <strong>{ELEMENTS[destaque.elementId].name}</strong></> : null}</span></p>
+          </> : <VazioAstrolabio className="astrolabe-empty ast-panorama-vazio" titulo="A roda acende com a primeira pontuação"><p>Conclua um ritual e os quatro elementos começam a ganhar luz aqui. Hoje o Sol está em {sol.name}.</p><Link to="/rituais" className="elemental-action elemental-action-secondary">Ver meus Rituais</Link></VazioAstrolabio>}
           <dl>
             <div><dt><ArcaneIcon name="ritual" size={21} />Rituais</dt><dd><NumeroAstrolabio valor={tasks.length} /><small>{tasks.filter(t => t.isCompleted).length} concluídos</small></dd></div>
             <div><dt><ArcaneIcon name="conquista" size={21} />Pontuação</dt><dd><span className="ast-numero">{format(user.totalScore)}</span><small>pontos totais</small></dd></div>

@@ -180,7 +180,7 @@
   letter-spacing: .01em;
   color: rgb(var(--el-text));
   overflow-wrap: break-word;
-  hyphens: auto;
+  hyphens: manual;
   text-wrap: balance;
   text-shadow: var(--sombra-1);
 }

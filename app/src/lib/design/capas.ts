@@ -36,6 +36,15 @@ export const CAPAS = {
   astrolabio: capa('astrolabio', 'rgb(27 26 43)', '50% 10%'),
   diario: capa('diario', 'rgb(43 40 40)', '50% 0%'),
   mapa: capa('mapa', 'rgb(59 59 57)', '50% 10%'),
+  // Subabas de Treinos e telas do tempo: a mesma arte da aba mãe, com outro foco e paleta própria.
+  treinos_historico: capa('diario', 'rgb(43 40 40)', '50% 6%'),
+  treinos_corpo: capa('treinos', 'rgb(73 69 50)', '50% 40%'),
+  treinos_saude: capa('pilares', 'rgb(36 40 51)', '50% 50%', true),
+  treinos_modalidade: capa('treinos', 'rgb(73 69 50)', '50% 30%'),
+  temporal_semana: capa('ciclos', 'rgb(22 30 42)', '50% 30%'),
+  temporal_mes: capa('ciclos', 'rgb(22 30 42)', '50% 60%'),
+  temporal_ano: capa('grandes_obras', 'rgb(56 54 58)', '50% 40%'),
+  temporal_calendario: capa('diario', 'rgb(43 40 40)', '50% 70%'),
 } as const satisfies Record<string, Capa>;
 
 export type CapaChave = keyof typeof CAPAS;

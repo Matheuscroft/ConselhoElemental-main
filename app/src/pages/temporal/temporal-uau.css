@@ -42,7 +42,6 @@
   pointer-events: none;
   background:
     var(--temporal-grao),
-    radial-gradient(ellipse 78% 40% at 50% 28%, color-mix(in srgb, var(--semana-aura) 17%, transparent), transparent 72%),
     radial-gradient(ellipse 100% 24% at 50% 0, rgb(var(--el-gold) / .08), transparent 70%);
   -webkit-mask-image: linear-gradient(transparent, #000 130px, #000 70%, transparent);
   mask-image: linear-gradient(transparent, #000 130px, #000 70%, transparent);
@@ -117,21 +116,24 @@
 .temporal-surface .temporal-corpo { animation: temporal-zoom var(--ds-duration-settle) var(--ds-ease) backwards; }
 
 /* The sky is a neighbour of the time, not one of its views. */
-.temporal-ceu { display: flex; gap: 8px; margin-top: 8px; }
+.temporal-ceu { display: flex; gap: 12px; margin-top: 8px; padding-block-end: 6px; }
 .temporal-ceu > a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding-inline: 14px;
-  border: 1px solid var(--ds-fio);
-  border-radius: 12px;
-  color: rgb(var(--el-muted));
-  font-size: var(--ds-text-micro);
-  transition: color var(--ds-duration-feedback) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease), scale var(--ds-duration-settle) var(--ds-ease-conjure);
+  padding-inline: 16px;
+  border: 1px solid var(--ds-latao-fio);
+  border-radius: var(--ds-raio-controle);
+  background: var(--ds-face-secundaria);
+  box-shadow: var(--ds-sombra-secundaria);
+  color: rgb(var(--el-text));
+  font-size: var(--ds-text-small);
+  text-decoration: none;
+  transition: border-color var(--ds-duration-feedback) var(--ds-ease), transform var(--ds-duration-settle) var(--ds-ease-conjure), box-shadow var(--ds-duration-settle) var(--ds-ease-conjure);
 }
 .temporal-ceu > a:hover { color: rgb(var(--el-text)); }
-.temporal-ceu > a:active { scale: .95; transition-duration: var(--ds-duration-press); }
-.temporal-ceu > a[aria-current='page'] { color: rgb(var(--el-gold)); border-color: rgb(var(--el-gold) / .5); background: rgb(var(--el-gold) / .08); }
+.temporal-ceu > a:active { transform: translateY(4px); box-shadow: var(--ds-sombra-secundaria-afundada); transition-duration: var(--ds-duration-press); }
+.temporal-ceu > a[aria-current='page'] { color: rgb(var(--el-gold)); border-color: rgb(var(--el-gold) / .6); }
 
 /* ---------- Period controls: two round keys and a title that turns with the period ---------- */
 .temporal-period-controls > button {

@@ -273,3 +273,37 @@
   --m1: rgb(214 190 130 / .32); --m2: rgb(70 120 170 / .6); --m3: rgb(28 52 100 / .9); --m4: rgb(110 160 190 / .34);
   --capa-base: rgb(12 19 36); --capa-claro: rgb(226 230 232);
 }
+
+/* Subabas de Treinos e visões do tempo: cada uma com a sua paleta, sempre sobre a base azul-marinho. */
+.capa-difusa[data-capa="treinos_historico"] {
+  --m1: rgb(226 168 92 / .34); --m2: rgb(80 100 176 / .6); --m3: rgb(28 42 96 / .92); --m4: color-mix(in srgb, var(--element-fogo) 28%, transparent);
+  --capa-base: rgb(11 16 34); --capa-claro: rgb(232 222 206);
+}
+.capa-difusa[data-capa="treinos_corpo"] {
+  --m1: color-mix(in srgb, var(--element-terra) 46%, transparent); --m2: rgb(76 112 190 / .55); --m3: rgb(30 48 98 / .92); --m4: rgb(214 180 120 / .26);
+  --capa-base: rgb(12 18 36); --capa-claro: rgb(226 232 238);
+}
+.capa-difusa[data-capa="treinos_saude"] {
+  --m1: rgb(96 150 220 / .5); --m2: color-mix(in srgb, var(--element-agua) 45%, transparent); --m3: rgb(28 52 104 / .92); --m4: rgb(var(--el-gold) / .22);
+  --capa-base: rgb(12 19 38); --capa-claro: rgb(222 232 246);
+}
+.capa-difusa[data-capa="treinos_modalidade"] {
+  --m1: color-mix(in srgb, var(--element-ar) 40%, transparent); --m2: rgb(72 108 190 / .6); --m3: rgb(30 50 102 / .92); --m4: rgb(var(--el-gold) / .26);
+  --capa-base: rgb(12 18 38); --capa-claro: rgb(226 232 244);
+}
+.capa-difusa[data-capa="temporal_semana"] {
+  --m1: rgb(88 136 214 / .55); --m2: rgb(214 168 96 / .3); --m3: rgb(30 56 118 / .9); --m4: rgb(120 170 230 / .28);
+  --capa-base: rgb(11 18 38); --capa-claro: rgb(214 226 244);
+}
+.capa-difusa[data-capa="temporal_mes"] {
+  --m1: rgb(120 150 214 / .5); --m2: rgb(226 190 130 / .3); --m3: rgb(32 50 108 / .92); --m4: rgb(150 130 200 / .3);
+  --capa-base: rgb(12 17 38); --capa-claro: rgb(226 228 244);
+}
+.capa-difusa[data-capa="temporal_ano"] {
+  --m1: rgb(150 172 214 / .46); --m2: rgb(206 170 116 / .32); --m3: rgb(34 52 104 / .92); --m4: rgb(96 120 176 / .4);
+  --capa-base: rgb(13 19 37); --capa-claro: rgb(222 228 240);
+}
+.capa-difusa[data-capa="temporal_calendario"] {
+  --m1: rgb(226 168 92 / .28); --m2: rgb(80 110 186 / .6); --m3: rgb(28 44 100 / .92); --m4: rgb(150 140 200 / .3);
+  --capa-base: rgb(11 16 36); --capa-claro: rgb(232 224 210);
+}

@@ -260,7 +260,7 @@ export function HubMagico({ pathname, onNavegar, onFechar, conteudoRef, titleRef
           autoCapitalize="none"
           spellCheck={false}
           enterKeyHint="go"
-          placeholder="Buscar uma página: lua, treino, semana"
+          placeholder="Buscar uma página…"
           onChange={(evento) => mudarBusca(evento.target.value)}
           onKeyDown={aoTeclarNoCampo}
         />

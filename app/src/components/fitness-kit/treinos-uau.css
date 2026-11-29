@@ -86,6 +86,10 @@
 .fitness-elemental .tr-abas[data-ativa="history"] { --aba-i: 1; }
 .fitness-elemental .tr-abas[data-ativa="body"] { --aba-i: 2; }
 .fitness-elemental .tr-abas[data-ativa="health"] { --aba-i: 3; }
+.fitness-elemental .tr-abas.tr-abas-tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fitness-elemental .tr-abas-tres[data-ativa="insights"] { --aba-i: 1; }
+.fitness-elemental .tr-abas-tres[data-ativa="week"] { --aba-i: 2; }
+.tr-abas-tres > .tr-abas-indicador { width: calc((100% - 8px) / 3); }
 .tr-abas-indicador {
   position: absolute;
   z-index: 0;

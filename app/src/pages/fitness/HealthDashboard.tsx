@@ -30,7 +30,6 @@ const ordem = (valor: number) => ({ '--ordem': valor }) as CSSProperties;
 
 const HealthToday: React.FC = () => {
   const navigate = useNavigate();
-  const userName = useAppStore((state) => state.user?.name);
   const sessions = useFitnessHistory();
   const prana = useAppStore(state => state.user?.pranaLevel);
   const { weekStartsOn } = useWeekStartsOnPreference();
@@ -86,7 +85,7 @@ const HealthToday: React.FC = () => {
 
   return (
     <>
-      <SaudeCabeca title={`Olá${userName ? `, ${userName}` : ''}`} subtitle={`${FITNESS_COPY.today} · ${today}`} />
+      <SaudeCabeca tituloNaCapa title={FITNESS_COPY.today} subtitle={today} />
 
       <RingsOverview
         metrics={rings}

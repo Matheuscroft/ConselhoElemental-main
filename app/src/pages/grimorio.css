@@ -86,11 +86,16 @@
   .grimoire-timeline summary.ds-linha:hover { background: rgb(var(--el-muted) / .04); }
 }
 .grimoire-dialog [data-slot="dialog-header"] { text-align: left; padding-right: 44px; }
-.grimoire-dialog [data-slot="dialog-title"] { color: rgb(var(--el-gold)); }
+.grimoire-dialog [data-slot="dialog-title"] { color: rgb(var(--el-text)); min-block-size: 44px; display: flex; align-items: center; text-wrap: balance; hyphens: manual; overflow-wrap: normal; }
 .grimoire-dialog [data-slot="dialog-description"] { color: rgb(var(--el-muted)); line-height: 1.6; }
 .grimoire-dialog-close { position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--ds-raio-controle); color: rgb(var(--el-muted)); }
 .grimoire-dialog form { display: grid; gap: 16px; margin-top: 16px; }
-.grimoire-dialog .ds-folha-pe { margin-top: 6px; }
+/* Folha no padrão do modal "Nova área": placa de superfície, título balanceado, X de 44 px, botões de mesma altura. */
+.grimoire-dialog.ds-folha { background: rgb(var(--el-surface)); border-color: rgb(var(--el-gold) / .4); padding: 24px 18px; }
+.grimoire-dialog .ds-folha-pe { position: static; display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; padding: 0; background: none; border-top: 0; }
+.grimoire-dialog .ds-folha-pe > button { flex: 1 1 140px; min-block-size: 48px; }
+.grimoire-dialog .ds-folha-pe > button[data-tipo="secundario"] { color: rgb(var(--el-text)); }
+.grimoire-dialog-close { top: 18px; right: 14px; }
 .grimoire-avatar-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .grimoire-avatar-grid button { position: relative; min-height: 56px; font-size: var(--ds-text-display); border-radius: var(--ds-raio-controle); background: var(--ds-surface-sunken); border: 1px solid rgb(var(--el-muted) / .18); }
 .grimoire-avatar-grid button[aria-pressed="true"] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .12); }

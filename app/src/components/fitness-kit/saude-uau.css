@@ -14,6 +14,7 @@
 /* ---------- A cena: a luz da semana, que acende uma vez ---------- */
 .saude-cena { position: relative; isolation: isolate; min-inline-size: 0; }
 .saude-aura {
+  display: none; /* sem brilho solto atrás do conteúdo: a luz vive no cabeçalho difuso e nas placas */
   position: absolute;
   inset-block: -2rem auto;
   inset-inline: -2rem;

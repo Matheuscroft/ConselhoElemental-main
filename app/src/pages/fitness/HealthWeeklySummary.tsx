@@ -40,6 +40,7 @@ const HealthWeek: React.FC = () => {
   return (
     <>
       <SaudeCabeca
+        tituloNaCapa
         title={FITNESS_COPY.weeklySummary}
         subtitle={`${format(week[0].date, 'dd/MM')} – ${format(week[6].date, 'dd/MM/yyyy')}`}
         actionLabel="Ver histórico"
