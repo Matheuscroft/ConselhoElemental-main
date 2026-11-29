@@ -7,6 +7,8 @@ import { RunasVaziasCassino } from '@/components/cassino/RunasVaziasCassino';
 import { REVELACAO_MS } from '@/components/cassino/tempos-cassino';
 import { useMotionPreference, readMotionPreference } from '@/components/motion/useMotionPreference';
 import { createDestinyReveal } from '@/components/destiny/destiny-reveal';
+import { CapaDeAba } from '@/components/ui/CapaDeAba';
+import { APP_ROUTES } from '@/lib/app-routes';
 import { AppLayout } from '@/components/layout';
 import { ArcaneIcon, ElementIcon } from '@/components/elemental/ArcaneIcon';
 import { useAppStore } from '@/stores/appStore';
@@ -17,6 +19,8 @@ import { chooseDestiny, destinyOptions, destinyRotation, filterDestinyOptions, D
 import '@/styles/elemental-design-system.css';
 import '@/components/destiny/destiny.css';
 import '@/components/cassino/cassino-uau.css';
+
+const rota = APP_ROUTES.find(r => r.id === 'cassino')!;
 
 export function CassinoArcano() {
   const accountId = useAppStore(state => state.currentAccountId);
@@ -78,8 +82,9 @@ function DestinyWorkspace() {
 
   // Only a wheel with its sectors named can point at the winner; past twelve the ring is symbolic.
   const winnerIndex = result && !spinning && displayedOptions.length <= 12 ? displayedOptions.findIndex(item => item.key === result.key) : -1;
-  return <CenaCassino sorteado={result && !spinning ? result.element : null}>
-    <header className="destiny-heading"><span className="destiny-seal"><ArcaneIcon name="cassino" size={30} /></span><div><p>Cassino Arcano</p><h1>Roda do Destino</h1><p>Menos tempo escolhendo. Um próximo passo para você.</p></div></header>
+  return <>
+  <CapaDeAba capa="cassino" titulo={rota.label} subtitulo={`${rota.description}. Menos tempo escolhendo, um próximo passo para você.`} />
+  <CenaCassino sorteado={result && !spinning ? result.element : null}>
     <div className="destiny-free"><ArcaneIcon name="invocar" size={18} /><span>Sorteio gratuito. Você decide quando começar.</span></div>
     {/* The one real pane of glass of the screen (.ds-glass-float, no blur of its own), lit from behind by the week's element and then by the chosen one. */}
     <div className="cas-palco" data-giro={spinning} data-revelado={result && !spinning ? '' : undefined}>
@@ -106,5 +111,6 @@ function DestinyWorkspace() {
     </section>
     {!options.length && <div className="destiny-empty cas-vazio"><RunasVaziasCassino /><h2>Nenhuma atividade nestes filtros</h2><p>Experimente outro tipo, elemento ou período. Você também pode criar uma nova atividade.</p><Link to="/invocar">Criar atividade<ArrowUpRight size={18} aria-hidden="true" /></Link></div>}
     {!!displayedOptions.length && <details className="destiny-options"><summary><span>{result ? 'Opções da última escolha' : 'Ver opções do sorteio'}<small>{displayedOptions.length} participantes</small></span><ChevronDown size={19} aria-hidden="true" /></summary><ol>{displayedOptions.map((item, index) => <li key={item.key}><span className="destiny-option-number">{index + 1}</span><ElementIcon element={item.element} size={19} /><div><strong>{item.title}</strong><small>{DESTINY_LABELS[item.kind]} · {item.when}{item.minutes && item.minutes > 0 ? ` · ${item.minutes} min previstos` : ''}</small></div></li>)}</ol></details>}
-  </CenaCassino>;
+  </CenaCassino>
+  </>;
 }

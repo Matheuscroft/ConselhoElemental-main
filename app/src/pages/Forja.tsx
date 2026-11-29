@@ -11,12 +11,16 @@ import { ForgeDraftCard } from '@/components/forge/ForgeDraftCard';
 import { INVOCATION_TYPES, type InvocationType } from '@/components/invocation/InvocationChoices';
 import { useAppStore } from '@/stores/appStore';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { CapaDeAba } from '@/components/ui/CapaDeAba';
 import '@/styles/elemental-design-system.css';
 import '@/components/forge/forge.css';
 import '@/components/forge/forge-uau.css';
 
 type Classification = Exclude<InvocationType, 'DRAFT'>;
 const TYPES = INVOCATION_TYPES.filter(type => type.id !== 'DRAFT');
+
+// Texto literal (igual a app-routes): o harness de tests/elemental/creation-errors não carrega esse módulo.
+const ROTA = { label: 'Forja', description: 'Assistente que cria com você' };
 
 export function Forja() {
   const accountId = useAppStore(state => state.currentAccountId);
@@ -154,8 +158,9 @@ function ForgeWorkspace({ accountId }: { accountId: string | null }) {
     announce({ title: selectedDraft.title, message: 'Rascunho excluído da Forja.' });
   }
 
-  return <CenaForja>
-    <header className="ds-cabecalho forge-cabecalho"><h1>Forja</h1><p>Toda conquista começa com uma ideia.</p></header>
+  return <>
+  <CapaDeAba capa="forja" titulo={ROTA.label} subtitulo={`${ROTA.description}. Toda conquista começa com uma ideia.`} />
+  <CenaForja>
     <div className="forge-layout">
       {/* The one real pane of glass of this screen, with the week's light behind it. */}
       <div className="forge-altar" data-selando={selando ? '' : undefined}>
@@ -231,5 +236,6 @@ function ForgeWorkspace({ accountId }: { accountId: string | null }) {
         {dialog?.mode === 'classify' && <motion.div key={classification} className="forge-type-hint" initial={{ opacity: reduceMotion ? 1 : 0 }} animate={{ opacity: 1 }} transition={beatUnless(reduceMotion, 'feedback')}>{selectedType?.example ?? 'Você pode cancelar e decidir depois.'}</motion.div>}
       </DialogContent>
     </Dialog>
-  </CenaForja>;
+  </CenaForja>
+  </>;
 }

@@ -1,3 +1,5 @@
+import { CapaDeAba } from '@/components/ui/CapaDeAba';
+import { APP_ROUTES } from '@/lib/app-routes';
 import { ElementalXpBadge } from '@/components/rewards/ElementalXpBadge';
 import { FITNESS_ICONS, FitnessGlyph } from '@/components/fitness-kit/FitnessGlyph';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -34,6 +36,8 @@ import type { Exercise, WorkoutExerciseCategory, WorkoutTemplate } from '@/types
 import { CATEGORY_ICONS, CATEGORY_LABELS } from '@/lib/workout';
 import type { CategoryOption } from '@/components/fitness-kit';
 import { RunningReferenceIcon, CoreReferenceIcon, SwimmingReferenceIcon, MartialArtsReferenceIcon, YogaReferenceIcon, CyclingReferenceIcon } from '@/components/fitness-kit/WorkoutReferenceIcons';
+
+const rotaTreinos = APP_ROUTES.find(r => r.id === 'treinos')!;
 
 const modalities = [
   { id: 'running', label: 'Corrida', icon: RunningReferenceIcon },
@@ -170,6 +174,7 @@ function FitnessLibraryRoot() {
 
   return <FitnessPageShell focused withNav showPageMap={false} hudTitle={tituloHud}>
     <div className="mx-auto max-w-xl">
+      {tab === 'workouts' && !modality && <div className="-mx-2 md:mx-0"><CapaDeAba capa="treinos" titulo={rotaTreinos.label} subtitulo={`${rotaTreinos.description}. Cada caminho tem a luz de um elemento.`} /></div>}
       <FitnessHeader hud title={tituloHud} subtitle={tab === 'workouts' && modality ? 'Exercícios, treinos e sequências' : 'Seu movimento, sua evolução'} onBack={() => { if (tab === 'workouts' && modality) { const next = new URLSearchParams(params); next.delete('modalidade'); next.delete('source'); setParams(next); } else navigate('/pilares'); }} backLabel={tab === 'workouts' && modality ? 'Voltar às modalidades' : 'Voltar aos Pilares'} />
       <Tabs value={tab} onValueChange={selectTab} className="mt-6">
         <TabsList aria-label="Seções de Exercício Físico" data-ativa={tab} className="fitness-elemental-tabs tr-abas ds-glass-float">

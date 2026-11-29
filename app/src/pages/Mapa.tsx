@@ -4,13 +4,15 @@
  */
 import React from 'react';
 import { AppLayout } from '@/components/layout';
+import { CapaDeAba } from '@/components/ui/CapaDeAba';
 import { CenaDaTela } from '@/components/mais/CenaDaTela';
 import { MapaDeRunas } from '@/components/mais/MapaDeRunas';
-import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import '@/components/elemental/page-atlas.css';
 import { useAppStore } from '@/stores/appStore';
 import { useWorkoutStore } from '@/stores/workoutStore';
 import { APP_ROUTES, INTERNAL_ROUTES } from '@/lib/app-routes';
+
+const rota = APP_ROUTES.find(r => r.id === 'mapa')!;
 
 export const Mapa: React.FC = () => {
   const { getCompletedTasksToday, getCompletedHabitsToday, getStreak } = useAppStore();
@@ -29,8 +31,8 @@ export const Mapa: React.FC = () => {
 
   return (
     <AppLayout>
+      <CapaDeAba capa="mapa" titulo={rota.label} subtitulo={`${rota.description}. Busque uma atividade ou abra uma categoria.`} />
       <CenaDaTela tela="mapa">
-        <header className="mapa-cabeca"><span className="mapa-emblema"><ArcaneIcon name="mapa" size={32} /></span><div><h1>Mapa de páginas</h1><p>Encontre seu próximo passo. Busque uma atividade ou abra uma categoria.</p></div></header>
         <MapaDeRunas routes={APP_ROUTES} liveStatus={liveStatus} />
 
         <details className="elemental-internal-routes">

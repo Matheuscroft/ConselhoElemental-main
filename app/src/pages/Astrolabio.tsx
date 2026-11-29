@@ -11,6 +11,8 @@ import { NumeroAstrolabio } from '@/components/astrolabio/NumeroAstrolabio';
 import { RodaAstrolabio } from '@/components/astrolabio/RodaAstrolabio';
 import { VazioAstrolabio } from '@/components/astrolabio/RunasVaziasAstrolabio';
 import { zodiacProfileAt } from '@/lib/sanctuary/zodiac';
+import { CapaDeAba } from '@/components/ui/CapaDeAba';
+import { APP_ROUTES } from '@/lib/app-routes';
 import { AppLayout } from '@/components/layout';
 import { useAppStore } from '@/stores/appStore';
 import { ELEMENTS, type ElementId } from '@/constants';
@@ -23,6 +25,8 @@ import '@/components/astrolabio/astrolabio-uau.css';
 
 const format = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 const tooltipStyle = { backgroundColor: 'rgb(var(--el-surface))', border: '1px solid rgb(var(--el-gold) / .3)', borderRadius: '12px', color: 'rgb(var(--el-text))' };
+
+const rota = APP_ROUTES.find(r => r.id === 'astrolabio')!;
 
 export function Astrolabio() {
   const accountId = useAppStore(state => state.currentAccountId);
@@ -47,11 +51,11 @@ function AstrolabioWorkspace() {
   const sol = useMemo(() => zodiacProfileAt(now), [now]);
   const destaque = hasScores ? elementScores.reduce((lider, score) => (score.percentage > lider.percentage ? score : lider)) : null;
 
-  return <CenaAstrolabio>
-    <header className="astrolabe-heading"><span className="astrolabe-seal" aria-hidden="true"><ArcaneIcon name="astrolabio" size={38} /></span>
-      <div><h1>Astrolábio</h1><p>Observe sua constância e o equilíbrio dos elementos.</p></div>
-      <Link to="/grimorio#grimoire-history">Abrir histórico<ArcaneIcon name="arquivo" size={18} /></Link>
-    </header>
+  return <>
+  <CapaDeAba capa="astrolabio" titulo={rota.label} subtitulo={`${rota.description}. Observe sua constância e o equilíbrio dos elementos.`} acao={
+    <Link className="ds-botao" data-tipo="secundario" to="/grimorio#grimoire-history">Abrir histórico<ArcaneIcon name="arquivo" size={18} /></Link>
+  } />
+  <CenaAstrolabio>
 
     <section className="astrolabe-overview" aria-labelledby="astrolabe-overview-title">
       <h2 id="astrolabe-overview-title">Seu panorama atual</h2><p>Totais atuais da sua jornada, sem filtro de período.</p>
@@ -102,5 +106,6 @@ function AstrolabioWorkspace() {
       <ul>{taskByElement.map(entry => <li key={entry.elementId}><ElementIcon element={entry.elementId} size={22} /><span>{entry.element}</span><strong>{entry.count}</strong><span className="astrolabe-task-meter" aria-hidden="true"><span style={{ width: `${entry.count / maxTasks * 100}%`, backgroundColor: entry.color }} /></span></li>)}</ul>
       <Link to="/rituais">Consultar Rituais<ArcaneIcon name="ritual" size={18} /></Link>
     </section>
-  </CenaAstrolabio>;
+  </CenaAstrolabio>
+  </>;
 }

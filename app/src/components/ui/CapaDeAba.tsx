@@ -5,7 +5,7 @@ import './capa-de-aba.css';
 
 export interface CapaDeAbaProps {
   readonly capa: CapaChave;
-  /** O nome mágico da aba: é o h1 real da página. */
+  /** O nome mágico da aba. O h1 real é o da HUD; aqui é só visual (aria-hidden). */
   readonly titulo: string;
   /** O nome funcional, em uma frase. */
   readonly subtitulo?: string;
@@ -63,7 +63,7 @@ export function CapaDeAba({ capa, titulo, subtitulo, acao }: CapaDeAbaProps) {
       <div className="capa-grao" aria-hidden="true" />
       <div className="capa-pe">
         <div className="capa-texto">
-          <h1 className="capa-titulo">{titulo}</h1>
+          <div className="capa-titulo" aria-hidden="true">{titulo}</div>
           {subtitulo && <p className="capa-subtitulo">{subtitulo}</p>}
         </div>
         {acao && <div className="capa-acao">{acao}</div>}

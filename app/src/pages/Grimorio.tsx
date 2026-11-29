@@ -20,11 +20,14 @@ import { useAppStore } from '@/stores/appStore';
 import { useWorkoutStore } from '@/stores/workoutStore';
 import { ELEMENTS, AVATARS } from '@/constants';
 import { ACENTO } from '@/lib/design/palette';
+import { CapaDeAba } from '@/components/ui/CapaDeAba';
+import { APP_ROUTES } from '@/lib/app-routes';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
 import './grimorio.css';
 import { hpDoDia } from '@/lib/recursos/vitalidade';
 
+const rota = APP_ROUTES.find(r => r.id === 'grimorio')!;
 const SECOES = [["grimoire-character", "Personagem", "Personagem", "corpo"], ["grimoire-diario", "Diário", "Diário do Aprendiz", "grimorio"], ["grimoire-elements", "Elementos", "Elementos", "estacoes"], ["grimoire-history", "Histórico", "Histórico", "historico"], ["grimoire-backup", "Cópia", "Cópia de segurança", "arquivo"]] as const;
 const format = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 
@@ -93,8 +96,8 @@ function GrimorioContent() {
   };
 
   return <AppLayout>
+    <CapaDeAba key={secaoAtiva === 'grimoire-diario' ? 'diario' : 'grimorio'} capa={secaoAtiva === 'grimoire-diario' ? 'diario' : 'grimorio'} titulo={secaoAtiva === 'grimoire-diario' ? 'Diário do Aprendiz' : rota.label} subtitulo={secaoAtiva === 'grimoire-diario' ? 'Suas anotações, uma página por dia.' : `${rota.description}. Cada conquista, uma nova página.`} />
     <CenaGrimorio entrada={entrada}>
-      <header className="ds-cabecalho gr-cabecalho"><h1>Meu Grimório</h1><p>Seu personagem. Cada conquista, uma nova página.</p></header>
       <nav className="gr-abas ds-glass-float" aria-label="Seções do Grimório" data-ativa={Math.max(0, SECOES.findIndex(([id]) => id === secaoAtiva))}><span className="gr-abas-indicador" aria-hidden="true" />{SECOES.map(([id, rotulo, nome, icone]) => <a key={id} href={`#${id}`} aria-label={nome} aria-current={secaoAtiva === id ? 'location' : undefined}><ArcaneIcon name={icone} size={20} /><span>{rotulo}</span></a>)}</nav>
 
       <section id="grimoire-character" tabIndex={-1} className="grimoire-sheet ds-glass-float" data-luz="" aria-labelledby="grimoire-character-name">
