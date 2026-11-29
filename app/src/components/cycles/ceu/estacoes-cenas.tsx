@@ -18,10 +18,29 @@ import type { TomDaEstacao } from '@/lib/temporal/ceu-dos-ciclos';
 
 export const LARGURA = 390;
 export const ALTURA = 600;
-/** Recorte da miniatura: do astro ao pé da silhueta próxima. */
-export const VIEWBOX_MINI = '0 70 390 500';
+/** Recorte quadrado da miniatura: o centro da cena, do astro ao pé da silhueta próxima. */
+export const VIEWBOX_MINI = '0 80 390 420';
+
+/**
+ * Arte opcional de cada estação. Enquanto não houver imagem, valem as camadas
+ * SVG procedurais acima (arte provisória). Para trocar por um render (webp ou
+ * avif, sangrando a cena inteira), preencha o campo da estação: a cena mostra
+ * a imagem em tela cheia e as miniaturas recortam a MESMA imagem.
+ */
+export interface ImagemEstacao {
+  readonly src: string;
+  /** Posição do recorte da miniatura quadrada, como em object-position. */
+  readonly foco?: string;
+}
+export const IMAGENS_ESTACOES: Partial<Record<TomDaEstacao, ImagemEstacao>> = {
+  spring: { src: '/estacoes/primavera.webp', foco: '25% 30%' },
+  summer: { src: '/estacoes/verao.webp', foco: '45% 35%' },
+  autumn: { src: '/estacoes/outono.webp', foco: '25% 35%' },
+  winter: { src: '/estacoes/inverno.webp', foco: '60% 40%' },
+};
 
 const ESCURO = '#080b12';
+
 
 function semente(valor: number) {
   let s = valor >>> 0;
@@ -303,10 +322,10 @@ export function FundoEstacao({ tom, faseLua, sul }: { tom: TomDaEstacao; faseLua
             {ARVORES.map(([x, y, r]) => (
               <g key={x}>
                 <rect x={x - 1.6} y={y - 6} width="3.2" height="22" fill="#2a2340" />
-                <circle cx={x} cy={y - 12} r={r} fill="#8a76ab" />
-                <circle cx={x - r * 0.7} cy={y - 7} r={r * 0.7} fill="#9d89bf" />
-                <circle cx={x + r * 0.75} cy={y - 8} r={r * 0.65} fill="#7a669b" />
-                <circle cx={x - r * 0.3} cy={y - 18} r={r * 0.6} fill="#b6a4d6" />
+                <circle cx={x} cy={y - 12} r={r} fill="#5a4a7a" />
+                <circle cx={x - r * 0.7} cy={y - 7} r={r * 0.7} fill="#68578a" />
+                <circle cx={x + r * 0.75} cy={y - 8} r={r * 0.65} fill="#4d3e6c" />
+                <circle cx={x - r * 0.3} cy={y - 18} r={r * 0.6} fill="#74629a" />
               </g>
             ))}
           </>
@@ -353,7 +372,7 @@ export function FrenteEstacao({ tom }: { tom: TomDaEstacao }) {
   return (
     <Camada p={1} py={1}>
       {tom === 'spring' ? (
-        <g strokeLinecap="round" strokeLinejoin="round" fill="none">
+        <g strokeLinecap="round" strokeLinejoin="round" fill="none" transform="translate(0 -56)">
           <Borda href="#esc-prox-spring-ramo" tinta={tinta} stroke largura={9} />
           <Borda href="#esc-prox-spring-fino" tinta={tinta} stroke largura={4.5} />
           <Borda href="#esc-prox-spring-pelo" tinta={tinta} stroke largura={2.2} />

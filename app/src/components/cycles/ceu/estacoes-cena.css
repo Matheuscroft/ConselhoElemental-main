@@ -1,21 +1,24 @@
 /*
- * Estações como Scroll Index. Uma cena de tela cheia por estação (SVG em
- * camadas, ver estacoes-cenas.tsx), a palavra gigante passando entre o fundo e
- * a silhueta próxima, um índice vertical de miniaturas à direita e, abaixo, a
- * página de leitura. A luz vem do alto à esquerda (Direção de Arte v1).
+ * Estações como Scroll Index, guiado pela rolagem. Um trilho de N telas com um
+ * palco sticky de uma tela (menos a HUD e a barra inferior); o quanto se rolou
+ * escolhe a cena (EstacaoPalco), que se funde à anterior em 420 ms. A palavra
+ * gigante fica por cima de toda a cena; à direita, uma pílula escura com as
+ * miniaturas; abaixo do trilho, a página de leitura. A luz vem do alto à
+ * esquerda (Direção de Arte v1).
  *
- * Só transform e opacity se movem. Tempos: tokens --ds-duration-* (ou múltiplos
- * deles). CSS moderno com reserva: @property, color-mix, initial-letter,
- * text-wrap, animation-timeline e dvh têm valor de reserva logo antes ou
- * dentro de @supports; no WebKit do iPhone que não os conheça a tela segue
- * inteira, só sem o refinamento.
+ * Só transform e opacity se movem. Tempos: tokens --ds-duration-*. CSS moderno
+ * com reserva: container queries, snap, background-clip, svh e color-mix têm
+ * valor de reserva; no WebKit que não os conheça a tela segue inteira.
  */
 
-@property --esc-y { syntax: "<length>"; inherits: true; initial-value: 0px; }
-
+/* A HUD e a barra de baixo; as variáveis valem também na raiz, onde o snap as lê. */
+:root:has(.est-palco), .est-palco {
+  --esc-hud: 52px;
+  --esc-nav: calc(64px + env(safe-area-inset-bottom, 0px));
+}
 .est-palco {
   --esc-sangria: 16px;
-  --esc-alto: 600px;
+  --esc-alto: max(420px, calc(100vh - var(--esc-hud) - var(--esc-nav)));
   position: relative;
   display: block;
   min-width: 0;
@@ -24,60 +27,105 @@
   isolation: isolate;
   -webkit-tap-highlight-color: transparent;
 }
+@supports (height: 100svh) {
+  .est-palco { --esc-alto: max(420px, calc(100svh - var(--esc-hud) - var(--esc-nav))); }
+}
 
 .esc-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
 
+/* ---------------------------------------------------- trilho, palco e snap */
+.esc-trilho { position: relative; height: calc(var(--n, 4) * var(--esc-alto)); }
+.esc-palco { position: sticky; top: var(--esc-hud); height: var(--esc-alto); }
+/* Um ponto de encaixe por cena. "proximity": a rolagem nunca fica presa, e a página de leitura continua alcançável. */
+.esc-ponto { position: absolute; left: 0; top: calc(var(--i, 0) * var(--esc-alto)); width: 1px; height: var(--esc-alto); pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(.est-palco:not([data-reduzido])) { scroll-snap-type: y proximity; scroll-padding-top: var(--esc-hud); }
+  .esc-ponto { scroll-snap-align: start; }
+}
+
 /* ---------------------------------------------------------------- a cena */
 .esc-cena {
-  position: relative;
-  height: var(--esc-alto);
+  position: absolute;
+  inset: 0;
   overflow: clip;
   background: rgb(var(--el-canvas));
-  touch-action: pan-y;
   contain: layout paint;
-  view-timeline: --esc-cena block;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .esc-camada { position: absolute; inset: 0; }
+/* Fusão de 420 ms com saída suave: a que entra sobe de 0 a 100%, a que sai fica inteira até a metade e o fundo nunca aparece. */
 .esc-camada[data-fase="entra"] { animation: esc-aparece var(--ds-duration-settle) var(--ds-ease) both; }
 .esc-camada[data-fase="sai"] { animation: esc-some var(--ds-duration-settle) var(--ds-ease) both; pointer-events: none; }
 .esc-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.esc-imagem { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 60%; }
 
-/* Camadas 1 a 4: a que entra chega deslocada (paralaxe de entrada); a rolagem soma um deslocamento pequeno. */
-.esc-l { translate: 0 calc(var(--esc-y, 0px) * var(--py, 0)); }
+/* Camadas 1 a 4: a que entra chega deslocada (paralaxe de entrada). */
 .esc-camada[data-fase="entra"] .esc-l { animation: esc-chega var(--ds-duration-settle) var(--ds-ease) both; }
 @keyframes esc-chega { from { transform: translateX(calc(var(--lado, 1) * var(--entrada, 24px) * var(--p, 0))); } }
 @keyframes esc-aparece { from { opacity: 0; } }
-@keyframes esc-some { to { opacity: 0; } }
-
-/* A paralaxe da rolagem, quando o navegador sabe: sem listener. Senão o rAF do componente escreve --esc-y. */
-@supports (animation-timeline: view()) {
-  .esc-l { animation: esc-rola linear both; animation-timeline: --esc-cena; animation-range: exit 0% exit 100%; translate: none; }
-  .esc-camada[data-fase="entra"] .esc-l { animation: esc-chega var(--ds-duration-settle) var(--ds-ease) both, esc-rola linear both; animation-timeline: auto, --esc-cena; animation-range: normal, exit 0% exit 100%; }
-}
-@keyframes esc-rola { to { translate: 0 calc(16px * var(--py, 0)); } }
+@keyframes esc-some { 0%, 50% { opacity: 1; } 100% { opacity: 0; } }
 
 /* ---------------------------------------------------------- palavra-cena */
+/* Por cima de toda a cena, centrada, sans bold, ~13% da largura (o degrau gigante é o teto). */
 .esc-titulo {
+  --ds-titulo-cena: min(var(--ds-text-gigante), 13vw);
   position: absolute;
-  left: 16px;
-  top: 392px;
+  left: 0;
+  right: 0;
+  bottom: 15%;
   margin: 0;
-  font-family: var(--ds-font-heading);
-  font-weight: 600;
-  font-size: var(--ds-text-gigante);
+  isolation: isolate;
+  text-align: center;
+  font-family: var(--ds-font-body);
+  font-weight: 700;
+  font-size: var(--ds-titulo-cena, var(--ds-text-gigante));
   line-height: 1;
-  letter-spacing: .02em;
+  letter-spacing: -.01em;
   white-space: nowrap;
-  color: rgb(var(--el-text));
-  color: var(--est-tinta);
-  /* Bisel de letra, sem brilho: acende em cima e à esquerda, sombra para baixo e à direita. */
-  text-shadow: -1px -1px 0 rgb(255 255 255 / .35), var(--sombra-2);
+  color: #fff;
   pointer-events: none;
 }
-.esc-camada[data-fase="entra"] .esc-titulo { animation: esc-titulo-entra var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-stagger) * 2) both; }
-.esc-camada[data-fase="sai"] .esc-titulo { animation: esc-titulo-sai var(--ds-duration-reveal) var(--ds-ease) both; }
-@keyframes esc-titulo-entra { from { opacity: 0; transform: translateY(16px); } }
-@keyframes esc-titulo-sai { to { opacity: 0; transform: translateY(-12px); } }
+@supports (width: 1cqw) {
+  .esc-titulo { --ds-titulo-cena: min(var(--ds-text-gigante), 13cqw); }
+}
+.esc-palavra { position: relative; display: inline-block; color: #fff; }
+/* Degradê vertical branco para cinza translúcido; o reflexo no chão repete a palavra de ponta-cabeça. */
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .esc-palavra, .esc-titulo::after {
+    background: linear-gradient(180deg, #fff 35%, rgb(255 255 255 / .78));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+}
+.esc-titulo::after {
+  content: attr(data-texto);
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 92%;
+  transform: scaleY(-1);
+  opacity: .22;
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 70%);
+  mask-image: linear-gradient(180deg, #000, transparent 70%);
+}
+/* Sombra suave atrás da palavra: garante a leitura sobre as partes claras da cena. */
+.esc-titulo::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -.5em 8% -.4em;
+  background: radial-gradient(ellipse closest-side, rgb(var(--el-canvas) / .6), rgb(var(--el-canvas) / .4) 60%, rgb(var(--el-canvas) / 0));
+  pointer-events: none;
+}
+/* Troca: as duas palavras ficam no mesmo lugar durante os 420 ms, sem vazio; a opacidade vem da camada. */
+.esc-camada[data-fase="entra"] .esc-titulo { animation: esc-titulo-entra var(--ds-duration-settle) var(--ds-ease) both; }
+.esc-camada[data-fase="sai"] .esc-titulo { animation: esc-titulo-sai var(--ds-duration-settle) var(--ds-ease) both; }
+@keyframes esc-titulo-entra { from { transform: translateY(12px); } }
+@keyframes esc-titulo-sai { to { transform: translateY(-12px); } }
 
 /* ------------------------------------------------------------ partículas */
 .esc-svg-particulas { pointer-events: none; }
@@ -116,47 +164,58 @@
 .esc-vinheta::before { content: ""; position: absolute; inset: 0; background-image: var(--grao-pedra); background-size: 160px; opacity: .6; mix-blend-mode: multiply; }
 
 /* -------------------------------------------------- índice e anel do ano */
+/* Anel do ano e pílula ficam à direita, no alto, e não cobrem a palavra (embaixo). */
 .esc-lateral {
   position: absolute;
-  top: 48px;
-  right: 16px;
+  top: 16px;
+  right: 12px;
   display: grid;
   justify-items: end;
-  gap: 14px;
+  gap: 12px;
 }
-.esc-indice { display: grid; gap: 8px; touch-action: none; }
+/* Pílula sólida e escura, sem vidro. Só os toques nas miniaturas são capturados: a rolagem da página nunca fica presa. */
+.esc-indice {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 22px;
+  background: rgb(40 40 40 / .88);
+  box-shadow: var(--sombra-2);
+}
 .esc-mini {
   position: relative;
   box-sizing: border-box;
-  width: 56px;
-  height: 72px;
-  padding: 1.5px;
+  inline-size: 60px;
+  block-size: 60px;
+  padding: 0;
   border: 0;
-  border-radius: 12px;
-  background: var(--mat-latao);
-  box-shadow: var(--mat-latao-bisel), var(--sombra-1);
-  opacity: .6;
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgb(var(--el-canvas));
   cursor: pointer;
-  transition: transform var(--ds-duration-settle) var(--ds-ease), opacity var(--ds-duration-settle) var(--ds-ease);
+  opacity: .3;
+  transition: transform var(--ds-duration-settle) var(--ds-ease), opacity var(--ds-duration-settle) var(--ds-ease), box-shadow var(--ds-duration-reveal) var(--ds-ease);
 }
-.esc-mini[data-ativa] { opacity: 1; transform: scale(1.12); background: var(--mat-latao-grad); box-shadow: var(--mat-latao-bisel), var(--sombra-2); }
+/* Dock por distância da ativa: 1, .75, .5, .3. */
+.esc-mini[data-dist="1"] { opacity: .75; }
+.esc-mini[data-dist="2"] { opacity: .5; }
+.esc-mini[data-ativa] { opacity: 1; transform: scale(1.15); box-shadow: 0 0 0 2px #fff; }
 .esc-mini:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }
-/* Tacha de latão à esquerda da ativa, apontando o título. */
-.esc-mini[data-ativa]::before {
-  content: "";
-  position: absolute;
-  left: -12px;
-  top: calc(50% - var(--orn-tacha) / 2);
-  width: var(--orn-tacha);
-  height: var(--orn-tacha);
-  background: var(--mat-latao-grad);
-  box-shadow: var(--sombra-1);
-  transform: rotate(45deg);
-}
-.esc-mini-svg { display: block; width: 100%; height: 100%; clip-path: inset(0 round 10.5px); background: rgb(var(--el-canvas)); }
+.esc-mini-svg, .esc-mini-img { display: block; width: 100%; height: 100%; }
+.esc-mini-img { object-fit: cover; }
 .esc-mini-svg .esc-l { translate: none; animation: none; }
 
-.esc-anel { width: 40px; height: 40px; overflow: visible; }
+/* O anel do ano ganha fundo de disco escuro para ler sobre qualquer cena. */
+.esc-anel {
+  box-sizing: content-box;
+  width: 40px;
+  height: 40px;
+  padding: 6px;
+  overflow: visible;
+  border-radius: 50%;
+  background: rgb(40 40 40 / .88);
+  box-shadow: var(--sombra-1);
+}
 .esc-anel-setor { fill: rgb(var(--el-muted) / .22); fill: color-mix(in srgb, var(--cor) 22%, transparent); stroke: var(--mat-latao); stroke-opacity: .5; stroke-width: 3; }
 .esc-anel-setor[data-ativo] { fill: color-mix(in srgb, var(--cor) 55%, transparent); stroke-opacity: 1; }
 .esc-anel-ponteiro { stroke: rgb(var(--el-gold)); stroke-width: 7; stroke-linecap: round; }
@@ -192,12 +251,15 @@
 .est-datas i { font-family: var(--ds-font-body); font-style: normal; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .est-proxima { margin: 0; max-width: 52ch; font-size: var(--ds-text-small); line-height: 1.6; color: rgb(var(--el-text)); font-variant-numeric: tabular-nums; }
 .est-hemisferio { display: block; margin: 20px var(--esc-sangria) 0; color: rgb(var(--el-text)); }
+/* Foco do select (classe compartilhada .temporal-select): contorno sólido de 2 px em ouro. */
+/* Repetido de propósito: vence a regra de foco de campos em elemental-profundidade.css, que zera o contorno. */
+.temporal-select select:focus-visible:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; box-shadow: none; }
 
 /* ------------------------------------------------ movimento reduzido */
-/* Partículas paradas como numa ilustração, troca só por opacidade, sem paralaxe. */
+/* Partículas paradas como numa ilustração, sem snap, sem paralaxe; a troca é só de opacidade. */
 @media (prefers-reduced-motion: reduce) {
   .esc-gota { animation: none; opacity: .8; will-change: auto; }
-  .esc-l { translate: none; animation: none !important; }
+  .esc-l { animation: none !important; }
   .esc-mini { transition: opacity var(--ds-duration-reveal) var(--ds-ease); }
   .esc-camada[data-fase="entra"] { animation: esc-aparece var(--ds-duration-reveal) var(--ds-ease) both; }
   .esc-camada[data-fase="sai"] { animation: esc-some var(--ds-duration-reveal) var(--ds-ease) both; }

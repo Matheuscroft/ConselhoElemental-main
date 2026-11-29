@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { SeloElemental } from '@/components/elemental/SeloElemental';
 import { FASES_LUA } from '@/components/elemental/glifos-ceu';
 import { SEASON_STORIES, type seasonCycle } from '@/components/temporal/celestial/season-presentation';
@@ -7,7 +7,7 @@ import { temaDaEstacao, type TomDaEstacao } from '@/lib/temporal/ceu-dos-ciclos'
 import { DURATION } from '@/lib/motion/motion';
 import { useMotionPreference } from '@/components/motion/useMotionPreference';
 import type { ElementId } from '@/types';
-import { DefsEstacoes, FrenteEstacao, FundoEstacao, ParticulasEstacao, VIEWBOX_MINI } from './estacoes-cenas';
+import { DefsEstacoes, FrenteEstacao, FundoEstacao, IMAGENS_ESTACOES, ParticulasEstacao, VIEWBOX_MINI } from './estacoes-cenas';
 import './ceu-dos-ciclos.css';
 import './ceu-paginas.css';
 import './estacoes-cena.css';
@@ -59,7 +59,6 @@ function setor(centro: number) {
   return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${R_FORA} ${R_FORA} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}A${R_DENTRO} ${R_DENTRO} 0 0 0 ${x3.toFixed(1)} ${y3.toFixed(1)}Z`;
 }
 
-const LIMIAR_DESLIZE = 44;
 const PROFUNDIDADE_ENTRADA = 24;
 
 export interface EstacaoPalcoProps {
@@ -70,11 +69,12 @@ export interface EstacaoPalcoProps {
 }
 
 /**
- * Estações como Scroll Index: uma cena de tela cheia por estação, desenhada em
- * camadas de SVG (estacoes-cenas.tsx), com a palavra gigante passando por trás
- * da silhueta próxima e, à direita, um índice vertical de miniaturas da mesma
- * cena. Abaixo da cena fica a página de leitura. A cena é decorativa
- * (aria-hidden): o nome, as datas e o elemento regente estão no texto.
+ * Estações como Scroll Index, guiado pela rolagem: um trilho de N telas com um
+ * palco `sticky` de uma tela; o quanto se rolou escolhe a cena, que se funde à
+ * anterior em 420 ms. As miniaturas, em uma pílula escura, marcam o lugar e
+ * levam à cena ao toque. A palavra gigante fica por cima de toda a cena. A
+ * página de leitura vem depois do trilho. A cena é decorativa (aria-hidden):
+ * o nome, as datas e o elemento regente estão no texto.
  */
 export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: EstacaoPalcoProps) {
   const [escolhida, setEscolhida] = useState(0);
@@ -82,16 +82,18 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
   const [lado, setLado] = useState(1);
   const reduzido = useMotionPreference();
   const raiz = useRef<HTMLElement>(null);
-  const cena = useRef<HTMLDivElement>(null);
-  const indice = useRef<HTMLDivElement>(null);
+  const trilho = useRef<HTMLDivElement>(null);
+  const palco = useRef<HTMLDivElement>(null);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const limpar = useRef<number>(0);
-  const toque = useRef<{ x: number; y: number; ativo: boolean } | null>(null);
+  /** Rolagem pedida por toque ou tecla: enquanto ela não chega, a rolagem não escolhe cena. */
+  const alvo = useRef<{ topo: number; ate: number } | null>(null);
+  const escolherRef = useRef<(destino: number) => void>(() => undefined);
   const [faseLua] = useState(() => FASES_LUA[Math.round(lunarSnapshot(now).longitude / 45) % 8]);
 
   useEffect(() => () => window.clearTimeout(limpar.current), []);
 
-  // Partículas e rolagem só trabalham com a cena à vista e a aba visível.
+  // Partículas só trabalham com a cena à vista e a aba visível.
   useEffect(() => {
     const no = raiz.current;
     if (!no) return undefined;
@@ -104,42 +106,64 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
     return () => { olho.disconnect(); document.removeEventListener('visibilitychange', aplicar); };
   }, []);
 
-  // Paralaxe da rolagem: scroll-driven animation no CSS quando existe; senão, um rAF por quadro.
+  // A rolagem escolhe a cena: um rAF por quadro mede o quanto o trilho já passou do topo do palco.
+  const total = estacoes.length;
   useEffect(() => {
-    const no = cena.current;
-    if (!no || reduzido) return undefined;
-    if (typeof CSS !== 'undefined' && CSS.supports('animation-timeline: view()')) return undefined;
+    const no = trilho.current;
+    const tela = palco.current;
+    if (!no || !tela) return undefined;
     let quadro = 0;
     const medir = () => {
       quadro = 0;
-      if (no.closest('[data-pausa="sim"]')) return;
-      const caixa = no.getBoundingClientRect();
-      const t = Math.min(1, Math.max(0, -caixa.top / caixa.height));
-      no.style.setProperty('--esc-y', `${(t * 16).toFixed(1)}px`);
+      const pedido = alvo.current;
+      if (pedido) {
+        if (Math.abs(window.scrollY - pedido.topo) < 4 || performance.now() > pedido.ate) alvo.current = null;
+        else return;
+      }
+      const alto = tela.offsetHeight;
+      if (alto === 0) return;
+      const topo = Number.parseFloat(getComputedStyle(tela).top) || 0;
+      const andado = topo - no.getBoundingClientRect().top;
+      escolherRef.current(Math.min(total - 1, Math.max(0, Math.round(andado / alto))));
     };
     const aoRolar = () => { if (!quadro) quadro = window.requestAnimationFrame(medir); };
-    document.addEventListener('scroll', aoRolar, { capture: true, passive: true });
+    window.addEventListener('scroll', aoRolar, { passive: true });
+    window.addEventListener('resize', aoRolar);
+    aoRolar();
     return () => {
-      document.removeEventListener('scroll', aoRolar, { capture: true });
+      window.removeEventListener('scroll', aoRolar);
+      window.removeEventListener('resize', aoRolar);
       window.cancelAnimationFrame(quadro);
     };
-  }, [reduzido]);
+  }, [total]);
 
   const atual = estacoes[0];
   if (!atual) return null;
 
-  const escolher = (destino: number, foco = false) => {
-    if (destino === escolhida || destino < 0 || destino >= estacoes.length) return;
+  const escolher = (destino: number) => {
+    if (destino === escolhida || destino < 0 || destino >= total) return;
     setLado(destino > escolhida ? 1 : -1);
     setAnterior(escolhida);
     setEscolhida(destino);
     window.clearTimeout(limpar.current);
     limpar.current = window.setTimeout(() => setAnterior(null), reduzido ? DURATION.reveal : DURATION.settle);
-    if (foco) tabs.current[destino]?.focus();
+  };
+  escolherRef.current = escolher;
+
+  // Tocar numa miniatura, ou usar o teclado: a página rola até a cena (suave, ou direto com movimento reduzido).
+  const irPara = (destino: number, foco = false) => {
+    const no = trilho.current;
+    const tela = palco.current;
+    if (!no || !tela) return;
+    const topo = Number.parseFloat(getComputedStyle(tela).top) || 0;
+    const y = Math.max(0, window.scrollY + no.getBoundingClientRect().top - topo + destino * tela.offsetHeight);
+    alvo.current = { topo: y, ate: performance.now() + 1400 };
+    escolher(destino);
+    window.scrollTo({ top: y, behavior: reduzido ? 'auto' : 'smooth' });
+    if (foco) tabs.current[destino]?.focus({ preventScroll: true });
   };
 
   const aoTeclar = (evento: KeyboardEvent) => {
-    const total = estacoes.length;
     let destino: number | null = null;
     if (evento.key === 'ArrowDown' || evento.key === 'ArrowRight') destino = (escolhida + 1) % total;
     else if (evento.key === 'ArrowUp' || evento.key === 'ArrowLeft') destino = (escolhida + total - 1) % total;
@@ -147,28 +171,7 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
     else if (evento.key === 'End') destino = total - 1;
     if (destino === null) return;
     evento.preventDefault();
-    escolher(destino, true);
-  };
-
-  // Deslizar na horizontal sobre a cena: anterior ou próxima.
-  const aoTocarCena = (evento: PointerEvent) => { toque.current = { x: evento.clientX, y: evento.clientY, ativo: true }; };
-  const aoSoltarCena = (evento: PointerEvent) => {
-    const inicio = toque.current;
-    toque.current = null;
-    if (!inicio) return;
-    const dx = evento.clientX - inicio.x;
-    const dy = evento.clientY - inicio.y;
-    if (Math.abs(dx) < LIMIAR_DESLIZE || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-    escolher(dx < 0 ? Math.min(estacoes.length - 1, escolhida + 1) : Math.max(0, escolhida - 1));
-  };
-
-  // Arrastar na vertical sobre o índice: a miniatura sob o dedo vira a escolhida.
-  const aoArrastarIndice = (evento: PointerEvent) => {
-    if (evento.pointerType === 'mouse' && evento.buttons === 0) return;
-    const caixa = indice.current?.getBoundingClientRect();
-    if (!caixa || caixa.height === 0) return;
-    const t = (evento.clientY - caixa.top) / caixa.height;
-    escolher(Math.min(estacoes.length - 1, Math.max(0, Math.floor(t * estacoes.length))));
+    irPara(destino, true);
   };
 
   const totalDias = Math.max(1, diasEntre(atual.start, atual.end));
@@ -211,84 +214,93 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
       data-movendo={anterior === null ? undefined : ''}
       data-reduzido={reduzido || undefined}
       data-pausa="nao"
-      style={{ ...tinta(principal.elemento), '--lado': lado, '--entrada': `${PROFUNDIDADE_ENTRADA}px` } as CSSProperties}
+      style={{ ...tinta(principal.elemento), '--lado': lado, '--entrada': `${PROFUNDIDADE_ENTRADA}px`, '--n': total } as CSSProperties}
     >
       <DefsEstacoes />
-      <div
-        ref={cena}
-        className="esc-cena"
-        aria-hidden="true"
-        onPointerDown={aoTocarCena}
-        onPointerUp={aoSoltarCena}
-        onPointerCancel={() => { toque.current = null; }}
-      >
-        {camadas.map((c) => (
-          <div key={c.estacao.name} className="esc-camada" data-fase={c.fase} data-tom={c.tom} style={tinta(c.elemento)}>
-            <svg className="esc-svg" viewBox="0 0 390 600" preserveAspectRatio="xMidYMax slice" focusable="false">
-              <FundoEstacao tom={c.tom} faseLua={faseLua} sul={sul} />
-            </svg>
-            <p className="esc-titulo">{c.estacao.name}</p>
-            <svg className="esc-svg" viewBox="0 0 390 600" preserveAspectRatio="xMidYMax slice" focusable="false">
-              <FrenteEstacao tom={c.tom} />
-            </svg>
-            <svg className="esc-svg esc-svg-particulas" viewBox="0 0 390 600" preserveAspectRatio="xMidYMax slice" focusable="false">
-              <ParticulasEstacao tom={c.tom} />
-            </svg>
+      <div ref={trilho} className="esc-trilho">
+        {estacoes.map((estacao, posicao) => <span key={estacao.name} className="esc-ponto" style={{ '--i': posicao } as CSSProperties} aria-hidden="true" />)}
+        <div ref={palco} className="esc-palco">
+          <div className="esc-cena" aria-hidden="true">
+            {camadas.map((c) => {
+              const imagem = IMAGENS_ESTACOES[c.tom];
+              return (
+                <div key={c.estacao.name} className="esc-camada" data-fase={c.fase} data-tom={c.tom} style={tinta(c.elemento)}>
+                  {imagem ? (
+                    <img className="esc-imagem" src={imagem.src} alt="" decoding="async" draggable={false} />
+                  ) : (
+                    <>
+                      <svg className="esc-svg" viewBox="0 0 390 600" preserveAspectRatio="xMidYMax slice" focusable="false">
+                        <FundoEstacao tom={c.tom} faseLua={faseLua} sul={sul} />
+                      </svg>
+                      <svg className="esc-svg" viewBox="0 0 390 600" preserveAspectRatio="xMidYMax slice" focusable="false">
+                        <FrenteEstacao tom={c.tom} />
+                      </svg>
+                      <svg className="esc-svg esc-svg-particulas" viewBox="0 0 390 600" preserveAspectRatio="xMidYMax slice" focusable="false">
+                        <ParticulasEstacao tom={c.tom} />
+                      </svg>
+                    </>
+                  )}
+                  <div className="esc-vinheta" />
+                  <p className="esc-titulo" data-texto={c.estacao.name}><span className="esc-palavra">{c.estacao.name}</span></p>
+                </div>
+              );
+            })}
           </div>
-        ))}
-        <div className="esc-vinheta" />
-      </div>
 
-      <div className="esc-lateral">
-        <div
-          ref={indice}
-          className="esc-indice"
-          role="tablist"
-          aria-label="Estações do ciclo"
-          aria-orientation="vertical"
-          onKeyDown={aoTeclar}
-          onPointerMove={aoArrastarIndice}
-        >
-          {estacoes.map((estacao, posicao) => {
-            const tom = tomDe(estacao.name);
-            const elemento = elementoDe(estacao.name);
-            return (
-              <button
-                key={estacao.name}
-                ref={(no) => { tabs.current[posicao] = no; }}
-                type="button"
-                role="tab"
-                id={`est-tab-${posicao}`}
-                aria-selected={posicao === escolhida}
-                aria-controls="est-cena"
-                aria-label={`${estacao.name}, ${posicao === 0 ? 'estação atual' : `começa em ${dataLonga(estacao.start)}`}`}
-                tabIndex={posicao === escolhida ? 0 : -1}
-                className="esc-mini"
-                data-ativa={posicao === escolhida || undefined}
-                style={tinta(elemento)}
-                onClick={() => escolher(posicao)}
-              >
-                <svg className="esc-mini-svg" viewBox={VIEWBOX_MINI} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-                  <FundoEstacao tom={tom} faseLua={faseLua} sul={sul} />
-                  <FrenteEstacao tom={tom} />
-                </svg>
-              </button>
-            );
-          })}
+          <div className="esc-lateral">
+            <svg className="esc-anel" viewBox="0 0 240 240" aria-hidden="true" focusable="false">
+              {estacoes.map((estacao, posicao) => (
+                <path
+                  key={estacao.name}
+                  d={setor(posicao * 90)}
+                  className="esc-anel-setor"
+                  data-ativo={posicao === escolhida || undefined}
+                  style={{ '--cor': `var(--element-${elementoDe(estacao.name)})` } as CSSProperties}
+                />
+              ))}
+              <line className="esc-anel-ponteiro" x1={hx2} y1={hy2} x2={hx} y2={hy} />
+              <circle className="esc-anel-ponto" cx={hx} cy={hy} r="9" />
+            </svg>
+            <div
+              className="esc-indice"
+              role="tablist"
+              aria-label="Estações do ciclo"
+              aria-orientation="vertical"
+              onKeyDown={aoTeclar}
+            >
+              {estacoes.map((estacao, posicao) => {
+                const tom = tomDe(estacao.name);
+                const imagem = IMAGENS_ESTACOES[tom];
+                return (
+                  <button
+                    key={estacao.name}
+                    ref={(no) => { tabs.current[posicao] = no; }}
+                    type="button"
+                    role="tab"
+                    id={`est-tab-${posicao}`}
+                    aria-selected={posicao === escolhida}
+                    aria-controls="est-cena"
+                    aria-label={`${estacao.name}, ${posicao === 0 ? 'estação atual' : `começa em ${dataLonga(estacao.start)}`}`}
+                    tabIndex={posicao === escolhida ? 0 : -1}
+                    className="esc-mini"
+                    data-ativa={posicao === escolhida || undefined}
+                    data-dist={Math.min(3, Math.abs(posicao - escolhida))}
+                    onClick={() => irPara(posicao)}
+                  >
+                    {imagem ? (
+                      <img className="esc-mini-img" src={imagem.src} alt="" decoding="async" draggable={false} style={{ objectPosition: imagem.foco ?? '50% 60%' }} />
+                    ) : (
+                      <svg className="esc-mini-svg" viewBox={VIEWBOX_MINI} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+                        <FundoEstacao tom={tom} faseLua={faseLua} sul={sul} />
+                        <FrenteEstacao tom={tom} />
+                      </svg>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
-        <svg className="esc-anel" viewBox="0 0 240 240" aria-hidden="true" focusable="false">
-          {estacoes.map((estacao, posicao) => (
-            <path
-              key={estacao.name}
-              d={setor(posicao * 90)}
-              className="esc-anel-setor"
-              data-ativo={posicao === escolhida || undefined}
-              style={{ '--cor': `var(--element-${elementoDe(estacao.name)})` } as CSSProperties}
-            />
-          ))}
-          <line className="esc-anel-ponteiro" x1={hx2} y1={hy2} x2={hx} y2={hy} />
-          <circle className="esc-anel-ponto" cx={hx} cy={hy} r="9" />
-        </svg>
       </div>
 
       <div className="esc-leitura" id="est-cena" role="tabpanel" aria-labelledby={`est-tab-${escolhida}`} aria-live="polite">
