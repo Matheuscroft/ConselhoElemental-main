@@ -1,12 +1,16 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { SeloElemental } from '@/components/elemental/SeloElemental';
+import { FASES_LUA } from '@/components/elemental/glifos-ceu';
 import { SEASON_STORIES, type seasonCycle } from '@/components/temporal/celestial/season-presentation';
+import { lunarSnapshot } from '@/components/temporal/celestial/lunar-presentation';
 import { temaDaEstacao, type TomDaEstacao } from '@/lib/temporal/ceu-dos-ciclos';
 import { DURATION } from '@/lib/motion/motion';
+import { useMotionPreference } from '@/components/motion/useMotionPreference';
 import type { ElementId } from '@/types';
-import { EstacaoTela } from './EstacaoTela';
+import { DefsEstacoes, FrenteEstacao, FundoEstacao, ParticulasEstacao, VIEWBOX_MINI } from './estacoes-cenas';
 import './ceu-dos-ciclos.css';
 import './ceu-paginas.css';
+import './estacoes-cena.css';
 
 type Estacoes = ReturnType<typeof seasonCycle>;
 
@@ -23,9 +27,11 @@ export const ELEMENTO_DA_ESTACAO: Record<TomDaEstacao, ElementId> = {
   winter: 'agua',
 };
 const NOME_DO_ELEMENTO: Record<ElementId, string> = { fogo: 'Fogo', terra: 'Terra', agua: 'Água', ar: 'Ar' };
+const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 
 const dataLonga = (data: Date) => data.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
-const dataCurta = (data: Date) => data.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '');
+/** "21 · XII": a data em numeral e mês romano. */
+const dataRomana = (data: Date) => `${data.getDate()} · ${ROMANOS[data.getMonth()]}`;
 const inicioDoDia = (data: Date) => new Date(data.getFullYear(), data.getMonth(), data.getDate());
 /** Whole days between two local dates, immune to the hour changing. */
 const diasEntre = (de: Date, ate: Date) => Math.round((inicioDoDia(ate).getTime() - inicioDoDia(de).getTime()) / DIA_MS);
@@ -35,7 +41,7 @@ const elementoDe = (nome: string): ElementId => ELEMENTO_DA_ESTACAO[tomDe(nome)]
 const CENTRO = 120;
 const R_FORA = 112;
 const R_DENTRO = 64;
-const FOLGA = 2;
+const FOLGA = 6;
 
 function ponto(graus: number, raio: number) {
   const rad = ((graus - 90) * Math.PI) / 180;
@@ -50,8 +56,11 @@ function setor(centro: number) {
   const [x1, y1] = ponto(a1, R_FORA);
   const [x2, y2] = ponto(a1, R_DENTRO);
   const [x3, y3] = ponto(a0, R_DENTRO);
-  return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${R_FORA} ${R_FORA} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}A${R_DENTRO} ${R_DENTRO} 0 0 0 ${x3.toFixed(2)} ${y3.toFixed(2)}Z`;
+  return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${R_FORA} ${R_FORA} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}A${R_DENTRO} ${R_DENTRO} 0 0 0 ${x3.toFixed(1)} ${y3.toFixed(1)}Z`;
 }
+
+const LIMIAR_DESLIZE = 44;
+const PROFUNDIDADE_ENTRADA = 24;
 
 export interface EstacaoPalcoProps {
   readonly estacoes: Estacoes;
@@ -61,36 +70,72 @@ export interface EstacaoPalcoProps {
 }
 
 /**
- * The clock of the year: a ring of four season quadrants (each with the seal of
- * its ruling element) and a pointer on today's place in the current season.
- * Choosing a season, by the ring, the vertical index or the arrow keys, turns
- * the ring until it sits on top and cross-fades the scene: sky, halo in the ink
- * of the element, title, a short sentence and the ruling element.
+ * Estações como Scroll Index: uma cena de tela cheia por estação, desenhada em
+ * camadas de SVG (estacoes-cenas.tsx), com a palavra gigante passando por trás
+ * da silhueta próxima e, à direita, um índice vertical de miniaturas da mesma
+ * cena. Abaixo da cena fica a página de leitura. A cena é decorativa
+ * (aria-hidden): o nome, as datas e o elemento regente estão no texto.
  */
 export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: EstacaoPalcoProps) {
   const [escolhida, setEscolhida] = useState(0);
   const [anterior, setAnterior] = useState<number | null>(null);
-  const [giro, setGiro] = useState(0);
+  const [lado, setLado] = useState(1);
+  const reduzido = useMotionPreference();
+  const raiz = useRef<HTMLElement>(null);
+  const cena = useRef<HTMLDivElement>(null);
+  const indice = useRef<HTMLDivElement>(null);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const limpar = useRef<number>(0);
-  const reduzido = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const toque = useRef<{ x: number; y: number; ativo: boolean } | null>(null);
+  const [faseLua] = useState(() => FASES_LUA[Math.round(lunarSnapshot(now).longitude / 45) % 8]);
 
   useEffect(() => () => window.clearTimeout(limpar.current), []);
+
+  // Partículas e rolagem só trabalham com a cena à vista e a aba visível.
+  useEffect(() => {
+    const no = raiz.current;
+    if (!no) return undefined;
+    let visivel = true;
+    const aplicar = () => { no.dataset.pausa = visivel && !document.hidden ? 'nao' : 'sim'; };
+    const olho = new IntersectionObserver(([entrada]) => { visivel = entrada.isIntersecting; aplicar(); });
+    olho.observe(no);
+    document.addEventListener('visibilitychange', aplicar);
+    aplicar();
+    return () => { olho.disconnect(); document.removeEventListener('visibilitychange', aplicar); };
+  }, []);
+
+  // Paralaxe da rolagem: scroll-driven animation no CSS quando existe; senão, um rAF por quadro.
+  useEffect(() => {
+    const no = cena.current;
+    if (!no || reduzido) return undefined;
+    if (typeof CSS !== 'undefined' && CSS.supports('animation-timeline: view()')) return undefined;
+    let quadro = 0;
+    const medir = () => {
+      quadro = 0;
+      if (no.closest('[data-pausa="sim"]')) return;
+      const caixa = no.getBoundingClientRect();
+      const t = Math.min(1, Math.max(0, -caixa.top / caixa.height));
+      no.style.setProperty('--esc-y', `${(t * 16).toFixed(1)}px`);
+    };
+    const aoRolar = () => { if (!quadro) quadro = window.requestAnimationFrame(medir); };
+    document.addEventListener('scroll', aoRolar, { capture: true, passive: true });
+    return () => {
+      document.removeEventListener('scroll', aoRolar, { capture: true });
+      window.cancelAnimationFrame(quadro);
+    };
+  }, [reduzido]);
 
   const atual = estacoes[0];
   if (!atual) return null;
 
-  const escolher = (indice: number, foco = false) => {
-    if (indice === escolhida) return;
-    // The shortest way round, so the ring never spins three quarters to go back one.
-    const alvo = -indice * 90;
-    const delta = ((((alvo - giro) % 360) + 540) % 360) - 180;
-    setGiro(giro + delta);
+  const escolher = (destino: number, foco = false) => {
+    if (destino === escolhida || destino < 0 || destino >= estacoes.length) return;
+    setLado(destino > escolhida ? 1 : -1);
     setAnterior(escolhida);
-    setEscolhida(indice);
+    setEscolhida(destino);
     window.clearTimeout(limpar.current);
-    limpar.current = window.setTimeout(() => setAnterior(null), reduzido ? 0 : DURATION.settle);
-    if (foco) tabs.current[indice]?.focus();
+    limpar.current = window.setTimeout(() => setAnterior(null), reduzido ? DURATION.reveal : DURATION.settle);
+    if (foco) tabs.current[destino]?.focus();
   };
 
   const aoTeclar = (evento: KeyboardEvent) => {
@@ -105,121 +150,158 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
     escolher(destino, true);
   };
 
+  // Deslizar na horizontal sobre a cena: anterior ou próxima.
+  const aoTocarCena = (evento: PointerEvent) => { toque.current = { x: evento.clientX, y: evento.clientY, ativo: true }; };
+  const aoSoltarCena = (evento: PointerEvent) => {
+    const inicio = toque.current;
+    toque.current = null;
+    if (!inicio) return;
+    const dx = evento.clientX - inicio.x;
+    const dy = evento.clientY - inicio.y;
+    if (Math.abs(dx) < LIMIAR_DESLIZE || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    escolher(dx < 0 ? Math.min(estacoes.length - 1, escolhida + 1) : Math.max(0, escolhida - 1));
+  };
+
+  // Arrastar na vertical sobre o índice: a miniatura sob o dedo vira a escolhida.
+  const aoArrastarIndice = (evento: PointerEvent) => {
+    if (evento.pointerType === 'mouse' && evento.buttons === 0) return;
+    const caixa = indice.current?.getBoundingClientRect();
+    if (!caixa || caixa.height === 0) return;
+    const t = (evento.clientY - caixa.top) / caixa.height;
+    escolher(Math.min(estacoes.length - 1, Math.max(0, Math.floor(t * estacoes.length))));
+  };
+
   const totalDias = Math.max(1, diasEntre(atual.start, atual.end));
   const dia = Math.min(totalDias, Math.max(1, diasEntre(atual.start, now) + 1));
   const progresso = dia / totalDias;
   const anguloHoje = -45 + progresso * 90;
-  const [hx, hy] = ponto(anguloHoje, R_FORA + 4);
-  const [hx2, hy2] = ponto(anguloHoje, R_DENTRO - 6);
+  const [hx, hy] = ponto(anguloHoje, R_FORA + 6);
+  const [hx2, hy2] = ponto(anguloHoje, R_DENTRO - 8);
+  const sul = hemisphere === 'south';
 
-  const cena = (indice: number, fase: 'fixa' | 'entra' | 'sai') => {
-    const estacao = estacoes[indice];
+  const dados = (posicao: number) => {
+    const estacao = estacoes[posicao];
     const tema = temaDaEstacao(estacao.name);
     const elemento = elementoDe(estacao.name);
-    const historia = SEASON_STORIES[estacao.name];
     const ultimo = new Date(estacao.end);
     ultimo.setDate(ultimo.getDate() - 1);
     const faltam = Math.max(0, diasEntre(now, estacao.start));
-    const apoio = indice === 0
-      ? `Dia ${dia} de ${totalDias}${estacoes[1] ? ` · faltam ${Math.max(0, diasEntre(now, estacoes[1].start))} ${Math.max(0, diasEntre(now, estacoes[1].start)) === 1 ? 'dia' : 'dias'} para ${estacoes[1].name.toLocaleLowerCase('pt-BR')}` : ''}`
+    const proxima = estacoes[1];
+    const faltamProxima = proxima ? Math.max(0, diasEntre(now, proxima.start)) : 0;
+    const apoio = posicao === 0
+      ? `Dia ${dia} de ${totalDias}${proxima ? ` · faltam ${faltamProxima} ${faltamProxima === 1 ? 'dia' : 'dias'} para ${proxima.name.toLocaleLowerCase('pt-BR')}` : ''}`
       : `Começa em ${dataLonga(estacao.start)} · ${faltam} ${faltam === 1 ? 'dia' : 'dias'}`;
-    return { estacao, tema, elemento, historia, ultimo, apoio, fase };
+    return { posicao, estacao, tom: tema.tom, elemento, historia: SEASON_STORIES[estacao.name], ultimo, apoio };
   };
 
-  const principal = cena(escolhida, 'fixa');
-  const saida = anterior === null ? null : cena(anterior, 'sai');
-  const camadas = saida ? [saida, { ...principal, fase: 'entra' as const }] : [principal];
-  const estiloCena = (c: ReturnType<typeof cena>) => ({
-    '--ceu-cor': c.tema.cor, '--ceu-cor-2': c.tema.cor2, '--ceu-topo': c.tema.topo, '--ceu-vidro': c.tema.vidro,
-    '--est-tinta': `var(--element-${c.elemento})`,
-  }) as CSSProperties;
+  const principal = dados(escolhida);
+  const saida = anterior === null ? null : dados(anterior);
+  const camadas = saida
+    ? [{ ...saida, fase: 'sai' as const }, { ...principal, fase: 'entra' as const }]
+    : [{ ...principal, fase: 'fixa' as const }];
+  const tinta = (elemento: ElementId) => ({ '--est-tinta': `var(--element-${elemento})` }) as CSSProperties;
 
   return (
     <section
+      ref={raiz}
       className="est-palco"
-      aria-label="O relógio do ano"
-      data-estacao={principal.tema.tom}
+      aria-label="As estações do ano"
+      data-estacao={principal.tom}
       data-elemento={principal.elemento}
       data-movendo={anterior === null ? undefined : ''}
-      style={{ ...estiloCena(principal), '--giro': giro } as CSSProperties}
+      data-reduzido={reduzido || undefined}
+      data-pausa="nao"
+      style={{ ...tinta(principal.elemento), '--lado': lado, '--entrada': `${PROFUNDIDADE_ENTRADA}px` } as CSSProperties}
     >
-      <div className="est-ceu" aria-hidden="true">
+      <DefsEstacoes />
+      <div
+        ref={cena}
+        className="esc-cena"
+        aria-hidden="true"
+        onPointerDown={aoTocarCena}
+        onPointerUp={aoSoltarCena}
+        onPointerCancel={() => { toque.current = null; }}
+      >
         {camadas.map((c) => (
-          <div key={c.estacao.name} className="est-camada" data-fase={c.fase} style={estiloCena(c)}>
-            <EstacaoTela tom={c.tema.tom} cor={c.tema.cor} cor2={c.tema.cor2} />
-            <span className="est-halo" />
+          <div key={c.estacao.name} className="esc-camada" data-fase={c.fase} data-tom={c.tom} style={tinta(c.elemento)}>
+            <svg className="esc-svg" viewBox="0 0 390 600" preserveAspectRatio="xMidYMax slice" focusable="false">
+              <FundoEstacao tom={c.tom} faseLua={faseLua} sul={sul} />
+            </svg>
+            <p className="esc-titulo">{c.estacao.name}</p>
+            <svg className="esc-svg" viewBox="0 0 390 600" preserveAspectRatio="xMidYMax slice" focusable="false">
+              <FrenteEstacao tom={c.tom} />
+            </svg>
+            <svg className="esc-svg esc-svg-particulas" viewBox="0 0 390 600" preserveAspectRatio="xMidYMax slice" focusable="false">
+              <ParticulasEstacao tom={c.tom} />
+            </svg>
           </div>
         ))}
+        <div className="esc-vinheta" />
       </div>
 
-      <div className="est-relogio">
-        <div className="est-anel-caixa">
-          <div className="est-anel" aria-hidden="true">
-            <svg viewBox="0 0 240 240" className="est-anel-svg" focusable="false">
-              {estacoes.map((estacao, indice) => (
-                <path
-                  key={estacao.name}
-                  className="est-setor"
-                  d={setor(indice * 90)}
-                  data-ativo={indice === escolhida || undefined}
-                  data-atual={indice === 0 || undefined}
-                  style={{ '--cor': `var(--element-${elementoDe(estacao.name)})` } as CSSProperties}
-                  onClick={() => escolher(indice)}
-                />
-              ))}
-              <g className="est-ponteiro">
-                <line x1={hx2} y1={hy2} x2={hx} y2={hy} />
-                <circle cx={hx} cy={hy} r="5" />
-              </g>
-            </svg>
-            {estacoes.map((estacao, indice) => (
-              <span key={estacao.name} className="est-selo" style={{ '--a': indice * 90 } as CSSProperties}>
-                <SeloElemental element={elementoDe(estacao.name)} diametro={36} ativo={indice === escolhida} decorativo />
-              </span>
-            ))}
-          </div>
-          <span className="est-miolo" aria-hidden="true"><SeloElemental element={principal.elemento} diametro={56} ativo decorativo /></span>
-        </div>
-
-        <div className="est-indice" role="tablist" aria-label="Estações do ciclo" aria-orientation="vertical" onKeyDown={aoTeclar}>
-          {estacoes.map((estacao, indice) => {
-            const tema = temaDaEstacao(estacao.name);
+      <div className="esc-lateral">
+        <div
+          ref={indice}
+          className="esc-indice"
+          role="tablist"
+          aria-label="Estações do ciclo"
+          aria-orientation="vertical"
+          onKeyDown={aoTeclar}
+          onPointerMove={aoArrastarIndice}
+        >
+          {estacoes.map((estacao, posicao) => {
+            const tom = tomDe(estacao.name);
             const elemento = elementoDe(estacao.name);
             return (
               <button
                 key={estacao.name}
-                ref={(no) => { tabs.current[indice] = no; }}
+                ref={(no) => { tabs.current[posicao] = no; }}
                 type="button"
                 role="tab"
-                id={`est-tab-${indice}`}
-                aria-selected={indice === escolhida}
+                id={`est-tab-${posicao}`}
+                aria-selected={posicao === escolhida}
                 aria-controls="est-cena"
-                tabIndex={indice === escolhida ? 0 : -1}
-                className="est-mini elemental-press"
-                data-estacao={tema.tom}
-                data-elemento={elemento}
-                style={{ '--ceu-topo': tema.topo, '--est-tinta': `var(--element-${elemento})` } as CSSProperties}
-                onClick={() => escolher(indice)}
+                aria-label={`${estacao.name}, ${posicao === 0 ? 'estação atual' : `começa em ${dataLonga(estacao.start)}`}`}
+                tabIndex={posicao === escolhida ? 0 : -1}
+                className="esc-mini"
+                data-ativa={posicao === escolhida || undefined}
+                style={tinta(elemento)}
+                onClick={() => escolher(posicao)}
               >
-                <span className="est-mini-quadro"><SeloElemental element={elemento} diametro={28} ativo={indice === escolhida} decorativo /></span>
-                <span className="est-mini-texto">
-                  <span className="est-mini-nome">{estacao.name}</span>
-                  <span className="est-mini-data">{indice === 0 ? 'agora' : dataCurta(estacao.start)}</span>
-                </span>
+                <svg className="esc-mini-svg" viewBox={VIEWBOX_MINI} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+                  <FundoEstacao tom={tom} faseLua={faseLua} sul={sul} />
+                  <FrenteEstacao tom={tom} />
+                </svg>
               </button>
             );
           })}
         </div>
+        <svg className="esc-anel" viewBox="0 0 240 240" aria-hidden="true" focusable="false">
+          {estacoes.map((estacao, posicao) => (
+            <path
+              key={estacao.name}
+              d={setor(posicao * 90)}
+              className="esc-anel-setor"
+              data-ativo={posicao === escolhida || undefined}
+              style={{ '--cor': `var(--element-${elementoDe(estacao.name)})` } as CSSProperties}
+            />
+          ))}
+          <line className="esc-anel-ponteiro" x1={hx2} y1={hy2} x2={hx} y2={hy} />
+          <circle className="esc-anel-ponto" cx={hx} cy={hy} r="9" />
+        </svg>
       </div>
 
-      <div className="est-textos" id="est-cena" role="tabpanel" aria-labelledby={`est-tab-${escolhida}`} aria-live="polite">
+      <div className="esc-leitura" id="est-cena" role="tabpanel" aria-labelledby={`est-tab-${escolhida}`} aria-live="polite">
         {camadas.map((c) => (
-          <article key={c.estacao.name} className="est-texto" data-fase={c.fase} style={estiloCena(c)} aria-hidden={c.fase === 'sai' || undefined}>
-            <p className="temporal-eyebrow">{c.estacao === atual ? 'Estação atual' : 'Próxima'} · hemisfério {hemisphere === 'south' ? 'Sul' : 'Norte'}</p>
-            <h3>{c.estacao.name}</h3>
+          <article key={c.estacao.name} className="est-texto" data-fase={c.fase} style={tinta(c.elemento)} aria-hidden={c.fase === 'sai' || undefined}>
+            <p className="temporal-eyebrow">{c.posicao === 0 ? 'Agora' : 'Próxima'} · hemisfério {sul ? 'Sul' : 'Norte'}</p>
+            <h2>{c.estacao.name}</h2>
             {c.historia ? <p className="est-frase">{c.historia.description}</p> : null}
             <p className="est-regente"><SeloElemental element={c.elemento} diametro={28} decorativo /><span>Elemento regente: <strong>{NOME_DO_ELEMENTO[c.elemento]}</strong></span></p>
-            <p className="est-proxima">{dataLonga(c.estacao.start)} a {dataLonga(c.ultimo)}. {c.apoio}.</p>
+            <p className="est-datas" aria-label={`${dataLonga(c.estacao.start)} a ${dataLonga(c.ultimo)}`}>
+              <span aria-hidden="true">{dataRomana(c.estacao.start)} <i>a</i> {dataRomana(c.ultimo)}</span>
+            </p>
+            <p className="est-proxima">{c.apoio}.</p>
           </article>
         ))}
       </div>

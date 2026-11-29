@@ -60,7 +60,7 @@ test('the type scale climbs, honours the reader, and never goes unreadable', () 
     .map(([, nome, rem]) => [nome, Number(rem)]);
   const ordem = escala.map(([nome]) => nome);
 
-  assert.deepEqual(ordem, ['micro', 'small', 'body', 'lead', 'title', 'display', 'hero']);
+  assert.deepEqual(ordem, ['micro', 'small', 'body', 'lead', 'title', 'display', 'hero', 'gigante']);
   for (let i = 1; i < escala.length; i += 1) {
     assert.ok(escala[i][1] > escala[i - 1][1], `${ordem[i]} must be larger than ${ordem[i - 1]}`);
   }
@@ -92,6 +92,9 @@ test('the type scale climbs, honours the reader, and never goes unreadable', () 
  * The number may fall, never rise. Lower the ceiling whenever you remove one.
  */
 const TETO_TAMANHOS = 11;
+// The scale itself has a 12th step, --ds-text-gigante (4.5rem), used only by the
+// scene word of Estacoes. It is a step of the scale, not a literal, so it does
+// not count in TETO_TAMANHOS above; the scale test lists it explicitly.
 
 test('the number of distinct font sizes never grows', () => {
   // A reference to the scale is not a value: it is the opposite of one. The

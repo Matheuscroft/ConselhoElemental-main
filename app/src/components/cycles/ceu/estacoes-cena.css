@@ -1,0 +1,212 @@
+/*
+ * Estações como Scroll Index. Uma cena de tela cheia por estação (SVG em
+ * camadas, ver estacoes-cenas.tsx), a palavra gigante passando entre o fundo e
+ * a silhueta próxima, um índice vertical de miniaturas à direita e, abaixo, a
+ * página de leitura. A luz vem do alto à esquerda (Direção de Arte v1).
+ *
+ * Só transform e opacity se movem. Tempos: tokens --ds-duration-* (ou múltiplos
+ * deles). CSS moderno com reserva: @property, color-mix, initial-letter,
+ * text-wrap, animation-timeline e dvh têm valor de reserva logo antes ou
+ * dentro de @supports; no WebKit do iPhone que não os conheça a tela segue
+ * inteira, só sem o refinamento.
+ */
+
+@property --esc-y { syntax: "<length>"; inherits: true; initial-value: 0px; }
+
+.est-palco {
+  --esc-sangria: 16px;
+  --esc-alto: 600px;
+  position: relative;
+  display: block;
+  min-width: 0;
+  margin-inline: calc(var(--esc-sangria) * -1);
+  overflow-x: clip;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.esc-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+
+/* ---------------------------------------------------------------- a cena */
+.esc-cena {
+  position: relative;
+  height: var(--esc-alto);
+  overflow: clip;
+  background: rgb(var(--el-canvas));
+  touch-action: pan-y;
+  contain: layout paint;
+  view-timeline: --esc-cena block;
+}
+.esc-camada { position: absolute; inset: 0; }
+.esc-camada[data-fase="entra"] { animation: esc-aparece var(--ds-duration-settle) var(--ds-ease) both; }
+.esc-camada[data-fase="sai"] { animation: esc-some var(--ds-duration-settle) var(--ds-ease) both; pointer-events: none; }
+.esc-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* Camadas 1 a 4: a que entra chega deslocada (paralaxe de entrada); a rolagem soma um deslocamento pequeno. */
+.esc-l { translate: 0 calc(var(--esc-y, 0px) * var(--py, 0)); }
+.esc-camada[data-fase="entra"] .esc-l { animation: esc-chega var(--ds-duration-settle) var(--ds-ease) both; }
+@keyframes esc-chega { from { transform: translateX(calc(var(--lado, 1) * var(--entrada, 24px) * var(--p, 0))); } }
+@keyframes esc-aparece { from { opacity: 0; } }
+@keyframes esc-some { to { opacity: 0; } }
+
+/* A paralaxe da rolagem, quando o navegador sabe: sem listener. Senão o rAF do componente escreve --esc-y. */
+@supports (animation-timeline: view()) {
+  .esc-l { animation: esc-rola linear both; animation-timeline: --esc-cena; animation-range: exit 0% exit 100%; translate: none; }
+  .esc-camada[data-fase="entra"] .esc-l { animation: esc-chega var(--ds-duration-settle) var(--ds-ease) both, esc-rola linear both; animation-timeline: auto, --esc-cena; animation-range: normal, exit 0% exit 100%; }
+}
+@keyframes esc-rola { to { translate: 0 calc(16px * var(--py, 0)); } }
+
+/* ---------------------------------------------------------- palavra-cena */
+.esc-titulo {
+  position: absolute;
+  left: 16px;
+  top: 392px;
+  margin: 0;
+  font-family: var(--ds-font-heading);
+  font-weight: 600;
+  font-size: var(--ds-text-gigante);
+  line-height: 1;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  color: rgb(var(--el-text));
+  color: var(--est-tinta);
+  /* Bisel de letra, sem brilho: acende em cima e à esquerda, sombra para baixo e à direita. */
+  text-shadow: -1px -1px 0 rgb(255 255 255 / .35), var(--sombra-2);
+  pointer-events: none;
+}
+.esc-camada[data-fase="entra"] .esc-titulo { animation: esc-titulo-entra var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-stagger) * 2) both; }
+.esc-camada[data-fase="sai"] .esc-titulo { animation: esc-titulo-sai var(--ds-duration-reveal) var(--ds-ease) both; }
+@keyframes esc-titulo-entra { from { opacity: 0; transform: translateY(16px); } }
+@keyframes esc-titulo-sai { to { opacity: 0; transform: translateY(-12px); } }
+
+/* ------------------------------------------------------------ partículas */
+.esc-svg-particulas { pointer-events: none; }
+.esc-gota {
+  opacity: .85;
+  transform: scale(var(--e, 1));
+  animation: esc-deriva linear infinite;
+  animation-duration: calc(var(--ds-duration-conjure) * var(--k, 24));
+  animation-delay: calc(var(--ds-duration-conjure) * var(--k, 24) * var(--a, 0) * -1);
+  will-change: transform, opacity;
+}
+.esc-particulas[data-tipo="folha"] .esc-gota { animation-name: esc-balanca; }
+.est-palco[data-pausa="sim"] .esc-gota { animation-play-state: paused; will-change: auto; }
+.esc-camada[data-fase="sai"] .esc-gota { animation-play-state: paused; }
+@keyframes esc-deriva {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(var(--e, 1)); }
+  14%, 84% { opacity: .85; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(var(--e, 1)); }
+}
+@keyframes esc-balanca {
+  0% { opacity: 0; transform: translate(0, 0) rotate(-25deg) scale(var(--e, 1)); }
+  14%, 84% { opacity: .9; }
+  50% { transform: translate(calc(var(--dx) * .5), calc(var(--dy) * .5)) rotate(25deg) scale(var(--e, 1)); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(-25deg) scale(var(--e, 1)); }
+}
+
+/* ---------------------------------------------------- grão e vinheta (6) */
+.esc-vinheta {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, transparent 70%, rgb(var(--el-canvas) / .8) 90%, rgb(var(--el-canvas)) 100%),
+    linear-gradient(90deg, rgb(var(--el-canvas) / .35), transparent 22%, transparent 78%, rgb(var(--el-canvas) / .35));
+}
+.esc-vinheta::before { content: ""; position: absolute; inset: 0; background-image: var(--grao-pedra); background-size: 160px; opacity: .6; mix-blend-mode: multiply; }
+
+/* -------------------------------------------------- índice e anel do ano */
+.esc-lateral {
+  position: absolute;
+  top: 48px;
+  right: 16px;
+  display: grid;
+  justify-items: end;
+  gap: 14px;
+}
+.esc-indice { display: grid; gap: 8px; touch-action: none; }
+.esc-mini {
+  position: relative;
+  box-sizing: border-box;
+  width: 56px;
+  height: 72px;
+  padding: 1.5px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--mat-latao);
+  box-shadow: var(--mat-latao-bisel), var(--sombra-1);
+  opacity: .6;
+  cursor: pointer;
+  transition: transform var(--ds-duration-settle) var(--ds-ease), opacity var(--ds-duration-settle) var(--ds-ease);
+}
+.esc-mini[data-ativa] { opacity: 1; transform: scale(1.12); background: var(--mat-latao-grad); box-shadow: var(--mat-latao-bisel), var(--sombra-2); }
+.esc-mini:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }
+/* Tacha de latão à esquerda da ativa, apontando o título. */
+.esc-mini[data-ativa]::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: calc(50% - var(--orn-tacha) / 2);
+  width: var(--orn-tacha);
+  height: var(--orn-tacha);
+  background: var(--mat-latao-grad);
+  box-shadow: var(--sombra-1);
+  transform: rotate(45deg);
+}
+.esc-mini-svg { display: block; width: 100%; height: 100%; clip-path: inset(0 round 10.5px); background: rgb(var(--el-canvas)); }
+.esc-mini-svg .esc-l { translate: none; animation: none; }
+
+.esc-anel { width: 40px; height: 40px; overflow: visible; }
+.esc-anel-setor { fill: rgb(var(--el-muted) / .22); fill: color-mix(in srgb, var(--cor) 22%, transparent); stroke: var(--mat-latao); stroke-opacity: .5; stroke-width: 3; }
+.esc-anel-setor[data-ativo] { fill: color-mix(in srgb, var(--cor) 55%, transparent); stroke-opacity: 1; }
+.esc-anel-ponteiro { stroke: rgb(var(--el-gold)); stroke-width: 7; stroke-linecap: round; }
+.esc-anel-ponto { fill: rgb(var(--el-gold)); stroke: rgb(var(--el-canvas)); stroke-width: 4; }
+
+/* ------------------------------------------------- página de leitura */
+.esc-leitura { display: grid; min-width: 0; padding: 24px var(--esc-sangria) 0; }
+.est-texto { grid-area: 1 / 1; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.est-texto[data-fase="entra"] { animation: esc-aparece var(--ds-duration-settle) var(--ds-ease) both; }
+.est-texto[data-fase="sai"] { animation: esc-some var(--ds-duration-reveal) var(--ds-ease) both; pointer-events: none; }
+.est-texto .temporal-eyebrow { margin: 0; }
+.est-texto h2 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-display); line-height: 1.1; letter-spacing: .02em; color: rgb(var(--el-text)); text-wrap: balance; }
+.est-frase { margin: 0; max-width: 46ch; font-size: var(--ds-text-body); line-height: 1.6; color: rgb(var(--el-text)); text-wrap: pretty; }
+/* A capitular, uma só, em latão: duas linhas por float e, onde há suporte, initial-letter. */
+.est-frase::first-letter {
+  float: left;
+  margin: 2px 8px 0 0;
+  font-family: var(--ds-font-heading);
+  font-size: var(--ds-text-hero);
+  line-height: .9;
+  font-weight: 600;
+  color: var(--mat-latao);
+}
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  .est-frase::first-letter { background: var(--mat-latao-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+}
+@supports (initial-letter: 2) or (-webkit-initial-letter: 2) {
+  .est-frase::first-letter { float: none; margin: 0 8px 0 0; line-height: inherit; -webkit-initial-letter: 2; initial-letter: 2; }
+}
+.est-regente { display: flex; align-items: center; gap: 10px; margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-text)); }
+.est-regente strong { font-family: var(--ds-font-heading); font-weight: 500; color: var(--est-tinta); }
+.est-datas { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); letter-spacing: .04em; font-variant-numeric: lining-nums tabular-nums; color: var(--mat-latao); }
+.est-datas i { font-family: var(--ds-font-body); font-style: normal; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.est-proxima { margin: 0; max-width: 52ch; font-size: var(--ds-text-small); line-height: 1.6; color: rgb(var(--el-text)); font-variant-numeric: tabular-nums; }
+.est-hemisferio { display: block; margin: 20px var(--esc-sangria) 0; color: rgb(var(--el-text)); }
+
+/* ------------------------------------------------ movimento reduzido */
+/* Partículas paradas como numa ilustração, troca só por opacidade, sem paralaxe. */
+@media (prefers-reduced-motion: reduce) {
+  .esc-gota { animation: none; opacity: .8; will-change: auto; }
+  .esc-l { translate: none; animation: none !important; }
+  .esc-mini { transition: opacity var(--ds-duration-reveal) var(--ds-ease); }
+  .esc-camada[data-fase="entra"] { animation: esc-aparece var(--ds-duration-reveal) var(--ds-ease) both; }
+  .esc-camada[data-fase="sai"] { animation: esc-some var(--ds-duration-reveal) var(--ds-ease) both; }
+  .esc-camada .esc-titulo { animation: none !important; }
+}
+.est-palco[data-reduzido] .esc-gota { animation: none; opacity: .8; will-change: auto; }
+
+/* Na tela larga a cena continua cheia, e a leitura volta à coluna. */
+@media (min-width: 768px) {
+  .est-palco { --esc-sangria: 0px; }
+  .esc-leitura, .est-hemisferio { padding-inline: 0; margin-inline: 0; }
+}

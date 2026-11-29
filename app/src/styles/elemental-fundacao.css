@@ -35,6 +35,27 @@
   --mat-ouro: rgb(var(--el-gold));
 
   /*
+   * Direcao de Arte v1: objetos de oficio sob uma unica luz (vela fora do quadro,
+   * no alto a esquerda, 135deg). Toda sombra cai para baixo e a direita; todo
+   * bisel acende em cima e a esquerda. Os hex abaixo sao materiais, nao elementos.
+   */
+  --luz-angulo: 135deg;
+  --luz-foco: 30% 20%;
+  --mat-latao-grad: linear-gradient(var(--luz-angulo), #f0dca8 0%, var(--mat-latao) 38%, #9c7f45 72%, #6e5730 100%);
+  --mat-latao-bisel: inset 1px 1px 0 rgb(255 240 200 / .55), inset -1px -1px 0 rgb(40 28 10 / .6);
+  --mat-pedra-bisel: inset 0 1px 0 rgb(255 255 255 / .06), inset 0 -2px 4px rgb(0 0 0 / .35);
+  --mat-pergaminho: #e9dfc6;
+  --mat-tinta-papel: #2a2118;
+  --mat-vela: radial-gradient(60% 50% at var(--luz-foco), rgb(255 236 200 / .10), transparent 70%);
+  --grao-pedra: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  --grao-papel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='q' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .13 0 0 0 0 .09 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23q)'/%3E%3C/svg%3E");
+  --sombra-1: 1px 2px 2px rgb(0 0 0 / .45);
+  --sombra-2: 3px 6px 10px -2px rgb(0 0 0 / .5);
+  --sombra-3: 8px 16px 28px -8px rgb(0 0 0 / .6);
+  --orn-tacha: 5px;
+  --ritmo: 4px;
+
+  /*
    * The type scale. Seven steps, because the app had 82 different font sizes
    * and that is not a scale, it is 82 separate decisions. The steps were
    * chosen to absorb the clusters already in use rather than to look tidy on
@@ -55,6 +76,9 @@
   --ds-text-title: 1.375rem;  /* 22px */
   --ds-text-display: 1.75rem; /* 28px */
   --ds-text-hero: 2.25rem;    /* 36px */
+  /* 12th size, only for the scene word (Estacoes, later other scenes): a display
+     word that crosses the picture, not a heading. Never use it for reading text. */
+  --ds-text-gigante: 4.5rem;  /* 72px */
 
   /*
    * Fluid steps, for headings that should grow with the screen. Built out of
