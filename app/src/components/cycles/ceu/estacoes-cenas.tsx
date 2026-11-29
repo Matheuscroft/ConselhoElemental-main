@@ -33,10 +33,10 @@ export interface ImagemEstacao {
   readonly foco?: string;
 }
 export const IMAGENS_ESTACOES: Partial<Record<TomDaEstacao, ImagemEstacao>> = {
-  spring: { src: '/estacoes/primavera.webp', foco: '30% 35%' },
-  summer: { src: '/estacoes/verao.webp', foco: '40% 45%' },
-  autumn: { src: '/estacoes/outono.webp', foco: '55% 40%' },
-  winter: { src: '/estacoes/inverno.webp', foco: '55% 55%' },
+  spring: { src: '/estacoes/primavera.webp', foco: '30% 30%' },
+  summer: { src: '/estacoes/verao.webp', foco: '25% 30%' },
+  autumn: { src: '/estacoes/outono.webp', foco: '45% 35%' },
+  winter: { src: '/estacoes/inverno.webp', foco: '45% 35%' },
 };
 
 const ESCURO = '#080b12';

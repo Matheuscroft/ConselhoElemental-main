@@ -1,2 +1,2 @@
-Cenas das Estações. Verão e Inverno: arte procedural criada no Blender, com brilho, vinheta e grão. Primavera e Outono: imagens geradas por IA (Higgsfield, modelo Soul Cinema) a partir de prompts do projeto.
-Versões anteriores em Blender de Primavera e Outono guardadas fora do repositório.
+Cenas das Estações: imagens geradas por IA (Higgsfield, modelo Soul Cinema) a partir de prompts do projeto, com a direção de arte do app (luz no alto à esquerda, pé azul-marinho).
+As versões anteriores, feitas no Blender e as fotografias do Poly Haven (CC0), ficam guardadas fora do repositório.
