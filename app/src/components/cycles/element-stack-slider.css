@@ -10,7 +10,7 @@
 .es-moldura {
   position: relative; isolation: isolate; block-size: 230px; border-radius: 28px; overflow: clip; color: var(--es-tinta);
   background: linear-gradient(180deg, var(--es-cor), color-mix(in srgb, var(--es-cor) 78%, #000) 100%);
-  box-shadow: 0 6px 0 color-mix(in srgb, var(--es-cor) 40%, #000), 0 22px 34px -16px color-mix(in srgb, var(--es-cor) 70%, transparent), inset 0 1px 0 rgb(255 255 255 / .5);
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--es-cor) 40%, #000), var(--sombra-3), inset 0 1px 0 rgb(255 255 255 / .5);
 }
 /* the bottom of the card fades into the dark, as in the reference */
 .es-moldura::after { content: ''; position: absolute; inset: auto 0 0 0; block-size: 46%; z-index: 1; pointer-events: none; background: linear-gradient(180deg, transparent, rgb(8 11 18 / .55)); }
@@ -47,7 +47,7 @@
 
 /* the commit */
 .es-rodape { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.es-escolher { min-block-size: 52px; flex: 1 1 auto; padding-inline: 18px; border-radius: 16px; border: 0; cursor: pointer; font: 700 var(--ds-text-body)/1 Inter, system-ui, sans-serif; color: var(--es-tinta); background: var(--es-cor); box-shadow: 0 6px 0 color-mix(in srgb, var(--es-cor) 38%, #000), 0 14px 22px -10px color-mix(in srgb, var(--es-cor) 65%, transparent), inset 0 1px 0 rgb(255 255 255 / .55), inset 0 12px 12px -10px rgb(255 255 255 / .35); transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), box-shadow var(--ds-duration-settle) var(--ds-ease-conjure), background var(--ds-duration-conjure) var(--ds-ease); }
+.es-escolher { min-block-size: 52px; flex: 1 1 auto; padding-inline: 18px; border-radius: 16px; border: 0; cursor: pointer; font: 700 var(--ds-text-body)/1 Inter, system-ui, sans-serif; color: var(--es-tinta); background: var(--es-cor); box-shadow: 0 6px 0 color-mix(in srgb, var(--es-cor) 38%, #000), var(--sombra-2), inset 0 1px 0 rgb(255 255 255 / .55), inset 0 12px 12px -10px rgb(255 255 255 / .35); transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), box-shadow var(--ds-duration-settle) var(--ds-ease-conjure), background var(--ds-duration-conjure) var(--ds-ease); }
 .es-escolher:active { transform: translateY(6px); box-shadow: 0 0 0 transparent, inset 0 3px 8px rgb(0 0 0 / .25); transition-duration: var(--ds-duration-press); }
 .es-escolher[aria-pressed='true'] { background: color-mix(in srgb, var(--es-cor) 22%, rgb(var(--el-canvas))); color: var(--es-cor); box-shadow: 0 6px 0 rgb(0 0 0 / .4), 0 0 24px color-mix(in srgb, var(--es-cor) 40%, transparent), inset 0 0 0 1.5px var(--es-cor); }
 .es-limpar { min-block-size: 44px; padding-inline: 4px; border: 0; background: none; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }

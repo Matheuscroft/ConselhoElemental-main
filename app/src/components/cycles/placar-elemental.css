@@ -23,7 +23,7 @@
   overflow: clip;
   transition: box-shadow var(--ds-duration-settle) var(--ds-ease);
 }
-.cycle-placar[data-aberto='true'] { box-shadow: 0 0 34px color-mix(in srgb, var(--semana-aura) 16%, transparent); }
+.cycle-placar[data-aberto='true'] { box-shadow: var(--sombra-3); }
 /* the header is the button: ring, words, chevron, and the four small bars while closed */
 .placar-cabeca {
   display: grid;

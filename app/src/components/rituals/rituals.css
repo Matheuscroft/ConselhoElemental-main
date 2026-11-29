@@ -85,7 +85,7 @@
 }
 
 /* ---------- Cabecalho ---------- */
-.ritual-page .rit-cabecalho > h1 { font-size: var(--ds-fluid-display); letter-spacing: .02em; text-shadow: 0 0 28px color-mix(in srgb, var(--semana-aura) 34%, transparent); }
+.ritual-page .rit-cabecalho > h1 { font-size: var(--ds-fluid-display); letter-spacing: .02em; text-shadow: var(--sombra-1); }
 /* Ritmo vertical em passos de 8: subtitulo, placa e filete a 16, filete e guia a 24, o resto a 16. */
 .ritual-page .rit-cabecalho { margin-bottom: 24px; }
 .ritual-page .rit-cabecalho > .ds-cabecalho-acao { margin-top: 12px; }
@@ -179,9 +179,9 @@
   position: relative;
   overflow: hidden;
   background: linear-gradient(180deg, color-mix(in srgb, rgb(var(--el-gold)) 76%, white), rgb(var(--el-gold)));
-  box-shadow: 0 8px 24px rgb(var(--el-gold) / .26), inset 0 1px 0 rgb(255 255 255 / .5);
+  box-shadow: var(--sombra-2), inset 0 1px 0 rgb(255 255 255 / .5);
 }
-.rit-cena .ritual-showcase-actions > .ds-botao[data-tipo="primario"] { box-shadow: 0 6px 18px color-mix(in srgb, var(--elem-aura) 30%, transparent), inset 0 1px 0 rgb(255 255 255 / .5); }
+.rit-cena .ritual-showcase-actions > .ds-botao[data-tipo="primario"] { box-shadow: var(--sombra-2), inset 0 1px 0 rgb(255 255 255 / .5); }
 
 /* ---------- Guia recolhivel ---------- */
 .ritual-page .activity-guide { margin-top: 0; margin-bottom: var(--ds-ritmo-cabeca); border-top: 0; border-bottom: 1px solid var(--ds-fio); background: transparent; interpolate-size: allow-keywords; }
@@ -249,7 +249,7 @@
 }
 .rit-busca[data-luz-acesa]::before, .rit-busca[data-luz-acesa]::after { opacity: 1; transition-duration: var(--ds-duration-feedback); }
 /* Focus is the element's own glow, so the input itself needs no ring. */
-.rit-busca:focus-within { border-color: color-mix(in srgb, var(--rit-foco) 70%, transparent); box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%), inset 0 -1px 0 rgb(0 0 0 / 32%), 0 0 0 1px color-mix(in srgb, var(--rit-foco) 55%, transparent), 0 0 30px color-mix(in srgb, var(--rit-foco) 30%, transparent); }
+.rit-busca:focus-within { border-color: color-mix(in srgb, var(--rit-foco) 70%, transparent); box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%), inset 0 -1px 0 rgb(0 0 0 / 32%), 0 0 0 1px color-mix(in srgb, var(--rit-foco) 55%, transparent), var(--sombra-2); }
 .rit-busca:focus-within::before { opacity: 1; }
 .rit-campo {
   position: relative;
@@ -336,7 +336,7 @@
   border: 1px solid color-mix(in srgb, var(--semana-acento) 45%, transparent);
   border-radius: var(--ds-raio-controle);
   background: linear-gradient(180deg, color-mix(in srgb, var(--semana-acento) 24%, transparent), color-mix(in srgb, var(--semana-acento) 10%, transparent));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%), 0 6px 18px color-mix(in srgb, var(--semana-acento) 18%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%), var(--sombra-2);
   transform: translateX(calc(var(--aba-i) * 100%));
   transition: transform var(--ds-duration-settle) var(--ds-ease-conjure);
   pointer-events: none;
@@ -411,7 +411,7 @@
 }
 .ritual-showcase-art img {
   position: relative;
-  filter: drop-shadow(0 6px 10px color-mix(in srgb, var(--elem-aura) 32%, transparent));
+  filter: drop-shadow(3px 6px 6px rgb(0 0 0 / .5));
   translate: calc(var(--par-x, 0) * 3px) calc(var(--par-y, 0) * 2px);
 }
 .ritual-showcase[data-completed="true"] .ritual-showcase-art::before { animation: none; opacity: .5; }

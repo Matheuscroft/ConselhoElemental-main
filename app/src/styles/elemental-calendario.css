@@ -4,7 +4,7 @@
 [class].rdp-root { position: relative; inline-size: 100%; padding: 4px 0 0; background: transparent; }
 [class].rdp-root .rdp-months, [class].rdp-root .rdp-month { inline-size: 100%; gap: 12px; }
 [class].rdp-root .rdp-month_caption { block-size: 44px; padding-inline: 52px; }
-[class].rdp-root .rdp-caption_label { font: 500 var(--ds-text-lead)/1.2 Cinzel, Georgia, serif; letter-spacing: .02em; text-transform: capitalize; color: rgb(var(--el-gold)); text-shadow: 0 0 18px rgb(var(--el-gold) / .25); }
+[class].rdp-root .rdp-caption_label { font: 500 var(--ds-text-lead)/1.2 Cinzel, Georgia, serif; letter-spacing: .02em; text-transform: capitalize; color: rgb(var(--el-gold)); text-shadow: var(--sombra-1); }
 [class].rdp-root .rdp-nav { inset-block-start: 0; justify-content: space-between; pointer-events: none; }
 [class].rdp-root .rdp-nav button {
   pointer-events: auto; inline-size: 44px; block-size: 44px; padding: 0; border-radius: 50%; color: rgb(var(--el-gold));
@@ -30,7 +30,7 @@
 [class].rdp-root td.rdp-today > button { border-color: rgb(var(--el-gold) / .7); color: rgb(var(--el-gold)); font-weight: 700; background: rgb(var(--el-gold) / .08); }
 [class].rdp-root td.rdp-selected > button, [class].rdp-root td[data-selected="true"] > button {
   border-color: transparent; background: linear-gradient(180deg, rgb(var(--el-gold)), rgb(var(--el-gold) / .82)); color: rgb(var(--el-canvas)); font-weight: 700;
-  box-shadow: 0 3px 0 var(--ds-labio-ouro), 0 0 18px rgb(var(--el-gold) / .3);
+  box-shadow: 0 3px 0 var(--ds-labio-ouro), var(--sombra-2), var(--mat-latao-bisel);
 }
 
 /* The date sheet: a bottom sheet on the phone, lit from its top edge, with the jump field in the same family. */

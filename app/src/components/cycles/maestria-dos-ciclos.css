@@ -39,7 +39,7 @@
   animation: maestria-entra var(--ds-duration-settle) var(--ds-ease-conjure) calc(var(--ordem, 0) * var(--ds-stagger)) both;
 }
 @keyframes maestria-entra { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
-.maestria-elementos > li[data-degrau='fluxo'] { box-shadow: 0 0 18px color-mix(in srgb, var(--acento) 18%, transparent); }
+.maestria-elementos > li[data-degrau='fluxo'] { box-shadow: var(--sombra-2); }
 .maestria-elementos > li[data-degrau='dominio'] { border-color: color-mix(in srgb, var(--acento) 70%, transparent); box-shadow: 0 0 24px color-mix(in srgb, var(--acento) 32%, transparent), inset 0 1px 0 rgb(255 255 255 / .12); }
 .maestria-anel { position: relative; display: grid; place-items: center; inline-size: 52px; block-size: 52px; }
 .maestria-anel svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; rotate: -90deg; overflow: visible; }
