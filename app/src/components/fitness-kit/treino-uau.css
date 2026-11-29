@@ -261,7 +261,7 @@ details.treino-runa > .treino-runa-detalhe { display: grid; gap: 16px; padding: 
 .treino-descanso-texto { min-width: 0; flex: 1; display: grid; gap: 1px; }
 .treino-descanso-rotulo { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 .treino-descanso-tempo { font-size: var(--ds-text-title); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; color: rgb(var(--el-text)); }
-.treino-descanso[data-pronto="true"] { border-color: var(--semana-acento); box-shadow: 0 0 22px color-mix(in srgb, var(--semana-aura) 32%, transparent); }
+.treino-descanso[data-pronto="true"] { border-color: var(--semana-acento); box-shadow: var(--sombra-2); }
 .treino-descanso[data-pronto="true"] .treino-descanso-tempo { color: var(--semana-acento); font-size: var(--ds-text-lead); }
 .treino-descanso .treino-anel-arco { transition: none; }
 .treino-descanso-pular { min-height: 48px; padding: 0 14px; font-size: var(--ds-text-small); }
@@ -371,7 +371,7 @@ textarea.treino-campo { min-height: 88px; padding: 12px; }
   border-radius: 50%;
   background: var(--semana-acento);
   color: rgb(var(--el-canvas));
-  box-shadow: 0 0 14px color-mix(in srgb, var(--semana-aura) 40%, transparent);
+  box-shadow: var(--sombra-2);
 }
 .treino-recibo[data-skipped="true"] { border-color: rgb(var(--el-muted) / .25); background: transparent; }
 .treino-recibo[data-skipped="true"] .fitness-set-receipt-seal { background: rgb(var(--el-muted) / .3); color: rgb(var(--el-text)); box-shadow: none; }

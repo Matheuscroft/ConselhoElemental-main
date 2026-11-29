@@ -45,7 +45,7 @@
 }
 
 /* ---------- Heading and actions ---------- */
-.cq-cena .ds-cabecalho > h1 { font-size: var(--ds-fluid-display); letter-spacing: .02em; text-shadow: 0 0 28px color-mix(in srgb, var(--semana-aura) 34%, transparent); }
+.cq-cena .ds-cabecalho > h1 { font-size: var(--ds-fluid-display); letter-spacing: .02em; text-shadow: var(--sombra-1); }
 .cq-cena .quest-catalog-actions .quest-primary {
   position: relative;
   overflow: hidden;
@@ -126,7 +126,7 @@
   transition: opacity var(--ds-duration-settle) var(--ds-ease);
 }
 .cq-painel[data-luz-acesa]::before, .cq-painel[data-luz-acesa]::after { opacity: 1; transition-duration: var(--ds-duration-feedback); }
-.cq-painel .ds-cifra { font-size: var(--ds-fluid-display); text-shadow: 0 0 22px color-mix(in srgb, var(--semana-aura) 38%, transparent); }
+.cq-painel .ds-cifra { font-size: var(--ds-fluid-display); text-shadow: var(--sombra-1); }
 .cq-painel .ds-cifra > small { text-shadow: none; }
 .cq-painel .ds-medidor { --medidor-cor: var(--semana-acento); }
 
@@ -143,7 +143,7 @@
 
 /* ---------- Section rhythm ---------- */
 .cq-cena > .ds-nota { max-width: none; margin-bottom: var(--ds-ritmo-cabeca); }
-.cq-cena .ds-secao > h2 { text-shadow: 0 0 22px color-mix(in srgb, var(--semana-aura) 22%, transparent); }
+.cq-cena .ds-secao > h2 { text-shadow: var(--sombra-1); }
 
 /* ---------- The cards: a cascade, a ring that draws, a seal with depth ---------- */
 .cq-cena .quest-catalog-card { position: relative; }

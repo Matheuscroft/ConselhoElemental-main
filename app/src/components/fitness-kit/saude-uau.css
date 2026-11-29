@@ -80,7 +80,7 @@
   color: rgb(var(--el-text));
   text-wrap: balance;
   overflow-wrap: break-word;
-  text-shadow: 0 0 24px color-mix(in srgb, var(--saude-aura) 32%, transparent);
+  text-shadow: var(--sombra-1);
 }
 .saude-cabeca p { margin: 4px 0 0; font-size: var(--ds-text-small); line-height: 1.45; color: rgb(var(--el-muted)); }
 /* "de" e "a" no meio do texto continuam minúsculos: só a primeira letra sobe. */
@@ -273,7 +273,7 @@
 .saude-painel-cabeca > div { min-inline-size: 0; }
 .saude-painel-cabeca h3 { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; line-height: 1.25; color: rgb(var(--el-text)); text-wrap: balance; overflow-wrap: normal; }
 .saude-painel-cabeca p { margin: 2px 0 0; font-size: var(--ds-text-small); line-height: 1.4; color: rgb(var(--el-muted)); }
-.saude-painel-destaque { flex: none; font-family: var(--ds-font-heading); font-size: var(--ds-text-title); font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; color: rgb(var(--el-gold)); text-shadow: 0 0 20px color-mix(in srgb, var(--saude-aura) 40%, transparent); }
+.saude-painel-destaque { flex: none; font-family: var(--ds-font-heading); font-size: var(--ds-text-title); font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; color: rgb(var(--el-gold)); text-shadow: var(--sombra-1); }
 .saude-painel-destaque span { margin-inline-start: 4px; font-family: var(--ds-font-body); font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); text-shadow: none; }
 .saude-painel-corpo { min-inline-size: 0; }
 
@@ -411,7 +411,7 @@
   box-shadow: 0 0 18px color-mix(in srgb, var(--saude-aura) 30%, transparent);
 }
 .saude-resumo-sigilo svg { inline-size: 24px; block-size: 24px; }
-.saude-resumo strong { font-family: var(--ds-font-heading); font-size: var(--ds-text-display); font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; color: rgb(var(--el-gold)); text-shadow: 0 0 22px color-mix(in srgb, var(--saude-aura) 45%, transparent); }
+.saude-resumo strong { font-family: var(--ds-font-heading); font-size: var(--ds-text-display); font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; color: rgb(var(--el-gold)); text-shadow: var(--sombra-1); }
 .saude-resumo p { margin: 4px 0 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .saude-resumo small { max-inline-size: 8rem; font-size: var(--ds-text-micro); line-height: 1.35; text-align: end; color: rgb(var(--el-muted)); text-wrap: balance; }
 

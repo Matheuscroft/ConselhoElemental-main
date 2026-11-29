@@ -47,10 +47,10 @@
 }
 
 /* ---------- Heading ---------- */
-.cas-cena .destiny-heading h1 { font-size: var(--ds-fluid-display); letter-spacing: .02em; text-shadow: 0 0 28px color-mix(in srgb, var(--semana-aura) 34%, transparent); }
+.cas-cena .destiny-heading h1 { font-size: var(--ds-fluid-display); letter-spacing: .02em; text-shadow: var(--sombra-1); }
 .cas-cena .destiny-seal {
   background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--semana-aura) 26%, transparent), rgb(var(--el-gold) / .05) 70%);
-  box-shadow: 0 0 30px color-mix(in srgb, var(--semana-aura) 30%, transparent), inset 0 1px 0 rgb(255 255 255 / .14);
+  box-shadow: var(--sombra-3), inset 0 1px 0 rgb(255 255 255 / .14);
 }
 .cas-cena .destiny-free { border-radius: var(--ds-raio-controle); border: 1px solid rgb(var(--el-gold) / .16); }
 
@@ -115,7 +115,7 @@
 /* ---------- The wheel ---------- */
 .cas-roda { position: relative; display: flow-root; margin: 4px 0 20px; }
 .cas-roda .destiny-wheel-stage { margin: 0 auto; }
-.cas-cena .destiny-wheel-stage::before { border-color: color-mix(in srgb, var(--semana-acento) 40%, transparent); box-shadow: 0 0 45px color-mix(in srgb, var(--semana-aura) 20%, transparent); transition: box-shadow var(--ds-duration-settle) var(--ds-ease); }
+.cas-cena .destiny-wheel-stage::before { border-color: color-mix(in srgb, var(--semana-acento) 40%, transparent); box-shadow: var(--sombra-3); transition: box-shadow var(--ds-duration-settle) var(--ds-ease); }
 .cas-cena .destiny-wheel-stage[data-spinning="true"]::before { box-shadow: 0 0 60px color-mix(in srgb, var(--semana-aura) 42%, transparent); }
 /* A marquee of lights around the rim: still at rest, turning while the wheel spins. */
 .cas-cena .destiny-wheel-stage::after {
@@ -132,10 +132,10 @@
 }
 .cas-cena .destiny-wheel-stage[data-spinning="true"]::after { opacity: 1; animation: cas-girar calc(var(--ds-duration-conjure) * 4) linear infinite; }
 .cas-palco[data-revelado] .destiny-wheel-stage::after { opacity: 1; animation: cas-piscar var(--ds-duration-reveal) ease-in-out 6 alternate; }
-.cas-cena .destiny-wheel-rim { border-color: color-mix(in srgb, rgb(var(--el-gold)) 80%, white); box-shadow: inset 0 0 24px #000, 0 0 36px color-mix(in srgb, var(--semana-aura) 24%, transparent); }
+.cas-cena .destiny-wheel-rim { border-color: color-mix(in srgb, rgb(var(--el-gold)) 80%, white); box-shadow: inset var(--sombra-2), var(--sombra-3); }
 .cas-cena .destiny-wheel-center {
   background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--semana-acento) 22%, #0d131c), #0d131c 72%);
-  box-shadow: 0 4px 18px #0008, 0 0 24px color-mix(in srgb, var(--semana-aura) 28%, transparent), inset 0 1px 0 rgb(255 255 255 / .16);
+  box-shadow: 0 4px 18px #0008, var(--sombra-2), inset 0 1px 0 rgb(255 255 255 / .16);
 }
 .cas-cena .destiny-wheel-stage[data-spinning="true"] .destiny-wheel-center { animation: cas-pulso var(--ds-duration-settle) ease-in-out infinite alternate; }
 /* The pointer flicks against the pegs while the wheel runs. */
@@ -160,7 +160,7 @@
   translate: -50% -50%;
   border-radius: 50%;
   border: 2px solid var(--elem-aura);
-  box-shadow: 0 0 24px var(--elem-aura), inset 0 0 24px color-mix(in srgb, var(--elem-aura) 50%, transparent);
+  box-shadow: var(--sombra-2), inset var(--sombra-2);
   animation: cas-anel calc(var(--ds-duration-conjure) * 1.4) var(--ds-ease) both;
 }
 .cas-faiscas-anel[data-eco] { border-width: 1px; animation-delay: var(--ds-duration-reveal); }
@@ -183,7 +183,7 @@
 }
 
 /* ---------- Count, actions ---------- */
-.cas-cena .destiny-count { text-shadow: 0 0 18px color-mix(in srgb, var(--semana-aura) 30%, transparent); }
+.cas-cena .destiny-count { text-shadow: var(--sombra-1); }
 .cas-cena .destiny-spin {
   position: relative;
   overflow: hidden;
@@ -219,7 +219,7 @@
   box-shadow: var(--ds-rim), 0 16px 48px color-mix(in srgb, var(--destiny-accent) 22%, transparent);
   animation: cas-folha var(--ds-duration-settle) var(--ds-ease-conjure) backwards;
 }
-.cas-cena .destiny-result h2 { font-size: var(--ds-fluid-title); text-shadow: 0 0 24px color-mix(in srgb, var(--destiny-accent) 45%, transparent); }
+.cas-cena .destiny-result h2 { font-size: var(--ds-fluid-title); text-shadow: var(--sombra-1); }
 .cas-cena .destiny-result-cover img { filter: drop-shadow(0 8px 20px color-mix(in srgb, var(--destiny-accent) 55%, transparent)); animation: cas-flutuar calc(var(--ds-duration-conjure) * 5) ease-in-out infinite alternate; }
 .cas-cena .destiny-open {
   position: relative;

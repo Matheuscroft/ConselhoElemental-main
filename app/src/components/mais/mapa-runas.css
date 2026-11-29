@@ -27,9 +27,9 @@
   border: 1px solid color-mix(in srgb, var(--semana-acento) 45%, transparent);
   border-radius: 50% 50% 12px 12px;
   background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--semana-aura) 22%, transparent), transparent 70%);
-  box-shadow: 0 0 26px color-mix(in srgb, var(--semana-aura) 34%, transparent), inset 0 1px 0 rgb(255 255 255 / .12);
+  box-shadow: var(--sombra-2), inset 0 1px 0 rgb(255 255 255 / .12);
 }
-.mapa-cabeca h1 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-display); line-height: 1.2; letter-spacing: .02em; text-shadow: 0 0 28px color-mix(in srgb, var(--semana-aura) 34%, transparent); }
+.mapa-cabeca h1 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-display); line-height: 1.2; letter-spacing: .02em; text-shadow: var(--sombra-1); }
 .mapa-cabeca p { margin: 8px 0 0; max-width: 52ch; font-size: var(--ds-text-small); line-height: 1.6; color: rgb(var(--el-muted)); }
 
 /* ---------- The one pane of glass: search and filter ---------- */

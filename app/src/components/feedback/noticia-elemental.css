@@ -72,7 +72,7 @@
   display: grid;
   place-items: center;
   color: var(--noticia-acento);
-  filter: drop-shadow(0 0 8px var(--noticia-aura));
+  filter: drop-shadow(3px 6px 6px rgb(0 0 0 / .5));
   animation: noticia-sela var(--ds-duration-settle) var(--ds-ease-conjure) calc(var(--ds-stagger) * 2) backwards;
 }
 .noticia__contador {
@@ -108,7 +108,7 @@
   font-variant-numeric: tabular-nums;
   color: var(--noticia-acento);
   white-space: nowrap;
-  text-shadow: 0 0 14px color-mix(in srgb, var(--noticia-aura) 45%, transparent);
+  text-shadow: var(--sombra-1);
 }
 .noticia__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .noticia__ver {

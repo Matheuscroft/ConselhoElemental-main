@@ -54,7 +54,7 @@
 .palco-horizonte {
   inset-inline: 12%; inset-block-start: calc(var(--palco-topo) + var(--palco-alto) + 12px); block-size: 1px;
   background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--pilar-acento) 75%, transparent), transparent);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--pilar-aura) 60%, transparent);
+  box-shadow: var(--sombra-2);
   translate: calc(var(--par-x, 0) * -5px) 0;
 }
 
@@ -156,7 +156,7 @@
 .palco-pilula[data-foco='true'] {
   opacity: 1; transform: scale(1); color: rgb(var(--el-text));
   border-color: color-mix(in srgb, var(--pilar-acento) 60%, transparent);
-  box-shadow: var(--ds-rim), var(--ds-lift), 0 0 44px color-mix(in srgb, var(--pilar-aura) 32%, transparent);
+  box-shadow: var(--ds-rim), var(--ds-lift), var(--sombra-3);
 }
 .palco-pilula:active { transform: scale(.82); transition-duration: var(--ds-duration-press); }
 .palco-pilula[data-foco='true']:active { transform: scale(.97); }
@@ -260,7 +260,7 @@
 
 .palco-leitura-topo { inline-size: 100%; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .palco-leitura-dominio { margin: 0 0 2px; font-size: var(--ds-text-micro); letter-spacing: .12em; text-transform: uppercase; color: rgb(var(--el-muted)); }
-.palco-leitura-nome { margin: 0; font-family: Cinzel, Georgia, serif; font-size: var(--ds-fluid-display); font-weight: 500; line-height: 1.1; color: var(--pilar-acento); text-shadow: 0 0 26px color-mix(in srgb, var(--pilar-aura) 40%, transparent); }
+.palco-leitura-nome { margin: 0; font-family: Cinzel, Georgia, serif; font-size: var(--ds-fluid-display); font-weight: 500; line-height: 1.1; color: var(--pilar-acento); text-shadow: var(--sombra-1); }
 .palco-leitura-sigilo { flex: 0 0 auto; display: grid; place-items: center; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--pilar-aura) 55%, transparent)); }
 .palco-leitura-texto { margin: 0; font-size: var(--ds-text-small); line-height: 1.6; color: rgb(var(--el-muted)); text-wrap: pretty; }
 .palco-leitura-dados { margin: 0; font-size: var(--ds-text-small); }

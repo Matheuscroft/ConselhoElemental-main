@@ -166,7 +166,7 @@ button.foco-icone:active { transform: scale(.92); }
   position: relative; display: grid; place-items: center; align-content: center; gap: 2px; width: 92px; height: 92px; padding: 0;
   border: 1.5px solid color-mix(in srgb, var(--foco-cor) 78%, transparent); border-radius: 50%; color: rgb(var(--el-text)); cursor: pointer; -webkit-tap-highlight-color: transparent;
   background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--foco-cor) 34%, transparent), color-mix(in srgb, var(--foco-cor) 10%, rgb(var(--el-canvas))));
-  box-shadow: 0 0 36px color-mix(in srgb, var(--foco-aura) 26%, transparent);
+  box-shadow: var(--sombra-3);
   transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), background-color var(--ds-duration-feedback) var(--ds-ease), color var(--ds-duration-feedback) var(--ds-ease);
 }
 .foco-pausar:active { transform: scale(.92); transition-duration: var(--ds-duration-press); transition-timing-function: var(--ds-ease); }
@@ -174,7 +174,7 @@ button.foco-icone:active { transform: scale(.92); }
   content: ''; position: absolute; inset: -1.5px; border: 1.5px solid var(--foco-cor); border-radius: 50%; opacity: 0; pointer-events: none;
 }
 .foco[data-running="true"] .foco-pausar::after { animation: foco-ecoa calc(var(--ds-duration-conjure) * 3) ease-out infinite; }
-.foco-pausar[data-pausado="true"] { background: var(--foco-cor); color: rgb(var(--el-canvas)); box-shadow: 0 0 44px color-mix(in srgb, var(--foco-aura) 46%, transparent); }
+.foco-pausar[data-pausado="true"] { background: var(--foco-cor); color: rgb(var(--el-canvas)); box-shadow: var(--sombra-3); }
 .foco-pausar-icone { display: grid; place-items: center; animation: foco-icone var(--ds-duration-settle) var(--ds-ease-conjure) both; }
 .foco-rotulo { font-size: var(--ds-text-micro); font-weight: 700; letter-spacing: .08em; }
 

@@ -2,7 +2,7 @@
 .account-hub-dialog.ds-glass-float { width: min(calc(100% - 1.5rem), 28rem); max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem; border: 1px solid rgb(var(--el-gold) / 32%); border-radius: 16px; color: #eceae3; padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); interpolate-size: allow-keywords; }
 .account-hub-dialog h2 { font-family: 'Cinzel', Georgia, serif; }
 .account-connection-card { display: grid; gap: 1rem; padding-block: .2rem; }
-.account-connection-seal { display: grid; place-items: center; flex: 0 0 auto; width: 52px; height: 52px; border: 1px solid rgb(var(--el-gold) / 45%); border-radius: 50%; background: radial-gradient(circle at 30% 25%, rgb(var(--el-gold) / 22%), rgb(var(--el-gold) / 6%)); color: #d5b66f; box-shadow: 0 0 22px rgb(var(--el-gold) / 14%); }
+.account-connection-seal { display: grid; place-items: center; flex: 0 0 auto; width: 52px; height: 52px; border: 1px solid rgb(var(--el-gold) / 45%); border-radius: 50%; background: radial-gradient(circle at 30% 25%, rgb(var(--el-gold) / 22%), rgb(var(--el-gold) / 6%)); color: #d5b66f; box-shadow: var(--sombra-2); }
 .account-connection-seal[data-connected=true] { color: #a9dec9; border-color: #a9dec960; }
 .account-connection-card h2 { margin: 0; font-size: var(--ds-text-lead); line-height: 1.4; }
 .account-connection-card p, .account-connection-card small { margin: 0; line-height: 1.6; color: #adb8c8; overflow-wrap: anywhere; }

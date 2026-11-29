@@ -54,7 +54,7 @@
 .temporal-header { border-bottom: 0; padding-bottom: 4px; }
 .temporal-header-row { padding-bottom: 16px; }
 .temporal-header h2 { font-size: var(--ds-fluid-display); line-height: var(--ds-leading-tight); margin-bottom: 8px; }
-.temporal-eyebrow { letter-spacing: .08em; text-shadow: 0 0 18px color-mix(in srgb, var(--semana-aura) 55%, transparent); }
+.temporal-eyebrow { letter-spacing: .08em; text-shadow: var(--sombra-1); }
 
 /* ---------- The view selector: a track with one lit thumb that slides ---------- */
 .temporal-navigation {
@@ -100,7 +100,7 @@
   border: 1px solid rgb(var(--el-gold) / .42);
   border-radius: 12px;
   background: linear-gradient(180deg, rgb(var(--el-gold) / .26), rgb(var(--el-gold) / .09));
-  box-shadow: 0 0 20px color-mix(in srgb, var(--semana-aura) 30%, transparent), inset 0 1px 0 rgb(255 255 255 / 16%);
+  box-shadow: var(--sombra-2), inset 0 1px 0 rgb(255 255 255 / 16%);
   translate: var(--aba-x, 0px) 0;
   opacity: 0;
   pointer-events: none;
@@ -433,7 +433,7 @@
 
 /* ---------- Ano: a hero in glass and a map of twelve lamps ---------- */
 .temporal-ano-heroi .temporal-year-selector { padding: 0 0 8px; }
-.temporal-year-number { font-size: var(--ds-text-hero); line-height: var(--ds-leading-tight); font-variant-numeric: tabular-nums; text-shadow: 0 0 28px color-mix(in srgb, var(--semana-aura) 45%, transparent); }
+.temporal-year-number { font-size: var(--ds-text-hero); line-height: var(--ds-leading-tight); font-variant-numeric: tabular-nums; text-shadow: var(--sombra-1); }
 .temporal-year-today { border-radius: 12px; }
 .temporal-ano-heroi .temporal-entry-status { text-align: center; }
 .temporal-ano-heroi .temporal-year-stats { padding: 16px 0 0; border-block: 0; border-top: 1px solid var(--ds-fio); gap: 16px 12px; }

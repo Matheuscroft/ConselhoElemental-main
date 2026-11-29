@@ -358,7 +358,7 @@
 }
 .mo-grupo[data-expanded="true"] {
   border-color: color-mix(in srgb, var(--elem-acento) 50%, transparent);
-  box-shadow: var(--ds-rim), 0 0 30px color-mix(in srgb, var(--elem-aura) 14%, transparent);
+  box-shadow: var(--ds-rim), var(--sombra-3);
 }
 .mo-grupo > h3 { margin: 0; }
 .mo-grupo-toggle {

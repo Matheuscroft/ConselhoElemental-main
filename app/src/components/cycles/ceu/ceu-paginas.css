@@ -137,7 +137,7 @@
 .lua-nome { min-width: 0; }
 .lua-palco h3 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; overflow-wrap: anywhere; }
 .lua-pct { flex: 0 0 auto; margin: 0; text-align: right; }
-.lua-pct-numero { display: block; font-family: var(--ds-font-heading); font-size: var(--ds-fluid-display); line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 0 22px color-mix(in srgb, var(--semana-aura) 38%, transparent); }
+.lua-pct-numero { display: block; font-family: var(--ds-font-heading); font-size: var(--ds-fluid-display); line-height: 1; font-variant-numeric: tabular-nums; text-shadow: var(--sombra-1); }
 .lua-pct-numero small { margin-left: 2px; font-size: var(--ds-text-lead); text-shadow: none; color: rgb(var(--el-muted)); }
 .lua-pct-rotulo { display: block; margin-top: 4px; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 .lua-fatos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 14px 0; border-block: 1px solid var(--ds-fio); }
@@ -172,7 +172,7 @@
   margin: -7px 0 0 -7px;
   border-radius: 50%;
   background: rgb(var(--el-gold));
-  box-shadow: 0 0 0 4px rgb(var(--el-gold) / .22), 0 0 16px rgb(var(--el-gold) / .8);
+  box-shadow: 0 0 0 4px rgb(var(--el-gold) / .22), var(--sombra-2);
   translate: calc(var(--pos, 0) * 100cqi) 0;
 }
 .lua-agora::after {

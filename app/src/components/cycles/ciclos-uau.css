@@ -46,7 +46,7 @@
 .cycles-workspace .cycles-header { margin: 8px 0 20px; }
 .cycles-workspace .cycles-emblem {
   border-color: color-mix(in srgb, var(--semana-acento) 45%, transparent);
-  box-shadow: 0 0 26px color-mix(in srgb, var(--semana-aura) 34%, transparent), inset 0 1px 0 rgb(255 255 255 / .12);
+  box-shadow: var(--sombra-2), inset 0 1px 0 rgb(255 255 255 / .12);
 }
 .cycles-workspace .cycles-heading small { font-variant-numeric: tabular-nums; }
 .cycles-workspace .cycle-placar { margin-block-end: var(--ds-ritmo-cabeca); }
@@ -195,7 +195,7 @@
 .cycles-workspace .cycles-view-switch.aba-grupo > .aba-indicador {
   inset-block: 4px; block-size: auto; z-index: 0; border: 1px solid rgb(var(--el-gold) / .42); border-radius: 12px;
   background: linear-gradient(180deg, rgb(var(--el-gold) / .26), rgb(var(--el-gold) / .09));
-  box-shadow: 0 0 20px rgb(var(--el-gold) / .16), inset 0 1px 0 rgb(255 255 255 / 16%);
+  box-shadow: var(--sombra-2), inset 0 1px 0 rgb(255 255 255 / 16%);
 }
 .cycles-workspace .cycles-view-switch.aba-grupo:not([data-pronto='true']) > button[aria-pressed='true'] {
   border: 1px solid rgb(var(--el-gold) / .42); background: linear-gradient(180deg, rgb(var(--el-gold) / .26), rgb(var(--el-gold) / .09));
@@ -310,7 +310,7 @@
 .seq-cadeia::after { content: ''; position: absolute; inset-inline-start: 22px; inset-block-start: 50%; inline-size: 36px; block-size: 3px; margin-block-start: -1.5px; border-radius: 3px; background: linear-gradient(90deg, transparent, rgb(var(--el-gold)), transparent); animation: seq-fio calc(var(--ds-duration-conjure) * 4) ease-in-out infinite; }
 @keyframes seq-fio { 0% { transform: translateX(0); opacity: 0; } 15%, 85% { opacity: 1; } 100% { transform: translateX(calc(15rem - 44px - 36px)); opacity: 0; } }
 .seq-cadeia > i { position: relative; z-index: 1; inline-size: 34px; block-size: 34px; border-radius: 50%; border: 2px solid rgb(var(--el-muted) / .4); background: rgb(var(--el-canvas)); box-shadow: 0 3px 0 rgb(0 0 0 / .4); }
-.seq-cadeia > i:nth-child(1) { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .22); box-shadow: 0 3px 0 rgb(var(--el-gold) / .3), 0 0 16px rgb(var(--el-gold) / .35); animation: seq-vez calc(var(--ds-duration-conjure) * 4) ease-in-out infinite; }
+.seq-cadeia > i:nth-child(1) { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .22); box-shadow: 0 3px 0 rgb(var(--el-gold) / .3), var(--sombra-2); animation: seq-vez calc(var(--ds-duration-conjure) * 4) ease-in-out infinite; }
 @keyframes seq-vez { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 /* One call to action while there are no sequences. */
 #cycle-library-panel:has(.cycle-welcome-showcase) .cycle-library > .flex button { display: none; }
@@ -321,7 +321,7 @@
 
 /* ---------- Create-cycle sheet, polished: name field, one-tap ideas, folded help ---------- */
 .cycle-composer .cycle-composer-preview { background: radial-gradient(ellipse closest-side at 14% 50%, rgb(var(--el-gold) / .16), transparent), rgb(var(--el-surface) / .6); border-color: rgb(var(--el-gold) / .32); box-shadow: var(--ds-rim); }
-.cycle-composer .cycle-composer-preview > span { border-radius: 25px 25px 8px 8px; background: rgb(var(--el-gold) / .1); box-shadow: 0 0 22px rgb(var(--el-gold) / .22); }
+.cycle-composer .cycle-composer-preview > span { border-radius: 25px 25px 8px 8px; background: rgb(var(--el-gold) / .1); box-shadow: var(--sombra-2); }
 .cycle-composer .cycle-composer-name { font-weight: 500; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
 .cycle-composer .cycle-composer-name input { min-block-size: 52px; border-radius: 16px; border-color: rgb(var(--el-gold) / .28); background: rgb(var(--el-canvas) / .7); box-shadow: inset 0 2px 6px rgb(0 0 0 / .28); transition: border-color var(--ds-duration-feedback) var(--ds-ease), box-shadow var(--ds-duration-feedback) var(--ds-ease); }
 .cycle-composer .cycle-composer-name input:focus-visible { outline: none; border-color: rgb(var(--el-gold) / .85); box-shadow: inset 0 2px 6px rgb(0 0 0 / .28), 0 0 0 3px rgb(var(--el-gold) / .22); }
@@ -344,7 +344,7 @@
   background: radial-gradient(ellipse closest-side at 50% 0, rgb(var(--el-gold) / .16), transparent);
 }
 .cycle-composer-dialog [data-slot="dialog-close"] { inline-size: 44px; block-size: 44px; display: grid; place-items: center; border-radius: 50%; }
-.cycle-composer-dialog [data-slot="dialog-title"] { letter-spacing: .02em; text-shadow: 0 0 22px rgb(var(--el-gold) / .22); }
+.cycle-composer-dialog [data-slot="dialog-title"] { letter-spacing: .02em; text-shadow: var(--sombra-1); }
 @media (max-width: 600px) {
   .cycle-composer-dialog::before { content: ''; position: absolute; inset-block-start: 8px; inset-inline: 0; margin-inline: auto; inline-size: 40px; block-size: 4px; border-radius: 4px; background: rgb(var(--el-muted) / .4); }
   .cycle-composer-dialog { padding-block-start: 34px; }
@@ -387,7 +387,7 @@
 .cycle-composer .cycle-composer-preview::after { content: ''; position: absolute; inset-block: 0; inset-inline-start: -40%; inline-size: 40%; background: linear-gradient(100deg, transparent, rgb(255 255 255 / 9%), transparent); transform: skewX(-18deg); pointer-events: none; opacity: 0; }
 .cycle-composer .cycle-composer-preview[data-pronto="true"]::after { animation: cc-varre calc(var(--ds-duration-conjure) * 1.6) var(--ds-ease) both; }
 @keyframes cc-varre { from { inset-inline-start: -40%; opacity: 1; } to { inset-inline-start: 120%; opacity: 0; } }
-.cycle-composer .cycle-composer-preview > .cc-orbe { inline-size: 56px; block-size: 56px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--cc-acento) 55%, transparent); background: color-mix(in srgb, var(--cc-acento) 12%, rgb(var(--el-canvas))); color: var(--cc-acento); box-shadow: 0 0 22px color-mix(in srgb, var(--cc-acento) 35%, transparent); animation: cc-orbe var(--ds-duration-settle) var(--ds-ease-conjure) both; }
+.cycle-composer .cycle-composer-preview > .cc-orbe { inline-size: 56px; block-size: 56px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--cc-acento) 55%, transparent); background: color-mix(in srgb, var(--cc-acento) 12%, rgb(var(--el-canvas))); color: var(--cc-acento); box-shadow: var(--sombra-2); animation: cc-orbe var(--ds-duration-settle) var(--ds-ease-conjure) both; }
 .cycle-composer .cc-orbe img { inline-size: 100%; block-size: 100%; object-fit: contain; border-radius: 50%; }
 @keyframes cc-orbe { from { transform: scale(.6) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
 .cycle-composer .cycle-composer-preview small { color: var(--cc-acento); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }

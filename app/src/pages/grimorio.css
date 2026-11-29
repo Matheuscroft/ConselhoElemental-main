@@ -30,7 +30,7 @@
 .grimoire-streak > span:first-child { color: var(--elem-acento); }
 .grimoire-portrait { position: absolute; z-index: 0; pointer-events: none; top: 24px; right: 7px; width: 106px; height: 205px; display: flex; align-items: center; justify-content: center; color: rgb(var(--el-gold)); }
 .grimoire-portrait > img { position: relative; width: 100%; height: 100%; object-fit: contain; object-position: center; filter: drop-shadow(0 0 22px color-mix(in srgb, var(--semana-aura) 34%, transparent)); }
-.grimoire-portrait-ring { position: absolute; width: 100%; aspect-ratio: 1; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--semana-acento) 45%, transparent); box-shadow: 0 0 45px color-mix(in srgb, var(--semana-aura) 24%, transparent), inset 0 0 32px color-mix(in srgb, var(--semana-aura) 10%, transparent); }
+.grimoire-portrait-ring { position: absolute; width: 100%; aspect-ratio: 1; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--semana-acento) 45%, transparent); box-shadow: var(--sombra-3), inset var(--sombra-3); }
 .grimoire-portrait-ring::before { content: ''; position: absolute; inset: -9px; border-radius: inherit; border: 1px dashed rgb(var(--el-gold) / .18); }
 .grimoire-portrait-seal { position: absolute; bottom: -2px; left: calc(50% - 18px); width: 36px; height: 36px; display: grid; place-items: center; background: rgb(var(--el-canvas) / .8); border: 1px solid var(--grimoire-line); border-radius: 50%; }
 .grimoire-resources { position: relative; z-index: 1; min-width: 0; padding: 18px 14px 12px; border-radius: var(--ds-raio-runa); }
@@ -150,7 +150,7 @@
   mask-image: radial-gradient(ellipse 66% 64% at 50% 44%, #000 34%, transparent 100%);
   translate: calc(var(--par-x, 0) * -6px) calc(var(--par-y, 0) * -4px);
 }
-.gr-cabecalho > h1 { font-size: var(--ds-fluid-display); letter-spacing: .02em; text-shadow: 0 0 28px color-mix(in srgb, var(--semana-aura) 34%, transparent); }
+.gr-cabecalho > h1 { font-size: var(--ds-fluid-display); letter-spacing: .02em; text-shadow: var(--sombra-1); }
 
 /* ---------- The finger's light: a rim of one pixel and a glow inside, on every [data-luz] surface ---------- */
 .gr-cena :is(.grimoire-sheet, .grimoire-element, .gr-grafico)::before {

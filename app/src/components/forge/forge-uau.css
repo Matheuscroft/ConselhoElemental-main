@@ -48,7 +48,7 @@
 }
 
 /* ---------- Header ---------- */
-.forge-cena .forge-cabecalho > h1 { font-size: var(--ds-fluid-display); letter-spacing: .02em; text-shadow: 0 0 28px color-mix(in srgb, var(--semana-aura) 34%, transparent); }
+.forge-cena .forge-cabecalho > h1 { font-size: var(--ds-fluid-display); letter-spacing: .02em; text-shadow: var(--sombra-1); }
 
 /* Buttons answer with a spring: quick down, and back past the mark. */
 .forge-cena .ds-botao { transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), background-color var(--ds-duration-feedback) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease), box-shadow var(--ds-duration-feedback) var(--ds-ease), opacity var(--ds-duration-feedback) var(--ds-ease); }
@@ -132,7 +132,7 @@
 .forge-altar[data-selando] .forge-capture::before { opacity: 1; }
 @keyframes forja-selar { 0%, 100% { opacity: 1; scale: 1; } 35% { opacity: .55; scale: 1.06; } }
 
-.forge-capture h2 { text-shadow: 0 0 22px color-mix(in srgb, var(--semana-aura) 22%, transparent); }
+.forge-capture h2 { text-shadow: var(--sombra-1); }
 /* The field itself: a little deeper than the glass, and the element's own glow on focus. */
 .forge-capture .ds-campo :is(input, textarea) {
   background-color: rgb(var(--el-canvas) / .5);
@@ -243,7 +243,7 @@
 /* The newest idea: it lands with a spring and a ring of the week's light that fades away. */
 .forge-cena .forge-draft[data-recem] {
   animation: forja-recem var(--ds-duration-conjure) var(--ds-ease-conjure) backwards;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--semana-acento) 60%, transparent), 0 0 32px color-mix(in srgb, var(--semana-aura) 30%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--semana-acento) 60%, transparent), var(--sombra-3);
 }
 @keyframes forja-recem {
   from { opacity: 0; transform: translateY(-14px) scale(.96); box-shadow: 0 0 0 1px transparent, 0 0 0 transparent; }

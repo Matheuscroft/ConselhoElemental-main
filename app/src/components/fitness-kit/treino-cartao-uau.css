@@ -11,7 +11,7 @@
 
 .tc-cabeca { display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 48px; padding: 0; border: 0; border-radius: var(--ds-raio-controle); background: none; color: inherit; text-align: left; cursor: pointer; outline: none; }
 .tc-cabeca:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 4px; }
-.tc-icone { display: grid; flex: 0 0 auto; place-items: center; width: 48px; height: 48px; border: 1px solid color-mix(in srgb, var(--tc-acento) 40%, transparent); border-radius: var(--ds-raio-controle); background: radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--tc-acento) 24%, transparent), color-mix(in srgb, var(--tc-acento) 8%, transparent)); color: var(--tc-acento); box-shadow: 0 0 18px color-mix(in srgb, var(--tc-acento) 18%, transparent); }
+.tc-icone { display: grid; flex: 0 0 auto; place-items: center; width: 48px; height: 48px; border: 1px solid color-mix(in srgb, var(--tc-acento) 40%, transparent); border-radius: var(--ds-raio-controle); background: radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--tc-acento) 24%, transparent), color-mix(in srgb, var(--tc-acento) 8%, transparent)); color: var(--tc-acento); box-shadow: var(--sombra-2); }
 .tc-icone svg { color: var(--tc-acento); }
 .tc-titulo { display: grid; flex: 1 1 auto; gap: 8px; min-width: 0; }
 .tc-nome { font-size: var(--ds-text-lead); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; text-wrap: balance; }

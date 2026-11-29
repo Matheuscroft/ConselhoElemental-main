@@ -182,7 +182,7 @@
   overflow-wrap: break-word;
   hyphens: auto;
   text-wrap: balance;
-  text-shadow: 0 0 26px color-mix(in srgb, var(--dg-aura) 34%, transparent);
+  text-shadow: var(--sombra-1);
 }
 .dialogo-treino .dg-descricao {
   margin: 4px 0 0;

@@ -19,4 +19,4 @@
 @media (forced-colors: active) { .elemental-xp-badge { border-color: CanvasText; } }
 
 .elemental-xp-badge.is-partial { border-color: rgb(245 198 137 / .5); }
-.elemental-xp-badge.is-above { border-color: rgb(var(--el-gold) / .7); box-shadow: 0 0 14px rgb(var(--el-gold) / .12), inset 0 1px 0 rgb(var(--el-text) / .08); }
+.elemental-xp-badge.is-above { border-color: rgb(var(--el-gold) / .7); box-shadow: var(--sombra-2), inset 0 1px 0 rgb(var(--el-text) / .08); }

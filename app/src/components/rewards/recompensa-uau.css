@@ -5,7 +5,7 @@
  * seguem a linguagem de CelebracaoRitual e CelebracaoConquista.
  */
 .elemental-reward-notice { position: relative; display: grid; gap: 4px; }
-.elemental-reward-notice[data-element] { box-shadow: var(--ds-rim), 0 0 36px color-mix(in srgb, var(--elem-aura) 26%, transparent), var(--ds-lift); }
+.elemental-reward-notice[data-element] { box-shadow: var(--ds-rim), var(--sombra-3), var(--ds-lift); }
 .elemental-reward-notice .elemental-reward-summary { padding: 0 2px 4px; }
 .elemental-reward-notice .elemental-reward-sigil { display: none; }
 .elemental-reward-notice .elemental-reward-value strong { font-size: var(--ds-fluid-title); }
@@ -37,7 +37,7 @@
 }
 
 /* XP figure, chips and level bar. */
-.elemental-reward-notice .elemental-reward-value strong { text-shadow: 0 0 18px rgb(var(--el-gold) / 35%); }
+.elemental-reward-notice .elemental-reward-value strong { text-shadow: var(--sombra-1); }
 .elemental-reward-notice .elemental-reward-elements > span { border: 1px solid color-mix(in srgb, currentColor 32%, transparent); background: color-mix(in srgb, currentColor 10%, transparent); animation: rec-chip var(--ds-duration-settle) var(--ds-ease-conjure) calc(var(--ds-stagger) * (var(--i, 0) + 3)) backwards; }
 @keyframes rec-chip { from { opacity: 0; transform: translateY(8px) scale(.9); } }
 .elemental-reward-notice .elemental-reward-track > span { position: relative; overflow: hidden; animation: rec-encher var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-stagger) * 2) backwards; }

@@ -25,7 +25,7 @@
 [class].elemental-reward-value strong {
   font-size: var(--ds-fluid-display); line-height: 1.05; letter-spacing: .01em;
   background: linear-gradient(180deg, #fff 10%, color-mix(in srgb, var(--rec-cor) 85%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 0 16px color-mix(in srgb, var(--rec-aura) 45%, transparent));
+  filter: drop-shadow(3px 6px 6px rgb(0 0 0 / .5));
 }
 [class].elemental-reward-label { font: 600 var(--ds-text-micro)/1.2 Inter, system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: color-mix(in srgb, var(--rec-cor) 80%, rgb(var(--el-muted))); }
 [class].elemental-reward-summary.is-reversal .elemental-reward-value strong { background: none; color: rgb(var(--el-text)); filter: none; }

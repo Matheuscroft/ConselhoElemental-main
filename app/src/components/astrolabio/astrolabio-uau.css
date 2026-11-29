@@ -46,12 +46,12 @@
 }
 
 /* ---------- Heading ---------- */
-.ast-cena .astrolabe-heading h1 { font-size: var(--ds-fluid-display); letter-spacing: .02em; text-shadow: 0 0 28px color-mix(in srgb, var(--semana-aura) 34%, transparent); }
+.ast-cena .astrolabe-heading h1 { font-size: var(--ds-fluid-display); letter-spacing: .02em; text-shadow: var(--sombra-1); }
 .ast-cena .astrolabe-seal {
   background: radial-gradient(circle, color-mix(in srgb, var(--semana-aura) 26%, transparent), rgb(var(--el-gold) / .05) 70%);
-  box-shadow: 0 0 30px color-mix(in srgb, var(--semana-aura) 30%, transparent), inset 0 1px 0 rgb(255 255 255 / .14);
+  box-shadow: var(--sombra-3), inset 0 1px 0 rgb(255 255 255 / .14);
 }
-.ast-cena h2 { text-shadow: 0 0 22px color-mix(in srgb, var(--semana-aura) 22%, transparent); }
+.ast-cena h2 { text-shadow: var(--sombra-1); }
 .ast-cena .astrolabe-heading > a, .ast-cena .astrolabe-completions > a { transition: scale var(--ds-duration-settle) var(--ds-ease-conjure); }
 .ast-cena .astrolabe-heading > a:active, .ast-cena .astrolabe-completions > a:active { scale: .95; transition-duration: var(--ds-duration-press); }
 
@@ -118,7 +118,7 @@
 .ast-cena .ast-painel dl > div { border: 0; padding: 18px 14px; }
 .ast-cena .ast-painel dl > div:nth-child(odd) { border-right: 1px solid rgb(var(--el-muted) / .15); }
 .ast-cena .ast-painel dl > div:nth-child(-n+2) { border-bottom: 1px solid rgb(var(--el-muted) / .15); }
-.ast-cena .ast-painel dd { text-shadow: 0 0 22px color-mix(in srgb, var(--semana-aura) 38%, transparent); }
+.ast-cena .ast-painel dd { text-shadow: var(--sombra-1); }
 .ast-cena .ast-painel dd small { text-shadow: none; }
 .ast-numero { white-space: nowrap; font-variant-numeric: tabular-nums; }
 @media (min-width: 768px) {
@@ -169,7 +169,7 @@
   opacity: var(--brilho, .3);
   text-shadow: 0 0 calc(var(--brilho, .3) * 16px) var(--cor);
 }
-.ast-signo[data-sol] { opacity: 1; scale: 1.2; text-shadow: 0 0 18px var(--cor), 0 0 4px var(--cor); }
+.ast-signo[data-sol] { opacity: 1; scale: 1.2; text-shadow: var(--sombra-1), 0 0 4px var(--cor); }
 .ast-signo[data-sol]::before { content: ''; position: absolute; inset: 6%; border-radius: 50%; border: 1px solid var(--cor); animation: ast-pulso calc(var(--ds-duration-conjure) * 3) ease-in-out infinite alternate; }
 .ast-centro {
   position: absolute;
@@ -183,7 +183,7 @@
   border-radius: 50%;
   border: 1px solid color-mix(in srgb, var(--cor) 60%, transparent);
   background: radial-gradient(circle, color-mix(in srgb, var(--cor) 38%, transparent), color-mix(in srgb, var(--cor) 8%, transparent) 70%, transparent);
-  box-shadow: 0 0 32px color-mix(in srgb, var(--cor) 45%, transparent), inset 0 1px 0 rgb(255 255 255 / .25);
+  box-shadow: var(--sombra-3), inset 0 1px 0 rgb(255 255 255 / .25);
   pointer-events: none;
 }
 .ast-centro-raios {
@@ -215,7 +215,7 @@
   width: calc((100% - 10px) / 3);
   border-radius: var(--ds-raio-controle);
   background: rgb(var(--el-gold) / .12);
-  box-shadow: inset 0 0 0 1px rgb(var(--el-gold) / .35), 0 0 22px rgb(var(--el-gold) / .12);
+  box-shadow: inset 0 0 0 1px rgb(var(--el-gold) / .35), var(--sombra-2);
   transition: translate var(--ds-duration-settle) var(--ds-ease-conjure);
 }
 .ast-cena .astrolabe-tabs [role="tablist"]:has(> :nth-child(2)[data-state="active"])::before { translate: 100% 0; }
@@ -249,7 +249,7 @@
 .ast-cena .ds-segmento button { position: relative; border-radius: var(--ds-raio-controle); transition: color var(--ds-duration-feedback) var(--ds-ease); }
 .ast-cena .ds-segmento button[aria-pressed="true"] { background: transparent; box-shadow: none; }
 .ast-cena .astrolabe-table-scroll, .ast-cena .astrolabe-records { border-radius: var(--ds-raio-controle); }
-.ast-cena .astrolabe-donut { filter: drop-shadow(0 0 16px color-mix(in srgb, var(--semana-aura) 26%, transparent)); animation: ast-desvelar var(--ds-duration-conjure) var(--ds-ease-conjure) backwards; }
+.ast-cena .astrolabe-donut { filter: drop-shadow(3px 6px 6px rgb(0 0 0 / .5)); animation: ast-desvelar var(--ds-duration-conjure) var(--ds-ease-conjure) backwards; }
 .ast-cena .astrolabe-legend > div { animation: ast-subir var(--ds-duration-settle) var(--ds-ease) backwards; }
 .ast-cena .astrolabe-legend > div:nth-child(2) { animation-delay: calc(var(--ds-stagger) * 2); }
 .ast-cena .astrolabe-legend > div:nth-child(3) { animation-delay: calc(var(--ds-stagger) * 4); }

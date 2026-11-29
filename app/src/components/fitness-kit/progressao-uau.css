@@ -28,7 +28,7 @@
 .progressao-recordes {
   display: grid; gap: 14px; padding: 18px 16px; border-radius: var(--ds-raio-runa);
   border: 1px solid rgb(var(--el-gold) / .5);
-  box-shadow: var(--ds-rim), 0 0 36px rgb(var(--el-gold) / .18), var(--ds-lift);
+  box-shadow: var(--ds-rim), var(--sombra-3), var(--ds-lift);
   animation: progressao-entrar var(--ds-duration-settle) var(--ds-ease-conjure) backwards;
 }
 .progressao-recordes-cabeca { display: flex; align-items: center; gap: 14px; }
