@@ -29,7 +29,7 @@
   --selo-ouro-aro: #f0dca8;
   --selo-ouro-fio: rgb(var(--el-action) / .8);
   --selo-feixe: radial-gradient(ellipse 50% 100% at 50% 100%, rgb(var(--el-gold) / .5), transparent 70%);
-  --selo-sombra: 0 2px 6px rgb(0 0 0 / .45);
+  --selo-sombra: var(--sombra-1);
   --selo-desligado: rgb(var(--el-muted) / .28);
   --mat-latao: color-mix(in srgb, rgb(var(--el-action)) 90%, white);
   --mat-ouro: rgb(var(--el-gold));
@@ -129,8 +129,8 @@
   /* The highlight along the top of a pane, which is what makes it read as a
      sheet of something rather than a rectangle of colour. */
   --ds-rim: inset 0 1px 0 rgb(255 255 255 / 7%);
-  --ds-lift: 0 18px 44px rgb(0 0 0 / 42%);
-  --ds-lift-near: 0 6px 18px rgb(0 0 0 / 30%);
+  --ds-lift: var(--sombra-3);
+  --ds-lift-near: var(--sombra-2);
 
   --ds-blur-soft: 8px;
   --ds-blur-strong: 18px;
@@ -142,20 +142,20 @@
  * places where the blur silently did nothing on an iPhone.
  */
 .ds-glass {
-  background: var(--ds-surface-solid);
+  background: var(--grao-pedra), var(--ds-surface-solid);
   border: var(--ds-edge);
-  box-shadow: var(--ds-rim), var(--ds-lift-near);
+  box-shadow: var(--mat-pedra-bisel), var(--ds-lift-near);
 }
 
 .ds-glass-float {
-  background: var(--ds-surface-solid);
+  background: var(--grao-pedra), var(--ds-surface-solid);
   border: var(--ds-edge);
-  box-shadow: var(--ds-rim), var(--ds-lift);
+  box-shadow: var(--mat-pedra-bisel), var(--ds-lift);
 }
 
 /* The same material without the cost, for anything that is not floating. */
 .ds-pane {
-  background: var(--ds-surface-raised);
+  background: var(--grao-pedra), var(--ds-surface-raised);
   border: var(--ds-edge);
-  box-shadow: var(--ds-rim);
+  box-shadow: var(--mat-pedra-bisel);
 }

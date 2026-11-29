@@ -57,7 +57,8 @@
   min-width: 0;
   border: var(--ds-edge);
   border-radius: var(--ds-raio-runa);
-  background: radial-gradient(ellipse 120% 140% at 0 0, var(--elem-tinta), transparent 60%), var(--ds-surface-raised);
+  background: var(--grao-pedra), radial-gradient(ellipse 120% 140% at 0 0, var(--elem-tinta), transparent 60%), var(--ds-surface-raised);
+  box-shadow: var(--mat-pedra-bisel), var(--sombra-1);
 }
 .ds-runa + .ds-runa { margin-top: var(--ds-ritmo-lista); }
 @media (min-width: 768px) {
@@ -196,7 +197,7 @@
 .ds-cabecalho > .ds-cabecalho-acao { margin-top: 12px; }
 /* Filete dourado: .ds-filete como bloco, e sob .ds-cabecalho por pseudo-elementos, dentro da margem existente. */
 .ds-filete { position: relative; height: 9px; margin: 12px 0; border: 0; background: linear-gradient(90deg, transparent 0%, var(--mat-latao) 12%, var(--mat-latao) calc(50% - 9px), transparent calc(50% - 9px), transparent calc(50% + 9px), var(--mat-latao) calc(50% + 9px), var(--mat-latao) 88%, transparent 100%) center / 100% 1px no-repeat; }
-.ds-filete::before, .ds-cabecalho::before { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; box-sizing: border-box; border: 1px solid var(--mat-latao); background: rgb(var(--el-canvas)); transform: translate(-50%, -50%) rotate(45deg); }
+.ds-filete::before, .ds-cabecalho::before { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; box-sizing: border-box; border: 1px solid var(--mat-latao); background: var(--mat-latao-grad); box-shadow: var(--sombra-1); transform: translate(-50%, -50%) rotate(45deg); }
 .ds-filete::after { content: ""; position: absolute; left: 50%; top: 50%; width: 2px; height: 2px; background: var(--mat-latao); transform: translate(-50%, -50%) rotate(45deg); }
 .ds-cabecalho { position: relative; }
 .ds-cabecalho::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% + 4px); height: 9px; pointer-events: none; background: linear-gradient(90deg, transparent 0%, var(--mat-latao) 12%, var(--mat-latao) calc(50% - 9px), transparent calc(50% - 9px), transparent calc(50% + 9px), var(--mat-latao) calc(50% + 9px), var(--mat-latao) 88%, transparent 100%) center / 100% 1px no-repeat; }
@@ -309,7 +310,7 @@
 .ds-botao { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 16px; box-sizing: border-box; border: 1px solid transparent; border-radius: var(--ds-raio-controle); background: none; color: rgb(var(--el-text)); font-family: var(--ds-font-body); font-size: var(--ds-text-small); font-weight: 600; line-height: 1.2; box-shadow: none; cursor: pointer; transition: transform var(--ds-duration-press) var(--ds-ease), background-color var(--ds-duration-feedback) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease); }
 .ds-botao:active:not(:disabled) { transform: scale(.98); }
 .ds-botao:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
-.ds-botao[data-tipo="primario"] { background: rgb(var(--el-gold)); color: rgb(var(--el-canvas)); }
+.ds-botao[data-tipo="primario"] { background: var(--mat-latao-grad), rgb(var(--el-gold)); color: rgb(var(--el-canvas)); }
 .ds-botao[data-tipo="secundario"] { border-color: color-mix(in srgb, var(--elem-acento) 60%, transparent); color: var(--elem-acento); }
 .ds-botao[data-tipo="fantasma"] { color: rgb(var(--el-muted)); }
 .ds-botao[data-tipo="perigo"] { border-color: var(--ds-perigo); color: var(--ds-perigo); }
@@ -349,7 +350,7 @@
 .ds-grupo[data-tom="guia"] > summary { font-size: var(--ds-text-lead); }
 
 /* ---------- Altar e nota ---------- */
-.ds-altar { padding: 20px; border: var(--ds-edge); border-radius: var(--ds-raio-runa); background: linear-gradient(rgb(var(--el-gold) / .06), rgb(var(--el-gold) / .06)), var(--ds-surface-raised); box-shadow: var(--ds-rim); }
+.ds-altar { padding: 20px; border: var(--ds-edge); border-radius: var(--ds-raio-runa); background: var(--grao-pedra), linear-gradient(rgb(var(--el-gold) / .06), rgb(var(--el-gold) / .06)), var(--ds-surface-raised); box-shadow: var(--mat-pedra-bisel), var(--sombra-2); }
 .ds-nota { max-width: 46ch; margin: 0; font-size: var(--ds-text-micro); line-height: 1.6; color: rgb(var(--el-muted)); }
 
 /* ---------- Movimento reduzido: uma neutralizacao para cada animacao e transicao acima ---------- */
@@ -361,7 +362,7 @@
 .ds-medalhao--sobre-elevada { --md-anel: var(--selo-anel-claro); }
 .ds-medalhao::before, .ds-medalhao::after { content: ""; position: absolute; inset: 0; box-sizing: border-box; border-radius: 50%; pointer-events: none; transform: scale(var(--md-s)); transition: opacity var(--ds-duration-feedback) var(--ds-ease), transform var(--md-t) var(--ds-ease); }
 .ds-medalhao::before { border: 1.5px solid var(--md-anel); background: radial-gradient(circle closest-side, transparent calc(50% - 4.5px), var(--selo-anel-fio) calc(50% - 4.5px), var(--selo-anel-fio) calc(50% - 3.75px), transparent calc(50% - 3.75px)), var(--selo-placa); box-shadow: var(--selo-sombra); }
-.ds-medalhao::after { border: 1.5px solid var(--selo-ouro-aro); background: radial-gradient(circle closest-side, transparent calc(50% - 4.5px), var(--selo-ouro-fio) calc(50% - 4.5px), var(--selo-ouro-fio) calc(50% - 3.75px), transparent calc(50% - 3.75px)), var(--selo-ouro); opacity: 0; }
+.ds-medalhao::after { border: 1.5px solid var(--selo-ouro-aro); background: radial-gradient(circle closest-side, transparent calc(50% - 4.5px), var(--selo-ouro-fio) calc(50% - 4.5px), var(--selo-ouro-fio) calc(50% - 3.75px), transparent calc(50% - 3.75px)), var(--selo-ouro); box-shadow: var(--mat-latao-bisel); opacity: 0; }
 .ds-medalhao > svg { position: relative; z-index: 1; grid-area: 1 / 1; transform: scale(var(--md-s)); transition: opacity var(--ds-duration-feedback) var(--ds-ease), transform var(--md-t) var(--ds-ease); }
 .ds-medalhao > .ds-medalhao-glifo-ativo { opacity: 0; }
 .ds-medalhao-gema { position: absolute; z-index: 2; left: 50%; bottom: var(--md-gema-y); inline-size: var(--md-gema); block-size: var(--md-gema); box-sizing: border-box; border: 1px solid rgb(var(--el-canvas)); background: var(--md-cor); transform: translate(-50%, 50%) rotate(45deg); pointer-events: none; }

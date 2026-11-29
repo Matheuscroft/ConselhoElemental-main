@@ -14,7 +14,7 @@
   --fg-secondary: rgb(var(--el-muted));
 }
 html, body { background: rgb(var(--el-canvas)); color: rgb(var(--el-text)); }
-.glass-card { background: rgb(var(--el-surface) / .97); border-color: rgb(var(--el-muted) / .16); box-shadow: 0 8px 26px #0003; }
+.glass-card { background-color: rgb(var(--el-surface) / .97); background-image: var(--grao-pedra); border-color: rgb(var(--el-muted) / .16); box-shadow: var(--mat-pedra-bisel), var(--sombra-2); }
 .glass-card::before { opacity: .08; }
 .text-mystic-arcane, .text-fitness-primary { color: rgb(var(--el-gold)); }
 [data-state="active"][role="tab"] { background: rgb(var(--el-raised)) !important; color: rgb(var(--el-gold)); box-shadow: inset 0 -2px rgb(var(--el-gold)); }
@@ -97,7 +97,7 @@ input:focus, textarea:focus { box-shadow: 0 0 0 2px rgb(var(--el-gold) / .4); }
 .elemental-timer { text-align: center; padding: 4px 0 12px; }
 .elemental-timer h3 { font-family: Cinzel, Georgia, serif; font-size: var(--ds-text-lead); line-height: 1.4; overflow-wrap: anywhere; }
 .elemental-timer-status { font: 12px Inter, sans-serif; color: var(--timer-accent); margin-bottom: 12px; }
-.elemental-timer-dial { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; aspect-ratio: 1; width: min(100%, 250px); margin: 24px auto; border: 1px solid rgb(var(--el-gold) / .26); border-radius: 50%; background: radial-gradient(circle, rgb(var(--el-raised)) 0, rgb(var(--el-canvas)) 75%); box-shadow: inset 0 0 0 10px rgb(var(--el-surface)), 0 0 40px #0002; }
+.elemental-timer-dial { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; aspect-ratio: 1; width: min(100%, 250px); margin: 24px auto; border: 1px solid rgb(var(--el-gold) / .26); border-radius: 50%; background: radial-gradient(circle, rgb(var(--el-raised)) 0, rgb(var(--el-canvas)) 75%); box-shadow: inset 0 0 0 10px rgb(var(--el-surface)), var(--sombra-3); }
 .elemental-timer-orbit { position: absolute; inset: 8px; border: 1px solid rgb(var(--el-gold) / .12); border-radius: 50%; animation: elemental-clock-orbit 36s linear infinite; pointer-events: none; }
 .elemental-timer-orbit::before { content: ''; position: absolute; width: 7px; height: 7px; background: var(--timer-accent); border-radius: 50%; top: -4px; left: calc(50% - 3px); box-shadow: 0 0 16px var(--timer-accent); }
 .elemental-timer-dial[data-running="false"] .elemental-timer-orbit { animation-play-state: paused; }

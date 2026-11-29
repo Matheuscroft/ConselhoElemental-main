@@ -115,7 +115,7 @@ select:not([multiple]):not([data-slot]) {
    ========================================================================== */
 :root {
   --ds-labio-fundo: color-mix(in srgb, rgb(var(--el-gold)) 34%, #000);
-  --ds-gloss-topo: inset 0 1px 0 rgb(255 255 255 / .6), inset 0 14px 14px -10px rgb(255 255 255 / .28), inset 0 -3px 5px rgb(0 0 0 / .16);
+  --ds-gloss-topo: var(--mat-latao-bisel), inset 0 -3px 5px rgb(0 0 0 / .16);
 }
 [class].ds-botao[data-tipo="primario"]:not(:disabled),
 [class].elemental-action:not(.elemental-action-secondary):not(:disabled),
@@ -124,13 +124,15 @@ select:not([multiple]):not([data-slot]) {
 [class].tr-novo,
 [class].cycle-composer footer button[type="submit"]:not(:disabled),
 [data-slot="button"][data-variant="default"]:not(:disabled) {
-  box-shadow: 0 6px 0 var(--ds-labio-fundo), 0 14px 22px -10px color-mix(in srgb, var(--cc-acento, rgb(var(--el-gold))) 55%, transparent), var(--ds-gloss-topo);
+  background-image: var(--mat-latao-grad);
+  color: rgb(0 0 0); /* o meio do latão é mais escuro que o ouro: tinta preta mantém 4.5:1 */
+  box-shadow: 0 6px 0 var(--ds-labio-fundo), var(--sombra-2), var(--ds-gloss-topo);
   transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), box-shadow var(--ds-duration-settle) var(--ds-ease-conjure), background-color var(--ds-duration-feedback) var(--ds-ease);
   animation: ds-respira 3.4s ease-in-out infinite alternate;
 }
 @keyframes ds-respira {
-  from { box-shadow: 0 6px 0 var(--ds-labio-fundo), 0 12px 18px -10px color-mix(in srgb, var(--cc-acento, rgb(var(--el-gold))) 40%, transparent), var(--ds-gloss-topo); }
-  to { box-shadow: 0 6px 0 var(--ds-labio-fundo), 0 18px 28px -8px color-mix(in srgb, var(--cc-acento, rgb(var(--el-gold))) 75%, transparent), var(--ds-gloss-topo); }
+  from { box-shadow: 0 6px 0 var(--ds-labio-fundo), var(--sombra-1), var(--ds-gloss-topo); }
+  to { box-shadow: 0 6px 0 var(--ds-labio-fundo), var(--sombra-3), var(--ds-gloss-topo); }
 }
 @media (hover: hover) {
   [class].ds-botao[data-tipo="primario"]:hover:not(:disabled),
@@ -146,7 +148,7 @@ select:not([multiple]):not([data-slot]) {
 [class].cycle-composer footer button[type="submit"]:active:not(:disabled),
 [data-slot="button"][data-variant="default"]:active:not(:disabled) {
   transform: translateY(6px) scale(.985);
-  box-shadow: 0 0 0 var(--ds-labio-fundo), 0 3px 8px -3px color-mix(in srgb, var(--cc-acento, rgb(var(--el-gold))) 50%, transparent), inset 0 2px 6px rgb(0 0 0 / .22);
+  box-shadow: 0 0 0 var(--ds-labio-fundo), var(--sombra-1), inset 0 2px 6px rgb(0 0 0 / .22);
   transition-duration: var(--ds-duration-press);
   animation: none;
 }
@@ -157,7 +159,7 @@ select:not([multiple]):not([data-slot]) {
 [class].quest-secondary:not(:disabled),
 [class].cycle-composer footer button[type="button"]:not(:disabled),
 [data-slot="button"][data-variant="outline"]:not(:disabled) {
-  box-shadow: 0 4px 0 var(--ds-labio-fio), 0 10px 16px -10px rgb(0 0 0 / .6), inset 0 1px 0 rgb(255 255 255 / .16), inset 0 10px 12px -10px rgb(255 255 255 / .1);
+  box-shadow: 0 4px 0 var(--ds-labio-fio), var(--sombra-2), var(--mat-pedra-bisel);
   transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), box-shadow var(--ds-duration-settle) var(--ds-ease-conjure), background-color var(--ds-duration-feedback) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease);
 }
 [class].ds-botao[data-tipo="secundario"]:active:not(:disabled),
@@ -184,7 +186,7 @@ select:not([multiple]):not([data-slot]) {
   --ds-latao-fio: color-mix(in srgb, var(--mat-latao) 55%, transparent);
   --ds-latao-labio: color-mix(in srgb, var(--mat-latao) 18%, #000);
   --ds-face-secundaria: linear-gradient(180deg, rgb(255 255 255 / .08), rgb(255 255 255 / 0) 58%);
-  --ds-sombra-secundaria: 0 4px 0 var(--ds-latao-labio), 0 10px 16px -10px rgb(0 0 0 / .6), inset 0 1px 0 rgb(255 255 255 / .18), inset 0 -2px 4px rgb(0 0 0 / .14);
+  --ds-sombra-secundaria: 0 4px 0 var(--ds-latao-labio), var(--sombra-2), var(--mat-pedra-bisel);
   --ds-sombra-secundaria-afundada: 0 0 0 var(--ds-latao-labio), inset 0 2px 6px rgb(0 0 0 / .28);
 }
 [class].ds-botao[data-tipo="secundario"]:not(:disabled),
