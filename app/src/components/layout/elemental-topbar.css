@@ -64,16 +64,19 @@
 .elemental-topbar-brand > span { display: none; }
 .elemental-topbar-brand strong { display: block; font-size: var(--ds-text-body); font-weight: 500; }
 
-/* The place never disappears, not even on a phone: it ellipsises instead. */
+/* The place never disappears, not even on a phone: it wraps to two lines instead of truncating. */
 .elemental-topbar-location {
   flex: 1 1 auto;
   min-inline-size: 0;
   margin: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  text-wrap: balance;
   color: rgb(var(--el-text));
-  font: 500 var(--ds-text-lead)/1.2 Cinzel, Georgia, serif;
+  font: 500 var(--ds-text-lead)/1.15 Cinzel, Georgia, serif;
 }
 
 .elemental-topbar-actions { display: flex; align-items: center; gap: 0; margin-inline-start: auto; flex-shrink: 0; }

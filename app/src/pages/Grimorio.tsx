@@ -28,7 +28,7 @@ import './grimorio.css';
 import { hpDoDia } from '@/lib/recursos/vitalidade';
 
 const rota = APP_ROUTES.find(r => r.id === 'grimorio')!;
-const SECOES = [["grimoire-character", "Personagem", "Personagem", "corpo"], ["grimoire-diario", "Diário", "Diário do Aprendiz", "grimorio"], ["grimoire-elements", "Elementos", "Elementos", "estacoes"], ["grimoire-history", "Histórico", "Histórico", "historico"], ["grimoire-backup", "Cópia", "Cópia de segurança", "arquivo"]] as const;
+const SECOES = [["grimoire-character", "Perfil", "Personagem", "corpo"], ["grimoire-diario", "Diário", "Diário do Aprendiz", "grimorio"], ["grimoire-elements", "Elementos", "Elementos", "estacoes"], ["grimoire-history", "Histórico", "Histórico", "historico"], ["grimoire-backup", "Cópia", "Cópia de segurança", "arquivo"]] as const;
 const format = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 
 export function Grimorio() {
