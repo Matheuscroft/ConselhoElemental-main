@@ -72,11 +72,11 @@
 }
 .treino-acao--principal {
   min-height: 60px;
-  border-color: color-mix(in srgb, var(--semana-acento) 70%, transparent);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--semana-acento) 100%, #fff 12%), var(--semana-acento));
+  border-color: color-mix(in srgb, rgb(var(--el-gold)) 70%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, rgb(var(--el-gold)) 100%, #fff 14%), rgb(var(--el-gold)));
   color: rgb(var(--el-canvas));
   font-size: var(--ds-text-lead);
-  box-shadow: 0 8px 26px color-mix(in srgb, var(--semana-aura) 34%, transparent), inset 0 1px 0 rgb(255 255 255 / .3);
+  box-shadow: 0 4px 0 color-mix(in srgb, rgb(var(--el-gold)) 48%, #000), inset 0 1px 0 rgb(255 255 255 / .38);
 }
 .treino-acao--principal:hover:not(:disabled) { filter: brightness(1.06); }
 .treino-acao--principal:disabled { box-shadow: none; }
@@ -348,10 +348,10 @@ textarea.treino-campo { min-height: 88px; padding: 12px; }
 .treino-serie-acoes > .treino-acao--concluir { flex: 1 1 0; min-width: 0; min-height: 60px; font-size: var(--ds-text-lead); }
 .treino-serie-acoes > .treino-acao--pular { flex: 0 0 auto; min-height: 60px; padding: 0 20px; }
 .treino-acao--concluir {
-  border-color: color-mix(in srgb, var(--semana-acento) 70%, transparent);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--semana-acento) 100%, #fff 12%), var(--semana-acento));
+  border-color: color-mix(in srgb, rgb(var(--el-gold)) 70%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, rgb(var(--el-gold)) 100%, #fff 14%), rgb(var(--el-gold)));
   color: rgb(var(--el-canvas));
-  box-shadow: 0 6px 20px color-mix(in srgb, var(--semana-aura) 28%, transparent), inset 0 1px 0 rgb(255 255 255 / .3);
+  box-shadow: 0 3px 0 color-mix(in srgb, rgb(var(--el-gold)) 48%, #000), inset 0 1px 0 rgb(255 255 255 / .38);
 }
 .treino-acao--concluir:disabled { box-shadow: none; }
 
@@ -411,42 +411,45 @@ textarea.treino-campo { min-height: 88px; padding: 12px; }
   position: relative;
   display: grid;
   justify-items: center;
-  gap: 14px;
+  gap: 12px;
   margin-top: 20px;
-  padding: 26px 20px 22px;
-  border-color: color-mix(in srgb, var(--semana-acento) 50%, transparent);
+  padding: 28px 20px 24px;
+  border-color: rgb(var(--el-gold) / .34);
   border-radius: var(--ds-raio-runa);
   text-align: center;
-  box-shadow: var(--ds-rim), 0 0 44px color-mix(in srgb, var(--semana-aura) 28%, transparent), var(--ds-lift-near);
+  background: radial-gradient(ellipse 80% 70% at 50% 0, color-mix(in srgb, var(--elem-aura, var(--semana-aura)) 18%, transparent), transparent 72%), rgb(var(--el-surface) / .92);
+  box-shadow: var(--ds-rim), var(--ds-lift-near);
   animation: treino-surgir var(--ds-duration-settle) var(--ds-ease-conjure) backwards;
 }
-.treino-celebra-selo { position: relative; display: grid; place-items: center; width: 76px; height: 76px; color: var(--elem-acento, var(--semana-acento)); }
-.treino-celebra-selo::before { content: ""; position: absolute; inset: 0; border: 1px solid color-mix(in srgb, var(--elem-acento, var(--semana-acento)) 50%, transparent); border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--elem-aura, var(--semana-aura)) 26%, transparent), transparent 70%); }
-.treino-celebra-selo svg { position: relative; width: 40px; height: 40px; filter: drop-shadow(0 0 10px var(--elem-aura, var(--semana-aura))); }
-.treino-celebra[data-fresca="true"] .treino-celebra-selo svg { animation: treino-selar var(--ds-duration-settle) var(--ds-ease-conjure) both; }
-.treino-celebra-anel { position: absolute; inset: 0; border: 2px solid var(--elem-acento, var(--semana-acento)); border-radius: 50%; animation: treino-anel var(--ds-duration-conjure) var(--ds-ease) both; }
+/* The medallion: a brass rim with a directional shadow, the element's sigil inside. */
+.treino-celebra-selo { position: relative; display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; color: var(--elem-acento, var(--semana-acento)); background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--elem-aura, var(--semana-aura)) 24%, rgb(var(--el-canvas))), rgb(var(--el-canvas))); border: 3px solid rgb(var(--el-gold)); box-shadow: 0 4px 0 color-mix(in srgb, rgb(var(--el-gold)) 48%, #000), inset 0 1px 0 rgb(255 255 255 / .34), inset 0 0 0 1px rgb(0 0 0 / .35); }
+.treino-celebra-selo svg { position: relative; width: 44px; height: 44px; }
+.treino-celebra[data-fresca="true"] .treino-celebra-selo { animation: treino-selar var(--ds-duration-settle) var(--ds-ease-conjure) both; }
+.treino-celebra-anel { position: absolute; inset: -3px; border: 2px solid rgb(var(--el-gold)); border-radius: 50%; animation: treino-anel var(--ds-duration-conjure) var(--ds-ease) both; }
 .treino-celebra-selo i {
   --giro: calc(var(--faisca) * 45deg);
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 5px;
-  height: 5px;
-  margin: -2.5px;
+  width: 4px;
+  height: 4px;
+  margin: -2px;
   border-radius: 50%;
-  background: var(--elem-aura, var(--semana-aura));
+  background: rgb(var(--el-gold));
   animation: treino-faisca var(--ds-duration-conjure) var(--ds-ease) both;
 }
-.treino-celebra-titulo { margin: 0; font-family: Cinzel, Georgia, serif; font-size: var(--ds-fluid-title); font-weight: 500; line-height: 1.2; color: rgb(var(--el-text)); overflow-wrap: break-word; }
+.treino-celebra-titulo { margin: 4px 0 0; font-family: var(--ds-font-heading); font-size: var(--ds-fluid-title); font-weight: 500; font-variant-caps: small-caps; letter-spacing: .06em; line-height: 1.2; color: rgb(var(--el-text)); overflow-wrap: break-word; }
 .treino-celebra-xp { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 0; }
-.treino-celebra-xp-valor { font-size: var(--ds-fluid-display); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--elem-acento, var(--semana-acento)); }
-.treino-celebra-xp-rotulo { font-size: var(--ds-text-lead); font-weight: 600; color: rgb(var(--el-text)); }
-.treino-celebra-nota { margin: 0; max-width: 32ch; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+.treino-celebra-xp-valor { font-family: var(--ds-font-heading); font-size: var(--ds-fluid-display); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; color: rgb(var(--el-gold)); }
+.treino-celebra-xp-rotulo { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; font-variant-caps: small-caps; letter-spacing: .08em; color: rgb(var(--el-text)); }
+.treino-celebra-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.treino-celebra-chips li { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--elem-acento, var(--semana-acento)) 45%, transparent); border-radius: 999px; font-size: var(--ds-text-small); font-weight: 600; color: rgb(var(--el-text)); font-variant-numeric: tabular-nums; }
+.treino-celebra-nota { margin: 0; max-width: 34ch; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); text-wrap: pretty; }
 @keyframes treino-selar { from { opacity: 0; transform: scale(.4); } }
-@keyframes treino-anel { from { opacity: .9; transform: scale(.5); } to { opacity: 0; transform: scale(1.9); } }
+@keyframes treino-anel { from { opacity: .9; transform: scale(.6); } to { opacity: 0; transform: scale(1.7); } }
 @keyframes treino-faisca {
-  from { opacity: 1; transform: rotate(var(--giro)) translateY(-26px) scale(1); }
-  to { opacity: 0; transform: rotate(var(--giro)) translateY(-64px) scale(.2); }
+  from { opacity: 1; transform: rotate(var(--giro)) translateY(-46px) scale(1); }
+  to { opacity: 0; transform: rotate(var(--giro)) translateY(-78px) scale(.2); }
 }
 .treino-celebra[data-fresca="false"] .treino-celebra-anel, .treino-celebra[data-fresca="false"] .treino-celebra-selo i { display: none; }
 
@@ -475,7 +478,7 @@ textarea.treino-campo { min-height: 88px; padding: 12px; }
   .treino-barra { background: rgb(var(--el-surface) / 98%); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .treino-entra, .treino-barra, .treino-descanso, .treino-celebra, .treino-celebra[data-fresca="true"] .treino-celebra-selo svg { animation: none; }
+  .treino-entra, .treino-barra, .treino-descanso, .treino-celebra, .treino-celebra[data-fresca="true"] .treino-celebra-selo { animation: none; }
   .treino-celebra-anel, .treino-celebra-selo i { display: none; }
   .treino-acao, .treino-voltar, .treino-compartilhar, .treino-runa, .treino-runa-seta, .treino-anel-arco, .treino-exercicio-selo, .treino-exercicio-seta, .treino-campo, .treino-video-play { transition: none; }
   .treino-acao:active:not(:disabled), .treino-voltar:active, .treino-compartilhar:active, button.treino-runa:active, .treino-video-play:active, .treino-video-play:hover { transform: none; }
@@ -488,8 +491,8 @@ textarea.treino-campo { min-height: 88px; padding: 12px; }
 /* ---------- Depth: every action has a lip and sinks when pressed; the destructive one steps back ---------- */
 .treino-acao { box-shadow: 0 3px 0 rgb(0 0 0 / .38), inset 0 1px 0 rgb(255 255 255 / .08); transition: transform var(--ds-duration-press) var(--ds-ease), box-shadow var(--ds-duration-press) var(--ds-ease), filter var(--ds-duration-feedback) var(--ds-ease), opacity var(--ds-duration-feedback) var(--ds-ease); }
 .treino-acao:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 rgb(0 0 0 / .38), inset 0 1px 0 rgb(255 255 255 / .08); }
-.treino-acao--principal { box-shadow: 0 5px 0 color-mix(in srgb, var(--semana-acento) 45%, #000), inset 0 1px 0 rgb(255 255 255 / .35); }
-.treino-acao--principal:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 0 0 color-mix(in srgb, var(--semana-acento) 45%, #000), inset 0 1px 0 rgb(255 255 255 / .35); }
+.treino-acao--principal { box-shadow: 0 5px 0 color-mix(in srgb, rgb(var(--el-gold)) 48%, #000), inset 0 1px 0 rgb(255 255 255 / .38); }
+.treino-acao--principal:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 0 0 transparent, inset 0 1px 0 rgb(255 255 255 / .38); }
 .treino-acao:disabled { box-shadow: none; }
 /* In the action bar, "finish" leads and "cancel" is a quiet, narrow button: never two equal giants side by side. */
 .treino-barra-botoes > .treino-acao:not(.treino-acao--principal):not(.treino-acao--pular) {
@@ -501,7 +504,7 @@ textarea.treino-campo { min-height: 88px; padding: 12px; }
 
 /* A set not yet done asks to be done: an outlined ring. A set done is the filled seal, so the two never look alike. */
 .treino-acao--concluir[aria-pressed="false"] {
-  border-width: 2px; border-color: var(--semana-acento); background: color-mix(in srgb, var(--semana-acento) 10%, transparent);
-  color: var(--semana-acento); box-shadow: 0 3px 0 color-mix(in srgb, var(--semana-acento) 38%, #000), 0 0 18px color-mix(in srgb, var(--semana-aura) 22%, transparent);
+  border-width: 2px; border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .1);
+  color: rgb(var(--el-gold)); box-shadow: 0 3px 0 color-mix(in srgb, rgb(var(--el-gold)) 38%, #000);
 }
-.treino-acao--concluir[aria-pressed="false"]:active:not(:disabled) { background: var(--semana-acento); color: rgb(var(--el-canvas)); }
+.treino-acao--concluir[aria-pressed="false"]:active:not(:disabled) { background: rgb(var(--el-gold)); color: rgb(var(--el-canvas)); }

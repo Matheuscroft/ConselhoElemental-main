@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState, useId, useRef } from 'react';
+import { formatDuracaoFalada } from '@/lib/fitness-kit/format';
 import { MARTIAL_DISCIPLINES } from '@/constants/sport-activities';
 import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
@@ -302,7 +303,7 @@ export const CreateWorkoutDialog: React.FC<CreateWorkoutDialogProps> = ({
                 const setConfigs = configs[exercise.id] ?? createDefaultDraftConfigs(exercise);
                 const summaryConfig = setConfigs[0] ?? createDefaultDraftConfig(exercise);
                 return <div key={exercise.id} className="workout-builder-exercise">
-                  <div className="workout-builder-exercise-head"><span className="workout-builder-order">{index + 1}</span><div><p>{exercise.name}</p><span>{setConfigs.length} {setConfigs.length === 1 ? 'série' : 'séries'} · {exercise.measureMode === 'reps' ? `${summaryConfig.reps} repetições` : `${summaryConfig.durationSeconds}s por série`} · {summaryConfig.restSeconds}s de descanso</span></div><button type="button" className="workout-builder-remove" aria-label={`Remover ${exercise.name}`} onClick={() => toggleExercise(exercise)}><X size={18} aria-hidden="true" /></button></div>
+                  <div className="workout-builder-exercise-head"><span className="workout-builder-order">{index + 1}</span><div><p>{exercise.name}</p><span>{setConfigs.length} {setConfigs.length === 1 ? 'série' : 'séries'} · {exercise.measureMode === 'reps' ? `${summaryConfig.reps} repetições` : `${formatDuracaoFalada(summaryConfig.durationSeconds)} por série`} · {formatDuracaoFalada(summaryConfig.restSeconds)} de descanso</span></div><button type="button" className="workout-builder-remove" aria-label={`Remover ${exercise.name}`} onClick={() => toggleExercise(exercise)}><X size={18} aria-hidden="true" /></button></div>
                   <details className="workout-builder-config" open><summary>Configurar séries <ChevronDown size={16} aria-hidden="true" /></summary>
                     <div className="workout-builder-set-list">
                       {setConfigs.map((config, setIndex) => <div className="workout-builder-set" key={config.id ?? `${exercise.id}-${setIndex}`}>

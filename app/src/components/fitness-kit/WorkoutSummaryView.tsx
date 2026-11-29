@@ -19,7 +19,7 @@ interface WorkoutSummaryViewProps {
   timeRange: string;
   metrics: MetricItem[];
   /** XP REAL da sessão (ou null) e se a sessão acabou de terminar; quem chama formata o XP como o recibo. */
-  celebracao?: { xp: number | null; fresca: boolean; formatarXp: (valor: number) => string };
+  celebracao?: { xp: number | null; fresca: boolean; formatarXp: (valor: number) => string; detalhe?: string; recordes?: number };
   /** Somente quando houver dados REAIS de frequência cardíaca. */
   heartRate?: { data: HeartRatePoint[]; current?: number };
   /** Slot para mapa/rota real (integração futura). Sem rota, nada é renderizado. */
@@ -60,7 +60,7 @@ export const WorkoutSummaryView: React.FC<WorkoutSummaryViewProps> = ({
       }
     />
 
-    {celebracao && <TreinoCelebracao xp={celebracao.xp} fresca={celebracao.fresca} formatarXp={celebracao.formatarXp} />}
+    {celebracao && <TreinoCelebracao xp={celebracao.xp} fresca={celebracao.fresca} formatarXp={celebracao.formatarXp} detalhe={celebracao.detalhe} recordes={celebracao.recordes} />}
 
     {routeSlot && <div className="mt-8 overflow-hidden rounded-fit-lg">{routeSlot}</div>}
 

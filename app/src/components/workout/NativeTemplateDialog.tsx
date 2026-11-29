@@ -1,4 +1,5 @@
 import { ExperienceIcon } from '@/components/rewards/ExperienceIcon';
+import { formatDuracaoFalada } from '@/lib/fitness-kit/format';
 import { ElementIcon } from '@/components/elemental/ArcaneIcon';
 import { SeloElemental } from '@/components/elemental/SeloElemental';
 import { FitnessGlyph } from '@/components/fitness-kit/FitnessGlyph';
@@ -276,7 +277,7 @@ export function NativeTemplateDialog({ catalog, modality, presetId, template, le
                       <div className="dg-serie-cab">
                         <button type="button" aria-expanded={serieAberta} aria-controls={`series-fields-${series.id}`} className="dg-serie-alterna" onClick={() => setCollapsedSeries((current) => toggle(current, series.id))}>
                           <span className="dg-serie-selo" aria-hidden="true">{series.setNumber}</span>
-                          <span className="dg-serie-texto"><span className="dg-serie-nome">Série {series.setNumber}</span><span className="dg-serie-chips"><span className="dg-chip-valor">{series.measureMode === 'reps' ? `${series.targetReps ?? '—'} reps` : `${series.targetDurationSeconds ?? '—'}s`}</span>{(series.targetLoadKg ?? 0) > 0 && <span>{series.targetLoadKg?.toLocaleString('pt-BR')} kg</span>}<span>{series.restSeconds ?? 0}s de pausa</span>{series.loadFactor === 1.5 && <span className="dg-chip-pr">PR</span>}{series.loadFactor === 0.8 && <span>Leve</span>}</span></span>
+                          <span className="dg-serie-texto"><span className="dg-serie-nome">Série {series.setNumber}</span><span className="dg-serie-chips"><span className="dg-chip-valor">{series.measureMode === 'reps' ? `${series.targetReps ?? '—'} reps` : series.targetDurationSeconds != null ? formatDuracaoFalada(series.targetDurationSeconds) : '—'}</span>{(series.targetLoadKg ?? 0) > 0 && <span>{series.targetLoadKg?.toLocaleString('pt-BR')} kg</span>}<span>{formatDuracaoFalada(series.restSeconds ?? 0)} de pausa</span>{series.loadFactor === 1.5 && <span className="dg-chip-pr">PR</span>}{series.loadFactor === 0.8 && <span>Leve</span>}</span></span>
                           <ChevronDown size={16} aria-hidden="true" className="dg-seta" data-aberto={serieAberta || undefined} />
                         </button>
                         <button type="button" disabled={plan.sets.length === 1} aria-label={`Remover série ${series.setNumber} de ${plan.exerciseNameSnapshot}`} className="dg-icone" data-tipo="perigo" onClick={() => setPlans((current) => current.map((item) => item.id !== plan.id ? item : { ...item, sets: item.sets.filter((set) => set.id !== series.id).map((set, i) => ({ ...set, setNumber: i + 1 })) }))}><Trash2 size={16} aria-hidden="true" /></button>

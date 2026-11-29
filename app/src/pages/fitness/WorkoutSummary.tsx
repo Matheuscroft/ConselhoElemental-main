@@ -1,4 +1,3 @@
-import { RewardSummary } from '@/components/rewards/RewardSummary';
 import { NativeSessionDetails } from '@/components/workout/NativeSessionDetails';
 import { ActivitySessionMetrics } from '@/components/workout/ActivitySessionMetrics';
 import { activityMetrics } from '@/lib/workout/activity-metrics';
@@ -129,13 +128,7 @@ export const WorkoutSummary: React.FC = () => {
       try { if (typeof navigator.share === 'function') await navigator.share({ title: nativeSession.nameSnapshot, text }); else { await navigator.clipboard.writeText(text); toast.success('Resumo copiado'); } }
       catch (error) { if (!(error instanceof DOMException && error.name === 'AbortError')) toast.error('Não foi possível compartilhar o resumo'); }
     };
-    return <WorkoutSummaryView celebracao={{ xp: xp ?? null, fresca: foiAgora(nativeSession.completedAt), formatarXp: formatEarthXp }} name={nativeSession.nameSnapshot} icon={Icon} timeRange={timeRange} metrics={nativeMetrics} onBack={() => navigate('/treinos/historico')} onShare={() => void share()} onSave={() => navigate('/treinos/historico')}>
-      <FitnessCard radius="lg" data-element="terra" className="treino-recompensa overflow-hidden p-6">
-        <p className="treino-recompensa-rotulo">Recompensa conquistada</p>
-        <RewardSummary xp={xp ?? null} elements={xp == null ? [] : [{ element: "terra", amount: xp }]} />
-        <p className="treino-recompensa-nota">Terra · registrada ao concluir</p>
-        {coreLog?.ruleVersion?.startsWith('core-native-workout-block-') && <p className="mt-4 text-sm text-fitness-text-soft">{completedSets.length} blocos concluídos · {formatLongClock(coreLog.actualTimeMinutes * 60)} ativos · esforço ponderado {coreLog.actualEffortLevel}/5</p>}
-      </FitnessCard>
+    return <WorkoutSummaryView celebracao={{ xp: xp ?? null, fresca: foiAgora(nativeSession.completedAt), formatarXp: formatEarthXp, recordes: eventosDeRecorde.filter((e) => e.tipo !== 'estreia').length, detalhe: coreLog?.ruleVersion?.startsWith('core-native-workout-block-') ? `${completedSets.length} blocos concluídos · ${formatLongClock(coreLog.actualTimeMinutes * 60)} ativos · esforço ${coreLog.actualEffortLevel}/5` : undefined }} name={nativeSession.nameSnapshot} icon={Icon} timeRange={timeRange} metrics={nativeMetrics} onBack={() => navigate('/treinos/historico')} onShare={() => void share()} onSave={() => navigate('/treinos/historico')}>
       <ProgressaoRecordes eventos={eventosDeRecorde} fresca={foiAgora(nativeSession.completedAt)} />
       <ProgressaoEstreias eventos={eventosDeRecorde} />
       <NativeSessionDetails session={nativeSession} history={nativeHistory} stars={rating?.stars ?? 0} onRate={(stars) => rateWorkout(nativeSession.id, stars)} />
@@ -211,11 +204,6 @@ export const WorkoutSummary: React.FC = () => {
       onSave={handleSave}
     >
       <ActivitySessionMetrics session={session} />
-      <FitnessCard radius="lg" data-element="terra" className="treino-recompensa p-5">
-        <p className="treino-recompensa-rotulo">Recompensa registrada</p>
-        <RewardSummary xp={legacyReward ?? null} elements={legacyReward == null ? [] : [{ element: "terra", amount: legacyReward }]} />
-        <p className="treino-recompensa-nota">Terra · registrada ao concluir</p>
-      </FitnessCard>
       <FitnessCard radius="lg" className="flex flex-col items-center p-6 text-center">
         <h3 className="treino-avalia-titulo">Como foi este treino?</h3>
         <div className="mt-4">

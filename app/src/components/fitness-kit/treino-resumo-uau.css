@@ -48,10 +48,6 @@
 .treino-acao--concluir-resumo:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 transparent, inset 0 1px 0 rgb(255 255 255 / .38), inset 0 -2px 0 color-mix(in srgb, var(--semana-acento) 22%, transparent); }
 .treino-resumo-respiro { height: calc(var(--barra, 88px) + 4rem + env(safe-area-inset-bottom) + 24px); }
 
-/* ---------- Recompensa: cartao de celebracao, uma luz so (a do elemento), sem verde chapado ---------- */
-.treino-recompensa { position: relative; display: grid; gap: 6px; border-color: color-mix(in srgb, rgb(var(--el-gold)) 34%, transparent); background: radial-gradient(ellipse 90% 120% at 50% 0, color-mix(in srgb, var(--elem-aura, rgb(var(--el-gold))) 16%, transparent), transparent 70%); }
-.treino-recompensa-rotulo { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; font-variant-caps: small-caps; letter-spacing: .06em; color: rgb(var(--el-text)); }
-.treino-recompensa-nota { margin: 0; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 .treino-avalia-titulo { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-title); font-weight: 500; line-height: 1.25; color: rgb(var(--el-text)); }
 .dg-avalia .estrelas-nota { gap: 4px; }
 .dg-avalia .estrelas-nota button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
@@ -69,6 +65,3 @@
 
 /* A value wrapped in a span (a count) keeps the size of its neighbours; only a unit beside a number is small. */
 .treino-stat dd > span:only-child { font: inherit; color: inherit; }
-
-/* O recibo dentro do cartao de recompensa nao e uma segunda caixa: perde moldura e fundo. */
-.treino-recompensa [class].elemental-reward-summary { padding: 0; border: 0; background: none; box-shadow: none; }

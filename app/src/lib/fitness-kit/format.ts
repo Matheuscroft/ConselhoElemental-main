@@ -92,3 +92,12 @@ export const formatTimeRange = (start: string | Date, end?: string | Date): stri
   const startLabel = formatClockTime(start);
   return end ? `${startLabel} - ${formatClockTime(end)}` : startLabel;
 };
+
+/** 1800 → "30 min" · 90 → "1 min 30 s" · 45 → "45 s" (duração falada, pt-BR) */
+export const formatDuracaoFalada = (totalSeconds: number): string => {
+  const safe = Math.max(0, Math.round(totalSeconds));
+  if (safe < 60) return `${safe} s`;
+  const minutes = Math.floor(safe / 60);
+  const seconds = safe % 60;
+  return seconds > 0 ? `${minutes} min ${seconds} s` : `${minutes} min`;
+};

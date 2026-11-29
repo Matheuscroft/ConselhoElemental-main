@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
+import { ElementIcon } from '@/components/elemental/ArcaneIcon';
 import { CycleSigil } from '@/components/cycles/CycleSigil';
 import { Contagem } from '@/components/motion/Contagem';
 import type { ElementId } from '@/types';
@@ -13,7 +13,9 @@ const FAISCAS = [0, 1, 2, 3, 4, 5, 6, 7] as const;
  * that already exists below it; the reward is computed elsewhere. Opening an
  * old summary from the history shows the same seal, still (`fresca` false).
  */
-export function TreinoCelebracao({ elemento = 'terra', xp, fresca, formatarXp, detalhe }: {
+const NOMES: Record<ElementId, string> = { terra: 'Terra', fogo: 'Fogo', agua: 'Água', ar: 'Ar' };
+
+export function TreinoCelebracao({ elemento = 'terra', xp, fresca, formatarXp, detalhe, recordes = 0 }: {
   elemento?: ElementId;
   /** Real XP of the session, or null when there is none to show. */
   xp: number | null;
@@ -21,6 +23,8 @@ export function TreinoCelebracao({ elemento = 'terra', xp, fresca, formatarXp, d
   /** Same formatter the receipt uses, so both read alike. */
   formatarXp: (valor: number) => string;
   detalhe?: string;
+  /** Records broken in this session; only counted, the list stays in its own card. */
+  recordes?: number;
 }) {
   // Counted in tenths so one decimal of XP is never rounded away.
   const final = xp === null ? 0 : Math.round(xp * 10);
@@ -31,17 +35,26 @@ export function TreinoCelebracao({ elemento = 'terra', xp, fresca, formatarXp, d
   }, [final]);
   const mostrar = fresca ? alvo : final;
 
+  const ganhou = xp !== null && xp > 0;
+  const apoio = recordes > 0
+    ? (recordes === 1 ? 'E uma marca nova para guardar.' : `E ${recordes} marcas novas para guardar.`)
+    : ganhou ? 'Cada bloco concluído fortalece a Terra em você.' : 'Sessão registrada no seu histórico.';
+
   return <section className="treino-celebra ds-pane treino-entra" data-element={elemento} data-fresca={fresca} aria-label="Treino concluído">
     <span className="treino-celebra-selo" aria-hidden="true">
       {fresca && <span className="treino-celebra-anel" />}
       {fresca && FAISCAS.map((i) => <i key={i} style={{ '--faisca': i } as CSSProperties} />)}
       <CycleSigil element={elemento} size="card" filled />
     </span>
-    <h2 className="treino-celebra-titulo"><ArcaneIcon name="conquista" /> Treino concluído!</h2>
-    {xp !== null && xp > 0 && <p className="treino-celebra-xp">
+    <h2 className="treino-celebra-titulo">Treino concluído</h2>
+    {ganhou && <p className="treino-celebra-xp">
       <span className="treino-celebra-xp-valor">+{fresca ? <Contagem valor={mostrar} beat="conjure" formatar={(valor) => formatarXp(valor / 10)} /> : formatarXp(xp)}</span>
-      <span className="treino-celebra-xp-rotulo">XP de Terra</span>
+      <span className="treino-celebra-xp-rotulo">XP</span>
     </p>}
+    {ganhou && <ul className="treino-celebra-chips" aria-label="Elementos ganhos">
+      <li data-element={elemento}><ElementIcon element={elemento} size={22} />{NOMES[elemento]} +{formatarXp(xp)}</li>
+    </ul>}
+    <p className="treino-celebra-nota">{apoio}</p>
     {detalhe && <p className="treino-celebra-nota">{detalhe}</p>}
   </section>;
 }
