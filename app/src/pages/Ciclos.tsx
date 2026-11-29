@@ -16,7 +16,6 @@ import type { AscensaoNova } from '@/lib/progresso/eventos';
 import { nivelDeVfx, nivelForcado } from '@/lib/momentos/nivel-vfx';
 import { conclusoesDoApp, elementoDaSemana } from '@/lib/momentos/elemento-da-semana';
 import { DURATION, beatUnless, stagger } from '@/lib/motion/motion';
-import { Contagem } from '@/components/motion/Contagem';
 import { useLuzDoToque, useParalaxe } from '@/components/sanctuary/useCenaViva';
 import { useEntradaCiclos } from '@/components/cycles/useEntradaCiclos';
 import { PlacarElemental } from '@/components/cycles/PlacarElemental';
@@ -148,6 +147,11 @@ const findHabitById = (items: Habit[], id: string): Habit | null => {
   }
   return null;
 };
+
+import { CapaDeAba } from '@/components/ui/CapaDeAba';
+import { APP_ROUTES } from '@/lib/app-routes';
+
+const rota = APP_ROUTES.find(r => r.id === 'ciclos')!;
 
 export const Ciclos: React.FC = () => {
   const reducedMotion = useMotionPreference();
@@ -1852,12 +1856,11 @@ export const Ciclos: React.FC = () => {
     <AppLayout>
       <MotionConfig reducedMotion="user">
       <div ref={cenaRef} className="cycles-workspace" data-entrada={entrada} style={luzDaSemana}>
-      <header className="cycles-header">
-        <div className="cycles-heading"><span className="cycles-emblem"><ArcaneIcon name="ciclo" size={30} /></span><div><h2>Ciclos</h2><p>Hábitos que aparecem nos dias da sua recorrência.</p><small><Contagem valor={habits.length} /> {habits.length === 1 ? 'ciclo cadastrado' : 'ciclos cadastrados'}</small></div></div>
+      <CapaDeAba capa="ciclos" titulo={rota.label} subtitulo={`${rota.description}, nos dias da sua recorrência. ${habits.length} ${habits.length === 1 ? 'ciclo cadastrado' : 'ciclos cadastrados'}.`} acao={
         <button ref={newCycleTriggerRef} type="button" className="cyc-novo" data-tipo="primario" onClick={() => setShowQuickCreateCycle(true)}>
           <span className="cyc-novo-placa"><span className="cyc-novo-gema" aria-hidden="true"><ArcaneIcon name="criar" size={14} /></span>Novo ciclo</span>
         </button>
-      </header>
+      } />
       <PlacarElemental aoAbrir={() => {
         const section = insightsRef.current;
         if (!section) return;

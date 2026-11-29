@@ -12,6 +12,8 @@ import { ProgressoVivo } from '@/components/quests/ProgressoVivo';
 import { ResumoConquistas } from '@/components/quests/ResumoConquistas';
 import { VazioConquista } from '@/components/quests/VazioConquista';
 import React, { useMemo, useState } from 'react';
+import { CapaDeAba } from '@/components/ui/CapaDeAba';
+import { APP_ROUTES } from '@/lib/app-routes';
 import { AppLayout } from '@/components/layout';
 import { useAppStore } from '@/stores/appStore';
 import { getAreaById } from '@/constants';
@@ -23,6 +25,8 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import type { Quest } from '@/types';
+
+const rota = APP_ROUTES.find(r => r.id === 'jornadas')!;
 
 export const Jornadas: React.FC = () => {
   const { currentAccountId, quests: storedQuests, projects, tasks, habits, addQuest } = useAppStore();
@@ -64,15 +68,12 @@ export const Jornadas: React.FC = () => {
 
   return (
     <AppLayout>
+      <CapaDeAba capa="trilhas" titulo={rota.label} subtitulo={`${rota.description}. Cada etapa é um ritual.`} />
       <CenaConquistas tela="jornadas" className="quest-catalog">
-        <header className="ds-cabecalho">
-          <h1>Jornadas</h1>
-          <p>Metas em etapas, médio prazo. Cada etapa é um ritual.</p>
-          <div className="ds-cabecalho-acao quest-catalog-actions">
-            <QuestComposer key={currentAccountId ?? 'local'} initialKind="quest" triggerLabel="Nova Jornada" onCreated={key => navigate(trailHref(key))} />
-            <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setShowCreateQuest(true)}>Criar só com nome</button>
-          </div>
-        </header>
+        <div className="quest-catalog-actions" style={{ marginBottom: 16 }}>
+          <QuestComposer key={currentAccountId ?? 'local'} initialKind="quest" triggerLabel="Nova Jornada" onCreated={key => navigate(trailHref(key))} />
+          <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setShowCreateQuest(true)}>Criar só com nome</button>
+        </div>
 
         <ResumoConquistas total={quests.length} ativas={activeQuests.length} media={media}
           unidade={{ um: 'jornada', varios: 'jornadas', ativa: 'ativa', ativas: 'ativas', construcao: 'trilha em construção' }}

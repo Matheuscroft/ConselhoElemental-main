@@ -1,0 +1,34 @@
+/**
+ * Registro das capas de topo de aba (arte surreal em webp 1170x1755, pé em azul-marinho).
+ * Para trocar uma capa (ex.: a versão v2), mude só o `src` da chave; nada mais lê o nome do arquivo.
+ *  - src: arquivo em public/capas.
+ *  - foco: object-position da arte dentro da faixa (a faixa é bem mais larga que alta).
+ *  - tom: cor média em CSS, usada como placeholder enquanto a imagem carrega (0 KB).
+ */
+export interface Capa {
+  readonly src: string;
+  readonly foco: string;
+  readonly tom: string;
+}
+
+const capa = (arquivo: string, tom: string, foco = '50% 38%'): Capa => ({ src: `/capas/${arquivo}.webp`, foco, tom });
+
+export const CAPAS = {
+  santuario: capa('santuario', 'rgb(38 41 49)'),
+  rituais: capa('rituais', 'rgb(46 41 40)'),
+  ciclos: capa('ciclos', 'rgb(22 30 42)'),
+  pilares: capa('pilares', 'rgb(36 40 51)'),
+  grimorio: capa('grimorio', 'rgb(39 36 46)'),
+  trilhas: capa('trilhas', 'rgb(74 58 47)'),
+  grandes_obras: capa('grandes_obras', 'rgb(56 54 58)'),
+  lua: capa('lua', 'rgb(64 71 87)'),
+  treinos: capa('treinos', 'rgb(73 69 50)'),
+  dominios: capa('dominios', 'rgb(35 38 39)'),
+  forja: capa('forja', 'rgb(49 37 33)'),
+  cassino: capa('cassino', 'rgb(21 25 33)'),
+  astrolabio: capa('astrolabio', 'rgb(27 26 43)'),
+  diario: capa('diario', 'rgb(43 40 40)'),
+  mapa: capa('mapa', 'rgb(59 59 57)'),
+} as const satisfies Record<string, Capa>;
+
+export type CapaChave = keyof typeof CAPAS;

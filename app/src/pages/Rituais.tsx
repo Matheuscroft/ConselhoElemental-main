@@ -47,6 +47,11 @@ import {
 } from '@/components/ui/dialog';
 import type { TaskItem, ElementId } from '@/types';
 
+import { CapaDeAba } from '@/components/ui/CapaDeAba';
+import { APP_ROUTES } from '@/lib/app-routes';
+
+const rota = APP_ROUTES.find(r => r.id === 'rituais')!;
+
 export const Rituais: React.FC = () => {
   const navigate = useNavigate();
   const [questParams, setQuestParams] = useSearchParams();
@@ -610,6 +615,21 @@ export const Rituais: React.FC = () => {
     <AppLayout>
       <MotionConfig reducedMotion="user">
       <div className="ritual-page">
+      {showQuestList && (
+        <CapaDeAba capa="rituais" titulo={rota.label} subtitulo={`${rota.description}.`} acao={
+          <button
+            type="button"
+            className="rit-novo"
+            data-tipo="primario"
+            onClick={() => { setQuickElement(filterElement ?? 'terra'); setShowQuickCreate(true); }}
+          >
+            <span className="rit-novo-placa">
+              <span className="rit-novo-gema" aria-hidden="true"><ArcaneIcon name="criar" size={14} /></span>
+              Novo ritual
+            </span>
+          </button>
+        } />
+      )}
       <AlternadorRituais ativa={showQuestList ? 'lista' : 'trilhas'} pendentes={pendingCount} trilhas={trilhasAbertas} />
       {showQuestList && <TaskCompletionFeedback key={questAccountId} />}
       {!showQuestList && <QuestHub key={questAccountId} onManageTask={id => {
@@ -622,25 +642,6 @@ export const Rituais: React.FC = () => {
         setCartaEscolhida(id);
       }} />}
       {showQuestList && <CenaRituais>
-      {/* Cabeçalho */}
-      <header className="ds-cabecalho rit-cabecalho">
-        <h1>Rituais</h1>
-        <p>Tarefas que você faz uma vez.</p>
-        <div className="ds-cabecalho-acao">
-          <button
-            type="button"
-            className="rit-novo"
-            data-tipo="primario"
-            onClick={() => { setQuickElement(filterElement ?? 'terra'); setShowQuickCreate(true); }}
-          >
-            <span className="rit-novo-placa">
-              <span className="rit-novo-gema" aria-hidden="true"><ArcaneIcon name="criar" size={14} /></span>
-              Novo ritual
-            </span>
-          </button>
-        </div>
-      </header>
-
       {etapasEmTrilhas.length > 0 && (
         <p className="rit-trilhas-aviso" data-aberto={mostrarEtapas || undefined}>
           <ArcaneIcon name="jornada" size={16} />

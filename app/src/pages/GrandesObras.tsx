@@ -14,6 +14,8 @@ import { ProgressoVivo } from '@/components/quests/ProgressoVivo';
 import { ResumoConquistas } from '@/components/quests/ResumoConquistas';
 import { VazioConquista } from '@/components/quests/VazioConquista';
 import React, { useMemo, useState } from 'react';
+import { CapaDeAba } from '@/components/ui/CapaDeAba';
+import { APP_ROUTES } from '@/lib/app-routes';
 import { AppLayout } from '@/components/layout';
 import { useAppStore } from '@/stores/appStore';
 import { getAreaById } from '@/constants';
@@ -25,6 +27,8 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import type { Project } from '@/types';
+
+const rota = APP_ROUTES.find(r => r.id === 'grandes-obras')!;
 
 export const GrandesObras: React.FC = () => {
   const { currentAccountId, projects: storedProjects, tasks, habits, quests, addProject, addMissionToProject } = useAppStore();
@@ -90,15 +94,12 @@ export const GrandesObras: React.FC = () => {
 
   return (
     <AppLayout>
+      <CapaDeAba capa="grandes_obras" titulo={rota.label} subtitulo={`${rota.description}. Fases, jornadas e ações.`} />
       <CenaConquistas tela="obras" className="quest-catalog">
-        <header className="ds-cabecalho">
-          <h1>Grandes Obras</h1>
-          <p>Projetos maiores, organizados em fases, jornadas e ações.</p>
-          <div className="ds-cabecalho-acao quest-catalog-actions">
-            <QuestComposer key={currentAccountId ?? 'local'} initialKind="project" triggerLabel="Nova Grande Obra" onCreated={key => navigate(trailHref(key))} />
-            <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setShowCreateProject(true)}>Criar só com nome</button>
-          </div>
-        </header>
+        <div className="quest-catalog-actions" style={{ marginBottom: 16 }}>
+          <QuestComposer key={currentAccountId ?? 'local'} initialKind="project" triggerLabel="Nova Grande Obra" onCreated={key => navigate(trailHref(key))} />
+          <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setShowCreateProject(true)}>Criar só com nome</button>
+        </div>
 
         <ResumoConquistas total={projects.length} ativas={activeProjects.length} media={media}
           unidade={{ um: 'obra', varios: 'obras', ativa: 'ativa', ativas: 'ativas', construcao: 'catedral em construção' }}
