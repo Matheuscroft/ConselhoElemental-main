@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { SeloElemental } from '@/components/elemental/SeloElemental';
 import { FASES_LUA } from '@/components/elemental/glifos-ceu';
 import { SEASON_STORIES, type seasonCycle } from '@/components/temporal/celestial/season-presentation';
@@ -61,6 +61,24 @@ function setor(centro: number) {
 
 const PROFUNDIDADE_ENTRADA = 24;
 
+/** A imagem da cena: nasce transparente sobre o gradiente da própria cena e sobe quando carrega, sem pulo de layout. */
+function ImagemCena({ src, atual }: { readonly src: string; readonly atual: boolean }) {
+  return (
+    <div className="esc-par">
+      <img
+        ref={(no) => { if (no?.complete && no.naturalWidth > 0) no.dataset.pronta = ''; }}
+        className="esc-imagem"
+        src={src}
+        alt=""
+        decoding="async"
+        fetchPriority={atual ? 'high' : 'auto'}
+        draggable={false}
+        onLoad={(evento) => { evento.currentTarget.dataset.pronta = ''; }}
+      />
+    </div>
+  );
+}
+
 export interface EstacaoPalcoProps {
   readonly estacoes: Estacoes;
   readonly now: Date;
@@ -80,6 +98,7 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
   const [escolhida, setEscolhida] = useState(0);
   const [anterior, setAnterior] = useState<number | null>(null);
   const [lado, setLado] = useState(1);
+  const [inicio, setInicio] = useState(true);
   const reduzido = useMotionPreference();
   const raiz = useRef<HTMLElement>(null);
   const trilho = useRef<HTMLDivElement>(null);
@@ -92,6 +111,22 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
   const [faseLua] = useState(() => FASES_LUA[Math.round(lunarSnapshot(now).longitude / 45) % 8]);
 
   useEffect(() => () => window.clearTimeout(limpar.current), []);
+  useEffect(() => {
+    const id = window.setTimeout(() => setInicio(false), 900);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  // A pílula acompanha a rolagem de forma contínua: opacidade e tamanho por distância ao ponto fracionário da cena.
+  const dock = useRef<(progresso: number) => void>(() => undefined);
+  dock.current = (progresso: number) => {
+    tabs.current.forEach((botao, i) => {
+      if (!botao) return;
+      const d = Math.abs(i - progresso);
+      const k = Math.max(0, 1 - d);
+      botao.style.opacity = String(d <= 1 ? 1 - d * 0.25 : Math.max(0.3, 0.75 - (d - 1) * 0.25));
+      botao.style.transform = `scale(${(1 + 0.15 * k).toFixed(3)})`;
+    });
+  };
 
   // Partículas só trabalham com a cena à vista e a aba visível.
   useEffect(() => {
@@ -116,6 +151,11 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
     const medir = () => {
       quadro = 0;
       const pedido = alvo.current;
+      const altura = tela.offsetHeight;
+      if (altura > 0) {
+        const t = Number.parseFloat(getComputedStyle(tela).top) || 0;
+        dock.current(Math.min(total - 1, Math.max(0, (t - no.getBoundingClientRect().top) / altura)));
+      }
       if (pedido) {
         if (Math.abs(window.scrollY - pedido.topo) < 4 || performance.now() > pedido.ate) alvo.current = null;
         else return;
@@ -137,11 +177,25 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
     };
   }, [total]);
 
+  // Pré-carrega a cena vizinha, para a troca nunca esperar a imagem.
+  useEffect(() => {
+    [escolhida - 1, escolhida + 1].forEach((i) => {
+      const estacao = estacoes[i];
+      const imagem = estacao ? IMAGENS_ESTACOES[tomDe(estacao.name)] : undefined;
+      if (!imagem) return;
+      const pre = new Image();
+      pre.decoding = 'async';
+      pre.src = imagem.src;
+      void pre.decode?.().catch(() => undefined);
+    });
+  }, [escolhida, estacoes]);
+
   const atual = estacoes[0];
   if (!atual) return null;
 
   const escolher = (destino: number) => {
     if (destino === escolhida || destino < 0 || destino >= total) return;
+    if (!reduzido && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(8);
     setLado(destino > escolhida ? 1 : -1);
     setAnterior(escolhida);
     setEscolhida(destino);
@@ -151,7 +205,7 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
   escolherRef.current = escolher;
 
   // Tocar numa miniatura, ou usar o teclado: a página rola até a cena (suave, ou direto com movimento reduzido).
-  const irPara = (destino: number, foco = false) => {
+  const irPara = (destino: number, foco = false, seco = false) => {
     const no = trilho.current;
     const tela = palco.current;
     if (!no || !tela) return;
@@ -159,7 +213,7 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
     const y = Math.max(0, window.scrollY + no.getBoundingClientRect().top - topo + destino * tela.offsetHeight);
     alvo.current = { topo: y, ate: performance.now() + 1400 };
     escolher(destino);
-    window.scrollTo({ top: y, behavior: reduzido ? 'auto' : 'smooth' });
+    window.scrollTo({ top: y, behavior: reduzido || seco ? 'auto' : 'smooth' });
     if (foco) tabs.current[destino]?.focus({ preventScroll: true });
   };
 
@@ -172,6 +226,14 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
     if (destino === null) return;
     evento.preventDefault();
     irPara(destino, true);
+  };
+
+  // Arrastar o dedo ou o ponteiro sobre a pílula escolhe a estação por onde passa.
+  const aoArrastar = (evento: PointerEvent<HTMLDivElement>) => {
+    if (evento.pointerType === 'mouse' && evento.buttons !== 1) return;
+    const caixa = evento.currentTarget.getBoundingClientRect();
+    const indice = Math.min(total - 1, Math.max(0, Math.floor(((evento.clientY - caixa.top) / caixa.height) * total)));
+    if (indice !== escolhida) irPara(indice, false, true);
   };
 
   const totalDias = Math.max(1, diasEntre(atual.start, atual.end));
@@ -202,6 +264,7 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
   const camadas = saida
     ? [{ ...saida, fase: 'sai' as const }, { ...principal, fase: 'entra' as const }]
     : [{ ...principal, fase: 'fixa' as const }];
+  const letras = Math.max(...estacoes.map((e) => e.name.length));
   const tinta = (elemento: ElementId) => ({ '--est-tinta': `var(--element-${elemento})` }) as CSSProperties;
 
   return (
@@ -213,6 +276,7 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
       data-elemento={principal.elemento}
       data-movendo={anterior === null ? undefined : ''}
       data-reduzido={reduzido || undefined}
+      data-inicio={inicio || undefined}
       data-pausa="nao"
       style={{ ...tinta(principal.elemento), '--lado': lado, '--entrada': `${PROFUNDIDADE_ENTRADA}px`, '--n': total } as CSSProperties}
     >
@@ -226,7 +290,7 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
               return (
                 <div key={c.estacao.name} className="esc-camada" data-fase={c.fase} data-tom={c.tom} style={tinta(c.elemento)}>
                   {imagem ? (
-                    <img className="esc-imagem" src={imagem.src} alt="" decoding="async" draggable={false} />
+                    <ImagemCena src={imagem.src} atual={c.fase !== 'sai'} />
                   ) : (
                     <>
                       <svg className="esc-svg" viewBox="0 0 390 600" preserveAspectRatio="xMidYMax slice" focusable="false">
@@ -241,10 +305,16 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
                     </>
                   )}
                   <div className="esc-vinheta" />
-                  <p className="esc-titulo" data-texto={c.estacao.name}><span className="esc-palavra">{c.estacao.name}</span></p>
                 </div>
               );
             })}
+            <div className="esc-titulos">
+              {camadas.map((c) => (
+                <p key={c.estacao.name} className="esc-titulo" data-fase={c.fase} data-texto={c.estacao.name} style={{ '--letras': letras } as CSSProperties}>
+                  <span className="esc-palavra">{c.estacao.name}</span>
+                </p>
+              ))}
+            </div>
           </div>
 
           <div className="esc-lateral">
@@ -267,7 +337,10 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
               aria-label="Estações do ciclo"
               aria-orientation="vertical"
               onKeyDown={aoTeclar}
+              onPointerMove={aoArrastar}
+              style={{ '--pos': escolhida } as CSSProperties}
             >
+              <span className="esc-aro" aria-hidden="true" />
               {estacoes.map((estacao, posicao) => {
                 const tom = tomDe(estacao.name);
                 const imagem = IMAGENS_ESTACOES[tom];
@@ -285,6 +358,7 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
                     className="esc-mini"
                     data-ativa={posicao === escolhida || undefined}
                     data-dist={Math.min(3, Math.abs(posicao - escolhida))}
+                    style={{ '--i': posicao } as CSSProperties}
                     onClick={() => irPara(posicao)}
                   >
                     {imagem ? (
