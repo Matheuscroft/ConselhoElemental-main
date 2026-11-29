@@ -1,6 +1,5 @@
-import { useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
-import { SeloElemental } from '@/components/elemental/SeloElemental';
 import { ELEMENT_ORDER } from '@/components/elemental/navigation';
 import { useChegada } from './useChegada';
 import type { ElementId } from '@/constants';
@@ -14,13 +13,8 @@ export interface FatiaEquilibrio {
 }
 
 const NOMES: Record<ElementId, string> = { terra: 'Terra', fogo: 'Fogo', agua: 'Água', ar: 'Ar' };
-const RAIO = 42;
-/** A quarter of the ring, in percent, minus the hairline of dark between two sectors. */
-const QUARTO = 25;
-const VAO = 2;
-/** The smallest and the largest a sector swells, relative to its resting size. */
-const ESCALA_MIN = 0.86;
-const ESCALA_MAX = 1.14;
+/** The steepest a beam leans, in degrees, when one side holds everything. */
+const ANGULO_MAX = 14;
 
 const formatar = (valor: number) => valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 
@@ -29,22 +23,62 @@ const juntar = (ids: readonly ElementId[]) => {
   return nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]}` : nomes[0] ?? '';
 };
 
-/** The short line under the ring, from the same points the ring swells with. */
+/** The short line under the scale, from the same points the plates weigh. */
 function frase(ordenadas: readonly FatiaEquilibrio[]) {
   const maior = Math.max(...ordenadas.map((fatia) => fatia.pontos));
   const menor = Math.min(...ordenadas.map((fatia) => fatia.pontos));
   const lideres = ordenadas.filter((fatia) => fatia.pontos === maior).map((fatia) => fatia.id);
   const fracos = ordenadas.filter((fatia) => fatia.pontos === menor).map((fatia) => fatia.id);
-  if (maior === menor) return { lideres, texto: 'Os quatro elementos estão em equilíbrio' };
-  return { lideres, texto: `${juntar(lideres)} ${lideres.length > 1 ? 'lideram' : 'lidera'} · ${juntar(fracos)} ${fracos.length > 1 ? 'precisam' : 'precisa'} de atenção` };
+  if (maior === menor) return { lideres, fracos, texto: 'Os quatro elementos estão em equilíbrio' };
+  return { lideres, fracos, texto: `${juntar(lideres)} ${lideres.length > 1 ? 'lideram' : 'lidera'} · ${juntar(fracos)} ${fracos.length > 1 ? 'precisam' : 'precisa'} de atenção` };
+}
+
+/** Lean of a beam, in degrees: positive sinks the right end. Proportional to the gap, never past the maximum. */
+const inclinar = (esquerda: number, direita: number) => {
+  const soma = esquerda + direita;
+  return soma <= 0 ? 0 : Number((ANGULO_MAX * (direita - esquerda) / soma).toFixed(2));
+};
+
+/** One plate: chains, brass bowl, the element's medallion and its share below. */
+function Prato({ fatia, lado, vazio, lider, fraco, inclinacao }: {
+  fatia: FatiaEquilibrio;
+  lado: -1 | 1;
+  vazio: boolean;
+  lider: boolean;
+  fraco: boolean;
+  inclinacao: number;
+}) {
+  const aceso = lider && !vazio;
+  return (
+    <g transform={`translate(${lado * 38} 0)`}>
+      <g className="eq-prato" style={{ '--contra': `${-inclinacao}deg` } as CSSProperties} data-element={fatia.id} data-lider={aceso} data-fraco={fraco && !vazio} data-vazio={vazio}>
+        <g className="eq-correntes">
+          <path d="M0 0 L-19 50 M0 0 L19 50 M0 0 V30" />
+          <circle cx="0" cy="0" r="2.4" className="eq-argola" />
+        </g>
+        {aceso && <g className="eq-brilho"><circle cx="0" cy="35" r="27" opacity=".1" /><circle cx="0" cy="35" r="21" opacity=".16" /></g>}
+        <path className="eq-bacia" d="M-23 49 H23 C21 62 11 66 0 66 C-11 66 -21 62 -23 49 Z" />
+        <path className="eq-bacia-luz" d="M-21 51 H8" />
+        <path className="eq-filigrana" d="M-12 58 Q0 62 12 58 M-6 54.5 H6" />
+        <ellipse className="eq-borda" cx="0" cy="49" rx="23" ry="3" />
+        <g className="eq-medalhao" transform="translate(0 35)">
+          <circle className="eq-medalhao-disco" r="14" />
+          <circle className="eq-medalhao-aro" r="14" />
+          <g transform="translate(-9 -9)"><ArcaneIcon name={fatia.id} size={18} semOrnamento className="eq-medalhao-glifo" /></g>
+        </g>
+        <text className="eq-pct" x="0" y="82" textAnchor="middle">{vazio ? '0%' : `${formatar(fatia.porcentagem)}%`}</text>
+      </g>
+    </g>
+  );
 }
 
 /**
- * The balance of the four: one ring cut into four sectors, one per element,
- * that swell with the share of points each holds. The leader keeps full light,
- * the others rest a little dimmer; the seal of the leader sits in the middle.
- * Only transform and opacity move. Without points the four quarters are equal
- * and unlit, and the panel asks for the first ritual.
+ * The balance of the four, as a brass scale in a tree: a main beam hangs two
+ * small scales, one for Fire against Water, one for Earth against Air. Each
+ * beam leans with the points of its two sides (the heavier plate sinks), the
+ * main one with Fire plus Water against Earth plus Air. Plates counter-rotate
+ * so they hang plumb. The leader's medallion is the only lit one. Only
+ * transform and opacity move; without points everything is level and unlit.
  */
 export function EquilibrioElemental({ fatias, total, areasAtivas }: {
   fatias: readonly FatiaEquilibrio[];
@@ -53,55 +87,131 @@ export function EquilibrioElemental({ fatias, total, areasAtivas }: {
 }) {
   const painelRef = useRef<HTMLDetailsElement>(null);
   const chegou = useChegada(painelRef);
+  const [visivel, setVisivel] = useState(false);
   const vazio = total <= 0;
   const ordenadas = ELEMENT_ORDER.map((id) => fatias.find((fatia) => fatia.id === id) ?? { id, pontos: 0, porcentagem: 0 });
-  const maior = Math.max(...ordenadas.map((fatia) => fatia.pontos));
-  const { lideres, texto } = frase(ordenadas);
+  const por = (id: ElementId) => ordenadas.find((fatia) => fatia.id === id) as FatiaEquilibrio;
+  const { lideres, fracos, texto } = frase(ordenadas);
   const dominante = vazio ? null : lideres[0] ?? null;
+  const nivelado = vazio || lideres.length === ordenadas.length;
+  const esquerda = por('fogo').pontos + por('agua').pontos;
+  const direita = por('terra').pontos + por('ar').pontos;
+  const principal = vazio ? 0 : inclinar(esquerda, direita);
+  const subFogoAgua = vazio ? 0 : inclinar(por('fogo').pontos, por('agua').pontos);
+  const subTerraAr = vazio ? 0 : inclinar(por('terra').pontos, por('ar').pontos);
+  const lado = principal === 0 ? 'nivelada' : principal < 0 ? 'pende para Fogo e Água' : 'pende para Terra e Ar';
   const descricao = vazio
-    ? 'Balança dos quatro elementos, ainda sem pontos: quatro quartos iguais e apagados'
-    : `Balança dos quatro elementos: ${ordenadas.map((fatia) => `${NOMES[fatia.id]} ${formatar(fatia.porcentagem)}%`).join(', ')}. ${texto}`;
+    ? 'Balança dos quatro elementos, ainda sem pontos: os quatro pratos vazios, apagados e nivelados'
+    : `Balança dos quatro elementos: ${ordenadas.map((fatia) => `${NOMES[fatia.id]} ${formatar(fatia.porcentagem)}%`).join(', ')}. A trave principal ${lado}. ${texto}`;
+
+  // The slow rest sway only runs while the scale is on screen.
+  useEffect(() => {
+    const alvo = painelRef.current;
+    if (!alvo) return;
+    const observador = new IntersectionObserver(([entrada]) => setVisivel(Boolean(entrada?.isIntersecting)));
+    observador.observe(alvo);
+    return () => observador.disconnect();
+  }, []);
+
+  const estilo = { '--ang-principal': `${principal}deg`, '--ang-fa': `${subFogoAgua}deg`, '--ang-ta': `${subTerraAr}deg` } as CSSProperties;
+  const prato = (id: ElementId, lado: -1 | 1, inclinacao: number) => (
+    <Prato fatia={por(id)} lado={lado} vazio={vazio} lider={!nivelado && lideres.includes(id)} fraco={!nivelado && fracos.includes(id)} inclinacao={inclinacao} />
+  );
 
   return (
-    <details ref={painelRef} className="eq-painel ds-pane" open data-vazio={vazio} data-chegou={chegou}>
+    <details ref={painelRef} className="eq-painel ds-pane" open data-vazio={vazio} data-chegou={chegou} data-visivel={visivel}>
       <summary>
-        <span>A balança dos quatro</span>
+        <span>
+          <svg className="eq-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 4V20 M8 20H16 M4 6H20 M4 6V9 M20 6V9 M1.5 9H6.5 M17.5 9H22.5 M3 9V12 M5 9V12 M19 9V12 M21 9V12 M2 12H6 M18 12H22" />
+          </svg>
+          A balança dos quatro
+        </span>
         <small>{formatar(total)} pontos registrados</small>
         <ArcaneIcon name="chevron" size={16} />
       </summary>
       <div className="eq-corpo">
-        <div className="eq-anel" role="img" aria-label={descricao}>
-          <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-            <circle className="eq-trilha" cx="60" cy="60" r={RAIO} />
-            {ordenadas.map((fatia, indice) => {
-              const escala = vazio || maior <= 0 ? 1 : ESCALA_MIN + (ESCALA_MAX - ESCALA_MIN) * (fatia.pontos / maior);
-              const estilo = { '--giro': `${indice * 90 - 90 + VAO * 1.8}deg`, '--inchaco': escala.toFixed(3), '--ordem': indice } as CSSProperties;
-              return (
-                <g key={fatia.id} className="eq-setor" data-element={fatia.id} data-lider={lideres.includes(fatia.id) && !vazio} style={estilo}>
-                  <circle className="eq-setor-arco" cx="60" cy="60" r={RAIO} pathLength={100} strokeDasharray={`${QUARTO - VAO} ${100 - QUARTO + VAO}`} />
+        <div className="eq-balanca" role="img" aria-label={descricao} style={estilo}>
+          <svg viewBox="0 0 330 232" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="eq-latao" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" style={{ stopColor: '#f0dca8' }} />
+                <stop offset=".38" style={{ stopColor: 'var(--mat-latao)' }} />
+                <stop offset=".72" stopColor="#9c7f45" />
+                <stop offset="1" stopColor="#6e5730" />
+              </linearGradient>
+              <linearGradient id="eq-pedra" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" style={{ stopColor: 'rgb(var(--el-muted) / .55)' }} />
+                <stop offset="1" style={{ stopColor: 'rgb(var(--el-canvas))' }} />
+              </linearGradient>
+            </defs>
+
+            {/* Stone base and brass column, lit from the upper left. */}
+            <g className="eq-coluna">
+              <ellipse className="eq-sombra" cx="168" cy="219" rx="62" ry="6" />
+              <path className="eq-pedra" d="M101 220 L112 202 H218 L229 220 Z" />
+              <path className="eq-pedra-luz" d="M112 203 H214" />
+              <path className="eq-latao" d="M155 202 L158 190 H172 L175 202 Z" />
+              <path className="eq-latao" d="M160 190 L162 40 H168 L170 190 Z" />
+              <path className="eq-filete" d="M162.6 48 V186" />
+              <ellipse className="eq-latao" cx="165" cy="170" rx="9" ry="4.5" />
+              <ellipse className="eq-latao" cx="165" cy="120" rx="6.5" ry="3.5" />
+              <ellipse className="eq-latao" cx="165" cy="78" rx="8" ry="4" />
+              <path className="eq-filigrana" d="M165 168 C150 160 148 148 158 146 M165 168 C180 160 182 148 172 146 M165 100 C153 96 152 86 160 86 M165 100 C177 96 178 86 170 86" />
+            </g>
+
+            <g className="eq-balanco">
+              <g transform="translate(165 40)">
+                <g className="eq-trave eq-trave--principal">
+                  <path className="eq-latao" d="M-105 -2.5 Q0 -6 105 -2.5 L105 2.5 Q0 6 -105 2.5 Z" />
+                  <path className="eq-filete" d="M-98 -1.5 Q0 -4 98 -1.5" />
+                  <path className="eq-filigrana" d="M-84 0 Q-74 -4 -64 0 T-44 0 M84 0 Q74 -4 64 0 T44 0 M-30 0 H30" />
+                  <circle className="eq-latao" cx="-107" cy="0" r="4.5" />
+                  <circle className="eq-latao" cx="107" cy="0" r="4.5" />
+                  <path className="eq-latao" d="M0 -11 L9 0 L0 11 L-9 0 Z" />
+                  <circle className="eq-gema" cx="0" cy="0" r="2.6" />
+
+                {/* Left little scale: Fire against Water. */}
+                <g transform="translate(-105 0)">
+                  <g className="eq-contra">
+                    <path className="eq-gancho" d="M0 4 V20" />
+                    <g transform="translate(0 22)">
+                      <g className="eq-trave eq-trave--fa">
+                        <path className="eq-latao" d="M-38 -2 Q0 -5 38 -2 L38 2 Q0 5 -38 2 Z" />
+                        <path className="eq-filigrana" d="M-30 0 H-8 M8 0 H30" />
+                        <path className="eq-latao" d="M0 -6 L5 0 L0 6 L-5 0 Z" />
+                        {prato('fogo', -1, subFogoAgua)}
+                        {prato('agua', 1, subFogoAgua)}
+                      </g>
+                    </g>
+                  </g>
                 </g>
-              );
-            })}
+
+                {/* Right little scale: Earth against Air. */}
+                <g transform="translate(105 0)">
+                  <g className="eq-contra">
+                    <path className="eq-gancho" d="M0 4 V20" />
+                    <g transform="translate(0 22)">
+                      <g className="eq-trave eq-trave--ta">
+                        <path className="eq-latao" d="M-38 -2 Q0 -5 38 -2 L38 2 Q0 5 -38 2 Z" />
+                        <path className="eq-filigrana" d="M-30 0 H-8 M8 0 H30" />
+                        <path className="eq-latao" d="M0 -6 L5 0 L0 6 L-5 0 Z" />
+                        {prato('terra', -1, subTerraAr)}
+                        {prato('ar', 1, subTerraAr)}
+                      </g>
+                    </g>
+                  </g>
+                </g>
+                </g>
+              </g>
+            </g>
           </svg>
-          <div className="eq-centro" aria-hidden="true">
-            {dominante
-              ? <SeloElemental element={dominante} diametro={52} decorativo />
-              : <ArcaneIcon name="invocar" size={28} />}
-          </div>
         </div>
 
         <div className="eq-leitura">
           {vazio
             ? <p className="eq-frase">Registre rituais para ver o equilíbrio</p>
-            : <p className="eq-frase">{texto}</p>}
-          <ul className="eq-partes" aria-hidden="true">
-            {ordenadas.map((fatia) => (
-              <li key={fatia.id} data-element={fatia.id} data-lider={fatia.id === dominante}>
-                <SeloElemental element={fatia.id} size="filtro" decorativo />
-                <span>{vazio ? '0%' : `${formatar(fatia.porcentagem)}%`}</span>
-              </li>
-            ))}
-          </ul>
+            : <p className="eq-frase" data-dominante={dominante}>{texto}</p>}
         </div>
 
         <table className="sr-only">

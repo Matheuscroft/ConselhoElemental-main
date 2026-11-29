@@ -1,6 +1,6 @@
 /*
- * The balance of the four: a ring of four sectors that swell with each
- * element's share of the points. A pane, not glass. Every time comes from the
+ * The balance of the four: a brass scale in a tree whose beams lean with the
+ * points of each pair of elements. A pane, not glass. Every time comes from the
  * --ds-duration-* tokens; only transform and opacity move.
  */
 .eq-painel { margin-block-start: var(--ds-ritmo-secao); padding-inline: 16px; border-radius: var(--ds-raio-runa); }
@@ -19,33 +19,69 @@
 .eq-corpo { display: grid; justify-items: center; gap: 12px; padding-block: 4px 16px; }
 .eq-nota { margin: 0; max-inline-size: 46ch; text-align: center; font-size: var(--ds-text-micro); line-height: 1.6; color: rgb(var(--el-muted)); }
 
-/* The ring. */
-.eq-anel { position: relative; inline-size: min(248px, 100%); aspect-ratio: 1; }
-.eq-anel svg { display: block; inline-size: 100%; block-size: 100%; overflow: visible; }
-.eq-anel circle { fill: none; }
-.eq-trilha { stroke: rgb(var(--el-muted) / .12); stroke-width: 7; }
-.eq-setor { transform-box: view-box; transform-origin: 60px 60px; transform: rotate(var(--giro)) scale(.8); opacity: 0; }
-.eq-setor-arco { stroke: var(--elem-acento); stroke-width: 7; stroke-linecap: butt; }
-.eq-setor {
-  transition:
-    transform var(--ds-duration-conjure) var(--ds-ease-conjure) calc(var(--ds-stagger) * 3 * var(--ordem)),
-    opacity var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-stagger) * 3 * var(--ordem));
-}
-.eq-painel[data-chegou='true'] .eq-setor { transform: rotate(var(--giro)) scale(var(--inchaco)); opacity: .62; }
-.eq-painel[data-chegou='true'] .eq-setor[data-lider='true'] { opacity: 1; }
-/* Without points: four equal quarters, unlit. */
-.eq-painel[data-vazio='true'][data-chegou='true'] .eq-setor { opacity: .2; }
+/* The scale: brass lit from the upper left, one-direction shadows. */
+.eq-balanca { position: relative; inline-size: min(330px, 100%); aspect-ratio: 330 / 232; }
+.eq-balanca svg { display: block; inline-size: 100%; block-size: 100%; overflow: visible; filter: drop-shadow(2px 4px 3px rgb(0 0 0 / .45)); }
+.eq-latao { fill: url(#eq-latao); stroke: #4a3a1c; stroke-width: .7; }
+.eq-pedra { fill: url(#eq-pedra); stroke: rgb(0 0 0 / .5); stroke-width: .8; }
+.eq-pedra-luz { fill: none; stroke: rgb(255 255 255 / .18); stroke-width: 1; }
+.eq-sombra { fill: rgb(0 0 0 / .4); }
+.eq-filete { fill: none; stroke: #f0dca8; stroke-opacity: .55; stroke-width: .8; stroke-linecap: round; }
+.eq-filigrana { fill: none; stroke: #5b4723; stroke-opacity: .85; stroke-width: .7; stroke-linecap: round; }
+.eq-gancho { fill: none; stroke: #9c7f45; stroke-width: 1.2; stroke-linecap: round; }
+.eq-gema { fill: rgb(var(--el-canvas)); stroke: #4a3a1c; stroke-width: .6; }
 
-.eq-centro { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; color: rgb(var(--el-muted)); }
+/* Every beam turns on its own pivot (the local origin); plates and hangers turn back to hang plumb. */
+.eq-trave, .eq-contra, .eq-prato { transform-origin: 0 0; }
+.eq-trave--principal { transform: rotate(0deg); }
+.eq-trave--fa { transform: rotate(0deg); }
+.eq-trave--ta { transform: rotate(0deg); }
+.eq-contra { transform: rotate(0deg); }
+.eq-prato { transform: rotate(0deg); }
+.eq-trave, .eq-contra, .eq-prato { transition: transform var(--ds-duration-settle) var(--ds-ease-conjure); }
+.eq-painel[data-chegou='true'] .eq-trave--principal { transform: rotate(var(--ang-principal)); }
+.eq-painel[data-chegou='true'] .eq-trave--fa { transform: rotate(var(--ang-fa)); }
+.eq-painel[data-chegou='true'] .eq-trave--ta { transform: rotate(var(--ang-ta)); }
+.eq-painel[data-chegou='true'] .eq-contra { transform: rotate(calc(var(--ang-principal) * -1)); }
+.eq-painel[data-chegou='true'] .eq-prato { transform: rotate(var(--contra)); }
+
+/* The very slow rest sway, only while on screen. */
+.eq-balanco { transform-origin: 165px 40px; }
+.eq-painel[data-visivel='true'][data-chegou='true'] .eq-balanco { animation: eq-balanco 6s ease-in-out infinite alternate; }
+@keyframes eq-balanco { from { transform: rotate(-.4deg); } to { transform: rotate(.4deg); } }
+
+/* Plates: bowl of brass, medallion inside, share below. */
+.eq-correntes path { fill: none; stroke: #9c7f45; stroke-width: .7; stroke-opacity: .9; }
+.eq-argola { fill: none; stroke: #c9ab6a; stroke-width: 1; }
+.eq-bacia { fill: url(#eq-latao); stroke: #4a3a1c; stroke-width: .8; }
+.eq-bacia-luz { fill: none; stroke: #f0dca8; stroke-opacity: .6; stroke-width: .9; stroke-linecap: round; }
+.eq-borda { fill: #6e5730; stroke: #d9bd7c; stroke-width: .8; stroke-opacity: .7; }
+.eq-prato[data-element] { --cor: var(--elem-acento); }
+.eq-medalhao-disco { fill: rgb(var(--el-canvas)); }
+.eq-medalhao-aro { fill: none; stroke: color-mix(in srgb, var(--cor) 55%, #6e5730); stroke-width: 1.4; }
+.eq-medalhao-glifo { color: var(--cor); opacity: .8; }
+.eq-brilho { fill: var(--cor); }
+.eq-prato[data-lider='true'] .eq-medalhao-disco { fill: var(--cor); }
+.eq-prato[data-lider='true'] .eq-medalhao-glifo { color: rgb(var(--el-canvas)); opacity: 1; }
+.eq-prato[data-lider='true'] .eq-medalhao-aro { stroke: #f0dca8; }
+.eq-prato[data-vazio='true'] .eq-medalhao, .eq-prato[data-vazio='true'] .eq-bacia, .eq-prato[data-vazio='true'] .eq-pct { opacity: .4; }
+.eq-prato[data-vazio='true'] .eq-medalhao-glifo { color: rgb(var(--el-muted)); }
+.eq-pct { font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); font-variant-numeric: tabular-nums; fill: rgb(var(--el-muted)); }
+.eq-prato[data-lider='true'] .eq-pct { fill: rgb(var(--el-text)); }
+.eq-prato[data-fraco='true'] .eq-pct { fill: rgb(var(--el-gold)); }
+
+.eq-icone { display: inline-block; inline-size: 18px; block-size: 18px; margin-inline-end: 8px; vertical-align: -3px; fill: none; stroke: #c9ab6a; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 
 .eq-leitura { display: grid; justify-items: center; gap: 12px; inline-size: 100%; }
 .eq-frase { margin: 0; text-align: center; font-family: var(--ds-font-heading); font-size: var(--ds-text-body); line-height: 1.4; color: rgb(var(--el-text)); text-wrap: balance; }
-.eq-partes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; inline-size: 100%; margin: 0; padding: 0; list-style: none; }
-.eq-partes > li { display: grid; justify-items: center; gap: 4px; font-family: var(--ds-font-heading); font-size: var(--ds-text-small); font-variant-numeric: tabular-nums; color: rgb(var(--el-muted)); }
-.eq-partes > li[data-lider='true'] { color: rgb(var(--el-text)); }
-.eq-painel[data-vazio='true'] .eq-partes { opacity: .6; }
-
+.eq-painel[data-vazio='true'] 
 @media (prefers-reduced-motion: reduce) {
-  .eq-setor { transition: opacity var(--ds-duration-settle) var(--ds-ease); transform: rotate(var(--giro)) scale(var(--inchaco)); }
+  .eq-trave, .eq-contra, .eq-prato { transition: none; }
+  .eq-trave--principal { transform: rotate(var(--ang-principal)); }
+  .eq-trave--fa { transform: rotate(var(--ang-fa)); }
+  .eq-trave--ta { transform: rotate(var(--ang-ta)); }
+  .eq-contra { transform: rotate(calc(var(--ang-principal) * -1)); }
+  .eq-prato { transform: rotate(var(--contra)); }
+  .eq-painel[data-visivel='true'][data-chegou='true'] .eq-balanco { animation: none; }
   .eq-painel > summary > svg { transition: none; }
 }
