@@ -119,7 +119,7 @@ function DomainsWorkspace() {
   const searchedAreas = visibleAreas.filter(area => `${area.name} ${area.description}`.toLocaleLowerCase('pt-BR').includes(search.trim().toLocaleLowerCase('pt-BR')));
   const linkedCount = allAreas.filter(area => activeAreaSet.has(area.id)).length;
   return <>
-  <CapaDeAba capa="dominios" titulo={rota.label} subtitulo={`${rota.description}. Organize as áreas que fazem parte da sua vida.`} acao={
+  <CapaDeAba capa="dominios" variante="difusa" titulo={rota.label} subtitulo="Organize as áreas da sua vida" acao={
     <Button ref={createButtonRef} className="elemental-action" onClick={() => { resetCreateForm(); setShowCreateModal(true); }}><Plus size={19} />Nova área</Button>
   } />
   <CenaDominios tela="lista">

@@ -33,7 +33,7 @@ export const Mapa: React.FC = () => {
 
   return (
     <AppLayout>
-      <CapaDeAba capa="mapa" titulo={rota.label} subtitulo={`${rota.description}. Busque uma atividade ou abra uma categoria.`} />
+      <CapaDeAba capa="mapa" variante="difusa" titulo={rota.label} subtitulo="Busque uma atividade ou categoria" />
       <CenaDaTela tela="mapa">
         <MapaDeRunas routes={APP_ROUTES} liveStatus={liveStatus} />
 

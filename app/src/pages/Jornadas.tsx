@@ -68,7 +68,7 @@ export const Jornadas: React.FC = () => {
 
   return (
     <AppLayout>
-      <CapaDeAba capa="trilhas" titulo={rota.label} subtitulo={`${rota.description}. Cada etapa é um ritual.`} />
+      <CapaDeAba capa="trilhas" variante="difusa" titulo={rota.label} subtitulo="Trilhas em que cada etapa é um ritual" />
       <CenaConquistas tela="jornadas" className="quest-catalog">
         <div className="quest-catalog-actions" style={{ marginBottom: 16 }}>
           <QuestComposer key={currentAccountId ?? 'local'} initialKind="quest" triggerLabel="Nova Jornada" onCreated={key => navigate(trailHref(key))} />

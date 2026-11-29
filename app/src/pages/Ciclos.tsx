@@ -1856,7 +1856,7 @@ export const Ciclos: React.FC = () => {
     <AppLayout>
       <MotionConfig reducedMotion="user">
       <div ref={cenaRef} className="cycles-workspace" data-entrada={entrada} style={luzDaSemana}>
-      <CapaDeAba capa="ciclos" titulo={rota.label} subtitulo={`${rota.description}, nos dias da sua recorrência. ${habits.length} ${habits.length === 1 ? 'ciclo cadastrado' : 'ciclos cadastrados'}.`} acao={
+      <CapaDeAba capa="ciclos" variante="difusa" titulo={rota.label} subtitulo="Hábitos nos dias da sua recorrência" acao={
         <button ref={newCycleTriggerRef} type="button" className="cyc-novo" data-tipo="primario" onClick={() => setShowQuickCreateCycle(true)}>
           <span className="cyc-novo-placa"><span className="cyc-novo-gema" aria-hidden="true"><ArcaneIcon name="criar" size={14} /></span>Novo ciclo</span>
         </button>

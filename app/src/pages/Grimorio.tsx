@@ -96,7 +96,7 @@ function GrimorioContent() {
   };
 
   return <AppLayout>
-    <CapaDeAba key={secaoAtiva === 'grimoire-diario' ? 'diario' : 'grimorio'} capa={secaoAtiva === 'grimoire-diario' ? 'diario' : 'grimorio'} titulo={secaoAtiva === 'grimoire-diario' ? 'Diário do Aprendiz' : rota.label} subtitulo={secaoAtiva === 'grimoire-diario' ? 'Suas anotações, uma página por dia.' : `${rota.description}. Cada conquista, uma nova página.`} />
+    <CapaDeAba key={secaoAtiva === 'grimoire-diario' ? 'diario' : 'grimorio'} capa={secaoAtiva === 'grimoire-diario' ? 'diario' : 'grimorio'} variante="difusa" titulo={secaoAtiva === 'grimoire-diario' ? 'Diário do Aprendiz' : rota.label} subtitulo={secaoAtiva === 'grimoire-diario' ? 'Suas anotações, uma página por dia.' : 'Cada conquista, uma nova página'} />
     <CenaGrimorio entrada={entrada}>
       <nav className="gr-abas ds-glass-float" aria-label="Seções do Grimório" data-ativa={Math.max(0, SECOES.findIndex(([id]) => id === secaoAtiva))}><span className="gr-abas-indicador" aria-hidden="true" />{SECOES.map(([id, rotulo, nome, icone]) => <a key={id} href={`#${id}`} aria-label={nome} aria-current={secaoAtiva === id ? 'location' : undefined}><ArcaneIcon name={icone} size={20} /><span>{rotulo}</span></a>)}</nav>
 

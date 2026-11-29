@@ -616,7 +616,7 @@ export const Rituais: React.FC = () => {
       <MotionConfig reducedMotion="user">
       <div className="ritual-page">
       {showQuestList && (
-        <CapaDeAba capa="rituais" titulo={rota.label} subtitulo={`${rota.description}.`} acao={
+        <CapaDeAba capa="rituais" variante="difusa" titulo={rota.label} subtitulo={`${rota.description}.`} acao={
           <button
             type="button"
             className="rit-novo"

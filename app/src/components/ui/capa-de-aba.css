@@ -194,7 +194,7 @@
 .capa-difusa[data-capa="pilares"] .capa-mancha:nth-child(2) { inset: -25% -5% auto auto; }
 .capa-difusa[data-capa="pilares"] .capa-mancha:nth-child(3) { inset: auto auto -40% -10%; }
 .capa-difusa[data-capa="pilares"] .capa-mancha:nth-child(4) { inset: auto -10% -40% auto; }
-.capa-difusa .capa-acao > :is(a, button) { inline-size: auto; }
+.capa-difusa .capa-acao > a { inline-size: auto; }
 @media (min-width: 768px) {
   .capa-difusa { margin: 0 0 20px; padding: 20px 24px; border-radius: 24px; min-block-size: 176px; }
   .capa-difusa .capa-titulo { font-size: var(--ds-text-display); }
@@ -220,4 +220,56 @@
     radial-gradient(120% 90% at 8% 0%, rgb(255 255 255 / .22), transparent 55%),
     linear-gradient(to bottom right, transparent 55%, rgb(0 0 0 / .32));
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), inset 1px 0 0 rgb(255 255 255 / .16), inset 0 -2px 6px rgb(0 0 0 / .3);
+}
+
+/* Paletas por aba (difusa): sempre sobre a base azul-marinho; só as manchas mudam de cor e tom. */
+.capa-difusa[data-capa="ciclos"] {
+  --m1: rgb(88 136 214 / .6); --m2: rgb(214 168 96 / .34); --m3: rgb(30 56 118 / .9); --m4: rgb(120 170 230 / .3);
+  --capa-base: rgb(11 18 38); --capa-claro: rgb(214 226 244);
+}
+.capa-difusa[data-capa="rituais"] {
+  --m1: rgb(222 150 70 / .4); --m2: rgb(92 124 206 / .6); --m3: rgb(34 52 108 / .9); --m4: rgb(240 196 120 / .26);
+  --capa-base: rgb(13 19 38); --capa-claro: rgb(236 220 192);
+}
+.capa-difusa[data-capa="trilhas"] {
+  --m1: rgb(232 168 90 / .4); --m2: rgb(70 120 190 / .6); --m3: rgb(30 56 112 / .9); --m4: rgb(120 150 200 / .34);
+  --capa-base: rgb(13 20 40); --capa-claro: rgb(234 222 200);
+}
+.capa-difusa[data-capa="grandes_obras"] {
+  --m1: rgb(150 172 214 / .5); --m2: rgb(206 170 116 / .3); --m3: rgb(36 54 104 / .9); --m4: rgb(96 120 176 / .45);
+  --capa-base: rgb(13 19 37); --capa-claro: rgb(222 228 240);
+}
+.capa-difusa[data-capa="grimorio"] {
+  --m1: rgb(132 104 208 / .6); --m2: rgb(236 176 96 / .34); --m3: rgb(46 40 116 / .9); --m4: rgb(100 120 214 / .4);
+  --capa-base: rgb(12 16 38); --capa-claro: rgb(226 224 244);
+}
+.capa-difusa[data-capa="diario"] {
+  --m1: rgb(226 168 92 / .3); --m2: rgb(80 100 176 / .6); --m3: rgb(28 42 96 / .92); --m4: rgb(150 130 190 / .3);
+  --capa-base: rgb(11 16 34); --capa-claro: rgb(232 222 206);
+}
+.capa-difusa[data-capa="treinos"] {
+  --m1: color-mix(in srgb, var(--element-terra) 50%, transparent); --m2: color-mix(in srgb, var(--element-agua) 50%, transparent);
+  --m3: rgb(30 50 100 / .9); --m4: color-mix(in srgb, var(--element-fogo) 32%, transparent);
+  --capa-base: rgb(12 19 36); --capa-claro: rgb(226 232 238);
+}
+.capa-difusa[data-capa="dominios"] {
+  --m1: color-mix(in srgb, var(--element-terra) 46%, transparent); --m2: color-mix(in srgb, var(--element-agua) 55%, transparent);
+  --m3: rgb(28 48 98 / .9); --m4: color-mix(in srgb, var(--element-ar) 40%, transparent);
+  --capa-base: rgb(12 19 36); --capa-claro: rgb(224 232 240);
+}
+.capa-difusa[data-capa="forja"] {
+  --m1: color-mix(in srgb, var(--element-fogo) 44%, transparent); --m2: rgb(70 96 170 / .6); --m3: rgb(32 46 100 / .9); --m4: rgb(236 150 72 / .28);
+  --capa-base: rgb(13 18 36); --capa-claro: rgb(240 222 204);
+}
+.capa-difusa[data-capa="cassino"] {
+  --m1: rgb(224 178 92 / .38); --m2: rgb(52 84 160 / .7); --m3: rgb(24 40 96 / .92); --m4: rgb(120 100 190 / .3);
+  --capa-base: rgb(10 16 36); --capa-claro: rgb(238 226 196);
+}
+.capa-difusa[data-capa="astrolabio"] {
+  --m1: rgb(150 120 214 / .55); --m2: rgb(72 100 190 / .65); --m3: rgb(34 40 112 / .92); --m4: rgb(226 190 130 / .26);
+  --capa-base: rgb(11 15 38); --capa-claro: rgb(226 224 246);
+}
+.capa-difusa[data-capa="mapa"] {
+  --m1: rgb(214 190 130 / .32); --m2: rgb(70 120 170 / .6); --m3: rgb(28 52 100 / .9); --m4: rgb(110 160 190 / .34);
+  --capa-base: rgb(12 19 36); --capa-claro: rgb(226 230 232);
 }

@@ -83,7 +83,7 @@ function DestinyWorkspace() {
   // Only a wheel with its sectors named can point at the winner; past twelve the ring is symbolic.
   const winnerIndex = result && !spinning && displayedOptions.length <= 12 ? displayedOptions.findIndex(item => item.key === result.key) : -1;
   return <>
-  <CapaDeAba capa="cassino" titulo={rota.label} subtitulo={`${rota.description}. Menos tempo escolhendo, um próximo passo para você.`} />
+  <CapaDeAba capa="cassino" variante="difusa" titulo={rota.label} subtitulo="Um próximo passo para você" />
   <CenaCassino sorteado={result && !spinning ? result.element : null}>
     <div className="destiny-free"><ArcaneIcon name="invocar" size={18} /><span>Sorteio gratuito. Você decide quando começar.</span></div>
     {/* The one real pane of glass of the screen (.ds-glass-float, no blur of its own), lit from behind by the week's element and then by the chosen one. */}

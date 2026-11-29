@@ -94,7 +94,7 @@ export const GrandesObras: React.FC = () => {
 
   return (
     <AppLayout>
-      <CapaDeAba capa="grandes_obras" titulo={rota.label} subtitulo={`${rota.description}. Fases, jornadas e ações.`} />
+      <CapaDeAba capa="grandes_obras" variante="difusa" titulo={rota.label} subtitulo="Fases, jornadas e ações" />
       <CenaConquistas tela="obras" className="quest-catalog">
         <div className="quest-catalog-actions" style={{ marginBottom: 16 }}>
           <QuestComposer key={currentAccountId ?? 'local'} initialKind="project" triggerLabel="Nova Grande Obra" onCreated={key => navigate(trailHref(key))} />

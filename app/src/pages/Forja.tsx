@@ -159,7 +159,7 @@ function ForgeWorkspace({ accountId }: { accountId: string | null }) {
   }
 
   return <>
-  <CapaDeAba capa="forja" titulo={ROTA.label} subtitulo={`${ROTA.description}. Toda conquista começa com uma ideia.`} />
+  <CapaDeAba capa="forja" variante="difusa" titulo={ROTA.label} subtitulo="Toda conquista começa com uma ideia" />
   <CenaForja>
     <div className="forge-layout">
       {/* The one real pane of glass of this screen, with the week's light behind it. */}

@@ -55,7 +55,7 @@ function AstrolabioWorkspace() {
   const destaque = hasScores ? elementScores.reduce((lider, score) => (score.percentage > lider.percentage ? score : lider)) : null;
 
   return <>
-  <CapaDeAba capa="astrolabio" titulo={rota.label} subtitulo={`${rota.description}. Observe sua constância e o equilíbrio dos elementos.`} acao={
+  <CapaDeAba capa="astrolabio" variante="difusa" titulo={rota.label} subtitulo="Constância e equilíbrio dos elementos" acao={
     <Link className="ds-botao" data-tipo="secundario" to="/grimorio#grimoire-history">Abrir histórico<ArcaneIcon name="arquivo" size={18} /></Link>
   } />
   <CenaAstrolabio>

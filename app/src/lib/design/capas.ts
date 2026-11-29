@@ -22,20 +22,20 @@ const capa = (arquivo: string, tom: string, foco = '50% 38%', quadro = false): C
 
 export const CAPAS = {
   santuario: capa('santuario', 'rgb(38 41 49)', '50% 38%', true),
-  rituais: capa('rituais', 'rgb(46 41 40)'),
-  ciclos: capa('ciclos', 'rgb(22 30 42)'),
+  rituais: capa('rituais', 'rgb(46 41 40)', '50% 0%'),
+  ciclos: capa('ciclos', 'rgb(22 30 42)', '50% 4%'),
   pilares: capa('pilares', 'rgb(36 40 51)', '50% 38%', true),
-  grimorio: capa('grimorio', 'rgb(39 36 46)'),
-  trilhas: capa('trilhas', 'rgb(74 58 47)'),
-  grandes_obras: capa('grandes_obras', 'rgb(56 54 58)'),
+  grimorio: capa('grimorio', 'rgb(39 36 46)', '50% 16%'),
+  trilhas: capa('trilhas', 'rgb(74 58 47)', '50% 8%'),
+  grandes_obras: capa('grandes_obras', 'rgb(56 54 58)', '50% 10%'),
   lua: capa('lua', 'rgb(64 71 87)', '50% 38%', true),
-  treinos: capa('treinos', 'rgb(73 69 50)'),
-  dominios: capa('dominios', 'rgb(35 38 39)'),
-  forja: capa('forja', 'rgb(49 37 33)'),
-  cassino: capa('cassino', 'rgb(21 25 33)'),
-  astrolabio: capa('astrolabio', 'rgb(27 26 43)'),
-  diario: capa('diario', 'rgb(43 40 40)'),
-  mapa: capa('mapa', 'rgb(59 59 57)'),
+  treinos: capa('treinos', 'rgb(73 69 50)', '50% 10%'),
+  dominios: capa('dominios', 'rgb(35 38 39)', '50% 36%'),
+  forja: capa('forja', 'rgb(49 37 33)', '50% 20%'),
+  cassino: capa('cassino', 'rgb(21 25 33)', '50% 30%'),
+  astrolabio: capa('astrolabio', 'rgb(27 26 43)', '50% 10%'),
+  diario: capa('diario', 'rgb(43 40 40)', '50% 0%'),
+  mapa: capa('mapa', 'rgb(59 59 57)', '50% 10%'),
 } as const satisfies Record<string, Capa>;
 
 export type CapaChave = keyof typeof CAPAS;
