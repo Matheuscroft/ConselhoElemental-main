@@ -1,4 +1,1 @@
-Fotografias das Estações: panoramas HDRI do Poly Haven (CC0, uso livre), renderizados no Blender e tratados em cor.
-Primavera: Flower Hillside, Andreas Mischok. Verão: Rolling Hills, Dimitrios Savva e Jarod Guest.
-Outono: Autumn Forest 04, Alexander Scholten. Inverno: Snowy Forest Path 01, Oliksiy Yakovlyev.
-https://polyhaven.com
+Cenas das Estações: arte procedural criada no Blender (sem imagens de terceiros e sem IA generativa), com pós-processamento de brilho, vinheta e grão.
