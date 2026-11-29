@@ -7,6 +7,7 @@ import { temaDaEstacao, type TomDaEstacao } from '@/lib/temporal/ceu-dos-ciclos'
 import { DURATION } from '@/lib/motion/motion';
 import { useMotionPreference } from '@/components/motion/useMotionPreference';
 import type { ElementId } from '@/types';
+import { InterruptorHemisferio } from './InterruptorHemisferio';
 import { DefsEstacoes, FrenteEstacao, FundoEstacao, IMAGENS_ESTACOES, ParticulasEstacao, VIEWBOX_MINI } from './estacoes-cenas';
 import './ceu-dos-ciclos.css';
 import './ceu-paginas.css';
@@ -391,7 +392,7 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
           </article>
         ))}
       </div>
-      <label className="temporal-select est-hemisferio">Explorar hemisfério<select value={hemisphere} onChange={(event) => onHemisphere(event.target.value === 'north' ? 'north' : 'south')}><option value="south">Hemisfério Sul</option><option value="north">Hemisfério Norte</option></select></label>
+      <InterruptorHemisferio valor={hemisphere} onChange={onHemisphere} />
     </section>
   );
 }

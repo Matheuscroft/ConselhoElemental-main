@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useId, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { getSeason } from '@/constants';
@@ -6,22 +6,51 @@ import { TemporalLayout } from '@/pages/temporal/TemporalLayout';
 import { useLiveDate } from '@/components/temporal/celestial/useLiveDate';
 import { useHemisphereView } from '@/components/temporal/celestial/useHemisphereView';
 import { seasonCycle } from '@/components/temporal/celestial/season-presentation';
-import { SeasonExplorer } from '@/components/temporal/celestial/SeasonExplorer';
 import { CenaDaTela } from '@/components/mais/CenaDaTela';
+import { useMotionPreference } from '@/components/motion/useMotionPreference';
 import { EstacaoPalco } from '@/components/cycles/ceu/EstacaoPalco';
+import { LinhaDoAno } from '@/components/cycles/ceu/LinhaDoAno';
+import { CartasDeEstacao } from '@/components/cycles/ceu/CartasDeEstacao';
+import '@/components/cycles/ceu/estacoes-pagina.css';
+
+/** Leva a página até a cena escolhida (a mesma conta do toque nas miniaturas do palco). */
+function rolarAteCena(indice: number, reduzido: boolean) {
+  const trilho = document.querySelector<HTMLElement>('.esc-trilho');
+  const palco = document.querySelector<HTMLElement>('.esc-palco');
+  if (!trilho || !palco) return;
+  const topo = Number.parseFloat(getComputedStyle(palco).top) || 0;
+  const y = Math.max(0, window.scrollY + trilho.getBoundingClientRect().top - topo + indice * palco.offsetHeight);
+  window.scrollTo({ top: y, behavior: reduzido ? 'auto' : 'smooth' });
+}
 
 export const Estacoes = () => {
   const { now } = useLiveDate();
   const [hemisphere, setHemisphere] = useHemisphereView();
+  const reduzido = useMotionPreference();
   const seasons = useMemo(() => seasonCycle(now, (date) => getSeason(date, { hemisphere })), [now, hemisphere]);
   const current = seasons[0];
-  return <TemporalLayout title="Estações" subtitle="Quatro capítulos para observar a passagem do tempo e olhar para sua jornada." className="temporal-seasons">
+  const idLinha = useId();
+  const idCartas = useId();
+  return <TemporalLayout title="Estações" subtitle="Quatro capítulos para observar a passagem do tempo e olhar para sua jornada." className="temporal-seasons" variant="pilula">
     <CenaDaTela tela="estacoes" className="est-cena">
       <EstacaoPalco key={hemisphere} estacoes={seasons} now={now} hemisphere={hemisphere} onHemisphere={setHemisphere} />
-      <p className="temporal-note">Datas do calendário aproximado já usado no app. As estações são opostas entre os hemisférios; o clima local pode seguir outros ritmos.</p>
-      <section className="temporal-section est-explorar" aria-labelledby="season-explore-title"><div className="temporal-section-heading"><h3 id="season-explore-title">Explore este ciclo</h3><span>Selecione uma estação para revelar seu capítulo</span></div><SeasonExplorer key={`${hemisphere}-${current?.start.toISOString()}`} seasons={seasons} /></section>
-      <Link className="temporal-journey-link" to="/temporal/ano"><span><strong>Veja sua jornada ao longo do ano</strong><small>Meses, atividades e datas que você quer lembrar.</small></span><ArrowRight size={20} /></Link>
-      <details className="temporal-source"><summary>Como esta página funciona</summary><p>O hemisfério inicial usa a latitude já salva no app; sem ela, o padrão é Sul. A seleção acima muda apenas esta visualização. Os textos são convites à reflexão e não alteram pontuação, hábitos ou recursos.</p></details>
+      <section className="ee-sec" aria-labelledby={idLinha}>
+        <h3 id={idLinha} className="ee-titulo">A linha do ano</h3>
+        <LinhaDoAno estacoes={seasons} now={now} onIr={(i) => rolarAteCena(i, reduzido)} />
+      </section>
+      <section className="ee-sec est-explorar" aria-labelledby={idCartas}>
+        <h3 id={idCartas} className="ee-titulo">Cartas das estações</h3>
+        <CartasDeEstacao key={`${hemisphere}-${current?.start.toISOString()}`} estacoes={seasons} />
+      </section>
+      <Link className="ee-ano ds-pane" to="/temporal/ano">
+        <span className="ee-ano-texto"><strong>Veja sua jornada ao longo do ano</strong><small>Meses, atividades e datas que você quer lembrar.</small></span>
+        <LinhaDoAno estacoes={seasons} now={now} mini />
+        <ArrowRight className="ee-ano-seta" size={20} aria-hidden="true" />
+      </Link>
+      <details className="ee-rodape"><summary>Como esta página funciona</summary>
+        <p>Datas do calendário aproximado já usado no app. As estações são opostas entre os hemisférios; o clima local pode seguir outros ritmos.</p>
+        <p>O hemisfério inicial usa a latitude já salva no app; sem ela, o padrão é Sul. A seleção acima muda apenas esta visualização. Os textos são convites à reflexão e não alteram pontuação, hábitos ou recursos.</p>
+      </details>
     </CenaDaTela>
   </TemporalLayout>;
 };
