@@ -1,6 +1,5 @@
 import { lazy, Suspense, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
-import { RefreshCw } from 'lucide-react';
-import { GlifoCeu } from '@/components/elemental/GlifoCeu';
+import { ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import { Contagem } from '@/components/motion/Contagem';
 import { MoonDisc } from '@/components/temporal/celestial/MoonDisc';
 import type { LunarSnapshot } from '@/components/temporal/celestial/lunar-presentation';
@@ -63,8 +62,15 @@ const FASES = [
 ] as const;
 
 const PASSO = 45;
-/** Radius of the marks, in percent of the ring's square. */
-const RAIO_MARCAS = 43;
+/** Radius of the settings (the phase seats), in percent of the dial's square. */
+const RAIO_MARCAS = 40;
+const DIAS_NO_ARO = 29;
+const CHAVE_DICA = 'ce:lua-dica-aro';
+
+/** The hint to drag the ring is shown once per device; storage can be blocked, so every touch is guarded. */
+function dicaJaVista() {
+  try { return localStorage.getItem(CHAVE_DICA) === '1'; } catch { return false; }
+}
 
 type Marco = { readonly name: string; readonly quarter: number; readonly at: Date };
 
@@ -105,9 +111,16 @@ export function LuaPalco({ moon, south, now, proxima, proximas, hemisphere, onHe
   const [passo, setPasso] = useState(0);
   const [giro, setGiro] = useState(0);
   const [arrastando, setArrastando] = useState(false);
+  const [dicaVista, setDicaVista] = useState(dicaJaVista);
+  const interagiu = () => {
+    if (dicaVista) return;
+    setDicaVista(true);
+    try { localStorage.setItem(CHAVE_DICA, '1'); } catch { /* storage blocked: the hint just returns next time */ }
+  };
   const aroRef = useRef<HTMLDivElement>(null);
   const arrasto = useRef<{ ultimo: number; soma: number; inicio: number } | null>(null);
   const escolher = (valor: number) => {
+    interagiu();
     const limpo = Math.max(0, Math.min(7, valor));
     setPasso(limpo);
     setGiro(-limpo * PASSO);
@@ -120,6 +133,7 @@ export function LuaPalco({ moon, south, now, proxima, proximas, hemisphere, onHe
   const aoPressionar = (evento: PointerEvent<SVGSVGElement>) => {
     evento.currentTarget.setPointerCapture(evento.pointerId);
     arrasto.current = { ultimo: anguloDoDedo(evento), soma: 0, inicio: giro };
+    interagiu();
     setArrastando(true);
   };
   const aoArrastar = (evento: PointerEvent<SVGSVGElement>) => {
@@ -166,61 +180,78 @@ export function LuaPalco({ moon, south, now, proxima, proximas, hemisphere, onHe
             <span key={i} className="lua-estrela" style={{ left: `${e.x}%`, top: `${e.y}%`, width: e.tamanho, height: e.tamanho, '--e-atraso': e.atraso, '--e-ciclo': e.ciclo } as CSSProperties} />
           ))}
         </div>
-        <div
-          ref={aroRef}
-          className="lua-aro"
-          data-arrastando={arrastando || undefined}
-          role="slider"
-          tabIndex={0}
-          aria-label="Fases da Lua. Arraste o aro ou use as setas para ver as próximas fases."
-          aria-valuemin={0}
-          aria-valuemax={7}
-          aria-valuenow={passo}
-          aria-valuetext={`${escolhida.nome}, ${quandoEscolhida}`}
-          onKeyDown={aoTeclar}
-        >
-          <div className="lua-halo" aria-hidden="true" />
+        <div className="lua-mostrador">
+          <span className="lua-alidade" aria-hidden="true" />
           <div
-            className="lua-esfera"
-            role="img"
-            aria-label={`${moon.name}, ${(moon.illuminated * 100).toFixed(1)}% iluminada. Vista de referência do hemisfério ${south ? 'Sul' : 'Norte'}.`}
+            ref={aroRef}
+            className="lua-aro"
+            data-arrastando={arrastando || undefined}
+            role="slider"
+            tabIndex={0}
+            aria-label="Fases da Lua. Arraste o aro ou use as setas para ver as próximas fases."
+            aria-valuemin={0}
+            aria-valuemax={7}
+            aria-valuenow={passo}
+            aria-valuetext={`${escolhida.nome}${passo === 0 ? ', agora' : ''}, ${quandoEscolhida}`}
+            onKeyDown={aoTeclar}
           >
-            <div className="lua-real" data-visivel={passo === 0 || undefined}>
-              <Suspense fallback={<div className="celestial-moon-render"><div className="celestial-moon-fallback"><MoonDisc phaseAngle={moon.phaseAngle} waxing={moon.waxing} south={south} /></div></div>}>
-                <MoonScene moon={moon} south={south} />
-              </Suspense>
-            </div>
-            {FASES.map((fase, indice) => (
-              <span key={fase.nome} className="lua-mascara" data-visivel={(indice === indiceEscolhido && passo > 0) || undefined} aria-hidden="true">
-                <MoonDisc phaseAngle={Math.abs(180 - fase.graus)} waxing={fase.graus < 180} south={south} />
-              </span>
-            ))}
-          </div>
-          <div className="lua-aro-giro" data-parado={arrastando || undefined} style={{ transform: `rotate(${giro}deg)` }} aria-hidden="true">
-            {Array.from({ length: 8 }, (_, ordem) => {
-              const angulo = ordem * PASSO;
-              const fase = FASES[(atual + ordem) % 8];
-              const radianos = (angulo * Math.PI) / 180;
-              return (
-                <span
-                  key={ordem}
-                  className="lua-marca"
-                  data-escolhida={ordem === passo || undefined}
-                  data-agora={ordem === 0 || undefined}
-                  style={{ left: `${50 + RAIO_MARCAS * Math.sin(radianos)}%`, top: `${50 - RAIO_MARCAS * Math.cos(radianos)}%`, transform: `translate(-50%, -50%) rotate(${-(angulo + giro)}deg)` }}
-                >
-                  <GlifoCeu fase={fase.chave} sul={south} size={20} />
+            <div className="lua-anel" aria-hidden="true"><span className="lua-vao" /></div>
+            <div className="lua-halo" aria-hidden="true" />
+            <div
+              className="lua-esfera"
+              role="img"
+              aria-label={`${moon.name}, ${(moon.illuminated * 100).toFixed(1)}% iluminada. Vista de referência do hemisfério ${south ? 'Sul' : 'Norte'}.`}
+            >
+              <div className="lua-real" data-visivel={passo === 0 || undefined}>
+                <Suspense fallback={<div className="celestial-moon-render"><div className="celestial-moon-fallback"><MoonDisc phaseAngle={moon.phaseAngle} waxing={moon.waxing} south={south} /></div></div>}>
+                  <MoonScene moon={moon} south={south} />
+                </Suspense>
+              </div>
+              {FASES.map((fase, indice) => (
+                <span key={fase.nome} className="lua-mascara" data-visivel={(indice === indiceEscolhido && passo > 0) || undefined} aria-hidden="true">
+                  <MoonDisc phaseAngle={Math.abs(180 - fase.graus)} waxing={fase.graus < 180} south={south} />
                 </span>
-              );
-            })}
+              ))}
+            </div>
+            <div className="lua-aro-giro" data-parado={arrastando || undefined} style={{ transform: `rotate(${giro}deg)` }} aria-hidden="true">
+              <svg className="lua-marcas" viewBox="0 0 100 100">
+                <circle className="lua-gravura" cx="50" cy="50" r="44.6" />
+                {Array.from({ length: DIAS_NO_ARO }, (_, k) => (
+                  <line key={k} className="lua-dia" data-hoje={k === 0 || undefined} x1="50" y1={k === 0 ? 1.4 : 2.6} x2="50" y2="4.6" transform={`rotate(${(k * 360) / DIAS_NO_ARO} 50 50)`} />
+                ))}
+              </svg>
+              {Array.from({ length: 8 }, (_, ordem) => {
+                const angulo = ordem * PASSO;
+                const fase = FASES[(atual + ordem) % 8];
+                const radianos = (angulo * Math.PI) / 180;
+                return (
+                  <span
+                    key={ordem}
+                    className="lua-engaste"
+                    data-escolhida={ordem === passo || undefined}
+                    data-agora={ordem === 0 || undefined}
+                    style={{ left: `${50 + RAIO_MARCAS * Math.sin(radianos)}%`, top: `${50 - RAIO_MARCAS * Math.cos(radianos)}%`, transform: `translate(-50%, -50%) rotate(${-giro}deg) scale(${ordem === passo ? 1.2 : 1})` }}
+                  >
+                    <span className="lua-engaste-fase"><MoonDisc phaseAngle={Math.abs(180 - fase.graus)} waxing={fase.graus < 180} south={south} /></span>
+                    {ordem === 0 ? <i className="lua-gema" /> : null}
+                  </span>
+                );
+              })}
+            </div>
+            <svg className="lua-aro-aro" viewBox="0 0 100 100" aria-hidden="true" onPointerDown={aoPressionar} onPointerMove={aoArrastar} onPointerUp={aoSoltar} onPointerCancel={aoSoltar}>
+              <circle className="lua-aro-faixa" cx="50" cy="50" r="41.5" />
+            </svg>
           </div>
-          <svg className="lua-aro-aro" viewBox="0 0 100 100" aria-hidden="true" onPointerDown={aoPressionar} onPointerMove={aoArrastar} onPointerUp={aoSoltar} onPointerCancel={aoSoltar}>
-            <circle className="lua-aro-externo" cx="50" cy="50" r="49.4" />
-            <circle className="lua-aro-interno" cx="50" cy="50" r="37" />
-            <circle className="lua-aro-faixa" cx="50" cy="50" r="43.2" />
-            <path className="lua-aro-ponteiro" d="M50 .8 53 4.2 50 7.6 47 4.2Z" />
-          </svg>
         </div>
+        <div className="lua-legenda">
+          <button type="button" className="lua-seta" onClick={() => escolher(passo - 1)} disabled={passo === 0} aria-label="Fase anterior"><ChevronLeft size={22} aria-hidden="true" /></button>
+          <div className="lua-legenda-texto" aria-hidden="true">
+            <span className="lua-legenda-nome">{escolhida.nome}</span>
+            <span className="lua-legenda-agora" data-visivel={passo === 0 || undefined}><i className="lua-gema" />agora</span>
+          </div>
+          <button type="button" className="lua-seta" onClick={() => escolher(passo + 1)} disabled={passo === 7} aria-label="Próxima fase"><ChevronRight size={22} aria-hidden="true" /></button>
+        </div>
+        <p className="lua-dica" data-oculta={dicaVista || undefined} aria-hidden="true">arraste o aro</p>
       </div>
 
       <div className="cena-vidro lua-vidro">

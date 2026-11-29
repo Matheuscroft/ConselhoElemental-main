@@ -54,36 +54,61 @@
 }
 @keyframes lua-cintila { 0%, 100% { opacity: .15; } 50% { opacity: .95; } }
 
-/* The mirror: a brass ring around the Moon, eight phase marks on it, the chosen phase turned to the top. */
-.lua-ceu { aspect-ratio: 1; padding-top: 0; }
+/* The lunar dial: ONE engraved brass ring around the Moon, 29 day ticks, eight phase settings, a fixed pointer outside the ring. */
+.lua-ceu { padding-top: 0; }
 .lua-palco { --lua-prata: rgb(var(--el-muted)); --semana-aura: rgb(var(--el-muted)); --semana-acento: rgb(var(--el-muted)); }
 .lua-cena .cena-luz { --semana-aura: rgb(var(--el-muted)); --semana-acento: rgb(var(--el-muted)); }
+.lua-mostrador { position: relative; width: 100%; aspect-ratio: 1; margin-top: 16px; }
 .lua-aro { position: absolute; inset: 0; border-radius: 50%; outline-offset: 4px; }
 .lua-aro:focus-visible { outline: 2px solid rgb(var(--el-gold)); }
-.lua-halo { position: absolute; inset: 17%; pointer-events: none; }
+/* The ring is a brass disc lit from the upper left; the dark recess on it is where the Moon sits. */
+.lua-anel { position: absolute; inset: 0; border-radius: 50%; background: var(--mat-latao-grad); box-shadow: var(--mat-latao-bisel), var(--sombra-3); pointer-events: none; }
+.lua-vao { position: absolute; inset: 17%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgb(34 40 54), rgb(var(--el-canvas)) 78%); box-shadow: inset 2px 3px 6px rgb(0 0 0 / .65), 1px 1px 0 rgb(255 240 200 / .4), -1px -1px 0 rgb(40 28 10 / .55); }
+.lua-halo { position: absolute; inset: 19%; pointer-events: none; z-index: 1; }
 .lua-halo {
-  scale: 1.3;
-  background: radial-gradient(circle, rgb(196 210 240 / calc(var(--lua-halo, .3) * .6)) 0, rgb(160 176 204 / calc(var(--lua-halo, .3) * .22)) 34%, transparent 62%);
+  scale: 1.18;
+  background: radial-gradient(circle, rgb(196 210 240 / calc(var(--lua-halo, .3) * .5)) 0, rgb(160 176 204 / calc(var(--lua-halo, .3) * .18)) 34%, transparent 62%);
   translate: calc(var(--par-x, 0) * -10px) calc(var(--par-y, 0) * -6px);
   animation: lua-respira calc(var(--ds-duration-conjure) * 8) ease-in-out infinite;
 }
-@keyframes lua-respira { 0%, 100% { opacity: .78; scale: 1.26; } 50% { opacity: 1; scale: 1.38; } }
-@keyframes lua-gira { to { transform: rotate(360deg); } }
-.lua-aro-giro { position: absolute; inset: 0; pointer-events: none; transition: transform var(--ds-duration-settle) var(--ds-ease-conjure); }
+@keyframes lua-respira { 0%, 100% { opacity: .78; scale: 1.14; } 50% { opacity: 1; scale: 1.22; } }
+/* The pointer: a small brass wedge outside the ring, at the top, pointing in. It covers no setting. */
+.lua-alidade { position: absolute; z-index: 3; left: 50%; top: -14px; width: 16px; height: 16px; margin-left: -8px; background: var(--mat-latao-grad); clip-path: polygon(0 0, 100% 0, 50% 100%); filter: none; pointer-events: none; }
+.lua-aro-giro { position: absolute; inset: 0; z-index: 2; pointer-events: none; transition: transform var(--ds-duration-settle) var(--ds-ease-conjure); }
 .lua-aro-giro[data-parado] { transition: none; }
-.lua-marca { position: absolute; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: rgb(var(--el-muted)); background: rgb(var(--el-canvas) / 70%); box-shadow: 0 0 0 1px color-mix(in srgb, var(--mat-latao) 40%, transparent); opacity: .72; transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), opacity var(--ds-duration-feedback) var(--ds-ease); }
-.lua-aro-giro[data-parado] .lua-marca { transition: opacity var(--ds-duration-feedback) var(--ds-ease); }
-.lua-marca[data-escolhida] { opacity: 1; color: rgb(var(--el-text)); box-shadow: 0 0 0 2px var(--mat-latao), 0 0 14px rgb(var(--el-muted) / .45); }
-.lua-marca[data-agora]::after { content: ''; position: absolute; bottom: -7px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: rgb(var(--el-gold)); }
-.lua-aro-aro { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; touch-action: none; cursor: grab; }
+.lua-marcas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lua-gravura { fill: none; stroke: rgb(40 28 10 / .55); stroke-width: .35; }
+.lua-dia { stroke: rgb(40 28 10 / .8); stroke-width: .45; stroke-linecap: round; }
+.lua-dia[data-hoje] { stroke: #fff0c8; stroke-width: 1.3; }
+.lua-engaste { position: absolute; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--mat-latao-grad); box-shadow: var(--mat-latao-bisel), var(--sombra-1); opacity: .86; transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), opacity var(--ds-duration-feedback) var(--ds-ease); }
+.lua-aro-giro[data-parado] .lua-engaste { transition: opacity var(--ds-duration-feedback) var(--ds-ease); }
+.lua-engaste[data-escolhida] { opacity: 1; z-index: 1; box-shadow: var(--mat-latao-bisel), var(--sombra-2); }
+.lua-engaste-fase { position: relative; display: block; width: 24px; height: 24px; border-radius: 50%; overflow: hidden; box-shadow: inset 1px 2px 3px rgb(0 0 0 / .7); }
+.lua-engaste-fase::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 32% 28%, rgb(255 255 255 / .22), transparent 55%), radial-gradient(circle at 68% 72%, transparent 55%, rgb(0 0 0 / .4)); }
+.lua-engaste-fase .celestial-moon-disc { display: block; width: 100%; height: 100%; }
+/* "Now": a small filled gem set into the seat of today's phase, always visible. */
+.lua-gema { position: absolute; right: -2px; bottom: -2px; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff0c8, rgb(var(--el-gold)) 55%, #8a6a2c); box-shadow: 0 0 0 1px rgb(40 28 10 / .8); }
+.lua-aro-aro { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; overflow: visible; pointer-events: none; touch-action: none; cursor: grab; }
 .lua-aro[data-arrastando] .lua-aro-aro { cursor: grabbing; }
 .lua-aro-aro circle { fill: none; }
-.lua-aro-externo, .lua-aro-interno { stroke: var(--mat-latao); stroke-width: .5; }
-.lua-aro-faixa { stroke: rgb(var(--el-muted) / .1); stroke-width: 12; pointer-events: stroke; touch-action: none; }
-.lua-aro-ponteiro { fill: var(--mat-latao); stroke: rgb(var(--el-canvas)); stroke-width: .6; }
+.lua-aro-faixa { stroke: transparent; stroke-width: 17; pointer-events: stroke; touch-action: none; }
+
+/* Caption under the dial: previous, the chosen phase's name, next. */
+.lua-legenda { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; margin-top: 14px; }
+.lua-legenda-texto { display: grid; justify-items: center; gap: 2px; min-height: 2.9em; text-align: center; }
+.lua-legenda-nome { font-family: var(--ds-font-heading); font-size: var(--ds-text-body); letter-spacing: .04em; color: rgb(var(--el-text)); }
+.lua-legenda-agora { display: inline-flex; align-items: center; gap: 6px; font-size: var(--ds-text-micro); letter-spacing: .12em; text-transform: uppercase; color: rgb(var(--el-gold)); opacity: 0; transition: opacity var(--ds-duration-feedback) var(--ds-ease); }
+.lua-legenda-agora[data-visivel] { opacity: 1; }
+.lua-legenda-agora .lua-gema { position: static; width: 8px; height: 8px; }
+.lua-seta { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #2a2118; background: var(--mat-latao-grad); box-shadow: var(--mat-latao-bisel), var(--sombra-1); transition: opacity var(--ds-duration-feedback) var(--ds-ease), scale var(--ds-duration-feedback) var(--ds-ease); }
+.lua-seta:active:not(:disabled) { scale: .94; }
+.lua-seta:disabled { opacity: .35; }
+.lua-seta:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }
+.lua-dica { margin: 4px 0 0; text-align: center; font-size: var(--ds-text-micro); letter-spacing: .1em; color: rgb(var(--el-muted)); transition: opacity var(--ds-duration-settle) var(--ds-ease); }
+.lua-dica[data-oculta] { opacity: 0; }
 
 /* The real sphere. Its status line is for a reader, not for the picture. */
-.lua-esfera { position: absolute; z-index: 1; left: 17%; top: 17%; width: 66%; aspect-ratio: 1; translate: calc(var(--par-x, 0) * 5px) calc(var(--par-y, 0) * 3px); }
+.lua-esfera { position: absolute; z-index: 1; left: 19%; top: 19%; width: 62%; aspect-ratio: 1; translate: calc(var(--par-x, 0) * 5px) calc(var(--par-y, 0) * 3px); }
 .lua-real, .lua-mascara { transition: opacity var(--ds-duration-settle) var(--ds-ease); }
 .lua-real { opacity: 0; }
 .lua-real[data-visivel] { opacity: 1; }
@@ -211,7 +236,7 @@
   .lua-agora::after { animation: none; }
   .lua-agora::after { opacity: .5; }
   .lua-estrelas, .lua-esfera { translate: none; }
-  .lua-aro-giro, .lua-marca, .lua-real, .lua-mascara { transition: none; }
+  .lua-aro-giro, .lua-engaste, .lua-real, .lua-mascara, .lua-legenda-agora, .lua-dica { transition: none; }
   .lua-fase .celestial-moon-disc { transition: none; }
   .cena[data-entrada="plena"] :is(.lua-estrelas, .lua-esfera, .lua-aro-giro, .lua-painel, .lua-ciclo > .temporal-section-heading, .lua-fase, .lua-linha-feita, .lua-agora) { animation: none; }
   .cena[data-entrada="plena"] .lua-halo { animation: none; }
