@@ -11,6 +11,8 @@ export interface CapaDeAbaProps {
   readonly subtitulo?: string;
   /** Slot opcional à direita, no pé da capa (ex.: o botão principal). */
   readonly acao?: ReactNode;
+  /** 'foto' (padrão): a arte sangra de borda a borda. 'difusa': cartão de manchas desfocadas com a arte num quadrado à direita. */
+  readonly variante?: 'foto' | 'difusa';
 }
 
 /**
@@ -19,7 +21,7 @@ export interface CapaDeAbaProps {
  * CSS do tom médio da arte e a imagem sobe quando carrega, sem pulo de layout.
  * A arte é decorativa (alt vazio): o nome e o subtítulo estão no texto.
  */
-export function CapaDeAba({ capa, titulo, subtitulo, acao }: CapaDeAbaProps) {
+export function CapaDeAba({ capa, titulo, subtitulo, acao, variante = 'foto' }: CapaDeAbaProps) {
   const { src, foco, tom } = CAPAS[capa];
   const raiz = useRef<HTMLElement>(null);
   const reduzido = useMotionPreference();
@@ -36,6 +38,34 @@ export function CapaDeAba({ capa, titulo, subtitulo, acao }: CapaDeAbaProps) {
     aplicar();
     return () => { olho.disconnect(); document.removeEventListener('visibilitychange', aplicar); };
   }, []);
+
+  if (variante === 'difusa') {
+    return (
+      <header
+        ref={raiz}
+        className="capa-aba capa-difusa"
+        data-capa={capa}
+        data-variante="difusa"
+        data-reduzido={reduzido ? '' : undefined}
+        style={{ '--capa-foco': foco } as CSSProperties}
+      >
+        <div className="capa-manchas" aria-hidden="true">
+          <span className="capa-mancha" />
+          <span className="capa-mancha" />
+          <span className="capa-mancha" />
+          <span className="capa-mancha" />
+        </div>
+        <div className="capa-texto">
+          <div className="capa-titulo" aria-hidden="true">{titulo}</div>
+          {subtitulo && <p className="capa-subtitulo">{subtitulo}</p>}
+        </div>
+        <div className="capa-quadro" aria-hidden="true">
+          <img className="capa-quadro-img" src={src} alt="" width={1170} height={1755} decoding="async" draggable={false} />
+        </div>
+        {acao && <div className="capa-acao">{acao}</div>}
+      </header>
+    );
+  }
 
   return (
     <header

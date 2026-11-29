@@ -6,6 +6,7 @@ import { useAppStore } from '@/stores/appStore';
 import { AREAS, ELEMENTS } from '@/constants';
 import './pilares.css';
 import '@/components/elemental/element-discovery.css';
+import { CapaDeAba } from '@/components/ui/CapaDeAba';
 import { EquilibrioElemental } from '@/components/pilares/EquilibrioElemental';
 
 export const Pilares = () => {
@@ -23,11 +24,8 @@ export const Pilares = () => {
 
   return <AppLayout>
     <div className="elemental-pillars">
-      <header className="ds-cabecalho pillars-heading">
-        <h1>Pilares Elementais</h1>
-        <p className="pillars-sub">Seus quatro elementos em equilíbrio</p>
-        <Link className="ds-elo pillars-manage" to="/dominios">Gerenciar áreas</Link>
-      </header>
+      <h1 className="sr-only">Pilares Elementais</h1>
+      <CapaDeAba capa="pilares" variante="difusa" titulo="Pilares Elementais" subtitulo="Seus quatro elementos em equilíbrio" acao={<Link className="ds-elo pillars-manage" to="/dominios">Gerenciar áreas</Link>} />
       <section className="pillars-explore" aria-labelledby="pillars-explore-title">
         <h3 id="pillars-explore-title" className="sr-only">Explore um elemento</h3>
         <PalcoPilares itens={itens} />

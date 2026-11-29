@@ -117,3 +117,94 @@
 }
 .capa-aba[data-reduzido] .capa-imagem { animation: none; transition: none; }
 .capa-aba[data-reduzido] .capa-par { animation: none; }
+
+/*
+ * Variante difusa: cartão de cantos grandes. Fundo de manchas de cor desfocadas (blur no próprio
+ * elemento, sem backdrop-filter) que derivam devagar por transform; título nítido em sans bold;
+ * a arte da aba num quadrado arredondado à direita, com a sombra de uma luz só.
+ */
+.capa-difusa {
+  --m1: rgb(var(--el-gold) / .5); --m2: rgb(70 104 170 / .75); --m3: rgb(32 52 104 / .9); --m4: rgb(var(--el-gold) / .35);
+  --capa-base: rgb(14 22 44);
+  --capa-claro: rgb(238 214 160);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 40%);
+  grid-template-areas: "texto quadro" "acao acao";
+  align-items: center;
+  gap: 12px 16px;
+  block-size: auto;
+  margin: 0 0 16px;
+  padding: 20px 16px;
+  border-radius: 24px;
+  background: var(--capa-base);
+  box-shadow: var(--sombra-2);
+}
+.capa-difusa[data-capa="pilares"] {
+  --m1: color-mix(in srgb, var(--element-fogo) 36%, transparent); --m2: color-mix(in srgb, var(--element-agua) 55%, transparent);
+  --m3: color-mix(in srgb, var(--element-terra) 50%, transparent); --m4: color-mix(in srgb, var(--element-ar) 48%, transparent);
+  --capa-base: rgb(14 20 34); --capa-claro: rgb(226 232 244);
+}
+.capa-difusa[data-capa="lua"] {
+  --m1: rgb(92 108 190 / .7); --m2: rgb(168 156 220 / .5); --m3: rgb(40 52 112 / .9); --m4: rgb(196 204 228 / .35);
+  --capa-base: rgb(11 16 38); --capa-claro: rgb(214 220 240);
+}
+.capa-manchas { position: absolute; inset: 0; z-index: -1; overflow: clip; pointer-events: none; }
+.capa-mancha {
+  position: absolute;
+  inline-size: 70%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--m1), transparent);
+  filter: blur(40px);
+  will-change: transform;
+  animation: capa-deriva calc(var(--ds-duration-conjure) * 14) ease-in-out infinite alternate;
+}
+.capa-mancha:nth-child(1) { inset: -30% auto auto -15%; }
+.capa-mancha:nth-child(2) { inset: auto -20% -40% auto; background: radial-gradient(closest-side, var(--m2), transparent); animation-delay: calc(var(--ds-duration-conjure) * -5); animation-duration: calc(var(--ds-duration-conjure) * 18); }
+.capa-mancha:nth-child(3) { inset: 10% auto auto 35%; inline-size: 55%; background: radial-gradient(closest-side, var(--m3), transparent); animation-delay: calc(var(--ds-duration-conjure) * -9); }
+.capa-mancha:nth-child(4) { inset: auto auto -35% 5%; inline-size: 50%; background: radial-gradient(closest-side, var(--m4), transparent); animation-delay: calc(var(--ds-duration-conjure) * -3); animation-duration: calc(var(--ds-duration-conjure) * 22); }
+@keyframes capa-deriva { from { transform: translate3d(-6%, -4%, 0) scale(1); opacity: .85; } to { transform: translate3d(8%, 6%, 0) scale(1.12); opacity: 1; } }
+.capa-aba[data-pausa="sim"] .capa-mancha { animation-play-state: paused; }
+
+.capa-difusa .capa-texto { grid-area: texto; }
+.capa-difusa .capa-titulo {
+  font-family: var(--ds-font-body);
+  font-weight: 700;
+  font-size: var(--ds-text-display);
+  line-height: 1.08;
+  letter-spacing: -.02em;
+  text-shadow: none;
+  color: rgb(var(--el-text));
+}
+.capa-difusa .capa-subtitulo { color: var(--capa-claro); opacity: 1; text-shadow: none; font-size: var(--ds-text-small); }
+.capa-quadro {
+  grid-area: quadro;
+  inline-size: 100%; aspect-ratio: 1;
+  border-radius: 20px; overflow: clip;
+  background: var(--capa-base);
+  box-shadow: var(--sombra-3);
+  isolation: isolate;
+}
+.capa-quadro-img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: var(--capa-foco, 50% 40%); }
+.capa-difusa .capa-acao { grid-area: acao; margin: 0; }
+.capa-difusa .capa-acao > a { color: var(--capa-claro); font-weight: 600; }
+.capa-difusa[data-capa="pilares"] .capa-mancha { inline-size: 56%; }
+.capa-difusa[data-capa="pilares"] .capa-mancha:nth-child(1) { inset: -25% auto auto -10%; }
+.capa-difusa[data-capa="pilares"] .capa-mancha:nth-child(2) { inset: -25% -5% auto auto; }
+.capa-difusa[data-capa="pilares"] .capa-mancha:nth-child(3) { inset: auto auto -40% -10%; }
+.capa-difusa[data-capa="pilares"] .capa-mancha:nth-child(4) { inset: auto -10% -40% auto; }
+.capa-difusa .capa-acao > :is(a, button) { inline-size: auto; }
+@media (min-width: 768px) {
+  .capa-difusa { margin: 0 0 20px; padding: 28px 28px; border-radius: 28px; }
+  .capa-difusa .capa-titulo { font-size: var(--ds-text-hero); }
+  .capa-quadro { max-inline-size: 280px; justify-self: end; }
+}
+@media (prefers-reduced-motion: reduce) { .capa-mancha { animation: none; } }
+.capa-aba[data-reduzido] .capa-mancha { animation: none; }
+.capa-difusa::after { content: none; }
+
+.capa-difusa .capa-titulo { text-wrap: balance; }
+.capa-difusa .capa-subtitulo { font-weight: 500; line-height: 1.35; max-inline-size: 28ch; }
+.capa-difusa .capa-quadro { align-self: center; }
+/* O Santuário tem 20 px de respiro na cena; o cartão volta aos 16 px das outras abas. */
+.ep-cena > .capa-difusa { margin-inline: -4px; }
+/* Acima das camadas do palco (aura, brasas, ambiente), que sangram para cima do cartão e tingem a arte. */
+.capa-difusa { z-index: 3; }

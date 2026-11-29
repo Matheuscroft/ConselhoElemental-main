@@ -5,6 +5,7 @@ import { TemporalLayout } from '@/pages/temporal/TemporalLayout';
 import { lunarSnapshot, nextLunarQuarters } from '@/components/temporal/celestial/lunar-presentation';
 import { useLiveDate } from '@/components/temporal/celestial/useLiveDate';
 import { useHemisphereView } from '@/components/temporal/celestial/useHemisphereView';
+import { CapaDeAba } from '@/components/ui/CapaDeAba';
 import { CenaDaTela } from '@/components/mais/CenaDaTela';
 import { LuaCiclo, LuaPalco } from '@/components/cycles/ceu/LuaPalco';
 
@@ -16,7 +17,7 @@ export const Lua = () => {
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const south = hemisphere === 'south';
 
-  return <TemporalLayout title="Lua" subtitle="Acompanhe a luz, a fase e os próximos marcos do ciclo lunar." className="temporal-lunar">
+  return <TemporalLayout title="Lua" subtitle="Acompanhe a luz, a fase e os próximos marcos do ciclo lunar." className="temporal-lunar" capa={<CapaDeAba capa="lua" variante="difusa" titulo="Lua" subtitulo="Luz, fase e próximos marcos do ciclo" />}>
     <CenaDaTela tela="lua" className="lua-cena">
       <LuaPalco moon={moon} south={south} now={now} proxima={upcoming[0]} proximas={upcoming} hemisphere={hemisphere} onHemisphere={setHemisphere} onAtualizar={refresh} />
       <p className="temporal-note">Vista 3D calculada para o instante atual. A inclinação aparente no céu depende da sua localização e não é reproduzida nesta vista. Horários em {timeZone}.</p>

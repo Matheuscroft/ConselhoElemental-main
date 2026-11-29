@@ -16,6 +16,7 @@ import { AREAS, ELEMENTS, type ElementId } from '@/constants';
 import { ACENTO, AURA } from '@/lib/design/palette';
 import { conclusoesDoApp, elementoDaSemana } from '@/lib/momentos/elemento-da-semana';
 import { PrimeiroRitualCartao, ProximoCapitulo, usePrimeiroRitual } from '@/components/diario/PrimeiroRitual';
+import { CapaDeAba } from '@/components/ui/CapaDeAba';
 import { Contagem } from '@/components/motion/Contagem';
 import { useLuzDoToque } from '@/components/sanctuary/useCenaViva';
 import { useAppStore } from '@/stores/appStore';
@@ -75,6 +76,7 @@ function SanctuaryComposition() {
 
   return <>
     <div ref={cenaRef} className="ep-cena" data-entrada={entrada} data-primeiro={primeiro.modo ? '' : undefined} style={luzDaSemana}>
+      <CapaDeAba capa="santuario" variante="difusa" titulo="Santuário" subtitulo="Seu dia e seu personagem" />
       <section className="ep-sanctuary" aria-labelledby="ep-title">
         <div className="ep-character-navigation"><Constelacao fracao={level.progressFraction} /></div>
         <div className="ep-identity">

@@ -331,7 +331,7 @@
 }
 
 /* ---------- The element's light spills over the whole screen, translucent, behind everything ---------- */
-.pilar-ambiente { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.pilar-ambiente { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 300px, #000 460px); mask-image: linear-gradient(to bottom, transparent 0, transparent 300px, #000 460px); }
 .pilar-ambiente > span {
   position: absolute; inset: 0; opacity: 0;
   transition: opacity calc(var(--ds-duration-conjure) * 1.4) var(--ds-ease);
