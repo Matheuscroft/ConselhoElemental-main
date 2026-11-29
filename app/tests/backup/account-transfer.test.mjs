@@ -47,6 +47,20 @@ test('missing receipt never retries automatically; a separate retry consent reus
  const retried=await f.api.reviewAccountTransfer(f.context,{raw,retryConfirmed:true},f.transport());assert.ok(retried.receipt);const latest=f.calls.filter(c=>c.name==='progress_account_commit').at(-1).args;assert.equal(latest.p_operation_id,old.p_operation_id);assert.equal(latest.p_archive,old.p_archive);
 });
 
+test('a newer online revision blocks retry of an old pending operation before another write',async()=>{
+ const f=await setup();let offline=true;
+ f.rpcHook(async(when,name)=>when==='before'&&name==='progress_account_commit'&&offline?{message:'offline'}:undefined);
+ await assert.rejects(start(f));
+ const raw=f.storage.getItem(f.api.ACCOUNT_INTENT_KEY),intent=await f.api.inspectAccountIntent(raw,f.origin);
+ offline=false;
+ const other=f.transport(),command=await other.prepare({archive:intent.archive,expectedRevision:'empty',allProfilesConfirmed:true});
+ await other.commit(command);
+ const before=f.calls.filter(call=>call.name==='progress_account_commit').length;
+ await assert.rejects(f.api.reviewAccountTransfer(f.context,{raw,retryConfirmed:true},f.transport()),/outra versão online/);
+ assert.equal(f.calls.filter(call=>call.name==='progress_account_commit').length,before);
+ assert.equal(f.storage.getItem(f.api.ACCOUNT_INTENT_KEY),raw);
+});
+
 test('pause needs no authentication/network and permits local edits; old-file finish requires explicit preservation of those edits',async()=>{
  const f=await setup(),result=await start(f),calls=f.calls.length;
  const paused=await f.api.pauseAccountTransferLocally(f.context,result.raw,true);assert.equal(f.calls.length,calls);assert.deepEqual((await boot(f)).events,['app']);assert.equal((await f.api.inspectAccountIntent(paused,f.origin)).phase,'paused');

@@ -618,7 +618,9 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
   </> } : { title: 'Terminar o que ficou pela metade', lead: 'Uma gravação na conta foi interrompida. Seu progresso está protegido.', body: <>
     <button type="button" disabled={cannotAct} onClick={()=>connectJourney()}>{spinner}Verificar e terminar</button>
     {failure('Não deu para terminar agora. Seu progresso continua protegido.')}
-    {error && <>
+    {remoteKind === 'snapshot' && <p>A conta já contém uma jornada salva. Confira as versões antes de repetir a tentativa deste aparelho.</p>}
+    {remoteKind === 'snapshot' && <button type="button" className="restore-workspace-secondary" disabled={busy} onClick={openAdvanced}>Conferir versões da conta e deste aparelho</button>}
+    {error && remoteKind !== 'snapshot' && <>
       <label className="restore-workspace-consent"><input type="checkbox" checked={pendingRetryConsent} disabled={busy} onChange={event=>setPendingRetryConsent(event.target.checked)}/>Fechei as outras abas e autorizo gravar de novo exatamente esta tentativa, se a conta confirmar que ela não chegou.</label>
       <button type="button" className="restore-workspace-secondary" disabled={cannotAct||!pendingRetryConsent} onClick={completePendingJourney}>Gravar de novo</button>
     </>}

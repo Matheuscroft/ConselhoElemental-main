@@ -96,6 +96,11 @@ export async function reviewAccountTransfer(context: Context, input: { raw: stri
     if (!saved) {
       if (await accountBaselineDigest(s) !== intent.baselineDigest) throw new Error('O progresso local mudou. A tentativa antiga não será reenviada. Preserve as duas cópias.');
       check(c); assertIntent(s,selected.raw); checkMode(s,intent);
+      const remote = await transport.readProgress(intent.userId);
+      check(c); assertIntent(s,selected.raw); checkMode(s,intent);
+      if (!remote || typeof remote !== 'object' || !('revision' in remote) || remote.revision !== intent.expectedRevision) {
+        throw new Error('A conta já tem outra versão online. Esta tentativa não será reenviada. Compare as versões antes de escolher qual usar.');
+      }
       await transport.commit(command);
     }
     const confirmed = await transport.confirm(command); check(c); assertIntent(s,selected.raw);

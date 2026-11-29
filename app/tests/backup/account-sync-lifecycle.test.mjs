@@ -22,6 +22,9 @@ test('both real adapter subscriptions debounce changes, pause on pending, and re
 test('foreign storage mutation stops the session; unrelated keys and stopped timers cannot save',async()=>{
  const f=fixture();f.emit('storage',{key:'unrelated'});assert.equal(f.stops,0);f.emit('storage',{key:'binding'});assert.equal(f.stops,1);assert.equal(f.timers.size,0);await f.tick();assert.equal(f.flushes,0);f.detach();
 });
+test('reconnect checks the durable local document without waiting for the quiet timer',async()=>{
+ const f=fixture();f.setPhase('offline');f.emit('online');assert.equal(f.flushes,1);assert.equal(f.timers.size,0);f.detach();
+});
 test('status panel presents explicit sync state, a manual check, and stops before leaving the document',()=>{
  const jsx={jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props})};const view={status:'saved',message:'Arquivo confirmado'},calls=[];const sync={getSnapshot:()=>view,subscribe(){},flush:()=>calls.push('flush'),forgetAccess:()=>{calls.push('forget');return true;}};
  const mod={exports:{}};new Function('require','module','exports','window',transpile('src/components/backup/AccountSyncStatus.tsx'))(id=>id==='react'?{useSyncExternalStore:(_,get)=>get()}:id==='react/jsx-runtime'?jsx:id==='lucide-react'?{CloudCheck:()=>null,CloudOff:()=>null}:{},mod,mod.exports,{location:{assign:url=>calls.push(url)}});

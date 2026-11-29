@@ -37,15 +37,18 @@ export function attachAccountSync(sync: LiveAccountSync, surface: Window = windo
   };
   // Coming back to the app is not a reason to hit the server at once: it joins the same quiet window.
   const focus = () => { schedule(); };
+  // A real reconnect should check the queued local document immediately. The
+  // coordinator still refuses pending receipts, conflicts and identity changes.
+  const online = () => { if (disposed) return; clear(); void sync.flush(); };
   const visibility = () => { if (surface.document.visibilityState === 'visible') focus(); };
   const pagehide = () => { dispose(); };
-  surface.addEventListener('storage',external); surface.addEventListener('focus',focus); surface.addEventListener('online',focus); surface.addEventListener('pagehide',pagehide);
+  surface.addEventListener('storage',external); surface.addEventListener('focus',focus); surface.addEventListener('online',online); surface.addEventListener('pagehide',pagehide);
   surface.document.addEventListener('visibilitychange',visibility);
   // Store persist wrappers may notify before writing; the debounce reads only later.
   schedule();
   function dispose() {
     if (disposed) return; disposed = true; clear(); uncore(); unfitness(); unstatus();
-    surface.removeEventListener('storage',external); surface.removeEventListener('focus',focus); surface.removeEventListener('online',focus); surface.removeEventListener('pagehide',pagehide);
+    surface.removeEventListener('storage',external); surface.removeEventListener('focus',focus); surface.removeEventListener('online',online); surface.removeEventListener('pagehide',pagehide);
     surface.document.removeEventListener('visibilitychange',visibility); sync.stop();
   }
   return dispose;

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Revisar a jornada antes da migração</title>
+  <style>
+    :root{color-scheme:dark;font-family:Segoe UI,Arial,sans-serif;background:#0d1622;color:#eaf0f2;line-height:1.45}
+    *{box-sizing:border-box} body{margin:0} button,input,select{font:inherit} button{cursor:pointer}
+    .top{padding:2.4rem max(1.3rem,calc((100vw - 1300px)/2));background:#132439;border-bottom:1px solid #39506a}
+    .top h1{font-family:Georgia,serif;font-size:clamp(2rem,4vw,3.3rem);font-weight:400;line-height:1.1;margin:.1rem 0 .7rem;color:#fff4d5}
+    .top p{max-width:75ch;margin:.35rem 0;color:#cfdae2}.notice{border-left:3px solid #e0b765;padding:.45rem 1rem;margin:1.2rem 0 0;background:#283246}
+    main{max-width:1380px;margin:auto;padding:1.6rem 1.3rem 5rem}.files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+    .file{background:#172638;border:1px solid #40536b;padding:1.1rem;min-width:0}.file h2{font-size:1.05rem;margin:0 0 .4rem}.file p{font-size:.9rem;color:#bfcdd7;margin:.2rem 0 .9rem}
+    .file input{max-width:100%;font-size:.9rem}.file small{display:block;margin-top:.55rem;overflow-wrap:anywhere;color:#d9bd80}
+    .actions{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center;margin:1.2rem 0}.primary{background:#e6bf71;color:#1d2430;border:0;padding:.72rem 1.1rem;font-weight:700}.secondary{background:#20354a;color:#e7eff5;border:1px solid #617b91;padding:.65rem 1rem}
+    button:disabled{opacity:.45;cursor:not-allowed}:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #e6bf71;outline-offset:3px}
+    #message{min-height:1.5em;color:#f1c5b5}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin:1rem 0 1.3rem}
+    .metric{border-top:2px solid #a88247;padding:.55rem 0}.metric b{display:block;font-family:Georgia,serif;font-size:1.5rem;font-weight:400;color:#ffe4ae}.metric span{font-size:.85rem;color:#c6d3dc}
+    .toolbar{display:flex;gap:.8rem;align-items:end;flex-wrap:wrap;border-top:1px solid #40536b;padding:1.1rem 0}.toolbar label{display:grid;gap:.25rem;font-size:.86rem;color:#c8d7e1}
+    .toolbar input,.toolbar select{background:#18293b;color:#fff;border:1px solid #647a8e;padding:.55rem;min-width:230px}
+    .layout{display:grid;grid-template-columns:265px minmax(0,1fr);gap:1rem;align-items:start}.index{position:sticky;top:.8rem;max-height:84vh;overflow:auto;background:#142335;border:1px solid #3b5065;padding:.45rem}
+    .index button{display:block;width:100%;text-align:left;background:none;border:0;color:#cfdee7;padding:.58rem .7rem;line-height:1.25}.index button:hover,.index button[aria-current="true"]{background:#2d4660;color:#fff}
+    .index small{display:block;color:#c4a76e}.panel{min-width:0}.panel h2{font-family:Georgia,serif;font-size:1.8rem;font-weight:400;margin:.15rem 0}.panel .sub{color:#b9cbd6;margin:.15rem 0 1rem}
+    .row{border-top:1px solid #44596c;padding:.75rem 0}.rowhead{display:flex;gap:.7rem;align-items:start}.rowhead input{margin:.3rem 0 0;accent-color:#d6ac60;flex:none}.rowtitle{min-width:0;flex:1}
+    .rowtitle strong{font-weight:600;overflow-wrap:anywhere}.rowtitle small{display:block;color:#b5c9d3;overflow-wrap:anywhere;font-size:.75rem}
+    .badge{font-size:.76rem;border:1px solid #76909d;border-radius:2rem;padding:.18rem .55rem;white-space:nowrap;color:#d7e9ec}.badge.only{border-color:#dbb76c;color:#ffe0a0}.badge.diff{border-color:#db9180;color:#ffd2c9}
+    .hint{color:#c9a96d;font-size:.83rem;margin:.35rem 0 0 1.7rem} details{margin:.5rem 0 0 1.7rem}summary{cursor:pointer;color:#d5c195}
+    .columns{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:.7rem}.json{min-width:0;background:#0b1826;border:1px solid #344b62;padding:.65rem}
+    .json h3{font-size:.78rem;margin:0 0 .5rem;color:#eac988}.json pre{margin:0;max-height:360px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 Consolas,monospace;color:#d8e5e9}
+    .empty{padding:2rem;background:#142335;border:1px solid #3b5065;color:#c9d6df}.foot{margin-top:2rem;color:#aebdc8;font-size:.85rem}
+    @media(max-width:900px){.files{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.index{position:static;max-height:180px}.columns{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <h1>Revisar a jornada antes da migração</h1>
+    <p>Abra as três cópias exportadas. Veja cada registro do PC ao lado da versão que está na conta. A tentativa pendente é conferida separadamente.</p>
+    <p class="notice">Esta página funciona somente neste computador. Não acessa a internet, não altera arquivos e não apaga nada. Marcar um registro cria apenas um plano de revisão para você conferir depois.</p>
+  </header>
+  <main>
+    <section class="files" aria-label="Arquivos para comparar">
+      <div class="file"><h2>1. Versão deste PC</h2><p>Arquivo <code>conselho-versao-local-…json</code></p><input id="localFile" type="file" accept=".json,application/json"><small id="localName"></small></div>
+      <div class="file"><h2>2. Tentativa pendente</h2><p>Arquivo <code>conselho-tentativa-pendente-…json</code></p><input id="pendingFile" type="file" accept=".json,application/json"><small id="pendingName"></small></div>
+      <div class="file"><h2>3. Versão da conta</h2><p>Arquivo <code>conselho-versao-online-…json</code></p><input id="onlineFile" type="file" accept=".json,application/json"><small id="onlineName"></small></div>
+    </section>
+    <div class="actions"><button class="primary" id="compareButton">Comparar arquivos</button><button class="secondary" id="exportButton" disabled>Baixar minhas escolhas</button><span id="choiceCount" aria-live="polite"></span></div>
+    <p id="message" role="status" aria-live="polite"></p>
+    <section id="results" hidden>
+      <div class="summary" id="summary"></div>
+      <div class="toolbar"><label>Buscar pelo nome ou ID<input id="search" type="search" placeholder="Ex.: treino de perna"></label><label>Situação<select id="filter"><option value="all">Todas</option><option value="Só no PC">Só no PC</option><option value="Diferente">Diferentes</option><option value="Igual">Iguais</option><option value="Só na conta">Só na conta</option><option value="selected">Marcados para revisão</option></select></label></div>
+      <div class="layout"><nav class="index" id="sectionIndex" aria-label="Entidades"></nav><section class="panel" id="panel"></section></div>
+      <p class="foot">“Só no PC” significa ausente do arquivo online exportado, não uma autorização de exclusão. O banco guarda o arquivo completo da jornada; os painéis mostram os campos desse arquivo. Nomes iguais podem representar registros diferentes.</p>
+    </section>
+  </main>
+  <script src="./revisar-migracao.js"></script>
+  <script>
+    'use strict';
+    const $ = id => document.getElementById(id);
+    let files = null, result = null, active = null;
+    const selected = new Map();
+    function node(tag, className, value) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (value !== undefined) element.textContent = String(value);
+      return element;
+    }
+    function status(message) { $('message').textContent = message; }
+    function showChoiceCount() { $('choiceCount').textContent = selected.size + ' registro(s) marcado(s) para revisar'; $('exportButton').disabled = !selected.size; }
+    async function read(id, label) {
+      const file = $(id).files[0];
+      if (!file) throw new Error('Escolha o arquivo da ' + label + '.');
+      if (file.size > 20 * 1024 * 1024) throw new Error('O arquivo ' + file.name + ' excede 20 MB.');
+      const parsed = await ArchiveReview.parseArchive(await file.text(), file.name);
+      $(id.replace('File', 'Name')).textContent = file.name + ' · SHA-256 ' + parsed.sha256.slice(0, 12);
+      return parsed;
+    }
+    function metric(title, value) { const el=node('div','metric'); el.append(node('b','',value),node('span','',title)); return el; }
+    function renderSummary() {
+      const all = result.sections.flatMap(section => section.rows);
+      $('summary').replaceChildren(
+        metric('XP neste PC', result.xp.local.toLocaleString('pt-BR')),
+        metric('XP na conta', result.xp.online.toLocaleString('pt-BR')),
+        metric('Registros só no PC', all.filter(row => row.status === 'Só no PC').length),
+        metric('Registros diferentes', all.filter(row => row.status === 'Diferente').length)
+      );
+      const notes=[result.sameCore && result.sameFitness
+        ? 'Tentativa e PC têm o mesmo conteúdo de jornada. Metadados do arquivo podem ser diferentes.'
+        : 'A tentativa pendente difere do PC em pelo menos uma parte. Confira cada registro antes de usar qualquer uma.'];
+      if(!result.sameUserId) notes.push('O ID do perfil da jornada difere entre PC e conta; esta associação precisa ser verificada antes da migração.');
+      if(!result.sameFitnessAccountId) notes.push('O perfil de Treinos difere entre PC e conta.');
+      if(!result.sameOrigin||!result.sameVersion) notes.push('Origem ou versão do app difere entre os arquivos.');
+      status(notes.join(' '));
+    }
+    function renderIndex() {
+      const index = $('sectionIndex'); index.replaceChildren();
+      for (const section of result.sections) {
+        const button=node('button','',section.name);
+        button.type='button'; button.setAttribute('aria-current',String(active===section.name));
+        button.append(node('small','',section.counts.local+' PC · '+section.counts.pending+' tentativa · '+section.counts.online+' conta'));
+        button.addEventListener('click',()=>{ active=section.name; renderIndex(); renderPanel(); });
+        index.append(button);
+      }
+    }
+    function jsonColumn(title, row) {
+      const box=node('div','json'); box.append(node('h3','',title));
+      box.append(node('pre','',row ? JSON.stringify(row.value,null,2) : 'Não existe nesta cópia.'));
+      return box;
+    }
+    function renderPanel() {
+      const section=result.sections.find(item=>item.name===active), panel=$('panel'); panel.replaceChildren();
+      if (!section) return;
+      panel.append(node('h2','',section.name),node('p','sub',section.counts.local+' no PC · '+section.counts.pending+' na tentativa · '+section.counts.online+' na conta'));
+      const query=$('search').value.trim().toLocaleLowerCase('pt-BR'), filter=$('filter').value;
+      const rows=section.rows.filter(item=>(filter==='all'||(filter==='selected'?selected.has(item.key):item.status===filter))
+        && (!query||[item.here?.label,item.remote?.label,item.here?.identity,item.remote?.identity].some(value=>String(value||'').toLocaleLowerCase('pt-BR').includes(query))));
+      if (!rows.length) { panel.append(node('p','empty',section.rows.length ? 'Nenhum registro corresponde ao filtro.' : 'Não há registros nesta entidade.')); return; }
+      for (const item of rows) {
+        const row=node('article','row'), head=node('div','rowhead');
+        const check=node('input'); check.type='checkbox'; check.checked=selected.has(item.key);
+        check.setAttribute('aria-label','Marcar para revisar exclusão: '+(item.here?.label||item.remote?.label));
+        check.addEventListener('change',()=>{
+          if(check.checked){ const source=item.here||item.remote; selected.set(item.key,{...source,status:item.status}); }
+          else selected.delete(item.key);
+          showChoiceCount(); if($('filter').value==='selected') renderPanel();
+        });
+        const title=node('div','rowtitle'); title.append(node('strong','',item.here?.label||item.remote?.label||'Registro'));
+        title.append(node('small','',(item.here||item.remote).identity+' · '+(item.here||item.remote).path));
+        const badge=node('span','badge '+(item.status==='Só no PC'?'only':item.status==='Diferente'?'diff':''),item.status);
+        head.append(check,title,badge); row.append(head);
+        const hint=[];
+        if(item.pendingStatus!=='Igual ao PC') hint.push('Tentativa: '+item.pendingStatus);
+        if(item.here?.ambiguous||item.remote?.ambiguous) hint.push('Identidade por posição ou ID repetido; requer revisão manual.');
+        if(section.name==='Jornada / Perfil e XP') hint.push('Pode afetar identidade ou saldo de XP; confira os recibos antes de alterar.');
+        if(['Histórico de execução','Registro de pontos de treino','Histórico de treino','Sessões de treino'].some(name=>section.name.includes(name))) hint.push('Pode comprovar XP ou execução; confira vínculos antes de excluir.');
+        if(hint.length) row.append(node('p','hint',hint.join(' ')));
+        const details=node('details'); details.append(node('summary','','Ver dados completos e campos do arquivo'));
+        const columns=node('div','columns'); columns.append(jsonColumn('Neste PC',item.here),jsonColumn('Na conta (arquivo do Supabase)',item.remote));
+        details.append(columns);
+        if(item.attempt && item.pendingStatus!=='Igual ao PC') details.append(jsonColumn('Na tentativa pendente',item.attempt));
+        row.append(details); panel.append(row);
+      }
+    }
+    $('compareButton').addEventListener('click',async()=>{
+      $('compareButton').disabled=true; $('results').hidden=true; selected.clear(); showChoiceCount(); status('Lendo e verificando a integridade dos três arquivos…');
+      try {
+        const local=await read('localFile','versão deste PC');
+        const pending=await read('pendingFile','tentativa pendente');
+        const online=await read('onlineFile','versão da conta');
+        files={local,pending,online}; result=ArchiveReview.compare(local,pending,online);
+        active=result.sections.find(section=>section.counts.local||section.counts.online)?.name||result.sections[0]?.name;
+        renderSummary(); renderIndex(); renderPanel(); $('results').hidden=false;
+      } catch(error) { files=null; result=null; status(error.message||'Não foi possível comparar os arquivos.'); }
+      finally { $('compareButton').disabled=false; }
+    });
+    $('search').addEventListener('input',renderPanel); $('filter').addEventListener('change',renderPanel);
+    for(const id of ['localFile','pendingFile','onlineFile']) $(id).addEventListener('change',()=>{
+      files=null; result=null; selected.clear(); showChoiceCount(); $('results').hidden=true;
+      $(id.replace('File','Name')).textContent=''; status('Arquivos alterados. Compare novamente para atualizar o resultado.');
+    });
+    $('exportButton').addEventListener('click',()=>{
+      if(!files||!result||!selected.size) return;
+      const contents=JSON.stringify(ArchiveReview.plan(files.local,files.pending,files.online,[...selected.values()]),null,2);
+      const url=URL.createObjectURL(new Blob([contents],{type:'application/json'}));
+      const link=node('a'); link.href=url; link.download='conselho-plano-de-revisao-'+new Date().toISOString().slice(0,10)+'.json'; link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+      status('Plano de revisão baixado. Nenhum registro foi excluído.');
+    });
+  </script>
+</body>
+</html>

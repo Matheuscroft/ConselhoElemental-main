@@ -117,6 +117,18 @@ test('pending journey verifies first; only after a failure does the separate con
  f.requests[1].resolve({receipt,localChanged:false});await flush();assert.equal(f.requests[2].name,'finishAccountTransferLocally');assert.equal(f.requests[2].args[1].bindAccountConfirmed,true);f.memory.set('conselho-elemental-account-binding-v1','connected binding');f.requests[2].resolve(receipt);await flush();f.render();assert.equal(f.handoffs.length,1);assert.equal(f.handoffs[0].bindingRaw,'connected binding');assert.equal(f.handoffs[0].remember,true);f.unmount();
 });
 
+test('a pending attempt with an online snapshot directs comparison instead of offering another write',async()=>{
+ const f=fixture({pending:true,handoff:true,remoteKind:'snapshot'});await flush();f.render();f.fill('email','synthetic@example.invalid');f.fill('password','synthetic test password');await signed(f);
+ assert.equal(f.requests[0].name,'reviewAccountVersions');
+ f.requests[0].resolve({localArchive:'local archive',remoteArchive:'online archive',pendingArchive:'local archive',revision:'22222222-2222-4222-8222-222222222222',localSummary:{tasks:1,habits:1,sessions:0},remoteSummary:{createdAt:'2026-10-29T12:00:00Z',tasks:1,habits:1,sessions:0},comparison:null});
+ await flush();f.render();
+ assert.match(f.content(),/conta já contém uma jornada salva/);
+ assert.equal(f.nodes().some(n=>n.type==='button'&&text(n.props.children)==='Gravar de novo'),false);
+ f.click('Conferir versões da conta e deste aparelho');
+ assert.match(f.content(),/Listar nomes sem alterar dados/);
+ f.unmount();
+});
+
 test('wrong identity, failed copy and late responses after storage changes or unmount never show a successful transfer',async()=>{
  const f=fixture({pending:true});await flush();f.render();f.auth('different-user');f.fill('email','synthetic@example.invalid');f.fill('password','synthetic test password');await signed(f);assert.match(f.content(),/mesma conta/);assert.equal(f.requests.length,0);f.unmount();
  const invalid=fixture();await flush();invalid.render();invalid.wrongCopy();invalid.file();await flush();invalid.render();assert.match(invalid.content(),/Cópia diferente/);assert.equal(invalid.constructions,0);invalid.unmount();
