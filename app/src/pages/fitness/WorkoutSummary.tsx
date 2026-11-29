@@ -130,10 +130,10 @@ export const WorkoutSummary: React.FC = () => {
       catch (error) { if (!(error instanceof DOMException && error.name === 'AbortError')) toast.error('Não foi possível compartilhar o resumo'); }
     };
     return <WorkoutSummaryView celebracao={{ xp: xp ?? null, fresca: foiAgora(nativeSession.completedAt), formatarXp: formatEarthXp }} name={nativeSession.nameSnapshot} icon={Icon} timeRange={timeRange} metrics={nativeMetrics} onBack={() => navigate('/treinos/historico')} onShare={() => void share()} onSave={() => navigate('/treinos/historico')}>
-      <FitnessCard radius="lg" className="overflow-hidden border border-fitness-green/25 bg-gradient-to-br from-fitness-green/15 via-fitness-surface to-fitness-surface p-6">
-        <p className="text-sm font-medium text-fitness-muted">Recompensa conquistada</p>
+      <FitnessCard radius="lg" data-element="terra" className="treino-recompensa overflow-hidden p-6">
+        <p className="treino-recompensa-rotulo">Recompensa conquistada</p>
         <RewardSummary xp={xp ?? null} elements={xp == null ? [] : [{ element: "terra", amount: xp }]} />
-        <p className="mt-1 text-sm text-fitness-muted">Terra · registrada ao concluir</p>
+        <p className="treino-recompensa-nota">Terra · registrada ao concluir</p>
         {coreLog?.ruleVersion?.startsWith('core-native-workout-block-') && <p className="mt-4 text-sm text-fitness-text-soft">{completedSets.length} blocos concluídos · {formatLongClock(coreLog.actualTimeMinutes * 60)} ativos · esforço ponderado {coreLog.actualEffortLevel}/5</p>}
       </FitnessCard>
       <ProgressaoRecordes eventos={eventosDeRecorde} fresca={foiAgora(nativeSession.completedAt)} />
@@ -211,15 +211,15 @@ export const WorkoutSummary: React.FC = () => {
       onSave={handleSave}
     >
       <ActivitySessionMetrics session={session} />
-      <FitnessCard radius="lg" className="border border-fitness-green/25 bg-fitness-green/10 p-5">
-        <p className="text-sm font-medium text-fitness-muted">Recompensa registrada</p>
+      <FitnessCard radius="lg" data-element="terra" className="treino-recompensa p-5">
+        <p className="treino-recompensa-rotulo">Recompensa registrada</p>
         <RewardSummary xp={legacyReward ?? null} elements={legacyReward == null ? [] : [{ element: "terra", amount: legacyReward }]} />
-        <p className="mt-1 text-sm text-fitness-muted">Terra · registrada ao concluir</p>
+        <p className="treino-recompensa-nota">Terra · registrada ao concluir</p>
       </FitnessCard>
       <FitnessCard radius="lg" className="flex flex-col items-center p-6 text-center">
-        <h3 className="font-sans text-xl font-semibold text-fitness-text">Como foi este treino?</h3>
+        <h3 className="treino-avalia-titulo">Como foi este treino?</h3>
         <div className="mt-4">
-          <StarRating variant="fitness" value={rating?.stars ?? 0} onRate={(stars) => rateWorkout(session.id, stars)} />
+          <StarRating variant="fitness" size={40} value={rating?.stars ?? 0} onRate={(stars) => rateWorkout(session.id, stars)} />
         </div>
         <p className="mt-3 text-sm text-fitness-muted">
           Média das suas sessões: {averageRating > 0 ? averageRating.toFixed(1) : 'ainda não avaliado'}

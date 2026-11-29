@@ -55,7 +55,7 @@ export function NativeSessionDetails({ session, history, stars, onRate }: {
   return <>
     <section className="dg-bloco dg-avalia ds-pane" data-element={elemento} data-avaliado={stars ? '' : undefined} style={ordem(0)} aria-labelledby="dg-avalia-titulo">
       <h3 id="dg-avalia-titulo" className="dg-bloco-titulo">Como foi este treino?</h3>
-      <div className="dg-estrelas"><StarRating variant="fitness" value={stars} onRate={onRate} /></div>
+      <div className="dg-estrelas"><StarRating variant="fitness" size={40} value={stars} onRate={onRate} /></div>
       <p className="dg-nota" role="status">{stars ? `${APOIO_ESTRELAS[stars]} · ${stars} de 5, salva.` : 'Toque nas estrelas: sua nota ajuda a calibrar os próximos treinos.'}</p>
     </section>
     <section className="dg-bloco dg-realizou ds-pane" data-element={elemento} style={ordem(1)} aria-labelledby="dg-realizou-titulo">
