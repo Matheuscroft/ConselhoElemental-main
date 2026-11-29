@@ -39,7 +39,7 @@ export const CAPAS = {
   // Subabas de Treinos e telas do tempo: a mesma arte da aba mãe, com outro foco e paleta própria.
   treinos_historico: capa('diario', 'rgb(43 40 40)', '50% 6%'),
   treinos_corpo: capa('treinos', 'rgb(73 69 50)', '50% 40%'),
-  treinos_saude: capa('pilares', 'rgb(36 40 51)', '50% 50%', true),
+  treinos_saude: { ...capa('pilares', 'rgb(16 40 48)', '50% 50%'), quadro: '/capas/saude-quadro.webp' },
   treinos_modalidade: capa('treinos', 'rgb(73 69 50)', '50% 30%'),
   temporal_semana: capa('ciclos', 'rgb(22 30 42)', '50% 30%'),
   temporal_mes: capa('ciclos', 'rgb(22 30 42)', '50% 60%'),
