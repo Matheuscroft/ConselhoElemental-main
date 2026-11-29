@@ -57,6 +57,18 @@ test('as quatro inscrições, os portais e Som e vibração existem; nada de "·
   assert.equal(html.includes('Há pouco'), false, 'sem recentes, sem "Há pouco"');
 });
 
+test('o índice fica quieto: sem leitor, sem contagens fora da busca, sem chevron, portais fixos em latão', () => {
+  assert.equal(html.includes('hub-leitor'), false);
+  assert.equal(html.includes('ins-contagem'), false);
+  assert.equal(html.includes('ins-chevron'), false);
+  const portais = html.slice(html.indexOf('hub-portais'), html.indexOf('id="mais-inscricao-fogo"'));
+  assert.equal(/data-element=/.test(portais), false, 'portais sem tinta de elemento');
+  assert.equal((portais.match(/hub-portal-selo/g) ?? []).length, 4);
+  const css = readFileSync(resolve(root, 'src/components/mais/hub-uau.css'), 'utf8');
+  assert.equal(/cubic-bezier\(/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), false, 'curva pelo token');
+  assert.ok(/--luz-foco:\s*30% 20%/.test(css) && css.includes('var(--mat-vela)'));
+});
+
 test('a ordem do DOM é a ordem de foco: fechar, rosa, busca, portais, inscrições, som', () => {
   assert.equal(/tabindex="[1-9]/.test(html), false, 'nenhum tabindex positivo');
   const marcas = ['aria-label="Fechar"', 'rosa-botoes', 'type="search"', 'hub-portais', 'id="mais-inscricao-fogo"', 'id="mais-inscricao-terra"', 'Som e vibração'];
@@ -77,7 +89,6 @@ test('o CSS do hub: sem filtro de fundo, sem ms nem font-size literal, raios 12/
   const fora = css.slice(0, css.indexOf('@media (prefers-reduced-motion: reduce)'));
   assert.ok(/animation:\s*hub-sobe/.test(fora));
   assert.ok(/\.hub-portal, \.hub-inscricoes \.ins-cabeca \{ animation: none/.test(reduzido));
-  assert.ok(/\.hub-rosa-linha \{ transition: none/.test(reduzido));
   assert.ok(/\.hub-fechar \{ transition: none/.test(reduzido));
-  for (const el of ['fogo', 'agua', 'ar', 'terra']) assert.ok(reduzido.includes(`[data-element="${el}"][data-tocado] .hub-portal-sigilo { animation: none`), el);
+  for (const el of ['fogo', 'agua', 'ar', 'terra']) assert.ok(reduzido.includes(`.ins[data-assina][data-element="${el}"] .ins-emblema { animation: none`), el);
 });

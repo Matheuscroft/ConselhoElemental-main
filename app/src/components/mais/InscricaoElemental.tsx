@@ -29,6 +29,10 @@ export interface InscricaoElementalProps {
   aoNavegar?: LinhaDeRotaProps['aoNavegar'];
   /** O que a pessoa digitou, para marcar o trecho achado. */
   busca?: string;
+  /** A agulha da Rosa aponta para este capítulo: o emblema fica aceso. */
+  aceso?: boolean;
+  /** A pessoa acabou de tocar a Rosa neste elemento: o emblema faz a assinatura dele, uma vez. */
+  assina?: boolean;
 }
 
 /** Os subportais de texto do Temporal; os caminhos vem de APP_ROUTES pelos ids. */
@@ -52,7 +56,7 @@ function Subportais({ item, abertoAtual, aoNavegar }: { item: ItemDaInscricao; a
   return (
     <div className="ins-rota" data-subs data-adormecida={!algum || undefined} inert={!algum} aria-hidden={!algum || undefined}>
       <div className="ins-corte">
-        <nav className="ins-subs" aria-label="Temporal">
+        <nav className="ins-subs ins-trilho" aria-label="Temporal">
           {SUBPORTAIS.map((sub, indice) => {
             const estado = estados[indice];
             const oculta = !visivel(estado);
@@ -79,17 +83,17 @@ function Subportais({ item, abertoAtual, aoNavegar }: { item: ItemDaInscricao; a
 }
 
 /** Uma inscricao da folha "Todas as páginas": um elemento, seu verbo, e as rotas dele. */
-export function InscricaoElemental({ elemento, verbo, linha, rotas, contagem, abertoAtual = null, aoNavegar, busca }: InscricaoElementalProps) {
+export function InscricaoElemental({ elemento, verbo, linha, rotas, contagem, abertoAtual = null, aoNavegar, busca, aceso = false, assina = false }: InscricaoElementalProps) {
   const idTitulo = `mais-inscricao-${elemento}-titulo`;
   const vazia = !rotas.some((item) => visivel(item.estado) || (item.rota.id === 'temporal' && SUBPORTAIS.some((sub) => visivel(estadoDoSubportal(item, sub.id)))));
   const inicio = rotas.findIndex((item) => visivel(item.estado));
   return (
-    <section id={`mais-inscricao-${elemento}`} className="ins" data-element={elemento} data-vazia={vazia || undefined} aria-labelledby={idTitulo}>
+    <section id={`mais-inscricao-${elemento}`} className="ins" data-element={elemento} data-vazia={vazia || undefined} data-assina={assina || undefined} aria-labelledby={idTitulo}>
       <header className="ins-cabeca">
-        <ArcaneIcon name={elemento} size={20} className="ins-emblema" />
+        <ArcaneIcon name={elemento} size={24} className="ins-emblema" ativo={aceso} />
         <h3 id={idTitulo} className="ins-verbo">{verbo}</h3>
         <p className="ins-linha-texto">{linha}</p>
-        <span className="ins-contagem">{contagem} {contagem === 1 ? 'página' : 'páginas'}</span>
+        {busca !== undefined ? <span className="ins-contagem">{contagem} {contagem === 1 ? 'página' : 'páginas'}</span> : null}
       </header>
       {vazia ? (
         <p className="ins-nenhuma">Nenhuma aqui</p>

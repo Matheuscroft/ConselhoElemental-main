@@ -93,11 +93,12 @@ export function RosaElemental({ ativo, contagens, acesos, compacta = false, redu
           {ORDEM.map((elemento, i) => {
             const [cx, cy] = CENTRO[elemento];
             const forma = FORMA[elemento];
+            const oposto = ORDEM[(ORDEM.indexOf(ativo) + 2) % ORDEM.length] === elemento;
             const apagado = acesos !== undefined && !acesos.includes(elemento);
             return (
               <g key={elemento} transform={`translate(${cx - 7 * ESCALA} ${cy - 7 * ESCALA}) scale(${ESCALA})`}>
                 <g className="rosa-entrada" style={{ ['--i' as string]: i }}>
-                  <g className="rosa-triangulo" data-element={elemento} data-ativo={elemento === ativo} data-apagado={apagado}>
+                  <g className="rosa-triangulo" data-element={elemento} data-ativo={elemento === ativo} data-oposto={oposto} data-apagado={apagado}>
                     <polygon points={forma.pontos} strokeWidth="1" strokeLinejoin="round" />
                     {forma.barra ? <line x1="4.4" y1="7.6" x2="9.6" y2="7.6" strokeWidth="1" strokeLinecap="round" /> : null}
                   </g>

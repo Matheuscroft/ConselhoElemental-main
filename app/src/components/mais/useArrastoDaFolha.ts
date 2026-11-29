@@ -45,7 +45,7 @@ interface Gesto {
 }
 
 /** Assenta sem ultrapassar: a folha está no pé da tela, e passar do ponto abriria uma fresta embaixo dela. */
-const SOLTA = 'translate var(--ds-duration-settle) cubic-bezier(.16, 1, .3, 1)';
+const SOLTA = 'translate var(--ds-duration-settle) var(--ds-ease)';
 
 /** Estica com resistência: quanto mais o dedo puxa para cima, menos a folha acompanha. */
 const elastico = (dy: number) => ELASTICO_MAX_PX * (1 - Math.exp(-dy / 80));

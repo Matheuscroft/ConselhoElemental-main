@@ -12,7 +12,7 @@ import {
   ELEMENTOS_DA_ROSA, INSCRICOES, PORTAIS, ROTAS_POR_ELEMENTO, ehLatente, ehSubportal, elementoDaRota, elementoDoCaminho,
   conjurar, rotaPorId, type Portal,
 } from './constelacoes';
-import { recentesParaMostrar } from './trilha';
+import { lerRecentes } from './trilha';
 import { RosaElemental } from './RosaElemental';
 import { InscricaoElemental, type ItemDaInscricao } from './InscricaoElemental';
 import { nomeDaRota, type EstadoDaLinha, type LinhaDeRotaProps } from './LinhaDeRota';
@@ -39,44 +39,30 @@ export interface HubMagicoProps {
 const TITULO = 'Todas as páginas';
 const ordenadas = [...APP_ROUTES].sort((a, b) => b.path.length - a.path.length);
 const rotaDoCaminho = (pathname: string) => ordenadas.find((rota) => pathname === rota.path || pathname.startsWith(`${rota.path}/`));
-const plural = (n: number) => `${n} ${n === 1 ? 'página' : 'páginas'}`;
 const pontoFino = () => typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches === true;
 const ehMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
-/** Um dos quatro atalhos: mini-runa com véu do elemento e uma assinatura curta ao toque. */
+/** Um dos quatro atalhos fixos: selo de latão em losango com miolo de pedra; sem tinta de elemento. */
 function PortalDeAtalho({ portal, indice, atual, aoNavegar }: { portal: Portal; indice: number; atual: boolean; aoNavegar: (caminho: string) => void }) {
   const rota = rotaPorId(portal.id);
-  const [tocado, setTocado] = useState(false);
-  const relogio = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(relogio.current), []);
   if (!rota) return null;
-  const tocar = () => {
-    setTocado(false);
-    clearTimeout(relogio.current);
-    relogio.current = setTimeout(() => {
-      setTocado(true);
-      relogio.current = setTimeout(() => setTocado(false), lerDuracao(document.documentElement, '--ds-duration-settle'));
-    }, 0);
-  };
   return (
     <Link
       to={rota.path}
       className="hub-portal"
-      data-element={portal.elemento}
-      data-luz=""
-      data-tocado={tocado || undefined}
       style={{ ['--i' as string]: indice }}
       aria-current={atual ? 'page' : undefined}
-      onPointerDown={tocar}
       onClick={() => aoNavegar(rota.path)}
     >
-      <ArcaneIcon name={ROUTE_ICONS[portal.id] ?? portal.elemento} size={24} className="hub-portal-sigilo" />
+      <span className="hub-portal-selo">
+        <ArcaneIcon name={ROUTE_ICONS[portal.id] ?? portal.elemento} size={24} className="hub-portal-sigilo" />
+      </span>
       <span className="hub-portal-rotulo">{portal.rotulo}</span>
     </Link>
   );
 }
 
-/** A folha "Todas as páginas" como a Rosa dos Quatro: rosa, busca, atalhos, quatro inscrições e as preferências de som. */
+/** A folha "Todas as páginas" como índice de um grimório: rosa, busca, quatro portais fixos, quatro capítulos e as preferências de som. */
 export function HubMagico({ pathname, onNavegar, onFechar, conteudoRef, titleRef }: HubMagicoProps) {
   const navigate = useNavigate();
   const reduzido = useMotionPreference();
@@ -97,7 +83,11 @@ export function HubMagico({ pathname, onNavegar, onFechar, conteudoRef, titleRef
   const [query, setQuery] = useState('');
   const [somAberto, setSomAberto] = useState(false);
   // Lidos uma vez ao abrir: a lista não se mexe sob o dedo.
-  const [recentes] = useState(() => recentesParaMostrar(idAtual ?? undefined));
+  // "Há pouco": até 3 páginas, sem a atual e sem repetir os portais fixos.
+  const [recentes] = useState(() => lerRecentes().filter((id) => id !== idAtual && !PORTAIS.some((portal) => portal.id === id)).slice(0, 3));
+  const [assina, setAssina] = useState<ElementId | null>(null);
+  const relogioAssina = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(relogioAssina.current), []);
   const [mac] = useState(ehMac);
 
   const buscando = query.trim().length > 0;
@@ -111,8 +101,19 @@ export function HubMagico({ pathname, onNavegar, onFechar, conteudoRef, titleRef
 
   const espiao = useEspiaoDeElemento({ raiz: corpoRef, ativo: !buscando, aoMudar: setAtivo });
 
+  // A assinatura do elemento no emblema do capítulo de destino: uma vez por toque (reinicia se tocar de novo).
+  const assinar = (elemento: ElementId) => {
+    setAssina(null);
+    clearTimeout(relogioAssina.current);
+    relogioAssina.current = setTimeout(() => {
+      setAssina(elemento);
+      relogioAssina.current = setTimeout(() => setAssina(null), lerDuracao(document.documentElement, '--ds-duration-settle'));
+    }, 0);
+  };
+
   const escolher = (elemento: ElementId) => {
     setAtivo(elemento);
+    assinar(elemento);
     espiao.rolarPara(elemento, reduzido);
     void ativarSom().then(() => tocarToque());
   };
@@ -216,18 +217,22 @@ export function HubMagico({ pathname, onNavegar, onFechar, conteudoRef, titleRef
   const total = conj.acesas.length;
   const respostas = semResposta ? 'Nenhuma página responde' : `${total} ${total === 1 ? 'página responde' : 'páginas respondem'}`;
   const textoBusca = query.trim();
-  const mostraPouco = !buscando && recentes.length >= 2;
+  const mostraPouco = !buscando && recentes.length >= 1;
 
   return (
     <div className="hub" ref={raizRef} data-buscando={buscando || undefined} data-entrada={entrada} style={luzDaSemana}>
       <div className="hub-luz" aria-hidden="true" />
       <div className="hub-alca" aria-hidden="true" {...arrasto.alca}><span /></div>
 
-      <div className="hub-rosa-linha" {...arrasto.rosa}>
+      <div className="hub-topo" {...arrasto.rosa}>
+        <h2 ref={tituloRef} tabIndex={-1} className="hub-titulo">{TITULO}</h2>
         <button type="button" className="hub-fechar" aria-label="Fechar" onClick={onFechar}>
           <ArcaneIcon name="fechar" size={20} />
         </button>
-        <div className="hub-rosa">
+      </div>
+
+      <div className="hub-cabeca">
+        <div className="hub-rosa" {...arrasto.rosa}>
           <RosaElemental
             ativo={agulha}
             contagens={conj.contagemPorElemento}
@@ -237,40 +242,32 @@ export function HubMagico({ pathname, onNavegar, onFechar, conteudoRef, titleRef
             onEscolher={escolher}
           />
         </div>
-        <div className="hub-titulos">
-          <h2 ref={tituloRef} tabIndex={-1} className="hub-titulo">{TITULO}</h2>
-          <div className="hub-leitor" data-element={agulha}>
-            <ArcaneIcon name={agulha} size={16} className="hub-leitor-sigilo" />
-            <span className="hub-leitor-verbo">{INSCRICOES[agulha].verbo}</span>
-            <span className="hub-leitor-linha">{buscando ? respostas : INSCRICOES[agulha].linha}</span>
-            {buscando ? null : <span className="hub-leitor-conta">{plural(conj.contagemPorElemento[agulha])}</span>}
+        <div className="hub-busca-col">
+          <div className="ds-campo hub-busca" data-tipo="busca">
+            <ArcaneIcon name="buscar" size={18} />
+            <label htmlFor={idCampo} className="sr-only">Buscar uma página</label>
+            <input
+              ref={campoRef}
+              id={idCampo}
+              type="search"
+              value={query}
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              enterKeyHint="go"
+              placeholder="Buscar uma página…"
+              onChange={(evento) => mudarBusca(evento.target.value)}
+              onKeyDown={aoTeclarNoCampo}
+            />
+            {query ? (
+              <button type="button" className="hub-limpar" aria-label="Limpar a busca" onClick={limpar}>
+                <ArcaneIcon name="fechar" size={16} />
+              </button>
+            ) : null}
           </div>
+          <p className="ds-nota hub-status" role="status">{buscando ? respostas : ''}</p>
         </div>
       </div>
-
-      <div className="ds-campo hub-busca" data-tipo="busca">
-        <ArcaneIcon name="buscar" size={18} />
-        <label htmlFor={idCampo} className="sr-only">Buscar uma página</label>
-        <input
-          ref={campoRef}
-          id={idCampo}
-          type="search"
-          value={query}
-          autoComplete="off"
-          autoCapitalize="none"
-          spellCheck={false}
-          enterKeyHint="go"
-          placeholder="Buscar uma página…"
-          onChange={(evento) => mudarBusca(evento.target.value)}
-          onKeyDown={aoTeclarNoCampo}
-        />
-        {query ? (
-          <button type="button" className="hub-limpar" aria-label="Limpar a busca" onClick={limpar}>
-            <ArcaneIcon name="fechar" size={16} />
-          </button>
-        ) : null}
-      </div>
-      <p className="ds-nota hub-status" role="status">{buscando ? respostas : ''}</p>
 
       <div
         className="hub-corpo"
@@ -301,10 +298,7 @@ export function HubMagico({ pathname, onNavegar, onFechar, conteudoRef, titleRef
                 if (!rota) return null;
                 return (
                   <li key={id}>
-                    <Link to={rota.path} className="hub-pouco-link ds-pane" data-luz="" data-element={elementoDaRota(id)} onClick={() => onNavegar?.(rota.path)}>
-                      <ArcaneIcon name={ROUTE_ICONS[id] ?? 'santuario'} size={18} />
-                      <span>{nomeDaRota(rota)}</span>
-                    </Link>
+                    <Link to={rota.path} className="hub-pouco-link" onClick={() => onNavegar?.(rota.path)}>{nomeDaRota(rota)}</Link>
                   </li>
                 );
               })}
@@ -338,6 +332,8 @@ export function HubMagico({ pathname, onNavegar, onFechar, conteudoRef, titleRef
               linha={INSCRICOES[elemento].linha}
               rotas={itens}
               contagem={conj.contagemPorElemento[elemento]}
+              aceso={elemento === agulha}
+              assina={assina === elemento}
               abertoAtual={idAtual}
               aoNavegar={aoNavegar}
               busca={buscando ? textoBusca : undefined}

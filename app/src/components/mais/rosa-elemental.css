@@ -20,6 +20,9 @@
 .rosa-triangulo polygon { fill: none; stroke: var(--elem-acento); transition: fill var(--ds-duration-feedback) var(--ds-ease); }
 .rosa-triangulo line { stroke: var(--elem-acento); }
 .rosa-triangulo[data-ativo="true"] polygon { fill: color-mix(in srgb, var(--elem-acento) 32%, transparent); }
+.rosa-triangulo { opacity: .6; }
+.rosa-triangulo[data-ativo="true"] { opacity: 1; }
+.rosa-triangulo[data-oposto="true"] { opacity: .4; }
 .rosa-triangulo[data-apagado="true"] { opacity: .25; }
 
 .rosa-entrada {

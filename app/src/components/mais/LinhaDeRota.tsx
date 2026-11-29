@@ -94,10 +94,7 @@ export function LinhaDeRota({ rota, elemento, estado = 'normal', atual = false, 
             {atual ? (
               <span className="ins-aqui">Você está aqui</span>
             ) : (
-              <>
-                {primeira ? <kbd className="ins-enter">Enter</kbd> : null}
-                <ArcaneIcon name="chevron" size={16} className="ins-chevron" />
-              </>
+              primeira ? <kbd className="ins-enter">Enter</kbd> : null
             )}
           </span>
         </Link>
