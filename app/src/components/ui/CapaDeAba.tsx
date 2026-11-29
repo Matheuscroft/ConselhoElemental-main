@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import { CAPAS, type CapaChave } from '@/lib/design/capas';
+import { CAPAS, type Capa, type CapaChave } from '@/lib/design/capas';
 import { useMotionPreference } from '@/components/motion/useMotionPreference';
 import './capa-de-aba.css';
 
@@ -22,7 +22,7 @@ export interface CapaDeAbaProps {
  * A arte é decorativa (alt vazio): o nome e o subtítulo estão no texto.
  */
 export function CapaDeAba({ capa, titulo, subtitulo, acao, variante = 'foto' }: CapaDeAbaProps) {
-  const { src, foco, tom } = CAPAS[capa];
+  const { src, foco, tom, quadro } = CAPAS[capa] as Capa;
   const raiz = useRef<HTMLElement>(null);
   const reduzido = useMotionPreference();
 
@@ -60,7 +60,7 @@ export function CapaDeAba({ capa, titulo, subtitulo, acao, variante = 'foto' }: 
           {subtitulo && <p className="capa-subtitulo">{subtitulo}</p>}
         </div>
         <div className="capa-quadro" aria-hidden="true">
-          <img className="capa-quadro-img" src={src} alt="" width={1170} height={1755} decoding="async" draggable={false} />
+          <img className="capa-quadro-img" src={quadro ?? src} alt="" width={1170} height={quadro ? 1170 : 1755} decoding="async" draggable={false} />
         </div>
         {acao && <div className="capa-acao">{acao}</div>}
       </header>

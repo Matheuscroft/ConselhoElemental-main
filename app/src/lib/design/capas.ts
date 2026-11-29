@@ -9,19 +9,26 @@ export interface Capa {
   readonly src: string;
   readonly foco: string;
   readonly tom: string;
+  /** Versão quadrada 1:1 para a variante 'difusa' (opcional; sem ela usa `src`). */
+  readonly quadro?: string;
 }
 
-const capa = (arquivo: string, tom: string, foco = '50% 38%'): Capa => ({ src: `/capas/${arquivo}.webp`, foco, tom });
+const capa = (arquivo: string, tom: string, foco = '50% 38%', quadro = false): Capa => ({
+  src: `/capas/${arquivo}.webp`,
+  foco,
+  tom,
+  ...(quadro ? { quadro: `/capas/${arquivo}-quadro.webp` } : {}),
+});
 
 export const CAPAS = {
-  santuario: capa('santuario', 'rgb(38 41 49)'),
+  santuario: capa('santuario', 'rgb(38 41 49)', '50% 38%', true),
   rituais: capa('rituais', 'rgb(46 41 40)'),
   ciclos: capa('ciclos', 'rgb(22 30 42)'),
-  pilares: capa('pilares', 'rgb(36 40 51)'),
+  pilares: capa('pilares', 'rgb(36 40 51)', '50% 38%', true),
   grimorio: capa('grimorio', 'rgb(39 36 46)'),
   trilhas: capa('trilhas', 'rgb(74 58 47)'),
   grandes_obras: capa('grandes_obras', 'rgb(56 54 58)'),
-  lua: capa('lua', 'rgb(64 71 87)'),
+  lua: capa('lua', 'rgb(64 71 87)', '50% 38%', true),
   treinos: capa('treinos', 'rgb(73 69 50)'),
   dominios: capa('dominios', 'rgb(35 38 39)'),
   forja: capa('forja', 'rgb(49 37 33)'),

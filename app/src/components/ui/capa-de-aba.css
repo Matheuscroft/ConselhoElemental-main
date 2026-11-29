@@ -210,7 +210,7 @@
 .capa-difusa { z-index: 3; }
 
 /* Tratamento da arte do cartão difuso: mais nitidez, cor e luz única vinda do alto à esquerda. */
-.capa-difusa .capa-quadro-img { filter: saturate(1.3) contrast(1.1) brightness(1.12); }
+.capa-difusa .capa-quadro-img { filter: saturate(1.12) contrast(1.06) brightness(1.04); }
 .capa-difusa .capa-quadro::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   background:
