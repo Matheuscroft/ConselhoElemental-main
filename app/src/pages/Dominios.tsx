@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Plus, Search, X } from 'lucide-react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { DomainSectionJump } from '@/components/domains/DomainNavigation';
@@ -7,7 +7,8 @@ import { focusDomainSection } from '@/components/domains/navigation';
 import { AppLayout } from '@/components/layout';
 import { DISCOVERY_NAVIGATION_OPTIONS } from '@/components/layout/discovery-scroll';
 import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
-import { DomainElementPicker, DomainEmpty } from '@/components/domains/DomainPresentation';
+import { ElementStackSlider } from '@/components/cycles/ElementStackSlider';
+import { DomainEmpty } from '@/components/domains/DomainPresentation';
 import { useAppStore } from '@/stores/appStore';
 import { AREAS, ELEMENTS, type ElementId } from '@/constants';
 import { Button } from '@/components/ui/button';
@@ -139,8 +140,8 @@ function DomainsWorkspace() {
     <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}><DialogContent onCloseAutoFocus={event => { event.preventDefault(); createButtonRef.current?.focus(); }} className="elemental-system domain-dialog" aria-labelledby="domain-create-title" aria-describedby="domain-create-description"><DialogHeader><DialogTitle id="domain-create-title">Uma nova área para sua vida</DialogTitle><DialogDescription id="domain-create-description">Dê um nome e escolha o elemento. Sua nova área será vinculada automaticamente.</DialogDescription></DialogHeader>
       <form className="domain-form" onSubmit={event => { event.preventDefault(); handleCreateArea(); }}>
         <label htmlFor="domain-name">Nome da área</label><Input id="domain-name" placeholder="Ex.: Estudo profundo" value={newAreaName} onChange={event => { setNewAreaName(event.target.value); if (formError) setFormError(''); }} autoFocus aria-invalid={!!formError} aria-describedby={formError ? 'domain-form-error' : undefined} />
-        <DomainElementPicker value={newAreaElement} onChange={value => { setNewAreaElement(value); if (formError) setFormError(''); }} />
-        <div className="domain-form-preview"><ArcaneIcon name={newAreaElement} size={28} /><div><small>Prévia da área</small><strong>{newAreaName.trim() || 'Nome da sua área'}</strong><span>{ELEMENTS[newAreaElement].name}</span></div></div>
+        <fieldset className="domain-element-field"><legend>Elemento da área</legend><ElementStackSlider rotulo="Elemento da área" elemento={newAreaElement} onElemento={value => { if (value) { setNewAreaElement(value); if (formError) setFormError(''); } }} semConfirmar permitirLimpar={false} /></fieldset>
+        <div className="domain-form-preview" style={{ '--preview-cor': `var(--element-${newAreaElement})` } as CSSProperties}><span className="domain-form-preview-rune"><ArcaneIcon name={newAreaElement} size={28} /></span><div><small>Prévia da área</small><strong>{newAreaName.trim() || 'Nome da sua área'}</strong><span>{ELEMENTS[newAreaElement].name}</span></div></div>
         {formError && <p id="domain-form-error" role="alert" className="domain-error">{formError}</p>}
         <div className="domain-form-actions"><Button type="button" className="elemental-action elemental-action-secondary" onClick={() => setShowCreateModal(false)}>Cancelar</Button><Button type="submit" className="elemental-action">Criar área</Button></div>
       </form>

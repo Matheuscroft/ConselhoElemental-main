@@ -46,9 +46,11 @@ export interface ElementStackSliderProps {
   elementos?: readonly ElementId[];
   /** Shows the "Sem elemento" link while something is chosen. Default true. */
   permitirLimpar?: boolean;
+  /** Accessible name of the group. Default "Elemento do ciclo". */
+  rotulo?: string;
 }
 
-export function ElementStackSlider({ elemento, onElemento, semConfirmar = false, onAtivoChange, elementos, permitirLimpar = true }: ElementStackSliderProps) {
+export function ElementStackSlider({ elemento, onElemento, semConfirmar = false, onAtivoChange, elementos, permitirLimpar = true, rotulo = 'Elemento do ciclo' }: ElementStackSliderProps) {
   const chave = elementos?.join(',') ?? '';
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `chave` is the stable identity of `elementos`
   const ORDEM = useMemo(() => (elementos && elementos.length > 0 ? ORDEM_PADRAO.filter((id) => elementos.includes(id)) : ORDEM_PADRAO), [chave]);
@@ -107,7 +109,7 @@ export function ElementStackSlider({ elemento, onElemento, semConfirmar = false,
   const estilo = { '--es-cor': cor.cor, '--es-tinta': cor.tinta, '--es-n': indice } as CSSProperties;
 
   return (
-    <div className="es-slider" style={estilo} role="group" aria-roledescription="carrossel" aria-label="Elemento do ciclo" tabIndex={0} onKeyDown={aoTeclar}
+    <div className="es-slider" style={estilo} role="group" aria-roledescription="carrossel" aria-label={rotulo} tabIndex={0} onKeyDown={aoTeclar}
       onPointerDown={aoTocar} onPointerMove={aoMover} onPointerUp={aoSoltar} onPointerCancel={aoSoltar} onPointerLeave={aoSoltar}>
       <div className="es-moldura">
         <div className="es-pilha" aria-hidden="true">
