@@ -133,6 +133,8 @@
   align-items: center;
   gap: 12px 16px;
   block-size: auto;
+  min-block-size: 236px;
+  align-content: center;
   margin: 0 0 16px;
   padding: 20px 16px;
   border-radius: 24px;
@@ -193,7 +195,7 @@
 .capa-difusa[data-capa="pilares"] .capa-mancha:nth-child(4) { inset: auto -10% -40% auto; }
 .capa-difusa .capa-acao > :is(a, button) { inline-size: auto; }
 @media (min-width: 768px) {
-  .capa-difusa { margin: 0 0 20px; padding: 28px 28px; border-radius: 28px; }
+  .capa-difusa { margin: 0 0 20px; padding: 28px 28px; border-radius: 28px; min-block-size: 260px; }
   .capa-difusa .capa-titulo { font-size: var(--ds-text-hero); }
   .capa-quadro { max-inline-size: 280px; justify-self: end; }
 }
