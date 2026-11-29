@@ -151,7 +151,6 @@
 /* Entrada da tela: título e pílula em cascata (240 ms, escalonados). */
 .est-palco[data-inicio] .esc-titulo { animation: esc-reveal var(--ds-duration-reveal) var(--ds-ease) both; }
 .est-palco[data-inicio] .esc-indice { animation: esc-reveal var(--ds-duration-reveal) var(--ds-ease) 80ms both; }
-.est-palco[data-inicio] .esc-anel { animation: esc-reveal var(--ds-duration-reveal) var(--ds-ease) 140ms both; }
 @keyframes esc-reveal { from { opacity: 0; transform: translateY(10px); } }
 
 /* ------------------------------------------------------------ partículas */
@@ -185,22 +184,21 @@
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(180deg, transparent 72%, rgb(var(--el-canvas) / .7) 90%, rgb(var(--el-canvas)) 100%),
+    linear-gradient(180deg, transparent 78%, rgb(var(--el-canvas) / .55) 91%, rgb(var(--el-canvas)) 100%),
     linear-gradient(180deg, rgb(var(--el-canvas) / .45), transparent 14%),
     linear-gradient(90deg, rgb(var(--el-canvas) / .3), transparent 22%, transparent 78%, rgb(var(--el-canvas) / .3));
 }
 /* Faixa suave, na cor da cena, atrás da palavra: garante contraste de 3:1 ou mais sobre as partes claras. */
-.esc-camada[data-tom] .esc-vinheta { background-image: linear-gradient(180deg, transparent 24%, var(--esc-faixa) 38%, var(--esc-faixa) 56%, transparent 72%), linear-gradient(180deg, transparent 72%, rgb(var(--el-canvas) / .7) 90%, rgb(var(--el-canvas)) 100%), linear-gradient(180deg, rgb(var(--el-canvas) / .45), transparent 14%); }
+.esc-camada[data-tom] .esc-vinheta { background-image: linear-gradient(180deg, transparent 24%, var(--esc-faixa) 38%, var(--esc-faixa) 56%, transparent 72%), linear-gradient(180deg, transparent 78%, rgb(var(--el-canvas) / .55) 91%, rgb(var(--el-canvas)) 100%), linear-gradient(180deg, rgb(var(--el-canvas) / .45), transparent 14%); }
 .esc-camada[data-tom="spring"] { --esc-faixa: rgb(40 12 70 / .5); }
 .esc-camada[data-tom="summer"] { --esc-faixa: rgb(70 18 6 / .5); }
 .esc-camada[data-tom="autumn"] { --esc-faixa: rgb(10 14 6 / .3); }
 .esc-camada[data-tom="winter"] { --esc-faixa: rgb(4 22 56 / .62); }
 .esc-vinheta::before { content: ""; position: absolute; inset: 0; background-image: var(--grao-pedra); background-size: 160px; opacity: .5; mix-blend-mode: multiply; }
 
-/* -------------------------------------------------- índice e anel do ano */
-/* A pílula fica no meio vertical, encostada à direita; o anel do ano, no alto. A palavra tem recuo para não ficar sob a pílula. */
+/* ------------------------------------------------------------- índice */
+/* A pílula fica no meio vertical, encostada à direita. A palavra tem recuo para não ficar sob a pílula. */
 .esc-lateral { position: absolute; inset: 0; display: grid; align-content: center; justify-items: end; padding-right: 8px; pointer-events: none; }
-.esc-lateral > .esc-anel { position: absolute; top: 14px; right: 10px; }
 /* Pílula escura quase opaca, sem vidro. O arrasto vertical sobre ela seleciona; fora dela a rolagem da página nunca fica presa. */
 .esc-indice {
   --mini: 46px;
@@ -253,24 +251,10 @@
 .esc-mini-img { object-fit: cover; }
 .esc-mini-svg .esc-l { translate: none; animation: none; }
 
-/* O anel do ano ganha fundo de disco escuro para ler sobre qualquer cena. */
-.esc-anel {
-  box-sizing: content-box;
-  width: 40px;
-  height: 40px;
-  padding: 6px;
-  overflow: visible;
-  border-radius: 50%;
-  background: rgb(40 40 40 / .88);
-  box-shadow: var(--sombra-1);
-}
-.esc-anel-setor { fill: rgb(var(--el-muted) / .22); fill: color-mix(in srgb, var(--cor) 22%, transparent); stroke: var(--mat-latao); stroke-opacity: .5; stroke-width: 3; }
-.esc-anel-setor[data-ativo] { fill: color-mix(in srgb, var(--cor) 55%, transparent); stroke-opacity: 1; }
-.esc-anel-ponteiro { stroke: rgb(var(--el-gold)); stroke-width: 7; stroke-linecap: round; }
-.esc-anel-ponto { fill: rgb(var(--el-gold)); stroke: rgb(var(--el-canvas)); stroke-width: 4; }
-
 /* ------------------------------------------------- página de leitura */
-.esc-leitura { display: grid; min-width: 0; padding: 24px var(--esc-sangria) 0; }
+.esc-leitura { position: relative; display: grid; min-width: 0; padding: 32px var(--esc-sangria) 0; }
+/* O fim do palco é a cor da tela; a leitura nasce dela e clareia aos poucos, sem degrau. */
+.esc-leitura::before { content: ""; position: absolute; inset: 0 0 auto; block-size: 72px; pointer-events: none; background: linear-gradient(180deg, rgb(var(--el-canvas)), rgb(var(--el-canvas) / .6) 40%, rgb(var(--el-canvas) / 0)); }
 .est-texto { grid-area: 1 / 1; display: grid; gap: 12px; align-content: start; min-width: 0; }
 .est-texto[data-fase="entra"] { animation: esc-aparece var(--ds-duration-settle) var(--ds-ease) both; }
 .est-texto[data-fase="sai"] { animation: esc-some var(--ds-duration-reveal) var(--ds-ease) both; pointer-events: none; }

@@ -8,13 +8,12 @@
  */
 
 /* ------------------------------------------------ pílula de navegação */
-/* O cabeçalho some em altura: a cena começa logo sob a HUD e a pílula flutua no topo dela. */
+/* O cabeçalho some em altura: a cena começa logo sob a HUD e a pílula flutua no topo dela, quase na largura inteira. */
 .temporal-seasons .temporal-header-pilula { position: relative; z-index: 6; block-size: 0; margin: 0; padding: 0; border: 0; }
 .temporal-pilula {
   position: absolute;
   inset-block-start: 8px;
-  inset-inline-start: 0;
-  max-inline-size: calc(100% - 56px);
+  inset-inline: 0;
   box-sizing: border-box;
   border: 1px solid var(--mat-latao);
   border-radius: 999px;
@@ -22,27 +21,25 @@
   box-shadow: var(--sombra-2);
   overflow: hidden;
 }
+/* Cabe inteira: os itens dividem a sobra e o vão entre os textos fica em ~12 px. Só abaixo de 360 px vira rolagem. */
 .temporal-pilula-rolo {
   display: flex;
   align-items: center;
-  gap: 2px;
   padding: 3px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 14px), transparent);
-  mask-image: linear-gradient(90deg, #000 calc(100% - 14px), transparent);
 }
 .temporal-pilula-rolo::-webkit-scrollbar { display: none; }
 .temporal-pilula-rolo > a {
   position: relative;
-  flex: none;
+  flex: 1 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-block-size: 44px;
-  min-inline-size: 44px;
-  padding-inline: 9px;
+  min-inline-size: 36px;
+  padding-inline: 6px;
   border-radius: 999px;
   color: rgb(var(--el-muted));
   font-size: var(--ds-text-micro);
@@ -57,6 +54,13 @@
 .temporal-pilula-rolo > a[aria-current="page"]::after { content: ""; position: absolute; inset-inline-start: 50%; inset-block-end: 4px; inline-size: 5px; block-size: 5px; background: var(--mat-latao-grad); transform: translateX(-50%) rotate(45deg); }
 .temporal-pilula-rolo > a:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: -2px; }
 .temporal-pilula-fio { flex: none; inline-size: 1px; block-size: 20px; margin-inline: 4px; background: var(--mat-latao); opacity: .4; }
+/* Largura muito estreita: rola de lado, com a aba atual ao centro e as duas bordas esmaecidas (nunca um corte seco). */
+@media (max-width: 359.98px) {
+  .temporal-pilula-rolo {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+  }
+}
 
 /* Texto em latão claro: o latão do metal (#867150) é escuro demais para ler como texto. */
 .la-data, .ec-datas, .est-datas { color: color-mix(in srgb, var(--mat-latao) 55%, #f0dca8); }
@@ -125,7 +129,7 @@ button.la-seg:focus-visible { outline: 3px solid rgb(var(--el-gold)); outline-of
 .la-barra { display: block; block-size: 10px; border-radius: 3px; background: var(--la-tinta); box-shadow: inset 0 1px 0 rgb(255 255 255 / .25), var(--sombra-1); opacity: .55; }
 .la-item[data-atual] .la-barra { opacity: 1; }
 .la-nome { font-size: var(--ds-text-small); font-weight: 500; line-height: 1.2; color: rgb(var(--el-text)); overflow-wrap: anywhere; }
-.la-data { font-family: var(--ds-font-heading); font-size: var(--ds-text-small); letter-spacing: .04em; font-variant-numeric: lining-nums tabular-nums; color: var(--mat-latao); }
+.la-data { font-family: var(--ds-font-heading); font-size: var(--ds-text-small); letter-spacing: .04em; font-variant-numeric: lining-nums tabular-nums; color: var(--mat-latao); color: color-mix(in srgb, var(--mat-latao) 55%, #f0dca8); }
 /* O losango de hoje: pousa na barra, não no texto. */
 .la-hoje { position: absolute; inset-block-start: 5px; inline-size: 14px; block-size: 14px; margin-inline-start: -7px; background: var(--mat-latao-grad); border: 1px solid rgb(var(--el-canvas)); box-shadow: var(--sombra-1); transform: translateY(-50%) rotate(45deg); pointer-events: none; }
 .la[data-mini] .la-lista { gap: 3px; }
@@ -162,7 +166,7 @@ button.la-seg:focus-visible { outline: 3px solid rgb(var(--el-gold)); outline-of
 .ec-titulos { display: grid; gap: 4px; min-width: 0; }
 .ec-nome { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.15; letter-spacing: .02em; }
 .ec-sub { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
-.ec-datas { font-family: var(--ds-font-heading); font-size: var(--ds-text-small); letter-spacing: .04em; font-variant-numeric: lining-nums tabular-nums; color: var(--mat-latao); }
+.ec-datas { font-family: var(--ds-font-heading); font-size: var(--ds-text-small); letter-spacing: .04em; font-variant-numeric: lining-nums tabular-nums; color: var(--mat-latao); color: color-mix(in srgb, var(--mat-latao) 55%, #f0dca8); }
 .ec-estado { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 .ec[data-atual] .ec-estado { color: rgb(var(--el-text)); }
 .ec-seta { color: rgb(var(--el-muted)); transition: transform var(--ds-duration-settle) var(--ds-ease); }

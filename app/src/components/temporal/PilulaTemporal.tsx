@@ -16,7 +16,8 @@ export function PilulaTemporal({ abas, ceu }: PilulaTemporalProps) {
   useEffect(() => {
     const no = rolo.current;
     const ativa = no?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (no && ativa) no.scrollLeft = ativa.offsetLeft + ativa.offsetWidth - no.clientWidth + 12;
+    // Só rola quando não cabe (abaixo de ~360 px): a aba atual fica ao centro.
+    if (no && ativa && no.scrollWidth > no.clientWidth) no.scrollLeft = ativa.offsetLeft + ativa.offsetWidth / 2 - no.clientWidth / 2;
   }, []);
   return (
     <nav className="temporal-pilula" aria-label="Navegação temporal e céu">

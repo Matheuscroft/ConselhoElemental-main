@@ -39,27 +39,6 @@ const diasEntre = (de: Date, ate: Date) => Math.round((inicioDoDia(ate).getTime(
 const tomDe = (nome: string): TomDaEstacao => temaDaEstacao(nome).tom;
 const elementoDe = (nome: string): ElementId => ELEMENTO_DA_ESTACAO[tomDe(nome)];
 
-const CENTRO = 120;
-const R_FORA = 112;
-const R_DENTRO = 64;
-const FOLGA = 6;
-
-function ponto(graus: number, raio: number) {
-  const rad = ((graus - 90) * Math.PI) / 180;
-  return [CENTRO + raio * Math.cos(rad), CENTRO + raio * Math.sin(rad)] as const;
-}
-
-/** A quadrant of the ring: an annular sector of 90 degrees centred at `centro` (clockwise from the top). */
-function setor(centro: number) {
-  const a0 = centro - 45 + FOLGA / 2;
-  const a1 = centro + 45 - FOLGA / 2;
-  const [x0, y0] = ponto(a0, R_FORA);
-  const [x1, y1] = ponto(a1, R_FORA);
-  const [x2, y2] = ponto(a1, R_DENTRO);
-  const [x3, y3] = ponto(a0, R_DENTRO);
-  return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${R_FORA} ${R_FORA} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}A${R_DENTRO} ${R_DENTRO} 0 0 0 ${x3.toFixed(1)} ${y3.toFixed(1)}Z`;
-}
-
 const PROFUNDIDADE_ENTRADA = 24;
 
 /** A imagem da cena: nasce transparente sobre o gradiente da própria cena e sobe quando carrega, sem pulo de layout. */
@@ -239,10 +218,6 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
 
   const totalDias = Math.max(1, diasEntre(atual.start, atual.end));
   const dia = Math.min(totalDias, Math.max(1, diasEntre(atual.start, now) + 1));
-  const progresso = dia / totalDias;
-  const anguloHoje = -45 + progresso * 90;
-  const [hx, hy] = ponto(anguloHoje, R_FORA + 6);
-  const [hx2, hy2] = ponto(anguloHoje, R_DENTRO - 8);
   const sul = hemisphere === 'south';
 
   const dados = (posicao: number) => {
@@ -319,19 +294,6 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
           </div>
 
           <div className="esc-lateral">
-            <svg className="esc-anel" viewBox="0 0 240 240" aria-hidden="true" focusable="false">
-              {estacoes.map((estacao, posicao) => (
-                <path
-                  key={estacao.name}
-                  d={setor(posicao * 90)}
-                  className="esc-anel-setor"
-                  data-ativo={posicao === escolhida || undefined}
-                  style={{ '--cor': `var(--element-${elementoDe(estacao.name)})` } as CSSProperties}
-                />
-              ))}
-              <line className="esc-anel-ponteiro" x1={hx2} y1={hy2} x2={hx} y2={hy} />
-              <circle className="esc-anel-ponto" cx={hx} cy={hy} r="9" />
-            </svg>
             <div
               className="esc-indice"
               role="tablist"
