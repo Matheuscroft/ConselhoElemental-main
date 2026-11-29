@@ -68,7 +68,9 @@ export const SIGILOS: Record<string, Sigilo> = {
   // Taijitu limpo: circulo, curva em S e dois pontos cheios; a metade esquerda enche no estado ativo.
   prana: {
     traco: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18Z M12 3a4.5 4.5 0 0 1 0 9 4.5 4.5 0 0 0 0 9 M12 6.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z M12 14.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z',
-    nucleo: 'M12 3a9 9 0 0 0 0 18 4.5 4.5 0 0 1 0-9 4.5 4.5 0 0 0 0-9Z',
+    // O ponto de cima fica DENTRO da parte cheia: entra como furo (sentido contrario);
+    // o de baixo fica na parte vazia: entra cheio (mesmo sentido do corpo).
+    nucleo: 'M12 3a9 9 0 0 0 0 18 4.5 4.5 0 0 1 0-9 4.5 4.5 0 0 0 0-9Z M12 6.4a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 1 1 0-3.2Z M12 14.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z',
   },
 
   // Acoes (mais limpas: so um acento)
