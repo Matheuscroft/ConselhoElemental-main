@@ -1,1 +1,2 @@
-Cenas das Estações: arte procedural criada no Blender (sem imagens de terceiros e sem IA generativa), com pós-processamento de brilho, vinheta e grão.
+Cenas das Estações. Verão e Inverno: arte procedural criada no Blender, com brilho, vinheta e grão. Primavera e Outono: imagens geradas por IA (Higgsfield, modelo Soul Cinema) a partir de prompts do projeto.
+Versões anteriores em Blender de Primavera e Outono guardadas fora do repositório.
