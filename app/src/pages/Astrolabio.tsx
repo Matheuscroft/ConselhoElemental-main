@@ -25,6 +25,9 @@ import '@/components/astrolabio/astrolabio-uau.css';
 
 const format = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 const tooltipStyle = { backgroundColor: 'rgb(var(--el-surface))', border: '1px solid rgb(var(--el-gold) / .3)', borderRadius: '12px', color: 'rgb(var(--el-text))' };
+/** O Recharts pinta o item com a cor da fatia ou preto: aqui o texto sempre usa a cor de texto do app. */
+const tooltipItemStyle = { color: 'rgb(var(--el-text))' };
+const tooltipLabelStyle = { color: 'rgb(var(--el-text))' };
 
 const rota = APP_ROUTES.find(r => r.id === 'astrolabio')!;
 
@@ -93,7 +96,7 @@ function AstrolabioWorkspace() {
       <TabsContent value="distribution">
         <section className="astrolabe-panel ds-pane" aria-labelledby="astrolabe-distribution-title"><h2 id="astrolabe-distribution-title">Seu equilíbrio elemental</h2><p className="astrolabe-note">Distribuição atual dos pontos. Não é uma meta nem uma distribuição histórica por período.</p>
           <div className="astrolabe-balance">
-            {hasScores ? <div className="astrolabe-donut" aria-hidden="true"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={pieData} cx="50%" cy="50%" innerRadius={68} outerRadius={90} paddingAngle={3} dataKey="value" isAnimationActive={false}>{pieData.map(entry => <Cell key={entry.name} fill={entry.color} />)}</Pie><Tooltip contentStyle={tooltipStyle} /></PieChart></ResponsiveContainer></div>
+            {hasScores ? <div className="astrolabe-donut" aria-hidden="true"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={pieData} cx="50%" cy="50%" innerRadius={68} outerRadius={90} paddingAngle={3} dataKey="value" isAnimationActive={false}>{pieData.map(entry => <Cell key={entry.name} fill={entry.color} />)}</Pie><Tooltip contentStyle={tooltipStyle} itemStyle={tooltipItemStyle} labelStyle={tooltipLabelStyle} formatter={(value, name) => [`${format(Number(value))} pts`, String(name)]} separator=": " /></PieChart></ResponsiveContainer></div>
               : <VazioAstrolabio className="astrolabe-balance-empty"><p>A distribuição aparece quando houver pontuação elemental.</p></VazioAstrolabio>}
             <dl className="astrolabe-legend">{elementScores.map(score => <div key={score.elementId}><dt><ElementIcon element={score.elementId} size={22} />{ELEMENTS[score.elementId].name}</dt><dd>{format(score.score)} pts <small>{score.percentage}%</small></dd></div>)}</dl>
           </div>
