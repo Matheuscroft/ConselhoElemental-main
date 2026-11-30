@@ -1,5 +1,5 @@
 import { ACCOUNT_TRANSFER_WRITES_RELEASED } from './account-release';
-import { ACCOUNT_BINDING_KEY, inspectAccountBinding, reviewAccountBinding } from './account-binding';
+import { ACCOUNT_BINDING_KEY, inspectAccountBinding } from './account-binding';
 import { ACCOUNT_INTENT_KEY } from './account-intent';
 import { ACCOUNT_RESOLUTION_KEY } from './account-resolution-key';
 import { beginAccountTransfer, finishAccountTransferLocally, reviewAccountTransfer } from './account-transfer';
@@ -30,15 +30,18 @@ function completed(context: Context) {
 export async function connectCurrentAccountProgress(context: Context, input: { userId: string; confirmed: boolean; legacyReplacementConfirmed?: boolean }, transport: Transport) {
   permitted(context, input.confirmed);
   const storage = context.storage();
+  const bound = storage.getItem(ACCOUNT_BINDING_KEY);
+  if (bound !== null && storage.getItem(ACCOUNT_RESOLUTION_KEY) === null) {
+    // Already linked to this account: open the app. Whatever changed on either
+    // side since (other devices, an interrupted send) is merged by the live sync.
+    const binding = await inspectAccountBinding(bound, context.origin);
+    if (binding.userId !== input.userId || storage.getItem(ACCOUNT_BINDING_KEY) !== bound) throw new Error('Entre na conta vinculada a esta jornada.');
+    await transport.verifyIdentity();
+    permitted(context, input.confirmed);
+    return { bindingRaw: bound };
+  }
   if (storage.getItem(ACCOUNT_INTENT_KEY) !== null || storage.getItem(ACCOUNT_RESOLUTION_KEY) !== null) {
     throw new Error('Conclua a tentativa pendente antes de conectar outra jornada.');
-  }
-  const bound = storage.getItem(ACCOUNT_BINDING_KEY);
-  if (bound !== null) {
-    const { binding } = await reviewAccountBinding(bound, context.origin, transport, storage);
-    if (binding.userId !== input.userId || storage.getItem(ACCOUNT_BINDING_KEY) !== bound) throw new Error('Entre na conta vinculada a esta jornada.');
-    permitted(context, input.confirmed);
-    return completed(context);
   }
   if (!readWorkspaceBaseline(storage, context.origin).snapshot) {
     const { startNewAccountProgress } = await import('./new-account-progress');

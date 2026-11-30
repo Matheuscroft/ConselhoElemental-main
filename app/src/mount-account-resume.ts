@@ -1,6 +1,6 @@
 import { ACCOUNT_TAB_ACCESS_KEY } from './lib/backup/account-resume-entry';
 import { accountAccessStorage } from './lib/backup/account-access-storage';
-import { resumeAccountSession } from './lib/backup/resume-account-session';
+import { connectSavedAccountAccess, inspectSavedAccountAccess } from './lib/backup/resume-account-session';
 import { hasExclusiveProgressSession } from './lib/backup/progress-startup';
 import { isRestoredLocalDocument } from './lib/backup/progress-mode';
 import { mountAccountApp } from './mount-account-app';
@@ -17,9 +17,12 @@ export async function mountAccountResume(root: HTMLElement) {
     const config={url:import.meta.env.VITE_SUPABASE_URL,key:import.meta.env.VITE_SUPABASE_ANON_KEY};
     if(window.localStorage.getItem(ACCOUNT_BINDING_KEY)!==null){
       if(!isRestoredLocalDocument())throw new Error('Confira o vínculo local.');
-      const session=await resumeAccountSession({config,origin:window.location.origin,storage:window.localStorage,accessStorage:access,isExclusive:hasExclusiveProgressSession});
+      // Offline-capable: the app opens on this device's data and connects in the background.
+      const saved=await inspectSavedAccountAccess({config,origin:window.location.origin,storage:window.localStorage,accessStorage:access,isExclusive:hasExclusiveProgressSession});
+      const connect=()=>connectSavedAccountAccess({config,origin:window.location.origin,accessStorage:access,userId:saved.userId,
+        bindingRaw:()=>window.localStorage.getItem(ACCOUNT_BINDING_KEY)??saved.bindingRaw,isCurrent:hasExclusiveProgressSession});
       etapa(62);
-      try { await mountAccountApp(root,session); } catch(error) { session.dispose();throw error; }
+      await mountAccountApp(root,{identity:{userId:saved.userId,bindingRaw:saved.bindingRaw},connect});
     }else{
       const {resumeAuthenticatedAccountSession}=await import('./lib/backup/resume-authenticated-account');
       const session=await resumeAuthenticatedAccountSession({config,origin:window.location.origin,accessStorage:access,isCurrent:hasExclusiveProgressSession});

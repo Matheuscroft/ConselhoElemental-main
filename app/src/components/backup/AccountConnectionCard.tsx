@@ -30,7 +30,7 @@ export function AccountConnectionCard({ sync, profileName }: { sync: LiveAccount
       {sync ? <>
         <div role="status" aria-live="polite" className="account-connection-state" data-saved={saved}>{view.status === 'offline' || paused ? <CloudOff size={18} aria-hidden="true" /> : <CloudCheck size={18} aria-hidden="true" />}<span>{view.message}</span></div>
         {date && <small>Última versão salva: {date}</small>}
-        <p>Atividades, XP, conquistas e treinos são salvos juntos. O app sincroniza durante o uso e confere a conta quando você volta.</p>
+        <p>Atividades, XP, conquistas e treinos são salvos juntos. Tudo é sincronizado sozinho entre seus aparelhos, inclusive o que você fizer sem internet.</p>
         {paused ? <a className="account-connection-primary" href="/?progresso=conta">Conferir conexão e progresso</a> : <button type="button" className="account-connection-primary" disabled={saving || view.status === 'offline'} onClick={() => void sync.flush()}><RefreshCw size={18} aria-hidden="true" />{saving ? 'Sincronizando…' : 'Sincronizar agora'}</button>}
         <button type="button" className="account-connection-link" onClick={disconnect}>Sair da conta</button>
       </> : <>

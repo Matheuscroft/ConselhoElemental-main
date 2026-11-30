@@ -38,8 +38,8 @@ test('storage refusal, foreign replacement and wrong identity cannot silently pe
  const noRemember=api.createTabAccessControl({...opts(g.storage),remember:false,tokens:undefined});noRemember.activate();assert.equal(g.storage.getItem(key),null);
 });
 
-function resumeFixture({released=true,exclusive=true,wrong=false,pending=false,remoteConflict=false,mutate=false}={}){
- const f=saved(),storage=store([['binding','bound'],['core','local core'],['fitness','local fitness']]);if(pending)storage.values.set('intent','pending');const calls=[];let disposed=0;
+function resumeFixture({released=true,exclusive=true,wrong=false,pending=false,remoteConflict=false,mutate=false,resolution=false,journal=false}={}){
+ const f=saved(),storage=store([['binding','bound'],['core','local core'],['fitness','local fitness']]);if(pending)storage.values.set('intent','pending');if(resolution)storage.values.set('resolution','open');if(journal)storage.values.set('journal','open');const calls=[];let disposed=0;
  const opened={client:{auth:{setSession:async value=>{calls.push(['setSession',value]);return {data:{session:tokens},error:null};},getUser:async()=>{calls.push(['getUser']);if(mutate)storage.values.set('core','changed');return {data:{user:{id:wrong?other:uid}},error:null};}}},dispose(){disposed++;}};
  const loaded=load('src/lib/backup/resume-account-session.ts',{
  './account-release':{ACCOUNT_TRANSFER_WRITES_RELEASED:released},'./account-binding':{ACCOUNT_BINDING_KEY:'binding',inspectAccountBinding:async()=>({userId:uid}),reviewAccountBinding:async()=>{calls.push(['review']);if(remoteConflict)throw Error('conflict');}},
@@ -49,11 +49,15 @@ function resumeFixture({released=true,exclusive=true,wrong=false,pending=false,r
  return {f,storage,calls,get disposed(){return disposed;},run:()=>loaded.resumeAccountSession({config:{url:project,key:'synthetic-public'},origin,storage,accessStorage:f.storage,isExclusive:()=>exclusive})};
 }
 test('resume validates identity and binding before handing off; no progress is written or hydrated',async()=>{
- const f=resumeFixture();await f.run();assert.deepEqual(f.calls.map(c=>c[0]),['construct','setSession','getUser','review','prepare']);assert.equal(f.calls.at(-1)[1].previous.raw,f.f.storage.getItem(key));assert.equal(JSON.parse(f.f.storage.getItem(key)).consentedAt,JSON.parse(f.f.raw).consentedAt);assert.deepEqual(f.storage.writes,[]);assert.equal(f.disposed,0);
+ // The binding is checked offline; versions are no longer compared here: the live sync merges them.
+ const f=resumeFixture();await f.run();assert.deepEqual(f.calls.map(c=>c[0]),['construct','setSession','getUser','prepare']);assert.equal(f.calls.at(-1)[1].previous.raw,f.f.storage.getItem(key));assert.equal(JSON.parse(f.f.storage.getItem(key)).consentedAt,JSON.parse(f.f.raw).consentedAt);assert.deepEqual(f.storage.writes,[]);assert.equal(f.disposed,0);
 });
-test('closed gates, pending intent and missing lease stop before Auth; identity, revision and local changes stop before handoff',async()=>{
- for(const options of [{released:false},{exclusive:false},{pending:true}]){const f=resumeFixture(options);await assert.rejects(f.run());assert.deepEqual(f.calls,[]);assert.deepEqual(f.storage.writes,[]);}
- for(const options of [{wrong:true},{remoteConflict:true},{mutate:true}]){const f=resumeFixture(options);await assert.rejects(f.run());assert.equal(f.calls.some(c=>c[0]==='prepare'),false);assert.equal(f.disposed,1);assert.deepEqual(f.storage.writes,[]);assert.equal(JSON.parse(f.f.storage.getItem(key)).userId,uid);}
+test('closed gates, an explicit review in progress and missing lease stop before Auth; a wrong identity stops before handoff',async()=>{
+ for(const options of [{released:false},{exclusive:false},{resolution:true},{journal:true}]){const f=resumeFixture(options);await assert.rejects(f.run());assert.deepEqual(f.calls,[]);assert.deepEqual(f.storage.writes,[]);}
+ const f=resumeFixture({wrong:true});await assert.rejects(f.run());assert.equal(f.calls.some(c=>c[0]==='prepare'),false);assert.equal(f.disposed,1);assert.deepEqual(f.storage.writes,[]);assert.equal(JSON.parse(f.f.storage.getItem(key)).userId,uid);
+});
+test('an interrupted send or edits made while connecting no longer hold the device: the live sync settles them',async()=>{
+ for(const options of [{pending:true},{mutate:true}]){const f=resumeFixture(options);await f.run();assert.equal(f.calls.at(-1)[0],'prepare');assert.deepEqual(f.storage.writes,[]);}
 });
 
 test('live access persists only at activation; token rotations are synchronous and explicit stop clears remembered access',async()=>{

@@ -8,26 +8,30 @@ import { LOCAL_PROGRESS_MODE_KEY } from './progress-mode';
 import { RESTORE_JOURNAL_KEY } from './restore-journal';
 import type { LiveAccountSync } from './account-live-sync';
 
-/** Each save sends the whole archive and the server rechecks it, so changes are batched: one save per quiet 20 s, never one per edit. */
-const SAVE_DELAY_MS = 20_000;
+/** Each save sends the whole archive, so a burst of edits becomes one save after a short quiet. */
+export const SAVE_DELAY_MS = 5_000;
+/** Coming back to the app pulls what the other device did, right away. */
+const RETURN_DELAY_MS = 600;
+/** While the app is on screen, the account is checked for other devices' changes. */
+export const PULL_INTERVAL_MS = 60_000;
 
 /** Loaded only after the exclusive pre-bootstrap handoff has accepted the document. */
 export function attachAccountSync(sync: LiveAccountSync, surface: Window = window) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let disposed = false;
   const clear = () => { if (timer !== undefined) { clearTimeout(timer); timer = undefined; } };
-  const schedule = () => {
-    if (disposed || ['pending','blocked','stopped'].includes(sync.getSnapshot().status)) return;
-    clear(); timer = setTimeout(() => { timer = undefined; void sync.flush(); },SAVE_DELAY_MS);
+  const schedule = (delay = SAVE_DELAY_MS) => {
+    if (disposed || ['blocked','stopped'].includes(sync.getSnapshot().status)) return;
+    clear(); timer = setTimeout(() => { timer = undefined; void sync.flush(); }, delay);
   };
   const uncore = useAppStore.subscribe((next, before) => {
     // Runtime ticks are excluded from the archive: do not debounce/recheck the
     // whole account every second while a user is concentrating.
     if (Object.entries(next).some(([key, value]) => key !== 'timer' && value !== before[key as keyof typeof before])) schedule();
-  }), unfitness = useWorkoutStore.subscribe(schedule);
+  }), unfitness = useWorkoutStore.subscribe(() => schedule());
   const unstatus = sync.subscribe(() => {
     const status = sync.getSnapshot().status;
-    if (['pending','blocked','stopped'].includes(status)) clear();
+    if (['blocked','stopped'].includes(status)) clear();
     else if (status === 'idle') schedule();
   });
   const external = (event: StorageEvent) => {
@@ -35,21 +39,23 @@ export function attachAccountSync(sync: LiveAccountSync, surface: Window = windo
       clear(); sync.invalidate();
     }
   };
-  // Coming back to the app is not a reason to hit the server at once: it joins the same quiet window.
-  const focus = () => { schedule(); };
-  // A real reconnect should check the queued local document immediately. The
-  // coordinator still refuses pending receipts, conflicts and identity changes.
+  const visible = () => surface.document.visibilityState === 'visible';
+  const back = () => { if (visible()) schedule(RETURN_DELAY_MS); };
+  // A real reconnect sends what was done offline and brings what changed elsewhere.
   const online = () => { if (disposed) return; clear(); void sync.flush(); };
-  const visibility = () => { if (surface.document.visibilityState === 'visible') focus(); };
   const pagehide = () => { dispose(); };
-  surface.addEventListener('storage',external); surface.addEventListener('focus',focus); surface.addEventListener('online',online); surface.addEventListener('pagehide',pagehide);
-  surface.document.addEventListener('visibilitychange',visibility);
+  const poll = setInterval(() => { if (!disposed && visible() && timer === undefined) void sync.flush(); }, PULL_INTERVAL_MS);
+  // Outside a browser (tests, tools) the poll must not keep the process alive.
+  (poll as unknown as { unref?: () => void }).unref?.();
+  surface.addEventListener('storage',external); surface.addEventListener('focus',back); surface.addEventListener('online',online); surface.addEventListener('pagehide',pagehide);
+  surface.document.addEventListener('visibilitychange',back);
   // Store persist wrappers may notify before writing; the debounce reads only later.
-  schedule();
+  schedule(RETURN_DELAY_MS);
   function dispose() {
-    if (disposed) return; disposed = true; clear(); uncore(); unfitness(); unstatus();
-    surface.removeEventListener('storage',external); surface.removeEventListener('focus',focus); surface.removeEventListener('online',online); surface.removeEventListener('pagehide',pagehide);
-    surface.document.removeEventListener('visibilitychange',visibility); sync.stop();
+    if (disposed) return; disposed = true; clear(); clearInterval(poll); uncore(); unfitness(); unstatus();
+    surface.removeEventListener('storage',external); surface.removeEventListener('focus',back); surface.removeEventListener('online',online); surface.removeEventListener('pagehide',pagehide);
+    surface.document.removeEventListener('visibilitychange',back);
+    sync.stop();
   }
   return dispose;
 }

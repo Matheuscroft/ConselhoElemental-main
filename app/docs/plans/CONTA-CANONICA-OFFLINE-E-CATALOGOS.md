@@ -2,6 +2,8 @@
 
 Estado auditado em 17/11/2026. Escopo: a conta atual de Matheus foi reiniciada pela escolha da versão online vazia, sem aproveitar o progresso antigo do PC. Nenhum deploy foi executado neste lote.
 
+> **Atualização 30/11/2026:** a sincronização automática passou a funcionar por mesclagem em 3 vias do arquivo integral, no cliente, sem migration (ver `CONTINUIDADE.md`, entrada de 30/11, e `src/lib/backup/account-merge.ts`). Os itens abaixo sobre fila por operação continuam válidos como evolução (menos dados por envio, histórico por entidade), mas não são mais pré-requisito para sincronizar sem telas de conferência.
+
 ## Estado real do código
 
 - A conta guarda um arquivo integral em `progress_private.account_state`, atualizado por RPC com revisão CAS. `appStore` e `workoutStore` persistem projeções no `localStorage`; elas são a cópia de trabalho no navegador.

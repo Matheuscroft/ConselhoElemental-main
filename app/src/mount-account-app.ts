@@ -4,28 +4,50 @@ import { isRestoredLocalDocument, markLiveAccountDocument } from './lib/backup/p
 
 /** Only imported from the explicit workspace handoff under an exclusive lease. */
 const etapa=(p:number)=>{try{(window as unknown as {__abertura?:(p:number)=>void}).__abertura?.(p);}catch{/* the opening scene is only decoration */}};
+/** The first sync gets this long to bring the other device's changes before the screen opens; after that it continues behind the app. */
+const FIRST_SYNC_WAIT_MS = 4_000;
 
-export async function mountAccountApp(root: HTMLElement, session: LiveAccountSession) {
+export type AccountAppConnection =
+  | { session: LiveAccountSession }
+  | { identity: { userId: string; bindingRaw: string; email?: string }; connect: () => Promise<LiveAccountSession> };
+
+/** Loads what the sync just wrote into the running stores. */
+async function applyToStores() {
+  const [{ useAppStore }, { useWorkoutStore }] = await Promise.all([import('./stores/appStore'), import('./stores/workoutStore')]);
+  await useAppStore.persist.rehydrate();
+  await useWorkoutStore.persist.rehydrate();
+}
+
+export async function mountAccountApp(root: HTMLElement, connection: LiveAccountSession | AccountAppConnection) {
   if (!hasExclusiveProgressSession() || !isRestoredLocalDocument()) throw new Error('Reabra a conferência da conta antes de sincronizar.');
-  const sync = createLiveAccountSync({origin:window.location.origin,storage:window.localStorage,session,isExclusive:hasExclusiveProgressSession,isOnline:()=>navigator.onLine});
-  let detach: (()=>void) | undefined;
-  let stopRefresh: (()=>void) | undefined;
-  // Auth callback only invalidates; it never awaits another Auth method.
-  const unstatus = sync.subscribe(()=>{if(sync.getSnapshot().status==='stopped')queueMicrotask(()=>{unwatch?.();stopRefresh?.();});});
-  const unwatch = session.watchIdentity?.(() => { sync.invalidate(); });
-  try {
-    stopRefresh = session.startRefresh?.(() => sync.invalidate());
-    await sync.flush();
-    etapa(76);
-    if (!['saved','idle'].includes(sync.getSnapshot().status)) { sync.stop(); throw new Error('Confira as versões da conta antes de entrar.'); }
+  const opened: AccountAppConnection = 'connect' in connection || 'session' in connection ? connection as AccountAppConnection : { session: connection };
+  const cleanups: (() => void)[] = [];
+  const wire = (session: LiveAccountSession) => {
+    // Auth callback only invalidates; it never awaits another Auth method.
+    const unwatch = session.watchIdentity?.(() => { sync.invalidate(); });
+    const stopRefresh = session.startRefresh?.(() => sync.invalidate());
     session.activateResume?.();
+    cleanups.push(() => { unwatch?.(); stopRefresh?.(); });
+  };
+  const sync = createLiveAccountSync({
+    origin:window.location.origin,storage:window.localStorage,isExclusive:hasExclusiveProgressSession,isOnline:()=>globalThis.navigator?.onLine !== false,
+    apply:applyToStores,onSession:wire,
+    ...('session' in opened ? { session: opened.session } : { identity: opened.identity, connect: opened.connect }),
+  });
+  if ('session' in opened) wire(opened.session);
+  const unstatus = sync.subscribe(()=>{if(sync.getSnapshot().status==='stopped')queueMicrotask(()=>{for(const cleanup of cleanups.splice(0))cleanup();});});
+  let detach: (()=>void) | undefined;
+  try {
+    // Never hold the app hostage to the network: local data opens offline too.
+    if (globalThis.navigator?.onLine !== false) await Promise.race([sync.flush(), new Promise(resolve => setTimeout(resolve, FIRST_SYNC_WAIT_MS))]);
+    etapa(76);
     const { mountApp } = await import('./bootstrap-app');
     etapa(92);
-    if (!hasExclusiveProgressSession() || !['saved','idle'].includes(sync.getSnapshot().status)) throw new Error('A sessão mudou durante a abertura do app. Confira a conta novamente.');
+    if (!hasExclusiveProgressSession() || sync.getSnapshot().status === 'stopped') throw new Error('A sessão mudou durante a abertura do app. Confira a conta novamente.');
     markLiveAccountDocument();
     mountApp(root,sync);
     const { attachAccountSync } = await import('./lib/backup/attach-account-sync');
     detach = attachAccountSync(sync);
-  } catch (error) { detach?.(); stopRefresh?.(); unwatch?.(); unstatus(); sync.forgetAccess(); throw error; }
-  return () => { detach?.(); stopRefresh?.(); unwatch?.(); unstatus(); sync.stop(); };
+  } catch (error) { detach?.(); for(const cleanup of cleanups.splice(0))cleanup(); unstatus(); sync.forgetAccess(); throw error; }
+  return () => { detach?.(); for(const cleanup of cleanups.splice(0))cleanup(); unstatus(); sync.stop(); };
 }

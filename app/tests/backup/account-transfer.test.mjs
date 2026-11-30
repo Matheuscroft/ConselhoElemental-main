@@ -142,7 +142,9 @@ test('a lost acknowledgement on a bound update recovers the original operation w
 test('interruption around binding handoff never clears the pending guard before a durable binding',async()=>{
  for(const side of ['before','after']){
  const f=await setup(),sent=await start(f);f.hook((when,key)=>{if(when===side&&key===f.api.ACCOUNT_BINDING_KEY)throw Error('interrupted binding');});
- await assert.rejects(f.api.finishAccountTransferLocally(f.context,{raw:sent.raw,localUseConfirmed:true,bindAccountConfirmed:true},f.transport()));f.hook(()=>{});assert.ok(f.storage.getItem(f.api.ACCOUNT_INTENT_KEY));assert.deepEqual((await boot(f)).events,['pending-account']);
+ await assert.rejects(f.api.finishAccountTransferLocally(f.context,{raw:sent.raw,localUseConfirmed:true,bindAccountConfirmed:true},f.transport()));f.hook(()=>{});assert.ok(f.storage.getItem(f.api.ACCOUNT_INTENT_KEY));
+ // Unbound, the attempt still holds the device; once the binding is durable the live sync settles it by its receipt.
+ assert.deepEqual((await boot(f)).events,f.storage.getItem(f.api.ACCOUNT_BINDING_KEY)?['app']:['pending-account']);
  await f.api.finishAccountTransferLocally(f.context,{raw:sent.raw,localUseConfirmed:true,bindAccountConfirmed:true},f.transport());assert.ok(f.storage.getItem(f.api.ACCOUNT_BINDING_KEY));assert.equal(f.storage.getItem(f.api.ACCOUNT_INTENT_KEY),null);
  }
 });
@@ -160,6 +162,8 @@ test('a competing remote update between bound review and commit is rejected by S
  f.local.core.getState().addDraft('Arquivo de outro dispositivo sintético','');const remoteCopy=await f.api.createWorkspaceSafetyCopy(f.storage,f.origin),other=f.transport(),cmd=await other.prepare({archive:remoteCopy.text,expectedRevision:first.receipt.revision,allProfilesConfirmed:true});
  f.local.core.getState().addDraft('Edição local concorrente','');const localCopy=await f.api.createWorkspaceSafetyCopy(f.storage,f.origin);f.input={...f.input,baseline:localCopy.baseline,previousCopy:localCopy.text};const before=domain(f);let raced=false;
  f.rpcHook(async(when,name)=>{if(!raced&&when==='before'&&name==='progress_account_commit'){raced=true;await other.commit(cmd);}});
- await assert.rejects(start(f),/online mudou/);assert.deepEqual(domain(f),before);assert.ok(f.storage.getItem(f.api.ACCOUNT_INTENT_KEY));assert.deepEqual((await boot(f)).events,['pending-account']);
+ await assert.rejects(start(f),/online mudou/);assert.deepEqual(domain(f),before);assert.ok(f.storage.getItem(f.api.ACCOUNT_INTENT_KEY));
+ // A bound device opens anyway: the live sync finds no receipt, drops the attempt and merges both versions.
+ assert.deepEqual((await boot(f)).events,['app']);
  const reviewed=await f.api.reviewAccountTransfer(f.context,{raw:f.storage.getItem(f.api.ACCOUNT_INTENT_KEY)},f.transport());assert.equal(reviewed.receipt,null);
 });

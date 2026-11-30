@@ -1,3 +1,22 @@
+## Sincronização automática entre aparelhos, com uso offline (30/11/2026)
+
+Pedido de Matheus: parar de pedir comparação e botões; sincronizar sozinho e funcionar sem internet. Implementado só no cliente, **sem migration e sem mudar fórmulas**: usa o mesmo RPC de arquivo integral com CAS já publicado. Ainda não foi commitado, publicado nem testado em aparelho real.
+
+Como funciona (`src/lib/backup/account-live-sync.ts`):
+- A cada rodada: (1) um envio interrompido é resolvido pelo recibo (`progress_account_receipt`): adotado se chegou, descartado se não chegou (as edições continuam no aparelho e vão no próximo envio, sem envio duplicado); (2) lê a conta; (3) se a revisão é a mesma do vínculo, envia as edições locais com CAS; (4) se outro aparelho salvou antes, mescla em 3 vias (`account-merge.ts`) usando a base guardada (`account-sync-base.ts`, arquivo da última revisão em comum, compactado no localStorage), grava aqui, recarrega os stores (`persist.rehydrate`) e envia o resultado com CAS. Uma recusa de CAS repete a rodada.
+- Regras da mesclagem: listas com `id` são mescladas item a item (as criações dos dois lados ficam; uma remoção de um lado sem edição do outro se propaga; uma remoção de um lado com edição do outro mantém a edição). `xp_*`, `totalScore` e os pontos de força do Treino são contadores (os ganhos dos dois lados se somam). Listas de IDs viram conjuntos. Campo editado nos dois lados: vence o `updatedAt` mais novo, ou este aparelho. Perfis são mesclados perfil a perfil, e cada aparelho mantém o próprio perfil ativo. Sem base (aparelho que ainda não sincronizou desde esta versão) vale a união: nada é apagado, e o XP fica com o maior valor em vez da soma (limite conhecido, só na primeira mesclagem).
+- Agendamento (`attach-account-sync.ts`): envio 5 s depois da última edição; busca ao voltar ao app (foco/visibilidade), a cada 60 s com o app na tela e ao reconectar. Falha de rede ou do servidor: `retrying`, com espera progressiva de 5 s a 5 min. Sem internet: `offline` até o evento `online`.
+- Abertura offline (`mount-account-resume.ts`, `resume-account-session.ts`): com vínculo e acesso salvos para a mesma conta, o app abre com os dados locais sem rede. A validação da sessão acontece em segundo plano quando a conexão volta. Sessão expirada vira `blocked` com "Entre novamente", sem perder edições.
+- Telas de conferência deixam de aparecer no uso normal: na abertura, envio interrompido e mudança da conta não bloqueiam mais (`progress-startup.ts`, `connect-account-progress.ts`, `AccountWorkspace.tsx`). Continuam explícitos: primeira conexão de um aparelho que já tem progresso numa conta que também tem, restauração por arquivo, resolução em andamento, conta esvaziada/legada, falha de auditoria e conta diferente.
+- `reviewAccountBinding` passou a conferir revisão + hash, sem exigir recibo próprio (um vínculo adotado de outro aparelho não tem recibo).
+- Corrigido erro de tipo preexistente em `account-operation-queue.ts` (`fail` como arrow não estreitava): o `tsc -b` do commit `0a1632b` falhava.
+
+Testes: novos `tests/backup/account-merge.test.mjs` (12) e cenários de dois aparelhos em `account-live-sync.test.mjs` (convergência com XP somado e sem pingue-pongue, exclusão propagada sem nova revisão, corrida entre leitura e envio, abertura offline que conecta depois, sessão expirada). Testes que afirmavam o contrato antigo (bloquear quando a conta muda, não reenviar sozinho, revisar o vínculo na retomada) foram reescritos para o novo contrato.
+
+Não verificado: PC + iPhone reais; quota do localStorage com a base (fica de fora se não couber); consumo de dados da leitura a cada 60 s (o arquivo inteiro; um RPC só de revisão exigiria migration).
+
+Próximos passos: aceite em dois aparelhos reais; RPC leve `progress_account_head` (só revisão); histórico das últimas N revisões no servidor; e o roteiro de dados em `docs/plans/MODELO-DE-DADOS-E-UNIFICACAO.md`.
+
 ## Sincronização bidirecional — diário remoto em preparação (29/11/2026)
 
 Por pedido de Matheus, implementação parcelada. A fila local em `src/lib/backup/account-operation-queue.ts` guarda operationId, UUID de dispositivo, sequência, tipo/ID, hash base, payload/tombstone, timestamp e checksum; append é idempotente e ACK remove somente IDs confirmados. `account-operation-diff.ts` gera deltas JSON por caminho/ID (upsert/delete/ordem). Os caminhos escapados e marcadores de ordem agora passam pela validação da fila/transporte.

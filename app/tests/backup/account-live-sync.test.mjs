@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 import {webcrypto,randomUUID} from 'node:crypto';
 import {createAccountDatabase,userQuery} from './load-account-db.mjs';
 import {fixture} from './load-progress.mjs';
-const bundled=await build({stdin:{contents:`export * from './src/lib/backup/account-live-sync';export * from './src/lib/backup/account-binding';export * from './src/lib/backup/account-intent';export * from './src/lib/backup/account-transport';export * from './src/lib/backup/account-transfer';export * from './src/lib/backup/account-conflict';export * from './src/lib/backup/workspace-preview';export * from './src/lib/backup/progress-startup';export * from './src/lib/backup/progress-mode';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,metafile:true,logLevel:'silent',plugins:[{name:'release',setup(b){b.onResolve({filter:/account-release$/},()=>({path:'test-release',external:true}));}}]});
+const bundled=await build({stdin:{contents:`export * from './src/lib/backup/account-live-sync';export * from './src/lib/backup/account-binding';export * from './src/lib/backup/account-intent';export * from './src/lib/backup/account-transport';export * from './src/lib/backup/account-transfer';export * from './src/lib/backup/account-conflict';export * from './src/lib/backup/workspace-preview';export * from './src/lib/backup/progress-startup';export * from './src/lib/backup/progress-mode';export * from './src/lib/backup/account-sync-base';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,metafile:true,logLevel:'silent',plugins:[{name:'release',setup(b){b.onResolve({filter:/account-release$/},()=>({path:'test-release',external:true}));}}]});
 function realm(released=true){const mod={exports:{}};new Function('require','module','exports','crypto',bundled.outputFiles[0].text)(name=>name==='test-release'?{ACCOUNT_TRANSFER_WRITES_RELEASED:released}:createRequire(import.meta.url)(name),mod,mod.exports,webcrypto);return mod.exports;}
 let db;before(async()=>{db=await createAccountDatabase();});after(async()=>{await db?.close();});
 async function setup(){
@@ -18,7 +18,7 @@ async function setup(){
  const ctx={origin,storage:()=>storage,locks:{request:async(_,__,fn)=>fn({})},otherTabsClosed:true,isCurrent:()=>true};
  const copy=await api.createWorkspaceSafetyCopy(storage,origin),sent=await api.beginAccountTransfer(ctx,{baseline:copy.baseline,previousCopy:copy.text,allProfilesConfirmed:true,userId:uid},transport());await api.finishAccountTransferLocally(ctx,{raw:sent.raw,localUseConfirmed:true,bindAccountConfirmed:true},transport());
  calls.length=0;writes.length=0;
- const options={origin,storage,isExclusive:()=>exclusive,session:{client,userId:uid,bindingRaw:storage.getItem(api.ACCOUNT_BINDING_KEY),allProfilesConfirmed:true,dispose(){disposed++;}}};
+ const options={origin,storage,isExclusive:()=>exclusive,schedule:()=>()=>{},session:{client,userId:uid,bindingRaw:storage.getItem(api.ACCOUNT_BINDING_KEY),allProfilesConfirmed:true,dispose(){disposed++;}}};
  return {api,local,origin,uid,storage,calls,writes,options,ctx,transport,live:()=>api.createLiveAccountSync(options),hook(fn){hook=fn;},writeHook(fn){writeHook=fn;},identity(v){identity=v;},exclusive(v){exclusive=v;},get disposed(){return disposed;}};
 }
 const domain=f=>[f.storage.getItem(f.local.STORE_KEYS.core),f.storage.getItem(f.local.STORE_KEYS.fitness)];
@@ -26,13 +26,13 @@ const commits=f=>f.calls.filter(c=>c.name==='progress_account_commit').length;
 
 test('closed release and absent lease/consent refuse construction; a no-change check does not commit',async()=>{
  const f=await setup();assert.throws(()=>realm(false).createLiveAccountSync(f.options),/não foi liberada/);f.exclusive(false);assert.throws(f.live,/exclusiva/);f.exclusive(true);assert.throws(()=>f.api.createLiveAccountSync({...f.options,session:{...f.options.session,allProfilesConfirmed:false}}),/Confirme/);
- const live=f.live();await live.flush();assert.equal(live.getSnapshot().status,'saved');assert.equal(commits(f),0);assert.deepEqual(f.writes,[]);live.stop();live.stop();assert.equal(f.disposed,1);
+ const live=f.live();await live.flush();assert.equal(live.getSnapshot().status,'saved');assert.equal(commits(f),0);assert.deepEqual(f.writes.filter(k=>k!==f.api.ACCOUNT_SYNC_BASE_KEY),[]);live.stop();live.stop();assert.equal(f.disposed,1);
 });
 
 test('a live save keeps exact domain bytes, writes the intent first and confirms receipt before advancing the binding',async()=>{
  const f=await setup(),live=f.live();f.local.core.getState().addDraft('Edição feita na sessão','');f.local.fitness.getState().addBodyMeasurement({weightKg:71});const before=domain(f);
  f.hook(async(when,name)=>{if(when==='before'&&name==='progress_account_commit')assert.ok(f.storage.getItem(f.api.ACCOUNT_INTENT_KEY));});await live.flush();assert.equal(live.getSnapshot().status,'saved');assert.equal(commits(f),1);assert.deepEqual(domain(f),before);assert.equal(f.local.core.getState().user.xp_air,7);assert.equal(f.storage.getItem(f.api.ACCOUNT_INTENT_KEY),null);
- assert.deepEqual(f.writes,[f.api.ACCOUNT_INTENT_KEY,f.api.LOCAL_PROGRESS_MODE_KEY,f.api.ACCOUNT_BINDING_KEY,f.api.ACCOUNT_INTENT_KEY]);await live.flush();assert.equal(commits(f),1);live.stop();
+ assert.deepEqual(f.writes.filter(k=>k!==f.api.ACCOUNT_SYNC_BASE_KEY),[f.api.ACCOUNT_INTENT_KEY,f.api.LOCAL_PROGRESS_MODE_KEY,f.api.ACCOUNT_BINDING_KEY,f.api.ACCOUNT_INTENT_KEY]);assert.ok(f.storage.getItem(f.api.ACCOUNT_SYNC_BASE_KEY));await live.flush();assert.equal(commits(f),1);live.stop();
 });
 
 test('edits made during a commit stay local and are sent only in a later full revision',async()=>{
@@ -40,9 +40,18 @@ test('edits made during a commit stay local and are sent only in a later full re
  await live.flush();assert.equal(live.getSnapshot().status,'idle');assert.equal(commits(f),1);const first=f.calls.find(c=>c.name==='progress_account_commit').args.p_archive;assert.doesNotMatch(first,/Edição mais recente/);await live.flush();assert.equal(live.getSnapshot().status,'saved');assert.equal(commits(f),2);assert.match(f.calls.filter(c=>c.name==='progress_account_commit').at(-1).args.p_archive,/Edição mais recente/);live.stop();
 });
 
-test('lost response retains the attempt, blocks automatic resend and recovers through the existing explicit receipt flow',async()=>{
- const f=await setup(),live=f.live();f.local.core.getState().addDraft('Envio sem confirmação','');f.hook(async(when,name)=>{if(when==='after'&&name==='progress_account_commit')throw Error('ack lost');});await live.flush();assert.equal(live.getSnapshot().status,'pending');const raw=f.storage.getItem(f.api.ACCOUNT_INTENT_KEY),count=f.calls.length;await live.flush();assert.equal(f.calls.length,count);live.stop();f.hook(async()=>{});
- const checked=await f.api.reviewAccountTransfer(f.ctx,{raw},f.transport());assert.ok(checked.receipt);assert.equal(commits(f),1);await f.api.finishAccountTransferLocally(f.ctx,{raw,localUseConfirmed:true},f.transport());assert.equal(f.storage.getItem(f.api.ACCOUNT_INTENT_KEY),null);
+test('a lost response keeps the attempt and the next flush settles it by its receipt, without sending twice',async()=>{
+ const f=await setup(),live=f.live();f.local.core.getState().addDraft('Envio sem confirmação','');f.hook(async(when,name)=>{if(when==='after'&&name==='progress_account_commit')throw Error('ack lost');});
+ await live.flush();assert.equal(live.getSnapshot().status,'retrying');assert.ok(f.storage.getItem(f.api.ACCOUNT_INTENT_KEY));assert.equal(commits(f),1);
+ f.hook(async()=>{});await live.flush();assert.equal(live.getSnapshot().status,'saved');assert.equal(commits(f),1);assert.equal(f.storage.getItem(f.api.ACCOUNT_INTENT_KEY),null);
+ const binding=await f.api.inspectAccountBinding(f.storage.getItem(f.api.ACCOUNT_BINDING_KEY),f.origin);assert.equal(binding.baselineDigest,await f.api.accountBaselineDigest(f.storage));live.stop();
+});
+
+test('an attempt that never reached the account is dropped and the edits it carried are sent once',async()=>{
+ const f=await setup(),live=f.live();f.local.core.getState().addDraft('Nunca chegou','');f.hook(async(when,name)=>{if(when==='before'&&name==='progress_account_commit')throw Error('offline');});
+ await live.flush();assert.equal(live.getSnapshot().status,'retrying');assert.equal(commits(f),1);assert.ok(f.storage.getItem(f.api.ACCOUNT_INTENT_KEY));
+ f.hook(async()=>{});await live.flush();assert.equal(live.getSnapshot().status,'saved');assert.equal(commits(f),2);assert.equal(f.storage.getItem(f.api.ACCOUNT_INTENT_KEY),null);
+ assert.match(f.calls.filter(c=>c.name==='progress_account_commit').at(-1).args.p_archive,/Nunca chegou/);live.stop();
 });
 
 test('stop/logout while the request is in flight prevents late local acknowledgement and leaves the durable attempt',async()=>{
@@ -50,10 +59,9 @@ test('stop/logout while the request is in flight prevents late local acknowledge
  const running=live.flush();await seen;live.stop();release();await running;assert.equal(live.getSnapshot().status,'stopped');assert.ok(f.storage.getItem(f.api.ACCOUNT_INTENT_KEY));assert.equal(f.disposed,1);assert.equal(commits(f),1);
 });
 
-test('changed remote revision, wrong user, lost lease and foreign binding stop without publishing local data',async()=>{
- for(const mode of ['remote','user','lease','binding']){const f=await setup(),live=f.live();f.local.core.getState().addDraft('Edição protegida','');const before=domain(f);
- if(mode==='remote'){const tx=f.transport(),copy=await f.api.createWorkspaceSafetyCopy(f.storage,f.origin),binding=await f.api.inspectAccountBinding(f.options.session.bindingRaw,f.origin),cmd=await tx.prepare({archive:copy.text,expectedRevision:binding.revision,allProfilesConfirmed:true});await tx.commit(cmd);f.calls.length=0;}
- else if(mode==='user')f.identity(randomUUID());else if(mode==='lease')f.exclusive(false);else f.local.memory.set(f.api.ACCOUNT_BINDING_KEY,'changed');
+test('wrong user, lost lease and foreign binding stop without publishing local data',async()=>{
+ for(const mode of ['user','lease','binding']){const f=await setup(),live=f.live();f.local.core.getState().addDraft('Edição protegida','');const before=domain(f);
+ if(mode==='user')f.identity(randomUUID());else if(mode==='lease')f.exclusive(false);else f.local.memory.set(f.api.ACCOUNT_BINDING_KEY,'changed');
  await live.flush();assert.equal(live.getSnapshot().status,'blocked');assert.equal(commits(f),0);assert.deepEqual(domain(f),before);live.stop();}
 });
 
@@ -65,7 +73,7 @@ test('interruption at each handoff write preserves either a pending barrier or a
 
 test('the same flush is serialized and a pending attempt blocks before any automatic network request',async()=>{
  const f=await setup(),live=f.live();f.local.core.getState().addDraft('Um envio','');const first=live.flush();assert.equal(live.flush(),first);await first;assert.equal(commits(f),1);live.stop();
- const g=await setup(),next=g.live();g.local.memory.set(g.api.ACCOUNT_INTENT_KEY,'pending');await next.flush();assert.equal(next.getSnapshot().status,'pending');assert.equal(g.calls.length,0);next.stop();
+ const g=await setup(),next=g.live();g.local.memory.set(g.api.ACCOUNT_INTENT_KEY,'pending');await next.flush();assert.equal(next.getSnapshot().status,'blocked');assert.equal(g.calls.length,0);next.stop();
 });
 
 test('conflict review returns both exact archives without a write; late local edits invalidate comparison',async()=>{
@@ -95,4 +103,57 @@ test('offline use writes no intent or network request; reconnect saves exact edi
  const f=await setup();let online=false;const live=f.api.createLiveAccountSync({...f.options,isOnline:()=>online});f.local.core.getState().addDraft('Edição offline preservada','');const before=domain(f);
  await live.flush();assert.equal(live.getSnapshot().status,'offline');assert.equal(f.calls.length,0);assert.deepEqual(domain(f),before);assert.equal(f.storage.getItem(f.api.ACCOUNT_INTENT_KEY),null);
  online=true;await live.flush();assert.equal(live.getSnapshot().status,'saved');assert.equal(commits(f),1);assert.ok(Number.isFinite(Date.parse(live.getSnapshot().lastSavedAt)));assert.deepEqual(domain(f),before);live.stop();
+});
+
+// Two devices of the same account: each has its own browser storage and stores.
+async function twoDevices(){
+ const f=await setup();{const first=f.live();await first.flush();first.stop();}// both devices synced once: they share a base
+ const phone=fixture([...f.local.memory]);
+ const phoneStorage={getItem:k=>phone.memory.get(k)??null,setItem:(k,v)=>phone.memory.set(k,v),removeItem:k=>phone.memory.delete(k)};
+ const device=(dev,storage)=>f.api.createLiveAccountSync({...f.options,storage,apply:async()=>{await dev.core.persist.rehydrate();await dev.fitness.persist.rehydrate();}});
+ return {f,phone,phoneStorage,notebook:()=>device(f.local,f.storage),cell:()=>device(phone,phoneStorage)};
+}
+const titles=dev=>dev.core.getState().drafts.map(d=>d.title).sort();
+
+test('edits made on two devices, even offline, converge on both without any review screen',async()=>{
+ const {f,phone,phoneStorage,notebook,cell}=await twoDevices();const pc=notebook(),mobile=cell();
+ f.local.core.getState().addDraft('Do notebook','');f.local.core.getState().addExperience(10,'fogo');
+ phone.core.getState().addDraft('Do celular','');phone.core.getState().addExperience(5,'fogo');
+ await pc.flush();assert.equal(pc.getSnapshot().status,'saved');
+ await mobile.flush();assert.equal(mobile.getSnapshot().status,'saved');
+ await pc.flush();assert.equal(pc.getSnapshot().status,'saved');
+ assert.deepEqual(titles(f.local),['Arquivo original','Do celular','Do notebook']);assert.deepEqual(titles(phone),titles(f.local));
+ assert.equal(f.local.core.getState().user.xp_fire,15);assert.equal(phone.core.getState().user.xp_fire,15);assert.equal(f.local.core.getState().user.xp_air,7);
+ const saved=commits(f);await pc.flush();await mobile.flush();await pc.flush();assert.equal(commits(f),saved,'no ping-pong once both agree');
+ assert.equal(phoneStorage.getItem(f.api.ACCOUNT_INTENT_KEY),null);pc.stop();mobile.stop();
+});
+
+test('a deletion on one device reaches the other; an untouched device just receives the new version',async()=>{
+ const {f,phone,notebook,cell}=await twoDevices();const pc=notebook(),mobile=cell();
+ const gone=f.local.core.getState().drafts.find(d=>d.title==='Arquivo original');f.local.core.getState().deleteDraft(gone.id);
+ await pc.flush();const sent=commits(f);await mobile.flush();
+ assert.equal(mobile.getSnapshot().status,'saved');assert.deepEqual(titles(phone),[]);assert.equal(commits(f),sent,'receiving does not create a revision');pc.stop();mobile.stop();
+});
+
+test('a save that lands between reading and sending is merged on the next round',async()=>{
+ const {f,phone,notebook,cell}=await twoDevices();const pc=notebook(),mobile=cell();
+ phone.core.getState().addDraft('Celular primeiro','');f.local.core.getState().addDraft('Notebook depois','');
+ let raced=false;f.hook(async(when,name,args)=>{if(!raced&&when==='before'&&name==='progress_account_commit'&&/Notebook depois/.test(args.p_archive)){raced=true;await mobile.flush();}});
+ await pc.flush();assert.ok(raced);assert.equal(pc.getSnapshot().status,'saved');
+ f.hook(async()=>{});await mobile.flush();assert.deepEqual(titles(f.local),['Arquivo original','Celular primeiro','Notebook depois']);assert.deepEqual(titles(phone),titles(f.local));pc.stop();mobile.stop();
+});
+
+test('an app opened offline connects later by itself and then syncs',async()=>{
+ const f=await setup();let online=false,connects=0;
+ const live=f.api.createLiveAccountSync({origin:f.origin,storage:f.storage,isExclusive:()=>true,schedule:()=>()=>{},isOnline:()=>online,
+  identity:{userId:f.uid,bindingRaw:f.options.session.bindingRaw},connect:async()=>{connects++;return f.options.session;}});
+ f.local.core.getState().addDraft('Feito sem internet','');await live.flush();assert.equal(live.getSnapshot().status,'offline');assert.equal(connects,0);assert.equal(f.calls.length,0);
+ online=true;await live.flush();assert.equal(connects,1);assert.equal(live.getSnapshot().status,'saved');assert.match(f.calls.filter(c=>c.name==='progress_account_commit').at(-1).args.p_archive,/Feito sem internet/);live.stop();
+});
+
+test('an expired session while connecting pauses sync but keeps every local edit',async()=>{
+ const f=await setup();const expired=Object.assign(new Error('expirou'),{name:'AccountAuthError',code:'refresh_token_not_found'});
+ const live=f.api.createLiveAccountSync({origin:f.origin,storage:f.storage,isExclusive:()=>true,schedule:()=>()=>{},
+  identity:{userId:f.uid,bindingRaw:f.options.session.bindingRaw},connect:async()=>{throw expired;}});
+ f.local.core.getState().addDraft('Fica aqui','');const before=domain(f);await live.flush();assert.equal(live.getSnapshot().status,'blocked');assert.match(live.getSnapshot().message,/Entre novamente/);assert.deepEqual(domain(f),before);live.stop();
 });

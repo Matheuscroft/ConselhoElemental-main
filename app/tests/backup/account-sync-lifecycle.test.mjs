@@ -15,9 +15,9 @@ function fixture(){
  const detach=mod.exports.attachAccountSync(sync,surface);
  return {core,fitness,status,events,docEvents,timers,detach,get flushes(){return flushes;},get stops(){return stops;},change(){for(const fn of core)fn({tasks:[1]},{tasks:[]});for(const fn of fitness)fn();},setPhase(v){phase=v;for(const fn of status)fn();},async tick(){for(const [id,fn]of [...timers]){timers.delete(id);await fn();}},emit(k,event={}){for(const fn of events.get(k)??[])fn(event);}};
 }
-test('both real adapter subscriptions debounce changes, pause on pending, and release all handlers on pagehide',async()=>{
+test('both real adapter subscriptions debounce changes, pause when blocked, and release all handlers on pagehide',async()=>{
  const f=fixture();assert.equal(f.timers.size,1);f.change();f.change();assert.equal(f.timers.size,1);assert.equal(f.flushes,0);await f.tick();assert.equal(f.flushes,1);
- f.change();f.setPhase('pending');assert.equal(f.timers.size,0);f.change();assert.equal(f.timers.size,0);f.emit('pagehide');assert.equal(f.core.size,0);assert.equal(f.fitness.size,0);assert.equal([...f.events.values()].some(s=>s.size),false);assert.equal([...f.docEvents.values()].some(s=>s.size),false);f.detach();assert.equal(f.stops,1);
+ f.change();f.setPhase('blocked');assert.equal(f.timers.size,0);f.change();assert.equal(f.timers.size,0);f.emit('pagehide');assert.equal(f.core.size,0);assert.equal(f.fitness.size,0);assert.equal([...f.events.values()].some(s=>s.size),false);assert.equal([...f.docEvents.values()].some(s=>s.size),false);f.detach();assert.equal(f.stops,1);
 });
 test('foreign storage mutation stops the session; unrelated keys and stopped timers cannot save',async()=>{
  const f=fixture();f.emit('storage',{key:'unrelated'});assert.equal(f.stops,0);f.emit('storage',{key:'binding'});assert.equal(f.stops,1);assert.equal(f.timers.size,0);await f.tick();assert.equal(f.flushes,0);f.detach();

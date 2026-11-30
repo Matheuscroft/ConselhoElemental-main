@@ -12,12 +12,12 @@ export interface AccountOperation {
 }
 export interface AccountOperationQueue {format:'conselho-elemental-operation-queue';version:1;origin:string;userId:string;deviceId:string;nextSequence:number;operations:AccountOperation[]}
 export interface AccountOperationQueueEnvelope {payload:string;checksum:string}
-export interface AccountOperationStorage extends Pick<Storage,'getItem'|'setItem'|'removeItem'>{}
+export type AccountOperationStorage = Pick<Storage,'getItem'|'setItem'|'removeItem'>;
 
 const object=(value:unknown):value is Record<string,unknown>=>!!value&&typeof value==='object'&&!Array.isArray(value);
 const uuid=(value:unknown):value is string=>typeof value==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
 const hash=(value:unknown):value is string=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
-const fail=():never=>{throw new Error('A fila de sincronização local precisa de revisão. Preserve as cópias deste aparelho.');};
+function fail():never{throw new Error('A fila de sincronização local precisa de revisão. Preserve as cópias deste aparelho.');}
 const digest=async(value:string)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,'0')).join('');
 const keyFor=(origin:string,userId:string)=>`${ACCOUNT_OPERATION_QUEUE_PREFIX}${encodeURIComponent(origin)}:${userId}`;
 function assertOperation(value:unknown):asserts value is AccountOperation{

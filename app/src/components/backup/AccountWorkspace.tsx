@@ -1,5 +1,5 @@
 import { EntryArtwork, EntryBrand } from '@/components/entry/EntryVisuals';
-import { connectCurrentAccountProgress, fastForwardUnchangedAccount, receiveReviewedAccountProgress, resumeAccountConnection } from '@/lib/backup/connect-account-progress';
+import { connectCurrentAccountProgress, receiveReviewedAccountProgress, resumeAccountConnection } from '@/lib/backup/connect-account-progress';
 import './account-journey.css';
 import './acesso-conta.css';
 import { ACCOUNT_RESOLUTION_KEY } from '@/lib/backup/account-resolution-key';
@@ -10,7 +10,6 @@ import { ACCOUNT_OAUTH_LABELS, completeAccountOAuth, oauthPkceOptions, oauthRetu
 import { inspectAccountResolution, resolveAccountVersions, resumeAccountResolution, keepLocalAfterResolution, type AccountResolution } from '@/lib/backup/account-resolution';
 import { AccountResolutionPanel } from './AccountResolutionPanel';
 import { reviewAccountVersions } from '@/lib/backup/account-conflict';
-import { reviewAccountBinding } from '@/lib/backup/account-binding';
 import type { LiveAccountSession } from '@/lib/backup/account-live-sync';
 import { ACCOUNT_BINDING_KEY, inspectAccountBinding, type AccountBinding } from '@/lib/backup/account-binding';
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
@@ -394,7 +393,8 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
       const captured=context(token),raw=window.localStorage.getItem(ACCOUNT_BINDING_KEY),owned=session.current,id=identity.current;
       if(!raw||!owned||!id||!navigator.locks)throw new Error('Reabra a conferência da conta antes de sincronizar.');
       await verifyPreviousSafetyCopy(copy,baseline,window.localStorage,window.location.origin);
-      await reviewAccountBinding(raw,window.location.origin,transport(token),window.localStorage);
+      if((await inspectAccountBinding(raw,window.location.origin)).userId!==id)throw new Error('Entre na conta vinculada a esta jornada.');
+      await transport(token).verifyIdentity();
       if(!captured.isCurrent())throw new Error('O progresso mudou. Refaça a conferência antes de sincronizar.');
       const {prepareLiveAccountAccess}=await import('@/lib/backup/account-live-access');
       const handoff=await prepareLiveAccountAccess(owned,{userId:id,bindingRaw:raw,origin:window.location.origin,project:import.meta.env.VITE_SUPABASE_URL,storage:savedAccess(),remember:true});
@@ -459,7 +459,9 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
       setMessage(receive ? 'Trazendo seu progresso para este aparelho…' : 'Salvando na conta…');
       const selectedTransport = resolutionTransport(token);
       let result: { bindingRaw: string };
-      if (pending) result = await resumeAccountConnection(context, { raw: pending.raw, confirmed: true }, selectedTransport);
+      // A linked device opens straight away: the live sync settles an interrupted send and merges both sides.
+      if (binding && !receive) result = await connectCurrentAccountProgress(context, { userId: id, confirmed: true }, selectedTransport);
+      else if (pending) result = await resumeAccountConnection(context, { raw: pending.raw, confirmed: true }, selectedTransport);
       else if (receive) result = await receiveReviewedAccountProgress(context, { review: versions!, confirmed: true }, selectedTransport);
       else if (!binding) {
         const remote = await selectedTransport.readProgress(id);
@@ -486,10 +488,7 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
           result = await connectCurrentAccountProgress(context, { userId: id, confirmed: true }, selectedTransport);
         }
       } else {
-        const advanced=binding&&!pending&&!receive
-          ? await fastForwardUnchangedAccount(context,{userId:id,bindingRaw:window.localStorage.getItem(ACCOUNT_BINDING_KEY)},selectedTransport)
-          : null;
-        result=advanced?{bindingRaw:advanced}:await connectCurrentAccountProgress(context,{userId:id,confirmed:true},selectedTransport);
+        result=await connectCurrentAccountProgress(context,{userId:id,confirmed:true},selectedTransport);
       }
       if (!current()) throw new Error('O acesso mudou. Confira sua conta antes de continuar.');
       const { prepareLiveAccountAccess } = await import('@/lib/backup/account-live-access');
@@ -506,7 +505,7 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
   const authErrorBlock=authError?<div id="entry-auth-error" role="alert" className="restore-workspace-error"><p>{authError}</p>{authCode&&<p className="account-error-code">Código para suporte: {authCode}</p>}</div>:null;
   // Which question to ask: derived on every render from what is known, never stored.
   const remoteKind = remote?.kind === 'snapshot' && !versions ? 'error' : remote?.kind ?? 'looking';
-  const step: Step = ready && blocked ? 'ajuste' : !ready || !userId ? 'entrada' : (pending || resolution) ? 'metade' : binding ? 'ligado'
+  const step: Step = ready && blocked ? 'ajuste' : !ready || !userId ? 'entrada' : ((pending && !binding) || resolution) ? 'metade' : binding ? 'ligado'
     : remoteKind === 'looking' || remoteKind === 'error' ? 'procurando'
     : remoteKind === 'empty' ? (hasLocal ? 'salvar' : 'novo')
     : remoteKind === 'snapshot' ? (hasLocal ? 'escolher' : 'trazer')
@@ -742,7 +741,7 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
         <input ref={file} type="file" name="account-safety-copy" hidden accept="application/json,.json" aria-label="Cópia local salva antes do envio" onChange={event=>{const selected=event.target.files?.[0];event.target.value='';if(selected)select(selected);}}/>
       </>}
     </section>}
-    {binding&&<p className="account-workspace-release">Vínculo guardado em {new Date(binding.createdAt).toLocaleString('pt-BR')}. Entre na mesma conta para conferir outro envio. Edições posteriores continuam neste navegador até confirmação de um novo envio; não há sincronização automática.</p>}
+    {binding&&<p className="account-workspace-release">Vínculo guardado em {new Date(binding.createdAt).toLocaleString('pt-BR')}. Com o app aberto, as edições deste aparelho e dos outros são sincronizadas sozinhas; sem internet, elas ficam aqui até a conexão voltar.</p>}
     {!resolution&&!pending&&!binding&&<section><h2>Já tem progresso em outra conta ou dispositivo?</h2><p>Você pode entrar para conferir e receber o arquivo online. O recebimento exige cópias salvas e confirmação de substituição.</p><button type="button" disabled={busy||blocked||!ACCOUNT_TRANSFER_WRITES_RELEASED} onClick={()=>setReceiveMode(true)}>Quero receber progresso de uma conta</button></section>}
     {!resolution&&(binding||pending||receiveMode)&&<section aria-labelledby="account-versions"><h2 id="account-versions">Confira as versões</h2>
       <p>Compare o que está neste navegador com o arquivo online. Esta ação não escolhe nem substitui uma versão.</p>

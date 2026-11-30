@@ -32,6 +32,13 @@ export interface AccountCommitReceipt {
 const uuid = (value: unknown): value is string => typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
 const object = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 function fail(message: string): never { throw new Error(message); }
+/** A failure that may pass by itself (no connection, server hiccup): the automatic sync retries it. */
+export const ACCOUNT_TRANSIENT_ERROR = 'AccountTransientError';
+/** The account moved to another revision first: the automatic sync merges and tries again. */
+export const ACCOUNT_REVISION_CONFLICT = 'AccountRevisionConflict';
+function failAs(name: string, message: string): never { const error = new Error(message); error.name = name; throw error; }
+export const isTransientAccountError = (error: unknown) => error instanceof Error && error.name === ACCOUNT_TRANSIENT_ERROR;
+export const isAccountRevisionConflict = (error: unknown) => error instanceof Error && error.name === ACCOUNT_REVISION_CONFLICT;
 async function archiveHash(text: string) {
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))), b => b.toString(16).padStart(2, '0')).join('');
 }
@@ -45,8 +52,12 @@ export function createAccountTransport(client: AccountRpcClient, input: AccountT
   const verifyIdentity = async (signal?: AbortSignal) => {
     check(signal);
     let result;
-    try { result = await client.auth.getUser(); } catch { check(signal); return fail('Não foi possível validar a conta no servidor. Nenhum envio foi iniciado.'); }
+    try { result = await client.auth.getUser(); } catch { check(signal); return failAs(ACCOUNT_TRANSIENT_ERROR, 'Não foi possível validar a conta no servidor. Nenhum envio foi iniciado.'); }
     check(signal);
+    if (result.error && !result.data?.user) {
+      const name = object(result.error) ? result.error.name : undefined, status = object(result.error) ? result.error.status : undefined;
+      if (name === 'AuthRetryableFetchError' || status === 0 || (typeof status === 'number' && status >= 500)) failAs(ACCOUNT_TRANSIENT_ERROR, 'Sem conexão estável com o servidor da conta.');
+    }
     if (result.error || result.data?.user?.id !== guard.expectedUserId) fail('A identidade validada não corresponde à conta conferida.');
     return { userId: guard.expectedUserId };
   };
@@ -62,21 +73,21 @@ export function createAccountTransport(client: AccountRpcClient, input: AccountT
     try {
       const request = client.rpc(name, { ...args, p_expected_user_id: guard.expectedUserId });
       result = await (signal && request.abortSignal ? request.abortSignal(signal) : request);
-    } catch { check(signal); return fail(`Não foi possível confirmar ${stage}. Confira o recibo antes de tentar novamente.`); }
+    } catch { check(signal); return failAs(ACCOUNT_TRANSIENT_ERROR, `Não foi possível confirmar ${stage}. Confira o recibo antes de tentar novamente.`); }
     check(signal);
     if (result.error) {
       const message = object(result.error) && typeof result.error.message === 'string' ? result.error.message : '';
       const code = object(result.error) && typeof result.error.code === 'string' && /^[A-Z0-9]{5}$/.test(result.error.code)
         ? result.error.code : null;
       if (message.includes('progress_release_closed')) fail('A integração ainda não foi liberada no servidor. Seu progresso permanece local.');
-      if (message.includes('progress_revision_conflict')) fail('O progresso online mudou. Refaça a comparação antes de enviar.');
+      if (message.includes('progress_revision_conflict')) failAs(ACCOUNT_REVISION_CONFLICT, 'O progresso online mudou. Refaça a comparação antes de enviar.');
       if (message.includes('progress_legacy_requires_review')) fail('Esta conta possui dados no formato anterior. Eles precisam de revisão antes da associação.');
       if (message.includes('progress_legacy_consent_required')) fail('Confirme a preservação dos registros anteriores e o uso da jornada deste aparelho.');
       if (message.includes('progress_legacy_state_changed')) fail('Os registros anteriores da conta mudaram. Refaça a conferência antes de sincronizar.');
       if (message.includes('progress_operation_reused')) fail('Esta tentativa já foi usada para outro conteúdo. Preserve o recibo original.');
       if (message.includes('progress_invalid_archive')) fail(`O servidor recusou a estrutura ou versão do arquivo durante ${stage}. Preserve a cópia local e confira a versão aceita no servidor.`);
       if (message.includes('progress_auth_required')) fail(`A sessão não foi aceita durante ${stage}. Entre novamente na mesma conta antes de continuar.`);
-      fail(`O servidor não confirmou ${stage}${code ? ` (código ${code})` : ''}. Preserve a cópia local e confira o recibo.`);
+      failAs(ACCOUNT_TRANSIENT_ERROR, `O servidor não confirmou ${stage}${code ? ` (código ${code})` : ''}. Preserve a cópia local e confira o recibo.`);
     }
     return result.data;
   }

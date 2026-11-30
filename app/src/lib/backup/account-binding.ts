@@ -38,7 +38,7 @@ export async function sealAccountBinding(value: AccountBinding): Promise<string>
   await inspectAccountBinding(raw,value.origin);
   return raw;
 }
-/** No writes, hydration or implicit rebase. A changed remote revision is a conflict. */
+/** No writes, hydration or implicit rebase. A changed remote revision is reported to the caller (the live sync merges it). */
 export async function reviewAccountBinding(raw: string, origin: string, transport: ReturnType<typeof createAccountTransport>, storage: Pick<Storage,'getItem'>) {
   const binding = await inspectAccountBinding(raw,origin);
   const identity = await transport.verifyIdentity();
@@ -51,8 +51,7 @@ export async function reviewAccountBinding(raw: string, origin: string, transpor
   const { backup } = await inspectProgressBackup(remote.archive);
   const audit = auditCriticalProgress(backup);
   if (audit.issues.length || audit.truncated) invalid();
-  const command = await transport.prepare({ archive:remote.archive, expectedRevision:binding.expectedRevision, operationId:binding.operationId, allProfilesConfirmed:true });
-  const confirmed = await transport.confirm(command);
-  if (confirmed.receipt.revision !== binding.revision) invalid();
+  // Revision and exact archive hash identify the confirmed version. A binding
+  // adopted from another device's save (automatic sync) has no receipt of its own.
   return { binding, localChanged:await accountBaselineDigest(storage) !== binding.baselineDigest };
 }

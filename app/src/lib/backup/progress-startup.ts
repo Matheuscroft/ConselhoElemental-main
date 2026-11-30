@@ -54,9 +54,12 @@ export async function startProgressSession(options: StartupOptions): Promise<voi
         let paused = false;
         try { paused = (await inspectAccountIntent(intentRaw, options.origin ?? '')).phase === 'paused'; }
         catch { options.blocked('pending-account'); return; }
-        // Paused work is safe only in a durable local document. Changes during
-        // hashing cannot silently switch this document back to legacy auth.
-        if (!paused || mode === null || options.storage().getItem(ACCOUNT_INTENT_KEY) !== intentRaw
+        // A bound device settles an interrupted send by itself: the live sync asks
+        // the account for its receipt and adopts or drops it (the edits it carried
+        // are still in this browser). Unbound, paused work is safe only in a
+        // durable local document. Changes during hashing cannot silently switch
+        // this document back to legacy auth.
+        if ((bindingRaw === null && (!paused || mode === null)) || options.storage().getItem(ACCOUNT_INTENT_KEY) !== intentRaw
           || options.storage().getItem(LOCAL_PROGRESS_MODE_KEY) !== mode
           || options.storage().getItem(RESTORE_JOURNAL_KEY) !== null) { options.blocked('pending-account'); return; }
       }
