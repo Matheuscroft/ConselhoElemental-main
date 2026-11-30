@@ -18,8 +18,8 @@ async function applyToStores() {
   await useWorkoutStore.persist.rehydrate();
 }
 
-export async function mountAccountApp(root: HTMLElement, connection: LiveAccountSession | AccountAppConnection) {
-  if (!hasExclusiveProgressSession() || !isRestoredLocalDocument()) throw new Error('Reabra a conferência da conta antes de sincronizar.');
+/** The live sync of the tab that holds the progress lease, wired to its session (identity watch, token refresh). */
+function startAppSync(connection: LiveAccountSession | AccountAppConnection) {
   const opened: AccountAppConnection = 'connect' in connection || 'session' in connection ? connection as AccountAppConnection : { session: connection };
   const cleanups: (() => void)[] = [];
   const wire = (session: LiveAccountSession) => {
@@ -35,7 +35,14 @@ export async function mountAccountApp(root: HTMLElement, connection: LiveAccount
     ...('session' in opened ? { session: opened.session } : { identity: opened.identity, connect: opened.connect }),
   });
   if ('session' in opened) wire(opened.session);
-  const unstatus = sync.subscribe(()=>{if(sync.getSnapshot().status==='stopped')queueMicrotask(()=>{for(const cleanup of cleanups.splice(0))cleanup();});});
+  const cleanup = () => { for (const end of cleanups.splice(0)) end(); };
+  const unstatus = sync.subscribe(()=>{if(sync.getSnapshot().status==='stopped')queueMicrotask(cleanup);});
+  return { sync, cleanup: () => { cleanup(); unstatus(); } };
+}
+
+export async function mountAccountApp(root: HTMLElement, connection: LiveAccountSession | AccountAppConnection) {
+  if (!hasExclusiveProgressSession() || !isRestoredLocalDocument()) throw new Error('Reabra a conferência da conta antes de sincronizar.');
+  const { sync, cleanup } = startAppSync(connection);
   let detach: (()=>void) | undefined;
   try {
     // Never hold the app hostage to the network: local data opens offline too.
@@ -48,6 +55,21 @@ export async function mountAccountApp(root: HTMLElement, connection: LiveAccount
     mountApp(root,sync);
     const { attachAccountSync } = await import('./lib/backup/attach-account-sync');
     detach = attachAccountSync(sync);
-  } catch (error) { detach?.(); for(const cleanup of cleanups.splice(0))cleanup(); unstatus(); sync.forgetAccess(); throw error; }
-  return () => { detach?.(); for(const cleanup of cleanups.splice(0))cleanup(); unstatus(); sync.stop(); };
+  } catch (error) { detach?.(); cleanup(); sync.forgetAccess(); throw error; }
+  return () => { detach?.(); cleanup(); sync.stop(); };
+}
+
+/**
+ * A follower tab inherited the lease (the leading tab closed): it starts syncing
+ * in place, under the app it already shows. Same sync as a first tab's.
+ */
+export async function promoteToLeader(connection: AccountAppConnection) {
+  if (!hasExclusiveProgressSession() || !isRestoredLocalDocument()) throw new Error('Reabra o app para sincronizar.');
+  const { sync, cleanup } = startAppSync(connection);
+  try {
+    markLiveAccountDocument();
+    const { attachAccountSync } = await import('./lib/backup/attach-account-sync');
+    attachAccountSync(sync);
+    return sync;
+  } catch (error) { cleanup(); sync.stop(); throw error; }
 }

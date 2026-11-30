@@ -1,3 +1,15 @@
+## Segunda aba acompanha a primeira (30/11/2026)
+
+Item 4 de `docs/plans/PENDENCIAS-ORDENADAS.md`. Antes, com o app aberto numa aba, outra aba mostrava "Seu progresso está em uso". Agora:
+
+- `startProgressSession` ganhou `follow`: sem a trava exclusiva, num aparelho ligado a uma conta e sem nada pela metade (restauração ou escolha), a aba abre como seguidora (`src/mount-follower-app.ts`). Sem vínculo, ou com algo pela metade, continua "ocupado".
+- A seguidora monta o app com `createFollowingSync` (`src/lib/backup/following-sync.ts`): status `following`, ponto do topo verde com "A outra aba aberta do app salva na conta"; não fala com a conta; sair, trocar senha e excluir ficam na aba líder (o cartão explica).
+- Edições na seguidora vão para o localStorage; a líder agora **recarrega os stores e salva** quando outra aba escreve o progresso (`attach-account-sync.ts`), em vez de parar e esquecer o acesso. Mudança no vínculo, envio, escolha, modo ou restauração em outra aba continua parando a líder. A seguidora recarrega os stores quando a líder escreve (edições dela e o que veio de outros aparelhos) e recarrega a página se o vínculo sumir (saiu, trocou ou excluiu a conta na outra aba).
+- Quando a aba líder fecha, a seguidora recebe a trava (`awaitProgressLease`) e começa a sincronizar ali mesmo (`promoteToLeader` em `mount-account-app.ts`, conexão de `savedAccountConnection` em `mount-account-resume.ts`); se não conseguir, recarrega e segue o caminho normal.
+- `persist.rehydrate` do zustand 5 não grava de volta (só com migração), então as duas abas não ficam se reescrevendo.
+- Transição: uma aba aberta com o código anterior a este deploy ainda para e esquece o acesso se outra aba escrever o progresso; basta recarregar as abas depois de atualizar.
+- Testes: `tests/backup/second-tab.test.mjs` (seguir, recusar, assumir a trava, proxy) e `account-sync-lifecycle.test.mjs` (líder recarrega e salva; vínculo ainda para; promoção sem remontar).
+
 ## Trocar senha dentro do app (30/11/2026)
 
 "Minha conta" → "Trocar senha" (`AccountPasswordSection.tsx`, `src/lib/backup/account-password.ts`, `changePassword` em `account-live-sync.ts`): nova senha duas vezes (mín. 8); usa `auth.updateUser` da sessão conectada. Conta só Google ganha uma senha (passa a entrar também por e-mail). Se o Supabase exigir confirmação recente (`reauthentication_needed`), `auth.reauthenticate()` manda um código por e-mail e o mesmo painel pede o código (`nonce`). Erros com motivo: senha igual, fraca, código inválido, sem conexão. O "Esqueci minha senha" da entrada continua para quem não está logado. Testes: `tests/backup/account-password.test.mjs`.

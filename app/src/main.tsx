@@ -119,6 +119,8 @@ async function openProgress() {
     if (hasValidAccountAccess()) {
       await startProgressSession({storage:()=>window.localStorage,origin:window.location.origin,locks:navigator.locks,exclusive:true,
         load:async()=>{const {mountAccountResume}=await import('./mount-account-resume');await mountAccountResume(root);},
+        // Already open in another tab: this one follows it instead of "Seu progresso está em uso".
+        follow:async()=>{const {mountFollowerApp}=await import('./mount-follower-app');await mountFollowerApp(root,navigator.locks);},
         blocked:reason=>{if(reason==='pending-account')void openAccountWorkspace();else if(reason==='pending-restore')void openRestoreWorkspace();else showProgressStartup(root,reason);},
       });return;
     }

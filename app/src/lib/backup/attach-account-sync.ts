@@ -35,7 +35,12 @@ export function attachAccountSync(sync: LiveAccountSync, surface: Window = windo
     else if (status === 'idle') schedule();
   });
   const external = (event: StorageEvent) => {
-    if (event.key === null || [STORE_KEYS.core,STORE_KEYS.fitness,ACCOUNT_BINDING_KEY,ACCOUNT_INTENT_KEY,ACCOUNT_RESOLUTION_KEY,LOCAL_PROGRESS_MODE_KEY,RESTORE_JOURNAL_KEY].includes(event.key)) {
+    // Another tab of this app follows this one and edits the same progress
+    // (mount-follower-app.ts): load its write here and send it with the next save.
+    if (event.key === STORE_KEYS.core) { void useAppStore.persist?.rehydrate(); schedule(); return; }
+    if (event.key === STORE_KEYS.fitness) { void useWorkoutStore.persist?.rehydrate(); schedule(); return; }
+    // The link to the account changed elsewhere: this session no longer owns it.
+    if (event.key === null || [ACCOUNT_BINDING_KEY,ACCOUNT_INTENT_KEY,ACCOUNT_RESOLUTION_KEY,LOCAL_PROGRESS_MODE_KEY,RESTORE_JOURNAL_KEY].includes(event.key)) {
       clear(); sync.invalidate();
     }
   };

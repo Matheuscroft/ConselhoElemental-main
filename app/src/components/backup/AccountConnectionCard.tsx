@@ -12,6 +12,8 @@ const localSnapshot = () => local;
 export function AccountConnectionCard({ sync, profileName }: { sync: LiveAccountSync | null; profileName: string }) {
   const view = useSyncExternalStore(sync?.subscribe ?? subscribeLocal, sync?.getSnapshot ?? localSnapshot, localSnapshot);
   const paused = ['pending','blocked','stopped'].includes(view.status);
+  // A follower tab (another tab of the app leads): account actions belong to the leading tab.
+  const following = view.status === 'following';
   const saved = view.status === 'saved';
   const date = view.lastSavedAt && Number.isFinite(Date.parse(view.lastSavedAt)) ? new Date(view.lastSavedAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : null;
   const [leaving, setLeaving] = useState(false);
@@ -37,9 +39,11 @@ export function AccountConnectionCard({ sync, profileName }: { sync: LiveAccount
         {date && <small>Última versão salva: {date}</small>}
         <p>Atividades, XP, conquistas e treinos são salvos juntos. Tudo é sincronizado sozinho entre seus aparelhos, inclusive o que você fizer sem internet.</p>
         {paused && <a className="account-connection-primary" href="/?progresso=conta"><LogIn size={18} aria-hidden="true" />Entrar de novo</a>}
-        <button type="button" className="account-connection-link" disabled={leaving} onClick={() => void disconnect()}>{leaving ? 'Salvando e saindo…' : 'Sair da conta'}</button>
-        {!paused && <AccountPasswordSection sync={sync} />}
-        {!paused && <AccountDeleteSection sync={sync} />}
+        {following ? <small>Para sair, trocar a senha ou excluir a conta, use a outra aba aberta do app, ou feche-a e volte aqui.</small> : <>
+          <button type="button" className="account-connection-link" disabled={leaving} onClick={() => void disconnect()}>{leaving ? 'Salvando e saindo…' : 'Sair da conta'}</button>
+          {!paused && <AccountPasswordSection sync={sync} />}
+          {!paused && <AccountDeleteSection sync={sync} />}
+        </>}
       </> : <>
         <p>Guarde sua jornada e continue em qualquer aparelho.</p>
         <a className="account-connection-primary" href="/?progresso=conta&modo=cadastro"><UserRoundPlus size={20} aria-hidden="true" />Criar minha conta</a>

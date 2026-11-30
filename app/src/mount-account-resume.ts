@@ -9,6 +9,18 @@ import { ACCOUNT_BINDING_KEY } from './lib/backup/account-binding';
 /** Loaded under the exclusive progress lease; failures never fall through to App. */
 const etapa=(p:number)=>{try{(window as unknown as {__abertura?:(p:number)=>void}).__abertura?.(p);}catch{/* the opening scene is only decoration */}};
 
+/** This device's link and saved access, checked offline; the connection itself happens later, in the background. */
+export async function savedAccountConnection(){
+  if(!isRestoredLocalDocument())throw new Error('Confira o vínculo local.');
+  const access=accountAccessStorage(undefined,window);
+  const config={url:import.meta.env.VITE_SUPABASE_URL,key:import.meta.env.VITE_SUPABASE_ANON_KEY};
+  // Offline-capable: the app opens on this device's data and connects in the background.
+  const saved=await inspectSavedAccountAccess({config,origin:window.location.origin,storage:window.localStorage,accessStorage:access,isExclusive:hasExclusiveProgressSession});
+  const connect=()=>connectSavedAccountAccess({config,origin:window.location.origin,accessStorage:access,userId:saved.userId,
+    bindingRaw:()=>window.localStorage.getItem(ACCOUNT_BINDING_KEY)??saved.bindingRaw,isCurrent:hasExclusiveProgressSession});
+  return {identity:{userId:saved.userId,bindingRaw:saved.bindingRaw},connect};
+}
+
 export async function mountAccountResume(root: HTMLElement) {
   // The record stays wherever it was saved (this tab or this device); reads cover both.
   etapa(32);
@@ -16,13 +28,9 @@ export async function mountAccountResume(root: HTMLElement) {
   try {
     const config={url:import.meta.env.VITE_SUPABASE_URL,key:import.meta.env.VITE_SUPABASE_ANON_KEY};
     if(window.localStorage.getItem(ACCOUNT_BINDING_KEY)!==null){
-      if(!isRestoredLocalDocument())throw new Error('Confira o vínculo local.');
-      // Offline-capable: the app opens on this device's data and connects in the background.
-      const saved=await inspectSavedAccountAccess({config,origin:window.location.origin,storage:window.localStorage,accessStorage:access,isExclusive:hasExclusiveProgressSession});
-      const connect=()=>connectSavedAccountAccess({config,origin:window.location.origin,accessStorage:access,userId:saved.userId,
-        bindingRaw:()=>window.localStorage.getItem(ACCOUNT_BINDING_KEY)??saved.bindingRaw,isCurrent:hasExclusiveProgressSession});
+      const connection=await savedAccountConnection();
       etapa(62);
-      await mountAccountApp(root,{identity:{userId:saved.userId,bindingRaw:saved.bindingRaw},connect});
+      await mountAccountApp(root,connection);
     }else{
       const {resumeAuthenticatedAccountSession}=await import('./lib/backup/resume-authenticated-account');
       const session=await resumeAuthenticatedAccountSession({config,origin:window.location.origin,accessStorage:access,isCurrent:hasExclusiveProgressSession});

@@ -21,6 +21,34 @@ interface StartupOptions {
   blocked: (reason: StartupBlock) => void;
   /** Tests can end the lifetime. Production holds the shared lease until document destruction. */
   lifetime?: Promise<void>;
+  /**
+   * Another tab already holds the progress: open this one as its follower instead
+   * of "busy" (mount-follower-app.ts). Only for a device linked to an account, with
+   * nothing halfway (no restore or account choice in progress).
+   */
+  follow?: () => Promise<void>;
+}
+
+/**
+ * A follower tab waits here for the progress lease. When the leading tab ends,
+ * this tab gets it and `promote` runs under it, exactly as a first tab would; the
+ * lease is then held until this document ends.
+ */
+export function awaitProgressLease(locks: Pick<LockManager, 'request'>, promote: () => Promise<void>): Promise<void> {
+  return locks.request(PROGRESS_SESSION_LOCK, { mode: 'exclusive' }, async () => {
+    exclusiveSession = true;
+    await promote();
+    await new Promise<void>(() => {});
+  }).then(() => {}, () => {});
+}
+
+/** Whether this document may follow the tab that holds the progress. */
+async function followable(storage: Pick<Storage, 'getItem'>, origin: string): Promise<boolean> {
+  if (storage.getItem(ACCOUNT_RESOLUTION_KEY) !== null || storage.getItem(RESTORE_JOURNAL_KEY) !== null) return false;
+  const bindingRaw = storage.getItem(ACCOUNT_BINDING_KEY);
+  if (bindingRaw === null) return false;
+  try { await inspectAccountBinding(bindingRaw, origin); } catch { return false; }
+  return storage.getItem(ACCOUNT_BINDING_KEY) === bindingRaw;
 }
 
 /** No stores, hydration, auth or writes before the guard.
@@ -87,7 +115,15 @@ export async function startProgressSession(options: StartupOptions): Promise<voi
   }
   try {
     await options.locks.request(PROGRESS_SESSION_LOCK, { mode: options.exclusive ? 'exclusive' : 'shared', ifAvailable: true }, async lock => {
-      if (!lock) { options.blocked('busy'); return; }
+      if (!lock) {
+        let follows = false;
+        try { follows = !!options.follow && await followable(options.storage(), options.origin ?? ''); } catch { follows = false; }
+        if (!follows) { options.blocked('busy'); return; }
+        isolateRestoredLocalDocument();
+        applicationImportStarted = true;
+        try { await options.follow!(); } catch { options.blocked('startup-failed'); }
+        return;
+      }
       exclusiveSession = options.exclusive === true;
       try { await enter(); } finally { exclusiveSession = false; }
     });

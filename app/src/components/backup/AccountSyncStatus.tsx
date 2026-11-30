@@ -13,6 +13,7 @@ export function accountSyncIndicator(view: Pick<AccountSyncView, 'status'> | nul
   if (!view) return null;
   switch (view.status) {
     case 'saved': return { state: 'saved', label: 'Tudo salvo na conta' };
+    case 'following': return { state: 'saved', label: 'A outra aba aberta do app salva na conta' };
     case 'offline': return { state: 'offline', label: 'Sem internet; salvo neste aparelho' };
     case 'pending': case 'blocked': case 'stopped': return { state: 'attention', label: 'Sincronização pausada' };
     default: return { state: 'syncing', label: 'Sincronizando' };

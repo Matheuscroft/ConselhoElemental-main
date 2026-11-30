@@ -25,7 +25,7 @@ export interface LiveAccountSession {
   activateResume?: () => void;
   forgetResume?: () => void;
 }
-export type AccountSyncStatus = 'idle' | 'offline' | 'checking' | 'saving' | 'saved' | 'retrying' | 'pending' | 'blocked' | 'stopped';
+export type AccountSyncStatus = 'idle' | 'offline' | 'checking' | 'saving' | 'saved' | 'retrying' | 'pending' | 'blocked' | 'stopped' | 'following';
 export interface AccountSyncView { status: AccountSyncStatus; message: string; lastSavedAt?: string; email?: string }
 export interface StorePair { core: string; fitness: string }
 interface Options {
