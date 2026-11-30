@@ -27,20 +27,46 @@ Após conectar a integração Supabase, uma consulta de leitura confirmou que o 
 5. A limpeza da conta atual foi concluída pelo fluxo de resolução com revisão/recibo novos e projeção zerada visível neste PC. Uma revisão nova impede que a tentativa antiga restaure o progresso descartado. Confirmar a leitura em segundo aparelho no aceite de integração. Os exports guardados em Downloads continuam como cópia externa, se Matheus quiser conservá-los.
 6. Só depois de testes de primeiro cadastro, segundo aparelho, edição offline/reabertura offline/reconexão, resposta perdida, conflito simultâneo, catálogo personalizado e reset entre aparelhos, retirar as telas normais de migração. Manter uma tela excepcional de recuperação de conflitos reais.
 
+### Requisito de sincronização bidirecional sem perda
+
+“Sincronizar automaticamente” significa propagar para os outros aparelhos cada criação, edição e exclusão feita em qualquer aparelho, inclusive após períodos offline e alterações concorrentes. Não significa preferir sempre o arquivo mais recente nem fazer união ingênua de listas.
+
+O protocolo atual persiste um snapshot integral e usa CAS pela revisão. Não contém identidade de mutação, versão por entidade ou tombstone para exclusões. Portanto, dois snapshots não permitem distinguir com segurança item ainda não baixado de item removido; também não permitem resolver duas edições concorrentes do mesmo item. `fastForwardUnchangedAccount` cobre apenas um dispositivo comprovadamente inalterado e não é a solução completa pedida por Matheus.
+
+Antes de retirar conferências ou chamar sincronização de “sem medo de perder”, implementar uma fila durável de operações com `operationId` estável, entidade/ID, base version, payload ou tombstone, autor/dispositivo e recibo do servidor. Operações aditivas independentes (criações distintas) podem ser combinadas; edições concorrentes no mesmo ID e dependências (por exemplo, apagar pai com filhos ou registro com recibo XP) precisam de regra sem perda validada pelo domínio ou uma escolha explícita. Recibos de conclusão/XP não podem ser reproduzidos ao reenviar operação. Servidor aplica as operações idempotentemente, preserva tombstones até confirmação de todos os dispositivos ativos ou prazo/estratégia documentada, e retorna cursor/checkpoint. Snapshot integral fica como checkpoint/backup, não como unidade de mesclagem.
+
+Sem migration/backend para aceitar e registrar esse protocolo, o cliente não pode garantir sincronização bidirecional sem perdas. A mudança local de fast-forward não habilita por si só a fila operacional e não deve ser publicada como comportamento completo.
+
 ## Critérios de aceite antes de publicação
 
 - Conta nova, navegador limpo: login/cadastro → jornada vazia ativa sem botão de sincronização; primeira edição aparece em outro aparelho após recibo confirmado.
 - Aparelho novo: leitura remota não cria revisão; nenhum catálogo padrão é copiado para o registro do usuário.
 - Offline após primeira conexão: fechar/reabrir, editar, fechar/reabrir e reconectar preserva exatamente as mesmas operações, IDs, XP e recibos; status informa quando ainda é apenas local.
 - Dois aparelhos com edições distintas chegam ao mesmo estado; edição concorrente do mesmo item e exclusão concorrente não perdem informação silenciosamente.
+- Criação, edição e exclusão convergem nos dois sentidos depois de reconectar; tombstones impedem que item apagado reapareça quando outro aparelho envia snapshot antigo.
 - Interrupção antes/depois de commit, recibo e gravação local retoma com a mesma operação e nunca duplica pontuação.
 - Reset da conta atual é verificado por readback e por um segundo aparelho; intents antigos não conseguem reintroduzir dados descartados.
 
+## Inventário para instrumentar mutações
+
+O fluxo atual tem dois níveis de persistência em Zustand: `appStore` e `workoutStore` serializam estado local em suas chaves próprias; `attachAccountSync` assina os stores e agenda o envio do snapshot integral após qualquer mudança fora de `timer`. Esse observador é suficiente apenas para perceber “algo mudou”; ele não sabe se foi uma mutação do usuário, hidratação, correção derivada ou estado transitório, nem preserva exclusões individuais.
+
+Domínios a classificar antes de registrar operações:
+
+- `appStore`: ações/tarefas e seus filhos, hábitos/rituais, ciclos/sequências, perfis, projetos/jornadas/rascunhos, personalizações, seleções e ordenação. Muitos comandos atualizam mais de uma coleção na mesma chamada.
+- `workoutStore`: catálogo nativo e customizado, planos/modelos salvos, sessão ativa, histórico/sessões, medidas e records. Catálogo padrão e estado ativo/temporário não devem ser enviados como se fossem entidades de usuário.
+- XP, níveis, conclusão e recibos: são atualizados por vários comandos e rotinas de recuperação. Não enviar saldo derivado como operação aditiva; escolher registros autoritativos idempotentes e derivar o saldo, ou garantir uma chave única de recibo no servidor.
+- Hidratação, migração de formato, normalização de catálogo e recuperação de dados podem chamar `set` sem uma intenção de usuário. Precisam ser ignoradas pelo capturador ou representadas por uma operação de sistema controlada.
+
+Primeiro corte recomendado para instrumentação: entidades personalizadas com IDs estáveis e sem efeito em XP (por exemplo, metadados de um plano de treino salvo), registrando payload completo e baseHash. Antes de ampliar: transformar persistência do store e append da fila em uma transação recuperável (IndexedDB), marcar origem de mutação para evitar recapturar hidratações, definir delete/ordem e reconciliar só quando a versão base coincidir. Não conectar `persist` aos deltas genéricos sem essa barreira.
+
 ## Sequência de implementação
 
-1. Protocolo de inicialização e hidratação somente de leitura para conta nova/aparelho novo; binding de leitura sem commit artificial. Testar com PGlite e Auth simulado.
-2. Journal de operações e retomada offline, mantendo o backup integral como checkpoint. Introduzir reconciliação de conflitos por entidade e cobertura de pontuação/recibos.
-3. Catálogo global estável e migração de referências de Treinos; ajustar validador SQL e fixtures. Testar todos os dados existentes antes de aplicar em servidor.
-4. Reset protegido da conta atual concluído localmente e confirmado no Supabase. Simplificar a UI de login; remover controles de migração da jornada normal, conservando recuperação excepcional.
+1. **Fundação local (parcial):** envelope de operação com `operationId`, dispositivo, sequência, tipo de entidade, `baseHash`, payload/tombstone, checksum e fila por origem/usuário; diff JSON por caminho/ID produz upsert/delete/order. A etapa seguinte preparou o draft local `supabase/migrations/20261129090000_progress_operation_stream.sql` e os métodos de transporte `pushOperations`/`pullOperations`. Ainda não houve aplicação no projeto Supabase e nenhum store chama a fila ou o transporte.
+2. Instrumentar comandos do domínio para gravar operação junto da alteração local de forma atômica/recuperável; classificar entidades append-only, mutáveis, XP/recibos e dependências. Capturar deleções com tombstones. Inventário inicial dos dois stores registrado acima; falta escolher e entregar o primeiro slice sem efeito em XP.
+3. Revisar e aprovar o draft de RPC; completar a aplicação atômica das operações no estado canônico (baseHash/CAS, deduplicação de recibos) e política de retenção/checkpoint. Só então aplicar migration; conectar cliente para envio, ACK, leitura por cursor e aplicação local recuperável.
+4. Resolver conflitos do mesmo ID sem perda (preservar variantes e pedir escolha apenas quando não houver regra determinística segura); testar dois aparelhos concorrentes, offline longo, resposta perdida, excluir/editar e reenvio. Somente depois ligar sincronização automática.
+5. Catálogo global estável e migração de referências nativas; ajustar validador e fixtures, revisar todos os dados existentes.
+6. Validar conta nova, PC + celular real e reset protegido; simplificar login e remover fluxo normal manual somente quando os critérios anteriores passarem, mantendo recuperação excepcional.
 
 Não existe garantia de sincronização invisível em todos os aparelhos no código atual. O reset da conta atual não deve ser confundido com essa implementação futura.

@@ -1,5 +1,5 @@
 import { EntryArtwork, EntryBrand } from '@/components/entry/EntryVisuals';
-import { connectCurrentAccountProgress, receiveReviewedAccountProgress, resumeAccountConnection } from '@/lib/backup/connect-account-progress';
+import { connectCurrentAccountProgress, fastForwardUnchangedAccount, receiveReviewedAccountProgress, resumeAccountConnection } from '@/lib/backup/connect-account-progress';
 import './account-journey.css';
 import './acesso-conta.css';
 import { ACCOUNT_RESOLUTION_KEY } from '@/lib/backup/account-resolution-key';
@@ -485,7 +485,12 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
           }
           result = await connectCurrentAccountProgress(context, { userId: id, confirmed: true }, selectedTransport);
         }
-      } else result = await connectCurrentAccountProgress(context, { userId: id, confirmed: true }, selectedTransport);
+      } else {
+        const advanced=binding&&!pending&&!receive
+          ? await fastForwardUnchangedAccount(context,{userId:id,bindingRaw:window.localStorage.getItem(ACCOUNT_BINDING_KEY)},selectedTransport)
+          : null;
+        result=advanced?{bindingRaw:advanced}:await connectCurrentAccountProgress(context,{userId:id,confirmed:true},selectedTransport);
+      }
       if (!current()) throw new Error('O acesso mudou. Confira sua conta antes de continuar.');
       const { prepareLiveAccountAccess } = await import('@/lib/backup/account-live-access');
       const handoff = await prepareLiveAccountAccess(opened, { userId: id, bindingRaw: result.bindingRaw, origin: window.location.origin, project: import.meta.env.VITE_SUPABASE_URL, storage: savedAccess(), remember: true, email: email.trim() });

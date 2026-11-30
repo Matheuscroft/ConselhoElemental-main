@@ -1,12 +1,14 @@
 import { ACCOUNT_TRANSFER_WRITES_RELEASED } from './account-release';
-import { ACCOUNT_BINDING_KEY, reviewAccountBinding } from './account-binding';
+import { ACCOUNT_BINDING_KEY, inspectAccountBinding, reviewAccountBinding } from './account-binding';
 import { ACCOUNT_INTENT_KEY } from './account-intent';
 import { ACCOUNT_RESOLUTION_KEY } from './account-resolution-key';
 import { beginAccountTransfer, finishAccountTransferLocally, reviewAccountTransfer } from './account-transfer';
 import { createWorkspaceSafetyCopy, readWorkspaceBaseline } from './workspace-preview';
 import { resolveAccountVersions } from './account-resolution';
-import type { reviewAccountVersions } from './account-conflict';
+import { reviewAccountVersions } from './account-conflict';
 import type { createAccountTransport } from './account-transport';
+import { RESTORE_JOURNAL_KEY } from './restore-journal';
+import { accountBaselineDigest, accountDigest } from './account-intent';
 
 type Context = Parameters<typeof beginAccountTransfer>[0];
 type Transport = ReturnType<typeof createAccountTransport>;
@@ -59,6 +61,28 @@ export async function receiveReviewedAccountProgress(context: Context, input: { 
     local: review.localArchive, online: review.remoteArchive, pending: review.pendingArchive,
   }, allProfilesConfirmed: true, replacementConfirmed: true }, transport);
   if (result.outcome !== 'resolved') throw new Error('Confira o recibo da tentativa antes de abrir sua jornada.');
+  return completed(context);
+}
+
+/** Advance a device to the latest online archive only when its local domain is
+ * byte-for-byte unchanged from the last confirmed binding. Conflicts, pending
+ * writes and local edits stay in the explicit review flow. */
+export async function fastForwardUnchangedAccount(context: Context, input: { userId: string; bindingRaw?: string | null }, transport: Transport) {
+  permitted(context, true);
+  const storage=context.storage(),raw=input.bindingRaw??storage.getItem(ACCOUNT_BINDING_KEY);
+  if(!raw||storage.getItem(ACCOUNT_BINDING_KEY)!==raw)return null;
+  if(storage.getItem(ACCOUNT_INTENT_KEY)!==null||storage.getItem(ACCOUNT_RESOLUTION_KEY)!==null||storage.getItem(RESTORE_JOURNAL_KEY)!==null)return null;
+  const binding=await inspectAccountBinding(raw,context.origin);
+  if(binding.userId!==input.userId)throw new Error('O acesso não corresponde à conta deste progresso.');
+  if(await accountBaselineDigest(storage)!==binding.baselineDigest)return null;
+  const review=await reviewAccountVersions({origin:context.origin,expectedUserId:input.userId,storage,isCurrent:context.isCurrent,transport});
+  if(storage.getItem(ACCOUNT_BINDING_KEY)!==raw)return null;
+  if(review.revision===binding.revision){
+    if(await accountDigest(review.remoteArchive)===binding.archiveSha256)return null;
+    throw new Error('A conta mudou sem uma nova revisão válida. Preserve as versões para conferir.');
+  }
+  const result=await resolveAccountVersions(context,{review,direction:'online',copies:{local:review.localArchive,online:review.remoteArchive,pending:review.pendingArchive},allProfilesConfirmed:true,replacementConfirmed:true},transport);
+  if(result.outcome!=='resolved')throw new Error('O recibo do progresso online ainda precisa ser conferido.');
   return completed(context);
 }
 

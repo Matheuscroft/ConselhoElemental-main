@@ -1,3 +1,7 @@
+## Conta canônica entre aparelhos — operação idempotente e merge seguro (29/11/2026)
+
+Parcela 2 preparada localmente: fila e diff por entidade; draft de migration `20261129090000_progress_operation_stream.sql` e métodos RPC `pushOperations`/`pullOperations` no transporte. Inventário identificou `appStore` e `workoutStore` como persistências locais; o listener atual só agenda snapshots integrais e não distingue gravação de usuário, hidratação, exclusão ou estado derivado. Nenhum store chama a nova fila/transporte e o SQL não foi aplicado. Próxima parcela: IndexedDB recuperável + origem explícita de mutação e um primeiro domínio customizado sem XP; em paralelo, contrato de reducer/baseHash/checkpoint. Não retirar recuperação manual nem publicar como sincronização completa.
+
 ## FE-SKIN-1 — skin elemental, lotes 1–3 e polimento — em revisão, não publicado (28/11/2026)
 
 Entregue localmente no branch `claude/intelligent-raman-e0c6bf` (commits `7bbb296`, `c808816`, `a4e1d76`, sem push): tokens de cor e selo, glifos elementais redesenhados, componente `SeloElemental` em telas de elemento e polimento de cabeçalho e de Rituais. Detalhe, evidências e pendências em [CONTINUIDADE.md](CONTINUIDADE.md), seção "Skin elemental, lotes 1–3 e polimento". Versão 0.1.145 mantida. Estado: em revisão; nenhum item aceito. Só o orquestrador marca aceite. Pendentes: QA em iPhone real, WebKit, 768 px e movimento reduzido; itens abertos listados na continuidade.

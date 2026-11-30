@@ -11,6 +11,7 @@ import { STORE_KEYS } from './progress-backup';
 import { createAccountReviewSession } from './account-session';
 import { createAccountTransport } from './account-transport';
 import { prepareLiveAccountAccess } from './account-live-access';
+import { fastForwardUnchangedAccount } from './connect-account-progress';
 
 /** Exclusive pre-bootstrap only. Never hydrates, merges, retries an intent or reads legacy Auth. */
 export async function resumeAccountSession(options: {
@@ -48,8 +49,15 @@ export async function resumeAccountSession(options: {
       if(identity.data.user?.id!==saved.userId)throw new Error('Não foi possível validar a conta salva.');
       raw=persistRestoredAccess({storage:accessStorage,origin,project,userId:saved.userId,session:restored.data.session,previous:{raw,consentedAt:saved.consentedAt}});check();
       const transport=createAccountTransport(owned.client,{expectedUserId:saved.userId,currentUserId:()=>active?saved.userId:null,isCurrent:current});
-      await reviewAccountBinding(bindingRaw,origin,transport,storage);check();
-      const handoff=await prepareLiveAccountAccess(owned,{userId:saved.userId,bindingRaw,origin,project,storage:accessStorage,remember:true,email:identity.data.user.email,previous:{raw,consentedAt:saved.consentedAt}});check();
+      let currentBinding=bindingRaw;
+      try { await reviewAccountBinding(currentBinding,origin,transport,storage); }
+      catch(error){
+        const advanced=await fastForwardUnchangedAccount({origin,storage:()=>storage,locks:options.locks,otherTabsClosed:true,isCurrent:current},{userId:saved.userId,bindingRaw:currentBinding},transport);
+        if(!advanced)throw error;
+        currentBinding=advanced;
+      }
+      check();
+      const handoff=await prepareLiveAccountAccess(owned,{userId:saved.userId,bindingRaw:currentBinding,origin,project,storage:accessStorage,remember:true,email:identity.data.user.email,previous:{raw,consentedAt:saved.consentedAt}});check();
       active=false;return handoff;
     }catch(error){active=false;owned.dispose();throw error;}
   },options.locks);
