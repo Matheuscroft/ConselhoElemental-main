@@ -12,6 +12,7 @@ import './styles/elemental-blocos.css'
 import './lib/backup/startup-screen.css'
 import { startProgressSession } from './lib/backup/progress-startup'
 import { showProgressStartup } from './lib/backup/startup-screen'
+import { registerServiceWorker } from './lib/offline/register-service-worker'
 
 // ── Fase 1: Força Dark Mode globalmente ────────────────────────────────
 // A classe 'dark' no <html> ativa os tokens CSS do Design System Arcano
@@ -21,6 +22,8 @@ const root = document.getElementById('root')!;
 const etapa=(p:number)=>{try{(window as unknown as {__abertura?:(p:number)=>void}).__abertura?.(p);}catch{/* the opening scene is only decoration */}};
 etapa(14);
 showProgressStartup(root);
+// The app itself is kept on the device so it opens without a connection.
+registerServiceWorker();
 function hasValidAccountAccess() {
   const raw=accountAccessStorage(undefined,window).getItem(ACCOUNT_TAB_ACCESS_KEY),project=import.meta.env.VITE_SUPABASE_URL as string|undefined;
   if(!raw||!project)return false;

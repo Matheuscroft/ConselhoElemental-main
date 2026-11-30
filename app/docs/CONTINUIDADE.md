@@ -1,3 +1,13 @@
+## App abre sem internet: service worker (30/11/2026)
+
+Aceite de Matheus no deploy `0812a61`: a sincronização entre notebook e iPhone funcionou, mas, sem internet, recarregar ou reabrir mostrava "offline". Causa: o app tinha manifest, mas nenhum service worker; sem rede, o navegador não tinha cópia do app. Os dados estavam salvos no aparelho.
+
+Correção: `vite-service-worker.ts` gera `/sw.js` no build, com a lista exata de arquivos daquela versão (`src/lib/offline/service-worker-source.ts`), registrado em `main.tsx` só em produção. Na instalação guarda a página e todos os JS/CSS (~6 MB descompactado, ~2 MB transferido) e ativa na hora. Navegação: rede primeiro (o deploy aparece como hoje) e, sem resposta em 4 s, a página guardada. `/assets/*`: cache primeiro. Imagens, 3D e sons: do cache quando já vistos, atualizados em segundo plano. Fontes do Google: guardadas. Supabase, `/app-version.json`, `/sw.js` e pedidos parciais (Range) nunca passam pelo cache. `vercel.json`: `/sw.js` com `no-cache`.
+
+Pegadinha encontrada na prova: o servidor responde com `Vary: Origin` e os módulos JS trazem `Origin`, então o cache não casava; todas as buscas usam `ignoreVary`. Testes: `tests/offline/service-worker.test.mjs` (online, offline, Vary, o que nunca é cacheado, troca de versão). Prova manual: `vite preview` no navegador embutido, servidor desligado, recarga abriu o app.
+
+Decisões de Matheus para o restante da sync, e a ordem de execução: `docs/plans/PENDENCIAS-ORDENADAS.md`, seção A.
+
 ## Sincronização automática entre aparelhos, com uso offline (30/11/2026)
 
 Pedido de Matheus: parar de pedir comparação e botões; sincronizar sozinho e funcionar sem internet. Implementado só no cliente, **sem migration e sem mudar fórmulas**: usa o mesmo RPC de arquivo integral com CAS já publicado. Ainda não foi commitado, publicado nem testado em aparelho real.

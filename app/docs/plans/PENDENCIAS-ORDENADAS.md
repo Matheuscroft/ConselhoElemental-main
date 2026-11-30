@@ -6,32 +6,43 @@ Meta da sincronização, nas palavras dele: **tudo o que eu faço em um aparelho
 
 ## A. Sincronização (concluir primeiro)
 
-1. [ ] **Aceite em aparelhos reais** do lote de 30/11 (mesclagem automática + abertura offline): notebook + iPhone, editar nos dois, offline e online. Feedback de Matheus decide os ajustes.
-2. [ ] **Retirar do uso normal todos os botões e telas manuais**: "Sincronizar agora"/"Conferir agora", "Conferir versões", "Usar só neste aparelho", "Guardar arquivo desta tentativa", "Conferir recibo sem reenviar", comparação lado a lado, opções avançadas. A primeira conexão de um aparelho que já tem progresso, numa conta que também tem, deve unir automaticamente (união sem base: nada se perde). Fica só um reparo excepcional, fora do caminho normal (`/?progresso=reparar`).
-3. [ ] **Privacidade dos dados no Supabase**: hoje quem administra o projeto lê o arquivo de cada usuário em `progress_private.account_state`. Decidir: criptografar no aparelho os campos sensíveis (textos livres, diário/emoções) mantendo números e estrutura legíveis para estatísticas, ou criptografia integral. Em paralelo: acesso mínimo ao painel, MFA e política de privacidade clara.
-4. [ ] **Trocar o arquivo integral por sincronização por registro**: tabelas normalizadas com RLS, `updated_at`/`deleted_at` (lápide) em cada linha, envio de mudanças e leitura por cursor (rascunho `account_operations` já existe; avaliar PowerSync/ElectricSQL). Resolve, em conjunto, os itens 5 a 9.
-5. [ ] **Atualização quase instantânea** com Supabase Realtime (ou RPC leve só de revisão) no lugar da leitura do arquivo inteiro a cada 60 s.
-6. [ ] **Histórico no servidor**: guardar as últimas N revisões (hoje só a última) para desfazer uma mesclagem ruim.
-7. [ ] **Trava no servidor** contra uma gravação que esvazia o núcleo de uma conta que tinha dados.
-8. [ ] **Regras de mesclagem por domínio**, não só pelo formato do JSON: data do servidor no lugar do relógio do aparelho para "mais recente"; o mesmo hábito concluído nos dois aparelhos no mesmo dia não pode contar duas vezes; recalcular derivados (sequência, progresso, nível) depois de mesclar; primeira mesclagem sem base usa o maior XP, e não a soma.
-9. [ ] **Base e arquivos fora do localStorage** (IndexedDB), por causa da cota no iPhone.
-10. [ ] **Versão do app numa lista fixa** (cliente `critical-progress.ts` + validador do servidor): um aparelho com app mais antigo bloqueia ao ler um arquivo gerado por versão mais nova, e cada release exige migration. Trocar por `schemaVersion` do formato.
-11. [ ] **Simplificar o protocolo legado** de vínculo/tentativa/resolução/diário de restauração (57 arquivos em `src/lib/backup`) depois dos itens 2 e 4.
-12. [ ] **Segunda aba** do app no mesmo aparelho: hoje fica "ocupada"; deveria abrir e acompanhar a primeira.
+Aceite de 30/11 (Matheus, notebook + iPhone, deploy `0812a61`): a sincronização entre os dois aparelhos funcionou. Falhou só o uso sem internet: recarregar ou reabrir mostrava "offline", porque o app não tinha service worker (o navegador não tinha uma cópia do app para abrir).
+
+Decisões de Matheus em 30/11/2026:
+- **Offline**: service worker guarda o app (cerca de 2–3 MB) no primeiro acesso; imagens, 3D e sons ficam em cache conforme forem usados. A atualização continua pelo aviso "Atualizar".
+- **Botões**: só um indicador discreto (salvo / sincronizando / sem internet), nenhum botão. "Sair da conta" fica no perfil; o reparo fica só em `/?progresso=reparar`. O primeiro login de um aparelho que já tem progresso junta tudo sozinho.
+- **Arquitetura**: em duas etapas. Agora, manter o JSON e acrescentar aviso em tempo real, histórico de versões e trava contra esvaziar. Depois, junto com o bloco B, tabelas por registro.
+- **Privacidade**: criptografia **total** no aparelho, com **código de recuperação** gerado no primeiro aparelho e digitado uma vez em cada aparelho novo. Perder o código e todos os aparelhos significa perder os dados. Consequências: o servidor deixa de conseguir ler, contar ou calcular estatísticas; a trava contra esvaziar precisa usar metadados (tamanho e contagens declaradas); as estatísticas do bloco B passam a ser calculadas no aparelho; nas tabelas por registro, só IDs, datas e tipo ficam legíveis.
+- **Conclusão duplicada**: o mesmo hábito concluído em dois aparelhos no mesmo dia conta **uma vez** (contadores de quantidade continuam somando). Envolve XP: **confirmar com o Fábio antes de publicar**.
+- **Migrations**: Claude aplica pela integração Supabase, depois de Matheus autorizá-la, sempre mostrando o SQL antes.
+- **Segunda aba**: abre normalmente e acompanha a primeira; só uma aba conversa com a conta.
+
+Ordem de execução:
+
+1. [x] Aceite em aparelhos reais do lote de 30/11 — 30/11/2026, `0812a61`: sincronização ok, offline falhou (item 2).
+2. [ ] **App abre sem internet**: service worker com o app guardado + cache por uso; aviso "Atualizar" mantido. — *Implementado em 30/11 (`src/lib/offline/`, `vite-service-worker.ts`); provado localmente com o servidor desligado; aguardando aceite no iPhone depois do deploy.*
+3. [ ] **Retirar do uso normal todos os botões e telas manuais**: "Sincronizar agora"/"Conferir agora", "Conferir versões", "Usar só neste aparelho", "Guardar arquivo desta tentativa", "Conferir recibo sem reenviar", comparação lado a lado, opções avançadas. Indicador discreto no lugar. O primeiro login com progresso dos dois lados une automaticamente (sem base: nada se perde).
+4. [ ] **Segunda aba** acompanha a primeira em vez de mostrar "ocupado".
+5. [ ] **Regras de mesclagem por domínio**: data do servidor no lugar do relógio do aparelho; uma conclusão por hábito por dia (após o ok do Fábio); recalcular derivados (sequência, progresso, nível) depois de mesclar; primeira mesclagem sem base usa o maior XP, e não a soma.
+6. [ ] **Base e arquivos no IndexedDB**, em vez do localStorage (cota do iPhone).
+7. [ ] **Migrations no Supabase** (depende da integração autorizada): histórico das últimas N revisões; trava contra esvaziar (por metadados); aviso em tempo real (Realtime) no lugar da leitura do arquivo inteiro a cada 60 s; `schemaVersion` no lugar da lista fixa de versões do app (cliente `critical-progress.ts` + validador).
+8. [ ] **Criptografia total com código de recuperação**: chave gerada no aparelho; arquivo cifrado antes de sair dele; tela única de "guarde seu código" no primeiro aparelho e de "digite seu código" em aparelho novo; migração das contas atuais; o servidor passa a validar só o envelope.
+9. [ ] **Simplificar o protocolo legado** de vínculo/tentativa/resolução/diário de restauração (57 arquivos em `src/lib/backup`).
+10. [ ] **Tabelas por registro** (segunda etapa, junto com o bloco B): uma linha por registro com payload cifrado, `updated_at`/`deleted_at`, envio e leitura por cursor (o rascunho `account_operations` já existe).
 
 ## B. Modelo de dados (detalhes em `MODELO-DE-DADOS-E-UNIFICACAO.md`)
 
-13. [ ] Adaptador único com nomes canônicos (`title`, `area_id`, …); fim da gravação dupla `actions` + `tasks`/`habits` e das cópias embutidas em projetos e quests.
-14. [ ] Livro-razão único de eventos (conclusões, execuções, contadores diários, recibos de XP, treino). **XP como soma dos eventos exige aprovação do proprietário.**
-15. [ ] Derivados calculados, não guardados (nível, sequência, progresso, estatísticas).
-16. [ ] Perfis como coluna `profile_id`, e não como mapas aninhados (`accountDataById`/`nativeDataById`, `null` × `'local'`).
-17. [ ] Catálogos (áreas padrão, 235 exercícios) fora da conta, com IDs estáveis e migração das referências.
-18. [ ] Projeção servidor + primeiras views de acompanhamento no app (XP por elemento/semana, minutos por área, adesão de hábitos, volume de treino).
-19. [ ] Remover as tabelas legadas `public.tasks/habits/...` depois da adoção.
+11. [ ] Adaptador único com nomes canônicos (`title`, `area_id`, …); fim da gravação dupla `actions` + `tasks`/`habits` e das cópias embutidas em projetos e quests.
+12. [ ] Livro-razão único de eventos (conclusões, execuções, contadores diários, recibos de XP, treino). **XP como soma dos eventos exige aprovação do proprietário.**
+13. [ ] Derivados calculados, não guardados (nível, sequência, progresso, estatísticas).
+14. [ ] Perfis como coluna `profile_id`, e não como mapas aninhados (`accountDataById`/`nativeDataById`, `null` × `'local'`).
+15. [ ] Catálogos (áreas padrão, 235 exercícios) fora da conta, com IDs estáveis e migração das referências.
+16. [ ] Projeção servidor + primeiras views de acompanhamento no app (XP por elemento/semana, minutos por área, adesão de hábitos, volume de treino). **Com a criptografia total (decisão de 30/11), as views são calculadas no aparelho; o servidor só vê metadados.**
+17. [ ] Remover as tabelas legadas `public.tasks/habits/...` depois da adoção.
 
 ## C. Estrutura e documentação
 
-20. [ ] Separar a documentação: `docs/` (produto, arquitetura, ADRs, procedimentos) × `.agents/` (processo de IA) × `docs/archive/`; `CHANGELOG` no lugar do diário em `CONTINUIDADE.md`; tirar o `.diff` versionado e a dependência de caminho absoluto do Mac.
-21. [ ] Testes portáveis no Windows: `fileURLToPath` no lugar de `URL.pathname` (118 falhas `C:\C:\`) e `.gitattributes` com `eol=lf` para SQL (hash das migrations).
-22. [ ] Dividir `appStore` (4.865 linhas) e `workoutStore` (2.273) por domínio; formatar o código escrito em linha única.
-23. [ ] Limpar a raiz de `app/` (`puppeteer-test.js`, `test-subareas.js`, `Mago_app.jpeg`), dar nome real ao pacote (`my-app`).
+18. [ ] Separar a documentação: `docs/` (produto, arquitetura, ADRs, procedimentos) × `.agents/` (processo de IA) × `docs/archive/`; `CHANGELOG` no lugar do diário em `CONTINUIDADE.md`; tirar o `.diff` versionado e a dependência de caminho absoluto do Mac.
+19. [ ] Testes portáveis no Windows: `fileURLToPath` no lugar de `URL.pathname` (118 falhas `C:\C:\`) e `.gitattributes` com `eol=lf` para SQL (hash das migrations).
+20. [ ] Dividir `appStore` (4.865 linhas) e `workoutStore` (2.273) por domínio; formatar o código escrito em linha única.
+21. [ ] Limpar a raiz de `app/` (`puppeteer-test.js`, `test-subareas.js`, `Mago_app.jpeg`), dar nome real ao pacote (`my-app`).

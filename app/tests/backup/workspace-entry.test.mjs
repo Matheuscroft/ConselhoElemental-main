@@ -31,6 +31,8 @@ async function run(search,block,fail=false,handoff=false,sessionRaw=null,session
   if(id.endsWith('mount-restore-workspace')){if(fail)throw Error('chunk unavailable');return {mountRestoreWorkspace:node=>{assert.equal(node,root);calls.push('workspace');}};}
   if(id.endsWith('mount-account-app'))return {mountAccountApp:async node=>{assert.equal(node,root);calls.push('online-app');}};
   if(id.endsWith('bootstrap-app'))return {mountApp:node=>{assert.equal(node,root);calls.push('app');}};
+  // Keeps a copy of the app for offline use; touches no progress, account or store.
+  if(id.endsWith('register-service-worker'))return {registerServiceWorker:()=>{}};
   throw Error('Unexpected eager dependency: '+id);
  },{documentElement:{classList:{add:()=>{}}},getElementById:()=>root},{location:{origin,search,pathname,href:origin+'/'+(pathname??'').replace(/^\//,'')+search,replace:url=>calls.push('redirect:'+url)},history:{replaceState(_state,_unused,url){if(historyDenied)throw Error('history unavailable');assert.doesNotMatch(url,/code=|access_token=/);calls.push('scrubbed');}},localStorage:{getItem:()=>saved},get sessionStorage(){if(sessionDenied)throw Error('unavailable');return {getItem:k=>k==='access'?resumeRaw:sessionRaw};}},{locks:{}},{});
  await flush();return calls;
