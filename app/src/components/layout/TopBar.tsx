@@ -1,5 +1,6 @@
 import { AccountConnectionContext } from '@/lib/backup/account-connection-context';
 import { AccountConnectionCard } from '@/components/backup/AccountConnectionCard';
+import { AccountSyncDot, useAccountSyncIndicator } from '@/components/backup/AccountSyncStatus';
 import { ChevronDown, ChevronRight, Images, UserRound } from 'lucide-react';
 import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import { MomentosCopia } from '@/components/momentos/MomentosCopia';
@@ -50,6 +51,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   lugar = 'interna',
 }) => {
   const sync = React.useContext(AccountConnectionContext);
+  const syncIndicator = useAccountSyncIndicator(sync);
+  const accountLabel = syncIndicator ? `Abrir conta. ${syncIndicator.label}` : 'Abrir conta';
   const navigate = useNavigate();
   const location = useLocation();
   const { accounts, currentAccountId, createAccount, switchAccount } = useAppStore();
@@ -156,9 +159,9 @@ export const TopBar: React.FC<TopBarProps> = ({
 
   return (
     <>
-      {accountOnly ? <button type="button" className="elemental-account-button" onClick={() => setIsAccountModalOpen(true)} aria-label="Abrir conta" aria-haspopup="dialog" aria-expanded={isAccountModalOpen}><AccountSeal /></button> : <>
+      {accountOnly ? <button type="button" className="elemental-account-button" onClick={() => setIsAccountModalOpen(true)} aria-label={accountLabel} title={syncIndicator?.label} aria-haspopup="dialog" aria-expanded={isAccountModalOpen}><AccountSeal /><AccountSyncDot indicator={syncIndicator} /></button> : <>
         <ElementalTopBar lugar={lugar} title={getPageTitle()} onBack={showBackButton ? () => navigate(-1) : undefined} onExplore={() => setRoutesOpen(true)} exploreOpen={routesOpen}>
-          {rightAction || <button type="button" className="elemental-account-button" onClick={() => setIsAccountModalOpen(true)} aria-label="Abrir conta" aria-haspopup="dialog" aria-expanded={isAccountModalOpen}><AccountSeal /></button>}
+          {rightAction || <button type="button" className="elemental-account-button" onClick={() => setIsAccountModalOpen(true)} aria-label={accountLabel} title={syncIndicator?.label} aria-haspopup="dialog" aria-expanded={isAccountModalOpen}><AccountSeal /><AccountSyncDot indicator={syncIndicator} /></button>}
         </ElementalTopBar>
         <AllRoutesSheet open={routesOpen} onOpenChange={setRoutesOpen} />
       </>}

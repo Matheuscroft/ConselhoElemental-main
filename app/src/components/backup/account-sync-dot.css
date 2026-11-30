@@ -1,0 +1,18 @@
+/* Discreet sync state on the account button: never a call to action. */
+.elemental-account-button { position: relative; }
+.account-sync-dot {
+  position: absolute;
+  inset-block-end: 7px;
+  inset-inline-end: 7px;
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  border: 1.5px solid #0b1018;
+  background: #7fc8a0;
+  pointer-events: none;
+}
+.account-sync-dot[data-state='syncing'] { background: #d5b66f; animation: account-sync-pulse 1.4s ease-in-out infinite; }
+.account-sync-dot[data-state='offline'] { background: #8a94a3; }
+.account-sync-dot[data-state='attention'] { background: #e0875f; }
+@keyframes account-sync-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .account-sync-dot[data-state='syncing'] { animation: none; } }

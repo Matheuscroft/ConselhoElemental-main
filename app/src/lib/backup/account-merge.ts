@@ -87,8 +87,10 @@ function createMerger(hasBase: boolean, report: MergeReport) {
       return Math.max(local, remote);
     }
     // Two different entities in the same slot (e.g. each device started its own
-    // active workout): never stitch their fields together, keep one whole.
-    if (record(local) && record(remote) && typeof local.id === 'string' && typeof remote.id === 'string' && local.id !== remote.id) {
+    // active workout): never stitch their fields together, keep one whole. The
+    // profile's character is the exception: every new device creates it with a
+    // random id, and keeping one whole would drop the other device's XP.
+    if (key !== 'user' && record(local) && record(remote) && typeof local.id === 'string' && typeof remote.id === 'string' && local.id !== remote.id) {
       report.conflicts++;
       return prefer === 'local' ? local : remote;
     }

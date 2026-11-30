@@ -131,3 +131,13 @@ test('merging is idempotent: re-merging the result with either side changes noth
   assert.deepEqual(again.core, once.core);
   assert.equal(again.core.user.xp_water, 17);
 });
+
+test('first union of two devices that each created their own character keeps the XP of both', () => {
+  // Every new device creates the character with a random id; keeping one whole record would drop the other's XP.
+  const local = state({ user: { ...user({ xp_fire: 3 }), id: 'phone-user' } });
+  const remote = state({ user: { ...user({ xp_air: 7, totalScore: 40 }), id: 'pc-user' } });
+  const merged = mergeProgressStates(null, local, remote);
+  assert.equal(merged.core.user.xp_fire, 3);
+  assert.equal(merged.core.user.xp_air, 7);
+  assert.equal(merged.core.user.totalScore, 40);
+});

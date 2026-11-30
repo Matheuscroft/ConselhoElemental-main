@@ -1,17 +1,31 @@
 import { useSyncExternalStore } from 'react';
-import { CloudCheck, CloudOff } from 'lucide-react';
-import type { LiveAccountSync } from '@/lib/backup/account-live-sync';
-import './restored-local-notice.css';
+import type { AccountSyncView, LiveAccountSync } from '@/lib/backup/account-live-sync';
+import './account-sync-dot.css';
 
-export function AccountSyncStatus({ sync }: { sync: LiveAccountSync }) {
-  const view = useSyncExternalStore(sync.subscribe,sync.getSnapshot,sync.getSnapshot);
-  const paused = ['pending','blocked','stopped'].includes(view.status);
-  const offline = view.status === 'offline';
-  function leave(url: string) { const forgotten = sync.forgetAccess(); window.location.assign(forgotten ? url : '/?progresso=conta'); }
-  return <aside className="restored-local-notice account-sync-status" aria-label="Sincronização integral da conta">
-    {paused || offline ? <CloudOff size={20} aria-hidden="true"/> : <CloudCheck size={20} aria-hidden="true"/>}
-    <span role="status" aria-live="polite"><strong>{offline?'Sem internet — salvo neste aparelho':paused?'Conferência necessária':view.status==='saved'?'Progresso salvo':view.status==='retrying'?'Tentando de novo':'Sincronizando'}</strong><small>{view.message}</small></span>
-    {paused ? <button type="button" onClick={()=>leave('/?progresso=conta')}>Conferir versões</button> : <button type="button" disabled={offline||view.status==='checking'||view.status==='saving'} onClick={()=>void sync.flush()}>Conferir agora</button>}
-    <button type="button" onClick={()=>leave('/auth')}>Sair da conta</button>
-  </aside>;
+/**
+ * The only sync signal in normal use (Matheus, 30/11/2026: "só um indicador
+ * discreto", no buttons): a small dot on the account button. Saving, bringing
+ * changes and retrying all happen on their own; the dot just says where it is.
+ */
+export interface AccountSyncIndicator { state: 'saved' | 'syncing' | 'offline' | 'attention'; label: string }
+
+export function accountSyncIndicator(view: Pick<AccountSyncView, 'status'> | null): AccountSyncIndicator | null {
+  if (!view) return null;
+  switch (view.status) {
+    case 'saved': return { state: 'saved', label: 'Tudo salvo na conta' };
+    case 'offline': return { state: 'offline', label: 'Sem internet; salvo neste aparelho' };
+    case 'pending': case 'blocked': case 'stopped': return { state: 'attention', label: 'Sincronização pausada' };
+    default: return { state: 'syncing', label: 'Sincronizando' };
+  }
+}
+
+const none = () => () => {};
+const nothing = () => null;
+export function useAccountSyncIndicator(sync: LiveAccountSync | null): AccountSyncIndicator | null {
+  const view = useSyncExternalStore(sync?.subscribe ?? none, sync?.getSnapshot ?? nothing, sync?.getSnapshot ?? nothing);
+  return accountSyncIndicator(view);
+}
+
+export function AccountSyncDot({ indicator }: { indicator: AccountSyncIndicator | null }) {
+  return indicator ? <span className="account-sync-dot" data-state={indicator.state} aria-hidden="true" /> : null;
 }

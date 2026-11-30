@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 import {webcrypto,randomUUID} from 'node:crypto';
 import {createAccountDatabase,userQuery} from './load-account-db.mjs';
 import {fixture} from './load-progress.mjs';
-const bundled=await build({stdin:{contents:`export * from './src/lib/backup/account-live-sync';export * from './src/lib/backup/account-binding';export * from './src/lib/backup/account-intent';export * from './src/lib/backup/account-transport';export * from './src/lib/backup/account-transfer';export * from './src/lib/backup/account-conflict';export * from './src/lib/backup/workspace-preview';export * from './src/lib/backup/progress-startup';export * from './src/lib/backup/progress-mode';export * from './src/lib/backup/account-sync-base';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,metafile:true,logLevel:'silent',plugins:[{name:'release',setup(b){b.onResolve({filter:/account-release$/},()=>({path:'test-release',external:true}));}}]});
+const bundled=await build({stdin:{contents:`export * from './src/lib/backup/account-live-sync';export * from './src/lib/backup/account-binding';export * from './src/lib/backup/account-intent';export * from './src/lib/backup/account-transport';export * from './src/lib/backup/account-transfer';export * from './src/lib/backup/account-conflict';export * from './src/lib/backup/workspace-preview';export * from './src/lib/backup/progress-startup';export * from './src/lib/backup/progress-mode';export * from './src/lib/backup/account-sync-base';export * from './src/lib/backup/unite-account-progress';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,metafile:true,logLevel:'silent',plugins:[{name:'release',setup(b){b.onResolve({filter:/account-release$/},()=>({path:'test-release',external:true}));}}]});
 function realm(released=true){const mod={exports:{}};new Function('require','module','exports','crypto',bundled.outputFiles[0].text)(name=>name==='test-release'?{ACCOUNT_TRANSFER_WRITES_RELEASED:released}:createRequire(import.meta.url)(name),mod,mod.exports,webcrypto);return mod.exports;}
 let db;before(async()=>{db=await createAccountDatabase();});after(async()=>{await db?.close();});
 async function setup(){
@@ -182,4 +182,25 @@ test('cycles completed on the phone show as completed on the notebook, also when
   assert.deepEqual([doneToday(phone,a.id),doneToday(phone,b.id)],[true,true],variant+': phone');
   pc.stop();mobile.stop();
  }
+});
+
+test('first sign-in of a device with its own progress unites it with the account, and the other device receives it',async()=>{
+ const f=await setup();
+ const phone=fixture();phone.core.getState().addDraft('Feito no celular','');phone.core.getState().addExperience(3,'fogo');
+ const phoneStorage={getItem:k=>phone.memory.get(k)??null,setItem:(k,v)=>phone.memory.set(k,v),removeItem:k=>phone.memory.delete(k)};
+ const ctx={origin:f.origin,storage:()=>phoneStorage,locks:{request:async(_,__,fn)=>fn({})},isCurrent:()=>true};
+ const commitsBefore=commits(f);
+ const {bindingRaw}=await f.api.uniteAccountProgress(ctx,{userId:f.uid},f.transport());
+ assert.equal(commits(f),commitsBefore,'uniting writes nothing on the account');
+ await phone.core.persist.rehydrate();
+ const drafts=dev=>dev.core.getState().drafts.map(d=>d.title).sort();
+ assert.deepEqual(drafts(phone),['Arquivo original','Feito no celular']);
+ assert.equal(phone.core.getState().user.xp_air,7);assert.equal(phone.core.getState().user.xp_fire,3);
+ const mobile=f.api.createLiveAccountSync({...f.options,storage:phoneStorage,session:{...f.options.session,bindingRaw},apply:async()=>{await phone.core.persist.rehydrate();await phone.fitness.persist.rehydrate();}});
+ await mobile.flush();assert.equal(mobile.getSnapshot().status,'saved');assert.equal(commits(f),commitsBefore+1);
+ const pc=f.api.createLiveAccountSync({...f.options,apply:async()=>{await f.local.core.persist.rehydrate();await f.local.fitness.persist.rehydrate();}});
+ await pc.flush();assert.deepEqual(drafts(f.local),['Arquivo original','Feito no celular']);assert.equal(f.local.core.getState().user.xp_fire,3);
+ // A second unite on a bound device is refused: it only happens once.
+ await assert.rejects(f.api.uniteAccountProgress(ctx,{userId:f.uid},f.transport()),/metade/);
+ mobile.stop();pc.stop();
 });

@@ -7,6 +7,4 @@
 .restored-local-notice a:focus-visible { outline: 2px solid #eceae3; outline-offset: 3px; }
 @media (max-width: 390px) { .restored-local-notice { flex-wrap: wrap; } .restored-local-notice a { margin-left: 2rem; } }
 
-.account-sync-status{position:relative;z-index:1;flex-wrap:wrap;margin:1rem auto;max-width:64rem}.account-sync-status span{flex-basis:12rem}.account-sync-status button{min-height:48px;padding:.6rem .8rem;border:1px solid rgba(213,182,111,.35);border-radius:.7rem;background:rgba(213,182,111,.08);color:inherit;font:inherit}.account-sync-status button:focus-visible{outline:2px solid #d5b66f;outline-offset:3px}.account-sync-status button:disabled{opacity:.6}
 
-@media (max-width: 480px) { .account-sync-status button { width: 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere; } }
