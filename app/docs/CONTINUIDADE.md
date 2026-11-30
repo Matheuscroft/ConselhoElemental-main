@@ -1,3 +1,9 @@
+## Aviso "Atualizar" a cada deploy + caso dos dois ciclos de Ar (30/11/2026)
+
+Relato de Matheus: dois ciclos de Ar concluídos hoje aparecem concluídos no celular e só um no notebook. Reproduzido em teste de dois aparelhos (`account-live-sync.test.mjs`, "cycles completed on the phone…"): a mesclagem junta as duas conclusões nas três variações (só o celular conclui; o notebook conclui um antes; o notebook renomeia um no meio), então a mesclagem não é a causa provável. Causa mais provável: o notebook seguia com o código anterior aberto. O aviso "Atualizar" só aparecia quando o número da versão subia, e os deploys `0812a61`, `e6f74fa` e `2bbd845` mantiveram 0.1.145; uma aba ou app aberto antes seguia sem a sincronização automática até recarregar. Não confirmado no aparelho de Matheus.
+
+Correção: `app-version.json` passa a ter `build` (commit da Vercel, ou hora local), compilado também no app (`__APP_BUILD__`); `newerRelease` oferece a atualização quando o build difere com o mesmo número de versão. O cache do service worker passa a ser por deploy (`ce-app-<versão>-<build>`). Apps abertos com código anterior a esta mudança ainda precisam de uma recarga manual, esta única vez.
+
 ## App abre sem internet: service worker (30/11/2026)
 
 Aceite de Matheus no deploy `0812a61`: a sincronização entre notebook e iPhone funcionou, mas, sem internet, recarregar ou reabrir mostrava "offline". Causa: o app tinha manifest, mas nenhum service worker; sem rede, o navegador não tinha cópia do app. Os dados estavam salvos no aparelho.

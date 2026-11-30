@@ -21,7 +21,7 @@ export function AppUpdateNotice() {
       try {
         const response = await fetch('/app-version.json', { cache: 'no-store', signal: controller.signal });
         if (!response.ok) return;
-        const release = newerRelease(version, await response.json());
+        const release = newerRelease(version, await response.json(), typeof __APP_BUILD__ === 'string' ? __APP_BUILD__ : undefined);
         if (!disposed && release && release !== dismissed.current) setNext(release);
       } catch { /* Being offline never prevents using the current app. */ }
       finally { clearTimeout(abort); }

@@ -157,3 +157,29 @@ test('an expired session while connecting pauses sync but keeps every local edit
   identity:{userId:f.uid,bindingRaw:f.options.session.bindingRaw},connect:async()=>{throw expired;}});
  f.local.core.getState().addDraft('Fica aqui','');const before=domain(f);await live.flush();assert.equal(live.getSnapshot().status,'blocked');assert.match(live.getSnapshot().message,/Entre novamente/);assert.deepEqual(domain(f),before);live.stop();
 });
+
+// Matheus, 30/11/2026: two air cycles completed on the phone, only one showed on the notebook.
+async function airCycles(){
+ const f=await setup();
+ const a=f.local.core.getState().addHabit({name:'Respirar',elementId:'ar',recurrenceType:'DAILY',recurrenceConfig:{}});
+ const b=f.local.core.getState().addHabit({name:'Caminhar ao ar livre',elementId:'ar',recurrenceType:'DAILY',recurrenceConfig:{}});
+ {const first=f.live();await first.flush();first.stop();}
+ const phone=fixture([...f.local.memory]);
+ const phoneStorage={getItem:k=>phone.memory.get(k)??null,setItem:(k,v)=>phone.memory.set(k,v),removeItem:k=>phone.memory.delete(k)};
+ const device=(dev,storage)=>f.api.createLiveAccountSync({...f.options,storage,session:{...f.options.session,bindingRaw:storage.getItem(f.api.ACCOUNT_BINDING_KEY)},apply:async()=>{await dev.core.persist.rehydrate();await dev.fitness.persist.rehydrate();}});
+ return {f,phone,a,b,pc:device(f.local,f.storage),mobile:device(phone,phoneStorage)};
+}
+const doneToday=(dev,id)=>dev.core.getState().habits.find(h=>h.id===id).completions.some(c=>new Date(c.completionDate).toDateString()===new Date().toDateString());
+
+test('cycles completed on the phone show as completed on the notebook, also when the notebook completed one of them first or edited one meanwhile',async()=>{
+ for(const variant of ['phone-only','notebook-first','notebook-renamed']){
+  const {f,phone,a,b,pc,mobile}=await airCycles();
+  if(variant==='notebook-first'){f.local.core.getState().completeHabit(a.id,10);await pc.flush();}
+  phone.core.getState().completeHabit(a.id,10);phone.core.getState().completeHabit(b.id,10);
+  if(variant==='notebook-renamed')f.local.core.getState().updateHabit(b.id,{name:'Caminhar no parque'});
+  await mobile.flush();await pc.flush();await mobile.flush();
+  assert.deepEqual([doneToday(f.local,a.id),doneToday(f.local,b.id)],[true,true],variant+': notebook');
+  assert.deepEqual([doneToday(phone,a.id),doneToday(phone,b.id)],[true,true],variant+': phone');
+  pc.stop();mobile.stop();
+ }
+});
