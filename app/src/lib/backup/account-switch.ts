@@ -8,11 +8,6 @@ import { LOCAL_PROGRESS_MODE_KEY } from './progress-mode';
 import { RESTORE_JOURNAL_KEY, type RestoreStorage } from './restore-journal';
 import { validateStoredProgress } from './stored-progress';
 
-/** Who this device's progress belongs to, if anyone: the linked account, an interrupted send or choice. */
-export async function deviceAccountOwner(storage: Pick<Storage, 'getItem'>, origin: string): Promise<string | null> {
-  const raw = storage.getItem(ACCOUNT_BINDING_KEY);
-  return raw === null ? null : (await inspectAccountBinding(raw, origin)).userId;
-}
 
 /**
  * Signing in with another account on a device linked to one (Matheus, 30/11/2026:

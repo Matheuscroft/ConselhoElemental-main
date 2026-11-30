@@ -72,7 +72,6 @@ else {
         else window.location.replace('/auth');
       } catch { showProgressStartup(root,'storage-unavailable'); }
     }
-    else if(progressView==='local')void openLocalOnly();
     else if(progressView==='inicio')void openWelcome();
     else if(accessEntry(window.location.pathname, window.location.search)==='account')void openAccountWorkspace();
     else if(accessEntry(window.location.pathname, window.location.search)==='welcome')void openWelcome();
@@ -91,16 +90,6 @@ else {
 async function openRepair() {
   try { const { mountDeviceRepair } = await import('./mount-device-repair'); mountDeviceRepair(root); }
   catch { showProgressStartup(root, 'startup-failed'); }
-}
-/** Escape hatch: opens the app on this device's own progress, with no account, no sync and no writes to the account.
- *  Nothing is sent, replaced or deleted; the online version stays exactly where it is. */
-async function openLocalOnly() {
-  try {
-    await startProgressSession({storage:()=>window.localStorage,origin:window.location.origin,locks:navigator.locks,exclusive:true,
-      load:async()=>{const {mountLocalOnly}=await import('./mount-local-only');await mountLocalOnly(root);},
-      blocked:reason=>{if(reason==='pending-account')void openAccountWorkspace();else if(reason==='pending-restore')void openRestoreWorkspace();else showProgressStartup(root,reason);},
-    });
-  } catch { showProgressStartup(root,'storage-unavailable'); }
 }
 async function openProgress() {
   try {

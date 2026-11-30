@@ -12,7 +12,7 @@ Decisões de Matheus em 30/11/2026:
 - **Offline**: service worker guarda o app (cerca de 2–3 MB) no primeiro acesso; imagens, 3D e sons ficam em cache conforme forem usados. A atualização continua pelo aviso "Atualizar".
 - **Botões**: só um indicador discreto (salvo / sincronizando / sem internet), nenhum botão. "Sair da conta" fica no perfil; o reparo fica só em `/?progresso=reparar`. O primeiro login de um aparelho que já tem progresso junta tudo sozinho.
 - **Arquitetura**: em duas etapas. Agora, manter o JSON e acrescentar aviso em tempo real, histórico de versões e trava contra esvaziar. Depois, junto com o bloco B, tabelas por registro.
-- **Privacidade**: criptografia **total** no aparelho, com **código de recuperação** gerado no primeiro aparelho e digitado uma vez em cada aparelho novo. Perder o código e todos os aparelhos significa perder os dados. Consequências: o servidor deixa de conseguir ler, contar ou calcular estatísticas; a trava contra esvaziar precisa usar metadados (tamanho e contagens declaradas); as estatísticas do bloco B passam a ser calculadas no aparelho; nas tabelas por registro, só IDs, datas e tipo ficam legíveis.
+- **Privacidade** (substituída em 30/11/2026 pelo padrão profissional, ver item 8): criptografia **total** no aparelho, com **código de recuperação** gerado no primeiro aparelho e digitado uma vez em cada aparelho novo. Perder o código e todos os aparelhos significa perder os dados. Consequências: o servidor deixa de conseguir ler, contar ou calcular estatísticas; a trava contra esvaziar precisa usar metadados (tamanho e contagens declaradas); as estatísticas do bloco B passam a ser calculadas no aparelho; nas tabelas por registro, só IDs, datas e tipo ficam legíveis.
 - **Conclusão duplicada**: o mesmo hábito concluído em dois aparelhos no mesmo dia conta **uma vez** (contadores de quantidade continuam somando). Envolve XP: **Matheus decide** (as regras de XP são dele; 30/11/2026).
 - **Migrations**: Claude aplica pela integração Supabase, depois de Matheus autorizá-la, sempre mostrando o SQL antes.
 - **Segunda aba**: abre normalmente e acompanha a primeira; só uma aba conversa com a conta.
@@ -38,8 +38,13 @@ Ordem de execução:
    - [—] Histórico das últimas versões, trava contra esvaziar e aviso em tempo real: não agora (Matheus, 30/11/2026).
    - [—] Migrations 145 e `legacy_account_adoption`: já estão em vigor no banco (aplicadas por fora do histórico); nada a fazer. `progress_operation_stream` é rascunho do item 10.
 
-8. [ ] **Criptografia total com código de recuperação**: chave gerada no aparelho; arquivo cifrado antes de sair dele; tela única de "guarde seu código" no primeiro aparelho e de "digite seu código" em aparelho novo; migração das contas atuais; o servidor passa a validar só o envelope.
-9. [ ] **Simplificar o protocolo legado** de vínculo/tentativa/resolução/diário de restauração (57 arquivos em `src/lib/backup`).
+8. [x] ~~Criptografia total com código de recuperação~~ → **padrão profissional** (Matheus, 30/11/2026, depois de comparar com o mercado: a maioria dos apps não usa código de recuperação). HTTPS, disco cifrado do Supabase, progresso em área privada com acesso só à própria conta; política de privacidade diz quem tem acesso e para quê; ninguém abre conteúdo de usuário sem motivo.
+   - [ ] **Verificação em duas etapas** nas contas do Supabase de quem administra (Matheus e Fábio) — ação de cada um no painel do Supabase.
+   - [—] Criptografia ponta a ponta: possibilidade futura e opcional, se privacidade virar diferencial do produto.
+
+9. [ ] **Simplificar o protocolo legado** de vínculo/tentativa/resolução/diário de restauração.
+   - [x] **9a, remover o que está morto** — 30/11/2026: módulos sem uso (`account-data-inventory`, `account-operation-diff`, `account-operation-queue`, `authenticated-local-sync`, `legacy-account-guard`), a sincronização antiga por tabelas (`services/supabaseCloudSync.ts`, `supabaseImport.ts`) com os testes dela, o modo "só neste aparelho" (`?progresso=local`, `mount-local-only.ts`), a tela manual "Conecte sua jornada" (agora vai direto para a conta, que abre sozinha), funções sem chamada (`fastForwardUnchangedAccount`, `hasAccountTabAccess`) e o rascunho do item 10 (`progress_operation_stream` e `pushOperations`/`pullOperations`, que chamavam funções inexistentes no servidor; ficam no histórico do git).
+   - [ ] **9b, unificar os registros locais** (vínculo, envio pendente, escolha pela metade, importação pela metade, modo) em vínculo + envio pendente; sai junto o "pausar envio" e o "continuar localmente depois de escolher" (`pauseAccountTransferLocally`, `keepLocalAfterResolution`), que ainda têm testes misturados.
 10. [ ] **Tabelas por registro** (segunda etapa, junto com o bloco B): uma linha por registro com payload cifrado, `updated_at`/`deleted_at`, envio e leitura por cursor (o rascunho `account_operations` já existe).
 
 ### Itens novos de 30/11 (encaixados por Matheus)

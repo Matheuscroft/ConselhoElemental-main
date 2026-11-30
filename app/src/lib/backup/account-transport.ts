@@ -2,7 +2,6 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { inspectProgressBackup } from './progress-backup';
 import { auditCriticalProgress } from './critical-progress';
 import type { AssociationReader } from './association-review';
-import type { AccountOperation } from './account-operation-queue';
 
 type RpcResult = { data: unknown; error: unknown };
 type RpcRequest = PromiseLike<RpcResult> & { abortSignal?: (signal: AbortSignal) => PromiseLike<RpcResult> };
@@ -91,39 +90,6 @@ export function createAccountTransport(client: AccountRpcClient, input: AccountT
     }
     return result.data;
   }
-  async function pushOperations(operations:readonly AccountOperation[],signal?:AbortSignal){
-    check(signal);if(operations.length<1||operations.length>250)fail('O lote de alterações precisa ser dividido antes do envio.');
-    await verifyIdentity(signal);
-    const value=await rpc('progress_account_sync_push',{p_operations:operations},signal);
-    if(!object(value)||value.userId!==guard.expectedUserId||!Array.isArray(value.acknowledged)||value.acknowledged.length!==operations.length)fail('O servidor não confirmou todas as alterações deste lote.');
-    const expected=new Map(operations.map(operation=>[operation.operationId,operation]));
-    const seen=new Set<string>();
-    const acknowledged=value.acknowledged.map(item=>{
-      if(!object(item)||typeof item.operationId!=='string'||!expected.has(item.operationId)||!Number.isSafeInteger(item.cursor)||Number(item.cursor)<1||seen.has(item.operationId))fail('Recibo de alterações inválido. Preserve a fila local.');
-      seen.add(item.operationId);return {operationId:item.operationId,cursor:Number(item.cursor)};
-    });
-    return Object.freeze(acknowledged);
-  }
-  async function pullOperations(afterCursor:number,limit=100,signal?:AbortSignal){
-    check(signal);if(!Number.isSafeInteger(afterCursor)||afterCursor<0||!Number.isInteger(limit)||limit<1||limit>250)fail('Cursor de sincronização inválido.');
-    await verifyIdentity(signal);
-    const value=await rpc('progress_account_sync_pull',{p_after_cursor:afterCursor,p_limit:limit},signal);
-    if(!object(value)||value.userId!==guard.expectedUserId||!Array.isArray(value.operations)||!Number.isSafeInteger(value.nextCursor)
-      ||Number(value.nextCursor)<afterCursor||typeof value.hasMore!=='boolean')fail('A leitura das alterações remotas retornou um cursor inválido.');
-    const operations=value.operations.map(item=>{
-      if(!object(item)||!Number.isSafeInteger(item.cursor)||Number(item.cursor)<=afterCursor||!uuid(item.operationId)||!uuid(item.deviceId)
-        ||!Number.isSafeInteger(item.sequence)||Number(item.sequence)<1||typeof item.entityType!=='string'||!/^[a-z][a-z0-9_./~@-]{0,511}$/.test(item.entityType)
-        ||typeof item.entityId!=='string'||item.entityId.length<1||item.entityId.length>512
-        ||(item.kind!=='upsert'&&item.kind!=='delete')||(item.baseHash!==null&&!(typeof item.baseHash==='string'&&/^[a-f0-9]{64}$/.test(item.baseHash)))
-        ||(item.kind==='upsert'&&!object(item.payload))||(item.kind==='delete'&&item.payload!==null)
-        ||typeof item.createdAt!=='string'||!Number.isFinite(Date.parse(item.createdAt)))fail('Uma alteração remota não passou na validação. A fila continua preservada.');
-      return Object.freeze({cursor:Number(item.cursor),operationId:item.operationId,deviceId:item.deviceId,sequence:Number(item.sequence),entityType:item.entityType,entityId:item.entityId,
-        kind:item.kind,baseHash:item.baseHash,payload:item.payload,createdAt:item.createdAt});
-    });
-    if(operations.some((operation,index)=>index>0&&operation.cursor<=operations[index-1].cursor))fail('A ordem do diário remoto é inválida.');
-    if(operations.length&&operations[operations.length-1].cursor>Number(value.nextCursor))fail('O cursor remoto não cobre as alterações retornadas.');
-    return Object.freeze({operations:Object.freeze(operations),nextCursor:Number(value.nextCursor),hasMore:value.hasMore});
-  }
   const readProgress: AssociationReader['readProgress'] = async (userId, signal) => {
     check(signal);
     if (userId !== guard.expectedUserId) fail('Destino diferente da conta conferida.');
@@ -184,7 +150,7 @@ export function createAccountTransport(client: AccountRpcClient, input: AccountT
     if (!object(current) || current.kind !== 'snapshot' || current.revision !== saved.revision || current.archive !== command.archive) fail('O estado online não corresponde mais ao recibo. Refaça a conferência sem sobrescrever mudanças.');
     return Object.freeze({ receipt: Object.freeze(saved), storageConfirmed: true as const, associationAllowed: false as const });
   }
-  return { verifyIdentity, readProgress, prepare, commit, getReceipt, confirm, pushOperations, pullOperations };
+  return { verifyIdentity, readProgress, prepare, commit, getReceipt, confirm };
 }
 
 /** Compile-checked bridge to the installed SDK. Caller supplies a quarantined

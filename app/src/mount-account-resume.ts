@@ -26,17 +26,13 @@ export async function mountAccountResume(root: HTMLElement) {
   etapa(32);
   const access=accountAccessStorage(undefined,window);
   try {
-    const config={url:import.meta.env.VITE_SUPABASE_URL,key:import.meta.env.VITE_SUPABASE_ANON_KEY};
     if(window.localStorage.getItem(ACCOUNT_BINDING_KEY)!==null){
       const connection=await savedAccountConnection();
       etapa(62);
       await mountAccountApp(root,connection);
     }else{
-      const {resumeAuthenticatedAccountSession}=await import('./lib/backup/resume-authenticated-account');
-      const session=await resumeAuthenticatedAccountSession({config,origin:window.location.origin,accessStorage:access,isCurrent:hasExclusiveProgressSession});
-      etapa(62);
-      try{const {mountAuthenticatedAccountApp}=await import('./mount-authenticated-account-app');await mountAuthenticatedAccountApp(root,session);}
-      catch(error){session.dispose();throw error;}
+      // Signed in but not linked yet: the account screen links and opens the journey by itself.
+      window.location.replace('/?progresso=conta');
     }
   }catch{
     // Use DOM/textContent, never render credentials or server error strings.
