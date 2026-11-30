@@ -29,7 +29,7 @@ export const CAPAS = {
   trilhas: capa('trilhas', 'rgb(74 58 47)', '50% 8%'),
   grandes_obras: capa('grandes_obras', 'rgb(56 54 58)', '50% 10%'),
   lua: capa('lua', 'rgb(64 71 87)', '50% 38%', true),
-  treinos: capa('treinos', 'rgb(73 69 50)', '50% 10%'),
+  treinos: capa('treinos', 'rgb(73 69 50)', '50% 10%', true),
   dominios: capa('dominios', 'rgb(35 38 39)', '50% 36%'),
   forja: capa('forja', 'rgb(49 37 33)', '50% 20%'),
   cassino: capa('cassino', 'rgb(21 25 33)', '50% 30%'),

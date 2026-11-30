@@ -56,7 +56,7 @@ export function CapaDeAba({ capa, titulo, subtitulo, acao, variante = 'foto' }: 
           <span className="capa-mancha" />
         </div>
         <div className="capa-texto">
-          <div className="capa-titulo" aria-hidden="true">{titulo}</div>
+          <div className="capa-titulo" aria-hidden="true"><span className="capa-inicial">{titulo.charAt(0)}</span>{titulo.slice(1)}</div>
           {subtitulo && <p className="capa-subtitulo">{subtitulo}</p>}
         </div>
         <div className="capa-quadro" aria-hidden="true">
