@@ -251,3 +251,31 @@ test('the same cycle completed today on both devices, each offline, ends with on
  assert.equal(phone.core.getState().user.xp_air,xpBefore+award,'phone XP counts it once');
  pc.stop();mobile.stop();
 });
+
+// Item 6: the sync base lives in IndexedDB, with localStorage only as the fallback.
+function fakeBox({failSet=false,failGet=false}={}){let value=null;const calls=[];return {calls,get value(){return value;},box:{get:async()=>{calls.push('get');if(failGet)throw Error('idb get');return value;},set:async v=>{calls.push('set');if(failSet)throw Error('quota');value=v;},clear:async()=>{calls.push('clear');value=null;}}};}
+test('the sync base goes to IndexedDB, frees localStorage, and an older localStorage copy is still read once',async()=>{
+ const f=await setup();const online=await f.transport().readProgress(f.uid);const sha=await f.api.accountDigest(online.archive);
+ // A base saved by the earlier version, in localStorage.
+ f.api.useSyncBaseBox(null);await f.api.saveSyncBase(f.storage,online.archive,sha);assert.ok(f.storage.getItem(f.api.ACCOUNT_SYNC_BASE_KEY));
+ const idb=fakeBox();f.api.useSyncBaseBox(idb.box);
+ assert.equal(await f.api.hasSyncBase(f.storage,sha),true,'the older copy is found');
+ assert.ok(await f.api.loadSyncBase(f.storage,sha));
+ await f.api.saveSyncBase(f.storage,online.archive,sha);
+ assert.ok(idb.value,'now in IndexedDB');assert.equal(f.storage.getItem(f.api.ACCOUNT_SYNC_BASE_KEY),null,'and gone from localStorage');
+ const base=await f.api.loadSyncBase(f.storage,sha);assert.ok(base);assert.equal(await f.api.hasSyncBase(f.storage,'0'.repeat(64)),false);
+ await f.api.clearSyncBase(f.storage);assert.equal(idb.value,null);assert.equal(await f.api.loadSyncBase(f.storage,sha),null);
+ f.api.useSyncBaseBox(undefined);
+});
+test('when IndexedDB refuses, the base falls back to localStorage; when it cannot be read, localStorage is tried',async()=>{
+ const f=await setup();const online=await f.transport().readProgress(f.uid);const sha=await f.api.accountDigest(online.archive);
+ f.api.useSyncBaseBox(fakeBox({failSet:true}).box);await f.api.saveSyncBase(f.storage,online.archive,sha);
+ assert.ok(f.storage.getItem(f.api.ACCOUNT_SYNC_BASE_KEY),'kept in localStorage');
+ f.api.useSyncBaseBox(fakeBox({failGet:true}).box);assert.ok(await f.api.loadSyncBase(f.storage,sha),'read from localStorage');
+ f.api.useSyncBaseBox(undefined);
+});
+test('the live sync merges against a base kept in IndexedDB',async()=>{
+ const f=await setup();const idb=fakeBox();f.api.useSyncBaseBox(idb.box);
+ const live=f.live();await live.flush();assert.ok(idb.value,'base saved to IndexedDB');assert.equal(f.storage.getItem(f.api.ACCOUNT_SYNC_BASE_KEY),null);
+ live.stop();f.api.useSyncBaseBox(undefined);
+});

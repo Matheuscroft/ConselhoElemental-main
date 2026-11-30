@@ -200,7 +200,7 @@ export function createLiveAccountSync(options: Options) {
 
     if (remoteRevision === binding.revision) {
       if (remoteSha !== binding.archiveSha256) blocked('A versão online não corresponde ao último recibo. Confira as versões.');
-      if (!hasSyncBase(storage, remoteSha)) await saveSyncBase(storage, remoteArchive, remoteSha);
+      if (!(await hasSyncBase(storage, remoteSha))) await saveSyncBase(storage, remoteArchive, remoteSha);
       if (!localChanged) {
         view = Object.freeze({ ...view, lastSavedAt: binding.createdAt });
         set('saved', 'Tudo salvo na conta.');

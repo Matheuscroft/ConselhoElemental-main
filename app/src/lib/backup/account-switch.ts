@@ -2,7 +2,7 @@ import { ACCOUNT_BINDING_KEY, inspectAccountBinding } from './account-binding';
 import { ACCOUNT_INTENT_KEY, accountBaselineDigest } from './account-intent';
 import { sameProgressContent } from './account-merge';
 import { ACCOUNT_RESOLUTION_KEY } from './account-resolution-key';
-import { ACCOUNT_SYNC_BASE_KEY, loadSyncBase } from './account-sync-base';
+import { ACCOUNT_SYNC_BASE_KEY, clearSyncBase, loadSyncBase } from './account-sync-base';
 import { STORE_KEYS } from './progress-backup';
 import { LOCAL_PROGRESS_MODE_KEY } from './progress-mode';
 import { RESTORE_JOURNAL_KEY, type RestoreStorage } from './restore-journal';
@@ -39,6 +39,7 @@ export async function releaseDeviceFromPreviousAccount(storage: RestoreStorage, 
   if (storage.getItem(ACCOUNT_BINDING_KEY) !== raw) throw new Error('A conexão deste aparelho mudou. Tente de novo.');
   for (const key of [ACCOUNT_BINDING_KEY, ACCOUNT_SYNC_BASE_KEY, LOCAL_PROGRESS_MODE_KEY, STORE_KEYS.core, STORE_KEYS.fitness]) storage.removeItem(key);
   if ([ACCOUNT_BINDING_KEY, STORE_KEYS.core, STORE_KEYS.fitness].some(key => storage.getItem(key) !== null)) throw new Error('O navegador não confirmou a troca. Nada foi enviado nem apagado da conta.');
+  await clearSyncBase(storage);
 }
 
 async function allSaved(storage: Pick<Storage, 'getItem'>, origin: string, binding: { baselineDigest: string; archiveSha256: string }): Promise<boolean> {

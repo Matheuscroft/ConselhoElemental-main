@@ -1,3 +1,7 @@
+## Base da sincronização no IndexedDB (30/11/2026)
+
+Item 6. Tamanho medido na conta (só tamanhos, pelo Supabase): arquivos de 1,9 a 2,4 MB. O envio pendente e a base já eram comprimidos (gzip); quem ocupa a cota é o progresso em texto (~2 MB). A base (`account-sync-base.ts`) agora fica no IndexedDB (`conselho-elemental-sync`, loja `base`, chave `current`): ao salvar, a cópia antiga do localStorage é apagada; ao ler, IndexedDB primeiro e localStorage depois (reserva e cópia de versão anterior); se o IndexedDB recusar, vai para o localStorage como antes. `hasSyncBase` virou assíncrona; trocar de conta limpa os dois (`clearSyncBase`); excluir conta e reparar já apagam todos os bancos IndexedDB (a conexão fecha em `versionchange`, sem bloquear). Provado no Chrome do painel (gravar, ler, limpar) e nos testes com uma caixa falsa (`account-live-sync.test.mjs`). Próximo passo de espaço, anotado no backlog: o progresso em si no IndexedDB.
+
 ## Um ciclo, um dia, uma conclusão; contadores que somam de verdade (30/11/2026)
 
 Item 5 de `docs/plans/PENDENCIAS-ORDENADAS.md`, com as decisões de Matheus (as regras de XP são dele, não do Fábio).

@@ -31,7 +31,8 @@ Ordem de execução:
    - [—] **Primeira junção sem base**: fica como está (maior XP). Só acontece com progresso antigo ou restaurado de arquivo; Matheus, 30/11/2026: "essas coisas antigas podemos desconsiderar, focar no atual".
    - [—] **Hora do servidor** no lugar do relógio do aparelho: adiado para o item 10 (Matheus, 30/11/2026).
 
-6. [ ] **Base e arquivos no IndexedDB**, em vez do localStorage (cota do iPhone).
+6. [x] **Base da sincronização no IndexedDB**, em vez do localStorage (cota do iPhone) — 30/11/2026 (`account-sync-base.ts`, banco `conselho-elemental-sync`); localStorage só como reserva. Ficam no localStorage, de propósito: o envio pendente e a escolha pela metade (pequenos, comprimidos, passageiros e lidos de forma síncrona pelo protocolo) e **o próprio progresso** (os dois stores, ~2 MB em texto, que é o que de fato ocupa a cota).
+   - [ ] **Progresso (stores) no IndexedDB**: maior ganho de espaço, mas muda a abertura do app (leitura assíncrona) e o protocolo que lê os stores de forma síncrona; fazer junto com o item 9 ou 10.
 7. [ ] **Migrations no Supabase** (integração autorizada em 30/11; primeiro conferir as migrations 145, `legacy_account_adoption` e `progress_operation_stream`, que estão no repositório mas não registradas no banco): histórico das últimas N revisões; trava contra esvaziar (por metadados); aviso em tempo real (Realtime) no lugar da leitura do arquivo inteiro a cada 60 s; `schemaVersion` no lugar da lista fixa de versões do app (cliente `critical-progress.ts` + validador).
 8. [ ] **Criptografia total com código de recuperação**: chave gerada no aparelho; arquivo cifrado antes de sair dele; tela única de "guarde seu código" no primeiro aparelho e de "digite seu código" em aparelho novo; migração das contas atuais; o servidor passa a validar só o envelope.
 9. [ ] **Simplificar o protocolo legado** de vínculo/tentativa/resolução/diário de restauração (57 arquivos em `src/lib/backup`).
