@@ -394,11 +394,11 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
   }
   function openAgain(){void run(async token=>{await openJourneyShowing(token);});}
   const showResend=signupSent||authCode==='email_not_confirmed';
-  const authErrorBlock=authError?<div id="entry-auth-error" role="alert" className="restore-workspace-error"><p>{authError}</p>{authCode&&<p className="account-error-code">Código para suporte: {authCode}</p>}</div>:null;
+  const authErrorBlock=authError?<div id="entry-auth-error" role="alert" className="restore-workspace-error"><p>{authError}</p></div>:null;
   const step: Step = ready && blocked ? 'ajuste' : !ready || !userId ? 'entrada' : remote?.kind === 'legacy' && !busy ? 'antigo-sem' : 'abrindo';
   const spinner = busy ? <LoaderCircle className="entry-spinner" size={18} aria-hidden="true" /> : null;
   const statusLine = <p className="account-step-status" role="status" aria-live="polite">{busy ? (message || 'Aguarde, não feche esta página…') : message}</p>;
-  const failure = (friendly?: string) => error ? <div role="alert" className="restore-workspace-error account-step-error"><p>{friendly ?? error}</p>{friendly && <p className="account-error-code">Detalhe para suporte: {error}</p>}</div> : null;
+  const failure = (friendly?: string) => error ? <div role="alert" className="restore-workspace-error account-step-error"><p>{error}</p>{friendly && <p>{friendly}</p>}</div> : null;
   const feedback = (friendly?: string) => <>{failure(friendly)}{statusLine}</>;
 
   // One small view per step; each returns its title, its lead sentence and its body.

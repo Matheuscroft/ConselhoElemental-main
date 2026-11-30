@@ -36,7 +36,6 @@
 .restore-workspace .account-link-button { display: inline-flex; width: auto; min-height: 44px; padding: .5rem .35rem; border: 0; background: transparent; color: #d5b66f; font-size: var(--ds-text-small); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; vertical-align: middle; }
 .account-entry .restore-workspace-error { margin: 0; font-size: var(--ds-text-small); }
 .account-entry .restore-workspace-error p { margin: 0; }
-.account-error-code { margin-top: 4px; font-size: var(--ds-text-micro); opacity: .75; }
 /* Google identity: light surface, dark label, full-colour "G" (works on the dark card). */
 .restore-workspace .account-oauth .account-oauth-button { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 48px; margin-top: 0; border-radius: 12px; border: 1px solid #dadce0; background: #ffffff; color: #1f1f1f; font-size: var(--ds-text-body); font-weight: 600; letter-spacing: .01em; box-shadow: 0 1px 2px #0000004d, 0 1px 3px 1px #00000026; transition: background-color var(--ds-duration-feedback) var(--ds-ease), box-shadow var(--ds-duration-feedback) var(--ds-ease), transform var(--ds-duration-press) var(--ds-ease); }
 .restore-workspace .account-oauth .account-oauth-button:hover:not(:disabled) { background: #f6f8fc; box-shadow: 0 1px 3px #0000004d, 0 2px 8px 2px #00000026; }
@@ -52,7 +51,6 @@
 .account-step .account-step-consent, .account-step .account-step-status, .account-step .account-step-note, .account-step .account-step-who, .account-step .restore-workspace-consent, .account-step .account-step-error p { font-size: var(--ds-text-small); }
 .account-step .account-step-note { display: block; margin: 0; color: #adb8c8; line-height: 1.55; }
 .account-step .account-step-status:empty { display: none; }
-.account-step .account-error-code { font-size: var(--ds-text-micro); }
 .account-step .account-step-error { padding: 12px 14px; border-radius: 12px; }
 .account-step .account-step-wait { display: flex; align-items: center; gap: 10px; color: #adb8c8; }
 .account-step .restore-workspace-secondary, .account-step button { margin-top: 0; }

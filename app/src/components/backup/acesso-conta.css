@@ -282,7 +282,6 @@
   box-shadow: var(--sombra-2);
 }
 .acesso-cena .account-step-status:not(:empty) { color: #c4e4ed; }
-.acesso-cena .account-error-code { opacity: .85; }
 
 /* ---------- Escolhas e cartoes dos passos seguintes ---------- */
 .acesso-cena .account-choice-card { border-color: rgb(255 255 255 / 16%); background: rgb(7 11 18 / 55%); transition: border-color var(--ds-duration-feedback) var(--ds-ease), background-color var(--ds-duration-feedback) var(--ds-ease), box-shadow var(--ds-duration-reveal) var(--ds-ease), transform var(--ds-duration-reveal) var(--ds-ease-conjure); }

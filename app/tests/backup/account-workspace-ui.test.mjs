@@ -146,7 +146,7 @@ test('the Google button sits under the e-mail form and goes straight to the prov
  assert.deepEqual(f.navigations,['https://synthetic.invalid/auth/v1/authorize?provider=google']);assert.equal(f.requests.length,0);f.unmount();
  const g=fixture();await flush();g.render();g.click('Continuar com Google');await flush();
  g.sessions.at(-1).resolve({data:{url:null},error:{code:'provider_disabled',status:400,message:'Unsupported provider: secret'}});await flush();g.render();
- assert.match(g.content(),/ainda não está disponível/);assert.match(g.content(),/Código para suporte: provider_disabled/);assert.doesNotMatch(g.content(),/secret/);assert.deepEqual(g.navigations,[]);g.unmount();
+ assert.match(g.content(),/ainda não está disponível/);assert.doesNotMatch(g.content(),/Código para suporte|provider_disabled/);assert.doesNotMatch(g.content(),/secret/);assert.deepEqual(g.navigations,[]);g.unmount();
 });
 test('closed release keeps social buttons inert and builds no client',async()=>{
  const f=fixture({released:false,accessReleased:false});await flush();f.render();f.click('Continuar com Google');await flush();assert.equal(f.constructions,0);assert.equal(f.sessions.length,0);f.unmount();
@@ -155,7 +155,7 @@ test('provider failure return shows a safe message with a discreet code and buil
  globalThis.sessionStorage={getItem:()=>String(Date.now()-1000),setItem(){},removeItem(){}};
  try{returnModule.captureAccountReturn('https://fixture.test/?progresso=conta&error=access_denied&error_code=access_denied&error_description=secret',()=>{});}finally{delete globalThis.sessionStorage;}
  const f=fixture({notice:'oauth'});await until(()=>{f.render();return /cancelado ou negado/.test(f.content());});
- assert.match(f.content(),/cancelado ou negado/);assert.match(f.content(),/Código para suporte: access_denied/);assert.doesNotMatch(f.content(),/secret/);assert.equal(f.constructions,0);assert.equal(f.requests.length,0);f.unmount();
+ assert.match(f.content(),/cancelado ou negado/);assert.doesNotMatch(f.content(),/Código para suporte|access_denied/);assert.doesNotMatch(f.content(),/secret/);assert.equal(f.constructions,0);assert.equal(f.requests.length,0);f.unmount();
 });
 
 // ── After sign-in the device opens by itself (Matheus, 30/11/2026: no screen asks to compare, choose, download or confirm) ──
@@ -284,4 +284,10 @@ test('when the previous account still has unsaved changes, the other account is 
  const f=fixture({handoff:true,bound:true,boundTo:'99999999-9999-4999-8999-999999999999',switchFails:true});await loginAs(f);
  await until(()=>{f.render();return /ainda não foram salvas/.test(f.content());});
  assert.equal(f.requests.length,0);assert.equal(f.handoffs.length,0);assert.ok(f.memory.has('conselho-elemental-account-binding-v1'));f.unmount();
+});
+
+test('sign-in errors speak to the person: no support code or technical id on screen',async()=>{
+ const f=fixture();await flush();f.render();f.fill('email','synthetic@example.invalid');f.fill('password','wrong password');f.submit();await flush();
+ f.sessions.at(-1).resolve({data:{session:null,user:null},error:{message:'Invalid login credentials',code:'invalid_credentials',status:400}});await until(()=>{f.render();return /incorretos/i.test(f.content());});
+ assert.doesNotMatch(f.content(),/suporte|invalid_credentials|Invalid login/i);f.unmount();
 });
