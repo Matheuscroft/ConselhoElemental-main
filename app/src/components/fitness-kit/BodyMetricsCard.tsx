@@ -31,7 +31,7 @@ export const BodyMetricsCard: React.FC<BodyMetricsCardProps> = ({ metrics, measu
       data-luz=""
       data-chegou={arrived}
       aria-label={FITNESS_COPY.yourBody}
-      className={cn('saude-corpo saude-entra', glass ? 'saude-vidro ds-glass-float' : 'ds-pane')}
+      className={cn('saude-corpo saude-entra', glass ? 'saude-vidro ds-pane material-vidro' : 'ds-pane')}
       style={{ '--ordem': 1 } as CSSProperties}
     >
       <div className="saude-corpo-cabeca">

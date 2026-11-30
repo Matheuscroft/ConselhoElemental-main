@@ -17,10 +17,10 @@
   gap: 18px;
   padding: 18px 14px 14px;
   border-radius: var(--ds-raio-runa);
-  overflow: clip;
-  background:
-    radial-gradient(ellipse 80% 60% at 8% 0, color-mix(in srgb, var(--pl-acento) 16%, transparent), transparent 100%),
-    var(--ds-surface-raised);
+  /* Vidro-cor (elemental-vidro.css) em ouro: o fundo, o fio e a sombra vem do material. */
+  --vidro-c: var(--pl-acento);
+  /* O vidro clareia o fundo atras do texto secundario: um cinza mais claro mantem 4.5:1. */
+  --el-muted: 214 220 232;
 }
 .pl-cab { padding-inline: 4px; }
 

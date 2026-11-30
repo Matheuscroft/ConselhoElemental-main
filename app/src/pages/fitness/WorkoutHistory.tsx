@@ -28,7 +28,7 @@ const ResumoHistorico: React.FC<{ total: number; periodLabel: string }> = ({ tot
   const ref = useRef<HTMLElement>(null);
   const arrived = useChegadaSaude(ref, 'historico-resumo');
   return (
-    <section ref={ref} className="saude-resumo saude-vidro ds-glass-float saude-entra" data-luz="" style={{ '--ordem': 1 } as CSSProperties} aria-label="Resumo do período">
+    <section ref={ref} className="saude-resumo saude-vidro ds-pane material-vidro saude-entra" data-luz="" style={{ '--ordem': 1 } as CSSProperties} aria-label="Resumo do período">
       <span className="saude-resumo-sigilo" aria-hidden="true"><HistoryIcon strokeWidth={1.75} /></span>
       <div>
         <strong><SaudeNumeroVivo number={{ value: total, format: (value) => String(Math.round(value)) }} arrived={arrived} /></strong>
@@ -119,7 +119,7 @@ export const WorkoutHistory: React.FC = () => {
 
         <div className="saude-pilha">
           {!hasAnyCompleted ? (
-            <div className="saude-vazio-painel saude-vidro ds-glass-float saude-entra" style={{ '--ordem': 1 } as CSSProperties}>
+            <div className="saude-vazio-painel saude-vidro ds-pane material-vidro saude-entra" style={{ '--ordem': 1 } as CSSProperties}>
               <SaudeVazio
                 element="fogo"
                 title="Seu histórico começa no primeiro treino"

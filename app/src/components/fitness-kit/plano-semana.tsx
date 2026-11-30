@@ -8,6 +8,7 @@ import { useWeekStartsOnPreference } from '@/lib/temporal/preferences';
 import { semanaDoPlano, resumoDaSemana, type DiaDaSemana, type EstadoDoDia } from '@/lib/workout/progressao';
 import { elementoDaModalidade } from '@/components/fitness-kit/treinos-elementos';
 import { NumeroQueConta } from '@/components/fitness-kit/treino-numero';
+import { vidroRef } from '@/lib/design/vidro-cartao';
 import { PlanoDia } from '@/components/fitness-kit/plano-dia';
 import { dataDaChave, faixaDaSemana, rotuloDoDia } from '@/components/fitness-kit/plano-rotulos';
 import { MakeCycleModal } from '@/components/workout/MakeCycleModal';
@@ -72,7 +73,7 @@ export function PlanoSemana({ onExplorar }: PlanoSemanaProps) {
   const planejar = () => { setEscolhido(chaveHoje ?? semana[0]?.data ?? null); setAberto(true); };
   const circ = 2 * Math.PI * 30;
 
-  return <section aria-labelledby="plano-semana-titulo" className="pl-cartao ds-pane" data-entrada={entrada ? 'plena' : 'breve'} data-sem-plano={semPlano ? '' : undefined}>
+  return <section aria-labelledby="plano-semana-titulo" ref={vidroRef} className="pl-cartao ds-pane material-vidro" data-entrada={entrada ? 'plena' : 'breve'} data-sem-plano={semPlano ? '' : undefined}>
     <header className="pl-cab">
       <div>
         <h2 id="plano-semana-titulo" className="tr-secao-titulo">Sua semana</h2>

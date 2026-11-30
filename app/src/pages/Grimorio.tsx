@@ -21,6 +21,7 @@ import { useWorkoutStore } from '@/stores/workoutStore';
 import { ELEMENTS, AVATARS } from '@/constants';
 import { ACENTO } from '@/lib/design/palette';
 import { CapaDeAba } from '@/components/ui/CapaDeAba';
+import { vidroRef } from '@/lib/design/vidro-cartao';
 import { APP_ROUTES } from '@/lib/app-routes';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
@@ -100,7 +101,7 @@ function GrimorioContent() {
     <CenaGrimorio entrada={entrada}>
       <nav className="gr-abas ds-glass-float" aria-label="Seções do Grimório" data-ativa={Math.max(0, SECOES.findIndex(([id]) => id === secaoAtiva))}><span className="gr-abas-indicador" aria-hidden="true" />{SECOES.map(([id, rotulo, nome, icone]) => <a key={id} href={`#${id}`} aria-label={nome} aria-current={secaoAtiva === id ? 'location' : undefined}><ArcaneIcon name={icone} size={20} /><span>{rotulo}</span></a>)}</nav>
 
-      <section id="grimoire-character" tabIndex={-1} className="grimoire-sheet ds-glass-float" data-luz="" aria-labelledby="grimoire-character-name">
+      <section id="grimoire-character" ref={vidroRef} tabIndex={-1} className="grimoire-sheet ds-pane material-vidro" data-luz="" aria-labelledby="grimoire-character-name">
         <div className="grimoire-portrait" aria-hidden="true">
           <div className="grimoire-portrait-ring" />
           {portraitFailed ? <ArcaneIcon name="santuario" size={120} /> : <img src="/sanctuary/elemental-body-v1.png" alt="" width={913} height={1723} onError={() => setPortraitFailed(true)} />}

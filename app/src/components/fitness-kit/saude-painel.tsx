@@ -65,7 +65,7 @@ export const SaudePainel: React.FC<SaudePainelProps> = ({ title, subtitle, highl
       ref={ref}
       data-luz=""
       data-chegou={arrived}
-      className={cn('saude-painel saude-entra', glass ? 'saude-vidro ds-glass-float' : 'ds-pane', className)}
+      className={cn('saude-painel saude-entra', glass ? 'saude-vidro ds-pane material-vidro' : 'ds-pane', className)}
       style={{ '--ordem': order } as CSSProperties}
     >
       <header className="saude-painel-cabeca">

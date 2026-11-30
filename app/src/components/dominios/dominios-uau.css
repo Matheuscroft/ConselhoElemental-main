@@ -143,7 +143,8 @@
   border-radius: var(--ds-raio-runa);
   transition: border-color var(--ds-duration-settle) var(--ds-ease), box-shadow var(--ds-duration-settle) var(--ds-ease);
 }
-.dom-cena .domain-catalogue-group[data-open="true"] { box-shadow: 0 10px 34px color-mix(in srgb, var(--catalogue-accent) 14%, transparent); }
+/* Cada elemento e um cartao de vidro-cor (elemental-vidro.css, data-element); o fundo, o fio de luz e a sombra vem de la. */
+.dom-cena .dom-leque-grupo { --el-muted: 214 220 232; }
 .dom-cena .domain-catalogue-heading > svg:first-child { filter: drop-shadow(3px 6px 6px rgb(0 0 0 / .5)); }
 .dom-cena .domain-catalogue-tools button { border-radius: var(--ds-raio-controle); }
 /* ---------- The land map: shields in three columns, an element's areas fan out ---------- */

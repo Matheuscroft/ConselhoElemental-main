@@ -11,16 +11,16 @@
 .grimoire-workspace .ds-nota { margin-top: -8px; margin-bottom: var(--ds-ritmo-cabeca); }
 /* The sheet is the screen's one real pane of glass: the system's own .ds-glass-float on the markup, so this file declares no blur. It only dresses the glass (clearer fill, specular edge, grain; see the UAU block below). */
 .grimoire-workspace .grimoire-sheet {
-  position: relative; isolation: isolate; border: 1px solid rgb(255 255 255 / 10%); border-radius: var(--ds-raio-runa);
+  --vidro-c: var(--semana-acento);
+  --vidro-c2: var(--semana-aura);
+  /* O vidro clareia o fundo atras do texto secundario: um cinza mais claro mantem 4.5:1. */
+  --el-muted: 214 220 232;
   margin-top: var(--ds-ritmo-cabeca);
   padding: 22px 18px 0;
-  background:
-    var(--gr-grao),
-    radial-gradient(ellipse at 85% 12%, color-mix(in srgb, var(--semana-aura) 16%, transparent), transparent 52%),
-    linear-gradient(180deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 2%) 36%, transparent),
-    rgb(var(--el-surface) / 96%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%), inset 0 -1px 0 rgb(0 0 0 / 32%), var(--ds-lift);
 }
+/* Os acentos claros sobre as manchas do vidro (4.5:1). */
+.grimoire-sheet .grimoire-rank, .grimoire-sheet .ds-elo { color: color-mix(in srgb, rgb(var(--el-gold)) 55%, white); }
+.grimoire-sheet .grimoire-streak > span:first-child { color: color-mix(in srgb, var(--elem-acento) 55%, white); }
 .grimoire-identity { position: relative; z-index: 1; padding-right: 96px; min-height: 205px; }
 .grimoire-rank { display: flex; align-items: center; gap: 7px; color: rgb(var(--el-gold)); font-size: var(--ds-text-micro); line-height: 1.6; }
 .grimoire-identity h2 { margin-top: 10px; font-size: var(--ds-fluid-display-cq); line-height: 1.25; overflow-wrap: anywhere; }
@@ -158,7 +158,7 @@
 .gr-cabecalho > h1 { font-size: var(--ds-fluid-display); letter-spacing: .02em; text-shadow: var(--sombra-1); }
 
 /* ---------- The finger's light: a rim of one pixel and a glow inside, on every [data-luz] surface ---------- */
-.gr-cena :is(.grimoire-sheet, .grimoire-element, .gr-grafico)::before {
+.gr-cena :is(.grimoire-element, .gr-grafico)::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -173,20 +173,7 @@
   opacity: .3;
   transition: opacity var(--ds-duration-settle) var(--ds-ease);
 }
-.gr-cena .grimoire-sheet::before { inset: -1px; opacity: .38; }
-.gr-cena .grimoire-sheet::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(280px circle at var(--luz-x, 50%) var(--luz-y, 0px), color-mix(in srgb, var(--semana-acento) 16%, transparent), transparent 70%);
-  opacity: 0;
-  transition: opacity var(--ds-duration-settle) var(--ds-ease);
-}
-.gr-cena :is(.grimoire-sheet, .grimoire-element, .gr-grafico)[data-luz-acesa]::before,
-.gr-cena .grimoire-sheet[data-luz-acesa]::after { opacity: 1; transition-duration: var(--ds-duration-feedback); }
+.gr-cena :is(.grimoire-element, .gr-grafico)[data-luz-acesa]::before { opacity: 1; transition-duration: var(--ds-duration-feedback); }
 .gr-brilho {
   position: absolute;
   inset: 0;
@@ -392,9 +379,8 @@
 
 /* Someone who asked the system for less transparency gets a sheet that is nearly solid, so the blur has nothing left to show. */
 @media (prefers-reduced-transparency: reduce) {
-  .gr-cena .grimoire-sheet { background: rgb(var(--el-surface) / 96%); }
   .gr-cena .grimoire-resources { background: rgb(var(--el-canvas) / .5); }
-  .gr-luz, .gr-cena .grimoire-sheet::after { display: none; }
+  .gr-luz { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gr-luz, .gr-cena .grimoire-portrait > img, .gr-cena .grimoire-portrait-ring, .grimoire-element-art img { translate: none; }

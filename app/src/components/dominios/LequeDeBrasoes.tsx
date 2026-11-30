@@ -8,6 +8,7 @@ import { RevealPanel } from '@/components/motion/RevealPanel';
 import { ELEMENTS } from '@/constants';
 import type { Area, ElementId } from '@/types';
 import { DOMAIN_ELEMENTS } from '@/components/domains/DomainPresentation';
+import { vidroRef } from '@/lib/design/vidro-cartao';
 import { Escudo } from './BrasaoArea';
 
 interface Props {
@@ -45,7 +46,7 @@ export function LequeDeBrasoes({ areas, scores, activeAreas, selectedElement, ex
       const open = revealResults || expanded === group.element;
       const panelId = `${instance}-${group.element}`;
       const title = <><Escudo><ElementIcon element={group.element} size={26} /></Escudo><span><strong>{ELEMENTS[group.element].name}</strong><small>{group.areas.length} {group.areas.length === 1 ? 'área' : 'áreas'}</small></span></>;
-      return <section key={group.element} className="domain-catalogue-group dom-leque-grupo" data-open={open} style={{ '--catalogue-accent': `var(--element-${group.element})` } as CSSProperties}>
+      return <section key={group.element} ref={vidroRef} className="domain-catalogue-group dom-leque-grupo material-vidro" data-element={group.element} data-open={open} style={{ '--catalogue-accent': `var(--element-${group.element})` } as CSSProperties}>
         {searching ? <h3 className="domain-catalogue-heading dom-leque-cabeca">{title}</h3> : <h3><button type="button" className="domain-catalogue-heading dom-leque-cabeca" aria-expanded={open} aria-controls={panelId} aria-label={selectedElement ? `${ELEMENTS[group.element].name}: mostrar todos os elementos` : `${ELEMENTS[group.element].name}: filtrar e abrir as áreas`} onClick={() => onExpand(selectedElement ? null : group.element)}>{title}<ChevronDown size={19} aria-hidden="true" /></button></h3>}
         <RevealPanel id={panelId} open={open}><div className="domain-catalogue-content"><ul className="dom-leque-grade">{group.areas.map((area, position) => {
           const score = scoreById.get(area.id);
