@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 import {webcrypto,randomUUID} from 'node:crypto';
 import {createAccountDatabase,userQuery} from './load-account-db.mjs';
 import {fixture} from './load-progress.mjs';
-const bundled=await build({stdin:{contents:`export * from './src/lib/backup/account-live-sync';export * from './src/lib/backup/account-binding';export * from './src/lib/backup/account-intent';export * from './src/lib/backup/account-transport';export * from './src/lib/backup/account-transfer';export * from './src/lib/backup/account-conflict';export * from './src/lib/backup/workspace-preview';export * from './src/lib/backup/progress-startup';export * from './src/lib/backup/progress-mode';export * from './src/lib/backup/account-sync-base';export * from './src/lib/backup/unite-account-progress';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,metafile:true,logLevel:'silent',plugins:[{name:'release',setup(b){b.onResolve({filter:/account-release$/},()=>({path:'test-release',external:true}));}}]});
+const bundled=await build({stdin:{contents:`export * from './src/lib/backup/account-live-sync';export * from './src/lib/backup/account-binding';export * from './src/lib/backup/account-intent';export * from './src/lib/backup/account-transport';export * from './src/lib/backup/account-transfer';export * from './src/lib/backup/account-conflict';export * from './src/lib/backup/workspace-preview';export * from './src/lib/backup/progress-startup';export * from './src/lib/backup/progress-mode';export * from './src/lib/backup/account-sync-base';export * from './src/lib/backup/unite-account-progress';export * from './src/lib/backup/account-switch';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,metafile:true,logLevel:'silent',plugins:[{name:'release',setup(b){b.onResolve({filter:/account-release$/},()=>({path:'test-release',external:true}));}}]});
 function realm(released=true){const mod={exports:{}};new Function('require','module','exports','crypto',bundled.outputFiles[0].text)(name=>name==='test-release'?{ACCOUNT_TRANSFER_WRITES_RELEASED:released}:createRequire(import.meta.url)(name),mod,mod.exports,webcrypto);return mod.exports;}
 let db;before(async()=>{db=await createAccountDatabase();});after(async()=>{await db?.close();});
 async function setup(){
@@ -214,4 +214,26 @@ test('deleting the account stops the sync for good; while it runs no save starts
  await live.flush();assert.equal(live.getSnapshot().status,'saved');assert.equal(commits(f),1,'the sync continues after a failure');
  answer={data:{deleted:true},error:null};const ok=live.deleteAccount();await new Promise(r=>setImmediate(r));release();await ok;
  assert.equal(live.getSnapshot().status,'stopped');f.local.core.getState().addDraft('Depois de excluir','');await live.flush();assert.equal(commits(f),1);
+});
+
+test('another account may take over a device only when the previous one already holds everything from it',async()=>{
+ const f=await setup();const live=f.live();await live.flush();live.stop();// synced, base saved
+ const settings='conselho-elemental-settings-sample';f.storage.setItem(settings,'kept');
+ // A harmless rewrite of the same data (other bytes, same content) does not block.
+ const core=JSON.parse(f.storage.getItem(f.local.STORE_KEYS.core));f.storage.setItem(f.local.STORE_KEYS.core,JSON.stringify(core,null,1));
+ await f.api.releaseDeviceFromPreviousAccount(f.storage,f.origin);
+ for(const key of [f.api.ACCOUNT_BINDING_KEY,f.api.ACCOUNT_SYNC_BASE_KEY,f.local.STORE_KEYS.core,f.local.STORE_KEYS.fitness])assert.equal(f.storage.getItem(key),null,key);
+ assert.equal(f.storage.getItem(settings),'kept');
+ // The previous account still has its progress online, untouched.
+ const online=await f.transport().readProgress(f.uid);assert.equal(online.kind,'snapshot');assert.match(online.archive,/Arquivo original/);
+});
+
+test('an unsaved edit or a send left halfway keeps the device with the previous account, untouched',async()=>{
+ const f=await setup();const live=f.live();await live.flush();live.stop();
+ f.local.core.getState().addDraft('Ainda não enviado','');const before=[...f.local.memory.entries()];
+ await assert.rejects(f.api.releaseDeviceFromPreviousAccount(f.storage,f.origin),/ainda não foram salvas/);
+ assert.deepEqual([...f.local.memory.entries()],before);
+ f.storage.setItem(f.api.ACCOUNT_INTENT_KEY,'interrupted');
+ await assert.rejects(f.api.releaseDeviceFromPreviousAccount(f.storage,f.origin),/ainda não foi confirmado/);
+ assert.ok(f.storage.getItem(f.api.ACCOUNT_BINDING_KEY));
 });

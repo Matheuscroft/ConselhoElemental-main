@@ -34,7 +34,7 @@ Ordem de execução:
 
 - [x] **Uma tela de carregamento** do login até o Santuário (cena com a barra). — 30/11/2026.
 - [x] **Excluir minha conta**: apaga tudo, na conta e neste aparelho (decisão de Matheus). — 30/11/2026; migration `20261130180000_account_delete_self.sql` precisa ser aplicada antes do deploy do botão.
-- [ ] **Trocar de conta no mesmo aparelho**: hoje entrar com outra conta dá "Entre na conta vinculada a esta jornada".
+- [x] **Trocar de conta no mesmo aparelho** — 30/11/2026: entrar com outra conta libera o aparelho quando a conta anterior já tem tudo (sem envio pela metade, progresso igual à última versão salva); senão avisa e não troca. "Sair da conta" envia o que falta antes de sair.
 - [ ] **Outros aparelhos depois da exclusão**: hoje só param de sincronizar e pedem login; os dados locais continuam lá.
 
 ## B. Modelo de dados (detalhes em `MODELO-DE-DADOS-E-UNIFICACAO.md`)

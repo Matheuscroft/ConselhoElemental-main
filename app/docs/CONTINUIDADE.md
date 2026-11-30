@@ -1,3 +1,7 @@
+## Entrar com qualquer conta no app instalado (30/11/2026)
+
+Pedido de Matheus: poder entrar com outra conta no mesmo aparelho. Antes, o aparelho ligado a uma conta recusava outra ("Entre na mesma conta usada nesta tentativa"). Agora (`src/lib/backup/account-switch.ts`, usado nos três caminhos de entrada da `AccountWorkspace`): se a conta anterior já tem tudo deste aparelho — sem envio ou escolha pela metade, e o progresso igual à última versão salva (por conteúdo, `sameProgressContent` contra a base guardada, para uma regravação inofensiva não travar) — o aparelho apaga só o progresso e o vínculo (configurações do aparelho e fotos ficam) e segue como aparelho novo da outra conta. Se houver alteração não enviada, avisa para entrar na conta anterior com internet e não mexe em nada. "Sair da conta" agora espera até 5 s o envio do que falta. Testes: `account-live-sync.test.mjs` (troca com dados reais, regravação, bloqueios) e `account-workspace-ui.test.mjs` (troca e recusa).
+
 ## Uma tela de carregamento e "Excluir minha conta" (30/11/2026)
 
 Aceite de Matheus no deploy `721348c`: Google e e-mail com senha caem na mesma conta.

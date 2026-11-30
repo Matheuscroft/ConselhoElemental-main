@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { CloudCheck, CloudOff, CloudUpload, LogIn, UserRoundPlus } from 'lucide-react';
 import type { LiveAccountSync, AccountSyncView } from '@/lib/backup/account-live-sync';
 import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
@@ -13,8 +13,12 @@ export function AccountConnectionCard({ sync, profileName }: { sync: LiveAccount
   const paused = ['pending','blocked','stopped'].includes(view.status);
   const saved = view.status === 'saved';
   const date = view.lastSavedAt && Number.isFinite(Date.parse(view.lastSavedAt)) ? new Date(view.lastSavedAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : null;
-  function disconnect() {
-    if (!sync) return;
+  const [leaving, setLeaving] = useState(false);
+  /** Sends what is still on this device first (up to 5 s), so another account can sign in here afterwards. */
+  async function disconnect() {
+    if (!sync || leaving) return;
+    setLeaving(true);
+    if (globalThis.navigator?.onLine !== false) await Promise.race([sync.flush().catch(() => {}), new Promise(resolve => setTimeout(resolve, 5_000))]);
     sync.forgetAccess();
     window.location.replace('/auth');
   }
@@ -32,7 +36,7 @@ export function AccountConnectionCard({ sync, profileName }: { sync: LiveAccount
         {date && <small>Última versão salva: {date}</small>}
         <p>Atividades, XP, conquistas e treinos são salvos juntos. Tudo é sincronizado sozinho entre seus aparelhos, inclusive o que você fizer sem internet.</p>
         {paused && <a className="account-connection-primary" href="/?progresso=conta"><LogIn size={18} aria-hidden="true" />Entrar de novo</a>}
-        <button type="button" className="account-connection-link" onClick={disconnect}>Sair da conta</button>
+        <button type="button" className="account-connection-link" disabled={leaving} onClick={() => void disconnect()}>{leaving ? 'Salvando e saindo…' : 'Sair da conta'}</button>
         {!paused && <AccountDeleteSection sync={sync} />}
       </> : <>
         <p>Guarde sua jornada e continue em qualquer aparelho.</p>

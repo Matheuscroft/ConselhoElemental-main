@@ -14,8 +14,8 @@ const accessStorageModule=loadTs('src/lib/backup/account-access-storage.ts'),ret
 const oauthModule=loadTs('src/lib/backup/account-oauth.ts',{'/account-recovery-entry':recoveryEntry,'/account-return':returnModule,'/account-auth-messages':messagesModule.exports});
 const accessModule={exports:{}};new Function('require','exports',ts.transpileModule(readFileSync('src/lib/backup/account-access.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.Latest,module:ts.ModuleKind.CommonJS}}).outputText)(id=>id.endsWith('/account-auth-messages')?messagesModule.exports:id.endsWith('/account-recovery-entry')?{PRODUCTION_APP_ORIGIN:'https://conselho-elemental-main.vercel.app'}:require(id),accessModule.exports);
 const receipt={userId:uid,operationId:'synthetic-operation',revision:'synthetic-revision',createdAt:'2026-10-29T12:00:00Z'};
- function fixture({rememberChoice,released=true,accessReleased=released,pending=false,bound=false,handoff=false,notice='none',empty=false,contextFailure=false,snapshotData,remoteKind='empty'}={}){
- let remoteNow=remoteKind,si,ri,mounted=false,tree,cleanup,authId=uid,constructions=0,disposals=0,staleCopy=false,download=0;const handoffs=[];const slots=[],refs=[],listeners=new Set(),requests=[],navigations=[],sessions=[],timers=[];
+ function fixture({boundTo=uid,switchFails=false,rememberChoice,released=true,accessReleased=released,pending=false,bound=false,handoff=false,notice='none',empty=false,contextFailure=false,snapshotData,remoteKind='empty'}={}){
+ let remoteNow=remoteKind,si,ri,mounted=false,tree,cleanup,authId=uid,constructions=0,disposals=0,staleCopy=false,download=0;const handoffs=[],switches=[];const slots=[],refs=[],listeners=new Set(),requests=[],navigations=[],sessions=[],timers=[];
  const memory=new Map([['conselho-elemental-storage','synthetic core'],['dominio-do-mago-workout-storage-v1','synthetic fitness']]);if(empty)memory.clear();if(pending)memory.set(key,'synthetic intent');if(bound)memory.set('conselho-elemental-account-binding-v1','synthetic binding');
  const baseline={pair:{core:empty?null:'synthetic core',fitness:empty?null:'synthetic fitness'},snapshot:empty?null:(snapshotData??{}),localMode:null};
  const react={useState(initial){const i=si++;if(!(i in slots))slots[i]=initial;return [slots[i],next=>slots[i]=next];},useRef(initial){return refs[ri++]??={current:initial};},useEffect(fn){if(!mounted)cleanup=fn();}};
@@ -29,6 +29,7 @@ const receipt={userId:uid,operationId:'synthetic-operation',revision:'synthetic-
   if(id==='react')return react;
   if(id.endsWith('.css'))return {};
   if(id.endsWith('/connect-account-progress'))return Object.fromEntries(['connectCurrentAccountProgress','receiveReviewedAccountProgress','resumeAccountConnection'].map(name=>[name,(...args)=>new Promise((resolve,reject)=>requests.push({name,args,resolve,reject}))]));
+  if(id.endsWith('/account-switch'))return {releaseDeviceFromPreviousAccount:async()=>{switches.push('release');if(switchFails)throw Error('Há alterações da outra conta que ainda não foram salvas nela.');memory.delete('conselho-elemental-account-binding-v1');}};
   if(id.endsWith('/unite-account-progress'))return {uniteAccountProgress:(...args)=>new Promise((resolve,reject)=>requests.push({name:'uniteAccountProgress',args,resolve,reject}))};
   if(id.endsWith('/account-access'))return accessModule.exports;
   if(id.endsWith('/account-oauth'))return oauthModule;
@@ -40,7 +41,7 @@ const receipt={userId:uid,operationId:'synthetic-operation',revision:'synthetic-
   if(id.endsWith('/account-resolution-key'))return {ACCOUNT_RESOLUTION_KEY:'conselho-elemental-account-resolution-v1'};
   if(id.endsWith('/account-resolution'))return {inspectAccountResolution:async()=>({userId:uid,direction:'online'}),resolveAccountVersions:(...args)=>new Promise((resolve,reject)=>requests.push({name:'resolveAccountVersions',args,resolve,reject})),resumeAccountResolution:(...args)=>new Promise((resolve,reject)=>requests.push({name:'resumeAccountResolution',args,resolve,reject})),keepLocalAfterResolution:(...args)=>new Promise((resolve,reject)=>requests.push({name:'keepLocalAfterResolution',args,resolve,reject}))};
   if(id.endsWith('/account-conflict'))return {reviewAccountVersions:(...args)=>new Promise((resolve,reject)=>requests.push({name:'reviewAccountVersions',args,resolve,reject}))};
-  if(id.endsWith('/account-binding'))return {ACCOUNT_BINDING_KEY:'conselho-elemental-account-binding-v1',reviewAccountBinding:async()=>({binding:{userId:uid}}),inspectAccountBinding:async()=>({userId:uid,createdAt:'2026-10-29T12:00:00Z'})};
+  if(id.endsWith('/account-binding'))return {ACCOUNT_BINDING_KEY:'conselho-elemental-account-binding-v1',reviewAccountBinding:async()=>({binding:{userId:uid}}),inspectAccountBinding:async()=>({userId:boundTo,createdAt:'2026-10-29T12:00:00Z'})};
   if(id.endsWith('/account-intent'))return {ACCOUNT_INTENT_KEY:key,accountBaselineDigest:async()=> 'baseline',inspectAccountIntent:async()=>({userId:uid,archive:'local archive',phase:'pending',baselineDigest:'baseline'})};
   if(id.endsWith('/restore-journal'))return {RESTORE_JOURNAL_KEY:'conselho-elemental-restore-journal-v1'};
   if(id.endsWith('/progress-mode'))return {LOCAL_PROGRESS_MODE_KEY:'conselho-elemental-local-progress-mode-v1'};
@@ -59,7 +60,7 @@ const receipt={userId:uid,operationId:'synthetic-operation',revision:'synthetic-
   return require(id);
  },mod,mod.exports,window,{locks:{}},{body:{append(){}},createElement:()=>({click(){download++;},remove(){}})},{createObjectURL:()=> 'blob:synthetic',revokeObjectURL(){}},fn=>timers.push(fn));
  function render(){si=ri=0;tree=mod.exports.AccountWorkspace({notice,onStart:handoff?session=>handoffs.push(session):undefined});mounted=true;}render();const nodes=()=>flatten(tree);
- return {device,remembered,signOuts,sessionMemory,render,nodes,handoffs,requests,sessions,memory,navigations,listeners,timers,get constructions(){return constructions;},get disposals(){return disposals;},get downloads(){return download;},content:()=>text(tree),
+ return {switches,device,remembered,signOuts,sessionMemory,render,nodes,handoffs,requests,sessions,memory,navigations,listeners,timers,get constructions(){return constructions;},get disposals(){return disposals;},get downloads(){return download;},content:()=>text(tree),
   click(label){const b=nodes().find(n=>n.type==='button'&&text(n.props.children)===label);assert.ok(b,label);b.props.onClick?.();render();},
   fill(type,value,index=0){nodes().filter(n=>n.type==='input'&&n.props.type===type)[index].props.onChange({target:{value}});render();},
   toggle(index,value=true){nodes().filter(n=>n.type==='input'&&n.props.type==='checkbox'&&n.props.name!=='keep-connected')[index].props.onChange({target:{checked:value}});render();},
@@ -267,7 +268,20 @@ test('provider code return becomes the same access as an e-mail login and then o
 test('static: no manual sync screen is left in the account screen or the account card',()=>{
  const account=readFileSync('src/components/backup/AccountWorkspace.tsx','utf8'),card=readFileSync('src/components/backup/AccountConnectionCard.tsx','utf8');
  for(const source of [account,card])assert.doesNotMatch(source,manual);
- assert.doesNotMatch(card,/Sincronizar agora|sync\.flush/);
+ assert.doesNotMatch(card,/Sincronizar agora|onClick=\{\(\) => void sync\.flush/);
  assert.match(account,/<EntryArtwork elements=\{false\} \/>/);
  assert.doesNotMatch(readFileSync('src/components/backup/account-journey.css','utf8'),/backdrop-filter|font-size:\s*\d/);
+});
+
+test('signing in with another account on a linked device hands the device over and opens the new account',async()=>{
+ const f=fixture({handoff:true,bound:true,boundTo:'99999999-9999-4999-8999-999999999999',empty:true});await loginAs(f);
+ await until(()=>f.switches.length===1);
+ assert.equal(f.memory.has('conselho-elemental-account-binding-v1'),false);
+ await opens(f,'connectCurrentAccountProgress');assert.equal(f.handoffs.length,1);f.unmount();
+});
+
+test('when the previous account still has unsaved changes, the other account is refused with what to do',async()=>{
+ const f=fixture({handoff:true,bound:true,boundTo:'99999999-9999-4999-8999-999999999999',switchFails:true});await loginAs(f);
+ await until(()=>{f.render();return /ainda não foram salvas/.test(f.content());});
+ assert.equal(f.requests.length,0);assert.equal(f.handoffs.length,0);assert.ok(f.memory.has('conselho-elemental-account-binding-v1'));f.unmount();
 });

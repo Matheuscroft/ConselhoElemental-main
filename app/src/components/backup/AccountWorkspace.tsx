@@ -1,6 +1,7 @@
 import { EntryArtwork, EntryBrand } from '@/components/entry/EntryVisuals';
 import { connectCurrentAccountProgress, receiveReviewedAccountProgress, resumeAccountConnection } from '@/lib/backup/connect-account-progress';
 import { uniteAccountProgress } from '@/lib/backup/unite-account-progress';
+import { releaseDeviceFromPreviousAccount } from '@/lib/backup/account-switch';
 import './account-journey.css';
 import './acesso-conta.css';
 import { ACCOUNT_RESOLUTION_KEY } from '@/lib/backup/account-resolution-key';
@@ -8,15 +9,15 @@ import { accountErrorCode } from '@/lib/backup/account-auth-messages';
 import { accessAccount, resendAccountConfirmation, validAccountAccess, validAccountEmail, type AccountAccessMode } from '@/lib/backup/account-access';
 import { takeOAuthReturn, type AccountReturnNotice, type AccountOAuthReturn } from '@/lib/backup/account-return';
 import { ACCOUNT_OAUTH_LABELS, completeAccountOAuth, oauthPkceOptions, oauthReturnFailure, startAccountOAuth, type AccountOAuthProvider } from '@/lib/backup/account-oauth';
-import { inspectAccountResolution, resumeAccountResolution, type AccountResolution } from '@/lib/backup/account-resolution';
+import { inspectAccountResolution, resumeAccountResolution } from '@/lib/backup/account-resolution';
 import { reviewAccountVersions } from '@/lib/backup/account-conflict';
 import type { LiveAccountSession } from '@/lib/backup/account-live-sync';
-import { ACCOUNT_BINDING_KEY, inspectAccountBinding, type AccountBinding } from '@/lib/backup/account-binding';
+import { ACCOUNT_BINDING_KEY, inspectAccountBinding } from '@/lib/backup/account-binding';
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { ArrowLeft, Eye, EyeOff, LoaderCircle, MailCheck } from 'lucide-react';
 import { readWorkspaceBaseline } from '@/lib/backup/workspace-preview';
 import { STORE_KEYS, type ProgressSnapshot } from '@/lib/backup/progress-backup';
-import { ACCOUNT_INTENT_KEY, inspectAccountIntent, type AccountIntent } from '@/lib/backup/account-intent';
+import { ACCOUNT_INTENT_KEY, inspectAccountIntent } from '@/lib/backup/account-intent';
 import { createSupabaseAccountTransport } from '@/lib/backup/account-transport';
 import { ACCOUNT_TRANSFER_WRITES_RELEASED } from '@/lib/backup/account-release';
 import { ACCOUNT_ACCESS_RELEASED } from '@/lib/backup/account-access-release';
@@ -92,10 +93,7 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
   const [emailOpen,setEmailOpen]=useState(startsSignup),[signupSent,setSignupSent]=useState(false),[authSource,setAuthSource]=useState<'google'|'email'>('google');
   const [authFeedback,setAuthFeedback]=useState(notice==='oauth'?'Conferindo seu acesso…':notice==='returned'?'O link foi aberto e suas credenciais foram removidas do endereço. Entre para validar o acesso.':notice==='invalid'?'O link não pôde ser confirmado aqui. Entre ou solicite outra confirmação.':''),[authError,setAuthErrorText]=useState(''),[authCode,setAuthCode]=useState<string|null>(null);
   const setAuthError=(reason:string,code:string|null=null)=>{setAuthErrorText(reason);setAuthCode(code);};
-  const [resolution,setResolution]=useState<{raw:string;journal:Readonly<AccountResolution>}|null>(null);
   const [keepConnected,setKeepConnected]=useState(true);
-  const [binding,setBinding]=useState<Readonly<AccountBinding>|null>(null);
-  const [pending,setPending]=useState<{raw:string;intent:AccountIntent}|null>(null);
   const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[userId,setUserId]=useState<string|null>(null);
   const [showPassword, setShowPassword] = useState(false), [showConfirmation, setShowConfirmation] = useState(false);
   const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
@@ -121,17 +119,15 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
   async function refresh(token:number) {
     await settleStoredProgressRepair(window.localStorage,window.location.origin);
     if(window.localStorage.getItem(RESTORE_JOURNAL_KEY)!==null)throw new Error('Conclua a recuperação da restauração antes de conferir a conta.');
+    // Each saved record must be valid; a broken one shows the reconnect step.
     const resolutionRaw=window.localStorage.getItem(ACCOUNT_RESOLUTION_KEY);
-    const resolutionJournal=resolutionRaw===null?null:await inspectAccountResolution(resolutionRaw,window.location.origin);
-    if(isCurrent(token))setResolution(resolutionRaw!==null&&resolutionJournal?{raw:resolutionRaw,journal:resolutionJournal}:null);
+    if(resolutionRaw!==null)await inspectAccountResolution(resolutionRaw,window.location.origin);
     const bindingRaw=window.localStorage.getItem(ACCOUNT_BINDING_KEY);
-    const reviewedBinding=bindingRaw===null?null:await inspectAccountBinding(bindingRaw,window.location.origin);
-    if(isCurrent(token))setBinding(reviewedBinding);
+    if(bindingRaw!==null)await inspectAccountBinding(bindingRaw,window.location.origin);
     const raw=window.localStorage.getItem(ACCOUNT_INTENT_KEY);
-    const intent=raw===null?null:await inspectAccountIntent(raw,window.location.origin);
+    if(raw!==null)await inspectAccountIntent(raw,window.location.origin);
     // Audits this device's progress up front: data that needs repair shows the repair step, not a failed opening.
     if(raw===null&&resolutionRaw===null)readWorkspaceBaseline(window.localStorage,window.location.origin);
-    if(isCurrent(token))setPending(raw!==null&&intent?{raw,intent}:null);
     if(isCurrent(token)){repairPlan.current=null;setBlocked(false);setRepairable(false);setBlockKind(null);setProgressIssues([]);setProgressRepair(null);setProgressRepairError('');setRepairConsent(false);setReady(true);}
   }
   useEffect(()=>{
@@ -155,11 +151,7 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
         const {resumeAuthenticatedAccountReview}=await import('@/lib/backup/resume-authenticated-account');
         const resumed=await resumeAuthenticatedAccountReview({config:{url:import.meta.env.VITE_SUPABASE_URL,key:import.meta.env.VITE_SUPABASE_ANON_KEY},origin:window.location.origin,accessStorage:savedAccess(),isCurrent:()=>isCurrent(token)});
         if(!isCurrent(token)){resumed.owned.dispose();return;}
-        const ids:string[]=[];
-        const bindingRaw=window.localStorage.getItem(ACCOUNT_BINDING_KEY);if(bindingRaw)ids.push((await inspectAccountBinding(bindingRaw,window.location.origin)).userId);
-        const pendingRaw=window.localStorage.getItem(ACCOUNT_INTENT_KEY);if(pendingRaw)ids.push((await inspectAccountIntent(pendingRaw,window.location.origin)).userId);
-        const resolutionRaw=window.localStorage.getItem(ACCOUNT_RESOLUTION_KEY);if(resolutionRaw)ids.push((await inspectAccountResolution(resolutionRaw,window.location.origin)).userId);
-        if(ids.some(id=>id!==resumed.userId)){resumed.owned.dispose();throw new Error('O acesso salvo pertence a outra conta. Entre na conta vinculada a esta tentativa.');}
+        try{await switchToAccount(resumed.userId,token);}catch(reason){resumed.owned.dispose();throw reason;}
         session.current=resumed.owned;identity.current=resumed.userId;accessRaw.current=savedAccess().getItem(ACCOUNT_TAB_ACCESS_KEY);setEmail(resumed.email??'');setUserId(resumed.userId);setPassword('');
         setAuthFeedback(signedInNotice(resumed.email));
         await openJourneyShowing(token);
@@ -218,7 +210,7 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
       for(const key of [ACCOUNT_BINDING_KEY,ACCOUNT_INTENT_KEY,ACCOUNT_RESOLUTION_KEY,LOCAL_PROGRESS_MODE_KEY])window.localStorage.removeItem(key);
       savedAccess().removeItem(ACCOUNT_TAB_ACCESS_KEY);
       if([ACCOUNT_BINDING_KEY,ACCOUNT_INTENT_KEY,ACCOUNT_RESOLUTION_KEY,LOCAL_PROGRESS_MODE_KEY].some(key=>window.localStorage.getItem(key)!==null)||savedAccess().getItem(ACCOUNT_TAB_ACCESS_KEY)!==null)throw new Error('O navegador não confirmou a reinicialização. Seu progresso não foi alterado.');
-      setBinding(null);setPending(null);setResolution(null);setBlocked(false);setRepairable(false);setBlockKind(null);setProgressIssues([]);
+      setBlocked(false);setRepairable(false);setBlockKind(null);setProgressIssues([]);
       await refresh(token);
       if(isCurrent(token))setMessage('Conexão reiniciada. Agora é só continuar.');
     });
@@ -234,6 +226,25 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
       if(isCurrent(token))setMessage('Dados antigos corrigidos e conferidos. A atividade foi preservada como item independente; agora você pode salvar este aparelho na conta.');
     });
   }
+  /** Every account this device's progress or an interrupted step belongs to. */
+  async function deviceOwners(){
+    const ids:string[]=[],origin=window.location.origin,storage=window.localStorage;
+    const bindingRaw=storage.getItem(ACCOUNT_BINDING_KEY);if(bindingRaw)ids.push((await inspectAccountBinding(bindingRaw,origin)).userId);
+    const pendingRaw=storage.getItem(ACCOUNT_INTENT_KEY);if(pendingRaw)ids.push((await inspectAccountIntent(pendingRaw,origin)).userId);
+    const resolutionRaw=storage.getItem(ACCOUNT_RESOLUTION_KEY);if(resolutionRaw)ids.push((await inspectAccountResolution(resolutionRaw,origin)).userId);
+    return ids;
+  }
+  /**
+   * Signing in with another account than the one this device is linked to hands the
+   * device over, when the previous account already holds everything from here
+   * (`account-switch.ts`); otherwise it says what to do and changes nothing.
+   */
+  async function switchToAccount(id:string,token:number){
+    if((await deviceOwners()).every(owner=>owner===id))return;
+    setMessage('Trocando de conta neste aparelho…');
+    await releaseDeviceFromPreviousAccount(window.localStorage,window.location.origin);
+    if(isCurrent(token))setMessage('');
+  }
   function authenticate(kind:AccountAccessMode){
     if(!ACCOUNT_ACCESS_RELEASED||!ready||userId||!validAccountAccess(kind,email,password,confirmation))return;
     const input={mode:kind,email,password,confirmation,origin:window.location.origin},keep=keepConnected;
@@ -246,7 +257,7 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
         const result=await accessAccount(opened.client,input,()=>isCurrent(token)&&session.current===opened);
         if(result.kind==='confirmation'){opened.dispose();session.current=null;setSignupSent(true);setAccessMode('login');window.history?.replaceState(null, '', '/auth');setAuthFeedback(result.message);return;}
         const id=result.userId;
-        if((pending&&pending.intent.userId!==id)||(binding&&binding.userId!==id)||(resolution&&resolution.journal.userId!==id))throw new Error('Entre na mesma conta usada nesta tentativa para continuar.');
+        await switchToAccount(id,token);
         const {rememberAuthenticatedAccountAccess}=await import('@/lib/backup/account-live-access');
         await rememberAuthenticatedAccountAccess(opened,{userId:id,origin:window.location.origin,project:import.meta.env.VITE_SUPABASE_URL,storage:savedAccess(keep)});
         if(!isCurrent(token)||session.current!==opened)throw new Error('O acesso mudou. Entre novamente.');
@@ -278,11 +289,8 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
     const opened=createAccountReviewSession({url:import.meta.env.VITE_SUPABASE_URL,key:import.meta.env.VITE_SUPABASE_ANON_KEY},undefined,oauthPkceOptions(window.sessionStorage));session.current=opened;
     try{
       const result=await completeAccountOAuth(opened.client,code,window.sessionStorage,()=>isCurrent(token)&&session.current===opened);
-      const id=result.userId,ids:string[]=[];
-      const bindingRaw=window.localStorage.getItem(ACCOUNT_BINDING_KEY);if(bindingRaw)ids.push((await inspectAccountBinding(bindingRaw,window.location.origin)).userId);
-      const pendingRaw=window.localStorage.getItem(ACCOUNT_INTENT_KEY);if(pendingRaw)ids.push((await inspectAccountIntent(pendingRaw,window.location.origin)).userId);
-      const resolutionRaw=window.localStorage.getItem(ACCOUNT_RESOLUTION_KEY);if(resolutionRaw)ids.push((await inspectAccountResolution(resolutionRaw,window.location.origin)).userId);
-      if(ids.some(other=>other!==id))throw new Error('Entre na mesma conta usada nesta tentativa para continuar.');
+      const id=result.userId;
+      await switchToAccount(id,token);
       const {rememberAuthenticatedAccountAccess}=await import('@/lib/backup/account-live-access');
       await rememberAuthenticatedAccountAccess(opened,{userId:id,origin:window.location.origin,project:import.meta.env.VITE_SUPABASE_URL,storage:savedAccess(keep)});
       if(!isCurrent(token)||session.current!==opened)throw new Error('O acesso mudou. Entre novamente.');
