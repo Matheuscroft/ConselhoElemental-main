@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import { SeloElemental } from '@/components/elemental/SeloElemental';
@@ -82,6 +83,9 @@ const QUADRANTES = [0, 1, 2, 3].map((n) => {
 
 const BRASAS = [0, 1, 2, 3, 4, 5, 6, 7];
 
+/** Arrastar o cartão pelo navegador só com mouse: no toque, segurar o selo disparava o arrasto do cartão. */
+const PONTEIRO_FINO = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
 interface SeloDeConclusaoProps {
   titulo: string;
   elemento: ElementId;
@@ -121,6 +125,9 @@ export function SeloDeConclusao({ titulo, elemento, concluido, grande = false, p
   const [anuncio, setAnuncio] = useState('');
   const [rotulo, setRotulo] = useState('');
   const rotuloRef = useRef('');
+  /** No toque o dedo cobre o selo: o progresso é espelhado acima do dedo, fora do cartão (que recorta o que sai dele). */
+  const espelho = useRef<HTMLDivElement>(null);
+  const [posEspelho, setPosEspelho] = useState<{ x: number; y: number } | null>(null);
   const [dicaVista, setDicaVista] = useState(() => dicaDeSelarJaVista());
   const [naTela, setNaTela] = useState(false);
   // O aro só pulsa enquanto o selo está na tela.
@@ -139,6 +146,7 @@ export function SeloDeConclusao({ titulo, elemento, concluido, grande = false, p
     if (!el) return;
     fracaoRef.current = fracao;
     el.style.setProperty('--selar', fracao.toFixed(4));
+    espelho.current?.style.setProperty('--selar', fracao.toFixed(4));
     el.style.setProperty('--selo-escala', escala.toFixed(4));
     el.style.setProperty('--selo-x', `${x.toFixed(2)}px`);
     el.style.setProperty('--selo-giro', `${giro.toFixed(2)}deg`);
@@ -237,7 +245,7 @@ export function SeloDeConclusao({ titulo, elemento, concluido, grande = false, p
       title={concluido ? 'Desfazer conclusão' : 'Segure para concluir'}
       onClick={concluido ? () => { if (ignorarCliqueDeSoltar.current) { ignorarCliqueDeSoltar.current = false; return; } onDesfazer?.(); } : undefined}
       onContextMenu={(evento) => evento.preventDefault()}
-      onPointerDown={(evento) => { if (evento.button === 0) { porTeclado.current = false; comecar(); } }}
+      onPointerDown={(evento) => { if (evento.button === 0) { porTeclado.current = false; if (evento.pointerType === 'touch' && botao.current) { const r = botao.current.getBoundingClientRect(); setPosEspelho({ x: r.left + r.width / 2, y: r.top < 150 ? r.bottom + 28 : r.top - 92 }); } comecar(); } }}
       onPointerUp={parar}
       onPointerCancel={parar}
       onPointerLeave={parar}
@@ -263,6 +271,7 @@ export function SeloDeConclusao({ titulo, elemento, concluido, grande = false, p
         <path className="rc-losango" d="M22 17 L27 22 L22 27 L17 22 Z" />
       </svg>
     </button>
+    {segurando && !reduzido && posEspelho && createPortal(<div ref={espelho} className="rc-selo-espelho" aria-hidden="true" data-element={elemento} style={{ left: posEspelho.x, top: posEspelho.y }}><i />{rotulo && <b>{rotulo}</b>}</div>, document.body)}
     <span className="sr-only" role="status" aria-live="polite">{anuncio}</span>
     {!concluido && <span id={idDica} className="sr-only">Mantenha pressionado por {(TEMPO_DE_SELAR_MS / 1000).toLocaleString('pt-BR')} segundos. Enter ou Espaço também funcionam. Em Opções, Concluir agora é instantâneo.</span>}
   </>;
@@ -727,7 +736,7 @@ export const CartaDeRitual: React.FC<CartaDeRitualProps> = ({
     <motion.div
       layout="position"
       transition={beatUnless(reduzido, 'settle')}
-      draggable={draggable}
+      draggable={draggable && PONTEIRO_FINO}
       onDragStart={onDragStart}
       onDragOver={(event) => {
         event.preventDefault();

@@ -215,7 +215,7 @@
   background: none;
   color: var(--elem-acento);
   cursor: pointer;
-  touch-action: manipulation;
+  touch-action: none;
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
@@ -367,3 +367,9 @@
   .rc-selo-concluir[data-dica]::after { animation: none; opacity: .5; transform: none; }
   .rc-quadrante-luz { transform: none; }
 }
+
+/* No toque o dedo cobre o selo: o progresso e o rótulo sobem para um espelho acima do dedo (no corpo da página). */
+.rc-selo-espelho { position: fixed; z-index: 90; inline-size: 72px; margin-inline-start: -36px; display: grid; justify-items: center; gap: 6px; pointer-events: none; }
+.rc-selo-espelho > i { display: block; inline-size: 72px; block-size: 72px; border-radius: 50%; background: conic-gradient(rgb(var(--el-gold)) calc(var(--selar, 0) * 360deg), rgb(var(--el-gold) / .18) 0); -webkit-mask: radial-gradient(circle, transparent 0 24px, #000 25px 33px, transparent 34px); mask: radial-gradient(circle, transparent 0 24px, #000 25px 33px, transparent 34px); filter: drop-shadow(2px 5px 5px rgb(0 0 0 / .5)); }
+.rc-selo-espelho > b { white-space: nowrap; padding: 3px 10px; border-radius: 999px; background: rgb(var(--el-surface)); color: rgb(var(--el-text)); font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); font-weight: 600; font-variant-caps: all-small-caps; letter-spacing: .08em; box-shadow: var(--sombra-1); }
+@media (prefers-reduced-motion: reduce) { .rc-selo-espelho { display: none; } }
