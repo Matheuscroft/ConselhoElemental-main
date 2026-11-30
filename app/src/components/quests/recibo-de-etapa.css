@@ -65,7 +65,7 @@
 
 /* ---------- O herói: o RewardSummary sem cartão ---------- */
 .tr-recibo-heroi { inline-size: 100%; margin-block-start: 4px; }
-.tr-recibo .tr-recibo-heroi .elemental-reward-summary { padding: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; display: grid; justify-items: center; gap: 8px; text-align: center; }
+.tr-recibo .tr-recibo-heroi .elemental-reward-summary { overflow: visible; padding: 6px 0 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; display: grid; justify-items: center; gap: 8px; text-align: center; }
 .tr-recibo .tr-recibo-heroi .elemental-reward-value { flex-direction: column; justify-content: center; gap: 6px; }
 .tr-recibo .tr-recibo-heroi .elemental-reward-value > div { display: grid; justify-items: center; gap: 2px; }
 .tr-recibo .tr-recibo-heroi .elemental-reward-sigil { flex: none; inline-size: 56px; block-size: 56px; border-radius: 50%; }
