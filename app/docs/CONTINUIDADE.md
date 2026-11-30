@@ -1,3 +1,7 @@
+## Ciclo "faltando" no notebook era fuso horário (30/11/2026)
+
+Lido no Chrome de Matheus (`localhost:5173`, página estática, sem abrir o app): os aparelhos estavam sincronizados na mesma revisão (`0acb8ebb`), com a base guardada e sem envio pendente. "Ler livro 20 minutos" tinha a conclusão `2026-11-29T23:00:00Z` (meia-noite de 30/11 num aparelho em UTC+1); o notebook está em America/Fortaleza (UTC−3), onde ela cai em 29/11 às 20:00. "Rodar bolsinha" foi gravado à meia-noite de Brasília (`03:00Z`) e aparece em 30/11 nos dois. Causa: a conclusão guarda o instante da meia-noite do dia escolhido, no fuso de quem concluiu, e cada aparelho o converte para o próprio fuso. Correção proposta (item 5 de `PENDENCIAS-ORDENADAS.md`): gravar o dia do calendário (`dayKey`) na conclusão; aguarda decisão.
+
 ## Testar no PC: `npm run teste:offline` (30/11/2026)
 
 Matheus usa o servidor de desenvolvimento (`localhost:5173`, VS Code) como aparelho de teste no notebook. Esse servidor serve o código da pasta direto (sem aviso "Atualizar") e não tem service worker. `npm run teste:offline` (`scripts/teste-offline.mjs`) compila com as mesmas flags públicas da Vercel e serve em `localhost:4173` com modo offline; Ctrl+C desliga o servidor (equivale a ficar sem internet). Para a conta, 5173, 4173 e o link da Vercel são três aparelhos diferentes, com dados locais separados.
