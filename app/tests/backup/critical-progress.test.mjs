@@ -49,14 +49,15 @@ test('incomplete quantity/completion records and invalid receipts are detected i
 });
 
 test('file version and issue volume are explicit; public notices never copy content values',async()=>{
- const {f,backup}=await seed();backup.appVersion='99.0.0';backup.stores.core.state.drafts=Array.from({length:45},()=>({title:'Private title',createdAt:'private invalid date'}));
+ const {f,backup}=await seed();backup.appVersion='0.1.84';backup.stores.core.state.drafts=Array.from({length:45},()=>({title:'Private title',createdAt:'private invalid date'}));
  const result=f.auditCriticalProgress(backup);assert.equal(result.issues.length,30);assert.equal(result.truncated,true);assert.equal(result.issues[0].path,'appVersion');
  assert.doesNotMatch(JSON.stringify(result),/Private title|private invalid date/);
 });
 
-test('current producer version 145 is reviewed while future versions remain blocked',async()=>{
+test('any app version from 0.1.85 on is accepted; older or malformed ones are refused',async()=>{
  const {f,backup}=await seed();assert.deepEqual(f.auditCriticalProgress(backup),{issues:[],truncated:false});
- backup.appVersion='0.1.146';assert.equal(f.auditCriticalProgress(backup).issues[0].path,'appVersion');
+ for(const version of ['0.1.146','0.2.0','1.0.0']){backup.appVersion=version;assert.deepEqual(f.auditCriticalProgress(backup),{issues:[],truncated:false},version);}
+ for(const version of ['0.1.84','0.1','abc']){backup.appVersion=version;assert.equal(f.auditCriticalProgress(backup).issues[0].path,'appVersion',version);}
 });
 
 test('preview carries findings without changing the archive or current state',async()=>{

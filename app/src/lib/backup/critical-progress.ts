@@ -109,8 +109,9 @@ export function auditCriticalProgress(snapshot: ProgressSnapshot): CriticalProgr
     }
     for (const name of rootLists) list(value[name], `${path}.${name}`);
   }
-  // Explicitly reviewed archive versions, not an inferred migration policy.
-  if (!/^0\.1\.(85|86|87|88|89|90|91|92|93|94|95|96|97|98|99|100|101|102|103|104|105|106|107|108|109|110|111|112|113|114|115|116|117|118|119|120|121|122|123|124|125|126|127|128|129|130|131|132|133|134|135|136|137|138|139|140|141|142|143|144|145)$/.test(snapshot.appVersion)) add('appVersion', 'Versão do arquivo ainda não revisada para restauração.');
+  // Any app version from 0.1.85 on (Matheus, 30/11/2026): the format is guarded by
+  // schemaVersion and the structure checks, not by a list of reviewed app versions.
+  if (!/^(0\.1\.(8[5-9]|9[0-9]|[1-9][0-9]{2,})|0\.([2-9]|[1-9][0-9]+)\.[0-9]+|[1-9][0-9]*\.[0-9]+\.[0-9]+)$/.test(snapshot.appVersion)) add('appVersion', 'Versão do arquivo inválida.');
   const core = snapshot.stores.core.state;
   profile(core, 'core');
   list(core.accounts, 'core.accounts', () => {});

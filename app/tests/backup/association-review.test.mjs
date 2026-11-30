@@ -80,7 +80,7 @@ test('caller mutations after validation starts cannot retarget the chosen user o
 
 test('abort signal and malformed/tampered snapshots fail without touching local progress',async()=>{
  const f=await setup(),controller=new AbortController();controller.abort();await assert.rejects(api.prepareRemoteAssociationReview(f.review,{...f.context,signal:controller.signal},f.reader),/cancelada/);assert.deepEqual(f.calls,[]);
- for(const archive of ['{private invalid content}',await f.f.createProgressBackup({...f.context.readLocal(),appVersion:'99.0.0'})]){
+ for(const archive of ['{private invalid content}',await f.f.createProgressBackup({...f.context.readLocal(),appVersion:'0.1.84'})]){
   f.response.kind='snapshot';f.response.archive=archive;const before=[...f.f.memory];await assert.rejects(api.prepareRemoteAssociationReview(f.review,f.context,f.reader));assert.deepEqual([...f.f.memory],before);
  }
 });
