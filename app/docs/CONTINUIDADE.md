@@ -6,7 +6,7 @@ Item 5 de `docs/plans/PENDENCIAS-ORDENADAS.md`, com as decisões de Matheus (as 
 - Sequência, maior sequência e última conclusão dos ciclos cujas conclusões a junção mudou são recalculadas (`calculateHabitStreak`), com datas em texto como o resto do arquivo.
 - Falha antiga achada no teste: quando os dois lados mudavam um contador igual (cada aparelho +10 XP, os dois em 10), a junção via "lados iguais" e ficava com 10. Agora contadores sempre somam a mudança de cada lado desde a base (`account-merge.ts`).
 - Testes: `account-merge.test.mjs` (dia duplicado, qual fica, dias diferentes e sequência, duplicata antiga intocada) e `account-live-sync.test.mjs` (dois aparelhos offline concluem o mesmo ciclo hoje: uma conclusão e o XP uma vez nos dois).
-- Pendente: XP da primeira junção sem base (decisão de Matheus). Hora do servidor adiada para o item 10.
+- XP da primeira junção sem base fica como está (maior valor): só acontece com progresso antigo ou restaurado; Matheus decidiu focar no atual. Hora do servidor adiada para o item 10.
 
 ## Segunda aba acompanha a primeira (30/11/2026)
 

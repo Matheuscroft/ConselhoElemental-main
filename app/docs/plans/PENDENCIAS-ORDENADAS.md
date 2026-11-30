@@ -23,12 +23,12 @@ Ordem de execução:
 2. [x] **App abre sem internet**: service worker com o app guardado + cache por uso; aviso "Atualizar" mantido. — 30/11/2026, `2bbd845` + `984c4bb`; aceite de Matheus no Samsung ("funcionou").
 3. [x] **Retirar do uso normal todos os botões e telas manuais** — 30/11/2026, implementado e testado; aguarda aceite nos aparelhos depois do deploy: "Sincronizar agora"/"Conferir agora", "Conferir versões", "Usar só neste aparelho", "Guardar arquivo desta tentativa", "Conferir recibo sem reenviar", comparação lado a lado, opções avançadas. Indicador discreto no lugar. O primeiro login com progresso dos dois lados une automaticamente (sem base: nada se perde).
 4. [x] **Segunda aba** acompanha a primeira em vez de mostrar "ocupado" — 30/11/2026: abre o app, mostra e edita o mesmo progresso; só a primeira aba fala com a conta; ao fechar a primeira, a segunda assume sem recarregar.
-5. [ ] **Regras de mesclagem por domínio** — 30/11/2026, decisões de Matheus (dono das regras de XP):
+5. [x] **Regras de mesclagem por domínio** — 30/11/2026, decisões de Matheus (dono das regras de XP):
    - [x] Conclusões guardam o **dia do calendário** (`dateKey`, `src/lib/cycles/completion-day.ts`, `109acd8`); antigas continuam lidas pelo instante.
    - [x] **Um ciclo, um dia, uma conclusão**: par do mesmo ciclo e dia vindo de aparelhos diferentes fica com a que já estava na conta (senão a mais antiga); o XP da outra sai pelo valor gravado nela (`src/lib/backup/merge-completions.ts`). Duplicata que já existia num aparelho só não é mexida.
    - [x] **Derivados**: sequência, maior sequência e última conclusão dos ciclos que a junção mudou são recalculados; totais do perfil já são recalculados ao carregar os stores (`recomputeUserProgress`); nível é sempre calculado do XP.
    - [x] **Contadores** (XP, pontuação) somam a mudança de cada lado desde a base mesmo quando os dois lados mudaram igual (antes, dois aparelhos com +10 cada davam 10, e não 20).
-   - [ ] **Primeira junção sem base** (só progresso antigo de antes das contas ou restaurado de arquivo; o app não abre sem login): hoje fica o maior XP; proposta de somar o XP dos registros que só existem de um lado aguarda decisão de Matheus.
+   - [—] **Primeira junção sem base**: fica como está (maior XP). Só acontece com progresso antigo ou restaurado de arquivo; Matheus, 30/11/2026: "essas coisas antigas podemos desconsiderar, focar no atual".
    - [—] **Hora do servidor** no lugar do relógio do aparelho: adiado para o item 10 (Matheus, 30/11/2026).
 
 6. [ ] **Base e arquivos no IndexedDB**, em vez do localStorage (cota do iPhone).
