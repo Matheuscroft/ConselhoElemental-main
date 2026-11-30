@@ -6,6 +6,8 @@ Correção: `vite-service-worker.ts` gera `/sw.js` no build, com a lista exata d
 
 Pegadinha encontrada na prova: o servidor responde com `Vary: Origin` e os módulos JS trazem `Origin`, então o cache não casava; todas as buscas usam `ignoreVary`. Testes: `tests/offline/service-worker.test.mjs` (online, offline, Vary, o que nunca é cacheado, troca de versão). Prova manual: `vite preview` no navegador embutido, servidor desligado, recarga abriu o app.
 
+Primeiro deploy (`e6f74fa`) falhou no Samsung de Matheus (PWA instalado pelo Chrome): 2 dos 71 arquivos listados não existiam no site (chunks só de CSS que o Vite descarta no fim do build), e `cache.addAll` é tudo ou nada, então nenhuma cópia ficou guardada. O `vite preview` local devolve `index.html` para arquivos inexistentes e escondeu o problema. Correção: a lista é montada em `writeBundle` e conferida com os arquivos em disco, e cada arquivo é guardado separadamente (só a página é obrigatória). Conferido: 69 arquivos, todos existentes, e o teste cobre um arquivo faltando.
+
 Decisões de Matheus para o restante da sync, e a ordem de execução: `docs/plans/PENDENCIAS-ORDENADAS.md`, seção A.
 
 ## Sincronização automática entre aparelhos, com uso offline (30/11/2026)

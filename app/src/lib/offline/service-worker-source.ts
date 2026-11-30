@@ -4,7 +4,8 @@
  * connection; progress itself lives in the browser storage and is synced by
  * the live account sync, never by this worker.
  *
- * - Install: stores the page and every JS/CSS file of this build, then takes over.
+ * - Install: stores the page and every JS/CSS file of this build (each on its own:
+ *   one missing file does not cancel the rest), then takes over.
  * - Navigation: network first (a deploy shows up as it does today); with no answer
  *   in a few seconds, the stored page of this build.
  * - `/assets/*` (hashed, immutable): cache first.
@@ -25,10 +26,20 @@ const FONTS_CACHE = 'ce-fonts-v1';
 const NAVIGATION_WAIT_MS = 4000;
 const BYPASS = new Set(['/app-version.json', '/sw.js']);
 
+// Each file is kept on its own: one missing file must not leave the app without
+// an offline copy. Only the page itself is required.
+async function keepApp() {
+  const cache = await caches.open(APP_CACHE);
+  const results = await Promise.allSettled(SHELL.map(async url => {
+    const response = await fetch(new Request(url, { cache: 'reload' }));
+    if (!response.ok) throw new Error(url + ' ' + response.status);
+    await cache.put(url, response);
+  }));
+  if (results[0].status === 'rejected') throw results[0].reason;
+}
+
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(APP_CACHE)
-    .then(cache => cache.addAll(SHELL.map(url => new Request(url, { cache: 'reload' }))))
-    .then(() => self.skipWaiting()));
+  event.waitUntil(keepApp().then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {

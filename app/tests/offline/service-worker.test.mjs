@@ -32,7 +32,7 @@ function worker(files = ['assets/index-abc.js', 'assets/index-abc.css', 'splash/
         return undefined;
       },
     },
-    fetch: async request => { network.calls.push(key(request)); if (!network.online) throw new TypeError('Failed to fetch'); return response(key(request), 'rede:' + new URL(key(request)).pathname); },
+    fetch: async request => { network.calls.push(key(request)); if (!network.online) throw new TypeError('Failed to fetch'); const path = new URL(key(request)).pathname; return path === network.missing ? response(key(request), 'not found', 404) : response(key(request), 'rede:' + path); },
   });
   vm.runInContext(serviceWorkerSource('0.1.146', files), context);
   const lifecycle = async type => { const pending = []; handlers.get(type)({ waitUntil: p => pending.push(p) }); await Promise.all(pending); };
@@ -49,6 +49,15 @@ test('installing keeps the page and every file of the build, and takes over at o
   await w.lifecycle('install');
   const app = w.stores.get('ce-app-0.1.146');
   assert.deepEqual([...app.keys()].map(url => new URL(url).pathname).sort(), ['/assets/index-abc.css', '/assets/index-abc.js', '/index.html', '/splash/santuario.webp']);
+  assert.equal(w.skipped, true);
+});
+
+test('a file missing on the server does not cancel the offline copy of the rest', async () => {
+  const w = worker(['assets/index-abc.js', 'assets/gone-css-only.js']);
+  w.network.missing = '/assets/gone-css-only.js';
+  await w.lifecycle('install');
+  const kept = [...w.stores.get('ce-app-0.1.146').keys()].map(url => new URL(url).pathname).sort();
+  assert.deepEqual(kept, ['/assets/index-abc.js', '/index.html']);
   assert.equal(w.skipped, true);
 });
 
