@@ -6,6 +6,7 @@ import { Contagem } from '@/components/motion/Contagem';
 import { ELEMENTS, type ElementId } from '@/constants';
 import { caminhoDoElemento, caminhoDoMago, DEGRAUS } from '@/lib/maestria/caminho';
 import { useAppStore } from '@/stores/appStore';
+import { vidroRef } from '@/lib/design/vidro-cartao';
 import './maestria-dos-ciclos.css';
 
 const XP_KEY = { terra: 'xp_earth', fogo: 'xp_fire', agua: 'xp_water', ar: 'xp_air' } as const;
@@ -27,7 +28,7 @@ export function MaestriaDosCiclos() {
   const meta = elementos.filter((e) => e.proximo).sort((a, b) => (a.proximo?.faltamXp ?? 0) - (b.proximo?.faltamXp ?? 0))[0];
 
   return (
-    <details className="cycle-maestria ds-pane" data-luz>
+    <details className="cycle-maestria ds-pane material-vidro" ref={vidroRef} data-luz>
       <summary>
         <span className="maestria-selo" aria-hidden="true"><b>{mago.nivel}</b></span>
         <span className="maestria-resumo">

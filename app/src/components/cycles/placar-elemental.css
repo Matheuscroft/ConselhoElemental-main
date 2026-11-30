@@ -15,15 +15,11 @@
   inline-size: 100%;
   margin-block-end: var(--ds-ritmo-lista);
   border-radius: var(--ds-raio-runa);
-  background:
-    var(--ciclos-grao),
-    radial-gradient(ellipse 120% 140% at 0 0, color-mix(in srgb, var(--semana-aura) 8%, transparent), transparent 60%),
-    var(--ds-surface-raised);
+  --vidro-c: var(--semana-acento);
+  --vidro-c2: var(--semana-aura);
+  --el-muted: 214 220 232;
   color: rgb(var(--el-text));
-  overflow: clip;
-  transition: box-shadow var(--ds-duration-settle) var(--ds-ease);
 }
-.cycle-placar[data-aberto='true'] { box-shadow: var(--sombra-3); }
 /* the header is the button: ring, words, chevron, and the four small bars while closed */
 .placar-cabeca {
   display: grid;

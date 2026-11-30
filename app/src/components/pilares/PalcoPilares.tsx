@@ -9,6 +9,7 @@ import { AURA, TINTA } from '@/lib/design/palette';
 import { indiceAtivo } from '@/lib/momentos/reel';
 import { useLuzDoToque, useParalaxe } from '@/components/sanctuary/useCenaViva';
 import type { ElementId } from '@/constants';
+import { vidroRef } from '@/lib/design/vidro-cartao';
 import { BRASAS } from './brasas';
 import './palco-pilares.css';
 
@@ -232,7 +233,9 @@ export function PalcoPilares({ itens }: { itens: readonly PilarPalco[] }) {
         <span className="palco-altar-luz" aria-hidden="true" />
         <section
           id="pilar-leitura"
-          className="palco-leitura"
+          className="palco-leitura material-vidro"
+          data-element={atual.id}
+          ref={vidroRef}
           data-luz
           role="tabpanel"
           aria-labelledby={`pilar-aba-${atual.id}`}

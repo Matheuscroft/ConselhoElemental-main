@@ -149,6 +149,7 @@ const findHabitById = (items: Habit[], id: string): Habit | null => {
 };
 
 import { CapaDeAba } from '@/components/ui/CapaDeAba';
+import { vidroRef } from '@/lib/design/vidro-cartao';
 import { APP_ROUTES } from '@/lib/app-routes';
 
 const rota = APP_ROUTES.find(r => r.id === 'ciclos')!;
@@ -1872,7 +1873,7 @@ export const Ciclos: React.FC = () => {
       {/* Day Card: the one real pane of glass of this screen, with the week's light behind it. */}
       <div className="cycle-day-altar">
       <div className="cycle-day-luz" aria-hidden="true" />
-      <div className="cycle-day-panel ds-glass-float" data-luz>
+      <div className="cycle-day-panel ds-pane material-vidro" ref={vidroRef} data-luz>
         <CycleCalendarNavigation selectedDate={selectedDate} onPrevious={goToPreviousDay} onNext={goToNextDay} onToday={goToToday}
           onSelect={date => selectCalendarDate(date)} />
 
@@ -1986,7 +1987,7 @@ export const Ciclos: React.FC = () => {
                         onDragOver={sealedGroup ? undefined : (event) => handleMixedCardDragOver(event as unknown as React.DragEvent<HTMLDivElement>, 'sequence', item.sequence.id)}
                         onDrop={() => canReorderVisibleCards && !sealedGroup && handleMixedCardDrop('sequence', item.sequence.id)}
                         onDragEnd={handleMixedCardDragEnd}
-                        className="cycle-routine-card ds-runa ds-pane relative p-4 transition-all cursor-grab active:cursor-grabbing"
+                        className="cycle-routine-card ds-runa ds-pane material-pedra relative p-4 transition-all cursor-grab active:cursor-grabbing"
                       >
                         <span className="cycle-luz" aria-hidden="true" />
                         <div className="flex items-center justify-between gap-3">
@@ -2026,7 +2027,7 @@ export const Ciclos: React.FC = () => {
                       onDragOver={sealedGroup ? undefined : (event) => handleMixedCardDragOver(event as unknown as React.DragEvent<HTMLDivElement>, 'sequence', item.sequence.id)}
                       onDrop={() => canReorderVisibleCards && !sealedGroup && handleMixedCardDrop('sequence', item.sequence.id)}
                       onDragEnd={handleMixedCardDragEnd}
-                      className={`cycle-routine-card ds-runa ds-pane relative p-4 transition-all cursor-grab active:cursor-grabbing ${
+                      className={`cycle-routine-card ds-runa ds-pane material-pedra relative p-4 transition-all cursor-grab active:cursor-grabbing ${
                         draggedMixedCard?.type === 'sequence' && draggedMixedCard.id === item.sequence.id
                           ? 'opacity-50 scale-[0.99]'
                           : ''
@@ -2268,7 +2269,7 @@ export const Ciclos: React.FC = () => {
                     onDragOver={sealedGroup ? undefined : (event) => handleMixedCardDragOver(event as unknown as React.DragEvent<HTMLDivElement>, 'habit', habit.id)}
                     onDrop={() => canReorderVisibleCards && !sealedGroup && handleMixedCardDrop('habit', habit.id)}
                     onDragEnd={handleMixedCardDragEnd}
-                    className="cycle-routine-card cyc-conta ds-pane relative"
+                    className="cycle-routine-card cyc-conta ds-pane material-pedra relative"
                   >
                     <span className="cycle-luz" aria-hidden="true" />
                     <FitaDaConta element={element.id} titulo={habit.name} concluido={completed} aberta={aberta} idDoCorpo={idCorpo}

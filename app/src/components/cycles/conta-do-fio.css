@@ -35,7 +35,8 @@
   border-color: var(--rc-latao);
   background:
     linear-gradient(90deg, color-mix(in srgb, var(--elem-tinta) 55%, transparent), transparent 70%),
-    var(--ds-surface-raised);
+    var(--pedra-fundo);
+  box-shadow: var(--pedra-sombra);
   transition: border-color var(--ds-duration-settle) var(--ds-ease);
 }
 .cyc-conta[data-completed="true"] { border-color: rgb(var(--el-gold) / .4); }

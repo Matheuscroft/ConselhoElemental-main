@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import { ELEMENT_ORDER } from '@/components/elemental/navigation';
@@ -6,6 +6,7 @@ import { Contagem } from '@/components/motion/Contagem';
 import { ELEMENTS, type ElementId } from '@/constants';
 import { useAppStore } from '@/stores/appStore';
 import { LevelingCalculatorService } from '@/services/leveling-calculator';
+import { vidroRef } from '@/lib/design/vidro-cartao';
 import './placar-elemental.css';
 
 /**
@@ -69,6 +70,7 @@ function useChegadaDoPlacar(alvoRef: RefObject<Element | null>): boolean {
 export function PlacarElemental({ aoAbrir }: { aoAbrir: () => void }) {
   const botaoRef = useRef<HTMLElement>(null);
   const chegou = useChegadaDoPlacar(botaoRef);
+  const aoMontar = useCallback((el: HTMLElement | null) => { botaoRef.current = el; return vidroRef(el); }, []);
   const [aberto, setAberto] = useState(false);
   const painelId = useId();
   const user = useAppStore((estado) => estado.user);
@@ -110,7 +112,7 @@ export function PlacarElemental({ aoAbrir }: { aoAbrir: () => void }) {
   const lider = linhas[0] && (linhas[0].pontos > 0 || linhas[0].xp > 0) ? linhas[0].id : null;
 
   return (
-    <section ref={botaoRef} className="cycle-placar ds-pane" data-luz data-vazio={vazio} data-chegou={chegou} data-aberto={aberto}>
+    <section ref={aoMontar} className="cycle-placar ds-pane material-vidro" data-luz data-vazio={vazio} data-chegou={chegou} data-aberto={aberto}>
       <button type="button" className="placar-cabeca" aria-expanded={aberto} aria-controls={painelId}
         aria-label={`Pontuação elemental. ${descricao} ${aberto ? 'Recolher.' : 'Expandir.'}`} onClick={() => setAberto((v) => !v)}>
         <span className="placar-anel" aria-hidden="true">

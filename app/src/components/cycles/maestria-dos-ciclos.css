@@ -1,11 +1,11 @@
 /*
  * The mastery card of Ciclos: closed it is one calm line (the mage's seal, the next step worth wanting and a thin bar);
- * open it shows four rings, one per element, each with its level and how far the next frame step is. A pane, not glass.
+ * open it shows four rings, one per element, each with its level and how far the next frame step is. Vidro-cor (elemental-vidro.css), em ouro.
  * Only transform, opacity and stroke dashes move; every time is a token.
  */
 .cycle-maestria {
   position: relative; isolation: isolate; inline-size: 100%; margin-block-end: var(--ds-ritmo-cabeca); border-radius: var(--ds-raio-runa);
-  background: radial-gradient(ellipse 120% 140% at 100% 0, color-mix(in srgb, var(--semana-aura, rgb(var(--el-gold))) 7%, transparent), transparent 60%), var(--ds-surface-raised);
+  --el-muted: 214 220 232;
   color: rgb(var(--el-text));
 }
 .cycle-maestria > summary { list-style: none; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 14px; min-block-size: 64px; padding: 12px 16px; cursor: pointer; }

@@ -203,16 +203,10 @@
   block-size: calc(var(--palco-alto) + var(--moldura-margem) * 2);
 }
 
-/*
- * The card. It rises out of the stage by --palco-sobe, so the floor glow and
- * the reflection pass behind the glass and bend: there is something to see
- * through it. Light sits behind it (.palco-altar-luz), a rim of one pixel runs
- * round it and follows the finger, and a little grain keeps it from looking
- * like a flat fill. The blur is a variable so that "less transparency" can
- * turn it off without a second declaration of the property.
- */
+/* The card: vidro-cor (elemental-vidro.css) in the pillar's colour. It rises out of the stage by --palco-sobe. */
 .palco-altar { position: relative; z-index: 6; margin-block-start: calc(var(--palco-sobe) * -1); }
 .palco-altar-luz {
+  display: none;
   position: absolute; inset: -28px -16px -20px; pointer-events: none;
   background:
     radial-gradient(ellipse closest-side at 28% 30%, color-mix(in srgb, var(--pilar-aura) 34%, transparent), transparent 100%),
@@ -222,41 +216,16 @@
 }
 
 .palco-leitura {
-  --palco-vidro-filtro: blur(var(--ds-blur-strong)) saturate(165%);
+  /* O fundo, o fio de luz e a sombra vem do material vidro-cor (elemental-vidro.css), na cor do pilar. */
+  --vidro-c: var(--pilar-acento);
+  --vidro-c2: var(--pilar-aura);
+  /* O vidro clareia o fundo atras do texto secundario: um cinza mais claro mantem 4.5:1. */
+  --el-muted: 214 220 232;
   position: relative; isolation: isolate;
   display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
   min-block-size: 220px; padding: 20px; box-sizing: border-box;
-  border: 1px solid rgb(255 255 255 / 10%);
-  border-radius: var(--ds-raio-runa);
-  background:
-    var(--palco-grao),
-    radial-gradient(ellipse 110% 80% at 50% 0%, color-mix(in srgb, var(--pilar-aura) 13%, transparent), transparent 70%),
-    linear-gradient(180deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 2%) 36%, transparent),
-    rgb(var(--el-surface) / 97%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%), inset 0 -1px 0 rgb(0 0 0 / 32%), var(--ds-lift);
   animation: palco-leitura-entra var(--ds-duration-conjure) var(--ds-ease-conjure) backwards;
 }
-
-/* The rim: one pixel of light, brightest where the finger is; at rest it sits on the top edge. */
-.palco-leitura::before {
-  content: ''; position: absolute; inset: -1px; z-index: 1; padding: 1px;
-  border-radius: inherit; pointer-events: none;
-  background: radial-gradient(190px circle at var(--luz-x, 50%) var(--luz-y, 0px), rgb(255 255 255 / .8), color-mix(in srgb, var(--pilar-acento) 60%, transparent) 36%, transparent 72%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  opacity: .4;
-  transition: opacity var(--ds-duration-settle) var(--ds-ease);
-}
-/* The light inside the glass, under its content. */
-.palco-leitura::after {
-  content: ''; position: absolute; inset: 0; z-index: -1;
-  border-radius: inherit; pointer-events: none;
-  background: radial-gradient(280px circle at var(--luz-x, 50%) var(--luz-y, 0px), color-mix(in srgb, var(--pilar-acento) 16%, transparent), transparent 70%);
-  opacity: 0;
-  transition: opacity var(--ds-duration-settle) var(--ds-ease);
-}
-.palco-leitura[data-luz-acesa]::before, .palco-leitura[data-luz-acesa]::after { opacity: 1; transition-duration: var(--ds-duration-feedback); }
 
 .palco-leitura-topo { inline-size: 100%; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .palco-leitura-dominio { margin: 0 0 2px; font-size: var(--ds-text-micro); letter-spacing: .12em; text-transform: uppercase; color: rgb(var(--el-muted)); }
@@ -318,7 +287,6 @@
 
 /* Someone who asked the system for less transparency gets a solid card. */
 @media (prefers-reduced-transparency: reduce) {
-  .palco-leitura { --palco-vidro-filtro: none; background: rgb(var(--el-surface) / 96%); }
   .palco-altar-luz { display: none; }
 }
 
