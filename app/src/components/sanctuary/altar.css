@@ -7,12 +7,9 @@
 /* A moldura da mesa: latão por fora, um filete mais fino por dentro, e a luz da semana lavando o fundo. */
 .alt-mesa {
   padding: 18px 16px 16px;
-  border-color: color-mix(in srgb, var(--mat-latao) 55%, transparent);
-  box-shadow: var(--ds-rim), var(--ds-lift-near), inset 0 0 0 4px rgb(var(--el-canvas) / .55), inset 0 0 0 5px color-mix(in srgb, var(--mat-latao) 26%, transparent);
-  background:
-    var(--ep-grao),
-    radial-gradient(ellipse 90% 60% at 50% 0, color-mix(in srgb, var(--semana-aura) 14%, transparent), transparent 75%),
-    var(--ds-surface-raised);
+  /* Vidro-cor (elemental-vidro.css) na cor do elemento da semana; o fundo, o fio e a sombra vêm do material. */
+  --vidro-c: var(--semana-acento);
+  --vidro-c2: var(--semana-aura);
 }
 .ep-altar { margin-bottom: 0; }
 .ep-altar .alt-filete-topo { margin: 0 0 14px; }
@@ -24,7 +21,6 @@
 .alt-pe {
   margin-top: -1px;
   padding: 18px 16px 8px;
-  border-color: color-mix(in srgb, var(--mat-latao) 40%, transparent);
   border-top-left-radius: 0; border-top-right-radius: 0;
 }
 .ep-cena[data-primeiro] .alt-pe { margin-top: 0; border-top-left-radius: var(--ds-raio-runa); border-top-right-radius: var(--ds-raio-runa); }

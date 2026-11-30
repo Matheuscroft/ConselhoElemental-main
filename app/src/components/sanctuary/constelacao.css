@@ -67,8 +67,7 @@
 /* The card of the focused element. */
 .ep-foco.ds-pane {
   position: relative; z-index: 1; max-width: 440px; min-height: 104px; margin: 6px auto 0; padding: 12px 14px; text-align: left; border-radius: 16px;
-  border-color: color-mix(in srgb, var(--element-accent) 38%, transparent);
-  background: radial-gradient(ellipse 90% 140% at 0 0, color-mix(in srgb, var(--element-accent) 14%, transparent), transparent 70%), var(--ds-surface-raised);
+  /* O material (vidro-cor, elemental-vidro.css) pinta o fundo, o fio e a sombra; a cor vem do data-element. */
 }
 .ep-foco-corpo { animation: ep-foco-entra var(--ds-duration-settle) var(--ds-ease-conjure) backwards; }
 @keyframes ep-foco-entra { from { opacity: 0; transform: translateY(8px) scale(.98); } }

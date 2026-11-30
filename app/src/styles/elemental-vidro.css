@@ -1,0 +1,97 @@
+/*
+ * Tres materiais para o app inteiro: vidro-cor (cartoes de destaque), pedra (cartoes comuns) e latao (botoes, em
+ * elemental-profundidade.css). O vidro pintado NAO desfoca o que esta atras dele: as manchas de cor vivem DENTRO do cartao,
+ * em pseudo-elementos com filter: blur (camada propria, pintada uma vez). So transform e opacity se movem. Ha um
+ * orcamento: no maximo ~4 cartoes de vidro por tela. A animacao so corre com data-visivel (vidro-vivo.ts) e para com
+ * prefers-reduced-motion; sem o atributo o cartao fica parado e continua bonito.
+ */
+:root {
+  --ds-duration-vidro-deriva: 10s;
+  --ds-duration-vidro-brilho: 6s;
+  --vidro-desfoque: 22px;
+  --vidro-fio: inset 1px 1px 0 rgb(255 255 255 / .26);
+  --vidro-fundo-interno: inset 0 -12px 18px -10px rgb(0 0 0 / .5);
+  --pedra-fundo:
+    radial-gradient(70% 60% at var(--luz-foco), rgb(255 255 255 / .05), transparent 70%),
+    linear-gradient(var(--luz-angulo), rgb(var(--el-raised) / .96), rgb(var(--el-surface) / .98) 70%, rgb(var(--el-canvas) / .98));
+  --pedra-sombra: inset 1px 1px 0 rgb(255 255 255 / .09), var(--mat-pedra-bisel), var(--sombra-2);
+}
+
+/* Pedra: degrade azul-marinho e a luz unica; nenhuma mancha, nenhum filho extra. */
+/* Classe dobrada de proposito: vence .ds-pane e .ep-painel, que declaram o mesmo fundo e a mesma sombra mais tarde. */
+.material-pedra.material-pedra {
+  background: var(--pedra-fundo);
+  border: var(--ds-edge);
+  border-radius: var(--ds-raio-runa);
+  box-shadow: var(--pedra-sombra);
+}
+
+/* Vidro-cor. A cor vem de --vidro-c / --vidro-c2 ou do data-element. */
+.material-vidro { --vidro-c: rgb(var(--el-gold)); --vidro-c2: color-mix(in srgb, var(--vidro-c) 60%, white); }
+.material-vidro[data-element="fogo"] { --vidro-c: var(--element-fogo); --vidro-c2: color-mix(in srgb, var(--element-fogo) 60%, rgb(var(--el-gold))); }
+.material-vidro[data-element="agua"] { --vidro-c: var(--element-agua); --vidro-c2: color-mix(in srgb, var(--element-agua) 60%, var(--element-ar)); }
+.material-vidro[data-element="terra"] { --vidro-c: var(--element-terra); --vidro-c2: color-mix(in srgb, var(--element-terra) 60%, rgb(var(--el-gold))); }
+.material-vidro[data-element="ar"] { --vidro-c: var(--element-ar); --vidro-c2: color-mix(in srgb, var(--element-ar) 60%, var(--element-agua)); }
+
+.material-vidro.material-vidro {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--vidro-c) 30%, transparent);
+  border-radius: var(--ds-raio-runa);
+  background: linear-gradient(var(--luz-angulo), color-mix(in srgb, var(--vidro-c) 9%, rgb(var(--el-raised))), rgb(var(--el-surface)) 75%, rgb(var(--el-canvas)));
+  box-shadow: var(--vidro-fio), var(--vidro-fundo-interno), var(--sombra-3);
+}
+.material-vidro :is(h1, h2, h3) { font-family: var(--ds-font-heading); font-variant-caps: small-caps; color: #f3ecdc; }
+
+/* As manchas: dois focos de cor, desfocados, derivando devagar. */
+.material-vidro.material-vidro::before {
+  content: '';
+  position: absolute;
+  inset: -25%;
+  z-index: -2;
+  padding: 0;
+  border-radius: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 42% at 22% 28%, color-mix(in srgb, var(--vidro-c) 60%, transparent), transparent 70%),
+    radial-gradient(34% 40% at 78% 70%, color-mix(in srgb, var(--vidro-c2) 50%, transparent), transparent 70%);
+  -webkit-mask: none;
+  mask: none;
+  filter: blur(var(--vidro-desfoque));
+  opacity: .55;
+  transition: none;
+  animation: vidro-deriva var(--ds-duration-vidro-deriva) ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+/* O brilho: uma faixa clara varre o cartao e descansa pelo resto do ciclo. */
+.material-vidro.material-vidro::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .16) 50%, transparent 62%);
+  transform: translateX(-110%);
+  opacity: 0;
+  transition: none;
+  animation: vidro-brilho var(--ds-duration-vidro-brilho) var(--ds-ease) infinite;
+  animation-play-state: paused;
+}
+.material-vidro[data-visivel]::before, .material-vidro[data-visivel]::after { animation-play-state: running; }
+
+@keyframes vidro-deriva {
+  from { transform: translate3d(-5%, -3%, 0) scale(1); opacity: .5; }
+  to { transform: translate3d(5%, 4%, 0) scale(1.12); opacity: .62; }
+}
+@keyframes vidro-brilho {
+  0%, 62%, 100% { transform: translateX(-110%); opacity: 0; }
+  70% { opacity: 1; }
+  90% { transform: translateX(110%); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .material-vidro.material-vidro::before { animation: none; opacity: .55; transform: none; }
+  .material-vidro.material-vidro::after { animation: none; opacity: 0; }
+}

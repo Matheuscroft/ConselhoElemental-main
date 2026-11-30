@@ -81,7 +81,7 @@ function CartaoDeFoco({ id, pendentes }: { id: ElementId; pendentes: number }) {
   const progresso = progressoDoNivel(xp);
   const vertentes = vertentesDoElemento(id, [...AREAS, ...customAreas], selectedAreas, 2);
   const format = (valor: number) => valor.toLocaleString('pt-BR', { maximumFractionDigits: 0 });
-  return <section className="ep-foco ds-pane" aria-label="Elemento em foco" style={{ '--element-accent': ACENTO[id] } as CSSProperties}>
+  return <section className="ep-foco ds-pane material-vidro" data-element={id} aria-label="Elemento em foco" style={{ '--element-accent': ACENTO[id] } as CSSProperties}>
     <div className="ep-foco-corpo" key={id}>
       <div className="ep-foco-topo">
         <svg className="ep-foco-anel" viewBox="0 0 40 40" aria-hidden="true">

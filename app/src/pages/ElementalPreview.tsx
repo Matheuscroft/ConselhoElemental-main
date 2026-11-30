@@ -19,6 +19,7 @@ import { PrimeiroRitualCartao, ProximoCapitulo, usePrimeiroRitual } from '@/comp
 import { CapaDeAba } from '@/components/ui/CapaDeAba';
 import { Contagem } from '@/components/motion/Contagem';
 import { useLuzDoToque } from '@/components/sanctuary/useCenaViva';
+import { vidroVivo } from '@/lib/design/vidro-vivo';
 import { useAppStore } from '@/stores/appStore';
 import { tocarTrocaDeElemento } from '@/lib/audio';
 import { ELEMENT_ORDER as ORDER, elementHref, parseElement, previewRedirect, legacyElementHref, areaFilters, updateAreaFilters, matchesAreaName } from '@/components/elemental/navigation';
@@ -66,6 +67,7 @@ function SanctuaryComposition() {
 
   const cenaRef = useRef<HTMLDivElement>(null);
   useLuzDoToque(cenaRef);
+  useEffect(() => (cenaRef.current ? vidroVivo(cenaRef.current) : undefined), []);
 
   // With nothing waiting, creating the first ritual is the one thing to do here.
   const temPendentes = tasks.some((task) => !task.isCompleted);
@@ -87,7 +89,7 @@ function SanctuaryComposition() {
       </section>
       <div className="ep-altar">
         <hr className="ds-filete alt-filete-topo" aria-hidden="true" />
-        <section className="ep-next ds-pane ep-painel alt-mesa" data-luz aria-labelledby="ep-next-heading">
+        <section className="ep-next ds-pane ep-painel alt-mesa material-vidro" aria-labelledby="ep-next-heading">
           <div className="ds-secao ep-next-heading"><h2 id="ep-next-heading">O altar do dia</h2><Link className="ds-botao ep-mola" data-tipo={temPendentes || comCartao ? 'secundario' : 'primario'} to="/invocar"><ArcaneIcon name="criar" size={18} />Criar ritual</Link></div>
           {comCartao ? <PrimeiroRitualCartao key={currentAccountId ?? 'local'} estado={primeiro} /> : <>
             <ProximoCapitulo estado={primeiro} />
@@ -95,7 +97,7 @@ function SanctuaryComposition() {
           </>}
         </section>
       </div>
-      <div className="alt-pe ds-pane ep-painel ep-revela" data-luz>
+      <div className="alt-pe ds-pane ep-painel material-pedra ep-revela" data-luz>
         <QuestNextSteps />
         <hr className="ds-filete alt-filete" aria-hidden="true" />
         <FioDaConstancia />
