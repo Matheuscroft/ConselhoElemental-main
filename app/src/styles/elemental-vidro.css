@@ -58,7 +58,6 @@
     radial-gradient(34% 40% at 78% 70%, color-mix(in srgb, var(--vidro-c2) 50%, transparent), transparent 70%);
   -webkit-mask: none;
   mask: none;
-  filter: blur(var(--vidro-desfoque));
   opacity: .55;
   transition: none;
   animation: vidro-deriva var(--ds-duration-vidro-deriva) ease-in-out infinite alternate;
@@ -94,4 +93,10 @@
 @media (prefers-reduced-motion: reduce) {
   .material-vidro.material-vidro::before { animation: none; opacity: .55; transform: none; }
   .material-vidro.material-vidro::after { animation: none; opacity: 0; }
+}
+
+/* No celular (toque) o vidro fica parado: sem deriva, sem varredura e sem camada de brilho. Mover camadas grandes esquentava o iPhone e travava a rolagem. */
+@media (pointer: coarse) {
+  .material-vidro.material-vidro::before { animation: none; }
+  .material-vidro.material-vidro::after { animation: none; display: none; }
 }

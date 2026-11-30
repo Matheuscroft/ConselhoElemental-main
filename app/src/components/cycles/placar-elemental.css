@@ -165,3 +165,10 @@
   .placar-xp > i > span { transform: scaleX(var(--parte, 0)); }
   .placar-xp > i > span::after, .placar-linha-texto strong em { animation: none; }
 }
+
+/* No celular (toque) os brilhos que varrem as barras e a respiração do placar ficam parados: eram sete animações contínuas na tela mais usada. */
+@media (pointer: coarse) {
+  .placar-preenche::after, .placar-xp > i > span::after { animation: none; display: none; }
+  .placar-linha-texto strong em { animation: none; }
+  [class*="placar"] { animation-iteration-count: 1; }
+}

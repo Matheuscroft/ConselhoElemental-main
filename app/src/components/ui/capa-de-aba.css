@@ -159,14 +159,14 @@
   position: absolute;
   inline-size: 70%; aspect-ratio: 1; border-radius: 50%;
   background: radial-gradient(closest-side, var(--m1), transparent);
-  filter: blur(40px);
-  will-change: transform;
   animation: capa-deriva calc(var(--ds-duration-conjure) * 14) ease-in-out infinite alternate;
 }
 .capa-mancha:nth-child(1) { inset: -30% auto auto -15%; }
 .capa-mancha:nth-child(2) { inset: auto -20% -40% auto; background: radial-gradient(closest-side, var(--m2), transparent); animation-delay: calc(var(--ds-duration-conjure) * -5); animation-duration: calc(var(--ds-duration-conjure) * 18); }
 .capa-mancha:nth-child(3) { inset: 10% auto auto 35%; inline-size: 55%; background: radial-gradient(closest-side, var(--m3), transparent); animation-delay: calc(var(--ds-duration-conjure) * -9); }
 .capa-mancha:nth-child(4) { inset: auto auto -35% 5%; inline-size: 50%; background: radial-gradient(closest-side, var(--m4), transparent); animation-delay: calc(var(--ds-duration-conjure) * -3); animation-duration: calc(var(--ds-duration-conjure) * 22); }
+/* No celular (toque) as manchas ficam paradas: o gradiente radial já é macio e movê-lo esquentava o aparelho. */
+@media (pointer: coarse) { .capa-mancha { animation: none; } }
 @keyframes capa-deriva { from { transform: translate3d(-6%, -4%, 0) scale(1); opacity: .85; } to { transform: translate3d(8%, 6%, 0) scale(1.12); opacity: 1; } }
 .capa-aba[data-pausa="sim"] .capa-mancha { animation-play-state: paused; }
 
