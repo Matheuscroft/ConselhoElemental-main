@@ -404,7 +404,7 @@ input[type="range"]:disabled::-moz-range-thumb { background: var(--selo-placa); 
   .quest-text-button,
   .pl-acao-sutil
 ):not(:disabled):not([aria-disabled="true"]) {
-  min-block-size: var(--botao-altura-compacto); padding-inline: 12px; border-color: transparent; background: none; box-shadow: none; color: var(--mat-latao);
+  min-block-size: var(--botao-altura-compacto); padding-inline: 12px; border-color: transparent; background: none; box-shadow: none; color: var(--botao-foco); /* latao claro: --mat-latao e material de moldura, escuro demais para texto */
 }
 @media (hover: hover) {
   [class][class]:is(

@@ -70,8 +70,8 @@
 /* The light behind the heading. Every gradient ends inside the box, so none is cut by its edge. */
 .rit-luz {
   position: absolute;
-  inset: -24px 8px auto 8px;
-  height: 300px;
+  inset: -224px 8px auto 8px;
+  height: 200px; /* atras da capa, que vem acima da cena: nao acende o texto abaixo dela */
   z-index: -1;
   pointer-events: none;
   background:
@@ -140,6 +140,8 @@
   gap: 12px;
   padding-inline: 22px;
   background: var(--mat-latao);
+  color: var(--botao-tinta);
+  text-shadow: 0 1px 0 rgb(255 244 214 / .45);
   font-family: var(--ds-font-heading);
   font-size: var(--ds-text-small);
   font-weight: 700;

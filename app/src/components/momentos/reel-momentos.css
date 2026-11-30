@@ -135,7 +135,7 @@
 }
 
 .reel-semana,
-.reel-mes { color: rgb(var(--el-muted)); }
+.reel-mes { color: rgb(var(--el-text) / .88); }
 
 .reel-moldura[data-foto='sim'] .reel-semana,
 .reel-moldura[data-foto='sim'] .reel-mes { color: rgb(var(--el-text)); }

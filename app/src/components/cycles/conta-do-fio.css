@@ -138,6 +138,8 @@
   gap: 10px;
   padding-inline: 18px;
   background: var(--mat-latao);
+  color: var(--botao-tinta);
+  text-shadow: 0 1px 0 rgb(255 244 214 / .45);
   font-family: var(--ds-font-heading);
   font-size: var(--ds-text-small);
   font-weight: 700;

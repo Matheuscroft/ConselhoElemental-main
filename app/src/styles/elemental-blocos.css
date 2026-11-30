@@ -212,7 +212,7 @@
 .ds-secao > :is(h2, h3) { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-title); line-height: 1.3; }
 .ds-secao[data-nivel="2"] > :is(h2, h3) { font-size: var(--ds-text-lead); }
 .ds-secao[data-fio] { padding-top: 16px; border-top: 1px solid var(--ds-fio); }
-.ds-secao > small, .ds-secao > .ds-contagem { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); white-space: nowrap; }
+.ds-secao > small, .ds-secao > .ds-contagem { font-size: var(--ds-text-micro); color: rgb(var(--el-text) / .82); white-space: nowrap; }
 .ds-fracao { font-family: var(--ds-font-heading); font-size: var(--ds-text-title); line-height: 1.3; color: rgb(var(--el-gold)); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ds-fracao small { font-family: var(--ds-font-body); font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 .ds-elo { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: var(--ds-text-micro); color: rgb(var(--el-gold) / .8); background: none; border: 0; padding: 0; cursor: pointer; }
