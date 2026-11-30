@@ -59,3 +59,19 @@
 .workout-builder-footer { background: rgb(var(--el-surface)); }
 .workout-builder-submit:hover:not(:disabled) { filter: brightness(1.06); }
 .workout-builder-submit:disabled { opacity: .55; }
+
+/* Padrao do modal "Nova area": uma luz so, titulo Cinzel balanceado em versaletes, X de 44px,
+   Cancelar e Salvar da mesma altura, latao com sombra direcional. */
+.workout-builder { box-shadow: 0 -18px 48px rgb(0 0 0 / .4), inset 0 1px 0 rgb(255 255 255 / .1); }
+.workout-builder-header { background: linear-gradient(180deg, rgb(var(--el-gold) / .05), transparent 90%); }
+.workout-builder-title { font-variant-caps: small-caps; letter-spacing: .01em; text-wrap: balance; }
+.workout-builder-close { border-radius: 50%; }
+.workout-builder-estimate { background: none; border-color: rgb(255 255 255 / .12); }
+.workout-builder-exercise { background: none; }
+.workout-builder-footer > div { align-items: stretch; }
+.workout-builder-cancel, .workout-builder-submit { min-height: 48px; height: 48px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; }
+.workout-builder-cancel { border: 1px solid rgb(255 255 255 / .18); color: rgb(var(--el-text)); box-shadow: 0 3px 0 rgb(0 0 0 / .38); }
+.workout-builder-submit:not(:disabled) { color: rgb(0 0 0); background-image: var(--mat-latao-grad, none); box-shadow: 0 4px 0 color-mix(in srgb, rgb(var(--el-gold)) 40%, #000), inset 0 1px 0 rgb(255 255 255 / .4); }
+.workout-builder-cancel:active, .workout-builder-submit:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+.workout-builder-submit:disabled { opacity: 1; background: rgb(255 255 255 / .08); color: rgb(var(--el-text) / .8); box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .workout-builder-cancel:active, .workout-builder-submit:active:not(:disabled) { transform: none; } }

@@ -233,3 +233,28 @@
 /* The search field keeps the shared input class, whose padding would put the
    magnifier on top of the placeholder. */
 .dg-campo[data-tipo="busca"] > input.workout-builder-input { padding-left: 42px; }
+
+/* ==========================================================================
+   Montador no padrao do modal "Nova area": uma folha com uma unica luz (a do
+   topo), titulo Cinzel balanceado, X de 44px, rodape com Cancelar e Salvar da
+   mesma altura, latao com sombra direcional e sem halo. Escopo so no montador.
+   ========================================================================== */
+.dialogo-treino.dialogo-treino.dg-montador {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--dg-aura) 9%, transparent), transparent 22%), rgb(var(--el-surface));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%), 0 -18px 48px rgb(0 0 0 / 40%);
+}
+.dg-montador .dg-sigilo { box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%); }
+.dg-montador .dg-titulo { font-variant-caps: small-caps; text-wrap: balance; }
+.dg-montador .dg-fechar { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+.dg-montador .dg-fechar:focus-visible { outline: 2px solid rgb(var(--el-gold) / .9); outline-offset: 2px; }
+.dg-montador .dg-pe { background: rgb(var(--el-surface)); border-top: 1px solid rgb(255 255 255 / 9%); }
+.dg-montador .dg-pe-acoes { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: stretch; }
+.dialogo-treino.dg-montador .dg-pe .dg-btn.dg-btn { min-height: 48px; height: 48px; padding-block: 0; }
+.dialogo-treino.dg-montador .dg-pe .dg-btn.dg-btn[data-tipo="fantasma"] { border-color: rgb(255 255 255 / 18%); color: rgb(var(--el-text)); box-shadow: 0 3px 0 rgb(0 0 0 / 38%); }
+.dialogo-treino.dg-montador .dg-pe .dg-btn.dg-btn[data-tipo="primario"] { border-color: transparent; box-shadow: 0 4px 0 color-mix(in srgb, rgb(var(--el-gold)) 40%, #000), inset 0 1px 0 rgb(255 255 255 / 40%); color: rgb(0 0 0); }
+.dialogo-treino.dg-montador .dg-pe .dg-btn.dg-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 rgb(0 0 0 / 40%); }
+/* Desativado: plano e legivel (texto claro sobre fundo neutro, nao um dourado apagado). */
+.dialogo-treino.dg-montador .dg-pe .dg-btn.dg-btn[data-tipo="primario"]:disabled { opacity: 1; filter: none; border-color: rgb(255 255 255 / 12%); background: rgb(255 255 255 / 8%); background-image: none; color: rgb(var(--el-text) / 80%); box-shadow: none; }
+.dialogo-treino.dg-montador .dg-pe .dg-btn.dg-btn[data-tipo="primario"]:not(:disabled)::after { content: none; }
+.dg-montador .dg-pe .dg-resumo { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .dialogo-treino.dg-montador .dg-pe .dg-btn.dg-btn:active:not(:disabled) { transform: none; } }

@@ -98,3 +98,13 @@
 .hr-seq > svg { align-self: center; flex: none; color: rgb(var(--el-gold)); }
 .hr-seq strong { font: 600 var(--ds-text-title)/1 var(--ds-font-heading); font-variant-numeric: tabular-nums; color: rgb(var(--el-text)); }
 .hr-seq span { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+
+/* ---------- Padrao atual: uma luz por cartao, sem caixas dentro da caixa, linha de fatos ---------- */
+/* One record card takes the whole row; several keep the snapping rail. */
+.hr-trilho:has(> li:only-child) { grid-auto-columns: 100%; }
+.hr-cartao { padding: 16px; }
+.hr-cabeca h3 { font-variant-caps: small-caps; letter-spacing: .02em; }
+.hr-rodape { padding-block-start: 10px; border-block-start: 1px solid rgb(255 255 255 / .09); }
+/* The history block in the exercise sheet: figures sit on the section, not in boxes of their own. */
+.hx-bloco .hx-recordes > li { padding: 4px 0; border: 0; border-radius: 0; background: none; }
+.hx-recorde strong { color: rgb(var(--el-text)); }

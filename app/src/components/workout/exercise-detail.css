@@ -44,3 +44,47 @@
 @media (max-width: 380px) { .fitness-exercise-detail-header { gap: 10px; padding-left: 14px; } .fitness-exercise-title { font-size: var(--ds-text-lead); } .fitness-exercise-detail-body { padding: 16px 14px; } }
 @media (prefers-reduced-motion: reduce) { .fitness-exercise-detail { animation: none; transition: none; } }
 @media (forced-colors: active) { .fitness-exercise-symbol, .fitness-exercise-tags span { border-color: CanvasText; } }
+
+/* ==========================================================================
+   Padrao atual: a folha e UM cartao de luz unica (a do cabecalho). Os blocos do
+   corpo deixam de ser caixas dentro da caixa e viram secoes separadas por um fio;
+   os chips viram uma linha de fatos; o brilho so fica onde ha luz (sigilo e cabecalho).
+   ========================================================================== */
+.fitness-exercise-detail.mo-ficha {
+  background: rgb(var(--el-surface));
+  box-shadow: 0 -18px 48px rgb(0 0 0 / .4), inset 0 1px 0 rgb(255 255 255 / .1);
+}
+.fitness-exercise-detail.mo-ficha .fitness-exercise-title { font-variant-caps: small-caps; text-wrap: balance; }
+
+/* Linha de fatos: texto corrido com pontos, sem caixinhas. */
+.fitness-exercise-detail.mo-ficha .fitness-exercise-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 12px 0 18px; padding: 0; }
+.fitness-exercise-detail.mo-ficha .fitness-exercise-tags span {
+  min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: rgb(var(--el-muted));
+  font-size: var(--ds-text-small); font-weight: 500;
+}
+.fitness-exercise-detail.mo-ficha .fitness-exercise-tags span[data-nivel] { border: 0; background: none; color: var(--nivel); font-weight: 600; }
+.fitness-exercise-detail.mo-ficha .fitness-exercise-tags span[data-nivel]::before { content: none; }
+
+/* Secoes planas, uma abaixo da outra, separadas por fio. */
+.fitness-exercise-detail.mo-ficha :is(.mo-passos, .mo-respiracao, .fu-perfil, .hx-bloco, .fitness-exercise-instructions) {
+  margin: 0; padding: 18px 0 6px; border: 0; border-top: 1px solid rgb(255 255 255 / .09); border-radius: 0; background: none; box-shadow: none;
+}
+.fitness-exercise-detail.mo-ficha .mo-passos[data-completo] { box-shadow: none; border-top-color: color-mix(in srgb, var(--elem-acento) 45%, transparent); }
+.fitness-exercise-detail.mo-ficha .mo-passos-barra > span { box-shadow: none; }
+.fitness-exercise-detail.mo-ficha details,
+.fitness-exercise-detail.mo-ficha details[open],
+.fitness-exercise-detail.mo-ficha .fitness-exercise-cautions {
+  margin: 0; padding: 0; border: 0; border-top: 1px solid rgb(255 255 255 / .09); border-radius: 0; background: none;
+}
+.fitness-exercise-detail.mo-ficha details > summary { min-height: 52px; font-weight: 600; }
+.fitness-exercise-detail.mo-ficha .fitness-exercise-cautions > summary,
+.fitness-exercise-detail.mo-ficha .fitness-exercise-cautions > summary::after { color: #f5c689; }
+.fitness-exercise-detail.mo-ficha .fu-perfil { padding-top: 18px; }
+.fitness-exercise-detail.mo-ficha h3 { font-variant-caps: small-caps; letter-spacing: .02em; }
+
+/* Rodape: latao com sombra direcional, sem halo. */
+.fitness-exercise-detail.mo-ficha .fitness-exercise-detail-footer { background: rgb(var(--el-surface)); box-shadow: none; border-top: 1px solid rgb(255 255 255 / .09); }
+.fitness-exercise-detail.mo-ficha .fitness-exercise-add { box-shadow: 0 4px 0 var(--ds-labio-ouro, #6b5322), inset 0 1px 0 rgb(255 255 255 / .35); }
+.fitness-exercise-detail.mo-ficha .fitness-exercise-add:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ds-labio-ouro, #6b5322); }
+.fitness-exercise-detail.mo-ficha > button:last-child { border-radius: 50%; }
+@media (prefers-reduced-motion: reduce) { .fitness-exercise-detail.mo-ficha .fitness-exercise-add:active { transform: none; } }
