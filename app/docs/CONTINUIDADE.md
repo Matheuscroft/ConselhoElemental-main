@@ -1,3 +1,13 @@
+## Um ciclo, um dia, uma conclusão; contadores que somam de verdade (30/11/2026)
+
+Item 5 de `docs/plans/PENDENCIAS-ORDENADAS.md`, com as decisões de Matheus (as regras de XP são dele, não do Fábio).
+
+- `src/lib/backup/merge-completions.ts`, chamado em `mergeCore` para cada perfil depois da junção: o mesmo ciclo concluído no mesmo dia em aparelhos diferentes (cada um offline) fica com uma conclusão (a que já estava na conta, senão a mais antiga) e o XP da outra é tirado pelo valor gravado nela (`applyCycleXpDelta`, o mesmo de desmarcar). Só pares vindos de lados diferentes; duplicata antiga de um aparelho só não é mexida. A lista paralela `actions` acompanha.
+- Sequência, maior sequência e última conclusão dos ciclos cujas conclusões a junção mudou são recalculadas (`calculateHabitStreak`), com datas em texto como o resto do arquivo.
+- Falha antiga achada no teste: quando os dois lados mudavam um contador igual (cada aparelho +10 XP, os dois em 10), a junção via "lados iguais" e ficava com 10. Agora contadores sempre somam a mudança de cada lado desde a base (`account-merge.ts`).
+- Testes: `account-merge.test.mjs` (dia duplicado, qual fica, dias diferentes e sequência, duplicata antiga intocada) e `account-live-sync.test.mjs` (dois aparelhos offline concluem o mesmo ciclo hoje: uma conclusão e o XP uma vez nos dois).
+- Pendente: XP da primeira junção sem base (decisão de Matheus). Hora do servidor adiada para o item 10.
+
 ## Segunda aba acompanha a primeira (30/11/2026)
 
 Item 4 de `docs/plans/PENDENCIAS-ORDENADAS.md`. Antes, com o app aberto numa aba, outra aba mostrava "Seu progresso está em uso". Agora:

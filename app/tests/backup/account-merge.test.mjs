@@ -141,3 +141,53 @@ test('first union of two devices that each created their own character keeps the
   assert.equal(merged.core.user.xp_air, 7);
   assert.equal(merged.core.user.totalScore, 40);
 });
+
+// ── One habit, one day, one completion (Matheus, 30/11/2026) ──
+const habit = (id, completions = [], extra = {}) => ({ id, type: 'HABIT', name: id, recurrenceType: 'DAILY', recurrenceConfig: {}, createdAt: '2026-11-01T00:00:00.000Z', startDate: '2026-11-01T00:00:00.000Z', childHabits: [], completions, streak: 0, longestStreak: 0, lastCompletedAt: null, ...extra });
+const done = (id, habitId, day, xp = 10, element = 'ar') => ({ id, habitId, completionDate: `${day}T12:00:00.000Z`, dateKey: day, timeSpentMinutes: 10, scoreEarned: xp, xpAwarded: xp, xpElementId: element });
+const withHabits = (habits, xp = {}) => state({ habits, actions: habits.map(h => ({ ...h })), user: user(xp) });
+
+test('the same habit completed on the same day on two devices counts once, and its XP is taken back', () => {
+  const base = withHabits([habit('h')]);
+  const local = withHabits([habit('h', [done('phone', 'h', '2026-11-30')])], { xp_air: 10 });
+  const remote = withHabits([habit('h', [done('pc', 'h', '2026-11-30')])], { xp_air: 10 });
+  const merged = mergeProgressStates(base, local, remote);
+  const kept = merged.core.habits[0].completions;
+  assert.equal(kept.length, 1);
+  assert.equal(merged.core.user.xp_air, 10, 'counted once: 0 + 10 + 10, minus the duplicate 10');
+  assert.equal(merged.core.actions[0].completions.length, 1, 'the parallel actions list follows');
+  assert.equal(merged.core.habits[0].streak, 1);
+});
+
+test('the completion already saved in the account is the one kept, even if the other was earlier', () => {
+  const base = withHabits([habit('h')]);
+  const local = withHabits([habit('h', [{ ...done('offline', 'h', '2026-11-30'), completionDate: '2026-11-30T08:00:00.000Z' }])], { xp_air: 10 });
+  const remote = withHabits([habit('h', [{ ...done('saved', 'h', '2026-11-30'), completionDate: '2026-11-30T18:00:00.000Z' }])], { xp_air: 10 });
+  const merged = mergeProgressStates(base, local, remote);
+  assert.deepEqual(merged.core.habits[0].completions.map(c => c.id), ['saved']);
+  assert.equal(merged.core.user.xp_air, 10);
+});
+
+test('different days both stay, and the streak is recomputed from the united completions', () => {
+  const base = withHabits([habit('h')]);
+  const local = withHabits([habit('h', [done('a', 'h', '2026-11-29')], { streak: 1, longestStreak: 1 })], { xp_air: 10 });
+  const remote = withHabits([habit('h', [done('b', 'h', '2026-11-30')], { streak: 1, longestStreak: 1 })], { xp_air: 10 });
+  const merged = mergeProgressStates(base, local, remote);
+  const h = merged.core.habits[0];
+  assert.deepEqual(h.completions.map(c => c.id).sort(), ['a', 'b']);
+  assert.equal(merged.core.user.xp_air, 20);
+  assert.equal(h.streak, 2); assert.equal(h.longestStreak, 2);
+  assert.equal(typeof h.lastCompletedAt, 'string', 'dates stay text in the archive');
+  assert.equal(merged.core.actions[0].streak, 2);
+});
+
+test('a duplicate that already existed on one device is left alone; nothing changes when the merge brings nothing new', () => {
+  const twice = withHabits([habit('h', [done('x', 'h', '2026-11-30'), done('y', 'h', '2026-11-30')])], { xp_air: 20 });
+  const merged = mergeProgressStates(twice, clone(twice), clone(twice));
+  assert.equal(merged.core.habits[0].completions.length, 2);
+  assert.equal(merged.core.user.xp_air, 20);
+  const remote = clone(twice); remote.core.drafts = [draft('d', 'Outra coisa')];
+  const other = mergeProgressStates(twice, clone(twice), remote);
+  assert.equal(other.core.habits[0].completions.length, 2);
+  assert.deepEqual(other.core.habits[0], twice.core.habits[0], 'untouched habits are not rewritten');
+});

@@ -237,3 +237,17 @@ test('an unsaved edit or a send left halfway keeps the device with the previous 
  await assert.rejects(f.api.releaseDeviceFromPreviousAccount(f.storage,f.origin),/ainda não foi confirmado/);
  assert.ok(f.storage.getItem(f.api.ACCOUNT_BINDING_KEY));
 });
+
+test('the same cycle completed today on both devices, each offline, ends with one completion and its XP once on both',async()=>{
+ const {f,phone,a,pc,mobile}=await airCycles();
+ const xpBefore=f.local.core.getState().user.xp_air;
+ f.local.core.getState().completeHabit(a.id,10);phone.core.getState().completeHabit(a.id,10);
+ const award=f.local.core.getState().user.xp_air-xpBefore;assert.ok(award>0);
+ await mobile.flush();await pc.flush();await mobile.flush();
+ const today=dev=>dev.core.getState().habits.find(h=>h.id===a.id).completions.filter(c=>new Date(c.completionDate).toDateString()===new Date().toDateString());
+ assert.equal(today(f.local).length,1,'notebook');assert.equal(today(phone).length,1,'phone');
+ assert.equal(today(f.local)[0].id,today(phone)[0].id,'the same completion on both');
+ assert.equal(f.local.core.getState().user.xp_air,xpBefore+award,'notebook XP counts it once');
+ assert.equal(phone.core.getState().user.xp_air,xpBefore+award,'phone XP counts it once');
+ pc.stop();mobile.stop();
+});

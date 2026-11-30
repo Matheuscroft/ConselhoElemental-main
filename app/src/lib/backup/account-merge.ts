@@ -1,4 +1,5 @@
 import type { ProgressSnapshot } from './progress-backup';
+import { completionIds, completionsByHabit, settleMergedProfile } from './merge-completions';
 
 /**
  * Three-way merge of two progress archives against the last version both sides
@@ -70,9 +71,19 @@ export interface MergeReport {
   withoutBase: boolean;
 }
 
+/** A record whose counters moved since the base: equal sides still each add their change. */
+function movedCounters(base: Data, side: Data): boolean {
+  return Object.keys(side).some(key => COUNTERS.has(key) && typeof side[key] === 'number' && typeof base[key] === 'number' && side[key] !== base[key]);
+}
+
 function createMerger(hasBase: boolean, report: MergeReport) {
   function merge(base: unknown, local: unknown, remote: unknown, key: string, prefer: Side): unknown {
-    if (same(local, remote)) return local;
+    // Counters add each side's change since the base, even when both sides made the
+    // same change (two devices each earning 10 XP end at 10 apiece: the account gets 20).
+    if (hasBase && COUNTERS.has(key) && typeof base === 'number' && typeof local === 'number' && typeof remote === 'number') {
+      return Math.max(0, base + (local - base) + (remote - base));
+    }
+    if (same(local, remote) && !(hasBase && record(base) && record(local) && record(remote) && !same(base, local) && movedCounters(base, local))) return local;
     if (hasBase) {
       if (same(base, local)) return remote;
       if (same(base, remote)) return local;
@@ -169,12 +180,17 @@ function mergeCore(base: Data | undefined, local: Data, remote: Data, merge: Ret
     if (id === active) { if (Object.hasOwn(localStash, id)) accountDataById[id] = localStash[id]; continue; }
     accountDataById[id] = data;
   }
+  // One habit, one day, one completion; streaks of the habits the merge changed (merge-completions.ts).
+  const sides = { local: completionIds(local), remote: completionIds(remote), base: completionIds(base) };
+  const before = completionsByHabit(local);
+  const settled = settleMergedProfile(current, sides, before).profile;
+  for (const [id, data] of Object.entries(accountDataById)) if (record(data)) accountDataById[id] = settleMergedProfile(data, sides, before).profile;
   const out: Data = {};
   // Keep the archive's own key order so the validator and digests stay stable.
   for (const key of Object.keys(local)) {
     if (key === 'accountDataById') out[key] = accountDataById;
     else if (key === 'currentAccountId') out[key] = local.currentAccountId;
-    else if ((PROFILE_FIELDS as readonly string[]).includes(key)) out[key] = current[key];
+    else if ((PROFILE_FIELDS as readonly string[]).includes(key)) out[key] = settled[key];
     else out[key] = rest[key];
   }
   return out;
