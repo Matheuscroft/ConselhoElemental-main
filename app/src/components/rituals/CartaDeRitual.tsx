@@ -7,7 +7,7 @@ import { CycleSigil } from '@/components/cycles/CycleSigil';
 import { useMotionPreference } from '@/components/motion/useMotionPreference';
 import { beatUnless } from '@/lib/motion/motion';
 import { ativarSom, tocarPonto, tocarSelo } from '@/lib/audio';
-import { TEMPO_DE_SELAR_MS, estourarSelo, progressoDeSelar } from './selar';
+import { QUADRANTES_DO_SELO, TEMPO_DE_SELAR_MS, VIBRACAO_DO_SELO_MS, escalaDoSelo, estourarSelo, fracaoNoRecuo, progressoDeSelar, rotuloDoSelo, tremidaDoSelo } from './selar';
 import './carta-de-ritual.css';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -80,6 +80,8 @@ const QUADRANTES = [0, 1, 2, 3].map((n) => {
   return `M${ponto(8, a0)} L${ponto(15, a0)} A15 15 0 0 1 ${ponto(15, a1)} L${ponto(8, a1)} A8 8 0 0 0 ${ponto(8, a0)} Z`;
 });
 
+const BRASAS = [0, 1, 2, 3, 4, 5, 6, 7];
+
 interface SeloDeConclusaoProps {
   titulo: string;
   elemento: ElementId;
@@ -104,47 +106,98 @@ export function SeloDeConclusao({ titulo, elemento, concluido, grande = false, p
   const reduzido = useMotionPreference();
   const idDica = useId();
   const botao = useRef<HTMLButtonElement>(null);
+  /** Instante (performance.now) do pointerdown: o progresso é função exata de agora menos isto. */
   const inicio = useRef<number | null>(null);
   const quadro = useRef(0);
   const acesosRef = useRef(0);
+  const fracaoRef = useRef(0);
   const porTeclado = useRef(false);
   /** Soltar o dedo depois de selar gera um clique no mesmo selo, que já virou 'feito': ele não pode desfazer. */
   const ignorarCliqueDeSoltar = useRef(false);
-  const [acesos, setAcesos] = useState(0);
   const [segurando, setSegurando] = useState(false);
   const [estourou, setEstourou] = useState(false);
+  const [anuncio, setAnuncio] = useState('');
+  const [rotulo, setRotulo] = useState('');
+  const rotuloRef = useRef('');
 
+  /** Escreve o estado visual direto no elemento: nada de React nem de transição CSS no meio do gesto. */
+  const pintar = useCallback((fracao: number, escala: number, x: number, giro: number) => {
+    const el = botao.current;
+    if (!el) return;
+    fracaoRef.current = fracao;
+    el.style.setProperty('--selar', fracao.toFixed(4));
+    el.style.setProperty('--selo-escala', escala.toFixed(4));
+    el.style.setProperty('--selo-x', `${x.toFixed(2)}px`);
+    el.style.setProperty('--selo-giro', `${giro.toFixed(2)}deg`);
+  }, []);
+
+  /** Soltar ou cancelar: o progresso recua curto e proporcional, em rAF, sem salto. */
   const parar = useCallback(() => {
+    if (inicio.current === null) return;
     cancelAnimationFrame(quadro.current);
     inicio.current = null;
     acesosRef.current = 0;
-    setSegurando(false);
-    setAcesos(0);
-    botao.current?.style.setProperty('--selar', '0');
-  }, []);
+    setAnuncio('');
+    const de = fracaoRef.current;
+    const solto = performance.now();
+    const recuar = () => {
+      if (inicio.current !== null) return;
+      const f = fracaoNoRecuo(de, performance.now() - solto);
+      pintar(f, reduzido ? 1 : escalaDoSelo(f), 0, 0);
+      if (f > 0) { quadro.current = requestAnimationFrame(recuar); return; }
+      setSegurando(false);
+    };
+    recuar();
+  }, [pintar, reduzido]);
   useEffect(() => () => cancelAnimationFrame(quadro.current), []);
+  // Desfazer a conclusão (ou concluir por fora) devolve o selo ao repouso.
+  useEffect(() => {
+    cancelAnimationFrame(quadro.current);
+    inicio.current = null;
+    pintar(0, 1, 0, 0);
+  }, [concluido, pintar]);
+  // Rolar a página durante o hold cancela, como o navegador já faz com pointercancel.
+  useEffect(() => {
+    if (!segurando) return undefined;
+    window.addEventListener('scroll', parar, { capture: true, passive: true });
+    return () => window.removeEventListener('scroll', parar, { capture: true });
+  }, [segurando, parar]);
 
   const comecar = () => {
     if (concluido || inicio.current !== null) return;
-    void ativarSom();
+    cancelAnimationFrame(quadro.current);
+    // O relógio começa antes de qualquer outra coisa: ativar o áudio pode custar quadros, e o tempo segurado não pode.
     inicio.current = performance.now();
+    void ativarSom();
+    acesosRef.current = 0;
+    rotuloRef.current = '';
     setSegurando(true);
-    const passo = (agora: number) => {
+    const passo = () => {
       if (inicio.current === null) return;
-      const estado = progressoDeSelar(agora - inicio.current);
-      botao.current?.style.setProperty('--selar', String(estado.fracao));
+      const decorrido = performance.now() - inicio.current;
+      const estado = progressoDeSelar(decorrido);
+      const tremida = reduzido ? null : tremidaDoSelo(decorrido);
+      pintar(estado.fracao, reduzido ? 1 : escalaDoSelo(estado.fracao), tremida?.x ?? 0, tremida?.giro ?? 0);
+      const texto = rotuloDoSelo(estado.fracao);
+      if (texto !== rotuloRef.current) { rotuloRef.current = texto; setRotulo(texto); }
       if (estado.acesos !== acesosRef.current) {
         acesosRef.current = estado.acesos;
-        setAcesos(estado.acesos);
-        if (estado.acesos > 0 && !estado.completo) tocarPonto(elemento, estado.acesos - 1);
+        if (estado.acesos > 0 && !estado.completo) {
+          tocarPonto(elemento, estado.acesos - 1);
+          setAnuncio(`Segurando, ${Math.round((estado.acesos / QUADRANTES_DO_SELO) * 100)}%`);
+        }
       }
       if (estado.completo) {
+        // Mesmo quadro: último bloco cheio, tremida e escala zeradas, e a conclusão.
+        pintar(1, 1, 0, 0);
         estourarSelo(botao.current, elemento, reduzido, mensagem);
         ignorarCliqueDeSoltar.current = true;
         window.setTimeout(() => { ignorarCliqueDeSoltar.current = false; }, 700);
         tocarSelo();
+        if (!reduzido && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') { try { navigator.vibrate(VIBRACAO_DO_SELO_MS); } catch { /* sem vibração */ } }
         setEstourou(true);
-        cancelAnimationFrame(quadro.current);
+        setSegurando(false);
+        setAnuncio('Concluído.');
         inicio.current = null;
         onConcluir?.();
         return;
@@ -161,7 +214,7 @@ export function SeloDeConclusao({ titulo, elemento, concluido, grande = false, p
       className="rc-selo-concluir"
       data-tamanho={grande ? 'grande' : undefined}
       data-segurando={segurando ? '' : undefined}
-      data-estouro={estourou ? '' : undefined}
+      data-estouro={estourou && concluido ? '' : undefined}
       aria-pressed={concluido ? true : undefined}
       aria-label={concluido ? `Desfazer conclusão de ${titulo}` : `Segure para concluir ${titulo}`}
       aria-describedby={concluido ? undefined : idDica}
@@ -178,18 +231,23 @@ export function SeloDeConclusao({ titulo, elemento, concluido, grande = false, p
       onKeyUp={(evento) => { if (evento.key === 'Enter' || evento.key === ' ') parar(); }}
       onBlur={() => { if (porTeclado.current) parar(); }}
     >
+      <span className="rc-brasas" aria-hidden="true">
+        {BRASAS.map((b) => <i key={b} style={{ '--b': b } as CSSProperties} />)}
+      </span>
+      {segurando && !reduzido && rotulo && <span className="rc-selo-rotulo" aria-hidden="true">{rotulo}</span>}
       <svg viewBox="0 0 44 44" aria-hidden="true" focusable="false">
         <circle className="rc-anel" cx={CENTRO} cy={CENTRO} r="19.5" />
         {progresso != null && !concluido && <circle className="rc-anel-tempo" cx={CENTRO} cy={CENTRO} r="19.5" pathLength={100} strokeDasharray={`${Math.max(0, Math.min(100, progresso))} 100`} transform={`rotate(-90 ${CENTRO} ${CENTRO})`} />}
         <circle className="rc-anel-selar" cx={CENTRO} cy={CENTRO} r="19.5" pathLength={100} transform={`rotate(-90 ${CENTRO} ${CENTRO})`} />
-        {QUADRANTES.map((d, n) => <g key={n} data-aceso={n < acesos ? '' : undefined} style={{ '--q': n } as CSSProperties}>
+        {QUADRANTES.map((d, n) => <g key={n} style={{ '--q': n } as CSSProperties}>
           <path className="rc-quadrante" d={d} />
           <path className="rc-quadrante-luz" d={d} />
         </g>)}
         <path className="rc-losango" d="M22 17 L27 22 L22 27 L17 22 Z" />
       </svg>
     </button>
-    {!concluido && <span id={idDica} className="sr-only">Mantenha pressionado por {Math.round(TEMPO_DE_SELAR_MS / 1000)} segundos. Enter ou Espaço também funcionam. Em Opções, Concluir agora é instantâneo.</span>}
+    <span className="sr-only" role="status" aria-live="polite">{anuncio}</span>
+    {!concluido && <span id={idDica} className="sr-only">Mantenha pressionado por {(TEMPO_DE_SELAR_MS / 1000).toLocaleString('pt-BR')} segundos. Enter ou Espaço também funcionam. Em Opções, Concluir agora é instantâneo.</span>}
   </>;
 }
 

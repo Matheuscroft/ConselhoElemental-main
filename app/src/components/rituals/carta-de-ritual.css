@@ -228,17 +228,16 @@
 .rc-anel-tempo { fill: none; stroke: var(--elem-acento); stroke-width: 3; stroke-linecap: round; }
 .rc-quadrante { fill: transparent; stroke: color-mix(in srgb, var(--mat-latao) 55%, transparent); stroke-width: 1; }
 /* The lit half of each quadrant lives on its own layer, so lighting it is only opacity and transform. */
-.rc-quadrante-luz { fill: var(--elem-acento); stroke: var(--elem-aura); stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.6); transition: opacity var(--ds-duration-reveal) var(--ds-ease), transform var(--ds-duration-reveal) var(--ds-ease-conjure); transition-delay: calc((3 - var(--q)) * var(--ds-stagger)); }
-.rc-selo-concluir[data-segurando] .rc-quadrante-luz { transition-delay: calc(var(--ds-stagger) * 0); }
-.rc-selo-concluir g[data-aceso] .rc-quadrante-luz { opacity: 1; transform: scale(1); transition-delay: calc(var(--ds-stagger) * 0); }
+.rc-quadrante-luz { --f: clamp(0, calc(var(--selar, 0) * 4 - var(--q)), 1); fill: var(--elem-acento); stroke: var(--elem-aura); stroke-width: 1; opacity: var(--f); transform-box: fill-box; transform-origin: center; transform: scale(calc(.6 + .4 * var(--f))); }
 .rc-losango { fill: none; stroke: var(--mat-latao); stroke-width: 1.25; }
-.rc-anel-selar { fill: none; stroke: rgb(var(--el-gold)); stroke-width: 3; stroke-linecap: round; stroke-dasharray: calc(var(--selar, 0) * 100) 100; opacity: 0; transition: opacity var(--ds-duration-feedback) var(--ds-ease); }
-/* Holding: the seal grows a little, from its centre, without touching the layout. */
-.rc-selo-concluir[data-segurando] { transform: scale(1.15); }
+.rc-anel-selar { fill: none; stroke: rgb(var(--el-gold)); stroke-width: 3; stroke-linecap: round; stroke-dasharray: calc(var(--selar, 0) * 100) 100; opacity: 0; }
+/* Holding: the seal grows (1 to 1.06) and shakes in the last second. All three values are written per frame from the held time, so there is no transition here. */
+.rc-selo-concluir[data-segurando] { transform: translate(var(--selo-x, 0px), 0) rotate(var(--selo-giro, 0deg)) scale(var(--selo-escala, 1)); transition: none; }
 .rc-selo-concluir[data-segurando] .rc-anel-selar { opacity: 1; }
 .rc-selo-concluir[data-estouro] { animation: rc-estourar var(--ds-duration-conjure) var(--ds-ease-conjure) both; }
 .rc-selo-concluir[aria-pressed="true"] .rc-anel { stroke: rgb(var(--el-gold)); }
-.rc-selo-concluir[aria-pressed="true"] .rc-quadrante-luz { opacity: 1; transform: scale(1); animation: rc-acender var(--ds-duration-reveal) var(--ds-ease-conjure) calc(var(--q) * var(--ds-stagger)) backwards; }
+.rc-selo-concluir[aria-pressed="true"] .rc-quadrante-luz { opacity: 1; transform: scale(1); }
+.rc-selo-concluir[aria-pressed="true"]:not([data-estouro]) .rc-quadrante-luz { animation: rc-acender var(--ds-duration-reveal) var(--ds-ease-conjure) calc(var(--q) * var(--ds-stagger)) backwards; }
 .rc-selo-concluir[aria-pressed="true"] .rc-losango { fill: rgb(var(--el-gold)); stroke: rgb(var(--el-gold)); }
 @keyframes rc-estourar { 40% { transform: scale(1.3); } }
 @keyframes rc-acender { from { opacity: 0; transform: scale(.4); } }
@@ -265,6 +264,69 @@
 }
 @keyframes rc-mensagem { from { opacity: 0; transform: translateY(8px); } 12%, 80% { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-4px); } }
 
+
+/* ---------- Bonfire: brasas e rótulo durante o hold, fogo no fecho (análise em BONFIRE-ANALISE.md) ---------- */
+.rc-brasas { position: absolute; inset: 0; pointer-events: none; }
+.rc-brasas > i {
+  --lim: calc(.3 + var(--b) * .07);
+  position: absolute;
+  inset-inline-start: calc(50% + (var(--b) - 3.5) * 4px);
+  inset-block-start: 30%;
+  inline-size: 3px;
+  block-size: 3px;
+  margin: -1.5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--elem-acento) 55%, white);
+  opacity: 0;
+  /* Cada brasa só acende depois do seu ponto do hold; a escala individual a esconde antes disso. */
+  scale: clamp(0, calc((var(--selar, 0) - var(--lim)) * 8), 1);
+}
+.rc-selo-concluir[data-segurando] .rc-brasas > i {
+  will-change: transform, opacity;
+  animation: rc-brasa calc(var(--ds-duration-conjure) * 1.4) var(--ds-ease) calc(var(--b) * var(--ds-stagger) * -1.3) 2;
+}
+@keyframes rc-brasa {
+  from { opacity: 0; transform: translate(0, 0); }
+  20% { opacity: 1; }
+  to { opacity: 0; transform: translate(calc((var(--b) - 3.5) * 3px), -40px); }
+}
+.rc-selo-rotulo {
+  position: absolute;
+  inset-block-end: calc(100% + 4px);
+  inset-inline-end: 0;
+  font-family: var(--ds-font-heading);
+  font-size: var(--ds-text-micro);
+  font-variant-caps: all-small-caps;
+  letter-spacing: .08em;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--elem-acento) 60%, rgb(var(--el-text)));
+  pointer-events: none;
+}
+.rc-selo-concluir[data-segurando] { will-change: transform; }
+
+/* O fogo mora no corpo da página (selar.ts). Alastra devagar na brasa e acelera, como o buraco queimado do original; o raio não chega à tela toda. */
+.rc-fogo { --fogo-cor: var(--element-fogo); position: absolute; inline-size: 260px; block-size: 260px; margin: -130px; transform: scale(.12); opacity: 0; animation: rc-fogo-alastra calc(var(--ds-duration-conjure) * 2) linear both; will-change: transform, opacity; }
+.rc-fogo > i { position: absolute; display: block; }
+.rc-fogo-halo { inset: -16%; border-radius: 50%; background: radial-gradient(circle closest-side, transparent 66%, color-mix(in srgb, rgb(var(--el-gold)) 34%, black) 80%, transparent 100%); opacity: .75; }
+.rc-fogo-borda { inset: 0; clip-path: polygon(var(--contorno-a)); background: radial-gradient(circle closest-side, transparent 74%, color-mix(in srgb, var(--fogo-cor) 45%, white) 83%, var(--fogo-cor) 91%, color-mix(in srgb, rgb(var(--el-gold)) 30%, black) 100%); animation: rc-fogo-gira calc(var(--ds-duration-conjure) * 4) linear both; }
+.rc-fogo-nucleo { inset: 9%; clip-path: polygon(var(--contorno-b)); background:
+  radial-gradient(circle at 36% 40%, rgb(0 0 0 / .6) 0 1.5px, transparent 2px),
+  radial-gradient(circle at 64% 60%, rgb(0 0 0 / .6) 0 1.5px, transparent 2px),
+  radial-gradient(circle at 54% 28%, rgb(0 0 0 / .55) 0 1px, transparent 1.5px),
+  radial-gradient(circle closest-side at 50% 46%, color-mix(in srgb, var(--fogo-cor) 8%, black) 0, color-mix(in srgb, var(--fogo-cor) 14%, black) 55%, color-mix(in srgb, var(--fogo-cor) 55%, black) 88%, color-mix(in srgb, var(--fogo-cor) 70%, white) 100%);
+  animation: rc-fogo-gira calc(var(--ds-duration-conjure) * 4) linear reverse both; }
+.rc-fogo[data-element="agua"] { --fogo-cor: var(--element-agua); }
+.rc-fogo[data-element="terra"] { --fogo-cor: var(--element-terra); }
+.rc-fogo[data-element="ar"] { --fogo-cor: var(--element-ar); }
+@keyframes rc-fogo-alastra {
+  0% { opacity: 0; transform: scale(.12); animation-timing-function: var(--ds-ease); }
+  8% { opacity: 1; }
+  22% { transform: scale(.26); animation-timing-function: cubic-bezier(.5,.1,.8,.6); }
+  55% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1); }
+}
+@keyframes rc-fogo-gira { to { transform: rotate(35deg); } }
+
 @media (max-width: 600px) {
   .rc-fita-corpo { padding-inline-start: 12px; gap: 10px; }
   .rc-corpo { padding-inline: 12px; }
@@ -272,7 +334,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .rc-casca > .rc, .rc-selo-concluir[aria-pressed="true"] .rc-quadrante-luz, .rc-selo-concluir[data-estouro] { animation: none; }
-  .rc-chevron, .rc-selo-concluir, .rc-quadrante-luz, .rc-iniciar-placa { transition: none; }
+  .rc-chevron, .rc-selo-concluir, .rc-iniciar-placa { transition: none; }
   .rc-selo-concluir[data-segurando] { transform: none; }
+  .rc-brasas, .rc-selo-rotulo, .rc-fogo { display: none; }
   .rc-quadrante-luz { transform: none; }
 }

@@ -92,9 +92,9 @@ test('o selo se segura: rotulo, dica, quatro quadrantes, e o tempo vive numa con
   const html = carta({ aberta: true });
   assert.match(html, /aria-label="Segure para concluir Regar as plantas"/);
   assert.match(html, /aria-describedby="[^"]+"/);
-  assert.match(html, /Mantenha pressionado por 2 segundos/);
+  assert.match(html, /Mantenha pressionado por 1,5 segundos/);
   assert.ok(html.includes('Concluir agora'), 'o menu guarda a alternativa instantanea') ;
-  assert.equal(selar.TEMPO_DE_SELAR_MS, 2000);
+  assert.equal(selar.TEMPO_DE_SELAR_MS, 1500);
   const fonte = ler('src/components/rituals/CartaDeRitual.tsx');
   assert.match(fonte, /onContextMenu/);
   assert.match(fonte, /onPointerCancel/);
@@ -106,14 +106,71 @@ test('o selo se segura: rotulo, dica, quatro quadrantes, e o tempo vive numa con
 test('progressoDeSelar: um quadrante por fatia, completo no fim, entradas ruins valem zero', () => {
   const { progressoDeSelar } = selar;
   assert.deepEqual({ ...progressoDeSelar(0) }, { fracao: 0, acesos: 0, completo: false });
-  assert.equal(progressoDeSelar(499).acesos, 0);
-  assert.equal(progressoDeSelar(500).acesos, 1);
-  assert.equal(progressoDeSelar(1250).acesos, 2);
-  assert.equal(progressoDeSelar(1999).acesos, 3);
-  assert.equal(progressoDeSelar(1999).completo, false);
-  assert.deepEqual({ ...progressoDeSelar(2000) }, { fracao: 1, acesos: 4, completo: true });
+  assert.equal(progressoDeSelar(374).acesos, 0);
+  assert.equal(progressoDeSelar(375).acesos, 1);
+  assert.equal(progressoDeSelar(940).acesos, 2);
+  assert.equal(progressoDeSelar(1499).acesos, 3);
+  assert.equal(progressoDeSelar(1499).completo, false);
+  assert.deepEqual({ ...progressoDeSelar(1500) }, { fracao: 1, acesos: 4, completo: true });
   assert.equal(progressoDeSelar(9000).fracao, 1);
   assert.equal(progressoDeSelar(-5).acesos, 0);
   assert.equal(progressoDeSelar(NaN).fracao, 0);
   assert.equal(progressoDeSelar(1000, 4000).acesos, 1, 'o total pode mudar');
+});
+
+test('o hold e funcao exata do tempo: blocos continuos, ultimo bloco cheio so no fim, escala 1 a 1.06', () => {
+  const { progressoDeSelar, blocosDoSelo, escalaDoSelo } = selar;
+  for (const [ms, esperado] of [[0, 0], [375, 0.25], [750, 0.5], [1125, 0.75], [1350, 0.9], [1500, 1]]) {
+    assert.equal(progressoDeSelar(ms).fracao, esperado, `progresso linear em ${ms} ms`);
+  }
+  assert.deepEqual(blocosDoSelo(0), [0, 0, 0, 0]);
+  assert.deepEqual(blocosDoSelo(0.125), [0.5, 0, 0, 0], 'o primeiro bloco enche de forma continua');
+  assert.deepEqual(blocosDoSelo(0.75), [1, 1, 1, 0], 'o ultimo bloco ainda esta vazio aos 75%');
+  assert.ok(Math.abs(blocosDoSelo(0.9)[3] - 0.6) < 1e-9, 'o ultimo bloco enche entre 75% e 100%');
+  assert.deepEqual(blocosDoSelo(1), [1, 1, 1, 1], 'o ultimo bloco fecha junto com o hold');
+  assert.equal(escalaDoSelo(0), 1);
+  assert.ok(Math.abs(escalaDoSelo(1) - 1.06) < 1e-9);
+  assert.ok(escalaDoSelo(0.25) < escalaDoSelo(0.5) && escalaDoSelo(0.5) < escalaDoSelo(0.75), 'cresce sem recuar');
+});
+
+test('tremida: so no ultimo segundo, pequena, crescente, e zero ao concluir', () => {
+  const { tremidaDoSelo, TEMPO_DE_SELAR_MS, TREMIDA_MAX_PX, TREMIDA_MAX_GRAUS } = selar;
+  assert.deepEqual({ ...tremidaDoSelo(0) }, { intensidade: 0, x: 0, giro: 0 });
+  assert.equal(tremidaDoSelo(TEMPO_DE_SELAR_MS - 1000).intensidade, 0, 'comeca exatamente 1 s antes do fim');
+  assert.equal(tremidaDoSelo(TEMPO_DE_SELAR_MS).intensidade, 0, 'cessa ao concluir');
+  assert.ok(tremidaDoSelo(1000).intensidade > 0.49 && tremidaDoSelo(1000).intensidade < 0.51);
+  assert.ok(tremidaDoSelo(1490).intensidade > tremidaDoSelo(1000).intensidade);
+  let maxX = 0; let maxG = 0;
+  for (let t = 500; t < TEMPO_DE_SELAR_MS; t += 3) { const r = tremidaDoSelo(t); maxX = Math.max(maxX, Math.abs(r.x)); maxG = Math.max(maxG, Math.abs(r.giro)); }
+  assert.ok(maxX <= TREMIDA_MAX_PX && maxX > 0.5 * TREMIDA_MAX_PX, 'amplitude de 1 a 2 px');
+  assert.ok(maxG <= TREMIDA_MAX_GRAUS);
+});
+
+test('recuo ao soltar: parte do valor atual (sem salto), proporcional e chega a zero', () => {
+  const { fracaoNoRecuo, duracaoDoRecuo, RECUO_MAX_MS } = selar;
+  assert.equal(fracaoNoRecuo(0.6, 0), 0.6);
+  assert.equal(duracaoDoRecuo(1), RECUO_MAX_MS);
+  assert.ok(duracaoDoRecuo(0.25) < duracaoDoRecuo(0.5));
+  assert.equal(fracaoNoRecuo(0.6, duracaoDoRecuo(0.6)), 0);
+  assert.equal(fracaoNoRecuo(0, 10), 0);
+  const a = fracaoNoRecuo(0.8, 40); const b = fracaoNoRecuo(0.8, 120);
+  assert.ok(a < 0.8 && b < a, 'desce monotonicamente');
+});
+
+test('Bonfire: rotulos trocam em 35% e 72% do hold, e o contorno da chama e estavel e irregular', () => {
+  const { rotuloDoSelo, contornoDeChama, ROTULOS_DO_SELO } = selar;
+  assert.equal(rotuloDoSelo(0), 'Segure…');
+  assert.equal(rotuloDoSelo(0.34), 'Segure…');
+  assert.equal(rotuloDoSelo(0.35), 'Esquentando…');
+  assert.equal(rotuloDoSelo(0.71), 'Esquentando…');
+  assert.equal(rotuloDoSelo(0.72), 'Sem volta…');
+  assert.equal(rotuloDoSelo(1), 'Sem volta…');
+  assert.equal(rotuloDoSelo(NaN), 'Segure…');
+  assert.equal(ROTULOS_DO_SELO.length, 3);
+  const a = contornoDeChama(1);
+  assert.equal(a, contornoDeChama(1), 'mesma semente, mesmo contorno');
+  assert.notEqual(a, contornoDeChama(4.7));
+  assert.equal(a.split(',').length, 28);
+  const raios = a.split(',').map((p) => { const [x, y] = p.trim().split(' ').map((v) => parseFloat(v) - 50); return Math.hypot(x, y); });
+  assert.ok(Math.max(...raios) <= 50 && Math.max(...raios) - Math.min(...raios) > 3, 'dentro da caixa e irregular');
 });
