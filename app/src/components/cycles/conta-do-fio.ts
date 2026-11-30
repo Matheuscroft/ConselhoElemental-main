@@ -1,4 +1,10 @@
 import type { ElementId } from '@/types';
+/** Same rule as `completionDay` in `@/lib/cycles/completion-day` (kept here: this module has no runtime imports).
+ * A completion counts for its stored calendar day (`dateKey`); older ones are read by their instant. */
+const completionDay = (c: { completionDate: Date | string | number; dateKey?: string | null }): Date => {
+  const m = typeof c.dateKey === 'string' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(c.dateKey) : null;
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(c.completionDate);
+};
 
 /** A ordem dos cordões na tela, a mesma dos seletores de elemento do resto do app. */
 export const ORDEM_DOS_CORDOES: readonly ElementId[] = ['fogo', 'terra', 'agua', 'ar'];
@@ -29,8 +35,8 @@ export type PontoDaSemana = 'feito' | 'hoje' | 'falta';
  * Sete pontos: os seis dias antes da data aberta e a própria data (o último). Um dia é "feito" se há conclusão
  * nele; a data aberta sem conclusão é "hoje"; o resto é "falta". Só leitura das conclusões que o ciclo já tem.
  */
-export function semanaDoCiclo(completions: readonly { completionDate: Date | string }[], dataAberta: Date): PontoDaSemana[] {
-  const feitos = new Set(completions.map((c) => new Date(c.completionDate).toDateString()));
+export function semanaDoCiclo(completions: readonly { completionDate: Date | string; dateKey?: string | null }[], dataAberta: Date): PontoDaSemana[] {
+  const feitos = new Set(completions.map((c) => completionDay(c).toDateString()));
   return Array.from({ length: 7 }, (_, i) => {
     const d = new Date(dataAberta);
     d.setDate(d.getDate() - (6 - i));

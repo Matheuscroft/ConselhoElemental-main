@@ -1,4 +1,10 @@
 import type { ElementoDoDia } from './elemento-do-dia.ts';
+/** Same rule as `completionDay` in `@/lib/cycles/completion-day` (kept here: this module has no runtime imports).
+ * A completion counts for its stored calendar day (`dateKey`); older ones are read by their instant. */
+const completionDay = (c: { completionDate: Date | string | number; dateKey?: string | null }): Date => {
+  const m = typeof c.dateKey === 'string' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(c.dateKey) : null;
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(c.completionDate);
+};
 
 const ELEMENTOS_VALIDOS: ReadonlySet<string> = new Set(['fogo', 'agua', 'ar', 'terra']);
 
@@ -64,7 +70,7 @@ export function elementoDaSemana(
 interface HabitoLido {
   readonly elementId: string;
   readonly sourceModule?: string;
-  readonly completions?: readonly { readonly completionDate: Date | string; readonly xpElementId?: string }[];
+  readonly completions?: readonly { readonly completionDate: Date | string; readonly dateKey?: string | null; readonly xpElementId?: string }[];
 }
 interface AcaoLida {
   readonly elementId: string;
@@ -101,7 +107,7 @@ export function conclusoesDoApp(
     for (const conclusao of habito.completions ?? []) {
       // A workout cycle pays its XP to Terra, whatever element the cycle was filed under.
       const elemento = comoElemento(conclusao.xpElementId ?? (habito.sourceModule === 'modulo_treino' ? 'terra' : habito.elementId));
-      if (elemento) conclusoes.push({ data: new Date(conclusao.completionDate), elemento });
+      if (elemento) conclusoes.push({ data: completionDay(conclusao), elemento });
     }
   }
   for (const acao of acoes) {

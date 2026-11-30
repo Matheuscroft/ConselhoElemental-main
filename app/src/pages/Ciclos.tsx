@@ -1,3 +1,4 @@
+import { completionDay } from '@/lib/cycles/completion-day';
 import { cycleDateNavigation, isCycleDateSelection } from '@/components/cycles/cycle-date-navigation';
 import { PONTEIRO_FINO } from '@/lib/design/ponteiro';
 import { useMotionPreference } from '@/components/motion/useMotionPreference';
@@ -618,14 +619,14 @@ export const Ciclos: React.FC = () => {
   // Check if habit is completed for selected date
   const isHabitCompleted = useCallback((habit: Habit) => {
     return habit.completions.some(
-      (c) => new Date(c.completionDate).toDateString() === selectedDate.toDateString()
+      (c) => completionDay(c).toDateString() === selectedDate.toDateString()
     );
   }, [selectedDate]);
 
   // Get completion for date
   const getCompletionForDate = useCallback((habit: Habit) => {
     return habit.completions.find(
-      (c) => new Date(c.completionDate).toDateString() === selectedDate.toDateString()
+      (c) => completionDay(c).toDateString() === selectedDate.toDateString()
     );
   }, [selectedDate]);
 
@@ -1068,7 +1069,7 @@ export const Ciclos: React.FC = () => {
       (!sequence.lastCompletedDate || new Date(sequence.lastCompletedDate).toDateString() !== selectedDate.toDateString()) &&
       !members.some((member) => {
         const habit = findHabitById(habits, member.habitId);
-        return habit?.completions.some((completion) => new Date(completion.completionDate).toDateString() === selectedDate.toDateString()) ||
+        return habit?.completions.some((completion) => completionDay(completion).toDateString() === selectedDate.toDateString()) ||
           habit?.isInProgress || (activeNativeSession && (activeNativeSession.coreHabitId === member.habitId || (!activeNativeSession.coreHabitId && activeNativeSession.templateId === habit?.sourceRefId)));
       });
   };
@@ -1559,7 +1560,7 @@ export const Ciclos: React.FC = () => {
     const ciclos = doDia.map((habit) => ({
       elementId: habit.elementId,
       feito: habit.completions.some(
-        (completion) => new Date(completion.completionDate).toDateString() === date.toDateString(),
+        (completion) => completionDay(completion).toDateString() === date.toDateString(),
       ),
     }));
     const feitos = ciclos.filter((ciclo) => ciclo.feito).length;

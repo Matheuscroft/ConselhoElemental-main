@@ -1,3 +1,4 @@
+import { completionDay } from '@/lib/cycles/completion-day';
 import { ElementalXpBadge } from '@/components/rewards/ElementalXpBadge';
 import { FitnessGlyph } from '@/components/fitness-kit/FitnessGlyph';
 import { useEffect, useRef, useState } from 'react';
@@ -45,7 +46,7 @@ export function FitnessHabitWidget({ habit, date, embedded = false, showAdminist
   const finish = useWorkoutStore((state) => state.finishSession);
   const logs = useAppStore((state) => state.executionLogs);
   const today = new Date().toDateString();
-  const completed = habit.completions.some((item) => new Date(item.completionDate).toDateString() === date.toDateString());
+  const completed = habit.completions.some((item) => completionDay(item).toDateString() === date.toDateString());
   const receipt = logs.find((item) => item.subjectId === habit.id && item.subjectType === 'HABIT' && new Date(item.timestamp).toDateString() === date.toDateString());
   const matching = !!active && active.executionMode === 'LIVE' && active.templateId === template?.id && active.coreHabitId === habit.id && new Date(active.startedAt).toDateString() === today;
   const disabled = completed || !template || date.toDateString() !== today || (!!active && !matching);
@@ -62,7 +63,7 @@ export function FitnessHabitWidget({ habit, date, embedded = false, showAdminist
   const progressSession = recorded ?? (matching ? active : currentCheckin);
   const progress = progressSession ? projectWorkoutProgress(progressSession.exerciseResults, minutes, progressSession.effortLevel ?? habit.effortLevel ?? 3,
     progressSession.executionMode !== 'CHECKIN' ? recorded?.durationSeconds ?? sessionClockSeconds(progressSession) : undefined) : undefined;
-  const dayCompletion = habit.completions.find((item) => new Date(item.completionDate).toDateString() === date.toDateString());
+  const dayCompletion = habit.completions.find((item) => completionDay(item).toDateString() === date.toDateString());
   const earnedXp = receipt?.executedValue ?? recorded?.earnedXp ?? dayCompletion?.executedScore ?? dayCompletion?.scoreEarned;
   const cumulativeXp = completed ? earnedXp : progress?.earthXp;
   const hasProgress = !completed && !!progressSession?.exerciseResults.some((exercise) => exercise.sets.some((series) => series.completed && !series.skipped));

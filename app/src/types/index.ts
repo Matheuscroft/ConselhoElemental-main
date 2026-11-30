@@ -231,6 +231,8 @@ export interface HabitCompletion {
   id: string;
   habitId: string;
   completionDate: Date;
+  /** Calendar day (YYYY-MM-DD) it counts for, as chosen on the device that completed it. Absent on older completions. */
+  dateKey?: string;
   timeSpentMinutes: number;
   scoreEarned: number;
   /** Actual XP credited by this receipt. Absent on historical, unreconciled completions. */

@@ -2,6 +2,12 @@ import { CARTAS, type CartaDoConselho } from './cartas.ts';
 import { diarioVazio, type DiarioLocal } from './armazenamento.ts';
 import { CAPITULO_IDS, type CapituloId, type EstadoDoCapitulo, type ProvaId, type VozId } from './ids.ts';
 import { PROVAS, type AcaoLida, type EstadoDoDiario, type HabitoLido } from './provas.ts';
+/** Same rule as `completionDay` in `@/lib/cycles/completion-day` (kept here: this module has no runtime imports).
+ * A completion counts for its stored calendar day (`dateKey`); older ones are read by their instant. */
+const completionDay = (c: { completionDate: Date | string | number; dateKey?: string | null }): Date => {
+  const m = typeof c.dateKey === 'string' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(c.dateKey) : null;
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(c.completionDate);
+};
 
 export interface DefinicaoDeCapitulo {
   readonly id: CapituloId;
@@ -74,7 +80,7 @@ const inicioDoDia = (d: Date): number => new Date(d.getFullYear(), d.getMonth(),
 export function temHistorico(estado: Pick<EstadoDoDiario, 'habitos' | 'acoes'>, agora: Date): boolean {
   const hoje = inicioDoDia(agora);
   const antes = (v: Date | string | null | undefined) => { const d = ehData(v); return d !== null && d.getTime() < hoje; };
-  const deHabito = (h: HabitoLido) => (h.completions ?? []).some((c) => antes(c.completionDate));
+  const deHabito = (h: HabitoLido) => (h.completions ?? []).some((c) => antes(completionDay(c)));
   const deAcao = (a: AcaoLida) => a.isCompleted !== false && antes(a.completedAt);
   return estado.habitos.some(deHabito) || estado.acoes.some(deAcao);
 }

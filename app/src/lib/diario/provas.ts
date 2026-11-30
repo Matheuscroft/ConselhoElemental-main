@@ -7,7 +7,7 @@ export interface HabitoLido {
   readonly areaId?: string;
   readonly elementId?: string;
   readonly longestStreak?: number;
-  readonly completions?: readonly { readonly completionDate: Date | string; readonly xpElementId?: string }[];
+  readonly completions?: readonly { readonly completionDate: Date | string; readonly dateKey?: string | null; readonly xpElementId?: string }[];
 }
 export interface AcaoLida {
   readonly isCompleted?: boolean;

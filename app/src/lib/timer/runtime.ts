@@ -1,3 +1,4 @@
+import { completionDay } from '@/lib/cycles/completion-day';
 import type { Habit, TimerState } from '@/types';
 import type { useAppStore } from '@/stores/appStore';
 import { elapsedTimerSeconds } from './clock';
@@ -14,7 +15,7 @@ export function timerActivity(state: Pick<State, 'timer' | 'tasks' | 'habits'>) 
     : state.timer.entityId ? (() => {
       const habit = find(state.habits, state.timer.entityId!);
       const day = state.timer.activityDate;
-      return day && habit?.completions.some(c => dailyDateKey(new Date(c.completionDate)) === day) ? undefined : habit;
+      return day && habit?.completions.some(c => dailyDateKey(completionDay(c)) === day) ? undefined : habit;
     })() : undefined;
 }
 

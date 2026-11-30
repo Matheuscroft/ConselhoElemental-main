@@ -1,3 +1,4 @@
+import { completionDay } from '@/lib/cycles/completion-day';
 import { ElementScoreExplorer } from '@/components/elemental/ElementScoreExplorer';
 import { ArcaneIcon, ElementIcon } from '@/components/elemental/ArcaneIcon';
 import React, { useMemo, useState } from 'react';
@@ -43,7 +44,7 @@ const isHabitCompletedOnDate = (habit: Habit, completionDate: Date | string | nu
   const targetDay = toDayStamp(completionDate);
   if (targetDay == null) return false;
 
-  return habit.completions.some((completion) => toDayStamp(completion.completionDate) === targetDay);
+  return habit.completions.some((completion) => toDayStamp(completionDay(completion)) === targetDay);
 };
 
 const sanitizeNonNegativeNumber = (value: unknown): number | null => {
@@ -157,7 +158,7 @@ export const ScoreHierarchyPanel: React.FC<ScoreHierarchyPanelProps> = ({
 
     habits.forEach((rootHabit) => {
       rootHabit.completions.forEach((completion) => {
-        accumulateCompletedHabitContributionsForDate(rootHabit, completion.completionDate);
+        accumulateCompletedHabitContributionsForDate(rootHabit, completionDay(completion));
       });
     });
 

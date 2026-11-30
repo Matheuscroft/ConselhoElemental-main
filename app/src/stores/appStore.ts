@@ -1,3 +1,4 @@
+import { completionDateKey, completionDay } from '@/lib/cycles/completion-day';
 import { elapsedTimerSeconds } from '@/lib/timer/clock';
 import { createInitialUser, createInitialOnboarding } from '@/lib/initial-character';
 import { mutateProfileReminders, type ProfileReminders, type ReminderMutation } from '@/lib/reminders/profile-reminders';
@@ -98,7 +99,7 @@ const isHabitCompletedOnDate = (
   const targetDay = toDayStamp(date);
   if (targetDay == null) return false;
 
-  return habit.completions.some((completion) => toDayStamp(completion.completionDate) === targetDay);
+  return habit.completions.some((completion) => toDayStamp(completionDay(completion)) === targetDay);
 };
 
 const sanitizeNonNegativeNumber = (value: unknown): number | null => {
@@ -237,12 +238,12 @@ const collectHabitScoresAndCompletionDays = (habits: Habit[]) => {
 
         totalHabitScore += completionScore != null
           ? completionScore
-          : calculateRootHabitScoreForDate(habit, completion.completionDate);
+          : calculateRootHabitScoreForDate(habit, completionDay(completion));
       }
 
-      const completionDay = toDayStamp(completion.completionDate);
-      if (completionDay != null) {
-        completionDays.add(completionDay);
+      const completionStamp = toDayStamp(completionDay(completion));
+      if (completionStamp != null) {
+        completionDays.add(completionStamp);
       }
     });
 
@@ -791,7 +792,7 @@ export const useAppStore = create<AppState>()(
           if (!habit || isHabitCompletedOnDate(habit, timestamp)) throw new Error('Ciclo inexistente ou já concluído neste dia.');
           const result = buildNativeCompletion({ ...input, coreEntityId: undefined }, state.user.pranaLevel ?? 100);
           const log: ExecutionLog = { ...result.log, subjectId: habit.id, subjectType: 'HABIT' };
-          const completion: HabitCompletion = { id: log.id, habitId: habit.id, completionDate: timestamp,
+          const completion: HabitCompletion = { id: log.id, habitId: habit.id, completionDate: timestamp, dateKey: completionDateKey(timestamp),
             timeSpentMinutes: input.durationSeconds / 60, scoreEarned: log.executedValue, executedScore: log.executedValue,
             actualEffortLevel: input.effortLevel ?? 1, formulaVersion: log.ruleVersion };
           const completions = [...habit.completions, completion];
@@ -3081,6 +3082,7 @@ export const useAppStore = create<AppState>()(
           id: crypto.randomUUID(),
           habitId,
           completionDate: completionAt,
+          dateKey: completionDateKey(completionAt),
           timeSpentMinutes,
           // Score ledger fields: used to keep cross-device/user progress deterministic.
           scoreEarned: targetExecutedScore,
@@ -3118,6 +3120,7 @@ export const useAppStore = create<AppState>()(
                     id: crypto.randomUUID(),
                     habitId: habit.id,
                     completionDate: completionAt,
+                    dateKey: completionDateKey(completionAt),
                     timeSpentMinutes: 0,
                     scoreEarned: 0,
                     // Cascaded leaves receive their existing zero-minute score; parents only aggregate.
@@ -3196,7 +3199,7 @@ export const useAppStore = create<AppState>()(
         let didUncomplete = false;
         const isCompletedOnTargetDate = (habit: Habit) =>
           habit.completions.some(
-            (c) => new Date(c.completionDate).toDateString() === targetDate
+            (c) => completionDay(c).toDateString() === targetDate
           );
 
         const areAllDescendantsCompletedOnTargetDate = (habit: Habit): boolean => {
@@ -3208,10 +3211,10 @@ export const useAppStore = create<AppState>()(
 
         const uncompleteHabitAndDescendants = (habit: Habit): { habit: Habit; removedScore: number } => {
           const removedCompletions = habit.completions.filter(
-            (c) => new Date(c.completionDate).toDateString() === targetDate
+            (c) => completionDay(c).toDateString() === targetDate
           );
           const remainingCompletions = habit.completions.filter(
-            (c) => new Date(c.completionDate).toDateString() !== targetDate
+            (c) => completionDay(c).toDateString() !== targetDate
           );
           const removedScore = removedCompletions.reduce(
             (sum, c) => sum + (c.scoreEarned ?? habit.plannedPoints),
@@ -3262,10 +3265,10 @@ export const useAppStore = create<AppState>()(
               const result = uncompleteRecursively(habit.childHabits);
               if (result.found) {
                 const parentRemovedCompletions = habit.completions.filter(
-                  (c) => new Date(c.completionDate).toDateString() === targetDate
+                  (c) => completionDay(c).toDateString() === targetDate
                 );
                 const parentRemainingCompletions = habit.completions.filter(
-                  (c) => new Date(c.completionDate).toDateString() !== targetDate
+                  (c) => completionDay(c).toDateString() !== targetDate
                 );
                 const parentRemovedScore = parentRemovedCompletions.reduce(
                   (sum, c) => sum + (c.scoreEarned ?? habit.plannedPoints),
@@ -4035,7 +4038,7 @@ export const useAppStore = create<AppState>()(
           const members = state.sequenceMemberships.filter((item) => item.sequenceId === sequenceId).sort((a,b) => a.position-b.position);
           if (!sequence?.isActive || !members.length) throw new Error('A sequência não tem membros ativos.');
           if ((sequence.lastCompletedDate && isSameDay(new Date(sequence.lastCompletedDate), date)) ||
-            members.some((member) => findHabitByIdDeep(state.habits, member.habitId)?.completions.some((completion) => isSameDay(new Date(completion.completionDate), date)))) {
+            members.some((member) => findHabitByIdDeep(state.habits, member.habitId)?.completions.some((completion) => isSameDay(completionDay(completion), date)))) {
             throw new Error('A sequência já foi concluída hoje. Desfaça a conclusão antes de pular.');
           }
           if (members.some((member) => findHabitByIdDeep(state.habits, member.habitId)?.isInProgress)) throw new Error('Pare a execução antes de pular.');
@@ -4652,7 +4655,7 @@ export const useAppStore = create<AppState>()(
           rootHabit.completions.forEach((completion) => {
             accumulateCompletedHabitContributionsForDate(
               rootHabit,
-              completion.completionDate,
+              completionDay(completion),
               (completedHabit, points) => {
                 scores[completedHabit.elementId].score += points;
                 scores[completedHabit.elementId].habitCount += 1;
@@ -4706,7 +4709,7 @@ export const useAppStore = create<AppState>()(
           rootHabit.completions.forEach((completion) => {
             accumulateCompletedHabitContributionsForDate(
               rootHabit,
-              completion.completionDate,
+              completionDay(completion),
               (completedHabit, points) => {
                 if (!completedHabit.areaId) return;
 

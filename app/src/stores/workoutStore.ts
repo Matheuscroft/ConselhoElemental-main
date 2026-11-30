@@ -1,3 +1,4 @@
+import { completionDay } from '@/lib/cycles/completion-day';
 import { create } from 'zustand';
 import { sessionClockSeconds } from '@/lib/workout/session-clock';
 import { persist } from 'zustand/middleware';
@@ -1248,7 +1249,7 @@ export const useWorkoutStore = create<WorkoutState>()(
         const habit = core.habits.find((item) => item.id === habitId && item.sourceModule === 'modulo_treino');
         const template = get().templates.find((item) => item.id === habit?.sourceRefId);
         if (!habit || !template || get().currentAccountId !== resolveAccountId(core.currentAccountId)) throw new Error('Treino ou conta indisponível.');
-        if (habit.completions.some((item) => new Date(item.completionDate).toDateString() === new Date().toDateString())) throw new Error('Este treino já foi registrado hoje.');
+        if (habit.completions.some((item) => completionDay(item).toDateString() === new Date().toDateString())) throw new Error('Este treino já foi registrado hoje.');
         const previous = get().nativeCheckins[habitId];
         const draft: NativeWorkoutSession = previous && new Date(previous.startedAt).toDateString() === new Date().toDateString()
           ? structuredClone(previous) : { id: nativeId(), templateId: template.id, coreHabitId: habitId as UUIDv4,

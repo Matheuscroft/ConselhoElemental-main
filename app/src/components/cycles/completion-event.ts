@@ -1,3 +1,4 @@
+import { completionDay } from '@/lib/cycles/completion-day';
 import type { ElementId, Habit } from '@/types';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 export interface CycleCompletionEvent { id: string; name: string; points: number; xp: number; elementId?: ElementId }
@@ -13,7 +14,7 @@ export function cycleCompletionEvents(before: readonly Habit[], after: readonly 
       if (previous && habit.semanticType !== 'NOTE' && habit.semanticType !== 'text') {
         const oldIds = new Set(previous.completions.map(item => item.id));
         for (const item of habit.completions) {
-          const day = new Date(item.completionDate);
+          const day = completionDay(item);
           if (!oldIds.has(item.id) && !Number.isNaN(day.getTime()) && dailyDateKey(day) === key) {
             events.push({ id: item.id, name: habit.name, points: Number.isFinite(item.scoreEarned) ? item.scoreEarned : 0, xp: typeof item.xpAwarded === 'number' && Number.isFinite(item.xpAwarded) ? Math.max(0, item.xpAwarded) : 0, elementId: item.xpElementId });
           }
@@ -38,7 +39,7 @@ export function reconcileCompletionBurst(pending: readonly CycleCompletionEvent[
   const key = dailyDateKey(date);
   const visit = (items: readonly Habit[]) => items.forEach(habit => {
     habit.completions.forEach(receipt => {
-      const day = new Date(receipt.completionDate);
+      const day = completionDay(receipt);
       if (!Number.isNaN(day.getTime()) && dailyDateKey(day) === key) valid.add(receipt.id);
     });
     visit(habit.childHabits);

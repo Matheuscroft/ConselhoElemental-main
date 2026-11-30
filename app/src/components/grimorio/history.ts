@@ -1,3 +1,4 @@
+import { completionDay } from '@/lib/cycles/completion-day';
 import type { Action, ElementId, ExecutionLog, Habit, Task } from '@/types';
 
 export type HistoryKind = 'ritual' | 'ciclo' | 'treino' | 'atividade';
@@ -90,7 +91,7 @@ export function buildGrimoireHistory({ actions, tasks, habits, logs }: {
   }
   for (const habit of allHabits.values()) {
     for (const completion of habit.completions ?? []) {
-      const date = dateOf(completion.completionDate);
+      const date = dateOf(completionDay(completion));
       if (loggedIds.has(completion.id) || (date && loggedCompletions.has(`${habit.id}:${dayKey(date)}`))) continue;
       entries.set(`habit:${habit.id}:${completion.id}`, {
         id: `habit:${habit.id}:${completion.id}`, title: habit.name || habit.title, kind: kindOf(habit), date,

@@ -1,3 +1,4 @@
+import { completionDay } from '@/lib/cycles/completion-day';
 import { recurrenceMatchesDate, operationalDate } from './recurrence';
 import { EFFORT_MULTIPLIERS } from '@/constants';
 import type { Commitment, CycleSequence, Habit, Mission, Project, Quest, Task } from '@/types';
@@ -160,7 +161,7 @@ export const buildTemporalEvents = (snapshot: Pick<TemporalSnapshot, 'tasks' | '
 
   walkHabits(snapshot.habits, (habit) => {
     habit.completions.forEach((completion) => {
-      const occurredAt = toValidDate(completion.completionDate);
+      const occurredAt = toValidDate(completionDay(completion));
       const dayStamp = toDayStamp(occurredAt);
       if (!occurredAt || dayStamp == null) return;
 

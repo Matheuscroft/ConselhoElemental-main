@@ -1,3 +1,4 @@
+import { completionDay } from '@/lib/cycles/completion-day';
 import type { Habit } from '@/types';
 import { addDays, toDayStamp, toValidDate } from './date';
 import { habitMatchesDate } from './habit-schedule';
@@ -23,12 +24,12 @@ export function findHabitScheduleRoot(habits: readonly Habit[], id: string): Hab
  * Rotations/annual schedules retain calendar-day behavior until their history exists.
  */
 export function calculateHabitStreak(
-  completions: readonly { completionDate: Date | string }[],
+  completions: readonly { completionDate: Date | string; dateKey?: string | null }[],
   schedule: Habit,
   rotates = false,
 ) {
   const rule = habitStreakRule(schedule, rotates);
-  const validDates = completions.map(item => toValidDate(item.completionDate)).filter((date): date is Date => date !== null);
+  const validDates = completions.map(item => toValidDate(completionDay(item))).filter((date): date is Date => date !== null);
   const lastCompletedAt = validDates.length ? new Date(validDates.reduce((latest, date) => Math.max(latest, date.getTime()), -Infinity)) : null;
   const isScheduled = (date: Date) => rule !== 'scheduled' || habitMatchesDate(schedule, date);
   const dates = [...new Set(validDates.filter(isScheduled).map(date => toDayStamp(date)!))].sort((a, b) => a - b);
