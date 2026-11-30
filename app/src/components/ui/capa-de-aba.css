@@ -190,6 +190,7 @@
   overflow: clip; clip-path: inset(50%); white-space: nowrap; border: 0;
 }
 .capa-quadro {
+  position: relative;
   grid-area: quadro;
   inline-size: 100%; aspect-ratio: 1;
   border-radius: 20px; overflow: clip;
