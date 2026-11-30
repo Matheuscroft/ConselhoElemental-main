@@ -43,6 +43,22 @@
   --luz-foco: 30% 20%;
   --mat-latao-grad: linear-gradient(var(--luz-angulo), #f0dca8 0%, var(--mat-latao) 38%, #9c7f45 72%, #6e5730 100%);
   --mat-latao-bisel: inset 1px 1px 0 rgb(255 240 200 / .55), inset -1px -1px 0 rgb(40 28 10 / .6);
+  /* Botoes (receita unica em elemental-profundidade.css, secao "Botoes"). */
+  --botao-altura: 48px;
+  --botao-altura-compacto: 44px;
+  --botao-raio: 13px;
+  --botao-gap: 8px;
+  --botao-icone: 20px;
+  --botao-pad: 18px;
+  --botao-fonte: var(--ds-font-heading);
+  --botao-peso: 600;
+  --botao-tracking: .04em;
+  --botao-tinta: #1c1409; /* tinta escura sobre o latao: >= 7:1 */
+  --botao-latao: linear-gradient(var(--luz-angulo), #f3e2b4 0%, #e0c586 42%, #c9a55e 100%);
+  --botao-latao-claro: linear-gradient(var(--luz-angulo), #f8ecc8 0%, #ead198 42%, #d3b068 100%);
+  --botao-bisel: inset 0 1px 0 rgb(255 248 224 / .75), inset 0 -1px 0 rgb(60 40 10 / .55);
+  --botao-labio: #6e5730;
+  --botao-foco: #f6e7bd;
   --mat-pedra-bisel: inset 0 1px 0 rgb(255 255 255 / .06), inset 0 -2px 4px rgb(0 0 0 / .35);
   --mat-pergaminho: #e9dfc6;
   --mat-tinta-papel: #2a2118;
