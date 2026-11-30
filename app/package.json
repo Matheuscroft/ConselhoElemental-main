@@ -17,7 +17,8 @@
     "astro:audit": "node scripts/project-audit.mjs",
     "verify:release": "node scripts/verify-release.mjs",
     "publish:main": "node scripts/publish-main.mjs",
-    "build:release": "node scripts/build-release.mjs"
+    "build:release": "node scripts/build-release.mjs",
+    "teste:offline": "node scripts/teste-offline.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

@@ -1,3 +1,7 @@
+## Testar no PC: `npm run teste:offline` (30/11/2026)
+
+Matheus usa o servidor de desenvolvimento (`localhost:5173`, VS Code) como aparelho de teste no notebook. Esse servidor serve o código da pasta direto (sem aviso "Atualizar") e não tem service worker. `npm run teste:offline` (`scripts/teste-offline.mjs`) compila com as mesmas flags públicas da Vercel e serve em `localhost:4173` com modo offline; Ctrl+C desliga o servidor (equivale a ficar sem internet). Para a conta, 5173, 4173 e o link da Vercel são três aparelhos diferentes, com dados locais separados.
+
 ## Aviso "Atualizar" a cada deploy + caso dos dois ciclos de Ar (30/11/2026)
 
 Relato de Matheus: dois ciclos de Ar concluídos hoje aparecem concluídos no celular e só um no notebook. Reproduzido em teste de dois aparelhos (`account-live-sync.test.mjs`, "cycles completed on the phone…"): a mesclagem junta as duas conclusões nas três variações (só o celular conclui; o notebook conclui um antes; o notebook renomeia um no meio), então a mesclagem não é a causa provável. Causa mais provável: o notebook seguia com o código anterior aberto. O aviso "Atualizar" só aparecia quando o número da versão subia, e os deploys `0812a61`, `e6f74fa` e `2bbd845` mantiveram 0.1.145; uma aba ou app aberto antes seguia sem a sincronização automática até recarregar. Não confirmado no aparelho de Matheus.
