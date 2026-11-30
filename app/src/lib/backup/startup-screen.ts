@@ -20,12 +20,19 @@ const messages: Record<StartupBlock, { title: string; detail: string }> = {
   },
 };
 
+function reopenScene(doc: Document): boolean {
+  try { return (doc.defaultView as unknown as { __reabrirAbertura?: () => boolean } | null)?.__reabrirAbertura?.() === true; }
+  catch { return false; }
+}
+
 /** Small native-DOM screen: importing it cannot initialize React stores or auth. */
 export function showProgressStartup(root: HTMLElement, reason?: StartupBlock): void {
   // The opening scene (index.html, public/splash/abertura.css) sits above the app and is already the
   // loading screen: nothing to draw. Only a block or a failure puts a panel in the root (the scene lifts).
   const doc = root.ownerDocument;
   if (!reason && doc.getElementById?.('abertura')) return;
+  // Already gone (e.g. right after sign-in): bring the same scene back instead of a second, plainer loading screen.
+  if (!reason && reopenScene(doc)) { root.replaceChildren(); return; }
   const panel = doc.createElement('main');
   panel.className = 'progress-startup';
   panel.setAttribute('aria-labelledby', 'progress-startup-title');

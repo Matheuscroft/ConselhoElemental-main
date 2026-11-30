@@ -204,3 +204,14 @@ test('first sign-in of a device with its own progress unites it with the account
  await assert.rejects(f.api.uniteAccountProgress(ctx,{userId:f.uid},f.transport()),/metade/);
  mobile.stop();pc.stop();
 });
+
+test('deleting the account stops the sync for good; while it runs no save starts; a failure leaves the sync running',async()=>{
+ const f=await setup();const rpc=f.options.session.client.rpc.bind(f.options.session.client);let answer=null,release;
+ f.options.session.client.rpc=(name,args)=>name==='account_delete_self'?new Promise(r=>{release=()=>r(answer);}):rpc(name,args);
+ const live=f.live();f.local.core.getState().addDraft('Editado antes de excluir','');
+ answer={data:null,error:{message:'synthetic failure'}};const failing=live.deleteAccount();await new Promise(r=>setImmediate(r));
+ await live.flush();assert.equal(commits(f),0,'no save while deleting');release();await assert.rejects(failing,/Nada foi excluído/);
+ await live.flush();assert.equal(live.getSnapshot().status,'saved');assert.equal(commits(f),1,'the sync continues after a failure');
+ answer={data:{deleted:true},error:null};const ok=live.deleteAccount();await new Promise(r=>setImmediate(r));release();await ok;
+ assert.equal(live.getSnapshot().status,'stopped');f.local.core.getState().addDraft('Depois de excluir','');await live.flush();assert.equal(commits(f),1);
+});

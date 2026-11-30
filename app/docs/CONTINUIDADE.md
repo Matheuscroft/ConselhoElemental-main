@@ -1,3 +1,11 @@
+## Uma tela de carregamento e "Excluir minha conta" (30/11/2026)
+
+Aceite de Matheus no deploy `721348c`: Google e e-mail com senha caem na mesma conta.
+
+- **Carregamento**: depois do login apareciam duas telas simples ("Abrindo seu Santuário" do `startup-screen.ts` e o texto "Preparando Santuário…" da rota), porque a cena de abertura (barra com %) já tinha saído quando a tela de conta apareceu. Agora `index.html` guarda uma cópia limpa da cena e expõe `__reabrirAbertura()`; `showProgressStartup` sem motivo traz a cena de volta (a partir de 40%) em vez do painel. A cena só sai quando o root mostra conteúdo real: os `fallback` "Preparando…" de `App.tsx` têm `data-abertura-espera`; limite de 30 s. Provado no navegador (cena volta, fica durante o "Preparando", sai com o conteúdo).
+- **Excluir conta** (decisão de Matheus: apaga tudo): migration `supabase/migrations/20261130180000_account_delete_self.sql` com `public.account_delete_self(id, frase)`: só o próprio id, frase exata `EXCLUIR MINHA CONTA`, mesma trava por conta da sincronização; apaga `account_state` primeiro (a trava `guard_legacy_write` recusa apagar as tabelas antigas enquanto existe arquivo sincronizado), depois `legacy_adoptions` (sem FK) e `auth.users`, que apaga em cascata recibos, tabelas antigas e Google Agenda. No app: "Excluir minha conta" no cartão "Minha conta" (abrir, marcar a caixa, "Excluir para sempre"); a sincronização para de salvar enquanto exclui (`deleteAccount` em `account-live-sync.ts`); depois limpa este aparelho (localStorage, sessionStorage, IndexedDB das fotos) e volta para o início. Outros aparelhos: a sincronização falha e pede para entrar de novo; os dados locais deles só somem se a pessoa excluir/limpar lá. Página de privacidade atualizada.
+- Banco lido pela integração Supabase (só leitura): todas as tabelas de usuário têm `on delete cascade`, exceto `legacy_adoptions`; nenhum arquivo no Storage. **Migrations do repositório não registradas no banco**: 145, `legacy_account_adoption` (mas `legacy_adoptions` existe, então foi aplicada por fora) e `progress_operation_stream`. Conferir no item 7.
+
 ## Sem botões de sincronização; o primeiro login junta tudo (30/11/2026)
 
 Aceite de Matheus no deploy `109acd8`: offline, aviso "Atualizar" e dia das conclusões funcionaram. Item 3 de `docs/plans/PENDENCIAS-ORDENADAS.md`.

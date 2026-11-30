@@ -25,10 +25,17 @@ Ordem de execução:
 4. [ ] **Segunda aba** acompanha a primeira em vez de mostrar "ocupado".
 5. [ ] **Regras de mesclagem por domínio**: conclusões guardam o **dia do calendário** (`dateKey`), e não só o instante da meia-noite local — *feito em 30/11 (`src/lib/cycles/completion-day.ts`, `109acd8`), aceito por Matheus; conclusões antigas continuam lidas pelo instante*. Caso real de 30/11: o celular (UTC+1) concluiu "Ler livro" para 30/11, gravou `2026-11-29T23:00Z`, e o notebook (Brasília) mostrava a conclusão em 29/11. São 44 pontos de leitura do dia; mexe em sequência e XP do dia, então precisa de aprovação. Também: data do servidor no lugar do relógio do aparelho; uma conclusão por hábito por dia (após o ok do Fábio); recalcular derivados (sequência, progresso, nível) depois de mesclar; primeira mesclagem sem base usa o maior XP, e não a soma.
 6. [ ] **Base e arquivos no IndexedDB**, em vez do localStorage (cota do iPhone).
-7. [ ] **Migrations no Supabase** (depende da integração autorizada): histórico das últimas N revisões; trava contra esvaziar (por metadados); aviso em tempo real (Realtime) no lugar da leitura do arquivo inteiro a cada 60 s; `schemaVersion` no lugar da lista fixa de versões do app (cliente `critical-progress.ts` + validador).
+7. [ ] **Migrations no Supabase** (integração autorizada em 30/11; primeiro conferir as migrations 145, `legacy_account_adoption` e `progress_operation_stream`, que estão no repositório mas não registradas no banco): histórico das últimas N revisões; trava contra esvaziar (por metadados); aviso em tempo real (Realtime) no lugar da leitura do arquivo inteiro a cada 60 s; `schemaVersion` no lugar da lista fixa de versões do app (cliente `critical-progress.ts` + validador).
 8. [ ] **Criptografia total com código de recuperação**: chave gerada no aparelho; arquivo cifrado antes de sair dele; tela única de "guarde seu código" no primeiro aparelho e de "digite seu código" em aparelho novo; migração das contas atuais; o servidor passa a validar só o envelope.
 9. [ ] **Simplificar o protocolo legado** de vínculo/tentativa/resolução/diário de restauração (57 arquivos em `src/lib/backup`).
 10. [ ] **Tabelas por registro** (segunda etapa, junto com o bloco B): uma linha por registro com payload cifrado, `updated_at`/`deleted_at`, envio e leitura por cursor (o rascunho `account_operations` já existe).
+
+### Itens novos de 30/11 (encaixados por Matheus)
+
+- [x] **Uma tela de carregamento** do login até o Santuário (cena com a barra). — 30/11/2026.
+- [x] **Excluir minha conta**: apaga tudo, na conta e neste aparelho (decisão de Matheus). — 30/11/2026; migration `20261130180000_account_delete_self.sql` precisa ser aplicada antes do deploy do botão.
+- [ ] **Trocar de conta no mesmo aparelho**: hoje entrar com outra conta dá "Entre na conta vinculada a esta jornada".
+- [ ] **Outros aparelhos depois da exclusão**: hoje só param de sincronizar e pedem login; os dados locais continuam lá.
 
 ## B. Modelo de dados (detalhes em `MODELO-DE-DADOS-E-UNIFICACAO.md`)
 

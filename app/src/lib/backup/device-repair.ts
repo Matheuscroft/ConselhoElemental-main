@@ -56,3 +56,15 @@ export function clearThisDevice(local: StorageLike, session: StorageLike): void 
   session.clear();
   if (local.length !== 0 || session.length !== 0) throw new Error('device-not-cleared');
 }
+
+/** Deletes every IndexedDB database of this origin (photos of "Meus momentos" live there). Best effort. */
+export async function deleteLocalDatabases(factory: IDBFactory | undefined = globalThis.indexedDB): Promise<void> {
+  const withList = factory as (IDBFactory & { databases?: () => Promise<Array<{ name?: string }>> }) | undefined;
+  if (!withList || typeof withList.databases !== 'function') return;
+  const list = await withList.databases();
+  await Promise.all(list.map(({ name }) => new Promise<void>(done => {
+    if (!name) { done(); return; }
+    const request = withList.deleteDatabase(name);
+    request.onsuccess = request.onerror = request.onblocked = () => done();
+  })));
+}

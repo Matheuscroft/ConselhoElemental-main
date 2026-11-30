@@ -63,25 +63,41 @@
     <div id="root"></div>
 <script>
 (function(){
-  var el=document.getElementById('abertura'),root=document.getElementById('root');if(!el)return;
-  var pct=document.getElementById('ab-pct'),chamas=el.querySelectorAll('.chama'),selo=el.querySelector('.selo-chao');
-  var v=0,alvo=6,fim=false,saiu=false;
+  var root=document.getElementById('root'),primeira=document.getElementById('abertura');if(!primeira)return;
+  // A pristine copy: after a sign-in the same scene comes back until the Santuário paints (one loading screen, not three).
+  var modelo=primeira.cloneNode(true),viva=null,alvo=6;
   window.__abertura=function(p){if(p>alvo)alvo=p>100?100:p;};
-  function sair(){if(saiu)return;saiu=true;el.setAttribute('data-saindo','');setTimeout(function(){clearInterval(id);if(el.parentNode)el.parentNode.removeChild(el);},700);}
-  function passo(){
-    if(fim){v+=(100-v)*.6+3;}
-    else if(v<alvo){v+=(alvo-v)*.16+.3;}
-    else if(v<Math.min(alvo+7,95)){v+=.06;}
-    if(v>=100){v=100;}
-    var r=Math.round(v);
-    pct.textContent=r+'%';
-    el.style.setProperty('--p',v.toFixed(1));
-    for(var i=0;i<chamas.length;i++){if(!chamas[i].hasAttribute('data-on')&&v>=(i+1)*100/(chamas.length+1))chamas[i].setAttribute('data-on','');}
-    if(v>=24)selo.setAttribute('data-on','');
-    if(fim&&v>=100)sair();
+  // Ends only when the root shows real content: a route still waiting for its code is marked data-abertura-espera.
+  function pronto(){return !!root.firstElementChild&&!root.querySelector('[data-abertura-espera]');}
+  function iniciar(el,desde){
+    var pct=el.querySelector('.abertura__pct'),chamas=el.querySelectorAll('.chama'),selo=el.querySelector('.selo-chao');
+    var v=0,fim=false,saiu=false,id,limite,obs;alvo=desde;viva=el;
+    function sair(){if(saiu)return;saiu=true;if(viva===el)viva=null;el.setAttribute('data-saindo','');setTimeout(function(){clearInterval(id);if(el.parentNode)el.parentNode.removeChild(el);},700);}
+    function terminar(){if(fim)return;fim=true;alvo=100;if(obs)obs.disconnect();clearTimeout(limite);}
+    function passo(){
+      if(fim){v+=(100-v)*.6+3;}
+      else if(v<alvo){v+=(alvo-v)*.16+.3;}
+      else if(v<Math.min(alvo+7,95)){v+=.06;}
+      if(v>=100){v=100;}
+      var r=Math.round(v);
+      pct.textContent=r+'%';
+      el.style.setProperty('--p',v.toFixed(1));
+      for(var i=0;i<chamas.length;i++){if(!chamas[i].hasAttribute('data-on')&&v>=(i+1)*100/(chamas.length+1))chamas[i].setAttribute('data-on','');}
+      if(v>=24)selo.setAttribute('data-on','');
+      if(fim&&v>=100)sair();
+    }
+    id=setInterval(passo,60);
+    obs=new MutationObserver(function(){if(pronto())terminar();});
+    obs.observe(root,{childList:true,subtree:true});
+    // Never stuck: whatever happens, the scene lifts after 30 s.
+    limite=setTimeout(terminar,30000);
   }
-  var id=setInterval(passo,60);
-  new MutationObserver(function(){if(root.firstChild){fim=true;alvo=100;}}).observe(root,{childList:true});
+  /** Brings the scene back (empty root, right after sign-in; the account part is done, so it resumes at 40%). */
+  window.__reabrirAbertura=function(){
+    if(viva)return true;
+    var el=modelo.cloneNode(true);root.parentNode.insertBefore(el,root);iniciar(el,40);return true;
+  };
+  iniciar(primeira,alvo);
 })();
 </script>
     <script type="module" src="/src/main.tsx"></script>

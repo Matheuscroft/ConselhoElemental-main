@@ -1,0 +1,19 @@
+.account-delete-open {
+  display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; margin-top: .5rem; padding: .2rem .4rem;
+  border: 0; background: transparent; color: #e0a08a; font: 400 .85rem/1.3 Inter, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px;
+}
+.account-delete {
+  margin-top: .75rem; padding: .9rem 1rem; border: 1px solid rgba(224, 135, 95, .45); border-radius: .85rem; background: rgba(224, 135, 95, .07);
+  color: #eceae3; font: 400 .9rem/1.5 Inter, system-ui, sans-serif;
+}
+.account-delete h3 { margin: 0 0 .4rem; font: 500 1rem/1.3 Cinzel, Georgia, serif; color: #e0a08a; }
+.account-delete p { margin: 0 0 .5rem; }
+.account-delete-consent { display: flex; gap: .6rem; align-items: flex-start; margin: .6rem 0; }
+.account-delete-consent input { inline-size: 22px; block-size: 22px; flex: none; margin-top: 1px; }
+.account-delete-error { color: #f0b39c; }
+.account-delete-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.account-delete-actions button { min-height: 44px; padding: .5rem 1rem; border-radius: .7rem; font: 600 .9rem/1.2 Inter, system-ui, sans-serif; }
+.account-delete-confirm { border: 0; background: #c9643f; color: #fff; }
+.account-delete-confirm:disabled { opacity: .45; }
+.account-delete-cancel { border: 1px solid rgba(236, 234, 227, .35); background: transparent; color: #eceae3; }
+.account-delete :is(button, input):focus-visible, .account-delete-open:focus-visible { outline: 2px solid #eceae3; outline-offset: 3px; }

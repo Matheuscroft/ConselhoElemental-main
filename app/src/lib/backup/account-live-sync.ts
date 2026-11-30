@@ -10,6 +10,7 @@ import { RESTORE_JOURNAL_KEY, type RestoreStorage } from './restore-journal';
 import { LOCAL_PROGRESS_MODE_KEY, localProgressMode, validateLocalProgressMode } from './progress-mode';
 import { mergeProgressSnapshots, sameProgressContent } from './account-merge';
 import { hasSyncBase, loadSyncBase, saveSyncBase } from './account-sync-base';
+import { deleteAccountOnServer } from './account-delete';
 
 export interface LiveAccountSession {
   client: AccountRpcClient;
@@ -279,8 +280,29 @@ export function createLiveAccountSync(options: Options) {
       set('blocked', error instanceof Error ? error.message : 'A sincronização foi pausada para proteger as versões.');
     }
   }
+  let deleting = false;
+  /**
+   * Deletes the account on the server and stops for good. No save starts while it
+   * runs; one already in flight is discarded (and, after the deletion, could not
+   * land: the account no longer exists). On failure the sync simply continues.
+   */
+  async function deleteAccount(): Promise<void> {
+    if (!active) throw new Error('Entre de novo na conta para excluí-la.');
+    deleting = true;
+    try {
+      const token = ++generation; cancelRetry?.(); cancelRetry = undefined;
+      const live = await connected(token);
+      await deleteAccountOnServer(live.client, userId);
+    } catch (error) {
+      deleting = false;
+      if (error instanceof SyncBlocked) throw new Error('Entre de novo na conta para excluí-la. Nada foi excluído.');
+      if (isTransientAccountError(error) || error instanceof TypeError) throw new Error('Sem conexão com a conta. Nada foi excluído; tente de novo com internet.');
+      throw error;
+    }
+    stop();
+  }
   function flush(): Promise<void> {
-    if (!active || view.status === 'blocked') return Promise.resolve();
+    if (!active || deleting || view.status === 'blocked') return Promise.resolve();
     if (job) return job;
     job = execute().finally(() => { job = null; }); return job;
   }
@@ -290,6 +312,7 @@ export function createLiveAccountSync(options: Options) {
     flush,
     invalidate() { if (!active) return; forgetAccess(); },
     forgetAccess,
+    deleteAccount,
     stop,
   };
 }

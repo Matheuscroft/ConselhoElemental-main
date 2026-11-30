@@ -1,4 +1,4 @@
-import { clearThisDevice, rawCopyFileName, rawLocalCopy } from './lib/backup/device-repair';
+import { clearThisDevice, deleteLocalDatabases, rawCopyFileName, rawLocalCopy } from './lib/backup/device-repair';
 
 /**
  * `/?progresso=reparar`: the page for a browser that cannot open the app because its saved
@@ -16,17 +16,6 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, css = 
   if (text !== undefined) node.textContent = text;
   if (css) node.style.cssText = css;
   return node;
-}
-
-async function deleteDatabases(): Promise<void> {
-  const factory = indexedDB as IDBFactory & { databases?: () => Promise<Array<{ name?: string }>> };
-  if (typeof factory.databases !== 'function') return;
-  const list = await factory.databases();
-  await Promise.all(list.map(({ name }) => new Promise<void>(done => {
-    if (!name) { done(); return; }
-    const request = factory.deleteDatabase(name);
-    request.onsuccess = request.onerror = request.onblocked = () => done();
-  })));
 }
 
 function downloadCopy(): void {
@@ -85,7 +74,7 @@ export function mountDeviceRepair(root: HTMLElement): void {
     void (async () => {
       try {
         clearThisDevice(window.localStorage, window.sessionStorage);
-        await deleteDatabases();
+        await deleteLocalDatabases();
         status.textContent = 'Pronto. Abrindo a entrada…';
         window.location.replace('/auth');
       } catch {

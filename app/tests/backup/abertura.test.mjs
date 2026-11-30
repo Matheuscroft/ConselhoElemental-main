@@ -39,6 +39,30 @@ test('the percentage follows the real stages and ends at 100 only when the app h
   const stages = [['src/main.tsx', 14], ['src/main.tsx', 22], ['src/mount-account-resume.ts', 32], ['src/mount-account-resume.ts', 62], ['src/mount-account-app.ts', 76], ['src/mount-account-app.ts', 92]];
   for (const [file, n] of stages) assert.match(readFileSync(file, 'utf8'), new RegExp(`etapa\\(${n}\\)`), `${file} reports ${n}`);
   assert.match(html, /MutationObserver/);
-  assert.match(html, /root\.firstChild\)\{fim=true/);
+  assert.match(html, /function pronto\(\)\{return !!root\.firstElementChild&&!root\.querySelector\('\[data-abertura-espera\]'\)/);
+  assert.match(html, /subtree:true/);
   assert.match(css, /\[data-saindo\]/);
+});
+
+test('after sign-in the same scene comes back instead of a plainer screen, and a block still replaces it', () => {
+  let reopened = 0, cleared = 0, panels = 0;
+  const doc = { getElementById: () => null, defaultView: { __reabrirAbertura: () => { reopened += 1; return true; } }, createElement: () => ({ append() {}, setAttribute() {}, addEventListener() {}, focus() {} }) };
+  const root = { ownerDocument: doc, replaceChildren: (...nodes) => { if (nodes.length) panels += 1; else cleared += 1; } };
+  showProgressStartup(root);
+  assert.deepEqual([reopened, cleared, panels], [1, 1, 0]);
+  showProgressStartup(root, 'busy');
+  assert.deepEqual([reopened, panels], [1, 1]);
+  // Without the scene script (or if it fails) the plain panel is still drawn.
+  const bare = { ownerDocument: { ...doc, defaultView: {} }, replaceChildren: (...nodes) => { if (nodes.length) panels += 1; } };
+  showProgressStartup(bare);
+  assert.equal(panels, 2);
+});
+
+test('the scene waits for real content: every route loading fallback is marked, and it can never stay forever', () => {
+  const app = readFileSync('src/App.tsx', 'utf8');
+  const fallbacks = app.match(/fallback=\{<p [^>]*>Preparando/g) ?? [];
+  assert.ok(fallbacks.length >= 6);
+  for (const fallback of fallbacks) assert.match(fallback, /data-abertura-espera/);
+  assert.match(html, /window\.__reabrirAbertura=function/);
+  assert.match(html, /setTimeout\(terminar,30000\)/);
 });

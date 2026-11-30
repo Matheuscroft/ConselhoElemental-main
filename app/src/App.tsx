@@ -108,16 +108,16 @@ function App() {
 
           {/* Rever a introdução. O primeiro acesso roda a cena por outro
               caminho; aqui ela leva de volta ao Santuário. */}
-          <Route path="/despertar" element={<Suspense fallback={<p className="p-8 text-white">Preparando o Despertar…</p>}><DespertarRota /></Suspense>} />
+          <Route path="/despertar" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando o Despertar…</p>}><DespertarRota /></Suspense>} />
 
           {/* Main Routes */}
           <Route element={<ProtectedRoute />}>
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/santuario/classico" element={<Navigate to="/santuario" replace />} />
-            <Route path="/santuario" element={<Suspense fallback={<p className="p-8 text-white">Preparando Santuário…</p>}><ElementalPreview /></Suspense>} />
-            <Route path="/santuario/elementos/:elementId" element={<Suspense fallback={<p className="p-8 text-white">Preparando elemento…</p>}><ElementalPreview /></Suspense>} />
-            <Route path="/previa-elemental" element={<Suspense fallback={<p className="p-8 text-white">Preparando Santuário…</p>}><ElementalPreview /></Suspense>} />
-            <Route path="/previa-elemental/elementos/:elementId" element={<Suspense fallback={<p className="p-8 text-white">Preparando Santuário…</p>}><ElementalPreview /></Suspense>} />
+            <Route path="/santuario" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando Santuário…</p>}><ElementalPreview /></Suspense>} />
+            <Route path="/santuario/elementos/:elementId" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando elemento…</p>}><ElementalPreview /></Suspense>} />
+            <Route path="/previa-elemental" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando Santuário…</p>}><ElementalPreview /></Suspense>} />
+            <Route path="/previa-elemental/elementos/:elementId" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando Santuário…</p>}><ElementalPreview /></Suspense>} />
             <Route path="/rituais" element={<Rituais />} />
             <Route path="/ciclos" element={<Ciclos />} />
             <Route path="/jornadas" element={<Jornadas />} />
@@ -145,7 +145,7 @@ function App() {
             <Route path="/treinos/semana" element={<Navigate to="/treinos?tab=health&view=week" replace />} />
             <Route path="/treinos/insights" element={<Navigate to="/treinos?tab=health&view=insights" replace />} />
             <Route path="/mapa" element={<Mapa />} />
-            <Route path="/laboratorio" element={<Suspense fallback={<p className="p-8 text-white">Preparando o Laboratório…</p>}><Laboratorio /></Suspense>} />
+            <Route path="/laboratorio" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando o Laboratório…</p>}><Laboratorio /></Suspense>} />
             <Route path="/treinos/corpo" element={<Navigate to="/treinos?tab=body" replace />} />
             <Route path="/treinos/ativo/:sessionId" element={<ActiveWorkout />} />
             <Route path="/treinos/resumo/:sessionId" element={<WorkoutSummary />} />
