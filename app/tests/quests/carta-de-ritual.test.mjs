@@ -174,3 +174,21 @@ test('Bonfire: rotulos trocam em 35% e 72% do hold, e o contorno da chama e esta
   const raios = a.split(',').map((p) => { const [x, y] = p.trim().split(' ').map((v) => parseFloat(v) - 50); return Math.hypot(x, y); });
   assert.ok(Math.max(...raios) <= 50 && Math.max(...raios) - Math.min(...raios) > 3, 'dentro da caixa e irregular');
 });
+
+test('dica de segurar: chave nomeada, some depois do primeiro selar e falha com graca', () => {
+  const { CHAVE_DICA_SELAR, dicaDeSelarJaVista, marcarDicaDeSelarVista } = selar;
+  assert.equal(CHAVE_DICA_SELAR, 'ce:dica-selar-vista');
+  const dados = new Map();
+  const armazem = { getItem: (k) => dados.get(k) ?? null, setItem: (k, v) => { dados.set(k, v); } };
+  assert.equal(dicaDeSelarJaVista(armazem), false);
+  marcarDicaDeSelarVista(armazem);
+  assert.equal(dados.get(CHAVE_DICA_SELAR), '1');
+  assert.equal(dicaDeSelarJaVista(armazem), true);
+  const quebrado = { getItem() { throw new Error('x'); }, setItem() { throw new Error('x'); } };
+  assert.equal(dicaDeSelarJaVista(quebrado), false);
+  assert.doesNotThrow(() => marcarDicaDeSelarVista(quebrado));
+  assert.equal(dicaDeSelarJaVista(null), false);
+  assert.doesNotThrow(() => marcarDicaDeSelarVista(null));
+  assert.match(carta(), /rc-selo-dica[^>]*>Segure para selar/);
+  assert.match(ler('src/components/rituals/carta-de-ritual.css'), /\.rc-selo-dica \{[^}]*pointer-events: none/);
+});

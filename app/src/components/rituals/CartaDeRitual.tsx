@@ -7,7 +7,7 @@ import { CycleSigil } from '@/components/cycles/CycleSigil';
 import { useMotionPreference } from '@/components/motion/useMotionPreference';
 import { beatUnless } from '@/lib/motion/motion';
 import { ativarSom, tocarPonto, tocarSelo } from '@/lib/audio';
-import { QUADRANTES_DO_SELO, TEMPO_DE_SELAR_MS, VIBRACAO_DO_SELO_MS, escalaDoSelo, estourarSelo, fracaoNoRecuo, progressoDeSelar, rotuloDoSelo, tremidaDoSelo } from './selar';
+import { QUADRANTES_DO_SELO, TEXTO_DA_DICA_DE_SELAR, dicaDeSelarJaVista, marcarDicaDeSelarVista, TEMPO_DE_SELAR_MS, VIBRACAO_DO_SELO_MS, escalaDoSelo, estourarSelo, fracaoNoRecuo, progressoDeSelar, rotuloDoSelo, tremidaDoSelo } from './selar';
 import './carta-de-ritual.css';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -95,6 +95,8 @@ interface SeloDeConclusaoProps {
   onDesfazer?: () => void;
   /** Frase do estouro ao completar (padrão: a de ritual). */
   mensagem?: string;
+  /** Sem o rótulo "Segure para selar" (o aro pulsante do convite continua). Usado em Ciclos. */
+  semRotuloDeDica?: boolean;
 }
 
 /**
@@ -102,7 +104,7 @@ interface SeloDeConclusaoProps {
  * (TEMPO_DE_SELAR_MS): um quadrante acende por fatia e o anel avança junto; soltar antes cancela.
  * Nunca é dourado cheio: o único botão dourado da tela é "Novo ritual".
  */
-export function SeloDeConclusao({ titulo, elemento, concluido, grande = false, progresso = null, onConcluir, onDesfazer, mensagem }: SeloDeConclusaoProps) {
+export function SeloDeConclusao({ titulo, elemento, concluido, grande = false, progresso = null, onConcluir, onDesfazer, mensagem, semRotuloDeDica = false }: SeloDeConclusaoProps) {
   const reduzido = useMotionPreference();
   const idDica = useId();
   const botao = useRef<HTMLButtonElement>(null);
@@ -119,6 +121,17 @@ export function SeloDeConclusao({ titulo, elemento, concluido, grande = false, p
   const [anuncio, setAnuncio] = useState('');
   const [rotulo, setRotulo] = useState('');
   const rotuloRef = useRef('');
+  const [dicaVista, setDicaVista] = useState(() => dicaDeSelarJaVista());
+  const [naTela, setNaTela] = useState(false);
+  // O aro só pulsa enquanto o selo está na tela.
+  useEffect(() => {
+    const el = botao.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const obs = new IntersectionObserver(([e]) => setNaTela(e.isIntersecting));
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  const mostrarDica = !concluido && !dicaVista;
 
   /** Escreve o estado visual direto no elemento: nada de React nem de transição CSS no meio do gesto. */
   const pintar = useCallback((fracao: number, escala: number, x: number, giro: number) => {
@@ -196,6 +209,8 @@ export function SeloDeConclusao({ titulo, elemento, concluido, grande = false, p
         tocarSelo();
         if (!reduzido && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') { try { navigator.vibrate(VIBRACAO_DO_SELO_MS); } catch { /* sem vibração */ } }
         setEstourou(true);
+        marcarDicaDeSelarVista();
+        setDicaVista(true);
         setSegurando(false);
         setAnuncio('Concluído.');
         inicio.current = null;
@@ -215,6 +230,7 @@ export function SeloDeConclusao({ titulo, elemento, concluido, grande = false, p
       data-tamanho={grande ? 'grande' : undefined}
       data-segurando={segurando ? '' : undefined}
       data-estouro={estourou && concluido ? '' : undefined}
+      data-dica={mostrarDica && naTela && !segurando ? '' : undefined}
       aria-pressed={concluido ? true : undefined}
       aria-label={concluido ? `Desfazer conclusão de ${titulo}` : `Segure para concluir ${titulo}`}
       aria-describedby={concluido ? undefined : idDica}
@@ -234,6 +250,7 @@ export function SeloDeConclusao({ titulo, elemento, concluido, grande = false, p
       <span className="rc-brasas" aria-hidden="true">
         {BRASAS.map((b) => <i key={b} style={{ '--b': b } as CSSProperties} />)}
       </span>
+      {mostrarDica && !semRotuloDeDica && !segurando && <span className="rc-selo-dica" aria-hidden="true">{TEXTO_DA_DICA_DE_SELAR}</span>}
       {segurando && !reduzido && rotulo && <span className="rc-selo-rotulo" aria-hidden="true">{rotulo}</span>}
       <svg viewBox="0 0 44 44" aria-hidden="true" focusable="false">
         <circle className="rc-anel" cx={CENTRO} cy={CENTRO} r="19.5" />

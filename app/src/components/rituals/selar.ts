@@ -9,6 +9,19 @@ export const QUADRANTES_DO_SELO = 4;
 /** Por quanto tempo a mensagem de conclusão fica na tela. */
 export const MENSAGEM_DE_SELO_MS = 1600;
 export const TEXTO_DE_SELO = 'Ritual selado.';
+/** Dica "Segure para selar": some para sempre depois do primeiro selar completo (só este aparelho). */
+export const CHAVE_DICA_SELAR = 'ce:dica-selar-vista';
+export const TEXTO_DA_DICA_DE_SELAR = 'Segure para selar';
+type ArmazemMinimo = Pick<Storage, 'getItem' | 'setItem'>;
+const armazemPadrao = (): ArmazemMinimo | null => { try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; } };
+/** A pessoa já selou uma vez? Sem armazenamento ou com erro, vale "não": a dica aparece, nada quebra. */
+export function dicaDeSelarJaVista(armazem: ArmazemMinimo | null = armazemPadrao()): boolean {
+  try { return armazem?.getItem(CHAVE_DICA_SELAR) === '1'; } catch { return false; }
+}
+/** Registra o primeiro selar completo. Falha em silêncio. */
+export function marcarDicaDeSelarVista(armazem: ArmazemMinimo | null = armazemPadrao()): void {
+  try { armazem?.setItem(CHAVE_DICA_SELAR, '1'); } catch { /* sem armazenamento */ }
+}
 const PARTICULAS = 14;
 /** Pontos do contorno irregular das camadas de chama. */
 const PONTOS_DO_CONTORNO = 28;

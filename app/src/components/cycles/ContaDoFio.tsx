@@ -41,7 +41,7 @@ export function FitaDaConta({ element, titulo, concluido, aberta, onAlternar, id
   const marcar = () => { comecouFeito.current = concluido; };
   return <div className="cyc-fita">
     <span className="cyc-selo-casca" onPointerDownCapture={marcar} onKeyDownCapture={marcar}>
-      <SeloDeConclusao titulo={titulo} elemento={element} concluido={concluido} mensagem="Ciclo selado." onConcluir={onConcluir} onDesfazer={() => { if (comecouFeito.current) onDesfazer(); }} />
+      <SeloDeConclusao titulo={titulo} elemento={element} concluido={concluido} mensagem="Ciclo selado." semRotuloDeDica onConcluir={onConcluir} onDesfazer={() => { if (comecouFeito.current) onDesfazer(); }} />
     </span>
     <button type="button" className="cyc-fita-corpo" aria-expanded={aberta} aria-controls={idDoCorpo} onClick={onAlternar}>
       <span className="cyc-fita-titulo">{titulo}</span>
