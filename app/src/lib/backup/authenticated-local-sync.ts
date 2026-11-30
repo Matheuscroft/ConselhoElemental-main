@@ -27,6 +27,7 @@ export function createAuthenticatedLocalSync(session: AuthenticatedAccountSessio
     invalidate:forgetAccess,
     forgetAccess,
     deleteAccount:()=>Promise.reject(new Error('Entre de novo na conta para excluí-la.')),
+    changePassword:()=>Promise.reject(new Error('Entre de novo na conta para trocar a senha.')),
     stop,
   } as LiveAccountSync;
 }

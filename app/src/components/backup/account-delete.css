@@ -17,3 +17,13 @@
 .account-delete-confirm:disabled { opacity: .45; }
 .account-delete-cancel { border: 1px solid rgba(236, 234, 227, .35); background: transparent; color: #eceae3; }
 .account-delete :is(button, input):focus-visible, .account-delete-open:focus-visible { outline: 2px solid #eceae3; outline-offset: 3px; }
+
+/* "Trocar senha" reuses the panel above with neutral colours. */
+.account-password-open { color: #d5b66f; }
+.account-password { border-color: rgba(213, 182, 111, .4); background: rgba(213, 182, 111, .06); display: grid; gap: .35rem; }
+.account-password h3 { color: #d5b66f; }
+.account-password input { min-height: 44px; padding: 0 .75rem; border: 1px solid rgba(236, 234, 227, .25); border-radius: .6rem; background: rgba(255, 255, 255, .04); color: #eceae3; font: 400 1rem/1.2 Inter, system-ui, sans-serif; }
+.account-password small { color: #adb8c8; }
+.account-password-confirm { border: 0; background: #d5b66f; color: #08090d; }
+.account-password-confirm:disabled { opacity: .45; }
+.account-password-done { margin: .35rem 0 0; color: #7fc8a0; font: 400 .85rem/1.4 Inter, system-ui, sans-serif; }

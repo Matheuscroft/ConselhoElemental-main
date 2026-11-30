@@ -11,6 +11,7 @@ import { LOCAL_PROGRESS_MODE_KEY, localProgressMode, validateLocalProgressMode }
 import { mergeProgressSnapshots, sameProgressContent } from './account-merge';
 import { hasSyncBase, loadSyncBase, saveSyncBase } from './account-sync-base';
 import { deleteAccountOnServer } from './account-delete';
+import { changeAccountPassword, type PasswordClient } from './account-password';
 
 export interface LiveAccountSession {
   client: AccountRpcClient;
@@ -301,6 +302,14 @@ export function createLiveAccountSync(options: Options) {
     }
     stop();
   }
+  /** Changes the account's password with the connected session (see account-password.ts). */
+  async function changePassword(password: string, nonce?: string): Promise<'changed' | 'code-sent'> {
+    if (!active) throw new Error('Entre de novo na conta para trocar a senha.');
+    let live: LiveAccountSession;
+    try { live = await connected(generation); }
+    catch { throw new Error('Sem conexão com a conta. A senha não mudou; tente de novo com internet.'); }
+    return changeAccountPassword(live.client as unknown as PasswordClient, userId, password, nonce);
+  }
   function flush(): Promise<void> {
     if (!active || deleting || view.status === 'blocked') return Promise.resolve();
     if (job) return job;
@@ -313,6 +322,7 @@ export function createLiveAccountSync(options: Options) {
     invalidate() { if (!active) return; forgetAccess(); },
     forgetAccess,
     deleteAccount,
+    changePassword,
     stop,
   };
 }

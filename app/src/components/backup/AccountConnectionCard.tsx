@@ -3,6 +3,7 @@ import { CloudCheck, CloudOff, CloudUpload, LogIn, UserRoundPlus } from 'lucide-
 import type { LiveAccountSync, AccountSyncView } from '@/lib/backup/account-live-sync';
 import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import { AccountDeleteSection } from './AccountDeleteSection';
+import { AccountPasswordSection } from './AccountPasswordSection';
 import './account-connection.css';
 
 const local: Readonly<AccountSyncView> = Object.freeze({ status: 'stopped', message: 'Progresso salvo somente neste aparelho.' });
@@ -37,6 +38,7 @@ export function AccountConnectionCard({ sync, profileName }: { sync: LiveAccount
         <p>Atividades, XP, conquistas e treinos são salvos juntos. Tudo é sincronizado sozinho entre seus aparelhos, inclusive o que você fizer sem internet.</p>
         {paused && <a className="account-connection-primary" href="/?progresso=conta"><LogIn size={18} aria-hidden="true" />Entrar de novo</a>}
         <button type="button" className="account-connection-link" disabled={leaving} onClick={() => void disconnect()}>{leaving ? 'Salvando e saindo…' : 'Sair da conta'}</button>
+        {!paused && <AccountPasswordSection sync={sync} />}
         {!paused && <AccountDeleteSection sync={sync} />}
       </> : <>
         <p>Guarde sua jornada e continue em qualquer aparelho.</p>
