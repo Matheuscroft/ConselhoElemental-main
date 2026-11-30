@@ -9,6 +9,7 @@ import { useMotionPreference } from '@/components/motion/useMotionPreference';
 import { beatUnless } from '@/lib/motion/motion';
 import { ativarSom, tocarPonto, tocarSelo } from '@/lib/audio';
 import { QUADRANTES_DO_SELO, TEXTO_DA_DICA_DE_SELAR, dicaDeSelarJaVista, marcarDicaDeSelarVista, TEMPO_DE_SELAR_MS, VIBRACAO_DO_SELO_MS, escalaDoSelo, estourarSelo, fracaoNoRecuo, progressoDeSelar, rotuloDoSelo, tremidaDoSelo } from './selar';
+import { PONTEIRO_FINO } from '@/lib/design/ponteiro';
 import './carta-de-ritual.css';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -82,9 +83,6 @@ const QUADRANTES = [0, 1, 2, 3].map((n) => {
 });
 
 const BRASAS = [0, 1, 2, 3, 4, 5, 6, 7];
-
-/** Arrastar o cartão pelo navegador só com mouse: no toque, segurar o selo disparava o arrasto do cartão. */
-const PONTEIRO_FINO = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 interface SeloDeConclusaoProps {
   titulo: string;

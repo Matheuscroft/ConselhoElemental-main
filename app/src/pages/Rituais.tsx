@@ -1,4 +1,5 @@
 import { toast } from 'sonner';
+import { PONTEIRO_FINO } from '@/lib/design/ponteiro';
 import { operationalDateKey, dateToInput } from '@/lib/temporal/recurrence';
 import { TaskCompletionFeedback } from '@/components/rewards/TaskCompletionFeedback';
 import { CartaDeRitual } from '@/components/rituals/CartaDeRitual';
@@ -725,7 +726,7 @@ export const Rituais: React.FC = () => {
                     onOpenEditItem={handleOpenEditItem}
                     onMoveUp={() => moveTaskUp(task.id)}
                     onMoveDown={() => moveTaskDown(task.id)}
-                    draggable={!task.isCompleted}
+                    draggable={!task.isCompleted && PONTEIRO_FINO}
                     isDragOver={dragOverTaskId === task.id}
                     onDragStart={() => handleTaskDragStart(task.id)}
                     onDragOver={() => handleTaskDragOver(task.id)}

@@ -1,4 +1,5 @@
 import { cycleDateNavigation, isCycleDateSelection } from '@/components/cycles/cycle-date-navigation';
+import { PONTEIRO_FINO } from '@/lib/design/ponteiro';
 import { useMotionPreference } from '@/components/motion/useMotionPreference';
 import { ReelMomentos } from '@/components/momentos/ReelMomentos';
 import { chaveDoDia } from '@/lib/momentos/momento';
@@ -1704,7 +1705,7 @@ export const Ciclos: React.FC = () => {
           return (
             <div key={child.id} className="cycle-subitem-node space-y-2" data-kind={childType} data-completed={childType !== 'text' && childCompleted}>
               <div
-                draggable
+                draggable={PONTEIRO_FINO}
                 onDragStart={() => {
                   if (parentHabitId) {
                     handleChildHabitDragStart(child.id, parentHabitId);
@@ -1982,7 +1983,7 @@ export const Ciclos: React.FC = () => {
                         data-luz
                         data-drag-over={dragOverMixedCard?.type === 'sequence' && dragOverMixedCard.id === item.sequence.id ? 'true' : undefined}
                         style={{ '--cycle-accent': 'var(--cyc-acento)' } as React.CSSProperties}
-                        draggable={canReorderVisibleCards && !sealedGroup}
+                        draggable={canReorderVisibleCards && !sealedGroup && PONTEIRO_FINO}
                         onDragStart={(event) => handleMixedCardDragStart(event as unknown as React.DragEvent<HTMLDivElement>, 'sequence', item.sequence.id)}
                         onDragOver={sealedGroup ? undefined : (event) => handleMixedCardDragOver(event as unknown as React.DragEvent<HTMLDivElement>, 'sequence', item.sequence.id)}
                         onDrop={() => canReorderVisibleCards && !sealedGroup && handleMixedCardDrop('sequence', item.sequence.id)}
@@ -2022,7 +2023,7 @@ export const Ciclos: React.FC = () => {
                       animate={cartao.animate}
                       exit={{ opacity: 0, scale: 0.95 }}
                       data-luz
-                      draggable={canReorderVisibleCards && !isFitnessSequence && !sealedGroup}
+                      draggable={canReorderVisibleCards && !isFitnessSequence && !sealedGroup && PONTEIRO_FINO}
                       onDragStart={(event) => handleMixedCardDragStart(event as unknown as React.DragEvent<HTMLDivElement>, 'sequence', item.sequence.id)}
                       onDragOver={sealedGroup ? undefined : (event) => handleMixedCardDragOver(event as unknown as React.DragEvent<HTMLDivElement>, 'sequence', item.sequence.id)}
                       onDrop={() => canReorderVisibleCards && !sealedGroup && handleMixedCardDrop('sequence', item.sequence.id)}
@@ -2264,7 +2265,7 @@ export const Ciclos: React.FC = () => {
                     animate={cartao.animate}
                     exit={{ opacity: 0, scale: 0.95 }}
                     data-luz
-                    draggable={canReorderVisibleCards && !completed && !sealedGroup && !habit.controlledBySequenceId}
+                    draggable={canReorderVisibleCards && !completed && !sealedGroup && !habit.controlledBySequenceId && PONTEIRO_FINO}
                     onDragStart={(event) => handleMixedCardDragStart(event as unknown as React.DragEvent<HTMLDivElement>, 'habit', habit.id)}
                     onDragOver={sealedGroup ? undefined : (event) => handleMixedCardDragOver(event as unknown as React.DragEvent<HTMLDivElement>, 'habit', habit.id)}
                     onDrop={() => canReorderVisibleCards && !sealedGroup && handleMixedCardDrop('habit', habit.id)}
@@ -3034,7 +3035,7 @@ export const Ciclos: React.FC = () => {
                   selectedSequenceMembers.map(({ membership, habit }) => (
                     <div
                       key={membership.id}
-                      draggable
+                      draggable={PONTEIRO_FINO}
                       onDragStart={() => handleSequenceMemberDragStart(membership.habitId)}
                       onDragOver={(event) => {
                         event.preventDefault();
