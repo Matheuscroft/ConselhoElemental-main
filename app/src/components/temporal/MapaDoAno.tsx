@@ -8,6 +8,8 @@ export interface MesDoMapa {
   readonly data: Date;
   readonly concluidos: number;
   readonly compromissos: number;
+  /** Concluídos em cada dia do mês, do dia 1 ao último. */
+  readonly dias?: readonly number[];
 }
 
 /**
@@ -21,6 +23,8 @@ export function MapaDoAno({ ano, meses, atual, returnTo, direcao }: {
 }) {
   const maximo = meses.reduce((mais, mes) => Math.max(mais, mes.concluidos), 0);
   const vazio = maximo === 0;
+  const maiorDia = meses.reduce((mais, mes) => Math.max(mais, ...(mes.dias ?? [0])), 0);
+  const nivel = (valor: number) => (valor <= 0 || maiorDia <= 0 ? 0 : Math.min(4, Math.max(1, Math.ceil((valor / maiorDia) * 4))));
   return <section className="temporal-mapa" aria-labelledby="temporal-mapa-titulo">
     <div className="temporal-section-heading"><h3 id="temporal-mapa-titulo">O mapa de {ano}</h3><span>{vazio ? 'Os meses acendem conforme você conclui' : 'Quanto mais claro, mais você concluiu'}</span></div>
     <div className="temporal-mapa-grade" key={ano} data-direcao={direcao} data-vazio={vazio}>
@@ -32,6 +36,9 @@ export function MapaDoAno({ ano, meses, atual, returnTo, direcao }: {
           aria-label={`${nome}: ${mes.concluidos} registros de conclusão, ${mes.compromissos} compromissos`}>
           <span>{nome.slice(0, 3)}</span>
           <strong>{mes.concluidos}</strong>
+          {mes.dias && <i className="temporal-mini" aria-hidden="true" style={{ '--desloca': (mes.data.getDay() + 6) % 7 } as CSSProperties}>
+            {mes.dias.map((valor, dia) => <b key={dia} data-nivel={nivel(valor)} />)}
+          </i>}
         </Link>;
       })}
     </div>

@@ -137,17 +137,19 @@
 
 /* ---------- Period controls: two round keys and a title that turns with the period ---------- */
 .temporal-period-controls > button {
-  border-radius: 50%;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border-radius: 12px;
   border-color: var(--ds-fio);
-  background: var(--ds-surface-raised);
-  box-shadow: var(--ds-rim);
+  background: transparent;
+  box-shadow: none;
   color: rgb(var(--el-gold));
   transition: scale var(--ds-duration-settle) var(--ds-ease-conjure), border-color var(--ds-duration-feedback) var(--ds-ease);
 }
 .temporal-period-controls > button:hover { border-color: rgb(var(--el-gold) / .5); }
 .temporal-period-controls > button:active { scale: .9; transition-duration: var(--ds-duration-press); }
 .temporal-period-controls > div { overflow: hidden; }
-.temporal-period-controls strong { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; line-height: var(--ds-leading-snug); }
+.temporal-period-controls strong { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; line-height: var(--ds-leading-snug); font-variant-caps: small-caps; letter-spacing: .04em; }
 .temporal-period-controls strong::first-letter { text-transform: uppercase; }
 .temporal-periodo { display: block; font-variant-numeric: tabular-nums; }
 
@@ -396,15 +398,15 @@
 }
 .temporal-month-days > button:active { scale: .92; transition-duration: var(--ds-duration-press); }
 .temporal-month-days strong { font-size: var(--ds-text-small); color: rgb(var(--el-text)); }
-.temporal-month-days > button[aria-current='date'] { border-color: rgb(var(--el-gold) / .6); }
-.temporal-month-days > button[aria-current='date'] strong { color: rgb(var(--el-gold)); }
+.temporal-month-days > button[aria-current='date'] { border-color: rgb(var(--el-gold)); background: linear-gradient(180deg, rgb(var(--el-gold) / .3), rgb(var(--el-gold) / .12)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%); }
+.temporal-month-days > button[aria-current='date'] strong { color: rgb(var(--el-gold)); font-weight: 700; }
 .temporal-month-days > button[aria-pressed='true'] {
   scale: 1.06;
   border-color: color-mix(in srgb, var(--semana-acento) 75%, transparent);
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--semana-acento) 26%, transparent), transparent 90%),
     rgb(var(--el-surface) / 85%);
-  box-shadow: 0 0 20px color-mix(in srgb, var(--semana-aura) 34%, transparent), inset 0 1px 0 rgb(255 255 255 / 16%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%);
 }
 .temporal-month-days > button[aria-pressed='true']:active { scale: 1; }
 
@@ -412,7 +414,7 @@
 .temporal-marcas { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3px; min-block-size: 6px; font-style: normal; }
 .temporal-marca-agenda, .temporal-marca-elemento { display: inline-block; flex: 0 0 auto; inline-size: 6px; block-size: 6px; border-radius: 50%; }
 .temporal-marca-agenda { box-sizing: border-box; border: 1.5px solid rgb(var(--el-gold)); }
-.temporal-marca-elemento { background: var(--marca, rgb(var(--el-gold))); box-shadow: 0 0 6px color-mix(in srgb, var(--marca, #d5b66f) 70%, transparent); }
+.temporal-marca-elemento { background: var(--marca, rgb(var(--el-gold))); }
 .temporal-marca-elemento[data-element='fogo'] { --marca: var(--element-fogo); }
 .temporal-marca-elemento[data-element='agua'] { --marca: var(--element-agua); }
 .temporal-marca-elemento[data-element='ar'] { --marca: var(--element-ar); }
@@ -441,7 +443,7 @@
 .temporal-ano-heroi .temporal-year-stats { padding: 16px 0 0; border-block: 0; border-top: 1px solid var(--ds-fio); gap: 16px 12px; }
 .temporal-stat > p:last-child { font-family: var(--ds-font-heading); font-size: var(--ds-text-title); font-variant-numeric: tabular-nums; color: rgb(var(--el-gold)); }
 
-.temporal-mapa-grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.temporal-mapa-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .temporal-mapa-mes {
   position: relative;
   isolation: isolate;
@@ -450,13 +452,11 @@
   justify-items: center;
   gap: 2px;
   min-height: 72px;
-  padding: 8px 2px;
-  border: 1px solid color-mix(in srgb, rgb(var(--el-gold)) calc(var(--calor, 0) * 60% + 8%), transparent);
+  padding: 10px 6px;
+  border: 1px solid color-mix(in srgb, rgb(var(--el-gold)) calc(var(--calor, 0) * 45% + 8%), transparent);
   border-radius: 12px;
-  background:
-    radial-gradient(circle at 50% 60%, rgb(var(--el-gold) / calc(var(--calor, 0) * .5)), transparent 80%),
-    var(--ds-surface-raised);
-  box-shadow: var(--ds-rim), 0 0 calc(var(--calor, 0) * 22px) rgb(var(--el-gold) / calc(var(--calor, 0) * .4));
+  background: var(--ds-surface-raised);
+  box-shadow: var(--ds-rim);
   color: rgb(var(--el-muted));
   text-align: center;
   transition: scale var(--ds-duration-settle) var(--ds-ease-conjure);
@@ -464,8 +464,17 @@
 .temporal-mapa-mes:active { scale: .94; transition-duration: var(--ds-duration-press); }
 .temporal-mapa-mes > span { font-size: var(--ds-text-micro); letter-spacing: .06em; text-transform: uppercase; }
 .temporal-mapa-mes > strong { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; font-variant-numeric: tabular-nums; color: rgb(var(--el-text)); }
-.temporal-mapa-mes[data-acesa='false'] > strong { color: rgb(var(--el-muted) / .7); }
-.temporal-mapa-mes[data-current='true'] { border-color: rgb(var(--el-gold)); outline: 1px solid rgb(var(--el-gold) / .35); outline-offset: 2px; }
+.temporal-mapa-mes[data-acesa='false'] > strong { color: rgb(var(--el-muted)); }
+.temporal-mapa-mes[data-current='true'] { border-color: rgb(var(--el-gold)); background: linear-gradient(180deg, rgb(var(--el-gold) / .2), rgb(var(--el-gold) / .06)), var(--ds-surface-raised); }
+.temporal-mapa-mes[data-current='true'] > span { color: rgb(var(--el-gold)); }
+/* The month in miniature: one square a day; its level is the day's share of the busiest day of the year. */
+.temporal-mini { display: grid; grid-template-columns: repeat(7, 9px); gap: 2px; margin-top: 6px; font-style: normal; }
+.temporal-mini > b { inline-size: 9px; block-size: 9px; border-radius: 2px; background: rgb(var(--el-muted) / .16); }
+.temporal-mini > b:first-child { grid-column-start: calc(var(--desloca, 0) + 1); }
+.temporal-mini > b[data-nivel='1'] { background: rgb(var(--el-gold) / .3); }
+.temporal-mini > b[data-nivel='2'] { background: rgb(var(--el-gold) / .52); }
+.temporal-mini > b[data-nivel='3'] { background: rgb(var(--el-gold) / .76); }
+.temporal-mini > b[data-nivel='4'] { background: rgb(var(--el-gold)); }
 
 .temporal-month-showcase { box-shadow: var(--ds-rim), 0 0 calc(var(--calor, 0) * 24px) rgb(var(--el-gold) / calc(var(--calor, 0) * .3)); border-radius: 16px; background: var(--ds-surface-raised); }
 .temporal-month-showcase .elemental-showcase-art { background: radial-gradient(circle, rgb(var(--el-gold) / calc(.12 + var(--calor, 0) * .5)), transparent 72%); border-radius: 50%; border: 0; }
@@ -533,8 +542,8 @@
 .temporal-cal-dia:active { scale: .94; transition-duration: var(--ds-duration-press); }
 .temporal-cal-dia > strong { font-size: var(--ds-text-small); font-weight: 500; }
 .temporal-cal-dia[data-fora='true'] { opacity: .45; }
-.temporal-cal-dia[aria-current='date'] { border-color: rgb(var(--el-gold) / .6); box-shadow: 0 0 18px color-mix(in srgb, var(--semana-aura) 26%, transparent); }
-.temporal-cal-dia[aria-current='date'] > strong { color: rgb(var(--el-gold)); }
+.temporal-cal-dia[aria-current='date'] { border-color: rgb(var(--el-gold)); background: linear-gradient(180deg, rgb(var(--el-gold) / .3), rgb(var(--el-gold) / .12)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%); }
+.temporal-cal-dia[aria-current='date'] > strong { color: rgb(var(--el-gold)); font-weight: 700; }
 .temporal-cal-dia[aria-pressed='true'] { border-color: color-mix(in srgb, var(--semana-acento) 75%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--semana-acento) 24%, transparent), transparent 90%), rgb(var(--el-surface) / 85%); }
 .temporal-cal-ceu { display: flex; justify-content: center; gap: 2px; font-size: var(--ds-text-small); line-height: 1.2; }
 
@@ -613,7 +622,7 @@
 }
 @media (max-width: 359px) {
   .temporal-navigation > a { font-size: var(--ds-text-micro); }
-  .temporal-mapa-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .temporal-mapa-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ---------- Less transparency: a pane that is nearly solid, so the blur has nothing left to show ---------- */

@@ -235,7 +235,7 @@ export const TemporalYearPage: React.FC = () => {
       </div>
 
       <MapaDoAno ano={year} direcao={direcao} returnTo={returnTo} atual={year === now.getFullYear() ? now.getMonth() : null}
-        meses={months.map(({ monthDate, metrics }) => ({ data: monthDate, concluidos: metrics.totals.totalCompleted, compromissos: metrics.totals.commitments }))} />
+        meses={months.map(({ monthDate, metrics }) => ({ data: monthDate, concluidos: metrics.totals.totalCompleted, compromissos: metrics.totals.commitments, dias: metrics.days.map((day) => day.totalCompleted) }))} />
 
       <section className="temporal-painel ds-pane">
         <h3 className="temporal-section-title">Tarefas anuais e aniversários</h3>
