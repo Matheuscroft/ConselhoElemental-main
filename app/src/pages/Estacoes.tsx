@@ -13,14 +13,15 @@ import { LinhaDoAno } from '@/components/cycles/ceu/LinhaDoAno';
 import { CartasDeEstacao } from '@/components/cycles/ceu/CartasDeEstacao';
 import '@/components/cycles/ceu/estacoes-pagina.css';
 
-/** Leva a página até a cena escolhida (a mesma conta do toque nas miniaturas do palco). */
+/** Leva a página ao palco e o palco à cena escolhida (a mesma ação do toque nas miniaturas). */
 function rolarAteCena(indice: number, reduzido: boolean) {
-  const trilho = document.querySelector<HTMLElement>('.esc-trilho');
-  const palco = document.querySelector<HTMLElement>('.esc-palco');
-  if (!trilho || !palco) return;
-  const topo = Number.parseFloat(getComputedStyle(palco).top) || 0;
-  const y = Math.max(0, window.scrollY + trilho.getBoundingClientRect().top - topo + indice * palco.offsetHeight);
-  window.scrollTo({ top: y, behavior: reduzido ? 'auto' : 'smooth' });
+  const rolo = document.querySelector<HTMLElement>('.esc-rolo');
+  const palco = document.querySelector<HTMLElement>('.est-palco');
+  if (!rolo || !palco) return;
+  const comportamento = reduzido ? 'auto' : 'smooth';
+  rolo.scrollTo({ top: indice * rolo.clientHeight, behavior: comportamento });
+  const topo = Number.parseFloat(getComputedStyle(palco).scrollMarginTop) || 0;
+  window.scrollTo({ top: Math.max(0, window.scrollY + palco.getBoundingClientRect().top - topo), behavior: comportamento });
 }
 
 export const Estacoes = () => {

@@ -5,7 +5,6 @@ import { AppLayout } from '@/components/layout';
 import './temporal-elemental.css';
 import './temporal-uau.css';
 import { CenaTemporal } from '@/components/temporal/CenaTemporal';
-import { PilulaTemporal } from '@/components/temporal/PilulaTemporal';
 import { CapaDeAba } from '@/components/ui/CapaDeAba';
 import type { CapaChave } from '@/lib/design/capas';
 import { AbasTemporais } from '@/components/temporal/AbasTemporais';
@@ -39,7 +38,7 @@ interface TemporalLayoutProps {
   className?: string;
   /** Capa de topo: vem antes de tudo e assume o título visual (o cabeçalho repetido some). */
   capa?: ReactNode;
-  /** 'pilula': sem cabeçalho genérico; só a navegação compacta sobre a cena (Estações). */
+  /** 'pilula': sem cabeçalho nenhum; a cena começa logo abaixo da barra do app (Estações). Mês, Ano e Lua ficam na folha Mais. */
   variant?: 'padrao' | 'pilula';
 }
 
@@ -56,7 +55,7 @@ export const TemporalLayout = ({ title, subtitle, children, actions, className =
   return <AppLayout title={title.startsWith('Temporal - ') ? 'Temporal' : title}>
   <CenaTemporal className={className}>
     {capaDaTela}
-    {variant === 'pilula' ? <header className="temporal-header temporal-header-pilula"><PilulaTemporal abas={TABS.map((tab) => ({ label: tab.label, to: temporalViewHref(tab.route, navigationDate, selectedDay) }))} ceu={SKY.map((tab) => ({ label: tab.label, to: tab.route }))} /></header> : <header className="temporal-header">
+    {variant === 'pilula' ? null : <header className="temporal-header">
       <Link className="temporal-back" to="/santuario"><ArrowLeft size={16} />Santuário</Link>
       {capaDaTela ? (actions && <div className="temporal-header-actions">{actions}</div>) : <div className="temporal-header-row"><div><p className="temporal-eyebrow">Seu tempo, sua jornada</p><h2>{title.replace('Temporal - ', '')}</h2><p>{subtitle}</p></div>{actions && <div className="temporal-header-actions">{actions}</div>}</div>}
       <AbasTemporais className="temporal-navigation" aria-label="Navegação temporal">{TABS.map((tab) => <NavLink key={tab.route} to={temporalViewHref(tab.route, navigationDate, selectedDay)} end>{tab.label}</NavLink>)}</AbasTemporais>
