@@ -9,6 +9,7 @@ import { useGrimoireAnchor } from '@/components/grimorio/useGrimoireAnchor';
 import { useSecaoAtiva } from '@/components/grimorio/useSecaoAtiva';
 import { DiarioDoAprendiz } from '@/components/diario/DiarioDoAprendiz';
 import { GrimoireHistory } from '@/components/grimorio/GrimoireHistory';
+import { GrimoireEvolution } from '@/components/grimorio/GrimoireEvolution';
 import { CenaGrimorio } from '@/components/grimorio/CenaGrimorio';
 import { useEntradaGrimorio } from '@/components/grimorio/useEntradaGrimorio';
 import { useChegadaGrimorio } from '@/components/grimorio/useChegadaGrimorio';
@@ -29,7 +30,7 @@ import './grimorio.css';
 import { hpDoDia } from '@/lib/recursos/vitalidade';
 
 const rota = APP_ROUTES.find(r => r.id === 'grimorio')!;
-const SECOES = [["grimoire-character", "Perfil", "Personagem", "corpo"], ["grimoire-diario", "Diário", "Diário do Aprendiz", "grimorio"], ["grimoire-elements", "Elementos", "Elementos", "estacoes"], ["grimoire-history", "Histórico", "Histórico", "historico"], ["grimoire-backup", "Cópia", "Cópia de segurança", "arquivo"]] as const;
+const SECOES = [["grimoire-character", "Perfil", "Personagem", "corpo"], ["grimoire-diario", "Diário", "Diário do Aprendiz", "grimorio"], ["grimoire-elements", "Elementos", "Elementos", "estacoes"], ["grimoire-evolution", "Evolução", "Evolução elemental", "tendencias"], ["grimoire-history", "Histórico", "Histórico", "historico"], ["grimoire-backup", "Cópia", "Cópia de segurança", "arquivo"]] as const;
 const format = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 
 export function Grimorio() {
@@ -142,6 +143,7 @@ function GrimorioContent() {
         {hasScores && <details className="ds-grupo grimoire-balance" onToggle={event => setBalanceOpen(event.currentTarget.open)}><summary><span>Ver equilíbrio dos elementos</span><ArcaneIcon name="chevron" size={16} /></summary><div role="img" aria-label={`Pontuação por elemento: ${elementScores.map(score => `${ELEMENTS[score.elementId].name}, ${format(score.score)} pontos`).join('; ')}`}>{balanceOpen && <ResponsiveContainer width="100%" height={250}><RadarChart data={radarData}><PolarGrid stroke="rgb(var(--el-gold) / .2)" /><PolarAngleAxis dataKey="element" tick={{ fill: 'rgb(var(--el-muted))', fontSize: 12 }} /><PolarRadiusAxis angle={90} domain={[0, 'auto']} tick={{ fill: 'rgb(var(--el-muted))', fontSize: 12 }} /><Radar name="Pontuação" dataKey="score" stroke="rgb(var(--el-gold))" fill="rgb(var(--el-gold))" fillOpacity={0.26} strokeWidth={2} isAnimationActive={!reduzido} animationDuration={DURATION.conjure} /></RadarChart></ResponsiveContainer>}</div></details>}
       </section>
 
+      <GrimoireEvolution now={now} />
       <GrimoireHistory entries={history} now={now} />
       <ProgressBackup />
     </CenaGrimorio>

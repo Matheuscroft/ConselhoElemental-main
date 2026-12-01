@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-const SECTIONS = new Set(['grimoire-character', 'grimoire-diario', 'grimoire-elements', 'grimoire-history', 'grimoire-backup']);
+const SECTIONS = new Set(['grimoire-character', 'grimoire-diario', 'grimoire-elements', 'grimoire-evolution', 'grimoire-history', 'grimoire-backup']);
 
 /** Runs after the global route reset and after this page's sections mount. */
 export function useGrimoireAnchor() {

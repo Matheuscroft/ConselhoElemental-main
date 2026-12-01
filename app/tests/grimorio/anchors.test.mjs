@@ -25,7 +25,7 @@ function fixture() {
 }
 
 test('history and other known deep links focus their section after the global route reset', () => {
-  for (const hash of ['#grimoire-history', '#grimoire-character', '#grimoire-elements', '#grimoire-backup', '#grimoire%2Dhistory']) {
+  for (const hash of ['#grimoire-history', '#grimoire-character', '#grimoire-elements', '#grimoire-evolution', '#grimoire-backup', '#grimoire%2Dhistory']) {
     const f = fixture(); f.render(hash);
     assert.deepEqual(f.calls, [], 'must wait for mounted sections');
     f.flush();

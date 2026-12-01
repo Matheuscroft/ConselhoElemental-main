@@ -1,0 +1,38 @@
+/* Evolução: XP per element over time. Same card as the history chart; the bars wear the chart steps of the element colours (palette.ts, GRAFICO). */
+.grimoire-evolution { display: grid; gap: var(--ds-ritmo-lista); margin-top: var(--ds-ritmo-secao); }
+.grimoire-evolution > .ds-nota { margin: 0; }
+.gr-evolucao {
+  position: relative; isolation: isolate; display: grid; gap: 10px; padding: 16px 16px 12px;
+  border: var(--ds-edge); border-radius: var(--ds-raio-runa);
+  background: radial-gradient(ellipse 70% 90% at 84% 0, color-mix(in srgb, var(--semana-aura) 12%, transparent), transparent 100%), var(--ds-surface-raised);
+}
+.gr-evolucao > .ds-nota { margin: 0; }
+.gr-evolucao-area { position: relative; touch-action: pan-y; cursor: crosshair; border-radius: var(--ds-raio-controle); }
+.gr-evolucao-area:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 4px; }
+.gr-evolucao-area > svg { display: block; width: 100%; height: auto; aspect-ratio: 320 / 150; overflow: visible; }
+.gr-evolucao-grade line { stroke: rgb(var(--el-muted) / .16); stroke-width: 1; }
+.gr-evolucao-grade text, .gr-evolucao-eixo { fill: rgb(var(--el-muted)); font-family: var(--ds-font-body); font-size: 9px; font-variant-numeric: tabular-nums; }
+.gr-evolucao-barra { transform-box: fill-box; transform-origin: 50% 100%; transition: opacity var(--ds-duration-feedback) var(--ds-ease), transform var(--ds-duration-conjure) var(--ds-ease-conjure); }
+.gr-evolucao-barra[data-apagada] { opacity: .35; }
+.grimoire-evolution[data-chegou="false"] .gr-evolucao-barra { transform: scaleY(0); }
+
+.gr-evolucao-legenda { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; margin: 0; padding: 0; list-style: none; }
+.gr-evolucao-legenda li { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.gr-evolucao-legenda i { flex: 0 0 10px; width: 10px; height: 10px; border-radius: 3px; }
+.gr-evolucao-legenda strong { margin-left: auto; font-weight: 500; font-variant-numeric: tabular-nums; color: rgb(var(--el-text)); }
+@media (min-width: 560px) { .gr-evolucao-legenda { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.gr-evolucao-origens { display: grid; gap: 8px; }
+.gr-evolucao-origens h3 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); color: rgb(var(--el-text)); }
+.grimoire-evolution .ds-grupo { margin-top: 0; }
+.gr-evolucao-tabela { width: 100%; border-collapse: collapse; font-size: var(--ds-text-micro); font-variant-numeric: tabular-nums; }
+.gr-evolucao-tabela :is(th, td) { padding: 8px 4px; text-align: right; border-bottom: 1px solid var(--ds-fio); }
+.gr-evolucao-tabela thead th { font-weight: 500; color: rgb(var(--el-muted)); }
+.gr-evolucao-tabela :is(thead th:first-child, tbody th) { text-align: left; font-weight: 400; color: rgb(var(--el-text)); }
+.gr-evolucao-tabela td { color: rgb(var(--el-text)); }
+.gr-evolucao-tabela td:last-child { font-weight: 500; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gr-evolucao-barra { transition: none; }
+  .grimoire-evolution[data-chegou="false"] .gr-evolucao-barra { transform: none; }
+}

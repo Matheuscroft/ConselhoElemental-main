@@ -27,7 +27,7 @@ function tituloDoDia(date: Date | null, now: Date) {
   return `${semana.charAt(0).toLocaleUpperCase('pt-BR')}${semana.slice(1)}, ${resto}`;
 }
 
-function Segmento<T extends string>({ rotulo, valor, opcoes, onChange }: { rotulo: string; valor: T; opcoes: ReadonlyArray<readonly [T, string]>; onChange: (valor: T) => void }) {
+export function Segmento<T extends string>({ rotulo, valor, opcoes, onChange }: { rotulo: string; valor: T; opcoes: ReadonlyArray<readonly [T, string]>; onChange: (valor: T) => void }) {
   return <div className="gr-segmento" role="radiogroup" aria-label={rotulo}>{opcoes.map(([id, nome]) => <button key={id} type="button" role="radio" aria-checked={valor === id} className="gr-segmento-item" onClick={() => onChange(id)}>{nome}</button>)}</div>;
 }
 

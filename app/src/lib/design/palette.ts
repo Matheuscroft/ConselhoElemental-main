@@ -41,3 +41,19 @@ export const AURA: Record<ElementoId, string> = {
   agua: '#5cc8f5',
   ar: '#c49cf5',
 };
+
+/**
+ * Filled marks in a chart (the Evolução tab). The accents are too light and
+ * água/ar too close to tell apart as areas, so these are the same four hues
+ * stepped for the dark surface and checked with the dataviz validator: lightness
+ * band, chroma floor, colour-blind and normal-vision separation between
+ * neighbours in `GRAFICO_ORDEM` (01/12/2026). Stack and list them in that order:
+ * água and ar never touch.
+ */
+export const GRAFICO: Record<ElementoId, string> = {
+  terra: '#4ea954',
+  agua: '#007bad',
+  fogo: '#d97230',
+  ar: '#835cbe',
+};
+export const GRAFICO_ORDEM: readonly ElementoId[] = ['terra', 'agua', 'fogo', 'ar'];

@@ -391,7 +391,7 @@
 .gr-abas {
   --aba-i: 0;
   position: sticky; z-index: 20; inset-block-start: calc(56px + env(safe-area-inset-top));
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
   width: 100%; margin: 0 0 var(--ds-ritmo-secao); padding: 4px;
   border-radius: var(--ds-raio-runa);
   background-color: rgb(var(--el-canvas) / 97%);
@@ -400,8 +400,9 @@
 .gr-abas[data-ativa="2"] { --aba-i: 2; }
 .gr-abas[data-ativa="3"] { --aba-i: 3; }
 .gr-abas[data-ativa="4"] { --aba-i: 4; }
+.gr-abas[data-ativa="5"] { --aba-i: 5; }
 .gr-abas-indicador {
-  position: absolute; z-index: 0; inset-block: 4px; inset-inline-start: 4px; width: calc((100% - 8px) / 5);
+  position: absolute; z-index: 0; inset-block: 4px; inset-inline-start: 4px; width: calc((100% - 8px) / 6);
   border: 1px solid color-mix(in srgb, var(--semana-acento) 45%, transparent);
   border-radius: var(--ds-raio-controle);
   background: linear-gradient(180deg, color-mix(in srgb, var(--semana-acento) 24%, transparent), color-mix(in srgb, var(--semana-acento) 10%, transparent));
@@ -421,7 +422,7 @@
 .gr-abas > a[aria-current] > svg { color: var(--semana-acento); transform: translateY(-1px) scale(1.08); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--semana-acento) 55%, transparent)); }
 .gr-abas > a:active { transform: scale(.96); transition-duration: var(--ds-duration-press); }
 .gr-abas > a:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: -2px; }
-/* A 390px ou menos, "Personagem" ganha folga lateral dentro do seu quinto da pílula. */
+/* A 390px ou menos, cada rótulo ganha folga lateral dentro do seu sexto da pílula. */
 @media (max-width: 400px) { .gr-abas > a { letter-spacing: -.045em; padding-inline: 1px; } }
 @media (hover: hover) { .gr-abas > a:hover { color: rgb(var(--el-text)); } }
 @media (min-width: 768px) { .gr-abas { inset-block-start: 0; } }
