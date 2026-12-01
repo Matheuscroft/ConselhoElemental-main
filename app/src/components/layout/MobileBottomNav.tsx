@@ -26,7 +26,7 @@ export const MobileBottomNav: React.FC = () => {
     <>
       <nav aria-label="Navegação principal" className="dock-nav" data-ativo={atual >= 0 ? 'true' : 'false'} style={{ '--dock-i': Math.max(atual, 0) } as React.CSSProperties}>
         <div className="dock-nav__trilha">
-          <span className="dock-nav__pilula" aria-hidden="true" />
+          <span className="dock-nav__marca" aria-hidden="true" />
           {ITEMS.map(({ label, path, active }) => {
             const selected = active(pathname);
             return (

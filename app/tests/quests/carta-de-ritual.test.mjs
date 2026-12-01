@@ -118,7 +118,7 @@ test('progressoDeSelar: um quadrante por fatia, completo no fim, entradas ruins 
   assert.equal(progressoDeSelar(1000, 4000).acesos, 1, 'o total pode mudar');
 });
 
-test('o hold e funcao exata do tempo: blocos continuos, ultimo bloco cheio so no fim, escala 1 a 1.06', () => {
+test('o hold e funcao exata do tempo: blocos continuos, ultimo bloco cheio so no fim, escala 1 a 1.16', () => {
   const { progressoDeSelar, blocosDoSelo, escalaDoSelo } = selar;
   for (const [ms, esperado] of [[0, 0], [375, 0.25], [750, 0.5], [1125, 0.75], [1350, 0.9], [1500, 1]]) {
     assert.equal(progressoDeSelar(ms).fracao, esperado, `progresso linear em ${ms} ms`);
@@ -129,7 +129,7 @@ test('o hold e funcao exata do tempo: blocos continuos, ultimo bloco cheio so no
   assert.ok(Math.abs(blocosDoSelo(0.9)[3] - 0.6) < 1e-9, 'o ultimo bloco enche entre 75% e 100%');
   assert.deepEqual(blocosDoSelo(1), [1, 1, 1, 1], 'o ultimo bloco fecha junto com o hold');
   assert.equal(escalaDoSelo(0), 1);
-  assert.ok(Math.abs(escalaDoSelo(1) - 1.06) < 1e-9);
+  assert.ok(Math.abs(escalaDoSelo(1) - 1.16) < 1e-9);
   assert.ok(escalaDoSelo(0.25) < escalaDoSelo(0.5) && escalaDoSelo(0.5) < escalaDoSelo(0.75), 'cresce sem recuar');
 });
 
@@ -142,7 +142,7 @@ test('tremida: so no ultimo segundo, pequena, crescente, e zero ao concluir', ()
   assert.ok(tremidaDoSelo(1490).intensidade > tremidaDoSelo(1000).intensidade);
   let maxX = 0; let maxG = 0;
   for (let t = 500; t < TEMPO_DE_SELAR_MS; t += 3) { const r = tremidaDoSelo(t); maxX = Math.max(maxX, Math.abs(r.x)); maxG = Math.max(maxG, Math.abs(r.giro)); }
-  assert.ok(maxX <= TREMIDA_MAX_PX && maxX > 0.5 * TREMIDA_MAX_PX, 'amplitude de 1 a 2 px');
+  assert.ok(maxX <= TREMIDA_MAX_PX && maxX > 0.5 * TREMIDA_MAX_PX, 'amplitude de 2 a 4 px');
   assert.ok(maxG <= TREMIDA_MAX_GRAUS);
 });
 

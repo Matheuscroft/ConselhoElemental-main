@@ -33,11 +33,11 @@ export const ROTULOS_DO_SELO: readonly { ate: number; texto: string }[] = [
 ];
 /** Último trecho do hold em que o selo treme, crescendo até o fim. */
 export const TREMIDA_FINAL_MS = 1000;
-/** Quanto o selo cresce, no máximo, ao chegar ao fim do hold (escala 1 vira 1.06). */
-export const CRESCIMENTO_DO_SELO = 0.06;
+/** Quanto o selo cresce, no máximo, ao chegar ao fim do hold (escala 1 vira 1.16). */
+export const CRESCIMENTO_DO_SELO = 0.16;
 /** Tremida: amplitude máxima em px e em graus, atingida no instante em que o hold fecha. */
-export const TREMIDA_MAX_PX = 1.5;
-export const TREMIDA_MAX_GRAUS = 1;
+export const TREMIDA_MAX_PX = 3.5;
+export const TREMIDA_MAX_GRAUS = 3;
 /** Soltar antes do fim: o selo recua em no máximo este tempo (proporcional ao que já tinha avançado). */
 export const RECUO_MAX_MS = 240;
 /** Vibração curta ao concluir, só onde existe navigator.vibrate. */
