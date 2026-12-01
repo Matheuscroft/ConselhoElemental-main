@@ -12,6 +12,7 @@ import { habitMatchesDate } from '@/lib/temporal/habit-schedule';
 import { calculateHabitStreak, findHabitScheduleRoot } from '@/lib/temporal/habit-streak';
 import { carryStepCompletions, deriveActions } from '@/lib/domain/derive-actions';
 import { refreshGoalCopies } from '@/lib/domain/goal-copies';
+import { daysToClose, dueOnDate } from '@/lib/domain/day-close';
 import { collectLedger, xpByElement, fireSparkOf, goalResonanceBasis, roundXp, RESONANCE, EXECUTION_SOURCES } from '@/lib/domain/ledger';
 import { getSequencePositionForDate } from '@/lib/temporal/sequence-position';
 // ============================================
@@ -408,6 +409,8 @@ interface AppState {
   recomputeUserProgress: () => void;
   /** Rebuilds what is derived: `actions`, the copies inside goals (item 11d) and XP from the ledger (item 12). */
   refreshDerived: () => void;
+  /** Closes the past days not yet closed, freezing what was due on each (Harmonia and milestones). */
+  closePastDays: (now?: Date) => number;
   
   // ========== ONBOARDING ==========
   onboarding: OnboardingState;
@@ -938,6 +941,21 @@ export const useAppStore = create<AppState>()(
       },
 
       refreshDerived: () => set((state) => ({ actions: state.actions })),
+
+      closePastDays: (now = new Date()) => {
+        const state = get();
+        const closes = state.user.dayCloses ?? [];
+        const days = daysToClose(closes, now);
+        if (!days.length) return 0;
+        const closedAt = now.toISOString();
+        const added = days.map(id => ({ id, due: dueOnDate(state, id), closedAt }));
+        set((current) => {
+          const known = new Set((current.user.dayCloses ?? []).map(close => close.id));
+          const fresh = added.filter(close => !known.has(close.id));
+          return fresh.length ? { user: { ...current.user, dayCloses: [...(current.user.dayCloses ?? []), ...fresh].sort((a, b) => a.id.localeCompare(b.id)) } } : {};
+        });
+        return added.length;
+      },
 
       recomputeUserProgress: () => {
         set((state) => {

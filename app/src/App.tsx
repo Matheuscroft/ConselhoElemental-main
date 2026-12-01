@@ -1,3 +1,4 @@
+import { DayCloser } from '@/components/progress/DayCloser';
 import { AppUpdateNotice } from '@/components/updates/AppUpdateNotice';
 import { ActiveTimerBar } from '@/components/elemental/ActiveTimerBar';
 import { FitnessRoot } from '@/pages/fitness/FitnessRoot';
@@ -92,6 +93,7 @@ function App() {
       <AplicarFocoInicial />
       <ActiveTimerBar />
       <AppUpdateNotice />
+      <DayCloser />
       <RestoredLocalNotice />
       <AnimatePresence mode="wait">
         <Routes>

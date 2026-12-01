@@ -421,6 +421,8 @@ export interface ExecutionLog {
 export interface User {
   /** Optional local alert metadata; retained by the existing full-progress archive. */
   reminderState?: import('@/lib/reminders/profile-reminders').ProfileReminders;
+  /** Each past day closed with what was due (Harmonia do dia and milestones are read from them). */
+  dayCloses?: import('@/lib/domain/day-close').DayClose[];
   /** Energia canônica; perfis anteriores iniciam em 100 ao primeiro despacho. */
   pranaLevel?: number;
   id: string;

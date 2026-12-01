@@ -9,7 +9,8 @@
  *   (a ciclo keeps its `completions`/`dailyEntries` lists empty, so their presence is kept).
  * - **`events`**: everything that was executed, in one list. Cycle completions, daily
  *   counter entries, the completion record of an encargo or step, execution logs of
- *   native workouts, journey/obra bonuses and the Clareza do Ar.
+ *   native workouts, journey/obra bonuses, the Clareza do Ar and each closed day (what was
+ *   due on it; the Harmonia and the milestones are read from these).
  * - **Nothing derived**: no `actions` (rebuilt from encargos and ciclos), no copies of
  *   encargos and ciclos inside journeys and obras (only their ids, in order; a copy whose
  *   original is gone stays whole), no XP balances (the sum of the events), and no stale
@@ -33,7 +34,7 @@ export const FORMAT2_SCHEMA_VERSION = 2;
 export const FORMAT2_CORE_LISTS = ['events', 'accounts', 'customAreas', 'tasks', 'habits', 'cycleSequences', 'sequenceMemberships', 'commitments', 'projects', 'quests', 'drafts'] as const;
 export const FORMAT2_CORE_OBJECTS = ['accountDataById', 'user', 'onboarding', 'customSubareas', 'linkedSubareasByAreaId'] as const;
 
-export type StoredEventKind = 'cycle_completion' | 'daily_entry' | 'task_completion' | 'execution' | 'goal_bonus' | 'clarity';
+export type StoredEventKind = 'cycle_completion' | 'daily_entry' | 'task_completion' | 'execution' | 'goal_bonus' | 'clarity' | 'day_close';
 export interface StoredEvent {
   /** `<kind>:<id of the record>`. */
   id: string;
@@ -138,7 +139,10 @@ function encodeProfile(profile: Data): Data {
   if (Object.hasOwn(profile, 'tasks')) out.tasks = encodedTasks;
   if (Object.hasOwn(profile, 'quests')) out.quests = quests;
   if (Object.hasOwn(profile, 'projects')) out.projects = projects;
-  if (record(profile.user)) out.user = without(profile.user, Object.values(XP_FIELDS));
+  if (record(profile.user)) {
+    for (const close of list(profile.user.dayCloses)) add('day_close', close.id, null, close);
+    out.user = without(profile.user, [...Object.values(XP_FIELDS), 'dayCloses']);
+  }
   out.events = events;
   return out;
 }
@@ -214,8 +218,12 @@ function decodeProfile(profile: Data, workout: Data | null): Data {
   if (Object.hasOwn(profile, 'projects')) out.projects = decodedProjects;
   out.actions = deriveActions((Array.isArray(decodedTasks) ? decodedTasks : []) as Task[], (Array.isArray(decodedHabits) ? decodedHabits : []) as Habit[]);
   if (record(profile.user)) {
+    // The closed days first: the Harmonia and the milestones are part of the XP.
+    const closes = list(profile.events).filter(event => event.kind === 'day_close' && record(event.data)).map(event => event.data as Data);
+    const user: Data = { ...profile.user, ...(closes.length ? { dayCloses: closes } : {}) };
+    out.user = user;
     const totals = xpByElement(collectLedger({ core: out, workout }));
-    out.user = { ...profile.user, ...Object.fromEntries(Object.entries(XP_FIELDS).map(([element, key]) => [key, totals[element as keyof typeof XP_FIELDS]])) };
+    out.user = { ...user, ...Object.fromEntries(Object.entries(XP_FIELDS).map(([element, key]) => [key, totals[element as keyof typeof XP_FIELDS]])) };
   }
   return out;
 }
@@ -258,6 +266,7 @@ function factCount(core: Data): number {
     const habits = (items: unknown) => list(items).forEach(item => { total += list(item.completions).length + list(item.dailyEntries).length; habits(item.childHabits); });
     const tasks = (items: unknown) => list(items).forEach(item => { if (item.isCompleted === true) total += 1; tasks(item.childItems); });
     habits(profile.habits); tasks(profile.tasks);
+    if (record(profile.user)) total += list(profile.user.dayCloses).length;
     return total;
   };
   let total = ofProfile(core);
