@@ -16,6 +16,8 @@ export function withTaskXpUpdate<T extends { tasks?: Task[]; user?: User; action
     const isNative = native || item.sourceModule === 'modulo_treino';
     const element = item.elementId ?? inheritedElement;
     let reward = item.completionXp;
+    // The completion date lives on the step itself (item 11d); `actions` is derived from here.
+    let completedAt = item.completedAt;
     if (!isNative && old) {
       if (item.isCompleted && !old.isCompleted) {
         const semantic = item.semanticType ?? 'VALUABLE';
@@ -26,6 +28,7 @@ export function withTaskXpUpdate<T extends { tasks?: Task[]; user?: User; action
         const amount = valuable && leaf && Object.hasOwn(keys, element) && typeof points === 'number' && Number.isFinite(points) ? Math.max(0, Math.round(points / 2)) : 0;
         reward = { amount, elementId: element, ruleset: 'ritual-leaf-xp-v1' };
         if (amount > 0) user[keys[element]] += amount;
+        completedAt = item.completedAt ?? new Date();
       } else if (!item.isCompleted && old.isCompleted) {
         // Historical completions lack a paid snapshot: never estimate their debit from today's settings.
         const paid = old.completionXp;
@@ -34,23 +37,12 @@ export function withTaskXpUpdate<T extends { tasks?: Task[]; user?: User; action
           user[key] = Math.max(0, user[key] - paid.amount);
         }
         reward = undefined;
+        completedAt = null;
       }
     }
-    return { ...item, completionXp: reward, childItems: walk(item.childItems ?? [], false, isNative, element) };
+    return { ...item, completionXp: reward, completedAt, childItems: walk(item.childItems ?? [], false, isNative, element) };
   });
   const tasks = walk(update.tasks);
-  // The canonical `actions` list is what the frame, the week's element and the reward notices read: keep each ritual's
-  // completion (and the XP it paid, with its element) mirrored there, so finishing a trail step shows up everywhere.
-  const baseActions = update.actions ?? state.actions;
-  if (!baseActions) return { ...update, tasks, user };
-  const done = new Map<string, Node>();
-  const collect = (items: Node[]) => items.forEach(item => { done.set(item.id, item); collect(item.childItems ?? []); });
-  collect(tasks);
-  const actions = baseActions.map(action => {
-    const item = done.get(action.id);
-    if (!item || action.sourceModule === 'modulo_treino') return action;
-    if (action.isCompleted === item.isCompleted && action.completionXp === item.completionXp && (!item.isCompleted || action.completedAt)) return action;
-    return { ...action, isCompleted: item.isCompleted, completedAt: item.completedAt ?? (item.isCompleted ? action.completedAt ?? new Date() : null), completedScore: item.completedScore ?? null, completionXp: item.completionXp };
-  });
-  return { ...update, tasks, user, actions };
+  // `actions` mirrors these completions on its own: the store derives it from `tasks` (item 11d).
+  return { ...update, tasks, user };
 }

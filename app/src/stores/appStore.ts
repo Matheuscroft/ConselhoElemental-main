@@ -10,6 +10,7 @@ import { applyCycleXpDelta } from '@/lib/cycles/reward-ledger';
 import { dailyDateKey, validateDailyTracking } from '@/lib/cycles/daily-tracking';
 import { habitMatchesDate } from '@/lib/temporal/habit-schedule';
 import { calculateHabitStreak, findHabitScheduleRoot } from '@/lib/temporal/habit-streak';
+import { carryStepCompletions, deriveActions } from '@/lib/domain/derive-actions';
 import { getSequencePositionForDate } from '@/lib/temporal/sequence-position';
 // ============================================
 // CONSELHO ELEMENTAL - STORE ZUSTAND
@@ -421,6 +422,8 @@ interface AppState {
   getMasteryProgress: () => { avatar: ReturnType<typeof LevelingCalculatorService.calculateAvatar>; terra: ReturnType<typeof LevelingCalculatorService.calculate>; fogo: ReturnType<typeof LevelingCalculatorService.calculate>; agua: ReturnType<typeof LevelingCalculatorService.calculate>; ar: ReturnType<typeof LevelingCalculatorService.calculate> };
   addScore: (amount: number) => void;
   recomputeUserProgress: () => void;
+  /** Rebuilds the derived `actions` list from tasks/habits (item 11d). */
+  refreshActions: () => void;
   
   // ========== ONBOARDING ==========
   onboarding: OnboardingState;
@@ -442,8 +445,6 @@ interface AppState {
   
   // ========== TAREFAS (RITUAIS) ==========
   actions: Action[];
-  addAction: (action: Partial<Action> & { parentId?: string | null; semanticType?: SemanticType | null }) => Action;
-  updateAction: (actionId: string, updates: Partial<Action>) => void;
   tasks: Task[];
   addTask: (task: Partial<Task>) => Task;
   updateTask: (taskId: string, updates: Partial<Task>) => void;
@@ -682,7 +683,19 @@ const captureAccountData = (state: AppState, profile: AccountProfile): AccountSc
 
 export const useAppStore = create<AppState>()(
   persist(
-    (set, get) => ({
+    (rawSet, get) => {
+      /**
+       * `actions` is derived from `tasks`/`habits` (item 11d, src/lib/domain/derive-actions.ts):
+       * every update that touches any of the three rebuilds it, so it can no longer go stale.
+       */
+      const set = ((partial: unknown, replace?: boolean) => rawSet((state: AppState) => {
+        const next = (typeof partial === 'function' ? (partial as (current: AppState) => Partial<AppState>)(state) : partial) as Partial<AppState>;
+        if (!next || !('tasks' in next || 'habits' in next || 'actions' in next)) return next;
+        // Dates stamped only on the old copy (steps completed before 11d) move into the steps first.
+        const listed = next.tasks ?? state.tasks, tasks = carryStepCompletions(listed, next.actions ?? state.actions);
+        return { ...next, ...(tasks !== listed ? { tasks } : {}), actions: deriveActions(tasks, next.habits ?? state.habits) };
+      }, replace as false)) as typeof rawSet;
+      return ({
       // ========== CONTAS ==========
       accounts: [],
       currentAccountId: null,
@@ -927,6 +940,8 @@ export const useAppStore = create<AppState>()(
         }));
       },
 
+      refreshActions: () => set((state) => ({ actions: state.actions })),
+
       recomputeUserProgress: () => {
         set((state) => {
           const metrics = calculateUserProgressFromState(state);
@@ -1091,23 +1106,6 @@ export const useAppStore = create<AppState>()(
       
       // ========== TAREFAS ==========
       actions: [],
-      addAction: (data) => {
-        const createdAt = new Date();
-        const item: Action = {
-          id: crypto.randomUUID(), title: data.title || 'Novo item', description: data.description || '',
-          type: data.parentId ? 'TASK' : data.lifecycleType === 'HABIT' ? 'HABIT' : 'TASK',
-          lifecycleType: data.parentId ? null : data.lifecycleType === 'HABIT' ? 'HABIT' : 'ACTION',
-          semanticType: data.parentId ? data.semanticType ?? 'VALUABLE' : null, parentId: data.parentId ?? null,
-          children: [], isAggregator: false, aggregatedScore: 0, isCompleted: false, createdAt, updatedAt: createdAt,
-          baseValue: data.baseValue ?? 0, effortLevel: data.effortLevel ?? 1, plannedTimeMinutes: data.plannedTimeMinutes ?? null, actualTimeMinutes: null,
-          areaPrimaryId: data.areaPrimaryId ?? null, areaSecondaryId1: data.areaSecondaryId1 ?? null, areaSecondaryId2: data.areaSecondaryId2 ?? null,
-          subareaPrimaryId: data.subareaPrimaryId ?? null, subareaSecondaryId1: data.subareaSecondaryId1 ?? null, subareaSecondaryId2: data.subareaSecondaryId2 ?? null,
-          elementId: data.elementId ?? 'terra', isInProgress: false, elapsedSeconds: 0, lastStartedAt: null, isExpanded: false, displayOrder: data.displayOrder ?? 0,
-        };
-        set((state) => ({ actions: [...state.actions, item] }));
-        return item;
-      },
-      updateAction: (actionId, updates) => set((state) => ({ actions: state.actions.map((action) => action.id === actionId ? { ...action, ...updates, updatedAt: new Date() } : action) })),
       tasks: [],
       
       addTask: (taskData) => {
@@ -4832,11 +4830,15 @@ export const useAppStore = create<AppState>()(
             return '';
         }
       },
-    }),
+    });
+    },
     {
       name: 'conselho-elemental-storage',
       onRehydrateStorage: () => (state) => {
         if (!state) return;
+        // The saved copy may be stale (versions before 11d): rebuild it once, writing only if it changed.
+        const tasks = state.tasks ?? [], carried = carryStepCompletions(tasks, state.actions);
+        if (carried !== tasks || JSON.stringify(deriveActions(carried, state.habits ?? [])) !== JSON.stringify(state.actions ?? [])) state.refreshActions();
         const persistedUser = state.user as User & { experience?: number; level?: number; experienceToNextLevel?: number };
         if (persistedUser.experience != null && persistedUser.xp_earth === 0 && persistedUser.xp_fire === 0 && persistedUser.xp_water === 0 && persistedUser.xp_air === 0) {
           state.updateUser({ xp_earth: Math.max(0, persistedUser.experience) });
