@@ -39,7 +39,7 @@ test('every encargo, ciclo and step appears once, with kind, parent and step typ
   assert.deepEqual(viaStore.issues, []);
 });
 
-test('journeys, grandes obras and missions become goals; their embedded copies become links in order; stale copies are reported', () => {
+test('journeys, grandes obras and missions become goals; their embedded copies become links in order; stale copies from older archives are reported', () => {
   const f = fixture(), s = () => f.core.getState();
   const quest = s().addQuest({ title: 'Correio' });
   s().addTaskToQuest(quest.id, { title: 'Comprar papel' });
@@ -60,7 +60,10 @@ test('journeys, grandes obras and missions become goals; their embedded copies b
   assert.equal(inQuest.length, 2);
   assert.ok(result.goalItems.some(i => i.goalId === mission.id), 'the mission links its encargo');
   assert.equal(result.actions.filter(a => a.title.startsWith('Comprar papel')).length, 1, 'linked, never duplicated');
-  assert.ok(result.issues.some(issue => /desatualizada/.test(issue)), 'the stale copy inside the journey is reported');
+  assert.deepEqual(result.issues, [], 'the store keeps the copies current (11d-2)');
+  // A stale copy coming from an older saved archive is still reported.
+  const old = plain(s()); old.quests = old.quests.map(q => q.id === quest.id ? { ...q, tasks: q.tasks.map(t => ({ ...t, title: 'nome velho' })) } : q);
+  assert.ok(readCanonical(old).issues.some(issue => /desatualizada/.test(issue)), 'the stale copy inside the journey is reported');
   assert.ok(!('tasks' in goals['Correio'].details) && 'xpBonus' in goals['Correio'].details, 'only kind-specific fields go to details');
 });
 

@@ -11,6 +11,7 @@ import { dailyDateKey, validateDailyTracking } from '@/lib/cycles/daily-tracking
 import { habitMatchesDate } from '@/lib/temporal/habit-schedule';
 import { calculateHabitStreak, findHabitScheduleRoot } from '@/lib/temporal/habit-streak';
 import { carryStepCompletions, deriveActions } from '@/lib/domain/derive-actions';
+import { refreshGoalCopies } from '@/lib/domain/goal-copies';
 import { getSequencePositionForDate } from '@/lib/temporal/sequence-position';
 // ============================================
 // CONSELHO ELEMENTAL - STORE ZUSTAND
@@ -422,7 +423,7 @@ interface AppState {
   getMasteryProgress: () => { avatar: ReturnType<typeof LevelingCalculatorService.calculateAvatar>; terra: ReturnType<typeof LevelingCalculatorService.calculate>; fogo: ReturnType<typeof LevelingCalculatorService.calculate>; agua: ReturnType<typeof LevelingCalculatorService.calculate>; ar: ReturnType<typeof LevelingCalculatorService.calculate> };
   addScore: (amount: number) => void;
   recomputeUserProgress: () => void;
-  /** Rebuilds the derived `actions` list from tasks/habits (item 11d). */
+  /** Rebuilds what is derived from tasks/habits: `actions` and the copies inside goals (item 11d). */
   refreshActions: () => void;
   
   // ========== ONBOARDING ==========
@@ -690,10 +691,14 @@ export const useAppStore = create<AppState>()(
        */
       const set = ((partial: unknown, replace?: boolean) => rawSet((state: AppState) => {
         const next = (typeof partial === 'function' ? (partial as (current: AppState) => Partial<AppState>)(state) : partial) as Partial<AppState>;
-        if (!next || !('tasks' in next || 'habits' in next || 'actions' in next)) return next;
+        if (!next || !('tasks' in next || 'habits' in next || 'actions' in next || 'quests' in next || 'projects' in next)) return next;
         // Dates stamped only on the old copy (steps completed before 11d) move into the steps first.
         const listed = next.tasks ?? state.tasks, tasks = carryStepCompletions(listed, next.actions ?? state.actions);
-        return { ...next, ...(tasks !== listed ? { tasks } : {}), actions: deriveActions(tasks, next.habits ?? state.habits) };
+        const habits = next.habits ?? state.habits, quests = next.quests ?? state.quests, projects = next.projects ?? state.projects;
+        // Copies inside journeys, grandes obras and missions follow their originals (item 11d-2).
+        const goals = refreshGoalCopies(tasks, habits, quests, projects);
+        return { ...next, ...(tasks !== listed ? { tasks } : {}), actions: deriveActions(tasks, habits),
+          ...(goals.quests !== quests ? { quests: goals.quests } : {}), ...(goals.projects !== projects ? { projects: goals.projects } : {}) };
       }, replace as false)) as typeof rawSet;
       return ({
       // ========== CONTAS ==========
@@ -4838,7 +4843,9 @@ export const useAppStore = create<AppState>()(
         if (!state) return;
         // The saved copy may be stale (versions before 11d): rebuild it once, writing only if it changed.
         const tasks = state.tasks ?? [], carried = carryStepCompletions(tasks, state.actions);
-        if (carried !== tasks || JSON.stringify(deriveActions(carried, state.habits ?? [])) !== JSON.stringify(state.actions ?? [])) state.refreshActions();
+        const goals = refreshGoalCopies(carried, state.habits ?? [], state.quests ?? [], state.projects ?? []);
+        if (carried !== tasks || goals.quests !== state.quests || goals.projects !== state.projects
+          || JSON.stringify(deriveActions(carried, state.habits ?? [])) !== JSON.stringify(state.actions ?? [])) state.refreshActions();
         const persistedUser = state.user as User & { experience?: number; level?: number; experienceToNextLevel?: number };
         if (persistedUser.experience != null && persistedUser.xp_earth === 0 && persistedUser.xp_fire === 0 && persistedUser.xp_water === 0 && persistedUser.xp_air === 0) {
           state.updateUser({ xp_earth: Math.max(0, persistedUser.experience) });
