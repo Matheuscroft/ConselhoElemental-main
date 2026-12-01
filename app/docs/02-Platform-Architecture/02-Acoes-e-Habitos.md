@@ -7,6 +7,8 @@ status: "Canonical — raiz executável e árvore recursiva em actions"
 
 # 02. Ações e Hábitos
 
+> **Substituído em parte (01/12/2026)** por [00-Entidades.md](../01-Domain-Core/00-Entidades.md): nomes (Encargo = tarefa única; Ritual reservado), `goals` único para Jornada/Grande Obra/Missão com vínculos em `goal_items`, sequências unificadas, XP como soma dos eventos executados e conversões. Onde houver conflito, vale o 00.
+
 Este documento especifica o modelo temporal de `actions`. As raízes têm `lifecycle_type='ACTION'` ou `lifecycle_type='HABIT'`; filhos, netos e demais descendentes permanecem na mesma tabela por `parent_id`. Agregadores macro (`projects`, `quests`, `missions`) continuam em tabelas próprias. A antiga tabela `action_items` está abolida. O modelo relacional completo está em [01-Hierarquia-e-Tipos.md](../01-Domain-Core/01-Hierarquia-e-Tipos.md).
 
 ## 0. Convenções de persistência e nomenclatura

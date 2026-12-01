@@ -57,8 +57,10 @@ Ordem de execução:
 
 ## B. Modelo de dados (detalhes em `MODELO-DE-DADOS-E-UNIFICACAO.md`)
 
-11. [ ] Adaptador único com nomes canônicos (`title`, `area_id`, …); fim da gravação dupla `actions` + `tasks`/`habits` e das cópias embutidas em projetos e quests.
-12. [ ] Livro-razão único de eventos (conclusões, execuções, contadores diários, recibos de XP, treino). **XP como soma dos eventos exige aprovação do proprietário.**
+**Entidades definidas em 01/12/2026** com Matheus: [`docs/01-Domain-Core/00-Entidades.md`](../01-Domain-Core/00-Entidades.md) é a referência para os itens abaixo (nomes, `actions`/`goals`/`goal_items`/`sequences`/`events`, planejado × executado, Forja e conversões, navegação por abrir no lugar e zoom). XP como soma dos eventos executados aprovado por Matheus ("o xp deveria apenas buscar dos registros executados").
+
+11. [ ] Adaptador único com nomes canônicos (`title`, `area_id`, …); fim da gravação dupla `actions` + `tasks`/`habits` e das cópias embutidas em projetos e quests (que passam a vínculos `goal_items`); tela "Rituais" vira "Encargos".
+12. [ ] Livro-razão único de eventos (conclusões, execuções, contadores diários, recibos de XP, treino). XP como soma dos eventos executados: **aprovado por Matheus em 01/12/2026**; migração 1:1 sem mudar o total.
 13. [ ] Derivados calculados, não guardados (nível, sequência, progresso, estatísticas).
 14. [ ] Perfis como coluna `profile_id`, e não como mapas aninhados (`accountDataById`/`nativeDataById`, `null` × `'local'`).
 15. [ ] Catálogos (áreas padrão, 235 exercícios) fora da conta, com IDs estáveis e migração das referências.

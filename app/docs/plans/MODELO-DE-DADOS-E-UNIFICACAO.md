@@ -50,6 +50,8 @@ Consequência principal: **o banco relacional não contém os dados reais**. Tud
 
 ## 4. Como unificar sem perder a identidade de cada entidade
 
+> Decidido em 01/12/2026 com Matheus: ver [00-Entidades.md](../01-Domain-Core/00-Entidades.md). Em resumo: `actions` (encargos e ciclos, `kind` `task`/`habit`), `goals` (jornada, grande obra e missão num supertipo), `goal_items` (vínculos sem duplicar), `sequences` (sequência e ritual), `events` (executado; XP = soma).
+
 A prática consolidada é **supertipo + subtipos** para o que é "coisa planejada", e **um livro-razão de eventos** para o que é "coisa que aconteceu".
 
 **Atividades (supertipo + detalhe por tipo).** Uma tabela comum guarda o que todas têm: `id`, `user_id`, `profile_id`, `kind` (`task`, `step`, `habit`, `quest`, `project`, `mission`, `draft`, `commitment`), `parent_id`, `title`, `element_id`, `area_id`, `subarea_id`, `status`, `sort_order`, `created_at`, `updated_at` e `deleted_at`. Cada tipo mantém sua identidade numa tabela de detalhes 1:1 (`habit_details`: recorrência, meta diária, unidade; `quest_details`: recompensa, bônus; `cycle_details`: rodízio). Hierarquia só por `parent_id`. Listas como `tasks`, `habits`, `childItems` e `itemOrder` passam a ser consultas, nunca cópias.

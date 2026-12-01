@@ -7,6 +7,8 @@ status: "Canonical — tabelas separadas e árvore recursiva de execução"
 
 # 01. Hierarquia e Tipos
 
+> **Substituído em parte (01/12/2026)** por [00-Entidades.md](00-Entidades.md): nomes (Encargo = tarefa única; Ritual reservado), `goals` único para Jornada/Grande Obra/Missão com vínculos em `goal_items`, sequências unificadas, XP como soma dos eventos executados e conversões. Onde houver conflito, vale o 00.
+
 Este documento define a persistência das entidades macro, das entidades executáveis e de sua árvore de passos. `projects`, `quests` e `missions` mantêm tabelas próprias; `actions` contém raízes `ACTION`/`HABIT` e todos os seus descendentes recursivos. A tabela anterior `action_items` foi abolida: não deve ser criada nem usada em novos contratos.
 
 ## 0. Identificadores e nomenclatura
