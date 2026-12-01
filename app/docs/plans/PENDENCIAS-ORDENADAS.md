@@ -89,6 +89,6 @@ Ordem de execução:
 ## C. Estrutura e documentação
 
 18. [ ] Separar a documentação: `docs/` (produto, arquitetura, ADRs, procedimentos) × `.agents/` (processo de IA) × `docs/archive/`; `CHANGELOG` no lugar do diário em `CONTINUIDADE.md`; tirar o `.diff` versionado e a dependência de caminho absoluto do Mac.
-19. [ ] Testes portáveis no Windows: `fileURLToPath` no lugar de `URL.pathname` (118 falhas `C:\C:\`) e `.gitattributes` com `eol=lf` para SQL (hash das migrations).
+19. [x] Testes portáveis no Windows — 01/12/2026: `fileURLToPath` em 34 arquivos, `.gitattributes` com LF para SQL, caminhos relativos com `/`, `verify:release`/`publish:main` chamam npm/npx pelo shell; a suíte inteira (1470) passa no Windows. Original: `fileURLToPath` no lugar de `URL.pathname` (118 falhas `C:\C:\`) e `.gitattributes` com `eol=lf` para SQL (hash das migrations).
 20. [ ] Dividir `appStore` (4.865 linhas) e `workoutStore` (2.273) por domínio; formatar o código escrito em linha única.
 21. [ ] Limpar a raiz de `app/` (`puppeteer-test.js`, `test-subareas.js`, `Mago_app.jpeg`), dar nome real ao pacote (`my-app`).

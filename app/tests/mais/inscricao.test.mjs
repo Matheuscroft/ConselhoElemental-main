@@ -6,8 +6,9 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { loadComponent } from '../elemental/load-component.mjs';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('../../', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const { LinhaDeRota } = loadComponent('src/components/mais/LinhaDeRota.tsx');
 const { InscricaoElemental } = loadComponent('src/components/mais/InscricaoElemental.tsx');
 

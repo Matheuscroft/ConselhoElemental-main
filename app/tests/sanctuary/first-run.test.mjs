@@ -6,9 +6,10 @@ import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(new URL('../../package.json', import.meta.url));
-const root = new URL('../../', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../../', import.meta.url));
 
 // The survey now names the sign behind an aura, so it reaches the zodiac,
 // which reads ZODIAC_SIGNS. Only that declaration is lifted out of the

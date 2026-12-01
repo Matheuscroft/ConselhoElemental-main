@@ -8,8 +8,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import ts from 'typescript';
 import { loadComponent } from '../elemental/load-component.mjs';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('../../', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const ler = (f) => readFileSync(resolve(root, f), 'utf8');
 const semComentarios = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 const nodeRequire = createRequire(new URL('../../package.json', import.meta.url));

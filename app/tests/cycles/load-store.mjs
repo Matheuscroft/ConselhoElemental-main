@@ -1,8 +1,9 @@
 import { build } from 'esbuild';
 import { createRequire } from 'node:module';
 import { webcrypto } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 // Real Zustand commands, bundled without browser/network. Every instance gets empty in-memory storage.
-const bundled = await build({ entryPoints: ['src/stores/appStore.ts'], bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': new URL('../../src', import.meta.url).pathname }, logLevel: 'silent' });
+const bundled = await build({ entryPoints: ['src/stores/appStore.ts'], bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': fileURLToPath(new URL('../../src', import.meta.url)) }, logLevel: 'silent' });
 export function fixture() {
   const memory = new Map();
   const storage = { getItem: key => memory.get(key) ?? null, setItem: (key, value) => memory.set(key, value), removeItem: key => memory.delete(key) };

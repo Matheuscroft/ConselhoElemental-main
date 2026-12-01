@@ -9,7 +9,7 @@ git('fetch', remote, 'main');
 const ancestor = spawnSync('git', ['merge-base', '--is-ancestor', `${remote}/main`, 'HEAD']);
 if (ancestor.status !== 0) throw new Error('A main avançou. Integre as mudanças do colaborador e valide antes de publicar; não use force push.');
 for (const script of ['verify:release', 'build']) {
-  const result = spawnSync('npm', ['run', script], { stdio: 'inherit' });
+  const result = spawnSync('npm', ['run', script], { stdio: 'inherit', shell: process.platform === 'win32' });
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 // Normal fast-forward push; Vercel Git integration performs the hosted build.

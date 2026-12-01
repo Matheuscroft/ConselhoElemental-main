@@ -2,9 +2,10 @@ import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve, dirname } from 'node:path';
 import ts from 'typescript';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(new URL('../../package.json', import.meta.url));
-const root = new URL('../../', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const cache = new Map();
 /** Compile local presentation components only; no browser or app store is initialized. */
 export function loadComponent(file) {

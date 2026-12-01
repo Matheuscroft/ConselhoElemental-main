@@ -3,8 +3,9 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import test from 'node:test';
 import ts from 'typescript';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('../../', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const src = resolve(root, 'src');
 
 const walk = (dir, ext) => readdirSync(dir).flatMap((entry) => {
@@ -34,7 +35,7 @@ test('the element colours in the stylesheet are the palette, exactly', () => {
 test('the element colours are declared in exactly one place', () => {
   const declaram = walk(src, '.css')
     .filter((path) => /--element-(terra|fogo|agua|ar):/.test(readFileSync(path, 'utf8')))
-    .map((path) => relative(root, path));
+    .map((path) => relative(root, path).replaceAll('\\', '/'));
 
   // They used to sit on :root for the app and again on .entry-shell, because
   // the theme stylesheet never reached the opening screens. One file now

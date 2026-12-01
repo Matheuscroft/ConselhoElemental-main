@@ -3,8 +3,9 @@ import { readFileSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import test from 'node:test';
 import ts from 'typescript';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('../../', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const cache = new Map();
 function load(file) {
   const path = resolve(root, file);

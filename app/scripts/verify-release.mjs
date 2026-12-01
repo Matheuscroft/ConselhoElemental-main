@@ -28,7 +28,9 @@ const etapas = [
 ];
 
 for (const [command, args] of etapas) {
-  const result = spawnSync(command, args, { stdio: 'inherit' });
+  // On Windows `npm`/`npx` are .cmd scripts and only start through a shell. Node itself does not need
+  // one, and must not use it: the test list is longer than the Windows command line allows.
+  const result = spawnSync(command, args, { stdio: 'inherit', shell: process.platform === 'win32' && command !== process.execPath });
   if (result.error) throw result.error;
   if (result.status !== 0) process.exit(result.status ?? 1);
 }

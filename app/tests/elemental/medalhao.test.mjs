@@ -5,9 +5,10 @@ import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadComponent } from './load-component.mjs';
+import { fileURLToPath } from 'node:url';
 
 const { SeloElemental } = loadComponent('src/components/elemental/SeloElemental.tsx');
-const root = new URL('../../', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const css = readFileSync(resolve(root, 'src/styles/elemental-blocos.css'), 'utf8');
 const regras = css.replace(/\/\*[\s\S]*?\*\//g, '');
 const render = (props) => renderToStaticMarkup(React.createElement(SeloElemental, props));

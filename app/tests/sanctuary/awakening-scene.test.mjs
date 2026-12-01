@@ -6,9 +6,10 @@ import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(new URL('../../package.json', import.meta.url));
-const root = new URL('../../', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../../', import.meta.url));
 
 // getSeason lifted out of the constants barrel, so the scene test never pulls
 // in leveling, storage or account code.

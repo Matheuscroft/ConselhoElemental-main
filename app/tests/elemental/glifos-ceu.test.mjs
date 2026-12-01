@@ -4,8 +4,9 @@ import React from 'react';
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadComponent } from './load-component.mjs';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('../../', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const { SIGILOS } = loadComponent('src/components/elemental/sigilos.ts');
 const ceu = loadComponent('src/components/elemental/glifos-ceu.ts');
 const { GLIFOS_LUA, GLIFOS_SIGNO, FASES_LUA, SIGNOS_CEU, faseDaLua, signoDoCeu } = ceu;

@@ -6,11 +6,12 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { loadComponent } from '../elemental/load-component.mjs';
+import { fileURLToPath } from 'node:url';
 
 const { CartaDeRitual } = loadComponent('src/components/rituals/CartaDeRitual.tsx');
 const selar = loadComponent('src/components/rituals/selar.ts');
 const { AlternadorRituais } = loadComponent('src/components/rituals/AlternadorRituais.tsx');
-const root = new URL('../../', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const ler = (arquivo) => readFileSync(resolve(root, arquivo), 'utf8');
 const semComentarios = (texto) => texto.replace(/\/\*[\s\S]*?\*\//g, '');
 

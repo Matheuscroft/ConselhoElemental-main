@@ -8,9 +8,10 @@ import * as THREE from 'three';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import ts from 'typescript';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(new URL('../../package.json', import.meta.url));
-const root = new URL('../../', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const cache = new Map();
 function load(file) {
   const path = resolve(root, file);

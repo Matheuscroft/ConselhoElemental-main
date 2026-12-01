@@ -5,8 +5,9 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadComponent } from './load-component.mjs';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('../../', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const { SIGILOS } = loadComponent('src/components/elemental/sigilos.ts');
 const { ArcaneIcon, RouteIcon, ROUTE_ICONS } = loadComponent('src/components/elemental/ArcaneIcon.tsx');
 const { APP_ROUTES } = loadComponent('src/lib/app-routes.ts');

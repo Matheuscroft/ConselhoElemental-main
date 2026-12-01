@@ -6,8 +6,9 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { loadComponent } from '../elemental/load-component.mjs';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('../../', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const { HubMagico } = loadComponent('src/components/mais/HubMagico.tsx');
 const { filterNavigationRoutes } = loadComponent('src/components/elemental/navigation.ts');
 const { APP_ROUTES } = loadComponent('src/lib/app-routes.ts');

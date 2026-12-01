@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('../../', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const src = resolve(root, 'src');
 
 const walk = (dir) => readdirSync(dir).flatMap((entry) => {
@@ -21,7 +22,7 @@ const CENAS = new Map([
 ]);
 
 const ocorrencias = walk(src).flatMap((path) => {
-  const relativo = relative(root, path);
+  const relativo = relative(root, path).replaceAll('\\', '/');
   return [...readFileSync(path, 'utf8').matchAll(/transition=\{\{([^}]*)\}\}/g)]
     .map((match) => ({ relativo, corpo: match[1] }))
     .filter(({ corpo }) => /duration:\s*[0-9.]/.test(corpo) || /duration:\s*[a-zA-Z]+\s*\?/.test(corpo));
