@@ -39,7 +39,10 @@
 .foco-cabeca strong { color: var(--foco-acento); font: 500 var(--ds-text-lead)/1.2 Georgia, 'Times New Roman', serif; letter-spacing: .01em; }
 .foco-cabeca small { color: rgb(244 236 224 / 58%); font: 600 var(--ds-text-micro)/1 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 
-.foco-areas { display: flex; flex-wrap: wrap; gap: 8px; }
+.foco-areas { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+/* Presented, not chosen: every area belongs to everyone. */
+.foco-area[data-apresenta] { cursor: default; }
+.foco-area[data-apresenta]:active { scale: none; }
 .foco-area {
   display: inline-flex; align-items: center; gap: 0; min-block-size: 44px; padding: 0 16px; border-radius: 50px; cursor: pointer; -webkit-appearance: none; appearance: none; touch-action: manipulation;
   border: 1px solid rgb(244 236 224 / 20%); background: rgb(255 255 255 / 5%); color: rgb(244 236 224 / 86%); font: 500 var(--ds-text-small)/1.2 Inter, system-ui, sans-serif;

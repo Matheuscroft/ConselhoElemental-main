@@ -14,6 +14,7 @@ import { saveSharedWorkoutSequence, importLegacyWorkoutSequences } from '@/lib/w
 import { CALISTENIA_EXERCISES } from '@/constants/calistenia-exercises';
 import { correctPreviousMuscleTags } from '@/constants/calistenia-muscles';
 import { SPORT_ACTIVITIES } from '@/constants/sport-activities';
+import { moveCatalogOutOfAccount, ownLegacyExercises, stableExerciseId } from '@/lib/workout/global-catalog';
 import { YOGA_POSES } from '@/constants/yoga-poses';
 import { STRENGTH_TRAINING_EXERCISES } from '@/constants/strength-training-exercises';
 import type {
@@ -493,10 +494,22 @@ const extendDefaultCatalog = (existing: WorkoutExercise[]): WorkoutExercise[] =>
   }), ...DEFAULT_WORKOUT_CATALOG.filter((exercise) => !existing.some((item) => item.id === exercise.id)).map(cloneExercise),
 ];
 
+/**
+ * The catalog comes from the code, for everyone (item 15; Matheus, 01/12/2026). A profile saves only
+ * the exercises the person created; these are the ids of the catalog's own exercises, and the native
+ * catalog with one stable id per exercise (`global-catalog.ts`).
+ */
+const CATALOG_IDS: ReadonlySet<string> = new Set([...DEFAULT_WORKOUT_CATALOG, ...SPORT_ACTIVITIES].map((exercise) => exercise.id));
+const GLOBAL_NATIVE_CATALOG: readonly Exercise[] = [...DEFAULT_WORKOUT_CATALOG, ...SPORT_ACTIVITIES].map(({ category, ...exercise }) => ({
+  ...structuredClone(exercise), id: stableExerciseId(exercise.id) as UUIDv4, legacyId: exercise.id, modality: category,
+}) as Exercise);
+/** What the screens read: the catalog, then what the person created. */
+const fullNativeCatalog = (own: readonly Exercise[]): Exercise[] => [...GLOBAL_NATIVE_CATALOG, ...own];
+
 const createEmptyAccountData = (): WorkoutAccountData => ({
   workouts: [],
   sessions: [],
-  exercisesCatalog: DEFAULT_WORKOUT_CATALOG.map(cloneExercise),
+  exercisesCatalog: [],
   bodyMeasurements: [],
   strengthRecords: [],
   strengthProgressPoints: 0,
@@ -806,6 +819,8 @@ interface WorkoutState {
   ensureNativeCatalog: () => void;
   saveCustomExercise: (input: { name: string; modality: WorkoutExerciseCategory; measureMode: 'reps' | 'duration' }) => Exercise | undefined;
   migrateLegacySequences: () => void;
+  /** Once per load: drops the copies of the catalog from every profile and points plans and sessions at the stable ids (item 15). */
+  moveCatalogsOutOfAccounts: () => void;
   saveTemplate: (input: SaveTemplateInput) => WorkoutTemplate | undefined;
   deleteTemplate: (templateId: string) => void;
   saveSequence: (input: SaveSequenceInput) => WorkoutSequence | undefined;
@@ -901,7 +916,7 @@ const updateNativeData = (
 ): Pick<WorkoutState, 'nativeDataById' | 'nativeCatalog' | 'templates' | 'sequences' | 'activeNativeSession' | 'nativeHistory' | 'nativeCheckins'> => {
   const accountId = getCurrentAccountId(state.currentAccountId);
   const data = updater({ ...emptyNativeData(), ...state.nativeDataById[accountId] });
-  return { nativeDataById: { ...state.nativeDataById, [accountId]: data }, ...data };
+  return { nativeDataById: { ...state.nativeDataById, [accountId]: data }, ...data, nativeCatalog: fullNativeCatalog(data.nativeCatalog) };
 };
 
 const buildBodyMeasurement = (input: BodyMeasurementInput): BodyMeasurement => {
@@ -1107,11 +1122,10 @@ export const useWorkoutStore = create<WorkoutState>()(
       accountDataById: {},
       nativeDataById: {},
       ...emptyNativeData(),
+      nativeCatalog: fullNativeCatalog([]),
 
       ensureNativeCatalog: () => {
-        const accountId = getCurrentAccountId(get().currentAccountId);
-        set((state) => updateAccountData(state, accountId, (data) => ({ ...data, exercisesCatalog: extendDefaultCatalog(data.exercisesCatalog) })));
-        // Ponte de identidade para o catálogo preservado; UUIDs persistem por conta.
+        // The catalog itself comes from the code (item 15); only what the person created is kept here.
         const references = get().getExerciseCatalog();
         set((state) => updateNativeData(state, (data) => ({ ...data, nativeCatalog: data.nativeCatalog.map((saved) => {
           const exercise = correctPreviousMuscleTags(saved);
@@ -1119,8 +1133,9 @@ export const useWorkoutStore = create<WorkoutState>()(
           return { ...exercise, primaryMuscles: exercise.primaryMuscles ?? reference?.primaryMuscles,
             secondaryMuscles: exercise.secondaryMuscles ?? reference?.secondaryMuscles };
         }) })));
+        // A custom exercise from the legacy module still gets its native twin, once.
         const existing = get().nativeCatalog;
-        const missing = get().getExerciseCatalog().filter((exercise) => !existing.some((item) => item.legacyId === exercise.id));
+        const missing = get().getExerciseCatalog().filter((exercise) => !CATALOG_IDS.has(exercise.id) && !existing.some((item) => item.legacyId === exercise.id));
         if (!missing.length) return;
         const entries: Exercise[] = missing.map(({ category, ...exercise }) => ({
           ...structuredClone(exercise), id: nativeId(), legacyId: exercise.id, modality: category,
@@ -1176,6 +1191,24 @@ export const useWorkoutStore = create<WorkoutState>()(
             ? { ...sequence, templateIds: sequence.templateIds.filter((id) => id !== templateId), updatedAt: new Date().toISOString() }
             : sequence),
         })));
+      },
+
+      moveCatalogsOutOfAccounts: () => {
+        set((state) => {
+          let changed = false;
+          const nativeDataById = Object.fromEntries(Object.entries(state.nativeDataById).map(([id, data]) => {
+            const next = moveCatalogOutOfAccount(data as unknown as Record<string, unknown>, CATALOG_IDS) as unknown as NativeWorkoutData;
+            if (next !== data) changed = true;
+            return [id, next];
+          }));
+          const accountDataById = Object.fromEntries(Object.entries(state.accountDataById).map(([id, data]) => {
+            const own = ownLegacyExercises(data.exercisesCatalog ?? [], CATALOG_IDS);
+            if (own.length === (data.exercisesCatalog ?? []).length) return [id, data];
+            changed = true;
+            return [id, { ...data, exercisesCatalog: own }];
+          }));
+          return changed ? { nativeDataById, accountDataById } : {};
+        });
       },
 
       migrateLegacySequences: () => {
@@ -1466,11 +1499,14 @@ export const useWorkoutStore = create<WorkoutState>()(
 
       syncAccountContext: (accountId) => {
         const resolvedAccountId = resolveAccountId(accountId);
-        set((state) => ({
-          ...updateAccountData(state, resolvedAccountId, (data) => ({ ...data, exercisesCatalog: extendDefaultCatalog(data.exercisesCatalog) })),
-          ...emptyNativeData(),
-          ...state.nativeDataById[resolvedAccountId],
-        }));
+        set((state) => {
+          const native = { ...emptyNativeData(), ...state.nativeDataById[resolvedAccountId] };
+          return {
+            ...updateAccountData(state, resolvedAccountId, (data) => ({ ...data, exercisesCatalog: ownLegacyExercises(data.exercisesCatalog, CATALOG_IDS) })),
+            ...native,
+            nativeCatalog: fullNativeCatalog(native.nativeCatalog),
+          };
+        });
       },
 
       getExerciseById: (exerciseId) => {
@@ -2259,6 +2295,7 @@ export const useWorkoutStore = create<WorkoutState>()(
       onRehydrateStorage: () => (state) => {
         // Synchronous storage hydrates before useWorkoutStore is initialized.
         // Zustand supplies the loaded state; on failure it supplies undefined.
+        state?.moveCatalogsOutOfAccounts();
         state?.syncAccountContext(useAppStore.getState().currentAccountId);
       },
     }

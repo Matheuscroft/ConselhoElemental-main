@@ -21,14 +21,12 @@ test('the opening offers the thirty top-level areas, grouped by the four element
   assert.deepEqual([...foco.ORDEM_DO_FOCO], ['terra', 'fogo', 'agua', 'ar']);
 });
 
-test('what was stored on the device is filtered to ids the app knows', () => {
-  assert.deepEqual(foco.sanearAreas(['area-saude', 'inventada', 'area-saude', 'area-estudos']), ['area-saude', 'area-estudos']);
-  assert.deepEqual(foco.sanearAreas([]), []);
-});
-
-test('the count of chosen areas is kept per element', () => {
-  const c = foco.contagemPorElemento(new Set(['area-saude', 'area-nutricao', 'area-carreira']));
-  assert.deepEqual(c, { terra: 2, fogo: 1, agua: 0, ar: 0 });
+test('the opening only presents the areas: nothing is chosen or counted (every area belongs to everyone)', () => {
+  assert.equal(foco.sanearAreas, undefined);
+  assert.equal(foco.contagemPorElemento, undefined);
+  const tela = readFileSync(resolve(root, 'src/components/entry/FocoInicial.tsx'), 'utf8');
+  assert.ok(!tela.includes('aria-pressed'), 'no area can be toggled');
+  assert.ok(tela.includes('todas já são suas'));
 });
 
 test('the opening stays light: the focus step reads the areas file, never the constants barrel or the store', () => {

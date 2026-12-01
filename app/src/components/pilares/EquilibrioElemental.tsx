@@ -224,7 +224,7 @@ export function EquilibrioElemental({ fatias, total, areasAtivas }: {
           </tbody>
         </table>
 
-        <p className="eq-nota">{areasAtivas} {areasAtivas === 1 ? 'área ativa' : 'áreas ativas'}. {vazio ? 'Prontas para receber seus registros.' : 'A distribuição mostra onde seus pontos foram registrados.'}</p>
+        <p className="eq-nota">{areasAtivas} {areasAtivas === 1 ? 'área com registros' : 'áreas com registros'}. {vazio ? 'Prontas para receber seus registros.' : 'A distribuição mostra onde seus pontos foram registrados.'}</p>
       </div>
     </details>
   );

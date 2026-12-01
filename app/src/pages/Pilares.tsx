@@ -10,15 +10,17 @@ import { CapaDeAba } from '@/components/ui/CapaDeAba';
 import { EquilibrioElemental } from '@/components/pilares/EquilibrioElemental';
 
 export const Pilares = () => {
-  const { getElementScores, customAreas, onboarding } = useAppStore();
+  const { getElementScores, getAreaScores, customAreas } = useAppStore();
   const scores = getElementScores();
   const areas = [...AREAS, ...customAreas];
   const total = scores.reduce((sum, score) => sum + score.score, 0);
-  const activeCount = areas.filter((area) => onboarding.selectedAreas.includes(area.id)).length;
+  // Every area belongs to everyone (01/12/2026); "ativas" are the areas where something was already recorded.
+  const recorded = new Set(getAreaScores().filter((score) => score.score > 0).map((score) => score.areaId));
+  const activeCount = areas.filter((area) => recorded.has(area.id)).length;
   const itens: PilarPalco[] = ELEMENT_ORDER.map((id) => {
     const score = scores.find((entry) => entry.elementId === id);
     const elementAreas = areas.filter((area) => area.elementId === id);
-    const ativas = elementAreas.filter((area) => onboarding.selectedAreas.includes(area.id)).length;
+    const ativas = elementAreas.filter((area) => recorded.has(area.id)).length;
     return { id, nome: ELEMENTS[id].name, dominio: ELEMENTS[id].domain, descricao: ELEMENTS[id].description, pontos: score?.score ?? 0, porcentagem: score?.percentage ?? 0, areas: elementAreas.length, ativas };
   });
 

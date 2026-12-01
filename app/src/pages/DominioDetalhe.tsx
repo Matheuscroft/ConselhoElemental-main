@@ -30,10 +30,7 @@ function DomainWorkspace({ areaId }: { areaId?: string }) {
     habits,
     customAreas,
     customSubareas,
-    linkedSubareasByAreaId,
     addCustomSubarea,
-    linkSubarea,
-    unlinkSubarea,
     removeCustomSubarea,
   } = useAppStore();
 
@@ -49,7 +46,6 @@ function DomainWorkspace({ areaId }: { areaId?: string }) {
 
   const createButtonRef = useRef<HTMLButtonElement>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [listMode, setListMode] = useState<'active' | 'inactive'>('active');
   const [newSubareaName, setNewSubareaName] = useState('');
   const [formError, setFormError] = useState('');
 
@@ -83,22 +79,8 @@ function DomainWorkspace({ areaId }: { areaId?: string }) {
     return Array.from(uniqueById.values());
   }, [allAreas, area, customSubareas]);
 
-  const activeSubareaSet = useMemo(() => {
-    if (!area) return new Set<string>();
-    const explicitLinked = linkedSubareasByAreaId[area.id];
-
-    // Backward compatibility: if user has never managed subareas for this area,
-    // treat all visible subareas as active.
-    if (!explicitLinked) {
-      return new Set(subareas.map((subarea) => subarea.id));
-    }
-
-    return new Set(explicitLinked);
-  }, [area, linkedSubareasByAreaId, subareas]);
-
-  const visibleSubareas = subareas.filter((subarea) =>
-    listMode === 'active' ? activeSubareaSet.has(subarea.id) : !activeSubareaSet.has(subarea.id)
-  );
+  // Every subarea belongs to everyone (Matheus, 01/12/2026): nothing is linked or unlinked.
+  const visibleSubareas = subareas;
 
   const resetCreateForm = () => {
     setNewSubareaName('');
@@ -127,7 +109,6 @@ function DomainWorkspace({ areaId }: { areaId?: string }) {
     resetCreateForm();
     setShowCreateModal(false);
     setSearch('');
-    setListMode('active');
   };
 
 
@@ -137,24 +118,14 @@ function DomainWorkspace({ areaId }: { areaId?: string }) {
   const areaTaskCount = tasks.filter((task) => task.areaPrimaryId === area.id).length;
   const areaHabitCount = habits.filter((habit) => habit.areaId === area.id).length;
 
-  const handleToggleSubarea = (subareaId: string) => {
-    if (activeSubareaSet.has(subareaId)) {
-      unlinkSubarea(area.id, subareaId);
-      return;
-    }
-
-    linkSubarea(area.id, subareaId);
-  };
-
-
   const searchedSubareas = visibleSubareas.filter(subarea => subarea.name.toLocaleLowerCase('pt-BR').includes(search.trim().toLocaleLowerCase('pt-BR')));
   const removal = subareas.find(subarea => subarea.id === removeId && subarea.isCustom);
   return <CenaDominios tela="detalhe">
     <nav id="domain-detail-start" tabIndex={-1} className="domains-back" aria-label="Navegação da área"><Link to={backHref}><ArrowLeft size={18} aria-hidden="true" />Voltar às áreas</Link><DomainSectionJump target="domain-subareas-heading">Ir às subáreas</DomainSectionJump></nav>
     <DomainShowcase area={area} taskCount={areaTaskCount} habitCount={areaHabitCount} subareaCount={subareas.length} />
     <DomainAreaNavigator areas={allAreas} current={area} returnSearch={returnSearch} onSelect={id => navigate(`/dominios/${id}`, { state: { domainsReturnSearch: returnSearch } })} />
-    <section className="domains-library" aria-labelledby="domain-subareas-heading"><div className="domains-section-heading"><div><h2 id="domain-subareas-heading" tabIndex={-1}>Organize suas subáreas</h2><p className="domains-help">Vincule as que fazem parte da sua rotina.</p></div><Button ref={createButtonRef} className="elemental-action" onClick={() => { resetCreateForm(); setShowCreateModal(true); }}><Plus size={18} />Nova subárea</Button></div>
-      <div className="domains-toolbar"><div className="domains-mode" role="group" aria-label="Vínculo das subáreas"><button type="button" aria-pressed={listMode === 'active'} onClick={() => setListMode('active')}>Vinculadas ({subareas.filter(subarea => activeSubareaSet.has(subarea.id)).length})</button><button type="button" aria-pressed={listMode === 'inactive'} onClick={() => setListMode('inactive')}>Desvinculadas ({subareas.filter(subarea => !activeSubareaSet.has(subarea.id)).length})</button></div><div className="domains-search"><Search size={18} aria-hidden="true" /><Input type="search" aria-label="Buscar subárea" placeholder="Buscar subárea…" value={search} onChange={event => setSearch(event.target.value)} /></div></div>
+    <section className="domains-library" aria-labelledby="domain-subareas-heading"><div className="domains-section-heading"><div><h2 id="domain-subareas-heading" tabIndex={-1}>Subáreas</h2><p className="domains-help">Todas estão disponíveis; crie as suas quando precisar.</p></div><Button ref={createButtonRef} className="elemental-action" onClick={() => { resetCreateForm(); setShowCreateModal(true); }}><Plus size={18} />Nova subárea</Button></div>
+      <div className="domains-toolbar"><div className="domains-search"><Search size={18} aria-hidden="true" /><Input type="search" aria-label="Buscar subárea" placeholder="Buscar subárea…" value={search} onChange={event => setSearch(event.target.value)} /></div></div>
       {search && <div className="domain-filter-summary"><span>Busca: {search}</span><button type="button" onClick={() => setSearch('')}>Limpar busca</button></div>}
       <p className="domains-result" role="status">{searchedSubareas.length} {searchedSubareas.length === 1 ? 'subárea encontrada' : 'subáreas encontradas'}</p>
       <div className="domains-subarea-grid">{searchedSubareas.map((subarea, position) => {
@@ -167,13 +138,13 @@ function DomainWorkspace({ areaId }: { areaId?: string }) {
           task.subareaSecondaryId2 === subarea.id
         ).length;
         const linkedHabitCount = habits.filter((habit) => habit.subareaId === subarea.id).length;
-        return <article className="domain-subarea" key={subarea.id} data-luz data-ativa={activeSubareaSet.has(subarea.id) ? '' : undefined} data-element={area.elementId} style={{ '--i': position } as CSSProperties}><div className="domain-subarea-heading"><SigiloSubarea elemento={area.elementId} nome={subarea.name} ativo={activeSubareaSet.has(subarea.id)} /><div><h3>{subarea.name}</h3><small>{subarea.isCustom ? 'Subárea personalizada' : element.name}</small></div></div>
+        return <article className="domain-subarea" key={subarea.id} data-luz data-ativa="" data-element={area.elementId} style={{ '--i': position } as CSSProperties}><div className="domain-subarea-heading"><SigiloSubarea elemento={area.elementId} nome={subarea.name} ativo /><div><h3>{subarea.name}</h3><small>{subarea.isCustom ? 'Subárea personalizada' : element.name}</small></div></div>
           <dl><div><dt>Encargos</dt><dd>{linkedTaskCount}</dd></div><div><dt>Ciclos</dt><dd>{linkedHabitCount}</dd></div></dl>
           {dedicatedPath && <Link className="domain-module-link" to={dedicatedPath}>Abrir {isYogaSubarea ? 'Yoga' : 'Calistenia'}<ArrowUpRight size={18} aria-hidden="true" /></Link>}
-          <div className="domain-subarea-actions"><button type="button" onClick={() => handleToggleSubarea(subarea.id)} aria-label={`${activeSubareaSet.has(subarea.id) ? 'Desvincular' : 'Vincular'} ${subarea.name}`}>{activeSubareaSet.has(subarea.id) ? 'Desvincular' : 'Vincular subárea'}</button>{subarea.isCustom && <button type="button" className="domain-delete" aria-label={`Remover ${subarea.name}`} onClick={() => setRemoveId(subarea.id)}><Trash2 size={18} aria-hidden="true" /></button>}</div>
+          {subarea.isCustom && <div className="domain-subarea-actions"><button type="button" className="domain-delete" aria-label={`Remover ${subarea.name}`} onClick={() => setRemoveId(subarea.id)}><Trash2 size={18} aria-hidden="true" /></button></div>}
         </article>;
       })}</div>
-      {searchedSubareas.length === 0 && <DomainEmpty title={search ? 'Nenhuma subárea encontrada' : listMode === 'active' ? 'Nenhuma subárea vinculada' : 'Nenhuma subárea desvinculada'}><p>{search ? 'Tente outro nome ou limpe a busca.' : 'Explore o outro filtro ou crie uma subárea personalizada.'}</p><button type="button" className="elemental-action elemental-action-secondary" onClick={() => { if (search) setSearch(''); else setListMode(listMode === 'active' ? 'inactive' : 'active'); }}>{search ? 'Limpar busca' : listMode === 'active' ? 'Ver desvinculadas' : 'Ver vinculadas'}</button></DomainEmpty>}
+      {searchedSubareas.length === 0 && <DomainEmpty title={search ? 'Nenhuma subárea encontrada' : 'Esta área ainda não tem subáreas'}><p>{search ? 'Tente outro nome ou limpe a busca.' : 'Crie uma subárea personalizada.'}</p>{search && <button type="button" className="elemental-action elemental-action-secondary" onClick={() => setSearch('')}>Limpar busca</button>}</DomainEmpty>}
     </section>
     <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}><DialogContent onCloseAutoFocus={event => { event.preventDefault(); createButtonRef.current?.focus(); }} className="elemental-system domain-dialog" aria-labelledby="subarea-create-title" aria-describedby="subarea-create-description"><DialogHeader><DialogTitle id="subarea-create-title">Nova subárea</DialogTitle><DialogDescription id="subarea-create-description">Crie um espaço mais específico dentro de {area.name}.</DialogDescription></DialogHeader><form className="domain-form" onSubmit={event => { event.preventDefault(); handleCreateSubarea(); }}>
       <div className="domain-form-preview"><ElementIcon element={area.elementId} size={28} /><div><small>{element.name}</small><strong>{area.name}</strong></div></div>

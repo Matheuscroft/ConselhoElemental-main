@@ -34,19 +34,15 @@ function DomainsWorkspace() {
   const {
     getAreaScores,
     customAreas,
-    onboarding,
     addCustomArea,
-    selectArea,
-    deselectArea,
   } = useAppStore();
   const createButtonRef = useRef<HTMLButtonElement>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const filters = readDomainFilters(searchParams.toString());
-  const { element: selectedElement, mode: listMode, query: search } = filters;
+  const { element: selectedElement, query: search } = filters;
   const updateFilters = (patch: Partial<DomainFilters>) => setSearchParams(domainFilterSearch({ ...filters, ...patch }), DISCOVERY_NAVIGATION_OPTIONS);
   const setSelectedElement = (element: ElementId | null) => updateFilters({ element });
-  const setListMode = (mode: 'active' | 'inactive') => updateFilters({ mode });
   const setSearch = (query: string) => updateFilters({ query });
   useEffect(() => {
     if (location.hash !== '#domains-areas-heading') return;
@@ -61,7 +57,6 @@ function DomainsWorkspace() {
 
   const areaScores = getAreaScores();
   const allAreas = [...AREAS, ...customAreas];
-  const activeAreaSet = new Set(onboarding.selectedAreas);
   const elementOrder: ElementId[] = ['terra', 'fogo', 'agua', 'ar'];
 
   const getOrderedAreasForElement = (elementId: ElementId) => {
@@ -96,46 +91,31 @@ function DomainsWorkspace() {
       return;
     }
 
-    const createdArea = addCustomArea(trimmedName, newAreaElement);
-    selectArea(createdArea.id);
+    addCustomArea(trimmedName, newAreaElement);
     resetCreateForm();
     setShowCreateModal(false);
-    updateFilters({ element: newAreaElement, mode: 'active', query: '' });
+    updateFilters({ element: newAreaElement, query: '' });
   };
 
-  const toggleAreaLink = (areaId: string) => {
-    if (activeAreaSet.has(areaId)) {
-      deselectArea(areaId);
-      return;
-    }
-
-    selectArea(areaId);
-  };
-
-  const visibleAreas = filteredAreas.filter((area) =>
-    listMode === 'active' ? activeAreaSet.has(area.id) : !activeAreaSet.has(area.id)
-  );
+  // Every area belongs to everyone (Matheus, 01/12/2026): nothing is linked or unlinked.
+  const visibleAreas = filteredAreas;
 
 
   const searchedAreas = visibleAreas.filter(area => `${area.name} ${area.description}`.toLocaleLowerCase('pt-BR').includes(search.trim().toLocaleLowerCase('pt-BR')));
-  const linkedCount = allAreas.filter(area => activeAreaSet.has(area.id)).length;
   return <>
   <CapaDeAba capa="dominios" variante="difusa" titulo={rota.label} subtitulo="Organize as áreas da sua vida" acao={
     <Button ref={createButtonRef} className="elemental-action" onClick={() => { resetCreateForm(); setShowCreateModal(true); }}><Plus size={19} />Nova área</Button>
   } />
   <CenaDominios tela="lista">
-    <ResumoDominios total={allAreas.length} vinculadas={linkedCount} />
+    <ResumoDominios total={allAreas.length} proprias={customAreas.length} />
     <nav className="domain-section-nav" aria-label="Atalhos de Domínios"><DomainSectionJump target="domains-areas-heading">Ir às áreas</DomainSectionJump><button type="button" onClick={() => { focusDomainSection('domains-areas-heading'); document.getElementById('domains-area-search')?.focus({ preventScroll: true }); }}><Search size={16} aria-hidden="true" />Buscar uma área</button></nav>
     <section className="domains-library" aria-labelledby="domains-areas-heading">
       <div className="domains-section-heading"><h2 id="domains-areas-heading" tabIndex={-1}>{selectedElement ? `Áreas de ${ELEMENTS[selectedElement].name}` : 'Todas as áreas'}</h2>{selectedElement && <button type="button" onClick={() => updateFilters({ element: null, expanded: null })}>Trocar elemento</button>}</div>
-      <div className="domains-toolbar"><div className="dom-filtro" role="group" aria-label="Vínculo das áreas">
-        <button type="button" aria-pressed={listMode === 'active'} onClick={() => setListMode('active')}>Vinculadas ({filteredAreas.filter(area => activeAreaSet.has(area.id)).length})</button>
-        <button type="button" aria-pressed={listMode === 'inactive'} onClick={() => setListMode('inactive')}>Desvinculadas ({filteredAreas.filter(area => !activeAreaSet.has(area.id)).length})</button>
-      </div><div className="domains-search"><Search size={18} aria-hidden="true" /><Input id="domains-area-search" type="search" aria-label="Buscar área por nome ou descrição" placeholder="Buscar área…" value={search} onChange={event => setSearch(event.target.value)} /></div></div>
-      {(selectedElement || search || listMode === 'inactive') && <div className="domain-filter-summary" aria-label="Filtros aplicados">{selectedElement && <button type="button" onClick={() => setSelectedElement(null)} aria-label={`Remover filtro ${ELEMENTS[selectedElement].name}`}>{ELEMENTS[selectedElement].name}<X size={14} aria-hidden="true" /></button>}{search && <button type="button" onClick={() => setSearch('')} aria-label="Limpar busca">Busca: {search}<X size={14} aria-hidden="true" /></button>}<button type="button" onClick={() => updateFilters({ element: null, mode: 'active', query: '', expanded: null })}>Limpar filtros</button></div>}
+      <div className="domains-toolbar"><div className="domains-search"><Search size={18} aria-hidden="true" /><Input id="domains-area-search" type="search" aria-label="Buscar área por nome ou descrição" placeholder="Buscar área…" value={search} onChange={event => setSearch(event.target.value)} /></div></div>
+      {(selectedElement || search) && <div className="domain-filter-summary" aria-label="Filtros aplicados">{selectedElement && <button type="button" onClick={() => setSelectedElement(null)} aria-label={`Remover filtro ${ELEMENTS[selectedElement].name}`}>{ELEMENTS[selectedElement].name}<X size={14} aria-hidden="true" /></button>}{search && <button type="button" onClick={() => setSearch('')} aria-label="Limpar busca">Busca: {search}<X size={14} aria-hidden="true" /></button>}<button type="button" onClick={() => updateFilters({ element: null, query: '', expanded: null })}>Limpar filtros</button></div>}
       <p className="domains-result" role="status">{searchedAreas.length} {searchedAreas.length === 1 ? 'área encontrada' : 'áreas encontradas'}</p>
-      <LequeDeBrasoes areas={searchedAreas} scores={areaScores} activeAreas={activeAreaSet} selectedElement={selectedElement} expanded={filters.expanded} searching={!!search.trim()} returnSearch={domainFilterSearch(filters)} onExpand={element => updateFilters({ element, expanded: element })} onToggle={toggleAreaLink} />
-      {searchedAreas.length === 0 && <DomainEmpty title={search ? 'Nenhuma área encontrada' : listMode === 'active' ? 'Nenhuma área vinculada neste elemento' : 'Todas as áreas deste elemento estão vinculadas'}><p>{search ? 'Tente outra palavra ou limpe a busca.' : 'Alterne o vínculo ou explore outro elemento.'}</p><button type="button" className="elemental-action elemental-action-secondary" onClick={() => { if (search) setSearch(''); else setListMode(listMode === 'active' ? 'inactive' : 'active'); }}>{search ? 'Limpar busca' : listMode === 'active' ? 'Ver desvinculadas' : 'Ver vinculadas'}</button></DomainEmpty>}
+      <LequeDeBrasoes areas={searchedAreas} scores={areaScores} selectedElement={selectedElement} expanded={filters.expanded} searching={!!search.trim()} returnSearch={domainFilterSearch(filters)} onExpand={element => updateFilters({ element, expanded: element })} />
+      {searchedAreas.length === 0 && <DomainEmpty title={search ? 'Nenhuma área encontrada' : 'Nenhuma área neste elemento'}><p>{search ? 'Tente outra palavra ou limpe a busca.' : 'Explore outro elemento ou crie uma área.'}</p><button type="button" className="elemental-action elemental-action-secondary" onClick={() => { if (search) setSearch(''); else setSelectedElement(null); }}>{search ? 'Limpar busca' : 'Ver todos os elementos'}</button></DomainEmpty>}
     </section>
     <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}><DialogContent onCloseAutoFocus={event => { event.preventDefault(); createButtonRef.current?.focus(); }} className="elemental-system domain-dialog" aria-labelledby="domain-create-title" aria-describedby="domain-create-description"><DialogHeader><DialogTitle id="domain-create-title">Uma nova área para sua vida</DialogTitle><DialogDescription id="domain-create-description">Dê um nome e escolha o elemento. Sua nova área será vinculada automaticamente.</DialogDescription></DialogHeader>
       <form className="domain-form" onSubmit={event => { event.preventDefault(); handleCreateArea(); }}>

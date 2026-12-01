@@ -255,7 +255,7 @@ export function PalcoPilares({ itens }: { itens: readonly PilarPalco[] }) {
             <span className="palco-pontinhos" aria-hidden="true">
               {Array.from({ length: Math.min(atual.areas, PONTOS_MAXIMOS) }, (_, posicao) => <i key={posicao} data-acesa={posicao < atual.ativas} />)}
             </span>
-            <span>{atual.areas} áreas · {atual.ativas} ativas</span>
+            <span>{atual.areas} áreas · {atual.ativas} com registros</span>
           </p>
           <Link className="palco-explorar" to={elementHref(atual.id)}>Explorar {atual.nome} <ArrowRight size={16} aria-hidden="true" /></Link>
         </section>

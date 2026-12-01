@@ -415,8 +415,6 @@ interface AppState {
   // ========== ONBOARDING ==========
   onboarding: OnboardingState;
   setOnboardingStep: (step: number) => void;
-  selectArea: (areaId: string) => void;
-  deselectArea: (areaId: string) => void;
   setAvatar: (avatar: string) => void;
   completeOnboarding: () => void;
 
@@ -426,8 +424,8 @@ interface AppState {
   customSubareas: Record<string, Area[]>;
   linkedSubareasByAreaId: Record<string, string[]>;
   addCustomSubarea: (parentAreaId: string, name: string, elementId: ElementId, color: string) => Area;
-  linkSubarea: (parentAreaId: string, subareaId: string) => void;
-  unlinkSubarea: (parentAreaId: string, subareaId: string) => void;
+  /** Clears what older versions kept as the person's choice of areas and subareas (every area belongs to everyone). */
+  forgetAreaChoices: () => void;
   removeCustomSubarea: (parentAreaId: string, subareaId: string) => void;
   
   // ========== TAREFAS (RITUAIS) ==========
@@ -973,26 +971,6 @@ export const useAppStore = create<AppState>()(
         }));
       },
       
-      selectArea: (areaId) => {
-        set((state) => ({
-          onboarding: {
-            ...state.onboarding,
-            selectedAreas: state.onboarding.selectedAreas.includes(areaId)
-              ? state.onboarding.selectedAreas
-              : [...state.onboarding.selectedAreas, areaId],
-          },
-        }));
-      },
-      
-      deselectArea: (areaId) => {
-        set((state) => ({
-          onboarding: {
-            ...state.onboarding,
-            selectedAreas: state.onboarding.selectedAreas.filter((id) => id !== areaId),
-          },
-        }));
-      },
-      
       setAvatar: (avatar) => {
         set((state) => ({
           onboarding: { ...state.onboarding, avatar },
@@ -1032,15 +1010,7 @@ export const useAppStore = create<AppState>()(
           isCustom: true,
         };
 
-        set((state) => ({
-          customAreas: [customArea, ...state.customAreas],
-          onboarding: {
-            ...state.onboarding,
-            selectedAreas: state.onboarding.selectedAreas.includes(customArea.id)
-              ? state.onboarding.selectedAreas
-              : [...state.onboarding.selectedAreas, customArea.id],
-          },
-        }));
+        set((state) => ({ customAreas: [customArea, ...state.customAreas] }));
 
         return customArea;
       },
@@ -1068,41 +1038,22 @@ export const useAppStore = create<AppState>()(
             ...state.customSubareas,
             [parentAreaId]: [customSubarea, ...(state.customSubareas[parentAreaId] || [])],
           },
-          linkedSubareasByAreaId: {
-            ...state.linkedSubareasByAreaId,
-            [parentAreaId]: [
-              customSubarea.id,
-              ...(state.linkedSubareasByAreaId[parentAreaId] || []),
-            ],
-          },
         }));
 
         return customSubarea;
       },
 
-      linkSubarea: (parentAreaId, subareaId) => {
-        const trimmedId = subareaId.trim();
-        if (!trimmedId) return;
-
-        set((state) => {
-          const current = state.linkedSubareasByAreaId[parentAreaId] || [];
-          if (current.includes(trimmedId)) return state;
-
-          return {
-            linkedSubareasByAreaId: {
-              ...state.linkedSubareasByAreaId,
-              [parentAreaId]: [...current, trimmedId],
-            },
-          };
+      forgetAreaChoices: () => {
+        // Every area belongs to everyone (Matheus, 01/12/2026): no profile keeps a choice of areas any more.
+        const clean = <T extends { onboarding?: OnboardingState; linkedSubareasByAreaId?: Record<string, string[]> }>(data: T): T => ({
+          ...data,
+          ...(data.onboarding ? { onboarding: { ...data.onboarding, selectedAreas: [] } } : {}),
+          ...(data.linkedSubareasByAreaId ? { linkedSubareasByAreaId: {} } : {}),
         });
-      },
-
-      unlinkSubarea: (parentAreaId, subareaId) => {
         set((state) => ({
-          linkedSubareasByAreaId: {
-            ...state.linkedSubareasByAreaId,
-            [parentAreaId]: (state.linkedSubareasByAreaId[parentAreaId] || []).filter((id) => id !== subareaId),
-          },
+          onboarding: { ...state.onboarding, selectedAreas: [] },
+          linkedSubareasByAreaId: {},
+          accountDataById: Object.fromEntries(Object.entries(state.accountDataById).map(([id, data]) => [id, clean(data)])),
         }));
       },
 
@@ -1111,10 +1062,6 @@ export const useAppStore = create<AppState>()(
           customSubareas: {
             ...state.customSubareas,
             [parentAreaId]: (state.customSubareas[parentAreaId] || []).filter((subarea) => subarea.id !== subareaId),
-          },
-          linkedSubareasByAreaId: {
-            ...state.linkedSubareasByAreaId,
-            [parentAreaId]: (state.linkedSubareasByAreaId[parentAreaId] || []).filter((id) => id !== subareaId),
           },
         }));
       },
@@ -4799,6 +4746,10 @@ export const useAppStore = create<AppState>()(
           || JSON.stringify(deriveActions(carried, state.habits ?? [])) !== JSON.stringify(state.actions ?? [])) state.refreshDerived();
         // The old single "experience" balance has no executed events behind it: it no longer counts (item 12).
         state.recomputeUserProgress();
+        // Choices of areas kept by older versions are dropped once (item 15).
+        const chose = (data: { onboarding?: OnboardingState; linkedSubareasByAreaId?: Record<string, string[]> } | undefined) =>
+          !!data && ((data.onboarding?.selectedAreas?.length ?? 0) > 0 || Object.keys(data.linkedSubareasByAreaId ?? {}).length > 0);
+        if (chose(state) || Object.values(state.accountDataById ?? {}).some(chose)) state.forgetAreaChoices();
       },
       partialize: (state) => ({
         executionLogs: state.executionLogs,

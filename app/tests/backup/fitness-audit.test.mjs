@@ -20,19 +20,22 @@ async function seed(){
 const native=b=>b.stores.fitness.state.nativeDataById.local;
 const legacy=b=>b.stores.fitness.state.accountDataById.local;
 
-test('expanded remote catalogues roundtrip through the local backup without dropping descriptive profiles or new muscle tags',async()=>{
- const f=fixture();f.fitness.getState().ensureNativeCatalog();
+test('the catalog comes from the app for everyone; the backup carries only exercises the person created (item 15)',async()=>{
+ const f=fixture(),w=()=>f.fitness.getState();w().ensureNativeCatalog();
+ // Everyone reads the full catalog, with its descriptive profiles and muscle tags.
+ const catalog=w().getExerciseCatalog();assert.ok(catalog.length>200);assert.equal(new Set(catalog.map(e=>e.id)).size,catalog.length);
+ for(const group of ['obliques','serratus','tibialis'])assert.ok(catalog.some(e=>e.primaryMuscles?.includes(group)),group);
+ assert.ok(catalog.some(e=>e.yogaProfile?.sourceReferences?.length));assert.ok(catalog.some(e=>e.strengthProfile?.equipmentIds?.length));
+ for(const item of catalog)assert.ok(w().nativeCatalog.some(e=>e.legacyId===item.id),item.id);
+ assert.deepEqual(fixture().fitness.getState().nativeCatalog.map(e=>[e.id,e.legacyId]),w().nativeCatalog.map(e=>[e.id,e.legacyId]),'the same stable ids on every device');
+ // The account keeps only what the person created.
+ const own=w().saveCustomExercise({name:'Prancha lateral com giro',modality:'calisthenics',measureMode:'duration'});assert.ok(own);
  const captured=f.captureProgress('http://fixture.test');assert.deepEqual(f.auditCriticalProgress(captured),{issues:[],truncated:false});
  const archive=await f.createProgressBackup(captured),{backup}=await f.inspectProgressBackup(archive);
  assert.deepEqual(f.auditCriticalProgress(backup),{issues:[],truncated:false});
- const entries=legacy(backup).exercisesCatalog;
- assert.ok(entries.length>200);assert.equal(new Set(entries.map(e=>e.id)).size,entries.length);
- for(const group of ['obliques','serratus','tibialis'])assert.ok(entries.some(e=>e.primaryMuscles?.includes(group)),group);
- assert.ok(entries.some(e=>e.yogaProfile?.sourceReferences?.length));assert.ok(entries.some(e=>e.strengthProfile?.equipmentIds?.length));
- const nativeCatalog=native(backup).nativeCatalog;assert.ok(nativeCatalog.length>=entries.length);for(const item of entries)assert.ok(nativeCatalog.some(e=>e.legacyId===item.id),item.id);
- const ids=native(backup).nativeCatalog.map(e=>[e.id,e.legacyId]);
- f.fitness.getState().ensureNativeCatalog();await f.fitness.persist.rehydrate();
- assert.deepEqual(f.fitness.getState().nativeCatalog.map(e=>[e.id,e.legacyId]),ids);
+ assert.deepEqual(native(backup).nativeCatalog.map(e=>e.name),['Prancha lateral com giro']);
+ assert.deepEqual(legacy(backup).exercisesCatalog.map(e=>e.name),['Prancha lateral com giro']);
+ await f.fitness.persist.rehydrate();assert.ok(w().nativeCatalog.some(e=>e.id===own.id),'the custom exercise comes back');
  assert.deepEqual(JSON.parse(JSON.stringify(captured.stores.fitness.state)),backup.stores.fitness.state);
  for(const corrupt of [e=>e.primaryMuscles=['unknown'],e=>e.equipment=null,e=>e.source='unknown']){
    const broken=structuredClone(backup);corrupt(legacy(broken).exercisesCatalog[0]);assert.ok(f.auditCriticalProgress(broken).issues.length);

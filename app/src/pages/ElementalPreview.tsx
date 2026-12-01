@@ -112,13 +112,14 @@ function ElementComposition({ id }: { id: ElementId }) {
   const [params, setParams] = useSearchParams();
   const { query, activeOnly } = areaFilters(params);
   const updateFilters = (patch: { query?: string; activeOnly?: boolean }) => setParams((current) => updateAreaFilters(current, patch), { replace: true, state: { elementalFilter: true } });
-  const { customAreas, onboarding, getAreaScores, getElementScores } = useAppStore();
-  const selectedAreas = onboarding.selectedAreas;
+  const { customAreas, getAreaScores, getElementScores } = useAppStore();
   const element = ELEMENTS[id];
   const areas = [...AREAS, ...customAreas].filter((area) => area.elementId === id);
-  const activeCount = areas.filter((area) => selectedAreas.includes(area.id)).length;
-  const filtered = areas.filter((area) => matchesAreaName(area.name, query) && (!activeOnly || selectedAreas.includes(area.id)));
   const scores = getAreaScores();
+  // Every area belongs to everyone (01/12/2026): the filter keeps the ones where something was recorded.
+  const recorded = new Set(scores.filter((entry) => entry.score > 0).map((entry) => entry.areaId));
+  const activeCount = areas.filter((area) => recorded.has(area.id)).length;
+  const filtered = areas.filter((area) => matchesAreaName(area.name, query) && (!activeOnly || recorded.has(area.id)));
   const elementScore = getElementScores().find((entry) => entry.elementId === id);
   const points = elementScore?.score ?? 0;
   // Each rune's ring is its share of the strongest area of this element.
@@ -137,9 +138,9 @@ function ElementComposition({ id }: { id: ElementId }) {
       <ElementoBusca nomeDoElemento={element.name} valor={query} aoMudar={(value) => updateFilters({ query: value })} />
       <ElementoAbas className="elemento-filtros" role="group" aria-label="Filtrar áreas de vida">
         <button type="button" aria-pressed={!activeOnly} onClick={() => updateFilters({ activeOnly: false })}>Todas as áreas <span>{areas.length}</span></button>
-        <button type="button" aria-pressed={activeOnly} onClick={() => updateFilters({ activeOnly: true })}>Minhas áreas ativas <span>{activeCount}</span></button>
+        <button type="button" aria-pressed={activeOnly} onClick={() => updateFilters({ activeOnly: true })}>Com registros <span>{activeCount}</span></button>
       </ElementoAbas>
-      <p className="ds-nota elemento-contagem" role="status">{filtered.length} de {areas.length} áreas{activeOnly ? ', só as áreas ativas' : ''}</p>
+      <p className="ds-nota elemento-contagem" role="status">{filtered.length} de {areas.length} áreas{activeOnly ? ', só as com registros' : ''}</p>
       <div className="elemento-lista" key={id}>{filtered.map((area, ordem) => {
         const score = scores.find((entry) => entry.areaId === area.id);
         return <ElementoRuna
@@ -149,7 +150,7 @@ function ElementComposition({ id }: { id: ElementId }) {
           areaId={area.id}
           nome={area.name}
           descricao={area.description}
-          ativa={selectedAreas.includes(area.id)}
+          ativa={recorded.has(area.id)}
           pontos={score?.score ?? 0}
           rituais={score?.taskCount ?? 0}
           fracao={strongest > 0 ? (score?.score ?? 0) / strongest : 0}

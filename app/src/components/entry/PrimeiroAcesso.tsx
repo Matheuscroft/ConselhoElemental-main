@@ -7,9 +7,8 @@ import {
   type FirstRunStep,
   initialFirstRunStep,
   nextFirstRunStep,
-  getOpeningAreas,
+  clearOpeningAreas,
   rememberAwakeningSeen,
-  setOpeningAreas,
   setOpeningName,
 } from '@/lib/sanctuary/first-run';
 import {
@@ -69,9 +68,8 @@ export function PrimeiroAcesso() {
   if (step === 'foco') {
     return (
       <FocoInicial
-        iniciais={getOpeningAreas()}
         despertou={despertou}
-        aoConcluir={(areas) => { setOpeningAreas(areas); setStep('entrada'); }}
+        aoConcluir={() => { clearOpeningAreas(); setStep('entrada'); }}
         aoVoltar={() => setStep('pesquisa')}
       />
     );

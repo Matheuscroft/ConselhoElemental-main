@@ -1,21 +1,12 @@
 import { useEffect } from 'react';
-import { clearOpeningAreas, getOpeningAreas } from '@/lib/sanctuary/first-run';
-import { sanearAreas } from '@/lib/sanctuary/foco-inicial';
-import { useAppStore } from '@/stores/appStore';
+import { clearOpeningAreas } from '@/lib/sanctuary/first-run';
 
 /**
- * Hands the areas chosen in the opening (kept on the device before the account existed) to the app, once.
- * It only acts when the app has no areas of its own yet, so it never overwrites a choice the person already made
- * there, and it always clears what it read, so it can never run twice. Renders nothing.
+ * Versions before 01/12/2026 let the opening choose areas and handed them to the app here. Every area now belongs
+ * to everyone (Matheus, 01/12/2026), so a choice left on the device is only removed. Renders nothing.
  */
 export function AplicarFocoInicial() {
-  useEffect(() => {
-    const ids = sanearAreas(getOpeningAreas());
-    if (ids.length === 0) return;
-    const { onboarding, selectArea } = useAppStore.getState();
-    if (onboarding.selectedAreas.length === 0) ids.forEach((id) => selectArea(id));
-    clearOpeningAreas();
-  }, []);
+  useEffect(() => { clearOpeningAreas(); }, []);
   return null;
 }
 

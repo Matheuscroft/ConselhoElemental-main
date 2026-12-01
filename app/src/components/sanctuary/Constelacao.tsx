@@ -75,11 +75,13 @@ function pintar(posicoes: readonly HTMLElement[], fase: number, largura: number)
 function CartaoDeFoco({ id, pendentes }: { id: ElementId; pendentes: number }) {
   const user = useAppStore((state) => state.user);
   const customAreas = useAppStore((state) => state.customAreas);
-  const selectedAreas = useAppStore((state) => state.onboarding.selectedAreas);
+  // Every area belongs to everyone (01/12/2026): the ones shown first are where something was recorded.
+  const getAreaScores = useAppStore((state) => state.getAreaScores);
+  const comRegistros = getAreaScores().filter((score) => score.score > 0).map((score) => score.areaId);
   const nome = ELEMENTS[id].name;
   const xp = user[XP_DO_ELEMENTO[id]] ?? 0;
   const progresso = progressoDoNivel(xp);
-  const vertentes = vertentesDoElemento(id, [...AREAS, ...customAreas], selectedAreas, 2);
+  const vertentes = vertentesDoElemento(id, [...AREAS, ...customAreas], comRegistros, 2);
   const format = (valor: number) => valor.toLocaleString('pt-BR', { maximumFractionDigits: 0 });
   return <section className="ep-foco ds-pane material-vidro" data-element={id} aria-label="Elemento em foco" style={{ '--element-accent': ACENTO[id] } as CSSProperties}>
     <div className="ep-foco-corpo" key={id}>

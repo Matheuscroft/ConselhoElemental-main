@@ -122,11 +122,9 @@
 .entry-area-groups details[open] summary::after { content: '−'; }
 .entry-area-groups summary > span { flex: 1; }
 .entry-area-groups summary > small { font-size: var(--ds-text-micro); color: #b3becb; }
-.entry-area-groups details > div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-block: 0 16px; }
-.entry-area-groups button { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; color: #d7dee7; font: 13px/1.5 Inter,system-ui,sans-serif; padding: 11px; border: 1px solid #536071; border-radius: 10px; background: #0b111b; }
-.entry-area-groups button[aria-pressed=true] { border-color: var(--onboarding-element); color: var(--onboarding-element); background: #25302f; }
-.entry-shell .entry-main .entry-selection-count { font-size: var(--ds-text-micro); margin-top: 18px; }
+/* Presented, not chosen (01/12/2026): every area belongs to everyone. */
+.entry-area-groups .entry-area-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 0 0 16px; list-style: none; }
+.entry-area-list li { min-height: 44px; display: flex; align-items: center; color: #d7dee7; font: 13px/1.5 Inter,system-ui,sans-serif; padding: 10px 11px; border: 1px solid #53607180; border-radius: 12px; }
 .entry-onboarding-actions { display: grid; grid-template-columns: auto 1fr; gap: 12px; }
-.entry-onboarding-actions .entry-primary:disabled { opacity: .5; }
 .entry-footer a { min-height: 44px; display: inline-flex; align-items: center; color: #b4bfcd; text-underline-offset: 4px; }
 .entry-import a { min-height: 44px; display: inline-flex; align-items: center; }

@@ -61,10 +61,7 @@ const {
   normaliseName,
   rememberAwakeningSeen,
   setOpeningName,
-  getOpeningAreas,
-  setOpeningAreas,
   clearOpeningAreas,
-  MAX_OPENING_AREAS,
 } = firstRun;
 
 const withStorage = (run, { denied = false } = {}) => {
@@ -152,22 +149,14 @@ test('each question can be answered or left for later', () => {
   assert.ok(markup.includes('maxLength="40"') || markup.includes('maxlength="40"'), 'the name field is capped');
 });
 
-test('the chosen areas are kept as clean ids on this device, never trusted raw, and cleared once handed over', () => {
+test('no areas are chosen in the opening any more: a choice left by an older version is only removed', () => {
+  // Every area belongs to everyone (Matheus, 01/12/2026).
+  assert.equal(firstRun.getOpeningAreas, undefined);
+  assert.equal(firstRun.setOpeningAreas, undefined);
   withStorage((store) => {
-    assert.deepEqual(getOpeningAreas(), []);
-    setOpeningAreas(['area-saude', 'area-saude', 'area-carreira', '', 42]);
-    assert.deepEqual(getOpeningAreas(), ['area-saude', 'area-carreira']);
-    store.set('ce:inicio:areas', '{"not":"a list"}');
-    assert.deepEqual(getOpeningAreas(), []);
-    store.set('ce:inicio:areas', 'not json');
-    assert.deepEqual(getOpeningAreas(), []);
-    setOpeningAreas(Array.from({ length: 100 }, (_, i) => `area-${i}`));
-    assert.equal(getOpeningAreas().length, MAX_OPENING_AREAS);
+    store.set('ce:inicio:areas', '["area-saude"]');
     clearOpeningAreas();
     assert.equal(store.has('ce:inicio:areas'), false);
   });
-  withStorage(() => {
-    assert.deepEqual(getOpeningAreas(), [], 'denied storage reads as nothing chosen');
-    setOpeningAreas(['area-saude']);
-  }, { denied: true });
+  withStorage(() => { assert.doesNotThrow(() => clearOpeningAreas()); }, { denied: true });
 });

@@ -60,38 +60,12 @@ export function setOpeningName(raw: string): void {
 }
 
 /**
- * The areas of life the person chose to look after, kept on this device until the account exists (the app's own store
- * only loads after sign-in). Ids only, deduplicated and capped; anything that is not a short string is dropped.
+ * Versions before 01/12/2026 kept, on the device, the areas chosen in the opening. Nothing is chosen any more
+ * (every area belongs to everyone), so what is left there is only removed.
  */
-export const MAX_OPENING_AREAS = 40;
-
-export function getOpeningAreas(): string[] {
-  const raw = read(AREAS_KEY);
-  if (!raw) return [];
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    const ids = parsed.filter((id): id is string => typeof id === 'string' && id.length > 0 && id.length <= 80);
-    return [...new Set(ids)].slice(0, MAX_OPENING_AREAS);
-  } catch {
-    return [];
-  }
-}
-
-export function setOpeningAreas(ids: readonly string[]): void {
-  const limpo = [...new Set(ids.filter((id) => typeof id === 'string' && id.length > 0 && id.length <= 80))].slice(0, MAX_OPENING_AREAS);
-  if (typeof window === 'undefined') return;
-  try {
-    if (limpo.length === 0) window.localStorage.removeItem(AREAS_KEY);
-    else window.localStorage.setItem(AREAS_KEY, JSON.stringify(limpo));
-  } catch {
-    // Nothing to recover: the choice is simply asked for again in the app.
-  }
-}
-
-/** Called once the choice has been handed to the app, so it is never applied twice. */
 export function clearOpeningAreas(): void {
-  setOpeningAreas([]);
+  if (typeof window === 'undefined') return;
+  try { window.localStorage.removeItem(AREAS_KEY); } catch { /* nothing to recover */ }
 }
 
 /** The steps of the first open, in order. */

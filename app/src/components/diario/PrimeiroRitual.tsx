@@ -4,7 +4,7 @@ import { SeloElemental } from '@/components/elemental/SeloElemental';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { RitualCreateSheet } from '@/components/rituals/RitualCreateSheet';
 import { AREAS } from '@/constants';
-import { areasDoElemento, contagemPorElemento } from '@/lib/sanctuary/foco-inicial';
+import { areasDoElemento } from '@/lib/sanctuary/foco-inicial';
 import { getZodiacPreference } from '@/lib/sanctuary/zodiac';
 import {
   EVENTO_DO_DIARIO, NOME_DO_ELEMENTO, PRIMEIRO_RITUAL_ESFORCO, PRIMEIRO_RITUAL_MINUTOS, TEXTO_DO_PRIMEIRO_RITUAL,
@@ -45,7 +45,6 @@ export function usePrimeiroRitual(): PrimeiroRitualEstado {
   const tasks = useAppStore((s) => s.tasks);
   const actions = useAppStore((s) => s.actions);
   const habits = useAppStore((s) => s.habits);
-  const selecionadas = useAppStore((s) => s.onboarding.selectedAreas);
   const cronometro = useAppStore((s) => s.timer.entityId !== null);
   const addTask = useAppStore((s) => s.addTask);
   const completeTask = useAppStore((s) => s.completeTask);
@@ -59,11 +58,9 @@ export function usePrimeiroRitual(): PrimeiroRitualEstado {
     return () => window.removeEventListener(EVENTO_DO_DIARIO, reler);
   }, [contaId]);
 
-  const elemento = useMemo(
-    () => elementoDoPrimeiroRitual(contagemPorElemento(new Set(selecionadas)), getZodiacPreference()?.element ?? null),
-    [selecionadas],
-  );
-  const areaId = useMemo(() => areaDoPrimeiroRitual(selecionadas, areasDoElemento(elemento).map((a) => a.id)), [selecionadas, elemento]);
+  // No areas are chosen any more (01/12/2026): the element comes from the sign, the encargo starts without an area.
+  const elemento = useMemo(() => elementoDoPrimeiroRitual({}, getZodiacPreference()?.element ?? null), []);
+  const areaId = useMemo(() => areaDoPrimeiroRitual([], areasDoElemento(elemento).map((a) => a.id)), [elemento]);
   const areaNome = areaId ? AREAS.find((a) => a.id === areaId)?.name ?? null : null;
 
   const tarefa = local.primeiroRitual?.tarefaId ? tasks.find((t) => t.id === local.primeiroRitual?.tarefaId && !t.isCompleted) ?? null : null;

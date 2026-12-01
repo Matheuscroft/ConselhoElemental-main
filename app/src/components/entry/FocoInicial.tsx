@@ -1,11 +1,11 @@
-import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { ElementIcon } from '@/components/elemental/ArcaneIcon';
 import { GlifoArea } from '@/components/elemental/GlifoArea';
 import { FundoGrimorio } from '@/components/entry/FundoGrimorio';
 import { useLuzDoToque, useParalaxe } from '@/components/sanctuary/useCenaViva';
 import { ACENTO, AURA } from '@/lib/design/palette';
-import { areasDoElemento, contagemPorElemento, ORDEM_DO_FOCO, sanearAreas, type ElementoDoFoco } from '@/lib/sanctuary/foco-inicial';
+import { areasDoElemento, ORDEM_DO_FOCO, type ElementoDoFoco } from '@/lib/sanctuary/foco-inicial';
 import './foco-inicial.css';
 
 const NOME: Record<ElementoDoFoco, string> = { terra: 'Terra', fogo: 'Fogo', agua: 'Água', ar: 'Ar' };
@@ -15,32 +15,22 @@ const pedeMenosMovimento = (): boolean =>
   typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
- * The fourth and last question of the opening: what the person wants to look after. Four glass spheres, one per
- * element; touching one opens its areas as chips, and what is chosen is counted on the sphere. Nothing is required:
- * an empty choice simply continues. The answer is a list of ids, kept on the device until the account exists.
+ * The fourth and last step of the opening: what the person will look after. Four glass spheres, one per element;
+ * touching one shows its areas. Nothing is chosen here (Matheus, 01/12/2026): every area belongs to everyone, so
+ * this only presents them; what is the person's own is what they create later.
  */
-export function FocoInicial({ iniciais = [], despertou = false, aoConcluir, aoVoltar }: {
-  iniciais?: readonly string[];
+export function FocoInicial({ despertou = false, aoConcluir, aoVoltar }: {
   despertou?: boolean;
-  aoConcluir: (areas: string[]) => void;
+  aoConcluir: () => void;
   aoVoltar: () => void;
 }) {
   const [ativo, setAtivo] = useState<ElementoDoFoco>('terra');
-  const [escolhidas, setEscolhidas] = useState<ReadonlySet<string>>(() => new Set(sanearAreas(iniciais)));
   const raizRef = useRef<HTMLElement>(null);
   const abasRef = useRef<Array<HTMLButtonElement | null>>([]);
   useParalaxe(raizRef, !pedeMenosMovimento());
   useLuzDoToque(raizRef);
 
-  const contagem = useMemo(() => contagemPorElemento(escolhidas), [escolhidas]);
   const areas = areasDoElemento(ativo);
-  const total = escolhidas.size;
-
-  const alternar = (id: string) => setEscolhidas((atual) => {
-    const proximo = new Set(atual);
-    if (proximo.has(id)) proximo.delete(id); else proximo.add(id);
-    return proximo;
-  });
 
   const aoTeclar = (evento: KeyboardEvent<HTMLButtonElement>, indice: number) => {
     const salto = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>)[evento.key];
@@ -68,8 +58,8 @@ export function FocoInicial({ iniciais = [], despertou = false, aoConcluir, aoVo
         </header>
 
         <div className="foco-titulo">
-          <h1 className="pesquisa-pergunta">O que você quer cuidar?</h1>
-          <p className="pesquisa-ajuda">Toque num elemento e escolha as áreas que fazem parte da sua vida. Você muda isso quando quiser.</p>
+          <h1 className="pesquisa-pergunta">O que você vai cuidar</h1>
+          <p className="pesquisa-ajuda">Cada elemento reúne áreas da sua vida, e todas já são suas. Toque num elemento para conhecê-las.</p>
         </div>
 
         <div className="foco-orbes" role="tablist" aria-label="Elementos">
@@ -85,17 +75,14 @@ export function FocoInicial({ iniciais = [], despertou = false, aoConcluir, aoVo
               tabIndex={ativo === id ? 0 : -1}
               className="foco-aba"
               data-ativo={ativo === id}
-              data-tem={contagem[id] > 0}
               style={{ '--aba-cor': AURA[id], '--aba-i': indice } as CSSProperties}
               onClick={() => setAtivo(id)}
               onKeyDown={(evento) => aoTeclar(evento, indice)}
             >
               <span className="foco-esfera">
                 <ElementIcon element={id} size={28} />
-                {contagem[id] > 0 ? <b key={contagem[id]} className="foco-contagem" aria-hidden="true">{contagem[id]}</b> : null}
               </span>
               <strong>{NOME[id]}</strong>
-              <span className="sr-only">{contagem[id] > 0 ? `${contagem[id]} selecionadas` : 'nenhuma selecionada'}</span>
             </button>
           ))}
         </div>
@@ -105,26 +92,22 @@ export function FocoInicial({ iniciais = [], despertou = false, aoConcluir, aoVo
           <div id="foco-painel" role="tabpanel" aria-labelledby={`foco-aba-${ativo}`} className="pesquisa-painel ds-glass-float foco-painel" data-luz="">
             <div className="foco-cabeca">
               <strong>{PAPEL[ativo]}</strong>
-              <small>{contagem[ativo]} de {areas.length}</small>
+              <small>{areas.length} áreas</small>
             </div>
-            <div className="foco-areas" key={ativo}>
-              {areas.map((area, indice) => {
-                const marcada = escolhidas.has(area.id);
-                return (
-                  <button key={area.id} type="button" className="foco-area" aria-pressed={marcada} style={{ '--i': indice } as CSSProperties} onClick={() => alternar(area.id)}>
-                    <span className="foco-visto" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>
-                    <GlifoArea areaId={area.id} style={{ marginInlineEnd: 8 }} />
-                    <span>{area.nome}</span>
-                  </button>
-                );
-              })}
-            </div>
+            <ul className="foco-areas" key={ativo} aria-label={`Áreas de ${NOME[ativo]}`}>
+              {areas.map((area, indice) => (
+                <li key={area.id} className="foco-area" data-apresenta="" style={{ '--i': indice } as CSSProperties}>
+                  <GlifoArea areaId={area.id} style={{ marginInlineEnd: 8 }} />
+                  <span>{area.nome}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
         <div className="pesquisa-acoes">
-          <button type="button" className="pesquisa-primaria" onClick={() => aoConcluir([...escolhidas])}>
-            <span>{total ? `Continuar · ${total} ${total === 1 ? 'área' : 'áreas'}` : 'Escolher depois'}</span>
+          <button type="button" className="pesquisa-primaria" onClick={aoConcluir}>
+            <span>Continuar</span>
             <ArrowRight size={20} aria-hidden="true" />
           </button>
           <div className="pesquisa-extra">

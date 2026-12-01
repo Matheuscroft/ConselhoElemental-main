@@ -21,7 +21,6 @@ export interface TrilhaLida { readonly archived: boolean; readonly total: number
 export interface EstadoDoDiario {
   /** Viu o Despertar ou já tem conta. */
   readonly entrou: boolean;
-  readonly areasEscolhidas: number;
   readonly areasConhecidas: readonly string[];
   readonly habitos: readonly HabitoLido[];
   readonly acoes: readonly AcaoLida[];
@@ -73,7 +72,7 @@ const melhorSequencia = (estado: EstadoDoDiario): number =>
 
 export const PROVAS: readonly DefinicaoDeProva[] = [
   { id: 'despertar.chamado', capitulo: 'despertar', titulo: 'O Chamado', objetivo: 'Entrar no Conselho', visita: false, cumprida: (e) => e.entrou },
-  { id: 'despertar.dominios', capitulo: 'despertar', titulo: 'Os Quatro Domínios', objetivo: 'Escolher suas áreas', visita: false, cumprida: (e) => e.areasEscolhidas >= 1 },
+  { id: 'despertar.dominios', capitulo: 'despertar', titulo: 'Os Quatro Domínios', objetivo: 'Receber as áreas da sua vida', visita: false, cumprida: (e) => e.entrou },
   { id: 'ritual.primeiro-selo', capitulo: 'ritual', titulo: 'O Primeiro Selo', objetivo: 'Concluir um encargo', visita: false, cumprida: (e) => e.acoes.some(ritualPago) },
   { id: 'ritual.duas-forcas', capitulo: 'ritual', titulo: 'Duas Forças', objetivo: 'Fazer algo em dois elementos', visita: false, cumprida: (e) => elementosConcluidos(e).size >= 2 },
   { id: 'ritual.equilibrio', capitulo: 'ritual', titulo: 'O Equilíbrio', objetivo: 'Abrir o Pilares', visita: true, cumprida: (e) => Boolean(e.visitas.pilares) },

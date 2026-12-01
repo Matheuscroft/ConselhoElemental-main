@@ -19,20 +19,18 @@ export function useDiario(): DiarioDerivado {
   const drafts = useAppStore((s) => s.drafts);
   const commitments = useAppStore((s) => s.commitments);
   const customAreas = useAppStore((s) => s.customAreas);
-  const areasEscolhidas = useAppStore((s) => s.onboarding.selectedAreas.length);
   const [local, setLocal] = useState(() => lerDiario(contaId));
 
   const derivado = useMemo(() => {
     const trilhas = buildQuestTrails({ tasks, habits, quests, projects }).map((t) => ({ archived: t.archived, total: t.total, done: t.done }));
     const estado: EstadoDoDiario = {
       entrou: contaId !== null || hasSeenAwakening(),
-      areasEscolhidas,
       areasConhecidas: [...AREAS, ...customAreas].map((a) => a.id),
       habitos: habits, acoes: actions, trilhas,
       rascunhos: drafts.length, compromissos: commitments.length, visitas: {},
     };
     return derivarDiario(estado, local, new Date());
-  }, [contaId, habits, actions, tasks, quests, projects, drafts, commitments, customAreas, areasEscolhidas, local]);
+  }, [contaId, habits, actions, tasks, quests, projects, drafts, commitments, customAreas, local]);
 
   // Guarda o que a leitura selou. Atualizar o estado durante o render é o padrão do React para "ajustar a partir de uma leitura".
   if (derivado.mudou) setLocal(derivado.local);

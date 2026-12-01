@@ -501,6 +501,7 @@ export interface TaskFilters {
 // ============================================
 export interface OnboardingState {
   step: number;
+  /** Always empty: every area belongs to everyone (01/12/2026). Kept so older saved progress still reads. */
   selectedAreas: string[];
   avatar: string;
   isComplete: boolean;

@@ -4,7 +4,8 @@ const origin='https://fixture.test',limit=5*1024*1024;
 function quotaStorage(before,cap=limit){const memory=new Map(Object.entries(before).map(([part,value])=>[part==='core'?'conselho-elemental-storage':'dominio-do-mago-workout-storage-v1',value]).filter(([,v])=>v!==null));memory.set('unrelated','untouched');let peak=0;
  const used=next=>[...next].reduce((n,[k,v])=>n+2*(k.length+v.length),0);return {memory,used:()=>used(memory),get peak(){return peak;},getItem:k=>memory.get(k)??null,setItem(k,v){const next=new Map(memory);next.set(k,v);const bytes=used(next);if(bytes>cap)throw new DOMException('The quota has been exceeded.','QuotaExceededError');memory.set(k,v);peak=Math.max(peak,bytes);},removeItem:k=>memory.delete(k)};}
 async function setup(){const f=fixture(),initial=f.captureProgress(origin),before=Object.fromEntries(Object.entries(initial.stores).map(([part,v])=>[part,JSON.stringify({state:v.state,version:v.version})]));
- for(let i=0;i<35;i++)f.core.getState().addDraft('Synthetic large note '+i,'abcde'.repeat(4000));const habit=f.core.getState().addHabit({name:'Quota fixture',elementId:'ar',plannedTimeMinutes:5,plannedPoints:2});f.core.getState().completeHabit(habit.id,5,new Date());
+ // Sized to exceed 5MiB in the old plain journal (the exercise catalog left the account in item 15).
+ for(let i=0;i<90;i++)f.core.getState().addDraft('Synthetic large note '+i,'abcde'.repeat(4000));const habit=f.core.getState().addHabit({name:'Quota fixture',elementId:'ar',plannedTimeMinutes:5,plannedPoints:2});f.core.getState().completeHabit(habit.id,5,new Date());
  const snapshot=JSON.parse(JSON.stringify(f.captureProgress('http://127.0.0.1:5173')));snapshot.appVersion='0.1.130';const backup=await f.createProgressBackup(snapshot),journal=await api.prepareRestoreJournal(before,backup,origin);const payload=await api.decodeRestoreJournalPayload(JSON.parse(journal).payload);const old=JSON.stringify({payload,checksum:createHash('sha256').update(payload).digest('hex')});return {f,before,backup,snapshot,journal,old};}
 const context=storage=>({origin,storage:()=>storage,otherTabsClosed:true,locks:{request:async(_,o,fn)=>fn({mode:o.mode})}});
 function check(storage,snapshot){for(const p of Object.values(snapshot.stores))assert.deepEqual(JSON.parse(storage.getItem(p.key)).state,p.state);assert.equal(storage.getItem(api.RESTORE_JOURNAL_KEY),null);assert.equal(storage.getItem('unrelated'),'untouched');}
@@ -20,7 +21,7 @@ test('realistic 5MiB quota reproduces the old failure and accepts the same compl
 test('one resume completes an old quota-interrupted plain journal without reselecting or losing XP',async()=>{
  const f=await setup(),storage=quotaStorage(f.before);await assert.rejects(api.executePreparedRestore(storage,f.old,origin),e=>e.name==='QuotaExceededError');const review=await api.reviewPendingRestore(storage,origin);assert.equal(review.outcome,'rollback');
  assert.equal(await api.runExclusiveRestore(context(storage),{mode:'resume-import-local',expected:review.baseline,recoveryConfirmed:true}),'local-ready');check(storage,f.snapshot);assert.ok(storage.peak<=limit);
- const reloaded=fixture([],storage.memory);assert.equal(reloaded.core.getState().user.xp_air,f.snapshot.stores.core.state.user.xp_air);assert.equal(reloaded.core.getState().drafts.length,35);
+ const reloaded=fixture([],storage.memory);assert.equal(reloaded.core.getState().user.xp_air,f.snapshot.stores.core.state.user.xp_air);assert.equal(reloaded.core.getState().drafts.length,90);
 });
 
 test('a destination larger than quota fails protected, while conflicts or missing resume consent never overwrite data',async()=>{
