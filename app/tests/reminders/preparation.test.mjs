@@ -49,7 +49,7 @@ test('binding, pending account/recovery, missing local mode, wrong document and 
   if(reason==='mode')a.f.memory.delete(a.m.LOCAL_PROGRESS_MODE_KEY);
   if(reason==='local-document')a.ctx.localDocument=false;
   if(reason==='online-document')a.ctx.liveAccountDocument=true;
-  if(reason==='live-snapshot'){const original=a.ctx.readProgress;a.ctx.readProgress=()=>{const next=structuredClone(original());next.stores.core.state.user.xp_air+=1;return next;};}
+  if(reason==='live-snapshot'){const original=a.ctx.readProgress;a.ctx.readProgress=()=>{const next=structuredClone(original());next.stores.core.state.user.name+=' (outra aba)';return next;};}
   if(reason==='pending')a.memory.set(a.m.REMINDER_HANDOFF_KEY,'existing');
   if(reason==='unsupported')a.identity.sourceType='sequence';
   if(reason==='identity')a.identity.sourceId='missing';

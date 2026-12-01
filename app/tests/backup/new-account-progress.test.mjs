@@ -102,7 +102,7 @@ test('a newly bound account saves subsequent real-store edits through the existi
    const sync=f.api.createLiveAccountSync({origin:f.origin,storage:f.storage,isExclusive:f.api.hasExclusiveProgressSession,session:{client:f.client,userId:f.userId,bindingRaw:started.bindingRaw,allProfilesConfirmed:true,dispose(){}}});
    const local=fixture([],f.memory);local.core.getState().addDraft('Primeira ideia','Synthetic content');
    await sync.flush();assert.equal(sync.getSnapshot().status,'saved');
-   const remote=await f.transport.readProgress(f.userId);assert.equal(JSON.parse(remote.archive).stores.core.state.drafts[0].title,'Primeira ideia');assert.equal(JSON.parse(remote.archive).stores.core.state.user.xp_air,0);
+   const remote=await f.transport.readProgress(f.userId);assert.equal(JSON.parse(remote.archive).stores.core.state.drafts[0].title,'Primeira ideia');const saved=JSON.parse(remote.archive);assert.equal(saved.schemaVersion,2,'saved in format 2');assert.equal('xp_air' in saved.stores.core.state.user,false,'XP is not saved: it is the sum of the events');
    sync.stop();events.push('saved');
  }});
  assert.deepEqual(events,['saved']);

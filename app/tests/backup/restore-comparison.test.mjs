@@ -40,7 +40,7 @@ test('metadata differences are explicit and comparisons freeze the current state
   const f=fixture();const current=snapshot(f),incoming=structuredClone(current);
   incoming.appVersion='0.0.1';incoming.source.origin='https://other.test';
   const text=await archive(f,incoming);const before=f.progressFingerprint(current);
-  const pending=f.compareProgressBackup(text,current);current.stores.core.state.user.xp_fire=999;
+  const pending=f.compareProgressBackup(text,current);current.stores.core.state.user.name='Outro nome';
   const result=await pending;assert.equal(result.baseline,before);assert.equal(result.sameOrigin,false);assert.equal(result.sameVersion,false);
   assert.notEqual(f.progressFingerprint(current),result.baseline);
 });
@@ -49,7 +49,7 @@ test('fingerprints ignore object key order and export timestamp but retain array
   const f=fixture();const a=snapshot(f),b=structuredClone(a);
   b.createdAt='2000-01-01';b.stores.core.state.user=Object.fromEntries(Object.entries(b.stores.core.state.user).reverse());
   assert.equal(f.progressFingerprint(a),f.progressFingerprint(b));
-  b.stores.core.state.user.xp_water=7;assert.notEqual(f.progressFingerprint(a),f.progressFingerprint(b));
+  b.stores.core.state.user.name='Outro nome';assert.notEqual(f.progressFingerprint(a),f.progressFingerprint(b));
 });
 
 test('duplicate or missing IDs, malformed account snapshots and tampering reject comparison',async()=>{
@@ -68,4 +68,10 @@ test('remaining data includes character, measurements and profile registration c
   const result=await f.compareProgressBackup(await archive(f,incoming),current);
   assert.equal(row(result,'Demais dados do perfil',a.id).changed,1);
   assert.equal(result.accounts.find(p=>p.id===a.id).name,'Novo nome');
+});
+
+test('XP balances and the stale copy of the active profile are derived, not progress: they do not change a fingerprint', () => {
+  const f=fixture();const a=snapshot(f),b=structuredClone(a);
+  b.stores.core.state.user.xp_water=7;b.stores.core.state.actions=[];
+  assert.equal(f.progressFingerprint(a),f.progressFingerprint(b));
 });

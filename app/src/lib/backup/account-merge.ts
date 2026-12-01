@@ -1,4 +1,4 @@
-import type { ProgressSnapshot } from './progress-backup';
+import { savedStores, type ProgressSnapshot } from './progress-backup';
 import { completionIds, completionsByHabit, settleMergedProfile } from './merge-completions';
 
 /**
@@ -230,8 +230,11 @@ export function mergeProgressSnapshots(base: ProgressSnapshot | null, local: Pro
   return { snapshot, report: merged.report };
 }
 
-/** True when two archives carry the same domain content, ignoring envelope dates. */
+/**
+ * True when two archives carry the same domain content, ignoring envelope dates. Compared as
+ * saved (format 2): derived values and the stale copy of the active profile do not count.
+ */
 export function sameProgressContent(a: ProgressSnapshot, b: ProgressSnapshot): boolean {
-  return canonicalJson(a.stores) === canonicalJson(b.stores);
+  return canonicalJson(savedStores(a)) === canonicalJson(savedStores(b));
 }
 export type { Json as MergeJson };

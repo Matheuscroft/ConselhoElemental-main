@@ -29,7 +29,7 @@ test('local review preserves raw progress, exact XP and profiles without I/O and
 
 test('local edits, profile changes, origin changes, cancellation and critical data errors prevent a current review',async()=>{
  for(const mode of ['edit','profile','origin','cancel','audit']){
-  const f=await setup();if(mode==='edit')f.f.core.getState().addDraft('Nova','');else if(mode==='profile')f.f.core.getState().createAccount('Outra',false);else if(mode==='origin')f.context.origin='https://other.test';else if(mode==='cancel')f.cancel();else f.f.core.setState(s=>({user:{...s.user,xp_fire:-1}}));
+  const f=await setup();if(mode==='edit')f.f.core.getState().addDraft('Nova','');else if(mode==='profile')f.f.core.getState().createAccount('Outra',false);else if(mode==='origin')f.context.origin='https://other.test';else if(mode==='cancel')f.cancel();else f.f.core.setState(s=>({tasks:[...s.tasks,{...s.tasks[0]??{},id:'elemento-invalido',title:'Elemento inválido',elementId:'lava',isCompleted:false,childItems:[]}]}));
   assert.throws(()=>api.assertLocalAssociationReviewCurrent(f.review,f.context));
   if(mode==='audit')await assert.rejects(api.prepareLocalAssociationReview(f.context),/precisam de revisão/);
  }

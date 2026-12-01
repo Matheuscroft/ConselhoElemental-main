@@ -1,4 +1,13 @@
 /** A read-only archive of the two existing persist projections, not a new data store. */
+import { decodeCore, encodeCore, encodeCoreFaithfully, FORMAT2_CORE_LISTS, FORMAT2_CORE_OBJECTS } from '@/lib/domain/format2';
+
+/**
+ * What is saved in the account and exported as a copy is written in format 2 (items 11c + 12d,
+ * `src/lib/domain/format2.ts`), or in format 1 when the way back would not be exact. Both are
+ * always read. Internal safety copies (restores, recovery, previews) stay in format 1: they must
+ * give back this device's exact bytes. Inside the app a snapshot always has the memory shape.
+ */
+export const SAVED_FORMAT: SchemaVersion = 2;
 export const BACKUP_FORMAT = 'conselho-elemental-progress';
 export const MAX_BACKUP_BYTES = 20 * 1024 * 1024;
 export const STORE_KEYS = { core: 'conselho-elemental-storage', fitness: 'dominio-do-mago-workout-storage-v1' } as const;
@@ -34,26 +43,27 @@ function checkJson(value: unknown, depth = 0): void {
     checkJson(child, depth + 1);
   }
 }
-function checkStore(value: unknown, type: keyof typeof STORE_KEYS): asserts value is StoreArchive {
+export type SchemaVersion = 1 | 2;
+function checkStore(value: unknown, type: keyof typeof STORE_KEYS, schemaVersion: SchemaVersion = 1): asserts value is StoreArchive {
   if (!object(value)) fail('Falta uma das partes do progresso.');
   exactKeys(value, ['key', 'version', 'state']);
   if (value.key !== STORE_KEYS[type] || value.version !== 0 || !object(value.state)) fail('Versão de armazenamento incompatível.');
   const state = value.state;
-  const lists = type === 'core' ? coreLists : [];
-  const objects = type === 'core' ? coreObjects : fitnessObjects;
+  const lists: readonly string[] = type === 'core' ? (schemaVersion === 2 ? FORMAT2_CORE_LISTS : coreLists) : [];
+  const objects: readonly string[] = type === 'core' ? (schemaVersion === 2 ? FORMAT2_CORE_OBJECTS : coreObjects) : fitnessObjects;
   exactKeys(state, [...lists, ...objects, 'currentAccountId']);
   if (state.currentAccountId !== null && typeof state.currentAccountId !== 'string') fail('Identificação da conta inválida.');
   if (lists.some(key => !Array.isArray(state[key])) || objects.some(key => !object(state[key]))) fail('Dados de progresso incompletos.');
 }
-function checkSnapshot(value: unknown): asserts value is ProgressSnapshot {
+function checkSnapshot(value: unknown, schemaVersion: SchemaVersion = 1): asserts value is ProgressSnapshot {
   if (!object(value)) fail('Este arquivo não é um backup de progresso.');
   exactKeys(value, ['format', 'schemaVersion', 'appVersion', 'createdAt', 'source', 'stores']);
-  if (value.format !== BACKUP_FORMAT || value.schemaVersion !== 1) fail('Formato de backup não suportado.');
+  if (value.format !== BACKUP_FORMAT || value.schemaVersion !== schemaVersion) fail('Formato de backup não suportado.');
   if (typeof value.appVersion !== 'string' || typeof value.createdAt !== 'string' || !Number.isFinite(Date.parse(value.createdAt))) fail('Metadados do backup inválidos.');
   if (!object(value.source) || !object(value.stores)) fail('Origem ou partes do backup ausentes.');
   exactKeys(value.source, ['origin', 'accountId']); exactKeys(value.stores, ['core', 'fitness']);
   if (typeof value.source.origin !== 'string' || (value.source.accountId !== null && typeof value.source.accountId !== 'string')) fail('Origem do backup inválida.');
-  checkStore(value.stores.core, 'core'); checkStore(value.stores.fitness, 'fitness');
+  checkStore(value.stores.core, 'core', schemaVersion); checkStore(value.stores.fitness, 'fitness');
   if (value.source.accountId !== value.stores.core.state.currentAccountId || (value.source.accountId ?? 'local') !== value.stores.fitness.state.currentAccountId) fail('As contas dos dois módulos não estão alinhadas. Tente novamente após abrir Treinos.');
   checkJson(value);
 }
@@ -64,18 +74,19 @@ function checkSize(text: string) {
 export function validateProgressSnapshot(value: unknown): asserts value is ProgressSnapshot {
   checkSnapshot(value);
 }
-async function checksum(snapshot: ProgressSnapshot): Promise<string> {
+async function checksum(snapshot: object): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(snapshot)));
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 /** Serializes synchronously before hashing so edits during the await cannot change the archive. */
-export async function createProgressBackup(input: ProgressSnapshot): Promise<string> {
+export async function createProgressBackup(input: ProgressSnapshot, options: { format?: SchemaVersion } = {}): Promise<string> {
   checkJson(input);
   const serialized = JSON.stringify(input);
   checkSize(serialized);
   const snapshot: unknown = JSON.parse(serialized);
   checkSnapshot(snapshot);
-  const result = JSON.stringify({ ...snapshot, checksum: { algorithm: 'SHA-256', value: await checksum(snapshot) } }, null, 2);
+  const saved = options.format === 2 ? toFormat2(snapshot) ?? snapshot : snapshot;
+  const result = JSON.stringify({ ...saved, checksum: { algorithm: 'SHA-256', value: await checksum(saved) } }, null, 2);
   checkSize(result);
   return result;
 }
@@ -86,11 +97,16 @@ export async function inspectProgressBackup(text: string): Promise<{ backup: Pro
   if (!object(value)) fail('Este arquivo não é um backup de progresso.');
   exactKeys(value, ['format', 'schemaVersion', 'appVersion', 'createdAt', 'source', 'stores', 'checksum']);
   const { checksum: signature, ...snapshot } = value;
-  checkSnapshot(snapshot);
+  const schemaVersion: SchemaVersion = snapshot.schemaVersion === 2 ? 2 : 1;
+  checkSnapshot(snapshot, schemaVersion);
   if (!object(signature) || signature.algorithm !== 'SHA-256' || typeof signature.value !== 'string' || !/^[a-f0-9]{64}$/.test(signature.value)) fail('Verificação de integridade ausente ou inválida.');
   exactKeys(signature, ['algorithm', 'value']);
   if (await checksum(snapshot) !== signature.value) fail('O conteúdo mudou desde a exportação. Nenhum dado foi alterado.');
-  return { backup: value as unknown as ProgressBackup, summary: summarizeProgress(snapshot) };
+  if (schemaVersion === 1) return { backup: value as unknown as ProgressBackup, summary: summarizeProgress(snapshot) };
+  // Format 2: back to the memory shape, checked as any format 1 archive.
+  const memory = fromFormat2(snapshot);
+  checkSnapshot(memory);
+  return { backup: { ...memory, checksum: { algorithm: 'SHA-256', value: await checksum(memory) } }, summary: summarizeProgress(memory) };
 }
 /** Summary of an already validated snapshot; never use this as an input validator. */
 export function summarizeProgress(snapshot: ProgressSnapshot): BackupSummary {
@@ -103,4 +119,27 @@ export function summarizeProgress(snapshot: ProgressSnapshot): BackupSummary {
   return { createdAt: snapshot.createdAt, appVersion: snapshot.appVersion, origin: snapshot.source.origin, accountId: snapshot.source.accountId,
     profiles: count(core.accounts), tasks: count(core.tasks), habits: count(core.habits), quests: count(core.quests), projects: count(core.projects), drafts: count(core.drafts), executions: count(core.executionLogs),
     fitnessAccounts: new Set([...Object.keys(legacy), ...Object.keys(native)]).size, sessions };
+}
+
+/** Format 2 of a checked snapshot, or `null` when the way back would not reproduce it exactly. */
+function toFormat2(snapshot: ProgressSnapshot): RecordValue | null {
+  const core = encodeCoreFaithfully(snapshot.stores.core.state, snapshot.stores.fitness.state);
+  if (!core) return null;
+  const encoded: unknown = JSON.parse(JSON.stringify({ ...snapshot, schemaVersion: 2, stores: { core: { ...snapshot.stores.core, state: core }, fitness: snapshot.stores.fitness } }));
+  try { checkSnapshot(encoded, 2); } catch { return null; }
+  return encoded as unknown as RecordValue;
+}
+/** The memory shape of a checked format 2 snapshot. */
+function fromFormat2(snapshot: ProgressSnapshot): ProgressSnapshot {
+  const decoded = decodeCore(snapshot.stores.core.state, snapshot.stores.fitness.state);
+  return JSON.parse(JSON.stringify({ ...snapshot, schemaVersion: 1, stores: { core: { ...snapshot.stores.core, state: decoded }, fitness: snapshot.stores.fitness } })) as ProgressSnapshot;
+}
+
+/**
+ * The two stores as they are saved: the main store in format 2, with Dates normalized as the archive
+ * does. Two snapshots with the same saved stores hold the same progress.
+ */
+export function savedStores(snapshot: ProgressSnapshot): RecordValue {
+  const stores = JSON.parse(JSON.stringify(snapshot.stores)) as { core: StoreArchive; fitness: StoreArchive };
+  return { ...stores, core: { ...stores.core, state: encodeCore(stores.core.state) } };
 }

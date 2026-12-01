@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Download, FileCheck2, ShieldCheck } from 'lucide-react';
 import { useAppStore } from '@/stores/appStore';
 import { captureProgress } from '@/lib/backup/capture-progress';
-import { createProgressBackup, inspectProgressBackup, MAX_BACKUP_BYTES, type BackupSummary } from '@/lib/backup/progress-backup';
+import { createProgressBackup, inspectProgressBackup, MAX_BACKUP_BYTES, SAVED_FORMAT, type BackupSummary } from '@/lib/backup/progress-backup';
 import { RestoreComparison } from './RestoreComparison';
 import { AccountPreparation } from './AccountPreparation';
 import './progress-backup.css';
@@ -35,7 +35,7 @@ export function ProgressBackup() {
   function download() {
     void run(async current => {
       const snapshot = captureProgress(window.location.origin);
-      const text = await createProgressBackup(snapshot);
+      const text = await createProgressBackup(snapshot, { format: SAVED_FORMAT });
       const verified = await inspectProgressBackup(text);
       if (!current()) return;
       const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));

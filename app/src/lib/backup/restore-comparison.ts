@@ -1,4 +1,4 @@
-import { createProgressBackup, inspectProgressBackup, type ProgressSnapshot } from './progress-backup';
+import { createProgressBackup, inspectProgressBackup, savedStores, type ProgressSnapshot } from './progress-backup';
 import { auditCriticalProgress, type CriticalProgressAudit } from './critical-progress';
 
 type Data = Record<string, unknown>;
@@ -34,8 +34,8 @@ function canonical(value: unknown): string {
   return JSON.stringify(value) ?? 'null';
 }
 export function progressFingerprint(snapshot: ProgressSnapshot): string {
-  // Capture includes Dates; normalize exactly as the archive does before comparing.
-  return canonical(JSON.parse(JSON.stringify(snapshot.stores)));
+  // Compared as saved (format 2): what is derived, or a stale copy, is not progress.
+  return canonical(savedStores(snapshot));
 }
 function index(value: unknown): Map<string, Data> {
   if (!Array.isArray(value)) invalid();

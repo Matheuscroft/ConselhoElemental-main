@@ -52,10 +52,10 @@ test('finish requires exact target, no journal, local marker and explicit new co
 
 test('foreign progress edits cannot be mistaken for the confirmed reminder target',async()=>{
  const a=setup();const raw=await m.stageReminderHandoff(a.session,a.origin,a.plan);a.commit();
- const core=JSON.parse(a.f.memory.get(a.f.STORE_KEYS.core));core.state.user.xp_air+=1;a.f.memory.set(a.f.STORE_KEYS.core,JSON.stringify(core));
+ const core=JSON.parse(a.f.memory.get(a.f.STORE_KEYS.core));core.state.user.name='Editado em outra aba';a.f.memory.set(a.f.STORE_KEYS.core,JSON.stringify(core));
  assert.equal((await m.reviewReminderHandoff(a.session,a.progress,a.origin)).status,'changed');
  await assert.rejects(m.finishReminderHandoff(a.session,a.progress,a.origin,raw,true));
- await m.cancelReminderHandoff(a.session,a.progress,a.origin,raw);assert.equal(JSON.parse(a.f.memory.get(a.f.STORE_KEYS.core)).state.user.xp_air,1);
+ await m.cancelReminderHandoff(a.session,a.progress,a.origin,raw);assert.equal(JSON.parse(a.f.memory.get(a.f.STORE_KEYS.core)).state.user.name,'Editado em outra aba');
 });
 
 test('corruption, foreign origin, stale consent and storage quota/readback failures never authorize navigation',async()=>{
