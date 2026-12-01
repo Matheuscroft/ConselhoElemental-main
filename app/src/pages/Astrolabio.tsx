@@ -72,7 +72,7 @@ function AstrolabioWorkspace() {
           </> : <VazioAstrolabio className="astrolabe-empty ast-panorama-vazio" titulo="A roda acende com a primeira pontuação"><p>Conclua um encargo e os quatro elementos começam a ganhar luz aqui. Hoje o Sol está em {sol.name}.</p><Link to="/rituais" className="elemental-action elemental-action-secondary">Ver meus Encargos</Link></VazioAstrolabio>}
           <dl>
             <div><dt><ArcaneIcon name="ritual" size={21} />Encargos</dt><dd><NumeroAstrolabio valor={tasks.length} /><small>{tasks.filter(t => t.isCompleted).length} concluídos</small></dd></div>
-            <div><dt><ArcaneIcon name="conquista" size={21} />Pontuação</dt><dd><span className="ast-numero">{format(user.totalScore)}</span><small>pontos totais</small></dd></div>
+            <div><dt><ArcaneIcon name="conquista" size={21} />Pontuação</dt><dd><span className="ast-numero">{format(elementScores.reduce((sum, item) => sum + item.score, 0))}</span><small>pontos elementais</small></dd></div>
             <div><dt><ArcaneIcon name="ciclo" size={21} />Ciclos</dt><dd><NumeroAstrolabio valor={habits.length} /><small>hábitos cadastrados</small></dd></div>
             <div><dt><ElementIcon element="fogo" size={21} />Constância</dt><dd><NumeroAstrolabio valor={user.streak} /><small>{user.streak === 1 ? 'dia de streak registrado' : 'dias de streak registrados'}</small></dd></div>
           </dl>

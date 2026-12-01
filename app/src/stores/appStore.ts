@@ -12,7 +12,7 @@ import { habitMatchesDate } from '@/lib/temporal/habit-schedule';
 import { calculateHabitStreak, findHabitScheduleRoot } from '@/lib/temporal/habit-streak';
 import { carryStepCompletions, deriveActions } from '@/lib/domain/derive-actions';
 import { refreshGoalCopies } from '@/lib/domain/goal-copies';
-import { collectLedger, xpByElement } from '@/lib/domain/ledger';
+import { collectLedger, xpByElement, fireSparkOf, goalResonanceBasis, roundXp, RESONANCE, EXECUTION_SOURCES } from '@/lib/domain/ledger';
 import { getSequencePositionForDate } from '@/lib/temporal/sequence-position';
 // ============================================
 // CONSELHO ELEMENTAL - STORE ZUSTAND
@@ -211,21 +211,6 @@ const calculateRootHabitScoreForDate = (
   const descendantsScore = calculateCompletedDescendantsScoreForDate(habit.childHabits, completionDate);
   const total = ownBaseScore + descendantsScore;
   return total;
-};
-
-const accumulateCompletedHabitContributionsForDate = (
-  habit: Habit,
-  completionDate: Date | string | number,
-  onContribution: (completedHabit: Habit, points: number) => void
-) => {
-  const ownPoints = isHabitCompletedOnDate(habit, completionDate) ? getHabitBasePoints(habit) : 0;
-  if (ownPoints > 0) {
-    onContribution(habit, ownPoints);
-  }
-
-  habit.childHabits.forEach((child) => {
-    accumulateCompletedHabitContributionsForDate(child, completionDate, onContribution);
-  });
 };
 
 const collectHabitScoresAndCompletionDays = (habits: Habit[]) => {
@@ -822,7 +807,7 @@ export const useAppStore = create<AppState>()(
           const timestamp = new Date(input.completedAt);
           if (!habit || isHabitCompletedOnDate(habit, timestamp)) throw new Error('Ciclo inexistente ou já concluído neste dia.');
           const result = buildNativeCompletion({ ...input, coreEntityId: undefined }, state.user.pranaLevel ?? 100);
-          const log: ExecutionLog = { ...result.log, subjectId: habit.id, subjectType: 'HABIT' };
+          const log: ExecutionLog = { ...result.log, subjectId: habit.id, subjectType: 'HABIT', fireSpark: fireSparkOf(result.log.executedValue) };
           const completion: HabitCompletion = { id: log.id, habitId: habit.id, completionDate: timestamp, dateKey: completionDateKey(timestamp),
             timeSpentMinutes: input.durationSeconds / 60, scoreEarned: log.executedValue, executedScore: log.executedValue,
             actualEffortLevel: input.effortLevel ?? 1, formulaVersion: log.ruleVersion };
@@ -847,7 +832,9 @@ export const useAppStore = create<AppState>()(
         }
         const existing = input.coreEntityId ? state.actions.find((action) => action.id === input.coreEntityId) : undefined;
         if (input.coreEntityId && !existing) throw new Error('A ocorrência vinculada não foi encontrada.');
-        const { action, log, pranaAfter } = buildNativeCompletion(input, state.user.pranaLevel ?? 100, existing);
+        const built = buildNativeCompletion(input, state.user.pranaLevel ?? 100, existing);
+        const { action, pranaAfter } = built;
+        const log: ExecutionLog = { ...built.log, fireSpark: fireSparkOf(built.log.executedValue) };
         // Um despacho para Action, projeção, ledger e energia. Repetições retornam o mesmo log.
         set((current) => ({
           actions: [...current.actions.filter((item) => item.id !== action.id), action],
@@ -3101,6 +3088,8 @@ export const useAppStore = create<AppState>()(
           xpAwarded: Number.isFinite(targetExecutedScore) ? targetExecutedScore : 0,
           xpElementId: targetHabit.elementId,
           xpRuleset: 'cycle-xp-v1',
+          // Faísca de Fogo (02-Motor §8.1; Matheus, 01/12/2026): every completion also lights Fogo.
+          ...(Number.isFinite(targetExecutedScore) && targetExecutedScore > 0 ? { fireSpark: fireSparkOf(targetExecutedScore) } : {}),
           startedAtCycleSeconds: metadata?.startedAtCycleSeconds,
           endedAtCycleSeconds: metadata?.endedAtCycleSeconds,
         };
@@ -3135,6 +3124,7 @@ export const useAppStore = create<AppState>()(
                     xpAwarded: shouldAutoCompleteDescendant ? calculateHabitExecutedScore(habit, 0) : 0,
                     xpElementId: habit.elementId,
                     xpRuleset: 'cycle-xp-v1',
+                    ...(shouldAutoCompleteDescendant && calculateHabitExecutedScore(habit, 0) > 0 ? { fireSpark: fireSparkOf(calculateHabitExecutedScore(habit, 0)) } : {}),
                   };
               const updatedCompletions = [...baseHabit.completions, completionToApply];
               const streakData = getScheduledStreak(state, baseHabit, updatedCompletions);
@@ -4208,10 +4198,18 @@ export const useAppStore = create<AppState>()(
         if (completed && !plan.canComplete) throw new Error('Conclua os encargos pendentes e confira o bônus antes de encerrar.');
         if (!plan.validAmount) throw new Error('O bônus registrado precisa de revisão.');
         const amount = plan.amount;
+        const completedAt = new Date().toISOString();
         const completionBonus = completed ? { id: crypto.randomUUID(), amount, elementId: plan.element,
-          completedAt: new Date().toISOString(), ruleset: 'achievement-bonus-v1' as const } : undefined;
+          completedAt, ruleset: 'achievement-bonus-v1' as const } : undefined;
+        // Fundação da Terra / Conquista da Água (02-Motor §8.3–8.4; Matheus, 01/12/2026): a share of what was executed
+        // inside it, frozen now, paid once per goal for life. Reopening removes it; the claim stays.
+        const claimed = plan.entity.resonanceClaimedAt;
+        const basis = completed && !claimed ? goalResonanceBasis(collectLedger({ core: state as unknown as Record<string, unknown>, workout: workoutLedger() }),
+          new Set(plan.trail.steps.map(step => step.id))) : 0;
+        const resonanceBonus = completed && !claimed && basis > 0 ? { id: crypto.randomUUID(), amount: roundXp(basis * RESONANCE.goal),
+          elementId: kind === 'project' ? 'terra' as const : 'agua' as const, basis, completedAt, ruleset: 'goal-resonance-v1' as const } : undefined;
         const updated = { ...plan.entity, isCompleted: completed, status: completed ? 'completed' as const : 'active' as const,
-          completionBonus, updatedAt: new Date() };
+          completionBonus, resonanceBonus, resonanceClaimedAt: claimed ?? (completed ? completedAt : undefined), updatedAt: new Date() };
         const key = achievementXpKeys[plan.element];
         const delta = completed ? amount : -amount;
         const previousPoints = plan.entity.completionBonus?.amount ?? plan.entity.xpBonus;
@@ -4543,9 +4541,13 @@ export const useAppStore = create<AppState>()(
           }
         }
         
-        // Remover rascunho
+        // Clareza do Ar (02-Motor §8.2; Matheus, 01/12/2026): classifying a draft pays Ar once, on what it became.
+        const clarityBonus = { amount: RESONANCE.clarity, draftId, at: new Date().toISOString() };
+        const stamp = <T extends { id: string }>(items: T[]) => items.map(item => item.id === newId ? { ...item, clarityBonus } : item);
         set((state) => ({
           drafts: state.drafts.filter((d) => d.id !== draftId),
+          ...(type === 'ACTION' ? { tasks: stamp(state.tasks) } : type === 'HABIT' ? { habits: stamp(state.habits) }
+            : type === 'QUEST' ? { quests: stamp(state.quests) } : { projects: stamp(state.projects) }),
         }));
         
         return newId;
@@ -4629,116 +4631,41 @@ export const useAppStore = create<AppState>()(
       },
       
       // ========== PONTUAÇÕES ==========
+      // Pontos elementais are the XP of the ledger (Matheus, 01/12/2026): every screen reads the same number,
+      // executions plus their bonuses. Counts say how many encargos were concluded and how many cycle completions paid.
       getElementScores: () => {
-        const { tasks, habits, projects, quests } = get();
-        const scores: Record<ElementId, { score: number; taskCount: number; habitCount: number }> = {
-          terra: { score: 0, taskCount: 0, habitCount: 0 },
-          fogo: { score: 0, taskCount: 0, habitCount: 0 },
-          agua: { score: 0, taskCount: 0, habitCount: 0 },
-          ar: { score: 0, taskCount: 0, habitCount: 0 },
-        };
-        
-        // Somar pontos de tarefas completadas
-        // Subitens concluídos pagam à parte (o mesmo valor que o XP deles usa); a parte concluída de um ritual com
-        // subitens vale a soma deles, e um ritual ainda aberto já conta o que seus subitens entregaram.
-        const leafPoints = (items: TaskItem[]): number => items.reduce((sum, item) => sum + (item.childItems?.length
-          ? leafPoints(item.childItems)
-          : item.isCompleted ? Math.round((item.baseValue || 1) * EFFORT_MULTIPLIERS[2]) : 0), 0);
-        tasks.forEach((task) => {
-          const fromItems = task.childItems?.length ? leafPoints(task.childItems) : 0;
-          if (task.isCompleted) {
-            const baseValue = task.baseValue || 1;
-            const effortMultiplier = EFFORT_MULTIPLIERS[task.effortLevel || 1];
-            const points = task.sourceModule === 'modulo_treino' ? task.completedScore ?? 0 : fromItems > 0 ? fromItems : Math.round(baseValue * effortMultiplier);
-            scores[task.elementId].score += points;
-            scores[task.elementId].taskCount++;
-          } else if (fromItems > 0) {
-            scores[task.elementId].score += fromItems;
-          }
-        });
-        
-        // Somar pontos de hábitos com a mesma regra do progresso do usuário:
-        // apenas ciclos raiz concluídos geram pontuação, distribuída entre nós concluídos nessa data.
-        habits.forEach((rootHabit) => {
-          rootHabit.completions.forEach((completion) => {
-            accumulateCompletedHabitContributionsForDate(
-              rootHabit,
-              completionDay(completion),
-              (completedHabit, points) => {
-                scores[completedHabit.elementId].score += points;
-                scores[completedHabit.elementId].habitCount += 1;
-              }
-            );
-          });
-        });
-        
-        // Somar pontos de projetos
-        projects.forEach((project) => {
-          if (project.isCompleted) {
-            scores[project.completionBonus?.elementId ?? project.elementId].score += project.completionBonus?.amount ?? project.xpBonus;
-          }
-        });
-        
-        // Somar pontos de quests
-        quests.forEach((quest) => {
-          if (quest.isCompleted) {
-            scores[quest.completionBonus?.elementId ?? quest.elementId].score += quest.completionBonus?.amount ?? quest.xpBonus;
-          }
-        });
-        
-        const total = Object.values(scores).reduce((a, b) => a + b.score, 0);
-        
-        return (Object.keys(scores) as ElementId[]).map((elementId) => ({
+        const state = get();
+        const events = collectLedger({ core: state as unknown as Record<string, unknown>, workout: workoutLedger() });
+        const totals = xpByElement(events);
+        const habitCount: Record<ElementId, number> = { terra: 0, fogo: 0, agua: 0, ar: 0 };
+        for (const event of events) if (event.source === 'cycle' && event.element) habitCount[event.element] += 1;
+        const taskCount: Record<ElementId, number> = { terra: 0, fogo: 0, agua: 0, ar: 0 };
+        for (const task of state.tasks) if (task.isCompleted && Object.hasOwn(taskCount, task.elementId)) taskCount[task.elementId] += 1;
+        const total = Object.values(totals).reduce((sum, value) => sum + value, 0);
+        return (['terra', 'fogo', 'agua', 'ar'] as ElementId[]).map((elementId) => ({
           elementId,
-          score: scores[elementId].score,
-          percentage: total > 0 ? Math.round((scores[elementId].score / total) * 100) : 25,
-          taskCount: scores[elementId].taskCount,
-          habitCount: scores[elementId].habitCount,
+          score: roundXp(totals[elementId]),
+          percentage: total > 0 ? Math.round((totals[elementId] / total) * 100) : 25,
+          taskCount: taskCount[elementId],
+          habitCount: habitCount[elementId],
         }));
       },
-      
-      getAreaScores: () => {
-        const { tasks, habits } = get();
-        const areaMap: Record<string, { score: number; taskCount: number; habitCount: number }> = {};
-        
-        tasks.forEach((task) => {
-          if (task.isCompleted && task.areaPrimaryId) {
-            if (!areaMap[task.areaPrimaryId]) {
-              areaMap[task.areaPrimaryId] = { score: 0, taskCount: 0, habitCount: 0 };
-            }
-            const baseValue = task.baseValue || 1;
-            const effortMultiplier = EFFORT_MULTIPLIERS[task.effortLevel || 1];
-            areaMap[task.areaPrimaryId].score += task.sourceModule === 'modulo_treino' ? task.completedScore ?? 0 : Math.round(baseValue * effortMultiplier);
-            areaMap[task.areaPrimaryId].taskCount++;
-          }
-        });
-        
-        habits.forEach((rootHabit) => {
-          rootHabit.completions.forEach((completion) => {
-            accumulateCompletedHabitContributionsForDate(
-              rootHabit,
-              completionDay(completion),
-              (completedHabit, points) => {
-                if (!completedHabit.areaId) return;
 
-                if (!areaMap[completedHabit.areaId]) {
-                  areaMap[completedHabit.areaId] = { score: 0, taskCount: 0, habitCount: 0 };
-                }
-                areaMap[completedHabit.areaId].score += points;
-                areaMap[completedHabit.areaId].habitCount += 1;
-              }
-            );
-          });
-        });
-        
-        return Object.entries(areaMap).map(([areaId, data]) => ({
-          areaId,
-          score: data.score,
-          taskCount: data.taskCount,
-          habitCount: data.habitCount,
-        }));
+      // An area holds what was executed in it (the primary area of the encargo or the ciclo's area). The elemental
+      // bonuses belong to the elements, not to an area, so they are not here.
+      getAreaScores: () => {
+        const state = get();
+        const areaMap: Record<string, { score: number; taskCount: number; habitCount: number }> = {};
+        const of = (areaId: string) => (areaMap[areaId] ??= { score: 0, taskCount: 0, habitCount: 0 });
+        for (const event of collectLedger({ core: state as unknown as Record<string, unknown>, workout: workoutLedger() })) {
+          if (!event.areaId || !EXECUTION_SOURCES.includes(event.source)) continue;
+          of(event.areaId).score += event.xp;
+          if (event.source === 'cycle') of(event.areaId).habitCount += 1;
+        }
+        for (const task of state.tasks) if (task.isCompleted && task.areaPrimaryId) of(task.areaPrimaryId).taskCount += 1;
+        return Object.entries(areaMap).map(([areaId, data]) => ({ areaId, score: roundXp(data.score), taskCount: data.taskCount, habitCount: data.habitCount }));
       },
-      
+
       getTotalScore: () => {
         return get().user.totalScore;
       },

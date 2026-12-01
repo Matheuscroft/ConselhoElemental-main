@@ -95,6 +95,12 @@ Uma estrutura para ciclos **e** treinos: `kind` (`rotation`: um membro por data 
 - **XP é a soma dos registros executados**, por elemento, e cada ponto tem origem rastreável (qual encargo, ciclo, treino ou bônus, de qual elemento). Não há saldo guardado à parte. XP sem registro (dados antigos) não conta (Matheus, 01/12/2026). Implementado: `src/lib/domain/ledger.ts` e o store (item 12c). Nível, sequência de dias, progresso de objetivos e estatísticas também são calculados a partir dos eventos.
 - **Análises usam o executado**; o planejado entra só como referência de adesão (executado ÷ planejado).
 - Desfazer uma conclusão apaga o seu evento (e o XP vai junto, porque é soma).
+- **Pontos elementais e XP são o mesmo número** (Matheus, 01/12/2026). Toda tela que mostra o valor de um elemento (Pilares, Astrolábio, Grimório, Ciclos, Domínios por área) lê a soma do livro-razão; não existe uma segunda contagem de "pontos".
+- **O que soma em cada elemento** (Matheus, 01/12/2026):
+  - *Execução*: ciclo, encargo, passo e treino pagam o valor executado **1:1** ao elemento do item (encargo e passo pagavam metade; passa a valer cheio, histórico incluído).
+  - *Ressonância* ([02-Motor §8](02-Motor-de-Pontuacao-e-Energia.md)), **só para o que for concluído a partir da entrada da regra**, cada bônus com origem própria: Faísca de Fogo (+10% de toda conclusão, em Fogo), Clareza do Ar (+1 ao classificar um rascunho da Forja pela primeira vez), Fundação da Terra (+10% do que foi feito dentro da obra, ao concluí-la) e Conquista da Água (+10% do que foi feito dentro da jornada). Pagamento único por item; reabrir e concluir de novo não paga outra vez.
+  - *Bônus de jornada/obra escolhido* (ou automático: 50 + 25 por encargo, até 500) continua, no elemento da própria jornada/obra, **somado** à ressonância.
+  - *Harmonia do dia* (+25 em cada elemento num dia impecável, §9.3) e *marcos semanais/mensais* (§9.4; valores a definir por Matheus) entram como eventos do dia/semana: precisam do formato 2 (`events`), porque não pertencem a nenhum item existente.
 
 `events.kind`: `completed`, `skipped`, `progress` (contadores do dia), `focus`, `workout_session`, `measurement`, `bonus` (jornada ou obra concluída). Hoje esses fatos estão em cinco lugares (`ExecutionLog`, `HabitCompletion`, `dailyEntries`, `completionXp`/`completionBonus`, histórico do treino); o item 12 do backlog junta tudo aqui, migrando os registros 1:1, com o XP total inalterado.
 

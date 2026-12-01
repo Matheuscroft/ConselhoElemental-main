@@ -1,5 +1,6 @@
 import type { Action, ElementId, Task, TaskItem, User } from '@/types';
 import { EFFORT_MULTIPLIERS } from '@/constants';
+import { fireSparkOf } from '@/lib/domain/ledger';
 
 const keys = { terra: 'xp_earth', fogo: 'xp_fire', agua: 'xp_water', ar: 'xp_air' } as const;
 type Node = Task | TaskItem;
@@ -25,8 +26,9 @@ export function withTaskXpUpdate<T extends { tasks?: Task[]; user?: User; action
         const leaf = !item.childItems?.length;
         // Root score is the original command result. Item score follows its existing fixed effort rule.
         const points = root ? item.completedScore : Math.round((item.baseValue || 1) * EFFORT_MULTIPLIERS[2]);
-        const amount = valuable && leaf && Object.hasOwn(keys, element) && typeof points === 'number' && Number.isFinite(points) ? Math.max(0, Math.round(points / 2)) : 0;
-        reward = { amount, elementId: element, ruleset: 'ritual-leaf-xp-v1' };
+        // Encargos and steps pay their points 1:1, like ciclos, plus the Faísca de Fogo (Matheus, 01/12/2026).
+        const amount = valuable && leaf && Object.hasOwn(keys, element) && typeof points === 'number' && Number.isFinite(points) ? Math.max(0, Math.round(points)) : 0;
+        reward = amount > 0 ? { amount, points: amount, fireSpark: fireSparkOf(amount), elementId: element, ruleset: 'ritual-leaf-xp-v1' } : { amount, elementId: element, ruleset: 'ritual-leaf-xp-v1' };
         if (amount > 0) user[keys[element]] += amount;
         completedAt = item.completedAt ?? new Date();
       } else if (!item.isCompleted && old.isCompleted) {

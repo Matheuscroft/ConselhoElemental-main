@@ -38,7 +38,7 @@ test('ritual list observes actual leaf rewards, batches, reverses and resets on 
   const f=renderFeedback(store);assert.equal(f.receipt(),undefined);
   store.getState().completeTask(a.id,5);f.render();const first=f.receipt().xp;assert.ok(first>0);
   store.getState().completeTask(b.id,5);f.render();assert.ok(f.receipt().xp>first);assert.equal(f.receipt().title,'2 etapas registradas');
-  store.getState().uncompleteTask(a.id);f.render();assert.equal(f.receipt().xp,store.getState().tasks.find(t=>t.id===b.id).completionXp.amount);
+  store.getState().uncompleteTask(a.id);f.render();const paid=store.getState().tasks.find(t=>t.id===b.id).completionXp;assert.equal(f.receipt().xp,paid.amount+paid.fireSpark,'the receipt shows the Faísca with the points');
   store.getState().uncompleteTask(b.id);f.render();assert.equal(f.receipt(),undefined);
   store.getState().completeTask(a.id,5);f.render();f.receipt().onDismiss();f.render();assert.equal(f.receipt(),undefined);
   store.getState().completeTask(b.id,5);f.render();assert.equal(f.receipt().title,'Encargo registrado');
@@ -59,6 +59,6 @@ test('ritual history, hydration, legacy changes and native rewards never replay;
 test('task cascade displays paid leaves only, with no parent double count',()=>{
   const {store}=fixture();const t=store.getState().addTask({title:'Parent'});store.getState().addTaskItem(t.id,{title:'First',baseValue:10});store.getState().addTaskItem(t.id,{title:'Second',baseValue:20});
   const f=renderFeedback(store);store.getState().completeTask(t.id);f.render();assert.equal(f.receipt().title,'2 etapas registradas');
-  assert.equal(f.receipt().xp,store.getState().getLevelProgress().xpTotal);
+  const user=store.getState().user;assert.equal(f.receipt().xp,user.xp_earth+user.xp_fire+user.xp_water+user.xp_air);
   store.getState().uncompleteTask(t.id);f.render();assert.equal(f.receipt(),undefined);f.unmount();
 });

@@ -13,16 +13,19 @@ function child(store,id,baseValue=10,parentId=null) {
   return items.at(-1).id;
 }
 
-test('ritual keeps existing XP ratio, persists payment and undoes original reward after edits', async () => {
+// Encargos pay their points 1:1 plus the Faísca de Fogo (Matheus, 01/12/2026).
+const spark = amount => Math.round(amount * 0.1 * 1000) / 1000;
+
+test('an encargo pays its points 1:1 and a Faísca de Fogo, persists payment and undoes the original reward after edits', async () => {
   const {store}=fixture(); const t=root(store);
   grantXp(store, 40, 'terra');
   const transitions=[];const off=store.subscribe((next,prev)=>{if(next.tasks!==prev.tasks)transitions.push(next);});
   const score=store.getState().completeTask(t.id,10);off();
-  const amount=Math.round(score/2); assert.ok(amount>0);
-  assert.equal(transitions.length,1); assert.equal(transitions[0].user.xp_water,amount);
-  assert.equal(task(store,t.id).completionXp.amount,amount);
-  store.getState().completeTask(t.id,50); assert.equal(xp(store.getState()),40+amount);
-  await store.persist.rehydrate(); assert.equal(xp(store.getState()),40+amount);
+  const amount=Math.round(score); assert.ok(amount>0);
+  assert.equal(transitions.length,1); assert.equal(transitions[0].user.xp_water,amount); assert.equal(transitions[0].user.xp_fire,spark(amount));
+  assert.deepEqual(task(store,t.id).completionXp,{amount,points:amount,fireSpark:spark(amount),elementId:'agua',ruleset:'ritual-leaf-xp-v1'});
+  store.getState().completeTask(t.id,50); assert.equal(xp(store.getState()),40+amount+spark(amount));
+  await store.persist.rehydrate(); assert.equal(xp(store.getState()),40+amount+spark(amount));
   store.getState().updateTask(t.id,{elementId:'fogo',baseValue:999});
   store.getState().uncompleteTask(t.id);store.getState().uncompleteTask(t.id);
   assert.equal(xp(store.getState()),40);assert.equal(store.getState().user.xp_earth,40);
@@ -33,7 +36,8 @@ test('individual leaf payment survives partial parent close/reopen without dupli
   const {store}=fixture();const t=root(store);const a=child(store,t.id);child(store,t.id,20);
   store.getState().updateTaskItem(t.id,a,{elementId:'ar'});
   store.getState().completeTaskItem(t.id,a); const earned=xp(store.getState());assert.ok(earned>0);
-  assert.equal(store.getState().user.xp_air,earned);
+  const paid=task(store,t.id).childItems.find(i=>i.id===a).completionXp.amount;
+  assert.equal(store.getState().user.xp_air,paid); assert.equal(earned,paid+spark(paid),'the step lights Fogo too');
   store.getState().completeTaskItem(t.id,a);assert.equal(xp(store.getState()),earned);
   store.getState().completeTask(t.id);assert.equal(xp(store.getState()),earned);
   assert.equal(task(store,t.id).completionXp.amount,0);
@@ -46,7 +50,7 @@ test('nested parent cascade pays each leaf once and reverses its snapshots', () 
   const {store}=fixture();const t=root(store);const branch=child(store,t.id);child(store,t.id,10,branch);child(store,t.id,20,branch);
   store.getState().completeTask(t.id);
   const current=task(store,t.id);const leaves=current.childItems[0].childItems;
-  const expected=leaves.reduce((sum,i)=>sum+i.completionXp.amount,0);
+  const expected=leaves.reduce((sum,i)=>sum+i.completionXp.amount+i.completionXp.fireSpark,0);
   assert.ok(expected>0);assert.equal(xp(store.getState()),expected);
   assert.equal(current.completionXp.amount,0);assert.equal(current.childItems[0].completionXp.amount,0);
   store.getState().completeTaskItem(t.id,branch);assert.equal(xp(store.getState()),expected);

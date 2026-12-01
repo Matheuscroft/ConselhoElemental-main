@@ -25,13 +25,21 @@ const ELEMENTS: readonly Element[] = ['fogo', 'agua', 'ar', 'terra'];
 const element = (value: unknown): Element | null => ELEMENTS.includes(value as Element) ? value as Element : null;
 export const XP_KEY: Record<Element, 'xp_fire' | 'xp_water' | 'xp_air' | 'xp_earth'> = { fogo: 'xp_fire', agua: 'xp_water', ar: 'xp_air', terra: 'xp_earth' };
 
-export type LedgerSource = 'cycle' | 'task' | 'step' | 'native' | 'workout' | 'bonus';
+export type LedgerSource = 'cycle' | 'task' | 'step' | 'native' | 'workout' | 'bonus' | 'spark' | 'clarity' | 'resonance';
+/** Executions: what was done. Bonuses (`bonus`, `spark`, `clarity`, `resonance`) are paid on top of them. */
+export const EXECUTION_SOURCES: readonly LedgerSource[] = ['cycle', 'task', 'step', 'native', 'workout'];
 export interface LedgerEvent {
   /** Stable: `<source>:<record id>`. */
   id: string;
   source: LedgerSource;
-  /** The encargo, ciclo, goal or workout session it belongs to. */
+  /** The encargo, ciclo, step, goal or workout session it belongs to. */
   subjectId: string | null;
+  /** The top encargo or ciclo it hangs from (a step's encargo): what a journey or obra links to. */
+  rootId: string | null;
+  /** The person's area it counts for, when it has one (the elemental bonuses have none). */
+  areaId: string | null;
+  /** The subarea, when the item has one. */
+  subareaId: string | null;
   occurredAt: string | null;
   /** Calendar day it counts for, when the record has one. */
   day: string | null;
@@ -40,6 +48,24 @@ export interface LedgerEvent {
   minutes: number | null;
   ruleset: string | null;
 }
+
+/**
+ * Rules of the elemental bonuses (docs/01-Domain-Core/02-Motor §8, decided by Matheus on 01/12/2026). Each is
+ * stamped on its record when it is paid, from that day on; the ledger only reads what was stamped.
+ */
+export const RESONANCE = {
+  /** Faísca de Fogo: on every completion, in Fogo. */
+  fireSpark: 0.1,
+  /** Clareza do Ar: classifying a Forja draft for the first time. */
+  clarity: 1,
+  /** Fundação da Terra (obra) and Conquista da Água (jornada): a share of what was done inside it. */
+  goal: 0.1,
+  /** A step's points use the fixed light effort (EFFORT_MULTIPLIERS[2]). */
+  stepEffort: 1.2,
+} as const;
+/** Bonus values keep three decimals: enough for a tenth of a fractional workout, no float noise. */
+export const roundXp = (value: number) => Math.round(value * 1000) / 1000;
+export const fireSparkOf = (xp: number) => roundXp(Math.max(0, xp) * RESONANCE.fireSpark);
 
 export interface LedgerInput {
   /** One profile's core state (the active one or an `accountDataById` entry). */
@@ -51,6 +77,12 @@ export interface LedgerInput {
 export function collectLedger({ core, workout }: LedgerInput): LedgerEvent[] {
   const events: LedgerEvent[] = [];
   const nativeLogIds = new Set<string>();
+  const minutesOf = (value: unknown) => typeof value === 'number' ? value : null;
+  /** A Faísca stamped on an execution: its own event in Fogo, same moment and subject. */
+  const spark = (base: LedgerEvent, value: unknown) => {
+    const xp = positive(value);
+    if (xp !== null) events.push({ ...base, id: `spark:${base.id}`, source: 'spark', areaId: null, subareaId: null, element: 'fogo', xp, minutes: null, ruleset: 'fire-spark-v1' });
+  };
 
   // Native workouts (and native encargos): the execution log is the receipt; it pays Terra.
   for (const log of list(core.executionLogs)) {
@@ -58,55 +90,88 @@ export function collectLedger({ core, workout }: LedgerInput): LedgerEvent[] {
     nativeLogIds.add(log.id);
     const xp = positive(log.executedValue);
     if (xp === null) continue;
-    events.push({ id: `native:${log.id}`, source: 'native', subjectId: textOf(log.subjectId), occurredAt: textOf(log.timestamp), day: null,
-      element: 'terra', xp, minutes: typeof log.actualTimeMinutes === 'number' ? log.actualTimeMinutes : null, ruleset: textOf(log.ruleVersion) });
+    const event: LedgerEvent = { id: `native:${log.id}`, source: 'native', subjectId: textOf(log.subjectId), rootId: textOf(log.subjectId), areaId: null, subareaId: null,
+      occurredAt: textOf(log.timestamp), day: null, element: 'terra', xp, minutes: minutesOf(log.actualTimeMinutes), ruleset: textOf(log.ruleVersion) };
+    events.push(event);
+    spark(event, log.fireSpark);
   }
 
   // Cycle completions with an explicit receipt (the twin completion of a native workout has none).
   const seen = new Set<string>();
-  const cycles = (habits: Data[]) => habits.forEach(habit => {
+  const cycles = (habits: Data[], rootId: string | null) => habits.forEach(habit => {
+    const root = rootId ?? textOf(habit.id);
     for (const completion of list(habit.completions)) {
       if (typeof completion.id !== 'string' || seen.has(completion.id) || nativeLogIds.has(completion.id)) continue;
       seen.add(completion.id);
       const xp = positive(completion.xpAwarded), where = element(completion.xpElementId);
       if (xp === null || !where) continue;
-      events.push({ id: `cycle:${completion.id}`, source: 'cycle', subjectId: textOf(habit.id), occurredAt: textOf(completion.completionDate),
-        day: textOf(completion.dateKey), element: where, xp, minutes: typeof completion.timeSpentMinutes === 'number' ? completion.timeSpentMinutes : null,
-        ruleset: textOf(completion.xpRuleset) });
+      const event: LedgerEvent = { id: `cycle:${completion.id}`, source: 'cycle', subjectId: textOf(habit.id), rootId: root, areaId: textOf(habit.areaId), subareaId: textOf(habit.subareaId),
+        occurredAt: textOf(completion.completionDate), day: textOf(completion.dateKey), element: where, xp, minutes: minutesOf(completion.timeSpentMinutes),
+        ruleset: textOf(completion.xpRuleset) };
+      events.push(event);
+      spark(event, completion.fireSpark);
     }
-    cycles(list(habit.childHabits));
+    cycles(list(habit.childHabits), root);
   });
-  cycles(list(core.habits));
+  cycles(list(core.habits), null);
 
-  // Encargos and their steps: the receipt each completed one paid.
-  const tasks = (items: Data[], root: boolean) => items.forEach(item => {
+  // Encargos and their steps: a receipt with an amount means a valuable leaf paid. They pay their points 1:1
+  // (Matheus, 01/12/2026). Receipts from before carried half and no `points`, so those are read from the item.
+  const tasks = (items: Data[], root: Data | null) => items.forEach(item => {
+    const top = root ?? item;
     const receipt = record(item.completionXp) ? item.completionXp : null;
-    const xp = receipt ? positive(receipt.amount) : null, where = receipt ? element(receipt.elementId) : null;
-    if (item.isCompleted === true && item.sourceModule !== 'modulo_treino' && xp !== null && where && typeof item.id === 'string') {
-      events.push({ id: `${root ? 'task' : 'step'}:${item.id}`, source: root ? 'task' : 'step', subjectId: item.id, occurredAt: textOf(item.completedAt),
-        day: null, element: where, xp, minutes: typeof item.actualTimeMinutes === 'number' ? item.actualTimeMinutes : null, ruleset: textOf(receipt?.ruleset) });
+    const paid = receipt ? positive(receipt.amount) : null, where = receipt ? element(receipt.elementId) : null;
+    if (item.isCompleted === true && item.sourceModule !== 'modulo_treino' && paid !== null && where && typeof item.id === 'string') {
+      const base = typeof item.baseValue === 'number' && item.baseValue > 0 ? item.baseValue : 1;
+      const xp = positive(receipt?.points) ?? (root ? positive(Math.round(base * RESONANCE.stepEffort)) : positive(item.completedScore)) ?? paid * 2;
+      const event: LedgerEvent = { id: `${root ? 'step' : 'task'}:${item.id}`, source: root ? 'step' : 'task', subjectId: item.id, rootId: textOf(top.id),
+        areaId: textOf(top.areaPrimaryId), subareaId: textOf(top.subareaPrimaryId), occurredAt: textOf(item.completedAt), day: null, element: where, xp, minutes: minutesOf(item.actualTimeMinutes),
+        ruleset: textOf(receipt?.ruleset) };
+      events.push(event);
+      spark(event, receipt?.fireSpark);
     }
-    tasks(list(item.childItems), false);
+    tasks(list(item.childItems), top);
   });
-  tasks(list(core.tasks), true);
+  tasks(list(core.tasks), null);
 
-  // Journey and grande obra bonuses.
+  // Journey and grande obra: the bonus the person set, and the Ressonância of Terra (obra) or Água (jornada).
   for (const goal of [...list(core.quests), ...list(core.projects)]) {
-    const bonus = record(goal.completionBonus) ? goal.completionBonus : null;
-    const xp = bonus ? positive(bonus.amount) : null, where = bonus ? element(bonus.elementId) : null;
-    if (!bonus || xp === null || !where) continue;
-    events.push({ id: `bonus:${textOf(bonus.id) ?? goal.id}`, source: 'bonus', subjectId: textOf(goal.id), occurredAt: textOf(bonus.completedAt),
-      day: null, element: where, xp, minutes: null, ruleset: textOf(bonus.ruleset) });
+    for (const [field, source] of [['completionBonus', 'bonus'], ['resonanceBonus', 'resonance']] as const) {
+      const bonus = record(goal[field]) ? goal[field] as Data : null;
+      const xp = bonus ? positive(bonus.amount) : null, where = bonus ? element(bonus.elementId) : null;
+      if (!bonus || xp === null || !where) continue;
+      events.push({ id: `${source}:${textOf(bonus.id) ?? goal.id}`, source, subjectId: textOf(goal.id), rootId: textOf(goal.id),
+        areaId: source === 'bonus' ? textOf(goal.areaId) : null, subareaId: null, occurredAt: textOf(bonus.completedAt), day: null, element: where, xp, minutes: null,
+        ruleset: textOf(bonus.ruleset) });
+    }
+  }
+
+  // Clareza do Ar: stamped on what a Forja draft became.
+  for (const item of [...list(core.tasks), ...list(core.habits), ...list(core.quests), ...list(core.projects)]) {
+    const bonus = record(item.clarityBonus) ? item.clarityBonus : null;
+    const xp = bonus ? positive(bonus.amount) : null;
+    if (!bonus || xp === null || typeof item.id !== 'string') continue;
+    events.push({ id: `clarity:${textOf(bonus.draftId) ?? item.id}`, source: 'clarity', subjectId: item.id, rootId: item.id, areaId: null, subareaId: null,
+      occurredAt: textOf(bonus.at), day: null, element: 'ar', xp, minutes: null, ruleset: 'air-clarity-v1' });
   }
 
   // Legacy workout sessions: their ledger entry paid Terra.
   for (const entry of list(workout?.gamificationLedger)) {
     const xp = positive(entry.xpAwarded);
     if (xp === null || typeof entry.id !== 'string') continue;
-    events.push({ id: `workout:${entry.id}`, source: 'workout', subjectId: textOf(entry.sessionId), occurredAt: textOf(entry.appliedAt),
-      day: null, element: 'terra', xp, minutes: null, ruleset: textOf(entry.formulaVersion) });
+    events.push({ id: `workout:${entry.id}`, source: 'workout', subjectId: textOf(entry.sessionId), rootId: null, areaId: null, subareaId: null,
+      occurredAt: textOf(entry.appliedAt), day: null, element: 'terra', xp, minutes: null, ruleset: textOf(entry.formulaVersion) });
   }
   return events;
+}
+
+/**
+ * What a journey or obra pays as Ressonância when it is concluded: a share of what was executed inside it
+ * (its encargos and ciclos, with their Faíscas), never of other bonuses (02-Motor §8.3–8.5).
+ */
+export function goalResonanceBasis(events: readonly LedgerEvent[], memberIds: ReadonlySet<string>): number {
+  return roundXp(events.filter(event => (EXECUTION_SOURCES.includes(event.source) || event.source === 'spark')
+    && event.rootId !== null && memberIds.has(event.rootId)).reduce((sum, event) => sum + event.xp, 0));
 }
 
 export function xpByElement(events: readonly LedgerEvent[]): Record<Element, number> {

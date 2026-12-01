@@ -39,7 +39,7 @@ test('every way of earning XP today leaves an event, and the stored XP is exactl
   for (const el of ['fogo', 'agua', 'ar', 'terra']) assert.ok(result.stored[el] > 0, `${el} earned something`);
   assert.deepEqual(result.unexplained, zero, 'stored XP = sum of the ledger, per element');
   const sources = new Set(collectLedger({ core: plain(s()) }).map(event => event.source));
-  assert.deepEqual([...sources].sort(), ['bonus', 'cycle', 'native', 'step', 'task']);
+  assert.deepEqual([...sources].sort(), ['bonus', 'cycle', 'native', 'spark', 'step', 'task']);
 });
 
 test('undoing removes the event and the XP together', () => {
@@ -61,8 +61,7 @@ test('the twin completion of a native workout cycle is counted once, through its
   const habit = s().addHabit({ name: 'Treino A', elementId: 'terra', recurrenceType: 'DAILY', recurrenceConfig: {}, sourceModule: 'modulo_treino', sourceRefId: 'treino-a' });
   s().completeNativeAction({ sessionId: crypto.randomUUID(), habitId: habit.id, title: 'Treino A', baseValue: 3, durationSeconds: 1200, completedAt: new Date().toISOString(), effortLevel: 2 });
   const events = collectLedger({ core: plain(s()) });
-  assert.equal(events.length, 1);
-  assert.equal(events[0].source, 'native');
+  assert.deepEqual(events.map(event => event.source), ['native', 'spark'], 'one execution and its Faísca, never the twin completion');
   assert.deepEqual(reconcileXp({ core: plain(s()) }).unexplained, zero);
 });
 
@@ -81,7 +80,7 @@ test('XP is derived from the ledger in the store, legacy workouts included, and 
   assert.ok(air > 0);
   s().updateUser({ xp_air: 9999, xp_fire: 50 });
   assert.equal(s().user.xp_air, air, 'a balance with no event behind it does not stick');
-  assert.equal(s().user.xp_fire, 0);
+  assert.equal(s().user.xp_fire, Math.round(air * 0.1 * 1000) / 1000, 'Fogo holds only the Faísca of that completion');
   const fit = f.fitness.getState();
   f.fitness.setState({ accountDataById: { ...fit.accountDataById, local: { ...fit.accountDataById.local, gamificationLedger: [{ id: 'w1', sessionId: 's1', appliedAt: '2026-11-01T10:00:00Z', xpAwarded: 12, earthPoints: 24 }] } } });
   assert.equal(s().user.xp_earth, 12, 'a legacy workout session pays Terra through its ledger entry');

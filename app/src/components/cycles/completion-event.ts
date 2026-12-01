@@ -1,7 +1,8 @@
 import { completionDay } from '@/lib/cycles/completion-day';
 import type { ElementId, Habit } from '@/types';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
-export interface CycleCompletionEvent { id: string; name: string; points: number; xp: number; elementId?: ElementId }
+/** `spark`: the Faísca de Fogo paid with it (01/12/2026 on). */
+export interface CycleCompletionEvent { id: string; name: string; points: number; xp: number; elementId?: ElementId; spark?: number }
 export function cycleCompletionEvents(before: readonly Habit[], after: readonly Habit[], date: Date): CycleCompletionEvent[] {
   const old = new Map<string, Habit>();
   const visit = (habits: readonly Habit[]) => habits.forEach(habit => { old.set(habit.id, habit); visit(habit.childHabits); });
@@ -16,7 +17,8 @@ export function cycleCompletionEvents(before: readonly Habit[], after: readonly 
         for (const item of habit.completions) {
           const day = completionDay(item);
           if (!oldIds.has(item.id) && !Number.isNaN(day.getTime()) && dailyDateKey(day) === key) {
-            events.push({ id: item.id, name: habit.name, points: Number.isFinite(item.scoreEarned) ? item.scoreEarned : 0, xp: typeof item.xpAwarded === 'number' && Number.isFinite(item.xpAwarded) ? Math.max(0, item.xpAwarded) : 0, elementId: item.xpElementId });
+            events.push({ id: item.id, name: habit.name, points: Number.isFinite(item.scoreEarned) ? item.scoreEarned : 0, xp: typeof item.xpAwarded === 'number' && Number.isFinite(item.xpAwarded) ? Math.max(0, item.xpAwarded) : 0, elementId: item.xpElementId,
+              ...(typeof item.fireSpark === 'number' && item.fireSpark > 0 ? { spark: item.fireSpark } : {}) });
           }
         }
       }
@@ -30,7 +32,7 @@ export function cycleCompletionEvents(before: readonly Habit[], after: readonly 
 /** Existing single-result reader retained for callers; no writes or rewards. */
 export function newCycleCompletion(before: readonly Habit[], after: readonly Habit[], date: Date): CycleCompletionEvent | null {
   const events = cycleCompletionEvents(before, after, date);
-  return events.length ? { ...events[0], points: events.reduce((sum, event) => sum + event.points, 0), xp: events.reduce((sum, event) => sum + event.xp, 0) } : null;
+  return events.length ? { ...events[0], points: events.reduce((sum, event) => sum + event.points, 0), xp: events.reduce((sum, event) => sum + event.xp, 0), spark: events.reduce((sum, event) => sum + (event.spark ?? 0), 0) || undefined } : null;
 }
 
 /** Presentation-only burst; drop reversed receipts and deduplicate repeated notifications. */

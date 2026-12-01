@@ -1,5 +1,6 @@
 import type { ElementId, Task, TaskItem } from '@/types';
-export interface TaskRewardEvent { id: string; name: string; xp: number; element: ElementId }
+/** `spark`: the Faísca de Fogo paid with it (01/12/2026 on). */
+export interface TaskRewardEvent { id: string; name: string; xp: number; element: ElementId; spark?: number }
 
 function leaves(tasks: readonly (Task | TaskItem)[], result = new Map<string, Task | TaskItem>()) {
   for (const task of tasks) {
@@ -15,7 +16,7 @@ export function taskRewardEvents(before: readonly Task[], after: readonly Task[]
     const previous = old.get(task.id);
     const paid = task.completionXp;
     return previous && !previous.isCompleted && task.isCompleted && paid && Number.isFinite(paid.amount) && paid.amount >= 0
-      ? [{ id: task.id, name: task.title, xp: paid.amount, element: paid.elementId }] : [];
+      ? [{ id: task.id, name: task.title, xp: paid.amount, element: paid.elementId, ...(paid.fireSpark ? { spark: paid.fireSpark } : {}) }] : [];
   });
 }
 export function reconcileTaskRewards(pending: readonly TaskRewardEvent[], incoming: readonly TaskRewardEvent[], tasks: readonly Task[]): TaskRewardEvent[] {

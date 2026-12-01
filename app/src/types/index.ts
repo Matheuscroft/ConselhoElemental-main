@@ -70,6 +70,9 @@ export interface BaseItem {
   // Agregação
   isAggregator: boolean;
   aggregatedScore: number;
+
+  /** Clareza do Ar: paid when a Forja draft became this item (from 01/12/2026). */
+  clarityBonus?: { amount: number; draftId: string; at: string };
 }
 
 export type RecurrenceType = 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY';
@@ -99,7 +102,8 @@ export interface Action extends BaseItem {
   plannedTimeMinutes: number | null;
   actualTimeMinutes: number | null;
   completedScore?: number | null;
-  completionXp?: { amount: number; elementId: ElementId; ruleset: 'ritual-leaf-xp-v1' };
+  /** What a completed valuable leaf paid. `points` (1:1, from 01/12/2026) and `fireSpark` are absent on older receipts. */
+  completionXp?: { amount: number; elementId: ElementId; ruleset: 'ritual-leaf-xp-v1'; points?: number; fireSpark?: number };
   completedAt?: Date | null;
   areaPrimaryId: string | null;
   areaSecondaryId1: string | null;
@@ -239,6 +243,8 @@ export interface HabitCompletion {
   xpAwarded?: number;
   xpElementId?: ElementId;
   xpRuleset?: 'cycle-xp-v1' | 'cycle-xp-recovery-v1';
+  /** Faísca de Fogo paid with this completion (from 01/12/2026). */
+  fireSpark?: number;
   plannedScoreAtCompletion?: number;
   executedScore?: number;
   actualEffortLevel?: number;
@@ -306,6 +312,20 @@ export interface Quest extends BaseItem {
   /** False when the bonus was set on purpose (even to 0). Otherwise a zero bonus means "not set": finishing pays the trail's default bonus. */
   bonusAutomatico?: boolean;
   completionBonus?: AchievementBonus;
+  /** Fundação da Terra (obra) or Conquista da Água (jornada), paid once (from 01/12/2026). */
+  resonanceBonus?: ResonanceBonus;
+  /** Set on the first payment and kept on reopening, so concluding again never pays twice. */
+  resonanceClaimedAt?: string;
+}
+
+export interface ResonanceBonus {
+  id: string;
+  amount: number;
+  elementId: ElementId;
+  /** What was executed inside the goal when it was concluded (its encargos and ciclos, with their Faíscas). */
+  basis: number;
+  completedAt: string;
+  ruleset: 'goal-resonance-v1';
 }
 
 export interface AchievementBonus {
@@ -348,6 +368,10 @@ export interface Project extends BaseItem {
   /** False when the bonus was set on purpose (even to 0). Otherwise a zero bonus means "not set": finishing pays the trail's default bonus. */
   bonusAutomatico?: boolean;
   completionBonus?: AchievementBonus;
+  /** Fundação da Terra (obra) or Conquista da Água (jornada), paid once (from 01/12/2026). */
+  resonanceBonus?: ResonanceBonus;
+  /** Set on the first payment and kept on reopening, so concluding again never pays twice. */
+  resonanceClaimedAt?: string;
 }
 
 // ============================================
@@ -377,6 +401,8 @@ export interface ExecutionLog {
   effortCap?: number;
   pranaDeltaApplied?: number;
   ruleVersion?: string;
+  /** Faísca de Fogo paid with this execution (from 01/12/2026). */
+  fireSpark?: number;
   id: string;
   subjectId: string; // UUID v4; persisted as subject_id
   subjectType: LifecycleType; // persisted as subject_type

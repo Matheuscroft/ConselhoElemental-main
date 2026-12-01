@@ -130,7 +130,7 @@ function GrimorioContent() {
         <h2 id="grimoire-overview-title" className="sr-only">Sua atividade em números</h2>
         <Link className="ds-cifra" to="/rituais" data-luz=""><span className="gr-brilho" aria-hidden="true" /><span><Contagem valor={acesa ? completedTasks : 0} /> / {totalTasks}</span><small>Encargos concluídos</small></Link>
         <Link className="ds-cifra" to="/ciclos" data-luz=""><span className="gr-brilho" aria-hidden="true" /><span><Contagem valor={acesa ? activeHabits : 0} /></span><small>Ciclos cadastrados</small></Link>
-        <div className="ds-cifra" data-luz=""><span className="gr-brilho" aria-hidden="true" /><span><Contagem valor={acesa ? user.totalScore : 0} formatar={format} /></span><small>Pontos totais</small></div>
+        <div className="ds-cifra" data-luz=""><span className="gr-brilho" aria-hidden="true" /><span><Contagem valor={acesa ? levelProgress.xpTotal : 0} formatar={format} /></span><small>Pontos elementais</small></div>
         <a className="ds-cifra" href="#grimoire-history" data-luz=""><span className="gr-brilho" aria-hidden="true" /><span><Contagem valor={acesa ? totalHabitCompletions : 0} formatar={format} /></span><small>Conclusões de ciclos</small></a>
       </section>
 

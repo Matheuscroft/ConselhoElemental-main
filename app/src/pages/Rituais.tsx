@@ -21,7 +21,7 @@ import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { QuestHub } from '@/components/quests/QuestHub';
 import { AppLayout } from '@/components/layout';
-import { ScoreHierarchyPanel } from '@/components/cards';
+import { LedgerScorePanel } from '@/components/cards/LedgerScorePanel';
 import { useAppStore } from '@/stores/appStore';
 import { 
   formatDuration, 
@@ -797,13 +797,7 @@ export const Rituais: React.FC = () => {
           <span>Sua evolução elemental</span>
           <ArcaneIcon name="chevron" size={16} />
         </summary>
-        <ScoreHierarchyPanel
-          presentation="showcase"
-          tasks={tasks}
-          habits={habits}
-          customAreas={customAreas}
-          customSubareas={customSubareas}
-        />
+        <LedgerScorePanel presentation="showcase" />
       </details>
       </CenaRituais>}
 

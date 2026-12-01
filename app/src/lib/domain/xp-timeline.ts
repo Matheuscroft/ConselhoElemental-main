@@ -7,9 +7,9 @@ import type { Element, LedgerEvent, LedgerSource } from './ledger';
 
 export type Granularity = 'week' | 'month';
 /** Where XP came from, as the person reads it: native and legacy workouts are both "Treinos". */
-export type XpOrigin = 'cycle' | 'task' | 'step' | 'workout' | 'bonus';
-export const XP_ORIGINS: readonly XpOrigin[] = ['cycle', 'task', 'step', 'workout', 'bonus'];
-const ORIGIN_OF: Record<LedgerSource, XpOrigin> = { cycle: 'cycle', task: 'task', step: 'step', native: 'workout', workout: 'workout', bonus: 'bonus' };
+export type XpOrigin = 'cycle' | 'task' | 'step' | 'workout' | 'bonus' | 'spark' | 'clarity' | 'resonance';
+export const XP_ORIGINS: readonly XpOrigin[] = ['cycle', 'task', 'step', 'workout', 'bonus', 'spark', 'clarity', 'resonance'];
+const ORIGIN_OF: Record<LedgerSource, XpOrigin> = { cycle: 'cycle', task: 'task', step: 'step', native: 'workout', workout: 'workout', bonus: 'bonus', spark: 'spark', clarity: 'clarity', resonance: 'resonance' };
 const TIMELINE_ELEMENTS: readonly Element[] = ['terra', 'agua', 'fogo', 'ar'];
 
 export interface XpPeriod {

@@ -17,11 +17,12 @@ test('chosen ritual element without category survives creation, completion, relo
     const receipt = current.completionXp;
     assert.ok(receipt.amount > 0);
     assert.equal(receipt.elementId, elementId);
-    for (const [element, key] of Object.entries(fields)) assert.equal(store.getState().user[key], before[element] + (element === elementId ? receipt.amount : 0));
+    // The chosen element gets the encargo's points; Fogo also gets the Faísca (Matheus, 01/12/2026).
+    for (const [element, key] of Object.entries(fields)) assert.equal(store.getState().user[key], before[element] + (element === elementId ? receipt.amount : 0) + (element === 'fogo' ? receipt.fireSpark : 0));
     await store.persist.rehydrate();
     assert.equal(store.getState().tasks.find(item => item.id === task.id).elementId, elementId);
     store.getState().completeTask(task.id, 20);
-    assert.equal(store.getState().user[fields[elementId]], before[elementId] + receipt.amount);
+    assert.equal(store.getState().user[fields[elementId]], before[elementId] + receipt.amount + (elementId === 'fogo' ? receipt.fireSpark : 0));
     store.getState().uncompleteTask(task.id);
     assert.deepEqual(values(store.getState()), before);
   }

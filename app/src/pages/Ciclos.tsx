@@ -76,7 +76,7 @@ import {
   Dumbbell
 } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
-import { ScoreHierarchyPanel } from '@/components/cards';
+import { LedgerScorePanel } from '@/components/cards/LedgerScorePanel';
 import { WorkoutListCard } from '@/components/workout';
 import { FitnessHabitWidget } from '@/components/workout/FitnessHabitWidget';
 import { useAppStore } from '@/stores/appStore';
@@ -165,9 +165,8 @@ export const Ciclos: React.FC = () => {
   const destinyAccountId = useAppStore(state => state.currentAccountId);
   const [appliedDestinyIntent, setAppliedDestinyIntent] = useState<string | null>(null);
   const insightsRef = useRef<HTMLDetailsElement>(null);
-  const { 
-    tasks,
-    habits, 
+  const {
+    habits,
     customAreas,
     customSubareas,
     completeHabit, 
@@ -2511,7 +2510,7 @@ export const Ciclos: React.FC = () => {
       <CycleXpRecovery />
 
       <details ref={insightsRef} className="cycles-insights"><summary><ArcaneIcon name="conquista" size={22} /><span>Sua evolução<small>Distribuição dos pontos e atividade recente</small></span><ChevronDown size={20} aria-hidden="true" /></summary><div>
-        <div className="cycle-score-showcase"><ScoreHierarchyPanel presentation="explorer" tasks={tasks} habits={habits} customAreas={customAreas} customSubareas={customSubareas} /></div>
+        <div className="cycle-score-showcase"><LedgerScorePanel presentation="explorer" /></div>
       </div></details>
       <details className="cycle-routine-guide cycle-guide"><summary>Ciclo, sequência ou subitem?<ChevronDown size={18} /></summary>
         <dl><div><dt>Ciclo: um hábito da rotina</dt><dd>Cada atividade da sua rotina pode ter seu próprio ciclo, disponível junto às demais no mesmo dia. Marque todos os dias da semana para uma rotina diária. As conclusões anteriores ficam no histórico. Depois de concluir, abra Feitos para acrescentar mais registros naquele dia.</dd></div>
