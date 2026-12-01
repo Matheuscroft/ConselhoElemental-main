@@ -4,8 +4,6 @@ import { ACCOUNT_INTENT_KEY } from './account-intent';
 import { ACCOUNT_RESOLUTION_KEY } from './account-resolution-key';
 import { beginAccountTransfer, finishAccountTransferLocally, reviewAccountTransfer } from './account-transfer';
 import { createWorkspaceSafetyCopy, readWorkspaceBaseline } from './workspace-preview';
-import { resolveAccountVersions } from './account-resolution';
-import { reviewAccountVersions } from './account-conflict';
 import type { createAccountTransport } from './account-transport';
 
 type Context = Parameters<typeof beginAccountTransfer>[0];
@@ -52,19 +50,6 @@ export async function connectCurrentAccountProgress(context: Context, input: { u
   }
   return completed(context);
 }
-
-/** User chooses the reviewed online version. Internal protected copies replace
- * manual downloads; conflicts still need an explicit choice and a CAS fence. */
-export async function receiveReviewedAccountProgress(context: Context, input: { review: Awaited<ReturnType<typeof reviewAccountVersions>>; confirmed: boolean }, transport: Transport) {
-  permitted(context, input.confirmed);
-  const review = input.review;
-  const result = await resolveAccountVersions(context, { review, direction: 'online', copies: {
-    local: review.localArchive, online: review.remoteArchive, pending: review.pendingArchive,
-  }, allProfilesConfirmed: true, replacementConfirmed: true }, transport);
-  if (result.outcome !== 'resolved') throw new Error('Confira o recibo da tentativa antes de abrir sua jornada.');
-  return completed(context);
-}
-
 
 /** Recover only the receipt of the existing operation; never blindly retry it. */
 export async function resumeAccountConnection(context: Context, input: { raw: string; confirmed: boolean }, transport: Transport) {

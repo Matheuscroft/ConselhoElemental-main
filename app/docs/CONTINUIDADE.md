@@ -1,3 +1,7 @@
+## Faxina 9b: só vínculo e envio pendente no uso normal (30/11/2026)
+
+Trazer o progresso da conta para um aparelho vazio passava por `resolveAccountVersions` (diário de "escolha de versões" com cópias antes/depois e recibo). Agora usa `uniteAccountProgress(..., { keepLocal: false })`: grava o progresso da conta como está e liga o aparelho à revisão atual com o resumo dela, então a sincronização não tem nada a enviar (teste real em `account-live-sync.test.mjs`). Saíram `account-resolution.ts`, `account-conflict.ts`, `receiveReviewedAccountProgress`, `pauseAccountTransferLocally` e seus testes. Se ainda existir num aparelho uma escolha pela metade de uma versão antiga, a tela de conta pede "Reparar este aparelho" (guarda uma cópia e traz o progresso da conta), seguindo a decisão de Matheus de não tratar casos antigos. Envio pausado antigo continua sendo lido; nenhum novo é criado. A importação de arquivo mantém o diário próprio.
+
 ## Padrão profissional no lugar da criptografia total; faxina 9a (30/11/2026)
 
 - **Item 8 trocado** (decisão de Matheus, depois de comparar com o mercado): sem código de recuperação. Política de privacidade (seção 4) diz agora que a cópia na conta é automática, que os dados trafegam por HTTPS e ficam em disco cifrado, que cada conta só acessa o próprio progresso e que os responsáveis só olham o conteúdo a pedido da pessoa ou por exigência legal. Falta a ação de Matheus e Fábio: verificação em duas etapas no Supabase.

@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 import {webcrypto,randomUUID} from 'node:crypto';
 import {createAccountDatabase,userQuery} from './load-account-db.mjs';
 import {fixture} from './load-progress.mjs';
-const bundled=await build({stdin:{contents:`export * from './src/lib/backup/account-live-sync';export * from './src/lib/backup/account-binding';export * from './src/lib/backup/account-intent';export * from './src/lib/backup/account-transport';export * from './src/lib/backup/account-transfer';export * from './src/lib/backup/account-conflict';export * from './src/lib/backup/workspace-preview';export * from './src/lib/backup/progress-startup';export * from './src/lib/backup/progress-mode';export * from './src/lib/backup/account-sync-base';export * from './src/lib/backup/unite-account-progress';export * from './src/lib/backup/account-switch';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,metafile:true,logLevel:'silent',plugins:[{name:'release',setup(b){b.onResolve({filter:/account-release$/},()=>({path:'test-release',external:true}));}}]});
+const bundled=await build({stdin:{contents:`export * from './src/lib/backup/account-live-sync';export * from './src/lib/backup/account-binding';export * from './src/lib/backup/account-intent';export * from './src/lib/backup/account-transport';export * from './src/lib/backup/account-transfer';export * from './src/lib/backup/workspace-preview';export * from './src/lib/backup/progress-startup';export * from './src/lib/backup/progress-mode';export * from './src/lib/backup/account-sync-base';export * from './src/lib/backup/unite-account-progress';export * from './src/lib/backup/account-switch';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,metafile:true,logLevel:'silent',plugins:[{name:'release',setup(b){b.onResolve({filter:/account-release$/},()=>({path:'test-release',external:true}));}}]});
 function realm(released=true){const mod={exports:{}};new Function('require','module','exports','crypto',bundled.outputFiles[0].text)(name=>name==='test-release'?{ACCOUNT_TRANSFER_WRITES_RELEASED:released}:createRequire(import.meta.url)(name),mod,mod.exports,webcrypto);return mod.exports;}
 let db;before(async()=>{db=await createAccountDatabase();});after(async()=>{await db?.close();});
 async function setup(){
@@ -76,13 +76,6 @@ test('the same flush is serialized and a pending attempt blocks before any autom
  const g=await setup(),next=g.live();g.local.memory.set(g.api.ACCOUNT_INTENT_KEY,'pending');await next.flush();assert.equal(next.getSnapshot().status,'blocked');assert.equal(g.calls.length,0);next.stop();
 });
 
-test('conflict review returns both exact archives without a write; late local edits invalidate comparison',async()=>{
- const f=await setup();f.local.core.getState().addDraft('Só local','');const before=domain(f),writes=f.writes.length;
- const reviewed=await f.api.reviewAccountVersions({origin:f.origin,storage:f.storage,isCurrent:()=>true,transport:f.transport()});assert.equal(reviewed.localSummary.drafts,2);assert.equal(reviewed.remoteSummary.drafts,1);assert.equal(f.writes.length,writes);assert.equal(commits(f),0);assert.deepEqual(domain(f),before);
- assert.match(reviewed.remoteArchive,/Arquivo original/);assert.doesNotMatch(reviewed.remoteArchive,/Só local/);
- f.hook(async(when,name)=>{if(when==='after'&&name==='progress_account_read')f.local.core.getState().addDraft('Alterado durante leitura','');});await assert.rejects(f.api.reviewAccountVersions({origin:f.origin,storage:f.storage,isCurrent:()=>true,transport:f.transport()}),/versões mudaram/);
- assert.ok(!Object.keys(bundled.metafile.inputs).some(path=>/stores|services|\/supabase\.ts/.test(path)));
-});
 
 test('a silently denied intent/binding write or interruption at final clearing never loses local edits or activates legacy startup',async()=>{
  for(const mode of ['intent','binding','clear-before','clear-after']){
@@ -278,4 +271,15 @@ test('the live sync merges against a base kept in IndexedDB',async()=>{
  const f=await setup();const idb=fakeBox();f.api.useSyncBaseBox(idb.box);
  const live=f.live();await live.flush();assert.ok(idb.value,'base saved to IndexedDB');assert.equal(f.storage.getItem(f.api.ACCOUNT_SYNC_BASE_KEY),null);
  live.stop();f.api.useSyncBaseBox(undefined);
+});
+
+test('an empty device takes the account progress as it is, with no choice record, and the sync then has nothing to send',async()=>{
+ const f=await setup();const empty=fixture();for(const key of [...empty.memory.keys()])empty.memory.delete(key);
+ const storage={getItem:k=>empty.memory.get(k)??null,setItem:(k,v)=>empty.memory.set(k,v),removeItem:k=>empty.memory.delete(k)};
+ const ctx={origin:f.origin,storage:()=>storage,locks:{request:async(_,__,fn)=>fn({})},isCurrent:()=>true};const before=commits(f);
+ const {bindingRaw}=await f.api.uniteAccountProgress(ctx,{userId:f.uid,keepLocal:false},f.transport());
+ assert.equal(storage.getItem('conselho-elemental-account-resolution-v1'),null,'no choice journal');
+ await empty.core.persist.rehydrate();assert.deepEqual(empty.core.getState().drafts.map(d=>d.title),['Arquivo original']);assert.equal(empty.core.getState().user.xp_air,7);
+ const live=f.api.createLiveAccountSync({...f.options,storage,session:{...f.options.session,bindingRaw}});await live.flush();
+ assert.equal(live.getSnapshot().status,'saved');assert.equal(commits(f),before,'nothing to send back');live.stop();
 });

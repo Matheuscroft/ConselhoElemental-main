@@ -134,12 +134,3 @@ export async function finishAccountTransferLocally(context: Context, input: { ra
     return confirmed.receipt;
   });
 }
-/** Offline escape that retains the attempt/receipt identity, never discards it. */
-export async function pauseAccountTransferLocally(context: Context, raw: string, confirmed: boolean): Promise<string> {
-  if(confirmed!==true)throw new Error('Confirme a pausa do envio e o uso somente local.');
-  return exclusive(context,async(c,s) => {
-    assertIntent(s,raw);const intent=await inspectAccountIntent(raw,c.origin);
-    const paused=await sealAccountIntent({...intent,phase:'paused'});check(c);assertIntent(s,raw);checkMode(s,intent);
-    write(s,LOCAL_PROGRESS_MODE_KEY,intent.localMode??localProgressMode(c.origin));assertIntent(s,raw);write(s,ACCOUNT_INTENT_KEY,paused);return paused;
-  });
-}

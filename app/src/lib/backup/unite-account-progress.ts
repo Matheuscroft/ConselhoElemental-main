@@ -32,8 +32,12 @@ function write(storage: RestoreStorage, key: string, value: string | null) {
  * digest as baseline, which is exactly the state the live sync leaves after
  * bringing another device's changes: its first round sends the union with a CAS
  * on that revision. Nothing is written on the account here.
+ *
+ * A device with no progress of its own (`keepLocal: false`) simply takes the
+ * account's progress, bound so the live sync sees nothing to send. This replaced
+ * the old "choice of versions" journal for that case (item 9b, 30/11/2026).
  */
-export async function uniteAccountProgress(context: Context, input: { userId: string }, transport: Transport): Promise<{ bindingRaw: string }> {
+export async function uniteAccountProgress(context: Context, input: { userId: string; keepLocal?: boolean }, transport: Transport): Promise<{ bindingRaw: string }> {
   if (!context.locks) throw new Error('Este navegador não oferece a coordenação necessária.');
   return context.locks.request(PROGRESS_SESSION_LOCK, { mode: 'exclusive', ifAvailable: true }, async lock => {
     if (!lock) throw new Error('O app está aberto em outra aba. Feche-a e entre de novo.');
@@ -46,11 +50,12 @@ export async function uniteAccountProgress(context: Context, input: { userId: st
     const remote = await transport.readProgress(input.userId) as { kind?: unknown; archive?: unknown; revision?: unknown } | null;
     if (!remote || remote.kind !== 'snapshot' || typeof remote.archive !== 'string' || typeof remote.revision !== 'string') throw changed();
     const before = { core: storage.getItem(STORE_KEYS.core), fitness: storage.getItem(STORE_KEYS.fitness) };
-    const local = validateStoredProgress(before, context.origin);
-    if (!local) throw new Error('O progresso deste aparelho está incompleto. Nada foi alterado.');
+    const keepLocal = input.keepLocal !== false;
+    const local = keepLocal ? validateStoredProgress(before, context.origin) : null;
+    if (keepLocal && !local) throw new Error('O progresso deste aparelho está incompleto. Nada foi alterado.');
     const { backup: online } = await inspectProgressBackup(remote.archive);
     if (!audited(online)) throw new Error('O progresso da conta precisa de revisão. Nada foi alterado.');
-    const united = mergeProgressSnapshots(null, local, online).snapshot;
+    const united = local ? mergeProgressSnapshots(null, local, online).snapshot : online;
     if (!audited(united)) throw new Error('O progresso deste aparelho e o da conta não puderam ser juntados sozinhos. Nada foi alterado.');
     const archiveSha256 = await accountDigest(remote.archive);
     const onlineDigest = await accountDigest(JSON.stringify({ core: envelope(online.stores.core), fitness: envelope(online.stores.fitness) }));

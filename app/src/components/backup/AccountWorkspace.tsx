@@ -1,5 +1,5 @@
 import { EntryArtwork, EntryBrand } from '@/components/entry/EntryVisuals';
-import { connectCurrentAccountProgress, receiveReviewedAccountProgress, resumeAccountConnection } from '@/lib/backup/connect-account-progress';
+import { connectCurrentAccountProgress, resumeAccountConnection } from '@/lib/backup/connect-account-progress';
 import { uniteAccountProgress } from '@/lib/backup/unite-account-progress';
 import { releaseDeviceFromPreviousAccount } from '@/lib/backup/account-switch';
 import './account-journey.css';
@@ -9,8 +9,6 @@ import { accountErrorCode } from '@/lib/backup/account-auth-messages';
 import { accessAccount, resendAccountConfirmation, validAccountAccess, validAccountEmail, type AccountAccessMode } from '@/lib/backup/account-access';
 import { takeOAuthReturn, type AccountReturnNotice, type AccountOAuthReturn } from '@/lib/backup/account-return';
 import { ACCOUNT_OAUTH_LABELS, completeAccountOAuth, oauthPkceOptions, oauthReturnFailure, startAccountOAuth, type AccountOAuthProvider } from '@/lib/backup/account-oauth';
-import { inspectAccountResolution, resumeAccountResolution } from '@/lib/backup/account-resolution';
-import { reviewAccountVersions } from '@/lib/backup/account-conflict';
 import type { LiveAccountSession } from '@/lib/backup/account-live-sync';
 import { ACCOUNT_BINDING_KEY, inspectAccountBinding } from '@/lib/backup/account-binding';
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
@@ -120,14 +118,12 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
     await settleStoredProgressRepair(window.localStorage,window.location.origin);
     if(window.localStorage.getItem(RESTORE_JOURNAL_KEY)!==null)throw new Error('Conclua a recuperação da restauração antes de conferir a conta.');
     // Each saved record must be valid; a broken one shows the reconnect step.
-    const resolutionRaw=window.localStorage.getItem(ACCOUNT_RESOLUTION_KEY);
-    if(resolutionRaw!==null)await inspectAccountResolution(resolutionRaw,window.location.origin);
     const bindingRaw=window.localStorage.getItem(ACCOUNT_BINDING_KEY);
     if(bindingRaw!==null)await inspectAccountBinding(bindingRaw,window.location.origin);
     const raw=window.localStorage.getItem(ACCOUNT_INTENT_KEY);
     if(raw!==null)await inspectAccountIntent(raw,window.location.origin);
     // Audits this device's progress up front: data that needs repair shows the repair step, not a failed opening.
-    if(raw===null&&resolutionRaw===null)readWorkspaceBaseline(window.localStorage,window.location.origin);
+    if(raw===null&&window.localStorage.getItem(ACCOUNT_RESOLUTION_KEY)===null)readWorkspaceBaseline(window.localStorage,window.location.origin);
     if(isCurrent(token)){repairPlan.current=null;setBlocked(false);setRepairable(false);setBlockKind(null);setProgressIssues([]);setProgressRepair(null);setProgressRepairError('');setRepairConsent(false);setReady(true);}
   }
   useEffect(()=>{
@@ -231,7 +227,6 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
     const ids:string[]=[],origin=window.location.origin,storage=window.localStorage;
     const bindingRaw=storage.getItem(ACCOUNT_BINDING_KEY);if(bindingRaw)ids.push((await inspectAccountBinding(bindingRaw,origin)).userId);
     const pendingRaw=storage.getItem(ACCOUNT_INTENT_KEY);if(pendingRaw)ids.push((await inspectAccountIntent(pendingRaw,origin)).userId);
-    const resolutionRaw=storage.getItem(ACCOUNT_RESOLUTION_KEY);if(resolutionRaw)ids.push((await inspectAccountResolution(resolutionRaw,origin)).userId);
     return ids;
   }
   /**
@@ -355,12 +350,8 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
     const selected=accountTransport(opened,id,current);
     setRemote({kind:'looking'});setError('');setMessage('Abrindo sua jornada…');
     let result:{bindingRaw:string};
-    const resolutionRaw=storage.getItem(ACCOUNT_RESOLUTION_KEY);
-    if(resolutionRaw!==null){
-      const resumed=await resumeAccountResolution(context,{raw:resolutionRaw,recoveryConfirmed:true,retryConfirmed:true},selected);
-      if(!current())return;
-      if(resumed.outcome!=='resolved')throw new Error('A conta ainda não confirmou a última gravação. Tente de novo em instantes.');
-    }
+    // Left by an interrupted manual choice in a version before 30/11/2026 (item 9b): no longer resumed here.
+    if(storage.getItem(ACCOUNT_RESOLUTION_KEY)!==null)throw new Error('Há uma escolha de versões antiga pela metade neste aparelho. Use “Reparar este aparelho”, no fim da página: ele guarda uma cópia do que está aqui e traz o progresso da conta.');
     const pendingRaw=storage.getItem(ACCOUNT_INTENT_KEY);
     if(storage.getItem(ACCOUNT_BINDING_KEY)!==null)result=await connectCurrentAccountProgress(context,{userId:id,confirmed:true},selected);
     else if(pendingRaw!==null)result=await resumeAccountConnection(context,{raw:pendingRaw,confirmed:true},selected);
@@ -371,12 +362,8 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
       // Unreadable summary counts as progress: it is united, never overwritten.
       const snapshot=readWorkspaceBaseline(storage,origin).snapshot,hasLocal=!!snapshot&&!summarizeLocalJourney(snapshot).empty;
       if(kind==='snapshot'){
-        if(hasLocal){setMessage('Juntando o progresso deste aparelho com o da conta…');result=await uniteAccountProgress(context,{userId:id},selected);}
-        else{
-          setMessage('Trazendo seu progresso para este aparelho…');
-          const review=await reviewAccountVersions({origin,expectedUserId:id,storage,isCurrent:current,transport:selected});
-          result=await receiveReviewedAccountProgress(context,{review,confirmed:true},selected);
-        }
+        setMessage(hasLocal?'Juntando o progresso deste aparelho com o da conta…':'Trazendo seu progresso para este aparelho…');
+        result=await uniteAccountProgress(context,{userId:id,keepLocal:hasLocal},selected);
       }
       else if(kind==='legacy'){
         if(!hasLocal){setRemote({kind:'legacy'});setStillLegacy(again);setMessage('');return;}

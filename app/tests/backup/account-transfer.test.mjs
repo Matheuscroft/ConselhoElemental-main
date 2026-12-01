@@ -61,23 +61,12 @@ test('a newer online revision blocks retry of an old pending operation before an
  assert.equal(f.storage.getItem(f.api.ACCOUNT_INTENT_KEY),raw);
 });
 
-test('pause needs no authentication/network and permits local edits; old-file finish requires explicit preservation of those edits',async()=>{
- const f=await setup(),result=await start(f),calls=f.calls.length;
- const paused=await f.api.pauseAccountTransferLocally(f.context,result.raw,true);assert.equal(f.calls.length,calls);assert.deepEqual((await boot(f)).events,['app']);assert.equal((await f.api.inspectAccountIntent(paused,f.origin)).phase,'paused');
- f.local.core.getState().addDraft('Nova edição depois do envio','');const before=domain(f);
- await assert.rejects(f.api.finishAccountTransferLocally(f.context,{raw:paused,localUseConfirmed:true},f.transport()),/edições locais posteriores/);
- await f.api.finishAccountTransferLocally(f.context,{raw:paused,localUseConfirmed:true,preserveNewerLocalConfirmed:true},f.transport());assert.deepEqual(domain(f),before);assert.equal(f.local.core.getState().drafts.length,2);
-});
 
-test('changed local data cannot resend a paused old attempt; receipt inspection remains available',async()=>{
- const f=await setup();f.rpcHook(async(when,name)=>when==='before'&&name==='progress_account_commit'?{message:'offline'}:undefined);await assert.rejects(start(f));const raw=f.storage.getItem(f.api.ACCOUNT_INTENT_KEY),paused=await f.api.pauseAccountTransferLocally(f.context,raw,true);f.local.core.getState().addDraft('Mais recente','');
- const count=f.calls.length;await assert.rejects(f.api.reviewAccountTransfer(f.context,{raw:paused,retryConfirmed:true},f.transport()),/progresso local mudou/);assert.equal(f.calls.slice(count).some(c=>c.name==='progress_account_commit'),false);assert.deepEqual((await boot(f)).events,['app']);
-});
 
 test('interruption at every local handoff write leaves an active barrier or a paused local document, never legacy startup',async()=>{
- for(const phase of ['pause','finish'])for(const side of ['before','after'])for(const key of ['conselho-elemental-local-progress-mode-v1','conselho-elemental-account-intent-v1']){
+ for(const phase of ['finish'])for(const side of ['before','after'])for(const key of ['conselho-elemental-local-progress-mode-v1','conselho-elemental-account-intent-v1']){
   const f=await setup(),result=await start(f);f.hook((when,k)=>{if(when===side&&k===key)throw Error('interrupted');});
-  await assert.rejects(phase==='pause'?f.api.pauseAccountTransferLocally(f.context,result.raw,true):f.api.finishAccountTransferLocally(f.context,{raw:result.raw,localUseConfirmed:true},f.transport()));f.hook(()=>{});
+  await assert.rejects(f.api.finishAccountTransferLocally(f.context,{raw:result.raw,localUseConfirmed:true},f.transport()));f.hook(()=>{});
   const fresh=await boot(f);if(fresh.events.includes('app'))assert.equal(fresh.api.isRestoredLocalDocument(),true);else assert.deepEqual(fresh.events,['pending-account']);
  }
 });

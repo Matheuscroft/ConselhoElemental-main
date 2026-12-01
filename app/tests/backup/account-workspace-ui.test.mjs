@@ -178,15 +178,14 @@ test('account empty, device with progress: it is saved to the account and the ap
 
 test('account with progress, empty device: the account progress comes here and the app opens',async()=>{
  const f=fixture({handoff:true,empty:true,remoteKind:'snapshot'});await loginAs(f);
- await until(()=>f.requests.some(r=>r.name==='reviewAccountVersions'));f.requests.find(r=>r.name==='reviewAccountVersions').resolve(reviewed);
- const r=await opens(f,'receiveReviewedAccountProgress');assert.equal(r.args[1].review,reviewed);assert.equal(r.args[1].confirmed,true);
- assert.equal(f.requests.some(x=>x.name==='uniteAccountProgress'),false);f.unmount();
+ const r=await opens(f,'uniteAccountProgress');assert.equal(r.args[1].keepLocal,false,'nothing here to keep: the account progress is taken as it is');
+ assert.equal(f.requests.some(x=>x.name!=='uniteAccountProgress'),false,'no choice record, no other step');f.unmount();
 });
 
 test('both with progress: they are united on their own, never a choice between them',async()=>{
  const f=fixture({handoff:true,snapshotData:localData,remoteKind:'snapshot'});await loginAs(f);
  assert.equal(f.nodes().some(n=>n.type==='input'&&n.props.type==='radio'),false);assert.doesNotMatch(f.content(),manual);
- const r=await opens(f,'uniteAccountProgress');assert.equal(r.args[1].userId,uid);assert.equal(r.args[0].otherTabsClosed,true);
+ const r=await opens(f,'uniteAccountProgress');assert.equal(r.args[1].userId,uid);assert.equal(r.args[1].keepLocal,true);assert.equal(r.args[0].otherTabsClosed,true);
  assert.equal(f.requests.some(x=>['receiveReviewedAccountProgress','resolveAccountVersions','connectCurrentAccountProgress'].includes(x.name)),false);f.unmount();
 });
 
@@ -206,7 +205,7 @@ test('legacy account: with progress here it is adopted (old records kept); with 
  const f=fixture({handoff:true,empty:true,remoteKind:'legacy'});await loginAs(f);await until(()=>{f.render();return /Seu progresso está em outro aparelho/.test(f.content());});
  assert.equal(f.requests.length,0);assert.equal(f.handoffs.length,0);assert.doesNotMatch(f.content(),/Usar só neste aparelho/);
  f.click('Já fiz isso, procurar de novo');await until(()=>{f.render();return /Ainda não encontramos/.test(f.content());});assert.equal(f.requests.length,0);
- f.setRemote('snapshot');f.click('Já fiz isso, procurar de novo');await until(()=>f.requests.some(x=>x.name==='reviewAccountVersions'));f.requests.find(x=>x.name==='reviewAccountVersions').resolve(reviewed);await opens(f,'receiveReviewedAccountProgress');f.unmount();
+ f.setRemote('snapshot');f.click('Já fiz isso, procurar de novo');const brought=await opens(f,'uniteAccountProgress');assert.equal(brought.args[1].keepLocal,false);f.unmount();
 });
 
 test('a failure says so, keeps everything, and offers only "Tentar de novo" and sign-out',async()=>{
@@ -290,4 +289,10 @@ test('sign-in errors speak to the person: no support code or technical id on scr
  const f=fixture();await flush();f.render();f.fill('email','synthetic@example.invalid');f.fill('password','wrong password');f.submit();await flush();
  f.sessions.at(-1).resolve({data:{session:null,user:null},error:{message:'Invalid login credentials',code:'invalid_credentials',status:400}});await until(()=>{f.render();return /incorretos/i.test(f.content());});
  assert.doesNotMatch(f.content(),/suporte|invalid_credentials|Invalid login/i);f.unmount();
+});
+
+test('a choice of versions left halfway by an old version points to repair and opens nothing',async()=>{
+ const f=fixture({handoff:true,snapshotData:localData});f.memory.set('conselho-elemental-account-resolution-v1','old journal');await loginAs(f);
+ await until(()=>{f.render();return /Reparar este aparelho/.test(f.content())&&/escolha de versões antiga/.test(f.content());});
+ assert.equal(f.requests.length,0);assert.equal(f.handoffs.length,0);assert.equal(f.memory.get('conselho-elemental-account-resolution-v1'),'old journal');f.unmount();
 });
