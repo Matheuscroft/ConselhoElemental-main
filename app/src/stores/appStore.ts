@@ -47,7 +47,7 @@ import type {
   SemanticType,
   Mission,
 } from '@/types';
-import { AREAS, AVATARS, DEFAULT_SCORES, EFFORT_MULTIPLIERS, ELEMENTS, calculateTaskScore, getAreaById } from '@/constants';
+import { AREAS, DEFAULT_SCORES, EFFORT_MULTIPLIERS, ELEMENTS, calculateTaskScore, getAreaById } from '@/constants';
 import { moveNodeUp, moveNodeDown, calculateNextSortOrder } from '@/lib/tree-helpers';
 import { LevelingCalculatorService } from '@/services/leveling-calculator';
 
@@ -293,11 +293,14 @@ interface AppState {
   executionLogs: ExecutionLog[];
   completeNativeAction: (input: NativeActionCompletion) => ExecutionLog;
   // ========== CONTAS ==========
+  /**
+   * One account, one character (item 14; Matheus, 01/12/2026): profiles can no longer be created or
+   * switched. These stay for progress saved by older versions, which the sync and backups still read;
+   * new progress keeps them empty (`[]`, `null`, `{}`).
+   */
   accounts: AccountProfile[];
   currentAccountId: string | null;
   accountDataById: Record<string, AccountScopedData>;
-  createAccount: (name: string, importCurrentData?: boolean) => AccountProfile;
-  switchAccount: (accountId: string) => void;
 
   // ========== USUÁRIO ==========
   user: User;
@@ -502,72 +505,6 @@ interface AccountScopedData {
   drafts: Draft[];
 }
 
-const createEmptyAccountData = (profile: AccountProfile): AccountScopedData => ({
-  executionLogs: [],
-  user: {
-    ...initialUser,
-    id: crypto.randomUUID(),
-    name: profile.name,
-    avatar: profile.avatar,
-    joinedAt: profile.createdAt,
-  },
-  onboarding: {
-    ...initialOnboarding,
-    avatar: profile.avatar,
-  },
-  customAreas: [],
-  customSubareas: {},
-  linkedSubareasByAreaId: {},
-  actions: [],
-  tasks: [],
-  habits: [],
-  cycleSequences: [],
-  sequenceMemberships: [],
-  commitments: [],
-  projects: [],
-  quests: [],
-  drafts: [],
-});
-
-/** True when the device holds progress that belongs to no profile yet (the top-level lists). */
-const hasProgressWithoutProfile = (state: AppState): boolean =>
-  [state.actions, state.tasks, state.habits, state.projects, state.quests, state.drafts, state.executionLogs, state.cycleSequences, state.commitments]
-    .some((list) => Array.isArray(list) && list.length > 0)
-  || state.customAreas.length > 0
-  || (state.user.totalScore ?? 0) > 0;
-
-const captureAccountData = (state: AppState, profile: AccountProfile): AccountScopedData => ({
-  executionLogs: state.executionLogs,
-  user: {
-    ...state.user,
-    // Saving the active account must retain its character identity. Only an
-    // explicit import into a new profile creates a new character ID.
-    id: profile.id === state.currentAccountId ? state.user.id : crypto.randomUUID(),
-    name: profile.name,
-    avatar: profile.avatar,
-  },
-  onboarding: {
-    ...state.onboarding,
-    avatar: profile.avatar,
-  },
-  customAreas: state.customAreas,
-  customSubareas: state.customSubareas,
-  linkedSubareasByAreaId: state.linkedSubareasByAreaId,
-  actions: state.actions,
-  tasks: state.tasks,
-  habits: state.habits,
-  cycleSequences: state.cycleSequences,
-  sequenceMemberships: state.sequenceMemberships,
-  commitments: state.commitments,
-  projects: state.projects,
-  quests: state.quests,
-  drafts: state.drafts,
-});
-
-// ============================================
-// STORE
-// ============================================
-
 /** The active profile's legacy workout data (its `gamificationLedger`), provided by the workout store. */
 let workoutLedger: () => Record<string, unknown> | null = () => null;
 export function provideWorkoutLedger(read: () => Record<string, unknown> | null): void { workoutLedger = read; }
@@ -616,95 +553,6 @@ export const useAppStore = create<AppState>()(
       accounts: [],
       currentAccountId: null,
       accountDataById: {},
-
-      createAccount: (name, importCurrentData = true) => {
-        const trimmedName = name.trim();
-        if (!trimmedName) {
-          throw new Error('Nome da conta e obrigatorio');
-        }
-
-        const profile: AccountProfile = {
-          id: crypto.randomUUID(),
-          name: trimmedName,
-          avatar: AVATARS[Math.floor(Math.random() * AVATARS.length)] || AVATARS[0],
-          createdAt: new Date(),
-          lastLoginAt: new Date(),
-        };
-
-        set((state) => {
-          const accountDataById = { ...state.accountDataById };
-          let accounts = state.accounts;
-          const currentProfile = state.accounts.find((account) => account.id === state.currentAccountId);
-          if (currentProfile) {
-            accountDataById[currentProfile.id] = captureAccountData(state, currentProfile);
-          } else if (!importCurrentData && hasProgressWithoutProfile(state)) {
-            // A device that has progress but no profile keeps it only in the top-level lists. An empty new
-            // profile overwrites those lists, so the earlier progress would be dropped and the next sync
-            // would send an empty journey to the account (incident of 23/11/2026). Keep it as a profile of
-            // its own instead, reachable from the profile menu.
-            const kept: AccountProfile = {
-              id: crypto.randomUUID(),
-              name: state.user.name?.trim() || 'Perfil anterior',
-              avatar: AVATARS[0],
-              createdAt: new Date(),
-              lastLoginAt: new Date(),
-            };
-            accountDataById[kept.id] = captureAccountData(state, kept);
-            accounts = [...accounts, kept];
-          }
-          const accountData = importCurrentData
-            ? captureAccountData(state, profile)
-            : createEmptyAccountData(profile);
-
-          return {
-            accounts: [...accounts, profile],
-            currentAccountId: profile.id,
-            accountDataById: {
-              ...accountDataById,
-              [profile.id]: accountData,
-            },
-            ...accountData,
-            timer: initialTimer,
-          };
-        });
-
-        return profile;
-      },
-
-      switchAccount: (accountId) => {
-        set((state) => {
-          const targetProfile = state.accounts.find((account) => account.id === accountId);
-          if (!targetProfile) {
-            return state;
-          }
-
-          const accountDataById = { ...state.accountDataById };
-          if (state.currentAccountId) {
-            const currentProfile = state.accounts.find((account) => account.id === state.currentAccountId);
-            if (currentProfile) {
-              accountDataById[state.currentAccountId] = captureAccountData(state, currentProfile);
-            }
-          }
-
-          const nextAccountData = accountDataById[accountId] || createEmptyAccountData(targetProfile);
-
-          return {
-            accounts: state.accounts.map((account) =>
-              account.id === accountId
-                ? { ...account, lastLoginAt: new Date() }
-                : account
-            ),
-            currentAccountId: accountId,
-            accountDataById: {
-              ...accountDataById,
-              [accountId]: nextAccountData,
-            },
-            ...nextAccountData,
-            executionLogs: nextAccountData.executionLogs ?? [],
-            timer: initialTimer,
-          };
-        });
-      },
 
       // ========== USUÁRIO ==========
       executionLogs: [],

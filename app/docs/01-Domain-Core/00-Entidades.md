@@ -129,5 +129,5 @@ Sem limite de profundidade no banco nem na tela. Dois jeitos de navegar:
 
 ## 7. Perfis e catálogos
 
-- `profile_id` é coluna em todas as tabelas acima; acabam os mapas aninhados por perfil e a diferença `null` × `'local'`.
+- **Uma conta, um personagem** (Matheus, 01/12/2026): não há vários perfis numa conta. O app não cria nem troca perfis; as chaves antigas (`accounts`, `currentAccountId`, `accountDataById` e os compartimentos do Treinos) ficam vazias e só são lidas em progresso salvo por versões anteriores. Por isso as tabelas por registro (item 10) pertencem à conta, sem `profile_id`. Medido em 01/12/2026: nenhuma conta tinha perfil criado; o Treinos de todas estava em `'local'`.
 - Áreas e subáreas padrão e o catálogo de exercícios ficam no código, com IDs estáveis, **para todas as pessoas**; a conta guarda só o que a pessoa criou (áreas, subáreas e exercícios personalizados). Não há escolha de áreas: a apresentação inicial só apresenta, e Domínios não vincula nem desvincula (Matheus, 01/12/2026). Cada exercício do catálogo tem um id estável calculado do seu id de catálogo (`src/lib/workout/global-catalog.ts`); a cópia que cada perfil tinha sai na primeira abertura, e os planos e sessões passam a apontar para o id estável.

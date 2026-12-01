@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fixture } from './load-progress.mjs';
 
+// Item 14 (01/12/2026): creating and switching profiles left the app; what remains here is the fitness hydration that
+// every load still goes through.
+
 const json = value => JSON.parse(JSON.stringify(value));
 const projection = core => core.persist.getOptions().partialize(core.getState());
 const content = core => {
@@ -16,41 +19,6 @@ function activity(core) {
   core.getState().configureHabitDailyTracking(habit.id, { unit: 'vez', target: 3, step: 1 });
   core.getState().recordHabitQuantity(habit.id, new Date(2026, 9, 27, 12));
 }
-
-for (const importCurrentData of [false, true]) test(`creating a profile preserves outgoing activity, XP and character identity (import=${importCurrentData})`, () => {
-  const f = fixture();
-  const a = f.core.getState().createAccount('Conta A', false);
-  activity(f.core);
-  const original = content(f.core);
-  const b = f.core.getState().createAccount('Conta B', importCurrentData);
-  assert.deepEqual(json(f.core.getState().accountDataById[a.id]), original);
-  assert.notEqual(f.core.getState().user.id, original.user.id);
-  assert.equal(f.core.getState().drafts.length, importCurrentData ? 1 : 0);
-  f.core.getState().addDraft('Somente B', '');
-  if (importCurrentData) f.core.getState().updateTask(original.tasks[0].id, { title: 'Editado em B' });
-  const bData = content(f.core);
-  f.core.getState().switchAccount(a.id);
-  assert.deepEqual(content(f.core), original);
-  f.core.getState().switchAccount(b.id);
-  assert.deepEqual(content(f.core), bData);
-  // Reload while B is selected, then recover A from its persisted snapshot.
-  const reload = fixture([...f.memory]);
-  reload.core.getState().switchAccount(a.id);
-  assert.deepEqual(content(reload.core), original);
-  assert.equal(reload.fitness.getState().currentAccountId, a.id);
-});
-
-test('first local import retains existing activity and invalid names do not change data', () => {
-  const f = fixture(); activity(f.core);
-  const before = content(f.core);
-  assert.throws(() => f.core.getState().createAccount('   '));
-  assert.deepEqual(content(f.core), before);
-  const account = f.core.getState().createAccount('Primeira conta');
-  const after = content(f.core);
-  for (const key of ['tasks', 'habits', 'drafts', 'executionLogs']) assert.deepEqual(after[key], before[key]);
-  for (const key of ['xp_earth', 'xp_fire', 'xp_water', 'xp_air']) assert.equal(after.user[key], before.user[key]);
-  assert.equal(f.fitness.getState().currentAccountId, account.id);
-});
 
 test('fitness initial hydration completes and explicit reload notifies once with the active projection', async () => {
   const f = fixture();
@@ -75,20 +43,6 @@ test('fitness initial hydration completes and explicit reload notifies once with
   assert.equal(reload.fitness.getState().currentAccountId, a.id);
   assert.deepEqual(json(reload.fitness.getState().nativeHistory), native.nativeHistory);
   assert.equal(reload.fitness.getState().getWorkoutById(workout.id)?.name, 'Plano A');
-});
-
-test('fitness plans stay in their own account across creation, switching and reload', () => {
-  const f = fixture(); const a = f.core.getState().createAccount('A', false);
-  const planA = f.fitness.getState().createWorkout({ name: 'A', effortLevel: 1, exercises: [] });
-  const b = f.core.getState().createAccount('B', false);
-  assert.equal(f.fitness.getState().getWorkoutById(planA.id), undefined);
-  const planB = f.fitness.getState().createWorkout({ name: 'B', effortLevel: 1, exercises: [] });
-  f.core.getState().switchAccount(a.id);
-  assert.ok(f.fitness.getState().getWorkoutById(planA.id));
-  assert.equal(f.fitness.getState().getWorkoutById(planB.id), undefined);
-  const reload = fixture([...f.memory]); reload.core.getState().switchAccount(b.id);
-  assert.ok(reload.fitness.getState().getWorkoutById(planB.id));
-  assert.equal(reload.fitness.getState().getWorkoutById(planA.id), undefined);
 });
 
 test('backup refuses capture while fitness hydration is pending or failed', async () => {

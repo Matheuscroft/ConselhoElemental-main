@@ -1,7 +1,7 @@
 import { AccountConnectionContext } from '@/lib/backup/account-connection-context';
 import { AccountConnectionCard } from '@/components/backup/AccountConnectionCard';
 import { AccountSyncDot, useAccountSyncIndicator } from '@/components/backup/AccountSyncStatus';
-import { ChevronDown, ChevronRight, Images, UserRound } from 'lucide-react';
+import { ChevronDown, ChevronRight, Images } from 'lucide-react';
 import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import { MomentosCopia } from '@/components/momentos/MomentosCopia';
 import React from 'react';
@@ -9,7 +9,6 @@ import { ElementalTopBar, AccountSeal } from './ElementalTopBar';
 import { AllRoutesSheet } from './AllRoutesSheet';
 import './elemental-topbar.css';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useAppStore } from '@/stores/appStore';
 import { useWeekStartsOnPreference } from '@/lib/temporal';
 import { SANCTUARY_CITIES, useSanctuaryCityPreference } from '@/lib/temporal/sanctuary-city';
 import { useZodiacPreference } from '@/lib/sanctuary/zodiac';
@@ -32,8 +31,6 @@ import {
 } from '@/components/ui/dialog';
 import { GlifoCeu } from '@/components/elemental/GlifoCeu';
 import { signoDoCeu } from '@/components/elemental/glifos-ceu';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 
 interface TopBarProps {
   accountOnly?: boolean;
@@ -55,10 +52,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   const accountLabel = syncIndicator ? `Abrir conta. ${syncIndicator.label}` : 'Abrir conta';
   const navigate = useNavigate();
   const location = useLocation();
-  const { accounts, currentAccountId, createAccount, switchAccount } = useAppStore();
   const [isAccountModalOpen, setIsAccountModalOpen] = React.useState(false);
   const [routesOpen, setRoutesOpen] = React.useState(false);
-  const [newAccountName, setNewAccountName] = React.useState('');
   const [googleStatus, setGoogleStatus] = React.useState<
     'idle' | 'loading' | 'connected' | 'disconnected' | 'unavailable' | 'error'
   >('idle');
@@ -71,10 +66,6 @@ export const TopBar: React.FC<TopBarProps> = ({
   const { profile: signo, birthDate: nascimento, setBirthDate: setNascimento } = useZodiacPreference();
   const googleConnectUrl = React.useMemo(() => getGoogleCalendarConnectUrl(), []);
 
-  const activeAccount = React.useMemo(
-    () => accounts.find((account) => account.id === currentAccountId) || null,
-    [accounts, currentAccountId]
-  );
 
   const getPageTitle = () => {
     if (title) return title;
@@ -175,54 +166,9 @@ export const TopBar: React.FC<TopBarProps> = ({
             </DialogDescription>
           </DialogHeader>
 
-          <AccountConnectionCard sync={sync} profileName={activeAccount?.name ?? 'Jornada neste aparelho'} />
+          <AccountConnectionCard sync={sync} profileName="Jornada neste aparelho" />
 
           <div className="acc-secoes">
-          <details className="acc-secao"><summary><span className="acc-sigilo" aria-hidden="true"><ArcaneIcon name="dominios" size={22} /></span><span className="acc-rotulo">Perfis neste aparelho</span><ChevronDown className="acc-seta" size={18} aria-hidden="true" /></summary><div className="acc-secao-corpo"><p className="mb-3 text-sm text-white/60">Perfis organizam jornadas dentro deste aparelho. Eles não são contas de acesso online.</p>
-          <div className="space-y-2">
-            {accounts.length === 0 ? (
-              <p className="text-sm text-white/70">Nenhuma conta criada ainda.</p>
-            ) : (
-              accounts.map((account) => (
-                <button
-                  key={account.id}
-                  type="button"
-                  onClick={() => switchAccount(account.id)}
-                  className={`w-full rounded-lg border px-3 py-2 text-left transition-colors ${
-                    account.id === currentAccountId
-                      ? 'border-mystic-gold bg-mystic-gold/10'
-                      : 'border-white/15 hover:border-white/30 hover:bg-white/5'
-                  }`}
-                >
-                  <UserRound size={18} aria-hidden="true" className="mr-2 inline-block" />
-                  <span className="font-medium">{account.name}</span>
-                </button>
-              ))
-            )}
-          </div>
-
-          <div className="space-y-3 rounded-lg border border-white/15 p-3">
-            <Label htmlFor="new-account-name">Novo perfil local</Label>
-            <Input
-              id="new-account-name"
-              value={newAccountName}
-              onChange={(event) => setNewAccountName(event.target.value)}
-              placeholder="Nome do perfil"
-              className="border-white/20 bg-white/5"
-            />
-            <Button
-              type="button"
-              className="w-full"
-              onClick={() => {
-                if (!newAccountName.trim()) return;
-                createAccount(newAccountName, false);
-                setNewAccountName('');
-              }}
-            >
-              Criar e ativar perfil
-            </Button>
-          </div>
-          </div></details>
           <details className="acc-secao"><summary><span className="acc-sigilo" aria-hidden="true"><ArcaneIcon name="astrolabio" size={22} /></span><span className="acc-rotulo">Preferências e integrações</span><ChevronDown className="acc-seta" size={18} aria-hidden="true" /></summary><div className="acc-secao-corpo">
           <div className="space-y-3 rounded-lg border border-white/15 p-3">
             <p className="text-sm font-medium text-white">Início da semana</p>
