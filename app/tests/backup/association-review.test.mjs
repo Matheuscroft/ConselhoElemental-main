@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { grantXp } from '../support/grant-xp.mjs';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {createRequire} from 'node:module';
@@ -10,7 +11,7 @@ const api=loadApi();
 const origin='http://fixture.test',userId='verified-synthetic-user';
 const gate=()=>{let resolve;return {promise:new Promise(r=>resolve=r),resolve};};
 async function setup(using=api){
- const f=fixture();f.core.getState().createAccount('Meu perfil',false);f.core.getState().addDraft('Ideia local','');f.core.getState().addExperience(13,'ar');f.fitness.getState().addBodyMeasurement({weightKg:70});
+ const f=fixture();f.core.getState().createAccount('Meu perfil',false);f.core.getState().addDraft('Ideia local','');grantXp(f.core, 13, 'ar');f.fitness.getState().addBodyMeasurement({weightKg:70});
  let active=true,currentUser=userId;const context={origin,readLocal:()=>f.captureProgress(origin),isCurrent:()=>active,currentUserId:()=>currentUser,expectedUserId:userId};
  const snapshot=context.readLocal(),review=await using.prepareLocalAssociationReview(context),calls=[];
  const response={complete:true,userId,revision:'revision-1',kind:'empty',archive:null,coverage:{core:Object.keys(snapshot.stores.core.state),fitness:Object.keys(snapshot.stores.fitness.state)}};

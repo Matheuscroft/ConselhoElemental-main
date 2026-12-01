@@ -1,10 +1,11 @@
 import test,{before,after} from 'node:test';
+import { grantXp } from '../support/grant-xp.mjs';
 import assert from 'node:assert/strict';
 import {randomUUID,createHash} from 'node:crypto';
 import {createAccountDatabase,userQuery} from './load-account-db.mjs';
 import {fixture} from './load-progress.mjs';
 let db;before(async()=>{db=await createAccountDatabase();});after(async()=>{await db?.close();});
-async function setup(){const userId=randomUUID();await db.query('insert into auth.users(id) values($1)',[userId]);const f=fixture();f.core.getState().addDraft('Registro íntegro','acentos, água, símbolos ✨, aspas " e linha\n');f.core.getState().addExperience(11,'agua');f.fitness.getState().addBodyMeasurement({weightKg:70});const archive=await f.createProgressBackup(f.captureProgress('http://fixture.test'));
+async function setup(){const userId=randomUUID();await db.query('insert into auth.users(id) values($1)',[userId]);const f=fixture();f.core.getState().addDraft('Registro íntegro','acentos, água, símbolos ✨, aspas " e linha\n');grantXp(f.core, 11, 'agua');f.fitness.getState().addBodyMeasurement({weightKg:70});const archive=await f.createProgressBackup(f.captureProgress('http://fixture.test'));
  return {userId,f,archive,read:async()=> (await userQuery(db,userId,'select public.progress_account_read($1) as value',[userId])).rows[0].value,
  commit:async({expected='empty',operation=randomUUID(),text=archive,confirmed=true,target=userId}={})=>(await userQuery(db,userId,'select public.progress_account_commit($1,$2,$3,$4,$5) as value',[target,expected,operation,text,confirmed])).rows[0].value};}
 
@@ -77,11 +78,11 @@ test('production migration keeps the server write release closed and authenticat
 });
 
 test('full archives keep inactive profiles, daily counters, receipts and character IDs without recalculation',async()=>{
- const f=await setup(),s=()=>f.f.core.getState(),a=s().createAccount('Conta A',false);s().addExperience(17,'ar');
+ const f=await setup(),s=()=>f.f.core.getState(),a=s().createAccount('Conta A',false);grantXp(f.f.core, 17, 'ar');
  const h=s().addHabit({name:'Prática',elementId:'agua',plannedPoints:2,plannedTimeMinutes:5});s().configureHabitDailyTracking(h.id,{unit:'vez',target:3,step:0.5});s().recordHabitQuantity(h.id,new Date(2026,9,29,12));s().completeHabit(h.id,5,new Date(2026,9,29,12));
  const b=s().createAccount('Conta B',false);s().addDraft('Somente B','');s().switchAccount(a.id);
  const snapshot=f.f.captureProgress('http://fixture.test'),archive=await f.f.createProgressBackup(snapshot);await f.commit({text:archive});const current=await f.read();assert.equal(current.archive,archive);
- const {backup}=await f.f.inspectProgressBackup(current.archive);assert.equal(backup.stores.core.state.user.id,snapshot.stores.core.state.user.id);assert.equal(backup.stores.core.state.accountDataById[b.id].drafts[0].title,'Somente B');assert.equal(backup.stores.core.state.habits[0].dailyEntries[0].quantity,0.5);assert.deepEqual(backup.stores.core.state.habits[0].completions,JSON.parse(JSON.stringify(snapshot.stores.core.state.habits[0].completions)));
+ const {backup}=await f.f.inspectProgressBackup(current.archive);assert.equal(backup.stores.core.state.user.id,snapshot.stores.core.state.user.id);assert.equal(backup.stores.core.state.accountDataById[b.id].drafts[0].title,'Somente B');assert.equal(backup.stores.core.state.habits.find(h=>h.dailyEntries?.length).dailyEntries[0].quantity,0.5);assert.deepEqual(backup.stores.core.state.habits.find(h=>h.dailyEntries?.length).completions,JSON.parse(JSON.stringify(snapshot.stores.core.state.habits.find(h=>h.dailyEntries?.length).completions)));
 });
 
 test('competing CAS intents accept one revision only (PGlite serial connection, not a multi-session lock proof)',async()=>{

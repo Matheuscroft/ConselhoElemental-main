@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { grantXp } from '../support/grant-xp.mjs';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {existsSync,statSync} from 'node:fs';
@@ -23,7 +24,7 @@ function realm(memory){
 async function setup(local=false){
  const producer=fixture();producer.core.getState().addDraft('Anterior','');const initial=producer.captureProgress(origin),previousBackup=await producer.createProgressBackup(initial);
  const before=Object.fromEntries(Object.entries(initial.stores).map(([p,v])=>[p,JSON.stringify({state:v.state,version:v.version})]));
- producer.core.getState().addDraft('Importado','');producer.core.getState().addElementExperience('ar',7);
+ producer.core.getState().addDraft('Importado','');grantXp(producer.core, 7, 'ar');
  const targetBackup=await producer.createProgressBackup(producer.captureProgress(origin));
  const memory=new Map(Object.entries(before).map(([p,v])=>[producer.STORE_KEYS[p],v]));
  const r=realm(memory);if(local)memory.set(M,r.localProgressMode(origin));
@@ -58,7 +59,7 @@ test('local edits, quantities and character identity survive fresh documents wit
  core.getState().addDraft('Depois da restauração','');const habit=core.getState().addHabit({name:'Prática local',elementId:'ar',plannedPoints:2,plannedTimeMinutes:5});
  core.getState().configureHabitDailyTracking(habit.id,{unit:'vez',target:3,step:1});core.getState().recordHabitQuantity(habit.id,new Date(2026,9,29,12));
  const second=await enterLocal(f);assert.equal(second.state.core.getState().user.id,id);assert.equal(second.state.core.getState().drafts.length,3);
- assert.equal(second.state.core.getState().habits[0].dailyEntries.length,1);assert.deepEqual(second.r.calls,[]);
+ assert.equal(second.state.core.getState().habits.find(h=>h.name==='Prática local').dailyEntries.length,1);assert.deepEqual(second.r.calls,[]);
 });
 
 test('normal documents retain configured client behavior; corrupt or foreign local metadata blocks before any client construction',async()=>{

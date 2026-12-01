@@ -77,10 +77,10 @@ test('parent views, missing children, duplicate sequence links and active profil
  for(const text of ['perfil ativo','projeções','subitem ausente','posição','mais de uma vez'])assert.ok(issues.some(i=>i.message.includes(text)),text);
 });
 
-test('legacy experience conversion is reproduced on hydration and flagged without changing its existing rule',async()=>{
+test('the old single experience balance has no origin, so it no longer counts on hydration, and it is still flagged',async()=>{
  const {f,before}=await setup();const pair={...before};editPair(pair,v=>{for(const e of ['fire','earth','water','air'])v.state.user['xp_'+e]=0;v.state.user.experience=9;});
  const reload=fixture([[f.STORE_KEYS.core,pair.core],[f.STORE_KEYS.fitness,pair.fitness]]);
- assert.equal(reload.core.getState().user.xp_earth,9); // Existing hydration behavior, not a new formula.
+ assert.equal(reload.core.getState().user.xp_earth,0); // Item 12 (Matheus, 01/12/2026): every XP comes from an executed event.
  assert.throws(()=>validateStoredProgress(pair,origin),/precisam de revisão/);
 });
 

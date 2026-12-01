@@ -70,8 +70,8 @@ Ordem de execução:
    - [ ] **11d, gravar só em `actions`**: trocar, tela por tela, as ~100 gravações do `appStore` em `tasks`/`habits` pelas de `actions`.
 12. [ ] Livro-razão único de eventos
    - [x] **12a, ler e conferir** — 01/12/2026 (`src/lib/domain/ledger.ts`): `collectLedger` lê as cinco origens (conclusão de ciclo, recibo de encargo e de passo, registro de execução do treino nativo, bônus de jornada/obra, ledger do treino antigo) numa lista de eventos com XP e elemento; a conclusão gêmea do treino nativo conta uma vez, pelo registro de execução. `reconcileXp` compara a soma com o XP guardado. Teste com o store real: para tudo o que o app registra hoje (e para os desfazer), **XP guardado = soma dos eventos**, por elemento. Diferença só pode vir de dados antigos (conclusões sem recibo, experiência do formato antigo, junção sem base).
-   - [ ] **12b, medir as contas reais** (com autorização de Matheus) e decidir o saldo de abertura por elemento para o XP sem registro, mantendo o total.
-   - [ ] **12c, XP passa a ser a soma dos eventos** (+ saldo de abertura).
+   - [—] **12b, saldo de abertura**: dispensado. Decisão de Matheus (01/12/2026): "quero que cada XP tenha sua origem"; XP sem registro (dados antigos) deixa de contar, sem saldo de abertura e sem medir as contas.
+   - [x] **12c, XP é a soma dos eventos** — 01/12/2026: o store deriva `user.xp_*` do livro-razão em toda mudança e ao carregar (inclusive treinos do modelo antigo, lidos do store de treino por `provideWorkoutLedger`). Saíram `addExperience`/`addElementExperience` e a conversão "experiência antiga → Terra". Efeito colateral bom: a primeira junção sem base passa a dar o XP certo (eventos dos dois lados), e não o maior valor. **Contas com XP antigo sem registro verão o XP cair ao atualizar.**
    - [ ] **12d, gravar só eventos** no lugar das cinco origens.
    - Original: (conclusões, execuções, contadores diários, recibos de XP, treino). XP como soma dos eventos executados: **aprovado por Matheus em 01/12/2026**; migração 1:1 sem mudar o total.
 13. [ ] Derivados calculados, não guardados (nível, sequência, progresso, estatísticas).

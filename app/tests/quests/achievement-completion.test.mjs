@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { grantXp } from '../support/grant-xp.mjs';
 import assert from 'node:assert/strict';
 import { fixture } from '../cycles/load-store.mjs';
 import { loadComponent } from '../elemental/load-component.mjs';
@@ -10,7 +11,7 @@ function setup(kind='quest',bonus=50) {
 
 test('quest and project bonus are atomic, explicit, persistent, idempotent and exactly reversible after edits',async()=>{
   for(const kind of ['quest','project']) {
-    const f=setup(kind);f.store.getState().addExperience(12,'terra');
+    const f=setup(kind);grantXp(f.store, 12, 'terra');
     assert.equal(f.store.getState().user.xp_air,0);
     const signature=f.plan().signature; const states=[];const off=f.store.subscribe(s=>states.push(s));f.finish(true);off();
     assert.equal(states.length,1);assert.equal(states[0].user.xp_air,50);assert.equal(f.plan().entity.status,'completed');
@@ -55,7 +56,7 @@ test('stale account or preview, deleted task, archived project and malformed bon
 });
 
 test('legacy completions never infer paid XP and zero-bonus manual milestones remain possible',()=>{
-  const f=setup();f.store.getState().addExperience(200,'ar');f.store.getState().updateQuest(f.entity.id,{isCompleted:true,status:'completed'});
+  const f=setup();grantXp(f.store, 200, 'ar');f.store.getState().updateQuest(f.entity.id,{isCompleted:true,status:'completed'});
   f.store.getState().recomputeUserProgress();f.finish(false);assert.equal(f.store.getState().user.xp_air,200);assert.equal(f.store.getState().user.totalScore,0);
   const zero=setup('project',0);zero.finish();assert.equal(zero.plan().entity.completionBonus.amount,0);assert.equal(zero.store.getState().user.xp_air,0);zero.finish(false);
 });

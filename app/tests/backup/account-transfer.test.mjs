@@ -1,4 +1,5 @@
 import test,{before,after} from 'node:test';
+import { grantXp } from '../support/grant-xp.mjs';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {createRequire} from 'node:module';
@@ -9,7 +10,7 @@ const output=await build({stdin:{contents:`export * from './src/lib/backup/accou
 function realm(){const mod={exports:{}};new Function('require','module','exports','crypto',output.outputFiles[0].text)(createRequire(import.meta.url),mod,mod.exports,webcrypto);return mod.exports;}
 let db;before(async()=>{db=await createAccountDatabase();});after(async()=>{await db?.close();});
 async function setup(){
- const api=realm(),local=fixture(),origin='http://fixture.test',userId=randomUUID();await db.query('insert into auth.users(id) values($1)',[userId]);local.core.getState().addDraft('Progresso protegido','');local.core.getState().addExperience(9,'ar');
+ const api=realm(),local=fixture(),origin='http://fixture.test',userId=randomUUID();await db.query('insert into auth.users(id) values($1)',[userId]);local.core.getState().addDraft('Progresso protegido','');grantXp(local.core, 9, 'ar');
  const memory=local.memory,writes=[],calls=[];let active=true,writeHook=()=>{},rpcHook=async()=>{};
  const storage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>{writeHook('before',k);memory.set(k,v);writes.push(k);writeHook('after',k);},removeItem:k=>{writeHook('before',k);memory.delete(k);writes.push(k);writeHook('after',k);}};
  const locks={request:async(_,options,fn)=>fn({mode:options.mode})};
@@ -104,7 +105,7 @@ test('a bound account can explicitly save a later full archive with CAS, preserv
  const f=await setup(),sent=await start(f);
  await f.api.finishAccountTransferLocally(f.context,{raw:sent.raw,localUseConfirmed:true,bindAccountConfirmed:true},f.transport());
  const first=await f.api.reviewAccountBinding(f.storage.getItem(f.api.ACCOUNT_BINDING_KEY),f.origin,f.transport(),f.storage);assert.equal(first.localChanged,false);
- f.local.core.getState().addDraft('Edição posterior','');f.local.core.getState().addExperience(3,'terra');
+ f.local.core.getState().addDraft('Edição posterior','');grantXp(f.local.core, 3, 'terra');
  const before=domain(f),copy=await f.api.createWorkspaceSafetyCopy(f.storage,f.origin);f.input={...f.input,baseline:copy.baseline,previousCopy:copy.text};
  const updated=await start(f),intent=await f.api.inspectAccountIntent(updated.raw,f.origin);assert.equal(intent.expectedRevision,sent.receipt.revision);
  await f.api.finishAccountTransferLocally(f.context,{raw:updated.raw,localUseConfirmed:true},f.transport());

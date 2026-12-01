@@ -2,7 +2,7 @@ import { completionDay } from '@/lib/cycles/completion-day';
 import { create } from 'zustand';
 import { sessionClockSeconds } from '@/lib/workout/session-clock';
 import { persist } from 'zustand/middleware';
-import { useAppStore } from '@/stores/appStore';
+import { provideWorkoutLedger, useAppStore } from '@/stores/appStore';
 import { completeFitnessSession, scheduleWorkoutAsHabit, scheduleSequenceAsRotation, workoutHabitData } from '@/lib/workout/fitness-core-adapter';
 import { projectTemplateReward } from '@/lib/workout/native-reward-preview';
 import { calculateEstimatedDuration } from '@/lib/workout/workout-duration';
@@ -1092,7 +1092,7 @@ const finalizeSessionState = (
   };
 
   useAppStore.getState().addScore(earthPoints);
-  useAppStore.getState().addElementExperience('terra', xpAwarded);
+  // Its XP comes from this session's ledger entry (item 12): the app store reads it through provideWorkoutLedger.
 
   return {
     nextState: updateAccountData(state, accountId, () => nextData),
@@ -2272,3 +2272,12 @@ useAppStore.subscribe((state, previousState) => {
 });
 
 useWorkoutStore.getState().syncAccountContext(useAppStore.getState().currentAccountId);
+
+// XP comes from the ledger of what was executed (item 12): legacy workout sessions are part of it.
+const activeWorkoutData = (state: WorkoutState) => state.accountDataById[state.currentAccountId ?? 'local'] ?? null;
+provideWorkoutLedger(() => activeWorkoutData(useWorkoutStore.getState()) as unknown as Record<string, unknown> | null);
+// The app store loads first (this one imports it): recompute once now that the workout records are here.
+useAppStore.getState().refreshDerived();
+useWorkoutStore.subscribe((state, previous) => {
+  if (activeWorkoutData(state)?.gamificationLedger !== activeWorkoutData(previous)?.gamificationLedger) useAppStore.getState().refreshDerived();
+});

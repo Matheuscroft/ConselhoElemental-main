@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { grantXp } from '../support/grant-xp.mjs';
 import assert from 'node:assert/strict';
 import { fixture } from './load-store.mjs';
 const day = new Date(2026, 9, 27, 12);
@@ -36,7 +37,7 @@ test('all four elements and separate days grant independent rewards; quantities 
 test('small Water and Air rewards without a timer advance balances even before the next mastery level', async () => {
   const {store} = fixture();
   for (const [elementId, key, points, initial] of [['agua', 'xp_water', 2, 51], ['ar', 'xp_air', 5, 93]]) {
-    store.getState().addExperience(initial, elementId);
+    grantXp(store, initial, elementId);
     const habit = store.getState().addHabit({ name: `Constância de ${elementId}`, elementId, plannedPoints: points, plannedTimeMinutes: 0 });
     const beforeScore = store.getState().getElementScores().find(item => item.elementId === elementId).score;
     const beforeLevel = store.getState().getMasteryProgress()[elementId].level;
@@ -84,7 +85,7 @@ test('individual children pay once, parent status pays zero, and partial Undo le
 });
 
 test('legacy completions never backfill or debit unrecorded XP and recompute does not erase paid XP', () => {
-  const {store}=fixture(); const h=add(store); store.getState().addExperience(42,'fogo');
+  const {store}=fixture(); const h=add(store); grantXp(store, 42, 'fogo');
   store.getState().updateHabit(h.id,{completions:[{id:'old',habitId:h.id,completionDate:day,timeSpentMinutes:5,scoreEarned:99}]});
   store.getState().recomputeUserProgress(); assert.equal(xp(store.getState()),42);
   store.getState().uncompleteHabit(h.id,day); assert.equal(xp(store.getState()),42);

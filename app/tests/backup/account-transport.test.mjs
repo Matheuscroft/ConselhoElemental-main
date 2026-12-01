@@ -1,4 +1,5 @@
 import test,{before,after} from 'node:test';
+import { grantXp } from '../support/grant-xp.mjs';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {build} from 'esbuild';
@@ -10,7 +11,7 @@ const output=await build({stdin:{contents:`export * from './src/lib/backup/accou
 const mod={exports:{}};new Function('require','module','exports','crypto',output.outputFiles[0].text)(createRequire(import.meta.url),mod,mod.exports,webcrypto);const api=mod.exports;
 let db;before(async()=>{db=await createAccountDatabase();});after(async()=>{await db?.close();});
 async function setup(){
- const userId=randomUUID();await db.query('insert into auth.users(id) values($1)',[userId]);const local=fixture();local.core.getState().addDraft('Local protegido','');local.core.getState().addExperience(23,'ar');
+ const userId=randomUUID();await db.query('insert into auth.users(id) values($1)',[userId]);const local=fixture();local.core.getState().addDraft('Local protegido','');grantXp(local.core, 23, 'ar');
  const archive=await local.createProgressBackup(local.captureProgress('http://fixture.test'));let current=userId,session=userId,active=true;
  const calls=[],hooks={beforeRpc:async()=>{},afterRpc:async()=>{}};
  const client={auth:{getUser:async()=>({data:{user:session?{id:session}:null},error:null})},rpc(name,args){const request=(async()=>{

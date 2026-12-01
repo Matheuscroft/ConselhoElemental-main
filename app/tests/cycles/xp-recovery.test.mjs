@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { grantXp } from '../support/grant-xp.mjs';
 import assert from 'node:assert/strict';
 import { fixture } from './load-store.mjs';
 import { loadComponent } from '../elemental/load-component.mjs';
@@ -11,7 +12,7 @@ function setup() {
 }
 
 test('retroactive credit uses recorded value, backs up before mutation and cannot pay twice or on reload', async () => {
-  const f=setup();f.store.getState().addExperience(50,'terra');
+  const f=setup();grantXp(f.store, 50, 'terra');
   const result=f.store.getState().recoverCycleXp(null,f.plan().signature);
   assert.equal(result.plan.total,7);assert.equal(f.store.getState().user.xp_water,7);assert.equal(f.store.getState().user.xp_earth,50);
   const snapshot=JSON.parse(f.memory.get(result.backupKey));assert.equal(snapshot.user.xp_water,0);assert.equal(snapshot.habits[0].completions[0].xpAwarded,undefined);

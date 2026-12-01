@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { grantXp } from '../support/grant-xp.mjs';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { webcrypto } from 'node:crypto';
@@ -18,10 +19,10 @@ function storage(before) {
   return {memory,mutations,getItem:key=>memory.get(key)??null,setItem:(key,value)=>mutate(key,value),removeItem:key=>mutate(key,null),inject(fn){step=0;hook=fn;},pair(){return {core:this.getItem(coreKey),fitness:this.getItem(fitnessKey)};}};
 }
 async function setup(beforeOverride) {
-  const f=fixture();f.core.getState().addDraft('Original','');
+  const f=fixture();f.core.getState().addDraft('Original','');grantXp(f.core, 17, 'fogo');// XP with its origin (item 12)
   const snapshot=f.captureProgress(origin);
   const before=beforeOverride??Object.fromEntries(Object.entries(snapshot.stores).map(([part,v])=>[part,JSON.stringify({state:v.state,version:v.version})]));
-  const target=structuredClone(snapshot);target.stores.core.state.drafts[0].title='Importado';target.stores.core.state.user.xp_fire=17;
+  const target=structuredClone(snapshot);target.stores.core.state.drafts[0].title='Importado';
   target.stores.fitness.state.nativeDataById.local={nativeCatalog:[],templates:[],sequences:[],nativeCheckins:{},activeNativeSession:null,nativeHistory:[{id:'00000000-0000-4000-8000-000000000001',nameSnapshot:'Sessão sintética',status:'completed',startedAt:'2026-10-28T12:00:00Z',completedAt:'2026-10-28T12:01:00Z',durationSeconds:60,totalER:0,exerciseResults:[]}]};
   const backup=await f.createProgressBackup(target);
   const text=await prepareRestoreJournal(before,backup,origin);

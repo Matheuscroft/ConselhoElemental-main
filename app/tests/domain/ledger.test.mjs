@@ -72,3 +72,20 @@ test('XP with no record behind it (old balances) shows up as unexplained, per el
   const workout = { gamificationLedger: [{ id: 'w1', sessionId: 's1', appliedAt: '2026-11-01T10:00:00Z', xpAwarded: 20, earthPoints: 40 }] };
   assert.deepEqual(reconcileXp({ core, workout }).unexplained, { ...zero, terra: 100 }, 'a legacy workout session explains its part');
 });
+
+test('XP is derived from the ledger in the store, legacy workouts included, and survives reopening the app', () => {
+  const f = fixture(), s = () => f.core.getState();
+  const habit = s().addHabit({ name: 'Respirar', elementId: 'ar', recurrenceType: 'DAILY', recurrenceConfig: {} });
+  s().completeHabit(habit.id, 15);
+  const air = s().user.xp_air;
+  assert.ok(air > 0);
+  s().updateUser({ xp_air: 9999, xp_fire: 50 });
+  assert.equal(s().user.xp_air, air, 'a balance with no event behind it does not stick');
+  assert.equal(s().user.xp_fire, 0);
+  const fit = f.fitness.getState();
+  f.fitness.setState({ accountDataById: { ...fit.accountDataById, local: { ...fit.accountDataById.local, gamificationLedger: [{ id: 'w1', sessionId: 's1', appliedAt: '2026-11-01T10:00:00Z', xpAwarded: 12, earthPoints: 24 }] } } });
+  assert.equal(s().user.xp_earth, 12, 'a legacy workout session pays Terra through its ledger entry');
+  const reopened = fixture([...f.memory]);
+  assert.equal(reopened.core.getState().user.xp_earth, 12, 'the workout store loads after the app store; XP still counts it');
+  assert.equal(reopened.core.getState().user.xp_air, air);
+});

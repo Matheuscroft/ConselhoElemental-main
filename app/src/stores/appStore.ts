@@ -12,6 +12,7 @@ import { habitMatchesDate } from '@/lib/temporal/habit-schedule';
 import { calculateHabitStreak, findHabitScheduleRoot } from '@/lib/temporal/habit-streak';
 import { carryStepCompletions, deriveActions } from '@/lib/domain/derive-actions';
 import { refreshGoalCopies } from '@/lib/domain/goal-copies';
+import { collectLedger, xpByElement } from '@/lib/domain/ledger';
 import { getSequencePositionForDate } from '@/lib/temporal/sequence-position';
 // ============================================
 // CONSELHO ELEMENTAL - STORE ZUSTAND
@@ -54,7 +55,6 @@ import { LevelingCalculatorService } from '@/services/leveling-calculator';
 
 const initialUser = createInitialUser();
 
-const ELEMENT_XP_KEY = { terra: 'xp_earth', fogo: 'xp_fire', agua: 'xp_water', ar: 'xp_air' } as const;
 
 const initialOnboarding = createInitialOnboarding();
 
@@ -416,15 +416,13 @@ interface AppState {
   updateUser: (updates: Partial<User>) => void;
   mutateOccurrenceReminder: (accountId: string | null, userId: string, revision: number, mutation: ReminderMutation) => ProfileReminders;
   recoverCycleXp: (accountId: string | null, signature: string) => { plan: CycleXpRecoveryPlan; backupKey: string | null };
-  addExperience: (amount: number, elementId?: ElementId) => void;
-  addElementExperience: (elementId: ElementId, amount: number) => void;
   getLevelProgress: () => ReturnType<typeof LevelingCalculatorService.calculateAvatar>;
   getElementLevelProgress: (elementId: ElementId) => ReturnType<typeof LevelingCalculatorService.calculate>;
   getMasteryProgress: () => { avatar: ReturnType<typeof LevelingCalculatorService.calculateAvatar>; terra: ReturnType<typeof LevelingCalculatorService.calculate>; fogo: ReturnType<typeof LevelingCalculatorService.calculate>; agua: ReturnType<typeof LevelingCalculatorService.calculate>; ar: ReturnType<typeof LevelingCalculatorService.calculate> };
   addScore: (amount: number) => void;
   recomputeUserProgress: () => void;
-  /** Rebuilds what is derived from tasks/habits: `actions` and the copies inside goals (item 11d). */
-  refreshActions: () => void;
+  /** Rebuilds what is derived: `actions`, the copies inside goals (item 11d) and XP from the ledger (item 12). */
+  refreshDerived: () => void;
   
   // ========== ONBOARDING ==========
   onboarding: OnboardingState;
@@ -682,6 +680,17 @@ const captureAccountData = (state: AppState, profile: AccountProfile): AccountSc
 // STORE
 // ============================================
 
+/** The active profile's legacy workout data (its `gamificationLedger`), provided by the workout store. */
+let workoutLedger: () => Record<string, unknown> | null = () => null;
+export function provideWorkoutLedger(read: () => Record<string, unknown> | null): void { workoutLedger = read; }
+const XP_FIELDS = ['xp_fire', 'xp_water', 'xp_air', 'xp_earth'] as const;
+/** XP per element is the sum of the executed events (item 12, Matheus 01/12/2026): every XP has its origin. */
+function xpFromLedger(core: Record<string, unknown>, user: User): User {
+  const totals = xpByElement(collectLedger({ core, workout: workoutLedger() }));
+  const next = { xp_fire: totals.fogo, xp_water: totals.agua, xp_air: totals.ar, xp_earth: totals.terra };
+  return XP_FIELDS.every(key => Math.abs((user[key] ?? 0) - next[key]) < 1e-9) ? user : { ...user, ...next };
+}
+
 export const useAppStore = create<AppState>()(
   persist(
     (rawSet, get) => {
@@ -691,14 +700,18 @@ export const useAppStore = create<AppState>()(
        */
       const set = ((partial: unknown, replace?: boolean) => rawSet((state: AppState) => {
         const next = (typeof partial === 'function' ? (partial as (current: AppState) => Partial<AppState>)(state) : partial) as Partial<AppState>;
-        if (!next || !('tasks' in next || 'habits' in next || 'actions' in next || 'quests' in next || 'projects' in next)) return next;
+        if (!next || !('tasks' in next || 'habits' in next || 'actions' in next || 'quests' in next || 'projects' in next || 'executionLogs' in next || 'user' in next)) return next;
         // Dates stamped only on the old copy (steps completed before 11d) move into the steps first.
         const listed = next.tasks ?? state.tasks, tasks = carryStepCompletions(listed, next.actions ?? state.actions);
         const habits = next.habits ?? state.habits, quests = next.quests ?? state.quests, projects = next.projects ?? state.projects;
         // Copies inside journeys, grandes obras and missions follow their originals (item 11d-2).
         const goals = refreshGoalCopies(tasks, habits, quests, projects);
+        // XP per element follows the ledger of what was executed (item 12).
+        const user = next.user ?? state.user;
+        const derivedUser = xpFromLedger({ ...state, ...next, tasks, habits, quests: goals.quests, projects: goals.projects } as unknown as Record<string, unknown>, user);
         return { ...next, ...(tasks !== listed ? { tasks } : {}), actions: deriveActions(tasks, habits),
-          ...(goals.quests !== quests ? { quests: goals.quests } : {}), ...(goals.projects !== projects ? { projects: goals.projects } : {}) };
+          ...(goals.quests !== quests ? { quests: goals.quests } : {}), ...(goals.projects !== projects ? { projects: goals.projects } : {}),
+          ...(derivedUser !== user || 'user' in next ? { user: derivedUser } : {}) };
       }, replace as false)) as typeof rawSet;
       return ({
       // ========== CONTAS ==========
@@ -918,14 +931,6 @@ export const useAppStore = create<AppState>()(
         return { plan, backupKey };
       },
 
-      addExperience: (amount, elementId = 'terra') => {
-        const xpKey = ELEMENT_XP_KEY[elementId];
-        set((state) => ({ user: { ...state.user, [xpKey]: Math.max(0, state.user[xpKey] + amount) } }));
-      },
-      addElementExperience: (elementId, amount) => {
-        const xpKey = ELEMENT_XP_KEY[elementId];
-        set((state) => ({ user: { ...state.user, [xpKey]: Math.max(0, state.user[xpKey] + amount) } }));
-      },
       getLevelProgress: () => LevelingCalculatorService.calculateAvatar(get().user),
       getElementLevelProgress: (elementId) => {
         const user = get().user;
@@ -945,7 +950,7 @@ export const useAppStore = create<AppState>()(
         }));
       },
 
-      refreshActions: () => set((state) => ({ actions: state.actions })),
+      refreshDerived: () => set((state) => ({ actions: state.actions })),
 
       recomputeUserProgress: () => {
         set((state) => {
@@ -4845,11 +4850,9 @@ export const useAppStore = create<AppState>()(
         const tasks = state.tasks ?? [], carried = carryStepCompletions(tasks, state.actions);
         const goals = refreshGoalCopies(carried, state.habits ?? [], state.quests ?? [], state.projects ?? []);
         if (carried !== tasks || goals.quests !== state.quests || goals.projects !== state.projects
-          || JSON.stringify(deriveActions(carried, state.habits ?? [])) !== JSON.stringify(state.actions ?? [])) state.refreshActions();
-        const persistedUser = state.user as User & { experience?: number; level?: number; experienceToNextLevel?: number };
-        if (persistedUser.experience != null && persistedUser.xp_earth === 0 && persistedUser.xp_fire === 0 && persistedUser.xp_water === 0 && persistedUser.xp_air === 0) {
-          state.updateUser({ xp_earth: Math.max(0, persistedUser.experience) });
-        }
+          || xpFromLedger(state as unknown as Record<string, unknown>, state.user) !== state.user
+          || JSON.stringify(deriveActions(carried, state.habits ?? [])) !== JSON.stringify(state.actions ?? [])) state.refreshDerived();
+        // The old single "experience" balance has no executed events behind it: it no longer counts (item 12).
         state.recomputeUserProgress();
       },
       partialize: (state) => ({

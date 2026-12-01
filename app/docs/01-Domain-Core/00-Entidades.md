@@ -92,7 +92,7 @@ Uma estrutura para ciclos **e** treinos: `kind` (`rotation`: um membro por data 
 
 - **O planejado mora no item** (encargo, ciclo, modelo de treino). É intenção; pode mudar sem afetar o passado.
 - **Cada execução é um registro próprio e imutável** em `events`: quando, duração, esforço, quantidade, o detalhe da sessão, o elemento e o XP calculado sobre o que foi feito, com a versão da regra (`ruleset`). Fez menos que o previsto, registra menos e vale menos; fez mais, vale mais. O plano não muda.
-- **XP é a soma dos registros executados**, por elemento. Não há saldo guardado à parte. Nível, sequência de dias, progresso de objetivos e estatísticas também são calculados a partir dos eventos.
+- **XP é a soma dos registros executados**, por elemento, e cada ponto tem origem rastreável (qual encargo, ciclo, treino ou bônus, de qual elemento). Não há saldo guardado à parte. XP sem registro (dados antigos) não conta (Matheus, 01/12/2026). Implementado: `src/lib/domain/ledger.ts` e o store (item 12c). Nível, sequência de dias, progresso de objetivos e estatísticas também são calculados a partir dos eventos.
 - **Análises usam o executado**; o planejado entra só como referência de adesão (executado ÷ planejado).
 - Desfazer uma conclusão apaga o seu evento (e o XP vai junto, porque é soma).
 

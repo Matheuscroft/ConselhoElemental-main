@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { grantXp } from '../support/grant-xp.mjs';
 import assert from 'node:assert/strict';
 import { fixture } from '../cycles/load-store.mjs';
 import { loadComponent } from '../elemental/load-component.mjs';
@@ -14,7 +15,7 @@ function child(store,id,baseValue=10,parentId=null) {
 
 test('ritual keeps existing XP ratio, persists payment and undoes original reward after edits', async () => {
   const {store}=fixture(); const t=root(store);
-  store.getState().addExperience(40,'terra');
+  grantXp(store, 40, 'terra');
   const transitions=[];const off=store.subscribe((next,prev)=>{if(next.tasks!==prev.tasks)transitions.push(next);});
   const score=store.getState().completeTask(t.id,10);off();
   const amount=Math.round(score/2); assert.ok(amount>0);
@@ -59,7 +60,7 @@ test('notes, structural items, legacy completions and native adapter do not rece
     const id=child(store,t.id);store.getState().updateTaskItem(t.id,id,{semanticType});
     store.getState().completeTaskItem(t.id,id);assert.equal(xp(store.getState()),0);
   }
-  const legacy=root(store);store.getState().addExperience(23,'fogo');
+  const legacy=root(store);grantXp(store, 23, 'fogo');
   store.getState().updateTask(legacy.id,{isCompleted:true,completedScore:100});
   store.getState().uncompleteTask(legacy.id);assert.equal(xp(store.getState()),23);
   const {withTaskXpUpdate}=loadComponent('src/lib/task-rewards.ts');

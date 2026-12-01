@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { grantXp } from '../support/grant-xp.mjs';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {webcrypto} from 'node:crypto';
@@ -9,7 +10,7 @@ const origin='http://fixture.test';
 async function setup(){
  const f=fixture();f.core.getState().addDraft('Anterior','');const snapshot=f.captureProgress(origin),previousBackup=await f.createProgressBackup(snapshot);
  const before=Object.fromEntries(Object.entries(snapshot.stores).map(([part,data])=>[part,JSON.stringify({state:data.state,version:data.version})]));
- f.core.getState().addDraft('Importado','');f.core.getState().addElementExperience('ar',7);f.fitness.getState().addBodyMeasurement({weightKg:70});const targetBackup=await f.createProgressBackup(f.captureProgress(origin));
+ f.core.getState().addDraft('Importado','');grantXp(f.core, 7, 'ar');f.fitness.getState().addBodyMeasurement({weightKg:70});const targetBackup=await f.createProgressBackup(f.captureProgress(origin));
  const m=realm(),journal=await m.prepareRestoreJournal(before,targetBackup,origin),target=JSON.parse(await m.decodeRestoreJournalPayload(JSON.parse(journal).payload)).target;
  const memory=new Map(Object.entries(before).map(([part,value])=>[f.STORE_KEYS[part],value])),writes=[];let hook=()=>{};
  const storage={getItem:key=>memory.get(key)??null,setItem:(key,value)=>{hook('before',key);memory.set(key,value);writes.push([key,value]);hook('after',key);},removeItem:key=>{hook('before',key);memory.delete(key);writes.push([key,null]);hook('after',key);}};

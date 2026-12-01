@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { grantXp } from '../support/grant-xp.mjs';
 import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -9,7 +10,7 @@ const {CycleRewardNotice}=loadComponent('src/components/cycles/CycleRewardNotice
 const day=new Date(2026,9,27,12);
 
 test('receipt displays saved XP, correct element and level milestone from real calculator', () => {
-  const {store}=fixture();store.getState().addExperience(99,'terra');
+  const {store}=fixture();grantXp(store, 99, 'terra');
   const h=store.getState().addHabit({name:'Meu ritual diário',elementId:'agua',plannedPoints:3});
   const before=store.getState().habits;const fromLevel=store.getState().getLevelProgress().level;
   store.getState().completeHabit(h.id,5,day);
@@ -18,7 +19,7 @@ test('receipt displays saved XP, correct element and level milestone from real c
   const html=renderToStaticMarkup(React.createElement(CycleRewardNotice,{events,progress,fromLevel,onDismiss(){}}));
   assert.match(html,/Você chegou ao nível 2!/);assert.match(html,/Água/);assert.match(html,/XP/);
   assert.match(html,/role="progressbar"/);assert.match(html,/Fechar recompensa/);
-  assert.equal(events[0].xp,store.getState().habits[0].completions[0].xpAwarded);
+  assert.equal(events[0].xp,store.getState().habits.find(x=>x.id===h.id).completions[0].xpAwarded);
   store.getState().uncompleteHabit(h.id,day);assert.deepEqual(reconcileCompletionBurst(events,[],store.getState().habits,day),[]);
 });
 

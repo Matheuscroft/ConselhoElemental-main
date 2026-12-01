@@ -1,4 +1,5 @@
 import test,{before,after} from 'node:test';
+import { grantXp } from '../support/grant-xp.mjs';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {createRequire} from 'node:module';
@@ -9,7 +10,7 @@ const bundled=await build({stdin:{contents:`export * from './src/lib/backup/acco
 function realm(released=true){const mod={exports:{}};new Function('require','module','exports','crypto',bundled.outputFiles[0].text)(name=>name==='test-release'?{ACCOUNT_TRANSFER_WRITES_RELEASED:released}:createRequire(import.meta.url)(name),mod,mod.exports,webcrypto);return mod.exports;}
 let db;before(async()=>{db=await createAccountDatabase();});after(async()=>{await db?.close();});
 async function setup(){
- const api=realm(),local=fixture(),origin='http://fixture.test',uid=randomUUID();await db.query('insert into auth.users(id) values($1)',[uid]);local.core.getState().addDraft('Arquivo original','');local.core.getState().addExperience(7,'ar');
+ const api=realm(),local=fixture(),origin='http://fixture.test',uid=randomUUID();await db.query('insert into auth.users(id) values($1)',[uid]);local.core.getState().addDraft('Arquivo original','');grantXp(local.core, 7, 'ar');
  const calls=[],writes=[];let identity=uid,exclusive=true,disposed=0,hook=async()=>{},writeHook=()=>{};
  const storage={getItem:k=>local.memory.get(k)??null,setItem:(k,v)=>{writeHook('before',k);local.memory.set(k,v);writes.push(k);writeHook('after',k);},removeItem:k=>{writeHook('before',k);local.memory.delete(k);writes.push(k);writeHook('after',k);}};
  const client={auth:{getUser:async()=>({data:{user:identity?{id:identity}:null},error:null})},rpc(name,args){return(async()=>{calls.push({name,args});const params=name==='progress_account_read'?[args.p_expected_user_id]:name==='progress_account_receipt'?[args.p_expected_user_id,args.p_operation_id]:[args.p_expected_user_id,args.p_expected_revision,args.p_operation_id,args.p_archive,args.p_all_profiles_confirmed];
@@ -110,8 +111,8 @@ const titles=dev=>dev.core.getState().drafts.map(d=>d.title).sort();
 
 test('edits made on two devices, even offline, converge on both without any review screen',async()=>{
  const {f,phone,phoneStorage,notebook,cell}=await twoDevices();const pc=notebook(),mobile=cell();
- f.local.core.getState().addDraft('Do notebook','');f.local.core.getState().addExperience(10,'fogo');
- phone.core.getState().addDraft('Do celular','');phone.core.getState().addExperience(5,'fogo');
+ f.local.core.getState().addDraft('Do notebook','');grantXp(f.local.core, 10, 'fogo');
+ phone.core.getState().addDraft('Do celular','');grantXp(phone.core, 5, 'fogo');
  await pc.flush();assert.equal(pc.getSnapshot().status,'saved');
  await mobile.flush();assert.equal(mobile.getSnapshot().status,'saved');
  await pc.flush();assert.equal(pc.getSnapshot().status,'saved');
@@ -179,7 +180,7 @@ test('cycles completed on the phone show as completed on the notebook, also when
 
 test('first sign-in of a device with its own progress unites it with the account, and the other device receives it',async()=>{
  const f=await setup();
- const phone=fixture();phone.core.getState().addDraft('Feito no celular','');phone.core.getState().addExperience(3,'fogo');
+ const phone=fixture();phone.core.getState().addDraft('Feito no celular','');grantXp(phone.core, 3, 'fogo');
  const phoneStorage={getItem:k=>phone.memory.get(k)??null,setItem:(k,v)=>phone.memory.set(k,v),removeItem:k=>phone.memory.delete(k)};
  const ctx={origin:f.origin,storage:()=>phoneStorage,locks:{request:async(_,__,fn)=>fn({})},isCurrent:()=>true};
  const commitsBefore=commits(f);
