@@ -8,6 +8,7 @@ import { useWeekStartsOnPreference } from '@/lib/temporal/preferences';
 import { useAppStore } from '@/stores/appStore';
 import { useWorkoutStore } from '@/stores/workoutStore';
 import { Segmento } from './GrimoireHistory';
+import { AdesaoAosCiclos, TempoPorArea } from './EvolucaoPaineis';
 import { useChegadaGrimorio } from './useChegadaGrimorio';
 
 import './grimorio-evolucao.css';
@@ -53,6 +54,10 @@ export function GrimoireEvolution({ now }: { now: Date }) {
   const quests = useAppStore(state => state.quests);
   const projects = useAppStore(state => state.projects);
   const executionLogs = useAppStore(state => state.executionLogs);
+  // The closed days (Harmonia, milestones, adherence) live on the character; sequences count as one due item.
+  const user = useAppStore(state => state.user);
+  const sequenceMemberships = useAppStore(state => state.sequenceMemberships);
+  const customAreas = useAppStore(state => state.customAreas);
   const treinos = useWorkoutStore(state => state.accountDataById[state.currentAccountId ?? 'local']?.gamificationLedger);
   const { weekStartsOn } = useWeekStartsOnPreference();
   const [granularity, setGranularity] = useState<Granularity>('week');
@@ -60,11 +65,11 @@ export function GrimoireEvolution({ now }: { now: Date }) {
   const secaoRef = useRef<HTMLElement>(null);
   const chegou = useChegadaGrimorio(secaoRef, 'evolucao');
 
-  const events = useMemo(() => collectLedger({
-    core: { tasks, habits, quests, projects, executionLogs } as unknown as Record<string, unknown>,
-    workout: treinos ? { gamificationLedger: treinos } : null,
-  }), [tasks, habits, quests, projects, executionLogs, treinos]);
-  const linha = useMemo(() => xpTimeline(events, { granularity, count: QUANTOS, now, weekStartsOn: weekStartsOn === 1 ? 1 : 0 }), [events, granularity, now, weekStartsOn]);
+  const core = useMemo(() => ({ tasks, habits, quests, projects, executionLogs, user, sequenceMemberships }) as unknown as Record<string, unknown>,
+    [tasks, habits, quests, projects, executionLogs, user, sequenceMemberships]);
+  const events = useMemo(() => collectLedger({ core, workout: treinos ? { gamificationLedger: treinos } : null }), [core, treinos]);
+  const opcoes = useMemo(() => ({ granularity, count: QUANTOS, now, weekStartsOn: (weekStartsOn === 1 ? 1 : 0) as 0 | 1 }), [granularity, now, weekStartsOn]);
+  const linha = useMemo(() => xpTimeline(events, opcoes), [events, opcoes]);
 
   const { periods } = linha;
   const maximo = teto(Math.max(0, ...periods.map(period => period.total)));
@@ -151,5 +156,8 @@ export function GrimoireEvolution({ now }: { now: Date }) {
         <tbody>{[...periods].reverse().map(period => <tr key={period.start}><th scope="row">{rotulo(period, granularity, true)}</th>{GRAFICO_ORDEM.map(el => <td key={el}>{period.byElement[el] > 0 ? format(period.byElement[el]) : '–'}</td>)}<td>{format(period.total)}</td></tr>)}</tbody>
       </table>
     </details>}
+
+    <TempoPorArea events={events} options={opcoes} customAreas={customAreas} janela={janela} />
+    <AdesaoAosCiclos core={core} options={opcoes} granularity={granularity} habits={habits} janela={janela} />
   </section>;
 }

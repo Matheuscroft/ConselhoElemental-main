@@ -51,13 +51,19 @@ function shift(start: Date, granularity: Granularity, by: number): Date {
   return granularity === 'month' ? new Date(start.getFullYear(), start.getMonth() + by, 1) : new Date(start.getFullYear(), start.getMonth(), start.getDate() + by * 7);
 }
 
-/** The last `count` weeks or months up to `now`, oldest first, each with its XP per element. */
-export function xpTimeline(events: readonly LedgerEvent[], { granularity, count, now, weekStartsOn = 0 }: { granularity: Granularity; count: number; now: Date; weekStartsOn?: 0 | 1 }): XpTimeline {
+export interface PeriodOptions { granularity: Granularity; count: number; now: Date; weekStartsOn?: 0 | 1 }
+/** The last `count` weeks or months up to `now`, oldest first: local midnight that opens each, and the next one. */
+export function periodWindows({ granularity, count, now, weekStartsOn = 0 }: PeriodOptions): { start: number; end: number }[] {
   const current = periodStart(now, granularity, weekStartsOn);
-  const periods: XpPeriod[] = Array.from({ length: count }, (_, index) => {
+  return Array.from({ length: count }, (_, index) => {
     const start = shift(current, granularity, index - count + 1);
-    return { start: start.getTime(), end: shift(start, granularity, 1).getTime(), byElement: zero(), total: 0 };
+    return { start: start.getTime(), end: shift(start, granularity, 1).getTime() };
   });
+}
+
+/** The last `count` weeks or months up to `now`, oldest first, each with its XP per element. */
+export function xpTimeline(events: readonly LedgerEvent[], options: PeriodOptions): XpTimeline {
+  const periods: XpPeriod[] = periodWindows(options).map(window => ({ ...window, byElement: zero(), total: 0 }));
   const byOrigin = Object.fromEntries(XP_ORIGINS.map(origin => [origin, zero()])) as Record<XpOrigin, Record<Element, number>>;
   const first = periods[0]?.start ?? 0, last = periods.at(-1)?.end ?? 0;
   let undatedXp = 0;

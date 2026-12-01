@@ -36,3 +36,24 @@
   .gr-evolucao-barra { transition: none; }
   .grimoire-evolution[data-chegou="false"] .gr-evolucao-barra { transform: none; }
 }
+
+/* Item 16b: time per area and adherence to the ciclos, under the XP chart. */
+.gr-evolucao-painel {
+  display: grid; gap: 10px; padding: 16px 16px 12px;
+  border: var(--ds-edge); border-radius: var(--ds-raio-runa); background: var(--ds-surface-raised);
+}
+.gr-evolucao-painel > .ds-nota { margin: 0; }
+.gr-evolucao-painel-cabeca { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.gr-evolucao-painel-cabeca h3 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); color: rgb(var(--el-text)); }
+.gr-evolucao-painel-cabeca p { margin: 0; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); font-variant-numeric: tabular-nums; }
+.gr-tempo-lista { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.gr-tempo-lista li { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: var(--ds-text-small); }
+.gr-tempo-nome { display: flex; align-items: center; gap: 8px; min-width: 0; color: rgb(var(--el-text)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gr-tempo-nome i { flex: 0 0 10px; width: 10px; height: 10px; border-radius: 3px; }
+.gr-tempo-barra { display: block; height: 10px; border-radius: 4px; background: rgb(var(--el-muted) / .12); overflow: hidden; }
+.gr-tempo-barra > span { display: block; height: 100%; width: calc(var(--parte) * 100%); min-width: 2px; border-radius: 4px; background: var(--cor); }
+.gr-tempo-lista strong { font-weight: 500; font-variant-numeric: tabular-nums; color: rgb(var(--el-text)); }
+.gr-adesao-area > svg { display: block; width: 100%; height: auto; overflow: visible; }
+.gr-adesao-barra { fill: rgb(var(--el-gold)); transition: opacity var(--ds-duration-feedback) var(--ds-ease); }
+.gr-adesao-barra[data-apagada] { opacity: .35; }
+@media (prefers-reduced-motion: reduce) { .gr-adesao-barra { transition: none; } }

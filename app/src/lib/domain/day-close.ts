@@ -78,3 +78,42 @@ export function daysToClose(closes: readonly { id: string }[], now: Date, start 
   }
   return days.reverse();
 }
+
+/**
+ * The closed days of a profile, and whether a due item was done on its day: the ciclo (or a member
+ * of its sequence) has a completion that day, or the encargo is completed. The Harmonia, the
+ * milestones and the adherence panel all read this, so they agree.
+ */
+export function readClosedDays(core: Record<string, unknown>) {
+  const user = record(core.user) ? core.user : {};
+  const closes = list(user.dayCloses)
+    .filter(close => typeof close.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(close.id as string))
+    .map(close => ({ id: close.id as string, due: list(close.due).filter(item => typeof item.ref === 'string') as unknown as DueItem[] }));
+  const habitDays = new Map<string, Set<string>>();
+  for (const habit of list(core.habits)) {
+    if (typeof habit.id !== 'string') continue;
+    const days = new Set<string>();
+    for (const completion of list(habit.completions)) {
+      const key = typeof completion.dateKey === 'string' ? completion.dateKey : (() => {
+        const moment = new Date(completion.completionDate as string);
+        return Number.isFinite(moment.getTime()) ? localDateKey(moment) : null;
+      })();
+      if (key) days.add(key);
+    }
+    habitDays.set(habit.id, days);
+  }
+  const members = new Map<string, string[]>();
+  for (const membership of list(core.sequenceMemberships)) {
+    if (typeof membership.sequenceId !== 'string' || typeof membership.habitId !== 'string') continue;
+    members.set(membership.sequenceId, [...(members.get(membership.sequenceId) ?? []), membership.habitId]);
+  }
+  const completedTasks = new Set(list(core.tasks).filter(task => task.isCompleted === true).map(task => task.id as string));
+  const done = (ref: string, day: string) => {
+    const kind = ref.slice(0, ref.indexOf(':')), id = ref.slice(ref.indexOf(':') + 1);
+    if (kind === 'habit') return habitDays.get(id)?.has(day) ?? false;
+    if (kind === 'sequence') return (members.get(id) ?? []).some(habitId => habitDays.get(habitId)?.has(day));
+    if (kind === 'task') return completedTasks.has(id);
+    return false;
+  };
+  return { closes, done };
+}

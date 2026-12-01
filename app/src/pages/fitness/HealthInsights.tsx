@@ -13,6 +13,7 @@ import { SaudeCena } from '@/components/fitness-kit/saude-cena';
 import { useSaudeLuz } from '@/components/fitness-kit/saude-luz';
 import { SaudeCabeca, SaudePainel } from '@/components/fitness-kit/saude-painel';
 import { SaudeVazio } from '@/components/fitness-kit/saude-vazio';
+import { VolumeDeTreino } from '@/components/fitness-kit/volume-treino';
 import { BodyMeasurementDialog } from '@/components/workout';
 import { buildWeekBuckets, mapMeasurementToMetrics } from '@/lib/fitness-kit/adapters';
 import { FITNESS_COPY } from '@/lib/fitness-kit/copy';
@@ -71,6 +72,8 @@ const HealthEvolution: React.FC = () => {
             <TrendAreaChart data={trend} unit={measuredLoad ? 'u.a.' : 'min'} height={220} color={luz.acento} animate arrived={arrived} highlight={todayIndex >= 0 ? todayIndex : undefined} />
           )}
         </SaudePainel>
+
+        <VolumeDeTreino order={2} />
 
         <BodyMetricsCard
           measuredAt={latestMeasurement?.measuredAt}

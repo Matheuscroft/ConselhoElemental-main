@@ -14,7 +14,7 @@
  * here before any switch.
  */
 
-import { localDateKey } from './day-close';
+import { localDateKey, readClosedDays, type DueItem } from './day-close';
 
 type Data = Record<string, unknown>;
 const record = (value: unknown): value is Data => !!value && typeof value === 'object' && !Array.isArray(value);
@@ -222,36 +222,9 @@ const daysInMonth = (month: string) => { const [y, m] = month.split('-').map(Num
  * undoing takes it back (Matheus, 01/12/2026).
  */
 function dayEvents(core: Data): LedgerEvent[] {
-  const user = record(core.user) ? core.user : {};
-  const closes = list(user.dayCloses).filter(close => typeof close.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(close.id as string));
+  const { closes, done } = readClosedDays(core);
   if (!closes.length) return [];
-  const habitDays = new Map<string, Set<string>>();
-  for (const habit of list(core.habits)) {
-    if (typeof habit.id !== 'string') continue;
-    const days = new Set<string>();
-    for (const completion of list(habit.completions)) {
-      const key = typeof completion.dateKey === 'string' ? completion.dateKey : (() => {
-        const moment = new Date(completion.completionDate as string);
-        return Number.isFinite(moment.getTime()) ? localDateKey(moment) : null;
-      })();
-      if (key) days.add(key);
-    }
-    habitDays.set(habit.id, days);
-  }
-  const members = new Map<string, string[]>();
-  for (const membership of list(core.sequenceMemberships)) {
-    if (typeof membership.sequenceId !== 'string' || typeof membership.habitId !== 'string') continue;
-    members.set(membership.sequenceId, [...(members.get(membership.sequenceId) ?? []), membership.habitId]);
-  }
-  const completedTasks = new Set(list(core.tasks).filter(task => task.isCompleted === true).map(task => task.id as string));
-  const done = (ref: string, day: string) => {
-    const [kind, id] = [ref.slice(0, ref.indexOf(':')), ref.slice(ref.indexOf(':') + 1)];
-    if (kind === 'habit') return habitDays.get(id)?.has(day) ?? false;
-    if (kind === 'sequence') return (members.get(id) ?? []).some(habitId => habitDays.get(habitId)?.has(day));
-    if (kind === 'task') return completedTasks.has(id);
-    return false;
-  };
-  const dueOf = (close: Data) => list(close.due).filter(item => typeof item.ref === 'string') as { ref: string; element?: unknown }[];
+  const dueOf = (close: { due: readonly DueItem[] }) => close.due;
 
   const events: LedgerEvent[] = [];
   const base = { rootId: null, areaId: null, subareaId: null, occurredAt: null, minutes: null } as const;
@@ -262,7 +235,7 @@ function dayEvents(core: Data): LedgerEvent[] {
   }
 
   const periods = (name: 'week' | 'month', keyOf: (day: string) => string, length: (key: string) => number, xp: number) => {
-    const groups = new Map<string, Data[]>();
+    const groups = new Map<string, (typeof closes)[number][]>();
     for (const close of closes) groups.set(keyOf(close.id as string), [...(groups.get(keyOf(close.id as string)) ?? []), close]);
     for (const [period, days] of groups) {
       if (days.length !== length(period)) continue; // not over yet, or not all of it under the rules

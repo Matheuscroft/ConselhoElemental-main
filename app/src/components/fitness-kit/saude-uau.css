@@ -525,3 +525,11 @@
   .saude-resumo small { display: none; }
   .saude-resumo { grid-template-columns: auto minmax(0, 1fr); }
 }
+
+/* Item 16b: workout volume over time, with a weeks/months switch. */
+.saude-volume { display: grid; gap: 12px; }
+.saude-alternador { display: inline-flex; justify-self: start; gap: 4px; padding: 3px; border-radius: 999px; background: rgb(255 255 255 / 6%); }
+.saude-alternador button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: rgb(var(--el-muted)); font: 500 13px/1 Inter, system-ui, sans-serif; cursor: pointer; }
+.saude-alternador button[aria-checked='true'] { color: rgb(var(--el-text)); background: rgb(255 255 255 / 12%); }
+.saude-alternador button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .8); outline-offset: 2px; }
+.saude-volume-nota { margin: 0; font-size: 13px; color: rgb(var(--el-muted)); }
