@@ -69,13 +69,8 @@ export const AREAS: Area[] = AREAS_WITH_SUBAREAS.filter((area) => area.id !== 's
 // MULTIPLICADORES DE ESFORÇO
 // ============================================
 
-export const EFFORT_MULTIPLIERS: Record<number, number> = {
-  1: 1.0,   // Automático
-  2: 1.2,   // Leve
-  3: 1.5,   // Moderado
-  4: 2.0,   // Forte
-  5: 2.8,   // Muito alta
-};
+export { EFFORT_MULTIPLIERS } from './effort';
+import { EFFORT_MULTIPLIERS } from './effort';
 
 export const EFFORT_LABELS: Record<number, { label: string; description: string }> = {
   1: { label: 'Automático', description: 'Sem resistência, flui naturalmente' },

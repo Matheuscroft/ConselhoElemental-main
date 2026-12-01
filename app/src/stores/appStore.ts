@@ -13,6 +13,7 @@ import { calculateHabitStreak, findHabitScheduleRoot } from '@/lib/temporal/habi
 import { carryStepCompletions, deriveActions } from '@/lib/domain/derive-actions';
 import { refreshGoalCopies } from '@/lib/domain/goal-copies';
 import { daysToClose, dueOnDate } from '@/lib/domain/day-close';
+import { userProgress, withHabitStreaks } from '@/lib/domain/derived-progress';
 import { collectLedger, xpByElement, fireSparkOf, goalResonanceBasis, roundXp, RESONANCE, EXECUTION_SOURCES } from '@/lib/domain/ledger';
 import { getSequencePositionForDate } from '@/lib/temporal/sequence-position';
 // ============================================
@@ -189,105 +190,6 @@ const calculateHabitExecutedScore = (habit: Habit, timeSpentMinutes: number): nu
 
   const minutes = sanitizeNonNegativeNumber(timeSpentMinutes) ?? 0;
   return Math.max(0, Math.round(calculateTaskScore(basePoints, 1, minutes, true)));
-};
-
-const calculateCompletedDescendantsScoreForDate = (
-  habits: Habit[],
-  completionDate: Date | string | number
-): number => {
-  return habits.reduce((sum, habit) => {
-    const ownScore = isHabitCompletedOnDate(habit, completionDate) ? getHabitBasePoints(habit) : 0;
-    const descendantsScore = calculateCompletedDescendantsScoreForDate(habit.childHabits, completionDate);
-    return sum + ownScore + descendantsScore;
-  }, 0);
-};
-
-const calculateRootHabitScoreForDate = (
-  habit: Habit,
-  completionDate: Date | string | number
-): number => {
-  const ownBaseScore = isHabitCompletedOnDate(habit, completionDate) 
-    ? getHabitBasePoints(habit) 
-    : 0;
-  const descendantsScore = calculateCompletedDescendantsScoreForDate(habit.childHabits, completionDate);
-  const total = ownBaseScore + descendantsScore;
-  return total;
-};
-
-const collectHabitScoresAndCompletionDays = (habits: Habit[]) => {
-  let totalHabitScore = 0;
-  const completionDays = new Set<number>();
-
-  const walk = (habit: Habit, isRoot: boolean) => {
-    habit.completions.forEach((completion) => {
-      if (isRoot) {
-        const completionScore = sanitizeNonNegativeNumber(completion.executedScore)
-          ?? sanitizeNonNegativeNumber(completion.scoreEarned);
-
-        totalHabitScore += completionScore != null
-          ? completionScore
-          : calculateRootHabitScoreForDate(habit, completionDay(completion));
-      }
-
-      const completionStamp = toDayStamp(completionDay(completion));
-      if (completionStamp != null) {
-        completionDays.add(completionStamp);
-      }
-    });
-
-    if (habit.childHabits.length > 0) {
-      habit.childHabits.forEach((child) => walk(child, false));
-    }
-  };
-
-  habits.forEach((habit) => walk(habit, true));
-
-  return { totalHabitScore, completionDays };
-};
-
-const calculateStreakFromCompletionDays = (completionDays: Set<number>) => {
-  if (completionDays.size === 0) {
-    return { streak: 0, longestStreak: 0 };
-  }
-
-  const orderedDays = Array.from(completionDays).sort((a, b) => a - b);
-  const oneDayMs = 24 * 60 * 60 * 1000;
-
-  let longestStreak = 1;
-  let currentRun = 1;
-  for (let index = 1; index < orderedDays.length; index += 1) {
-    if (orderedDays[index] - orderedDays[index - 1] === oneDayMs) {
-      currentRun += 1;
-    } else {
-      currentRun = 1;
-    }
-    longestStreak = Math.max(longestStreak, currentRun);
-  }
-
-  const today = new Date();
-  const todayStamp = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
-  let streak = 0;
-
-  if (completionDays.has(todayStamp)) {
-    streak = 1;
-    let cursor = todayStamp - oneDayMs;
-    while (completionDays.has(cursor)) {
-      streak += 1;
-      cursor -= oneDayMs;
-    }
-  }
-
-  return { streak, longestStreak };
-};
-
-const calculateUserProgressFromState = (state: Pick<AppState, 'tasks' | 'habits' | 'projects' | 'quests'>) => {
-  const taskScore = state.tasks.reduce((sum, task) => { if (!task.isCompleted) return sum; if (task.sourceModule === 'modulo_treino') return sum + (task.completedScore ?? 0); return sum + Math.round((task.baseValue || 1) * EFFORT_MULTIPLIERS[task.effortLevel || 1]); }, 0);
-  const { totalHabitScore, completionDays } = collectHabitScoresAndCompletionDays(state.habits);
-  state.tasks.forEach((task) => { if (task.isCompleted) { const day = toDayStamp(task.updatedAt); if (day != null) completionDays.add(day); } });
-  const projectScore = state.projects.reduce((sum, project) => sum + (project.isCompleted ? project.completionBonus?.amount ?? project.xpBonus ?? 0 : 0), 0);
-  const questScore = state.quests.reduce((sum, quest) => sum + (quest.isCompleted ? quest.completionBonus?.amount ?? quest.xpBonus ?? 0 : 0), 0);
-  const { streak, longestStreak } = calculateStreakFromCompletionDays(completionDays);
-  return { totalScore: taskScore + totalHabitScore + projectScore + questScore, streak, longestStreak };
 };
 
 const getScheduledStreak = (
@@ -677,6 +579,12 @@ function xpFromLedger(core: Record<string, unknown>, user: User): User {
   return XP_FIELDS.every(key => Math.abs((user[key] ?? 0) - next[key]) < 1e-9) ? user : { ...user, ...next };
 }
 
+/** The character's streak and points from the records (item 13); the same object when nothing changed. */
+function progressOf(user: User, state: Parameters<typeof userProgress>[0]): User {
+  const derived = userProgress(state);
+  return user.totalScore === derived.totalScore && user.streak === derived.streak && user.longestStreak === derived.longestStreak ? user : { ...user, ...derived };
+}
+
 export const useAppStore = create<AppState>()(
   persist(
     (rawSet, get) => {
@@ -686,16 +594,20 @@ export const useAppStore = create<AppState>()(
        */
       const set = ((partial: unknown, replace?: boolean) => rawSet((state: AppState) => {
         const next = (typeof partial === 'function' ? (partial as (current: AppState) => Partial<AppState>)(state) : partial) as Partial<AppState>;
-        if (!next || !('tasks' in next || 'habits' in next || 'actions' in next || 'quests' in next || 'projects' in next || 'executionLogs' in next || 'user' in next)) return next;
+        if (!next || !('tasks' in next || 'habits' in next || 'actions' in next || 'quests' in next || 'projects' in next || 'executionLogs' in next || 'user' in next || 'sequenceMemberships' in next)) return next;
         // Dates stamped only on the old copy (steps completed before 11d) move into the steps first.
         const listed = next.tasks ?? state.tasks, tasks = carryStepCompletions(listed, next.actions ?? state.actions);
-        const habits = next.habits ?? state.habits, quests = next.quests ?? state.quests, projects = next.projects ?? state.projects;
+        // Each ciclo's streak follows its completions (item 13, src/lib/domain/derived-progress.ts).
+        const listedHabits = next.habits ?? state.habits;
+        const habits = withHabitStreaks(listedHabits, next.sequenceMemberships ?? state.sequenceMemberships);
+        const quests = next.quests ?? state.quests, projects = next.projects ?? state.projects;
         // Copies inside journeys, grandes obras and missions follow their originals (item 11d-2).
         const goals = refreshGoalCopies(tasks, habits, quests, projects);
         // XP per element follows the ledger of what was executed (item 12).
         const user = next.user ?? state.user;
-        const derivedUser = xpFromLedger({ ...state, ...next, tasks, habits, quests: goals.quests, projects: goals.projects } as unknown as Record<string, unknown>, user);
-        return { ...next, ...(tasks !== listed ? { tasks } : {}), actions: deriveActions(tasks, habits),
+        const derivedUser = progressOf(xpFromLedger({ ...state, ...next, tasks, habits, quests: goals.quests, projects: goals.projects } as unknown as Record<string, unknown>, user),
+          { tasks, habits, quests: goals.quests, projects: goals.projects });
+        return { ...next, ...(tasks !== listed ? { tasks } : {}), ...(habits !== listedHabits ? { habits } : {}), actions: deriveActions(tasks, habits),
           ...(goals.quests !== quests ? { quests: goals.quests } : {}), ...(goals.projects !== projects ? { projects: goals.projects } : {}),
           ...(derivedUser !== user || 'user' in next ? { user: derivedUser } : {}) };
       }, replace as false)) as typeof rawSet;
@@ -955,12 +867,8 @@ export const useAppStore = create<AppState>()(
         return added.length;
       },
 
-      recomputeUserProgress: () => {
-        set((state) => {
-          const metrics = calculateUserProgressFromState(state);
-          return { user: { ...state.user, totalScore: metrics.totalScore, streak: metrics.streak, longestStreak: metrics.longestStreak } };
-        });
-      },
+      // The character's streak and points are derived on every change (item 13); this only asks for a refresh.
+      recomputeUserProgress: () => set((state) => ({ user: state.user })),
       
       // ========== ONBOARDING ==========
       onboarding: initialOnboarding,

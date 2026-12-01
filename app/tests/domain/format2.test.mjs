@@ -5,7 +5,7 @@ import { fixture } from '../backup/load-progress.mjs';
 import { loadComponent } from '../elemental/load-component.mjs';
 
 // Format 2 (items 11c + 12d): each thing saved once, executed facts in `events`, nothing derived.
-const out = await build({ stdin: { contents: `export * from './src/lib/domain/format2';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', write: false, metafile: true, logLevel: 'silent' });
+const out = await build({ stdin: { contents: `export * from './src/lib/domain/format2';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', write: false, metafile: true, logLevel: 'silent', alias: { '@': `${process.cwd()}/src` } });
 const mod = { exports: {} };
 new Function('module', 'exports', out.outputFiles[0].text)(mod, mod.exports);
 const { encodeCore, decodeCore, encodeCoreFaithfully, canonicalJson } = mod.exports;
@@ -90,11 +90,11 @@ test('decoding gives back what the app holds: every list, every record, the deri
   const { core, fitness } = rich();
   const decoded = decodeCore(plain(encodeCore(core)), fitness);
   for (const key of ['tasks', 'habits', 'quests', 'projects', 'executionLogs', 'actions', 'drafts', 'accounts', 'cycleSequences', 'sequenceMemberships', 'commitments', 'customAreas', 'onboarding', 'customSubareas', 'linkedSubareasByAreaId']) {
-    assert.equal(canonicalJson(decoded[key]), canonicalJson(core[key]), key);
+    assert.equal(canonicalJson(plain(decoded[key])), canonicalJson(core[key]), key);
   }
-  assert.equal(canonicalJson(decoded.user), canonicalJson(core.user), 'XP balances are rebuilt from the events, legacy workouts included');
+  assert.equal(canonicalJson(plain(decoded.user)), canonicalJson(core.user), 'XP balances are rebuilt from the events, legacy workouts included');
   const saved = Object.keys(core.accountDataById).find(id => id !== core.currentAccountId);
-  assert.equal(canonicalJson(decoded.accountDataById[saved]), canonicalJson(core.accountDataById[saved]), 'a saved profile comes back whole');
+  assert.equal(canonicalJson(plain(decoded.accountDataById[saved])), canonicalJson(core.accountDataById[saved]), 'a saved profile comes back whole');
   assert.equal(canonicalJson(encodeCore(decoded)), canonicalJson(encodeCore(core)), 'encoding is stable');
 });
 

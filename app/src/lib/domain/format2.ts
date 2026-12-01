@@ -11,7 +11,7 @@
  *   counter entries, the completion record of an encargo or step, execution logs of
  *   native workouts, journey/obra bonuses, the Clareza do Ar and each closed day (what was
  *   due on it; the Harmonia and the milestones are read from these).
- * - **Nothing derived**: no `actions` (rebuilt from encargos and ciclos), no copies of
+ * - **Nothing derived**: no streaks or points (item 13), no `actions` (rebuilt from encargos and ciclos), no copies of
  *   encargos and ciclos inside journeys and obras (only their ids, in order; a copy whose
  *   original is gone stays whole), no XP balances (the sum of the events), and no stale
  *   copy of the active profile inside `accountDataById`.
@@ -22,7 +22,8 @@
  */
 import { deriveActions } from './derive-actions';
 import { collectLedger, xpByElement } from './ledger';
-import type { Habit, Task } from '@/types';
+import { userProgress, withHabitStreaks } from './derived-progress';
+import type { Habit, Project, Quest, SequenceMembership, Task } from '@/types';
 
 type Data = Record<string, unknown>;
 const record = (value: unknown): value is Data => !!value && typeof value === 'object' && !Array.isArray(value);
@@ -49,6 +50,10 @@ export interface StoredEvent {
 const TASK_COMPLETION_FIELDS = ['completedAt', 'completedScore', 'completionXp', 'actualTimeMinutes'] as const;
 const GOAL_BONUS_FIELDS = ['completionBonus', 'resonanceBonus'] as const;
 const XP_FIELDS = { fogo: 'xp_fire', agua: 'xp_water', ar: 'xp_air', terra: 'xp_earth' } as const;
+/** Computed from the records (item 13, `derived-progress.ts`), never saved: the character's... */
+const USER_DERIVED = ['totalScore', 'streak', 'longestStreak', 'level', 'experience', 'experienceToNextLevel'] as const;
+/** ...and each ciclo's. */
+const HABIT_DERIVED = ['streak', 'longestStreak', 'lastCompletedAt'] as const;
 /** What the active profile's entry in `accountDataById` holds (as `captureAccountData` writes it). */
 const PROFILE_KEYS = ['executionLogs', 'user', 'onboarding', 'customAreas', 'customSubareas', 'linkedSubareasByAreaId', 'actions', 'tasks', 'habits',
   'cycleSequences', 'sequenceMemberships', 'commitments', 'projects', 'quests', 'drafts'] as const;
@@ -94,7 +99,7 @@ function encodeProfile(profile: Data): Data {
     for (const entry of list(item.dailyEntries)) add('daily_entry', entry.id, item.id, entry);
     if (root) clarity(item);
     // The lists stay, empty: what they held is in `events` (an absent list stays absent).
-    const out = without(item, root ? ['clarityBonus'] : []);
+    const out = without(item, [...HABIT_DERIVED, ...(root ? ['clarityBonus'] : [])]);
     for (const key of ['completions', 'dailyEntries']) if (Array.isArray(item[key])) out[key] = [];
     if (Object.hasOwn(item, 'childHabits')) out.childHabits = habits(item.childHabits, false);
     return out;
@@ -141,7 +146,7 @@ function encodeProfile(profile: Data): Data {
   if (Object.hasOwn(profile, 'projects')) out.projects = projects;
   if (record(profile.user)) {
     for (const close of list(profile.user.dayCloses)) add('day_close', close.id, null, close);
-    out.user = without(profile.user, [...Object.values(XP_FIELDS), 'dayCloses']);
+    out.user = without(profile.user, [...Object.values(XP_FIELDS), ...USER_DERIVED, 'dayCloses']);
   }
   out.events = events;
   return out;
@@ -189,7 +194,10 @@ function decodeProfile(profile: Data, workout: Data | null): Data {
     return out;
   }) : items;
 
-  const decodedTasks = tasks(profile.tasks, true), decodedHabits = habits(profile.habits, true);
+  const rawHabits = habits(profile.habits, true);
+  // Each ciclo's streak comes from its completions, before any copy of it is made (item 13).
+  const decodedHabits = Array.isArray(rawHabits) ? withHabitStreaks(rawHabits as Habit[], list(profile.sequenceMemberships) as unknown as SequenceMembership[]) : rawHabits;
+  const decodedTasks = tasks(profile.tasks, true);
   const byId = (items: unknown) => new Map(list(items).filter(item => typeof item.id === 'string').map(item => [item.id as string, item]));
   const taskById = byId(decodedTasks), habitById = byId(decodedHabits);
   const copies = (items: unknown, originals: ReadonlyMap<string, Data>) => Array.isArray(items)
@@ -223,7 +231,8 @@ function decodeProfile(profile: Data, workout: Data | null): Data {
     const user: Data = { ...profile.user, ...(closes.length ? { dayCloses: closes } : {}) };
     out.user = user;
     const totals = xpByElement(collectLedger({ core: out, workout }));
-    out.user = { ...user, ...Object.fromEntries(Object.entries(XP_FIELDS).map(([element, key]) => [key, totals[element as keyof typeof XP_FIELDS]])) };
+    const progress = userProgress({ tasks: list(out.tasks) as unknown as Task[], habits: list(out.habits) as unknown as Habit[], projects: list(out.projects) as unknown as Project[], quests: list(out.quests) as unknown as Quest[] });
+    out.user = { ...user, ...Object.fromEntries(Object.entries(XP_FIELDS).map(([element, key]) => [key, totals[element as keyof typeof XP_FIELDS]])), ...progress };
   }
   return out;
 }

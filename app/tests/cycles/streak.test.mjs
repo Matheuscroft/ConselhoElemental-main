@@ -62,7 +62,8 @@ test('real completion and undo share scheduled streaks, idempotency and preserve
   store.getState().uncompleteHabit(habit.id, date(23));
   updated = store.getState().habits[0];
   assert.equal(updated.streak, 1);
-  assert.equal(updated.longestStreak, 4);
+  // The record is computed from the completions that exist (item 13): undoing the 23rd leaves 19-21 as the longest run.
+  assert.equal(updated.longestStreak, 2);
   assert.equal(JSON.stringify(updated.completions[0]), receipt);
   store.getState().completeHabit(habit.id, 15, date(23));
   assert.equal(store.getState().habits[0].streak, 4);
