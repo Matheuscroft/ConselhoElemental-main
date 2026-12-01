@@ -30,7 +30,7 @@ export function Onboarding() {
       <main className="restore-workspace entry-main" aria-labelledby="onboarding-title">
         <ol className="entry-steps" aria-label="Apresentação do app"><li aria-current={!choosing ? 'step' : undefined}>Conhecer os elementos</li><li aria-current={choosing ? 'step' : undefined}>Escolher seu foco</li></ol>
         <header><h1 id="onboarding-title">{choosing ? 'O que você quer cuidar?' : 'Quatro elementos. Sua vida.'}</h1></header>
-        <p>{choosing ? 'Escolha uma ou mais áreas para começar. Seus rituais e hábitos podem pertencer a esses caminhos.' : 'Os elementos ajudam a organizar o que faz parte do seu dia. Cada atividade pode contribuir com um deles.'}</p>
+        <p>{choosing ? 'Escolha uma ou mais áreas para começar. Seus encargos e hábitos podem pertencer a esses caminhos.' : 'Os elementos ajudam a organizar o que faz parte do seu dia. Cada atividade pode contribuir com um deles.'}</p>
         {!choosing ? <>
           <div className="entry-element-stories">
             {ELEMENT_ORDER.map(id => <article key={id} style={{ '--onboarding-element': `var(--element-${id})` } as CSSProperties}>

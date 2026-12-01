@@ -38,8 +38,8 @@ export function QuestCompletionBody({ receipt, nextTitle, kind = 'quest', onCont
         <QuestVictorySeal />
       </div>
       <header className="tr-recibo-cabeca">
-        <span className="tr-recibo-kicker">{final ? `Todos os rituais · ${escopo}` : ['Etapa concluída', nomeElemento].filter(Boolean).join(' · ')}</span>
-        <DialogTitle id="quest-receipt-title" className="tr-recibo-titulo">{final ? 'Todos os rituais realizados' : 'Mais um passo realizado'}</DialogTitle>
+        <span className="tr-recibo-kicker">{final ? `Todos os encargos · ${escopo}` : ['Etapa concluída', nomeElemento].filter(Boolean).join(' · ')}</span>
+        <DialogTitle id="quest-receipt-title" className="tr-recibo-titulo">{final ? 'Todos os encargos realizados' : 'Mais um passo realizado'}</DialogTitle>
         <DialogDescription id="quest-receipt-description" className="tr-recibo-nome">
           {receipt.element && <ElementIcon element={receipt.element} size={16} />}<span>{receipt.title}</span>
         </DialogDescription>
@@ -54,13 +54,13 @@ export function QuestCompletionBody({ receipt, nextTitle, kind = 'quest', onCont
       {trail && <section className="tr-recibo-trilha" aria-label="Progresso da trilha">
         <hr className="ds-filete" />
         <span className="tr-recibo-trilha-kicker">{escopo} · {trail.title}</span>
-        <p className="tr-recibo-trilha-contagem">{trail.done} de {trail.total} rituais concluídos</p>
+        <p className="tr-recibo-trilha-contagem">{trail.done} de {trail.total} encargos concluídos</p>
         {marcos > 0 && <div className="tr-recibo-losangos" role="img" aria-label={`${trail.done} de ${trail.total} etapas concluídas`}>
           {Array.from({ length: marcos }, (_, n) => <i key={n} data-marco={n < feitos ? 'feito' : n === feitos && !final ? 'atual' : 'resta'} data-novo={n === feitos - 1 ? '' : undefined} style={{ '--n': n } as CSSProperties} />)}
         </div>}
         {final
           ? <>
-            <p className="tr-recibo-apoio">Os rituais desta trilha estão concluídos.{trail.recurring > 0 ? ' Os ciclos vinculados continuam no seu calendário.' : ' Você pode revisar a conquista na página de origem.'}</p>
+            <p className="tr-recibo-apoio">Os encargos desta trilha estão concluídos.{trail.recurring > 0 ? ' Os ciclos vinculados continuam no seu calendário.' : ' Você pode revisar a conquista na página de origem.'}</p>
             <span className="tr-recibo-pronto"><ArcaneIcon name="conquista" size={16} />Pronto para selar</span>
           </>
           : nextTitle && <p className="tr-recibo-proxima">Próxima sugestão: <strong>{nextTitle}</strong></p>}

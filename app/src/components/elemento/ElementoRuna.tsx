@@ -47,7 +47,7 @@ export function ElementoRuna({ elemento, nomeDoElemento, areaId, nome, descricao
           <p className="elemento-runa-descricao">{descricao || `Uma área da sua jornada em ${nomeDoElemento}.`}</p>
           <ul className="elemento-runa-dados">
             <li><strong>{formatar(pontos)}</strong> pontos registrados</li>
-            <li><strong>{rituais}</strong> {rituais === 1 ? 'ritual' : 'rituais'}</li>
+            <li><strong>{rituais}</strong> {rituais === 1 ? 'encargo' : 'encargos'}</li>
           </ul>
           <div className="elemento-runa-pe">
             {saude ? <Link className="ds-botao" data-tipo="fantasma" to={destino}>Ver subáreas de exercício físico</Link> : <span />}

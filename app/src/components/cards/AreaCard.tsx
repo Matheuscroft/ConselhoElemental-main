@@ -49,7 +49,7 @@ export const AreaCard: React.FC<AreaCardProps> = ({
       </div>
       <div className="ds-cifras">
         <div className="ds-cifra">{score}<small>pontos</small></div>
-        <div className="ds-cifra">{taskCount}<small>rituais</small></div>
+        <div className="ds-cifra">{taskCount}<small>encargos</small></div>
       </div>
     </div>
   );

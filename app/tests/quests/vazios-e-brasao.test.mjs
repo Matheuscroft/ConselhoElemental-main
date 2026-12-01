@@ -25,7 +25,7 @@ test('a trilha completa vira ouro e diz que todos os rituais foram concluídos',
   const h = render(BrasaoDaTrilha, { tipo: 'obra', element: 'terra', done: 3, total: 3 });
   assert.match(h, /data-completa/);
   assert.match(h, /Trilha completa/);
-  assert.match(h, /Todos os rituais concluídos/);
+  assert.match(h, /Todos os encargos concluídos/);
   assert.doesNotMatch(h, /data-marco="atual"/);
 });
 
@@ -44,7 +44,7 @@ test('o vazio de Rituais abre em leque de cartas e tem uma só ação preenchida
   assert.equal((h.match(/class="cr-carta"/g) ?? []).length, 5);
   assert.doesNotMatch(h, /data-tipo="primario"/);
   assert.match(render(EstadoVazioRitual, { tipo: 'completed' }), /Nada selado ainda hoje/);
-  assert.match(render(EstadoVazioRitual, { tipo: 'pending', filtrado: true, elemento: 'fogo' }), /Nenhum ritual de Fogo/);
+  assert.match(render(EstadoVazioRitual, { tipo: 'pending', filtrado: true, elemento: 'fogo' }), /Nenhum encargo de Fogo/);
 });
 
 test('os arquivos do lote não usam vidro, tamanho de letra literal, duração literal nem loop infinito', () => {

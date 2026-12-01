@@ -155,7 +155,7 @@ export function RestoreWorkspace() {
             : 'A cópia de destino já foi confirmada e permanece isolada. Para abrir o app, confirme o uso somente local abaixo.'}</p>
         <p>Você pode guardar as duas versões antes de continuar a revisão.</p>
         {([['Antes da substituição', recovery.before, 'before'], ['Cópia de destino', recovery.target, 'target']] as const).map(([label, summary, side]) => <details key={label} className="restore-workspace-profile"><summary>{label}</summary>
-          {summary ? <><dl aria-label={label}><div><dt>Rituais principais</dt><dd>{summary.tasks}</dd></div><div><dt>Ciclos principais</dt><dd>{summary.habits}</dd></div><div><dt>Jornadas e obras</dt><dd>{summary.quests + summary.projects}</dd></div><div><dt>Perfis cadastrados</dt><dd>{summary.profiles}</dd></div><div><dt>Sessões de treino salvas</dt><dd>{summary.sessions}</dd></div></dl>
+          {summary ? <><dl aria-label={label}><div><dt>Encargos principais</dt><dd>{summary.tasks}</dd></div><div><dt>Ciclos principais</dt><dd>{summary.habits}</dd></div><div><dt>Jornadas e obras</dt><dd>{summary.quests + summary.projects}</dd></div><div><dt>Perfis cadastrados</dt><dd>{summary.profiles}</dd></div><div><dt>Sessões de treino salvas</dt><dd>{summary.sessions}</dd></div></dl>
             <button type="button" className="restore-workspace-secondary" disabled={busy} onClick={() => recoveryCopy(side)}><Download size={20} aria-hidden="true" />{side === 'before' ? 'Baixar versão anterior' : 'Baixar versão de destino'}</button></>
             : <p>Não havia progresso salvo nesta origem antes da operação.</p>}
         </details>)}
@@ -168,7 +168,7 @@ export function RestoreWorkspace() {
     </section>}
     {preview && <section aria-labelledby="restore-workspace-result"><h2 id="restore-workspace-result">Seu progresso nesta cópia</h2>
       <p>Cópia de {new Date(preview.summary.createdAt).toLocaleString('pt-BR')} · Versão do arquivo {preview.summary.appVersion}</p>
-      <dl aria-label="Conteúdo da cópia selecionada"><div><dt>Rituais principais</dt><dd>{preview.summary.tasks}</dd></div><div><dt>Ciclos principais</dt><dd>{preview.summary.habits}</dd></div><div><dt>Jornadas e obras</dt><dd>{preview.summary.quests + preview.summary.projects}</dd></div><div><dt>Perfis cadastrados</dt><dd>{preview.summary.profiles}</dd></div><div><dt>Sessões de treino salvas</dt><dd>{preview.summary.sessions}</dd></div></dl>
+      <dl aria-label="Conteúdo da cópia selecionada"><div><dt>Encargos principais</dt><dd>{preview.summary.tasks}</dd></div><div><dt>Ciclos principais</dt><dd>{preview.summary.habits}</dd></div><div><dt>Jornadas e obras</dt><dd>{preview.summary.quests + preview.summary.projects}</dd></div><div><dt>Perfis cadastrados</dt><dd>{preview.summary.profiles}</dd></div><div><dt>Sessões de treino salvas</dt><dd>{preview.summary.sessions}</dd></div></dl>
       <p>A restauração substituiria os dados locais de todos os perfis, incluindo Treinos. O XP não seria somado ao saldo atual.</p>
       {preview.xp?.length > 0 && <><h3>XP que será importado</h3><dl aria-label="XP da cópia selecionada">{preview.xp.map(item => <div key={item.label}><dt>{item.label}</dt><dd>{item.value ?? 'Revisar arquivo'}</dd></div>)}</dl></>}
       {!preview.comparison && <p>Este navegador não tem progresso salvo nesta origem. A cópia entraria como progresso inicial.</p>}

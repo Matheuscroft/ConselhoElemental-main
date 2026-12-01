@@ -8,7 +8,7 @@ export const TEMPO_DE_SELAR_MS = 1500;
 export const QUADRANTES_DO_SELO = 4;
 /** Por quanto tempo a mensagem de conclusão fica na tela. */
 export const MENSAGEM_DE_SELO_MS = 1600;
-export const TEXTO_DE_SELO = 'Ritual selado.';
+export const TEXTO_DE_SELO = 'Encargo selado.';
 /** Dica "Segure para selar": some para sempre depois do primeiro selar completo (só este aparelho). */
 export const CHAVE_DICA_SELAR = 'ce:dica-selar-vista';
 export const TEXTO_DA_DICA_DE_SELAR = 'Segure para selar';

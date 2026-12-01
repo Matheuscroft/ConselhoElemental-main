@@ -116,7 +116,7 @@ export function PrimeiroRitualCartao({ estado }: { estado: PrimeiroRitualEstado 
     <header className="pr-cabeca">
       <SeloElemental element={elemento} diametro={36} decorativo />
       <div>
-        <h3 id="pr-titulo">Seu primeiro ritual</h3>
+        <h3 id="pr-titulo">Seu primeiro encargo</h3>
         <p className="pr-meta">{modo === 'sugestao' ? '5 minutos' : estado.tarefaTitulo}</p>
       </div>
     </header>
@@ -124,7 +124,7 @@ export function PrimeiroRitualCartao({ estado }: { estado: PrimeiroRitualEstado 
       <p className="pr-texto">{estado.texto}</p>
       <p className="pr-detalhe">{rotuloDoRitual(estado)}</p>
       <div className="pr-acoes">
-        <button type="button" className="ds-botao" data-tipo="primario" onClick={estado.aceitar}>Aceitar este ritual</button>
+        <button type="button" className="ds-botao" data-tipo="primario" onClick={estado.aceitar}>Aceitar este encargo</button>
         <button type="button" className="ds-botao" data-tipo="secundario" onClick={abrirFolha}>Escolher outro</button>
       </div>
       <button type="button" className="ds-elo pr-agora-nao" onClick={estado.agoraNao}>Agora não</button>
@@ -137,7 +137,7 @@ export function PrimeiroRitualCartao({ estado }: { estado: PrimeiroRitualEstado 
     <Dialog open={folha} onOpenChange={setFolha}>
       <DialogContent className="cycle-dialog cycle-composer-dialog cr-dialogo" aria-labelledby="pr-folha-titulo" aria-describedby="pr-folha-descricao">
         <DialogHeader>
-          <DialogTitle id="pr-folha-titulo">Novo ritual</DialogTitle>
+          <DialogTitle id="pr-folha-titulo">Novo encargo</DialogTitle>
           <DialogDescription id="pr-folha-descricao">Uma tarefa pontual. Para algo que se repete, use Ciclos; para etapas de uma meta maior, use Trilhas.</DialogDescription>
         </DialogHeader>
         <RitualCreateSheet name={nome} onNameChange={setNome} areas={areas} elemento={el} areaId={area}
@@ -160,7 +160,7 @@ export function ProximoCapitulo({ estado }: { estado: PrimeiroRitualEstado }) {
         <h3 id="pr-proximo-titulo">Primeiro ciclo</h3>
       </div>
     </header>
-    <p className="pr-texto">Um ritual se faz uma vez. Um ciclo se repete e cria constância.</p>
+    <p className="pr-texto">Um encargo se faz uma vez. Um ciclo se repete e cria constância.</p>
     <div className="pr-acoes">
       <Link className="ds-botao" data-tipo="secundario" to="/ciclos" onClick={estado.dispensarProximo}>Criar meu primeiro ciclo</Link>
       <button type="button" className="ds-elo" onClick={estado.dispensarProximo}>Depois</button>

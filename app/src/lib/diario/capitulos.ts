@@ -18,7 +18,7 @@ export interface DefinicaoDeCapitulo {
 
 export const CAPITULOS: readonly DefinicaoDeCapitulo[] = [
   { id: 'despertar', titulo: 'Despertar', subtitulo: 'Entrar e escolher suas áreas', voz: 'agua' },
-  { id: 'ritual', titulo: 'Primeiro ritual', subtitulo: 'Concluir um ritual e ver seus elementos', voz: 'fogo' },
+  { id: 'ritual', titulo: 'Primeiro encargo', subtitulo: 'Concluir um encargo e ver seus elementos', voz: 'fogo' },
   { id: 'ciclo', titulo: 'Primeiro ciclo', subtitulo: 'Criar um hábito e fazê-lo voltar', voz: 'terra' },
   { id: 'trilha', titulo: 'Primeira trilha', subtitulo: 'Dividir um objetivo em passos', voz: 'ar' },
   { id: 'grimorio', titulo: 'Seu Grimório', subtitulo: 'Ver quem você está se tornando', voz: 'conselho' },

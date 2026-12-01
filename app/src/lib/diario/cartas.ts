@@ -18,7 +18,7 @@ export const CARTAS: readonly CartaDoConselho[] = [
   ] },
   { numero: 2, capitulo: 'ritual', voz: 'fogo', assinatura: 'Fogo, pelo Conselho', linhas: [
     'Você fez. Não planejou, não prometeu: fez.',
-    'Cada ritual concluído vira força do seu elemento, e essa força não some.',
+    'Cada encargo concluído vira força do seu elemento, e essa força não some.',
     'Você já acendeu duas forças. O Pilares mostra o equilíbrio delas.',
     'Agora, repita. É aí que a chama pega.',
   ] },

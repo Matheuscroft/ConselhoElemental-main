@@ -18,7 +18,7 @@ export function QuestNextSteps() {
     <div className="ds-secao"><h2 id="quest-home-title">Jornadas em curso</h2><Link className="ds-elo" to="/rituais?view=trilhas">Ver jornadas</Link></div>
     {next.length ? <ol className="alt-caminho">{next.map(trail => {
       const { marcos, feitos } = marcosDaTrilha(trail.done, trail.total);
-      return <li key={trail.key}><Link className="alt-passo" data-element={trail.element} style={{ '--alt-cor': `var(--element-${trail.element})` } as CSSProperties} to={trailHref(trail.key, trail.next!.key)} aria-label={`${trail.title}, ${trail.done} de ${trail.total} rituais concluídos. Próximo passo: ${trail.next!.title}`}>
+      return <li key={trail.key}><Link className="alt-passo" data-element={trail.element} style={{ '--alt-cor': `var(--element-${trail.element})` } as CSSProperties} to={trailHref(trail.key, trail.next!.key)} aria-label={`${trail.title}, ${trail.done} de ${trail.total} encargos concluídos. Próximo passo: ${trail.next!.title}`}>
         <span className="alt-escudo" aria-hidden="true">
           <svg viewBox="0 0 160 180" focusable="false"><path className="alt-escudo-fundo" d={HEXAGONO} /></svg>
           <b>{trail.done}<small>/{trail.total}</small></b>

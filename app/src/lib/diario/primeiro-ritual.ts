@@ -112,8 +112,8 @@ export function premioDoPrimeiroRitual(c: PrimeiraConclusao, xpAntes: number, xp
   const nome = NOME_DO_ELEMENTO[c.elemento];
   return {
     elemento: c.elemento,
-    sobretitulo: 'Capítulo 2 · Primeiro ritual',
-    titulo: 'Seu primeiro ritual',
+    sobretitulo: 'Capítulo 2 · Primeiro encargo',
+    titulo: 'Seu primeiro encargo',
     numero: { rotulo: `pontos de ${nome}`, de: Math.round(xpAntes), para: Math.round(xpDepois) },
     destrave: { titulo: 'O Conselho', detalhe: `Você ganhou ${c.ganho === 1 ? '1 ponto' : c.ganho} de ${nome}. Isso faz ${ARTIGO_DO_ELEMENTO[c.elemento]} ${nome} subir.` },
   };

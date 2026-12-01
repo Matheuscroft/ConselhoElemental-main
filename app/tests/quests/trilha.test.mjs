@@ -10,7 +10,7 @@ const { QuestTrailMap } = loadComponent('src/components/quests/QuestTrailMap.tsx
 const css = readFileSync(new URL('../../src/components/quests/trilha.css', import.meta.url), 'utf8');
 const semComentarios = css.replace(/\/\*[\s\S]*?\*\//g, '');
 
-const task = (id, extra = {}) => ({ id, title: `Ritual ${id}`, elementId: 'ar', parentId: null, isCompleted: false, childItems: [], plannedTimeMinutes: null, ...extra });
+const task = (id, extra = {}) => ({ id, title: `Encargo ${id}`, elementId: 'ar', parentId: null, isCompleted: false, childItems: [], plannedTimeMinutes: null, ...extra });
 const quest = (id, tasks) => ({ id, title: `Jornada ${id}`, elementId: 'ar', tasks, habits: [], itemOrder: [], isCompleted: false });
 const render = (data, props = {}) => {
   const [trail] = buildQuestTrails({ tasks: data.live, habits: [], quests: [quest('q', data.snap)], projects: [] });
@@ -108,7 +108,7 @@ test('painel da etapa: o detalhe padrão tem exatamente um primário e mantém D
   assert.match(padrao, /className="ds-elo".*Detalhes e edição/);
   assert.match(hub, /emAndamento=\{timer\.entityType === 'TASK'/);
   assert.match(hub, /pausado=\{!timer\.isRunning\}/);
-  const adicionar = hub.slice(hub.indexOf('Adicionar ritual') - 120, hub.indexOf('Adicionar ritual'));
+  const adicionar = hub.slice(hub.indexOf('Adicionar encargo') - 120, hub.indexOf('Adicionar encargo'));
   assert.match(adicionar, /data-tipo="secundario"/);
   assert.doesNotMatch(hub, /quest-botao3d|quest-balao/);
 });

@@ -97,8 +97,8 @@ test('pendências de hoje: sem data conta, vencida conta, futura e concluída n�
     { isCompleted: false, elementId: 'agua' },
   ];
   assert.deepEqual(pendentesDeHoje(tasks, '2026-11-16'), { fogo: 3, agua: 1 });
-  assert.equal(textoDePendentes(1), '1 ritual hoje');
-  assert.equal(textoDePendentes(2), '2 rituais hoje');
+  assert.equal(textoDePendentes(1), '1 encargo hoje');
+  assert.equal(textoDePendentes(2), '2 encargos hoje');
   assert.equal(dataLocal(new Date(2026, 0, 5)), '2026-01-05');
 });
 

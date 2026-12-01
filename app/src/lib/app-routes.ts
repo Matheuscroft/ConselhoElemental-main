@@ -24,8 +24,8 @@ export interface AppRoute {
 /** Single source of truth for navigable pages (menus and the page map read from here). */
 export const APP_ROUTES: AppRoute[] = [
   { id: 'santuario', label: 'Santuário', path: '/santuario', group: 'Núcleo', icon: Sparkles, description: 'Seu dia e seu personagem', sidebar: true, mobile: 'bar' },
-  { id: 'rituais', label: 'Rituais', path: '/rituais', group: 'Núcleo', icon: CheckSquare, description: 'Tarefas que você faz uma vez', sidebar: true, mobile: 'bar' },
-  { id: 'invocar', label: 'Invocar', path: '/invocar', group: 'Núcleo', icon: Plus, description: 'Criar ritual, ciclo ou trilha', sidebar: true, mobile: 'bar' },
+  { id: 'rituais', label: 'Encargos', path: '/rituais', group: 'Núcleo', icon: CheckSquare, description: 'Tarefas que você faz uma vez', sidebar: true, mobile: 'bar' },
+  { id: 'invocar', label: 'Invocar', path: '/invocar', group: 'Núcleo', icon: Plus, description: 'Criar encargo, ciclo ou trilha', sidebar: true, mobile: 'bar' },
   { id: 'grimorio', label: 'Grimório', path: '/grimorio', group: 'Núcleo', icon: Library, description: 'Seu personagem e sua evolução', sidebar: true, mobile: 'bar' },
   { id: 'forja', label: 'Forja', path: '/forja', group: 'Núcleo', icon: Bot, description: 'Assistente que cria com você', sidebar: true, mobile: 'more' },
   { id: 'pilares', label: 'Pilares', path: '/pilares', group: 'Núcleo', icon: Shield, description: 'Seus quatro elementos em equilíbrio', sidebar: true, mobile: 'more' },

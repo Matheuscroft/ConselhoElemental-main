@@ -38,7 +38,7 @@ test('a folha do ritual tem 3 etapas (O quê, Elemento, Valor) e UMA ação dour
   // as etapas do código: elemento sem botão de confirmar, valor com a ação final
   assert.match(fonteSheet, /id: 'que'/); assert.match(fonteSheet, /id: 'elemento'/); assert.match(fonteSheet, /id: 'valor'/);
   assert.match(fonteSheet, /semConfirmar/);
-  assert.match(fonteSheet, /acaoFinal="Criar ritual"/);
+  assert.match(fonteSheet, /acaoFinal="Criar encargo"/);
   assert.match(fonteSheet, /Continuar com \$\{ELEMENTS\[alvo\]\.name\}/);
 });
 
@@ -105,7 +105,7 @@ test('a folha do ritual não traz vidro, tamanho de fonte nem duração escritos
   assert.match(cssSheet, /font-size: var\(--ds-text-small\)/);
 });
 
-// ---- lote R5: o Novo ritual maduro (a mesma Folha, só a cabeça, as cartas e o valor mudam) ----
+// ---- lote R5: o Novo encargo maduro (a mesma Folha, só a cabeça, as cartas e o valor mudam) ----
 const { CartoesDeValor } = loadComponent('src/components/criacao/CartoesDeValor.tsx');
 const { ReguaDeTempo } = loadComponent('src/components/criacao/ReguaDeTempo.tsx');
 const { LequeDeCartas } = loadComponent('src/components/criacao/LequeDeCartas.tsx');
@@ -120,7 +120,7 @@ test('a cabeça do ritual é a carta: janela em arco com o selo, título e a met
   assert.doesNotMatch(html, /data-heroi=/, 'a prévia tem 72 px nas três etapas, sem a cabeça gigante');
   assert.doesNotMatch(html, /class="cr-meta"/, 'a meta (tempo e pontos) só chega na etapa 3');
   const etapas = [0, 1, 2].map((i) => ({ id: `e${i}`, rotulo: `E${i}`, pergunta: 'P?', pronta: true, conteudo: null }));
-  const ultima = renderToStaticMarkup(React.createElement(FolhaDeCriacao, { tipo: 'ritual', madura: true, etapaInicial: 2, etapas, elemento: 'agua', cabeca: { nome: 'X', meta: 'Médio · 15 min · +3 pts' }, resumo: 'X', acaoFinal: 'Criar ritual', onConcluir: noop, onCancelar: noop }));
+  const ultima = renderToStaticMarkup(React.createElement(FolhaDeCriacao, { tipo: 'ritual', madura: true, etapaInicial: 2, etapas, elemento: 'agua', cabeca: { nome: 'X', meta: 'Médio · 15 min · +3 pts' }, resumo: 'X', acaoFinal: 'Criar encargo', onConcluir: noop, onCancelar: noop }));
   assert.match(ultima, /<p class="cr-meta">Médio · 15 min · \+3 pts<\/p>/);
   assert.match(ultima, /class="cr-anel"/, 'completa, o anel de luz sai do botão');
   assert.equal((ultima.match(/data-tipo="primario"/g) ?? []).length, 1);

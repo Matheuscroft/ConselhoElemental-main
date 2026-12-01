@@ -73,7 +73,7 @@ export function ProgressBackup() {
     {error && <p role="alert" className="progress-backup-error">{error}</p>}
     {summary && <div className="progress-backup-preview"><h3>O que esta cópia contém</h3>
       <p>{new Date(summary.createdAt).toLocaleString('pt-BR')} · App {summary.appVersion}</p>
-      <dl><div><dt>Rituais principais</dt><dd>{summary.tasks}</dd></div><div><dt>Ciclos principais</dt><dd>{summary.habits}</dd></div><div><dt>Jornadas e obras</dt><dd>{summary.quests + summary.projects}</dd></div><div><dt>Rascunhos</dt><dd>{summary.drafts}</dd></div><div><dt>Sessões de treino salvas</dt><dd>{summary.sessions}</dd></div><div><dt>Perfis cadastrados</dt><dd>{summary.profiles}</dd></div></dl>
+      <dl><div><dt>Encargos principais</dt><dd>{summary.tasks}</dd></div><div><dt>Ciclos principais</dt><dd>{summary.habits}</dd></div><div><dt>Jornadas e obras</dt><dd>{summary.quests + summary.projects}</dd></div><div><dt>Rascunhos</dt><dd>{summary.drafts}</dd></div><div><dt>Sessões de treino salvas</dt><dd>{summary.sessions}</dd></div><div><dt>Perfis cadastrados</dt><dd>{summary.profiles}</dd></div></dl>
       <p>Atividades acima são da conta ativa na cópia; subitens e outras contas também estão no arquivo. Treinos somam os registros nativos e legados de todas as contas.</p>
       <details><summary>Ver origem da cópia</summary><p>{summary.origin}</p><p>Conta: {summary.accountId ?? 'Local, sem perfil selecionado'}</p></details>
       <button type="button" onClick={() => { setSummary(null); setFileText(null); setMessage(''); }}>Fechar conferência</button>
@@ -81,6 +81,6 @@ export function ProgressBackup() {
     {fileText && <RestoreComparison fileText={fileText} />}
     <AccountPreparation />
     <p><a className="progress-backup-restore-link" href="/?progresso=restaurar">Abrir importação com o app pausado</a></p>
-    <details className="progress-backup-details"><summary>O que fica de fora e como guardar</summary><p>Guarde o arquivo em um lugar privado: ele contém seus registros pessoais. Senhas e sessões de acesso não entram na cópia, nem formulários não salvos, cronômetro de ritual em andamento, preferências de calendário/localização ou arquivos de mídia externos.</p><p>A conferência verifica integridade e estrutura, não a autenticidade do arquivo nem toda regra de domínio. A importação substitui os dados locais deste navegador após conferência e confirmação. A conta online e a sincronização entre dispositivos continuam em preparação.</p></details>
+    <details className="progress-backup-details"><summary>O que fica de fora e como guardar</summary><p>Guarde o arquivo em um lugar privado: ele contém seus registros pessoais. Senhas e sessões de acesso não entram na cópia, nem formulários não salvos, cronômetro de encargo em andamento, preferências de calendário/localização ou arquivos de mídia externos.</p><p>A conferência verifica integridade e estrutura, não a autenticidade do arquivo nem toda regra de domínio. A importação substitui os dados locais deste navegador após conferência e confirmação. A conta online e a sincronização entre dispositivos continuam em preparação.</p></details>
   </section>;
 }

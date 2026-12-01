@@ -13,7 +13,7 @@ import { useChegadaGrimorio } from './useChegadaGrimorio';
 
 import './grimorio-historico.css';
 
-const LABELS: Record<HistoryKind, string> = { ritual: 'Ritual', ciclo: 'Ciclo', treino: 'Treino', atividade: 'Atividade' };
+const LABELS: Record<HistoryKind, string> = { ritual: 'Encargo', ciclo: 'Ciclo', treino: 'Treino', atividade: 'Atividade' };
 const ICONS: Record<HistoryKind, ArcaneIconName> = { ritual: 'ritual', ciclo: 'ciclo', treino: 'treino', atividade: 'jornada' };
 const PERIODOS = [['all', 'Tudo'], ['7', '7 dias'], ['30', '30 dias']] as const;
 const SEM_DATA = 'sem-data';
@@ -68,6 +68,6 @@ export function GrimoireHistory({ entries, now }: { entries: GrimoireEntry[]; no
         <span className="gr-dia-filete" aria-hidden="true" />
         <ol id={listaId} className="gr-dia-lista" hidden={!aberto}>{dia.itens.map(entry => <li key={entry.id}><details><summary className="ds-linha" data-luz=""><ArcaneIcon name={ICONS[entry.kind]} size={28} /><span><strong>{entry.title}</strong><span className="ds-meta"><span>{LABELS[entry.kind]}</span>{entry.elementId && <span className="gr-selo-meta"><SeloElemental element={entry.elementId} diametro={20} label={ELEMENTS[entry.elementId].name} /></span>}</span></span><span className="ds-linha-valor grimoire-history-points"><span>{entry.points == null ? '—' : format(entry.points)}<small> pts</small></span><ArcaneIcon name="chevron" size={16} /></span></summary><div className="grimoire-history-detail"><span>{entry.completed ? 'Conclusão registrada' : 'Execução parcial'}</span><span>{entry.minutes == null ? 'Tempo não registrado' : `${format(entry.minutes)} min registrados`}</span>{entry.points == null && <span>Pontuação não registrada</span>}</div></details></li>)}</ol>
       </li>;
-    })}</ol>{filtered.length > limit && <button className="ds-botao grimoire-load-more" data-tipo="fantasma" type="button" onClick={() => setLimit(value => value + 20)}>Mostrar mais registros</button>}</> : <VazioGrimorio titulo={entries.length ? 'Nenhum registro nesta seleção' : 'Sua história começa com uma ação'} texto={entries.length ? 'Tente outro nome, período ou tipo de atividade.' : 'As atividades registradas aparecerão aqui conforme você avança.'} acao={entries.length ? <button className="ds-botao" data-tipo="secundario" type="button" onClick={clear}>Limpar filtros</button> : <Link className="ds-botao" data-tipo="secundario" to="/rituais">Ver meus rituais</Link>} />}
+    })}</ol>{filtered.length > limit && <button className="ds-botao grimoire-load-more" data-tipo="fantasma" type="button" onClick={() => setLimit(value => value + 20)}>Mostrar mais registros</button>}</> : <VazioGrimorio titulo={entries.length ? 'Nenhum registro nesta seleção' : 'Sua história começa com uma ação'} texto={entries.length ? 'Tente outro nome, período ou tipo de atividade.' : 'As atividades registradas aparecerão aqui conforme você avança.'} acao={entries.length ? <button className="ds-botao" data-tipo="secundario" type="button" onClick={clear}>Limpar filtros</button> : <Link className="ds-botao" data-tipo="secundario" to="/rituais">Ver meus encargos</Link>} />}
   </section>;
 }

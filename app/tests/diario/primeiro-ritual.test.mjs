@@ -113,7 +113,7 @@ test('o cartão: um só primário, sem backdrop-filter, sem font-size nem duraç
   const proximo = tsx.slice(tsx.indexOf('export function ProximoCapitulo'));
   // Por modo, o cartão mostra um primário: a sugestão tem "Aceitar" e o estado 2 tem "Concluir".
   assert.equal((cartao.match(/data-tipo="primario"/g) ?? []).length, 2);
-  assert.match(cartao, /modo === 'sugestao' \? <>[\s\S]*?Aceitar este ritual[\s\S]*?<\/> : <>[\s\S]*?Concluir/);
+  assert.match(cartao, /modo === 'sugestao' \? <>[\s\S]*?Aceitar este encargo[\s\S]*?<\/> : <>[\s\S]*?Concluir/);
   assert.equal((proximo.match(/data-tipo="primario"/g) ?? []).length, 0, 'o próximo capítulo é secundário');
   assert.ok(!/backdrop-filter/.test(css) && !/backdrop-filter/.test(tsx));
   assert.ok(!/font-size\s*:\s*[\d.]+(px|rem|em)/.test(css));
@@ -123,5 +123,5 @@ test('o cartão: um só primário, sem backdrop-filter, sem font-size nem duraç
   assert.match(css, /--ds-text-/);
   assert.ok(!/SIGILOS/.test(tsx));
   const santuario = lerFonte('../../src/pages/ElementalPreview.tsx');
-  assert.match(santuario, /temPendentes \|\| comCartao \? 'secundario' : 'primario'/, '"Criar ritual" vira secundário enquanto o cartão existe');
+  assert.match(santuario, /temPendentes \|\| comCartao \? 'secundario' : 'primario'/, '"Criar encargo" vira secundário enquanto o cartão existe');
 });

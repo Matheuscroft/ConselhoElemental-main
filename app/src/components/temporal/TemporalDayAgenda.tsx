@@ -7,7 +7,7 @@ import { TemporalReminderControl } from '@/components/reminders/TemporalReminder
 import { dateToInput } from '@/lib/temporal/recurrence';
 
 const labels: Record<TemporalCommitment['sourceType'], string> = {
-  task: 'Ritual', habit: 'Ciclo', sequence: 'Sequência', project: 'Grande Obra', quest: 'Jornada',
+  task: 'Encargo', habit: 'Ciclo', sequence: 'Sequência', project: 'Grande Obra', quest: 'Jornada',
   mission: 'Missão', commitment: 'Lembrete', google: 'Google Agenda',
 };
 export function temporalActivityHref(item: Pick<TemporalCommitment, 'sourceType' | 'sourceId' | 'date'>): string | null {
@@ -38,7 +38,7 @@ export function TemporalDayAgenda({ date, events, commitments, returnTo }: {
       <Link className="temporal-agenda-routine" to={`/ciclos?${new URLSearchParams({ data: dateToInput(date) })}`} state={linkState}>Abrir rotina deste dia<ArrowUpRight size={17} aria-hidden="true" /></Link>
     </section>
     {events.length > 0 && <details className="temporal-day-history"><summary><span><Check size={18} aria-hidden="true" />{events.length} {events.length === 1 ? 'registro de conclusão' : 'registros de conclusão'}</span><ChevronDown size={18} aria-hidden="true" /></summary>
-      <ul className="temporal-agenda-list">{events.map(event => <li key={event.id}><div><i className="temporal-agenda-marca" data-fonte="feito" aria-hidden="true" /><span><strong>{event.title}</strong><small>{event.sourceType === 'task' ? 'Ritual' : 'Ciclo'} · {event.score.toLocaleString('pt-BR')} pontos registrados</small></span><Check size={18} aria-hidden="true" /></div></li>)}</ul>
+      <ul className="temporal-agenda-list">{events.map(event => <li key={event.id}><div><i className="temporal-agenda-marca" data-fonte="feito" aria-hidden="true" /><span><strong>{event.title}</strong><small>{event.sourceType === 'task' ? 'Encargo' : 'Ciclo'} · {event.score.toLocaleString('pt-BR')} pontos registrados</small></span><Check size={18} aria-hidden="true" /></div></li>)}</ul>
     </details>}
   </div>;
 }

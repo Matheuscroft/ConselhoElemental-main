@@ -61,7 +61,7 @@ test('o Invocar é a Folha em modo página: três etapas, cabeça com Selo, pass
       assert.match(html, /<header class="cr-cabeca">/);
       assert.match(html, /<ol class="cr-passos" aria-label="Etapas da invocação">/);
       assert.match(html, /<footer class="cr-pe">/);
-      assert.match(html, /Criar ritual, ciclo ou trilha|class="cr-meta"/);
+      assert.match(html, /Criar encargo, ciclo ou trilha|class="cr-meta"/);
     }
   }
   const rotulosPrimarios = (tipo, etapa) => pagina(tipo, etapa).match(/data-tipo="primario"[^>]*>([^<]*)</)[1];
@@ -77,7 +77,7 @@ test('a etapa Escolher é a lista das cinco portas (rádio nativo) e a cabeça f
   assert.equal((html.match(/checked=""/g) ?? []).length, 1);
   assert.match(html, /<legend class="sr-only">O que deseja invocar\?/);
   assert.equal((html.match(/class="ds-medalhao invocation-choice-sigil"/g) ?? []).length, 5);
-  for (const nome of ['Ritual', 'Ciclo', 'Jornada', 'Grande Obra', 'Rascunho']) assert.ok(html.includes(`<strong>${nome}</strong>`));
+  for (const nome of ['Encargo', 'Ciclo', 'Jornada', 'Grande Obra', 'Rascunho']) assert.ok(html.includes(`<strong>${nome}</strong>`));
   assert.match(html, /class="cr-selo-neutro"/, 'sem elemento a cabeça mostra o anel');
   assert.doesNotMatch(html, /data-elemento=/);
   // nada de formulário cru, select nativo nem cartão genérico
@@ -231,7 +231,7 @@ test('as peças velhas do Invocar saíram: sem cena, sem painel de vidro, sem pa
 
 test('o selo de criação mantém os dois caminhos e a frase que o recibo exige', () => {
   const { CreationResult } = loadComponent('src/components/invocation/CreationResult.tsx');
-  for (const [tipo, kicker] of [['ACTION', 'Ritual conjurado'], ['DRAFT', 'Rascunho guardado']]) {
+  for (const [tipo, kicker] of [['ACTION', 'Encargo conjurado'], ['DRAFT', 'Rascunho guardado']]) {
     const html = renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(CreationResult, { type: tipo, title: 'Meditar', elemento: tipo === 'DRAFT' ? null : 'agua' })));
     assert.match(html, /class="cr-selo-final"/);
     assert.ok(html.includes(kicker));

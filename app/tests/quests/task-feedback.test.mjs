@@ -41,7 +41,7 @@ test('ritual list observes actual leaf rewards, batches, reverses and resets on 
   store.getState().uncompleteTask(a.id);f.render();assert.equal(f.receipt().xp,store.getState().tasks.find(t=>t.id===b.id).completionXp.amount);
   store.getState().uncompleteTask(b.id);f.render();assert.equal(f.receipt(),undefined);
   store.getState().completeTask(a.id,5);f.render();f.receipt().onDismiss();f.render();assert.equal(f.receipt(),undefined);
-  store.getState().completeTask(b.id,5);f.render();assert.equal(f.receipt().title,'Ritual registrado');
+  store.getState().completeTask(b.id,5);f.render();assert.equal(f.receipt().title,'Encargo registrado');
   store.setState({currentAccountId:'other'});f.render();assert.equal(f.receipt(),undefined);f.unmount();assert.equal(f.timers.size,0);
 });
 

@@ -25,7 +25,7 @@ test('o recibo tem exatamente uma ação dourada e a saída discreta; o tempo s�
 
 test('a variante final diz "Todos os rituais" e mantém um único primário', () => {
   const final = html({ ...base, milestone: { trail: { ...base.milestone.trail, done: 4, allRitualsDone: true, recurring: 1 }, level: null } });
-  assert.match(final, /Todos os rituais realizados/);
+  assert.match(final, /Todos os encargos realizados/);
   assert.match(final, /Pronto para selar/);
   assert.match(final, /Voltar à trilha/);
   assert.equal((final.match(/data-tipo="primario"/g) ?? []).length, 1);

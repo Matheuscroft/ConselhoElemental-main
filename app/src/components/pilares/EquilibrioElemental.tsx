@@ -210,7 +210,7 @@ export function EquilibrioElemental({ fatias, total, areasAtivas }: {
 
         <div className="eq-leitura">
           {vazio
-            ? <p className="eq-frase">Registre rituais para ver o equilíbrio</p>
+            ? <p className="eq-frase">Registre encargos para ver o equilíbrio</p>
             : <p className="eq-frase" data-dominante={dominante}>{texto}</p>}
         </div>
 

@@ -37,7 +37,7 @@ export function pendentesDeHoje(tasks: readonly RituaisLidos[], hoje: string): R
 }
 
 export const textoDePendentes = (pendentes: number) =>
-  pendentes === 1 ? '1 ritual hoje' : `${pendentes} rituais hoje`;
+  pendentes === 1 ? '1 encargo hoje' : `${pendentes} encargos hoje`;
 
 /**
  * The life areas ("vertentes") of an element for the chips: the person's active

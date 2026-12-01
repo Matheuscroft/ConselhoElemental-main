@@ -2,7 +2,7 @@ import { useEffect, useRef, type CSSProperties } from 'react';
 import { ArcaneIcon, type ArcaneIconName } from '@/components/elemental/ArcaneIcon';
 
 export const INVOCATION_TYPES = [
-  { id: 'ACTION', name: 'Ritual', icon: 'ritual', description: 'Uma ação com começo e fim.', example: 'Ler um capítulo, resolver uma pendência.' },
+  { id: 'ACTION', name: 'Encargo', icon: 'ritual', description: 'Uma ação com começo e fim.', example: 'Ler um capítulo, resolver uma pendência.' },
   { id: 'HABIT', name: 'Ciclo', icon: 'ciclo', description: 'Um hábito para cultivar.', example: 'Meditar, estudar ou cuidar da casa.' },
   { id: 'QUEST', name: 'Jornada', icon: 'jornada', description: 'Uma conquista em etapas.', example: 'Aprender uma habilidade, concluir um curso.' },
   { id: 'PROJECT', name: 'Grande Obra', icon: 'obra', description: 'Um projeto que reúne conquistas.', example: 'Organizar uma mudança, construir um projeto.' },

@@ -168,7 +168,7 @@ function DomainWorkspace({ areaId }: { areaId?: string }) {
         ).length;
         const linkedHabitCount = habits.filter((habit) => habit.subareaId === subarea.id).length;
         return <article className="domain-subarea" key={subarea.id} data-luz data-ativa={activeSubareaSet.has(subarea.id) ? '' : undefined} data-element={area.elementId} style={{ '--i': position } as CSSProperties}><div className="domain-subarea-heading"><SigiloSubarea elemento={area.elementId} nome={subarea.name} ativo={activeSubareaSet.has(subarea.id)} /><div><h3>{subarea.name}</h3><small>{subarea.isCustom ? 'Subárea personalizada' : element.name}</small></div></div>
-          <dl><div><dt>Rituais</dt><dd>{linkedTaskCount}</dd></div><div><dt>Ciclos</dt><dd>{linkedHabitCount}</dd></div></dl>
+          <dl><div><dt>Encargos</dt><dd>{linkedTaskCount}</dd></div><div><dt>Ciclos</dt><dd>{linkedHabitCount}</dd></div></dl>
           {dedicatedPath && <Link className="domain-module-link" to={dedicatedPath}>Abrir {isYogaSubarea ? 'Yoga' : 'Calistenia'}<ArrowUpRight size={18} aria-hidden="true" /></Link>}
           <div className="domain-subarea-actions"><button type="button" onClick={() => handleToggleSubarea(subarea.id)} aria-label={`${activeSubareaSet.has(subarea.id) ? 'Desvincular' : 'Vincular'} ${subarea.name}`}>{activeSubareaSet.has(subarea.id) ? 'Desvincular' : 'Vincular subárea'}</button>{subarea.isCustom && <button type="button" className="domain-delete" aria-label={`Remover ${subarea.name}`} onClick={() => setRemoveId(subarea.id)}><Trash2 size={18} aria-hidden="true" /></button>}</div>
         </article>;

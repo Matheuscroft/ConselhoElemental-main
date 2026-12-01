@@ -1118,7 +1118,7 @@ export const useAppStore = create<AppState>()(
         
         const newTask: Task = {
           id: crypto.randomUUID(),
-          title: taskData.title || 'Novo Ritual',
+          title: taskData.title || 'Novo Encargo',
           dueDate,
           description: taskData.description || '',
           lifecycleType: 'ACTION',
@@ -4197,7 +4197,7 @@ export const useAppStore = create<AppState>()(
         if (!plan) throw new Error('Esta conquista não está mais disponível.');
         if (plan.trail.completed === completed) return { changed: false, amount: 0 };
         if (plan.signature !== signature) throw new Error('A conquista mudou. Confira os detalhes novamente.');
-        if (completed && !plan.canComplete) throw new Error('Conclua os rituais pendentes e confira o bônus antes de encerrar.');
+        if (completed && !plan.canComplete) throw new Error('Conclua os encargos pendentes e confira o bônus antes de encerrar.');
         if (!plan.validAmount) throw new Error('O bônus registrado precisa de revisão.');
         const amount = plan.amount;
         const completionBonus = completed ? { id: crypto.randomUUID(), amount, elementId: plan.element,

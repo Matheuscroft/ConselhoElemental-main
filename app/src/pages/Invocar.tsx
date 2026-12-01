@@ -156,7 +156,7 @@ function InvocationWorkspace({ accountId, etapaInicial, tipoInicial = 'ACTION' }
       switch (plan.kind) {
         case 'ACTION': {
           const task = addTask(plan.data);
-          entity = { id: task.id, type: 'Ritual', title: task.title };
+          entity = { id: task.id, type: 'Encargo', title: task.title };
           break;
         }
         case 'HABIT': {
@@ -254,7 +254,7 @@ function InvocationWorkspace({ accountId, etapaInicial, tipoInicial = 'ACTION' }
       )}
 
       {!isDraft && (
-        <CycleCategoryPicker semConfirmar rotulo={`Qual elemento rege ${selectedType.name === 'Ritual' ? 'este ritual' : selectedType.name === 'Ciclo' ? 'este ciclo' : selectedType.name === 'Jornada' ? 'esta jornada' : 'esta grande obra'}?`}
+        <CycleCategoryPicker semConfirmar rotulo={`Qual elemento rege ${selectedType.name === 'Encargo' ? 'este encargo' : selectedType.name === 'Ciclo' ? 'este ciclo' : selectedType.name === 'Jornada' ? 'esta jornada' : 'esta grande obra'}?`}
           areas={AREAS} elemento={selectedElement} areaId={selectedArea === 'none' ? null : selectedArea}
           onElemento={(el) => { if (el && el !== selectedElement) { setSelectedElement(el); setSelectedArea('none'); } }}
           onArea={(area) => setSelectedArea(area ? area.id : 'none')} />
@@ -376,7 +376,7 @@ function InvocationWorkspace({ accountId, etapaInicial, tipoInicial = 'ACTION' }
         {showSuccess && createdEntity
           ? <CreationResult type={entityType} title={createdEntity.title} elemento={isDraft ? null : selectedElement} />
           : <FolhaDeCriacao tipo="invocar" modo="pagina" etapaInicial={etapaInicial} rotuloDosPassos="Etapas da invocação" etapas={etapas} elemento={isDraft ? null : selectedElement}
-              cabeca={{ nome: name || selectedType.name, meta: name ? selectedType.name : 'Criar ritual, ciclo ou trilha' }}
+              cabeca={{ nome: name || selectedType.name, meta: name ? selectedType.name : 'Criar encargo, ciclo ou trilha' }}
               resumo={resumo} acaoFinal="Invocar" rotuloContinuar={passo => (passo === 0 ? `Continuar com ${selectedType.name}` : 'Continuar')}
               onConcluir={handleSubmit} onCancelar={() => navigate('/santuario')}
               erro={creationError ? <p role="alert" className="invocation-erro">{creationError}</p> : null} />}

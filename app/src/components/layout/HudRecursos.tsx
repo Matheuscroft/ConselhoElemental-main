@@ -114,7 +114,7 @@ export function HudRecursos() {
   const contas: readonly Conta[] = [
     { id: 'ofensiva', nome: 'Ofensiva', valor: ofensiva, estado: ofensiva > 0 ? 'ativo' : 'repouso', medida: null, cor: ACENTO.fogo, dica: ofensiva === 1 ? 'dia seguido' : 'dias seguidos', regra: ofensiva === 1 ? 'dia seguido' : 'dias seguidos', segmentos: Math.min(ofensiva, DIAS_DA_ESCADA) },
     { id: 'vida', nome: 'Vida', valor: hp, estado: hp >= HP_MAXIMO ? 'cheio' : hp > HP_BASE ? 'normal' : 'base', medida: limitar(hp), cor: ACENTO.terra, dica: '+5 por ciclo hoje', regra: '+5 por ciclo hoje', segmentos: segmentosDe(hp) },
-    { id: 'stamina', nome: 'Stamina', valor: stamina, estado: stamina >= 100 ? 'cheio' : estadoDeReserva(stamina), medida: limitar(stamina), cor: ACENTO.agua, dica: '+8 por ritual', regra: '+8 por ritual hoje; treinos gastam', segmentos: segmentosDe(stamina) },
+    { id: 'stamina', nome: 'Stamina', valor: stamina, estado: stamina >= 100 ? 'cheio' : estadoDeReserva(stamina), medida: limitar(stamina), cor: ACENTO.agua, dica: '+8 por encargo', regra: '+8 por encargo hoje; treinos gastam', segmentos: segmentosDe(stamina) },
     { id: 'prana', nome: 'Prana', valor: prana, estado: estadoDeReserva(prana), medida: limitar(prana), cor: ACENTO.ar, dica: 'sobe com seus pontos', regra: 'cresce com sua pontuação; treinos gastam', segmentos: segmentosDe(prana) },
   ];
 

@@ -71,7 +71,7 @@ export const TemporalWeekPage = () => {
       </section>
     </div>}
     <details className="temporal-week-summary"><summary>Resumo da semana<ChevronDown size={18} aria-hidden="true" /></summary>
-      <dl><div><dt>Rituais concluídos</dt><dd><Contagem valor={interval.totals.completedTasks} /></dd></div><div><dt>Ciclos concluídos</dt><dd><Contagem valor={interval.totals.completedHabits} /></dd></div><div><dt>Pontos registrados</dt><dd><Contagem valor={interval.totals.score} formatar={(valor) => valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} /></dd></div><div><dt>Constância do personagem</dt><dd><Contagem valor={streak} /></dd></div></dl>
+      <dl><div><dt>Encargos concluídos</dt><dd><Contagem valor={interval.totals.completedTasks} /></dd></div><div><dt>Ciclos concluídos</dt><dd><Contagem valor={interval.totals.completedHabits} /></dd></div><div><dt>Pontos registrados</dt><dd><Contagem valor={interval.totals.score} formatar={(valor) => valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} /></dd></div><div><dt>Constância do personagem</dt><dd><Contagem valor={streak} /></dd></div></dl>
     </details>
   </TemporalLayout>;
 };

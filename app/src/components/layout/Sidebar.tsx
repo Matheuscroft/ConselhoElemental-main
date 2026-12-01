@@ -93,7 +93,7 @@ export const Sidebar: React.FC = () => {
         <div className="grid grid-cols-3 gap-2 text-center">
           <div className="p-2 rounded-xl bg-white/5">
             <p className="text-xs font-mono font-bold text-white">{tasksToday}</p>
-            <p className="text-[9px] text-white/40 uppercase mt-0.5">Rituais</p>
+            <p className="text-[9px] text-white/40 uppercase mt-0.5">Encargos</p>
           </div>
           <div className="p-2 rounded-xl bg-white/5">
             <p className="text-xs font-mono font-bold text-white">{habitsToday}</p>

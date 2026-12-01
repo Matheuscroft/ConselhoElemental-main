@@ -53,10 +53,10 @@ export function LequeDeBrasoes({ areas, scores, activeAreas, selectedElement, ex
           const active = activeAreas.has(area.id);
           const tasks = score?.taskCount || 0;
           return <li key={area.id} className="dom-brasao-item" style={{ '--i': position, '--col': position % COLUNAS, '--lin': Math.floor(position / COLUNAS) } as CSSProperties}>
-            <Link to={`/dominios/${area.id}`} state={{ domainsReturnSearch: returnSearch }} className="dom-brasao" data-ativo={active ? '' : undefined} aria-label={`Abrir ${area.name}, ${active ? 'vinculada' : 'desvinculada'}, ${format(score?.score || 0)} pts · ${tasks} rituais${area.isCustom ? ' · Personalizada' : ''}`}>
+            <Link to={`/dominios/${area.id}`} state={{ domainsReturnSearch: returnSearch }} className="dom-brasao" data-ativo={active ? '' : undefined} aria-label={`Abrir ${area.name}, ${active ? 'vinculada' : 'desvinculada'}, ${format(score?.score || 0)} pts · ${tasks} encargos${area.isCustom ? ' · Personalizada' : ''}`}>
               <Escudo ativo={active} fita={active}>{glifoDaArea(area.id) ? <GlifoArea areaId={area.id} size={24} ativo={active} /> : <ElementIcon element={area.elementId} size={24} />}</Escudo>
               <strong>{area.name}</strong>
-              <small>{tasks > 0 ? `${tasks} ${tasks === 1 ? 'ritual' : 'rituais'}` : 'sem rituais'}</small>
+              <small>{tasks > 0 ? `${tasks} ${tasks === 1 ? 'encargo' : 'encargos'}` : 'sem encargos'}</small>
             </Link>
             {managing && <button type="button" className="domain-catalogue-toggle dom-brasao-vinculo" aria-label={`${active ? 'Desvincular' : 'Vincular'} ${area.name}`} onClick={() => { onToggle(area.id); manageRef.current?.focus({ preventScroll: true }); }}>{active ? 'Desvincular' : 'Vincular'}</button>}
           </li>;

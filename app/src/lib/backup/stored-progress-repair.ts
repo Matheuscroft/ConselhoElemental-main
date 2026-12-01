@@ -13,7 +13,7 @@ type Data = Record<string, unknown>;
 export interface StoredProgressRepairSummary {
   xpFields: number;
   legacyExperienceMoved: boolean;
-  orphanActions: { path: string; title: string; kind: 'ritual' | 'ciclo' }[];
+  orphanActions: { path: string; title: string; kind: 'encargo' | 'ciclo' }[];
 }
 
 export interface StoredProgressRepairPlan {
@@ -132,7 +132,7 @@ function repairOrphans(profile: Data, path: string, summary: StoredProgressRepai
       || !['TASK', 'HABIT'].includes(String(item.type))) {
       fail(`${entry.path} precisa de uma escolha manual de vínculo. A atividade continua preservada.`);
     }
-    const kind = item.type === 'HABIT' ? 'ciclo' : 'ritual';
+    const kind = item.type === 'HABIT' ? 'ciclo' : 'encargo';
     for (const representation of representations) {
       representation.value.parentId = null;
       representation.value.lifecycleType = item.type === 'HABIT' ? 'HABIT' : 'ACTION';

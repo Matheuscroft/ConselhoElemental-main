@@ -462,7 +462,7 @@ export const WEEKDAYS_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 
 export const NAV_ITEMS = [
   { icon: '🏠', label: 'Santuário', route: '/santuario' },
-  { icon: '📜', label: 'Rituais', route: '/rituais' },
+  { icon: '📜', label: 'Encargos', route: '/rituais' },
   { icon: '✨', label: 'Invocar', route: '/invocar', isAction: true },
   { icon: '🔮', label: 'Astrolábio', route: '/astrolabio' },
   { icon: '📖', label: 'Grimório', route: '/grimorio' },

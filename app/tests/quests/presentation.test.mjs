@@ -32,11 +32,11 @@ test('progress exposes the final value immediately and handles an empty trail', 
   const html = render(QuestProgress, { done: 2, total: 4 });
   assert.match(html, /role="progressbar"/);
   assert.match(html, /aria-valuenow="2"/);
-  assert.match(html, /aria-valuetext="2 de 4 rituais concluídos"/);
+  assert.match(html, /aria-valuetext="2 de 4 encargos concluídos"/);
   assert.match(html, /scaleX\(0.5\)/);
   const empty = render(QuestProgress, { done: 0, total: 0 });
   assert.match(empty, /scaleX\(0\)/);
-  assert.match(empty, /0 de 0 rituais/);
+  assert.match(empty, /0 de 0 encargos/);
   assert.doesNotMatch(empty, /NaN|Infinity/);
 });
 
@@ -61,7 +61,7 @@ test('activity guide keeps task, habit, quest and project concepts linked to the
   const { ActivityGuide } = loadComponent('src/components/quests/ActivityGuide.tsx');
   const html = renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(ActivityGuide)));
   for (const path of ['/rituais', '/ciclos', '/jornadas', '/grandes-obras']) assert.ok(html.includes(`href="${path}"`));
-  for (const name of ['Rituais · tarefas', 'Ciclos · hábitos', 'Jornadas · quests', 'Grandes Obras · projetos']) assert.ok(html.includes(name));
+  for (const name of ['Encargos · tarefas', 'Ciclos · hábitos', 'Jornadas · quests', 'Grandes Obras · projetos']) assert.ok(html.includes(name));
   assert.match(html, /sem repetição automática/);
   assert.match(html, /dias ou datas da sua recorrência/);
 });
@@ -78,8 +78,8 @@ test('chapter details link exact steps, distinguish unavailable references and p
   const markup = t => renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(ProjectChapters, { trail: t })));
   const html = markup(trail);
   assert.ok(html.includes(trailHref(trail.key, 'task:one').replaceAll('&', '&amp;')));
-  assert.match(html, /0 de 2 rituais concluídos/);
-  assert.match(html, /1 de 1 rituais concluídos/);
+  assert.match(html, /0 de 2 encargos concluídos/);
+  assert.match(html, /1 de 1 encargos concluídos/);
   assert.match(html, /Progresso registrado do capítulo: 12%/);
   assert.match(html, /Referência indisponível/);
   assert.doesNotMatch(html, /href="[^"]*task%3Alost/);

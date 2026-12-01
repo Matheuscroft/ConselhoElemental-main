@@ -8,7 +8,7 @@ import { INVOCATION_TYPES, type InvocationType } from './InvocationChoices';
 import { CREATION_DESTINATIONS } from './creation-destination';
 
 const KICKERS: Record<InvocationType, string> = {
-  ACTION: 'Ritual conjurado',
+  ACTION: 'Encargo conjurado',
   HABIT: 'Ciclo conjurado',
   QUEST: 'Jornada conjurada',
   PROJECT: 'Grande Obra conjurada',

@@ -60,6 +60,10 @@ Ordem de execução:
 **Entidades definidas em 01/12/2026** com Matheus: [`docs/01-Domain-Core/00-Entidades.md`](../01-Domain-Core/00-Entidades.md) é a referência para os itens abaixo (nomes, `actions`/`goals`/`goal_items`/`sequences`/`events`, planejado × executado, Forja e conversões, navegação por abrir no lugar e zoom). XP como soma dos eventos executados aprovado por Matheus ("o xp deveria apenas buscar dos registros executados").
 
 11. [ ] Adaptador único com nomes canônicos (`title`, `area_id`, …); fim da gravação dupla `actions` + `tasks`/`habits` e das cópias embutidas em projetos e quests (que passam a vínculos `goal_items`); tela "Rituais" vira "Encargos".
+   - [x] **11a, nome na tela** — 01/12/2026: "Ritual/Rituais" → "Encargo/Encargos" em todos os textos de tela (55 arquivos; só textos, nunca identificadores, ícones, rotas ou arquivos). Ficam como "Ritual": a subárea Ritual de Espiritualidade e a descrição do Wai Kru (rituais de verdade). A URL continua `/rituais` (invisível no app instalado); trocar na limpeza.
+   - [ ] **11b, medir**: adaptador de leitura com nomes canônicos e teste que mede onde `actions` e `tasks`/`habits` divergem hoje.
+   - [ ] **11c, formato 2 do arquivo**: o progresso salvo passa a guardar só `actions` (lista plana com `kind` e `parent_id`), `goals` e `goal_items`; o app converte o formato 1 ao abrir e monta as árvores `tasks`/`habits` em memória para as telas atuais. Servidor e app aceitam os formatos 1 e 2 antes de qualquer aparelho gravar o 2.
+   - [ ] **11d, gravar só em `actions`**: trocar, tela por tela, as ~100 gravações do `appStore` em `tasks`/`habits` pelas de `actions`.
 12. [ ] Livro-razão único de eventos (conclusões, execuções, contadores diários, recibos de XP, treino). XP como soma dos eventos executados: **aprovado por Matheus em 01/12/2026**; migração 1:1 sem mudar o total.
 13. [ ] Derivados calculados, não guardados (nível, sequência, progresso, estatísticas).
 14. [ ] Perfis como coluna `profile_id`, e não como mapas aninhados (`accountDataById`/`nativeDataById`, `null` × `'local'`).

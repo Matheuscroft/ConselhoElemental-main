@@ -853,7 +853,7 @@ export const Rituais: React.FC = () => {
       <Dialog open={showQuickCreate} onOpenChange={setShowQuickCreate}>
         <DialogContent className="cycle-dialog cycle-composer-dialog cr-dialogo" aria-labelledby="ritual-create-title" aria-describedby="ritual-create-description">
           <DialogHeader>
-            <DialogTitle id="ritual-create-title">Novo ritual</DialogTitle>
+            <DialogTitle id="ritual-create-title">Novo encargo</DialogTitle>
             <DialogDescription id="ritual-create-description">
               Uma tarefa pontual. Para algo que se repete, use Ciclos; para etapas de uma meta maior, use Trilhas.
             </DialogDescription>
@@ -872,10 +872,10 @@ export const Rituais: React.FC = () => {
         <DialogContent className="ds-folha ritual-edit-dialog">
           <DialogHeader>
             <DialogTitle>
-              {editingItemId ? 'Editar Subitem' : 'Editar Ritual'}
+              {editingItemId ? 'Editar Subitem' : 'Editar Encargo'}
             </DialogTitle>
             <DialogDescription>
-              {editingItemId ? 'Atualize as informações do subitem' : 'Atualize as informações do ritual'}
+              {editingItemId ? 'Atualize as informações do subitem' : 'Atualize as informações do encargo'}
             </DialogDescription>
           </DialogHeader>
           
@@ -1283,7 +1283,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({ type, onCreate, filtered, onCle
 /** Explicit selection, independent of optional life-area categorization. */
 function RitualElementChoice({ value, onChange }: { value: ElementId; onChange: (element: ElementId) => void }) {
   return <fieldset className="space-y-2">
-    <legend className="ds-nota">Elemento do ritual</legend>
+    <legend className="ds-nota">Elemento do encargo</legend>
     <div className="grid grid-cols-4 gap-2">
       {(Object.keys(ELEMENTS) as ElementId[]).map(id => <button key={id} type="button"
         className="ds-botao h-auto flex-col gap-1 px-1 py-2" data-element={id} data-tipo={value === id ? 'secundario' : 'fantasma'}

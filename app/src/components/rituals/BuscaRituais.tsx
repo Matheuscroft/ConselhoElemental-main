@@ -27,10 +27,10 @@ export function BuscaRituais({ busca, aoBuscar, filtro, aoFiltrar }: BuscaRituai
     {filtro && <span key={filtro} className="rit-pour-onda" aria-hidden="true" />}
     <div className="rit-campo">
       <label className="ds-campo" data-tipo="busca">
-        <span className="sr-only">Buscar ritual</span>
+        <span className="sr-only">Buscar encargo</span>
         <ArcaneIcon name="buscar" size={18} />
         <Input
-          aria-label="Buscar ritual"
+          aria-label="Buscar encargo"
           placeholder="Buscar ritual..."
           value={busca}
           onChange={(evento) => aoBuscar(evento.target.value)}
@@ -40,7 +40,7 @@ export function BuscaRituais({ busca, aoBuscar, filtro, aoFiltrar }: BuscaRituai
         <SeloElemental element={filtro} size="filtro" ativo decorativo sobreElevada />
       </button>}
     </div>
-    <div className="rit-tags" role="group" aria-label="Filtrar rituais por elemento">
+    <div className="rit-tags" role="group" aria-label="Filtrar encargos por elemento">
       <span className="rit-tags-pilula" aria-hidden="true" />
       <button type="button" className="rit-tag" aria-pressed={!filtro} onClick={() => aoFiltrar(null)}>Todos</button>
       {ELEMENTOS.map((elemento) => (

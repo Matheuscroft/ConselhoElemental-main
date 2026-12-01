@@ -26,7 +26,7 @@ export function CelebracaoRitual({ elemento, pontos }: { elemento: ElementId; po
       <CycleSigil element={elemento} size="card" filled />
     </span>
     <div className="rit-celebra-texto">
-      <p className="font-mystic rit-celebra-titulo"><ArcaneIcon name="conquista" /> Ritual completado!</p>
+      <p className="font-mystic rit-celebra-titulo"><ArcaneIcon name="conquista" /> Encargo completado!</p>
       <p className="ds-nota">+{Number.isInteger(pontos) ? <Contagem valor={alvo} beat="settle" /> : pontos} pontos ganhos</p>
     </div>
   </div>;

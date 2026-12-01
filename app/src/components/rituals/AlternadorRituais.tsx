@@ -16,11 +16,11 @@ export interface AlternadorRituaisProps {
  * que já existia: não soma vidro.
  */
 export function AlternadorRituais({ ativa, pendentes, trilhas }: AlternadorRituaisProps) {
-  return <nav className="rit-visao ds-glass-float" aria-label="Visualização dos rituais" data-ativa={ativa}>
+  return <nav className="rit-visao ds-glass-float" aria-label="Visualização dos encargos" data-ativa={ativa}>
     <span className="rit-visao-indicador" aria-hidden="true" />
     <Link to="/rituais" aria-current={ativa === 'lista' ? 'page' : undefined}>
       <span className="rit-medalhao" aria-hidden="true"><ArcaneIcon name="ritual" size={20} /></span>
-      <span className="rit-visao-nome">Rituais</span>
+      <span className="rit-visao-nome">Encargos</span>
       <b><Contagem valor={pendentes} beat="settle" /></b>
     </Link>
     <Link to="/rituais?view=trilhas" aria-current={ativa === 'trilhas' ? 'page' : undefined}>

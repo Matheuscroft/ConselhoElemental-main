@@ -43,7 +43,7 @@ function markup(value, nextTitle) {
 }
 test('final receipt names the real scope, preserves metric values and keeps both actions available', () => {
   const html = markup(receipt);
-  for (const text of ['Todos os rituais realizados', 'Praticar desenho', 'Aprender desenho', '1 de 1 rituais concluídos', 'Os ciclos vinculados continuam', 'Você avançou de nível', 'XP registrado', 'Pontos registrados', '3 min', 'Voltar à trilha', 'Fechar resultado']) assert.ok(html.includes(text), text);
+  for (const text of ['Todos os encargos realizados', 'Praticar desenho', 'Aprender desenho', '1 de 1 encargos concluídos', 'Os ciclos vinculados continuam', 'Você avançou de nível', 'XP registrado', 'Pontos registrados', '3 min', 'Voltar à trilha', 'Fechar resultado']) assert.ok(html.includes(text), text);
   assert.doesNotMatch(html, /fragmento|Jornada concluída|Grande Obra concluída|disabled=/);
 });
 
@@ -53,5 +53,5 @@ test('intermediate receipt suggests next action without implying final or level 
   assert.match(html, /Mais um passo realizado/);
   assert.match(html, /Praticar amanhã/);
   assert.match(html, /Ver próxima etapa/);
-  assert.doesNotMatch(html, /Você avançou|Todos os rituais realizados/);
+  assert.doesNotMatch(html, /Você avançou|Todos os encargos realizados/);
 });

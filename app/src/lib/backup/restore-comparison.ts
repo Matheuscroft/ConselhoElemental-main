@@ -18,7 +18,7 @@ export interface RestoreComparison {
   accounts: AccountComparison[];
 }
 const sections = [
-  ['tasks', 'Rituais principais'], ['habits', 'Ciclos principais'], ['quests', 'Jornadas'],
+  ['tasks', 'Encargos principais'], ['habits', 'Ciclos principais'], ['quests', 'Jornadas'],
   ['projects', 'Grandes obras'], ['drafts', 'Rascunhos'], ['actions', 'Ações'],
   ['executionLogs', 'Registros de execução'], ['cycleSequences', 'Sequências de ciclos'],
   ['sequenceMemberships', 'Vínculos nas sequências'], ['commitments', 'Compromissos'],

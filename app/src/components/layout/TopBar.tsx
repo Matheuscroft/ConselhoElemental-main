@@ -82,7 +82,7 @@ export const TopBar: React.FC<TopBarProps> = ({
     const path = location.pathname;
     const titles: Record<string, string> = {
       '/santuario': 'Santuário',
-      '/rituais': 'Rituais',
+      '/rituais': 'Encargos',
       '/ciclos': 'Ciclos',
       '/jornadas': 'Jornadas',
       '/grandes-obras': 'Grandes Obras',

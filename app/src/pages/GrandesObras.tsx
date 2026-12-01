@@ -155,7 +155,7 @@ export const GrandesObras: React.FC = () => {
                   <div className="ds-cifras">
                     <div className="ds-cifra"><NumeroVivo sempre valor={selectedProject.missions.length} /><small>Capítulos</small></div>
                     <div className="ds-cifra"><NumeroVivo sempre valor={selectedProject.quests.length} /><small>Jornadas</small></div>
-                    <div className="ds-cifra"><NumeroVivo sempre valor={selectedProject.tasks.length} /><small>Rituais</small></div>
+                    <div className="ds-cifra"><NumeroVivo sempre valor={selectedProject.tasks.length} /><small>Encargos</small></div>
                     <div className="ds-cifra"><NumeroVivo sempre valor={selectedProject.habits.length} /><small>Ciclos</small></div>
                   </div>
 

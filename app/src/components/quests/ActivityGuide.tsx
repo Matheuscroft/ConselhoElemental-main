@@ -8,7 +8,7 @@ export function ActivityGuide() {
   return <details className="activity-guide ds-grupo" data-tom="guia">
     <summary>Como organizar suas atividades<ArcaneIcon name="chevron" size={16} /></summary>
     <nav aria-label="Tipos de atividade">
-      <Link className="gf-carta" to="/rituais"><ArcaneIcon name="ritual" size={24} /><span><strong>Rituais · tarefas</strong><small>Ações pontuais para realizar, sem repetição automática.</small></span></Link>
+      <Link className="gf-carta" to="/rituais"><ArcaneIcon name="ritual" size={24} /><span><strong>Encargos · tarefas</strong><small>Ações pontuais para realizar, sem repetição automática.</small></span></Link>
       <Link className="gf-carta" to="/ciclos"><ArcaneIcon name="ciclo" size={24} /><span><strong>Ciclos · hábitos</strong><small>Ações que voltam nos dias ou datas da sua recorrência.</small></span></Link>
       <Link className="gf-carta" to="/jornadas"><ArcaneIcon name="jornada" size={24} /><span><strong>Jornadas · quests</strong><small>Conquistas intermediárias organizadas em etapas.</small></span></Link>
       <Link className="gf-carta" to="/grandes-obras"><ArcaneIcon name="obra" size={24} /><span><strong>Grandes Obras · projetos</strong><small>Objetivos maiores que reúnem fases, jornadas e ações.</small></span></Link>

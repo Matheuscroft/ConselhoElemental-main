@@ -14,7 +14,7 @@ export function QuestResultStats({ xp, points, minutes, element, progress, fromL
 
 export function QuestProgress({ done, total }: { done: number; total: number }) {
   const scale = Math.min(1, Math.max(0, done / Math.max(1, total)));
-  return <div className="quest-progress" role="progressbar" aria-label="Rituais concluídos nesta trilha" aria-valuemin={0} aria-valuemax={Math.max(1, total)} aria-valuenow={Math.min(Math.max(0, done), Math.max(1, total))} aria-valuetext={`${done} de ${total} rituais concluídos`}>
+  return <div className="quest-progress" role="progressbar" aria-label="Encargos concluídos nesta trilha" aria-valuemin={0} aria-valuemax={Math.max(1, total)} aria-valuenow={Math.min(Math.max(0, done), Math.max(1, total))} aria-valuetext={`${done} de ${total} encargos concluídos`}>
     <span aria-hidden="true" style={{ transform: `scaleX(${scale})` }} />
   </div>;
 }

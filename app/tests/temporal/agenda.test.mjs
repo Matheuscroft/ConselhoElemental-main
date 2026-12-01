@@ -57,7 +57,7 @@ test('legacy empty monthly schedule remains readable; new monthly cycles receive
 });
 
 test('shared agenda includes own commitments and pending dated rituals exactly once, preserving completed-event history', () => {
-  const task = { id: 'task', title: 'Ritual', dueDate: '2026-11-15', isCompleted: false };
+  const task = { id: 'task', title: 'Encargo', dueDate: '2026-11-15', isCompleted: false };
   const commitment = { id: 'c', title: 'Consulta', date: date(2026, 11, 15), recurrence: 'ONCE' };
   const data = snapshot({ tasks: [task], commitments: [commitment] });
   const items = buildTemporalCommitments(data, date(2026, 11, 14), date(2026, 11, 16));

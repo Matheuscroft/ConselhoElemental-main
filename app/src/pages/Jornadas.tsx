@@ -68,7 +68,7 @@ export const Jornadas: React.FC = () => {
 
   return (
     <AppLayout>
-      <CapaDeAba capa="trilhas" variante="difusa" titulo={rota.label} subtitulo="Trilhas em que cada etapa é um ritual" />
+      <CapaDeAba capa="trilhas" variante="difusa" titulo={rota.label} subtitulo="Trilhas em que cada etapa é um encargo" />
       <CenaConquistas tela="jornadas" className="quest-catalog">
         <div className="quest-catalog-actions" style={{ marginBottom: 16 }}>
           <QuestComposer key={currentAccountId ?? 'local'} initialKind="quest" triggerLabel="Nova Jornada" onCreated={key => navigate(trailHref(key))} />
@@ -141,7 +141,7 @@ export const Jornadas: React.FC = () => {
 
                   {selectedQuest.tasks.length > 0 && (
                     <section>
-                      <div className="ds-secao" data-nivel="2" style={{ marginTop: 0 }}><h3>Rituais</h3><span className="ds-contagem">{selectedQuest.tasks.length}</span></div>
+                      <div className="ds-secao" data-nivel="2" style={{ marginTop: 0 }}><h3>Encargos</h3><span className="ds-contagem">{selectedQuest.tasks.length}</span></div>
                       <div>
                         {selectedQuest.tasks.map(task => (
                           <div key={task.id} className="ds-linha" data-densa="" data-estado={task.isCompleted ? 'selado' : undefined}>

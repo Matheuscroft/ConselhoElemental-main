@@ -35,7 +35,7 @@ export function DomainAreaCard({ area, score, taskCount, active, onToggle, retur
       <span className="domain-area-rune"><ElementIcon element={area.elementId} size={28} /></span>
       <span><h3>{area.name}</h3><small>{ELEMENTS[area.elementId].name}{area.isCustom ? ' · Personalizada' : ''}</small></span><ArrowUpRight size={19} aria-hidden="true" />
     </Link>
-    <dl><div><dt>Pontos</dt><dd>{format(score)}</dd></div><div><dt>Rituais</dt><dd>{taskCount}</dd></div></dl>
+    <dl><div><dt>Pontos</dt><dd>{format(score)}</dd></div><div><dt>Encargos</dt><dd>{taskCount}</dd></div></dl>
     <div className="domain-area-actions"><span>{active ? 'Vinculada' : 'Desvinculada'}</span><button type="button" onClick={() => onToggle(area.id)} aria-label={`${active ? 'Desvincular' : 'Vincular'} ${area.name}`}>{active ? 'Desvincular' : 'Vincular área'}</button></div>
   </article>;
 }
@@ -52,7 +52,7 @@ export function DomainShowcase({ area, taskCount, habitCount, subareaCount }: { 
     <button type="button" className="domain-showcase-toggle" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>{open ? 'Recolher resumo' : 'Conhecer esta área'}<ChevronDown size={20} aria-hidden="true" /></button>
     <RevealPanel id={id} open={open}><div className="domain-showcase-detail">
       <p>{area.description || `Um espaço de ${ELEMENTS[area.elementId].name} para organizar suas atividades e subáreas.`}</p>
-      <dl><div><dt>Rituais na área</dt><dd>{taskCount}</dd></div><div><dt>Ciclos na área</dt><dd>{habitCount}</dd></div><div><dt>Subáreas</dt><dd>{subareaCount}</dd></div></dl>
+      <dl><div><dt>Encargos na área</dt><dd>{taskCount}</dd></div><div><dt>Ciclos na área</dt><dd>{habitCount}</dd></div><div><dt>Subáreas</dt><dd>{subareaCount}</dd></div></dl>
     </div></RevealPanel>
   </section></div>;
 }

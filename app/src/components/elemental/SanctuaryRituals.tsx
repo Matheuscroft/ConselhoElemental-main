@@ -45,7 +45,7 @@ export function SanctuaryRituals({ elementoDoDia }: { elementoDoDia?: ElementId 
     }
     const result = openRitualTimer(useAppStore.getState, { accountId: currentAccountId, taskId });
     if (result === 'busy') setMessage('Há um cronômetro em aberto. Retome ou conclua essa atividade antes de iniciar outra.');
-    else if (result === 'unavailable') setMessage('Este ritual não está mais disponível. Escolha outro ritual.');
+    else if (result === 'unavailable') setMessage('Este encargo não está mais disponível. Escolha outro ritual.');
     else { setSelected(taskId); setMessage(''); }
   };
   return <div className="ep-pending alt-tabuleiro" style={{ '--alt-cor': `var(--element-${ativo})` } as CSSProperties}>
@@ -60,15 +60,15 @@ export function SanctuaryRituals({ elementoDoDia }: { elementoDoDia?: ElementId 
         return <button key={id} type="button" className="alt-nicho" data-element={id} data-ativo={id === ativo ? '' : undefined} data-vazio={rituais + quantosCiclos === 0 ? '' : undefined} aria-pressed={id === ativo} style={{ '--alt-cor': `var(--element-${id})` } as CSSProperties} onClick={() => setEscolhido(id)}>
           <SeloElemental element={id} diametro={40} decorativo />
           <span className="alt-nicho-nome">{ELEMENTS[id].name}</span>
-          <span className="alt-nicho-conta">{plural(rituais, 'ritual', 'rituais')}</span>
+          <span className="alt-nicho-conta">{plural(rituais, 'encargo', 'encargos')}</span>
           <span className="alt-nicho-conta">{plural(quantosCiclos, 'ciclo', 'ciclos')}</span>
         </button>;
       })}
     </div>
     <div className="alt-painel" key={ativo}>
-      <div className="ds-secao ep-section-line" data-nivel="2"><h3>Rituais pendentes</h3><Link className="ds-elo" to={ritualListHref}>Ver todos</Link></div>
+      <div className="ds-secao ep-section-line" data-nivel="2"><h3>Encargos pendentes</h3><Link className="ds-elo" to={ritualListHref}>Ver todos</Link></div>
       {pending.length ? <ul className="alt-fitas">{pending.map((task) => <li key={task.id} className="alt-fita" data-element={task.elementId}><Link className="ep-ritual-title" to={ritualListHref}>{task.title}</Link><button type="button" className="ds-botao ep-ritual-start" data-tipo={task.id === primeiroPendente?.id && !timer.entityId ? 'primario' : 'fantasma'} onClick={() => begin(task.id)} aria-label={`${!canUseSimpleRitualTimer(task) ? 'Abrir detalhes de' : activeTask?.id === task.id ? 'Abrir cronômetro de' : 'Iniciar'} ${task.title}`}><ArcaneIcon name="iniciar" size={14} /><span>{!canUseSimpleRitualTimer(task) || activeTask?.id === task.id ? 'Abrir' : 'Iniciar'}</span></button></li>)}</ul>
-        : <p className="ds-nota alt-vazio">{todosPendentes.length ? `Nada de ${ELEMENTS[ativo].name} pendente. Escolha outro nicho.` : 'Nenhum ritual pendente. Comece com algo que você quer realizar.'}</p>}
+        : <p className="ds-nota alt-vazio">{todosPendentes.length ? `Nada de ${ELEMENTS[ativo].name} pendente. Escolha outro nicho.` : 'Nenhum encargo pendente. Comece com algo que você quer realizar.'}</p>}
       <hr className="ds-filete alt-filete" />
       <p className="alt-kicker">Próximo ciclo</p>
       {proximoCiclo ? <Link className="alt-ciclo" to="/ciclos"><span className="alt-ciclo-nome">{proximoCiclo.name || proximoCiclo.title}</span><span className="alt-ciclo-nota">{diaDe(proximoCiclo.lastCompletedAt) === hoje ? 'Feito hoje' : 'Ainda hoje'}</span></Link>
@@ -77,13 +77,13 @@ export function SanctuaryRituals({ elementoDoDia }: { elementoDoDia?: ElementId 
     <p className="ds-nota ep-session-message" role="status">{message}</p>
     <Dialog open={open} onOpenChange={(value) => { if (!value) setSelected(null); }}>
       <DialogContent className="foco-dialog" showCloseButton={false}>
-        <DialogHeader className="sr-only"><DialogTitle>Cronômetro do ritual</DialogTitle><DialogDescription>Fechar esta janela mantém o estado do cronômetro. Use Pausar para interromper a contagem.</DialogDescription></DialogHeader>
+        <DialogHeader className="sr-only"><DialogTitle>Cronômetro do encargo</DialogTitle><DialogDescription>Fechar esta janela mantém o estado do cronômetro. Use Pausar para interromper a contagem.</DialogDescription></DialogHeader>
         {selectedTask && <ElementalTimer title={selectedTask.title} element={selectedTask.elementId} time={formatTime(timer.elapsedSeconds)} running={timer.isRunning} elapsedSeconds={timer.elapsedSeconds} plannedMinutes={selectedTask.plannedTimeMinutes ?? undefined}
           onToggle={() => toggleRitualTimer(useAppStore.getState, context)}
           onMinimize={() => setSelected(null)}
           onComplete={() => {
             const recorded = completeRitualTimer(useAppStore.getState, context);
-            if (recorded) setMessage('Ritual concluído. Seu progresso foi atualizado.');
+            if (recorded) setMessage('Encargo concluído. Seu progresso foi atualizado.');
             else setMessage('Não foi possível confirmar a conclusão. Confira a atividade em Rituais.');
             setSelected(null);
             return recorded;

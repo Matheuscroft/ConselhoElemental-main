@@ -23,7 +23,7 @@ export function ElementScoreExplorer({ scores, areas, areaScores, subareaScores,
   const total = scores.reduce((sum, item) => sum + item.score, 0);
   const maxScore = Math.max(1, ...scores.map(item => item.score));
   return <section className="element-score-explorer" aria-labelledby={`${id}-title`}>
-    <header className="element-score-heading"><div><h3 id={`${id}-title`}>Sua energia em cada elemento</h3><p>Pontos acumulados de rituais e ciclos, além do dia selecionado.</p></div><p className="element-score-total"><strong>{format(total)}</strong><span>pontos no total</span></p></header>
+    <header className="element-score-heading"><div><h3 id={`${id}-title`}>Sua energia em cada elemento</h3><p>Pontos acumulados de encargos e ciclos, além do dia selecionado.</p></div><p className="element-score-total"><strong>{format(total)}</strong><span>pontos no total</span></p></header>
     <p className="element-score-hint">Abra um elemento para ver áreas e subáreas. As barras comparam os elementos entre si; não são metas.</p>
     <div className="element-score-cards">{scores.map(({ elementId, score }) => {
       const element = ELEMENTS[elementId];

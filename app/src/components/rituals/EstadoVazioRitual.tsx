@@ -27,13 +27,13 @@ export function EstadoVazioRitual({ tipo, filtrado = false, elemento = null, aoL
   const id = useId();
   const mesaLimpa = !filtrado && tipo === 'pending';
   const titulo = filtrado
-    ? (elemento ? `Nenhum ritual de ${NOMES[elemento]}` : 'Nenhum ritual encontrado')
+    ? (elemento ? `Nenhum encargo de ${NOMES[elemento]}` : 'Nenhum encargo encontrado')
     : mesaLimpa ? 'A mesa está limpa' : 'Nada selado ainda hoje';
   const texto = filtrado
     ? 'Tente outro nome ou remova o filtro de elemento.'
     : mesaLimpa
       ? (aoCriar ? 'Escolha uma carta ou crie o seu ritual.' : 'Tudo em paz por aqui.')
-      : 'Cada ritual que você concluir fica selado aqui, com a luz do seu elemento.';
+      : 'Cada encargo que você concluir fica selado aqui, com a luz do seu elemento.';
   return <div className="rit-vazio" role="group" aria-labelledby={id} data-tipo={tipo} data-filtrado={filtrado ? '' : undefined}>
     {filtrado && <span className="rit-vazio-apagado" aria-hidden="true">
       <SeloElemental element={elemento ?? 'terra'} size="vazio" diametro={48} decorativo desabilitado />
@@ -43,11 +43,11 @@ export function EstadoVazioRitual({ tipo, filtrado = false, elemento = null, aoL
     </span>}
     <h3 id={id}>{titulo}</h3>
     <p>{texto}</p>
-    {mesaLimpa && aoCriar && <LequeDeCartas titulo="Sugestões de ritual" cartas={CARTAS} ativa={null} onEscolher={s => aoCriar(s)} />}
+    {mesaLimpa && aoCriar && <LequeDeCartas titulo="Sugestões de encargo" cartas={CARTAS} ativa={null} onEscolher={s => aoCriar(s)} />}
     {filtrado
       ? <button type="button" className="ds-elo" onClick={aoLimpar}>Limpar busca e filtros</button>
       : mesaLimpa && aoCriar
-        ? <button type="button" className="ds-botao rit-vazio-acao" data-tipo="secundario" onClick={() => aoCriar()}><ArcaneIcon name="criar" size={18} />Criar um ritual</button>
+        ? <button type="button" className="ds-botao rit-vazio-acao" data-tipo="secundario" onClick={() => aoCriar()}><ArcaneIcon name="criar" size={18} />Criar um encargo</button>
         : null}
   </div>;
 }

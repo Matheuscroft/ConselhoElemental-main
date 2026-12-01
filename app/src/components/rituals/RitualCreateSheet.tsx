@@ -53,11 +53,11 @@ export function RitualCreateSheet({ name, onNameChange, areas, areaId, onElement
   const cartas: Carta<(typeof SUGESTOES_DE_RITUAL)[number]>[] = SUGESTOES_DE_RITUAL.map((s) => ({ chave: s.texto, texto: s.texto, areaId: s.areaId, elemento: s.elemento, valor: s }));
   const passo1: ReactNode = (
     <>
-      <label className="cr-campo"><span className="sr-only">Nome do ritual</span>
+      <label className="cr-campo"><span className="sr-only">Nome do encargo</span>
         <input autoFocus required value={name} onChange={(e) => onNameChange(e.target.value)} placeholder="Ex.: Organizar a mesa" enterKeyHint="next" />
       </label>
       {nome ? <button type="button" className="ds-elo rc-so-nome" onClick={onSubmit}>Criar só com o nome</button> : null}
-      <LequeDeCartas titulo="Sugestões de ritual" cartas={cartas} ativa={cartas.find((c) => c.texto === nome)?.chave ?? null}
+      <LequeDeCartas titulo="Sugestões de encargo" cartas={cartas} ativa={cartas.find((c) => c.texto === nome)?.chave ?? null}
         onEscolher={(s) => { onNameChange(s.texto); escolher(s.elemento); }} />
       <p className="cr-apoio">Escolha uma carta: o elemento vem com ela.</p>
     </>
@@ -65,7 +65,7 @@ export function RitualCreateSheet({ name, onNameChange, areas, areaId, onElement
   const passo3: ReactNode = (
     <>
       <h4 className="cr-subtitulo">Quanto vale?</h4>
-      <CartoesDeValor rotulo="Esforço do ritual" variante="runas" valor={esforco} onChange={onEsforco} opcoes={ESFORCOS.map((e) => ({ valor: e.pontos, nome: e.nome, dica: e.dica }))} />
+      <CartoesDeValor rotulo="Esforço do encargo" variante="runas" valor={esforco} onChange={onEsforco} opcoes={ESFORCOS.map((e) => ({ valor: e.pontos, nome: e.nome, dica: e.dica }))} />
       <h4 className="cr-subtitulo">Quanto tempo leva?</h4>
       <ReguaDeTempo rotulo="Tempo previsto" leitura valor={minutos} onChange={onMinutos} nos={DURACOES.map((d) => (d === 0 ? { valor: d, rotulo: 'Sem', nome: rotuloDuracao(d) } : { valor: d, rotulo: rotuloDuracao(d) }))} />
     </>
@@ -77,9 +77,9 @@ export function RitualCreateSheet({ name, onNameChange, areas, areaId, onElement
       conteudo: passo1, rodape: nome ? undefined : 'Dê um nome para continuar',
     },
     {
-      id: 'elemento', rotulo: 'Elemento', pergunta: 'Qual elemento rege este ritual?', pronta: Boolean(nome), elemento: alvo,
+      id: 'elemento', rotulo: 'Elemento', pergunta: 'Qual elemento rege este encargo?', pronta: Boolean(nome), elemento: alvo,
       conteudo: (
-        <CycleCategoryPicker semConfirmar rotulo="Qual elemento rege este ritual?" areas={areas} elemento={alvo} areaId={areaId} onArea={(a) => { if (a) setEscolhido(a.elementId); onArea(a); }}
+        <CycleCategoryPicker semConfirmar rotulo="Qual elemento rege este encargo?" areas={areas} elemento={alvo} areaId={areaId} onArea={(a) => { if (a) setEscolhido(a.elementId); onArea(a); }}
           onAtivoChange={setEmVista} onElemento={escolher} />
       ),
       rodape: ({ ir }) => (
@@ -88,13 +88,13 @@ export function RitualCreateSheet({ name, onNameChange, areas, areaId, onElement
         </>
       ),
     },
-    { id: 'valor', rotulo: 'Valor', pergunta: 'Qual o valor deste ritual?', apoio: 'Esforço e tempo decidem o XP.', pronta: Boolean(nome), conteudo: passo3 },
+    { id: 'valor', rotulo: 'Valor', pergunta: 'Qual o valor deste encargo?', apoio: 'Esforço e tempo decidem o XP.', pronta: Boolean(nome), conteudo: passo3 },
   ];
 
   return (
     <FolhaDeCriacao tipo="ritual" madura etapas={etapas} elemento={escolhido}
-      cabeca={{ nome: nome || 'Seu novo ritual', meta: [ESFORCOS.find((e) => e.pontos === esforco)?.nome ?? 'Leve', minutos > 0 ? rotuloDuracao(minutos) : 'sem tempo', `+${esforco} pts`].join(' · ') }}
-      resumo={resumo} acaoFinal="Criar ritual"
+      cabeca={{ nome: nome || 'Seu novo encargo', meta: [ESFORCOS.find((e) => e.pontos === esforco)?.nome ?? 'Leve', minutos > 0 ? rotuloDuracao(minutos) : 'sem tempo', `+${esforco} pts`].join(' · ') }}
+      resumo={resumo} acaoFinal="Criar encargo"
       rotuloContinuar={(passo) => (passo === 1 ? (alvo ? `Continuar com ${ELEMENTS[alvo].name}` : 'Continuar sem elemento') : 'Continuar')}
       aoAvancar={(de) => { if (de === 1 && !escolhido && !limpou && emVista) escolher(emVista); }}
       onConcluir={onSubmit} onCancelar={onCancel} />

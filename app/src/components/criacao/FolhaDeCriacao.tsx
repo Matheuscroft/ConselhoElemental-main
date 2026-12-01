@@ -25,7 +25,7 @@ export interface Etapa {
 
 export type TipoDeCriacao = 'ciclo' | 'ritual' | 'jornada' | 'obra' | 'invocar';
 
-const KICKERS: Record<TipoDeCriacao, string> = { ciclo: 'Novo ciclo', ritual: 'Novo ritual', jornada: 'Nova jornada', obra: 'Nova grande obra', invocar: 'Invocar' };
+const KICKERS: Record<TipoDeCriacao, string> = { ciclo: 'Novo ciclo', ritual: 'Novo encargo', jornada: 'Nova jornada', obra: 'Nova grande obra', invocar: 'Invocar' };
 const ICONES: Record<TipoDeCriacao, ArcaneIconName> = { ciclo: 'ciclo', ritual: 'ritual', jornada: 'jornada', obra: 'obra', invocar: 'invocar' };
 
 export interface FolhaDeCriacaoProps {

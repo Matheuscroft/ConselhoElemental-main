@@ -69,9 +69,9 @@ function AstrolabioWorkspace() {
           {hasScores ? <>
             <RodaAstrolabio pontuacoes={elementScores} sol={sol} />
             <p className="ast-legenda"><span>Sol em <strong>{sol.name}</strong></span><span>{destaque ? <>Em destaque: <strong>{ELEMENTS[destaque.elementId].name}</strong></> : null}</span></p>
-          </> : <VazioAstrolabio className="astrolabe-empty ast-panorama-vazio" titulo="A roda acende com a primeira pontuação"><p>Conclua um ritual e os quatro elementos começam a ganhar luz aqui. Hoje o Sol está em {sol.name}.</p><Link to="/rituais" className="elemental-action elemental-action-secondary">Ver meus Rituais</Link></VazioAstrolabio>}
+          </> : <VazioAstrolabio className="astrolabe-empty ast-panorama-vazio" titulo="A roda acende com a primeira pontuação"><p>Conclua um encargo e os quatro elementos começam a ganhar luz aqui. Hoje o Sol está em {sol.name}.</p><Link to="/rituais" className="elemental-action elemental-action-secondary">Ver meus Encargos</Link></VazioAstrolabio>}
           <dl>
-            <div><dt><ArcaneIcon name="ritual" size={21} />Rituais</dt><dd><NumeroAstrolabio valor={tasks.length} /><small>{tasks.filter(t => t.isCompleted).length} concluídos</small></dd></div>
+            <div><dt><ArcaneIcon name="ritual" size={21} />Encargos</dt><dd><NumeroAstrolabio valor={tasks.length} /><small>{tasks.filter(t => t.isCompleted).length} concluídos</small></dd></div>
             <div><dt><ArcaneIcon name="conquista" size={21} />Pontuação</dt><dd><span className="ast-numero">{format(user.totalScore)}</span><small>pontos totais</small></dd></div>
             <div><dt><ArcaneIcon name="ciclo" size={21} />Ciclos</dt><dd><NumeroAstrolabio valor={habits.length} /><small>hábitos cadastrados</small></dd></div>
             <div><dt><ElementIcon element="fogo" size={21} />Constância</dt><dd><NumeroAstrolabio valor={user.streak} /><small>{user.streak === 1 ? 'dia de streak registrado' : 'dias de streak registrados'}</small></dd></div>
@@ -91,7 +91,7 @@ function AstrolabioWorkspace() {
           {series.recordedCount > 0 ? <>
             <ArcoRitmoAstrolabio key={`${timeRange}:${historyData[0].stamp}`} dias={historyData} />
             <RecordedDaysTable days={historyData} />
-          </> : <VazioAstrolabio className="astrolabe-empty" titulo="Seu ritmo ainda vai aparecer aqui"><p>Não há pontuações com data registrada neste período. Consulte outro intervalo ou acompanhe suas atividades.</p><Link to="/rituais" className="elemental-action elemental-action-secondary">Ver meus Rituais</Link></VazioAstrolabio>}
+          </> : <VazioAstrolabio className="astrolabe-empty" titulo="Seu ritmo ainda vai aparecer aqui"><p>Não há pontuações com data registrada neste período. Consulte outro intervalo ou acompanhe suas atividades.</p><Link to="/rituais" className="elemental-action elemental-action-secondary">Ver meus Encargos</Link></VazioAstrolabio>}
           <p className="astrolabe-note">O período filtra apenas esta evolução. O gráfico usa os registros disponíveis; não reconstrói pontuações antigas ausentes.</p>
         </section>
       </TabsContent>
@@ -107,9 +107,9 @@ function AstrolabioWorkspace() {
       <TabsContent value="elements"><section aria-labelledby="astrolabe-elements-title"><h2 id="astrolabe-elements-title">Conheça cada elemento</h2><p className="astrolabe-note">Abra um elemento para explorar o que ele representa e acessar suas áreas.</p><div className="astrolabe-elements">{elementScores.map(score => <ElementReading key={score.elementId} {...score} />)}</div></section></TabsContent>
     </Tabs>
 
-    <section className="astrolabe-completions" aria-labelledby="astrolabe-completions-title"><div><h2 id="astrolabe-completions-title">Rituais concluídos por elemento</h2><p>Contagem dos Rituais atualmente marcados como concluídos, sem filtro de período.</p></div>
+    <section className="astrolabe-completions" aria-labelledby="astrolabe-completions-title"><div><h2 id="astrolabe-completions-title">Encargos concluídos por elemento</h2><p>Contagem dos Encargos atualmente marcados como concluídos, sem filtro de período.</p></div>
       <ul>{taskByElement.map(entry => <li key={entry.elementId}><ElementIcon element={entry.elementId} size={22} /><span>{entry.element}</span><strong>{entry.count}</strong><span className="astrolabe-task-meter" aria-hidden="true"><span style={{ width: `${entry.count / maxTasks * 100}%`, backgroundColor: entry.color }} /></span></li>)}</ul>
-      <Link to="/rituais">Consultar Rituais<ArcaneIcon name="ritual" size={18} /></Link>
+      <Link to="/rituais">Consultar Encargos<ArcaneIcon name="ritual" size={18} /></Link>
     </section>
   </CenaAstrolabio>
   </>;

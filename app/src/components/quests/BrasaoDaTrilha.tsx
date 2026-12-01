@@ -29,7 +29,7 @@ export function BrasaoDaTrilha({ tipo, element, done, total }: { tipo: 'jornada'
     <div className="tr-brasao-texto">
       <span className="tr-brasao-kicker">{tipo === 'jornada' ? 'Jornada' : 'Grande Obra'} · {NOMES[element]}</span>
       <strong>{completa ? 'Trilha completa' : `Etapa ${atual} de ${total}`}</strong>
-      {completa && <span className="tr-brasao-nota">Todos os rituais concluídos</span>}
+      {completa && <span className="tr-brasao-nota">Todos os encargos concluídos</span>}
       {marcos > 0 && <span className="tr-brasao-losangos" aria-hidden="true">
         {Array.from({ length: marcos }, (_, n) => <i key={n} data-marco={n < feitos ? 'feito' : n === feitos && !completa ? 'atual' : 'resta'} style={{ '--n': n } as CSSProperties} />)}
       </span>}
