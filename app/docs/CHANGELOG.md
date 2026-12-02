@@ -2,7 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
-- 02/12/2026 · sincronização por registro, etapa 2: tabelas e funções do servidor escritas e testadas (migração ainda não aplicada).
+- 02/12/2026 · sincronização por registro, etapa 2: tabelas e funções do servidor (`per_record_sync`, aplicada no Supabase); o app ainda não as usa.
 - 02/12/2026 · `41e79f0` · sincronização por registro, etapa 1 ([ADR-005](04-ADRs/ADR-005-Sincronizacao-Por-Registro.md)): o progresso salvo vira linhas das tabelas do modelo e volta igual; ainda sem uso no app.
 - 02/12/2026 · `7645e24` · documentação organizada (item 18): mapa em `docs/README.md`, histórico em `docs/archive/`, processo de IA em `app/.agents/processo/`, instruções dos agentes reescritas e estrutura conferida a cada publicação.
 - 02/12/2026 · `3beb517` · passos e subciclos ganham fatias próprias no store.
