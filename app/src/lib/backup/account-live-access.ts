@@ -59,7 +59,7 @@ export async function prepareLiveAccountAccess(owned: ReturnType<typeof createAc
   if (result && (result.error || !result.data.session || result.data.session.user.id !== options.userId)) throw new Error('Valide o acesso novamente antes de continuar.');
   const control = createTabAccessControl({...options,tokens:result?.data.session ?? undefined});
   return {
-    client:owned.client,userId:options.userId,email:options.email,bindingRaw:options.bindingRaw,allProfilesConfirmed:true,
+    client:owned.client,userId:options.userId,email:options.email,bindingRaw:options.bindingRaw,
     activateResume:()=>control.activate(),forgetResume:()=>control.forget(),
     dispose:()=>{control.dispose();owned.dispose();},
     startRefresh:invalidate=>owned.startLiveRefresh(document,invalidate),

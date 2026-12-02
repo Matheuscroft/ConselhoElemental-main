@@ -9,8 +9,8 @@ import {fixture} from './load-progress.mjs';
 import {rpcSql,accountRows,draftTitles} from '../support/account-rpc.mjs';
 
 // The account live sync, one record at a time (ADR-005, stage 4), on the same SQL as the server.
-// Each test device is linked by the previous version (the single archive) and moves to rows on its first sync.
-const bundled=await build({stdin:{contents:`export * from './src/lib/backup/account-live-sync';export * from './src/lib/backup/account-binding';export * from './src/lib/backup/account-intent';export * from './src/lib/backup/account-transport';export * from './src/lib/backup/account-transfer';export * from './src/lib/backup/workspace-preview';export * from './src/lib/backup/progress-startup';export * from './src/lib/backup/progress-mode';export * from './src/lib/backup/account-sync-base';export * from './src/lib/backup/unite-account-progress';export * from './src/lib/backup/account-switch';export * from './src/lib/sync/record-sync';export * from './src/lib/sync/sync-transport';export { createProgressBackup } from './src/lib/backup/progress-backup';export { validateStoredProgress } from './src/lib/backup/stored-progress';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,metafile:true,alias:{'@':`${process.cwd()}/src`},logLevel:'silent'});
+// Each test device links to its account (`unite-account-progress.ts`) and sends its progress as rows on its first sync.
+const bundled=await build({stdin:{contents:`export * from './src/lib/backup/account-live-sync';export * from './src/lib/backup/account-binding';export * from './src/lib/backup/account-intent';export * from './src/lib/backup/account-transport';export * from './src/lib/backup/connect-account-progress';export * from './src/lib/backup/progress-startup';export * from './src/lib/backup/progress-mode';export * from './src/lib/backup/unite-account-progress';export * from './src/lib/backup/account-switch';export * from './src/lib/sync/record-sync';export * from './src/lib/sync/sync-transport';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,metafile:true,alias:{'@':`${process.cwd()}/src`},logLevel:'silent'});
 function realm(){const mod={exports:{}};new Function('require','module','exports','crypto',bundled.outputFiles[0].text)(createRequire(import.meta.url),mod,mod.exports,webcrypto);return mod.exports;}
 let db;before(async()=>{db=await createAccountDatabase();});after(async()=>{await db?.close();});
 async function setup(){
@@ -21,25 +21,24 @@ async function setup(){
  try{await hook('before',name,args);const result=await userQuery(db,identity,sql,params);await hook('after',name,args);return {data:result.rows[0].value,error:null};}catch(e){return {data:null,error:{message:e.message}};}})();}};
  const transport=()=>api.createAccountTransport(client,{expectedUserId:uid,currentUserId:()=>identity,isCurrent:()=>true});
  const ctx={origin,storage:()=>storage,locks:{request:async(_,__,fn)=>fn({})},otherTabsClosed:true,isCurrent:()=>true};
- // Linked by the previous version: the whole progress went to the single archive.
- const copy=await api.createWorkspaceSafetyCopy(storage,origin),sent=await api.beginAccountTransfer(ctx,{baseline:copy.baseline,previousCopy:copy.text,allProfilesConfirmed:true,userId:uid},transport());await api.finishAccountTransferLocally(ctx,{raw:sent.raw,localUseConfirmed:true,bindAccountConfirmed:true},transport());
+ // Linked to the (empty) account: nothing is written on it until the first sync.
+ await api.uniteAccountProgress(ctx,{userId:uid},transport(),api.createSyncTransport(client,uid));
  calls.length=0;writes.length=0;
- const options={origin,storage,isExclusive:()=>exclusive,schedule:()=>()=>{},session:{client,userId:uid,bindingRaw:storage.getItem(api.ACCOUNT_BINDING_KEY),allProfilesConfirmed:true,dispose(){disposed++;}}};
+ const options={origin,storage,isExclusive:()=>exclusive,schedule:()=>()=>{},session:{client,userId:uid,bindingRaw:storage.getItem(api.ACCOUNT_BINDING_KEY),dispose(){disposed++;}}};
  return {api,local,origin,uid,storage,calls,writes,options,ctx,transport,client,records:()=>api.createSyncTransport(client,uid),live:()=>api.createLiveAccountSync(options),hook(fn){hook=fn;},writeHook(fn){writeHook=fn;},identity(v){identity=v;},exclusive(v){exclusive=v;},get disposed(){return disposed;}};
 }
 const domain=f=>[f.storage.getItem(f.local.STORE_KEYS.core),f.storage.getItem(f.local.STORE_KEYS.fitness)];
 const pushes=f=>f.calls.filter(c=>c.name==='sync_push').length;
 const sentRows=f=>f.calls.filter(c=>c.name==='sync_push').reduce((n,c)=>n+c.args.p_changes.length,0);
-const archiveCommits=f=>f.calls.filter(c=>c.name==='progress_account_commit').length;
 const rows=f=>accountRows(db,f.uid);
-/** The first sync of a device linked by the previous version: everything goes up once, as rows. */
+/** The first sync of a newly linked device: everything goes up once, as rows. */
 async function cutover(f){const live=f.live();await live.flush();assert.equal(live.getSnapshot().status,'saved');live.stop();f.calls.length=0;f.writes.length=0;}
 
-test('absent lease or consent refuse construction; the first sync sends everything once as rows, the next sends nothing',async()=>{
- const f=await setup();f.exclusive(false);assert.throws(f.live,/exclusiva/);f.exclusive(true);assert.throws(()=>f.api.createLiveAccountSync({...f.options,session:{...f.options.session,allProfilesConfirmed:false}}),/Confirme/);
+test('an absent lease refuses construction; the first sync sends everything once as rows, the next sends nothing',async()=>{
+ const f=await setup();f.exclusive(false);assert.throws(f.live,/exclusiva/);f.exclusive(true);
  const before=domain(f),live=f.live();await live.flush();assert.equal(live.getSnapshot().status,'saved');
  assert.equal(pushes(f),1);assert.deepEqual(draftTitles(await rows(f)),['Arquivo original']);assert.ok((await rows(f)).some(r=>r.table==='profile'));
- assert.deepEqual(domain(f),before,'the progress here is not rewritten');assert.equal(archiveCommits(f),0,'the single archive is no longer written');
+ assert.deepEqual(domain(f),before,'the progress here is not rewritten');
  await live.flush();assert.equal(pushes(f),1,'nothing new to send');live.stop();live.stop();assert.equal(f.disposed,1);
 });
 
@@ -91,7 +90,7 @@ test('the same flush is shared while it runs',async()=>{
  const f=await setup(),live=f.live();const first=live.flush();assert.equal(live.flush(),first);await first;assert.equal(pushes(f),1);live.stop();
 });
 
-test('a send of the single archive left halfway by the previous version is dropped; its edits go as rows',async()=>{
+test('a send of the former single archive left halfway is dropped; its edits go as rows',async()=>{
  const f=await setup();f.local.core.getState().addDraft('Edição do envio antigo','');f.storage.setItem(f.api.ACCOUNT_INTENT_KEY,'pending');
  const live=f.live();await live.flush();assert.equal(live.getSnapshot().status,'saved');assert.equal(f.storage.getItem(f.api.ACCOUNT_INTENT_KEY),null);
  assert.deepEqual(draftTitles(await rows(f)),['Arquivo original','Edição do envio antigo']);live.stop();
@@ -250,25 +249,6 @@ test('the same cycle completed today on both devices, each offline, ends with on
  pc.stop();mobile.stop();
 });
 
-test('the cutover: what another device saved in the single archive since this one last synced comes along in the first upload',async()=>{
- const f=await setup();
- // The copy of the archive both last agreed on, as the previous version kept it after each sync.
- {const online=await f.transport().readProgress(f.uid);await f.api.saveSyncBase(f.storage,online.archive,await f.api.accountDigest(online.archive));}
- // Another device, still on the previous version, saved a new draft and removed nothing.
- const other=fixture([...f.local.memory]);other.core.getState().addDraft('Salvo pelo outro aparelho','');
- const binding=await f.api.inspectAccountBinding(f.storage.getItem(f.api.ACCOUNT_BINDING_KEY),f.origin);
- const t=f.transport(),archive=await f.api.createProgressBackup(f.api.validateStoredProgress({core:other.memory.get(f.local.STORE_KEYS.core),fitness:other.memory.get(f.local.STORE_KEYS.fitness)},f.origin));
- await t.commit(await t.prepare({archive,expectedRevision:binding.revision,allProfilesConfirmed:true}));
- // This device removed the original draft meanwhile.
- const gone=f.local.core.getState().drafts.find(d=>d.title==='Arquivo original');f.local.core.getState().deleteDraft(gone.id);
- const live=f.api.createLiveAccountSync({...f.options,apply:async()=>{await f.local.core.persist.rehydrate();await f.local.fitness.persist.rehydrate();}});
- await live.flush();assert.equal(live.getSnapshot().status,'saved');
- assert.deepEqual(titles(f.local),['Salvo pelo outro aparelho'],'merged against the copy both last agreed on: the removal holds, the other draft arrives');
- assert.deepEqual(draftTitles(await rows(f)),['Salvo pelo outro aparelho']);
- // Once the account holds rows, the archive is not read again.
- f.calls.length=0;await live.flush();assert.equal(f.calls.filter(c=>c.name==='progress_account_read').length,0);live.stop();
-});
-
 test('first sign-in of a device with its own progress unites it with the account, and the other device receives it',async()=>{
  const f=await setup();await cutover(f);
  const phone=fixture();phone.core.getState().addDraft('Feito no celular','');grantXp(phone.core, 3, 'fogo');
@@ -306,7 +286,7 @@ test('an empty device on an account with nothing anywhere starts a new journey a
  const ctx={origin:'http://fixture.test',storage:()=>storage,locks:{request:async(_,__,fn)=>fn({})},isCurrent:()=>true};
  const {bindingRaw}=await api.uniteAccountProgress(ctx,{userId:uid,keepLocal:false},api.createAccountTransport(client,{expectedUserId:uid,currentUserId:()=>uid,isCurrent:()=>true}),api.createSyncTransport(client,uid));
  assert.ok(storage.getItem('conselho-elemental-storage'));
- const live=api.createLiveAccountSync({origin:ctx.origin,storage,isExclusive:()=>true,schedule:()=>()=>{},session:{client,userId:uid,bindingRaw,allProfilesConfirmed:true,dispose(){}}});
+ const live=api.createLiveAccountSync({origin:ctx.origin,storage,isExclusive:()=>true,schedule:()=>()=>{},session:{client,userId:uid,bindingRaw,dispose(){}}});
  await live.flush();assert.equal(live.getSnapshot().status,'saved');assert.ok((await accountRows(db,uid)).some(r=>r.table==='profile'));live.stop();
 });
 
@@ -327,7 +307,7 @@ test('another account may take over a device only when the previous one already 
  // A harmless rewrite of the same data (other bytes, same content) does not block.
  const core=JSON.parse(f.storage.getItem(f.local.STORE_KEYS.core));f.storage.setItem(f.local.STORE_KEYS.core,JSON.stringify(core,null,1));
  await f.api.releaseDeviceFromPreviousAccount(f.storage,f.origin);
- for(const key of [f.api.ACCOUNT_BINDING_KEY,f.api.ACCOUNT_SYNC_BASE_KEY,f.local.STORE_KEYS.core,f.local.STORE_KEYS.fitness])assert.equal(f.storage.getItem(key),null,key);
+ for(const key of [f.api.ACCOUNT_BINDING_KEY,'conselho-elemental-account-sync-base-v1',f.local.STORE_KEYS.core,f.local.STORE_KEYS.fitness])assert.equal(f.storage.getItem(key),null,key);
  assert.equal(f.storage.getItem(settings),'kept');
  // The previous account still has its progress online, untouched.
  assert.deepEqual(draftTitles(await rows(f)),['Arquivo original']);
@@ -343,24 +323,18 @@ test('an unsaved edit or a send left halfway keeps the device with the previous 
  assert.ok(f.storage.getItem(f.api.ACCOUNT_BINDING_KEY));
 });
 
-// Item 6: the copy of the single archive both sides last agreed on (still read by the cutover) lives in IndexedDB.
-function fakeBox({failSet=false,failGet=false}={}){let value=null;const calls=[];return {calls,get value(){return value;},box:{get:async()=>{calls.push('get');if(failGet)throw Error('idb get');return value;},set:async v=>{calls.push('set');if(failSet)throw Error('quota');value=v;},clear:async()=>{calls.push('clear');value=null;}}};}
-test('the agreed archive copy goes to IndexedDB, frees localStorage, and an older localStorage copy is still read once',async()=>{
- const f=await setup();const online=await f.transport().readProgress(f.uid);const sha=await f.api.accountDigest(online.archive);
- f.api.useSyncBaseBox(null);await f.api.saveSyncBase(f.storage,online.archive,sha);assert.ok(f.storage.getItem(f.api.ACCOUNT_SYNC_BASE_KEY));
- const idb=fakeBox();f.api.useSyncBaseBox(idb.box);
- assert.equal(await f.api.hasSyncBase(f.storage,sha),true,'the older copy is found');
- assert.ok(await f.api.loadSyncBase(f.storage,sha));
- await f.api.saveSyncBase(f.storage,online.archive,sha);
- assert.ok(idb.value,'now in IndexedDB');assert.equal(f.storage.getItem(f.api.ACCOUNT_SYNC_BASE_KEY),null,'and gone from localStorage');
- const base=await f.api.loadSyncBase(f.storage,sha);assert.ok(base);assert.equal(await f.api.hasSyncBase(f.storage,'0'.repeat(64)),false);
- await f.api.clearSyncBase(f.storage);assert.equal(idb.value,null);assert.equal(await f.api.loadSyncBase(f.storage,sha),null);
- f.api.useSyncBaseBox(undefined);
+test('a linked device opens only with its own account, after the server confirms who is signed in',async()=>{
+ const f=await setup();const ctx={...f.ctx};
+ const opened=await f.api.connectCurrentAccountProgress(ctx,{userId:f.uid,confirmed:true},f.transport());assert.equal(opened.bindingRaw,f.storage.getItem(f.api.ACCOUNT_BINDING_KEY));
+ await assert.rejects(f.api.connectCurrentAccountProgress(ctx,{userId:randomUUID(),confirmed:true},f.transport()),/vinculada/);
+ f.identity(randomUUID());await assert.rejects(f.transport().verifyIdentity(),/mudou|não corresponde/);
+ await assert.rejects(f.api.connectCurrentAccountProgress({...ctx,otherTabsClosed:false},{userId:f.uid,confirmed:true},f.transport()),/feche outras abas/);
+ const offline=f.api.createAccountTransport({auth:{getUser:async()=>{throw new TypeError('fetch failed');}},rpc(){}},{expectedUserId:f.uid,currentUserId:()=>f.uid,isCurrent:()=>true});
+ await assert.rejects(offline.verifyIdentity(),e=>f.api.isTransientAccountError(e));
 });
-test('when IndexedDB refuses, the agreed archive copy falls back to localStorage; when it cannot be read, localStorage is tried',async()=>{
- const f=await setup();const online=await f.transport().readProgress(f.uid);const sha=await f.api.accountDigest(online.archive);
- f.api.useSyncBaseBox(fakeBox({failSet:true}).box);await f.api.saveSyncBase(f.storage,online.archive,sha);
- assert.ok(f.storage.getItem(f.api.ACCOUNT_SYNC_BASE_KEY),'kept in localStorage');
- f.api.useSyncBaseBox(fakeBox({failGet:true}).box);assert.ok(await f.api.loadSyncBase(f.storage,sha),'read from localStorage');
- f.api.useSyncBaseBox(undefined);
+
+test('the single archive is gone from the app: nothing calls its functions',async()=>{
+ const f=await setup();await cutover(f);const live=f.live();f.local.core.getState().addDraft('Depois da limpeza','');await live.flush();
+ assert.deepEqual(f.calls.filter(c=>c.name.startsWith('progress_account_')),[]);
+ assert.ok(!Object.keys(bundled.metafile.inputs).some(path=>/account-transfer|account-sync-base/.test(path)));live.stop();
 });

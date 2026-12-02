@@ -7,25 +7,25 @@ import ts from 'typescript';
 
 const migration = readFileSync('supabase/migrations/20261130180000_account_delete_self.sql', 'utf8').replace(/\r\n/g, '\n');
 const PHRASE = 'EXCLUIR MINHA CONTA';
-const sha = 'a'.repeat(64);
 let db;
 before(async () => { db = await createAccountDatabase(); });
 after(async () => { await db?.close(); });
 
-/** A person with everything the account can hold: the synced archive and its receipts. */
+/** A person with progress in the account: their character and a draft, as rows (ADR-005). */
 async function person() {
   const id = randomUUID();
   await db.query('insert into auth.users(id) values($1)', [id]);
-  await db.query('insert into progress_private.account_state(user_id,revision,archive,archive_sha256) values($1,$2,$3,$4)', [id, randomUUID(), '{}', sha]);
-  await db.query('insert into progress_private.account_receipts(user_id,operation_id,expected_revision,committed_revision,archive_sha256) values($1,$2,$3,$4,$5)', [id, randomUUID(), 'empty', randomUUID(), sha]);
+  const changes = [{ table: 'profile', id: 'profile', baseRev: null, kind: null, parentId: null, position: 0, data: { user: {}, onboarding: {} } },
+    { table: 'drafts', id: 'd1', baseRev: null, kind: null, parentId: null, position: 0, data: { id: 'd1', title: 'Ideia' } }];
+  await userQuery(db, id, 'select public.sync_push($1,$2,$3::jsonb)', [id, randomUUID(), JSON.stringify(changes)]);
   return id;
 }
 async function rows(id) {
   const count = async (sql) => Number((await db.query(sql, [id])).rows[0].n);
   return {
     user: await count('select count(*) n from auth.users where id=$1'),
-    state: await count('select count(*) n from progress_private.account_state where user_id=$1'),
-    receipts: await count('select count(*) n from progress_private.account_receipts where user_id=$1'),
+    rows: await count('select (select count(*) from progress_sync.profile where user_id=$1) + (select count(*) from progress_sync.drafts where user_id=$1) as n'),
+    revisions: await count('select count(*) n from progress_sync.accounts where user_id=$1'),
   };
 }
 const call = (as, expected, phrase = PHRASE, role) => userQuery(db, as, 'select public.account_delete_self($1,$2) as value', [expected, phrase], role);
@@ -34,8 +34,8 @@ test('the signed-in person deletes their own login and everything stored for it,
   const me = await person(), other = await person();
   const result = await call(me, me);
   assert.deepEqual(result.rows[0].value, { deleted: true });
-  assert.deepEqual(await rows(me), { user: 0, state: 0, receipts: 0 });
-  assert.deepEqual(await rows(other), { user: 1, state: 1, receipts: 1 });
+  assert.deepEqual(await rows(me), { user: 0, rows: 0, revisions: 0 });
+  assert.deepEqual(await rows(other), { user: 1, rows: 2, revisions: 1 });
 });
 
 test('another id, a missing confirmation or no session deletes nothing', async () => {
@@ -44,8 +44,8 @@ test('another id, a missing confirmation or no session deletes nothing', async (
   await assert.rejects(call(me, me, 'excluir'), /account_delete_not_confirmed/);
   await assert.rejects(call(me, me, null), /account_delete_not_confirmed/);
   await assert.rejects(userQuery(db, null, 'select public.account_delete_self($1,$2) as value', [me, PHRASE], 'anon'), /permission denied|account_delete_unauthenticated/);
-  assert.deepEqual(await rows(me), { user: 1, state: 1, receipts: 1 });
-  assert.deepEqual(await rows(other), { user: 1, state: 1, receipts: 1 });
+  assert.deepEqual(await rows(me), { user: 1, rows: 2, revisions: 1 });
+  assert.deepEqual(await rows(other), { user: 1, rows: 2, revisions: 1 });
 });
 
 test('only signed-in people may call it, and installing twice is refused', async () => {

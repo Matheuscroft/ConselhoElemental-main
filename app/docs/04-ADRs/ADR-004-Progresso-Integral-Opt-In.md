@@ -1,10 +1,12 @@
 ---
 title: "ADR-004: persistência integral opt-in da conta pessoal"
 date: "2026-10-29"
-status: "Migração hospedada instalada; escrita e aceite integral de conta pendentes"
+status: "Substituído pelo ADR-005 em 02/12/2026: o arquivo único e suas funções saíram do servidor (etapa 5)"
 ---
 
 # Persistência integral opt-in da conta pessoal
+
+> **Substituído** pelo [ADR-005](ADR-005-Sincronizacao-Por-Registro.md): desde 02/12/2026 o progresso fica um registro por linha, e o arquivo único descrito aqui saiu do servidor. Mantido como histórico da decisão.
 
 Fábio autorizou explicitamente que Astro Boy implemente a integração de conta sem esperar Matheus, mantendo cálculos e recursos existentes. Esta autorização permite o lote de código backend; não autoriza deploy, aplicação remota de migração, leitura de secrets, mesclagem destrutiva ou alteração de fórmulas. Os papéis e a revisão posterior de Matheus continuam preservados.
 

@@ -1,6 +1,6 @@
 import { createProgressBackup, inspectProgressBackup, type BackupSummary, type ProgressSnapshot } from './progress-backup';
-import { progressFingerprint, compareProgressBackup, type RestoreComparison } from './restore-comparison';
 import { auditCriticalProgress } from './critical-progress';
+import { progressFingerprint } from './restore-comparison';
 
 export interface LocalAssociationContext {
   origin: string;
@@ -53,81 +53,4 @@ export async function prepareLocalAssociationReview(input: LocalAssociationConte
   });
   boundReviews.set(review, { ...baseline, archive, fields: { core: Object.keys(backup.stores.core.state), fitness: Object.keys(backup.stores.fitness.state) } });
   return review;
-}
-
-/** Contract for a FUTURE trusted, read-only backend adapter. No adapter/SDK is
- * installed here. Identity validation and RLS remain server responsibilities.
- * These methods receive no local archive, activities, balance or credentials.
- */
-export type AssociationReadResponse = {
-  complete: true;
-  userId: string;
-  revision: string;
-  coverage: { core: readonly string[]; fitness: readonly string[] };
-} & ({ kind: 'empty'; archive: null } | { kind: 'snapshot'; archive: string });
-export interface AssociationReader {
-  verifyIdentity: (signal?: AbortSignal) => Promise<{ userId: string }>;
-  readProgress: (userId: string, signal?: AbortSignal) => Promise<unknown>;
-}
-export interface RemoteAssociationContext extends LocalAssociationContext {
-  expectedUserId: string;
-  currentUserId: () => string | null;
-}
-export interface RemoteAssociationReview {
-  readonly userId: string;
-  readonly revision: string;
-  readonly remoteSummary: BackupSummary | null;
-  readonly comparison: RestoreComparison | null;
-  readonly associationAllowed: false;
-}
-function object(value: unknown): value is Record<string, unknown> { return !!value && typeof value === 'object' && !Array.isArray(value); }
-/** Compare only. Even complete results NEVER authorize upload, merge or removing
- * local isolation. A commit/reconciliation protocol is a separate backend stage.
- */
-export async function prepareRemoteAssociationReview(local: LocalAssociationReview, input: RemoteAssociationContext, inputReader: AssociationReader): Promise<RemoteAssociationReview> {
-  const context = { ...input }, reader = { ...inputReader }, bound = boundReviews.get(local);
-  if (!bound) throw new Error('Prepare uma nova conferência local antes de consultar a conta.');
-  const check = () => {
-    current(context, bound);
-    if (!context.expectedUserId || context.currentUserId() !== context.expectedUserId) throw new Error('A conta de acesso mudou. Refaça a conferência.');
-  };
-  check();
-  let identity: { userId: string };
-  try { identity = await reader.verifyIdentity(context.signal); }
-  catch { check(); throw new Error('Não foi possível confirmar a conta. Seu progresso continua local.'); }
-  check();
-  if (!identity || identity.userId !== context.expectedUserId) throw new Error('A identidade da conta não corresponde à conferência.');
-  let response: unknown;
-  try { response = await reader.readProgress(identity.userId, context.signal); }
-  catch { check(); throw new Error('Não foi possível ler todo o progresso online. Uma falha não significa conta vazia.'); }
-  check();
-  if (!object(response) || response.complete !== true || response.userId !== context.expectedUserId
-    || typeof response.revision !== 'string' || !response.revision.trim() || response.revision.length > 512
-    || !object(response.coverage)) throw new Error('A leitura online está incompleta ou incompatível. A associação continua indisponível.');
-  for (const part of ['core', 'fitness'] as const) {
-    const keys = response.coverage[part];
-    if (!Array.isArray(keys) || keys.some(key => typeof key !== 'string') || new Set(keys).size !== keys.length
-      || keys.length !== bound.fields[part].length || bound.fields[part].some(key => !keys.includes(key))) {
-      throw new Error('A leitura online ainda não cobre todo o progresso local, incluindo personagem e Treinos.');
-    }
-  }
-  const { kind, archive, revision } = response;
-  let remoteSummary: BackupSummary | null = null, comparison: RestoreComparison | null = null;
-  if (kind === 'snapshot' && typeof archive === 'string') {
-    const { backup, summary } = await inspectProgressBackup(archive);
-    check();
-    const audit = auditCriticalProgress(backup);
-    if (audit.issues.length || audit.truncated) throw new Error('O progresso online precisa de revisão antes da associação.');
-    const { backup: localBackup } = await inspectProgressBackup(bound.archive);
-    // Comparison accepts a snapshot, not its signed archive envelope.
-    const localSnapshot: ProgressSnapshot = {
-      format: localBackup.format, schemaVersion: localBackup.schemaVersion,
-      appVersion: localBackup.appVersion, createdAt: localBackup.createdAt,
-      source: localBackup.source, stores: localBackup.stores,
-    };
-    comparison = await compareProgressBackup(archive, localSnapshot);
-    check(); remoteSummary = summary;
-  } else if (kind !== 'empty' || archive !== null) throw new Error('A conta online não foi confirmada como vazia.');
-  check();
-  return Object.freeze({ userId: context.expectedUserId, revision, remoteSummary, comparison, associationAllowed: false });
 }

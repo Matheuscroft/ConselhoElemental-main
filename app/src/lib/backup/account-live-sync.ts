@@ -1,13 +1,9 @@
 import { ACCOUNT_RESOLUTION_KEY } from './account-resolution-key';
 import { ACCOUNT_BINDING_KEY, inspectAccountBinding } from './account-binding';
 import { ACCOUNT_INTENT_KEY } from './account-intent';
-import { createAccountTransport, isTransientAccountError, type AccountRpcClient } from './account-transport';
-import { inspectProgressBackup, STORE_KEYS, type ProgressSnapshot } from './progress-backup';
-import { validateStoredProgress } from './stored-progress';
-import { auditCriticalProgress } from './critical-progress';
+import { isTransientAccountError, type AccountRpcClient } from './account-transport';
+import { STORE_KEYS } from './progress-backup';
 import { RESTORE_JOURNAL_KEY, type RestoreStorage } from './restore-journal';
-import { mergeProgressSnapshots } from './account-merge';
-import { loadSyncBase } from './account-sync-base';
 import { deleteAccountOnServer } from './account-delete';
 import { changeAccountPassword, type PasswordClient } from './account-password';
 import { createRecordSync, type BaseStore, type SyncTransport } from '@/lib/sync/record-sync';
@@ -21,7 +17,6 @@ export interface LiveAccountSession {
   userId: string;
   email?: string;
   bindingRaw: string;
-  allProfilesConfirmed: true;
   startRefresh?: (onFailure: () => void) => () => void;
   watchIdentity?: (invalidate: () => void) => () => void;
   activateResume?: () => void;
@@ -61,7 +56,6 @@ interface Options {
 const RETRY_STEPS_MS = [5_000, 15_000, 30_000, 60_000, 120_000, 300_000];
 class SyncBlocked extends Error { constructor(message: string) { super(message); this.name = 'SyncBlocked'; } }
 const blocked = (message: string): never => { throw new SyncBlocked(message); };
-const transient = (message: string): never => { const error = new Error(message); error.name = 'AccountTransientError'; throw error; };
 
 /**
  * One in-memory coordinator per document, under the exclusive progress lease.
@@ -71,10 +65,8 @@ const transient = (message: string): never => { const error = new Error(message)
  * device (`src/lib/sync/record-sync.ts`). This file keeps what surrounds it: the session, the
  * checks that this document still owns the progress and the link, the status line, the retries.
  *
- * The cutover (stage 4): a device's first sync by records, while the account holds no rows yet,
- * first brings in what other devices saved in the old single archive since this device last
- * agreed with it, so the first upload carries everything. A send of the old archive left halfway
- * is dropped: its edits are still in this device's progress, and the rows carry them now.
+ * A send of the former single archive left halfway on this device is dropped: its edits are still
+ * in this device's progress, and the rows carry them.
  *
  * Network failures retry with backoff; no connection waits for `online`. Only an identity
  * mismatch or data that cannot be read exactly stop the sync (`blocked`).
@@ -82,7 +74,7 @@ const transient = (message: string): never => { const error = new Error(message)
 export function createLiveAccountSync(options: Options) {
   const { origin, storage, isExclusive } = options;
   let session: LiveAccountSession | null = options.session ? { ...options.session } : null;
-  if ((session && session.allProfilesConfirmed !== true) || !isExclusive()) throw new Error('Confirme a sessão exclusiva e o envio do progresso deste aparelho.');
+  if (!isExclusive()) throw new Error('Confirme a sessão exclusiva deste aparelho.');
   if (!session && (!options.identity || !options.connect)) throw new Error('Confirme a sessão exclusiva e o envio do progresso deste aparelho.');
   const userId = session?.userId ?? options.identity!.userId;
   let active = true, generation = 0;
@@ -104,9 +96,6 @@ export function createLiveAccountSync(options: Options) {
     if (storage.getItem(key) !== value) throw new SyncBlocked('O navegador não confirmou a gravação. Preserve a tentativa e a cópia local.');
   };
   const readPair = () => ({ core: storage.getItem(STORE_KEYS.core), fitness: storage.getItem(STORE_KEYS.fitness) });
-  const samePair = (pair: ReturnType<typeof readPair>) => { const now = readPair(); return now.core === pair.core && now.fitness === pair.fitness; };
-  const envelope = (archive: ProgressSnapshot['stores']['core']) => JSON.stringify({ state: archive.state, version: archive.version });
-  const audited = (snapshot: ProgressSnapshot) => { const audit = auditCriticalProgress(snapshot); return !audit.issues.length && !audit.truncated; };
 
   function stop() {
     if (!active) return;
@@ -147,43 +136,11 @@ export function createLiveAccountSync(options: Options) {
       const transient = new Error('Sem conexão com a conta. Suas edições continuam neste aparelho.'); transient.name = 'AccountTransientError'; throw transient;
     }
     if (!active || token !== generation) { next.dispose(); throw new SyncBlocked('A sessão mudou durante a conexão.'); }
-    if (next.userId !== userId || next.allProfilesConfirmed !== true) { next.dispose(); blocked('A conta conectada não corresponde ao progresso deste aparelho.'); }
+    if (next.userId !== userId) { next.dispose(); blocked('A conta conectada não corresponde ao progresso deste aparelho.'); }
     session = { ...next, bindingRaw };
     view = Object.freeze({ ...view, email: next.email ?? view.email });
     options.onSession?.(session);
     return session;
-  }
-
-  /**
-   * The cutover: while the account holds no rows, what other devices saved in the old single archive
-   * since this device last agreed with it is merged here (against that agreed copy) before the first upload.
-   */
-  async function foldArchive(token: number, live: LiveAccountSession, records: SyncTransport) {
-    if ((await records.pull(0, 1)).rows.length) return; // another device already moved the account to rows
-    check(token);
-    const binding = await inspectAccountBinding(bindingRaw, origin);
-    const transport = createAccountTransport(live.client, { expectedUserId: userId, currentUserId: () => active ? userId : null, isCurrent: () => current(token) });
-    let remote: { kind?: unknown; archive?: unknown; revision?: unknown } | null;
-    try { remote = await transport.readProgress(userId) as typeof remote; }
-    catch (error) { if (isTransientAccountError(error) || error instanceof TypeError) throw error; return; }
-    check(token);
-    if (!remote || remote.kind !== 'snapshot' || typeof remote.archive !== 'string' || remote.revision === binding.revision) return;
-    let online: ProgressSnapshot;
-    try { online = (await inspectProgressBackup(remote.archive)).backup; } catch { return; }
-    const pair = readPair(), local = validateStoredProgress(pair, origin);
-    if (!audited(online) || !local) return;
-    const agreed = await loadSyncBase(storage, binding.archiveSha256);
-    let target = mergeProgressSnapshots(agreed, local, online).snapshot;
-    // A removal on one side can leave a link the other side still uses; the union keeps both.
-    if (!audited(target) && agreed) target = mergeProgressSnapshots(null, local, online).snapshot;
-    if (!audited(target)) return;
-    check(token);
-    if (!samePair(pair)) transient('O progresso mudou durante a conferência; tentando de novo em instantes.');
-    set('checking', 'Trazendo as alterações feitas em outro aparelho…');
-    const next = { core: envelope(target.stores.core), fitness: envelope(target.stores.fitness) };
-    write(STORE_KEYS.core, next.core); write(STORE_KEYS.fitness, next.fitness);
-    await options.apply?.(next);
-    check(token);
   }
 
   function retry() {
@@ -204,11 +161,10 @@ export function createLiveAccountSync(options: Options) {
       if (storage.getItem(ACCOUNT_INTENT_KEY) !== null) write(ACCOUNT_INTENT_KEY, null);
       const records = (options.records?.transport ?? createSyncTransport)(live.client, userId);
       const base = (options.records?.base ?? recordBaseStore)(userId);
-      if (await base.load() === null) await foldArchive(token, live, records);
-      check(token);
       const engine = createRecordSync({
         transport: records, base,
         readSaved: () => { check(token); return readSavedStates(readPair(), origin); },
+        normalize: states => readSavedStates(pairOfStates(states), origin) ?? states,
         writeSaved: async states => {
           check(token);
           set('checking', 'Trazendo as alterações feitas em outro aparelho…');

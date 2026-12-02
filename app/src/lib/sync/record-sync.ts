@@ -61,6 +61,12 @@ export interface RecordSyncOptions {
   pageSize?: number;
   /** Told when this device starts sending its changes (for the status line). */
   onSend?: () => void;
+  /**
+   * The progress as this device would read it back after saving it: the app keeps some lists in its
+   * own order (a ciclo's completions follow the ciclos), so a merge is put in that order before it is
+   * sent, and the other device does not receive a reordering one round later.
+   */
+  normalize?: (states: SavedStates) => SavedStates;
 }
 export interface SyncReport { rounds: number; pulled: number; pushed: number; merged: number; dropped: number }
 
@@ -98,6 +104,7 @@ export function createRecordSync(options: RecordSyncOptions) {
   const { transport, base: store } = options;
   const pageSize = options.pageSize ?? 1000;
   const newOperationId = options.newOperationId ?? (() => crypto.randomUUID());
+  const normalize = options.normalize ?? ((states: SavedStates) => states);
   let job: Promise<SyncReport> | null = null;
 
   async function pullAll(cursor: number): Promise<{ rows: Map<string, RemoteRow>; next: number }> {
@@ -144,7 +151,7 @@ export function createRecordSync(options: RecordSyncOptions) {
     base.cursor = next;
 
     // 3. Into this device, unless it changed while the round ran (then the round starts over, nothing kept).
-    const merged = fromRecords([...target.values()]);
+    const merged = normalize(fromRecords([...target.values()]));
     // The progress holds its lists in order; as rows again, the positions are that order (a merge
     // that placed two new items side by side renumbers the ones after them, sent in this same round).
     target.clear();

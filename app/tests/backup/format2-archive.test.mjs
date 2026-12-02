@@ -1,11 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { createAccountDatabase } from './load-account-db.mjs';
 import { fixture } from './load-progress.mjs';
 
 // Format 2 of the saved archive (items 11c + 12d; Matheus, 01/12/2026).
-const validate = (db, raw) => db.query('select progress_private.validate_archive($1) as value', [raw]);
 const origin = 'http://fixture.test';
 function withProgress() {
   const f = fixture(), s = () => f.core.getState();
@@ -43,22 +40,6 @@ test('a changed format 2 copy is refused by its checksum', async () => {
   const f = withProgress(), text = await f.createProgressBackup(f.captureProgress(origin));
   const changed = JSON.parse(text); changed.stores.core.state.events.pop();
   await assert.rejects(f.inspectProgressBackup(JSON.stringify(changed)), /mudou desde a exportação/);
-});
-
-test('the account server accepts only format 2', async () => {
-  const db = await createAccountDatabase();
-  try {
-    const f = withProgress(), snapshot = f.captureProgress(origin);
-    const v2 = await f.createProgressBackup(snapshot);
-    assert.match((await validate(db, v2)).rows[0].value, /^[a-f0-9]{64}$/);
-    // A memory-shaped archive (the old format 1), even with a valid checksum, is refused.
-    const v1 = JSON.stringify({ ...snapshot, checksum: { algorithm: 'SHA-256', value: createHash('sha256').update(JSON.stringify(snapshot)).digest('hex') } });
-    await assert.rejects(validate(db, v1), /progress_invalid_archive/);
-    const mixed = JSON.parse(v1); mixed.schemaVersion = 2;
-    await assert.rejects(validate(db, JSON.stringify(mixed)), /progress_invalid_archive/);
-    const future = JSON.parse(v2); future.schemaVersion = 3;
-    await assert.rejects(validate(db, JSON.stringify(future)), /progress_invalid_archive/);
-  } finally { await db.close(); }
 });
 
 test('account saves are compact; only the exported copy is indented for a person to read (item 10)', async () => {

@@ -1,60 +1,26 @@
 import { ACCOUNT_BINDING_KEY, inspectAccountBinding } from './account-binding';
-import { ACCOUNT_INTENT_KEY } from './account-intent';
 import { ACCOUNT_RESOLUTION_KEY } from './account-resolution-key';
-import { beginAccountTransfer, finishAccountTransferLocally, reviewAccountTransfer } from './account-transfer';
-import { createWorkspaceSafetyCopy, readWorkspaceBaseline } from './workspace-preview';
 import type { createAccountTransport } from './account-transport';
+import type { RestoreStorage } from './restore-journal';
 
-type Context = Parameters<typeof beginAccountTransfer>[0];
+interface Context { origin: string; storage: () => RestoreStorage; isCurrent: () => boolean; otherTabsClosed: boolean }
 type Transport = ReturnType<typeof createAccountTransport>;
-function permitted(context: Context, confirmed: boolean) {
-  if (confirmed !== true || !context.isCurrent() || !context.otherTabsClosed) {
-    throw new Error('Confirme a conexão da sua jornada e feche outras abas do app.');
-  }
-}
-function completed(context: Context) {
-  const storage = context.storage(), bindingRaw = storage.getItem(ACCOUNT_BINDING_KEY);
-  if (!context.isCurrent() || !bindingRaw || storage.getItem(ACCOUNT_INTENT_KEY) !== null || storage.getItem(ACCOUNT_RESOLUTION_KEY) !== null) {
-    throw new Error('A conexão precisa ser conferida. Seu progresso e a tentativa continuam protegidos.');
-  }
-  return { bindingRaw };
-}
 
-/** One explicit connection action. Reuses the existing archive, CAS, durable
- * intent, receipt, readback and binding. No external safety-file roundtrip. */
+/**
+ * Opens a device already linked to this account. Whatever changed on either side since (other
+ * devices, an interrupted send) is merged by the live sync, record by record (ADR-005). A device
+ * not linked yet goes through `unite-account-progress.ts`.
+ */
 export async function connectCurrentAccountProgress(context: Context, input: { userId: string; confirmed: boolean }, transport: Transport) {
-  permitted(context, input.confirmed);
-  const storage = context.storage();
-  const bound = storage.getItem(ACCOUNT_BINDING_KEY);
-  if (bound !== null && storage.getItem(ACCOUNT_RESOLUTION_KEY) === null) {
-    // Already linked to this account: open the app. Whatever changed on either
-    // side since (other devices, an interrupted send) is merged by the live sync.
-    const binding = await inspectAccountBinding(bound, context.origin);
-    if (binding.userId !== input.userId || storage.getItem(ACCOUNT_BINDING_KEY) !== bound) throw new Error('Entre na conta vinculada a esta jornada.');
-    await transport.verifyIdentity();
-    permitted(context, input.confirmed);
-    return { bindingRaw: bound };
-  }
-  if (storage.getItem(ACCOUNT_INTENT_KEY) !== null || storage.getItem(ACCOUNT_RESOLUTION_KEY) !== null) {
-    throw new Error('Conclua a tentativa pendente antes de conectar outra jornada.');
-  }
-  if (!readWorkspaceBaseline(storage, context.origin).snapshot) {
-    const { startNewAccountProgress } = await import('./new-account-progress');
-    await startNewAccountProgress({ ...context, userId: input.userId, startConfirmed: true }, transport);
-  } else {
-    const safety = await createWorkspaceSafetyCopy(storage, context.origin);
-    permitted(context, input.confirmed);
-    const sent = await beginAccountTransfer(context, { baseline: safety.baseline, previousCopy: safety.text, allProfilesConfirmed: true, userId: input.userId }, transport);
-    await finishAccountTransferLocally(context, { raw: sent.raw, localUseConfirmed: true, bindAccountConfirmed: true }, transport);
-  }
-  return completed(context);
-}
-
-/** Recover only the receipt of the existing operation; never blindly retry it. */
-export async function resumeAccountConnection(context: Context, input: { raw: string; confirmed: boolean }, transport: Transport) {
-  permitted(context, input.confirmed);
-  const review = await reviewAccountTransfer(context, { raw: input.raw }, transport);
-  if (!review.receipt) throw new Error('O envio ainda não foi confirmado. Abra as opções de recuperação para conferir antes de repetir.');
-  await finishAccountTransferLocally(context, { raw: input.raw, localUseConfirmed: true, bindAccountConfirmed: true }, transport);
-  return completed(context);
+  const permitted = () => {
+    if (input.confirmed !== true || !context.isCurrent() || !context.otherTabsClosed) throw new Error('Confirme a conexão da sua jornada e feche outras abas do app.');
+  };
+  permitted();
+  const storage = context.storage(), bound = storage.getItem(ACCOUNT_BINDING_KEY);
+  if (bound === null || storage.getItem(ACCOUNT_RESOLUTION_KEY) !== null) throw new Error('A conexão precisa ser conferida. Seu progresso continua protegido.');
+  const binding = await inspectAccountBinding(bound, context.origin);
+  if (binding.userId !== input.userId || storage.getItem(ACCOUNT_BINDING_KEY) !== bound) throw new Error('Entre na conta vinculada a esta jornada.');
+  await transport.verifyIdentity();
+  permitted();
+  return { bindingRaw: bound };
 }

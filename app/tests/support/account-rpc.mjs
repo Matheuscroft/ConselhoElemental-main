@@ -1,14 +1,13 @@
 /**
- * How a test client turns a Supabase `rpc(name, args)` call into SQL on the test database: the old
- * single-archive functions and the per-record `sync_push`/`sync_pull` (ADR-005).
+ * How a test client turns a Supabase `rpc(name, args)` call into SQL on the test database:
+ * the per-record `sync_push`/`sync_pull` (ADR-005) and the account functions the app calls.
  */
 export function rpcSql(name, args) {
   if (name === 'sync_push') return { sql: 'select public.sync_push($1,$2,$3::jsonb) as value', params: [args.p_expected_user_id, args.p_operation_id, JSON.stringify(args.p_changes)] };
   if (name === 'sync_pull') return { sql: 'select public.sync_pull($1,$2,$3) as value', params: [args.p_expected_user_id, args.p_since, args.p_limit] };
-  const params = name === 'progress_account_read' ? [args.p_expected_user_id]
-    : name === 'progress_account_receipt' ? [args.p_expected_user_id, args.p_operation_id]
-    : [args.p_expected_user_id, args.p_expected_revision, args.p_operation_id, args.p_archive, args.p_all_profiles_confirmed];
-  return { sql: `select public.${name}(${params.map((_, i) => '$' + (i + 1)).join(',')}) as value`, params };
+  if (name === 'account_delete_self') return { sql: 'select public.account_delete_self($1,$2) as value', params: [args.p_expected_user_id, args.p_confirmation] };
+  if (name === 'account_was_deleted') return { sql: 'select public.account_was_deleted($1) as value', params: [args.p_user_id] };
+  throw new Error(`rpc desconhecida no teste: ${name}`);
 }
 
 /** The account's rows now (not deleted), for assertions. */

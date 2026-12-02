@@ -1,7 +1,5 @@
-import { accountDigest, accountBaselineDigest } from './account-intent';
-import type { AccountCommitReceipt, createAccountTransport } from './account-transport';
-import { inspectProgressBackup } from './progress-backup';
-import { auditCriticalProgress } from './critical-progress';
+import { accountDigest } from './account-intent';
+import type { AccountCommitReceipt } from './account-transport';
 
 /** A receipt reference, not an authentication session or a second domain store. */
 export const ACCOUNT_BINDING_KEY = 'conselho-elemental-account-binding-v1';
@@ -37,21 +35,4 @@ export async function sealAccountBinding(value: AccountBinding): Promise<string>
   const raw = JSON.stringify({ payload, checksum: await accountDigest(payload) });
   await inspectAccountBinding(raw,value.origin);
   return raw;
-}
-/** No writes, hydration or implicit rebase. A changed remote revision is reported to the caller (the live sync merges it). */
-export async function reviewAccountBinding(raw: string, origin: string, transport: ReturnType<typeof createAccountTransport>, storage: Pick<Storage,'getItem'>) {
-  const binding = await inspectAccountBinding(raw,origin);
-  const identity = await transport.verifyIdentity();
-  if (identity.userId !== binding.userId) invalid();
-  const remote = await transport.readProgress(binding.userId);
-  if (!remote || typeof remote !== 'object' || !('archive' in remote) || typeof remote.archive !== 'string'
-    || !('revision' in remote) || remote.revision !== binding.revision || await accountDigest(remote.archive) !== binding.archiveSha256) {
-    throw new Error('O progresso online mudou ou não corresponde ao vínculo salvo. Preserve as duas versões antes de continuar.');
-  }
-  const { backup } = await inspectProgressBackup(remote.archive);
-  const audit = auditCriticalProgress(backup);
-  if (audit.issues.length || audit.truncated) invalid();
-  // Revision and exact archive hash identify the confirmed version. A binding
-  // adopted from another device's save (automatic sync) has no receipt of its own.
-  return { binding, localChanged:await accountBaselineDigest(storage) !== binding.baselineDigest };
 }
