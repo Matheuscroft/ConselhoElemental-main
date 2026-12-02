@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 02/12/2026 · `85c5148` · sincronização por registro, etapa 5 (a limpeza): sai o arquivo único do app e do servidor (`remove_single_archive`, aplicada), com suas funções e o consentimento `allProfilesConfirmed`; a junção sai na ordem do app, sem reenvio de reordenação ao outro aparelho.
 - 02/12/2026 · `c7d9873` · sincronização por registro, etapa 4 (a virada): o app salva e lê a conta registro por registro; na primeira abertura, o aparelho junta o que estava no arquivo único e envia tudo como linhas. O arquivo único deixa de ser gravado.
 - 02/12/2026 · `0833ed1` · sincronização por registro, etapa 3: o motor que junta e envia registro por registro (`src/lib/sync/record-sync.ts`, `sync-transport.ts`), testado com dois aparelhos contra o mesmo SQL do servidor; o app ainda não o usa.
 - 02/12/2026 · `1032199` · sincronização por registro, etapa 2: tabelas e funções do servidor (`per_record_sync`, aplicada no Supabase); o app ainda não as usa.
