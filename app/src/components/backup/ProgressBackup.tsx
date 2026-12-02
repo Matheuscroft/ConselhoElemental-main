@@ -35,7 +35,7 @@ export function ProgressBackup() {
   function download() {
     void run(async current => {
       const snapshot = captureProgress(window.location.origin);
-      const text = await createProgressBackup(snapshot, { format: SAVED_FORMAT });
+      const text = await createProgressBackup(snapshot, { format: SAVED_FORMAT, readable: true });
       const verified = await inspectProgressBackup(text);
       if (!current()) return;
       const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));

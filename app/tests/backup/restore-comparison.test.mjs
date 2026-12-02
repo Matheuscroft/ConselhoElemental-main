@@ -58,7 +58,7 @@ test('duplicate or missing IDs, malformed account snapshots and tampering reject
     const bad=structuredClone(original);change(bad);
     await assert.rejects(f.compareProgressBackup(await archive(f,bad),original),/estrutura detalhada/);
   }
-  const text=await archive(f,original);await assert.rejects(f.compareProgressBackup(text.replace('"xp_fire": 0','"xp_fire": 4'),original),/conteúdo mudou/);
+  const text=await archive(f,original);await assert.rejects(f.compareProgressBackup(text.replace(/"xp_fire":\s*0/,'"xp_fire": 4'),original),/conteúdo mudou/);
 });
 
 test('remaining data includes character, measurements and profile registration changes',async()=>{

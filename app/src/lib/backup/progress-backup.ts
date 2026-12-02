@@ -79,14 +79,18 @@ async function checksum(snapshot: object): Promise<string> {
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 /** Serializes synchronously before hashing so edits during the await cannot change the archive. */
-export async function createProgressBackup(input: ProgressSnapshot, options: { format?: SchemaVersion } = {}): Promise<string> {
+/**
+ * `readable` indents the text for a file a person may open (the exported copy). Everything else is compact:
+ * indentation only made the account saves ~40% larger (item 10, 01/12/2026); the checksum ignores it.
+ */
+export async function createProgressBackup(input: ProgressSnapshot, options: { format?: SchemaVersion; readable?: boolean } = {}): Promise<string> {
   checkJson(input);
   const serialized = JSON.stringify(input);
   checkSize(serialized);
   const snapshot: unknown = JSON.parse(serialized);
   checkSnapshot(snapshot);
   const saved = options.format === 2 ? toFormat2(snapshot) ?? snapshot : snapshot;
-  const result = JSON.stringify({ ...saved, checksum: { algorithm: 'SHA-256', value: await checksum(saved) } }, null, 2);
+  const result = JSON.stringify({ ...saved, checksum: { algorithm: 'SHA-256', value: await checksum(saved) } }, null, options.readable ? 2 : undefined);
   checkSize(result);
   return result;
 }

@@ -62,7 +62,7 @@ test('tampered, truncated, oversized, future and credential-shaped envelopes are
   for(const modify of [v=>v.schemaVersion=2,v=>delete v.stores.fitness,v=>v.stores.core.version=1,v=>v.stores.core.state.session={access_token:'test'},v=>v.stores.core.state.tasks={},v=>v.checksum.algorithm='MD5',v=>v.source.accountId='wrong']) {
     const value=JSON.parse(text);modify(value);await assert.rejects(f.inspectProgressBackup(JSON.stringify(value)));
   }
-  await assert.rejects(f.inspectProgressBackup(text.replace('"user": {','"user": {"__proto__": {},')),/chave incompatível/);
+  await assert.rejects(f.inspectProgressBackup(text.replace(/"user":\s*\{/,'"user": {"__proto__": {},')),/chave incompatível/);
   assert.deepEqual([...f.memory],before);
 });
 

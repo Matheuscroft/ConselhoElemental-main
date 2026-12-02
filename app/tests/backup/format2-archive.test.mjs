@@ -57,3 +57,12 @@ test('the account server accepts format 2 next to format 1 and refuses a format 
     await assert.rejects(validate(db, JSON.stringify(future)), /progress_invalid_archive/);
   } finally { await db.close(); }
 });
+
+test('account saves are compact; only the exported copy is indented for a person to read (item 10)', async () => {
+  const f = withProgress(), snapshot = f.captureProgress(origin);
+  const saved = await f.createProgressBackup(snapshot, { format: 2 }), exported = await f.createProgressBackup(snapshot, { format: 2, readable: true });
+  assert.equal(saved.includes('\n'), false);
+  assert.ok(exported.includes('\n  '));
+  assert.ok(saved.length < exported.length * 0.8, 'indentation alone made saves much larger');
+  assert.equal(f.progressFingerprint((await f.inspectProgressBackup(saved)).backup), f.progressFingerprint((await f.inspectProgressBackup(exported)).backup));
+});
