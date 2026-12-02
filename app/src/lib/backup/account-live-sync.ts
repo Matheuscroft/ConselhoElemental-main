@@ -44,6 +44,12 @@ interface Options {
   /** Must remain true only during this document's exclusive progress lease. */
   isExclusive: () => boolean;
   isOnline?: () => boolean;
+  /**
+   * Asks the server whether this account was deleted on another device (only a clear yes counts).
+   * When it was, `onAccountDeleted` erases this device's copy (Matheus, 01/12/2026).
+   */
+  accountDeleted?: () => Promise<boolean>;
+  onAccountDeleted?: () => void | Promise<void>;
   /** Timer seam for tests. */
   schedule?: (task: () => void, ms: number) => () => void;
 }
@@ -108,6 +114,20 @@ export function createLiveAccountSync(options: Options) {
     try { session?.forgetResume?.(); } catch { forgotten = false; }
     stop();
     return forgotten;
+  }
+
+  /**
+   * The account stopped answering for this device (access refused, identity gone, progress missing):
+   * if the server confirms it was deleted on another device, sync stops for good and the device forgets it.
+   */
+  async function deletedElsewhere(): Promise<boolean> {
+    let deleted = false;
+    try { deleted = await options.accountDeleted?.() === true; } catch { deleted = false; }
+    if (!deleted) return false;
+    active = false; generation++; cancelRetry?.(); cancelRetry = undefined; session?.dispose();
+    set('stopped', 'Esta conta foi excluída em outro aparelho. Os dados deste aparelho também serão apagados.');
+    await options.onAccountDeleted?.();
+    return true;
   }
 
   async function connected(token: number): Promise<LiveAccountSession> {
@@ -278,6 +298,9 @@ export function createLiveAccountSync(options: Options) {
         retry();
         return;
       }
+      // Access refused, identity gone or progress missing: an account deleted on another device ends here.
+      if (await deletedElsewhere()) return;
+      if (!active || token !== generation) return;
       set('blocked', error instanceof Error ? error.message : 'A sincronização foi pausada para proteger as versões.');
     }
   }

@@ -8,7 +8,7 @@
 
 > **Repasse 0.1.129 / main:** [XP/elementos coloridos, superfícies de Treinos e próximos lotes backend](docs/plans/XP-ELEMENTOS-PUBLICACAO-0.1.129.md). Conta/F6 e associação pessoal continuam pendentes, gates fechados.
 
-  <img src="Mago_app.jpeg" width="250" alt="Logo Domínio do Mago - Elemental Arcane UI">
+  <img src="docs/assets/Mago_app.jpeg" width="250" alt="Logo Domínio do Mago - Elemental Arcane UI">
 </p>
 
 # 🔮 Domínio do Mago - Elemental Arcane UI

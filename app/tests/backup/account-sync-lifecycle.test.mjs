@@ -46,7 +46,7 @@ function mountFixture({lease=true,local=true,lateIdentity=false}={}){
  const sync={getSnapshot:()=>view,subscribe:fn=>{listeners.add(fn);return()=>listeners.delete(fn);},flush:async()=>calls.push('check'),forgetAccess(){sync.stop();return true;},invalidate(){sync.stop();},stop(){if(stopped)return;stopped=true;view={status:'stopped'};calls.push('stop');for(const fn of listeners)fn();}};
  const session={watchIdentity:fn=>{watch=fn;return()=>calls.push('unwatch');}};
  const mod={exports:{}};new Function('require','module','exports','window',transpile('src/mount-account-app.ts'))(id=>{
- if(id.endsWith('account-live-sync'))return {createLiveAccountSync:()=>{calls.push('controller');return sync;}};
+ if(id.endsWith('account-deleted'))return {ACCOUNT_DELETED_NOTICE_KEY:'notice',accountWasDeletedHere:async()=>false};if(id.endsWith('account-delete'))return {wipeThisDevice:async()=>{}};if(id.endsWith('account-live-sync'))return {createLiveAccountSync:()=>{calls.push('controller');return sync;}};
  if(id.endsWith('progress-startup'))return {hasExclusiveProgressSession:()=>lease};
  if(id.endsWith('progress-mode'))return {isRestoredLocalDocument:()=>local,markLiveAccountDocument:()=>calls.push('live-document')};
  if(id.endsWith('bootstrap-app')){calls.push('bootstrap-import');if(lateIdentity)watch();return {mountApp:()=>calls.push('mount')};}
@@ -73,7 +73,7 @@ test('timer-only renders do not queue another whole-account check',async()=>{
 test('a follower that inherits the lease starts the same sync in place, without mounting the app again',async()=>{
  const calls=[];const sync={getSnapshot:()=>({status:'idle'}),subscribe:()=>()=>{},flush:async()=>{},stop(){calls.push('stop');}};
  const mod={exports:{}};new Function('require','module','exports','window',transpile('src/mount-account-app.ts'))(id=>{
-  if(id.endsWith('account-live-sync'))return {createLiveAccountSync:()=>{calls.push('controller');return sync;}};
+  if(id.endsWith('account-deleted'))return {ACCOUNT_DELETED_NOTICE_KEY:'notice',accountWasDeletedHere:async()=>false};if(id.endsWith('account-delete'))return {wipeThisDevice:async()=>{}};if(id.endsWith('account-live-sync'))return {createLiveAccountSync:()=>{calls.push('controller');return sync;}};
   if(id.endsWith('progress-startup'))return {hasExclusiveProgressSession:()=>true};
   if(id.endsWith('progress-mode'))return {isRestoredLocalDocument:()=>true,markLiveAccountDocument:()=>calls.push('live-document')};
   if(id.endsWith('bootstrap-app'))return {mountApp:()=>calls.push('mount')};

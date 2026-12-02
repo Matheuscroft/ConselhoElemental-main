@@ -1,4 +1,5 @@
 import { EntryArtwork, EntryBrand } from '@/components/entry/EntryVisuals';
+import { takeAccountDeletedNotice } from '@/lib/backup/account-deleted';
 import { connectCurrentAccountProgress, resumeAccountConnection } from '@/lib/backup/connect-account-progress';
 import { uniteAccountProgress } from '@/lib/backup/unite-account-progress';
 import { releaseDeviceFromPreviousAccount } from '@/lib/backup/account-switch';
@@ -89,7 +90,10 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
   const startsSignup=new URLSearchParams(window.location.search ?? '').get('modo') === 'cadastro' || window.location.pathname === '/cadastro';
   const [accessMode,setAccessMode]=useState<AccountAccessMode>(startsSignup ? 'signup' : 'login'),[confirmation,setConfirmation]=useState('');
   const [emailOpen,setEmailOpen]=useState(startsSignup),[signupSent,setSignupSent]=useState(false),[authSource,setAuthSource]=useState<'google'|'email'>('google');
-  const [authFeedback,setAuthFeedback]=useState(notice==='oauth'?'Conferindo seu acesso…':notice==='returned'?'O link foi aberto e suas credenciais foram removidas do endereço. Entre para validar o acesso.':notice==='invalid'?'O link não pôde ser confirmado aqui. Entre ou solicite outra confirmação.':''),[authError,setAuthErrorText]=useState(''),[authCode,setAuthCode]=useState<string|null>(null);
+  // Shown once after this device erased an account deleted on another device (Matheus, 01/12/2026).
+  // Read once: the notice is removed when taken, so later renders get false and the first value stays.
+  const [deletedElsewhere]=useState(takeAccountDeletedNotice(typeof window==='undefined'?undefined:window.sessionStorage));
+  const [authFeedback,setAuthFeedback]=useState(deletedElsewhere?'Esta conta foi excluída em outro aparelho. Os dados deste aparelho também foram apagados.':notice==='oauth'?'Conferindo seu acesso…':notice==='returned'?'O link foi aberto e suas credenciais foram removidas do endereço. Entre para validar o acesso.':notice==='invalid'?'O link não pôde ser confirmado aqui. Entre ou solicite outra confirmação.':''),[authError,setAuthErrorText]=useState(''),[authCode,setAuthCode]=useState<string|null>(null);
   const setAuthError=(reason:string,code:string|null=null)=>{setAuthErrorText(reason);setAuthCode(code);};
   const [keepConnected,setKeepConnected]=useState(true);
   const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[userId,setUserId]=useState<string|null>(null);

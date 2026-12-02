@@ -1,6 +1,8 @@
 import { createLiveAccountSync, type LiveAccountSession } from './lib/backup/account-live-sync';
 import { hasExclusiveProgressSession } from './lib/backup/progress-startup';
 import { isRestoredLocalDocument, markLiveAccountDocument } from './lib/backup/progress-mode';
+import { ACCOUNT_DELETED_NOTICE_KEY, accountWasDeletedHere } from './lib/backup/account-deleted';
+import { wipeThisDevice } from './lib/backup/account-delete';
 
 /** Only imported from the explicit workspace handoff under an exclusive lease. */
 const etapa=(p:number)=>{try{(window as unknown as {__abertura?:(p:number)=>void}).__abertura?.(p);}catch{/* the opening scene is only decoration */}};
@@ -29,9 +31,17 @@ function startAppSync(connection: LiveAccountSession | AccountAppConnection) {
     session.activateResume?.();
     cleanups.push(() => { unwatch?.(); stopRefresh?.(); });
   };
+  const userId = 'session' in opened ? opened.session.userId : opened.identity.userId;
   const sync = createLiveAccountSync({
     origin:window.location.origin,storage:window.localStorage,isExclusive:hasExclusiveProgressSession,isOnline:()=>globalThis.navigator?.onLine !== false,
     apply:applyToStores,onSession:wire,
+    // Deleted on another device: this one erases its copy too and goes to sign-in (Matheus, 01/12/2026).
+    accountDeleted:()=>accountWasDeletedHere(userId),
+    onAccountDeleted:async()=>{
+      await wipeThisDevice(window);
+      try{window.sessionStorage.setItem(ACCOUNT_DELETED_NOTICE_KEY,'1');}catch{/* the notice is only a courtesy */}
+      window.location.replace('/auth');
+    },
     ...('session' in opened ? { session: opened.session } : { identity: opened.identity, connect: opened.connect }),
   });
   if ('session' in opened) wire(opened.session);

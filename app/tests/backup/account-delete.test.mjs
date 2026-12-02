@@ -9,7 +9,8 @@ const migration = readFileSync('supabase/migrations/20261130180000_account_delet
 const PHRASE = 'EXCLUIR MINHA CONTA';
 const sha = 'a'.repeat(64);
 let db;
-before(async () => { db = await createAccountDatabase(); await db.exec(migration); });
+const marker = readFileSync('supabase/migrations/20261201180000_account_deleted_marker.sql', 'utf8').replace(/\r\n/g, '\n');
+before(async () => { db = await createAccountDatabase(); await db.exec(migration); await db.exec(marker); });
 after(async () => { await db?.close(); });
 
 /** A person with everything the account can hold: synced archive, receipts, legacy snapshot and former rows. */
@@ -109,4 +110,26 @@ test('the client sends the exact phrase the server requires and refuses an uncon
   assert.deepEqual(seen, [['account_delete_self', { p_expected_user_id: 'u1', p_confirmation: PHRASE }]]);
   await assert.rejects(deleteAccountOnServer({ rpc: async () => ({ data: null, error: { message: 'x' } }) }, 'u1'), /Nada foi excluído/);
   await assert.rejects(deleteAccountOnServer({ rpc: async () => { throw new TypeError('offline'); } }, 'u1'), /Sem conexão/);
+});
+
+// Matheus, 01/12/2026: the account's other devices erase their copy too; the server keeps only a marker.
+test('a deletion leaves only a marker (a hash of the id), which anyone can check for an id and nothing else', async () => {
+  await db.exec('rollback'); // an earlier test leaves its refused installation's transaction open
+  const me = await person(), other = await person();
+  const was = (id, role = 'anon') => userQuery(db, null, 'select public.account_was_deleted($1) as value', [id], role).then(r => r.rows[0].value);
+  assert.equal(await was(me), false);
+  await call(me, me);
+  assert.equal(await was(me), true, 'anyone (a signed-out device) can ask');
+  assert.equal(await was(me, 'authenticated'), true);
+  assert.equal(await was(other), false);
+  assert.equal(await was(randomUUID()), false);
+  const stored = (await db.query('select * from progress_private.deleted_accounts')).rows;
+  assert.ok(stored.length >= 1);
+  for (const row of stored) {
+    assert.deepEqual(Object.keys(row).sort(), ['deleted_at', 'user_hash']);
+    assert.match(row.user_hash, /^[a-f0-9]{64}$/);
+    assert.notEqual(row.user_hash, me);
+  }
+  await assert.rejects(userQuery(db, me, 'select * from progress_private.deleted_accounts', [], 'anon'));
+  await assert.rejects(userQuery(db, other, 'select * from progress_private.deleted_accounts', [], 'authenticated'));
 });

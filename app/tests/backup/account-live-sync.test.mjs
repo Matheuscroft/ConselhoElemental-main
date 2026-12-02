@@ -152,6 +152,36 @@ test('an expired session while connecting pauses sync but keeps every local edit
  f.local.core.getState().addDraft('Fica aqui','');const before=domain(f);await live.flush();assert.equal(live.getSnapshot().status,'blocked');assert.match(live.getSnapshot().message,/Entre novamente/);assert.deepEqual(domain(f),before);live.stop();
 });
 
+// Matheus, 01/12/2026: an account deleted on one device is erased on the others too — only when the server confirms it.
+test('an account deleted on another device: only a yes from the server erases this device; a doubt keeps everything',async()=>{
+ const expired=Object.assign(new Error('expirou'),{name:'AccountAuthError',code:'refresh_token_not_found'});
+ for(const answer of [false,'error']){
+  const f=await setup();let erased=0;
+  const live=f.api.createLiveAccountSync({origin:f.origin,storage:f.storage,isExclusive:()=>true,schedule:()=>()=>{},
+   identity:{userId:f.uid,bindingRaw:f.options.session.bindingRaw},connect:async()=>{throw expired;},
+   accountDeleted:async()=>{if(answer==='error')throw new Error('offline');return answer;},onAccountDeleted:()=>{erased++;}});
+  f.local.core.getState().addDraft('Fica aqui','');const before=domain(f);await live.flush();
+  assert.equal(live.getSnapshot().status,'blocked',String(answer));assert.equal(erased,0);assert.deepEqual(domain(f),before);live.stop();
+ }
+ const f=await setup();let erased=0;
+ const live=f.api.createLiveAccountSync({origin:f.origin,storage:f.storage,isExclusive:()=>true,schedule:()=>()=>{},
+  identity:{userId:f.uid,bindingRaw:f.options.session.bindingRaw},connect:async()=>{throw expired;},
+  accountDeleted:async()=>true,onAccountDeleted:()=>{erased++;}});
+ await live.flush();
+ assert.equal(erased,1);assert.equal(live.getSnapshot().status,'stopped');assert.match(live.getSnapshot().message,/excluída em outro aparelho/);
+ await live.flush();assert.equal(erased,1,'it stops for good');
+});
+
+test('progress gone from the account while the session still works: the deletion check runs there too',async()=>{
+ const f=await setup();let asked=0,erased=0;
+ {const first=f.live();await first.flush();first.stop();}
+ const rpc=f.options.session.client.rpc.bind(f.options.session.client);
+ f.options.session.client.rpc=(name,args)=>name==='progress_account_read'?Promise.resolve({data:null,error:null}):rpc(name,args);
+ const live=f.api.createLiveAccountSync({...f.options,accountDeleted:async()=>{asked++;return true;},onAccountDeleted:()=>{erased++;}});
+ await live.flush();
+ assert.equal(asked,1);assert.equal(erased,1);assert.equal(live.getSnapshot().status,'stopped');
+});
+
 // Matheus, 30/11/2026: two air cycles completed on the phone, only one showed on the notebook.
 async function airCycles(){
  const f=await setup();
