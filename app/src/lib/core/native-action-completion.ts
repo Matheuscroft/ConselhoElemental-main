@@ -46,8 +46,10 @@ export function buildNativeCompletion(input: NativeActionCompletion, pranaBefore
   if (existing && (existing.lifecycleType !== 'ACTION' || existing.children.length || existing.isCompleted)) throw new Error('A ocorrência vinculada não pode ser concluída por este fluxo.');
   const minutes = input.durationSeconds / 60;
   const effortLevel = input.effortLevel ?? existing?.effortLevel ?? 1;
-  const { rawValue, executedValue, effortCap, pranaCost } = projectNativeLeafReward(input.baseValue, input.durationSeconds, effortLevel, input.declaredPlannedExecution && input.durationSeconds > 0);
-  const pranaAfter = Math.max(0, Math.min(100, pranaBefore - pranaCost));
+  const { rawValue, executedValue, effortCap } = projectNativeLeafReward(input.baseValue, input.durationSeconds, effortLevel, input.declaredPlannedExecution && input.durationSeconds > 0);
+  // Prana stays still for now (Matheus, 02/12/2026): how it is spent and recovered (sleep, food…)
+  // comes later. The cost per effort stays in the rules, unused.
+  const pranaAfter = pranaBefore;
   const action: Task = {
     id: existing?.id ?? crypto.randomUUID(), title: input.title, type: 'TASK', lifecycleType: 'ACTION', semanticType: null,
     sourceModule: 'modulo_treino', sourceRefId: input.sessionId,

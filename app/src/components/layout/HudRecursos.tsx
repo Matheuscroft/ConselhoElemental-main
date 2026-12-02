@@ -115,7 +115,7 @@ export function HudRecursos() {
     { id: 'ofensiva', nome: 'Ofensiva', valor: ofensiva, estado: ofensiva > 0 ? 'ativo' : 'repouso', medida: null, cor: ACENTO.fogo, dica: ofensiva === 1 ? 'dia seguido' : 'dias seguidos', regra: ofensiva === 1 ? 'dia seguido' : 'dias seguidos', segmentos: Math.min(ofensiva, DIAS_DA_ESCADA) },
     { id: 'vida', nome: 'Vida', valor: hp, estado: hp >= HP_MAXIMO ? 'cheio' : hp > HP_BASE ? 'normal' : 'base', medida: limitar(hp), cor: ACENTO.terra, dica: '+5 por ciclo hoje', regra: '+5 por ciclo hoje', segmentos: segmentosDe(hp) },
     { id: 'stamina', nome: 'Stamina', valor: stamina, estado: stamina >= 100 ? 'cheio' : estadoDeReserva(stamina), medida: limitar(stamina), cor: ACENTO.agua, dica: '+8 por encargo', regra: '+8 por encargo hoje; treinos gastam', segmentos: segmentosDe(stamina) },
-    { id: 'prana', nome: 'Prana', valor: prana, estado: estadoDeReserva(prana), medida: limitar(prana), cor: ACENTO.ar, dica: 'sobe com seus pontos', regra: 'cresce com sua pontuação; treinos gastam', segmentos: segmentosDe(prana) },
+    { id: 'prana', nome: 'Prana', valor: prana, estado: estadoDeReserva(prana), medida: limitar(prana), cor: ACENTO.ar, dica: 'ainda não muda', regra: 'ainda não sobe nem desce', segmentos: segmentosDe(prana) },
   ];
 
   const nomeAcessivel = `Nível ${nivel.level}, ${xpNoNivel} de ${nivel.xpToNextLevel} XP. Ofensiva ${ofensiva} ${ofensiva === 1 ? 'dia' : 'dias'}, vida ${hp} de 100, stamina ${stamina} de 100, prana ${prana} de 100. ${aberto ? 'Ocultar' : 'Mostrar'} detalhes`;

@@ -70,7 +70,7 @@ function ReguaDeEsforco({ value, onChange }: { value: number; onChange: (value: 
       })}
     </div>
     <p className="dg-regua-legenda" aria-live="polite"><span key={value} className="dg-regua-nome">{NIVEIS[value - 1] ?? 'Sem esforço definido'}</span></p>
-    <p id={`${nome}-nota`} className="dg-nota">Esforço do treino inteiro; não é o esforço de cada série. Ele influencia o custo de Prana.</p>
+    <p id={`${nome}-nota`} className="dg-nota">Esforço do treino inteiro; não é o esforço de cada série.</p>
   </div>;
 }
 

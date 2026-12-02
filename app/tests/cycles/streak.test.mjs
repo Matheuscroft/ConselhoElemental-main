@@ -92,12 +92,12 @@ test('native workout completion is idempotent, keeps reward ledger and reverses 
   const receipts = inputs.map(input => store.getState().completeNativeAction(input));
   assert.equal(store.getState().habits[0].streak, 3);
   assert.equal(store.getState().user.xp_earth, receipts.reduce((total, log) => total + log.executedValue, 0));
-  assert.equal(store.getState().user.pranaLevel, 85);
+  assert.equal(store.getState().user.pranaLevel, 100, 'Prana stays still for now (02/12/2026)');
   assert.equal(store.getState().completeNativeAction(inputs[2]).id, receipts[2].id);
   assert.equal(store.getState().executionLogs.length, 3);
   store.getState().undoNativeHabitCompletion(habit.id, receipts[1].id);
   assert.equal(store.getState().habits[0].streak, 1);
-  assert.equal(store.getState().user.pranaLevel, 90);
+  assert.equal(store.getState().user.pranaLevel, 100);
   assert.equal(store.getState().user.xp_earth, receipts[0].executedValue + receipts[2].executedValue);
   assert.deepEqual(store.getState().executionLogs, [receipts[0], receipts[2]]);
   assert.throws(() => store.getState().undoNativeHabitCompletion(habit.id, receipts[1].id));

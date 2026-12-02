@@ -36,7 +36,6 @@ import type {
 const WORKOUT_STORAGE_KEY = 'dominio-do-mago-workout-storage-v1';
 /** The saved shape. Anything saved before this version is discarded (fresh start, 02/12/2026). */
 const WORKOUT_STORE_VERSION = 2;
-const PRANA_MAX = 100;
 
 type SaveTemplateInput = Omit<WorkoutTemplate, 'id' | 'createdAt' | 'updatedAt'> &
   Partial<Pick<WorkoutTemplate, 'id' | 'createdAt' | 'updatedAt'>>;
@@ -463,9 +462,9 @@ export const useWorkoutStore = create<WorkoutState>()(
       getExerciseById: (readableId) => catalogDefinition(readableId),
 
       getResourceSnapshot: () => {
-        // Provisional (item 5 of the fresh start): Prana and Stamina are fully calculated later.
+        // Provisional: Prana stays still (Matheus, 02/12/2026; spending and recovery come later); Stamina is calculated later.
         const appState = useAppStore.getState();
-        const basePrana = Math.min(PRANA_MAX, Math.round((appState.getTotalScore() / 500) * 100));
+        const basePrana = appState.user.pranaLevel ?? 100;
         const baseStamina = Math.min(100, 60 + Math.max(0, appState.getCompletedTasksToday()) * 8);
         return { basePrana, pranaSpentByWorkoutsToday: 0, currentPrana: basePrana, baseStamina, staminaSpentByWorkoutsToday: 0, currentStamina: baseStamina };
       },
