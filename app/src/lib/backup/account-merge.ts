@@ -158,6 +158,15 @@ function mergeCore(base: Data | undefined, local: Data, remote: Data, merge: Ret
   return out;
 }
 
+/**
+ * The same rules on one record (per-record sync, ADR-005): `base` is the version both sides last
+ * agreed on, `undefined` when there is none (then the union rules run).
+ */
+export function mergeValues(base: unknown, local: unknown, remote: unknown): unknown {
+  const report: MergeReport = { conflicts: 0, keptEdits: 0, withoutBase: base === undefined };
+  return createMerger(base !== undefined, report)(base, local, remote, 'record', 'local');
+}
+
 /** Store states only (`stores.core.state` / `stores.fitness.state`), already validated. */
 export function mergeProgressStates(
   base: { core: Data; fitness: Data } | null,
