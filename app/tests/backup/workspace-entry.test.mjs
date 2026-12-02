@@ -33,8 +33,6 @@ async function run(search,block,fail=false,handoff=false,sessionRaw=null,session
   if(id.endsWith('bootstrap-app'))return {mountApp:node=>{assert.equal(node,root);calls.push('app');}};
   // Keeps a copy of the app for offline use; touches no progress, account or store.
   if(id.endsWith('register-service-worker'))return {registerServiceWorker:()=>{}};
-  // The fresh start already ran on these simulated devices (tests/backup/fresh-start.test.mjs covers it).
-  if(id.endsWith('fresh-start'))return {FRESH_START_KEY:'fresh',FRESH_START_NOTICE_KEY:'notice',freshStartStep:()=>'none'};
   throw Error('Unexpected eager dependency: '+id);
  },{documentElement:{classList:{add:()=>{}}},getElementById:()=>root},{location:{origin,search,pathname,href:origin+'/'+(pathname??'').replace(/^\//,'')+search,replace:url=>calls.push('redirect:'+url)},history:{replaceState(_state,_unused,url){if(historyDenied)throw Error('history unavailable');assert.doesNotMatch(url,/code=|access_token=/);calls.push('scrubbed');}},localStorage:{getItem:()=>saved},get sessionStorage(){if(sessionDenied)throw Error('unavailable');return {getItem:k=>k==='access'?resumeRaw:sessionRaw};}},{locks:{}},{});
  await flush();return calls;

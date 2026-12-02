@@ -13,7 +13,6 @@ import './lib/backup/startup-screen.css'
 import { startProgressSession } from './lib/backup/progress-startup'
 import { showProgressStartup } from './lib/backup/startup-screen'
 import { registerServiceWorker } from './lib/offline/register-service-worker'
-import { FRESH_START_KEY, FRESH_START_NOTICE_KEY, freshStartStep } from './lib/backup/fresh-start'
 
 // ── Fase 1: Força Dark Mode globalmente ────────────────────────────────
 // A classe 'dark' no <html> ativa os tokens CSS do Design System Arcano
@@ -53,25 +52,9 @@ function startAccountApp(session: LiveAccountSession) {
     blocked:reason=>{session.dispose();showProgressStartup(root,reason);},
   });
 }
-/** The fresh start (02/12/2026): what this device kept from before is cleared once, then sign-in. */
-async function clearForFreshStart() {
-  try {
-    const { wipeThisDevice } = await import('./lib/backup/account-delete');
-    await wipeThisDevice(window);
-    window.localStorage.setItem(FRESH_START_KEY, 'done');
-    try { window.sessionStorage.setItem(FRESH_START_NOTICE_KEY, '1'); } catch { /* the notice is only a courtesy */ }
-    window.location.replace('/auth');
-  } catch { showProgressStartup(root, 'startup-failed'); }
-}
-let freshStep: ReturnType<typeof freshStartStep> = 'none';
-try {
-  freshStep = freshStartStep(window.localStorage);
-  if (freshStep === 'mark') window.localStorage.setItem(FRESH_START_KEY, 'done');
-} catch { /* storage problems are shown by the usual startup checks */ }
 const progressView = new URLSearchParams(window.location.search).get('progresso');
 const recoveryCallback = isPasswordRecoveryCallback(window.location.href);
-if (freshStep === 'clear') void clearForFreshStart();
-else if (progressView === 'recuperar' || recoveryCallback) {
+if (progressView === 'recuperar' || recoveryCallback) {
   try {
     const entry = captureRecoveryEntry(window.location.href, url => window.history.replaceState(null, '', url), recoveryCallback);
     void import('./mount-account-recovery').then(({ mountAccountRecovery }) => mountAccountRecovery(root, entry)).catch(() => { entry.discard(); showProgressStartup(root, 'startup-failed'); });
