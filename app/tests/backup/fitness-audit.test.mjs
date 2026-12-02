@@ -60,18 +60,18 @@ test('active sessions and check-ins are audited without requiring deleted templa
  const {f,backup}=await seed();const b=structuredClone(backup);
  W(b).templates=[];assert.equal(f.auditCriticalProgress(b).issues.length,0); // historical snapshot remains valid
  W(b).activeNativeSession.durationSeconds='bad';
- W(b).nativeCheckins[id(10)]={...W(b).nativeHistory[0],earnedXp:-1};
+ W(b).nativeCheckins[id(10)]={...W(b).nativeHistory[0],totalER:-1};
  const findings=f.auditCriticalProgress(b).issues;
  for(const path of ['activeNativeSession','nativeCheckins'])assert.ok(findings.some(i=>i.path.includes(path)),path);
 });
 
-test('session snapshots and receipt correlations fail without silently correcting rewards',async()=>{
+test('session snapshots fail without silently correcting rewards',async()=>{
  const {f,backup}=await seed();
- for(const change of [s=>s.earnedXp='2',s=>s.totalER=-1,s=>s.status='unknown',s=>delete s.completedAt,s=>s.exerciseResults=null,s=>s.coreExecutionLogId=id(99)]){
+ for(const change of [s=>s.baseValue='2',s=>s.totalER=-1,s=>s.status='unknown',s=>delete s.completedAt,s=>s.exerciseResults=null,s=>s.coreExecutionLogId='not-an-id']){
   const b=structuredClone(backup),s=W(b).nativeHistory[0];
-  assert.ok(s.coreReceipt);change(s);assert.ok(f.auditCriticalProgress(b).issues.length>0);
+  change(s);assert.ok(f.auditCriticalProgress(b).issues.length>0);
  }
- const valid=structuredClone(backup);delete W(valid).nativeHistory[0].earnedXp;delete W(valid).nativeHistory[0].coreReceipt;
+ const valid=structuredClone(backup);delete W(valid).nativeHistory[0].baseValue;
  assert.equal(f.auditCriticalProgress(valid).issues.length,0);
 });
 
@@ -125,7 +125,7 @@ test('real check-in, live execution, receipt, undo and deletion preserve identit
  const {f,w,template,habitId,capture}=await linkedSessionSeed();
  assert.equal(f.auditCriticalProgress(await capture()).issues.length,0);
  assert.ok(w.getState().beginHabitWorkout(habitId));assert.equal(f.auditCriticalProgress(await capture()).issues.length,0);
- const done=w.getState().finishSession();assert.ok(done?.coreReceipt);
+ const done=w.getState().finishSession();assert.ok(done?.coreExecutionLogId);
  assert.equal(f.auditCriticalProgress(await capture()).issues.length,0);
  w.getState().undoHabitWorkout(habitId,new Date());
  const undo=await capture();assert.equal(W(undo).nativeCheckins[habitId].status,'in_progress');assert.equal(f.auditCriticalProgress(undo).issues.length,0);
@@ -146,14 +146,14 @@ test('session identities and check-in keys cannot describe two different live st
  }
 });
 
-test('receipt links and execution metadata are checked without requiring a historical target in the main store',async()=>{
+test('execution metadata is checked without requiring a historical target in the main store',async()=>{
  const {f,w,capture}=await linkedSessionSeed();w.getState().beginHabitWorkout(Object.keys(w.getState().nativeCheckins)[0]);w.getState().finishSession();const backup=await capture();
- for(const change of [s=>s.coreReceipt.subjectId=id(91),s=>s.coreReceipt.sourceRefId=id(92),s=>s.coreReceipt.sourceModule='other',s=>s.coreReceipt.subjectType='ACTION',s=>s.coreEntityId=id(93),s=>s.effortLevel=6,s=>s.executionMode='other',s=>s.durationSource='other']){
+ for(const change of [s=>s.coreEntityId='not-an-id',s=>s.effortLevel=6,s=>s.executionMode='other',s=>s.durationSource='other']){
   const b=structuredClone(backup);change(W(b).nativeHistory[0]);const raw=JSON.stringify(b);
   assert.ok(f.auditCriticalProgress(b).issues.some(i=>i.path.includes('nativeHistory')));assert.equal(JSON.stringify(b),raw);
  }
  const old=structuredClone(backup),s=W(old).nativeHistory[0];
- for(const field of ['coreReceipt','executionMode','durationSource','effortLevel'])delete s[field];
+ for(const field of ['executionMode','durationSource','effortLevel'])delete s[field];
  old.stores.core.state.executionLogs=[];
  assert.equal(f.auditCriticalProgress(old).issues.length,0);
 });

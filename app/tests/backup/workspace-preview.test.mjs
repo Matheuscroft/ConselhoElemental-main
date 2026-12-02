@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fixture } from './load-progress.mjs';
+import { grantXp } from '../support/grant-xp.mjs';
 async function setup(){
- const f=fixture();f.core.getState().addDraft('Plano atual','');const snapshot=f.captureProgress('http://fixture.test');
- const incoming=structuredClone(snapshot);incoming.stores.core.state.user.xp_fire=10;incoming.stores.core.state.drafts[0].notes='Outra nota';
+ const f=fixture();f.core.getState().addDraft('Plano atual','');
+ // The file: the same draft with another note and 10 XP of Fogo with an origin (a paid completion).
+ const g=fixture([...f.memory]);grantXp(g.core,10,'fogo');g.core.setState(s=>({drafts:s.drafts.map(d=>({...d,notes:'Outra nota'}))}));
+ const incoming=g.captureProgress('http://fixture.test');
  const text=await f.createProgressBackup(incoming);const reads=[];
  const storage={getItem:key=>{reads.push(key);return f.memory.get(key)??null;}};
  return {f,storage,reads,text};

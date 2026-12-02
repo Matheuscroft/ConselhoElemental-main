@@ -235,10 +235,10 @@ export const useWorkoutStore = create<WorkoutState>()(
         const session = get().nativeHistory.find((item) => item.coreHabitId === habitId && new Date(item.completedAt ?? item.startedAt).toDateString() === date.toDateString());
         if (!session?.coreExecutionLogId) throw new Error('O registro deste treino não está disponível.');
         if (get().activeNativeSession?.coreHabitId === habitId) throw new Error('Existe uma sessão ativa para este treino.');
-        core.undoNativeHabitCompletion(habitId, session.coreExecutionLogId, session.coreReceipt);
+        core.undoNativeHabitCompletion(habitId, session.coreExecutionLogId);
         const draft: NativeWorkoutSession = { ...structuredClone(session), id: nativeId(), status: 'in_progress',
           executionMode: 'CHECKIN', durationSource: 'DECLARED_PLANNED', completedAt: undefined,
-          coreExecutionLogId: undefined, coreEntityId: undefined, coreReceipt: undefined, earnedXp: undefined, durationSeconds: 0, totalER: 0, baseValue: undefined };
+          coreExecutionLogId: undefined, coreEntityId: undefined, durationSeconds: 0, totalER: 0, baseValue: undefined };
         set((state) => ({
           nativeHistory: state.nativeHistory.filter((item) => item.id !== session.id),
           nativeCheckins: { ...state.nativeCheckins, [habitId]: draft },

@@ -17,7 +17,7 @@ async function setup(){
  const m=moduleFixture(),f=fixture();f.core.getState().addDraft('Progresso atual','');
  const current=f.captureProgress('http://fixture.test');const backup=await f.createProgressBackup(current);
  const before=Object.fromEntries(Object.entries(current.stores).map(([key,v])=>[key,JSON.stringify({state:v.state,version:v.version})]));
- const target=structuredClone(current);target.stores.core.state.user.xp_air=12;
+ const target=structuredClone(current);target.stores.core.state.drafts[0].title='Progresso restaurado';
  const journal=await m.prepareRestoreJournal(before,await f.createProgressBackup(target),'http://fixture.test');
  const memory=new Map(Object.entries(before).map(([part,text])=>[f.STORE_KEYS[part],text]));const manager=locks(),writes=[],reads=[];
  const storage={getItem:key=>{assert.ok(manager.exclusive);reads.push(key);return memory.get(key)??null;},setItem:(key,value)=>{assert.ok(manager.exclusive);writes.push(key);memory.set(key,value);},removeItem:key=>{assert.ok(manager.exclusive);writes.push(key);memory.delete(key);}};
@@ -35,7 +35,7 @@ async function pendingRecovery(){
 
 test('application holds exclusivity through validation and every write, verifies prior copy and releases after success',async()=>{
  const {m,context,operation,manager,memory,f}=await setup();assert.equal(await m.runExclusiveRestore(context,operation),'applied');
- assert.equal(manager.exclusive,false);assert.equal(memory.has(m.RESTORE_JOURNAL_KEY),true);assert.equal(JSON.parse(memory.get(f.STORE_KEYS.core)).state.user.xp_air,12);
+ assert.equal(manager.exclusive,false);assert.equal(memory.has(m.RESTORE_JOURNAL_KEY),true);assert.equal(JSON.parse(memory.get(f.STORE_KEYS.core)).state.drafts[0].title,'Progresso restaurado');
 });
 
 test('no lock support, no close-tabs confirmation or held session refuse without reading progress',async()=>{
@@ -57,7 +57,7 @@ test('replacement consent and exact prior backup are required; refusal keeps byt
   if(mode==='invalid-consent')operation.replacementConfirmed='true';
   if(mode==='missing')operation.previousBackup=null;
   if(mode==='stale'||mode==='origin'){
-   const {checksum,...snapshot}=JSON.parse(operation.previousBackup);
+   const {checksum,...snapshot}=(await f.inspectProgressBackup(operation.previousBackup)).backup;
    if(mode==='stale')snapshot.stores.core.state.drafts=[];else snapshot.source.origin='https://other.test';
    operation.previousBackup=await f.createProgressBackup(snapshot);
   }

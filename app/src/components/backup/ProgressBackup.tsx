@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, FileCheck2, ShieldCheck } from 'lucide-react';
 import { captureProgress } from '@/lib/backup/capture-progress';
-import { createProgressBackup, inspectProgressBackup, MAX_BACKUP_BYTES, SAVED_FORMAT, type BackupSummary } from '@/lib/backup/progress-backup';
+import { createProgressBackup, inspectProgressBackup, MAX_BACKUP_BYTES, type BackupSummary } from '@/lib/backup/progress-backup';
 import { RestoreComparison } from './RestoreComparison';
 import { AccountPreparation } from './AccountPreparation';
 import './progress-backup.css';
@@ -33,7 +33,7 @@ export function ProgressBackup() {
   function download() {
     void run(async current => {
       const snapshot = captureProgress(window.location.origin);
-      const text = await createProgressBackup(snapshot, { format: SAVED_FORMAT, readable: true });
+      const text = await createProgressBackup(snapshot, { readable: true });
       const verified = await inspectProgressBackup(text);
       if (!current()) return;
       const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -72,7 +72,7 @@ export function ProgressBackup() {
     {summary && <div className="progress-backup-preview"><h3>O que esta cópia contém</h3>
       <p>{new Date(summary.createdAt).toLocaleString('pt-BR')} · App {summary.appVersion}</p>
       <dl><div><dt>Encargos principais</dt><dd>{summary.tasks}</dd></div><div><dt>Ciclos principais</dt><dd>{summary.habits}</dd></div><div><dt>Jornadas e obras</dt><dd>{summary.quests + summary.projects}</dd></div><div><dt>Rascunhos</dt><dd>{summary.drafts}</dd></div><div><dt>Sessões de treino salvas</dt><dd>{summary.sessions}</dd></div></dl>
-      <p>Atividades acima são da conta ativa na cópia; subitens e outras contas também estão no arquivo. Treinos somam os registros nativos e legados de todas as contas.</p>
+      <p>Os números acima contam as atividades principais; subitens também estão no arquivo, com os Treinos.</p>
       <details><summary>Ver origem da cópia</summary><p>{summary.origin}</p></details>
       <button type="button" onClick={() => { setSummary(null); setFileText(null); setMessage(''); }}>Fechar conferência</button>
     </div>}

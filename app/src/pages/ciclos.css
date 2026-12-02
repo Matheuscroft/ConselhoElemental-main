@@ -427,18 +427,12 @@
 .cycle-reward-header small { font-size: var(--ds-text-micro); }
 .cycle-reward-header button { display: grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 50%; color: rgb(var(--el-muted)); }
 .cycle-reward-header button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
-.cycle-xp-recovery { padding: 1rem; margin: 1rem 0; border: 1px solid rgb(var(--el-gold) / .4); border-radius: 20px; background: linear-gradient(135deg, rgb(var(--el-raised)), rgb(var(--el-surface))); color: rgb(var(--el-gold)); }
-.cycle-xp-recovery h2 { font-size: var(--ds-text-body); margin: 0; }
-.cycle-xp-recovery p { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); margin: .6rem 0; }
-.cycle-xp-recovery button { min-height: 44px; margin-top: .5rem; }
 .cycle-xp-review { margin-top: .8rem; padding-top: .8rem; border-top: 1px solid rgb(var(--el-gold) / .2); }
 .cycle-xp-review ul { display: grid; gap: .5rem; }
 .cycle-xp-review li { display: flex; gap: .5rem; align-items: center; }
 .cycle-xp-review li strong { margin-left: auto; }
 .cycle-xp-review label { display: flex; gap: .7rem; align-items: flex-start; padding: .7rem 0; font-size: var(--ds-text-small); color: rgb(var(--el-text)); }
 .cycle-xp-review input { width: 22px; height: 22px; flex-shrink: 0; accent-color: rgb(var(--el-gold)); }
-.cycle-xp-recovery [role=status] { display: grid; gap: .5rem; }
-.cycle-xp-recovery-note { opacity: .85; }
 
 /* Selected date opens selection; returning to today is an explicit separate action. */
 .cycle-date-navigation { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 8px; align-items: center; margin-bottom: 12px; }

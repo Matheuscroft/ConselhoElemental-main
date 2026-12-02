@@ -242,7 +242,7 @@ export interface HabitCompletion {
   /** Actual XP credited by this receipt. Absent on historical, unreconciled completions. */
   xpAwarded?: number;
   xpElementId?: ElementId;
-  xpRuleset?: 'cycle-xp-v1' | 'cycle-xp-recovery-v1';
+  xpRuleset?: 'cycle-xp-v1';
   /** Faísca de Fogo paid with this completion (from 01/12/2026). */
   fireSpark?: number;
   plannedScoreAtCompletion?: number;
@@ -501,8 +501,6 @@ export interface TaskFilters {
 // ============================================
 export interface OnboardingState {
   step: number;
-  /** Always empty: every area belongs to everyone (01/12/2026). Kept so older saved progress still reads. */
-  selectedAreas: string[];
   avatar: string;
   isComplete: boolean;
 }

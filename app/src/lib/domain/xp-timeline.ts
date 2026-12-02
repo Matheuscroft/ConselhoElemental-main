@@ -6,7 +6,7 @@
 import type { Element, LedgerEvent, LedgerSource } from './ledger';
 
 export type Granularity = 'week' | 'month';
-/** Where XP came from, as the person reads it: native and legacy workouts are both "Treinos". */
+/** Where XP came from, as the person reads it (workouts are "Treinos"). */
 export type XpOrigin = 'cycle' | 'task' | 'step' | 'workout' | 'bonus' | 'spark' | 'clarity' | 'resonance' | 'harmony' | 'milestone';
 export const XP_ORIGINS: readonly XpOrigin[] = ['cycle', 'task', 'step', 'workout', 'bonus', 'spark', 'clarity', 'resonance', 'harmony', 'milestone'];
 const ORIGIN_OF: Record<LedgerSource, XpOrigin> = { cycle: 'cycle', task: 'task', step: 'step', native: 'workout', bonus: 'bonus', spark: 'spark', clarity: 'clarity', resonance: 'resonance', harmony: 'harmony', milestone: 'milestone' };

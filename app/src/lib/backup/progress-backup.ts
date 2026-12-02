@@ -2,17 +2,16 @@
 import { decodeCore, encodeCore, encodeCoreFaithfully, FORMAT2_CORE_LISTS, FORMAT2_CORE_OBJECTS } from '@/lib/domain/format2';
 
 /**
- * What is saved in the account and exported as a copy is written in format 2 (items 11c + 12d,
- * `src/lib/domain/format2.ts`), or in format 1 when the way back would not be exact. Both are
- * always read. Internal safety copies (restores, recovery, previews) stay in format 1: they must
- * give back this device's exact bytes. Inside the app a snapshot always has the memory shape.
+ * One saved format (fresh start, 02/12/2026): every archive, in the account, in an exported copy or
+ * in an internal safety copy, is written in format 2 (`src/lib/domain/format2.ts`), and only format 2
+ * is read. Inside the app a snapshot has the memory shape (`schemaVersion: 1`, never written).
  */
-export const SAVED_FORMAT: SchemaVersion = 2;
+export const SAVED_FORMAT = 2;
 export const BACKUP_FORMAT = 'conselho-elemental-progress';
 export const MAX_BACKUP_BYTES = 20 * 1024 * 1024;
 export const STORE_KEYS = { core: 'conselho-elemental-storage', fitness: 'dominio-do-mago-workout-storage-v1' } as const;
 const coreLists = ['executionLogs', 'customAreas', 'actions', 'tasks', 'habits', 'cycleSequences', 'sequenceMemberships', 'commitments', 'projects', 'quests', 'drafts'];
-const coreObjects = ['user', 'onboarding', 'customSubareas', 'linkedSubareasByAreaId'];
+const coreObjects = ['user', 'onboarding', 'customSubareas'];
 /** The saved Treinos (one system, no profiles; 02/12/2026), with its own store version. */
 export const FITNESS_STORE_VERSION = 2;
 const fitnessLists = ['customExercises', 'templates', 'nativeHistory', 'bodyMeasurements', 'ratings'];
@@ -46,6 +45,7 @@ function checkJson(value: unknown, depth = 0): void {
     checkJson(child, depth + 1);
   }
 }
+/** 1: the memory shape inside the app (never written); 2: the saved format. */
 export type SchemaVersion = 1 | 2;
 function checkStore(value: unknown, type: keyof typeof STORE_KEYS, schemaVersion: SchemaVersion = 1): asserts value is StoreArchive {
   if (!object(value)) fail('Falta uma das partes do progresso.');
@@ -85,13 +85,14 @@ async function checksum(snapshot: object): Promise<string> {
  * `readable` indents the text for a file a person may open (the exported copy). Everything else is compact:
  * indentation only made the account saves ~40% larger (item 10, 01/12/2026); the checksum ignores it.
  */
-export async function createProgressBackup(input: ProgressSnapshot, options: { format?: SchemaVersion; readable?: boolean } = {}): Promise<string> {
+export async function createProgressBackup(input: ProgressSnapshot, options: { readable?: boolean } = {}): Promise<string> {
   checkJson(input);
   const serialized = JSON.stringify(input);
   checkSize(serialized);
   const snapshot: unknown = JSON.parse(serialized);
   checkSnapshot(snapshot);
-  const saved = options.format === 2 ? toFormat2(snapshot) ?? snapshot : snapshot;
+  const saved = toFormat2(snapshot);
+  if (!saved) fail('Este progresso não pôde ser salvo de forma exata. Nenhum dado foi alterado.');
   const result = JSON.stringify({ ...saved, checksum: { algorithm: 'SHA-256', value: await checksum(saved) } }, null, options.readable ? 2 : undefined);
   checkSize(result);
   return result;
@@ -103,13 +104,11 @@ export async function inspectProgressBackup(text: string): Promise<{ backup: Pro
   if (!object(value)) fail('Este arquivo não é um backup de progresso.');
   exactKeys(value, ['format', 'schemaVersion', 'appVersion', 'createdAt', 'source', 'stores', 'checksum']);
   const { checksum: signature, ...snapshot } = value;
-  const schemaVersion: SchemaVersion = snapshot.schemaVersion === 2 ? 2 : 1;
-  checkSnapshot(snapshot, schemaVersion);
+  checkSnapshot(snapshot, SAVED_FORMAT);
   if (!object(signature) || signature.algorithm !== 'SHA-256' || typeof signature.value !== 'string' || !/^[a-f0-9]{64}$/.test(signature.value)) fail('Verificação de integridade ausente ou inválida.');
   exactKeys(signature, ['algorithm', 'value']);
   if (await checksum(snapshot) !== signature.value) fail('O conteúdo mudou desde a exportação. Nenhum dado foi alterado.');
-  if (schemaVersion === 1) return { backup: value as unknown as ProgressBackup, summary: summarizeProgress(snapshot) };
-  // Format 2: back to the memory shape, checked as any format 1 archive.
+  // Back to the memory shape, checked as the app holds it.
   const memory = fromFormat2(snapshot);
   checkSnapshot(memory);
   return { backup: { ...memory, checksum: { algorithm: 'SHA-256', value: await checksum(memory) } }, summary: summarizeProgress(memory) };

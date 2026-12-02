@@ -42,11 +42,11 @@ test('consent, fabricated command, cancelled preview and different user block be
 });
 
 test('server errors identify the failed stage without exposing raw SQL details or archive bytes',async()=>{
- const f=await setup(),command=await f.transport.prepare({archive:f.archive,expectedRevision:'legacy',allProfilesConfirmed:true});
- f.hooks.beforeRpc=async call=>call.name==='progress_account_adopt_legacy'?{message:'progress_invalid_archive',code:'22023'}:null;
- await assert.rejects(f.transport.commit(command),/servidor recusou a estrutura ou versão do arquivo durante a adoção/);
- f.hooks.beforeRpc=async call=>call.name==='progress_account_adopt_legacy'?{message:'internal SQL detail that must stay private',code:'42702'}:null;
- await assert.rejects(f.transport.commit(command),error=>error.message.includes('adoção dos registros anteriores (código 42702)')&&!error.message.includes('internal SQL detail'));
+ const f=await setup(),command=await f.prepare();
+ f.hooks.beforeRpc=async call=>call.name==='progress_account_commit'?{message:'progress_invalid_archive',code:'22023'}:null;
+ await assert.rejects(f.transport.commit(command),/servidor recusou a estrutura ou versão do arquivo durante o envio/);
+ f.hooks.beforeRpc=async call=>call.name==='progress_account_commit'?{message:'internal SQL detail that must stay private',code:'42702'}:null;
+ await assert.rejects(f.transport.commit(command),error=>error.message.includes('envio do arquivo integral (código 42702)')&&!error.message.includes('internal SQL detail'));
  assert.equal((await f.transport.readProgress(f.userId)).kind,'empty');
 });
 
@@ -67,14 +67,6 @@ test('a later revision invalidates old confirmation and stale CAS cannot erase t
  const f=await setup(),first=await f.prepare(),receipt=await f.transport.commit(first);f.local.core.getState().addDraft('Outra edição','');
  const archive=await f.local.createProgressBackup(f.local.captureProgress('http://fixture.test')),second=await f.transport.prepare({archive,expectedRevision:receipt.revision,allProfilesConfirmed:true});await f.transport.commit(second);
  await assert.rejects(f.transport.confirm(first),/não corresponde mais/);const stale=await f.prepare();await assert.rejects(f.transport.commit(stale),/online mudou/);assert.equal((await f.transport.readProgress(f.userId)).archive,archive);
-});
-
-test('legacy content is explicit, preserved by adoption and never treated as a new empty account',async()=>{
- const f=await setup();await userQuery(db,f.userId,'insert into public.drafts(user_id,title) values($1,$2)',[f.userId,'Legado']);const legacy=await f.transport.readProgress(f.userId);assert.deepEqual({kind:legacy.kind,revision:legacy.revision,complete:legacy.complete},{kind:'legacy',revision:'legacy',complete:false});
- const emptyCommand=await f.prepare();await assert.rejects(f.transport.commit(emptyCommand),/dados no formato anterior/);
- const command=await f.transport.prepare({archive:f.archive,expectedRevision:'legacy',allProfilesConfirmed:true});const receipt=await f.transport.commit(command);assert.equal(receipt.expectedRevision,'legacy');assert.equal((await f.transport.readProgress(f.userId)).archive,f.archive);
- const snapshot=await db.query('select legacy_snapshot from progress_private.legacy_adoptions where user_id=$1',[f.userId]);assert.equal(snapshot.rows[0].legacy_snapshot.drafts[0].title,'Legado');assert.equal((await userQuery(db,f.userId,'select title from public.drafts where user_id=$1',[f.userId])).rows[0].title,'Legado');
- f.hooks.beforeRpc=async()=>({message:'function is not available'});await assert.rejects(f.transport.readProgress(f.userId),/servidor não confirmou/);
 });
 
 test('abort and late user/generation changes reject results; a server receipt remains available for deliberate recovery',async()=>{

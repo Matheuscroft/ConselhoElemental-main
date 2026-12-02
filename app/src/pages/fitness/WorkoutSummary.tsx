@@ -59,7 +59,7 @@ export const WorkoutSummary: React.FC = () => {
   const Icon = CATEGORY_ICONS[session.exerciseResults[0]?.modality ?? nativeTemplates.find((template) => template.id === session.templateId)?.modality ?? 'mixed'] ?? CATEGORY_ICONS.mixed;
   const xp = resolveNativeSessionXp(session, coreState);
   const completedSets = session.exerciseResults.flatMap((exercise) => exercise.sets).filter((set) => set.completed && !set.skipped);
-  const coreLog = coreState.executionLogs.find((log) => log.id === session.coreExecutionLogId) ?? session.coreReceipt;
+  const coreLog = coreState.executionLogs.find((log) => log.id === session.coreExecutionLogId);
   const timeRange = formatTimeRange(session.startedAt, session.completedAt);
   const distance = completedSets.reduce((sum, set) => sum + (set.distanceMeters ?? 0), 0);
   const distanceSets = completedSets.filter(set => set.measureMode === 'duration' && (set.distanceMeters ?? 0) > 0);

@@ -32,7 +32,7 @@ test('new-account entry imports no stores/Auth and matches existing initial proj
  const normalize=v=>{v=JSON.parse(JSON.stringify(v));delete v.user.id;delete v.user.joinedAt;return v;};
  assert.deepEqual(normalize(a.stores.core.state),normalize(initial));
  assert.deepEqual(a.stores.fitness.state,f.fitness.persist.getOptions().partialize(f.fitness.getInitialState()));
- assert.notEqual(a.stores.core.state.user.id,b.stores.core.state.user.id);a.stores.core.state.onboarding.selectedAreas.push('synthetic');assert.deepEqual(b.stores.core.state.onboarding.selectedAreas,[]);
+ assert.notEqual(a.stores.core.state.user.id,b.stores.core.state.user.id);a.stores.core.state.customAreas.push({id:'synthetic'});assert.deepEqual(b.stores.core.state.customAreas,[]);
 });
 
 test('new journey uses real journal, SQL CAS, durable intent and readback, keeps zero XP and distinct owners',async()=>{
@@ -40,7 +40,7 @@ test('new journey uses real journal, SQL CAS, durable intent and readback, keeps
  for(const f of [a,b]){
   f.rpcHook(async(when,name)=>{if(when==='before'&&name==='progress_account_commit')assert.ok(f.memory.get(intent));});
   const result=await f.start();assert.equal(result.receipt.userId,f.userId);assert.equal(f.memory.get(journal),undefined);assert.equal(f.memory.get(intent),undefined);assert.equal(f.memory.get(binding),result.bindingRaw);
-  const remote=await f.transport.readProgress(f.userId),snapshot=JSON.parse(remote.archive);assert.equal(snapshot.stores.core.state.user.xp_air,0);assert.equal(snapshot.stores.core.state.user.pranaLevel,100);
+  const remote=await f.transport.readProgress(f.userId),snapshot=(await fixture().inspectProgressBackup(remote.archive)).backup;assert.equal(snapshot.stores.core.state.user.xp_air,0);assert.equal(snapshot.stores.core.state.user.pranaLevel,100);
   assert.deepEqual(JSON.parse(f.memory.get(core)).state,snapshot.stores.core.state);assert.deepEqual(JSON.parse(f.memory.get(fitness)).state,snapshot.stores.fitness.state);
   const reloaded=fixture([],f.memory);assert.equal(reloaded.core.getState().user.id,snapshot.stores.core.state.user.id);assert.equal(reloaded.core.getState().tasks.length,0);
  }
@@ -63,12 +63,11 @@ test('closed release, missing consent, unavailable lease and any existing local 
  }
 });
 
-test('remote progress, legacy data, network failure or identity change are never treated as an empty account',async()=>{
- for(const variation of ['snapshot','legacy','offline','identity']){
+test('remote progress, network failure or identity change are never treated as an empty account',async()=>{
+ for(const variation of ['snapshot','offline','identity']){
   const f=await setup();
   if(variation==='snapshot')await f.start();
   if(variation==='snapshot'){f.memory.clear();f.writes.length=0;}
-  if(variation==='legacy')await userQuery(db,f.userId,'insert into public.drafts(user_id,title) values($1,$2)',[f.userId,'Synthetic legacy']);
   if(variation==='offline')f.rpcHook(async(when)=>when==='before'?{message:'offline'}:undefined);
   if(variation==='identity')f.rpcHook(async(when,name)=>{if(when==='after'&&name==='progress_account_read')f.active(false);});
   await assert.rejects(f.start());assert.equal(f.memory.size,0);assert.deepEqual(f.writes,[]);

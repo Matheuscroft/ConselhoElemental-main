@@ -17,5 +17,5 @@ export const createInitialUser = (): User => ({
   joinedAt: new Date(),
 });
 export const createInitialOnboarding = (): OnboardingState => ({
-  step: 0, selectedAreas: [], avatar: AVATARS[0], isComplete: false,
+  step: 0, avatar: AVATARS[0], isComplete: false,
 });

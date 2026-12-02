@@ -50,10 +50,9 @@ const receipt={userId:uid,operationId:'synthetic-operation',revision:'synthetic-
   if(id.endsWith('/account-resume-entry'))return {ACCOUNT_TAB_ACCESS_KEY:'conselho-elemental-tab-access-v1'};
   if(id.endsWith('/stored-progress'))return {StoredProgressAuditError:class StoredProgressAuditError extends Error{constructor(audit){super('synthetic progress audit');this.audit=audit;}}};
   if(id.endsWith('/account-data-inventory'))return {inspectAccountDataInventory:(...args)=>new Promise((resolve,reject)=>requests.push({name:'inspectAccountDataInventory',args,resolve,reject}))};
-  if(id.endsWith('/stored-progress-repair'))return {STORED_PROGRESS_REPAIR_KEY:'conselho-elemental-progress-repair-v1',settleStoredProgressRepair:async()=>{},planStoredProgressRepair:()=>null,applyStoredProgressRepair:async()=>{}};
   if(id.endsWith('/account-release'))return {ACCOUNT_TRANSFER_WRITES_RELEASED:released};
   if(id.endsWith('/account-access-release'))return {ACCOUNT_ACCESS_RELEASED:accessReleased};
-  if(id.endsWith('/account-transport'))return {createSupabaseAccountTransport:(_,guard)=>({guard,verifyIdentity:async()=>({userId:uid}),readProgress:async()=>{if(remoteNow==='fail')throw Error('synthetic read failure');if(remoteNow==='legacy')return {complete:false,userId:uid,kind:'legacy',revision:'legacy'};if(remoteNow==='snapshot')return {complete:true,userId:uid,kind:'snapshot',revision:'22222222-2222-4222-8222-222222222222',archive:'online archive',coverage:{}};return {complete:true,userId:uid,kind:'empty',revision:'empty',archive:null,coverage:{}};}})};
+  if(id.endsWith('/account-transport'))return {createSupabaseAccountTransport:(_,guard)=>({guard,verifyIdentity:async()=>({userId:uid}),readProgress:async()=>{if(remoteNow==='fail')throw Error('synthetic read failure');if(remoteNow==='snapshot')return {complete:true,userId:uid,kind:'snapshot',revision:'22222222-2222-4222-8222-222222222222',archive:'online archive',coverage:{}};return {complete:true,userId:uid,kind:'empty',revision:'empty',archive:null,coverage:{}};}})};
   if(id.endsWith('/account-transfer'))return Object.fromEntries(['beginAccountTransfer','reviewAccountTransfer','finishAccountTransferLocally','pauseAccountTransferLocally'].map(name=>[name,(...args)=>new Promise((resolve,reject)=>requests.push({name,args,resolve,reject}))]));
   if(id.endsWith('/new-account-progress'))return {startNewAccountProgress:(...args)=>new Promise((resolve,reject)=>requests.push({name:'startNewAccountProgress',args,resolve,reject}))};
   if(id.endsWith('/account-live-access'))return {rememberAuthenticatedAccountAccess:async(_,options)=>{remembered.push(options);options.storage.setItem('conselho-elemental-tab-access-v1','synthetic access');},prepareLiveAccountAccess:async(owned,options)=>({...options,allProfilesConfirmed:true,client:owned.client,dispose:owned.dispose})};
@@ -161,7 +160,7 @@ test('provider failure return shows a safe message with a discreet code and buil
 
 // ── After sign-in the device opens by itself (Matheus, 30/11/2026: no screen asks to compare, choose, download or confirm) ──
 const loginAs=async f=>{await flush();f.render();f.fill('email','synthetic@example.invalid');f.fill('password','synthetic test password');await signed(f);};
-const onlineArchive=JSON.stringify({stores:{core:{state:{tasks:[{id:'t1'}],habits:[],actions:[],executionLogs:[],projects:[],quests:[],drafts:[],cycleSequences:[],commitments:[],user:{xp_earth:12,xp_fire:0,xp_water:0,xp_air:0}}},fitness:{state:{accountDataById:{},nativeDataById:{}}}}});
+const onlineArchive=JSON.stringify({stores:{core:{state:{tasks:[{id:'t1'}],habits:[],actions:[],executionLogs:[],projects:[],quests:[],drafts:[],cycleSequences:[],commitments:[],user:{xp_earth:12,xp_fire:0,xp_water:0,xp_air:0}}},fitness:{state:{customExercises:[],templates:[],activeNativeSession:null,nativeHistory:[],nativeCheckins:{},bodyMeasurements:[],ratings:[]}}}});
 const reviewed={localArchive:null,remoteArchive:onlineArchive,pendingArchive:null,revision:'22222222-2222-4222-8222-222222222222',localSummary:null,remoteSummary:{createdAt:'2026-10-29T12:00:00Z',tasks:1,habits:0,sessions:0},comparison:null};
 const localData={stores:{core:{state:{tasks:[{id:'t9'}],habits:[],user:{xp_fire:3}}},fitness:{state:{}}}};
 const buttons=f=>f.nodes().filter(n=>n.type==='button').map(n=>text(n.props.children));
@@ -173,7 +172,7 @@ test('account empty, device with progress: it is saved to the account and the ap
  assert.equal(f.nodes().some(n=>n.type==='input'&&['checkbox','radio','file'].includes(n.props.type)&&n.props.name!=='keep-connected'),false);
  assert.doesNotMatch(f.content(),manual);
  const r=await opens(f,'connectCurrentAccountProgress');
- assert.equal(r.args[1].confirmed,true);assert.equal(r.args[1].userId,uid);assert.equal(r.args[0].otherTabsClosed,true);assert.equal(r.args[1].legacyReplacementConfirmed,undefined);
+ assert.equal(r.args[1].confirmed,true);assert.equal(r.args[1].userId,uid);assert.equal(r.args[0].otherTabsClosed,true);
  assert.equal(f.handoffs.length,1);assert.equal(f.handoffs[0].bindingRaw,'confirmed binding');assert.equal(f.handoffs[0].remember,true);assert.equal(f.downloads,0);f.unmount();
 });
 
@@ -198,15 +197,6 @@ test('a device whose summary cannot be read counts as having progress: united, n
 test('a bound device, or one with a send left halfway, just finishes it and opens',async()=>{
  const bound=fixture({handoff:true,bound:true});await loginAs(bound);await opens(bound,'connectCurrentAccountProgress');assert.equal(bound.requests.some(x=>x.name!=='connectCurrentAccountProgress'),false);bound.unmount();
  const halfway=fixture({handoff:true,pending:true});await loginAs(halfway);const r=await opens(halfway,'resumeAccountConnection');assert.equal(r.args[1].raw,'synthetic intent');assert.equal(r.args[1].confirmed,true);halfway.unmount();
-});
-
-test('legacy account: with progress here it is adopted (old records kept); with nothing here it explains and looks again',async()=>{
- const withData=fixture({handoff:true,snapshotData:localData,remoteKind:'legacy'});await loginAs(withData);
- const r=await opens(withData,'connectCurrentAccountProgress');assert.equal(r.args[1].legacyReplacementConfirmed,true);withData.unmount();
- const f=fixture({handoff:true,empty:true,remoteKind:'legacy'});await loginAs(f);await until(()=>{f.render();return /Seu progresso está em outro aparelho/.test(f.content());});
- assert.equal(f.requests.length,0);assert.equal(f.handoffs.length,0);assert.doesNotMatch(f.content(),/Usar só neste aparelho/);
- f.click('Já fiz isso, procurar de novo');await until(()=>{f.render();return /Ainda não encontramos/.test(f.content());});assert.equal(f.requests.length,0);
- f.setRemote('snapshot');f.click('Já fiz isso, procurar de novo');const brought=await opens(f,'uniteAccountProgress');assert.equal(brought.args[1].keepLocal,false);f.unmount();
 });
 
 test('a failure says so, keeps everything, and offers only "Tentar de novo" and sign-out',async()=>{

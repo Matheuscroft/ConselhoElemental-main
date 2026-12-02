@@ -60,10 +60,10 @@ test('any app version from 0.1.85 on is accepted; older or malformed ones are re
 });
 
 test('preview carries findings without changing the archive or current state',async()=>{
- const {f,backup}=await seed();backup.stores.core.state.user.xp_air='bad';
+ const {f,backup}=await seed();backup.stores.core.state.habits[0].completions[0].xpAwarded='bad';
  const original=JSON.stringify(backup);const {checksum,...snapshot}=backup;
  const text=await f.createProgressBackup(snapshot);const memory=[...f.memory];
  const result=await f.compareProgressBackup(text,f.captureProgress('http://fixture.test'));
- assert.ok(result.audit.issues.some(i=>i.path.endsWith('xp_air')));
+ assert.ok(result.audit.issues.some(i=>i.path.includes('completions')));
  assert.equal(JSON.stringify(backup),original);assert.deepEqual([...f.memory],memory);
 });

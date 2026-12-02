@@ -161,8 +161,8 @@ test('strict journal schema rejects rehashed invalid phases, extra keys and inco
 });
 
 test('preparing a restore rejects checksum-valid but critically invalid data without writing',async()=>{
- const {f,before,backup,store}=await setup();const {checksum,...snapshot}=JSON.parse(backup);
- snapshot.stores.core.state.user.xp_fire=-5;
+ const {f,before,backup,store}=await setup();const {checksum,...snapshot}=(await f.inspectProgressBackup(backup)).backup;
+ snapshot.stores.core.state.drafts.push(structuredClone(snapshot.stores.core.state.drafts[0]));
  const corrupted=await f.createProgressBackup(snapshot);const memory=[...store.memory];
  await assert.rejects(prepareRestoreJournal(before,corrupted,origin),/precisam de revisão/);
  assert.deepEqual([...store.memory],memory);assert.equal(store.mutations.length,0);

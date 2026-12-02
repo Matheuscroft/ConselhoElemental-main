@@ -11,7 +11,7 @@ async function setup(){const userId=randomUUID();await db.query('insert into aut
 
 test('actual SQL migration preserves all archive bytes and fields, and receipt matches authenticated owner and hash',async()=>{
  const f=await setup(),empty=await f.read();assert.equal(empty.kind,'empty');assert.equal(empty.archive,null);assert.equal(empty.complete,true);
- const receipt=await f.commit(),current=await f.read();assert.equal(receipt.userId,f.userId);assert.equal(current.archive,f.archive);assert.equal(current.revision,receipt.revision);assert.equal(current.coverage.core.length,15);assert.equal(current.coverage.fitness.length,7);
+ const receipt=await f.commit(),current=await f.read();assert.equal(receipt.userId,f.userId);assert.equal(current.archive,f.archive);assert.equal(current.revision,receipt.revision);assert.equal(current.coverage.core.length,14);assert.equal(current.coverage.fitness.length,7);
  const verified=await f.f.inspectProgressBackup(current.archive);assert.equal(verified.backup.stores.core.state.user.xp_water,11);assert.ok(Array.isArray(verified.backup.stores.fitness.state.nativeHistory));
 });
 
@@ -47,20 +47,6 @@ test('failure between state and receipt rolls back both, and retry can safely us
  create trigger test_receipt_failure before insert on progress_private.account_receipts for each row execute function progress_private.test_receipt_failure();`);
  try{await assert.rejects(f.commit({operation}),/synthetic failure/);}finally{await db.exec('drop trigger test_receipt_failure on progress_private.account_receipts;drop function progress_private.test_receipt_failure();');}
  assert.equal((await f.read()).kind,'empty');await f.commit({operation});assert.equal((await f.read()).archive,f.archive);
-});
-
-test('legacy data is never silently treated as empty or overwritten, and unassociated accounts retain the old service behavior',async()=>{
- const f=await setup();await userQuery(db,f.userId,'insert into public.drafts(user_id,title,payload) values($1,$2,$3)',[f.userId,'Legado preservado','{}']);
- const result=await f.read();assert.equal(result.kind,'legacy');assert.equal(result.complete,false);await assert.rejects(f.commit(),/progress_legacy_requires_review/);
- assert.equal((await userQuery(db,f.userId,'select title from public.drafts where user_id=$1',[f.userId])).rows[0].title,'Legado preservado');
-});
-
-test('associated accounts block old partial writes without modifying existing rows; independent accounts are unaffected',async()=>{
- const f=await setup();await userQuery(db,f.userId,'insert into public.profiles(id,display_name) values($1,$2)',[f.userId,'Nome anterior']);await f.commit();
- await assert.rejects(userQuery(db,f.userId,'insert into public.drafts(user_id,title) values($1,$2)',[f.userId,'Sync antigo']),/progress_legacy_write_blocked/);
- await assert.rejects(userQuery(db,f.userId,'update public.profiles set display_name=$2 where id=$1',[f.userId,'Substituição antiga']),/progress_legacy_write_blocked/);
- assert.equal((await userQuery(db,f.userId,'select display_name from public.profiles where id=$1',[f.userId])).rows[0].display_name,'Nome anterior');
- const other=await setup();await userQuery(db,other.userId,'insert into public.drafts(user_id,title) values($1,$2)',[other.userId,'Permitido']);assert.equal((await other.read()).kind,'legacy');
 });
 
 test('migration exposes only invoker wrappers and owner-bound private entrypoints, with no client table grants',async()=>{

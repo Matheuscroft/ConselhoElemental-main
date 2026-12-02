@@ -94,7 +94,7 @@ export function auditWorkouts(data: Data, path: string, report: Report): void {
     dates(v, p, ['startedAt'], ['completedAt', 'scheduledAt', 'pausedAt']);
     if (v.status === 'completed' && !date(v.completedAt)) bad(p, 'Sessão concluída sem data válida.');
     fields(v, p, ['durationSeconds', 'totalER'], true);
-    fields(v, p, ['earnedXp', 'baseValue', 'activeDurationSeconds', 'pausedSeconds']);
+    fields(v, p, ['baseValue', 'activeDurationSeconds', 'pausedSeconds']);
     if ('effortLevel' in v && (!Number.isInteger(v.effortLevel) || (v.effortLevel as number) < 1 || (v.effortLevel as number) > 5)) bad(p, 'Esforço da sessão inválido.');
     if ('executionMode' in v && !['LIVE', 'CHECKIN'].includes(v.executionMode as string)) bad(p, 'Modo de execução da sessão inválido.');
     if ('durationSource' in v && !['MEASURED', 'DECLARED_PLANNED'].includes(v.durationSource as string)) bad(p, 'Origem da duração da sessão inválida.');
@@ -102,20 +102,6 @@ export function auditWorkouts(data: Data, path: string, report: Report): void {
       if (key in v && !uuid(v[key])) bad(`${p}.${key}`, 'Referência registrada da sessão inválida.');
     }
     list(v.exerciseResults, `${p}.exerciseResults`, exercise);
-    if ('coreReceipt' in v) {
-      if (!object(v.coreReceipt)) bad(`${p}.coreReceipt`, 'Recibo de treino inválido.');
-      else {
-        const r = v.coreReceipt;
-        if (!text(r.id) || !text(r.subjectId) || typeof r.fullCompletion !== 'boolean' || !Array.isArray(r.completedItemIds) || r.completedItemIds.some(id => !text(id))) bad(`${p}.coreReceipt`, 'Recibo de treino incompleto.');
-        dates(r, `${p}.coreReceipt`, ['timestamp']);
-        fields(r, `${p}.coreReceipt`, ['executedValue', 'actualTimeMinutes', 'actualEffortLevel', 'bonusApplied'], true);
-        if (v.coreExecutionLogId != null && r.id !== v.coreExecutionLogId) bad(p, 'Recibo e sessão apontam para execuções diferentes.');
-        if ((v.coreEntityId != null && r.subjectId !== v.coreEntityId)
-          || (v.coreHabitId != null && (r.subjectId !== v.coreHabitId || r.subjectType !== 'HABIT'))
-          || ('sourceRefId' in r && r.sourceRefId !== v.id)
-          || ('sourceModule' in r && r.sourceModule !== 'modulo_treino')) bad(p, 'O recibo está vinculado a outra atividade ou sessão.');
-      }
-    }
   }
   list(data.customExercises, `${path}.customExercises`, catalogue);
   list(data.templates, `${path}.templates`, plan);

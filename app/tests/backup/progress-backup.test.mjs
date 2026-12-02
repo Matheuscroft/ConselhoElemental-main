@@ -45,7 +45,7 @@ test('tampered, truncated, oversized, future and credential-shaped envelopes are
   const edited=JSON.parse(text);edited.stores.core.state.user.name='Outro';await assert.rejects(f.inspectProgressBackup(JSON.stringify(edited)),/conteúdo mudou/);
   await assert.rejects(f.inspectProgressBackup(text.slice(0,-5)),/JSON/);
   await assert.rejects(f.inspectProgressBackup(' '.repeat(f.MAX_BACKUP_BYTES+1)),/20 MB/);
-  for(const modify of [v=>v.schemaVersion=2,v=>delete v.stores.fitness,v=>v.stores.core.version=1,v=>v.stores.core.state.session={access_token:'test'},v=>v.stores.core.state.tasks={},v=>v.checksum.algorithm='MD5',v=>v.source.accountId='extra']) {
+  for(const modify of [v=>v.schemaVersion=1,v=>delete v.stores.fitness,v=>v.stores.core.version=1,v=>v.stores.core.state.session={access_token:'test'},v=>v.stores.core.state.tasks={},v=>v.checksum.algorithm='MD5',v=>v.source.accountId='extra']) {
     const value=JSON.parse(text);modify(value);await assert.rejects(f.inspectProgressBackup(JSON.stringify(value)));
   }
   await assert.rejects(f.inspectProgressBackup(text.replace(/"user":\s*\{/,'"user": {"__proto__": {},')),/chave incompatível/);

@@ -5,7 +5,6 @@ import { mutateProfileReminders, type ProfileReminders, type ReminderMutation } 
 import { recurrenceMatchesDate, defaultRecurrenceConfig, operationalDateKey } from '@/lib/temporal/recurrence';
 import { achievementPlan, achievementXpKeys, type AchievementKind } from '@/lib/achievement-completion';
 import { withTaskXpUpdate } from '@/lib/task-rewards';
-import { planCycleXpRecovery, recoverCycleReceipts, type CycleXpRecoveryPlan } from '@/lib/cycles/xp-recovery';
 import { applyCycleXpDelta } from '@/lib/cycles/reward-ledger';
 import { dailyDateKey, validateDailyTracking } from '@/lib/cycles/daily-tracking';
 import { habitMatchesDate } from '@/lib/temporal/habit-schedule';
@@ -297,7 +296,6 @@ interface AppState {
   user: User;
   updateUser: (updates: Partial<User>) => void;
   mutateOccurrenceReminder: (userId: string, revision: number, mutation: ReminderMutation) => ProfileReminders;
-  recoverCycleXp: (signature: string) => { plan: CycleXpRecoveryPlan; backupKey: string | null };
   getLevelProgress: () => ReturnType<typeof LevelingCalculatorService.calculateAvatar>;
   getElementLevelProgress: (elementId: ElementId) => ReturnType<typeof LevelingCalculatorService.calculate>;
   getMasteryProgress: () => { avatar: ReturnType<typeof LevelingCalculatorService.calculateAvatar>; terra: ReturnType<typeof LevelingCalculatorService.calculate>; fogo: ReturnType<typeof LevelingCalculatorService.calculate>; agua: ReturnType<typeof LevelingCalculatorService.calculate>; ar: ReturnType<typeof LevelingCalculatorService.calculate> };
@@ -318,10 +316,7 @@ interface AppState {
   customAreas: Area[];
   addCustomArea: (name: string, elementId: ElementId) => Area;
   customSubareas: Record<string, Area[]>;
-  linkedSubareasByAreaId: Record<string, string[]>;
   addCustomSubarea: (parentAreaId: string, name: string, elementId: ElementId, color: string) => Area;
-  /** Clears what older versions kept as the person's choice of areas and subareas (every area belongs to everyone). */
-  forgetAreaChoices: () => void;
   removeCustomSubarea: (parentAreaId: string, subareaId: string) => void;
   
   // ========== TAREFAS (RITUAIS) ==========
@@ -367,8 +362,7 @@ interface AppState {
     metadata?: { startedAtCycleSeconds?: number; endedAtCycleSeconds?: number }
   ) => number;
   uncompleteHabit: (habitId: string, completionDate: Date) => void;
-  undoNativeHabitCompletion: (habitId: string, logId: string, receipt?: ExecutionLog) => void;
-  removeEmptyNativeExecution: (receipt: ExecutionLog) => void;
+  undoNativeHabitCompletion: (habitId: string, logId: string) => void;
   duplicateHabit: (habitId: string) => Habit;
   moveHabitUp: (habitId: string) => void;
   moveHabitDown: (habitId: string) => void;
@@ -563,9 +557,9 @@ export const useAppStore = create<AppState>()(
         }));
         return log;
       },
-      undoNativeHabitCompletion: (habitId, logId, receipt) => {
+      undoNativeHabitCompletion: (habitId, logId) => {
         const state = get();
-        const candidate = state.executionLogs.find((item) => item.id === logId) ?? receipt;
+        const candidate = state.executionLogs.find((item) => item.id === logId);
         const log = candidate?.id === logId && candidate.subjectId === habitId && candidate.subjectType === 'HABIT' && candidate.sourceModule === 'modulo_treino' ? candidate : undefined;
         const habit = state.habits.find((item) => item.id === habitId && item.sourceModule === 'modulo_treino');
         if (!log || !habit || !habit.completions.some((item) => item.id === log.id)) throw new Error('O registro de pontuação não está disponível para desfazer com segurança.');
@@ -588,19 +582,6 @@ export const useAppStore = create<AppState>()(
             pranaLevel: Math.max(0, Math.min(100, (current.user.pranaLevel ?? 100)-(log.pranaDeltaApplied ?? 0))) },
         }));
       },
-      removeEmptyNativeExecution: (receipt) => {
-        const state = get();
-        const log = state.executionLogs.find((item) => item.id === receipt.id) ?? receipt;
-        if (log.sourceModule !== 'modulo_treino' || log.executedValue !== 0 || log.baseValue !== 0 || !Number.isFinite(log.actualTimeMinutes) || !Number.isFinite(log.pranaDeltaApplied) || log.actualTimeMinutes < 0 || log.actualTimeMinutes >= 1) throw new Error('Este registro não é uma sessão vazia curta.');
-        if (log.subjectType === 'HABIT') { get().undoNativeHabitCompletion(log.subjectId, log.id, log); return; }
-        if (log.subjectType !== 'ACTION' || !state.tasks.some((task) => task.id === log.subjectId && task.sourceModule === 'modulo_treino' && task.sourceRefId === log.sourceRefId && task.isCompleted && task.completedScore === 0)) throw new Error('O registro Core não está disponível para remover com segurança.');
-        set((current) => ({
-          tasks: current.tasks.filter((item) => item.id !== log.subjectId),
-          actions: current.actions.filter((item) => item.id !== log.subjectId),
-          executionLogs: current.executionLogs.filter((item) => item.id !== log.id),
-          user: { ...current.user, pranaLevel: Math.max(0, Math.min(100, (current.user.pranaLevel ?? 100) - (log.pranaDeltaApplied ?? 0))) },
-        }));
-      },
       user: initialUser,
       
       mutateOccurrenceReminder: (userId, revision, mutation) => {
@@ -619,21 +600,6 @@ export const useAppStore = create<AppState>()(
         }));
       },
       
-      recoverCycleXp: (signature) => {
-        const state = get();
-        const plan = planCycleXpRecovery(state.habits);
-        if (plan.signature !== signature) throw new Error('Os registros mudaram. Confira a prévia novamente.');
-        if (!plan.entries.length) return { plan, backupKey: null };
-        if (!Number.isFinite(plan.total) || plan.total > Number.MAX_SAFE_INTEGER) throw new Error('Total fora do limite seguro de precisão.');
-        const backupKey = `conselho-cycle-xp-backup:${crypto.randomUUID()}`;
-        const snapshot = JSON.stringify({ schema: 1, purpose: 'cycle-xp-recovery', savedAt: new Date().toISOString(), user: state.user, habits: state.habits });
-        // The explicit recovery is blocked if its pre-change backup cannot be stored and read back.
-        window.localStorage.setItem(backupKey, snapshot);
-        if (window.localStorage.getItem(backupKey) !== snapshot) throw new Error('Não foi possível verificar a cópia anterior.');
-        const habits = recoverCycleReceipts(state.habits, plan);
-        set({ habits, user: applyCycleXpDelta(state.user, state.habits, habits) });
-        return { plan, backupKey };
-      },
 
       getLevelProgress: () => LevelingCalculatorService.calculateAvatar(get().user),
       getElementLevelProgress: (elementId) => {
@@ -702,7 +668,6 @@ export const useAppStore = create<AppState>()(
       // ========== AREAS CUSTOMIZADAS ==========
       customAreas: [],
       customSubareas: {},
-      linkedSubareasByAreaId: {},
 
       addCustomArea: (name, elementId) => {
         const trimmedName = name.trim();
@@ -753,14 +718,6 @@ export const useAppStore = create<AppState>()(
         }));
 
         return customSubarea;
-      },
-
-      forgetAreaChoices: () => {
-        // Every area belongs to everyone (Matheus, 01/12/2026): no choice of areas is kept any more.
-        set((state) => ({
-          onboarding: { ...state.onboarding, selectedAreas: [] },
-          linkedSubareasByAreaId: {},
-        }));
       },
 
       removeCustomSubarea: (parentAreaId, subareaId) => {
@@ -4443,18 +4400,12 @@ export const useAppStore = create<AppState>()(
       name: 'conselho-elemental-storage',
       onRehydrateStorage: () => (state) => {
         if (!state) return;
-        // The saved copy may be stale (versions before 11d): rebuild it once, writing only if it changed.
+        // Derived values (actions, goal copies, XP) are rebuilt on load, writing only if something changed.
         const tasks = state.tasks ?? [], carried = carryStepCompletions(tasks, state.actions);
         const goals = refreshGoalCopies(carried, state.habits ?? [], state.quests ?? [], state.projects ?? []);
         if (carried !== tasks || goals.quests !== state.quests || goals.projects !== state.projects
           || xpFromLedger(state as unknown as Record<string, unknown>, state.user) !== state.user
           || JSON.stringify(deriveActions(carried, state.habits ?? [])) !== JSON.stringify(state.actions ?? [])) state.refreshDerived();
-        // The old single "experience" balance has no executed events behind it: it no longer counts (item 12).
-        state.recomputeUserProgress();
-        // Choices of areas kept by older versions are dropped once (item 15).
-        const chose = (data: { onboarding?: OnboardingState; linkedSubareasByAreaId?: Record<string, string[]> } | undefined) =>
-          !!data && ((data.onboarding?.selectedAreas?.length ?? 0) > 0 || Object.keys(data.linkedSubareasByAreaId ?? {}).length > 0);
-        if (chose(state)) state.forgetAreaChoices();
       },
       partialize: (state) => ({
         executionLogs: state.executionLogs,
@@ -4462,7 +4413,6 @@ export const useAppStore = create<AppState>()(
         onboarding: state.onboarding,
         customAreas: state.customAreas,
         customSubareas: state.customSubareas,
-        linkedSubareasByAreaId: state.linkedSubareasByAreaId,
         actions: state.actions,
         tasks: state.tasks,
         habits: state.habits,

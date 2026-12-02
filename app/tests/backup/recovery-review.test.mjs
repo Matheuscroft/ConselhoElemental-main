@@ -10,7 +10,7 @@ const origin='http://fixture.test';
 async function setup(empty=false){
  const f=fixture();f.core.getState().addDraft('Registro sintético','');
  const snapshot=f.captureProgress(origin),before=empty?{core:null,fitness:null}:Object.fromEntries(Object.entries(snapshot.stores).map(([part,v])=>[part,JSON.stringify({state:v.state,version:v.version})]));
- const target=structuredClone(snapshot);target.stores.core.state.drafts.push({...target.stores.core.state.drafts[0],id:'second',title:'Segundo registro'});target.stores.core.state.user.xp_air=13;
+ const target=structuredClone(snapshot);target.stores.core.state.drafts.push({...target.stores.core.state.drafts[0],id:'second',title:'Segundo registro'});
  const journal=await prepareRestoreJournal(before,await f.createProgressBackup(target),origin);
  const memory=new Map(Object.entries(before).filter(([,v])=>v!==null).map(([p,v])=>[f.STORE_KEYS[p],v])),writes=[],reads=[];
  let hook=()=>{};
@@ -83,7 +83,7 @@ test('copies export each protected pair exactly, preserving XP and IDs instead o
  for(const side of ['before','target']){
   const text=await createRecoverySafetyCopy(f.storage,review,side,origin),{backup}=await f.f.inspectProgressBackup(text);
   for(const part of ['core','fitness'])assert.deepEqual(backup.stores[part],{key:f.f.STORE_KEYS[part],...JSON.parse(journal[side][part])});
-  assert.equal(backup.stores.core.state.user.xp_air,side==='target'?13:0);assert.doesNotMatch(text,/synthetic-auth-secret|private-auth-session/);
+  assert.equal(backup.stores.core.state.drafts.length,side==='target'?2:1);assert.doesNotMatch(text,/synthetic-auth-secret|private-auth-session/);
  }
  assert.deepEqual([...f.memory],before);assert.equal(f.writes.length,count);
 });

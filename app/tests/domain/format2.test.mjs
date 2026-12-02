@@ -80,7 +80,7 @@ test('format 2 saves each thing once: no derived lists, no copies, no balances',
 test('decoding gives back what the app holds: every list, every record, the derived values', () => {
   const { core } = rich();
   const decoded = decodeCore(plain(encodeCore(core)));
-  for (const key of ['tasks', 'habits', 'quests', 'projects', 'executionLogs', 'actions', 'drafts', 'cycleSequences', 'sequenceMemberships', 'commitments', 'customAreas', 'onboarding', 'customSubareas', 'linkedSubareasByAreaId']) {
+  for (const key of ['tasks', 'habits', 'quests', 'projects', 'executionLogs', 'actions', 'drafts', 'cycleSequences', 'sequenceMemberships', 'commitments', 'customAreas', 'onboarding', 'customSubareas']) {
     assert.equal(canonicalJson(plain(decoded[key])), canonicalJson(core[key]), key);
   }
   assert.equal(canonicalJson(plain(decoded.user)), canonicalJson(core.user), 'XP balances are rebuilt from the events');

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { createAccountDatabase } from './load-account-db.mjs';
 import { fixture } from './load-progress.mjs';
 
@@ -17,7 +18,7 @@ function withProgress() {
 
 test('an exported copy is saved in format 2 and comes back as the same progress', async () => {
   const f = withProgress(), snapshot = f.captureProgress(origin);
-  const text = await f.createProgressBackup(snapshot, { format: 2 });
+  const text = await f.createProgressBackup(snapshot);
   const saved = JSON.parse(text);
   assert.equal(saved.schemaVersion, 2);
   assert.equal('actions' in saved.stores.core.state, false);
@@ -27,30 +28,32 @@ test('an exported copy is saved in format 2 and comes back as the same progress'
   assert.equal(f.progressFingerprint(backup), f.progressFingerprint(snapshot));
   assert.equal(summary.tasks, 1);
   assert.equal(backup.stores.core.state.user.xp_air, snapshot.stores.core.state.user.xp_air, 'XP rebuilt from the events');
-  assert.ok(text.length < (await f.createProgressBackup(snapshot)).length, 'smaller than format 1');
 });
 
-test('internal safety copies stay in format 1, byte for byte', async () => {
+test('one format: every copy is format 2 and a format 1 file is refused (fresh start, 02/12/2026)', async () => {
   const f = withProgress(), snapshot = f.captureProgress(origin);
   const text = await f.createProgressBackup(snapshot);
-  assert.equal(JSON.parse(text).schemaVersion, 1);
-  assert.deepEqual(JSON.parse(text).stores, JSON.parse(JSON.stringify(snapshot.stores)));
+  assert.equal(JSON.parse(text).schemaVersion, 2);
+  assert.equal(f.progressFingerprint((await f.inspectProgressBackup(text)).backup), f.progressFingerprint(snapshot), 'it comes back as the same progress');
+  const old = { ...snapshot, checksum: { algorithm: 'SHA-256', value: '0'.repeat(64) } };
+  await assert.rejects(f.inspectProgressBackup(JSON.stringify(old)), /não suportado/);
 });
 
 test('a changed format 2 copy is refused by its checksum', async () => {
-  const f = withProgress(), text = await f.createProgressBackup(f.captureProgress(origin), { format: 2 });
+  const f = withProgress(), text = await f.createProgressBackup(f.captureProgress(origin));
   const changed = JSON.parse(text); changed.stores.core.state.events.pop();
   await assert.rejects(f.inspectProgressBackup(JSON.stringify(changed)), /mudou desde a exportação/);
 });
 
-test('the account server accepts format 2 next to format 1 and refuses a format 2 with format 1 lists', async () => {
+test('the account server accepts only format 2', async () => {
   const db = await createAccountDatabase();
   try {
     const f = withProgress(), snapshot = f.captureProgress(origin);
-    const v2 = await f.createProgressBackup(snapshot, { format: 2 }), v1 = await f.createProgressBackup(snapshot);
+    const v2 = await f.createProgressBackup(snapshot);
     assert.match((await validate(db, v2)).rows[0].value, /^[a-f0-9]{64}$/);
-    assert.match((await validate(db, v1)).rows[0].value, /^[a-f0-9]{64}$/, 'format 1 is still accepted');
-    // Format 2 must carry `events` and not `actions`; format 1 the opposite.
+    // A memory-shaped archive (the old format 1), even with a valid checksum, is refused.
+    const v1 = JSON.stringify({ ...snapshot, checksum: { algorithm: 'SHA-256', value: createHash('sha256').update(JSON.stringify(snapshot)).digest('hex') } });
+    await assert.rejects(validate(db, v1), /progress_invalid_archive/);
     const mixed = JSON.parse(v1); mixed.schemaVersion = 2;
     await assert.rejects(validate(db, JSON.stringify(mixed)), /progress_invalid_archive/);
     const future = JSON.parse(v2); future.schemaVersion = 3;
@@ -60,7 +63,7 @@ test('the account server accepts format 2 next to format 1 and refuses a format 
 
 test('account saves are compact; only the exported copy is indented for a person to read (item 10)', async () => {
   const f = withProgress(), snapshot = f.captureProgress(origin);
-  const saved = await f.createProgressBackup(snapshot, { format: 2 }), exported = await f.createProgressBackup(snapshot, { format: 2, readable: true });
+  const saved = await f.createProgressBackup(snapshot), exported = await f.createProgressBackup(snapshot, { readable: true });
   assert.equal(saved.includes('\n'), false);
   assert.ok(exported.includes('\n  '));
   assert.ok(saved.length < exported.length * 0.8, 'indentation alone made saves much larger');

@@ -26,7 +26,6 @@ import { ACCOUNT_TAB_ACCESS_KEY } from '@/lib/backup/account-resume-entry';
 import { accountAccessStorage, saveRememberChoice, takeRememberChoice } from '@/lib/backup/account-access-storage';
 import { StoredProgressAuditError } from '@/lib/backup/stored-progress';
 import type { ProgressIssue } from '@/lib/backup/critical-progress';
-import { applyStoredProgressRepair, planStoredProgressRepair, settleStoredProgressRepair, STORED_PROGRESS_REPAIR_KEY, type StoredProgressRepairPlan, type StoredProgressRepairSummary } from '@/lib/backup/stored-progress-repair';
 type Session = ReturnType<typeof import('@/lib/backup/account-session').createAccountReviewSession>;
 
 type StoredRecord = Record<string, unknown>;
@@ -49,8 +48,7 @@ function summarizeLocalJourney(snapshot: ProgressSnapshot | null | undefined) {
   return { empty: activity === 0, available: true };
 }
 
-type RemoteLook = { kind: 'looking' | 'empty' | 'legacy' | 'snapshot' | 'error' };
-type Step = 'entrada' | 'abrindo' | 'ajuste' | 'antigo-sem';
+type Step = 'entrada' | 'abrindo' | 'ajuste';
 const signedInNotice=(address?:string|null)=>address&&address.trim()?`Você entrou como ${address.trim()}.`:'Você entrou na sua conta.';
 const GoogleIcon=()=><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.45a5.5 5.5 0 0 1-2.39 3.62v3h3.87c2.27-2.09 3.57-5.17 3.57-8.81z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-3c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.28a7.2 7.2 0 0 1 0-4.56v-3.1H1.27a12 12 0 0 0 0 10.76l4-3.1z"/><path fill="#EA4335" d="M12 4.77c1.77 0 3.35.61 4.6 1.8l3.43-3.43C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.62l4 3.1C6.22 6.88 8.87 4.77 12 4.77z"/></svg>;
 /**
@@ -83,25 +81,18 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
   const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
   const [blocked,setBlocked]=useState(false),[repairable,setRepairable]=useState(false);
   const [blockKind,setBlockKind]=useState<'connection'|'progress'|'restore'|null>(null),[progressIssues,setProgressIssues]=useState<ProgressIssue[]>([]);
-  const [progressRepair,setProgressRepair]=useState<StoredProgressRepairSummary|null>(null),[progressRepairError,setProgressRepairError]=useState(''),[repairConsent,setRepairConsent]=useState(false);
   const [ready,setReady]=useState(false);
-  const [remote,setRemote]=useState<RemoteLook|null>(null),[stillLegacy,setStillLegacy]=useState(false);
-  const oauthReturn=useRef<AccountOAuthReturn|null|undefined>(undefined),generation=useRef(0),job=useRef<number|null>(null),alive=useRef(true),session=useRef<Session|null>(null),identity=useRef<string|null>(null),accessRaw=useRef<string|null>(null),heading=useRef<HTMLHeadingElement>(null),emailField=useRef<HTMLInputElement>(null),repairPlan=useRef<StoredProgressRepairPlan|null>(null);
+  const oauthReturn=useRef<AccountOAuthReturn|null|undefined>(undefined),generation=useRef(0),job=useRef<number|null>(null),alive=useRef(true),session=useRef<Session|null>(null),identity=useRef<string|null>(null),accessRaw=useRef<string|null>(null),heading=useRef<HTMLHeadingElement>(null),emailField=useRef<HTMLInputElement>(null);
   /** Single decision point for the saved access: this device (localStorage) or this tab (sessionStorage). */
   const savedAccess=(remember?:boolean)=>accountAccessStorage(remember,window);
-  const pair=()=>JSON.stringify([window.localStorage.getItem(STORE_KEYS.core),window.localStorage.getItem(STORE_KEYS.fitness)]);
   const isCurrent=(token:number)=>alive.current&&generation.current===token;
   function markBlocked(reason:unknown) {
     let restore=false;try{restore=window.localStorage.getItem(RESTORE_JOURNAL_KEY)!==null;}catch{/* storage error remains blocked */}
     const progress=reason instanceof StoredProgressAuditError;
-    let planned:StoredProgressRepairPlan|null=null,repairError='';
-    if(progress&&!restore)try{planned=planStoredProgressRepair(window.localStorage,window.location.origin);}catch(repairReason){repairError=repairReason instanceof Error?repairReason.message:'Estes campos precisam de revisão manual.';}
-    repairPlan.current=planned;setProgressRepair(planned?.summary??null);setProgressRepairError(repairError);setRepairConsent(false);
     setReady(true);setBlocked(true);setRepairable(!restore&&!progress);setBlockKind(restore?'restore':progress?'progress':'connection');setProgressIssues(progress?reason.audit.issues:[]);
     setError(restore?'Há uma recuperação pendente que precisa ser concluída antes de conectar a conta.':progress?reason.message:'A conexão anterior deste aparelho precisa ser reiniciada. Suas atividades locais e qualquer versão já salva na conta continuam preservadas.');
   }
   async function refresh(token:number) {
-    await settleStoredProgressRepair(window.localStorage,window.location.origin);
     if(window.localStorage.getItem(RESTORE_JOURNAL_KEY)!==null)throw new Error('Conclua a recuperação da restauração antes de conferir a conta.');
     // Each saved record must be valid; a broken one shows the reconnect step.
     const bindingRaw=window.localStorage.getItem(ACCOUNT_BINDING_KEY);
@@ -110,7 +101,7 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
     if(raw!==null)await inspectAccountIntent(raw,window.location.origin);
     // Audits this device's progress up front: data that needs repair shows the repair step, not a failed opening.
     if(raw===null&&window.localStorage.getItem(ACCOUNT_RESOLUTION_KEY)===null)readWorkspaceBaseline(window.localStorage,window.location.origin);
-    if(isCurrent(token)){repairPlan.current=null;setBlocked(false);setRepairable(false);setBlockKind(null);setProgressIssues([]);setProgressRepair(null);setProgressRepairError('');setRepairConsent(false);setReady(true);}
+    if(isCurrent(token)){setBlocked(false);setRepairable(false);setBlockKind(null);setProgressIssues([]);setReady(true);}
   }
   useEffect(()=>{
     const ref=generation;alive.current=true;setReady(false);const token=++ref.current;
@@ -141,8 +132,8 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
     })()
       .finally(()=>{if(ref.current===token)setBusy(false);});
     const changed=(event:StorageEvent)=>{
-      if(event.key!==null&&![STORE_KEYS.core,STORE_KEYS.fitness,ACCOUNT_INTENT_KEY,ACCOUNT_BINDING_KEY,ACCOUNT_RESOLUTION_KEY,RESTORE_JOURNAL_KEY,STORED_PROGRESS_REPAIR_KEY,LOCAL_PROGRESS_MODE_KEY].includes(event.key))return;
-      const next=++ref.current;job.current=null;setReady(false);setBusy(false);setRemote(null);setStillLegacy(false);setError('');setMessage('O progresso mudou. Vamos olhar de novo.');
+      if(event.key!==null&&![STORE_KEYS.core,STORE_KEYS.fitness,ACCOUNT_INTENT_KEY,ACCOUNT_BINDING_KEY,ACCOUNT_RESOLUTION_KEY,RESTORE_JOURNAL_KEY,LOCAL_PROGRESS_MODE_KEY].includes(event.key))return;
+      const next=++ref.current;job.current=null;setReady(false);setBusy(false);setError('');setMessage('O progresso mudou. Vamos olhar de novo.');
       void refresh(next).then(()=>{if(isCurrent(next)&&identity.current&&session.current)return openJourney(next);}).catch(reason=>{if(ref.current===next){if(identity.current)setError(reason instanceof Error?reason.message:'Não deu para abrir agora.');else markBlocked(reason);}});
     };
     window.addEventListener('storage',changed);
@@ -172,7 +163,7 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
   function clearAccess(forget=false) {
     if(forget)forgetSavedAccess();
     const opened=session.current;session.current=null;identity.current=null;
-    if(forget&&opened)signOutLocal(opened);else opened?.dispose();setUserId(null);setPassword('');setConfirmation('');setAuthFeedback('');setAuthError('');setRemote(null);setStillLegacy(false);
+    if(forget&&opened)signOutLocal(opened);else opened?.dispose();setUserId(null);setPassword('');setConfirmation('');setAuthFeedback('');setAuthError('');
   }
   function changeAccess(mode:AccountAccessMode) {
     if(!ready||busy||job.current!==null||userId)return;
@@ -195,17 +186,6 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
       setBlocked(false);setRepairable(false);setBlockKind(null);setProgressIssues([]);
       await refresh(token);
       if(isCurrent(token))setMessage('Conexão reiniciada. Agora é só continuar.');
-    });
-  }
-  function repairStoredProgress() {
-    const plan=repairPlan.current;
-    if(!ready||busy||blockKind!=='progress'||!plan||!repairConsent)return;
-    void run(async token=>{
-      const captured=pair();
-      await applyStoredProgressRepair({origin:window.location.origin,storage:()=>window.localStorage,locks:navigator.locks,otherTabsClosed:repairConsent,isCurrent:()=>isCurrent(token)&&pair()===captured},plan);
-      if(!isCurrent(token))return;
-      await refresh(token);
-      if(isCurrent(token))setMessage('Dados antigos corrigidos e conferidos. A atividade foi preservada como item independente; agora você pode salvar este aparelho na conta.');
     });
   }
   /** Every account this device's progress or an interrupted step belongs to. */
@@ -292,23 +272,6 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
       finally{opened.dispose();if(session.current===opened)session.current=null;}
     },true);
   }
-  /** Read-only look at the account: never writes, never adopts, never connects. */
-  async function lookAtAccount(token:number,again=false){
-    const opened=session.current,id=identity.current;
-    if(!opened||!id)return;
-    const current=()=>isCurrent(token)&&session.current===opened&&identity.current===id;
-    setRemote({kind:'looking'});setStillLegacy(false);setMessage('');
-    try{
-      const found=await accountTransport(opened,id,current).readProgress(id);
-      if(!current())return;
-      const kind=found&&typeof found==='object'&&'kind' in found?found.kind:null;
-      if(kind==='snapshot')setRemote({kind:'snapshot'});
-      else if(kind==='legacy'){setRemote({kind:'legacy'});setStillLegacy(again);}
-      else if(kind==='empty')setRemote({kind:'empty'});
-      else throw new Error('Resposta inesperada da conta.');
-    }catch{if(current())setRemote({kind:'error'});}
-  }
-  function lookAgain(again=false){void run(async token=>{await openJourney(token,again);});}
   function accountTransport(opened:Session,id:string,current:()=>boolean){return createSupabaseAccountTransport(opened.client,{expectedUserId:id,currentUserId:()=>identity.current,isCurrent:current});}
   /**
    * After sign-in the device simply opens (Matheus, 30/11/2026: no screen asks to
@@ -326,15 +289,15 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
     try{await openJourney(token);}
     catch(reason){if(isCurrent(token)){setMessage('');setError(reason instanceof Error?reason.message:'Não deu para abrir agora.');}}
   }
-  async function openJourney(token:number,again=false){
+  async function openJourney(token:number){
     const opened=session.current,id=identity.current;
     if(!opened||!id||blocked)return;
-    if(!ACCOUNT_TRANSFER_WRITES_RELEASED||!onStart){await lookAtAccount(token,again);return;}
+    if(!ACCOUNT_TRANSFER_WRITES_RELEASED||!onStart)return;
     const current=()=>isCurrent(token)&&session.current===opened&&identity.current===id;
     const storage=window.localStorage,origin=window.location.origin;
     const context={origin,storage:()=>storage,locks:navigator.locks,otherTabsClosed:true,isCurrent:current};
     const selected=accountTransport(opened,id,current);
-    setRemote({kind:'looking'});setError('');setMessage('Abrindo sua jornada…');
+    setError('');setMessage('Abrindo sua jornada…');
     let result:{bindingRaw:string};
     // Left by an interrupted manual choice in a version before 30/11/2026 (item 9b): no longer resumed here.
     if(storage.getItem(ACCOUNT_RESOLUTION_KEY)!==null)throw new Error('Há uma escolha de versões antiga pela metade neste aparelho. Use “Reparar este aparelho”, no fim da página: ele guarda uma cópia do que está aqui e traz o progresso da conta.');
@@ -351,10 +314,6 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
         setMessage(hasLocal?'Juntando o progresso deste aparelho com o da conta…':'Trazendo seu progresso para este aparelho…');
         result=await uniteAccountProgress(context,{userId:id,keepLocal:hasLocal},selected);
       }
-      else if(kind==='legacy'){
-        if(!hasLocal){setRemote({kind:'legacy'});setStillLegacy(again);setMessage('');return;}
-        result=await connectCurrentAccountProgress(context,{userId:id,confirmed:true,legacyReplacementConfirmed:true},selected);
-      }
       else if(kind==='empty'){setMessage('Salvando seu progresso na conta…');result=await connectCurrentAccountProgress(context,{userId:id,confirmed:true},selected);}
       else throw new Error('Resposta inesperada da conta.');
     }
@@ -368,7 +327,7 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
   function openAgain(){void run(async token=>{await openJourneyShowing(token);});}
   const showResend=signupSent||authCode==='email_not_confirmed';
   const authErrorBlock=authError?<div id="entry-auth-error" role="alert" className="restore-workspace-error"><p>{authError}</p></div>:null;
-  const step: Step = ready && blocked ? 'ajuste' : !ready || !userId ? 'entrada' : remote?.kind === 'legacy' && !busy ? 'antigo-sem' : 'abrindo';
+  const step: Step = ready && blocked ? 'ajuste' : !ready || !userId ? 'entrada' : 'abrindo';
   const spinner = busy ? <LoaderCircle className="entry-spinner" size={18} aria-hidden="true" /> : null;
   const statusLine = <p className="account-step-status" role="status" aria-live="polite">{busy ? (message || 'Aguarde, não feche esta página…') : message}</p>;
   const failure = (friendly?: string) => error ? <div role="alert" className="restore-workspace-error account-step-error"><p>{error}</p>{friendly && <p>{friendly}</p>}</div> : null;
@@ -379,30 +338,8 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
     {feedback('Seu progresso continua guardado neste aparelho e na conta.')}
     <button type="button" disabled={!ready||busy||!onStart} onClick={openAgain}>{spinner}Tentar de novo</button>
   </> : <p className="account-step-wait" role="status" aria-live="polite"><LoaderCircle className="entry-spinner" size={18} aria-hidden="true" />{message || 'Aguarde um instante.'}</p> });
-  const stepAntigoSem = () => ({ title: 'Seu progresso está em outro aparelho', lead: 'Sua conta tem progresso de uma versão antiga do app. Ele está guardado; nada foi apagado. Para trazê-lo, use o aparelho onde você usava o app.', body: <>
-    <div className="account-where">
-      <h3>No aparelho onde você usava:</h3>
-      <ol className="account-numbered">
-        <li>Abra o app no mesmo navegador e no mesmo endereço de antes.</li>
-        <li>Entre com {email.trim() || 'esta mesma conta'}.</li>
-        <li>Espere o app abrir: ele salva o progresso na conta sozinho.</li>
-        <li>Volte aqui e toque no botão abaixo.</li>
-      </ol>
-    </div>
-    <button type="button" disabled={!ready||busy} onClick={()=>lookAgain(true)}>{spinner}Já fiz isso, procurar de novo</button>
-    {stillLegacy && <p role="status" className="account-step-note">Ainda não encontramos. Confira se entrou com a mesma conta no outro aparelho.</p>}
-    {feedback()}
-    <a className="account-text-link" href="/?progresso=restaurar">Tenho um arquivo de cópia</a>
-  </> });
   const stepAjuste = () => ({ title: blockKind === 'progress' ? 'Alguns dados deste aparelho precisam de ajuste' : blockKind === 'restore' ? 'Uma importação ficou pela metade' : 'Reconectar este aparelho', lead: 'Nada do seu progresso é apagado.', body: blockKind === 'progress' ? <>
-    {progressRepair ? <>
-      <p>{progressRepair.xpFields} {progressRepair.xpFields===1?'campo antigo de XP será completado':'campos antigos de XP serão completados'}, sem mudar os saldos válidos.</p>
-      {progressRepair.legacyExperienceMoved&&<p>A experiência do formato antigo fica no elemento Terra, como o app já fazia.</p>}
-      {progressRepair.orphanActions.map(action=><p key={action.path}>“{action.title}” será mantida como {action.kind} independente, com o mesmo ID, estado e histórico.</p>)}
-      <p>Antes de mexer, o app guarda uma cópia exata e só conclui se tudo passar na conferência.</p>
-      <label className="restore-workspace-consent"><input type="checkbox" checked={repairConsent} disabled={busy} onChange={event=>setRepairConsent(event.target.checked)}/>Fechei as outras abas e janelas deste app.</label>
-      <button type="button" disabled={busy||!repairConsent} onClick={repairStoredProgress}>Ajustar e continuar</button>
-    </> : <p className="restore-workspace-error">{progressRepairError || 'Estes campos precisam de revisão manual. Nada foi alterado.'}</p>}
+    <p className="restore-workspace-error">Estes dados precisam de revisão. Nada foi alterado.</p>
     <details className="account-support"><summary>Detalhes para suporte</summary>
       {error && <p>{error}</p>}
       <ul>{progressIssues.slice(0,6).map((issue,index)=><li key={`${issue.path}-${index}`}><code>{issue.path}</code>: {issue.message}</li>)}</ul>
@@ -420,7 +357,7 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
     <button type="button" disabled={busy||!repairable} onClick={resetLocalConnection}>Reconectar este aparelho</button>
     {statusLine}
   </> });
-  const views: Record<Exclude<Step, 'entrada'>, () => { title: string; lead: string; body: ReactNode }> = { abrindo: stepAbrindo, ajuste: stepAjuste, 'antigo-sem': stepAntigoSem };
+  const views: Record<Exclude<Step, 'entrada'>, () => { title: string; lead: string; body: ReactNode }> = { abrindo: stepAbrindo, ajuste: stepAjuste };
   const view = step === 'entrada' ? null : views[step]();
   const signedView = userId ? view : null;
   const entryTitle = accessMode === 'signup' ? 'Comece sua jornada' : 'Sua jornada continua';

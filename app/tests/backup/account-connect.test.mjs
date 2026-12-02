@@ -1,5 +1,7 @@
 import test,{before,after} from 'node:test';import assert from 'node:assert/strict';import {build} from 'esbuild';import {createRequire} from 'node:module';import {webcrypto,randomUUID} from 'node:crypto';import {createAccountDatabase,userQuery} from './load-account-db.mjs';import {fixture} from './load-progress.mjs';
 import { grantXp } from '../support/grant-xp.mjs';
+/** An account archive as the app holds it (the saved format keeps events, not balances). */
+const memoryOf=async text=>(await fixture().inspectProgressBackup(text)).backup;
 const output=await build({stdin:{contents:"export * from './src/lib/backup/connect-account-progress';export * from './src/lib/backup/unite-account-progress';export * from './src/lib/backup/account-live-sync';export * from './src/lib/backup/account-transport';export * from './src/lib/backup/account-intent';",resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,metafile:true,logLevel:'silent',plugins:[{name:'release',setup(b){b.onResolve({filter:/account-release$/},()=>({path:'test-release',external:true}));}}]});
 function realm(released=true){const m={exports:{}};new Function('require','module','exports','crypto',output.outputFiles[0].text)(n=>n==='test-release'?{ACCOUNT_TRANSFER_WRITES_RELEASED:released}:createRequire(import.meta.url)(n),m,m.exports,webcrypto);return m.exports;}
 let db;before(async()=>{db=await createAccountDatabase();});after(async()=>{await db?.close();});const origin='https://fixture.test',cap=5*1024*1024;
@@ -13,12 +15,12 @@ async function setup({released=true,owner=randomUUID(),seed=false,large=false}={
 const pair=f=>['conselho-elemental-storage','dominio-do-mago-workout-storage-v1'].map(k=>f.storage.getItem(k));
 test('one connection saves the complete current journey under 5MiB without changing domain bytes; live sync keeps IDs and XP',async()=>{
  const a=await setup({seed:true,large:true}),before=pair(a),connected=await a.connect();assert.deepEqual(pair(a),before);assert.equal(a.storage.getItem(a.api.ACCOUNT_INTENT_KEY),null);assert.ok(connected.bindingRaw);assert.ok(a.peak<cap);
- const remote=await a.transport().readProgress(a.owner);assert.equal(JSON.parse(remote.archive).stores.core.state.user.xp_air,7);assert.equal(a.calls.filter(n=>n==='progress_account_commit').length,1);
+ const remote=await a.transport().readProgress(a.owner);assert.equal((await memoryOf(remote.archive)).stores.core.state.user.xp_air,7);assert.equal(a.calls.filter(n=>n==='progress_account_commit').length,1);
  const live=a.api.createLiveAccountSync({origin,storage:a.storage,isExclusive:()=>true,session:{client:a.client,userId:a.owner,bindingRaw:connected.bindingRaw,allProfilesConfirmed:true,dispose(){}}});a.f.core.getState().addDraft('Depois da conexão','Registro novo');await live.flush();assert.equal(live.getSnapshot().status,'saved');assert.equal(JSON.parse((await a.transport().readProgress(a.owner)).archive).stores.core.state.drafts.length,36);assert.equal(JSON.parse(pair(a)[0]).state.user.xp_air,7);assert.ok(a.peak<cap);live.stop();
  await a.connect();assert.equal(a.calls.filter(n=>n==='progress_account_commit').length,2);
 });
 test('a second owner starts independently at zero and cannot read another owner; a new device receives the reviewed complete journey',async()=>{
- const a=await setup({seed:true,large:true});await a.connect();const b=await setup();await b.connect();const br=await b.transport().readProgress(b.owner);assert.equal(JSON.parse(br.archive).stores.core.state.user.xp_air,0);assert.notEqual(JSON.parse(br.archive).stores.core.state.user.id,JSON.parse(pair(a)[0]).state.user.id);
+ const a=await setup({seed:true,large:true});await a.connect();const b=await setup();await b.connect();const br=await b.transport().readProgress(b.owner);assert.equal((await memoryOf(br.archive)).stores.core.state.user.xp_air,0);assert.notEqual((await memoryOf(br.archive)).stores.core.state.user.id,JSON.parse(pair(a)[0]).state.user.id);
  await assert.rejects(b.transport().readProgress(a.owner));
  const next=await setup({owner:a.owner});
  await next.api.uniteAccountProgress(next.ctx,{userId:a.owner,keepLocal:false},next.transport());assert.equal(JSON.parse(pair(next)[0]).state.user.xp_air,7);assert.equal(JSON.parse(pair(next)[0]).state.drafts.length,35);assert.equal(next.storage.getItem('conselho-elemental-account-resolution-v1'),null);assert.ok(next.peak<cap);

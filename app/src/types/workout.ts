@@ -227,8 +227,6 @@ export type WorkoutSessionStatus = 'in_progress' | 'completed' | 'cancelled';
 export interface NativeWorkoutSession {
   pausedAt?: ISODateString;
   pausedSeconds?: number;
-  /** Receipt snapshot permits exact undo even after Core cloud hydration. */
-  coreReceipt?: import('@/types').ExecutionLog;
   executionMode?: 'LIVE' | 'CHECKIN';
   durationSource?: 'MEASURED' | 'DECLARED_PLANNED';
   /** Snapshot do esforço global escolhido no planejamento. */
@@ -251,10 +249,8 @@ export interface NativeWorkoutSession {
   baseValue?: number;
   /** Tempo ativo derivado dos blocos concluídos, separado do relógio total. */
   activeDurationSeconds?: number;
-  /** Correlação do único ExecutionLog emitido para esta sessão. */
+  /** The execution record this session wrote in the main store (its XP lives there). */
   coreExecutionLogId?: UUIDv4;
-  /** XP real retornado pelo Core na conclusão; nunca uma projeção recalculada. */
-  earnedXp?: number;
 }
 
 export interface WorkoutRating {

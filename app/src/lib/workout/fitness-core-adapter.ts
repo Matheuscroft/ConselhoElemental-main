@@ -51,5 +51,5 @@ export function completeFitnessSession(session: NativeWorkoutSession, habitId?: 
     declaredPlannedExecution: session.executionMode === 'CHECKIN',
     fullCompletion: session.exerciseResults.every((exercise) => exercise.sets.every((series) => series.completed && !series.skipped)),
   });
-  return { ...session, coreEntityId: log.subjectId as UUIDv4, coreExecutionLogId: log.id as UUIDv4, earnedXp: log.executedValue, coreReceipt: structuredClone(log) };
+  return { ...session, coreEntityId: log.subjectId as UUIDv4, coreExecutionLogId: log.id as UUIDv4 };
 }

@@ -11,6 +11,6 @@ export function resolveNativeSessionXp(session: NativeWorkoutSession, state: Pic
   const completion = state.habits.find((item) => item.id === session.coreEntityId)?.completions.find((item) =>
     (session.coreExecutionLogId && item.id === session.coreExecutionLogId) ||
     (session.completedAt && new Date(item.completionDate).getTime() === Date.parse(session.completedAt)));
-  return [log?.executedValue, session.coreReceipt?.executedValue, session.earnedXp, completion?.executedScore, completion?.scoreEarned, action?.completedScore]
+  return [log?.executedValue, completion?.executedScore, completion?.scoreEarned, action?.completedScore]
     .find((value): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0);
 }

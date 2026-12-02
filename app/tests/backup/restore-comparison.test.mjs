@@ -21,13 +21,14 @@ test('comparison catches replacement with identical counts and changed nested co
 
 test('the comparison covers activities, the Treinos of the account and XP exactly',async()=>{
   const f=fixture();f.core.getState().addDraft('Atual','');
-  const current=snapshot(f), incoming=structuredClone(current);
-  incoming.stores.core.state.drafts=[];incoming.stores.core.state.user.xp_fire=12;
-  incoming.stores.fitness.state.nativeHistory=[{id:'session-x',status:'completed'}];
+  const current=snapshot(f);
+  // The file: no drafts, a workout, and an executed encargo of Fogo (XP comes only from what was executed).
+  const g=fixture(),task=g.core.getState().addTask({title:'Fazer',elementId:'fogo',baseValue:2});g.core.getState().completeTask(task.id,5);
+  const incoming=snapshot(g);incoming.stores.fitness.state.nativeHistory=[{id:'session-x',status:'completed'}];
   const result=await f.compareProgressBackup(await archive(f,incoming),current);
   assert.equal(row(result,'Rascunhos').removed,1);
   assert.equal(row(result,'Histórico de treinos').added,1);
-  assert.deepEqual(result.xp.find(x=>x.label==='Fogo'),{label:'Fogo',before:0,after:12});
+  const fogo=result.xp.find(x=>x.label==='Fogo');assert.equal(fogo.before,0);assert.equal(fogo.after,g.core.getState().user.xp_fire);assert.ok(fogo.after>0);
 });
 
 test('metadata differences are explicit and comparisons freeze the current state before hashing',async()=>{
@@ -52,7 +53,7 @@ test('duplicate or missing IDs and tampering reject comparison',async()=>{
     const bad=structuredClone(original);change(bad);
     await assert.rejects(f.compareProgressBackup(await archive(f,bad),original),/estrutura detalhada/);
   }
-  const text=await archive(f,original);await assert.rejects(f.compareProgressBackup(text.replace(/"xp_fire":\s*0/,'"xp_fire": 4'),original),/conteúdo mudou/);
+  const text=await archive(f,original);await assert.rejects(f.compareProgressBackup(text.replace(/"pranaLevel":\s*100/,'"pranaLevel": 4'),original),/conteúdo mudou/);
 });
 
 test('remaining data includes character and measurements',async()=>{

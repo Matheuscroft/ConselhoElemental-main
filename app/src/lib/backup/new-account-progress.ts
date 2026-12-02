@@ -9,6 +9,8 @@ import { createProgressBackup, BACKUP_FORMAT, FITNESS_STORE_VERSION, STORE_KEYS,
 import { readWorkspaceBaseline, assertWorkspaceBaseline } from './workspace-preview';
 import { prepareLocalAssociationReview, prepareRemoteAssociationReview } from './association-review';
 import { prepareRestoreJournal, reviewPendingRestore, type RestoreStorage } from './restore-journal';
+import { validateStoredProgress } from './stored-progress';
+import { progressFingerprint } from './restore-comparison';
 import { runExclusiveRestore } from './exclusive-restore';
 import { beginAccountTransfer, finishAccountTransferLocally } from './account-transfer';
 import type { createAccountTransport } from './account-transport';
@@ -24,7 +26,7 @@ export function createNewProgressSnapshot(origin: string): ProgressSnapshot {
       core: { key: STORE_KEYS.core, version: 0, state: {
         executionLogs: [],
         user: createInitialUser(), onboarding: createInitialOnboarding(),
-        customAreas: [], customSubareas: {}, linkedSubareasByAreaId: {},
+        customAreas: [], customSubareas: {},
         actions: [], tasks: [], habits: [], cycleSequences: [], sequenceMemberships: [],
         commitments: [], projects: [], quests: [], drafts: [],
       } },
@@ -70,9 +72,9 @@ export async function startNewAccountProgress(input: {
   check();
   await runExclusiveRestore(context, { mode: 'apply', journal, previousBackup: null, replacementConfirmed: true });
   const applied = await reviewPendingRestore(storage, context.origin);
-  if (!applied || applied.outcome !== 'keep-target' || (['core', 'fitness'] as const).some(part =>
-    applied.baseline.pair[part] !== JSON.stringify({ state: snapshot.stores[part].state, version: snapshot.stores[part].version })
-  )) throw new Error('Confira a criação interrompida antes de continuar.');
+  // What was written must hold the same progress as the new journey (compared as saved, not byte for byte).
+  const written = applied?.outcome === 'keep-target' ? validateStoredProgress(applied.baseline.pair, context.origin) : null;
+  if (!applied || !written || progressFingerprint(written) !== progressFingerprint(snapshot)) throw new Error('Confira a criação interrompida antes de continuar.');
   await runExclusiveRestore(context, { mode: 'local', expected: applied.baseline, localUseConfirmed: true });
   const initial = readWorkspaceBaseline(storage, context.origin);
   // There was no previous progress to export. Only this newly created empty

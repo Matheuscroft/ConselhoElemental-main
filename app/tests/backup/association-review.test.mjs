@@ -55,7 +55,7 @@ test('complete empty read stays read-only; omitted or partial reads are never in
 });
 
 test('a full snapshot can be compared with all recorded XP and data without upload, hydration or binding permission',async()=>{
- const f=await setup(),snapshot=structuredClone(f.context.readLocal());snapshot.stores.core.state.user.xp_air=7;snapshot.stores.core.state.drafts=[];
+ const f=await setup(),snapshot=structuredClone(f.context.readLocal());snapshot.stores.core.state.habits.find(h=>h.name==='Origem do XP (ar)').completions[0].xpAwarded=7;snapshot.stores.core.state.drafts=[];
  f.response.kind='snapshot';f.response.archive=await f.f.createProgressBackup(snapshot);const before=[...f.f.memory];
  const result=await api.prepareRemoteAssociationReview(f.review,f.context,f.reader),xp=result.comparison.xp.find(x=>x.label==='Ar');
  assert.equal(xp.before,13);assert.equal(xp.after,7);assert.equal(result.remoteSummary.drafts,0);assert.equal(result.associationAllowed,false);assert.deepEqual([...f.f.memory],before);assert.equal(f.calls.length,2);

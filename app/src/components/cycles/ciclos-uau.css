@@ -52,7 +52,6 @@
 .cycles-workspace .cycle-placar { margin-block-end: var(--ds-ritmo-cabeca); }
 .cycles-workspace .cycle-day-altar { position: relative; margin-block-end: var(--ds-ritmo-cabeca); }
 .cycles-workspace .cycle-sky-links { margin: 0 0 var(--ds-ritmo-secao); }
-.cycles-workspace .cycle-xp-recovery { margin: 0 0 var(--ds-ritmo-secao); }
 .cycles-workspace .cycles-view-switch { margin-bottom: var(--ds-ritmo-secao); }
 
 /* ---------- The one pane of glass: the calendar panel ---------- */
@@ -205,7 +204,7 @@
 .cycle-day-panel .reel-cartao:nth-child(8) { --n: 7; }
 .cycle-day-panel .reel-cartao:nth-child(n + 9) { --n: 8; }
 .cycles-workspace[data-entrada='plena'] .cycle-sky-links { animation: ciclos-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-duration-settle)) backwards; }
-.cycles-workspace[data-entrada='plena'] :is(.cycle-xp-recovery, .cycles-view-switch) { animation: ciclos-aparecer var(--ds-duration-settle) var(--ds-ease) var(--ds-duration-conjure) backwards; }
+.cycles-workspace[data-entrada='plena'] .cycles-view-switch { animation: ciclos-aparecer var(--ds-duration-settle) var(--ds-ease) var(--ds-duration-conjure) backwards; }
 
 /* Coming back from another screen: the scene is already known, so it only fades in. */
 .cycles-workspace[data-entrada='breve'] :is(.cycles-header, .cycle-placar, .cycle-day-altar, .cycle-sky-links) { animation: ciclos-aparecer var(--ds-duration-reveal) var(--ds-ease) backwards; }
@@ -279,7 +278,6 @@
 @media (prefers-reduced-motion: reduce) { .seq-cadeia::after, .seq-cadeia > i:nth-child(1) { animation: none; } }
 
 /* The XP notice now sits after the lists: it needs its own space above. */
-.cycles-workspace .cycle-xp-recovery { margin-block: var(--ds-ritmo-secao) var(--ds-ritmo-cabeca); }
 
 /* ---------- Create-cycle sheet, polished: name field, one-tap ideas, folded help ---------- */
 .cycle-composer .cycle-composer-preview { background: radial-gradient(ellipse closest-side at 14% 50%, rgb(var(--el-gold) / .16), transparent), rgb(var(--el-surface) / .6); border-color: rgb(var(--el-gold) / .32); box-shadow: var(--ds-rim); }

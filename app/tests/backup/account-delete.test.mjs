@@ -9,18 +9,15 @@ const migration = readFileSync('supabase/migrations/20261130180000_account_delet
 const PHRASE = 'EXCLUIR MINHA CONTA';
 const sha = 'a'.repeat(64);
 let db;
-const marker = readFileSync('supabase/migrations/20261201180000_account_deleted_marker.sql', 'utf8').replace(/\r\n/g, '\n');
-before(async () => { db = await createAccountDatabase(); await db.exec(migration); await db.exec(marker); });
+before(async () => { db = await createAccountDatabase(); });
 after(async () => { await db?.close(); });
 
-/** A person with everything the account can hold: synced archive, receipts, legacy snapshot and former rows. */
+/** A person with everything the account can hold: the synced archive and its receipts. */
 async function person() {
   const id = randomUUID();
   await db.query('insert into auth.users(id) values($1)', [id]);
   await db.query('insert into progress_private.account_state(user_id,revision,archive,archive_sha256) values($1,$2,$3,$4)', [id, randomUUID(), '{}', sha]);
   await db.query('insert into progress_private.account_receipts(user_id,operation_id,expected_revision,committed_revision,archive_sha256) values($1,$2,$3,$4,$5)', [id, randomUUID(), 'empty', randomUUID(), sha]);
-  await db.query('insert into progress_private.legacy_adoptions(user_id,operation_id,committed_revision,archive_sha256,legacy_snapshot,legacy_snapshot_sha256) values($1,$2,$3,$4,$5,$6)', [id, randomUUID(), randomUUID(), sha, '{}', sha]);
-  await db.query("insert into public.tasks(user_id,title) values($1,'Ritual antigo')", [id]);
   return id;
 }
 async function rows(id) {
@@ -29,8 +26,6 @@ async function rows(id) {
     user: await count('select count(*) n from auth.users where id=$1'),
     state: await count('select count(*) n from progress_private.account_state where user_id=$1'),
     receipts: await count('select count(*) n from progress_private.account_receipts where user_id=$1'),
-    legacy: await count('select count(*) n from progress_private.legacy_adoptions where user_id=$1'),
-    tasks: await count('select count(*) n from public.tasks where user_id=$1'),
   };
 }
 const call = (as, expected, phrase = PHRASE, role) => userQuery(db, as, 'select public.account_delete_self($1,$2) as value', [expected, phrase], role);
@@ -39,8 +34,8 @@ test('the signed-in person deletes their own login and everything stored for it,
   const me = await person(), other = await person();
   const result = await call(me, me);
   assert.deepEqual(result.rows[0].value, { deleted: true });
-  assert.deepEqual(await rows(me), { user: 0, state: 0, receipts: 0, legacy: 0, tasks: 0 });
-  assert.deepEqual(await rows(other), { user: 1, state: 1, receipts: 1, legacy: 1, tasks: 1 });
+  assert.deepEqual(await rows(me), { user: 0, state: 0, receipts: 0 });
+  assert.deepEqual(await rows(other), { user: 1, state: 1, receipts: 1 });
 });
 
 test('another id, a missing confirmation or no session deletes nothing', async () => {
@@ -49,15 +44,15 @@ test('another id, a missing confirmation or no session deletes nothing', async (
   await assert.rejects(call(me, me, 'excluir'), /account_delete_not_confirmed/);
   await assert.rejects(call(me, me, null), /account_delete_not_confirmed/);
   await assert.rejects(userQuery(db, null, 'select public.account_delete_self($1,$2) as value', [me, PHRASE], 'anon'), /permission denied|account_delete_unauthenticated/);
-  assert.deepEqual(await rows(me), { user: 1, state: 1, receipts: 1, legacy: 1, tasks: 1 });
-  assert.deepEqual(await rows(other), { user: 1, state: 1, receipts: 1, legacy: 1, tasks: 1 });
+  assert.deepEqual(await rows(me), { user: 1, state: 1, receipts: 1 });
+  assert.deepEqual(await rows(other), { user: 1, state: 1, receipts: 1 });
 });
 
 test('only signed-in people may call it, and installing twice is refused', async () => {
   const grants = (await db.query("select grantee from information_schema.routine_privileges where routine_name='account_delete_self' order by 1")).rows.map(r => r.grantee);
   assert.ok(grants.includes('authenticated'));
   assert.ok(!grants.includes('anon') && !grants.includes('PUBLIC'));
-  await assert.rejects(db.exec(migration), /account_delete_already_installed/);
+  await assert.rejects(db.exec(migration), /account_delete_(already_installed|protocol_missing)/, 'installing again is refused');
 });
 
 // ── The button: two steps, a ticked box, the server first, then this device ──

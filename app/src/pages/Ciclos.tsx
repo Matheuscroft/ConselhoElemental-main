@@ -34,7 +34,6 @@ import { fimDaEstacao, instanteDoCeu, rotuloDeData } from '@/lib/temporal/ceu-do
 import { CycleCalendarNavigation } from '@/components/cycles/CycleCalendarNavigation';
 import { RecurrenceEditor, resumoDaAgenda, type RecurrenceEditorValue } from '@/components/cycles/RecurrenceEditor';
 import { validateRecurrence, dateToInput } from '@/lib/temporal/recurrence';
-import { CycleXpRecovery } from '@/components/cycles/CycleXpRecovery';
 import { advanceDailyView } from '@/lib/cycles/daily-view';
 import { CycleDailyCounter } from '@/components/cycles/CycleDailyCounter';
 import { subitemKind, summarizeSubitems } from '@/components/cycles/subitem-semantics';
@@ -2464,7 +2463,6 @@ export const Ciclos: React.FC = () => {
 
       </section>
       {/* An occasional notice, not the first thing under the calendar: today's cycles come first. */}
-      <CycleXpRecovery />
 
       <details ref={insightsRef} className="cycles-insights"><summary><ArcaneIcon name="conquista" size={22} /><span>Sua evolução<small>Distribuição dos pontos e atividade recente</small></span><ChevronDown size={20} aria-hidden="true" /></summary><div>
         <div className="cycle-score-showcase"><LedgerScorePanel presentation="explorer" /></div>

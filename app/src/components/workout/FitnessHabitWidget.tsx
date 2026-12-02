@@ -64,7 +64,7 @@ export function FitnessHabitWidget({ habit, date, embedded = false, showAdminist
   const progress = progressSession ? projectWorkoutProgress(progressSession.exerciseResults, minutes, progressSession.effortLevel ?? habit.effortLevel ?? 3,
     progressSession.executionMode !== 'CHECKIN' ? recorded?.durationSeconds ?? sessionClockSeconds(progressSession) : undefined) : undefined;
   const dayCompletion = habit.completions.find((item) => completionDay(item).toDateString() === date.toDateString());
-  const earnedXp = receipt?.executedValue ?? recorded?.earnedXp ?? dayCompletion?.executedScore ?? dayCompletion?.scoreEarned;
+  const earnedXp = receipt?.executedValue ?? dayCompletion?.executedScore ?? dayCompletion?.scoreEarned;
   const cumulativeXp = completed ? earnedXp : progress?.earthXp;
   const hasProgress = !completed && !!progressSession?.exerciseResults.some((exercise) => exercise.sets.some((series) => series.completed && !series.skipped));
   const displayedXp = completed ? earnedXp : hasProgress ? cumulativeXp : preview;
@@ -90,7 +90,8 @@ export function FitnessHabitWidget({ habit, date, embedded = false, showAdminist
   };
   const celebrateCompletion = (result: NativeWorkoutSession) => {
     setExpanded(false);
-    if (result.earnedXp !== undefined) setRewardPopup({ xp: result.earnedXp, id: Date.now() });
+    const xp = useAppStore.getState().executionLogs.find((log) => log.id === result.coreExecutionLogId)?.executedValue;
+    if (xp !== undefined) setRewardPopup({ xp, id: Date.now() });
   };
   const toggleWorkout = () => {
     if (!completed) { completeWorkout(); return; }

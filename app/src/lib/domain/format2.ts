@@ -1,9 +1,7 @@
 /**
- * Format 2 of the saved progress (items 11c + 12d; decisions of Matheus, 01/12/2026).
- *
- * Format 1 saves the main store exactly as the app holds it in memory, so the same facts
- * live in several places and derived values are saved as if they were data. Format 2
- * saves each thing once:
+ * The saved format of the progress (items 11c + 12d; decisions of Matheus, 01/12/2026; the only
+ * format since the fresh start of 02/12/2026). The app holds its main store with the same facts in
+ * several places and derived values next to the data; what is saved keeps each thing once:
  *
  * - **Entities** (encargos, ciclos, jornadas, obras, rascunhos…) without what they executed
  *   (a ciclo keeps its `completions`/`dailyEntries` lists empty, so their presence is kept).
@@ -16,9 +14,9 @@
  *   original is gone stays whole), no XP balances (the sum of the events), and no stale
  *   copy of anything.
  *
- * Only the saved archive changes (account and backup files); the app keeps its memory
- * shape, so `decodeCore` rebuilds it. The workout store is not part of this format yet
- * (item 15). Pure: no stores, storage or network.
+ * Only the saved archive has this shape (account, exported and safety copies); the app keeps its
+ * memory shape, so `decodeCore` rebuilds it. The workout store is saved as it is held (it already
+ * keeps each thing once). Pure: no stores, storage or network.
  */
 import { deriveActions } from './derive-actions';
 import { collectLedger, xpByElement } from './ledger';
@@ -33,7 +31,7 @@ const text = (value: unknown): string | null => typeof value === 'string' && val
 export const FORMAT2_SCHEMA_VERSION = 2;
 /** The lists of the main store in format 2 (`actions` and `executionLogs` give way to `events`). */
 export const FORMAT2_CORE_LISTS = ['events', 'customAreas', 'tasks', 'habits', 'cycleSequences', 'sequenceMemberships', 'commitments', 'projects', 'quests', 'drafts'] as const;
-export const FORMAT2_CORE_OBJECTS = ['user', 'onboarding', 'customSubareas', 'linkedSubareasByAreaId'] as const;
+export const FORMAT2_CORE_OBJECTS = ['user', 'onboarding', 'customSubareas'] as const;
 
 export type StoredEventKind = 'cycle_completion' | 'daily_entry' | 'task_completion' | 'execution' | 'goal_bonus' | 'clarity' | 'day_close';
 export interface StoredEvent {
@@ -60,7 +58,7 @@ const HABIT_DERIVED = ['streak', 'longestStreak', 'lastCompletedAt'] as const;
  * device would send the same content back after every download.
  */
 const STORE_ORDER = ['executionLogs', 'user', 'onboarding', 'customAreas', 'customSubareas',
-  'linkedSubareasByAreaId', 'actions', 'tasks', 'habits', 'cycleSequences', 'sequenceMemberships', 'commitments', 'projects', 'quests', 'drafts'] as const;
+  'actions', 'tasks', 'habits', 'cycleSequences', 'sequenceMemberships', 'commitments', 'projects', 'quests', 'drafts'] as const;
 const ordered = (item: Data, order: readonly string[]): Data => {
   const out: Data = {};
   for (const key of order) if (Object.hasOwn(item, key)) out[key] = item[key];
@@ -255,7 +253,7 @@ function factCount(core: Data): number {
 
 /**
  * Format 2 of `core` only when the way back reproduces it: encoding what decoding gives is the
- * same text, and every executed record is still there. Otherwise `null` (save in format 1).
+ * same text, and every executed record is still there. Otherwise `null`: the progress is not saved.
  */
 export function encodeCoreFaithfully(core: Data): Data | null {
   try {

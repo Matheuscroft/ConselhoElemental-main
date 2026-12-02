@@ -3,7 +3,7 @@ import { ACCOUNT_TRANSFER_WRITES_RELEASED } from './account-release';
 import { ACCOUNT_BINDING_KEY, inspectAccountBinding, sealAccountBinding } from './account-binding';
 import { ACCOUNT_INTENT_KEY, accountBaselineDigest, accountDigest, inspectAccountIntent, sealAccountIntent } from './account-intent';
 import { createAccountTransport, isAccountRevisionConflict, isTransientAccountError, type AccountRpcClient } from './account-transport';
-import { createProgressBackup, inspectProgressBackup, SAVED_FORMAT, STORE_KEYS, type ProgressSnapshot } from './progress-backup';
+import { createProgressBackup, inspectProgressBackup, STORE_KEYS, type ProgressSnapshot } from './progress-backup';
 import { validateStoredProgress } from './stored-progress';
 import { auditCriticalProgress } from './critical-progress';
 import { RESTORE_JOURNAL_KEY, type RestoreStorage } from './restore-journal';
@@ -172,7 +172,7 @@ export function createLiveAccountSync(options: Options) {
   async function push(token: number, transport: ReturnType<typeof createAccountTransport>, expectedRevision: string, pair: ReturnType<typeof readPair>, digest: string): Promise<'done' | 'again'> {
     const snapshot = validateStoredProgress(pair, origin);
     if (!snapshot) blocked('Não há progresso integral válido para enviar.');
-    const archive = await createProgressBackup(snapshot!, { format: SAVED_FORMAT });
+    const archive = await createProgressBackup(snapshot!);
     const command = await transport.prepare({ archive, expectedRevision, allProfilesConfirmed: true });
     const localMode = storage.getItem(LOCAL_PROGRESS_MODE_KEY); validateLocalProgressMode(localMode, origin);
     const raw = await sealAccountIntent({ format: 'conselho-elemental-account-intent', version: 1, phase: 'pending', origin, userId,
@@ -210,7 +210,7 @@ export function createLiveAccountSync(options: Options) {
     if (binding.userId !== userId) blocked('A conta não corresponde ao vínculo desta sessão.');
     const remote = await transport.readProgress(userId) as { kind?: unknown; archive?: unknown; revision?: unknown } | null; check(token);
     if (!remote || remote.kind !== 'snapshot' || typeof remote.archive !== 'string' || typeof remote.revision !== 'string') {
-      blocked('A versão online foi esvaziada ou está em um formato anterior. Confira as versões antes de continuar.');
+      blocked('A versão online foi esvaziada ou não pôde ser lida. Confira as versões antes de continuar.');
     }
     const remoteArchive = remote!.archive as string, remoteRevision = remote!.revision as string;
     const remoteSha = await accountDigest(remoteArchive);
