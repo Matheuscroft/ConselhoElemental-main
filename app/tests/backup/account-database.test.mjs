@@ -11,7 +11,7 @@ async function setup(){const userId=randomUUID();await db.query('insert into aut
 
 test('actual SQL migration preserves all archive bytes and fields, and receipt matches authenticated owner and hash',async()=>{
  const f=await setup(),empty=await f.read();assert.equal(empty.kind,'empty');assert.equal(empty.archive,null);assert.equal(empty.complete,true);
- const receipt=await f.commit(),current=await f.read();assert.equal(receipt.userId,f.userId);assert.equal(current.archive,f.archive);assert.equal(current.revision,receipt.revision);assert.equal(current.coverage.core.length,18);assert.equal(current.coverage.fitness.length,7);
+ const receipt=await f.commit(),current=await f.read();assert.equal(receipt.userId,f.userId);assert.equal(current.archive,f.archive);assert.equal(current.revision,receipt.revision);assert.equal(current.coverage.core.length,15);assert.equal(current.coverage.fitness.length,7);
  const verified=await f.f.inspectProgressBackup(current.archive);assert.equal(verified.backup.stores.core.state.user.xp_water,11);assert.ok(Array.isArray(verified.backup.stores.fitness.state.nativeHistory));
 });
 
@@ -77,12 +77,12 @@ test('production migration keeps the server write release closed and authenticat
  }finally{await db.exec('update progress_private.release_gate set writes_enabled=true where singleton');}
 });
 
-test('full archives keep inactive profiles, daily counters, receipts and character IDs without recalculation',async()=>{
- const f=await setup(),s=()=>f.f.core.getState(),a=s().createAccount('Conta A',false);grantXp(f.f.core, 17, 'ar');
+test('full archives keep daily counters, receipts and character IDs without recalculation',async()=>{
+ const f=await setup(),s=()=>f.f.core.getState();grantXp(f.f.core, 17, 'ar');
  const h=s().addHabit({name:'Prática',elementId:'agua',plannedPoints:2,plannedTimeMinutes:5});s().configureHabitDailyTracking(h.id,{unit:'vez',target:3,step:0.5});s().recordHabitQuantity(h.id,new Date(2026,9,29,12));s().completeHabit(h.id,5,new Date(2026,9,29,12));
- const b=s().createAccount('Conta B',false);s().addDraft('Somente B','');s().switchAccount(a.id);
+ s().addDraft('Somente B','');
  const snapshot=f.f.captureProgress('http://fixture.test'),archive=await f.f.createProgressBackup(snapshot);await f.commit({text:archive});const current=await f.read();assert.equal(current.archive,archive);
- const {backup}=await f.f.inspectProgressBackup(current.archive);assert.equal(backup.stores.core.state.user.id,snapshot.stores.core.state.user.id);assert.equal(backup.stores.core.state.accountDataById[b.id].drafts[0].title,'Somente B');assert.equal(backup.stores.core.state.habits.find(h=>h.dailyEntries?.length).dailyEntries[0].quantity,0.5);assert.deepEqual(backup.stores.core.state.habits.find(h=>h.dailyEntries?.length).completions,JSON.parse(JSON.stringify(snapshot.stores.core.state.habits.find(h=>h.dailyEntries?.length).completions)));
+ const {backup}=await f.f.inspectProgressBackup(current.archive);assert.equal(backup.stores.core.state.user.id,snapshot.stores.core.state.user.id);assert.ok(backup.stores.core.state.drafts.some(d=>d.title==='Somente B'));assert.equal(backup.stores.core.state.habits.find(h=>h.dailyEntries?.length).dailyEntries[0].quantity,0.5);assert.deepEqual(backup.stores.core.state.habits.find(h=>h.dailyEntries?.length).completions,JSON.parse(JSON.stringify(snapshot.stores.core.state.habits.find(h=>h.dailyEntries?.length).completions)));
 });
 
 test('competing CAS intents accept one revision only (PGlite serial connection, not a multi-session lock proof)',async()=>{

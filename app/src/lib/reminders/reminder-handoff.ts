@@ -18,12 +18,12 @@ function fail(): never { throw new Error('O plano temporário precisa de revisã
 async function digest(text: string) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(b=>b.toString(16).padStart(2,'0')).join(''); }
 
 function validatePlan(plan: unknown, origin: string): asserts plan is ReminderWritePlan {
-  if (!record(plan) || !exact(plan, ['before','accountId','userId','expectedRevision','target']) || !record(plan.before) || !exact(plan.before,['core','fitness'])) fail();
+  if (!record(plan) || !exact(plan, ['before','userId','expectedRevision','target']) || !record(plan.before) || !exact(plan.before,['core','fitness'])) fail();
   const snapshot = validateStoredProgress(plan.before as ReminderWritePlan['before'],origin);
   if (!snapshot) fail();
   const user = snapshot.stores.core.state.user as Record<string,unknown>;
   const before = readProfileReminders(user.reminderState), target = readProfileReminders(plan.target);
-  if (plan.accountId !== snapshot.stores.core.state.currentAccountId || plan.userId !== user.id || plan.expectedRevision !== before.revision || target.revision !== before.revision + 1) fail();
+  if (plan.userId !== user.id || plan.expectedRevision !== before.revision || target.revision !== before.revision + 1) fail();
 }
 
 async function inspect(raw: string, origin: string): Promise<Handoff> {

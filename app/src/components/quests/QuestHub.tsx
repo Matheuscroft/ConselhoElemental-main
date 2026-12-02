@@ -21,11 +21,11 @@ import './quests.css';
 export function QuestHub({ onManageTask }: { onManageTask: (id: string) => void }) {
   const state = useAppStore(useShallow(s => ({
     tasks: s.tasks, habits: s.habits, quests: s.quests, projects: s.projects,
-    timer: s.timer, currentAccountId: s.currentAccountId,
+    timer: s.timer,
     startTimer: s.startTimer, pauseTimer: s.pauseTimer, resumeTimer: s.resumeTimer,
     stopTimer: s.stopTimer, completeTask: s.completeTask,
   })));
-  const { tasks, habits, quests, projects, timer, currentAccountId } = state;
+  const { tasks, habits, quests, projects, timer } = state;
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const trails = useMemo(() => buildQuestTrails({ tasks, habits, quests, projects }), [tasks, habits, quests, projects]);
@@ -102,7 +102,7 @@ export function QuestHub({ onManageTask }: { onManageTask: (id: string) => void 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aberta, trail?.key]);
   const timerTask = tasks.find(t => t.id === timerId);
-  const ownsTimer = !!timerId && ownsRitualTimer(state, { accountId: currentAccountId, taskId: timerId });
+  const ownsTimer = !!timerId && ownsRitualTimer(state, timerId);
   const runningTask = timer.entityType === 'TASK' ? tasks.find(t => t.id === timer.entityId && !t.isCompleted) : undefined;
   const select = (key: string, step?: string) => {
     setParams(previous => { const next = new URLSearchParams(previous); next.delete('view'); next.set('trilha', key); if (step) next.set('etapa', step); else next.delete('etapa'); return next; }, { state: { questStepSelection: key === trail?.key && !!step } });
@@ -112,7 +112,7 @@ export function QuestHub({ onManageTask }: { onManageTask: (id: string) => void 
     const task = useAppStore.getState().tasks.find(t => t.id === id);
     if (task?.sourceModule === 'modulo_treino') { navigate('/treinos'); return; }
     if (!task || task.childItems.length) { onManageTask(id); return; }
-    const status = openRitualTimer(useAppStore.getState, { accountId: currentAccountId, taskId: id });
+    const status = openRitualTimer(useAppStore.getState, id);
     if (status === 'busy') { setMessage('Você já tem uma atividade em andamento ou pausada. Retome-a antes de iniciar outra.'); return; }
     if (status === 'unavailable') { setMessage('Esta etapa não está mais disponível. Atualize sua seleção.'); return; }
     returnFocus.current = trigger; setTimerId(id); setMessage('');
@@ -124,7 +124,7 @@ export function QuestHub({ onManageTask }: { onManageTask: (id: string) => void 
     const belongs = (item: ReturnType<typeof buildQuestTrails>[number]) => item.steps.some(step => step.kind === 'task' && step.id === timerId);
     const sourceTrail = beforeTrails.find(item => item.key === trail?.key && belongs(item)) ?? beforeTrails.find(belongs);
     const levelBefore = before.getLevelProgress().level;
-    const result = finishQuestStep(useAppStore.getState, currentAccountId, timerId);
+    const result = finishQuestStep(useAppStore.getState, timerId);
     setTimerId(null);
     setCelebrar(undefined);
     pendente.current = result ? beforeTrails.flatMap(item => item.steps).find(step => step.kind === 'task' && step.id === timerId)?.key : undefined;
@@ -200,14 +200,14 @@ export function QuestHub({ onManageTask }: { onManageTask: (id: string) => void 
         <header className="quest-banner"><span className="quest-banner-seal"><QuestRune element={trail.element} size={60} /></span><div><span className="quest-kicker">{trail.kind === 'quest' ? 'Jornada' : 'Grande Obra'}</span><h2>{trail.title}</h2>{trail.description && <p>{trail.description}</p>}</div></header>
         <div className="quest-board-body"><p className="quest-freedom">{trail.archived ? 'Trilha arquivada. Seu percurso continua disponível para consulta.' : trail.completed ? 'Trilha concluída. Explore o percurso e seus resultados.' : 'A próxima etapa é uma sugestão. Você pode escolher qualquer ritual.'}</p>
           {trail.steps.length ? <QuestTrailMap trail={trail} selectedKey={aberta} onSelect={alternar} detail={detail} emAndamento={timer.entityType === 'TASK' ? timer.entityId ?? undefined : undefined} pausado={!timer.isRunning} recemConcluida={celebrar} /> : <VazioConquista forma="corrente" titulo="O primeiro passo é seu" texto="Adicione um encargo para acender o primeiro nó." acao={!trail.archived && !trail.completed ? <button type="button" className="ds-elo" onClick={abrirAdicionar}>Adicionar etapa</button> : undefined} />}
-          {!trail.archived && !trail.completed && <AppendStep key={trail.key} trail={trail} accountId={currentAccountId} />}
+          {!trail.archived && !trail.completed && <AppendStep key={trail.key} trail={trail} />}
           <AchievementCompletion kind={trail.kind} id={trail.id} />
           <Link className="quest-origin" to={trail.kind === 'project' ? '/grandes-obras' : '/jornadas'}>Gerenciar {trail.kind === 'project' ? 'Grandes Obras e capítulos' : 'Jornadas'}</Link>
         </div>
       </div>
     </> : <VazioConquista forma="corrente" titulo="Nenhuma trilha traçada ainda" texto="Uma Jornada vira uma trilha de etapas. Cada etapa é um ritual." acao={<Link className="ds-botao" data-tipo="secundario" to="/jornadas">Criar uma Jornada</Link>} />}
     <nav className="quest-related" aria-label="Organização das conquistas"><Link to="/jornadas"><ArcaneIcon name="jornada" />Jornadas</Link><Link to="/grandes-obras"><ArcaneIcon name="obra" />Grandes Obras</Link><Link to="/grimorio#grimoire-history"><ArcaneIcon name="grimorio" />Meu histórico</Link></nav>
-    <Dialog open={ownsTimer && !!timerTask} onOpenChange={open => { if (!open) setTimerId(null); }}><DialogContent className="foco-dialog" showCloseButton={false} onCloseAutoFocus={event => { if (reciboAberto) event.preventDefault(); else restoreFocus(event); }} aria-labelledby="quest-timer-title" aria-describedby="quest-timer-description"><DialogHeader className="sr-only"><DialogTitle id="quest-timer-title">Encargo em andamento</DialogTitle><DialogDescription id="quest-timer-description">Seu tempo continua registrado ao fechar esta janela.</DialogDescription></DialogHeader>{timerTask && <ElementalTimer title={timerTask.title} element={timerTask.elementId} time={formatTime(timer.elapsedSeconds)} running={timer.isRunning} elapsedSeconds={timer.elapsedSeconds} plannedMinutes={timerTask.plannedTimeMinutes ?? undefined} onToggle={() => toggleRitualTimer(useAppStore.getState, { accountId: currentAccountId, taskId: timerTask.id })} onComplete={finish} onMinimize={() => setTimerId(null)} celebrar={false} />}</DialogContent></Dialog>
+    <Dialog open={ownsTimer && !!timerTask} onOpenChange={open => { if (!open) setTimerId(null); }}><DialogContent className="foco-dialog" showCloseButton={false} onCloseAutoFocus={event => { if (reciboAberto) event.preventDefault(); else restoreFocus(event); }} aria-labelledby="quest-timer-title" aria-describedby="quest-timer-description"><DialogHeader className="sr-only"><DialogTitle id="quest-timer-title">Encargo em andamento</DialogTitle><DialogDescription id="quest-timer-description">Seu tempo continua registrado ao fechar esta janela.</DialogDescription></DialogHeader>{timerTask && <ElementalTimer title={timerTask.title} element={timerTask.elementId} time={formatTime(timer.elapsedSeconds)} running={timer.isRunning} elapsedSeconds={timer.elapsedSeconds} plannedMinutes={timerTask.plannedTimeMinutes ?? undefined} onToggle={() => toggleRitualTimer(useAppStore.getState, timerTask.id)} onComplete={finish} onMinimize={() => setTimerId(null)} celebrar={false} />}</DialogContent></Dialog>
     <Dialog open={reciboAberto && !!receipt} onOpenChange={open => { if (!open) fecharRecibo(); }}>
       <DialogContent className="tr-recibo tr-moldura" overlayClassName="tr-recibo-veu" showCloseButton={false} onCloseAutoFocus={restoreFocus}
         data-element={receipt?.element ?? trail?.element} data-final={receipt?.milestone.trail?.allRitualsDone ? '' : undefined}
@@ -235,14 +235,14 @@ function Placa({ icone, children }: { icone: 'iniciar' | 'ciclo' | 'ritual'; chi
   return <span className="tr-iniciar-placa"><span className="tr-iniciar-gema" aria-hidden="true"><ArcaneIcon name={icone} size={14} /></span>{children}</span>;
 }
 
-function AppendStep({ trail, accountId }: { trail: ReturnType<typeof buildQuestTrails>[number]; accountId: string | null }) {
+function AppendStep({ trail }: { trail: ReturnType<typeof buildQuestTrails>[number] }) {
   const [title, setTitle] = useState('');
   const [chapter, setChapter] = useState(trail.chapters[0]?.id ?? '');
   const [error, setError] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    try { appendQuestStep(useAppStore.getState, accountId, trail.key, title, chapter); setTitle(''); setError(''); setConfirmation('Etapa adicionada à trilha.'); }
+    try { appendQuestStep(useAppStore.getState, trail.key, title, chapter); setTitle(''); setError(''); setConfirmation('Etapa adicionada à trilha.'); }
     catch (reason) { setConfirmation(''); setError(reason instanceof Error ? reason.message : 'Não foi possível adicionar a etapa.'); }
   };
   return <details className="quest-append"><summary><ArcaneIcon name="criar" size={18} />Adicionar etapa</summary>{trail.kind === 'project' && !trail.chapters.length ? <p>Crie um capítulo em <Link to="/grandes-obras">Grandes Obras</Link> para organizar suas próximas etapas.</p> : <form className="quest-form" onSubmit={submit}><label className="ds-campo"><span>Nome do encargo</span><input required value={title} onChange={e => { setTitle(e.target.value); setConfirmation(''); }} placeholder="Um passo concreto para sua conquista" /></label>{trail.kind === 'project' && <label className="ds-campo"><span>Capítulo</span><select value={chapter} onChange={e => setChapter(e.target.value)}>{trail.chapters.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}</select></label>}<button className="ds-botao" data-tipo="secundario" type="submit">Adicionar encargo</button>{error && <p className="quest-error" role="alert">{error}</p>}{confirmation && <p role="status">{confirmation}</p>}</form>}</details>;

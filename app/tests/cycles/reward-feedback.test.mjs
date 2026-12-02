@@ -32,7 +32,7 @@ function renderFeedback(store) {
     expire(){for(const fn of [...timers.values()])fn();render();},unmount(){previous?.cleanup?.();}};
 }
 
-test('feedback consumes real XP once, dismiss resets the burst, Undo removes it and account changes clear it', () => {
+test('feedback consumes real XP once, dismiss resets the burst and Undo removes it', () => {
   const {store}=fixture();const a=store.getState().addHabit({name:'A',plannedPoints:2});const b=store.getState().addHabit({name:'B',plannedPoints:3});
   const f=renderFeedback(store);assert.equal(f.receipt(),undefined);
   store.getState().completeHabit(a.id,5,date);f.render();assert.ok(f.receipt().events[0].xp>0);
@@ -40,7 +40,6 @@ test('feedback consumes real XP once, dismiss resets the burst, Undo removes it 
   store.getState().completeHabit(b.id,5,date);f.render();assert.equal(f.receipt().events.length,1);assert.equal(f.receipt().events[0].name,'B');
   store.getState().uncompleteHabit(b.id,date);f.render();assert.equal(f.receipt(),undefined);
   store.getState().completeHabit(b.id,5,date);f.render();assert.ok(f.receipt());
-  store.setState({currentAccountId:'other-isolated-account'});f.render();assert.equal(f.receipt(),undefined);
   f.unmount();assert.equal(f.timers.size,0);
 });
 

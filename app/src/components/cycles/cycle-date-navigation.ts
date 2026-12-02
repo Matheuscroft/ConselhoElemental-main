@@ -6,12 +6,12 @@ export function isCycleDateSelection(state: unknown, intent: string | null): boo
     && 'cycleDateIntent' in state && state.cycleDateIntent === intent;
 }
 /** View state only; manual date selection exits an activity deep link without clearing live filters. */
-export function cycleDateNavigation(search: string, date: Date, accountId: string | null, state: unknown, keepActivity = false) {
+export function cycleDateNavigation(search: string, date: Date, state: unknown, keepActivity = false) {
   const params = new URLSearchParams(search);
   params.set('data', dateToInput(date));
   if (!keepActivity) params.delete('atividade');
   const activity = params.get('atividade');
-  const intent = activity ? `${accountId}:${activity}:${params.get('data')}` : `${accountId}:day:${params.get('data')}`;
+  const intent = activity ? `${activity}:${params.get('data')}` : `day:${params.get('data')}`;
   const temporalReturn = safeTemporalReturn(state);
   return { href: `/ciclos?${params}`, options: { replace: true, preventScrollReset: true,
     state: { cycleDateSelection: true, cycleDateIntent: intent, ...(temporalReturn ? { temporalReturn } : {}) } } };

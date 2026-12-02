@@ -80,8 +80,8 @@ export function createLiveAccountSync(options: Options) {
   if (!ACCOUNT_TRANSFER_WRITES_RELEASED) throw new Error('A sincronização ainda não foi liberada.');
   const { origin, storage, isExclusive } = options;
   let session: LiveAccountSession | null = options.session ? { ...options.session } : null;
-  if ((session && session.allProfilesConfirmed !== true) || !isExclusive()) throw new Error('Confirme a sessão exclusiva e o envio de todos os perfis.');
-  if (!session && (!options.identity || !options.connect)) throw new Error('Confirme a sessão exclusiva e o envio de todos os perfis.');
+  if ((session && session.allProfilesConfirmed !== true) || !isExclusive()) throw new Error('Confirme a sessão exclusiva e o envio do progresso deste aparelho.');
+  if (!session && (!options.identity || !options.connect)) throw new Error('Confirme a sessão exclusiva e o envio do progresso deste aparelho.');
   const userId = session?.userId ?? options.identity!.userId;
   let active = true, generation = 0, bindingRaw = session?.bindingRaw ?? options.identity!.bindingRaw;
   let job: Promise<void> | null = null, failures = 0, cancelRetry: (() => void) | undefined;

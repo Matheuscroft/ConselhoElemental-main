@@ -34,7 +34,7 @@ test('every way of earning XP today leaves an event, and the stored XP is exactl
   s().completeNativeAction({ sessionId: crypto.randomUUID(), title: 'Treino A', baseValue: 3, durationSeconds: 1800, completedAt: new Date().toISOString(), effortLevel: 2 });
   // Journey bonus.
   const quest = s().addQuest({ title: 'Conquista', xpBonus: 40, elementId: 'ar' });
-  s().setAchievementCompleted('quest', quest.id, true, null, achievementPlan(s(), 'quest', quest.id).signature);
+  s().setAchievementCompleted('quest', quest.id, true, achievementPlan(s(), 'quest', quest.id).signature);
   const result = reconcile();
   for (const el of ['fogo', 'agua', 'ar', 'terra']) assert.ok(result.stored[el] > 0, `${el} earned something`);
   assert.deepEqual(result.unexplained, zero, 'stored XP = sum of the ledger, per element');

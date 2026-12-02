@@ -22,7 +22,7 @@ const fontePagina = ler('src/pages/Invocar.tsx');
 const cssInvocacao = ler('src/components/invocation/invocation.css');
 
 // ---------- the page, rendered for real on the Creation Sheet (store, router, layout and the two heavy pickers are doubles) ----------
-const estado = { currentAccountId: null, tasks: [], habits: [], quests: [], projects: [], drafts: [] };
+const estado = { tasks: [], habits: [], quests: [], projects: [], drafts: [] };
 const useAppStore = Object.assign((seletor) => (seletor ? seletor(estado) : estado), { getState: () => estado });
 const marcador = (nome) => () => React.createElement('div', { 'data-duplo': nome });
 function carregarPagina() {

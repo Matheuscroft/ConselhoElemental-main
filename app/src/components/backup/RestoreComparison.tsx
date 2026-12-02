@@ -51,7 +51,7 @@ export function RestoreComparison({ fileText }: { fileText: string }) {
   }
   return <section className="restore-comparison" aria-label="Prévia de restauração">
     <h3>Antes de restaurar</h3>
-    <p>Compare este arquivo com o progresso atual. A restauração futura substituirá o conteúdo local das duas partes, incluindo os outros perfis; não somará XP nem mesclará atividades.</p>
+    <p>Compare este arquivo com o progresso atual. A restauração futura substituirá o conteúdo local das duas partes; não somará XP nem mesclará atividades.</p>
     <div className="progress-backup-actions">
       <button type="button" disabled={busy} onClick={() => void compare()}><GitCompareArrows size={20} aria-hidden="true" />Comparar com meu progresso</button>
       {(busy || plan) && <button type="button" onClick={close}>{busy ? 'Cancelar comparação' : 'Fechar prévia'}</button>}
@@ -60,28 +60,24 @@ export function RestoreComparison({ fileText }: { fileText: string }) {
     {error && <p role="alert" className="progress-backup-error">{error}</p>}
     {plan && <div>
       <p>Arquivo de {new Date(plan.fileCreatedAt).toLocaleString('pt-BR')} · App {plan.fileVersion}</p>
-      <p>Perfil ativo: {plan.currentAccount} → {plan.incomingAccount}.</p>
       {plan.audit.issues.length > 0 ? <div role="alert" className="progress-backup-error">
         <h4>Esta cópia precisa de revisão</h4>
         <ul>{[...new Set(plan.audit.issues.map(issue => issue.message))].map(message => <li key={message}>{message}</li>)}</ul>
         <p>{plan.audit.truncated ? 'Há mais registros para conferir. ' : ''}Guarde o arquivo original. Nenhum dado foi corrigido ou substituído.</p>
       </div> : <p>A conferência de dados críticos não encontrou problemas nos campos verificados. Isso ainda não libera a restauração: a validação completa e a confirmação continuam pendentes.</p>}
-      {(!plan.sameOrigin || !plan.sameVersion || !plan.sameActiveAccount) && <ul className="restore-comparison-notices">
+      {(!plan.sameOrigin || !plan.sameVersion) && <ul className="restore-comparison-notices">
         {!plan.sameOrigin && <li>Arquivo de outro endereço do app. Isso não confirma a mesma conta online.</li>}
         {!plan.sameVersion && <li>Versões do app diferentes. A compatibilidade de restauração ainda precisa ser validada.</li>}
-        {!plan.sameActiveAccount && <li>O perfil ativo mudaria. Confira também os demais perfis abaixo.</li>}
       </ul>}
-      {plan.accounts.map(account => <details key={account.id} className="restore-comparison-account">
-        <summary>{account.name}<span>{account.status === 'added' ? 'Entraria na cópia local' : account.status === 'removed' ? 'Sairia da cópia local' : 'Comparar alterações'}</span></summary>
-        <p>Identificador: {account.id}</p>
-        <ul className="restore-comparison-rows">{account.rows.filter(row => row.before || row.after).map(row => <li key={row.label}>
+      <div className="restore-comparison-account">
+        <ul className="restore-comparison-rows">{plan.rows.filter(row => row.before || row.after).map(row => <li key={row.label}>
           <strong>{row.label}</strong><span>Agora: {row.before} · Na cópia: {row.after}</span>
           <span>{row.added} novos · {row.changed} alterados · {row.removed} removidos</span>
         </li>)}</ul>
         <h4>XP registrado por elemento</h4>
-        <dl className="restore-comparison-xp">{account.xp.map(xp => <div key={xp.label}><dt>{xp.label}</dt><dd>{xp.before ?? 'Não disponível'} → {xp.after ?? 'Não disponível'}</dd></div>)}</dl>
-      </details>)}
-      <p>Alterações incluem subitens dentro da atividade principal. “Demais dados” compara personagem, preferências do perfil, catálogos, medidas e outros campos; não representa uma contagem de atividades. Históricos nativo e legado são mostrados separadamente.</p>
+        <dl className="restore-comparison-xp">{plan.xp.map(xp => <div key={xp.label}><dt>{xp.label}</dt><dd>{xp.before ?? 'Não disponível'} → {xp.after ?? 'Não disponível'}</dd></div>)}</dl>
+      </div>
+      <p>Alterações incluem subitens dentro da atividade principal. “Demais dados” compara personagem, preferências, exercícios criados, medidas e outros campos; não representa uma contagem de atividades.</p>
     </div>}
     <p>A aplicação da restauração ainda não está disponível. Esta prévia não grava dados nem ativa sincronização. A etapa de confirmação e recuperação em caso de falha vem a seguir.</p>
   </section>;

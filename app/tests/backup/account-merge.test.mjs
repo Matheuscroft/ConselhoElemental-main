@@ -11,10 +11,10 @@ const { mergeProgressStates } = mod.exports;
 const clone = value => structuredClone(value);
 const user = (xp = {}) => ({ id: 'u1', name: 'Mago', avatar: 'a', xp_fire: 0, xp_earth: 0, xp_water: 0, xp_air: 0, totalScore: 0, streak: 0, longestStreak: 0, joinedAt: '2026-01-01T00:00:00.000Z', ...xp });
 function core(patch = {}) {
-  return { executionLogs: [], accounts: [], currentAccountId: null, accountDataById: {}, user: user(), onboarding: { step: 0, selectedAreas: [], avatar: 'a', isComplete: true },
+  return { executionLogs: [], user: user(), onboarding: { step: 0, selectedAreas: [], avatar: 'a', isComplete: true },
     customAreas: [], customSubareas: {}, linkedSubareasByAreaId: {}, actions: [], tasks: [], habits: [], cycleSequences: [], sequenceMemberships: [], commitments: [], projects: [], quests: [], drafts: [], ...patch };
 }
-const fitness = (patch = {}) => ({ currentAccountId: 'local', accountDataById: {}, nativeDataById: {}, ...patch });
+const fitness = (patch = {}) => ({ customExercises: [], templates: [], activeNativeSession: null, nativeHistory: [], nativeCheckins: {}, bodyMeasurements: [], ratings: [], ...patch });
 const state = (c = {}, f = {}) => ({ core: core(c), fitness: fitness(f) });
 const draft = (id, title, updatedAt = '2026-11-01T00:00:00.000Z') => ({ id, title, createdAt: '2026-11-01T00:00:00.000Z', updatedAt });
 
@@ -93,32 +93,12 @@ test('without a common base nothing is deleted and the union is kept', () => {
   assert.equal(merged.report.withoutBase, true);
 });
 
-test('devices on different profiles merge per profile and keep this device active profile', () => {
-  const profileData = drafts => ({ ...core({ drafts }), accounts: undefined, currentAccountId: undefined, accountDataById: undefined });
-  const strip = data => Object.fromEntries(Object.entries(data).filter(([, v]) => v !== undefined));
-  const accounts = [{ id: 'p1', name: 'Um' }, { id: 'p2', name: 'Dois' }];
-  const base = state({ accounts, currentAccountId: 'p1', drafts: [draft('a', 'A')], accountDataById: { p2: strip(profileData([draft('b', 'B')])) } });
-  // This device stays on p1 and adds to it.
-  const local = clone(base); local.core.drafts.push(draft('a2', 'A2'));
-  // The other device switched to p2 (p1 moved to the stash) and added to p2.
-  const remote = clone(base);
-  remote.core.accountDataById.p1 = strip(profileData([draft('a', 'A')]));
-  remote.core.currentAccountId = 'p2'; remote.core.drafts = [draft('b', 'B'), draft('b2', 'B2')];
-  const merged = mergeProgressStates(base, local, remote);
-  assert.equal(merged.core.currentAccountId, 'p1');
-  assert.deepEqual(merged.core.drafts.map(d => d.id), ['a', 'a2']);
-  assert.deepEqual(merged.core.accountDataById.p2.drafts.map(d => d.id), ['b', 'b2']);
-  assert.ok(!('__sem-perfil__' in merged.core.accountDataById));
-  assert.deepEqual(Object.keys(merged.core), Object.keys(local.core));
-});
-
 test('workout data saved on each device is combined', () => {
-  const base = state({}, { nativeDataById: { local: { nativeHistory: [{ id: 's1' }] } } });
-  const local = clone(base); local.fitness.nativeDataById.local.nativeHistory.push({ id: 's2' });
-  const remote = clone(base); remote.fitness.nativeDataById.local.nativeHistory.push({ id: 's3' });
+  const base = state({}, { nativeHistory: [{ id: 's1' }] });
+  const local = clone(base); local.fitness.nativeHistory.push({ id: 's2' });
+  const remote = clone(base); remote.fitness.nativeHistory.push({ id: 's3' });
   const merged = mergeProgressStates(base, local, remote);
-  assert.deepEqual(merged.fitness.nativeDataById.local.nativeHistory.map(s => s.id).sort(), ['s1', 's2', 's3']);
-  assert.equal(merged.fitness.currentAccountId, 'local');
+  assert.deepEqual(merged.fitness.nativeHistory.map(s => s.id).sort(), ['s1', 's2', 's3']);
 });
 
 test('merging is idempotent: re-merging the result with either side changes nothing', () => {

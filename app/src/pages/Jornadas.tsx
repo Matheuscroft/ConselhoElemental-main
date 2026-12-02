@@ -29,7 +29,7 @@ import type { Quest } from '@/types';
 const rota = APP_ROUTES.find(r => r.id === 'jornadas')!;
 
 export const Jornadas: React.FC = () => {
-  const { currentAccountId, quests: storedQuests, projects, tasks, habits, addQuest } = useAppStore();
+  const { quests: storedQuests, projects, tasks, habits, addQuest } = useAppStore();
   const { quests, trilhas } = useMemo(() => {
     const trails = buildQuestTrails({ quests: storedQuests, projects, tasks, habits });
     const lista = storedQuests.map(q => {
@@ -40,8 +40,8 @@ export const Jornadas: React.FC = () => {
     return { quests: lista, trilhas: new Map(trails.filter(t => t.kind === 'quest').map(t => [t.id, t])) };
   }, [storedQuests, projects, tasks, habits]);
   const navigate = useNavigate();
-  const [selection, setSelection] = useState<{ id: string; accountId: string | null } | null>(null);
-  const selectedQuest = selection?.accountId === currentAccountId ? quests.find(q => q.id === selection.id) ?? null : null;
+  const [selection, setSelection] = useState<string | null>(null);
+  const selectedQuest = selection ? quests.find(q => q.id === selection) ?? null : null;
   const [showDetail, setShowDetail] = useState(false);
   const [showCreateQuest, setShowCreateQuest] = useState(false);
   const [newQuestTitle, setNewQuestTitle] = useState('');
@@ -52,7 +52,7 @@ export const Jornadas: React.FC = () => {
 
   // Open quest detail
   const openQuestDetail = (quest: Quest) => {
-    setSelection({ id: quest.id, accountId: currentAccountId });
+    setSelection(quest.id);
     setShowDetail(true);
   };
 
@@ -71,7 +71,7 @@ export const Jornadas: React.FC = () => {
       <CapaDeAba capa="trilhas" variante="difusa" titulo={rota.label} subtitulo="Trilhas em que cada etapa é um encargo" />
       <CenaConquistas tela="jornadas" className="quest-catalog">
         <div className="quest-catalog-actions" style={{ marginBottom: 16 }}>
-          <QuestComposer key={currentAccountId ?? 'local'} initialKind="quest" triggerLabel="Nova Jornada" onCreated={key => navigate(trailHref(key))} />
+          <QuestComposer initialKind="quest" triggerLabel="Nova Jornada" onCreated={key => navigate(trailHref(key))} />
           <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setShowCreateQuest(true)}>Criar só com nome</button>
         </div>
 

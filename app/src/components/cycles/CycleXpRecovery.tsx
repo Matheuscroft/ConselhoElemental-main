@@ -8,11 +8,6 @@ const names = { terra: 'Terra', fogo: 'Fogo', agua: 'Água', ar: 'Ar' };
 const format = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 
 export function CycleXpRecovery() {
-  const accountId = useAppStore(s => s.currentAccountId);
-  return <RecoveryPanel key={accountId ?? 'local'} accountId={accountId} />;
-}
-
-function RecoveryPanel({ accountId }: { accountId: string | null }) {
   const habits = useAppStore(s => s.habits);
   const recover = useAppStore(s => s.recoverCycleXp);
   const plan = useMemo(() => planCycleXpRecovery(habits), [habits]);
@@ -27,7 +22,7 @@ function RecoveryPanel({ accountId }: { accountId: string | null }) {
     submittedSignature.current = plan.signature;
     setError('');
     try {
-      const receipt = recover(accountId, plan.signature);
+      const receipt = recover(plan.signature);
       setResult({ total: receipt.plan.total, backupKey: receipt.backupKey });
       setOpen(false); setConfirmedSignature(null);
     } catch {

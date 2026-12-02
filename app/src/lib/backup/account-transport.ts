@@ -120,7 +120,7 @@ export function createAccountTransport(client: AccountRpcClient, input: AccountT
     // Freeze exact bytes, revision and consent before hashing/validation.
     const { archive, expectedRevision, allProfilesConfirmed } = input, operationId = input.operationId ?? crypto.randomUUID();
     check(signal);
-    if (allProfilesConfirmed !== true) fail('Confirme o envio do arquivo de todos os perfis locais.');
+    if (allProfilesConfirmed !== true) fail('Confirme o envio do arquivo do progresso deste aparelho.');
     if ((expectedRevision !== 'empty' && expectedRevision !== 'legacy' && !uuid(expectedRevision)) || !uuid(operationId)) fail('Revise a versão de destino e a identificação da tentativa.');
     const { backup } = await inspectProgressBackup(archive);
     const audit = auditCriticalProgress(backup);

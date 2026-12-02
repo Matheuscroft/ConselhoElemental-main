@@ -34,8 +34,7 @@ const SECOES = [["grimoire-character", "Perfil", "Personagem", "corpo"], ["grimo
 const format = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 
 export function Grimorio() {
-  const accountId = useAppStore(state => state.currentAccountId);
-  return <GrimorioContent key={accountId ?? 'local'} />;
+  return <GrimorioContent />;
 }
 
 function GrimorioContent() {

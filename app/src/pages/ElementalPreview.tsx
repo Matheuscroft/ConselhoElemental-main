@@ -50,7 +50,7 @@ function ElementDirectory() {
 
 function SanctuaryComposition() {
   // Existing getters read several slices; subscribe to updates from both stores.
-  const { user, currentAccountId, getLevelProgress, tasks, habits, actions } = useAppStore();
+  const { user, getLevelProgress, tasks, habits, actions } = useAppStore();
   const level = getLevelProgress();
 
   // The light of the scene is the element leading the person's week, read from
@@ -91,9 +91,9 @@ function SanctuaryComposition() {
         <hr className="ds-filete alt-filete-topo" aria-hidden="true" />
         <section className="ep-next ds-pane ep-painel alt-mesa material-vidro" aria-labelledby="ep-next-heading">
           <div className="ds-secao ep-next-heading"><h2 id="ep-next-heading">O altar do dia</h2><Link className="ds-botao ep-mola" data-tipo={temPendentes || comCartao ? 'secundario' : 'primario'} to="/invocar"><ArcaneIcon name="criar" size={18} />Criar encargo</Link></div>
-          {comCartao ? <PrimeiroRitualCartao key={currentAccountId ?? 'local'} estado={primeiro} /> : <>
+          {comCartao ? <PrimeiroRitualCartao estado={primeiro} /> : <>
             <ProximoCapitulo estado={primeiro} />
-            <SanctuaryRituals key={currentAccountId ?? "local"} elementoDoDia={semana} />
+            <SanctuaryRituals elementoDoDia={semana} />
           </>}
         </section>
       </div>

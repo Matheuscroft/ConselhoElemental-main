@@ -40,24 +40,12 @@ test('exported persisted data hydrates in an isolated instance preserving reward
   assert.deepEqual(JSON.parse(JSON.stringify(next.stores.fitness.state)),backup.stores.fitness.state);
 });
 
-test('all local profiles remain in the archive; the active root is not replaced by its older account snapshot',async()=>{
-  const f=fixture();const first=f.core.getState().createAccount('Conta A',false);
-  const second=f.core.getState().createAccount('Conta B',false);
-  f.core.getState().switchAccount(first.id);f.core.getState().addDraft('A','');
-  f.core.getState().switchAccount(second.id);f.core.getState().addDraft('B','');
-  f.core.getState().switchAccount(first.id);f.core.getState().addDraft('A atual','');
-  const snapshot=f.captureProgress('http://example.test');const {backup,summary}=await f.inspectProgressBackup(await f.createProgressBackup(snapshot));
-  assert.equal(summary.profiles,2);assert.equal(summary.drafts,2);assert.equal(backup.source.accountId,first.id);
-  assert.ok(backup.stores.core.state.accountDataById[second.id]);
-  assert.ok(backup.stores.core.state.drafts.some(draft=>draft.title==='A atual'));
-});
-
 test('tampered, truncated, oversized, future and credential-shaped envelopes are rejected without writes',async()=>{
   const f=fixture();const text=await f.createProgressBackup(f.captureProgress('http://example.test'));const before=[...f.memory];
   const edited=JSON.parse(text);edited.stores.core.state.user.name='Outro';await assert.rejects(f.inspectProgressBackup(JSON.stringify(edited)),/conteúdo mudou/);
   await assert.rejects(f.inspectProgressBackup(text.slice(0,-5)),/JSON/);
   await assert.rejects(f.inspectProgressBackup(' '.repeat(f.MAX_BACKUP_BYTES+1)),/20 MB/);
-  for(const modify of [v=>v.schemaVersion=2,v=>delete v.stores.fitness,v=>v.stores.core.version=1,v=>v.stores.core.state.session={access_token:'test'},v=>v.stores.core.state.tasks={},v=>v.checksum.algorithm='MD5',v=>v.source.accountId='wrong']) {
+  for(const modify of [v=>v.schemaVersion=2,v=>delete v.stores.fitness,v=>v.stores.core.version=1,v=>v.stores.core.state.session={access_token:'test'},v=>v.stores.core.state.tasks={},v=>v.checksum.algorithm='MD5',v=>v.source.accountId='extra']) {
     const value=JSON.parse(text);modify(value);await assert.rejects(f.inspectProgressBackup(JSON.stringify(value)));
   }
   await assert.rejects(f.inspectProgressBackup(text.replace(/"user":\s*\{/,'"user": {"__proto__": {},')),/chave incompatível/);

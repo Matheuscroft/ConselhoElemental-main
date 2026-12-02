@@ -161,7 +161,7 @@ test('provider failure return shows a safe message with a discreet code and buil
 
 // ── After sign-in the device opens by itself (Matheus, 30/11/2026: no screen asks to compare, choose, download or confirm) ──
 const loginAs=async f=>{await flush();f.render();f.fill('email','synthetic@example.invalid');f.fill('password','synthetic test password');await signed(f);};
-const onlineArchive=JSON.stringify({stores:{core:{state:{accounts:[{id:'a',name:'Perfil'}],currentAccountId:'a',accountDataById:{},tasks:[{id:'t1'}],habits:[],actions:[],executionLogs:[],projects:[],quests:[],drafts:[],cycleSequences:[],commitments:[],user:{xp_earth:12,xp_fire:0,xp_water:0,xp_air:0}}},fitness:{state:{accountDataById:{},nativeDataById:{}}}}});
+const onlineArchive=JSON.stringify({stores:{core:{state:{tasks:[{id:'t1'}],habits:[],actions:[],executionLogs:[],projects:[],quests:[],drafts:[],cycleSequences:[],commitments:[],user:{xp_earth:12,xp_fire:0,xp_water:0,xp_air:0}}},fitness:{state:{accountDataById:{},nativeDataById:{}}}}});
 const reviewed={localArchive:null,remoteArchive:onlineArchive,pendingArchive:null,revision:'22222222-2222-4222-8222-222222222222',localSummary:null,remoteSummary:{createdAt:'2026-10-29T12:00:00Z',tasks:1,habits:0,sessions:0},comparison:null};
 const localData={stores:{core:{state:{tasks:[{id:'t9'}],habits:[],user:{xp_fire:3}}},fitness:{state:{}}}};
 const buttons=f=>f.nodes().filter(n=>n.type==='button').map(n=>text(n.props.children));

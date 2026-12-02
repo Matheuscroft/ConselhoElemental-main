@@ -5,17 +5,12 @@ type Data = Record<string, unknown>;
 export interface ComparisonRow {
   label: string; before: number; after: number; added: number; removed: number; changed: number;
 }
-export interface AccountComparison {
-  id: string; name: string; status: 'existing' | 'added' | 'removed';
-  rows: ComparisonRow[];
-  xp: { label: string; before: number | null; after: number | null }[];
-}
 export interface RestoreComparison {
   audit: CriticalProgressAudit;
   baseline: string; fileCreatedAt: string; fileVersion: string;
-  sameOrigin: boolean; sameVersion: boolean; sameActiveAccount: boolean;
-  currentAccount: string; incomingAccount: string;
-  accounts: AccountComparison[];
+  sameOrigin: boolean; sameVersion: boolean;
+  rows: ComparisonRow[];
+  xp: { label: string; before: number | null; after: number | null }[];
 }
 const sections = [
   ['tasks', 'Encargos principais'], ['habits', 'Ciclos principais'], ['quests', 'Jornadas'],
@@ -53,30 +48,11 @@ function row(label: string, before: unknown = [], after: unknown = []): Comparis
     removed: [...a.keys()].filter(id => !b.has(id)).length,
     changed: [...b].filter(([id, item]) => a.has(id) && canonical(a.get(id)) !== canonical(item)).length };
 }
-interface Profile { name: string; registration?: Data; core?: Data; workouts?: Data }
-function profiles(snapshot: ProgressSnapshot): Map<string, Profile> {
-  const core = snapshot.stores.core.state, fitness = snapshot.stores.fitness.state;
-  const result = new Map<string, Profile>();
-  for (const [id, profile] of index(core.accounts)) {
-    if (id === 'local' || typeof profile.name !== 'string') invalid();
-    result.set(id, { name: profile.name, registration: profile });
-  }
-  const ensure = (id: string) => {
-    if (!result.has(id)) result.set(id, { name: id === 'local' ? 'Progresso sem perfil' : 'Perfil sem cadastro' });
-    return result.get(id)!;
-  };
-  for (const [id, data] of Object.entries(core.accountDataById as Data)) {
-    if (!record(data)) invalid();
-    ensure(id).core = data;
-  }
-  // The live root is newer than the cached active-account snapshot.
-  ensure(snapshot.source.accountId ?? 'local').core = core;
-  // Treinos belong to the account (no profiles there).
-  ensure(snapshot.source.accountId ?? 'local').workouts = fitness;
-  for (const profile of result.values()) {
-    if (profile.core && (!record(profile.core.user) || sections.some(([key]) => !Array.isArray(profile.core![key])))) invalid();
-  }
-  return result;
+interface Progress { core: Data; workouts: Data }
+function progressOf(snapshot: ProgressSnapshot): Progress {
+  const core = snapshot.stores.core.state;
+  if (!record(core.user) || sections.some(([key]) => !Array.isArray(core[key]))) invalid();
+  return { core, workouts: snapshot.stores.fitness.state };
 }
 function xp(data: Data | undefined, key: string): number | null {
   if (!data) return null;
@@ -85,23 +61,20 @@ function xp(data: Data | undefined, key: string): number | null {
   if (typeof value !== 'number' || !Number.isFinite(value)) return null;
   return value;
 }
-function accountRows(a: Profile | undefined, b: Profile | undefined): ComparisonRow[] {
-  const rows = sections.map(([key, label]) => row(label, a?.core?.[key] ?? [], b?.core?.[key] ?? []));
-  rows.push(row('Treinos salvos', a?.workouts?.templates ?? [], b?.workouts?.templates ?? []));
-  rows.push(row('Histórico de treinos', a?.workouts?.nativeHistory ?? [], b?.workouts?.nativeHistory ?? []));
-  // All other fields (subareas, character, onboarding, catalogs, measurements,
+function rows(a: Progress, b: Progress): ComparisonRow[] {
+  const result = sections.map(([key, label]) => row(label, a.core[key] ?? [], b.core[key] ?? []));
+  result.push(row('Treinos salvos', a.workouts.templates ?? [], b.workouts.templates ?? []));
+  result.push(row('Histórico de treinos', a.workouts.nativeHistory ?? [], b.workouts.nativeHistory ?? []));
+  // All other fields (subareas, character, onboarding, custom exercises, measurements,
   // active sessions, etc.) are compared too; nothing is silently called equal.
-  const remainder = (p: Profile | undefined) => {
-    if (!p) return [];
+  const remainder = (p: Progress) => {
     const c = { ...p.core }, w = { ...p.workouts };
     for (const [key] of sections) delete c[key];
-    // These are global bookkeeping, not this profile's content.
-    for (const key of ['accounts', 'currentAccountId', 'accountDataById']) delete c[key];
     delete w.templates; delete w.nativeHistory;
-    return [{ id: 'other', registration: p.registration, core: c, workouts: w }];
+    return [{ id: 'other', core: c, workouts: w }];
   };
-  rows.push(row('Demais dados do perfil', remainder(a), remainder(b)));
-  return rows;
+  result.push(row('Demais dados', remainder(a), remainder(b)));
+  return result;
 }
 export async function compareProgressBackup(text: string, current: ProgressSnapshot): Promise<RestoreComparison> {
   // Freeze the current snapshot before any await and validate both envelopes.
@@ -110,20 +83,12 @@ export async function compareProgressBackup(text: string, current: ProgressSnaps
     inspectProgressBackup(text),
     createProgressBackup(frozen).then(inspectProgressBackup),
   ]);
-  const a = profiles(local.backup), b = profiles(incoming.backup);
-  const currentId = frozen.source.accountId ?? 'local', incomingId = incoming.backup.source.accountId ?? 'local';
+  const a = progressOf(local.backup), b = progressOf(incoming.backup);
   return { audit: auditCriticalProgress(incoming.backup), baseline: progressFingerprint(frozen), fileCreatedAt: incoming.backup.createdAt,
     fileVersion: incoming.backup.appVersion,
     sameOrigin: frozen.source.origin === incoming.backup.source.origin,
     sameVersion: frozen.appVersion === incoming.backup.appVersion,
-    sameActiveAccount: currentId === incomingId,
-    currentAccount: a.get(currentId)?.name ?? 'Perfil sem cadastro',
-    incomingAccount: b.get(incomingId)?.name ?? 'Perfil sem cadastro',
-    accounts: [...new Set([...a.keys(), ...b.keys()])].map(id => ({
-      id, name: b.get(id)?.name ?? a.get(id)!.name,
-      status: !a.has(id) ? 'added' : !b.has(id) ? 'removed' : 'existing',
-      rows: accountRows(a.get(id), b.get(id)),
-      xp: xpKeys.map(([key, label]) => ({ label, before: xp(a.get(id)?.core, key), after: xp(b.get(id)?.core, key) })),
-    })),
+    rows: rows(a, b),
+    xp: xpKeys.map(([key, label]) => ({ label, before: xp(a.core, key), after: xp(b.core, key) })),
   };
 }

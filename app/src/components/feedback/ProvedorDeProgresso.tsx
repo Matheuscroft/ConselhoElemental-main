@@ -65,7 +65,6 @@ export function ProvedorDeProgresso() {
     const pararHidratacao = useAppStore.persist?.onHydrate(() => { hidratando = true; setFila([]); setCerimonias([]); setPrimeiroRitual(null); });
     const pararFim = useAppStore.persist?.onFinishHydration(() => { hidratando = false; });
     const parar = useAppStore.subscribe((depois, antes) => {
-      if (depois.currentAccountId !== antes.currentAccountId) { setFila([]); setCerimonias([]); setPrimeiroRitual(null); return; }
       if (hidratando) return;
       if (depois.habits === antes.habits && depois.actions === antes.actions && depois.user === antes.user && depois.quests === antes.quests && depois.projects === antes.projects) return;
       let eventos;
@@ -74,10 +73,10 @@ export function ProvedorDeProgresso() {
 
       // The first paid ritual of a new account earns the full ceremony, once. The notice still plays.
       try {
-        const primeira = primeiraConclusaoPaga({ acoes: antes.actions, habitos: antes.habits }, { acoes: depois.actions, habitos: depois.habits }, lerDiario(depois.currentAccountId));
+        const primeira = primeiraConclusaoPaga({ acoes: antes.actions, habitos: antes.habits }, { acoes: depois.actions, habitos: depois.habits }, lerDiario());
         if (primeira) {
           const chave = CHAVE_DE_XP[primeira.elemento];
-          marcarPrimeiroRitual(depois.currentAccountId, { celebrado: true });
+          marcarPrimeiroRitual({ celebrado: true });
           setPrimeiroRitual(premioDoPrimeiroRitual(primeira, antes.user[chave], depois.user[chave]) as Premio);
         }
       } catch { /* the ceremony is only an answer: never in the way of the completion */ }

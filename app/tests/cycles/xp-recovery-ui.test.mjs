@@ -9,13 +9,13 @@ const text=n=>Array.isArray(n)?n.map(text).join(''):typeof n==='object'?text(n?.
 function fixture() {
   const slots=[],refs=[];let si=0,ri=0,tree,fail=false,calls=0;
   let plan={entries:[{}],total:7,byElement:{terra:0,fogo:0,agua:7,ar:0},unresolved:0,signature:'first'};
-  const state={currentAccountId:null,habits:[],recoverCycleXp(){calls++;if(fail)throw Error('failure');return {plan,backupKey:'snapshot'};}};
+  const state={habits:[],recoverCycleXp(){calls++;if(fail)throw Error('failure');return {plan,backupKey:'snapshot'};}};
   const react={useMemo:fn=>fn(),useRef:v=>refs[ri++]??={current:v},useState:v=>{const i=si++;if(!(i in slots))slots[i]=v;return [slots[i],next=>slots[i]=typeof next==='function'?next(slots[i]):next];}};
   const module={exports:{}};
   const output=ts.transpileModule(readFileSync('src/components/cycles/CycleXpRecovery.tsx','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText;
   new Function('require','module','exports',output)(id=>id==='react'?react:id==='react/jsx-runtime'?require(id):id==='@/stores/appStore'?{useAppStore:fn=>fn(state)}:id.includes('xp-recovery')?{planCycleXpRecovery:()=>plan}:{ArcaneIcon:'Icon',ElementIcon:'Icon'},module,module.exports);
-  const Component=module.exports.CycleXpRecovery().type;
-  function render(){si=ri=0;tree=Component({accountId:null});}
+  const Component=module.exports.CycleXpRecovery;
+  function render(){si=ri=0;tree=Component({});}
   render();
   return {render,get calls(){return calls;},fail(v){fail=v;},change(){plan={...plan,total:9,signature:'changed'};render();},
     find:fn=>flatten(tree).find(fn)?.props,

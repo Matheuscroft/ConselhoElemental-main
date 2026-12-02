@@ -1,5 +1,4 @@
 import { build } from 'esbuild';
-import { installLegacyProfiles } from '../support/legacy-profiles.mjs';
 import { createRequire } from 'node:module';
 import { webcrypto } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +9,5 @@ export function fixture() {
   const storage = { getItem: key => memory.get(key) ?? null, setItem: (key, value) => memory.set(key, value), removeItem: key => memory.delete(key) };
   const module = { exports: {} };
   new Function('require', 'module', 'exports', 'window', 'crypto', bundled.outputFiles[0].text)(createRequire(import.meta.url), module, module.exports, { localStorage: storage }, webcrypto);
-  installLegacyProfiles(module.exports.useAppStore);
   return { store: module.exports.useAppStore, memory };
 }

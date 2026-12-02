@@ -94,7 +94,7 @@ export function RestoreActions({ preview, recovery, onComplete }: Props) {
     </>}
     <label className="restore-workspace-consent"><input type="checkbox" checked={tabsClosed} disabled={busy} onChange={event => setTabsClosed(event.target.checked)} />Fechei as outras abas e janelas deste app.</label>
     <label className="restore-workspace-consent"><input type="checkbox" checked={confirmed} disabled={busy} onChange={event => setConfirmed(event.target.checked)} />{preview
-      ? 'Confirmo substituir os dados locais de todos os perfis por esta cópia. O XP não será somado ao saldo atual.'
+      ? 'Confirmo substituir os dados deste aparelho por esta cópia. O XP não será somado ao saldo atual.'
       : local ? 'Quero usar esta cópia apenas neste navegador, sem conectar ou enviar meu progresso à nuvem.' : 'Confirmo devolver as duas partes do progresso ao estado anterior à tentativa de restauração.'}</label>
     <p role="status" aria-live="polite">{message}</p>
     {!RESTORE_WRITES_RELEASED && <p>A confirmação foi preparada, mas a gravação permanece bloqueada até o teste final de restauração e recarga no navegador.</p>}

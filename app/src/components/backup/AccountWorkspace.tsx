@@ -39,30 +39,14 @@ const storedXp = (value: unknown) => {
     return sum + (typeof amount === 'number' && Number.isFinite(amount) ? amount : 0);
   }, 0);
 };
+/** Whether this device holds any progress of its own (activity, XP or workouts). */
 function summarizeLocalJourney(snapshot: ProgressSnapshot | null | undefined) {
-  const unavailable = { profiles: 0, tasks: 0, habits: 0, xp: 0, sessions: 0, activeName: 'Resumo indisponível', activeTasks: 0, activeHabits: 0, activeXp: 0, empty: false, activeEmpty: false, available: false };
   if (!snapshot || !storedRecord(snapshot.stores) || !storedRecord(snapshot.stores.core) || !storedRecord(snapshot.stores.fitness)
-    || !storedRecord(snapshot.stores.core.state) || !storedRecord(snapshot.stores.fitness.state)) return unavailable;
+    || !storedRecord(snapshot.stores.core.state) || !storedRecord(snapshot.stores.fitness.state)) return { empty: false, available: false };
   const core = snapshot.stores.core.state, fitness = snapshot.stores.fitness.state;
-  const names = new Map<string,string>(), profiles = new Map<string,StoredRecord>();
-  if (Array.isArray(core.accounts)) for (const account of core.accounts) if (storedRecord(account) && typeof account.id === 'string') {
-    names.set(account.id, typeof account.name === 'string' && account.name.trim() ? account.name.trim() : 'Perfil sem nome');
-  }
-  if (storedRecord(core.accountDataById)) for (const [id,data] of Object.entries(core.accountDataById)) if (storedRecord(data)) profiles.set(id,data);
-  const activeId = typeof core.currentAccountId === 'string' ? core.currentAccountId : 'local';
-  profiles.set(activeId,core);
-  for (const id of names.keys()) if (!profiles.has(id)) profiles.set(id,{});
-  const values = [...profiles.values()];
-  const tasks = values.reduce((sum,profile)=>sum+storedListCount(profile.tasks),0);
-  const habits = values.reduce((sum,profile)=>sum+storedListCount(profile.habits),0);
-  const xp = values.reduce((sum,profile)=>sum+storedXp(profile.user),0);
-  const activityRows = ['actions','executionLogs','projects','quests','drafts','cycleSequences','commitments'] as const;
-  const otherActivity = values.reduce((sum,profile)=>sum+activityRows.reduce((part,key)=>part+storedListCount(profile[key]),0),0);
-  const sessions = storedListCount(fitness.nativeHistory);
-  const active = profiles.get(activeId) ?? core;
-  const activeTasks = storedListCount(active.tasks), activeHabits = storedListCount(active.habits), activeXp = storedXp(active.user);
-  return { profiles: profiles.size, tasks, habits, xp, sessions, activeName: names.get(activeId) ?? (activeId === 'local' ? 'Progresso sem perfil' : 'Perfil ativo'), activeTasks, activeHabits, activeXp,
-    empty: tasks + habits + xp + sessions + otherActivity === 0, activeEmpty: activeTasks + activeHabits + activeXp === 0, available: true };
+  const rows = ['tasks','habits','actions','executionLogs','projects','quests','drafts','cycleSequences','commitments'] as const;
+  const activity = rows.reduce((sum,key)=>sum+storedListCount(core[key]),0) + storedXp(core.user) + storedListCount(fitness.nativeHistory);
+  return { empty: activity === 0, available: true };
 }
 
 type RemoteLook = { kind: 'looking' | 'empty' | 'legacy' | 'snapshot' | 'error' };

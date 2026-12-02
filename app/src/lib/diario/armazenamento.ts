@@ -1,7 +1,7 @@
 import type { CapituloId, ProvaId, VisitaId } from './ids.ts';
 
 /**
- * A única memória do Diário: uma marca local por conta, no padrão de sanctuary/first-run.ts.
+ * A única memória do Diário: uma marca local neste aparelho, no padrão de sanctuary/first-run.ts.
  * Nunca toca a conta, o backup nem a pontuação, e o armazenamento bloqueado só faz o Diário esquecer.
  */
 
@@ -31,7 +31,7 @@ export interface PrimeiroRitualLocal {
 
 export const diarioVazio = (): DiarioLocal => ({ versao: 1, capitulos: {}, provas: {}, visitas: {} });
 
-export const chaveDoDiario = (contaId: string | null | undefined): string => `ce:diario:v1:${contaId ?? 'local'}`;
+export const CHAVE_DO_DIARIO = 'ce:diario:v1';
 
 const objeto = (valor: unknown): Record<string, unknown> =>
   valor !== null && typeof valor === 'object' && !Array.isArray(valor) ? (valor as Record<string, unknown>) : {};
@@ -67,25 +67,25 @@ export function normalizarDiario(bruto: unknown): DiarioLocal {
   return saida;
 }
 
-export function lerDiario(contaId: string | null | undefined): DiarioLocal {
+export function lerDiario(): DiarioLocal {
   if (typeof window === 'undefined') return diarioVazio();
   try {
-    const bruto = window.localStorage.getItem(chaveDoDiario(contaId));
+    const bruto = window.localStorage.getItem(CHAVE_DO_DIARIO);
     return bruto ? normalizarDiario(JSON.parse(bruto)) : diarioVazio();
   } catch {
     return diarioVazio();
   }
 }
 
-export function gravarDiario(contaId: string | null | undefined, diario: DiarioLocal): void {
+export function gravarDiario(diario: DiarioLocal): void {
   if (typeof window === 'undefined') return;
   try {
     // As marcas do primeiro ritual podem ter sido gravadas por outra tela depois desta leitura: nunca as desfaz.
-    const guardado = lerDiario(contaId).primeiroRitual;
+    const guardado = lerDiario().primeiroRitual;
     const junto = guardado || diario.primeiroRitual ? { ...guardado, ...diario.primeiroRitual, ...(guardado?.celebrado ? { celebrado: true as const } : {}), ...(guardado?.proximoDispensado ? { proximoDispensado: true as const } : {}) } : undefined;
     const saida: DiarioLocal = { ...diario, primeiroRitual: junto };
     if (!junto) delete saida.primeiroRitual;
-    window.localStorage.setItem(chaveDoDiario(contaId), JSON.stringify(saida));
+    window.localStorage.setItem(CHAVE_DO_DIARIO, JSON.stringify(saida));
   } catch {
     // Nada a recuperar: o Diário só vai recalcular na próxima abertura.
   }
@@ -94,9 +94,9 @@ export function gravarDiario(contaId: string | null | undefined, diario: DiarioL
 export const EVENTO_DO_DIARIO = 'ce:diario:mudou';
 
 /** Soma uma marca do primeiro ritual ao que já está guardado e avisa as telas abertas. */
-export function marcarPrimeiroRitual(contaId: string | null | undefined, marca: Partial<PrimeiroRitualLocal>): void {
+export function marcarPrimeiroRitual(marca: Partial<PrimeiroRitualLocal>): void {
   if (typeof window === 'undefined') return;
-  const atual = lerDiario(contaId);
-  gravarDiario(contaId, { ...atual, primeiroRitual: { ...atual.primeiroRitual, ...marca } });
+  const atual = lerDiario();
+  gravarDiario({ ...atual, primeiroRitual: { ...atual.primeiroRitual, ...marca } });
   try { window.dispatchEvent(new CustomEvent(EVENTO_DO_DIARIO)); } catch { /* sem eventos: as telas leem de novo na próxima abertura */ }
 }

@@ -45,7 +45,7 @@ test('execute and recovery reject both sides of a rehashed journal before any wr
   j=>editPair(j.target,v=>v.version=1),
   j=>editPair(j.target,v=>v.state.user.xp_fire=-1),
   j=>editPair(j.before,v=>v.state.habits[0].completions[0].habitId='another-cycle'),
-  j=>editPair(j.target,v=>v.state.currentAccountId='missing'),
+  j=>editPair(j.target,v=>v.state.extra=[]),
  ];
  for(const change of variants){
   const {journal,memory,writes,storage}=await setup();const invalid=await resign(journal,change);const before=[...memory];
@@ -68,13 +68,12 @@ test('sequence memberships and descendant references pass before missing and cir
  assert.equal(JSON.stringify(corrupt),before);
 });
 
-test('parent views, missing children, duplicate sequence links and active profile disagreement are explicit',async()=>{
+test('parent views, missing children and duplicate sequence links are explicit',async()=>{
  const {f,current}=await setup();const b=JSON.parse(JSON.stringify(current)),core=b.stores.core.state;
  core.tasks=[{id:'a',parentId:null,children:['absent']}];core.actions=[{id:'a',parentId:'absent'}];
  core.sequenceMemberships=[{id:'a',sequenceId:'x',habitId:'y',position:-1},{id:'b',sequenceId:'x',habitId:'y',position:0}];
- core.currentAccountId='not-registered';
  const issues=f.auditCriticalProgress(b).issues;
- for(const text of ['perfil ativo','projeções','subitem ausente','posição','mais de uma vez'])assert.ok(issues.some(i=>i.message.includes(text)),text);
+ for(const text of ['projeções','subitem ausente','posição','mais de uma vez'])assert.ok(issues.some(i=>i.message.includes(text)),text);
 });
 
 test('the old single experience balance has no origin, so it no longer counts on hydration, and it is still flagged',async()=>{

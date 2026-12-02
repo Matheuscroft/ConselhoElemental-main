@@ -23,7 +23,6 @@ function lockManager(){
 }
 async function setup(){
  const producer=fixture(),core=producer.core,w=producer.fitness;
- const first=core.getState().createAccount('Perfil sintético A',false);
  const habit=core.getState().addHabit({name:'Atividade diária',elementId:'ar',plannedPoints:2,plannedTimeMinutes:5});
  core.getState().configureHabitDailyTracking(habit.id,{unit:'vez',target:3,step:1});
  core.getState().recordHabitQuantity(habit.id,new Date(2026,9,29,12));
@@ -31,7 +30,7 @@ async function setup(){
  const exercise=w.getState().saveCustomExercise({name:'Exercício sintético',modality:'strength',measureMode:'reps'});
  assert.ok(w.getState().startSession(undefined,3));const block=w.getState().addExerciseToSession(exercise);assert.ok(block);
  assert.ok(w.getState().logSet(block.id,block.sets[0].id,{completed:true,reps:10,loadKg:5}));assert.ok(w.getState().finishSession());
- const second=core.getState().createAccount('Perfil sintético B',false);core.getState().addDraft('Ideia do segundo perfil','Notas preservadas');core.getState().switchAccount(first.id);
+ core.getState().addDraft('Ideia preservada','Notas preservadas');
  const original=producer.captureProgress(origin),previousBackup=await producer.createProgressBackup(original);
  const before=Object.fromEntries(Object.entries(original.stores).map(([part,data])=>[part,JSON.stringify({state:data.state,version:data.version})]));
  const task=core.getState().addTask({title:'Nova atividade',elementId:'fogo',baseValue:2,plannedTimeMinutes:5,effortLevel:2});core.getState().completeTask(task.id,5);
@@ -57,10 +56,10 @@ async function setup(){
   assert.equal(document.loads,1);const f=document.store;
   assert.equal(f.core.persist.hasHydrated(),true);assert.equal(f.fitness.persist.hasHydrated(),true);
   const c=JSON.parse(expected.core).state,n=JSON.parse(expected.fitness).state;
-  const current=f.core.getState();assert.equal(current.user.id,c.user.id);assert.equal(current.currentAccountId,first.id);
+  const current=f.core.getState();assert.equal(current.user.id,c.user.id);
   for(const key of ['xp_fire','xp_earth','xp_water','xp_air'])assert.equal(current.user[key],c.user[key],key);
   for(const key of ['tasks','habits','drafts','executionLogs'])assert.deepEqual(json(current[key]),c[key],key);
-  assert.equal(current.accountDataById[second.id].drafts[0].title,'Ideia do segundo perfil');
+  assert.ok(current.drafts.some(d=>d.title==='Ideia preservada'));
   for(const key of ['customExercises','templates','nativeHistory','nativeCheckins','activeNativeSession','bodyMeasurements','ratings'])assert.deepEqual(json(f.fitness.getState()[key]),n[key],key);
   assert.equal(memory.get('unrelated-preference'),'preserved');
  }

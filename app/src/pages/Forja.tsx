@@ -23,12 +23,11 @@ const TYPES = INVOCATION_TYPES.filter(type => type.id !== 'DRAFT');
 const ROTA = { label: 'Forja', description: 'Assistente que cria com você' };
 
 export function Forja() {
-  const accountId = useAppStore(state => state.currentAccountId);
-  return <AppLayout><ForgeWorkspace key={accountId === null ? 'local' : `account:${accountId}`} accountId={accountId} /></AppLayout>;
+  return <AppLayout><ForgeWorkspace /></AppLayout>;
 }
 
 /** Account-keyed UI state. Commands and conversion defaults remain in the existing store. */
-function ForgeWorkspace({ accountId }: { accountId: string | null }) {
+function ForgeWorkspace() {
   const drafts = useAppStore(state => state.drafts);
   const addDraft = useAppStore(state => state.addDraft);
   const updateDraft = useAppStore(state => state.updateDraft);
@@ -83,7 +82,6 @@ function ForgeWorkspace({ accountId }: { accountId: string | null }) {
   }
 
   function createDraft() {
-    if (useAppStore.getState().currentAccountId !== accountId) return;
     if (!title.trim() || captured.current) return;
     setCaptureError('');
     setFeedback(null);
@@ -105,7 +103,6 @@ function ForgeWorkspace({ accountId }: { accountId: string | null }) {
   }
 
   function saveEdit() {
-    if (useAppStore.getState().currentAccountId !== accountId) return;
     if (!selectedDraft || !editTitle.trim() || dialogCommitted.current) return;
     setError('');
     setFeedback(null);
@@ -123,7 +120,6 @@ function ForgeWorkspace({ accountId }: { accountId: string | null }) {
   }
 
   function classifyDraft() {
-    if (useAppStore.getState().currentAccountId !== accountId) return;
     if (!selectedDraft || !classification || dialogCommitted.current) return;
     setError('');
     setFeedback(null);
@@ -142,7 +138,6 @@ function ForgeWorkspace({ accountId }: { accountId: string | null }) {
   }
 
   function removeDraft() {
-    if (useAppStore.getState().currentAccountId !== accountId) return;
     if (!selectedDraft || dialogCommitted.current) return;
     setError('');
     setFeedback(null);

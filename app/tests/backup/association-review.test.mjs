@@ -11,7 +11,7 @@ const api=loadApi();
 const origin='http://fixture.test',userId='verified-synthetic-user';
 const gate=()=>{let resolve;return {promise:new Promise(r=>resolve=r),resolve};};
 async function setup(using=api){
- const f=fixture();f.core.getState().createAccount('Meu perfil',false);f.core.getState().addDraft('Ideia local','');grantXp(f.core, 13, 'ar');f.fitness.getState().addBodyMeasurement({weightKg:70});
+ const f=fixture();f.core.getState().updateUser({name:'Meu perfil'});f.core.getState().addDraft('Ideia local','');grantXp(f.core, 13, 'ar');f.fitness.getState().addBodyMeasurement({weightKg:70});
  let active=true,currentUser=userId;const context={origin,readLocal:()=>f.captureProgress(origin),isCurrent:()=>active,currentUserId:()=>currentUser,expectedUserId:userId};
  const snapshot=context.readLocal(),review=await using.prepareLocalAssociationReview(context),calls=[];
  const response={complete:true,userId,revision:'revision-1',kind:'empty',archive:null,coverage:{core:Object.keys(snapshot.stores.core.state),fitness:Object.keys(snapshot.stores.fitness.state)}};
@@ -19,7 +19,7 @@ async function setup(using=api){
  return {f,context,review,reader,response,calls,cancel(){active=false;},user(value){currentUser=value;}};
 }
 
-test('local review preserves raw progress, exact XP and profiles without I/O and binds only an ephemeral immutable report',async()=>{
+test('local review preserves raw progress and exact XP without I/O and binds only an ephemeral immutable report',async()=>{
  const f=await setup(),before=[...f.f.memory];assert.equal(f.review.profileName,'Meu perfil');assert.equal(f.review.xp.find(x=>x.element==='Ar').amount,13);assert.equal(f.review.summary.drafts,1);assert.equal(f.review.associationAllowed,false);
  assert.ok(Object.isFrozen(f.review));assert.ok(Object.isFrozen(f.review.summary));assert.ok(Object.isFrozen(f.review.xp));assert.ok(f.review.xp.every(Object.isFrozen));
  api.assertLocalAssociationReviewCurrent(f.review,f.context);assert.deepEqual([...f.f.memory],before);assert.deepEqual(f.calls,[]);
@@ -27,13 +27,13 @@ test('local review preserves raw progress, exact XP and profiles without I/O and
  assert.throws(()=>api.assertLocalAssociationReviewCurrent({...f.review},f.context),/nova conferência/);
 });
 
-test('local edits, profile changes, origin changes, cancellation and critical data errors prevent a current review',async()=>{
- for(const mode of ['edit','profile','origin','cancel','audit']){
-  const f=await setup();if(mode==='edit')f.f.core.getState().addDraft('Nova','');else if(mode==='profile')f.f.core.getState().createAccount('Outra',false);else if(mode==='origin')f.context.origin='https://other.test';else if(mode==='cancel')f.cancel();else f.f.core.setState(s=>({tasks:[...s.tasks,{...s.tasks[0]??{},id:'elemento-invalido',title:'Elemento inválido',elementId:'lava',isCompleted:false,childItems:[]}]}));
+test('local edits, origin changes, cancellation and critical data errors prevent a current review',async()=>{
+ for(const mode of ['edit','origin','cancel','audit']){
+  const f=await setup();if(mode==='edit')f.f.core.getState().addDraft('Nova','');else if(mode==='origin')f.context.origin='https://other.test';else if(mode==='cancel')f.cancel();else f.f.core.setState(s=>({tasks:[...s.tasks,{...s.tasks[0]??{},id:'elemento-invalido',title:'Elemento inválido',elementId:'lava',isCompleted:false,childItems:[]}]}));
   assert.throws(()=>api.assertLocalAssociationReviewCurrent(f.review,f.context));
   if(mode==='audit')await assert.rejects(api.prepareLocalAssociationReview(f.context),/precisam de revisão/);
  }
- const f=await setup(),pending=api.prepareLocalAssociationReview(f.context);f.f.core.getState().addDraft('Editada durante hash','');await assert.rejects(pending,/progresso ou perfil mudou/);
+ const f=await setup(),pending=api.prepareLocalAssociationReview(f.context);f.f.core.getState().addDraft('Editada durante hash','');await assert.rejects(pending,/progresso mudou/);
 });
 
 test('remote comparison requires matching current and verified identities; unavailable identity never reads progress or leaks provider errors',async()=>{
@@ -57,7 +57,7 @@ test('complete empty read stays read-only; omitted or partial reads are never in
 test('a full snapshot can be compared with all recorded XP and data without upload, hydration or binding permission',async()=>{
  const f=await setup(),snapshot=structuredClone(f.context.readLocal());snapshot.stores.core.state.user.xp_air=7;snapshot.stores.core.state.drafts=[];
  f.response.kind='snapshot';f.response.archive=await f.f.createProgressBackup(snapshot);const before=[...f.f.memory];
- const result=await api.prepareRemoteAssociationReview(f.review,f.context,f.reader),xp=result.comparison.accounts[0].xp.find(x=>x.label==='Ar');
+ const result=await api.prepareRemoteAssociationReview(f.review,f.context,f.reader),xp=result.comparison.xp.find(x=>x.label==='Ar');
  assert.equal(xp.before,13);assert.equal(xp.after,7);assert.equal(result.remoteSummary.drafts,0);assert.equal(result.associationAllowed,false);assert.deepEqual([...f.f.memory],before);assert.equal(f.calls.length,2);
 });
 
@@ -76,7 +76,7 @@ test('caller mutations after validation starts cannot retarget the chosen user o
  const f=await setup(guarded),snapshot=structuredClone(f.context.readLocal());snapshot.stores.core.state.user.xp_air=5;f.response.kind='snapshot';f.response.archive=await f.f.createProgressBackup(snapshot);
  pause=true;const run=guarded.prepareRemoteAssociationReview(f.review,f.context,f.reader);await entered.promise;
  f.response.archive='mutated input';f.response.revision='changed revision';f.context.expectedUserId='hijacked';release.resolve();
- const result=await run;assert.equal(result.userId,userId);assert.equal(result.revision,'revision-1');assert.equal(result.remoteSummary.profiles,1);
+ const result=await run;assert.equal(result.userId,userId);assert.equal(result.revision,'revision-1');assert.equal(result.remoteSummary.drafts,1);
 });
 
 test('abort signal and malformed/tampered snapshots fail without touching local progress',async()=>{

@@ -35,7 +35,7 @@ function fixture(page, client = null) {
     : node.type === FOLHA ? [node, ...flat(node.props.etapas[passo].conteudo), ...flat(node.props.erro)] : [node, ...flat(node.props?.children)];
   const folha = () => flat(tree).find(n => n.type === FOLHA)?.props;
   function irPara(novo) { flat(folha().etapas[passo].conteudo).filter(n => n.type === 'PassoDaInvocacao').forEach(n => n.props.aoSair()); passo = novo; }
-  const state = { currentAccountId: 'isolated', tasks: [], habits: [], quests: [], projects: [], drafts: [] };
+  const state = { tasks: [], habits: [], quests: [], projects: [], drafts: [] };
   function command(name, perform) {
     return (...args) => {
       calls.push([name, ...args]);
@@ -261,43 +261,20 @@ test('Invocar stops before invoke when cancelled while session lookup is pending
   assert.equal(inputValue(f,'invocar-title'),'Meu título'); f.unmount();
 });
 
-test('Invocar back cancels suggestion and retains manual fields; account change remounts empty without consent', async () => {
+test('Invocar back cancels suggestion and retains manual fields', async () => {
   const {client,requests}=assistantClient(); const f=fixture('Invocar',client); draftForm(f);
   const pending=f.click('Sugerir título e descrição'); await Promise.resolve(); f.click('Voltar');
   assert.equal(requests[0].options.signal.aborted,true); requests[0].resolve(suggestion('Tardia')); await pending;
   f.click('Continuar com DRAFT'); assert.equal(inputValue(f,'invocar-title'),'Meu título');
-  assert.equal(inputValue(f,'invocar-description'),'Meu texto'); assert.equal(f.calls.length,0);
-  f.state.currentAccountId='another'; f.render(); f.click('Continuar com ACTION');
-  assert.equal(inputValue(f,'invocar-title'),''); f.click('Voltar');
-  f.find(n=>n.type==='InvocationChoices').onChange('DRAFT'); f.render(); f.click('Continuar com DRAFT');
-  assert.equal(inputValue(f,'draft-ai-message'),'');
-  assert.equal(f.find(n=>n.type==='input'&&n.props.type==='checkbox').checked,false); f.unmount();
+  assert.equal(inputValue(f,'invocar-description'),'Meu texto'); assert.equal(f.calls.length,0); f.unmount();
 });
 
-test('Invocar ignores a response after account switch before render and aborts on unmount', async () => {
-  for(const action of ['account','unmount']) {
-    const {client,requests}=assistantClient(); const f=fixture('Invocar',client); draftForm(f);
-    const pending=f.click('Sugerir título e descrição'); await Promise.resolve();
-    if(action==='account') f.state.currentAccountId='another'; else f.unmount();
-    requests[0].resolve(suggestion('Não deve preencher')); await pending; f.render();
-    if(action==='unmount') assert.equal(requests[0].options.signal.aborted,true);
-    f.click('Continuar com ACTION'); assert.equal(inputValue(f,'invocar-title'),''); assert.equal(f.calls.length,0); f.unmount();
-  }
-});
-
-test('stale manual submit handlers cannot create or edit in another account', () => {
-  const f=fixture('Invocar'); f.click('Continuar com ACTION'); f.input('invocar-title','Conta original'); f.click('Continuar');
-  const submit=f.sheet().onConcluir;
-  f.state.currentAccountId='another'; submit(); assert.equal(f.calls.length,0); f.render(); f.click('Continuar com ACTION'); assert.equal(inputValue(f,'invocar-title'),'');
-  for(const action of ['capture','onEdit','onDelete','onClassify']) {
-    const forge=fixture('Forja'); forge.state.drafts=[{id:'existing',title:'Ideia original'}]; forge.render(); let invoke;
-    if(action==='capture'){forge.input('forge-title','Captura');invoke=()=>forge.submit();}
-    else {forge.open(action);
-      if(action==='onEdit') {forge.input('forge-edit-title','Alteração');invoke=()=>forge.submit();}
-      else {if(action==='onClassify'){forge.find(n=>n.props?.value==='QUEST').onChange();forge.render();} invoke=forge.find(n=>typeof n.props?.onClick==='function'&&text(n.props.children)===(action==='onDelete'?'Excluir rascunho':'Criar QUEST')).onClick;}
-    }
-    forge.state.currentAccountId='another';invoke();assert.equal(forge.calls.length,0);assert.equal(forge.state.drafts[0].title,'Ideia original');forge.render();assert.equal(inputValue(forge,'forge-title'),'');
-  }
+test('Invocar aborts a pending suggestion on unmount and ignores its response', async () => {
+  const {client,requests}=assistantClient(); const f=fixture('Invocar',client); draftForm(f);
+  const pending=f.click('Sugerir título e descrição'); await Promise.resolve();
+  f.unmount();
+  requests[0].resolve(suggestion('Não deve preencher')); await pending;
+  assert.equal(requests[0].options.signal.aborted,true); assert.equal(f.calls.length,0);
 });
 
 test('Forja cancelling edit, deletion or classification performs no command and reopening uses saved fields', () => {

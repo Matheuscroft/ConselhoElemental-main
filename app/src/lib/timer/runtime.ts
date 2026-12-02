@@ -23,7 +23,7 @@ export function timerActivity(state: Pick<State, 'timer' | 'tasks' | 'habits'>) 
  * rewards; restoration only resumes the existing timer after owner/entity checks. */
 export function attachTimerRuntime(store: Store, surface: Window = window, unavailable: () => void = () => {}) {
   let stopped = false;
-  const owner = (s: State) => `${s.currentAccountId ?? 'local'}:${s.user.id}`;
+  const owner = (s: State) => s.user.id;
   const save = () => {
     if (stopped) return;
     try {

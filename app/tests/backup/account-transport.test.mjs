@@ -33,7 +33,7 @@ test('real SQL and transport complete prepare/commit/receipt/readback without to
 test('new reader satisfies the existing guarded comparison contract using actual SQL responses',async()=>{
  const f=await setup(),context={origin:'http://fixture.test',readLocal:()=>f.local.captureProgress('http://fixture.test'),isCurrent:()=>true,expectedUserId:f.userId,currentUserId:()=>f.userId};
  const local=await api.prepareLocalAssociationReview(context),empty=await api.prepareRemoteAssociationReview(local,context,f.transport);assert.equal(empty.remoteSummary,null);
- const command=await f.prepare();await f.transport.commit(command);const result=await api.prepareRemoteAssociationReview(local,context,f.transport);assert.equal(result.remoteSummary.drafts,1);assert.equal(result.associationAllowed,false);assert.ok(result.comparison.accounts.every(account=>account.xp.every(xp=>xp.before===xp.after)));
+ const command=await f.prepare();await f.transport.commit(command);const result=await api.prepareRemoteAssociationReview(local,context,f.transport);assert.equal(result.remoteSummary.drafts,1);assert.equal(result.associationAllowed,false);assert.ok(result.comparison.xp.every(xp=>xp.before===xp.after));
 });
 
 test('consent, fabricated command, cancelled preview and different user block before a write request',async()=>{

@@ -11,11 +11,7 @@ const collections = ['actions', 'tasks', 'habits', 'projects', 'quests', 'missio
  */
 export function auditProgressLinks(snapshot: ProgressSnapshot, add: (path: string, message: string) => void): void {
   const root = snapshot.stores.core.state;
-  if (root.currentAccountId !== null && !(root.accounts as Data[]).some(p => p?.id === root.currentAccountId)) {
-    add('core.currentAccountId', 'O perfil ativo não consta no cadastro desta cópia.');
-  }
   const profiles: [string, Data][] = [['core', root]];
-  for (const [id, profile] of Object.entries(root.accountDataById as Data)) if (object(profile)) profiles.push([`core.accountDataById[${JSON.stringify(id)}]`, profile]);
   for (const [path, profile] of profiles) {
     const ids = new Map<string, { parent: unknown; path: string }>();
     const entries: { value: Data; path: string; key: string; container: Data }[] = [];

@@ -12,8 +12,8 @@ async function setup(){
 test('isolated preview compares the two real persisted projections without importing live stores into its API',async()=>{
  const {f,storage,reads,text}=await setup();const baseline=[...f.memory];
  const result=await f.prepareWorkspacePreview(text,storage,'http://fixture.test');
- assert.equal(result.summary.tasks,0);assert.equal(result.comparison.accounts[0].xp.find(x=>x.label==='Fogo').after,10);
- assert.ok(result.comparison.accounts[0].rows.some(r=>r.changed>0));assert.equal(result.audit.issues.length,0);
+ assert.equal(result.summary.tasks,0);assert.equal(result.comparison.xp.find(x=>x.label==='Fogo').after,10);
+ assert.ok(result.comparison.rows.some(r=>r.changed>0));assert.equal(result.audit.issues.length,0);
  assert.deepEqual([...f.memory],baseline);
  assert.ok(reads.every(key=>[f.STORE_KEYS.core,f.STORE_KEYS.fitness,'conselho-elemental-account-resolution-v1','conselho-elemental-restore-journal-v1','conselho-elemental-local-progress-mode-v1','conselho-elemental-account-intent-v1'].includes(key)));
 });

@@ -13,7 +13,7 @@ const { achievementPlan } = loadComponent('src/lib/achievement-completion.ts');
 const plain = value => JSON.parse(JSON.stringify(value));
 const tenth = value => Math.round(value * 0.1 * 1000) / 1000;
 const zero = { fogo: 0, agua: 0, ar: 0, terra: 0 };
-const conclude = (s, kind, id, completed = true) => s().setAchievementCompleted(kind, id, completed, s().currentAccountId, achievementPlan(s(), kind, id).signature);
+const conclude = (s, kind, id, completed = true) => s().setAchievementCompleted(kind, id, completed, achievementPlan(s(), kind, id).signature);
 
 test('Faísca de Fogo: every new completion lights Fogo by 10%, and undoing takes it back', () => {
   const f = fixture(), s = () => f.core.getState();

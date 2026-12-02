@@ -20,8 +20,7 @@ import '@/components/dominios/dominios-uau.css';
 
 export function DominioDetalhe() {
   const { areaId } = useParams<{ areaId: string }>();
-  const accountId = useAppStore(state => state.currentAccountId);
-  return <AppLayout><DomainWorkspace key={`${accountId ?? 'local'}:${areaId}`} areaId={areaId} /></AppLayout>;
+  return <AppLayout><DomainWorkspace key={areaId} areaId={areaId} /></AppLayout>;
 }
 
 function DomainWorkspace({ areaId }: { areaId?: string }) {

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, FileCheck2, ShieldCheck } from 'lucide-react';
-import { useAppStore } from '@/stores/appStore';
 import { captureProgress } from '@/lib/backup/capture-progress';
 import { createProgressBackup, inspectProgressBackup, MAX_BACKUP_BYTES, SAVED_FORMAT, type BackupSummary } from '@/lib/backup/progress-backup';
 import { RestoreComparison } from './RestoreComparison';
@@ -22,8 +21,7 @@ export function ProgressBackup() {
     if (working.current) return;
     working.current = true;
     const id = ++operation.current;
-    const accountId = useAppStore.getState().currentAccountId;
-    const current = () => operation.current === id && useAppStore.getState().currentAccountId === accountId;
+    const current = () => operation.current === id;
     setBusy(true); setError(''); setMessage(''); setSummary(null); setFileText(null);
     try { await action(current); }
     catch (reason) { if (current()) setError(reason instanceof Error ? reason.message : 'Não foi possível conferir o arquivo. Seus dados não foram alterados.'); }
@@ -73,9 +71,9 @@ export function ProgressBackup() {
     {error && <p role="alert" className="progress-backup-error">{error}</p>}
     {summary && <div className="progress-backup-preview"><h3>O que esta cópia contém</h3>
       <p>{new Date(summary.createdAt).toLocaleString('pt-BR')} · App {summary.appVersion}</p>
-      <dl><div><dt>Encargos principais</dt><dd>{summary.tasks}</dd></div><div><dt>Ciclos principais</dt><dd>{summary.habits}</dd></div><div><dt>Jornadas e obras</dt><dd>{summary.quests + summary.projects}</dd></div><div><dt>Rascunhos</dt><dd>{summary.drafts}</dd></div><div><dt>Sessões de treino salvas</dt><dd>{summary.sessions}</dd></div><div><dt>Perfis cadastrados</dt><dd>{summary.profiles}</dd></div></dl>
+      <dl><div><dt>Encargos principais</dt><dd>{summary.tasks}</dd></div><div><dt>Ciclos principais</dt><dd>{summary.habits}</dd></div><div><dt>Jornadas e obras</dt><dd>{summary.quests + summary.projects}</dd></div><div><dt>Rascunhos</dt><dd>{summary.drafts}</dd></div><div><dt>Sessões de treino salvas</dt><dd>{summary.sessions}</dd></div></dl>
       <p>Atividades acima são da conta ativa na cópia; subitens e outras contas também estão no arquivo. Treinos somam os registros nativos e legados de todas as contas.</p>
-      <details><summary>Ver origem da cópia</summary><p>{summary.origin}</p><p>Conta: {summary.accountId ?? 'Local, sem perfil selecionado'}</p></details>
+      <details><summary>Ver origem da cópia</summary><p>{summary.origin}</p></details>
       <button type="button" onClick={() => { setSummary(null); setFileText(null); setMessage(''); }}>Fechar conferência</button>
     </div>}
     {fileText && <RestoreComparison fileText={fileText} />}

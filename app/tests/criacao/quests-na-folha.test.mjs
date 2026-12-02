@@ -11,7 +11,7 @@ const ler = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 const fonte = ler('src/components/quests/QuestComposer.tsx');
 const css = ler('src/components/quests/quests.css').replace(/\/\*[\s\S]*?\*\//g, '');
 
-const folha = (kind, etapaInicial) => renderToStaticMarkup(React.createElement(FolhaDeConquista, { initialKind: kind, accountId: 'a', onCreated() {}, onClose() {}, etapaInicial }));
+const folha = (kind, etapaInicial) => renderToStaticMarkup(React.createElement(FolhaDeConquista, { initialKind: kind, onCreated() {}, onClose() {}, etapaInicial }));
 const ROTULOS = ['O quê', 'Elemento', 'Etapas'];
 
 test('a Folha de Jornada e a de Grande Obra renderizam as três etapas, com UMA ação dourada em cada', () => {
@@ -65,10 +65,10 @@ test('o QuestPlan entregue é idêntico ao que o diálogo antigo montava (mesmos
   }
   // and the command receives it unchanged: same calls as the command test expects
   const calls = [];
-  const state = { currentAccountId: 'a', quests: [], projects: [], tasks: [],
+  const state = { quests: [], projects: [], tasks: [],
     addQuest(d) { calls.push(['quest', d]); return { id: 'q1' }; }, addProject(d) { calls.push(['project', d]); return { id: 'p1' }; },
     addMissionToProject(id, d) { calls.push(['mission', id, d]); }, addTaskToQuest(id, d) { calls.push(['task', id, d]); }, addTaskToMission() {} };
-  const key = createQuestPlan(() => state, 'a', planoDaFolha(casos[0][0]));
+  const key = createQuestPlan(() => state, planoDaFolha(casos[0][0]));
   assert.equal(key, 'quest:q1');
   assert.deepEqual(calls, [['quest', { title: 'Aprender desenho', elementId: 'ar', areaId: 'area-sem-categoria' }], ['task', 'q1', { title: 'Escolher material', elementId: 'ar' }], ['task', 'q1', { title: 'Praticar', elementId: 'ar' }]]);
   assert.equal(validateQuestPlan(planoDaFolha(casos[2][0])), 'Dê um nome a cada etapa.');

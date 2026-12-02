@@ -54,7 +54,7 @@ export function reviewActivityReminder(input: ReminderPreparationContext, identi
   const source = buildTemporalCommitments(snapshot, day, day).find(item => item.sourceType === ref.sourceType && item.sourceId === ref.sourceId);
   if (done || !source) throw new Error('Esta ocorrência não está disponível ou já foi concluída.');
   const metadata = readProfileReminders((saved.stores.core.state.user as Record<string, unknown>).reminderState);
-  return { identity: ref, before, mode, accountId: saved.stores.core.state.currentAccountId as string | null,
+  return { identity: ref, before, mode,
     userId: (saved.stores.core.state.user as {id: string}).id, revision: metadata.revision,
     existing: metadata.items.find(item => item.key === key) ?? null, title: source.title };
 }
@@ -72,7 +72,7 @@ export async function prepareActivityReminder(input: ReminderPreparationContext,
   const mutation = request.kind === 'configure'
     ? { kind: 'configure' as const, ...fresh.identity, time: request.time }
     : { kind: 'command' as const, key: fresh.existing!.key, command: { id: crypto.randomUUID(), expectedRevision: fresh.existing!.revision, action: request.action, at: new Date().toISOString() } };
-  const plan = planReminderWrite(fresh.before, ctx.origin, fresh.accountId, fresh.userId, fresh.revision, mutation);
+  const plan = planReminderWrite(fresh.before, ctx.origin, fresh.userId, fresh.revision, mutation);
   const href = reminderWorkspaceHref(returnTo);
   let raw: string;
   try { raw = await stageReminderHandoff(ctx.session, ctx.origin, plan); }

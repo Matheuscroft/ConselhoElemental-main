@@ -19,7 +19,6 @@ export function TaskCompletionFeedback() {
     const stopHydration = useAppStore.persist?.onHydrate(() => { hydrating = true; clear(); });
     const stopFinish = useAppStore.persist?.onFinishHydration(() => { hydrating = false; });
     const unsubscribe = useAppStore.subscribe((next, previous) => {
-      if (next.currentAccountId !== previous.currentAccountId) { clear(); return; }
       if (hydrating || next.tasks === previous.tasks) return;
       const incoming = taskRewardEvents(previous.tasks, next.tasks);
       const updated = reconcileTaskRewards(pending, incoming, next.tasks);

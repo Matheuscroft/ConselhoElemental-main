@@ -116,7 +116,7 @@ function toAction(item: Data, kind: ActionKind | null, parentId: string | null, 
   };
 }
 
-/** One profile's state (the active one, or an entry of `accountDataById`). */
+/** The main store's state. */
 export function readCanonical(state: Data): CanonicalProgress {
   const actions = new Map<string, CanonicalAction>();
   const goals: CanonicalGoal[] = [];

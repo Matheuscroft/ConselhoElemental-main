@@ -19,10 +19,10 @@ export function createNewProgressSnapshot(origin: string): ProgressSnapshot {
   accountConfirmationRedirect(origin);
   return {
     format: BACKUP_FORMAT, schemaVersion: 1, appVersion: version, createdAt: new Date().toISOString(),
-    source: { origin, accountId: null },
+    source: { origin },
     stores: {
       core: { key: STORE_KEYS.core, version: 0, state: {
-        executionLogs: [], accounts: [], currentAccountId: null, accountDataById: {},
+        executionLogs: [],
         user: createInitialUser(), onboarding: createInitialOnboarding(),
         customAreas: [], customSubareas: {}, linkedSubareasByAreaId: {},
         actions: [], tasks: [], habits: [], cycleSequences: [], sequenceMemberships: [],

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { derivarDiario, CAPITULO_IDS, PROVA_IDS, PROVAS, CARTAS, diarioVazio, normalizarDiario, lerDiario, gravarDiario, chaveDoDiario } from '../../src/lib/diario/index.ts';
+import { derivarDiario, CAPITULO_IDS, PROVA_IDS, PROVAS, CARTAS, diarioVazio, normalizarDiario, lerDiario, gravarDiario, CHAVE_DO_DIARIO } from '../../src/lib/diario/index.ts';
 
 const AGORA = new Date(2026, 10, 28, 12, 0, 0);
 const ONTEM = new Date(2026, 10, 27, 10, 0, 0);
@@ -151,16 +151,14 @@ const comArmazenamento = (run, { bloqueado = false } = {}) => {
   try { run(guardado); } finally { globalThis.window = anterior; }
 };
 
-test('armazenamento: uma chave por conta, ida e volta, e lixo vira vazio', () => {
-  assert.equal(chaveDoDiario('abc'), 'ce:diario:v1:abc');
-  assert.equal(chaveDoDiario(null), 'ce:diario:v1:local');
+test('armazenamento: uma chave neste aparelho, ida e volta, e lixo vira vazio', () => {
+  assert.equal(CHAVE_DO_DIARIO, 'ce:diario:v1');
   comArmazenamento((guardado) => {
     const d = derivarDiario({ ...base, entrou: true, areasEscolhidas: 1 }, diarioVazio(), AGORA);
-    gravarDiario('abc', d.local);
-    assert.deepEqual(lerDiario('abc'), d.local);
-    assert.deepEqual(lerDiario('outra'), diarioVazio());
-    guardado.set('ce:diario:v1:ruim', '{nao e json');
-    assert.deepEqual(lerDiario('ruim'), diarioVazio());
+    gravarDiario(d.local);
+    assert.deepEqual(lerDiario(), d.local);
+    guardado.set(CHAVE_DO_DIARIO, '{nao e json');
+    assert.deepEqual(lerDiario(), diarioVazio());
   });
   assert.deepEqual(normalizarDiario({ versao: 2 }), diarioVazio());
   assert.deepEqual(normalizarDiario({ versao: 1, provas: { x: { selada: 5 } }, capitulos: [] }).provas, {});
@@ -168,8 +166,8 @@ test('armazenamento: uma chave por conta, ida e volta, e lixo vira vazio', () =>
 
 test('armazenamento bloqueado nunca quebra', () => {
   comArmazenamento(() => {
-    assert.deepEqual(lerDiario('abc'), diarioVazio());
-    assert.doesNotThrow(() => gravarDiario('abc', diarioVazio()));
+    assert.deepEqual(lerDiario(), diarioVazio());
+    assert.doesNotThrow(() => gravarDiario(diarioVazio()));
   }, { bloqueado: true });
 });
 

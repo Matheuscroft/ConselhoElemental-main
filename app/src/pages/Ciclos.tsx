@@ -159,7 +159,6 @@ export const Ciclos: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [destinyParams, setDestinyParams] = useSearchParams();
-  const destinyAccountId = useAppStore(state => state.currentAccountId);
   const [appliedDestinyIntent, setAppliedDestinyIntent] = useState<string | null>(null);
   const insightsRef = useRef<HTMLDetailsElement>(null);
   const {
@@ -289,7 +288,7 @@ export const Ciclos: React.FC = () => {
 
   const destinyHabitId = destinyParams.get('atividade');
   const destinyDate = destinyParams.get('data');
-  const destinyIntent = destinyHabitId ? `${destinyAccountId}:${destinyHabitId}:${destinyDate}` : destinyDate ? `${destinyAccountId}:day:${destinyDate}` : null;
+  const destinyIntent = destinyHabitId ? `${destinyHabitId}:${destinyDate}` : destinyDate ? `day:${destinyDate}` : null;
   if (destinyIntent !== appliedDestinyIntent) {
     const habit = destinyHabitId ? findHabitById(habits, destinyHabitId) : null;
     const date = parseDestinyDate(destinyDate);
@@ -620,9 +619,9 @@ export const Ciclos: React.FC = () => {
     const day = normalizeDate(date);
     setSelectedDate(day);
     if (recenter) setVisibleDaysCenterDate(day);
-    const destination = cycleDateNavigation(destinyParams.toString(), day, destinyAccountId, location.state, keepActivity);
+    const destination = cycleDateNavigation(destinyParams.toString(), day, location.state, keepActivity);
     navigate(destination.href, destination.options);
-  }, [destinyParams, destinyAccountId, location.state, navigate]);
+  }, [destinyParams, location.state, navigate]);
 
   // Navigate days
   const goToPreviousDay = () => {
@@ -2108,7 +2107,7 @@ export const Ciclos: React.FC = () => {
                             )}
                           </div>
 
-                          <CycleDailyCounter key={`${destinyAccountId}:${sequenceHabit.id}:${selectedDate.toDateString()}`} habit={sequenceHabit} date={selectedDate}
+                          <CycleDailyCounter key={`${sequenceHabit.id}:${selectedDate.toDateString()}`} habit={sequenceHabit} date={selectedDate}
                             onConfigure={config => configureHabitDailyTracking(sequenceHabit.id, config)} onRecord={() => { recordHabitQuantity(sequenceHabit.id, selectedDate); }} onRemove={id => removeHabitQuantity(sequenceHabit.id, id)} />
                           <CycleExecutionActions name={sequenceHabit.name} completed={completed} startLabel={subitemSummary.actionableCount ? "Executar etapas" : "Iniciar"}
                             onStart={() => handleStartHabit(sequenceHabit.id)} />
@@ -2355,7 +2354,7 @@ export const Ciclos: React.FC = () => {
                             )}
                           </div>
 
-                          <CycleDailyCounter key={`${destinyAccountId}:${habit.id}:${selectedDate.toDateString()}`} habit={habit} date={selectedDate}
+                          <CycleDailyCounter key={`${habit.id}:${selectedDate.toDateString()}`} habit={habit} date={selectedDate}
                             onConfigure={config => configureHabitDailyTracking(habit.id, config)} onRecord={() => { recordHabitQuantity(habit.id, selectedDate); }} onRemove={id => removeHabitQuantity(habit.id, id)} />
                           <CycleExecutionActions name={habit.name} completed={completed} startLabel={subitemSummary.actionableCount ? "Executar etapas" : "Iniciar"}
                             onStart={() => handleStartHabit(habit.id)} />

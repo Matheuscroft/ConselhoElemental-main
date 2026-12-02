@@ -41,22 +41,20 @@ export interface PrimeiroRitualEstado {
  */
 export function usePrimeiroRitual(): PrimeiroRitualEstado {
   const diario = useDiario();
-  const contaId = useAppStore((s) => s.currentAccountId);
   const tasks = useAppStore((s) => s.tasks);
   const actions = useAppStore((s) => s.actions);
   const habits = useAppStore((s) => s.habits);
   const cronometro = useAppStore((s) => s.timer.entityId !== null);
   const addTask = useAppStore((s) => s.addTask);
   const completeTask = useAppStore((s) => s.completeTask);
-  const [local, setLocal] = useState(() => lerDiario(contaId));
+  const [local, setLocal] = useState(() => lerDiario());
   const [escondido, setEscondido] = useState(agoraNaoNestaSessao);
 
   useEffect(() => {
-    const reler = () => setLocal(lerDiario(contaId));
-    reler();
+    const reler = () => setLocal(lerDiario());
     window.addEventListener(EVENTO_DO_DIARIO, reler);
     return () => window.removeEventListener(EVENTO_DO_DIARIO, reler);
-  }, [contaId]);
+  }, []);
 
   // No areas are chosen any more (01/12/2026): the element comes from the sign, the encargo starts without an area.
   const elemento = useMemo(() => elementoDoPrimeiroRitual({}, getZodiacPreference()?.element ?? null), []);
@@ -73,8 +71,8 @@ export function usePrimeiroRitual(): PrimeiroRitualEstado {
 
   const criar = useCallback((titulo: string, el: ElementoDoRitual, area: string | null, esforco: number, minutos: number) => {
     const nova = addTask({ title: titulo, areaPrimaryId: area, baseValue: esforco, elementId: el, plannedTimeMinutes: minutos > 0 ? minutos : null });
-    marcarPrimeiroRitual(contaId, { tarefaId: nova.id });
-  }, [addTask, contaId]);
+    marcarPrimeiroRitual({ tarefaId: nova.id });
+  }, [addTask]);
 
   return {
     modo, elemento, areaId, areaNome, texto: TEXTO_DO_PRIMEIRO_RITUAL[elemento],
@@ -83,7 +81,7 @@ export function usePrimeiroRitual(): PrimeiroRitualEstado {
     criarOutro: (d) => criar(d.titulo, d.elemento, d.areaId, d.esforco, d.minutos),
     agoraNao: () => { agoraNaoNestaSessao = true; setEscondido(true); },
     concluir: () => { if (tarefa) completeTask(tarefa.id); },
-    dispensarProximo: () => marcarPrimeiroRitual(contaId, { proximoDispensado: true }),
+    dispensarProximo: () => marcarPrimeiroRitual({ proximoDispensado: true }),
   };
 }
 

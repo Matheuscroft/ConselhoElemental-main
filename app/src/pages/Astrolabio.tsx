@@ -32,8 +32,7 @@ const tooltipLabelStyle = { color: 'rgb(var(--el-text))' };
 const rota = APP_ROUTES.find(r => r.id === 'astrolabio')!;
 
 export function Astrolabio() {
-  const accountId = useAppStore(state => state.currentAccountId);
-  return <AppLayout><AstrolabioWorkspace key={accountId ?? 'local'} /></AppLayout>;
+  return <AppLayout><AstrolabioWorkspace /></AppLayout>;
 }
 
 function AstrolabioWorkspace() {

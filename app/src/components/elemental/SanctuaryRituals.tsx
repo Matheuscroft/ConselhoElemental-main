@@ -22,7 +22,7 @@ const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um :
 export function SanctuaryRituals({ elementoDoDia }: { elementoDoDia?: ElementId | null } = {}) {
   const navigate = useNavigate();
   const state = useAppStore();
-  const { tasks, habits, timer, currentAccountId } = state;
+  const { tasks, habits, timer } = state;
   const [escolhido, setEscolhido] = useState<ElementId | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [message, setMessage] = useState('');
@@ -33,7 +33,7 @@ export function SanctuaryRituals({ elementoDoDia }: { elementoDoDia?: ElementId 
   const pending = todosPendentes.filter((task) => task.elementId === ativo).slice(0, 3);
   const proximoCiclo = ciclos.find((c) => c.elementId === ativo && diaDe(c.lastCompletedAt) !== hoje) ?? ciclos.find((c) => c.elementId === ativo);
   const primeiroPendente = todosPendentes[0];
-  const context = { accountId: currentAccountId, taskId: selected ?? '' };
+  const context = selected ?? '';
   const selectedTask = tasks.find((task) => task.id === selected);
   const open = !!selectedTask && ownsRitualTimer(state, context);
   const activeTask = timer.entityType === 'TASK' ? tasks.find((task) => task.id === timer.entityId && !task.isCompleted) : undefined;
@@ -43,7 +43,7 @@ export function SanctuaryRituals({ elementoDoDia }: { elementoDoDia?: ElementId 
       navigate(task.sourceModule === 'modulo_treino' ? '/treinos' : ritualListHref);
       return;
     }
-    const result = openRitualTimer(useAppStore.getState, { accountId: currentAccountId, taskId });
+    const result = openRitualTimer(useAppStore.getState, taskId);
     if (result === 'busy') setMessage('Há um cronômetro em aberto. Retome ou conclua essa atividade antes de iniciar outra.');
     else if (result === 'unavailable') setMessage('Este encargo não está mais disponível. Escolha outro ritual.');
     else { setSelected(taskId); setMessage(''); }

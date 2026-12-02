@@ -3,17 +3,16 @@ import assert from 'node:assert/strict';
 import { fixture } from './load-progress.mjs';
 async function seed(){
  const f=fixture(),s=f.core;
- const a=s.getState().createAccount('A',false);
  const task=s.getState().addTask({title:'Ler',elementId:'ar',baseValue:2,plannedTimeMinutes:5,effortLevel:2});s.getState().completeTask(task.id,5);
  const h=s.getState().addHabit({name:'Praticar',elementId:'agua',plannedPoints:3,plannedTimeMinutes:5});
  s.getState().configureHabitDailyTracking(h.id,{unit:'práticas',target:3,step:0.5});
  s.getState().recordHabitQuantity(h.id,new Date(2026,9,28,12));s.getState().completeHabit(h.id,5,new Date(2026,9,28,12));
- const b=s.getState().createAccount('B',false);s.getState().addDraft('Plano','');s.getState().switchAccount(a.id);
+ s.getState().addDraft('Plano','');
  const {backup}=await f.inspectProgressBackup(await f.createProgressBackup(f.captureProgress('http://fixture.test')));
- return {f,a,b,backup};
+ return {f,backup};
 }
 
-test('real serialized profiles, counters, reward receipts and legacy absence pass without mutation',async()=>{
+test('real serialized progress, counters, reward receipts and legacy absence pass without mutation',async()=>{
  const {f,backup}=await seed();const before=JSON.stringify(backup),memory=[...f.memory];
  assert.deepEqual(f.auditCriticalProgress(backup),{issues:[],truncated:false});
  assert.equal(JSON.stringify(backup),before);assert.deepEqual([...f.memory],memory);
@@ -22,16 +21,16 @@ test('real serialized profiles, counters, reward receipts and legacy absence pas
  assert.deepEqual(f.auditCriticalProgress(legacy).issues,[]);
 });
 
-test('catches critical corruption inside inactive profiles and nested actions, with no repair',async()=>{
- const {f,backup,b}=await seed();
- backup.stores.core.state.accountDataById[b.id].user.xp_fire=-1;
+test('catches critical corruption in the character and nested actions, with no repair',async()=>{
+ const {f,backup}=await seed();
+ backup.stores.core.state.user.xp_fire=-1;
  const habit=backup.stores.core.state.habits[0];
  habit.childHabits=[{...structuredClone(habit),id:'child',childHabits:[],dailyTracking:{target:0,step:1,unit:''}}];
  habit.dailyEntries[0].dateKey='2026-02-30';habit.completions[0].xpElementId=['agua'];
  backup.stores.core.state.tasks[0].completionXp.ruleset='unknown';
  const before=JSON.stringify(backup);const result=f.auditCriticalProgress(backup);
  for(const text of ['XP registrado','contador inválidos','Dia do contador','XP do ciclo','recompensa incompatível'])assert.ok(result.issues.some(i=>i.message.includes(text)),text);
- assert.ok(result.issues.some(i=>i.path.includes(b.id)));assert.ok(result.issues.some(i=>i.path.includes('childHabits')));
+ assert.ok(result.issues.some(i=>i.path.includes('user')));assert.ok(result.issues.some(i=>i.path.includes('childHabits')));
  assert.equal(JSON.stringify(backup),before);
 });
 

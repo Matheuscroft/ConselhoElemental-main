@@ -57,7 +57,6 @@ export const Rituais: React.FC = () => {
   const navigate = useNavigate();
   const [questParams, setQuestParams] = useSearchParams();
   const showQuestList = ritualView(questParams) === 'lista';
-  const questAccountId = useAppStore(state => state.currentAccountId);
   const { 
     tasks, 
     habits,
@@ -159,7 +158,7 @@ export const Rituais: React.FC = () => {
 
   const destinyTaskId = questParams.get('atividade');
   const [appliedDestinyIntent, setAppliedDestinyIntent] = useState<string | null>(null);
-  const destinyIntent = destinyTaskId ? `${questAccountId}:${destinyTaskId}` : null;
+  const destinyIntent = destinyTaskId ?? null;
   // Adjust view state once per incoming identity, including late store hydration.
   if (destinyIntent !== appliedDestinyIntent) {
     const task = tasks.find(item => item.id === destinyTaskId);
@@ -632,8 +631,8 @@ export const Rituais: React.FC = () => {
         } />
       )}
       <AlternadorRituais ativa={showQuestList ? 'lista' : 'trilhas'} pendentes={pendingCount} trilhas={trilhasAbertas} />
-      {showQuestList && <TaskCompletionFeedback key={questAccountId} />}
-      {!showQuestList && <QuestHub key={questAccountId} onManageTask={id => {
+      {showQuestList && <TaskCompletionFeedback />}
+      {!showQuestList && <QuestHub onManageTask={id => {
         const task = tasks.find(item => item.id === id);
         setMostrarEtapas(true);
         setQuestParams({ view: 'lista' });

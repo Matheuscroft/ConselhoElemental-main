@@ -19,7 +19,6 @@ export function CycleCompletionFeedback({ date }: { date: Date }) {
     const stopHydration = useAppStore.persist?.onHydrate(() => { hydrating = true; clear(); });
     const stopFinish = useAppStore.persist?.onFinishHydration(() => { hydrating = false; });
     const unsubscribe = useAppStore.subscribe((next, previous) => {
-      if (next.currentAccountId !== previous.currentAccountId) { clear(); return; }
       if (hydrating || next.habits === previous.habits) return;
       const incoming = cycleCompletionEvents(previous.habits, next.habits, date);
       const updated = reconcileCompletionBurst(pending, incoming, next.habits, date);

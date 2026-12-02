@@ -25,11 +25,10 @@ const NOS_DE_TEMPO = [5, 15, 30, 60, 90, 120] as const;
 export interface InvocarProps { etapaInicial?: number; tipoInicial?: InvocationKind }
 
 export const Invocar: React.FC<InvocarProps> = (props: InvocarProps = {}) => {
-  const accountId = useAppStore(state => state.currentAccountId);
-  return <InvocationWorkspace key={accountId === null ? 'local' : `account:${accountId}`} accountId={accountId} {...props} />;
+  return <InvocationWorkspace {...props} />;
 };
 
-function InvocationWorkspace({ accountId, etapaInicial, tipoInicial = 'ACTION' }: { accountId: string | null } & InvocarProps) {
+function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION' }: InvocarProps) {
   const navigate = useNavigate();
   const { addTask, addHabit, addQuest, addProject, addDraft } = useAppStore();
 
@@ -79,14 +78,14 @@ function InvocationWorkspace({ accountId, etapaInicial, tipoInicial = 'ACTION' }
   }
 
   const requestSuggestion = async () => {
-    if (useAppStore.getState().currentAccountId !== accountId || aiRequest.current || !aiConsent || !aiMessage.trim() || aiMessage.length > 2000) return;
+    if (aiRequest.current || !aiConsent || !aiMessage.trim() || aiMessage.length > 2000) return;
     if (!supabase || !isSupabaseAuthEnabled) {
       setAiStatus('A IA precisa de uma conta conectada. Você pode preencher o rascunho manualmente.');
       return;
     }
     const controller = new AbortController();
     aiRequest.current = controller;
-    const isCurrent = () => aiRequest.current === controller && !controller.signal.aborted && useAppStore.getState().currentAccountId === accountId;
+    const isCurrent = () => aiRequest.current === controller && !controller.signal.aborted;
     setAiBusy(true);
     setAiStatus('');
     try {
@@ -137,7 +136,7 @@ function InvocationWorkspace({ accountId, etapaInicial, tipoInicial = 'ACTION' }
   const areaChosen = AREAS.find(area => area.id === selectedArea);
 
   const handleSubmit = () => {
-    if (useAppStore.getState().currentAccountId !== accountId || submitted.current) return;
+    if (submitted.current) return;
     if (!title.trim()) return;
 
     try {

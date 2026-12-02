@@ -6,7 +6,7 @@ import ts from 'typescript';
 const require=createRequire(import.meta.url),flush=()=>new Promise(r=>setImmediate(r));
 const flatten=n=>!n||typeof n!=='object'?[]:Array.isArray(n)?n.flatMap(flatten):[n,...flatten(n.props?.children)];
 const text=n=>Array.isArray(n)?n.map(text).join(''):typeof n==='object'?text(n?.props?.children):String(n??'');
-const result={baseline:{pair:{},snapshot:{}},summary:{createdAt:'2026-10-28T12:00:00Z',appVersion:'0.1.92',origin:'https://other.test',tasks:0,habits:1,quests:0,projects:0,profiles:1,sessions:2},audit:{issues:[],truncated:false},comparison:{accounts:[{id:'a',name:'Conta A',status:'existing',rows:[{label:'Rascunhos',before:1,after:2,added:1,changed:0,removed:0}],xp:[{label:'Água',before:5,after:2}]}]}};
+const result={baseline:{pair:{},snapshot:{}},summary:{createdAt:'2026-10-28T12:00:00Z',appVersion:'0.1.92',origin:'https://other.test',tasks:0,habits:1,quests:0,projects:0,sessions:2},audit:{issues:[],truncated:false},comparison:{rows:[{label:'Rascunhos',before:1,after:2,added:1,changed:0,removed:0}],xp:[{label:'Água',before:5,after:2}]}};
 function fixture(pending=false,released=false){
  let si=0,ri=0,mounted=false,tree,cleanup,stale=false,reloads=0;const slots=[],refs=[],listeners=new Set(),requests=[],copies=[],reviews=[],operations=[],navigations=[],recoveryCopies=[],urls=[],downloads=[],timers=[];
  const memory=new Map(pending?[['conselho-elemental-restore-journal-v1','']]:[]);
@@ -42,7 +42,7 @@ function fixture(pending=false,released=false){
 
 test('workspace presents profile changes, exact recorded XP and disabled application',async()=>{
  const f=fixture();f.select();await flush();assert.equal(f.requests.length,1);f.requests[0].resolve(result);await flush();f.render();
- for(const part of ['Conta A','1 agora → 2 na cópia','5 → 2','outro endereço','não está liberada'])assert.ok(f.content().includes(part),part);
+ for(const part of ['Mudanças na cópia','1 agora → 2 na cópia','5 → 2','outro endereço','não está liberada'])assert.ok(f.content().includes(part),part);
  assert.equal(f.nodes().find(n=>n.type==='button'&&text(n.props.children)==='Restauração ainda indisponível').props.disabled,true);
  assert.equal(f.nodes().find(n=>n.type==='a').props.href,'/grimorio#grimoire-backup');f.unmount();assert.equal(f.listeners.size,0);
 });
@@ -51,10 +51,10 @@ test('cancel, external changes and unmount suppress late results; irrelevant sto
  for(const mode of ['cancel','change','unmount']){
   const f=fixture();f.select();await flush();
   if(mode==='cancel')f.click('Cancelar conferência');else if(mode==='change')f.emit('conselho-elemental-storage');else f.unmount();
-  f.requests[0].resolve(result);await flush();f.render();assert.doesNotMatch(f.content(),/Conta A/);if(mode!=='unmount')f.unmount();
+  f.requests[0].resolve(result);await flush();f.render();assert.doesNotMatch(f.content(),/Mudanças na cópia/);if(mode!=='unmount')f.unmount();
  }
- const f=fixture();f.select();await flush();f.requests[0].resolve(result);await flush();f.render();f.emit('unrelated-pref');assert.match(f.content(),/Conta A/);
- f.emit(null);assert.doesNotMatch(f.content(),/Conta A/);f.unmount();
+ const f=fixture();f.select();await flush();f.requests[0].resolve(result);await flush();f.render();f.emit('unrelated-pref');assert.match(f.content(),/Mudanças na cópia/);
+ f.emit(null);assert.doesNotMatch(f.content(),/Mudanças na cópia/);f.unmount();
 });
 
 test('journal blocks the controls and return-to-app link without clearing any data',()=>{
@@ -67,7 +67,7 @@ test('journal blocks the controls and return-to-app link without clearing any da
 test('file limit, stale baseline and failed request allow a new selection without an apply action',async()=>{
  const f=fixture();let read=false;f.select({size:21*1024*1024,text:async()=>{read=true;return 'bad';}});await flush();f.render();assert.equal(read,false);assert.match(f.content(),/20 MB/);
  f.select();await flush();f.requests[0].reject(Error('Arquivo adulterado'));await flush();f.render();assert.match(f.content(),/Arquivo adulterado/);
- f.select();await flush();f.markStale();f.requests[1].resolve(result);await flush();f.render();assert.match(f.content(),/Progresso mudou/);assert.doesNotMatch(f.content(),/Conta A/);f.unmount();
+ f.select();await flush();f.markStale();f.requests[1].resolve(result);await flush();f.render();assert.match(f.content(),/Progresso mudou/);assert.doesNotMatch(f.content(),/Mudanças na cópia/);f.unmount();
 });
 
 test('download is only requested for a current result; cancellation prevents side effects and URL is cleaned',async()=>{
@@ -136,15 +136,15 @@ test('cancelled, stale, externally changed or unmounted recovery copies never re
 
 test('saving the destination safety copy keeps the incoming comparison selected, without rereading the incoming file',async()=>{
  const f=fixture();f.select();await flush();f.requests[0].resolve(result);await flush();f.render();
- f.click('Baixar cópia do estado atual');assert.match(f.content(),/Conta A/);assert.ok(!f.nodes().some(n=>n.props?.onComplete));
+ f.click('Baixar cópia do estado atual');assert.match(f.content(),/Mudanças na cópia/);assert.ok(!f.nodes().some(n=>n.props?.onComplete));
  f.copies[0].resolve({text:'synthetic safety archive',baseline:result.baseline});await flush();f.render();
- assert.match(f.content(),/Conta A/);assert.ok(f.nodes().some(n=>n.props?.onComplete));assert.equal(f.requests.length,1);assert.equal(f.downloads.length,1);assert.match(f.content(),/continua selecionado/);f.unmount();
+ assert.match(f.content(),/Mudanças na cópia/);assert.ok(f.nodes().some(n=>n.props?.onComplete));assert.equal(f.requests.length,1);assert.equal(f.downloads.length,1);assert.match(f.content(),/continua selecionado/);f.unmount();
 });
 
 test('a stale baseline during safety-copy preparation discards the retained comparison and does not download',async()=>{
  const f=fixture();f.select();await flush();f.requests[0].resolve(result);await flush();f.render();
  f.click('Baixar cópia do estado atual');f.markStale();f.copies[0].resolve({text:'stale copy',baseline:result.baseline});await flush();f.render();
- assert.doesNotMatch(f.content(),/Conta A/);assert.equal(f.downloads.length,0);assert.match(f.content(),/Progresso mudou/);f.unmount();
+ assert.doesNotMatch(f.content(),/Mudanças na cópia/);assert.equal(f.downloads.length,0);assert.match(f.content(),/Progresso mudou/);f.unmount();
 });
 
 

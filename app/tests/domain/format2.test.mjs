@@ -12,10 +12,9 @@ const { encodeCore, decodeCore, encodeCoreFaithfully, canonicalJson } = mod.expo
 const { achievementPlan } = loadComponent('src/lib/achievement-completion.ts');
 const plain = value => JSON.parse(JSON.stringify(value));
 
-/** A state with every kind of record the app saves today, in two profiles. */
+/** A state with every kind of record the app saves today. */
 function rich() {
   const f = fixture(), s = () => f.core.getState();
-  s().createAccount('Primeiro', true);
   const day = new Date();
   // Ciclo with a sub-cycle, a counter and completions.
   const habit = s().addHabit({ name: 'Respirar', elementId: 'ar', recurrenceType: 'DAILY', recurrenceConfig: {} });
@@ -40,7 +39,7 @@ function rich() {
   s().addHabitToQuest(quest.id, { name: 'Ciclo da jornada', elementId: 'agua', recurrenceType: 'DAILY', recurrenceConfig: {} });
   const questTask = s().tasks.find(t => t.title === 'Passo da jornada');
   s().completeTask(questTask.id, 15);
-  s().setAchievementCompleted('quest', quest.id, true, s().currentAccountId, achievementPlan(s(), 'quest', quest.id).signature);
+  s().setAchievementCompleted('quest', quest.id, true, achievementPlan(s(), 'quest', quest.id).signature);
   // An obra with a mission and the journey inside it.
   const project = s().addProject({ title: 'Obra', elementId: 'terra' });
   s().addMissionToProject(project.id, { title: 'Missão' });
@@ -49,14 +48,10 @@ function rich() {
   s().updateProject(project.id, { quests: [s().quests.find(q => q.id === quest.id)] });
   // A Forja draft classified (Clareza do Ar).
   s().convertDraft(s().addDraft('Ideia').id, 'ACTION');
-  const profileId = s().currentAccountId;
-  // A second profile with its own progress; the first one becomes a saved profile.
-  s().createAccount('Segundo', false);
   const other = s().addHabit({ name: 'Ler', elementId: 'fogo', recurrenceType: 'DAILY', recurrenceConfig: {} });
   s().completeHabit(other.id, 5, day);
-  s().switchAccount(profileId);
   const snapshot = plain(f.captureProgress('http://fixture.test'));
-  return { f, core: snapshot.stores.core.state, profileId };
+  return { f, core: snapshot.stores.core.state };
 }
 
 test('the codec is pure: no stores, storage or network', () => {
@@ -64,13 +59,11 @@ test('the codec is pure: no stores, storage or network', () => {
 });
 
 test('format 2 saves each thing once: no derived lists, no copies, no balances', () => {
-  const { core, profileId } = rich();
+  const { core } = rich();
   const encoded = encodeCore(core);
   assert.equal('actions' in encoded, false);
   assert.equal('executionLogs' in encoded, false);
   assert.equal(['xp_fire', 'xp_water', 'xp_air', 'xp_earth'].some(key => key in encoded.user), false, 'XP is the sum of the events');
-  assert.equal(profileId in encoded.accountDataById, false, 'the active profile lives only at the top level');
-  assert.equal(Object.keys(encoded.accountDataById).length, 1);
   const quest = encoded.quests[0];
   assert.ok(quest.tasks.length && quest.tasks.every(item => typeof item === 'string'), 'a journey keeps the ids of its encargos');
   assert.ok(quest.habits.every(item => typeof item === 'string'));
@@ -87,12 +80,10 @@ test('format 2 saves each thing once: no derived lists, no copies, no balances',
 test('decoding gives back what the app holds: every list, every record, the derived values', () => {
   const { core } = rich();
   const decoded = decodeCore(plain(encodeCore(core)));
-  for (const key of ['tasks', 'habits', 'quests', 'projects', 'executionLogs', 'actions', 'drafts', 'accounts', 'cycleSequences', 'sequenceMemberships', 'commitments', 'customAreas', 'onboarding', 'customSubareas', 'linkedSubareasByAreaId']) {
+  for (const key of ['tasks', 'habits', 'quests', 'projects', 'executionLogs', 'actions', 'drafts', 'cycleSequences', 'sequenceMemberships', 'commitments', 'customAreas', 'onboarding', 'customSubareas', 'linkedSubareasByAreaId']) {
     assert.equal(canonicalJson(plain(decoded[key])), canonicalJson(core[key]), key);
   }
-  assert.equal(canonicalJson(plain(decoded.user)), canonicalJson(core.user), 'XP balances are rebuilt from the events, legacy workouts included');
-  const saved = Object.keys(core.accountDataById).find(id => id !== core.currentAccountId);
-  assert.equal(canonicalJson(plain(decoded.accountDataById[saved])), canonicalJson(core.accountDataById[saved]), 'a saved profile comes back whole');
+  assert.equal(canonicalJson(plain(decoded.user)), canonicalJson(core.user), 'XP balances are rebuilt from the events');
   assert.equal(canonicalJson(encodeCore(decoded)), canonicalJson(encodeCore(core)), 'encoding is stable');
 });
 

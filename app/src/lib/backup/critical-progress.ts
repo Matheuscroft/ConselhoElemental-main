@@ -114,8 +114,6 @@ export function auditCriticalProgress(snapshot: ProgressSnapshot): CriticalProgr
   if (!/^(0\.1\.(8[5-9]|9[0-9]|[1-9][0-9]{2,})|0\.([2-9]|[1-9][0-9]+)\.[0-9]+|[1-9][0-9]*\.[0-9]+\.[0-9]+)$/.test(snapshot.appVersion)) add('appVersion', 'Versão do arquivo inválida.');
   const core = snapshot.stores.core.state;
   profile(core, 'core');
-  list(core.accounts, 'core.accounts', () => {});
-  for (const [id, data] of Object.entries(core.accountDataById as Data)) profile(data, `core.accountDataById[${JSON.stringify(id)}]`);
   auditWorkouts(snapshot.stores.fitness.state, 'fitness', add);
   auditProgressLinks(snapshot, add);
   return { issues, truncated };

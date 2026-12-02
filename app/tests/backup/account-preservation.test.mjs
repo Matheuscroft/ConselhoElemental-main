@@ -7,10 +7,7 @@ import { fixture } from './load-progress.mjs';
 
 const json = value => JSON.parse(JSON.stringify(value));
 const projection = core => core.persist.getOptions().partialize(core.getState());
-const content = core => {
-  const { accounts, currentAccountId, accountDataById, ...data } = projection(core);
-  return json(data);
-};
+const content = core => json(projection(core));
 function activity(core) {
   core.getState().addDraft('Ideia preservada', 'Notas');
   const task = core.getState().addTask({ title: 'Estudar', elementId: 'ar', baseValue: 2, plannedTimeMinutes: 5, effortLevel: 2 });

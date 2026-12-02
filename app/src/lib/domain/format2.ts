@@ -14,7 +14,7 @@
  * - **Nothing derived**: no streaks or points (item 13), no `actions` (rebuilt from encargos and ciclos), no copies of
  *   encargos and ciclos inside journeys and obras (only their ids, in order; a copy whose
  *   original is gone stays whole), no XP balances (the sum of the events), and no stale
- *   copy of the active profile inside `accountDataById`.
+ *   copy of anything.
  *
  * Only the saved archive changes (account and backup files); the app keeps its memory
  * shape, so `decodeCore` rebuilds it. The workout store is not part of this format yet
@@ -32,8 +32,8 @@ const text = (value: unknown): string | null => typeof value === 'string' && val
 
 export const FORMAT2_SCHEMA_VERSION = 2;
 /** The lists of the main store in format 2 (`actions` and `executionLogs` give way to `events`). */
-export const FORMAT2_CORE_LISTS = ['events', 'accounts', 'customAreas', 'tasks', 'habits', 'cycleSequences', 'sequenceMemberships', 'commitments', 'projects', 'quests', 'drafts'] as const;
-export const FORMAT2_CORE_OBJECTS = ['accountDataById', 'user', 'onboarding', 'customSubareas', 'linkedSubareasByAreaId'] as const;
+export const FORMAT2_CORE_LISTS = ['events', 'customAreas', 'tasks', 'habits', 'cycleSequences', 'sequenceMemberships', 'commitments', 'projects', 'quests', 'drafts'] as const;
+export const FORMAT2_CORE_OBJECTS = ['user', 'onboarding', 'customSubareas', 'linkedSubareasByAreaId'] as const;
 
 export type StoredEventKind = 'cycle_completion' | 'daily_entry' | 'task_completion' | 'execution' | 'goal_bonus' | 'clarity' | 'day_close';
 export interface StoredEvent {
@@ -54,16 +54,12 @@ const XP_FIELDS = { fogo: 'xp_fire', agua: 'xp_water', ar: 'xp_air', terra: 'xp_
 const USER_DERIVED = ['totalScore', 'streak', 'longestStreak', 'level', 'experience', 'experienceToNextLevel'] as const;
 /** ...and each ciclo's. */
 const HABIT_DERIVED = ['streak', 'longestStreak', 'lastCompletedAt'] as const;
-/** What the active profile's entry in `accountDataById` holds (as `captureAccountData` writes it). */
-const PROFILE_KEYS = ['executionLogs', 'user', 'onboarding', 'customAreas', 'customSubareas', 'linkedSubareasByAreaId', 'actions', 'tasks', 'habits',
-  'cycleSequences', 'sequenceMemberships', 'commitments', 'projects', 'quests', 'drafts'] as const;
-
 /**
  * The order in which the app writes its store (`partialize` in the app store). The device compares
  * the bytes it holds with what it received, so a decoded state follows that order: otherwise each
  * device would send the same content back after every download.
  */
-const STORE_ORDER = ['executionLogs', 'accounts', 'currentAccountId', 'accountDataById', 'user', 'onboarding', 'customAreas', 'customSubareas',
+const STORE_ORDER = ['executionLogs', 'user', 'onboarding', 'customAreas', 'customSubareas',
   'linkedSubareasByAreaId', 'actions', 'tasks', 'habits', 'cycleSequences', 'sequenceMemberships', 'commitments', 'projects', 'quests', 'drafts'] as const;
 const ordered = (item: Data, order: readonly string[]): Data => {
   const out: Data = {};
@@ -152,16 +148,9 @@ function encodeProfile(profile: Data): Data {
   return out;
 }
 
-/** The main store's state in format 2. The active profile lives only at the top level. */
+/** The main store's state in format 2. */
 export function encodeCore(core: Data): Data {
-  const current = text(core.currentAccountId);
-  const out = encodeProfile(core);
-  if (record(core.accountDataById)) {
-    out.accountDataById = Object.fromEntries(Object.entries(core.accountDataById)
-      .filter(([id]) => id !== current)
-      .map(([id, data]) => [id, record(data) ? encodeProfile(data) : data]));
-  }
-  return out;
+  return encodeProfile(core);
 }
 
 // ---------- decode ----------
@@ -237,19 +226,9 @@ function decodeProfile(profile: Data): Data {
   return out;
 }
 
-/**
- * The main store's state as the app holds it, from format 2. The active profile's entry in
- * `accountDataById` is rebuilt from the top level, current rather than stale.
- */
+/** The main store's state as the app holds it, from format 2. */
 export function decodeCore(core: Data): Data {
-  const current = text(core.currentAccountId);
-  const out = decodeProfile(core);
-  if (record(core.accountDataById)) {
-    const profiles: Data = Object.fromEntries(Object.entries(core.accountDataById).map(([id, data]) => [id, record(data) ? ordered(decodeProfile(data), PROFILE_KEYS) : data]));
-    if (current && list(core.accounts).some(account => account.id === current)) profiles[current] = pick(out, PROFILE_KEYS);
-    out.accountDataById = profiles;
-  }
-  return ordered(out, STORE_ORDER);
+  return ordered(decodeProfile(core), STORE_ORDER);
 }
 
 // ---------- the guard ----------
@@ -261,9 +240,8 @@ export function canonicalJson(value: unknown): string {
   return JSON.stringify(value) ?? 'null';
 }
 
-/** How many executed records a state holds, outside the stale copy of the active profile. */
+/** How many executed records a state holds. */
 function factCount(core: Data): number {
-  const current = text(core.currentAccountId);
   const ofProfile = (profile: Data) => {
     let total = list(profile.executionLogs).length;
     const habits = (items: unknown) => list(items).forEach(item => { total += list(item.completions).length + list(item.dailyEntries).length; habits(item.childHabits); });
@@ -272,9 +250,7 @@ function factCount(core: Data): number {
     if (record(profile.user)) total += list(profile.user.dayCloses).length;
     return total;
   };
-  let total = ofProfile(core);
-  if (record(core.accountDataById)) for (const [id, data] of Object.entries(core.accountDataById)) if (id !== current && record(data)) total += ofProfile(data);
-  return total;
+  return ofProfile(core);
 }
 
 /**

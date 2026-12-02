@@ -20,13 +20,12 @@ const xpKeys = { terra: 'xp_earth', fogo: 'xp_fire', agua: 'xp_water', ar: 'xp_a
 const number = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 
 export function AchievementCompletion({ kind, id }: { kind: AchievementKind; id: string }) {
-  const accountId = useAppStore(s => s.currentAccountId);
-  return <CompletionPanel key={`${accountId}:${kind}:${id}`} kind={kind} id={id} />;
+  return <CompletionPanel key={`${kind}:${id}`} kind={kind} id={id} />;
 }
 
 function CompletionPanel({ kind, id }: { kind: AchievementKind; id: string }) {
   const state = useAppStore(useShallow(s => ({ tasks: s.tasks, habits: s.habits, quests: s.quests, projects: s.projects,
-    currentAccountId: s.currentAccountId, setAchievementCompleted: s.setAchievementCompleted, getLevelProgress: s.getLevelProgress, user: s.user })));
+    setAchievementCompleted: s.setAchievementCompleted, getLevelProgress: s.getLevelProgress, user: s.user })));
   const plan = useMemo(() => achievementPlan(state, kind, id), [state, kind, id]);
   const [review, setReview] = useState<string | null>(null);
   const [error, setError] = useState('');
@@ -46,7 +45,7 @@ function CompletionPanel({ kind, id }: { kind: AchievementKind; id: string }) {
     try {
       const fromLevel = state.getLevelProgress().level;
       const xpBefore = state.user[xpKeys[plan.element]];
-      const receipt = state.setAchievementCompleted(kind, id, !completed, state.currentAccountId, plan.signature);
+      const receipt = state.setAchievementCompleted(kind, id, !completed, plan.signature);
       if (receipt.changed && !completed) {
         // Finishing a whole journey or Great Work is the one moment that earns the full-screen ceremony.
         setCerimonia(premioDeConquista({ tipo: kind, nome: plan.entity.title, elemento: plan.element, bonus: receipt.amount,

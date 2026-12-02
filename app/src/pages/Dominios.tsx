@@ -26,8 +26,7 @@ import '@/components/dominios/dominios-uau.css';
 const rota = APP_ROUTES.find(r => r.id === 'dominios')!;
 
 export function Dominios() {
-  const accountId = useAppStore(state => state.currentAccountId);
-  return <AppLayout><DomainsWorkspace key={accountId ?? 'local'} /></AppLayout>;
+  return <AppLayout><DomainsWorkspace /></AppLayout>;
 }
 
 function DomainsWorkspace() {

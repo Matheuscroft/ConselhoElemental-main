@@ -11,8 +11,8 @@ export const SAVED_FORMAT: SchemaVersion = 2;
 export const BACKUP_FORMAT = 'conselho-elemental-progress';
 export const MAX_BACKUP_BYTES = 20 * 1024 * 1024;
 export const STORE_KEYS = { core: 'conselho-elemental-storage', fitness: 'dominio-do-mago-workout-storage-v1' } as const;
-const coreLists = ['executionLogs', 'accounts', 'customAreas', 'actions', 'tasks', 'habits', 'cycleSequences', 'sequenceMemberships', 'commitments', 'projects', 'quests', 'drafts'];
-const coreObjects = ['accountDataById', 'user', 'onboarding', 'customSubareas', 'linkedSubareasByAreaId'];
+const coreLists = ['executionLogs', 'customAreas', 'actions', 'tasks', 'habits', 'cycleSequences', 'sequenceMemberships', 'commitments', 'projects', 'quests', 'drafts'];
+const coreObjects = ['user', 'onboarding', 'customSubareas', 'linkedSubareasByAreaId'];
 /** The saved Treinos (one system, no profiles; 02/12/2026), with its own store version. */
 export const FITNESS_STORE_VERSION = 2;
 const fitnessLists = ['customExercises', 'templates', 'nativeHistory', 'bodyMeasurements', 'ratings'];
@@ -24,13 +24,13 @@ export interface ProgressSnapshot {
   schemaVersion: 1;
   appVersion: string;
   createdAt: string;
-  source: { origin: string; accountId: string | null };
+  source: { origin: string };
   stores: { core: StoreArchive; fitness: StoreArchive };
 }
 export interface ProgressBackup extends ProgressSnapshot { checksum: { algorithm: 'SHA-256'; value: string } }
 export interface BackupSummary {
-  createdAt: string; appVersion: string; origin: string; accountId: string | null;
-  profiles: number; tasks: number; habits: number; quests: number; projects: number;
+  createdAt: string; appVersion: string; origin: string;
+  tasks: number; habits: number; quests: number; projects: number;
   drafts: number; executions: number; sessions: number;
 }
 function fail(message: string): never { throw new Error(message); }
@@ -54,8 +54,7 @@ function checkStore(value: unknown, type: keyof typeof STORE_KEYS, schemaVersion
   const state = value.state;
   const lists: readonly string[] = type === 'core' ? (schemaVersion === 2 ? FORMAT2_CORE_LISTS : coreLists) : fitnessLists;
   const objects: readonly string[] = type === 'core' ? (schemaVersion === 2 ? FORMAT2_CORE_OBJECTS : coreObjects) : fitnessObjects;
-  exactKeys(state, [...lists, ...objects, ...(type === 'core' ? ['currentAccountId'] : ['activeNativeSession'])]);
-  if (type === 'core' && state.currentAccountId !== null && typeof state.currentAccountId !== 'string') fail('Identificação da conta inválida.');
+  exactKeys(state, [...lists, ...objects, ...(type === 'core' ? [] : ['activeNativeSession'])]);
   if (type === 'fitness' && state.activeNativeSession !== null && !object(state.activeNativeSession)) fail('Dados de progresso incompletos.');
   if (lists.some(key => !Array.isArray(state[key])) || objects.some(key => !object(state[key]))) fail('Dados de progresso incompletos.');
 }
@@ -65,10 +64,9 @@ function checkSnapshot(value: unknown, schemaVersion: SchemaVersion = 1): assert
   if (value.format !== BACKUP_FORMAT || value.schemaVersion !== schemaVersion) fail('Formato de backup não suportado.');
   if (typeof value.appVersion !== 'string' || typeof value.createdAt !== 'string' || !Number.isFinite(Date.parse(value.createdAt))) fail('Metadados do backup inválidos.');
   if (!object(value.source) || !object(value.stores)) fail('Origem ou partes do backup ausentes.');
-  exactKeys(value.source, ['origin', 'accountId']); exactKeys(value.stores, ['core', 'fitness']);
-  if (typeof value.source.origin !== 'string' || (value.source.accountId !== null && typeof value.source.accountId !== 'string')) fail('Origem do backup inválida.');
+  exactKeys(value.source, ['origin']); exactKeys(value.stores, ['core', 'fitness']);
+  if (typeof value.source.origin !== 'string') fail('Origem do backup inválida.');
   checkStore(value.stores.core, 'core', schemaVersion); checkStore(value.stores.fitness, 'fitness');
-  if (value.source.accountId !== value.stores.core.state.currentAccountId) fail('Origem do backup inválida.');
   checkJson(value);
 }
 function checkSize(text: string) {
@@ -121,8 +119,8 @@ export function summarizeProgress(snapshot: ProgressSnapshot): BackupSummary {
   const core = snapshot.stores.core.state;
   const fitness = snapshot.stores.fitness.state;
   const count = (value: unknown) => Array.isArray(value) ? value.length : 0;
-  return { createdAt: snapshot.createdAt, appVersion: snapshot.appVersion, origin: snapshot.source.origin, accountId: snapshot.source.accountId,
-    profiles: count(core.accounts), tasks: count(core.tasks), habits: count(core.habits), quests: count(core.quests), projects: count(core.projects), drafts: count(core.drafts), executions: count(core.executionLogs),
+  return { createdAt: snapshot.createdAt, appVersion: snapshot.appVersion, origin: snapshot.source.origin,
+    tasks: count(core.tasks), habits: count(core.habits), quests: count(core.quests), projects: count(core.projects), drafts: count(core.drafts), executions: count(core.executionLogs),
     sessions: count(fitness.nativeHistory) };
 }
 

@@ -7,7 +7,7 @@ const require=createRequire(import.meta.url);
 const flatten=n=>!n||typeof n!=='object'?[]:Array.isArray(n)?n.flatMap(flatten):[n,...flatten(n.props?.children)];
 const text=n=>Array.isArray(n)?n.map(text).join(''):typeof n==='object'?text(n?.props?.children):String(n??'');
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
-const plan={audit:{issues:[],truncated:false},baseline:'before',fileCreatedAt:'2026-10-27T12:00:00Z',fileVersion:'0.1.85',sameOrigin:false,sameVersion:false,sameActiveAccount:false,currentAccount:'Atual',incomingAccount:'Arquivo',accounts:[{id:'a',name:'Perfil A',status:'removed',rows:[{label:'Rituais principais',before:2,after:1,added:0,changed:1,removed:1}],xp:[{label:'Ar',before:10,after:4}]}]};
+const plan={audit:{issues:[],truncated:false},baseline:'before',fileCreatedAt:'2026-10-27T12:00:00Z',fileVersion:'0.1.85',sameOrigin:false,sameVersion:false,rows:[{label:'Rituais principais',before:2,after:1,added:0,changed:1,removed:1}],xp:[{label:'Ar',before:10,after:4}]};
 function fixture(){
  let si=0,ri=0,tree,cleanup,mounted=false,fingerprint='before',captureError=false;
  const slots=[],refs=[],listeners=new Set(),requests=[];
@@ -29,7 +29,7 @@ function fixture(){
 test('preview renders replacement, XP and compatibility notices with no apply action',async()=>{
  const f=fixture();f.click('Comparar com meu progresso');f.click('Comparar com meu progresso');assert.equal(f.requests.length,1);
  f.requests[0].resolve(plan);await flush();f.render();assert.match(f.content(),/2 · Na cópia: 1/);assert.match(f.content(),/10 → 4/);
- for(const part of ['outro endereço','Versões do app diferentes','perfil ativo mudaria','Sairia da cópia local','ainda não está disponível'])assert.ok(f.content().includes(part));
+ for(const part of ['outro endereço','Versões do app diferentes','Rituais principais','ainda não está disponível'])assert.ok(f.content().includes(part));
  assert.doesNotMatch(f.content(),/Restaurar agora|Confirmar restauração/);
  f.change();assert.doesNotMatch(f.content(),/Rituais principais/);assert.match(f.content(),/estado do app mudou/);f.unmount();assert.equal(f.listeners.size,0);
 });

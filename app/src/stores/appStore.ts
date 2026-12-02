@@ -293,20 +293,11 @@ interface AppState {
   executionLogs: ExecutionLog[];
   completeNativeAction: (input: NativeActionCompletion) => ExecutionLog;
   // ========== CONTAS ==========
-  /**
-   * One account, one character (item 14; Matheus, 01/12/2026): profiles can no longer be created or
-   * switched. These stay for progress saved by older versions, which the sync and backups still read;
-   * new progress keeps them empty (`[]`, `null`, `{}`).
-   */
-  accounts: AccountProfile[];
-  currentAccountId: string | null;
-  accountDataById: Record<string, AccountScopedData>;
-
   // ========== USUÁRIO ==========
   user: User;
   updateUser: (updates: Partial<User>) => void;
-  mutateOccurrenceReminder: (accountId: string | null, userId: string, revision: number, mutation: ReminderMutation) => ProfileReminders;
-  recoverCycleXp: (accountId: string | null, signature: string) => { plan: CycleXpRecoveryPlan; backupKey: string | null };
+  mutateOccurrenceReminder: (userId: string, revision: number, mutation: ReminderMutation) => ProfileReminders;
+  recoverCycleXp: (signature: string) => { plan: CycleXpRecoveryPlan; backupKey: string | null };
   getLevelProgress: () => ReturnType<typeof LevelingCalculatorService.calculateAvatar>;
   getElementLevelProgress: (elementId: ElementId) => ReturnType<typeof LevelingCalculatorService.calculate>;
   getMasteryProgress: () => { avatar: ReturnType<typeof LevelingCalculatorService.calculateAvatar>; terra: ReturnType<typeof LevelingCalculatorService.calculate>; fogo: ReturnType<typeof LevelingCalculatorService.calculate>; agua: ReturnType<typeof LevelingCalculatorService.calculate>; ar: ReturnType<typeof LevelingCalculatorService.calculate> };
@@ -429,7 +420,7 @@ interface AppState {
   // ========== PROJETOS (GRANDES OBRAS) ==========
   projects: Project[];
   addProject: (project: Partial<Project>) => Project;
-  setAchievementCompleted: (kind: AchievementKind, id: string, completed: boolean, accountId: string | null, signature: string) => { changed: boolean; amount: number };
+  setAchievementCompleted: (kind: AchievementKind, id: string, completed: boolean, signature: string) => { changed: boolean; amount: number };
   updateProject: (projectId: string, updates: Partial<Project>) => void;
   deleteProject: (projectId: string) => void;
   addMissionToProject: (projectId: string, mission: Partial<Mission>) => void;
@@ -479,32 +470,6 @@ interface AppState {
   quickCreate: (title: string, type: 'ACTION' | 'HABIT' | 'DRAFT') => string;
 }
 
-interface AccountProfile {
-  id: string;
-  name: string;
-  avatar: string;
-  createdAt: Date;
-  lastLoginAt: Date;
-}
-
-interface AccountScopedData {
-  executionLogs: ExecutionLog[];
-  user: User;
-  onboarding: OnboardingState;
-  customAreas: Area[];
-  customSubareas: Record<string, Area[]>;
-  linkedSubareasByAreaId: Record<string, string[]>;
-  actions: Action[];
-  tasks: Task[];
-  habits: Habit[];
-  cycleSequences: CycleSequence[];
-  sequenceMemberships: SequenceMembership[];
-  commitments: Commitment[];
-  projects: Project[];
-  quests: Quest[];
-  drafts: Draft[];
-}
-
 const XP_FIELDS = ['xp_fire', 'xp_water', 'xp_air', 'xp_earth'] as const;
 /** XP per element is the sum of the executed events (item 12, Matheus 01/12/2026): every XP has its origin. */
 function xpFromLedger(core: Record<string, unknown>, user: User): User {
@@ -546,11 +511,6 @@ export const useAppStore = create<AppState>()(
           ...(derivedUser !== user || 'user' in next ? { user: derivedUser } : {}) };
       }, replace as false)) as typeof rawSet;
       return ({
-      // ========== CONTAS ==========
-      accounts: [],
-      currentAccountId: null,
-      accountDataById: {},
-
       // ========== USUÁRIO ==========
       executionLogs: [],
       completeNativeAction: (input) => {
@@ -643,10 +603,10 @@ export const useAppStore = create<AppState>()(
       },
       user: initialUser,
       
-      mutateOccurrenceReminder: (accountId, userId, revision, mutation) => {
+      mutateOccurrenceReminder: (userId, revision, mutation) => {
         let result!: ProfileReminders;
         set((state) => {
-          if (state.currentAccountId !== accountId || state.user.id !== userId) throw new Error('O perfil mudou. Abra o aviso novamente.');
+          if (state.user.id !== userId) throw new Error('O personagem mudou. Abra o aviso novamente.');
           result = mutateProfileReminders(state, state.user.reminderState, revision, mutation);
           return result === state.user.reminderState ? state : { user: { ...state.user, reminderState: result } };
         });
@@ -659,15 +619,14 @@ export const useAppStore = create<AppState>()(
         }));
       },
       
-      recoverCycleXp: (accountId, signature) => {
+      recoverCycleXp: (signature) => {
         const state = get();
-        if (state.currentAccountId !== accountId) throw new Error('A conta mudou. Confira a prévia novamente.');
         const plan = planCycleXpRecovery(state.habits);
         if (plan.signature !== signature) throw new Error('Os registros mudaram. Confira a prévia novamente.');
         if (!plan.entries.length) return { plan, backupKey: null };
         if (!Number.isFinite(plan.total) || plan.total > Number.MAX_SAFE_INTEGER) throw new Error('Total fora do limite seguro de precisão.');
-        const backupKey = `conselho-cycle-xp-backup:${accountId ?? 'local'}:${crypto.randomUUID()}`;
-        const snapshot = JSON.stringify({ schema: 1, purpose: 'cycle-xp-recovery', savedAt: new Date().toISOString(), accountId, user: state.user, habits: state.habits });
+        const backupKey = `conselho-cycle-xp-backup:${crypto.randomUUID()}`;
+        const snapshot = JSON.stringify({ schema: 1, purpose: 'cycle-xp-recovery', savedAt: new Date().toISOString(), user: state.user, habits: state.habits });
         // The explicit recovery is blocked if its pre-change backup cannot be stored and read back.
         window.localStorage.setItem(backupKey, snapshot);
         if (window.localStorage.getItem(backupKey) !== snapshot) throw new Error('Não foi possível verificar a cópia anterior.');
@@ -797,16 +756,10 @@ export const useAppStore = create<AppState>()(
       },
 
       forgetAreaChoices: () => {
-        // Every area belongs to everyone (Matheus, 01/12/2026): no profile keeps a choice of areas any more.
-        const clean = <T extends { onboarding?: OnboardingState; linkedSubareasByAreaId?: Record<string, string[]> }>(data: T): T => ({
-          ...data,
-          ...(data.onboarding ? { onboarding: { ...data.onboarding, selectedAreas: [] } } : {}),
-          ...(data.linkedSubareasByAreaId ? { linkedSubareasByAreaId: {} } : {}),
-        });
+        // Every area belongs to everyone (Matheus, 01/12/2026): no choice of areas is kept any more.
         set((state) => ({
           onboarding: { ...state.onboarding, selectedAreas: [] },
           linkedSubareasByAreaId: {},
-          accountDataById: Object.fromEntries(Object.entries(state.accountDataById).map(([id, data]) => [id, clean(data)])),
         }));
       },
 
@@ -3905,9 +3858,8 @@ export const useAppStore = create<AppState>()(
         return newProject;
       },
       
-      setAchievementCompleted: (kind, id, completed, accountId, signature) => {
+      setAchievementCompleted: (kind, id, completed, signature) => {
         const state = get();
-        if (state.currentAccountId !== accountId) throw new Error('A conta mudou. Abra a conquista novamente.');
         if (kind !== 'quest' && kind !== 'project') throw new Error('Conquista inválida.');
         const plan = achievementPlan(state, kind, id);
         if (!plan) throw new Error('Esta conquista não está mais disponível.');
@@ -4502,13 +4454,10 @@ export const useAppStore = create<AppState>()(
         // Choices of areas kept by older versions are dropped once (item 15).
         const chose = (data: { onboarding?: OnboardingState; linkedSubareasByAreaId?: Record<string, string[]> } | undefined) =>
           !!data && ((data.onboarding?.selectedAreas?.length ?? 0) > 0 || Object.keys(data.linkedSubareasByAreaId ?? {}).length > 0);
-        if (chose(state) || Object.values(state.accountDataById ?? {}).some(chose)) state.forgetAreaChoices();
+        if (chose(state)) state.forgetAreaChoices();
       },
       partialize: (state) => ({
         executionLogs: state.executionLogs,
-        accounts: state.accounts,
-        currentAccountId: state.currentAccountId,
-        accountDataById: state.accountDataById,
         user: state.user,
         onboarding: state.onboarding,
         customAreas: state.customAreas,

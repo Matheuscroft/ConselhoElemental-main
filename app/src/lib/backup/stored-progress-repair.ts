@@ -159,9 +159,6 @@ export function planStoredProgressRepair(storage: Pick<Storage, 'getItem'>, orig
   const cloned = JSON.parse(JSON.stringify(envelope)) as { state: Data; version: number };
   const summary: StoredProgressRepairSummary = { xpFields: 0, legacyExperienceMoved: false, orphanActions: [] };
   const profiles: [Data, string][] = [[cloned.state, 'core']];
-  if (object(cloned.state.accountDataById)) for (const [id, value] of Object.entries(cloned.state.accountDataById)) {
-    if (object(value)) profiles.push([value, `core.accountDataById[${JSON.stringify(id)}]`]);
-  }
   for (const [profile, path] of profiles) {
     if (object(profile.user)) repairUser(profile.user, `${path}.user`, summary);
     repairOrphans(profile, path, summary);

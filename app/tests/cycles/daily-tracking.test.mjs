@@ -114,22 +114,6 @@ test('day rollover follows the previous today but preserves selected history acr
   assert.equal(history.getDate(),10);
 });
 
-test('local account switching isolates records and restores the right diary', () => {
-  const f=configured();f.store.getState().recordHabitQuantity(f.id,date(25));
-  const a=f.store.getState().createAccount('Teste A',true);
-  const b=f.store.getState().createAccount('Teste B',false);
-  assert.equal(f.store.getState().habits.length,0);
-  assert.throws(()=>f.store.getState().recordHabitQuantity(f.id,date(25)));
-  f.store.getState().switchAccount(a.id);
-  assert.equal(f.current().dailyEntries.length,1);
-  f.store.getState().recordHabitQuantity(f.id,date(25));
-  f.store.getState().switchAccount(b.id);
-  assert.equal(f.store.getState().habits.length,0);
-  f.store.getState().switchAccount(a.id);
-  assert.equal(f.current().dailyEntries.length,2);
-});
-
-
 test('generic counters accept unrelated activities and independent custom measurements', () => {
   const { store } = fixture();
   const cases = [

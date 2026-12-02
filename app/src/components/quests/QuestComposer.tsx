@@ -24,7 +24,7 @@ export function planoDaFolha({ kind, title, elemento, steps, chapter }: { kind: 
 const vazio = (kind: QuestPlan['kind']) => ({ kind, title: '', steps: [''], chapter: 'Primeiros passos' });
 
 /** The sheet itself: three steps, owned values, and the same command at the end. It is exported so a test can render any step. */
-export function FolhaDeConquista({ initialKind, accountId, onCreated, onClose, etapaInicial }: { initialKind: QuestPlan['kind']; accountId: string | null; onCreated: (key: string) => void; onClose: () => void; etapaInicial?: number }) {
+export function FolhaDeConquista({ initialKind, onCreated, onClose, etapaInicial }: { initialKind: QuestPlan['kind']; onCreated: (key: string) => void; onClose: () => void; etapaInicial?: number }) {
   const [error, setError] = useState('');
   const [base, setBase] = useState(() => vazio(initialKind));
   // the element is chosen on its own step; until then the sheet shows the ring of the four colours
@@ -39,7 +39,7 @@ export function FolhaDeConquista({ initialKind, accountId, onCreated, onClose, e
 
   const concluir = () => {
     try {
-      const key = createQuestPlan(useAppStore.getState, accountId, plan);
+      const key = createQuestPlan(useAppStore.getState, plan);
       onClose();
       onCreated(key);
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Não foi possível criar a trilha.'); }
@@ -99,13 +99,12 @@ export function FolhaDeConquista({ initialKind, accountId, onCreated, onClose, e
 }
 
 export function QuestComposer({ onCreated, initialKind = 'quest', triggerLabel = 'Organizar conquista' }: { onCreated: (key: string) => void; initialKind?: QuestPlan['kind']; triggerLabel?: string }) {
-  const accountId = useAppStore(state => state.currentAccountId);
   const [open, setOpen] = useState(false);
   return <Dialog open={open} onOpenChange={setOpen}>
     <DialogTrigger asChild><button type="button" className="quest-primary"><ArcaneIcon name="criar" size={18} />{triggerLabel}</button></DialogTrigger>
     <DialogContent className="cycle-dialog cycle-composer-dialog cr-dialogo" aria-labelledby="quest-create-title" aria-describedby="quest-create-description">
       <DialogHeader><DialogTitle id="quest-create-title">Nova conquista: jornada ou grande obra</DialogTitle><DialogDescription id="quest-create-description">Transforme uma intenção em etapas que você pode realizar.</DialogDescription></DialogHeader>
-      <FolhaDeConquista initialKind={initialKind} accountId={accountId} onCreated={onCreated} onClose={() => setOpen(false)} />
+      <FolhaDeConquista initialKind={initialKind} onCreated={onCreated} onClose={() => setOpen(false)} />
     </DialogContent>
   </Dialog>;
 }

@@ -95,12 +95,11 @@ test('as marcas locais ficam na chave do Diário e uma leitura velha não as des
   globalThis.window = { localStorage: { getItem: (k) => guardado.get(k) ?? null, setItem: (k, v) => guardado.set(k, v) } };
   try {
     const velha = derivarDiario({ entrou: true, areasEscolhidas: 1, areasConhecidas: [], habitos: [], acoes: [], trilhas: [], rascunhos: 0, compromissos: 0, visitas: {} }, diarioVazio(), AGORA).local;
-    gravarDiario('c1', velha);
-    marcarPrimeiroRitual('c1', { tarefaId: 't1' });
-    marcarPrimeiroRitual('c1', { celebrado: true });
-    gravarDiario('c1', velha);
-    assert.deepEqual(lerDiario('c1').primeiroRitual, { tarefaId: 't1', celebrado: true });
-    assert.deepEqual(lerDiario('outra').primeiroRitual, undefined);
+    gravarDiario(velha);
+    marcarPrimeiroRitual({ tarefaId: 't1' });
+    marcarPrimeiroRitual({ celebrado: true });
+    gravarDiario(velha);
+    assert.deepEqual(lerDiario().primeiroRitual, { tarefaId: 't1', celebrado: true });
   } finally { globalThis.window = anterior; }
   assert.deepEqual(normalizarDiario({ versao: 1, primeiroRitual: { celebrado: 'sim', tarefaId: 7, x: 1 } }).primeiroRitual, undefined);
 });

@@ -3,7 +3,7 @@ import type { ElementId } from '@/types';
 import { completeRitualTimer } from '@/components/elemental/sanctuary-timer';
 
 type State = ReturnType<typeof useAppStore.getState>;
-type ComposerState = Pick<State, 'currentAccountId' | 'quests' | 'projects' | 'tasks' | 'addQuest' | 'addProject' | 'addMissionToProject' | 'addTaskToMission' | 'addTaskToQuest'>;
+type ComposerState = Pick<State, 'quests' | 'projects' | 'tasks' | 'addQuest' | 'addProject' | 'addMissionToProject' | 'addTaskToMission' | 'addTaskToQuest'>;
 export interface QuestPlan { kind: 'quest' | 'project'; title: string; element: ElementId; steps: string[]; chapter: string }
 export function validateQuestPlan(plan: QuestPlan) {
   if (plan.kind !== 'quest' && plan.kind !== 'project') return 'Escolha Jornada ou Grande Obra.';
@@ -15,8 +15,7 @@ export function validateQuestPlan(plan: QuestPlan) {
 }
 
 /** Orchestration of existing UI commands. IDs/defaults/persistence belong to the store. */
-export function createQuestPlan(getState: () => ComposerState, accountId: string | null, plan: QuestPlan) {
-  if (getState().currentAccountId !== accountId) throw new Error('A conta mudou. Abra a criação novamente.');
+export function createQuestPlan(getState: () => ComposerState, plan: QuestPlan) {
   const error = validateQuestPlan(plan);
   if (error) throw new Error(error);
   const initial = getState();
@@ -34,9 +33,8 @@ export function createQuestPlan(getState: () => ComposerState, accountId: string
   return `project:${project.id}`;
 }
 
-export function appendQuestStep(getState: () => ComposerState, accountId: string | null, trailKey: string, title: string, chapterId: string) {
+export function appendQuestStep(getState: () => ComposerState, trailKey: string, title: string, chapterId: string) {
   const state = getState();
-  if (state.currentAccountId !== accountId) throw new Error('A conta mudou. Abra a trilha novamente.');
   if (!title.trim()) throw new Error('Dê um nome à etapa.');
   const quest = state.quests.find(q => `quest:${q.id}` === trailKey && !q.isCompleted && q.status !== 'completed');
   if (quest) { state.addTaskToQuest(quest.id, { title: title.trim(), elementId: quest.elementId }); return; }
@@ -47,13 +45,13 @@ export function appendQuestStep(getState: () => ComposerState, accountId: string
   state.addTaskToMission(project.id, mission.id, { title: title.trim(), elementId: mission.elementId });
 }
 
-type FinishState = Pick<State, 'currentAccountId' | 'tasks' | 'timer' | 'startTimer' | 'pauseTimer' | 'resumeTimer' | 'stopTimer' | 'completeTask' | 'getLevelProgress'>;
-export function finishQuestStep(getState: () => FinishState, accountId: string | null, taskId: string) {
+type FinishState = Pick<State, 'tasks' | 'timer' | 'startTimer' | 'pauseTimer' | 'resumeTimer' | 'stopTimer' | 'completeTask' | 'getLevelProgress'>;
+export function finishQuestStep(getState: () => FinishState, taskId: string) {
   const before = getState();
   const task = before.tasks.find(t => t.id === taskId);
   if (!task || task.sourceModule === 'modulo_treino' || task.childItems.length) return null;
   const xpBefore = before.getLevelProgress().xpTotal;
-  if (!completeRitualTimer(getState, { accountId, taskId })) return null;
+  if (!completeRitualTimer(getState, taskId)) return null;
   const after = getState();
   const completed = after.tasks.find(t => t.id === taskId)!;
   return { title: completed.title, points: completed.completedScore ?? null, xp: after.getLevelProgress().xpTotal - xpBefore, minutes: completed.actualTimeMinutes, element: completed.completionXp?.elementId ?? completed.elementId, progress: after.getLevelProgress() };

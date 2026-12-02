@@ -40,7 +40,7 @@ function checkMode(s: RestoreStorage, intent: AccountIntent) {
 }
 export async function beginAccountTransfer(context: Context, input: { baseline: WorkspaceBaseline; previousCopy: string; allProfilesConfirmed: boolean; userId: string; legacyReplacementConfirmed?: boolean }, transport: Transport) {
   const selected = { ...input, baseline: { ...input.baseline, pair: { ...input.baseline.pair } } };
-  if (selected.allProfilesConfirmed !== true) throw new Error('Confirme o envio da cópia de todos os perfis locais.');
+  if (selected.allProfilesConfirmed !== true) throw new Error('Confirme o envio da cópia do progresso deste aparelho.');
   return exclusive(context,async(c,s) => {
     if (s.getItem(ACCOUNT_INTENT_KEY) !== null) throw new Error('Confira primeiro a tentativa de envio pendente.');
     const baseline = { ...selected.baseline, snapshot: validateStoredProgress(selected.baseline.pair,c.origin) };

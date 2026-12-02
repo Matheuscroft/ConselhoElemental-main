@@ -32,7 +32,7 @@ export function validateStoredProgress(pair: StoredProgress, origin: string): Pr
   const snapshot = {
     format: BACKUP_FORMAT, schemaVersion: 1, appVersion: version,
     createdAt: new Date().toISOString(),
-    source: { origin, accountId: core.state?.currentAccountId },
+    source: { origin },
     stores: { core: { key: STORE_KEYS.core, ...core }, fitness: { key: STORE_KEYS.fitness, ...fitness } },
   };
   validateProgressSnapshot(snapshot);

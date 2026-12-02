@@ -6,7 +6,7 @@ import ts from 'typescript';
 const require=createRequire(import.meta.url),flush=()=>new Promise(r=>setImmediate(r));
 const flatten=n=>!n||typeof n!=='object'?[]:Array.isArray(n)?n.flatMap(flatten):[n,...flatten(n.props?.children)];
 const text=n=>Array.isArray(n)?n.map(text).join(''):typeof n==='object'?text(n?.props?.children):String(n??'');
-const report={profileName:'Perfil atual',profileId:'private-id',summary:{profiles:2,tasks:3,habits:4,quests:1,projects:2,drafts:5,sessions:6},xp:[{element:'Terra',amount:0},{element:'Fogo',amount:13},{element:'Água',amount:2},{element:'Ar',amount:5}],associationAllowed:false};
+const report={profileName:'Perfil atual',summary:{tasks:3,habits:4,quests:1,projects:2,drafts:5,sessions:6},xp:[{element:'Terra',amount:0},{element:'Fogo',amount:13},{element:'Água',amount:2},{element:'Ar',amount:5}],associationAllowed:false};
 function fixture(){
  let si,ri,mounted=false,tree,cleanup,stale=false,captures=0;const slots=[],refs=[],requests=[],subscriptions=new Set(),listeners=new Set();
  const react={useState(initial){const i=si++;if(!(i in slots))slots[i]=initial;return [slots[i],v=>slots[i]=v];},useRef(initial){return refs[ri++]??={current:initial};},useEffect(fn){if(!mounted)cleanup=fn();}};
@@ -31,7 +31,7 @@ async function shown(){const f=fixture();f.click('Conferir progresso local');f.r
 
 test('preparation is user initiated and reports exact local values without a connect/upload action or exposing raw IDs',async()=>{
  const f=fixture();assert.equal(f.requests.length,0);assert.equal(f.captures,0);assert.match(f.content(),/transferência.*preparação/);f.click('Conferir progresso local');f.click('Conferir progresso local');assert.equal(f.requests.length,1);
- f.requests[0].resolve(report);await flush();f.render();for(const label of ['Perfil atual','13 XP','0 XP','todas as contas locais','não conecta uma conta'])assert.ok(f.content().includes(label),label);
+ f.requests[0].resolve(report);await flush();f.render();for(const label of ['Perfil atual','13 XP','0 XP','com os Treinos','não conecta uma conta'])assert.ok(f.content().includes(label),label);
  assert.doesNotMatch(f.content(),/private-id/);assert.ok(f.nodes().some(n=>n.props?.role==='status'));assert.ok(!f.nodes().some(n=>n.type==='button'&&/Conectar|Enviar|Associar/.test(text(n.props.children))));f.unmount();assert.equal(f.subscriptions.size,0);assert.equal(f.listeners.size,0);
 });
 

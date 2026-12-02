@@ -51,9 +51,9 @@ export function AccountPreparation() {
     <button type="button" disabled={busy} onClick={() => void inspect()}>Conferir progresso local</button>
     <p role="status" aria-live="polite">{message}</p>
     {review && <div className="account-preparation-review"><h3>Progresso de {review.profileName}</h3>
-      <dl aria-label="Resumo do progresso local"><div><dt>Perfis locais</dt><dd>{review.summary.profiles}</dd></div><div><dt>Encargos</dt><dd>{review.summary.tasks}</dd></div><div><dt>Ciclos</dt><dd>{review.summary.habits}</dd></div><div><dt>Jornadas e obras</dt><dd>{review.summary.quests + review.summary.projects}</dd></div><div><dt>Rascunhos</dt><dd>{review.summary.drafts}</dd></div><div><dt>Sessões de treino</dt><dd>{review.summary.sessions}</dd></div></dl>
+      <dl aria-label="Resumo do progresso local"><div><dt>Encargos</dt><dd>{review.summary.tasks}</dd></div><div><dt>Ciclos</dt><dd>{review.summary.habits}</dd></div><div><dt>Jornadas e obras</dt><dd>{review.summary.quests + review.summary.projects}</dd></div><div><dt>Rascunhos</dt><dd>{review.summary.drafts}</dd></div><div><dt>Sessões de treino</dt><dd>{review.summary.sessions}</dd></div></dl>
       <h4>XP registrado no personagem</h4><dl className="account-preparation-xp">{review.xp.map(item => <div key={item.element}><dt>{item.element}</dt><dd>{item.amount} XP</dd></div>)}</dl>
-      <p>Atividades e XP são do perfil atual. A cópia de segurança inclui os outros perfis; as sessões de treino acima somam todas as contas locais.</p>
+      <p>A cópia de segurança inclui todo o progresso deste aparelho, com os Treinos.</p>
       <p>O envio online ainda precisa preservar personagem, histórico e Treinos em conjunto. Esta conferência não conecta uma conta nem ativa sincronização.</p>
     </div>}
     {(busy || review) && <button type="button" className="account-preparation-close" onClick={cancel}>{busy ? 'Cancelar conferência local' : 'Fechar conferência local'}</button>}

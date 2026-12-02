@@ -22,7 +22,7 @@ export async function runExclusiveReminderWrite(context: Context, input: Reminde
   const user = current.stores.core.state.user as Record<string, unknown>;
   const previous = readProfileReminders(user.reminderState);
   const targetMetadata = readProfileReminders(plan.target);
-  if (current.stores.core.state.currentAccountId !== plan.accountId || user.id !== plan.userId || previous.revision !== plan.expectedRevision) throw new Error('O perfil ou a revisão do aviso mudou.');
+  if (user.id !== plan.userId || previous.revision !== plan.expectedRevision) throw new Error('O personagem ou a revisão do aviso mudou.');
   if (targetMetadata.revision !== previous.revision + 1) throw new Error('O destino precisa ser uma nova revisão de avisos.');
   // Construct the destination internally: caller cannot replace XP, activities, IDs or Fitness.
   const target = JSON.parse(JSON.stringify(current)) as typeof current;

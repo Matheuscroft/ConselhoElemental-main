@@ -31,7 +31,7 @@ import type { Project } from '@/types';
 const rota = APP_ROUTES.find(r => r.id === 'grandes-obras')!;
 
 export const GrandesObras: React.FC = () => {
-  const { currentAccountId, projects: storedProjects, tasks, habits, quests, addProject, addMissionToProject } = useAppStore();
+  const { projects: storedProjects, tasks, habits, quests, addProject, addMissionToProject } = useAppStore();
   const { projects, trilhas } = useMemo(() => {
     const trails = buildQuestTrails({ projects: storedProjects, tasks, habits, quests });
     const lista = storedProjects.map(p => {
@@ -42,9 +42,8 @@ export const GrandesObras: React.FC = () => {
     return { projects: lista, trilhas: new Map(trails.filter(t => t.kind === 'project').map(t => [t.id, t])) };
   }, [storedProjects, tasks, habits, quests]);
   const navigate = useNavigate();
-  const [selection, setSelection] = useState<{ id: string; accountId: string | null } | null>(null);
-  const selectedProject = selection?.accountId === currentAccountId
-    ? projects.find(project => project.id === selection?.id) ?? null : null;
+  const [selection, setSelection] = useState<string | null>(null);
+  const selectedProject = selection ? projects.find(project => project.id === selection) ?? null : null;
   const selectedTrail = useMemo(() => selectedProject
     ? buildQuestTrails({ tasks, habits, quests, projects: [selectedProject] }).find(trail => trail.kind === 'project')
     : undefined, [selectedProject, tasks, habits, quests]);
@@ -60,7 +59,7 @@ export const GrandesObras: React.FC = () => {
 
   // Open project detail
   const openProjectDetail = (project: Project) => {
-    setSelection({ id: project.id, accountId: currentAccountId });
+    setSelection(project.id);
     setShowAddMission(false);
     setNewMissionTitle('');
     setShowDetail(true);
@@ -97,7 +96,7 @@ export const GrandesObras: React.FC = () => {
       <CapaDeAba capa="grandes_obras" variante="difusa" titulo={rota.label} subtitulo="Fases, jornadas e ações" />
       <CenaConquistas tela="obras" className="quest-catalog">
         <div className="quest-catalog-actions" style={{ marginBottom: 16 }}>
-          <QuestComposer key={currentAccountId ?? 'local'} initialKind="project" triggerLabel="Nova Grande Obra" onCreated={key => navigate(trailHref(key))} />
+          <QuestComposer initialKind="project" triggerLabel="Nova Grande Obra" onCreated={key => navigate(trailHref(key))} />
           <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setShowCreateProject(true)}>Criar só com nome</button>
         </div>
 

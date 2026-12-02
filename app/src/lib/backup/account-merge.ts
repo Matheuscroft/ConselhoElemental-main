@@ -22,11 +22,6 @@ import { completionIds, completionsByHabit, settleMergedProfile } from './merge-
  * - Anything else changed on both sides to different values goes to the side
  *   whose enclosing record has the newest `updatedAt`, or to this device.
  *
- * Profiles: the active profile lives in the top-level lists and the others in
- * `accountDataById`, so two devices on different profiles would otherwise look
- * like they rewrote everything. Each side is lifted to one map of profiles,
- * merged by profile, then projected back with this device's active profile.
- *
  * Without a base (a device that synced before this existed) the same rules run
  * as a union: nothing is deleted and nothing is lost, at the cost of a removal
  * made on the other device coming back once.
@@ -37,9 +32,7 @@ type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type Data = Record<string, unknown>;
 type Side = 'local' | 'remote';
 const record = (value: unknown): value is Data => !!value && typeof value === 'object' && !Array.isArray(value);
-const COUNTERS = new Set(['xp_fire', 'xp_earth', 'xp_water', 'xp_air', 'totalScore', 'strengthProgressPoints', 'strengthStat']);
-const PROFILE_FIELDS = ['executionLogs', 'user', 'onboarding', 'customAreas', 'customSubareas', 'linkedSubareasByAreaId', 'actions', 'tasks', 'habits', 'cycleSequences', 'sequenceMemberships', 'commitments', 'projects', 'quests', 'drafts'] as const;
-const ROOT_PROFILE = '__sem-perfil__';
+const COUNTERS = new Set(['xp_fire', 'xp_earth', 'xp_water', 'xp_air', 'totalScore']);
 
 export function canonicalJson(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
@@ -154,45 +147,14 @@ function createMerger(hasBase: boolean, report: MergeReport) {
   return merge;
 }
 
-function liftProfiles(state: Data) {
-  const active = typeof state.currentAccountId === 'string' ? state.currentAccountId : ROOT_PROFILE;
-  const profiles: Data = { ...(record(state.accountDataById) ? state.accountDataById : {}) };
-  profiles[active] = Object.fromEntries(PROFILE_FIELDS.map(field => [field, state[field]]));
-  const rest: Data = {};
-  for (const [key, value] of Object.entries(state)) {
-    if (!(PROFILE_FIELDS as readonly string[]).includes(key) && key !== 'accountDataById' && key !== 'currentAccountId') rest[key] = value;
-  }
-  return { profiles, rest };
-}
-
 function mergeCore(base: Data | undefined, local: Data, remote: Data, merge: ReturnType<typeof createMerger>): Data {
-  const b = base ? liftProfiles(base) : undefined, l = liftProfiles(local), r = liftProfiles(remote);
-  const profiles = merge(b?.profiles, l.profiles, r.profiles, 'profiles', 'local') as Data;
-  const rest = merge(b?.rest, l.rest, r.rest, 'core', 'local') as Data;
-  // Project back with this device's active profile: switching profiles is a choice made per device.
-  const active = typeof local.currentAccountId === 'string' ? local.currentAccountId : ROOT_PROFILE;
-  const current = record(profiles[active]) ? profiles[active] as Data : Object.fromEntries(PROFILE_FIELDS.map(field => [field, local[field]]));
-  const localStash = record(local.accountDataById) ? local.accountDataById : {};
-  const accountDataById: Data = {};
-  for (const [id, data] of Object.entries(profiles)) {
-    if (id === ROOT_PROFILE) continue;
-    // The active profile's stash is a stale copy refreshed on every switch; keep this device's own.
-    if (id === active) { if (Object.hasOwn(localStash, id)) accountDataById[id] = localStash[id]; continue; }
-    accountDataById[id] = data;
-  }
+  const merged = merge(base, local, remote, 'core', 'local') as Data;
   // One habit, one day, one completion; streaks of the habits the merge changed (merge-completions.ts).
   const sides = { local: completionIds(local), remote: completionIds(remote), base: completionIds(base) };
-  const before = completionsByHabit(local);
-  const settled = settleMergedProfile(current, sides, before).profile;
-  for (const [id, data] of Object.entries(accountDataById)) if (record(data)) accountDataById[id] = settleMergedProfile(data, sides, before).profile;
+  const settled = settleMergedProfile(merged, sides, completionsByHabit(local)).profile;
   const out: Data = {};
   // Keep the archive's own key order so the validator and digests stay stable.
-  for (const key of Object.keys(local)) {
-    if (key === 'accountDataById') out[key] = accountDataById;
-    else if (key === 'currentAccountId') out[key] = local.currentAccountId;
-    else if ((PROFILE_FIELDS as readonly string[]).includes(key)) out[key] = settled[key];
-    else out[key] = rest[key];
-  }
+  for (const key of Object.keys(local)) out[key] = settled[key];
   return out;
 }
 

@@ -9,11 +9,10 @@ const m=mod.exports;const {planReminderWrite}=m;
 const {RESTORE_JOURNAL_KEY}=loadComponent('src/lib/backup/restore-journal.ts');
 const {LOCAL_PROGRESS_MODE_KEY,localProgressMode}=loadComponent('src/lib/backup/progress-mode.ts');
 function setup(){
- const f=fixture();const account=f.core.getState().createAccount('Perfil teste',false);
+ const f=fixture();
  const item=f.core.getState().addCommitment({title:'Consulta',date:new Date(2026,9,30),recurrence:'ONCE'});
- f.fitness.setState({currentAccountId:account.id});
  const origin='http://synthetic.test', before={core:f.memory.get(f.STORE_KEYS.core),fitness:f.memory.get(f.STORE_KEYS.fitness)};
- const plan=planReminderWrite(before,origin,account.id,f.core.getState().user.id,0,{kind:'configure',sourceType:'commitment',sourceId:item.id,day:'2026-10-30',time:'09:00'});
+ const plan=planReminderWrite(before,origin,f.core.getState().user.id,0,{kind:'configure',sourceType:'commitment',sourceId:item.id,day:'2026-10-30',time:'09:00'});
  const memory=new Map();const session={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)};
  const progress={getItem:k=>f.memory.get(k)??null};
  return {f,origin,before,plan,memory,session,progress,commit(){const state=JSON.parse(before.core);state.state.user.reminderState=plan.target;f.memory.set(f.STORE_KEYS.core,JSON.stringify(state));}};

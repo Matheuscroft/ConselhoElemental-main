@@ -10,11 +10,10 @@ const enabled=await bundler(true),closed=await bundler(false);
 function moduleFixture(out=enabled){const mod={exports:{}};new Function('require','module','exports','crypto',out.outputFiles[0].text)(createRequire(import.meta.url),mod,mod.exports,webcrypto);return mod.exports;}
 function locks(){let held=false;return {get held(){return held;},async request(name,options,fn){assert.equal(name,'conselho-elemental-progress-session-v1');assert.equal(options.mode,'exclusive');assert.equal(options.ifAvailable,true);if(held)return fn(null);held=true;try{return await fn({name,mode:'exclusive'});}finally{held=false;}}};}
 function setup(out){
- const m=moduleFixture(out),f=fixture();const account=f.core.getState().createAccount('Teste',false);
+ const m=moduleFixture(out),f=fixture();
  const source=f.core.getState().addCommitment({title:'Consulta',date:new Date(2026,9,30),recurrence:'ONCE'});
- f.fitness.setState({currentAccountId:account.id});
  const before={core:f.memory.get('conselho-elemental-storage'),fitness:f.memory.get('dominio-do-mago-workout-storage-v1')};
- const plan=m.planReminderWrite(before,'http://synthetic.test',account.id,f.core.getState().user.id,0,{kind:'configure',sourceType:'commitment',sourceId:source.id,day:'2026-10-30',time:'09:00'});
+ const plan=m.planReminderWrite(before,'http://synthetic.test',f.core.getState().user.id,0,{kind:'configure',sourceType:'commitment',sourceId:source.id,day:'2026-10-30',time:'09:00'});
  const manager=locks(),memory=new Map(Object.entries(before).map(([part,raw])=>[f.STORE_KEYS[part],raw]));let reads=0,writes=0;
  const storage={getItem(key){assert.equal(manager.held,true);reads++;return memory.get(key)??null;},setItem(key,value){assert.equal(manager.held,true);writes++;memory.set(key,value);},removeItem(key){assert.equal(manager.held,true);writes++;memory.delete(key);}};
  const context={storage:()=>storage,locks:manager,origin:'http://synthetic.test',otherTabsClosed:true,reminderConfirmed:true};

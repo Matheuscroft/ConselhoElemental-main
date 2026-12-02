@@ -23,8 +23,7 @@ import '@/components/cassino/cassino-uau.css';
 const rota = APP_ROUTES.find(r => r.id === 'cassino')!;
 
 export function CassinoArcano() {
-  const accountId = useAppStore(state => state.currentAccountId);
-  return <AppLayout><DestinyWorkspace key={accountId ?? 'local'} /></AppLayout>;
+  return <AppLayout><DestinyWorkspace /></AppLayout>;
 }
 
 function DestinyWorkspace() {

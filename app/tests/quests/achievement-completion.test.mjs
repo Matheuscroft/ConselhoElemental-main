@@ -6,7 +6,7 @@ import { loadComponent } from '../elemental/load-component.mjs';
 const {achievementPlan}=loadComponent('src/lib/achievement-completion.ts');
 function setup(kind='quest',bonus=50) {
   const {store}=fixture();const entity=kind==='quest'?store.getState().addQuest({title:'Conquista',xpBonus:bonus,elementId:'ar'}):store.getState().addProject({title:'Conquista',xpBonus:bonus,elementId:'ar'});
-  return {store,entity,plan:()=>achievementPlan(store.getState(),kind,entity.id),finish(completed=true,signature){return store.getState().setAchievementCompleted(kind,entity.id,completed,null,signature??this.plan().signature);}};
+  return {store,entity,plan:()=>achievementPlan(store.getState(),kind,entity.id),finish(completed=true,signature){return store.getState().setAchievementCompleted(kind,entity.id,completed,signature??this.plan().signature);}};
 }
 
 test('quest and project bonus are atomic, explicit, persistent, idempotent and exactly reversible after edits',async()=>{
@@ -46,10 +46,9 @@ test('project chapters and linked quests use real activities; recurring habits r
   f.finish(false);assert.equal(JSON.stringify(s().habits),habits);
 });
 
-test('stale account or preview, deleted task, archived project and malformed bonus cannot pay',()=>{
+test('stale preview, deleted task, archived project and malformed bonus cannot pay',()=>{
   const f=setup();const old=f.plan().signature;
   f.store.getState().updateQuest(f.entity.id,{xpBonus:75});assert.throws(()=>f.finish(true,old));
-  assert.throws(()=>f.store.getState().setAchievementCompleted('quest',f.entity.id,true,'another',f.plan().signature));
   f.store.getState().addTaskToQuest(f.entity.id,{title:'Deleted'});f.store.getState().deleteTask(f.store.getState().tasks[0].id);assert.equal(f.plan().canComplete,false);assert.throws(()=>f.finish());
   const archived=setup('project');archived.store.getState().updateProject(archived.entity.id,{status:'archived'});assert.throws(()=>archived.finish());
   for(const amount of [-1,Infinity,NaN]) {const bad=setup();bad.store.getState().updateQuest(bad.entity.id,{xpBonus:amount});assert.throws(()=>bad.finish());assert.equal(bad.store.getState().user.xp_air,0);}

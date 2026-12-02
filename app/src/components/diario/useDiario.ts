@@ -10,7 +10,6 @@ import { useAppStore } from '@/stores/appStore';
  * (primeira carga e selos), e nunca a conta, o backup ou a pontuação.
  */
 export function useDiario(): DiarioDerivado {
-  const contaId = useAppStore((s) => s.currentAccountId);
   const habits = useAppStore((s) => s.habits);
   const actions = useAppStore((s) => s.actions);
   const tasks = useAppStore((s) => s.tasks);
@@ -19,24 +18,24 @@ export function useDiario(): DiarioDerivado {
   const drafts = useAppStore((s) => s.drafts);
   const commitments = useAppStore((s) => s.commitments);
   const customAreas = useAppStore((s) => s.customAreas);
-  const [local, setLocal] = useState(() => lerDiario(contaId));
+  const [local, setLocal] = useState(() => lerDiario());
 
   const derivado = useMemo(() => {
     const trilhas = buildQuestTrails({ tasks, habits, quests, projects }).map((t) => ({ archived: t.archived, total: t.total, done: t.done }));
     const estado: EstadoDoDiario = {
-      entrou: contaId !== null || hasSeenAwakening(),
+      entrou: hasSeenAwakening(),
       areasConhecidas: [...AREAS, ...customAreas].map((a) => a.id),
       habitos: habits, acoes: actions, trilhas,
       rascunhos: drafts.length, compromissos: commitments.length, visitas: {},
     };
     return derivarDiario(estado, local, new Date());
-  }, [contaId, habits, actions, tasks, quests, projects, drafts, commitments, customAreas, local]);
+  }, [habits, actions, tasks, quests, projects, drafts, commitments, customAreas, local]);
 
   // Guarda o que a leitura selou. Atualizar o estado durante o render é o padrão do React para "ajustar a partir de uma leitura".
   if (derivado.mudou) setLocal(derivado.local);
   useEffect(() => {
-    if (local.primeiraCarga) gravarDiario(contaId, local);
-  }, [local, contaId]);
+    if (local.primeiraCarga) gravarDiario(local);
+  }, [local]);
 
   return derivado;
 }

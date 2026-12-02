@@ -9,10 +9,10 @@ async function bundle(released){return build({stdin:{contents:`export * from './
 const [enabled,closed]=await Promise.all([bundle(true),bundle(false)]);
 function setup(out=enabled,{local=true}={}){
  const mod={exports:{}};new Function('require','module','exports','crypto',out.outputFiles[0].text)(createRequire(import.meta.url),mod,mod.exports,webcrypto);const m=mod.exports;
- const f=fixture(),account=f.core.getState().createAccount('Teste',false);
- const source=f.core.getState().addCommitment({title:'Consulta',date:new Date(2026,9,30),recurrence:'ONCE'});f.fitness.setState({currentAccountId:account.id});
+ const f=fixture();
+ const source=f.core.getState().addCommitment({title:'Consulta',date:new Date(2026,9,30),recurrence:'ONCE'});
  const before={core:f.memory.get(f.STORE_KEYS.core),fitness:f.memory.get(f.STORE_KEYS.fitness)},origin='http://synthetic.test';
- const plan=m.planReminderWrite(before,origin,account.id,f.core.getState().user.id,0,{kind:'configure',sourceType:'commitment',sourceId:source.id,day:'2026-10-30',time:'09:00'});
+ const plan=m.planReminderWrite(before,origin,f.core.getState().user.id,0,{kind:'configure',sourceType:'commitment',sourceId:source.id,day:'2026-10-30',time:'09:00'});
  if(local)f.memory.set(m.LOCAL_PROGRESS_MODE_KEY,m.localProgressMode(origin));
  const memory=new Map(),session={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)};
  let held=false,writes=0;
@@ -74,7 +74,7 @@ test('stale generation callback and conflicting recovery cannot be executed',asy
 
 test('foreign journal target is refused even when it changes only another reminder on the same profile',async()=>{
  const a=setup();await a.stage();const original=[...a.f.memory];
- const alternate=a.m.planReminderWrite(a.before,a.origin,a.plan.accountId,a.plan.userId,0,{kind:'configure',sourceType:'commitment',sourceId:a.source.id,day:'2026-10-30',time:'11:00'});
+ const alternate=a.m.planReminderWrite(a.before,a.origin,a.plan.userId,0,{kind:'configure',sourceType:'commitment',sourceId:a.source.id,day:'2026-10-30',time:'11:00'});
  const target=a.m.validateStoredProgress(a.before,a.origin);target.stores.core.state.user.reminderState=alternate.target;
  const backup=await a.m.createProgressBackup(target);const journal=await a.m.prepareRestoreJournal(a.before,backup,a.origin);a.f.memory.set(a.m.RESTORE_JOURNAL_KEY,journal);
  await assert.rejects(a.review(),/outra operação/);assert.equal(a.writes(),0);assert.equal(a.f.memory.get(a.m.RESTORE_JOURNAL_KEY),journal);assert.deepEqual([...a.f.memory].filter(([k])=>k!==a.m.RESTORE_JOURNAL_KEY),original);

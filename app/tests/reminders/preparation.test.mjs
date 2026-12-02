@@ -9,9 +9,8 @@ async function bundle(released){return build({stdin:{contents:`export * from './
 const [enabled,closed]=await Promise.all([bundle(true),bundle(false)]);
 function setup(out=enabled,kind='commitment'){
  const mod={exports:{}};new Function('require','module','exports','crypto',out.outputFiles[0].text)(createRequire(import.meta.url),mod,mod.exports,webcrypto);const m=mod.exports;
- const f=fixture(),state=f.core.getState(),account=state.createAccount('Teste',false);
+ const f=fixture(),state=f.core.getState();
  const source=kind==='task'?f.core.getState().addTask({title:'Leitura',dueDate:'2026-10-30'}):kind==='habit'?f.core.getState().addHabit({name:'Estudo',daysOfWeek:[0,1,2,3,4,5,6],startDate:new Date(2026,9,1,12)}):f.core.getState().addCommitment({title:'Consulta',date:new Date(2026,9,30),recurrence:'ONCE'});
- f.fitness.setState({currentAccountId:account.id});
  const origin='http://synthetic.test',memory=new Map();f.memory.set(m.LOCAL_PROGRESS_MODE_KEY,m.localProgressMode(origin));
  let reads=0,writes=0;const storage={getItem:k=>{reads++;return f.memory.get(k)??null;}};
  const session={getItem:k=>memory.get(k)??null,setItem:(k,v)=>{writes++;memory.set(k,v);},removeItem:k=>{writes++;memory.delete(k);}};
@@ -35,7 +34,7 @@ test('all supported source types prepare only tab transport, with safe day/perio
 
 test('configure and all command options reuse the existing revision rules without completing or rewarding activities',async()=>{
  for(const action of ['one-hour','tomorrow-nine','tomorrow-same-time','dismiss']){
-  const a=setup();const s=a.f.core.getState();s.mutateOccurrenceReminder(s.currentAccountId,s.user.id,0,{kind:'configure',...a.identity,time:'09:00'});
+  const a=setup();const s=a.f.core.getState();s.mutateOccurrenceReminder(s.user.id,0,{kind:'configure',...a.identity,time:'09:00'});
   const r=a.review(),before=[...a.f.memory];assert.ok(r.existing);await assert.rejects(a.prepare(r),/estado do aviso/);
   await a.prepare(r,{kind:'command',action});const staged=await a.m.reviewReminderHandoff(a.session,a.ctx.storage,a.ctx.origin),item=staged.plan.target.items[0];assert.equal(item.lastCommand.action,action);assert.equal(item.revision,1);assert.equal(staged.plan.target.revision,2);assert.equal(item.status,action==='dismiss'?'dismissed':'scheduled');assert.deepEqual([...a.f.memory],before);
  }
@@ -58,11 +57,10 @@ test('binding, pending account/recovery, missing local mode, wrong document and 
 });
 
 test('stale or completed source fails and leaves the caller draft and all existing progress intact',async()=>{
- for(const reason of ['deleted','date','profile','done','time']){
+ for(const reason of ['deleted','date','done','time']){
   const a=setup(enabled,reason==='done'?'task':'commitment'),r=a.review(),draft={kind:'configure',time:reason==='time'?'invalid':'09:00'};
   if(reason==='deleted')a.f.core.getState().deleteCommitment(a.source.id);
   if(reason==='date')a.f.core.getState().updateCommitment(a.source.id,{date:new Date(2026,10,1)});
-  if(reason==='profile')a.f.core.getState().createAccount('Outro',false);
   if(reason==='done')a.f.core.getState().completeTask(a.source.id);
   const baseline=[...a.f.memory];await assert.rejects(a.prepare(r,draft));assert.equal(draft.time,reason==='time'?'invalid':'09:00');assert.equal(a.memory.size,0);assert.deepEqual([...a.f.memory],baseline);
  }
