@@ -21,14 +21,11 @@ test('Perfil explícito, apresentação única, troca de colaborador e validaç�
     assert.equal(state().onboardingRequired, true);
     const greeting = run('welcome').stdout;
     assert.match(greeting, /Olá, Matheus!/);
-    assert.match(greeting, /F59/);
-    assert.match(greeting, /reversão\/idempotência/);
-    assert.match(greeting, /GPS\/mapa/);
-    assert.match(greeting, /Repaginação R01–R11/);
-    assert.match(greeting, /Atualização R15–R26/);
-    assert.match(greeting, /constância por datas programadas, aprovada por Fábio/);
-    assert.match(greeting, /REPASSE-FRONTEND-PARA-BACKEND/);
+    assert.match(greeting, /Recomeço limpo/);
+    assert.match(greeting, /app\/docs\/PENDENCIAS\.md/);
     assert.match(greeting, /Matheus responde pelo backend/);
+    assert.match(greeting, /decide as regras de XP/);
+    assert.match(greeting, /seguir o próximo item aberto do backlog/);
     assert.equal(run('ack').status, 0);
     assert.equal(state().updateBriefingRequired, false);
     const timestamp = state().profile.introducedAt;
@@ -57,7 +54,7 @@ test('Perfil antigo recebe o novo repasse uma vez, preservando nome, papel e dat
     writeFileSync(resolve(directory, 'profile.json'), JSON.stringify({ schema: 1, name: 'Matheus', role: 'backend', introducedAt, briefingAcknowledged: 'repaginacao-elemental-r14-2026-10-23' }));
     assert.equal(state().onboardingRequired, true);
     assert.equal(state().updateBriefingRequired, true);
-    assert.match(run('welcome').stdout, /Santuário novo/);
+    assert.match(run('welcome').stdout, /Recomeço limpo/);
     assert.equal(run('ack').status, 0);
     assert.equal(state().onboardingRequired, false);
     assert.equal(state().profile.introducedAt, introducedAt);

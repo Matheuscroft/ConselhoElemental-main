@@ -27,29 +27,7 @@ Um assistente de IA (voz e texto) conversa com o usuário e pode criar, classifi
 
 ## Mapa da Documentação
 
-```
-docs/
-├── 00-Overview/
-│   ├── README.md              ← você está aqui
-│   └── Glossario.md           ← Elementos, Corpos, Áreas, SEM_CATEGORIA
-├── 01-Domain-Core/             ← regras imutáveis do domínio
-│   ├── 01-Hierarquia-e-Tipos.md
-│   ├── 02-Motor-de-Pontuacao-e-Energia.md  ← pontuação, Prana e progressão
-│   └── 03-Astrology-Engine.md
-├── 02-Platform-Architecture/    ← como o sistema é construído
-│   ├── 01-Core-vs-Native-Modules.md
-│   ├── 02-Acoes-e-Habitos.md
-│   ├── 03-A-Lista-Diaria.md
-│   ├── 04-Integracao-LLM-e-Voz.md
-│   ├── 05-Grimorio-e-Perfil.md  ← níveis e maestria apresentados no Perfil
-│   ├── 06-Diagramas-e-Fluxos.md
-│   └── 07-Principios-de-UX-e-Fluxos.md
-├── 03-Project-Management/       ← registros históricos e acompanhamento
-└── 04-ADRs/                     ← decisões arquiteturais
-    ├── ADR-000-Presence-Bonus-Correction.md
-    ├── ADR-001-Habits-as-Actions.md
-    └── ADR-002-Prana-e-Modulos.md
-```
+O mapa único das pastas e as regras de onde escrever estão em [docs/README.md](../README.md).
 
 ## Princípios Não-Negociáveis (Resumo)
 

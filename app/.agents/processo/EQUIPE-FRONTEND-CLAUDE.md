@@ -1,6 +1,6 @@
 # Equipe de frontend com Claude — 09/11/2026
 
-Equivalente Claude do [POLITICA-MODELOS.md](POLITICA-MODELOS.md) e dos papéis de [COORDENACAO-AGENTES.md](COORDENACAO-AGENTES.md), que foram escritos para o Codex. Aqueles documentos continuam valendo para quem trabalha no Codex; este vale para quem trabalha no Claude Code com Fábio. Nada aqui altera regra de produto, pontuação, backend ou os documentos do Matheus.
+Equivalente Claude do [POLITICA-MODELOS.md](POLITICA-MODELOS.md), escrito para o Codex. Este vale para quem trabalha no Claude Code com Fábio. Nada aqui altera regra de produto, pontuação, backend ou os documentos do Matheus.
 
 ## Por que existe
 
@@ -18,7 +18,7 @@ O modelo e o esforço de cada papel vêm da definição em `.claude/agents/` (lo
 | **Movimento** | Sonnet 5.5 | médio | Aplica `beat()`, `Contagem` e `Conjurar` |
 | **QA visual e acessibilidade** | Sonnet 5.5 | médio | Navegador a 390 e 768px, foco, movimento reduzido, contraste. Só reporta |
 | **Verificador** | Haiku 5.5 | baixo | Roda `verify:release`, build e checagem de estouro. Devolve só o veredito |
-| **Versionamento e documentação** | Haiku 5.5 | baixo | Atualiza continuidade, fila e changelog, conforme [AGENTE-VERSIONAMENTO-DOCUMENTACAO.md](AGENTE-VERSIONAMENTO-DOCUMENTACAO.md) |
+| **Versionamento e documentação** | Haiku 5.5 | baixo | Uma linha em `docs/CHANGELOG.md` e o item em `docs/PENDENCIAS.md`, conforme o mapa em `docs/README.md` |
 
 Opus só entra como Líder de design, um briefing por vez, depois do aviso. Se o uso semanal estiver alto, o orquestrador decide em Sonnet com esforço alto.
 
@@ -41,13 +41,13 @@ Fábio deu autonomia para trocar; o aviso é a contrapartida.
 
 ## Regras de escrita
 
-- **Um único escritor por arquivo.** O protocolo de [COORDENACAO-AGENTES.md](COORDENACAO-AGENTES.md) vale: contexto separado não isola alterações. Os arquivos compartilhados abaixo ficam reservados ao orquestrador:
+- **Um único escritor por arquivo.** Contexto separado não isola alterações. Os arquivos compartilhados abaixo ficam reservados ao orquestrador:
   `src/stores/*`, `src/types/*`, `src/App.tsx`, `src/index.css`, `src/components/layout/*`, manifests, lockfile e documentos de status.
 - **Os tetos dos guardas são só do orquestrador:** `TETO_TAMANHOS` em `tests/design/fundacao.test.mjs` e `TETO_VIDRO` em `tests/design/superficie.test.mjs`. Se um agente precisar subir um, reporta e espera.
 - **Só o Verificador roda a suíte completa, e só depois que todos os escritores terminarem.** Rodar `verify:release` durante a edição gera falhas fantasma.
 - **Os escritores podem rodar** `npx tsc --noEmit -p tsconfig.app.json` e `npx eslint <os próprios arquivos>`.
 - **Só o orquestrador commita e publica**, depois de `git fetch` e merge. O Matheus também empurra na main. Instrução permanente de Fábio: sempre publicar na main, porque empurrar a branch não dispara o CI nem o Vercel.
-- **Fora do escopo do frontend:** pontuação, XP, Prana, fórmulas; stores; backup, auth e `supabase/`. Mudar regra de pontuação exige aprovação explícita de Fábio ([../AGENTS.md](../AGENTS.md)).
+- **Fora do escopo do frontend:** pontuação, XP, Prana, fórmulas; stores; backup, auth e `supabase/`. Mudar regra de pontuação exige aprovação explícita de Matheus (`app/AGENTS.md`).
 
 ## Aceite de uma tela
 
@@ -78,7 +78,7 @@ JSON.stringify(saida)
 
 ## Fluxo
 
-`fila → em execução → em revisão → aceita`, como em [COORDENACAO-AGENTES.md](COORDENACAO-AGENTES.md). Só o orquestrador marca "aceita". Teste pendente nunca vira aceite.
+`fila → em execução → em revisão → aceita`. Só o orquestrador marca "aceita". Teste pendente nunca vira aceite.
 
 ## Relatório de um agente
 
@@ -88,7 +88,7 @@ Curto, e só isto: item e papel; arquivos alterados (caminhos absolutos); evidê
 
 Quatro camadas, cada uma com um teste que falha se alguém sair dela: movimento (`tests/motion/`), cor e tipografia (`tests/design/fundacao.test.mjs`), superfície e vidro (`tests/design/superficie.test.mjs`). É isso que torna seguro delegar a um modelo mais barato: o teste reprova quem sair do sistema, mesmo sem bom gosto.
 
-Documentos de cada camada: [SISTEMA-DE-MOVIMENTO](plans/SISTEMA-DE-MOVIMENTO.md), [FUNDACAO-COR-E-TIPOGRAFIA](plans/FUNDACAO-COR-E-TIPOGRAFIA.md), [REDESIGN-SUPERFICIE-E-ELEMENTOS](plans/REDESIGN-SUPERFICIE-E-ELEMENTOS.md).
+Documentos de cada camada: `docs/02-Platform-Architecture/08-Sistema-de-Movimento.md`, `09-Cor-e-Tipografia.md` e `10-Superficie-e-Vidro.md`.
 
 ## Limites
 

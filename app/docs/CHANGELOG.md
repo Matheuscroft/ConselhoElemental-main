@@ -1,0 +1,11 @@
+# Changelog
+
+Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
+
+- 02/12/2026 · documentação organizada (item 18): mapa em `docs/README.md`, histórico em `docs/archive/`, processo de IA em `app/.agents/processo/`, instruções dos agentes reescritas e estrutura conferida a cada publicação.
+- 02/12/2026 · `3beb517` · passos e subciclos ganham fatias próprias no store.
+- 02/12/2026 · `05c798b` · o store principal é dividido em fatias por domínio (item 20).
+- 02/12/2026 · `6017a0a` · sai o passo de abertura do recomeço; todos os aparelhos já abriram a versão nova.
+- 02/12/2026 · `1986d6f` · saem as travas de liberação sempre ligadas, a cadeia de testes histórica e scripts de ensaio quebrados.
+- 02/12/2026 · `731880b` · Prana continua na tela, mas não sobe nem desce por enquanto.
+- 02/12/2026 · `8657985` · recomeço limpo: um sistema de treino, sem perfis, um formato salvo; progresso das contas apagado no servidor (logins mantidos).

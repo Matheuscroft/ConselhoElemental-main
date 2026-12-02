@@ -32,7 +32,7 @@ Mais trabalho concluído e esforço observado afetam o resultado, séries pulada
 
 ## Verificação
 
-Implementação em `src/lib/core/native-workout-reward.ts`, `src/lib/core/native-action-completion.ts` e `src/lib/workout/fitness-core-adapter.ts`; cobertura em `tests/workout/native-workout-reward.test.ts`. A conclusão funcional e os resultados de testes ficam registrados no [changelog Fitness](../03-Project-Management/fitness/CHANGELOG.md) e na [continuidade](../CONTINUIDADE.md).
+Implementação em `src/lib/core/native-workout-reward.ts`, `src/lib/core/native-action-completion.ts` e `src/lib/workout/fitness-core-adapter.ts`; cobertura em `tests/workout/native-workout-reward.test.ts`. A conclusão funcional e os resultados de testes ficam registrados no [changelog Fitness](../archive/03-Project-Management/fitness/CHANGELOG.md) e na [continuidade](../archive/CONTINUIDADE.md) (histórico).
 
 ## Evolução F57 — regra v2 (0.1.29)
 

@@ -18,7 +18,7 @@ Criação filtra categoria e arte; catálogo misto fica disponível apenas em Tr
 
 ### F51 — execução Native por bloco e recompensa versionada (13/10/2026)
 
-No fluxo Native integrado ao Core, cada série precisa registrar esforço percebido (RPE 1–10) e só séries concluídas/não puladas entram no cálculo. O Core mapeia RPE para esforço 1–5, usa ER/fator de carga por série e aplica seu multiplicador e teto a cada bloco. Tempo ativo e presença são contabilizados uma vez na sessão; repetições estimam 4 segundos cada, duração informada usa o tempo de bloco, descansos não contam. Os valores são convenção gamificada, não avaliação fisiológica. Um único ExecutionLog registra XP total, esforço ponderado e custo de Prana aplicado uma vez. Sessão sem blocos válidos rende zero e não debita Prana. Identificador: `core-native-workout-block-v1`; logs antigos e regras legadas permanecem intactos. O detalhamento normativo está em [Motor de Pontuação, seção 5.6](01-Domain-Core/02-Motor-de-Pontuacao-e-Energia.md#56-execução-native-por-bloco--core-native-workout-block-v1) e [ADR-003](04-ADRs/ADR-003-Recompensa-Native-Treino-Por-Bloco.md).
+No fluxo Native integrado ao Core, cada série precisa registrar esforço percebido (RPE 1–10) e só séries concluídas/não puladas entram no cálculo. O Core mapeia RPE para esforço 1–5, usa ER/fator de carga por série e aplica seu multiplicador e teto a cada bloco. Tempo ativo e presença são contabilizados uma vez na sessão; repetições estimam 4 segundos cada, duração informada usa o tempo de bloco, descansos não contam. Os valores são convenção gamificada, não avaliação fisiológica. Um único ExecutionLog registra XP total, esforço ponderado e custo de Prana aplicado uma vez. Sessão sem blocos válidos rende zero e não debita Prana. Identificador: `core-native-workout-block-v1`; logs antigos e regras legadas permanecem intactos. O detalhamento normativo está em [Motor de Pontuação, seção 5.6](02-Motor-de-Pontuacao-e-Energia.md#56-execução-native-por-bloco--core-native-workout-block-v1) e [ADR-003](../04-ADRs/ADR-003-Recompensa-Native-Treino-Por-Bloco.md).
 
 - Evidência de navegador 390px com perfil Puppeteer temporário: treino de Corrida, duas séries de 300s, RPE 2 e 9; as duas foram concluídas e o fluxo registrou +85,6 XP, 2 blocos, 10 minutos ativos, esforço ponderado 3/5, sem erros de página. O teste não usou nem alterou perfil persistido do usuário.
 - A divisão em séries pode alterar o total porque cada série tem teto próprio; a UI não infere intensidade a partir de notas/texto. Distribuição por grupo muscular segue os percentuais do perfil como estimativa e não é medição anatômica.
@@ -40,7 +40,7 @@ Sem GPS/sensores/IA interpretando texto; registro manual. Sem medição clínica
 
 ## Evidências
 
-`/Users/fabioandre/Developer/conselheiro-backups/fitness-modalities-20261010/`: store anterior; verify.mjs/verify.json e capturas create/preview/detail/active/summary/health em 360/390/768; edge.mjs/edge.json; profile.mjs/profile.json; distance.mjs/distance.json e distance-comma.mjs/distance-comma.json; logs build/lint. Testes com perfil temporário; artefatos de testes não são dados do usuário. Fluxo Yoga legado reexecutado com criação/continuar/reload/finalização/histórico (evidências em fitness-create-20261009, substituídas pelo teste atual). Nenhuma publicação ou commit.
+As evidências desse lote (10/10/2026: capturas, scripts de verificação e logs) ficaram fora do repositório, numa cópia local de Fábio.
 
 
 ## Fechamento verificado

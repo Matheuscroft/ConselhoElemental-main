@@ -5,7 +5,7 @@
  * Every coordinate is a fraction of the base plate: x of its width, y of its
  * height. Radii are fractions of the WIDTH, so distances normalise y by the
  * aspect ratio; otherwise a circle would read as an ellipse. The numbers come
- * from docs/plans/conceito-b/assets/manifesto.json.
+ * from docs/archive/plans/conceito-b/assets/manifesto.json.
  */
 
 export const PLATE_WIDTH = 1024;

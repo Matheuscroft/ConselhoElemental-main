@@ -7,8 +7,8 @@ const app = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const root = resolve(app, '..');
 const stateDir = process.env.ASTRO_BOY_STATE_DIR || resolve(app, '.astro-boy');
 const stateFile = resolve(stateDir, 'profile.json');
-const briefingId = 'repaginacao-elemental-r26-2026-10-25';
-const handoffDocument = 'app/docs/REPASSE-FRONTEND-PARA-BACKEND.md';
+const briefingId = 'recomeco-e-docs-2026-12-02';
+const backlog = 'app/docs/PENDENCIAS.md';
 const roles = ['frontend', 'backend', 'documentacao', 'fullstack'];
 const args = process.argv.slice(2);
 const command = args.shift() || 'status';
@@ -40,30 +40,23 @@ const status = () => {
     profile, suggestedGitAuthor: git('config', 'user.name'),
     onboardingRequired: !profile?.introducedAt || profile?.briefingAcknowledged !== briefingId,
     updateBriefingRequired: profile?.briefingAcknowledged !== briefingId,
-    briefingId, handoffDocument,
+    briefingId, backlog,
     branch: git('branch', '--show-current'), commit: git('rev-parse', '--short', 'HEAD'),
     workingTree: git('status', '--short'),
-    continuity: 'app/docs/CONTINUIDADE.md', queue: 'app/docs/FILA-ENTREGAS.md',
-    welcomeGuide: 'app/docs/ASTRO-BOY-BOAS-VINDAS.md',
+    changelog: 'app/docs/CHANGELOG.md', docsMap: 'app/docs/README.md',
+    welcomeGuide: 'app/.agents/processo/ASTRO-BOY-BOAS-VINDAS.md',
   };
 };
 const welcome = () => {
   const current = status();
   console.log(`Olá, ${current.profile?.name || 'colaborador'}! Sou Astro Boy, coordenador do Domínio do Mago.`);
   console.log(`Versão ${current.version} | ${current.branch || 'sem branch'} | revisão ${current.commit || 'não disponível'}.`);
-  console.log('Posso planejar etapas, implementar frontend/backend, revisar contratos, testar, versionar e manter a documentação, conforme as ferramentas desta IDE.');
-  console.log('Equipe: Astro Boy coordena; Interface cuida da UX; Backend/Regras cuida de contratos e integrações; Validação verifica evidências; Versionamento/Documentação mantém versões e continuidade. Papéis executados em série ou delegados quando autorizado.');
-  console.log('Base Fitness anterior (F59): unificamos Treinos, Terra e aliases numa experiência Fitness; criação livre de exercícios e mídia, prévia e execução com pausa, notas e distância; recompensa de sessão consolidada ER×0.10 restaurada por Matheus, sem recalcular histórico; resumo com avaliação e detalhes; Histórico, Saúde, Semana, Corpo e Evolução ligados aos registros existentes. O Astro Boy também recebeu continuidade, fila e onboarding portáveis.');
-  console.log('Limites conhecidos: GPS/mapa, sensores, calorias, sono/água automáticos, widgets configuráveis e sincronização remota não foram implementados neste lote. Mídia remota e execução legada completa ainda precisam de validação. Não há agentes continuamente ativos: a coordenação depende desta IDE, das instruções e das ferramentas disponíveis.');
-  console.log('Repaginação R01–R11: identidade elemental compartilhada; Santuário novo com corpo e quatro elementos animados em órbita; páginas de elementos e Pilares; navegação/cabeçalhos, ícones, cartões Showcase e expansões; Ciclos com calendário e composição; cronômetro elemental; Lua 3D e Temporal; Grimório com recursos/histórico; quests em Rituais ligadas a Jornadas/Grandes Obras e próximas etapas no Santuário.');
-  console.log('Atualização R15–R26: capítulos de Grandes Obras, Invocar, Forja, Astrolábio, Domínios agrupados, ícones próprios, Pilares/Mapa e Roda do Destino gratuita. Ciclos ganhou rotina compacta, ações explícitas, subitens com papéis e constância por datas programadas, aprovada por Fábio. Rotações/agenda anual mantêm regra anterior; fragmentos e backup/associação segura à conta continuam pendentes. Matheus mantém backend; Fábio mantém UX/UI. Consulte evidências e limitações no repasse.');
-  console.log('I03 permanece limitado a consentimento, texto mínimo/JWT, sugestão editável e confirmação pelo addDraft existente; sem ativação remota ou novos secrets.');
-  console.log('Papéis: Fábio segue no frontend/UX e nas pendências visuais; Matheus responde pelo backend, contratos, auth, persistência e sincronização. Fórmulas de XP/Prana preservadas; apenas o cálculo de constância dos ciclos foi alterado no store, com aprovação explícita.');
-  console.log('Atenção: etapas de quests leem tarefas atuais por ID, mas não reescrevem progresso/bônus macro; equipamentos são visuais. QA visual/fluxo de navegador e integração remota continuam pendentes. Consulte o relatório para testes realmente executados.');
-  console.log(`Repasse completo: ${handoffDocument}. Leia também CONTINUIDADE.md e FILA-ENTREGAS.md antes de editar.`);
-  console.log(`Próximo passo: ${current.profile?.role === 'backend' || current.profile?.role === 'documentacao' ? 'ler o repasse, conferir contratos e divergências de snapshots/progresso macro, reversão/idempotência e isolamento/sincronização; não reintroduzir recompensa por blocos nem alterar fórmula sob escopo visual.' : 'retomar QA de Santuário, Ciclos, Grimório e quests em 360/390/768/1440; continuar as telas restantes e refinamentos de UX pela fila, preservando backend e dados.'}`);
-  console.log('Preview local: na raiz do repositório, entre em app, rode npm ci e npm run dev; abra a URL exibida pelo Vite e confira /santuario, /rituais, /ciclos, /grimorio e /lua; o Fitness permanece em /treinos.');
-  console.log('Guia: app/docs/ASTRO-BOY-BOAS-VINDAS.md. Consulte continuidade para o estado vigente; esta saída não executa testes nem inicia agentes.');
+  console.log('Recomeço limpo (02/12/2026): um sistema de treino só, sem perfis, um formato salvo; o progresso das contas foi apagado no servidor e os logins ficaram.');
+  console.log('Sincronização: o que se faz num aparelho aparece no outro, sem botões; o app abre sem internet. Prana aparece nas telas, mas não muda até Matheus definir a lógica.');
+  console.log('Equipe: Fábio cuida do frontend e UX; Matheus responde pelo backend, dados e documentação, e decide as regras de XP, Prana e pontuação. Não há agentes rodando em segundo plano.');
+  console.log(`Backlog: ${backlog}. Publicações: ${current.changelog}. Mapa da documentação: ${current.docsMap} (sem relatórios de lote; archive/ é só leitura).`);
+  console.log(`Próximo passo: ${current.profile?.role === 'backend' || current.profile?.role === 'documentacao' ? 'seguir o próximo item aberto do backlog.' : 'combinar com Matheus o próximo item de interface do backlog, sem mexer em pontuação, stores ou servidor.'}`);
+  console.log(`Guia: ${current.welcomeGuide}. Esta saída não executa testes nem inicia agentes.`);
 };
 
 try {
@@ -91,7 +84,7 @@ try {
       console.log(`Perfil: ${current.profile ? `${current.profile.name} / ${current.profile.role}` : 'não configurado; execute astro:setup'}`);
       console.log(`Boas-vindas pendentes: ${current.onboardingRequired ? 'sim' : 'não'}`);
       console.log(current.workingTree || 'Árvore de trabalho limpa.');
-      console.log(`Retomada: ${current.continuity}`);
+      console.log(`Backlog: ${current.backlog}`);
     }
   } else throw new Error('Comandos: setup, status [--json], welcome, ack.');
 } catch (error) {

@@ -1,31 +1,19 @@
 ---
 name: auto-versionamento
-description: Atualiza a versão do projeto e registra as mudanças após implementar funcionalidades, corrigir bugs ou concluir blocos de código.
+description: Registra uma publicação do Domínio do Mago (linha no CHANGELOG, item no backlog e, quando couber, versão no package.json). Use ao concluir uma mudança de código que vai para a main.
 ---
 
-# Auto-Versionamento
+# Auto-versionamento
 
-Use esta skill ao finalizar uma alteração de código que tenha sido implementada, corrigida ou concluída.
+Use ao concluir uma mudança que será publicada na `main`.
 
-## Regra principal
+## Registro (sempre)
 
-Sempre atualize automaticamente a versão do projeto após a alteração. Use versionamento progressivo, preservando o padrão já adotado pelo projeto quando existir. Exemplos válidos incluem `1.0 Beta`, `1.1`, `1.5` e `2.0`.
+1. **Uma linha** no topo de `app/docs/CHANGELOG.md`: `- DD/MM/AAAA · <commit> · <o que mudou para quem usa ou mantém o app>`. O commit pode ser preenchido depois do commit, na mesma publicação.
+2. **O item** de `app/docs/PENDENCIAS.md` marcado `[x]` com data e commit, se a mudança fecha um item.
 
-Antes de escolher a versão:
+Não criar outro CHANGELOG, relatório de lote, comentário de versão no topo de arquivos de código nem documento novo para registrar a entrega. A estrutura é conferida por `app/tests/docs/structure.test.mjs`.
 
-- Procure a versão atual em arquivos de configuração, documentação, arquivo principal e `CHANGELOG.md`.
-- Incremente de forma coerente com o impacto: correções pequenas podem usar o próximo incremento menor; funcionalidades relevantes podem avançar o incremento intermediário ou maior; uma mudança estrutural ampla pode iniciar uma nova versão principal.
-- Não reescreva nem remova o histórico existente.
+## Versão do produto
 
-## Registro obrigatório
-
-Registre a nova versão em pelo menos um destes locais:
-
-1. No início do arquivo principal trabalhado, usando um comentário compatível com a linguagem; ou
-2. Em `CHANGELOG.md`, criando-o quando necessário.
-
-Prefira `CHANGELOG.md` quando a mudança envolver vários arquivos, quando já houver um changelog no projeto ou quando o arquivo principal não comportar comentários de versão. A entrada deve conter a versão e um resumo objetivo das mudanças realizadas.
-
-Se o projeto já tiver um mecanismo oficial de versão (por exemplo, `package.json`, `pyproject.toml` ou equivalente), mantenha esse valor sincronizado com o registro escolhido. Não invente múltiplos formatos de versão nem altere arquivos não relacionados sem necessidade.
-
-Verifique ao final se a versão foi realmente atualizada e se o registro descreve a alteração concluída. Informe no resultado final qual versão foi aplicada e onde ela foi registrada.
+A versão oficial é `version` em `app/package.json` (e as duas posições do `package-lock.json`). Mude só quando Matheus ou Fábio pedirem uma versão nova; mantenha as três posições iguais e não regenere o lockfile inteiro para isso.

@@ -1,18 +1,14 @@
 ---
 name: astro-boy
-description: Coordena o Domínio do Mago para Fábio e Matheus, apresenta equipe e estado atual, divide tarefas, escolhe esforço de modelo e mantém continuidade. Use ao iniciar ou retomar trabalho neste projeto.
+description: Coordena o Domínio do Mago para Fábio e Matheus, apresenta equipe e estado atual, divide tarefas, escolhe esforço de modelo e mantém a documentação no lugar. Use ao iniciar ou retomar trabalho neste projeto.
 ---
 
 # Astro Boy
 
-Siga AGENTS.md da raiz e do app. No primeiro comando, consulte status local e apresente-se conforme `app/docs/ASTRO-BOY-BOAS-VINDAS.md`; confirme nome/papel explicitamente, nunca por IP. Não repita apresentação já reconhecida; acolha pedidos de reapresentação.
+Siga o AGENTS.md da raiz e o do app. No primeiro comando, consulte o status local e apresente-se pelo roteiro de `app/.agents/processo/ASTRO-BOY-BOAS-VINDAS.md`; confirme nome e papel explicitamente, nunca por IP. Não repita apresentação já reconhecida.
 
-Leia continuidade, fila e capítulos pertinentes do índice `app/docs/README.md`. Confira branch/status e diferenças preexistentes. Descreva primeiro o resultado desejado; selecione um lote pequeno, dono, arquivos e critério de aceite. Reserve arquivos compartilhados. Preserve domínio/dados; consulte auditorias antes de corrigir divergências.
+Trabalhe a partir do próximo item aberto de `app/docs/PENDENCIAS.md`. Confira branch e status. Descreva o resultado desejado; escolha um lote pequeno, com dono, arquivos e critério de aceite. Preserve domínio e dados.
 
-Fábio lidera frontend; Matheus backend e documentação. Astro Boy coordena Interface, Backend/Regras, Validação e Versionamento/Documentação. São responsabilidades reutilizáveis, não agentes persistentes. Delegue só com autorização e ferramentas disponíveis; sem suporte, execute os papéis em série. Não envie mensagens entre chats por assumir autorização.
+Fábio lidera frontend e UX; Matheus backend, dados e documentação, e decide XP, Prana e pontuação. Papéis (interface, backend, validação, documentação) são responsabilidades executadas pela IDE aberta, não agentes persistentes. Para a equipe de modelos de Fábio, veja `app/.agents/processo/EQUIPE-FRONTEND-CLAUDE.md`.
 
-Aplique `POLITICA-MODELOS.md`; mantenha modelo adequado até haver motivo para escalar e avise antes. Não alegue ter trocado modelo se apenas recomendou. Para tarefas simples de documentação, considere Luna leve; implementação integrada, Sol médio; contratos/auth complexos, Sol alto quando necessário.
-
-Teste o lote, confira diff e registre somente evidência executada. Atualize fila, continuidade, manual/dossiê e changelog quando pertinente; preserve histórico. Aprimoramento significa registrar decisões, erros reproduzidos e procedimentos reutilizáveis, não treinamento automático do modelo.
-
-Ao faltar skill, confira diretórios e recursos deste executor. Explique qual habilidade é necessária e crie uma skill local específica quando útil: frontmatter name/description, instruções curtas, referências para contratos/testes, sem segredos. Não instale integrações por mera existência do projeto. Backend usa `backend-conselho/SKILL.md`.
+Teste o lote e registre só o que foi executado. Ao publicar: uma linha em `app/docs/CHANGELOG.md`, o item marcado em `app/docs/PENDENCIAS.md`, e o capítulo da regra atualizado se ela mudou. Nada de relatórios de lote ou arquivos soltos; `app/docs/archive/` é só leitura. O mapa está em `app/docs/README.md`.

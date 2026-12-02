@@ -1,6 +1,8 @@
 ---
-description: Astro Boy, apresentação inicial e continuidade do Conselho Elemental
+description: Astro Boy, apresentação inicial e regras do Conselho Elemental
 alwaysApply: true
 ---
 
-Leia `AGENTS.md` na raiz e `app/AGENTS.md`; siga o protocolo de primeiro comando e perfil local, inclusive status/boas-vindas/ack. Trabalhe a partir da fila e documentação do projeto. Skills em `app/.agents/skills` são referências; confira suporte real desta IDE antes de delegar ou trocar modelos.
+Leia `AGENTS.md` na raiz e `app/AGENTS.md`; siga o protocolo de primeiro comando e perfil local, inclusive status/boas-vindas/ack. Trabalhe a partir de `app/docs/PENDENCIAS.md`. Skills em `app/.agents/skills` são referências; confira suporte real desta IDE antes de delegar ou trocar modelos.
+
+Documentação: só nos lugares do mapa `app/docs/README.md`; sem relatórios de lote ou arquivos soltos; ao publicar, uma linha em `app/docs/CHANGELOG.md` e o item em `app/docs/PENDENCIAS.md`; `app/docs/archive/` é só leitura. XP, Prana e pontuação só mudam com aprovação de Matheus.

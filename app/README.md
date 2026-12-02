@@ -1,13 +1,4 @@
-> **Conta pessoal —0.1.144:** [conexão integral e revisão do cadastro existente](docs/plans/FECHAMENTO-F6-N10-CONTA-CONECTADA.md). A importação no celular foi confirmada pelo usuário. Configuração Vercel corrigida e beta de progresso owner-bound ativado; cadastro externo ainda depende de SMTP.
-
-> **Testes no celular — 0.1.132:** [ambiente fixo e transferência guiada](docs/plans/TRANSFERENCIA-GUIADA-P04-0.1.132.md). Conta/sincronização ficam para a etapa seguinte; dados pessoais não são enviados pelo deploy.
-
-> **Lote local 0.1.130:** [biblioteca direta de Treinos e plano de evolução](docs/plans/EVOLUCAO-T06-BIBLIOTECA-0.1.130.md). Main permanece na publicação 0.1.129.
-
 <p align="center">
-
-> **Repasse 0.1.129 / main:** [XP/elementos coloridos, superfícies de Treinos e próximos lotes backend](docs/plans/XP-ELEMENTOS-PUBLICACAO-0.1.129.md). Conta/F6 e associação pessoal continuam pendentes, gates fechados.
-
   <img src="docs/assets/Mago_app.jpeg" width="250" alt="Logo Domínio do Mago - Elemental Arcane UI">
 </p>
 
@@ -70,25 +61,12 @@ npm ci
 npm run dev
 ```
 
-### Conta pessoal e ambiente de testes
+## Conta e sincronização
 
-No projeto `conselho-elemental-testes`, URL/chave publicável e flags são Configs de build na Vercel (produção/preview). O cliente de conta pessoal é isolado: mantenha `VITE_ENABLE_SUPABASE_AUTH=false` e `VITE_FORCE_BOOTSTRAP_CLOUD_SYNC=false` para não iniciar o escritor parcial legado. `/?progresso=conta` e o botão Minha conta conduzem cadastro/login e conexão explícita. Não copiar tokens ou progresso para variáveis públicas.
+A build publicada (`npm run build:release`) usa a URL e a chave publicável de `config/supabase-public.json` (públicas por definição); nenhuma credencial fica no repositório. Para a conta funcionar no `npm run dev`, copie `.env.example` para `.env` e preencha a URL e a chave publicável (o `.env` nunca é versionado). Migrações ficam em `supabase/migrations/` e só são aplicadas no servidor com aprovação de Matheus; veja [docs/operacao/PUBLICAR.md](docs/operacao/PUBLICAR.md).
 
-Não executar todas as migrações ou o init antigo em banco já existente. Compatibilidade140 está instalada; candidatos136–139 são históricos locais, não migrações remotas a repetir. Consulte o pacoteF6-N10 para SMTP, aceite real e rollback não destrutivo.
+## Documentação e colaboração
 
-### Referência do Auth legado (implementação anterior)
-
-As instruções abaixo descrevem o caminho anterior. Não são o roteiro de ativação do beta integral com o progresso importado.
-
-
-
-1. Copie `.env.example` para `.env`:
-```bash
-cp .env.example .env
-```
-2. Configure `VITE_ENABLE_SUPABASE_AUTH=true` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`.
-3. Execute o SQL de migração em `supabase/migrations/20260319_init_auth_and_user_data.sql`.
-
-## Astro Boy e colaboração
-
-Veja [boas-vindas de Matheus/Fábio](docs/ASTRO-BOY-BOAS-VINDAS.md). `npm run astro:setup -- --name Matheus --role backend` configura apenas esta máquina. Abra a raiz do Git na IDE para carregar as instruções de entrada. Estado e próximos passos em [CONTINUIDADE](docs/CONTINUIDADE.md).
+- Mapa e regras da documentação: [docs/README.md](docs/README.md).
+- Backlog: [docs/PENDENCIAS.md](docs/PENDENCIAS.md). Publicações: [docs/CHANGELOG.md](docs/CHANGELOG.md).
+- Astro Boy (coordenação nas IDEs): `npm run astro:setup -- --name Matheus --role backend` configura apenas esta máquina; o roteiro está em [.agents/processo/ASTRO-BOY-BOAS-VINDAS.md](.agents/processo/ASTRO-BOY-BOAS-VINDAS.md).
