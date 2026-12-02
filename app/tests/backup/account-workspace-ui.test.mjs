@@ -30,6 +30,7 @@ const receipt={userId:uid,operationId:'synthetic-operation',revision:'synthetic-
   if(id.endsWith('.css'))return {};
   if(id.endsWith('/connect-account-progress'))return Object.fromEntries(['connectCurrentAccountProgress','receiveReviewedAccountProgress','resumeAccountConnection'].map(name=>[name,(...args)=>new Promise((resolve,reject)=>requests.push({name,args,resolve,reject}))]));
   if(id.endsWith('/account-deleted'))return {takeAccountDeletedNotice:()=>false};
+  if(id.endsWith('/fresh-start'))return {takeFreshStartNotice:()=>false};
   if(id.endsWith('/account-switch'))return {releaseDeviceFromPreviousAccount:async()=>{switches.push('release');if(switchFails)throw Error('Há alterações da outra conta que ainda não foram salvas nela.');memory.delete('conselho-elemental-account-binding-v1');}};
   if(id.endsWith('/unite-account-progress'))return {uniteAccountProgress:(...args)=>new Promise((resolve,reject)=>requests.push({name:'uniteAccountProgress',args,resolve,reject}))};
   if(id.endsWith('/account-access'))return accessModule.exports;
