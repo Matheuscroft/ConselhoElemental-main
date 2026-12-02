@@ -11,7 +11,9 @@ import { persist } from 'zustand/middleware';
 import type { AppState } from './app/types';
 import { createCharacterSlice } from './app/character';
 import { createTasksSlice } from './app/tasks';
+import { createTaskStepsSlice } from './app/task-steps';
 import { createHabitsSlice } from './app/habits';
+import { createHabitChildrenSlice } from './app/habit-children';
 import { createSequencesSlice } from './app/sequences';
 import { createGoalsSlice } from './app/goals';
 import { createDraftsSlice } from './app/drafts';
@@ -46,7 +48,9 @@ export const useAppStore = create<AppState>()(
       return ({
       ...createCharacterSlice(set, get),
       ...createTasksSlice(set, get),
+      ...createTaskStepsSlice(set, get),
       ...createHabitsSlice(set, get),
+      ...createHabitChildrenSlice(set, get),
       ...createSequencesSlice(set, get),
       ...createGoalsSlice(set, get),
       ...createDraftsSlice(set, get),
