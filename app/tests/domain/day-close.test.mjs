@@ -23,7 +23,7 @@ function setup() {
   const f = fixture(), s = () => f.core.getState();
   const habit = name => {
     const h = s().addHabit({ name, elementId: 'agua', recurrenceType: 'DAILY', recurrenceConfig: {} });
-    f.core.setState(state => ({ habits: state.habits.map(item => item.id === h.id ? { ...item, createdAt: at(2026, 11, 1) } : item) }));
+    f.core.setState(state => ({ habits: state.habits.map(item => item.id === h.id ? { ...item, createdAt: at(2026, 11, 1), startDate: at(2026, 11, 1) } : item) }));
     return h;
   };
   return { f, s, habit };
