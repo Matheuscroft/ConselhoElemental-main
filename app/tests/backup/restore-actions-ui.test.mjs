@@ -18,7 +18,6 @@ function fixture({released=true,incoming=preview(),recovery=null}={}){
   if(id.endsWith('/progress-backup'))return {MAX_BACKUP_BYTES:20*1024*1024,STORE_KEYS:{core:'conselho-elemental-storage',fitness:'dominio-do-mago-workout-storage-v1'}};
   if(id.endsWith('/progress-mode'))return {LOCAL_PROGRESS_MODE_KEY:'conselho-elemental-local-progress-mode-v1'};
   if(id.endsWith('/restore-journal'))return {RESTORE_JOURNAL_KEY:'conselho-elemental-restore-journal-v1'};
-  if(id.endsWith('/restore-release'))return {RESTORE_WRITES_RELEASED:released};
   if(id.endsWith('/restore-confirmation'))return {verifyPreviousSafetyCopy:(...args)=>new Promise((resolve,reject)=>copies.push({args,resolve,reject})),prepareConfirmedRestore:(...args)=>new Promise((resolve,reject)=>prepares.push({args,resolve,reject}))};
   if(id.endsWith('/exclusive-restore'))return {runExclusiveRestore:(context,operation)=>new Promise((resolve,reject)=>operations.push({context,operation,resolve,reject}))};
   return require(id);
@@ -35,10 +34,8 @@ function fixture({released=true,incoming=preview(),recovery=null}={}){
 async function verified(f){f.select();await flush();f.copies.at(-1).resolve();await flush();f.render();}
 async function confirmed(f){await verified(f);f.toggle(0);f.toggle(1);}
 
-test('static release gate and unchecked consent prevent execution even if disabled handlers are called',async()=>{
- const f=fixture({released:false});await confirmed(f);assert.ok(f.nodes().filter(n=>n.type==='button').at(-1).props.disabled);f.click();assert.equal(f.prepares.length,0);assert.equal(f.operations.length,0);assert.match(f.content(),/gravação permanece bloqueada/);f.unmount();
+test('unchecked consent prevents execution even if disabled handlers are called',async()=>{
  const active=fixture();await verified(active);for(const pair of [[false,false],[true,false],[false,true]]){active.toggle(0,pair[0]);active.toggle(1,pair[1]);active.click();assert.equal(active.prepares.length,0);}active.unmount();
- assert.match(readFileSync('src/lib/backup/restore-release.ts','utf8'),/RESTORE_WRITES_RELEASED = true;/);
 });
 
 test('restoration requires the saved file, binds reviewed bytes and suppresses duplicate submission',async()=>{

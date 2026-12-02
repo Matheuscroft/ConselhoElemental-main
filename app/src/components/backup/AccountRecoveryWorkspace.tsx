@@ -4,7 +4,6 @@ import { ArrowLeft, Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import type { RecoveryEntry } from '@/lib/backup/account-recovery-entry';
 import type { createPasswordRecovery } from '@/lib/backup/account-recovery';
 import { accountErrorCode } from '@/lib/backup/account-auth-messages';
-import { ACCOUNT_ACCESS_RELEASED } from '@/lib/backup/account-access-release';
 
 export function AccountRecoveryWorkspace({ entry }: { entry: RecoveryEntry }) {
   const [email, setEmail] = useState(''), [password, setPassword] = useState(''), [confirm, setConfirm] = useState('');
@@ -26,7 +25,7 @@ export function AccountRecoveryWorkspace({ entry }: { entry: RecoveryEntry }) {
     return () => window.clearInterval(timer);
   }, [cooldownUntil, clock]);
   async function run(action: () => Promise<void>) {
-    if (!ACCOUNT_ACCESS_RELEASED || working.current) return;
+    if (working.current) return;
     working.current = true; setBusy(true); setError(''); setErrorCode(null); setMessage('');
     try { await action(); } catch (reason) { if (alive.current) { setError(reason instanceof Error ? reason.message : 'Não foi possível conferir o acesso.'); setErrorCode(accountErrorCode(reason)); } }
     finally { working.current = false; if (alive.current) setBusy(false); }
@@ -66,20 +65,19 @@ export function AccountRecoveryWorkspace({ entry }: { entry: RecoveryEntry }) {
     <main className="restore-workspace account-workspace entry-main" aria-labelledby="recovery-title">
     <header><h1 id="recovery-title" ref={heading} tabIndex={-1}>Recupere seu acesso</h1></header>
     <p>Vamos ajudar você a voltar. Suas atividades, conquistas e XP permanecem como estão.</p>
-    {!ACCOUNT_ACCESS_RELEASED && <p role="status">O acesso online ainda está em preparação. A recuperação será liberada após a revisão do acesso.</p>}
     {!done && (verified ? <section className="entry-access-card"><h2>Defina sua nova senha</h2><p>Conta conferida: {verified.email || 'e-mail validado no servidor'}.</p>
       <form onSubmit={event => { event.preventDefault(); update(); }}>
-        <label htmlFor="recovery-password">Nova senha</label><div className="entry-password"><input id="recovery-password" autoCapitalize="none" autoCorrect="off" spellCheck={false} name="new-password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" minLength={8} required value={password} disabled={busy || !ACCOUNT_ACCESS_RELEASED} onChange={event => setPassword(event.target.value)} /><button type="button" aria-label={showPassword ? 'Ocultar nova senha' : 'Mostrar nova senha'} onClick={()=>setShowPassword(!showPassword)} disabled={busy}>{showPassword ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}</button></div>
-        <label htmlFor="recovery-confirmation">Confirme a nova senha</label><div className="entry-password"><input id="recovery-confirmation" autoCapitalize="none" autoCorrect="off" spellCheck={false} name="new-password-confirmation" type={showConfirm ? 'text' : 'password'} autoComplete="new-password" minLength={8} required value={confirm} disabled={busy || !ACCOUNT_ACCESS_RELEASED} onChange={event => setConfirm(event.target.value)} /><button type="button" aria-label={showConfirm ? 'Ocultar confirmação de senha' : 'Mostrar confirmação de senha'} onClick={()=>setShowConfirm(!showConfirm)} disabled={busy}>{showConfirm ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}</button></div>
+        <label htmlFor="recovery-password">Nova senha</label><div className="entry-password"><input id="recovery-password" autoCapitalize="none" autoCorrect="off" spellCheck={false} name="new-password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" minLength={8} required value={password} disabled={busy} onChange={event => setPassword(event.target.value)} /><button type="button" aria-label={showPassword ? 'Ocultar nova senha' : 'Mostrar nova senha'} onClick={()=>setShowPassword(!showPassword)} disabled={busy}>{showPassword ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}</button></div>
+        <label htmlFor="recovery-confirmation">Confirme a nova senha</label><div className="entry-password"><input id="recovery-confirmation" autoCapitalize="none" autoCorrect="off" spellCheck={false} name="new-password-confirmation" type={showConfirm ? 'text' : 'password'} autoComplete="new-password" minLength={8} required value={confirm} disabled={busy} onChange={event => setConfirm(event.target.value)} /><button type="button" aria-label={showConfirm ? 'Ocultar confirmação de senha' : 'Mostrar confirmação de senha'} onClick={()=>setShowConfirm(!showConfirm)} disabled={busy}>{showConfirm ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}</button></div>
         <small>Use pelo menos 8 caracteres. A política de senha do servidor também será aplicada.</small>
         {confirm && password !== confirm && <small role="status">As senhas ainda não coincidem.</small>}
-        <button type="submit" disabled={busy || !ACCOUNT_ACCESS_RELEASED || password.length < 8 || password !== confirm}>Salvar nova senha</button>
+        <button type="submit" disabled={busy || password.length < 8 || password !== confirm}>Salvar nova senha</button>
       </form></section> : <>
       {entry.kind === 'callback' && busy && <section className="entry-access-card" role="status"><h2>Validando o link</h2><p>Conferindo a solicitação com segurança. Você não precisa entrar antes de redefinir a senha.</p></section>}
       {entry.kind === 'invalid' && <p role="alert">Este link não pôde ser aceito. Solicite outro abaixo.</p>}
       <section className="entry-access-card"><h2>Receber um novo link</h2><p>Você pode abrir o e-mail neste navegador ou em outro aparelho. Um novo pedido substitui o link anterior.</p><form onSubmit={event => { event.preventDefault(); request(); }}>
-        <label htmlFor="recovery-email">E-mail da conta<input id="recovery-email" enterKeyHint="go" name="recovery-email" type="email" inputMode="email" autoCapitalize="none" spellCheck={false} placeholder="voce@exemplo.com" autoComplete="email" required value={email} disabled={busy || !ACCOUNT_ACCESS_RELEASED} onChange={event => setEmail(event.target.value)} /></label>
-        <button type="submit" disabled={busy || cooldownUntil > clock || !ACCOUNT_ACCESS_RELEASED || !email.trim()}>{busy&&<LoaderCircle className="entry-spinner" size={18} aria-hidden="true" />}{cooldownUntil > clock ? `Enviar novamente em 00:${String(Math.ceil((cooldownUntil-clock)/1000)).padStart(2,'0')}` : message ? 'Enviar link novamente' : 'Enviar link de recuperação'}</button>
+        <label htmlFor="recovery-email">E-mail da conta<input id="recovery-email" enterKeyHint="go" name="recovery-email" type="email" inputMode="email" autoCapitalize="none" spellCheck={false} placeholder="voce@exemplo.com" autoComplete="email" required value={email} disabled={busy} onChange={event => setEmail(event.target.value)} /></label>
+        <button type="submit" disabled={busy || cooldownUntil > clock || !email.trim()}>{busy&&<LoaderCircle className="entry-spinner" size={18} aria-hidden="true" />}{cooldownUntil > clock ? `Enviar novamente em 00:${String(Math.ceil((cooldownUntil-clock)/1000)).padStart(2,'0')}` : message ? 'Enviar link novamente' : 'Enviar link de recuperação'}</button>
       </form></section>
     </>)}
     {done && <a className="restore-workspace-back" href="/?progresso=conta">Entrar com a nova senha</a>}

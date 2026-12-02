@@ -1,4 +1,3 @@
-import { ACCOUNT_TRANSFER_WRITES_RELEASED } from './account-release';
 import { ACCOUNT_TAB_ACCESS_KEY } from './account-resume-entry';
 import { inspectTabAccess, persistRestoredAccess, withAccountAuthLock } from './account-tab-access';
 import { AccountAuthError, accountAuthMessage, accountSessionEnded } from './account-auth-messages';
@@ -17,7 +16,7 @@ type Config = { url?: string; key?: string };
  * needed later, to sync. An explicit restore or version review still blocks.
  */
 export async function inspectSavedAccountAccess(options: { config: Config; origin: string; storage: RestoreStorage; accessStorage: RestoreStorage; isExclusive: () => boolean }) {
-  if (!ACCOUNT_TRANSFER_WRITES_RELEASED || !options.isExclusive()) throw new Error('Confira o acesso antes de retomar a sincronização.');
+  if (!options.isExclusive()) throw new Error('Confira o acesso antes de retomar a sincronização.');
   const raw = options.accessStorage.getItem(ACCOUNT_TAB_ACCESS_KEY);
   if (!raw || !options.config.url) throw new Error('Entre novamente para retomar o acesso.');
   const saved = inspectTabAccess(raw, options.origin, options.config.url);

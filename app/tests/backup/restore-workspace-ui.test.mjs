@@ -25,7 +25,6 @@ function fixture(pending=false,released=false){
   if(id.endsWith('/RestoreActions'))return {RestoreActions:()=>null};
   if(id.endsWith('/SimpleImportActions'))return {SimpleImportActions:()=>null};
   if(id.endsWith('/exclusive-restore'))return {runExclusiveRestore:(context,operation)=>new Promise((resolve,reject)=>operations.push({context,operation,resolve,reject}))};
-  if(id.endsWith('/restore-release'))return {RESTORE_WRITES_RELEASED:released};
   if(id.endsWith('/progress-backup'))return {MAX_BACKUP_BYTES:20*1024*1024,STORE_KEYS:{core:'conselho-elemental-storage',fitness:'dominio-do-mago-workout-storage-v1'}};
   if(id.endsWith('/restore-journal'))return {RESTORE_JOURNAL_KEY:'conselho-elemental-restore-journal-v1',reviewPendingRestore:()=>new Promise((resolve,reject)=>reviews.push({resolve,reject})),assertPendingRestoreReview(){if(stale)throw Error('Recuperação mudou.');},copyRecoveryBaseline:value=>structuredClone(value),createRecoverySafetyCopy:(_,review,side)=>new Promise((resolve,reject)=>recoveryCopies.push({resolve,reject,review,side}))};
   if(id.endsWith('/workspace-preview'))return {prepareWorkspacePreview:file=>new Promise((resolve,reject)=>requests.push({file,resolve,reject})),createWorkspaceSafetyCopy:()=>new Promise((resolve,reject)=>copies.push({resolve,reject})),assertWorkspaceBaseline(){if(stale)throw Error('Progresso mudou.');}};
@@ -40,10 +39,9 @@ function fixture(pending=false,released=false){
  emit(key){for(const fn of listeners)fn({key});render();},markStale(){stale=true;},unmount(){cleanup();}};
 }
 
-test('workspace presents profile changes, exact recorded XP and disabled application',async()=>{
+test('workspace presents the changes and exact recorded XP',async()=>{
  const f=fixture();f.select();await flush();assert.equal(f.requests.length,1);f.requests[0].resolve(result);await flush();f.render();
- for(const part of ['Mudanças na cópia','1 agora → 2 na cópia','5 → 2','outro endereço','não está liberada'])assert.ok(f.content().includes(part),part);
- assert.equal(f.nodes().find(n=>n.type==='button'&&text(n.props.children)==='Restauração ainda indisponível').props.disabled,true);
+ for(const part of ['Mudanças na cópia','1 agora → 2 na cópia','5 → 2','outro endereço'])assert.ok(f.content().includes(part),part);
  assert.equal(f.nodes().find(n=>n.type==='a').props.href,'/grimorio#grimoire-backup');f.unmount();assert.equal(f.listeners.size,0);
 });
 
@@ -87,7 +85,6 @@ test('pending recovery explains rollback, committed destination and conflicts wi
   f.reviews[0].resolve({phase:outcome==='keep-target'?'committed':'prepared',outcome,before:outcome==='rollback'?null:{...result.summary,habits:3},target:result.summary,baseline:{journal:'private journal',pair:{core:'private core',fitness:'private fitness'}}});
   await flush();f.render();assert.match(f.content(),/Nenhuma recuperação foi executada/);
   assert.match(f.content(),outcome==='rollback'?/Não havia progresso salvo/:outcome==='keep-target'?/permanece isolada/:/alterações fora desta operação/);
-  assert.equal(f.nodes().find(n=>n.type==='button'&&text(n.props.children)===(outcome==='keep-target'?'Abertura da cópia ainda indisponível':'Recuperação ainda indisponível')).props.disabled,true);
   assert.doesNotMatch(f.content(),/private journal|private core|private fitness/);assert.ok(!f.nodes().some(n=>n.type==='a'));assert.deepEqual([...f.memory],before);f.unmount();
  }
 });
@@ -118,7 +115,6 @@ test('recovery downloads distinguish previous and target versions without cleari
  for(const [side,label] of [['before','Baixar versão anterior'],['target','Baixar versão de destino']]){
   f.click(label);assert.equal(f.nodes().find(n=>n.type==='button'&&text(n.props.children)===label).props.disabled,true);const request=f.recoveryCopies.at(-1);assert.equal(request.side,side);request.resolve('archive');await flush();f.render();
   assert.match(f.downloads.at(-1),side==='before'?/recuperacao-anterior-/:/recuperacao-destino-/);assert.match(f.content(),/Download da versão/);
-  assert.ok(f.nodes().find(n=>n.type==='button'&&text(n.props.children)==='Recuperação ainda indisponível').props.disabled);
  }
  assert.deepEqual([...f.memory],before);f.timers.forEach(fn=>fn());assert.equal(f.urls.filter(v=>v==='revoked').length,2);f.unmount();
  const empty=await reviewedFixture(true);assert.ok(!empty.nodes().some(n=>n.type==='button'&&text(n.props.children)==='Baixar versão anterior'));assert.ok(empty.nodes().some(n=>n.type==='button'&&text(n.props.children)==='Baixar versão de destino'));empty.unmount();

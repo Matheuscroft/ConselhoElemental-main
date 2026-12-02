@@ -51,8 +51,6 @@ const receipt={userId:uid,operationId:'synthetic-operation',revision:'synthetic-
   if(id.endsWith('/account-resume-entry'))return {ACCOUNT_TAB_ACCESS_KEY:'conselho-elemental-tab-access-v1'};
   if(id.endsWith('/stored-progress'))return {StoredProgressAuditError:class StoredProgressAuditError extends Error{constructor(audit){super('synthetic progress audit');this.audit=audit;}}};
   if(id.endsWith('/account-data-inventory'))return {inspectAccountDataInventory:(...args)=>new Promise((resolve,reject)=>requests.push({name:'inspectAccountDataInventory',args,resolve,reject}))};
-  if(id.endsWith('/account-release'))return {ACCOUNT_TRANSFER_WRITES_RELEASED:released};
-  if(id.endsWith('/account-access-release'))return {ACCOUNT_ACCESS_RELEASED:accessReleased};
   if(id.endsWith('/account-transport'))return {createSupabaseAccountTransport:(_,guard)=>({guard,verifyIdentity:async()=>({userId:uid}),readProgress:async()=>{if(remoteNow==='fail')throw Error('synthetic read failure');if(remoteNow==='snapshot')return {complete:true,userId:uid,kind:'snapshot',revision:'22222222-2222-4222-8222-222222222222',archive:'online archive',coverage:{}};return {complete:true,userId:uid,kind:'empty',revision:'empty',archive:null,coverage:{}};}})};
   if(id.endsWith('/account-transfer'))return Object.fromEntries(['beginAccountTransfer','reviewAccountTransfer','finishAccountTransferLocally','pauseAccountTransferLocally'].map(name=>[name,(...args)=>new Promise((resolve,reject)=>requests.push({name,args,resolve,reject}))]));
   if(id.endsWith('/new-account-progress'))return {startNewAccountProgress:(...args)=>new Promise((resolve,reject)=>requests.push({name:'startNewAccountProgress',args,resolve,reject}))};
@@ -149,9 +147,6 @@ test('the Google button sits under the e-mail form and goes straight to the prov
  g.sessions.at(-1).resolve({data:{url:null},error:{code:'provider_disabled',status:400,message:'Unsupported provider: secret'}});await flush();g.render();
  assert.match(g.content(),/ainda não está disponível/);assert.doesNotMatch(g.content(),/Código para suporte|provider_disabled/);assert.doesNotMatch(g.content(),/secret/);assert.deepEqual(g.navigations,[]);g.unmount();
 });
-test('closed release keeps social buttons inert and builds no client',async()=>{
- const f=fixture({released:false,accessReleased:false});await flush();f.render();f.click('Continuar com Google');await flush();assert.equal(f.constructions,0);assert.equal(f.sessions.length,0);f.unmount();
-});
 test('provider failure return shows a safe message with a discreet code and builds no client',async()=>{
  globalThis.sessionStorage={getItem:()=>String(Date.now()-1000),setItem(){},removeItem(){}};
  try{returnModule.captureAccountReturn('https://fixture.test/?progresso=conta&error=access_denied&error_code=access_denied&error_description=secret',()=>{});}finally{delete globalThis.sessionStorage;}
@@ -234,13 +229,6 @@ test('blocked local data shows only the repair step after sign-in and opens noth
  const fields=f.nodes().filter(n=>n.type==='input'&&['email','password'].includes(n.props.type));assert.equal(fields.length,2);assert.ok(fields.every(n=>n.props.disabled===false));
  f.fill('email','synthetic@example.invalid');f.fill('password','synthetic password');await signed(f);await flush();f.render();
  assert.match(f.content(),/Reconectar este aparelho/);assert.match(f.content(),/Nada do seu progresso é apagado/);assert.equal(f.requests.length,0);assert.equal(f.handoffs.length,0);f.unmount();
-});
-
-test('closed writes (access-only release) sign in and only look: no write, no handoff, no change here',async()=>{
- const f=fixture({released:false,accessReleased:true,handoff:true,snapshotData:localData});await flush();f.render();const before=[...f.memory.entries()];
- await loginAs(f);await flush();f.render();assert.equal(f.requests.length,0);assert.equal(f.handoffs.length,0);assert.deepEqual([...f.memory.entries()],before);assert.deepEqual(f.navigations,[]);
- assert.ok(f.nodes().some(n=>n.type==='a'&&n.props.href==='/?progresso=restaurar'));f.unmount();
- const closed=fixture({released:false,accessReleased:false});await flush();closed.render();assert.equal(closed.constructions,0);assert.equal(closed.requests.length,0);closed.unmount();
 });
 
 test('confirmation-link returns are only a notice: no Auth, no write',async()=>{

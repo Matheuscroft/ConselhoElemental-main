@@ -1,5 +1,4 @@
 import { ACCOUNT_RESOLUTION_KEY } from './account-resolution-key';
-import { ACCOUNT_TRANSFER_WRITES_RELEASED } from './account-release';
 import { ACCOUNT_BINDING_KEY, inspectAccountBinding, sealAccountBinding } from './account-binding';
 import { ACCOUNT_INTENT_KEY, accountBaselineDigest, accountDigest, inspectAccountIntent, sealAccountIntent } from './account-intent';
 import { createAccountTransport, isAccountRevisionConflict, isTransientAccountError, type AccountRpcClient } from './account-transport';
@@ -77,7 +76,6 @@ const blocked = (message: string): never => { throw new SyncBlocked(message); };
  * stop the sync (`blocked`) and send the person to the review screen.
  */
 export function createLiveAccountSync(options: Options) {
-  if (!ACCOUNT_TRANSFER_WRITES_RELEASED) throw new Error('A sincronização ainda não foi liberada.');
   const { origin, storage, isExclusive } = options;
   let session: LiveAccountSession | null = options.session ? { ...options.session } : null;
   if ((session && session.allProfilesConfirmed !== true) || !isExclusive()) throw new Error('Confirme a sessão exclusiva e o envio do progresso deste aparelho.');

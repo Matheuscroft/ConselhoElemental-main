@@ -1,4 +1,3 @@
-import { ACCOUNT_TRANSFER_WRITES_RELEASED } from './account-release';
 import { ACCOUNT_BINDING_KEY, inspectAccountBinding } from './account-binding';
 import { ACCOUNT_INTENT_KEY } from './account-intent';
 import { ACCOUNT_RESOLUTION_KEY } from './account-resolution-key';
@@ -9,7 +8,7 @@ import type { createAccountTransport } from './account-transport';
 type Context = Parameters<typeof beginAccountTransfer>[0];
 type Transport = ReturnType<typeof createAccountTransport>;
 function permitted(context: Context, confirmed: boolean) {
-  if (!ACCOUNT_TRANSFER_WRITES_RELEASED || confirmed !== true || !context.isCurrent() || !context.otherTabsClosed) {
+  if (confirmed !== true || !context.isCurrent() || !context.otherTabsClosed) {
     throw new Error('Confirme a conexão da sua jornada e feche outras abas do app.');
   }
 }

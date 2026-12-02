@@ -6,11 +6,11 @@ import {webcrypto,randomUUID} from 'node:crypto';
 import {createAccountDatabase,userQuery} from './load-account-db.mjs';
 import {fixture} from './load-progress.mjs';
 
-const outputs=await Promise.all([true,false].map(released=>build({stdin:{contents:`export * from './src/lib/backup/new-account-progress';export * from './src/lib/backup/account-transport';export * from './src/lib/backup/account-transfer';export * from './src/lib/backup/restore-journal';export * from './src/lib/backup/progress-startup';export * from './src/lib/backup/progress-mode';export * from './src/lib/backup/account-live-sync';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,metafile:true,alias:{'@':process.cwd()+'/src'},logLevel:'silent',plugins:[{name:'isolated-release',setup(b){b.onLoad({filter:/account-release\.ts$/},()=>({contents:'export const ACCOUNT_TRANSFER_WRITES_RELEASED='+released+';',loader:'ts'}));}}]})));
-function realm(released=true){const mod={exports:{}};new Function('require','module','exports','crypto',outputs[released?0:1].outputFiles[0].text)(createRequire(import.meta.url),mod,mod.exports,webcrypto);return mod.exports;}
+const outputs=await Promise.all([build({stdin:{contents:`export * from './src/lib/backup/new-account-progress';export * from './src/lib/backup/account-transport';export * from './src/lib/backup/account-transfer';export * from './src/lib/backup/restore-journal';export * from './src/lib/backup/progress-startup';export * from './src/lib/backup/progress-mode';export * from './src/lib/backup/account-live-sync';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,metafile:true,alias:{'@':process.cwd()+'/src'},logLevel:'silent'})]);
+function realm(){const mod={exports:{}};new Function('require','module','exports','crypto',outputs[0].outputFiles[0].text)(createRequire(import.meta.url),mod,mod.exports,webcrypto);return mod.exports;}
 let db;before(async()=>{db=await createAccountDatabase();});after(async()=>{await db?.close();});
-async function setup(released=true){
- const api=realm(released),origin='https://fixture.test',userId=randomUUID(),memory=new Map(),writes=[],calls=[];let active=true,writeHook=()=>{},rpcHook=async()=>{};
+async function setup(){
+ const api=realm(),origin='https://fixture.test',userId=randomUUID(),memory=new Map(),writes=[],calls=[];let active=true,writeHook=()=>{},rpcHook=async()=>{};
  await db.query('insert into auth.users(id) values($1)',[userId]);
  const storage={getItem:k=>memory.get(k)??null,setItem(k,v){writeHook('before',k);memory.set(k,v);writes.push(k);writeHook('after',k);},removeItem(k){writeHook('before',k);memory.delete(k);writes.push(k);writeHook('after',k);}};
  const client={auth:{getUser:async()=>({data:{user:{id:userId}},error:null})},rpc:async(name,args)=>{
@@ -49,8 +49,8 @@ test('new journey uses real journal, SQL CAS, durable intent and readback, keeps
 });
 
 test('closed release, missing consent, unavailable lease and any existing local progress cannot create a journey',async()=>{
- for(const variation of ['release','consent','tabs','lock','core','binding','intent','restore']){
-  const f=await setup(variation!=='release');
+ for(const variation of ['consent','tabs','lock','core','binding','intent','restore']){
+  const f=await setup();
   if(variation==='consent')f.input.startConfirmed=false;
   if(variation==='tabs')f.input.otherTabsClosed=false;
   if(variation==='lock')f.input.locks={request:async(_,options,fn)=>fn(null)};

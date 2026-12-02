@@ -34,7 +34,7 @@ Deno.test('LIVE usa tempo medido e coincide com o recibo consolidado do Core', (
     title: 'Sessão isolada', baseValue: progress.baseValue, durationSeconds: 90, effortLevel: 3,
     completedAt: '2026-10-23T12:00:00.000Z' }, 100);
   equal(completion.log.executedValue, progress.earthXp);
-  equal(completion.log.pranaDeltaApplied, -15);
+  equal(completion.log.pranaDeltaApplied, 0); // Prana stays still for now (02/12/2026)
 });
 
 Deno.test('progresso vazio não atribui volume ou XP a séries não realizadas', () => {

@@ -6,8 +6,8 @@ import {createRequire} from 'node:module';
 import {webcrypto,randomUUID} from 'node:crypto';
 import {createAccountDatabase,userQuery} from './load-account-db.mjs';
 import {fixture} from './load-progress.mjs';
-const bundled=await build({stdin:{contents:`export * from './src/lib/backup/account-live-sync';export * from './src/lib/backup/account-binding';export * from './src/lib/backup/account-intent';export * from './src/lib/backup/account-transport';export * from './src/lib/backup/account-transfer';export * from './src/lib/backup/workspace-preview';export * from './src/lib/backup/progress-startup';export * from './src/lib/backup/progress-mode';export * from './src/lib/backup/account-sync-base';export * from './src/lib/backup/unite-account-progress';export * from './src/lib/backup/account-switch';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,metafile:true,logLevel:'silent',plugins:[{name:'release',setup(b){b.onResolve({filter:/account-release$/},()=>({path:'test-release',external:true}));}}]});
-function realm(released=true){const mod={exports:{}};new Function('require','module','exports','crypto',bundled.outputFiles[0].text)(name=>name==='test-release'?{ACCOUNT_TRANSFER_WRITES_RELEASED:released}:createRequire(import.meta.url)(name),mod,mod.exports,webcrypto);return mod.exports;}
+const bundled=await build({stdin:{contents:`export * from './src/lib/backup/account-live-sync';export * from './src/lib/backup/account-binding';export * from './src/lib/backup/account-intent';export * from './src/lib/backup/account-transport';export * from './src/lib/backup/account-transfer';export * from './src/lib/backup/workspace-preview';export * from './src/lib/backup/progress-startup';export * from './src/lib/backup/progress-mode';export * from './src/lib/backup/account-sync-base';export * from './src/lib/backup/unite-account-progress';export * from './src/lib/backup/account-switch';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,metafile:true,logLevel:'silent'});
+function realm(){const mod={exports:{}};new Function('require','module','exports','crypto',bundled.outputFiles[0].text)(createRequire(import.meta.url),mod,mod.exports,webcrypto);return mod.exports;}
 let db;before(async()=>{db=await createAccountDatabase();});after(async()=>{await db?.close();});
 async function setup(){
  const api=realm(),local=fixture(),origin='http://fixture.test',uid=randomUUID();await db.query('insert into auth.users(id) values($1)',[uid]);local.core.getState().addDraft('Arquivo original','');grantXp(local.core, 7, 'ar');
@@ -26,7 +26,7 @@ const domain=f=>[f.storage.getItem(f.local.STORE_KEYS.core),f.storage.getItem(f.
 const commits=f=>f.calls.filter(c=>c.name==='progress_account_commit').length;
 
 test('closed release and absent lease/consent refuse construction; a no-change check does not commit',async()=>{
- const f=await setup();assert.throws(()=>realm(false).createLiveAccountSync(f.options),/não foi liberada/);f.exclusive(false);assert.throws(f.live,/exclusiva/);f.exclusive(true);assert.throws(()=>f.api.createLiveAccountSync({...f.options,session:{...f.options.session,allProfilesConfirmed:false}}),/Confirme/);
+ const f=await setup();f.exclusive(false);assert.throws(f.live,/exclusiva/);f.exclusive(true);assert.throws(()=>f.api.createLiveAccountSync({...f.options,session:{...f.options.session,allProfilesConfirmed:false}}),/Confirme/);
  const live=f.live();await live.flush();assert.equal(live.getSnapshot().status,'saved');assert.equal(commits(f),0);assert.deepEqual(f.writes.filter(k=>k!==f.api.ACCOUNT_SYNC_BASE_KEY),[]);live.stop();live.stop();assert.equal(f.disposed,1);
 });
 

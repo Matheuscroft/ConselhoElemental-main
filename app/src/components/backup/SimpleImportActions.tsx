@@ -6,7 +6,6 @@ import { ACCOUNT_RESOLUTION_KEY } from '@/lib/backup/account-resolution-key';
 import { RESTORE_JOURNAL_KEY } from '@/lib/backup/restore-journal';
 import { prepareLocalImport, type WorkspacePreview } from '@/lib/backup/restore-confirmation';
 import { runExclusiveRestore } from '@/lib/backup/exclusive-restore';
-import { RESTORE_WRITES_RELEASED } from '@/lib/backup/restore-release';
 import { restoreFailureMessage } from '@/lib/backup/restore-errors';
 
 interface Props {
@@ -33,7 +32,7 @@ export function SimpleImportActions({ preview, onBusyChange, onComplete }: Props
   }, [preview]);
 
   async function execute() {
-    if (!RESTORE_WRITES_RELEASED || working.current || needsReload || preview.audit.issues.length || preview.audit.truncated) return;
+    if (working.current || needsReload || preview.audit.issues.length || preview.audit.truncated) return;
     const token = ++generation.current;
     const current = () => alive.current && generation.current === token;
     working.current = true; setBusy(true); onBusyChange(true); setError('');
@@ -64,10 +63,9 @@ export function SimpleImportActions({ preview, onBusyChange, onComplete }: Props
     <p id="simple-import-consent">Feche outras abas deste app antes de continuar. Ao tocar em importar, você confirma substituir os dados deste aparelho pela cópia escolhida e usá-la aqui. O XP vem do arquivo, sem ser somado novamente. A conta online será configurada depois.</p>
     <p>Não é preciso escolher outro arquivo nem marcar caixas. O estado anterior fica protegido durante a operação para permitir recuperação se houver falha.</p>
     {invalid && <p role="alert" className="restore-workspace-error">O arquivo precisa de revisão. Confira os avisos acima; nenhum dado foi substituído.</p>}
-    {!RESTORE_WRITES_RELEASED && <p role="alert">A importação não está disponível nesta versão.</p>}
     {error && <p role="alert" className="restore-workspace-error">{error}</p>}
     {busy && <p role="status" aria-live="polite">Importando e conferindo seu progresso. Aguarde a abertura do Santuário.</p>}
     {needsReload ? <button type="button" disabled={busy} onClick={() => window.location.reload()}>Retomar importação</button>
-      : <button type="button" aria-describedby="simple-import-consent" disabled={!RESTORE_WRITES_RELEASED || busy || invalid} onClick={() => void execute()}>{busy ? 'Importando…' : 'Importar e usar neste aparelho'}</button>}
+      : <button type="button" aria-describedby="simple-import-consent" disabled={busy || invalid} onClick={() => void execute()}>{busy ? 'Importando…' : 'Importar e usar neste aparelho'}</button>}
   </section>;
 }

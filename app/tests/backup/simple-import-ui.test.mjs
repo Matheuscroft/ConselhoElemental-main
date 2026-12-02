@@ -13,7 +13,6 @@ function fixture({released=true,invalid=false}={}){
   if(id==='react')return react;
   if(id.endsWith('/restore-errors'))return {restoreFailureMessage:e=>e?.message??'import failed'};
   if(id.endsWith('/progress-backup'))return {STORE_KEYS:{core:'core',fitness:'fitness'}};
-  if(id.endsWith('/restore-release'))return {RESTORE_WRITES_RELEASED:released};
   if(id.endsWith('/restore-journal'))return {RESTORE_JOURNAL_KEY:'journal'};
   if(id.endsWith('/progress-mode'))return {LOCAL_PROGRESS_MODE_KEY:'mode'};
   if(id.endsWith('/account-intent'))return {ACCOUNT_INTENT_KEY:'intent'};
@@ -28,8 +27,8 @@ function fixture({released=true,invalid=false}={}){
 test('one click imports for local use with internal preparation and no file picker or checkbox; duplicate taps are ignored',async()=>{
  const f=fixture();assert.equal(f.nodes().filter(n=>n.type==='input').length,0);assert.match(f.content(),/substituir os dados deste aparelho/);f.click();f.click();assert.equal(f.prepares.length,1);assert.deepEqual(f.busyChanges,[true]);f.prepares[0].resolve({journal:'checked journal',previousBackup:'internal safety'});await tick();f.render();assert.equal(f.operations.length,1);assert.deepEqual(f.operations[0].args[1],{mode:'import-local',journal:'checked journal',previousBackup:'internal safety',replacementConfirmed:true});assert.equal(f.operations[0].args[0].otherTabsClosed,true);f.operations[0].resolve('local-ready');await tick();f.render();assert.deepEqual(f.completed,['done']);assert.deepEqual(f.busyChanges,[true,false]);f.unmount();
 });
-test('release and invalid archive still block forced handlers without starting an import',()=>{
- for(const options of [{released:false},{invalid:true}]){const f=fixture(options);assert.equal(f.nodes().find(n=>n.type==='button').props.disabled,true);f.click();assert.equal(f.prepares.length,0);f.unmount();}
+test('an invalid archive still blocks forced handlers without starting an import',()=>{
+ for(const options of [{invalid:true}]){const f=fixture(options);assert.equal(f.nodes().find(n=>n.type==='button').props.disabled,true);f.click();assert.equal(f.prepares.length,0);f.unmount();}
 });
 test('context change or unmount invalidates late preparation; a partial failure asks for recovery and never opens the app',async()=>{
  for(const change of ['storage','unmount']){const f=fixture();f.click();change==='storage'?f.emit():f.unmount();f.prepares[0].resolve({journal:'late',previousBackup:null});await tick();assert.equal(f.operations.length,0);assert.deepEqual(f.completed,[]);if(change==='storage')f.unmount();}

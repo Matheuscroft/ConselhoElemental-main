@@ -20,7 +20,6 @@ function fixture({released=true,callback=true}={}){
   if(id.endsWith('/entry/EntryVisuals'))return {EntryArtwork:()=>null,EntryBrand:()=>null};
   if(id==='react')return react;if(id==='react/jsx-runtime')return {jsx,jsxs:jsx};if(id==='lucide-react')return {ArrowLeft:'icon',KeyRound:'icon'};
   if(id.endsWith('account-auth-messages'))return messagesModule.exports;
-  if(id.endsWith('account-access-release'))return {ACCOUNT_ACCESS_RELEASED:released};
   if(id.endsWith('account-recovery'))return {createPasswordRecovery(){constructions++;return controller;}};
   throw Error('Unexpected UI dependency '+id);
  },exports,{location:{origin:'https://app.example.invalid'},localStorage:{},setInterval(fn){const id=nextTimer++;timers.set(id,fn);return id;},clearInterval(id){timers.delete(id);}},{locks:{}});
@@ -29,10 +28,6 @@ function fixture({released=true,callback=true}={}){
  function text(n){if(n==null||typeof n==='boolean')return '';if(typeof n==='string'||typeof n==='number')return String(n);if(Array.isArray(n))return n.map(text).join('');return text(n.props?.children);}
  render();return {calls,render,get constructions(){return constructions;},get disposals(){return disposals;},get taken(){return taken;},content:()=>text(tree),click(label){const b=nodes().find(n=>n.type==='button'&&text(n)===label);assert.ok(b,label);b.props.onClick?.();render();},fill(type,value,index=0){nodes().filter(n=>n.type==='input'&&n.props.type===type)[index].props.onChange({target:{value}});render();},submit(){nodes().find(n=>n.type==='form').props.onSubmit({preventDefault(){}});render();},advance(ms){now+=ms;for(const fn of [...timers.values()])fn();render();},unmount(){for(const effect of effects)effect?.cleanup?.();Date.now=originalNow;}};
 }
-
-test('closed release rejects automatic callback validation and request before Auth construction or code consumption',async()=>{
- const f=fixture({released:false});await tick();f.fill('email','synthetic@example.invalid');f.submit();await tick();f.render();assert.equal(f.constructions,0);assert.equal(f.taken,0);assert.equal(f.calls.length,0);assert.match(f.content(),/em preparação/);f.unmount();
-});
 
 test('email callback validates automatically, then matching passwords and confirmation gate the update',async()=>{
  const f=fixture();await tick();f.render();assert.equal(f.calls.length,1);assert.equal(f.calls[0].name,'exchange');assert.equal(f.taken,1);

@@ -8,7 +8,6 @@ import { prepareWorkspacePreview, createWorkspaceSafetyCopy, assertWorkspaceBase
 import { LOCAL_PROGRESS_MODE_KEY } from '@/lib/backup/progress-mode';
 import { RestoreActions } from './RestoreActions';
 import { SimpleImportActions } from './SimpleImportActions';
-import { RESTORE_WRITES_RELEASED } from '@/lib/backup/restore-release';
 import { runExclusiveRestore } from '@/lib/backup/exclusive-restore';
 import { restoreFailureMessage } from '@/lib/backup/restore-errors';
 
@@ -114,7 +113,7 @@ export function RestoreWorkspace() {
     });
   }
   function finishPendingImport() {
-    if (!RESTORE_WRITES_RELEASED || working.current || recovery?.outcome === 'conflict') return;
+    if (working.current || recovery?.outcome === 'conflict') return;
     void run(async current => {
       const review = await reviewPendingRestore(window.localStorage, window.location.origin);
       if (!current()) return;
@@ -143,7 +142,7 @@ export function RestoreWorkspace() {
     </section>
     {pendingRestore && <section aria-labelledby="restore-workspace-recovery"><h2 id="restore-workspace-recovery">Conclua sua importação</h2>
       <p id="restore-resume-consent">A tentativa anterior está guardada neste aparelho. Feche outras abas do app. Ao concluir, você confirma importar a cópia já escolhida e usá-la aqui, sem criar uma conta online.</p>
-      <button type="button" aria-describedby="restore-resume-consent" disabled={!RESTORE_WRITES_RELEASED || busy || recovery?.outcome === 'conflict'} onClick={finishPendingImport}>{busy ? 'Concluindo…' : 'Concluir importação'}</button>
+      <button type="button" aria-describedby="restore-resume-consent" disabled={busy || recovery?.outcome === 'conflict'} onClick={finishPendingImport}>{busy ? 'Concluindo…' : 'Concluir importação'}</button>
       <details><summary>Ver versões e opções de recuperação</summary>
       <button type="button" disabled={busy} onClick={reviewRecovery}><ShieldCheck size={20} aria-hidden="true" />Conferir recuperação pendente</button>
       {recovery && <>
@@ -162,7 +161,6 @@ export function RestoreWorkspace() {
         <p id="restore-workspace-recovery-release">{recovery.outcome === 'keep-target'
           ? 'As cópias podem ser baixadas acima. A conferência e a recarga desta página mantêm a proteção; não conectam esse progresso à nuvem.'
           : 'Seu progresso continua protegido nesta página. A execução da recuperação depende da validação final de isolamento entre abas e recarga.'}</p>
-        {!RESTORE_WRITES_RELEASED && <button type="button" disabled aria-describedby="restore-workspace-recovery-release">{recovery.outcome === 'keep-target' ? 'Abertura da cópia ainda indisponível' : 'Recuperação ainda indisponível'}</button>}
       </>}
       </details>
     </section>}
@@ -185,10 +183,5 @@ export function RestoreWorkspace() {
       if (result === 'local-ready') window.location.assign('/santuario');
       else window.location.reload();
     }} /></details>}
-    {!RESTORE_WRITES_RELEASED && <section className="restore-workspace-confirmation" aria-labelledby="restore-workspace-confirmation"><h2 id="restore-workspace-confirmation">Antes de confirmar</h2>
-      <ol><li>Guarde e confira a cópia do progresso atual.</li><li>Revise as mudanças.</li><li>Feche as outras abas do app antes de uma futura substituição.</li></ol>
-      <p id="restore-workspace-release">A aplicação da restauração ainda não está liberada. A conferência desta página preserva seu progresso; a gravação depende da validação final de recuperação e recarga.</p>
-      <button type="button" disabled aria-describedby="restore-workspace-release">Restauração ainda indisponível</button>
-    </section>}
   </main>;
 }

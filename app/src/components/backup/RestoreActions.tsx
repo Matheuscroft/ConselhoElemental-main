@@ -5,7 +5,6 @@ import { STORE_KEYS } from '@/lib/backup/progress-backup';
 import { RESTORE_JOURNAL_KEY, type PendingRestoreReview } from '@/lib/backup/restore-journal';
 import { runExclusiveRestore } from '@/lib/backup/exclusive-restore';
 import { prepareConfirmedRestore, verifyPreviousSafetyCopy, type WorkspacePreview } from '@/lib/backup/restore-confirmation';
-import { RESTORE_WRITES_RELEASED } from '@/lib/backup/restore-release';
 
 interface Props {
   preview: WorkspacePreview | null;
@@ -50,7 +49,6 @@ export function RestoreActions({ preview, recovery, onComplete }: Props) {
   const recoveryReady = !!recovery && recovery.outcome !== 'conflict';
   const ready = tabsClosed && confirmed && (preview ? incomingReady && (!preview.baseline.snapshot || previousCopy !== null) : recoveryReady);
   const missingSteps: string[] = [];
-  if (!RESTORE_WRITES_RELEASED) missingSteps.push('A restauração ainda não está liberada nesta versão.');
   if (needsReload) missingSteps.push('Use “Revisar recuperação pendente” antes de tentar novamente.');
   if (preview && !incomingReady) missingSteps.push('Resolva os avisos em “A cópia precisa de revisão” antes de restaurar.');
   if (preview?.baseline.snapshot && previousCopy === null) missingSteps.push('Selecione a segurança deste aparelho em “Conferir cópia anterior salva”. Baixar o arquivo não faz essa conferência.');
@@ -58,7 +56,7 @@ export function RestoreActions({ preview, recovery, onComplete }: Props) {
   if (!tabsClosed) missingSteps.push('Feche as outras abas deste app e marque a primeira confirmação.');
   if (!confirmed) missingSteps.push(preview ? 'Marque a confirmação de substituição dos dados deste aparelho.' : 'Marque a confirmação de recuperação ou de uso local.');
   async function execute() {
-    if (!RESTORE_WRITES_RELEASED || working.current || !ready || needsReload) return;
+    if (working.current || !ready || needsReload) return;
     const selected = preview, reviewed = recovery, safety = previousCopy;
     const token = ++generation.current, current = () => generation.current === token;
     working.current = true; setBusy(true); setMessage('Confirmando o progresso. Aguarde a conclusão antes de fechar esta página.');
@@ -97,12 +95,11 @@ export function RestoreActions({ preview, recovery, onComplete }: Props) {
       ? 'Confirmo substituir os dados deste aparelho por esta cópia. O XP não será somado ao saldo atual.'
       : local ? 'Quero usar esta cópia apenas neste navegador, sem conectar ou enviar meu progresso à nuvem.' : 'Confirmo devolver as duas partes do progresso ao estado anterior à tentativa de restauração.'}</label>
     <p role="status" aria-live="polite">{message}</p>
-    {!RESTORE_WRITES_RELEASED && <p>A confirmação foi preparada, mas a gravação permanece bloqueada até o teste final de restauração e recarga no navegador.</p>}
     {!busy && <div id="restore-missing-steps" className="restore-workspace-help" aria-live="polite">
       <p>{missingSteps.length ? 'Para liberar este botão:' : 'Tudo conferido. Você já pode continuar.'}</p>
       {missingSteps.length > 0 && <ul>{missingSteps.map(step => <li key={step}>{step}</li>)}</ul>}
     </div>}
-    <button type="button" aria-describedby={busy ? undefined : 'restore-missing-steps'} disabled={!RESTORE_WRITES_RELEASED || !ready || busy || needsReload} onClick={() => void execute()}>{busy ? 'Aguarde…' : preview ? 'Restaurar esta cópia' : local ? 'Continuar somente local' : 'Recuperar progresso anterior'}</button>
+    <button type="button" aria-describedby={busy ? undefined : 'restore-missing-steps'} disabled={!ready || busy || needsReload} onClick={() => void execute()}>{busy ? 'Aguarde…' : preview ? 'Restaurar esta cópia' : local ? 'Continuar somente local' : 'Recuperar progresso anterior'}</button>
     {needsReload && <><p>Há uma operação para conferir. Preserve os dados deste navegador e revise a recuperação antes de tentar novamente.</p><button type="button" className="restore-workspace-secondary" onClick={() => window.location.reload()}>Revisar recuperação pendente</button></>}
   </section>;
 }

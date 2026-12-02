@@ -1,6 +1,5 @@
 import { version } from '../../../package.json';
 import { createInitialUser, createInitialOnboarding } from '../initial-character';
-import { ACCOUNT_TRANSFER_WRITES_RELEASED } from './account-release';
 import { ACCOUNT_BINDING_KEY } from './account-binding';
 import { ACCOUNT_INTENT_KEY } from './account-intent';
 import { ACCOUNT_RESOLUTION_KEY } from './account-resolution-key';
@@ -46,7 +45,7 @@ export async function startNewAccountProgress(input: {
   isCurrent: () => boolean; otherTabsClosed: boolean; startConfirmed: boolean; userId: string;
 }, transport: ReturnType<typeof createAccountTransport>) {
   const context = { ...input }, storage = context.storage();
-  if (!ACCOUNT_TRANSFER_WRITES_RELEASED || !context.startConfirmed || !context.otherTabsClosed || !context.isCurrent()) {
+  if (!context.startConfirmed || !context.otherTabsClosed || !context.isCurrent()) {
     throw new Error('Confirme o início da jornada e feche as outras abas antes de continuar.');
   }
   const baseline = readWorkspaceBaseline(storage, context.origin);
