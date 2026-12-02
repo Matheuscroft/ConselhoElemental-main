@@ -1,0 +1,187 @@
+/** The main store: its state and actions (`useAppStore` in `src/stores/appStore.ts`). */
+import type { ProfileReminders, ReminderMutation } from '@/lib/reminders/profile-reminders';
+import type { AchievementKind } from '@/lib/achievement-completion';
+import type { NativeActionCompletion } from '@/lib/core/native-action-completion';
+import type { Area, Task, Habit, CycleSequence, Commitment, SequenceMembership, Project, Quest, Draft, User, ElementScore, AreaScore, TimerState, ElementId, OnboardingState, HabitDailyTracking, Action, ExecutionLog, TaskItem, Mission } from '@/types';
+import { LevelingCalculatorService } from '@/services/leveling-calculator';
+import type { StoreApi } from 'zustand';
+
+export interface AppState {
+  executionLogs: ExecutionLog[];
+  completeNativeAction: (input: NativeActionCompletion) => ExecutionLog;
+  // ========== CONTAS ==========
+  // ========== USUÁRIO ==========
+  user: User;
+  updateUser: (updates: Partial<User>) => void;
+  mutateOccurrenceReminder: (userId: string, revision: number, mutation: ReminderMutation) => ProfileReminders;
+  getLevelProgress: () => ReturnType<typeof LevelingCalculatorService.calculateAvatar>;
+  getElementLevelProgress: (elementId: ElementId) => ReturnType<typeof LevelingCalculatorService.calculate>;
+  getMasteryProgress: () => { avatar: ReturnType<typeof LevelingCalculatorService.calculateAvatar>; terra: ReturnType<typeof LevelingCalculatorService.calculate>; fogo: ReturnType<typeof LevelingCalculatorService.calculate>; agua: ReturnType<typeof LevelingCalculatorService.calculate>; ar: ReturnType<typeof LevelingCalculatorService.calculate> };
+  addScore: (amount: number) => void;
+  recomputeUserProgress: () => void;
+  /** Rebuilds what is derived: `actions`, the copies inside goals (item 11d) and XP from the ledger (item 12). */
+  refreshDerived: () => void;
+  /** Closes the past days not yet closed, freezing what was due on each (Harmonia and milestones). */
+  closePastDays: (now?: Date) => number;
+  
+  // ========== ONBOARDING ==========
+  onboarding: OnboardingState;
+  setOnboardingStep: (step: number) => void;
+  setAvatar: (avatar: string) => void;
+  completeOnboarding: () => void;
+
+  // ========== AREAS CUSTOMIZADAS ==========
+  customAreas: Area[];
+  addCustomArea: (name: string, elementId: ElementId) => Area;
+  customSubareas: Record<string, Area[]>;
+  addCustomSubarea: (parentAreaId: string, name: string, elementId: ElementId, color: string) => Area;
+  removeCustomSubarea: (parentAreaId: string, subareaId: string) => void;
+  
+  // ========== TAREFAS (RITUAIS) ==========
+  actions: Action[];
+  tasks: Task[];
+  addTask: (task: Partial<Task>) => Task;
+  updateTask: (taskId: string, updates: Partial<Task>) => void;
+  deleteTask: (taskId: string) => void;
+  completeTask: (taskId: string, actualTimeMinutes?: number) => number;
+  uncompleteTask: (taskId: string) => void;
+  toggleTaskExpansion: (taskId: string) => void;
+  moveTaskUp: (taskId: string) => void;
+  moveTaskDown: (taskId: string) => void;
+  reorderTasks: (orderedTaskIds: string[]) => void;
+  duplicateTask: (taskId: string) => Task;
+  createHabitFromTask: (taskId: string, effectiveStartDate?: Date) => Habit;
+  
+  // ========== ITENS DE TAREFA (FILHOS) ==========
+  /** @deprecated View legado; novas subtarefas devem usar addAction com parentId e semanticType. */
+  /** @deprecated Adapter para componentes antigos; use addAction passando parentId e semanticType. */
+  addTaskItem: (taskId: string, item: Partial<TaskItem>, parentItemId?: string | null) => void;
+  updateTaskItem: (taskId: string, itemId: string, updates: Partial<TaskItem>) => void;
+  deleteTaskItem: (taskId: string, itemId: string) => void;
+  completeTaskItem: (taskId: string, itemId: string) => void;
+  uncompleteTaskItem: (taskId: string, itemId: string) => void;
+  toggleTaskItemExpansion: (taskId: string, itemId: string) => void;
+  moveTaskItemUp: (taskId: string, itemId: string) => void;
+  moveTaskItemDown: (taskId: string, itemId: string) => void;
+  calculateTaskAggregation: (taskId: string) => void;
+  
+  // ========== HÁBITOS (CICLOS) ==========
+  habits: Habit[];
+  addHabit: (habit: Partial<Habit>) => Habit;
+  updateHabit: (habitId: string, updates: Partial<Habit>) => void;
+  configureHabitDailyTracking: (habitId: string, config: HabitDailyTracking) => void;
+  recordHabitQuantity: (habitId: string, date: Date) => string;
+  removeHabitQuantity: (habitId: string, entryId: string) => void;
+  deleteHabit: (habitId: string) => void;
+  completeHabit: (
+    habitId: string,
+    timeSpentMinutes: number,
+    completionDate?: Date,
+    metadata?: { startedAtCycleSeconds?: number; endedAtCycleSeconds?: number }
+  ) => number;
+  uncompleteHabit: (habitId: string, completionDate: Date) => void;
+  undoNativeHabitCompletion: (habitId: string, logId: string) => void;
+  duplicateHabit: (habitId: string) => Habit;
+  moveHabitUp: (habitId: string) => void;
+  moveHabitDown: (habitId: string) => void;
+  reorderHabits: (orderedHabitIds: string[]) => void;
+  addHabitChild: (parentHabitId: string, habit: Partial<Habit>) => void;
+  updateHabitChild: (habitId: string, updates: Partial<Habit>) => void;
+  deleteHabitChild: (habitId: string) => void;
+  completeHabitChild: (
+    habitId: string,
+    timeSpentMinutes: number,
+    completionDate?: Date,
+    metadata?: { startedAtCycleSeconds?: number; endedAtCycleSeconds?: number }
+  ) => number;
+  uncompleteHabitChild: (habitId: string, completionDate: Date) => void;
+  toggleHabitChildExpansion: (habitId: string) => void;
+  moveHabitChildUp: (habitId: string) => void;
+  moveHabitChildDown: (habitId: string) => void;
+  reorderHabitChildren: (parentHabitId: string, orderedChildHabitIds: string[]) => void;
+  promoteHabitChildLevel: (habitId: string) => void;
+  calculateHabitAggregation: (habitId: string) => void;
+  getHabitsForDate: (date: Date) => Habit[];
+
+  // ========== SEQUENCIAS DE CICLOS ==========
+  cycleSequences: CycleSequence[];
+  sequenceMemberships: SequenceMembership[];
+  commitments: Commitment[];
+  addCommitment: (input: { title: string; date: Date; recurrence?: Commitment['recurrence']; untilDate?: string; description?: string }) => Commitment;
+  updateCommitment: (commitmentId: string, updates: Partial<Omit<Commitment, 'id' | 'createdAt'>>) => void;
+  deleteCommitment: (commitmentId: string) => void;
+  createCycleSequence: (input: {
+    name: string;
+    memberRestriction?: 'ANY' | 'WORKOUT';
+    startDate?: Date;
+    recurrenceType?: CycleSequence['recurrenceType'];
+    recurrenceConfig?: CycleSequence['recurrenceConfig'];
+  }) => CycleSequence;
+  createRotationWithMembers: (input: { name: string; description?: string; sourceRefId: string; daysOfWeek: number[]; replaceMembers?: boolean }, members: Partial<Habit>[]) => CycleSequence;
+  updateCycleSequence: (sequenceId: string, updates: Partial<Omit<CycleSequence, 'id' | 'createdAt'>>) => void;
+  deleteCycleSequence: (sequenceId: string) => void;
+  reorderCycleSequences: (orderedSequenceIds: string[]) => void;
+  toggleCycleSequenceActive: (sequenceId: string) => void;
+  moveHabitInSequence: (sequenceId: string, habitId: string, direction: 'up' | 'down') => void;
+  reorderHabitsInSequence: (sequenceId: string, orderedHabitIds: string[]) => void;
+  resetCycleSequenceToStart: (sequenceId: string) => void;
+  skipCycleSequence: (sequenceId: string, date: Date) => void;
+  addHabitToSequence: (sequenceId: string, habitId: string) => void;
+  removeHabitFromSequence: (sequenceId: string, habitId: string) => void;
+  
+  // ========== PROJETOS (GRANDES OBRAS) ==========
+  projects: Project[];
+  addProject: (project: Partial<Project>) => Project;
+  setAchievementCompleted: (kind: AchievementKind, id: string, completed: boolean, signature: string) => { changed: boolean; amount: number };
+  updateProject: (projectId: string, updates: Partial<Project>) => void;
+  deleteProject: (projectId: string) => void;
+  addMissionToProject: (projectId: string, mission: Partial<Mission>) => void;
+  updateProjectProgress: (projectId: string) => void;
+  
+  // ========== MISSÕES ==========
+  addTaskToMission: (projectId: string, missionId: string, task: Partial<Task>) => void;
+  addHabitToMission: (projectId: string, missionId: string, habit: Partial<Habit>) => void;
+  
+  // ========== QUESTS (JORNADAS) ==========
+  quests: Quest[];
+  addQuest: (quest: Partial<Quest>) => Quest;
+  updateQuest: (questId: string, updates: Partial<Quest>) => void;
+  deleteQuest: (questId: string) => void;
+  addTaskToQuest: (questId: string, task: Partial<Task>) => void;
+  addHabitToQuest: (questId: string, habit: Partial<Habit>) => void;
+  updateQuestProgress: (questId: string) => void;
+  
+  // ========== RAScUNHOS (FORJA) ==========
+  drafts: Draft[];
+  addDraft: (title: string, notes?: string) => Draft;
+  updateDraft: (draftId: string, updates: Partial<Draft>) => void;
+  deleteDraft: (draftId: string) => void;
+  convertDraft: (draftId: string, type: 'ACTION' | 'HABIT' | 'QUEST' | 'PROJECT') => string | null;
+  
+  // ========== TIMER ==========
+  timer: TimerState;
+  startTimer: (entityId: string, entityType: 'TASK' | 'HABIT', activityDate?: Date) => void;
+  pauseTimer: () => void;
+  resumeTimer: () => void;
+  stopTimer: () => number; // retorna segundos decorridos
+  tickTimer: () => void;
+  
+  // ========== PONTUAÇÕES ==========
+  getElementScores: () => ElementScore[];
+  getAreaScores: () => AreaScore[];
+  getTotalScore: () => number;
+  
+  // ========== ESTATÍSTICAS ==========
+  getCompletedTasksToday: () => number;
+  getCompletedTasksThisWeek: () => number;
+  getCompletedHabitsToday: () => number;
+  getStreak: () => number;
+  updateStreak: () => void;
+  
+  // ========== CRIAÇÃO RÁPIDA ==========
+  quickCreate: (title: string, type: 'ACTION' | 'HABIT' | 'DRAFT') => string;
+}
+
+/** The `set` every slice receives: it rebuilds what is derived (`src/stores/appStore.ts`). */
+export type StoreSet = StoreApi<AppState>['setState'];
+export type StoreGet = StoreApi<AppState>['getState'];
