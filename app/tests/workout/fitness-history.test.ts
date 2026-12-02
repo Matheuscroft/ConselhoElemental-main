@@ -1,19 +1,19 @@
-import { mergeFitnessHistory, sessionActivity } from '../../src/lib/fitness/activity-history.ts';
+import { completedHistory, sessionActivity } from '../../src/lib/fitness/activity-history.ts';
 import { buildWeekBuckets } from '../../src/lib/fitness-kit/adapters.ts';
 import { sessionClockSeconds } from '../../src/lib/workout/session-clock.ts';
-import type { NativeWorkoutSession, WorkoutSession } from '../../src/types/workout.ts';
+import type { NativeWorkoutSession } from '../../src/types/workout.ts';
 const assert = (condition: unknown, message: string) => { if (!condition) throw Error(message); };
 const native = { id: 'new', nameSnapshot: 'Corrida', status: 'completed', startedAt: '2026-10-13T10:00:00', completedAt: '2026-10-13T10:30:00', durationSeconds: 1800, exerciseResults: [{ sets: [
   { completed: true, measureMode: 'duration', durationSeconds: 600, perceivedExertion: 6 },
   { completed: true, skipped: true, measureMode: 'duration', durationSeconds: 900, perceivedExertion: 8 },
   { completed: false, measureMode: 'duration', durationSeconds: 900 },
 ] }] } as NativeWorkoutSession;
-const legacy = { id: 'old', workoutNameSnapshot: 'Antigo', status: 'completed', startedAt: '2026-10-13T08:00:00', durationSeconds: 300, totalVolume: 10, exerciseResults: [] } as unknown as WorkoutSession;
-Deno.test('painéis incluem histórico antigo e novo sem duplicar nem usar planejamento', () => {
-  const history = mergeFitnessHistory([legacy], [native, native]);
-  assert(history.length === 2, 'duplicate ID');
+const cancelled = { ...native, id: 'cancelled', status: 'cancelled' } as NativeWorkoutSession;
+Deno.test('painéis usam só sessões concluídas, sem usar planejamento', () => {
+  const history = completedHistory([native, cancelled]);
+  assert(history.length === 1, 'cancelled session');
   const day = buildWeekBuckets(history, 1, new Date('2026-10-13T12:00:00')).find(day => day.key === '2026-10-13')!;
-  assert(day.minutes === 15 && day.sessionCount === 2, 'should add 5 legacy minutes and 10 completed native minutes');
+  assert(day.minutes === 10 && day.sessionCount === 1, 'should add the 10 completed minutes');
   assert(day.activityLoad === 60, 'only performed RPE contributes');
 });
 Deno.test('séries sem esforço não inventam carga; repetições têm tempo estimado', () => {

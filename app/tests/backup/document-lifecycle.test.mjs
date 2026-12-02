@@ -61,9 +61,7 @@ async function setup(){
   for(const key of ['xp_fire','xp_earth','xp_water','xp_air'])assert.equal(current.user[key],c.user[key],key);
   for(const key of ['tasks','habits','drafts','executionLogs'])assert.deepEqual(json(current[key]),c[key],key);
   assert.equal(current.accountDataById[second.id].drafts[0].title,'Ideia do segundo perfil');
-  assert.deepEqual(json(f.fitness.getState().nativeDataById),n.nativeDataById);
-  assert.deepEqual(json(f.fitness.getState().nativeHistory),n.nativeDataById[first.id].nativeHistory);
-  for(const [id,data] of Object.entries(n.accountDataById))for(const key of ['sessions','workouts','bodyMeasurements','ratings','strengthRecords','gamificationLedger','strengthProgressPoints','strengthStat'])assert.deepEqual(json(f.fitness.getState().accountDataById[id][key]),data[key],`${id}.${key}`);
+  for(const key of ['customExercises','templates','nativeHistory','nativeCheckins','activeNativeSession','bodyMeasurements','ratings'])assert.deepEqual(json(f.fitness.getState()[key]),n[key],key);
   assert.equal(memory.get('unrelated-preference'),'preserved');
  }
  return {m,producer,memory,manager,writes,readOnly,storage,context,operation,targetBackup:backup,before,destination,pair,normalDocument,assertHydrated,interruptAt(step){boundary=0;stopAt=step;},resume(){stopAt=0;}};

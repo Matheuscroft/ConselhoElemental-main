@@ -49,16 +49,14 @@ function rich() {
   s().updateProject(project.id, { quests: [s().quests.find(q => q.id === quest.id)] });
   // A Forja draft classified (Clareza do Ar).
   s().convertDraft(s().addDraft('Ideia').id, 'ACTION');
-  // A legacy workout session in the workout store.
-  const fit = f.fitness.getState(), profileId = s().currentAccountId;
-  f.fitness.setState({ accountDataById: { ...fit.accountDataById, [profileId]: { ...(fit.accountDataById[profileId] ?? {}), gamificationLedger: [{ id: 'w1', sessionId: 's1', appliedAt: '2026-11-01T10:00:00Z', xpAwarded: 12, earthPoints: 24 }] } } });
+  const profileId = s().currentAccountId;
   // A second profile with its own progress; the first one becomes a saved profile.
   s().createAccount('Segundo', false);
   const other = s().addHabit({ name: 'Ler', elementId: 'fogo', recurrenceType: 'DAILY', recurrenceConfig: {} });
   s().completeHabit(other.id, 5, day);
   s().switchAccount(profileId);
   const snapshot = plain(f.captureProgress('http://fixture.test'));
-  return { f, core: snapshot.stores.core.state, fitness: snapshot.stores.fitness.state, profileId };
+  return { f, core: snapshot.stores.core.state, profileId };
 }
 
 test('the codec is pure: no stores, storage or network', () => {
@@ -87,8 +85,8 @@ test('format 2 saves each thing once: no derived lists, no copies, no balances',
 });
 
 test('decoding gives back what the app holds: every list, every record, the derived values', () => {
-  const { core, fitness } = rich();
-  const decoded = decodeCore(plain(encodeCore(core)), fitness);
+  const { core } = rich();
+  const decoded = decodeCore(plain(encodeCore(core)));
   for (const key of ['tasks', 'habits', 'quests', 'projects', 'executionLogs', 'actions', 'drafts', 'accounts', 'cycleSequences', 'sequenceMemberships', 'commitments', 'customAreas', 'onboarding', 'customSubareas', 'linkedSubareasByAreaId']) {
     assert.equal(canonicalJson(plain(decoded[key])), canonicalJson(core[key]), key);
   }
@@ -99,8 +97,8 @@ test('decoding gives back what the app holds: every list, every record, the deri
 });
 
 test('the decoded state opens in the app exactly as the original', async () => {
-  const { core, fitness, f } = rich();
-  const decoded = decodeCore(plain(encodeCore(core)), fitness);
+  const { core, f } = rich();
+  const decoded = decodeCore(plain(encodeCore(core)));
   const reopened = fixture([...f.memory]);
   reopened.core.setState(decoded);
   await new Promise(resolve => setTimeout(resolve, 0));
@@ -111,23 +109,23 @@ test('the decoded state opens in the app exactly as the original', async () => {
 });
 
 test('the guard accepts a faithful state and refuses one the way back would change', () => {
-  const { core, fitness } = rich();
-  assert.ok(encodeCoreFaithfully(core, fitness));
+  const { core } = rich();
+  assert.ok(encodeCoreFaithfully(core));
   // Two ciclos sharing an id: their completions could not be told apart on the way back.
   const twin = plain(core);
   twin.habits.push({ ...twin.habits[0], name: 'Cópia com o mesmo id' });
-  assert.equal(encodeCoreFaithfully(twin, fitness), null);
+  assert.equal(encodeCoreFaithfully(twin), null);
 });
 
 test('a copy whose original is gone stays whole; an id with nothing behind it is dropped', () => {
-  const { core, fitness } = rich();
+  const { core } = rich();
   const orphan = { id: 'apagado', title: 'Encargo apagado', isCompleted: false, childItems: [] };
   const state = plain(core);
   state.quests[0].tasks.push(orphan);
   const encoded = encodeCore(state);
   assert.deepEqual(encoded.quests[0].tasks.at(-1), orphan);
   encoded.quests[0].habits.push('sumiu');
-  const decoded = decodeCore(encoded, fitness);
+  const decoded = decodeCore(encoded);
   assert.deepEqual(decoded.quests[0].tasks.at(-1), orphan);
   assert.equal(decoded.quests[0].habits.length, core.quests[0].habits.length);
 });

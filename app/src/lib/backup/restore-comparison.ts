@@ -53,7 +53,7 @@ function row(label: string, before: unknown = [], after: unknown = []): Comparis
     removed: [...a.keys()].filter(id => !b.has(id)).length,
     changed: [...b].filter(([id, item]) => a.has(id) && canonical(a.get(id)) !== canonical(item)).length };
 }
-interface Profile { name: string; registration?: Data; core?: Data; legacy?: Data; native?: Data }
+interface Profile { name: string; registration?: Data; core?: Data; workouts?: Data }
 function profiles(snapshot: ProgressSnapshot): Map<string, Profile> {
   const core = snapshot.stores.core.state, fitness = snapshot.stores.fitness.state;
   const result = new Map<string, Profile>();
@@ -71,14 +71,8 @@ function profiles(snapshot: ProgressSnapshot): Map<string, Profile> {
   }
   // The live root is newer than the cached active-account snapshot.
   ensure(snapshot.source.accountId ?? 'local').core = core;
-  for (const [id, data] of Object.entries(fitness.accountDataById as Data)) {
-    if (!record(data)) invalid();
-    ensure(id).legacy = data;
-  }
-  for (const [id, data] of Object.entries(fitness.nativeDataById as Data)) {
-    if (!record(data)) invalid();
-    ensure(id).native = data;
-  }
+  // Treinos belong to the account (no profiles there).
+  ensure(snapshot.source.accountId ?? 'local').workouts = fitness;
   for (const profile of result.values()) {
     if (profile.core && (!record(profile.core.user) || sections.some(([key]) => !Array.isArray(profile.core![key])))) invalid();
   }
@@ -93,20 +87,18 @@ function xp(data: Data | undefined, key: string): number | null {
 }
 function accountRows(a: Profile | undefined, b: Profile | undefined): ComparisonRow[] {
   const rows = sections.map(([key, label]) => row(label, a?.core?.[key] ?? [], b?.core?.[key] ?? []));
-  rows.push(row('Planos de treino legados', a?.legacy?.workouts ?? [], b?.legacy?.workouts ?? []));
-  rows.push(row('Histórico de treino legado', a?.legacy?.sessions ?? [], b?.legacy?.sessions ?? []));
-  rows.push(row('Planos de treino nativos', a?.native?.templates ?? [], b?.native?.templates ?? []));
-  rows.push(row('Histórico de treino nativo', a?.native?.nativeHistory ?? [], b?.native?.nativeHistory ?? []));
+  rows.push(row('Treinos salvos', a?.workouts?.templates ?? [], b?.workouts?.templates ?? []));
+  rows.push(row('Histórico de treinos', a?.workouts?.nativeHistory ?? [], b?.workouts?.nativeHistory ?? []));
   // All other fields (subareas, character, onboarding, catalogs, measurements,
   // active sessions, etc.) are compared too; nothing is silently called equal.
   const remainder = (p: Profile | undefined) => {
     if (!p) return [];
-    const c = { ...p.core }, l = { ...p.legacy }, n = { ...p.native };
+    const c = { ...p.core }, w = { ...p.workouts };
     for (const [key] of sections) delete c[key];
     // These are global bookkeeping, not this profile's content.
     for (const key of ['accounts', 'currentAccountId', 'accountDataById']) delete c[key];
-    delete l.workouts; delete l.sessions; delete n.templates; delete n.nativeHistory;
-    return [{ id: 'other', registration: p.registration, core: c, legacy: l, native: n }];
+    delete w.templates; delete w.nativeHistory;
+    return [{ id: 'other', registration: p.registration, core: c, workouts: w }];
   };
   rows.push(row('Demais dados do perfil', remainder(a), remainder(b)));
   return rows;

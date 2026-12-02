@@ -48,7 +48,9 @@ Ordem de execução:
 10. [ ] **Tabelas por registro** (segunda etapa, junto com o bloco B): uma linha por registro com payload cifrado, `updated_at`/`deleted_at`, envio e leitura por cursor (o rascunho `account_operations` já existe).
    - [x] **10a, arquivo compacto** — 01/12/2026: o que vai para a conta sai sem indentação (~40% menor); só a cópia exportada continua formatada para leitura.
    - Medido em 01/12/2026: principal 24 kB (formato 2) a 477 kB (formato 1); Treinos ~1 MB, que cai para dezenas de kB no próximo salvamento sem o catálogo (item 15). Com 3 contas e arquivos enxutos, as tabelas por registro ficam para quando houver motivo concreto (muitos usuários, arquivos grandes, painéis no servidor).
-   - [ ] **10b, formato 2 do Treinos**: sessões como eventos, sem derivados nem as chaves vazias de perfil (precisa de migração do validador).
+   - [—] **10b, formato 2 do Treinos**: absorvido pelo recomeço limpo (bloco D, etapa 3: um formato só para tudo).
+     - Medido em 02/12/2026, por chave: dos ~1,08 MB do Treinos em cada conta, ~1,07 MB são as duas cópias do catálogo (`exercisesCatalog` ~444 kB, `nativeCatalog` ~630 kB). Os dados reais (planos, histórico, avaliações, medidas) somam menos de 15 kB. Os três arquivos são anteriores ao item 15 (último salvamento em 01/12 antes das 18:40); a cópia do catálogo sai sozinha na próxima abertura do app.
+     - Com isso, o formato 2 do Treinos economizaria poucos kB por conta, com o custo de um codec e de uma migração no servidor.
 
 ### Itens novos de 30/11 (encaixados por Matheus)
 
@@ -95,3 +97,14 @@ Ordem de execução:
 19. [x] Testes portáveis no Windows — 01/12/2026: `fileURLToPath` em 34 arquivos, `.gitattributes` com LF para SQL, caminhos relativos com `/`, `verify:release`/`publish:main` chamam npm/npx pelo shell; a suíte inteira (1470) passa no Windows. Original: `fileURLToPath` no lugar de `URL.pathname` (118 falhas `C:\C:\`) e `.gitattributes` com `eol=lf` para SQL (hash das migrations).
 20. [ ] Dividir `appStore` (4.865 linhas) e `workoutStore` (2.273) por domínio; formatar o código escrito em linha única.
 21. [x] — 01/12/2026: saíram `puppeteer-test.js` e `test-subareas.js` (sem uso); `Mago_app.jpeg` foi para `docs/assets/`; o pacote se chama `conselho-elemental`. Original: Limpar a raiz de `app/` (`puppeteer-test.js`, `test-subareas.js`, `Mago_app.jpeg`), dar nome real ao pacote (`my-app`).
+
+## D. Recomeço limpo (Matheus, 02/12/2026)
+
+As contas são novas e com poucos dados: perder o progresso não importa, o que importa é um app limpo para quando for usado de vez e para os novos usuários. Em vez de carregar compatibilidade para sempre, apagar o progresso das contas (os logins ficam) e tirar todo o código que só existe para dados antigos. As etapas 1 a 4 vão ao ar juntas, num único lançamento, com uma única migração do servidor (`supabase/migrations/20261202120000_fresh_start_archive.sql`, aplicada só na etapa 4, com o SQL mostrado antes).
+
+1. [x] **Um sistema de treino só** — 02/12/2026 (commit local). Saiu o sistema antigo (planos `workouts`, sessões `sessions`, registro de pontos próprio, recordes de força, telas de prévia/execução/resumo antigas, diálogo antigo, cartões e linhas de série antigas, rotas `/treinos/ativo`, `/treinos/plano`, `/treinos/legado`). O XP não soma mais o registro de pontos antigo. O Treinos é salvo sem perfis, na versão 2: exercícios custom, treinos, histórico, check-ins, sessão ativa, medidas do corpo e avaliações; o catálogo e as modalidades vêm do código. Um Treinos salvo no formato anterior abre vazio. O Corpo, as avaliações, o Mapa, a Saúde e o volume leem só o sistema atual. Prana/Stamina provisórios (sem gasto por treino) até a etapa 5. Saíram os testes que validavam arquivos atuais contra validadores de versões antigas do servidor.
+2. [ ] **Sem perfis**: tirar do principal a estrutura por perfil (`accounts`, `currentAccountId`, `accountDataById`, `'local'`), as checagens "A conta mudou" e as telas de backup organizadas por perfil.
+3. [ ] **Um formato só**: um único formato salvo (sem números de versão convivendo), nomes canônicos (`tasks`/`habits` → nomes do modelo), Treinos sem valores derivados nem cópia do recibo da execução (`coreReceipt`); remover o formato 1 e o código de reparo, adoção e migração (`stored-progress-repair`, adoção de tabelas antigas, comparações com o formato antigo).
+4. [ ] **Recomeço**: o app descarta dados locais antigos ao abrir; apagar o progresso das 3 contas no servidor (logins ficam); aplicar a migração; publicar.
+5. [ ] **Prana provisório**: valor fixo (a definir por Matheus) até o cálculo completo; hoje há duas noções de Prana (`user.pranaLevel` gasto pelos treinos e a do painel, pela fórmula antiga do totalScore).
+

@@ -1,4 +1,5 @@
-import { sessionActivity, type FitnessSession } from '@/lib/fitness/activity-history';
+import { sessionActivity } from '@/lib/fitness/activity-history';
+import type { NativeWorkoutSession } from '@/types/workout';
 /**
  * Adapters de APRESENTAÇÃO do módulo Fitness.
  *
@@ -8,11 +9,10 @@ import { sessionActivity, type FitnessSession } from '@/lib/fitness/activity-his
  * sono, distância, GPS) simplesmente não aparecem nos view-models.
  */
 import { addDays, format, isSameDay, startOfWeek } from 'date-fns';
-import type { BodyMeasurement, WorkoutExerciseCategory, WorkoutSession } from '@/types/workout';
+import type { BodyMeasurement } from '@/types/workout';
 import {
   formatDayInitial,
   formatDayLabel,
-  formatLongClock,
   formatMetric,
   formatShortDayLabel,
   type FormattedMetric,
@@ -23,27 +23,7 @@ export interface MetricItem extends FormattedMetric {
   label: string;
 }
 
-const isCompleted = (session: FitnessSession): boolean => session.status === 'completed';
-
-/* -------------------------------------------------------------------------- */
-/* Resumo de uma sessão                                                        */
-/* -------------------------------------------------------------------------- */
-
-export const mapSessionToSummaryMetrics = (session: WorkoutSession): MetricItem[] => {
-  const metrics: MetricItem[] = [
-    { id: 'time', label: 'Tempo total', value: formatLongClock(session.durationSeconds) },
-  ];
-
-  if (session.totalVolume > 0) {
-    metrics.push({ id: 'volume', label: 'Volume total', ...formatMetric(session.totalVolume, 'índice') });
-  }
-  metrics.push({ id: 'earth', label: 'Terra conquistado', ...formatMetric(session.earthPoints) });
-  metrics.push({ id: 'strength', label: 'Força ganha', value: `+${Math.round(session.strengthGain)}` });
-  metrics.push({ id: 'stamina', label: 'Stamina consumida', ...formatMetric(session.staminaCost) });
-  metrics.push({ id: 'prana', label: 'Prana consumido', ...formatMetric(session.pranaCost) });
-
-  return metrics;
-};
+const isCompleted = (session: NativeWorkoutSession): boolean => session.status === 'completed';
 
 /* -------------------------------------------------------------------------- */
 /* Semana                                                                      */
@@ -57,7 +37,6 @@ export interface DayBucket {
   fullLabel: string;
   isToday: boolean;
   minutes: number;
-  volume: number;
   sessionCount: number;
   activityLoad: number;
   observedSessions: number;
@@ -65,10 +44,10 @@ export interface DayBucket {
   setVolumes: number[];
 }
 
-const sessionDate = (session: FitnessSession): Date => new Date(session.completedAt ?? session.startedAt);
+const sessionDate = (session: NativeWorkoutSession): Date => new Date(session.completedAt ?? session.startedAt);
 
 export const buildWeekBuckets = (
-  sessions: FitnessSession[],
+  sessions: NativeWorkoutSession[],
   weekStartsOn: 0 | 1,
   reference: Date = new Date()
 ): DayBucket[] => {
@@ -94,7 +73,6 @@ export const buildWeekBuckets = (
       minutes: activities.reduce((sum, activity) => sum + activity.seconds, 0) / 60,
       activityLoad: activities.reduce((sum, activity) => sum + activity.load, 0),
       observedSessions: activities.filter(activity => activity.observed).length,
-      volume: daySessions.reduce((sum, session) => sum + ('totalVolume' in session ? session.totalVolume : 0), 0),
       sessionCount: daySessions.length,
       setVolumes,
     };
@@ -102,40 +80,11 @@ export const buildWeekBuckets = (
 };
 
 /** Minutos de exercício concluídos hoje (soma de sessões concluídas). */
-export const getTodayExerciseMinutes = (sessions: FitnessSession[], reference: Date = new Date()): number =>
+export const getTodayExerciseMinutes = (sessions: NativeWorkoutSession[], reference: Date = new Date()): number =>
   sessions
     .filter(isCompleted)
     .filter((session) => isSameDay(sessionDate(session), reference))
     .reduce((sum, session) => sum + sessionActivity(session).seconds, 0) / 60;
-
-/* -------------------------------------------------------------------------- */
-/* Histórico                                                                   */
-/* -------------------------------------------------------------------------- */
-
-export interface HistoryItem {
-  id: string;
-  name: string;
-  dateLabel: string;
-  metricValue: string;
-  metricUnit?: string;
-  category: WorkoutExerciseCategory;
-}
-
-export const mapSessionsToHistoryItems = (
-  sessions: WorkoutSession[],
-  getCategory: (workoutId: string) => WorkoutExerciseCategory | undefined
-): HistoryItem[] =>
-  sessions.filter(isCompleted).map((session) => {
-    const metric = session.totalVolume > 0 ? formatMetric(session.totalVolume, 'índice') : formatMetric(session.durationSeconds / 60, 'min');
-    return {
-      id: session.id,
-      name: session.workoutNameSnapshot,
-      dateLabel: formatDayLabel(session.completedAt ?? session.startedAt),
-      metricValue: metric.value,
-      metricUnit: metric.unit,
-      category: getCategory(session.workoutId) ?? 'mixed',
-    };
-  });
 
 /* -------------------------------------------------------------------------- */
 /* Corpo                                                                       */

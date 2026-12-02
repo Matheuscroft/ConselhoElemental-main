@@ -12,7 +12,7 @@ import { useAppStore } from '@/stores/appStore';
 import { formatEarthXp } from '@/lib/workout/native-reward-preview';
 import { calculateEstimatedDuration } from '@/lib/workout/workout-duration';
 import { getWorkoutPresentation, getExercisePresentation } from '@/lib/workout/workout-focus';
-import { FitnessButton, FitnessCard, FitnessCategoryGrid, FitnessEmptyState, FitnessHeader, FitnessPageShell, FitnessListRow } from '@/components/fitness-kit';
+import { FitnessButton, FitnessCard, FitnessCategoryGrid, FitnessEmptyState, FitnessHeader, FitnessPageShell } from '@/components/fitness-kit';
 import { ModalidadeHeroi } from '@/components/fitness-kit/modalidade-heroi';
 import { elementoDaModalidade } from '@/components/fitness-kit/treinos-elementos';
 import type { ElementoId } from '@/lib/design/palette';
@@ -114,11 +114,6 @@ function TemplateCard({ template, catalog, element, index = 0 }: { template: Wor
 }
 
 export function FitnessRoot() {
-  const accountId = useWorkoutStore((state) => state.currentAccountId);
-  return <FitnessLibraryRoot key={accountId ?? 'local'} />;
-}
-
-function FitnessLibraryRoot() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const tab = ['history', 'body', 'health'].includes(params.get('tab') ?? '') ? params.get('tab')! : 'workouts';
@@ -132,29 +127,32 @@ function FitnessLibraryRoot() {
     return [...modalities, ...Array.from(additional).filter((id) => !known.has(id)).map((id) => ({ id, label: CATEGORY_LABELS[id], icon: CATEGORY_ICONS[id] }))];
   }, [catalog, templates]);
   const modality = availableModalities.find((item) => item.id === requested);
-  const legacyActive = useWorkoutStore.getState().getActiveSession();
   const createButtonRef = useRef<HTMLButtonElement>(null);
   const modalitiesHeadingRef = useRef<HTMLHeadingElement>(null);
   const catalogHeadingRef = useRef<HTMLHeadingElement>(null);
   const [createVisible, setCreateVisible] = useState(false);
   useEffect(() => {
     const node = createButtonRef.current;
-    if (!node || tab !== 'workouts') { setCreateVisible(false); return; }
+    // Without the button (no modality open) the floating one is not shown anyway; a new observer reports at once.
+    if (!node || tab !== 'workouts') return;
     const observer = new IntersectionObserver(([entry]) => setCreateVisible(entry.isIntersecting && entry.intersectionRatio >= 0.9), { threshold: [0, 0.9, 1], rootMargin: '0px 0px -80px 0px' });
     observer.observe(node);
     return () => observer.disconnect();
   }, [tab, modality?.id]);
-  const ensureCatalog = useWorkoutStore((state) => state.ensureNativeCatalog);
   const [createOpen, setCreateOpen] = useState(params.get('novo') === '1');
-  const [presetId, setPresetId] = useState<string>();
+  const [presetId, setPresetId] = useState<string | undefined>(() => params.get('novo') === '1' ? catalog.find((exercise) => exercise.id === params.get('exercise') || exercise.legacyId === params.get('exercise'))?.id : undefined);
   const [detail, setDetail] = useState<Exercise | null>(null);
-  useEffect(() => { ensureCatalog(); }, [ensureCatalog]);
-  useEffect(() => {
-    if (params.get('novo') !== '1') return;
-    setCreateOpen(true);
-    const preset = catalog.find((exercise) => exercise.id === params.get('exercise') || exercise.legacyId === params.get('exercise'));
-    if (preset) setPresetId(preset.id);
-  }, [params, catalog]);
+  // `?novo=1` (with an optional exercise) opens the creation once per link that asks for it.
+  const creationRequest = params.get('novo') === '1' ? params.toString() : null;
+  const [handledRequest, setHandledRequest] = useState(creationRequest);
+  if (creationRequest !== handledRequest) {
+    setHandledRequest(creationRequest);
+    if (creationRequest) {
+      setCreateOpen(true);
+      const preset = catalog.find((exercise) => exercise.id === params.get('exercise') || exercise.legacyId === params.get('exercise'));
+      if (preset) setPresetId(preset.id);
+    }
+  }
   const selectedCatalog = useMemo(() => catalog.filter((exercise) => exercise.modality === modality?.id), [catalog, modality]);
   const selectedTemplates = templates.filter((template) => template.modality === modality?.id);
   const updateParam = (key: string, value?: string) => { const next = new URLSearchParams(params); if (value) next.set(key, value); else next.delete(key); setParams(next); };
@@ -195,7 +193,6 @@ function FitnessLibraryRoot() {
         </TabsList>
         <TabsContent value="workouts" className="mt-6 space-y-8 pb-12">
             {active && <FitnessCard className="border border-fitness-primary/30 p-5"><div className="flex items-center gap-2 text-fitness-primary"><Play size={17} /><p className="font-medium">Sessão em andamento</p></div><p className="mt-2 break-words text-lg font-semibold">{active.nameSnapshot}</p><FitnessButton size="md" className="mt-4 w-full" onClick={() => navigate(`/fitness/ativo/${active.id}`)}>Retomar treino</FitnessButton></FitnessCard>}
-          {legacyActive && <FitnessListRow title={legacyActive.workoutNameSnapshot} subtitle="Sessão em andamento · continuar treino" icon={Play} onClick={() => navigate(`/treinos/ativo/${legacyActive.id}`)} />}
           {!modality && <>
             <PlanoSemana onExplorar={() => {
               modalitiesHeadingRef.current?.focus({ preventScroll: true });

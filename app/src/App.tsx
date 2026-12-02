@@ -4,7 +4,6 @@ import { ActiveTimerBar } from '@/components/elemental/ActiveTimerBar';
 import { FitnessRoot } from '@/pages/fitness/FitnessRoot';
 import { ActiveFitnessSession } from '@/pages/fitness/ActiveFitnessSession';
 import { WorkoutPreview } from '@/pages/fitness/WorkoutPreview';
-import { ActiveWorkout } from '@/pages/fitness/ActiveWorkout';
 import { WorkoutSummary } from '@/pages/fitness/WorkoutSummary';
 import { lazy, Suspense, useContext, useEffect, useSyncExternalStore } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
@@ -137,11 +136,9 @@ function App() {
             <Route path="/temporal/calendario" element={<TemporalCalendarPage />} />
             <Route path="/pilares" element={<Pilares />} />
             <Route path="/treinos" element={<FitnessRoot />} />
-            <Route path="/treinos/legado" element={<FitnessRoot />} />
             <Route path="/fitness" element={<FitnessRoot />} />
             <Route path="/fitness/ativo/:sessionId" element={<ActiveFitnessSession />} />
             <Route path="/treinos/painel" element={<Navigate to="/treinos?tab=health" replace />} />
-            <Route path="/treinos/plano/:workoutId" element={<WorkoutPreview />} />
             <Route path="/treinos/preview/:workoutId" element={<WorkoutPreview />} />
             <Route path="/treinos/historico" element={<Navigate to="/treinos?tab=history" replace />} />
             <Route path="/treinos/semana" element={<Navigate to="/treinos?tab=health&view=week" replace />} />
@@ -149,7 +146,6 @@ function App() {
             <Route path="/mapa" element={<Mapa />} />
             <Route path="/laboratorio" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando o Laboratório…</p>}><Laboratorio /></Suspense>} />
             <Route path="/treinos/corpo" element={<Navigate to="/treinos?tab=body" replace />} />
-            <Route path="/treinos/ativo/:sessionId" element={<ActiveWorkout />} />
             <Route path="/treinos/resumo/:sessionId" element={<WorkoutSummary />} />
             <Route path="/dominios" element={<Dominios />} />
             <Route path="/dominios/yoga" element={<Navigate to="/fitness?modalidade=yoga" replace />} />

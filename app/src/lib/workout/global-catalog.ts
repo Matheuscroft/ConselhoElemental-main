@@ -3,16 +3,11 @@
  * everyone reads the same 235 exercises from the code, and an account keeps only the exercises
  * the person created.
  *
- * Until now every profile carried its own copy of the catalog, twice (the legacy list and the
- * native one), and the native copy gave each exercise a random id per profile. Plans and
- * sessions point at those ids. Here each catalog exercise gets one stable id, the same on every
- * device and account, computed from its catalog id; `moveCatalogOutOfAccount` drops the copies
- * from a profile and points its plans and sessions at the stable ids. It is idempotent.
+ * Each catalog exercise has one stable id, the same on every device and account, computed from
+ * its catalog id: plans and sessions point at it.
  *
  * Pure: no stores, storage or network.
  */
-type Data = Record<string, unknown>;
-const record = (value: unknown): value is Data => !!value && typeof value === 'object' && !Array.isArray(value);
 
 /** 128-bit string hash (cyrb128): deterministic, fast, and plenty for a few hundred ids. */
 function hash128(text: string): [number, number, number, number] {
@@ -39,44 +34,4 @@ export function stableExerciseId(catalogId: string): `${string}-${string}-${stri
   hex[16] = '89ab'[parseInt(hex[16], 16) & 3];
   const s = hex.join('');
   return `${s.slice(0, 8)}-${s.slice(8, 12)}-${s.slice(12, 16)}-${s.slice(16, 20)}-${s.slice(20)}`;
-}
-
-/** Points every exercise reference of a plan or session at its new id. */
-function remapExercises(items: unknown, key: 'exercises' | 'exerciseResults', ids: ReadonlyMap<string, string>): { value: unknown; changed: boolean } {
-  if (!record(items) || !Array.isArray(items[key])) return { value: items, changed: false };
-  let changed = false;
-  const list = (items[key] as unknown[]).map(item => {
-    if (!record(item) || typeof item.exerciseId !== 'string' || !ids.has(item.exerciseId)) return item;
-    changed = true;
-    return { ...item, exerciseId: ids.get(item.exerciseId) };
-  });
-  return changed ? { value: { ...items, [key]: list }, changed } : { value: items, changed: false };
-}
-
-/**
- * A profile's native workout data without the copies of the catalog: entries that copy a catalog
- * exercise leave, and plans, the session in progress, daily check-ins and history point at the
- * stable ids. Exercises the person created stay as they are. Returns the same object when there
- * was nothing to move.
- */
-export function moveCatalogOutOfAccount<T extends Data>(data: T, catalogIds: ReadonlySet<string>): T {
-  if (!Array.isArray(data.nativeCatalog)) return data;
-  const ids = new Map<string, string>();
-  const own: unknown[] = [];
-  for (const entry of data.nativeCatalog) {
-    if (record(entry) && typeof entry.id === 'string' && typeof entry.legacyId === 'string' && catalogIds.has(entry.legacyId)) ids.set(entry.id, stableExerciseId(entry.legacyId));
-    else own.push(entry);
-  }
-  if (!ids.size) return data;
-  const out: Data = { ...data, nativeCatalog: own };
-  if (Array.isArray(data.templates)) out.templates = data.templates.map(template => remapExercises(template, 'exercises', ids).value);
-  if (Array.isArray(data.nativeHistory)) out.nativeHistory = data.nativeHistory.map(session => remapExercises(session, 'exerciseResults', ids).value);
-  if (record(data.activeNativeSession)) out.activeNativeSession = remapExercises(data.activeNativeSession, 'exerciseResults', ids).value;
-  if (record(data.nativeCheckins)) out.nativeCheckins = Object.fromEntries(Object.entries(data.nativeCheckins).map(([key, session]) => [key, remapExercises(session, 'exerciseResults', ids).value]));
-  return out as T;
-}
-
-/** A profile's legacy catalog without the catalog's own exercises (they come from the code). */
-export function ownLegacyExercises<T extends { id: string }>(catalog: readonly T[], catalogIds: ReadonlySet<string>): T[] {
-  return catalog.filter(exercise => !catalogIds.has(exercise.id));
 }

@@ -11,8 +11,8 @@ async function setup(){const userId=randomUUID();await db.query('insert into aut
 
 test('actual SQL migration preserves all archive bytes and fields, and receipt matches authenticated owner and hash',async()=>{
  const f=await setup(),empty=await f.read();assert.equal(empty.kind,'empty');assert.equal(empty.archive,null);assert.equal(empty.complete,true);
- const receipt=await f.commit(),current=await f.read();assert.equal(receipt.userId,f.userId);assert.equal(current.archive,f.archive);assert.equal(current.revision,receipt.revision);assert.equal(current.coverage.core.length,18);assert.equal(current.coverage.fitness.length,3);
- const verified=await f.f.inspectProgressBackup(current.archive);assert.equal(verified.backup.stores.core.state.user.xp_water,11);assert.ok(Object.keys(verified.backup.stores.fitness.state.accountDataById).length);
+ const receipt=await f.commit(),current=await f.read();assert.equal(receipt.userId,f.userId);assert.equal(current.archive,f.archive);assert.equal(current.revision,receipt.revision);assert.equal(current.coverage.core.length,18);assert.equal(current.coverage.fitness.length,7);
+ const verified=await f.f.inspectProgressBackup(current.archive);assert.equal(verified.backup.stores.core.state.user.xp_water,11);assert.ok(Array.isArray(verified.backup.stores.fitness.state.nativeHistory));
 });
 
 test('same operation is exactly idempotent, mismatched reuse and stale revision cannot overwrite a newer commit',async()=>{
@@ -38,7 +38,7 @@ test('different auth owner, anonymous access and direct-table writes are denied;
 test('archive corruption, unsupported version, unsafe/duplicate keys, wrong store alignment and missing consent never write',async()=>{
  const f=await setup();for(const text of [f.archive.replace('Registro íntegro','Corrompido'),'{',f.archive.replace('"format":','"format":"duplicate","format":')])await assert.rejects(f.commit({text}),/progress_invalid_archive/);
  await assert.rejects(f.commit({confirmed:false}),/progress_consent_required/);
- for(const mutate of [s=>s.appVersion='99.0.0',s=>s.stores.core.state.extra=[],s=>s.source.accountId='different',s=>s.appVersion=null]){const snapshot=structuredClone(f.f.captureProgress('http://fixture.test'));mutate(snapshot);const text=JSON.stringify({...snapshot,checksum:{algorithm:'SHA-256',value:createHash('sha256').update(JSON.stringify(snapshot)).digest('hex')}});await assert.rejects(f.commit({text}),/progress_invalid_archive/);}
+ for(const mutate of [s=>s.appVersion='0.1.84',s=>s.stores.fitness.version=0,s=>s.stores.core.state.extra=[],s=>s.source.accountId='different',s=>s.appVersion=null]){const snapshot=structuredClone(f.f.captureProgress('http://fixture.test'));mutate(snapshot);const text=JSON.stringify({...snapshot,checksum:{algorithm:'SHA-256',value:createHash('sha256').update(JSON.stringify(snapshot)).digest('hex')}});await assert.rejects(f.commit({text}),/progress_invalid_archive/);}
  assert.equal((await f.read()).kind,'empty');assert.equal((await db.query('select count(*)::int as n from progress_private.account_receipts where user_id=$1',[f.userId])).rows[0].n,0);
 });
 

@@ -53,19 +53,16 @@ test('adherence: due items of the closed days and how many were done, per period
   assert.deepEqual(result.cycles, [{ habitId: 'a', due: 2, done: 2 }, { habitId: 'b', due: 2, done: 0 }]);
 });
 
-test('workout volume: completed sessions per period, native and legacy, active time when there is one', () => {
-  const native = { nativeHistory: [
+test('workout volume: completed sessions per period, active time when there is one', () => {
+  const sessions = [
     { id: 'n1', status: 'completed', completedAt: '2026-12-15T10:00:00', durationSeconds: 3600, activeDurationSeconds: 2400 },
     { id: 'n2', status: 'cancelled', completedAt: '2026-12-15T11:00:00', durationSeconds: 600 },
     { id: 'n3', status: 'completed', completedAt: '2026-12-08T10:00:00', durationSeconds: 1800 },
-  ] };
-  const legacy = { sessions: [
-    { id: 'l1', status: 'completed', completedAt: '2026-12-16T09:00:00', durationSeconds: 900 },
-    { id: 'n1', status: 'completed', completedAt: '2026-12-15T10:00:00', durationSeconds: 3600 },
-  ] };
-  const result = volume.workoutVolume({ native, legacy }, weeks);
+    { id: 'n4', status: 'completed', completedAt: '2026-12-16T09:00:00', durationSeconds: 900 },
+  ];
+  const result = volume.workoutVolume(sessions, weeks);
   const byStart = Object.fromEntries(result.periods.map(p => [new Date(p.start).getDate(), [p.minutes, p.sessions]]));
-  assert.deepEqual(byStart[14], [55, 2], '40 active minutes + 15; the same session is not counted twice');
+  assert.deepEqual(byStart[14], [55, 2], '40 active minutes + 15; a cancelled session does not count');
   assert.deepEqual(byStart[7], [30, 1]);
   assert.deepEqual([result.minutes, result.sessions], [85, 3]);
 });

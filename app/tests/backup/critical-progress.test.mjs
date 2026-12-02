@@ -38,7 +38,7 @@ test('catches critical corruption inside inactive profiles and nested actions, w
 test('duplicate IDs and invalid list shapes are scoped to each projection, not silently deduplicated',async()=>{
  const {f,backup}=await seed();const h=backup.stores.core.state.habits[0];h.dailyEntries.push({...h.dailyEntries[0]});
  backup.stores.core.state.tasks[0].childItems={};
- backup.stores.fitness.state.nativeDataById.extra={nativeCatalog:[],templates:[{id:'x'},{id:'x'}],sequences:[],nativeHistory:[]};
+ backup.stores.fitness.state.templates=[{id:'x'},{id:'x'}];
  const result=f.auditCriticalProgress(backup);assert.equal(result.issues.filter(i=>i.message.includes('repetida')).length,2);assert.ok(result.issues.some(i=>i.message.includes('Lista')));
 });
 

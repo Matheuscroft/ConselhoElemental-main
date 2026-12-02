@@ -2,8 +2,8 @@
  * Presentation-only aggregations over existing workout sessions.
  * No domain rules (XP, Terra, stamina) live here.
  */
-import { sessionActivity, type FitnessSession } from './activity-history';
-import type { WorkoutSession } from '@/types/workout';
+import { sessionActivity } from './activity-history';
+import type { NativeWorkoutSession } from '@/types/workout';
 
 export interface DayBucket {
   /** yyyy-mm-dd in local time */
@@ -14,7 +14,6 @@ export interface DayBucket {
   /** Full weekday name */
   weekday: string;
   minutes: number;
-  volume: number;
   workouts: number;
 }
 
@@ -27,10 +26,10 @@ export const toLocalDayKey = (value: Date | string): string => {
   return `${date.getFullYear()}-${month}-${day}`;
 };
 
-export const isCompletedSession = (session: FitnessSession): boolean => session.status === 'completed';
+export const isCompletedSession = (session: NativeWorkoutSession): boolean => session.status === 'completed';
 
 /** Last `days` calendar days ending today, oldest first. */
-export const buildDayBuckets = (sessions: FitnessSession[], days = 7, today = new Date()): DayBucket[] => {
+export const buildDayBuckets = (sessions: NativeWorkoutSession[], days = 7, today = new Date()): DayBucket[] => {
   const buckets: DayBucket[] = [];
   for (let offset = days - 1; offset >= 0; offset -= 1) {
     const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
@@ -40,7 +39,6 @@ export const buildDayBuckets = (sessions: FitnessSession[], days = 7, today = ne
       initial: WEEKDAY_INITIALS[date.getDay()],
       weekday: date.toLocaleDateString('pt-BR', { weekday: 'long' }),
       minutes: 0,
-      volume: 0,
       workouts: 0,
     });
   }
@@ -50,41 +48,12 @@ export const buildDayBuckets = (sessions: FitnessSession[], days = 7, today = ne
     const bucket = byKey.get(toLocalDayKey(session.completedAt ?? session.startedAt));
     if (!bucket) return;
     bucket.minutes += sessionActivity(session).seconds / 60;
-    bucket.volume += 'totalVolume' in session ? session.totalVolume : 0;
     bucket.workouts += 1;
   });
 
   return buckets.map((bucket) => ({
     ...bucket,
     minutes: Math.round(bucket.minutes),
-    volume: Math.round(bucket.volume),
   }));
 };
 
-export interface MonthGroup {
-  key: string;
-  label: string;
-  sessions: WorkoutSession[];
-}
-
-/** Groups sessions by calendar month, most recent month first. */
-export const groupSessionsByMonth = (sessions: WorkoutSession[]): MonthGroup[] => {
-  const groups = new Map<string, MonthGroup>();
-  [...sessions]
-    .sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime())
-    .forEach((session) => {
-      const date = new Date(session.startedAt);
-      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-      const existing = groups.get(key);
-      if (existing) {
-        existing.sessions.push(session);
-        return;
-      }
-      groups.set(key, {
-        key,
-        label: date.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }),
-        sessions: [session],
-      });
-    });
-  return Array.from(groups.values());
-};

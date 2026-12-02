@@ -58,9 +58,7 @@ function summarizeLocalJourney(snapshot: ProgressSnapshot | null | undefined) {
   const xp = values.reduce((sum,profile)=>sum+storedXp(profile.user),0);
   const activityRows = ['actions','executionLogs','projects','quests','drafts','cycleSequences','commitments'] as const;
   const otherActivity = values.reduce((sum,profile)=>sum+activityRows.reduce((part,key)=>part+storedListCount(profile[key]),0),0);
-  const fitnessRows = (container: unknown, key: string) => storedRecord(container)
-    ? Object.values(container).reduce<number>((sum,data)=>sum+(storedRecord(data)&&Array.isArray(data[key])?data[key].length:0),0) : 0;
-  const sessions = fitnessRows(fitness.accountDataById,'sessions') + fitnessRows(fitness.nativeDataById,'nativeHistory');
+  const sessions = storedListCount(fitness.nativeHistory);
   const active = profiles.get(activeId) ?? core;
   const activeTasks = storedListCount(active.tasks), activeHabits = storedListCount(active.habits), activeXp = storedXp(active.user);
   return { profiles: profiles.size, tasks, habits, xp, sessions, activeName: names.get(activeId) ?? (activeId === 'local' ? 'Progresso sem perfil' : 'Perfil ativo'), activeTasks, activeHabits, activeXp,

@@ -17,7 +17,6 @@ export { MiniSparkline } from './MiniSparkline';
 export { FitnessCategoryGrid, WorkoutCategoryCard, type CategoryOption } from './WorkoutCategoryCard';
 export { WorkoutStatsGrid, SummaryMetric } from './WorkoutStatsGrid';
 export { ExerciseCard, type ExerciseCardState } from './ExerciseCard';
-export { ExerciseSetRow, type SetCompletionValues } from './ExerciseSetRow';
 export { VideoExercisePlayer } from './VideoExercisePlayer';
 export { BodyMetricsCard } from './BodyMetricsCard';
 export { BodySilhouette } from './BodySilhouette';

@@ -3,7 +3,6 @@ import { CalendarPlus } from 'lucide-react';
 import { useWorkoutStore } from '@/stores/workoutStore';
 import { useAppStore } from '@/stores/appStore';
 import { useFitnessHistory } from '@/lib/fitness/use-fitness-history';
-import { isNativeSession } from '@/lib/fitness/activity-history';
 import { useWeekStartsOnPreference } from '@/lib/temporal/preferences';
 import { semanaDoPlano, resumoDaSemana, type DiaDaSemana, type EstadoDoDia } from '@/lib/workout/progressao';
 import { elementoDaModalidade } from '@/components/fitness-kit/treinos-elementos';
@@ -56,7 +55,7 @@ export function PlanoSemana({ onExplorar }: PlanoSemanaProps) {
   const { weekStartsOn } = useWeekStartsOnPreference();
   const hoje = useHoje();
   const [entrada] = useState(() => { const primeira = !jaEntrou; jaEntrou = true; return primeira; });
-  const sessoes = useMemo(() => historico.filter(isNativeSession), [historico]);
+  const sessoes = useMemo(() => historico, [historico]);
   const semana = useMemo(() => semanaDoPlano({ templates, habitos: habits, sessoes, hoje, comecoDaSemana: weekStartsOn === 1 ? 1 : 0 }), [templates, habits, sessoes, hoje, weekStartsOn]);
   const resumo = useMemo(() => resumoDaSemana(semana), [semana]);
   const chaveHoje = semana.find((d) => d.ehHoje)?.data;

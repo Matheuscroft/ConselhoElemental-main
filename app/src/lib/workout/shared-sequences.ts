@@ -35,23 +35,3 @@ export function deactivateWorkoutSequence(id: string): void {
   // Bound habits remain owned: they do not become independent daily occurrences.
 }
 
-/** Additive import: preserve IDs of rotations already executed, and their memberships/history. */
-export function importLegacyWorkoutSequences(legacy: WorkoutSequence[]): void {
-  useAppStore.setState((state) => {
-    const sequences = [...state.cycleSequences];
-    for (const blueprint of legacy) {
-      const index = sequences.findIndex((item) => item.id === blueprint.id ||
-        (item.sourceModule === 'modulo_treino' && item.sourceRefId === blueprint.id));
-      if (index >= 0) {
-        if (!sequences[index].templateIds) sequences[index] = { ...sequences[index],
-          templateIds: [...blueprint.templateIds], memberRestriction: 'WORKOUT',
-          status: sequences[index].isActive ? 'ACTIVE' : 'PAUSED' };
-      } else sequences.push({ id: blueprint.id, name: blueprint.name, description: blueprint.description,
-        templateIds: [...blueprint.templateIds], memberRestriction: 'WORKOUT', status: 'PLANNING',
-        sourceModule: 'modulo_treino', sourceRefId: blueprint.id, isActive: false,
-        displayOrder: sequences.length + 1, recurrenceType: 'WEEKLY', recurrenceConfig: {},
-        currentPosition: 0, lastCompletedDate: null, createdAt: new Date(blueprint.createdAt), updatedAt: new Date(blueprint.updatedAt) });
-    }
-    return { cycleSequences: sequences };
-  });
-}

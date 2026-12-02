@@ -42,11 +42,11 @@ test('weeks: buckets in local time, respecting the first day of the week', () =>
   assert.equal(monday.periods.at(-2).byElement.fogo, 7, 'Sunday closes the week before');
 });
 
-test('months, and the origins: native and legacy workouts are both "workout"', () => {
+test('months, and the origins: workouts are "workout"', () => {
   const now = new Date(2026, 11, 1);
   const events = [
     ev({ day: '2026-12-01', source: 'native', xp: 2.5 }),
-    ev({ occurredAt: new Date(2026, 10, 15).toISOString(), source: 'workout', xp: 1.25 }),
+    ev({ occurredAt: new Date(2026, 10, 15).toISOString(), source: 'native', xp: 1.25 }),
     ev({ occurredAt: new Date(2026, 10, 15).toISOString(), source: 'bonus', element: 'ar', xp: 40 }),
     ev({ occurredAt: new Date(2026, 10, 2).toISOString(), source: 'step', element: 'agua', xp: 0.1 }),
     ev({ occurredAt: new Date(2026, 10, 2).toISOString(), source: 'step', element: 'agua', xp: 0.2 }),

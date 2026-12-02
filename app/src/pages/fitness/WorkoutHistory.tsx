@@ -3,7 +3,6 @@ import React, { useContext, useMemo, useRef, useState, type CSSProperties } from
 import { History as HistoryIcon } from 'lucide-react';
 import { FitnessEmbeddedContext } from '@/components/fitness-kit/FitnessEmbeddedContext';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useShallow } from 'zustand/react/shallow';
 import { FitnessButton, FitnessTopTabs, FitnessPageShell, WorkoutHistoryCard } from '@/components/fitness-kit';
 import '@/components/fitness-kit/saude-uau.css';
 import { SaudeCena } from '@/components/fitness-kit/saude-cena';
@@ -12,7 +11,6 @@ import { elementoDaModalidade } from '@/components/fitness-kit/saude-luz';
 import { SaudeCabeca, SaudeNumeroVivo } from '@/components/fitness-kit/saude-painel';
 import { RecordesDaAba } from '@/components/fitness-kit/historico-recordes';
 import { SaudeVazio } from '@/components/fitness-kit/saude-vazio';
-import { mapSessionsToHistoryItems } from '@/lib/fitness-kit/adapters';
 import { FITNESS_COPY } from '@/lib/fitness-kit/copy';
 import { formatDayLabel, formatMonthLabel } from '@/lib/fitness-kit/format';
 import { CATEGORY_ICONS, CATEGORY_LABELS } from '@/lib/workout';
@@ -20,8 +18,6 @@ import { useWorkoutStore } from '@/stores/workoutStore';
 import { formatEarthXp } from '@/lib/workout/native-reward-preview';
 import { resolveNativeSessionXp } from '@/lib/workout/native-session-reward';
 import { useAppStore } from '@/stores/appStore';
-import { isEmptyShortNativeSession } from '@/lib/workout/empty-native-session';
-import { toast } from 'sonner';
 
 /** The one pane of glass of this tab: how many sessions the period holds, counted when it is first seen. */
 const ResumoHistorico: React.FC<{ total: number; periodLabel: string }> = ({ total, periodLabel }) => {
@@ -47,48 +43,33 @@ export const WorkoutHistory: React.FC = () => {
   const clearDay = () => { const next = new URLSearchParams(params); next.delete('day'); setParams(next); };
   const [showAll, setShowAll] = useState(false);
 
-  const sessions = useWorkoutStore(useShallow((state) => state.getWorkoutHistory()));
-  const workouts = useWorkoutStore(useShallow((state) => state.getCompletedWorkouts()));
-  const plannedWorkouts = useWorkoutStore(useShallow((state) => state.getPlannedWorkouts()));
-  const ledger = useWorkoutStore(useShallow((state) => state.accountDataById[state.currentAccountId ?? 'local']?.gamificationLedger ?? []));
   const nativeHistory = useWorkoutStore((state) => state.nativeHistory);
-  const cleanupEmpty = useWorkoutStore((state) => state.cleanupEmptyNativeSessions);
   const templates = useWorkoutStore((state) => state.templates);
   const executionLogs = useAppStore((state) => state.executionLogs);
   const actions = useAppStore((state) => state.actions);
   const tasks = useAppStore((state) => state.tasks);
   const habits = useAppStore((state) => state.habits);
   const coreState = useMemo(() => ({ executionLogs, actions, tasks, habits }), [executionLogs, actions, tasks, habits]);
-  const emptyRecords = nativeHistory.filter((session) => isEmptyShortNativeSession(session, resolveNativeSessionXp(session, coreState)));
 
   const items = useMemo(() => {
     const now = new Date();
-    const categoryByWorkoutId = new Map([...workouts, ...plannedWorkouts].map((workout) => [workout.id, workout.category]));
-    const legacy = mapSessionsToHistoryItems(sessions.filter((session) => session.status === 'completed'), (workoutId) => categoryByWorkoutId.get(workoutId))
-      .map((item) => {
-        const session = sessions.find((entry) => entry.id === item.id)!;
-        const reward = ledger.find((entry) => entry.sessionId === item.id)?.xpAwarded;
-        return { ...item, sortDate: session.completedAt ?? session.startedAt, reward };
-      });
-    const native = nativeHistory.filter((session) => session.status === 'completed').map((session) => {
+    return nativeHistory.filter((session) => session.status === 'completed').map((session) => {
       const date = session.completedAt ?? session.startedAt;
       const template = templates.find((item) => item.id === session.templateId);
       return {
         id: session.id,
         name: session.nameSnapshot,
         dateLabel: formatDayLabel(date),
-        metricValue: '', metricUnit: '', strengthGain: 0, pranaCost: 0, staminaCost: 0, gamificationApplied: true, formulaVersion: 'core',
         sortDate: date,
         reward: resolveNativeSessionXp(session, coreState),
         category: session.exerciseResults[0]?.modality ?? template?.modality ?? 'mixed',
       };
-    });
-    return [...legacy, ...native]
+    })
       .filter((item) => day ? (() => { const date = new Date(item.sortDate); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}` === day; })() : showAll || (() => { const date = new Date(item.sortDate); return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth(); })())
       .sort((a, b) => Date.parse(b.sortDate) - Date.parse(a.sortDate));
-  }, [sessions, workouts, plannedWorkouts, nativeHistory, templates, ledger, coreState, showAll, day]);
+  }, [nativeHistory, templates, coreState, showAll, day]);
 
-  const hasAnyCompleted = sessions.some((session) => session.status === 'completed') || nativeHistory.some((session) => session.status === 'completed');
+  const hasAnyCompleted = nativeHistory.some((session) => session.status === 'completed');
   const isMonthEmpty = items.length === 0 && hasAnyCompleted && !showAll;
 
   const periodLabel = day ? new Date(`${day}T12:00:00`).toLocaleDateString('pt-BR') : showAll ? 'Todo o histórico' : formatMonthLabel();
@@ -99,15 +80,6 @@ export const WorkoutHistory: React.FC = () => {
     <FitnessPageShell withNav>
       <FitnessTopTabs />
       <SaudeCena chave="historico">
-        {emptyRecords.length > 0 && <div className="saude-aviso ds-pane">
-          <FitnessButton size="md" variant="secondary" className="w-full" onClick={() => {
-            try { const result = cleanupEmpty();
-              if (result.removed) toast.success(`${result.removed} registro(s) vazio(s) removido(s).`);
-              if (result.unavailable) toast.info(`${result.unavailable} registro(s) preservado(s): recibo insuficiente para reverter com segurança.`);
-            } catch (error) { toast.error(error instanceof Error ? error.message : 'Não foi possível limpar os registros.'); }
-          }}>Remover {emptyRecords.length} registro(s) vazio(s)</FitnessButton>
-          <p>Somente 0 XP, menos de 1 minuto e nenhuma série realizada. Eventual Prana é revertido pelo recibo original.</p>
-        </div>}
         <SaudeCabeca
           tituloNaCapa={embedded}
           level={embedded ? 'section' : 'page'}

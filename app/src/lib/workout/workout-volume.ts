@@ -1,7 +1,7 @@
 /**
  * Workout volume over time (item 16b; Matheus, 01/12/2026: shown in Treinos, next to the weekly
- * summary). Per week or month: minutes trained and sessions completed, from the native sessions and
- * the legacy ones. Only completed sessions count; the active time is used when the session has it.
+ * summary). Per week or month: minutes trained and sessions completed. Only completed sessions
+ * count; the active time is used when the session has it.
  *
  * Pure: no stores, storage or network.
  */
@@ -13,8 +13,8 @@ const list = (value: unknown): Data[] => Array.isArray(value) ? value.filter(rec
 
 export interface VolumePeriod { start: number; end: number; minutes: number; sessions: number }
 
-/** One profile's workout data: `native` is its `nativeDataById` entry, `legacy` its `accountDataById` entry. */
-export function workoutVolume({ native, legacy }: { native?: unknown; legacy?: unknown }, options: PeriodOptions): { periods: VolumePeriod[]; minutes: number; sessions: number } {
+/** `sessions` is the workout history (`nativeHistory` of the workout store). */
+export function workoutVolume(sessions: unknown, options: PeriodOptions): { periods: VolumePeriod[]; minutes: number; sessions: number } {
   const periods: VolumePeriod[] = periodWindows(options).map(window => ({ ...window, minutes: 0, sessions: 0 }));
   const add = (session: Data) => {
     if (session.status !== 'completed' || typeof session.completedAt !== 'string') return;
@@ -28,9 +28,7 @@ export function workoutVolume({ native, legacy }: { native?: unknown; legacy?: u
     period.minutes += seconds / 60;
     period.sessions += 1;
   };
-  const seen = new Set<string>();
-  for (const session of list(record(native) ? native.nativeHistory : [])) { if (typeof session.id === 'string') seen.add(session.id); add(session); }
-  for (const session of list(record(legacy) ? legacy.sessions : [])) { if (typeof session.id === 'string' && seen.has(session.id)) continue; add(session); }
+  for (const session of list(sessions)) add(session);
   for (const period of periods) period.minutes = Math.round(period.minutes);
   return { periods, minutes: periods.reduce((sum, p) => sum + p.minutes, 0), sessions: periods.reduce((sum, p) => sum + p.sessions, 0) };
 }

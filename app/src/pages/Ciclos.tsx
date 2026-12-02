@@ -72,16 +72,13 @@ import {
   Edit2,
   Trash2,
   PlusCircle,
-  ListTodo,
-  Dumbbell
+  ListTodo
 } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
 import { LedgerScorePanel } from '@/components/cards/LedgerScorePanel';
-import { WorkoutListCard } from '@/components/workout';
 import { FitnessHabitWidget } from '@/components/workout/FitnessHabitWidget';
 import { useAppStore } from '@/stores/appStore';
 import { useWorkoutStore } from '@/stores/workoutStore';
-import type { Workout } from '@/types/workout';
 import { 
   getAreaById,
   formatDuration, 
@@ -603,17 +600,7 @@ export const Ciclos: React.FC = () => {
   // Get habits for selected date
   const habitsForDate = getHabitsForDate(selectedDate);
 
-  const { getWorkoutsForDate, getSessionById: getWorkoutSessionById, getSessionRating, startWorkout, activeNativeSession } = useWorkoutStore();
-  const workoutsForSelectedDate = getWorkoutsForDate(selectedDate);
-
-  const handleWorkoutCardAction = (workout: Workout) => {
-    if (workout.status === 'completed') {
-      if (workout.lastSessionId) navigate(`/treinos/resumo/${workout.lastSessionId}`);
-      return;
-    }
-    const session = startWorkout(workout.id);
-    if (session) navigate(`/treinos/ativo/${session.id}`);
-  };
+  const activeNativeSession = useWorkoutStore((state) => state.activeNativeSession);
 
   // Check if habit is completed for selected date
   const isHabitCompleted = useCallback((habit: Habit) => {
@@ -1922,35 +1909,6 @@ export const Ciclos: React.FC = () => {
         <button type="button" aria-pressed={workspaceView === 'sequences'} aria-controls="cycle-library-panel" onClick={() => setWorkspaceView('sequences')}><ArcaneIcon name="ciclo" size={20} />Sequências<span>{sequenceSummaries.length}</span></button>
       </AbasDeslizantes>
       <section id="cycle-routine-panel" aria-label="Rotina da data selecionada" hidden={workspaceView !== 'routine'}>
-      {/* Treinos do dia (módulo de Treino/Fitness) */}
-      {workoutsForSelectedDate.length > 0 && (
-        <motion.div
-          {...chegada(DURATION.conjure / 1000)}
-          className="mb-6"
-        >
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-mystic text-sm flex items-center gap-2">
-              <Dumbbell className="w-4 h-4 text-mystic-gold" />
-              Treinos do dia
-            </h3>
-            <Badge variant="outline" className="bg-white/5">
-              {workoutsForSelectedDate.length} {workoutsForSelectedDate.length === 1 ? 'treino' : 'treinos'}
-            </Badge>
-          </div>
-          <div className="space-y-2">
-            {workoutsForSelectedDate.map((workout) => (
-              <WorkoutListCard
-                key={workout.id}
-                workout={workout}
-                session={workout.lastSessionId ? getWorkoutSessionById(workout.lastSessionId) : undefined}
-                rating={workout.lastSessionId ? getSessionRating(workout.lastSessionId) : undefined}
-                onAction={() => handleWorkoutCardAction(workout)}
-              />
-            ))}
-          </div>
-        </motion.div>
-      )}
-
       {/* Habits List */}
       <motion.div {...chegada(DURATION.conjure / 1000)}>
         {displayedMixedCards.length > 0 && <CycleRoutineToolbar

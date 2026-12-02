@@ -98,8 +98,8 @@ export interface StrengthExerciseProfile {
   dataConfidence: 'curated' | 'provisional';
 }
 
-/** Formato antigo do catálogo, mantido para Store/UI ainda não migradas. */
-export interface LegacyWorkoutExercise {
+/** An exercise as the catalog constants describe it (with `category`); screens use `Exercise`. */
+export interface ExerciseDefinition {
   imageUrl?: string;
   videoUrl?: string;
   id: string;
@@ -136,7 +136,7 @@ export interface LegacyWorkoutExercise {
 export type WorkoutExerciseMode = 'catalog' | 'planned' | 'executed';
 
 /** Exercício de referência do catálogo; a modalidade não é uma Core Area. */
-export type Exercise = Omit<LegacyWorkoutExercise, 'category' | 'id'> & {
+export type Exercise = Omit<ExerciseDefinition, 'category' | 'id'> & {
   id: UUIDv4;
   modality: WorkoutExerciseCategory;
 };
@@ -189,46 +189,7 @@ export type ExecutedExercise = WorkoutExerciseInstance<'executed'>;
  * novos catálogos usam Exercise, com `modality`.
  */
 export type WorkoutExercise<Mode extends WorkoutExerciseMode = 'catalog'> =
-  Mode extends 'catalog' ? LegacyWorkoutExercise : WorkoutExerciseInstance<Mode & ('planned' | 'executed')>;
-
-export interface WorkoutSetPlan {
-  id: string;
-  setNumber: number;
-  targetReps?: number;
-  targetDurationSeconds?: number;
-  targetLoadKg: number;
-  restSeconds: number;
-  /** Fator de carga canônico do Módulo de Treino; dados anteriores usam 1.0. */
-  loadFactor?: 0.8 | 1 | 1.5;
-}
-
-export interface WorkoutExercisePlan {
-  imageUrl?: string;
-  videoUrl?: string;
-  id: string;
-  exerciseId: string;
-  order: number;
-  sets: WorkoutSetPlan[];
-  notes?: string;
-  muscleDistributionOverride?: MuscleContribution[];
-}
-
-export type WorkoutStatus = 'planned' | 'in_progress' | 'completed' | 'cancelled';
-
-export interface Workout {
-  effortLevel?: number;
-  id: string;
-  name: string;
-  category: WorkoutExerciseCategory;
-  source: WorkoutExerciseSource;
-  status: WorkoutStatus;
-  scheduledAt?: ISODateString;
-  createdAt: ISODateString;
-  updatedAt: ISODateString;
-  estimatedDurationMinutes: number;
-  exercises: WorkoutExercisePlan[];
-  lastSessionId?: string;
-}
+  Mode extends 'catalog' ? ExerciseDefinition : WorkoutExerciseInstance<Mode & ('planned' | 'executed')>;
 
 /** Blueprint inerte na biblioteca; existir aqui não cria item no Core. */
 export interface WorkoutTemplate {
@@ -260,68 +221,7 @@ export interface WorkoutSequence {
   description?: string;
 }
 
-/** Relação rastreável produzida pelo Adapter durante ativação solicitada. */
-export interface WorkoutCoreActivation {
-  id: UUIDv4;
-  sourceTemplateId?: UUIDv4;
-  sourceSequenceId?: UUIDv4;
-  coreEntityId: UUIDv4;
-  kind: 'ACTION' | 'HABIT' | 'HABIT_ROTATION';
-  activatedAt: ISODateString;
-}
-
-export interface PerformedSet {
-  id: string;
-  setNumber: number;
-  loadKg: number;
-  reps: number;
-  durationSeconds?: number;
-  completed: boolean;
-  skipped?: boolean;
-  completedAt?: ISODateString;
-  effectiveLoadKg: number;
-  volume: number;
-  formulaVersion: string;
-  /** Snapshot do fator usado na série planejada, para projeção ER rastreável. */
-  loadFactor?: 0.8 | 1 | 1.5;
-  perceivedExertion?: number;
-  distanceMeters?: number;
-  activityNotes?: string;
-  activityLoad?: number;
-}
-
-export interface WorkoutExerciseResult {
-  imageUrl?: string;
-  videoUrl?: string;
-  exerciseId: string;
-  exerciseNameSnapshot: string;
-  order: number;
-  muscleDistribution: MuscleContribution[];
-  sets: PerformedSet[];
-}
-
 export type WorkoutSessionStatus = 'in_progress' | 'completed' | 'cancelled';
-
-export interface LegacyWorkoutSession {
-  id: string;
-  workoutId: string;
-  workoutNameSnapshot: string;
-  status: WorkoutSessionStatus;
-  startedAt: ISODateString;
-  completedAt?: ISODateString;
-  scheduledAt?: ISODateString;
-  durationSeconds: number;
-  bodyweightKgSnapshot?: number;
-  exerciseResults: WorkoutExerciseResult[];
-  totalVolume: number;
-  earthPoints: number;
-  strengthGain: number;
-  pranaCost: number;
-  staminaCost: number;
-  rating?: 1 | 2 | 3 | 4 | 5;
-  gamificationApplied: boolean;
-  formulaVersion: string;
-}
 
 /** Sessão nativa real; templateId ausente representa uma sessão ad-hoc. */
 export interface NativeWorkoutSession {
@@ -357,10 +257,6 @@ export interface NativeWorkoutSession {
   earnedXp?: number;
 }
 
-/** Mantém compatibilidade até a migração de Store/UI para o modelo canônico. */
-export type WorkoutSession<Mode extends 'legacy' | 'native' = 'legacy'> =
-  Mode extends 'native' ? NativeWorkoutSession : LegacyWorkoutSession;
-
 export interface WorkoutRating {
   sessionId: string;
   stars: 1 | 2 | 3 | 4 | 5;
@@ -383,31 +279,6 @@ export interface BodyMeasurement {
   notes?: string;
 }
 
-export interface StrengthRecord {
-  id: string;
-  exerciseId: string;
-  recordedAt: ISODateString;
-  bestLoadKg: number;
-  bestReps: number;
-  estimatedOneRepMax: number;
-  previousEstimatedOneRepMax: number;
-  gain: number;
-  isPersonalRecord: boolean;
-}
-
-export interface WorkoutGamificationLedgerEntry {
-  id: string;
-  sessionId: string;
-  appliedAt: ISODateString;
-  earthPoints: number;
-  xpAwarded: number;
-  totalScoreDelta: number;
-  staminaCost: number;
-  pranaCost: number;
-  strengthGain: number;
-  formulaVersion: string;
-}
-
 export interface WorkoutResourceSnapshot {
   basePrana: number;
   pranaSpentByWorkoutsToday: number;
@@ -415,69 +286,6 @@ export interface WorkoutResourceSnapshot {
   baseStamina: number;
   staminaSpentByWorkoutsToday: number;
   currentStamina: number;
-}
-
-export interface WorkoutVolumeHistoryPoint {
-  date: string;
-  volume: number;
-}
-
-export interface WorkoutStrengthHistoryPoint {
-  date: string;
-  estimatedOneRepMax: number;
-  exerciseId: string;
-}
-
-export interface WorkoutStats {
-  completedWorkouts: number;
-  totalVolume: number;
-  totalDurationSeconds: number;
-  totalEarthPoints: number;
-  totalStrengthGain: number;
-  averageRating: number;
-  averageVolumePerWorkout: number;
-}
-
-export interface WorkoutAccountData {
-  workouts: Workout[];
-  sessions: WorkoutSession[];
-  exercisesCatalog: WorkoutExercise[];
-  bodyMeasurements: BodyMeasurement[];
-  strengthRecords: StrengthRecord[];
-  strengthProgressPoints: number;
-  strengthStat: number;
-  gamificationLedger: WorkoutGamificationLedgerEntry[];
-  ratings: WorkoutRating[];
-}
-
-export interface WorkoutCreateInput {
-  effortLevel?: number;
-  name: string;
-  category?: WorkoutExerciseCategory;
-  source?: WorkoutExerciseSource;
-  scheduledAt?: ISODateString;
-  estimatedDurationMinutes?: number;
-  exercises?: WorkoutExercisePlan[];
-}
-
-export interface WorkoutUpdateInput {
-  effortLevel?: number;
-  name?: string;
-  category?: WorkoutExerciseCategory;
-  source?: WorkoutExerciseSource;
-  status?: WorkoutStatus;
-  scheduledAt?: ISODateString;
-  estimatedDurationMinutes?: number;
-  exercises?: WorkoutExercisePlan[];
-}
-
-export interface PerformedSetUpdateInput {
-  perceivedExertion?: number;
-  distanceMeters?: number;
-  activityNotes?: string;
-  loadKg?: number;
-  reps?: number;
-  durationSeconds?: number;
 }
 
 export interface BodyMeasurementInput {

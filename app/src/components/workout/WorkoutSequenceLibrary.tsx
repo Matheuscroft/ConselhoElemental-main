@@ -37,9 +37,6 @@ function CreateSequenceModal({ onClose, sequence }: { onClose: () => void; seque
 export function WorkoutSequenceLibrary({ modality }: { modality?: WorkoutExerciseCategory }) {
   const [params] = useSearchParams();
   const requestedSequence = params.get('sequence');
-  const legacySequences = useWorkoutStore((state) => state.sequences);
-  const accountId = useWorkoutStore((state) => state.currentAccountId);
-  const migrateLegacySequences = useWorkoutStore((state) => state.migrateLegacySequences);
   const templates = useWorkoutStore((state) => state.templates);
   const rotations = useAppStore((state) => state.cycleSequences);
   const sequences = rotations.filter((sequence) => sequence.memberRestriction === 'WORKOUT').map(asWorkoutSequence);
@@ -53,7 +50,6 @@ export function WorkoutSequenceLibrary({ modality }: { modality?: WorkoutExercis
     });
     return () => cancelAnimationFrame(frame);
   }, [requestedSequence, hasRequestedSequence]);
-  useEffect(() => { migrateLegacySequences(); }, [legacySequences, accountId, migrateLegacySequences]);
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<WorkoutSequence | null>(null);
   const [activating, setActivating] = useState<WorkoutSequence | null>(null);

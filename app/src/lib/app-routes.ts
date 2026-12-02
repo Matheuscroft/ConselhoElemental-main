@@ -65,7 +65,6 @@ export interface InternalRoute {
 export const INTERNAL_ROUTES: InternalRoute[] = [
   { pattern: '/onboarding', label: 'Onboarding', opensFrom: 'Primeiro acesso' },
   { pattern: '/treinos/preview/:workoutId', label: 'Prévia do treino', opensFrom: 'Treinos' },
-  { pattern: '/treinos/ativo/:sessionId', label: 'Treino em andamento', opensFrom: 'Prévia do treino' },
   { pattern: '/treinos/resumo/:sessionId', label: 'Resumo do treino', opensFrom: 'Treino em andamento / Histórico' },
   { pattern: '/dominios/:areaId', label: 'Detalhe do domínio', opensFrom: 'Domínios' },
   { pattern: '/dominios/yoga', label: 'Yoga (redireciona para a biblioteca de Fitness)', opensFrom: 'Domínios' },

@@ -19,20 +19,19 @@ test('comparison catches replacement with identical counts and changed nested co
   assert.deepEqual([...f.memory],memory);assert.equal(f.core.getState(),core);assert.equal(f.fitness.getState(),fitness);
 });
 
-test('per-profile comparison uses the active root, includes removed and orphan fitness profiles, and reports XP exactly',async()=>{
+test('per-profile comparison uses the active root, includes removed profiles and the Treinos of the account, and reports XP exactly',async()=>{
   const f=fixture();const a=f.core.getState().createAccount('A',false);
   const b=f.core.getState().createAccount('B',false);
   f.core.getState().switchAccount(a.id);f.core.getState().addDraft('Atual','');
   const current=snapshot(f), incoming=structuredClone(current);
   incoming.stores.core.state.accounts=incoming.stores.core.state.accounts.filter(p=>p.id!==b.id);
-  delete incoming.stores.core.state.accountDataById[b.id];delete incoming.stores.fitness.state.accountDataById[b.id];
+  delete incoming.stores.core.state.accountDataById[b.id];
   incoming.stores.core.state.drafts=[];incoming.stores.core.state.user.xp_fire=12;
-  incoming.stores.fitness.state.nativeDataById.extra={templates:[],nativeHistory:[{id:'session-x',status:'completed'}]};
+  incoming.stores.fitness.state.nativeHistory=[{id:'session-x',status:'completed'}];
   const result=await f.compareProgressBackup(await archive(f,incoming),current);
   assert.equal(row(result,'Rascunhos',a.id).removed,1);
   assert.equal(result.accounts.find(p=>p.id===b.id).status,'removed');
-  assert.equal(row(result,'Histórico de treino nativo','extra').added,1);
-  assert.equal(result.accounts.find(p=>p.id==='extra').name,'Perfil sem cadastro');
+  assert.equal(row(result,'Histórico de treinos',a.id).added,1);
   assert.deepEqual(result.accounts.find(p=>p.id===a.id).xp.find(x=>x.label==='Fogo'),{label:'Fogo',before:0,after:12});
 });
 
@@ -64,7 +63,7 @@ test('duplicate or missing IDs, malformed account snapshots and tampering reject
 test('remaining data includes character, measurements and profile registration changes',async()=>{
   const f=fixture();const a=f.core.getState().createAccount('A',false);const current=snapshot(f),incoming=structuredClone(current);
   incoming.stores.core.state.accounts[0].name='Novo nome';
-  incoming.stores.fitness.state.accountDataById[a.id].bodyMeasurements=[{id:'measure',weight:70}];
+  incoming.stores.fitness.state.bodyMeasurements=[{id:'measure',weight:70}];
   const result=await f.compareProgressBackup(await archive(f,incoming),current);
   assert.equal(row(result,'Demais dados do perfil',a.id).changed,1);
   assert.equal(result.accounts.find(p=>p.id===a.id).name,'Novo nome');

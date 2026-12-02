@@ -13,7 +13,10 @@ export const MAX_BACKUP_BYTES = 20 * 1024 * 1024;
 export const STORE_KEYS = { core: 'conselho-elemental-storage', fitness: 'dominio-do-mago-workout-storage-v1' } as const;
 const coreLists = ['executionLogs', 'accounts', 'customAreas', 'actions', 'tasks', 'habits', 'cycleSequences', 'sequenceMemberships', 'commitments', 'projects', 'quests', 'drafts'];
 const coreObjects = ['accountDataById', 'user', 'onboarding', 'customSubareas', 'linkedSubareasByAreaId'];
-const fitnessObjects = ['accountDataById', 'nativeDataById'];
+/** The saved Treinos (one system, no profiles; 02/12/2026), with its own store version. */
+export const FITNESS_STORE_VERSION = 2;
+const fitnessLists = ['customExercises', 'templates', 'nativeHistory', 'bodyMeasurements', 'ratings'];
+const fitnessObjects = ['nativeCheckins'];
 type RecordValue = Record<string, unknown>;
 export interface StoreArchive { key: string; version: number; state: RecordValue }
 export interface ProgressSnapshot {
@@ -28,7 +31,7 @@ export interface ProgressBackup extends ProgressSnapshot { checksum: { algorithm
 export interface BackupSummary {
   createdAt: string; appVersion: string; origin: string; accountId: string | null;
   profiles: number; tasks: number; habits: number; quests: number; projects: number;
-  drafts: number; executions: number; fitnessAccounts: number; sessions: number;
+  drafts: number; executions: number; sessions: number;
 }
 function fail(message: string): never { throw new Error(message); }
 function object(value: unknown): value is RecordValue { return !!value && typeof value === 'object' && !Array.isArray(value); }
@@ -47,12 +50,13 @@ export type SchemaVersion = 1 | 2;
 function checkStore(value: unknown, type: keyof typeof STORE_KEYS, schemaVersion: SchemaVersion = 1): asserts value is StoreArchive {
   if (!object(value)) fail('Falta uma das partes do progresso.');
   exactKeys(value, ['key', 'version', 'state']);
-  if (value.key !== STORE_KEYS[type] || value.version !== 0 || !object(value.state)) fail('Versão de armazenamento incompatível.');
+  if (value.key !== STORE_KEYS[type] || value.version !== (type === 'core' ? 0 : FITNESS_STORE_VERSION) || !object(value.state)) fail('Versão de armazenamento incompatível.');
   const state = value.state;
-  const lists: readonly string[] = type === 'core' ? (schemaVersion === 2 ? FORMAT2_CORE_LISTS : coreLists) : [];
+  const lists: readonly string[] = type === 'core' ? (schemaVersion === 2 ? FORMAT2_CORE_LISTS : coreLists) : fitnessLists;
   const objects: readonly string[] = type === 'core' ? (schemaVersion === 2 ? FORMAT2_CORE_OBJECTS : coreObjects) : fitnessObjects;
-  exactKeys(state, [...lists, ...objects, 'currentAccountId']);
-  if (state.currentAccountId !== null && typeof state.currentAccountId !== 'string') fail('Identificação da conta inválida.');
+  exactKeys(state, [...lists, ...objects, ...(type === 'core' ? ['currentAccountId'] : ['activeNativeSession'])]);
+  if (type === 'core' && state.currentAccountId !== null && typeof state.currentAccountId !== 'string') fail('Identificação da conta inválida.');
+  if (type === 'fitness' && state.activeNativeSession !== null && !object(state.activeNativeSession)) fail('Dados de progresso incompletos.');
   if (lists.some(key => !Array.isArray(state[key])) || objects.some(key => !object(state[key]))) fail('Dados de progresso incompletos.');
 }
 function checkSnapshot(value: unknown, schemaVersion: SchemaVersion = 1): asserts value is ProgressSnapshot {
@@ -64,7 +68,7 @@ function checkSnapshot(value: unknown, schemaVersion: SchemaVersion = 1): assert
   exactKeys(value.source, ['origin', 'accountId']); exactKeys(value.stores, ['core', 'fitness']);
   if (typeof value.source.origin !== 'string' || (value.source.accountId !== null && typeof value.source.accountId !== 'string')) fail('Origem do backup inválida.');
   checkStore(value.stores.core, 'core', schemaVersion); checkStore(value.stores.fitness, 'fitness');
-  if (value.source.accountId !== value.stores.core.state.currentAccountId || (value.source.accountId ?? 'local') !== value.stores.fitness.state.currentAccountId) fail('As contas dos dois módulos não estão alinhadas. Tente novamente após abrir Treinos.');
+  if (value.source.accountId !== value.stores.core.state.currentAccountId) fail('Origem do backup inválida.');
   checkJson(value);
 }
 function checkSize(text: string) {
@@ -116,18 +120,15 @@ export async function inspectProgressBackup(text: string): Promise<{ backup: Pro
 export function summarizeProgress(snapshot: ProgressSnapshot): BackupSummary {
   const core = snapshot.stores.core.state;
   const fitness = snapshot.stores.fitness.state;
-  const legacy = fitness.accountDataById as RecordValue, native = fitness.nativeDataById as RecordValue;
   const count = (value: unknown) => Array.isArray(value) ? value.length : 0;
-  const sessions = Object.values(legacy).reduce<number>((sum, data) => sum + (object(data) ? count(data.sessions) : 0), 0)
-    + Object.values(native).reduce<number>((sum, data) => sum + (object(data) ? count(data.nativeHistory) : 0), 0);
   return { createdAt: snapshot.createdAt, appVersion: snapshot.appVersion, origin: snapshot.source.origin, accountId: snapshot.source.accountId,
     profiles: count(core.accounts), tasks: count(core.tasks), habits: count(core.habits), quests: count(core.quests), projects: count(core.projects), drafts: count(core.drafts), executions: count(core.executionLogs),
-    fitnessAccounts: new Set([...Object.keys(legacy), ...Object.keys(native)]).size, sessions };
+    sessions: count(fitness.nativeHistory) };
 }
 
 /** Format 2 of a checked snapshot, or `null` when the way back would not reproduce it exactly. */
 function toFormat2(snapshot: ProgressSnapshot): RecordValue | null {
-  const core = encodeCoreFaithfully(snapshot.stores.core.state, snapshot.stores.fitness.state);
+  const core = encodeCoreFaithfully(snapshot.stores.core.state);
   if (!core) return null;
   const encoded: unknown = JSON.parse(JSON.stringify({ ...snapshot, schemaVersion: 2, stores: { core: { ...snapshot.stores.core, state: core }, fitness: snapshot.stores.fitness } }));
   try { checkSnapshot(encoded, 2); } catch { return null; }
@@ -135,7 +136,7 @@ function toFormat2(snapshot: ProgressSnapshot): RecordValue | null {
 }
 /** The memory shape of a checked format 2 snapshot. */
 function fromFormat2(snapshot: ProgressSnapshot): ProgressSnapshot {
-  const decoded = decodeCore(snapshot.stores.core.state, snapshot.stores.fitness.state);
+  const decoded = decodeCore(snapshot.stores.core.state);
   return JSON.parse(JSON.stringify({ ...snapshot, schemaVersion: 1, stores: { core: { ...snapshot.stores.core, state: decoded }, fitness: snapshot.stores.fitness } })) as ProgressSnapshot;
 }
 

@@ -27,6 +27,7 @@ export const refinedTimerVersionMigration=readFileSync('supabase/migrations/2026
 export const accessOnboardingVersionMigration=readFileSync('supabase/migrations/20261108014325_access_onboarding_version_144.sql','utf8');
 export const accountArchiveVersion145Migration=readFileSync('supabase/migrations/20261108060000_account_archive_version_145.sql','utf8');
 export const legacyAccountAdoptionMigration=readFileSync('supabase/migrations/20261109123000_legacy_account_adoption.sql','utf8');
+export const freshStartMigration=readFileSync('supabase/migrations/20261202120000_fresh_start_archive.sql','utf8');
 export const format2Migration=readFileSync('supabase/migrations/20261201120000_account_archive_format2.sql','utf8');
 // Integration fixtures exercise the complete LOCAL candidate, not hosted state.
 const migration140=installedMigration+'\n'+archiveVersionMigration+'\n'+accessVersionMigration+'\n'+newJourneyVersionMigration+'\n'+authOnlyVersionMigration+'\n'+restoreHelpVersionMigration+'\n'+simpleImportVersionMigration+'\n'+quotaVersionMigration+'\n'+connectionVersionMigration;
@@ -57,6 +58,8 @@ export async function createAccountDatabase({release=true,producerVersion=145}={
   if(producerVersion>=145)await db.exec(legacyAccountAdoptionMigration.replace(/\r\n/g,'\n'));
   // Format 2 archives (01/12/2026) are accepted next to format 1, as on the hosted database.
   if(producerVersion>=145)await db.exec(format2Migration.replace(/\r\n/g,'\n'));
+  // The fresh start (02/12/2026): one Treinos shape, no profiles there.
+  if(producerVersion>=145)await db.exec(freshStartMigration.replace(/\r\n/g,'\n'));
   if(release)await db.exec('update progress_private.release_gate set writes_enabled=true where singleton'); // test-only postgres owner
   return db;
  }catch(error){await db.close();throw error;}

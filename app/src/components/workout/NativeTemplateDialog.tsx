@@ -7,7 +7,7 @@ import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type F
 import { ArrowDown, ArrowUp, Check, ChevronDown, Film, Grid2X2, ImageOff, Plus, Search, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { useWorkoutStore } from '@/stores/workoutStore';
-import type { Exercise, PlannedExercise, UUIDv4, WorkoutExerciseCategory, WorkoutSet, WorkoutTemplate, Workout } from '@/types/workout';
+import type { Exercise, PlannedExercise, UUIDv4, WorkoutExerciseCategory, WorkoutSet, WorkoutTemplate } from '@/types/workout';
 import { calculateEstimatedDuration } from '@/lib/workout/workout-duration';
 import { formatEarthXp, projectTemplateReward } from '@/lib/workout/native-reward-preview';
 import { FitnessDurationField } from './FitnessDurationField';
@@ -143,38 +143,24 @@ function MidiaDoExercicio({ plan, herdada, sigilo, figura, onChange }: { plan: P
   </section>;
 }
 
-export function NativeTemplateDialog({ catalog, modality, presetId, template, legacyWorkout, onClose }: {
-  catalog: Exercise[]; modality: WorkoutExerciseCategory; presetId?: string; template?: WorkoutTemplate; legacyWorkout?: Workout; onClose: () => void;
+export function NativeTemplateDialog({ catalog, modality, presetId, template, onClose }: {
+  catalog: Exercise[]; modality: WorkoutExerciseCategory; presetId?: string; template?: WorkoutTemplate; onClose: () => void;
 }) {
   const timedActivity = ['running', 'swimming', 'cycling', 'martial_arts'].includes(modality);
   const formId = useId();
   const saveTemplate = useWorkoutStore((state) => state.saveTemplate);
-  const updateWorkout = useWorkoutStore((state) => state.updateWorkout);
-  const [name, setName] = useState(template?.name ?? legacyWorkout?.name ?? '');
-  const [manualMinutes, setManualMinutes] = useState<string | null>(() => legacyWorkout ? String(legacyWorkout.estimatedDurationMinutes) : template && (template.durationEstimateMode === 'manual' || (!template.durationEstimateMode && (template.estimatedDurationMinutes ?? 0) > 0)) ? String(template.estimatedDurationMinutes ?? 0) : null);
-  const [effortLevel, setEffortLevel] = useState(template ? template.effortLevel ?? 1 : legacyWorkout ? legacyWorkout.effortLevel ?? 1 : 3);
+  const [name, setName] = useState(template?.name ?? '');
+  const [manualMinutes, setManualMinutes] = useState<string | null>(() => template && (template.durationEstimateMode === 'manual' || (!template.durationEstimateMode && (template.estimatedDurationMinutes ?? 0) > 0)) ? String(template.estimatedDurationMinutes ?? 0) : null);
+  const [effortLevel, setEffortLevel] = useState(template ? template.effortLevel ?? 1 : 3);
   const [search, setSearch] = useState('');
-  const [scheduledDate, setScheduledDate] = useState((template?.scheduledAt ?? legacyWorkout?.scheduledAt)?.slice(0, 10) ?? '');
+  const [scheduledDate, setScheduledDate] = useState(template?.scheduledAt?.slice(0, 10) ?? '');
   const [muscleFilter, setMuscleFilter] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [customOpen, setCustomOpen] = useState(false);
-  const [collapsedExercises, setCollapsedExercises] = useState<Set<string>>(() => new Set((template?.exercises ?? legacyWorkout?.exercises ?? []).map((exercise) => exercise.id)));
-  const [collapsedSeries, setCollapsedSeries] = useState<Set<string>>(() => new Set((template?.exercises ?? legacyWorkout?.exercises ?? []).flatMap((exercise) => exercise.sets.map((series) => series.id))));
+  const [collapsedExercises, setCollapsedExercises] = useState<Set<string>>(() => new Set((template?.exercises ?? []).map((exercise) => exercise.id)));
+  const [collapsedSeries, setCollapsedSeries] = useState<Set<string>>(() => new Set((template?.exercises ?? []).flatMap((exercise) => exercise.sets.map((series) => series.id))));
   const [plans, setPlans] = useState<PlannedExercise[]>(() => {
     if (template) return structuredClone(template.exercises).sort((a, b) => a.order - b.order);
-    if (legacyWorkout) return legacyWorkout.exercises.map((plan) => {
-      const exercise = catalog.find((item) => item.legacyId === plan.exerciseId);
-      return { ...structuredClone(plan), id: plan.id as UUIDv4, exerciseId: exercise?.id ?? plan.exerciseId as UUIDv4,
-        exerciseNameSnapshot: exercise?.name ?? plan.exerciseId, modality, instanceMode: 'planned' as const,
-        muscleDistribution: exercise?.muscleDistribution,
-        sets: plan.sets.map((series): WorkoutSet => {
-          const { targetReps, targetDurationSeconds, ...values } = series;
-          const base = { ...values, id: series.id as UUIDv4, completed: false };
-          return (exercise?.measureMode ?? (targetReps != null ? 'reps' : 'duration')) === 'reps'
-            ? { ...base, measureMode: 'reps', targetReps }
-            : { ...base, measureMode: 'duration', targetDurationSeconds };
-        }) };
-    });
     const preset = catalog.find((exercise) => exercise.id === presetId);
     return preset ? [plannedExercise(preset, 0)] : [];
   });
@@ -200,7 +186,7 @@ export function NativeTemplateDialog({ catalog, modality, presetId, template, le
   const ligarLuz = useLuzDoDialogo();
   const elemento = elementoDaModalidade(modality);
   const SigiloModalidade = CATEGORY_ICONS[modality] ?? CATEGORY_ICONS.mixed;
-  const editing = Boolean(template || legacyWorkout);
+  const editing = Boolean(template);
   const dicaSalvar = !plans.length ? 'Adicione pelo menos um exercício para salvar.' : !name.trim() ? 'Dê um nome ao treino para salvar.' : '';
   const totalSeries = plans.reduce((sum, plan) => sum + plan.sets.length, 0);
   const toggle = (set: Set<string>, id: string) => { const next = new Set(set); if (next.has(id)) next.delete(id); else next.add(id); return next; };
@@ -219,16 +205,6 @@ export function NativeTemplateDialog({ catalog, modality, presetId, template, le
         event.preventDefault();
         if (!plans.length) { setError('Adicione pelo menos um exercício.'); return; }
         if (plans.some((plan) => !validExerciseMediaUrl(plan.imageUrl) || !validExerciseMediaUrl(plan.videoUrl))) { setError('Use uma URL http/https ou um caminho de arquivo do app para a mídia.'); return; }
-        if (legacyWorkout) {
-          if (plans.some((plan) => !catalog.find((exercise) => exercise.id === plan.exerciseId)?.legacyId)) { setError('O catálogo deste treino está incompleto. Nenhum dado foi alterado.'); return; }
-          const updated = updateWorkout(legacyWorkout.id, { name, effortLevel, scheduledAt: scheduledDate === (legacyWorkout.scheduledAt?.slice(0, 10) ?? '') ? legacyWorkout.scheduledAt : scheduledDate ? new Date(`${scheduledDate}T12:00:00`).toISOString() : '', estimatedDurationMinutes: Number(estimatedMinutes),
-            exercises: plans.map((plan, order) => ({ id: plan.id, exerciseId: catalog.find((exercise) => exercise.id === plan.exerciseId)!.legacyId!, order,
-              notes: plan.notes, imageUrl: plan.imageUrl, videoUrl: plan.videoUrl, muscleDistributionOverride: plan.muscleDistributionOverride,
-              sets: plan.sets.map((series) => ({ id: series.id, setNumber: series.setNumber, targetLoadKg: series.targetLoadKg ?? 0,
-                targetReps: series.targetReps, targetDurationSeconds: series.targetDurationSeconds, restSeconds: series.restSeconds ?? 0, loadFactor: series.loadFactor })) })) });
-          if (!updated) { setError('Não foi possível salvar este treino. Confira os valores.'); return; }
-          onClose(); return;
-        }
         const saved = saveTemplate({ ...template, name, scheduledAt: scheduledDate === (template?.scheduledAt?.slice(0, 10) ?? '') ? template?.scheduledAt : scheduledDate ? new Date(`${scheduledDate}T12:00:00`).toISOString() : undefined, modality, source: template?.source ?? 'custom', effortLevel,
           durationEstimateMode: manualMinutes === null ? 'auto' : 'manual', estimatedDurationMinutes: Number(estimatedMinutes),
           exercises: plans.map((plan, order) => ({ ...plan, order })) });
@@ -308,7 +284,7 @@ export function NativeTemplateDialog({ catalog, modality, presetId, template, le
               <span className="dg-nota">{manualMinutes === null ? 'Calculada pelas séries, descansos e transições.' : `Ajuste manual ativo. Estimativa automática: ${automaticMinutes} min.`} A recompensa final usa o tempo real.</span>
             </label>
             {manualMinutes !== null && <button type="button" className="dg-btn" data-tipo="secundario" onClick={() => setManualMinutes(null)}>Usar estimativa automática</button>}
-            {!legacyWorkout && <div className="dg-recompensa ds-pane">
+            <div className="dg-recompensa ds-pane">
               <span className="dg-recompensa-selo" aria-hidden="true"><ElementIcon element="terra" size={40} /></span>
               <div className="dg-recompensa-leitura">
                 <span className="dg-recompensa-rotulo">Prévia de recompensa · Terra</span>
@@ -316,8 +292,7 @@ export function NativeTemplateDialog({ catalog, modality, presetId, template, le
                 <span className="sr-only" aria-live="polite">{formatEarthXp(reward.earthXp)} XP de Terra</span>
               </div>
               <p className="dg-nota">Estimativa · {(reward.activeDurationSeconds / 60).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} min ativos nas séries · esforço {effortLevel}. A projeção usa {reward.estimatedDurationMinutes} min planejados; o ganho é consolidado por sessão.</p>
-            </div>}
-            {legacyWorkout && <p className="dg-projecao dg-nota">{plans.length} exercícios · {totalSeries} séries · {estimatedMinutes} min planejados. A recompensa será apresentada ao concluir a sessão.</p>}
+            </div>
           </div>
         </details>
 

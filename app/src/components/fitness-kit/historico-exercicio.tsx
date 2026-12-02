@@ -4,7 +4,6 @@ import './historico-uau.css';
 import { TrendAreaChart, type TrendPoint } from './TrendAreaChart';
 import { useChegadaSaude } from './saude-chegada';
 import { useFitnessHistory } from '@/lib/fitness/use-fitness-history';
-import { isNativeSession } from '@/lib/fitness/activity-history';
 import {
   historicoDoExercicio, recordesDoExercicio, sugestaoDeProgressao,
   type EntradaDeHistorico, type Recorde, type SerieRegistrada,
@@ -42,7 +41,7 @@ export const HistoricoDoExercicio: React.FC<{ exerciseId: string }> = ({ exercis
   const ref = useRef<HTMLElement>(null);
   const chegou = useChegadaSaude(ref, `ficha-historico:${exerciseId}`);
   const dados = useMemo(() => {
-    const historico = historicoDoExercicio(sessoes.filter(isNativeSession), exerciseId);
+    const historico = historicoDoExercicio(sessoes, exerciseId);
     return { historico, recordes: recordesDoExercicio(historico), sugestao: sugestaoDeProgressao(historico) };
   }, [sessoes, exerciseId]);
   const { historico, recordes, sugestao } = dados;

@@ -205,10 +205,7 @@ export function mergeProgressStates(
   const report: MergeReport = { conflicts: 0, keptEdits: 0, withoutBase: !base };
   const merge = createMerger(!!base, report);
   const core = mergeCore(base?.core, local.core, remote.core, merge);
-  const fitnessMerged = merge(base?.fitness, local.fitness, remote.fitness, 'fitness', 'local') as Data;
-  // The fitness module follows the core's active profile on this device.
-  const fitness: Data = {};
-  for (const key of Object.keys(local.fitness)) fitness[key] = key === 'currentAccountId' ? local.fitness.currentAccountId : fitnessMerged[key];
+  const fitness = merge(base?.fitness, local.fitness, remote.fitness, 'fitness', 'local') as Data;
   return { core, fitness, report };
 }
 

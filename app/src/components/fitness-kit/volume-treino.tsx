@@ -18,15 +18,14 @@ const rotulo = (start: number, granularity: Granularity, longo = false) => {
 
 /**
  * Workout volume over time (item 16b): minutes trained per week or month, with the number of
- * sessions, from the native and the legacy sessions of the active profile.
+ * sessions.
  */
 export function VolumeDeTreino({ order = 2 }: { order?: number }) {
   const [granularity, setGranularity] = useState<Granularity>('week');
   const { weekStartsOn } = useWeekStartsOnPreference();
-  const native = useWorkoutStore((state) => state.nativeDataById[state.currentAccountId ?? 'local']);
-  const legacy = useWorkoutStore((state) => state.accountDataById[state.currentAccountId ?? 'local']);
-  const volume = useMemo(() => workoutVolume({ native, legacy }, { granularity, count: QUANTOS[granularity], now: new Date(), weekStartsOn: weekStartsOn === 1 ? 1 : 0 }),
-    [native, legacy, granularity, weekStartsOn]);
+  const sessions = useWorkoutStore((state) => state.nativeHistory);
+  const volume = useMemo(() => workoutVolume(sessions, { granularity, count: QUANTOS[granularity], now: new Date(), weekStartsOn: weekStartsOn === 1 ? 1 : 0 }),
+    [sessions, granularity, weekStartsOn]);
   const maior = Math.max(1, ...volume.periods.map((period) => period.minutes));
   const atual = volume.periods.length - 1;
   const tem = volume.sessions > 0;

@@ -23,34 +23,6 @@ async function legacyState(db){
  ) as value`)).rows[0].value;
 }
 
-test('hosted column variant installs closed, preserves legacy rows/schema/policies/triggers, and permits integral opt-in only after release',async()=>{
- const db=await createLegacyDatabase();
- try{
-  await hostedShape(db);
-  const legacy=randomUUID(),fresh=randomUUID();
-  await db.query('insert into auth.users(id) values($1),($2)',[legacy,fresh]);
-  await userQuery(db,legacy,'insert into public.drafts(user_id,title,notes,payload) values($1,$2,$3,$4)',[legacy,'Synthetic legacy idea','Untouched notes',{kept:true}]);
-  await userQuery(db,legacy,'insert into public.sequence_memberships(user_id,sequence_id,habit_id,payload) values($1,$2,$3,$4)',[legacy,'sequence-fixture','habit-fixture',{kept:true}]);
-  const before=await legacyState(db);
-  const rows=(await db.query('select to_jsonb(d) as value from public.drafts d')).rows;
-  const membership=(await db.query('select to_jsonb(m) as value from public.sequence_memberships m')).rows;
-  await db.exec(migration);
-  assert.deepEqual(await legacyState(db),before);
-  assert.deepEqual((await db.query('select to_jsonb(d) as value from public.drafts d')).rows,rows);
-  assert.deepEqual((await db.query('select to_jsonb(m) as value from public.sequence_memberships m')).rows,membership);
-  assert.equal((await db.query('select writes_enabled from progress_private.release_gate')).rows[0].writes_enabled,false);
-  assert.equal((await db.query("select count(*)::int as n from pg_trigger where tgname='progress_account_write_guard'")).rows[0].n,10);
-  assert.equal((await userQuery(db,legacy,'select public.progress_account_read($1) as value',[legacy])).rows[0].value.kind,'legacy');
-  const f=fixture(),archive=await f.createProgressBackup(f.captureProgress('http://fixture.test'));
-  const commit=()=>userQuery(db,fresh,'select public.progress_account_commit($1,$2,$3,$4,$5) as value',[fresh,'empty',randomUUID(),archive,true]);
-  await assert.rejects(commit(),/progress_release_closed/);
-  await db.exec('update progress_private.release_gate set writes_enabled=true where singleton'); // synthetic database owner only
-  await commit();
-  assert.equal((await userQuery(db,fresh,'select public.progress_account_read($1) as value',[fresh])).rows[0].value.archive,archive);
-  await userQuery(db,legacy,'update public.drafts set notes=$2 where user_id=$1',[legacy,'Still writable for the legacy owner']);
- }finally{await db.close();}
-});
-
 test('incompatible owner dependencies or disabled legacy RLS abort before creating integral objects',async()=>{
  const db=await createLegacyDatabase();
  try{

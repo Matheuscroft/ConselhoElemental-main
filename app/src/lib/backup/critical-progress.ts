@@ -1,7 +1,7 @@
 import { readProfileReminders } from '@/lib/reminders/profile-reminder-codec';
 import type { ProgressSnapshot } from './progress-backup';
 import type { ElementId } from '@/types';
-import { auditFitnessAccount } from './fitness-audit';
+import { auditWorkouts } from './fitness-audit';
 import { auditProgressLinks } from './progress-links';
 
 export interface ProgressIssue { path: string; message: string }
@@ -116,13 +116,7 @@ export function auditCriticalProgress(snapshot: ProgressSnapshot): CriticalProgr
   profile(core, 'core');
   list(core.accounts, 'core.accounts', () => {});
   for (const [id, data] of Object.entries(core.accountDataById as Data)) profile(data, `core.accountDataById[${JSON.stringify(id)}]`);
-  for (const map of ['accountDataById', 'nativeDataById'] as const) {
-    for (const [id, value] of Object.entries(snapshot.stores.fitness.state[map] as Data)) {
-      const path = `fitness.${map}[${JSON.stringify(id)}]`;
-      if (!shape(value, path)) continue;
-      auditFitnessAccount(value, path, map === 'nativeDataById', add);
-    }
-  }
+  auditWorkouts(snapshot.stores.fitness.state, 'fitness', add);
   auditProgressLinks(snapshot, add);
   return { issues, truncated };
 }

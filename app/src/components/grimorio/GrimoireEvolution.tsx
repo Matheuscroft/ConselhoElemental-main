@@ -6,7 +6,6 @@ import { collectLedger } from '@/lib/domain/ledger';
 import { xpTimeline, XP_ORIGINS, type Granularity, type XpOrigin, type XpPeriod } from '@/lib/domain/xp-timeline';
 import { useWeekStartsOnPreference } from '@/lib/temporal/preferences';
 import { useAppStore } from '@/stores/appStore';
-import { useWorkoutStore } from '@/stores/workoutStore';
 import { Segmento } from './GrimoireHistory';
 import { AdesaoAosCiclos, TempoPorArea } from './EvolucaoPaineis';
 import { useChegadaGrimorio } from './useChegadaGrimorio';
@@ -58,7 +57,6 @@ export function GrimoireEvolution({ now }: { now: Date }) {
   const user = useAppStore(state => state.user);
   const sequenceMemberships = useAppStore(state => state.sequenceMemberships);
   const customAreas = useAppStore(state => state.customAreas);
-  const treinos = useWorkoutStore(state => state.accountDataById[state.currentAccountId ?? 'local']?.gamificationLedger);
   const { weekStartsOn } = useWeekStartsOnPreference();
   const [granularity, setGranularity] = useState<Granularity>('week');
   const [foco, setFoco] = useState<number | null>(null);
@@ -67,7 +65,7 @@ export function GrimoireEvolution({ now }: { now: Date }) {
 
   const core = useMemo(() => ({ tasks, habits, quests, projects, executionLogs, user, sequenceMemberships }) as unknown as Record<string, unknown>,
     [tasks, habits, quests, projects, executionLogs, user, sequenceMemberships]);
-  const events = useMemo(() => collectLedger({ core, workout: treinos ? { gamificationLedger: treinos } : null }), [core, treinos]);
+  const events = useMemo(() => collectLedger({ core }), [core]);
   const opcoes = useMemo(() => ({ granularity, count: QUANTOS, now, weekStartsOn: (weekStartsOn === 1 ? 1 : 0) as 0 | 1 }), [granularity, now, weekStartsOn]);
   const linha = useMemo(() => xpTimeline(events, opcoes), [events, opcoes]);
 

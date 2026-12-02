@@ -1,11 +1,10 @@
 /**
  * The ledger of what was executed (item 12; model in docs/01-Domain-Core/00-Entidades.md §4).
  *
- * Today "something was done" lives in five places, each with part of the fact:
+ * Today "something was done" lives in four places, each with part of the fact:
  * cycle completions (`xpAwarded`), encargo and step receipts (`completionXp`),
- * execution logs of native workouts (`executedValue`, paid to Terra), journey and
- * grande obra bonuses (`completionBonus`) and the legacy workout ledger
- * (`gamificationLedger`). This reads all of them into one list of events, each
+ * execution logs of workouts (`executedValue`, paid to Terra) and journey and
+ * grande obra bonuses (`completionBonus`). This reads all of them into one list of events, each
  * with the XP it actually credited and its element, without changing anything.
  *
  * `reconcileXp` compares the sum of the events with the stored balances
@@ -27,9 +26,9 @@ const ELEMENTS: readonly Element[] = ['fogo', 'agua', 'ar', 'terra'];
 const element = (value: unknown): Element | null => ELEMENTS.includes(value as Element) ? value as Element : null;
 export const XP_KEY: Record<Element, 'xp_fire' | 'xp_water' | 'xp_air' | 'xp_earth'> = { fogo: 'xp_fire', agua: 'xp_water', ar: 'xp_air', terra: 'xp_earth' };
 
-export type LedgerSource = 'cycle' | 'task' | 'step' | 'native' | 'workout' | 'bonus' | 'spark' | 'clarity' | 'resonance' | 'harmony' | 'milestone';
+export type LedgerSource = 'cycle' | 'task' | 'step' | 'native' | 'bonus' | 'spark' | 'clarity' | 'resonance' | 'harmony' | 'milestone';
 /** Executions: what was done. Bonuses (`bonus`, `spark`, `clarity`, `resonance`) are paid on top of them. */
-export const EXECUTION_SOURCES: readonly LedgerSource[] = ['cycle', 'task', 'step', 'native', 'workout'];
+export const EXECUTION_SOURCES: readonly LedgerSource[] = ['cycle', 'task', 'step', 'native'];
 export interface LedgerEvent {
   /** Stable: `<source>:<record id>`. */
   id: string;
@@ -75,13 +74,11 @@ export const roundXp = (value: number) => Math.round(value * 1000) / 1000;
 export const fireSparkOf = (xp: number) => roundXp(Math.max(0, xp) * RESONANCE.fireSpark);
 
 export interface LedgerInput {
-  /** One profile's core state (the active one or an `accountDataById` entry). */
+  /** The main store's state. */
   core: Data;
-  /** The same profile's legacy workout data (`workoutStore.accountDataById[profile]`), if any. */
-  workout?: Data | null;
 }
 
-export function collectLedger({ core, workout }: LedgerInput): LedgerEvent[] {
+export function collectLedger({ core }: LedgerInput): LedgerEvent[] {
   const events: LedgerEvent[] = [];
   const nativeLogIds = new Set<string>();
   const minutesOf = (value: unknown) => typeof value === 'number' ? value : null;
@@ -165,13 +162,6 @@ export function collectLedger({ core, workout }: LedgerInput): LedgerEvent[] {
   // Days closed (`day-close.ts`): Harmonia and the weekly and monthly milestones of each ciclo.
   events.push(...dayEvents(core));
 
-  // Legacy workout sessions: their ledger entry paid Terra.
-  for (const entry of list(workout?.gamificationLedger)) {
-    const xp = positive(entry.xpAwarded);
-    if (xp === null || typeof entry.id !== 'string') continue;
-    events.push({ id: `workout:${entry.id}`, source: 'workout', subjectId: textOf(entry.sessionId), rootId: null, areaId: null, subareaId: null,
-      occurredAt: textOf(entry.appliedAt), day: null, element: 'terra', xp, minutes: null, ruleset: textOf(entry.formulaVersion) });
-  }
   return events;
 }
 

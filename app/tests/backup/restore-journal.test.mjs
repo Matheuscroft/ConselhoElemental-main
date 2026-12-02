@@ -23,7 +23,7 @@ async function setup(beforeOverride) {
   const snapshot=f.captureProgress(origin);
   const before=beforeOverride??Object.fromEntries(Object.entries(snapshot.stores).map(([part,v])=>[part,JSON.stringify({state:v.state,version:v.version})]));
   const target=structuredClone(snapshot);target.stores.core.state.drafts[0].title='Importado';
-  target.stores.fitness.state.nativeDataById.local={nativeCatalog:[],templates:[],sequences:[],nativeCheckins:{},activeNativeSession:null,nativeHistory:[{id:'00000000-0000-4000-8000-000000000001',nameSnapshot:'Sessão sintética',status:'completed',startedAt:'2026-10-28T12:00:00Z',completedAt:'2026-10-28T12:01:00Z',durationSeconds:60,totalER:0,exerciseResults:[]}]};
+  target.stores.fitness.state.nativeHistory=[{id:'00000000-0000-4000-8000-000000000001',nameSnapshot:'Sessão sintética',status:'completed',startedAt:'2026-10-28T12:00:00Z',completedAt:'2026-10-28T12:01:00Z',durationSeconds:60,totalER:0,exerciseResults:[]}];
   const backup=await f.createProgressBackup(target);
   const text=await prepareRestoreJournal(before,backup,origin);
   const expected=JSON.parse(await mod.exports.decodeRestoreJournalPayload(JSON.parse(text).payload)).target;

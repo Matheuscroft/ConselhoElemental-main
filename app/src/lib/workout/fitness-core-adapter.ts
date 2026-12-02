@@ -21,7 +21,6 @@ export function workoutHabitData(template: WorkoutTemplate, daysOfWeek: number[]
 export function scheduleSequenceAsRotation(sequenceId: string, daysOfWeek: number[]): CycleSequence {
   const library = useWorkoutStore.getState();
   const core = useAppStore.getState();
-  if ((library.currentAccountId ?? 'local') !== (core.currentAccountId ?? 'local')) throw new Error('A conta mudou. Reabra a biblioteca.');
   const sequence = core.cycleSequences.find((item) => item.id === sequenceId && item.memberRestriction === 'WORKOUT');
   const templateIds = sequence?.templateIds ?? [];
   if (!sequence || templateIds.length < 2 || new Set(templateIds).size !== templateIds.length) throw new Error('A sequência precisa de ao menos dois treinos diferentes.');

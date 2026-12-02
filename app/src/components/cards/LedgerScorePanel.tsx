@@ -1,5 +1,4 @@
 import { useAppStore } from '@/stores/appStore';
-import { useWorkoutStore } from '@/stores/workoutStore';
 import { ScoreHierarchyPanel } from './ScoreHierarchyPanel';
 
 /**
@@ -14,7 +13,6 @@ export function LedgerScorePanel({ presentation }: { presentation?: 'default' | 
   const executionLogs = useAppStore(state => state.executionLogs);
   const customAreas = useAppStore(state => state.customAreas);
   const customSubareas = useAppStore(state => state.customSubareas);
-  const gamificationLedger = useWorkoutStore(state => state.accountDataById[state.currentAccountId ?? 'local']?.gamificationLedger);
   return <ScoreHierarchyPanel presentation={presentation} tasks={tasks} habits={habits} quests={quests} projects={projects} executionLogs={executionLogs}
-    workout={gamificationLedger ? { gamificationLedger } : null} customAreas={customAreas} customSubareas={customSubareas} />;
+    customAreas={customAreas} customSubareas={customSubareas} />;
 }

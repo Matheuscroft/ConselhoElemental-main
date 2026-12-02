@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fixture } from './load-progress.mjs';
 
-// Item 14 (01/12/2026): creating and switching profiles left the app; what remains here is the fitness hydration that
+// Item 14 (01/12/2026): creating and switching profiles left the app; what remains here is the Treinos hydration that
 // every load still goes through.
 
 const json = value => JSON.parse(JSON.stringify(value));
@@ -20,19 +20,14 @@ function activity(core) {
   core.getState().recordHabitQuantity(habit.id, new Date(2026, 9, 27, 12));
 }
 
-test('fitness initial hydration completes and explicit reload notifies once with the active projection', async () => {
+test('Treinos hydration completes and an explicit reload notifies once with what was saved', async () => {
   const f = fixture();
   assert.equal(f.fitness.persist.hasHydrated(), true);
-  const a = f.core.getState().createAccount('A', false);
-  const workout = f.fitness.getState().createWorkout({ name: 'Plano A', effortLevel: 1, exercises: [] });
-  assert.ok(workout);
-  const native = { nativeCatalog: [], templates: [{ id: 'template-a', name: 'Plano nativo' }], sequences: [], nativeCheckins: {}, activeNativeSession: null, nativeHistory: [{ id: 'session-a', status: 'completed' }] };
-  f.fitness.setState({ nativeDataById: { [a.id]: native } });
-  f.fitness.getState().syncAccountContext(a.id);
+  f.fitness.setState({ templates: [{ id: 'template-a', name: 'Plano' }], nativeHistory: [{ id: 'session-a', status: 'completed' }] });
   const before = json(f.fitness.persist.getOptions().partialize(f.fitness.getState()));
   const xp = content(f.core).user;
   let finished = 0;
-  f.fitness.persist.onFinishHydration(state => { finished++; assert.equal(state.currentAccountId, a.id); assert.deepEqual(json(state.nativeHistory), native.nativeHistory); });
+  f.fitness.persist.onFinishHydration(state => { finished++; assert.deepEqual(json(state.nativeHistory), before.nativeHistory); });
   await f.fitness.persist.rehydrate();
   assert.equal(finished, 1);
   assert.equal(f.fitness.persist.hasHydrated(), true);
@@ -40,9 +35,16 @@ test('fitness initial hydration completes and explicit reload notifies once with
   assert.deepEqual(content(f.core).user, xp);
   const reload = fixture([...f.memory]);
   assert.equal(reload.fitness.persist.hasHydrated(), true);
-  assert.equal(reload.fitness.getState().currentAccountId, a.id);
-  assert.deepEqual(json(reload.fitness.getState().nativeHistory), native.nativeHistory);
-  assert.equal(reload.fitness.getState().getWorkoutById(workout.id)?.name, 'Plano A');
+  assert.deepEqual(json(reload.fitness.persist.getOptions().partialize(reload.fitness.getState())), before);
+});
+
+test('a Treinos shape from before the fresh start opens empty and is saved in the new shape', () => {
+  const old = JSON.stringify({ state: { currentAccountId: 'local', accountDataById: { local: { sessions: [] } }, nativeDataById: { local: { nativeHistory: [{ id: 's' }] } } }, version: 0 });
+  const f = fixture([['dominio-do-mago-workout-storage-v1', old]]);
+  assert.deepEqual(f.fitness.getState().nativeHistory, []);
+  const saved = JSON.parse(f.memory.get('dominio-do-mago-workout-storage-v1'));
+  assert.equal(saved.version, 2);
+  assert.deepEqual(Object.keys(saved.state).sort(), ['activeNativeSession', 'bodyMeasurements', 'customExercises', 'nativeCheckins', 'nativeHistory', 'ratings', 'templates']);
 });
 
 test('backup refuses capture while fitness hydration is pending or failed', async () => {

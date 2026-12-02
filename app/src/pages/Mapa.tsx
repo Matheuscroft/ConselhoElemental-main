@@ -16,10 +16,9 @@ const rota = APP_ROUTES.find(r => r.id === 'mapa')!;
 
 export const Mapa: React.FC = () => {
   const { getCompletedTasksToday, getCompletedHabitsToday, getStreak } = useAppStore();
-  const { getPlannedWorkouts, getActiveSession, getWorkoutStats } = useWorkoutStore();
-
-  const activeSession = getActiveSession();
-  const stats = getWorkoutStats();
+  const activeSession = useWorkoutStore((state) => state.activeNativeSession);
+  const templates = useWorkoutStore((state) => state.templates.length);
+  const completed = useWorkoutStore((state) => state.nativeHistory.filter((session) => session.status === 'completed').length);
 
   const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
   const streak = getStreak();
@@ -27,8 +26,8 @@ export const Mapa: React.FC = () => {
     santuario: `Sequência de ${plural(streak, 'dia', 'dias')}`,
     rituais: `${plural(getCompletedTasksToday(), 'concluído', 'concluídos')} hoje`,
     ciclos: `${plural(getCompletedHabitsToday(), 'hábito', 'hábitos')} hoje`,
-    treinos: activeSession ? 'Sessão em andamento' : plural(getPlannedWorkouts().length, 'planejado', 'planejados'),
-    'treinos-historico': plural(stats.completedWorkouts, 'concluído', 'concluídos'),
+    treinos: activeSession ? 'Sessão em andamento' : plural(templates, 'treino salvo', 'treinos salvos'),
+    'treinos-historico': plural(completed, 'concluído', 'concluídos'),
   };
 
   return (

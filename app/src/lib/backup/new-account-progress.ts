@@ -5,7 +5,7 @@ import { ACCOUNT_BINDING_KEY } from './account-binding';
 import { ACCOUNT_INTENT_KEY } from './account-intent';
 import { ACCOUNT_RESOLUTION_KEY } from './account-resolution-key';
 import { accountConfirmationRedirect } from './account-access';
-import { createProgressBackup, BACKUP_FORMAT, STORE_KEYS, type ProgressSnapshot } from './progress-backup';
+import { createProgressBackup, BACKUP_FORMAT, FITNESS_STORE_VERSION, STORE_KEYS, type ProgressSnapshot } from './progress-backup';
 import { readWorkspaceBaseline, assertWorkspaceBaseline } from './workspace-preview';
 import { prepareLocalAssociationReview, prepareRemoteAssociationReview } from './association-review';
 import { prepareRestoreJournal, reviewPendingRestore, type RestoreStorage } from './restore-journal';
@@ -28,8 +28,8 @@ export function createNewProgressSnapshot(origin: string): ProgressSnapshot {
         actions: [], tasks: [], habits: [], cycleSequences: [], sequenceMemberships: [],
         commitments: [], projects: [], quests: [], drafts: [],
       } },
-      fitness: { key: STORE_KEYS.fitness, version: 0, state: {
-        currentAccountId: 'local', accountDataById: {}, nativeDataById: {},
+      fitness: { key: STORE_KEYS.fitness, version: FITNESS_STORE_VERSION, state: {
+        customExercises: [], templates: [], activeNativeSession: null, nativeHistory: [], nativeCheckins: {}, bodyMeasurements: [], ratings: [],
       } },
     },
   };

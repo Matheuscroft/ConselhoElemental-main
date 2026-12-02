@@ -37,10 +37,10 @@ test('stored pair rejects incomplete, unsupported and structurally unsafe baseli
 test('execute and recovery reject both sides of a rehashed journal before any write',async()=>{
  const variants=[
   j=>{j.target.core='{}';},
-  j=>{const v=JSON.parse(j.target.fitness);v.state.accountDataById.local.exercisesCatalog.push({id:'criado',name:'Criado',instructions:null});j.target.fitness=JSON.stringify(v);},
-  j=>{const v=JSON.parse(j.before.fitness);v.state.accountDataById.local.strengthStat='invalid';j.before.fitness=JSON.stringify(v);},
-  j=>{const v=JSON.parse(j.target.fitness);v.state.nativeDataById.local.activeNativeSession.status='cancelled';j.target.fitness=JSON.stringify(v);},
-  j=>{const v=JSON.parse(j.before.fitness);v.state.nativeDataById.local.activeNativeSession.executionMode='invalid';j.before.fitness=JSON.stringify(v);},
+  j=>{const v=JSON.parse(j.target.fitness);v.state.customExercises.push({id:'criado',name:'Criado',instructions:null});j.target.fitness=JSON.stringify(v);},
+  j=>{const v=JSON.parse(j.before.fitness);v.state.ratings.push({sessionId:'',stars:9});j.before.fitness=JSON.stringify(v);},
+  j=>{const v=JSON.parse(j.target.fitness);v.state.activeNativeSession.status='cancelled';j.target.fitness=JSON.stringify(v);},
+  j=>{const v=JSON.parse(j.before.fitness);v.state.activeNativeSession.executionMode='invalid';j.before.fitness=JSON.stringify(v);},
   j=>{j.before.fitness=null;},
   j=>editPair(j.target,v=>v.version=1),
   j=>editPair(j.target,v=>v.state.user.xp_fire=-1),

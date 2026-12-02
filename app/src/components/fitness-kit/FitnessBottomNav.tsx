@@ -13,7 +13,7 @@ interface NavItem {
 }
 
 const ITEMS: NavItem[] = [
-  { id: 'workouts', label: 'Treinos', icon: FITNESS_ICONS.strength, path: '/treinos', isActive: (p) => p === '/treinos' || p.startsWith('/treinos/preview') || p.startsWith('/treinos/plano') },
+  { id: 'workouts', label: 'Treinos', icon: FITNESS_ICONS.strength, path: '/treinos', isActive: (p) => p === '/treinos' || p.startsWith('/treinos/preview') },
   { id: 'history', label: 'Histórico', icon: History, path: '/treinos?tab=history', isActive: (p) => p.startsWith('/treinos/historico') },
   { id: 'body', label: 'Corpo', icon: Activity, path: '/treinos?tab=body', isActive: p => p.startsWith('/treinos/corpo') },
   { id: 'health', label: 'Saúde', icon: BarChart3, path: '/treinos?tab=health', isActive: (p) => p.startsWith('/treinos/insights') || p.startsWith('/treinos/semana') || p.startsWith('/treinos/painel') },

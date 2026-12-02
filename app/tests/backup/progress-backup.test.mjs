@@ -9,10 +9,8 @@ function seed(f) {
   f.core.getState().configureHabitDailyTracking(habit.id,{unit:'repetições',target:3,step:1});
   f.core.getState().recordHabitQuantity(habit.id,day);f.core.getState().completeHabit(habit.id,5,day);
   f.core.getState().addDraft('Plano','Notas');
-  // Canonical/legacy fixture history; never run reward commands during restore tests.
-  const fitness=f.fitness.getState();
-  f.fitness.setState({accountDataById:{...fitness.accountDataById,local:{...fitness.accountDataById.local,sessions:[{id:'legacy-session',workoutId:'plan-1',status:'completed'}],gamificationLedger:[{id:'receipt',sessionId:'legacy-session',xpAwarded:12}]}},
-    nativeDataById:{local:{nativeCatalog:[],templates:[{id:'plan-2',name:'Fixture'}],sequences:[],nativeCheckins:{},activeNativeSession:null,nativeHistory:[{id:'native-session',templateId:'plan-2',status:'completed'}]}}});
+  // Fixture history; never run reward commands during restore tests.
+  f.fitness.setState({templates:[{id:'plan-2',name:'Fixture'}],nativeHistory:[{id:'native-session',templateId:'plan-2',status:'completed'},{id:'native-session-2',templateId:'plan-2',status:'completed'}]});
 }
 
 test('archive preserves both real persist projections, completion snapshots, counters and IDs without commands',async()=>{
@@ -50,7 +48,7 @@ test('all local profiles remain in the archive; the active root is not replaced 
   f.core.getState().switchAccount(first.id);f.core.getState().addDraft('A atual','');
   const snapshot=f.captureProgress('http://example.test');const {backup,summary}=await f.inspectProgressBackup(await f.createProgressBackup(snapshot));
   assert.equal(summary.profiles,2);assert.equal(summary.drafts,2);assert.equal(backup.source.accountId,first.id);
-  assert.ok(backup.stores.core.state.accountDataById[second.id]);assert.ok(backup.stores.fitness.state.accountDataById[second.id]);
+  assert.ok(backup.stores.core.state.accountDataById[second.id]);
   assert.ok(backup.stores.core.state.drafts.some(draft=>draft.title==='A atual'));
 });
 
@@ -69,6 +67,7 @@ test('tampered, truncated, oversized, future and credential-shaped envelopes are
 test('nonfinite existing values, mismatched accounts and changed persistence schema fail closed',async()=>{
   const f=fixture();const original=f.captureProgress('http://example.test');
   const invalid=structuredClone(original);invalid.stores.core.state.user.xp_fire=Infinity;await assert.rejects(f.createProgressBackup(invalid),/número inválido/);
-  const mixed=structuredClone(original);mixed.stores.fitness.state.currentAccountId='other';await assert.rejects(f.createProgressBackup(mixed),/não estão alinhadas/);
+  const mixed=structuredClone(original);mixed.stores.fitness.state.accountDataById={};await assert.rejects(f.createProgressBackup(mixed),/Estrutura de backup incompatível/);
+  const older=structuredClone(original);older.stores.fitness.version=0;await assert.rejects(f.createProgressBackup(older),/Versão de armazenamento incompatível/);
   f.core.persist.setOptions({name:'unknown'});assert.throws(()=>f.captureProgress('http://example.test'),/configuração/);
 });

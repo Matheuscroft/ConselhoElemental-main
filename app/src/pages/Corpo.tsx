@@ -1,4 +1,4 @@
-import { isNativeSession, sessionActivity } from '@/lib/fitness/activity-history';
+import { sessionActivity } from '@/lib/fitness/activity-history';
 import { useFitnessHistory } from '@/lib/fitness/use-fitness-history';
 import React, { useMemo, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -43,7 +43,6 @@ const BodyContent: React.FC<{ embedded: boolean }> = ({ embedded }) => {
   const latest = useWorkoutStore((state) => state.getLatestBodyMeasurement());
   const history = useWorkoutStore(useShallow((state) => state.getBodyMeasurementHistory()));
   const sessions = useFitnessHistory();
-  const getWorkoutById = useWorkoutStore((state) => state.getWorkoutById);
   const deleteMeasurement = useWorkoutStore((state) => state.deleteBodyMeasurement);
   const metrics = useMemo(() => mapMeasurementToMetrics(latest), [latest]);
   const fields = latest ? BODY_MEASUREMENT_FIELDS.filter((field) => typeof latest[field.key] === 'number') : [];
@@ -135,9 +134,9 @@ const BodyContent: React.FC<{ embedded: boolean }> = ({ embedded }) => {
           ) : (
             <div className="saude-lista">
               {recent.map((session, index) => {
-                const category = (isNativeSession(session) ? session.exerciseResults[0]?.modality : getWorkoutById(session.workoutId)?.category) ?? 'mixed';
+                const category = session.exerciseResults[0]?.modality ?? 'mixed';
                 return (
-                  <WorkoutHistoryCard key={session.id} order={index + 8} name={isNativeSession(session) ? session.nameSnapshot : session.workoutNameSnapshot}
+                  <WorkoutHistoryCard key={session.id} order={index + 8} name={session.nameSnapshot}
                     dateLabel={new Date(session.completedAt ?? session.startedAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}
                     modalityLabel={CATEGORY_LABELS[category]}
                     element={elementoDaModalidade(category)}

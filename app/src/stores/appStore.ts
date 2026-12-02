@@ -505,13 +505,10 @@ interface AccountScopedData {
   drafts: Draft[];
 }
 
-/** The active profile's legacy workout data (its `gamificationLedger`), provided by the workout store. */
-let workoutLedger: () => Record<string, unknown> | null = () => null;
-export function provideWorkoutLedger(read: () => Record<string, unknown> | null): void { workoutLedger = read; }
 const XP_FIELDS = ['xp_fire', 'xp_water', 'xp_air', 'xp_earth'] as const;
 /** XP per element is the sum of the executed events (item 12, Matheus 01/12/2026): every XP has its origin. */
 function xpFromLedger(core: Record<string, unknown>, user: User): User {
-  const totals = xpByElement(collectLedger({ core, workout: workoutLedger() }));
+  const totals = xpByElement(collectLedger({ core }));
   const next = { xp_fire: totals.fogo, xp_water: totals.agua, xp_air: totals.ar, xp_earth: totals.terra };
   return XP_FIELDS.every(key => Math.abs((user[key] ?? 0) - next[key]) < 1e-9) ? user : { ...user, ...next };
 }
@@ -3925,7 +3922,7 @@ export const useAppStore = create<AppState>()(
         // Fundação da Terra / Conquista da Água (02-Motor §8.3–8.4; Matheus, 01/12/2026): a share of what was executed
         // inside it, frozen now, paid once per goal for life. Reopening removes it; the claim stays.
         const claimed = plan.entity.resonanceClaimedAt;
-        const basis = completed && !claimed ? goalResonanceBasis(collectLedger({ core: state as unknown as Record<string, unknown>, workout: workoutLedger() }),
+        const basis = completed && !claimed ? goalResonanceBasis(collectLedger({ core: state as unknown as Record<string, unknown> }),
           new Set(plan.trail.steps.map(step => step.id))) : 0;
         const resonanceBonus = completed && !claimed && basis > 0 ? { id: crypto.randomUUID(), amount: roundXp(basis * RESONANCE.goal),
           elementId: kind === 'project' ? 'terra' as const : 'agua' as const, basis, completedAt, ruleset: 'goal-resonance-v1' as const } : undefined;
@@ -4356,7 +4353,7 @@ export const useAppStore = create<AppState>()(
       // executions plus their bonuses. Counts say how many encargos were concluded and how many cycle completions paid.
       getElementScores: () => {
         const state = get();
-        const events = collectLedger({ core: state as unknown as Record<string, unknown>, workout: workoutLedger() });
+        const events = collectLedger({ core: state as unknown as Record<string, unknown> });
         const totals = xpByElement(events);
         const habitCount: Record<ElementId, number> = { terra: 0, fogo: 0, agua: 0, ar: 0 };
         for (const event of events) if (event.source === 'cycle' && event.element) habitCount[event.element] += 1;
@@ -4378,7 +4375,7 @@ export const useAppStore = create<AppState>()(
         const state = get();
         const areaMap: Record<string, { score: number; taskCount: number; habitCount: number }> = {};
         const of = (areaId: string) => (areaMap[areaId] ??= { score: 0, taskCount: 0, habitCount: 0 });
-        for (const event of collectLedger({ core: state as unknown as Record<string, unknown>, workout: workoutLedger() })) {
+        for (const event of collectLedger({ core: state as unknown as Record<string, unknown> })) {
           if (!event.areaId || !EXECUTION_SOURCES.includes(event.source)) continue;
           of(event.areaId).score += event.xp;
           if (event.source === 'cycle') of(event.areaId).habitCount += 1;

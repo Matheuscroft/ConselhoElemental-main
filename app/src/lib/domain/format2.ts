@@ -166,7 +166,7 @@ export function encodeCore(core: Data): Data {
 
 // ---------- decode ----------
 
-function decodeProfile(profile: Data, workout: Data | null): Data {
+function decodeProfile(profile: Data): Data {
   const groups = new Map<string, Data[]>();
   for (const event of list(profile.events)) {
     const key = `${event.kind}|${text(event.subjectId) ?? ''}`;
@@ -230,7 +230,7 @@ function decodeProfile(profile: Data, workout: Data | null): Data {
     const closes = list(profile.events).filter(event => event.kind === 'day_close' && record(event.data)).map(event => event.data as Data);
     const user: Data = { ...profile.user, ...(closes.length ? { dayCloses: closes } : {}) };
     out.user = user;
-    const totals = xpByElement(collectLedger({ core: out, workout }));
+    const totals = xpByElement(collectLedger({ core: out }));
     const progress = userProgress({ tasks: list(out.tasks) as unknown as Task[], habits: list(out.habits) as unknown as Habit[], projects: list(out.projects) as unknown as Project[], quests: list(out.quests) as unknown as Quest[] });
     out.user = { ...user, ...Object.fromEntries(Object.entries(XP_FIELDS).map(([element, key]) => [key, totals[element as keyof typeof XP_FIELDS]])), ...progress };
   }
@@ -238,20 +238,14 @@ function decodeProfile(profile: Data, workout: Data | null): Data {
 }
 
 /**
- * The main store's state as the app holds it, from format 2. `fitness` is the workout store's state
- * (its legacy sessions also pay Terra). The active profile's entry in `accountDataById` is rebuilt
- * from the top level, current rather than stale.
+ * The main store's state as the app holds it, from format 2. The active profile's entry in
+ * `accountDataById` is rebuilt from the top level, current rather than stale.
  */
-export function decodeCore(core: Data, fitness: Data | null): Data {
+export function decodeCore(core: Data): Data {
   const current = text(core.currentAccountId);
-  const workoutOf = (profileId: string | null) => {
-    const byProfile = record(fitness?.accountDataById) ? fitness.accountDataById : {};
-    const data = byProfile[profileId ?? 'local'];
-    return record(data) ? data : null;
-  };
-  const out = decodeProfile(core, workoutOf(current));
+  const out = decodeProfile(core);
   if (record(core.accountDataById)) {
-    const profiles: Data = Object.fromEntries(Object.entries(core.accountDataById).map(([id, data]) => [id, record(data) ? ordered(decodeProfile(data, workoutOf(id)), PROFILE_KEYS) : data]));
+    const profiles: Data = Object.fromEntries(Object.entries(core.accountDataById).map(([id, data]) => [id, record(data) ? ordered(decodeProfile(data), PROFILE_KEYS) : data]));
     if (current && list(core.accounts).some(account => account.id === current)) profiles[current] = pick(out, PROFILE_KEYS);
     out.accountDataById = profiles;
   }
@@ -287,10 +281,10 @@ function factCount(core: Data): number {
  * Format 2 of `core` only when the way back reproduces it: encoding what decoding gives is the
  * same text, and every executed record is still there. Otherwise `null` (save in format 1).
  */
-export function encodeCoreFaithfully(core: Data, fitness: Data | null): Data | null {
+export function encodeCoreFaithfully(core: Data): Data | null {
   try {
     const encoded = encodeCore(core);
-    const decoded = decodeCore(encoded, fitness);
+    const decoded = decodeCore(encoded);
     if (canonicalJson(encodeCore(decoded)) !== canonicalJson(encoded)) return null;
     if (factCount(decoded) !== factCount(core)) return null;
     return encoded;
