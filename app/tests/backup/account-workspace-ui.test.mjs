@@ -31,6 +31,7 @@ const receipt={userId:uid,operationId:'synthetic-operation',revision:'synthetic-
   if(id.endsWith('/connect-account-progress'))return Object.fromEntries(['connectCurrentAccountProgress','receiveReviewedAccountProgress','resumeAccountConnection'].map(name=>[name,(...args)=>new Promise((resolve,reject)=>requests.push({name,args,resolve,reject}))]));
   if(id.endsWith('/account-deleted'))return {takeAccountDeletedNotice:()=>false};
   if(id.endsWith('/account-switch'))return {releaseDeviceFromPreviousAccount:async()=>{switches.push('release');if(switchFails)throw Error('Há alterações da outra conta que ainda não foram salvas nela.');memory.delete('conselho-elemental-account-binding-v1');}};
+  if(id.endsWith('/sync-transport'))return {createSyncTransport:(_,owner)=>({synthetic:'records',owner})};
   if(id.endsWith('/unite-account-progress'))return {uniteAccountProgress:(...args)=>new Promise((resolve,reject)=>requests.push({name:'uniteAccountProgress',args,resolve,reject}))};
   if(id.endsWith('/account-access'))return accessModule.exports;
   if(id.endsWith('/account-oauth'))return oauthModule;
@@ -162,12 +163,12 @@ const buttons=f=>f.nodes().filter(n=>n.type==='button').map(n=>text(n.props.chil
 const manual=/Opções avançadas|Conferir versões|Comparar versão|Usar só neste aparelho|Guardar arquivo desta tentativa|Conferir recibo|Sincronizar enquanto|Enviar cópia conferida|Baixar cópia|Qual progresso você quer usar/;
 async function opens(f,request){await until(()=>f.requests.some(r=>r.name===request));const r=f.requests.filter(x=>x.name===request).at(-1);r.resolve({bindingRaw:'confirmed binding'});await until(()=>f.handoffs.length>0);return r;}
 
-test('account empty, device with progress: it is saved to the account and the app opens, with nothing to tick',async()=>{
+test('account empty, device with progress: it is linked (the first sync sends it as rows) and the app opens, with nothing to tick',async()=>{
  const f=fixture({handoff:true,snapshotData:localData});await loginAs(f);
  assert.equal(f.nodes().some(n=>n.type==='input'&&['checkbox','radio','file'].includes(n.props.type)&&n.props.name!=='keep-connected'),false);
  assert.doesNotMatch(f.content(),manual);
- const r=await opens(f,'connectCurrentAccountProgress');
- assert.equal(r.args[1].confirmed,true);assert.equal(r.args[1].userId,uid);assert.equal(r.args[0].otherTabsClosed,true);
+ const r=await opens(f,'uniteAccountProgress');
+ assert.equal(r.args[1].keepLocal,true);assert.equal(r.args[1].userId,uid);assert.equal(r.args[0].otherTabsClosed,true);assert.deepEqual(r.args[3],{synthetic:'records',owner:uid},'the account rows are read with the same session');
  assert.equal(f.handoffs.length,1);assert.equal(f.handoffs[0].bindingRaw,'confirmed binding');assert.equal(f.handoffs[0].remember,true);assert.equal(f.downloads,0);f.unmount();
 });
 
@@ -189,9 +190,9 @@ test('a device whose summary cannot be read counts as having progress: united, n
  await opens(f,'uniteAccountProgress');assert.equal(f.requests.some(x=>x.name==='receiveReviewedAccountProgress'),false);f.unmount();
 });
 
-test('a bound device, or one with a send left halfway, just finishes it and opens',async()=>{
+test('a bound device just opens; an unlinked one with a send of the old archive left halfway is linked like any other',async()=>{
  const bound=fixture({handoff:true,bound:true});await loginAs(bound);await opens(bound,'connectCurrentAccountProgress');assert.equal(bound.requests.some(x=>x.name!=='connectCurrentAccountProgress'),false);bound.unmount();
- const halfway=fixture({handoff:true,pending:true});await loginAs(halfway);const r=await opens(halfway,'resumeAccountConnection');assert.equal(r.args[1].raw,'synthetic intent');assert.equal(r.args[1].confirmed,true);halfway.unmount();
+ const halfway=fixture({handoff:true,pending:true});await loginAs(halfway);const r=await opens(halfway,'uniteAccountProgress');assert.equal(r.args[1].keepLocal,true);assert.equal(halfway.requests.some(x=>x.name==='resumeAccountConnection'),false);halfway.unmount();
 });
 
 test('a failure says so, keeps everything, and offers only "Tentar de novo" and sign-out',async()=>{
@@ -200,7 +201,7 @@ test('a failure says so, keeps everything, and offers only "Tentar de novo" and 
  assert.match(f.content(),/Seu progresso continua guardado/);assert.match(f.content(),/synthetic network failure/);assert.deepEqual([...f.memory.entries()],before);
  assert.deepEqual(buttons(f).filter(label=>label&&!/Google|e-mail|Entrar|Criar|Esqueci/.test(label)),['Tentar de novo','Sair desta conta']);
  assert.doesNotMatch(f.content(),manual);
- f.click('Tentar de novo');await until(()=>f.requests.filter(x=>x.name==='connectCurrentAccountProgress').length===2);await opens(f,'connectCurrentAccountProgress');assert.equal(f.requests.filter(x=>x.name==='connectCurrentAccountProgress').length,2);f.unmount();
+ f.click('Tentar de novo');await until(()=>f.requests.filter(x=>x.name==='uniteAccountProgress').length===2);await opens(f,'uniteAccountProgress');assert.equal(f.requests.filter(x=>x.name==='uniteAccountProgress').length,2);f.unmount();
 });
 
 test('a storage change while opening discards the late answer: no handoff from a stale look',async()=>{
@@ -239,7 +240,7 @@ test('provider code return becomes the same access as an e-mail login and then o
  try{returnModule.captureAccountReturn('https://fixture.test/?progresso=conta&code=synthetic-code-0001',()=>{});}finally{delete globalThis.sessionStorage;}
  const f=fixture({notice:'oauth',handoff:true,snapshotData:localData});await until(()=>f.sessions.some(s=>s.kind==='exchange'));
  const exchange=f.sessions.find(s=>s.kind==='exchange');assert.equal(exchange.args,'synthetic-code-0001');
- exchange.resolve({data:{session:{user:{id:uid}}},error:null});await opens(f,'connectCurrentAccountProgress');
+ exchange.resolve({data:{session:{user:{id:uid}}},error:null});await opens(f,'uniteAccountProgress');
  assert.deepEqual(f.navigations,[]);assert.ok([...f.memory.keys()].every(k=>!/(code|token|password)/i.test(k)));f.unmount();
 });
 
@@ -255,7 +256,7 @@ test('signing in with another account on a linked device hands the device over a
  const f=fixture({handoff:true,bound:true,boundTo:'99999999-9999-4999-8999-999999999999',empty:true});await loginAs(f);
  await until(()=>f.switches.length===1);
  assert.equal(f.memory.has('conselho-elemental-account-binding-v1'),false);
- await opens(f,'connectCurrentAccountProgress');assert.equal(f.handoffs.length,1);f.unmount();
+ await opens(f,'uniteAccountProgress');assert.equal(f.handoffs.length,1);f.unmount();
 });
 
 test('when the previous account still has unsaved changes, the other account is refused with what to do',async()=>{

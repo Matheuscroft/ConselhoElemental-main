@@ -7,6 +7,9 @@ import { STORE_KEYS } from './progress-backup';
 import { LOCAL_PROGRESS_MODE_KEY } from './progress-mode';
 import { RESTORE_JOURNAL_KEY, type RestoreStorage } from './restore-journal';
 import { validateStoredProgress } from './stored-progress';
+import { hasUnsentChanges } from '@/lib/sync/record-sync';
+import { clearRecordBases, recordBaseStore } from '@/lib/sync/record-base-store';
+import { readSavedStates } from '@/lib/sync/saved-progress';
 
 
 /**
@@ -14,8 +17,8 @@ import { validateStoredProgress } from './stored-progress';
  * "logar nas contas que eu quiser no app instalado").
  *
  * The progress here belongs to the previous account. It may only be cleared when
- * that account already holds all of it: no send or choice left halfway, and the
- * progress equal to the last version saved in the account (compared by content,
+ * that account already holds all of it: no send or choice left halfway, and every
+ * record here equal to the last version the account confirmed (compared by content,
  * so a harmless rewrite of the same data does not block). Then only the progress
  * and the link are removed; device settings and photos stay. Otherwise nothing is
  * touched and the person is told to save it first.
@@ -35,9 +38,16 @@ export async function releaseDeviceFromPreviousAccount(storage: RestoreStorage, 
   for (const key of [ACCOUNT_BINDING_KEY, ACCOUNT_SYNC_BASE_KEY, LOCAL_PROGRESS_MODE_KEY, STORE_KEYS.core, STORE_KEYS.fitness]) storage.removeItem(key);
   if ([ACCOUNT_BINDING_KEY, STORE_KEYS.core, STORE_KEYS.fitness].some(key => storage.getItem(key) !== null)) throw new Error('O navegador não confirmou a troca. Nada foi enviado nem apagado da conta.');
   await clearSyncBase(storage);
+  await clearRecordBases();
 }
 
-async function allSaved(storage: Pick<Storage, 'getItem'>, origin: string, binding: { baselineDigest: string; archiveSha256: string }): Promise<boolean> {
+async function allSaved(storage: Pick<Storage, 'getItem'>, origin: string, binding: { userId: string; baselineDigest: string; archiveSha256: string }): Promise<boolean> {
+  // Synced by records (ADR-005): everything here matches what the account confirmed last.
+  const base = await recordBaseStore(binding.userId).load();
+  if (base) {
+    const states = readSavedStates({ core: storage.getItem(STORE_KEYS.core), fitness: storage.getItem(STORE_KEYS.fitness) }, origin);
+    return !!states && !hasUnsentChanges(base, states);
+  }
   if (await accountBaselineDigest(storage) === binding.baselineDigest) return true;
   const saved = await loadSyncBase(storage, binding.archiveSha256);
   const here = validateStoredProgress({ core: storage.getItem(STORE_KEYS.core), fitness: storage.getItem(STORE_KEYS.fitness) }, origin);

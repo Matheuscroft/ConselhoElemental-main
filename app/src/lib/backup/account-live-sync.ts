@@ -1,16 +1,19 @@
 import { ACCOUNT_RESOLUTION_KEY } from './account-resolution-key';
-import { ACCOUNT_BINDING_KEY, inspectAccountBinding, sealAccountBinding } from './account-binding';
-import { ACCOUNT_INTENT_KEY, accountBaselineDigest, accountDigest, inspectAccountIntent, sealAccountIntent } from './account-intent';
-import { createAccountTransport, isAccountRevisionConflict, isTransientAccountError, type AccountRpcClient } from './account-transport';
-import { createProgressBackup, inspectProgressBackup, STORE_KEYS, type ProgressSnapshot } from './progress-backup';
+import { ACCOUNT_BINDING_KEY, inspectAccountBinding } from './account-binding';
+import { ACCOUNT_INTENT_KEY } from './account-intent';
+import { createAccountTransport, isTransientAccountError, type AccountRpcClient } from './account-transport';
+import { inspectProgressBackup, STORE_KEYS, type ProgressSnapshot } from './progress-backup';
 import { validateStoredProgress } from './stored-progress';
 import { auditCriticalProgress } from './critical-progress';
 import { RESTORE_JOURNAL_KEY, type RestoreStorage } from './restore-journal';
-import { LOCAL_PROGRESS_MODE_KEY, localProgressMode, validateLocalProgressMode } from './progress-mode';
-import { mergeProgressSnapshots, sameProgressContent } from './account-merge';
-import { hasSyncBase, loadSyncBase, saveSyncBase } from './account-sync-base';
+import { mergeProgressSnapshots } from './account-merge';
+import { loadSyncBase } from './account-sync-base';
 import { deleteAccountOnServer } from './account-delete';
 import { changeAccountPassword, type PasswordClient } from './account-password';
+import { createRecordSync, type BaseStore, type SyncTransport } from '@/lib/sync/record-sync';
+import { createSyncTransport } from '@/lib/sync/sync-transport';
+import { recordBaseStore } from '@/lib/sync/record-base-store';
+import { pairOfStates, readSavedStates } from '@/lib/sync/saved-progress';
 
 export interface LiveAccountSession {
   client: AccountRpcClient;
@@ -51,29 +54,30 @@ interface Options {
   onAccountDeleted?: () => void | Promise<void>;
   /** Timer seam for tests. */
   schedule?: (task: () => void, ms: number) => () => void;
+  /** Seams for tests: how the rows reach the account and where this device keeps its base. */
+  records?: { transport?: (client: AccountRpcClient, userId: string) => SyncTransport; base?: (userId: string) => BaseStore };
 }
 
 const RETRY_STEPS_MS = [5_000, 15_000, 30_000, 60_000, 120_000, 300_000];
-const MAX_ROUNDS = 4;
 class SyncBlocked extends Error { constructor(message: string) { super(message); this.name = 'SyncBlocked'; } }
 const blocked = (message: string): never => { throw new SyncBlocked(message); };
+const transient = (message: string): never => { const error = new Error(message); error.name = 'AccountTransientError'; throw error; };
 
 /**
  * One in-memory coordinator per document, under the exclusive progress lease.
  *
- * Automatic two-way sync of the full progress archive:
- * 1. A send interrupted before its receipt is settled by asking the account for
- *    that receipt: adopted if it arrived, dropped if not (this device still has
- *    every edit it carried, so nothing is resent blindly and nothing is lost).
- * 2. The account's revision is read. Same as ours: local edits, if any, are sent
- *    with a CAS on that revision.
- * 3. Another device moved it: the account's version is merged with this device's
- *    against their common base (`account-merge.ts`), written here, loaded into
- *    the running stores, and the result is sent back with a CAS. A CAS refusal
- *    means a third save landed meanwhile; the round simply runs again.
- * Network failures retry with backoff; no connection waits for `online`. Only an
- * identity mismatch, an emptied or legacy account, or data that fails the audit
- * stop the sync (`blocked`) and send the person to the review screen.
+ * Automatic two-way sync, one record at a time (ADR-005): each sync reads what other devices
+ * wrote since the last one, merges it here record by record, and sends only what changed on this
+ * device (`src/lib/sync/record-sync.ts`). This file keeps what surrounds it: the session, the
+ * checks that this document still owns the progress and the link, the status line, the retries.
+ *
+ * The cutover (stage 4): a device's first sync by records, while the account holds no rows yet,
+ * first brings in what other devices saved in the old single archive since this device last
+ * agreed with it, so the first upload carries everything. A send of the old archive left halfway
+ * is dropped: its edits are still in this device's progress, and the rows carry them now.
+ *
+ * Network failures retry with backoff; no connection waits for `online`. Only an identity
+ * mismatch or data that cannot be read exactly stop the sync (`blocked`).
  */
 export function createLiveAccountSync(options: Options) {
   const { origin, storage, isExclusive } = options;
@@ -81,7 +85,9 @@ export function createLiveAccountSync(options: Options) {
   if ((session && session.allProfilesConfirmed !== true) || !isExclusive()) throw new Error('Confirme a sessão exclusiva e o envio do progresso deste aparelho.');
   if (!session && (!options.identity || !options.connect)) throw new Error('Confirme a sessão exclusiva e o envio do progresso deste aparelho.');
   const userId = session?.userId ?? options.identity!.userId;
-  let active = true, generation = 0, bindingRaw = session?.bindingRaw ?? options.identity!.bindingRaw;
+  let active = true, generation = 0;
+  // The link to the account is fixed for this sync: the record engine never rewrites it.
+  const bindingRaw = session?.bindingRaw ?? options.identity!.bindingRaw;
   let job: Promise<void> | null = null, failures = 0, cancelRetry: (() => void) | undefined;
   const later = options.schedule ?? ((task: () => void, ms: number) => { const id = setTimeout(task, ms); return () => clearTimeout(id); });
   let view: Readonly<AccountSyncView> = Object.freeze({ status: 'idle', message: 'Suas alterações são salvas na conta automaticamente.', email: session?.email ?? options.identity?.email });
@@ -148,123 +154,36 @@ export function createLiveAccountSync(options: Options) {
     return session;
   }
 
-  /** An interrupted send: adopt it if the account has its receipt, otherwise drop it. */
-  async function settleIntent(token: number, transport: ReturnType<typeof createAccountTransport>) {
-    const raw = storage.getItem(ACCOUNT_INTENT_KEY);
-    if (raw === null) return;
-    const intent = await inspectAccountIntent(raw, origin); check(token);
-    if (intent.userId !== userId) blocked('Há um envio pendente de outra conta neste aparelho. Confira as versões.');
-    const command = await transport.prepare({ archive: intent.archive, expectedRevision: intent.expectedRevision, operationId: intent.operationId, allProfilesConfirmed: true });
-    const receipt = await transport.getReceipt(command); check(token);
-    if (storage.getItem(ACCOUNT_INTENT_KEY) !== raw) throw new SyncBlocked('A tentativa mudou durante a conferência.');
-    if (receipt) {
-      const next = await sealAccountBinding({ format: 'conselho-elemental-account-binding', version: 1, origin, ...receipt, baselineDigest: intent.baselineDigest });
-      check(token);
-      write(LOCAL_PROGRESS_MODE_KEY, intent.localMode ?? localProgressMode(origin));
-      write(ACCOUNT_BINDING_KEY, next); bindingRaw = next;
-      await saveSyncBase(storage, intent.archive, receipt.archiveSha256);
-    }
-    write(ACCOUNT_INTENT_KEY, null);
-  }
-
-  async function push(token: number, transport: ReturnType<typeof createAccountTransport>, expectedRevision: string, pair: ReturnType<typeof readPair>, digest: string): Promise<'done' | 'again'> {
-    const snapshot = validateStoredProgress(pair, origin);
-    if (!snapshot) blocked('Não há progresso integral válido para enviar.');
-    const archive = await createProgressBackup(snapshot!);
-    const command = await transport.prepare({ archive, expectedRevision, allProfilesConfirmed: true });
-    const localMode = storage.getItem(LOCAL_PROGRESS_MODE_KEY); validateLocalProgressMode(localMode, origin);
-    const raw = await sealAccountIntent({ format: 'conselho-elemental-account-intent', version: 1, phase: 'pending', origin, userId,
-      operationId: command.operationId, expectedRevision, archive: command.archive, archiveSha256: command.archiveSha256, baselineDigest: digest, localMode });
+  /**
+   * The cutover: while the account holds no rows, what other devices saved in the old single archive
+   * since this device last agreed with it is merged here (against that agreed copy) before the first upload.
+   */
+  async function foldArchive(token: number, live: LiveAccountSession, records: SyncTransport) {
+    if ((await records.pull(0, 1)).rows.length) return; // another device already moved the account to rows
     check(token);
-    if (!samePair(pair)) return 'again';
-    if (storage.getItem(ACCOUNT_INTENT_KEY) !== null || storage.getItem(LOCAL_PROGRESS_MODE_KEY) !== localMode) throw new SyncBlocked('A tentativa ou o modo de uso mudou.');
-    write(ACCOUNT_INTENT_KEY, raw); // durable before any remote write
-    set('saving', 'Salvando na conta…');
-    let receipt;
-    try { receipt = await transport.commit(command); }
-    catch (error) {
-      // A CAS refusal proves the send did not apply: drop it and merge again.
-      if (isAccountRevisionConflict(error) && storage.getItem(ACCOUNT_INTENT_KEY) === raw) { write(ACCOUNT_INTENT_KEY, null); return 'again'; }
-      throw error; // the intent stays; the next round settles it by its receipt
-    }
+    const binding = await inspectAccountBinding(bindingRaw, origin);
+    const transport = createAccountTransport(live.client, { expectedUserId: userId, currentUserId: () => active ? userId : null, isCurrent: () => current(token) });
+    let remote: { kind?: unknown; archive?: unknown; revision?: unknown } | null;
+    try { remote = await transport.readProgress(userId) as typeof remote; }
+    catch (error) { if (isTransientAccountError(error) || error instanceof TypeError) throw error; return; }
     check(token);
-    if (storage.getItem(ACCOUNT_INTENT_KEY) !== raw) throw new SyncBlocked('A tentativa mudou durante o envio.');
-    const next = await sealAccountBinding({ format: 'conselho-elemental-account-binding', version: 1, origin, ...receipt, baselineDigest: digest });
+    if (!remote || remote.kind !== 'snapshot' || typeof remote.archive !== 'string' || remote.revision === binding.revision) return;
+    let online: ProgressSnapshot;
+    try { online = (await inspectProgressBackup(remote.archive)).backup; } catch { return; }
+    const pair = readPair(), local = validateStoredProgress(pair, origin);
+    if (!audited(online) || !local) return;
+    const agreed = await loadSyncBase(storage, binding.archiveSha256);
+    let target = mergeProgressSnapshots(agreed, local, online).snapshot;
+    // A removal on one side can leave a link the other side still uses; the union keeps both.
+    if (!audited(target) && agreed) target = mergeProgressSnapshots(null, local, online).snapshot;
+    if (!audited(target)) return;
     check(token);
-    if (storage.getItem(ACCOUNT_INTENT_KEY) !== raw || storage.getItem(LOCAL_PROGRESS_MODE_KEY) !== localMode) throw new SyncBlocked('A tentativa ou o modo de uso mudou.');
-    write(LOCAL_PROGRESS_MODE_KEY, localMode ?? localProgressMode(origin));
-    write(ACCOUNT_BINDING_KEY, next);
-    bindingRaw = next;
-    await saveSyncBase(storage, command.archive, receipt.archiveSha256);
-    if (storage.getItem(ACCOUNT_INTENT_KEY) === raw) write(ACCOUNT_INTENT_KEY, null);
-    view = Object.freeze({ ...view, lastSavedAt: receipt.createdAt });
-    if (samePair(pair)) set('saved', 'Tudo salvo na conta.');
-    else set('idle', 'Edições mais recentes serão salvas em instantes.');
-    return 'done';
-  }
-
-  async function round(token: number, transport: ReturnType<typeof createAccountTransport>): Promise<'done' | 'again'> {
-    const binding = await inspectAccountBinding(bindingRaw, origin); check(token);
-    if (binding.userId !== userId) blocked('A conta não corresponde ao vínculo desta sessão.');
-    const remote = await transport.readProgress(userId) as { kind?: unknown; archive?: unknown; revision?: unknown } | null; check(token);
-    if (!remote || remote.kind !== 'snapshot' || typeof remote.archive !== 'string' || typeof remote.revision !== 'string') {
-      blocked('A versão online foi esvaziada ou não pôde ser lida. Confira as versões antes de continuar.');
-    }
-    const remoteArchive = remote!.archive as string, remoteRevision = remote!.revision as string;
-    const remoteSha = await accountDigest(remoteArchive);
-    const pair = readPair(), digest = await accountBaselineDigest(storage); check(token);
-    if (!samePair(pair)) return 'again';
-    const localChanged = digest !== binding.baselineDigest;
-
-    if (remoteRevision === binding.revision) {
-      if (remoteSha !== binding.archiveSha256) blocked('A versão online não corresponde ao último recibo. Confira as versões.');
-      if (!(await hasSyncBase(storage, remoteSha))) await saveSyncBase(storage, remoteArchive, remoteSha);
-      if (!localChanged) {
-        view = Object.freeze({ ...view, lastSavedAt: binding.createdAt });
-        set('saved', 'Tudo salvo na conta.');
-        return 'done';
-      }
-      return push(token, transport, binding.revision, pair, digest);
-    }
-
-    // Another device saved first: bring its version here, merged with this device's edits.
-    const { backup: remoteSnapshot } = await inspectProgressBackup(remoteArchive);
-    if (!audited(remoteSnapshot)) blocked('A versão online precisa de revisão antes de ser trazida.');
-    let target: ProgressSnapshot = remoteSnapshot;
-    if (localChanged) {
-      const local = validateStoredProgress(pair, origin);
-      if (!local) blocked('O progresso deste aparelho está incompleto. Confira as versões.');
-      const base = await loadSyncBase(storage, binding.archiveSha256);
-      target = mergeProgressSnapshots(base, local!, remoteSnapshot).snapshot;
-      // A removal on one side can leave a link the other side still uses; the union keeps both.
-      if (!audited(target) && base) target = mergeProgressSnapshots(null, local!, remoteSnapshot).snapshot;
-      if (!audited(target)) blocked('As alterações dos dois aparelhos não puderam ser combinadas sozinhas. Confira as versões.');
-    }
-    check(token);
-    if (!samePair(pair)) return 'again';
+    if (!samePair(pair)) transient('O progresso mudou durante a conferência; tentando de novo em instantes.');
     set('checking', 'Trazendo as alterações feitas em outro aparelho…');
     const next = { core: envelope(target.stores.core), fitness: envelope(target.stores.fitness) };
     write(STORE_KEYS.core, next.core); write(STORE_KEYS.fitness, next.fitness);
     await options.apply?.(next);
     check(token);
-    const applied = readPair(), appliedDigest = await accountBaselineDigest(storage); check(token);
-    const onlyRemote = sameProgressContent(target, remoteSnapshot);
-    // The account's revision is now the common base. When this device added
-    // nothing, its current bytes are that base; otherwise the merge is still to send.
-    const remoteDigest = await accountDigest(JSON.stringify({ core: envelope(remoteSnapshot.stores.core), fitness: envelope(remoteSnapshot.stores.fitness) }));
-    const bound = await sealAccountBinding({ format: 'conselho-elemental-account-binding', version: 1, origin, userId,
-      operationId: crypto.randomUUID(), revision: remoteRevision, expectedRevision: binding.revision, archiveSha256: remoteSha,
-      createdAt: new Date().toISOString(), baselineDigest: onlyRemote && samePair(applied) ? appliedDigest : remoteDigest });
-    check(token);
-    write(ACCOUNT_BINDING_KEY, bound); bindingRaw = bound;
-    await saveSyncBase(storage, remoteArchive, remoteSha);
-    if (onlyRemote) {
-      view = Object.freeze({ ...view, lastSavedAt: new Date().toISOString() });
-      set('saved', 'Alterações de outro aparelho trazidas. Tudo sincronizado.');
-      return 'done';
-    }
-    if (!samePair(applied)) return 'again';
-    return push(token, transport, remoteRevision, applied, appliedDigest);
   }
 
   function retry() {
@@ -280,23 +199,40 @@ export function createLiveAccountSync(options: Options) {
       check(token);
       if (options.isOnline?.() === false) { set('offline', 'Sem internet. Suas edições ficam neste aparelho e vão para a conta quando a conexão voltar.'); return; }
       const live = await connected(token); check(token);
-      const transport = createAccountTransport(live.client, { expectedUserId: userId, currentUserId: () => active ? userId : null, isCurrent: () => current(token) });
-      await settleIntent(token, transport);
-      for (let n = 0; n < MAX_ROUNDS; n++) {
-        if (await round(token, transport) === 'done') { failures = 0; cancelRetry?.(); cancelRetry = undefined; return; }
-        check(token);
-      }
-      set('retrying', 'A conta está mudando agora; tentando de novo em instantes.');
-      retry();
+      const binding = await inspectAccountBinding(bindingRaw, origin); check(token);
+      if (binding.userId !== userId) blocked('A conta não corresponde ao vínculo desta sessão.');
+      if (storage.getItem(ACCOUNT_INTENT_KEY) !== null) write(ACCOUNT_INTENT_KEY, null);
+      const records = (options.records?.transport ?? createSyncTransport)(live.client, userId);
+      const base = (options.records?.base ?? recordBaseStore)(userId);
+      if (await base.load() === null) await foldArchive(token, live, records);
+      check(token);
+      const engine = createRecordSync({
+        transport: records, base,
+        readSaved: () => { check(token); return readSavedStates(readPair(), origin); },
+        writeSaved: async states => {
+          check(token);
+          set('checking', 'Trazendo as alterações feitas em outro aparelho…');
+          const next = pairOfStates(states);
+          write(STORE_KEYS.core, next.core); write(STORE_KEYS.fitness, next.fitness);
+          await options.apply?.(next);
+          check(token);
+        },
+        onSend: () => set('saving', 'Salvando na conta…'),
+      });
+      await engine.sync();
+      check(token);
+      failures = 0; cancelRetry?.(); cancelRetry = undefined;
+      view = Object.freeze({ ...view, lastSavedAt: new Date().toISOString() });
+      set('saved', 'Tudo salvo na conta.');
     } catch (error) {
       if (!active || token !== generation) return;
       if (isTransientAccountError(error) || (error instanceof TypeError)) {
         if (options.isOnline?.() === false) set('offline', 'Sem internet. Suas edições ficam neste aparelho e vão para a conta quando a conexão voltar.');
-        else set('retrying', 'Sem resposta da conta agora. Suas edições estão neste aparelho; tentando de novo em instantes.');
+        else set('retrying', error instanceof Error && error.message.startsWith('A conta está mudando') ? error.message : 'Sem resposta da conta agora. Suas edições estão neste aparelho; tentando de novo em instantes.');
         retry();
         return;
       }
-      // Access refused, identity gone or progress missing: an account deleted on another device ends here.
+      // Access refused or identity gone: an account deleted on another device ends here.
       if (await deletedElsewhere()) return;
       if (!active || token !== generation) return;
       set('blocked', error instanceof Error ? error.message : 'A sincronização foi pausada para proteger as versões.');

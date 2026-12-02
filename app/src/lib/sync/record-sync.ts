@@ -1,5 +1,5 @@
 /**
- * Stage 3 of the per-record sync (ADR-005): the engine. Not wired into the app yet (stage 4).
+ * The per-record sync (ADR-005): the engine. The account live sync runs it (`account-live-sync.ts`).
  *
  * A device keeps, per record, the last version both it and the account agreed on (the "base",
  * with the account's revision of it) and a cursor: the last revision it read. A sync round:
@@ -59,11 +59,17 @@ export interface RecordSyncOptions {
   writeSaved: (states: SavedStates) => void | Promise<void>;
   newOperationId?: () => string;
   pageSize?: number;
+  /** Told when this device starts sending its changes (for the status line). */
+  onSend?: () => void;
 }
 export interface SyncReport { rounds: number; pulled: number; pushed: number; merged: number; dropped: number }
 
 export class RecordSyncBlocked extends Error {
   constructor(message: string) { super(message); this.name = 'RecordSyncBlocked'; }
+}
+/** The account kept changing for several rounds: it passes by itself, so it is retried like a lost connection. */
+export class RecordSyncBusy extends Error {
+  constructor() { super('A conta está mudando agora; tentando de novo em instantes.'); this.name = 'AccountTransientError'; }
 }
 const MAX_ROUNDS = 5;
 const BATCH = 500;
@@ -139,6 +145,10 @@ export function createRecordSync(options: RecordSyncOptions) {
 
     // 3. Into this device, unless it changed while the round ran (then the round starts over, nothing kept).
     const merged = fromRecords([...target.values()]);
+    // The progress holds its lists in order; as rows again, the positions are that order (a merge
+    // that placed two new items side by side renumbers the ones after them, sent in this same round).
+    target.clear();
+    for (const row of toRecords(merged)) target.set(keyOf(row), row);
     if (canonicalJson(merged) !== canonicalJson(saved)) {
       const now = options.readSaved();
       if (!now || canonicalJson(now) !== canonicalJson(saved)) return { status: 'again', base: agreed };
@@ -160,6 +170,7 @@ export function createRecordSync(options: RecordSyncOptions) {
       }
     }
     if (!changes.length) return { status: 'done', base };
+    options.onSend?.();
 
     let again = false;
     const dropped = new Set<string>();
@@ -202,7 +213,7 @@ export function createRecordSync(options: RecordSyncOptions) {
       base = result.base;
       if (result.status === 'done') return report;
     }
-    throw new RecordSyncBlocked('A conta continua mudando; a sincronização tenta de novo em instantes.');
+    throw new RecordSyncBusy();
   }
 
   return {
@@ -214,6 +225,32 @@ export function createRecordSync(options: RecordSyncOptions) {
   };
 }
 export type RecordSync = ReturnType<typeof createRecordSync>;
+
+/** True when this device holds something the account has not confirmed yet (compared with the base). */
+export function hasUnsentChanges(base: SyncBase | null, states: SavedStates): boolean {
+  if (!base) return true;
+  const rows = new Map(toRecords(states).map(row => [keyOf(row), row]));
+  for (const [key, row] of rows) if (!same(base.entries[key]?.row, row)) return true;
+  return Object.entries(base.entries).some(([key, entry]) => entry.row && !rows.has(key));
+}
+
+/** Everything the account holds now, and the revision it was read at. */
+export async function readWholeAccount(transport: SyncTransport, pageSize = 1000): Promise<{ rows: RemoteRow[]; cursor: number }> {
+  const rows = new Map<string, RemoteRow>();
+  let cursor = 0;
+  for (;;) {
+    const page = await transport.pull(cursor, pageSize);
+    for (const row of page.rows) rows.set(keyOf(row), row);
+    if (page.next <= cursor && page.rows.length) throw new RecordSyncBlocked('A conta devolveu uma leitura fora de ordem.');
+    cursor = page.next;
+    if (!page.more) return { rows: [...rows.values()], cursor };
+  }
+}
+/** The progress the account holds, from its rows (`null` when it holds none). */
+export function progressOfRows(rows: readonly RemoteRow[]): SavedStates | null {
+  const live = rows.map(plain).filter((row): row is SyncRow => row !== null);
+  return live.length ? fromRecords(live) : null;
+}
 
 /** A base kept in memory (tests, and until stage 4 adds the IndexedDB one). */
 export function memoryBase(initial: SyncBase | null = null): BaseStore & { current: () => SyncBase | null } {

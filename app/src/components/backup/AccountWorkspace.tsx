@@ -1,7 +1,6 @@
 import { EntryArtwork, EntryBrand } from '@/components/entry/EntryVisuals';
 import { takeAccountDeletedNotice } from '@/lib/backup/account-deleted';
-import { connectCurrentAccountProgress, resumeAccountConnection } from '@/lib/backup/connect-account-progress';
-import { uniteAccountProgress } from '@/lib/backup/unite-account-progress';
+import { connectCurrentAccountProgress } from '@/lib/backup/connect-account-progress';
 import { releaseDeviceFromPreviousAccount } from '@/lib/backup/account-switch';
 import './account-journey.css';
 import './acesso-conta.css';
@@ -299,21 +298,15 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
     let result:{bindingRaw:string};
     // Left by an interrupted manual choice in a version before 30/11/2026 (item 9b): no longer resumed here.
     if(storage.getItem(ACCOUNT_RESOLUTION_KEY)!==null)throw new Error('Há uma escolha de versões antiga pela metade neste aparelho. Use “Reparar este aparelho”, no fim da página: ele guarda uma cópia do que está aqui e traz o progresso da conta.');
-    const pendingRaw=storage.getItem(ACCOUNT_INTENT_KEY);
     if(storage.getItem(ACCOUNT_BINDING_KEY)!==null)result=await connectCurrentAccountProgress(context,{userId:id,confirmed:true},selected);
-    else if(pendingRaw!==null)result=await resumeAccountConnection(context,{raw:pendingRaw,confirmed:true},selected);
     else{
-      const found=await selected.readProgress(id);
-      if(!current())return;
-      const kind=found&&typeof found==='object'&&'kind' in found?found.kind:null;
       // Unreadable summary counts as progress: it is united, never overwritten.
       const snapshot=readWorkspaceBaseline(storage,origin).snapshot,hasLocal=!!snapshot&&!summarizeLocalJourney(snapshot).empty;
-      if(kind==='snapshot'){
-        setMessage(hasLocal?'Juntando o progresso deste aparelho com o da conta…':'Trazendo seu progresso para este aparelho…');
-        result=await uniteAccountProgress(context,{userId:id,keepLocal:hasLocal},selected);
-      }
-      else if(kind==='empty'){setMessage('Salvando seu progresso na conta…');result=await connectCurrentAccountProgress(context,{userId:id,confirmed:true},selected);}
-      else throw new Error('Resposta inesperada da conta.');
+      setMessage(hasLocal?'Juntando o progresso deste aparelho com o da conta…':'Trazendo seu progresso para este aparelho…');
+      // Loaded only here: linking reads the account's rows (ADR-005), code the sign-in screen does not need up front.
+      const [{uniteAccountProgress},{createSyncTransport}]=await Promise.all([import('@/lib/backup/unite-account-progress'),import('@/lib/sync/sync-transport')]);
+      if(!current())return;
+      result=await uniteAccountProgress(context,{userId:id,keepLocal:hasLocal},selected,createSyncTransport(opened.client,id));
     }
     if(!current())throw new Error('O acesso mudou. Entre de novo para continuar.');
     const {prepareLiveAccountAccess}=await import('@/lib/backup/account-live-access');

@@ -18,6 +18,10 @@ import type { createAccountTransport } from './account-transport';
  * Fitness catalogs remain the responsibility of its existing hydration path. */
 export function createNewProgressSnapshot(origin: string): ProgressSnapshot {
   accountConfirmationRedirect(origin);
+  return emptyProgressSnapshot(origin);
+}
+/** A new journey: the character and nothing else. */
+export function emptyProgressSnapshot(origin: string): ProgressSnapshot {
   return {
     format: BACKUP_FORMAT, schemaVersion: 1, appVersion: version, createdAt: new Date().toISOString(),
     source: { origin },

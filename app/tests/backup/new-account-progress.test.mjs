@@ -5,6 +5,7 @@ import {createRequire} from 'node:module';
 import {webcrypto,randomUUID} from 'node:crypto';
 import {createAccountDatabase,userQuery} from './load-account-db.mjs';
 import {fixture} from './load-progress.mjs';
+import {rpcSql,accountRows,draftTitles} from '../support/account-rpc.mjs';
 
 const outputs=await Promise.all([build({stdin:{contents:`export * from './src/lib/backup/new-account-progress';export * from './src/lib/backup/account-transport';export * from './src/lib/backup/account-transfer';export * from './src/lib/backup/restore-journal';export * from './src/lib/backup/progress-startup';export * from './src/lib/backup/progress-mode';export * from './src/lib/backup/account-live-sync';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,metafile:true,alias:{'@':process.cwd()+'/src'},logLevel:'silent'})]);
 function realm(){const mod={exports:{}};new Function('require','module','exports','crypto',outputs[0].outputFiles[0].text)(createRequire(import.meta.url),mod,mod.exports,webcrypto);return mod.exports;}
@@ -15,8 +16,8 @@ async function setup(){
  const storage={getItem:k=>memory.get(k)??null,setItem(k,v){writeHook('before',k);memory.set(k,v);writes.push(k);writeHook('after',k);},removeItem(k){writeHook('before',k);memory.delete(k);writes.push(k);writeHook('after',k);}};
  const client={auth:{getUser:async()=>({data:{user:{id:userId}},error:null})},rpc:async(name,args)=>{
    calls.push({name,args});const failure=await rpcHook('before',name,args);if(failure)return {data:null,error:failure};
-   const values=name==='progress_account_read'?[args.p_expected_user_id]:name==='progress_account_receipt'?[args.p_expected_user_id,args.p_operation_id]:[args.p_expected_user_id,args.p_expected_revision,args.p_operation_id,args.p_archive,args.p_all_profiles_confirmed];
-   try{const result=await userQuery(db,userId,`select public.${name}(${values.map((_,i)=>'$'+(i+1)).join(',')}) as value`,values);await rpcHook('after',name,args);return {data:result.rows[0].value,error:null};}catch(e){return {data:null,error:{message:e.message}};}
+   const {sql,params}=rpcSql(name,args);
+   try{const result=await userQuery(db,userId,sql,params);await rpcHook('after',name,args);return {data:result.rows[0].value,error:null};}catch(e){return {data:null,error:{message:e.message}};}
  }};
  const transport=api.createAccountTransport(client,{expectedUserId:userId,currentUserId:()=>userId,isCurrent:()=>active});
  const input={origin,userId,storage:()=>storage,isCurrent:()=>active,otherTabsClosed:true,startConfirmed:true,locks:{request:async(_,options,fn)=>fn({mode:options.mode})}};
@@ -101,7 +102,7 @@ test('a newly bound account saves subsequent real-store edits through the existi
    const sync=f.api.createLiveAccountSync({origin:f.origin,storage:f.storage,isExclusive:f.api.hasExclusiveProgressSession,session:{client:f.client,userId:f.userId,bindingRaw:started.bindingRaw,allProfilesConfirmed:true,dispose(){}}});
    const local=fixture([],f.memory);local.core.getState().addDraft('Primeira ideia','Synthetic content');
    await sync.flush();assert.equal(sync.getSnapshot().status,'saved');
-   const remote=await f.transport.readProgress(f.userId);assert.equal(JSON.parse(remote.archive).stores.core.state.drafts[0].title,'Primeira ideia');const saved=JSON.parse(remote.archive);assert.equal(saved.schemaVersion,2,'saved in format 2');assert.equal('xp_air' in saved.stores.core.state.user,false,'XP is not saved: it is the sum of the events');
+   const rows=await accountRows(db,f.userId);assert.ok(draftTitles(rows).includes('Primeira ideia'),'sent as rows');const profile=rows.find(r=>r.table==='profile');assert.equal('xp_air' in profile.data.user,false,'XP is not saved: it is the sum of the events');
    sync.stop();events.push('saved');
  }});
  assert.deepEqual(events,['saved']);
