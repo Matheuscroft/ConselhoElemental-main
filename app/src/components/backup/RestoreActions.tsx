@@ -1,3 +1,4 @@
+import { progressStorage } from '@/lib/storage/progress-storage';
 import { useEffect, useRef, useState } from 'react';
 import { MAX_BACKUP_BYTES } from '@/lib/backup/progress-backup';
 import { LOCAL_PROGRESS_MODE_KEY } from '@/lib/backup/progress-mode';
@@ -40,7 +41,7 @@ export function RestoreActions({ preview, recovery, onComplete }: Props) {
       if (file.size > MAX_BACKUP_BYTES) throw new Error('Escolha uma cópia de até 20 MB.');
       const text = await file.text();
       if (generation.current !== token) return;
-      await verifyPreviousSafetyCopy(text, selected.baseline, window.localStorage, window.location.origin);
+      await verifyPreviousSafetyCopy(text, selected.baseline, progressStorage(), window.location.origin);
       if (generation.current === token) { setPreviousCopy(text); setMessage('Cópia anterior salva e conferida.'); }
     } catch (error) { if (generation.current === token) setMessage(error instanceof Error ? error.message : 'Não foi possível conferir a cópia.'); }
     finally { working.current = false; if (alive.current) setBusy(false); }
@@ -61,10 +62,10 @@ export function RestoreActions({ preview, recovery, onComplete }: Props) {
     const token = ++generation.current, current = () => generation.current === token;
     working.current = true; setBusy(true); setMessage('Confirmando o progresso. Aguarde a conclusão antes de fechar esta página.');
     try {
-      const context = { storage: () => window.localStorage, locks: navigator.locks, origin: window.location.origin, otherTabsClosed: tabsClosed, isCurrent: current };
+      const context = { storage: () => progressStorage(), locks: navigator.locks, origin: window.location.origin, otherTabsClosed: tabsClosed, isCurrent: current };
       let result: string;
       if (selected) {
-        const journal = await prepareConfirmedRestore(selected, safety, window.localStorage, context.origin);
+        const journal = await prepareConfirmedRestore(selected, safety, progressStorage(), context.origin);
         if (!current()) return;
         result = await runExclusiveRestore(context, { mode: 'apply', journal, previousBackup: safety, replacementConfirmed: confirmed });
       } else if (reviewed?.outcome === 'rollback') result = await runExclusiveRestore(context, { mode: 'recover', expected: reviewed.baseline, recoveryConfirmed: confirmed });
@@ -74,7 +75,7 @@ export function RestoreActions({ preview, recovery, onComplete }: Props) {
     } catch (error) {
       if (current()) {
         setMessage(error instanceof Error ? error.message : 'Não foi possível concluir. Preserve os dados do navegador.');
-        try { if (window.localStorage.getItem(RESTORE_JOURNAL_KEY) !== null) setNeedsReload(true); }
+        try { if (progressStorage().getItem(RESTORE_JOURNAL_KEY) !== null) setNeedsReload(true); }
         catch { setNeedsReload(true); }
       }
     }

@@ -17,8 +17,8 @@ export function captureProgress(origin: string): ProgressSnapshot {
     format: BACKUP_FORMAT, schemaVersion: 1, appVersion: version, createdAt: new Date().toISOString(),
     source: { origin },
     stores: {
-      core: { key: core.name, version: core.version ?? 0, state: core.partialize(useAppStore.getState()) },
-      fitness: { key: fitness.name, version: fitness.version ?? 0, state: fitness.partialize(useWorkoutStore.getState()) },
+      core: { key: core.name, version: core.version ?? 0, state: core.partialize(useAppStore.getState()) as ProgressSnapshot['stores']['core']['state'] },
+      fitness: { key: fitness.name, version: fitness.version ?? 0, state: fitness.partialize(useWorkoutStore.getState()) as ProgressSnapshot['stores']['fitness']['state'] },
     },
   };
 }

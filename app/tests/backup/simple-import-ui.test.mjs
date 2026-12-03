@@ -11,6 +11,7 @@ function fixture({released=true,invalid=false}={}){
  const mod={exports:{}};const window={location:{origin:'https://fixture.test',reload(){}},localStorage:{getItem:()=>pending?'journal':null},addEventListener:(_,fn)=>listeners.add(fn),removeEventListener:(_,fn)=>listeners.delete(fn)};
  new Function('require','module','exports','window','navigator',source)(id=>{
   if(id==='react')return react;
+  if(id.endsWith('/progress-storage'))return {progressStorage:()=>window.localStorage};
   if(id.endsWith('/restore-errors'))return {restoreFailureMessage:e=>e?.message??'import failed'};
   if(id.endsWith('/progress-backup'))return {STORE_KEYS:{core:'core',fitness:'fitness'}};
   if(id.endsWith('/restore-journal'))return {RESTORE_JOURNAL_KEY:'journal'};

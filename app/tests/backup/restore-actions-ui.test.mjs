@@ -15,6 +15,7 @@ function fixture({released=true,incoming=preview(),recovery=null}={}){
  const module={exports:{}};const source=ts.transpileModule(readFileSync('src/components/backup/RestoreActions.tsx','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText;
  new Function('require','module','exports','window','navigator',source)(id=>{
   if(id==='react')return react;
+  if(id.endsWith('/progress-storage'))return {progressStorage:()=>window.localStorage};
   if(id.endsWith('/progress-backup'))return {MAX_BACKUP_BYTES:20*1024*1024,STORE_KEYS:{core:'conselho-elemental-storage',fitness:'dominio-do-mago-workout-storage-v1'}};
   if(id.endsWith('/progress-mode'))return {LOCAL_PROGRESS_MODE_KEY:'conselho-elemental-local-progress-mode-v1'};
   if(id.endsWith('/restore-journal'))return {RESTORE_JOURNAL_KEY:'conselho-elemental-restore-journal-v1'};

@@ -1,3 +1,4 @@
+import { progressStorage } from '@/lib/storage/progress-storage';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, BellRing, ShieldCheck } from 'lucide-react';
 import { reminderReturnFromSearch } from '@/lib/reminders/reminder-return';
@@ -87,11 +88,11 @@ export function ReminderWorkspace() {
     try {
       if (action) {
         if (!selected) throw new Error('Confira o aviso antes de continuar.');
-        const result = await runReminderWorkspaceAction({ storage: () => window.localStorage, locks: navigator.locks, origin: window.location.origin, otherTabsClosed: tabsClosed, reminderConfirmed: confirmed, isCurrent: current }, window.sessionStorage, selected, action, action === 'cancel' || confirmed);
+        const result = await runReminderWorkspaceAction({ storage: () => progressStorage(), locks: navigator.locks, origin: window.location.origin, otherTabsClosed: tabsClosed, reminderConfirmed: confirmed, isCurrent: current }, window.sessionStorage, selected, action, action === 'cancel' || confirmed);
         if (!current()) return;
         if (result === 'exit') { window.location.assign(reminderReturnFromSearch(window.location.search)); return; }
       }
-      const next = await reviewReminderWorkspace(window.sessionStorage, window.localStorage, window.location.origin);
+      const next = await reviewReminderWorkspace(window.sessionStorage, progressStorage(), window.location.origin);
       if (current()) setReview(next);
     } catch (reason) {
       if (current()) { setReview(null); setError(reason instanceof Error ? reason.message : 'Não foi possível conferir o aviso. Preserve os dados e tente atualizar a conferência.'); }

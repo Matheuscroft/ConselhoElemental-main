@@ -1,3 +1,4 @@
+import { progressStorage } from '@/lib/storage/progress-storage';
 import { useEffect, useRef, useState } from 'react';
 import { STORE_KEYS } from '@/lib/backup/progress-backup';
 import { LOCAL_PROGRESS_MODE_KEY } from '@/lib/backup/progress-mode';
@@ -37,9 +38,9 @@ export function SimpleImportActions({ preview, onBusyChange, onComplete }: Props
     const current = () => alive.current && generation.current === token;
     working.current = true; setBusy(true); onBusyChange(true); setError('');
     try {
-      const prepared = await prepareLocalImport(preview, window.localStorage, window.location.origin);
+      const prepared = await prepareLocalImport(preview, progressStorage(), window.location.origin);
       if (!current()) return;
-      const result = await runExclusiveRestore({ storage: () => window.localStorage, locks: navigator.locks, origin: window.location.origin,
+      const result = await runExclusiveRestore({ storage: () => progressStorage(), locks: navigator.locks, origin: window.location.origin,
         // The adjacent notice and this import action bundle replacement, closing
         // other tabs and local use. The exclusive lease is still mandatory.
         otherTabsClosed: true, isCurrent: current }, { mode: 'import-local', ...prepared, replacementConfirmed: true });
@@ -48,7 +49,7 @@ export function SimpleImportActions({ preview, onBusyChange, onComplete }: Props
     } catch (reason) {
       if (current()) {
         setError(restoreFailureMessage(reason));
-        try { if (window.localStorage.getItem(RESTORE_JOURNAL_KEY) !== null) setNeedsReload(true); }
+        try { if (progressStorage().getItem(RESTORE_JOURNAL_KEY) !== null) setNeedsReload(true); }
         catch { setNeedsReload(true); }
       }
     } finally {

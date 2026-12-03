@@ -16,6 +16,8 @@ function setup(released=true,search=''){
  const source=ts.transpileModule(readFileSync('src/components/reminders/ReminderWorkspace.tsx','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText;
  new Function('require','module','exports','window','navigator','document',source)(id=>{
   if(id==='react')return react;
+  // The page's progress storage: this fixture's window holds an empty localStorage.
+  if(id.endsWith('/progress-storage'))return {progressStorage:()=>({})};
   if(id.endsWith('/reminder-return'))return returnModule;
   if(id.endsWith('/reminder-release'))return {REMINDER_WRITES_RELEASED:released};
   if(id.endsWith('/reminder-handoff'))return {REMINDER_HANDOFF_KEY:'handoff'};

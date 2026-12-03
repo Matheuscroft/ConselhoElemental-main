@@ -14,6 +14,8 @@ async function run(search,block,fail=false,handoff=false,sessionRaw=null,session
  const calls=[];const root={};
  new Function('require','document','window','navigator','exports',source)(id=>{
   if(id.endsWith('.css'))return {};
+  // Opening the progress storage (IndexedDB) comes first; here the progress is the fixture's saved value.
+  if(id.endsWith('progress-storage'))return {openProgressStorage:async()=>{},progressStorage:()=>({getItem:()=>saved})};
   if(id.endsWith('access-entry'))return accessEntryModule.exports;
   if(id.endsWith('mount-entry-welcome')){if(fail)throw Error('chunk unavailable');return {mountEntryWelcome:node=>{assert.equal(node,root);calls.push('welcome');}};}
   if(id.endsWith('account-access-storage'))return accessStorageModule.exports;

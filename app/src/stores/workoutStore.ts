@@ -7,7 +7,8 @@
 import { completionDay } from '@/lib/cycles/completion-day';
 import { create } from 'zustand';
 import { sessionClockSeconds } from '@/lib/workout/session-clock';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { progressStorage } from '@/lib/storage/progress-storage';
 import { useAppStore } from '@/stores/appStore';
 import { completeFitnessSession, scheduleWorkoutAsHabit, scheduleSequenceAsRotation, workoutHabitData } from '@/lib/workout/fitness-core-adapter';
 import { projectTemplateReward } from '@/lib/workout/native-reward-preview';
@@ -519,6 +520,8 @@ export const useWorkoutStore = create<WorkoutState>()(
     }),
     {
       name: WORKOUT_STORAGE_KEY,
+      // IndexedDB through a copy in memory (src/lib/storage/progress-storage.ts).
+      storage: createJSONStorage(() => progressStorage()),
       version: WORKOUT_STORE_VERSION,
       // A shape saved before the fresh start is not carried over (Matheus, 02/12/2026).
       migrate: () => emptySaved() as unknown as WorkoutState,

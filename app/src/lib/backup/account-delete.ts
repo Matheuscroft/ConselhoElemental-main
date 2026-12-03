@@ -1,5 +1,5 @@
 import type { AccountRpcClient } from './account-transport';
-import { clearThisDevice, deleteLocalDatabases } from './device-repair';
+import { clearThisDevice, deleteLocalDatabases, type StorageLike } from './device-repair';
 
 /** Must match `public.account_delete_self` (supabase/migrations/20261130180000_account_delete_self.sql). */
 export const ACCOUNT_DELETE_PHRASE = 'EXCLUIR MINHA CONTA';
@@ -18,7 +18,9 @@ export async function deleteAccountOnServer(client: AccountRpcClient, userId: st
 }
 
 /** After the account is gone, this device forgets it too: progress, access, photos. */
-export async function wipeThisDevice(win: Pick<Window, 'localStorage' | 'sessionStorage'> & { indexedDB?: IDBFactory }): Promise<void> {
+export async function wipeThisDevice(win: { localStorage: StorageLike & { settled?: () => Promise<void> }; sessionStorage: StorageLike; indexedDB?: IDBFactory }): Promise<void> {
   clearThisDevice(win.localStorage, win.sessionStorage);
+  // The progress kept in IndexedDB is emptied by `clear` too; its writes finish before the databases go.
+  await win.localStorage.settled?.();
   await deleteLocalDatabases(win.indexedDB);
 }

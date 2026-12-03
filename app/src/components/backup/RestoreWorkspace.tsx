@@ -1,3 +1,4 @@
+import { progressStorage } from '@/lib/storage/progress-storage';
 import { ACCOUNT_RESOLUTION_KEY } from '@/lib/backup/account-resolution-key';
 import { ACCOUNT_INTENT_KEY } from '@/lib/backup/account-intent';
 import { useEffect, useRef, useState } from 'react';
@@ -31,7 +32,7 @@ export function RestoreWorkspace() {
     heading.current?.focus({ preventScroll: true });
     const checkPending = () => {
       try {
-        const pending = window.localStorage.getItem(RESTORE_JOURNAL_KEY) !== null;
+        const pending = progressStorage().getItem(RESTORE_JOURNAL_KEY) !== null;
         setPendingRestore(pending);
         if (pending) {
           setMessage('A sessão normal permanece pausada enquanto a recuperação é conferida.');
@@ -69,18 +70,18 @@ export function RestoreWorkspace() {
       if (input.size > MAX_BACKUP_BYTES) throw new Error('Escolha uma cópia de até 20 MB.');
       const text = await input.text();
       if (!current()) return;
-      const result = await prepareWorkspacePreview(text, window.localStorage, window.location.origin);
+      const result = await prepareWorkspacePreview(text, progressStorage(), window.location.origin);
       if (!current()) return;
-      assertWorkspaceBaseline(window.localStorage, result.baseline);
+      assertWorkspaceBaseline(progressStorage(), result.baseline);
       setPreview(result); setMessage('Conferência pronta. Os valores abaixo são os registrados na cópia.');
     });
   }
   function safetyCopy() {
     void run(async current => {
-      const result = await createWorkspaceSafetyCopy(window.localStorage, window.location.origin);
+      const result = await createWorkspaceSafetyCopy(progressStorage(), window.location.origin);
       if (!current()) return;
-      assertWorkspaceBaseline(window.localStorage, result.baseline);
-      if (preview) assertWorkspaceBaseline(window.localStorage, preview.baseline);
+      assertWorkspaceBaseline(progressStorage(), result.baseline);
+      if (preview) assertWorkspaceBaseline(progressStorage(), preview.baseline);
       download(result.text, 'conselho-antes-da-restauracao');
       setMessage('Download solicitado. Confira se a cópia foi salva em Arquivos ou Downloads. O arquivo para importar continua selecionado.');
     }, null, preview);
@@ -96,30 +97,30 @@ export function RestoreWorkspace() {
     if (!recovery) return;
     const reviewed = { ...recovery, baseline: copyRecoveryBaseline(recovery.baseline) };
     void run(async current => {
-      const text = await createRecoverySafetyCopy(window.localStorage, reviewed, side, window.location.origin);
+      const text = await createRecoverySafetyCopy(progressStorage(), reviewed, side, window.location.origin);
       if (!current()) return;
-      assertPendingRestoreReview(window.localStorage, reviewed);
+      assertPendingRestoreReview(progressStorage(), reviewed);
       download(text, `conselho-recuperacao-${side === 'before' ? 'anterior' : 'destino'}`);
       setRecovery(reviewed); setMessage(`Download da versão ${side === 'before' ? 'anterior' : 'de destino'} solicitado. Confira se o arquivo foi salvo em Arquivos ou Downloads.`);
     }, reviewed);
   }
   function reviewRecovery() {
     void run(async current => {
-      const result = await reviewPendingRestore(window.localStorage, window.location.origin);
+      const result = await reviewPendingRestore(progressStorage(), window.location.origin);
       if (!current()) return;
       if (!result) throw new Error('A recuperação não está mais pendente. Recarregue a conferência.');
-      assertPendingRestoreReview(window.localStorage, result);
+      assertPendingRestoreReview(progressStorage(), result);
       setRecovery(result); setMessage('Versões conferidas. Nenhuma recuperação foi executada.');
     });
   }
   function finishPendingImport() {
     if (working.current || recovery?.outcome === 'conflict') return;
     void run(async current => {
-      const review = await reviewPendingRestore(window.localStorage, window.location.origin);
+      const review = await reviewPendingRestore(progressStorage(), window.location.origin);
       if (!current()) return;
       if (!review) throw new Error('A importação pendente não está mais disponível. Recarregue esta página.');
       if (review.outcome === 'conflict') { setRecovery(review); setError('Há alterações fora da importação. Preserve as versões e confira a recuperação.'); return; }
-      const result = await runExclusiveRestore({ storage: () => window.localStorage, locks: navigator.locks, origin: window.location.origin, otherTabsClosed: true, isCurrent: current },
+      const result = await runExclusiveRestore({ storage: () => progressStorage(), locks: navigator.locks, origin: window.location.origin, otherTabsClosed: true, isCurrent: current },
         { mode: 'resume-import-local', expected: review.baseline, recoveryConfirmed: true });
       if (result !== 'local-ready') throw new Error('A importação precisa de revisão antes de abrir o app.');
       if (current()) window.location.assign('/santuario');

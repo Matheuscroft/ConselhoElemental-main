@@ -1,3 +1,4 @@
+import { progressStorage } from './lib/storage/progress-storage';
 import { clearThisDevice, deleteLocalDatabases, rawCopyFileName, rawLocalCopy } from './lib/backup/device-repair';
 
 /**
@@ -19,7 +20,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, css = 
 }
 
 function downloadCopy(): void {
-  const copy = rawLocalCopy(window.localStorage, window.location.origin);
+  const copy = rawLocalCopy(progressStorage(), window.location.origin);
   const blob = new Blob([JSON.stringify(copy)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const link = el('a');
@@ -73,7 +74,8 @@ export function mountDeviceRepair(root: HTMLElement): void {
     status.textContent = 'Reparando…';
     void (async () => {
       try {
-        clearThisDevice(window.localStorage, window.sessionStorage);
+        clearThisDevice(progressStorage(), window.sessionStorage);
+        await progressStorage().settled();
         await deleteLocalDatabases();
         status.textContent = 'Pronto. Abrindo a entrada…';
         window.location.replace('/auth');

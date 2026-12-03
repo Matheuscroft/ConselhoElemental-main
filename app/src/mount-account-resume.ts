@@ -1,3 +1,4 @@
+import { progressStorage } from './lib/storage/progress-storage';
 import { ACCOUNT_TAB_ACCESS_KEY } from './lib/backup/account-resume-entry';
 import { accountAccessStorage } from './lib/backup/account-access-storage';
 import { connectSavedAccountAccess, inspectSavedAccountAccess } from './lib/backup/resume-account-session';
@@ -15,9 +16,9 @@ export async function savedAccountConnection(){
   const access=accountAccessStorage(undefined,window);
   const config={url:import.meta.env.VITE_SUPABASE_URL,key:import.meta.env.VITE_SUPABASE_ANON_KEY};
   // Offline-capable: the app opens on this device's data and connects in the background.
-  const saved=await inspectSavedAccountAccess({config,origin:window.location.origin,storage:window.localStorage,accessStorage:access,isExclusive:hasExclusiveProgressSession});
+  const saved=await inspectSavedAccountAccess({config,origin:window.location.origin,storage:progressStorage(),accessStorage:access,isExclusive:hasExclusiveProgressSession});
   const connect=()=>connectSavedAccountAccess({config,origin:window.location.origin,accessStorage:access,userId:saved.userId,
-    bindingRaw:()=>window.localStorage.getItem(ACCOUNT_BINDING_KEY)??saved.bindingRaw,isCurrent:hasExclusiveProgressSession});
+    bindingRaw:()=>progressStorage().getItem(ACCOUNT_BINDING_KEY)??saved.bindingRaw,isCurrent:hasExclusiveProgressSession});
   return {identity:{userId:saved.userId,bindingRaw:saved.bindingRaw},connect};
 }
 
@@ -26,7 +27,7 @@ export async function mountAccountResume(root: HTMLElement) {
   etapa(32);
   const access=accountAccessStorage(undefined,window);
   try {
-    if(window.localStorage.getItem(ACCOUNT_BINDING_KEY)!==null){
+    if(progressStorage().getItem(ACCOUNT_BINDING_KEY)!==null){
       const connection=await savedAccountConnection();
       etapa(62);
       await mountAccountApp(root,connection);

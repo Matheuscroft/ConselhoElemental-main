@@ -13,6 +13,7 @@ import './lib/backup/startup-screen.css'
 import { startProgressSession } from './lib/backup/progress-startup'
 import { showProgressStartup } from './lib/backup/startup-screen'
 import { registerServiceWorker } from './lib/offline/register-service-worker'
+import { openProgressStorage, progressStorage } from './lib/storage/progress-storage'
 
 // ── Fase 1: Força Dark Mode globalmente ────────────────────────────────
 // A classe 'dark' no <html> ativa os tokens CSS do Design System Arcano
@@ -47,11 +48,14 @@ async function openReminderWorkspace() {
 }
 function startAccountApp(session: LiveAccountSession) {
   showProgressStartup(root);
-  void startProgressSession({storage:()=>window.localStorage,origin:window.location.origin,locks:navigator.locks,exclusive:true,
+  void startProgressSession({storage:()=>progressStorage(),origin:window.location.origin,locks:navigator.locks,exclusive:true,
     load:async()=>{const {mountAccountApp}=await import('./mount-account-app');await mountAccountApp(root,session);},
     blocked:reason=>{session.dispose();showProgressStartup(root,reason);},
   });
 }
+// The progress is read only after its storage opened (IndexedDB, or localStorage where that is refused).
+void openProgressStorage().catch(() => undefined).then(route);
+function route() {
 const progressView = new URLSearchParams(window.location.search).get('progresso');
 const recoveryCallback = isPasswordRecoveryCallback(window.location.href);
 if (progressView === 'recuperar' || recoveryCallback) {
@@ -77,13 +81,14 @@ else {
     else if(accessEntry(window.location.pathname, window.location.search)==='welcome')void openWelcome();
     else {
       let fresh=false,blocked=false;
-      try { fresh=shouldShowWelcome(window.location.pathname,window.localStorage)&&!hasValidAccountAccess(); }
+      try { fresh=shouldShowWelcome(window.location.pathname,progressStorage())&&!hasValidAccountAccess(); }
       catch { blocked=true;showProgressStartup(root,'storage-unavailable'); }
       if(blocked){/* protection screen already shown */}
       else if(fresh)void openWelcome();
       else void openProgress();
     }
   }catch{showProgressStartup(root,'startup-failed');}
+}
 }
 /** Escape hatch for a browser that cannot open the app because its saved link to the account no longer matches it:
  *  keeps a raw copy, clears this browser only and goes to sign-in. The account is never touched. */
@@ -106,7 +111,7 @@ async function openProgress() {
   catch { showProgressStartup(root, 'storage-unavailable'); return; }
   try {
     if (hasValidAccountAccess()) {
-      await startProgressSession({storage:()=>window.localStorage,origin:window.location.origin,locks:navigator.locks,exclusive:true,
+      await startProgressSession({storage:()=>progressStorage(),origin:window.location.origin,locks:navigator.locks,exclusive:true,
         load:async()=>{const {mountAccountResume}=await import('./mount-account-resume');await mountAccountResume(root);},
         // Already open in another tab: this one follows it instead of "Seu progresso está em uso".
         follow:async()=>{const {mountFollowerApp}=await import('./mount-follower-app');await mountFollowerApp(root,navigator.locks);},

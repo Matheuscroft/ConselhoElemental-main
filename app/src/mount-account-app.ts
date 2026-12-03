@@ -1,3 +1,4 @@
+import { progressStorage } from './lib/storage/progress-storage';
 import { createLiveAccountSync, type LiveAccountSession } from './lib/backup/account-live-sync';
 import { hasExclusiveProgressSession } from './lib/backup/progress-startup';
 import { isRestoredLocalDocument, markLiveAccountDocument } from './lib/backup/progress-mode';
@@ -35,12 +36,12 @@ function startAppSync(connection: LiveAccountSession | AccountAppConnection) {
   };
   const userId = 'session' in opened ? opened.session.userId : opened.identity.userId;
   const sync = createLiveAccountSync({
-    origin:window.location.origin,storage:window.localStorage,isExclusive:hasExclusiveProgressSession,isOnline:()=>globalThis.navigator?.onLine !== false,
+    origin:window.location.origin,storage:progressStorage(),isExclusive:hasExclusiveProgressSession,isOnline:()=>globalThis.navigator?.onLine !== false,
     apply:applyToStores,onSession:wire,
     // Deleted on another device: this one erases its copy too and goes to sign-in (Matheus, 01/12/2026).
     accountDeleted:()=>accountWasDeletedHere(userId),
     onAccountDeleted:async()=>{
-      await wipeThisDevice(window);
+      await wipeThisDevice({ localStorage: progressStorage(), sessionStorage: window.sessionStorage, indexedDB: window.indexedDB });
       try{window.sessionStorage.setItem(ACCOUNT_DELETED_NOTICE_KEY,'1');}catch{/* the notice is only a courtesy */}
       window.location.replace('/auth');
     },

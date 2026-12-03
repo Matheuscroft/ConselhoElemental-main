@@ -1,3 +1,4 @@
+import { progressStorage } from '@/lib/storage/progress-storage';
 import { EntryArtwork, EntryBrand } from '@/components/entry/EntryVisuals';
 import { takeAccountDeletedNotice } from '@/lib/backup/account-deleted';
 import { connectCurrentAccountProgress } from '@/lib/backup/connect-account-progress';
@@ -84,20 +85,20 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
   const savedAccess=(remember?:boolean)=>accountAccessStorage(remember,window);
   const isCurrent=(token:number)=>alive.current&&generation.current===token;
   function markBlocked(reason:unknown) {
-    let restore=false;try{restore=window.localStorage.getItem(RESTORE_JOURNAL_KEY)!==null;}catch{/* storage error remains blocked */}
+    let restore=false;try{restore=progressStorage().getItem(RESTORE_JOURNAL_KEY)!==null;}catch{/* storage error remains blocked */}
     const progress=reason instanceof StoredProgressAuditError;
     setReady(true);setBlocked(true);setRepairable(!restore&&!progress);setBlockKind(restore?'restore':progress?'progress':'connection');setProgressIssues(progress?reason.audit.issues:[]);
     setError(restore?'Há uma recuperação pendente que precisa ser concluída antes de conectar a conta.':progress?reason.message:'A conexão anterior deste aparelho precisa ser reiniciada. Suas atividades locais e qualquer versão já salva na conta continuam preservadas.');
   }
   async function refresh(token:number) {
-    if(window.localStorage.getItem(RESTORE_JOURNAL_KEY)!==null)throw new Error('Conclua a recuperação da restauração antes de conferir a conta.');
+    if(progressStorage().getItem(RESTORE_JOURNAL_KEY)!==null)throw new Error('Conclua a recuperação da restauração antes de conferir a conta.');
     // Each saved record must be valid; a broken one shows the reconnect step.
-    const bindingRaw=window.localStorage.getItem(ACCOUNT_BINDING_KEY);
+    const bindingRaw=progressStorage().getItem(ACCOUNT_BINDING_KEY);
     if(bindingRaw!==null)await inspectAccountBinding(bindingRaw,window.location.origin);
-    const raw=window.localStorage.getItem(ACCOUNT_INTENT_KEY);
+    const raw=progressStorage().getItem(ACCOUNT_INTENT_KEY);
     if(raw!==null)await inspectAccountIntent(raw,window.location.origin);
     // Audits this device's progress up front: data that needs repair shows the repair step, not a failed opening.
-    if(raw===null&&window.localStorage.getItem(ACCOUNT_RESOLUTION_KEY)===null)readWorkspaceBaseline(window.localStorage,window.location.origin);
+    if(raw===null&&progressStorage().getItem(ACCOUNT_RESOLUTION_KEY)===null)readWorkspaceBaseline(progressStorage(),window.location.origin);
     if(isCurrent(token)){setBlocked(false);setRepairable(false);setBlockKind(null);setProgressIssues([]);setReady(true);}
   }
   useEffect(()=>{
@@ -176,10 +177,10 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
   function resetLocalConnection() {
     if(!ready||busy||!repairable)return;
     void run(async token=>{
-      if(window.localStorage.getItem(RESTORE_JOURNAL_KEY)!==null)throw new Error('Conclua a recuperação pendente antes de reiniciar a conexão.');
-      for(const key of [ACCOUNT_BINDING_KEY,ACCOUNT_INTENT_KEY,ACCOUNT_RESOLUTION_KEY,LOCAL_PROGRESS_MODE_KEY])window.localStorage.removeItem(key);
+      if(progressStorage().getItem(RESTORE_JOURNAL_KEY)!==null)throw new Error('Conclua a recuperação pendente antes de reiniciar a conexão.');
+      for(const key of [ACCOUNT_BINDING_KEY,ACCOUNT_INTENT_KEY,ACCOUNT_RESOLUTION_KEY,LOCAL_PROGRESS_MODE_KEY])progressStorage().removeItem(key);
       savedAccess().removeItem(ACCOUNT_TAB_ACCESS_KEY);
-      if([ACCOUNT_BINDING_KEY,ACCOUNT_INTENT_KEY,ACCOUNT_RESOLUTION_KEY,LOCAL_PROGRESS_MODE_KEY].some(key=>window.localStorage.getItem(key)!==null)||savedAccess().getItem(ACCOUNT_TAB_ACCESS_KEY)!==null)throw new Error('O navegador não confirmou a reinicialização. Seu progresso não foi alterado.');
+      if([ACCOUNT_BINDING_KEY,ACCOUNT_INTENT_KEY,ACCOUNT_RESOLUTION_KEY,LOCAL_PROGRESS_MODE_KEY].some(key=>progressStorage().getItem(key)!==null)||savedAccess().getItem(ACCOUNT_TAB_ACCESS_KEY)!==null)throw new Error('O navegador não confirmou a reinicialização. Seu progresso não foi alterado.');
       setBlocked(false);setRepairable(false);setBlockKind(null);setProgressIssues([]);
       await refresh(token);
       if(isCurrent(token))setMessage('Conexão reiniciada. Agora é só continuar.');
@@ -187,7 +188,7 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
   }
   /** Every account this device's progress or an interrupted step belongs to. */
   async function deviceOwners(){
-    const ids:string[]=[],origin=window.location.origin,storage=window.localStorage;
+    const ids:string[]=[],origin=window.location.origin,storage=progressStorage();
     const bindingRaw=storage.getItem(ACCOUNT_BINDING_KEY);if(bindingRaw)ids.push((await inspectAccountBinding(bindingRaw,origin)).userId);
     const pendingRaw=storage.getItem(ACCOUNT_INTENT_KEY);if(pendingRaw)ids.push((await inspectAccountIntent(pendingRaw,origin)).userId);
     return ids;
@@ -200,7 +201,7 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
   async function switchToAccount(id:string,token:number){
     if((await deviceOwners()).every(owner=>owner===id))return;
     setMessage('Trocando de conta neste aparelho…');
-    await releaseDeviceFromPreviousAccount(window.localStorage,window.location.origin);
+    await releaseDeviceFromPreviousAccount(progressStorage(),window.location.origin);
     if(isCurrent(token))setMessage('');
   }
   function authenticate(kind:AccountAccessMode){
@@ -291,7 +292,7 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
     if(!opened||!id||blocked)return;
     if(!onStart)return;
     const current=()=>isCurrent(token)&&session.current===opened&&identity.current===id;
-    const storage=window.localStorage,origin=window.location.origin;
+    const storage=progressStorage(),origin=window.location.origin;
     const context={origin,storage:()=>storage,locks:navigator.locks,otherTabsClosed:true,isCurrent:current};
     const selected=accountTransport(opened,id,current);
     setError('');setMessage('Abrindo sua jornada…');

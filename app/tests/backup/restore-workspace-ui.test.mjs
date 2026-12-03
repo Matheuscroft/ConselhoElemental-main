@@ -18,6 +18,7 @@ function fixture(pending=false,released=false){
  const mod={exports:{}};
  new Function('require','module','exports','window','document','URL','setTimeout',source)(id=>{
   if(id==='react')return react;
+  if(id.endsWith('/progress-storage'))return {progressStorage:()=>window.localStorage};
   if(id.endsWith('/restore-errors'))return {restoreFailureMessage:e=>e?.message??'import failed'};
   if(id.endsWith('/account-resolution-key'))return {ACCOUNT_RESOLUTION_KEY:'conselho-elemental-account-resolution-v1'};
   if(id.endsWith('/progress-mode'))return {LOCAL_PROGRESS_MODE_KEY:'conselho-elemental-local-progress-mode-v1'};

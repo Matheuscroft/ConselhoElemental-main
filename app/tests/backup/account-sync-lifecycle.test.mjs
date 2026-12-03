@@ -48,6 +48,7 @@ function mountFixture({lease=true,local=true,lateIdentity=false}={}){
  const mod={exports:{}};new Function('require','module','exports','window',transpile('src/mount-account-app.ts'))(id=>{
  if(id.endsWith('account-deleted'))return {ACCOUNT_DELETED_NOTICE_KEY:'notice',accountWasDeletedHere:async()=>false};if(id.endsWith('account-delete'))return {wipeThisDevice:async()=>{}};if(id.endsWith('account-live-sync'))return {createLiveAccountSync:()=>{calls.push('controller');return sync;}};
  if(id.endsWith('progress-startup'))return {hasExclusiveProgressSession:()=>lease};
+ if(id.endsWith('progress-storage'))return {progressStorage:()=>({})};
  if(id.endsWith('progress-mode'))return {isRestoredLocalDocument:()=>local,markLiveAccountDocument:()=>calls.push('live-document')};
  if(id.endsWith('bootstrap-app')){calls.push('bootstrap-import');if(lateIdentity)watch();return {mountApp:()=>calls.push('mount')};}
  if(id.endsWith('attach-account-sync'))return {attachAccountSync:()=>{calls.push('attach');return()=>calls.push('detach');}};
@@ -75,6 +76,7 @@ test('a follower that inherits the lease starts the same sync in place, without 
  const mod={exports:{}};new Function('require','module','exports','window',transpile('src/mount-account-app.ts'))(id=>{
   if(id.endsWith('account-deleted'))return {ACCOUNT_DELETED_NOTICE_KEY:'notice',accountWasDeletedHere:async()=>false};if(id.endsWith('account-delete'))return {wipeThisDevice:async()=>{}};if(id.endsWith('account-live-sync'))return {createLiveAccountSync:()=>{calls.push('controller');return sync;}};
   if(id.endsWith('progress-startup'))return {hasExclusiveProgressSession:()=>true};
+  if(id.endsWith('progress-storage'))return {progressStorage:()=>({})};
   if(id.endsWith('progress-mode'))return {isRestoredLocalDocument:()=>true,markLiveAccountDocument:()=>calls.push('live-document')};
   if(id.endsWith('bootstrap-app'))return {mountApp:()=>calls.push('mount')};
   if(id.endsWith('attach-account-sync'))return {attachAccountSync:()=>{calls.push('attach');return()=>{};}};

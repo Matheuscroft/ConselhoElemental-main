@@ -7,7 +7,8 @@ import { refreshGoalCopies } from '@/lib/domain/goal-copies';
 import { withHabitStreaks } from '@/lib/domain/derived-progress';
 import { xpFromLedger, progressOf } from './app/helpers';
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { progressStorage } from '@/lib/storage/progress-storage';
 import type { AppState } from './app/types';
 import { createCharacterSlice } from './app/character';
 import { createTasksSlice } from './app/tasks';
@@ -59,6 +60,8 @@ export const useAppStore = create<AppState>()(
     },
     {
       name: 'conselho-elemental-storage',
+      // IndexedDB through a copy in memory (src/lib/storage/progress-storage.ts).
+      storage: createJSONStorage(() => progressStorage()),
       onRehydrateStorage: () => (state) => {
         if (!state) return;
         // Derived values (actions, goal copies, XP) are rebuilt on load, writing only if something changed.

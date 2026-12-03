@@ -1,3 +1,4 @@
+import { progressStorage } from '@/lib/storage/progress-storage';
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import type { LiveAccountSync } from '@/lib/backup/account-live-sync';
@@ -9,7 +10,7 @@ import './account-delete.css';
  * the account and everything stored in it on the server, then this device's
  * progress, access and photos. Two steps: open, then confirm with a box ticked.
  */
-export function AccountDeleteSection({ sync, wipe = () => wipeThisDevice(window), leave = () => window.location.replace('/') }: {
+export function AccountDeleteSection({ sync, wipe = () => wipeThisDevice({ localStorage: progressStorage(), sessionStorage: window.sessionStorage, indexedDB: window.indexedDB }), leave = () => window.location.replace('/') }: {
   sync: Pick<LiveAccountSync, 'deleteAccount'>;
   wipe?: () => Promise<void>;
   leave?: () => void;
