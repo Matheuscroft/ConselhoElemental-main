@@ -54,7 +54,7 @@ export function TempoPorArea({ events, options, customAreas, janela }: { events:
 export function AdesaoAosCiclos({ core, options, granularity, habits, janela }: { core: Record<string, unknown>; options: PeriodOptions; granularity: Granularity; habits: readonly Habit[]; janela: string }) {
   const adesao = useMemo(() => cycleAdherence(core, options), [core, options]);
   const [foco, setFoco] = useState<number | null>(null);
-  const nomes = useMemo(() => new Map(habits.map(habit => [habit.id, habit.name || habit.title])), [habits]);
+  const nomes = useMemo(() => new Map(habits.map(habit => [habit.id, habit.title || habit.title])), [habits]);
   const { periods } = adesao;
   const atual = foco === null ? null : periods[foco];
   const LARGURA = 320, ALTURA = 120, ESQUERDA = 30, BASE = 18, TOPO = 8;

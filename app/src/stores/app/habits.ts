@@ -23,8 +23,7 @@ export const createHabitsSlice = (set: StoreSet, get: StoreGet) => ({
         const resolvedElementId = habitData.elementId ?? areaForElement?.elementId ?? 'terra';
         const newHabit: Habit = {
           id: crypto.randomUUID(),
-          title: habitData.title || habitData.name || 'Novo Ciclo',
-          name: habitData.name || habitData.title || 'Novo Ciclo',
+          title: habitData.title || 'Novo Ciclo',
           description: habitData.description || '',
           type: 'HABIT',
           lifecycleType: 'HABIT',
@@ -36,9 +35,8 @@ export const createHabitsSlice = (set: StoreSet, get: StoreGet) => ({
           sourceRefId: habitData.sourceRefId,
           baseValue: habitData.baseValue ?? habitData.plannedPoints ?? DEFAULT_SCORES.CICLO.plannedPoints,
           effortLevel: habitData.effortLevel ?? 1,
-          areaPrimaryId: habitData.areaPrimaryId ?? habitData.areaId ?? null,
           areaSecondaryId1: null, areaSecondaryId2: null,
-          subareaPrimaryId: habitData.subareaId ?? null, subareaSecondaryId1: null, subareaSecondaryId2: null,
+          subareaSecondaryId1: null, subareaSecondaryId2: null,
           actualTimeMinutes: null, lastStartedAt: null, displayOrder: nextSortOrder,
           semanticValueBackup: {
             plannedPoints: habitData.plannedPoints ?? DEFAULT_SCORES.CICLO.plannedPoints,
@@ -166,7 +164,6 @@ export const createHabitsSlice = (set: StoreSet, get: StoreGet) => ({
         const duplicatedHabit: Habit = {
           ...habitToDuplicate,
           id: crypto.randomUUID(),
-          name: `${habitToDuplicate.name} (cópia)`,
           title: `${habitToDuplicate.title} (cópia)`,
           createdAt: new Date(),
           updatedAt: new Date(),

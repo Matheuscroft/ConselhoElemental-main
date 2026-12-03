@@ -18,8 +18,8 @@ test('every encargo, ciclo and step appears once, with kind, parent and step typ
   const f = fixture(), s = () => f.core.getState();
   const task = s().addTask({ title: 'Limpar pia' });
   s().addTaskItem(task.id, { title: 'Tirar as coisas' });
-  const habit = s().addHabit({ name: 'Ler 20 min', recurrenceType: 'DAILY', recurrenceConfig: { until: '2027-06-30' } });
-  s().addHabitChild(habit.id, { name: 'Escolher livro' });
+  const habit = s().addHabit({ title: 'Ler 20 min', recurrenceType: 'DAILY', recurrenceConfig: { until: '2027-06-30' } });
+  s().addHabitChild(habit.id, { title: 'Escolher livro' });
   s().duplicateTask(task.id); s().duplicateHabit(habit.id); s().completeHabit(habit.id, 20);
   const state = plain(s());
   const viaStore = readCanonical(state);

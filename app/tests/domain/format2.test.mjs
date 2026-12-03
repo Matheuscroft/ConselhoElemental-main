@@ -17,10 +17,10 @@ function rich() {
   const f = fixture(), s = () => f.core.getState();
   const day = new Date();
   // Ciclo with a sub-cycle, a counter and completions.
-  const habit = s().addHabit({ name: 'Respirar', elementId: 'ar', recurrenceType: 'DAILY', recurrenceConfig: {} });
-  s().addHabitChild(habit.id, { name: 'Contar', elementId: 'agua', plannedPoints: 2 });
+  const habit = s().addHabit({ title: 'Respirar', elementId: 'ar', recurrenceType: 'DAILY', recurrenceConfig: {} });
+  s().addHabitChild(habit.id, { title: 'Contar', elementId: 'agua', plannedPoints: 2 });
   s().completeHabit(habit.id, 10, day);
-  const counter = s().addHabit({ name: 'Água', elementId: 'agua', recurrenceType: 'DAILY', recurrenceConfig: {} });
+  const counter = s().addHabit({ title: 'Água', elementId: 'agua', recurrenceType: 'DAILY', recurrenceConfig: {} });
   s().configureHabitDailyTracking(counter.id, { target: 8, step: 1, unit: 'copos' });
   s().recordHabitQuantity(counter.id, day); s().recordHabitQuantity(counter.id, day);
   // Encargo with steps, one completed on its own; a plain encargo completed.
@@ -31,12 +31,12 @@ function rich() {
   s().completeTask(plainTask.id, 20);
   // Native workout, on its own and on a workout cycle (twin completion).
   s().completeNativeAction({ sessionId: crypto.randomUUID(), title: 'Treino A', baseValue: 3, durationSeconds: 1800, completedAt: new Date().toISOString(), effortLevel: 2 });
-  const workoutCycle = s().addHabit({ name: 'Treino B', elementId: 'terra', recurrenceType: 'DAILY', recurrenceConfig: {}, sourceModule: 'modulo_treino', sourceRefId: 'b' });
+  const workoutCycle = s().addHabit({ title: 'Treino B', elementId: 'terra', recurrenceType: 'DAILY', recurrenceConfig: {}, sourceModule: 'modulo_treino', sourceRefId: 'b' });
   s().completeNativeAction({ sessionId: crypto.randomUUID(), habitId: workoutCycle.id, title: 'Treino B', baseValue: 2, durationSeconds: 1200, completedAt: new Date().toISOString(), effortLevel: 2 });
   // A journey with its own encargo and ciclo, concluded with both bonuses.
   const quest = s().addQuest({ title: 'Jornada', xpBonus: 30, bonusAutomatico: false, elementId: 'ar' });
   s().addTaskToQuest(quest.id, { title: 'Passo da jornada', elementId: 'fogo' });
-  s().addHabitToQuest(quest.id, { name: 'Ciclo da jornada', elementId: 'agua', recurrenceType: 'DAILY', recurrenceConfig: {} });
+  s().addHabitToQuest(quest.id, { title: 'Ciclo da jornada', elementId: 'agua', recurrenceType: 'DAILY', recurrenceConfig: {} });
   const questTask = s().tasks.find(t => t.title === 'Passo da jornada');
   s().completeTask(questTask.id, 15);
   s().setAchievementCompleted('quest', quest.id, true, achievementPlan(s(), 'quest', quest.id).signature);
@@ -48,7 +48,7 @@ function rich() {
   s().updateProject(project.id, { quests: [s().quests.find(q => q.id === quest.id)] });
   // A Forja draft classified (Clareza do Ar).
   s().convertDraft(s().addDraft('Ideia').id, 'ACTION');
-  const other = s().addHabit({ name: 'Ler', elementId: 'fogo', recurrenceType: 'DAILY', recurrenceConfig: {} });
+  const other = s().addHabit({ title: 'Ler', elementId: 'fogo', recurrenceType: 'DAILY', recurrenceConfig: {} });
   s().completeHabit(other.id, 5, day);
   const snapshot = plain(f.captureProgress('http://fixture.test'));
   return { f, core: snapshot.stores.core.state };

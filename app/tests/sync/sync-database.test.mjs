@@ -35,7 +35,7 @@ test('real progress goes up as rows and comes back as the same progress', async 
   const f = fixture(), s = () => f.core.getState();
   const task = s().addTask({ title: 'Limpar a casa', elementId: 'terra' });
   s().addTaskItem(task.id, { title: 'Banheiro' });
-  const habit = s().addHabit({ name: 'Ler', elementId: 'ar', recurrenceType: 'DAILY', recurrenceConfig: {} });
+  const habit = s().addHabit({ title: 'Ler', elementId: 'ar', recurrenceType: 'DAILY', recurrenceConfig: {} });
   s().completeHabit(habit.id, 20);
   const quest = s().addQuest({ title: 'Correio' }); s().addTaskToQuest(quest.id, { title: 'Imprimir' });
   s().addDraft('Ideia', ''); f.fitness.getState().addBodyMeasurement({ weightKg: 80 });

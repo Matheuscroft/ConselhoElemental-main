@@ -268,7 +268,7 @@ export const createCharacterSlice = (set: StoreSet, get: StoreGet) => ({
           of(event.areaId).score += event.xp;
           if (event.source === 'cycle') of(event.areaId).habitCount += 1;
         }
-        for (const task of state.tasks) if (task.isCompleted && task.areaPrimaryId) of(task.areaPrimaryId).taskCount += 1;
+        for (const task of state.tasks) if (task.isCompleted && task.areaId) of(task.areaId).taskCount += 1;
         return Object.entries(areaMap).map(([areaId, data]) => ({ areaId, score: roundXp(data.score), taskCount: data.taskCount, habitCount: data.habitCount }));
       },
 
@@ -349,14 +349,14 @@ export const createCharacterSlice = (set: StoreSet, get: StoreGet) => ({
               baseValue: DEFAULT_SCORES.RITUAL.baseValue,
               effortLevel: DEFAULT_SCORES.RITUAL.effortLevel,
               plannedTimeMinutes: DEFAULT_SCORES.RITUAL.plannedTimeMinutes,
-              areaPrimaryId: null, // Sem categoria = +1 ponto
+              areaId: null, // Sem categoria = +1 ponto
               elementId: 'terra',
             });
             return task.id;
           }
           case 'HABIT': {
             const habit = get().addHabit({
-              name: title.trim(),
+              title: title.trim(),
               plannedTimeMinutes: DEFAULT_SCORES.CICLO.plannedTimeMinutes,
               plannedPoints: DEFAULT_SCORES.CICLO.plannedPoints,
               recurrenceType: 'DAILY',

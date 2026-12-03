@@ -21,7 +21,7 @@ test('every way of earning XP today leaves an event, and the stored XP is exactl
   const f = fixture(), s = () => f.core.getState();
   const reconcile = () => reconcileXp({ core: plain(s()) });
   // Cycle completion (air).
-  const habit = s().addHabit({ name: 'Respirar', elementId: 'ar', areaPrimaryId: null, recurrenceType: 'DAILY', recurrenceConfig: {} });
+  const habit = s().addHabit({ title: 'Respirar', elementId: 'ar', areaId: null, recurrenceType: 'DAILY', recurrenceConfig: {} });
   s().completeHabit(habit.id, 15);
   // Encargo completed (fire) and a step completed on its own (water).
   const task = s().addTask({ title: 'Escrever', elementId: 'fogo' });
@@ -44,7 +44,7 @@ test('every way of earning XP today leaves an event, and the stored XP is exactl
 
 test('undoing removes the event and the XP together', () => {
   const f = fixture(), s = () => f.core.getState();
-  const habit = s().addHabit({ name: 'Respirar', elementId: 'ar', recurrenceType: 'DAILY', recurrenceConfig: {} });
+  const habit = s().addHabit({ title: 'Respirar', elementId: 'ar', recurrenceType: 'DAILY', recurrenceConfig: {} });
   const day = new Date();
   s().completeHabit(habit.id, 15, day);
   const task = s().addTask({ title: 'Escrever', elementId: 'fogo' });
@@ -58,7 +58,7 @@ test('undoing removes the event and the XP together', () => {
 
 test('the twin completion of a native workout cycle is counted once, through its execution log', () => {
   const f = fixture(), s = () => f.core.getState();
-  const habit = s().addHabit({ name: 'Treino A', elementId: 'terra', recurrenceType: 'DAILY', recurrenceConfig: {}, sourceModule: 'modulo_treino', sourceRefId: 'treino-a' });
+  const habit = s().addHabit({ title: 'Treino A', elementId: 'terra', recurrenceType: 'DAILY', recurrenceConfig: {}, sourceModule: 'modulo_treino', sourceRefId: 'treino-a' });
   s().completeNativeAction({ sessionId: crypto.randomUUID(), habitId: habit.id, title: 'Treino A', baseValue: 3, durationSeconds: 1200, completedAt: new Date().toISOString(), effortLevel: 2 });
   const events = collectLedger({ core: plain(s()) });
   assert.deepEqual(events.map(event => event.source), ['native', 'spark'], 'one execution and its Faísca, never the twin completion');
@@ -72,7 +72,7 @@ test('XP with no record behind it (old balances) shows up as unexplained, per el
 
 test('XP is derived from the ledger in the store and survives reopening the app', () => {
   const f = fixture(), s = () => f.core.getState();
-  const habit = s().addHabit({ name: 'Respirar', elementId: 'ar', recurrenceType: 'DAILY', recurrenceConfig: {} });
+  const habit = s().addHabit({ title: 'Respirar', elementId: 'ar', recurrenceType: 'DAILY', recurrenceConfig: {} });
   s().completeHabit(habit.id, 15);
   const air = s().user.xp_air;
   assert.ok(air > 0);

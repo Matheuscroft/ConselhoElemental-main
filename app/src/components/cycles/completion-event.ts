@@ -17,7 +17,7 @@ export function cycleCompletionEvents(before: readonly Habit[], after: readonly 
         for (const item of habit.completions) {
           const day = completionDay(item);
           if (!oldIds.has(item.id) && !Number.isNaN(day.getTime()) && dailyDateKey(day) === key) {
-            events.push({ id: item.id, name: habit.name, points: Number.isFinite(item.scoreEarned) ? item.scoreEarned : 0, xp: typeof item.xpAwarded === 'number' && Number.isFinite(item.xpAwarded) ? Math.max(0, item.xpAwarded) : 0, elementId: item.xpElementId,
+            events.push({ id: item.id, name: habit.title, points: Number.isFinite(item.scoreEarned) ? item.scoreEarned : 0, xp: typeof item.xpAwarded === 'number' && Number.isFinite(item.xpAwarded) ? Math.max(0, item.xpAwarded) : 0, elementId: item.xpElementId,
               ...(typeof item.fireSpark === 'number' && item.fireSpark > 0 ? { spark: item.fireSpark } : {}) });
           }
         }

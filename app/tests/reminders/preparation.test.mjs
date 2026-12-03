@@ -10,7 +10,7 @@ const [enabled,closed]=await Promise.all([bundle(true),bundle(false)]);
 function setup(out=enabled,kind='commitment'){
  const mod={exports:{}};new Function('require','module','exports','crypto',out.outputFiles[0].text)(createRequire(import.meta.url),mod,mod.exports,webcrypto);const m=mod.exports;
  const f=fixture(),state=f.core.getState();
- const source=kind==='task'?f.core.getState().addTask({title:'Leitura',dueDate:'2026-10-30'}):kind==='habit'?f.core.getState().addHabit({name:'Estudo',daysOfWeek:[0,1,2,3,4,5,6],startDate:new Date(2026,9,1,12)}):f.core.getState().addCommitment({title:'Consulta',date:new Date(2026,9,30),recurrence:'ONCE'});
+ const source=kind==='task'?f.core.getState().addTask({title:'Leitura',dueDate:'2026-10-30'}):kind==='habit'?f.core.getState().addHabit({title:'Estudo',daysOfWeek:[0,1,2,3,4,5,6],startDate:new Date(2026,9,1,12)}):f.core.getState().addCommitment({title:'Consulta',date:new Date(2026,9,30),recurrence:'ONCE'});
  const origin='http://synthetic.test',memory=new Map();f.memory.set(m.LOCAL_PROGRESS_MODE_KEY,m.localProgressMode(origin));
  let reads=0,writes=0;const storage={getItem:k=>{reads++;return f.memory.get(k)??null;}};
  const session={getItem:k=>memory.get(k)??null,setItem:(k,v)=>{writes++;memory.set(k,v);},removeItem:k=>{writes++;memory.delete(k);}};

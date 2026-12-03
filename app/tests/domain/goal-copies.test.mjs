@@ -7,7 +7,7 @@ function setup() {
   const f = fixture(), s = () => f.core.getState();
   const quest = s().addQuest({ title: 'Correio' });
   s().addTaskToQuest(quest.id, { title: 'Comprar papel' });
-  s().addHabitToQuest(quest.id, { name: 'Conferir rastreio' });
+  s().addHabitToQuest(quest.id, { title: 'Conferir rastreio' });
   const project = s().addProject({ title: 'Ficar forte' });
   s().addMissionToProject(project.id, { title: 'Fase 1' });
   const mission = s().projects.find(p => p.id === project.id).missions[0];
@@ -28,8 +28,8 @@ test('renaming or completing an encargo updates its copy inside the journey and 
   assert.equal(copy.title, 'Avaliação com o professor');
   assert.equal(copy.isCompleted, true);
   const habit = s().quests.find(q => q.id === quest.id).habits[0];
-  s().updateHabit(habit.id, { name: 'Conferir o rastreio' });
-  assert.equal(s().quests.find(q => q.id === quest.id).habits[0].name, 'Conferir o rastreio');
+  s().updateHabit(habit.id, { title: 'Conferir o rastreio' });
+  assert.equal(s().quests.find(q => q.id === quest.id).habits[0].title, 'Conferir o rastreio');
 });
 
 test('a journey inside a grande obra follows the journey itself', () => {

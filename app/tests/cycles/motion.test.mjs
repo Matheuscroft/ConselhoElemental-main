@@ -11,8 +11,8 @@ const day = new Date(2026,9,25,12);
 
 test('rapid completions aggregate real receipts once, and Undo removes only reversed events', () => {
   const { store } = fixture();
-  const a = store.getState().addHabit({name:'A'});
-  const b = store.getState().addHabit({name:'B'});
+  const a = store.getState().addHabit({title:'A'});
+  const b = store.getState().addHabit({title:'B'});
   const initial = store.getState().habits;
   store.getState().completeHabit(a.id,1,day);
   const first = store.getState().habits;
@@ -33,7 +33,7 @@ test('rapid completions aggregate real receipts once, and Undo removes only reve
 });
 
 test('presentation ignores old-day receipts and does not replay completion for quantity increments', () => {
-  const {store}=fixture(); const habit=store.getState().addHabit({name:'Estudar'});
+  const {store}=fixture(); const habit=store.getState().addHabit({title:'Estudar'});
   const initial=store.getState().habits;
   store.getState().completeHabit(habit.id,1,day);
   assert.deepEqual(cycleCompletionEvents(initial,store.getState().habits,new Date(2026,9,26)),[]);
@@ -58,7 +58,7 @@ test('motion preference responds to OS changes and removes its listener', () => 
 });
 
 test('counter exposes actual quantity beyond goal while its visual fill stays capped', () => {
-  const {store}=fixture();const habit=store.getState().addHabit({name:'Ler'});
+  const {store}=fixture();const habit=store.getState().addHabit({title:'Ler'});
   store.getState().configureHabitDailyTracking(habit.id,{unit:'páginas',step:2,target:3});
   store.getState().recordHabitQuantity(habit.id,day);store.getState().recordHabitQuantity(habit.id,day);
   const html=renderToStaticMarkup(React.createElement(CycleDailyCounter,{habit:store.getState().habits[0],date:day,onConfigure(){},onRecord(){},onRemove(){}}));

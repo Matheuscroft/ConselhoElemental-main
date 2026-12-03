@@ -6,7 +6,7 @@ import { fixture } from './load-progress.mjs';
 const origin = 'http://fixture.test';
 function withProgress() {
   const f = fixture(), s = () => f.core.getState();
-  const habit = s().addHabit({ name: 'Respirar', elementId: 'ar', recurrenceType: 'DAILY', recurrenceConfig: {} });
+  const habit = s().addHabit({ title: 'Respirar', elementId: 'ar', recurrenceType: 'DAILY', recurrenceConfig: {} });
   s().completeHabit(habit.id, 10);
   const task = s().addTask({ title: 'Escrever', elementId: 'fogo' });
   s().completeTask(task.id, 20);

@@ -4,7 +4,7 @@
  * the store derive the balances from the ledger.
  */
 export function grantXp(store, amount, elementId) {
-  const habit = store.getState().addHabit({ name: `Origem do XP (${elementId})`, elementId, recurrenceType: 'DAILY', recurrenceConfig: {} });
+  const habit = store.getState().addHabit({ title: `Origem do XP (${elementId})`, elementId, recurrenceType: 'DAILY', recurrenceConfig: {} });
   const now = new Date();
   const dateKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const completion = { id: crypto.randomUUID(), habitId: habit.id, completionDate: now.toISOString(), dateKey, timeSpentMinutes: 0,

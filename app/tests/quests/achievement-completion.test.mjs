@@ -38,7 +38,7 @@ test('canonical task and nested subitem completion gate bonus; copied refs canno
 test('project chapters and linked quests use real activities; recurring habits remain untouched',()=>{
   const f=setup('project',100);const s=()=>f.store.getState();
   s().addMissionToProject(f.entity.id,{title:'Capítulo'});const m=s().projects[0].missions[0];s().addTaskToMission(f.entity.id,m.id,{title:'Etapa'});
-  const q=s().addQuest({title:'Ligada',xpBonus:25});s().addTaskToQuest(q.id,{title:'Outra'});s().addHabitToQuest(q.id,{name:'Rotina'});
+  const q=s().addQuest({title:'Ligada',xpBonus:25});s().addTaskToQuest(q.id,{title:'Outra'});s().addHabitToQuest(q.id,{title:'Rotina'});
   s().updateProject(f.entity.id,{quests:[s().quests[0]]});assert.equal(f.plan().pending.length,2);
   for(const t of s().tasks)s().completeTask(t.id,2);
   const habits=JSON.stringify(s().habits),quests=JSON.stringify(s().quests);const xp=s().user.xp_air;

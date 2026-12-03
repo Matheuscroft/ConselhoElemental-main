@@ -265,5 +265,5 @@ test('quick cycle keeps the subcategory chosen under its category, so nothing is
     setQuickCreateCycleName: () => {}, setQuickCreateCycleSchedule: () => {}, setQuickCreateCycleError: () => {}, setShowQuickCreateCycle: () => {} };
   assert.equal(new Function(...Object.keys(scope), `${js}; return handler;`)(...Object.values(scope))(), true);
   const habit = f.store.getState().habits[0];
-  assert.equal(habit.areaId, 'area-saude'); assert.equal(habit.subareaId, 'sub-saude-musculacao'); assert.equal(habit.subareaPrimaryId, 'sub-saude-musculacao');
+  assert.equal(habit.areaId, 'area-saude'); assert.equal(habit.subareaId, 'sub-saude-musculacao'); assert.equal('subareaPrimaryId' in habit, false);
 });

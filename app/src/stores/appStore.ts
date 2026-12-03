@@ -4,6 +4,7 @@
 // One store, its actions split by domain in src/stores/app/ (item 20).
 import { carryStepCompletions, deriveActions } from '@/lib/domain/derive-actions';
 import { refreshGoalCopies } from '@/lib/domain/goal-copies';
+import { canonicalList } from '@/lib/domain/canonical-fields';
 import { withHabitStreaks } from '@/lib/domain/derived-progress';
 import { xpFromLedger, progressOf } from './app/helpers';
 import { create } from 'zustand';
@@ -30,11 +31,12 @@ export const useAppStore = create<AppState>()(
       const set = ((partial: unknown, replace?: boolean) => rawSet((state: AppState) => {
         const next = (typeof partial === 'function' ? (partial as (current: AppState) => Partial<AppState>)(state) : partial) as Partial<AppState>;
         if (!next || !('tasks' in next || 'habits' in next || 'actions' in next || 'quests' in next || 'projects' in next || 'executionLogs' in next || 'user' in next || 'sequenceMemberships' in next)) return next;
-        // Dates stamped only on the old copy (steps completed before 11d) move into the steps first.
-        const listed = next.tasks ?? state.tasks, tasks = carryStepCompletions(listed, next.actions ?? state.actions);
+        // One name per field (D.3, src/lib/domain/canonical-fields.ts), then the dates stamped only
+        // on the old copy (steps completed before 11d) move into the steps.
+        const listed = next.tasks ?? state.tasks, tasks = carryStepCompletions(canonicalList(listed), next.actions ?? state.actions);
         // Each ciclo's streak follows its completions (item 13, src/lib/domain/derived-progress.ts).
         const listedHabits = next.habits ?? state.habits;
-        const habits = withHabitStreaks(listedHabits, next.sequenceMemberships ?? state.sequenceMemberships);
+        const habits = withHabitStreaks(canonicalList(listedHabits), next.sequenceMemberships ?? state.sequenceMemberships);
         const quests = next.quests ?? state.quests, projects = next.projects ?? state.projects;
         // Copies inside journeys, grandes obras and missions follow their originals (item 11d-2).
         const goals = refreshGoalCopies(tasks, habits, quests, projects);
@@ -67,7 +69,7 @@ export const useAppStore = create<AppState>()(
         // Derived values (actions, goal copies, XP) are rebuilt on load, writing only if something changed.
         const tasks = state.tasks ?? [], carried = carryStepCompletions(tasks, state.actions);
         const goals = refreshGoalCopies(carried, state.habits ?? [], state.quests ?? [], state.projects ?? []);
-        if (carried !== tasks || goals.quests !== state.quests || goals.projects !== state.projects
+        if (carried !== tasks || canonicalList(state.habits ?? []) !== (state.habits ?? []) || canonicalList(tasks) !== tasks || goals.quests !== state.quests || goals.projects !== state.projects
           || xpFromLedger(state as unknown as Record<string, unknown>, state.user) !== state.user
           || JSON.stringify(deriveActions(carried, state.habits ?? [])) !== JSON.stringify(state.actions ?? [])) state.refreshDerived();
       },

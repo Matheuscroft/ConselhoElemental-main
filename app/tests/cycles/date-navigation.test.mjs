@@ -25,7 +25,7 @@ test('route intent acknowledges own selection without resetting filters, but re-
  const route=cycleDateNavigation('data=2026-10-30',new Date(2026,9,31),null);
  function run(state,applied='day:2026-10-30',params='data=2026-10-31'){
   const effects=[];
-  new Function('destinyParams','appliedDestinyIntent','findHabitById','habits','parseDestinyDate','isCycleDateSelection','location','setAppliedDestinyIntent','setSelectedDate','setVisibleDaysCenterDate','setWorkspaceView','setCycleFilters',js)(new URLSearchParams(params),applied,(_,id)=>id==='habit-a'?{name:'Água'}:null,[],parseDestinyDate,isCycleDateSelection,{state},v=>effects.push(['intent',v]),v=>effects.push(['date',v]),v=>effects.push(['center',v]),v=>effects.push(['view',v]),v=>effects.push(['filters',v]));return effects;
+  new Function('destinyParams','appliedDestinyIntent','findHabitById','habits','parseDestinyDate','isCycleDateSelection','location','setAppliedDestinyIntent','setSelectedDate','setVisibleDaysCenterDate','setWorkspaceView','setCycleFilters',js)(new URLSearchParams(params),applied,(_,id)=>id==='habit-a'?{title:'Água'}:null,[],parseDestinyDate,isCycleDateSelection,{state},v=>effects.push(['intent',v]),v=>effects.push(['date',v]),v=>effects.push(['center',v]),v=>effects.push(['view',v]),v=>effects.push(['filters',v]));return effects;
  }
  assert.ok(!run(route.options.state).some(([k])=>k==='filters'||k==='view'||k==='center'));
  assert.ok(run(null).some(([k])=>k==='filters'));

@@ -33,7 +33,7 @@ function renderFeedback(store) {
 }
 
 test('feedback consumes real XP once, dismiss resets the burst and Undo removes it', () => {
-  const {store}=fixture();const a=store.getState().addHabit({name:'A',plannedPoints:2});const b=store.getState().addHabit({name:'B',plannedPoints:3});
+  const {store}=fixture();const a=store.getState().addHabit({title:'A',plannedPoints:2});const b=store.getState().addHabit({title:'B',plannedPoints:3});
   const f=renderFeedback(store);assert.equal(f.receipt(),undefined);
   store.getState().completeHabit(a.id,5,date);f.render();assert.ok(f.receipt().events[0].xp>0);
   f.receipt().onDismiss();f.render();assert.equal(f.receipt(),undefined);
@@ -44,12 +44,12 @@ test('feedback consumes real XP once, dismiss resets the burst and Undo removes 
 });
 
 test('hydration, opening history and expiry never replay rewards or change XP', async () => {
-  const {store}=fixture();const a=store.getState().addHabit({name:'A'});store.getState().completeHabit(a.id,1,date);
+  const {store}=fixture();const a=store.getState().addHabit({title:'A'});store.getState().completeHabit(a.id,1,date);
   const f=renderFeedback(store);assert.equal(f.receipt(),undefined);
-  const b=store.getState().addHabit({name:'B'});store.getState().completeHabit(b.id,1,date);f.render();assert.ok(f.receipt());
+  const b=store.getState().addHabit({title:'B'});store.getState().completeHabit(b.id,1,date);f.render();assert.ok(f.receipt());
   const xp=store.getState().getLevelProgress().xpTotal;
   await store.persist.rehydrate();f.render();assert.equal(f.receipt(),undefined);assert.equal(store.getState().getLevelProgress().xpTotal,xp);
-  const c=store.getState().addHabit({name:'C'});store.getState().completeHabit(c.id,1,date);f.render();assert.ok(f.receipt());
+  const c=store.getState().addHabit({title:'C'});store.getState().completeHabit(c.id,1,date);f.render();assert.ok(f.receipt());
   const earned=store.getState().getLevelProgress().xpTotal;f.expire();assert.equal(f.receipt(),undefined);assert.equal(store.getState().getLevelProgress().xpTotal,earned);
   f.unmount();
 });

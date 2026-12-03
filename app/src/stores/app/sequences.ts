@@ -72,11 +72,11 @@ export const createSequencesSlice = (set: StoreSet, get: StoreGet) => ({
             .find((habit) => habit?.sourceRefId === data.sourceRefId);
           if (retained) return { ...retained, controlledBySequenceId: rotation.id, updatedAt: now };
           return Object.assign({
-          ...data, id: crypto.randomUUID(), title: data.title!, name: data.title!, type: 'HABIT' as const,
+          ...data, id: crypto.randomUUID(), title: data.title!, type: 'HABIT' as const,
           lifecycleType: 'HABIT' as const, semanticType: null, parentId: null, children: [], childHabits: [],
           isAggregator: false, aggregatedScore: 0, isCompleted: false, createdAt: now, updatedAt: now,
-          areaId: data.areaId!, areaPrimaryId: data.areaPrimaryId ?? data.areaId!, areaSecondaryId1: null, areaSecondaryId2: null,
-          subareaPrimaryId: null, subareaSecondaryId1: null, subareaSecondaryId2: null, elementId: 'terra' as const,
+          areaId: data.areaId!, areaSecondaryId1: null, areaSecondaryId2: null,
+          subareaId: null, subareaSecondaryId1: null, subareaSecondaryId2: null, elementId: 'terra' as const,
           baseValue: data.baseValue!, effortLevel: data.effortLevel!, plannedPoints: data.baseValue!, plannedTimeMinutes: data.plannedTimeMinutes!, actualTimeMinutes: null,
           recurrenceType: 'WEEKLY' as const, recurrenceConfig: { daysOfWeek: [...days] }, controlledBySequenceId: rotation.id,
           completions: [], streak: 0, longestStreak: 0, lastCompletedAt: null, isInProgress: false,

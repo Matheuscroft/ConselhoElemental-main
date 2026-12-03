@@ -144,7 +144,7 @@ function antes(entityType, f, areas) {
   const filteredAreas = areas.filter((area) => area.elementId === f.element);
   const { title, description, area, effortLevel, plannedTime, schedule, dueDate, reward } = f;
   switch (entityType) {
-    case 'ACTION': return ['addTask', { title: title.trim(), dueDate: dueDate || null, description: description.trim(), baseValue: 1, effortLevel, plannedTimeMinutes: plannedTime, areaPrimaryId: area === 'none' ? null : area, elementId: f.element }];
+    case 'ACTION': return ['addTask', { title: title.trim(), dueDate: dueDate || null, description: description.trim(), baseValue: 1, effortLevel, plannedTimeMinutes: plannedTime, areaId: area === 'none' ? null : area, elementId: f.element }];
     case 'HABIT': return ['addHabit', { name: title.trim(), description: description.trim(), areaId: area === 'none' ? filteredAreas[0].id : area, elementId: f.element, plannedTimeMinutes: plannedTime, plannedPoints: effortLevel * 5, recurrenceType: schedule.type, recurrenceConfig: schedule.config }];
     case 'QUEST': return ['addQuest', { title: title.trim(), description: description.trim(), areaId: area === 'none' ? filteredAreas[0].id : area, elementId: f.element, status: 'active', dueDate: recurrence.dateFromInput(dueDate), reward: reward || undefined, xpBonus: 50 }];
     case 'PROJECT': return ['addProject', { title: title.trim(), description: description.trim(), areaId: area === 'none' ? filteredAreas[0].id : area, elementId: f.element, status: 'active', dueDate: recurrence.dateFromInput(dueDate), reward: reward || undefined, xpBonus: 100 }];
@@ -178,7 +178,7 @@ test('o que o Invocar entrega a addTask, addHabit, addQuest, addProject e addDra
 
 test('valores fixos: o ritual leva baseValue 1 e a escala de 5 níveis; o ciclo, esforço x 5; jornada 50 e obra 100 de bônus', () => {
   const ritual = payload.planoDaInvocacao('ACTION', base, AREAS);
-  assert.deepEqual(JSON.parse(JSON.stringify(ritual.data)), { title: 'Ler o capítulo 3', dueDate: null, description: 'Com calma.', baseValue: 1, effortLevel: 2, plannedTimeMinutes: 30, areaPrimaryId: null, elementId: 'terra' });
+  assert.deepEqual(JSON.parse(JSON.stringify(ritual.data)), { title: 'Ler o capítulo 3', dueDate: null, description: 'Com calma.', baseValue: 1, effortLevel: 2, plannedTimeMinutes: 30, areaId: null, elementId: 'terra' });
   const ciclo = payload.planoDaInvocacao('HABIT', { ...base, effortLevel: 3 }, AREAS);
   assert.equal(ciclo.data.plannedPoints, 15);
   assert.equal(ciclo.data.areaId, AREAS.find((a) => a.elementId === 'terra').id, 'sem área, cai na primeira do elemento');

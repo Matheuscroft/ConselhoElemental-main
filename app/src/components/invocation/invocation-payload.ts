@@ -30,7 +30,7 @@ export interface InvocationFields {
 type AreaRef = { id: string; elementId: string };
 
 export type InvocationPlan =
-  | { kind: 'ACTION'; data: { title: string; dueDate: string | null; description: string; baseValue: number; effortLevel: number; plannedTimeMinutes: number; areaPrimaryId: string | null; elementId: ElementId } }
+  | { kind: 'ACTION'; data: { title: string; dueDate: string | null; description: string; baseValue: number; effortLevel: number; plannedTimeMinutes: number; areaId: string | null; elementId: ElementId } }
   | { kind: 'HABIT'; data: { name: string; description: string; areaId: string; elementId: ElementId; plannedTimeMinutes: number; plannedPoints: number; recurrenceType: RecurrenceEditorValue['type']; recurrenceConfig: RecurrenceEditorValue['config'] } }
   | { kind: 'QUEST' | 'PROJECT'; data: { title: string; description: string; areaId: string; elementId: ElementId; status: 'active'; dueDate: Date | null; reward: string | undefined; xpBonus: number } }
   | { kind: 'DRAFT'; title: string; description: string };
@@ -53,7 +53,7 @@ export function planoDaInvocacao(kind: InvocationKind, fields: InvocationFields,
         baseValue: 1,
         effortLevel,
         plannedTimeMinutes: plannedTime,
-        areaPrimaryId: area === 'none' ? null : area,
+        areaId: area === 'none' ? null : area,
         elementId: element,
       } };
     case 'HABIT':

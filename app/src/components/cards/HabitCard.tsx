@@ -36,7 +36,7 @@ export const HabitCard: React.FC<HabitCardProps> = ({
           type="button"
           className="ds-selo"
           aria-pressed={!!isCompletedToday}
-          aria-label={`Concluir ${habit.name}`}
+          aria-label={`Concluir ${habit.title}`}
           onClick={(e) => {
             e.stopPropagation();
             onComplete?.();
@@ -46,7 +46,7 @@ export const HabitCard: React.FC<HabitCardProps> = ({
           <ArcaneIcon name="concluir" size={16} />
         </button>
         <div className="flex-1 min-w-0">
-          <p className="ds-runa-titulo">{habit.name}</p>
+          <p className="ds-runa-titulo">{habit.title}</p>
           {habit.description && <p className="ds-nota line-clamp-1">{habit.description}</p>}
         </div>
         <span><ElementIcon element={element.id} label={element.name} /></span>

@@ -18,8 +18,8 @@ const semComentarios = (texto) => texto.replace(/\/\*[\s\S]*?\*\//g, '');
 const tarefa = (extra = {}) => ({
   id: 't1', title: 'Regar as plantas', description: 'Todas, inclusive a da varanda.', elementId: 'terra', baseValue: 3, effortLevel: 2,
   isCompleted: false, isInProgress: false, elapsedSeconds: 0, isExpanded: false, plannedTimeMinutes: 30, dueDate: '2026-12-12',
-  childItems: [], areaPrimaryId: null, areaSecondaryId1: null, areaSecondaryId2: null,
-  subareaPrimaryId: null, subareaSecondaryId1: null, subareaSecondaryId2: null, ...extra,
+  childItems: [], areaId: null, areaSecondaryId1: null, areaSecondaryId2: null,
+  subareaId: null, subareaSecondaryId1: null, subareaSecondaryId2: null, ...extra,
 });
 const carta = (props = {}) => renderToStaticMarkup(React.createElement(CartaDeRitual, { task: tarefa(), customAreas: [], customSubareas: {}, onStart() {}, onComplete() {}, onUncomplete() {}, ...props }));
 

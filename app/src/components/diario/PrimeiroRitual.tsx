@@ -70,7 +70,7 @@ export function usePrimeiroRitual(): PrimeiroRitualEstado {
   const modo: ModoDoPrimeiroRitual = comCartao ? (tarefa ? 'concluir' : 'sugestao') : comProximo ? 'proximo' : null;
 
   const criar = useCallback((titulo: string, el: ElementoDoRitual, area: string | null, esforco: number, minutos: number) => {
-    const nova = addTask({ title: titulo, areaPrimaryId: area, baseValue: esforco, elementId: el, plannedTimeMinutes: minutos > 0 ? minutos : null });
+    const nova = addTask({ title: titulo, areaId: area, baseValue: esforco, elementId: el, plannedTimeMinutes: minutos > 0 ? minutos : null });
     marcarPrimeiroRitual({ tarefaId: nova.id });
   }, [addTask]);
 

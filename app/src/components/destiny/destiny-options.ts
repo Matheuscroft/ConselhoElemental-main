@@ -30,7 +30,7 @@ export function destinyOptions(tasks: Task[], quests: Quest[], getHabitsForDate:
     for (const habit of getHabitsForDate(date)) {
       if (seen.has(habit.id) || ['NOTE', 'text'].includes(habit.semanticType ?? '') || habit.completions.some(completion => localDay(completionDay(completion)) === localDay(date))) continue;
       seen.add(habit.id);
-      result.push({ key: `habit:${habit.id}`, id: habit.id, kind: 'habit', title: habit.name || habit.title, description: habit.description ?? '', element: habit.elementId,
+      result.push({ key: `habit:${habit.id}`, id: habit.id, kind: 'habit', title: habit.title || habit.title, description: habit.description ?? '', element: habit.elementId,
         href: `/ciclos?${new URLSearchParams({ atividade: habit.id, data: localDay(date) })}`, when: offset === 0 ? 'Hoje' : date.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }), minutes: habit.plannedTimeMinutes });
     }
   }

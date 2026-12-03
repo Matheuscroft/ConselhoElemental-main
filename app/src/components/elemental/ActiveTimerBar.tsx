@@ -27,7 +27,7 @@ export function ActiveTimerBar() {
   if (timer.entityType === 'TASK') params.set('view', 'lista');
   if (timer.activityDate) params.set('data', timer.activityDate);
   const href = `${timer.entityType === 'TASK' ? '/rituais' : '/ciclos'}?${params}`;
-  const name = 'name' in activity ? activity.name : activity.title;
+  const name = activity.title;
   const plannedMinutes = 'plannedTimeMinutes' in activity ? activity.plannedTimeMinutes : undefined;
   const planned = plannedMinutes && plannedMinutes > 0 ? plannedMinutes * 60 : undefined;
   // With a plan the ring fills toward it; without one it sweeps the current minute.

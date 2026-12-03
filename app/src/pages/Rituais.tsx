@@ -314,8 +314,7 @@ export const Rituais: React.FC = () => {
     const area = quickAreaId ? allAreasForEdit.find((entry) => entry.id === quickAreaId) : undefined;
     addTask({
       title: quickCreateName.trim(),
-      areaId: area?.id,
-      areaPrimaryId: area?.id ?? null,
+      areaId: area?.id ?? null,
       baseValue: quickEffort,
       elementId: area?.elementId ?? quickElement,
       plannedTimeMinutes: quickMinutes > 0 ? quickMinutes : null, // Sem tempo por padrão
@@ -353,10 +352,10 @@ export const Rituais: React.FC = () => {
       const hasChildren = Boolean(task && task.childItems.length > 0);
 
       const nextAreaPrimaryId = hasChildren
-        ? (task?.areaPrimaryId ?? null)
+        ? (task?.areaId ?? null)
         : (editArea === 'none' ? null : editArea || null);
-      const nextSubareaPrimaryId = hasChildren
-        ? (task?.subareaPrimaryId ?? null)
+      const nextSubareaId = hasChildren
+        ? (task?.subareaId ?? null)
         : (editSubarea === 'none' ? null : editSubarea || null);
       const nextAreaSecondaryId1 = hasChildren
         ? (task?.areaSecondaryId1 ?? null)
@@ -382,9 +381,9 @@ export const Rituais: React.FC = () => {
       updateTask(editingTaskId, {
         title: editName.trim(),
         dueDate: plannedDate,
-        areaPrimaryId: nextAreaPrimaryId,
+        areaId: nextAreaPrimaryId,
         ...(!hasChildren ? { elementId: editElement } : {}),
-        subareaPrimaryId: nextSubareaPrimaryId,
+        subareaId: nextSubareaId,
         areaSecondaryId1: nextAreaSecondaryId1,
         areaSecondaryId2: nextAreaSecondaryId2,
         subareaSecondaryId1: nextSubareaSecondaryId1,
@@ -415,10 +414,10 @@ export const Rituais: React.FC = () => {
       const hasChildren = Boolean(item && item.childItems.length > 0);
       
       const nextAreaPrimaryId = hasChildren
-        ? (item?.areaPrimaryId ?? null)
+        ? (item?.areaId ?? null)
         : (editArea === 'none' ? null : editArea || null);
-      const nextSubareaPrimaryId = hasChildren
-        ? (item?.subareaPrimaryId ?? null)
+      const nextSubareaId = hasChildren
+        ? (item?.subareaId ?? null)
         : (editSubarea === 'none' ? null : editSubarea || null);
       const nextAreaSecondaryId1 = hasChildren
         ? (item?.areaSecondaryId1 ?? null)
@@ -440,9 +439,9 @@ export const Rituais: React.FC = () => {
       
       updateTaskItem(editingItemTaskId, editingItemId, {
         title: editName.trim(),
-        areaPrimaryId: nextAreaPrimaryId,
+        areaId: nextAreaPrimaryId,
         ...(!hasChildren ? { elementId: editElement } : {}),
-        subareaPrimaryId: nextSubareaPrimaryId,
+        subareaId: nextSubareaId,
         areaSecondaryId1: nextAreaSecondaryId1,
         areaSecondaryId2: nextAreaSecondaryId2,
         subareaSecondaryId1: nextSubareaSecondaryId1,
@@ -481,9 +480,9 @@ export const Rituais: React.FC = () => {
     setEditName(task.title);
     setEditDueDate(dateToInput(task.dueDate));
     setEditDateError('');
-    setEditArea(task.areaPrimaryId || 'none');
-    setEditElement(allAreasForEdit.find(area => area.id === task.areaPrimaryId)?.elementId ?? task.elementId);
-    setEditSubarea(task.subareaPrimaryId || 'none');
+    setEditArea(task.areaId || 'none');
+    setEditElement(allAreasForEdit.find(area => area.id === task.areaId)?.elementId ?? task.elementId);
+    setEditSubarea(task.subareaId || 'none');
     const hasSecondary = Boolean(task.areaSecondaryId1);
     const hasTertiary = Boolean(task.areaSecondaryId2);
     setEditAreaSecondary(task.areaSecondaryId1 || 'none');
@@ -524,9 +523,9 @@ export const Rituais: React.FC = () => {
     setEditingItemId(itemId);
     setEditingItemTaskId(taskId);
     setEditName(item.title);
-    setEditArea(item.areaPrimaryId || 'none');
-    setEditElement(allAreasForEdit.find(area => area.id === item.areaPrimaryId)?.elementId ?? item.elementId ?? task.elementId);
-    setEditSubarea(item.subareaPrimaryId || 'none');
+    setEditArea(item.areaId || 'none');
+    setEditElement(allAreasForEdit.find(area => area.id === item.areaId)?.elementId ?? item.elementId ?? task.elementId);
+    setEditSubarea(item.subareaId || 'none');
     const hasSecondary = Boolean(item.areaSecondaryId1);
     const hasTertiary = Boolean(item.areaSecondaryId2);
     setEditAreaSecondary(item.areaSecondaryId1 || 'none');

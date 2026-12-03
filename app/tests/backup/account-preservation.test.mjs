@@ -12,7 +12,7 @@ function activity(core) {
   core.getState().addDraft('Ideia preservada', 'Notas');
   const task = core.getState().addTask({ title: 'Estudar', elementId: 'ar', baseValue: 2, plannedTimeMinutes: 5, effortLevel: 2 });
   core.getState().completeTask(task.id, 5);
-  const habit = core.getState().addHabit({ name: 'Praticar', elementId: 'agua', plannedPoints: 3, plannedTimeMinutes: 5 });
+  const habit = core.getState().addHabit({ title: 'Praticar', elementId: 'agua', plannedPoints: 3, plannedTimeMinutes: 5 });
   core.getState().configureHabitDailyTracking(habit.id, { unit: 'vez', target: 3, step: 1 });
   core.getState().recordHabitQuantity(habit.id, new Date(2026, 9, 27, 12));
 }

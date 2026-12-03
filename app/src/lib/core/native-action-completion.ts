@@ -56,8 +56,8 @@ export function buildNativeCompletion(input: NativeActionCompletion, pranaBefore
     baseValue: input.baseValue, effortLevel, plannedTimeMinutes: null, actualTimeMinutes: minutes,
     completedAt: timestamp, completedScore: executedValue, isCompleted: true,
     createdAt: existing?.createdAt ?? timestamp, updatedAt: timestamp, parentId: null, children: [], childItems: [],
-    isAggregator: false, aggregatedScore: 0, areaPrimaryId: 'area-saude', areaSecondaryId1: null, areaSecondaryId2: null,
-    subareaPrimaryId: null, subareaSecondaryId1: null, subareaSecondaryId2: null, elementId: 'terra',
+    isAggregator: false, aggregatedScore: 0, areaId: 'area-saude', areaSecondaryId1: null, areaSecondaryId2: null,
+    subareaId: null, subareaSecondaryId1: null, subareaSecondaryId2: null, elementId: 'terra',
     isInProgress: false, elapsedSeconds: 0, lastStartedAt: null, isExpanded: false, displayOrder: existing?.displayOrder ?? 0,
   };
   const log: ExecutionLog = {

@@ -14,7 +14,7 @@ function scores(store) {
   return [...render(store).matchAll(/class="element-score-title"[\s\S]*?<strong>([^<]+) <small>pontos/g)].map(m=>Number(m[1].replace(/\./g,'').replace(',','.')));
 }
 const day=new Date(2026,10,7,12);
-const add=(store,elementId,plannedPoints,semanticType='VALUABLE')=>store.getState().addHabit({name:'Atividade de teste',elementId,areaId:AREAS.find(a=>a.elementId===elementId).id,plannedPoints,plannedTimeMinutes:0,semanticType});
+const add=(store,elementId,plannedPoints,semanticType='VALUABLE')=>store.getState().addHabit({title:'Atividade de teste',elementId,areaId:AREAS.find(a=>a.elementId===elementId).id,plannedPoints,plannedTimeMinutes:0,semanticType});
 
 test('Sua evolução includes existing uppercase Water/Air completions, persists them and reverses only undone points',async()=>{
   const {store}=fixture(),water=add(store,'agua',2),air=add(store,'ar',5);
@@ -43,7 +43,7 @@ test('legacy lowercase and absent semantic types stay compatible; structural and
 
 test('completed uppercase leaves roll into the panel without double-counting the aggregate parent',()=>{
   const {store}=fixture(),root=add(store,'fogo',99);
-  for(const elementId of ['agua','ar'])store.getState().addHabitChild(root.id,{name:'Subitem de teste',elementId,areaId:AREAS.find(a=>a.elementId===elementId).id,plannedPoints:2});
+  for(const elementId of ['agua','ar'])store.getState().addHabitChild(root.id,{title:'Subitem de teste',elementId,areaId:AREAS.find(a=>a.elementId===elementId).id,plannedPoints:2});
   store.getState().completeHabit(root.id,0,day);
   assert.deepEqual(scores(store),[0,0.4,2,2]);
   assert.deepEqual(scores(store),store.getState().getElementScores().map(s=>s.score));

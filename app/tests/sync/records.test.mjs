@@ -42,10 +42,10 @@ test('realistic progress comes back exactly: steps at any depth, executed record
     s().addTaskItem(task.id, { title: 'Pia' }, bathroom.id);
     const done = s().addTask({ title: 'Pagar conta', elementId: 'fogo', baseValue: 2 });
     s().completeTask(done.id, 15);
-    const habit = s().addHabit({ name: 'Ler 20 min', elementId: 'ar', recurrenceType: 'DAILY', recurrenceConfig: {} });
-    s().addHabitChild(habit.id, { name: 'Escolher livro' });
+    const habit = s().addHabit({ title: 'Ler 20 min', elementId: 'ar', recurrenceType: 'DAILY', recurrenceConfig: {} });
+    s().addHabitChild(habit.id, { title: 'Escolher livro' });
     s().completeHabit(habit.id, 20);
-    const other = s().addHabit({ name: 'Meditar', elementId: 'agua', recurrenceType: 'DAILY', recurrenceConfig: {} });
+    const other = s().addHabit({ title: 'Meditar', elementId: 'agua', recurrenceType: 'DAILY', recurrenceConfig: {} });
     const quest = s().addQuest({ title: 'Resolver o correio', elementId: 'terra' });
     s().addTaskToQuest(quest.id, { title: 'Imprimir o código' });
     const project = s().addProject({ title: 'Ficar forte', elementId: 'terra' });
@@ -122,8 +122,8 @@ test('a copy whose original is gone stays whole inside its goal, in its place', 
 test('the order of the rows does not matter: positions rebuild every list', async () => {
   const states = await savedStates(s => {
     for (const title of ['Um', 'Dois', 'Três']) s().addTask({ title });
-    const h = s().addHabit({ name: 'Ciclo', recurrenceType: 'DAILY', recurrenceConfig: {} });
-    for (const name of ['a', 'b', 'c']) s().addHabitChild(h.id, { name });
+    const h = s().addHabit({ title: 'Ciclo', recurrenceType: 'DAILY', recurrenceConfig: {} });
+    for (const name of ['a', 'b', 'c']) s().addHabitChild(h.id, { title: name });
   });
   const rows = toRecords({ ...states, fitness: workouts });
   const shuffled = [...rows].reverse();

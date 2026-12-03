@@ -12,7 +12,7 @@ function fixture(configured = false) {
   const values = [], refs = [], focuses = [], calls = [];
   let stateIndex = 0, refIndex = 0, effects = [], tree, fail = false;
   const config = { unit: 'páginas', target: 3, step: 1 };
-  const props = { habit: { id: 'a', name: 'Ler', dailyEntries: [], ...(configured ? { dailyTracking: config } : {}) }, date: new Date(2026, 9, 26, 12),
+  const props = { habit: { id: 'a', title: 'Ler', dailyEntries: [], ...(configured ? { dailyTracking: config } : {}) }, date: new Date(2026, 9, 26, 12),
     onConfigure(value) { if (fail) throw Error('Falha de gravação'); calls.push(['configure', value]); props.habit = { ...props.habit, dailyTracking: value }; },
     onRecord() { if (fail) throw Error('Falha de gravação'); calls.push(['record']); },
     onRemove(id) { if (fail) throw Error('Falha de gravação'); calls.push(['remove', id]); props.habit = { ...props.habit, dailyEntries: [] }; },

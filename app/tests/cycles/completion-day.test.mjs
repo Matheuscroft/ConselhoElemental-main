@@ -24,7 +24,7 @@ test('a cycle completed for 30/11 on a phone in UTC+1 counts for 30/11 on a note
 
 test('completing a cycle stores the calendar day and every "done that day" check reads it', () => {
   const app = fixture();
-  const habit = app.core.getState().addHabit({ name: 'Ler livro 20 minutos', elementId: 'ar', recurrenceType: 'DAILY', recurrenceConfig: {} });
+  const habit = app.core.getState().addHabit({ title: 'Ler livro 20 minutos', elementId: 'ar', recurrenceType: 'DAILY', recurrenceConfig: {} });
   const day = new Date(2026, 10, 30);
   app.core.getState().completeHabit(habit.id, 20, day);
   const completion = app.core.getState().habits.find(h => h.id === habit.id).completions[0];

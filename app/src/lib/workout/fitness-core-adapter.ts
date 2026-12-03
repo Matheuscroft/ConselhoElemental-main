@@ -11,10 +11,10 @@ export function workoutHabitData(template: WorkoutTemplate, daysOfWeek: number[]
   if (!area) throw new Error('A área Exercício Físico de Terra não foi encontrada.');
   const effortLevel = template.effortLevel ?? 3;
   const reward = projectTemplateReward({ ...template, effortLevel });
-  return { title: template.name, name: template.name, lifecycleType: 'HABIT', semanticType: null,
+  return { title: template.name, lifecycleType: 'HABIT', semanticType: null,
     recurrenceType: 'WEEKLY', recurrenceConfig: { daysOfWeek }, sourceModule: 'modulo_treino', sourceRefId: template.id,
     baseValue: reward.baseValue, plannedPoints: reward.baseValue, effortLevel, plannedTimeMinutes: reward.estimatedDurationMinutes,
-    areaPrimaryId: area.id, areaId: area.id, elementId: 'terra', parentId: null };
+    areaId: area.id, elementId: 'terra', parentId: null };
 }
 
 /** Biblioteca permanece local até ativação; Core grava rotação e membros atomicamente. */

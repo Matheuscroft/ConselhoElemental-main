@@ -52,7 +52,7 @@ export const createDraftsSlice = (set: StoreSet, get: StoreGet) => ({
               baseValue: DEFAULT_SCORES.RITUAL.baseValue,
               effortLevel: DEFAULT_SCORES.RITUAL.effortLevel,
               plannedTimeMinutes: DEFAULT_SCORES.RITUAL.plannedTimeMinutes,
-              areaPrimaryId: null, // Sem categoria = +1 ponto
+              areaId: null, // Sem categoria = +1 ponto
               elementId: 'terra',
             });
             newId = task.id;
@@ -60,7 +60,7 @@ export const createDraftsSlice = (set: StoreSet, get: StoreGet) => ({
           }
           case 'HABIT': {
             const habit = get().addHabit({
-              name: draft.title,
+              title: draft.title,
               description: draft.notes || '',
               areaId: 'sem-categoria',
               elementId: 'terra',

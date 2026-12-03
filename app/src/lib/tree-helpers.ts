@@ -16,8 +16,6 @@ export interface TreeNodeWithChildren<T> extends TreeNodeBase {
 export interface TreeNodeWithArea extends TreeNodeBase {
   areaId?: string | null;
   subareaId?: string | null;
-  areaPrimaryId?: string | null;
-  subareaPrimaryId?: string | null;
 }
 
 /**
@@ -86,23 +84,11 @@ export function inheritAreaProperties<T extends TreeNodeWithArea>(
   childData: Partial<T>,
   parent: T | null,
   task?: T | null
-): Pick<T, 'areaId' | 'subareaId'> | Pick<T, 'areaPrimaryId' | 'subareaPrimaryId'> {
-  // Check if we're dealing with Habits (areaId) or Tasks (areaPrimaryId)
-  const isHabit = parent && 'areaId' in parent;
-  
-  if (isHabit) {
-    // For Habits (areaId/subareaId)
-    return {
-      areaId: childData.areaId ?? parent?.areaId ?? null,
-      subareaId: childData.subareaId ?? parent?.subareaId ?? null,
-    } as any;
-  }
-  
-  // For Tasks (areaPrimaryId/subareaPrimaryId)
+): Pick<T, 'areaId' | 'subareaId'> {
   return {
-    areaPrimaryId: childData.areaPrimaryId ?? parent?.areaPrimaryId ?? task?.areaPrimaryId ?? null,
-    subareaPrimaryId: childData.subareaPrimaryId ?? parent?.subareaPrimaryId ?? task?.subareaPrimaryId ?? null,
-  } as any;
+    areaId: childData.areaId ?? parent?.areaId ?? task?.areaId ?? null,
+    subareaId: childData.subareaId ?? parent?.subareaId ?? task?.subareaId ?? null,
+  } as Pick<T, 'areaId' | 'subareaId'>;
 }
 
 /**

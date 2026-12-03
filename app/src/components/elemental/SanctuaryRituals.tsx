@@ -71,7 +71,7 @@ export function SanctuaryRituals({ elementoDoDia }: { elementoDoDia?: ElementId 
         : <p className="ds-nota alt-vazio">{todosPendentes.length ? `Nada de ${ELEMENTS[ativo].name} pendente. Escolha outro nicho.` : 'Nenhum encargo pendente. Comece com algo que você quer realizar.'}</p>}
       <hr className="ds-filete alt-filete" />
       <p className="alt-kicker">Próximo ciclo</p>
-      {proximoCiclo ? <Link className="alt-ciclo" to="/ciclos"><span className="alt-ciclo-nome">{proximoCiclo.name || proximoCiclo.title}</span><span className="alt-ciclo-nota">{diaDe(proximoCiclo.lastCompletedAt) === hoje ? 'Feito hoje' : 'Ainda hoje'}</span></Link>
+      {proximoCiclo ? <Link className="alt-ciclo" to="/ciclos"><span className="alt-ciclo-nome">{proximoCiclo.title || proximoCiclo.title}</span><span className="alt-ciclo-nota">{diaDe(proximoCiclo.lastCompletedAt) === hoje ? 'Feito hoje' : 'Ainda hoje'}</span></Link>
         : <p className="ds-nota alt-vazio">Nenhum ciclo de {ELEMENTS[ativo].name} ainda. <Link className="ds-elo" to="/ciclos">Abrir Ciclos</Link></p>}
     </div>
     <p className="ds-nota ep-session-message" role="status">{message}</p>

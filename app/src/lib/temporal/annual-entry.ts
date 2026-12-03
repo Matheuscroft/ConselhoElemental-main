@@ -17,6 +17,6 @@ export function createAnnualEntry(commands: {
   if (input.category === 'birthday') {
     return commands.addCommitment({ title: `Aniversário: ${title}`, description: input.notes.trim(), date: new Date(date), recurrence: 'YEARLY', ...(until ? { untilDate: config.until } : {}) });
   }
-  return commands.addHabit({ name: title, title, description: input.notes.trim(), areaId: 'sem-categoria',
+  return commands.addHabit({ title, description: input.notes.trim(), areaId: 'sem-categoria',
     startDate: new Date(date), recurrenceType: 'YEARLY', recurrenceConfig: config });
 }

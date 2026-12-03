@@ -160,7 +160,7 @@ function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION' }: InvocarPr
         }
         case 'HABIT': {
           const habit = addHabit(plan.data);
-          entity = { id: habit.id, type: 'Ciclo', title: habit.name };
+          entity = { id: habit.id, type: 'Ciclo', title: habit.title };
           break;
         }
         case 'QUEST': {

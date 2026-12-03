@@ -56,10 +56,10 @@ test('explicit continuation persists local mode before clearing the journal, and
 test('local edits, quantities and character identity survive fresh documents without creating the client',async()=>{
  const f=await setup(),review=await apply(f);await f.r.runExclusiveRestore(f.context,{mode:'local',expected:review.baseline,localUseConfirmed:true});
  const first=await enterLocal(f),core=first.state.core,id=core.getState().user.id;
- core.getState().addDraft('Depois da restauração','');const habit=core.getState().addHabit({name:'Prática local',elementId:'ar',plannedPoints:2,plannedTimeMinutes:5});
+ core.getState().addDraft('Depois da restauração','');const habit=core.getState().addHabit({title:'Prática local',elementId:'ar',plannedPoints:2,plannedTimeMinutes:5});
  core.getState().configureHabitDailyTracking(habit.id,{unit:'vez',target:3,step:1});core.getState().recordHabitQuantity(habit.id,new Date(2026,9,29,12));
  const second=await enterLocal(f);assert.equal(second.state.core.getState().user.id,id);assert.equal(second.state.core.getState().drafts.length,3);
- assert.equal(second.state.core.getState().habits.find(h=>h.name==='Prática local').dailyEntries.length,1);assert.deepEqual(second.r.calls,[]);
+ assert.equal(second.state.core.getState().habits.find(h=>h.title==='Prática local').dailyEntries.length,1);assert.deepEqual(second.r.calls,[]);
 });
 
 test('normal documents retain configured client behavior; corrupt or foreign local metadata blocks before any client construction',async()=>{

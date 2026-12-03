@@ -21,13 +21,13 @@ test('the routine card carries the element variables and the state attributes', 
 // Carta de Ritual, e os concluídos deixaram o grupo "Selados" para ficar acesos no cordão do seu elemento.
 test('the card title is no longer struck through and the seal keeps the completion contract', () => {
   assert.ok(!habitCard.includes('line-through'));
-  assert.match(habitCard, /<FitaDaConta element=\{element\.id\} titulo=\{habit\.name\} concluido=\{completed\}/);
+  assert.match(habitCard, /<FitaDaConta element=\{element\.id\} titulo=\{habit\.title\} concluido=\{completed\}/);
   // the hold calls the very same handlers the old checkbox called; sealing only happens when marking done
   assert.match(habitCard, /const concluirPeloSelo = \(\) => \{ handleQuickCompleteHabit\(habit\); marcarSelando\(habit\.id\); \}/);
   assert.match(habitCard, /onDesfazer=\{\(\) => handleQuickUncompleteHabit\(habit\)\}/);
   // the accessible alternative to holding is instant and uses the same handler
   assert.match(habitCard, /className="cyc-concluir-agora" onClick=\{concluirPeloSelo\}/);
-  assert.ok(habitCard.includes('Ações de ${habit.name}'), 'the actions menu is kept');
+  assert.ok(habitCard.includes('Ações de ${habit.title}'), 'the actions menu is kept');
   assert.ok(habitCard.includes('<CycleDailyCounter'), 'the counter is kept');
 });
 

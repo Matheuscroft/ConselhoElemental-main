@@ -46,7 +46,7 @@ test('annual form creates one real yearly habit with notes and a final date in a
   h.set('title', '  Revisar objetivos  '); h.set('notes', 'Notas pessoais'); h.check(); h.set('until', '2032-02-29'); h.submit();
   const habits = store.getState().habits;
   assert.equal(closed, true); assert.equal(habits.length, 1);
-  assert.equal(habits[0].name, 'Revisar objetivos'); assert.equal(habits[0].description, 'Notas pessoais');
+  assert.equal(habits[0].title, 'Revisar objetivos'); assert.equal(habits[0].description, 'Notas pessoais');
   assert.deepEqual(habits[0].recurrenceConfig, { month: 2, day: 29, until: '2032-02-29' });
   assert.equal(JSON.stringify(store.getState().user), before);
 });

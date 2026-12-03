@@ -4,7 +4,7 @@ import { fixture } from './load-progress.mjs';
 
 test('complete archive preserves annual config and rejects impossible schedule dates without repairing records', async () => {
   const f = fixture();
-  f.core.getState().addHabit({ name: 'Anual', recurrenceType: 'YEARLY', recurrenceConfig: { month: 2, day: 29, until: '2032-02-29' } });
+  f.core.getState().addHabit({ title: 'Anual', recurrenceType: 'YEARLY', recurrenceConfig: { month: 2, day: 29, until: '2032-02-29' } });
   f.core.getState().addTask({ title: 'Planejada', dueDate: '2026-11-15' });
   const { backup } = await f.inspectProgressBackup(await f.createProgressBackup(f.captureProgress('http://synthetic.test')));
   assert.deepEqual(f.auditCriticalProgress(backup).issues, []);

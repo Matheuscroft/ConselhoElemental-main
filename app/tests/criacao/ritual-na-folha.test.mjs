@@ -81,11 +81,11 @@ test('o que o ritual grava é idêntico: o comando da página não mudou e entre
   };
   // entradas fixas e o objeto que o código ANTERIOR entregava
   assert.deepEqual(exec({ nome: '  Organizar a mesa ', areaId: null, esforco: 1, elemento: 'terra', minutos: 0 }),
-    [{ title: 'Organizar a mesa', areaPrimaryId: null, baseValue: 1, elementId: 'terra', plannedTimeMinutes: null }]);
+    [{ title: 'Organizar a mesa', areaId: null, baseValue: 1, elementId: 'terra', plannedTimeMinutes: null }]);
   assert.deepEqual(exec({ nome: 'Meditar', areaId: 'area-emocoes', esforco: 3, elemento: 'terra', minutos: 15 }),
-    [{ title: 'Meditar', areaId: 'area-emocoes', areaPrimaryId: 'area-emocoes', baseValue: 3, elementId: 'agua', plannedTimeMinutes: 15 }]);
+    [{ title: 'Meditar', areaId: 'area-emocoes', baseValue: 3, elementId: 'agua', plannedTimeMinutes: 15 }]);
   assert.deepEqual(exec({ nome: 'Escrever', areaId: null, esforco: 5, elemento: 'fogo', minutos: 60 }),
-    [{ title: 'Escrever', areaPrimaryId: null, baseValue: 5, elementId: 'fogo', plannedTimeMinutes: 60 }]);
+    [{ title: 'Escrever', areaId: null, baseValue: 5, elementId: 'fogo', plannedTimeMinutes: 60 }]);
   assert.deepEqual(exec({ nome: '   ', areaId: null, esforco: 1, elemento: 'terra', minutos: 0 }), [], 'sem nome nada é criado');
   // a folha não cria nada por si: só entrega valores pelos callbacks do chamador
   assert.doesNotMatch(fonteSheet, /useTaskStore|addTask|useStore/);

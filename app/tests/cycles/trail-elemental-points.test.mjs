@@ -90,7 +90,7 @@ const conclusoes = (a, b) => detectarEventos(a, b).filter(e => e.tipo === 'concl
 test('a workout (loose action or workout cycle) announces the XP it paid, in Terra', () => {
   for (const make of [
     s => s().completeNativeAction({ sessionId: crypto.randomUUID(), effortLevel: 2, title: 'Treino', baseValue: 10, durationSeconds: 1800, completedAt: new Date().toISOString() }),
-    s => { const h = s().addHabit({ name: 'Treino A', elementId: 'fogo', areaId: 'sem-categoria', plannedPoints: 3, plannedTimeMinutes: 20, sourceModule: 'modulo_treino' });
+    s => { const h = s().addHabit({ title: 'Treino A', elementId: 'fogo', areaId: 'sem-categoria', plannedPoints: 3, plannedTimeMinutes: 20, sourceModule: 'modulo_treino' });
       s().completeNativeAction({ habitId: h.id, sessionId: crypto.randomUUID(), title: 'Treino', baseValue: 2, durationSeconds: 600, completedAt: new Date().toISOString() }); },
   ]) {
     const { store } = fixture(); const s = () => store.getState();
@@ -104,8 +104,8 @@ test('a workout (loose action or workout cycle) announces the XP it paid, in Ter
 
 test('a cycle parent that paid nothing of its own does not announce "+0", its child does announce its XP', () => {
   const { store } = fixture(); const s = () => store.getState();
-  const h = s().addHabit({ name: 'Pai', elementId: 'fogo', areaId: 'sem-categoria', plannedPoints: 3, plannedTimeMinutes: 5 });
-  s().addHabitChild(h.id, { name: 'Filho', elementId: 'fogo', areaId: 'sem-categoria', plannedPoints: 2 });
+  const h = s().addHabit({ title: 'Pai', elementId: 'fogo', areaId: 'sem-categoria', plannedPoints: 3, plannedTimeMinutes: 5 });
+  s().addHabitChild(h.id, { title: 'Filho', elementId: 'fogo', areaId: 'sem-categoria', plannedPoints: 2 });
   const antes = lido(s); s().completeHabitChild(s().habits[0].childHabits[0].id, 2, new Date());
   const novas = conclusoes(antes, lido(s));
   assert.deepEqual(novas.map(n => n.nome), ['Filho']);

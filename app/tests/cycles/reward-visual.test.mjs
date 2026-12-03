@@ -11,7 +11,7 @@ const day=new Date(2026,9,27,12);
 
 test('receipt displays saved XP, correct element and level milestone from real calculator', () => {
   const {store}=fixture();grantXp(store, 99, 'terra');
-  const h=store.getState().addHabit({name:'Meu ritual diário',elementId:'agua',plannedPoints:3});
+  const h=store.getState().addHabit({title:'Meu ritual diário',elementId:'agua',plannedPoints:3});
   const before=store.getState().habits;const fromLevel=store.getState().getLevelProgress().level;
   store.getState().completeHabit(h.id,5,day);
   const events=cycleCompletionEvents(before,store.getState().habits,day);

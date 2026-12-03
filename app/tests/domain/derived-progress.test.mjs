@@ -20,7 +20,7 @@ test('the calculators are pure', () => {
 
 test('streaks and points follow the records in the store; a value written by hand does not stick', () => {
   const f = fixture(), s = () => f.core.getState();
-  const habit = s().addHabit({ name: 'Respirar', elementId: 'ar', recurrenceType: 'DAILY', recurrenceConfig: {} });
+  const habit = s().addHabit({ title: 'Respirar', elementId: 'ar', recurrenceType: 'DAILY', recurrenceConfig: {} });
   s().completeHabit(habit.id, 10, new Date());
   const computed = { totalScore: s().user.totalScore, streak: s().user.streak, longestStreak: s().user.longestStreak };
   assert.equal(computed.streak, 1);
@@ -33,8 +33,8 @@ test('streaks and points follow the records in the store; a value written by han
 
 test('format 2 does not save them; reading rebuilds the same values', () => {
   const f = fixture(), s = () => f.core.getState();
-  const habit = s().addHabit({ name: 'Respirar', elementId: 'ar', recurrenceType: 'DAILY', recurrenceConfig: {} });
-  s().addHabitChild(habit.id, { name: 'Contar', elementId: 'agua', plannedPoints: 2 });
+  const habit = s().addHabit({ title: 'Respirar', elementId: 'ar', recurrenceType: 'DAILY', recurrenceConfig: {} });
+  s().addHabitChild(habit.id, { title: 'Contar', elementId: 'agua', plannedPoints: 2 });
   s().completeHabit(habit.id, 10, new Date());
   const core = plain(f.captureProgress('http://fixture.test')).stores.core.state;
   const encoded = encodeCore(core);

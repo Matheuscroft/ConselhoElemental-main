@@ -41,7 +41,7 @@ export function buildQuestTrails(source: QuestSource): QuestTrail[] {
       const habit = habits.get(id);
       const ref = habit ?? habitRefs.find(h => h.id === id);
       if (!ref) return;
-      steps.push({ key: `habit:${id}`, id, title: ref.name || ref.title, kind: 'habit', element: ref.elementId,
+      steps.push({ key: `habit:${id}`, id, title: ref.title || ref.title, kind: 'habit', element: ref.elementId,
         completed: false, available: !!habit, native: ref.sourceModule === 'modulo_treino', hasChildren: !!ref.childHabits?.length, chapter, chapterId: parentId, plannedMinutes: null });
     });
     const rank = new Map(order.map((id, index) => [id, index]));

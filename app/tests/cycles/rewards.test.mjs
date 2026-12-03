@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { fixture } from './load-store.mjs';
 const day = new Date(2026, 9, 27, 12);
 const xp = s => s.user.xp_earth + s.user.xp_fire + s.user.xp_water + s.user.xp_air;
-const add = (store, elementId = 'agua') => store.getState().addHabit({ name: 'Atividade diária', elementId, areaId: 'sem-categoria', plannedPoints: 3, plannedTimeMinutes: 5 });
+const add = (store, elementId = 'agua') => store.getState().addHabit({ title: 'Atividade diária', elementId, areaId: 'sem-categoria', plannedPoints: 3, plannedTimeMinutes: 5 });
 
 test('daily completion grants the computed reward once, persists it and undoes the original element', async () => {
   const {store} = fixture(); const h = add(store); const before = xp(store.getState());
@@ -38,7 +38,7 @@ test('small Water and Air rewards without a timer advance balances even before t
   const {store} = fixture();
   for (const [elementId, key, points, initial] of [['agua', 'xp_water', 2, 51], ['ar', 'xp_air', 5, 93]]) {
     grantXp(store, initial, elementId);
-    const habit = store.getState().addHabit({ name: `Constância de ${elementId}`, elementId, plannedPoints: points, plannedTimeMinutes: 0 });
+    const habit = store.getState().addHabit({ title: `Constância de ${elementId}`, elementId, plannedPoints: points, plannedTimeMinutes: 0 });
     const beforeScore = store.getState().getElementScores().find(item => item.elementId === elementId).score;
     const beforeLevel = store.getState().getMasteryProgress()[elementId].level;
     store.getState().completeHabit(habit.id, 0, day);
@@ -59,8 +59,8 @@ test('small Water and Air rewards without a timer advance balances even before t
 
 test('parent cascade rewards each valuable leaf once in its own element and Undo reverses exact receipts', () => {
   const {store}=fixture(); const root=add(store);
-  store.getState().addHabitChild(root.id,{name:'Ler',elementId:'ar',plannedPoints:2});
-  store.getState().addHabitChild(root.id,{name:'Praticar',elementId:'fogo',plannedPoints:3});
+  store.getState().addHabitChild(root.id,{title:'Ler',elementId:'ar',plannedPoints:2});
+  store.getState().addHabitChild(root.id,{title:'Praticar',elementId:'fogo',plannedPoints:3});
   store.getState().completeHabit(root.id,20,day);
   const current=store.getState().habits[0];
   assert.equal(current.completions[0].xpAwarded,0);
@@ -74,8 +74,8 @@ test('parent cascade rewards each valuable leaf once in its own element and Undo
 
 test('individual children pay once, parent status pays zero, and partial Undo leaves sibling XP', () => {
   const {store}=fixture(); const root=add(store);
-  store.getState().addHabitChild(root.id,{name:'A',elementId:'terra',plannedPoints:2});
-  store.getState().addHabitChild(root.id,{name:'B',elementId:'ar',plannedPoints:3});
+  store.getState().addHabitChild(root.id,{title:'A',elementId:'terra',plannedPoints:2});
+  store.getState().addHabitChild(root.id,{title:'B',elementId:'ar',plannedPoints:3});
   const [a,b]=store.getState().habits[0].childHabits;
   store.getState().completeHabitChild(a.id,5,day); const first=xp(store.getState()); assert.ok(first>0);
   store.getState().completeHabitChild(b.id,5,day); const second=xp(store.getState())-first; assert.ok(second>0);
@@ -99,7 +99,7 @@ test('notes and structural checks do not manufacture reward; one atomic update c
   store.getState().completeHabit(valuable.id,5,day); off();
   assert.equal(transitions.length,1); assert.ok(xp(transitions[0])>0);
   for(const semanticType of ['NOTE','VALUELESS']) {
-    const h=store.getState().addHabit({name:'Organização',semanticType,plannedPoints:5}); const before=xp(store.getState());
+    const h=store.getState().addHabit({title:'Organização',semanticType,plannedPoints:5}); const before=xp(store.getState());
     store.getState().completeHabit(h.id,5,day); assert.equal(xp(store.getState()),before);
   }
 });

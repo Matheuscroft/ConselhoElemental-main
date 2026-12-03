@@ -10,7 +10,7 @@ const { CycleDailyCounter } = loadComponent('src/components/cycles/CycleDailyCou
 const date = day => new Date(2026,9,day,12);
 function configured(extra = {}) {
   const { store, memory } = fixture();
-  const habit = store.getState().addHabit({ name: 'Água teste isolado', startDate: date(1), ...extra });
+  const habit = store.getState().addHabit({ title: 'Água teste isolado', startDate: date(1), ...extra });
   store.getState().configureHabitDailyTracking(habit.id, { target: 3, step: 1, unit: 'L' });
   return { store, memory, id: habit.id, current: () => store.getState().habits.find(h => h.id === habit.id) };
 }
@@ -73,7 +73,7 @@ test('invalid configuration and unit mixing fail before writing; duplication doe
 });
 
 test('native workouts reject manual counters and empty legacy habits remain untouched', () => {
-  const {store}=fixture();const h=store.getState().addHabit({name:'Treino',sourceModule:'modulo_treino'});
+  const {store}=fixture();const h=store.getState().addHabit({title:'Treino',sourceModule:'modulo_treino'});
   assert.throws(()=>store.getState().configureHabitDailyTracking(h.id,{target:1,step:1,unit:'vez'}));
   assert.equal(store.getState().habits[0].dailyEntries,undefined);
   assert.deepEqual(dailyQuantity([],date(25),'L'),{items:[],total:0});
@@ -92,7 +92,7 @@ test('completion feedback follows a new receipt, including a child; never fires 
   const completed=f.store.getState().habits;
   f.store.getState().uncompleteHabit(f.id,date(25));
   assert.equal(newCycleCompletion(completed,f.store.getState().habits,date(25)),null);
-  const leaf={id:'child',name:'Etapa',childHabits:[],completions:[]};const root={id:'root',name:'Pai',childHabits:[leaf],completions:[]};
+  const leaf={id:'child',title:'Etapa',childHabits:[],completions:[]};const root={id:'root',title:'Pai',childHabits:[leaf],completions:[]};
   assert.equal(newCycleCompletion([root],[{...root,childHabits:[{...leaf,completions:[{id:'receipt',completionDate:date(25)}]}]}],date(25)).name,'Etapa');
   assert.equal(newCycleCompletion([],completed,date(25)),null);
 });
@@ -123,7 +123,7 @@ test('generic counters accept unrelated activities and independent custom measur
     ['Caminhar', 'km', 4, .5],
   ];
   for (const [name, unit, target, step] of cases) {
-    const h = store.getState().addHabit({ name });
+    const h = store.getState().addHabit({ title: name });
     store.getState().configureHabitDailyTracking(h.id, { unit, target, step });
     store.getState().recordHabitQuantity(h.id, date(25));
     store.getState().recordHabitQuantity(h.id, date(25));
@@ -138,7 +138,7 @@ test('generic counters accept unrelated activities and independent custom measur
 
 test('unconfigured activity offers a generic counter without activity presets', () => {
   const { store } = fixture();
-  const habit = store.getState().addHabit({ name: 'Organizar documentos' });
+  const habit = store.getState().addHabit({ title: 'Organizar documentos' });
   const html = renderToStaticMarkup(React.createElement(CycleDailyCounter, { habit, date:date(25), onConfigure(){}, onRecord(){}, onRemove(){} }));
   assert.match(html, /Adicionar contador/);
   assert.match(html, /Some repetições ou quantidades desta atividade/);

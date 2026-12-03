@@ -31,13 +31,13 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
           actualTimeMinutes: null,
           completedScore: null,
           completedAt: null,
-          areaPrimaryId: taskData.areaPrimaryId || null,
+          areaId: taskData.areaId || null,
           areaSecondaryId1: taskData.areaSecondaryId1 || null,
           areaSecondaryId2: taskData.areaSecondaryId2 || null,
-          subareaPrimaryId: taskData.subareaPrimaryId || null,
+          subareaId: taskData.subareaId || null,
           subareaSecondaryId1: taskData.subareaSecondaryId1 || null,
           subareaSecondaryId2: taskData.subareaSecondaryId2 || null,
-          elementId: [...AREAS, ...state.customAreas].find(area => area.id === taskData.areaPrimaryId)?.elementId ?? taskData.elementId ?? 'terra',
+          elementId: [...AREAS, ...state.customAreas].find(area => area.id === taskData.areaId)?.elementId ?? taskData.elementId ?? 'terra',
           isCompleted: false,
           createdAt: new Date(),
           updatedAt: new Date(),
@@ -61,8 +61,8 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
         if ('dueDate' in updates) updates = { ...updates, dueDate: operationalDateKey(updates.dueDate) };
         // An explicitly changed primary area and its element describe the same classification.
         // Keep the chosen element when removing a category; never rewrite historical XP receipts.
-        if (updates.areaPrimaryId) {
-          const area = [...AREAS, ...get().customAreas].find(area => area.id === updates.areaPrimaryId);
+        if (updates.areaId) {
+          const area = [...AREAS, ...get().customAreas].find(area => area.id === updates.areaId);
           if (area) updates = { ...updates, elementId: area.elementId };
         }
         set((state) => ({
@@ -159,7 +159,7 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
         if (!hasChildren) {
           // FOLHA: comportamento normal
           const timeMinutes = actualTimeMinutes ?? (task.elapsedSeconds / 60);
-          const hasCategory = !!task.areaPrimaryId;
+          const hasCategory = !!task.areaId;
           
           const score = calculateTaskScore(
             task.baseValue || 1,
@@ -341,7 +341,7 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
               task.baseValue || 1,
               task.effortLevel || 1,
               task.actualTimeMinutes ?? 0,
-              !!task.areaPrimaryId
+              !!task.areaId
             );
             return Math.round(score);
           }
@@ -513,12 +513,11 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
           return {
             id: crypto.randomUUID(),
             title: item.title,
-            name: item.title,
             description: item.description || '',
             type: 'HABIT',
             lifecycleType: 'HABIT',
-            areaId: item.areaPrimaryId || task.areaPrimaryId || getDefaultAreaIdForElement(parentElementId),
-            subareaId: item.subareaPrimaryId || null,
+            areaId: item.areaId || task.areaId || getDefaultAreaIdForElement(parentElementId),
+            subareaId: item.subareaId || null,
             elementId: parentElementId,
             semanticType,
             semanticValueBackup: String(semanticType).toUpperCase() === 'VALUABLE'
@@ -538,10 +537,8 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
             baseValue: plannedPoints,
             effortLevel: 1,
             actualTimeMinutes: null,
-            areaPrimaryId: item.areaPrimaryId || task.areaPrimaryId || getDefaultAreaIdForElement(parentElementId),
             areaSecondaryId1: null,
             areaSecondaryId2: null,
-            subareaPrimaryId: item.subareaPrimaryId || null,
             subareaSecondaryId1: null,
             subareaSecondaryId2: null,
             lastStartedAt: null,
@@ -577,12 +574,11 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
         const newHabit: Habit = {
           id: crypto.randomUUID(),
           title: task.title,
-          name: task.title,
           description: task.description || '',
           type: 'HABIT',
           lifecycleType: 'HABIT',
-          areaId: task.areaPrimaryId || getDefaultAreaIdForElement(task.elementId),
-          subareaId: task.subareaPrimaryId || null,
+          areaId: task.areaId || getDefaultAreaIdForElement(task.elementId),
+          subareaId: task.subareaId || null,
           elementId: task.elementId,
           semanticType: 'VALUABLE',
           semanticValueBackup: {
@@ -595,10 +591,8 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
           baseValue: hasChildren ? 0 : (task.baseValue ?? 0),
           effortLevel: task.effortLevel ?? 1,
           actualTimeMinutes: null,
-          areaPrimaryId: task.areaPrimaryId || getDefaultAreaIdForElement(task.elementId),
           areaSecondaryId1: task.areaSecondaryId1 ?? null,
           areaSecondaryId2: task.areaSecondaryId2 ?? null,
-          subareaPrimaryId: task.subareaPrimaryId ?? null,
           subareaSecondaryId1: task.subareaSecondaryId1 ?? null,
           subareaSecondaryId2: task.subareaSecondaryId2 ?? null,
           lastStartedAt: null,

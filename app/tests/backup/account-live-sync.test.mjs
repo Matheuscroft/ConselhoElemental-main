@@ -214,8 +214,8 @@ test('the account refusing this session while it still works: the deletion check
 // Matheus, 30/11/2026: two air cycles completed on the phone, only one showed on the notebook.
 async function airCycles(){
  const f=await setup();
- const a=f.local.core.getState().addHabit({name:'Respirar',elementId:'ar',recurrenceType:'DAILY',recurrenceConfig:{}});
- const b=f.local.core.getState().addHabit({name:'Caminhar ao ar livre',elementId:'ar',recurrenceType:'DAILY',recurrenceConfig:{}});
+ const a=f.local.core.getState().addHabit({title:'Respirar',elementId:'ar',recurrenceType:'DAILY',recurrenceConfig:{}});
+ const b=f.local.core.getState().addHabit({title:'Caminhar ao ar livre',elementId:'ar',recurrenceType:'DAILY',recurrenceConfig:{}});
  await cutover(f);
  const phone=fixture([...f.local.memory]);
  const phoneStorage={getItem:k=>phone.memory.get(k)??null,setItem:(k,v)=>phone.memory.set(k,v),removeItem:k=>phone.memory.delete(k)};
@@ -231,11 +231,11 @@ test('cycles completed on the phone show as completed on the notebook, also when
   const {f,phone,a,b,pc,mobile}=await airCycles();
   if(variant==='notebook-first'){f.local.core.getState().completeHabit(a.id,10);await pc.flush();}
   phone.core.getState().completeHabit(a.id,10);phone.core.getState().completeHabit(b.id,10);
-  if(variant==='notebook-renamed')f.local.core.getState().updateHabit(b.id,{name:'Caminhar no parque'});
+  if(variant==='notebook-renamed')f.local.core.getState().updateHabit(b.id,{title:'Caminhar no parque'});
   await mobile.flush();await pc.flush();await mobile.flush();
   assert.deepEqual([doneToday(f.local,a.id),doneToday(f.local,b.id)],[true,true],variant+': notebook');
   assert.deepEqual([doneToday(phone,a.id),doneToday(phone,b.id)],[true,true],variant+': phone');
-  if(variant==='notebook-renamed')assert.equal(phone.core.getState().habits.find(h=>h.id===b.id).name,'Caminhar no parque');
+  if(variant==='notebook-renamed')assert.equal(phone.core.getState().habits.find(h=>h.id===b.id).title,'Caminhar no parque');
   pc.stop();mobile.stop();
  }
 });

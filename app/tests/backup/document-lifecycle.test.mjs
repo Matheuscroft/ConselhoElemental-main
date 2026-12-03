@@ -23,7 +23,7 @@ function lockManager(){
 }
 async function setup(){
  const producer=fixture(),core=producer.core,w=producer.fitness;
- const habit=core.getState().addHabit({name:'Atividade diária',elementId:'ar',plannedPoints:2,plannedTimeMinutes:5});
+ const habit=core.getState().addHabit({title:'Atividade diária',elementId:'ar',plannedPoints:2,plannedTimeMinutes:5});
  core.getState().configureHabitDailyTracking(habit.id,{unit:'vez',target:3,step:1});
  core.getState().recordHabitQuantity(habit.id,new Date(2026,9,29,12));
  core.getState().completeHabit(habit.id,5,new Date(2026,9,29,12));

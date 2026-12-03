@@ -48,8 +48,7 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
 
         const newHabit: Habit = {
           id: crypto.randomUUID(),
-          title: habitData.title || habitData.name || 'Novo Subciclo',
-          name: habitData.name || habitData.title || 'Novo Subciclo',
+          title: habitData.title || 'Novo Subciclo',
           description: habitData.description || '',
           type: 'HABIT',
           lifecycleType: 'HABIT',
@@ -67,10 +66,8 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
           baseValue: habitData.plannedPoints ?? DEFAULT_SCORES.CICLO.plannedPoints,
           effortLevel: 1,
           actualTimeMinutes: null,
-          areaPrimaryId: resolvedAreaId,
           areaSecondaryId1: null,
           areaSecondaryId2: null,
-          subareaPrimaryId: resolvedSubareaId,
           subareaSecondaryId1: null,
           subareaSecondaryId2: null,
           lastStartedAt: null,
@@ -171,8 +168,6 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
                 ...merged,
                 areaId: resolvedAreaId,
                 subareaId: resolvedSubareaId,
-                areaPrimaryId: resolvedAreaId,
-                subareaPrimaryId: resolvedSubareaId,
                 elementId: resolvedArea?.elementId ?? merged.elementId,
                 plannedPoints: isNote ? 0 : merged.plannedPoints,
                 baseValue: isNote ? 0 : merged.baseValue,
@@ -926,9 +921,7 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
                    : (h.semanticValueBackup?.plannedPoints ?? h.plannedPoints),
                 plannedTimeMinutes: hasChildren ? (aggregated.totalTime || 0) : h.plannedTimeMinutes,
                 areaId: hasChildren ? topAreaId || 'sem-categoria' : h.areaId,
-                areaPrimaryId: hasChildren ? topAreaId || 'sem-categoria' : h.areaPrimaryId,
                 subareaId: hasChildren ? null : h.subareaId,
-                subareaPrimaryId: hasChildren ? null : h.subareaPrimaryId,
                 isAggregator: hasChildren,
               };
             };

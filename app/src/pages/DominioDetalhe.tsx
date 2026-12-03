@@ -114,7 +114,7 @@ function DomainWorkspace({ areaId }: { areaId?: string }) {
   if (!area) return <CenaDominios tela="detalhe"><DomainEmpty title="Área não encontrada"><p>Essa área não existe ou foi removida.</p><Link className="elemental-action elemental-action-secondary" to={backHref}>Voltar para Domínios</Link></DomainEmpty></CenaDominios>;
 
   const element = ELEMENTS[area.elementId];
-  const areaTaskCount = tasks.filter((task) => task.areaPrimaryId === area.id).length;
+  const areaTaskCount = tasks.filter((task) => task.areaId === area.id).length;
   const areaHabitCount = habits.filter((habit) => habit.areaId === area.id).length;
 
   const searchedSubareas = visibleSubareas.filter(subarea => subarea.name.toLocaleLowerCase('pt-BR').includes(search.trim().toLocaleLowerCase('pt-BR')));
@@ -132,7 +132,7 @@ function DomainWorkspace({ areaId }: { areaId?: string }) {
         const isCalisteniaSubarea = subarea.id === 'sub-saude-calistenia';
         const dedicatedPath = isYogaSubarea ? '/dominios/yoga' : isCalisteniaSubarea ? '/dominios/calistenia' : null;
         const linkedTaskCount = tasks.filter((task) =>
-          task.subareaPrimaryId === subarea.id ||
+          task.subareaId === subarea.id ||
           task.subareaSecondaryId1 === subarea.id ||
           task.subareaSecondaryId2 === subarea.id
         ).length;

@@ -36,7 +36,7 @@ export type EventoDeProgresso = ConclusaoNova | AscensaoNova | NivelDoMago;
 
 interface HabitoLido {
   readonly id: string;
-  readonly name?: string;
+  readonly title?: string;
   readonly elementId: string;
   readonly sourceModule?: string;
   readonly completions?: readonly { readonly id: string; readonly xpAwarded?: number; readonly xpElementId?: string; readonly executedScore?: number }[];
@@ -44,7 +44,6 @@ interface HabitoLido {
 }
 interface AcaoLida {
   readonly id: string;
-  readonly name?: string;
   readonly title?: string;
   readonly elementId: string;
   readonly completedAt?: Date | string | null;
@@ -97,7 +96,7 @@ function recibos(estado: EstadoLido): Map<string, ConclusaoNova> {
         // A parent whose children already paid carries an explicit 0 of its own: it must not announce "+0".
         if (c.xpAwarded === 0) continue;
         mapa.set(`ciclo:${c.id}`, {
-          tipo: 'conclusao', id: `ciclo:${c.id}`, nome: habito.name ?? '',
+          tipo: 'conclusao', id: `ciclo:${c.id}`, nome: habito.title ?? '',
           elemento: treino ? 'terra' : comoElemento(c.xpElementId ?? habito.elementId),
           xp,
         });
@@ -121,7 +120,7 @@ function recibos(estado: EstadoLido): Map<string, ConclusaoNova> {
     // A workout action pays its score to Terra without a paid snapshot.
     const treino = acao.sourceModule === 'modulo_treino' && !acao.completionXp;
     mapa.set(`acao:${acao.id}`, {
-      tipo: 'conclusao', id: `acao:${acao.id}`, nome: acao.name ?? acao.title ?? '',
+      tipo: 'conclusao', id: `acao:${acao.id}`, nome: acao.title ?? '',
       elemento: treino ? 'terra' : comoElemento(acao.completionXp?.elementId ?? acao.elementId),
       xp: treino ? (typeof acao.completedScore === 'number' && Number.isFinite(acao.completedScore) ? Math.round(acao.completedScore * 10) / 10 : 0) : acao.completionXp?.amount ?? 0,
     });

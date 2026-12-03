@@ -17,7 +17,7 @@ const conclude = (s, kind, id, completed = true) => s().setAchievementCompleted(
 
 test('Faísca de Fogo: every new completion lights Fogo by 10%, and undoing takes it back', () => {
   const f = fixture(), s = () => f.core.getState();
-  const habit = s().addHabit({ name: 'Respirar', elementId: 'agua', recurrenceType: 'DAILY', recurrenceConfig: {} });
+  const habit = s().addHabit({ title: 'Respirar', elementId: 'agua', recurrenceType: 'DAILY', recurrenceConfig: {} });
   const day = new Date();
   s().completeHabit(habit.id, 15, day);
   const completion = s().habits.find(h => h.id === habit.id).completions[0];
@@ -95,7 +95,7 @@ test('encargos concluded before 01/12/2026 count their full points, not the half
 
 test('every screen reads the same numbers: element scores are the XP balances', () => {
   const f = fixture(), s = () => f.core.getState();
-  const habit = s().addHabit({ name: 'Respirar', elementId: 'ar', recurrenceType: 'DAILY', recurrenceConfig: {} });
+  const habit = s().addHabit({ title: 'Respirar', elementId: 'ar', recurrenceType: 'DAILY', recurrenceConfig: {} });
   s().completeHabit(habit.id, 15);
   const task = s().addTask({ title: 'Escrever', elementId: 'terra' });
   s().completeTask(task.id, 20);

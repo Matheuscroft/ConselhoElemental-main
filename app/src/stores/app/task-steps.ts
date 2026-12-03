@@ -42,7 +42,7 @@ export const createTaskStepsSlice = (set: StoreSet, get: StoreGet) => ({
           plannedTimeMinutes: itemData.plannedTimeMinutes ?? null,
           actualTimeMinutes: null,
           effortLevel: null,
-          elementId: [...AREAS, ...state.customAreas].find(area => area.id === (itemData.areaPrimaryId ?? parentItem?.areaPrimaryId ?? task?.areaPrimaryId))?.elementId ?? itemData.elementId ?? parentItem?.elementId ?? task?.elementId ?? 'terra',
+          elementId: [...AREAS, ...state.customAreas].find(area => area.id === (itemData.areaId ?? parentItem?.areaId ?? task?.areaId))?.elementId ?? itemData.elementId ?? parentItem?.elementId ?? task?.elementId ?? 'terra',
           isInProgress: false,
           elapsedSeconds: 0,
           lastStartedAt: null,
@@ -55,10 +55,10 @@ export const createTaskStepsSlice = (set: StoreSet, get: StoreGet) => ({
           isAggregator: false,
           aggregatedScore: 0,
           // Herança completa de áreas (primária + secundária + terciária)
-          areaPrimaryId:
-            itemData.areaPrimaryId ?? parentItem?.areaPrimaryId ?? task?.areaPrimaryId ?? null,
-          subareaPrimaryId:
-            itemData.subareaPrimaryId ?? parentItem?.subareaPrimaryId ?? task?.subareaPrimaryId ?? null,
+          areaId:
+            itemData.areaId ?? parentItem?.areaId ?? task?.areaId ?? null,
+          subareaId:
+            itemData.subareaId ?? parentItem?.subareaId ?? task?.subareaId ?? null,
           areaSecondaryId1:
             itemData.areaSecondaryId1 ?? parentItem?.areaSecondaryId1 ?? task?.areaSecondaryId1 ?? null,
           subareaSecondaryId1:
@@ -124,8 +124,8 @@ export const createTaskStepsSlice = (set: StoreSet, get: StoreGet) => ({
       },
       
       updateTaskItem: (taskId, itemId, updates) => {
-        if (updates.areaPrimaryId) {
-          const area = [...AREAS, ...get().customAreas].find(area => area.id === updates.areaPrimaryId);
+        if (updates.areaId) {
+          const area = [...AREAS, ...get().customAreas].find(area => area.id === updates.areaId);
           if (area) updates = { ...updates, elementId: area.elementId };
         }
         // Função auxiliar para atualizar item recursivamente
@@ -757,8 +757,8 @@ export const createTaskStepsSlice = (set: StoreSet, get: StoreGet) => ({
                 });
               } else {
                 // Agregar área primária
-                if (item.areaPrimaryId && value > 0) {
-                  areaTotals[item.areaPrimaryId] = (areaTotals[item.areaPrimaryId] || 0) + value;
+                if (item.areaId && value > 0) {
+                  areaTotals[item.areaId] = (areaTotals[item.areaId] || 0) + value;
                 }
                 // Agregar áreas secundárias
                 if (item.areaSecondaryId1 && value > 0) {
@@ -800,7 +800,7 @@ export const createTaskStepsSlice = (set: StoreSet, get: StoreGet) => ({
                 // 🎯 Agregador SEMPRE tem baseValue = 0 (não copiar totalValue para baseValue)
                 baseValue: hasChildren ? 0 : task.baseValue,
                 plannedTimeMinutes: hasChildren && aggregated.totalTime > 0 ? aggregated.totalTime : task.plannedTimeMinutes,
-                areaPrimaryId: hasChildren && topAreaId ? topAreaId : task.areaPrimaryId,
+                areaId: hasChildren && topAreaId ? topAreaId : task.areaId,
                 isAggregator: hasChildren,
               };
             }

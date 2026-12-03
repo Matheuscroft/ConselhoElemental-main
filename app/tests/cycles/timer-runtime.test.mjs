@@ -5,7 +5,7 @@ import {loadComponent} from '../elemental/load-component.mjs';
 const {attachTimerRuntime,TIMER_SESSION_KEY}=loadComponent('src/lib/timer/runtime.ts');
 const {elapsedTimerSeconds}=loadComponent('src/lib/timer/clock.ts');
 function surface(){const map=new Map(),document=new EventTarget();document.visibilityState='visible';const win=new EventTarget();Object.assign(win,{document,sessionStorage:{getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)},setInterval:fn=>{win.interval=fn;return 1;},clearInterval:()=>{win.interval=null;}});return win;}
-function setup(){const f=fixture(),h=f.core.getState().addHabit({name:'Atividade temporária',elementId:'agua',plannedPoints:2,plannedTimeMinutes:0});return{...f,h};}
+function setup(){const f=fixture(),h=f.core.getState().addHabit({title:'Atividade temporária',elementId:'agua',plannedPoints:2,plannedTimeMinutes:0});return{...f,h};}
 const instant=Date.UTC(2026,10,7,15);
 
 test('elapsed time survives omitted callbacks, pause, resume and stop without manufacturing completion or XP',t=>{

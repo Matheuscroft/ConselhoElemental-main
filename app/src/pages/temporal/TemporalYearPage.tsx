@@ -154,9 +154,9 @@ export const TemporalYearPage: React.FC = () => {
 
     const walk = (habits: typeof snapshot.habits): void => {
       habits.forEach((habit) => {
-        if (habit.recurrenceType === 'YEARLY') yearly.push(habit.name);
-        if (habit.recurrenceType === 'MONTHLY') monthly.push(habit.name);
-        if (habit.recurrenceType === 'WEEKLY') weekly.push(habit.name);
+        if (habit.recurrenceType === 'YEARLY') yearly.push(habit.title);
+        if (habit.recurrenceType === 'MONTHLY') monthly.push(habit.title);
+        if (habit.recurrenceType === 'WEEKLY') weekly.push(habit.title);
         if (habit.childHabits.length > 0) walk(habit.childHabits);
       });
     };

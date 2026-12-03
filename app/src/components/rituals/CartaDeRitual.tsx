@@ -336,9 +336,9 @@ export const CartaDeRitual: React.FC<CartaDeRitualProps> = ({
     return map;
   }, [topAreasForDisplay, customSubareas]);
 
-  const area = task.areaPrimaryId ? areaLookup.get(task.areaPrimaryId) : null;
+  const area = task.areaId ? areaLookup.get(task.areaId) : null;
   const element = area ? ELEMENTS[area.elementId] : ELEMENTS[task.elementId];
-  const primarySubareaId = task.subareaPrimaryId
+  const primarySubareaId = task.subareaId
     || (task.areaSecondaryId1?.startsWith('subarea-') ? task.areaSecondaryId1 : null);
   const subarea = primarySubareaId ? areaLookup.get(primarySubareaId) : null;
   const secondaryAreaId = task.areaSecondaryId1 && !task.areaSecondaryId1.startsWith('subarea-')
@@ -382,7 +382,7 @@ export const CartaDeRitual: React.FC<CartaDeRitualProps> = ({
   // 🎯 Badge label com pontuação correta (agregada se for agregador)
   // Se não for agregador, mostrar seu próprio score
   // Se for agregador, será calculado depois baseado nos filhos
-  const primaryAreaBadgeLabel = task.areaPrimaryId && !isAggregator
+  const primaryAreaBadgeLabel = task.areaId && !isAggregator
     ? `+${Math.round(score)} ${areaDisplayName}${subareaDisplayName ? ` | ${subareaDisplayName}` : ''}`
     : null;
   const secondaryAreaBadgeLabel = secondaryAreaDisplayName && !isAggregator
@@ -402,12 +402,12 @@ export const CartaDeRitual: React.FC<CartaDeRitualProps> = ({
       } else {
         // Leaf node - contar área se tiver valor
         const itemValue = item.semanticType === 'valuable' ? (item.baseValue || 0) : 0;
-        if (item.areaPrimaryId && itemValue > 0) {
-          if (!areaTotals[item.areaPrimaryId]) {
-            areaTotals[item.areaPrimaryId] = { points: 0, subareaIds: new Set() };
+        if (item.areaId && itemValue > 0) {
+          if (!areaTotals[item.areaId]) {
+            areaTotals[item.areaId] = { points: 0, subareaIds: new Set() };
           }
-          areaTotals[item.areaPrimaryId].points += itemValue;
-          areaTotals[item.areaPrimaryId].subareaIds.add(item.subareaPrimaryId || null);
+          areaTotals[item.areaId].points += itemValue;
+          areaTotals[item.areaId].subareaIds.add(item.subareaId || null);
         }
       }
     };
@@ -517,13 +517,13 @@ export const CartaDeRitual: React.FC<CartaDeRitualProps> = ({
           const itemAggregate = getItemAggregate(item);
           
           // Badge unificado de área para filhos/netos (mesmo padrão do pai)
-          const itemArea = item.areaPrimaryId ? areaLookup.get(item.areaPrimaryId) : null;
-          const itemSubarea = item.subareaPrimaryId ? areaLookup.get(item.subareaPrimaryId) : null;
+          const itemArea = item.areaId ? areaLookup.get(item.areaId) : null;
+          const itemSubarea = item.subareaId ? areaLookup.get(item.subareaId) : null;
           const itemAreaDisplayName = itemArea?.name || 'Sem Categoria';
           const itemSubareaDisplayName = itemSubarea?.name || null;
           
           // Se é agregador (tem filhos), não mostra seu próprio badge, só os agregados dos netos
-          const itemPrimaryBadgeLabel = item.areaPrimaryId && !hasChildren
+          const itemPrimaryBadgeLabel = item.areaId && !hasChildren
             ? `+${Math.round(itemAggregate.value)} ${itemAreaDisplayName}${itemSubareaDisplayName ? ` | ${itemSubareaDisplayName}` : ''}`
             : null;
           
@@ -794,9 +794,9 @@ export const CartaDeRitual: React.FC<CartaDeRitualProps> = ({
                     <Badge
                       variant="outline"
                       style={{
-                        backgroundColor: task.areaPrimaryId ? `${(area?.color || element.color)}15` : 'rgba(255,255,255,0.05)',
-                        borderColor: task.areaPrimaryId ? `${(area?.color || element.color)}40` : 'rgba(255,255,255,0.1)',
-                        color: task.areaPrimaryId ? (area?.color || element.color) : '#ffffff'
+                        backgroundColor: task.areaId ? `${(area?.color || element.color)}15` : 'rgba(255,255,255,0.05)',
+                        borderColor: task.areaId ? `${(area?.color || element.color)}40` : 'rgba(255,255,255,0.1)',
+                        color: task.areaId ? (area?.color || element.color) : '#ffffff'
                       }}
                     >
                       {primaryAreaBadgeLabel}

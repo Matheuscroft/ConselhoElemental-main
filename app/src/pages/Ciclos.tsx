@@ -299,7 +299,7 @@ export const Ciclos: React.FC = () => {
         if (!internalSelection || appliedDestinyIntent === null) setVisibleDaysCenterDate(date);
         if (!internalSelection) {
           setWorkspaceView('routine');
-          setCycleFilters({ query: habit ? habit.name || habit.title : '', element: 'all', status: 'all' });
+          setCycleFilters({ query: habit ? habit.title || habit.title : '', element: 'all', status: 'all' });
         }
       }
     }
@@ -349,7 +349,7 @@ export const Ciclos: React.FC = () => {
       validateRecurrence(quickCreateCycleSchedule.type, quickCreateCycleSchedule.config, selectedDate);
       const quickCreateArea = quickCreateAreaId ? allAreasForEdit.find((area) => area.id === quickCreateAreaId) : undefined;
       addHabit({
-        name: quickCreateCycleName.trim(), title: quickCreateCycleName.trim(), areaId: quickCreateArea?.id ?? 'sem-categoria', areaPrimaryId: quickCreateArea?.id ?? 'sem-categoria', subareaId: quickCreateSubareaId, subareaPrimaryId: quickCreateSubareaId, elementId: quickCreateArea?.elementId ?? 'terra',
+        title: quickCreateCycleName.trim(), areaId: quickCreateArea?.id ?? 'sem-categoria', subareaId: quickCreateSubareaId, elementId: quickCreateArea?.elementId ?? 'terra',
         startDate: new Date(selectedDate), recurrenceType: quickCreateCycleSchedule.type,
         recurrenceConfig: quickCreateCycleSchedule.config, plannedPoints: quickCreateEffort, plannedTimeMinutes: quickCreateMinutes,
       });
@@ -952,7 +952,6 @@ export const Ciclos: React.FC = () => {
     const parsedMinutes = newChildHabitMinutes.trim() ? Number(newChildHabitMinutes) : null;
 
     addHabitChild(parentHabitId, {
-      name: newChildHabitName.trim(),
       title: newChildHabitName.trim(),
       semanticType: 'valuable',
       plannedPoints: newChildHabitPoints > 0 ? newChildHabitPoints : 1,
@@ -1030,7 +1029,7 @@ export const Ciclos: React.FC = () => {
       const aOrder = a.sortOrder ?? Number.MAX_SAFE_INTEGER;
       const bOrder = b.sortOrder ?? Number.MAX_SAFE_INTEGER;
       if (aOrder !== bOrder) return aOrder - bOrder;
-      return a.name.localeCompare(b.name);
+      return a.title.localeCompare(b.title);
     });
 
     const actionable = orderedChildren.filter((child) => {
@@ -1078,7 +1077,7 @@ export const Ciclos: React.FC = () => {
       displayOrder: sequence.displayOrder ?? habits.length + index + 1,
       totalMembers,
       currentHabit,
-      currentHabitName: currentHabit?.name || 'Sem ciclo atual',
+      currentHabitName: currentHabit?.title || 'Sem ciclo atual',
       currentPositionLabel: totalMembers > 0
         ? `${displayPosition + 1}/${totalMembers}`
         : '0/0',
@@ -1112,7 +1111,7 @@ export const Ciclos: React.FC = () => {
     ? habits
         .filter((habit) => !habit.controlledBySequenceId || habit.controlledBySequenceId === selectedSequenceSummary.sequence.id)
         .filter((habit) => !sequenceDraftMemberIds.includes(habit.id))
-        .sort((a, b) => a.name.localeCompare(b.name))
+        .sort((a, b) => a.title.localeCompare(b.title))
     : [];
 
   const moveDraftSequenceMember = (habitId: string, direction: 'up' | 'down') => {
@@ -1234,7 +1233,7 @@ export const Ciclos: React.FC = () => {
 
     setEditingHabitId(habitId);
     setEditingHabitIsChild(isChild);
-    setEditName(habit.name);
+    setEditName(habit.title);
     setEditArea(habit.areaId || 'none');
     setEditSubarea(habit.subareaId || 'none');
     setEditPoints(habit.plannedPoints || 1);
@@ -1283,13 +1282,10 @@ export const Ciclos: React.FC = () => {
     const transition = editingHabitIsChild ? buildChildTypeTransition(habit, targetChildType) : {};
     const payload: Partial<Habit> = {
       ...transition,
-      name: editName.trim(),
       title: editName.trim(),
       ...(editingHabitIsChild ? { semanticType: targetChildType } : {}),
       areaId: nextAreaId,
       subareaId: nextSubareaId,
-      areaPrimaryId: nextAreaId,
-      subareaPrimaryId: nextSubareaId,
       plannedPoints: isEditingNonValuable ? 0 : isAggregatorLocked ? habit.plannedPoints : Math.max(1, editPoints),
       baseValue: isEditingNonValuable ? 0 : habit.baseValue,
       ...(!editingHabitIsChild ? {
@@ -1720,7 +1716,7 @@ export const Ciclos: React.FC = () => {
                       if (childCompleted) handleQuickUncompleteChildHabit(child);
                       else handleQuickCompleteChildHabit(child);
                     }}
-                    aria-label={`${childCompleted ? 'Desmarcar' : 'Concluir'} ${child.name}`}
+                    aria-label={`${childCompleted ? 'Desmarcar' : 'Concluir'} ${child.title}`}
                     className="ds-selo cycle-task-checkbox cycle-child-check" data-tamanho="filho">
                     <CycleSigil element={childElementId} size="child" filled={childCompleted} />
                     {childCompleted && <Check size={12} aria-hidden="true" />}
@@ -1730,7 +1726,7 @@ export const Ciclos: React.FC = () => {
                 )}
 
                 <div className="cycle-main-content flex-1 min-w-0">
-                  <CycleSubitemIdentity name={child.name} kind={childType} completed={childCompleted}
+                  <CycleSubitemIdentity name={child.title} kind={childType} completed={childCompleted}
                     expanded={childExpanded} onToggle={hasChildren ? () => toggleHabitChildExpansion(child.id) : undefined} />
                   <div className="cycle-subitem-metadata mt-1 text-xs">
                     {childType !== 'text' && (
@@ -1756,7 +1752,7 @@ export const Ciclos: React.FC = () => {
                 <div className="cycle-child-actions">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <button className="p-1 rounded hover:bg-white/10" aria-label={`Ações de ${child.name}`} title="Mais opções">
+                      <button className="p-1 rounded hover:bg-white/10" aria-label={`Ações de ${child.title}`} title="Mais opções">
                         <MoreVertical className="w-3 h-3 text-white/40" />
                       </button>
                     </DropdownMenuTrigger>
@@ -1814,7 +1810,7 @@ export const Ciclos: React.FC = () => {
     const habit = card.type === 'habit' ? card.habit : card.summary.currentHabit;
     const area = habit ? allAreasForEdit.find((entry) => entry.id === habit.areaId) : undefined;
     return matchesCycleFilters({
-      text: [habit?.name, habit?.description, area?.name, card.type === 'sequence' ? card.summary.sequence.name : ''].filter(Boolean).join(' '),
+      text: [habit?.title, habit?.description, area?.name, card.type === 'sequence' ? card.summary.sequence.name : ''].filter(Boolean).join(' '),
       element: area?.elementId ?? habit?.elementId,
       completed: isMixedCardCompleted(card),
     }, cycleFilters);
@@ -2008,16 +2004,16 @@ export const Ciclos: React.FC = () => {
                             <div>
                               <div className="cycle-task-title">
                                 <button type="button" role="checkbox" aria-checked={completed}
-                                  aria-label={`${completed ? 'Desmarcar' : 'Concluir'} ${sequenceHabit.name}`}
+                                  aria-label={`${completed ? 'Desmarcar' : 'Concluir'} ${sequenceHabit.title}`}
                                   className="ds-selo cycle-task-checkbox" onClick={event => { event.stopPropagation(); if (completed) handleQuickUncompleteHabit(sequenceHabit); else { handleQuickCompleteHabit(sequenceHabit); marcarSelando(sequenceHabit.id); } }}>
                                   <CycleSigil element={seqElement.id} size="card" filled={completed} />
                                   {completed && <Check size={16} aria-hidden="true" />}
                                 </button>
                                 <p className="cycle-task-name font-medium">
-                                {sequenceHabit.name}
+                                {sequenceHabit.title}
                                 </p>
                                 {childHabits.length > 0 && <button type="button" className="cycle-children-disclosure" aria-expanded={!!sequenceHabit.isExpanded}
-                                  aria-label={`${sequenceHabit.isExpanded ? 'Recolher' : 'Mostrar'} subitens de ${sequenceHabit.name}`}
+                                  aria-label={`${sequenceHabit.isExpanded ? 'Recolher' : 'Mostrar'} subitens de ${sequenceHabit.title}`}
                                   onClick={(event) => { event.stopPropagation(); toggleHabitChildExpansion(sequenceHabit.id); }}>
                                   <ChevronDown size={18} className={`transition-transform ${sequenceHabit.isExpanded ? '' : '-rotate-90'}`} aria-hidden="true" />
                                 </button>}
@@ -2031,7 +2027,7 @@ export const Ciclos: React.FC = () => {
                               {!completed && (
                                 <DropdownMenu>
                                   <DropdownMenuTrigger asChild>
-                                    <button aria-label={`Ações de ${sequenceHabit.name}`} className="p-1 rounded-lg hover:bg-white/10">
+                                    <button aria-label={`Ações de ${sequenceHabit.title}`} className="p-1 rounded-lg hover:bg-white/10">
                                       <MoreVertical className="w-4 h-4 text-white/40" />
                                     </button>
                                   </DropdownMenuTrigger>
@@ -2108,7 +2104,7 @@ export const Ciclos: React.FC = () => {
 
                           <CycleDailyCounter key={`${sequenceHabit.id}:${selectedDate.toDateString()}`} habit={sequenceHabit} date={selectedDate}
                             onConfigure={config => configureHabitDailyTracking(sequenceHabit.id, config)} onRecord={() => { recordHabitQuantity(sequenceHabit.id, selectedDate); }} onRemove={id => removeHabitQuantity(sequenceHabit.id, id)} />
-                          <CycleExecutionActions name={sequenceHabit.name} completed={completed} startLabel={subitemSummary.actionableCount ? "Executar etapas" : "Iniciar"}
+                          <CycleExecutionActions name={sequenceHabit.title} completed={completed} startLabel={subitemSummary.actionableCount ? "Executar etapas" : "Iniciar"}
                             onStart={() => handleStartHabit(sequenceHabit.id)} />
 
                           <div className="mt-2">
@@ -2133,7 +2129,7 @@ export const Ciclos: React.FC = () => {
                         </div>
                       </div>
                       )}
-                      <ol aria-label={`Ordem dos itens da sequência ${item.sequence.name}`} className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-white/10 pt-2">{sequenceMemberships.filter((membership) => membership.sequenceId === item.sequence.id).sort((a, b) => a.position - b.position).map((membership, index) => { const member = findHabitById(habits, membership.habitId); return <li key={membership.id} aria-current={membership.habitId === sequenceHabit.id ? 'step' : undefined} className={`flex min-w-0 items-center gap-2 text-xs ${membership.habitId === sequenceHabit.id ? 'font-medium text-emerald-300' : 'text-white/50'}`}>{index > 0 && <span aria-hidden="true" className="text-white/30">→</span>}<span className="break-words">{member?.title || member?.name || 'Item indisponível'}</span></li>; })}</ol>
+                      <ol aria-label={`Ordem dos itens da sequência ${item.sequence.name}`} className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-white/10 pt-2">{sequenceMemberships.filter((membership) => membership.sequenceId === item.sequence.id).sort((a, b) => a.position - b.position).map((membership, index) => { const member = findHabitById(habits, membership.habitId); return <li key={membership.id} aria-current={membership.habitId === sequenceHabit.id ? 'step' : undefined} className={`flex min-w-0 items-center gap-2 text-xs ${membership.habitId === sequenceHabit.id ? 'font-medium text-emerald-300' : 'text-white/50'}`}>{index > 0 && <span aria-hidden="true" className="text-white/30">→</span>}<span className="break-words">{member?.title || member?.title || 'Item indisponível'}</span></li>; })}</ol>
                     </motion.div>
                   );
                 }
@@ -2229,7 +2225,7 @@ export const Ciclos: React.FC = () => {
                     className="cycle-routine-card cyc-conta ds-pane material-pedra relative"
                   >
                     <span className="cycle-luz" aria-hidden="true" />
-                    <FitaDaConta element={element.id} titulo={habit.name} concluido={completed} aberta={aberta} idDoCorpo={idCorpo}
+                    <FitaDaConta element={element.id} titulo={habit.title} concluido={completed} aberta={aberta} idDoCorpo={idCorpo}
                       semana={semanaDoCiclo(habit.completions, selectedDate)} ofensiva={habit.streak || 0}
                       onAlternar={() => setContaAberta(aberta ? null : habit.id)}
                       onConcluir={concluirPeloSelo} onDesfazer={() => handleQuickUncompleteHabit(habit)} />
@@ -2239,7 +2235,7 @@ export const Ciclos: React.FC = () => {
                         <div className="cyc-aberta-topo">
                           {!completed && <button type="button" className="cyc-concluir-agora" onClick={concluirPeloSelo}>Concluir agora</button>}
                           {childHabits.length > 0 && <button type="button" className="cycle-children-disclosure" aria-expanded={!!habit.isExpanded}
-                                aria-label={`${habit.isExpanded ? 'Recolher' : 'Mostrar'} subitens de ${habit.name}`}
+                                aria-label={`${habit.isExpanded ? 'Recolher' : 'Mostrar'} subitens de ${habit.title}`}
                                 onClick={(event) => { event.stopPropagation(); toggleHabitChildExpansion(habit.id); }}>
                                 <ChevronDown size={18} className={`transition-transform ${habit.isExpanded ? '' : '-rotate-90'}`} aria-hidden="true" />
                               </button>}
@@ -2247,7 +2243,7 @@ export const Ciclos: React.FC = () => {
                               {!completed && (
                               <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                  <button aria-label={`Ações de ${habit.name}`} className="p-1 rounded-lg hover:bg-white/10">
+                                  <button aria-label={`Ações de ${habit.title}`} className="p-1 rounded-lg hover:bg-white/10">
                                     <MoreVertical className="w-4 h-4 text-white/40" />
                                   </button>
                                 </DropdownMenuTrigger>
@@ -2355,7 +2351,7 @@ export const Ciclos: React.FC = () => {
 
                           <CycleDailyCounter key={`${habit.id}:${selectedDate.toDateString()}`} habit={habit} date={selectedDate}
                             onConfigure={config => configureHabitDailyTracking(habit.id, config)} onRecord={() => { recordHabitQuantity(habit.id, selectedDate); }} onRemove={id => removeHabitQuantity(habit.id, id)} />
-                          <CycleExecutionActions name={habit.name} completed={completed} startLabel={subitemSummary.actionableCount ? "Executar etapas" : "Iniciar"}
+                          <CycleExecutionActions name={habit.title} completed={completed} startLabel={subitemSummary.actionableCount ? "Executar etapas" : "Iniciar"}
                             onStart={() => handleStartHabit(habit.id)} />
                         </div>
 
@@ -2447,7 +2443,7 @@ export const Ciclos: React.FC = () => {
                 headerExtra={<Badge variant="outline" className="shrink-0 bg-white/5 text-xs">Passo {item.currentPositionLabel}</Badge>}
                 members={getMembersForSequence(item.sequence.id).map((membership) => {
                   const member = findHabitById(habits, membership.habitId);
-                  return { id: membership.id, name: member?.title || member?.name || 'Ciclo indisponível', current: member?.id === item.currentHabit?.id };
+                  return { id: membership.id, name: member?.title || member?.title || 'Ciclo indisponível', current: member?.id === item.currentHabit?.id };
                 })}>
                 <div className="flex flex-wrap items-center gap-2">
                   <button type="button" title="Pular a vez" aria-label={`Pular a vez de ${item.sequence.name}`} disabled={!canSkipSequence(item.sequence)} onClick={() => handleSkipSequence(item.sequence.id)} className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-fitness-primary hover:bg-white/5 disabled:opacity-30"><SkipForward size={15} /></button>
@@ -2483,7 +2479,7 @@ export const Ciclos: React.FC = () => {
           </DialogHeader>
           
           {activeHabitData && <ElementalTimer
-              title={activeHabitData.name}
+              title={activeHabitData.title}
               element={activeHabitData.elementId}
               time={formatTime(timer.elapsedSeconds)}
               running={timer.isRunning}
@@ -2509,7 +2505,7 @@ export const Ciclos: React.FC = () => {
             <div className="space-y-4 py-2">
               <div className="cycle-execution-clock">
                 <ArcaneIcon name="ciclo" size={32} />
-                <p>{activeHabitData.name}</p>
+                <p>{activeHabitData.title}</p>
                 <p role="timer" aria-label="Tempo total do ciclo">{formatTime(timer.elapsedSeconds)}</p>
                 <p className="text-xs text-white/45 mt-1">Tempo total do ciclo</p>
               </div>
@@ -2531,7 +2527,7 @@ export const Ciclos: React.FC = () => {
                 <div className="rounded-lg border border-white/10 bg-black/15 px-2.5 py-2 text-xs text-white/70">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span>
-                      Anterior: {executionPreviousTask.name} |
+                      Anterior: {executionPreviousTask.title} |
                       {' '}I {formatExecutionSnapshot(
                         executionPreviousTimingFromSession?.startedAtCycleSeconds
                         ?? executionPreviousTaskCompletion?.startedAtCycleSeconds
@@ -2549,7 +2545,7 @@ export const Ciclos: React.FC = () => {
                 {executionCurrentTask ? (
                   <>
                     <p className="text-xs text-white/50">Tarefa atual</p>
-                    <h3 className="font-mystic text-base mt-1 leading-tight">{executionCurrentTask.name}</h3>
+                    <h3 className="font-mystic text-base mt-1 leading-tight">{executionCurrentTask.title}</h3>
                     <div className="mt-2 rounded-lg border border-white/15 bg-black/25 px-2.5 py-2">
                       <p className="text-xs text-white/55">Tempo da atual</p>
                       <p className="text-lg font-mono font-semibold text-mystic-gold mt-0.5">
@@ -2579,7 +2575,7 @@ export const Ciclos: React.FC = () => {
               <div className="rounded-lg border border-white/10 bg-black/15 px-2.5 py-2 text-xs text-white/70">
                 {executionNextTask ? (
                   <span>
-                    Próximo: <span className="text-mystic-gold">{executionNextTask.name}</span>
+                    Próximo: <span className="text-mystic-gold">{executionNextTask.title}</span>
                   </span>
                 ) : (
                   <span className="text-white/45">Próximo: fim da fila</span>
@@ -2592,7 +2588,7 @@ export const Ciclos: React.FC = () => {
                   <div className="space-y-1.5">
                     {executionTextChildren.map((textItem) => (
                       <div key={textItem.id} className="text-sm text-white/75">
-                        {textItem.name}
+                        {textItem.title}
                       </div>
                     ))}
                   </div>
@@ -2965,7 +2961,7 @@ export const Ciclos: React.FC = () => {
                     <SelectContent className="bg-mystic-purple border-white/10">
                       <SelectItem value="none">Selecione...</SelectItem>
                       {availableSequenceHabits.filter((habit) => selectedSequenceSummary.sequence.memberRestriction !== 'WORKOUT' || habit.sourceModule === 'modulo_treino').map((habit) => (
-                        <SelectItem key={habit.id} value={habit.id}>{habit.name}</SelectItem>
+                        <SelectItem key={habit.id} value={habit.id}>{habit.title}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -3009,7 +3005,7 @@ export const Ciclos: React.FC = () => {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div>
-                          <p className="text-sm">{habit?.name || 'Ciclo removido'}</p>
+                          <p className="text-sm">{habit?.title || 'Ciclo removido'}</p>
                       <p className="text-xs text-white/50">Posição {membership.position + 1}</p>
                         </div>
                         <div className="flex items-center gap-1">
@@ -3017,7 +3013,7 @@ export const Ciclos: React.FC = () => {
                             size="sm"
                             variant="outline"
                             className="h-7 px-2"
-                            aria-label={`Mover ${habit?.name || 'ciclo'} para cima`} onClick={() => moveDraftSequenceMember(membership.habitId, 'up')}
+                            aria-label={`Mover ${habit?.title || 'ciclo'} para cima`} onClick={() => moveDraftSequenceMember(membership.habitId, 'up')}
                           >
                             <ArrowUp className="w-3 h-3" />
                           </Button>
@@ -3025,7 +3021,7 @@ export const Ciclos: React.FC = () => {
                             size="sm"
                             variant="outline"
                             className="h-7 px-2"
-                            aria-label={`Mover ${habit?.name || 'ciclo'} para baixo`} onClick={() => moveDraftSequenceMember(membership.habitId, 'down')}
+                            aria-label={`Mover ${habit?.title || 'ciclo'} para baixo`} onClick={() => moveDraftSequenceMember(membership.habitId, 'down')}
                           >
                             <ArrowDown className="w-3 h-3" />
                           </Button>
@@ -3033,7 +3029,7 @@ export const Ciclos: React.FC = () => {
                             size="sm"
                             variant="outline"
                             className="h-7 px-2 text-red-300"
-                            aria-label={`Remover ${habit?.name || 'ciclo'} da sequência`} onClick={() => setSequenceDraftMemberIds((current) => current.filter((id) => id !== membership.habitId))}
+                            aria-label={`Remover ${habit?.title || 'ciclo'} da sequência`} onClick={() => setSequenceDraftMemberIds((current) => current.filter((id) => id !== membership.habitId))}
                           >
                             <X className="w-3 h-3" />
                           </Button>

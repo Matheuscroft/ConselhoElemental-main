@@ -72,7 +72,7 @@ export function buildGrimoireHistory({ actions, tasks, habits, logs }: {
     });
     entries.set(`log:${log.id}`, {
       id: `log:${log.id}`,
-      title: subject?.name || subject?.title || 'Atividade registrada',
+      title: subject?.title || subject?.title || 'Atividade registrada',
       kind: log.sourceModule === 'modulo_treino' ? 'treino' : kindOf(subject ?? { lifecycleType: log.subjectType }),
       date,
       points: recordedNumber(log.executedValue),
@@ -94,7 +94,7 @@ export function buildGrimoireHistory({ actions, tasks, habits, logs }: {
       const date = dateOf(completionDay(completion));
       if (loggedIds.has(completion.id) || (date && loggedCompletions.has(`${habit.id}:${dayKey(date)}`))) continue;
       entries.set(`habit:${habit.id}:${completion.id}`, {
-        id: `habit:${habit.id}:${completion.id}`, title: habit.name || habit.title, kind: kindOf(habit), date,
+        id: `habit:${habit.id}:${completion.id}`, title: habit.title || habit.title, kind: kindOf(habit), date,
         points: recordedNumber(completion.executedScore ?? completion.scoreEarned),
         minutes: recordedNumber(completion.timeSpentMinutes), completed: true, ...withElement(habit),
       });

@@ -5,7 +5,7 @@ import { assinarAscensoes, emitirAscensao, ascensoesPendentes } from '../../src/
 
 const usuario = (extra = {}) => ({ xp_fire: 0, xp_water: 0, xp_air: 0, xp_earth: 0, ...extra });
 const estado = (parcial = {}) => ({ habits: [], actions: [], user: usuario(), ...parcial });
-const habito = (id, elementId, completions) => ({ id, name: `Ciclo ${id}`, elementId, completions, childHabits: [] });
+const habito = (id, elementId, completions) => ({ id, title: `Ciclo ${id}`, elementId, completions, childHabits: [] });
 
 test('uma conclusão nova de ciclo vira evento, com elemento e XP do recibo', () => {
   const antes = estado({ habits: [habito('h', 'fogo', [])] });
@@ -21,7 +21,7 @@ test('recibos que já existiam não geram evento', () => {
 });
 
 test('uma tarefa concluída vira evento com o elemento do XP da conclusão', () => {
-  const acao = { id: 'a', name: 'Estudar', elementId: 'ar', completedAt: new Date(), completionXp: { amount: 8, elementId: 'terra' } };
+  const acao = { id: 'a', title: 'Estudar', elementId: 'ar', completedAt: new Date(), completionXp: { amount: 8, elementId: 'terra' } };
   const eventos = detectarEventos(estado({ actions: [{ ...acao, completedAt: null }] }), estado({ actions: [acao] }));
   assert.equal(eventos[0].elemento, 'terra');
   assert.equal(eventos[0].xp, 8);

@@ -49,7 +49,7 @@ test('legacy empty monthly schedule remains readable; new monthly cycles receive
   const old = { ...base, recurrenceType: 'MONTHLY' };
   assert.equal(habitMatchesDate(old, date(2026, 11, 14)), true);
   const { store } = fixture();
-  const habit = store.getState().addHabit({ name: 'Mensal', recurrenceType: 'MONTHLY', recurrenceConfig: {}, startDate: date(2026, 11, 15) });
+  const habit = store.getState().addHabit({ title: 'Mensal', recurrenceType: 'MONTHLY', recurrenceConfig: {}, startDate: date(2026, 11, 15) });
   assert.deepEqual(habit.recurrenceConfig, { daysOfMonth: [15] });
   assert.equal(habitMatchesDate(habit, date(2026, 11, 16)), false);
   assert.equal(habitMatchesDate(habit, date(2026, 12, 15)), true);

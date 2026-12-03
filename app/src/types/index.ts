@@ -105,10 +105,8 @@ export interface Action extends BaseItem {
   /** What a completed valuable leaf paid. `points` (1:1, from 01/12/2026) and `fireSpark` are absent on older receipts. */
   completionXp?: { amount: number; elementId: ElementId; ruleset: 'ritual-leaf-xp-v1'; points?: number; fireSpark?: number };
   completedAt?: Date | null;
-  areaPrimaryId: string | null;
   areaSecondaryId1: string | null;
   areaSecondaryId2: string | null;
-  subareaPrimaryId: string | null;
   subareaSecondaryId1: string | null;
   subareaSecondaryId2: string | null;
   elementId: ElementId;
@@ -123,9 +121,9 @@ export interface Action extends BaseItem {
   dailyTracking?: HabitDailyTracking;
   dailyEntries?: HabitDailyEntry[];
   controlledBySequenceId?: string | null;
-  areaId?: string;
+  /** The area: `null` (or 'sem-categoria' on a ciclo) when it has none. */
+  areaId?: string | null;
   subareaId?: string | null;
-  name?: string;
   childItems?: TaskItem[]; // projeção de interface legada; estrutura persistida usa parentId
   areaTertiaryId1?: string | null;
   areaTertiaryId2?: string | null;
@@ -165,7 +163,6 @@ export interface Habit extends Action {
   type: 'HABIT';
   lifecycleType: 'HABIT';
   semanticType: SemanticType | LegacySemanticType | null;
-  name: string;
   areaId: string;
   plannedTimeMinutes: number;
   plannedPoints: number;

@@ -44,7 +44,7 @@ test('root agenda inheritance and explicit unsupported rotation/annual modes', (
 });
 
 function addCycle(store, extra = {}) {
-  return store.getState().addHabit({ name: 'Ciclo de teste', ...schedule(), startDate: date(1), plannedPoints: 3, ...extra });
+  return store.getState().addHabit({ title: 'Ciclo de teste', ...schedule(), startDate: date(1), plannedPoints: 3, ...extra });
 }
 
 test('real completion and undo share scheduled streaks, idempotency and preserved completion receipts', () => {
@@ -73,7 +73,7 @@ test('real completion and undo share scheduled streaks, idempotency and preserve
 test('real subitem completion/undo uses the root agenda, not a stale child copy', () => {
   const { store } = fixture();
   const habit = addCycle(store);
-  store.getState().addHabitChild(habit.id, { name: 'Etapa', semanticType: 'VALUABLE', plannedPoints: 2 });
+  store.getState().addHabitChild(habit.id, { title: 'Etapa', semanticType: 'VALUABLE', plannedPoints: 2 });
   const child = store.getState().habits[0].childHabits[0];
   // A stale daily child agenda must not override its parent.
   store.setState({ habits: store.getState().habits.map(h => ({ ...h, childHabits: h.childHabits.map(c => ({ ...c, recurrenceType: 'DAILY', recurrenceConfig: {} })) })) });

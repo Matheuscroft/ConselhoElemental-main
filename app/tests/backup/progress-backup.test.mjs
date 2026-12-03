@@ -4,7 +4,7 @@ import { fixture } from './load-progress.mjs';
 function seed(f) {
   const task=f.core.getState().addTask({title:'Leitura',elementId:'ar',baseValue:2,plannedTimeMinutes:5,effortLevel:2});
   f.core.getState().completeTask(task.id,5);
-  const habit=f.core.getState().addHabit({name:'Praticar',elementId:'agua',plannedPoints:3,plannedTimeMinutes:5});
+  const habit=f.core.getState().addHabit({title:'Praticar',elementId:'agua',plannedPoints:3,plannedTimeMinutes:5});
   const day=new Date(2026,9,27,12);
   f.core.getState().configureHabitDailyTracking(habit.id,{unit:'repetições',target:3,step:1});
   f.core.getState().recordHabitQuantity(habit.id,day);f.core.getState().completeHabit(habit.id,5,day);

@@ -34,8 +34,8 @@ test('after every common operation, actions matches tasks and habits exactly', (
   const t2 = s().addTask({ title: 'Outra' });
   run('moveTaskUp', () => s().moveTaskUp(t2.id));
   run('duplicateTask', () => s().duplicateTask(t1.id));
-  const h1 = s().addHabit({ name: 'Ler 20 min', recurrenceType: 'DAILY', recurrenceConfig: {} });
-  run('addHabitChild', () => s().addHabitChild(h1.id, { name: 'Escolher livro' }));
+  const h1 = s().addHabit({ title: 'Ler 20 min', recurrenceType: 'DAILY', recurrenceConfig: {} });
+  run('addHabitChild', () => s().addHabitChild(h1.id, { title: 'Escolher livro' }));
   run('completeHabit', () => s().completeHabit(h1.id, 20));
   run('duplicateHabit', () => s().duplicateHabit(h1.id));
   run('deleteHabitChild', () => s().deleteHabitChild(s().habits.find(h => h.id === h1.id).childHabits[0].id));
@@ -46,7 +46,7 @@ test('after every common operation, actions matches tasks and habits exactly', (
 test('a stale actions copy saved by an older version is rebuilt when the store loads', async () => {
   const f = fixture(), s = () => f.core.getState();
   s().addTask({ title: 'Encargo' });
-  s().addHabit({ name: 'Ciclo', recurrenceType: 'DAILY', recurrenceConfig: {} });
+  s().addHabit({ title: 'Ciclo', recurrenceType: 'DAILY', recurrenceConfig: {} });
   const key = f.STORE_KEYS.core;
   const saved = JSON.parse(f.memory.get(key));
   saved.state.actions = [{ ...saved.state.actions[0], title: 'velho' }, { id: 'orphan', title: 'passo removido', lifecycleType: null }];

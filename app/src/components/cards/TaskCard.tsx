@@ -29,7 +29,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
   compact = false,
 }) => {
   const element = ELEMENTS[task.elementId];
-  const area = task.areaPrimaryId ? getAreaById(task.areaPrimaryId) : null;
+  const area = task.areaId ? getAreaById(task.areaId) : null;
   const effortLevel = task.effortLevel || 1;
 
   const baseValue = task.baseValue || 1;
