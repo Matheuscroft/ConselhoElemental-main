@@ -28,8 +28,10 @@ function startAppSync(connection: LiveAccountSession | AccountAppConnection) {
     // Auth callback only invalidates; it never awaits another Auth method.
     const unwatch = session.watchIdentity?.(() => { sync.invalidate(); });
     const stopRefresh = session.startRefresh?.(() => sync.invalidate());
+    // Another device wrote: bring it now instead of on the next minute's check.
+    const unchanges = session.watchChanges?.(() => sync.pull());
     session.activateResume?.();
-    cleanups.push(() => { unwatch?.(); stopRefresh?.(); });
+    cleanups.push(() => { unwatch?.(); stopRefresh?.(); unchanges?.(); });
   };
   const userId = 'session' in opened ? opened.session.userId : opened.identity.userId;
   const sync = createLiveAccountSync({

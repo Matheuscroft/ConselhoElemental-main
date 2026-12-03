@@ -49,6 +49,25 @@ export async function prepareAuthenticatedAccountAccess(owned: ReturnType<typeof
   };
 }
 
+/**
+ * The account's private notice channel (migration 20261203000000_sync_change_ping): the server
+ * says only "changed"; the sync then reads what changed. Without the notice (offline, Realtime
+ * down) nothing breaks: the sync still runs on edits, on return to the app and every minute.
+ */
+function watchAccountChanges(client: AuthenticatedAccountSession['client'], userId: string, changed: () => void): () => void {
+  let channel: ReturnType<typeof client.channel> | undefined, stopped = false;
+  void (async () => {
+    try {
+      await client.realtime.setAuth();
+      if (stopped) return;
+      channel = client.channel(`sync:${userId}`, { config: { private: true } })
+        .on('broadcast', { event: 'changed' }, () => { if (!stopped) changed(); })
+        .subscribe();
+    } catch { /* the notice is only a shortcut */ }
+  })();
+  return () => { stopped = true; if (channel) void client.removeChannel(channel); };
+}
+
 /** Called after identity/binding review. Persistence starts only under the live lease. */
 export async function prepareLiveAccountAccess(owned: ReturnType<typeof createAccountReviewSession>, options: {
   userId: string; bindingRaw: string; origin: string; project: string; storage: RestoreStorage;
@@ -72,5 +91,6 @@ export async function prepareLiveAccountAccess(owned: ReturnType<typeof createAc
       const stopDeadline=watchAccessDeadline(control,invalidate);
       return ()=>{subscription.unsubscribe();stopDeadline();};
     },
+    watchChanges:changed=>watchAccountChanges(owned.client,options.userId,changed),
   };
 }

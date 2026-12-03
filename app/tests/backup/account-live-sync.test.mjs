@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import test,{before,after} from 'node:test';
 import { grantXp } from '../support/grant-xp.mjs';
 import assert from 'node:assert/strict';
@@ -147,10 +148,14 @@ test('a deletion on one device reaches the other; an untouched device just recei
 
 test('a save that lands between reading and sending is merged on the next round',async()=>{
  const {f,phone,notebook,cell}=await twoDevices();const pc=notebook(),mobile=cell();
+ // Both touch the same record (each a different field), so the notebook's send meets the phone's.
+ const shared=dev=>dev.core.getState().drafts.find(d=>d.title==='Arquivo original').id;
+ phone.core.getState().updateDraft(shared(phone),{notes:'Nota do celular'});f.local.core.getState().updateDraft(shared(f.local),{title:'Arquivo renomeado'});
  phone.core.getState().addDraft('Celular primeiro','');f.local.core.getState().addDraft('Notebook depois','');
  let raced=false;f.hook(async(when,name,args)=>{if(!raced&&when==='before'&&name==='sync_push'&&/Notebook depois/.test(JSON.stringify(args.p_changes))){raced=true;await mobile.flush();}});
  await pc.flush();assert.ok(raced);assert.equal(pc.getSnapshot().status,'saved');
- f.hook(async()=>{});await mobile.flush();assert.deepEqual(titles(f.local),['Arquivo original','Celular primeiro','Notebook depois']);assert.deepEqual(titles(phone),titles(f.local));pc.stop();mobile.stop();
+ f.hook(async()=>{});await mobile.flush();assert.deepEqual(titles(f.local),['Arquivo renomeado','Celular primeiro','Notebook depois']);assert.deepEqual(titles(phone),titles(f.local));
+ for(const dev of [f.local,phone])assert.equal(dev.core.getState().drafts.find(d=>d.title==='Arquivo renomeado').notes,'Nota do celular');pc.stop();mobile.stop();
 });
 
 test('the same record edited on both devices keeps each side\'s field',async()=>{
@@ -331,6 +336,25 @@ test('a linked device opens only with its own account, after the server confirms
  await assert.rejects(f.api.connectCurrentAccountProgress({...ctx,otherTabsClosed:false},{userId:f.uid,confirmed:true},f.transport()),/feche outras abas/);
  const offline=f.api.createAccountTransport({auth:{getUser:async()=>{throw new TypeError('fetch failed');}},rpc(){}},{expectedUserId:f.uid,currentUserId:()=>f.uid,isCurrent:()=>true});
  await assert.rejects(offline.verifyIdentity(),e=>f.api.isTransientAccountError(e));
+});
+
+test('a notice that another device wrote brings it now; one arriving during a sync runs another right after',async()=>{
+ const {f,phone,notebook,cell}=await twoDevices();const pc=notebook(),mobile=cell();
+ const settled=async(check)=>{for(let n=0;n<200&&!check();n++)await new Promise(r=>setTimeout(r,10));assert.ok(check());};
+ phone.core.getState().addDraft('Aviso 1','');await mobile.flush();
+ pc.pull();await settled(()=>titles(f.local).includes('Aviso 1')&&pc.getSnapshot().status==='saved');
+ // The notebook already read the account when the phone writes and the notice arrives.
+ let armed=true;f.hook(async(when,name)=>{if(armed&&when==='after'&&name==='sync_pull'){armed=false;phone.core.getState().addDraft('Aviso 2','');await mobile.flush();pc.pull();}});
+ await pc.flush();assert.ok(!armed);
+ await settled(()=>titles(f.local).includes('Aviso 2')&&pc.getSnapshot().status==='saved');
+ assert.deepEqual(titles(f.local),titles(phone));pc.stop();mobile.stop();
+});
+
+test('the account session listens to its own notice channel and the app wires it to the sync',async()=>{
+ const access=readFileSync('src/lib/backup/account-live-access.ts','utf8');
+ assert.match(access,/watchChanges:changed=>watchAccountChanges\(owned\.client,options\.userId,changed\)/);
+ assert.match(access,/client\.channel\(`sync:\$\{userId\}`, \{ config: \{ private: true \} \}\)/);
+ assert.match(readFileSync('src/mount-account-app.ts','utf8'),/session\.watchChanges\?\.\(\(\) => sync\.pull\(\)\)/);
 });
 
 test('the single archive is gone from the app: nothing calls its functions',async()=>{

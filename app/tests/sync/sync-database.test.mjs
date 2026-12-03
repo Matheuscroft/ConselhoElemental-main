@@ -171,3 +171,35 @@ test('with writes closed on the server, nothing is written', async () => {
     await assert.rejects(userQuery(closed, userId, 'select public.sync_push($1,$2,$3::jsonb)', [userId, randomUUID(), JSON.stringify([change('drafts', 'd', {})])]), /progress_release_closed/);
   } finally { await closed.close(); }
 });
+
+// Stage 6: the real-time notice. The test database has no Supabase Realtime, so a stand-in
+// `realtime.send` records what the server would broadcast.
+test('a send that wrote something notifies the account\'s own channel with the revision only; nothing else is notified; a broken notice never fails the send', async () => {
+  const a = await account();
+  assert.ok((await a.push([change('drafts', 'sem-aviso', { title: 'antes' })])).applied.length, 'without Realtime the send works as before');
+  await db.exec(`create schema realtime; create table realtime.sent(payload jsonb, event text, topic text, private boolean);
+    create function realtime.send(payload jsonb, event text, topic text, private boolean default true) returns void language sql as $$ insert into realtime.sent values (payload, event, topic, private) $$;`);
+  try {
+    const written = await a.push([change('drafts', 'com-aviso', { title: 'Rascunho secreto' })]);
+    const sent = (await db.query('select payload, event, topic, private from realtime.sent')).rows;
+    assert.deepEqual(sent, [{ payload: { rev: written.rev }, event: 'changed', topic: `sync:${a.userId}`, private: true }]);
+    assert.doesNotMatch(JSON.stringify(sent), /secreto/, 'no progress in the notice');
+    // A conflict only (nothing written) notifies no one.
+    await db.exec('delete from realtime.sent');
+    const conflict = await a.push([change('drafts', 'com-aviso', { title: 'velho' }, { baseRev: 1 })]);
+    assert.equal(conflict.applied.length, 0); assert.equal(conflict.conflicts.length, 1);
+    assert.equal((await db.query('select count(*)::int n from realtime.sent')).rows[0].n, 0);
+    // Realtime failing: the send still lands.
+    await db.exec(`create or replace function realtime.send(payload jsonb, event text, topic text, private boolean default true) returns void language plpgsql as $$ begin raise exception 'realtime down'; end $$;`);
+    const still = await a.push([change('drafts', 'sem-realtime', { title: 'ainda vai' })]);
+    assert.equal(still.applied.length, 1);
+    assert.ok((await a.pull()).rows.some(row => row.id === 'sem-realtime'));
+  } finally {
+    await db.exec('drop schema realtime cascade');
+  }
+});
+
+test('the notice function is not callable by the app directly', async () => {
+  const a = await account();
+  await assert.rejects(() => userQuery(db, a.userId, 'select progress_sync.notify_change(1)'), /permission denied/);
+});

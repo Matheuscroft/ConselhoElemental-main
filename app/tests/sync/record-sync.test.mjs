@@ -5,11 +5,11 @@ import { build } from 'esbuild';
 import { createAccountDatabase, userQuery } from '../backup/load-account-db.mjs';
 
 // ADR-005, stage 3: the engine, with simulated devices, against the same SQL as the server.
-const out = await build({ stdin: { contents: `export * from './src/lib/sync/record-sync'; export * from './src/lib/sync/sync-transport'; export { toRecords } from './src/lib/sync/records'; export { canonicalJson } from './src/lib/domain/format2';`, resolveDir: process.cwd(), loader: 'ts' },
+const out = await build({ stdin: { contents: `export * from './src/lib/sync/record-sync'; export * from './src/lib/sync/sync-transport'; export * from './src/lib/sync/positions'; export { toRecords } from './src/lib/sync/records'; export { canonicalJson } from './src/lib/domain/format2';`, resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', write: false, metafile: true, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
-const { createRecordSync, createSyncTransport, memoryBase, mergeRecord, canonicalJson } = mod.exports;
+const { createRecordSync, createSyncTransport, memoryBase, mergeRecord, canonicalJson, placeRows } = mod.exports;
 
 let db;
 before(async () => { db = await createAccountDatabase(); });
@@ -162,4 +162,60 @@ test('merging one record: one side changed takes that side; both changed merges 
   assert.deepEqual(mergeRecord(base, row({ title: 'Editado', notes: 'x' }), null).data.title, 'Editado', 'edited here, deleted there: kept');
   assert.deepEqual(mergeRecord(base, null, row({ title: 'Editado', notes: 'x' })).data.title, 'Editado', 'deleted here, edited there: kept');
   assert.equal(mergeRecord(undefined, undefined, row({ title: 'Novo' })).data.title, 'Novo', 'new there: arrives here');
+});
+
+// Stage 6: spaced positions.
+const pushedRows = hooks => { const sent = []; hooks.before = (name, args) => { if (name === 'sync_push') sent.push(...args.p_changes); }; return sent; };
+
+test('a new item at the top of a list sends only that item; an item moved sends only itself', async () => {
+  const userId = await newAccount();
+  const start = empty();
+  start.core.drafts = ['a', 'b', 'c', 'd'].map(id => ({ id, title: id }));
+  const hooks = {}, phone = device(userId, start, hooks), notebook = device(userId);
+  await phone.sync(); await notebook.sync();
+  const sent = pushedRows(hooks);
+  phone.edit(core => core.drafts.unshift({ id: 'new', title: 'new' }));
+  await phone.sync();
+  assert.deepEqual(sent.map(change => change.id), ['new']);
+  sent.length = 0;
+  phone.edit(core => { const [moved] = core.drafts.splice(4, 1); core.drafts.splice(1, 0, moved); });
+  await phone.sync();
+  assert.deepEqual(sent.map(change => change.id), ['d']);
+  await notebook.sync();
+  assert.deepEqual(titles(notebook.state.core.drafts), ['new', 'd', 'a', 'b', 'c']);
+  assert.ok(same(phone, notebook));
+});
+
+test('items added on both devices in the same gap keep one order on both, and stop moving', async () => {
+  const userId = await newAccount();
+  const start = empty();
+  start.core.drafts = [{ id: 'a', title: 'a' }, { id: 'z', title: 'z' }];
+  const phone = device(userId, start), hooks = {}, notebook = device(userId, empty(), hooks);
+  await phone.sync(); await notebook.sync();
+  phone.edit(core => core.drafts.splice(1, 0, { id: 'p', title: 'p' }));
+  notebook.edit(core => core.drafts.splice(1, 0, { id: 'n', title: 'n' }));
+  await phone.sync(); await notebook.sync(); await phone.sync();
+  assert.ok(same(phone, notebook));
+  assert.deepEqual(titles(phone.state.core.drafts).filter(t => t === 'a' || t === 'z'), ['a', 'z']);
+  const sent = pushedRows(hooks);
+  await notebook.sync(); await phone.sync(); await notebook.sync();
+  assert.equal(sent.length, 0, 'no ping-pong once both agree');
+});
+
+test('spaced positions: kept where the order allows, new ones in the gap, every list of a table in order', () => {
+  const row = (id, kind = null, parentId = null) => ({ table: 'actions', id, kind, parentId, position: 0, data: {} });
+  const rows = [row('t1', 'task'), row('s1', 'task', 't1'), row('s2', 'task', 't1'), row('t2', 'task'), row('h1', 'habit')];
+  const first = placeRows(rows, () => undefined).map(r => r.position);
+  assert.deepEqual(first, [1024, 2048, 3072, 4096, 5120]);
+  const had = new Map(rows.map((r, i) => [r.id, first[i]]));
+  // A step added between s1 and s2, and t2 moved before t1.
+  const next = [row('t2', 'task'), row('t1', 'task'), row('s1', 'task', 't1'), row('s3', 'task', 't1'), row('s2', 'task', 't1'), row('h1', 'habit')];
+  const placed = placeRows(next, r => had.get(r.id));
+  const at = Object.fromEntries(placed.map(r => [r.id, r.position]));
+  assert.equal(at.t1, 1024); assert.equal(at.s1, 2048); assert.equal(at.s2, 3072); assert.equal(at.h1, 5120);
+  assert.ok(at.t2 < at.t1 && at.s1 < at.s3 && at.s3 < at.s2);
+  for (let i = 1; i < placed.length; i++) assert.ok(placed[i - 1].position < placed[i].position, 'increasing within the table');
+  // No room left between two neighbours: the table is numbered again, still in order.
+  const tight = placeRows([row('x'), row('y'), row('w')], r => ({ x: 1, w: 2 })[r.id]).map(r => r.position);
+  assert.ok(tight[0] < tight[1] && tight[1] < tight[2]);
 });

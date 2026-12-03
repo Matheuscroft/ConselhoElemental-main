@@ -8,11 +8,11 @@ import { LOCAL_PROGRESS_MODE_KEY } from './progress-mode';
 import { RESTORE_JOURNAL_KEY } from './restore-journal';
 import type { LiveAccountSync } from './account-live-sync';
 
-/** Each save sends the whole archive, so a burst of edits becomes one save after a short quiet. */
+/** A burst of edits becomes one send after a short quiet. */
 export const SAVE_DELAY_MS = 5_000;
 /** Coming back to the app pulls what the other device did, right away. */
 const RETURN_DELAY_MS = 600;
-/** While the app is on screen, the account is checked for other devices' changes. */
+/** While the app is on screen, the account is also checked every minute (the real-time notice is only a shortcut). */
 export const PULL_INTERVAL_MS = 60_000;
 
 /** Loaded only after the exclusive pre-bootstrap handoff has accepted the document. */

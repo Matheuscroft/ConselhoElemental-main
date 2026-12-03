@@ -97,9 +97,10 @@ Cada etapa é testada e publicada sozinha.
 3. **Motor novo no app.** Envio, leitura por cursor e conflito por linha. Testes com dois aparelhos simulados: edições offline dos dois lados convergem, exclusões propagam, o mesmo ciclo no mesmo dia conta uma vez.
 4. **Virada.** Na primeira abertura da versão nova, o aparelho envia o que tem como linhas, uma vez, e passa a usar só o motor novo. Depois vem o teste em aparelhos reais: celular e notebook, os dois sem internet, editando, e depois reconectando.
 5. **Limpeza.** Migração que remove o arquivo único, suas funções e o consentimento antigo, depois que os aparelhos de Matheus e Fábio tiverem aberto a versão nova.
-6. **Depois, opcional:**
-   - aviso em tempo real (Supabase Realtime chama `sync_pull` quando outro aparelho grava);
-   - progresso dos stores no IndexedDB;
+6. **Depois, opcional** (02/12/2026: feitos o aviso e as posições espaçadas; o resto segue em aberto):
+   - aviso em tempo real: feito por *broadcast* privado (`sync:<conta>`), enviado pelo próprio `sync_push`, só com a revisão; o app então chama `sync_pull`. Não usa a escuta de tabelas do Realtime, que exigiria abrir leitura direta das tabelas;
+   - posições espaçadas: cada linha mantém sua posição quando a ordem permite, e um item novo não reenvia os seguintes;
+   - progresso dos stores no IndexedDB (adiado: o progresso medido é pequeno);
    - troca dos nomes internos dos stores (`tasks`/`habits`) pelos do modelo. Com o adaptador no meio, essa troca não mexe mais no servidor.
 
 ## Decisões de Matheus (aprovadas em 02/12/2026: "Sim, aprovo")

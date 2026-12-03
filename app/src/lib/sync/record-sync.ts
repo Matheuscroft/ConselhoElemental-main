@@ -22,6 +22,7 @@
  */
 import { canonicalJson } from '@/lib/domain/format2';
 import { mergeValues } from '@/lib/backup/account-merge';
+import { placeRows } from './positions';
 import { fromRecords, toRecords, type SavedStates, type SyncRow, type SyncTable } from './records';
 
 /** A row as the account returns it. `deletedAt` set: the record was deleted (its data is empty). */
@@ -82,6 +83,9 @@ const BATCH = 500;
 const keyOf = (row: { table: string; id: string }) => `${row.table}|${row.id}`;
 const content = (row: SyncRow | null | undefined) => row ? canonicalJson({ kind: row.kind, parentId: row.parentId, position: row.position, data: row.data }) : null;
 const same = (a: SyncRow | null | undefined, b: SyncRow | null | undefined) => content(a) === content(b);
+/** The progress as rows, each keeping the position it had (spaced positions, `positions.ts`). */
+const rowsOf = (states: SavedStates, had: (key: string) => SyncRow | null | undefined) =>
+  placeRows(toRecords(states), row => had(keyOf(row))?.position);
 const plain = (row: RemoteRow): SyncRow | null => row.deletedAt ? null
   : { table: row.table, id: row.id, kind: row.kind, parentId: row.parentId, position: row.position, data: row.data };
 
@@ -128,7 +132,7 @@ export function createRecordSync(options: RecordSyncOptions) {
     const base: SyncBase = structuredClone(agreed);
     const saved = options.readSaved();
     if (!saved) throw new RecordSyncBlocked('O progresso deste aparelho não pôde ser lido por inteiro. Nada foi enviado.');
-    const local = new Map(toRecords(saved).map(row => [keyOf(row), row]));
+    const local = new Map(rowsOf(saved, key => base.entries[key]?.row).map(row => [keyOf(row), row]));
 
     // 1–2. What came from the other devices (and the versions a conflict answered with), merged with this device.
     const { rows: pulled, next } = await pullAll(base.cursor);
@@ -152,10 +156,11 @@ export function createRecordSync(options: RecordSyncOptions) {
 
     // 3. Into this device, unless it changed while the round ran (then the round starts over, nothing kept).
     const merged = normalize(fromRecords([...target.values()]));
-    // The progress holds its lists in order; as rows again, the positions are that order (a merge
-    // that placed two new items side by side renumbers the ones after them, sent in this same round).
+    // The progress holds its lists in order; as rows again, each keeps the position it had where the
+    // order allows, and only the rows the merge moved get a new one (sent in this same round).
+    const had = new Map(target);
     target.clear();
-    for (const row of toRecords(merged)) target.set(keyOf(row), row);
+    for (const row of rowsOf(merged, key => had.get(key))) target.set(keyOf(row), row);
     if (canonicalJson(merged) !== canonicalJson(saved)) {
       const now = options.readSaved();
       if (!now || canonicalJson(now) !== canonicalJson(saved)) return { status: 'again', base: agreed };
@@ -236,7 +241,7 @@ export type RecordSync = ReturnType<typeof createRecordSync>;
 /** True when this device holds something the account has not confirmed yet (compared with the base). */
 export function hasUnsentChanges(base: SyncBase | null, states: SavedStates): boolean {
   if (!base) return true;
-  const rows = new Map(toRecords(states).map(row => [keyOf(row), row]));
+  const rows = new Map(rowsOf(states, key => base.entries[key]?.row).map(row => [keyOf(row), row]));
   for (const [key, row] of rows) if (!same(base.entries[key]?.row, row)) return true;
   return Object.entries(base.entries).some(([key, entry]) => entry.row && !rows.has(key));
 }

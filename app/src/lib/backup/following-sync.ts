@@ -20,6 +20,7 @@ export function createFollowingSync() {
     getSnapshot: () => target ? target.getSnapshot() : FOLLOWING,
     subscribe: (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; },
     flush: () => target ? target.flush() : Promise.resolve(),
+    pull: () => { target?.pull(); },
     invalidate: () => { target?.invalidate(); },
     forgetAccess: () => target ? target.forgetAccess() : false,
     deleteAccount: () => target ? target.deleteAccount() : elsewhere(),

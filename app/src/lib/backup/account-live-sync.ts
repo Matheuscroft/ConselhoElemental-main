@@ -19,6 +19,8 @@ export interface LiveAccountSession {
   bindingRaw: string;
   startRefresh?: (onFailure: () => void) => () => void;
   watchIdentity?: (invalidate: () => void) => () => void;
+  /** Calls `changed` when another device wrote to the account (Realtime notice, ADR-005 stage 6). */
+  watchChanges?: (changed: () => void) => () => void;
   activateResume?: () => void;
   forgetResume?: () => void;
 }
@@ -80,7 +82,7 @@ export function createLiveAccountSync(options: Options) {
   let active = true, generation = 0;
   // The link to the account is fixed for this sync: the record engine never rewrites it.
   const bindingRaw = session?.bindingRaw ?? options.identity!.bindingRaw;
-  let job: Promise<void> | null = null, failures = 0, cancelRetry: (() => void) | undefined;
+  let job: Promise<void> | null = null, pullAgain = false, failures = 0, cancelRetry: (() => void) | undefined;
   const later = options.schedule ?? ((task: () => void, ms: number) => { const id = setTimeout(task, ms); return () => clearTimeout(id); });
   let view: Readonly<AccountSyncView> = Object.freeze({ status: 'idle', message: 'Suas alterações são salvas na conta automaticamente.', email: session?.email ?? options.identity?.email });
   const listeners = new Set<() => void>();
@@ -226,12 +228,17 @@ export function createLiveAccountSync(options: Options) {
   function flush(): Promise<void> {
     if (!active || deleting || view.status === 'blocked') return Promise.resolve();
     if (job) return job;
-    job = execute().finally(() => { job = null; }); return job;
+    job = execute().finally(() => { job = null; if (pullAgain) { pullAgain = false; void flush(); } }); return job;
+  }
+  /** Another device wrote: read it now, or right after the sync in flight (which may have read before that write). */
+  function pull(): void {
+    if (job) pullAgain = true; else void flush();
   }
   return {
     getSnapshot: () => view,
     subscribe: (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; },
     flush,
+    pull,
     invalidate() { if (!active) return; forgetAccess(); },
     forgetAccess,
     deleteAccount,
