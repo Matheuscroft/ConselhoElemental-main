@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 03/12/2026 · `2c9f4e6` · o progresso passa a ficar no IndexedDB (sem o limite de ~5 MB do localStorage); na primeira abertura ele muda de lugar sozinho, conferido antes de sair do localStorage.
 - 02/12/2026 · `9caf09b` · sincronização por registro, etapa 6: um item novo ou movido envia só ele (posições espaçadas) e o outro aparelho recebe a mudança na hora, por um aviso privado da conta (`sync_change_ping`, aplicada); a checagem a cada minuto continua como reserva.
 - 02/12/2026 · `85c5148` · sincronização por registro, etapa 5 (a limpeza): sai o arquivo único do app e do servidor (`remove_single_archive`, aplicada), com suas funções e o consentimento `allProfilesConfirmed`; a junção sai na ordem do app, sem reenvio de reordenação ao outro aparelho.
 - 02/12/2026 · `c7d9873` · sincronização por registro, etapa 4 (a virada): o app salva e lê a conta registro por registro; na primeira abertura, o aparelho junta o que estava no arquivo único e envia tudo como linhas. O arquivo único deixa de ser gravado.
