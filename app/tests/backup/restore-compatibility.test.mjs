@@ -102,7 +102,7 @@ test('a real app-created task with direct and nested legacy items restores witho
  assert.deepEqual(f.auditCriticalProgress(snapshot).issues,[]);
  const archive=await f.createProgressBackup(snapshot);const checked=await f.prepareWorkspacePreview(archive,{getItem:()=>null},origin);
  assert.deepEqual(checked.audit.issues,[]);assert.equal(JSON.stringify(snapshot),original);assert.equal(JSON.parse(before).stores.core.state.user.xp_air,snapshot.stores.core.state.user.xp_air);
- assert.equal(snapshot.stores.core.state.tasks[0].childItems[0].parentId,null);
+ assert.equal(snapshot.stores.core.state.tasks[0].childItems[0].parentId,task.id); // D.3 part 2: a step names its parent
  const memory=new Map(),storage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)};
  const journal=await prepareRestoreJournal({core:null,fitness:null},archive,origin);
  await executePreparedRestore(storage,journal,origin);
@@ -113,7 +113,7 @@ test('a real app-created task with direct and nested legacy items restores witho
 
  const bad=structuredClone(snapshot);bad.stores.core.state.actions.find(a=>a.id===child.id).parentId='another-parent';
  assert.ok(f.auditCriticalProgress(bad).issues.some(i=>i.message.includes('projeções')));
- const badOwner=structuredClone(snapshot);badOwner.stores.core.state.tasks[0].childItems[0].taskId='wrong-root';
+ const badOwner=structuredClone(snapshot);badOwner.stores.core.state.tasks[0].childItems[0].parentId='wrong-root';
  assert.ok(f.auditCriticalProgress(badOwner).issues.some(i=>i.message.includes('projeções')));
 });
 

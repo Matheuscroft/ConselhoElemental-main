@@ -7,8 +7,10 @@
  *   missions are `goals`; what a goal contains is a `goal_items` link; everything executed is
  *   one `events` row; the Treinos have their own tables.
  * - A row's `data` is the record as the app saves it, without what became rows of its own (the
- *   steps of an encargo, the missions of an obra, the items of a goal). `$lists` names the lists
- *   that were taken out, so an empty list and an absent one come back as they were.
+ *   missions of an obra, the items of a goal). `$lists` names the lists that were taken out, so an
+ *   empty list and an absent one come back as they were. Encargos and ciclos come flat (D.3
+ *   part 2), each step naming its parent; their rows still say `$lists: [childItems|childHabits]`,
+ *   which a device on the version before reads to put the steps back inside.
  * - Both ways are pure, and the way back reproduces the same format 2 content (`recordsFaithfully`):
  *   a progress that does not come back exactly is not turned into rows.
  */
@@ -84,17 +86,21 @@ export function toRecords(states: SavedStates): SyncRow[] {
     rows.push({ table, id, kind, parentId, position, data });
   };
 
-  // Encargos and ciclos, with their steps at any depth.
-  const tree = (list: unknown, kind: 'task' | 'habit', parentId: string | null, where: string) => {
+  // Encargos and ciclos, flat: a step is an item whose `parentId` is an item before it.
+  const tree = (list: unknown, kind: 'task' | 'habit', where: string) => {
     const children = kind === 'task' ? 'childItems' : 'childHabits';
-    items(list, where).forEach((item, index) => {
+    const seen = new Set<string>(), count = new Map<string | null, number>();
+    items(list, where).forEach(item => {
       const id = idOf(item, where); own(item, where);
-      add('actions', id, kind, parentId, index, strip(item, [children]));
-      if (Object.hasOwn(item, children)) tree(item[children], kind, id, `${where} › ${id}`);
+      const parentId = typeof item.parentId === 'string' && seen.has(item.parentId) ? item.parentId : null;
+      const position = count.get(parentId) ?? 0;
+      count.set(parentId, position + 1);
+      add('actions', id, kind, parentId, position, { ...strip(item, [children]), [LISTS]: [children] });
+      seen.add(id);
     });
   };
-  tree(core.tasks, 'task', null, 'tasks');
-  tree(core.habits, 'habit', null, 'habits');
+  tree(core.tasks, 'task', 'tasks');
+  tree(core.habits, 'habit', 'habits');
 
   // Journeys, obras and missions; what each holds becomes a link (or a whole copy whose original is gone).
   const links = (goalId: string, goal: Data, lists: readonly string[]) => {
@@ -170,13 +176,17 @@ export function fromRecords(rows: readonly SyncRow[]): SavedStates {
     .sort(order);
   const datas = (table: SyncTable, kind?: string | null) => of(table, kind).map(row => row.data);
 
-  const tree = (kind: 'task' | 'habit', parentId: string | null): Data[] => {
-    const children = kind === 'task' ? 'childItems' : 'childHabits';
-    return of('actions', kind, parentId).map(row => {
-      const out = unmark(row.data);
-      if (listsOf(row.data).includes(children)) out[children] = tree(kind, row.id);
-      return out;
+  /** Flat: each encargo or ciclo, then its steps, each naming its parent (the row's parent). */
+  const tree = (kind: 'task' | 'habit'): Data[] => {
+    const out: Data[] = [];
+    const walk = (parentId: string | null) => of('actions', kind, parentId).forEach(row => {
+      const item = unmark(row.data);
+      if (row.parentId !== null) item.parentId = row.parentId;
+      out.push(item);
+      walk(row.id);
     });
+    walk(null);
+    return out;
   };
   const withLinks = (row: SyncRow, extra: (out: Data, lists: string[]) => void): Data => {
     const lists = listsOf(row.data), out = unmark(row.data);
@@ -194,8 +204,8 @@ export function fromRecords(rows: readonly SyncRow[]): SavedStates {
   const core: Data = {
     events: of('events').map(row => ({ id: row.id, kind: row.kind, subjectId: row.parentId, data: row.data })),
     customAreas: datas('custom_areas', 'area'),
-    tasks: tree('task', null),
-    habits: tree('habit', null),
+    tasks: tree('task'),
+    habits: tree('habit'),
     cycleSequences: datas('sequences', 'rotation'),
     sequenceMemberships: datas('sequence_items'),
     commitments: datas('sequences', 'commitment'),

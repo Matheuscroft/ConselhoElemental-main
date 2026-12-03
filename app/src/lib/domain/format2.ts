@@ -9,6 +9,9 @@
  *   counter entries, the completion record of an encargo or step, execution logs of
  *   native workouts, journey/obra bonuses, the Clareza do Ar and each closed day (what was
  *   due on it; the Harmonia and the milestones are read from these).
+ * - **Steps beside their encargo or ciclo** (D.3 part 2, 03/12/2026): `tasks` and `habits` are flat
+ *   lists, each step right after its parent and naming it in `parentId`, as the account's rows;
+ *   a copy saved before, with the steps nested in `childItems`/`childHabits`, still opens.
  * - **Nothing derived**: no streaks or points (item 13), no `actions` (rebuilt from encargos and ciclos), no copies of
  *   encargos and ciclos inside journeys and obras (only their ids, in order; a copy whose
  *   original is gone stays whole), no XP balances (the sum of the events), and no stale
@@ -77,6 +80,47 @@ const pick = (item: Data, keys: readonly string[]): Data => {
   return out;
 };
 
+// ---------- steps ----------
+
+type StepList = 'childItems' | 'childHabits';
+/**
+ * Encargos or ciclos with their steps, flat: each item, then its steps, without the step list; a
+ * step names its parent in `parentId`. A list already flat comes back the same. `steps` holds
+ * the ids of the steps (an item whose `parentId` is an item before it).
+ */
+function flatSteps(items: unknown, key: StepList): { flat: unknown; steps: Set<string> } {
+  const steps = new Set<string>();
+  if (!Array.isArray(items)) return { flat: items, steps };
+  const flat: unknown[] = [], seen = new Set<string>();
+  const walk = (list: unknown[], parentId: string | null) => list.forEach(item => {
+    if (!record(item)) { flat.push(item); return; }
+    const out = without(item, [key]);
+    if (parentId !== null) out.parentId = parentId;
+    const id = text(item.id), parent = text(out.parentId);
+    if (id && parent && seen.has(parent)) steps.add(id);
+    if (id) seen.add(id);
+    flat.push(out);
+    if (Array.isArray(item[key])) walk(item[key] as unknown[], id);
+  });
+  walk(items, null);
+  return { flat, steps };
+}
+
+/** The other way: each step back inside its parent; every item gets its step list. */
+function nestSteps(flat: unknown, key: StepList, steps: ReadonlySet<string>): unknown {
+  if (!Array.isArray(flat)) return flat;
+  const byId = new Map<string, Data>(), roots: unknown[] = [];
+  for (const item of flat) {
+    if (!record(item)) { roots.push(item); continue; }
+    const out: Data = { ...item, [key]: [] };
+    const id = text(item.id), parent = text(item.parentId);
+    if (id && steps.has(id) && parent && byId.has(parent)) (byId.get(parent)![key] as unknown[]).push(out);
+    else roots.push(out);
+    if (id) byId.set(id, out);
+  }
+  return roots;
+}
+
 // ---------- encode ----------
 
 function encodeProfile(profile: Data): Data {
@@ -87,29 +131,34 @@ function encodeProfile(profile: Data): Data {
 
   for (const log of list(profile.executionLogs)) add('execution', log.id, log.subjectId, log);
 
-  const habits = (items: unknown, root: boolean): unknown => Array.isArray(items) ? items.map(item => {
-    if (!record(item)) return item;
-    for (const completion of list(item.completions)) add('cycle_completion', completion.id, item.id, completion);
-    for (const entry of list(item.dailyEntries)) add('daily_entry', entry.id, item.id, entry);
-    if (root) clarity(item);
-    // The lists stay, empty: what they held is in `events` (an absent list stays absent).
-    const out = without(item, [...HABIT_DERIVED, ...(root ? ['clarityBonus'] : [])]);
-    for (const key of ['completions', 'dailyEntries']) if (Array.isArray(item[key])) out[key] = [];
-    if (Object.hasOwn(item, 'childHabits')) out.childHabits = habits(item.childHabits, false);
-    return out;
-  }) : items;
+  const habits = (items: unknown): unknown => {
+    const { flat, steps } = flatSteps(items, 'childHabits');
+    return Array.isArray(flat) ? flat.map(item => {
+      if (!record(item)) return item;
+      const root = !steps.has(text(item.id) ?? '');
+      for (const completion of list(item.completions)) add('cycle_completion', completion.id, item.id, completion);
+      for (const entry of list(item.dailyEntries)) add('daily_entry', entry.id, item.id, entry);
+      if (root) clarity(item);
+      // The lists stay, empty: what they held is in `events` (an absent list stays absent).
+      const out = without(item, [...HABIT_DERIVED, ...(root ? ['clarityBonus'] : [])]);
+      for (const key of ['completions', 'dailyEntries']) if (Array.isArray(item[key])) out[key] = [];
+      return out;
+    }) : flat;
+  };
 
-  const tasks = (items: unknown, root: boolean): unknown => Array.isArray(items) ? items.map(item => {
-    if (!record(item)) return item;
-    const completed = item.isCompleted === true;
-    if (completed) { const done = pick(item, TASK_COMPLETION_FIELDS); if (Object.keys(done).length) add('task_completion', item.id, item.id, done); }
-    if (root) clarity(item);
-    const out = without(item, [...(completed ? TASK_COMPLETION_FIELDS : []), ...(root ? ['clarityBonus'] : [])]);
-    if (Object.hasOwn(item, 'childItems')) out.childItems = tasks(item.childItems, false);
-    return out;
-  }) : items;
+  const tasks = (items: unknown): unknown => {
+    const { flat, steps } = flatSteps(items, 'childItems');
+    return Array.isArray(flat) ? flat.map(item => {
+      if (!record(item)) return item;
+      const root = !steps.has(text(item.id) ?? '');
+      const completed = item.isCompleted === true;
+      if (completed) { const done = pick(item, TASK_COMPLETION_FIELDS); if (Object.keys(done).length) add('task_completion', item.id, item.id, done); }
+      if (root) clarity(item);
+      return without(item, [...(completed ? TASK_COMPLETION_FIELDS : []), ...(root ? ['clarityBonus'] : [])]);
+    }) : flat;
+  };
 
-  const encodedHabits = habits(profile.habits, true), encodedTasks = tasks(profile.tasks, true);
+  const encodedHabits = habits(profile.habits), encodedTasks = tasks(profile.tasks);
   const ids = (items: unknown) => new Set(list(items).map(item => text(item.id)).filter((id): id is string => !!id));
   const taskIds = ids(profile.tasks), habitIds = ids(profile.habits), questIds = ids(profile.quests);
   /** A copy becomes its id when the original exists; otherwise it stays whole (what the screens showed). */
@@ -163,28 +212,33 @@ function decodeProfile(profile: Data): Data {
   const of = (kind: StoredEventKind, subjectId: unknown) => groups.get(`${kind}|${text(subjectId) ?? ''}`) ?? [];
   const merged = (kind: StoredEventKind, subjectId: unknown) => Object.assign({}, ...of(kind, subjectId)) as Data;
 
-  const habits = (items: unknown, root: boolean): unknown => Array.isArray(items) ? items.map(item => {
-    if (!record(item)) return item;
-    const out: Data = { ...item };
-    const completions = of('cycle_completion', item.id), entries = of('daily_entry', item.id);
-    if (Object.hasOwn(item, 'completions') || completions.length) out.completions = completions;
-    if (Object.hasOwn(item, 'dailyEntries') || entries.length) out.dailyEntries = entries;
-    if (root) Object.assign(out, merged('clarity', item.id));
-    if (Object.hasOwn(item, 'childHabits')) out.childHabits = habits(item.childHabits, false);
-    return out;
-  }) : items;
-  const tasks = (items: unknown, root: boolean): unknown => Array.isArray(items) ? items.map(item => {
-    if (!record(item)) return item;
-    const out: Data = { ...item, ...(item.isCompleted === true ? merged('task_completion', item.id) : {}) };
-    if (root) Object.assign(out, merged('clarity', item.id));
-    if (Object.hasOwn(item, 'childItems')) out.childItems = tasks(item.childItems, false);
-    return out;
-  }) : items;
+  // Flat since D.3 part 2; a copy saved before has the steps nested and is read the same way.
+  const habits = (items: unknown): unknown => {
+    const { flat, steps } = flatSteps(items, 'childHabits');
+    return nestSteps(Array.isArray(flat) ? flat.map(item => {
+      if (!record(item)) return item;
+      const out: Data = { ...item };
+      const completions = of('cycle_completion', item.id), entries = of('daily_entry', item.id);
+      if (Object.hasOwn(item, 'completions') || completions.length) out.completions = completions;
+      if (Object.hasOwn(item, 'dailyEntries') || entries.length) out.dailyEntries = entries;
+      if (!steps.has(text(item.id) ?? '')) Object.assign(out, merged('clarity', item.id));
+      return out;
+    }) : flat, 'childHabits', steps);
+  };
+  const tasks = (items: unknown): unknown => {
+    const { flat, steps } = flatSteps(items, 'childItems');
+    return nestSteps(Array.isArray(flat) ? flat.map(item => {
+      if (!record(item)) return item;
+      const out: Data = { ...item, ...(item.isCompleted === true ? merged('task_completion', item.id) : {}) };
+      if (!steps.has(text(item.id) ?? '')) Object.assign(out, merged('clarity', item.id));
+      return out;
+    }) : flat, 'childItems', steps);
+  };
 
-  const rawHabits = habits(profile.habits, true);
+  const rawHabits = habits(profile.habits);
   // Each ciclo's streak comes from its completions, before any copy of it is made (item 13).
   const decodedHabits = Array.isArray(rawHabits) ? withHabitStreaks(rawHabits as Habit[], list(profile.sequenceMemberships) as unknown as SequenceMembership[]) : rawHabits;
-  const decodedTasks = tasks(profile.tasks, true);
+  const decodedTasks = tasks(profile.tasks);
   const byId = (items: unknown) => new Map(list(items).filter(item => typeof item.id === 'string').map(item => [item.id as string, item]));
   const taskById = byId(decodedTasks), habitById = byId(decodedHabits);
   const copies = (items: unknown, originals: ReadonlyMap<string, Data>) => Array.isArray(items)

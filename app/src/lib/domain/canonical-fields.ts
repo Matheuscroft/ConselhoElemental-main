@@ -18,9 +18,15 @@ export const FIELD_SYNONYMS: ReadonlyArray<readonly [old: string, kept: string]>
   ['areaPrimaryId', 'areaId'],
   ['subareaPrimaryId', 'subareaId'],
 ];
-const CHILD_LISTS = ['childItems', 'childHabits'] as const;
+/** Where an encargo's steps sit, and a ciclo's. */
+export type StepList = 'childItems' | 'childHabits';
 
-function canonicalItem<T>(item: T): T {
+/**
+ * Part 2: a step names its parent in `parentId` (a first-level step of an encargo used to keep
+ * `null` and point back by `taskId`), and every item carries its step list, empty when it has
+ * none. A root keeps its own `parentId` (the journey or mission it was created in).
+ */
+function canonicalItem<T>(item: T, steps: StepList, parentId: string | undefined): T {
   if (!record(item)) return item;
   let out: Data | null = null;
   const edit = () => (out ??= { ...item });
@@ -31,18 +37,22 @@ function canonicalItem<T>(item: T): T {
     if (keptValue === undefined || keptValue === null || keptValue === '') target[kept] = item[old];
     delete target[old];
   }
-  for (const list of CHILD_LISTS) {
-    const children = item[list];
-    if (!Array.isArray(children)) continue;
-    const next = canonicalList(children);
-    if (next !== children) edit()[list] = next;
+  if (parentId !== undefined && item.parentId !== parentId) edit().parentId = parentId;
+  const children = item[steps];
+  if (children === undefined) edit()[steps] = [];
+  else if (Array.isArray(children)) {
+    const next = canonicalList(children, steps, typeof item.id === 'string' ? item.id : undefined);
+    if (next !== children) edit()[steps] = next;
   }
   return (out ?? item) as T;
 }
 
-/** A list of encargos or ciclos (with their steps) in single names; the same array when nothing changed. */
-export function canonicalList<T>(items: readonly T[]): T[] {
+/**
+ * A list of encargos (`childItems`) or ciclos (`childHabits`), with their steps, in single names;
+ * the same array when nothing changed. `parentId` is given for a list of steps.
+ */
+export function canonicalList<T>(items: readonly T[], steps: StepList, parentId?: string): T[] {
   let changed = false;
-  const next = items.map(item => { const done = canonicalItem(item); if (done !== item) changed = true; return done; });
+  const next = items.map(item => { const done = canonicalItem(item, steps, parentId); if (done !== item) changed = true; return done; });
   return changed ? next : items as T[];
 }

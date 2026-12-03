@@ -100,8 +100,9 @@ test('every Treinos situation is a row: history, check-in per ciclo, the active 
 
 test('an empty list and an absent one come back as they were, and so does an empty subarea group', () => {
   const core = { events: [], customAreas: [], cycleSequences: [], sequenceMemberships: [], commitments: [], drafts: [], user: {}, onboarding: {},
-    tasks: [{ id: 't1', title: 'Com lista vazia', childItems: [] }, { id: 't2', title: 'Sem lista' }],
-    habits: [{ id: 'h1', name: 'Ciclo', childHabits: [], completions: [], dailyEntries: [] }],
+    // Encargos and ciclos come flat (D.3 part 2): their step lists are not in format 2.
+    tasks: [{ id: 't1', title: 'Encargo' }, { id: 't2', title: 'Outro' }],
+    habits: [{ id: 'h1', title: 'Ciclo', completions: [], dailyEntries: [] }],
     quests: [{ id: 'q1', title: 'Jornada', tasks: [] }, { id: 'q2', title: 'Outra' }],
     projects: [{ id: 'p1', title: 'Obra', missions: [], quests: [] }],
     customSubareas: { 'area-sem-nada': [] } };
@@ -135,4 +136,16 @@ test('a record without an id, a repeated id or a reserved field is not turned in
   for (const tasks of [[{ title: 'sem id' }], [{ id: 'x' }, { id: 'x' }], [{ id: 'x', childItems: [{ id: 'x' }] }], [{ id: 'x', $lists: [] }]]) {
     assert.equal(recordsFaithfully({ core: { ...base, tasks }, fitness: emptyFitness }), null, JSON.stringify(tasks));
   }
+});
+
+test('D.3 part 2: steps go up as rows of their parent and come back flat; rows still say where the steps were, for a device on the version before', () => {
+  const core = { events: [], customAreas: [], cycleSequences: [], sequenceMemberships: [], commitments: [], drafts: [], user: {}, onboarding: {}, customSubareas: {}, habits: [], projects: [],
+    tasks: [{ id: 't', title: 'Encargo', parentId: 'q' }, { id: 's', title: 'Passo', parentId: 't' }, { id: 'n', title: 'Neto', parentId: 's' }, { id: 'u', title: 'Outro', parentId: null }],
+    quests: [{ id: 'q', title: 'Jornada', tasks: ['t'] }] };
+  const rows = toRecords({ core, fitness: emptyFitness }).filter(row => row.table === 'actions');
+  assert.deepEqual(rows.map(row => [row.id, row.parentId, row.position, row.data.$lists]), [['t', null, 0, ['childItems']], ['s', 't', 0, ['childItems']], ['n', 's', 0, ['childItems']], ['u', null, 1, ['childItems']]]);
+  assert.ok(same(roundTrip({ core, fitness: emptyFitness }), { core, fitness: emptyFitness }));
+  // A row written by the version before kept a first-level step's own parentId empty: the row's parent fills it.
+  const old = toRecords({ core, fitness: emptyFitness }).map(row => row.id === 's' ? { ...row, data: { ...row.data, parentId: null } } : row);
+  assert.deepEqual(fromRecords(old).core.tasks.map(item => [item.id, item.parentId]), [['t', 'q'], ['s', 't'], ['n', 's'], ['u', null]]);
 });

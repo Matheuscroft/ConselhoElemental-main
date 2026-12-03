@@ -10,24 +10,28 @@ const mod = { exports: {} };
 new Function('module', 'exports', out.outputFiles[0].text)(mod, mod.exports);
 const { canonicalList, FIELD_SYNONYMS } = mod.exports;
 const CORE = 'conselho-elemental-storage';
+const f2 = await build({ stdin: { contents: `export { encodeCore, decodeCore } from './src/lib/domain/format2';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
+const f2mod = { exports: {} };
+new Function('module', 'exports', f2.outputFiles[0].text)(f2mod, f2mod.exports);
+const { encodeCore, decodeCore } = f2mod.exports;
 
 test('the conversion is pure: no stores, storage or network', () => {
   assert.deepEqual(Object.keys(out.metafile.inputs).filter(path => /stores|services|supabase|backup|sync/.test(path)), []);
 });
 
 test('the old name goes into the kept one only when that is empty; the old one is dropped; steps at any depth too; untouched lists stay the same array', () => {
-  const steps = [{ id: 's', name: 'Passo antigo', childHabits: [{ id: 'n', name: 'Neto', title: '' }] }];
-  const habits = [{ id: 'h', name: 'Ler', title: 'Ler', childHabits: steps }, { id: 'o', name: 'Só o antigo' }];
-  const done = canonicalList(habits);
+  const steps = [{ id: 's', name: 'Passo antigo', parentId: 'h', childHabits: [{ id: 'n', name: 'Neto', title: '', parentId: 's', childHabits: [] }] }];
+  const habits = [{ id: 'h', name: 'Ler', title: 'Ler', parentId: null, childHabits: steps }, { id: 'o', name: 'Só o antigo', parentId: null, childHabits: [] }];
+  const done = canonicalList(habits, 'childHabits');
   assert.deepEqual(done, [
-    { id: 'h', title: 'Ler', childHabits: [{ id: 's', title: 'Passo antigo', childHabits: [{ id: 'n', title: 'Neto' }] }] },
-    { id: 'o', title: 'Só o antigo' },
+    { id: 'h', title: 'Ler', parentId: null, childHabits: [{ id: 's', title: 'Passo antigo', parentId: 'h', childHabits: [{ id: 'n', title: 'Neto', parentId: 's', childHabits: [] }] }] },
+    { id: 'o', title: 'Só o antigo', parentId: null, childHabits: [] },
   ]);
   assert.equal(habits[0].name, 'Ler', 'the input is not changed');
-  const clean = [{ id: 'x', title: 'Novo', childItems: [{ id: 'y', title: 'Passo' }] }];
-  assert.equal(canonicalList(clean), clean);
+  const clean = [{ id: 'x', title: 'Novo', parentId: null, childItems: [{ id: 'y', title: 'Passo', parentId: 'x', childItems: [] }] }];
+  assert.equal(canonicalList(clean, 'childItems'), clean);
   // When both are set and differ, the kept field wins (none did on the account, measured 03/12/2026).
-  assert.equal(canonicalList([{ id: 'd', name: 'antigo', title: 'atual' }])[0].title, 'atual');
+  assert.equal(canonicalList([{ id: 'd', name: 'antigo', title: 'atual' }], 'childItems')[0].title, 'atual');
   assert.deepEqual(FIELD_SYNONYMS.map(([old]) => old), ['name', 'areaPrimaryId', 'subareaPrimaryId']);
 });
 
@@ -47,6 +51,37 @@ test('progress saved with the old field opens in single names, saves them back, 
   assert.deepEqual(walk(t().habits).map(item => [item.title, 'name' in item]), [['Ler', false], ['Escolher livro', false]]);
   assert.equal(JSON.stringify(t().user), user, 'XP and score are identical');
   assert.doesNotMatch(after.memory.get(CORE), /"name":"(Ler|Escolher livro)"/, 'saved back without the old field');
+});
+
+test('part 2: a step names its parent (a first-level step of an encargo kept null) and every item has its step list; a root keeps its journey', () => {
+  const tasks = [{ id: 't', title: 'Encargo', parentId: 'quest-1', childItems: [{ id: 's', title: 'Passo', parentId: null, taskId: 't' }] }, { id: 'u', title: 'Sem passos', parentId: null }];
+  assert.deepEqual(canonicalList(tasks, 'childItems'), [
+    { id: 't', title: 'Encargo', parentId: 'quest-1', childItems: [{ id: 's', title: 'Passo', parentId: 't', taskId: 't', childItems: [] }] },
+    { id: 'u', title: 'Sem passos', parentId: null, childItems: [] },
+  ]);
+});
+
+test('part 2: format 2 keeps the steps flat, each after its parent, and opens a copy saved nested the same; XP identical', () => {
+  const app = fixture(), s = () => app.core.getState();
+  const task = s().addTask({ title: 'Encargo' });
+  s().addTaskItem(task.id, { title: 'Passo' });
+  const step = s().tasks[0].childItems[0];
+  s().addTaskItem(task.id, { title: 'Neto', baseValue: 3 }, step.id);
+  const grandchild = s().tasks[0].childItems[0].childItems[0];
+  s().completeTaskItem(task.id, grandchild.id);
+  const habit = s().addHabit({ title: 'Ler', elementId: 'ar', plannedPoints: 4 });
+  s().addHabitChild(habit.id, { title: 'Escolher', elementId: 'ar', plannedPoints: 2 });
+  const memory = JSON.parse(JSON.stringify(s()));
+  const encoded = encodeCore(memory);
+  assert.deepEqual(encoded.tasks.map(item => [item.title, item.parentId, 'childItems' in item]), [['Encargo', null, false], ['Passo', task.id, false], ['Neto', step.id, false]]);
+  assert.deepEqual(encoded.habits.map(item => [item.title, 'childHabits' in item]), [['Ler', false], ['Escolher', false]]);
+  const back = decodeCore(encoded);
+  assert.deepEqual(back.tasks, memory.tasks, 'the steps come back inside, as the app holds them');
+  assert.ok(memory.user.xp_earth > 0, 'the completed step paid XP');
+  assert.deepEqual(back.user, memory.user, 'XP and score are identical');
+  // A copy saved before part 2 (steps nested) opens the same.
+  const nested = { ...encoded, tasks: memory.tasks.map(({ childItems, ...rest }) => ({ ...rest, childItems: childItems.map(({ parentId, ...child }) => ({ ...child, parentId: null })) })) };
+  assert.deepEqual(decodeCore(nested).tasks.map(item => item.childItems.map(child => [child.title, child.parentId])), [[['Passo', task.id]]]);
 });
 
 test('no code reads or writes the old field of a ciclo any more', () => {
