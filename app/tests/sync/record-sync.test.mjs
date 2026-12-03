@@ -33,7 +33,7 @@ const clientFor = (userId, hooks = {}) => ({
   })(),
 });
 const empty = () => ({
-  core: { events: [], customAreas: [], tasks: [], habits: [], cycleSequences: [], sequenceMemberships: [], commitments: [], projects: [], quests: [], drafts: [], user: { name: 'Mago' }, onboarding: { done: true }, customSubareas: {} },
+  core: { events: [], customAreas: [], actions: [], cycleSequences: [], sequenceMemberships: [], commitments: [], projects: [], quests: [], drafts: [], user: { name: 'Mago' }, onboarding: { done: true }, customSubareas: {} },
   fitness: { customExercises: [], templates: [], activeNativeSession: null, nativeHistory: [], nativeCheckins: {}, bodyMeasurements: [], ratings: [] },
 });
 async function newAccount() {
@@ -60,8 +60,9 @@ test('the engine depends only on the record adapter, the merge rules and the for
 test('the first device sends everything; the second receives it whole, steps and links included', async () => {
   const userId = await newAccount(), phone = device(userId), notebook = device(userId);
   phone.edit(core => {
-    core.tasks.push({ id: 't1', title: 'Limpar a casa', childItems: [{ id: 's1', title: 'Banheiro', childItems: [{ id: 's2', title: 'Pia' }] }] });
-    core.habits.push({ id: 'h1', name: 'Ler', completions: [], dailyEntries: [] });
+    // Format 2 (D.3 parts 2 and 3): one actions list, each step after its parent.
+    core.actions.push({ kind: 'task', id: 't1', title: 'Limpar a casa', parentId: null }, { kind: 'task', id: 's1', title: 'Banheiro', parentId: 't1' }, { kind: 'task', id: 's2', title: 'Pia', parentId: 's1' });
+    core.actions.push({ kind: 'habit', id: 'h1', title: 'Ler', completions: [], dailyEntries: [] });
     core.quests.push({ id: 'q1', title: 'Correio', tasks: ['t1'] });
     core.events.push(completion('c1', 'h1', '2026-12-02'));
   });
@@ -69,6 +70,7 @@ test('the first device sends everything; the second receives it whole, steps and
   assert.ok(sent.pushed >= 6);
   await notebook.sync();
   assert.ok(same(phone, notebook), 'the notebook holds exactly what the phone has');
+  assert.deepEqual(notebook.state.core.actions.map(item => [item.id, item.parentId ?? null]), [['t1', null], ['s1', 't1'], ['s2', 's1'], ['h1', null]], 'steps included');
   assert.deepEqual(await phone.sync(), { rounds: 1, pulled: 0, pushed: 0, merged: 0, dropped: 0 }, 'nothing left to send or receive');
 });
 
@@ -84,14 +86,14 @@ test('offline on both devices, different records: both edits end up on both', as
 
 test('the same record edited on both: each field keeps the side that changed it', async () => {
   const userId = await newAccount(), phone = device(userId), notebook = device(userId);
-  phone.edit(core => core.tasks.push({ id: 't1', title: 'Pagar conta', description: '', elementId: 'fogo' }));
+  phone.edit(core => core.actions.push({ kind: 'task', id: 't1', title: 'Pagar conta', description: '', elementId: 'fogo' }));
   await phone.sync(); await notebook.sync();
-  phone.edit(core => { core.tasks[0].title = 'Pagar a conta de luz'; });
-  notebook.edit(core => { core.tasks[0].description = 'vence dia 10'; });
+  phone.edit(core => { core.actions[0].title = 'Pagar a conta de luz'; });
+  notebook.edit(core => { core.actions[0].description = 'vence dia 10'; });
   await phone.sync(); await notebook.sync(); await phone.sync();
   assert.ok(same(phone, notebook));
-  assert.equal(phone.state.core.tasks[0].title, 'Pagar a conta de luz');
-  assert.equal(phone.state.core.tasks[0].description, 'vence dia 10');
+  assert.equal(phone.state.core.actions[0].title, 'Pagar a conta de luz');
+  assert.equal(phone.state.core.actions[0].description, 'vence dia 10');
 });
 
 test('a deletion reaches the other device; deleted on one side and edited on the other, the edit stays', async () => {
@@ -107,7 +109,7 @@ test('a deletion reaches the other device; deleted on one side and edited on the
 
 test('one ciclo, one day, one completion: completed on both devices offline, it counts once on both', async () => {
   const userId = await newAccount(), phone = device(userId), notebook = device(userId);
-  phone.edit(core => core.habits.push({ id: 'h1', name: 'Meditar', completions: [], dailyEntries: [] }));
+  phone.edit(core => core.actions.push({ kind: 'habit', id: 'h1', title: 'Meditar', completions: [], dailyEntries: [] }));
   await phone.sync(); await notebook.sync();
   phone.edit(core => core.events.push(completion('c-phone', 'h1', '2026-12-02')));
   notebook.edit(core => core.events.push(completion('c-note', 'h1', '2026-12-02'), completion('c-note-2', 'h1', '2026-12-03')));

@@ -99,8 +99,12 @@ export function toRecords(states: SavedStates): SyncRow[] {
       seen.add(id);
     });
   };
-  tree(core.tasks, 'task', 'tasks');
-  tree(core.habits, 'habit', 'habits');
+  // One `actions` list, each entry saying what it is (D.3 part 3); the row's kind, not in its data.
+  const actions = items(core.actions, 'actions');
+  for (const item of actions) if (item.kind !== 'task' && item.kind !== 'habit') fail(`actions: ${String(item.id)} sem kind conhecido`);
+  const ofKind = (kind: string) => actions.filter(item => item.kind === kind).map(item => { const rest = { ...item }; delete rest.kind; return rest; });
+  tree(ofKind('task'), 'task', 'actions');
+  tree(ofKind('habit'), 'habit', 'actions');
 
   // Journeys, obras and missions; what each holds becomes a link (or a whole copy whose original is gone).
   const links = (goalId: string, goal: Data, lists: readonly string[]) => {
@@ -204,8 +208,7 @@ export function fromRecords(rows: readonly SyncRow[]): SavedStates {
   const core: Data = {
     events: of('events').map(row => ({ id: row.id, kind: row.kind, subjectId: row.parentId, data: row.data })),
     customAreas: datas('custom_areas', 'area'),
-    tasks: tree('task'),
-    habits: tree('habit'),
+    actions: [...tree('task').map(item => ({ kind: 'task', ...item })), ...tree('habit').map(item => ({ kind: 'habit', ...item }))],
     cycleSequences: datas('sequences', 'rotation'),
     sequenceMemberships: datas('sequence_items'),
     commitments: datas('sequences', 'commitment'),

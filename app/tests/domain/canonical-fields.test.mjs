@@ -73,14 +73,15 @@ test('part 2: format 2 keeps the steps flat, each after its parent, and opens a 
   s().addHabitChild(habit.id, { title: 'Escolher', elementId: 'ar', plannedPoints: 2 });
   const memory = JSON.parse(JSON.stringify(s()));
   const encoded = encodeCore(memory);
-  assert.deepEqual(encoded.tasks.map(item => [item.title, item.parentId, 'childItems' in item]), [['Encargo', null, false], ['Passo', task.id, false], ['Neto', step.id, false]]);
-  assert.deepEqual(encoded.habits.map(item => [item.title, 'childHabits' in item]), [['Ler', false], ['Escolher', false]]);
+  assert.deepEqual(encoded.actions.map(item => [item.kind, item.title, item.parentId, 'childItems' in item || 'childHabits' in item]),
+    [['task', 'Encargo', null, false], ['task', 'Passo', task.id, false], ['task', 'Neto', step.id, false], ['habit', 'Ler', null, false], ['habit', 'Escolher', habit.id, false]]);
   const back = decodeCore(encoded);
   assert.deepEqual(back.tasks, memory.tasks, 'the steps come back inside, as the app holds them');
   assert.ok(memory.user.xp_earth > 0, 'the completed step paid XP');
   assert.deepEqual(back.user, memory.user, 'XP and score are identical');
   // A copy saved before part 2 (steps nested) opens the same.
-  const nested = { ...encoded, tasks: memory.tasks.map(({ childItems, ...rest }) => ({ ...rest, childItems: childItems.map(({ parentId, ...child }) => ({ ...child, parentId: null })) })) };
+  const { actions: _saved, ...rest } = encoded;
+  const nested = { ...rest, habits: encoded.actions.filter(item => item.kind === 'habit').map(({ kind, ...item }) => item), tasks: memory.tasks.map(({ childItems, ...rest }) => ({ ...rest, childItems: childItems.map(({ parentId, ...child }) => ({ ...child, parentId: null })) })) };
   assert.deepEqual(decodeCore(nested).tasks.map(item => item.childItems.map(child => [child.title, child.parentId])), [[['Passo', task.id]]]);
 });
 

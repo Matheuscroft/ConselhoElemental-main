@@ -39,6 +39,8 @@ test('format 2 does not save them; reading rebuilds the same values', () => {
   const core = plain(f.captureProgress('http://fixture.test')).stores.core.state;
   const encoded = encodeCore(core);
   for (const key of ['totalScore', 'streak', 'longestStreak']) assert.equal(key in encoded.user, false, key);
-  const walk = habits => habits.flatMap(h => [h, ...walk(h.childHabits ?? [])]);
-  for (const h of walk(encoded.habits)) for (const key of ['streak', 'longestStreak', 'lastCompletedAt']) assert.equal(key in h, false, key);
+  // Encargos, ciclos and steps are one flat actions list in format 2 (D.3 parts 2 and 3).
+  const habits = encoded.actions.filter(item => item.kind === 'habit');
+  assert.equal(habits.length, 2);
+  for (const h of habits) for (const key of ['streak', 'longestStreak', 'lastCompletedAt']) assert.equal(key in h, false, key);
 });

@@ -9,9 +9,10 @@
  *   counter entries, the completion record of an encargo or step, execution logs of
  *   native workouts, journey/obra bonuses, the Clareza do Ar and each closed day (what was
  *   due on it; the Harmonia and the milestones are read from these).
- * - **Steps beside their encargo or ciclo** (D.3 part 2, 03/12/2026): `tasks` and `habits` are flat
- *   lists, each step right after its parent and naming it in `parentId`, as the account's rows;
- *   a copy saved before, with the steps nested in `childItems`/`childHabits`, still opens.
+ * - **One `actions` list** (D.3 parts 2 and 3, 03/12/2026): encargos and ciclos with their steps,
+ *   each saying what it is in `kind` (`task` or `habit`), each step right after its parent and
+ *   naming it in `parentId`, as the account's rows. A copy saved before, with separate `tasks` and
+ *   `habits` lists and the steps nested in `childItems`/`childHabits`, still opens.
  * - **Nothing derived**: no streaks or points (item 13), no `actions` (rebuilt from encargos and ciclos), no copies of
  *   encargos and ciclos inside journeys and obras (only their ids, in order; a copy whose
  *   original is gone stays whole), no XP balances (the sum of the events), and no stale
@@ -33,7 +34,11 @@ const text = (value: unknown): string | null => typeof value === 'string' && val
 
 export const FORMAT2_SCHEMA_VERSION = 2;
 /** The lists of the main store in format 2 (`actions` and `executionLogs` give way to `events`). */
-export const FORMAT2_CORE_LISTS = ['events', 'customAreas', 'tasks', 'habits', 'cycleSequences', 'sequenceMemberships', 'commitments', 'projects', 'quests', 'drafts'] as const;
+export const FORMAT2_CORE_LISTS = ['events', 'customAreas', 'actions', 'cycleSequences', 'sequenceMemberships', 'commitments', 'projects', 'quests', 'drafts'] as const;
+/** The lists of a copy saved before D.3 part 3 (03/12/2026): encargos and ciclos apart. Still opens. */
+export const FORMAT2_CORE_LISTS_BEFORE_ACTIONS = ['events', 'customAreas', 'tasks', 'habits', 'cycleSequences', 'sequenceMemberships', 'commitments', 'projects', 'quests', 'drafts'] as const;
+/** What an entry of `actions` is. */
+export const ACTION_KINDS = { task: 'tasks', habit: 'habits' } as const;
 export const FORMAT2_CORE_OBJECTS = ['user', 'onboarding', 'customSubareas'] as const;
 
 export type StoredEventKind = 'cycle_completion' | 'daily_entry' | 'task_completion' | 'execution' | 'goal_bonus' | 'clarity' | 'day_close';
@@ -182,9 +187,9 @@ function encodeProfile(profile: Data): Data {
     if (Object.hasOwn(item, 'quests')) out.quests = refs(item.quests, questIds);
   }) : item) : profile.projects;
 
-  const out = without(profile, ['actions', 'executionLogs']);
-  if (Object.hasOwn(profile, 'habits')) out.habits = encodedHabits;
-  if (Object.hasOwn(profile, 'tasks')) out.tasks = encodedTasks;
+  const out = without(profile, ['actions', 'executionLogs', 'tasks', 'habits']);
+  const kinded = (items: unknown, kind: keyof typeof ACTION_KINDS) => Array.isArray(items) ? items.map(item => record(item) ? { kind, ...item } : item) : [];
+  out.actions = [...kinded(encodedTasks, 'task'), ...kinded(encodedHabits, 'habit')];
   if (Object.hasOwn(profile, 'quests')) out.quests = quests;
   if (Object.hasOwn(profile, 'projects')) out.projects = projects;
   if (record(profile.user)) {
@@ -202,7 +207,16 @@ export function encodeCore(core: Data): Data {
 
 // ---------- decode ----------
 
-function decodeProfile(profile: Data): Data {
+/** `tasks` and `habits` of a profile saved with one `actions` list (or apart, before D.3 part 3). */
+function actionLists(profile: Data): { tasks: unknown; habits: unknown } {
+  if (!Array.isArray(profile.actions)) return { tasks: profile.tasks, habits: profile.habits };
+  const of = (kind: string) => list(profile.actions).filter(item => item.kind === kind).map(item => without(item, ['kind']));
+  return { tasks: of('task'), habits: of('habit') };
+}
+
+function decodeProfile(saved: Data): Data {
+  const lists = actionLists(saved);
+  const profile: Data = { ...without(saved, ['actions']), tasks: lists.tasks, habits: lists.habits };
   const groups = new Map<string, Data[]>();
   for (const event of list(profile.events)) {
     const key = `${event.kind}|${text(event.subjectId) ?? ''}`;
@@ -261,8 +275,8 @@ function decodeProfile(profile: Data): Data {
 
   const out = without(profile, ['events']);
   out.executionLogs = list(profile.events).filter(event => event.kind === 'execution' && record(event.data)).map(event => event.data);
-  if (Object.hasOwn(profile, 'tasks')) out.tasks = decodedTasks;
-  if (Object.hasOwn(profile, 'habits')) out.habits = decodedHabits;
+  out.tasks = decodedTasks;
+  out.habits = decodedHabits;
   if (Object.hasOwn(profile, 'quests')) out.quests = decodedQuests;
   if (Object.hasOwn(profile, 'projects')) out.projects = decodedProjects;
   out.actions = deriveActions((Array.isArray(decodedTasks) ? decodedTasks : []) as Task[], (Array.isArray(decodedHabits) ? decodedHabits : []) as Habit[]);

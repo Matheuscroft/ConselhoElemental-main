@@ -87,7 +87,7 @@ test('realistic progress comes back exactly: steps at any depth, executed record
 });
 
 test('every Treinos situation is a row: history, check-in per ciclo, the active session, ratings by session', () => {
-  const states = { core: { events: [], customAreas: [], tasks: [], habits: [], cycleSequences: [], sequenceMemberships: [], commitments: [], projects: [], quests: [], drafts: [], user: { name: 'A' }, onboarding: {}, customSubareas: {} }, fitness: workouts };
+  const states = { core: { events: [], customAreas: [], actions: [], cycleSequences: [], sequenceMemberships: [], commitments: [], projects: [], quests: [], drafts: [], user: { name: 'A' }, onboarding: {}, customSubareas: {} }, fitness: workouts };
   const rows = toRecords(states);
   const sessions = rows.filter(row => row.table === 'workout_sessions');
   assert.deepEqual(sessions.map(row => row.kind).sort(), ['active', 'checkin', 'checkin', 'done', 'done']);
@@ -101,8 +101,7 @@ test('every Treinos situation is a row: history, check-in per ciclo, the active 
 test('an empty list and an absent one come back as they were, and so does an empty subarea group', () => {
   const core = { events: [], customAreas: [], cycleSequences: [], sequenceMemberships: [], commitments: [], drafts: [], user: {}, onboarding: {},
     // Encargos and ciclos come flat (D.3 part 2): their step lists are not in format 2.
-    tasks: [{ id: 't1', title: 'Encargo' }, { id: 't2', title: 'Outro' }],
-    habits: [{ id: 'h1', title: 'Ciclo', completions: [], dailyEntries: [] }],
+    actions: [{ kind: 'task', id: 't1', title: 'Encargo' }, { kind: 'task', id: 't2', title: 'Outro' }, { kind: 'habit', id: 'h1', title: 'Ciclo', completions: [], dailyEntries: [] }],
     quests: [{ id: 'q1', title: 'Jornada', tasks: [] }, { id: 'q2', title: 'Outra' }],
     projects: [{ id: 'p1', title: 'Obra', missions: [], quests: [] }],
     customSubareas: { 'area-sem-nada': [] } };
@@ -111,8 +110,8 @@ test('an empty list and an absent one come back as they were, and so does an emp
 });
 
 test('a copy whose original is gone stays whole inside its goal, in its place', () => {
-  const core = { events: [], customAreas: [], cycleSequences: [], sequenceMemberships: [], commitments: [], drafts: [], user: {}, onboarding: {}, customSubareas: {}, habits: [], projects: [],
-    tasks: [{ id: 't1', title: 'Original' }],
+  const core = { events: [], customAreas: [], cycleSequences: [], sequenceMemberships: [], commitments: [], drafts: [], user: {}, onboarding: {}, customSubareas: {}, projects: [],
+    actions: [{ kind: 'task', id: 't1', title: 'Original' }],
     quests: [{ id: 'q1', title: 'Jornada', tasks: ['t1', { id: 'gone', title: 'Só a cópia' }] }] };
   const states = { core, fitness: emptyFitness };
   const links = toRecords(states).filter(row => row.table === 'goal_items');
@@ -132,20 +131,20 @@ test('the order of the rows does not matter: positions rebuild every list', asyn
 });
 
 test('a record without an id, a repeated id or a reserved field is not turned into rows', () => {
-  const base = { events: [], customAreas: [], habits: [], cycleSequences: [], sequenceMemberships: [], commitments: [], projects: [], quests: [], drafts: [], user: {}, onboarding: {}, customSubareas: {} };
-  for (const tasks of [[{ title: 'sem id' }], [{ id: 'x' }, { id: 'x' }], [{ id: 'x', childItems: [{ id: 'x' }] }], [{ id: 'x', $lists: [] }]]) {
-    assert.equal(recordsFaithfully({ core: { ...base, tasks }, fitness: emptyFitness }), null, JSON.stringify(tasks));
+  const base = { events: [], customAreas: [], cycleSequences: [], sequenceMemberships: [], commitments: [], projects: [], quests: [], drafts: [], user: {}, onboarding: {}, customSubareas: {} };
+  for (const actions of [[{ kind: 'task', title: 'sem id' }], [{ kind: 'task', id: 'x' }, { kind: 'task', id: 'x' }], [{ kind: 'task', id: 'x' }, { kind: 'habit', id: 'x' }], [{ kind: 'task', id: 'x', $lists: [] }], [{ id: 'x' }], [{ kind: 'outro', id: 'x' }]]) {
+    assert.equal(recordsFaithfully({ core: { ...base, actions }, fitness: emptyFitness }), null, JSON.stringify(actions));
   }
 });
 
 test('D.3 part 2: steps go up as rows of their parent and come back flat; rows still say where the steps were, for a device on the version before', () => {
-  const core = { events: [], customAreas: [], cycleSequences: [], sequenceMemberships: [], commitments: [], drafts: [], user: {}, onboarding: {}, customSubareas: {}, habits: [], projects: [],
-    tasks: [{ id: 't', title: 'Encargo', parentId: 'q' }, { id: 's', title: 'Passo', parentId: 't' }, { id: 'n', title: 'Neto', parentId: 's' }, { id: 'u', title: 'Outro', parentId: null }],
+  const core = { events: [], customAreas: [], cycleSequences: [], sequenceMemberships: [], commitments: [], drafts: [], user: {}, onboarding: {}, customSubareas: {}, projects: [],
+    actions: [{ kind: 'task', id: 't', title: 'Encargo', parentId: 'q' }, { kind: 'task', id: 's', title: 'Passo', parentId: 't' }, { kind: 'task', id: 'n', title: 'Neto', parentId: 's' }, { kind: 'task', id: 'u', title: 'Outro', parentId: null }],
     quests: [{ id: 'q', title: 'Jornada', tasks: ['t'] }] };
   const rows = toRecords({ core, fitness: emptyFitness }).filter(row => row.table === 'actions');
   assert.deepEqual(rows.map(row => [row.id, row.parentId, row.position, row.data.$lists]), [['t', null, 0, ['childItems']], ['s', 't', 0, ['childItems']], ['n', 's', 0, ['childItems']], ['u', null, 1, ['childItems']]]);
   assert.ok(same(roundTrip({ core, fitness: emptyFitness }), { core, fitness: emptyFitness }));
   // A row written by the version before kept a first-level step's own parentId empty: the row's parent fills it.
   const old = toRecords({ core, fitness: emptyFitness }).map(row => row.id === 's' ? { ...row, data: { ...row.data, parentId: null } } : row);
-  assert.deepEqual(fromRecords(old).core.tasks.map(item => [item.id, item.parentId]), [['t', 'q'], ['s', 't'], ['n', 's'], ['u', null]]);
+  assert.deepEqual(fromRecords(old).core.actions.map(item => [item.id, item.parentId]), [['t', 'q'], ['s', 't'], ['n', 's'], ['u', null]]);
 });

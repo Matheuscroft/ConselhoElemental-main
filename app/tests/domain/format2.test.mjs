@@ -61,7 +61,11 @@ test('the codec is pure: no stores, storage or network', () => {
 test('format 2 saves each thing once: no derived lists, no copies, no balances', () => {
   const { core } = rich();
   const encoded = encodeCore(core);
-  assert.equal('actions' in encoded, false);
+  // One actions list (D.3 part 3): each encargo, ciclo and step once, saying what it is; not the app's derived copy.
+  assert.equal('tasks' in encoded || 'habits' in encoded, false);
+  const walk = (items, key) => items.flatMap(item => [item, ...walk(item[key] ?? [], key)]);
+  assert.deepEqual(encoded.actions.map(item => [item.kind, item.id]), [...walk(core.tasks, 'childItems').map(item => ['task', item.id]), ...walk(core.habits, 'childHabits').map(item => ['habit', item.id])]);
+  assert.equal(encoded.actions.some(item => 'childItems' in item || 'childHabits' in item), false);
   assert.equal('executionLogs' in encoded, false);
   assert.equal(['xp_fire', 'xp_water', 'xp_air', 'xp_earth'].some(key => key in encoded.user), false, 'XP is the sum of the events');
   const quest = encoded.quests[0];
@@ -71,7 +75,7 @@ test('format 2 saves each thing once: no derived lists, no copies, no balances',
   const project = encoded.projects[0];
   assert.deepEqual(project.quests, [quest.id]);
   assert.ok(project.missions[0].tasks.every(item => typeof item === 'string'));
-  for (const habit of encoded.habits) assert.deepEqual(habit.completions, []);
+  for (const habit of encoded.actions.filter(item => item.kind === 'habit' && item.completions)) assert.deepEqual(habit.completions, []);
   const kinds = new Set(encoded.events.map(event => event.kind));
   assert.deepEqual([...kinds].sort(), ['clarity', 'cycle_completion', 'daily_entry', 'execution', 'goal_bonus', 'task_completion']);
   assert.ok(JSON.stringify(encoded).length < JSON.stringify(core).length, 'smaller than format 1');
