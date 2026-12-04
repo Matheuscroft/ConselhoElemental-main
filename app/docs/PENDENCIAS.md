@@ -39,7 +39,7 @@ Ordem de execução:
    - [—] Migrations 145 e `legacy_account_adoption`: já estão em vigor no banco (aplicadas por fora do histórico); nada a fazer. `progress_operation_stream` é rascunho do item 10.
 
 8. [x] ~~Criptografia total com código de recuperação~~ → **padrão profissional** (Matheus, 30/11/2026, depois de comparar com o mercado: a maioria dos apps não usa código de recuperação). HTTPS, disco cifrado do Supabase, progresso em área privada com acesso só à própria conta; política de privacidade diz quem tem acesso e para quê; ninguém abre conteúdo de usuário sem motivo.
-   - [ ] **Verificação em duas etapas** nas contas do Supabase de quem administra (Matheus e Fábio) — ação de cada um no painel do Supabase.
+   - [ ] **Verificação em duas etapas** nas contas do Supabase de quem administra (Matheus e Fábio) — ação de cada um no painel do Supabase. Adiada por decisão de Matheus em 04/12/2026 ("por enquanto vamos não ativar"); não bloqueia nada no app.
    - [—] Criptografia ponta a ponta: possibilidade futura e opcional, se privacidade virar diferencial do produto.
 
 9. [x] **Simplificar o protocolo legado** de vínculo/tentativa/resolução/diário de restauração.
