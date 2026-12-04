@@ -25,23 +25,23 @@ export function deriveActions(tasks: readonly Task[], habits: readonly Habit[]):
 
   const taskSteps = (items: readonly TaskItem[] | undefined, parentId: string) => {
     for (const item of items ?? []) {
-      push({ ...item, type: 'TASK', lifecycleType: null, semanticType: stepType(item.semanticType), parentId, children: [], childItems: [] } as Action);
+      push({ ...item, type: 'TASK', lifecycleType: null, semanticType: stepType(item.semanticType), parentId, childItems: [] } as Action);
       taskSteps(item.childItems, item.id);
     }
   };
   for (const task of tasks) {
-    push({ ...task, parentId: null, lifecycleType: 'ACTION', semanticType: null, children: [], childItems: [] } as Action);
+    push({ ...task, parentId: null, lifecycleType: 'ACTION', semanticType: null, childItems: [] } as Action);
     taskSteps(task.childItems, task.id);
   }
 
   const habitSteps = (items: readonly Habit[] | undefined, parentId: string) => {
     for (const child of items ?? []) {
-      push({ ...child, parentId, lifecycleType: null, semanticType: stepType(child.semanticType), children: [], childHabits: [] } as Action);
+      push({ ...child, parentId, lifecycleType: null, semanticType: stepType(child.semanticType), childHabits: [] } as Action);
       habitSteps(child.childHabits, child.id);
     }
   };
   for (const habit of habits) {
-    push({ ...habit, parentId: null, lifecycleType: 'HABIT', semanticType: null, children: [], childHabits: [] } as Action);
+    push({ ...habit, parentId: null, lifecycleType: 'HABIT', semanticType: null, childHabits: [] } as Action);
     habitSteps(habit.childHabits, habit.id);
   }
   return out;

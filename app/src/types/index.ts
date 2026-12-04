@@ -65,7 +65,6 @@ export interface BaseItem {
   
   // Hierarquia
   parentId: string | null;
-  children: string[]; // IDs dos filhos
   
   // Agregação
   isAggregator: boolean;
@@ -89,6 +88,8 @@ export interface RecurrenceConfig {
 // ============================================
 // ACTION: linha raiz ou descendente da tabela actions, ligada por parentId.
 export interface Action extends BaseItem {
+  /** Order among the siblings (`sort_order` in the model; one field since D.3 part 4, 04/12/2026). */
+  sortOrder: number;
   /** Optional local date YYYY-MM-DD, independent of creation time and device time zone. */
   dueDate?: string | null;
   sourceModule?: 'modulo_treino';
@@ -114,7 +115,6 @@ export interface Action extends BaseItem {
   elapsedSeconds: number;
   lastStartedAt: Date | null;
   isExpanded: boolean;
-  displayOrder: number;
   recurrenceType?: RecurrenceType;
   recurrenceConfig?: RecurrenceConfig;
   completions?: HabitCompletion[];
@@ -124,7 +124,8 @@ export interface Action extends BaseItem {
   /** The area: `null` (or 'sem-categoria' on a ciclo) when it has none. */
   areaId?: string | null;
   subareaId?: string | null;
-  childItems?: TaskItem[]; // projeção de interface legada; estrutura persistida usa parentId
+  /** The steps, as the screens use them; saved flat with `parentId` (D.3 part 2). */
+  childItems?: TaskItem[];
   areaTertiaryId1?: string | null;
   areaTertiaryId2?: string | null;
   subareaTertiaryId1?: string | null;
@@ -133,7 +134,8 @@ export interface Action extends BaseItem {
   streak?: number;
   longestStreak?: number;
   lastCompletedAt?: Date | null;
-  childHabits?: Habit[]; // projeção temporária para UI antiga
+  /** The steps of a ciclo, as the screens use them; saved flat with `parentId` (D.3 part 2). */
+  childHabits?: Habit[];
 }
 
 /** @deprecated View legado temporário; não corresponde a tabela ou entidade de domínio separada. */
@@ -142,7 +144,6 @@ export interface TaskItem extends Action {
   lifecycleType: null;
   semanticType: SemanticType | LegacySemanticType;
   taskId: string;
-  sortOrder: number;
   childItems: TaskItem[];
 }
 
@@ -175,7 +176,6 @@ export interface Habit extends Action {
   childHabits: Habit[];
   /** Campos mantidos para leituras do estado local e views anteriores durante a migração. */
   startDate?: Date;
-  sortOrder?: number;
   semanticValueBackup?: { plannedPoints: number; plannedTimeMinutes: number } | null;
   semanticStructuralBackup?: { plannedPoints: number; plannedTimeMinutes: number } | null;
 }
@@ -256,6 +256,7 @@ export interface HabitCompletion {
 // MISSÃO (fase de projeto)
 // ============================================
 export interface Mission extends BaseItem {
+  children: string[];
   type: 'MISSION';
   lifecycleType: 'MISSION';
   projectId: string;
@@ -282,6 +283,7 @@ export interface Mission extends BaseItem {
 // QUEST / JORNADA
 // ============================================
 export interface Quest extends BaseItem {
+  children: string[];
   type: 'QUEST';
   lifecycleType: 'QUEST';
   
@@ -337,6 +339,7 @@ export interface AchievementBonus {
 // PROJETO / GRANDE OBRA
 // ============================================
 export interface Project extends BaseItem {
+  children: string[];
   type: 'PROJECT';
   lifecycleType: 'PROJECT';
   

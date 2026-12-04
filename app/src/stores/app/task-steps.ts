@@ -46,12 +46,10 @@ export const createTaskStepsSlice = (set: StoreSet, get: StoreGet) => ({
           isInProgress: false,
           elapsedSeconds: 0,
           lastStartedAt: null,
-          displayOrder: itemData.sortOrder ?? nextSortOrder,
           sortOrder: itemData.sortOrder ?? nextSortOrder,
           createdAt: new Date(),
           updatedAt: new Date(),
           parentId: parentItemId,
-          children: [],
           isAggregator: false,
           aggregatedScore: 0,
           // Herança completa de áreas (primária + secundária + terciária)
@@ -72,7 +70,7 @@ export const createTaskStepsSlice = (set: StoreSet, get: StoreGet) => ({
         };
         
         // Persistência canônica: um registro Action separado ligado ao pai imediato.
-        const canonicalAction: Action = { ...newItem, type: 'TASK', lifecycleType: null, semanticType: ({ valuable: 'VALUABLE', structural: 'VALUELESS', text: 'NOTE' } as Record<string, SemanticType>)[String(newItem.semanticType).toLowerCase()] ?? 'VALUABLE', parentId: parentItemId ?? taskId, children: [] };
+        const canonicalAction: Action = { ...newItem, type: 'TASK', lifecycleType: null, semanticType: ({ valuable: 'VALUABLE', structural: 'VALUELESS', text: 'NOTE' } as Record<string, SemanticType>)[String(newItem.semanticType).toLowerCase()] ?? 'VALUABLE', parentId: parentItemId ?? taskId, };
         set((state) => ({ actions: [...state.actions, canonicalAction] }));
 
         // Projeção temporária da UI antiga (removida na etapa Style Swap).

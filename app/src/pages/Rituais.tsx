@@ -192,7 +192,7 @@ export const Rituais: React.FC = () => {
     }
     if (filterElement && task.elementId !== filterElement) return false;
     return true;
-  }).sort((a, b) => a.displayOrder - b.displayOrder); // Ordenação manual salva, intacta.
+  }).sort((a, b) => a.sortOrder - b.sortOrder); // Ordenação manual salva, intacta.
   const filteredTasks = matchingTasks.filter((task) => activeTab === 'completed' ? task.isCompleted : !task.isCompleted);
   // Selados: os concluídos aparecem recolhidos no fim de Pendentes; só muda a exibição, não a ordem.
   const sealedTasks = matchingTasks.filter((task) => task.isCompleted);
@@ -283,7 +283,7 @@ export const Rituais: React.FC = () => {
       return;
     }
 
-    const orderedTasks = [...tasks].sort((a, b) => a.displayOrder - b.displayOrder);
+    const orderedTasks = [...tasks].sort((a, b) => a.sortOrder - b.sortOrder);
     const fromIndex = orderedTasks.findIndex((task) => task.id === draggedTaskId);
     const toIndex = orderedTasks.findIndex((task) => task.id === targetTaskId);
 

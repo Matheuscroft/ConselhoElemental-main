@@ -43,7 +43,7 @@ export function buildNativeCompletion(input: NativeActionCompletion, pranaBefore
   if (input.baseValue === 0) throw new Error('Uma sessão sem séries realizadas deve ser descartada sem registro ou Prana.');
   const timestamp = new Date(input.completedAt);
   if (Number.isNaN(timestamp.getTime()) || !input.title.trim()) throw new Error('Conclusão inválida.');
-  if (existing && (existing.lifecycleType !== 'ACTION' || existing.children.length || existing.isCompleted)) throw new Error('A ocorrência vinculada não pode ser concluída por este fluxo.');
+  if (existing && (existing.lifecycleType !== 'ACTION' || existing.childItems?.length || existing.isCompleted)) throw new Error('A ocorrência vinculada não pode ser concluída por este fluxo.');
   const minutes = input.durationSeconds / 60;
   const effortLevel = input.effortLevel ?? existing?.effortLevel ?? 1;
   const { rawValue, executedValue, effortCap } = projectNativeLeafReward(input.baseValue, input.durationSeconds, effortLevel, input.declaredPlannedExecution && input.durationSeconds > 0);
@@ -55,10 +55,10 @@ export function buildNativeCompletion(input: NativeActionCompletion, pranaBefore
     sourceModule: 'modulo_treino', sourceRefId: input.sessionId,
     baseValue: input.baseValue, effortLevel, plannedTimeMinutes: null, actualTimeMinutes: minutes,
     completedAt: timestamp, completedScore: executedValue, isCompleted: true,
-    createdAt: existing?.createdAt ?? timestamp, updatedAt: timestamp, parentId: null, children: [], childItems: [],
+    createdAt: existing?.createdAt ?? timestamp, updatedAt: timestamp, parentId: null, childItems: [],
     isAggregator: false, aggregatedScore: 0, areaId: 'area-saude', areaSecondaryId1: null, areaSecondaryId2: null,
     subareaId: null, subareaSecondaryId1: null, subareaSecondaryId2: null, elementId: 'terra',
-    isInProgress: false, elapsedSeconds: 0, lastStartedAt: null, isExpanded: false, displayOrder: existing?.displayOrder ?? 0,
+    isInProgress: false, elapsedSeconds: 0, lastStartedAt: null, isExpanded: false, sortOrder: existing?.sortOrder ?? 0,
   };
   const log: ExecutionLog = {
     id: crypto.randomUUID(), subjectId: action.id, subjectType: 'ACTION', timestamp,

@@ -32,7 +32,7 @@ test('the old name goes into the kept one only when that is empty; the old one i
   assert.equal(canonicalList(clean, 'childItems'), clean);
   // When both are set and differ, the kept field wins (none did on the account, measured 03/12/2026).
   assert.equal(canonicalList([{ id: 'd', name: 'antigo', title: 'atual' }], 'childItems')[0].title, 'atual');
-  assert.deepEqual(FIELD_SYNONYMS.map(([old]) => old), ['name', 'areaPrimaryId', 'subareaPrimaryId']);
+  assert.deepEqual(FIELD_SYNONYMS.map(([old]) => old), ['name', 'areaPrimaryId', 'subareaPrimaryId', 'displayOrder']);
 });
 
 test('progress saved with the old field opens in single names, saves them back, and keeps every XP and score', () => {
@@ -83,6 +83,20 @@ test('part 2: format 2 keeps the steps flat, each after its parent, and opens a 
   const { actions: _saved, ...rest } = encoded;
   const nested = { ...rest, habits: encoded.actions.filter(item => item.kind === 'habit').map(({ kind, ...item }) => item), tasks: memory.tasks.map(({ childItems, ...rest }) => ({ ...rest, childItems: childItems.map(({ parentId, ...child }) => ({ ...child, parentId: null })) })) };
   assert.deepEqual(decodeCore(nested).tasks.map(item => item.childItems.map(child => [child.title, child.parentId])), [[['Passo', task.id]]]);
+});
+
+test('part 4: one order field (sortOrder) and no children id list; reordering encargos still works; XP identical', () => {
+  const tasks = [{ id: 't', title: 'Encargo', parentId: null, displayOrder: 3, children: [], childItems: [{ id: 's', title: 'Passo', parentId: 't', displayOrder: 1, sortOrder: 1, children: [], childItems: [] }] }];
+  assert.deepEqual(canonicalList(tasks, 'childItems'), [{ id: 't', title: 'Encargo', parentId: null, sortOrder: 3, childItems: [{ id: 's', title: 'Passo', parentId: 't', sortOrder: 1, childItems: [] }] }]);
+  const app = fixture(), s = () => app.core.getState();
+  const first = s().addTask({ title: 'Primeiro' }), second = s().addTask({ title: 'Segundo' });
+  s().completeTask(first.id, 10);
+  const before = JSON.stringify(s().user);
+  s().reorderTasks([second.id, first.id]);
+  assert.deepEqual([...s().tasks].sort((a, b) => a.sortOrder - b.sortOrder).map(task => task.title), ['Segundo', 'Primeiro']);
+  assert.equal(JSON.stringify(s().user), before, 'XP and score are identical');
+  const walk = items => items.flatMap(item => [item, ...walk(item.childItems ?? item.childHabits ?? [])]);
+  assert.equal(walk([...s().tasks, ...s().habits, ...s().actions]).some(item => 'displayOrder' in item || 'children' in item), false);
 });
 
 test('no code reads or writes the old field of a ciclo any more', () => {

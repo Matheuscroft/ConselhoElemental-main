@@ -31,7 +31,7 @@ Regras de nome:
 - **Não existe tabela nem lista `tasks` ou `habits`.** `task` e `habit` são valores de `kind` dentro de `actions`. As listas paralelas que o código grava hoje (`tasks`, `habits`, `childItems`, `childHabits`, as cópias `tasks: Task[]` dentro de jornadas e missões) são projeções antigas e saem no item 11 do backlog.
 - **"Ritual" não é a tarefa única.** Fica reservado a conjuntos de ciclos feitos juntos e ao futuro módulo de magia. As telas que hoje dizem "Rituais" para a tarefa única passam a dizer "Encargos".
 - **"Ação" não é nome de tela.** É o nome técnico da tabela que guarda encargos e ciclos.
-- Código: inglês, um termo por conceito (`task`, `habit`, `journey`, `work`, `mission`, `rotation`, `ritual`, `draft`, `event`). Campos sinônimos (`title`/`name`, `areaId`/`areaPrimaryId`, `isActive`/`status`…) ficam reduzidos ao primeiro de cada par.
+- Código: inglês, um termo por conceito (`task`, `habit`, `journey`, `work`, `mission`, `rotation`, `ritual`, `draft`, `event`). Campos sinônimos (`title`/`name`, `areaId`/`areaPrimaryId`, `isActive`/`status`…) ficam reduzidos ao primeiro de cada par. Feito em encargos, ciclos e passos (D.3, 03–04/12/2026): `title`, `areaId`, `subareaId`, `sortOrder`, `parentId` (sem `children`); no progresso salvo, uma lista `actions` com `kind`. Ficam para depois `isActive`/`status` das rotações e as listas `childItems`/`childHabits` da memória das telas.
 
 ## 2. Critério entre os tipos
 

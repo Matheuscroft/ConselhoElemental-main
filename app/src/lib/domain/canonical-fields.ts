@@ -17,7 +17,11 @@ export const FIELD_SYNONYMS: ReadonlyArray<readonly [old: string, kept: string]>
   ['name', 'title'],
   ['areaPrimaryId', 'areaId'],
   ['subareaPrimaryId', 'subareaId'],
+  // Part 4 (04/12/2026): one order field, as `sort_order` in the model.
+  ['displayOrder', 'sortOrder'],
 ];
+/** Fields that only repeated what the structure says (part 4): `children` was an always-empty list of ids. */
+const DROPPED_FIELDS = ['children'] as const;
 /** Where an encargo's steps sit, and a ciclo's. */
 export type StepList = 'childItems' | 'childHabits';
 
@@ -37,6 +41,7 @@ function canonicalItem<T>(item: T, steps: StepList, parentId: string | undefined
     if (keptValue === undefined || keptValue === null || keptValue === '') target[kept] = item[old];
     delete target[old];
   }
+  for (const field of DROPPED_FIELDS) if (Object.hasOwn(item, field)) delete edit()[field];
   if (parentId !== undefined && item.parentId !== parentId) edit().parentId = parentId;
   const children = item[steps];
   if (children === undefined) edit()[steps] = [];

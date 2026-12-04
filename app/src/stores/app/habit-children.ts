@@ -71,7 +71,6 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
           subareaSecondaryId1: null,
           subareaSecondaryId2: null,
           lastStartedAt: null,
-          displayOrder: nextSortOrder,
           recurrenceType: habitData.recurrenceType || parentHabit?.recurrenceType || 'DAILY',
           recurrenceConfig: habitData.recurrenceConfig || parentHabit?.recurrenceConfig || {},
           startDate: habitData.startDate
@@ -84,7 +83,6 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
           lastCompletedAt: null,
           completions: [],
           parentId: parentHabitId,
-          children: [],
           isAggregator: false,
           aggregatedScore: 0,
           isCompleted: false,
@@ -123,7 +121,7 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
           });
         };
 
-        const canonicalChild: Action = { ...newHabit, parentId: parentHabitId, lifecycleType: null, semanticType: newHabit.semanticType === 'structural' ? 'VALUELESS' : newHabit.semanticType === 'text' ? 'NOTE' : 'VALUABLE', children: [] };
+        const canonicalChild: Action = { ...newHabit, parentId: parentHabitId, lifecycleType: null, semanticType: newHabit.semanticType === 'structural' ? 'VALUELESS' : newHabit.semanticType === 'text' ? 'NOTE' : 'VALUABLE', };
         set((current) => ({ actions: [...current.actions, canonicalChild], habits: addChildRecursively(current.habits) }));
 
         get().calculateHabitAggregation(parentHabitId);

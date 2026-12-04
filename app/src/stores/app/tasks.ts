@@ -14,8 +14,8 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
       addTask: (taskData) => {
         const dueDate = operationalDateKey(taskData.dueDate);
         const state = get();
-        // Calcular o próximo displayOrder (maior existente + 1)
-        const maxOrder = state.tasks.reduce((max, task) => Math.max(max, task.displayOrder || 0), 0);
+        // Calcular o próximo sortOrder (maior existente + 1)
+        const maxOrder = state.tasks.reduce((max, task) => Math.max(max, task.sortOrder || 0), 0);
         
         const newTask: Task = {
           id: crypto.randomUUID(),
@@ -42,7 +42,6 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
           createdAt: new Date(),
           updatedAt: new Date(),
           parentId: taskData.parentId || null,
-          children: [],
           isAggregator: false,
           aggregatedScore: 0,
           isInProgress: false,
@@ -50,9 +49,9 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
           lastStartedAt: null,
           childItems: [],
           isExpanded: false,
-          displayOrder: taskData.displayOrder ?? (maxOrder + 1),
+          sortOrder: taskData.sortOrder ?? (maxOrder + 1),
         };
-        const rootAction: Action = { ...newTask, parentId: null, lifecycleType: 'ACTION', semanticType: null, children: [] };
+        const rootAction: Action = { ...newTask, parentId: null, lifecycleType: 'ACTION', semanticType: null, };
         set((state) => ({ actions: [...state.actions, rootAction], tasks: [newTask, ...state.tasks] }));
         return newTask;
       },
@@ -397,17 +396,17 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
       
       moveTaskUp: (taskId) => {
         const state = get();
-        const tasks = [...state.tasks].sort((a, b) => a.displayOrder - b.displayOrder);
+        const tasks = [...state.tasks].sort((a, b) => a.sortOrder - b.sortOrder);
         const currentIndex = tasks.findIndex(t => t.id === taskId);
         
         if (currentIndex > 0) {
           const current = tasks[currentIndex];
           const previous = tasks[currentIndex - 1];
           
-          // Trocar displayOrder
-          const tempOrder = current.displayOrder;
-          current.displayOrder = previous.displayOrder;
-          previous.displayOrder = tempOrder;
+          // Trocar sortOrder
+          const tempOrder = current.sortOrder;
+          current.sortOrder = previous.sortOrder;
+          previous.sortOrder = tempOrder;
           
           set((state) => ({
             tasks: state.tasks.map(task => {
@@ -421,17 +420,17 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
       
       moveTaskDown: (taskId) => {
         const state = get();
-        const tasks = [...state.tasks].sort((a, b) => a.displayOrder - b.displayOrder);
+        const tasks = [...state.tasks].sort((a, b) => a.sortOrder - b.sortOrder);
         const currentIndex = tasks.findIndex(t => t.id === taskId);
         
         if (currentIndex < tasks.length - 1 && currentIndex >= 0) {
           const current = tasks[currentIndex];
           const next = tasks[currentIndex + 1];
           
-          // Trocar displayOrder
-          const tempOrder = current.displayOrder;
-          current.displayOrder = next.displayOrder;
-          next.displayOrder = tempOrder;
+          // Trocar sortOrder
+          const tempOrder = current.sortOrder;
+          current.sortOrder = next.sortOrder;
+          next.sortOrder = tempOrder;
           
           set((state) => ({
             tasks: state.tasks.map(task => {
@@ -454,7 +453,7 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
             tasks: state.tasks.map((task) => {
               const nextOrder = orderMap.get(task.id);
               return nextOrder != null
-                ? { ...task, displayOrder: nextOrder }
+                ? { ...task, sortOrder: nextOrder }
                 : task;
             }),
           };
@@ -542,7 +541,7 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
             subareaSecondaryId1: null,
             subareaSecondaryId2: null,
             lastStartedAt: null,
-            displayOrder: item.sortOrder ?? 0,
+            sortOrder: item.sortOrder ?? 0,
             recurrenceType: 'DAILY',
             recurrenceConfig: {},
             startDate: new Date(habitStartDate),
@@ -553,14 +552,12 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
             lastCompletedAt: null,
             completions: [],
             parentId: null,
-            children: [],
             isAggregator: hasChildren,
             aggregatedScore: 0,
             isCompleted: false,
             childHabits,
             isInProgress: false,
             elapsedSeconds: 0,
-            sortOrder: item.sortOrder ?? 0,
             isExpanded: false,
             controlledBySequenceId: null,
           };
@@ -596,7 +593,7 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
           subareaSecondaryId1: task.subareaSecondaryId1 ?? null,
           subareaSecondaryId2: task.subareaSecondaryId2 ?? null,
           lastStartedAt: null,
-          displayOrder: Math.max(maxHabitOrder, maxSequenceOrder) + 1,
+          sortOrder: Math.max(maxHabitOrder, maxSequenceOrder) + 1,
           recurrenceType: 'DAILY',
           recurrenceConfig: {},
           startDate: new Date(habitStartDate),
@@ -607,19 +604,17 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
           lastCompletedAt: null,
           completions: [],
           parentId: null,
-          children: [],
           isAggregator: hasChildren,
           aggregatedScore: 0,
           isCompleted: false,
           childHabits: mappedChildHabits,
           isInProgress: false,
           elapsedSeconds: 0,
-          sortOrder: Math.max(maxHabitOrder, maxSequenceOrder) + 1,
           isExpanded: false,
           controlledBySequenceId: null,
         };
 
-        const canonicalHabit: Action = { ...newHabit, parentId: null, lifecycleType: 'HABIT', semanticType: null, children: [] };
+        const canonicalHabit: Action = { ...newHabit, parentId: null, lifecycleType: 'HABIT', semanticType: null, };
         set((state) => ({ actions: [...state.actions, canonicalHabit], habits: [...state.habits, newHabit] }));
 
         if (hasChildren) {

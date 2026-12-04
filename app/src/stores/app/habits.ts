@@ -37,7 +37,7 @@ export const createHabitsSlice = (set: StoreSet, get: StoreGet) => ({
           effortLevel: habitData.effortLevel ?? 1,
           areaSecondaryId1: null, areaSecondaryId2: null,
           subareaSecondaryId1: null, subareaSecondaryId2: null,
-          actualTimeMinutes: null, lastStartedAt: null, displayOrder: nextSortOrder,
+          actualTimeMinutes: null, lastStartedAt: null, sortOrder: nextSortOrder,
           semanticValueBackup: {
             plannedPoints: habitData.plannedPoints ?? DEFAULT_SCORES.CICLO.plannedPoints,
             plannedTimeMinutes: habitData.plannedTimeMinutes ?? 0,
@@ -57,18 +57,16 @@ export const createHabitsSlice = (set: StoreSet, get: StoreGet) => ({
           lastCompletedAt: null,
           completions: [],
           parentId: habitData.parentId || null,
-          children: [],
           isAggregator: false,
           aggregatedScore: 0,
           isCompleted: false,
           childHabits: [],
           isInProgress: false,
           elapsedSeconds: 0,
-          sortOrder: nextSortOrder,
           isExpanded: false,
           controlledBySequenceId: null,
         };
-        const canonicalHabit: Action = { ...newHabit, parentId: null, lifecycleType: 'HABIT', semanticType: null, children: [] };
+        const canonicalHabit: Action = { ...newHabit, parentId: null, lifecycleType: 'HABIT', semanticType: null, };
         set((state) => ({ actions: [...state.actions, canonicalHabit], habits: [...state.habits, newHabit] }));
         return newHabit;
       },

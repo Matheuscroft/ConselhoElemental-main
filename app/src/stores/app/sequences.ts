@@ -49,7 +49,7 @@ export const createSequencesSlice = (set: StoreSet, get: StoreGet) => ({
         if (!days.length || days.some((day) => !Number.isInteger(day) || day < 0 || day > 6)) throw new Error('Selecione dias válidos.');
         if (members.some((item) => item.sourceModule !== 'modulo_treino' || !item.sourceRefId || !item.title?.trim() || !item.areaId || !Number.isFinite(item.baseValue) || (item.baseValue ?? -1) < 0 || !Number.isInteger(item.effortLevel) || (item.effortLevel ?? 0) < 1 || (item.effortLevel ?? 0) > 5 || !Number.isFinite(item.plannedTimeMinutes) || (item.plannedTimeMinutes ?? -1) < 0)) throw new Error('Dados de treino inválidos.');
         const now = new Date();
-        const displayOrder = Math.max(0, ...state.habits.map((item) => 'sortOrder' in item && typeof item.sortOrder === 'number' ? item.sortOrder : item.displayOrder ?? 0), ...state.cycleSequences.map((item) => item.displayOrder)) + 1;
+        const displayOrder = Math.max(0, ...state.habits.map((item) => 'sortOrder' in item && typeof item.sortOrder === 'number' ? item.sortOrder : item.sortOrder ?? 0), ...state.cycleSequences.map((item) => item.displayOrder)) + 1;
         const rotation: CycleSequence = { id: existing?.id ?? input.sourceRefId, name: input.name.trim(), description: input.description,
           status: input.replaceMembers ? existing?.status ?? 'ACTIVE' : 'ACTIVE', memberRestriction: 'WORKOUT', templateIds: members.map((item) => item.sourceRefId!),
           sourceModule: 'modulo_treino', sourceRefId: input.sourceRefId, displayOrder,

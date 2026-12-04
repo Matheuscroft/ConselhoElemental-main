@@ -13,11 +13,6 @@ export interface TreeNodeWithChildren<T> extends TreeNodeBase {
   childHabits?: T[];
 }
 
-export interface TreeNodeWithArea extends TreeNodeBase {
-  areaId?: string | null;
-  subareaId?: string | null;
-}
-
 /**
  * Move a node up in its sibling list by swapping sortOrder values
  * Works for both flat arrays and nested trees
@@ -77,21 +72,6 @@ export function calculateNextSortOrder<T extends TreeNodeBase>(
 }
 
 /**
- * Inherit area properties from parent, with proper null handling
- * Uses ?? operator to handle explicit null values correctly
- */
-export function inheritAreaProperties<T extends TreeNodeWithArea>(
-  childData: Partial<T>,
-  parent: T | null,
-  task?: T | null
-): Pick<T, 'areaId' | 'subareaId'> {
-  return {
-    areaId: childData.areaId ?? parent?.areaId ?? task?.areaId ?? null,
-    subareaId: childData.subareaId ?? parent?.subareaId ?? task?.subareaId ?? null,
-  } as Pick<T, 'areaId' | 'subareaId'>;
-}
-
-/**
  * Generic aggregation result
  */
 export interface AggregationResult {
@@ -104,7 +84,7 @@ export interface AggregationResult {
  * Aggregate values from child nodes recursively
  * Supports both Task (baseValue/plannedTimeMinutes) and Habit (plannedPoints/plannedTimeMinutes)
  */
-export function aggregateChildren<T extends TreeNodeWithChildren<T> & TreeNodeWithArea>(
+export function aggregateChildren<T extends TreeNodeWithChildren<T>>(
   children: T[],
   getters: {
     getValue: (node: T) => number;
