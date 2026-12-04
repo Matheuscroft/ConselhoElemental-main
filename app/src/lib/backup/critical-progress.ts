@@ -89,6 +89,9 @@ export function auditCriticalProgress(snapshot: ProgressSnapshot): CriticalProgr
         || item.xpRuleset !== 'cycle-xp-v1')) add(path, 'Recibo de XP do ciclo incompleto ou incompatível.');
     if ('recurrenceConfig' in item && shape(item.recurrenceConfig, `${path}.recurrenceConfig`)) {
       if ('until' in item.recurrenceConfig && !validDayKey(item.recurrenceConfig.until)) add(path, 'Data final de recorrência inválida.');
+      const { time, period } = item.recurrenceConfig;
+      if (time !== undefined && !/^([01]\d|2[0-3]):[0-5]\d$/.test(String(time))) add(path, 'Horário do ciclo inválido.');
+      if (period !== undefined && !['madrugada', 'manha', 'tarde', 'noite'].includes(String(period))) add(path, 'Parte do dia do ciclo inválida.');
       const { month, day } = item.recurrenceConfig;
       if (month !== undefined || day !== undefined) {
         if (typeof month !== 'number' || typeof day !== 'number' || !Number.isInteger(month) || !Number.isInteger(day)

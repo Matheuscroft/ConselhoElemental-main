@@ -1,5 +1,6 @@
 import { useId, type CSSProperties } from 'react';
-import type { RecurrenceConfig, RecurrenceType } from '@/types';
+import type { DayPeriod, RecurrenceConfig, RecurrenceType } from '@/types';
+import { DAY_PERIODS, cyclePeriod, cycleTimeLabel, isValidCycleTime } from './cycle-time';
 import { defaultRecurrenceConfig } from '@/lib/temporal/recurrence';
 import './recurrence-editor.css';
 
@@ -13,7 +14,8 @@ const months = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Jul
 /** One line in the user's words for what the schedule does ("Seg · Qua · Sex", "Todo dia 15"), for previews. Pure: reads the value only. */
 export function resumoDaAgenda(value: RecurrenceEditorValue, referenceDate: Date = new Date()): string {
   const { type, config } = value;
-  const ate = config.until ? ` · até ${config.until.split('-').reverse().join('/')}` : '';
+  const hora = cycleTimeLabel(config);
+  const ate = `${hora ? ` · ${hora}` : ''}${config.until ? ` · até ${config.until.split('-').reverse().join('/')}` : ''}`;
   if (type === 'DAILY') return `Todos os dias${ate}`;
   if (type === 'WEEKLY') {
     const dias = config.daysOfWeek;
@@ -44,6 +46,13 @@ export function RecurrenceEditor({ value, onChange, referenceDate = new Date(), 
     const next = days?.includes(day) ? days.filter(item => item !== day) : [...(days ?? []), day].sort((a, b) => a - b);
     onChange({ ...value, config: { ...value.config, [monthly ? 'daysOfMonth' : 'daysOfWeek']: next } });
   };
+  const setTime = (time: string, period: DayPeriod | '') => {
+    const config = { ...value.config };
+    if (isValidCycleTime(time)) config.time = time; else delete config.time;
+    // A hora marcada já diz a parte do dia; a parte escolhida só vale sem hora.
+    if (period && !isValidCycleTime(time)) config.period = period; else delete config.period;
+    onChange({ ...value, config });
+  };
   const day = value.config.day ?? referenceDate.getDate();
   const month = value.config.month ?? referenceDate.getMonth() + 1;
   return <fieldset disabled={disabled} className="space-y-3 min-w-0">
@@ -54,7 +63,7 @@ export function RecurrenceEditor({ value, onChange, referenceDate = new Date(), 
         <span className="rec-pilula" aria-hidden="true" />
         {TIPOS.map(item => <button key={item.type} type="button" role="radio" aria-checked={value.type === item.type} className="rec-segmento" onClick={() => {
           if (item.type === value.type) return;
-          onChange({ type: item.type, config: { ...defaultRecurrenceConfig(item.type, referenceDate), ...(value.config.until ? { until: value.config.until } : {}) } });
+          onChange({ type: item.type, config: { ...defaultRecurrenceConfig(item.type, referenceDate), ...(value.config.until ? { until: value.config.until } : {}), ...(value.config.time ? { time: value.config.time } : {}), ...(value.config.period ? { period: value.config.period } : {}) } });
         }}>{item.rotulo}</button>)}
       </div>
     </div>
@@ -72,6 +81,17 @@ export function RecurrenceEditor({ value, onChange, referenceDate = new Date(), 
         </button>)}
       </div>
     </fieldset>}
+    <div className="rec-hora">
+      <label className="space-y-2" htmlFor={`${id}-time`}><span className="rec-rotulo">Horário (opcional)</span>
+        <input id={`${id}-time`} type="time" className={control} value={value.config.time ?? ''} onChange={event => setTime(event.target.value, '')} />
+      </label>
+      <label className="space-y-2" htmlFor={`${id}-period`}><span className="rec-rotulo">Ou só a parte do dia</span>
+        <select id={`${id}-period`} className={control} value={cyclePeriod(value.config) ?? ''} disabled={Boolean(value.config.time)} onChange={event => setTime('', event.target.value as DayPeriod | '')}>
+          <option value="">Sem horário</option>
+          {DAY_PERIODS.map(period => <option key={period.id} value={period.id}>{period.label}</option>)}
+        </select>
+      </label>
+    </div>
     <details className="rec-final" open={Boolean(value.config.until)}><summary>{value.config.until ? 'Data final definida' : 'Definir data final (opcional)'}</summary>
     <label htmlFor={`${id}-until`} className="block space-y-2"><span className="rec-rotulo">Repetir até (opcional)</span>
       <input id={`${id}-until`} type="date" className={control} value={value.config.until ?? ''}
