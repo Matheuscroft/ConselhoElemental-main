@@ -92,12 +92,18 @@ function validRecipiente(value: unknown): value is Recipiente {
   return typeof item.id === 'string' && typeof item.nome === 'string' && Number.isFinite(item.volumeMl) && item.volumeMl > 0;
 }
 
-export function validarRecipiente(nome: string, volumeMl: number, tipo: TipoRecipiente): { nome: string; volumeMl: number; tipo: TipoRecipiente } {
-  const limpo = nome.trim();
-  if (!limpo || limpo.length > LIMITES.nomeMax) throw new Error(`Dê um nome com até ${LIMITES.nomeMax} letras.`);
+/** One amount of water, from a vessel or typed freely: a whole number of ml within the vessel range. */
+export function validarVolume(volumeMl: number): number {
   if (!Number.isInteger(volumeMl) || volumeMl < LIMITES.volumeMinMl || volumeMl > LIMITES.volumeMaxMl) {
     throw new Error(`Use um volume inteiro entre ${LIMITES.volumeMinMl} e ${LIMITES.volumeMaxMl} ml.`);
   }
+  return volumeMl;
+}
+
+export function validarRecipiente(nome: string, volumeMl: number, tipo: TipoRecipiente): { nome: string; volumeMl: number; tipo: TipoRecipiente } {
+  const limpo = nome.trim();
+  if (!limpo || limpo.length > LIMITES.nomeMax) throw new Error(`Dê um nome com até ${LIMITES.nomeMax} letras.`);
+  validarVolume(volumeMl);
   if (!['copo', 'garrafa', 'caneca', 'squeeze'].includes(tipo)) throw new Error('Escolha o tipo do recipiente.');
   return { nome: limpo, volumeMl, tipo };
 }
@@ -143,6 +149,19 @@ export function calcularMetaDiaria(perfil: PerfilHidratacao): MetaDiaria {
 
 export interface RegistroAgua { quantity: number; recordedAt: string }
 
+/**
+ * A meta que valeu num dia: a do último registro daquele dia que a guardou. Registros anteriores a
+ * 04/12/2026 não guardam meta; para eles, `null` (quem lê usa a meta atual).
+ */
+export function metaDoDia(registros: readonly { dateKey: string; recordedAt: string; target?: number }[], dateKey: string): number | null {
+  let ultimo: { recordedAt: string; target: number } | null = null;
+  for (const item of registros) {
+    if (item.dateKey !== dateKey || typeof item.target !== 'number' || !(item.target > 0)) continue;
+    if (!ultimo || Date.parse(item.recordedAt) >= Date.parse(ultimo.recordedAt)) ultimo = { recordedAt: item.recordedAt, target: item.target };
+  }
+  return ultimo?.target ?? null;
+}
+
 /** Soma do que foi registrado na última hora antes de `agora` (inclui o registro que acabou de entrar). */
 export function volumeNaUltimaHora(registros: readonly RegistroAgua[], agora: Date): number {
   const fim = agora.getTime(), inicio = fim - 60 * 60 * 1000;
@@ -150,6 +169,21 @@ export function volumeNaUltimaHora(registros: readonly RegistroAgua[], agora: Da
     const instante = Date.parse(item.recordedAt);
     return instante > inicio && instante <= fim ? total + item.quantity : total;
   }, 0);
+}
+
+/**
+ * O registro que fez o dia alcançar a meta (o primeiro, na ordem em que foram feitos) e o quanto o dia
+ * passou dela. Sem meta alcançada, `null`.
+ */
+export function metaAlcancada<T extends RegistroAgua & { id: string }>(registros: readonly T[], metaMl: number): { registro: T; excedenteMl: number } | null {
+  if (!(metaMl > 0)) return null;
+  const ordem = [...registros].sort((a, b) => Date.parse(a.recordedAt) - Date.parse(b.recordedAt));
+  let soma = 0;
+  for (const registro of ordem) {
+    soma += registro.quantity;
+    if (soma >= metaMl) return { registro, excedenteMl: ordem.reduce((total, item) => total + item.quantity, 0) - metaMl };
+  }
+  return null;
 }
 
 export const passouDoLimiteNaHora = (registros: readonly RegistroAgua[], agora: Date) =>

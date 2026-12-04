@@ -17,6 +17,7 @@ export interface AppState {
   addHydrationVessel: (nome: string, volumeMl: number, tipo: TipoRecipiente) => Recipiente;
   setHydrationVesselArchived: (vesselId: string, arquivado: boolean) => void;
   drinkWater: (vesselId: string, date?: Date) => string;
+  drinkWaterAmount: (volumeMl: number, date?: Date) => string;
   undoWater: (entryId: string) => void;
   // ========== CONTAS ==========
   // ========== USUÁRIO ==========
@@ -80,7 +81,7 @@ export interface AppState {
   updateHabit: (habitId: string, updates: Partial<Habit>) => void;
   configureHabitDailyTracking: (habitId: string, config: HabitDailyTracking) => void;
   /** `quantity` defaults to the counter's step; Hidratação passes the vessel's volume. */
-  recordHabitQuantity: (habitId: string, date: Date, options?: { quantity?: number; vesselId?: string }) => string;
+  recordHabitQuantity: (habitId: string, date: Date, options?: { quantity?: number; vesselId?: string; target?: number }) => string;
   removeHabitQuantity: (habitId: string, entryId: string) => void;
   deleteHabit: (habitId: string) => void;
   completeHabit: (

@@ -11,6 +11,8 @@
 .hidra-total { margin: 0; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .hidra-total strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-display); color: var(--hidra); }
 .hidra-total span { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); white-space: nowrap; }
+.hidra-excedente { display: block; margin-top: 6px; font-size: var(--ds-text-small); font-weight: 500; color: var(--hidra); white-space: nowrap; }
+.hidra-marco { margin-inline-start: 8px; padding: 1px 8px; border-radius: 999px; font-size: var(--ds-text-micro); color: var(--hidra); background: color-mix(in srgb, var(--hidra) 16%, transparent); white-space: nowrap; }
 .hidra-estado { margin: 8px 0 0; max-width: 40ch; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
 
 .hidra-copo { inline-size: 96px; block-size: auto; overflow: visible; }
@@ -38,6 +40,13 @@
 .hidra-recipiente > strong { font-family: var(--ds-font-heading); font-weight: 500; font-variant-numeric: tabular-nums; }
 .hidra-recipiente:hover { border-color: color-mix(in srgb, var(--hidra) 60%, transparent); }
 .hidra-recipiente:active { transform: scale(.955); transition-duration: var(--ds-duration-press); }
+.hidra-recipiente-livre { border-style: dashed; background: transparent; }
+.hidra-recipiente-livre > strong { font-family: inherit; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.hidra-recipiente-livre[aria-expanded="true"] { border-style: solid; border-color: var(--hidra); }
+.hidra-livre { grid-template-columns: minmax(0, 1fr) auto; align-items: end; margin-top: 12px; }
+.hidra-livre-acoes { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.hidra-form.hidra-livre .elemental-action { justify-self: auto; }
+@media (max-width: 480px) { .hidra-livre { grid-template-columns: 1fr; } }
 
 .hidra-mensagem:empty { display: none; }
 .hidra-mensagem, .hidra-erro { margin: 10px 0 0; font-size: var(--ds-text-small); }

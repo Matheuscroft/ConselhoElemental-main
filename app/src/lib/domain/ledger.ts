@@ -215,11 +215,14 @@ function dayEvents(core: Data): LedgerEvent[] {
   const { closes, done } = readClosedDays(core);
   if (!closes.length) return [];
   const dueOf = (close: { due: readonly DueItem[] }) => close.due;
+  // Hydration stays out of the Harmonia (rule B, Matheus, 04/12/2026): drinking less than the goal never
+  // keeps a day from being impecável. Its cycle still pays its completion and its milestones.
+  const outsideHarmony = new Set(list(core.habits).filter(habit => habit.sourceModule === 'modulo_hidratacao' && typeof habit.id === 'string').map(habit => `habit:${habit.id}`));
 
   const events: LedgerEvent[] = [];
   const base = { rootId: null, areaId: null, subareaId: null, occurredAt: null, minutes: null } as const;
   for (const close of closes) {
-    const day = close.id as string, due = dueOf(close);
+    const day = close.id as string, due = dueOf(close).filter(item => !outsideHarmony.has(item.ref));
     if (!due.length || !due.every(item => done(item.ref, day))) continue;
     for (const where of ELEMENTS) events.push({ ...base, id: `harmony:${day}:${where}`, source: 'harmony', subjectId: null, day, element: where, xp: RESONANCE.harmonyPerElement, ruleset: 'day-harmony-v1' });
   }

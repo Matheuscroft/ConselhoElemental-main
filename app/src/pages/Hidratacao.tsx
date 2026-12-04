@@ -1,13 +1,13 @@
 import { useId, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Archive, ArchiveRestore, Coffee, CupSoda, GlassWater, Milk, Plus, Undo2 } from 'lucide-react';
+import { ArrowLeft, Archive, ArchiveRestore, Coffee, CupSoda, GlassWater, Milk, PencilLine, Plus, Undo2 } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
 import { useAppStore } from '@/stores/appStore';
 import { dailyQuantity } from '@/lib/cycles/daily-tracking';
 import { isHabitCompletedOnDate } from '@/stores/app/helpers';
 import { findHydrationHabit } from '@/stores/app/hydration';
 import {
-  AREA_NUTRICAO, LIMITES, UNIDADE_AGUA, calcularMetaDiaria, passouDoLimiteNaHora, readHydrationSettings,
+  AREA_NUTRICAO, LIMITES, UNIDADE_AGUA, calcularMetaDiaria, metaAlcancada, passouDoLimiteNaHora, readHydrationSettings,
   type ClimaHidratacao, type PerfilHidratacao, type Recipiente, type TipoRecipiente,
 } from '@/lib/hidratacao/meta';
 import { areaHref } from '@/components/elemental/navigation';
@@ -41,7 +41,7 @@ export function Hidratacao() {
   const id = useId();
   const user = useAppStore(state => state.user);
   const habits = useAppStore(state => state.habits);
-  const { drinkWater, undoWater, addHydrationVessel, setHydrationVesselArchived, saveHydrationProfile } = useAppStore();
+  const { drinkWater, drinkWaterAmount, undoWater, addHydrationVessel, setHydrationVesselArchived, saveHydrationProfile } = useAppStore();
   const settings = readHydrationSettings(user.hydration);
   const habit = findHydrationHabit(habits);
   const hoje = new Date();
@@ -50,8 +50,9 @@ export function Hidratacao() {
   const { items, total } = dailyQuantity(habit?.dailyEntries ?? [], hoje, UNIDADE_AGUA);
   const concluido = !!habit && isHabitCompletedOnDate(habit, hoje);
   const excesso = passouDoLimiteNaHora(items, hoje);
+  const alcance = metaAlcancada(items, alvo);
   const visiveis = settings.recipientes.filter(item => !item.arquivado);
-  const nomeDe = (vesselId?: string) => settings.recipientes.find(item => item.id === vesselId)?.nome ?? 'Registro';
+  const nomeDe = (vesselId?: string) => vesselId ? settings.recipientes.find(item => item.id === vesselId)?.nome ?? 'Registro' : 'Valor livre';
 
   // Feedback shows in the section where the action happened.
   const [retorno, setRetorno] = useState<{ onde: Secao; aviso: string; erro: string }>({ onde: 'beber', aviso: '', erro: '' });
@@ -64,6 +65,11 @@ export function Hidratacao() {
   </>;
 
   const beber = (recipiente: Recipiente) => agir('beber', () => { drinkWater(recipiente.id); }, `${recipiente.nome} registrado: ${ml(recipiente.volumeMl)}.`);
+  const [livreAberto, setLivreAberto] = useState(false);
+  const beberLivre = (volume: number) => {
+    try { drinkWaterAmount(volume); setLivreAberto(false); setRetorno({ onde: 'beber', aviso: `Valor livre registrado: ${ml(volume)}.`, erro: '' }); return true; }
+    catch (error) { setRetorno({ onde: 'beber', aviso: '', erro: erroDe(error) }); return false; }
+  };
 
   return <AppLayout>
     <div className="elemental-system hidratacao">
@@ -76,9 +82,11 @@ export function Hidratacao() {
         <CopoDoDia nivel={alvo ? Math.min(1, total / alvo) : 0} />
         <div className="hidra-dia-texto">
           <h1 id={`${id}-titulo`}>Hidratação</h1>
-          <p className="hidra-total"><strong>{ml(total)}</strong> <span>de {ml(alvo)}</span></p>
-          <p className="hidra-estado" aria-live="polite">{concluido ? 'Meta do dia alcançada. O ciclo de hoje está concluído.'
-            : total >= alvo ? 'Meta do dia alcançada.' : `Faltam ${ml(alvo - total)} para a meta de hoje.`}</p>
+          <p className="hidra-total"><strong>{ml(total)}</strong> <span>de {ml(alvo)}</span>
+            {alcance && alcance.excedenteMl > 0 && <span className="hidra-excedente">+{ml(alcance.excedenteMl)} acima da meta</span>}</p>
+          <p className="hidra-estado" aria-live="polite">{alcance
+            ? `Meta alcançada às ${hora(alcance.registro.recordedAt)}.${concluido ? ' O ciclo de hoje está concluído.' : ''}`
+            : `Faltam ${ml(alvo - total)} para a meta de hoje.`}</p>
         </div>
       </section>
 
@@ -91,7 +99,12 @@ export function Hidratacao() {
           return <button key={recipiente.id} type="button" className="hidra-recipiente elemental-press" aria-label={`Beber ${recipiente.nome}, ${ml(recipiente.volumeMl)}`} onClick={() => beber(recipiente)}>
             <Icone size={22} aria-hidden="true" /><span>{recipiente.nome}</span><strong>{ml(recipiente.volumeMl)}</strong>
           </button>;
-        })}</div>
+        })}
+          <button type="button" className="hidra-recipiente hidra-recipiente-livre elemental-press" aria-expanded={livreAberto} aria-controls={`${id}-livre`} onClick={() => setLivreAberto(aberto => !aberto)}>
+            <PencilLine size={22} aria-hidden="true" /><span>Outro valor</span><strong>Digitar ml</strong>
+          </button>
+        </div>
+        {livreAberto && <ValorLivre id={`${id}-livre`} onRegistrar={beberLivre} onCancelar={() => setLivreAberto(false)} />}
         {retornoEm('beber')}
       </section>
 
@@ -100,7 +113,8 @@ export function Hidratacao() {
         {items.length === 0 ? <p className="hidra-vazio">Nenhum registro hoje. Comece pelo recipiente que estiver à mão.</p>
           : <ol className="hidra-registros">{[...items].reverse().map(entry => <li key={entry.id} className="ds-linha">
             <GlassWater aria-hidden="true" />
-            <span><strong>{nomeDe(entry.vesselId)}</strong> <small>{hora(entry.recordedAt)}</small></span>
+            <span><strong>{nomeDe(entry.vesselId)}</strong> <small>{hora(entry.recordedAt)}</small>
+              {alcance?.registro.id === entry.id && <small className="hidra-marco">Meta alcançada</small>}</span>
             <span className="hidra-registro-acoes"><span className="ds-linha-valor">{ml(entry.quantity)}</span>
               <button type="button" className="ds-elo" aria-label={`Desfazer ${nomeDe(entry.vesselId)} das ${hora(entry.recordedAt)}`}
                 onClick={() => agir('beber', () => undoWater(entry.id), 'Registro desfeito.')}><Undo2 size={16} aria-hidden="true" />Desfazer</button></span>
@@ -114,6 +128,19 @@ export function Hidratacao() {
       <MetaSecao perfil={settings.perfil} retorno={retornoEm('meta')} onSalvar={perfil => agir('meta', () => saveHydrationProfile(perfil), 'Meta atualizada.')} />
     </div>
   </AppLayout>;
+}
+
+/** A free amount, typed in ml: for part of a bottle or a glass that is not among the vessels. */
+function ValorLivre({ id, onRegistrar, onCancelar }: { id: string; onRegistrar: (volume: number) => boolean; onCancelar: () => void }) {
+  const [volume, setVolume] = useState('');
+  const enviar = (event: FormEvent) => { event.preventDefault(); if (onRegistrar(Number(volume))) setVolume(''); };
+  return <form id={id} className="hidra-form hidra-livre" onSubmit={enviar} onKeyDown={event => { if (event.key === 'Escape') onCancelar(); }}>
+    <label htmlFor={`${id}-volume`}>Quanto você bebeu (ml)<input id={`${id}-volume`} required autoFocus type="number" inputMode="numeric" min={LIMITES.volumeMinMl} max={LIMITES.volumeMaxMl} step={1} placeholder="Ex.: 250" value={volume} onChange={event => setVolume(event.target.value)} /></label>
+    <div className="hidra-livre-acoes">
+      <button type="submit" className="elemental-action"><Plus size={16} aria-hidden="true" />Registrar</button>
+      <button type="button" className="ds-elo" onClick={onCancelar}>Cancelar</button>
+    </div>
+  </form>;
 }
 
 function RecipientesSecao({ recipientes, retorno, onAdd, onArquivar }: {

@@ -53,7 +53,7 @@ export function auditCriticalProgress(snapshot: ProgressSnapshot): CriticalProgr
   }
   function entity(item: Data, path: string) {
     for (const name of nestedLists) if (name in item) list(item[name], `${path}.${name}`, (child, location) => {
-      if (name === 'dailyEntries' && (!positive(child.quantity) || !nonempty(child.unit) || !('dateKey' in child) || !validDate(child.recordedAt))) add(location, 'Registro de quantidade incompleto.');
+      if (name === 'dailyEntries' && (!positive(child.quantity) || !nonempty(child.unit) || !('dateKey' in child) || !validDate(child.recordedAt) || ('target' in child && !positive(child.target)))) add(location, 'Registro de quantidade incompleto.');
       if (name === 'completions' && (!nonempty(child.habitId) || !validDate(child.completionDate) || !nonnegative(child.scoreEarned) || !nonnegative(child.timeSpentMinutes))) add(location, 'Registro de conclusão incompleto.');
       entity(child, location);
     });

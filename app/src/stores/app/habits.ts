@@ -86,7 +86,8 @@ export const createHabitsSlice = (set: StoreSet, get: StoreGet) => ({
         const quantity = options?.quantity ?? config.step;
         if (!Number.isFinite(quantity) || quantity <= 0 || quantity > 1_000_000) throw new Error('Informe uma quantidade válida.');
         const entry = { id: crypto.randomUUID(), dateKey: dailyDateKey(date), quantity, unit: config.unit, recordedAt: new Date().toISOString(),
-          ...(options?.vesselId ? { vesselId: options.vesselId } : {}) };
+          ...(options?.vesselId ? { vesselId: options.vesselId } : {}),
+          ...(options?.target !== undefined && Number.isFinite(options.target) && options.target > 0 ? { target: options.target } : {}) };
         get().updateHabit(habitId, { dailyEntries: [...(habit.dailyEntries ?? []), entry] });
         return entry.id;
       },

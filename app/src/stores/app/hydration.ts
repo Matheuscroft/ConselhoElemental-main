@@ -5,10 +5,10 @@
  * É código do módulo: chama as ações do Core (ciclos), e o Core não importa nada daqui.
  */
 import {
-  AREA_NUTRICAO, SUBAREA_HIDRATACAO, UNIDADE_AGUA, calcularMetaDiaria, readHydrationSettings, validarPerfil, validarRecipiente,
+  AREA_NUTRICAO, SUBAREA_HIDRATACAO, UNIDADE_AGUA, calcularMetaDiaria, metaDoDia, readHydrationSettings, validarPerfil, validarRecipiente, validarVolume,
   type HydrationSettings, type PerfilHidratacao, type Recipiente, type TipoRecipiente,
 } from '@/lib/hidratacao/meta';
-import { dailyQuantity } from '@/lib/cycles/daily-tracking';
+import { dailyDateKey, dailyQuantity } from '@/lib/cycles/daily-tracking';
 import type { Habit } from '@/types';
 import { isHabitCompletedOnDate } from './helpers';
 import type { StoreGet, StoreSet } from './types';
@@ -20,14 +20,25 @@ const dateFromKey = (key: string) => { const [y, m, d] = key.split('-').map(Numb
 export const findHydrationHabit = (habits: readonly Habit[]): Habit | undefined =>
   habits.find(habit => habit.sourceModule === 'modulo_hidratacao' && !habit.parentId);
 
+/** The goal of a day: the one its records saved, or the current one when they saved none. */
+const goalOf = (habit: Habit, date: Date) => metaDoDia(habit.dailyEntries ?? [], dailyDateKey(date)) ?? habit.dailyTracking?.target ?? 0;
+
 /** Completion follows the day's goal: reaching it completes, dropping below it undoes. */
 export function settleHydrationDay(get: StoreGet, habitId: string, date: Date) {
   const habit = get().habits.find(item => item.id === habitId);
   if (!habit?.dailyTracking || habit.sourceModule !== 'modulo_hidratacao') return;
   const { total } = dailyQuantity(habit.dailyEntries ?? [], date, habit.dailyTracking.unit);
-  const completed = isHabitCompletedOnDate(habit, date);
-  if (total >= habit.dailyTracking.target && !completed) get().completeHabit(habit.id, 0, date);
-  else if (total < habit.dailyTracking.target && completed) get().uncompleteHabit(habit.id, date);
+  const completed = isHabitCompletedOnDate(habit, date), goal = goalOf(habit, date);
+  if (total >= goal && !completed) get().completeHabit(habit.id, 0, date);
+  else if (total < goal && completed) get().uncompleteHabit(habit.id, date);
+}
+
+/** One drink: the amount, the vessel if any, and the goal of that day, kept with the record for the history. */
+function drink(get: StoreGet, quantity: number, vesselId: string | undefined, date: Date): string {
+  const habit = get().ensureHydrationHabit();
+  const entryId = get().recordHabitQuantity(habit.id, date, { quantity, ...(vesselId ? { vesselId } : {}), target: goalOf(habit, date) });
+  settleHydrationDay(get, habit.id, date);
+  return entryId;
 }
 
 export const createHydrationSlice = (_set: StoreSet, get: StoreGet) => ({
@@ -53,7 +64,12 @@ export const createHydrationSlice = (_set: StoreSet, get: StoreGet) => ({
     const habit = findHydrationHabit(get().habits);
     if (!habit?.dailyTracking) return;
     const { metaMl } = calcularMetaDiaria(validated);
-    get().updateHabit(habit.id, { dailyTracking: { ...habit.dailyTracking, target: metaMl } });
+    // Today's records take the new goal (the goal of a day is the one in force when it ends); past days keep theirs.
+    const todayKey = dailyDateKey(new Date());
+    get().updateHabit(habit.id, {
+      dailyTracking: { ...habit.dailyTracking, target: metaMl },
+      dailyEntries: (habit.dailyEntries ?? []).map(entry => entry.dateKey === todayKey && entry.target !== undefined ? { ...entry, target: metaMl } : entry),
+    });
     // A new goal can be reached by what was already drunk today; it never takes back a completion.
     const today = new Date(), updated = get().habits.find(item => item.id === habit.id);
     if (updated?.dailyTracking && !isHabitCompletedOnDate(updated, today)
@@ -79,10 +95,12 @@ export const createHydrationSlice = (_set: StoreSet, get: StoreGet) => ({
   drinkWater: (vesselId: string, date: Date = new Date()): string => {
     const vessel = get().hydrationSettings().recipientes.find(item => item.id === vesselId);
     if (!vessel || vessel.arquivado) throw new Error('Escolha um recipiente disponível.');
-    const habit = get().ensureHydrationHabit();
-    const entryId = get().recordHabitQuantity(habit.id, date, { quantity: vessel.volumeMl, vesselId: vessel.id });
-    settleHydrationDay(get, habit.id, date);
-    return entryId;
+    return drink(get, vessel.volumeMl, vessel.id, date);
+  },
+
+  /** A free amount (part of a bottle, a glass away from home): it counts like a vessel and names none. */
+  drinkWaterAmount: (volumeMl: number, date: Date = new Date()): string => {
+    return drink(get, validarVolume(volumeMl), undefined, date);
   },
 
   undoWater: (entryId: string) => {

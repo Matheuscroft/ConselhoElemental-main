@@ -430,6 +430,8 @@ O Core classifica cada dia fechado, uma única vez por `(user_id, local_date)`, 
 
 `RESTORATIVE` concluído conta como `COMPLETED`; sua recuperação ordinária por duração decorre exclusivamente da execução restauradora, nunca do estado do dia. Um `SKIPPED` permite classificar o dia como Gerenciado, mas sempre exclui o status Impecável.
 
+O ciclo do Módulo de Hidratação (`sourceModule: 'modulo_hidratacao'`) fica fora do Bônus de Harmonia (regra B, Matheus, 04/12/2026, revisável): continua no snapshot do dia, mas não bater a meta de água nunca impede o dia Impecável, e um dia em que só a água estava prevista não é Impecável. A conclusão do ciclo e os Marcos de Consistência dele seguem as regras comuns.
+
 O Bônus de Harmonia é fixo e versionado: `DAILY_FLAWLESS_XP_PER_ELEMENT = 25`, aplicado uma vez a cada um dos quatro Elementos, totalizando 100 XP. Não existe parâmetro de Prana associado. A aplicação é idempotente por `(user_id, local_date)`. Caso um Undo posterior altere o resultado diário, o Core remove fisicamente o registro do bônus diário afetado e subtrai os XP efetivamente aplicados, sem criar lançamento compensatório; o marcador de fechamento permanece para evitar pagamento duplicado. Nenhum caminho desse fluxo pode escrever em `prana_level`.
 
 ### 9.4 Marcos de Consistência

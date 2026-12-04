@@ -50,6 +50,17 @@ test('aviso de excesso olha só a última hora', () => {
   assert.equal(meta.passouDoLimiteNaHora([reg(500, 10), reg(600, 70)], agora), false);
 });
 
+test('a meta alcançada aponta o registro que a cruzou, na ordem em que foram feitos, e o quanto passou', () => {
+  const r = (id, quantity, hora) => ({ id, quantity, recordedAt: `2026-12-04T${hora}:00.000Z` });
+  const registros = [r('c', 500, '15:00'), r('a', 1500, '09:00'), r('b', 300, '12:00'), r('d', 200, '18:00')];
+  const alcance = meta.metaAlcancada(registros, 2000);
+  assert.equal(alcance.registro.id, 'c');
+  assert.equal(alcance.excedenteMl, 500);
+  assert.equal(meta.metaAlcancada(registros.slice(1, 3), 2000), null);
+  assert.equal(meta.metaAlcancada([r('x', 2000, '10:00')], 2000).excedenteMl, 0);
+  assert.equal(meta.metaAlcancada(registros, 0), null);
+});
+
 test('beber cria um único ciclo de Hidratação em Terra › Nutrição e registra o volume do recipiente', () => {
   const { store } = fixture();
   store.getState().drinkWater('recipiente-garrafa');
@@ -98,6 +109,52 @@ test('mudar a meta para baixo conclui com o que já foi bebido; recipientes pró
   store.getState().setHydrationVesselArchived(meu.id, true);
   assert.throws(() => store.getState().drinkWater(meu.id), /recipiente disponível/);
   assert.equal(store.getState().user.hydration.recipientes.find(item => item.id === meu.id).arquivado, true);
+});
+
+test('um valor livre soma como um recipiente, sem nomear nenhum, e respeita a mesma faixa', () => {
+  const { store } = fixture();
+  const prana = store.getState().user.pranaLevel;
+  store.getState().saveHydrationProfile({ clima: 'ameno', metaManualMl: 1000 });
+  store.getState().drinkWater('recipiente-garrafa');
+  const livre = store.getState().drinkWaterAmount(500);
+  const entrada = ciclo(store).dailyEntries.find(entry => entry.id === livre);
+  assert.equal(entrada.quantity, 500);
+  assert.equal('vesselId' in entrada, false);
+  assert.equal(totalHoje(store), 1000);
+  assert.equal(ciclo(store).completions.length, 1, 'o valor livre também alcança a meta');
+  for (const invalido of [0, 10, 2001, 250.5, Number.NaN]) {
+    assert.throws(() => store.getState().drinkWaterAmount(invalido), /volume inteiro entre 20 e 2000 ml/);
+  }
+  assert.equal(ciclo(store).dailyEntries.length, 2);
+  store.getState().undoWater(livre);
+  assert.equal(totalHoje(store), 500);
+  assert.equal(ciclo(store).completions.length, 0);
+  assert.equal(store.getState().user.pranaLevel, prana);
+});
+
+test('cada registro guarda a meta do dia: mudar a meta hoje muda a de hoje, nunca a dos dias passados', () => {
+  const { store } = fixture();
+  const ontem = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const chave = data => ciclo(store).dailyEntries.find(entry => entry.dateKey === data)?.dateKey;
+  store.getState().saveHydrationProfile({ clima: 'ameno', metaManualMl: 2500 });
+  store.getState().drinkWater('recipiente-garrafa-1l', ontem);
+  store.getState().drinkWaterAmount(2000, ontem);
+  store.getState().drinkWater('recipiente-garrafa');
+  const [registroDeOntem] = ciclo(store).dailyEntries;
+  const diaDeOntem = registroDeOntem.dateKey, diaDeHoje = ciclo(store).dailyEntries.at(-1).dateKey;
+  assert.ok(chave(diaDeOntem) && diaDeOntem !== diaDeHoje);
+  assert.deepEqual(ciclo(store).dailyEntries.map(entry => entry.target), [2500, 2500, 2500]);
+  assert.equal(meta.metaDoDia(ciclo(store).dailyEntries, diaDeOntem), 2500);
+
+  store.getState().saveHydrationProfile({ clima: 'ameno', metaManualMl: 3000 });
+  assert.equal(meta.metaDoDia(ciclo(store).dailyEntries, diaDeOntem), 2500, 'ontem guarda a meta de ontem: 3 L contra 2,5 L');
+  assert.equal(meta.metaDoDia(ciclo(store).dailyEntries, diaDeHoje), 3000, 'hoje passa a valer a nova meta');
+  assert.equal(dailyQuantity(ciclo(store).dailyEntries, ontem, 'ml').total, 3000);
+  assert.equal(ciclo(store).completions.length, 1, 'ontem concluído com a meta de ontem');
+  store.getState().drinkWater('recipiente-copo', ontem);
+  assert.equal(ciclo(store).dailyEntries.at(-1).target, 2500, 'lançar depois num dia passado usa a meta daquele dia');
+  assert.equal(meta.metaDoDia([], diaDeHoje), null);
+  assert.equal(meta.metaDoDia([{ dateKey: diaDeHoje, recordedAt: '2026-12-04T10:00:00.000Z', quantity: 200 }], diaDeHoje), null, 'registros antigos sem meta');
 });
 
 test('o contador genérico dos Ciclos não reconfigura a Hidratação', () => {
