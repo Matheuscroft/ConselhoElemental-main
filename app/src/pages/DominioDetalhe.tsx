@@ -130,16 +130,17 @@ function DomainWorkspace({ areaId }: { areaId?: string }) {
       <div className="domains-subarea-grid">{searchedSubareas.map((subarea, position) => {
         const isYogaSubarea = subarea.id === 'sub-saude-yoga';
         const isCalisteniaSubarea = subarea.id === 'sub-saude-calistenia';
-        const dedicatedPath = isYogaSubarea ? '/dominios/yoga' : isCalisteniaSubarea ? '/dominios/calistenia' : null;
+        const isHidratacaoSubarea = subarea.id === 'sub-nutricao-hidratacao';
+        const dedicatedPath = isYogaSubarea ? '/dominios/yoga' : isCalisteniaSubarea ? '/dominios/calistenia' : isHidratacaoSubarea ? '/hidratacao' : null;
         const linkedTaskCount = tasks.filter((task) =>
           task.subareaId === subarea.id ||
           task.subareaSecondaryId1 === subarea.id ||
           task.subareaSecondaryId2 === subarea.id
         ).length;
         const linkedHabitCount = habits.filter((habit) => habit.subareaId === subarea.id).length;
-        return <article className="domain-subarea" key={subarea.id} data-luz data-ativa="" data-element={area.elementId} style={{ '--i': position } as CSSProperties}><div className="domain-subarea-heading"><SigiloSubarea elemento={area.elementId} nome={subarea.name} ativo /><div><h3>{subarea.name}</h3><small>{subarea.isCustom ? 'Subárea personalizada' : element.name}</small></div></div>
+        return <article className="domain-subarea" key={subarea.id} data-luz data-ativa="" data-modulo={dedicatedPath ? '' : undefined} data-element={area.elementId} style={{ '--i': position } as CSSProperties}><div className="domain-subarea-heading"><SigiloSubarea elemento={area.elementId} nome={subarea.name} ativo /><div><h3>{subarea.name}</h3><small>{subarea.isCustom ? 'Subárea personalizada' : element.name}</small></div></div>
           <dl><div><dt>Encargos</dt><dd>{linkedTaskCount}</dd></div><div><dt>Ciclos</dt><dd>{linkedHabitCount}</dd></div></dl>
-          {dedicatedPath && <Link className="domain-module-link" to={dedicatedPath}>Abrir {isYogaSubarea ? 'Yoga' : 'Calistenia'}<ArrowUpRight size={18} aria-hidden="true" /></Link>}
+          {dedicatedPath && <Link className="domain-module-link" to={dedicatedPath}>Abrir {isYogaSubarea ? 'Yoga' : isCalisteniaSubarea ? 'Calistenia' : 'Hidratação'}<ArrowUpRight size={18} aria-hidden="true" /></Link>}
           {subarea.isCustom && <div className="domain-subarea-actions"><button type="button" className="domain-delete" aria-label={`Remover ${subarea.name}`} onClick={() => setRemoveId(subarea.id)}><Trash2 size={18} aria-hidden="true" /></button></div>}
         </article>;
       })}</div>

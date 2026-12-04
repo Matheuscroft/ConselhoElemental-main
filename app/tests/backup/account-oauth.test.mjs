@@ -6,7 +6,7 @@ import {createClient} from '@supabase/supabase-js';
 
 const built=await build({stdin:{contents:"export * from './src/lib/backup/account-oauth';export * from './src/lib/backup/account-return';export * from './src/lib/backup/account-session';export * from './src/lib/backup/account-auth-messages';",resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,external:['@supabase/supabase-js'],logLevel:'silent'});
 const mod={exports:{}};new Function('require','module','exports',built.outputFiles[0].text)(createRequire(import.meta.url),mod,mod.exports);
-const {ACCOUNT_OAUTH_REDIRECT,ACCOUNT_OAUTH_LABELS,startAccountOAuth,completeAccountOAuth,oauthReturnFailure,oauthPkceOptions,clearOAuthAttempt,captureAccountReturn,takeOAuthReturn,ACCOUNT_OAUTH_PENDING_KEY,createAccountReviewSession,accountAuthMessage}=mod.exports;
+const {accountOAuthRedirect,ACCOUNT_OAUTH_REDIRECT,ACCOUNT_OAUTH_LABELS,startAccountOAuth,completeAccountOAuth,oauthReturnFailure,oauthPkceOptions,clearOAuthAttempt,captureAccountReturn,takeOAuthReturn,ACCOUNT_OAUTH_PENDING_KEY,createAccountReviewSession,accountAuthMessage}=mod.exports;
 
 const PROJECT='https://synthetic.invalid',uid='11111111-1111-4111-8111-111111111111';
 const store=()=>{const m=new Map();return {m,getItem:k=>m.get(k)??null,setItem:(k,v)=>void m.set(k,String(v)),removeItem:k=>void m.delete(k)};};
@@ -16,6 +16,17 @@ const clean=text=>{for(const secret of SECRETS)assert.ok(!String(text).includes(
 test('redirectTo is the fixed production return and labels are in Portuguese',()=>{
  assert.equal(ACCOUNT_OAUTH_REDIRECT,'https://conselho-elemental-main.vercel.app/?progresso=conta');
  assert.deepEqual(Object.keys(ACCOUNT_OAUTH_LABELS),['google']);assert.equal(ACCOUNT_OAUTH_LABELS.google,'Continuar com Google');
+});
+
+test('a local dev server gets its own return; every other origin returns to production',async()=>{
+ assert.equal(accountOAuthRedirect('http://localhost:5173'),'http://localhost:5173/?progresso=conta');
+ assert.equal(accountOAuthRedirect('http://127.0.0.1:4173'),'http://127.0.0.1:4173/?progresso=conta');
+ for(const other of [undefined,'https://conselho-elemental-main.vercel.app','https://localhost:5173','http://localhost.evil.test','http://evil.test','http://localhost:5173/x','não é url'])
+  assert.equal(accountOAuthRedirect(other),ACCOUNT_OAUTH_REDIRECT,String(other));
+ const calls=[];
+ const client={auth:{signInWithOAuth:async args=>{calls.push(args);return {data:{provider:'google',url:PROJECT+'/auth/v1/authorize?provider=google'},error:null};}}};
+ await startAccountOAuth(client,'google',{projectUrl:PROJECT,storage:store(),origin:'http://localhost:5173'},()=>true);
+ assert.equal(calls[0].options.redirectTo,'http://localhost:5173/?progresso=conta');
 });
 
 test('startAccountOAuth sends only the provider and the fixed redirect, never navigates by itself, and only to the project Auth host',async()=>{

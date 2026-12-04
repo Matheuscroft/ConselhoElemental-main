@@ -235,7 +235,7 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
       const {createAccountReviewSession}=await import('@/lib/backup/account-session');if(!isCurrent(token))return;
       const opened=createAccountReviewSession({url:import.meta.env.VITE_SUPABASE_URL,key:import.meta.env.VITE_SUPABASE_ANON_KEY},undefined,oauthPkceOptions(window.sessionStorage));session.current=opened;
       try{
-        const url=await startAccountOAuth(opened.client,provider,{projectUrl:import.meta.env.VITE_SUPABASE_URL,storage:window.sessionStorage},()=>isCurrent(token)&&session.current===opened);
+        const url=await startAccountOAuth(opened.client,provider,{projectUrl:import.meta.env.VITE_SUPABASE_URL,storage:window.sessionStorage,origin:window.location.origin},()=>isCurrent(token)&&session.current===opened);
         saveRememberChoice(keepConnected,window);// only the boolean survives the provider round trip
         window.location.assign(url);
       }catch(reason){opened.dispose();if(session.current===opened)session.current=null;throw reason;}

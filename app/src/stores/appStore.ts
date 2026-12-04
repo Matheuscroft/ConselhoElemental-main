@@ -20,6 +20,7 @@ import { createSequencesSlice } from './app/sequences';
 import { createGoalsSlice } from './app/goals';
 import { createDraftsSlice } from './app/drafts';
 import { createTimerSlice } from './app/timer';
+import { createHydrationSlice } from './app/hydration';
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -61,6 +62,7 @@ export const useAppStore = create<AppState>()(
       ...createGoalsSlice(set, get),
       ...createDraftsSlice(set, get),
       ...createTimerSlice(set, get),
+      ...createHydrationSlice(set, get),
     });
     },
     {

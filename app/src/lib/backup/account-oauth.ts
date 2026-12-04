@@ -12,6 +12,21 @@ export const ACCOUNT_OAUTH_LABELS: Record<AccountOAuthProvider, string> = { goog
 /** Same fixed return as the e-mail confirmation: the panel allow-list holds only this and ?progresso=recuperar. */
 export const ACCOUNT_OAUTH_REDIRECT = `${PRODUCTION_APP_ORIGIN}/?progresso=conta`;
 export const ACCOUNT_OAUTH_STORAGE_KEY = 'ce-account-oauth';
+const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
+/**
+ * Where the provider sends the browser back. Signing in on a local dev server (plain http on
+ * localhost) returns to that same server, so local stays local; anything else returns to production.
+ * Supabase only honours it when the local address is in the panel's Redirect URLs; otherwise it
+ * falls back to the Site URL (production).
+ */
+export function accountOAuthRedirect(origin?: string): string {
+  if (!origin) return ACCOUNT_OAUTH_REDIRECT;
+  try {
+    const url = new URL(origin);
+    if (url.protocol === 'http:' && LOCAL_HOSTS.includes(url.hostname) && url.origin === origin && !url.username && !url.password) return `${origin}/?progresso=conta`;
+  } catch { /* not a URL: production */ }
+  return ACCOUNT_OAUTH_REDIRECT;
+}
 const FALLBACK = 'Não foi possível entrar pelo provedor. Tente de novo ou use e-mail e senha.';
 
 type Client = Pick<SupabaseClient, 'auth'>;
@@ -28,11 +43,11 @@ function authorizeUrl(value: string, projectUrl: string) {
   return target.toString();
 }
 /** Starts the provider redirect. Resolves with the URL to open; the caller navigates. */
-export async function startAccountOAuth(client: Client, provider: AccountOAuthProvider, options: { projectUrl: string; storage: Store; now?: () => number }, current: () => boolean) {
+export async function startAccountOAuth(client: Client, provider: AccountOAuthProvider, options: { projectUrl: string; storage: Store; now?: () => number; origin?: string }, current: () => boolean) {
   if (!ACCOUNT_OAUTH_PROVIDERS.includes(provider)) throw new Error('Escolha um provedor de acesso disponível.');
   if (!current()) throw new Error('A conferência mudou. Entre novamente.');
   clearOAuthAttempt(options.storage);
-  const result = await client.auth.signInWithOAuth({ provider, options: { redirectTo: ACCOUNT_OAUTH_REDIRECT, skipBrowserRedirect: true } });
+  const result = await client.auth.signInWithOAuth({ provider, options: { redirectTo: accountOAuthRedirect(options.origin), skipBrowserRedirect: true } });
   if (!current()) { clearOAuthAttempt(options.storage); throw new Error('A conferência mudou. Entre novamente.'); }
   if (result.error || !result.data?.url) { clearOAuthAttempt(options.storage); throw new AccountAuthError(accountAuthMessage(result.error, 'oauth', FALLBACK)); }
   let url: string;

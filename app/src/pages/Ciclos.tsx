@@ -36,6 +36,7 @@ import { RecurrenceEditor, resumoDaAgenda, type RecurrenceEditorValue } from '@/
 import { validateRecurrence, dateToInput } from '@/lib/temporal/recurrence';
 import { advanceDailyView } from '@/lib/cycles/daily-view';
 import { CycleDailyCounter } from '@/components/cycles/CycleDailyCounter';
+import { HydrationCycleLink } from '@/components/hidratacao/HydrationCycleLink';
 import { subitemKind, summarizeSubitems } from '@/components/cycles/subitem-semantics';
 import { CycleSubitemIdentity } from '@/components/cycles/CycleSubitemIdentity';
 import { CycleExecutionActions } from '@/components/cycles/CycleExecutionActions';
@@ -2349,8 +2350,9 @@ export const Ciclos: React.FC = () => {
                             )}
                           </div>
 
-                          <CycleDailyCounter key={`${habit.id}:${selectedDate.toDateString()}`} habit={habit} date={selectedDate}
-                            onConfigure={config => configureHabitDailyTracking(habit.id, config)} onRecord={() => { recordHabitQuantity(habit.id, selectedDate); }} onRemove={id => removeHabitQuantity(habit.id, id)} />
+                          {habit.sourceModule === 'modulo_hidratacao' ? <HydrationCycleLink habit={habit} date={selectedDate} />
+                            : <CycleDailyCounter key={`${habit.id}:${selectedDate.toDateString()}`} habit={habit} date={selectedDate}
+                            onConfigure={config => configureHabitDailyTracking(habit.id, config)} onRecord={() => { recordHabitQuantity(habit.id, selectedDate); }} onRemove={id => removeHabitQuantity(habit.id, id)} />}
                           <CycleExecutionActions name={habit.title} completed={completed} startLabel={subitemSummary.actionableCount ? "Executar etapas" : "Iniciar"}
                             onStart={() => handleStartHabit(habit.id)} />
                         </div>

@@ -66,6 +66,12 @@
 .domain-subarea-heading { display: flex; align-items: center; gap: 12px; padding: 20px; }
 .domain-subarea-heading > svg { color: rgb(var(--el-gold)); }
 .domain-module-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; margin: 0 20px 12px; color: rgb(var(--el-gold)); font-size: var(--ds-text-small); }
+/* A subarea with its own module (Yoga, Calistenia, Hidratação) opens it from anywhere on the card. */
+.domain-subarea[data-modulo] { position: relative; cursor: pointer; }
+.domain-subarea[data-modulo] .domain-module-link::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.domain-subarea[data-modulo]:hover { border-color: rgb(var(--el-gold) / .45); }
+.domain-subarea[data-modulo]:has(.domain-module-link:focus-visible) { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
+.domain-subarea[data-modulo] .domain-module-link:focus-visible { outline: none; }
 .domain-subarea-actions .domain-delete { color: #f2a4aa; }
 .domain-empty { display: grid; justify-items: center; text-align: center; padding: 36px 24px; gap: 16px; border: 1px solid rgb(var(--el-muted) / .3); border-radius: 24px; background: rgb(var(--el-surface) / .4); }
 .domain-empty > svg { color: rgb(var(--el-gold)); }

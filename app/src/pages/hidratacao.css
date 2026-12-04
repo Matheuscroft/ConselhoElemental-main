@@ -1,0 +1,85 @@
+/* Hidratação: o copo do dia, os recipientes como botões e as seções em blocos ds-*. Acento: água. */
+.hidratacao { --hidra: var(--element-agua); container-type: inline-size; color: rgb(var(--el-text)); padding-bottom: 16px; }
+.hidratacao :is(a, button, input, select):focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
+
+.hidra-voltar { display: flex; justify-content: space-between; gap: 12px; }
+
+/* The day: a glass that fills, the number beside it. */
+.hidra-dia { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: end; gap: 20px; margin: 8px 0 var(--ds-ritmo-secao); }
+.hidra-dia-texto { min-width: 0; padding-bottom: 6px; }
+.hidra-dia h1 { margin: 0 0 6px; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; }
+.hidra-total { margin: 0; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.hidra-total strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-display); color: var(--hidra); }
+.hidra-total span { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); white-space: nowrap; }
+.hidra-estado { margin: 8px 0 0; max-width: 40ch; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+
+.hidra-copo { inline-size: 96px; block-size: auto; overflow: visible; }
+.hidra-copo-vidro { fill: none; stroke: rgb(var(--el-text) / .45); stroke-width: 2.5; stroke-linejoin: round; }
+.hidra-copo-agua, .hidra-copo-onda { fill: var(--hidra); }
+.hidra-copo-agua { opacity: .82; transform-box: view-box; transform-origin: 50% 100%; transform: scaleY(var(--nivel)); transition: transform var(--ds-duration-conjure) var(--ds-ease-conjure); }
+/* The wave rides on top of the water and drifts sideways. */
+.hidra-copo-onda { opacity: calc(.55 * min(1, var(--nivel) * 20)); transform: translateY(calc((1 - var(--nivel)) * 160px - 3px)); transition: transform var(--ds-duration-conjure) var(--ds-ease-conjure); }
+@media (prefers-reduced-motion: no-preference) {
+  .hidra-copo-onda { animation: hidra-onda 4s ease-in-out infinite alternate; }
+}
+@keyframes hidra-onda { from { translate: -8px 0; } to { translate: 8px 0; } }
+
+.hidra-alerta { margin: 0 0 var(--ds-ritmo-secao); padding: 12px 16px; border-radius: var(--ds-radius-control); border: 1px solid rgb(var(--el-gold) / .4); background: rgb(var(--el-gold) / .08); font-size: var(--ds-text-small); line-height: 1.5; }
+
+/* Vessels as big, thumb-sized buttons. */
+.hidra-recipientes { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+.hidra-recipiente {
+  display: grid; justify-items: start; gap: 4px; min-height: 96px; padding: 14px; text-align: left; cursor: pointer;
+  color: rgb(var(--el-text)); background: var(--ds-surface-raised); border: 1px solid color-mix(in srgb, var(--hidra) 28%, transparent); border-radius: var(--ds-radius-panel);
+  transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), border-color var(--ds-duration-feedback) var(--ds-ease);
+}
+.hidra-recipiente > svg { color: var(--hidra); }
+.hidra-recipiente > span { font-size: var(--ds-text-small); line-height: 1.3; }
+.hidra-recipiente > strong { font-family: var(--ds-font-heading); font-weight: 500; font-variant-numeric: tabular-nums; }
+.hidra-recipiente:hover { border-color: color-mix(in srgb, var(--hidra) 60%, transparent); }
+.hidra-recipiente:active { transform: scale(.955); transition-duration: var(--ds-duration-press); }
+
+.hidra-mensagem:empty { display: none; }
+.hidra-mensagem, .hidra-erro { margin: 10px 0 0; font-size: var(--ds-text-small); }
+.hidra-mensagem { color: rgb(var(--el-muted)); }
+.hidra-erro { color: var(--ds-perigo); }
+.hidra-vazio, .hidra-nota { margin: 0; max-width: 60ch; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+.hidra-nota { margin-top: 12px; font-size: var(--ds-text-micro); }
+
+.hidra-registros, .hidra-lista, .hidra-partes { margin: 0; padding: 0; list-style: none; }
+.hidratacao .ds-linha > svg { color: var(--hidra); }
+.hidratacao .ds-linha small { color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
+.hidra-registro-acoes { display: inline-flex; align-items: center; gap: 12px; }
+.hidra-lista [data-arquivado] > :not(button) { opacity: .5; }
+
+.hidra-partes li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); font-variant-numeric: tabular-nums; }
+.hidra-partes li + li { border-top: 1px solid rgb(var(--el-muted) / .12); }
+
+.hidra-form { display: grid; gap: 12px; margin-top: 16px; padding: 16px; border-radius: var(--ds-radius-panel); background: var(--ds-surface-sunken); }
+.hidra-form h3 { margin: 0; font-size: var(--ds-text-body); font-weight: 500; }
+.hidra-form label { display: grid; gap: 6px; font-size: var(--ds-text-small); }
+.hidra-form :is(input[type="number"], input:not([type]), select) {
+  min-height: 44px; padding: 0 12px; color: rgb(var(--el-text)); background: rgb(var(--el-canvas) / .6);
+  border: 1px solid rgb(var(--el-muted) / .3); border-radius: var(--ds-radius-control); font: inherit;
+}
+.hidra-form fieldset { margin: 0; padding: 0; border: 0; }
+.hidra-form legend { margin-bottom: 6px; font-size: var(--ds-text-small); }
+.hidra-opcoes { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.hidra-opcoes label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.hidra-opcoes input { inline-size: 18px; block-size: 18px; accent-color: var(--hidra); }
+.hidra-form .elemental-action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; justify-self: start; border: 0; cursor: pointer; }
+
+/* Ciclos: the module's cycle points to the module instead of the generic counter. */
+.hidra-ciclo { display: flex; flex: 1 0 100%; inline-size: 100%; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: var(--ds-text-small); }
+.hidra-ciclo > * { white-space: nowrap; }
+.hidra-ciclo strong { color: var(--hidra); font-variant-numeric: tabular-nums; }
+
+@container (min-width: 560px) {
+  .hidra-dia { grid-template-columns: 128px minmax(0, 1fr); }
+  .hidra-copo { inline-size: 128px; }
+  .hidra-form { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+  .hidra-form > :is(h3, fieldset, .hidra-opcoes) { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hidra-copo-agua, .hidra-copo-onda, .hidra-recipiente { transition: none; }
+}

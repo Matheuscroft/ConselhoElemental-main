@@ -74,15 +74,19 @@ export const createHabitsSlice = (set: StoreSet, get: StoreGet) => ({
       configureHabitDailyTracking: (habitId, config) => {
         const habit = get().habits.find(item => item.id === habitId);
         if (!habit || habit.sourceModule === 'modulo_treino') throw new Error('Este ciclo não aceita contador manual.');
+        if (habit.sourceModule === 'modulo_hidratacao') throw new Error('A meta da Hidratação se ajusta no módulo de Hidratação.');
         const validated = validateDailyTracking(config);
         if (habit.dailyEntries?.some(entry => entry.unit !== validated.unit)) throw new Error('Mantenha a unidade dos registros existentes. Para outra unidade, use outro ciclo.');
         get().updateHabit(habitId, { dailyTracking: validated });
       },
-      recordHabitQuantity: (habitId, date) => {
+      recordHabitQuantity: (habitId, date, options) => {
         const habit = get().habits.find(item => item.id === habitId);
         if (!habit?.dailyTracking || habit.sourceModule === 'modulo_treino') throw new Error('Configure o contador deste ciclo primeiro.');
         const config = validateDailyTracking(habit.dailyTracking);
-        const entry = { id: crypto.randomUUID(), dateKey: dailyDateKey(date), quantity: config.step, unit: config.unit, recordedAt: new Date().toISOString() };
+        const quantity = options?.quantity ?? config.step;
+        if (!Number.isFinite(quantity) || quantity <= 0 || quantity > 1_000_000) throw new Error('Informe uma quantidade válida.');
+        const entry = { id: crypto.randomUUID(), dateKey: dailyDateKey(date), quantity, unit: config.unit, recordedAt: new Date().toISOString(),
+          ...(options?.vesselId ? { vesselId: options.vesselId } : {}) };
         get().updateHabit(habitId, { dailyEntries: [...(habit.dailyEntries ?? []), entry] });
         return entry.id;
       },

@@ -1,5 +1,6 @@
 /** The main store: its state and actions (`useAppStore` in `src/stores/appStore.ts`). */
 import type { ProfileReminders, ReminderMutation } from '@/lib/reminders/profile-reminders';
+import type { HydrationSettings, PerfilHidratacao, Recipiente, TipoRecipiente } from '@/lib/hidratacao/meta';
 import type { AchievementKind } from '@/lib/achievement-completion';
 import type { NativeActionCompletion } from '@/lib/core/native-action-completion';
 import type { Area, Task, Habit, CycleSequence, Commitment, SequenceMembership, Project, Quest, Draft, User, ElementScore, AreaScore, TimerState, ElementId, OnboardingState, HabitDailyTracking, Action, ExecutionLog, TaskItem, Mission } from '@/types';
@@ -9,6 +10,14 @@ import type { StoreApi } from 'zustand';
 export interface AppState {
   executionLogs: ExecutionLog[];
   completeNativeAction: (input: NativeActionCompletion) => ExecutionLog;
+  // ========== HIDRATAÇÃO (src/stores/app/hydration.ts) ==========
+  hydrationSettings: () => HydrationSettings;
+  ensureHydrationHabit: () => Habit;
+  saveHydrationProfile: (perfil: PerfilHidratacao) => void;
+  addHydrationVessel: (nome: string, volumeMl: number, tipo: TipoRecipiente) => Recipiente;
+  setHydrationVesselArchived: (vesselId: string, arquivado: boolean) => void;
+  drinkWater: (vesselId: string, date?: Date) => string;
+  undoWater: (entryId: string) => void;
   // ========== CONTAS ==========
   // ========== USUÁRIO ==========
   user: User;
@@ -70,7 +79,8 @@ export interface AppState {
   addHabit: (habit: Partial<Habit>) => Habit;
   updateHabit: (habitId: string, updates: Partial<Habit>) => void;
   configureHabitDailyTracking: (habitId: string, config: HabitDailyTracking) => void;
-  recordHabitQuantity: (habitId: string, date: Date) => string;
+  /** `quantity` defaults to the counter's step; Hidratação passes the vessel's volume. */
+  recordHabitQuantity: (habitId: string, date: Date, options?: { quantity?: number; vesselId?: string }) => string;
   removeHabitQuantity: (habitId: string, entryId: string) => void;
   deleteHabit: (habitId: string) => void;
   completeHabit: (

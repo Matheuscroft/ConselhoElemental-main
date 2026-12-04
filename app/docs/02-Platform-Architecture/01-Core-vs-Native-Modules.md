@@ -29,6 +29,7 @@ Um **Módulo Nativo não é uma entidade de domínio alienígena ou independente
 |---|---|---|---|
 | **Grimório** | Leitura & Conteúdo (`area-leitura-conteudo`) | Ar | Planejamento de livros, sessões e progresso por páginas/capítulos. |
 | **Módulo de Treino** | Saúde Física (`area-saude-fisica`, Terra) e Alta Performance (`area-alta-performance`, Fogo), conforme o foco definido pelo usuário | Terra e Fogo | Planejamento de exercícios, séries, repetições e carga. |
+| **Hidratação** | Nutrição › Hidratação (`area-nutricao`, `sub-nutricao-hidratacao`) | Terra | Recipientes, registro por volume e meta diária calculada. Ver "Módulo de Hidratação" abaixo. |
 
 O módulo pode manter seus próprios dados operacionais (por exemplo, catálogo de livros ou séries e repetições), mas a atividade que participa da gamificação deve ser representada no Core por uma `Action` ou `Habit` com uma ou mais áreas válidas. O módulo não cria um novo Elemento nem uma entidade estrutural paralela para substituir `Action`/`Habit`.
 
@@ -203,6 +204,16 @@ Quando o usuário interage com o item **a partir da Lista Diária** (ex.: conclu
 ```
 
 ---
+
+### Módulo de Hidratação (fase 1, 04/12/2026)
+
+Rota `/hidratacao`, aberta pela subárea Hidratação (Terra › Nutrição) e pelo cartão do ciclo em Ciclos. Código: `src/lib/hidratacao/meta.ts` (regras puras), `src/stores/app/hydration.ts` (ações do módulo), `src/pages/Hidratacao.tsx`.
+
+- **Onde ficam os dados.** Recipientes e perfil da meta em `user.hydration` (vai na linha `profile` da sincronização por registro; recipientes se juntam por id). Os registros de água são os `dailyEntries` do ciclo do módulo, com `quantity` em ml e `vesselId`: o mesmo contador diário dos Ciclos, sem persistência paralela e sem migração no servidor.
+- **O ciclo.** Um `HABIT` diário com `sourceModule: 'modulo_hidratacao'`, criado no primeiro registro, em `area-nutricao`/`sub-nutricao-hidratacao`, esforço 1. A meta do dia é o `dailyTracking.target`. Alcançar a meta conclui o ciclo daquele dia pela conclusão comum de ciclo; desfazer um registro e ficar abaixo dela desfaz a conclusão. Mudar a meta para baixo conclui se o que já foi bebido alcança a nova meta; nunca tira uma conclusão. O contador genérico dos Ciclos não reconfigura este ciclo.
+- **Pontuação e Prana.** Nenhuma regra nova: o XP é o de qualquer ciclo concluído, e o Prana não muda. Prana da Água (por volume, Ushapan, espaçamento, secura no fechamento do dia) é a fase 3 e depende de aprovação de Matheus em ADR próprio.
+- **Meta.** 35 ml/kg limitados a 1,5–4 L (2 L sem peso informado), +10%/+20% para clima quente/muito quente, +300 ml gestação, +700 ml amamentação (EFSA), teto de 5 L; meta manual de 0,5 a 6 L substitui o cálculo. Aviso quando a última hora passa de 1 L. É estimativa de bem-estar; a tela diz que não substitui orientação médica.
+- **Dependência.** O módulo chama as ações do Core (`addHabit`, `recordHabitQuantity`, `completeHabit`, `uncompleteHabit`); o Core não importa o módulo.
 
 ## 5. Regras Invariantes
 

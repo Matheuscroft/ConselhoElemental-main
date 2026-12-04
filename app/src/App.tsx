@@ -49,6 +49,7 @@ import { FigurasTira } from '@/lib/dev/figuras-tira';
 import '@/components/backup/restore-workspace.css';
 
 const Laboratorio = lazy(() => import('@/pages/Laboratorio'));
+const Hidratacao = lazy(() => import('@/pages/Hidratacao'));
 const ElementalPreview = lazy(() => import('@/pages/ElementalPreview'));
 const DespertarRota = lazy(() => import('@/components/sanctuary/DespertarRota'));
 const signedOutView: Readonly<AccountSyncView> = Object.freeze({ status: 'stopped', message: 'Entre para continuar.' });
@@ -148,6 +149,7 @@ function App() {
             <Route path="/treinos/corpo" element={<Navigate to="/treinos?tab=body" replace />} />
             <Route path="/treinos/resumo/:sessionId" element={<WorkoutSummary />} />
             <Route path="/dominios" element={<Dominios />} />
+            <Route path="/hidratacao" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando a Hidratação…</p>}><Hidratacao /></Suspense>} />
             <Route path="/dominios/yoga" element={<Navigate to="/fitness?modalidade=yoga" replace />} />
             <Route path="/dominios/yoga/:poseId" element={<YogaPoseDetail />} />
             <Route path="/dominios/calistenia" element={<Navigate to="/fitness?modalidade=calisthenics" replace />} />

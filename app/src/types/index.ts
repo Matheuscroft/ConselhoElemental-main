@@ -92,7 +92,8 @@ export interface Action extends BaseItem {
   sortOrder: number;
   /** Optional local date YYYY-MM-DD, independent of creation time and device time zone. */
   dueDate?: string | null;
-  sourceModule?: 'modulo_treino';
+  /** Native module that owns the item; `modulo_hidratacao` items follow the ordinary cycle rules. */
+  sourceModule?: 'modulo_treino' | 'modulo_hidratacao';
   sourceRefId?: string;
   type: 'TASK' | 'HABIT' | 'TASK_ITEM';
   lifecycleType: ActionLifecycleType | null;
@@ -157,7 +158,7 @@ export interface Task extends Action {
 
 /** Optional quantitative diary; entries do not award points or complete the habit. */
 export interface HabitDailyTracking { target: number; step: number; unit: string }
-export interface HabitDailyEntry { id: string; dateKey: string; quantity: number; unit: string; recordedAt: string }
+export interface HabitDailyEntry { id: string; dateKey: string; quantity: number; unit: string; recordedAt: string; /** Recipiente da Hidratação usado neste registro. */ vesselId?: string }
 
 /** @deprecated View legado temporário; Habit canônico é uma Action com lifecycleType HABIT. */
 export interface Habit extends Action {
@@ -429,6 +430,8 @@ export interface User {
   dayCloses?: import('@/lib/domain/day-close').DayClose[];
   /** Energia canônica; perfis anteriores iniciam em 100 ao primeiro despacho. */
   pranaLevel?: number;
+  /** Módulo de Hidratação: recipientes, perfil da meta e o ciclo do módulo. */
+  hydration?: import('@/lib/hidratacao/meta').HydrationSettings;
   id: string;
   name: string;
   avatar: string;

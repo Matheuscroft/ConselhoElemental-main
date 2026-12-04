@@ -118,3 +118,10 @@ As contas são novas e com poucos dados: perder o progresso não importa, o que 
 7. [x] **Tirar o passo de abertura do recomeço** — 02/12/2026: todos os aparelhos já abriram a versão nova (Matheus e Fábio); saíram `fresh-start.ts`, a chamada no `main.tsx` e o aviso.
 8. [x] **`allProfilesConfirmed`**: saiu junto com o arquivo único (ADR-005, etapa 5, 02/12/2026).
 
+## E. Hidratação (Matheus, 04/12/2026)
+
+Módulo de água dentro de Terra › Nutrição › Hidratação, em fases. Desenho em [01-Core-vs-Native-Modules.md](02-Platform-Architecture/01-Core-vs-Native-Modules.md) ("Módulo de Hidratação").
+
+1. [ ] **Fase 1, módulo base** — feito no branch `feat/hidratacao-fase-1` em 04/12/2026, aguarda aceite de Matheus: recipientes padrão e próprios, registro por volume, meta calculada pelo perfil, ciclo diário concluído ao alcançar a meta, aviso de excesso na hora, entrada pela subárea e pelo cartão em Ciclos. Sem regra nova de XP ou Prana. Testes em `tests/hidratacao/`.
+2. [ ] **Fase 2, lembretes e secura na tela**: lembrete por intervalo (ex.: a cada 90 min entre acordar e dormir) e "faz X horas sem beber"; dentro do app primeiro. Avisar com o app fechado pede Web Push (infraestrutura nova, servidor).
+3. [ ] **Fase 3, Prana da Água** — **Matheus decide** (regra de Prana; hoje o Prana está parado, item D.5): proposta de +1 Prana a cada 250 ml com teto diário, bônus de Ushapan, metade do valor para registros a menos de 15 min, nada acima de 1 L/hora, débito de secura no fechamento do dia. Inclui somar à meta o tempo de treino do dia. Exige ADR e atualização de `02-Motor-de-Pontuacao-e-Energia.md`.
