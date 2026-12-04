@@ -227,27 +227,6 @@ IDs de tabelas de domínio e FKs são UUID v4 textuais. `element_code` e `area_c
 Os códigos de cores elementais são definidos em [Glossário](../00-Overview/Glossario.md). Tokens de UI, acessibilidade e requisitos dos fluxos nativos estão em [Princípios de UX e Fluxos](./07-Principios-de-UX-e-Fluxos.md); este diagrama não define paleta, tipografia ou animações paralelas.
 
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                              COMPONENTES REUTILIZÁVEIS                       │
-└─────────────────────────────────────────────────────────────────────────────┘
-
-    ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐
-    │  ElementCard    │  │   TaskCard      │  │   AreaBadge     │
-    │  ─────────────  │  │  ────────────   │  │  ────────────   │
-    │  🔥 Fogo        │  │  ☐ Tarefa       │  │  45 Saúde       │
-    │  Ação & Projetos│  │  🌿 Saúde       │  │  +27 Criatividade│
-    │  [=======68%]   │  │  ⏱️ 30 min      │  │                 │
-    │  1,250 pts      │  │  [Iniciar]      │  │  (com valor!)   │
-    └─────────────────┘  └─────────────────┘  └─────────────────┘
-
-    ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐
-    │  ExecutionTimer │  │  TreeView       │  │  ElementRadar   │
-    │  ─────────────  │  │  ────────────   │  │  ────────────   │
-    │  ⏱️ 15:32       │  │  ▼ Tarefa       │  │      🔥         │
-    │  [Registrar tempo] │  │    ├─ ☐ Item 1  │  │    🌿    💨     │
-    │  [Concluir]     │  │    └─ ☐ Item 2  │  │      🌊         │
-    └─────────────────┘  └─────────────────┘  └─────────────────┘
-
-┌─────────────────────────────────────────────────────────────────────────────┐
 │                              FLUXOS PRINCIPAIS                               │
 └─────────────────────────────────────────────────────────────────────────────┘
 

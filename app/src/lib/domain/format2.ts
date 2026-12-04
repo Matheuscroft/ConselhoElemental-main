@@ -27,6 +27,7 @@ import { canonicalSequences } from './canonical-fields';
 import { collectLedger, xpByElement } from './ledger';
 import { userProgress, withHabitStreaks } from './derived-progress';
 import type { Habit, Project, Quest, SequenceMembership, Task } from '@/types';
+import { canonicalJson } from '@/lib/core/canonical-json';
 
 type Data = Record<string, unknown>;
 const record = (value: unknown): value is Data => !!value && typeof value === 'object' && !Array.isArray(value);
@@ -292,12 +293,7 @@ export function decodeCore(core: Data): Data {
 
 // ---------- the guard ----------
 
-/** JSON with sorted keys: the same content always gives the same text. */
-export function canonicalJson(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(item => canonicalJson(item === undefined ? null : item)).join(',')}]`;
-  if (record(value)) return `{${Object.keys(value).filter(key => value[key] !== undefined).sort().map(key => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(',')}}`;
-  return JSON.stringify(value) ?? 'null';
-}
+export { canonicalJson } from '@/lib/core/canonical-json';
 
 /** How many executed records a state holds. */
 function factCount(core: Data): number {

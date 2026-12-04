@@ -1,5 +1,6 @@
 import { savedStores, type ProgressSnapshot } from './progress-backup';
 import { completionIds, completionsByHabit, settleMergedProfile } from './merge-completions';
+import { canonicalJson } from '@/lib/core/canonical-json';
 
 /**
  * Three-way merge of two progress archives against the last version both sides
@@ -34,11 +35,7 @@ type Side = 'local' | 'remote';
 const record = (value: unknown): value is Data => !!value && typeof value === 'object' && !Array.isArray(value);
 const COUNTERS = new Set(['xp_fire', 'xp_earth', 'xp_water', 'xp_air', 'totalScore']);
 
-export function canonicalJson(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
-  if (record(value)) return `{${Object.keys(value).sort().filter(key => value[key] !== undefined).map(key => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(',')}}`;
-  return JSON.stringify(value) ?? 'null';
-}
+export { canonicalJson } from '@/lib/core/canonical-json';
 const same = (a: unknown, b: unknown) => a === b || canonicalJson(a) === canonicalJson(b);
 
 function keyed(value: unknown): value is Data[] {

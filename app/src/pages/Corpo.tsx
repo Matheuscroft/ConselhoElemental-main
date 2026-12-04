@@ -23,7 +23,7 @@ import { serieDaMedida, variacao, type ChaveMedida } from '@/lib/fitness/corpo-e
 import { SaudeVazio } from '@/components/fitness-kit/saude-vazio';
 import { BODY_MEASUREMENT_FIELDS, BodyMeasurementDialog } from '@/components/workout';
 import { mapMeasurementToMetrics } from '@/lib/fitness-kit/adapters';
-import { formatDurationCompact } from '@/lib/fitness/fitness-format';
+import { formatDurationCompact } from '@/lib/fitness-kit/format';
 import { buildDayBuckets } from '@/lib/fitness/fitness-insights';
 import { CATEGORY_ICONS, CATEGORY_LABELS, formatWorkoutDateTime } from '@/lib/workout';
 import { useWorkoutStore } from '@/stores/workoutStore';

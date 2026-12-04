@@ -34,7 +34,6 @@ const { lunarSnapshot, nextLunarQuarters, lunarLightDirection, lunarDiscPath } =
 const { monthFromSearch, monthHref } = load(dir + 'month-navigation.ts');
 const { seasonCycle } = load(dir + 'season-presentation.ts');
 const { subscribeLiveClock } = load(dir + 'live-clock.ts');
-const { SeasonExplorer } = load(dir + 'SeasonExplorer.tsx');
 const { MonthShowcase } = load('src/components/temporal/MonthShowcase.tsx');
 const { default: MoonScene } = load(dir + 'MoonScene.tsx');
 
@@ -129,15 +128,6 @@ test('live clock refreshes per minute and on return, skips hidden work and remov
 });
 
 const html = element => renderToStaticMarkup(React.createElement(MemoryRouter, null, element));
-test('season cards expose four buttons, current chapter and only one expanded panel', () => {
-  const seasons = seasonCycle(new Date(2026, 9, 22), date => getSeason(date, { hemisphere: 'south' }));
-  const markup = html(React.createElement(SeasonExplorer, { seasons }));
-  assert.equal((markup.match(/aria-expanded="true"/g) || []).length, 1);
-  assert.equal((markup.match(/aria-controls=/g) || []).length, 4);
-  assert.equal((markup.match(/ hidden=""/g) || []).length, 3);
-  assert.match(markup, /Primavera/); assert.match(markup, /Agora/); assert.match(markup, /href="\/jornadas"/);
-});
-
 test('month showcase retains supplied metrics and exact destination without inventing completion percentage', () => {
   const markup = html(React.createElement(MonthShowcase, { date: new Date(2024, 1, 1), completed: 9, commitments: 12, score: 37.5, current: true }));
   for (const value of ['fevereiro', '9 concluídos', '37,5 pontos', '12 compromissos', 'Mês atual', '/temporal/mes?mes=2024-02']) assert.ok(markup.includes(value), value);

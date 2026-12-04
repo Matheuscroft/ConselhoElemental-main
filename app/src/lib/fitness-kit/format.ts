@@ -34,6 +34,15 @@ export const formatMinutes = (minutes: number): string => {
 /** Segundos → "2h 30m" / "45m" */
 export const formatHoursMinutes = (totalSeconds: number): string => formatMinutes(totalSeconds / 60);
 
+/** 90 → "1h 30m" (compact) */
+export const formatDurationCompact = (totalMinutes: number): string => {
+  const h = Math.floor(totalMinutes / 60);
+  const m = totalMinutes % 60;
+  if (h > 0 && m > 0) return `${h}h ${m}m`;
+  if (h > 0) return `${h}h`;
+  return `${m}m`;
+};
+
 export const formatDistance = (kilometers: number): string =>
   `${kilometers.toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}km`;
 

@@ -1,6 +1,7 @@
 /** Values and helpers shared by the slices of the main store. */
 import { completionDay } from '@/lib/cycles/completion-day';
 import { createInitialUser, createInitialOnboarding } from '@/lib/initial-character';
+import { toDayStamp } from '@/lib/temporal/date';
 import { recurrenceMatchesDate } from '@/lib/temporal/recurrence';
 import { calculateHabitStreak, findHabitScheduleRoot } from '@/lib/temporal/habit-streak';
 import { userProgress } from '@/lib/domain/derived-progress';
@@ -26,18 +27,7 @@ export const getDefaultAreaIdForElement = (elementId: ElementId): string => {
   return areaForElement?.id || AREAS[0].id;
 };
 
-export const toValidDate = (value: Date | string | number | null | undefined): Date | null => {
-  if (value == null) return null;
-
-  const parsed = value instanceof Date ? value : new Date(value);
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
-};
-
-export const toDayStamp = (date: Date | string | number | null | undefined): number | null => {
-  const parsed = toValidDate(date);
-  if (!parsed) return null;
-  return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate()).getTime();
-};
+export { toValidDate, toDayStamp } from '@/lib/temporal/date';
 
 export const isSameDay = (
   left: Date | string | number | null | undefined,

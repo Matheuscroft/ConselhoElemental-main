@@ -36,20 +36,7 @@ export function useEntradaDaTela(tela: TelaDaPassada): { entrada: EntradaDaTela;
 export const EntradaDaCenaContexto = createContext<EntradaDaTela>('breve');
 export const useEntradaDaCena = () => useContext(EntradaDaCenaContexto);
 
-/**
- * A value that rests at zero until `atraso` ms after mounting, then moves to
- * the real one, so a count is seen arriving. With `parte` false it is just the
- * value: a return visit never stages anything twice.
- */
-export function useDeZero(valor: number, atraso: number, parte: boolean): number {
-  const [chegou, setChegou] = useState(false);
-  useEffect(() => {
-    if (!parte) return;
-    const fim = window.setTimeout(() => setChegou(true), atraso);
-    return () => window.clearTimeout(fim);
-  }, [parte, atraso]);
-  return parte && !chegou ? 0 : valor;
-}
+export { useDeZero } from '@/lib/motion/use-de-zero';
 
 /**
  * The colours of the element that leads the person's week, as the two custom

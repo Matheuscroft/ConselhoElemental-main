@@ -13,7 +13,7 @@ type Estacoes = ReturnType<typeof seasonCycle>;
 /**
  * Cada estação como carta, com a própria arte de capa. A atual vem aberta e leva
  * a única ação dourada da tela; as outras são fitas fechadas. Toque abre e fecha,
- * uma aberta por vez. Os textos e o destino são os do SeasonExplorer.
+ * uma aberta por vez. Os textos e o destino vieram do antigo explorador de estações.
  */
 export function CartasDeEstacao({ estacoes }: { readonly estacoes: Estacoes }) {
   const [aberta, setAberta] = useState<string | null>(estacoes[0]?.name ?? null);

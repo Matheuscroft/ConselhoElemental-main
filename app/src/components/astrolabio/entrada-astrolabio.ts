@@ -31,20 +31,7 @@ export function useEntradaAstrolabio(): { entrada: EntradaAstrolabio; abrindo: b
 export const EntradaDaCena = createContext<EntradaAstrolabio>('breve');
 export const useEntradaDaCena = () => useContext(EntradaDaCena);
 
-/**
- * A value that rests at zero until `atraso` ms after mounting, then moves to
- * the real one, so a figure is seen arriving. With `parte` false it is just
- * the value: a return visit never stages anything twice.
- */
-export function useDeZero(valor: number, atraso: number, parte: boolean): number {
-  const [chegou, setChegou] = useState(false);
-  useEffect(() => {
-    if (!parte) return;
-    const fim = window.setTimeout(() => setChegou(true), atraso);
-    return () => window.clearTimeout(fim);
-  }, [parte, atraso]);
-  return parte && !chegou ? 0 : valor;
-}
+export { useDeZero } from '@/lib/motion/use-de-zero';
 
 /** Where a point of a circle sits, in the 0..200 box of the wheel. Angle in degrees, 0 at twelve o'clock, clockwise. */
 export function pontoNaRoda(raio: number, graus: number): { x: number; y: number } {

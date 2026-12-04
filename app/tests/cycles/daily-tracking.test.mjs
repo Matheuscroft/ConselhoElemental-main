@@ -5,7 +5,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { fixture } from './load-store.mjs';
 import { loadComponent } from '../elemental/load-component.mjs';
 const { dailyDateKey, dailyQuantity, validateDailyTracking } = loadComponent('src/lib/cycles/daily-tracking.ts');
-const { newCycleCompletion } = loadComponent('src/components/cycles/completion-event.ts');
 const { CycleDailyCounter } = loadComponent('src/components/cycles/CycleDailyCounter.tsx');
 const date = day => new Date(2026,9,day,12);
 function configured(extra = {}) {
@@ -79,22 +78,6 @@ test('native workouts reject manual counters and empty legacy habits remain unto
   assert.deepEqual(dailyQuantity([],date(25),'L'),{items:[],total:0});
   assert.equal(dailyDateKey(new Date(2026,0,1,0)), '2026-01-01');
   assert.deepEqual(validateDailyTracking({target:1,step:.1,unit:' aulas '}),{target:1,step:.1,unit:'aulas'});
-});
-
-test('completion feedback follows a new receipt, including a child; never fires for undo or quantity-only changes', () => {
-  const f=configured(); const before=f.store.getState().habits;
-  f.store.getState().recordHabitQuantity(f.id,date(25));
-  assert.equal(newCycleCompletion(before,f.store.getState().habits,date(25)),null);
-  const quantities=f.store.getState().habits;
-  f.store.getState().completeHabit(f.id,1,date(25));
-  assert.equal(newCycleCompletion(quantities,f.store.getState().habits,date(25)).name,'Água teste isolado');
-  assert.equal(newCycleCompletion(quantities,f.store.getState().habits,date(26)),null);
-  const completed=f.store.getState().habits;
-  f.store.getState().uncompleteHabit(f.id,date(25));
-  assert.equal(newCycleCompletion(completed,f.store.getState().habits,date(25)),null);
-  const leaf={id:'child',title:'Etapa',childHabits:[],completions:[]};const root={id:'root',title:'Pai',childHabits:[leaf],completions:[]};
-  assert.equal(newCycleCompletion([root],[{...root,childHabits:[{...leaf,completions:[{id:'receipt',completionDate:date(25)}]}]}],date(25)).name,'Etapa');
-  assert.equal(newCycleCompletion([],completed,date(25)),null);
 });
 
 test('counter presentation identifies the date, quantity, history and separation from rewards', () => {

@@ -37,7 +37,7 @@ function walk(directory) {
   return { bytes, files };
 }
 walk(root);
-const canonical = ['00-Overview', '01-Domain-Core', '02-Platform-Architecture', '03-ADRs'];
+const canonical = ['00-Overview', '01-Domain-Core', '02-Platform-Architecture', '04-ADRs', 'operacao'];
 const missingCanonicalFolders = canonical.filter((name) => !existsSync(resolve(root, 'app/docs', name)));
 console.log(JSON.stringify({ directories, localOnly, largeFiles,
   duplicateFiles: [...duplicates.values()].filter((group) => group.length > 1),

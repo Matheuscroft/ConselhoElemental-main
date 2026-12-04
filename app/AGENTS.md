@@ -30,5 +30,6 @@ Mapa e regras em [docs/README.md](docs/README.md). Em resumo:
 - `web-design-guidelines`, `composition-patterns`, `webapp-testing`, `improve-animations`, `motion-design`, `motion-react`: aplicar conforme a tarefa.
 - `backend-conselho`: auth, isolamento, migrações e verificação no backend.
 - `astro-boy`: coordenação e apresentação.
+- `auto-versionamento`: registro de uma publicação (linha no CHANGELOG, item no backlog, versão quando couber).
 
 Skill presente no repositório não comprova que o executor atual a carrega; confira antes.

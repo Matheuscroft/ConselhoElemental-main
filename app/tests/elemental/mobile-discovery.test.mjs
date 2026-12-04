@@ -4,25 +4,11 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { loadComponent } from './load-component.mjs';
-const { PageAtlas, filterAtlasRoutes } = loadComponent('src/components/elemental/PageAtlas.tsx');
 const { ElementScoreExplorer } = loadComponent('src/components/elemental/ElementScoreExplorer.tsx');
 const { RouteIcon, ArcaneIcon } = loadComponent('src/components/elemental/ArcaneIcon.tsx');
 const { APP_ROUTES } = loadComponent('src/lib/app-routes.ts');
 const render = (component, props) => renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(component, props)));
 
-test('atlas search combines category and accent-insensitive words without losing destinations', () => {
-  assert.deepEqual(filterAtlasRoutes(APP_ROUTES, '', null), APP_ROUTES);
-  const result = filterAtlasRoutes(APP_ROUTES, 'historico', 'Treino');
-  assert.ok(result.some(route => route.id === 'treinos-historico'));
-  assert.ok(result.every(route => route.group === 'Treino'));
-  assert.equal(filterAtlasRoutes(APP_ROUTES, 'historico', 'Núcleo').length, 0);
-  assert.equal(filterAtlasRoutes(APP_ROUTES, 'nothing-matches-123', null).length, 0);
-  const html = render(PageAtlas, { routes: APP_ROUTES, liveStatus: { ciclos: '3 hábitos hoje' } });
-  for (const route of APP_ROUTES) assert.ok(html.includes(`href="${route.path}"`), route.id);
-  assert.match(html, /3 hábitos hoje/);
-  assert.match(html, /type="search"/);
-  assert.equal((html.match(/aria-expanded="false"/g) ?? []).length, 4);
-});
 
 test('every route has its own symbol; More is distinct from the Grimoire', () => {
   const paths = APP_ROUTES.map(route => render(RouteIcon, { routeId: route.id }).match(/<path d="([^"]+)"/)[1]);
