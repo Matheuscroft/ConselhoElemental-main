@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 04/12/2026 · `544547c` · limpeza: saem 87 arquivos que o app não usava (componentes `ui` sem uso, peças trocadas em redesenhos, a cena antiga do Despertar, cópias `*.css-E`, 5 imagens) com os 53 testes que só verificavam esse código, e 31 pacotes; `useDeZero`, `toDayStamp`, os formatadores de treino e `canonicalJson` ficam com uma cópia só (teste novo prova o mesmo texto da sincronização); nada muda na tela nem no XP.
 - 04/12/2026 · `2ab5470` · rotações com um estado só: sai `isActive`, fica `status` (`ACTIVE`, `PAUSED`, `PLANNING`); rotações salvas são convertidas ao carregar, nada muda na tela nem no XP.
 - 04/12/2026 · `e4805e7` · última limpeza dos nomes internos: com todos os aparelhos na versão nova, saem a conversão dos nomes antigos, a marcação `$lists` nas linhas de encargos e ciclos e a leitura de cópias exportadas antes de 04/12/2026; XP idêntico.
 - 04/12/2026 · `5ca36dd` · nomes internos, parte 4: encargos, ciclos e passos ficam só com `sortOrder` (sai `displayOrder`) e sem a lista `children`, sempre vazia; o progresso salvo antes é convertido ao carregar, XP idêntico.
