@@ -486,7 +486,19 @@
 .cycle-seal-trail > li[data-done="true"] .cycle-sigil, .cycle-seal-trail > li[data-done="true"] .cycle-sigil :is(polygon, path) { fill: currentColor; }
 .cycle-seal-thread { position: relative; height: 2px; margin: 0 0 16px; overflow: hidden; border-radius: 2px; background: rgb(var(--el-gold) / .2); }
 .cycle-seal-thread::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--cyc-feito, 0%); background: rgb(var(--el-gold)); transition: width var(--ds-duration-reveal) var(--ds-ease); }
-.cycle-quick-status { display: flex; gap: 20px; padding: 0; border-radius: 0; background: none; border-bottom: 1px solid rgb(var(--el-muted) / .18); }
+.cycle-quick-status { display: flex; gap: 14px; padding: 0; border-radius: 0; background: none; border-bottom: 1px solid rgb(var(--el-muted) / .18); overflow-x: auto; scrollbar-width: none; }
+.cycle-quick-status::-webkit-scrollbar { display: none; }
+/* A visão padrão fica numa linha só dela, abaixo das abas, para o alvo de toque não disputar espaço com elas. */
+.cycle-view-row { display: grid; gap: 2px; }
+.cycle-view-default { justify-self: end; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 4px; border: 0; background: none; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+button.cycle-view-default { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+button.cycle-view-default:hover { color: rgb(var(--el-gold)); }
+.cycle-view-default[data-active="true"] { color: rgb(var(--el-gold)); }
+.cycle-view-default[data-active="true"] svg { fill: currentColor; }
+/* O que já foi selado desce para o fim da lista, atrás de um filete com a contagem. */
+.cyc-selados-div { display: flex; align-items: center; gap: 10px; margin-block: 6px 2px; font-size: var(--ds-text-micro); letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--el-muted)); }
+.cyc-selados-div::after { content: ''; flex: 1; height: 1px; background: rgb(var(--el-muted) / .22); }
+.cyc-selados-div > b { order: 1; font-variant-numeric: tabular-nums; font-weight: 600; color: rgb(var(--el-gold)); }
 .cycle-quick-status button { flex: 0 0 auto; flex-wrap: nowrap; min-height: 44px; padding: 0 2px; gap: 6px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; margin-bottom: -1px; }
 .cycle-quick-status button[aria-pressed="true"] { color: rgb(var(--el-gold)); background: none; border-color: transparent; border-bottom-color: rgb(var(--el-gold)); }
 .cycle-routine-toolbar .cycle-filters { margin-top: 16px; }

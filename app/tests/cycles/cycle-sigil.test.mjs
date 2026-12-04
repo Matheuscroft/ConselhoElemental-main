@@ -7,7 +7,7 @@ import { loadComponent } from '../elemental/load-component.mjs';
 const { CycleSigil } = loadComponent('src/components/cycles/CycleSigil.tsx');
 const { CycleRoutineToolbar } = loadComponent('src/components/cycles/CycleRoutineToolbar.tsx');
 const render = (type, props) => renderToStaticMarkup(React.createElement(type, props));
-const base = { title: 'Ciclos de hoje', filters: { query: '', element: 'all', status: 'all' }, total: 7, completed: 3, shown: 7, order: 'ordered', onChange() {}, onOrder() {} };
+const base = { title: 'Ciclos de hoje', filters: { query: '', element: 'all', status: 'all' }, total: 7, completed: 3, shown: 7, view: 'all', defaultView: 'all', onChange() {}, onView() {}, onDefaultView() {} };
 const els = ['fogo', 'agua', 'ar', 'terra'];
 const selos = n => Array.from({ length: n }, (_, i) => ({ element: els[i % 4], done: i < 3 }));
 

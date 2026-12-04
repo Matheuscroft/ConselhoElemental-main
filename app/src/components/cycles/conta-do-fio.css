@@ -173,3 +173,8 @@
   .cyc-aberta { animation: none; }
   .cyc-fita-seta, .cyc-novo-placa, .cycles-workspace .cycle-routine-card.cyc-conta { transition: none; }
 }
+
+/* ---------- Visão Horário: uma seção por parte do dia, sem moldura de elemento ---------- */
+.cyc-periodo-cab { display: flex; align-items: baseline; gap: 12px; margin-block: 8px 10px; padding-inline: 2px; }
+.cyc-periodo-cab > h4 { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; letter-spacing: .06em; line-height: 1.2; color: rgb(var(--el-text)); }
+.cyc-periodo[data-periodo="nenhum"] .cyc-periodo-cab > h4 { color: rgb(var(--el-muted)); }

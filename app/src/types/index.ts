@@ -83,7 +83,12 @@ export interface RecurrenceConfig {
   day?: number;
   /** Inclusive local date, YYYY-MM-DD; absent means no end date. */
   until?: string;
+  /** Optional time of day, local HH:MM (24 h). Only orders and groups the routine; it never changes when a cycle is due. */
+  time?: string;
+  /** Optional part of the day for a cycle with no exact time. A valid `time` decides the part by itself. */
+  period?: DayPeriod;
 }
+export type DayPeriod = 'madrugada' | 'manha' | 'tarde' | 'noite';
 
 // ============================================
 // ACTION: linha raiz ou descendente da tabela actions, ligada por parentId.

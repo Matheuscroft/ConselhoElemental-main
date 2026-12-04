@@ -7,18 +7,31 @@ const { CycleRoutineToolbar } = loadComponent('src/components/cycles/CycleRoutin
 const { CycleSubitemComposer } = loadComponent('src/components/cycles/CycleSubitemComposer.tsx');
 const { CycleFilters } = loadComponent('src/components/cycles/CycleFilters.tsx');
 const nodes = (element, type) => !React.isValidElement(element) ? [] : [...(element.type === type ? [element] : []), ...React.Children.toArray(element.props.children).flatMap(child => nodes(child, type))];
-const props = { title: 'Ciclos de hoje', filters: { query: 'Água', element: 'terra', status: 'all' }, total: 13, completed: 4, shown: 1, order: 'ordered', onChange: () => {}, onOrder: () => {} };
+const props = { title: 'Ciclos de hoje', filters: { query: 'Água', element: 'terra', status: 'all' }, total: 13, completed: 4, shown: 1, view: 'all', defaultView: 'all', onChange: () => {}, onView: () => {}, onDefaultView: () => {} };
 
-test('routine status actions preserve the search and element, and never reorder or execute items', () => {
-  const changes = [], orders = [];
-  const tree = CycleRoutineToolbar({ ...props, onChange: value => changes.push(value), onOrder: value => orders.push(value) });
+test('routine views switch the view only, never touching the filters, the order or any item', () => {
+  const changes = [], views = [], defaults = [];
+  const tree = CycleRoutineToolbar({ ...props, view: 'pending', onChange: value => changes.push(value), onView: value => views.push(value), onDefaultView: value => defaults.push(value) });
   const buttons = nodes(tree, 'button');
-  assert.equal(buttons.length, 3);
-  buttons[1].props.onClick(); buttons[2].props.onClick(); buttons[0].props.onClick();
-  assert.deepEqual(changes, ['pending','completed','all'].map(status => ({ ...props.filters, status })));
-  assert.deepEqual(orders, []);
-  nodes(tree, 'select')[0].props.onChange({ target: { value: 'pending-first' } });
-  assert.deepEqual(orders, ['pending-first']);
+  assert.equal(buttons.length, 6); // five views and the "make default" button
+  for (let i = 0; i < 5; i++) buttons[i].props.onClick();
+  assert.deepEqual(views, ['all', 'pending', 'completed', 'time', 'element']);
+  assert.deepEqual(changes, []);
+  buttons[5].props.onClick();
+  assert.deepEqual(defaults, ['pending']); // the view on screen, not the one it replaces
+});
+
+test('the pressed view is the only pressed tab and the default view is marked, not offered again', () => {
+  const html = renderToStaticMarkup(React.createElement(CycleRoutineToolbar, { ...props, filters: { query: '', element: 'all', status: 'all' }, view: 'element', defaultView: 'element' }));
+  const tabs = html.slice(html.indexOf('class="aba-grupo cycle-quick-status"'), html.indexOf('</div>', html.indexOf('class="aba-grupo cycle-quick-status"')));
+  assert.equal((tabs.match(/aria-pressed="true"/g) ?? []).length, 1);
+  assert.match(html, /<button[^>]*aria-pressed="true"[^>]*>Elementos<\/button>/); // no count: it is a layout, not a subset
+  assert.match(html, /Visão padrão/);
+  assert.doesNotMatch(html, /Tornar padrão/);
+  assert.match(html, /Nesta visão a ordem é só de leitura/);
+  const other = renderToStaticMarkup(React.createElement(CycleRoutineToolbar, { ...props, view: 'pending', defaultView: 'all' }));
+  assert.match(other, /Tornar padrão/);
+  assert.match(other, /Definir Pendentes como /);
 });
 
 test('routine progress uses supplied day counts, independently of a narrower search', () => {
@@ -27,7 +40,7 @@ test('routine progress uses supplied day counts, independently of a narrower sea
   assert.match(html, /aria-valuemax="13" aria-valuenow="4"/);
   assert.match(html, /Pendentes<span>9<\/span>/);
   assert.match(html, /1 de 13/);
-  assert.equal((html.match(/<select/g) ?? []).length, 1); // no duplicate status picker
+  assert.equal((html.match(/<select/g) ?? []).length, 0); // the views replace the status picker and the order picker
   const empty = renderToStaticMarkup(React.createElement(CycleRoutineToolbar, { ...props, total: 0, completed: 0, shown: 0 }));
   assert.doesNotMatch(empty, /NaN|Infinity/);
 });
@@ -72,11 +85,11 @@ test('execution action exposes only the explicit start command and stops propaga
   assert.equal(stopped, 1);
 });
 
-test('ordering lives inside the native disclosure without an extra status picker', () => {
-  const html = renderToStaticMarkup(React.createElement(CycleRoutineToolbar, props));
+test('the disclosure only filters by element; there is no second ordering control', () => {
+  const html = renderToStaticMarkup(React.createElement(CycleRoutineToolbar, { ...props, filters: { query: '', element: 'all', status: 'all' } }));
   const details = html.slice(html.indexOf('<details'), html.indexOf('</details>'));
-  assert.match(details, /Filtrar por elemento e organizar rotina/);
-  assert.match(details, /<select/);
+  assert.match(details, /Filtrar por terra/);
+  assert.doesNotMatch(details, /<select|Minha ordem|Organizar/);
   assert.doesNotMatch(details, /<details[^>]* open/);
-  assert.equal((html.match(/<select/g) ?? []).length, 1);
+  assert.doesNotMatch(html, /cycle-order-hint/); // nothing is filtered, so there is nothing to explain
 });

@@ -54,6 +54,8 @@ import { CycleSequenceShowcase } from '@/components/cycles/CycleSequenceShowcase
 import { CycleRoutineToolbar } from '@/components/cycles/CycleRoutineToolbar';
 import { CycleSubitemComposer } from '@/components/cycles/CycleSubitemComposer';
 import { hasCycleFilters, matchesCycleFilters, normalizeCycleSearch, type CycleFilters as CycleFilterState } from '@/components/cycles/cycle-discovery';
+import { cycleViewOf, cycleViewState, readDefaultCycleView, saveDefaultCycleView, type CycleLayout, type CycleView } from '@/components/cycles/cycle-views';
+import { groupByDayPeriod } from '@/components/cycles/cycle-time';
 import './ciclos.css';
 import '@/components/cycles/ciclos-uau.css';
 import '@/components/elemental/element-discovery.css';
@@ -255,9 +257,18 @@ export const Ciclos: React.FC = () => {
     window.setTimeout(() => setSelando((prev) => { const next = new Set(prev); next.delete(habitId); return next; }), DURATION.settle);
   }, []);
   const [workspaceView, setWorkspaceView] = useState<'routine' | 'sequences'>('routine');
-  const [cycleFilters, setCycleFilters] = useState<CycleFilterState>({ query: '', element: 'all', status: 'all' });
+  // A visão da rotina (Todos, Pendentes, Feitos, Elementos) abre na que o usuário deixou como padrão neste aparelho.
+  const [defaultCycleView, setDefaultCycleView] = useState<CycleView>(readDefaultCycleView);
+  const [cycleLayout, setCycleLayout] = useState<CycleLayout>(() => cycleViewState(defaultCycleView).layout);
+  const [cycleFilters, setCycleFilters] = useState<CycleFilterState>(() => ({ query: '', element: 'all', status: cycleViewState(defaultCycleView).status }));
   const [sequenceQuery, setSequenceQuery] = useState('');
-  const [cyclesViewMode, setCyclesViewMode] = useState<'ordered' | 'pending-first'>('ordered');
+  const cycleView = cycleViewOf(cycleFilters.status, cycleLayout);
+  const handleCycleView = (view: CycleView) => {
+    const next = cycleViewState(view);
+    setCycleLayout(next.layout);
+    setCycleFilters((prev) => ({ ...prev, status: next.status }));
+  };
+  const handleDefaultCycleView = (view: CycleView) => { saveDefaultCycleView(view); setDefaultCycleView(view); };
   const [selectedSequenceId, setSelectedSequenceId] = useState<string | null>(null);
   const [sequenceNameDraft, setSequenceNameDraft] = useState('');
   const [sequenceDraftDaysOfWeek, setSequenceDraftDaysOfWeek] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]);
@@ -1200,12 +1211,8 @@ export const Ciclos: React.FC = () => {
     return isHabitCompleted(currentHabit);
   };
 
-  const displayedMixedCards = cyclesViewMode === 'ordered'
-    ? mixedCards
-    : [
-      ...mixedCards.filter((card) => !isMixedCardCompleted(card)),
-      ...mixedCards.filter((card) => isMixedCardCompleted(card)),
-    ];
+  // The stored order is the only order here; each view only filters it or splits it for reading.
+  const displayedMixedCards = mixedCards;
 
   const allAreasForEdit = useMemo(() => {
     const elementOrder = ['terra', 'fogo', 'agua', 'ar'] as const;
@@ -1817,7 +1824,8 @@ export const Ciclos: React.FC = () => {
     }, cycleFilters);
   });
   const visibleSequenceSummaries = sequenceSummaries.filter((item) => normalizeCycleSearch([item.sequence.name, item.sequence.description, item.currentHabitName].filter(Boolean).join(' ')).includes(normalizeCycleSearch(sequenceQuery)));
-  const canReorderVisibleCards = !hasCycleFilters(cycleFilters) && cyclesViewMode === 'ordered';
+  // Moving a card swaps it with its neighbour in the stored order, which is only the visible neighbour in the flat, unfiltered view.
+  const canReorderVisibleCards = !hasCycleFilters(cycleFilters) && cycleLayout === 'flat';
   const cardCurrentHabit = (card: (typeof visibleCycleCards)[number]) => card.type === 'habit' ? card.habit : card.summary?.currentHabit;
   const cardElementId = (card: (typeof visibleCycleCards)[number]): ElementoId => {
     const habit = cardCurrentHabit(card);
@@ -1911,7 +1919,8 @@ export const Ciclos: React.FC = () => {
           agendaHref={`/temporal/semana?${new URLSearchParams({ data: dateToInput(selectedDate) })}`}
           filters={cycleFilters} onChange={setCycleFilters}
           total={displayedMixedCards.length} completed={displayedMixedCards.filter(isMixedCardCompleted).length}
-          shown={visibleCycleCards.length} order={cyclesViewMode} onOrder={setCyclesViewMode}
+          shown={visibleCycleCards.length}
+          view={cycleView} defaultView={defaultCycleView} onView={handleCycleView} onDefaultView={handleDefaultCycleView}
           selos={orderedVisibleCards.map((card) => ({ element: cardElementId(card), done: isMixedCardCompleted(card) }))}
         />}
         <AnimatePresence mode="popLayout">
@@ -2376,7 +2385,26 @@ export const Ciclos: React.FC = () => {
                   </motion.div>
                 );
               };
-              // Contas no fio: um cordão por elemento. Só apresentação; a ordem de dentro é a que já vinha.
+              // Visões Todos, Pendentes e Feitos: uma lista só, na ordem do usuário; o que já foi selado desce para o fim.
+              if (cycleLayout === 'flat') {
+                return <div className="cyc-cordao-lista" data-plana="true">
+                  {pendingVisibleCards.map((card) => renderCard(card, false))}
+                  {sealedVisibleCards.length > 0 && <div className="cyc-selados-div" role="separator" aria-label={`Concluídos, ${sealedVisibleCards.length}`}><span>Concluídos</span><b>{sealedVisibleCards.length}</b></div>}
+                  {sealedVisibleCards.map((card) => renderCard(card, true))}
+                </div>;
+              }
+              // Visão Horário: uma seção por parte do dia, cada uma pela hora marcada; sem horário, no fim. Só leitura.
+              if (cycleLayout === 'time') {
+                const secoes = groupByDayPeriod(orderedVisibleCards, (card) => card.type === 'habit' ? card.habit.recurrenceConfig : card.summary.sequence.recurrenceConfig);
+                return <>{secoes.map((secao, indice) => <React.Fragment key={secao.period ?? 'sem-horario'}>
+                  {indice > 0 && <hr className="ds-filete" aria-hidden="true" />}
+                  <section className="cyc-periodo" data-periodo={secao.period ?? 'nenhum'} aria-labelledby={`periodo-${secao.period ?? 'nenhum'}`}>
+                    <header className="cyc-periodo-cab"><h4 id={`periodo-${secao.period ?? 'nenhum'}`}>{secao.label}</h4><span className="cyc-cordao-conta"><b>{secao.items.filter(isMixedCardCompleted).length}</b> de {secao.items.length}</span></header>
+                    <div className="cyc-cordao-lista">{secao.items.map((card) => renderCard(card, groupSealed && isSealedInGroup(card)))}</div>
+                  </section>
+                </React.Fragment>)}</>;
+              }
+              // Visão Elementos: um cordão por elemento. Só apresentação; a ordem de dentro é a que já vinha.
               const cordoes = agruparPorElemento(orderedVisibleCards, cardElementId);
               return <>
                 {cordoes.map((cordao, indice) => {

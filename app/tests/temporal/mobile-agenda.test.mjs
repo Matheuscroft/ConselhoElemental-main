@@ -208,7 +208,7 @@ test('Ciclos accepts a date-only entry without choosing or completing an activit
 test('cycle composer accepts an agenda slot and routine toolbar links the real selected week', () => {
   const output = html(React.createElement(CycleCreationForm, { kind: 'cycle', name: 'Custom', agenda: React.createElement('p', null, 'Agenda escolhida'), startLabel: '31/12/2026', onNameChange() {}, onSubmit() {}, onCancel() {} }));
   assert.match(output, /Agenda escolhida/); assert.doesNotMatch(output, /Quando faz parte da sua rotina/);
-  const toolbar = html(React.createElement(CycleRoutineToolbar, { title: 'Ciclos', filters: { query: '', element: 'all', status: 'all' }, onChange() {}, total: 3, completed: 1, shown: 3, order: 'ordered', onOrder() {}, agendaHref: '/temporal/semana?data=2026-12-31' }));
+  const toolbar = html(React.createElement(CycleRoutineToolbar, { title: 'Ciclos', filters: { query: '', element: 'all', status: 'all' }, onChange() {}, total: 3, completed: 1, shown: 3, view: 'all', defaultView: 'all', onView() {}, onDefaultView() {}, agendaHref: '/temporal/semana?data=2026-12-31' }));
   assert.match(toolbar, /1 de 3 itens concluídos/); assert.match(toolbar, /Planejar esta semana/); assert.match(toolbar, /data=2026-12-31/);
 });
 
