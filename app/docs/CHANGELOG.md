@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 04/12/2026 · `2ab5470` · rotações com um estado só: sai `isActive`, fica `status` (`ACTIVE`, `PAUSED`, `PLANNING`); rotações salvas são convertidas ao carregar, nada muda na tela nem no XP.
 - 04/12/2026 · `e4805e7` · última limpeza dos nomes internos: com todos os aparelhos na versão nova, saem a conversão dos nomes antigos, a marcação `$lists` nas linhas de encargos e ciclos e a leitura de cópias exportadas antes de 04/12/2026; XP idêntico.
 - 04/12/2026 · `5ca36dd` · nomes internos, parte 4: encargos, ciclos e passos ficam só com `sortOrder` (sai `displayOrder`) e sem a lista `children`, sempre vazia; o progresso salvo antes é convertido ao carregar, XP idêntico.
 - 03/12/2026 · `06a25ef` · nomes internos, parte 3: o progresso salvo guarda encargos, ciclos e passos numa lista `actions`, cada um com `kind`; as linhas da conta não mudam e cópias antigas abrem igual, XP idêntico.
