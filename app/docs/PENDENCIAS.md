@@ -130,3 +130,8 @@ Módulo de água dentro de Terra › Nutrição › Hidratação, em fases. Dese
 ## F. Pilares unificado (Matheus, 04/12/2026)
 
 1. [x] **Elementos, áreas e subáreas num caminho só** — 04/12/2026, `6518e20`, publicado a pedido de Matheus ("pode publicar"): `/pilares/:elemento` e `/pilares/:elemento/:area` substituem as telas de elemento do Santuário e Domínios (rotas antigas removidas, sem redirecionamento); áreas como links com glifo e números à vista, Nova área na tela do elemento, trilha de volta e transição entre níveis. Regras em [07-Principios-de-UX-e-Fluxos.md](02-Platform-Architecture/07-Principios-de-UX-e-Fluxos.md) §4.2. Nenhuma regra de pontuação muda; o placar de Ciclos fica como está.
+
+## G. Ciclos, visões da rotina (Matheus, 04/12/2026)
+
+1. [x] **Visões e horário nos ciclos** — 04/12/2026, `3be9cc9`: barra de visões acima da lista (Todos, Pendentes, Feitos, Horário, Elementos); Todos mantém a ordem do usuário e leva os feitos ao fim, as outras separam só para leitura. A visão padrão fica no aparelho (`ce:ciclos:visao-padrao`). O horário (`time` HH:MM ou `period`) mora em `recurrenceConfig`, no editor de agenda, e sincroniza como JSON, sem migração. Sai o seletor "Organizar". Testes: `tests/cycles/cycle-views.test.mjs`, `cycle-time.test.mjs`.
+2. [ ] **Conferir em aparelhos reais**: horário criado num aparelho aparecendo no outro; visual das cinco abas no celular. Fora do escopo por ora: marca de "atrasado", destaque do turno atual e horário em sequências.
