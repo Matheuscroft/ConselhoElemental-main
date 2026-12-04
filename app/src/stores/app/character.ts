@@ -36,7 +36,7 @@ export const createCharacterSlice = (set: StoreSet, get: StoreGet) => ({
           const updated = { ...habit, completions, lastCompletedAt: streakData.lastCompletedAt,
             streak, longestStreak: Math.max(habit.longestStreak, streakData.longestStreak), updatedAt: timestamp, isInProgress: false, elapsedSeconds: 0 };
           const membership = state.sequenceMemberships.find((item) => item.habitId === habit.id);
-          const sequence = membership ? state.cycleSequences.find((item) => item.id === membership.sequenceId && item.isActive) : undefined;
+          const sequence = membership ? state.cycleSequences.find((item) => item.id === membership.sequenceId && item.status === 'ACTIVE') : undefined;
           const members = sequence ? state.sequenceMemberships.filter((item) => item.sequenceId === sequence.id).sort((a, b) => a.position - b.position) : [];
           const position = sequence && members.length ? getSequencePositionForDate(sequence, members.length, timestamp) : -1;
           if (sequence) log.rotationBefore = { id: sequence.id, currentPosition: sequence.currentPosition, lastCompletedDate: sequence.lastCompletedDate, cursorDate: sequence.cursorDate };
@@ -127,7 +127,7 @@ export const createCharacterSlice = (set: StoreSet, get: StoreGet) => ({
         }));
       },
 
-      refreshDerived: () => set((state) => ({ actions: state.actions })),
+      refreshDerived: () => set((state) => ({ actions: state.actions, cycleSequences: state.cycleSequences })),
 
       closePastDays: (now = new Date()) => {
         const state = get();

@@ -23,6 +23,7 @@
  * keeps each thing once). Pure: no stores, storage or network.
  */
 import { deriveActions } from './derive-actions';
+import { canonicalSequences } from './canonical-fields';
 import { collectLedger, xpByElement } from './ledger';
 import { userProgress, withHabitStreaks } from './derived-progress';
 import type { Habit, Project, Quest, SequenceMembership, Task } from '@/types';
@@ -265,6 +266,7 @@ function decodeProfile(saved: Data): Data {
   }) : item) : profile.projects;
 
   const out = without(profile, ['events']);
+  if (Array.isArray(profile.cycleSequences)) out.cycleSequences = canonicalSequences(profile.cycleSequences);
   out.executionLogs = list(profile.events).filter(event => event.kind === 'execution' && record(event.data)).map(event => event.data);
   out.tasks = decodedTasks;
   out.habits = decodedHabits;

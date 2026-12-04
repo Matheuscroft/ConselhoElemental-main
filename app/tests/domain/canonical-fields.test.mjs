@@ -8,7 +8,7 @@ import { fixture } from '../backup/load-progress.mjs';
 const out = await build({ stdin: { contents: `export * from './src/lib/domain/canonical-fields';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', write: false, metafile: true, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', out.outputFiles[0].text)(mod, mod.exports);
-const { canonicalList } = mod.exports;
+const { canonicalList, canonicalSequences } = mod.exports;
 const CORE = 'conselho-elemental-storage';
 const f2 = await build({ stdin: { contents: `export { encodeCore, decodeCore } from './src/lib/domain/format2';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
 const f2mod = { exports: {} };
@@ -72,4 +72,26 @@ test('the one-time conversion of old names is gone (04/12/2026): no code reads o
   for (const file of ['src/stores/app/habits.ts', 'src/stores/app/habit-children.ts', 'src/lib/progresso/eventos.ts', 'src/components/elemental/ActiveTimerBar.tsx']) {
     assert.doesNotMatch(readFileSync(file, 'utf8'), /habitData\.name|habito\.name|acao\.name|activity\.name/, file);
   }
+});
+
+test('a rotation keeps one state, status: a saved isActive becomes ACTIVE or PAUSED, a Treinos plan stays PLANNING', () => {
+  const saved = [
+    { id: 'antiga-ativa', isActive: true }, { id: 'antiga-pausada', isActive: false },
+    { id: 'treino-plano', status: 'PLANNING', isActive: false }, { id: 'treino-ativo', status: 'ACTIVE', isActive: true }, { id: 'pausada', status: 'PAUSED', isActive: false },
+  ];
+  assert.deepEqual(canonicalSequences(saved), [
+    { id: 'antiga-ativa', status: 'ACTIVE' }, { id: 'antiga-pausada', status: 'PAUSED' },
+    { id: 'treino-plano', status: 'PLANNING' }, { id: 'treino-ativo', status: 'ACTIVE' }, { id: 'pausada', status: 'PAUSED' },
+  ]);
+  const clean = [{ id: 'x', status: 'ACTIVE' }];
+  assert.equal(canonicalSequences(clean), clean);
+  // In the store: a rotation saved with isActive loads with status only; pausing and resuming flip it.
+  const first = fixture(), f = () => first.core.getState();
+  f().addHabit({ title: 'Ler', elementId: 'ar', plannedPoints: 1 });
+  const stored = JSON.parse(first.memory.get(CORE));
+  stored.state.cycleSequences = [{ id: 'seq', name: 'A/B', isActive: true, recurrenceType: 'DAILY', recurrenceConfig: {}, currentPosition: 0, lastCompletedDate: null, createdAt: new Date(), updatedAt: new Date() }];
+  const app = fixture([[CORE, JSON.stringify(stored)]]), s = () => app.core.getState();
+  assert.equal(s().cycleSequences[0].status, 'ACTIVE'); assert.equal('isActive' in s().cycleSequences[0], false);
+  s().toggleCycleSequenceActive('seq'); assert.equal(s().cycleSequences[0].status, 'PAUSED');
+  s().toggleCycleSequenceActive('seq'); assert.equal(s().cycleSequences[0].status, 'ACTIVE');
 });

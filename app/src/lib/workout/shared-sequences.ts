@@ -20,7 +20,7 @@ export function saveSharedWorkoutSequence(input: WorkoutSequence, members?: Part
   const sequence: CycleSequence = { ...(existing ?? {}), id: input.id, name: input.name,
     description: input.description, templateIds: [...input.templateIds], memberRestriction: 'WORKOUT',
     sourceModule: 'modulo_treino', sourceRefId: input.id, status: existing?.status ?? 'PLANNING',
-    isActive: existing?.isActive ?? false, displayOrder: existing?.displayOrder ?? core.cycleSequences.length + 1,
+    displayOrder: existing?.displayOrder ?? core.cycleSequences.length + 1,
     recurrenceType: existing?.recurrenceType ?? 'WEEKLY', recurrenceConfig: existing?.recurrenceConfig ?? {},
     currentPosition: existing?.currentPosition ?? 0, lastCompletedDate: existing?.lastCompletedDate ?? null,
     createdAt: existing?.createdAt ?? new Date(input.createdAt), updatedAt: new Date() };
@@ -31,7 +31,7 @@ export function saveSharedWorkoutSequence(input: WorkoutSequence, members?: Part
 export function deactivateWorkoutSequence(id: string): void {
   useAppStore.setState((state) => ({ cycleSequences: state.cycleSequences.map((sequence) =>
     sequence.id === id && sequence.memberRestriction === 'WORKOUT'
-      ? { ...sequence, status: 'PLANNING' as const, isActive: false, updatedAt: new Date() } : sequence) }));
+      ? { ...sequence, status: 'PLANNING' as const, updatedAt: new Date() } : sequence) }));
   // Bound habits remain owned: they do not become independent daily occurrences.
 }
 

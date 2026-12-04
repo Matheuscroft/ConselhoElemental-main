@@ -42,7 +42,7 @@ test('what was due: ciclos scheduled that day, active sequences and encargos wit
       { id: 'later', recurrenceType: 'DAILY', recurrenceConfig: {}, createdAt: '2026-12-10', elementId: 'ar' },
       { id: 'member', recurrenceType: 'DAILY', recurrenceConfig: {}, createdAt: '2026-11-01', elementId: 'ar', controlledBySequenceId: 'seq' },
     ],
-    cycleSequences: [{ id: 'seq', isActive: true, recurrenceType: 'DAILY', recurrenceConfig: {}, createdAt: '2026-11-01' }, { id: 'off', isActive: false, recurrenceType: 'DAILY', recurrenceConfig: {}, createdAt: '2026-11-01' }],
+    cycleSequences: [{ id: 'seq', status: 'ACTIVE', recurrenceType: 'DAILY', recurrenceConfig: {}, createdAt: '2026-11-01' }, { id: 'off', status: 'PAUSED', recurrenceType: 'DAILY', recurrenceConfig: {}, createdAt: '2026-11-01' }],
     tasks: [{ id: 'due', dueDate: '2026-12-02' }, { id: 'other', dueDate: '2026-12-03' }, { id: 'none' }],
   };
   assert.deepEqual(days.dueOnDate(state, '2026-12-02'), [{ ref: 'habit:daily', element: 'fogo' }, { ref: 'sequence:seq', element: null }, { ref: 'task:due', element: null }]);

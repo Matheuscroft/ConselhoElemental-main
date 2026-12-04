@@ -211,7 +211,7 @@ export const buildTemporalCommitments = (
   });
 
   snapshot.cycleSequences
-    .filter((sequence) => sequence.isActive)
+    .filter((sequence) => sequence.status === 'ACTIVE')
     .forEach((sequence) => {
       days.forEach((day) => {
         if (!recurrenceMatchesDate(sequence, day)) return;

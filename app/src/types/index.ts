@@ -182,11 +182,16 @@ export interface Habit extends Action {
 
 // SEQUENCIA DE CICLOS
 // ============================================
+export type SequenceStatus = 'PLANNING' | 'ACTIVE' | 'PAUSED';
 export interface CycleSequence {
   /** Date of explicit cursor selection; skipping never changes completion history. */
   cursorDate?: Date;
-  /** Shared planning/execution entity; absent status means a legacy Core sequence. */
-  status?: 'PLANNING' | 'ACTIVE' | 'PAUSED';
+  /**
+   * One state (04/12/2026, Matheus: "vale unificar da melhor maneira"): `ACTIVE` runs and counts on
+   * the agenda; `PAUSED` was turned off in Ciclos; `PLANNING` was made in Treinos and not put in
+   * Ciclos yet. Replaces `isActive`.
+   */
+  status: SequenceStatus;
   memberRestriction?: 'ANY' | 'WORKOUT';
   templateIds?: string[];
   sourceModule?: 'modulo_treino';
@@ -199,7 +204,6 @@ export interface CycleSequence {
   recurrenceConfig: RecurrenceConfig;
   currentPosition: number;
   lastCompletedDate: Date | null;
-  isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
 }

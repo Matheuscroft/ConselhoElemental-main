@@ -1048,7 +1048,7 @@ export const Ciclos: React.FC = () => {
   };
   const canSkipSequence = (sequence: typeof cycleSequences[number]) => {
     const members = getMembersForSequence(sequence.id);
-    return selectedDate.toDateString() === new Date().toDateString() && sequence.isActive && members.length > 0 &&
+    return selectedDate.toDateString() === new Date().toDateString() && sequence.status === 'ACTIVE' && members.length > 0 &&
       (!sequence.lastCompletedDate || new Date(sequence.lastCompletedDate).toDateString() !== selectedDate.toDateString()) &&
       !members.some((member) => {
         const habit = findHabitById(habits, member.habitId);
@@ -1174,7 +1174,7 @@ export const Ciclos: React.FC = () => {
     }));
 
     const sequenceCards = sequenceSummaries
-      .filter((summary) => summary.sequence.isActive && visibleSequenceIdsForDate.has(summary.sequence.id))
+      .filter((summary) => summary.sequence.status === 'ACTIVE' && visibleSequenceIdsForDate.has(summary.sequence.id))
       .map((summary) => ({
         type: 'sequence' as const,
         id: summary.sequence.id,
@@ -2439,7 +2439,7 @@ export const Ciclos: React.FC = () => {
           <div className="space-y-2">
             <p className="text-xs text-white/45">Abra uma sequência para ver os passos e gerenciar sua execução. A ordem da rotina é ajustada na aba Rotina.</p>
             {visibleSequenceSummaries.map((item) => (
-              <CycleSequenceShowcase key={item.sequence.id} active={item.sequence.isActive} onOpen={() => item.sequence.memberRestriction === 'WORKOUT' || item.currentHabit?.sourceModule === 'modulo_treino' ? navigate(`/fitness?sequence=${encodeURIComponent(item.sequence.id)}`) : openCycleSequenceEditor(item.sequence.id)} name={item.sequence.name} description={item.sequence.description}
+              <CycleSequenceShowcase key={item.sequence.id} active={item.sequence.status === 'ACTIVE'} onOpen={() => item.sequence.memberRestriction === 'WORKOUT' || item.currentHabit?.sourceModule === 'modulo_treino' ? navigate(`/fitness?sequence=${encodeURIComponent(item.sequence.id)}`) : openCycleSequenceEditor(item.sequence.id)} name={item.sequence.name} description={item.sequence.description}
                 headerExtra={<Badge variant="outline" className="shrink-0 bg-white/5 text-xs">Passo {item.currentPositionLabel}</Badge>}
                 members={getMembersForSequence(item.sequence.id).map((membership) => {
                   const member = findHabitById(habits, membership.habitId);
@@ -2447,7 +2447,7 @@ export const Ciclos: React.FC = () => {
                 })}>
                 <div className="flex flex-wrap items-center gap-2">
                   <button type="button" title="Pular a vez" aria-label={`Pular a vez de ${item.sequence.name}`} disabled={!canSkipSequence(item.sequence)} onClick={() => handleSkipSequence(item.sequence.id)} className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-fitness-primary hover:bg-white/5 disabled:opacity-30"><SkipForward size={15} /></button>
-                  <Button size="sm" variant="outline" className="h-8 rounded-lg border-white/10 px-2.5 text-xs" onClick={() => toggleCycleSequenceActive(item.sequence.id)}>{item.sequence.isActive ? 'Pausar' : 'Retomar'}</Button>
+                  <Button size="sm" variant="outline" className="h-8 rounded-lg border-white/10 px-2.5 text-xs" onClick={() => toggleCycleSequenceActive(item.sequence.id)}>{item.sequence.status === 'ACTIVE' ? 'Pausar' : 'Retomar'}</Button>
                   <Button size="sm" variant="outline" className="h-8 rounded-lg border-white/10 px-2.5 text-xs" onClick={() => resetCycleSequenceToStart(item.sequence.id)}>Reiniciar</Button>
                   <Button size="sm" variant="outline" className="h-8 rounded-lg border-white/10 px-2.5 text-xs" onClick={() => item.sequence.memberRestriction === 'WORKOUT' || item.currentHabit?.sourceModule === 'modulo_treino' ? navigate(`/fitness?sequence=${encodeURIComponent(item.sequence.id)}`) : openCycleSequenceEditor(item.sequence.id)}>Detalhes</Button>
                 </div>
@@ -2906,7 +2906,7 @@ export const Ciclos: React.FC = () => {
             <div className="space-y-4">
               <div className="flex items-center gap-2 text-xs text-white/70">
                 <Badge variant="outline" className="bg-white/5">
-                  {selectedSequenceSummary.sequence.isActive ? 'Ativa' : 'Pausada'}
+                  {selectedSequenceSummary.sequence.status === 'ACTIVE' ? 'Ativa' : 'Pausada'}
                 </Badge>
                 <Badge variant="outline" className="bg-white/5">
                   Posição {selectedSequenceSummary.currentPositionLabel}

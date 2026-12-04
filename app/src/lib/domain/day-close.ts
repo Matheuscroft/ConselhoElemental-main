@@ -52,7 +52,7 @@ export function dueOnDate(state: { habits?: unknown; cycleSequences?: unknown; t
     due.push({ ref: `habit:${habit.id}`, element: ELEMENTS.includes(habit.elementId as ElementId) ? habit.elementId as ElementId : null });
   }
   for (const sequence of list(state.cycleSequences)) {
-    if (typeof sequence.id !== 'string' || sequence.isActive !== true || !sequence.recurrenceType) continue;
+    if (typeof sequence.id !== 'string' || sequence.status !== 'ACTIVE' || !sequence.recurrenceType) continue;
     try { if (!recurrenceMatchesDate(schedule(sequence), day)) continue; } catch { continue; }
     due.push({ ref: `sequence:${sequence.id}`, element: null });
   }

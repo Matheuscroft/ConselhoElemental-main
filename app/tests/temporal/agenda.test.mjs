@@ -73,7 +73,7 @@ test('substeps and rotation members do not duplicate root commitments, while the
   const child = { ...base, id: 'child', recurrenceType: 'DAILY', recurrenceConfig: {}, childHabits: [], completions: [{ id: 'receipt', completionDate: date(2026, 11, 15), executedScore: 2 }] };
   const root = { ...child, id: 'root', childHabits: [child], completions: [] };
   const member = { ...child, id: 'member', controlledBySequenceId: 'rotation', completions: [] };
-  const sequence = { ...child, id: 'rotation', name: 'Rotação', isActive: true, recurrenceType: 'DAILY' };
+  const sequence = { ...child, id: 'rotation', name: 'Rotação', status: 'ACTIVE', recurrenceType: 'DAILY' };
   const data = snapshot({ habits: [root, member], cycleSequences: [sequence] });
   assert.deepEqual(buildTemporalCommitments(data, date(2026, 11, 15), date(2026, 11, 15)).map(item => item.sourceId).sort(), ['root', 'rotation']);
   assert.equal(buildTemporalEvents(data).find(event => event.sourceId === 'child').score, 2);

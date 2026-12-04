@@ -89,7 +89,7 @@ const stamp = (value: unknown): string | null => {
   return text(value);
 };
 const statusOf = (item: Data): CanonicalAction['status'] =>
-  item.isCompleted === true || item.status === 'completed' ? 'done' : item.isActive === false || item.status === 'paused' ? 'paused' : 'active';
+  item.isCompleted === true || item.status === 'completed' ? 'done' : item.isActive === false || item.status === 'paused' || item.status === 'PAUSED' ? 'paused' : 'active';
 
 function toAction(item: Data, kind: ActionKind | null, parentId: string | null, fallbackOrder: number): CanonicalAction {
   const config = record(item.recurrenceConfig) ? item.recurrenceConfig : {};

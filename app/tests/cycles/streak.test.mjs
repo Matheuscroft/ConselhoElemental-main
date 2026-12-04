@@ -137,7 +137,7 @@ test('native rotation keeps cursor/receipt rollback and calendar fallback withou
   const { store } = fixture();
   const first = addCycle(store, { sourceModule: 'modulo_treino' });
   const second = addCycle(store, { sourceModule: 'modulo_treino' });
-  store.setState({ cycleSequences: [{ id: 'seq', name: 'A/B', isActive: true, currentPosition: 0, lastCompletedDate: null, createdAt: date(1), recurrenceType: 'WEEKLY', recurrenceConfig: { daysOfWeek: [1,3,5] } }],
+  store.setState({ cycleSequences: [{ id: 'seq', name: 'A/B', status: 'ACTIVE', currentPosition: 0, lastCompletedDate: null, createdAt: date(1), recurrenceType: 'WEEKLY', recurrenceConfig: { daysOfWeek: [1,3,5] } }],
     sequenceMemberships: [{ habitId: first.id, sequenceId: 'seq', position: 0 }, { habitId: second.id, sequenceId: 'seq', position: 1 }] });
   const finish = (habitId, day) => store.getState().completeNativeAction({ habitId, sessionId: webcrypto.randomUUID(), title: 'Treino', baseValue: 2, durationSeconds: 600, completedAt: date(day).toISOString() });
   finish(first.id, 19);

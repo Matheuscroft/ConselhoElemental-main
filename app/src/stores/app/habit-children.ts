@@ -406,7 +406,7 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
         const membership = latestState.sequenceMemberships.find((item) => item.habitId === habitId);
         if (membership) {
           const sequence = latestState.cycleSequences.find((item) => item.id === membership.sequenceId);
-          if (sequence && sequence.isActive) {
+          if (sequence && sequence.status === 'ACTIVE') {
             const sameDayCompleted = sequence.lastCompletedDate
               ? isSameDay(sequence.lastCompletedDate, completionAt)
               : false;

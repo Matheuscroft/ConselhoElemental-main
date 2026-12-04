@@ -232,7 +232,7 @@ export const createHabitsSlice = (set: StoreSet, get: StoreGet) => ({
 
         const sequenceHabits: Habit[] = [];
         cycleSequences
-          .filter((sequence) => sequence.isActive)
+          .filter((sequence) => sequence.status === 'ACTIVE')
           .forEach((sequence) => {
             if (!sequenceMatchesDate(sequence, date)) return;
 

@@ -43,7 +43,7 @@ export const createSequencesSlice = (set: StoreSet, get: StoreGet) => ({
         const state = get();
         const existing = state.cycleSequences.find((item) => item.id === input.sourceRefId ||
           (item.sourceModule === 'modulo_treino' && item.sourceRefId === input.sourceRefId));
-        if (existing?.isActive && !input.replaceMembers) return existing;
+        if (existing?.status === 'ACTIVE' && !input.replaceMembers) return existing;
         if (!input.name.trim() || members.length < 2 || new Set(members.map((item) => item.sourceRefId)).size !== members.length) throw new Error('Escolha ao menos dois treinos diferentes.');
         const days = [...new Set(input.daysOfWeek)].sort((a, b) => a - b);
         if (!days.length || days.some((day) => !Number.isInteger(day) || day < 0 || day > 6)) throw new Error('Selecione dias válidos.');
@@ -54,7 +54,7 @@ export const createSequencesSlice = (set: StoreSet, get: StoreGet) => ({
           status: input.replaceMembers ? existing?.status ?? 'ACTIVE' : 'ACTIVE', memberRestriction: 'WORKOUT', templateIds: members.map((item) => item.sourceRefId!),
           sourceModule: 'modulo_treino', sourceRefId: input.sourceRefId, displayOrder,
           recurrenceType: 'WEEKLY', recurrenceConfig: { daysOfWeek: days }, currentPosition: 0,
-          lastCompletedDate: existing?.lastCompletedDate ?? null, isActive: input.replaceMembers ? existing?.isActive ?? true : true, createdAt: existing?.createdAt ?? now, updatedAt: now };
+          lastCompletedDate: existing?.lastCompletedDate ?? null, createdAt: existing?.createdAt ?? now, updatedAt: now };
         if (input.replaceMembers && existing) {
           rotation.cursorDate = existing.cursorDate; rotation.recurrenceType = existing.recurrenceType;
           rotation.recurrenceConfig = structuredClone(existing.recurrenceConfig);
@@ -119,7 +119,6 @@ export const createSequencesSlice = (set: StoreSet, get: StoreGet) => ({
           recurrenceConfig: input.recurrenceConfig ?? {},
           currentPosition: 0,
           lastCompletedDate: null,
-          isActive: true,
           createdAt: now,
           updatedAt: now,
         };
@@ -216,8 +215,7 @@ export const createSequencesSlice = (set: StoreSet, get: StoreGet) => ({
             sequence.id === sequenceId
               ? {
                   ...sequence,
-                  isActive: !sequence.isActive,
-                  status: sequence.isActive ? 'PAUSED' : 'ACTIVE',
+                  status: sequence.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE',
                   updatedAt: new Date(),
                 }
               : sequence
@@ -330,7 +328,7 @@ export const createSequencesSlice = (set: StoreSet, get: StoreGet) => ({
         set((state) => {
           const sequence = state.cycleSequences.find((item) => item.id === sequenceId);
           const members = state.sequenceMemberships.filter((item) => item.sequenceId === sequenceId).sort((a,b) => a.position-b.position);
-          if (!sequence?.isActive || !members.length) throw new Error('A sequência não tem membros ativos.');
+          if (sequence?.status !== 'ACTIVE' || !members.length) throw new Error('A sequência não tem membros ativos.');
           if ((sequence.lastCompletedDate && isSameDay(new Date(sequence.lastCompletedDate), date)) ||
             members.some((member) => findHabitByIdDeep(state.habits, member.habitId)?.completions.some((completion) => isSameDay(completionDay(completion), date)))) {
             throw new Error('A sequência já foi concluída hoje. Desfaça a conclusão antes de pular.');
