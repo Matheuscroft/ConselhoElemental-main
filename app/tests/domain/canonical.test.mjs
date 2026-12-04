@@ -69,7 +69,7 @@ test('journeys, grandes obras and missions become goals; their embedded copies b
 
 test('an item that exists only inside a goal is kept as its own action and reported; old names are translated in one place', () => {
   const state = {
-    tasks: [{ id: 't1', title: 'Solto', areaPrimaryId: 'area-a', subareaPrimaryId: 'sub-a', dueDate: '2026-12-05T15:00:00.000Z', displayOrder: 3, description: 'nota', childItems: [{ id: 's1', title: 'Texto', semanticType: 'text' }, { id: 's2', title: 'Marca', semanticType: 'structural' }] }],
+    tasks: [{ id: 't1', title: 'Solto', areaId: 'area-a', subareaId: 'sub-a', dueDate: '2026-12-05T15:00:00.000Z', sortOrder: 3, description: 'nota', childItems: [{ id: 's1', title: 'Texto', semanticType: 'text' }, { id: 's2', title: 'Marca', semanticType: 'structural' }] }],
     habits: [], actions: [],
     quests: [{ id: 'q1', title: 'Só aqui', tasks: [{ id: 'orfa', title: 'Órfã' }], habits: [], itemOrder: ['orfa'] }],
     projects: [],

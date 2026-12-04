@@ -9,8 +9,7 @@
  * - A row's `data` is the record as the app saves it, without what became rows of its own (the
  *   missions of an obra, the items of a goal). `$lists` names the lists that were taken out, so an
  *   empty list and an absent one come back as they were. Encargos and ciclos come flat (D.3
- *   part 2), each step naming its parent; their rows still say `$lists: [childItems|childHabits]`,
- *   which a device on the version before reads to put the steps back inside.
+ *   part 2), each step naming its parent, and their rows carry no lists.
  * - Both ways are pure, and the way back reproduces the same format 2 content (`recordsFaithfully`):
  *   a progress that does not come back exactly is not turned into rows.
  */
@@ -95,7 +94,7 @@ export function toRecords(states: SavedStates): SyncRow[] {
       const parentId = typeof item.parentId === 'string' && seen.has(item.parentId) ? item.parentId : null;
       const position = count.get(parentId) ?? 0;
       count.set(parentId, position + 1);
-      add('actions', id, kind, parentId, position, { ...strip(item, [children]), [LISTS]: [children] });
+      add('actions', id, kind, parentId, position, strip(item, [children]));
       seen.add(id);
     });
   };

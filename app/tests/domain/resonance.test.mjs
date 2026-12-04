@@ -84,7 +84,7 @@ test('the chosen journey bonus stays, in its own element, on top of the Ressonâ
 
 test('encargos concluded before 01/12/2026 count their full points, not the half their receipt paid', () => {
   const core = { user: {}, habits: [], quests: [], projects: [], executionLogs: [], tasks: [
-    { id: 'old', isCompleted: true, completedScore: 13, completedAt: '2026-11-20T10:00:00Z', areaPrimaryId: 'saude', completionXp: { amount: 7, elementId: 'agua', ruleset: 'ritual-leaf-xp-v1' },
+    { id: 'old', isCompleted: true, completedScore: 13, completedAt: '2026-11-20T10:00:00Z', areaId: 'saude', completionXp: { amount: 7, elementId: 'agua', ruleset: 'ritual-leaf-xp-v1' },
       childItems: [] },
     { id: 'parent', isCompleted: false, childItems: [{ id: 'step', isCompleted: true, baseValue: 10, completionXp: { amount: 6, elementId: 'ar', ruleset: 'ritual-leaf-xp-v1' }, childItems: [] }] },
   ] };

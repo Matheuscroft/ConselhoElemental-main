@@ -137,14 +137,14 @@ test('a record without an id, a repeated id or a reserved field is not turned in
   }
 });
 
-test('D.3 part 2: steps go up as rows of their parent and come back flat; rows still say where the steps were, for a device on the version before', () => {
+test('D.3: steps go up as rows of their parent and come back flat; action rows carry no lists', () => {
   const core = { events: [], customAreas: [], cycleSequences: [], sequenceMemberships: [], commitments: [], drafts: [], user: {}, onboarding: {}, customSubareas: {}, projects: [],
     actions: [{ kind: 'task', id: 't', title: 'Encargo', parentId: 'q' }, { kind: 'task', id: 's', title: 'Passo', parentId: 't' }, { kind: 'task', id: 'n', title: 'Neto', parentId: 's' }, { kind: 'task', id: 'u', title: 'Outro', parentId: null }],
     quests: [{ id: 'q', title: 'Jornada', tasks: ['t'] }] };
   const rows = toRecords({ core, fitness: emptyFitness }).filter(row => row.table === 'actions');
-  assert.deepEqual(rows.map(row => [row.id, row.parentId, row.position, row.data.$lists]), [['t', null, 0, ['childItems']], ['s', 't', 0, ['childItems']], ['n', 's', 0, ['childItems']], ['u', null, 1, ['childItems']]]);
+  assert.deepEqual(rows.map(row => [row.id, row.parentId, row.position, '$lists' in row.data]), [['t', null, 0, false], ['s', 't', 0, false], ['n', 's', 0, false], ['u', null, 1, false]]);
   assert.ok(same(roundTrip({ core, fitness: emptyFitness }), { core, fitness: emptyFitness }));
-  // A row written by the version before kept a first-level step's own parentId empty: the row's parent fills it.
+  // The row's parent is the step's parent, whatever its data says.
   const old = toRecords({ core, fitness: emptyFitness }).map(row => row.id === 's' ? { ...row, data: { ...row.data, parentId: null } } : row);
   assert.deepEqual(fromRecords(old).core.actions.map(item => [item.id, item.parentId]), [['t', 'q'], ['s', 't'], ['n', 's'], ['u', null]]);
 });

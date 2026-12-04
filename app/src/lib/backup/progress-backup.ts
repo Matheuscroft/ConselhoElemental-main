@@ -1,5 +1,5 @@
 /** A read-only archive of the two existing persist projections, not a new data store. */
-import { decodeCore, encodeCore, encodeCoreFaithfully, FORMAT2_CORE_LISTS, FORMAT2_CORE_LISTS_BEFORE_ACTIONS, FORMAT2_CORE_OBJECTS } from '@/lib/domain/format2';
+import { decodeCore, encodeCore, encodeCoreFaithfully, FORMAT2_CORE_LISTS, FORMAT2_CORE_OBJECTS } from '@/lib/domain/format2';
 
 /**
  * One saved format (fresh start, 02/12/2026): every archive, in the account, in an exported copy or
@@ -52,9 +52,7 @@ function checkStore(value: unknown, type: keyof typeof STORE_KEYS, schemaVersion
   exactKeys(value, ['key', 'version', 'state']);
   if (value.key !== STORE_KEYS[type] || value.version !== (type === 'core' ? 0 : FITNESS_STORE_VERSION) || !object(value.state)) fail('Versão de armazenamento incompatível.');
   const state = value.state;
-  // A format 2 copy saved before D.3 part 3 keeps encargos and ciclos apart; it still opens.
-  const format2Lists = Object.hasOwn(state, 'actions') ? FORMAT2_CORE_LISTS : FORMAT2_CORE_LISTS_BEFORE_ACTIONS;
-  const lists: readonly string[] = type === 'core' ? (schemaVersion === 2 ? format2Lists : coreLists) : fitnessLists;
+  const lists: readonly string[] = type === 'core' ? (schemaVersion === 2 ? FORMAT2_CORE_LISTS : coreLists) : fitnessLists;
   const objects: readonly string[] = type === 'core' ? (schemaVersion === 2 ? FORMAT2_CORE_OBJECTS : coreObjects) : fitnessObjects;
   exactKeys(state, [...lists, ...objects, ...(type === 'core' ? [] : ['activeNativeSession'])]);
   if (type === 'fitness' && state.activeNativeSession !== null && !object(state.activeNativeSession)) fail('Dados de progresso incompletos.');

@@ -49,7 +49,7 @@ export const createTaskStepsSlice = (set: StoreSet, get: StoreGet) => ({
           sortOrder: itemData.sortOrder ?? nextSortOrder,
           createdAt: new Date(),
           updatedAt: new Date(),
-          parentId: parentItemId,
+          parentId: parentItemId ?? taskId,
           isAggregator: false,
           aggregatedScore: 0,
           // Herança completa de áreas (primária + secundária + terciária)

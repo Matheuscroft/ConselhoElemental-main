@@ -53,25 +53,15 @@ test('account saves are compact; only the exported copy is indented for a person
   assert.equal(f.progressFingerprint((await f.inspectProgressBackup(saved)).backup), f.progressFingerprint((await f.inspectProgressBackup(exported)).backup));
 });
 
-test('a copy exported before D.3 part 3 (tasks and habits apart, steps nested) still opens, with the same XP', async () => {
+test('a copy exported before 04/12/2026 (tasks and habits apart) is no longer read: refused, nothing changes', async () => {
   const { webcrypto } = await import('node:crypto');
-  const f = withProgress(), s = () => f.core.getState();
-  s().addTaskItem(s().tasks[0].id, { title: 'Passo' });
-  const snapshot = f.captureProgress(origin);
-  const saved = JSON.parse(await f.createProgressBackup(snapshot));
+  const f = withProgress();
+  const saved = JSON.parse(await f.createProgressBackup(f.captureProgress(origin)));
   delete saved.checksum;
   const state = saved.stores.core.state, actions = state.actions;
-  const nest = kind => {
-    const key = kind === 'task' ? 'childItems' : 'childHabits', items = actions.filter(item => item.kind === kind).map(({ kind: _k, ...item }) => ({ ...item, [key]: [] }));
-    const byId = new Map(items.map(item => [item.id, item]));
-    return items.filter(item => { const parent = byId.get(item.parentId); if (parent) { parent[key].push({ ...item, parentId: null }); return false; } return true; });
-  };
-  const old = { ...saved, stores: { ...saved.stores, core: { ...saved.stores.core, state: Object.fromEntries(Object.entries({ ...state, tasks: nest('task'), habits: nest('habit') }).filter(([key]) => key !== 'actions')) } } };
+  const apart = Object.fromEntries(Object.entries({ ...state, tasks: actions.filter(item => item.kind === 'task'), habits: actions.filter(item => item.kind === 'habit') }).filter(([key]) => key !== 'actions'));
+  const old = { ...saved, stores: { ...saved.stores, core: { ...saved.stores.core, state: apart } } };
   const digest = await webcrypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(old)));
   const text = JSON.stringify({ ...old, checksum: { algorithm: 'SHA-256', value: Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('') } });
-  const { backup, summary } = await f.inspectProgressBackup(text);
-  assert.equal(summary.tasks, 1);
-  assert.equal(backup.stores.core.state.tasks[0].childItems[0].title, 'Passo');
-  assert.equal(backup.stores.core.state.user.xp_air, snapshot.stores.core.state.user.xp_air);
-  assert.equal(backup.stores.core.state.user.xp_fire, snapshot.stores.core.state.user.xp_fire);
+  await assert.rejects(f.inspectProgressBackup(text));
 });

@@ -129,7 +129,7 @@ export function collectLedger({ core }: LedgerInput): LedgerEvent[] {
       const base = typeof item.baseValue === 'number' && item.baseValue > 0 ? item.baseValue : 1;
       const xp = positive(receipt?.points) ?? (root ? positive(Math.round(base * RESONANCE.stepEffort)) : positive(item.completedScore)) ?? paid * 2;
       const event: LedgerEvent = { id: `${root ? 'step' : 'task'}:${item.id}`, source: root ? 'step' : 'task', subjectId: item.id, rootId: textOf(top.id),
-        areaId: textOf(top.areaId) ?? textOf(top.areaPrimaryId), subareaId: textOf(top.subareaId) ?? textOf(top.subareaPrimaryId), occurredAt: textOf(item.completedAt), day: null, element: where, xp, minutes: minutesOf(item.actualTimeMinutes),
+        areaId: textOf(top.areaId), subareaId: textOf(top.subareaId), occurredAt: textOf(item.completedAt), day: null, element: where, xp, minutes: minutesOf(item.actualTimeMinutes),
         ruleset: textOf(receipt?.ruleset) };
       events.push(event);
       spark(event, receipt?.fireSpark);

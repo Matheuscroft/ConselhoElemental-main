@@ -11,8 +11,8 @@
  *   due on it; the Harmonia and the milestones are read from these).
  * - **One `actions` list** (D.3 parts 2 and 3, 03/12/2026): encargos and ciclos with their steps,
  *   each saying what it is in `kind` (`task` or `habit`), each step right after its parent and
- *   naming it in `parentId`, as the account's rows. A copy saved before, with separate `tasks` and
- *   `habits` lists and the steps nested in `childItems`/`childHabits`, still opens.
+ *   naming it in `parentId`, as the account's rows. (Copies saved before 04/12/2026, with `tasks`
+ *   and `habits` apart, are no longer read; every device had opened this version.)
  * - **Nothing derived**: no streaks or points (item 13), no `actions` (rebuilt from encargos and ciclos), no copies of
  *   encargos and ciclos inside journeys and obras (only their ids, in order; a copy whose
  *   original is gone stays whole), no XP balances (the sum of the events), and no stale
@@ -35,8 +35,6 @@ const text = (value: unknown): string | null => typeof value === 'string' && val
 export const FORMAT2_SCHEMA_VERSION = 2;
 /** The lists of the main store in format 2 (`actions` and `executionLogs` give way to `events`). */
 export const FORMAT2_CORE_LISTS = ['events', 'customAreas', 'actions', 'cycleSequences', 'sequenceMemberships', 'commitments', 'projects', 'quests', 'drafts'] as const;
-/** The lists of a copy saved before D.3 part 3 (03/12/2026): encargos and ciclos apart. Still opens. */
-export const FORMAT2_CORE_LISTS_BEFORE_ACTIONS = ['events', 'customAreas', 'tasks', 'habits', 'cycleSequences', 'sequenceMemberships', 'commitments', 'projects', 'quests', 'drafts'] as const;
 /** What an entry of `actions` is. */
 export const ACTION_KINDS = { task: 'tasks', habit: 'habits' } as const;
 export const FORMAT2_CORE_OBJECTS = ['user', 'onboarding', 'customSubareas'] as const;
@@ -207,16 +205,9 @@ export function encodeCore(core: Data): Data {
 
 // ---------- decode ----------
 
-/** `tasks` and `habits` of a profile saved with one `actions` list (or apart, before D.3 part 3). */
-function actionLists(profile: Data): { tasks: unknown; habits: unknown } {
-  if (!Array.isArray(profile.actions)) return { tasks: profile.tasks, habits: profile.habits };
-  const of = (kind: string) => list(profile.actions).filter(item => item.kind === kind).map(item => without(item, ['kind']));
-  return { tasks: of('task'), habits: of('habit') };
-}
-
 function decodeProfile(saved: Data): Data {
-  const lists = actionLists(saved);
-  const profile: Data = { ...without(saved, ['actions']), tasks: lists.tasks, habits: lists.habits };
+  const ofKind = (kind: string) => list(saved.actions).filter(item => item.kind === kind).map(item => without(item, ['kind']));
+  const profile: Data = { ...without(saved, ['actions']), tasks: ofKind('task'), habits: ofKind('habit') };
   const groups = new Map<string, Data[]>();
   for (const event of list(profile.events)) {
     const key = `${event.kind}|${text(event.subjectId) ?? ''}`;
@@ -226,7 +217,7 @@ function decodeProfile(saved: Data): Data {
   const of = (kind: StoredEventKind, subjectId: unknown) => groups.get(`${kind}|${text(subjectId) ?? ''}`) ?? [];
   const merged = (kind: StoredEventKind, subjectId: unknown) => Object.assign({}, ...of(kind, subjectId)) as Data;
 
-  // Flat since D.3 part 2; a copy saved before has the steps nested and is read the same way.
+  // Flat (D.3 part 2): each step back inside its parent.
   const habits = (items: unknown): unknown => {
     const { flat, steps } = flatSteps(items, 'childHabits');
     return nestSteps(Array.isArray(flat) ? flat.map(item => {
