@@ -1,9 +1,10 @@
 import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { LinkComTransicao } from '@/components/motion/TransicaoDePagina';
 import type { Area } from '@/types';
 import { ELEMENTS } from '@/constants';
 import { DOMAIN_ELEMENTS } from './DomainPresentation';
 import { focusDomainSection } from './navigation';
+import { areaHref } from '@/components/elemental/navigation';
 
 export function DomainSectionJump({ target, children }: { target: string; children: React.ReactNode }) {
   return <button type="button" className="domain-section-jump" onClick={() => focusDomainSection(target)}>{children}<ArrowDown size={16} aria-hidden="true" /></button>;
@@ -18,9 +19,9 @@ export function DomainAreaNavigator({ areas, current, returnSearch, onSelect }: 
     <label htmlFor="domain-area-switch">Ir para outra área</label>
     <select id="domain-area-switch" value={current.id} onChange={event => onSelect(event.target.value)}>{DOMAIN_ELEMENTS.map(element => <optgroup label={ELEMENTS[element].name} key={element}>{areas.filter(area => area.elementId === element).map(area => <option key={area.id} value={area.id}>{area.name}</option>)}</optgroup>)}</select>
     <div className="domain-neighbors">
-      {previous ? <Link to={`/dominios/${previous.id}`} state={{ domainsReturnSearch: returnSearch }} aria-label={`Área anterior: ${previous.name}`}><ArrowLeft size={17} aria-hidden="true" /><span>{previous.name}</span></Link> : <span />}
+      {previous ? <LinkComTransicao to={areaHref(previous.elementId, previous.id)} state={{ elementoBusca: returnSearch }} aria-label={`Área anterior: ${previous.name}`}><ArrowLeft size={17} aria-hidden="true" /><span>{previous.name}</span></LinkComTransicao> : <span />}
       <small>{index + 1} de {siblings.length} em {ELEMENTS[current.elementId].name}</small>
-      {next ? <Link to={`/dominios/${next.id}`} state={{ domainsReturnSearch: returnSearch }} aria-label={`Próxima área: ${next.name}`}><span>{next.name}</span><ArrowRight size={17} aria-hidden="true" /></Link> : <span />}
+      {next ? <LinkComTransicao to={areaHref(next.elementId, next.id)} state={{ elementoBusca: returnSearch }} aria-label={`Próxima área: ${next.name}`}><span>{next.name}</span><ArrowRight size={17} aria-hidden="true" /></LinkComTransicao> : <span />}
     </div>
   </nav>;
 }

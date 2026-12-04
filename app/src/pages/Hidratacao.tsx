@@ -7,9 +7,10 @@ import { dailyQuantity } from '@/lib/cycles/daily-tracking';
 import { isHabitCompletedOnDate } from '@/stores/app/helpers';
 import { findHydrationHabit } from '@/stores/app/hydration';
 import {
-  LIMITES, UNIDADE_AGUA, calcularMetaDiaria, passouDoLimiteNaHora, readHydrationSettings,
+  AREA_NUTRICAO, LIMITES, UNIDADE_AGUA, calcularMetaDiaria, passouDoLimiteNaHora, readHydrationSettings,
   type ClimaHidratacao, type PerfilHidratacao, type Recipiente, type TipoRecipiente,
 } from '@/lib/hidratacao/meta';
+import { areaHref } from '@/components/elemental/navigation';
 import './hidratacao.css';
 
 const ml = (value: number) => `${value.toLocaleString('pt-BR')} ml`;
@@ -67,7 +68,7 @@ export function Hidratacao() {
   return <AppLayout>
     <div className="elemental-system hidratacao">
       <nav className="hidra-voltar" aria-label="Navegação da Hidratação">
-        <Link className="ds-elo" to="/dominios/area-nutricao"><ArrowLeft size={16} aria-hidden="true" />Nutrição</Link>
+        <Link className="ds-elo" to={areaHref('terra', AREA_NUTRICAO)}><ArrowLeft size={16} aria-hidden="true" />Nutrição</Link>
         <Link className="ds-elo" to="/ciclos">Ver em Ciclos</Link>
       </nav>
 

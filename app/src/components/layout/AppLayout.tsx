@@ -7,6 +7,7 @@ import { TopBar } from './TopBar';
 import { MobileBottomNav } from './MobileBottomNav';
 import { Sidebar } from './Sidebar';
 import { beatUnless } from '@/lib/motion/motion';
+import { chegouComTransicao } from '@/components/motion/TransicaoDePagina';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -36,7 +37,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}
-              initial={{ opacity: 0, y: reducedMotion ? 0 : 6 }}
+              initial={chegouComTransicao(location.state) ? false : { opacity: 0, y: reducedMotion ? 0 : 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: reducedMotion ? 0 : -6 }}
               transition={beatUnless(reducedMotion, 'reveal')}

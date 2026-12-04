@@ -36,9 +36,9 @@ function ArteDoElemento({ id, saindo = false }: { id: ElementId; saindo?: boolea
  * person moves to another element: the colour and the light change in place,
  * the art crosses over, and nothing is staged a second time.
  *
- * It only reads: nothing here writes or scores anything.
+ * `topo` sits above the art (the trail of Pilares). It only reads: nothing here writes or scores anything.
  */
-export function ElementoCena({ id, children }: { id: ElementId; children: ReactNode }) {
+export function ElementoCena({ id, topo, children }: { id: ElementId; topo?: ReactNode; children: ReactNode }) {
   const reduzido = useMotionPreference();
   const cenaRef = useRef<HTMLDivElement>(null);
   const cenarioRef = useRef<HTMLDivElement>(null);
@@ -64,6 +64,7 @@ export function ElementoCena({ id, children }: { id: ElementId; children: ReactN
 
   return <EntradaDoElemento.Provider value={entrada}>
     <div ref={cenaRef} className="elemento-cena ep-element-page" data-element={id} data-entrada={entrada} data-abrindo={abrindo}>
+      {topo}
       <div ref={cenarioRef} className="elemento-cenario">
         <div className="elemento-palco" aria-hidden="true">
           <span className="elemento-aura" />

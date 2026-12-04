@@ -412,7 +412,8 @@
 
 /* ---------- The areas ---------- */
 .elemento-areas { display: grid; gap: var(--ds-ritmo-cabeca); margin-block-start: var(--ds-ritmo-secao); min-inline-size: 0; }
-.elemento-areas-cabeca { display: grid; gap: 4px; }
+.elemento-areas-cabeca { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.elemento-nova-area { display: inline-flex; align-items: center; gap: 6px; min-block-size: 44px; }
 .elemental-preview .elemento-areas-cabeca h2 {
   display: flex;
   align-items: center;
@@ -529,39 +530,29 @@
 .elemento-cena .elemento-runa {
   position: relative;
   isolation: isolate;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 14px;
   min-inline-size: 0;
+  min-block-size: 96px;
+  padding: 14px;
+  color: inherit;
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   border: var(--ds-edge);
   border-radius: var(--ds-raio-runa);
   background:
     radial-gradient(ellipse 120% 140% at 0 0, color-mix(in srgb, var(--elemento-aura) 9%, transparent), transparent 60%),
     var(--ds-surface-raised);
   box-shadow: var(--ds-rim), var(--ds-lift-near);
-  transition: border-color var(--ds-duration-settle) var(--ds-ease), box-shadow var(--ds-duration-settle) var(--ds-ease);
+  transition: border-color var(--ds-duration-settle) var(--ds-ease), box-shadow var(--ds-duration-settle) var(--ds-ease), scale var(--ds-duration-settle) var(--ds-ease-conjure);
   animation: elemento-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--elemento-base) + min(var(--ordem, 0), 8) * var(--ds-stagger)) backwards;
 }
 .elemento-cena .elemento-runa[data-ativa] { border-color: color-mix(in srgb, var(--elemento-acento) 36%, transparent); box-shadow: var(--ds-rim), var(--ds-lift-near), 0 10px 32px color-mix(in srgb, var(--elemento-aura) 12%, transparent); }
-.elemento-cena .elemento-runa[data-aberta='true'] { border-color: color-mix(in srgb, var(--elemento-acento) 50%, transparent); }
-.elemento-cena .elemento-runa-cabeca {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) 20px;
-  align-items: center;
-  gap: 14px;
-  inline-size: 100%;
-  min-block-size: 80px;
-  padding: 12px 14px;
-  border: 0;
-  border-radius: inherit;
-  background: none;
-  color: inherit;
-  font-family: var(--ds-font-body);
-  text-align: start;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: scale var(--ds-duration-settle) var(--ds-ease-conjure);
-}
-.elemento-cena .elemento-runa-cabeca:active { scale: .985; transition-duration: var(--ds-duration-press); }
-.elemental-preview .elemento-runa-cabeca:focus-visible { outline: 2px solid var(--elemento-acento); outline-offset: -2px; }
+.elemento-cena .elemento-runa:active { scale: .985; transition-duration: var(--ds-duration-press); }
+.elemental-preview .elemento-runa:focus-visible { outline: 2px solid var(--elemento-acento); outline-offset: 2px; }
 .elemento-runa-titulo { display: grid; gap: 4px; min-inline-size: 0; }
 .elemento-runa-titulo > strong {
   font-family: var(--ds-font-heading);
@@ -582,9 +573,11 @@
 }
 .elemento-runa[data-ativa] .elemento-runa-estado { color: var(--elemento-acento); }
 .elemento-runa[data-ativa] .elemento-runa-estado::before { background: var(--elemento-acento); filter: drop-shadow(0 0 4px var(--elemento-aura)); }
-.elemento-runa-chevron { color: rgb(var(--el-muted)); transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), color var(--ds-duration-feedback) var(--ds-ease); }
-.elemento-runa[data-aberta='true'] .elemento-runa-chevron { transform: rotate(180deg); color: var(--elemento-acento); }
-@media (hover: hover) { .elemento-runa-cabeca:hover .elemento-runa-chevron { color: var(--elemento-acento); } }
+.elemento-runa-seta { color: rgb(var(--el-muted)); rotate: -90deg; transition: translate var(--ds-duration-settle) var(--ds-ease-conjure), color var(--ds-duration-feedback) var(--ds-ease); }
+@media (hover: hover) {
+  .elemento-cena .elemento-runa:hover { border-color: color-mix(in srgb, var(--elemento-acento) 50%, transparent); }
+  .elemento-runa:hover .elemento-runa-seta { color: var(--elemento-acento); translate: 3px 0; }
+}
 
 /* The sigil of an area: ticks by its name, an arc by its share, the rune of the element at the centre. */
 .elemento-sigilo { position: relative; display: grid; place-items: center; inline-size: 56px; block-size: 56px; }
@@ -617,34 +610,12 @@
   opacity: 0;
   animation: elemento-convida calc(var(--ds-duration-conjure) * 6) ease-in-out calc(var(--ordem, 0) * var(--ds-stagger) * -9) infinite;
 }
-.elemento-runa[data-aberta='true'] .elemento-sigilo-centro, .elemento-runa-cabeca:active .elemento-sigilo-centro { scale: 1.12; }
+.elemento-runa:active .elemento-sigilo-centro { scale: 1.12; }
 @keyframes elemento-convida { 0%, 100% { opacity: 0; } 50% { opacity: .9; } }
 
-/* What unfolds: a row that grows from nothing, so the rune opens without a jump. Folded away, it is inert. */
-.elemento-runa-corpo {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition: grid-template-rows var(--ds-duration-reveal) var(--ds-ease), opacity var(--ds-duration-reveal) var(--ds-ease);
-}
-.elemento-runa-corpo[data-aberto='true'] { grid-template-rows: 1fr; opacity: 1; }
-.elemento-runa-corpo > div { min-block-size: 0; overflow: hidden; }
-.elemento-runa-conteudo {
-  display: grid;
-  gap: 12px;
-  margin-inline: 14px;
-  padding: 14px 0 16px;
-  border-block-start: 1px solid var(--ds-fio);
-  translate: 0 -6px;
-  transition: translate var(--ds-duration-settle) var(--ds-ease);
-}
-.elemento-runa-corpo[data-aberto='true'] .elemento-runa-conteudo { translate: 0 0; }
-.elemento-runa-descricao { font-size: var(--ds-text-small); line-height: 1.6; color: rgb(var(--el-muted)); text-wrap: pretty; }
-.elemento-runa-dados { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; font-size: var(--ds-text-micro); line-height: 1.4; color: rgb(var(--el-muted)); }
+.elemento-runa-descricao { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); text-wrap: pretty; }
+.elemento-runa-dados { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-block-start: 2px; font-size: var(--ds-text-micro); line-height: 1.4; color: rgb(var(--el-muted)); }
 .elemento-runa-dados strong { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--elemento-acento); }
-.elemento-runa-pe { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-.elemento-runa-pe .ds-botao { min-block-size: 48px; transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), background-color var(--ds-duration-feedback) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease); }
-.elemento-runa-pe .ds-botao:active { transform: scale(.955); transition-duration: var(--ds-duration-press); }
 
 /* ---------- Nothing here yet ---------- */
 .elemento-cena .elemento-vazio {
@@ -681,7 +652,6 @@
 .elemento-vazio > p { max-inline-size: 38ch; font-size: var(--ds-text-small); line-height: 1.6; color: rgb(var(--el-muted)); text-wrap: balance; }
 .elemento-vazio-acoes { display: grid; justify-items: center; gap: 2px; margin-block-start: 6px; }
 .elemento-vazio-acoes .ds-botao { min-block-size: 48px; }
-.elemento-gerenciar { justify-self: start; }
 
 /* ---------- Light that answers the finger ---------- */
 .elemento-cena .ds-botao { transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), background-color var(--ds-duration-feedback) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease); }
@@ -720,7 +690,7 @@
 /* The portals and the filters arrive after the glass: conjured one after another. */
 .elemento-portais { animation: elemento-subir var(--ds-duration-settle) var(--ds-ease) var(--elemento-base) backwards; }
 .elemento-cena[data-entrada='plena'] .elemento-portal { animation: elemento-conjurar var(--ds-duration-settle) var(--ds-ease-conjure) calc(var(--elemento-base) + var(--ordem, 0) * var(--ds-stagger) * 2) backwards; }
-.elemento-areas-cabeca, .elemento-contagem, .elemento-gerenciar { animation: elemento-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--elemento-base) + var(--ds-stagger) * 2) backwards; }
+.elemento-areas-cabeca, .elemento-contagem { animation: elemento-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--elemento-base) + var(--ds-stagger) * 2) backwards; }
 .elemento-busca { animation: elemento-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--elemento-base) + var(--ds-stagger) * 3) backwards; }
 .elemento-filtros { animation: elemento-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--elemento-base) + var(--ds-stagger) * 4) backwards; }
 
@@ -746,7 +716,7 @@
   .elemento-anel-grafico { inline-size: 100px; block-size: 100px; }
   .elemento-anel > small { max-inline-size: 100px; }
   .elemento-cifra > strong { font-size: var(--ds-text-title); }
-  .elemento-runa-cabeca { gap: 10px; padding-inline: 12px; }
+  .elemento-cena .elemento-runa { gap: 10px; padding-inline: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -110,3 +110,16 @@
 .fitness-set-receipt[data-skipped="true"] .fitness-set-receipt-seal { color: #94a3b8; border-color: transparent; }
 .fitness-motion-bar { transition: transform var(--ds-duration-reveal) var(--ds-ease); }
 @media (prefers-reduced-motion: reduce) { .fitness-motion-bar { transition: none; } }
+
+/*
+ * Moving between levels of Pilares (the four, an element, an area) and between
+ * neighbouring areas: the page crossfades on the reveal beat, and the area's
+ * name, which wears one `view-transition-name` on its rune and on its page,
+ * travels from one place to the other on the settle beat. Browsers without view
+ * transitions simply change page. Reduced motion: no transition at all.
+ */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--ds-duration-reveal); animation-timing-function: var(--ds-ease); }
+::view-transition-group(*) { animation-duration: var(--ds-duration-settle); animation-timing-function: var(--ds-ease); }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

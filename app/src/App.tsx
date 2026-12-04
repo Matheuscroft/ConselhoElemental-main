@@ -23,8 +23,7 @@ import {
   GrandesObras,
   Forja,
   Pilares,
-  Dominios,
-  DominioDetalhe,
+  PilarArea,
   YogaPoseDetail,
   CalisteniaExerciseDetail,
   CassinoArcano,
@@ -36,6 +35,7 @@ import {
 } from '@/pages';
 import './App.css';
 import { ScrollToTop } from '@/components/layout/ScrollToTop';
+import { FimDaTransicao } from '@/components/motion/TransicaoDePagina';
 import { ProvedorDeProgresso } from '@/components/feedback/ProvedorDeProgresso';
 import { AccountConnectionContext } from '@/lib/backup/account-connection-context';
 import type { AccountSyncView } from '@/lib/backup/account-live-sync';
@@ -51,6 +51,7 @@ import '@/components/backup/restore-workspace.css';
 const Laboratorio = lazy(() => import('@/pages/Laboratorio'));
 const Hidratacao = lazy(() => import('@/pages/Hidratacao'));
 const ElementalPreview = lazy(() => import('@/pages/ElementalPreview'));
+const PilarElemento = lazy(() => import('@/pages/PilarElemento'));
 const DespertarRota = lazy(() => import('@/components/sanctuary/DespertarRota'));
 const signedOutView: Readonly<AccountSyncView> = Object.freeze({ status: 'stopped', message: 'Entre para continuar.' });
 const subscribeSignedOut = () => () => {};
@@ -89,6 +90,7 @@ function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <FimDaTransicao />
       <ProvedorDeProgresso />
       <AplicarFocoInicial />
       <ActiveTimerBar />
@@ -117,9 +119,6 @@ function App() {
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/santuario/classico" element={<Navigate to="/santuario" replace />} />
             <Route path="/santuario" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando Santuário…</p>}><ElementalPreview /></Suspense>} />
-            <Route path="/santuario/elementos/:elementId" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando elemento…</p>}><ElementalPreview /></Suspense>} />
-            <Route path="/previa-elemental" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando Santuário…</p>}><ElementalPreview /></Suspense>} />
-            <Route path="/previa-elemental/elementos/:elementId" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando Santuário…</p>}><ElementalPreview /></Suspense>} />
             <Route path="/rituais" element={<Rituais />} />
             <Route path="/ciclos" element={<Ciclos />} />
             <Route path="/jornadas" element={<Jornadas />} />
@@ -136,6 +135,8 @@ function App() {
             <Route path="/temporal/ano" element={<TemporalYearPage />} />
             <Route path="/temporal/calendario" element={<TemporalCalendarPage />} />
             <Route path="/pilares" element={<Pilares />} />
+            <Route path="/pilares/:elementId" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando elemento…</p>}><PilarElemento /></Suspense>} />
+            <Route path="/pilares/:elementId/:areaId" element={<PilarArea />} />
             <Route path="/treinos" element={<FitnessRoot />} />
             <Route path="/fitness" element={<FitnessRoot />} />
             <Route path="/fitness/ativo/:sessionId" element={<ActiveFitnessSession />} />
@@ -148,13 +149,11 @@ function App() {
             <Route path="/laboratorio" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando o Laboratório…</p>}><Laboratorio /></Suspense>} />
             <Route path="/treinos/corpo" element={<Navigate to="/treinos?tab=body" replace />} />
             <Route path="/treinos/resumo/:sessionId" element={<WorkoutSummary />} />
-            <Route path="/dominios" element={<Dominios />} />
             <Route path="/hidratacao" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando a Hidratação…</p>}><Hidratacao /></Suspense>} />
             <Route path="/dominios/yoga" element={<Navigate to="/fitness?modalidade=yoga" replace />} />
             <Route path="/dominios/yoga/:poseId" element={<YogaPoseDetail />} />
             <Route path="/dominios/calistenia" element={<Navigate to="/fitness?modalidade=calisthenics" replace />} />
             <Route path="/dominios/calistenia/:exerciseId" element={<CalisteniaExerciseDetail />} />
-            <Route path="/dominios/:areaId" element={<DominioDetalhe />} />
             {/* Fase 4: Cassino Arcano — navegação ativa, lógica na Fase 5 */}
             <Route path="/cassino-arcano" element={<CassinoArcano />} />
           </Route>

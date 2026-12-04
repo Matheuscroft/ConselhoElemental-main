@@ -79,6 +79,15 @@ Composição responsiva de referência: margens móveis próximas de 24 px; cart
 
 Para navegação principal, preservar cinco regiões e ação central apenas quando corresponderem às rotas existentes. Em telas menores, controles fixos devem respeitar safe areas e nunca cobrir o último item rolável ou o foco do teclado.
 
+### 4.2 Elementos, áreas e subáreas: tudo em Pilares (04/12/2026)
+
+Um caminho só, em três níveis, cada um com seu endereço: `/pilares` (os quatro elementos e o equilíbrio), `/pilares/:elemento` (cena, números e áreas do elemento) e `/pilares/:elemento/:area` (resumo e subáreas). As telas antigas de elemento (`/santuario/elementos/...`, `/previa-elemental`) e Domínios (`/dominios`, `/dominios/:area`) saíram, sem redirecionamento; ficaram só os detalhes de Yoga e Calistenia em `/dominios/yoga/...` e `/dominios/calistenia/...`.
+
+- Na tela do elemento, cada área é **um link**: glifo próprio da área no centro do sigilo (o anel mostra sua parte dos pontos), nome, descrição curta, pontos, encargos e subáreas à vista. Um toque entra na área; não há cartão que abre antes. Busca, filtro "Com registros" e **Nova área** (nasce no elemento da página) moram ali.
+- Na área, o resumo mostra descrição e contagens sem botão de expandir; anterior/próxima andam dentro do elemento. Subáreas são cartões; só as que têm módulo próprio (Yoga, Calistenia, Hidratação) abrem algo.
+- Uma trilha "Pilares › elemento › área" leva de volta a cada nível; a volta ao elemento recupera a busca e o filtro dele.
+- Endereço de área com o elemento errado vai para o certo (substitui a entrada do histórico); elemento inválido volta a `/pilares`.
+
 ## 5. Confirmação de ações e assistente
 
 O assistente de texto/voz usa as mesmas operações de domínio da interface. Consultas e criações reversíveis podem seguir a intenção explícita do usuário; comandos destrutivos, externos ou que descartem progresso sem possibilidade de Undo exigem confirmação clara antes da execução. O assistente deve distinguir sugestão de comando, comunicar dados ausentes e não inferir silenciosamente tipo, área, esforço ou tempo. Ver [Integração LLM e Voz](./04-Integracao-LLM-e-Voz.md).

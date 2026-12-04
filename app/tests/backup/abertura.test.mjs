@@ -61,7 +61,7 @@ test('after sign-in the same scene comes back instead of a plainer screen, and a
 test('the scene waits for real content: every route loading fallback is marked, and it can never stay forever', () => {
   const app = readFileSync('src/App.tsx', 'utf8');
   const fallbacks = app.match(/fallback=\{<p [^>]*>Preparando/g) ?? [];
-  assert.ok(fallbacks.length >= 6);
+  assert.ok(fallbacks.length >= 5, "Santuário, elemento em Pilares, Hidratação, Laboratório e Despertar");
   for (const fallback of fallbacks) assert.match(fallback, /data-abertura-espera/);
   assert.match(html, /window\.__reabrirAbertura=function/);
   assert.match(html, /setTimeout\(terminar,30000\)/);

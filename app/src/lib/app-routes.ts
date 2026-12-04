@@ -1,5 +1,5 @@
 import {
-  Sparkles, CheckSquare, Flame, Dumbbell, Swords, Mountain, Calendar, Library, Globe,
+  Sparkles, CheckSquare, Flame, Dumbbell, Swords, Mountain, Calendar, Library,
   BookOpen, Dice6, Bot, Shield, Moon, Leaf, Plus, Map as MapIcon, BarChart3, History, Activity,
   CalendarDays, CalendarRange, CalendarClock, FlaskConical, type LucideIcon,
 } from 'lucide-react';
@@ -51,7 +51,6 @@ export const APP_ROUTES: AppRoute[] = [
   { id: 'treinos-insights', label: 'Treinos · Insights', path: '/treinos/insights', group: 'Treino', icon: BarChart3, description: 'Corpo e tendências do treino', via: 'Navegação de treinos' },
   { id: 'treinos-corpo', label: 'Treinos · Corpo', path: '/treinos/corpo', group: 'Treino', icon: Activity, description: 'Suas avaliações corporais', via: 'Navegação de treinos' },
 
-  { id: 'dominios', label: 'Domínios', path: '/dominios', group: 'Domínios', icon: Globe, description: 'Suas áreas da vida', sidebar: true, mobile: 'more' },
   { id: 'cassino', label: 'Cassino Arcano', path: '/cassino-arcano', group: 'Domínios', icon: Dice6, description: 'Sorteia sua próxima atividade', sidebar: true, mobile: 'more' },
 ];
 
@@ -66,10 +65,11 @@ export const INTERNAL_ROUTES: InternalRoute[] = [
   { pattern: '/onboarding', label: 'Onboarding', opensFrom: 'Primeiro acesso' },
   { pattern: '/treinos/preview/:workoutId', label: 'Prévia do treino', opensFrom: 'Treinos' },
   { pattern: '/treinos/resumo/:sessionId', label: 'Resumo do treino', opensFrom: 'Treino em andamento / Histórico' },
-  { pattern: '/dominios/:areaId', label: 'Detalhe do domínio', opensFrom: 'Domínios' },
-  { pattern: '/dominios/yoga', label: 'Yoga (redireciona para a biblioteca de Fitness)', opensFrom: 'Domínios' },
+  { pattern: '/pilares/:elementId', label: 'Elemento e suas áreas', opensFrom: 'Pilares' },
+  { pattern: '/pilares/:elementId/:areaId', label: 'Área e suas subáreas', opensFrom: 'Pilares › elemento' },
+  { pattern: '/dominios/yoga', label: 'Yoga (redireciona para a biblioteca de Fitness)', opensFrom: 'Pilares › Terra › Saúde' },
   { pattern: '/dominios/yoga/:poseId', label: 'Detalhe da pose de yoga', opensFrom: 'Yoga' },
-  { pattern: '/dominios/calistenia', label: 'Calistenia (redireciona para a biblioteca de Fitness)', opensFrom: 'Domínios' },
+  { pattern: '/dominios/calistenia', label: 'Calistenia (redireciona para a biblioteca de Fitness)', opensFrom: 'Pilares › Terra › Saúde' },
   { pattern: '/dominios/calistenia/:exerciseId', label: 'Detalhe do exercício de calistenia', opensFrom: 'Calistenia' },
 ];
 

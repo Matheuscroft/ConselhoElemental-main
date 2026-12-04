@@ -7,13 +7,14 @@ import { loadComponent } from './load-component.mjs';
 const { preserveDiscoveryScroll, DISCOVERY_NAVIGATION_OPTIONS } = loadComponent('src/components/layout/discovery-scroll.ts');
 
 test('only marked in-page discovery changes preserve scroll; entry and real navigation reset it', () => {
-  for (const path of ['/dominios', '/mapa']) {
+  for (const path of ['/mapa']) {
     assert.equal(preserveDiscoveryScroll(path, path, DISCOVERY_NAVIGATION_OPTIONS.state), true);
     for (const state of [null, undefined, {}, { discoveryFilter: false }]) assert.equal(preserveDiscoveryScroll(path, path, state), false);
     assert.equal(preserveDiscoveryScroll(undefined, path, DISCOVERY_NAVIGATION_OPTIONS.state), false);
     assert.equal(preserveDiscoveryScroll('/santuario', path, DISCOVERY_NAVIGATION_OPTIONS.state), false);
   }
-  assert.equal(preserveDiscoveryScroll('/dominios', '/dominios/agua', DISCOVERY_NAVIGATION_OPTIONS.state), false);
+  assert.equal(preserveDiscoveryScroll('/mapa', '/mapa/agua', DISCOVERY_NAVIGATION_OPTIONS.state), false);
+  assert.equal(preserveDiscoveryScroll('/pilares', '/pilares', DISCOVERY_NAVIGATION_OPTIONS.state), false);
   assert.equal(preserveDiscoveryScroll('/ciclos', '/ciclos', DISCOVERY_NAVIGATION_OPTIONS.state), false);
 });
 
@@ -39,11 +40,11 @@ test('ScrollToTop effect does not issue a top reset when opening or changing a d
   globalThis.window = { history: { scrollRestoration: 'auto' }, scrollTo: value => calls.push(value) };
   const render = next => { location = next; refIndex = 0; effectIndex = 0; module.exports.ScrollToTop(); };
   try {
-    render({ key: 'entry', pathname: '/dominios', search: '', state: null });
+    render({ key: 'entry', pathname: '/mapa', search: '', state: null });
     assert.equal(calls.length, 1);
-    for (const group of ['fogo', 'agua', '']) render({ key: group, pathname: '/dominios', search: `?grupo=${group}`, state: DISCOVERY_NAVIGATION_OPTIONS.state });
+    for (const group of ['fogo', 'agua', '']) render({ key: group, pathname: '/mapa', search: `?grupo=${group}`, state: DISCOVERY_NAVIGATION_OPTIONS.state });
     assert.equal(calls.length, 1, 'expansion must not call scrollTo(top:0)');
-    render({ key: 'detail', pathname: '/dominios/estudos', search: '', state: null });
+    render({ key: 'detail', pathname: '/pilares/ar', search: '', state: null });
     assert.equal(calls.length, 2, 'a real page change still resets scroll');
   } finally {
     for (const effect of effects) effect.cleanup?.();

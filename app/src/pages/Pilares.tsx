@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { AppLayout } from '@/components/layout';
 import { PalcoPilares, type PilarPalco } from '@/components/pilares/PalcoPilares';
 import { ELEMENT_ORDER } from '@/components/elemental/navigation';
@@ -27,7 +26,7 @@ export const Pilares = () => {
   return <AppLayout>
     <div className="elemental-pillars">
       <h1 className="sr-only">Pilares Elementais</h1>
-      <CapaDeAba capa="pilares" variante="difusa" titulo="Pilares Elementais" subtitulo="Seus quatro elementos em equilíbrio" acao={<Link className="ds-elo pillars-manage" to="/dominios">Gerenciar áreas</Link>} />
+      <CapaDeAba capa="pilares" variante="difusa" titulo="Pilares Elementais" subtitulo="Escolha um elemento, depois uma área" />
       <section className="pillars-explore" aria-labelledby="pillars-explore-title">
         <h3 id="pillars-explore-title" className="sr-only">Explore um elemento</h3>
         <PalcoPilares itens={itens} />

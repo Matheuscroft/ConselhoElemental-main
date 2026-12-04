@@ -29,5 +29,5 @@ test('the focus starts on the element with most points, and on the first when al
 
 test('the explore button leads to the element page', () => {
   const html = render(itens([1, 0, 0, 0]));
-  assert.match(html, /href="\/santuario\/elementos\/fogo"/);
+  assert.match(html, /href="\/pilares\/fogo"/);
 });

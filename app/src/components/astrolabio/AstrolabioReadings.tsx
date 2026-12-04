@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
+import { elementHref } from '@/components/elemental/navigation';
 import { ChevronDown, ArrowUpRight } from 'lucide-react';
 import { ElementIcon } from '@/components/elemental/ArcaneIcon';
 import { ELEMENTS, type ElementId } from '@/constants';
@@ -18,7 +19,7 @@ export function ElementReading({ elementId, score, percentage }: { elementId: El
     <div className="astrolabe-element-detail">
       <p className="astrolabe-element-domain">{element.domain}</p><p>{element.description}</p>
       <div className="astrolabe-meter" aria-hidden="true"><span style={{ width: `${Math.min(100, Math.max(0, percentage))}%` }} /></div>
-      <Link to={`/santuario/elementos/${elementId}`}>Explorar {element.name}<ArrowUpRight size={18} aria-hidden="true" /></Link>
+      <Link to={elementHref(elementId)}>Explorar {element.name}<ArrowUpRight size={18} aria-hidden="true" /></Link>
     </div>
   </details>;
 }

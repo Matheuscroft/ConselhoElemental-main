@@ -26,10 +26,9 @@ const ELEMENTOS = new Set<string>(['terra', 'fogo', 'agua', 'ar']);
 /** Area do fundo para um caminho. Rotas sem regra caem na neutra do Santuario. */
 export function areaDoFundo(path: string): { area: FundoArea; elemento?: FundoElemento } {
   const partes = path.split('/').filter(Boolean);
-  const [raiz, sub, id] = partes;
-  if ((raiz === 'santuario' || raiz === 'previa-elemental') && sub === 'elementos' && id && ELEMENTOS.has(id)) {
-    return { area: 'elemento', elemento: id as FundoElemento };
-  }
+  const [raiz, sub] = partes;
+  // Inside Pilares the background takes the colour of the element you are in (its areas included).
+  if (raiz === 'pilares' && sub && ELEMENTOS.has(sub)) return { area: 'elemento', elemento: sub as FundoElemento };
   if (raiz === 'pilares') return { area: 'pilares' };
   if (raiz === 'jornadas' || raiz === 'grandes-obras') return { area: 'trilhas' };
   if (raiz === 'lua') return { area: 'lua' };

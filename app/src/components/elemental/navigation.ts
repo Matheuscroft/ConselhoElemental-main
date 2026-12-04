@@ -2,20 +2,20 @@ import type { ElementId } from '@/constants';
 
 export const ELEMENT_ORDER: ElementId[] = ['fogo', 'ar', 'agua', 'terra'];
 export const SANCTUARY_HOME = '/santuario';
-export const PREVIEW_HOME = '/previa-elemental';
+/** Pilares holds the whole way down: the four elements, an element's areas, then an area's subareas. */
+export const PILARES_HOME = '/pilares';
 
 export function parseElement(value: string | null | undefined): ElementId | undefined {
   return ELEMENT_ORDER.find((id) => id === value);
 }
 
-export const elementHref = (id: ElementId) => `${SANCTUARY_HOME}/elementos/${id}`;
+export const elementHref = (id: ElementId) => `${PILARES_HOME}/${id}`;
+export const areaHref = (elementId: ElementId, areaId: string) => `${elementHref(elementId)}/${encodeURIComponent(areaId)}`;
 
-// Old preview bookmarks keep their search/filter without adding a history entry.
-export function legacyElementHref(search: string): string | undefined {
-  const params = new URLSearchParams(search);
-  const id = parseElement(params.get('elemento'));
-  if (!id) return undefined;
-  params.delete('elemento');
+/** The way back from an area to its element keeps only the element's own filters (search and "com registros"). */
+export function elementReturnHref(id: ElementId, search: unknown): string {
+  const { query, activeOnly } = areaFilters(typeof search === 'string' ? search : '');
+  const params = updateAreaFilters(new URLSearchParams(), { query, activeOnly });
   return `${elementHref(id)}${params.size ? `?${params}` : ''}`;
 }
 
@@ -52,11 +52,4 @@ export function filterNavigationRoutes<T extends { id: string; group: string; la
   return routes.filter((route) => query.trim()
     ? matchesAreaName(`${route.label} ${route.description} ${route.group}`, query)
     : route.group !== 'Treino' || route.id === 'treinos');
-}
-
-/** Redirect existing preview bookmarks without changing their filters. */
-export function previewRedirect(pathname: string, search: string): string | undefined {
-  if (pathname !== PREVIEW_HOME && !pathname.startsWith(`${PREVIEW_HOME}/elementos/`)) return undefined;
-  if (pathname === PREVIEW_HOME) return legacyElementHref(search) ?? `${SANCTUARY_HOME}${search}`;
-  return `${SANCTUARY_HOME}${pathname.slice(PREVIEW_HOME.length)}${search}`;
 }

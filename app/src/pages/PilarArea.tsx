@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowUpRight, Plus, Search, Trash2 } from 'lucide-react';
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
+import { useNavegarComTransicao } from '@/components/motion/TransicaoDePagina';
+import { ArrowUpRight, Plus, Search, Trash2 } from 'lucide-react';
 import { DomainAreaNavigator, DomainSectionJump } from '@/components/domains/DomainNavigation';
-import { domainFilterSearch, domainReturnHref, readDomainFilters } from '@/components/domains/navigation';
 import { focusDomainSection } from '@/components/domains/navigation';
+import { PILARES_HOME, areaHref, elementReturnHref, parseElement } from '@/components/elemental/navigation';
+import { TrilhaPilares } from '@/components/pilares/TrilhaPilares';
+import { subareasDaArea } from '@/lib/areas/subareas';
 import { AppLayout } from '@/components/layout';
 import { ElementIcon } from '@/components/elemental/ArcaneIcon';
 import { DomainShowcase, DomainEmpty } from '@/components/domains/DomainPresentation';
@@ -18,12 +21,13 @@ import '@/styles/elemental-design-system.css';
 import '@/components/domains/domains.css';
 import '@/components/dominios/dominios-uau.css';
 
-export function DominioDetalhe() {
-  const { areaId } = useParams<{ areaId: string }>();
-  return <AppLayout><DomainWorkspace key={areaId} areaId={areaId} /></AppLayout>;
+/** Pilares › element › area: the area's summary and its subareas. Only module subareas open a page of their own. */
+export function PilarArea() {
+  const { elementId, areaId } = useParams<{ elementId: string; areaId: string }>();
+  return <AppLayout><DomainWorkspace key={areaId} elementId={elementId} areaId={areaId} /></AppLayout>;
 }
 
-function DomainWorkspace({ areaId }: { areaId?: string }) {
+function DomainWorkspace({ elementId, areaId }: { elementId?: string; areaId?: string }) {
   const {
     tasks,
     habits,
@@ -34,10 +38,9 @@ function DomainWorkspace({ areaId }: { areaId?: string }) {
   } = useAppStore();
 
   const location = useLocation();
-  const navigate = useNavigate();
-  const rawReturnSearch = location.state?.domainsReturnSearch;
-  const returnSearch = domainFilterSearch(readDomainFilters(typeof rawReturnSearch === 'string' ? rawReturnSearch : ''));
-  const backHref = domainReturnHref(returnSearch);
+  const navegar = useNavegarComTransicao();
+  // Only the element's own filters come back from router state; elementReturnHref rebuilds them from known fields.
+  const returnSearch = typeof location.state?.elementoBusca === 'string' ? location.state.elementoBusca : '';
   useEffect(() => {
     const frame = requestAnimationFrame(() => focusDomainSection('domain-detail-start'));
     return () => cancelAnimationFrame(frame);
@@ -54,29 +57,7 @@ function DomainWorkspace({ areaId }: { areaId?: string }) {
   const allAreas = useMemo(() => [...AREAS, ...customAreas], [customAreas]);
   const area = allAreas.find((item) => item.id === areaId);
 
-  const subareas = useMemo(() => {
-    if (!area) return [];
-
-    const builtInSubareas = allAreas
-      .flatMap((rootArea) => rootArea.subareas || [])
-      .filter((subarea) => subarea.parentId === area.id);
-
-    const inlineSubareas = (area.subareas || []).filter(
-      (subarea) => subarea.parentId === area.id
-    );
-
-    const persistedCustomSubareas = customSubareas[area.id] || [];
-
-    // Evita duplicidade quando a mesma subarea aparece em mais de uma fonte.
-    const mergedSubareas = [
-      ...builtInSubareas,
-      ...inlineSubareas,
-      ...persistedCustomSubareas,
-    ];
-
-    const uniqueById = new Map(mergedSubareas.map((subarea) => [subarea.id, subarea]));
-    return Array.from(uniqueById.values());
-  }, [allAreas, area, customSubareas]);
+  const subareas = useMemo(() => (area ? subareasDaArea(area, allAreas, customSubareas) : []), [allAreas, area, customSubareas]);
 
   // Every subarea belongs to everyone (Matheus, 01/12/2026): nothing is linked or unlinked.
   const visibleSubareas = subareas;
@@ -111,7 +92,10 @@ function DomainWorkspace({ areaId }: { areaId?: string }) {
   };
 
 
-  if (!area) return <CenaDominios tela="detalhe"><DomainEmpty title="Área não encontrada"><p>Essa área não existe ou foi removida.</p><Link className="elemental-action elemental-action-secondary" to={backHref}>Voltar para Domínios</Link></DomainEmpty></CenaDominios>;
+  const urlElement = parseElement(elementId);
+  if (!area) return <CenaDominios tela="detalhe"><DomainEmpty title="Área não encontrada"><p>Essa área não existe ou foi removida.</p><Link className="elemental-action elemental-action-secondary" to={urlElement ? elementReturnHref(urlElement, returnSearch) : PILARES_HOME}>{urlElement ? `Voltar para ${ELEMENTS[urlElement].name}` : 'Voltar para Pilares'}</Link></DomainEmpty></CenaDominios>;
+  // One address per area: an old or mistyped element in the URL moves to the area's own element.
+  if (urlElement !== area.elementId) return <Navigate to={areaHref(area.elementId, area.id)} replace />;
 
   const element = ELEMENTS[area.elementId];
   const areaTaskCount = tasks.filter((task) => task.areaId === area.id).length;
@@ -120,9 +104,9 @@ function DomainWorkspace({ areaId }: { areaId?: string }) {
   const searchedSubareas = visibleSubareas.filter(subarea => subarea.name.toLocaleLowerCase('pt-BR').includes(search.trim().toLocaleLowerCase('pt-BR')));
   const removal = subareas.find(subarea => subarea.id === removeId && subarea.isCustom);
   return <CenaDominios tela="detalhe">
-    <nav id="domain-detail-start" tabIndex={-1} className="domains-back" aria-label="Navegação da área"><Link to={backHref}><ArrowLeft size={18} aria-hidden="true" />Voltar às áreas</Link><DomainSectionJump target="domain-subareas-heading">Ir às subáreas</DomainSectionJump></nav>
+    <div id="domain-detail-start" tabIndex={-1} className="domains-back"><TrilhaPilares elemento={area.elementId} area={area.name} busca={returnSearch} /><DomainSectionJump target="domain-subareas-heading">Ir às subáreas</DomainSectionJump></div>
     <DomainShowcase area={area} taskCount={areaTaskCount} habitCount={areaHabitCount} subareaCount={subareas.length} />
-    <DomainAreaNavigator areas={allAreas} current={area} returnSearch={returnSearch} onSelect={id => navigate(`/dominios/${id}`, { state: { domainsReturnSearch: returnSearch } })} />
+    <DomainAreaNavigator areas={allAreas} current={area} returnSearch={returnSearch} onSelect={id => { const target = allAreas.find(item => item.id === id); if (target) navegar(areaHref(target.elementId, target.id), { state: target.elementId === area.elementId ? { elementoBusca: returnSearch } : undefined }); }} />
     <section className="domains-library" aria-labelledby="domain-subareas-heading"><div className="domains-section-heading"><div><h2 id="domain-subareas-heading" tabIndex={-1}>Subáreas</h2><p className="domains-help">Todas estão disponíveis; crie as suas quando precisar.</p></div><Button ref={createButtonRef} className="elemental-action" onClick={() => { resetCreateForm(); setShowCreateModal(true); }}><Plus size={18} />Nova subárea</Button></div>
       <div className="domains-toolbar"><div className="domains-search"><Search size={18} aria-hidden="true" /><Input type="search" aria-label="Buscar subárea" placeholder="Buscar subárea…" value={search} onChange={event => setSearch(event.target.value)} /></div></div>
       {search && <div className="domain-filter-summary"><span>Busca: {search}</span><button type="button" onClick={() => setSearch('')}>Limpar busca</button></div>}

@@ -6,7 +6,7 @@ import ts from 'typescript';
 
 const source = await readFile(new URL('../../src/components/elemental/navigation.ts', import.meta.url), 'utf8');
 const compiled = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
-const { ELEMENT_ORDER, SANCTUARY_HOME, PREVIEW_HOME, previewRedirect, parseElement, elementHref, legacyElementHref, areaFilters, updateAreaFilters, matchesAreaName, preserveAreaFilterScroll, filterNavigationRoutes } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`);
+const { ELEMENT_ORDER, SANCTUARY_HOME, PILARES_HOME, parseElement, elementHref, areaHref, elementReturnHref, areaFilters, updateAreaFilters, matchesAreaName, preserveAreaFilterScroll, filterNavigationRoutes } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`);
 
 // Use the literal routes registered in App; no browser, auth or store is started.
 const appSource = await readFile(new URL('../../src/App.tsx', import.meta.url), 'utf8');
@@ -25,7 +25,7 @@ test('four element URLs match their registered route, never the wildcard', () =>
   assert.equal(new Set(ELEMENT_ORDER).size, 4);
   for (const id of ELEMENT_ORDER) {
     const match = matchRoutes(routes, elementHref(id)).at(-1);
-    assert.equal(match.route.path, `${SANCTUARY_HOME}/elementos/:elementId`);
+    assert.equal(match.route.path, `${PILARES_HOME}/:elementId`);
     assert.equal(parseElement(match.params.elementId), id);
   }
   for (const invalid of ['__proto__', 'constructor', 'fogo/../terra', 'FOGO', '', null, undefined]) {
@@ -33,14 +33,16 @@ test('four element URLs match their registered route, never the wildcard', () =>
   }
 });
 
-test('legacy bookmarks keep filters, accents and unrelated query parameters', () => {
-  const target = legacyElementHref('?elemento=terra&busca=Sa%C3%BAde&areas=ativas&origem=link');
-  const url = new URL(target, 'https://example.test');
-  assert.equal(url.pathname, elementHref('terra'));
-  assert.equal(url.searchParams.has('elemento'), false);
-  assert.deepEqual(areaFilters(url.search), { query: 'Saúde', activeOnly: true });
-  assert.equal(url.searchParams.get('origem'), 'link');
-  assert.equal(legacyElementHref('?elemento=inexistente'), undefined);
+test('an area lives under its element in Pilares, and the way back keeps only the element filters', () => {
+  const match = matchRoutes(routes, areaHref('terra', 'area-nutricao')).at(-1);
+  assert.equal(match.route.path, `${PILARES_HOME}/:elementId/:areaId`);
+  assert.deepEqual([match.params.elementId, match.params.areaId], ['terra', 'area-nutricao']);
+  assert.equal(areaHref('ar', 'a b/c'), '/pilares/ar/a%20b%2Fc');
+  const back = new URL(elementReturnHref('terra', 'busca=Sa%C3%BAde&areas=ativas&returnTo=https://example.com'), 'https://example.test');
+  assert.equal(back.pathname, elementHref('terra'));
+  assert.deepEqual(areaFilters(back.search), { query: 'Saúde', activeOnly: true });
+  assert.equal(back.searchParams.has('returnTo'), false);
+  for (const junk of [undefined, {}, '//example.com']) assert.equal(elementReturnHref('agua', junk), elementHref('agua'));
 });
 
 test('filter changes are immutable, preserve other params and clear defaults', () => {
@@ -87,8 +89,8 @@ test('scroll exception is restricted to marked filters on the same valid element
     [terra, terra, null],
     [terra, terra, { elementalFilter: false }],
     ['/treinos', '/treinos', { elementalFilter: true }],
-    [PREVIEW_HOME, PREVIEW_HOME, { elementalFilter: true }],
-    [`${PREVIEW_HOME}/elementos/void`, `${PREVIEW_HOME}/elementos/void`, { elementalFilter: true }],
+    [`${PILARES_HOME}/void`, `${PILARES_HOME}/void`, { elementalFilter: true }],
+    [areaHref('terra', 'x'), areaHref('terra', 'x'), { elementalFilter: true }],
   ]) assert.equal(preserveAreaFilterScroll(before, after, state), false);
 });
 
@@ -108,13 +110,11 @@ test('navigation search reveals specific Fitness destinations and handles accent
 });
 
 
-test('preview redirects preserve deep links and invalid IDs, while canonical routes stay stable', () => {
-  assert.equal(previewRedirect(PREVIEW_HOME, ''), SANCTUARY_HOME);
-  assert.equal(previewRedirect(PREVIEW_HOME, '?elemento=agua&areas=ativas'), `${elementHref('agua')}?areas=ativas`);
-  assert.equal(previewRedirect(`${PREVIEW_HOME}/elementos/terra`, '?busca=casa'), `${elementHref('terra')}?busca=casa`);
-  assert.equal(previewRedirect(`${PREVIEW_HOME}/elementos/invalid`, ''), `${SANCTUARY_HOME}/elementos/invalid`);
-  assert.equal(previewRedirect(SANCTUARY_HOME, ''), undefined);
-  assert.equal(previewRedirect('/previa-elemental-outro', ''), undefined);
+test('only the unified routes remain: the old element and Domínios addresses fall to the wildcard', () => {
+  for (const old of ['/santuario/elementos/terra', '/previa-elemental', '/previa-elemental/elementos/agua', '/dominios', '/dominios/area-nutricao']) {
+    assert.equal(matchRoutes(routes, old).at(-1).route.path, '*', old);
+  }
   assert.equal(matchRoutes(routes, SANCTUARY_HOME).at(-1).route.path, SANCTUARY_HOME);
-  assert.equal(matchRoutes(routes, `${SANCTUARY_HOME}/classico`).at(-1).route.path, `${SANCTUARY_HOME}/classico`);
+  assert.equal(matchRoutes(routes, PILARES_HOME).at(-1).route.path, PILARES_HOME);
+  assert.equal(matchRoutes(routes, '/dominios/yoga/pose-1').at(-1).route.path, '/dominios/yoga/:poseId', 'module detail pages stay');
 });

@@ -70,6 +70,14 @@ No Santuário, que é onde esses números mais aparecem. O selo de nível é o
 deliberado. O XP conta. HP, Stamina e Prana usam `settle`, porque são estado e
 não conquista: assentam, não comemoram.
 
+Entre os níveis de Pilares (04/12/2026), a página troca com as View Transitions
+do navegador (`LinkComTransicao`, em `components/motion/TransicaoDePagina.tsx`;
+o `viewTransition` do React Router não age com `BrowserRouter`): esmaece em
+`reveal`, e o nome da área viaja da sua runa ao título da página em `settle`,
+pelo mesmo `view-transition-name`. Página que chega assim pula o fade do
+`AppLayout`, para os dois não se somarem. Sem a API, ou com movimento reduzido,
+é uma navegação comum.
+
 ## Limites
 
 O sistema está de pé e aplicado numa tela. As outras 25 que usam framer-motion

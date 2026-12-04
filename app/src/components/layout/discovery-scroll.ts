@@ -6,7 +6,7 @@ export const DISCOVERY_NAVIGATION_OPTIONS = {
 };
 
 export function preserveDiscoveryScroll(previousPath: string | undefined, pathname: string, state: unknown) {
-  return previousPath === pathname && (pathname === '/dominios' || pathname === '/mapa')
+  return previousPath === pathname && pathname === '/mapa'
     && typeof state === 'object' && state !== null
     && 'discoveryFilter' in state && state.discoveryFilter === true;
 }

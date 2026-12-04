@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
+import { elementHref } from '@/components/elemental/navigation';
 import { ArcaneIcon, ElementIcon } from '@/components/elemental/ArcaneIcon';
 import { SeloElemental } from '@/components/elemental/SeloElemental';
 import { ResourceMeter } from './ResourceMeter';
@@ -32,7 +33,7 @@ export function ElementMasteryCard({ element, mastery, score, hasScores, chegou 
       <ResourceMeter label={`Experiência de ${element.name}`} value={levelXp} maximum={mastery.xpToNextLevel} color="var(--elem-acento)" icon={<ElementIcon element={element.id} size={17} />} note={`${format(mastery.xpTotal)} XP acumulados. Faltam ${format(mastery.xpToNextLevel - levelXp)} XP para o nível ${mastery.level + 1}.`} />
       <dl><div><dt>Pontuação</dt><dd>{format(score.score)} pts</dd></div><div><dt>Participação no equilíbrio</dt><dd>{hasScores ? `${score.percentage}%` : 'Sem pontuação'}</dd></div></dl>
       <p className="ds-nota">{element.description}</p>
-      <Link className="ds-elo" to={`/santuario/elementos/${element.id}`}>Explorar {element.name}</Link>
+      <Link className="ds-elo" to={elementHref(element.id)}>Explorar {element.name}</Link>
     </div>
   </details>;
 }

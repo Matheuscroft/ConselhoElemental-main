@@ -53,7 +53,7 @@ test('element showcases expose real mastery and scores through native details an
   assert.match(html, /<details/); assert.match(html, /<summary>/);
   assert.match(html, /Nível 2/); assert.match(html, /130 XP acumulados/);
   assert.match(html, /aria-valuenow="30"/); assert.match(html, /35 pts/); assert.match(html, /40%/);
-  assert.match(html, /href="\/santuario\/elementos\/agua"/);
+  assert.match(html, /href="\/pilares\/agua"/);
 });
 test('zero-score elements do not suggest earned balance from the getter default of 25 percent', () => {
   const html = render(ElementMasteryCard, {

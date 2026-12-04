@@ -1,0 +1,11 @@
+/* The trail of Pilares: small, quiet, one line; the current step is plain text. */
+.trilha-pilares { margin: 4px 0 12px; font-size: var(--ds-text-small); }
+.trilha-pilares ol { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 0; padding: 0; list-style: none; }
+.trilha-pilares li { display: inline-flex; align-items: center; gap: 6px; min-inline-size: 0; }
+.trilha-pilares li + li::before { content: '›'; color: rgb(var(--el-muted) / .7); }
+.trilha-pilares ol :is(a, span) { display: inline-flex; align-items: center; gap: 6px; min-block-size: 44px; overflow-wrap: anywhere; }
+.trilha-pilares ol a { color: rgb(var(--el-muted)); text-decoration: none; transition: color var(--ds-duration-feedback) var(--ds-ease); }
+.trilha-pilares ol a:hover { color: rgb(var(--el-text)); }
+.trilha-pilares ol a:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; border-radius: 4px; }
+.trilha-pilares [aria-current] { color: rgb(var(--el-text)); }
+.elemento-cena > .trilha-pilares { position: relative; z-index: 4; margin: 0; }

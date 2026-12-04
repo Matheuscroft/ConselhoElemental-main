@@ -1,9 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { ElementIcon } from '@/components/elemental/ArcaneIcon';
 import { elementHref } from '@/components/elemental/navigation';
+import { LinkComTransicao } from '@/components/motion/TransicaoDePagina';
 import { useMotionPreference } from '@/components/motion/useMotionPreference';
 import { AURA, TINTA } from '@/lib/design/palette';
 import { indiceAtivo } from '@/lib/momentos/reel';
@@ -257,7 +257,7 @@ export function PalcoPilares({ itens }: { itens: readonly PilarPalco[] }) {
             </span>
             <span>{atual.areas} áreas · {atual.ativas} com registros</span>
           </p>
-          <Link className="palco-explorar" to={elementHref(atual.id)}>Explorar {atual.nome} <ArrowRight size={16} aria-hidden="true" /></Link>
+          <LinkComTransicao className="palco-explorar" to={elementHref(atual.id)}>Explorar {atual.nome} <ArrowRight size={16} aria-hidden="true" /></LinkComTransicao>
         </section>
       </div>
     </div>

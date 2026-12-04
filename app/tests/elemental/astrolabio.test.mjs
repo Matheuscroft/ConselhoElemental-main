@@ -12,7 +12,7 @@ test('element readings preserve values and use the existing destination for all 
     assert.match(html, /<details/);
     assert.ok(html.includes('12,5 pontos'));
     assert.ok(html.includes('25% do total elemental'));
-    assert.ok(html.includes(`href="/santuario/elementos/${elementId}"`));
+    assert.ok(html.includes(`href="/pilares/${elementId}"`));
     assert.ok(html.includes(`/sanctuary/elements/${elementId}-v1.webp`));
     assert.doesNotMatch(html, /XP|fragmento|streak|Nível/);
   }
