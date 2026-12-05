@@ -40,9 +40,7 @@ export function Brim({ recipientes, total, alvo, inicial, alcancada, onFechar, o
   });
   const bebida = bebidaDe(bebidaId);
   const agua = bebida.id === 'agua';
-  // The mug comes first: it is what most people keep at hand.
-  const vasos = [...recipientes].sort((a, b) => Number(b.tipo === 'caneca') - Number(a.tipo === 'caneca'));
-  const vaso = vasos.find(item => item.id === vasoId) ?? vasos[0] ?? COPO_LIVRE;
+  const vaso = recipientes.find(item => item.id === vasoId) ?? recipientes[0] ?? COPO_LIVRE;
   const modo = modos[bebida.id] ?? bebida.modoPadrao;
   const volumes = bebida.volumes ?? atalhosDe(vaso.volumeMl);
   const capacidade = volumes[volumes.length - 1];
@@ -100,8 +98,8 @@ export function Brim({ recipientes, total, alvo, inicial, alcancada, onFechar, o
       <button type="button" className="brim-redondo" aria-label="Fechar" onClick={onFechar}><X size={18} aria-hidden="true" /></button>
     </div>
     <p className="brim-nome" key={bebida.id}>{bebida.nome}</p>
-    {agua && vasos.length > 0 && <div className="brim-vasos" ref={prateleira} role="radiogroup" aria-label="Recipiente">
-      {vasos.map(item => <button key={item.id} type="button" role="radio" aria-checked={item.id === vaso.id}
+    {agua && recipientes.length > 0 && <div className="brim-vasos" ref={prateleira} role="radiogroup" aria-label="Recipiente">
+      {recipientes.map(item => <button key={item.id} type="button" role="radio" aria-checked={item.id === vaso.id}
         aria-label={`${item.nome}, ${numero(item.volumeMl)} ml`} onClick={() => setVasoId(item.id)}>{item.nome}</button>)}
     </div>}
 

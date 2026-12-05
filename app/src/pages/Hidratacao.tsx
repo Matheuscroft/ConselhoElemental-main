@@ -19,7 +19,7 @@ const ml = (value: number) => `${value.toLocaleString('pt-BR')} ml`;
 const hora = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 const ICONES: Record<TipoRecipiente, typeof GlassWater> = { copo: GlassWater, garrafa: Milk, caneca: Coffee, squeeze: CupSoda };
 const TIPOS: { valor: TipoRecipiente; rotulo: string }[] = [
-  { valor: 'copo', rotulo: 'Copo' }, { valor: 'garrafa', rotulo: 'Garrafa' }, { valor: 'caneca', rotulo: 'Caneca' }, { valor: 'squeeze', rotulo: 'Squeeze' },
+  { valor: 'copo', rotulo: 'Copo' }, { valor: 'garrafa', rotulo: 'Garrafa' }, { valor: 'squeeze', rotulo: 'Squeeze' },
 ];
 const CLIMAS: { valor: ClimaHidratacao; rotulo: string }[] = [
   { valor: 'ameno', rotulo: 'Ameno' }, { valor: 'quente', rotulo: 'Quente' }, { valor: 'muito_quente', rotulo: 'Muito quente' },
@@ -41,7 +41,9 @@ export function Hidratacao() {
   const concluido = !!habit && isHabitCompletedOnDate(habit, hoje);
   const excesso = passouDoLimiteNaHora(items, hoje);
   const alcance = metaAlcancada(items, alvo);
-  const visiveis = settings.recipientes.filter(item => !item.arquivado);
+  // Mugs are for coffee and tea, not for water (Fábio); saved ones keep naming their old records.
+  const deAgua = settings.recipientes.filter(item => item.tipo !== 'caneca');
+  const visiveis = deAgua.filter(item => !item.arquivado);
   const nomeDe = (entry: { drinkId?: string; drinkMode?: string; vesselId?: string }) => {
     const bebida = bebidaDe(entry.drinkId);
     const base = entry.drinkId ? bebida.nome
@@ -101,7 +103,7 @@ export function Hidratacao() {
           </li>)}</ol>}
           <Link className="ds-elo" to="/ciclos">Ver em Ciclos</Link>
         </section>
-        <RecipientesSecao recipientes={settings.recipientes} retorno={retornoEm('recipientes')}
+        <RecipientesSecao recipientes={deAgua} retorno={retornoEm('recipientes')}
           onAdd={(nome, volume, tipo) => agir('recipientes', () => { addHydrationVessel(nome, volume, tipo); }, `${nome.trim()} adicionado aos recipientes.`)}
           onArquivar={(recipiente, arquivado) => agir('recipientes', () => setHydrationVesselArchived(recipiente.id, arquivado), arquivado ? `${recipiente.nome} escondido.` : `${recipiente.nome} de volta.`)} />
         </>}
