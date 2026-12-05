@@ -151,3 +151,25 @@ test('duração vira data final (o início conta) e a data final vira duração;
   assert.equal(lib.totalDeDoses({ ...base, recurrenceType: 'INTERVAL', recurrenceConfig: { everyDays: 2, anchor: '2026-12-05' } }), 10, 'dia sim, dia não: 5 dias x 2');
   assert.equal(lib.totalDeDoses({ ...base, fim: undefined }), null);
 });
+
+test('dois aparelhos que lançam compras, usos e pulos offline ficam com tudo depois da fusão da conta', () => {
+  const { mergeValues } = loadComponent('src/lib/backup/account-merge.ts');
+  const dia = '2026-12-05', quando = '2026-12-05T10:00:00.000Z';
+  const item = { id: 'i1', nome: 'Creatina', forma: 'po', categoria: 'suplemento', horarios: [{ id: 'h1', hora: '08:00', dose: 5 }], necessario: false };
+  const lanc = (id, quantidade) => ({ id, itemId: 'i1', tipo: 'compra', quantidade, dateKey: dia, recordedAt: quando });
+  const uso = id => ({ id, itemId: 'i1', dose: 1, dateKey: dia, recordedAt: quando });
+  const perfil = botica => ({ user: { id: 'u', name: 'M', botica } });
+  const base = perfil({ itens: [item], lancamentos: [lanc('c0', 30)], usos: [], pulos: [] });
+  const celular = perfil({ itens: [item], lancamentos: [lanc('c0', 30), lanc('c1', 10)], usos: [uso('u1')], pulos: [] });
+  const tablet = perfil({ itens: [item], lancamentos: [lanc('c0', 30), lanc('c2', 5)], usos: [uso('u2')], pulos: [{ id: 'p1', itemId: 'i1', doseId: 'h1', dateKey: dia, recordedAt: quando }] });
+  const unido = mergeValues(base, celular, tablet).user.botica;
+  assert.deepEqual(unido.lancamentos.map(l => l.id).sort(), ['c0', 'c1', 'c2']);
+  assert.deepEqual(unido.usos.map(u => u.id).sort(), ['u1', 'u2']);
+  assert.equal(unido.pulos.length, 1);
+  assert.equal(unido.itens.length, 1);
+  // Um desfaz o uso que o outro não mexeu: sai, sem derrubar o que o outro lançou.
+  const desfeito = perfil({ itens: [item], lancamentos: [lanc('c0', 30), lanc('c1', 10)], usos: [], pulos: [] });
+  const depois = mergeValues(celular, desfeito, perfil({ itens: [item], lancamentos: [lanc('c0', 30), lanc('c1', 10), lanc('c3', 7)], usos: [uso('u1')], pulos: [] })).user.botica;
+  assert.deepEqual(depois.usos, []);
+  assert.deepEqual(depois.lancamentos.map(l => l.id).sort(), ['c0', 'c1', 'c3']);
+});
