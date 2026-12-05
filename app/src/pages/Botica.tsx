@@ -2,12 +2,13 @@ import { useId, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Archive, ArchiveRestore, Check, Clock, PencilLine, Plus, SkipForward, Undo2 } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
+import { CampoHora } from '@/components/cycles/CampoHora';
 import { RecurrenceEditor, resumoDaAgenda, type RecurrenceEditorValue } from '@/components/cycles/RecurrenceEditor';
 import { useAppStore } from '@/stores/appStore';
 import { findBoticaHabit } from '@/stores/app/botica';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import {
-  AREA_PADRAO, CATEGORIAS, FORMAS, buscarItens, duracaoEmDias, fimPorDuracao, totalDeDoses, dosesDoDia, estoqueDe, formaDe, readBoticaSettings, situacaoDoEstoque,
+  AREA_PADRAO, CATEGORIAS, FORMAS, buscarItens, duracaoEmDias, fimPorDuracao, totalDeDoses, dosesDoDia, estoqueDe, formaDe, readBoticaSettings, unidadeDe, situacaoDoEstoque,
   type CategoriaBotica, type EntradaItem, type FormaBotica, type ItemBotica,
 } from '@/lib/botica/itens';
 import { AREAS_WITH_SUBAREAS } from '@/constants/areas-with-subareas';
@@ -25,7 +26,7 @@ function destinoDe(categoria: CategoriaBotica) {
   const sub = area?.subareas.find(item => item.id === subareaId);
   return `Vai para ${area?.name ?? 'sua área'} › ${sub?.name ?? ''}. A área segue a categoria que você escolher.`;
 }
-const rotuloDose = (item: ItemBotica, dose: number) => `${num(dose)} ${formaDe(item.forma).unidade}`;
+const rotuloDose = (item: ItemBotica, dose: number) => `${num(dose)} ${unidadeDe(item.forma, dose)}`;
 
 interface Rascunho {
   nome: string; principioAtivo: string; concentracao: string; forma: FormaBotica; categoria: CategoriaBotica; necessario: boolean;
@@ -78,7 +79,7 @@ export function Botica() {
 
   /** "Comprei" soma ao estoque; "Ajustar" recebe o que há de verdade e lança só a diferença (o histórico não é reescrito). */
   const acoesEstoque = (item: ItemBotica, estoque: number | null) => {
-    const unidade = formaDe(item.forma).unidade;
+    const unidade = formaDe(item.forma).plural;
     if (compra?.itemId === item.id) return <form className="botica-inline" onSubmit={event => { event.preventDefault(); agir(() => { store.addBoticaPurchase(item.id, Number(compra.valor.replace(',', '.'))); setCompra(null); }, 'Compra registrada.'); }}>
       <label>Quantidade comprada ({unidade}) <input inputMode="decimal" required value={compra.valor} onChange={event => setCompra({ ...compra, valor: event.target.value })} /></label>
       <button type="submit" className="ds-elo">Registrar</button><button type="button" className="ds-elo" onClick={() => setCompra(null)}>Cancelar</button></form>;
@@ -88,7 +89,7 @@ export function Botica() {
       if (!Number.isFinite(real) || real < 0) { setAviso({ texto: 'Informe quanto há de verdade, zero ou mais.', erro: true }); return; }
       const diferenca = Math.round((real - (estoque ?? 0)) * 1000) / 1000;
       if (diferenca === 0) { setAjuste(null); setAviso({ texto: 'O estoque já estava certo.', erro: false }); return; }
-      agir(() => { store.adjustBoticaStock(item.id, diferenca); setAjuste(null); }, `Estoque ajustado para ${num(real)} ${unidade}.`);
+      agir(() => { store.adjustBoticaStock(item.id, diferenca); setAjuste(null); }, `Estoque ajustado para ${num(real)} ${unidadeDe(item.forma, real)}.`);
     }}>
       <label>Quanto há de verdade ({unidade}) <input inputMode="decimal" required value={ajuste.valor} onChange={event => setAjuste({ ...ajuste, valor: event.target.value })} /></label>
       <button type="submit" className="ds-elo">Ajustar</button><button type="button" className="ds-elo" onClick={() => setAjuste(null)}>Cancelar</button></form>;
@@ -141,7 +142,7 @@ export function Botica() {
               event.preventDefault();
               const [h, m] = outroHorario.hora.split(':').map(Number), quando = new Date(hoje); quando.setHours(h, m, 0, 0);
               agir(() => { store.takeBoticaDose(item.id, horario.id, hoje, quando); setOutroHorario(null); }, `${item.nome} marcado às ${outroHorario.hora}.`);
-            }}><label>Tomei às <input type="time" required value={outroHorario.hora} onChange={event => setOutroHorario({ ...outroHorario, hora: event.target.value })} /></label><button type="submit" className="ds-elo">Registrar</button></form>}
+            }}><label>Tomei às <CampoHora rotulo="Hora em que tomou" obrigatorio value={outroHorario.hora} onChange={hora => setOutroHorario({ ...outroHorario, hora })} /></label><button type="submit" className="ds-elo">Registrar</button></form>}
           </li>;
         })}</ol>}
       </section>
@@ -169,11 +170,11 @@ export function Botica() {
               <p className="botica-agenda">{item.necessario ? 'Quando necessário' : `${resumoDaAgenda({ type: item.recurrenceType, config: item.recurrenceConfig })} · ${item.horarios.map(h => `${h.hora} (${rotuloDose(item, h.dose)})`).join(', ')}`}</p>
               {item.instrucoes && <p className="botica-instrucoes">{item.instrucoes}</p>}
               {item.necessario && !item.arquivado && <div className="botica-inline">
-                <button type="button" className="ds-elo" onClick={() => agir(() => { store.useBoticaAsNeeded(item.id, 1, hoje); }, `Uso de ${item.nome} registrado. Não pontua.`)}><Plus size={16} aria-hidden="true" />Usei agora (1 {formaDe(item.forma).unidade})</button>
+                <button type="button" className="ds-elo" onClick={() => agir(() => { store.useBoticaAsNeeded(item.id, 1, hoje); }, `Uso de ${item.nome} registrado. Não pontua.`)}><Plus size={16} aria-hidden="true" />Usei agora (1 {unidadeDe(item.forma, 1)})</button>
                 {usos.length > 0 && <small>{usos.length} {usos.length === 1 ? 'uso' : 'usos'} hoje · <button type="button" className="ds-elo" onClick={() => agir(() => store.undoBoticaUse(usos[usos.length - 1].id), 'Último uso desfeito.')}>Desfazer o último</button></small>}
               </div>}
               {sit ? <div className="botica-estoque" data-aviso={sit.avisar || sit.acabou || undefined}>
-                <span><strong>Estoque: {num(sit.estoque)} {formaDe(item.forma).unidade}</strong>{sit.diasRestantes !== null && <small> · dura cerca de {sit.diasRestantes} {sit.diasRestantes === 1 ? 'dia' : 'dias'}</small>}</span>
+                <span><strong>Estoque: {num(sit.estoque)} {unidadeDe(item.forma, sit.estoque)}</strong>{sit.diasRestantes !== null && <small> · dura cerca de {sit.diasRestantes} {sit.diasRestantes === 1 ? 'dia' : 'dias'}</small>}</span>
                 {(sit.avisar || sit.acabou) && <em role="status">{sit.acabou ? 'Acabou ou foi lançado a mais: confira o estoque.' : `Falta menos de ${item.avisoDias} dias. Hora de comprar.`}</em>}
                 {acoesEstoque(item, estoque)}
               </div> : semCompras && estoque !== null ? <div className="botica-estoque">
@@ -196,9 +197,9 @@ export function Botica() {
         <label>Concentração (opcional, ex.: 500 mg)<input maxLength={40} value={r.concentracao} onChange={event => campo({ concentracao: event.target.value })} /></label>
         <label className="botica-check"><input type="checkbox" checked={r.necessario} disabled={Boolean(edicao.id)} onChange={event => campo({ necessario: event.target.checked })} /> Só quando necessário (sem agenda, não pontua)</label>
         {!r.necessario && <>
-          <fieldset className="botica-horarios"><legend>Horários e dose ({formaDe(r.forma).unidade})</legend>
+          <fieldset className="botica-horarios"><legend>Horários e dose ({formaDe(r.forma).plural})</legend>
             {r.horarios.map((h, index) => <div key={h.id ?? index} className="botica-horario">
-              <input type="time" aria-label={`Horário ${index + 1}`} required value={h.hora} onChange={event => campo({ horarios: r.horarios.map((x, i) => i === index ? { ...x, hora: event.target.value } : x) })} />
+              <CampoHora rotulo={`Horário ${index + 1}`} obrigatorio value={h.hora} onChange={hora => campo({ horarios: r.horarios.map((x, i) => i === index ? { ...x, hora } : x) })} />
               <input inputMode="decimal" aria-label={`Dose do horário ${index + 1}`} required value={h.dose} onChange={event => campo({ horarios: r.horarios.map((x, i) => i === index ? { ...x, dose: event.target.value } : x) })} />
               {r.horarios.length > 1 && <button type="button" className="ds-elo" aria-label={`Remover horário ${index + 1}`} onClick={() => campo({ horarios: r.horarios.filter((_, i) => i !== index) })}>Remover</button>}
             </div>)}

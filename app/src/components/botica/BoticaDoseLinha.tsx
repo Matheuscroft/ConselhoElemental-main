@@ -4,7 +4,7 @@ import { ArrowUpRight } from 'lucide-react';
 import type { Habit } from '@/types';
 import { useAppStore } from '@/stores/appStore';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
-import { formaDe, readBoticaSettings, type HorarioBotica, type ItemBotica } from '@/lib/botica/itens';
+import { readBoticaSettings, unidadeDe, type HorarioBotica, type ItemBotica } from '@/lib/botica/itens';
 import { ACENTO, AURA, TINTA } from '@/lib/design/palette';
 import { CorpoDaConta, FitaDaConta } from '@/components/cycles/ContaDoFio';
 import { semanaDoCiclo } from '@/components/cycles/conta-do-fio';
@@ -37,7 +37,7 @@ export function BoticaDoseLinha({ linha, date }: { linha: LinhaDeDose; date: Dat
       onAlternar={() => setAberta(valor => !valor)}
       onConcluir={() => agir(() => { take(item.id, horario.id, date); })} onDesfazer={() => agir(() => undo(item.id, horario.id, date))} />
     {aberta && <CorpoDaConta id={idCorpo}>
-      <p className="cyc-aberta-descricao">{horario.dose.toLocaleString('pt-BR')} {formaDe(item.forma).unidade}{item.concentracao ? ` · ${item.concentracao}` : ''}
+      <p className="cyc-aberta-descricao">{horario.dose.toLocaleString('pt-BR')} {unidadeDe(item.forma, horario.dose)}{item.concentracao ? ` · ${item.concentracao}` : ''}
         {item.instrucoes ? ` · ${item.instrucoes}` : ''}</p>
       <div className="botica-ciclo botica"><span>Cada dose marcada conta para o ciclo do dia.</span>
         <Link className="ds-elo" to="/botica">Abrir Botica<ArrowUpRight size={16} aria-hidden="true" /></Link></div>

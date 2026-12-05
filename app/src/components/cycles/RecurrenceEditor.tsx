@@ -1,5 +1,6 @@
 import { useId, type CSSProperties } from 'react';
 import type { DayPeriod, RecurrenceConfig, RecurrenceType } from '@/types';
+import { CampoHora } from './CampoHora';
 import { DAY_PERIODS, cyclePeriod, cycleTimeLabel, isValidCycleTime } from './cycle-time';
 import { defaultRecurrenceConfig } from '@/lib/temporal/recurrence';
 import './recurrence-editor.css';
@@ -93,9 +94,9 @@ export function RecurrenceEditor({ value, onChange, referenceDate = new Date(), 
       </div>
     </fieldset>}
     {!semHorario && <div className="rec-hora">
-      <label className="space-y-2" htmlFor={`${id}-time`}><span className="rec-rotulo">Horário (opcional)</span>
-        <input id={`${id}-time`} type="time" className={control} value={value.config.time ?? ''} onChange={event => setTime(event.target.value, '')} />
-      </label>
+      <div className="space-y-2"><span className="rec-rotulo">Horário (opcional)</span>
+        <CampoHora id={`${id}-time`} rotulo="Horário" value={value.config.time ?? ''} onChange={time => setTime(time, '')} />
+      </div>
       <label className="space-y-2" htmlFor={`${id}-period`}><span className="rec-rotulo">Ou só a parte do dia</span>
         <select id={`${id}-period`} className={control} value={cyclePeriod(value.config) ?? ''} disabled={Boolean(value.config.time)} onChange={event => setTime('', event.target.value as DayPeriod | '')}>
           <option value="">Sem horário</option>

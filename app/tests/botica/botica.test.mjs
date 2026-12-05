@@ -173,3 +173,29 @@ test('dois aparelhos que lançam compras, usos e pulos offline ficam com tudo de
   assert.deepEqual(depois.usos, []);
   assert.deepEqual(depois.lancamentos.map(l => l.id).sort(), ['c0', 'c1', 'c3']);
 });
+
+test('unidade no singular até 1 e no plural acima (comprimido, gota, g)', () => {
+  assert.equal(lib.unidadeDe('comprimido', 1), 'comprimido');
+  assert.equal(lib.unidadeDe('comprimido', 0.5), 'comprimido');
+  assert.equal(lib.unidadeDe('comprimido', 1.5), 'comprimidos');
+  assert.equal(lib.unidadeDe('comprimido', 20), 'comprimidos');
+  assert.equal(lib.unidadeDe('gotas', 1), 'gota');
+  assert.equal(lib.unidadeDe('gotas', 10), 'gotas');
+  assert.equal(lib.unidadeDe('po', 5), 'g');
+  assert.equal(lib.unidadeDe('creme', 2), 'aplicações');
+});
+
+test('a subárea "Medicamentos e tratamentos" vem do catálogo do app e chega a qualquer conta, mesmo uma sem subáreas salvas', () => {
+  const { AREAS_WITH_SUBAREAS } = loadComponent('src/constants/areas-with-subareas.ts');
+  const { subareasDaArea } = loadComponent('src/lib/areas/subareas.ts');
+  const { glifoDaArea } = loadComponent('src/components/elemental/glifos-area.ts');
+  const fisica = AREAS_WITH_SUBAREAS.find(area => area.id === 'area-saude-fisica');
+  const daConta = subareasDaArea(fisica, AREAS_WITH_SUBAREAS, {});
+  assert.ok(daConta.some(sub => sub.id === 'sub-saude-fisica-medicamentos' && sub.name === 'Medicamentos e tratamentos'));
+  assert.equal(new Set(AREAS_WITH_SUBAREAS.flatMap(area => area.subareas.map(sub => sub.id))).size, AREAS_WITH_SUBAREAS.flatMap(area => area.subareas).length, 'ids de subárea únicos');
+  assert.ok(glifoDaArea('sub-saude-fisica-medicamentos'), 'o glifo vem da área-mãe');
+  for (const { areaId, subareaId } of Object.values(lib.AREA_PADRAO)) {
+    const area = AREAS_WITH_SUBAREAS.find(item => item.id === areaId);
+    assert.ok(area?.subareas.some(sub => sub.id === subareaId), `${subareaId} existe em ${areaId}`);
+  }
+});

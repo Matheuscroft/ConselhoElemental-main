@@ -1,0 +1,4 @@
+/* Dois seletores lado a lado: nunca passam da largura do campo, em qualquer celular. */
+.campo-hora { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; min-width: 0; inline-size: 100%; }
+.campo-hora select { inline-size: 100%; min-width: 0; min-height: 44px; padding-inline: 10px; }
+.campo-hora > span { color: rgb(var(--el-muted)); font-weight: 600; }

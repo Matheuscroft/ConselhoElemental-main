@@ -25,23 +25,25 @@ export const CATEGORIAS: ReadonlyArray<{ valor: CategoriaBotica; rotulo: string 
   { valor: 'remedio', rotulo: 'Remédio' }, { valor: 'suplemento', rotulo: 'Suplemento' }, { valor: 'cuidado', rotulo: 'Cuidado' },
 ];
 /** A unidade da dose vem da forma: a pessoa não escolhe "unidade" solta. */
-export const FORMAS: ReadonlyArray<{ valor: FormaBotica; rotulo: string; unidade: string; passo: number; contavel: boolean }> = [
-  { valor: 'comprimido', rotulo: 'Comprimido', unidade: 'comprimido', passo: 0.5, contavel: true },
-  { valor: 'capsula', rotulo: 'Cápsula', unidade: 'cápsula', passo: 1, contavel: true },
-  { valor: 'liquido', rotulo: 'Líquido', unidade: 'ml', passo: 0.5, contavel: true },
-  { valor: 'gotas', rotulo: 'Gotas', unidade: 'gotas', passo: 1, contavel: true },
-  { valor: 'spray', rotulo: 'Spray', unidade: 'jato', passo: 1, contavel: true },
-  { valor: 'inalador', rotulo: 'Inalador', unidade: 'inalação', passo: 1, contavel: true },
-  { valor: 'po', rotulo: 'Pó', unidade: 'g', passo: 0.5, contavel: true },
-  { valor: 'sache', rotulo: 'Sachê', unidade: 'sachê', passo: 1, contavel: true },
-  { valor: 'creme', rotulo: 'Creme ou pomada', unidade: 'aplicação', passo: 1, contavel: false },
-  { valor: 'gel', rotulo: 'Gel', unidade: 'aplicação', passo: 1, contavel: false },
-  { valor: 'shampoo', rotulo: 'Shampoo', unidade: 'aplicação', passo: 1, contavel: false },
-  { valor: 'colirio', rotulo: 'Colírio', unidade: 'gotas', passo: 1, contavel: true },
-  { valor: 'adesivo', rotulo: 'Adesivo', unidade: 'adesivo', passo: 1, contavel: true },
-  { valor: 'injecao', rotulo: 'Injeção', unidade: 'aplicação', passo: 1, contavel: true },
+export const FORMAS: ReadonlyArray<{ valor: FormaBotica; rotulo: string; unidade: string; plural: string; passo: number; contavel: boolean }> = [
+  { valor: 'comprimido', rotulo: 'Comprimido', unidade: 'comprimido', plural: 'comprimidos', passo: 0.5, contavel: true },
+  { valor: 'capsula', rotulo: 'Cápsula', unidade: 'cápsula', plural: 'cápsulas', passo: 1, contavel: true },
+  { valor: 'liquido', rotulo: 'Líquido', unidade: 'ml', plural: 'ml', passo: 0.5, contavel: true },
+  { valor: 'gotas', rotulo: 'Gotas', unidade: 'gota', plural: 'gotas', passo: 1, contavel: true },
+  { valor: 'spray', rotulo: 'Spray', unidade: 'jato', plural: 'jatos', passo: 1, contavel: true },
+  { valor: 'inalador', rotulo: 'Inalador', unidade: 'inalação', plural: 'inalações', passo: 1, contavel: true },
+  { valor: 'po', rotulo: 'Pó', unidade: 'g', plural: 'g', passo: 0.5, contavel: true },
+  { valor: 'sache', rotulo: 'Sachê', unidade: 'sachê', plural: 'sachês', passo: 1, contavel: true },
+  { valor: 'creme', rotulo: 'Creme ou pomada', unidade: 'aplicação', plural: 'aplicações', passo: 1, contavel: false },
+  { valor: 'gel', rotulo: 'Gel', unidade: 'aplicação', plural: 'aplicações', passo: 1, contavel: false },
+  { valor: 'shampoo', rotulo: 'Shampoo', unidade: 'aplicação', plural: 'aplicações', passo: 1, contavel: false },
+  { valor: 'colirio', rotulo: 'Colírio', unidade: 'gota', plural: 'gotas', passo: 1, contavel: true },
+  { valor: 'adesivo', rotulo: 'Adesivo', unidade: 'adesivo', plural: 'adesivos', passo: 1, contavel: true },
+  { valor: 'injecao', rotulo: 'Injeção', unidade: 'aplicação', plural: 'aplicações', passo: 1, contavel: true },
 ];
 export const formaDe = (forma: FormaBotica) => FORMAS.find(item => item.valor === forma) ?? FORMAS[0];
+/** A unidade da dose no singular até 1 (0,5 comprimido, 1 comprimido) e no plural acima disso (1,5 comprimidos, 20 comprimidos). */
+export const unidadeDe = (forma: FormaBotica, quantidade: number) => Math.abs(quantidade) > 1 ? formaDe(forma).plural : formaDe(forma).unidade;
 
 export interface HorarioBotica { id: string; hora: string; dose: number }
 export interface ItemBotica {
@@ -107,9 +109,9 @@ const texto = (value: string | undefined, max: number, rotulo: string) => {
 };
 
 export function validarDose(dose: number, forma: FormaBotica): number {
-  const { passo, unidade } = formaDe(forma);
+  const { passo } = formaDe(forma);
   if (!Number.isFinite(dose) || dose <= 0 || dose > LIMITES.doseMax || Math.abs(dose / passo - Math.round(dose / passo)) > 1e-9) {
-    throw new Error(`A dose precisa ser um múltiplo de ${String(passo).replace('.', ',')} ${unidade}, até ${LIMITES.doseMax}.`);
+    throw new Error(`A dose precisa ser um múltiplo de ${String(passo).replace('.', ',')} ${unidadeDe(forma, passo)}, até ${LIMITES.doseMax}.`);
   }
   return dose;
 }
