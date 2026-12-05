@@ -127,6 +127,7 @@ Módulo de água dentro de Terra › Nutrição › Hidratação, em fases. Dese
 2. [ ] **Fase 2, lembretes e secura na tela**: lembrete por intervalo (ex.: a cada 90 min entre acordar e dormir) e "faz X horas sem beber"; dentro do app primeiro. Avisar com o app fechado pede Web Push (infraestrutura nova, servidor).
 3. [ ] **Fase 3, Prana da Água** — **Matheus decide** (regra de Prana; hoje o Prana está parado, item D.5): proposta de +1 Prana a cada 250 ml com teto diário, bônus de Ushapan, metade do valor para registros a menos de 15 min, nada acima de 1 L/hora, débito de secura no fechamento do dia. Inclui somar à meta o tempo de treino do dia. Exige ADR e atualização de `02-Motor-de-Pontuacao-e-Energia.md`.
 4. [x] **Registro de bebidas no estilo Brim** — 04/12/2026, publicado a pedido de Fábio ("Aprovado"): bebidas com recipiente e cor próprios, modos gelada, natural e morna ou quente, meta em um toque, caneca fora da água. Outras bebidas contam para a meta pela sua parte (muda quando o ciclo conclui; regras de XP e Prana iguais). Falta conferir desempenho do vidro 3D em iPhone e tablet reais.
+5. [x] **Ajustes do registro de bebidas** — 04/12/2026, `140afc3`, publicado a pedido de Fábio: ícone cheio na meta, suco de limão e folha redesenhada.
 
 ## F. Pilares unificado (Matheus, 04/12/2026)
 
