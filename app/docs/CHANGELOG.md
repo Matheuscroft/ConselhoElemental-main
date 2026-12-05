@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 05/12/2026 · `bd79aec` · Botica na visão Horário dos Ciclos: cada dose tem o cartão de um ciclo comum (selo de segurar, título com o horário, semana, ofensiva e corpo que abre). Sem mudança de XP nem de Prana.
 - 05/12/2026 · `faa9d0e` · água: registro e folha em versão noturna, no azul-marinho do app (a pedido de Matheus). Só aparência; regras de XP e Prana iguais.
 - 05/12/2026 · `5867886` · módulo Botica, fase 1 (`/botica`): remédios, suplementos e cuidados com doses por horário (Tomei, outro horário, pular), um ciclo por item, "quando necessário" sem ciclo nem pontos, estoque calculado com "Comprei" e ajuste, duração do tratamento que calcula a data final, card em Ciclos e uma linha por dose na visão Horário, subárea "Medicamentos e tratamentos"; e "a cada N dias" como frequência de qualquer ciclo. Sem mudança de XP nem de Prana.
 - 04/12/2026 · `140afc3` · água: o botão em Ciclos enche por inteiro ao bater a meta; suco de laranja ou de limão; folha de meta, registros e recipientes redesenhada no estilo claro. Regras de XP e Prana iguais.
