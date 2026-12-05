@@ -4,7 +4,7 @@
 .trilha-pilares li { display: inline-flex; align-items: center; gap: 6px; min-inline-size: 0; }
 .trilha-pilares li + li::before { content: '›'; color: rgb(var(--el-muted) / .7); }
 .trilha-pilares ol :is(a, span) { display: inline-flex; align-items: center; gap: 6px; min-block-size: 44px; overflow-wrap: anywhere; }
-.trilha-pilares ol a { color: rgb(var(--el-muted)); text-decoration: none; transition: color var(--ds-duration-feedback) var(--ds-ease); }
+.trilha-pilares ol a { justify-content: center; min-inline-size: 44px; color: rgb(var(--el-muted)); text-decoration: none; transition: color var(--ds-duration-feedback) var(--ds-ease); }
 .trilha-pilares ol a:hover { color: rgb(var(--el-text)); }
 .trilha-pilares ol a:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; border-radius: 4px; }
 .trilha-pilares [aria-current] { color: rgb(var(--el-text)); }

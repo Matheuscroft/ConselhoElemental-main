@@ -45,7 +45,7 @@ export function SanctuaryRituals({ elementoDoDia }: { elementoDoDia?: ElementId 
     }
     const result = openRitualTimer(useAppStore.getState, taskId);
     if (result === 'busy') setMessage('Há um cronômetro em aberto. Retome ou conclua essa atividade antes de iniciar outra.');
-    else if (result === 'unavailable') setMessage('Este encargo não está mais disponível. Escolha outro ritual.');
+    else if (result === 'unavailable') setMessage('Este encargo não está mais disponível. Escolha outro encargo.');
     else { setSelected(taskId); setMessage(''); }
   };
   return <div className="ep-pending alt-tabuleiro" style={{ '--alt-cor': `var(--element-${ativo})` } as CSSProperties}>
@@ -84,7 +84,7 @@ export function SanctuaryRituals({ elementoDoDia }: { elementoDoDia?: ElementId 
           onComplete={() => {
             const recorded = completeRitualTimer(useAppStore.getState, context);
             if (recorded) setMessage('Encargo concluído. Seu progresso foi atualizado.');
-            else setMessage('Não foi possível confirmar a conclusão. Confira a atividade em Rituais.');
+            else setMessage('Não foi possível confirmar a conclusão. Confira a atividade em Encargos.');
             setSelected(null);
             return recorded;
           }} />}

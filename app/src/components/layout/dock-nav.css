@@ -76,7 +76,8 @@
 .dock-nav__item:active::after { opacity: .9; transform: translate(-50%, -5px) rotate(45deg) scale(1); transition-duration: var(--ds-duration-press); }
 .dock-nav__item:focus-visible { outline: 2px solid rgb(var(--el-gold) / .8); outline-offset: -2px; }
 @media (hover: hover) { .dock-nav__item:not([aria-current="page"]):hover { color: rgb(var(--el-text)); } }
-@media (min-width: 768px) { .dock-nav { padding-inline-start: calc(18rem + 8px); } }
+/* From 1024px the side rail (or the header tabs) takes over: one navigation per width. */
+@media (min-width: 1024px) { .dock-nav { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .dock-nav__marca, .dock-nav__item, .dock-nav__item > svg, .dock-nav__item::after { transition: none; }
   .dock-nav__item:active::after { opacity: 0; }

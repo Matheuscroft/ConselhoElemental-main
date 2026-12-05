@@ -69,7 +69,7 @@ export function FolhaDeConquista({ initialKind, onCreated, onClose, etapaInicial
       </fieldset>,
     },
     {
-      id: 'etapas', rotulo: 'Etapas', pergunta: 'Quais são os passos?', apoio: 'Cada etapa vira um ritual. Hábitos que se repetem ficam em Ciclos.', pronta: Boolean(nome) && passosProntos,
+      id: 'etapas', rotulo: 'Etapas', pergunta: 'Quais são os passos?', apoio: 'Cada etapa vira um encargo. Hábitos que se repetem ficam em Ciclos.', pronta: Boolean(nome) && passosProntos,
       conteudo: <>
         {obra ? <label className="cr-campo qc-capitulo"><span className="cr-subtitulo">Primeiro capítulo</span>
           <input required value={chapter} onChange={e => setBase({ ...base, chapter: e.target.value })} placeholder="Ex.: Primeiros passos" /></label> : null}

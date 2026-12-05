@@ -171,6 +171,13 @@
   .dom-cena .domain-neighbors a:last-child:hover { translate: 3px 0; }
 }
 
+/* Stone tinted by the area's element, for the area switcher and the subareas. */
+.dom-cena :is(.domain-area-navigator, .domain-subarea).material-pedra[data-element] {
+  background: radial-gradient(90% 80% at 0% 0%, color-mix(in srgb, var(--elem-acento) 18%, transparent), transparent 70%), var(--pedra-fundo);
+  border: 1px solid color-mix(in srgb, var(--elem-acento) 38%, transparent);
+  box-shadow: var(--pedra-sombra);
+}
+
 /* ---------- Subareas: sigils that arrive on a spring ---------- */
 .dom-cena .domain-subarea {
   position: relative;

@@ -8,12 +8,12 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const ler = (arquivo) => readFileSync(resolve(root, arquivo), 'utf8');
 const semComentarios = (texto) => texto.replace(/\/\*[\s\S]*?\*\//g, '');
 
-// O botao "Novo ritual" e a placa dourada da familia do .tr-iniciar: o unico dourado cheio da tela.
-test('"Novo ritual" e uma placa propria, sem ds-botao, e continua o unico primario da barra de cabecalho', () => {
+// O botao "Novo encargo" e a placa dourada da familia do .tr-iniciar: o unico dourado cheio da tela.
+test('"Novo encargo" e uma placa propria, sem ds-botao, e continua o unico primario da barra de cabecalho', () => {
   const pagina = semComentarios(ler('src/pages/Rituais.tsx'));
   const botao = pagina.match(/<button[^>]*className="rit-novo"[\s\S]*?<\/button>/)?.[0] ?? '';
   assert.ok(botao.includes('data-tipo="primario"'), 'continua primario');
-  assert.ok(botao.includes('rit-novo-placa') && botao.includes('rit-novo-gema') && botao.includes('Novo ritual'));
+  assert.ok(botao.includes('rit-novo-placa') && botao.includes('rit-novo-gema') && botao.includes('Novo encargo'));
   assert.equal(/ds-botao/.test(botao), false, 'nao reutiliza o ds-botao dos outros lugares');
   assert.equal((pagina.match(/className="rit-novo"/g) ?? []).length, 1, 'uma so placa dourada na pagina');
 });

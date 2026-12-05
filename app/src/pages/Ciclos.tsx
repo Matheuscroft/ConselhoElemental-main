@@ -3141,7 +3141,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({ onCreate }) => (
     <p className="text-white/50 text-sm mb-4">
       Esta data ainda não tem ciclos. Crie um hábito ou escolha outro dia no calendário.
     </p>
-    <button type="button" className="cyc-vazio-acao" onClick={onCreate}>Criar ciclo</button>
+    <button type="button" className="cyc-vazio-acao ds-botao" data-tipo="secundario" onClick={onCreate}>Criar ciclo</button>
     </div>
   </motion.div>
 );

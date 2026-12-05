@@ -10,7 +10,7 @@ import { trailHref, type QuestTrail } from './quest-path';
 export function ProjectChapters({ trail }: { trail: QuestTrail }) {
   if (!trail.chapters.length) return <div className="quest-chapter-empty"><p>Organize esta obra em capítulos.</p><small>Use Adicionar para criar o primeiro. Depois, inclua seus encargos na trilha.</small></div>;
   return <div className="quest-chapters">
-    <p className="quest-chapter-help">Abra um capítulo para escolher um ritual. Você pode seguir na ordem que preferir.</p>
+    <p className="quest-chapter-help">Abra um capítulo para escolher um encargo. Você pode seguir na ordem que preferir.</p>
     {trail.chapters.map((chapter, index) => {
       const steps = trail.steps.filter(step => step.chapterId === chapter.id);
       const tasks = steps.filter(step => step.kind === 'task');

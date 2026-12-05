@@ -135,7 +135,7 @@ export function QuestHub({ onManageTask }: { onManageTask: (id: string) => void 
       setReceipt({ ...result, milestone: describeQuestMilestone(sourceTrail, updatedTrail, timerId, levelBefore, after.getLevelProgress().level) });
       setReciboAberto(true);
     }
-    else setMessage('A conclusão não foi registrada. Confira a atividade na lista de Rituais.');
+    else setMessage('A conclusão não foi registrada. Confira a atividade na lista de Encargos.');
   };
   const restoreFocus = (event: Event) => {
     event.preventDefault();
@@ -198,14 +198,14 @@ export function QuestHub({ onManageTask }: { onManageTask: (id: string) => void 
       <label className="quest-picker ds-campo"><span>Escolha sua trilha</span><select value={trail.key} onChange={event => select(event.target.value)}>{trails.map(t => <option value={t.key} key={t.key}>{t.kind === 'quest' ? 'Jornada' : 'Grande Obra'}: {t.title}{t.archived ? ' (arquivada)' : t.completed ? ' (concluída)' : ''}</option>)}</select></label>
       <div className="quest-board" data-element={trail.element} ref={board}>
         <header className="quest-banner"><span className="quest-banner-seal"><QuestRune element={trail.element} size={60} /></span><div><span className="quest-kicker">{trail.kind === 'quest' ? 'Jornada' : 'Grande Obra'}</span><h2>{trail.title}</h2>{trail.description && <p>{trail.description}</p>}</div></header>
-        <div className="quest-board-body"><p className="quest-freedom">{trail.archived ? 'Trilha arquivada. Seu percurso continua disponível para consulta.' : trail.completed ? 'Trilha concluída. Explore o percurso e seus resultados.' : 'A próxima etapa é uma sugestão. Você pode escolher qualquer ritual.'}</p>
+        <div className="quest-board-body"><p className="quest-freedom">{trail.archived ? 'Trilha arquivada. Seu percurso continua disponível para consulta.' : trail.completed ? 'Trilha concluída. Explore o percurso e seus resultados.' : 'A próxima etapa é uma sugestão. Você pode escolher qualquer encargo.'}</p>
           {trail.steps.length ? <QuestTrailMap trail={trail} selectedKey={aberta} onSelect={alternar} detail={detail} emAndamento={timer.entityType === 'TASK' ? timer.entityId ?? undefined : undefined} pausado={!timer.isRunning} recemConcluida={celebrar} /> : <VazioConquista forma="corrente" titulo="O primeiro passo é seu" texto="Adicione um encargo para acender o primeiro nó." acao={!trail.archived && !trail.completed ? <button type="button" className="ds-elo" onClick={abrirAdicionar}>Adicionar etapa</button> : undefined} />}
           {!trail.archived && !trail.completed && <AppendStep key={trail.key} trail={trail} />}
           <AchievementCompletion kind={trail.kind} id={trail.id} />
           <Link className="quest-origin" to={trail.kind === 'project' ? '/grandes-obras' : '/jornadas'}>Gerenciar {trail.kind === 'project' ? 'Grandes Obras e capítulos' : 'Jornadas'}</Link>
         </div>
       </div>
-    </> : <VazioConquista forma="corrente" titulo="Nenhuma trilha traçada ainda" texto="Uma Jornada vira uma trilha de etapas. Cada etapa é um ritual." acao={<Link className="ds-botao" data-tipo="secundario" to="/jornadas">Criar uma Jornada</Link>} />}
+    </> : <VazioConquista forma="corrente" titulo="Nenhuma trilha traçada ainda" texto="Uma Jornada vira uma trilha de etapas. Cada etapa é um encargo." acao={<Link className="ds-botao" data-tipo="secundario" to="/jornadas">Criar uma Jornada</Link>} />}
     <nav className="quest-related" aria-label="Organização das conquistas"><Link to="/jornadas"><ArcaneIcon name="jornada" />Jornadas</Link><Link to="/grandes-obras"><ArcaneIcon name="obra" />Grandes Obras</Link><Link to="/grimorio#grimoire-history"><ArcaneIcon name="grimorio" />Meu histórico</Link></nav>
     <Dialog open={ownsTimer && !!timerTask} onOpenChange={open => { if (!open) setTimerId(null); }}><DialogContent className="foco-dialog" showCloseButton={false} onCloseAutoFocus={event => { if (reciboAberto) event.preventDefault(); else restoreFocus(event); }} aria-labelledby="quest-timer-title" aria-describedby="quest-timer-description"><DialogHeader className="sr-only"><DialogTitle id="quest-timer-title">Encargo em andamento</DialogTitle><DialogDescription id="quest-timer-description">Seu tempo continua registrado ao fechar esta janela.</DialogDescription></DialogHeader>{timerTask && <ElementalTimer title={timerTask.title} element={timerTask.elementId} time={formatTime(timer.elapsedSeconds)} running={timer.isRunning} elapsedSeconds={timer.elapsedSeconds} plannedMinutes={timerTask.plannedTimeMinutes ?? undefined} onToggle={() => toggleRitualTimer(useAppStore.getState, timerTask.id)} onComplete={finish} onMinimize={() => setTimerId(null)} celebrar={false} />}</DialogContent></Dialog>
     <Dialog open={reciboAberto && !!receipt} onOpenChange={open => { if (!open) fecharRecibo(); }}>

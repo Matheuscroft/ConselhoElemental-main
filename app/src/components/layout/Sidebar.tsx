@@ -2,11 +2,11 @@ import { ArcaneIcon, RouteIcon } from '@/components/elemental/ArcaneIcon';
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Heart, Zap } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { useAppStore } from '@/stores/appStore';
 import { useWorkoutStore } from '@/stores/workoutStore';
 import { SIDEBAR_ROUTES } from '@/lib/app-routes';
 import { hpDoDia } from '@/lib/recursos/vitalidade';
+import './sidebar-lateral.css';
 
 const NAV_ITEMS = SIDEBAR_ROUTES;
 
@@ -24,87 +24,51 @@ export const Sidebar: React.FC = () => {
   const hp = hpDoDia({ habitosHoje: habitsToday, ofensiva: streak });
   const stamina = getResourceSnapshot().currentStamina;
 
+  const recursos = [
+    { id: 'hp', rotulo: 'HP', Icone: Heart, valor: hp },
+    { id: 'stamina', rotulo: 'Stamina', Icone: Zap, valor: stamina },
+  ];
+
   return (
-    <aside className="hidden md:flex fixed top-4 left-4 bottom-4 w-[260px] z-40 flex-col justify-between p-5 glass-card custom-scrollbar overflow-y-auto">
-      <div className="space-y-6">
-        
-        {/* Identidade */}
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-mystic-arcane to-mystic-purple border border-mystic-arcane/50 flex items-center justify-center shadow-glow-arcane shrink-0">
-            <ArcaneIcon name="santuario" size={28} className="text-mystic-gold" />
-          </div>
-          <div>
-            <h1 className="text-sm font-mystic font-bold text-glow-arcane uppercase tracking-wide">Domínio do Mago</h1>
-            <p className="text-[10px] text-white/50 tracking-widest uppercase">Elemental Engine</p>
-          </div>
-        </div>
-
-        {/* HUD RPG Status */}
-        <div className="p-4 rounded-2xl bg-black/50 border border-white/5 space-y-3">
-          <div className="flex justify-between items-center mb-1">
-            <span className="text-xs font-bold text-white truncate max-w-[120px]">{user?.name}</span>
-            <span className="text-[10px] font-mono text-mystic-gold bg-mystic-gold/10 px-2 py-0.5 rounded-md border border-mystic-gold/20">LVL {levelProgress.level}</span>
-          </div>
-
-          <div className="space-y-1.5">
-            <div className="flex justify-between text-[10px] font-mono font-medium">
-              <span className="flex items-center gap-1 text-rose-400"><Heart className="w-3 h-3 fill-rose-500"/> HP</span>
-              <span className="text-rose-300">{hp}/100</span>
-            </div>
-            <div className="h-1.5 w-full bg-black/60 rounded-full overflow-hidden">
-              <motion.div initial={{ width: 0 }} animate={{ width: `${hp}%` }} className="h-full bg-gradient-to-r from-red-600 to-rose-400" />
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <div className="flex justify-between text-[10px] font-mono font-medium">
-              <span className="flex items-center gap-1 text-amber-400"><Zap className="w-3 h-3 fill-amber-500"/> Stamina</span>
-              <span className="text-amber-300">{stamina}/100</span>
-            </div>
-            <div className="h-1.5 w-full bg-black/60 rounded-full overflow-hidden">
-              <motion.div initial={{ width: 0 }} animate={{ width: `${stamina}%` }} className="h-full bg-gradient-to-r from-amber-600 to-yellow-400" />
-            </div>
-          </div>
-        </div>
-
-        {/* Navegação */}
-        <nav className="space-y-1">
-          {NAV_ITEMS.map((item) => {
-            const isActive = location.pathname.startsWith(item.path);
-            return (
-              <button
-                key={item.id}
-                onClick={() => navigate(item.path)}
-                className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-medium transition-all ${
-                  isActive ? 'bg-mystic-arcane/20 text-white border border-mystic-arcane/30 shadow-glow-arcane' : 'text-white/60 hover:text-white hover:bg-white/5 border border-transparent'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <RouteIcon routeId={item.id} size={22} className={isActive ? 'text-mystic-gold' : 'text-white/60'} />
-                  <span>{item.label}</span>
-                </div>
-              </button>
-            );
-          })}
-        </nav>
-      </div>
-
-      <div className="pt-4 border-t border-white/10 mt-6 space-y-3">
-        <div className="grid grid-cols-3 gap-2 text-center">
-          <div className="p-2 rounded-xl bg-white/5">
-            <p className="text-xs font-mono font-bold text-white">{tasksToday}</p>
-            <p className="text-[9px] text-white/40 uppercase mt-0.5">Encargos</p>
-          </div>
-          <div className="p-2 rounded-xl bg-white/5">
-            <p className="text-xs font-mono font-bold text-white">{habitsToday}</p>
-            <p className="text-[9px] text-white/40 uppercase mt-0.5">Ciclos</p>
-          </div>
-          <div className="p-2 rounded-xl bg-white/5 border border-mystic-gold/20 shadow-[0_0_10px_rgba(255,215,0,0.1)]">
-            <p className="text-xs font-mono font-bold text-mystic-gold">{streak} <ArcaneIcon name="fogo" /></p>
-            <p className="text-[9px] text-mystic-gold/60 uppercase mt-0.5">Streak</p>
-          </div>
+    <aside className="app-lateral ds-pane">
+      <div className="lateral-marca">
+        <span className="lateral-selo"><ArcaneIcon name="santuario" size={28} /></span>
+        <div>
+          <p className="lateral-nome">Domínio do Mago</p>
+          <p className="lateral-lema">Elemental Engine</p>
         </div>
       </div>
+
+      <div className="lateral-hud">
+        <div className="lateral-hud-topo">
+          <span className="lateral-pessoa">{user?.name}</span>
+          <span className="lateral-nivel">LVL {levelProgress.level}</span>
+        </div>
+        {recursos.map(({ id, rotulo, Icone, valor }) => (
+          <div key={id} className="lateral-recurso" data-recurso={id}>
+            <div><span><Icone size={12} aria-hidden="true" /> {rotulo}</span><span>{valor}/100</span></div>
+            <i aria-hidden="true"><i style={{ transform: `scaleX(${Math.min(Math.max(valor, 0), 100) / 100})` }} /></i>
+          </div>
+        ))}
+      </div>
+
+      <nav aria-label="Navegação principal" className="lateral-nav">
+        {NAV_ITEMS.map((item) => {
+          const isActive = location.pathname.startsWith(item.path);
+          return (
+            <button key={item.id} type="button" onClick={() => navigate(item.path)} aria-current={isActive ? 'page' : undefined} className="lateral-item">
+              <RouteIcon routeId={item.id} size={22} />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      <dl className="lateral-contas">
+        <div><dt>Encargos</dt><dd>{tasksToday}</dd></div>
+        <div><dt>Ciclos</dt><dd>{habitsToday}</dd></div>
+        <div data-destaque=""><dt>Streak</dt><dd>{streak} <ArcaneIcon name="fogo" /></dd></div>
+      </dl>
     </aside>
   );
 };

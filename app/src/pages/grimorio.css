@@ -385,6 +385,7 @@
 @media (prefers-reduced-motion: reduce) {
   .gr-luz, .gr-cena .grimoire-portrait > img, .gr-cena .grimoire-portrait-ring, .grimoire-element-art img { translate: none; }
   .gr-anel-cometa, .gr-fio { display: none; }
+  .gr-cena .grimoire-portrait-ring::before { animation: none; }
 }
 
 /* The section selector: the same glass pill as Treinos, with the lit mark that slides to the section being read. Sticky under the top bar. */

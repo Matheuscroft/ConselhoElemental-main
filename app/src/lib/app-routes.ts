@@ -1,7 +1,7 @@
 import {
   Sparkles, CheckSquare, Flame, Dumbbell, Swords, Mountain, Calendar, Library,
   BookOpen, Dice6, Bot, Shield, Moon, Leaf, Plus, Map as MapIcon, BarChart3, History, Activity,
-  CalendarDays, CalendarRange, CalendarClock, FlaskConical, type LucideIcon,
+  CalendarDays, CalendarRange, CalendarClock, FlaskConical, GlassWater, type LucideIcon,
 } from 'lucide-react';
 
 export type RouteGroup = 'Núcleo' | 'Tempo e ciclos' | 'Treino' | 'Domínios';
@@ -34,6 +34,7 @@ export const APP_ROUTES: AppRoute[] = [
   { id: 'mapa', label: 'Mapa de páginas', path: '/mapa', group: 'Núcleo', icon: MapIcon, description: 'Todas as páginas do app', sidebar: true, mobile: 'more' },
 
   { id: 'ciclos', label: 'Ciclos', path: '/ciclos', group: 'Tempo e ciclos', icon: Flame, description: 'Hábitos que se repetem', sidebar: true, mobile: 'more' },
+  { id: 'hidratacao', label: 'Hidratação', path: '/hidratacao', group: 'Tempo e ciclos', icon: GlassWater, description: 'Água do dia e sua meta', mobile: 'more' },
   { id: 'jornadas', label: 'Jornadas', path: '/jornadas', group: 'Tempo e ciclos', icon: Swords, description: 'Metas em etapas, médio prazo', sidebar: true, mobile: 'more' },
   { id: 'grandes-obras', label: 'Grandes Obras', path: '/grandes-obras', group: 'Tempo e ciclos', icon: Mountain, description: 'Projetos longos, em capítulos', sidebar: true, mobile: 'more' },
   { id: 'temporal', label: 'Temporal · Semana', path: '/temporal/semana', group: 'Tempo e ciclos', icon: Calendar, description: 'Sua semana, dia a dia', sidebar: true, mobile: 'more' },

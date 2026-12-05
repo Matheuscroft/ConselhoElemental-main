@@ -31,7 +31,7 @@ export function BuscaRituais({ busca, aoBuscar, filtro, aoFiltrar }: BuscaRituai
         <ArcaneIcon name="buscar" size={18} />
         <Input
           aria-label="Buscar encargo"
-          placeholder="Buscar ritual..."
+          placeholder="Buscar encargo..."
           value={busca}
           onChange={(evento) => aoBuscar(evento.target.value)}
         />

@@ -47,7 +47,7 @@ test('"Novo ciclo" é a placa da família e o único dourado cheio do topo', () 
   assert.match(pagina, /className="cyc-novo"/);
   assert.ok(!/className="cycle-primary"[^>]*>[^<]*<Plus[^>]*\/>Novo ciclo/.test(pagina));
   assert.ok(!css.includes('.cyc-conta') || !/\.cyc-(conta|fita|cordao)[^{]*\{[^}]*background:\s*rgb\(var\(--el-gold\)\)\s*;/.test(css), 'conta e cordão não têm fundo dourado cheio');
-  assert.ok(/\.cyc-vazio-acao[^{]*\{[^}]*background: none/.test(css), 'o botão do estado vazio é discreto');
+  assert.match(pagina, /className="cyc-vazio-acao ds-botao" data-tipo="secundario"/, 'o botão do estado vazio é o secundário do sistema');
 });
 
 test('a conta respeita o sistema: sem backdrop-filter, font-size literal, duração literal nem loop', () => {

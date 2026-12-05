@@ -154,6 +154,11 @@
   --m1: rgb(92 108 190 / .7); --m2: rgb(168 156 220 / .5); --m3: rgb(40 52 112 / .9); --m4: rgb(196 204 228 / .35);
   --capa-base: rgb(11 16 38); --capa-claro: rgb(214 220 240);
 }
+.capa-difusa[data-capa="hidratacao"] {
+  --m1: color-mix(in srgb, var(--element-agua) 55%, transparent); --m2: rgb(46 96 176 / .7);
+  --m3: rgb(20 52 110 / .9); --m4: color-mix(in srgb, var(--element-agua) 32%, transparent);
+  --capa-base: rgb(9 22 44); --capa-claro: rgb(206 232 246);
+}
 .capa-manchas { position: absolute; inset: 0; z-index: -1; overflow: clip; pointer-events: none; }
 .capa-mancha {
   position: absolute;

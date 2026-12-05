@@ -92,7 +92,7 @@ export const FitnessPageShell: React.FC<FitnessPageShellProps> = ({
         className={cn(
           'relative mx-auto',
           comCena && 'tr-cena',
-          fullscreen ? 'max-w-xl' : focused ? 'mx-auto max-w-xl md:ml-72 md:mr-0 md:max-w-none' : 'max-w-md md:ml-72 md:mr-0 md:max-w-none',
+          fullscreen ? 'max-w-xl' : focused ? 'mx-auto max-w-xl lg:ml-72 lg:mr-0 lg:max-w-none' : 'max-w-md lg:ml-72 lg:mr-0 lg:max-w-none',
           !flushTop && (comHud ? 'pt-4' : 'pt-[calc(1.5rem+env(safe-area-inset-top))]'),
           bottomPadding,
           className

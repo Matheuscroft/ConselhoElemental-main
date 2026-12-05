@@ -32,7 +32,7 @@ export function EstadoVazioRitual({ tipo, filtrado = false, elemento = null, aoL
   const texto = filtrado
     ? 'Tente outro nome ou remova o filtro de elemento.'
     : mesaLimpa
-      ? (aoCriar ? 'Escolha uma carta ou crie o seu ritual.' : 'Tudo em paz por aqui.')
+      ? (aoCriar ? 'Escolha uma carta ou crie o seu encargo.' : 'Tudo em paz por aqui.')
       : 'Cada encargo que você concluir fica selado aqui, com a luz do seu elemento.';
   return <div className="rit-vazio" role="group" aria-labelledby={id} data-tipo={tipo} data-filtrado={filtrado ? '' : undefined}>
     {filtrado && <span className="rit-vazio-apagado" aria-hidden="true">

@@ -624,7 +624,7 @@ export const Rituais: React.FC = () => {
           >
             <span className="rit-novo-placa">
               <span className="rit-novo-gema" aria-hidden="true"><ArcaneIcon name="criar" size={14} /></span>
-              Novo ritual
+              Novo encargo
             </span>
           </button>
         } />
@@ -804,10 +804,10 @@ export const Rituais: React.FC = () => {
         <DialogContent className="foco-dialog" showCloseButton={false}>
           <DialogHeader className="sr-only">
             <DialogTitle>
-              Ritual em Andamento
+              Encargo em Andamento
             </DialogTitle>
             <DialogDescription className="sr-only">
-              Acompanhe o tempo do seu ritual
+              Acompanhe o tempo do seu encargo
             </DialogDescription>
           </DialogHeader>
           
@@ -874,7 +874,7 @@ export const Rituais: React.FC = () => {
           <div className="space-y-4 py-4">
             {isAggregatorLocked && (
               <div className="ds-nota" role="note">
-                Este ritual é agregador (tem filhos). Áreas, tempo e pontuação base são herdados/somados dos subitens e não podem ser alterados aqui.
+                Este encargo é agregador (tem filhos). Áreas, tempo e pontuação base são herdados/somados dos subitens e não podem ser alterados aqui.
               </div>
             )}
 
@@ -882,7 +882,7 @@ export const Rituais: React.FC = () => {
             <label className="ds-campo">
               <span>Nome</span>
               <Input
-                placeholder="Nome do ritual..."
+                placeholder="Nome do encargo..."
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
                 onKeyDown={(e) => {

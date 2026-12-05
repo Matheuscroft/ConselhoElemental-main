@@ -41,7 +41,7 @@ test('a aberta mostra janela em arco, descricao, acoes e o selo de concluir na b
   assert.ok(html.includes('Todas, inclusive a da varanda.'));
   assert.ok(html.includes('Iniciar'));
   assert.equal((html.match(/rc-selo-concluir/g) ?? []).length, 1, 'o selo existe uma vez so: na fita ou na barra');
-  assert.equal(html.includes('data-tipo="primario"'), false, 'o unico dourado da tela e "Novo ritual"');
+  assert.equal(html.includes('data-tipo="primario"'), false, 'o unico dourado da tela e "Novo encargo"');
   assert.equal((html.match(/class="rc-quadrante"/g) ?? []).length, 4, 'quatro quadrantes');
 });
 
@@ -71,7 +71,7 @@ test('o alternador marca um so ativo e mostra as duas contagens', () => {
 });
 
 test('a tela tem um unico primario, e nem a carta nem o alternador pedem vidro, tamanho ou duracao a mao', () => {
-  assert.equal((semComentarios(ler('src/pages/Rituais.tsx')).match(/data-tipo="primario"/g) ?? []).length, 2, 'Novo ritual e o Salvar da folha de edicao');
+  assert.equal((semComentarios(ler('src/pages/Rituais.tsx')).match(/data-tipo="primario"/g) ?? []).length, 2, 'Novo encargo e o Salvar da folha de edicao');
   for (const fonte of ['src/components/rituals/CartaDeRitual.tsx', 'src/components/rituals/AlternadorRituais.tsx']) assert.equal(/data-tipo="primario"/.test(ler(fonte)), false, fonte);
   const css = semComentarios(ler('src/components/rituals/carta-de-ritual.css'));
   assert.equal(/backdrop-filter/.test(css), false, 'a carta nao usa vidro');

@@ -447,15 +447,13 @@
   .elemental-topbar[data-lugar="interna"] :is(button, a):focus-visible { outline-offset: -2px; }
 }
 
-/* -- from 768px: tabs, the Explorar label, the rail offset -- */
+/* -- from 768px: the Explorar label and wider padding -- */
 @media (min-width: 768px) {
   .elemental-topbar-inner { padding-inline: 32px; gap: 8px; }
   .hud-recursos { padding-inline: 32px; }
-  .elemental-topbar[data-lugar="interna"] { margin-inline-start: 18rem; }
   .elemental-topbar-brand > span { display: block; }
   .elemental-topbar[data-lugar="santuario"] .elemental-topbar-brand > span { display: none; }
   .elemental-topbar-location { flex: 0 1 auto; padding-inline-start: 16px; border-inline-start: 1px solid var(--hdr-fio); font-size: var(--ds-text-body); }
-  .elemental-topbar-abas { display: flex; align-items: center; gap: 4px; margin-inline-start: 12px; }
   .elemental-topbar-abas a {
     display: inline-flex;
     align-items: center;
@@ -471,9 +469,13 @@
   .elemental-topbar-actions > button > span:not(.elemental-account-seal) { display: inline; }
   .elemental-topbar[data-lugar="santuario"] { padding-inline: 32px; gap: 8px; }
   .elemental-topbar[data-lugar="santuario"] .elemental-topbar-location { position: static; inline-size: auto; block-size: auto; clip-path: none; flex: 0 1 auto; }
-  .elemental-topbar[data-lugar="santuario"] .elemental-topbar-abas { margin-inline-start: 12px; }
   .elemental-topbar[data-lugar="santuario"] .hud-bandeja { inset-inline: auto 32px; }
   .hud-bandeja { inset-inline: auto 32px; inline-size: min(560px, calc(100% - 64px)); }
+}
+
+/* Place tabs from 1024px, where the bottom bar leaves; below that the bar is the one navigation. */
+@media (min-width: 1024px) {
+  .elemental-topbar-abas { display: flex; align-items: center; gap: 4px; margin-inline-start: 12px; }
 }
 
 /* One row of 64px from 1180px. */

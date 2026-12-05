@@ -79,7 +79,7 @@ export const Jornadas: React.FC = () => {
           unidade={{ um: 'jornada', varios: 'jornadas', ativa: 'ativa', ativas: 'ativas', construcao: 'trilha em construção' }}
           convite="O arco espera o primeiro passo. Comece uma Jornada." />
 
-        <p className="ds-nota">Abra a trilha para escolher um ritual. Use Detalhes para consultar a descrição e a recompensa. {completedQuests.length} de {quests.length} jornadas completadas.</p>
+        <p className="ds-nota">Abra a trilha para escolher um encargo. Use Detalhes para consultar a descrição e a recompensa. {completedQuests.length} de {quests.length} jornadas completadas.</p>
 
         <div className="ds-secao">
           <h2>Ativas</h2>

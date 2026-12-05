@@ -15,7 +15,7 @@ export function DomainAreaNavigator({ areas, current, returnSearch, onSelect }: 
   const index = siblings.findIndex(area => area.id === current.id);
   const previous = siblings[index - 1];
   const next = siblings[index + 1];
-  return <nav className="domain-area-navigator" aria-label="Navegar entre áreas">
+  return <nav className="domain-area-navigator material-pedra" data-element={current.elementId} aria-label="Navegar entre áreas">
     <label htmlFor="domain-area-switch">Ir para outra área</label>
     <select id="domain-area-switch" value={current.id} onChange={event => onSelect(event.target.value)}>{DOMAIN_ELEMENTS.map(element => <optgroup label={ELEMENTS[element].name} key={element}>{areas.filter(area => area.elementId === element).map(area => <option key={area.id} value={area.id}>{area.name}</option>)}</optgroup>)}</select>
     <div className="domain-neighbors">

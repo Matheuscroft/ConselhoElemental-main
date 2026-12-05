@@ -64,7 +64,7 @@
 .eq-prato[data-lider='true'] .eq-medalhao-disco { fill: var(--cor); }
 .eq-prato[data-lider='true'] .eq-medalhao-glifo { color: rgb(var(--el-canvas)); opacity: 1; }
 .eq-prato[data-lider='true'] .eq-medalhao-aro { stroke: #f0dca8; }
-.eq-prato[data-vazio='true'] .eq-medalhao, .eq-prato[data-vazio='true'] .eq-bacia, .eq-prato[data-vazio='true'] .eq-pct { opacity: .4; }
+.eq-prato[data-vazio='true'] .eq-medalhao, .eq-prato[data-vazio='true'] .eq-bacia { opacity: .4; }
 .eq-prato[data-vazio='true'] .eq-medalhao-glifo { color: rgb(var(--el-muted)); }
 .eq-pct { font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); font-variant-numeric: tabular-nums; fill: rgb(var(--el-muted)); }
 .eq-prato[data-lider='true'] .eq-pct { fill: rgb(var(--el-text)); }

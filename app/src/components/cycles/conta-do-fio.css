@@ -166,9 +166,6 @@
 .cycles-workspace .cyc-novo:focus-visible { outline: 2px solid rgb(var(--el-gold) / .8); outline-offset: 3px; }
 @media (max-width: 600px) { .cycles-workspace .cycles-header .cyc-novo { inline-size: 100%; } }
 
-/* O botão do estado vazio é discreto: o dourado cheio da tela já é a placa do topo. */
-.cycle-empty .cyc-vazio-acao { min-block-size: 44px; padding: 10px 18px; border: 1px solid rgb(var(--el-gold) / .4); border-radius: 12px; background: none; color: rgb(var(--el-gold)); font-size: var(--ds-text-small); font-weight: 600; }
-
 @media (prefers-reduced-motion: reduce) {
   .cyc-aberta { animation: none; }
   .cyc-fita-seta, .cyc-novo-placa, .cycles-workspace .cycle-routine-card.cyc-conta { transition: none; }
@@ -178,3 +175,5 @@
 .cyc-periodo-cab { display: flex; align-items: baseline; gap: 12px; margin-block: 8px 10px; padding-inline: 2px; }
 .cyc-periodo-cab > h4 { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; letter-spacing: .06em; line-height: 1.2; color: rgb(var(--el-text)); }
 .cyc-periodo[data-periodo="nenhum"] .cyc-periodo-cab > h4 { color: rgb(var(--el-muted)); }
+
+.cycle-empty .cyc-vazio-acao { margin-block-start: 12px; }

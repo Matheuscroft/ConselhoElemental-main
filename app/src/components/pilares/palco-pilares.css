@@ -293,7 +293,8 @@
 @media (prefers-reduced-motion: reduce) {
   .palco-pilula, .palco-pilula::before, .palco-eco::before, .palco-eco, .palco-camada, .palco-explorar, .palco-explorar > svg { transition: none; }
   .palco-leitura, .palco-altar-luz, .palco-cena, .palco-camadas, .palco-pilula, .palco-explorar::after,
-  .palco-aura, .palco-chao, .palco-pontos[data-vazio='true']::before { animation: none; }
+  .palco-aura, .palco-chao, .palco-pontos[data-vazio='true']::before,
+  .palco-camada[data-ativo='true'] .palco-aura, .palco-camada[data-ativo='true'] .palco-chao { animation: none; }
   .palco-brasas { display: none; }
   .palco-explorar::after { display: none; }
 }

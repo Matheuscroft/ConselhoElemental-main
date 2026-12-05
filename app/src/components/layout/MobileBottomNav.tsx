@@ -9,7 +9,7 @@ const subtitulo = (path: string) => APP_ROUTES.find((rota) => rota.path === path
 
 const ITEMS = [
   { label: 'Santuário', path: '/santuario', active: (path: string) => path === '/santuario' },
-  { label: 'Pilares', path: '/pilares', active: (path: string) => path.startsWith('/pilares') || path.startsWith('/jornadas') || path.startsWith('/grandes-obras') },
+  { label: 'Pilares', path: '/pilares', active: (path: string) => path.startsWith('/pilares') || path.startsWith('/hidratacao') || path.startsWith('/jornadas') || path.startsWith('/grandes-obras') },
   { label: 'Ciclos', path: '/ciclos', active: (path: string) => path.startsWith('/ciclos') },
 ] as const;
 
@@ -17,7 +17,7 @@ export const MobileBottomNav: React.FC = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [moreOpen, setMoreOpen] = useState(false);
-  const moreActive = ['/grimorio', '/rituais', '/invocar', '/forja', '/treinos', '/fitness', '/dominios', '/astrolabio'].some((path) => pathname.startsWith(path));
+  const moreActive = ['/grimorio', '/rituais', '/invocar', '/forja', '/treinos', '/fitness', '/dominios/yoga', '/dominios/calistenia', '/astrolabio', '/lua', '/estacoes', '/temporal', '/mapa', '/laboratorio', '/cassino-arcano'].some((path) => pathname.startsWith(path));
 
   const indice = Math.max(0, ITEMS.findIndex(({ active }) => active(pathname)));
   const atual = ITEMS.some(({ active }) => active(pathname)) ? indice : moreActive ? ITEMS.length : -1;

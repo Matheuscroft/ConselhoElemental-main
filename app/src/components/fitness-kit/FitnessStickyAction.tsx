@@ -21,7 +21,7 @@ export const FitnessStickyAction: React.FC<FitnessStickyActionProps> = ({ childr
     return () => observer.disconnect();
   }, [onHeightChange]);
   return (
-  <div ref={actionRef} className={`pointer-events-none fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 border-t border-white/10 bg-fitness-canvas/95 px-6 pb-3 pt-3 md:pb-[calc(1rem+env(safe-area-inset-bottom))] md:left-72`}>
+  <div ref={actionRef} className={`pointer-events-none fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 border-t border-white/10 bg-fitness-canvas/95 px-6 pb-3 pt-3 lg:bottom-0 lg:left-72 lg:pb-[calc(1rem+env(safe-area-inset-bottom))]`}>
     <div className={layout === 'button' ? 'pointer-events-auto mx-auto flex max-w-md justify-center px-4' : 'pointer-events-auto mx-auto flex max-w-md gap-4'}>
       {children}
     </div>

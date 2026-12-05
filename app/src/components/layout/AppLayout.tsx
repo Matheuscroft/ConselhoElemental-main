@@ -31,7 +31,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
       <Sidebar />
       <TopBar title={title} showBackButton={showBackButton} rightAction={rightAction} />
 
-      <main id="main-content" className="relative z-10 px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:ml-72 md:px-8 md:pt-6">
+      <main id="main-content" className="relative z-10 px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:pt-6 lg:ml-72 lg:pb-8">
         <div className="mx-auto w-full max-w-5xl space-y-6">
           
           <AnimatePresence mode="wait">

@@ -72,7 +72,7 @@
 .alt-nicho[aria-pressed="true"] .ds-medalhao::before { border-color: var(--alt-cor); }
 .alt-nicho:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 .alt-nicho-nome { margin-top: 4px; font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); letter-spacing: .08em; text-transform: uppercase; color: var(--alt-cor); }
-.alt-nicho-conta { font-size: var(--ds-text-micro); line-height: 1.25; font-variant-numeric: tabular-nums; }
+.alt-nicho-conta { color: rgb(var(--el-text)); font-size: var(--ds-text-micro); line-height: 1.25; font-variant-numeric: tabular-nums; }
 
 /* O painel do nicho aceso: os rituais como fitas, o ciclo logo abaixo. A cor do elemento lava o fundo. */
 .alt-painel {

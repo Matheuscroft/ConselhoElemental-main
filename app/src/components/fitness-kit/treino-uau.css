@@ -98,8 +98,8 @@
 .treino-barra-botoes { display: flex; gap: 10px; }
 .treino-barra-botoes > .treino-acao { flex: 1 1 0; min-width: 0; }
 .treino-barra-botoes > .treino-acao--pular { flex: 0 0 auto; }
-@media (min-width: 768px) {
-  .treino-barra { left: calc(18rem + 12px); }
+@media (min-width: 1024px) {
+  .treino-barra { left: calc(18rem + 12px); bottom: calc(env(safe-area-inset-bottom) + 16px); }
 }
 
 /* ---------- Hero of the preview ---------- */
