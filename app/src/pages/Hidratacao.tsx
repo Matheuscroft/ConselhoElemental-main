@@ -1,7 +1,7 @@
-import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Archive, ArchiveRestore, Coffee, CupSoda, GlassWater, Milk, Plus, Undo2 } from 'lucide-react';
-import { AppLayout } from '@/components/layout';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Brim } from '@/components/hidratacao/Brim';
 import { useAppStore } from '@/stores/appStore';
 import { dailyQuantity } from '@/lib/cycles/daily-tracking';
@@ -55,34 +55,35 @@ export function Hidratacao() {
 
   const adicionar = (recipiente: Recipiente, volume: number) => {
     const inteiro = volume === recipiente.volumeMl;
-    agir('beber', () => { if (inteiro) drinkWater(recipiente.id); else drinkWaterAmount(volume); },
-      `${inteiro ? recipiente.nome : 'Valor livre'} registrado: ${ml(volume)}.`);
+    try {
+      if (inteiro) drinkWater(recipiente.id); else drinkWaterAmount(volume);
+      setRetorno({ onde: 'beber', aviso: `${inteiro ? recipiente.nome : 'Valor livre'} registrado: ${ml(volume)}.`, erro: '' });
+      return true;
+    } catch (error) { setRetorno({ onde: 'beber', aviso: '', erro: erroDe(error) }); return false; }
   };
-  const ajustes = useRef<HTMLDivElement>(null);
+  const [ajustes, setAjustes] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
+  // Back to where the person came from (Ciclos, Nutrição…); a direct visit goes to Nutrição.
+  const fechar = () => { if (location.key !== 'default') navigate(-1); else navigate(areaHref('terra', AREA_NUTRICAO)); };
+  const ultimo = items[items.length - 1];
 
-  return <AppLayout title="Hidratação">
-    <div className="elemental-system hidratacao">
-      <section className="hidra-logger" data-element="agua" aria-label="Registrar água">
-        <Brim recipientes={visiveis} total={total} alvo={alvo} inicialId={items[items.length - 1]?.vesselId}
-          voltarPara={areaHref('terra', AREA_NUTRICAO)} onAdicionar={adicionar}
-          onAjustes={() => ajustes.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
-        <div className="hidra-dia" aria-label="Total de hoje">
-          <p className="hidra-total">Hoje <strong>{ml(total)}</strong> <span>de {ml(alvo)}</span>
-            {alcance && alcance.excedenteMl > 0 && <span className="hidra-excedente">+{ml(alcance.excedenteMl)} acima da meta</span>}</p>
-          <span className="hidra-barra" aria-hidden="true"><i style={{ transform: `scaleX(${alvo ? Math.min(1, total / alvo) : 0})` }} /></span>
-          <p className="hidra-estado" aria-live="polite">{alcance
-            ? `Meta alcançada às ${hora(alcance.registro.recordedAt)}.${concluido ? ' O ciclo de hoje está concluído.' : ''}`
-            : `Faltam ${ml(alvo - total)} para a meta de hoje.`}</p>
-          <Link className="ds-elo" to="/ciclos">Ver em Ciclos</Link>
-        </div>
-        {retornoEm('beber')}
-      </section>
+  return <main id="main-content" className="elemental-system hidratacao brim-tela" data-element="agua">
+    <Brim recipientes={visiveis} total={total} alvo={alvo} inicialId={ultimo?.vesselId}
+      alcancada={alcance ? `Meta alcançada às ${hora(alcance.registro.recordedAt)}.${concluido ? ' O ciclo de hoje está concluído.' : ''}${alcance.excedenteMl > 0 ? ` +${ml(alcance.excedenteMl)} acima.` : ''}` : ''}
+      onFechar={fechar} onAjustes={() => setAjustes(true)} onAdicionar={adicionar}
+      onDesfazer={() => { if (ultimo) agir('beber', () => undoWater(ultimo.id), 'Registro desfeito.'); }} />
+    {excesso && <p className="hidra-alerta" role="alert">Mais de 1 litro na última hora. Os rins eliminam por volta disso por hora: vá com calma e espalhe ao longo do dia.</p>}
+    <p className="sr-only" role="status">{retorno.onde === 'beber' ? retorno.aviso : ''}</p>
+    {retorno.onde === 'beber' && retorno.erro && <p className="hidra-alerta" role="alert">{retorno.erro}</p>}
 
-      {excesso && <p className="hidra-alerta" role="alert">Mais de 1 litro na última hora. Os rins eliminam por volta disso por hora: vá com calma e espalhe ao longo do dia.</p>}
-
-      <section className="hidra-bloco material-pedra" aria-labelledby={`${id}-hoje`}>
-        <div className="ds-secao"><h2 id={`${id}-hoje`}>Hoje</h2><small>{items.length === 1 ? '1 registro' : `${items.length} registros`}</small></div>
-        {items.length === 0 ? <p className="hidra-vazio">Nenhum registro hoje. Comece pelo recipiente que estiver à mão.</p>
+    <Dialog open={ajustes} onOpenChange={setAjustes}>
+      <DialogContent className="hidra-folha elemental-system hidratacao" onOpenAutoFocus={event => event.preventDefault()}>
+        <DialogTitle className="hidra-folha-titulo">Sua água</DialogTitle>
+        <DialogDescription className="sr-only">Registros de hoje, recipientes e meta diária.</DialogDescription>
+        <section className="hidra-bloco material-pedra" aria-labelledby={`${id}-hoje`}>
+          <div className="ds-secao"><h2 id={`${id}-hoje`}>Hoje</h2><small>{items.length === 1 ? '1 registro' : `${items.length} registros`}</small></div>
+          {items.length === 0 ? <p className="hidra-vazio">Nenhum registro hoje. Comece pelo recipiente que estiver à mão.</p>
           : <ol className="hidra-registros">{[...items].reverse().map(entry => <li key={entry.id} className="ds-linha">
             <GlassWater aria-hidden="true" />
             <span><strong>{nomeDe(entry.vesselId)}</strong> <small>{hora(entry.recordedAt)}</small>
@@ -91,17 +92,16 @@ export function Hidratacao() {
               <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Desfazer ${nomeDe(entry.vesselId)} das ${hora(entry.recordedAt)}`}
                 onClick={() => agir('beber', () => undoWater(entry.id), 'Registro desfeito.')}><Undo2 size={16} aria-hidden="true" />Desfazer</button></span>
           </li>)}</ol>}
-      </section>
-
-      <div ref={ajustes} className="hidra-ajustes">
-      <RecipientesSecao recipientes={settings.recipientes} retorno={retornoEm('recipientes')}
+          <Link className="ds-elo" to="/ciclos">Ver em Ciclos</Link>
+        </section>
+        <RecipientesSecao recipientes={settings.recipientes} retorno={retornoEm('recipientes')}
         onAdd={(nome, volume, tipo) => agir('recipientes', () => { addHydrationVessel(nome, volume, tipo); }, `${nome.trim()} adicionado aos recipientes.`)}
         onArquivar={(recipiente, arquivado) => agir('recipientes', () => setHydrationVesselArchived(recipiente.id, arquivado), arquivado ? `${recipiente.nome} escondido.` : `${recipiente.nome} de volta.`)} />
 
       <MetaSecao perfil={settings.perfil} retorno={retornoEm('meta')} onSalvar={perfil => agir('meta', () => saveHydrationProfile(perfil), 'Meta atualizada.')} />
-      </div>
-    </div>
-  </AppLayout>;
+      </DialogContent>
+    </Dialog>
+  </main>;
 }
 
 function RecipientesSecao({ recipientes, retorno, onAdd, onArquivar }: {

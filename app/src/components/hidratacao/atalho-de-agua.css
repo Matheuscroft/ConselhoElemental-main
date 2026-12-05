@@ -1,0 +1,23 @@
+/* A round vessel set into a notch shared by the two sky cards. */
+.cycle-sky-links { position: relative; }
+.cycle-sky-links:has(> .agua-atalho) { gap: 10px; }
+.cycle-sky-links:has(> .agua-atalho) > .ceu-botao { -webkit-mask: radial-gradient(circle 36px at var(--furo) 50%, transparent 98%, #000 100%); mask: radial-gradient(circle 36px at var(--furo) 50%, transparent 98%, #000 100%); }
+.cycle-sky-links:has(> .agua-atalho) > .ceu-botao:first-child { --furo: calc(100% + 5px); }
+.cycle-sky-links:has(> .agua-atalho) > .ceu-botao:last-child { --furo: -5px; }
+.cycle-sky-links:has(> .agua-atalho) > .ceu-botao:last-child .ceu-texto { text-align: end; align-items: flex-end; }
+.cycle-sky-links:has(> .agua-atalho) .ceu-chevron { display: none; }
+.cycle-sky-links:has(> .agua-atalho) > .ceu-botao:focus-visible { outline-offset: -3px; }
+
+.agua-atalho { position: absolute; z-index: 2; inset-inline-start: 50%; inset-block-start: 50%; translate: -50% -50%; box-sizing: border-box; display: grid; place-items: center;
+  inline-size: 60px; block-size: 60px; padding: 3px; border: 0; border-radius: 50%; cursor: pointer;
+  background: conic-gradient(#7fd0ff calc(var(--nivel) * 360deg), color-mix(in srgb, var(--mat-latao) 55%, transparent) 0);
+  box-shadow: 0 6px 18px rgb(0 0 0 / .5), 0 0 18px rgb(80 170 235 / .28); }
+.agua-atalho-miolo { position: relative; display: grid; place-items: center; inline-size: 100%; block-size: 100%; overflow: hidden; border-radius: 50%; color: #eaf7ff;
+  background: radial-gradient(circle at 35% 28%, rgb(60 92 140), rgb(12 22 42) 70%); }
+.agua-atalho-onda { position: absolute; inset-inline: -40%; inset-block-end: 0; block-size: calc(12% + var(--nivel) * 78%);
+  background: linear-gradient(180deg, rgb(112 196 246), rgb(28 98 172)); border-radius: 45% 55% 0 0 / 8px 6px 0 0; transition: block-size 700ms cubic-bezier(.2,.8,.2,1); }
+.agua-atalho-miolo > svg { position: relative; filter: drop-shadow(0 1px 3px rgb(0 0 0 / .55)); }
+.agua-atalho[data-cheio] { box-shadow: 0 6px 18px rgb(0 0 0 / .5), 0 0 24px rgb(120 200 255 / .65); }
+.agua-atalho:focus-visible { outline: 2px solid rgb(var(--el-gold) / .8); outline-offset: 3px; }
+.agua-atalho:active { scale: .94; }
+@media (prefers-reduced-motion: reduce) { .agua-atalho-onda { transition: none; } }

@@ -28,6 +28,7 @@ import { CycleSigil } from '@/components/cycles/CycleSigil';
 import { CabecalhoDoCordao, CorpoDaConta, FitaDaConta } from '@/components/cycles/ContaDoFio';
 import { agruparPorElemento, semanaDoCiclo } from '@/components/cycles/conta-do-fio';
 import { BotaoLua } from '@/components/cycles/ceu/BotaoLua';
+import { AtalhoDeAgua } from '@/components/hidratacao/AtalhoDeAgua';
 import { BotaoEstacao } from '@/components/cycles/ceu/BotaoEstacao';
 import { lunarSnapshot } from '@/components/temporal/celestial/lunar-presentation';
 import { fimDaEstacao, instanteDoCeu, rotuloDeData } from '@/lib/temporal/ceu-dos-ciclos';
@@ -1904,6 +1905,7 @@ export const Ciclos: React.FC = () => {
           south={ceu.south}
           onAbrir={() => navigate('/lua')}
         />
+        <AtalhoDeAgua onAbrir={() => navigate('/hidratacao')} />
         <BotaoEstacao nome={season.name} south={ceu.south} fim={ceu.fim} onAbrir={() => navigate('/estacoes')} />
       </div>
 
