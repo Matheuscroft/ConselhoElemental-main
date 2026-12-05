@@ -142,3 +142,4 @@ Módulo de água dentro de Terra › Nutrição › Hidratação, em fases. Dese
 1. [x] **Alinhar o redesign às telas novas** — 04/12/2026, `de0bdcf`, publicado a pedido de Fábio ("Publicar"): navegação por largura, Hidratação, páginas de área, textos "Encargo", botões, movimento reduzido e contraste.
 2. [ ] **Criação de personagem** — prioridade de Fábio; uma conta, um personagem (B.14). A desenhar.
 3. [ ] **Acabamento do Design System** — vidro e pedra nas telas restantes; talismãs 3D dos elementos (arte de Fábio no Blender).
+4. [x] **Interface única, a do celular** — 04/12/2026, `22e03a2`, publicado a pedido de Fábio: PC e tablet mostram a mesma coluna; saem a barra lateral e a capa da Hidratação (substitui a navegação por largura do item 1).
