@@ -13,6 +13,7 @@
  */
 import './index.css'
 import './styles/elemental-fundacao.css'
+import './styles/coluna-mobile.css'
 import './styles/elemental-blocos.css'
 import { mountApp } from './bootstrap-app'
 

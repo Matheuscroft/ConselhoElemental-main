@@ -1,0 +1,30 @@
+/* Uma interface só, a do celular: no PC e no tablet ela fica numa coluna centralizada.
+   O resto do trabalho é de scripts/postcss-so-mobile.mjs. */
+:root {
+  --app-largura: 480px;
+  --app-vw: min(1vw, calc(var(--app-largura) / 100));
+}
+/* Tablet (touch): the same screens, a little wider. so-mobile: manter */
+@media (min-width: 600px) and (max-width: 1366px) and (pointer: coarse) {
+  :root { --app-largura: 600px; }
+}
+
+#root {
+  max-inline-size: var(--app-largura);
+  margin-inline: auto;
+}
+
+/* so-mobile: manter */
+@media (min-width: 481px) {
+  #root { box-shadow: 0 0 0 1px rgb(var(--el-gold) / .18), 0 0 80px rgb(0 0 0 / .45); min-block-size: 100dvh; }
+
+  /* Tailwind composes fixed boxes from separate utilities, which the build step cannot see together. */
+  .fixed.inset-x-0 { inset-inline: max(0px, calc((100% - var(--app-largura)) / 2)); }
+  .fixed.left-4.right-4 { inset-inline: calc(1rem + max(0px, calc((100% - var(--app-largura)) / 2))); }
+  .fixed.right-5 { right: calc(1.25rem + max(0px, calc((100% - var(--app-largura)) / 2))); }
+
+  /* Dialogs and sheets never grow past the column. */
+  :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"]) {
+    max-inline-size: var(--app-largura) !important;
+  }
+}

@@ -126,12 +126,9 @@ export interface LuaTelaProps {
   readonly south: boolean;
 }
 
-/** Disc placement from the right edge and top, in CSS px: phone, then 768px up. */
+/** Disc placement from the right edge and top, in CSS px: the one phone layout. */
 function astro(width: number) {
-  const largo = typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches;
-  return largo
-    ? { x: width - 52, y: 36, raio: 30 }
-    : { x: width - 38, y: 32, raio: 26 };
+  return { x: width - 38, y: 32, raio: 26 };
 }
 
 export function LuaTela({ phaseAngle, illuminated, waxing, south }: LuaTelaProps) {

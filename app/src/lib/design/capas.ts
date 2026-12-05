@@ -23,7 +23,6 @@ const capa = (arquivo: string, tom: string, foco = '50% 38%', quadro = false): C
 export const CAPAS = {
   santuario: capa('santuario', 'rgb(38 41 49)', '50% 38%', true),
   // Reuses the water element art (no new image).
-  hidratacao: { src: '/sanctuary/elements/agua-v1.webp', quadro: '/sanctuary/elements/agua-v1.webp', foco: '50% 50%', tom: 'rgb(14 36 62)' },
   rituais: capa('rituais', 'rgb(46 41 40)', '50% 0%'),
   ciclos: capa('ciclos', 'rgb(22 30 42)', '50% 4%'),
   pilares: capa('pilares', 'rgb(36 40 51)', '50% 38%', true),

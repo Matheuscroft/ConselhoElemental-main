@@ -5,7 +5,6 @@ import { LayoutGrid } from 'lucide-react';
 import { AllRoutesSheet } from '@/components/layout/AllRoutesSheet';
 import React, { useContext, useEffect, useState } from 'react';
 import { FitnessEmbeddedContext } from './FitnessEmbeddedContext';
-import { Sidebar } from '@/components/layout/Sidebar';
 import { TopBar } from '@/components/layout/TopBar';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 import { useAppStore } from '@/stores/appStore';
@@ -35,7 +34,7 @@ interface FitnessPageShellProps {
 /**
  * Casca de página do kit Health & Fitness.
  * Mobile: tela cheia no canvas escuro, respeitando safe areas.
- * Desktop: mantém a Sidebar global do app e centraliza uma coluna de ~448px.
+ * PC e tablet: a mesma tela, na coluna do app (styles/coluna-mobile.css).
  */
 export const FitnessPageShell: React.FC<FitnessPageShellProps> = ({
   children,
@@ -78,7 +77,6 @@ export const FitnessPageShell: React.FC<FitnessPageShellProps> = ({
 
   return (
     <div className={cn('fitness-elemental min-h-dvh font-sans text-fitness-text antialiased overflow-x-clip', focused ? 'bg-fitness-canvas' : 'bg-transparent')}>
-      {!fullscreen && <Sidebar />}
       {comHud && <TopBar title={hudTitle} />}
       <AllRoutesSheet open={routesOpen} onOpenChange={setRoutesOpen} variant="fitness" />
       <main
@@ -92,7 +90,7 @@ export const FitnessPageShell: React.FC<FitnessPageShellProps> = ({
         className={cn(
           'relative mx-auto',
           comCena && 'tr-cena',
-          fullscreen ? 'max-w-xl' : focused ? 'mx-auto max-w-xl lg:ml-72 lg:mr-0 lg:max-w-none' : 'max-w-md lg:ml-72 lg:mr-0 lg:max-w-none',
+          fullscreen || focused ? 'max-w-xl' : 'max-w-md',
           !flushTop && (comHud ? 'pt-4' : 'pt-[calc(1.5rem+env(safe-area-inset-top))]'),
           bottomPadding,
           className
