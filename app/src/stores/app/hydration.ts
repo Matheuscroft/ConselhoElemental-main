@@ -8,6 +8,7 @@ import {
   AREA_NUTRICAO, SUBAREA_HIDRATACAO, UNIDADE_AGUA, calcularMetaDiaria, metaDoDia, readHydrationSettings, validarPerfil, validarRecipiente, validarVolume,
   type HydrationSettings, type PerfilHidratacao, type Recipiente, type TipoRecipiente,
 } from '@/lib/hidratacao/meta';
+import { BEBIDAS, hidratacaoDe, type Modo } from '@/lib/hidratacao/bebidas';
 import { dailyDateKey, dailyQuantity } from '@/lib/cycles/daily-tracking';
 import type { Habit } from '@/types';
 import { isHabitCompletedOnDate } from './helpers';
@@ -34,9 +35,9 @@ export function settleHydrationDay(get: StoreGet, habitId: string, date: Date) {
 }
 
 /** One drink: the amount, the vessel if any, and the goal of that day, kept with the record for the history. */
-function drink(get: StoreGet, quantity: number, vesselId: string | undefined, date: Date): string {
+function drink(get: StoreGet, quantity: number, vesselId: string | undefined, date: Date, detail?: { drinkId?: string; drinkMode?: string; drinkVolumeMl?: number }): string {
   const habit = get().ensureHydrationHabit();
-  const entryId = get().recordHabitQuantity(habit.id, date, { quantity, ...(vesselId ? { vesselId } : {}), target: goalOf(habit, date) });
+  const entryId = get().recordHabitQuantity(habit.id, date, { quantity, ...(vesselId ? { vesselId } : {}), ...detail, target: goalOf(habit, date) });
   settleHydrationDay(get, habit.id, date);
   return entryId;
 }
@@ -101,6 +102,18 @@ export const createHydrationSlice = (_set: StoreSet, get: StoreGet) => ({
   /** A free amount (part of a bottle, a glass away from home): it counts like a vessel and names none. */
   drinkWaterAmount: (volumeMl: number, date: Date = new Date()): string => {
     return drink(get, validarVolume(volumeMl), undefined, date);
+  },
+
+  /** Any drink of the logger: what counts for the goal is its hydrating share; the drunk volume is kept beside it. */
+  drinkBeverage: ({ drinkId, volumeMl, mode, vesselId }: { drinkId: string; volumeMl: number; mode: string; vesselId?: string }, date: Date = new Date()): string => {
+    const bebida = BEBIDAS.find(item => item.id === drinkId);
+    if (!bebida || !bebida.modos.includes(mode as Modo)) throw new Error('Escolha uma bebida disponível.');
+    const volume = validarVolume(volumeMl);
+    const vessel = vesselId ? get().hydrationSettings().recipientes.find(item => item.id === vesselId) : undefined;
+    return drink(get, hidratacaoDe(bebida, volume), vessel?.volumeMl === volume ? vessel.id : undefined, date, {
+      ...(bebida.id === 'agua' ? {} : { drinkId: bebida.id, drinkVolumeMl: volume }),
+      ...(mode === bebida.modoPadrao ? {} : { drinkMode: mode }),
+    });
   },
 
   undoWater: (entryId: string) => {

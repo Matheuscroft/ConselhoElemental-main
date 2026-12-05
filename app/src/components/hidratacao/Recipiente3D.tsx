@@ -1,4 +1,5 @@
 import { forwardRef, useId, useImperativeHandle, useRef } from 'react';
+import type { Liquido } from '@/lib/hidratacao/bebidas';
 import { alturaDoNivel, raioEm, type Forma } from '@/lib/hidratacao/brim';
 
 const CHAO = 232;
@@ -17,8 +18,9 @@ const contorno = ({ perfil }: Forma, folga = 0) => {
 };
 
 /** A glass vessel in SVG. The water is painted by the caller through the handle, with no re-render per frame. */
-export const Recipiente3D = forwardRef<RecipienteHandle, { forma: Forma; fracao?: number; miniatura?: boolean }>(
-  function Recipiente3D({ forma, fracao = 0, miniatura }, ref) {
+export const Recipiente3D = forwardRef<RecipienteHandle, { forma: Forma; fracao?: number; miniatura?: boolean; liquido?: Liquido }>(
+  function Recipiente3D({ forma, fracao = 0, miniatura, liquido }, ref) {
+    const cor = (rgb: readonly number[]) => `rgb(${rgb.map(v => Math.round(v * 255)).join(' ')})`;
     const id = useId().replace(/:/g, '');
     const corpo = useRef<SVGPathElement>(null);
     const face = useRef<SVGEllipseElement>(null);
@@ -69,8 +71,8 @@ export const Recipiente3D = forwardRef<RecipienteHandle, { forma: Forma; fracao?
       <path d={contorno(forma)} fill={`url(#${id}v)`} />
       <g clipPath={`url(#${id}c)`}>
         {!miniatura && <rect ref={jato} className="brim-jato" x={MEIO - 3} y="0" width="6" height="0" rx="3" opacity="0" />}
-        <path ref={corpo} d={inicial.d} fill={`url(#${id}a)`} opacity={inicial.visivel ? 1 : 0} />
-        <ellipse ref={face} className="brim-face" cx={MEIO} cy={inicial.y} rx={inicial.raio} ry={inicial.raio * .17} opacity={inicial.visivel ? 1 : 0} />
+        <path ref={corpo} d={inicial.d} fill={`url(#${id}a)`} style={liquido && { fill: cor(liquido.fundo) }} opacity={inicial.visivel ? 1 : 0} />
+        <ellipse ref={face} className="brim-face" style={liquido && { fill: cor(liquido.claro) }} cx={MEIO} cy={inicial.y} rx={inicial.raio} ry={inicial.raio * .17} opacity={inicial.visivel ? 1 : 0} />
       </g>
       <path className="brim-parede" d={contorno(forma)} />
       <path className="brim-fundo" d={`M${MEIO - forma.perfil[0][1] + 5} ${CHAO - 3} H${MEIO + forma.perfil[0][1] - 5}`} />

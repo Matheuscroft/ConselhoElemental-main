@@ -1,7 +1,8 @@
-/** The water logger, after the Scrolltide "Brim": a raymarched glass, a ruler at the water line, shortcuts and a carousel. */
+/** The drink logger, after the Scrolltide "Brim": a raymarched glass, a ruler at the water line, shortcuts and a carousel of drinks. */
 import { useEffect, useLayoutEffect, useRef, useState, type Dispatch, type FormEvent, type KeyboardEvent, type PointerEvent, type ReactNode, type SetStateAction } from 'react';
-import { Check, ChevronsUpDown, Droplet, Hourglass, PencilLine, SlidersHorizontal, Undo2, X } from 'lucide-react';
+import { Check, ChevronsUpDown, Coffee, Droplet, Flame, PencilLine, SlidersHorizontal, Undo2, X } from 'lucide-react';
 import { useMotionPreference } from '@/components/motion/useMotionPreference';
+import { BEBIDAS, bebidaDe, formaDaBebida, hidratacaoDe, rotuloDoModo, type Liquido, type Modo } from '@/lib/hidratacao/bebidas';
 import { ajustarVolume, atalhosDe, formaDe, type Forma } from '@/lib/hidratacao/brim';
 import { LIMITES, type Recipiente } from '@/lib/hidratacao/meta';
 import { fracaoNaTela, miniaturas, superficieDe, telaDe } from './palco-agua';
@@ -9,33 +10,51 @@ import { Recipiente3D, type RecipienteHandle } from './Recipiente3D';
 import { cenaDe, criarVidro } from './vidro-gl';
 
 const numero = (valor: number) => Math.round(valor).toLocaleString('pt-BR');
-const chaveDe = (item: Recipiente) => `${item.tipo}-${item.volumeMl}`;
 const DRENAR_MS = 950;
+/* With every vessel hidden, water still has a glass. */
+const COPO_LIVRE: Recipiente = { id: '', nome: 'Copo', tipo: 'copo', volumeMl: 500, padrao: true, arquivado: false };
+
+export interface Gole { drinkId: string; volumeMl: number; mode: Modo; vesselId?: string }
 
 interface Props {
   recipientes: Recipiente[];
   total: number;
   alvo: number;
-  inicialId?: string;
+  /** The last drink of the day opens the screen again. */
+  inicial?: { drinkId?: string; vesselId?: string; mode?: string };
   alcancada: string;
   onFechar: () => void;
   onAjustes: () => void;
+  onMeta: () => void;
   /** Records the drink; false when it was refused. */
-  onAdicionar: (recipiente: Recipiente, volume: number) => boolean;
+  onAdicionar: (gole: Gole) => boolean;
   onDesfazer: () => void;
 }
 
-export function Brim({ recipientes, total, alvo, inicialId, alcancada, onFechar, onAjustes, onAdicionar, onDesfazer }: Props) {
-  const [escolhido, setEscolhido] = useState(inicialId);
-  const recipiente = recipientes.find(item => item.id === escolhido) ?? recipientes[0];
-  const capacidade = recipiente?.volumeMl ?? 0;
-  const [volume, setVolume] = useState(capacidade);
+export function Brim({ recipientes, total, alvo, inicial, alcancada, onFechar, onAjustes, onMeta, onAdicionar, onDesfazer }: Props) {
+  const [bebidaId, setBebidaId] = useState(() => bebidaDe(inicial?.drinkId).id);
+  const [vasoId, setVasoId] = useState(inicial?.vesselId);
+  const [modos, setModos] = useState<Record<string, Modo>>(() => {
+    const ultima = bebidaDe(inicial?.drinkId);
+    return ultima.modos.includes(inicial?.mode as Modo) ? { [ultima.id]: inicial!.mode as Modo } : {};
+  });
+  const bebida = bebidaDe(bebidaId);
+  const agua = bebida.id === 'agua';
+  // The mug comes first: it is what most people keep at hand.
+  const vasos = [...recipientes].sort((a, b) => Number(b.tipo === 'caneca') - Number(a.tipo === 'caneca'));
+  const vaso = vasos.find(item => item.id === vasoId) ?? vasos[0] ?? COPO_LIVRE;
+  const modo = modos[bebida.id] ?? bebida.modoPadrao;
+  const volumes = bebida.volumes ?? atalhosDe(vaso.volumeMl);
+  const capacidade = volumes[volumes.length - 1];
+  const padrao = agua ? capacidade : volumes[1];
+  const chave = agua ? `agua:${vaso.id}` : bebida.id;
+  const [volume, setVolume] = useState(padrao);
   const [digitando, setDigitando] = useState(false);
   const [bebendo, setBebendo] = useState(false);
-  const [registrado, setRegistrado] = useState<number | null>(null);
-  const [dono, setDono] = useState(recipiente?.id);
-  // A new vessel starts full; set during render so the first frame already agrees.
-  if (dono !== recipiente?.id) { setDono(recipiente?.id); setVolume(capacidade); setDigitando(false); setBebendo(false); }
+  const [registrado, setRegistrado] = useState(false);
+  const [dono, setDono] = useState(`${chave}:${capacidade}`);
+  // A new drink or vessel starts poured; set during render so the first frame already agrees.
+  if (dono !== `${chave}:${capacidade}`) { setDono(`${chave}:${capacidade}`); setVolume(padrao); setDigitando(false); setBebendo(false); }
 
   useEffect(() => {
     if (!bebendo) return undefined;
@@ -43,63 +62,72 @@ export function Brim({ recipientes, total, alvo, inicialId, alcancada, onFechar,
     return () => window.clearTimeout(fim);
   }, [bebendo]);
   useEffect(() => {
-    if (registrado === null) return undefined;
-    const fim = window.setTimeout(() => setRegistrado(null), 6000);
+    if (!registrado) return undefined;
+    const fim = window.setTimeout(() => setRegistrado(false), 6000);
     return () => window.clearTimeout(fim);
   }, [registrado, total]);
 
   const reduzido = useMotionPreference();
-  const thumbs = useThumbs(recipientes);
+  const thumbs = useThumbs();
   const hoje = useContagem(total, reduzido);
   const carrossel = useRef<HTMLDivElement>(null);
+  const prateleira = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const lista = carrossel.current;
-    const ativo = lista?.querySelector<HTMLElement>('[aria-checked="true"]');
-    if (lista && ativo) lista.scrollTo({ left: ativo.offsetLeft - (lista.clientWidth - ativo.offsetWidth) / 2, behavior: reduzido ? 'auto' : 'smooth' });
-  }, [recipiente?.id, reduzido]);
+    for (const lista of [carrossel.current, prateleira.current]) {
+      const ativo = lista?.querySelector<HTMLElement>('[aria-checked="true"]');
+      if (lista && ativo) lista.scrollTo({ left: ativo.offsetLeft - (lista.clientWidth - ativo.offsetWidth) / 2, behavior: reduzido ? 'auto' : 'smooth' });
+    }
+  }, [bebida.id, vaso.id, reduzido]);
 
-  const topo = <div className="brim-topo">
-    <button type="button" className="brim-redondo" aria-label="Registros, recipientes e meta" onClick={onAjustes}><SlidersHorizontal size={17} aria-hidden="true" /></button>
-    <h1 className="sr-only">Hidratação</h1>
-    <button type="button" className="brim-redondo" aria-label="Fechar" onClick={onFechar}><X size={18} aria-hidden="true" /></button>
-  </div>;
-  if (!recipiente) return <div className="brim">{topo}<p className="brim-vazio">Todos os recipientes estão escondidos. Mostre um deles em Registros, recipientes e meta.</p></div>;
-
-  const atalhos = atalhosDe(capacidade);
-  const livre = !atalhos.includes(volume);
+  const livre = !volumes.includes(volume);
   const falta = Math.max(0, alvo - total);
   const adicionar = () => {
-    if (!onAdicionar(recipiente, volume)) return;
-    setRegistrado(volume);
+    if (!onAdicionar({ drinkId: bebida.id, volumeMl: volume, mode: modo, vesselId: agua ? vaso.id || undefined : undefined })) return;
+    setRegistrado(true);
     setBebendo(true);
     setDigitando(false);
     navigator.vibrate?.(14);
   };
 
-  return <div className="brim">
-    {topo}
-    <p className="brim-nome" key={recipiente.id}>{recipiente.nome}</p>
+  return <div className="brim" data-modo={modo}>
+    <div className="brim-topo">
+      <button type="button" className="brim-redondo" aria-label="Registros, recipientes e meta" onClick={onAjustes}><SlidersHorizontal size={17} aria-hidden="true" /></button>
+      <h1 className="sr-only">Hidratação</h1>
+      <div className="brim-modos" role="radiogroup" aria-label="Temperatura">
+        {bebida.modos.map(item => <button key={item} type="button" role="radio" aria-checked={item === modo}
+          onClick={() => setModos(atual => ({ ...atual, [bebida.id]: item }))}>{rotuloDoModo(item, bebida)}</button>)}
+      </div>
+      <button type="button" className="brim-redondo" aria-label="Fechar" onClick={onFechar}><X size={18} aria-hidden="true" /></button>
+    </div>
+    <p className="brim-nome" key={bebida.id}>{bebida.nome}</p>
+    {agua && vasos.length > 0 && <div className="brim-vasos" ref={prateleira} role="radiogroup" aria-label="Recipiente">
+      {vasos.map(item => <button key={item.id} type="button" role="radio" aria-checked={item.id === vaso.id}
+        aria-label={`${item.nome}, ${numero(item.volumeMl)} ml`} onClick={() => setVasoId(item.id)}>{item.nome}</button>)}
+    </div>}
 
-    <Palco forma={formaDe(recipiente)} chave={recipiente.id} capacidade={capacidade} volume={volume} bebendo={bebendo} reduzido={reduzido} onVolume={setVolume}>
+    <Palco forma={formaDaBebida(bebida, vaso)} chave={chave} liquido={bebida.liquido} gelo={modo === 'frio'} vapor={modo === 'quente'}
+      capacidade={capacidade} volume={volume} bebendo={bebendo} reduzido={reduzido} onVolume={setVolume}>
       <p className="brim-fatos">
-        <span><Droplet size={13} aria-hidden="true" className="brim-gota" /><strong>{alvo ? Math.round(volume / alvo * 100) : 0}%</strong> da meta</span>
-        <span><Hourglass size={12} aria-hidden="true" />{falta ? <>faltam <strong>{numero(falta)}</strong> ml</> : <strong>meta alcançada</strong>}</span>
+        <span><Droplet size={13} aria-hidden="true" className="brim-gota" /><strong>{Math.round(bebida.fator * 100)}%</strong> hidratação</span>
+        {bebida.cafeinaPor100 ? <span><Coffee size={12} aria-hidden="true" /><strong>{numero(volume * bebida.cafeinaPor100 / 100)}</strong> mg cafeína</span>
+          : bebida.kcalPor100 ? <span><Flame size={12} aria-hidden="true" /><strong>{numero(volume * bebida.kcalPor100 / 100)}</strong> kcal</span>
+            : <span>sem cafeína</span>}
+        {bebida.fator < 1 && <span>conta <strong>{numero(hidratacaoDe(bebida, volume))}</strong> ml</span>}
       </p>
     </Palco>
 
     <div className="brim-atalhos" role="group" aria-label="Volume">
       {digitando && <Digitar capacidade={capacidade} onUsar={valor => { setVolume(valor); setDigitando(false); }} />}
-      {atalhos.map(valor => <button key={valor} type="button" aria-pressed={volume === valor} onClick={() => { setVolume(valor); setDigitando(false); }}>{numero(valor)} ml</button>)}
+      {volumes.map(valor => <button key={valor} type="button" aria-pressed={volume === valor} onClick={() => { setVolume(valor); setDigitando(false); }}>{numero(valor)} ml</button>)}
       <button type="button" aria-pressed={livre} aria-expanded={digitando} onClick={() => setDigitando(aberto => !aberto)}>
         {livre ? <>{numero(volume)} ml <PencilLine size={12} aria-hidden="true" /></> : 'Outro'}
       </button>
     </div>
 
-    <p className="brim-legenda" id="brim-escolha">Escolha o recipiente</p>
+    <p className="brim-legenda" id="brim-escolha">O que você bebeu?</p>
     <div className="brim-carrossel" ref={carrossel} role="radiogroup" aria-labelledby="brim-escolha">
-      {recipientes.map(item => <button key={item.id} type="button" role="radio" aria-checked={item.id === recipiente.id}
-        aria-label={`${item.nome}, ${numero(item.volumeMl)} ml`} onClick={() => setEscolhido(item.id)}>
-        {thumbs ? <img className="brim-mini" src={thumbs[chaveDe(item)]} alt="" /> : <Recipiente3D forma={formaDe(item)} fracao={.7} miniatura />}
+      {BEBIDAS.map(item => <button key={item.id} type="button" role="radio" aria-checked={item.id === bebida.id} onClick={() => setBebidaId(item.id)}>
+        {thumbs ? <img className="brim-mini" src={thumbs[item.id]} alt="" /> : <Recipiente3D forma={formaDaBebida(item)} fracao={.7} miniatura />}
         <span>{item.nome}</span>
       </button>)}
     </div>
@@ -109,9 +137,12 @@ export function Brim({ recipientes, total, alvo, inicialId, alcancada, onFechar,
     </button>
 
     <div className="brim-hoje">
-      <p><strong>Hoje</strong> <b>{numero(hoje)}</b> <span>/ {numero(alvo)} ml</span></p>
+      <button type="button" className="brim-meta-botao" onClick={onMeta} aria-label={`Hoje ${numero(total)} de ${numero(alvo)} ml. Mudar a meta`}>
+        <strong>Hoje</strong> <b>{numero(hoje)}</b> <span>/ {numero(alvo)} ml</span><PencilLine size={11} aria-hidden="true" />
+      </button>
       <span className="brim-barra" aria-hidden="true"><i style={{ transform: `scaleX(${alvo ? Math.min(1, total / alvo) : 0})` }} /></span>
-      {registrado !== null && <button type="button" className="brim-desfazer" onClick={() => { onDesfazer(); setRegistrado(null); }}><Undo2 size={13} aria-hidden="true" />Desfazer</button>}
+      {registrado ? <button type="button" className="brim-desfazer" onClick={() => { onDesfazer(); setRegistrado(false); }}><Undo2 size={13} aria-hidden="true" />Desfazer</button>
+        : falta > 0 && <span className="brim-falta">faltam {numero(falta)}</span>}
     </div>
     <p className="brim-meta" aria-live="polite">{alcancada}</p>
   </div>;
@@ -136,24 +167,25 @@ function useContagem(alvo: number, reduzido: boolean) {
   return valor;
 }
 
-function useThumbs(recipientes: Recipiente[]) {
-  const chaves = recipientes.map(chaveDe).join('|');
+function useThumbs() {
   const [thumbs, setThumbs] = useState<Record<string, string> | null>(null);
   useEffect(() => {
     // After the first paint: compiling the shader must not delay the screen.
-    const depois = window.setTimeout(() => setThumbs(miniaturas(recipientes.map(item => ({ chave: chaveDe(item), forma: formaDe(item) })))), 60);
+    const depois = window.setTimeout(() => setThumbs(miniaturas(BEBIDAS.map(item => ({
+      chave: item.id, forma: item.forma ?? formaDe({ tipo: 'copo', volumeMl: 250 }), liquido: item.liquido,
+    })))), 60);
     return () => window.clearTimeout(depois);
-  }, [chaves]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   return thumbs;
 }
 
 interface PalcoProps {
-  forma: Forma; chave: string; capacidade: number; volume: number; bebendo: boolean; reduzido: boolean;
+  forma: Forma; chave: string; liquido: Liquido; gelo: boolean; vapor: boolean; capacidade: number; volume: number; bebendo: boolean; reduzido: boolean;
   onVolume: Dispatch<SetStateAction<number>>; children: ReactNode;
 }
 
 /** The counter, the glass and the ruler move together, frame by frame, with no React re-render. */
-function Palco({ forma, chave, capacidade, volume, bebendo, reduzido, onVolume, children }: PalcoProps) {
+function Palco({ forma, chave, liquido, gelo, vapor, capacidade, volume, bebendo, reduzido, onVolume, children }: PalcoProps) {
   const palco = useRef<HTMLDivElement>(null);
   const tela = useRef<HTMLCanvasElement>(null);
   const svg = useRef<RecipienteHandle>(null);
@@ -205,7 +237,7 @@ function Palco({ forma, chave, capacidade, volume, bebendo, reduzido, onVolume, 
         const largura = Math.round(medida.largura * densidade);
         const altura = Math.round(medida.altura * densidade);
         if (canvas.width !== largura || canvas.height !== altura) { canvas.width = largura; canvas.height = altura; }
-        motor.current.desenhar(cena, { nivel: superficieDe(forma, n), onda: estado.onda, jato, tempo: performance.now() / 1000, cheio: n });
+        motor.current.desenhar(cena, { nivel: superficieDe(forma, n), onda: estado.onda, jato, tempo: performance.now() / 1000, cheio: n, liquido, gelo });
       } else svg.current?.pintar(n, estado.onda * 45, jato * .8);
     };
     if (reduzido) { Object.assign(estado, { n: alvo, v: 0, onda: 0, vOnda: 0 }); mostrar(false); return undefined; }
@@ -228,7 +260,7 @@ function Palco({ forma, chave, capacidade, volume, bebendo, reduzido, onVolume, 
     mostrar(true);
     quadro = requestAnimationFrame(passo);
     return () => cancelAnimationFrame(quadro);
-  }, [chave, volume, capacidade, bebendo, reduzido, medida.largura, medida.altura, semGl, balanco]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [chave, gelo, volume, capacidade, bebendo, reduzido, medida.largura, medida.altura, semGl, balanco]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const doPonto = (clientY: number) => {
     const caixa = palco.current!.getBoundingClientRect();
@@ -266,7 +298,8 @@ function Palco({ forma, chave, capacidade, volume, bebendo, reduzido, onVolume, 
     <p className="brim-volume" aria-hidden="true"><span ref={contador}>0</span><small>ml</small></p>
     {children}
     <div className="brim-palco" ref={palco} onPointerDown={pegar} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={() => { toque.current = null; }}>
-      {semGl ? <Recipiente3D ref={svg} key={chave} forma={forma} /> : <canvas ref={tela} className="brim-tela-gl" aria-hidden="true" />}
+      {semGl ? <Recipiente3D ref={svg} key={chave} forma={forma} liquido={liquido} /> : <canvas ref={tela} className="brim-tela-gl" aria-hidden="true" />}
+      {vapor && !bebendo && <span className="brim-vapor" aria-hidden="true" style={{ top: `calc(${cheio * 100}% - 88px)` }}><i /><i /><i /></span>}
       <div className="brim-regua" role="slider" tabIndex={0} aria-label="Quanto você bebeu" aria-orientation="vertical"
         aria-valuemin={LIMITES.volumeMinMl} aria-valuemax={capacidade} aria-valuenow={Math.round(volume)} aria-valuetext={`${numero(volume)} ml`} onKeyDown={teclar}>
         <span className="brim-tracos" aria-hidden="true" style={{ top: `${cheio * 100}%`, bottom: `${(1 - vazio) * 100}%` }}>

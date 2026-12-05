@@ -1,8 +1,9 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Archive, ArchiveRestore, Coffee, CupSoda, GlassWater, Milk, Plus, Undo2 } from 'lucide-react';
+import { Archive, ArchiveRestore, Coffee, CupSoda, GlassWater, Milk, Minus, Plus, Undo2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { Brim } from '@/components/hidratacao/Brim';
+import { Brim, type Gole } from '@/components/hidratacao/Brim';
+import { BEBIDAS, bebidaDe, rotuloDoModo, type Modo } from '@/lib/hidratacao/bebidas';
 import { useAppStore } from '@/stores/appStore';
 import { dailyQuantity } from '@/lib/cycles/daily-tracking';
 import { isHabitCompletedOnDate } from '@/stores/app/helpers';
@@ -30,7 +31,7 @@ export function Hidratacao() {
   const id = useId();
   const user = useAppStore(state => state.user);
   const habits = useAppStore(state => state.habits);
-  const { drinkWater, drinkWaterAmount, undoWater, addHydrationVessel, setHydrationVesselArchived, saveHydrationProfile } = useAppStore();
+  const { drinkBeverage, undoWater, addHydrationVessel, setHydrationVesselArchived, saveHydrationProfile } = useAppStore();
   const settings = readHydrationSettings(user.hydration);
   const habit = findHydrationHabit(habits);
   const hoje = new Date();
@@ -41,7 +42,12 @@ export function Hidratacao() {
   const excesso = passouDoLimiteNaHora(items, hoje);
   const alcance = metaAlcancada(items, alvo);
   const visiveis = settings.recipientes.filter(item => !item.arquivado);
-  const nomeDe = (vesselId?: string) => vesselId ? settings.recipientes.find(item => item.id === vesselId)?.nome ?? 'Registro' : 'Valor livre';
+  const nomeDe = (entry: { drinkId?: string; drinkMode?: string; vesselId?: string }) => {
+    const bebida = bebidaDe(entry.drinkId);
+    const base = entry.drinkId ? bebida.nome
+      : entry.vesselId ? settings.recipientes.find(item => item.id === entry.vesselId)?.nome ?? 'Registro' : 'Água';
+    return entry.drinkMode ? `${base}, ${rotuloDoModo(entry.drinkMode as Modo, bebida).toLowerCase()}` : base;
+  };
 
   // Feedback shows in the section where the action happened.
   const [retorno, setRetorno] = useState<{ onde: Secao; aviso: string; erro: string }>({ onde: 'beber', aviso: '', erro: '' });
@@ -53,15 +59,14 @@ export function Hidratacao() {
     {retorno.onde === onde && retorno.erro && <p className="hidra-erro" role="alert">{retorno.erro}</p>}
   </>;
 
-  const adicionar = (recipiente: Recipiente, volume: number) => {
-    const inteiro = volume === recipiente.volumeMl;
+  const adicionar = (gole: Gole) => {
     try {
-      if (inteiro) drinkWater(recipiente.id); else drinkWaterAmount(volume);
-      setRetorno({ onde: 'beber', aviso: `${inteiro ? recipiente.nome : 'Valor livre'} registrado: ${ml(volume)}.`, erro: '' });
+      drinkBeverage(gole);
+      setRetorno({ onde: 'beber', aviso: `${BEBIDAS.find(item => item.id === gole.drinkId)!.nome} registrado: ${ml(gole.volumeMl)}.`, erro: '' });
       return true;
     } catch (error) { setRetorno({ onde: 'beber', aviso: '', erro: erroDe(error) }); return false; }
   };
-  const [ajustes, setAjustes] = useState(false);
+  const [ajustes, setAjustes] = useState<false | 'tudo' | 'meta'>(false);
   const navigate = useNavigate();
   const location = useLocation();
   // Back to where the person came from (Ciclos, Nutrição…); a direct visit goes to Nutrição.
@@ -69,36 +74,37 @@ export function Hidratacao() {
   const ultimo = items[items.length - 1];
 
   return <main id="main-content" className="elemental-system hidratacao brim-tela" data-element="agua">
-    <Brim recipientes={visiveis} total={total} alvo={alvo} inicialId={ultimo?.vesselId}
+    <Brim recipientes={visiveis} total={total} alvo={alvo} inicial={ultimo && { drinkId: ultimo.drinkId, vesselId: ultimo.vesselId, mode: ultimo.drinkMode }}
       alcancada={alcance ? `Meta alcançada às ${hora(alcance.registro.recordedAt)}.${concluido ? ' O ciclo de hoje está concluído.' : ''}${alcance.excedenteMl > 0 ? ` +${ml(alcance.excedenteMl)} acima.` : ''}` : ''}
-      onFechar={fechar} onAjustes={() => setAjustes(true)} onAdicionar={adicionar}
+      onFechar={fechar} onAjustes={() => setAjustes('tudo')} onMeta={() => setAjustes('meta')} onAdicionar={adicionar}
       onDesfazer={() => { if (ultimo) agir('beber', () => undoWater(ultimo.id), 'Registro desfeito.'); }} />
     {excesso && <p className="hidra-alerta" role="alert">Mais de 1 litro na última hora. Os rins eliminam por volta disso por hora: vá com calma e espalhe ao longo do dia.</p>}
     <p className="sr-only" role="status">{retorno.onde === 'beber' ? retorno.aviso : ''}</p>
     {retorno.onde === 'beber' && retorno.erro && <p className="hidra-alerta" role="alert">{retorno.erro}</p>}
 
-    <Dialog open={ajustes} onOpenChange={setAjustes}>
+    <Dialog open={!!ajustes} onOpenChange={aberto => { if (!aberto) setAjustes(false); }}>
       <DialogContent className="hidra-folha elemental-system hidratacao" onOpenAutoFocus={event => event.preventDefault()}>
-        <DialogTitle className="hidra-folha-titulo">Sua água</DialogTitle>
-        <DialogDescription className="sr-only">Registros de hoje, recipientes e meta diária.</DialogDescription>
+        <DialogTitle className="hidra-folha-titulo">{ajustes === 'meta' ? 'Quanto beber por dia' : 'Sua água'}</DialogTitle>
+        <DialogDescription className="sr-only">Meta diária, registros de hoje e recipientes.</DialogDescription>
+        <MetaSecao perfil={settings.perfil} retorno={retornoEm('meta')} onSalvar={perfil => agir('meta', () => saveHydrationProfile(perfil), `Meta de ${ml(calcularMetaDiaria(perfil).metaMl)} salva.`)} />
+        {ajustes === 'meta' ? <button type="button" className="ds-botao hidra-mais" data-tipo="fantasma" onClick={() => setAjustes('tudo')}>Ver registros e recipientes</button> : <>
         <section className="hidra-bloco material-pedra" aria-labelledby={`${id}-hoje`}>
           <div className="ds-secao"><h2 id={`${id}-hoje`}>Hoje</h2><small>{items.length === 1 ? '1 registro' : `${items.length} registros`}</small></div>
-          {items.length === 0 ? <p className="hidra-vazio">Nenhum registro hoje. Comece pelo recipiente que estiver à mão.</p>
+          {items.length === 0 ? <p className="hidra-vazio">Nenhum registro hoje. Comece pelo que estiver à mão.</p>
           : <ol className="hidra-registros">{[...items].reverse().map(entry => <li key={entry.id} className="ds-linha">
-            <GlassWater aria-hidden="true" />
-            <span><strong>{nomeDe(entry.vesselId)}</strong> <small>{hora(entry.recordedAt)}</small>
+            {entry.drinkId ? <Coffee aria-hidden="true" /> : <GlassWater aria-hidden="true" />}
+            <span><strong>{nomeDe(entry)}</strong> <small>{hora(entry.recordedAt)}{entry.drinkVolumeMl && entry.drinkVolumeMl !== entry.quantity ? ` · ${ml(entry.drinkVolumeMl)} no copo` : ''}</small>
               {alcance?.registro.id === entry.id && <small className="hidra-marco">Meta alcançada</small>}</span>
             <span className="hidra-registro-acoes"><span className="ds-linha-valor">{ml(entry.quantity)}</span>
-              <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Desfazer ${nomeDe(entry.vesselId)} das ${hora(entry.recordedAt)}`}
-                onClick={() => agir('beber', () => undoWater(entry.id), 'Registro desfeito.')}><Undo2 size={16} aria-hidden="true" />Desfazer</button></span>
+              <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Desfazer ${nomeDe(entry)} das ${hora(entry.recordedAt)}`}
+                onClick={() => agir('beber', () => undoWater(entry.id), 'Registro desfeito.')}><Undo2 size={16} aria-hidden="true" /></button></span>
           </li>)}</ol>}
           <Link className="ds-elo" to="/ciclos">Ver em Ciclos</Link>
         </section>
         <RecipientesSecao recipientes={settings.recipientes} retorno={retornoEm('recipientes')}
-        onAdd={(nome, volume, tipo) => agir('recipientes', () => { addHydrationVessel(nome, volume, tipo); }, `${nome.trim()} adicionado aos recipientes.`)}
-        onArquivar={(recipiente, arquivado) => agir('recipientes', () => setHydrationVesselArchived(recipiente.id, arquivado), arquivado ? `${recipiente.nome} escondido.` : `${recipiente.nome} de volta.`)} />
-
-      <MetaSecao perfil={settings.perfil} retorno={retornoEm('meta')} onSalvar={perfil => agir('meta', () => saveHydrationProfile(perfil), 'Meta atualizada.')} />
+          onAdd={(nome, volume, tipo) => agir('recipientes', () => { addHydrationVessel(nome, volume, tipo); }, `${nome.trim()} adicionado aos recipientes.`)}
+          onArquivar={(recipiente, arquivado) => agir('recipientes', () => setHydrationVesselArchived(recipiente.id, arquivado), arquivado ? `${recipiente.nome} escondido.` : `${recipiente.nome} de volta.`)} />
+        </>}
       </DialogContent>
     </Dialog>
   </main>;
@@ -141,36 +147,47 @@ function RecipientesSecao({ recipientes, retorno, onAdd, onArquivar }: {
   </section>;
 }
 
+const METAS = [2000, 2500, 3000, 3500];
+const litros = (valor: number) => `${(valor / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} L`;
+
+/** One tap sets the goal; the estimate by weight and climate stays one step away. */
 function MetaSecao({ perfil, retorno, onSalvar }: { perfil: PerfilHidratacao; retorno: ReactNode; onSalvar: (perfil: PerfilHidratacao) => void }) {
   const id = useId();
   const [peso, setPeso] = useState(perfil.pesoKg?.toString() ?? '');
   const [clima, setClima] = useState<ClimaHidratacao>(perfil.clima);
   const [gestante, setGestante] = useState(!!perfil.gestante);
   const [lactante, setLactante] = useState(!!perfil.lactante);
-  const [manual, setManual] = useState(perfil.metaManualMl !== undefined);
-  const [metaManual, setMetaManual] = useState(perfil.metaManualMl?.toString() ?? '');
+  const atual = calcularMetaDiaria(perfil);
   const rascunho: PerfilHidratacao = {
     clima, ...(peso.trim() ? { pesoKg: Number(peso.replace(',', '.')) } : {}), ...(gestante ? { gestante } : {}), ...(lactante ? { lactante } : {}),
-    ...(manual && metaManual.trim() ? { metaManualMl: Number(metaManual) } : {}),
   };
   const previa = (() => { try { return calcularMetaDiaria(rascunho); } catch { return null; } })();
+  const definir = (valor: number) => onSalvar({ ...perfil, metaManualMl: Math.min(LIMITES.metaMaxMl, Math.max(LIMITES.metaMinMl, valor)) });
   return <section className="hidra-bloco material-vidro" data-element="agua" aria-labelledby={`${id}-titulo`}>
-    <div className="ds-secao"><h2 id={`${id}-titulo`}>Sua meta</h2>{previa && <span className="ds-fracao">{ml(previa.metaMl)}</span>}</div>
-    {previa && <ul className="hidra-partes">{previa.partes.map(parte => <li key={parte.rotulo}><span>{parte.rotulo}</span><span>{parte.ml > 0 && !previa.manual && parte !== previa.partes[0] ? '+' : ''}{ml(parte.ml)}</span></li>)}</ul>}
-    <form className="hidra-form" onSubmit={event => { event.preventDefault(); onSalvar(rascunho); }}>
-      <label htmlFor={`${id}-peso`}>Peso (kg, opcional)<input id={`${id}-peso`} type="number" inputMode="decimal" min={LIMITES.pesoMinKg} max={LIMITES.pesoMaxKg} step={0.1} value={peso} onChange={event => setPeso(event.target.value)} /></label>
-      <fieldset><legend>Clima</legend><div className="hidra-opcoes">{CLIMAS.map(item => <label key={item.valor}>
-        <input type="radio" name={`${id}-clima`} value={item.valor} checked={clima === item.valor} onChange={() => setClima(item.valor)} />{item.rotulo}</label>)}</div></fieldset>
-      <div className="hidra-opcoes">
-        <label><input type="checkbox" checked={gestante} onChange={event => setGestante(event.target.checked)} />Gestação</label>
-        <label><input type="checkbox" checked={lactante} onChange={event => setLactante(event.target.checked)} />Amamentação</label>
-        <label><input type="checkbox" checked={manual} onChange={event => setManual(event.target.checked)} />Definir a meta à mão</label>
-      </div>
-      {manual && <label htmlFor={`${id}-manual`}>Meta diária (ml)<input id={`${id}-manual`} required type="number" inputMode="numeric" min={LIMITES.metaMinMl} max={LIMITES.metaMaxMl} step={50} value={metaManual} onChange={event => setMetaManual(event.target.value)} /></label>}
-      <button type="submit" className="elemental-action">Salvar meta</button>
-    </form>
+    <h2 id={`${id}-titulo`} className="sr-only">Sua meta</h2>
+    <div className="hidra-passo">
+      <button type="button" aria-label="Diminuir 100 ml" disabled={atual.metaMl <= LIMITES.metaMinMl} onClick={() => definir(atual.metaMl - 100)}><Minus size={20} aria-hidden="true" /></button>
+      <p aria-live="polite"><strong>{atual.metaMl.toLocaleString('pt-BR')}</strong> <small>ml por dia{atual.manual ? '' : ' · calculada'}</small></p>
+      <button type="button" aria-label="Aumentar 100 ml" disabled={atual.metaMl >= LIMITES.metaMaxMl} onClick={() => definir(atual.metaMl + 100)}><Plus size={20} aria-hidden="true" /></button>
+    </div>
+    <div className="hidra-metas" role="group" aria-label="Metas prontas">{METAS.map(valor =>
+      <button key={valor} type="button" aria-pressed={perfil.metaManualMl === valor} onClick={() => definir(valor)}>{litros(valor)}</button>)}</div>
     {retorno}
-    <p className="hidra-nota">Estimativa de bem-estar a partir das referências da EFSA e das National Academies (35 ml por kg, com ajustes). Não substitui orientação médica: com doença renal ou cardíaca, siga a meta do seu médico.</p>
+    <details className="hidra-calculo">
+      <summary>Calcular pelo meu peso e clima</summary>
+      <form className="hidra-form" onSubmit={event => { event.preventDefault(); onSalvar(rascunho); }}>
+        <label htmlFor={`${id}-peso`}>Peso (kg, opcional)<input id={`${id}-peso`} type="number" inputMode="decimal" min={LIMITES.pesoMinKg} max={LIMITES.pesoMaxKg} step={0.1} value={peso} onChange={event => setPeso(event.target.value)} /></label>
+        <fieldset><legend>Clima</legend><div className="hidra-opcoes">{CLIMAS.map(item => <label key={item.valor}>
+          <input type="radio" name={`${id}-clima`} value={item.valor} checked={clima === item.valor} onChange={() => setClima(item.valor)} />{item.rotulo}</label>)}</div></fieldset>
+        <div className="hidra-opcoes">
+          <label><input type="checkbox" checked={gestante} onChange={event => setGestante(event.target.checked)} />Gestação</label>
+          <label><input type="checkbox" checked={lactante} onChange={event => setLactante(event.target.checked)} />Amamentação</label>
+        </div>
+        {previa && <ul className="hidra-partes">{previa.partes.map((parte, i) => <li key={parte.rotulo}><span>{parte.rotulo}</span><span>{parte.ml > 0 && i > 0 ? '+' : ''}{ml(parte.ml)}</span></li>)}</ul>}
+        <button type="submit" className="elemental-action">Usar {previa ? ml(previa.metaMl) : 'o cálculo'}</button>
+      </form>
+      <p className="hidra-nota">Estimativa de bem-estar a partir das referências da EFSA e das National Academies (35 ml por kg, com ajustes). Não substitui orientação médica: com doença renal ou cardíaca, siga a meta do seu médico.</p>
+    </details>
   </section>;
 }
 

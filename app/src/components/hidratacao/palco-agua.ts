@@ -1,4 +1,5 @@
 /** Geometry shared by the stage, the ruler and the carousel thumbnails. */
+import type { Liquido } from '@/lib/hidratacao/bebidas';
 import { alturaDoNivel, type Forma } from '@/lib/hidratacao/brim';
 import { alturaNaCena, alturaNaTela, cenaDe, criarVidro } from './vidro-gl';
 
@@ -23,20 +24,20 @@ export function fracaoNaTela(forma: Forma, y: number, aspecto: number): number {
 
 const prontas = new Map<string, string>();
 
-/** One small render of each vessel, for the carousel; null when the device has no WebGL. */
-export function miniaturas(formas: { chave: string; forma: Forma }[]): Record<string, string> | null {
-  const faltam = formas.filter(({ chave }) => !prontas.has(chave));
+/** One small render of each drink, for the carousel; null when the device has no WebGL. */
+export function miniaturas(itens: { chave: string; forma: Forma; liquido: Liquido }[]): Record<string, string> | null {
+  const faltam = itens.filter(({ chave }) => !prontas.has(chave));
   if (faltam.length) {
     const tela = document.createElement('canvas');
     tela.width = 132;
     tela.height = 156;
     const vidro = criarVidro(tela);
     if (!vidro) return null;
-    for (const { chave, forma } of faltam) {
-      vidro.desenhar(cenaDe(forma), { nivel: superficieDe(forma, .72), onda: 0, jato: 0, tempo: 0, cheio: 1 });
+    for (const { chave, forma, liquido } of faltam) {
+      vidro.desenhar(cenaDe(forma), { nivel: superficieDe(forma, .74), onda: 0, jato: 0, tempo: 0, cheio: .74, liquido, gelo: false });
       prontas.set(chave, tela.toDataURL());
     }
     vidro.soltar();
   }
-  return Object.fromEntries(formas.map(({ chave }) => [chave, prontas.get(chave)!]));
+  return Object.fromEntries(itens.map(({ chave }) => [chave, prontas.get(chave)!]));
 }

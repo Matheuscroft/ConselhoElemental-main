@@ -163,7 +163,7 @@ export interface Task extends Action {
 
 /** Optional quantitative diary; entries do not award points or complete the habit. */
 export interface HabitDailyTracking { target: number; step: number; unit: string }
-export interface HabitDailyEntry { id: string; dateKey: string; quantity: number; unit: string; recordedAt: string; /** Recipiente da Hidratação usado neste registro. */ vesselId?: string; /** Hidratação: a meta do dia deste registro, em ml, para o histórico comparar cada dia com a meta que valia nele. */ target?: number }
+export interface HabitDailyEntry { id: string; dateKey: string; quantity: number; unit: string; recordedAt: string; /** Recipiente da Hidratação usado neste registro. */ vesselId?: string; /** Hidratação: bebida que não é água pura, modo de servir e o volume bebido (quantity é o que conta para a meta). */ drinkId?: string; drinkMode?: string; drinkVolumeMl?: number; /** Hidratação: a meta do dia deste registro, em ml, para o histórico comparar cada dia com a meta que valia nele. */ target?: number }
 
 /** @deprecated View legado temporário; Habit canônico é uma Action com lifecycleType HABIT. */
 export interface Habit extends Action {

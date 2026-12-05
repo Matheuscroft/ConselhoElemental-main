@@ -3,6 +3,7 @@
  * sloshing surface, pouring stream and a tinted shadow. One full-screen triangle; the caller draws only while
  * something moves, so a resting glass costs nothing.
  */
+import type { Liquido } from '@/lib/hidratacao/bebidas';
 import type { Forma } from '@/lib/hidratacao/brim';
 
 const VERTICES = 12;
@@ -57,6 +58,7 @@ const FRAGMENTO = `
 precision highp float;
 uniform vec2 uTela; uniform vec2 uP[${VERTICES}];
 uniform float uAlt, uBoca, uNivel, uOnda, uJato, uTempo, uAsa, uTampa, uMeia, uAlvo, uCheio;
+uniform vec3 uClaro, uFundo, uCamada; uniform float uCorpo, uAte, uBolhas, uSache, uGelo;
 const float PAREDE=${PAREDE}; const float FUNDO=${FUNDO};
 
 float contorno(vec2 q){
@@ -104,6 +106,22 @@ vec3 normalLiquido(vec3 p){
   vec2 e = vec2(.004,-.004);
   return normalize(e.xyy*liquido(p+e.xyy)+e.yyx*liquido(p+e.yyx)+e.yxy*liquido(p+e.yxy)+e.xxx*liquido(p+e.xxx));
 }
+float acaso(vec2 c){ return fract(sin(dot(c,vec2(127.1,311.7)))*43758.5453); }
+float caixa(vec3 p, vec3 h, float r){ vec3 q = abs(p)-h+r; return length(max(q,0.)) + min(max(q.x,max(q.y,q.z)),0.) - r; }
+vec3 girar(vec3 p, float a, float b){
+  p.xy = mat2(cos(a),sin(a),-sin(a),cos(a))*p.xy; p.xz = mat2(cos(b),sin(b),-sin(b),cos(b))*p.xz; return p;
+}
+/* Three ice cubes riding the surface, or a tea bag resting in the cup. */
+float solidos(vec3 p){
+  float d = 9.; float y = uNivel-.07; float l = uBoca*.45; float t = min(uBoca*.27,.15);
+  if(uGelo>.5 && uNivel>FUNDO+.2){
+    d = min(d, caixa(girar(p-vec3(-l,y+p.x*uOnda,.12), .35, .6), vec3(t), .04));
+    d = min(d, caixa(girar(p-vec3(l*.9,y-.05+p.x*uOnda,-.05), -.5, .2), vec3(t*.92), .04));
+    d = min(d, caixa(girar(p-vec3(.02,y-.2,.2), .8, -.7), vec3(t*.85), .04));
+  }
+  if(uSache>.5) d = min(d, caixa(girar(p-vec3(-uBoca*.2,FUNDO+uAlt*.2,.1), .5, .3), vec3(.13,.17,.035), .02));
+  return d;
+}
 /* A photo studio: two tall soft boxes and a pale floor. */
 float estudio(vec3 r){
   float a = smoothstep(.16,.02,abs(r.x+.62))*.95;
@@ -140,7 +158,7 @@ void main(){
     float sombra = smoothstep(1.15,.25,length(e))*.2;
     float luz = smoothstep(.75,.1,length((s.xz-vec2(base*.95,.05))/vec2(base*.8,base*.42)))*uCheio;
     float contato = smoothstep(base*1.18, base*.8, length(s.xz))*.16;
-    vec3 cor = mix(vec3(.22,.2,.17), vec3(.07,.45,.72), clamp(luz*1.4,0.,1.));
+    vec3 cor = mix(vec3(.22,.2,.17), mix(uFundo,uClaro,.18), clamp(luz*1.4,0.,1.));
     float a = clamp(sombra + contato + luz*.34, 0., .6);
     saida = vec4(cor*a, a);
   }
@@ -190,20 +208,51 @@ void main(){
     vec3 nl = normalLiquido(q);
     float frente = clamp(-dot(nl,rd),0.,1.);
     float alt = clamp((q.y-FUNDO)/max(uNivel-FUNDO,.05),0.,1.);
+    float camada = uAte>0. ? 1.-smoothstep(uAte-.07, uAte+.07, (q.y-FUNDO)/max(uAlt-FUNDO,.1)/max(uCheio,.2)) : 0.;
     if(nl.y>.72){
-      vec3 raso = vec3(.72,.88,.96);
-      cor = mix(raso, vec3(.42,.72,.9), smoothstep(0.,uBoca,length(q.xz))) + estudio(reflect(rd,nl))*.35;
-      alfa = .96;
+      vec3 raso = mix(uClaro, vec3(1.), uAte>0. ? .22 : .12);
+      cor = mix(raso, mix(uClaro,uFundo,.32), smoothstep(0.,uBoca,length(q.xz))) + estudio(reflect(rd,nl))*.3*(1.2-uCorpo*.6);
+      alfa = mix(.6, 1., uCorpo);
     } else {
-      vec3 claro = vec3(.62,.83,.94); vec3 fundo = vec3(.12,.45,.7);
-      cor = mix(claro, fundo, clamp(.26 + frente*.3 + (1.-alt)*.2, 0., 1.));
-      cor += smoothstep(.55,0.,frente)*vec3(-.12,-.06,-.02);
-      cor += smoothstep(.2,0.,abs(q.x/uBoca+.28))*.12 + smoothstep(.035,0.,abs(superficie(q)-q.y))*.28;
-      alfa = .9;
+      cor = mix(uClaro, uFundo, clamp(.28 + frente*.34 + (1.-alt)*.18, 0., 1.));
+      cor = mix(cor, uCamada*(.84+.16*frente), camada);
+      cor += smoothstep(.55,0.,frente)*vec3(-.1,-.06,-.03);
+      cor += smoothstep(.2,0.,abs(q.x/uBoca+.28))*.11 + smoothstep(.035,0.,abs(superficie(q)-q.y))*.22;
+      alfa = uCorpo;
+      if(uBolhas>.5){
+        vec2 g = vec2(atan(q.x,q.z)*9., q.y*15.); vec2 c = floor(g); vec2 f = fract(g)-.5-(vec2(acaso(c),acaso(c+7.))-.5)*.6;
+        float b = step(.72,acaso(c+3.)) * smoothstep(.16,.07,length(f));
+        cor = mix(cor, vec3(1.), b*.85); alfa = max(alfa, b*.9);
+      }
     }
   } else {
     /* Empty glass: only a faint body and the far wall. */
     cor = vec3(.84,.9,.9); alfa = .09;
+  }
+
+  if(uGelo>.5 || uSache>.5){
+    float w = .004;
+    for(int i=0;i<44;i++){
+      vec3 s = p + rr*w;
+      float d = solidos(s);
+      if(d<.003){
+        if(cavidade(s)<.02){
+          vec2 e = vec2(.005,-.005);
+          vec3 ns = normalize(e.xyy*solidos(s+e.xyy)+e.yyx*solidos(s+e.yyx)+e.yxy*solidos(s+e.yxy)+e.xxx*solidos(s+e.xxx));
+          float borda = pow(1.-abs(dot(ns,rd)),1.6);
+          bool dentro = s.y<superficie(s);
+          if(uSache>.5){ cor = mix(cor, vec3(.55,.4,.2)*(.75+.25*abs(ns.z)), dentro ? .62 : .95); alfa = max(alfa,.95); }
+          else {
+            vec3 gelo = mix(vec3(.82,.93,.97), vec3(1.), borda) + estudio(reflect(rd,ns))*.4;
+            float q2 = (.34 + borda*.5) * (dentro ? 1.-uCorpo*.45 : 1.);
+            cor = mix(cor, gelo, q2); alfa = max(alfa, q2);
+          }
+        }
+        break;
+      }
+      w += max(d*.85,.008);
+      if(w>2.4) break;
+    }
   }
 
   /* Thick base. */
@@ -233,11 +282,20 @@ void main(){
   cor = mix(cor, vec3(.56,.76,.75) + estudio(n)*.5, aro*.85);
   alfa = max(alfa, aro*.9);
 
+  /* Cold drinks sweat. */
+  if(uGelo>.5 && !boca && p.y<uNivel && p.y>FUNDO){
+    vec2 g = vec2(atan(p.x,p.z)*9., p.y*14.); vec2 c = floor(g); vec2 f = fract(g)-.5-(vec2(acaso(c),acaso(c+5.))-.5)*.5;
+    float r = .08+.15*acaso(c+9.);
+    float gota = step(.72,acaso(c+2.)) * smoothstep(r,r-.08,length(f));
+    float luz = gota * smoothstep(.12,.0,length(f-vec2(-.07,.08)));
+    cor = mix(cor, vec3(.9,.97,1.), gota*.28 + luz*.7); alfa = max(alfa, gota*.35 + luz*.8);
+  }
+
   vec4 frontal = vec4(cor*alfa, alfa)*cobertura;
   gl_FragColor = frontal + saida*(1.-frontal.a);
 }`;
 
-export interface Quadro { nivel: number; onda: number; jato: number; tempo: number; cheio: number }
+export interface Quadro { nivel: number; onda: number; jato: number; tempo: number; cheio: number; liquido: Liquido; gelo: boolean }
 
 export function criarVidro(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false, preserveDrawingBuffer: true });
@@ -265,7 +323,7 @@ export function criarVidro(canvas: HTMLCanvasElement) {
   gl.enableVertexAttribArray(p);
   gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
   const u = (nome: string) => gl.getUniformLocation(programa, nome);
-  const uni = Object.fromEntries(['uTela', 'uP', 'uAlt', 'uBoca', 'uNivel', 'uOnda', 'uJato', 'uTempo', 'uAsa', 'uTampa', 'uMeia', 'uAlvo', 'uCheio'].map(nome => [nome, u(nome)]));
+  const uni = Object.fromEntries(['uTela', 'uP', 'uAlt', 'uBoca', 'uNivel', 'uOnda', 'uJato', 'uTempo', 'uAsa', 'uTampa', 'uMeia', 'uAlvo', 'uCheio', 'uClaro', 'uFundo', 'uCamada', 'uCorpo', 'uAte', 'uBolhas', 'uSache', 'uGelo'].map(nome => [nome, u(nome)]));
 
   return {
     desenhar(cena: Cena, quadro: Quadro) {
@@ -284,6 +342,15 @@ export function criarVidro(canvas: HTMLCanvasElement) {
       gl.uniform1f(uni.uCheio, quadro.cheio);
       gl.uniform1f(uni.uAsa, cena.asa ? 1 : 0);
       gl.uniform1f(uni.uTampa, cena.tampa ? 1 : 0);
+      const { claro, fundo, corpo, camada, bolhas, sache } = quadro.liquido;
+      gl.uniform3f(uni.uClaro, ...claro as [number, number, number]);
+      gl.uniform3f(uni.uFundo, ...fundo as [number, number, number]);
+      gl.uniform3f(uni.uCamada, ...(camada?.cor ?? claro) as [number, number, number]);
+      gl.uniform1f(uni.uCorpo, corpo);
+      gl.uniform1f(uni.uAte, camada?.ate ?? 0);
+      gl.uniform1f(uni.uBolhas, bolhas ? 1 : 0);
+      gl.uniform1f(uni.uSache, sache ? 1 : 0);
+      gl.uniform1f(uni.uGelo, quadro.gelo ? 1 : 0);
       gl.uniform1f(uni.uMeia, meiaAltura);
       gl.uniform1f(uni.uAlvo, alvoY);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
