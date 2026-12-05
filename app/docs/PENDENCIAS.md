@@ -135,3 +135,9 @@ Módulo de água dentro de Terra › Nutrição › Hidratação, em fases. Dese
 
 1. [x] **Visões e horário nos ciclos** — 04/12/2026, `3be9cc9`: barra de visões acima da lista (Todos, Pendentes, Feitos, Horário, Elementos); Todos mantém a ordem do usuário e leva os feitos ao fim, as outras separam só para leitura. A visão padrão fica no aparelho (`ce:ciclos:visao-padrao`). O horário (`time` HH:MM ou `period`) mora em `recurrenceConfig`, no editor de agenda, e sincroniza como JSON, sem migração. Sai o seletor "Organizar". Testes: `tests/cycles/cycle-views.test.mjs`, `cycle-time.test.mjs`.
 2. [ ] **Conferir em aparelhos reais**: horário criado num aparelho aparecendo no outro; visual das cinco abas no celular. Fora do escopo por ora: marca de "atrasado", destaque do turno atual e horário em sequências.
+
+## G. Design System (Fábio, 04/12/2026)
+
+1. [x] **Alinhar o redesign às telas novas** — 04/12/2026, `de0bdcf`, publicado a pedido de Fábio ("Publicar"): navegação por largura, Hidratação, páginas de área, textos "Encargo", botões, movimento reduzido e contraste.
+2. [ ] **Criação de personagem** — prioridade de Fábio; uma conta, um personagem (B.14). A desenhar.
+3. [ ] **Acabamento do Design System** — vidro e pedra nas telas restantes; talismãs 3D dos elementos (arte de Fábio no Blender).
