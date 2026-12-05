@@ -67,6 +67,8 @@ export interface ItemBotica {
   /** Avisar quando o estoque durar menos que isto. */
   avisoDias: number;
   arquivado?: boolean;
+  /** YYYY-MM-DD do dia em que foi arquivado: a agenda vale até a véspera, e o histórico dos dias anteriores segue. */
+  arquivadoEm?: string;
 }
 export type TipoLancamento = 'compra' | 'ajuste';
 /** Compra soma; ajuste soma ou subtrai (acerto manual). Lançamentos nunca são editados, só somados. */
@@ -165,8 +167,15 @@ export const agendaDoCiclo = (item: ItemBotica): RecurrenceConfig => ({ ...item.
 /** Alvo diário do ciclo: o número de doses do dia. */
 export const dosesPorDia = (item: ItemBotica) => item.horarios.length;
 
-export const itemNoDia = (item: ItemBotica, data: Date): boolean => !item.arquivado && !item.necessario
-  && recurrenceMatchesDate({ recurrenceType: item.recurrenceType, recurrenceConfig: item.recurrenceConfig, createdAt: item.inicio, startDate: item.inicio }, data);
+/** `AAAA-MM-DD` lido como dia local (como texto puro viraria meia-noite UTC e adiantaria o início um dia no Brasil). */
+const inicioLocal = (item: ItemBotica): Date | string => { try { return dateFromInput(item.inicio) ?? item.inicio; } catch { return item.inicio; } };
+
+/** A agenda dispara no dia? Item arquivado só vale até a véspera do arquivamento (sem a data, de arquivos antigos, não tem histórico). */
+const agendaDispara = (item: ItemBotica, data: Date): boolean => !item.necessario
+  && (!item.arquivado || (item.arquivadoEm !== undefined && dateToInput(data) < item.arquivadoEm))
+  && recurrenceMatchesDate({ recurrenceType: item.recurrenceType, recurrenceConfig: item.recurrenceConfig, createdAt: inicioLocal(item), startDate: inicioLocal(item) }, data);
+
+export const itemNoDia = (item: ItemBotica, data: Date): boolean => !item.arquivado && agendaDispara(item, data);
 
 export interface DoseDoDia {
   item: ItemBotica; horario: HorarioBotica;
@@ -189,6 +198,48 @@ export function dosesDoDia(settings: BoticaSettings, entradas: ReadonlyMap<strin
     }
   }
   return doses.sort((a, b) => a.horario.hora.localeCompare(b.horario.hora) || a.item.nome.localeCompare(b.item.nome, 'pt-BR'));
+}
+
+export type EstadoNoHistorico = DoseDoDia['estado'] | 'esquecida';
+export interface DoseNoHistorico { item: ItemBotica; horario: HorarioBotica; estado: EstadoNoHistorico }
+export interface DiaDeAdesao {
+  dateKey: string; data: Date; ehHoje: boolean; doses: DoseNoHistorico[];
+  tomadas: number; puladas: number; esquecidas: number; pendentes: number;
+}
+
+/**
+ * Visão por dia: os últimos `dias` dias (o mais novo primeiro), com cada dose agendada tomada, pulada ou esquecida.
+ * Dose sem registro num dia que já passou é "esquecida"; hoje ela ainda é "pendente". Só lê: não cria nem altera registro.
+ */
+export function adesaoDosDias(settings: BoticaSettings, entradas: ReadonlyMap<string, readonly EntradaDose[]>, hoje: Date, dias: number): DiaDeAdesao[] {
+  const total = Math.max(1, Math.min(Math.floor(dias), 366));
+  const chaveHoje = dateToInput(hoje);
+  const resultado: DiaDeAdesao[] = [];
+  for (let passado = 0; passado < total; passado++) {
+    const data = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - passado, 12);
+    const dateKey = dateToInput(data), ehHoje = dateKey === chaveHoje;
+    const doses: DoseNoHistorico[] = [];
+    for (const item of settings.itens) {
+      if (!agendaDispara(item, data)) continue;
+      for (const horario of item.horarios) {
+        const tomada = (entradas.get(item.id) ?? []).some(e => e.dateKey === dateKey && e.doseId === horario.id);
+        const pulada = settings.pulos.some(p => p.itemId === item.id && p.doseId === horario.id && p.dateKey === dateKey);
+        doses.push({ item, horario, estado: tomada ? 'tomada' : pulada ? 'pulada' : ehHoje ? 'pendente' : 'esquecida' });
+      }
+    }
+    doses.sort((a, b) => a.horario.hora.localeCompare(b.horario.hora) || a.item.nome.localeCompare(b.item.nome, 'pt-BR'));
+    const conta = (estado: EstadoNoHistorico) => doses.filter(d => d.estado === estado).length;
+    resultado.push({ dateKey, data, ehHoje, doses, tomadas: conta('tomada'), puladas: conta('pulada'), esquecidas: conta('esquecida'), pendentes: conta('pendente') });
+  }
+  return resultado;
+}
+
+/** Adesão do período: tomadas sobre o que já devia ter sido decidido (tomadas + puladas + esquecidas). Hoje, pendente, fica de fora. `taxa` é null sem dose vencida. */
+export function resumoDeAdesao(dias: readonly DiaDeAdesao[]) {
+  const soma = (campo: 'tomadas' | 'puladas' | 'esquecidas') => dias.reduce((total, dia) => total + dia[campo], 0);
+  const tomadas = soma('tomadas'), puladas = soma('puladas'), esquecidas = soma('esquecidas');
+  const vencidas = tomadas + puladas + esquecidas;
+  return { tomadas, puladas, esquecidas, vencidas, taxa: vencidas ? tomadas / vencidas : null };
 }
 
 /** Estoque atual: compras e ajustes menos doses tomadas e usos avulsos. `null` para item não contável. */

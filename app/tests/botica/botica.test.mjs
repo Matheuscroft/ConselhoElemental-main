@@ -199,3 +199,52 @@ test('a subárea "Medicamentos e tratamentos" vem do catálogo do app e chega a 
     assert.ok(area?.subareas.some(sub => sub.id === subareaId), `${subareaId} existe em ${areaId}`);
   }
 });
+
+test('visão por dia: dose sem registro vira esquecida depois do dia, pendente hoje; só lê', () => {
+  const { store } = fixture();
+  const item = store.getState().saveBoticaItem({ nome: 'Vitamina D', forma: 'capsula', categoria: 'suplemento', necessario: false,
+    horarios: [{ hora: '08:00', dose: 1 }, { hora: '20:00', dose: 1 }], recurrenceType: 'DAILY', recurrenceConfig: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] },
+    inicio: chave(new Date(Date.now() - 10 * 86400000)), avisoDias: 7 });
+  const estado = () => store.getState();
+  const cfg = () => lib.readBoticaSettings(estado().user.botica);
+  const mapa = () => new Map(cfg().itens.map(i => [i.id, (estado().habits.find(h => h.sourceRefId === i.id)?.dailyEntries ?? [])]));
+  const hojeData = new Date();
+  const ontem = new Date(hojeData.getFullYear(), hojeData.getMonth(), hojeData.getDate() - 1, 12);
+  const h0 = item.horarios[0];
+  estado().takeBoticaDose(item.id, h0.id, ontem);
+  estado().skipBoticaDose(item.id, item.horarios[1].id, ontem);
+  const antes = JSON.stringify(estado().user.botica);
+  const dias = lib.adesaoDosDias(cfg(), mapa(), hojeData, 7);
+  assert.equal(dias.length, 7);
+  assert.equal(dias[0].ehHoje, true);
+  assert.deepEqual(dias[0].doses.map(d => d.estado), ['pendente', 'pendente']);
+  assert.deepEqual(dias[1].doses.map(d => d.estado), ['tomada', 'pulada']);
+  assert.deepEqual(dias[2].doses.map(d => d.estado), ['esquecida', 'esquecida']);
+  const r = lib.resumoDeAdesao(dias);
+  assert.deepEqual([r.tomadas, r.puladas, r.esquecidas, r.vencidas], [1, 1, 10, 12]);
+  assert.equal(Math.round(r.taxa * 100), 8);
+  assert.equal(JSON.stringify(estado().user.botica), antes, 'apenas leitura');
+  assert.equal(lib.resumoDeAdesao(lib.adesaoDosDias(lib.boticaVazia(), new Map(), hojeData, 7)).taxa, null);
+});
+
+test('visão por dia: item arquivado mantém o histórico dos dias em que valia e some depois', () => {
+  const { store } = fixture();
+  const item = store.getState().saveBoticaItem({ nome: 'Antibiótico', forma: 'comprimido', categoria: 'remedio', necessario: false,
+    horarios: [{ hora: '08:00', dose: 1 }], recurrenceType: 'DAILY', recurrenceConfig: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] },
+    inicio: chave(new Date(Date.now() - 5 * 86400000)), avisoDias: 7 });
+  store.getState().setBoticaItemArchived(item.id, true);
+  const cfg = lib.readBoticaSettings(store.getState().user.botica);
+  const dias = lib.adesaoDosDias(cfg, new Map(), new Date(), 7);
+  assert.equal(dias[0].doses.length, 0, 'hoje já não conta');
+  assert.ok(dias.slice(1, 6).every(d => d.doses.length === 1 && d.doses[0].estado === 'esquecida'), 'os dias anteriores seguem no histórico');
+  assert.equal(dias[6].doses.length, 0, 'antes do início não há dose');
+});
+
+test('o início vale como dia local: item que começa amanhã não aparece hoje', () => {
+  const { store } = fixture();
+  const amanha = new Date(); amanha.setDate(amanha.getDate() + 1);
+  store.getState().saveBoticaItem(entrada({ inicio: chave(amanha) }));
+  const cfg = lib.readBoticaSettings(store.getState().user.botica);
+  assert.equal(lib.dosesDoDia(cfg, new Map(), hoje(), chave()).length, 0);
+  assert.equal(lib.dosesDoDia(cfg, new Map(), amanha, chave(amanha)).length, 1);
+});

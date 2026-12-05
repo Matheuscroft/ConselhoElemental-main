@@ -52,3 +52,15 @@
 .botica-acoes .ds-elo, .botica-inline .ds-elo { white-space: normal; }
 .botica-resumo-fim { margin: 0; font-size: var(--ds-text-small); color: var(--botica); }
 .botica-destino { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+
+/* Últimos dias: cada dose com a cor do que aconteceu (tomada, pulada, esquecida), sempre acompanhada do texto. */
+.botica-adesao-resumo { margin: 0 0 10px; }
+.botica-historico, .botica-dia-doses { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.botica-dia { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-top: 1px solid rgb(var(--el-muted) / .2); }
+.botica-dia-data { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); text-transform: capitalize; }
+.botica-dia-doses li { display: flex; align-items: baseline; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.botica-marca { flex: none; width: 10px; height: 10px; border-radius: 50%; background: rgb(var(--el-muted)); transform: translateY(1px); }
+.botica-dia-doses li[data-estado='tomada'] .botica-marca { background: var(--botica); }
+.botica-dia-doses li[data-estado='pulada'] .botica-marca { background: transparent; border: 2px solid rgb(var(--el-muted)); box-sizing: border-box; }
+.botica-dia-doses li[data-estado='esquecida'] .botica-marca { background: rgb(var(--el-gold)); }
+.botica-dia-doses li[data-estado='esquecida'] small { color: rgb(var(--el-gold)); }

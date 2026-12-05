@@ -8,7 +8,7 @@ import { useAppStore } from '@/stores/appStore';
 import { findBoticaHabit } from '@/stores/app/botica';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import {
-  AREA_PADRAO, CATEGORIAS, FORMAS, buscarItens, duracaoEmDias, fimPorDuracao, totalDeDoses, dosesDoDia, estoqueDe, formaDe, readBoticaSettings, unidadeDe, situacaoDoEstoque,
+  AREA_PADRAO, CATEGORIAS, adesaoDosDias, resumoDeAdesao, FORMAS, buscarItens, duracaoEmDias, fimPorDuracao, totalDeDoses, dosesDoDia, estoqueDe, formaDe, readBoticaSettings, unidadeDe, situacaoDoEstoque,
   type CategoriaBotica, type EntradaItem, type FormaBotica, type ItemBotica,
 } from '@/lib/botica/itens';
 import { AREAS_WITH_SUBAREAS } from '@/constants/areas-with-subareas';
@@ -66,6 +66,7 @@ export function Botica() {
   const [ajuste, setAjuste] = useState<{ itemId: string; valor: string } | null>(null);
   const [outroHorario, setOutroHorario] = useState<{ itemId: string; doseId: string; hora: string } | null>(null);
   const [verArquivados, setVerArquivados] = useState(false);
+  const [janela, setJanela] = useState<7 | 30>(7);
 
   const agir = (acao: () => void, texto: string) => {
     try { acao(); setAviso({ texto, erro: false }); } catch (error) { setAviso({ texto: erroDe(error), erro: true }); }
@@ -74,6 +75,8 @@ export function Botica() {
   const entradas = new Map(settings.itens.map(item => [item.id, entradasDe(item.id)]));
   const doses = dosesDoDia(settings, entradas, hoje, chave);
   const tomadas = doses.filter(d => d.estado === 'tomada').length;
+  const historico = adesaoDosDias(settings, entradas, hoje, janela);
+  const adesao = resumoDeAdesao(historico);
   const visiveis = buscarItens(settings.itens.filter(item => verArquivados || !item.arquivado), busca);
 
 
@@ -145,6 +148,21 @@ export function Botica() {
             }}><label>Tomei às <CampoHora rotulo="Hora em que tomou" obrigatorio value={outroHorario.hora} onChange={hora => setOutroHorario({ ...outroHorario, hora })} /></label><button type="submit" className="ds-elo">Registrar</button></form>}
           </li>;
         })}</ol>}
+      </section>
+
+      <section aria-labelledby={`${id}-adesao`}>
+        <div className="ds-secao"><h2 id={`${id}-adesao`}>Últimos dias</h2>
+          <span className="botica-acoes" role="group" aria-label="Período">
+            {([7, 30] as const).map(dias => <button key={dias} type="button" className="ds-elo" aria-pressed={janela === dias} onClick={() => setJanela(dias)}>{dias} dias</button>)}
+          </span></div>
+        {adesao.vencidas === 0 ? <p className="botica-vazio">Ainda não há doses vencidas neste período.</p> : <>
+          <p className="botica-adesao-resumo"><strong>{Math.round((adesao.taxa ?? 0) * 100)}%</strong> das doses tomadas: {adesao.tomadas} de {adesao.vencidas}
+            {adesao.puladas > 0 && ` · ${adesao.puladas} ${adesao.puladas === 1 ? 'pulada' : 'puladas'}`}{adesao.esquecidas > 0 && ` · ${adesao.esquecidas} ${adesao.esquecidas === 1 ? 'esquecida' : 'esquecidas'}`}</p>
+          <ol className="botica-historico">{historico.filter(dia => dia.doses.length > 0).map(dia => <li key={dia.dateKey} className="botica-dia">
+            <span className="botica-dia-data">{dia.ehHoje ? 'Hoje' : dia.data.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })}</span>
+            <ul className="botica-dia-doses">{dia.doses.map(dose => <li key={`${dose.item.id}:${dose.horario.id}`} data-estado={dose.estado}>
+              <span className="botica-marca" aria-hidden="true" />{dose.horario.hora} {dose.item.nome} <small>{{ tomada: 'tomada', pulada: 'pulada', esquecida: 'esquecida', pendente: 'ainda hoje' }[dose.estado]}</small></li>)}</ul>
+          </li>)}</ol></>}
       </section>
 
       <section aria-labelledby={`${id}-itens`}>

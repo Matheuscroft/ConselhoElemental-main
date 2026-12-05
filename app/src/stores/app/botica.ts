@@ -76,8 +76,8 @@ export function createBoticaSlice(_set: StoreSet, get: StoreGet) {
 
     setBoticaItemArchived: (itemId: string, arquivado: boolean) => {
       const current = settings();
-      const item = { ...itemOf(itemId), ...(arquivado ? { arquivado: true } : {}) };
-      if (!arquivado) delete item.arquivado;
+      const item = { ...itemOf(itemId), ...(arquivado ? { arquivado: true, arquivadoEm: dailyDateKey(new Date()) } : {}) };
+      if (!arquivado) { delete item.arquivado; delete item.arquivadoEm; }
       save({ ...current, itens: current.itens.map(entry => entry.id === itemId ? item : entry) });
       syncHabit(item);
     },
