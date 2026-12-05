@@ -36,6 +36,7 @@ export const AREAS_WITH_SUBAREAS: Area[] = [
       { id: 'sub-saude-fisica-checkup', name: 'Check-ups médicos', description: '', elementId: 'terra', color: '#43A047', parentId: 'area-saude-fisica', subareas: [], isUserSelected: false, isCustom: false },
       { id: 'sub-saude-fisica-bucal', name: 'Saúde bucal (dentes)', description: '', elementId: 'terra', color: '#43A047', parentId: 'area-saude-fisica', subareas: [], isUserSelected: false, isCustom: false },
       { id: 'sub-saude-fisica-pele', name: 'Saúde da pele', description: '', elementId: 'terra', color: '#43A047', parentId: 'area-saude-fisica', subareas: [], isUserSelected: false, isCustom: false },
+      { id: 'sub-saude-fisica-medicamentos', name: 'Medicamentos e tratamentos', description: '', elementId: 'terra', color: '#43A047', parentId: 'area-saude-fisica', subareas: [], isUserSelected: false, isCustom: false },
       { id: 'sub-saude-fisica-coluna', name: 'Coluna e postura', description: '', elementId: 'terra', color: '#43A047', parentId: 'area-saude-fisica', subareas: [], isUserSelected: false, isCustom: false },
       { id: 'sub-saude-fisica-visao', name: 'Visão', description: '', elementId: 'terra', color: '#43A047', parentId: 'area-saude-fisica', subareas: [], isUserSelected: false, isCustom: false },
       { id: 'sub-saude-fisica-hormonal', name: 'Saúde hormonal', description: '', elementId: 'terra', color: '#43A047', parentId: 'area-saude-fisica', subareas: [], isUserSelected: false, isCustom: false },

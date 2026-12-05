@@ -1,0 +1,54 @@
+/* Botica: doses do dia, itens e estoque em blocos ds-*. Acento: terra. */
+.botica { --botica: var(--element-terra, rgb(var(--el-gold))); container-type: inline-size; color: rgb(var(--el-text)); padding-bottom: 16px; }
+.botica :is(a, button, input, select):focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
+.botica-voltar { display: flex; justify-content: space-between; gap: 12px; }
+.botica-topo { margin: 8px 0 var(--ds-ritmo-secao); }
+.botica-topo h1 { margin: 0 0 6px; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; }
+.botica-topo p, .botica-vazio, .botica-limites, .botica-estoque-nota { margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+.botica-limites { margin-top: var(--ds-ritmo-secao); }
+.botica-mensagem { min-height: 1.5em; margin: 0 0 8px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.botica-mensagem[data-erro] { color: rgb(var(--el-gold)); }
+
+.botica-doses, .botica-itens { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.botica-dose.ds-linha { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-items: start; }
+.botica-dose[data-estado='tomada'] strong { color: var(--botica); }
+.botica-dose[data-estado='pulada'] { opacity: .7; }
+.botica-dose small, .botica-item small { display: block; color: rgb(var(--el-muted)); }
+.botica-marco { color: var(--botica) !important; }
+.botica-acoes { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.botica-item { padding: 14px; border: 1px solid color-mix(in srgb, var(--botica) 28%, transparent); border-radius: var(--ds-radius-panel); background: var(--ds-surface-raised); display: grid; gap: 8px; }
+.botica-item[data-arquivado] { opacity: .65; }
+.botica-item-topo { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.botica-agenda, .botica-instrucoes { margin: 0; font-size: var(--ds-text-small); line-height: 1.5; }
+.botica-instrucoes { color: rgb(var(--el-muted)); }
+.botica-estoque { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid rgb(var(--el-muted) / .2); }
+.botica-estoque[data-aviso] em { font-style: normal; color: rgb(var(--el-gold)); font-size: var(--ds-text-small); }
+.botica-inline { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; flex-basis: 100%; }
+.botica-filtros { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 10px; }
+.botica-filtros input[type='search'] { flex: 1 1 220px; }
+
+.botica :is(input:not([type='checkbox']), select) { min-height: 44px; padding: 8px 12px; color: inherit; background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control); }
+.botica-form { display: grid; gap: 12px; margin-top: var(--ds-ritmo-secao); padding: 16px; border: 1px solid color-mix(in srgb, var(--botica) 40%, transparent); border-radius: var(--ds-radius-panel); background: var(--ds-surface-raised); }
+.botica-form h2 { margin: 0; }
+.botica-form label { display: grid; gap: 6px; font-size: var(--ds-text-small); }
+.botica-form-duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.botica-check { display: flex !important; align-items: center; gap: 8px; }
+.botica-horarios { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; }
+.botica-horarios legend { font-size: var(--ds-text-small); margin-bottom: 6px; }
+.botica-horario { display: grid; grid-template-columns: 120px 1fr auto; gap: 8px; align-items: center; }
+.botica-form-acoes { display: flex; gap: 8px; }
+.botica-ciclo { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; }
+
+/* Celular: nada passa da largura do formulário (itens de grade encolhem, campos ocupam a coluna). */
+.botica, .botica-form, .botica-item { min-width: 0; max-width: 100%; }
+.botica-form { grid-template-columns: minmax(0, 1fr); box-sizing: border-box; }
+.botica-form > *, .botica-form label, .botica-form fieldset { min-width: 0; max-width: 100%; }
+.botica-form :is(input:not([type='checkbox']), select) { width: 100%; min-width: 0; box-sizing: border-box; }
+.botica-form-duas { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
+.botica-horario { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+.botica-horario input { width: 100%; }
+.botica-inline label { flex: 1 1 140px; min-width: 0; }
+.botica-acoes .ds-elo, .botica-inline .ds-elo { white-space: normal; }
+.botica-resumo-fim { margin: 0; font-size: var(--ds-text-small); color: var(--botica); }
+.botica-destino { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }

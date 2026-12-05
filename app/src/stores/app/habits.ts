@@ -74,6 +74,7 @@ export const createHabitsSlice = (set: StoreSet, get: StoreGet) => ({
       configureHabitDailyTracking: (habitId, config) => {
         const habit = get().habits.find(item => item.id === habitId);
         if (!habit || habit.sourceModule === 'modulo_treino') throw new Error('Este ciclo não aceita contador manual.');
+        if (habit.sourceModule === 'modulo_botica') throw new Error('As doses se marcam na Botica.');
         if (habit.sourceModule === 'modulo_hidratacao') throw new Error('A meta da Hidratação se ajusta no módulo de Hidratação.');
         const validated = validateDailyTracking(config);
         if (habit.dailyEntries?.some(entry => entry.unit !== validated.unit)) throw new Error('Mantenha a unidade dos registros existentes. Para outra unidade, use outro ciclo.');
@@ -81,6 +82,7 @@ export const createHabitsSlice = (set: StoreSet, get: StoreGet) => ({
       },
       recordHabitQuantity: (habitId, date, options) => {
         const habit = get().habits.find(item => item.id === habitId);
+        if (habit?.sourceModule === 'modulo_botica') throw new Error('As doses se marcam na Botica.');
         if (!habit?.dailyTracking || habit.sourceModule === 'modulo_treino') throw new Error('Configure o contador deste ciclo primeiro.');
         const config = validateDailyTracking(habit.dailyTracking);
         const quantity = options?.quantity ?? config.step;

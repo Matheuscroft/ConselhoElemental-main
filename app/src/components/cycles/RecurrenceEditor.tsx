@@ -7,7 +7,7 @@ import './recurrence-editor.css';
 export interface RecurrenceEditorValue { type: RecurrenceType; config: RecurrenceConfig }
 const names = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const TIPOS: ReadonlyArray<{ type: RecurrenceType; rotulo: string }> = [
-  { type: 'DAILY', rotulo: 'Diário' }, { type: 'WEEKLY', rotulo: 'Semanal' }, { type: 'MONTHLY', rotulo: 'Mensal' }, { type: 'YEARLY', rotulo: 'Anual' },
+  { type: 'DAILY', rotulo: 'Diário' }, { type: 'WEEKLY', rotulo: 'Semanal' }, { type: 'MONTHLY', rotulo: 'Mensal' }, { type: 'YEARLY', rotulo: 'Anual' }, { type: 'INTERVAL', rotulo: 'A cada N' },
 ];
 const months = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
@@ -26,21 +26,25 @@ export function resumoDaAgenda(value: RecurrenceEditorValue, referenceDate: Date
     const dias = config.daysOfMonth;
     return `${dias && dias.length ? `Todo mês, dia ${[...dias].sort((a, b) => a - b).join(', ')}` : 'Todo mês'}${ate}`;
   }
+  if (type === 'INTERVAL') return `A cada ${config.everyDays ?? 2} dias${ate}`;
   return `Todo ano, ${config.day ?? referenceDate.getDate()}/${config.month ?? referenceDate.getMonth() + 1}${ate}`;
 }
 
 const control = 'min-h-12 w-full rounded-xl border border-white/20 bg-void p-3 text-base text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-mystic-gold';
 
 /** Edits only when the user acts. Opening a legacy record does not normalize it. */
-export function RecurrenceEditor({ value, onChange, referenceDate = new Date(), disabled = false }: {
+export function RecurrenceEditor({ value, onChange, referenceDate = new Date(), disabled = false, semHorario = false }: {
   value: RecurrenceEditorValue;
   onChange: (next: RecurrenceEditorValue) => void;
   referenceDate?: Date;
   disabled?: boolean;
+  /** Quem guarda o próprio horário e a data final (a Botica) esconde esses campos. */
+  semHorario?: boolean;
 }) {
   const id = useId();
   const monthly = value.type === 'MONTHLY';
   const yearly = value.type === 'YEARLY';
+  const interval = value.type === 'INTERVAL';
   const days = monthly ? value.config.daysOfMonth : value.config.daysOfWeek;
   const changeDays = (day: number) => {
     const next = days?.includes(day) ? days.filter(item => item !== day) : [...(days ?? []), day].sort((a, b) => a - b);
@@ -67,7 +71,14 @@ export function RecurrenceEditor({ value, onChange, referenceDate = new Date(), 
         }}>{item.rotulo}</button>)}
       </div>
     </div>
-    {yearly ? <div className="grid grid-cols-2 gap-3">
+    {interval ? <div className="grid grid-cols-2 gap-3">
+      <label className="space-y-2" htmlFor={`${id}-every`}><span className="rec-rotulo">A cada quantos dias</span>
+        <input id={`${id}-every`} className={control} type="number" inputMode="numeric" min={2} max={365} value={value.config.everyDays ?? ''}
+          onChange={event => { const config = { ...value.config }; if (event.target.value === '') delete config.everyDays; else config.everyDays = Number(event.target.value); onChange({ ...value, config }); }} /></label>
+      <label className="space-y-2" htmlFor={`${id}-anchor`}><span className="rec-rotulo">Contar a partir de</span>
+        <input id={`${id}-anchor`} className={control} type="date" value={value.config.anchor ?? ''}
+          onChange={event => { const config = { ...value.config }; if (event.target.value) config.anchor = event.target.value; else delete config.anchor; onChange({ ...value, config }); }} /></label>
+    </div> : yearly ? <div className="grid grid-cols-2 gap-3">
       <label className="space-y-2" htmlFor={`${id}-month`}><span className="rec-rotulo">Mês</span><select id={`${id}-month`} className={control} value={month} onChange={event => onChange({ ...value, config: { ...value.config, month: Number(event.target.value), day } })}>
         {months.map((name, index) => <option key={name} value={index + 1}>{name}</option>)}
       </select></label>
@@ -81,7 +92,7 @@ export function RecurrenceEditor({ value, onChange, referenceDate = new Date(), 
         </button>)}
       </div>
     </fieldset>}
-    <div className="rec-hora">
+    {!semHorario && <div className="rec-hora">
       <label className="space-y-2" htmlFor={`${id}-time`}><span className="rec-rotulo">Horário (opcional)</span>
         <input id={`${id}-time`} type="time" className={control} value={value.config.time ?? ''} onChange={event => setTime(event.target.value, '')} />
       </label>
@@ -91,16 +102,16 @@ export function RecurrenceEditor({ value, onChange, referenceDate = new Date(), 
           {DAY_PERIODS.map(period => <option key={period.id} value={period.id}>{period.label}</option>)}
         </select>
       </label>
-    </div>
-    <details className="rec-final" open={Boolean(value.config.until)}><summary>{value.config.until ? 'Data final definida' : 'Definir data final (opcional)'}</summary>
+    </div>}
+    {!semHorario && <details className="rec-final" open={Boolean(value.config.until)}><summary>{value.config.until ? 'Data final definida' : 'Definir data final (opcional)'}</summary>
     <label htmlFor={`${id}-until`} className="block space-y-2"><span className="rec-rotulo">Repetir até (opcional)</span>
       <input id={`${id}-until`} type="date" className={control} value={value.config.until ?? ''}
         onChange={event => { const config = { ...value.config }; if (event.target.value) config.until = event.target.value; else delete config.until; onChange({ ...value, config }); }} />
     </label>
-    </details>
+    </details>}
     {disabled ? <p className="text-sm text-white/60">A agenda é definida no ciclo principal.</p>
-      : <p className="text-sm text-white/60">{yearly ? `Uma vez por ano, em ${day}/${month}. ` : monthly ? 'Repete nos dias do mês escolhidos. ' : 'Repete nos dias da semana escolhidos. '}{(monthly || yearly) && 'Datas inexistentes são puladas, sem antecipação. '}O histórico de conclusões é preservado.</p>}
-    {!yearly && !days && <p className="text-sm text-mystic-gold">Agenda anterior sem dias definidos: aparece todos os dias. Escolha os dias para ajustar.</p>}
+      : <p className="text-sm text-white/60">{interval ? 'Repete a cada N dias contados a partir da data de referência; mudar o início do ciclo não desloca a contagem. ' : yearly ? `Uma vez por ano, em ${day}/${month}. ` : monthly ? 'Repete nos dias do mês escolhidos. ' : 'Repete nos dias da semana escolhidos. '}{(monthly || yearly) && 'Datas inexistentes são puladas, sem antecipação. '}O histórico de conclusões é preservado.</p>}
+    {!yearly && !interval && !days && <p className="text-sm text-mystic-gold">Agenda anterior sem dias definidos: aparece todos os dias. Escolha os dias para ajustar.</p>}
     {yearly && (value.config.month == null || value.config.day == null) && <p className="text-sm text-mystic-gold">Agenda anterior: mês e dia seguem a data de início. Altere os campos para definir outra data.</p>}
   </fieldset>;
 }

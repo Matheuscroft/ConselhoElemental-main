@@ -74,13 +74,17 @@ export interface BaseItem {
   clarityBonus?: { amount: number; draftId: string; at: string };
 }
 
-export type RecurrenceType = 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY';
+export type RecurrenceType = 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY' | 'INTERVAL';
 /** Months are 1–12. Missing fields are retained for legacy, unconfigured schedules. */
 export interface RecurrenceConfig {
   daysOfWeek?: number[];
   daysOfMonth?: number[];
   month?: number;
   day?: number;
+  /** `INTERVAL` only: repeats every N days (2–365), counted from `anchor`. */
+  everyDays?: number;
+  /** `INTERVAL` only: reference day YYYY-MM-DD that starts the count; editing the start date does not shift it. */
+  anchor?: string;
   /** Inclusive local date, YYYY-MM-DD; absent means no end date. */
   until?: string;
   /** Optional time of day, local HH:MM (24 h). Only orders and groups the routine; it never changes when a cycle is due. */
@@ -98,7 +102,7 @@ export interface Action extends BaseItem {
   /** Optional local date YYYY-MM-DD, independent of creation time and device time zone. */
   dueDate?: string | null;
   /** Native module that owns the item; `modulo_hidratacao` items follow the ordinary cycle rules. */
-  sourceModule?: 'modulo_treino' | 'modulo_hidratacao';
+  sourceModule?: 'modulo_treino' | 'modulo_hidratacao' | 'modulo_botica';
   sourceRefId?: string;
   type: 'TASK' | 'HABIT' | 'TASK_ITEM';
   lifecycleType: ActionLifecycleType | null;
@@ -163,7 +167,7 @@ export interface Task extends Action {
 
 /** Optional quantitative diary; entries do not award points or complete the habit. */
 export interface HabitDailyTracking { target: number; step: number; unit: string }
-export interface HabitDailyEntry { id: string; dateKey: string; quantity: number; unit: string; recordedAt: string; /** Recipiente da Hidratação usado neste registro. */ vesselId?: string; /** Hidratação: bebida que não é água pura, modo de servir e o volume bebido (quantity é o que conta para a meta). */ drinkId?: string; drinkMode?: string; drinkVolumeMl?: number; /** Hidratação: a meta do dia deste registro, em ml, para o histórico comparar cada dia com a meta que valia nele. */ target?: number }
+export interface HabitDailyEntry { id: string; dateKey: string; quantity: number; unit: string; recordedAt: string; /** Recipiente da Hidratação usado neste registro. */ vesselId?: string; /** Hidratação: bebida que não é água pura, modo de servir e o volume bebido (quantity é o que conta para a meta). */ drinkId?: string; drinkMode?: string; drinkVolumeMl?: number; /** Botica: a dose (horário do item) a que este registro pertence, e a quantidade tomada, para o estoque. */ doseId?: string; amount?: number; /** Hidratação: a meta do dia deste registro, em ml, para o histórico comparar cada dia com a meta que valia nele. */ target?: number }
 
 /** @deprecated View legado temporário; Habit canônico é uma Action com lifecycleType HABIT. */
 export interface Habit extends Action {
@@ -437,6 +441,8 @@ export interface User {
   pranaLevel?: number;
   /** Módulo de Hidratação: recipientes, perfil da meta e o ciclo do módulo. */
   hydration?: import('@/lib/hidratacao/meta').HydrationSettings;
+  /** Módulo Botica: itens, compras, usos avulsos e pulos. As doses tomadas ficam no ciclo de cada item. */
+  botica?: import('@/lib/botica/itens').BoticaSettings;
   id: string;
   name: string;
   avatar: string;

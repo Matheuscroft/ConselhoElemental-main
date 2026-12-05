@@ -1,0 +1,147 @@
+/**
+ * Módulo Botica, fase 1: itens, compras, usos avulsos e pulos em `user.botica` (perfil);
+ * as doses tomadas são `dailyEntries` do ciclo do item (um modelo de hábito, uma persistência).
+ * Todas as doses do dia marcadas concluem o ciclo pelas regras comuns; desmarcar uma desfaz.
+ * É código do módulo: chama as ações do Core, e o Core não importa nada daqui.
+ */
+import {
+  UNIDADE_DOSE, readBoticaSettings, validarItem, validarDose, validarQuantidade,
+  type BoticaSettings, type EntradaItem, type ItemBotica,
+} from '@/lib/botica/itens';
+import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { dateFromInput } from '@/lib/temporal/recurrence';
+import { agendaDoCiclo, dosesPorDia } from '@/lib/botica/itens';
+import type { Habit, HabitDailyEntry } from '@/types';
+import { isHabitCompletedOnDate } from './helpers';
+import type { StoreGet, StoreSet } from './types';
+
+/** O ciclo do item: o primeiro hábito raiz que o módulo criou para ele. */
+export const findBoticaHabit = (habits: readonly Habit[], itemId: string): Habit | undefined =>
+  habits.find(habit => habit.sourceModule === 'modulo_botica' && habit.sourceRefId === itemId && !habit.parentId);
+
+const dateFromKey = (key: string) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+
+export function createBoticaSlice(_set: StoreSet, get: StoreGet) {
+  const settings = (): BoticaSettings => readBoticaSettings(get().user.botica);
+  const save = (next: BoticaSettings) => get().updateUser({ botica: next });
+  const itemOf = (id: string): ItemBotica => {
+    const item = settings().itens.find(entry => entry.id === id);
+    if (!item) throw new Error('Item não encontrado.');
+    return item;
+  };
+
+  /** Conclusão acompanha as doses: todas marcadas concluem o dia; desmarcar uma desfaz. */
+  const settleDay = (itemId: string, date: Date) => {
+    const habit = findBoticaHabit(get().habits, itemId);
+    if (!habit?.dailyTracking) return;
+    const key = dailyDateKey(date);
+    const taken = (habit.dailyEntries ?? []).filter(entry => entry.dateKey === key && entry.unit === UNIDADE_DOSE).length;
+    const completed = isHabitCompletedOnDate(habit, date);
+    if (taken >= habit.dailyTracking.target && taken > 0 && !completed) get().completeHabit(habit.id, 0, date);
+    else if (taken < habit.dailyTracking.target && completed) get().uncompleteHabit(habit.id, date);
+  };
+
+  /** Cria ou atualiza o ciclo do item agendado; "quando necessário" não tem ciclo. Nunca apaga o ciclo. */
+  const syncHabit = (item: ItemBotica) => {
+    const existing = findBoticaHabit(get().habits, item.id);
+    if (item.necessario) return;
+    // Arquivar encerra a agenda ontem: o ciclo sai da rotina sem apagar o histórico de conclusões.
+    const ontem = new Date(); ontem.setDate(ontem.getDate() - 1);
+    const patch = {
+      title: item.nome, areaId: item.areaId, subareaId: item.subareaId, recurrenceType: item.recurrenceType,
+      recurrenceConfig: item.arquivado ? { ...agendaDoCiclo(item), until: dailyDateKey(ontem) } : agendaDoCiclo(item), startDate: dateFromInput(item.inicio) ?? new Date(),
+      dailyTracking: { target: dosesPorDia(item), step: 1, unit: UNIDADE_DOSE },
+    };
+    if (existing) { get().updateHabit(existing.id, patch); return; }
+    const habit = get().addHabit({
+      ...patch, description: 'Doses marcadas na Botica.', sourceModule: 'modulo_botica', sourceRefId: item.id, effortLevel: 1,
+    });
+    get().updateHabit(habit.id, { dailyTracking: patch.dailyTracking });
+  };
+
+  return {
+    boticaSettings: settings,
+
+    saveBoticaItem: (entrada: EntradaItem, id?: string): ItemBotica => {
+      const current = settings();
+      const previous = id ? current.itens.find(entry => entry.id === id) : undefined;
+      if (id && !previous) throw new Error('Item não encontrado.');
+      if (previous && previous.necessario !== entrada.necessario) throw new Error('Para trocar entre agenda e "quando necessário", crie outro item.');
+      const valid = validarItem(entrada, () => crypto.randomUUID());
+      const item: ItemBotica = { ...valid, id: previous?.id ?? crypto.randomUUID(), ...(previous?.arquivado ? { arquivado: true } : {}) };
+      save({ ...current, itens: previous ? current.itens.map(entry => entry.id === item.id ? item : entry) : [...current.itens, item] });
+      syncHabit(item);
+      return item;
+    },
+
+    setBoticaItemArchived: (itemId: string, arquivado: boolean) => {
+      const current = settings();
+      const item = { ...itemOf(itemId), ...(arquivado ? { arquivado: true } : {}) };
+      if (!arquivado) delete item.arquivado;
+      save({ ...current, itens: current.itens.map(entry => entry.id === itemId ? item : entry) });
+      syncHabit(item);
+    },
+
+    /** Marca a dose do dia. `recordedAt` permite "tomei em outro horário". Marcar de novo a mesma dose não duplica. */
+    takeBoticaDose: (itemId: string, doseId: string, date: Date = new Date(), recordedAt?: Date): string => {
+      const item = itemOf(itemId), horario = item.horarios.find(entry => entry.id === doseId);
+      const habit = findBoticaHabit(get().habits, itemId);
+      if (!horario || !habit || item.arquivado) throw new Error('Esta dose não está na agenda.');
+      const key = dailyDateKey(date);
+      const already = habit.dailyEntries?.find(entry => entry.dateKey === key && entry.doseId === doseId);
+      if (already) return already.id;
+      const entry: HabitDailyEntry = {
+        id: crypto.randomUUID(), dateKey: key, quantity: 1, unit: UNIDADE_DOSE, recordedAt: (recordedAt ?? new Date()).toISOString(),
+        doseId, amount: horario.dose,
+      };
+      get().updateHabit(habit.id, { dailyEntries: [...(habit.dailyEntries ?? []), entry] });
+      const current = settings();
+      if (current.pulos.some(p => p.itemId === itemId && p.doseId === doseId && p.dateKey === key)) {
+        save({ ...current, pulos: current.pulos.filter(p => !(p.itemId === itemId && p.doseId === doseId && p.dateKey === key)) });
+      }
+      settleDay(itemId, date);
+      return entry.id;
+    },
+
+    undoBoticaDose: (itemId: string, doseId: string, date: Date = new Date()) => {
+      const habit = findBoticaHabit(get().habits, itemId), key = dailyDateKey(date);
+      if (habit) get().updateHabit(habit.id, { dailyEntries: (habit.dailyEntries ?? []).filter(entry => !(entry.dateKey === key && entry.doseId === doseId)) });
+      const current = settings();
+      save({ ...current, pulos: current.pulos.filter(p => !(p.itemId === itemId && p.doseId === doseId && p.dateKey === key)) });
+      settleDay(itemId, date);
+    },
+
+    /** Pular não conta como dose: registra no histórico, não conclui nem desconta do estoque. */
+    skipBoticaDose: (itemId: string, doseId: string, date: Date = new Date()) => {
+      const item = itemOf(itemId), key = dailyDateKey(date);
+      if (!item.horarios.some(entry => entry.id === doseId)) throw new Error('Esta dose não está na agenda.');
+      get().undoBoticaDose(itemId, doseId, date);
+      const current = settings();
+      save({ ...current, pulos: [...current.pulos, { id: crypto.randomUUID(), itemId, doseId, dateKey: key, recordedAt: new Date().toISOString() }] });
+    },
+
+    /** Uso avulso ("quando necessário"): desconta do estoque, entra no histórico, não pontua. */
+    useBoticaAsNeeded: (itemId: string, dose: number, date: Date = new Date()): string => {
+      const item = itemOf(itemId);
+      if (!item.necessario) throw new Error('Este item tem agenda; marque as doses no dia.');
+      const valid = validarDose(dose, item.forma);
+      const current = settings(), uso = { id: crypto.randomUUID(), itemId, dose: valid, dateKey: dailyDateKey(date), recordedAt: new Date().toISOString() };
+      save({ ...current, usos: [...current.usos, uso] });
+      return uso.id;
+    },
+    undoBoticaUse: (usoId: string) => { const current = settings(); save({ ...current, usos: current.usos.filter(u => u.id !== usoId) }); },
+
+    addBoticaPurchase: (itemId: string, quantidade: number, date: Date = new Date()) => {
+      itemOf(itemId);
+      const current = settings();
+      save({ ...current, lancamentos: [...current.lancamentos, { id: crypto.randomUUID(), itemId, tipo: 'compra', quantidade: validarQuantidade(quantidade), dateKey: dailyDateKey(date), recordedAt: new Date().toISOString() }] });
+    },
+    /** Acerto manual do estoque: lança a diferença (positiva ou negativa), nunca sobrescreve o histórico. */
+    adjustBoticaStock: (itemId: string, diferenca: number, date: Date = new Date()) => {
+      itemOf(itemId);
+      const current = settings();
+      save({ ...current, lancamentos: [...current.lancamentos, { id: crypto.randomUUID(), itemId, tipo: 'ajuste', quantidade: validarQuantidade(diferenca, true), dateKey: dailyDateKey(date), recordedAt: new Date().toISOString() }] });
+    },
+    boticaDateFromKey: dateFromKey,
+  };
+}

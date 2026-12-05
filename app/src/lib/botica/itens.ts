@@ -1,0 +1,265 @@
+/**
+ * Módulo Botica, fase 1 (Matheus, 05/12/2026): remédios, suplementos e cuidados.
+ *
+ * Puro: sem stores, armazenamento ou rede. O app registra o que foi prescrito ou escolhido pela
+ * pessoa; não sugere dose, não confere interação e não substitui orientação médica.
+ * Nome de remédio é dado de saúde: não vai em URL, log nem texto de notificação.
+ *
+ * O estoque nunca é um número gravado: é a soma das compras e ajustes menos as doses tomadas
+ * (as do ciclo do item e os usos avulsos). Assim, dois aparelhos descontando juntos se somam.
+ */
+import type { RecurrenceConfig, RecurrenceType } from '@/types';
+import { dateFromInput, dateToInput, recurrenceMatchesDate, validateRecurrence } from '@/lib/temporal/recurrence';
+
+export type CategoriaBotica = 'remedio' | 'suplemento' | 'cuidado';
+export type FormaBotica = 'comprimido' | 'capsula' | 'liquido' | 'gotas' | 'spray' | 'inalador' | 'po' | 'sache' | 'creme' | 'gel' | 'shampoo' | 'colirio' | 'adesivo' | 'injecao';
+
+export const SUBAREA_MEDICAMENTOS = 'sub-saude-fisica-medicamentos';
+export const UNIDADE_DOSE = 'dose';
+export const AREA_PADRAO: Record<CategoriaBotica, { areaId: string; subareaId: string }> = {
+  remedio: { areaId: 'area-saude-fisica', subareaId: SUBAREA_MEDICAMENTOS },
+  suplemento: { areaId: 'area-nutricao', subareaId: 'sub-nutricao-suplementacao' },
+  cuidado: { areaId: 'area-saude-fisica', subareaId: 'sub-saude-fisica-pele' },
+};
+export const CATEGORIAS: ReadonlyArray<{ valor: CategoriaBotica; rotulo: string }> = [
+  { valor: 'remedio', rotulo: 'Remédio' }, { valor: 'suplemento', rotulo: 'Suplemento' }, { valor: 'cuidado', rotulo: 'Cuidado' },
+];
+/** A unidade da dose vem da forma: a pessoa não escolhe "unidade" solta. */
+export const FORMAS: ReadonlyArray<{ valor: FormaBotica; rotulo: string; unidade: string; passo: number; contavel: boolean }> = [
+  { valor: 'comprimido', rotulo: 'Comprimido', unidade: 'comprimido', passo: 0.5, contavel: true },
+  { valor: 'capsula', rotulo: 'Cápsula', unidade: 'cápsula', passo: 1, contavel: true },
+  { valor: 'liquido', rotulo: 'Líquido', unidade: 'ml', passo: 0.5, contavel: true },
+  { valor: 'gotas', rotulo: 'Gotas', unidade: 'gotas', passo: 1, contavel: true },
+  { valor: 'spray', rotulo: 'Spray', unidade: 'jato', passo: 1, contavel: true },
+  { valor: 'inalador', rotulo: 'Inalador', unidade: 'inalação', passo: 1, contavel: true },
+  { valor: 'po', rotulo: 'Pó', unidade: 'g', passo: 0.5, contavel: true },
+  { valor: 'sache', rotulo: 'Sachê', unidade: 'sachê', passo: 1, contavel: true },
+  { valor: 'creme', rotulo: 'Creme ou pomada', unidade: 'aplicação', passo: 1, contavel: false },
+  { valor: 'gel', rotulo: 'Gel', unidade: 'aplicação', passo: 1, contavel: false },
+  { valor: 'shampoo', rotulo: 'Shampoo', unidade: 'aplicação', passo: 1, contavel: false },
+  { valor: 'colirio', rotulo: 'Colírio', unidade: 'gotas', passo: 1, contavel: true },
+  { valor: 'adesivo', rotulo: 'Adesivo', unidade: 'adesivo', passo: 1, contavel: true },
+  { valor: 'injecao', rotulo: 'Injeção', unidade: 'aplicação', passo: 1, contavel: true },
+];
+export const formaDe = (forma: FormaBotica) => FORMAS.find(item => item.valor === forma) ?? FORMAS[0];
+
+export interface HorarioBotica { id: string; hora: string; dose: number }
+export interface ItemBotica {
+  id: string;
+  nome: string;
+  principioAtivo?: string;
+  concentracao?: string;
+  forma: FormaBotica;
+  categoria: CategoriaBotica;
+  areaId: string;
+  subareaId: string;
+  instrucoes?: string;
+  /** Sem agenda: uso avulso ("quando necessário"). Não cria ciclo nem pontua. */
+  necessario: boolean;
+  horarios: HorarioBotica[];
+  recurrenceType: RecurrenceType;
+  recurrenceConfig: RecurrenceConfig;
+  /** YYYY-MM-DD */
+  inicio: string;
+  fim?: string;
+  /** Avisar quando o estoque durar menos que isto. */
+  avisoDias: number;
+  arquivado?: boolean;
+}
+export type TipoLancamento = 'compra' | 'ajuste';
+/** Compra soma; ajuste soma ou subtrai (acerto manual). Lançamentos nunca são editados, só somados. */
+export interface LancamentoEstoque { id: string; itemId: string; tipo: TipoLancamento; quantidade: number; dateKey: string; recordedAt: string }
+export interface UsoAvulso { id: string; itemId: string; dose: number; dateKey: string; recordedAt: string }
+export interface PuloDeDose { id: string; itemId: string; doseId: string; dateKey: string; recordedAt: string }
+export interface BoticaSettings { itens: ItemBotica[]; lancamentos: LancamentoEstoque[]; usos: UsoAvulso[]; pulos: PuloDeDose[] }
+
+export const LIMITES = { nomeMax: 60, textoMax: 200, doseMax: 100, horariosMax: 8, avisoMinDias: 1, avisoMaxDias: 90, quantidadeMax: 100000 } as const;
+
+export const boticaVazia = (): BoticaSettings => ({ itens: [], lancamentos: [], usos: [], pulos: [] });
+const lista = <T,>(value: unknown, ok: (item: unknown) => item is T): T[] => Array.isArray(value) ? value.filter(ok) : [];
+const rec = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+const chave = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+const horaValida = (value: unknown): value is string => typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+
+/** Lê o que veio do armazenamento ou da conta; o que estiver malformado é descartado, nunca quebra a tela. */
+export function readBoticaSettings(value: unknown): BoticaSettings {
+  if (!rec(value)) return boticaVazia();
+  const itens = lista(value.itens, (item): item is ItemBotica => rec(item) && typeof item.id === 'string' && typeof item.nome === 'string'
+    && FORMAS.some(forma => forma.valor === item.forma) && CATEGORIAS.some(cat => cat.valor === item.categoria) && Array.isArray(item.horarios));
+  const lancamentos = lista(value.lancamentos, (item): item is LancamentoEstoque => rec(item) && typeof item.id === 'string' && typeof item.itemId === 'string'
+    && Number.isFinite(item.quantidade) && chave(item.dateKey));
+  const usos = lista(value.usos, (item): item is UsoAvulso => rec(item) && typeof item.id === 'string' && typeof item.itemId === 'string' && Number.isFinite(item.dose) && chave(item.dateKey));
+  const pulos = lista(value.pulos, (item): item is PuloDeDose => rec(item) && typeof item.id === 'string' && typeof item.itemId === 'string' && typeof item.doseId === 'string' && chave(item.dateKey));
+  return { itens, lancamentos, usos, pulos };
+}
+
+export interface EntradaItem {
+  nome: string; principioAtivo?: string; concentracao?: string; forma: FormaBotica; categoria: CategoriaBotica;
+  areaId?: string; subareaId?: string; instrucoes?: string; necessario: boolean;
+  horarios: ReadonlyArray<{ id?: string; hora: string; dose: number }>;
+  recurrenceType: RecurrenceType; recurrenceConfig: RecurrenceConfig; inicio: string; fim?: string; avisoDias?: number;
+}
+
+const texto = (value: string | undefined, max: number, rotulo: string) => {
+  const limpo = (value ?? '').trim();
+  if (limpo.length > max) throw new Error(`${rotulo}: até ${max} letras.`);
+  return limpo || undefined;
+};
+
+export function validarDose(dose: number, forma: FormaBotica): number {
+  const { passo, unidade } = formaDe(forma);
+  if (!Number.isFinite(dose) || dose <= 0 || dose > LIMITES.doseMax || Math.abs(dose / passo - Math.round(dose / passo)) > 1e-9) {
+    throw new Error(`A dose precisa ser um múltiplo de ${String(passo).replace('.', ',')} ${unidade}, até ${LIMITES.doseMax}.`);
+  }
+  return dose;
+}
+
+/** Valida e normaliza o que a pessoa digitou. Os horários saem em ordem, com id estável. */
+export function validarItem(entrada: EntradaItem, novoId: () => string): Omit<ItemBotica, 'id'> {
+  const nome = texto(entrada.nome, LIMITES.nomeMax, 'Nome');
+  if (!nome) throw new Error('Dê um nome ao item.');
+  if (!FORMAS.some(item => item.valor === entrada.forma)) throw new Error('Escolha a forma.');
+  if (!CATEGORIAS.some(item => item.valor === entrada.categoria)) throw new Error('Escolha a categoria.');
+  if (!chave(entrada.inicio)) throw new Error('Escolha a data de início.');
+  if (entrada.fim !== undefined && (!chave(entrada.fim) || entrada.fim < entrada.inicio)) throw new Error('A data final deve ser igual ou posterior ao início.');
+  const padrao = AREA_PADRAO[entrada.categoria];
+  const aviso = entrada.avisoDias ?? 7;
+  if (!Number.isInteger(aviso) || aviso < LIMITES.avisoMinDias || aviso > LIMITES.avisoMaxDias) throw new Error(`O aviso de estoque vai de ${LIMITES.avisoMinDias} a ${LIMITES.avisoMaxDias} dias.`);
+  const horarios: HorarioBotica[] = [];
+  if (!entrada.necessario) {
+    if (!entrada.horarios.length) throw new Error('Informe pelo menos um horário.');
+    if (entrada.horarios.length > LIMITES.horariosMax) throw new Error(`No máximo ${LIMITES.horariosMax} horários por dia.`);
+    for (const horario of entrada.horarios) {
+      if (!horaValida(horario.hora)) throw new Error('Horário inválido.');
+      horarios.push({ id: horario.id ?? novoId(), hora: horario.hora, dose: validarDose(horario.dose, entrada.forma) });
+    }
+    if (new Set(horarios.map(item => item.hora)).size !== horarios.length) throw new Error('Há dois horários iguais.');
+    horarios.sort((a, b) => a.hora.localeCompare(b.hora));
+  }
+  const recurrenceConfig: RecurrenceConfig = { ...entrada.recurrenceConfig };
+  // "A cada N dias" conta do início do tratamento quando a pessoa não escolheu outra referência.
+  if (entrada.recurrenceType === 'INTERVAL' && !recurrenceConfig.anchor) recurrenceConfig.anchor = entrada.inicio;
+  delete recurrenceConfig.time; delete recurrenceConfig.period;
+  if (entrada.fim) recurrenceConfig.until = entrada.fim; else delete recurrenceConfig.until;
+  if (!entrada.necessario) validarAgenda(entrada.recurrenceType, recurrenceConfig, entrada.inicio);
+  return {
+    nome, forma: entrada.forma, categoria: entrada.categoria,
+    ...(texto(entrada.principioAtivo, LIMITES.nomeMax, 'Princípio ativo') ? { principioAtivo: texto(entrada.principioAtivo, LIMITES.nomeMax, 'Princípio ativo') } : {}),
+    ...(texto(entrada.concentracao, 40, 'Concentração') ? { concentracao: texto(entrada.concentracao, 40, 'Concentração') } : {}),
+    ...(texto(entrada.instrucoes, LIMITES.textoMax, 'Instruções') ? { instrucoes: texto(entrada.instrucoes, LIMITES.textoMax, 'Instruções') } : {}),
+    areaId: entrada.areaId || padrao.areaId, subareaId: entrada.subareaId || padrao.subareaId,
+    necessario: entrada.necessario, horarios, recurrenceType: entrada.recurrenceType, recurrenceConfig,
+    inicio: entrada.inicio, ...(entrada.fim ? { fim: entrada.fim } : {}), avisoDias: aviso,
+  };
+}
+
+function validarAgenda(tipo: RecurrenceType, config: RecurrenceConfig, inicio: string) {
+  validateRecurrence(tipo, config, inicio);
+}
+
+/** O ciclo leva o primeiro horário, só para ordenar a rotina. */
+export const agendaDoCiclo = (item: ItemBotica): RecurrenceConfig => ({ ...item.recurrenceConfig, ...(item.horarios[0] ? { time: item.horarios[0].hora } : {}) });
+
+/** Alvo diário do ciclo: o número de doses do dia. */
+export const dosesPorDia = (item: ItemBotica) => item.horarios.length;
+
+export const itemNoDia = (item: ItemBotica, data: Date): boolean => !item.arquivado && !item.necessario
+  && recurrenceMatchesDate({ recurrenceType: item.recurrenceType, recurrenceConfig: item.recurrenceConfig, createdAt: item.inicio, startDate: item.inicio }, data);
+
+export interface DoseDoDia {
+  item: ItemBotica; horario: HorarioBotica;
+  estado: 'pendente' | 'tomada' | 'pulada';
+  /** Instante em que foi marcada; pode ser outro horário que o previsto. */
+  registradaEm?: string; entradaId?: string;
+}
+export interface EntradaDose { id: string; itemId?: string; doseId?: string; dateKey: string; recordedAt: string; amount?: number }
+
+/** As doses de um dia, em ordem de horário, com o que já foi marcado. `entradas` são as do ciclo de cada item. */
+export function dosesDoDia(settings: BoticaSettings, entradas: ReadonlyMap<string, readonly EntradaDose[]>, data: Date, dateKey: string): DoseDoDia[] {
+  const doses: DoseDoDia[] = [];
+  for (const item of settings.itens) {
+    if (!itemNoDia(item, data)) continue;
+    for (const horario of item.horarios) {
+      const tomada = (entradas.get(item.id) ?? []).find(entrada => entrada.dateKey === dateKey && entrada.doseId === horario.id);
+      const pulo = settings.pulos.find(p => p.itemId === item.id && p.doseId === horario.id && p.dateKey === dateKey);
+      doses.push({ item, horario, estado: tomada ? 'tomada' : pulo ? 'pulada' : 'pendente',
+        ...(tomada ? { registradaEm: tomada.recordedAt, entradaId: tomada.id } : pulo ? { registradaEm: pulo.recordedAt } : {}) });
+    }
+  }
+  return doses.sort((a, b) => a.horario.hora.localeCompare(b.horario.hora) || a.item.nome.localeCompare(b.item.nome, 'pt-BR'));
+}
+
+/** Estoque atual: compras e ajustes menos doses tomadas e usos avulsos. `null` para item não contável. */
+export function estoqueDe(item: ItemBotica, settings: BoticaSettings, tomadas: readonly EntradaDose[]): number | null {
+  if (!formaDe(item.forma).contavel) return null;
+  const entrou = settings.lancamentos.filter(l => l.itemId === item.id).reduce((soma, l) => soma + l.quantidade, 0);
+  const saiu = tomadas.reduce((soma, d) => soma + (d.amount ?? 0), 0) + settings.usos.filter(u => u.itemId === item.id).reduce((soma, u) => soma + u.dose, 0);
+  return Math.round((entrou - saiu) * 1000) / 1000;
+}
+
+/** Consumo diário previsto: a soma das doses do dia vezes a fração de dias em que a agenda dispara. */
+export function consumoDiario(item: ItemBotica): number {
+  if (item.necessario) return 0;
+  const porDia = item.horarios.reduce((soma, h) => soma + h.dose, 0);
+  const { recurrenceType: tipo, recurrenceConfig: cfg } = item;
+  const fracao = tipo === 'INTERVAL' ? 1 / (cfg.everyDays || 1)
+    : tipo === 'MONTHLY' ? (cfg.daysOfMonth?.length ?? 1) / 30
+      : tipo === 'YEARLY' ? 1 / 365
+        : (cfg.daysOfWeek?.length ?? 7) / 7;
+  return porDia * fracao;
+}
+
+export interface SituacaoEstoque { estoque: number; diasRestantes: number | null; avisar: boolean; acabou: boolean }
+export function situacaoDoEstoque(item: ItemBotica, estoque: number | null): SituacaoEstoque | null {
+  if (estoque === null) return null;
+  const consumo = consumoDiario(item);
+  const diasRestantes = consumo > 0 ? Math.floor(Math.max(0, estoque) / consumo) : null;
+  return { estoque, diasRestantes, acabou: estoque <= 0 && (consumo > 0 || estoque < 0), avisar: diasRestantes !== null && diasRestantes < item.avisoDias };
+}
+
+export function validarQuantidade(quantidade: number, permitirNegativa = false): number {
+  if (!Number.isFinite(quantidade) || quantidade === 0 || Math.abs(quantidade) > LIMITES.quantidadeMax || (!permitirNegativa && quantidade < 0)) {
+    throw new Error(permitirNegativa ? 'Informe uma quantidade diferente de zero.' : 'Informe uma quantidade maior que zero.');
+  }
+  return Math.round(quantidade * 1000) / 1000;
+}
+
+/** Busca por nome ou princípio ativo, sem acento nem caixa. */
+export function buscarItens(itens: readonly ItemBotica[], busca: string): ItemBotica[] {
+  const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('pt-BR');
+  const alvo = norm(busca.trim());
+  if (!alvo) return [...itens];
+  return itens.filter(item => norm(item.nome).includes(alvo) || norm(item.principioAtivo ?? '').includes(alvo));
+}
+
+export const DURACAO_MAX_DIAS = 366;
+
+/** Último dia de um tratamento de `dias` dias que começa em `inicio` (o dia do início conta como o primeiro). */
+export function fimPorDuracao(inicio: string, dias: number): string | null {
+  if (!Number.isInteger(dias) || dias < 1 || dias > DURACAO_MAX_DIAS) return null;
+  const base = chave(inicio) ? dateFromInput(inicio) : null;
+  if (!base) return null;
+  base.setDate(base.getDate() + dias - 1);
+  return dateToInput(base);
+}
+
+/** Quantos dias vai de `inicio` a `fim`, contando os dois; `null` se a data final vier antes do início. */
+export function duracaoEmDias(inicio: string, fim: string): number | null {
+  const a = chave(inicio) ? dateFromInput(inicio) : null, b = chave(fim) ? dateFromInput(fim) : null;
+  if (!a || !b) return null;
+  const dias = Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000) + 1;
+  return dias >= 1 ? dias : null;
+}
+
+/** Total de doses de um tratamento com data final: cada dia em que a agenda dispara vezes os horários. `null` sem fim. */
+export function totalDeDoses(item: Pick<ItemBotica, 'horarios' | 'recurrenceType' | 'recurrenceConfig' | 'inicio' | 'fim' | 'necessario'>): number | null {
+  if (item.necessario || !item.fim) return null;
+  const dias = duracaoEmDias(item.inicio, item.fim);
+  if (!dias || dias > 3660) return null;
+  const dia = dateFromInput(item.inicio);
+  if (!dia) return null;
+  const agenda = { recurrenceType: item.recurrenceType, recurrenceConfig: item.recurrenceConfig, createdAt: item.inicio, startDate: item.inicio };
+  let diasComDose = 0;
+  for (let i = 0; i < dias; i++, dia.setDate(dia.getDate() + 1)) if (recurrenceMatchesDate(agenda, dia)) diasComDose++;
+  return diasComDose * item.horarios.length;
+}

@@ -1,5 +1,6 @@
 /** The main store: its state and actions (`useAppStore` in `src/stores/appStore.ts`). */
 import type { ProfileReminders, ReminderMutation } from '@/lib/reminders/profile-reminders';
+import type { BoticaSettings, EntradaItem, ItemBotica } from '@/lib/botica/itens';
 import type { HydrationSettings, PerfilHidratacao, Recipiente, TipoRecipiente } from '@/lib/hidratacao/meta';
 import type { AchievementKind } from '@/lib/achievement-completion';
 import type { NativeActionCompletion } from '@/lib/core/native-action-completion';
@@ -20,6 +21,18 @@ export interface AppState {
   drinkBeverage: (drink: { drinkId: string; volumeMl: number; mode: string; vesselId?: string }, date?: Date) => string;
   drinkWaterAmount: (volumeMl: number, date?: Date) => string;
   undoWater: (entryId: string) => void;
+  // ========== BOTICA (src/stores/app/botica.ts) ==========
+  boticaSettings: () => BoticaSettings;
+  saveBoticaItem: (entrada: EntradaItem, id?: string) => ItemBotica;
+  setBoticaItemArchived: (itemId: string, arquivado: boolean) => void;
+  takeBoticaDose: (itemId: string, doseId: string, date?: Date, recordedAt?: Date) => string;
+  undoBoticaDose: (itemId: string, doseId: string, date?: Date) => void;
+  skipBoticaDose: (itemId: string, doseId: string, date?: Date) => void;
+  useBoticaAsNeeded: (itemId: string, dose: number, date?: Date) => string;
+  undoBoticaUse: (usoId: string) => void;
+  addBoticaPurchase: (itemId: string, quantidade: number, date?: Date) => void;
+  adjustBoticaStock: (itemId: string, diferenca: number, date?: Date) => void;
+  boticaDateFromKey: (key: string) => Date;
   // ========== CONTAS ==========
   // ========== USUÁRIO ==========
   user: User;

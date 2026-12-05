@@ -38,6 +38,8 @@ import { validateRecurrence, dateToInput } from '@/lib/temporal/recurrence';
 import { advanceDailyView } from '@/lib/cycles/daily-view';
 import { CycleDailyCounter } from '@/components/cycles/CycleDailyCounter';
 import { HydrationCycleLink } from '@/components/hidratacao/HydrationCycleLink';
+import { BoticaCycleLink } from '@/components/botica/BoticaCycleLink';
+import { BoticaDoseLinha, doseTomada, linhasDeDose, type LinhaDeDose } from '@/components/botica/BoticaDoseLinha';
 import { subitemKind, summarizeSubitems } from '@/components/cycles/subitem-semantics';
 import { CycleSubitemIdentity } from '@/components/cycles/CycleSubitemIdentity';
 import { CycleExecutionActions } from '@/components/cycles/CycleExecutionActions';
@@ -2362,6 +2364,7 @@ export const Ciclos: React.FC = () => {
                           </div>
 
                           {habit.sourceModule === 'modulo_hidratacao' ? <HydrationCycleLink habit={habit} date={selectedDate} />
+                            : habit.sourceModule === 'modulo_botica' ? <BoticaCycleLink habit={habit} date={selectedDate} />
                             : <CycleDailyCounter key={`${habit.id}:${selectedDate.toDateString()}`} habit={habit} date={selectedDate}
                             onConfigure={config => configureHabitDailyTracking(habit.id, config)} onRecord={() => { recordHabitQuantity(habit.id, selectedDate); }} onRemove={id => removeHabitQuantity(habit.id, id)} />}
                           <CycleExecutionActions name={habit.title} completed={completed} startLabel={subitemSummary.actionableCount ? "Executar etapas" : "Iniciar"}
@@ -2397,12 +2400,25 @@ export const Ciclos: React.FC = () => {
               }
               // Visão Horário: uma seção por parte do dia, cada uma pela hora marcada; sem horário, no fim. Só leitura.
               if (cycleLayout === 'time') {
-                const secoes = groupByDayPeriod(orderedVisibleCards, (card) => card.type === 'habit' ? card.habit.recurrenceConfig : card.summary.sequence.recurrenceConfig);
+                // O ciclo de um item da Botica vira uma linha por dose, cada uma no seu horário.
+                type LinhaHorario = { card: (typeof orderedVisibleCards)[number] } | { dose: LinhaDeDose };
+                const linhas: LinhaHorario[] = orderedVisibleCards.flatMap((card): LinhaHorario[] => {
+                  if (card.type === 'habit' && card.habit.sourceModule === 'modulo_botica') {
+                    const doses = linhasDeDose(card.habit, useAppStore.getState().user.botica);
+                    if (doses.length) return doses.map(dose => ({ dose }));
+                  }
+                  return [{ card }];
+                });
+                const feita = (linha: LinhaHorario) => 'dose' in linha ? doseTomada(linha.dose, selectedDate) : isMixedCardCompleted(linha.card);
+                const secoes = groupByDayPeriod(linhas, (linha) => 'dose' in linha ? { time: linha.dose.horario.hora }
+                  : linha.card.type === 'habit' ? linha.card.habit.recurrenceConfig : linha.card.summary.sequence.recurrenceConfig);
                 return <>{secoes.map((secao, indice) => <React.Fragment key={secao.period ?? 'sem-horario'}>
                   {indice > 0 && <hr className="ds-filete" aria-hidden="true" />}
                   <section className="cyc-periodo" data-periodo={secao.period ?? 'nenhum'} aria-labelledby={`periodo-${secao.period ?? 'nenhum'}`}>
-                    <header className="cyc-periodo-cab"><h4 id={`periodo-${secao.period ?? 'nenhum'}`}>{secao.label}</h4><span className="cyc-cordao-conta"><b>{secao.items.filter(isMixedCardCompleted).length}</b> de {secao.items.length}</span></header>
-                    <div className="cyc-cordao-lista">{secao.items.map((card) => renderCard(card, groupSealed && isSealedInGroup(card)))}</div>
+                    <header className="cyc-periodo-cab"><h4 id={`periodo-${secao.period ?? 'nenhum'}`}>{secao.label}</h4><span className="cyc-cordao-conta"><b>{secao.items.filter(feita).length}</b> de {secao.items.length}</span></header>
+                    <div className="cyc-cordao-lista">{secao.items.map((linha) => 'dose' in linha
+                      ? <BoticaDoseLinha key={`${linha.dose.item.id}:${linha.dose.horario.id}`} linha={linha.dose} date={selectedDate} />
+                      : renderCard(linha.card, groupSealed && isSealedInGroup(linha.card)))}</div>
                   </section>
                 </React.Fragment>)}</>;
               }

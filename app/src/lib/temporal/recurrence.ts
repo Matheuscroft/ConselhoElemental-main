@@ -33,6 +33,16 @@ export function recurrenceMatchesDate(schedule: RecurrenceSchedule, value: Date 
       const day = config.day ?? start.getDate();
       return date.getMonth() + 1 === month && date.getDate() === day;
     }
+    case 'INTERVAL': {
+      const every = config.everyDays;
+      if (!Number.isInteger(every) || every! < 2) return false;
+      const anchor = config.anchor ? operationalDate(config.anchor) : start;
+      if (!anchor) return false;
+      // Calendar-day difference through UTC day numbers, so DST never shifts the count.
+      const dayNumber = (item: Date) => Math.floor(Date.UTC(item.getFullYear(), item.getMonth(), item.getDate()) / 86400000);
+      const gap = dayNumber(date) - dayNumber(anchor);
+      return gap >= 0 && gap % every! === 0;
+    }
     default:
       return false;
   }
@@ -41,6 +51,7 @@ export function recurrenceMatchesDate(schedule: RecurrenceSchedule, value: Date 
 export function defaultRecurrenceConfig(type: RecurrenceType, anchor: Date): RecurrenceConfig {
   if (type === 'YEARLY') return { month: anchor.getMonth() + 1, day: anchor.getDate() };
   if (type === 'MONTHLY') return { daysOfMonth: [anchor.getDate()] };
+  if (type === 'INTERVAL') return { everyDays: 2, anchor: dateToInput(anchor) };
   return { daysOfWeek: type === 'WEEKLY' ? [anchor.getDay()] : [0, 1, 2, 3, 4, 5, 6] };
 }
 
@@ -58,6 +69,11 @@ export function validateRecurrence(type: RecurrenceType, config: RecurrenceConfi
     if (!days?.length || days.some(day => !Number.isInteger(day) || day < min || day > max)) {
       throw new Error(type === 'MONTHLY' ? 'Escolha pelo menos um dia do mês.' : 'Escolha pelo menos um dia da semana.');
     }
+    return;
+  }
+  if (type === 'INTERVAL') {
+    if (!Number.isInteger(config.everyDays) || config.everyDays! < 2 || config.everyDays! > 365) throw new Error('Escolha de 2 a 365 dias entre as repetições.');
+    if (config.anchor === undefined || !dateFromInput(config.anchor)) throw new Error('Escolha a data de referência da contagem.');
     return;
   }
   if (type !== 'YEARLY' || !Number.isInteger(config.month) || !Number.isInteger(config.day)

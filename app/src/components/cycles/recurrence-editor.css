@@ -6,11 +6,11 @@
 
 .rec-segmentos {
   --rec-i: 0;
-  position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 4px;
+  position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 4px;
   border: 1px solid rgb(var(--el-muted) / .22); border-radius: 16px; background: rgb(var(--el-canvas) / .55);
 }
 .rec-pilula {
-  position: absolute; inset-block: 4px; inset-inline-start: 4px; inline-size: calc((100% - 8px) / 4); border-radius: 12px;
+  position: absolute; inset-block: 4px; inset-inline-start: 4px; inline-size: calc((100% - 8px) / 5); border-radius: 12px;
   background: linear-gradient(180deg, rgb(var(--el-gold) / .26), rgb(var(--el-gold) / .1)); box-shadow: inset 0 0 0 1px rgb(var(--el-gold) / .45), 0 3px 0 rgb(var(--el-gold) / .22);
   transform: translateX(calc(var(--rec-i) * 100%)); transition: transform var(--ds-duration-settle) var(--ds-ease-conjure);
 }
@@ -46,3 +46,6 @@
 .rec-final > summary::before { content: '+'; display: grid; place-items: center; inline-size: 22px; block-size: 22px; margin-inline-end: 8px; border-radius: 50%; border: 1px solid rgb(var(--el-gold) / .45); font-size: 15px; line-height: 1; }
 .rec-final[open] > summary::before { content: '–'; }
 .rec-hora { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+
+/* Cinco segmentos cabem em 320 px: rótulo menor e sem quebra no meio da palavra. */
+.rec-segmento { min-inline-size: 0; padding-inline: 2px; font-size: clamp(.72rem, 3.4vw, 1rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

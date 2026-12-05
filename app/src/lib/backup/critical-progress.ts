@@ -97,6 +97,9 @@ export function auditCriticalProgress(snapshot: ProgressSnapshot): CriticalProgr
         if (typeof month !== 'number' || typeof day !== 'number' || !Number.isInteger(month) || !Number.isInteger(day)
           || month < 1 || month > 12 || day < 1 || day > new Date(2000, month, 0).getDate()) add(path, 'Data de recorrência anual inválida.');
       }
+      const { everyDays, anchor } = item.recurrenceConfig;
+      if (everyDays !== undefined && (typeof everyDays !== 'number' || !Number.isInteger(everyDays) || everyDays < 2 || everyDays > 365)) add(path, 'Intervalo de recorrência inválido.');
+      if (anchor !== undefined && !validDayKey(anchor)) add(path, 'Data de referência da recorrência inválida.');
       for (const [key, min, max] of [['daysOfWeek', 0, 6], ['daysOfMonth', 1, 31]] as const) {
         const days = item.recurrenceConfig[key];
         if (days !== undefined && (!Array.isArray(days) || days.some(day => !Number.isInteger(day) || day < min || day > max))) add(path, 'Dias de recorrência inválidos.');

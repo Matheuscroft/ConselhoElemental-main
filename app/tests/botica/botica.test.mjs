@@ -1,0 +1,153 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fixture } from '../cycles/load-store.mjs';
+import { loadComponent } from '../elemental/load-component.mjs';
+
+const lib = loadComponent('src/lib/botica/itens.ts');
+const hoje = () => new Date();
+const chave = (d = hoje()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const entrada = (extra = {}) => ({
+  nome: 'Creatina', forma: 'po', categoria: 'suplemento', necessario: false, inicio: chave(),
+  horarios: [{ hora: '08:00', dose: 5 }], recurrenceType: 'DAILY', recurrenceConfig: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] }, ...extra,
+});
+const ciclo = (store, id) => store.getState().habits.find(h => h.sourceModule === 'modulo_botica' && h.sourceRefId === id);
+const completo = (store, id) => Boolean(ciclo(store, id).completions.some(c => String(c.dateKey ?? c.completionDate).slice(0, 10) === chave()));
+
+test('validação: dose pelo passo da forma, horários únicos, datas e aviso', () => {
+  const nid = () => 'id';
+  assert.throws(() => lib.validarItem(entrada({ nome: ' ' }), nid));
+  assert.throws(() => lib.validarItem(entrada({ forma: 'comprimido', horarios: [{ hora: '08:00', dose: 0.3 }] }), nid));
+  assert.doesNotThrow(() => lib.validarItem(entrada({ forma: 'comprimido', horarios: [{ hora: '08:00', dose: 0.5 }] }), nid));
+  assert.throws(() => lib.validarItem(entrada({ horarios: [{ hora: '08:00', dose: 5 }, { hora: '08:00', dose: 5 }] }), nid));
+  assert.throws(() => lib.validarItem(entrada({ horarios: [{ hora: '25:00', dose: 5 }] }), nid));
+  assert.throws(() => lib.validarItem(entrada({ horarios: [] }), nid));
+  assert.throws(() => lib.validarItem(entrada({ fim: '2000-01-01' }), nid));
+  assert.throws(() => lib.validarItem(entrada({ avisoDias: 0 }), nid));
+  const ok = lib.validarItem(entrada({ horarios: [{ hora: '20:00', dose: 5 }, { hora: '08:00', dose: 5 }], fim: '2099-01-01' }), nid);
+  assert.deepEqual(ok.horarios.map(h => h.hora), ['08:00', '20:00']);
+  assert.equal(ok.recurrenceConfig.until, '2099-01-01');
+  assert.equal(ok.areaId, 'area-nutricao');
+  assert.equal(lib.validarItem(entrada({ categoria: 'remedio' }), nid).subareaId, 'sub-saude-fisica-medicamentos');
+  assert.equal(lib.validarItem(entrada({ recurrenceType: 'INTERVAL', recurrenceConfig: { everyDays: 3 } }), nid).recurrenceConfig.anchor, chave());
+  assert.equal(lib.validarItem(entrada({ necessario: true, horarios: [], recurrenceType: 'DAILY', recurrenceConfig: {} }), nid).horarios.length, 0);
+});
+
+test('leitura descarta lixo e a busca acha por nome ou princípio ativo, sem acento', () => {
+  assert.deepEqual(lib.readBoticaSettings({ itens: [{ lixo: 1 }], usos: 'x' }), { itens: [], lancamentos: [], usos: [], pulos: [] });
+  const itens = [{ nome: 'Dipirona', principioAtivo: 'Metamizol' }, { nome: 'Vitamina D' }];
+  assert.equal(lib.buscarItens(itens, 'metamizól').length, 1);
+  assert.equal(lib.buscarItens(itens, 'vit').length, 1);
+});
+
+test('ciclo do item: criado com alvo = doses, conclui só com todas as doses e desfaz ao desmarcar', () => {
+  const { store } = fixture();
+  const item = store.getState().saveBoticaItem(entrada({ horarios: [{ hora: '08:00', dose: 5 }, { hora: '20:00', dose: 5 }] }));
+  const habit = ciclo(store, item.id);
+  assert.equal(habit.dailyTracking.target, 2);
+  assert.equal(habit.recurrenceConfig.time, '08:00');
+  const [a, b] = item.horarios;
+  store.getState().takeBoticaDose(item.id, a.id);
+  assert.equal(completo(store, item.id), false);
+  store.getState().takeBoticaDose(item.id, a.id);
+  assert.equal(ciclo(store, item.id).dailyEntries.length, 1, 'marcar de novo não duplica');
+  store.getState().takeBoticaDose(item.id, b.id);
+  assert.equal(completo(store, item.id), true);
+  store.getState().undoBoticaDose(item.id, b.id);
+  assert.equal(completo(store, item.id), false);
+});
+
+test('pular não conta como dose; marcar depois tira o pulo', () => {
+  const { store } = fixture();
+  const item = store.getState().saveBoticaItem(entrada());
+  const dose = item.horarios[0];
+  store.getState().skipBoticaDose(item.id, dose.id);
+  assert.equal(store.getState().boticaSettings().pulos.length, 1);
+  assert.equal(ciclo(store, item.id).dailyEntries?.length ?? 0, 0);
+  assert.equal(completo(store, item.id), false);
+  store.getState().takeBoticaDose(item.id, dose.id, hoje(), new Date());
+  assert.equal(store.getState().boticaSettings().pulos.length, 0);
+  assert.equal(completo(store, item.id), true);
+});
+
+test('estoque: compras e ajustes menos doses e usos; aviso por dias restantes', () => {
+  const { store } = fixture();
+  const s = store.getState();
+  const item = s.saveBoticaItem(entrada({ forma: 'capsula', horarios: [{ hora: '08:00', dose: 2 }], avisoDias: 7 }));
+  const leitura = () => { const cfg = store.getState().boticaSettings(); const it = cfg.itens[0]; const doses = ciclo(store, item.id).dailyEntries ?? []; return lib.estoqueDe(it, cfg, doses.map(d => ({ ...d, itemId: item.id }))); };
+  s.addBoticaPurchase(item.id, 30);
+  assert.equal(leitura(), 30);
+  s.takeBoticaDose(item.id, item.horarios[0].id);
+  assert.equal(leitura(), 28);
+  s.adjustBoticaStock(item.id, -3);
+  assert.equal(leitura(), 25);
+  const sit = lib.situacaoDoEstoque(store.getState().boticaSettings().itens[0], 25);
+  assert.equal(sit.diasRestantes, 12);
+  assert.equal(sit.avisar, false);
+  assert.equal(lib.situacaoDoEstoque(store.getState().boticaSettings().itens[0], 10).avisar, true);
+  assert.throws(() => s.addBoticaPurchase(item.id, 0));
+  assert.equal(lib.estoqueDe({ ...store.getState().boticaSettings().itens[0], forma: 'creme' }, store.getState().boticaSettings(), []), null);
+});
+
+test('"quando necessário": sem ciclo, sem pontos, desconta do estoque', () => {
+  const { store } = fixture();
+  const s = store.getState();
+  const item = s.saveBoticaItem(entrada({ nome: 'Analgésico', forma: 'comprimido', categoria: 'remedio', necessario: true, horarios: [], recurrenceConfig: {} }));
+  assert.equal(ciclo(store, item.id), undefined);
+  s.addBoticaPurchase(item.id, 10);
+  const uso = s.useBoticaAsNeeded(item.id, 1);
+  const cfg = store.getState().boticaSettings();
+  assert.equal(lib.estoqueDe(cfg.itens[0], cfg, []), 9);
+  assert.throws(() => s.takeBoticaDose(item.id, 'x'));
+  s.undoBoticaUse(uso);
+  assert.equal(store.getState().boticaSettings().usos.length, 0);
+  assert.throws(() => s.saveBoticaItem(entrada(), item.id), /crie outro item/);
+});
+
+test('"a cada N dias" no item: só dispara no ritmo, e arquivar encerra a agenda sem apagar o ciclo', () => {
+  const { store } = fixture();
+  const s = store.getState();
+  const item = s.saveBoticaItem(entrada({ recurrenceType: 'INTERVAL', recurrenceConfig: { everyDays: 3, anchor: chave() } }));
+  const dia = n => { const d = hoje(); d.setDate(d.getDate() + n); return d; };
+  assert.deepEqual([0, 1, 2, 3].map(n => lib.itemNoDia(item, dia(n))), [true, false, false, true]);
+  s.setBoticaItemArchived(item.id, true);
+  assert.ok(ciclo(store, item.id), 'o ciclo continua, com a agenda encerrada');
+  assert.equal(lib.itemNoDia(store.getState().boticaSettings().itens[0], hoje()), false);
+  s.setBoticaItemArchived(item.id, false);
+  assert.equal(ciclo(store, item.id).recurrenceConfig.until, undefined);
+});
+
+test('doses do dia saem em ordem de horário e refletem tomada, pulo e pendência', () => {
+  const { store } = fixture();
+  const s = store.getState();
+  const a = s.saveBoticaItem(entrada({ nome: 'B', horarios: [{ hora: '20:00', dose: 5 }] }));
+  const b = s.saveBoticaItem(entrada({ nome: 'A', horarios: [{ hora: '08:00', dose: 5 }, { hora: '12:00', dose: 5 }] }));
+  s.takeBoticaDose(b.id, b.horarios[0].id);
+  s.skipBoticaDose(b.id, b.horarios[1].id);
+  const cfg = store.getState().boticaSettings();
+  const entradas = new Map(cfg.itens.map(i => [i.id, (ciclo(store, i.id).dailyEntries ?? [])]));
+  const doses = lib.dosesDoDia(cfg, entradas, hoje(), chave());
+  assert.deepEqual(doses.map(d => [d.horario.hora, d.estado]), [['08:00', 'tomada'], ['12:00', 'pulada'], ['20:00', 'pendente']]);
+  assert.equal(a.nome, 'B');
+});
+
+test('área escolhida vale sobre a padrão da categoria; sem escolha segue a categoria', () => {
+  const nid = () => 'id';
+  const escolhida = lib.validarItem(entrada({ categoria: 'remedio', areaId: 'area-nutricao', subareaId: 'sub-nutricao-suplementacao' }), nid);
+  assert.deepEqual([escolhida.areaId, escolhida.subareaId], ['area-nutricao', 'sub-nutricao-suplementacao']);
+  assert.equal(lib.validarItem(entrada({ categoria: 'cuidado' }), nid).subareaId, 'sub-saude-fisica-pele');
+});
+
+test('duração vira data final (o início conta) e a data final vira duração; total de doses', () => {
+  assert.equal(lib.fimPorDuracao('2026-12-05', 10), '2026-12-14');
+  assert.equal(lib.fimPorDuracao('2026-12-05', 1), '2026-12-05');
+  assert.equal(lib.fimPorDuracao('2026-12-25', 10), '2027-01-03');
+  assert.equal(lib.fimPorDuracao('2028-02-27', 3), '2028-02-29');
+  assert.equal(lib.fimPorDuracao('2026-12-05', 0), null);
+  assert.equal(lib.fimPorDuracao('2026-12-05', 400), null);
+  assert.equal(lib.duracaoEmDias('2026-12-05', '2026-12-14'), 10);
+  assert.equal(lib.duracaoEmDias('2026-12-05', '2026-12-04'), null);
+  const base = { horarios: [{ id: 'a', hora: '08:00', dose: 1 }, { id: 'b', hora: '20:00', dose: 1 }], recurrenceType: 'DAILY', recurrenceConfig: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] }, inicio: '2026-12-05', fim: '2026-12-14', necessario: false };
+  assert.equal(lib.totalDeDoses(base), 20, '10 dias, 2 doses por dia');
+  assert.equal(lib.totalDeDoses({ ...base, recurrenceType: 'INTERVAL', recurrenceConfig: { everyDays: 2, anchor: '2026-12-05' } }), 10, 'dia sim, dia não: 5 dias x 2');
+  assert.equal(lib.totalDeDoses({ ...base, fim: undefined }), null);
+});
