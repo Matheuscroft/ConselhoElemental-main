@@ -23,6 +23,9 @@ export interface Liquido {
 export interface Bebida {
   id: string;
   nome: string;
+  /** Flavours that share one card of the carousel, and the flavour's short name. */
+  familia?: string;
+  sabor?: string;
   /** Parte do volume que conta para a meta. */
   fator: number;
   cafeinaPor100?: number;
@@ -51,8 +54,11 @@ export const BEBIDAS: readonly Bebida[] = [
   { id: 'gas', nome: 'Água com gás', fator: 1, feminino: true, modos: ['frio', 'ambiente'], modoPadrao: 'frio',
     liquido: { claro: [.88, .95, .97], fundo: [.64, .81, .86], corpo: .5, bolhas: true },
     forma: copo([[0, 33], [8, 37], [196, 38]]), volumes: [150, 200, 270] },
-  { id: 'suco', nome: 'Suco de laranja', fator: .88, kcalPor100: 45, modos: ['frio', 'ambiente'], modoPadrao: 'frio',
+  { id: 'suco', nome: 'Suco de laranja', familia: 'Suco', sabor: 'Laranja', fator: .88, kcalPor100: 45, modos: ['frio', 'ambiente'], modoPadrao: 'frio',
     liquido: { claro: [.99, .66, .3], fundo: [.86, .34, .08], corpo: .97 },
+    forma: copo([[0, 42], [10, 47], [168, 56]]), volumes: [150, 220, 300] },
+  { id: 'limao', nome: 'Suco de limão', familia: 'Suco', sabor: 'Limão', fator: .9, kcalPor100: 25, modos: ['frio', 'ambiente'], modoPadrao: 'frio',
+    liquido: { claro: [.95, .94, .56], fundo: [.78, .76, .2], corpo: .86 },
     forma: copo([[0, 42], [10, 47], [168, 56]]), volumes: [150, 220, 300] },
   { id: 'matcha', nome: 'Matcha latte', fator: .9, cafeinaPor100: 28, modos: ['quente', 'frio'], modoPadrao: 'quente',
     liquido: { claro: [.68, .8, .42], fundo: [.45, .62, .22], corpo: .99, camada: { cor: [.92, .9, .84], ate: .42 } },

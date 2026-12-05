@@ -39,6 +39,12 @@ export function Brim({ recipientes, total, alvo, inicial, alcancada, onFechar, o
     return ultima.modos.includes(inicial?.mode as Modo) ? { [ultima.id]: inicial!.mode as Modo } : {};
   });
   const bebida = bebidaDe(bebidaId);
+  // The card of a family reopens the flavour last picked.
+  const [sabores, setSabores] = useState<Record<string, string>>(() => bebida.familia ? { [bebida.familia]: bebida.id } : {});
+  const cartoes = BEBIDAS.filter((item, i) => !item.familia || BEBIDAS.findIndex(outra => outra.familia === item.familia) === i)
+    .map(item => item.familia ? bebidaDe(sabores[item.familia] ?? item.id) : item);
+  const irmas = bebida.familia ? BEBIDAS.filter(item => item.familia === bebida.familia) : [];
+  const escolherSabor = (id: string) => { setSabores(atual => ({ ...atual, [bebida.familia!]: id })); setBebidaId(id); };
   const agua = bebida.id === 'agua';
   const vaso = recipientes.find(item => item.id === vasoId) ?? recipientes[0] ?? COPO_LIVRE;
   const modo = modos[bebida.id] ?? bebida.modoPadrao;
@@ -103,6 +109,10 @@ export function Brim({ recipientes, total, alvo, inicial, alcancada, onFechar, o
         aria-label={`${item.nome}, ${numero(item.volumeMl)} ml`} onClick={() => setVasoId(item.id)}>{item.nome}</button>)}
     </div>}
 
+    {irmas.length > 0 && <div className="brim-vasos" role="radiogroup" aria-label="Sabor">
+      {irmas.map(item => <button key={item.id} type="button" role="radio" aria-checked={item.id === bebida.id} onClick={() => escolherSabor(item.id)}>{item.sabor}</button>)}
+    </div>}
+
     <Palco forma={formaDaBebida(bebida, vaso)} chave={chave} liquido={bebida.liquido} gelo={modo === 'frio'} vapor={modo === 'quente'}
       capacidade={capacidade} volume={volume} bebendo={bebendo} reduzido={reduzido} onVolume={setVolume}>
       <p className="brim-fatos">
@@ -124,9 +134,9 @@ export function Brim({ recipientes, total, alvo, inicial, alcancada, onFechar, o
 
     <p className="brim-legenda" id="brim-escolha">O que você bebeu?</p>
     <div className="brim-carrossel" ref={carrossel} role="radiogroup" aria-labelledby="brim-escolha">
-      {BEBIDAS.map(item => <button key={item.id} type="button" role="radio" aria-checked={item.id === bebida.id} onClick={() => setBebidaId(item.id)}>
+      {cartoes.map(item => <button key={item.familia ?? item.id} type="button" role="radio" aria-checked={item.id === bebida.id} onClick={() => setBebidaId(item.id)}>
         {thumbs ? <img className="brim-mini" src={thumbs[item.id]} alt="" /> : <Recipiente3D forma={formaDaBebida(item)} fracao={.7} miniatura />}
-        <span>{item.nome}</span>
+        <span>{item.familia ?? item.nome}</span>
       </button>)}
     </div>
 

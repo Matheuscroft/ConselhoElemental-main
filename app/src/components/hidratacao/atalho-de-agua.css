@@ -17,6 +17,8 @@
 .agua-atalho-onda { position: absolute; inset-inline: -40%; inset-block-end: 0; block-size: calc(12% + var(--nivel) * 78%);
   background: linear-gradient(180deg, rgb(112 196 246), rgb(28 98 172)); border-radius: 45% 55% 0 0 / 8px 6px 0 0; transition: block-size 700ms cubic-bezier(.2,.8,.2,1); }
 .agua-atalho-miolo > svg { position: relative; filter: drop-shadow(0 1px 3px rgb(0 0 0 / .55)); }
+/* Goal reached: water to the brim, no wave gap on top. */
+.agua-atalho[data-cheio] .agua-atalho-onda { block-size: 100%; border-radius: 0; }
 .agua-atalho[data-cheio] { box-shadow: 0 6px 18px rgb(0 0 0 / .5), 0 0 24px rgb(120 200 255 / .65); }
 .agua-atalho:focus-visible { outline: 2px solid rgb(var(--el-gold) / .8); outline-offset: 3px; }
 .agua-atalho:active { scale: .94; }

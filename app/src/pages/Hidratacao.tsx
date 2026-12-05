@@ -1,8 +1,11 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Archive, ArchiveRestore, Coffee, CupSoda, GlassWater, Milk, Minus, Plus, Undo2 } from 'lucide-react';
+import { Coffee, Eye, EyeOff, GlassWater, Minus, Plus, Undo2, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Brim, type Gole } from '@/components/hidratacao/Brim';
+import { miniaturas } from '@/components/hidratacao/palco-agua';
+import { Recipiente3D } from '@/components/hidratacao/Recipiente3D';
+import { formaDe } from '@/lib/hidratacao/brim';
 import { BEBIDAS, bebidaDe, rotuloDoModo, type Modo } from '@/lib/hidratacao/bebidas';
 import { useAppStore } from '@/stores/appStore';
 import { dailyQuantity } from '@/lib/cycles/daily-tracking';
@@ -17,10 +20,10 @@ import './hidratacao.css';
 
 const ml = (value: number) => `${value.toLocaleString('pt-BR')} ml`;
 const hora = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-const ICONES: Record<TipoRecipiente, typeof GlassWater> = { copo: GlassWater, garrafa: Milk, caneca: Coffee, squeeze: CupSoda };
 const TIPOS: { valor: TipoRecipiente; rotulo: string }[] = [
   { valor: 'copo', rotulo: 'Copo' }, { valor: 'garrafa', rotulo: 'Garrafa' }, { valor: 'squeeze', rotulo: 'Squeeze' },
 ];
+const VOLUME_MIN = 50;
 const CLIMAS: { valor: ClimaHidratacao; rotulo: string }[] = [
   { valor: 'ameno', rotulo: 'Ameno' }, { valor: 'quente', rotulo: 'Quente' }, { valor: 'muito_quente', rotulo: 'Muito quente' },
 ];
@@ -54,7 +57,8 @@ export function Hidratacao() {
   // Feedback shows in the section where the action happened.
   const [retorno, setRetorno] = useState<{ onde: Secao; aviso: string; erro: string }>({ onde: 'beber', aviso: '', erro: '' });
   const agir = (onde: Secao, acao: () => void, mensagem: string) => {
-    try { acao(); setRetorno({ onde, aviso: mensagem, erro: '' }); } catch (error) { setRetorno({ onde, aviso: '', erro: erroDe(error) }); }
+    try { acao(); setRetorno({ onde, aviso: mensagem, erro: '' }); return true; }
+    catch (error) { setRetorno({ onde, aviso: '', erro: erroDe(error) }); return false; }
   };
   const retornoEm = (onde: Secao) => <>
     <p className="hidra-mensagem" role="status">{retorno.onde === onde ? retorno.aviso : ''}</p>
@@ -89,22 +93,22 @@ export function Hidratacao() {
         <DialogTitle className="hidra-folha-titulo">{ajustes === 'meta' ? 'Quanto beber por dia' : 'Sua água'}</DialogTitle>
         <DialogDescription className="sr-only">Meta diária, registros de hoje e recipientes.</DialogDescription>
         <MetaSecao perfil={settings.perfil} retorno={retornoEm('meta')} onSalvar={perfil => agir('meta', () => saveHydrationProfile(perfil), `Meta de ${ml(calcularMetaDiaria(perfil).metaMl)} salva.`)} />
-        {ajustes === 'meta' ? <button type="button" className="ds-botao hidra-mais" data-tipo="fantasma" onClick={() => setAjustes('tudo')}>Ver registros e recipientes</button> : <>
-        <section className="hidra-bloco material-pedra" aria-labelledby={`${id}-hoje`}>
-          <div className="ds-secao"><h2 id={`${id}-hoje`}>Hoje</h2><small>{items.length === 1 ? '1 registro' : `${items.length} registros`}</small></div>
+        {ajustes === 'meta' ? <button type="button" className="hidra-mais" onClick={() => setAjustes('tudo')}>Ver registros e recipientes</button> : <>
+        <section className="hidra-bloco" aria-labelledby={`${id}-hoje`}>
+          <div className="hidra-cabeca"><h2 id={`${id}-hoje`}>Hoje</h2><small>{items.length === 1 ? '1 registro' : `${items.length} registros`}</small></div>
           {items.length === 0 ? <p className="hidra-vazio">Nenhum registro hoje. Comece pelo que estiver à mão.</p>
-          : <ol className="hidra-registros">{[...items].reverse().map(entry => <li key={entry.id} className="ds-linha">
-            {entry.drinkId ? <Coffee aria-hidden="true" /> : <GlassWater aria-hidden="true" />}
-            <span><strong>{nomeDe(entry)}</strong> <small>{hora(entry.recordedAt)}{entry.drinkVolumeMl && entry.drinkVolumeMl !== entry.quantity ? ` · ${ml(entry.drinkVolumeMl)} no copo` : ''}</small>
+          : <ol className="hidra-registros">{[...items].reverse().map(entry => <li key={entry.id}>
+            <span className="hidra-selo" aria-hidden="true">{entry.drinkId ? <Coffee size={18} /> : <GlassWater size={18} />}</span>
+            <span className="hidra-quem"><strong>{nomeDe(entry)}</strong><small>{hora(entry.recordedAt)}{entry.drinkVolumeMl && entry.drinkVolumeMl !== entry.quantity ? ` · ${ml(entry.drinkVolumeMl)} no copo` : ''}</small>
               {alcance?.registro.id === entry.id && <small className="hidra-marco">Meta alcançada</small>}</span>
-            <span className="hidra-registro-acoes"><span className="ds-linha-valor">{ml(entry.quantity)}</span>
-              <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Desfazer ${nomeDe(entry)} das ${hora(entry.recordedAt)}`}
-                onClick={() => agir('beber', () => undoWater(entry.id), 'Registro desfeito.')}><Undo2 size={16} aria-hidden="true" /></button></span>
+            <b>{ml(entry.quantity)}</b>
+            <button type="button" className="hidra-icone" aria-label={`Desfazer ${nomeDe(entry)} das ${hora(entry.recordedAt)}`}
+              onClick={() => agir('beber', () => undoWater(entry.id), 'Registro desfeito.')}><Undo2 size={16} aria-hidden="true" /></button>
           </li>)}</ol>}
-          <Link className="ds-elo" to="/ciclos">Ver em Ciclos</Link>
+          <Link className="hidra-elo" to="/ciclos">Ver em Ciclos</Link>
         </section>
         <RecipientesSecao recipientes={deAgua} retorno={retornoEm('recipientes')}
-          onAdd={(nome, volume, tipo) => agir('recipientes', () => { addHydrationVessel(nome, volume, tipo); }, `${nome.trim()} adicionado aos recipientes.`)}
+          onAdd={(nome, volume, tipo) => agir('recipientes', () => { addHydrationVessel(nome, volume, tipo); }, `${nome} adicionado aos recipientes.`)}
           onArquivar={(recipiente, arquivado) => agir('recipientes', () => setHydrationVesselArchived(recipiente.id, arquivado), arquivado ? `${recipiente.nome} escondido.` : `${recipiente.nome} de volta.`)} />
         </>}
       </DialogContent>
@@ -112,39 +116,62 @@ export function Hidratacao() {
   </main>;
 }
 
+const chaveDoVaso = (tipo: TipoRecipiente) => `vaso-${tipo}`;
+const REFERENCIA: Record<TipoRecipiente, number> = { copo: 250, garrafa: 600, caneca: 350, squeeze: 750 };
+
+/** The same 3D glass of the logger, one drawing per kind of vessel. */
+function useVasos() {
+  const [vasos] = useState(() => miniaturas(TIPOS.map(({ valor }) => ({
+    chave: chaveDoVaso(valor), forma: formaDe({ tipo: valor, volumeMl: REFERENCIA[valor] }), liquido: BEBIDAS[0].liquido,
+  }))));
+  return (tipo: TipoRecipiente) => vasos
+    ? <img src={vasos[chaveDoVaso(tipo)]} alt="" />
+    : <Recipiente3D forma={formaDe({ tipo, volumeMl: REFERENCIA[tipo] })} fracao={.7} miniatura />;
+}
+
 function RecipientesSecao({ recipientes, retorno, onAdd, onArquivar }: {
-  recipientes: Recipiente[]; retorno: ReactNode; onAdd: (nome: string, volume: number, tipo: TipoRecipiente) => void; onArquivar: (recipiente: Recipiente, arquivado: boolean) => void;
+  recipientes: Recipiente[]; retorno: ReactNode; onAdd: (nome: string, volume: number, tipo: TipoRecipiente) => boolean; onArquivar: (recipiente: Recipiente, arquivado: boolean) => void;
 }) {
   const id = useId();
+  const desenho = useVasos();
+  const [criando, setCriando] = useState(false);
   const [nome, setNome] = useState('');
-  const [volume, setVolume] = useState('');
-  const [tipo, setTipo] = useState<TipoRecipiente>('copo');
+  const [volume, setVolume] = useState(500);
+  const [tipo, setTipo] = useState<TipoRecipiente>('garrafa');
+  const sugerido = `${TIPOS.find(item => item.valor === tipo)!.rotulo} ${ml(volume)}`;
+  const mudar = (valor: number) => setVolume(Math.min(LIMITES.volumeMaxMl, Math.max(VOLUME_MIN, valor)));
   const enviar = (event: FormEvent) => {
     event.preventDefault();
-    onAdd(nome, Number(volume), tipo);
-    setNome(''); setVolume('');
+    if (!onAdd(nome.trim() || sugerido, volume, tipo)) return;
+    setNome(''); setCriando(false);
   };
-  return <section className="hidra-bloco material-pedra" aria-labelledby={`${id}-titulo`}>
-    <div className="ds-secao"><h2 id={`${id}-titulo`}>Recipientes</h2><small>Esconda os que não usa</small></div>
-    <ul className="hidra-lista">{recipientes.map(recipiente => {
-      const Icone = ICONES[recipiente.tipo] ?? GlassWater;
-      return <li key={recipiente.id} className="ds-linha" data-arquivado={recipiente.arquivado ? '' : undefined}>
-        <Icone aria-hidden="true" />
-        <span><strong>{recipiente.nome}</strong> <small>{ml(recipiente.volumeMl)}{recipiente.padrao ? '' : ' · seu'}</small></span>
-        <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => onArquivar(recipiente, !recipiente.arquivado)}>
-          {recipiente.arquivado ? <><ArchiveRestore size={16} aria-hidden="true" />Mostrar</> : <><Archive size={16} aria-hidden="true" />Esconder</>}
-          <span className="sr-only"> {recipiente.nome}</span>
+  return <section className="hidra-bloco" aria-labelledby={`${id}-titulo`}>
+    <div className="hidra-cabeca"><h2 id={`${id}-titulo`}>Recipientes</h2><small>Esconda os que não usa</small></div>
+    <ul className="hidra-vasos">
+      {recipientes.map(recipiente => <li key={recipiente.id} data-arquivado={recipiente.arquivado ? '' : undefined}>
+        {desenho(recipiente.tipo)}
+        <strong>{recipiente.nome}</strong><small>{ml(recipiente.volumeMl)}</small>
+        <button type="button" className="hidra-icone" aria-label={`${recipiente.arquivado ? 'Mostrar' : 'Esconder'} ${recipiente.nome}`} onClick={() => onArquivar(recipiente, !recipiente.arquivado)}>
+          {recipiente.arquivado ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
         </button>
-      </li>;
-    })}</ul>
-    <form className="hidra-form" onSubmit={enviar} aria-labelledby={`${id}-novo`}>
+      </li>)}
+      <li className="hidra-novo-cartao"><button type="button" aria-expanded={criando} onClick={() => setCriando(aberto => !aberto)}>
+        {criando ? <X size={22} aria-hidden="true" /> : <Plus size={22} aria-hidden="true" />}<span>{criando ? 'Fechar' : 'Novo'}</span></button></li>
+    </ul>
+    {criando && <form className="hidra-criar" onSubmit={enviar} aria-labelledby={`${id}-novo`}>
       <h3 id={`${id}-novo`}>Novo recipiente</h3>
-      <label htmlFor={`${id}-nome`}>Nome<input id={`${id}-nome`} required maxLength={LIMITES.nomeMax} placeholder="Ex.: Garrafa térmica" value={nome} onChange={event => setNome(event.target.value)} /></label>
-      <label htmlFor={`${id}-volume`}>Volume (ml)<input id={`${id}-volume`} required type="number" inputMode="numeric" min={LIMITES.volumeMinMl} max={LIMITES.volumeMaxMl} step={1} value={volume} onChange={event => setVolume(event.target.value)} /></label>
-      <label htmlFor={`${id}-tipo`}>Tipo<select id={`${id}-tipo`} value={tipo} onChange={event => setTipo(event.target.value as TipoRecipiente)}>
-        {TIPOS.map(item => <option key={item.valor} value={item.valor}>{item.rotulo}</option>)}</select></label>
-      <button type="submit" className="elemental-action"><Plus size={18} aria-hidden="true" />Adicionar</button>
-    </form>
+      <div className="hidra-tipos" role="radiogroup" aria-label="Tipo">{TIPOS.map(item =>
+        <button key={item.valor} type="button" role="radio" aria-checked={tipo === item.valor} onClick={() => { setTipo(item.valor); setVolume(REFERENCIA[item.valor]); }}>
+          {desenho(item.valor)}<span>{item.rotulo}</span></button>)}</div>
+      <div className="hidra-passo">
+        <button type="button" aria-label="Menos 50 ml" disabled={volume <= VOLUME_MIN} onClick={() => mudar(volume - 50)}><Minus size={20} aria-hidden="true" /></button>
+        <p aria-live="polite"><strong>{volume.toLocaleString('pt-BR')}</strong> <small>ml</small></p>
+        <button type="button" aria-label="Mais 50 ml" disabled={volume >= LIMITES.volumeMaxMl} onClick={() => mudar(volume + 50)}><Plus size={20} aria-hidden="true" /></button>
+      </div>
+      <input type="range" className="hidra-regua" aria-label="Volume em ml" min={VOLUME_MIN} max={LIMITES.volumeMaxMl} step={50} value={volume} onChange={event => mudar(Number(event.target.value))} />
+      <label htmlFor={`${id}-nome`}>Nome (opcional)<input id={`${id}-nome`} maxLength={LIMITES.nomeMax} placeholder={sugerido} value={nome} onChange={event => setNome(event.target.value)} /></label>
+      <button type="submit" className="hidra-principal">Adicionar {ml(volume)}</button>
+    </form>}
     {retorno}
   </section>;
 }
@@ -165,7 +192,7 @@ function MetaSecao({ perfil, retorno, onSalvar }: { perfil: PerfilHidratacao; re
   };
   const previa = (() => { try { return calcularMetaDiaria(rascunho); } catch { return null; } })();
   const definir = (valor: number) => onSalvar({ ...perfil, metaManualMl: Math.min(LIMITES.metaMaxMl, Math.max(LIMITES.metaMinMl, valor)) });
-  return <section className="hidra-bloco material-vidro" data-element="agua" aria-labelledby={`${id}-titulo`}>
+  return <section className="hidra-bloco" aria-labelledby={`${id}-titulo`}>
     <h2 id={`${id}-titulo`} className="sr-only">Sua meta</h2>
     <div className="hidra-passo">
       <button type="button" aria-label="Diminuir 100 ml" disabled={atual.metaMl <= LIMITES.metaMinMl} onClick={() => definir(atual.metaMl - 100)}><Minus size={20} aria-hidden="true" /></button>
@@ -186,7 +213,7 @@ function MetaSecao({ perfil, retorno, onSalvar }: { perfil: PerfilHidratacao; re
           <label><input type="checkbox" checked={lactante} onChange={event => setLactante(event.target.checked)} />Amamentação</label>
         </div>
         {previa && <ul className="hidra-partes">{previa.partes.map((parte, i) => <li key={parte.rotulo}><span>{parte.rotulo}</span><span>{parte.ml > 0 && i > 0 ? '+' : ''}{ml(parte.ml)}</span></li>)}</ul>}
-        <button type="submit" className="elemental-action">Usar {previa ? ml(previa.metaMl) : 'o cálculo'}</button>
+        <button type="submit" className="hidra-principal">Usar {previa ? ml(previa.metaMl) : 'o cálculo'}</button>
       </form>
       <p className="hidra-nota">Estimativa de bem-estar a partir das referências da EFSA e das National Academies (35 ml por kg, com ajustes). Não substitui orientação médica: com doença renal ou cardíaca, siga a meta do seu médico.</p>
     </details>
