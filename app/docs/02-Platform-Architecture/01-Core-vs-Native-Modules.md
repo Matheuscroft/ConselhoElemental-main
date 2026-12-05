@@ -30,6 +30,7 @@ Um **Módulo Nativo não é uma entidade de domínio alienígena ou independente
 | **Grimório** | Leitura & Conteúdo (`area-leitura-conteudo`) | Ar | Planejamento de livros, sessões e progresso por páginas/capítulos. |
 | **Módulo de Treino** | Saúde Física (`area-saude-fisica`, Terra) e Alta Performance (`area-alta-performance`, Fogo), conforme o foco definido pelo usuário | Terra e Fogo | Planejamento de exercícios, séries, repetições e carga. |
 | **Hidratação** | Nutrição › Hidratação (`area-nutricao`, `sub-nutricao-hidratacao`) | Terra | Recipientes, registro por volume e meta diária calculada. Ver "Módulo de Hidratação" abaixo. |
+| **Botica** (proposto, 05/12/2026; ainda não implementado) | Por item: Saúde Física › Medicamentos e tratamentos (subárea nova), Nutrição › Suplementação, Saúde Física › Saúde da pele, ou outra escolhida | Terra | Remédios, suplementos e cuidados: doses por horário, estoque calculado. Ver "Módulo Botica" abaixo. |
 
 O módulo pode manter seus próprios dados operacionais (por exemplo, catálogo de livros ou séries e repetições), mas a atividade que participa da gamificação deve ser representada no Core por uma `Action` ou `Habit` com uma ou mais áreas válidas. O módulo não cria um novo Elemento nem uma entidade estrutural paralela para substituir `Action`/`Habit`.
 
@@ -215,6 +216,21 @@ Rota `/hidratacao`, aberta pela subárea Hidratação (Terra › Nutrição) e p
 - **Pontuação e Prana.** Nenhuma regra nova: o XP é o de qualquer ciclo concluído, e o Prana não muda. Prana da Água (por volume, Ushapan, espaçamento, secura no fechamento do dia) é a fase 3 e depende de aprovação de Matheus em ADR próprio.
 - **Meta.** 35 ml/kg limitados a 1,5–4 L (2 L sem peso informado), +10%/+20% para clima quente/muito quente, +300 ml gestação, +700 ml amamentação (EFSA), teto de 5 L; meta manual de 0,5 a 6 L substitui o cálculo. Aviso quando a última hora passa de 1 L. É estimativa de bem-estar; a tela diz que não substitui orientação médica.
 - **Dependência.** O módulo chama as ações do Core (`addHabit`, `recordHabitQuantity`, `completeHabit`, `uncompleteHabit`); o Core não importa o módulo.
+
+### Módulo Botica (proposto, 05/12/2026; a implementar)
+
+Desenho combinado com Matheus em 05/12/2026; backlog em [PENDENCIAS.md](../PENDENCIAS.md), seção H. Segue o caminho da Hidratação: um módulo, um ciclo comum por item, registros do dia no próprio ciclo. Nada aqui existe no código ainda; ao implementar, corrigir esta seção com o que de fato ficou.
+
+- **Um módulo para tudo.** Remédio, suplemento e cuidado (tópico, higiene) ficam juntos na Botica; a categoria só filtra a tela e sugere a área. Cada item tem sua área/subárea, e é por ela que aparece nos Pilares e na visão Elementos dos Ciclos. Áreas padrão propostas: remédio → `area-saude-fisica` › subárea nova "Medicamentos e tratamentos"; suplemento → `area-nutricao` › `sub-nutricao-suplementacao`; cuidado → `area-saude-fisica` › `sub-saude-fisica-pele`. Conferir como uma subárea nova chega às contas existentes.
+- **O item.** Nome que a pessoa usa e princípio ativo/genérico (busca pelos dois), concentração, forma (comprimido, cápsula, líquido, gotas, spray, inalador, pó, sachê, creme/pomada, gel, shampoo, colírio, adesivo, injeção), unidade da dose dada pela forma (unidade com ½, gotas, ml, g/medida, aplicação), instruções curtas, observação. Fase 2: aparência (formato e uma ou duas cores). Guardado no perfil, como `user.hydration`, com itens, horários e compras juntados por id na sincronização por registro.
+- **Agenda.** Frequência do Core (`recurrenceType`/`recurrenceConfig`, incluindo "a cada X dias", item G.3, e `until` para o fim do tratamento; duração vira data final). Os horários e a dose de cada horário moram no item; o `recurrenceConfig.time` do ciclo leva o primeiro horário, para ordenar.
+- **O ciclo.** Um `HABIT` por item agendado, com `sourceModule: 'modulo_botica'` e `sourceRefId` = id do item. `dailyTracking.target` = número de doses do dia; cada dose marcada é um `dailyEntry` com `quantity: 1`, o horário a que pertence e a quantidade tomada (para o estoque). Todas as doses marcadas concluem o dia pela conclusão comum; desmarcar uma desfaz. "Pular" não conta como dose. O contador genérico dos Ciclos não reconfigura este ciclo (como na Hidratação).
+- **Em Ciclos.** Visões comuns: um card só, com "1/2" e link para a Botica. Visão Horário: uma linha por dose, cada uma no seu horário/parte do dia, marcável ali.
+- **"Quando necessário".** Uso avulso, sem agenda (ex.: analgésico numa dor de cabeça). Não cria ciclo nem pontua (Matheus, 05/12/2026; não incentivar dose a mais); cada uso é um registro no item, que desconta do estoque e entra no histórico.
+- **Estoque.** Nunca um número gravado: é a soma das compras menos as doses tomadas (dos `dailyEntries` e dos usos avulsos), mais ajustes manuais registrados como lançamentos. Assim dois aparelhos descontando ao mesmo tempo se juntam sem conflito. Duração estimada = estoque ÷ consumo diário previsto; aviso quando faltar o número de dias escolhido no item (padrão 7). Item não contável (creme, shampoo): fase 2, datas de "abri" e "acabou" dão a duração média de um frasco.
+- **Pontuação** (Matheus, 05/12/2026). Nenhuma regra nova: o ciclo de cada item com agenda (remédio, suplemento ou cuidado) dá o XP de qualquer ciclo concluído e entra na Harmonia do dia como qualquer ciclo, sem a exceção da água (revisável). Prana não muda.
+- **Limites.** O app registra o que foi prescrito ou escolhido: não sugere dose, não confere interação, não substitui orientação médica (dizer isso na tela, como na Hidratação). Nome de remédio é dado de saúde: não vai em URL, log nem texto de notificação.
+- **Avisos.** Fase 1: dentro do app (lembretes de ocorrência já existentes em `src/lib/reminders/`). Fase 3: Web Push com o app fechado, servindo também à Hidratação.
 
 ## 5. Regras Invariantes
 
