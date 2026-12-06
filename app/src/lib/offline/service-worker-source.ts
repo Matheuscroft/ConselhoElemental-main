@@ -13,6 +13,7 @@
  *   (ignoring Vary) and refreshed in the background; partial (Range) requests go straight to the network.
  * - Google Fonts: kept once loaded.
  * - Anything else (the account server, `/app-version.json`, this file): untouched.
+ * - Push: shows a generic notification and opens the app on click; it never touches app data.
  */
 export function serviceWorkerSource(version: string, files: readonly string[]): string {
   if (!/^[\w.-]+$/.test(version)) throw new Error('Versão inválida para o service worker.');
@@ -98,6 +99,31 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate') { event.respondWith(navigation(request)); return; }
   if (url.pathname.startsWith('/assets/')) { event.respondWith(immutable(request)); return; }
   event.respondWith(refreshing(request, FILES_CACHE, event));
+});
+
+// Web Push (avisos com o app fechado). O texto é sempre genérico: o servidor guarda só o instante do aviso,
+// nunca o nome de um remédio, e o que chega aqui pode vir vazio. Nada do app é lido nem gravado por este código.
+self.addEventListener('push', event => {
+  let dados = {};
+  try { dados = event.data ? event.data.json() : {}; } catch (error) { dados = {}; }
+  const titulo = typeof dados.t === 'string' && dados.t ? dados.t.slice(0, 80) : 'Conselho Elemental';
+  const corpo = typeof dados.b === 'string' && dados.b ? dados.b.slice(0, 160) : 'Você tem um lembrete agora.';
+  const destino = typeof dados.u === 'string' && /^\\/(?!\\/)[\\w\\-\\/]*$/.test(dados.u) ? dados.u : '/';
+  event.waitUntil(self.registration.showNotification(titulo, { body: corpo, tag: 'conselho-lembrete', renotify: true, data: { destino } }));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const destino = event.notification.data && typeof event.notification.data.destino === 'string' ? event.notification.data.destino : '/';
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(janelas => {
+    for (const janela of janelas) {
+      if ('focus' in janela) {
+        if ('navigate' in janela) janela.navigate(destino).catch(() => {});
+        return janela.focus();
+      }
+    }
+    return self.clients.openWindow(destino);
+  }));
 });
 `;
 }

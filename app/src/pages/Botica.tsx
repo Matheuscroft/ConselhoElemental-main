@@ -15,6 +15,8 @@ import {
 import { listaParaMedico } from '@/lib/botica/lista';
 import { CORES, FORMATOS_COMPRIMIDO, aparenciaDe, type AparenciaBotica } from '@/lib/botica/aparencia';
 import { PilulaIcone } from '@/components/botica/PilulaIcone';
+import { AvisosDePush } from '@/components/botica/AvisosDePush';
+import { avisosDeDoses } from '@/lib/push/avisos';
 import { dateToInput } from '@/lib/temporal/recurrence';
 import { areaHref } from '@/components/elemental/navigation';
 import './botica.css';
@@ -327,6 +329,8 @@ export function Botica() {
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
       </DialogPrimitive.Root>
+
+      {settings.itens.length > 0 && <AvisosDePush avisos={avisosDeDoses(settings, entradas, hoje)} aoAvisar={(texto, erro) => setAviso({ texto, erro })} />}
 
       {settings.itens.length > 0 && <section aria-labelledby={`${id}-medico`}>
         <div className="ds-secao"><h2 id={`${id}-medico`}>Lista para o médico</h2>

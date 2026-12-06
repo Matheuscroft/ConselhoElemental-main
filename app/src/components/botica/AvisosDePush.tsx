@@ -1,0 +1,57 @@
+import { useEffect, useRef, useState } from 'react';
+import { Bell, BellOff } from 'lucide-react';
+import { assinaturaDosAvisos, type AvisoDePush } from '@/lib/push/avisos';
+import { desligarPush, enviarAvisos, estadoDoPush, ligarPush, type EstadoDoPush } from '@/lib/push/push-client';
+
+const TEXTO: Record<Exclude<EstadoDoPush, 'indisponivel' | 'sem-chave'>, string> = {
+  desligado: 'Receba um aviso na hora de cada dose, mesmo com o app fechado. O aviso só diz que há um lembrete; o nome do remédio nunca sai deste aparelho.',
+  ligado: 'Avisos ligados neste aparelho. Eles valem para os próximos 3 dias e se renovam sempre que você abre o app.',
+  bloqueado: 'As notificações estão bloqueadas neste navegador. Libere nas configurações do navegador para receber avisos.',
+};
+
+/**
+ * Liga e desliga o aviso com o app fechado. Some por inteiro enquanto o aparelho não suporta ou a chave do servidor
+ * não está configurada: nada é pedido ao navegador sem a pessoa tocar no botão.
+ */
+export function AvisosDePush({ avisos, aoAvisar }: { avisos: readonly AvisoDePush[]; aoAvisar: (texto: string, erro: boolean) => void }) {
+  const [estado, setEstado] = useState<EstadoDoPush | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const ultimaAssinatura = useRef('');
+  const assinatura = assinaturaDosAvisos(avisos);
+  const avisosRef = useRef(avisos);
+  avisosRef.current = avisos;
+
+  useEffect(() => { void estadoDoPush().then(setEstado); }, []);
+
+  // Com os avisos ligados, o servidor recebe a agenda nova só quando ela mudou (e depois de uma pausa curta).
+  useEffect(() => {
+    if (estado !== 'ligado' || assinatura === ultimaAssinatura.current) return;
+    const espera = window.setTimeout(() => {
+      enviarAvisos(avisosRef.current).then(() => { ultimaAssinatura.current = assinatura; }, () => { /* tenta de novo na próxima mudança */ });
+    }, 1500);
+    return () => window.clearTimeout(espera);
+  }, [estado, assinatura]);
+
+  if (!estado || estado === 'indisponivel' || estado === 'sem-chave') return null;
+  const ligado = estado === 'ligado';
+
+  const alternar = async () => {
+    setOcupado(true);
+    try {
+      if (ligado) { await desligarPush(); ultimaAssinatura.current = ''; aoAvisar('Avisos desligados neste aparelho.', false); }
+      else { await ligarPush(avisos); ultimaAssinatura.current = assinatura; aoAvisar('Avisos ligados neste aparelho.', false); }
+    } catch (error) {
+      aoAvisar(error instanceof Error ? error.message : 'Não foi possível mudar os avisos.', true);
+    } finally {
+      setEstado(await estadoDoPush());
+      setOcupado(false);
+    }
+  };
+
+  return <section className="botica-push" aria-labelledby="botica-push-titulo">
+    <div className="ds-secao"><h2 id="botica-push-titulo">Avisos com o app fechado</h2>
+      {estado !== 'bloqueado' && <button type="button" className="ds-elo" aria-pressed={ligado} disabled={ocupado} onClick={() => void alternar()}>
+        {ligado ? <BellOff size={16} aria-hidden="true" /> : <Bell size={16} aria-hidden="true" />}{ligado ? 'Desligar' : 'Ligar neste aparelho'}</button>}</div>
+    <p className="botica-limites">{TEXTO[estado]}</p>
+  </section>;
+}
