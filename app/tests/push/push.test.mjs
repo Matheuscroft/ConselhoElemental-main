@@ -111,7 +111,7 @@ test('servidor: a migração protege as tabelas por linha e não carrega segredo
   assert.equal((sql.match(/auth\.uid\(\) = user_id/g) ?? []).length, 4, 'cada tabela confere o dono no using e no with check');
   const executavel = sql.split('\n').filter(linha => !linha.trim().startsWith('--')).join('\n');
   assert.doesNotMatch(executavel, /remedio|medicamento|nome|dose|vapid|secret/i, 'o SQL executável não tem dado de saúde nem segredo');
-  assert.match(sql, /NÃO APLICADA/);
+  assert.match(sql, /APLICADA em 06\/12\/2026/);
   const funcao = readFileSync(new URL('../../supabase/functions/send-push/index.ts', import.meta.url), 'utf8');
   assert.match(funcao, /x-cron-secret/);
   assert.match(funcao, /if \(!segredo \|\| !iguais\(segredo, enviado\)\) return jsonResponse\(401/);

@@ -1,6 +1,6 @@
 -- Avisos com o app fechado (Web Push) — Botica fase 3 (Matheus, 06/12/2026).
 --
--- NÃO APLICADA. Só roda depois de Matheus ver este SQL e dizer "sim".
+-- APLICADA em 06/12/2026 no projeto do app, depois do "sim" de Matheus (sem o search_path fixo da função, ainda pendente).
 --
 -- Privacidade: o servidor guarda só (a) a assinatura de push de cada aparelho e (b) os INSTANTES em que o
 -- aparelho deve ser avisado. Não há nome de remédio, dose, item nem texto de notificação aqui: o texto é
