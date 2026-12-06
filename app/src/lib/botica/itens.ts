@@ -13,7 +13,8 @@ import { validarAparencia, type AparenciaBotica } from './aparencia';
 import { dateFromInput, dateToInput, recurrenceMatchesDate, validateRecurrence } from '@/lib/temporal/recurrence';
 
 export type CategoriaBotica = 'remedio' | 'suplemento' | 'cuidado';
-export type FormaBotica = 'comprimido' | 'capsula' | 'liquido' | 'gotas' | 'spray' | 'inalador' | 'po' | 'sache' | 'creme' | 'gel' | 'shampoo' | 'colirio' | 'adesivo' | 'injecao';
+export type FormaBotica = 'comprimido' | 'capsula' | 'capsula_gel' | 'liquido' | 'topico' | 'creme' | 'aparelho' | 'gotas' | 'espuma' | 'gel' | 'goma' | 'inalador' | 'injecao' | 'locao' | 'pomada' | 'adesivo' | 'po' | 'spray' | 'supositorio' | 'outro'
+  | 'sache' | 'shampoo' | 'colirio';
 
 export const SUBAREA_MEDICAMENTOS = 'sub-saude-fisica-medicamentos';
 export const UNIDADE_DOSE = 'dose';
@@ -26,7 +27,7 @@ export const CATEGORIAS: ReadonlyArray<{ valor: CategoriaBotica; rotulo: string 
   { valor: 'remedio', rotulo: 'Remédio' }, { valor: 'suplemento', rotulo: 'Suplemento' }, { valor: 'cuidado', rotulo: 'Cuidado' },
 ];
 /** A unidade da dose vem da forma: a pessoa não escolhe "unidade" solta. */
-export const FORMAS: ReadonlyArray<{ valor: FormaBotica; rotulo: string; unidade: string; plural: string; passo: number; contavel: boolean }> = [
+export const FORMAS: ReadonlyArray<{ valor: FormaBotica; rotulo: string; unidade: string; plural: string; passo: number; contavel: boolean; legado?: true }> = [
   { valor: 'comprimido', rotulo: 'Comprimido', unidade: 'comprimido', plural: 'comprimidos', passo: 0.5, contavel: true },
   { valor: 'capsula', rotulo: 'Cápsula', unidade: 'cápsula', plural: 'cápsulas', passo: 1, contavel: true },
   { valor: 'liquido', rotulo: 'Líquido', unidade: 'ml', plural: 'ml', passo: 0.5, contavel: true },
@@ -34,14 +35,25 @@ export const FORMAS: ReadonlyArray<{ valor: FormaBotica; rotulo: string; unidade
   { valor: 'spray', rotulo: 'Spray', unidade: 'jato', plural: 'jatos', passo: 1, contavel: true },
   { valor: 'inalador', rotulo: 'Inalador', unidade: 'inalação', plural: 'inalações', passo: 1, contavel: true },
   { valor: 'po', rotulo: 'Pó', unidade: 'g', plural: 'g', passo: 0.5, contavel: true },
-  { valor: 'sache', rotulo: 'Sachê', unidade: 'sachê', plural: 'sachês', passo: 1, contavel: true },
-  { valor: 'creme', rotulo: 'Creme ou pomada', unidade: 'aplicação', plural: 'aplicações', passo: 1, contavel: false },
+  { valor: 'sache', rotulo: 'Sachê', unidade: 'sachê', plural: 'sachês', passo: 1, contavel: true, legado: true },
+  { valor: 'creme', rotulo: 'Creme', unidade: 'aplicação', plural: 'aplicações', passo: 1, contavel: false },
   { valor: 'gel', rotulo: 'Gel', unidade: 'aplicação', plural: 'aplicações', passo: 1, contavel: false },
-  { valor: 'shampoo', rotulo: 'Shampoo', unidade: 'aplicação', plural: 'aplicações', passo: 1, contavel: false },
-  { valor: 'colirio', rotulo: 'Colírio', unidade: 'gota', plural: 'gotas', passo: 1, contavel: true },
+  { valor: 'shampoo', rotulo: 'Shampoo', unidade: 'aplicação', plural: 'aplicações', passo: 1, contavel: false, legado: true },
+  { valor: 'colirio', rotulo: 'Colírio', unidade: 'gota', plural: 'gotas', passo: 1, contavel: true, legado: true },
   { valor: 'adesivo', rotulo: 'Adesivo', unidade: 'adesivo', plural: 'adesivos', passo: 1, contavel: true },
   { valor: 'injecao', rotulo: 'Injeção', unidade: 'aplicação', plural: 'aplicações', passo: 1, contavel: true },
+  { valor: 'capsula_gel', rotulo: 'Cápsula de gel', unidade: 'cápsula de gel', plural: 'cápsulas de gel', passo: 1, contavel: true },
+  { valor: 'topico', rotulo: 'Tópico', unidade: 'aplicação', plural: 'aplicações', passo: 1, contavel: false },
+  { valor: 'aparelho', rotulo: 'Aparelho', unidade: 'uso', plural: 'usos', passo: 1, contavel: false },
+  { valor: 'espuma', rotulo: 'Espuma', unidade: 'aplicação', plural: 'aplicações', passo: 1, contavel: false },
+  { valor: 'goma', rotulo: 'Goma', unidade: 'goma', plural: 'gomas', passo: 1, contavel: true },
+  { valor: 'locao', rotulo: 'Loção', unidade: 'aplicação', plural: 'aplicações', passo: 1, contavel: false },
+  { valor: 'pomada', rotulo: 'Pomada', unidade: 'aplicação', plural: 'aplicações', passo: 1, contavel: false },
+  { valor: 'supositorio', rotulo: 'Supositório', unidade: 'supositório', plural: 'supositórios', passo: 1, contavel: true },
+  { valor: 'outro', rotulo: 'Outro', unidade: 'dose', plural: 'doses', passo: 0.5, contavel: true },
 ];
+/** A ordem e a lista da tela "Tipo" do assistente de cadastro; as formas antigas (legado) só aparecem em quem já as usa. */
+export const ORDEM_DAS_FORMAS: ReadonlyArray<FormaBotica> = ['capsula', 'capsula_gel', 'comprimido', 'liquido', 'topico', 'creme', 'aparelho', 'gotas', 'espuma', 'gel', 'goma', 'inalador', 'injecao', 'locao', 'pomada', 'adesivo', 'po', 'spray', 'supositorio', 'outro'];
 export const formaDe = (forma: FormaBotica) => FORMAS.find(item => item.valor === forma) ?? FORMAS[0];
 /** A unidade da dose no singular até 1 (0,5 comprimido, 1 comprimido) e no plural acima disso (1,5 comprimidos, 20 comprimidos). */
 export const unidadeDe = (forma: FormaBotica, quantidade: number) => Math.abs(quantidade) > 1 ? formaDe(forma).plural : formaDe(forma).unidade;
@@ -73,6 +85,8 @@ export interface ItemBotica {
   fim?: string;
   /** Avisar quando o estoque durar menos que isto. */
   avisoDias: number;
+  /** Falso desliga o aviso de reabastecimento; ausente vale como ligado (itens antigos). */
+  lembrarReabastecer?: boolean;
   arquivado?: boolean;
   /** YYYY-MM-DD do dia em que foi arquivado: a agenda vale até a véspera, e o histórico dos dias anteriores segue. */
   arquivadoEm?: string;
@@ -117,7 +131,7 @@ export interface EntradaItem {
   nome: string; principioAtivo?: string; concentracao?: string; compostos?: ReadonlyArray<CompostoBotica>; aparencia?: AparenciaBotica | null; forma: FormaBotica; categoria: CategoriaBotica;
   areaId?: string; subareaId?: string; instrucoes?: string; necessario: boolean;
   horarios: ReadonlyArray<{ id?: string; hora: string; dose: number }>;
-  recurrenceType: RecurrenceType; recurrenceConfig: RecurrenceConfig; inicio: string; fim?: string; avisoDias?: number; validade?: string;
+  recurrenceType: RecurrenceType; recurrenceConfig: RecurrenceConfig; inicio: string; fim?: string; avisoDias?: number; lembrarReabastecer?: boolean; validade?: string;
 }
 
 const texto = (value: string | undefined, max: number, rotulo: string) => {
@@ -198,6 +212,7 @@ export function validarItem(entrada: EntradaItem, novoId: () => string): Omit<It
     areaId: entrada.areaId || padrao.areaId, subareaId: entrada.subareaId || padrao.subareaId,
     necessario: entrada.necessario, horarios, recurrenceType: entrada.recurrenceType, recurrenceConfig,
     inicio: entrada.inicio, ...(entrada.fim ? { fim: entrada.fim } : {}), avisoDias: aviso,
+    ...(entrada.lembrarReabastecer === false ? { lembrarReabastecer: false } : {}),
     ...(entrada.validade ? { validade: entrada.validade } : {}),
     ...(aparencia ? { aparencia } : {}),
   };
@@ -336,7 +351,7 @@ export const frascoAberto = (item: Pick<ItemBotica, 'id'>, settings: Pick<Botica
  * Para forma não contável: quanto dura um frasco, pelo uso real. Um frasco que acabou no mesmo dia em que abriu conta 1 dia.
  * Sem frasco que tenha acabado não há previsão (só se mostra há quantos dias o atual está aberto).
  */
-export function previsaoDoFrasco(item: Pick<ItemBotica, 'id' | 'avisoDias'>, settings: Pick<BoticaSettings, 'frascos'>, hoje: string): PrevisaoDoFrasco {
+export function previsaoDoFrasco(item: Pick<ItemBotica, 'id' | 'avisoDias' | 'lembrarReabastecer'>, settings: Pick<BoticaSettings, 'frascos'>, hoje: string): PrevisaoDoFrasco {
   const doItem = settings.frascos.filter(f => f.itemId === item.id);
   const medidos = doItem.filter(f => f.acabouEm !== undefined)
     .sort((a, b) => (b.acabouEm as string).localeCompare(a.acabouEm as string)).slice(0, FRASCOS_NA_MEDIA)
@@ -351,7 +366,7 @@ export function previsaoDoFrasco(item: Pick<ItemBotica, 'id' | 'avisoDias'>, set
     acabaEm = dateToInput(new Date(a, m - 1, d + duracaoMedia, 12));
   }
   return { aberto: Boolean(atual), abertoHa, duracaoMedia, frascosMedidos: medidos.length, diasRestantes, acabaEm,
-    avisar: diasRestantes !== null && diasRestantes >= 0 && diasRestantes < item.avisoDias, passouDaMedia: diasRestantes !== null && diasRestantes < 0 };
+    avisar: diasRestantes !== null && diasRestantes >= 0 && diasRestantes < item.avisoDias && item.lembrarReabastecer !== false, passouDaMedia: diasRestantes !== null && diasRestantes < 0 };
 }
 
 /** Estoque atual: compras e ajustes menos doses tomadas e usos avulsos. `null` para item não contável. */
@@ -379,7 +394,7 @@ export function situacaoDoEstoque(item: ItemBotica, estoque: number | null): Sit
   if (estoque === null) return null;
   const consumo = consumoDiario(item);
   const diasRestantes = consumo > 0 ? Math.floor(Math.max(0, estoque) / consumo) : null;
-  return { estoque, diasRestantes, acabou: estoque <= 0 && (consumo > 0 || estoque < 0), avisar: diasRestantes !== null && diasRestantes < item.avisoDias };
+  return { estoque, diasRestantes, acabou: estoque <= 0 && (consumo > 0 || estoque < 0), avisar: diasRestantes !== null && diasRestantes < item.avisoDias && item.lembrarReabastecer !== false };
 }
 
 export function validarQuantidade(quantidade: number, permitirNegativa = false): number {

@@ -38,6 +38,24 @@ function desenho(forma: FormaBotica, c1: string, c2: string, formato?: string): 
       return <><rect x="4.5" y="4.5" width="23" height="23" rx="7" fill={c1} {...base} /><rect x="10.5" y="10.5" width="11" height="11" rx="2.5" fill={c2} {...base} /></>;
     case 'injecao':
       return <g transform="rotate(-35 16 16)"><path d="M23 16h7.5" {...risco} /><rect x="6.5" y="11" width="17" height="10" rx="2" fill={c1} {...base} /><rect x="13" y="11" width="4" height="10" fill={c2} {...base} /><path d="M6.5 16H1.5" {...risco} /><path d="M1.5 12.5v7" {...risco} strokeWidth={2.2} /></g>;
+    case 'capsula_gel':
+      return <g transform="rotate(-35 16 16)"><ellipse cx="16" cy="16" rx="12" ry="7" fill={c1} {...base} /><path d="M9.5 13.2c2.2-1.6 5-2 8-1.4" {...risco} stroke="rgb(255 255 255 / .85)" strokeWidth={1.8} /></g>;
+    case 'topico':
+      return <><rect x="6" y="6" width="20" height="6" rx="2" fill={c2} {...base} /><rect x="5" y="12" width="22" height="16" rx="4" fill={c1} {...base} /><path d="M10 19h12" {...risco} /></>;
+    case 'aparelho':
+      return <><rect x="6" y="4.5" width="20" height="23" rx="5" fill={c1} {...base} /><rect x="10" y="9" width="12" height="7" rx="2" fill={c2} {...base} /><circle cx="16" cy="22" r="2.6" fill={c2} {...base} /></>;
+    case 'espuma':
+      return <><circle cx="11" cy="7" r="3.6" fill={c2} {...base} /><circle cx="17" cy="5" r="3.6" fill={c2} {...base} /><circle cx="22" cy="8" r="3.2" fill={c2} {...base} /><rect x="9.5" y="11" width="13" height="17" rx="3.5" fill={c1} {...base} /></>;
+    case 'goma':
+      return <><circle cx="10" cy="7" r="3" fill={c1} {...base} /><circle cx="22" cy="7" r="3" fill={c1} {...base} /><circle cx="16" cy="11" r="6" fill={c1} {...base} /><rect x="9" y="15.5" width="14" height="12" rx="5" fill={c1} {...base} /><ellipse cx="16" cy="22" rx="3.5" ry="3" fill={c2} opacity=".55" /></>;
+    case 'locao':
+      return <><path d="M14 2.5h6v3h-4" {...risco} /><rect x="12.5" y="5" width="7" height="4" rx="1.2" fill={c2} {...base} /><rect x="8.5" y="9" width="15" height="19" rx="4" fill={c1} {...base} /><rect x="11.5" y="15" width="9" height="7" rx="1.5" fill="rgb(255 255 255 / .5)" /></>;
+    case 'pomada':
+      return <g transform="rotate(-20 16 16)"><rect x="3" y="11" width="6" height="10" rx="1.5" fill={c2} {...base} /><path d="M9 11.5h17.5l2 2.5v4l-2 2.5H9z" fill={c1} {...base} /><path d="M11.5 16h12" {...risco} /></g>;
+    case 'supositorio':
+      return <g transform="rotate(-35 16 16)"><path d="M4 11.5h13c5.5 0 10.5 2.2 10.5 4.5s-5 4.5-10.5 4.5H4a4.5 4.5 0 0 1 0-9z" fill={c1} {...base} /><path d="M9.5 14.5v3" {...risco} /></g>;
+    case 'outro':
+      return <><rect x="4" y="8" width="24" height="16" rx="4" fill={c1} {...base} /><circle cx="11" cy="16" r="3.2" fill={c2} {...base} /><circle cx="21" cy="16" r="3.2" fill={c2} {...base} /></>;
     default:
       return <circle cx="16" cy="16" r="11" fill={c1} {...base} />;
   }

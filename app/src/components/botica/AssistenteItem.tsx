@@ -1,0 +1,181 @@
+import { useState, type FormEvent } from 'react';
+import { ArrowLeft, ArrowRight, Check, Plus } from 'lucide-react';
+import { CampoHora } from '@/components/cycles/CampoHora';
+import { RecurrenceEditor, resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
+import { PilulaIcone } from '@/components/botica/PilulaIcone';
+import { CORES, FORMATOS_COMPRIMIDO, aparenciaDe, corPorId, type AparenciaBotica } from '@/lib/botica/aparencia';
+import {
+  CATEGORIAS, FORMAS, LIMITES, ORDEM_DAS_FORMAS, descreverCompostos, duracaoEmDias, fimPorDuracao, formaDe, totalDeDoses, unidadeDe,
+  type CategoriaBotica, type FormaBotica,
+} from '@/lib/botica/itens';
+import { ETAPAS, etapasDe, validarEtapa, type EtapaId, type Rascunho } from '@/lib/botica/assistente';
+
+const num = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
+const dataBr = (iso: string) => iso.split('-').reverse().join('/');
+
+interface Props {
+  rascunho: Rascunho;
+  /** Cadastro novo ou edição de um item que já existe (muda o texto e trava "quando necessário"). */
+  editando: boolean;
+  aoMudar: (patch: Partial<Rascunho>) => void;
+  /** Chamado na última tela. Devolve o texto do erro, ou nada quando salvou. */
+  aoSalvar: () => string | void;
+  aoCancelar: () => void;
+}
+
+/** Cadastro por telas, uma decisão de cada vez, no estilo dos apps de saúde: tipo, nome, aparência, frequência, horários, estoque e revisão. */
+export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCancelar }: Props) {
+  const [etapaId, setEtapaId] = useState<EtapaId>('tipo');
+  const [erro, setErro] = useState('');
+  const etapas = etapasDe(r);
+  const indice = Math.max(0, etapas.findIndex(e => e.id === etapaId));
+  const etapa = etapas[indice];
+  const ultima = indice === etapas.length - 1;
+  const forma = formaDe(r.forma);
+  const ir = (id: EtapaId) => { setErro(''); setEtapaId(id); };
+  const avancar = () => {
+    const problema = validarEtapa(etapa.id, r);
+    if (problema) { setErro(problema); return; }
+    if (ultima) { const falha = aoSalvar(); if (falha) setErro(falha); return; }
+    ir(etapas[indice + 1].id);
+  };
+  const voltar = () => { if (indice > 0) ir(etapas[indice - 1].id); };
+  const enviar = (event: FormEvent) => { event.preventDefault(); avancar(); };
+  const muda = (parte: Partial<AparenciaBotica>) => {
+    const atual = aparenciaDe(r.forma, r.aparencia);
+    aoMudar({ aparencia: { cor: atual.cor, cor2: atual.cor2, ...(atual.formato ? { formato: atual.formato } : {}), ...parte } });
+  };
+
+  const tipos = ORDEM_DAS_FORMAS.concat(FORMAS.filter(f => f.legado && f.valor === r.forma).map(f => f.valor));
+  const telaTipo = <div role="radiogroup" aria-label="Tipo do item" className="botica-tipos">
+    {tipos.map(valor => {
+      const f = formaDe(valor);
+      return <button key={valor} type="button" role="radio" aria-checked={r.forma === valor} className="botica-tipo"
+        onClick={() => aoMudar({ forma: valor as FormaBotica, ...(r.forma === valor ? {} : { aparencia: null }) })}>
+        <PilulaIcone forma={valor} tamanho={40} /><span>{f.rotulo}</span>
+      </button>;
+    })}
+  </div>;
+
+  const telaNome = <>
+    <label>Nome (como você chama)<input autoFocus required maxLength={LIMITES.nomeMax} value={r.nome} onChange={event => aoMudar({ nome: event.target.value })} /></label>
+    <div role="radiogroup" aria-label="Categoria" className="botica-formatos">
+      {CATEGORIAS.map(c => <button key={c.valor} type="button" role="radio" aria-checked={r.categoria === c.valor} className="ds-elo" onClick={() => aoMudar({ categoria: c.valor as CategoriaBotica })}>{c.rotulo}</button>)}
+    </div>
+    <fieldset className="botica-compostos"><legend>Composto ou droga (opcional)</legend>
+      {r.compostos.map((c, index) => <div key={index} className="botica-composto">
+        <input aria-label={`Composto ${index + 1}`} placeholder="Ex.: Paracetamol" maxLength={LIMITES.nomeMax} value={c.nome} onChange={event => aoMudar({ compostos: r.compostos.map((x, i) => i === index ? { ...x, nome: event.target.value } : x) })} />
+        <input aria-label={`Concentração do composto ${index + 1}`} placeholder="Ex.: 500 mg" maxLength={40} value={c.concentracao} onChange={event => aoMudar({ compostos: r.compostos.map((x, i) => i === index ? { ...x, concentracao: event.target.value } : x) })} />
+        {r.compostos.length > 1 && <button type="button" className="ds-elo" aria-label={`Remover composto ${index + 1}`} onClick={() => aoMudar({ compostos: r.compostos.filter((_, i) => i !== index) })}>Remover</button>}
+      </div>)}
+      {r.compostos.length < LIMITES.compostosMax && <button type="button" className="ds-elo" onClick={() => aoMudar({ compostos: [...r.compostos, { nome: '', concentracao: '' }] })}><Plus size={16} aria-hidden="true" />Adicionar composto</button>}
+    </fieldset>
+  </>;
+
+  const atual = aparenciaDe(r.forma, r.aparencia);
+  const cores = (rotulo: string, valor: string, aoEscolher: (id: string) => void) => <div role="radiogroup" aria-label={rotulo} className="botica-cores">
+    {CORES.map(cor => <button key={cor.id} type="button" role="radio" aria-checked={valor === cor.id} aria-label={cor.rotulo} title={cor.rotulo} className="botica-cor" style={{ background: cor.hex }} onClick={() => aoEscolher(cor.id)} />)}
+  </div>;
+  const telaAparencia = <fieldset className="botica-aparencia">
+    <legend className="botica-sr">Aparência</legend>
+    <div className="botica-aparencia-topo"><PilulaIcone forma={r.forma} aparencia={r.aparencia} tamanho={72} rotulo="Prévia do ícone" />
+      {r.aparencia && <button type="button" className="ds-elo" onClick={() => aoMudar({ aparencia: null })}>Voltar ao padrão</button>}</div>
+    {r.forma === 'comprimido' && <><small>Formato</small><div role="radiogroup" aria-label="Formato do comprimido" className="botica-formatos">
+      {FORMATOS_COMPRIMIDO.map(f => <button key={f.id} type="button" role="radio" aria-checked={atual.formato === f.id} className="ds-elo" onClick={() => muda({ formato: f.id })}>{f.rotulo}</button>)}
+    </div></>}
+    <small>Cor</small>{cores('Cor principal', atual.cor, id => muda({ cor: id }))}
+    <small>{r.forma === 'capsula' ? 'Outra metade' : 'Detalhe (tampa, miolo)'}</small>{cores('Segunda cor', atual.cor2, id => muda({ cor2: id }))}
+  </fieldset>;
+
+  const totalFim = r.fim ? totalDeDoses({ horarios: r.horarios.map(h => ({ id: '', hora: h.hora, dose: 0 })), recurrenceType: r.agenda.type, recurrenceConfig: r.agenda.config, inicio: r.inicio, fim: r.fim, necessario: false }) : null;
+  const diasFim = r.fim ? duracaoEmDias(r.inicio, r.fim) : null;
+  const telaFrequencia = <>
+    <label className="botica-check"><input type="checkbox" checked={r.necessario} disabled={editando} onChange={event => aoMudar({ necessario: event.target.checked })} /> Só quando necessário</label>
+    {editando && <small className="botica-limites">Para trocar entre agenda e "quando necessário", crie outro item.</small>}
+    {!r.necessario && <>
+      <RecurrenceEditor value={r.agenda} onChange={agenda => aoMudar({ agenda })} semHorario referenceDate={new Date(`${r.inicio}T12:00:00`)} />
+      <div className="botica-form-duas">
+        <label>Início<input type="date" required value={r.inicio} onChange={event => {
+          const inicio = event.target.value, dias = Number(r.duracao);
+          // Com duração definida, mudar o início leva a data final junto.
+          aoMudar({ inicio, ...(r.duracao && fimPorDuracao(inicio, dias) ? { fim: fimPorDuracao(inicio, dias)! } : {}) });
+        }} /></label>
+        <label>Duração (dias, opcional)<input type="number" inputMode="numeric" min={1} max={366} placeholder="ex.: 10" value={r.duracao} onChange={event => {
+          const valor = event.target.value, fim = valor ? fimPorDuracao(r.inicio, Number(valor)) : '';
+          aoMudar({ duracao: valor, fim: fim ?? r.fim });
+        }} /></label>
+        <label>Termina em<input type="date" value={r.fim} min={r.inicio} onChange={event => {
+          const fim = event.target.value;
+          aoMudar({ fim, duracao: fim ? String(duracaoEmDias(r.inicio, fim) ?? '') : '' });
+        }} /></label>
+      </div>
+      {r.fim && <p className="botica-resumo-fim" role="status">{diasFim ? `Termina em ${dataBr(r.fim)}: ${diasFim} ${diasFim === 1 ? 'dia' : 'dias'}${totalFim !== null ? `, ${totalFim} ${totalFim === 1 ? 'dose' : 'doses'} no total` : ''}.` : 'A data final vem antes do início.'}</p>}
+    </>}
+    {r.necessario && <p className="botica-limites">O item fica na lista para você registrar "Usei agora" quando precisar. Sem horário, sem ciclo e sem pontos.</p>}
+  </>;
+
+  const telaHorarios = <fieldset className="botica-horarios"><legend>Horários e dose ({forma.plural})</legend>
+    {r.horarios.map((h, index) => <div key={h.id ?? index} className="botica-horario">
+      <CampoHora rotulo={`Horário ${index + 1}`} obrigatorio value={h.hora} onChange={hora => aoMudar({ horarios: r.horarios.map((x, i) => i === index ? { ...x, hora } : x) })} />
+      <input inputMode="decimal" aria-label={`Dose do horário ${index + 1}`} required value={h.dose} onChange={event => aoMudar({ horarios: r.horarios.map((x, i) => i === index ? { ...x, dose: event.target.value } : x) })} />
+      {r.horarios.length > 1 && <button type="button" className="ds-elo" aria-label={`Remover horário ${index + 1}`} onClick={() => aoMudar({ horarios: r.horarios.filter((_, i) => i !== index) })}>Remover</button>}
+    </div>)}
+    {r.horarios.length < LIMITES.horariosMax && <button type="button" className="ds-elo" onClick={() => aoMudar({ horarios: [...r.horarios, { hora: '12:00', dose: r.horarios[0]?.dose ?? '1' }] })}><Plus size={16} aria-hidden="true" />Outro horário</button>}
+  </fieldset>;
+
+  const telaEstoque = <>
+    {forma.contavel
+      ? <label>Doses restantes ({forma.plural}, opcional)<input inputMode="decimal" placeholder="Quanto você tem agora" value={r.estoque} onChange={event => aoMudar({ estoque: event.target.value })} /></label>
+      : <p className="botica-limites">Este tipo não se conta em unidades. Depois de usar, anote quando abrir e quando acabar cada frasco: o app aprende quanto dura e avisa antes.</p>}
+    <label className="botica-check"><input type="checkbox" checked={r.lembrar} onChange={event => aoMudar({ lembrar: event.target.checked })} /> Lembrete de reabastecimento</label>
+    {r.lembrar && <label>Avisar quando durar menos de (dias)<input type="number" min={LIMITES.avisoMinDias} max={LIMITES.avisoMaxDias} value={r.avisoDias} onChange={event => aoMudar({ avisoDias: event.target.value })} /></label>}
+    <label>Validade da embalagem (opcional)<input type="date" value={r.validade} onChange={event => aoMudar({ validade: event.target.value })} /></label>
+    <label>Instruções curtas (opcional)<input maxLength={LIMITES.textoMax} value={r.instrucoes} onChange={event => aoMudar({ instrucoes: event.target.value })} /></label>
+  </>;
+
+  const linhas: { id: EtapaId; rotulo: string; valor: string }[] = [
+    { id: 'tipo', rotulo: 'Tipo', valor: forma.rotulo },
+    { id: 'nome', rotulo: 'Categoria', valor: CATEGORIAS.find(c => c.valor === r.categoria)?.rotulo ?? '' },
+    ...(descreverCompostos({ compostos: r.compostos.filter(c => c.nome.trim() || c.concentracao.trim()).map(c => ({ nome: c.nome.trim(), ...(c.concentracao.trim() ? { concentracao: c.concentracao.trim() } : {}) })) })
+      ? [{ id: 'nome' as const, rotulo: 'Compostos', valor: descreverCompostos({ compostos: r.compostos.filter(c => c.nome.trim() || c.concentracao.trim()).map(c => ({ nome: c.nome.trim(), ...(c.concentracao.trim() ? { concentracao: c.concentracao.trim() } : {}) })) }) }] : []),
+    { id: 'aparencia', rotulo: 'Aparência', valor: `${corPorId(atual.cor)?.rotulo ?? ''}${atual.formato ? `, ${FORMATOS_COMPRIMIDO.find(f => f.id === atual.formato)?.rotulo.toLowerCase()}` : ''}` },
+    { id: 'frequencia', rotulo: 'Frequência', valor: r.necessario ? 'Só quando necessário' : resumoDaAgenda(r.agenda) },
+    ...(r.necessario ? [] : [
+      { id: 'frequencia' as const, rotulo: 'Período', valor: r.fim ? `${dataBr(r.inicio)} a ${dataBr(r.fim)}${diasFim ? ` (${diasFim} ${diasFim === 1 ? 'dia' : 'dias'})` : ''}` : `Desde ${dataBr(r.inicio)}, sem data final` },
+      { id: 'horarios' as const, rotulo: 'Horários', valor: r.horarios.map(h => { const d = Number(h.dose.replace(',', '.')); return `${h.hora} (${num(d)} ${unidadeDe(r.forma, d)})`; }).join(', ') },
+    ]),
+    ...(forma.contavel ? [{ id: 'estoque' as const, rotulo: 'Doses restantes', valor: r.estoque.trim() ? `${r.estoque.trim()} ${forma.plural}` : 'Não informado' }] : []),
+    { id: 'estoque', rotulo: 'Reabastecimento', valor: r.lembrar ? `Avisar quando durar menos de ${r.avisoDias} dias` : 'Sem aviso' },
+    ...(r.validade ? [{ id: 'estoque' as const, rotulo: 'Validade', valor: dataBr(r.validade) }] : []),
+    ...(r.instrucoes.trim() ? [{ id: 'estoque' as const, rotulo: 'Instruções', valor: r.instrucoes.trim() }] : []),
+  ];
+  const telaRevisar = <>
+    <div className="botica-revisao-topo"><PilulaIcone forma={r.forma} aparencia={r.aparencia} tamanho={52} /><strong>{r.nome.trim() || 'Sem nome'}</strong></div>
+    <dl className="botica-revisao">
+      {linhas.map((linha, i) => <div key={`${linha.rotulo}${i}`}>
+        <dt>{linha.rotulo}</dt><dd>{linha.valor}</dd>
+        <button type="button" className="ds-elo" aria-label={`Editar ${linha.rotulo.toLowerCase()}`} onClick={() => ir(linha.id)}>Editar</button>
+      </div>)}
+    </dl>
+  </>;
+
+  const tela = { tipo: telaTipo, nome: telaNome, aparencia: telaAparencia, frequencia: telaFrequencia, horarios: telaHorarios, estoque: telaEstoque, revisar: telaRevisar }[etapa.id];
+  const informacao = ETAPAS.find(e => e.id === etapa.id)!;
+
+  return <form className="botica-form botica-assistente" onSubmit={enviar} noValidate>
+    <div className="botica-passo-topo">
+      <small className="botica-passo-numero">{editando ? 'Editar item' : 'Novo item'} · Etapa {indice + 1} de {etapas.length}</small>
+      <div className="botica-progresso" role="progressbar" aria-label="Progresso do cadastro" aria-valuemin={1} aria-valuemax={etapas.length} aria-valuenow={indice + 1}>
+        {etapas.map((e, i) => <span key={e.id} data-feito={i <= indice || undefined} />)}
+      </div>
+      <h3 className="botica-passo-titulo">{informacao.titulo}</h3>
+      <p className="botica-passo-dica">{informacao.dica}</p>
+    </div>
+    <div className="botica-passo">{tela}</div>
+    {erro && <p className="botica-mensagem" role="alert" data-erro>{erro}</p>}
+    <div className="botica-form-acoes">
+      {indice > 0 ? <button type="button" className="ds-elo" onClick={voltar}><ArrowLeft size={16} aria-hidden="true" />Voltar</button> : <button type="button" className="ds-elo" onClick={aoCancelar}>Cancelar</button>}
+      <button type="submit" className="ds-elo botica-avancar">{ultima ? <><Check size={16} aria-hidden="true" />Salvar item</> : <>Continuar<ArrowRight size={16} aria-hidden="true" /></>}</button>
+    </div>
+  </form>;
+}

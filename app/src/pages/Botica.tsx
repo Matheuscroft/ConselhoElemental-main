@@ -1,20 +1,21 @@
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X, ArrowLeft, Archive, ArchiveRestore, Check, Clock, ClipboardCopy, FileText, PauseCircle, PencilLine, Play, Plus, SkipForward, Undo2 } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
 import { CampoHora } from '@/components/cycles/CampoHora';
-import { RecurrenceEditor, resumoDaAgenda, type RecurrenceEditorValue } from '@/components/cycles/RecurrenceEditor';
+import { resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
 import { useAppStore } from '@/stores/appStore';
 import { findBoticaHabit } from '@/stores/app/botica';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import {
-  CATEGORIAS, LIMITES, compostosDe, descreverCompostos, adesaoDosDias, previsaoDoFrasco, pausadoAgora, situacaoDaValidade, resumoDeAdesao, FORMAS, buscarItens, duracaoEmDias, fimPorDuracao, totalDeDoses, dosesDoDia, estoqueDe, formaDe, readBoticaSettings, unidadeDe, situacaoDoEstoque,
-  type CategoriaBotica, type EntradaItem, type FormaBotica, type ItemBotica,
+  CATEGORIAS, descreverCompostos, adesaoDosDias, previsaoDoFrasco, pausadoAgora, situacaoDaValidade, resumoDeAdesao, buscarItens, dosesDoDia, estoqueDe, formaDe, readBoticaSettings, unidadeDe, situacaoDoEstoque,
+  type ItemBotica,
 } from '@/lib/botica/itens';
+import { entradaDe, movimentoDeEstoque, rascunhoDe, rascunhoNovo, type Rascunho } from '@/lib/botica/assistente';
 import { listaParaMedico } from '@/lib/botica/lista';
-import { CORES, FORMATOS_COMPRIMIDO, aparenciaDe, type AparenciaBotica } from '@/lib/botica/aparencia';
 import { PilulaIcone } from '@/components/botica/PilulaIcone';
+import { AssistenteItem } from '@/components/botica/AssistenteItem';
 import { AvisosDePush } from '@/components/botica/AvisosDePush';
 import { avisosDeDoses } from '@/lib/push/avisos';
 import { dateToInput } from '@/lib/temporal/recurrence';
@@ -25,30 +26,6 @@ const erroDe = (error: unknown) => error instanceof Error ? error.message : 'Nã
 const num = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
 const hora = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 const rotuloDose = (item: ItemBotica, dose: number) => `${num(dose)} ${unidadeDe(item.forma, dose)}`;
-
-interface Rascunho {
-  nome: string; aparencia: AparenciaBotica | null; compostos: { nome: string; concentracao: string }[]; forma: FormaBotica; categoria: CategoriaBotica; necessario: boolean;
-  horarios: { id?: string; hora: string; dose: string }[]; agenda: RecurrenceEditorValue; inicio: string; fim: string; avisoDias: string; instrucoes: string; validade: string;
-  /** Duração em dias; vazio quando a data final foi escolhida direto ou não há fim. */
-  duracao: string;
-}
-const rascunhoNovo = (): Rascunho => ({
-  nome: '', aparencia: null, compostos: [{ nome: '', concentracao: '' }], forma: 'comprimido', categoria: 'remedio', necessario: false,
-  horarios: [{ hora: '08:00', dose: '1' }], agenda: { type: 'DAILY', config: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] } },
-  inicio: dateToInput(new Date()), fim: '', avisoDias: '7', instrucoes: '', validade: '', duracao: '',
-});
-const rascunhoDe = (item: ItemBotica): Rascunho => ({
-  nome: item.nome, aparencia: item.aparencia ?? null, compostos: compostosDe(item).map(c => ({ nome: c.nome, concentracao: c.concentracao ?? '' })).concat(compostosDe(item).length ? [] : [{ nome: '', concentracao: '' }]), forma: item.forma, categoria: item.categoria, necessario: item.necessario,
-  horarios: item.horarios.map(h => ({ id: h.id, hora: h.hora, dose: String(h.dose) })), agenda: { type: item.recurrenceType, config: { ...item.recurrenceConfig } },
-  inicio: item.inicio, fim: item.fim ?? '', avisoDias: String(item.avisoDias), instrucoes: item.instrucoes ?? '', validade: item.validade ?? '',
-  duracao: item.fim ? String(duracaoEmDias(item.inicio, item.fim) ?? '') : '',
-});
-const entradaDe = (r: Rascunho): EntradaItem => ({
-  nome: r.nome, aparencia: r.aparencia, compostos: r.compostos, forma: r.forma, categoria: r.categoria, necessario: r.necessario,
-  horarios: r.necessario ? [] : r.horarios.map(h => ({ ...(h.id ? { id: h.id } : {}), hora: h.hora, dose: Number(h.dose.replace(',', '.')) })),
-  recurrenceType: r.agenda.type, recurrenceConfig: r.agenda.config, inicio: r.inicio, ...(r.fim ? { fim: r.fim } : {}), avisoDias: Number(r.avisoDias), ...(r.validade ? { validade: r.validade } : {}),
-  instrucoes: r.instrucoes,
-});
 
 export function Botica() {
   const id = useId();
@@ -109,16 +86,22 @@ export function Botica() {
     </span>;
   };
 
-  const salvar = (event: FormEvent) => {
-    event.preventDefault();
+  /** Salva o item e, se a pessoa informou quanto tem, lança o estoque. Devolve o texto do erro, ou nada quando deu certo. */
+  const salvar = (): string | void => {
     if (!edicao) return;
     try {
       const salvo = store.saveBoticaItem(entradaDe(edicao.rascunho), edicao.id);
+      const movimento = movimentoDeEstoque(edicao.rascunho, !edicao.id);
+      if (movimento?.tipo === 'compra') store.addBoticaPurchase(salvo.id, movimento.quantidade);
+      else if (movimento) store.adjustBoticaStock(salvo.id, movimento.quantidade);
       setEdicao(null); setAviso({ texto: `${salvo.nome} salvo.`, erro: false });
-    } catch (error) { setAviso({ texto: erroDe(error), erro: true }); }
+    } catch (error) { return erroDe(error); }
   };
   const campo = (patch: Partial<Rascunho>) => setEdicao(atual => atual && { ...atual, rascunho: { ...atual.rascunho, ...patch } });
-  const r = edicao?.rascunho;
+  const abrirEdicao = (item: ItemBotica) => {
+    const estoque = estoqueDe(item, settings, entradasDe(item.id).map(e => ({ ...e, itemId: item.id })));
+    setEdicao({ id: item.id, rascunho: rascunhoDe(item, estoque, settings.lancamentos.some(l => l.itemId === item.id)) });
+  };
 
   return <AppLayout>
     <div className="elemental-system botica">
@@ -201,7 +184,7 @@ export function Botica() {
               <div className="botica-item-topo"><div><PilulaIcone forma={item.forma} aparencia={item.aparencia} /><strong>{item.nome}</strong>
                 <small>{[descreverCompostos(item), formaDe(item.forma).rotulo, CATEGORIAS.find(c => c.valor === item.categoria)?.rotulo].filter(Boolean).join(' · ')}</small></div>
                 <span className="botica-acoes">
-                  <button type="button" className="ds-elo" aria-label={`Editar ${item.nome}`} onClick={() => setEdicao({ id: item.id, rascunho: rascunhoDe(item) })}><PencilLine size={16} aria-hidden="true" />Editar</button>
+                  <button type="button" className="ds-elo" aria-label={`Editar ${item.nome}`} onClick={() => abrirEdicao(item)}><PencilLine size={16} aria-hidden="true" />Editar</button>
                   {!item.necessario && !item.arquivado && <button type="button" className="ds-elo" aria-label={`${pausadoAgora(item) ? 'Retomar' : 'Pausar'} ${item.nome}`} onClick={() => agir(() => store.setBoticaItemPaused(item.id, !pausadoAgora(item)), pausadoAgora(item) ? 'Tratamento retomado.' : 'Tratamento pausado. As doses saem da rotina até você retomar.')}>
                     {pausadoAgora(item) ? <Play size={16} aria-hidden="true" /> : <PauseCircle size={16} aria-hidden="true" />}{pausadoAgora(item) ? 'Retomar' : 'Pausar'}</button>}
                   <button type="button" className="ds-elo" aria-label={`${item.arquivado ? 'Reativar' : 'Arquivar'} ${item.nome}`} onClick={() => agir(() => store.setBoticaItemArchived(item.id, !item.arquivado), item.arquivado ? 'Item reativado.' : 'Item arquivado; o histórico fica.')}>
@@ -256,75 +239,10 @@ export function Botica() {
             onInteractOutside={event => event.preventDefault()}
             onOpenAutoFocus={() => { abridor.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; }}
             onCloseAutoFocus={event => { event.preventDefault(); abridor.current?.focus(); }}>
-      {edicao && r && <form className="botica-form" onSubmit={salvar}>
-        <DialogPrimitive.Title asChild><h2>{edicao.id ? 'Editar item' : 'Novo item'}</h2></DialogPrimitive.Title>
-        <label>Nome (como você chama)<input required maxLength={60} value={r.nome} onChange={event => campo({ nome: event.target.value })} /></label>
-        <div className="botica-form-duas">
-          <label>Categoria<select value={r.categoria} onChange={event => campo({ categoria: event.target.value as CategoriaBotica })}>{CATEGORIAS.map(c => <option key={c.valor} value={c.valor}>{c.rotulo}</option>)}</select></label>
-          <label>Forma<select value={r.forma} onChange={event => campo({ forma: event.target.value as FormaBotica })}>{FORMAS.map(f => <option key={f.valor} value={f.valor}>{f.rotulo}</option>)}</select></label>
-        </div>
-        {(() => {
-          const atual = aparenciaDe(r.forma, r.aparencia);
-          const muda = (parte: Partial<AparenciaBotica>) => campo({ aparencia: { cor: atual.cor, cor2: atual.cor2, ...(atual.formato ? { formato: atual.formato } : {}), ...parte } });
-          const cores = (rotulo: string, valor: string, aoEscolher: (id: string) => void) => <div role="radiogroup" aria-label={rotulo} className="botica-cores">
-            {CORES.map(cor => <button key={cor.id} type="button" role="radio" aria-checked={valor === cor.id} aria-label={cor.rotulo} title={cor.rotulo} className="botica-cor" style={{ background: cor.hex }} onClick={() => aoEscolher(cor.id)} />)}
-          </div>;
-          return <fieldset className="botica-aparencia"><legend>Aparência</legend>
-            <div className="botica-aparencia-topo"><PilulaIcone forma={r.forma} aparencia={r.aparencia} tamanho={52} rotulo="Prévia do ícone" />
-              {r.aparencia && <button type="button" className="ds-elo" onClick={() => campo({ aparencia: null })}>Voltar ao padrão</button>}</div>
-            {r.forma === 'comprimido' && <div role="radiogroup" aria-label="Formato do comprimido" className="botica-formatos">
-              {FORMATOS_COMPRIMIDO.map(f => <button key={f.id} type="button" role="radio" aria-checked={atual.formato === f.id} className="ds-elo" onClick={() => muda({ formato: f.id })}>{f.rotulo}</button>)}
-            </div>}
-            <small>Cor</small>{cores('Cor principal', atual.cor, id => muda({ cor: id }))}
-            <small>{r.forma === 'capsula' ? 'Outra metade' : 'Detalhe (tampa, miolo)'}</small>{cores('Segunda cor', atual.cor2, id => muda({ cor2: id }))}
-          </fieldset>;
-        })()}
-        <fieldset className="botica-compostos"><legend>Composto ou droga (opcional)</legend>
-          {r.compostos.map((c, index) => <div key={index} className="botica-composto">
-            <input aria-label={`Composto ${index + 1}`} placeholder="Ex.: Paracetamol" maxLength={60} value={c.nome} onChange={event => campo({ compostos: r.compostos.map((x, i) => i === index ? { ...x, nome: event.target.value } : x) })} />
-            <input aria-label={`Concentração do composto ${index + 1}`} placeholder="Ex.: 500 mg" maxLength={40} value={c.concentracao} onChange={event => campo({ compostos: r.compostos.map((x, i) => i === index ? { ...x, concentracao: event.target.value } : x) })} />
-            {r.compostos.length > 1 && <button type="button" className="ds-elo" aria-label={`Remover composto ${index + 1}`} onClick={() => campo({ compostos: r.compostos.filter((_, i) => i !== index) })}>Remover</button>}
-          </div>)}
-          {r.compostos.length < LIMITES.compostosMax && <button type="button" className="ds-elo" onClick={() => campo({ compostos: [...r.compostos, { nome: '', concentracao: '' }] })}><Plus size={16} aria-hidden="true" />Adicionar composto</button>}
-        </fieldset>
-        <label className="botica-check"><input type="checkbox" checked={r.necessario} disabled={Boolean(edicao.id)} onChange={event => campo({ necessario: event.target.checked })} /> Só quando necessário</label>
-        {!r.necessario && <>
-          <fieldset className="botica-horarios"><legend>Horários e dose ({formaDe(r.forma).plural})</legend>
-            {r.horarios.map((h, index) => <div key={h.id ?? index} className="botica-horario">
-              <CampoHora rotulo={`Horário ${index + 1}`} obrigatorio value={h.hora} onChange={hora => campo({ horarios: r.horarios.map((x, i) => i === index ? { ...x, hora } : x) })} />
-              <input inputMode="decimal" aria-label={`Dose do horário ${index + 1}`} required value={h.dose} onChange={event => campo({ horarios: r.horarios.map((x, i) => i === index ? { ...x, dose: event.target.value } : x) })} />
-              {r.horarios.length > 1 && <button type="button" className="ds-elo" aria-label={`Remover horário ${index + 1}`} onClick={() => campo({ horarios: r.horarios.filter((_, i) => i !== index) })}>Remover</button>}
-            </div>)}
-            <button type="button" className="ds-elo" onClick={() => campo({ horarios: [...r.horarios, { hora: '12:00', dose: r.horarios[0]?.dose ?? '1' }] })}><Plus size={16} aria-hidden="true" />Outro horário</button>
-          </fieldset>
-          <RecurrenceEditor value={r.agenda} onChange={agenda => campo({ agenda })} semHorario referenceDate={new Date(`${r.inicio}T12:00:00`)} />
-          <div className="botica-form-duas">
-            <label>Início<input type="date" required value={r.inicio} onChange={event => {
-              const inicio = event.target.value, dias = Number(r.duracao);
-              // Com duração definida, mudar o início leva a data final junto.
-              campo({ inicio, ...(r.duracao && fimPorDuracao(inicio, dias) ? { fim: fimPorDuracao(inicio, dias)! } : {}) });
-            }} /></label>
-            <label>Duração (dias, opcional)<input type="number" inputMode="numeric" min={1} max={366} placeholder="ex.: 10" value={r.duracao} onChange={event => {
-              const valor = event.target.value, fim = valor ? fimPorDuracao(r.inicio, Number(valor)) : '';
-              campo({ duracao: valor, fim: fim ?? r.fim });
-            }} /></label>
-            <label>Termina em<input type="date" value={r.fim} min={r.inicio} onChange={event => {
-              const fim = event.target.value;
-              campo({ fim, duracao: fim ? String(duracaoEmDias(r.inicio, fim) ?? '') : '' });
-            }} /></label>
-          </div>
-          {r.fim && (() => {
-            const dias = duracaoEmDias(r.inicio, r.fim);
-            const total = totalDeDoses({ horarios: r.horarios.map(h => ({ id: '', hora: h.hora, dose: 0 })), recurrenceType: r.agenda.type, recurrenceConfig: r.agenda.config, inicio: r.inicio, fim: r.fim, necessario: false });
-            return <p className="botica-resumo-fim" role="status">{dias ? `Termina em ${r.fim.split('-').reverse().join('/')}: ${dias} ${dias === 1 ? 'dia' : 'dias'}${total !== null ? `, ${total} ${total === 1 ? 'dose' : 'doses'} no total` : ''}.` : 'A data final vem antes do início.'}</p>;
-          })()}
-        </>}
-        {(formaDe(r.forma).contavel || !r.necessario) && <label>Avisar quando o estoque ou o frasco durar menos de (dias)<input type="number" min={1} max={90} value={r.avisoDias} onChange={event => campo({ avisoDias: event.target.value })} /></label>}
-        <label>Validade da embalagem (opcional)<input type="date" value={r.validade} onChange={event => campo({ validade: event.target.value })} /></label>
-        <label>Instruções curtas (opcional)<input maxLength={200} value={r.instrucoes} onChange={event => campo({ instrucoes: event.target.value })} /></label>
-        {aviso.erro && aviso.texto && <p className="botica-mensagem" role="alert" data-erro>{aviso.texto}</p>}
-        <div className="botica-form-acoes"><button type="submit" className="ds-elo">Salvar</button><button type="button" className="ds-elo" onClick={() => setEdicao(null)}>Cancelar</button></div>
-      </form>}
+      {edicao && <>
+        <DialogPrimitive.Title className="botica-sr">{edicao.id ? 'Editar item' : 'Novo item'}</DialogPrimitive.Title>
+        <AssistenteItem rascunho={edicao.rascunho} editando={Boolean(edicao.id)} aoMudar={campo} aoSalvar={salvar} aoCancelar={() => setEdicao(null)} />
+      </>}
           <DialogPrimitive.Close className="botica-fechar" aria-label="Fechar sem salvar"><X size={18} aria-hidden="true" /></DialogPrimitive.Close>
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>

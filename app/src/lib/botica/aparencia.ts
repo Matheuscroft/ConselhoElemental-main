@@ -36,6 +36,9 @@ const PADRAO: Record<FormaBotica, { formato?: FormatoComprimido; cor: string; co
   inalador: { cor: 'azul', cor2: 'cinza' }, po: { cor: 'branco', cor2: 'verde' }, sache: { cor: 'verde', cor2: 'branco' },
   creme: { cor: 'branco', cor2: 'azul' }, gel: { cor: 'azul', cor2: 'branco' }, shampoo: { cor: 'roxo', cor2: 'branco' },
   colirio: { cor: 'branco', cor2: 'azul' }, adesivo: { cor: 'rosa', cor2: 'branco' }, injecao: { cor: 'branco', cor2: 'vermelho' },
+  capsula_gel: { cor: 'amarelo', cor2: 'branco' }, topico: { cor: 'branco', cor2: 'azul' }, aparelho: { cor: 'cinza', cor2: 'azul' },
+  espuma: { cor: 'azul', cor2: 'branco' }, goma: { cor: 'vermelho', cor2: 'branco' }, locao: { cor: 'branco', cor2: 'rosa' },
+  pomada: { cor: 'branco', cor2: 'verde' }, supositorio: { cor: 'branco', cor2: 'cinza' }, outro: { cor: 'cinza', cor2: 'branco' },
 };
 
 /** Aparência completa de um item: o que a pessoa escolheu, completado pelo padrão da forma. Nunca falha com dado malformado. */
