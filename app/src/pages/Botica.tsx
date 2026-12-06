@@ -8,7 +8,7 @@ import { useAppStore } from '@/stores/appStore';
 import { findBoticaHabit } from '@/stores/app/botica';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import {
-  AREA_PADRAO, CATEGORIAS, adesaoDosDias, pausadoAgora, situacaoDaValidade, resumoDeAdesao, FORMAS, buscarItens, duracaoEmDias, fimPorDuracao, totalDeDoses, dosesDoDia, estoqueDe, formaDe, readBoticaSettings, unidadeDe, situacaoDoEstoque,
+  AREA_PADRAO, CATEGORIAS, adesaoDosDias, previsaoDoFrasco, pausadoAgora, situacaoDaValidade, resumoDeAdesao, FORMAS, buscarItens, duracaoEmDias, fimPorDuracao, totalDeDoses, dosesDoDia, estoqueDe, formaDe, readBoticaSettings, unidadeDe, situacaoDoEstoque,
   type CategoriaBotica, type EntradaItem, type FormaBotica, type ItemBotica,
 } from '@/lib/botica/itens';
 import { AREAS_WITH_SUBAREAS } from '@/constants/areas-with-subareas';
@@ -209,7 +209,23 @@ export function Botica() {
               </div> : semCompras && estoque !== null ? <div className="botica-estoque">
                 <small>Sem estoque registrado. Use "Comprei" para começar a contar.</small>
                 {acoesEstoque(item, estoque)}
-              </div> : <p className="botica-estoque-nota">Estoque não contável para esta forma (a duração do frasco chega na fase 2).</p>}
+              </div> : !item.arquivado && !item.necessario && !formaDe(item.forma).contavel ? (() => {
+                const prev = previsaoDoFrasco(item, settings, chave);
+                const dd = (k: string | null) => (k ?? '').split('-').reverse().join('/');
+                return <div className="botica-estoque" data-aviso={prev.avisar || prev.passouDaMedia || undefined}>
+                  <span><strong>{prev.aberto ? `Frasco aberto há ${prev.abertoHa} ${prev.abertoHa === 1 ? 'dia' : 'dias'}` : 'Nenhum frasco aberto'}</strong>
+                    {prev.duracaoMedia !== null && <small> · costuma durar {prev.duracaoMedia} {prev.duracaoMedia === 1 ? 'dia' : 'dias'} ({prev.frascosMedidos} {prev.frascosMedidos === 1 ? 'frasco medido' : 'frascos medidos'})</small>}</span>
+                  {prev.duracaoMedia === null && <small>Anote quando abrir um frasco e quando ele acabar. Depois do primeiro frasco, o app aprende quanto dura e avisa antes.</small>}
+                  {prev.aberto && prev.acabaEm && !prev.passouDaMedia && <small>Deve acabar por volta de {dd(prev.acabaEm)}{prev.diasRestantes !== null ? ` (${prev.diasRestantes === 0 ? 'hoje' : `em ${prev.diasRestantes} ${prev.diasRestantes === 1 ? 'dia' : 'dias'}`})` : ''}.</small>}
+                  {prev.avisar && <em role="status">Falta menos de {item.avisoDias} dias pela média. Hora de comprar.</em>}
+                  {prev.passouDaMedia && <em role="status">Já passou da duração média: confira se o frasco acabou.</em>}
+                  <span className="botica-acoes">
+                    <button type="button" className="ds-elo" onClick={() => agir(() => store.openBoticaBottle(item.id), 'Frasco novo anotado.')}><Plus size={16} aria-hidden="true" />Abri um frasco novo</button>
+                    {prev.aberto && <button type="button" className="ds-elo" onClick={() => agir(() => store.finishBoticaBottle(item.id), 'Anotado: o frasco acabou.')}><Check size={16} aria-hidden="true" />Acabou</button>}
+                    {(prev.aberto || prev.frascosMedidos > 0) && <button type="button" className="ds-elo" onClick={() => agir(() => store.undoBoticaBottle(item.id), 'Último passo desfeito.')}><Undo2 size={16} aria-hidden="true" />Desfazer</button>}
+                  </span>
+                </div>;
+              })() : null}
             </li>;
           })}</ul>}
       </section>
@@ -256,7 +272,7 @@ export function Botica() {
             return <p className="botica-resumo-fim" role="status">{dias ? `Termina em ${r.fim.split('-').reverse().join('/')}: ${dias} ${dias === 1 ? 'dia' : 'dias'}${total !== null ? `, ${total} ${total === 1 ? 'dose' : 'doses'} no total` : ''}.` : 'A data final vem antes do início.'}</p>;
           })()}
         </>}
-        {formaDe(r.forma).contavel && <label>Avisar quando o estoque durar menos de (dias)<input type="number" min={1} max={90} value={r.avisoDias} onChange={event => campo({ avisoDias: event.target.value })} /></label>}
+        {(formaDe(r.forma).contavel || !r.necessario) && <label>Avisar quando o estoque ou o frasco durar menos de (dias)<input type="number" min={1} max={90} value={r.avisoDias} onChange={event => campo({ avisoDias: event.target.value })} /></label>}
         <label>Validade da embalagem (opcional)<input type="date" value={r.validade} onChange={event => campo({ validade: event.target.value })} /></label>
         <label>Instruções curtas (opcional)<input maxLength={200} value={r.instrucoes} onChange={event => campo({ instrucoes: event.target.value })} /></label>
         <div className="botica-form-acoes"><button type="submit" className="ds-elo">Salvar</button><button type="button" className="ds-elo" onClick={() => setEdicao(null)}>Cancelar</button></div>

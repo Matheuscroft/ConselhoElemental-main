@@ -33,7 +33,7 @@ test('validação: dose pelo passo da forma, horários únicos, datas e aviso', 
 });
 
 test('leitura descarta lixo e a busca acha por nome ou princípio ativo, sem acento', () => {
-  assert.deepEqual(lib.readBoticaSettings({ itens: [{ lixo: 1 }], usos: 'x' }), { itens: [], lancamentos: [], usos: [], pulos: [] });
+  assert.deepEqual(lib.readBoticaSettings({ itens: [{ lixo: 1 }], usos: 'x' }), { itens: [], lancamentos: [], usos: [], pulos: [], frascos: [] });
   const itens = [{ nome: 'Dipirona', principioAtivo: 'Metamizol' }, { nome: 'Vitamina D' }];
   assert.equal(lib.buscarItens(itens, 'metamizól').length, 1);
   assert.equal(lib.buscarItens(itens, 'vit').length, 1);
@@ -297,4 +297,57 @@ test('editar um item arquivado preserva a data do arquivamento', () => {
   assert.equal(antes, chave());
   store.getState().saveBoticaItem(entrada({ nome: 'Outro nome' }), item.id);
   assert.equal(lib.readBoticaSettings(store.getState().user.botica).itens[0].arquivadoEm, antes);
+});
+
+test('frasco de item não contável: a duração real dos que acabaram prevê o atual', () => {
+  const dia = n => { const d = new Date(); d.setDate(d.getDate() + n); return chave(d); };
+  const f = (id, abertoEm, acabouEm) => ({ id, itemId: 'i', abertoEm, ...(acabouEm ? { acabouEm } : {}), recordedAt: '2026-12-01T10:00:00.000Z' });
+  const item = { id: 'i', avisoDias: 7 };
+  const sem = lib.previsaoDoFrasco(item, { frascos: [] }, chave());
+  assert.deepEqual([sem.aberto, sem.duracaoMedia, sem.diasRestantes, sem.avisar], [false, null, null, false]);
+  const soAberto = lib.previsaoDoFrasco(item, { frascos: [f('a', dia(-10))] }, chave());
+  assert.deepEqual([soAberto.aberto, soAberto.abertoHa, soAberto.duracaoMedia, soAberto.acabaEm], [true, 10, null, null]);
+  // dois frascos: 40 e 50 dias -> média 45; o atual está aberto há 40 -> faltam 5 (< 7, avisa)
+  const frascos = [f('a', dia(-140), dia(-100)), f('b', dia(-100), dia(-50)), f('c', dia(-40))];
+  const p = lib.previsaoDoFrasco(item, { frascos }, chave());
+  assert.deepEqual([p.duracaoMedia, p.frascosMedidos, p.abertoHa, p.diasRestantes, p.avisar, p.passouDaMedia], [45, 2, 40, 5, true, false]);
+  assert.equal(p.acabaEm, dia(5));
+  const passou = lib.previsaoDoFrasco(item, { frascos: [f('a', dia(-90), dia(-50)), f('c', dia(-60))] }, chave());
+  assert.deepEqual([passou.diasRestantes, passou.passouDaMedia, passou.avisar], [-20, true, false]);
+  assert.equal(lib.previsaoDoFrasco(item, { frascos: [f('z', dia(0), dia(0))] }, chave()).duracaoMedia, 1, 'abriu e acabou no mesmo dia conta 1');
+});
+
+test('abrir, acabar e desfazer frasco; item contável é recusado; a leitura descarta frasco inválido', () => {
+  const { store } = fixture();
+  const s = () => store.getState();
+  const cfg = () => lib.readBoticaSettings(s().user.botica);
+  const creme = s().saveBoticaItem(entrada({ nome: 'Shampoo', forma: 'shampoo', horarios: [{ hora: '08:00', dose: 1 }] }));
+  const po = s().saveBoticaItem(entrada({ nome: 'Creatina' }));
+  assert.throws(() => s().openBoticaBottle(po.id), /estoque contado/);
+  assert.throws(() => s().finishBoticaBottle(creme.id), /Não há frasco aberto/);
+  s().openBoticaBottle(creme.id);
+  assert.equal(cfg().frascos.length, 1);
+  s().openBoticaBottle(creme.id); // novo frasco fecha o anterior
+  const [a, b] = cfg().frascos;
+  assert.equal(a.acabouEm, chave()); assert.equal(a.fechadoPor, b.id); assert.equal(b.acabouEm, undefined);
+  s().undoBoticaBottle(creme.id); // apaga o novo e reabre o anterior
+  assert.equal(cfg().frascos.length, 1); assert.equal(cfg().frascos[0].acabouEm, undefined); assert.equal(cfg().frascos[0].fechadoPor, undefined);
+  s().finishBoticaBottle(creme.id);
+  assert.equal(lib.frascoAberto(creme, cfg()), undefined);
+  s().undoBoticaBottle(creme.id); // reabre o último que acabou
+  assert.ok(lib.frascoAberto(creme, cfg()));
+  assert.deepEqual(lib.readBoticaSettings({ frascos: [{ id: 'x', itemId: 'i', abertoEm: '2026-12-05', acabouEm: '2026-12-01', recordedAt: 'r' }, { id: 'y', itemId: 'i', abertoEm: 'ontem', recordedAt: 'r' }] }).frascos, []);
+});
+
+test('dois aparelhos que abrem frascos diferentes offline ficam com os dois depois da fusão', () => {
+  const { mergeValues } = loadComponent('src/lib/backup/account-merge.ts');
+  const item = { id: 'i1', nome: 'Shampoo', forma: 'shampoo', categoria: 'cuidado', horarios: [{ id: 'h1', hora: '08:00', dose: 1 }], necessario: false };
+  const fr = (id, abertoEm, extra = {}) => ({ id, itemId: 'i1', abertoEm, recordedAt: '2026-12-05T10:00:00.000Z', ...extra });
+  const perfil = frascos => ({ user: { id: 'u', name: 'M', botica: { itens: [item], lancamentos: [], usos: [], pulos: [], frascos } } });
+  const base = perfil([fr('f0', '2026-11-01')]);
+  const celular = perfil([fr('f0', '2026-11-01', { acabouEm: '2026-12-01' }), fr('f1', '2026-12-01')]);
+  const tablet = perfil([fr('f0', '2026-11-01'), fr('f2', '2026-12-02')]);
+  const unido = mergeValues(base, celular, tablet).user.botica.frascos;
+  assert.deepEqual(unido.map(f => f.id).sort(), ['f0', 'f1', 'f2']);
+  assert.equal(unido.find(f => f.id === 'f0').acabouEm, '2026-12-01');
 });

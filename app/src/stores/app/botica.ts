@@ -6,7 +6,7 @@
  */
 import {
   UNIDADE_DOSE, readBoticaSettings, validarItem, validarDose, validarQuantidade,
-  pausadoAgora, type BoticaSettings, type EntradaItem, type ItemBotica,
+  pausadoAgora, frascoAberto, formaDe, type BoticaSettings, type FrascoBotica, type EntradaItem, type ItemBotica,
 } from '@/lib/botica/itens';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { dateFromInput } from '@/lib/temporal/recurrence';
@@ -165,6 +165,40 @@ export function createBoticaSlice(_set: StoreSet, get: StoreGet) {
       itemOf(itemId);
       const current = settings();
       save({ ...current, lancamentos: [...current.lancamentos, { id: crypto.randomUUID(), itemId, tipo: 'ajuste', quantidade: validarQuantidade(diferenca, true), dateKey: dailyDateKey(date), recordedAt: new Date().toISOString() }] });
+    },
+
+    /** Frasco novo de um item não contável. Se havia um aberto, ele acaba hoje (e conta na média). */
+    openBoticaBottle: (itemId: string, date: Date = new Date()) => {
+      const item = itemOf(itemId);
+      if (formaDe(item.forma).contavel) throw new Error('Este item tem estoque contado; use "Comprei".');
+      const current = settings(), hoje = dailyDateKey(date);
+      const aberto = frascoAberto(item, current);
+      if (aberto && aberto.abertoEm > hoje) throw new Error('O frasco aberto começou depois de hoje.');
+      const novo = { id: crypto.randomUUID(), itemId, abertoEm: hoje, recordedAt: new Date().toISOString() };
+      const frascos = current.frascos.map(f => aberto && f.id === aberto.id ? { ...f, acabouEm: hoje, fechadoPor: novo.id } : f);
+      save({ ...current, frascos: [...frascos, novo] });
+    },
+    /** O frasco aberto acabou hoje. */
+    finishBoticaBottle: (itemId: string, date: Date = new Date()) => {
+      const item = itemOf(itemId), current = settings(), hoje = dailyDateKey(date);
+      const aberto = frascoAberto(item, current);
+      if (!aberto) throw new Error('Não há frasco aberto para este item.');
+      if (aberto.abertoEm > hoje) throw new Error('O frasco aberto começou depois de hoje.');
+      save({ ...current, frascos: current.frascos.map(f => f.id === aberto.id ? { ...f, acabouEm: hoje } : f) });
+    },
+    /** Desfaz o último passo: apaga o frasco aberto (e reabre o que ele fechou) ou reabre o último que acabou. */
+    undoBoticaBottle: (itemId: string) => {
+      const item = itemOf(itemId), current = settings();
+      const reabrir = (f: FrascoBotica): FrascoBotica => { const copia = { ...f }; delete copia.acabouEm; delete copia.fechadoPor; return copia; };
+      const aberto = frascoAberto(item, current);
+      if (aberto) {
+        save({ ...current, frascos: current.frascos.filter(f => f.id !== aberto.id).map(f => f.fechadoPor === aberto.id ? reabrir(f) : f) });
+        return;
+      }
+      const ultimo = current.frascos.filter(f => f.itemId === itemId && f.acabouEm !== undefined)
+        .sort((a, b) => (b.acabouEm as string).localeCompare(a.acabouEm as string) || b.recordedAt.localeCompare(a.recordedAt))[0];
+      if (!ultimo) throw new Error('Nada para desfazer.');
+      save({ ...current, frascos: current.frascos.map(f => f.id === ultimo.id ? reabrir(f) : f) });
     },
     boticaDateFromKey: dateFromKey,
   };

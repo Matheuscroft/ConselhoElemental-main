@@ -80,11 +80,13 @@ export type TipoLancamento = 'compra' | 'ajuste';
 export interface LancamentoEstoque { id: string; itemId: string; tipo: TipoLancamento; quantidade: number; dateKey: string; recordedAt: string }
 export interface UsoAvulso { id: string; itemId: string; dose: number; dateKey: string; recordedAt: string }
 export interface PuloDeDose { id: string; itemId: string; doseId: string; dateKey: string; recordedAt: string }
-export interface BoticaSettings { itens: ItemBotica[]; lancamentos: LancamentoEstoque[]; usos: UsoAvulso[]; pulos: PuloDeDose[] }
+/** Frasco ou tubo de item não contável: aberto num dia, acabou noutro. A duração real dos que acabaram ensina a previsão. */
+export interface FrascoBotica { id: string; itemId: string; abertoEm: string; acabouEm?: string; fechadoPor?: string; recordedAt: string }
+export interface BoticaSettings { itens: ItemBotica[]; lancamentos: LancamentoEstoque[]; usos: UsoAvulso[]; pulos: PuloDeDose[]; frascos: FrascoBotica[] }
 
 export const LIMITES = { nomeMax: 60, textoMax: 200, doseMax: 100, horariosMax: 8, avisoMinDias: 1, avisoMaxDias: 90, quantidadeMax: 100000 } as const;
 
-export const boticaVazia = (): BoticaSettings => ({ itens: [], lancamentos: [], usos: [], pulos: [] });
+export const boticaVazia = (): BoticaSettings => ({ itens: [], lancamentos: [], usos: [], pulos: [], frascos: [] });
 const lista = <T,>(value: unknown, ok: (item: unknown) => item is T): T[] => Array.isArray(value) ? value.filter(ok) : [];
 const rec = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const chave = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
@@ -99,7 +101,9 @@ export function readBoticaSettings(value: unknown): BoticaSettings {
     && Number.isFinite(item.quantidade) && chave(item.dateKey));
   const usos = lista(value.usos, (item): item is UsoAvulso => rec(item) && typeof item.id === 'string' && typeof item.itemId === 'string' && Number.isFinite(item.dose) && chave(item.dateKey));
   const pulos = lista(value.pulos, (item): item is PuloDeDose => rec(item) && typeof item.id === 'string' && typeof item.itemId === 'string' && typeof item.doseId === 'string' && chave(item.dateKey));
-  return { itens, lancamentos, usos, pulos };
+  const frascos = lista(value.frascos, (item): item is FrascoBotica => rec(item) && typeof item.id === 'string' && typeof item.itemId === 'string' && chave(item.abertoEm)
+    && (item.acabouEm === undefined || (chave(item.acabouEm) && item.acabouEm >= item.abertoEm)));
+  return { itens, lancamentos, usos, pulos, frascos };
 }
 
 export interface EntradaItem {
@@ -266,6 +270,52 @@ export function resumoDeAdesao(dias: readonly DiaDeAdesao[]) {
   const tomadas = soma('tomadas'), puladas = soma('puladas'), esquecidas = soma('esquecidas');
   const vencidas = tomadas + puladas + esquecidas;
   return { tomadas, puladas, esquecidas, vencidas, taxa: vencidas ? tomadas / vencidas : null };
+}
+
+/** Dias entre dois `AAAA-MM-DD`, pelo calendário local (sem fuso). */
+const diasEntre = (de: string, ate: string): number => {
+  const dia = (chaveDia: string) => { const [a, m, d] = chaveDia.split('-').map(Number); return Math.floor(Date.UTC(a, m - 1, d) / 86400000); };
+  return dia(ate) - dia(de);
+};
+
+export const FRASCOS_NA_MEDIA = 5;
+export interface PrevisaoDoFrasco {
+  /** Há um frasco aberto agora. */
+  aberto: boolean;
+  abertoHa: number | null;
+  /** Média, em dias, dos últimos frascos que acabaram; null enquanto nenhum acabou. */
+  duracaoMedia: number | null;
+  frascosMedidos: number;
+  diasRestantes: number | null;
+  acabaEm: string | null;
+  avisar: boolean;
+  passouDaMedia: boolean;
+}
+
+/** Frasco aberto de um item (o mais recente sem data de fim). */
+export const frascoAberto = (item: Pick<ItemBotica, 'id'>, settings: Pick<BoticaSettings, 'frascos'>): FrascoBotica | undefined =>
+  settings.frascos.filter(f => f.itemId === item.id && f.acabouEm === undefined).sort((a, b) => b.abertoEm.localeCompare(a.abertoEm) || b.recordedAt.localeCompare(a.recordedAt))[0];
+
+/**
+ * Para forma não contável: quanto dura um frasco, pelo uso real. Um frasco que acabou no mesmo dia em que abriu conta 1 dia.
+ * Sem frasco que tenha acabado não há previsão (só se mostra há quantos dias o atual está aberto).
+ */
+export function previsaoDoFrasco(item: Pick<ItemBotica, 'id' | 'avisoDias'>, settings: Pick<BoticaSettings, 'frascos'>, hoje: string): PrevisaoDoFrasco {
+  const doItem = settings.frascos.filter(f => f.itemId === item.id);
+  const medidos = doItem.filter(f => f.acabouEm !== undefined)
+    .sort((a, b) => (b.acabouEm as string).localeCompare(a.acabouEm as string)).slice(0, FRASCOS_NA_MEDIA)
+    .map(f => Math.max(1, diasEntre(f.abertoEm, f.acabouEm as string)));
+  const duracaoMedia = medidos.length ? Math.max(1, Math.round(medidos.reduce((s, n) => s + n, 0) / medidos.length)) : null;
+  const atual = frascoAberto(item, settings);
+  const abertoHa = atual ? Math.max(0, diasEntre(atual.abertoEm, hoje)) : null;
+  const diasRestantes = atual && duracaoMedia !== null ? duracaoMedia - (abertoHa as number) : null;
+  let acabaEm: string | null = null;
+  if (atual && duracaoMedia !== null) {
+    const [a, m, d] = atual.abertoEm.split('-').map(Number);
+    acabaEm = dateToInput(new Date(a, m - 1, d + duracaoMedia, 12));
+  }
+  return { aberto: Boolean(atual), abertoHa, duracaoMedia, frascosMedidos: medidos.length, diasRestantes, acabaEm,
+    avisar: diasRestantes !== null && diasRestantes >= 0 && diasRestantes < item.avisoDias, passouDaMedia: diasRestantes !== null && diasRestantes < 0 };
 }
 
 /** Estoque atual: compras e ajustes menos doses tomadas e usos avulsos. `null` para item não contável. */
