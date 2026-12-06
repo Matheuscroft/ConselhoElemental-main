@@ -365,7 +365,7 @@ test('lista para o médico: só ativos, por categoria, sem estoque, com doses, p
   const texto = listaParaMedico(itens, '2026-12-06', agenda, { dias: 30, tomadas: 18, vencidas: 21 });
   assert.match(texto, /^Lista de remédios, suplementos e cuidados — 06\/12\/2026/);
   assert.ok(texto.indexOf('REMÉDIOS') < texto.indexOf('SUPLEMENTOS'));
-  assert.match(texto, /- Losartana: 50 mg \(losartana potássica\) comprimido\n  1 comprimido às 08:00; 0,5 comprimido às 20:00\. Todos os dias\.\n  Desde 01\/12\/2026 até 31\/12\/2026\.\n  Instruções: Após o café/);
+  assert.match(texto, /- Losartana: losartana potássica 50 mg, comprimido\n  1 comprimido às 08:00; 0,5 comprimido às 20:00\. Todos os dias\.\n  Desde 01\/12\/2026 até 31\/12\/2026\.\n  Instruções: Após o café/);
   assert.match(texto, /- Dipirona: comprimido\n  Uso: quando necessário\./);
   assert.match(texto, /Pausado no momento/);
   assert.doesNotMatch(texto, /Antigo/);
@@ -373,4 +373,52 @@ test('lista para o médico: só ativos, por categoria, sem estoque, com doses, p
   assert.match(texto, /Doses tomadas nos últimos 30 dias: 18 de 21 \(86%\)\./);
   assert.match(listaParaMedico([], '2026-12-06', agenda), /Nenhum item cadastrado\./);
   assert.doesNotMatch(listaParaMedico(itens, '2026-12-06', agenda, { dias: 30, tomadas: 0, vencidas: 0 }), /Doses tomadas nos últimos/);
+});
+
+test('vários compostos: validados, espelhados no princípio ativo antigo, achados na busca e lidos em itens antigos', () => {
+  const nid = () => 'id';
+  const v = lib.validarItem(entrada({ nome: 'Tylenol', forma: 'comprimido', compostos: [{ nome: 'Paracetamol', concentracao: '500 mg' }, { nome: 'Cafeína', concentracao: '65 mg' }, { nome: '', concentracao: '' }] }), nid);
+  assert.deepEqual(v.compostos, [{ nome: 'Paracetamol', concentracao: '500 mg' }, { nome: 'Cafeína', concentracao: '65 mg' }], 'linha vazia é descartada');
+  assert.equal(v.principioAtivo, 'Paracetamol + Cafeína');
+  assert.equal(v.concentracao, '500 mg');
+  assert.equal(lib.descreverCompostos(v), 'Paracetamol 500 mg + Cafeína 65 mg');
+  assert.equal(lib.buscarItens([{ ...v, id: 'x' }], 'cafeina').length, 1);
+  assert.throws(() => lib.validarItem(entrada({ compostos: Array.from({ length: 7 }, (_, i) => ({ nome: `C${i}` })) }), nid), /No máximo 6/);
+  assert.equal(lib.validarItem(entrada(), nid).compostos, undefined, 'sem composto não grava lista');
+  // item antigo: só princípio ativo e concentração
+  const antigo = { principioAtivo: 'Metamizol', concentracao: '1 g' };
+  assert.deepEqual(lib.compostosDe(antigo), [{ nome: 'Metamizol', concentracao: '1 g' }]);
+  assert.equal(lib.descreverCompostos(antigo), 'Metamizol 1 g');
+  // quem ainda manda os campos antigos continua valendo
+  const legado = lib.validarItem(entrada({ principioAtivo: 'Dipirona', concentracao: '500 mg' }), nid);
+  assert.deepEqual(legado.compostos, [{ nome: 'Dipirona', concentracao: '500 mg' }]);
+  // dado malformado não quebra
+  assert.deepEqual(lib.compostosDe({ compostos: 'x', principioAtivo: undefined }), []);
+});
+
+test('dia passado: tomar, pular e desfazer valem retroativamente e o histórico mostra a hora marcada', () => {
+  const { store } = fixture();
+  const s = () => store.getState();
+  const cfg = () => lib.readBoticaSettings(s().user.botica);
+  const item = s().saveBoticaItem(entrada({ inicio: chave(new Date(Date.now() - 5 * 86400000)), horarios: [{ hora: '08:00', dose: 5 }, { hora: '20:00', dose: 5 }] }));
+  const h = item.horarios;
+  const ontem = new Date(); ontem.setDate(ontem.getDate() - 1); ontem.setHours(12, 0, 0, 0);
+  const as8 = new Date(ontem); as8.setHours(8, 0, 0, 0);
+  const mapa = () => new Map([[item.id, ciclo(store, item.id).dailyEntries ?? []]]);
+  const dia = () => lib.adesaoDosDias(cfg(), mapa(), hoje(), 3)[1];
+  assert.deepEqual(dia().doses.map(d => d.estado), ['esquecida', 'esquecida']);
+  s().takeBoticaDose(item.id, h[0].id, ontem, as8);
+  assert.deepEqual(dia().doses.map(d => d.estado), ['tomada', 'esquecida']);
+  assert.equal(new Date(dia().doses[0].registradaEm).getHours(), 8, 'a hora marcada fica no dia de ontem');
+  assert.equal(new Date(dia().doses[0].registradaEm).getDate(), as8.getDate());
+  s().skipBoticaDose(item.id, h[1].id, ontem);
+  assert.deepEqual(dia().doses.map(d => d.estado), ['tomada', 'pulada']);
+  assert.ok(dia().doses[1].registradaEm);
+  // tomar a que foi pulada troca o estado; desfazer volta a "esquecida"
+  s().takeBoticaDose(item.id, h[1].id, ontem, new Date(ontem));
+  assert.deepEqual(dia().doses.map(d => d.estado), ['tomada', 'tomada']);
+  assert.ok(ciclo(store, item.id).completions.some(c => String(c.dateKey ?? c.completionDate).slice(0, 10) === chave(ontem)), 'o dia de ontem concluiu pelas regras comuns');
+  s().undoBoticaDose(item.id, h[0].id, ontem);
+  assert.deepEqual(dia().doses.map(d => d.estado), ['esquecida', 'tomada']);
+  assert.ok(!ciclo(store, item.id).completions.some(c => String(c.dateKey ?? c.completionDate).slice(0, 10) === chave(ontem)), 'desfazer reabre o dia');
 });

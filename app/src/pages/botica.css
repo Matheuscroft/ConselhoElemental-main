@@ -69,3 +69,26 @@
 .botica-validade[data-aviso], .botica-aviso-item { color: rgb(var(--el-gold)); }
 
 .botica-lista { margin: 8px 0 12px; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: var(--ds-text-small); border: 1px solid rgb(var(--el-muted) / .3); border-radius: var(--ds-radius-control); background: rgb(var(--el-canvas) / .55); }
+
+/* Horário e dose: a hora (duas listas) ganha a largura; a dose cabe num campo curto. */
+.botica-horario { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); }
+.botica-horario > .ds-elo { grid-column: 1 / -1; justify-self: start; }
+
+/* Vários compostos: nome e concentração lado a lado, o botão de remover abaixo. */
+.botica-compostos { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.botica-compostos legend { font-size: var(--ds-text-small); margin-bottom: 6px; }
+.botica-composto { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 8px; }
+.botica-composto > .ds-elo { grid-column: 1 / -1; justify-self: start; }
+
+/* Cartões de dia: uma fileira que rola de lado; o dia escolhido abaixo mostra as doses. */
+.botica-tira { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x proximity; }
+.botica-cartao { flex: 0 0 64px; min-height: 84px; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 6px 4px; scroll-snap-align: end; cursor: pointer; color: inherit; font: inherit;
+  background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control); }
+.botica-cartao small { font-size: var(--ds-text-small); text-transform: capitalize; color: rgb(var(--el-muted)); }
+.botica-cartao strong { font-size: 1.25rem; line-height: 1.1; }
+.botica-cartao span { font-size: var(--ds-text-small); }
+.botica-cartao[aria-pressed='true'] { border-color: var(--botica); background: color-mix(in srgb, var(--botica) 18%, transparent); }
+.botica-cartao[data-estado='ok'] span { color: var(--botica); }
+.botica-cartao[data-estado='esquecida'] span { color: rgb(var(--el-gold)); font-weight: 700; }
+.botica-cartao[data-estado='vazio'] { opacity: .65; }
+.botica-dose[data-estado='esquecida'] .botica-marco { color: rgb(var(--el-gold)); }

@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Archive, ArchiveRestore, Check, Clock, ClipboardCopy, FileText, PauseCircle, PencilLine, Play, Plus, SkipForward, Undo2 } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
@@ -8,11 +8,10 @@ import { useAppStore } from '@/stores/appStore';
 import { findBoticaHabit } from '@/stores/app/botica';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import {
-  AREA_PADRAO, CATEGORIAS, adesaoDosDias, previsaoDoFrasco, pausadoAgora, situacaoDaValidade, resumoDeAdesao, FORMAS, buscarItens, duracaoEmDias, fimPorDuracao, totalDeDoses, dosesDoDia, estoqueDe, formaDe, readBoticaSettings, unidadeDe, situacaoDoEstoque,
+  CATEGORIAS, LIMITES, compostosDe, descreverCompostos, adesaoDosDias, previsaoDoFrasco, pausadoAgora, situacaoDaValidade, resumoDeAdesao, FORMAS, buscarItens, duracaoEmDias, fimPorDuracao, totalDeDoses, dosesDoDia, estoqueDe, formaDe, readBoticaSettings, unidadeDe, situacaoDoEstoque,
   type CategoriaBotica, type EntradaItem, type FormaBotica, type ItemBotica,
 } from '@/lib/botica/itens';
 import { listaParaMedico } from '@/lib/botica/lista';
-import { AREAS_WITH_SUBAREAS } from '@/constants/areas-with-subareas';
 import { dateToInput } from '@/lib/temporal/recurrence';
 import { areaHref } from '@/components/elemental/navigation';
 import './botica.css';
@@ -20,34 +19,27 @@ import './botica.css';
 const erroDe = (error: unknown) => error instanceof Error ? error.message : 'Não foi possível salvar.';
 const num = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
 const hora = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-/** Para onde o item vai: "Reconhecido como Suplemento: aparece em Nutrição › Suplementação". */
-function destinoDe(categoria: CategoriaBotica) {
-  const { areaId, subareaId } = AREA_PADRAO[categoria];
-  const area = AREAS_WITH_SUBAREAS.find(item => item.id === areaId);
-  const sub = area?.subareas.find(item => item.id === subareaId);
-  return `Vai para ${area?.name ?? 'sua área'} › ${sub?.name ?? ''}. A área segue a categoria que você escolher.`;
-}
 const rotuloDose = (item: ItemBotica, dose: number) => `${num(dose)} ${unidadeDe(item.forma, dose)}`;
 
 interface Rascunho {
-  nome: string; principioAtivo: string; concentracao: string; forma: FormaBotica; categoria: CategoriaBotica; necessario: boolean;
+  nome: string; compostos: { nome: string; concentracao: string }[]; forma: FormaBotica; categoria: CategoriaBotica; necessario: boolean;
   horarios: { id?: string; hora: string; dose: string }[]; agenda: RecurrenceEditorValue; inicio: string; fim: string; avisoDias: string; instrucoes: string; validade: string;
   /** Duração em dias; vazio quando a data final foi escolhida direto ou não há fim. */
   duracao: string;
 }
 const rascunhoNovo = (): Rascunho => ({
-  nome: '', principioAtivo: '', concentracao: '', forma: 'comprimido', categoria: 'remedio', necessario: false,
+  nome: '', compostos: [{ nome: '', concentracao: '' }], forma: 'comprimido', categoria: 'remedio', necessario: false,
   horarios: [{ hora: '08:00', dose: '1' }], agenda: { type: 'DAILY', config: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] } },
   inicio: dateToInput(new Date()), fim: '', avisoDias: '7', instrucoes: '', validade: '', duracao: '',
 });
 const rascunhoDe = (item: ItemBotica): Rascunho => ({
-  nome: item.nome, principioAtivo: item.principioAtivo ?? '', concentracao: item.concentracao ?? '', forma: item.forma, categoria: item.categoria, necessario: item.necessario,
+  nome: item.nome, compostos: compostosDe(item).map(c => ({ nome: c.nome, concentracao: c.concentracao ?? '' })).concat(compostosDe(item).length ? [] : [{ nome: '', concentracao: '' }]), forma: item.forma, categoria: item.categoria, necessario: item.necessario,
   horarios: item.horarios.map(h => ({ id: h.id, hora: h.hora, dose: String(h.dose) })), agenda: { type: item.recurrenceType, config: { ...item.recurrenceConfig } },
   inicio: item.inicio, fim: item.fim ?? '', avisoDias: String(item.avisoDias), instrucoes: item.instrucoes ?? '', validade: item.validade ?? '',
   duracao: item.fim ? String(duracaoEmDias(item.inicio, item.fim) ?? '') : '',
 });
 const entradaDe = (r: Rascunho): EntradaItem => ({
-  nome: r.nome, principioAtivo: r.principioAtivo, concentracao: r.concentracao, forma: r.forma, categoria: r.categoria, necessario: r.necessario,
+  nome: r.nome, compostos: r.compostos, forma: r.forma, categoria: r.categoria, necessario: r.necessario,
   horarios: r.necessario ? [] : r.horarios.map(h => ({ ...(h.id ? { id: h.id } : {}), hora: h.hora, dose: Number(h.dose.replace(',', '.')) })),
   recurrenceType: r.agenda.type, recurrenceConfig: r.agenda.config, inicio: r.inicio, ...(r.fim ? { fim: r.fim } : {}), avisoDias: Number(r.avisoDias), ...(r.validade ? { validade: r.validade } : {}),
   instrucoes: r.instrucoes,
@@ -69,6 +61,8 @@ export function Botica() {
   const [verArquivados, setVerArquivados] = useState(false);
   const [lista, setLista] = useState<string | null>(null);
   const [janela, setJanela] = useState<7 | 30>(7);
+  const [diaSel, setDiaSel] = useState<string>('');
+  const tira = useRef<HTMLDivElement>(null);
 
   const agir = (acao: () => void, texto: string) => {
     try { acao(); setAviso({ texto, erro: false }); } catch (error) { setAviso({ texto: erroDe(error), erro: true }); }
@@ -79,6 +73,8 @@ export function Botica() {
   const tomadas = doses.filter(d => d.estado === 'tomada').length;
   const historico = adesaoDosDias(settings, entradas, hoje, janela);
   const adesao = resumoDeAdesao(historico);
+  const dia = historico.find(d => d.dateKey === diaSel) ?? historico[0];
+  useEffect(() => { if (tira.current) tira.current.scrollLeft = tira.current.scrollWidth; }, [janela]);
   const visiveis = buscarItens(settings.itens.filter(item => verArquivados || !item.arquivado), busca);
 
 
@@ -128,44 +124,55 @@ export function Botica() {
 
       <p className="botica-mensagem" role={aviso.erro ? 'alert' : 'status'} data-erro={aviso.erro || undefined}>{aviso.texto}</p>
 
-      <section aria-labelledby={`${id}-hoje`}>
-        <div className="ds-secao"><h2 id={`${id}-hoje`}>Hoje</h2><small>{doses.length ? `${tomadas}/${doses.length}` : 'Nada agendado'}</small></div>
-        {doses.length === 0 ? <p className="botica-vazio">Nenhuma dose para hoje. Cadastre um item com horário abaixo.</p> : <ol className="botica-doses">{doses.map(dose => {
-          const { item, horario } = dose;
-          return <li key={`${item.id}:${horario.id}`} className="ds-linha botica-dose" data-estado={dose.estado}>
-            <span><strong>{item.nome}</strong> <small>{horario.hora} · {rotuloDose(item, horario.dose)}</small>
-              {situacaoDaValidade(item, hoje)?.vencida && <small className="botica-marco" role="status">Embalagem vencida: confira antes de tomar</small>}
-              {dose.estado !== 'pendente' && dose.registradaEm && <small className="botica-marco">{dose.estado === 'tomada' ? `Tomada às ${hora(dose.registradaEm)}` : 'Pulada'}</small>}
-            </span>
-            <span className="botica-acoes">
-              {dose.estado === 'pendente' ? <>
-                <button type="button" className="ds-elo" onClick={() => agir(() => { store.takeBoticaDose(item.id, horario.id, hoje); }, `${item.nome} marcado.`)}><Check size={16} aria-hidden="true" />Tomei</button>
-                <button type="button" className="ds-elo" aria-expanded={outroHorario?.doseId === horario.id} onClick={() => setOutroHorario(atual => atual?.doseId === horario.id ? null : { itemId: item.id, doseId: horario.id, hora: horario.hora })}><Clock size={16} aria-hidden="true" />Outro horário</button>
-                <button type="button" className="ds-elo" onClick={() => agir(() => store.skipBoticaDose(item.id, horario.id, hoje), 'Dose pulada. Não conta como tomada.')}><SkipForward size={16} aria-hidden="true" />Pular</button>
-              </> : <button type="button" className="ds-elo" aria-label={`Desfazer ${item.nome} das ${horario.hora}`} onClick={() => agir(() => store.undoBoticaDose(item.id, horario.id, hoje), 'Registro desfeito.')}><Undo2 size={16} aria-hidden="true" />Desfazer</button>}
-            </span>
-            {outroHorario?.doseId === horario.id && <form className="botica-inline" onSubmit={event => {
-              event.preventDefault();
-              const [h, m] = outroHorario.hora.split(':').map(Number), quando = new Date(hoje); quando.setHours(h, m, 0, 0);
-              agir(() => { store.takeBoticaDose(item.id, horario.id, hoje, quando); setOutroHorario(null); }, `${item.nome} marcado às ${outroHorario.hora}.`);
-            }}><label>Tomei às <CampoHora rotulo="Hora em que tomou" obrigatorio value={outroHorario.hora} onChange={hora => setOutroHorario({ ...outroHorario, hora })} /></label><button type="submit" className="ds-elo">Registrar</button></form>}
-          </li>;
-        })}</ol>}
-      </section>
-
-      <section aria-labelledby={`${id}-adesao`}>
-        <div className="ds-secao"><h2 id={`${id}-adesao`}>Últimos dias</h2>
+      <section aria-labelledby={`${id}-dias`}>
+        <div className="ds-secao"><h2 id={`${id}-dias`}>Dias</h2>
           <span className="botica-acoes" role="group" aria-label="Período">
             {([7, 30] as const).map(dias => <button key={dias} type="button" className="ds-elo" aria-pressed={janela === dias} onClick={() => setJanela(dias)}>{dias} dias</button>)}
           </span></div>
-        {adesao.vencidas === 0 ? <p className="botica-vazio">Ainda não há doses vencidas neste período.</p> : <>
-          <p className="botica-adesao-resumo"><strong>{Math.round((adesao.taxa ?? 0) * 100)}%</strong> das doses tomadas: {adesao.tomadas} de {adesao.vencidas}
-            {adesao.puladas > 0 && ` · ${adesao.puladas} ${adesao.puladas === 1 ? 'pulada' : 'puladas'}`}{adesao.esquecidas > 0 && ` · ${adesao.esquecidas} ${adesao.esquecidas === 1 ? 'esquecida' : 'esquecidas'}`}</p>
-          <ol className="botica-historico">{historico.filter(dia => dia.doses.length > 0).map(dia => <li key={dia.dateKey} className="botica-dia">
-            <span className="botica-dia-data">{dia.ehHoje ? 'Hoje' : dia.data.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })}</span>
-            <ul className="botica-dia-doses">{dia.doses.map(dose => <li key={`${dose.item.id}:${dose.horario.id}`} data-estado={dose.estado}>
-              <span className="botica-marca" aria-hidden="true" />{dose.horario.hora} {dose.item.nome} <small>{{ tomada: 'tomada', pulada: 'pulada', esquecida: 'esquecida', pendente: 'ainda hoje' }[dose.estado]}</small></li>)}</ul>
-          </li>)}</ol></>}
+        <div className="botica-tira" ref={tira}>
+          {[...historico].reverse().map(d => {
+            const estado = d.doses.length === 0 ? 'vazio' : d.esquecidas > 0 ? 'esquecida' : d.pendentes > 0 ? 'pendente' : d.puladas > 0 ? 'pulada' : 'ok';
+            const nome = d.ehHoje ? 'Hoje' : d.data.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+            const resumo = d.doses.length === 0 ? 'sem dose' : `${d.tomadas} de ${d.doses.length} doses tomadas${d.esquecidas ? `, ${d.esquecidas} não ${d.esquecidas === 1 ? 'tomada' : 'tomadas'}` : ''}`;
+            return <button key={d.dateKey} type="button" className="botica-cartao" data-estado={estado} aria-pressed={d.dateKey === dia.dateKey}
+              aria-label={`${d.ehHoje ? 'Hoje' : d.data.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' })}: ${resumo}`}
+              onClick={() => { setDiaSel(d.dateKey); setOutroHorario(null); }}>
+              <small>{nome}</small><strong>{d.data.getDate()}</strong><span>{d.doses.length ? `${d.tomadas}/${d.doses.length}` : '–'}</span>
+            </button>;
+          })}
+        </div>
+        {adesao.vencidas > 0 && <p className="botica-adesao-resumo"><strong>{Math.round((adesao.taxa ?? 0) * 100)}%</strong> das doses tomadas nos últimos {janela} dias: {adesao.tomadas} de {adesao.vencidas}
+          {adesao.puladas > 0 && ` · ${adesao.puladas} ${adesao.puladas === 1 ? 'pulada' : 'puladas'}`}{adesao.esquecidas > 0 && ` · ${adesao.esquecidas} ${adesao.esquecidas === 1 ? 'esquecida' : 'esquecidas'}`}</p>}
+      </section>
+
+      <section aria-labelledby={`${id}-hoje`}>
+        <div className="ds-secao"><h2 id={`${id}-hoje`}>{dia.ehHoje ? 'Hoje' : dia.data.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' })}</h2><small>{dia.doses.length ? `${dia.tomadas}/${dia.doses.length}` : 'Nada agendado'}</small></div>
+        {dia.doses.length === 0 ? <p className="botica-vazio">{dia.ehHoje ? 'Nenhuma dose para hoje. Cadastre um item com horário abaixo.' : 'Nenhuma dose neste dia.'}</p> : <ol className="botica-doses">{dia.doses.map(dose => {
+          const { item, horario } = dose;
+          const marcada = dose.estado === 'tomada' || dose.estado === 'pulada';
+          const agivel = !item.arquivado && !pausadoAgora(item);
+          const quandoDe = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number), quando = new Date(dia.data); quando.setHours(h, m, 0, 0); return quando; };
+          return <li key={`${item.id}:${horario.id}`} className="ds-linha botica-dose" data-estado={dose.estado}>
+            <span><strong>{item.nome}</strong> <small>{horario.hora} · {rotuloDose(item, horario.dose)}</small>
+              {dia.ehHoje && situacaoDaValidade(item, hoje)?.vencida && <small className="botica-marco" role="status">Embalagem vencida: confira antes de tomar</small>}
+              {dose.estado === 'tomada' && dose.registradaEm && <small className="botica-marco">Tomada às {hora(dose.registradaEm)}</small>}
+              {dose.estado === 'pulada' && <small className="botica-marco">Pulada</small>}
+              {dose.estado === 'esquecida' && <small className="botica-marco">Não tomada</small>}
+            </span>
+            <span className="botica-acoes">
+              {marcada ? <button type="button" className="ds-elo" aria-label={`Desfazer ${item.nome} das ${horario.hora}`} onClick={() => agir(() => store.undoBoticaDose(item.id, horario.id, dia.data), 'Registro desfeito.')}><Undo2 size={16} aria-hidden="true" />Desfazer</button>
+                : agivel ? <>
+                  <button type="button" className="ds-elo" onClick={() => agir(() => { store.takeBoticaDose(item.id, horario.id, dia.data, dia.ehHoje ? undefined : quandoDe(horario.hora)); }, `${item.nome} marcado.`)}><Check size={16} aria-hidden="true" />Tomei</button>
+                  <button type="button" className="ds-elo" aria-expanded={outroHorario?.doseId === horario.id} onClick={() => setOutroHorario(atual => atual?.doseId === horario.id ? null : { itemId: item.id, doseId: horario.id, hora: horario.hora })}><Clock size={16} aria-hidden="true" />Outro horário</button>
+                  <button type="button" className="ds-elo" onClick={() => agir(() => store.skipBoticaDose(item.id, horario.id, dia.data), 'Dose pulada. Não conta como tomada.')}><SkipForward size={16} aria-hidden="true" />Pular</button>
+                </> : <small>{item.arquivado ? 'Item arquivado' : 'Item pausado'}</small>}
+            </span>
+            {outroHorario?.doseId === horario.id && <form className="botica-inline" onSubmit={event => {
+              event.preventDefault();
+              agir(() => { store.takeBoticaDose(item.id, horario.id, dia.data, quandoDe(outroHorario.hora)); setOutroHorario(null); }, `${item.nome} marcado às ${outroHorario.hora}.`);
+            }}><label>Tomei às <CampoHora rotulo="Hora em que tomou" obrigatorio value={outroHorario.hora} onChange={hora => setOutroHorario({ ...outroHorario, hora })} /></label><button type="submit" className="ds-elo">Registrar</button></form>}
+          </li>;
+        })}</ol>}
       </section>
 
       <section aria-labelledby={`${id}-itens`}>
@@ -183,7 +190,7 @@ export function Botica() {
             const usos = settings.usos.filter(u => u.itemId === item.id && u.dateKey === chave);
             return <li key={item.id} className="botica-item" data-arquivado={item.arquivado || undefined}>
               <div className="botica-item-topo"><div><strong>{item.nome}</strong>
-                <small>{[item.principioAtivo, item.concentracao, formaDe(item.forma).rotulo, CATEGORIAS.find(c => c.valor === item.categoria)?.rotulo].filter(Boolean).join(' · ')}</small></div>
+                <small>{[descreverCompostos(item), formaDe(item.forma).rotulo, CATEGORIAS.find(c => c.valor === item.categoria)?.rotulo].filter(Boolean).join(' · ')}</small></div>
                 <span className="botica-acoes">
                   <button type="button" className="ds-elo" aria-label={`Editar ${item.nome}`} onClick={() => setEdicao({ id: item.id, rascunho: rascunhoDe(item) })}><PencilLine size={16} aria-hidden="true" />Editar</button>
                   {!item.necessario && !item.arquivado && <button type="button" className="ds-elo" aria-label={`${pausadoAgora(item) ? 'Retomar' : 'Pausar'} ${item.nome}`} onClick={() => agir(() => store.setBoticaItemPaused(item.id, !pausadoAgora(item)), pausadoAgora(item) ? 'Tratamento retomado.' : 'Tratamento pausado. As doses saem da rotina até você retomar.')}>
@@ -201,7 +208,7 @@ export function Botica() {
                   {val.vencida ? `Embalagem vencida em ${quando}. Confira antes de usar.` : val.dias === 0 ? `A embalagem vence hoje (${quando}).` : val.avisar ? `A embalagem vence em ${val.dias} ${val.dias === 1 ? 'dia' : 'dias'} (${quando}).` : `Validade: ${quando}.`}</p>;
               })()}
               {item.necessario && !item.arquivado && <div className="botica-inline">
-                <button type="button" className="ds-elo" onClick={() => agir(() => { store.useBoticaAsNeeded(item.id, 1, hoje); }, `Uso de ${item.nome} registrado. Não pontua.`)}><Plus size={16} aria-hidden="true" />Usei agora (1 {unidadeDe(item.forma, 1)})</button>
+                <button type="button" className="ds-elo" onClick={() => agir(() => { store.useBoticaAsNeeded(item.id, 1, hoje); }, `Uso de ${item.nome} registrado.`)}><Plus size={16} aria-hidden="true" />Usei agora (1 {unidadeDe(item.forma, 1)})</button>
                 {usos.length > 0 && <small>{usos.length} {usos.length === 1 ? 'uso' : 'usos'} hoje · <button type="button" className="ds-elo" onClick={() => agir(() => store.undoBoticaUse(usos[usos.length - 1].id), 'Último uso desfeito.')}>Desfazer o último</button></small>}
               </div>}
               {sit ? <div className="botica-estoque" data-aviso={sit.avisar || sit.acabou || undefined}>
@@ -235,14 +242,19 @@ export function Botica() {
       {edicao && r && <form className="botica-form" onSubmit={salvar} aria-labelledby={`${id}-form`}>
         <h2 id={`${id}-form`}>{edicao.id ? 'Editar item' : 'Novo item'}</h2>
         <label>Nome (como você chama)<input required maxLength={60} value={r.nome} onChange={event => campo({ nome: event.target.value })} /></label>
-        <label>Princípio ativo ou genérico (opcional)<input maxLength={60} value={r.principioAtivo} onChange={event => campo({ principioAtivo: event.target.value })} /></label>
         <div className="botica-form-duas">
           <label>Categoria<select value={r.categoria} onChange={event => campo({ categoria: event.target.value as CategoriaBotica })}>{CATEGORIAS.map(c => <option key={c.valor} value={c.valor}>{c.rotulo}</option>)}</select></label>
           <label>Forma<select value={r.forma} onChange={event => campo({ forma: event.target.value as FormaBotica })}>{FORMAS.map(f => <option key={f.valor} value={f.valor}>{f.rotulo}</option>)}</select></label>
         </div>
-        <p className="botica-destino" role="status">{destinoDe(r.categoria)}</p>
-        <label>Concentração (opcional, ex.: 500 mg)<input maxLength={40} value={r.concentracao} onChange={event => campo({ concentracao: event.target.value })} /></label>
-        <label className="botica-check"><input type="checkbox" checked={r.necessario} disabled={Boolean(edicao.id)} onChange={event => campo({ necessario: event.target.checked })} /> Só quando necessário (sem agenda, não pontua)</label>
+        <fieldset className="botica-compostos"><legend>Composto ou droga (opcional)</legend>
+          {r.compostos.map((c, index) => <div key={index} className="botica-composto">
+            <input aria-label={`Composto ${index + 1}`} placeholder="Ex.: Paracetamol" maxLength={60} value={c.nome} onChange={event => campo({ compostos: r.compostos.map((x, i) => i === index ? { ...x, nome: event.target.value } : x) })} />
+            <input aria-label={`Concentração do composto ${index + 1}`} placeholder="Ex.: 500 mg" maxLength={40} value={c.concentracao} onChange={event => campo({ compostos: r.compostos.map((x, i) => i === index ? { ...x, concentracao: event.target.value } : x) })} />
+            {r.compostos.length > 1 && <button type="button" className="ds-elo" aria-label={`Remover composto ${index + 1}`} onClick={() => campo({ compostos: r.compostos.filter((_, i) => i !== index) })}>Remover</button>}
+          </div>)}
+          {r.compostos.length < LIMITES.compostosMax && <button type="button" className="ds-elo" onClick={() => campo({ compostos: [...r.compostos, { nome: '', concentracao: '' }] })}><Plus size={16} aria-hidden="true" />Adicionar composto</button>}
+        </fieldset>
+        <label className="botica-check"><input type="checkbox" checked={r.necessario} disabled={Boolean(edicao.id)} onChange={event => campo({ necessario: event.target.checked })} /> Só quando necessário</label>
         {!r.necessario && <>
           <fieldset className="botica-horarios"><legend>Horários e dose ({formaDe(r.forma).plural})</legend>
             {r.horarios.map((h, index) => <div key={h.id ?? index} className="botica-horario">

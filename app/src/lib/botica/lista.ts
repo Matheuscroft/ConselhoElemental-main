@@ -3,7 +3,7 @@
  * Pura. Não inclui estoque nem compras, e não sugere nada: só repete o que foi cadastrado e tomado.
  * Nome de remédio é dado de saúde: a lista só sai quando a pessoa pede, e o app não a envia a lugar nenhum.
  */
-import { CATEGORIAS, formaDe, pausadoAgora, unidadeDe, type CategoriaBotica, type ItemBotica } from './itens';
+import { CATEGORIAS, descreverCompostos, formaDe, pausadoAgora, unidadeDe, type CategoriaBotica, type ItemBotica } from './itens';
 
 const br = (dia: string) => dia.split('-').reverse().join('/');
 const num = (valor: number) => valor.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
@@ -13,7 +13,7 @@ export interface AdesaoParaLista { dias: number; tomadas: number; vencidas: numb
 const TITULOS: Record<CategoriaBotica, string> = { remedio: 'REMÉDIOS', suplemento: 'SUPLEMENTOS', cuidado: 'CUIDADOS' };
 
 function linhasDoItem(item: ItemBotica, descreverAgenda: (item: ItemBotica) => string): string[] {
-  const detalhe = [item.concentracao, item.principioAtivo ? `(${item.principioAtivo})` : '', formaDe(item.forma).rotulo.toLowerCase()].filter(Boolean).join(' ');
+  const detalhe = [descreverCompostos(item), formaDe(item.forma).rotulo.toLowerCase()].filter(Boolean).join(', ');
   const linhas = [`- ${item.nome}${detalhe ? `: ${detalhe}` : ''}`];
   if (item.necessario) {
     linhas.push('  Uso: quando necessário.');

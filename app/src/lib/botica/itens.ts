@@ -46,11 +46,15 @@ export const formaDe = (forma: FormaBotica) => FORMAS.find(item => item.valor ==
 export const unidadeDe = (forma: FormaBotica, quantidade: number) => Math.abs(quantidade) > 1 ? formaDe(forma).plural : formaDe(forma).unidade;
 
 export interface HorarioBotica { id: string; hora: string; dose: number }
+/** Uma substância do item, com a concentração (ex.: "Paracetamol", "500 mg"). Um item pode ter vários (remédio combinado). */
+export interface CompostoBotica { nome: string; concentracao?: string }
 export interface ItemBotica {
   id: string;
   nome: string;
+  /** Mantidos para versões antigas do app: espelham `compostos` (nomes unidos por " + " e a concentração do primeiro). */
   principioAtivo?: string;
   concentracao?: string;
+  compostos?: CompostoBotica[];
   forma: FormaBotica;
   categoria: CategoriaBotica;
   areaId: string;
@@ -84,7 +88,7 @@ export interface PuloDeDose { id: string; itemId: string; doseId: string; dateKe
 export interface FrascoBotica { id: string; itemId: string; abertoEm: string; acabouEm?: string; fechadoPor?: string; recordedAt: string }
 export interface BoticaSettings { itens: ItemBotica[]; lancamentos: LancamentoEstoque[]; usos: UsoAvulso[]; pulos: PuloDeDose[]; frascos: FrascoBotica[] }
 
-export const LIMITES = { nomeMax: 60, textoMax: 200, doseMax: 100, horariosMax: 8, avisoMinDias: 1, avisoMaxDias: 90, quantidadeMax: 100000 } as const;
+export const LIMITES = { compostosMax: 6, nomeMax: 60, textoMax: 200, doseMax: 100, horariosMax: 8, avisoMinDias: 1, avisoMaxDias: 90, quantidadeMax: 100000 } as const;
 
 export const boticaVazia = (): BoticaSettings => ({ itens: [], lancamentos: [], usos: [], pulos: [], frascos: [] });
 const lista = <T,>(value: unknown, ok: (item: unknown) => item is T): T[] => Array.isArray(value) ? value.filter(ok) : [];
@@ -107,7 +111,7 @@ export function readBoticaSettings(value: unknown): BoticaSettings {
 }
 
 export interface EntradaItem {
-  nome: string; principioAtivo?: string; concentracao?: string; forma: FormaBotica; categoria: CategoriaBotica;
+  nome: string; principioAtivo?: string; concentracao?: string; compostos?: ReadonlyArray<CompostoBotica>; forma: FormaBotica; categoria: CategoriaBotica;
   areaId?: string; subareaId?: string; instrucoes?: string; necessario: boolean;
   horarios: ReadonlyArray<{ id?: string; hora: string; dose: number }>;
   recurrenceType: RecurrenceType; recurrenceConfig: RecurrenceConfig; inicio: string; fim?: string; avisoDias?: number; validade?: string;
@@ -127,12 +131,39 @@ export function validarDose(dose: number, forma: FormaBotica): number {
   return dose;
 }
 
+/** Os compostos vêm da lista nova ou, em quem ainda manda só um princípio ativo e uma concentração, desses dois campos. */
+function validarCompostos(entrada: EntradaItem): CompostoBotica[] {
+  const bruto = entrada.compostos ?? [{ nome: entrada.principioAtivo ?? '', concentracao: entrada.concentracao }];
+  if (bruto.length > LIMITES.compostosMax) throw new Error(`No máximo ${LIMITES.compostosMax} compostos por item.`);
+  const saida: CompostoBotica[] = [];
+  for (const composto of bruto) {
+    const nome = texto(composto.nome, LIMITES.nomeMax, 'Composto');
+    const concentracao = texto(composto.concentracao, 40, 'Concentração');
+    if (!nome && !concentracao) continue;
+    saida.push({ nome: nome ?? '', ...(concentracao ? { concentracao } : {}) });
+  }
+  return saida;
+}
+
+/** Os compostos de um item: a lista nova ou, nos itens antigos, o princípio ativo e a concentração de antes. */
+export function compostosDe(item: Pick<ItemBotica, 'compostos' | 'principioAtivo' | 'concentracao'>): CompostoBotica[] {
+  const lista = Array.isArray(item.compostos) ? item.compostos.filter(c => rec(c) && typeof c.nome === 'string') : [];
+  if (lista.length) return lista.map(c => ({ nome: c.nome, ...(typeof c.concentracao === 'string' && c.concentracao ? { concentracao: c.concentracao } : {}) }));
+  if (item.principioAtivo || item.concentracao) return [{ nome: item.principioAtivo ?? '', ...(item.concentracao ? { concentracao: item.concentracao } : {}) }];
+  return [];
+}
+
+/** "Paracetamol 500 mg + Cafeína 65 mg"; vazio quando não há composto. */
+export const descreverCompostos = (item: Pick<ItemBotica, 'compostos' | 'principioAtivo' | 'concentracao'>): string =>
+  compostosDe(item).map(c => [c.nome, c.concentracao].filter(Boolean).join(' ')).filter(Boolean).join(' + ');
+
 /** Valida e normaliza o que a pessoa digitou. Os horários saem em ordem, com id estável. */
 export function validarItem(entrada: EntradaItem, novoId: () => string): Omit<ItemBotica, 'id'> {
   const nome = texto(entrada.nome, LIMITES.nomeMax, 'Nome');
   if (!nome) throw new Error('Dê um nome ao item.');
   if (!FORMAS.some(item => item.valor === entrada.forma)) throw new Error('Escolha a forma.');
   if (!CATEGORIAS.some(item => item.valor === entrada.categoria)) throw new Error('Escolha a categoria.');
+  const compostos = validarCompostos(entrada);
   if (!chave(entrada.inicio)) throw new Error('Escolha a data de início.');
   if (entrada.fim !== undefined && (!chave(entrada.fim) || entrada.fim < entrada.inicio)) throw new Error('A data final deve ser igual ou posterior ao início.');
   if (entrada.validade !== undefined && !chave(entrada.validade)) throw new Error('Escolha uma data de validade válida.');
@@ -158,8 +189,7 @@ export function validarItem(entrada: EntradaItem, novoId: () => string): Omit<It
   if (!entrada.necessario) validarAgenda(entrada.recurrenceType, recurrenceConfig, entrada.inicio);
   return {
     nome, forma: entrada.forma, categoria: entrada.categoria,
-    ...(texto(entrada.principioAtivo, LIMITES.nomeMax, 'Princípio ativo') ? { principioAtivo: texto(entrada.principioAtivo, LIMITES.nomeMax, 'Princípio ativo') } : {}),
-    ...(texto(entrada.concentracao, 40, 'Concentração') ? { concentracao: texto(entrada.concentracao, 40, 'Concentração') } : {}),
+    ...(compostos.length ? { compostos, ...(compostos.some(c => c.nome) ? { principioAtivo: compostos.map(c => c.nome).filter(Boolean).join(' + ') } : {}), ...(compostos[0].concentracao ? { concentracao: compostos[0].concentracao } : {}) } : {}),
     ...(texto(entrada.instrucoes, LIMITES.textoMax, 'Instruções') ? { instrucoes: texto(entrada.instrucoes, LIMITES.textoMax, 'Instruções') } : {}),
     areaId: entrada.areaId || padrao.areaId, subareaId: entrada.subareaId || padrao.subareaId,
     necessario: entrada.necessario, horarios, recurrenceType: entrada.recurrenceType, recurrenceConfig,
@@ -231,7 +261,7 @@ export function dosesDoDia(settings: BoticaSettings, entradas: ReadonlyMap<strin
 }
 
 export type EstadoNoHistorico = DoseDoDia['estado'] | 'esquecida';
-export interface DoseNoHistorico { item: ItemBotica; horario: HorarioBotica; estado: EstadoNoHistorico }
+export interface DoseNoHistorico { item: ItemBotica; horario: HorarioBotica; estado: EstadoNoHistorico; /** Instante em que foi marcada (tomada ou pulada). */ registradaEm?: string }
 export interface DiaDeAdesao {
   dateKey: string; data: Date; ehHoje: boolean; doses: DoseNoHistorico[];
   tomadas: number; puladas: number; esquecidas: number; pendentes: number;
@@ -252,9 +282,10 @@ export function adesaoDosDias(settings: BoticaSettings, entradas: ReadonlyMap<st
     for (const item of settings.itens) {
       if (!agendaDispara(item, data)) continue;
       for (const horario of item.horarios) {
-        const tomada = (entradas.get(item.id) ?? []).some(e => e.dateKey === dateKey && e.doseId === horario.id);
-        const pulada = settings.pulos.some(p => p.itemId === item.id && p.doseId === horario.id && p.dateKey === dateKey);
-        doses.push({ item, horario, estado: tomada ? 'tomada' : pulada ? 'pulada' : ehHoje ? 'pendente' : 'esquecida' });
+        const tomada = (entradas.get(item.id) ?? []).find(e => e.dateKey === dateKey && e.doseId === horario.id);
+        const pulada = tomada ? undefined : settings.pulos.find(p => p.itemId === item.id && p.doseId === horario.id && p.dateKey === dateKey);
+        const registro = tomada ?? pulada;
+        doses.push({ item, horario, estado: tomada ? 'tomada' : pulada ? 'pulada' : ehHoje ? 'pendente' : 'esquecida', ...(registro ? { registradaEm: registro.recordedAt } : {}) });
       }
     }
     doses.sort((a, b) => a.horario.hora.localeCompare(b.horario.hora) || a.item.nome.localeCompare(b.item.nome, 'pt-BR'));
@@ -358,7 +389,7 @@ export function buscarItens(itens: readonly ItemBotica[], busca: string): ItemBo
   const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('pt-BR');
   const alvo = norm(busca.trim());
   if (!alvo) return [...itens];
-  return itens.filter(item => norm(item.nome).includes(alvo) || norm(item.principioAtivo ?? '').includes(alvo));
+  return itens.filter(item => norm(item.nome).includes(alvo) || norm(item.principioAtivo ?? '').includes(alvo) || compostosDe(item).some(c => norm(c.nome).includes(alvo)));
 }
 
 export const DURACAO_MAX_DIAS = 366;
