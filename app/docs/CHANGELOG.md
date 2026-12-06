@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 06/12/2026 · `a98d676` · Botica, fase 2: aparência do item (um ícone desenhado por forma, 10 cores com nome, segunda cor e, no comprimido, formato redondo, oval ou alongado); aparece nas doses e na lista de itens. Só aparência; sem mudança de XP nem de Prana.
 - 06/12/2026 · `23881a0` · Botica, fase 2: cartões de dia no topo (7 ou 30 dias) com marcação retroativa (tomar, pular e desfazer em dia passado, pelas regras comuns dos ciclos); estoque aprendido para itens não contáveis (abri e acabou: a duração média prevê quando o frasco acaba); lista para o médico (texto copiável, montado no aparelho); vários compostos por item; cadastro e edição numa janela por cima da página; hora e minuto com mais espaço. Sem mudança de XP nem de Prana.
 - 05/12/2026 · `0d2a009` · Botica, fase 2: validade da embalagem (aviso em 30 dias, "vencida" em Hoje e no item) e pausas de tratamento (Pausar e Retomar; dias pausados não têm dose nem contam como esquecidos). Editar um item arquivado não perde mais a data do arquivamento. Sem mudança de XP nem de Prana.
 - 05/12/2026 · `1067db7` · Botica, fase 2: "Últimos dias" (7 ou 30 dias) mostra cada dose como tomada, pulada ou esquecida, com o percentual tomado; só leitura, sem mudança de XP nem de Prana. Corrige o início do item, que adiantava um dia no fuso do Brasil.
