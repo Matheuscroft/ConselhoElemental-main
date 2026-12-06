@@ -422,3 +422,32 @@ test('dia passado: tomar, pular e desfazer valem retroativamente e o histórico 
   assert.deepEqual(dia().doses.map(d => d.estado), ['esquecida', 'tomada']);
   assert.ok(!ciclo(store, item.id).completions.some(c => String(c.dateKey ?? c.completionDate).slice(0, 10) === chave(ontem)), 'desfazer reabre o dia');
 });
+
+test('aparência: padrão por forma, escolha validada, dado ruim cai no padrão e todo ícone desenha', async () => {
+  const ap = loadComponent('src/lib/botica/aparencia.ts');
+  const { PilulaIcone } = loadComponent('src/components/botica/PilulaIcone.tsx');
+  const { renderToStaticMarkup } = (await import('node:module')).createRequire(import.meta.url)('react-dom/server');
+  const React = (await import('node:module')).createRequire(import.meta.url)('react');
+  assert.deepEqual(ap.aparenciaDe('comprimido'), { cor: 'branco', cor2: 'cinza', formato: 'redondo' });
+  assert.equal(ap.aparenciaDe('creme').formato, undefined, 'só comprimido tem formato');
+  assert.deepEqual(ap.aparenciaDe('capsula', { cor: 'vermelho', cor2: 'amarelo' }), { cor: 'vermelho', cor2: 'amarelo' });
+  assert.deepEqual(ap.aparenciaDe('comprimido', { cor: 'xxx', formato: 'estrela' }), { cor: 'branco', cor2: 'cinza', formato: 'redondo' }, 'dado ruim volta ao padrão');
+  assert.deepEqual(ap.aparenciaDe('gotas', 'lixo'), ap.aparenciaDe('gotas'));
+  assert.equal(ap.validarAparencia('comprimido', undefined), undefined);
+  assert.deepEqual(ap.validarAparencia('comprimido', { formato: 'oval', cor: 'rosa' }), { cor: 'rosa', cor2: 'cinza', formato: 'oval' });
+  assert.throws(() => ap.validarAparencia('comprimido', { cor: 'xxx' }), /cor da lista/);
+  assert.throws(() => ap.validarAparencia('comprimido', { formato: 'estrela' }), /formato/);
+  assert.equal(new Set(ap.CORES.map(c => c.id)).size, ap.CORES.length);
+  // o item guarda a aparência escolhida
+  const v = lib.validarItem(entrada({ forma: 'comprimido', aparencia: { formato: 'alongado', cor: 'azul', cor2: 'branco' } }), () => 'id');
+  assert.deepEqual(v.aparencia, { cor: 'azul', cor2: 'branco', formato: 'alongado' });
+  assert.equal(lib.validarItem(entrada(), () => 'id').aparencia, undefined);
+  assert.equal(lib.validarItem(entrada({ aparencia: null }), () => 'id').aparencia, undefined, 'voltar ao padrão apaga a escolha');
+  // cada forma desenha algo e o ícone só é lido por leitor de tela quando recebe rótulo
+  for (const forma of lib.FORMAS.map(f => f.valor)) {
+    const html = renderToStaticMarkup(React.createElement(PilulaIcone, { forma }));
+    assert.match(html, /<svg[^>]*aria-hidden="true"/, forma);
+    assert.match(html, /<(path|rect|circle|ellipse)/, `${forma} desenha`);
+  }
+  assert.match(renderToStaticMarkup(React.createElement(PilulaIcone, { forma: 'po', rotulo: 'Prévia' })), /role="img"[^>]*aria-label="Prévia"/);
+});

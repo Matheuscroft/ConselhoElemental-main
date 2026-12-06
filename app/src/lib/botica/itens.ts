@@ -9,6 +9,7 @@
  * (as do ciclo do item e os usos avulsos). Assim, dois aparelhos descontando juntos se somam.
  */
 import type { RecurrenceConfig, RecurrenceType } from '@/types';
+import { validarAparencia, type AparenciaBotica } from './aparencia';
 import { dateFromInput, dateToInput, recurrenceMatchesDate, validateRecurrence } from '@/lib/temporal/recurrence';
 
 export type CategoriaBotica = 'remedio' | 'suplemento' | 'cuidado';
@@ -55,6 +56,8 @@ export interface ItemBotica {
   principioAtivo?: string;
   concentracao?: string;
   compostos?: CompostoBotica[];
+  /** Cores e formato do ícone; sem isto vale o padrão da forma. */
+  aparencia?: AparenciaBotica;
   forma: FormaBotica;
   categoria: CategoriaBotica;
   areaId: string;
@@ -111,7 +114,7 @@ export function readBoticaSettings(value: unknown): BoticaSettings {
 }
 
 export interface EntradaItem {
-  nome: string; principioAtivo?: string; concentracao?: string; compostos?: ReadonlyArray<CompostoBotica>; forma: FormaBotica; categoria: CategoriaBotica;
+  nome: string; principioAtivo?: string; concentracao?: string; compostos?: ReadonlyArray<CompostoBotica>; aparencia?: AparenciaBotica | null; forma: FormaBotica; categoria: CategoriaBotica;
   areaId?: string; subareaId?: string; instrucoes?: string; necessario: boolean;
   horarios: ReadonlyArray<{ id?: string; hora: string; dose: number }>;
   recurrenceType: RecurrenceType; recurrenceConfig: RecurrenceConfig; inicio: string; fim?: string; avisoDias?: number; validade?: string;
@@ -164,6 +167,7 @@ export function validarItem(entrada: EntradaItem, novoId: () => string): Omit<It
   if (!FORMAS.some(item => item.valor === entrada.forma)) throw new Error('Escolha a forma.');
   if (!CATEGORIAS.some(item => item.valor === entrada.categoria)) throw new Error('Escolha a categoria.');
   const compostos = validarCompostos(entrada);
+  const aparencia = validarAparencia(entrada.forma, entrada.aparencia);
   if (!chave(entrada.inicio)) throw new Error('Escolha a data de início.');
   if (entrada.fim !== undefined && (!chave(entrada.fim) || entrada.fim < entrada.inicio)) throw new Error('A data final deve ser igual ou posterior ao início.');
   if (entrada.validade !== undefined && !chave(entrada.validade)) throw new Error('Escolha uma data de validade válida.');
@@ -195,6 +199,7 @@ export function validarItem(entrada: EntradaItem, novoId: () => string): Omit<It
     necessario: entrada.necessario, horarios, recurrenceType: entrada.recurrenceType, recurrenceConfig,
     inicio: entrada.inicio, ...(entrada.fim ? { fim: entrada.fim } : {}), avisoDias: aviso,
     ...(entrada.validade ? { validade: entrada.validade } : {}),
+    ...(aparencia ? { aparencia } : {}),
   };
 }
 

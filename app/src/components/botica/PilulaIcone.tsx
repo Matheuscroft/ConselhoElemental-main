@@ -1,0 +1,56 @@
+import type { ReactNode } from 'react';
+import { aparenciaDe, corPorId } from '@/lib/botica/aparencia';
+import type { FormaBotica } from '@/lib/botica/itens';
+
+/** Traço comum a todos os desenhos: contorno escuro e fino, para a cor clara não sumir no fundo. */
+const TRACO = 'rgb(0 0 0 / .38)';
+
+function desenho(forma: FormaBotica, c1: string, c2: string, formato?: string): ReactNode {
+  const base = { stroke: TRACO, strokeWidth: 1, strokeLinejoin: 'round' as const };
+  const risco = { stroke: TRACO, strokeWidth: 1.2, strokeLinecap: 'round' as const, fill: 'none' };
+  switch (forma) {
+    case 'comprimido':
+      if (formato === 'oval') return <><ellipse cx="16" cy="16" rx="12.5" ry="8" fill={c1} {...base} /><path d="M16 8.5v15" {...risco} /></>;
+      if (formato === 'alongado') return <><rect x="3" y="10" width="26" height="12" rx="6" fill={c1} {...base} /><path d="M16 10.5v11" {...risco} /></>;
+      return <><circle cx="16" cy="16" r="11" fill={c1} {...base} /><path d="M7 16h18" {...risco} /></>;
+    case 'capsula':
+      return <g transform="rotate(-35 16 16)"><path d="M16 10.5H9a5.5 5.5 0 0 0 0 11h7z" fill={c1} {...base} /><path d="M16 10.5h7a5.5 5.5 0 0 1 0 11h-7z" fill={c2} {...base} /></g>;
+    case 'liquido':
+      return <><rect x="12" y="4.5" width="8" height="6" rx="1.5" fill={c2} {...base} /><rect x="8" y="10" width="16" height="18" rx="3.5" fill={c1} {...base} /><rect x="11" y="16" width="10" height="7" rx="1.5" fill="rgb(255 255 255 / .55)" /></>;
+    case 'gotas':
+      return <><rect x="12.5" y="2.5" width="7" height="8" rx="3.5" fill={c2} {...base} /><rect x="10.5" y="10" width="11" height="3" rx="1" fill={c2} {...base} /><path d="M13.5 13h5v11l-2.5 4-2.5-4z" fill={c1} {...base} /></>;
+    case 'spray':
+      return <><rect x="12" y="3.5" width="9" height="3.5" rx="1.2" fill={c2} {...base} /><rect x="14" y="7" width="5" height="5" fill={c2} {...base} /><rect x="9.5" y="12" width="13" height="16" rx="3.5" fill={c1} {...base} /><path d="M8 5.5h-3M8 8.5H5.5" {...risco} /></>;
+    case 'inalador':
+      return <><rect x="11" y="3.5" width="11" height="17" rx="3.5" fill={c1} {...base} /><rect x="11" y="18" width="17" height="9" rx="3.5" fill={c2} {...base} /></>;
+    case 'po':
+      return <><rect x="6" y="6.5" width="20" height="6" rx="2" fill={c2} {...base} /><rect x="7.5" y="12" width="17" height="16" rx="3" fill={c1} {...base} /><rect x="11" y="16" width="10" height="7" rx="1.5" fill="rgb(255 255 255 / .5)" /></>;
+    case 'sache':
+      return <><path d="M7 5h18v22H7z" fill={c1} {...base} /><path d="M7 7.5l1.5-1.5 1.5 1.5 1.5-1.5 1.5 1.5 1.5-1.5 1.5 1.5 1.5-1.5 1.5 1.5 1.5-1.5 1.5 1.5" {...risco} /><rect x="11" y="13" width="10" height="7" rx="1.5" fill={c2} {...base} /></>;
+    case 'creme':
+    case 'gel':
+      return <><path d="M10.5 4h11l1 18h-13z" fill={c1} {...base} /><rect x="9.5" y="22" width="13" height="5" rx="1" fill={c2} {...base} /><path d="M12 8.5h8" {...risco} /></>;
+    case 'shampoo':
+      return <><rect x="13.5" y="2.5" width="5" height="3" rx="1" fill={c2} {...base} /><path d="M14 5.5v3h-4" {...risco} /><rect x="8" y="9" width="16" height="19" rx="4.5" fill={c1} {...base} /><rect x="11" y="15" width="10" height="8" rx="2" fill="rgb(255 255 255 / .5)" /></>;
+    case 'colirio':
+      return <><rect x="12.5" y="2.5" width="7" height="5" rx="1.5" fill={c2} {...base} /><path d="M14 7.5h4v4h-4z" fill={c1} {...base} /><rect x="10" y="11" width="12" height="17" rx="3.5" fill={c1} {...base} /><circle cx="16" cy="19.5" r="2.5" fill="rgb(255 255 255 / .55)" /></>;
+    case 'adesivo':
+      return <><rect x="4.5" y="4.5" width="23" height="23" rx="7" fill={c1} {...base} /><rect x="10.5" y="10.5" width="11" height="11" rx="2.5" fill={c2} {...base} /></>;
+    case 'injecao':
+      return <g transform="rotate(-35 16 16)"><path d="M23 16h7.5" {...risco} /><rect x="6.5" y="11" width="17" height="10" rx="2" fill={c1} {...base} /><rect x="13" y="11" width="4" height="10" fill={c2} {...base} /><path d="M6.5 16H1.5" {...risco} /><path d="M1.5 12.5v7" {...risco} strokeWidth={2.2} /></g>;
+    default:
+      return <circle cx="16" cy="16" r="11" fill={c1} {...base} />;
+  }
+}
+
+/**
+ * O desenho do item na cor que a pessoa escolheu (ou o padrão da forma). Decorativo: o nome do item sempre aparece
+ * ao lado, então o ícone fica fora da leitura de tela, a menos que receba `rotulo`.
+ */
+export function PilulaIcone({ forma, aparencia, tamanho = 28, rotulo }: { forma: FormaBotica; aparencia?: unknown; tamanho?: number; rotulo?: string }) {
+  const { cor, cor2, formato } = aparenciaDe(forma, aparencia);
+  const c1 = corPorId(cor)?.hex ?? '#f4f1ea', c2 = corPorId(cor2)?.hex ?? '#9aa3ad';
+  return <svg className="botica-pilula" width={tamanho} height={tamanho} viewBox="0 0 32 32" role={rotulo ? 'img' : undefined} aria-label={rotulo} aria-hidden={rotulo ? undefined : true} focusable="false">
+    {desenho(forma, c1, c2, formato)}
+  </svg>;
+}

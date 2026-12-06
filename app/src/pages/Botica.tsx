@@ -13,6 +13,8 @@ import {
   type CategoriaBotica, type EntradaItem, type FormaBotica, type ItemBotica,
 } from '@/lib/botica/itens';
 import { listaParaMedico } from '@/lib/botica/lista';
+import { CORES, FORMATOS_COMPRIMIDO, aparenciaDe, type AparenciaBotica } from '@/lib/botica/aparencia';
+import { PilulaIcone } from '@/components/botica/PilulaIcone';
 import { dateToInput } from '@/lib/temporal/recurrence';
 import { areaHref } from '@/components/elemental/navigation';
 import './botica.css';
@@ -23,24 +25,24 @@ const hora = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { hour: 
 const rotuloDose = (item: ItemBotica, dose: number) => `${num(dose)} ${unidadeDe(item.forma, dose)}`;
 
 interface Rascunho {
-  nome: string; compostos: { nome: string; concentracao: string }[]; forma: FormaBotica; categoria: CategoriaBotica; necessario: boolean;
+  nome: string; aparencia: AparenciaBotica | null; compostos: { nome: string; concentracao: string }[]; forma: FormaBotica; categoria: CategoriaBotica; necessario: boolean;
   horarios: { id?: string; hora: string; dose: string }[]; agenda: RecurrenceEditorValue; inicio: string; fim: string; avisoDias: string; instrucoes: string; validade: string;
   /** Duração em dias; vazio quando a data final foi escolhida direto ou não há fim. */
   duracao: string;
 }
 const rascunhoNovo = (): Rascunho => ({
-  nome: '', compostos: [{ nome: '', concentracao: '' }], forma: 'comprimido', categoria: 'remedio', necessario: false,
+  nome: '', aparencia: null, compostos: [{ nome: '', concentracao: '' }], forma: 'comprimido', categoria: 'remedio', necessario: false,
   horarios: [{ hora: '08:00', dose: '1' }], agenda: { type: 'DAILY', config: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] } },
   inicio: dateToInput(new Date()), fim: '', avisoDias: '7', instrucoes: '', validade: '', duracao: '',
 });
 const rascunhoDe = (item: ItemBotica): Rascunho => ({
-  nome: item.nome, compostos: compostosDe(item).map(c => ({ nome: c.nome, concentracao: c.concentracao ?? '' })).concat(compostosDe(item).length ? [] : [{ nome: '', concentracao: '' }]), forma: item.forma, categoria: item.categoria, necessario: item.necessario,
+  nome: item.nome, aparencia: item.aparencia ?? null, compostos: compostosDe(item).map(c => ({ nome: c.nome, concentracao: c.concentracao ?? '' })).concat(compostosDe(item).length ? [] : [{ nome: '', concentracao: '' }]), forma: item.forma, categoria: item.categoria, necessario: item.necessario,
   horarios: item.horarios.map(h => ({ id: h.id, hora: h.hora, dose: String(h.dose) })), agenda: { type: item.recurrenceType, config: { ...item.recurrenceConfig } },
   inicio: item.inicio, fim: item.fim ?? '', avisoDias: String(item.avisoDias), instrucoes: item.instrucoes ?? '', validade: item.validade ?? '',
   duracao: item.fim ? String(duracaoEmDias(item.inicio, item.fim) ?? '') : '',
 });
 const entradaDe = (r: Rascunho): EntradaItem => ({
-  nome: r.nome, compostos: r.compostos, forma: r.forma, categoria: r.categoria, necessario: r.necessario,
+  nome: r.nome, aparencia: r.aparencia, compostos: r.compostos, forma: r.forma, categoria: r.categoria, necessario: r.necessario,
   horarios: r.necessario ? [] : r.horarios.map(h => ({ ...(h.id ? { id: h.id } : {}), hora: h.hora, dose: Number(h.dose.replace(',', '.')) })),
   recurrenceType: r.agenda.type, recurrenceConfig: r.agenda.config, inicio: r.inicio, ...(r.fim ? { fim: r.fim } : {}), avisoDias: Number(r.avisoDias), ...(r.validade ? { validade: r.validade } : {}),
   instrucoes: r.instrucoes,
@@ -158,7 +160,7 @@ export function Botica() {
           const agivel = !item.arquivado && !pausadoAgora(item);
           const quandoDe = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number), quando = new Date(dia.data); quando.setHours(h, m, 0, 0); return quando; };
           return <li key={`${item.id}:${horario.id}`} className="ds-linha botica-dose" data-estado={dose.estado}>
-            <span><strong>{item.nome}</strong> <small>{horario.hora} · {rotuloDose(item, horario.dose)}</small>
+            <span><PilulaIcone forma={item.forma} aparencia={item.aparencia} /><strong>{item.nome}</strong> <small>{horario.hora} · {rotuloDose(item, horario.dose)}</small>
               {dia.ehHoje && situacaoDaValidade(item, hoje)?.vencida && <small className="botica-marco" role="status">Embalagem vencida: confira antes de tomar</small>}
               {dose.estado === 'tomada' && dose.registradaEm && <small className="botica-marco">Tomada às {hora(dose.registradaEm)}</small>}
               {dose.estado === 'pulada' && <small className="botica-marco">Pulada</small>}
@@ -194,7 +196,7 @@ export function Botica() {
             const sit = semCompras ? null : situacaoDoEstoque(item, estoque);
             const usos = settings.usos.filter(u => u.itemId === item.id && u.dateKey === chave);
             return <li key={item.id} className="botica-item" data-arquivado={item.arquivado || undefined}>
-              <div className="botica-item-topo"><div><strong>{item.nome}</strong>
+              <div className="botica-item-topo"><div><PilulaIcone forma={item.forma} aparencia={item.aparencia} /><strong>{item.nome}</strong>
                 <small>{[descreverCompostos(item), formaDe(item.forma).rotulo, CATEGORIAS.find(c => c.valor === item.categoria)?.rotulo].filter(Boolean).join(' · ')}</small></div>
                 <span className="botica-acoes">
                   <button type="button" className="ds-elo" aria-label={`Editar ${item.nome}`} onClick={() => setEdicao({ id: item.id, rascunho: rascunhoDe(item) })}><PencilLine size={16} aria-hidden="true" />Editar</button>
@@ -259,6 +261,22 @@ export function Botica() {
           <label>Categoria<select value={r.categoria} onChange={event => campo({ categoria: event.target.value as CategoriaBotica })}>{CATEGORIAS.map(c => <option key={c.valor} value={c.valor}>{c.rotulo}</option>)}</select></label>
           <label>Forma<select value={r.forma} onChange={event => campo({ forma: event.target.value as FormaBotica })}>{FORMAS.map(f => <option key={f.valor} value={f.valor}>{f.rotulo}</option>)}</select></label>
         </div>
+        {(() => {
+          const atual = aparenciaDe(r.forma, r.aparencia);
+          const muda = (parte: Partial<AparenciaBotica>) => campo({ aparencia: { cor: atual.cor, cor2: atual.cor2, ...(atual.formato ? { formato: atual.formato } : {}), ...parte } });
+          const cores = (rotulo: string, valor: string, aoEscolher: (id: string) => void) => <div role="radiogroup" aria-label={rotulo} className="botica-cores">
+            {CORES.map(cor => <button key={cor.id} type="button" role="radio" aria-checked={valor === cor.id} aria-label={cor.rotulo} title={cor.rotulo} className="botica-cor" style={{ background: cor.hex }} onClick={() => aoEscolher(cor.id)} />)}
+          </div>;
+          return <fieldset className="botica-aparencia"><legend>Aparência</legend>
+            <div className="botica-aparencia-topo"><PilulaIcone forma={r.forma} aparencia={r.aparencia} tamanho={52} rotulo="Prévia do ícone" />
+              {r.aparencia && <button type="button" className="ds-elo" onClick={() => campo({ aparencia: null })}>Voltar ao padrão</button>}</div>
+            {r.forma === 'comprimido' && <div role="radiogroup" aria-label="Formato do comprimido" className="botica-formatos">
+              {FORMATOS_COMPRIMIDO.map(f => <button key={f.id} type="button" role="radio" aria-checked={atual.formato === f.id} className="ds-elo" onClick={() => muda({ formato: f.id })}>{f.rotulo}</button>)}
+            </div>}
+            <small>Cor</small>{cores('Cor principal', atual.cor, id => muda({ cor: id }))}
+            <small>{r.forma === 'capsula' ? 'Outra metade' : 'Detalhe (tampa, miolo)'}</small>{cores('Segunda cor', atual.cor2, id => muda({ cor2: id }))}
+          </fieldset>;
+        })()}
         <fieldset className="botica-compostos"><legend>Composto ou droga (opcional)</legend>
           {r.compostos.map((c, index) => <div key={index} className="botica-composto">
             <input aria-label={`Composto ${index + 1}`} placeholder="Ex.: Paracetamol" maxLength={60} value={c.nome} onChange={event => campo({ compostos: r.compostos.map((x, i) => i === index ? { ...x, nome: event.target.value } : x) })} />
