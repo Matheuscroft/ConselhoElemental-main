@@ -69,7 +69,12 @@ export interface ItemBotica {
   arquivado?: boolean;
   /** YYYY-MM-DD do dia em que foi arquivado: a agenda vale até a véspera, e o histórico dos dias anteriores segue. */
   arquivadoEm?: string;
+  /** Validade da embalagem em uso, YYYY-MM-DD. Só avisa; não bloqueia nenhuma dose. */
+  validade?: string;
+  /** Pausas do tratamento. A última sem `ate` está em andamento. Dias pausados não têm dose nem contam como esquecidos. */
+  pausas?: PausaBotica[];
 }
+export interface PausaBotica { de: string; ate?: string }
 export type TipoLancamento = 'compra' | 'ajuste';
 /** Compra soma; ajuste soma ou subtrai (acerto manual). Lançamentos nunca são editados, só somados. */
 export interface LancamentoEstoque { id: string; itemId: string; tipo: TipoLancamento; quantidade: number; dateKey: string; recordedAt: string }
@@ -101,7 +106,7 @@ export interface EntradaItem {
   nome: string; principioAtivo?: string; concentracao?: string; forma: FormaBotica; categoria: CategoriaBotica;
   areaId?: string; subareaId?: string; instrucoes?: string; necessario: boolean;
   horarios: ReadonlyArray<{ id?: string; hora: string; dose: number }>;
-  recurrenceType: RecurrenceType; recurrenceConfig: RecurrenceConfig; inicio: string; fim?: string; avisoDias?: number;
+  recurrenceType: RecurrenceType; recurrenceConfig: RecurrenceConfig; inicio: string; fim?: string; avisoDias?: number; validade?: string;
 }
 
 const texto = (value: string | undefined, max: number, rotulo: string) => {
@@ -126,6 +131,7 @@ export function validarItem(entrada: EntradaItem, novoId: () => string): Omit<It
   if (!CATEGORIAS.some(item => item.valor === entrada.categoria)) throw new Error('Escolha a categoria.');
   if (!chave(entrada.inicio)) throw new Error('Escolha a data de início.');
   if (entrada.fim !== undefined && (!chave(entrada.fim) || entrada.fim < entrada.inicio)) throw new Error('A data final deve ser igual ou posterior ao início.');
+  if (entrada.validade !== undefined && !chave(entrada.validade)) throw new Error('Escolha uma data de validade válida.');
   const padrao = AREA_PADRAO[entrada.categoria];
   const aviso = entrada.avisoDias ?? 7;
   if (!Number.isInteger(aviso) || aviso < LIMITES.avisoMinDias || aviso > LIMITES.avisoMaxDias) throw new Error(`O aviso de estoque vai de ${LIMITES.avisoMinDias} a ${LIMITES.avisoMaxDias} dias.`);
@@ -154,6 +160,7 @@ export function validarItem(entrada: EntradaItem, novoId: () => string): Omit<It
     areaId: entrada.areaId || padrao.areaId, subareaId: entrada.subareaId || padrao.subareaId,
     necessario: entrada.necessario, horarios, recurrenceType: entrada.recurrenceType, recurrenceConfig,
     inicio: entrada.inicio, ...(entrada.fim ? { fim: entrada.fim } : {}), avisoDias: aviso,
+    ...(entrada.validade ? { validade: entrada.validade } : {}),
   };
 }
 
@@ -167,11 +174,30 @@ export const agendaDoCiclo = (item: ItemBotica): RecurrenceConfig => ({ ...item.
 /** Alvo diário do ciclo: o número de doses do dia. */
 export const dosesPorDia = (item: ItemBotica) => item.horarios.length;
 
+/** O dia está dentro de alguma pausa do item? */
+export const emPausa = (item: Pick<ItemBotica, 'pausas'>, dia: string): boolean =>
+  (item.pausas ?? []).some(p => p.de <= dia && (p.ate === undefined || dia <= p.ate));
+/** Pausado agora: a última pausa não tem fim. */
+export const pausadoAgora = (item: Pick<ItemBotica, 'pausas'>): boolean => (item.pausas ?? []).some(p => p.ate === undefined);
+
+export interface SituacaoValidade { dias: number; vencida: boolean; avisar: boolean }
+export const AVISO_VALIDADE_DIAS = 30;
+/** Dias até a validade da embalagem (negativo = vencida). Local: não depende de fuso. */
+export function situacaoDaValidade(item: Pick<ItemBotica, 'validade'>, hoje: Date): SituacaoValidade | null {
+  if (!item.validade) return null;
+  const dia = (d: Date) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  const alvo = dateFromInput(item.validade);
+  if (!alvo) return null;
+  const dias = dia(alvo) - dia(hoje);
+  return { dias, vencida: dias < 0, avisar: dias <= AVISO_VALIDADE_DIAS };
+}
+
 /** `AAAA-MM-DD` lido como dia local (como texto puro viraria meia-noite UTC e adiantaria o início um dia no Brasil). */
 const inicioLocal = (item: ItemBotica): Date | string => { try { return dateFromInput(item.inicio) ?? item.inicio; } catch { return item.inicio; } };
 
 /** A agenda dispara no dia? Item arquivado só vale até a véspera do arquivamento (sem a data, de arquivos antigos, não tem histórico). */
 const agendaDispara = (item: ItemBotica, data: Date): boolean => !item.necessario
+  && !emPausa(item, dateToInput(data))
   && (!item.arquivado || (item.arquivadoEm !== undefined && dateToInput(data) < item.arquivadoEm))
   && recurrenceMatchesDate({ recurrenceType: item.recurrenceType, recurrenceConfig: item.recurrenceConfig, createdAt: inicioLocal(item), startDate: inicioLocal(item) }, data);
 

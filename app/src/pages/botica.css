@@ -64,3 +64,6 @@
 .botica-dia-doses li[data-estado='pulada'] .botica-marca { background: transparent; border: 2px solid rgb(var(--el-muted)); box-sizing: border-box; }
 .botica-dia-doses li[data-estado='esquecida'] .botica-marca { background: rgb(var(--el-gold)); }
 .botica-dia-doses li[data-estado='esquecida'] small { color: rgb(var(--el-gold)); }
+
+.botica-validade, .botica-aviso-item { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.botica-validade[data-aviso], .botica-aviso-item { color: rgb(var(--el-gold)); }

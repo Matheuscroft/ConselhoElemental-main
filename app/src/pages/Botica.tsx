@@ -1,6 +1,6 @@
 import { useId, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Archive, ArchiveRestore, Check, Clock, PencilLine, Plus, SkipForward, Undo2 } from 'lucide-react';
+import { ArrowLeft, Archive, ArchiveRestore, Check, Clock, PauseCircle, PencilLine, Play, Plus, SkipForward, Undo2 } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
 import { CampoHora } from '@/components/cycles/CampoHora';
 import { RecurrenceEditor, resumoDaAgenda, type RecurrenceEditorValue } from '@/components/cycles/RecurrenceEditor';
@@ -8,7 +8,7 @@ import { useAppStore } from '@/stores/appStore';
 import { findBoticaHabit } from '@/stores/app/botica';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import {
-  AREA_PADRAO, CATEGORIAS, adesaoDosDias, resumoDeAdesao, FORMAS, buscarItens, duracaoEmDias, fimPorDuracao, totalDeDoses, dosesDoDia, estoqueDe, formaDe, readBoticaSettings, unidadeDe, situacaoDoEstoque,
+  AREA_PADRAO, CATEGORIAS, adesaoDosDias, pausadoAgora, situacaoDaValidade, resumoDeAdesao, FORMAS, buscarItens, duracaoEmDias, fimPorDuracao, totalDeDoses, dosesDoDia, estoqueDe, formaDe, readBoticaSettings, unidadeDe, situacaoDoEstoque,
   type CategoriaBotica, type EntradaItem, type FormaBotica, type ItemBotica,
 } from '@/lib/botica/itens';
 import { AREAS_WITH_SUBAREAS } from '@/constants/areas-with-subareas';
@@ -30,25 +30,25 @@ const rotuloDose = (item: ItemBotica, dose: number) => `${num(dose)} ${unidadeDe
 
 interface Rascunho {
   nome: string; principioAtivo: string; concentracao: string; forma: FormaBotica; categoria: CategoriaBotica; necessario: boolean;
-  horarios: { id?: string; hora: string; dose: string }[]; agenda: RecurrenceEditorValue; inicio: string; fim: string; avisoDias: string; instrucoes: string;
+  horarios: { id?: string; hora: string; dose: string }[]; agenda: RecurrenceEditorValue; inicio: string; fim: string; avisoDias: string; instrucoes: string; validade: string;
   /** Duração em dias; vazio quando a data final foi escolhida direto ou não há fim. */
   duracao: string;
 }
 const rascunhoNovo = (): Rascunho => ({
   nome: '', principioAtivo: '', concentracao: '', forma: 'comprimido', categoria: 'remedio', necessario: false,
   horarios: [{ hora: '08:00', dose: '1' }], agenda: { type: 'DAILY', config: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] } },
-  inicio: dateToInput(new Date()), fim: '', avisoDias: '7', instrucoes: '', duracao: '',
+  inicio: dateToInput(new Date()), fim: '', avisoDias: '7', instrucoes: '', validade: '', duracao: '',
 });
 const rascunhoDe = (item: ItemBotica): Rascunho => ({
   nome: item.nome, principioAtivo: item.principioAtivo ?? '', concentracao: item.concentracao ?? '', forma: item.forma, categoria: item.categoria, necessario: item.necessario,
   horarios: item.horarios.map(h => ({ id: h.id, hora: h.hora, dose: String(h.dose) })), agenda: { type: item.recurrenceType, config: { ...item.recurrenceConfig } },
-  inicio: item.inicio, fim: item.fim ?? '', avisoDias: String(item.avisoDias), instrucoes: item.instrucoes ?? '',
+  inicio: item.inicio, fim: item.fim ?? '', avisoDias: String(item.avisoDias), instrucoes: item.instrucoes ?? '', validade: item.validade ?? '',
   duracao: item.fim ? String(duracaoEmDias(item.inicio, item.fim) ?? '') : '',
 });
 const entradaDe = (r: Rascunho): EntradaItem => ({
   nome: r.nome, principioAtivo: r.principioAtivo, concentracao: r.concentracao, forma: r.forma, categoria: r.categoria, necessario: r.necessario,
   horarios: r.necessario ? [] : r.horarios.map(h => ({ ...(h.id ? { id: h.id } : {}), hora: h.hora, dose: Number(h.dose.replace(',', '.')) })),
-  recurrenceType: r.agenda.type, recurrenceConfig: r.agenda.config, inicio: r.inicio, ...(r.fim ? { fim: r.fim } : {}), avisoDias: Number(r.avisoDias),
+  recurrenceType: r.agenda.type, recurrenceConfig: r.agenda.config, inicio: r.inicio, ...(r.fim ? { fim: r.fim } : {}), avisoDias: Number(r.avisoDias), ...(r.validade ? { validade: r.validade } : {}),
   instrucoes: r.instrucoes,
 });
 
@@ -132,6 +132,7 @@ export function Botica() {
           const { item, horario } = dose;
           return <li key={`${item.id}:${horario.id}`} className="ds-linha botica-dose" data-estado={dose.estado}>
             <span><strong>{item.nome}</strong> <small>{horario.hora} · {rotuloDose(item, horario.dose)}</small>
+              {situacaoDaValidade(item, hoje)?.vencida && <small className="botica-marco" role="status">Embalagem vencida: confira antes de tomar</small>}
               {dose.estado !== 'pendente' && dose.registradaEm && <small className="botica-marco">{dose.estado === 'tomada' ? `Tomada às ${hora(dose.registradaEm)}` : 'Pulada'}</small>}
             </span>
             <span className="botica-acoes">
@@ -183,10 +184,20 @@ export function Botica() {
                 <small>{[item.principioAtivo, item.concentracao, formaDe(item.forma).rotulo, CATEGORIAS.find(c => c.valor === item.categoria)?.rotulo].filter(Boolean).join(' · ')}</small></div>
                 <span className="botica-acoes">
                   <button type="button" className="ds-elo" aria-label={`Editar ${item.nome}`} onClick={() => setEdicao({ id: item.id, rascunho: rascunhoDe(item) })}><PencilLine size={16} aria-hidden="true" />Editar</button>
+                  {!item.necessario && !item.arquivado && <button type="button" className="ds-elo" aria-label={`${pausadoAgora(item) ? 'Retomar' : 'Pausar'} ${item.nome}`} onClick={() => agir(() => store.setBoticaItemPaused(item.id, !pausadoAgora(item)), pausadoAgora(item) ? 'Tratamento retomado.' : 'Tratamento pausado. As doses saem da rotina até você retomar.')}>
+                    {pausadoAgora(item) ? <Play size={16} aria-hidden="true" /> : <PauseCircle size={16} aria-hidden="true" />}{pausadoAgora(item) ? 'Retomar' : 'Pausar'}</button>}
                   <button type="button" className="ds-elo" aria-label={`${item.arquivado ? 'Reativar' : 'Arquivar'} ${item.nome}`} onClick={() => agir(() => store.setBoticaItemArchived(item.id, !item.arquivado), item.arquivado ? 'Item reativado.' : 'Item arquivado; o histórico fica.')}>
                     {item.arquivado ? <ArchiveRestore size={16} aria-hidden="true" /> : <Archive size={16} aria-hidden="true" />}{item.arquivado ? 'Reativar' : 'Arquivar'}</button></span></div>
               <p className="botica-agenda">{item.necessario ? 'Quando necessário' : `${resumoDaAgenda({ type: item.recurrenceType, config: item.recurrenceConfig })} · ${item.horarios.map(h => `${h.hora} (${rotuloDose(item, h.dose)})`).join(', ')}`}</p>
               {item.instrucoes && <p className="botica-instrucoes">{item.instrucoes}</p>}
+              {pausadoAgora(item) && <p className="botica-aviso-item" role="status">Pausado: sem doses na rotina até retomar.</p>}
+              {(() => {
+                const val = situacaoDaValidade(item, hoje);
+                if (!val || item.arquivado) return null;
+                const quando = (item.validade ?? '').split('-').reverse().join('/');
+                return <p className="botica-validade" data-aviso={val.avisar || undefined} role={val.avisar ? 'status' : undefined}>
+                  {val.vencida ? `Embalagem vencida em ${quando}. Confira antes de usar.` : val.dias === 0 ? `A embalagem vence hoje (${quando}).` : val.avisar ? `A embalagem vence em ${val.dias} ${val.dias === 1 ? 'dia' : 'dias'} (${quando}).` : `Validade: ${quando}.`}</p>;
+              })()}
               {item.necessario && !item.arquivado && <div className="botica-inline">
                 <button type="button" className="ds-elo" onClick={() => agir(() => { store.useBoticaAsNeeded(item.id, 1, hoje); }, `Uso de ${item.nome} registrado. Não pontua.`)}><Plus size={16} aria-hidden="true" />Usei agora (1 {unidadeDe(item.forma, 1)})</button>
                 {usos.length > 0 && <small>{usos.length} {usos.length === 1 ? 'uso' : 'usos'} hoje · <button type="button" className="ds-elo" onClick={() => agir(() => store.undoBoticaUse(usos[usos.length - 1].id), 'Último uso desfeito.')}>Desfazer o último</button></small>}
@@ -246,6 +257,7 @@ export function Botica() {
           })()}
         </>}
         {formaDe(r.forma).contavel && <label>Avisar quando o estoque durar menos de (dias)<input type="number" min={1} max={90} value={r.avisoDias} onChange={event => campo({ avisoDias: event.target.value })} /></label>}
+        <label>Validade da embalagem (opcional)<input type="date" value={r.validade} onChange={event => campo({ validade: event.target.value })} /></label>
         <label>Instruções curtas (opcional)<input maxLength={200} value={r.instrucoes} onChange={event => campo({ instrucoes: event.target.value })} /></label>
         <div className="botica-form-acoes"><button type="submit" className="ds-elo">Salvar</button><button type="button" className="ds-elo" onClick={() => setEdicao(null)}>Cancelar</button></div>
       </form>}

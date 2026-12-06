@@ -25,6 +25,7 @@ export interface AppState {
   boticaSettings: () => BoticaSettings;
   saveBoticaItem: (entrada: EntradaItem, id?: string) => ItemBotica;
   setBoticaItemArchived: (itemId: string, arquivado: boolean) => void;
+  setBoticaItemPaused: (itemId: string, pausar: boolean) => void;
   takeBoticaDose: (itemId: string, doseId: string, date?: Date, recordedAt?: Date) => string;
   undoBoticaDose: (itemId: string, doseId: string, date?: Date) => void;
   skipBoticaDose: (itemId: string, doseId: string, date?: Date) => void;

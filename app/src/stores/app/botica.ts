@@ -6,7 +6,7 @@
  */
 import {
   UNIDADE_DOSE, readBoticaSettings, validarItem, validarDose, validarQuantidade,
-  type BoticaSettings, type EntradaItem, type ItemBotica,
+  pausadoAgora, type BoticaSettings, type EntradaItem, type ItemBotica,
 } from '@/lib/botica/itens';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { dateFromInput } from '@/lib/temporal/recurrence';
@@ -45,11 +45,11 @@ export function createBoticaSlice(_set: StoreSet, get: StoreGet) {
   const syncHabit = (item: ItemBotica) => {
     const existing = findBoticaHabit(get().habits, item.id);
     if (item.necessario) return;
-    // Arquivar encerra a agenda ontem: o ciclo sai da rotina sem apagar o histórico de conclusões.
+    // Arquivar ou pausar encerra a agenda ontem: o ciclo sai da rotina sem apagar o histórico de conclusões.
     const ontem = new Date(); ontem.setDate(ontem.getDate() - 1);
     const patch = {
       title: item.nome, areaId: item.areaId, subareaId: item.subareaId, recurrenceType: item.recurrenceType,
-      recurrenceConfig: item.arquivado ? { ...agendaDoCiclo(item), until: dailyDateKey(ontem) } : agendaDoCiclo(item), startDate: dateFromInput(item.inicio) ?? new Date(),
+      recurrenceConfig: item.arquivado || pausadoAgora(item) ? { ...agendaDoCiclo(item), until: dailyDateKey(ontem) } : agendaDoCiclo(item), startDate: dateFromInput(item.inicio) ?? new Date(),
       dailyTracking: { target: dosesPorDia(item), step: 1, unit: UNIDADE_DOSE },
     };
     if (existing) { get().updateHabit(existing.id, patch); return; }
@@ -68,7 +68,7 @@ export function createBoticaSlice(_set: StoreSet, get: StoreGet) {
       if (id && !previous) throw new Error('Item não encontrado.');
       if (previous && previous.necessario !== entrada.necessario) throw new Error('Para trocar entre agenda e "quando necessário", crie outro item.');
       const valid = validarItem(entrada, () => crypto.randomUUID());
-      const item: ItemBotica = { ...valid, id: previous?.id ?? crypto.randomUUID(), ...(previous?.arquivado ? { arquivado: true } : {}) };
+      const item: ItemBotica = { ...valid, id: previous?.id ?? crypto.randomUUID(), ...(previous?.arquivado ? { arquivado: true, ...(previous.arquivadoEm ? { arquivadoEm: previous.arquivadoEm } : {}) } : {}), ...(previous?.pausas ? { pausas: previous.pausas } : {}) };
       save({ ...current, itens: previous ? current.itens.map(entry => entry.id === item.id ? item : entry) : [...current.itens, item] });
       syncHabit(item);
       return item;
@@ -82,11 +82,35 @@ export function createBoticaSlice(_set: StoreSet, get: StoreGet) {
       syncHabit(item);
     },
 
+    /** Pausa o tratamento a partir de hoje (as doses somem da rotina) ou retoma. O histórico anterior fica como está. */
+    setBoticaItemPaused: (itemId: string, pausar: boolean) => {
+      const current = settings();
+      const item = itemOf(itemId);
+      if (item.necessario || item.arquivado) throw new Error('Só um item com agenda e ativo pode ser pausado.');
+      const hoje = dailyDateKey(new Date());
+      const ontem = new Date(); ontem.setDate(ontem.getDate() - 1);
+      let pausas = [...(item.pausas ?? [])];
+      if (pausar) {
+        if (pausadoAgora(item)) throw new Error('Este item já está pausado.');
+        pausas.push({ de: hoje });
+      } else {
+        const aberta = pausas.findIndex(p => p.ate === undefined);
+        if (aberta < 0) throw new Error('Este item não está pausado.');
+        // Pausa aberta hoje mesmo e desfeita hoje não deixa rastro.
+        if (pausas[aberta].de >= hoje) pausas = pausas.filter((_, i) => i !== aberta);
+        else pausas[aberta] = { de: pausas[aberta].de, ate: dailyDateKey(ontem) };
+      }
+      const next: ItemBotica = { ...item, ...(pausas.length ? { pausas } : {}) };
+      if (!pausas.length) delete next.pausas;
+      save({ ...current, itens: current.itens.map(entry => entry.id === itemId ? next : entry) });
+      syncHabit(next);
+    },
+
     /** Marca a dose do dia. `recordedAt` permite "tomei em outro horário". Marcar de novo a mesma dose não duplica. */
     takeBoticaDose: (itemId: string, doseId: string, date: Date = new Date(), recordedAt?: Date): string => {
       const item = itemOf(itemId), horario = item.horarios.find(entry => entry.id === doseId);
       const habit = findBoticaHabit(get().habits, itemId);
-      if (!horario || !habit || item.arquivado) throw new Error('Esta dose não está na agenda.');
+      if (!horario || !habit || item.arquivado || pausadoAgora(item)) throw new Error('Esta dose não está na agenda.');
       const key = dailyDateKey(date);
       const already = habit.dailyEntries?.find(entry => entry.dateKey === key && entry.doseId === doseId);
       if (already) return already.id;

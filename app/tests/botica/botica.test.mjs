@@ -248,3 +248,53 @@ test('o início vale como dia local: item que começa amanhã não aparece hoje'
   assert.equal(lib.dosesDoDia(cfg, new Map(), hoje(), chave()).length, 0);
   assert.equal(lib.dosesDoDia(cfg, new Map(), amanha, chave(amanha)).length, 1);
 });
+
+test('validade da embalagem: dias restantes, aviso em 30 dias e vencida; data inválida é recusada', () => {
+  const dia = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return chave(d); };
+  assert.equal(lib.situacaoDaValidade({}, hoje()), null);
+  assert.deepEqual(lib.situacaoDaValidade({ validade: dia(45) }, hoje()), { dias: 45, vencida: false, avisar: false });
+  assert.deepEqual(lib.situacaoDaValidade({ validade: dia(10) }, hoje()), { dias: 10, vencida: false, avisar: true });
+  assert.deepEqual(lib.situacaoDaValidade({ validade: dia(0) }, hoje()), { dias: 0, vencida: false, avisar: true });
+  assert.deepEqual(lib.situacaoDaValidade({ validade: dia(-3) }, hoje()), { dias: -3, vencida: true, avisar: true });
+  assert.throws(() => lib.validarItem(entrada({ validade: '31/12/2026' }), () => 'id'));
+  assert.equal(lib.validarItem(entrada({ validade: dia(5) }), () => 'id').validade, dia(5));
+});
+
+test('pausa: tira as doses da rotina e do histórico, o ciclo para, retomar volta; tomar pausado é recusado', () => {
+  const { store } = fixture();
+  const s = () => store.getState();
+  const item = s().saveBoticaItem(entrada({ inicio: chave(new Date(Date.now() - 3 * 86400000)) }));
+  const cfg = () => lib.readBoticaSettings(s().user.botica);
+  const mapa = () => new Map([[item.id, ciclo(store, item.id).dailyEntries ?? []]]);
+  assert.equal(lib.dosesDoDia(cfg(), mapa(), hoje(), chave()).length, 1);
+  s().setBoticaItemPaused(item.id, true);
+  assert.equal(lib.pausadoAgora(cfg().itens[0]), true);
+  assert.equal(lib.dosesDoDia(cfg(), mapa(), hoje(), chave()).length, 0, 'hoje sem dose');
+  assert.ok(ciclo(store, item.id).recurrenceConfig.until, 'o ciclo também para');
+  assert.throws(() => s().takeBoticaDose(item.id, item.horarios[0].id, hoje()));
+  assert.throws(() => s().setBoticaItemPaused(item.id, true), /já está pausado/);
+  assert.equal(lib.adesaoDosDias(cfg(), mapa(), hoje(), 7)[0].doses.length, 0);
+  // pausa aberta e desfeita no mesmo dia não deixa rastro
+  s().setBoticaItemPaused(item.id, false);
+  assert.equal(cfg().itens[0].pausas, undefined);
+  assert.equal(ciclo(store, item.id).recurrenceConfig.until, undefined);
+  assert.equal(lib.dosesDoDia(cfg(), mapa(), hoje(), chave()).length, 1);
+  // pausa de dias passados: fica registrada e os dias dentro dela não viram "esquecidos"
+  const velho = { ...cfg().itens[0], pausas: [{ de: chave(new Date(Date.now() - 2 * 86400000)), ate: chave(new Date(Date.now() - 1 * 86400000)) }] };
+  const dias = lib.adesaoDosDias({ ...cfg(), itens: [velho] }, mapa(), hoje(), 4);
+  assert.deepEqual(dias.map(d => d.doses.length), [1, 0, 0, 1]);
+  // editar o item preserva as pausas
+  s().setBoticaItemPaused(item.id, true);
+  s().saveBoticaItem(entrada({ nome: 'Creatina Mono' }), item.id);
+  assert.equal(lib.pausadoAgora(cfg().itens[0]), true);
+});
+
+test('editar um item arquivado preserva a data do arquivamento', () => {
+  const { store } = fixture();
+  const item = store.getState().saveBoticaItem(entrada());
+  store.getState().setBoticaItemArchived(item.id, true);
+  const antes = lib.readBoticaSettings(store.getState().user.botica).itens[0].arquivadoEm;
+  assert.equal(antes, chave());
+  store.getState().saveBoticaItem(entrada({ nome: 'Outro nome' }), item.id);
+  assert.equal(lib.readBoticaSettings(store.getState().user.botica).itens[0].arquivadoEm, antes);
+});
