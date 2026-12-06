@@ -351,3 +351,26 @@ test('dois aparelhos que abrem frascos diferentes offline ficam com os dois depo
   assert.deepEqual(unido.map(f => f.id).sort(), ['f0', 'f1', 'f2']);
   assert.equal(unido.find(f => f.id === 'f0').acabouEm, '2026-12-01');
 });
+
+test('lista para o médico: só ativos, por categoria, sem estoque, com doses, período e adesão', () => {
+  const { listaParaMedico } = loadComponent('src/lib/botica/lista.ts');
+  const agenda = () => 'Todos os dias';
+  const base = { forma: 'comprimido', recurrenceType: 'DAILY', recurrenceConfig: {}, inicio: '2026-12-01', avisoDias: 7, areaId: 'a', subareaId: 's' };
+  const itens = [
+    { ...base, id: '1', nome: 'Losartana', concentracao: '50 mg', principioAtivo: 'losartana potássica', categoria: 'remedio', necessario: false, horarios: [{ id: 'h', hora: '08:00', dose: 1 }, { id: 'h2', hora: '20:00', dose: 0.5 }], fim: '2026-12-31', instrucoes: 'Após o café' },
+    { ...base, id: '2', nome: 'Creatina', forma: 'po', categoria: 'suplemento', necessario: false, horarios: [{ id: 'h', hora: '09:00', dose: 5 }], pausas: [{ de: '2026-12-03' }] },
+    { ...base, id: '3', nome: 'Dipirona', categoria: 'remedio', necessario: true, horarios: [] },
+    { ...base, id: '4', nome: 'Antigo', categoria: 'remedio', necessario: false, horarios: [{ id: 'h', hora: '08:00', dose: 1 }], arquivado: true, arquivadoEm: '2026-12-02' },
+  ];
+  const texto = listaParaMedico(itens, '2026-12-06', agenda, { dias: 30, tomadas: 18, vencidas: 21 });
+  assert.match(texto, /^Lista de remédios, suplementos e cuidados — 06\/12\/2026/);
+  assert.ok(texto.indexOf('REMÉDIOS') < texto.indexOf('SUPLEMENTOS'));
+  assert.match(texto, /- Losartana: 50 mg \(losartana potássica\) comprimido\n  1 comprimido às 08:00; 0,5 comprimido às 20:00\. Todos os dias\.\n  Desde 01\/12\/2026 até 31\/12\/2026\.\n  Instruções: Após o café/);
+  assert.match(texto, /- Dipirona: comprimido\n  Uso: quando necessário\./);
+  assert.match(texto, /Pausado no momento/);
+  assert.doesNotMatch(texto, /Antigo/);
+  assert.doesNotMatch(texto, /estoque|compra/i);
+  assert.match(texto, /Doses tomadas nos últimos 30 dias: 18 de 21 \(86%\)\./);
+  assert.match(listaParaMedico([], '2026-12-06', agenda), /Nenhum item cadastrado\./);
+  assert.doesNotMatch(listaParaMedico(itens, '2026-12-06', agenda, { dias: 30, tomadas: 0, vencidas: 0 }), /Doses tomadas nos últimos/);
+});

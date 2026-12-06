@@ -67,3 +67,5 @@
 
 .botica-validade, .botica-aviso-item { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .botica-validade[data-aviso], .botica-aviso-item { color: rgb(var(--el-gold)); }
+
+.botica-lista { margin: 8px 0 12px; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: var(--ds-text-small); border: 1px solid rgb(var(--el-muted) / .3); border-radius: var(--ds-radius-control); background: rgb(var(--el-canvas) / .55); }

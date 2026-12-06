@@ -1,6 +1,6 @@
 import { useId, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Archive, ArchiveRestore, Check, Clock, PauseCircle, PencilLine, Play, Plus, SkipForward, Undo2 } from 'lucide-react';
+import { ArrowLeft, Archive, ArchiveRestore, Check, Clock, ClipboardCopy, FileText, PauseCircle, PencilLine, Play, Plus, SkipForward, Undo2 } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
 import { CampoHora } from '@/components/cycles/CampoHora';
 import { RecurrenceEditor, resumoDaAgenda, type RecurrenceEditorValue } from '@/components/cycles/RecurrenceEditor';
@@ -11,6 +11,7 @@ import {
   AREA_PADRAO, CATEGORIAS, adesaoDosDias, previsaoDoFrasco, pausadoAgora, situacaoDaValidade, resumoDeAdesao, FORMAS, buscarItens, duracaoEmDias, fimPorDuracao, totalDeDoses, dosesDoDia, estoqueDe, formaDe, readBoticaSettings, unidadeDe, situacaoDoEstoque,
   type CategoriaBotica, type EntradaItem, type FormaBotica, type ItemBotica,
 } from '@/lib/botica/itens';
+import { listaParaMedico } from '@/lib/botica/lista';
 import { AREAS_WITH_SUBAREAS } from '@/constants/areas-with-subareas';
 import { dateToInput } from '@/lib/temporal/recurrence';
 import { areaHref } from '@/components/elemental/navigation';
@@ -66,6 +67,7 @@ export function Botica() {
   const [ajuste, setAjuste] = useState<{ itemId: string; valor: string } | null>(null);
   const [outroHorario, setOutroHorario] = useState<{ itemId: string; doseId: string; hora: string } | null>(null);
   const [verArquivados, setVerArquivados] = useState(false);
+  const [lista, setLista] = useState<string | null>(null);
   const [janela, setJanela] = useState<7 | 30>(7);
 
   const agir = (acao: () => void, texto: string) => {
@@ -277,6 +279,24 @@ export function Botica() {
         <label>Instruções curtas (opcional)<input maxLength={200} value={r.instrucoes} onChange={event => campo({ instrucoes: event.target.value })} /></label>
         <div className="botica-form-acoes"><button type="submit" className="ds-elo">Salvar</button><button type="button" className="ds-elo" onClick={() => setEdicao(null)}>Cancelar</button></div>
       </form>}
+
+      {settings.itens.length > 0 && <section aria-labelledby={`${id}-medico`}>
+        <div className="ds-secao"><h2 id={`${id}-medico`}>Lista para o médico</h2>
+          <button type="button" className="ds-elo" aria-expanded={lista !== null} onClick={() => {
+            if (lista !== null) { setLista(null); return; }
+            const periodo = resumoDeAdesao(adesaoDosDias(settings, entradas, hoje, 30));
+            setLista(listaParaMedico(settings.itens, dateToInput(hoje), item => resumoDaAgenda({ type: item.recurrenceType, config: item.recurrenceConfig }),
+              { dias: 30, tomadas: periodo.tomadas, vencidas: periodo.vencidas }));
+          }}><FileText size={16} aria-hidden="true" />{lista !== null ? 'Fechar' : 'Montar lista'}</button></div>
+        {lista !== null && <>
+          <p className="botica-limites">Texto montado neste aparelho com o que você cadastrou. Nada é enviado: copie e cole onde quiser (mensagem, e-mail, anotação).</p>
+          <pre className="botica-lista" tabIndex={0} aria-label="Lista de remédios, suplementos e cuidados">{lista}</pre>
+          <button type="button" className="ds-elo" onClick={() => {
+            const copiar = navigator.clipboard?.writeText(lista);
+            if (!copiar) { setAviso({ texto: 'Este navegador não deixou copiar. Selecione o texto e copie.', erro: true }); return; }
+            copiar.then(() => setAviso({ texto: 'Lista copiada.', erro: false }), () => setAviso({ texto: 'Não foi possível copiar. Selecione o texto e copie.', erro: true }));
+          }}><ClipboardCopy size={16} aria-hidden="true" />Copiar</button></>}
+      </section>}
 
       <p className="botica-limites">A Botica registra o que foi prescrito ou escolhido por você. Não sugere dose, não confere interação entre remédios e não substitui orientação médica ou da bula.</p>
     </div>
