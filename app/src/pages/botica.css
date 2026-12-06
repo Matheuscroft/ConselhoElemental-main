@@ -85,10 +85,23 @@
 .botica-cartao { flex: 0 0 64px; min-height: 84px; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 6px 4px; scroll-snap-align: end; cursor: pointer; color: inherit; font: inherit;
   background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control); }
 .botica-cartao small { font-size: var(--ds-text-small); text-transform: capitalize; color: rgb(var(--el-muted)); }
-.botica-cartao strong { font-size: 1.25rem; line-height: 1.1; }
+.botica-cartao strong { font-size: var(--ds-text-lead); line-height: 1.1; }
 .botica-cartao span { font-size: var(--ds-text-small); }
 .botica-cartao[aria-pressed='true'] { border-color: var(--botica); background: color-mix(in srgb, var(--botica) 18%, transparent); }
 .botica-cartao[data-estado='ok'] span { color: var(--botica); }
 .botica-cartao[data-estado='esquecida'] span { color: rgb(var(--el-gold)); font-weight: 700; }
 .botica-cartao[data-estado='vazio'] { opacity: .65; }
 .botica-dose[data-estado='esquecida'] .botica-marco { color: rgb(var(--el-gold)); }
+
+/* Janela de cadastro e edição: voa por cima da página, com véu e foco preso (Radix). */
+.botica-veu { position: fixed; inset: 0; z-index: 60; background: rgb(4 6 12 / .72); animation: botica-veu .2s ease-out both; }
+.botica-modal { position: fixed; z-index: 61; left: 50%; top: 50%; box-sizing: border-box; width: min(560px, calc(100vw - 24px)); max-height: min(92dvh, 860px); overflow-y: auto; overscroll-behavior: contain; padding: 0;
+  transform: translate(-50%, -50%); background: rgb(var(--el-canvas)); border: 1px solid color-mix(in srgb, var(--botica) 45%, transparent); border-radius: var(--ds-radius-panel);
+  box-shadow: 0 28px 90px rgb(0 0 0 / .65); animation: botica-voa .3s cubic-bezier(.2, .9, .25, 1.08) both; }
+.botica-modal .botica-form { margin: 0; border: 0; border-radius: 0; background: transparent; }
+.botica-modal .botica-form > h2 { padding-inline-end: 44px; }
+.botica-fechar { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 40px; height: 40px; color: inherit; cursor: pointer; background: transparent; border: 1px solid rgb(var(--el-muted) / .35); border-radius: 50%; }
+.botica-modal .botica-form-acoes { position: sticky; bottom: 0; padding: 10px 0 4px; background: linear-gradient(to top, rgb(var(--el-canvas)) 70%, transparent); }
+@keyframes botica-veu { from { opacity: 0; } to { opacity: 1; } }
+@keyframes botica-voa { from { opacity: 0; transform: translate(-50%, calc(-50% + 36px)) scale(.94); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .botica-veu, .botica-modal { animation: none; } }

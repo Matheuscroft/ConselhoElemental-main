@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Archive, ArchiveRestore, Check, Clock, ClipboardCopy, FileText, PauseCircle, PencilLine, Play, Plus, SkipForward, Undo2 } from 'lucide-react';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
+import { X, ArrowLeft, Archive, ArchiveRestore, Check, Clock, ClipboardCopy, FileText, PauseCircle, PencilLine, Play, Plus, SkipForward, Undo2 } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
 import { CampoHora } from '@/components/cycles/CampoHora';
 import { RecurrenceEditor, resumoDaAgenda, type RecurrenceEditorValue } from '@/components/cycles/RecurrenceEditor';
@@ -63,6 +64,7 @@ export function Botica() {
   const [janela, setJanela] = useState<7 | 30>(7);
   const [diaSel, setDiaSel] = useState<string>('');
   const tira = useRef<HTMLDivElement>(null);
+  const abridor = useRef<HTMLElement | null>(null);
 
   const agir = (acao: () => void, texto: string) => {
     try { acao(); setAviso({ texto, erro: false }); } catch (error) { setAviso({ texto: erroDe(error), erro: true }); }
@@ -74,6 +76,9 @@ export function Botica() {
   const historico = adesaoDosDias(settings, entradas, hoje, janela);
   const adesao = resumoDeAdesao(historico);
   const dia = historico.find(d => d.dateKey === diaSel) ?? historico[0];
+  // Um erro de validação pertence à janela: não fica na página depois que ela abre ou fecha.
+  const janelaFechada = edicao === null;
+  useEffect(() => { setAviso(atual => atual.erro ? { texto: '', erro: false } : atual); }, [janelaFechada]);
   useEffect(() => { if (tira.current) tira.current.scrollLeft = tira.current.scrollWidth; }, [janela]);
   const visiveis = buscarItens(settings.itens.filter(item => verArquivados || !item.arquivado), busca);
 
@@ -122,7 +127,7 @@ export function Botica() {
         <p>Remédios, suplementos e cuidados, cada um na sua hora. {tomadas} de {doses.length} {doses.length === 1 ? 'dose' : 'doses'} hoje.</p>
       </header>
 
-      <p className="botica-mensagem" role={aviso.erro ? 'alert' : 'status'} data-erro={aviso.erro || undefined}>{aviso.texto}</p>
+      <p className="botica-mensagem" role={aviso.erro && !edicao ? 'alert' : 'status'} data-erro={aviso.erro || undefined}>{aviso.texto}</p>
 
       <section aria-labelledby={`${id}-dias`}>
         <div className="ds-secao"><h2 id={`${id}-dias`}>Dias</h2>
@@ -239,8 +244,16 @@ export function Botica() {
           })}</ul>}
       </section>
 
-      {edicao && r && <form className="botica-form" onSubmit={salvar} aria-labelledby={`${id}-form`}>
-        <h2 id={`${id}-form`}>{edicao.id ? 'Editar item' : 'Novo item'}</h2>
+      <DialogPrimitive.Root open={Boolean(edicao)} onOpenChange={aberto => { if (!aberto) setEdicao(null); }}>
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Overlay className="botica-veu" />
+          {/* Fora da página, no corpo do documento: leva as mesmas classes para manter o estilo do módulo. */}
+          <DialogPrimitive.Content className="elemental-system botica botica-modal" aria-describedby={undefined}
+            onInteractOutside={event => event.preventDefault()}
+            onOpenAutoFocus={() => { abridor.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; }}
+            onCloseAutoFocus={event => { event.preventDefault(); abridor.current?.focus(); }}>
+      {edicao && r && <form className="botica-form" onSubmit={salvar}>
+        <DialogPrimitive.Title asChild><h2>{edicao.id ? 'Editar item' : 'Novo item'}</h2></DialogPrimitive.Title>
         <label>Nome (como você chama)<input required maxLength={60} value={r.nome} onChange={event => campo({ nome: event.target.value })} /></label>
         <div className="botica-form-duas">
           <label>Categoria<select value={r.categoria} onChange={event => campo({ categoria: event.target.value as CategoriaBotica })}>{CATEGORIAS.map(c => <option key={c.valor} value={c.valor}>{c.rotulo}</option>)}</select></label>
@@ -289,8 +302,13 @@ export function Botica() {
         {(formaDe(r.forma).contavel || !r.necessario) && <label>Avisar quando o estoque ou o frasco durar menos de (dias)<input type="number" min={1} max={90} value={r.avisoDias} onChange={event => campo({ avisoDias: event.target.value })} /></label>}
         <label>Validade da embalagem (opcional)<input type="date" value={r.validade} onChange={event => campo({ validade: event.target.value })} /></label>
         <label>Instruções curtas (opcional)<input maxLength={200} value={r.instrucoes} onChange={event => campo({ instrucoes: event.target.value })} /></label>
+        {aviso.erro && aviso.texto && <p className="botica-mensagem" role="alert" data-erro>{aviso.texto}</p>}
         <div className="botica-form-acoes"><button type="submit" className="ds-elo">Salvar</button><button type="button" className="ds-elo" onClick={() => setEdicao(null)}>Cancelar</button></div>
       </form>}
+          <DialogPrimitive.Close className="botica-fechar" aria-label="Fechar sem salvar"><X size={18} aria-hidden="true" /></DialogPrimitive.Close>
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
 
       {settings.itens.length > 0 && <section aria-labelledby={`${id}-medico`}>
         <div className="ds-secao"><h2 id={`${id}-medico`}>Lista para o médico</h2>
