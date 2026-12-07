@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 07/12/2026 · `c9f1299` · Água: o cartão do ciclo de Hidratação enche como um copo, soma com um toque e desfaz; marcar o checkbox lança o que faltava para a meta. A tela de Hidratação ganha a barra inferior e abre com o total do dia. Sem mudança de XP nem de Prana.
 - 07/12/2026 · `be27ade` · Ciclos: escolha do cartão (Detalhado, Linha compacta ou Conta, guardada no aparelho) e "Executar", que percorre os itens pendentes em ordem, guarda o tempo de cada um e do total e mostra a média. Sai o "Adicionar contador" genérico. **Muda de onde vem o tempo que pontua** (decisão de Matheus): com cronômetro no dia vale o tempo medido; sem cronômetro, marcar vale o previsto; a tabela de XP e o Prana não mudaram.
 - 07/12/2026 · `146a7fd` · Santuário: cartão de Treinos (o treino de hoje, com Executar ou Continuar; nos tamanhos maiores, exercícios, semana e último treino) e cartão de Hidratação (o menor é o atalho de Ciclos; os maiores registram água com um toque). Sai o cartão de Constância. Um cartão novo entra também em painéis já organizados. Sem mudança de XP nem de Prana.
 - 07/12/2026 · `d5a559e` · Botica: a concentração do composto virou dois campos, o número e a unidade (mg, mcg, g, ml, %, UI, mg/ml e outras); "Outra" aceita o texto da embalagem. O que já estava cadastrado continua como está.
