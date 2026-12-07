@@ -14,9 +14,10 @@
 .sp-cartao { position: relative; min-width: 0; min-height: 0; overflow: visible; padding: 0; margin: 0 !important; }
 .sp-conteudo { height: 100%; min-height: 0; }
 
-/* O cartão da Botica fala na cor da terra; o da constância, no latão. */
+/* O cartão da Botica fala na cor da terra; o dos treinos, no latão do módulo. */
 .sp-cartao[data-cartao='botica'] { --sp-acento: var(--element-terra, rgb(var(--el-gold))); }
-.sp-cartao[data-cartao='constancia'] { --sp-acento: rgb(var(--el-gold)); }
+.sp-cartao[data-cartao='treino'] { --sp-acento: rgb(var(--el-gold)); }
+.sp-cartao[data-cartao='hidratacao'] { --sp-acento: var(--element-agua); }
 .sp-cartao::after {
   content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
   background: radial-gradient(ellipse 90% 70% at 0 0, color-mix(in srgb, var(--sp-acento) 16%, transparent), transparent 70%);
@@ -26,6 +27,9 @@
 .sp-cabeca { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .sp-cabeca h3 { margin: 0; flex: 1; min-width: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.2; letter-spacing: .04em; }
 .sp-sigilo { flex: none; color: var(--sp-acento); }
+/* Em uma coluna o título cabe inteiro: um degrau menor e sem espaçar as letras. */
+:is([data-tamanho='1x1'], [data-tamanho='1x2']) > .sp-cabeca { gap: 6px; }
+:is([data-tamanho='1x1'], [data-tamanho='1x2']) > .sp-cabeca h3 { font-size: var(--ds-text-body); letter-spacing: 0; }
 .sp-seta { flex: none; color: rgb(var(--el-muted)); }
 /* O cartão inteiro é o link: o título estica sobre ele, e os botões ficam acima. */
 .sp-esticado { color: inherit; text-decoration: none; }
@@ -67,12 +71,52 @@
 .sp-avisos li { display: flex; align-items: center; gap: 6px; font-size: var(--ds-text-micro); color: rgb(var(--el-gold)); min-width: 0; }
 .sp-avisos span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Constância. */
-.sp-resumo-largo { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: auto; }
-.sp-resumo-largo .sp-numero { margin: 0; }
-.sp-contas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
-.sp-contas i { display: block; width: 10px; height: 10px; transform: rotate(45deg); border: 1px solid var(--sp-cor); }
-.sp-contas li[data-feito] i { background: var(--sp-cor); }
+/* Treinos: o selo do foco do treino, os primeiros exercícios e a semana em losangos. */
+.sp-treino-selo { flex: none; width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; color: var(--sp-acento); border: 1px solid color-mix(in srgb, var(--sp-acento) 55%, transparent); background: color-mix(in srgb, var(--sp-acento) 12%, transparent); }
+.sp-treino-selo[data-feito] { background: var(--sp-acento); color: rgb(var(--el-canvas)); }
+[data-tamanho='1x1'] > .sp-treino-selo { align-self: center; margin-block: auto; }
+:is([data-tamanho='2x1'], [data-tamanho='1x2']) .sp-treino-selo { width: 48px; height: 48px; }
+[data-tamanho='2x1'] > .sp-linha-larga:has(> .sp-treino-selo) { gap: 10px; }
+.sp-treino-legenda { margin: 0; text-align: center; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-treino-texto { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.sp-treino-texto strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.sp-treino-texto small { font-size: var(--ds-text-micro); line-height: 1.35; color: rgb(var(--el-muted)); }
+.sp-treino-topo { display: grid; justify-items: center; gap: 6px; text-align: center; min-width: 0; }
+.sp-treino-topo .sp-treino-texto { justify-items: center; max-width: 100%; }
+.sp-treino-botao { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+[data-tamanho='1x2'] > .sp-treino-botao { margin-top: auto; }
+.sp-treino-lista { list-style: none; margin: 0; padding: 6px 0 0; border-top: 1px solid var(--ds-fio); display: grid; gap: 2px; min-width: 0; }
+.sp-treino-lista li { font-size: var(--ds-text-small); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-treino-mais { margin: 0; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: none; }
+.sp-treino-semana { list-style: none; margin: auto 0 0; padding: 0; display: flex; justify-content: space-between; }
+.sp-treino-semana li { display: grid; justify-items: center; gap: 5px; min-width: 20px; }
+.sp-treino-semana i { display: block; width: 10px; height: 10px; transform: rotate(45deg); border: 1px solid var(--sp-acento); }
+.sp-treino-semana li[data-treinou] i { background: var(--sp-acento); }
+.sp-treino-semana small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.sp-treino-semana li[data-hoje] small { color: rgb(var(--el-text)); font-weight: 600; }
+
+/* Hidratação: o mesmo recipiente redondo do atalho de Ciclos, aqui como desenho (o cartão é o link). */
+.sp-cartao .agua-atalho.sp-agua { position: static; translate: none; flex: none; inline-size: 64px; block-size: 64px; }
+.sp-cartao [data-tamanho='1x1'] > .agua-atalho.sp-agua { align-self: center; margin-block: auto; }
+.sp-agua-legenda { margin: 0; text-align: center; font-size: var(--ds-text-micro); font-variant-numeric: tabular-nums; color: rgb(var(--el-muted)); white-space: nowrap; }
+.sp-agua-topo { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.sp-agua-topo > div { display: grid; gap: 4px; min-width: 0; }
+[data-tamanho='1x2'] > .sp-agua-topo { flex-direction: column; gap: 6px; text-align: center; }
+[data-tamanho='1x2'] .sp-agua-topo > div { justify-items: center; }
+.sp-cartao[data-cartao='hidratacao'] [data-tamanho='1x2'] { gap: 6px; }
+.sp-agua-total { margin: 0; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.sp-agua-total strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); color: var(--sp-acento); }
+.sp-agua-total small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); white-space: nowrap; }
+.sp-agua-retorno { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.sp-agua-retorno button { min-height: 28px; font-size: var(--ds-text-micro); }
+.sp-agua-alerta { margin: 0; font-size: var(--ds-text-micro); line-height: 1.35; color: rgb(var(--el-gold)); }
+.sp-goles { display: grid; gap: 8px; min-width: 0; }
+[data-tamanho='1x2'] > .sp-goles, [data-tamanho='2x2'] > .sp-goles { margin-top: auto; }
+[data-tamanho='2x2'] > .sp-goles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sp-goles button { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; }
+.sp-goles span { display: grid; min-width: 0; text-align: start; line-height: 1.2; }
+.sp-goles strong { font-weight: 500; font-size: var(--ds-text-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sp-goles small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Organizar: o conteúdo fica quieto; o cartão mostra as bordas que se puxam, a alça de teclado e o botão de tirar. */
 .sp-cartao { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
@@ -105,11 +149,3 @@
 @media (prefers-reduced-motion: no-preference) {
   .sp-cartao { transition: transform var(--ds-dur-curta, .18s) ease, box-shadow var(--ds-dur-curta, .18s) ease; }
 }
-
-/* Constância em tamanhos altos: o que ainda falta hoje. */
-.sp-resumo-topo { margin-top: 0; }
-.sp-subtitulo { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
-.sp-faltam { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
-.sp-faltam li { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: var(--ds-text-small); }
-.sp-faltam i { flex: none; width: 9px; height: 9px; transform: rotate(45deg); border: 1px solid var(--sp-cor); }
-.sp-faltam span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

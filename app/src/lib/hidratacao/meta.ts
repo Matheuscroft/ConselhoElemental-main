@@ -150,6 +150,18 @@ export function calcularMetaDiaria(perfil: PerfilHidratacao): MetaDiaria {
 export interface RegistroAgua { quantity: number; recordedAt: string }
 
 /**
+ * Os recipientes de um toque (cartão do Santuário): entre os de água visíveis, os `quantos` usados mais
+ * recentemente, mostrados sempre na ordem da lista, para os botões não trocarem de lugar a cada toque.
+ */
+export function recipientesRapidos(recipientes: readonly Recipiente[], registros: readonly { vesselId?: string; recordedAt: string }[], quantos: number): Recipiente[] {
+  const uso = new Map<string, number>();
+  for (const item of registros) if (item.vesselId) uso.set(item.vesselId, Math.max(uso.get(item.vesselId) ?? 0, Date.parse(item.recordedAt) || 0));
+  const deAgua = recipientes.filter(item => !item.arquivado && item.tipo !== 'caneca');
+  const escolhidos = new Set([...deAgua].sort((a, b) => (uso.get(b.id) ?? 0) - (uso.get(a.id) ?? 0)).slice(0, quantos));
+  return deAgua.filter(item => escolhidos.has(item));
+}
+
+/**
  * A meta que valeu num dia: a do último registro daquele dia que a guardou. Registros anteriores a
  * 04/12/2026 não guardam meta; para eles, `null` (quem lê usa a meta atual).
  */

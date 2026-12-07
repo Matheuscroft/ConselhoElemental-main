@@ -18,9 +18,16 @@ export function AtalhoDeAgua({ onAbrir }: { onAbrir: () => void }) {
 
   return <button type="button" className="agua-atalho elemental-press" onClick={onAbrir} data-cheio={nivel >= 1 ? '' : undefined}
     style={{ '--nivel': nivel } as CSSProperties} aria-label={`Registrar água: ${numero(total)} de ${numero(alvo)} ml hoje`}>
-    <span className="agua-atalho-miolo" aria-hidden="true">
-      <span className="agua-atalho-onda" />
-      <Droplet size={24} strokeWidth={1.8} />
-    </span>
+    <Miolo />
   </button>;
+}
+
+const Miolo = () => <span className="agua-atalho-miolo" aria-hidden="true">
+  <span className="agua-atalho-onda" />
+  <Droplet size={24} strokeWidth={1.8} />
+</span>;
+
+/** The same round vessel as a drawing only, for places where something else is the button (the Santuário card). */
+export function SeloDaAgua({ nivel, className = '' }: { nivel: number; className?: string }) {
+  return <span className={`agua-atalho ${className}`} aria-hidden="true" data-cheio={nivel >= 1 ? '' : undefined} style={{ '--nivel': nivel } as CSSProperties}><Miolo /></span>;
 }

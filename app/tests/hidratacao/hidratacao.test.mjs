@@ -157,6 +157,21 @@ test('cada registro guarda a meta do dia: mudar a meta hoje muda a de hoje, nunc
   assert.equal(meta.metaDoDia([{ dateKey: diaDeHoje, recordedAt: '2026-12-04T10:00:00.000Z', quantity: 200 }], diaDeHoje), null, 'registros antigos sem meta');
 });
 
+test('os botões do cartão são os recipientes mais usados, sem canecas nem escondidos, e na ordem da lista', () => {
+  const lista = [
+    { id: 'copo', tipo: 'copo' }, { id: 'caneca', tipo: 'caneca' }, { id: 'garrafa', tipo: 'garrafa' },
+    { id: 'squeeze', tipo: 'squeeze' }, { id: 'velho', tipo: 'garrafa', arquivado: true },
+  ];
+  const uso = (vesselId, hora) => ({ vesselId, recordedAt: `2026-12-04T${hora}:00.000Z` });
+  const registros = [uso('squeeze', '09:00'), uso('copo', '08:00'), uso('velho', '11:00'), uso('caneca', '12:00')];
+  const ids = (quantos, extra = []) => meta.recipientesRapidos(lista, [...registros, ...extra], quantos).map(item => item.id);
+  assert.deepEqual(ids(0), []);
+  assert.deepEqual(ids(1), ['squeeze'], 'o último usado');
+  assert.deepEqual(ids(2), ['copo', 'squeeze']);
+  assert.deepEqual(ids(4), ['copo', 'garrafa', 'squeeze']);
+  assert.deepEqual(ids(2, [uso('copo', '13:00')]), ['copo', 'squeeze'], 'tocar de novo não troca os botões de lugar');
+});
+
 test('o contador genérico dos Ciclos não reconfigura a Hidratação', () => {
   const { store } = fixture();
   const habit = store.getState().ensureHydrationHabit();

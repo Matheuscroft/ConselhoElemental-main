@@ -5,7 +5,7 @@
  * Quando um cartão toma o lugar de outro, o outro desce; depois todos sobem até encostar (sem buraco vertical).
  */
 export type TamanhoCartao = '1x1' | '2x1' | '1x2' | '2x2';
-export type CartaoId = 'botica' | 'constancia';
+export type CartaoId = 'botica' | 'treino' | 'hidratacao';
 
 export const COLUNAS = 2;
 export const LINHAS_MAX = 12;
@@ -18,14 +18,18 @@ export const TAMANHOS: ReadonlyArray<TamanhoInfo> = [
   { valor: '2x2', rotulo: 'Grande', colunas: 2, linhas: 2 },
 ];
 
-export interface CartaoInfo { id: CartaoId; titulo: string; tamanhos: ReadonlyArray<TamanhoCartao>; padrao: TamanhoCartao }
+export interface CartaoInfo { id: CartaoId; titulo: string; tamanhos: ReadonlyArray<TamanhoCartao>; padrao: TamanhoCartao; /** Coluna no painel de quem nunca mexeu. */ colunaPadrao?: 0 | 1 }
 export const CARTOES: ReadonlyArray<CartaoInfo> = [
   { id: 'botica', titulo: 'Botica', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '2x1' },
-  { id: 'constancia', titulo: 'Constância', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1' },
+  { id: 'treino', titulo: 'Treinos', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1' },
+  { id: 'hidratacao', titulo: 'Hidratação', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1', colunaPadrao: 1 },
 ];
 
 export interface CartaoNoPainel { id: CartaoId; tamanho: TamanhoCartao; /** 0 = esquerda, 1 = direita. */ col: number; /** 0 = topo. */ linha: number }
-export interface PainelSantuario { cartoes: CartaoNoPainel[] }
+export interface PainelSantuario { cartoes: CartaoNoPainel[]; /** Cartões que existiam quando a pessoa salvou: um que não está aqui é novo e entra sozinho. */ conhecidos?: CartaoId[] }
+
+/** Quem salvou antes de `conhecidos` existir só conhecia estes. */
+const ANTES_DA_LISTA: ReadonlyArray<CartaoId> = ['botica'];
 
 export const cartaoDe = (id: CartaoId): CartaoInfo => CARTOES.find(cartao => cartao.id === id) ?? CARTOES[0];
 export const tamanhoDe = (valor: TamanhoCartao): TamanhoInfo => TAMANHOS.find(tamanho => tamanho.valor === valor) ?? TAMANHOS[0];
@@ -57,10 +61,13 @@ export function resolver(cartoes: readonly CartaoNoPainel[], prioridade?: Cartao
   return postos.sort((a, b) => (original.get(a.id) ?? 0) - (original.get(b.id) ?? 0));
 }
 
-/** Painel de quem nunca mexeu: todos os cartões, um embaixo do outro, no tamanho padrão. */
-export const painelPadrao = (): PainelSantuario => ({ cartoes: resolver(CARTOES.map(cartao => ({ id: cartao.id, tamanho: cartao.padrao, col: 0, linha: 0 }))) });
+/** Painel de quem nunca mexeu: todos os cartões no tamanho padrão, de cima para baixo (os pequenos podem dividir a linha). */
+export const painelPadrao = (): PainelSantuario => ({ cartoes: resolver(CARTOES.map(cartao => ({ id: cartao.id, tamanho: cartao.padrao, col: cartao.colunaPadrao ?? 0, linha: 0 }))) });
 
-/** Lê o que veio do perfil sem confiar: ignora cartão desconhecido ou repetido, troca tamanho não permitido pelo padrão e reacomoda. */
+/**
+ * Lê o que veio do perfil sem confiar: ignora cartão desconhecido ou repetido, troca tamanho não permitido pelo padrão e reacomoda.
+ * Um cartão criado depois de a pessoa salvar entra no fim do painel; um que ela tirou continua fora.
+ */
 export function lerPainel(bruto: unknown): PainelSantuario {
   const lista = (bruto as { cartoes?: unknown } | null | undefined)?.cartoes;
   if (!Array.isArray(lista)) return painelPadrao();
@@ -75,8 +82,16 @@ export function lerPainel(bruto: unknown): PainelSantuario {
       col: typeof dado.col === 'number' ? dado.col : 0, linha: typeof dado.linha === 'number' ? dado.linha : cartoes.length * 2,
     });
   }
+  const salvos = (bruto as { conhecidos?: unknown }).conhecidos;
+  const conhecidos: readonly unknown[] = Array.isArray(salvos) ? salvos : ANTES_DA_LISTA;
+  for (const info of CARTOES) {
+    if (!vistos.has(info.id) && !conhecidos.includes(info.id)) cartoes.push({ id: info.id, tamanho: info.padrao, col: info.colunaPadrao ?? 0, linha: LINHAS_MAX - 1 });
+  }
   return { cartoes: resolver(cartoes) };
 }
+
+/** O que vai para o perfil: as posições e a lista de cartões que a pessoa já viu. */
+export const paraGravar = (painel: PainelSantuario): PainelSantuario => ({ cartoes: painel.cartoes, conhecidos: CARTOES.map(cartao => cartao.id) });
 
 const igual = (a: PainelSantuario, b: PainelSantuario) => a.cartoes.length === b.cartoes.length && a.cartoes.every((c, i) => c.id === b.cartoes[i].id && c.tamanho === b.cartoes[i].tamanho && c.col === b.cartoes[i].col && c.linha === b.cartoes[i].linha);
 

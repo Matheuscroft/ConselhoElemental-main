@@ -2,14 +2,15 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerE
 import { Move, Pencil, Plus, X } from 'lucide-react';
 import { useAppStore } from '@/stores/appStore';
 import {
-  adicionarCartao, cartaoDe, cartoesAusentes, deslocarCartao, lerPainel, linhasUsadas, moverCartao, mudarTamanho, removerCartao, tamanhoDe, tamanhoPor,
+  adicionarCartao, cartaoDe, cartoesAusentes, deslocarCartao, lerPainel, linhasUsadas, moverCartao, mudarTamanho, paraGravar, removerCartao, tamanhoDe, tamanhoPor,
   COLUNAS, type CartaoId, type CartaoNoPainel, type PainelSantuario as Painel, type TamanhoCartao,
 } from '@/lib/santuario/painel';
 import { CartaoBotica } from './CartaoBotica';
-import { CartaoConstancia } from './CartaoConstancia';
+import { CartaoHidratacao } from './CartaoHidratacao';
+import { CartaoTreino } from './CartaoTreino';
 import './painel-santuario.css';
 
-const CORPOS: Record<CartaoId, (props: { tamanho: TamanhoCartao }) => ReactElement> = { botica: CartaoBotica, constancia: CartaoConstancia };
+const CORPOS: Record<CartaoId, (props: { tamanho: TamanhoCartao }) => ReactElement> = { botica: CartaoBotica, treino: CartaoTreino, hidratacao: CartaoHidratacao };
 const SEGURAR_MS = 450, TOLERANCIA_PX = 8, LIMIAR = 0.4;
 
 interface Gesto {
@@ -38,7 +39,7 @@ export function PainelSantuario() {
   const atual = rascunho ?? painel;
 
   const mudar = (proximo: Painel, texto?: string) => { setRascunho(proximo); if (texto) setAnuncio(texto); };
-  const concluir = () => { if (rascunho) updateUser({ painelSantuario: rascunho }); setRascunho(null); setGesto(null); setAnuncio('Painel salvo.'); };
+  const concluir = () => { if (rascunho) updateUser({ painelSantuario: paraGravar(rascunho) }); setRascunho(null); setGesto(null); setAnuncio('Painel salvo.'); };
   const cancelar = () => { setRascunho(null); setGesto(null); setAnuncio('Alterações descartadas.'); };
   const posicaoDe = (id: CartaoId, de: Painel) => de.cartoes.find(c => c.id === id);
 
@@ -87,7 +88,7 @@ export function PainelSantuario() {
     if (segurando.current) { window.clearTimeout(segurando.current.timer); segurando.current = null; }
     if (gesto) setAnuncio(`${cartaoDe(gesto.id).titulo}: posição e tamanho atualizados.`);
     setGesto(null);
-    // Se o dedo soltou sem clicar (segurar e largar), o clique que viria depois não deve abrir a Botica.
+    // Se o dedo soltou sem clicar (segurar e largar), o clique que viria depois não deve abrir o cartão.
     if (bloquearClique.current) window.setTimeout(() => { bloquearClique.current = false; }, 0);
   };
 
