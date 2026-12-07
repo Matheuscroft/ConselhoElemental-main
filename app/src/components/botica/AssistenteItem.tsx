@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Check, Plus } from 'lucide-react';
 import { CampoHora } from '@/components/cycles/CampoHora';
 import { RecurrenceEditor, resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
 import { PilulaIcone } from '@/components/botica/PilulaIcone';
+import { CampoConcentracao } from '@/components/botica/CampoConcentracao';
 import { CORES, FORMATOS_COMPRIMIDO, aparenciaDe, corPorId, type AparenciaBotica } from '@/lib/botica/aparencia';
 import {
   CATEGORIAS, FORMAS, LIMITES, ORDEM_DAS_FORMAS, descreverCompostos, duracaoEmDias, fimPorDuracao, formaDe, totalDeDoses, unidadeDe,
@@ -65,7 +66,7 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
     <fieldset className="botica-compostos"><legend>Composto ou droga (opcional)</legend>
       {r.compostos.map((c, index) => <div key={index} className="botica-composto">
         <input aria-label={`Composto ${index + 1}`} placeholder="Ex.: Paracetamol" maxLength={LIMITES.nomeMax} value={c.nome} onChange={event => aoMudar({ compostos: r.compostos.map((x, i) => i === index ? { ...x, nome: event.target.value } : x) })} />
-        <input aria-label={`Concentração do composto ${index + 1}`} placeholder="Ex.: 500 mg" maxLength={40} value={c.concentracao} onChange={event => aoMudar({ compostos: r.compostos.map((x, i) => i === index ? { ...x, concentracao: event.target.value } : x) })} />
+        <CampoConcentracao rotulo={`Concentração do composto ${index + 1}`} valor={c.concentracao} aoMudar={concentracao => aoMudar({ compostos: r.compostos.map((x, i) => i === index ? { ...x, concentracao } : x) })} />
         {r.compostos.length > 1 && <button type="button" className="ds-elo" aria-label={`Remover composto ${index + 1}`} onClick={() => aoMudar({ compostos: r.compostos.filter((_, i) => i !== index) })}>Remover</button>}
       </div>)}
       {r.compostos.length < LIMITES.compostosMax && <button type="button" className="ds-elo" onClick={() => aoMudar({ compostos: [...r.compostos, { nome: '', concentracao: '' }] })}><Plus size={16} aria-hidden="true" />Adicionar composto</button>}

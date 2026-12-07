@@ -110,3 +110,16 @@ test('o verbo da dose acompanha o tipo do item', () => {
   assert.equal(verboDe('aparelho').eu, 'Usei');
   assert.equal(verboDe('spray').eu, 'Usei');
 });
+
+test('concentração: número e unidade na tela, um texto só na gravação, e o texto antigo não se perde', () => {
+  const c = loadComponent('src/lib/botica/concentracao.ts');
+  assert.deepEqual({ ...c.separarConcentracao('500 mg') }, { valor: '500', unidade: 'mg' });
+  assert.deepEqual({ ...c.separarConcentracao('2%') }, { valor: '2', unidade: '%' });
+  assert.deepEqual({ ...c.separarConcentracao('2,5MG/ML') }, { valor: '2,5', unidade: 'mg/ml' });
+  for (const livre of ['500', 'forte', '875 mg + 125 mg']) assert.deepEqual({ ...c.separarConcentracao(livre) }, { valor: livre, unidade: '' });
+  assert.equal(c.juntarConcentracao({ valor: '5,', unidade: 'mg' }), '5, mg');
+  assert.equal(c.separarConcentracao('5, mg').valor, '5,');
+  assert.equal(c.juntarConcentracao({ valor: '2', unidade: '%' }), '2%');
+  assert.equal(c.juntarConcentracao({ valor: '', unidade: 'mg' }), '');
+  assert.equal(c.juntarConcentracao({ valor: 'abc', unidade: 'mg' }), '');
+});

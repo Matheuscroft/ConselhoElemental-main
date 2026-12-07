@@ -77,7 +77,8 @@
 /* Vários compostos: nome e concentração lado a lado, o botão de remover abaixo. */
 .botica-compostos { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; min-width: 0; }
 .botica-compostos legend { font-size: var(--ds-text-small); margin-bottom: 6px; }
-.botica-composto { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 8px; }
+.botica-composto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.botica-composto > input:first-child { grid-column: 1 / -1; }
 .botica-composto > .ds-elo { grid-column: 1 / -1; justify-self: start; }
 
 /* Cartões de dia: uma fileira que rola de lado; o dia escolhido abaixo mostra as doses. */
