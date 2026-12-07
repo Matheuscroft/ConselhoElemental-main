@@ -112,7 +112,7 @@ critério.
 
 Ficaram com tempo próprio, por natureza e não por esquecimento: o pulso
 infinito do `ElementCard`, o giro infinito do `TaskCard`, o aviso de recompensa
-do `FitnessHabitWidget`, que é uma sequência de quadros-chave com tempos
+do `TreinoNoCiclo`, que é uma sequência de quadros-chave com tempos
 próprios e precisa ser lido antes de sumir, e a roda do `DestinyWheel`, que tem
 a curva de uma roleta.
 

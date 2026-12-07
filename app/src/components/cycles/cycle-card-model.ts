@@ -151,11 +151,12 @@ export function modeloDoCartao(
   if (temFilhos) {
     for (const [areaId, d] of areasAgregadas(filhos)) {
       const agg = ctx.areaDe(areaId);
-      if (!agg) continue;
+      // Itens sem categoria também valem pontos: o cartão mostra só o número.
+      if (!agg && areaId !== 'sem-categoria') continue;
       const sub = d.subareaId ? ctx.areaDe(d.subareaId) : undefined;
-      const titulo = `+${Math.round(d.points)} ${agg.name}${sub ? ` | ${sub.name}` : ''}`;
+      const titulo = `+${Math.round(d.points)} ${agg?.name ?? 'Sem Categoria'}${sub ? ` | ${sub.name}` : ''}`;
       pontos.push({ areaId, valor: Math.round(d.points), titulo, rotulo: areaId === 'sem-categoria' ? `+${Math.round(d.points)}` : titulo });
-      if (!elementosDosPontos.includes(agg.elementId)) elementosDosPontos.push(agg.elementId);
+      if (agg && !elementosDosPontos.includes(agg.elementId)) elementosDosPontos.push(agg.elementId);
     }
   } else {
     if (habit.areaId) {
@@ -167,7 +168,8 @@ export function modeloDoCartao(
 
   const origem = habit.sourceModule ? ORIGEM[habit.sourceModule] ?? null : null;
   const concluido = ctx.concluido(habit);
-  const horario = cycleTimeLabel(entrada.horarioDe ?? habit.recurrenceConfig);
+  // Na Botica os horários estão na própria cartela.
+  const horario = origem === 'botica' ? null : cycleTimeLabel(entrada.horarioDe ?? habit.recurrenceConfig);
   const subitens = { total: filhos.length, acionaveis: resumo.actionableCount, feitos: resumo.completedCount, notas: resumo.noteCount };
   const contador = contadorDo(habit, ctx.data, origem);
   const duracaoMin = habit.plannedTimeMinutes > 0 ? habit.plannedTimeMinutes : 0;
@@ -177,8 +179,8 @@ export function modeloDoCartao(
     tipo: entrada.sequencia ? 'sequence' : 'habit',
     habit,
     titulo: habit.title,
-    // O texto do módulo de água não vai no cartão: o desenho já diz o que é.
-    descricao: origem === 'hidratacao' ? null : habit.description || null,
+    // O texto padrão dos módulos de água e Botica não vai no cartão: o desenho já diz o que é.
+    descricao: origem === 'hidratacao' || origem === 'botica' ? null : habit.description || null,
     elemento,
     area: semCategoria || !area ? null : area.name,
     subarea: subarea?.name ?? null,
@@ -188,8 +190,8 @@ export function modeloDoCartao(
     horario,
     ofensiva: habit.streak || 0,
     concluido,
-    // Água já bebida, meta ainda não: o checkbox fica no meio.
-    estado: !concluido && origem === 'hidratacao' && (contador?.total ?? 0) > 0 ? 'parcial' : estadoDaMarca(habit, ctx.concluido),
+    // Água bebida ou dose marcada, dia ainda não completo: o checkbox fica no meio.
+    estado: !concluido && (origem === 'hidratacao' || origem === 'botica') && (contador?.total ?? 0) > 0 ? 'parcial' : estadoDaMarca(habit, ctx.concluido),
     subitens,
     contador,
     origem,
@@ -217,7 +219,8 @@ export function modeloDaDose(
     area: area && dose.habit.areaId !== 'sem-categoria' ? area.name : null,
     subarea: subarea?.name ?? null,
     elementosDosPontos: [],
-    pontos: [],
+    // Cada dose é 1 ponto do ciclo do item, pago quando todas as do dia são marcadas.
+    pontos: dose.habit.areaId ? [{ areaId: dose.habit.areaId, valor: 1, titulo: `+1 ${area?.name || 'Sem Categoria'}`, rotulo: '+1' }] : [],
     duracaoMin: 0,
     horario: dose.hora,
     ofensiva: dose.habit.streak || 0,

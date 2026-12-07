@@ -1,0 +1,45 @@
+/*
+ * O que marca um ciclo vindo de Treinos: o placar é uma barra com uma anilha por série, em grupos por exercício.
+ * A cor é a do elemento do cartão; o resto segue o cartão dos ciclos.
+ */
+.cyc-treino-ciclo { display: grid; flex: 1 1 100%; gap: 6px; inline-size: 100%; min-inline-size: 0; }
+.cyc-treino-placar {
+  display: flex; align-items: center; gap: 10px; min-block-size: 48px; min-width: 0; padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--cyc-acento) 34%, transparent); border-radius: 12px;
+  background: var(--ds-surface-sunken); color: inherit; font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cyc-treino-placar:focus-visible, .cyc-treino-abrir:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: -2px; }
+.cyc-treino-glifo { flex: none; color: var(--cyc-acento); }
+.cyc-treino-barra { position: relative; display: flex; flex: 1 1 auto; align-items: center; gap: 8px; min-width: 0; block-size: 28px; }
+.cyc-treino-barra::before { content: ''; position: absolute; inset-inline: -3px; inset-block-start: calc(50% - 1px); block-size: 2px; background: color-mix(in srgb, var(--mat-latao) 55%, transparent); }
+.cyc-treino-exercicio { position: relative; display: flex; flex-basis: 0; justify-content: center; gap: 2px; min-width: 0; }
+.cyc-treino-exercicio > i {
+  flex: 1 1 0; max-inline-size: 9px; block-size: 22px; border-radius: 3px; box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--cyc-acento) 55%, transparent);
+  background: color-mix(in srgb, var(--cyc-acento) 12%, rgb(var(--el-canvas)));
+  transition: background-color var(--ds-duration-feedback) var(--ds-ease);
+}
+.cyc-treino-exercicio > i[data-feita] { border-color: var(--cyc-acento); background: var(--cyc-acento); }
+.cyc-treino-exercicio > i[data-pulada] { block-size: 12px; opacity: .5; }
+.cyc-treino-conta { flex: none; font-size: var(--ds-text-micro); font-variant-numeric: tabular-nums; color: rgb(var(--el-muted)); }
+.cyc-treino-conta > b { font-size: var(--ds-text-small); color: rgb(var(--el-text)); }
+.cyc-treino-seta { flex: none; color: rgb(var(--el-muted)); }
+.cyc-treino-placar[aria-expanded="true"] .cyc-treino-seta { rotate: 180deg; }
+
+.cyc-treino-rodape { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.cyc-treino-resumo { margin-inline-end: auto; }
+.cyc-treino-abrir { display: inline-flex; align-items: center; gap: 4px; min-block-size: 44px; padding: 0 4px; border: 0; border-radius: 8px; background: none; color: rgb(var(--el-text)); font: inherit; cursor: pointer; }
+.cyc-treino-rodape > .cycle-execution-actions { width: auto; }
+.cyc-treino-rodape > .cycle-execution-actions:empty { display: none; }
+
+.cyc-treino-registro { display: grid; gap: 10px; min-width: 0; }
+.cyc-treino-registro[hidden] { display: none; }
+.cyc-linha-acoes > .cyc-treino-ciclo { flex: 1 1 100%; }
+
+/* Na Linha o desenho da modalidade ocupa o lugar do ponto, na mesma cor. */
+.cycle-routine-card[data-treino] .cyc-linha-corpo { grid-template-columns: 20px minmax(0, 1fr) auto auto; gap: 8px; padding-inline-start: 0; }
+.cyc-treino-selo { color: var(--cyc-acento); }
+
+@media (prefers-reduced-motion: reduce) { .cyc-treino-exercicio > i { transition: none; } }
+.cyc-treino-rodape > .cycle-execution-actions { margin-inline-start: auto; }

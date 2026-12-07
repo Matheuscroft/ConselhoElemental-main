@@ -28,6 +28,7 @@ O Core valida e calcula a pontuação. Um módulo nativo pode fornecer um `base_
 - **Item genérico:** `base_value` padrão igual a `1`, editável pelo usuário e maior que zero.
 - **Item originado em módulo nativo:** `base_value` calculado a partir da métrica de domínio e bloqueado para edição manual. O valor pode ser fracionário.
 - O item deve identificar a origem por `source_module` e `source_ref_id`, permitindo rastreabilidade e reconciliação.
+- **Botica** (Matheus, 07/12/2026): `base_value` do ciclo de um item é o número de doses do dia (1 ponto por dose), pago quando todas são marcadas; a Faísca segue a seção 8.1. Conclusões anteriores não são recalculadas.
 
 O **Módulo de Treino** é responsável por calcular o valor-base consolidado do treino conforme a seção 5. A **Forja** é exclusivamente a inbox de Rascunhos e triagem; não calcula exercícios nem representa o Módulo de Treino.
 

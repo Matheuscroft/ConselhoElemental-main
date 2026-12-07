@@ -46,7 +46,8 @@ import { AguaDoCiclo, FundoDeAgua } from '@/components/hidratacao/AguaDoCiclo';
 import { findHydrationHabit, goalOf as metaDaAgua } from '@/stores/app/hydration';
 import { dailyQuantity } from '@/lib/cycles/daily-tracking';
 import { UNIDADE_AGUA, registrosAoDesmarcar } from '@/lib/hidratacao/meta';
-import { BoticaCycleLink } from '@/components/botica/BoticaCycleLink';
+import { DosesDoCiclo } from '@/components/botica/DosesDoCiclo';
+import { doseAindaNaoChegou, readBoticaSettings } from '@/lib/botica/itens';
 import { BoticaDoseCartao, doseTomada, linhasDeDose, type LinhaDeDose } from '@/components/botica/BoticaDoseLinha';
 import { subitemKind } from '@/components/cycles/subitem-semantics';
 import { CycleSubitemIdentity } from '@/components/cycles/CycleSubitemIdentity';
@@ -88,7 +89,7 @@ import {
 } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
 import { LedgerScorePanel } from '@/components/cards/LedgerScorePanel';
-import { FitnessHabitWidget } from '@/components/workout/FitnessHabitWidget';
+import { TreinoNoCiclo, type TreinoDoCartao } from '@/components/workout/TreinoNoCiclo';
 import { useAppStore } from '@/stores/appStore';
 import { useWorkoutStore } from '@/stores/workoutStore';
 import { 
@@ -125,6 +126,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import type { Habit, SemanticType } from '@/types';
 
 type ChildExecutionType = SemanticType;
@@ -283,8 +285,13 @@ export const Ciclos: React.FC = () => {
   // A densidade dos cartões (Detalhado, Linha compacta, Conta): a última escolha deste aparelho, em qualquer visão.
   const [cycleDensity, setCycleDensity] = useState<CycleDensity>(readCycleDensity);
   const handleCycleDensity = (density: CycleDensity) => { saveCycleDensity(density); setCycleDensity(density); };
+  // O cartão da Botica mostra o que o item vale hoje, também nos ciclos criados antes da regra.
+  useEffect(() => { useAppStore.getState().alinharPontosDaBotica(); }, []);
   const drinkWaterAmount = useAppStore(state => state.drinkWaterAmount);
   const [selectedSequenceId, setSelectedSequenceId] = useState<string | null>(null);
+  // Nada é apagado em um toque: o menu só abre a pergunta.
+  const [exclusao, setExclusao] = useState<{ nome: string; aviso: string; excluir: () => void } | null>(null);
+  const pedirExclusao = (nome: string, aviso: string, excluir: () => void) => setExclusao({ nome, aviso, excluir });
   const [sequenceNameDraft, setSequenceNameDraft] = useState('');
   const [sequenceDraftDaysOfWeek, setSequenceDraftDaysOfWeek] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]);
   const [sequenceDraftMemberIds, setSequenceDraftMemberIds] = useState<string[]>([]);
@@ -953,10 +960,24 @@ export const Ciclos: React.FC = () => {
   // O ciclo do módulo de Hidratação: o checkbox fala de água (um segundo ciclo vindo de outro aparelho segue comum).
   const ehCicloDaAgua = (habit: Habit) => habit.id === findHydrationHabit(useAppStore.getState().habits)?.id;
 
+  // O ciclo de um item da Botica: o checkbox do cartão fala de todas as doses do dia.
+  const itemDaBotica = (habit: Habit) => habit.sourceModule === 'modulo_botica'
+    ? readBoticaSettings(useAppStore.getState().user.botica).itens.find((item) => item.id === habit.sourceRefId) : undefined;
+  const marcarDoses = (habit: Habit, marcar: boolean) => {
+    const item = itemDaBotica(habit);
+    if (!item) return;
+    const cedo = item.horarios.filter((h) => doseAindaNaoChegou(selectedDate, h.hora, new Date())).map((h) => h.hora);
+    if (marcar && cedo.length && !window.confirm(`Marcar também o que ainda não chegou (${cedo.join(', ')})?`)) return;
+    const { takeBoticaDose, undoBoticaDose } = useAppStore.getState();
+    try { item.horarios.forEach((h) => { if (marcar) takeBoticaDose(item.id, h.id, selectedDate); else undoBoticaDose(item.id, h.id, selectedDate); }); }
+    catch (error) { toast.error(error instanceof Error ? error.message : 'Não foi possível marcar.'); }
+  };
+
   const handleQuickCompleteHabit = (habit: Habit) => {
     withCompletionLock(habit.id, () => {
     const { minutos, medido } = tempoAoMarcar(habit);
     if (ehCicloDaAgua(habit)) useAppStore.getState().completeHydrationDay(selectedDate, minutos, medido);
+    else if (itemDaBotica(habit)) marcarDoses(habit, true);
     else if (habit.childHabits.length > 0) completeHabitChild(habit.id, minutos, selectedDate, medido);
     else completeHabit(habit.id, minutos, selectedDate, medido);
     });
@@ -964,6 +985,7 @@ export const Ciclos: React.FC = () => {
 
   const handleQuickUncompleteHabit = (habit: Habit) => {
     withCompletionLock(habit.id, () => {
+      if (itemDaBotica(habit)) { marcarDoses(habit, false); return; }
       if (!ehCicloDaAgua(habit)) { uncompleteHabit(habit.id, selectedDate); return; }
       const { items } = dailyQuantity(habit.dailyEntries ?? [], selectedDate, UNIDADE_AGUA);
       const { mlBebidos } = registrosAoDesmarcar(items, metaDaAgua(habit, selectedDate));
@@ -1790,7 +1812,7 @@ export const Ciclos: React.FC = () => {
                         <ArrowDown className="w-3 h-3 mr-2" />
                         Mover para baixo
                       </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => deleteHabitChild(child.id)} className="text-red-400">
+                      <DropdownMenuItem onClick={() => pedirExclusao(child.title, 'O subitem e o que estiver dentro dele serão apagados.', () => deleteHabitChild(child.id))} className="text-red-400">
                         <Trash2 className="w-3 h-3 mr-2" />
                         Excluir
                       </DropdownMenuItem>
@@ -1956,30 +1978,38 @@ export const Ciclos: React.FC = () => {
                 // sempre, e a densidade só escolhe quem desenha. Concluir, desfazer, iniciar e somar são os handlers de hoje.
                 const desenharCartao = (o: {
                   tipo: 'habit' | 'sequence'; id: string; habit: Habit; podeArrastar: (concluido: boolean) => boolean;
-                  sequencia?: SequenciaDoCartao; horarioDe?: Habit['recurrenceConfig']; menu: React.ReactNode; onPular?: () => void;
+                  sequencia?: SequenciaDoCartao; horarioDe?: Habit['recurrenceConfig']; menu: React.ReactNode; onPular?: () => void; treino?: TreinoDoCartao;
                 }) => {
                   const { habit } = o;
-                  const modelo = modeloDoCartao({ habit, sequencia: o.sequencia, horarioDe: o.horarioDe }, contextoDoModelo);
+                  const base = modeloDoCartao({ habit, sequencia: o.sequencia, horarioDe: o.horarioDe }, contextoDoModelo);
+                  const { treino } = o;
+                  const modelo = treino ? treino.ajustar(base) : base;
                   const completed = modelo.concluido;
                   const aberta = contaAberta === habit.id;
                   const idCorpo = `conta-${habit.id}`;
-                  const concluirPeloSelo = () => { handleQuickCompleteHabit(habit); marcarSelando(habit.id); };
+                  const concluirPeloSelo = () => {
+                    if (treino) { if (treino.marcar()) marcarSelando(habit.id); return; }
+                    handleQuickCompleteHabit(habit); marcarSelando(habit.id);
+                  };
                   const filhos = habit.childHabits || [];
                   const agua = ehCicloDaAgua(habit);
+                  const botica = !!itemDaBotica(habit);
                   const acoes: AcoesDoCartao = {
                     onMarcar: concluirPeloSelo,
-                    onDesmarcar: () => handleQuickUncompleteHabit(habit),
-                    // Água não se cronometra: o cartão dela enche em vez de executar.
-                    onIniciar: agua ? undefined : () => handleStartHabit(habit.id),
+                    onDesmarcar: () => (treino ? treino.desmarcar() : handleQuickUncompleteHabit(habit)),
+                    // Água e dose não se cronometram: o cartão delas registra em vez de executar. O treino tem o próprio Executar no placar.
+                    onIniciar: agua || botica || treino ? undefined : () => handleStartHabit(habit.id),
                     onSomar: modelo.origem === 'hidratacao' ? () => somarAoDia(habit) : undefined,
                     onPular: o.onPular,
                     onAlternarSubitens: () => toggleHabitChildExpansion(habit.id),
                   };
                   const pecas: PecasDoCartao = {
                     menu: completed ? null : o.menu,
-                    contador: agua ? <AguaDoCiclo habit={habit} date={selectedDate} />
+                    selo: treino?.selo,
+                    contador: treino ? treino.placar
+                      : agua ? <AguaDoCiclo habit={habit} date={selectedDate} />
                       : habit.sourceModule === 'modulo_hidratacao' ? <HydrationCycleLink habit={habit} date={selectedDate} />
-                      : habit.sourceModule === 'modulo_botica' ? <BoticaCycleLink habit={habit} date={selectedDate} /> : null,
+                      : habit.sourceModule === 'modulo_botica' ? <DosesDoCiclo habit={habit} date={selectedDate} /> : null,
                     compositor: isAddTargetForHabit(habit.id) ? <CycleSubitemComposer name={newChildHabitName} points={newChildHabitPoints} minutes={newChildHabitMinutes}
                       onName={setNewChildHabitName} onPoints={setNewChildHabitPoints} onMinutes={setNewChildHabitMinutes}
                       onAdd={() => handleAddChildHabit(habit.id)} onCancel={() => setActiveAddHabitTarget(null)} /> : null,
@@ -1990,7 +2020,7 @@ export const Ciclos: React.FC = () => {
                   return (
                     <motion.div
                       key={`${chaveDoDia(selectedDate)}:${o.tipo === 'sequence' ? `sequence-${o.id}` : o.id}`}
-                      data-completed={completed} data-element={modelo.elemento} data-densidade={cycleDensity} data-agua={agua ? '' : undefined}
+                      data-completed={completed} data-element={modelo.elemento} data-densidade={cycleDensity} data-agua={agua ? '' : undefined} data-botica={botica ? '' : undefined} data-treino={treino ? '' : undefined}
                       data-aberta={aberta && cycleDensity !== 'detalhado' ? '' : undefined}
                       data-em-andamento={activeHabit === habit.id ? 'true' : undefined}
                       data-selando={selando.has(habit.id) ? 'true' : undefined}
@@ -2054,39 +2084,31 @@ export const Ciclos: React.FC = () => {
                   const membros = sequenceMemberships.filter((membership) => membership.sequenceId === item.sequence.id).sort((a, b) => a.position - b.position)
                     .map((membership) => ({ id: membership.id, titulo: findHabitById(habits, membership.habitId)?.title || 'Item indisponível', atual: membership.habitId === sequenceHabit.id }));
 
-                  // Treino continua como está: o widget do módulo dentro do cartão da sequência, em qualquer densidade.
+                  const sequencia = { id: item.sequence.id, nome: item.sequence.name, passo: item.currentPositionLabel, podePular: canSkipSequence(item.sequence), membros };
+
                   if (sequenceHabit.sourceModule === 'modulo_treino') {
-                    const seqElement = cardElementId(card);
-                    return (
-                      <motion.div
-                        key={`${chaveDoDia(selectedDate)}:sequence-${item.sequence.id}`}
-                        data-completed={isHabitCompleted(sequenceHabit)} data-element={seqElement}
-                        data-em-andamento={activeHabit === sequenceHabit.id ? 'true' : undefined}
-                        data-selando={selando.has(sequenceHabit.id) ? 'true' : undefined}
-                        style={estiloDoElemento(seqElement)}
-                        layout initial={cartao.initial} animate={cartao.animate} exit={{ opacity: 0, scale: 0.95 }} data-luz
-                        className="cycle-routine-card ds-runa ds-pane material-pedra relative p-4 transition-all"
-                      >
-                        <span className="cycle-luz" aria-hidden="true" />
-                        <div className="cycle-sequence-card-header mb-3">
-                          <div className="cycle-sequence-card-title">
-                            <p className="break-words font-medium">{item.sequence.name}</p>
-                            <span>Passo {item.currentPositionLabel}</span>
-                          </div>
-                          <div className="cycle-sequence-card-actions">
-                            <button type="button" title="Pular a vez" aria-label={`Pular a vez de ${item.sequence.name}`} disabled={!canSkipSequence(item.sequence)} onClick={() => handleSkipSequence(item.sequence.id)} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/10 text-violet-300 hover:bg-white/5 disabled:opacity-30"><SkipForward size={15} /></button>
-                            <DropdownMenu><DropdownMenuTrigger asChild><button aria-label={`Ações de ${item.sequence.name}`} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg hover:bg-white/10"><MoreVertical size={17} /></button></DropdownMenuTrigger><DropdownMenuContent align="end" className="cycle-menu bg-mystic-purple border-white/10"><DropdownMenuItem onClick={() => navigate('/fitness')}><Edit2 size={16} className="mr-2" />Editar sequência em Treinos</DropdownMenuItem><DropdownMenuItem className="text-red-400" onClick={() => navigate('/fitness')}><Trash2 size={16} className="mr-2" />Excluir sequência em Treinos</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
-                          </div>
-                        </div>
-                        <FitnessHabitWidget habit={sequenceHabit} date={selectedDate} embedded showAdministrativeActions={false} />
-                        <ol aria-label={`Ordem dos itens da sequência ${item.sequence.name}`} className="cyc-seq-ordem">{membros.map((membro, index) => <li key={membro.id} aria-current={membro.atual ? 'step' : undefined} data-atual={membro.atual || undefined}>{index > 0 && <span aria-hidden="true">→</span>}<span>{membro.titulo}</span></li>)}</ol>
-                      </motion.div>
-                    );
+                    return <TreinoNoCiclo key={`${chaveDoDia(selectedDate)}:sequence-${item.sequence.id}`} habit={sequenceHabit} date={selectedDate}>{(treino) => desenharCartao({
+                      tipo: 'sequence', id: item.sequence.id, habit: sequenceHabit, podeArrastar: () => true,
+                      sequencia, horarioDe: item.sequence.recurrenceConfig, onPular: () => handleSkipSequence(item.sequence.id), treino,
+                      menu: (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild><button aria-label={`Ações de ${sequenceHabit.title}`} className="p-1 rounded-lg hover:bg-white/10"><MoreVertical className="w-4 h-4 text-white/40" /></button></DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="cycle-menu bg-mystic-purple border-white/10">
+                            {cycleDensity === 'linha' && <DropdownMenuItem disabled={!canSkipSequence(item.sequence)} onClick={() => handleSkipSequence(item.sequence.id)}><SkipForward className="w-4 h-4 mr-2" />Pular a vez</DropdownMenuItem>}
+                            <DropdownMenuItem disabled={!canReorderVisibleCards} onClick={() => handleMoveMixedCard('sequence', item.sequence.id, 'up')}><ArrowUp className="w-4 h-4 mr-2" />Mover para cima</DropdownMenuItem>
+                            <DropdownMenuItem disabled={!canReorderVisibleCards} onClick={() => handleMoveMixedCard('sequence', item.sequence.id, 'down')}><ArrowDown className="w-4 h-4 mr-2" />Mover para baixo</DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem onClick={() => navigate('/fitness')}><Edit2 className="w-4 h-4 mr-2" />Editar sequência em Treinos</DropdownMenuItem>
+                            <DropdownMenuItem className="text-red-400" onClick={() => navigate('/fitness')}><Trash2 className="w-4 h-4 mr-2" />Excluir sequência em Treinos</DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      ),
+                    })}</TreinoNoCiclo>;
                   }
 
                   return desenharCartao({
                     tipo: 'sequence', id: item.sequence.id, habit: sequenceHabit, podeArrastar: () => true,
-                    sequencia: { id: item.sequence.id, nome: item.sequence.name, passo: item.currentPositionLabel, podePular: canSkipSequence(item.sequence), membros },
+                    sequencia,
                     horarioDe: item.sequence.recurrenceConfig,
                     onPular: () => handleSkipSequence(item.sequence.id),
                     menu: (
@@ -2126,7 +2148,7 @@ export const Ciclos: React.FC = () => {
                             <Edit2 className="w-4 h-4 mr-2" />
                             Editar
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => deleteHabit(sequenceHabit.id)} className="text-red-400">
+                          <DropdownMenuItem onClick={() => pedirExclusao(sequenceHabit.title, 'O ciclo sai da rotina com os subitens e o histórico de dias dele.', () => deleteHabit(sequenceHabit.id))} className="text-red-400">
                             <Trash2 className="w-4 h-4 mr-2" />
                             Excluir
                           </DropdownMenuItem>
@@ -2138,7 +2160,29 @@ export const Ciclos: React.FC = () => {
 
                 const habit = card.habit;
                 if (!habit) return null;
-                if (habit.sourceModule === 'modulo_treino') return <FitnessHabitWidget key={habit.id} habit={habit} date={selectedDate} />;
+                if (habit.sourceModule === 'modulo_treino') {
+                  const abrirNoModulo = (acao: 'edit' | 'delete') => {
+                    const template = useWorkoutStore.getState().templates.find((item) => item.id === habit.sourceRefId);
+                    navigate(template ? `/fitness?modalidade=${template.modality}&${acao}=${template.id}` : '/fitness');
+                  };
+                  return <TreinoNoCiclo key={habit.id} habit={habit} date={selectedDate}>{(treino) => desenharCartao({
+                    tipo: 'habit', id: habit.id, habit, podeArrastar: (completed) => !completed && !habit.controlledBySequenceId, treino,
+                    menu: (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild><button aria-label={`Ações de ${habit.title}`} className="p-1 rounded-lg hover:bg-white/10"><MoreVertical className="w-4 h-4 text-white/40" /></button></DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="cycle-menu bg-mystic-purple border-white/10">
+                          {!habit.controlledBySequenceId && <>
+                            <DropdownMenuItem disabled={!canReorderVisibleCards} onClick={() => moveHabitUp(habit.id)}><ArrowUp className="w-4 h-4 mr-2" />Mover para cima</DropdownMenuItem>
+                            <DropdownMenuItem disabled={!canReorderVisibleCards} onClick={() => moveHabitDown(habit.id)}><ArrowDown className="w-4 h-4 mr-2" />Mover para baixo</DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                          </>}
+                          <DropdownMenuItem onClick={() => abrirNoModulo('edit')}><Edit2 className="w-4 h-4 mr-2" />Editar em Treinos</DropdownMenuItem>
+                          <DropdownMenuItem className="text-red-400" onClick={() => abrirNoModulo('delete')}><Trash2 className="w-4 h-4 mr-2" />Excluir em Treinos</DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    ),
+                  })}</TreinoNoCiclo>;
+                }
 
                 return desenharCartao({
                   tipo: 'habit', id: habit.id, habit, podeArrastar: (completed) => !completed && !habit.controlledBySequenceId,
@@ -2202,7 +2246,7 @@ export const Ciclos: React.FC = () => {
                           <Edit2 className="w-4 h-4 mr-2" />
                           Editar
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => deleteHabit(habit.id)} className="text-red-400">
+                        <DropdownMenuItem onClick={() => pedirExclusao(habit.title, 'O ciclo sai da rotina com os subitens e o histórico de dias dele.', () => deleteHabit(habit.id))} className="text-red-400">
                           <Trash2 className="w-4 h-4 mr-2" />
                           Excluir
                         </DropdownMenuItem>
@@ -2918,8 +2962,8 @@ export const Ciclos: React.FC = () => {
                   variant="outline"
                   className="border-red-400/40 text-red-300 hover:bg-red-500/10"
                   onClick={() => {
-                    deleteCycleSequence(selectedSequenceSummary.sequence.id);
-                    setSelectedSequenceId(null);
+                    const { id, name } = selectedSequenceSummary.sequence;
+                    pedirExclusao(name, 'Só a sequência é apagada; os ciclos dela continuam na rotina.', () => { deleteCycleSequence(id); setSelectedSequenceId(null); });
                   }}
                 >
                   Excluir sequência
@@ -2964,6 +3008,18 @@ export const Ciclos: React.FC = () => {
       </Dialog>
       </div>
       </MotionConfig>
+      <AlertDialog open={!!exclusao} onOpenChange={(aberto) => { if (!aberto) setExclusao(null); }}>
+        <AlertDialogContent className="cycle-dialog">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="break-words">Excluir {exclusao?.nome}?</AlertDialogTitle>
+            <AlertDialogDescription>{exclusao?.aviso} Não dá para desfazer.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Manter</AlertDialogCancel>
+            <AlertDialogAction className="bg-red-600 text-white hover:bg-red-700" onClick={() => exclusao?.excluir()}>Excluir</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AppLayout>
   );
 };

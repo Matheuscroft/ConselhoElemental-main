@@ -451,3 +451,25 @@ test('aparência: padrão por forma, escolha validada, dado ruim cai no padrão 
   }
   assert.match(renderToStaticMarkup(React.createElement(PilulaIcone, { forma: 'po', rotulo: 'Prévia' })), /role="img"[^>]*aria-label="Prévia"/);
 });
+
+test('uma dose só é "ainda não chegou" a mais de 30 minutos do horário', () => {
+  const { doseAindaNaoChegou, momentoDaDose } = loadComponent('src/lib/botica/itens.ts');
+  const dia = new Date(2026, 11, 7, 12);
+  assert.equal(momentoDaDose(dia, '20:15').getHours(), 20);
+  assert.equal(doseAindaNaoChegou(dia, '20:00', new Date(2026, 11, 7, 8)), true);
+  assert.equal(doseAindaNaoChegou(dia, '20:00', new Date(2026, 11, 7, 19, 30)), false);
+  assert.equal(doseAindaNaoChegou(dia, '08:00', new Date(2026, 11, 7, 20)), false);
+});
+
+test('o ciclo do item vale 1 ponto por dose do dia; um ciclo antigo de 5 se ajusta sem recalcular o que já foi pago', () => {
+  const { store } = fixture();
+  const item = store.getState().saveBoticaItem(entrada({ horarios: [{ hora: '08:00', dose: 5 }, { hora: '20:00', dose: 5 }] }));
+  const ciclo = () => store.getState().habits.find(habit => habit.sourceRefId === item.id);
+  assert.deepEqual([ciclo().plannedPoints, ciclo().baseValue], [2, 2]);
+  store.getState().updateHabit(ciclo().id, { plannedPoints: 5, baseValue: 5 });
+  item.horarios.forEach(horario => store.getState().takeBoticaDose(item.id, horario.id, hoje()));
+  assert.equal(ciclo().plannedPoints, 2);
+  assert.equal(ciclo().completions.length, 1);
+  assert.equal(ciclo().completions[0].scoreEarned, 2);
+  assert.equal(ciclo().completions[0].fireSpark, 0.2);
+});

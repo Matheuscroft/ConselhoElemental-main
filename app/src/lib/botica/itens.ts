@@ -238,6 +238,17 @@ export const agendaDoCiclo = (item: ItemBotica): RecurrenceConfig => ({ ...item.
 
 /** Alvo diário do ciclo: o número de doses do dia. */
 export const dosesPorDia = (item: ItemBotica) => item.horarios.length;
+/** Base do ciclo do item (Matheus, 07/12/2026): 1 ponto por dose do dia; passar pomada duas vezes vale 2. */
+export const pontosDoItem = (item: ItemBotica) => dosesPorDia(item);
+
+/** O instante de uma dose "HH:MM" num dia. */
+export function momentoDaDose(data: Date, hora: string): Date {
+  const [h, m] = hora.split(':').map(Number), momento = new Date(data);
+  momento.setHours(h, m, 0, 0);
+  return momento;
+}
+/** Marcar mais de 30 minutos antes do horário pede um sim. */
+export const doseAindaNaoChegou = (data: Date, hora: string, agora: Date) => momentoDaDose(data, hora).getTime() - agora.getTime() > 30 * 60_000;
 
 /** O dia está dentro de alguma pausa do item? */
 export const emPausa = (item: Pick<ItemBotica, 'pausas'>, dia: string): boolean =>

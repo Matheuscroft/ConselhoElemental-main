@@ -10,7 +10,7 @@ import {
 } from '@/lib/botica/itens';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { dateFromInput } from '@/lib/temporal/recurrence';
-import { agendaDoCiclo, dosesPorDia } from '@/lib/botica/itens';
+import { agendaDoCiclo, dosesPorDia, pontosDoItem } from '@/lib/botica/itens';
 import type { Habit, HabitDailyEntry } from '@/types';
 import { isHabitCompletedOnDate } from './helpers';
 import type { StoreGet, StoreSet } from './types';
@@ -30,8 +30,19 @@ export function createBoticaSlice(_set: StoreSet, get: StoreGet) {
     return item;
   };
 
+  /** Ciclos criados antes da regra (ou vindos de um aparelho antigo) passam a valer o que o item vale. Conclusões passadas não mudam. */
+  const alinharPontos = () => {
+    for (const item of settings().itens) {
+      const habit = findBoticaHabit(get().habits, item.id);
+      if (!habit || item.necessario) continue;
+      const pontos = pontosDoItem(item);
+      if (habit.plannedPoints !== pontos || habit.baseValue !== pontos) get().updateHabit(habit.id, { plannedPoints: pontos, baseValue: pontos });
+    }
+  };
+
   /** Conclusão acompanha as doses: todas marcadas concluem o dia; desmarcar uma desfaz. */
   const settleDay = (itemId: string, date: Date) => {
+    alinharPontos();
     const habit = findBoticaHabit(get().habits, itemId);
     if (!habit?.dailyTracking) return;
     const key = dailyDateKey(date);
@@ -51,6 +62,7 @@ export function createBoticaSlice(_set: StoreSet, get: StoreGet) {
       title: item.nome, areaId: item.areaId, subareaId: item.subareaId, recurrenceType: item.recurrenceType,
       recurrenceConfig: item.arquivado || pausadoAgora(item) ? { ...agendaDoCiclo(item), until: dailyDateKey(ontem) } : agendaDoCiclo(item), startDate: dateFromInput(item.inicio) ?? new Date(),
       dailyTracking: { target: dosesPorDia(item), step: 1, unit: UNIDADE_DOSE },
+      plannedPoints: pontosDoItem(item), baseValue: pontosDoItem(item),
     };
     if (existing) { get().updateHabit(existing.id, patch); return; }
     const habit = get().addHabit({
@@ -61,6 +73,7 @@ export function createBoticaSlice(_set: StoreSet, get: StoreGet) {
 
   return {
     boticaSettings: settings,
+    alinharPontosDaBotica: alinharPontos,
 
     saveBoticaItem: (entrada: EntradaItem, id?: string): ItemBotica => {
       const current = settings();

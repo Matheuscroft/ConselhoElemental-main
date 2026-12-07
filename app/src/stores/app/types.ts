@@ -25,6 +25,7 @@ export interface AppState {
   uncheckHydrationDay: (date: Date) => void;
   // ========== BOTICA (src/stores/app/botica.ts) ==========
   boticaSettings: () => BoticaSettings;
+  alinharPontosDaBotica: () => void;
   saveBoticaItem: (entrada: EntradaItem, id?: string) => ItemBotica;
   setBoticaItemArchived: (itemId: string, arquivado: boolean) => void;
   setBoticaItemPaused: (itemId: string, pausar: boolean) => void;

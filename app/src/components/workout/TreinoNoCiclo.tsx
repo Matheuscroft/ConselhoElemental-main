@@ -1,14 +1,12 @@
-import { completionDay } from '@/lib/cycles/completion-day';
-import { ElementalXpBadge } from '@/components/rewards/ElementalXpBadge';
-import { FitnessGlyph } from '@/components/fitness-kit/FitnessGlyph';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import type { NativeWorkoutSession } from '@/types/workout';
 import { useNavigate } from 'react-router-dom';
-import { ChevronDown, Pencil, Play, Sparkles } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight, ChevronDown, Pencil } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Habit } from '@/types';
+import type { NativeWorkoutSession } from '@/types/workout';
+import { completionDay } from '@/lib/cycles/completion-day';
 import { useWorkoutStore } from '@/stores/workoutStore';
 import { useAppStore } from '@/stores/appStore';
 import { projectNativeLeafReward } from '@/lib/core/native-action-completion';
@@ -16,12 +14,30 @@ import { formatEarthXp, projectTemplateReward } from '@/lib/workout/native-rewar
 import { projectWorkoutProgress } from '@/lib/workout/native-progress-reward';
 import { getWorkoutPresentation, getExercisePresentation } from '@/lib/workout/workout-focus';
 import { sessionClockSeconds } from '@/lib/workout/session-clock';
-import { FitnessButton } from '@/components/fitness-kit';
+import { ElementalXpBadge } from '@/components/rewards/ElementalXpBadge';
+import { FitnessGlyph } from '@/components/fitness-kit/FitnessGlyph';
+import { CycleExecutionActions } from '@/components/cycles/CycleExecutionActions';
+import type { ModeloDoCartao } from '@/components/cycles/cycle-card-model';
 import { FitnessIntegerField } from './FitnessIntegerField';
+import './treino-no-ciclo.css';
 
-export function FitnessHabitWidget({ habit, date, embedded = false, showAdministrativeActions = true }: { habit: Habit; date: Date; embedded?: boolean; showAdministrativeActions?: boolean }) {
+/**
+ * O ciclo que vem do módulo de Treinos. O cartão é o mesmo dos outros ciclos; daqui saem só o que é do treino:
+ * o que o checkbox faz, o XP mostrado e o placar de séries (uma anilha por série) com o registro dentro.
+ */
+export interface TreinoDoCartao {
+  /** Troca no modelo do cartão o que o treino sabe melhor: XP, estado do checkbox e o dado da Linha. */
+  ajustar: (modelo: ModeloDoCartao) => ModeloDoCartao;
+  /** `true` quando o treino foi mesmo concluído. */
+  marcar: () => boolean;
+  desmarcar: () => void;
+  placar: ReactNode;
+  /** O desenho da modalidade, para a Linha. */
+  selo: ReactNode;
+}
+
+export function TreinoNoCiclo({ habit, date, children }: { habit: Habit; date: Date; children: (treino: TreinoDoCartao) => ReactNode }) {
   const navigate = useNavigate();
-  const cardRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
   const [rewardPopup, setRewardPopup] = useState<{ xp: number; id: number } | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -29,10 +45,9 @@ export function FitnessHabitWidget({ habit, date, embedded = false, showAdminist
   const [editingSets, setEditingSets] = useState<Record<string, boolean>>({});
   useEffect(() => {
     if (!rewardPopup) return;
-    const frame = requestAnimationFrame(() => cardRef.current?.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'auto' : 'smooth' }));
     const timer = window.setTimeout(() => setRewardPopup(null), 2000);
-    return () => { cancelAnimationFrame(frame); window.clearTimeout(timer); };
-  }, [rewardPopup, reducedMotion]);
+    return () => window.clearTimeout(timer);
+  }, [rewardPopup]);
   const template = useWorkoutStore((state) => state.templates.find((item) => item.id === habit.sourceRefId));
   const catalog = useWorkoutStore((state) => state.nativeCatalog);
   const active = useWorkoutStore((state) => state.activeNativeSession);
@@ -73,30 +88,45 @@ export function FitnessHabitWidget({ habit, date, embedded = false, showAdminist
   const partial = completed && (receipt?.fullCompletion === false || recorded?.exerciseResults.some((exercise) => exercise.sets.some((series) => !series.completed || series.skipped)));
   const badgeTitle = aboveTarget ? 'Meta superada' : completed ? partial ? 'Treino concluído parcialmente' : belowTarget ? 'Resultado abaixo do planejado' : 'Treino concluído'
     : hasProgress ? 'XP acumulado / XP planejado' : 'XP planejado';
-  const displayedXpLabel = displayedXp === undefined ? '—' : hasProgress ? `${formatEarthXp(displayedXp)}/${formatEarthXp(preview)}` : formatEarthXp(displayedXp);
   const exerciseXp = progress?.exerciseER.map((volume) => progress.totalER > 0
     ? (completed ? earnedXp ?? progress.earthXp : progress.earthXp) * volume / progress.totalER : 0);
   const ensureSession = () => {
     if (disabled || !template) return undefined;
     return beginWorkout(habit.id);
   };
-  const openModule = (action: 'edit' | 'delete') => {
-    if (template) navigate(`/fitness?modalidade=${template.modality}&${action}=${template.id}`);
-    else navigate('/fitness');
-  };
   const completeWorkout = () => {
-    try { const result = matching ? finish(habit.id) : finishCheckin(habit.id); if (result) celebrateCompletion(result); }
-    catch (error) { toast.error(error instanceof Error ? error.message : 'Não foi possível concluir.'); }
+    try {
+      const result = matching ? finish(habit.id) : finishCheckin(habit.id);
+      if (result) { celebrateCompletion(result); return true; }
+    } catch (error) { toast.error(error instanceof Error ? error.message : 'Não foi possível concluir.'); }
+    return false;
   };
   const celebrateCompletion = (result: NativeWorkoutSession) => {
     setExpanded(false);
     const xp = useAppStore.getState().executionLogs.find((log) => log.id === result.coreExecutionLogId)?.executedValue;
     if (xp !== undefined) setRewardPopup({ xp, id: Date.now() });
   };
-  const toggleWorkout = () => {
-    if (!completed) { completeWorkout(); return; }
+  /** Por que o treino não aceita registro agora, em palavras. */
+  const bloqueio = () => !template ? 'Este treino não está mais na biblioteca.'
+    : date.toDateString() !== today ? 'O treino só é registrado no dia de hoje.'
+    : active && !matching ? 'Conclua ou cancele o outro treino em andamento.' : null;
+  const marcar = () => {
+    const motivo = bloqueio();
+    if (motivo) { toast.error(motivo); return false; }
+    return completeWorkout();
+  };
+  const desmarcar = () => {
     try { undoWorkout(habit.id, date); toast.success('Registro desfeito. Séries e valores preservados.'); }
     catch (error) { toast.error(error instanceof Error ? error.message : 'Não foi possível desfazer.'); }
+  };
+  const executar = () => {
+    const motivo = bloqueio();
+    if (motivo) { toast.error(motivo); return; }
+    try {
+      const session = ensureSession();
+      if (session) navigate(`/fitness/ativo/${session.id}`);
+      else toast.error('Não foi possível iniciar este treino.');
+    } catch (error) { toast.error(error instanceof Error ? error.message : 'Não foi possível abrir o treino.'); }
   };
   const toggleExercise = (exerciseIndex: number, checked: boolean) => {
     try {
@@ -121,26 +151,45 @@ export function FitnessHabitWidget({ habit, date, embedded = false, showAdminist
       }
     } catch (error) { toast.error(error instanceof Error ? error.message : 'Não foi possível registrar o exercício.'); }
   };
-  return <div ref={cardRef} className={embedded ? 'relative space-y-4 scroll-mt-20' : 'glass-card relative space-y-4 scroll-mt-20 rounded-2xl border border-white/10 p-4 shadow-lg'}>
-    {createPortal(<AnimatePresence>{rewardPopup && <motion.div key={rewardPopup.id} role="status" aria-live="polite"
-      initial={{ opacity: 0, y: reducedMotion ? 0 : 12, scale: reducedMotion ? 1 : 0.9 }}
-      animate={{ opacity: [0, 1, 1, 0], y: reducedMotion ? 0 : [12, -8, -28, -48], scale: reducedMotion ? 1 : [0.9, 1.05, 1, 1] }}
-      transition={{ duration: 1.9, times: [0, 0.15, 0.7, 1] }}
-      style={{ left: 'calc(50% - 3.5rem)', top: '45%' }}
-      className="pointer-events-none fixed z-[9999] rounded-xl border border-emerald-300/40 bg-emerald-950/95 px-3 py-1.5 text-center text-emerald-200 shadow-[0_0_16px_rgba(52,211,153,0.25)]">
-      <ElementalXpBadge value={`+${formatEarthXp(rewardPopup.xp)}`} element="terra" size="sm" />
-    </motion.div>}</AnimatePresence>, document.body)}
-    <div className="flex items-start gap-3">
-      <input type="checkbox" aria-label={`${completed ? 'Desfazer' : 'Concluir'} ${habit.title}`} checked={completed} disabled={completed ? date.toDateString() !== today : disabled} onChange={toggleWorkout} className="mt-2 h-5 w-5 shrink-0 accent-emerald-500" />
-      <div className="min-w-0 flex-1">
-        <button type="button" className="flex min-h-9 w-full items-center gap-2 text-left" aria-expanded={expanded} aria-controls={`fitness-habit-${habit.id}`} onClick={() => setExpanded((value) => !value)}><span className={`min-w-0 flex-1 break-words font-medium ${completed ? 'text-white/60' : ''}`}>{focus && <FitnessGlyph name={focus.icon} size={24} label={focus.label} className="mr-2 inline-block align-middle text-[rgb(var(--el-gold))]" />}{habit.title}</span><span aria-live="polite" className="inline-flex shrink-0 items-center gap-1">{aboveTarget && <Sparkles size={12} className="text-amber-200" />}<ElementalXpBadge value={displayedXpLabel} element="terra" size="sm" title={badgeTitle} ariaLabel={`${badgeTitle}: ${displayedXpLabel} XP · Terra`} className={aboveTarget ? 'is-above' : partial || belowTarget ? 'is-partial' : ''}/></span><ChevronDown size={16} className={`shrink-0 text-white/50 transition-transform ${expanded ? 'rotate-180' : ''}`} /></button>
-        <div className="mt-1 flex flex-wrap items-center gap-2">
 
-          {!completed && <button type="button" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[rgb(var(--el-gold)/0.1)] px-3 text-xs font-medium text-[rgb(var(--el-gold))] hover:bg-[rgb(var(--el-gold)/0.16)] disabled:opacity-40" disabled={disabled} onClick={() => { try { const session = ensureSession(); if (session) navigate(`/fitness/ativo/${session.id}`); else toast.error('Não foi possível iniciar este treino.'); } catch (error) { toast.error(error instanceof Error ? error.message : 'Não foi possível abrir o treino.'); } }}><Play size={13} />Executar</button>}
-        </div>
-      </div>
+  const totalSeries = sessionExercises.reduce((total, exercise) => total + exercise.sets.length, 0);
+  const seriesFeitas = sessionExercises.reduce((total, exercise) => total + exercise.sets.filter((series) => series.completed && !series.skipped).length, 0);
+  const valorMostrado = Math.round(((completed ? earnedXp ?? preview : preview)) * 10) / 10;
+  const idRegistro = `cyc-treino-registro-${habit.id}`;
+
+  const ajustar = (modelo: ModeloDoCartao): ModeloDoCartao => {
+    const titulo = `${badgeTitle}: ${formatEarthXp(valorMostrado)} XP · ${modelo.area ?? 'Terra'}`;
+    return {
+      ...modelo,
+      pontos: [{ areaId: habit.areaId ?? 'sem-categoria', valor: valorMostrado, titulo, rotulo: `+${formatEarthXp(valorMostrado)}` }],
+      estado: !modelo.concluido && hasProgress ? 'parcial' : modelo.estado,
+      dado: totalSeries ? { texto: `${seriesFeitas}/${totalSeries}`, rotulo: `${seriesFeitas} de ${totalSeries} séries` } : modelo.dado,
+    };
+  };
+
+  const placar = <div className="cyc-treino-ciclo">
+    <button type="button" className="cyc-treino-placar" aria-expanded={expanded} aria-controls={idRegistro}
+      aria-label={`${expanded ? 'Fechar' : 'Registrar'} séries de ${habit.title}: ${seriesFeitas} de ${totalSeries} feitas`}
+      onClick={(event) => { event.stopPropagation(); setExpanded((value) => !value); }}>
+      {focus && <FitnessGlyph name={focus.icon} size={28} className="cyc-treino-glifo" />}
+      <span className="cyc-treino-barra" aria-hidden="true">
+        {sessionExercises.map((exercise) => <span key={exercise.id} className="cyc-treino-exercicio" style={{ flexGrow: exercise.sets.length }}>
+          {exercise.sets.map((series) => <i key={series.id} data-feita={series.completed && !series.skipped ? '' : undefined} data-pulada={series.skipped ? '' : undefined} />)}
+        </span>)}
+      </span>
+      <span className="cyc-treino-conta" aria-hidden="true"><b>{seriesFeitas}</b>/{totalSeries}</span>
+      <ChevronDown size={16} aria-hidden="true" className="cyc-treino-seta" />
+    </button>
+    <div className="cyc-treino-rodape">
+      <span className="cyc-treino-resumo">
+        {hasProgress ? `${formatEarthXp(cumulativeXp ?? 0)} XP até agora` : aboveTarget ? 'Meta superada' : partial ? 'Feito em parte' : `${sessionExercises.length} ${sessionExercises.length === 1 ? 'exercício' : 'exercícios'}`}
+      </span>
+      <button type="button" className="cyc-treino-abrir" aria-label="Abrir Treinos" onClick={(event) => { event.stopPropagation(); navigate('/fitness'); }}>
+        Treinos<ArrowUpRight size={14} aria-hidden="true" />
+      </button>
+      {date.toDateString() === today && <CycleExecutionActions name={habit.title} completed={completed} onStart={executar} />}
     </div>
-    <div id={`fitness-habit-${habit.id}`} hidden={!expanded} className="space-y-4">
+    <div id={idRegistro} hidden={!expanded} className="cyc-treino-registro" draggable onDragStart={(event) => { event.preventDefault(); event.stopPropagation(); }}>
       {!template && <p className="text-sm text-white/60">O template não está mais na biblioteca.</p>}
       {sessionExercises.map((exercise, exerciseIndex) => { const exerciseFocus = getExercisePresentation(exercise.exerciseId, catalog, 'modality' in exercise ? exercise.modality : template?.modality); const completedSeries = exercise.sets.filter((series) => series.completed && !series.skipped).length; const exerciseResolved = exercise.sets.length > 0 && exercise.sets.every((series) => series.completed || series.skipped); const partialExercise = (completed || exerciseResolved) && completedSeries < exercise.sets.length; return <section key={exercise.id} className="space-y-2 rounded-xl border border-white/10 p-3"><div className="flex items-center gap-2"><input type="checkbox" aria-label={`Encerrar ${exercise.exerciseNameSnapshot} com as séries realizadas`} className="h-5 w-5 shrink-0 accent-emerald-500" disabled={disabled || !exercise.sets.length} checked={!!(matching || recorded || currentCheckin) && exercise.sets.length > 0 && exercise.sets.every((series) => series.completed || series.skipped)} ref={(element) => { if (element) { const count = exercise.sets.filter((series) => series.completed && !series.skipped).length; element.indeterminate = count > 0 && exercise.sets.some((series) => !series.completed && !series.skipped); } }} onChange={(event) => toggleExercise(exerciseIndex, event.target.checked)} /><button type="button" className="flex min-h-10 w-full items-center gap-2 text-left" aria-expanded={!collapsedExercises[exerciseIndex]} aria-controls={`fitness-exercise-${habit.id}-${exerciseIndex}`} onClick={() => setCollapsedExercises((current) => ({ ...current, [exerciseIndex]: !current[exerciseIndex] }))}><span className="min-w-0 flex-1 break-words text-sm font-medium">{exerciseFocus && <FitnessGlyph name={exerciseFocus.icon} size={24} label={exerciseFocus.label} className="mr-2 inline-block align-middle text-[rgb(var(--el-gold))]" />}{exercise.exerciseNameSnapshot}</span><span className="flex shrink-0 flex-col items-end gap-1">{exerciseXp && <span aria-live="polite"><ElementalXpBadge value={`+${formatEarthXp(exerciseXp[exerciseIndex] ?? 0)}`} element="terra" size="sm" title={partialExercise ? 'Exercício realizado parcialmente' : 'Participação deste exercício no XP acumulado do treino'} className={partialExercise ? 'is-partial' : ''}/></span>}<span className="shrink-0 text-xs text-white/40">{partialExercise ? `${completedSeries}/${exercise.sets.length}` : exercise.sets.length} séries</span></span><ChevronDown size={15} className={collapsedExercises[exerciseIndex] ? '' : 'rotate-180'} /></button></div><div id={`fitness-exercise-${habit.id}-${exerciseIndex}`} hidden={!!collapsedExercises[exerciseIndex]} className="space-y-2">{exercise.sets.map((series, setIndex) => {
         const update = (updates: Parameters<typeof logSet>[2]) => {
@@ -171,7 +220,18 @@ export function FitnessHabitWidget({ habit, date, embedded = false, showAdminist
       })}</div></section>; })}
       {!completed && date.toDateString() !== today && <p className="text-xs text-white/60">Execução inline disponível no dia de hoje.</p>}
       {active && !matching && <p className="text-xs text-white/60">Conclua ou cancele a outra sessão ativa antes de iniciar este ciclo.</p>}
-      {showAdministrativeActions && <div className="grid grid-cols-2 gap-2"><FitnessButton size="md" variant="secondary" onClick={() => openModule('edit')}>Editar</FitnessButton><FitnessButton size="md" variant="secondary" className="text-red-400" onClick={() => openModule('delete')}>Excluir</FitnessButton></div>}
     </div>
   </div>;
+
+  return <>
+    {children({ ajustar, marcar, desmarcar, placar, selo: focus ? <FitnessGlyph name={focus.icon} size={20} label={focus.label} className="cyc-treino-selo" /> : undefined })}
+    {createPortal(<AnimatePresence>{rewardPopup && <motion.div key={rewardPopup.id} role="status" aria-live="polite"
+      initial={{ opacity: 0, y: reducedMotion ? 0 : 12, scale: reducedMotion ? 1 : 0.9 }}
+      animate={{ opacity: [0, 1, 1, 0], y: reducedMotion ? 0 : [12, -8, -28, -48], scale: reducedMotion ? 1 : [0.9, 1.05, 1, 1] }}
+      transition={{ duration: 1.9, times: [0, 0.15, 0.7, 1] }}
+      style={{ left: 'calc(50% - 3.5rem)', top: '45%' }}
+      className="pointer-events-none fixed z-[9999] rounded-xl border border-emerald-300/40 bg-emerald-950/95 px-3 py-1.5 text-center text-emerald-200 shadow-[0_0_16px_rgba(52,211,153,0.25)]">
+      <ElementalXpBadge value={`+${formatEarthXp(rewardPopup.xp)}`} element="terra" size="sm" />
+    </motion.div>}</AnimatePresence>, document.body)}
+  </>;
 }

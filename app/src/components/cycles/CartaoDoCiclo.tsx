@@ -21,6 +21,8 @@ export interface PecasDoCartao {
   contador?: ReactNode;
   compositor?: ReactNode;
   subitens?: ReactNode;
+  /** Na Linha, o desenho que entra no lugar do ponto do elemento: diz de que módulo o ciclo veio. */
+  selo?: ReactNode;
 }
 
 export interface AcoesDoCartao {
@@ -95,8 +97,9 @@ export function CartaoDetalhado({ modelo, pecas, acoes }: Props) {
       <div className="cyc-det-titulo">
         <p className="cyc-det-nome cycle-task-name"><CycleSigil element={m.elemento} size="card" filled={m.concluido} /><span>{m.titulo}</span></p>
         {(m.area || unicoPonto) && <p className="cyc-det-area">
+          {/* Os pontos vêm antes: uma área de nome longo quebra ao lado deles, sem empurrá-los para outra linha. */}
+          {unicoPonto && <span className="cycle-meta-points" title={m.pontos[0].titulo}>{m.area ? `+${numero(m.pontos[0].valor)}` : m.pontos[0].rotulo}</span>}
           {m.area && <span>{m.area}{m.subarea ? ` · ${m.subarea}` : ''}</span>}
-          {unicoPonto && <span className="cycle-meta-points" title={m.pontos[0].titulo}>{m.area ? `+${m.pontos[0].valor}` : m.pontos[0].rotulo}</span>}
         </p>}
       </div>
       {pecas.menu && <div className="cyc-det-menu">{pecas.menu}</div>}
@@ -114,7 +117,7 @@ export function CartaoDetalhado({ modelo, pecas, acoes }: Props) {
       {acoes.onIniciar && <CycleExecutionActions name={m.titulo} completed={m.concluido} onStart={acoes.onIniciar} />}
       </div>
       {pecas.compositor}
-      {m.tempoGasto && <p className="cyc-det-tempo">Completado em {m.tempoGasto}min</p>}
+      {m.tempoGasto && <p className="cyc-det-tempo">Completado em {Math.round(m.tempoGasto)}min</p>}
     </div>
     {pecas.subitens && <div className="cycle-card-children">{pecas.subitens}</div>}
     <OrdemDaSequencia modelo={m} />
@@ -128,13 +131,15 @@ export function CartaoDetalhado({ modelo, pecas, acoes }: Props) {
 export function CartaoLinha({ modelo, pecas, acoes, aberta, onAlternar, idCorpo }: Props & { aberta: boolean; onAlternar: () => void; idCorpo: string }) {
   const m = modelo;
   const somar = acoes.onSomar && m.contador && m.origem !== 'botica' ? acoes.onSomar : undefined;
+  const pontos = m.pontos.reduce((total, p) => total + p.valor, 0);
   return <>
     <div className="cyc-linha-fila">
       <MarcaDoCiclo estado={m.estado} titulo={m.titulo} onMarcar={acoes.onMarcar} onDesmarcar={acoes.onDesmarcar} />
       <button type="button" className="cyc-linha-corpo" aria-expanded={aberta} aria-controls={idCorpo} onClick={onAlternar}>
-        <i className="cyc-linha-ponto" aria-hidden="true" />
+        {pecas.selo ?? <i className="cyc-linha-ponto" aria-hidden="true" />}
         <span className="cyc-linha-titulo">{m.titulo}</span>
         {m.dado && <span className="cyc-linha-dado"><span aria-hidden="true">{m.dado.texto}</span><span className="sr-only">{m.dado.rotulo}</span></span>}
+        {pontos > 0 && <span className="cyc-linha-pontos" title={m.pontos.map((p) => p.titulo).join(', ')}><span aria-hidden="true">+{numero(pontos)}</span><span className="sr-only">vale {numero(pontos)} {pontos === 1 ? 'ponto' : 'pontos'}</span></span>}
       </button>
       {somar && m.contador && <button type="button" className="cyc-linha-somar" onClick={(event) => { event.stopPropagation(); somar(); }}
         aria-label={`Somar ${numero(m.contador.passo)} ${m.contador.unidade} a ${m.titulo}`}><span aria-hidden="true">+{numero(m.contador.passo)}</span></button>}

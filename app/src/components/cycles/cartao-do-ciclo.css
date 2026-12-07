@@ -67,8 +67,9 @@
 .cycle-routine-card .cyc-det-nome { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: var(--ds-text-body); font-weight: 500; line-height: 1.4; }
 .cyc-det-nome > .cycle-sigil { width: 15px; height: 15px; flex: 0 0 15px; margin-block-start: 3px; color: var(--cyc-acento); }
 .cyc-det-nome > span { min-width: 0; overflow-wrap: anywhere; }
-.cyc-det-area { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; padding-inline-start: 23px; font-size: var(--ds-text-micro); line-height: 1.5; color: rgb(var(--el-muted)); }
-.cyc-det-area > .cycle-meta-points { color: rgb(var(--el-gold) / .85); font-variant-numeric: tabular-nums; }
+.cyc-det-area { display: flex; align-items: baseline; gap: 8px; margin: 0; padding-inline-start: 23px; font-size: var(--ds-text-micro); line-height: 1.5; color: rgb(var(--el-muted)); }
+.cyc-det-area > span { min-width: 0; overflow-wrap: anywhere; }
+.cyc-det-area > .cycle-meta-points { flex: none; color: rgb(var(--el-gold) / .85); font-variant-numeric: tabular-nums; }
 .cyc-det-menu { display: flex; }
 .cyc-det-menu button[aria-haspopup] { display: grid; place-items: center; min-width: 44px; min-height: 44px; }
 .cyc-det-corpo { display: grid; gap: 10px; min-width: 0; padding-inline-start: 52px; }
@@ -107,7 +108,7 @@
 .cyc-linha-fila { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; min-block-size: 44px; }
 .cyc-linha-corpo {
   display: grid;
-  grid-template-columns: 8px minmax(0, 1fr) auto;
+  grid-template-columns: 8px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 10px;
   min-block-size: 44px;
@@ -126,7 +127,11 @@
 .cyc-linha-ponto { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--cyc-acento); box-shadow: 0 0 6px color-mix(in srgb, var(--cyc-aura) 55%, transparent); }
 .cyc-linha-titulo { min-width: 0; overflow: hidden; font-size: var(--ds-text-body); font-weight: 500; line-height: 1.3; white-space: nowrap; text-overflow: ellipsis; }
 .cyc-linha[data-aberta] .cyc-linha-titulo { white-space: normal; overflow-wrap: anywhere; }
-.cyc-linha-dado { font-size: var(--ds-text-micro); font-variant-numeric: tabular-nums; color: rgb(var(--el-muted)); white-space: nowrap; }
+/* O que o ciclo vale, num selo redondo na cor do elemento da área. */
+.cyc-linha-pontos { grid-column: 4; display: grid; place-items: center; flex: none; box-sizing: border-box; min-inline-size: 28px; block-size: 28px; padding-inline: 4px; border-radius: 999px;
+  border: 1.5px solid var(--cyc-acento); background: color-mix(in srgb, var(--cyc-acento) 16%, transparent); color: var(--cyc-acento);
+  font-size: var(--ds-text-micro); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.cyc-linha-dado { grid-column: 3; font-size: var(--ds-text-micro); font-variant-numeric: tabular-nums; color: rgb(var(--el-muted)); white-space: nowrap; }
 .cyc-linha[data-completed="true"] .cyc-linha-titulo { color: rgb(var(--el-text) / .62); }
 .cyc-linha[data-completed="true"] .cyc-linha-ponto { background: color-mix(in srgb, rgb(var(--el-gold)) 72%, black); box-shadow: none; }
 .cyc-linha-somar {
