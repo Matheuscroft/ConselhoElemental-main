@@ -443,6 +443,8 @@ export interface User {
   hydration?: import('@/lib/hidratacao/meta').HydrationSettings;
   /** Módulo Botica: itens, compras, usos avulsos e pulos. As doses tomadas ficam no ciclo de cada item. */
   botica?: import('@/lib/botica/itens').BoticaSettings;
+  /** Painel do Santuário: quais cartões aparecem, em que ordem e de que tamanho. */
+  painelSantuario?: import('@/lib/santuario/painel').PainelSantuario;
   id: string;
   name: string;
   avatar: string;

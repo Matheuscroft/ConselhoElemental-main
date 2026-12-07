@@ -18,6 +18,7 @@ import { AURA_SEM_SIGNO, Constelacao } from '@/components/sanctuary/Constelacao'
 import '@/components/sanctuary/constelacao.css';
 import '@/components/sanctuary/altar.css';
 import { FioDaConstancia } from '@/components/sanctuary/FioDaConstancia';
+import { PainelSantuario } from '@/components/santuario/PainelSantuario';
 
 /**
  * The whole entrance plays once per time the app is opened. Coming back to the
@@ -84,6 +85,7 @@ function SanctuaryComposition() {
         <hr className="ds-filete alt-filete" aria-hidden="true" />
         <Link className="ds-elo ep-all-paths" to="/mapa"><ArcaneIcon name="mapa" size={16} />Todos os caminhos</Link>
       </div>
+      <PainelSantuario />
     </div>
   </>;
 }

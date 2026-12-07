@@ -1,0 +1,114 @@
+/**
+ * O painel do Santuário: cartões que a pessoa põe onde quer e redimensiona, como os widgets de um celular.
+ * A grade tem 2 colunas; cada cartão tem uma célula (coluna e linha) e ocupa 1 ou 2 colunas por 1 ou 2 linhas. Esse é o limite.
+ * Puro: lê o que foi gravado em `user.painelSantuario` (sem confiar nele) e devolve o próximo estado.
+ * Quando um cartão toma o lugar de outro, o outro desce; depois todos sobem até encostar (sem buraco vertical).
+ */
+export type TamanhoCartao = '1x1' | '2x1' | '1x2' | '2x2';
+export type CartaoId = 'botica' | 'constancia';
+
+export const COLUNAS = 2;
+export const LINHAS_MAX = 12;
+
+export interface TamanhoInfo { valor: TamanhoCartao; rotulo: string; colunas: 1 | 2; linhas: 1 | 2 }
+export const TAMANHOS: ReadonlyArray<TamanhoInfo> = [
+  { valor: '1x1', rotulo: 'Pequeno', colunas: 1, linhas: 1 },
+  { valor: '2x1', rotulo: 'Largo', colunas: 2, linhas: 1 },
+  { valor: '1x2', rotulo: 'Alto', colunas: 1, linhas: 2 },
+  { valor: '2x2', rotulo: 'Grande', colunas: 2, linhas: 2 },
+];
+
+export interface CartaoInfo { id: CartaoId; titulo: string; tamanhos: ReadonlyArray<TamanhoCartao>; padrao: TamanhoCartao }
+export const CARTOES: ReadonlyArray<CartaoInfo> = [
+  { id: 'botica', titulo: 'Botica', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '2x1' },
+  { id: 'constancia', titulo: 'Constância', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1' },
+];
+
+export interface CartaoNoPainel { id: CartaoId; tamanho: TamanhoCartao; /** 0 = esquerda, 1 = direita. */ col: number; /** 0 = topo. */ linha: number }
+export interface PainelSantuario { cartoes: CartaoNoPainel[] }
+
+export const cartaoDe = (id: CartaoId): CartaoInfo => CARTOES.find(cartao => cartao.id === id) ?? CARTOES[0];
+export const tamanhoDe = (valor: TamanhoCartao): TamanhoInfo => TAMANHOS.find(tamanho => tamanho.valor === valor) ?? TAMANHOS[0];
+export const tamanhoPor = (colunas: number, linhas: number): TamanhoCartao => `${colunas}x${linhas}` as TamanhoCartao;
+
+const bate = (a: CartaoNoPainel, b: CartaoNoPainel) => {
+  const ta = tamanhoDe(a.tamanho), tb = tamanhoDe(b.tamanho);
+  return a.col < b.col + tb.colunas && b.col < a.col + ta.colunas && a.linha < b.linha + tb.linhas && b.linha < a.linha + ta.linhas;
+};
+const ajustarColuna = (cartao: CartaoNoPainel): CartaoNoPainel => ({ ...cartao, col: Math.max(0, Math.min(COLUNAS - tamanhoDe(cartao.tamanho).colunas, Math.trunc(cartao.col) || 0)) });
+
+/**
+ * Acomoda os cartões na grade sem sobreposição. `prioridade` é o cartão que a pessoa acabou de mexer: ele fica onde pediu
+ * e os outros desviam. Depois de acomodar, cada um sobe até encostar no de cima ou no topo.
+ */
+export function resolver(cartoes: readonly CartaoNoPainel[], prioridade?: CartaoId): CartaoNoPainel[] {
+  const ordem = cartoes.map(ajustarColuna).map(c => ({ ...c, linha: Math.max(0, Math.min(LINHAS_MAX - 1, Math.trunc(c.linha) || 0)) }))
+    .sort((a, b) => a.linha - b.linha || (a.id === prioridade ? -1 : b.id === prioridade ? 1 : 0) || a.col - b.col);
+  const postos: CartaoNoPainel[] = [];
+  for (const cartao of ordem) {
+    const atual = { ...cartao };
+    while (postos.some(outro => bate(atual, outro))) atual.linha += 1;
+    postos.push(atual);
+  }
+  for (const cartao of postos.slice().sort((a, b) => a.linha - b.linha)) {
+    while (cartao.linha > 0 && !postos.some(outro => outro !== cartao && bate({ ...cartao, linha: cartao.linha - 1 }, outro))) cartao.linha -= 1;
+  }
+  const original = new Map(cartoes.map((c, i) => [c.id, i]));
+  return postos.sort((a, b) => (original.get(a.id) ?? 0) - (original.get(b.id) ?? 0));
+}
+
+/** Painel de quem nunca mexeu: todos os cartões, um embaixo do outro, no tamanho padrão. */
+export const painelPadrao = (): PainelSantuario => ({ cartoes: resolver(CARTOES.map(cartao => ({ id: cartao.id, tamanho: cartao.padrao, col: 0, linha: 0 }))) });
+
+/** Lê o que veio do perfil sem confiar: ignora cartão desconhecido ou repetido, troca tamanho não permitido pelo padrão e reacomoda. */
+export function lerPainel(bruto: unknown): PainelSantuario {
+  const lista = (bruto as { cartoes?: unknown } | null | undefined)?.cartoes;
+  if (!Array.isArray(lista)) return painelPadrao();
+  const vistos = new Set<CartaoId>(), cartoes: CartaoNoPainel[] = [];
+  for (const entrada of lista) {
+    const dado = (entrada ?? {}) as { id?: unknown; tamanho?: unknown; col?: unknown; linha?: unknown };
+    const info = CARTOES.find(cartao => cartao.id === dado.id);
+    if (!info || vistos.has(info.id)) continue;
+    vistos.add(info.id);
+    cartoes.push({
+      id: info.id, tamanho: info.tamanhos.includes(dado.tamanho as TamanhoCartao) ? dado.tamanho as TamanhoCartao : info.padrao,
+      col: typeof dado.col === 'number' ? dado.col : 0, linha: typeof dado.linha === 'number' ? dado.linha : cartoes.length * 2,
+    });
+  }
+  return { cartoes: resolver(cartoes) };
+}
+
+const igual = (a: PainelSantuario, b: PainelSantuario) => a.cartoes.length === b.cartoes.length && a.cartoes.every((c, i) => c.id === b.cartoes[i].id && c.tamanho === b.cartoes[i].tamanho && c.col === b.cartoes[i].col && c.linha === b.cartoes[i].linha);
+
+/** Põe o cartão na célula pedida; quem estava lá desce. Devolve o mesmo objeto se nada mudou. */
+export function moverCartao(painel: PainelSantuario, id: CartaoId, col: number, linha: number): PainelSantuario {
+  if (!painel.cartoes.some(cartao => cartao.id === id)) return painel;
+  const proximo = { cartoes: resolver(painel.cartoes.map(cartao => cartao.id === id ? { ...cartao, col, linha } : cartao), id) };
+  return igual(proximo, painel) ? painel : proximo;
+}
+
+/** Um passo de célula (teclado). */
+export function deslocarCartao(painel: PainelSantuario, id: CartaoId, dcol: number, dlinha: number): PainelSantuario {
+  const cartao = painel.cartoes.find(entrada => entrada.id === id);
+  return cartao ? moverCartao(painel, id, cartao.col + dcol, cartao.linha + dlinha) : painel;
+}
+
+/** Troca o tamanho. Um cartão largo ocupa as duas colunas, então passa para a coluna da esquerda. */
+export function mudarTamanho(painel: PainelSantuario, id: CartaoId, tamanho: TamanhoCartao): PainelSantuario {
+  if (!cartaoDe(id).tamanhos.includes(tamanho) || !painel.cartoes.some(cartao => cartao.id === id)) return painel;
+  const proximo = { cartoes: resolver(painel.cartoes.map(cartao => cartao.id === id ? { ...cartao, tamanho, col: tamanhoDe(tamanho).colunas === 2 ? 0 : cartao.col } : cartao), id) };
+  return igual(proximo, painel) ? painel : proximo;
+}
+
+export const removerCartao = (painel: PainelSantuario, id: CartaoId): PainelSantuario => ({ cartoes: resolver(painel.cartoes.filter(cartao => cartao.id !== id)) });
+
+export function adicionarCartao(painel: PainelSantuario, id: CartaoId): PainelSantuario {
+  if (painel.cartoes.some(cartao => cartao.id === id)) return painel;
+  return { cartoes: resolver([...painel.cartoes, { id, tamanho: cartaoDe(id).padrao, col: 0, linha: LINHAS_MAX - 1 }], id) };
+}
+
+/** Cartões que a pessoa tirou e pode pôr de volta. */
+export const cartoesAusentes = (painel: PainelSantuario): CartaoInfo[] => CARTOES.filter(cartao => !painel.cartoes.some(atual => atual.id === cartao.id));
+
+/** Quantas linhas a grade usa. */
+export const linhasUsadas = (painel: PainelSantuario): number => painel.cartoes.reduce((fim, cartao) => Math.max(fim, cartao.linha + tamanhoDe(cartao.tamanho).linhas), 0);
