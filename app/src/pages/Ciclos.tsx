@@ -1,4 +1,6 @@
 import { completionDay } from '@/lib/cycles/completion-day';
+import { cronometroDoCiclo, minutosDaConclusao, tempoMedioMin } from '@/lib/cycles/tempo-da-conclusao';
+import { filaDeExecucao } from '@/lib/cycles/execution-order';
 import { cycleDateNavigation, isCycleDateSelection } from '@/components/cycles/cycle-date-navigation';
 import { PONTEIRO_FINO } from '@/lib/design/ponteiro';
 import { useMotionPreference } from '@/components/motion/useMotionPreference';
@@ -23,9 +25,12 @@ import { useEntradaCiclos } from '@/components/cycles/useEntradaCiclos';
 import { PlacarElemental } from '@/components/cycles/PlacarElemental';
 import { MaestriaDosCiclos } from '@/components/cycles/MaestriaDosCiclos';
 import { AbasDeslizantes } from '@/components/cycles/AbasDeslizantes';
-import { ACENTO, AURA, TINTA, type ElementoId } from '@/lib/design/palette';
+import { ACENTO, AURA, type ElementoId } from '@/lib/design/palette';
 import { CycleSigil } from '@/components/cycles/CycleSigil';
-import { CabecalhoDoCordao, CorpoDaConta, FitaDaConta } from '@/components/cycles/ContaDoFio';
+import { CabecalhoDoCordao } from '@/components/cycles/ContaDoFio';
+import { CartaoDetalhado, CartaoLinha, ContaDoCiclo, MarcaDoCiclo, estiloDoElemento, type AcoesDoCartao, type PecasDoCartao } from '@/components/cycles/CartaoDoCiclo';
+import { areasAgregadas, estadoDaMarca, modeloDoCartao, type ContextoDoModelo, type SequenciaDoCartao } from '@/components/cycles/cycle-card-model';
+import { readCycleDensity, saveCycleDensity, type CycleDensity } from '@/components/cycles/cycle-density';
 import { agruparPorElemento, semanaDoCiclo } from '@/components/cycles/conta-do-fio';
 import { BotaoLua } from '@/components/cycles/ceu/BotaoLua';
 import { AtalhoDeAgua } from '@/components/hidratacao/AtalhoDeAgua';
@@ -36,13 +41,11 @@ import { CycleCalendarNavigation } from '@/components/cycles/CycleCalendarNaviga
 import { RecurrenceEditor, resumoDaAgenda, type RecurrenceEditorValue } from '@/components/cycles/RecurrenceEditor';
 import { validateRecurrence, dateToInput } from '@/lib/temporal/recurrence';
 import { advanceDailyView } from '@/lib/cycles/daily-view';
-import { CycleDailyCounter } from '@/components/cycles/CycleDailyCounter';
 import { HydrationCycleLink } from '@/components/hidratacao/HydrationCycleLink';
 import { BoticaCycleLink } from '@/components/botica/BoticaCycleLink';
-import { BoticaDoseLinha, doseTomada, linhasDeDose, type LinhaDeDose } from '@/components/botica/BoticaDoseLinha';
-import { subitemKind, summarizeSubitems } from '@/components/cycles/subitem-semantics';
+import { BoticaDoseCartao, doseTomada, linhasDeDose, type LinhaDeDose } from '@/components/botica/BoticaDoseLinha';
+import { subitemKind } from '@/components/cycles/subitem-semantics';
 import { CycleSubitemIdentity } from '@/components/cycles/CycleSubitemIdentity';
-import { CycleExecutionActions } from '@/components/cycles/CycleExecutionActions';
 import { CycleCreationForm } from '@/components/cycles/CycleCreationForm';
 import { CycleCreationWizard } from '@/components/cycles/CycleCreationWizard';
 import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
@@ -92,7 +95,6 @@ import {
   getHemisphereFromLatitude,
   WEEKDAYS,
   WEEKDAYS_SHORT,
-  ELEMENTS,
   AREAS,
 } from '@/constants';
 import { Button } from '@/components/ui/button';
@@ -157,6 +159,8 @@ import { vidroRef } from '@/lib/design/vidro-cartao';
 import { APP_ROUTES } from '@/lib/app-routes';
 
 const rota = APP_ROUTES.find(r => r.id === 'ciclos')!;
+/** A classe de cada densidade no cartão da rotina; a Conta é a de sempre. */
+const CLASSE_DA_DENSIDADE: Record<CycleDensity, string> = { detalhado: 'cyc-detalhado ds-runa', linha: 'cyc-linha', conta: 'cyc-conta' };
 
 export const Ciclos: React.FC = () => {
   const reducedMotion = useMotionPreference();
@@ -187,7 +191,7 @@ export const Ciclos: React.FC = () => {
     deleteCycleSequence,
     addHabitToSequence,
     removeHabitFromSequence,
-    updateHabit, configureHabitDailyTracking, recordHabitQuantity, removeHabitQuantity,
+    updateHabit,
     updateHabitChild,
     addHabitChild,
     deleteHabitChild,
@@ -272,6 +276,10 @@ export const Ciclos: React.FC = () => {
     setCycleFilters((prev) => ({ ...prev, status: next.status }));
   };
   const handleDefaultCycleView = (view: CycleView) => { saveDefaultCycleView(view); setDefaultCycleView(view); };
+  // A densidade dos cartões (Detalhado, Linha compacta, Conta): a última escolha deste aparelho, em qualquer visão.
+  const [cycleDensity, setCycleDensity] = useState<CycleDensity>(readCycleDensity);
+  const handleCycleDensity = (density: CycleDensity) => { saveCycleDensity(density); setCycleDensity(density); };
+  const drinkWaterAmount = useAppStore(state => state.drinkWaterAmount);
   const [selectedSequenceId, setSelectedSequenceId] = useState<string | null>(null);
   const [sequenceNameDraft, setSequenceNameDraft] = useState('');
   const [sequenceDraftDaysOfWeek, setSequenceDraftDaysOfWeek] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]);
@@ -297,6 +305,7 @@ export const Ciclos: React.FC = () => {
   });
   const [executionTaskStartCycleSeconds, setExecutionTaskStartCycleSeconds] = useState<number | null>(null);
   const [executionTimings, setExecutionTimings] = useState<Record<string, ExecutionTiming>>({});
+  const executionFullRunRef = useRef(false);
   const executionEarnedPointsRef = useRef(0);
   const completionActionLockRef = useRef<Record<string, number>>({});
 
@@ -706,6 +715,7 @@ export const Ciclos: React.FC = () => {
         stopTimer();
       }
 
+      executionFullRunRef.current = !actionable.some((child) => isHabitCompleted(child));
       const firstPendingIndex = actionable.findIndex((child) => !isHabitCompleted(child));
       const initialIndex = firstPendingIndex >= 0 ? firstPendingIndex : 0;
 
@@ -761,15 +771,23 @@ export const Ciclos: React.FC = () => {
     closeExecutionMode();
   };
 
-  const finalizeExecutionCycle = useCallback(() => {
+  const finalizeExecutionCycle = useCallback((medidoAntes?: unknown) => {
     if (!activeHabit) return;
 
-    const elapsedSeconds = stopTimer();
+    // Concluir o último item já marca o ciclo e zera o cronômetro: quem chama passa o total lido antes.
+    const elapsedSeconds = Math.max(stopTimer(), typeof medidoAntes === 'number' ? medidoAntes : 0);
     const timeSpentMinutes = Math.max(1, Math.ceil(elapsedSeconds / 60));
 
     const latestHabit = findHabitById(useAppStore.getState().habits, activeHabit);
     const alreadyCompleted = latestHabit ? isHabitCompleted(latestHabit) : false;
-    if (!alreadyCompleted) completeHabit(activeHabit, timeSpentMinutes, selectedDate);
+    // O total só entra na média quando a execução cobriu o ciclo inteiro (começou sem nenhum item feito).
+    const total = executionFullRunRef.current ? elapsedSeconds : 0;
+    if (!alreadyCompleted) completeHabit(activeHabit, timeSpentMinutes, selectedDate, { timedSeconds: total });
+    else if (latestHabit && total > 0) {
+      // O pai já foi marcado pelos itens (só estado): anota o tempo medido, sem mexer em pontos.
+      updateHabit(activeHabit, { completions: latestHabit.completions.map((c) =>
+        completionDay(c).toDateString() === selectedDate.toDateString() ? { ...c, timedSeconds: total } : c) });
+    }
 
     closeExecutionMode();
   }, [activeHabit, stopTimer, isHabitCompleted, completeHabit, selectedDate, closeExecutionMode]);
@@ -810,6 +828,7 @@ export const Ciclos: React.FC = () => {
       const points = completeHabitChild(currentTask.id, timeSpentMinutes, selectedDate, {
         startedAtCycleSeconds,
         endedAtCycleSeconds,
+        timedSeconds: elapsedSeconds,
       });
       nextExecutionEarnedPoints += points;
       executionEarnedPointsRef.current = nextExecutionEarnedPoints;
@@ -838,7 +857,7 @@ export const Ciclos: React.FC = () => {
 
     // Ultima pendencia concluida: encerra o ciclo no mesmo clique.
     if (nextPendingIndex < 0) {
-      finalizeExecutionCycle();
+      finalizeExecutionCycle(timer.elapsedSeconds);
       return;
     }
 
@@ -916,17 +935,22 @@ export const Ciclos: React.FC = () => {
     }, 700);
   };
 
-  const handleQuickCompleteHabit = (habit: Habit) => {
-    withCompletionLock(habit.id, () => {
+  // Marcar com o cronômetro aberto neste ciclo encerra-o e usa o tempo medido; sem ele, vale o previsto.
+  const tempoAoMarcar = (habit: Habit) => {
+    const segundos = cronometroDoCiclo(useAppStore.getState().timer, habit.id, selectedDate) ? stopTimer() : null;
     if (activeHabit === habit.id) {
-      stopTimer();
+      if (segundos === null) stopTimer();
       setShowTimer(false);
       setActiveHabit(null);
     }
+    return { minutos: minutosDaConclusao(segundos, habit.plannedTimeMinutes), medido: segundos ? { timedSeconds: segundos } : undefined };
+  };
 
-    if (habit.childHabits.length > 0) completeHabitChild(habit.id, habit.plannedTimeMinutes, selectedDate);
-    else completeHabit(habit.id, habit.plannedTimeMinutes, selectedDate);
-
+  const handleQuickCompleteHabit = (habit: Habit) => {
+    withCompletionLock(habit.id, () => {
+    const { minutos, medido } = tempoAoMarcar(habit);
+    if (habit.childHabits.length > 0) completeHabitChild(habit.id, minutos, selectedDate, medido);
+    else completeHabit(habit.id, minutos, selectedDate, medido);
     });
   };
 
@@ -938,7 +962,8 @@ export const Ciclos: React.FC = () => {
 
   const handleQuickCompleteChildHabit = (child: Habit) => {
     withCompletionLock(child.id, () => {
-      completeHabitChild(child.id, child.plannedTimeMinutes, selectedDate);
+      const { minutos, medido } = tempoAoMarcar(child);
+      completeHabitChild(child.id, minutos, selectedDate, medido);
     });
   };
 
@@ -955,7 +980,7 @@ export const Ciclos: React.FC = () => {
     const elapsedSeconds = stopTimer();
     const timeSpentMinutes = Math.max(1, Math.ceil(elapsedSeconds / 60));
 
-    completeHabit(activeHabit, timeSpentMinutes, selectedDate);
+    completeHabit(activeHabit, timeSpentMinutes, selectedDate, { timedSeconds: elapsedSeconds });
     setShowTimer(false);
     setActiveHabit(null);
 
@@ -1047,10 +1072,7 @@ export const Ciclos: React.FC = () => {
       return a.title.localeCompare(b.title);
     });
 
-    const actionable = orderedChildren.filter((child) => {
-      const type = getChildExecutionType(child);
-      return type === 'valuable' || type === 'structural';
-    });
+    const actionable = filaDeExecucao(habit.childHabits).map((passo) => passo.item);
     const textItems = orderedChildren.filter((child) => getChildExecutionType(child) === 'text');
 
     return { actionable, textItems };
@@ -1334,6 +1356,9 @@ export const Ciclos: React.FC = () => {
   const executionActionableChildren = executionChildren.actionable;
   const executionTextChildren = executionChildren.textItems;
   const executionCurrentTask = executionActionableChildren[executionCurrentIndex] || null;
+  const executionCurrentPath = activeHabitData && executionCurrentTask
+    ? filaDeExecucao(activeHabitData.childHabits).find((passo) => passo.item.id === executionCurrentTask.id)?.caminho.join(' › ')
+    : '';
   const executionPreviousTask = executionCurrentIndex > 0
     ? executionActionableChildren[executionCurrentIndex - 1]
     : null;
@@ -1566,7 +1591,8 @@ export const Ciclos: React.FC = () => {
 
   const isAddTargetForHabit = (habitId: string) => activeAddHabitTarget === habitId;
 
-  const renderChildHabits = (childHabits: Habit[], depth = 0, parentHabitId?: string) => {
+  // `marcaNova`: nas densidades novas o checkbox do subitem tem três estados; na Conta segue o selo de sempre.
+  const renderChildHabits = (childHabits: Habit[], depth = 0, parentHabitId?: string, marcaNova = false): React.ReactNode => {
     const sortedHabits = [...childHabits].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
 
     // Helper para renderizar badges de área/subárea de um child
@@ -1581,43 +1607,7 @@ export const Ciclos: React.FC = () => {
       
       // Se tem filhos, calcula e mostra badges agregados dos netos
       if (childHasChildren && child.areaId) {
-        const getChildAggregatedAreas = (habits: Habit[]): Record<string, { points: number; subareaId?: string | null }> => {
-          const areaTotals: Record<string, { points: number; subareaIds: Set<string | null> }> = {};
-          const processHabit = (h: Habit) => {
-            if (getChildExecutionType(h) === 'text') return;
-            if (h.childHabits.length > 0) {
-              h.childHabits.forEach(processHabit);
-            } else {
-              const value = h.plannedPoints || 0;
-              if (getChildExecutionType(h) === 'valuable' && h.areaId && value > 0) {
-                if (!areaTotals[h.areaId]) {
-                  areaTotals[h.areaId] = { points: 0, subareaIds: new Set() };
-                }
-                areaTotals[h.areaId].points += value;
-                areaTotals[h.areaId].subareaIds.add(h.subareaId || null);
-              }
-            }
-          };
-          habits.forEach(processHabit);
-          
-          // Converter para formato final: se há apenas uma subarea única, incluir; senão, sem subarea
-          const result: Record<string, { points: number; subareaId?: string | null }> = {};
-          for (const [areaId, data] of Object.entries(areaTotals)) {
-            result[areaId] = {
-              points: data.points,
-              subareaId: data.subareaIds.size === 1 ? Array.from(data.subareaIds)[0] : undefined
-            };
-          }
-          return result;
-        };
-        
-        const childAggregatedAreas = getChildAggregatedAreas(child.childHabits);
-        const childAggregatedAreaList = Object.entries(childAggregatedAreas)
-          .sort((a, b) => {
-            if (a[0] === 'sem-categoria') return 1;
-            if (b[0] === 'sem-categoria') return -1;
-            return b[1].points - a[1].points;
-          });
+        const childAggregatedAreaList = areasAgregadas(child.childHabits);
 
         return childAggregatedAreaList.map(([areaId, data]) => {
           const aggArea = allAreasForEdit.find((a) => a.id === areaId) || AREAS.find((a) => a.id === areaId);
@@ -1720,7 +1710,10 @@ export const Ciclos: React.FC = () => {
                   dragOverChildHabitId === child.id ? 'border border-mystic-gold/60 bg-mystic-gold/10' : ''
                 }`}
               >
-                {childIsCheckable ? (
+                {childIsCheckable && marcaNova ? (
+                  <MarcaDoCiclo tamanho="filho" estado={estadoDaMarca(child, isHabitCompleted)} titulo={child.title}
+                    onMarcar={() => handleQuickCompleteChildHabit(child)} onDesmarcar={() => handleQuickUncompleteChildHabit(child)} />
+                ) : childIsCheckable ? (
                   <button type="button" role="checkbox" aria-checked={childCompleted}
                     onClick={(event) => {
                       event.stopPropagation();
@@ -1746,6 +1739,9 @@ export const Ciclos: React.FC = () => {
                       </div>
                     )}
 
+                    {childType !== 'text' && tempoMedioMin(child.completions) !== null && (
+                      <span className="text-white/50">média {formatDuration(tempoMedioMin(child.completions)!)}</span>
+                    )}
                     {childType === 'valuable' && child.plannedTimeMinutes > 0 && (
                       <Badge variant="outline" className="bg-white/5 text-white/60 text-xs">
                         <Clock className="w-3 h-3 mr-1" />
@@ -1798,7 +1794,7 @@ export const Ciclos: React.FC = () => {
 
               {hasChildren && childExpanded && (
                 <div className="mt-2">
-                  {renderChildHabits(child.childHabits, depth + 1, child.id)}
+                  {renderChildHabits(child.childHabits, depth + 1, child.id, marcaNova)}
                 </div>
               )}
             </div>
@@ -1835,6 +1831,15 @@ export const Ciclos: React.FC = () => {
     if (!habit) return 'terra';
     const area = allAreasForEdit.find((entry) => entry.id === habit.areaId) || getAreaById(habit.areaId);
     return area?.elementId ?? habit.elementId;
+  };
+  // O que cada cartão mostra vem de um modelo só (cycle-card-model.ts), lido pelas três densidades.
+  const areaDoModelo = (id: string | null | undefined) => (id ? allAreasForEdit.find((entry) => entry.id === id) || getAreaById(id) : undefined);
+  const contextoDoModelo: ContextoDoModelo = { data: selectedDate, concluido: isHabitCompleted, areaDe: areaDoModelo, tempoGastoDe: (habit) => getCompletionForDate(habit)?.timeSpentMinutes };
+  // O "+passo" da Linha compacta da Hidratação: um copo, pelo módulo.
+  const somarAoDia = (habit: Habit) => {
+    try {
+      drinkWaterAmount(habit.dailyTracking?.step ?? 250, selectedDate);
+    } catch (error) { toast.error(error instanceof Error ? error.message : 'Não foi possível registrar.'); }
   };
   // "Selados": completed cards are shown after the pending ones; the stored order is untouched. A card that was
   // just sealed stays in place until its seal animation ends.
@@ -1925,14 +1930,78 @@ export const Ciclos: React.FC = () => {
           total={displayedMixedCards.length} completed={displayedMixedCards.filter(isMixedCardCompleted).length}
           shown={visibleCycleCards.length}
           view={cycleView} defaultView={defaultCycleView} onView={handleCycleView} onDefaultView={handleDefaultCycleView}
+          density={cycleDensity} onDensity={handleCycleDensity}
           selos={orderedVisibleCards.map((card) => ({ element: cardElementId(card), done: isMixedCardCompleted(card) }))}
         />}
         <AnimatePresence mode="popLayout">
           {visibleCycleCards.length > 0 ? (
-            <div className="cyc-fio">
+            <div className="cyc-fio" data-densidade={cycleDensity}>
               {(() => {
               const renderCard = (card: (typeof visibleCycleCards)[number], sealedGroup: boolean) => {
                 const cartao = cartaoDeCiclo(visibleCycleCards.indexOf(card));
+                // Um cartão em qualquer densidade: o modelo é calculado uma vez, as peças (menu, contador, subitens) são as de
+                // sempre, e a densidade só escolhe quem desenha. Concluir, desfazer, iniciar e somar são os handlers de hoje.
+                const desenharCartao = (o: {
+                  tipo: 'habit' | 'sequence'; id: string; habit: Habit; podeArrastar: (concluido: boolean) => boolean;
+                  sequencia?: SequenciaDoCartao; horarioDe?: Habit['recurrenceConfig']; menu: React.ReactNode; onPular?: () => void;
+                }) => {
+                  const { habit } = o;
+                  const modelo = modeloDoCartao({ habit, sequencia: o.sequencia, horarioDe: o.horarioDe }, contextoDoModelo);
+                  const completed = modelo.concluido;
+                  const aberta = contaAberta === habit.id;
+                  const idCorpo = `conta-${habit.id}`;
+                  const concluirPeloSelo = () => { handleQuickCompleteHabit(habit); marcarSelando(habit.id); };
+                  const filhos = habit.childHabits || [];
+                  const acoes: AcoesDoCartao = {
+                    onMarcar: concluirPeloSelo,
+                    onDesmarcar: () => handleQuickUncompleteHabit(habit),
+                    onIniciar: () => handleStartHabit(habit.id),
+                    onSomar: modelo.origem === 'hidratacao' ? () => somarAoDia(habit) : undefined,
+                    onPular: o.onPular,
+                    onAlternarSubitens: () => toggleHabitChildExpansion(habit.id),
+                  };
+                  const pecas: PecasDoCartao = {
+                    menu: completed ? null : o.menu,
+                    contador: habit.sourceModule === 'modulo_hidratacao' ? <HydrationCycleLink habit={habit} date={selectedDate} />
+                      : habit.sourceModule === 'modulo_botica' ? <BoticaCycleLink habit={habit} date={selectedDate} /> : null,
+                    compositor: isAddTargetForHabit(habit.id) ? <CycleSubitemComposer name={newChildHabitName} points={newChildHabitPoints} minutes={newChildHabitMinutes}
+                      onName={setNewChildHabitName} onPoints={setNewChildHabitPoints} onMinutes={setNewChildHabitMinutes}
+                      onAdd={() => handleAddChildHabit(habit.id)} onCancel={() => setActiveAddHabitTarget(null)} /> : null,
+                    subitens: filhos.length > 0 ? renderChildHabits(filhos, 0, habit.id, cycleDensity !== 'conta') : null,
+                  };
+                  const arrastado = draggedMixedCard?.type === o.tipo && draggedMixedCard.id === o.id;
+                  const alternar = () => setContaAberta(aberta ? null : habit.id);
+                  return (
+                    <motion.div
+                      key={`${chaveDoDia(selectedDate)}:${o.tipo === 'sequence' ? `sequence-${o.id}` : o.id}`}
+                      data-completed={completed} data-element={modelo.elemento} data-densidade={cycleDensity}
+                      data-aberta={aberta && cycleDensity !== 'detalhado' ? '' : undefined}
+                      data-em-andamento={activeHabit === habit.id ? 'true' : undefined}
+                      data-selando={selando.has(habit.id) ? 'true' : undefined}
+                      data-drag-over={dragOverMixedCard?.type === o.tipo && dragOverMixedCard.id === o.id ? 'true' : undefined}
+                      style={estiloDoElemento(modelo.elemento)}
+                      layout="position"
+                      initial={cartao.initial}
+                      animate={cartao.animate}
+                      exit={{ opacity: 0, scale: 0.95 }}
+                      data-luz
+                      draggable={canReorderVisibleCards && o.podeArrastar(completed) && !sealedGroup && PONTEIRO_FINO}
+                      onDragStart={(event) => handleMixedCardDragStart(event as unknown as React.DragEvent<HTMLDivElement>, o.tipo, o.id)}
+                      onDragOver={sealedGroup ? undefined : (event) => handleMixedCardDragOver(event as unknown as React.DragEvent<HTMLDivElement>, o.tipo, o.id)}
+                      onDrop={() => canReorderVisibleCards && !sealedGroup && handleMixedCardDrop(o.tipo, o.id)}
+                      onDragEnd={handleMixedCardDragEnd}
+                      className={`cycle-routine-card ${CLASSE_DA_DENSIDADE[cycleDensity]} ds-pane material-pedra relative${arrastado ? ' opacity-50 scale-[0.99]' : ''}`}
+                    >
+                      <span className="cycle-luz" aria-hidden="true" />
+                      {cycleDensity === 'conta'
+                        ? <ContaDoCiclo modelo={modelo} pecas={pecas} acoes={acoes} aberta={aberta} idCorpo={idCorpo} onAlternar={alternar} semana={semanaDoCiclo(habit.completions, selectedDate)} />
+                        : cycleDensity === 'linha'
+                          ? <CartaoLinha modelo={modelo} pecas={pecas} acoes={acoes} aberta={aberta} idCorpo={idCorpo} onAlternar={alternar} />
+                          : <CartaoDetalhado modelo={modelo} pecas={pecas} acoes={acoes} />}
+                    </motion.div>
+                  );
+                };
+
                 if (card.type === 'sequence') {
                   const item = card.summary;
                   if (!item) return null;
@@ -1965,430 +2034,165 @@ export const Ciclos: React.FC = () => {
                     );
                   }
 
-                  const isFitnessSequence = sequenceHabit.sourceModule === 'modulo_treino';
-                  const completed = isHabitCompleted(sequenceHabit);
-                  const completion = getCompletionForDate(sequenceHabit);
-                  const childHabits = sequenceHabit.childHabits || [];
-                  const subitemSummary = summarizeSubitems(childHabits, isHabitCompleted);
-                  const seqArea = allAreasForEdit.find((entry) => entry.id === sequenceHabit.areaId) || getAreaById(sequenceHabit.areaId);
-                  const seqAreaDisplayName = seqArea?.name || 'Sem Categoria';
-                  const seqSubarea = sequenceHabit.subareaId ? getAreaById(sequenceHabit.subareaId) : undefined;
-                  const seqElement = seqArea ? ELEMENTS[seqArea.elementId] : ELEMENTS[sequenceHabit.elementId];
-                  const showSequenceElementBadge = sequenceHabit.areaId !== 'sem-categoria';
+                  const membros = sequenceMemberships.filter((membership) => membership.sequenceId === item.sequence.id).sort((a, b) => a.position - b.position)
+                    .map((membership) => ({ id: membership.id, titulo: findHabitById(habits, membership.habitId)?.title || 'Item indisponível', atual: membership.habitId === sequenceHabit.id }));
 
-                  return (
-                    <motion.div
-                      key={`${chaveDoDia(selectedDate)}:sequence-${item.sequence.id}`}
-                      data-completed={completed} data-element={seqElement.id}
-                      data-em-andamento={activeHabit === sequenceHabit.id ? 'true' : undefined}
-                      data-selando={selando.has(sequenceHabit.id) ? 'true' : undefined}
-                      data-drag-over={dragOverMixedCard?.type === 'sequence' && dragOverMixedCard.id === item.sequence.id ? 'true' : undefined}
-                      style={{ '--cyc-acento': ACENTO[seqElement.id], '--cyc-tinta': TINTA[seqElement.id], '--cyc-aura': AURA[seqElement.id], '--cycle-accent': 'var(--cyc-acento)' } as React.CSSProperties}
-                      layout
-                      initial={cartao.initial}
-                      animate={cartao.animate}
-                      exit={{ opacity: 0, scale: 0.95 }}
-                      data-luz
-                      draggable={canReorderVisibleCards && !isFitnessSequence && !sealedGroup && PONTEIRO_FINO}
-                      onDragStart={(event) => handleMixedCardDragStart(event as unknown as React.DragEvent<HTMLDivElement>, 'sequence', item.sequence.id)}
-                      onDragOver={sealedGroup ? undefined : (event) => handleMixedCardDragOver(event as unknown as React.DragEvent<HTMLDivElement>, 'sequence', item.sequence.id)}
-                      onDrop={() => canReorderVisibleCards && !sealedGroup && handleMixedCardDrop('sequence', item.sequence.id)}
-                      onDragEnd={handleMixedCardDragEnd}
-                      className={`cycle-routine-card ds-runa ds-pane material-pedra relative p-4 transition-all cursor-grab active:cursor-grabbing ${
-                        draggedMixedCard?.type === 'sequence' && draggedMixedCard.id === item.sequence.id
-                          ? 'opacity-50 scale-[0.99]'
-                          : ''
-                      }`}
-                    >
-                      <span className="cycle-luz" aria-hidden="true" />
-                      <div className="cycle-sequence-card-header mb-3">
-                        <div className="cycle-sequence-card-title">
-                          <p className="break-words font-medium">{item.sequence.name}</p>
-                          <span>Passo {item.currentPositionLabel}</span>
-                        </div>
-                        <div className="cycle-sequence-card-actions">
-                          <button type="button" title="Pular a vez" aria-label={`Pular a vez de ${item.sequence.name}`} disabled={!canSkipSequence(item.sequence)} onClick={() => handleSkipSequence(item.sequence.id)} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/10 text-violet-300 hover:bg-white/5 disabled:opacity-30"><SkipForward size={15} /></button>
-                          {isFitnessSequence && <DropdownMenu><DropdownMenuTrigger asChild><button aria-label={`Ações de ${item.sequence.name}`} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg hover:bg-white/10"><MoreVertical size={17} /></button></DropdownMenuTrigger><DropdownMenuContent align="end" className="cycle-menu bg-mystic-purple border-white/10"><DropdownMenuItem onClick={() => navigate('/fitness')}><Edit2 size={16} className="mr-2" />Editar sequência em Treinos</DropdownMenuItem><DropdownMenuItem className="text-red-400" onClick={() => navigate('/fitness')}><Trash2 size={16} className="mr-2" />Excluir sequência em Treinos</DropdownMenuItem></DropdownMenuContent></DropdownMenu>}
-                        </div>
-                      </div>
-                      {isFitnessSequence ? <FitnessHabitWidget habit={sequenceHabit} date={selectedDate} embedded showAdministrativeActions={false} /> : (
-                      <div className="cycle-main-row">
-                        <div className="cycle-main-content flex-1 min-w-0">
-                          <div className="cycle-card-heading flex items-start justify-between gap-2">
-                            <div>
-                              <div className="cycle-task-title">
-                                <button type="button" role="checkbox" aria-checked={completed}
-                                  aria-label={`${completed ? 'Desmarcar' : 'Concluir'} ${sequenceHabit.title}`}
-                                  className="ds-selo cycle-task-checkbox" onClick={event => { event.stopPropagation(); if (completed) handleQuickUncompleteHabit(sequenceHabit); else { handleQuickCompleteHabit(sequenceHabit); marcarSelando(sequenceHabit.id); } }}>
-                                  <CycleSigil element={seqElement.id} size="card" filled={completed} />
-                                  {completed && <Check size={16} aria-hidden="true" />}
-                                </button>
-                                <p className="cycle-task-name font-medium">
-                                {sequenceHabit.title}
-                                </p>
-                                {childHabits.length > 0 && <button type="button" className="cycle-children-disclosure" aria-expanded={!!sequenceHabit.isExpanded}
-                                  aria-label={`${sequenceHabit.isExpanded ? 'Recolher' : 'Mostrar'} subitens de ${sequenceHabit.title}`}
-                                  onClick={(event) => { event.stopPropagation(); toggleHabitChildExpansion(sequenceHabit.id); }}>
-                                  <ChevronDown size={18} className={`transition-transform ${sequenceHabit.isExpanded ? '' : '-rotate-90'}`} aria-hidden="true" />
-                                </button>}
-                              </div>
-                              {sequenceHabit.description && (
-                                <p className="text-xs text-white/40 mt-0.5 line-clamp-1">{sequenceHabit.description}</p>
-                              )}
-                            </div>
-
-                            <div className="flex items-center gap-1">
-                              {!completed && (
-                                <DropdownMenu>
-                                  <DropdownMenuTrigger asChild>
-                                    <button aria-label={`Ações de ${sequenceHabit.title}`} className="p-1 rounded-lg hover:bg-white/10">
-                                      <MoreVertical className="w-4 h-4 text-white/40" />
-                                    </button>
-                                  </DropdownMenuTrigger>
-                                  <DropdownMenuContent align="end" className="cycle-menu bg-mystic-purple border-white/10">
-                                  {!completed && <DropdownMenuItem onClick={() => setActiveAddHabitTarget(sequenceHabit.id)}><PlusCircle className="w-4 h-4 mr-2" />Adicionar subitem</DropdownMenuItem>}
-                                    <DropdownMenuItem onClick={() => openCycleSequenceEditor(item.sequence.id)}>
-                                      <Edit2 className="w-4 h-4 mr-2" />Editar sequência
-                                    </DropdownMenuItem>
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem
-                                      disabled={!canReorderVisibleCards} onClick={() => handleMoveMixedCard('sequence', item.sequence.id, 'up')}
-                                    >
-                                      <ArrowUp className="w-4 h-4 mr-2" />
-                                      Mover para cima
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                      disabled={!canReorderVisibleCards} onClick={() => handleMoveMixedCard('sequence', item.sequence.id, 'down')}
-                                    >
-                                      <ArrowDown className="w-4 h-4 mr-2" />
-                                      Mover para baixo
-                                    </DropdownMenuItem>
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem
-                                      onClick={() => removeHabitFromSequence(item.sequence.id, sequenceHabit.id)}
-                                    >
-                                      <X className="w-4 h-4 mr-2" />
-                                      Remover da sequência
-                                    </DropdownMenuItem>
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem onClick={() => duplicateHabit(sequenceHabit.id)}>
-                                      <ListTodo className="w-4 h-4 mr-2" />
-                                      Duplicar
-                                    </DropdownMenuItem>
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem onClick={() => handleOpenEditHabit(sequenceHabit.id)}>
-                                      <Edit2 className="w-4 h-4 mr-2" />
-                                      Editar
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => deleteHabit(sequenceHabit.id)} className="text-red-400">
-                                      <Trash2 className="w-4 h-4 mr-2" />
-                                      Excluir
-                                    </DropdownMenuItem>
-                                  </DropdownMenuContent>
-                                </DropdownMenu>
-                              )}
-                            </div>
+                  // Treino continua como está: o widget do módulo dentro do cartão da sequência, em qualquer densidade.
+                  if (sequenceHabit.sourceModule === 'modulo_treino') {
+                    const seqElement = cardElementId(card);
+                    return (
+                      <motion.div
+                        key={`${chaveDoDia(selectedDate)}:sequence-${item.sequence.id}`}
+                        data-completed={isHabitCompleted(sequenceHabit)} data-element={seqElement}
+                        data-em-andamento={activeHabit === sequenceHabit.id ? 'true' : undefined}
+                        data-selando={selando.has(sequenceHabit.id) ? 'true' : undefined}
+                        style={estiloDoElemento(seqElement)}
+                        layout initial={cartao.initial} animate={cartao.animate} exit={{ opacity: 0, scale: 0.95 }} data-luz
+                        className="cycle-routine-card ds-runa ds-pane material-pedra relative p-4 transition-all"
+                      >
+                        <span className="cycle-luz" aria-hidden="true" />
+                        <div className="cycle-sequence-card-header mb-3">
+                          <div className="cycle-sequence-card-title">
+                            <p className="break-words font-medium">{item.sequence.name}</p>
+                            <span>Passo {item.currentPositionLabel}</span>
                           </div>
-
-                          <div className="cycle-card-metadata cycle-meta-line">
-                            {showSequenceElementBadge && (
-                              <span className="cycle-element-badge" title={seqElement.name}>
-                                <CycleSigil element={seqElement.id} size="trail" /><span>{seqElement.name}</span>
-                              </span>
-                            )}
-                            <span className="cycle-meta-sequence" title={`Sequência: ${item.sequence.name} (${item.currentPositionLabel})`}>
-                              <ArcaneIcon name="ciclo" size={14} />Sequência: {item.sequence.name} ({item.currentPositionLabel})
-                            </span>
-                            {seqAreaDisplayName && (
-                              <span className="cycle-meta-points" title={`+${Math.round(sequenceHabit.plannedPoints || 0)} ${seqAreaDisplayName}${seqSubarea ? ` | ${seqSubarea.name}` : ''}`}>
-                                {seqArea ? `+${Math.round(sequenceHabit.plannedPoints || 0)} ${seqAreaDisplayName}` : `+${Math.round(sequenceHabit.plannedPoints || 0)}`}
-                                {seqSubarea ? ` | ${seqSubarea.name}` : ''}
-                              </span>
-                            )}
-                            {sequenceHabit.plannedTimeMinutes > 0 && (
-                              <span className="cycle-meta-time">
-                                <Clock size={12} aria-hidden="true" />
-                                {formatDuration(sequenceHabit.plannedTimeMinutes)}
-                              </span>
-                            )}
-                            {subitemSummary.actionableCount > 0 && (
-                              <span className="cycle-meta-steps">{subitemSummary.completedCount} de {subitemSummary.actionableCount} etapas</span>
-                            )}
+                          <div className="cycle-sequence-card-actions">
+                            <button type="button" title="Pular a vez" aria-label={`Pular a vez de ${item.sequence.name}`} disabled={!canSkipSequence(item.sequence)} onClick={() => handleSkipSequence(item.sequence.id)} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/10 text-violet-300 hover:bg-white/5 disabled:opacity-30"><SkipForward size={15} /></button>
+                            <DropdownMenu><DropdownMenuTrigger asChild><button aria-label={`Ações de ${item.sequence.name}`} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg hover:bg-white/10"><MoreVertical size={17} /></button></DropdownMenuTrigger><DropdownMenuContent align="end" className="cycle-menu bg-mystic-purple border-white/10"><DropdownMenuItem onClick={() => navigate('/fitness')}><Edit2 size={16} className="mr-2" />Editar sequência em Treinos</DropdownMenuItem><DropdownMenuItem className="text-red-400" onClick={() => navigate('/fitness')}><Trash2 size={16} className="mr-2" />Excluir sequência em Treinos</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
                           </div>
-
-                          <CycleDailyCounter key={`${sequenceHabit.id}:${selectedDate.toDateString()}`} habit={sequenceHabit} date={selectedDate}
-                            onConfigure={config => configureHabitDailyTracking(sequenceHabit.id, config)} onRecord={() => { recordHabitQuantity(sequenceHabit.id, selectedDate); }} onRemove={id => removeHabitQuantity(sequenceHabit.id, id)} />
-                          <CycleExecutionActions name={sequenceHabit.title} completed={completed} startLabel={subitemSummary.actionableCount ? "Executar etapas" : "Iniciar"}
-                            onStart={() => handleStartHabit(sequenceHabit.id)} />
-
-                          <div className="mt-2">
-                            {isAddTargetForHabit(sequenceHabit.id) && (
-                              <CycleSubitemComposer name={newChildHabitName} points={newChildHabitPoints} minutes={newChildHabitMinutes}
-                                onName={setNewChildHabitName} onPoints={setNewChildHabitPoints} onMinutes={setNewChildHabitMinutes}
-                                onAdd={() => handleAddChildHabit(sequenceHabit.id)} onCancel={() => setActiveAddHabitTarget(null)} />
-                            )}
-                          </div>
-
-                          {childHabits.length > 0 && sequenceHabit.isExpanded && (
-                            <div className="cycle-card-children mt-3 space-y-2">
-                              {renderChildHabits(childHabits, 0, sequenceHabit.id)}
-                            </div>
-                          )}
-
-                          {completed && completion?.timeSpentMinutes && completion.timeSpentMinutes > 0 && (
-                            <div className="mt-2 text-xs text-mystic-gold">
-                              Completado em {completion.timeSpentMinutes}min
-                            </div>
-                          )}
                         </div>
-                      </div>
-                      )}
-                      <ol aria-label={`Ordem dos itens da sequência ${item.sequence.name}`} className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-white/10 pt-2">{sequenceMemberships.filter((membership) => membership.sequenceId === item.sequence.id).sort((a, b) => a.position - b.position).map((membership, index) => { const member = findHabitById(habits, membership.habitId); return <li key={membership.id} aria-current={membership.habitId === sequenceHabit.id ? 'step' : undefined} className={`flex min-w-0 items-center gap-2 text-xs ${membership.habitId === sequenceHabit.id ? 'font-medium text-emerald-300' : 'text-white/50'}`}>{index > 0 && <span aria-hidden="true" className="text-white/30">→</span>}<span className="break-words">{member?.title || member?.title || 'Item indisponível'}</span></li>; })}</ol>
-                    </motion.div>
-                  );
+                        <FitnessHabitWidget habit={sequenceHabit} date={selectedDate} embedded showAdministrativeActions={false} />
+                        <ol aria-label={`Ordem dos itens da sequência ${item.sequence.name}`} className="cyc-seq-ordem">{membros.map((membro, index) => <li key={membro.id} aria-current={membro.atual ? 'step' : undefined} data-atual={membro.atual || undefined}>{index > 0 && <span aria-hidden="true">→</span>}<span>{membro.titulo}</span></li>)}</ol>
+                      </motion.div>
+                    );
+                  }
+
+                  return desenharCartao({
+                    tipo: 'sequence', id: item.sequence.id, habit: sequenceHabit, podeArrastar: () => true,
+                    sequencia: { id: item.sequence.id, nome: item.sequence.name, passo: item.currentPositionLabel, podePular: canSkipSequence(item.sequence), membros },
+                    horarioDe: item.sequence.recurrenceConfig,
+                    onPular: () => handleSkipSequence(item.sequence.id),
+                    menu: (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button aria-label={`Ações de ${sequenceHabit.title}`} className="p-1 rounded-lg hover:bg-white/10">
+                            <MoreVertical className="w-4 h-4 text-white/40" />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="cycle-menu bg-mystic-purple border-white/10">
+                          {cycleDensity === 'linha' && <DropdownMenuItem disabled={!canSkipSequence(item.sequence)} onClick={() => handleSkipSequence(item.sequence.id)}><SkipForward className="w-4 h-4 mr-2" />Pular a vez</DropdownMenuItem>}
+                          <DropdownMenuItem onClick={() => setActiveAddHabitTarget(sequenceHabit.id)}><PlusCircle className="w-4 h-4 mr-2" />Adicionar subitem</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => openCycleSequenceEditor(item.sequence.id)}>
+                            <Edit2 className="w-4 h-4 mr-2" />Editar sequência
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem disabled={!canReorderVisibleCards} onClick={() => handleMoveMixedCard('sequence', item.sequence.id, 'up')}>
+                            <ArrowUp className="w-4 h-4 mr-2" />
+                            Mover para cima
+                          </DropdownMenuItem>
+                          <DropdownMenuItem disabled={!canReorderVisibleCards} onClick={() => handleMoveMixedCard('sequence', item.sequence.id, 'down')}>
+                            <ArrowDown className="w-4 h-4 mr-2" />
+                            Mover para baixo
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem onClick={() => removeHabitFromSequence(item.sequence.id, sequenceHabit.id)}>
+                            <X className="w-4 h-4 mr-2" />
+                            Remover da sequência
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem onClick={() => duplicateHabit(sequenceHabit.id)}>
+                            <ListTodo className="w-4 h-4 mr-2" />
+                            Duplicar
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem onClick={() => handleOpenEditHabit(sequenceHabit.id)}>
+                            <Edit2 className="w-4 h-4 mr-2" />
+                            Editar
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => deleteHabit(sequenceHabit.id)} className="text-red-400">
+                            <Trash2 className="w-4 h-4 mr-2" />
+                            Excluir
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    ),
+                  });
                 }
 
                 const habit = card.habit;
                 if (!habit) return null;
-                const completed = isHabitCompleted(habit);
-                const childHabits = habit.childHabits || [];
-                const subitemSummary = summarizeSubitems(childHabits, isHabitCompleted);
-                const area = allAreasForEdit.find((item) => item.id === habit.areaId) || getAreaById(habit.areaId);
-                const areaDisplayName = area?.name || 'Sem Categoria';
-                const subarea = habit.subareaId ? getAreaById(habit.subareaId) : undefined;
-                const element = area ? ELEMENTS[area.elementId] : ELEMENTS[habit.elementId];
-                
-                // Calcular áreas agregadas dos filhos (com subareas)
-                const getAggregatedAreas = (habits: Habit[]): Record<string, { points: number; subareaId?: string | null }> => {
-                  const areaTotals: Record<string, { points: number; subareaIds: Set<string | null> }> = {};
-                  const processHabit = (h: Habit) => {
-                    if (getChildExecutionType(h) === 'text') return;
-                    if (h.childHabits.length > 0) {
-                      h.childHabits.forEach(processHabit);
-                    } else {
-                      const value = h.plannedPoints || 0;
-                      if (getChildExecutionType(h) === 'valuable' && h.areaId && value > 0) {
-                        if (!areaTotals[h.areaId]) {
-                          areaTotals[h.areaId] = { points: 0, subareaIds: new Set() };
-                        }
-                        areaTotals[h.areaId].points += value;
-                        areaTotals[h.areaId].subareaIds.add(h.subareaId || null);
-                      }
-                    }
-                  };
-                  habits.forEach(processHabit);
-                  
-                  // Converter para formato final: se há apenas uma subarea única, incluir; senão, sem subarea
-                  const result: Record<string, { points: number; subareaId?: string | null }> = {};
-                  for (const [areaId, data] of Object.entries(areaTotals)) {
-                    result[areaId] = {
-                      points: data.points,
-                      subareaId: data.subareaIds.size === 1 ? Array.from(data.subareaIds)[0] : undefined
-                    };
-                  }
-                  return result;
-                };
-                
-                const hasChildren = childHabits.length > 0;
-                const aggregatedAreas = hasChildren ? getAggregatedAreas(childHabits) : {};
-                const aggregatedAreaList = Object.entries(aggregatedAreas)
-                  .sort((a, b) => {
-                    if (a[0] === 'sem-categoria') return 1;
-                    if (b[0] === 'sem-categoria') return -1;
-                    return b[1].points - a[1].points;
-                  });
-                const aggregatedElementIds = Array.from(new Set(
-                  aggregatedAreaList.flatMap(([areaId]) => {
-                    const aggregatedArea = allAreasForEdit.find((item) => item.id === areaId)
-                      || AREAS.find((item) => item.id === areaId);
-                    return aggregatedArea ? [aggregatedArea.elementId] : [];
-                  })
-                ));
-                const elementBadgeIds = hasChildren
-                  ? aggregatedElementIds
-                  : habit.areaId !== 'sem-categoria' ? [element.id] : [];
-                
                 if (habit.sourceModule === 'modulo_treino') return <FitnessHabitWidget key={habit.id} habit={habit} date={selectedDate} />;
-                const primaryAreaBadgeLabel = !hasChildren && habit.areaId
-                  ? `+${Math.round(habit.plannedPoints)} ${areaDisplayName}${subarea ? ` | ${subarea.name}` : ''}`
-                  : null;
 
-                const aberta = contaAberta === habit.id;
-                const idCorpo = `conta-${habit.id}`;
-                const concluirPeloSelo = () => { handleQuickCompleteHabit(habit); marcarSelando(habit.id); };
-
-                return (
-                  <motion.div
-                    key={`${chaveDoDia(selectedDate)}:${habit.id}`}
-                    data-completed={completed} data-element={element.id}
-                    data-aberta={aberta ? '' : undefined}
-                    data-em-andamento={activeHabit === habit.id ? 'true' : undefined}
-                    data-selando={selando.has(habit.id) ? 'true' : undefined}
-                    data-drag-over={dragOverMixedCard?.type === 'habit' && dragOverMixedCard.id === habit.id ? 'true' : undefined}
-                    style={{ '--cyc-acento': ACENTO[element.id], '--cyc-tinta': TINTA[element.id], '--cyc-aura': AURA[element.id], '--cycle-accent': 'var(--cyc-acento)' } as React.CSSProperties}
-                    layout="position"
-                    initial={cartao.initial}
-                    animate={cartao.animate}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    data-luz
-                    draggable={canReorderVisibleCards && !completed && !sealedGroup && !habit.controlledBySequenceId && PONTEIRO_FINO}
-                    onDragStart={(event) => handleMixedCardDragStart(event as unknown as React.DragEvent<HTMLDivElement>, 'habit', habit.id)}
-                    onDragOver={sealedGroup ? undefined : (event) => handleMixedCardDragOver(event as unknown as React.DragEvent<HTMLDivElement>, 'habit', habit.id)}
-                    onDrop={() => canReorderVisibleCards && !sealedGroup && handleMixedCardDrop('habit', habit.id)}
-                    onDragEnd={handleMixedCardDragEnd}
-                    className="cycle-routine-card cyc-conta ds-pane material-pedra relative"
-                  >
-                    <span className="cycle-luz" aria-hidden="true" />
-                    <FitaDaConta element={element.id} titulo={habit.title} concluido={completed} aberta={aberta} idDoCorpo={idCorpo}
-                      semana={semanaDoCiclo(habit.completions, selectedDate)} ofensiva={habit.streak || 0}
-                      onAlternar={() => setContaAberta(aberta ? null : habit.id)}
-                      onConcluir={concluirPeloSelo} onDesfazer={() => handleQuickUncompleteHabit(habit)} />
-                    {aberta && <CorpoDaConta id={idCorpo}>
-                    <div className="cycle-main-row">
-                      <div className="cycle-main-content flex-1 min-w-0">
-                        <div className="cyc-aberta-topo">
-                          {!completed && <button type="button" className="cyc-concluir-agora" onClick={concluirPeloSelo}>Concluir agora</button>}
-                          {childHabits.length > 0 && <button type="button" className="cycle-children-disclosure" aria-expanded={!!habit.isExpanded}
-                                aria-label={`${habit.isExpanded ? 'Recolher' : 'Mostrar'} subitens de ${habit.title}`}
-                                onClick={(event) => { event.stopPropagation(); toggleHabitChildExpansion(habit.id); }}>
-                                <ChevronDown size={18} className={`transition-transform ${habit.isExpanded ? '' : '-rotate-90'}`} aria-hidden="true" />
-                              </button>}
-                          <div className="cyc-acoes flex items-center gap-1">
-                              {!completed && (
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <button aria-label={`Ações de ${habit.title}`} className="p-1 rounded-lg hover:bg-white/10">
-                                    <MoreVertical className="w-4 h-4 text-white/40" />
-                                  </button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" className="cycle-menu bg-mystic-purple border-white/10">
-                                  {!completed && <DropdownMenuItem onClick={() => setActiveAddHabitTarget(habit.id)}><PlusCircle className="w-4 h-4 mr-2" />Adicionar subitem</DropdownMenuItem>}
-                                  {!habit.controlledBySequenceId && (
-                                    <>
-                                      <DropdownMenuItem disabled={!canReorderVisibleCards} onClick={() => moveHabitUp(habit.id)}>
-                                        <ArrowUp className="w-4 h-4 mr-2" />
-                                        Mover para cima
-                                      </DropdownMenuItem>
-                                      <DropdownMenuItem disabled={!canReorderVisibleCards} onClick={() => moveHabitDown(habit.id)}>
-                                        <ArrowDown className="w-4 h-4 mr-2" />
-                                        Mover para baixo
-                                      </DropdownMenuItem>
-                                      <DropdownMenuSeparator />
-                                    </>
-                                  )}
-
-                                  {habit.controlledBySequenceId ? (
-                                    <>
-                                      <DropdownMenuItem
-                                        onClick={() => removeHabitFromSequence(habit.controlledBySequenceId!, habit.id)}
-                                      >
-                                        <X className="w-4 h-4 mr-2" />
-                                        Remover da sequência
-                                      </DropdownMenuItem>
-                                      <DropdownMenuSeparator />
-                                    </>
-                                  ) : (
-                                    cycleSequences.length > 0 && (
-                                      <>
-                                        {cycleSequences.filter((sequence) => sequence.status !== 'PLANNING' &&
-                                          (sequence.memberRestriction !== 'WORKOUT' || habit.sourceModule === 'modulo_treino')).map((sequence) => (
-                                          <DropdownMenuItem
-                                            key={`${habit.id}-${sequence.id}`}
-                                            onClick={() => addHabitToSequence(sequence.id, habit.id)}
-                                          >
-                                            <Plus className="w-4 h-4 mr-2" />
-                                            Adicionar em: {sequence.name}
-                                          </DropdownMenuItem>
-                                        ))}
-                                        <DropdownMenuSeparator />
-                                      </>
-                                    )
-                                  )}
-
-                                  <DropdownMenuItem onClick={() => duplicateHabit(habit.id)}>
-                                    <ListTodo className="w-4 h-4 mr-2" />
-                                    Duplicar
-                                  </DropdownMenuItem>
-                                  <DropdownMenuSeparator />
-                                  <DropdownMenuItem onClick={() => handleOpenEditHabit(habit.id)}>
-                                    <Edit2 className="w-4 h-4 mr-2" />
-                                    Editar
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => deleteHabit(habit.id)} className="text-red-400">
-                                    <Trash2 className="w-4 h-4 mr-2" />
-                                    Excluir
-                                  </DropdownMenuItem>
-                                </DropdownMenuContent>
-                              </DropdownMenu>
-                              )}
-                          </div>
-                        </div>
-                        {habit.description && <p className="cyc-aberta-descricao">{habit.description}</p>}
-
-                        <div className="cycle-card-metadata">
-                          <div className="cycle-meta-line">
-                            {elementBadgeIds.map((elementId) => {
-                              const badgeElement = ELEMENTS[elementId];
-                              if (!badgeElement) return null;
-                              return (
-                                <span key={elementId} className="cycle-element-badge" data-element={badgeElement.id} title={badgeElement.name}>
-                                  <CycleSigil element={badgeElement.id} size="trail" /><span>{badgeElement.name}</span>
-                                </span>
-                              );
-                            })}
-                            {primaryAreaBadgeLabel && (
-                              <span className="cycle-meta-points" title={primaryAreaBadgeLabel}>
-                                {habit.areaId === 'sem-categoria' ? `+${Math.round(habit.plannedPoints)}` : primaryAreaBadgeLabel}
-                              </span>
-                            )}
-                            {/* Áreas agregadas dos filhos */}
-                            {hasChildren && aggregatedAreaList.map(([areaId, data]) => {
-                              const aggArea = allAreasForEdit.find((a) => a.id === areaId) || AREAS.find((a) => a.id === areaId);
-                              const aggSubarea = data.subareaId ? getAreaById(data.subareaId) : undefined;
-                              if (!aggArea) return null;
-                              const badgeLabel = `+${Math.round(data.points)} ${aggArea.name}${aggSubarea ? ` | ${aggSubarea.name}` : ''}`;
-                              return <span key={areaId} className="cycle-meta-points" title={badgeLabel}>{areaId === 'sem-categoria' ? `+${Math.round(data.points)}` : badgeLabel}</span>;
-                            })}
-                            {habit.plannedTimeMinutes > 0 && (
-                              <span className="cycle-meta-time">
-                                <Clock size={12} aria-hidden="true" />
-                                {formatDuration(habit.plannedTimeMinutes)}
-                              </span>
-                            )}
-                            {habit.controlledBySequenceId && (
-                              <span className="cycle-meta-sequence"><ArcaneIcon name="ciclo" size={14} />Em sequência</span>
-                            )}
-                            {subitemSummary.actionableCount > 0 && (
-                              <span className="cycle-meta-steps">{subitemSummary.completedCount} de {subitemSummary.actionableCount} etapas</span>
-                            )}
-                          </div>
-
-                          {habit.sourceModule === 'modulo_hidratacao' ? <HydrationCycleLink habit={habit} date={selectedDate} />
-                            : habit.sourceModule === 'modulo_botica' ? <BoticaCycleLink habit={habit} date={selectedDate} />
-                            : <CycleDailyCounter key={`${habit.id}:${selectedDate.toDateString()}`} habit={habit} date={selectedDate}
-                            onConfigure={config => configureHabitDailyTracking(habit.id, config)} onRecord={() => { recordHabitQuantity(habit.id, selectedDate); }} onRemove={id => removeHabitQuantity(habit.id, id)} />}
-                          <CycleExecutionActions name={habit.title} completed={completed} startLabel={subitemSummary.actionableCount ? "Executar etapas" : "Iniciar"}
-                            onStart={() => handleStartHabit(habit.id)} />
-                        </div>
-
-                      <div className="mt-2">
-                        {isAddTargetForHabit(habit.id) && (
-                          <CycleSubitemComposer name={newChildHabitName} points={newChildHabitPoints} minutes={newChildHabitMinutes}
-                            onName={setNewChildHabitName} onPoints={setNewChildHabitPoints} onMinutes={setNewChildHabitMinutes}
-                            onAdd={() => handleAddChildHabit(habit.id)} onCancel={() => setActiveAddHabitTarget(null)} />
+                return desenharCartao({
+                  tipo: 'habit', id: habit.id, habit, podeArrastar: (completed) => !completed && !habit.controlledBySequenceId,
+                  menu: (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button aria-label={`Ações de ${habit.title}`} className="p-1 rounded-lg hover:bg-white/10">
+                          <MoreVertical className="w-4 h-4 text-white/40" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="cycle-menu bg-mystic-purple border-white/10">
+                        <DropdownMenuItem onClick={() => setActiveAddHabitTarget(habit.id)}><PlusCircle className="w-4 h-4 mr-2" />Adicionar subitem</DropdownMenuItem>
+                        {!habit.controlledBySequenceId && (
+                          <>
+                            <DropdownMenuItem disabled={!canReorderVisibleCards} onClick={() => moveHabitUp(habit.id)}>
+                              <ArrowUp className="w-4 h-4 mr-2" />
+                              Mover para cima
+                            </DropdownMenuItem>
+                            <DropdownMenuItem disabled={!canReorderVisibleCards} onClick={() => moveHabitDown(habit.id)}>
+                              <ArrowDown className="w-4 h-4 mr-2" />
+                              Mover para baixo
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                          </>
                         )}
-                      </div>
 
-                      {childHabits.length > 0 && habit.isExpanded && (
-                        <div className="cycle-card-children mt-3 space-y-2">
-                          {renderChildHabits(childHabits, 0, habit.id)}
-                        </div>
-                      )}
-                    </div>
-                    </div>
-                    </CorpoDaConta>}
-                  </motion.div>
-                );
+                        {habit.controlledBySequenceId ? (
+                          <>
+                            <DropdownMenuItem
+                              onClick={() => removeHabitFromSequence(habit.controlledBySequenceId!, habit.id)}
+                            >
+                              <X className="w-4 h-4 mr-2" />
+                              Remover da sequência
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                          </>
+                        ) : (
+                          cycleSequences.length > 0 && (
+                            <>
+                              {cycleSequences.filter((sequence) => sequence.status !== 'PLANNING' &&
+                                (sequence.memberRestriction !== 'WORKOUT' || habit.sourceModule === 'modulo_treino')).map((sequence) => (
+                                <DropdownMenuItem
+                                  key={`${habit.id}-${sequence.id}`}
+                                  onClick={() => addHabitToSequence(sequence.id, habit.id)}
+                                >
+                                  <Plus className="w-4 h-4 mr-2" />
+                                  Adicionar em: {sequence.name}
+                                </DropdownMenuItem>
+                              ))}
+                              <DropdownMenuSeparator />
+                            </>
+                          )
+                        )}
+
+                        <DropdownMenuItem onClick={() => duplicateHabit(habit.id)}>
+                          <ListTodo className="w-4 h-4 mr-2" />
+                          Duplicar
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={() => handleOpenEditHabit(habit.id)}>
+                          <Edit2 className="w-4 h-4 mr-2" />
+                          Editar
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => deleteHabit(habit.id)} className="text-red-400">
+                          <Trash2 className="w-4 h-4 mr-2" />
+                          Excluir
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  ),
+                });
               };
               // Visões Todos, Pendentes e Feitos: uma lista só, na ordem do usuário; o que já foi selado desce para o fim.
               if (cycleLayout === 'flat') {
@@ -2417,7 +2221,7 @@ export const Ciclos: React.FC = () => {
                   <section className="cyc-periodo" data-periodo={secao.period ?? 'nenhum'} aria-labelledby={`periodo-${secao.period ?? 'nenhum'}`}>
                     <header className="cyc-periodo-cab"><h4 id={`periodo-${secao.period ?? 'nenhum'}`}>{secao.label}</h4><span className="cyc-cordao-conta"><b>{secao.items.filter(feita).length}</b> de {secao.items.length}</span></header>
                     <div className="cyc-cordao-lista">{secao.items.map((linha) => 'dose' in linha
-                      ? <BoticaDoseLinha key={`${linha.dose.item.id}:${linha.dose.horario.id}`} linha={linha.dose} date={selectedDate} />
+                      ? <BoticaDoseCartao key={`${linha.dose.item.id}:${linha.dose.horario.id}`} linha={linha.dose} date={selectedDate} densidade={cycleDensity} areaDe={areaDoModelo} />
                       : renderCard(linha.card, groupSealed && isSealedInGroup(linha.card)))}</div>
                   </section>
                 </React.Fragment>)}</>;
@@ -2514,7 +2318,7 @@ export const Ciclos: React.FC = () => {
       <details className="cycle-routine-guide cycle-guide"><summary>Ciclo, sequência ou subitem?<ChevronDown size={18} /></summary>
         <dl><div><dt>Ciclo: um hábito da rotina</dt><dd>Cada atividade da sua rotina pode ter seu próprio ciclo, disponível junto às demais no mesmo dia. Marque todos os dias da semana para uma rotina diária. As conclusões anteriores ficam no histórico. Depois de concluir, abra Feitos para acrescentar mais registros naquele dia.</dd></div>
         <div><dt>Sequência: um ciclo por vez</dt><dd>Alterna os ciclos nos dias programados, como treino A e B. Não reúne todas as tarefas do dia em uma lista.</dd></div>
-        <div><dt>Subitens: etapas fixas</dt><dd>Organizam o que você repete na execução. Para somar ações repetidas ou medir quantidades de qualquer atividade, use “Adicionar contador” no cartão.</dd></div></dl>
+        <div><dt>Subitens: etapas fixas</dt><dd>Organizam o que você repete na execução. Ao tocar em Executar, o cronômetro passa por elas na ordem e guarda o tempo de cada uma.</dd></div></dl>
       </details>
       {/* Timer Modal */}
       <Dialog open={showTimer} onOpenChange={handleTimerModalChange}>
@@ -2594,6 +2398,7 @@ export const Ciclos: React.FC = () => {
                   <>
                     <p className="text-xs text-white/50">Tarefa atual</p>
                     <h3 className="font-mystic text-base mt-1 leading-tight">{executionCurrentTask.title}</h3>
+                    {executionCurrentPath && <p className="text-xs text-white/50 mt-0.5">em {executionCurrentPath}</p>}
                     <div className="mt-2 rounded-lg border border-white/15 bg-black/25 px-2.5 py-2">
                       <p className="text-xs text-white/55">Tempo da atual</p>
                       <p className="text-lg font-mono font-semibold text-mystic-gold mt-0.5">
@@ -2612,6 +2417,9 @@ export const Ciclos: React.FC = () => {
                           <Clock className="w-3 h-3 mr-1" />
                           {formatDuration(executionCurrentTask.plannedTimeMinutes)}
                         </Badge>
+                      )}
+                      {tempoMedioMin(executionCurrentTask.completions) !== null && (
+                        <Badge variant="outline" className="bg-white/5 text-xs">média {formatDuration(tempoMedioMin(executionCurrentTask.completions)!)}</Badge>
                       )}
                     </div>
                   </>

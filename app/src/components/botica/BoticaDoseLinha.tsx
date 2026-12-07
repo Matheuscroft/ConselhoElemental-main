@@ -7,6 +7,9 @@ import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { readBoticaSettings, unidadeDe, type HorarioBotica, type ItemBotica } from '@/lib/botica/itens';
 import { ACENTO, AURA, TINTA } from '@/lib/design/palette';
 import { CorpoDaConta, FitaDaConta } from '@/components/cycles/ContaDoFio';
+import { CartaoDetalhado, CartaoLinha, estiloDoElemento } from '@/components/cycles/CartaoDoCiclo';
+import { modeloDaDose, type AreaDoModelo } from '@/components/cycles/cycle-card-model';
+import type { CycleDensity } from '@/components/cycles/cycle-density';
 import { semanaDoCiclo } from '@/components/cycles/conta-do-fio';
 import '@/pages/botica.css';
 
@@ -20,6 +23,35 @@ export function linhasDeDose(habit: Habit, botica: unknown): LinhaDeDose[] {
 
 export const doseTomada = (linha: LinhaDeDose, date: Date) =>
   (linha.habit.dailyEntries ?? []).some(entry => entry.dateKey === dailyDateKey(date) && entry.doseId === linha.horario.id);
+
+/** "1 comprimido · 500 mg · em jejum": o que a dose é, para o corpo do cartão. */
+export const textoDaDose = ({ item, horario }: LinhaDeDose) =>
+  `${horario.dose.toLocaleString('pt-BR')} ${unidadeDe(item.forma, horario.dose)}${item.concentracao ? ` · ${item.concentracao}` : ''}${item.instrucoes ? ` · ${item.instrucoes}` : ''}`;
+
+/** A dose na densidade escolhida: na Conta, a fita de sempre; no Detalhado e na Linha, um cartão com checkbox. */
+export function BoticaDoseCartao({ densidade, areaDe, ...props }: { linha: LinhaDeDose; date: Date; densidade: CycleDensity; areaDe: (id: string | null | undefined) => AreaDoModelo | undefined }) {
+  return densidade === 'conta' ? <BoticaDoseLinha {...props} /> : <DoseComCheckbox {...props} densidade={densidade} areaDe={areaDe} />;
+}
+
+function DoseComCheckbox({ linha, date, densidade, areaDe }: { linha: LinhaDeDose; date: Date; densidade: 'detalhado' | 'linha'; areaDe: (id: string | null | undefined) => AreaDoModelo | undefined }) {
+  const take = useAppStore(state => state.takeBoticaDose), undo = useAppStore(state => state.undoBoticaDose);
+  const [aberta, setAberta] = useState(false);
+  const { habit, item, horario } = linha;
+  const modelo = modeloDaDose({ habit, nome: item.nome, hora: horario.hora, quantidade: `${horario.dose.toLocaleString('pt-BR')} ${unidadeDe(item.forma, horario.dose)}`, detalhe: textoDaDose(linha), tomada: doseTomada(linha, date) }, { areaDe });
+  const agir = (acao: () => void) => { try { acao(); } catch { /* a dose não está mais na agenda */ } };
+  const acoes = { onMarcar: () => agir(() => { take(item.id, horario.id, date); }), onDesmarcar: () => agir(() => undo(item.id, horario.id, date)) };
+  const pecas = { contador: <div className="botica-ciclo botica"><span>Cada dose marcada conta para o ciclo do dia.</span>
+    <Link className="ds-elo" to="/botica">Abrir Botica<ArrowUpRight size={16} aria-hidden="true" /></Link></div> };
+  const idCorpo = `dose-${item.id}-${horario.id}`;
+  return <div className={`cycle-routine-card ${densidade === 'linha' ? 'cyc-linha' : 'cyc-detalhado ds-runa'} ds-pane material-pedra relative`}
+    data-completed={modelo.concluido} data-element={modelo.elemento} data-densidade={densidade} data-aberta={aberta && densidade === 'linha' ? '' : undefined} data-luz
+    style={estiloDoElemento(modelo.elemento)}>
+    <span className="cycle-luz" aria-hidden="true" />
+    {densidade === 'linha'
+      ? <CartaoLinha modelo={modelo} pecas={pecas} acoes={acoes} aberta={aberta} idCorpo={idCorpo} onAlternar={() => setAberta(valor => !valor)} />
+      : <CartaoDetalhado modelo={modelo} pecas={pecas} acoes={acoes} />}
+  </div>;
+}
 
 /** A dose com o formato de um ciclo comum: o mesmo cartão (selo de segurar, semana, ofensiva), que abre para os detalhes. */
 export function BoticaDoseLinha({ linha, date }: { linha: LinhaDeDose; date: Date }) {
@@ -37,8 +69,7 @@ export function BoticaDoseLinha({ linha, date }: { linha: LinhaDeDose; date: Dat
       onAlternar={() => setAberta(valor => !valor)}
       onConcluir={() => agir(() => { take(item.id, horario.id, date); })} onDesfazer={() => agir(() => undo(item.id, horario.id, date))} />
     {aberta && <CorpoDaConta id={idCorpo}>
-      <p className="cyc-aberta-descricao">{horario.dose.toLocaleString('pt-BR')} {unidadeDe(item.forma, horario.dose)}{item.concentracao ? ` · ${item.concentracao}` : ''}
-        {item.instrucoes ? ` · ${item.instrucoes}` : ''}</p>
+      <p className="cyc-aberta-descricao">{textoDaDose(linha)}</p>
       <div className="botica-ciclo botica"><span>Cada dose marcada conta para o ciclo do dia.</span>
         <Link className="ds-elo" to="/botica">Abrir Botica<ArrowUpRight size={16} aria-hidden="true" /></Link></div>
     </CorpoDaConta>}

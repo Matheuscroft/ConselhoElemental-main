@@ -373,3 +373,10 @@ Quando o treino é concluído a partir do Módulo de Treino ou da Lista Diária,
 
 ### Pular a vez da sequência (F48)
 Comando explícito skipCycleSequence avança cursor circular (posição+1)%N sem completar membro, alterar histórico, creditar XP ou Prana. Pode repetir indefinidamente no dia atual antes de conclusão; último volta ao índice0/Passo1/N. cursorDate distingue cursor manual da regra temporal de avanço após execução, preservando lastCompletedDate. UI e Core compartilham getSequencePositionForDate. Conclusão parcial ou integral do dia bloqueia novos pulos; desfazer conclusão libera novamente. Execução ativa bloqueia pulo, rascunhos CHECKIN permanecem por hábito/dia e retomam ao voltar ao membro. Pulos não criam treinos executados/logs de recompensa. Não há limite de voltas nem contador cumulativo.
+
+## Executar um ciclo (07/12/2026)
+
+- **Executar** abre o cronômetro. Num ciclo com itens, percorre os acionáveis de todos os níveis na ordem da árvore, começando pelo primeiro não feito; notas não entram.
+- Cada item guarda o tempo medido (`timedSeconds` na conclusão). O total do ciclo é guardado quando a execução começou sem nenhum item feito.
+- Com duas ou mais execuções medidas, o app mostra o **tempo médio**. O previsto creditado pelo checkbox não entra na média. As regras de tempo na pontuação estão em [02-Motor-de-Pontuacao-e-Energia.md](../01-Domain-Core/02-Motor-de-Pontuacao-e-Energia.md) §2.2.
+- Os ciclos comuns não têm mais o contador de quantidades; os registros já salvos ficam guardados. Hidratação e Botica seguem com a meta própria.

@@ -264,6 +264,8 @@ export interface HabitCompletion {
   formulaVersion?: string;
   startedAtCycleSeconds?: number;
   endedAtCycleSeconds?: number;
+  /** Seconds measured by the timer (07/12/2026). Absent when the time came from the planned value or none. Feeds the average only. */
+  timedSeconds?: number;
 }
 
 // ============================================

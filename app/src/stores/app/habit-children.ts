@@ -345,6 +345,7 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
           ...(Number.isFinite(targetExecutedScore) && targetExecutedScore > 0 ? { fireSpark: fireSparkOf(targetExecutedScore) } : {}),
           startedAtCycleSeconds: metadata?.startedAtCycleSeconds,
           endedAtCycleSeconds: metadata?.endedAtCycleSeconds,
+          ...(metadata?.timedSeconds ? { timedSeconds: metadata.timedSeconds } : {}),
         };
 
         const completeRecursively = (habits: Habit[]): Habit[] => {

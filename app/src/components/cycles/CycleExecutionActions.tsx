@@ -8,7 +8,7 @@ interface Props {
 }
 
 /** Only dispatches an explicit action. Completion and timing stay in the page commands. */
-export function CycleExecutionActions({ name, completed, startLabel = 'Iniciar', onStart }: Props) {
+export function CycleExecutionActions({ name, completed, startLabel = 'Executar', onStart }: Props) {
   return (
     <div className="cycle-execution-actions" data-completed={completed}>
       {!completed && (

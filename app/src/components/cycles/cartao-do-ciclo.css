@@ -1,0 +1,173 @@
+/*
+ * As densidades novas dos cartões da rotina: Detalhado e Linha compacta (a Conta mora em conta-do-fio.css).
+ * Mesma paleta da Conta: cor do elemento = de quem é; ouro fosco = o que foi feito hoje. Movimento só em
+ * transform e opacity, pelos tokens. Todo alvo de toque tem 44 px, mesmo quando o desenho é menor.
+ */
+
+/* ---------- O checkbox de três estados ---------- */
+.cyc-marca {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  flex: 0 0 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cyc-marca:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: -2px; }
+.cyc-marca-caixa {
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  box-sizing: border-box;
+  border-radius: 7px;
+  border: 1.5px solid color-mix(in srgb, var(--cyc-acento, rgb(var(--el-muted))) 80%, transparent);
+  background: color-mix(in srgb, var(--cyc-tinta, transparent) 70%, transparent);
+  color: var(--cyc-acento, rgb(var(--el-text)));
+  transition: scale var(--ds-duration-settle) var(--ds-ease-conjure), background-color var(--ds-duration-feedback) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease);
+}
+.cyc-marca[data-estado="parcial"] .cyc-marca-caixa { border-color: var(--cyc-acento, rgb(var(--el-muted))); background: color-mix(in srgb, var(--cyc-acento, rgb(var(--el-muted))) 20%, transparent); }
+.cyc-marca[data-estado="feito"] .cyc-marca-caixa { border-color: transparent; background: color-mix(in srgb, rgb(var(--el-gold)) 74%, black); color: rgb(var(--el-canvas)); }
+.cyc-marca[data-tamanho="filho"] .cyc-marca-caixa { inline-size: 20px; block-size: 20px; border-radius: 6px; }
+.cyc-marca:active .cyc-marca-caixa { scale: .84; transition-duration: var(--ds-duration-press); }
+@media (hover: hover) { .cyc-marca:hover .cyc-marca-caixa { border-color: var(--cyc-acento, rgb(var(--el-gold))); } }
+/* Em andamento: a mesma respiração do selo de antes, agora em volta da caixa. */
+.cycle-routine-card[data-em-andamento]:not([data-selando]) .cyc-marca:not([data-tamanho="filho"])::after {
+  content: ''; position: absolute; inset: 0; margin: auto; width: 40px; height: 40px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--cyc-aura) 25%, transparent) 35%, transparent 70%);
+  animation: cyc-respira calc(var(--ds-duration-conjure) * 3) var(--ds-ease) infinite alternate;
+}
+/* Ao selar, a caixa dá um passo para fora e volta (o cartão ganha data-selando pelo mesmo marcarSelando). */
+.cycle-routine-card[data-selando] .cyc-marca:not([data-tamanho="filho"]) .cyc-marca-caixa { animation: cyc-selar var(--ds-duration-settle) var(--ds-ease-conjure); }
+@keyframes cyc-selar { 40% { transform: scale(1.18); } }
+.cycle-child-row > .cyc-marca { grid-column: 1; grid-row: 1; }
+
+/* ---------- Detalhado ---------- */
+.cycles-workspace .cycle-routine-card.cyc-detalhado { display: grid; gap: 10px; padding: 10px 12px 14px 6px; }
+.cyc-det-seq { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; padding-inline-start: 10px; font-size: var(--ds-text-micro); color: rgb(var(--el-gold)); }
+.cyc-det-seq > span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.cyc-det-seq small { margin-inline-start: 4px; font-size: inherit; color: rgb(var(--el-muted)); white-space: nowrap; }
+.cyc-det-pular {
+  display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; min-height: 44px; padding: 0 10px;
+  border: 0; border-radius: 10px; background: none; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); cursor: pointer;
+}
+.cyc-det-pular:disabled { opacity: .4; cursor: not-allowed; }
+.cyc-det-pular:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: -2px; }
+@media (hover: hover) { .cyc-det-pular:not(:disabled):hover { color: rgb(var(--el-text)); background: rgb(var(--el-muted) / .08); } }
+
+.cyc-det-topo { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: start; gap: 8px; }
+.cyc-det-titulo { display: grid; gap: 2px; min-width: 0; padding-block-start: 10px; }
+.cycle-routine-card .cyc-det-nome { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: var(--ds-text-body); font-weight: 500; line-height: 1.4; }
+.cyc-det-nome > .cycle-sigil { width: 15px; height: 15px; flex: 0 0 15px; margin-block-start: 3px; color: var(--cyc-acento); }
+.cyc-det-nome > span { min-width: 0; overflow-wrap: anywhere; }
+.cyc-det-area { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; padding-inline-start: 23px; font-size: var(--ds-text-micro); line-height: 1.5; color: rgb(var(--el-muted)); }
+.cyc-det-area > .cycle-meta-points { color: rgb(var(--el-gold) / .85); font-variant-numeric: tabular-nums; }
+.cyc-det-menu { display: flex; }
+.cyc-det-menu button[aria-haspopup] { display: grid; place-items: center; min-width: 44px; min-height: 44px; }
+.cyc-det-corpo { display: grid; gap: 10px; min-width: 0; padding-inline-start: 52px; }
+.cyc-det-corpo:empty { display: none; }
+.cyc-det-descricao { margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); overflow-wrap: anywhere; }
+.cyc-det-corpo > .cycle-card-metadata:not(:has(> :not(:empty))) { display: none; }
+.cyc-det-corpo .cycle-meta-line:empty { display: none; }
+.cyc-det-corpo .cycle-execution-actions:empty { display: none; }
+.cyc-det-tempo { margin: 0; font-size: var(--ds-text-micro); color: rgb(var(--el-gold)); }
+.cyc-detalhado > .cycle-card-children { margin-inline-start: 6px; }
+.cycle-meta-line > .cycle-meta-streak { display: inline-flex; align-items: baseline; gap: 4px; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); white-space: nowrap; }
+.cycle-meta-streak > b { font-family: var(--ds-font-heading); font-size: var(--ds-text-small); font-weight: 700; color: rgb(var(--el-gold)); }
+.cycle-routine-card[data-completed="true"] .cyc-det-nome > span { color: rgb(var(--el-text) / .7); }
+
+/* A ordem de uma sequência, embaixo do cartão: o passo de hoje aceso. */
+.cyc-seq-ordem { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; padding: 8px 0 0 10px; border-block-start: 1px solid rgb(var(--el-muted) / .14); list-style: none; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.cyc-seq-ordem > li { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.cyc-seq-ordem > li > span[aria-hidden] { color: rgb(var(--el-muted) / .6); }
+.cyc-seq-ordem > li[data-atual] { color: var(--cyc-acento, rgb(var(--el-gold))); font-weight: 600; }
+.cyc-aberta .cyc-seq-ordem { padding-inline-start: 0; }
+.cyc-aberta .cyc-det-pular { justify-self: start; padding-inline-start: 0; }
+
+/* ---------- Linha compacta ---------- */
+.cyc-fio[data-densidade="linha"] .cyc-cordao-lista { gap: 4px; }
+.cycles-workspace .cycle-routine-card.cyc-linha {
+  display: block;
+  min-block-size: 48px;
+  padding: 2px 4px 2px 2px;
+  border-radius: 14px;
+  border-color: color-mix(in srgb, var(--mat-latao) 26%, transparent);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--cyc-tinta) 45%, transparent), transparent 55%),
+    var(--ds-surface-sunken);
+  box-shadow: none;
+}
+.cyc-linha-fila { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; min-block-size: 44px; }
+.cyc-linha-corpo {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  min-width: 0;
+  padding: 0 8px 0 4px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cyc-linha-corpo:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: -2px; }
+.cyc-linha-ponto { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--cyc-acento); box-shadow: 0 0 6px color-mix(in srgb, var(--cyc-aura) 55%, transparent); }
+.cyc-linha-titulo { min-width: 0; overflow: hidden; font-size: var(--ds-text-body); font-weight: 500; line-height: 1.3; white-space: nowrap; text-overflow: ellipsis; }
+.cyc-linha[data-aberta] .cyc-linha-titulo { white-space: normal; overflow-wrap: anywhere; }
+.cyc-linha-dado { font-size: var(--ds-text-micro); font-variant-numeric: tabular-nums; color: rgb(var(--el-muted)); white-space: nowrap; }
+.cyc-linha[data-completed="true"] .cyc-linha-titulo { color: rgb(var(--el-text) / .62); }
+.cyc-linha[data-completed="true"] .cyc-linha-ponto { background: color-mix(in srgb, rgb(var(--el-gold)) 72%, black); box-shadow: none; }
+.cyc-linha-somar {
+  display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--cyc-acento); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cyc-linha-somar > span {
+  display: grid; place-items: center; min-width: 30px; height: 26px; padding: 0 6px; border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--cyc-acento) 55%, transparent);
+  font-size: var(--ds-text-micro); font-weight: 600; font-variant-numeric: tabular-nums;
+  transition: scale var(--ds-duration-settle) var(--ds-ease-conjure);
+}
+.cyc-linha-somar:active > span { scale: .9; transition-duration: var(--ds-duration-press); }
+.cyc-linha-somar:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: -4px; border-radius: 10px; }
+.cyc-linha-aberta {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin-block-start: 2px;
+  padding: 8px 6px 8px 48px;
+  border-block-start: 1px solid color-mix(in srgb, var(--mat-latao) 30%, transparent);
+  animation: cyc-abrir var(--ds-duration-settle) var(--ds-ease) backwards;
+}
+.cyc-linha-seq { display: flex; align-items: center; gap: 6px; margin: 0; font-size: var(--ds-text-micro); color: rgb(var(--el-gold)); }
+/* Os subitens já vêm recuados pelo corpo da linha; a árvore não soma outro recuo no primeiro nível. */
+.cyc-linha-subitens > .cycle-child-tree { margin-left: 0; padding-left: 8px; }
+.cyc-linha-subitens .cycle-subitem-metadata { display: none; }
+.cyc-linha-acoes { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 8px; }
+.cyc-linha-acoes > :is(.botica-ciclo, .hidra-ciclo) { flex: 1 1 auto; min-inline-size: 0; }
+.cyc-linha-acoes > .cycle-execution-actions { width: auto; }
+.cyc-linha-acoes > .cycle-execution-actions:empty { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cyc-marca-caixa, .cyc-linha-somar > span { transition: none; }
+  .cycle-routine-card[data-em-andamento]:not([data-selando]) .cyc-marca::after { animation: none; opacity: 1; }
+  .cycle-routine-card[data-selando] .cyc-marca .cyc-marca-caixa, .cyc-linha-aberta { animation: none; }
+}
+
+/* O elo da Botica e da Hidratação ocupa a largura que sobra ao lado de Iniciar. */
+.cyc-det-corpo .cycle-card-metadata > :is(.botica-ciclo, .hidra-ciclo) { flex: 1 1 auto; min-inline-size: 0; }
+/* Cartão estreito (celular): o corpo deixa de recuar até o título para o contador ganhar largura. */
+@container (max-width: 400px) {
+  .cyc-det-corpo { padding-inline-start: 8px; }
+}

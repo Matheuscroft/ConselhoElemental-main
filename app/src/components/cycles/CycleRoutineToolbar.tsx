@@ -2,13 +2,15 @@ import { hasCycleFilters, type CycleFilters as Filters } from './cycle-discovery
 import { CYCLE_VIEWS, type CycleView } from './cycle-views';
 import { CycleFilters } from './CycleFilters';
 import { Link } from 'react-router-dom';
-import { CalendarDays, Pin } from 'lucide-react';
+import { CalendarDays, CircleDot, LayoutList, Pin, Rows3, type LucideIcon } from 'lucide-react';
+import { CYCLE_DENSITIES, type CycleDensity } from './cycle-density';
 import type { CSSProperties } from 'react';
 import { CycleSigil, type ElementoDoCiclo } from './CycleSigil';
 import { FracaoDoDia } from './FracaoDoDia';
 import { AbasDeslizantes } from './AbasDeslizantes';
 
 const LIMITE_TRILHA = 14;
+const ICONE_DA_DENSIDADE: Record<CycleDensity, LucideIcon> = { detalhado: LayoutList, linha: Rows3, conta: CircleDot };
 
 interface Props {
   title: string;
@@ -22,11 +24,14 @@ interface Props {
   defaultView: CycleView;
   onView: (view: CycleView) => void;
   onDefaultView: (view: CycleView) => void;
+  /** A densidade dos cartões, ortogonal à visão; vale a última escolha do aparelho. */
+  density: CycleDensity;
+  onDensity: (density: CycleDensity) => void;
   agendaHref?: string;
   selos?: readonly { element: ElementoDoCiclo; done: boolean }[];
 }
 /** Counts describe visible routine cards, not points or completed leaf activities. */
-export function CycleRoutineToolbar({ title, filters, onChange, total, completed, shown, view, defaultView, onView, onDefaultView, agendaHref, selos }: Props) {
+export function CycleRoutineToolbar({ title, filters, onChange, total, completed, shown, view, defaultView, onView, onDefaultView, density, onDensity, agendaHref, selos }: Props) {
   const counts: Partial<Record<CycleView, number>> = { all: total, pending: total - completed, completed };
   const current = CYCLE_VIEWS.find((item) => item.id === view)?.label ?? '';
   const reorderHint = view === 'element' || view === 'time'
@@ -48,6 +53,14 @@ export function CycleRoutineToolbar({ title, filters, onChange, total, completed
       {view === defaultView
         ? <span className="cycle-view-default" data-active="true"><Pin size={15} aria-hidden="true" />Visão padrão</span>
         : <button type="button" className="cycle-view-default" onClick={() => onDefaultView(view)}><Pin size={15} aria-hidden="true" /><span className="sr-only">Definir {current} como </span>Tornar padrão</button>}
+    </div>
+    <div className="cycle-density-row" role="group" aria-label="Densidade dos cartões">
+      {CYCLE_DENSITIES.map(({ id, label, short }) => {
+        const Icone = ICONE_DA_DENSIDADE[id];
+        return <button key={id} type="button" aria-pressed={density === id} aria-label={label} title={label} onClick={() => onDensity(id)}>
+          <Icone size={16} aria-hidden="true" /><span aria-hidden="true">{short}</span>
+        </button>;
+      })}
     </div>
     <CycleFilters filters={filters} onChange={onChange} shown={shown} total={total} showStatus={false} />
     {reorderHint && <p className="cycle-order-hint">{reorderHint}</p>}

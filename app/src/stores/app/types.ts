@@ -106,7 +106,7 @@ export interface AppState {
     habitId: string,
     timeSpentMinutes: number,
     completionDate?: Date,
-    metadata?: { startedAtCycleSeconds?: number; endedAtCycleSeconds?: number }
+    metadata?: { startedAtCycleSeconds?: number; endedAtCycleSeconds?: number; timedSeconds?: number }
   ) => number;
   uncompleteHabit: (habitId: string, completionDate: Date) => void;
   undoNativeHabitCompletion: (habitId: string, logId: string) => void;
@@ -121,7 +121,7 @@ export interface AppState {
     habitId: string,
     timeSpentMinutes: number,
     completionDate?: Date,
-    metadata?: { startedAtCycleSeconds?: number; endedAtCycleSeconds?: number }
+    metadata?: { startedAtCycleSeconds?: number; endedAtCycleSeconds?: number; timedSeconds?: number }
   ) => number;
   uncompleteHabitChild: (habitId: string, completionDate: Date) => void;
   toggleHabitChildExpansion: (habitId: string) => void;

@@ -7,18 +7,24 @@ const { CycleRoutineToolbar } = loadComponent('src/components/cycles/CycleRoutin
 const { CycleSubitemComposer } = loadComponent('src/components/cycles/CycleSubitemComposer.tsx');
 const { CycleFilters } = loadComponent('src/components/cycles/CycleFilters.tsx');
 const nodes = (element, type) => !React.isValidElement(element) ? [] : [...(element.type === type ? [element] : []), ...React.Children.toArray(element.props.children).flatMap(child => nodes(child, type))];
-const props = { title: 'Ciclos de hoje', filters: { query: 'Água', element: 'terra', status: 'all' }, total: 13, completed: 4, shown: 1, view: 'all', defaultView: 'all', onChange: () => {}, onView: () => {}, onDefaultView: () => {} };
+const props = { title: 'Ciclos de hoje', filters: { query: 'Água', element: 'terra', status: 'all' }, total: 13, completed: 4, shown: 1, view: 'all', defaultView: 'all', onChange: () => {}, onView: () => {}, onDefaultView: () => {}, density: 'detalhado', onDensity: () => {} };
 
 test('routine views switch the view only, never touching the filters, the order or any item', () => {
-  const changes = [], views = [], defaults = [];
-  const tree = CycleRoutineToolbar({ ...props, view: 'pending', onChange: value => changes.push(value), onView: value => views.push(value), onDefaultView: value => defaults.push(value) });
+  const changes = [], views = [], defaults = [], densities = [];
+  const tree = CycleRoutineToolbar({ ...props, view: 'pending', onChange: value => changes.push(value), onView: value => views.push(value), onDefaultView: value => defaults.push(value), onDensity: value => densities.push(value) });
   const buttons = nodes(tree, 'button');
-  assert.equal(buttons.length, 6); // five views and the "make default" button
+  assert.equal(buttons.length, 9); // five views, the "make default" button and the three densities
   for (let i = 0; i < 5; i++) buttons[i].props.onClick();
   assert.deepEqual(views, ['all', 'pending', 'completed', 'time', 'element']);
   assert.deepEqual(changes, []);
   buttons[5].props.onClick();
   assert.deepEqual(defaults, ['pending']); // the view on screen, not the one it replaces
+  // the densities, in their own row, with Conta last: they change only the density, never the view or the filters
+  for (let i = 6; i < 9; i++) buttons[i].props.onClick();
+  assert.deepEqual(densities, ['detalhado', 'linha', 'conta']);
+  assert.deepEqual(buttons.slice(6).map(b => [b.props['aria-label'], b.props['aria-pressed']]), [['Detalhado', true], ['Linha compacta', false], ['Conta', false]]);
+  assert.equal(views.length, 5);
+  assert.deepEqual(changes, []);
 });
 
 test('the pressed view is the only pressed tab and the default view is marked, not offered again', () => {
@@ -76,7 +82,7 @@ test('execution action exposes only the explicit start command and stops propaga
   const pending = CycleExecutionActions(commands);
   assert.deepEqual(calls, []);
   const buttons = nodes(pending, 'button');
-  assert.equal(buttons[0].props['aria-label'], 'Iniciar Ler');
+  assert.equal(buttons[0].props['aria-label'], 'Executar Ler');
   buttons[0].props.onClick({ stopPropagation: () => stopped++ });
   assert.deepEqual(calls, ['start']);
   const done = CycleExecutionActions({ ...commands, completed: true });

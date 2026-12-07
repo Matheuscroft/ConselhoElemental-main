@@ -5,7 +5,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { fixture } from './load-store.mjs';
 import { loadComponent } from '../elemental/load-component.mjs';
 const { dailyDateKey, dailyQuantity, validateDailyTracking } = loadComponent('src/lib/cycles/daily-tracking.ts');
-const { CycleDailyCounter } = loadComponent('src/components/cycles/CycleDailyCounter.tsx');
 const date = day => new Date(2026,9,day,12);
 function configured(extra = {}) {
   const { store, memory } = fixture();
@@ -80,15 +79,6 @@ test('native workouts reject manual counters and empty legacy habits remain unto
   assert.deepEqual(validateDailyTracking({target:1,step:.1,unit:' aulas '}),{target:1,step:.1,unit:'aulas'});
 });
 
-test('counter presentation identifies the date, quantity, history and separation from rewards', () => {
-  const f=configured();for(let i=0;i<4;i++)f.store.getState().recordHabitQuantity(f.id,date(25));
-  const html=renderToStaticMarkup(React.createElement(CycleDailyCounter,{habit:f.current(),date:date(25),onConfigure(){},onRecord(){},onRemove(){}}));
-  assert.match(html,/Somar 1 L a/); assert.match(html,/Meta atingida/);
-  assert.match(html,/aria-valuenow="3"/);assert.match(html,/4 de 3 L/);
-  assert.match(html,/não conclui o ciclo nem concede pontos/);
-  assert.equal((html.match(/Desfazer registro/g)??[]).length,4);
-});
-
 test('day rollover follows the previous today but preserves selected history across month/year', () => {
   const { advanceDailyView } = loadComponent('src/lib/cycles/daily-view.ts');
   const yesterday=new Date(2026,11,31), today=new Date(2027,0,1), history=new Date(2026,11,10);
@@ -119,12 +109,3 @@ test('generic counters accept unrelated activities and independent custom measur
   assert.equal(store.getState().habits.length, cases.length);
 });
 
-test('unconfigured activity offers a generic counter without activity presets', () => {
-  const { store } = fixture();
-  const habit = store.getState().addHabit({ title: 'Organizar documentos' });
-  const html = renderToStaticMarkup(React.createElement(CycleDailyCounter, { habit, date:date(25), onConfigure(){}, onRecord(){}, onRemove(){} }));
-  assert.match(html, /Adicionar contador/);
-  assert.match(html, /Some repetições ou quantidades desta atividade/);
-  assert.doesNotMatch(html, /Água|Aulas|Banhos/);
-  assert.match(html, /aria-expanded="false"/);
-});

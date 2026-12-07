@@ -495,6 +495,12 @@ button.cycle-view-default { cursor: pointer; text-decoration: underline; text-un
 button.cycle-view-default:hover { color: rgb(var(--el-gold)); }
 .cycle-view-default[data-active="true"] { color: rgb(var(--el-gold)); }
 .cycle-view-default[data-active="true"] svg { fill: currentColor; }
+/* A densidade dos cartões: uma linha só dela, três botões iguais; a Conta é o último. */
+.cycle-density-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 10px; padding: 3px; border-radius: 12px; background: var(--ds-surface-sunken); border: 1px solid rgb(var(--el-muted) / .14); }
+.cycle-density-row > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 6px; border: 1px solid transparent; border-radius: 9px; background: none; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); cursor: pointer; }
+.cycle-density-row > button[aria-pressed="true"] { color: rgb(var(--el-gold)); border-color: rgb(var(--el-gold) / .4); background: rgb(var(--el-gold) / .08); }
+.cycle-density-row > button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 1px; }
+@media (hover: hover) { .cycle-density-row > button[aria-pressed="false"]:hover { color: rgb(var(--el-text)); } }
 /* O que já foi selado desce para o fim da lista, atrás de um filete com a contagem. */
 .cyc-selados-div { display: flex; align-items: center; gap: 10px; margin-block: 6px 2px; font-size: var(--ds-text-micro); letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--el-muted)); }
 .cyc-selados-div::after { content: ''; flex: 1; height: 1px; background: rgb(var(--el-muted) / .22); }

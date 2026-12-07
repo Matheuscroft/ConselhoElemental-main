@@ -63,6 +63,8 @@ O multiplicador de tempo usa a duração real registrada para a execução. Esta
 
 `t` é a duração real registrada em minutos e pode ser fracionária. As condições da tabela são exaustivas e sem sobreposição. Duração nula significa que o usuário não informou tempo: nesse caso, `time_multiplier = 1.0`. Não inferir duração. Valores negativos ou não numéricos são inválidos.
 
+**Nos Ciclos** (decisão de Matheus, 07/12/2026), o tempo da execução é: o **cronometrado**, quando há cronômetro naquele ciclo e data, tenha ele tempo previsto ou não; sem cronômetro, marcar significa que o **previsto** foi cumprido e é ele que conta; sem cronômetro e sem previsto, não há tempo (×1.0, sem presença).
+
 ### 2.3 Bônus de presença
 
 O bônus de presença é determinado pela duração real informada e aplicado uma única vez por folha. Não depende de streak nem de histórico anterior.
