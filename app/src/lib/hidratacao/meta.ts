@@ -147,7 +147,7 @@ export function calcularMetaDiaria(perfil: PerfilHidratacao): MetaDiaria {
   return { metaMl: Math.min(TETO_CALCULADO, soma), manual: false, partes };
 }
 
-export interface RegistroAgua { quantity: number; recordedAt: string }
+export interface RegistroAgua { quantity: number; recordedAt: string; /** Lançado ao marcar o ciclo: resumo do dia, não um gole de agora. */ fromCheck?: boolean }
 
 /**
  * Os recipientes de um toque (cartão do Santuário): entre os de água visíveis, os `quantos` usados mais
@@ -179,8 +179,23 @@ export function volumeNaUltimaHora(registros: readonly RegistroAgua[], agora: Da
   const fim = agora.getTime(), inicio = fim - 60 * 60 * 1000;
   return registros.reduce((total, item) => {
     const instante = Date.parse(item.recordedAt);
-    return instante > inicio && instante <= fim ? total + item.quantity : total;
+    return !item.fromCheck && instante > inicio && instante <= fim ? total + item.quantity : total;
   }, 0);
+}
+
+/**
+ * O que desmarcar o ciclo apaga: o que a própria marcação lançou e, se os goles do dia ainda alcançam a meta
+ * sem ela, os mais recentes até ficar abaixo. `mlBebidos` é o que foi registrado à mão e sairia junto.
+ */
+export function registrosAoDesmarcar(registros: readonly (RegistroAgua & { id: string })[], metaMl: number): { ids: string[]; mlBebidos: number } {
+  const ids = registros.filter(item => item.fromCheck).map(item => item.id);
+  const goles = registros.filter(item => !item.fromCheck).sort((a, b) => Date.parse(a.recordedAt) - Date.parse(b.recordedAt));
+  let soma = goles.reduce((total, item) => total + item.quantity, 0), mlBebidos = 0;
+  while (metaMl > 0 && soma >= metaMl && goles.length) {
+    const ultimo = goles.pop()!;
+    soma -= ultimo.quantity; mlBebidos += ultimo.quantity; ids.push(ultimo.id);
+  }
+  return { ids, mlBebidos };
 }
 
 /**

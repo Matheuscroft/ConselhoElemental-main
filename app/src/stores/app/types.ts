@@ -21,6 +21,8 @@ export interface AppState {
   drinkBeverage: (drink: { drinkId: string; volumeMl: number; mode: string; vesselId?: string }, date?: Date) => string;
   drinkWaterAmount: (volumeMl: number, date?: Date) => string;
   undoWater: (entryId: string) => void;
+  completeHydrationDay: (date: Date, timeSpentMinutes: number, metadata?: { timedSeconds?: number }) => void;
+  uncheckHydrationDay: (date: Date) => void;
   // ========== BOTICA (src/stores/app/botica.ts) ==========
   boticaSettings: () => BoticaSettings;
   saveBoticaItem: (entrada: EntradaItem, id?: string) => ItemBotica;
@@ -99,7 +101,7 @@ export interface AppState {
   updateHabit: (habitId: string, updates: Partial<Habit>) => void;
   configureHabitDailyTracking: (habitId: string, config: HabitDailyTracking) => void;
   /** `quantity` defaults to the counter's step; Hidratação passes the vessel's volume. */
-  recordHabitQuantity: (habitId: string, date: Date, options?: { quantity?: number; vesselId?: string; target?: number; drinkId?: string; drinkMode?: string; drinkVolumeMl?: number }) => string;
+  recordHabitQuantity: (habitId: string, date: Date, options?: { quantity?: number; vesselId?: string; target?: number; drinkId?: string; drinkMode?: string; drinkVolumeMl?: number; fromCheck?: boolean }) => string;
   removeHabitQuantity: (habitId: string, entryId: string) => void;
   deleteHabit: (habitId: string) => void;
   completeHabit: (

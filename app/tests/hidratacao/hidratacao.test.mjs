@@ -178,3 +178,28 @@ test('o contador genérico dos Ciclos não reconfigura a Hidratação', () => {
   assert.throws(() => store.getState().configureHabitDailyTracking(habit.id, { target: 3, step: 1, unit: 'L' }), /módulo de Hidratação/);
   assert.equal(store.getState().ensureHydrationHabit().id, habit.id);
 });
+
+test('marcar o ciclo lança o que faltava (em partes de até 2 L) e conclui; desmarcar apaga só o que a marcação lançou', () => {
+  const { store } = fixture();
+  store.getState().ensureHydrationHabit();
+  store.getState().saveHydrationProfile({ clima: 'ameno', metaManualMl: 3000 });
+  store.getState().drinkWaterAmount(500, hoje());
+  const prana = store.getState().user.prana;
+  store.getState().completeHydrationDay(hoje(), 0);
+  assert.equal(totalHoje(store), 3000);
+  assert.equal(ciclo(store).completions.length, 1);
+  assert.deepEqual(ciclo(store).dailyEntries.filter(item => item.fromCheck).map(item => item.quantity), [2000, 500]);
+  assert.equal(meta.passouDoLimiteNaHora(ciclo(store).dailyEntries, new Date()), false, 'o resumo do dia não dispara o aviso de excesso');
+  store.getState().uncheckHydrationDay(hoje());
+  assert.equal(totalHoje(store), 500);
+  assert.equal(ciclo(store).completions.length, 0);
+  assert.equal(store.getState().user.prana, prana);
+});
+
+test('desmarcar um dia enchido aos goles tira só os mais recentes, até ficar abaixo da meta', () => {
+  const registro = (id, quantity, minuto, extra) => ({ id, quantity, recordedAt: `2026-12-07T10:${minuto}:00.000Z`, ...extra });
+  const goles = [registro('a', 1000, '00'), registro('b', 800, '10'), registro('c', 300, '20')];
+  assert.deepEqual(meta.registrosAoDesmarcar(goles, 2000), { ids: ['c'], mlBebidos: 300 });
+  assert.deepEqual(meta.registrosAoDesmarcar([goles[0], registro('m', 1000, '30', { fromCheck: true })], 2000), { ids: ['m'], mlBebidos: 0 });
+  assert.deepEqual(meta.registrosAoDesmarcar([goles[0]], 2000), { ids: [], mlBebidos: 0 });
+});

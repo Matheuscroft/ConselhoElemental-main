@@ -42,6 +42,10 @@ import { RecurrenceEditor, resumoDaAgenda, type RecurrenceEditorValue } from '@/
 import { validateRecurrence, dateToInput } from '@/lib/temporal/recurrence';
 import { advanceDailyView } from '@/lib/cycles/daily-view';
 import { HydrationCycleLink } from '@/components/hidratacao/HydrationCycleLink';
+import { AguaDoCiclo, FundoDeAgua } from '@/components/hidratacao/AguaDoCiclo';
+import { findHydrationHabit, goalOf as metaDaAgua } from '@/stores/app/hydration';
+import { dailyQuantity } from '@/lib/cycles/daily-tracking';
+import { UNIDADE_AGUA, registrosAoDesmarcar } from '@/lib/hidratacao/meta';
 import { BoticaCycleLink } from '@/components/botica/BoticaCycleLink';
 import { BoticaDoseCartao, doseTomada, linhasDeDose, type LinhaDeDose } from '@/components/botica/BoticaDoseLinha';
 import { subitemKind } from '@/components/cycles/subitem-semantics';
@@ -946,17 +950,26 @@ export const Ciclos: React.FC = () => {
     return { minutos: minutosDaConclusao(segundos, habit.plannedTimeMinutes), medido: segundos ? { timedSeconds: segundos } : undefined };
   };
 
+  // O ciclo do módulo de Hidratação: o checkbox fala de água (um segundo ciclo vindo de outro aparelho segue comum).
+  const ehCicloDaAgua = (habit: Habit) => habit.id === findHydrationHabit(useAppStore.getState().habits)?.id;
+
   const handleQuickCompleteHabit = (habit: Habit) => {
     withCompletionLock(habit.id, () => {
     const { minutos, medido } = tempoAoMarcar(habit);
-    if (habit.childHabits.length > 0) completeHabitChild(habit.id, minutos, selectedDate, medido);
+    if (ehCicloDaAgua(habit)) useAppStore.getState().completeHydrationDay(selectedDate, minutos, medido);
+    else if (habit.childHabits.length > 0) completeHabitChild(habit.id, minutos, selectedDate, medido);
     else completeHabit(habit.id, minutos, selectedDate, medido);
     });
   };
 
   const handleQuickUncompleteHabit = (habit: Habit) => {
     withCompletionLock(habit.id, () => {
-      uncompleteHabit(habit.id, selectedDate);
+      if (!ehCicloDaAgua(habit)) { uncompleteHabit(habit.id, selectedDate); return; }
+      const { items } = dailyQuantity(habit.dailyEntries ?? [], selectedDate, UNIDADE_AGUA);
+      const { mlBebidos } = registrosAoDesmarcar(items, metaDaAgua(habit, selectedDate));
+      // Goles registrados à mão só saem com um sim.
+      if (mlBebidos > 0 && !window.confirm(`Desmarcar apaga ${mlBebidos.toLocaleString('pt-BR')} ml dos últimos registros de água. Continuar?`)) return;
+      useAppStore.getState().uncheckHydrationDay(selectedDate);
     });
   };
 
@@ -1952,17 +1965,20 @@ export const Ciclos: React.FC = () => {
                   const idCorpo = `conta-${habit.id}`;
                   const concluirPeloSelo = () => { handleQuickCompleteHabit(habit); marcarSelando(habit.id); };
                   const filhos = habit.childHabits || [];
+                  const agua = ehCicloDaAgua(habit);
                   const acoes: AcoesDoCartao = {
                     onMarcar: concluirPeloSelo,
                     onDesmarcar: () => handleQuickUncompleteHabit(habit),
-                    onIniciar: () => handleStartHabit(habit.id),
+                    // Água não se cronometra: o cartão dela enche em vez de executar.
+                    onIniciar: agua ? undefined : () => handleStartHabit(habit.id),
                     onSomar: modelo.origem === 'hidratacao' ? () => somarAoDia(habit) : undefined,
                     onPular: o.onPular,
                     onAlternarSubitens: () => toggleHabitChildExpansion(habit.id),
                   };
                   const pecas: PecasDoCartao = {
                     menu: completed ? null : o.menu,
-                    contador: habit.sourceModule === 'modulo_hidratacao' ? <HydrationCycleLink habit={habit} date={selectedDate} />
+                    contador: agua ? <AguaDoCiclo habit={habit} date={selectedDate} />
+                      : habit.sourceModule === 'modulo_hidratacao' ? <HydrationCycleLink habit={habit} date={selectedDate} />
                       : habit.sourceModule === 'modulo_botica' ? <BoticaCycleLink habit={habit} date={selectedDate} /> : null,
                     compositor: isAddTargetForHabit(habit.id) ? <CycleSubitemComposer name={newChildHabitName} points={newChildHabitPoints} minutes={newChildHabitMinutes}
                       onName={setNewChildHabitName} onPoints={setNewChildHabitPoints} onMinutes={setNewChildHabitMinutes}
@@ -1974,7 +1990,7 @@ export const Ciclos: React.FC = () => {
                   return (
                     <motion.div
                       key={`${chaveDoDia(selectedDate)}:${o.tipo === 'sequence' ? `sequence-${o.id}` : o.id}`}
-                      data-completed={completed} data-element={modelo.elemento} data-densidade={cycleDensity}
+                      data-completed={completed} data-element={modelo.elemento} data-densidade={cycleDensity} data-agua={agua ? '' : undefined}
                       data-aberta={aberta && cycleDensity !== 'detalhado' ? '' : undefined}
                       data-em-andamento={activeHabit === habit.id ? 'true' : undefined}
                       data-selando={selando.has(habit.id) ? 'true' : undefined}
@@ -1993,6 +2009,7 @@ export const Ciclos: React.FC = () => {
                       className={`cycle-routine-card ${CLASSE_DA_DENSIDADE[cycleDensity]} ds-pane material-pedra relative${arrastado ? ' opacity-50 scale-[0.99]' : ''}`}
                     >
                       <span className="cycle-luz" aria-hidden="true" />
+                      {agua && <FundoDeAgua habit={habit} date={selectedDate} />}
                       {cycleDensity === 'conta'
                         ? <ContaDoCiclo modelo={modelo} pecas={pecas} acoes={acoes} aberta={aberta} idCorpo={idCorpo} onAlternar={alternar} semana={semanaDoCiclo(habit.completions, selectedDate)} />
                         : cycleDensity === 'linha'

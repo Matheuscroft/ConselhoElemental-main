@@ -1,0 +1,57 @@
+/*
+ * O cartão da Hidratação nos Ciclos: o próprio cartão é o copo. A água sobe com o que foi bebido (só transform),
+ * com as mesmas cores do atalho redondo (atalho-de-agua.css). Os controles ficam por cima, legíveis em qualquer nível.
+ */
+
+.cycles-workspace .cycle-routine-card[data-agua] { isolation: isolate; border-color: rgb(112 196 246 / .38); }
+
+/* No Detalhado o copo usa a largura toda e o cartão fica mais baixo. */
+.cycles-workspace .cycle-routine-card.cyc-detalhado[data-agua] { gap: 6px; padding-block-end: 12px; }
+.cycle-routine-card.cyc-detalhado[data-agua] .cyc-det-corpo { gap: 6px; padding-inline-start: 6px; }
+
+.agua-fundo { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; container-type: size; }
+/* A massa ocupa o cartão inteiro e desce o que falta; vazio, sobra um fio no fundo. */
+.agua-massa { position: absolute; inset: 0; translate: 0 calc((1 - var(--nivel)) * (100cqh - 14px));
+  background: linear-gradient(180deg, rgb(52 138 205 / .42), rgb(20 70 134 / .62) 60%, rgb(12 44 92 / .7));
+  transition: translate 900ms cubic-bezier(.22,.9,.24,1); }
+/* Duas ondas na superfície, em sentidos contrários. */
+.agua-massa::before, .agua-massa::after { content: ''; position: absolute; inset-inline: -240px 0; inset-block-end: calc(100% - 1px); block-size: 10px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='10'%3E%3Cpath d='M0 10V5Q30 0 60 5T120 5V10Z' fill='%23348acd' fill-opacity='.42'/%3E%3C/svg%3E") repeat-x;
+  animation: agua-onda 7s linear infinite; }
+.agua-massa::after { block-size: 7px; opacity: .6; animation-duration: 11s; animation-direction: reverse; }
+@keyframes agua-onda { to { transform: translateX(240px); } }
+.agua-fundo[data-vazio] .agua-massa { opacity: .55; }
+/* Meta alcançada: cheio até a borda, com a luz na boca do copo. */
+.agua-fundo[data-cheio] .agua-massa { translate: 0 0; box-shadow: inset 0 2px 0 rgb(170 222 255 / .55), inset 0 18px 28px -14px rgb(150 214 255 / .5); }
+
+.agua-ciclo { display: grid; flex: 1 0 100%; inline-size: 100%; min-width: 0; gap: 6px; color: #eaf7ff; }
+.agua-leitura { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; font-variant-numeric: tabular-nums; text-shadow: 0 1px 6px rgb(0 0 0 / .65); }
+.agua-leitura strong { font-size: var(--ds-text-title); font-weight: 500; line-height: 1.1; }
+.agua-leitura span { font-size: var(--ds-text-small); color: rgb(234 247 255 / .78); }
+.agua-leitura em { margin-inline-start: auto; font-style: normal; font-size: var(--ds-text-micro); color: #a9ddff; }
+
+.agua-goles { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 6px; }
+.agua-gole { display: flex; justify-content: center; align-items: center; gap: 4px; min-width: 0; min-height: 44px; padding: 0 4px; cursor: pointer;
+  border: 1px solid rgb(150 214 255 / .28); border-radius: 10px 10px 16px 16px; background: rgb(8 22 44 / .62); color: #eaf7ff;
+  transition: scale var(--ds-duration-press, 120ms) var(--ds-ease, ease), border-color 150ms ease, background-color 150ms ease; }
+.agua-gole strong { font-size: var(--ds-text-small); font-weight: 600; font-variant-numeric: tabular-nums; }
+.agua-gole > svg { color: #7fd0ff; }
+.agua-gole:active { scale: .95; }
+.agua-gole[aria-expanded="true"] { border-color: #7fd0ff; }
+@media (hover: hover) { .agua-gole:hover { border-color: rgb(150 214 255 / .7); background: rgb(14 40 74 / .78); } }
+
+.agua-outro { display: flex; gap: 6px; }
+.agua-outro label { flex: 1; min-width: 0; }
+.agua-outro input { box-sizing: border-box; inline-size: 100%; min-height: 44px; padding: 0 12px; font-size: var(--ds-text-body); border: 1px solid rgb(150 214 255 / .35); border-radius: 12px; background: rgb(8 22 44 / .8); color: #eaf7ff; }
+.agua-outro button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: #7fd0ff; color: #06182c; font-weight: 600; cursor: pointer; }
+
+.agua-alerta { margin: 0; font-size: var(--ds-text-micro); color: #ffd9a0; }
+.agua-rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin-block: -6px -10px; }
+.agua-elo { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; color: rgb(234 247 255 / .82); font-size: var(--ds-text-micro); cursor: pointer; white-space: nowrap; }
+@media (hover: hover) { .agua-elo:hover { color: #fff; text-decoration: underline; } }
+.agua-gole:focus-visible, .agua-elo:focus-visible, .agua-outro input:focus-visible, .agua-outro button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .agua-massa { transition: none; }
+  .agua-massa::before, .agua-massa::after { animation: none; }
+}

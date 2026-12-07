@@ -5,7 +5,7 @@
  * É código do módulo: chama as ações do Core (ciclos), e o Core não importa nada daqui.
  */
 import {
-  AREA_NUTRICAO, SUBAREA_HIDRATACAO, UNIDADE_AGUA, calcularMetaDiaria, metaDoDia, readHydrationSettings, validarPerfil, validarRecipiente, validarVolume,
+  AREA_NUTRICAO, LIMITES, SUBAREA_HIDRATACAO, UNIDADE_AGUA, calcularMetaDiaria, metaDoDia, readHydrationSettings, registrosAoDesmarcar, validarPerfil, validarRecipiente, validarVolume,
   type HydrationSettings, type PerfilHidratacao, type Recipiente, type TipoRecipiente,
 } from '@/lib/hidratacao/meta';
 import { BEBIDAS, hidratacaoDe, type Modo } from '@/lib/hidratacao/bebidas';
@@ -22,7 +22,7 @@ export const findHydrationHabit = (habits: readonly Habit[]): Habit | undefined 
   habits.find(habit => habit.sourceModule === 'modulo_hidratacao' && !habit.parentId);
 
 /** The goal of a day: the one its records saved, or the current one when they saved none. */
-const goalOf = (habit: Habit, date: Date) => metaDoDia(habit.dailyEntries ?? [], dailyDateKey(date)) ?? habit.dailyTracking?.target ?? 0;
+export const goalOf = (habit: Habit, date: Date) => metaDoDia(habit.dailyEntries ?? [], dailyDateKey(date)) ?? habit.dailyTracking?.target ?? 0;
 
 /** Completion follows the day's goal: reaching it completes, dropping below it undoes. */
 export function settleHydrationDay(get: StoreGet, habitId: string, date: Date) {
@@ -114,6 +114,26 @@ export const createHydrationSlice = (_set: StoreSet, get: StoreGet) => ({
       ...(bebida.id === 'agua' ? {} : { drinkId: bebida.id, drinkVolumeMl: volume }),
       ...(mode === bebida.modoPadrao ? {} : { drinkMode: mode }),
     });
+  },
+
+  /** The cycle's checkbox: the person drank all that was left of the day's goal, so it is recorded and the cycle completes. */
+  completeHydrationDay: (date: Date, timeSpentMinutes: number, metadata?: { timedSeconds?: number }) => {
+    const habit = get().ensureHydrationHabit(), goal = goalOf(habit, date);
+    let missing = Math.ceil(goal - dailyQuantity(habit.dailyEntries ?? [], date, UNIDADE_AGUA).total);
+    // Each record keeps the module's per-record ceiling.
+    for (; missing > 0; missing -= LIMITES.volumeMaxMl) {
+      get().recordHabitQuantity(habit.id, date, { quantity: Math.min(missing, LIMITES.volumeMaxMl), target: goal, fromCheck: true });
+    }
+    const updated = get().habits.find(item => item.id === habit.id);
+    if (updated && !isHabitCompletedOnDate(updated, date)) get().completeHabit(habit.id, timeSpentMinutes, date, metadata);
+  },
+
+  uncheckHydrationDay: (date: Date) => {
+    const habit = findHydrationHabit(get().habits);
+    if (!habit) return;
+    const { ids } = registrosAoDesmarcar(dailyQuantity(habit.dailyEntries ?? [], date, UNIDADE_AGUA).items, goalOf(habit, date));
+    ids.forEach(id => get().removeHabitQuantity(habit.id, id));
+    settleHydrationDay(get, habit.id, date);
   },
 
   undoWater: (entryId: string) => {

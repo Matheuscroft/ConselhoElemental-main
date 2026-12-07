@@ -92,6 +92,7 @@ export const createHabitsSlice = (set: StoreSet, get: StoreGet) => ({
           ...(options?.drinkId ? { drinkId: options.drinkId } : {}),
           ...(options?.drinkMode ? { drinkMode: options.drinkMode } : {}),
           ...(options?.drinkVolumeMl !== undefined ? { drinkVolumeMl: options.drinkVolumeMl } : {}),
+          ...(options?.fromCheck ? { fromCheck: true } : {}),
           ...(options?.target !== undefined && Number.isFinite(options.target) && options.target > 0 ? { target: options.target } : {}) };
         get().updateHabit(habitId, { dailyEntries: [...(habit.dailyEntries ?? []), entry] });
         return entry.id;

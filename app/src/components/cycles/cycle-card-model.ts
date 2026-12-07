@@ -1,6 +1,7 @@
 import type { Habit } from '@/types';
 import type { ElementoId } from '@/lib/design/palette';
-import { dailyQuantity } from '@/lib/cycles/daily-tracking';
+import { dailyDateKey, dailyQuantity } from '@/lib/cycles/daily-tracking';
+import { metaDoDia } from '@/lib/hidratacao/meta';
 import { tempoMedioMin } from '@/lib/cycles/tempo-da-conclusao';
 import { cycleTimeLabel } from './cycle-time';
 import { subitemKind, summarizeSubitems } from './subitem-semantics';
@@ -115,7 +116,8 @@ function contadorDo(habit: Habit, data: Date, origem: ModeloDoCartao['origem']):
     return { total: tomadas, meta: config.target, passo: 1, unidade: config.unit };
   }
   const { total } = dailyQuantity(habit.dailyEntries ?? [], data, config.unit);
-  return { total, meta: config.target, passo: config.step, unidade: config.unit };
+  // Um dia passado é comparado com a meta que valia nele.
+  return { total, meta: metaDoDia(habit.dailyEntries ?? [], dailyDateKey(data)) ?? config.target, passo: config.step, unidade: config.unit };
 }
 
 /** O dado único da Linha: o contador, senão as etapas, senão o horário, senão a duração. */
@@ -175,7 +177,8 @@ export function modeloDoCartao(
     tipo: entrada.sequencia ? 'sequence' : 'habit',
     habit,
     titulo: habit.title,
-    descricao: habit.description || null,
+    // O texto do módulo de água não vai no cartão: o desenho já diz o que é.
+    descricao: origem === 'hidratacao' ? null : habit.description || null,
     elemento,
     area: semCategoria || !area ? null : area.name,
     subarea: subarea?.name ?? null,
@@ -185,7 +188,8 @@ export function modeloDoCartao(
     horario,
     ofensiva: habit.streak || 0,
     concluido,
-    estado: estadoDaMarca(habit, ctx.concluido),
+    // Água já bebida, meta ainda não: o checkbox fica no meio.
+    estado: !concluido && origem === 'hidratacao' && (contador?.total ?? 0) > 0 ? 'parcial' : estadoDaMarca(habit, ctx.concluido),
     subitens,
     contador,
     origem,

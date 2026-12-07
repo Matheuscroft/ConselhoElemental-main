@@ -16,6 +16,7 @@ import {
   type ClimaHidratacao, type PerfilHidratacao, type Recipiente, type TipoRecipiente,
 } from '@/lib/hidratacao/meta';
 import { areaHref } from '@/components/elemental/navigation';
+import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 import './hidratacao.css';
 
 const ml = (value: number) => `${value.toLocaleString('pt-BR')} ml`;
@@ -79,7 +80,7 @@ export function Hidratacao() {
   const fechar = () => { if (location.key !== 'default') navigate(-1); else navigate(areaHref('terra', AREA_NUTRICAO)); };
   const ultimo = items[items.length - 1];
 
-  return <main id="main-content" className="elemental-system hidratacao brim-tela" data-element="agua">
+  return <><main id="main-content" className="elemental-system hidratacao brim-tela" data-element="agua">
     <Brim recipientes={visiveis} total={total} alvo={alvo} inicial={ultimo && { drinkId: ultimo.drinkId, vesselId: ultimo.vesselId, mode: ultimo.drinkMode }}
       alcancada={alcance ? `Meta alcançada às ${hora(alcance.registro.recordedAt)}.${concluido ? ' O ciclo de hoje está concluído.' : ''}${alcance.excedenteMl > 0 ? ` +${ml(alcance.excedenteMl)} acima.` : ''}` : ''}
       onFechar={fechar} onAjustes={() => setAjustes('tudo')} onMeta={() => setAjustes('meta')} onAdicionar={adicionar}
@@ -113,7 +114,8 @@ export function Hidratacao() {
         </>}
       </DialogContent>
     </Dialog>
-  </main>;
+  </main>
+  <MobileBottomNav /></>;
 }
 
 const chaveDoVaso = (tipo: TipoRecipiente) => `vaso-${tipo}`;

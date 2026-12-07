@@ -103,6 +103,17 @@ export function Brim({ recipientes, total, alvo, inicial, alcancada, onFechar, o
       </div>
       <button type="button" className="brim-redondo" aria-label="Fechar" onClick={onFechar}><X size={18} aria-hidden="true" /></button>
     </div>
+    <div className="brim-hoje">
+      <button type="button" className="brim-meta-botao" onClick={onMeta} aria-label={`Hoje ${numero(total)} de ${numero(alvo)} ml. Mudar a meta`}>
+        <b>{numero(hoje)}</b> <span>/ {numero(alvo)} ml</span><PencilLine size={14} aria-hidden="true" />
+      </button>
+      <span className="brim-barra" aria-hidden="true"><i style={{ transform: `scaleX(${alvo ? Math.min(1, total / alvo) : 0})` }} /></span>
+      <div className="brim-situacao">
+        <span>{falta > 0 ? `Hoje, faltam ${numero(falta)} ml` : 'Hoje'}</span>
+        {registrado && <button type="button" className="brim-desfazer" onClick={() => { onDesfazer(); setRegistrado(false); }}><Undo2 size={13} aria-hidden="true" />Desfazer</button>}
+      </div>
+    </div>
+    <p className="brim-meta" aria-live="polite">{alcancada}</p>
     <p className="brim-nome" key={bebida.id}>{bebida.nome}</p>
     {agua && recipientes.length > 0 && <div className="brim-vasos" ref={prateleira} role="radiogroup" aria-label="Recipiente">
       {recipientes.map(item => <button key={item.id} type="button" role="radio" aria-checked={item.id === vaso.id}
@@ -144,15 +155,6 @@ export function Brim({ recipientes, total, alvo, inicial, alcancada, onFechar, o
       {bebendo ? <><Check size={18} aria-hidden="true" />Registrado</> : `Adicionar ${numero(volume)} ml`}
     </button>
 
-    <div className="brim-hoje">
-      <button type="button" className="brim-meta-botao" onClick={onMeta} aria-label={`Hoje ${numero(total)} de ${numero(alvo)} ml. Mudar a meta`}>
-        <strong>Hoje</strong> <b>{numero(hoje)}</b> <span>/ {numero(alvo)} ml</span><PencilLine size={11} aria-hidden="true" />
-      </button>
-      <span className="brim-barra" aria-hidden="true"><i style={{ transform: `scaleX(${alvo ? Math.min(1, total / alvo) : 0})` }} /></span>
-      {registrado ? <button type="button" className="brim-desfazer" onClick={() => { onDesfazer(); setRegistrado(false); }}><Undo2 size={13} aria-hidden="true" />Desfazer</button>
-        : falta > 0 && <span className="brim-falta">faltam {numero(falta)}</span>}
-    </div>
-    <p className="brim-meta" aria-live="polite">{alcancada}</p>
   </div>;
 }
 

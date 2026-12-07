@@ -4,9 +4,9 @@
 
 /* The Brim screen: night navy, calm and one screen tall. */
 .brim-tela { --tinta: #f2efe7; --suave: #aab4c4; --el-text: 242 239 231; --el-muted: 170 180 196; color-scheme: dark; position: relative; min-height: 100dvh; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); align-content: stretch;
-  padding: calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 12px); color: var(--tinta);
+  padding: calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) * .4 + 72px); color: var(--tinta);
   background: linear-gradient(180deg, #131d31, #0c1220 70%, #080b12); font-family: Inter, 'Inter Fallback', sans-serif; }
-.brim-tela.hidratacao { color: var(--tinta); padding-bottom: calc(env(safe-area-inset-bottom) + 12px); }
+.brim-tela.hidratacao { color: var(--tinta); padding-bottom: calc(env(safe-area-inset-bottom) * .4 + 72px); }
 .brim-tela :is(button, input):focus-visible, .brim-tela [role="slider"]:focus-visible { outline: 2px solid #7cc4ee; outline-offset: 2px; }
 .brim { display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; text-align: center; }
 .brim > * { min-inline-size: 0; max-inline-size: 100%; }
@@ -26,17 +26,15 @@
 .brim .brim-volume { margin-top: 4px; }
 .brim-redondo { display: grid; place-items: center; flex: none; inline-size: 44px; block-size: 44px; border-radius: 50%; cursor: pointer; color: var(--tinta);
   background: rgb(255 255 255 / .06); border: 1px solid rgb(242 239 231 / .07); box-shadow: 0 2px 8px rgb(0 0 0 / .06); transition: transform 160ms ease; }
-.brim .brim-nome { margin-top: 6px; font-size: var(--ds-text-lead); font-weight: 600; letter-spacing: -.01em; }
-.brim .brim-volume { font: 700 3.5rem/1.05 Inter, 'Inter Fallback', sans-serif; letter-spacing: -.035em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.brim .brim-nome { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.brim .brim-volume { font: 700 var(--ds-text-hero)/1.05 Inter, 'Inter Fallback', sans-serif; letter-spacing: -.035em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .brim-volume small { margin-inline-start: 3px; font-size: var(--ds-text-body); font-weight: 500; letter-spacing: 0; color: var(--suave); }
 .brim .brim-fatos { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 12px; margin-top: 6px; font-size: var(--ds-text-micro); color: var(--suave); }
 .brim-fatos > span { display: inline-flex; align-items: center; gap: 4px; }
 .brim-fatos strong { color: var(--tinta); font-weight: 600; }
 .brim-gota { color: #2390c4; fill: #2390c4; }
-@media (prefers-reduced-motion: no-preference) { .brim-nome { animation: brim-nome 420ms ease both; } }
-@keyframes brim-nome { from { opacity: 0; filter: blur(8px); } to { opacity: 1; filter: blur(0); } }
 
-.brim-palco { position: relative; flex: 1 1 240px; inline-size: 100%; min-height: 220px; max-height: 360px; margin-top: 8px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: ns-resize; }
+.brim-palco { position: relative; flex: 1 1 150px; inline-size: 100%; min-height: 150px; max-height: 360px; margin-top: 8px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: ns-resize; }
 .brim-tela-gl, .brim-palco > .brim-vidro { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
 /* Fallback drawing for devices without WebGL, and the carousel before the renders are ready. */
 .brim-sombra { fill: rgb(0 0 0 / .3); }
@@ -74,9 +72,7 @@
   font-family: inherit; font-weight: 600; line-height: 1; font-size: var(--ds-text-body); font-variant-numeric: tabular-nums; color: #0a1220; background: var(--tinta); box-shadow: 0 10px 22px rgb(0 0 0 / .22); transition: transform 160ms ease, background-color 240ms ease; }
 .brim-adicionar:disabled { color: var(--tinta); background: #1c6f98; cursor: default; }
 :is(.brim-redondo, .brim-atalhos > button, .brim-carrossel button, .brim-adicionar):active { transform: scale(.965); }
-.brim-meta-botao { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding-inline: 8px; border: 0; border-radius: 999px; cursor: pointer; font: inherit; color: var(--tinta); background: transparent; }
-.brim-meta-botao strong { margin-inline-end: 4px; }
-.brim-falta { white-space: nowrap; }
+.brim-meta-botao { display: inline-flex; align-items: baseline; gap: 6px; min-height: 44px; padding-inline: 8px; border: 0; border-radius: 999px; cursor: pointer; font: inherit; color: var(--tinta); background: transparent; }
 
 /* Steam over a hot drink. */
 .brim-vapor { position: absolute; inset-inline: 0; display: flex; justify-content: center; gap: 22px; block-size: 90px; pointer-events: none; }
@@ -89,11 +85,13 @@
 }
 @keyframes brim-vapor { 0% { opacity: 0; transform: translate(0, 24px) scale(.7, .6); } 40% { opacity: .55; transform: translate(7px, 0) scale(1); } 100% { opacity: 0; transform: translate(-6px, -30px) scale(1.5, 1.15); } }
 
-.brim-hoje { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 32px; margin-top: 4px; font-size: var(--ds-text-micro); font-variant-numeric: tabular-nums; }
-.brim-hoje strong { font-weight: 600; margin-inline-end: 4px; }
-.brim-hoje span { color: var(--suave); }
-.brim-barra { display: block; inline-size: 46px; block-size: 4px; overflow: hidden; border-radius: 999px; background: rgb(242 239 231 / .12); }
-.brim-barra > i { display: block; block-size: 100%; background: #2390c4; transform-origin: 0 50%; transition: transform 800ms cubic-bezier(.2,.8,.2,1); }
+/* O consumo do dia abre a tela: o maior número dela. */
+.brim-hoje { display: grid; justify-items: center; gap: 6px; inline-size: 100%; margin-top: 10px; font-variant-numeric: tabular-nums; }
+.brim-hoje b { font-size: var(--ds-text-hero); font-weight: 700; line-height: 1; letter-spacing: -.03em; }
+.brim-meta-botao > span { font-size: var(--ds-text-body); color: var(--suave); }
+.brim-barra { display: block; inline-size: 100%; block-size: 10px; overflow: hidden; border-radius: 999px; background: rgb(242 239 231 / .12); }
+.brim-barra > i { display: block; block-size: 100%; background: linear-gradient(90deg, #1c6f98, #57bdee); transform-origin: 0 50%; transition: transform 800ms cubic-bezier(.2,.8,.2,1); }
+.brim-situacao { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 32px; font-size: var(--ds-text-small); color: var(--suave); }
 .brim-desfazer { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding-inline: 10px; border: 0; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 600; color: var(--tinta); background: rgb(242 239 231 / .07); }
 .brim .brim-meta { font-size: var(--ds-text-micro); color: #7cc4ee; }
 .brim .brim-meta:empty { display: none; }
@@ -101,8 +99,12 @@
 .brim-tela > .hidra-alerta { margin: 8px 0 0; padding: 10px 14px; font-size: var(--ds-text-micro); line-height: 1.45; color: #f6dfa4; background: #33290f; border: 1px solid #8a6d28; border-radius: 14px; }
 
 @media (max-height: 740px) {
-  .brim .brim-volume { font: 700 2.8rem/1.05 Inter, 'Inter Fallback', sans-serif; }
-  .brim-palco { min-height: 132px; flex-basis: 132px; margin-top: 2px; }
+  .brim .brim-volume { font: 700 var(--ds-text-display)/1.05 Inter, 'Inter Fallback', sans-serif; }
+  .brim-palco { min-height: 120px; flex-basis: 120px; margin-top: 2px; }
+  .brim-hoje { margin-top: 2px; gap: 2px; }
+  .brim-barra { block-size: 6px; }
+  .brim-situacao { min-height: 24px; }
+  .brim .brim-fatos, .brim-legenda { display: none; }
   .brim-vasos { margin-top: 2px; }
   .brim-vasos button { min-block-size: 32px; }
   .brim .brim-fatos { margin-top: 2px; }
