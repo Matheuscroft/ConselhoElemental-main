@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 06/12/2026 · `20e9c13` · Botica: o verbo da dose acompanha o tipo do item (Tomei para o que se engole, Apliquei para pomada, creme, gel, adesivo e afins, Usei para spray, gotas, aparelho e afins), no botão, no registro e no aviso de embalagem vencida. Sem mudança de XP nem de Prana.
 - 06/12/2026 · `0f514ea` · Botica: cadastro em telas, uma decisão de cada vez (tipo, nome e compostos, aparência, frequência, horários e dose, estoque e lembretes, revisão). 20 tipos com ícone, "Doses restantes" para informar quanto há e "Lembrete de reabastecimento" que liga e desliga o aviso. Dose retroativa pontua como nos ciclos (decisão de Matheus). Sem mudança de XP nem de Prana.
 - 06/12/2026 · `6f651d0` · Botica, fase 3 (parte do código): aviso com o app fechado por Web Push, escrito e testado mas **desligado**: o botão só aparece com a chave VAPID e a migração do servidor não foi aplicada (espera o "sim" de Matheus). O aparelho envia só os horários das doses; o texto da notificação é genérico. Sem mudança de XP nem de Prana.
 - 06/12/2026 · `a98d676` · Botica, fase 2: aparência do item (um ícone desenhado por forma, 10 cores com nome, segunda cor e, no comprimido, formato redondo, oval ou alongado); aparece nas doses e na lista de itens. Só aparência; sem mudança de XP nem de Prana.
