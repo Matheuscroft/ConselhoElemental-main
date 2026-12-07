@@ -10,7 +10,7 @@ import { findBoticaHabit } from '@/stores/app/botica';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import {
   CATEGORIAS, descreverCompostos, adesaoDosDias, previsaoDoFrasco, pausadoAgora, situacaoDaValidade, resumoDeAdesao, buscarItens, dosesDoDia, estoqueDe, formaDe, readBoticaSettings, unidadeDe, situacaoDoEstoque,
-  type ItemBotica,
+  type ItemBotica, verboDe,
 } from '@/lib/botica/itens';
 import { entradaDe, movimentoDeEstoque, rascunhoDe, rascunhoNovo, type Rascunho } from '@/lib/botica/assistente';
 import { listaParaMedico } from '@/lib/botica/lista';
@@ -26,6 +26,8 @@ const erroDe = (error: unknown) => error instanceof Error ? error.message : 'Nã
 const num = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
 const hora = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 const rotuloDose = (item: ItemBotica, dose: number) => `${num(dose)} ${unidadeDe(item.forma, dose)}`;
+
+const cap = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice(1);
 
 export function Botica() {
   const id = useId();
@@ -146,15 +148,15 @@ export function Botica() {
           const quandoDe = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number), quando = new Date(dia.data); quando.setHours(h, m, 0, 0); return quando; };
           return <li key={`${item.id}:${horario.id}`} className="ds-linha botica-dose" data-estado={dose.estado}>
             <span><PilulaIcone forma={item.forma} aparencia={item.aparencia} /><strong>{item.nome}</strong> <small>{horario.hora} · {rotuloDose(item, horario.dose)}</small>
-              {dia.ehHoje && situacaoDaValidade(item, hoje)?.vencida && <small className="botica-marco" role="status">Embalagem vencida: confira antes de tomar</small>}
-              {dose.estado === 'tomada' && dose.registradaEm && <small className="botica-marco">Tomada às {hora(dose.registradaEm)}</small>}
+              {dia.ehHoje && situacaoDaValidade(item, hoje)?.vencida && <small className="botica-marco" role="status">Embalagem vencida: confira antes de {verboDe(item.forma).infinitivo}</small>}
+              {dose.estado === 'tomada' && dose.registradaEm && <small className="botica-marco">{cap(verboDe(item.forma).passado)} às {hora(dose.registradaEm)}</small>}
               {dose.estado === 'pulada' && <small className="botica-marco">Pulada</small>}
-              {dose.estado === 'esquecida' && <small className="botica-marco">Não tomada</small>}
+              {dose.estado === 'esquecida' && <small className="botica-marco">Não {verboDe(item.forma).passado}</small>}
             </span>
             <span className="botica-acoes">
               {marcada ? <button type="button" className="ds-elo" aria-label={`Desfazer ${item.nome} das ${horario.hora}`} onClick={() => agir(() => store.undoBoticaDose(item.id, horario.id, dia.data), 'Registro desfeito.')}><Undo2 size={16} aria-hidden="true" />Desfazer</button>
                 : agivel ? <>
-                  <button type="button" className="ds-elo" onClick={() => agir(() => { store.takeBoticaDose(item.id, horario.id, dia.data, dia.ehHoje ? undefined : quandoDe(horario.hora)); }, `${item.nome} marcado.`)}><Check size={16} aria-hidden="true" />Tomei</button>
+                  <button type="button" className="ds-elo" onClick={() => agir(() => { store.takeBoticaDose(item.id, horario.id, dia.data, dia.ehHoje ? undefined : quandoDe(horario.hora)); }, `${item.nome} marcado.`)}><Check size={16} aria-hidden="true" />{verboDe(item.forma).eu}</button>
                   <button type="button" className="ds-elo" aria-expanded={outroHorario?.doseId === horario.id} onClick={() => setOutroHorario(atual => atual?.doseId === horario.id ? null : { itemId: item.id, doseId: horario.id, hora: horario.hora })}><Clock size={16} aria-hidden="true" />Outro horário</button>
                   <button type="button" className="ds-elo" onClick={() => agir(() => store.skipBoticaDose(item.id, horario.id, dia.data), 'Dose pulada. Não conta como tomada.')}><SkipForward size={16} aria-hidden="true" />Pular</button>
                 </> : <small>{item.arquivado ? 'Item arquivado' : 'Item pausado'}</small>}
@@ -162,7 +164,7 @@ export function Botica() {
             {outroHorario?.doseId === horario.id && <form className="botica-inline" onSubmit={event => {
               event.preventDefault();
               agir(() => { store.takeBoticaDose(item.id, horario.id, dia.data, quandoDe(outroHorario.hora)); setOutroHorario(null); }, `${item.nome} marcado às ${outroHorario.hora}.`);
-            }}><label>Tomei às <CampoHora rotulo="Hora em que tomou" obrigatorio value={outroHorario.hora} onChange={hora => setOutroHorario({ ...outroHorario, hora })} /></label><button type="submit" className="ds-elo">Registrar</button></form>}
+            }}><label>{verboDe(item.forma).eu} às <CampoHora rotulo={`Hora da dose de ${item.nome}`} obrigatorio value={outroHorario.hora} onChange={hora => setOutroHorario({ ...outroHorario, hora })} /></label><button type="submit" className="ds-elo">Registrar</button></form>}
           </li>;
         })}</ol>}
       </section>

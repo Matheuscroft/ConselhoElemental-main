@@ -101,3 +101,12 @@ test('assistente desenhado: cada tela aparece e a revisão lista o item com o bo
   assert.match(html, /role="progressbar"[^>]*aria-valuenow="1"/);
   assert.match(html, /Cancelar/);
 });
+
+test('o verbo da dose acompanha o tipo do item', () => {
+  const { verboDe } = lib;
+  assert.equal(verboDe('comprimido').eu, 'Tomei');
+  assert.equal(verboDe('pomada').eu, 'Apliquei');
+  assert.equal(verboDe('adesivo').eu, 'Apliquei');
+  assert.equal(verboDe('aparelho').eu, 'Usei');
+  assert.equal(verboDe('spray').eu, 'Usei');
+});

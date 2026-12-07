@@ -58,6 +58,17 @@ export const formaDe = (forma: FormaBotica) => FORMAS.find(item => item.valor ==
 /** A unidade da dose no singular até 1 (0,5 comprimido, 1 comprimido) e no plural acima disso (1,5 comprimidos, 20 comprimidos). */
 export const unidadeDe = (forma: FormaBotica, quantidade: number) => Math.abs(quantidade) > 1 ? formaDe(forma).plural : formaDe(forma).unidade;
 
+/** O verbo de cada forma: tomar o que se engole, aplicar o que vai na pele, usar o que se inala, borrifa ou liga. */
+export interface VerboBotica { eu: string; passado: string; infinitivo: string }
+const TOMAR: VerboBotica = { eu: 'Tomei', passado: 'tomada', infinitivo: 'tomar' };
+const APLICAR: VerboBotica = { eu: 'Apliquei', passado: 'aplicada', infinitivo: 'aplicar' };
+const USAR: VerboBotica = { eu: 'Usei', passado: 'usada', infinitivo: 'usar' };
+const VERBOS: Partial<Record<FormaBotica, VerboBotica>> = {
+  topico: APLICAR, creme: APLICAR, gel: APLICAR, espuma: APLICAR, locao: APLICAR, pomada: APLICAR, adesivo: APLICAR, injecao: APLICAR, shampoo: APLICAR,
+  aparelho: USAR, spray: USAR, inalador: USAR, gotas: USAR, colirio: USAR, supositorio: USAR, outro: USAR,
+};
+export const verboDe = (forma: FormaBotica): VerboBotica => VERBOS[forma] ?? TOMAR;
+
 export interface HorarioBotica { id: string; hora: string; dose: number }
 /** Uma substância do item, com a concentração (ex.: "Paracetamol", "500 mg"). Um item pode ter vários (remédio combinado). */
 export interface CompostoBotica { nome: string; concentracao?: string }
