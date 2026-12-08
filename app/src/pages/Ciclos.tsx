@@ -2027,7 +2027,7 @@ export const Ciclos: React.FC = () => {
                       : agua ? <AguaDoCiclo habit={habit} date={selectedDate} />
                       : habit.sourceModule === 'modulo_hidratacao' ? <HydrationCycleLink habit={habit} date={selectedDate} />
                       : habit.sourceModule === 'modulo_botica' ? <DosesDoCiclo habit={habit} date={selectedDate} />
-                      : habit.sourceModule === 'modulo_leitura' ? <LeituraDoCiclo habit={habit} /> : null,
+                      : habit.sourceModule === 'modulo_leitura' ? <LeituraDoCiclo habit={habit} date={selectedDate} /> : null,
                     compositor: isAddTargetForHabit(habit.id) ? <CycleSubitemComposer name={newChildHabitName} points={newChildHabitPoints} minutes={newChildHabitMinutes}
                       onName={setNewChildHabitName} onPoints={setNewChildHabitPoints} onMinutes={setNewChildHabitMinutes}
                       onAdd={() => handleAddChildHabit(habit.id)} onCancel={() => setActiveAddHabitTarget(null)} /> : null,

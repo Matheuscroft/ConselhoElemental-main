@@ -141,7 +141,10 @@ export const createHabitsSlice = (set: StoreSet, get: StoreGet) => ({
       uncompleteHabit: (habitId, completionDate) => {
         // Reutiliza as mesmas regras de desmarcar de subitens,
         // inclusive para agregadores e descendentes no dia selecionado.
+        const antes = get().habits.find(item => item.id === habitId);
         get().uncompleteHabitChild(habitId, completionDate);
+        // Desmarcar a leitura devolve a página do livro à da sessão anterior.
+        if (antes?.sourceModule === 'modulo_leitura') get().alinharPagina(antes.completions);
       },
 
       duplicateHabit: (habitId) => {

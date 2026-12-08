@@ -50,6 +50,12 @@ export interface PlanoDeLeitura {
   minutos: number;
 }
 
+/** Foco da sessão (ADR-006, item 4): registro, sem efeito nos pontos. */
+export const FOCOS = [{ id: 'disperso', nome: 'Disperso' }, { id: 'ok', nome: 'Ok' }, { id: 'imerso', nome: 'Imerso' }] as const;
+export type FocoDaLeitura = typeof FOCOS[number]['id'];
+/** O que fica na conclusão do dia: o livro lido e, se informados, a página e o foco. */
+export interface LeituraDaSessao { bookId: string; pagina?: number; foco?: FocoDaLeitura }
+
 export interface Livro {
   id: string;
   titulo: string;

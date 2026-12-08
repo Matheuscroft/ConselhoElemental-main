@@ -1,15 +1,70 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
-import type { Habit } from '@/types';
+import { ArrowUpRight, PencilLine } from 'lucide-react';
+import type { Habit, HabitCompletion } from '@/types';
+import { completionDay } from '@/lib/cycles/completion-day';
+import { FOCOS, type FocoDaLeitura, type Livro } from '@/lib/leitura/livros';
 import { useAppStore } from '@/stores/appStore';
 import '@/pages/biblioteca.css';
 
-/** Em Ciclos, o ciclo de leitura mostra a página e abre a Biblioteca. */
-export function LeituraDoCiclo({ habit }: { habit: Habit }) {
+const erroDe = (error: unknown) => error instanceof Error ? error.message : 'Não foi possível salvar.';
+
+/** "Parei na página" e foco da sessão feita. Nada aqui muda os pontos; dá para pular e preencher depois. */
+function Sessao({ sessao, livro, date }: { sessao: HabitCompletion; livro: Livro; date: Date }) {
+  const salvo = sessao.leitura;
+  const feito = salvo?.pagina !== undefined || salvo?.foco !== undefined;
+  const [editando, setEditando] = useState(false);
+  const [pagina, setPagina] = useState(salvo?.pagina !== undefined ? String(salvo.pagina) : '');
+  const [foco, setFoco] = useState<FocoDaLeitura | undefined>(salvo?.foco);
+  const [erro, setErro] = useState('');
+
+  if (feito && !editando) return <div className="biblioteca-sessao">
+    <span>{[salvo?.pagina !== undefined ? `Parou na página ${salvo.pagina}` : null, FOCOS.find(item => item.id === salvo?.foco)?.nome].filter(Boolean).join(' · ')}</span>
+    <button type="button" className="ds-elo" onClick={() => setEditando(true)}><PencilLine size={16} aria-hidden="true" />Editar</button>
+  </div>;
+
+  return <form className="biblioteca-sessao" onSubmit={event => {
+    event.preventDefault();
+    try {
+      useAppStore.getState().registrarLeitura(date, { pagina: pagina.trim() ? Number(pagina) : undefined, foco });
+      setErro(''); setEditando(false);
+    } catch (error) { setErro(erroDe(error)); }
+  }}>
+    <label>Parei na página<input type="number" inputMode="numeric" min={0} max={livro.paginas} placeholder={String(livro.paginaAtual)} value={pagina} onChange={event => setPagina(event.target.value)} /></label>
+    <div role="group" aria-label="Foco da leitura" className="biblioteca-focos">
+      {FOCOS.map(item => <button key={item.id} type="button" className="ds-elo" aria-pressed={foco === item.id} onClick={() => setFoco(atual => atual === item.id ? undefined : item.id)}>{item.nome}</button>)}
+    </div>
+    <button type="submit" className="ds-elo" disabled={!pagina.trim() && !foco}>Salvar</button>
+    {erro && <p className="biblioteca-erro" role="alert">{erro}</p>}
+  </form>;
+}
+
+/** Em Ciclos, o ciclo de leitura deixa escolher o livro, registra a página e abre a Biblioteca. */
+export function LeituraDoCiclo({ habit, date }: { habit: Habit; date: Date }) {
   const books = useAppStore(state => state.books);
+  const [erro, setErro] = useState('');
   const livro = books.find(item => item.id === habit.sourceRefId);
-  return <div className="biblioteca-ciclo">
-    {livro && <span>Página {livro.paginaAtual} de {livro.paginas}</span>}
-    <Link className="ds-elo" to="/biblioteca">Abrir Biblioteca<ArrowUpRight size={16} aria-hidden="true" /></Link>
+  const sessao = habit.completions.find(item => completionDay(item).toDateString() === date.toDateString());
+  const lido = books.find(item => item.id === sessao?.leitura?.bookId);
+  const opcoes = books.filter(item => item.id === habit.sourceRefId || (item.estado !== 'lido' && item.paginaAtual < item.paginas));
+
+  return <div className="biblioteca-ciclo biblioteca">
+    <label>{sessao ? 'Próxima leitura' : 'Livro'}
+      <select value={livro?.id ?? ''} onChange={event => {
+        try { useAppStore.getState().trocarLivroDaVez(event.target.value); setErro(''); } catch (error) { setErro(erroDe(error)); }
+      }}>
+        {!livro && <option value="" disabled>Escolha um livro</option>}
+        {opcoes.map(item => <option key={item.id} value={item.id}>{item.titulo}</option>)}
+      </select>
+    </label>
+    {erro && <p className="biblioteca-erro" role="alert">{erro}</p>}
+    {sessao && lido && <>
+      <small>Lido neste dia: {lido.titulo}</small>
+      <Sessao key={sessao.id} sessao={sessao} livro={lido} date={date} />
+    </>}
+    <div className="biblioteca-acoes">
+      {livro && <span>Página {livro.paginaAtual} de {livro.paginas}</span>}
+      <Link className="ds-elo" to="/biblioteca">Abrir Biblioteca<ArrowUpRight size={16} aria-hidden="true" /></Link>
+    </div>
   </div>;
 }

@@ -256,6 +256,8 @@ export interface HabitCompletion {
   xpRuleset?: 'cycle-xp-v1';
   /** Cycles with two or three areas (08/12/2026): each area's part of `xpAwarded`, the primary first. Absent with one area. */
   xpShares?: { areaId: string; subareaId: string | null; elementId: ElementId; xp: number }[];
+  /** Reading cycle only (ADR-006): the book of that day and, if informed, page and focus. Never scored. */
+  leitura?: import('@/lib/leitura/livros').LeituraDaSessao;
   /** Faísca de Fogo paid with this completion (from 01/12/2026). */
   fireSpark?: number;
   plannedScoreAtCompletion?: number;

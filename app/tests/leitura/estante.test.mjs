@@ -64,6 +64,33 @@ test('o livro da vez vira um ciclo só: base 5, 70/30 pelo gênero, uma sessão 
   assert.ok(ciclos()[0].recurrenceConfig.until);
 });
 
+test('trocar o livro no ciclo e registrar página e foco não mexem nos pontos', () => {
+  const { core } = fixture();
+  const s = () => core.getState();
+  const a = s().addBook(livro({ titulo: 'A', paginaInicial: 10 }));
+  const b = s().addBook(livro({ titulo: 'B' }));
+  s().startReading(a.id, { meta: { porDia: 20 }, recurrenceType: 'DAILY', recurrenceConfig: {}, minutos: 30 });
+  const ciclo = () => s().habits.find(habit => habit.sourceModule === 'modulo_leitura');
+  const pagina = id => s().books.find(item => item.id === id).paginaAtual;
+  const hoje = new Date();
+  assert.throws(() => s().registrarLeitura(hoje, { pagina: 30 }), /Marque a leitura/);
+  s().trocarLivroDaVez(b.id);
+  assert.deepEqual([ciclo().title, ciclo().sourceRefId, ciclo().plannedTimeMinutes], ['Ler: B', b.id, 30]);
+  s().completeHabit(ciclo().id, 30, hoje);
+  const [feita] = ciclo().completions;
+  assert.equal(feita.leitura.bookId, b.id);
+  s().trocarLivroDaVez(a.id);
+  assert.equal(ciclo().completions[0].leitura.bookId, b.id, 'o dia continua com o livro lido');
+  const xp = s().user.xp_air;
+  assert.throws(() => s().registrarLeitura(hoje, { pagina: 999 }), /vai de 0 a 416/);
+  s().registrarLeitura(hoje, { pagina: 42, foco: 'imerso' });
+  assert.deepEqual(ciclo().completions[0].leitura, { bookId: b.id, pagina: 42, foco: 'imerso' });
+  assert.deepEqual([pagina(b.id), pagina(a.id)], [42, 10]);
+  assert.deepEqual([ciclo().completions[0].scoreEarned, s().user.xp_air], [feita.scoreEarned, xp]);
+  s().uncompleteHabit(ciclo().id, hoje);
+  assert.equal(pagina(b.id), 0, 'desmarcar devolve a página');
+});
+
 async function savedCopy(prepare) {
   const f = fixture(); prepare(f.core.getState);
   const text = await f.createProgressBackup(f.captureProgress('http://fixture.test'));
