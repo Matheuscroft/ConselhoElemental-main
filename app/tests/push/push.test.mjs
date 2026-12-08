@@ -118,3 +118,29 @@ test('servidor: a migração protege as tabelas por linha e não carrega segredo
   assert.match(funcao, /404 \|\| status === 410/);
   assert.doesNotMatch(funcao.replace(/\/\*[\s\S]*?\*\//, ''), /remedio|medicamento/i, 'a função não conhece o conteúdo dos avisos');
 });
+
+test('o app fala com o servidor pelo cliente da conta, e pede a permissão antes de qualquer espera', async () => {
+  const saida = await build({ stdin: { contents: `export * from './src/lib/push/push-client';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', write: false,
+    define: { 'import.meta.env.VITE_VAPID_PUBLIC_KEY': JSON.stringify('B' + 'a'.repeat(86)) }, logLevel: 'silent' });
+  const modulo = { exports: {} };
+  const ordem = [], feitos = [];
+  const inscricao = { endpoint: 'https://push.exemplo/1', getKey: () => new Uint8Array([1, 2]).buffer, unsubscribe: async () => true };
+  const navigator = { serviceWorker: { ready: Promise.resolve({ pushManager: { getSubscription: async () => inscricao, subscribe: async () => inscricao } }) } };
+  const Notification = { permission: 'granted', requestPermission: async () => { ordem.push('permissao'); return 'granted'; } };
+  new Function('module', 'exports', 'require', 'navigator', 'window', 'Notification', saida.outputFiles[0].text)(
+    modulo, modulo.exports, () => ({}), navigator, { PushManager: 1, Notification }, Notification);
+  const { ligarPush, desligarPush } = modulo.exports;
+  const filtro = tabela => ({ eq() { return this; }, is() { return this; }, then: ok => ok({ error: null }), tabela });
+  const client = { from: tabela => ({
+    upsert: async linha => { feitos.push([tabela, 'upsert', linha.user_id]); return { error: null }; },
+    insert: async linhas => { feitos.push([tabela, 'insert', linhas[0].user_id]); return { error: null }; },
+    delete: () => { feitos.push([tabela, 'delete']); return filtro(tabela); },
+  }) };
+  const conta = async () => { ordem.push('conta'); return { client, userId: 'u1' }; };
+  await ligarPush(conta, [{ disparaEm: '2026-12-09T08:00:00.000Z' }]);
+  assert.equal(ordem[0], 'permissao');
+  assert.deepEqual(feitos, [['push_assinaturas', 'upsert', 'u1'], ['push_avisos', 'delete'], ['push_avisos', 'insert', 'u1']]);
+  await desligarPush(conta);
+  assert.deepEqual(feitos.at(-1), ['push_assinaturas', 'delete']);
+  await assert.rejects(ligarPush(null, []), /Entre na sua conta/);
+});

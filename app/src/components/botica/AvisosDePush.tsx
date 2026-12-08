@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Bell, BellOff } from 'lucide-react';
+import { AccountConnectionContext } from '@/lib/backup/account-connection-context';
 import { assinaturaDosAvisos, type AvisoDePush } from '@/lib/push/avisos';
 import { desligarPush, enviarAvisos, estadoDoPush, ligarPush, type EstadoDoPush } from '@/lib/push/push-client';
 
@@ -16,6 +17,7 @@ const TEXTO: Record<Exclude<EstadoDoPush, 'indisponivel' | 'sem-chave'>, string>
 export function AvisosDePush({ avisos, aoAvisar }: { avisos: readonly AvisoDePush[]; aoAvisar: (texto: string, erro: boolean) => void }) {
   const [estado, setEstado] = useState<EstadoDoPush | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const conta = useContext(AccountConnectionContext)?.account ?? null;
   const ultimaAssinatura = useRef('');
   const assinatura = assinaturaDosAvisos(avisos);
   const avisosRef = useRef(avisos);
@@ -27,10 +29,10 @@ export function AvisosDePush({ avisos, aoAvisar }: { avisos: readonly AvisoDePus
   useEffect(() => {
     if (estado !== 'ligado' || assinatura === ultimaAssinatura.current) return;
     const espera = window.setTimeout(() => {
-      enviarAvisos(avisosRef.current).then(() => { ultimaAssinatura.current = assinatura; }, () => { /* tenta de novo na próxima mudança */ });
+      enviarAvisos(conta, avisosRef.current).then(() => { ultimaAssinatura.current = assinatura; }, () => { /* tenta de novo na próxima mudança */ });
     }, 1500);
     return () => window.clearTimeout(espera);
-  }, [estado, assinatura]);
+  }, [estado, assinatura, conta]);
 
   if (!estado || estado === 'indisponivel' || estado === 'sem-chave') return null;
   const ligado = estado === 'ligado';
@@ -38,8 +40,8 @@ export function AvisosDePush({ avisos, aoAvisar }: { avisos: readonly AvisoDePus
   const alternar = async () => {
     setOcupado(true);
     try {
-      if (ligado) { await desligarPush(); ultimaAssinatura.current = ''; aoAvisar('Avisos desligados neste aparelho.', false); }
-      else { await ligarPush(avisos); ultimaAssinatura.current = assinatura; aoAvisar('Avisos ligados neste aparelho.', false); }
+      if (ligado) { await desligarPush(conta); ultimaAssinatura.current = ''; aoAvisar('Avisos desligados neste aparelho.', false); }
+      else { await ligarPush(conta, avisos); ultimaAssinatura.current = assinatura; aoAvisar('Avisos ligados neste aparelho.', false); }
     } catch (error) {
       aoAvisar(error instanceof Error ? error.message : 'Não foi possível mudar os avisos.', true);
     } finally {
