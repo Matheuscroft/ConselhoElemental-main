@@ -13,6 +13,8 @@ export interface Noticia {
   readonly nome: string;
   readonly elemento: ElementoDoDia | null;
   readonly xp: number;
+  /** A cycle split between areas: each part of the XP, shown under the name. */
+  readonly parcelas?: readonly { readonly area: string; readonly elemento: ElementoDoDia; readonly xp: number }[];
   /** Ascension only: 2 = Fluxo, 3 = Domínio. */
   readonly nivel?: 2 | 3;
   /** Summary only: how many completions it stands for. */
@@ -33,9 +35,13 @@ export function noticiasDeConclusoes(
   conclusoes: readonly ConclusaoNova[],
   novoId: () => string,
   max: number = MAX_VISIVEIS,
+  nomeDaArea: (areaId: string) => string = () => 'Área',
 ): Noticia[] {
   if (conclusoes.length <= max) {
-    return conclusoes.map((c) => ({ id: novoId(), tipo: 'conclusao', nome: c.nome, elemento: c.elemento, xp: c.xp }));
+    return conclusoes.map((c) => ({
+      id: novoId(), tipo: 'conclusao', nome: c.nome, elemento: c.elemento, xp: c.xp,
+      ...(c.parcelas ? { parcelas: c.parcelas.map((p) => ({ area: nomeDaArea(p.areaId), elemento: p.elemento, xp: p.xp })) } : {}),
+    }));
   }
   const elementos = new Set(conclusoes.map((c) => c.elemento));
   const unico = elementos.size === 1 ? [...elementos][0] : null;

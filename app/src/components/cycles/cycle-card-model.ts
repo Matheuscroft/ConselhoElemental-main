@@ -3,6 +3,7 @@ import type { ElementoId } from '@/lib/design/palette';
 import { dailyDateKey, dailyQuantity } from '@/lib/cycles/daily-tracking';
 import { metaDoDia } from '@/lib/hidratacao/meta';
 import { tempoMedioMin } from '@/lib/cycles/tempo-da-conclusao';
+import { areaParts } from '@/lib/cycles/area-split';
 import { cycleTimeLabel } from './cycle-time';
 import { subitemKind, summarizeSubitems } from './subitem-semantics';
 
@@ -36,6 +37,8 @@ export interface ModeloDoCartao {
   /** Área · subárea do ciclo; `null` quando está sem categoria. */
   area: string | null;
   subarea: string | null;
+  /** "70% Leitura · 30% Espiritualidade", só quando o ciclo divide os pontos entre áreas. */
+  divisao: string | null;
   /** Elementos para os selos da linha de dados (os dos filhos, quando o ciclo é feito de subitens). */
   elementosDosPontos: readonly ElementoId[];
   pontos: readonly PontosDoCartao[];
@@ -79,9 +82,12 @@ export function areasAgregadas(filhos: readonly Habit[]): [string, { points: num
     if (h.childHabits.length > 0) { h.childHabits.forEach(visitar); return; }
     const valor = h.plannedPoints || 0;
     if (kind === 'valuable' && h.areaId && valor > 0) {
-      totais[h.areaId] ??= { points: 0, subareaIds: new Set() };
-      totais[h.areaId].points += valor;
-      totais[h.areaId].subareaIds.add(h.subareaId || null);
+      // Cada área recebe a sua parte (02-Motor §3.2: a soma é área por área).
+      for (const parte of areaParts(h)) {
+        totais[parte.areaId] ??= { points: 0, subareaIds: new Set() };
+        totais[parte.areaId].points += valor * parte.percent / 100;
+        totais[parte.areaId].subareaIds.add(parte.subareaId);
+      }
     }
   };
   filhos.forEach(visitar);
@@ -146,6 +152,13 @@ export function modeloDoCartao(
   const resumo = summarizeSubitems(filhos, ctx.concluido);
   const temFilhos = filhos.length > 0;
 
+  const partes = temFilhos ? [] : areaParts(habit, (id) => !!ctx.areaDe(id));
+  const divisao = partes.length < 2 ? null : partes.map((parte) => {
+    const nome = ctx.areaDe(parte.areaId)?.name ?? 'Área';
+    const sub = parte.subareaId ? ctx.areaDe(parte.subareaId)?.name : undefined;
+    return `${parte.percent}% ${nome}${sub ? ` › ${sub}` : ''}`;
+  }).join(' · ');
+
   let pontos: PontosDoCartao[] = [];
   let elementosDosPontos: ElementoId[] = [];
   if (temFilhos) {
@@ -154,8 +167,9 @@ export function modeloDoCartao(
       // Itens sem categoria também valem pontos: o cartão mostra só o número.
       if (!agg && areaId !== 'sem-categoria') continue;
       const sub = d.subareaId ? ctx.areaDe(d.subareaId) : undefined;
-      const titulo = `+${Math.round(d.points)} ${agg?.name ?? 'Sem Categoria'}${sub ? ` | ${sub.name}` : ''}`;
-      pontos.push({ areaId, valor: Math.round(d.points), titulo, rotulo: areaId === 'sem-categoria' ? `+${Math.round(d.points)}` : titulo });
+      const valor = Math.round(d.points * 100) / 100;
+      const titulo = `+${numero(valor)} ${agg?.name ?? 'Sem Categoria'}${sub ? ` | ${sub.name}` : ''}`;
+      pontos.push({ areaId, valor, titulo, rotulo: areaId === 'sem-categoria' ? `+${numero(valor)}` : titulo });
       if (agg && !elementosDosPontos.includes(agg.elementId)) elementosDosPontos.push(agg.elementId);
     }
   } else {
@@ -163,7 +177,7 @@ export function modeloDoCartao(
       const titulo = `+${Math.round(habit.plannedPoints || 0)} ${area?.name || 'Sem Categoria'}${subarea ? ` | ${subarea.name}` : ''}`;
       pontos = [{ areaId: habit.areaId, valor: Math.round(habit.plannedPoints || 0), titulo, rotulo: semCategoria ? `+${Math.round(habit.plannedPoints || 0)}` : titulo }];
     }
-    elementosDosPontos = semCategoria ? [] : [elemento];
+    elementosDosPontos = semCategoria ? [] : [...new Set([elemento, ...partes.slice(1).map((parte) => ctx.areaDe(parte.areaId)!.elementId)])];
   }
 
   const origem = habit.sourceModule ? ORIGEM[habit.sourceModule] ?? null : null;
@@ -184,6 +198,7 @@ export function modeloDoCartao(
     elemento,
     area: semCategoria || !area ? null : area.name,
     subarea: subarea?.name ?? null,
+    divisao,
     elementosDosPontos,
     pontos,
     duracaoMin,
@@ -218,7 +233,7 @@ export function modeloDaDose(
     elemento,
     area: area && dose.habit.areaId !== 'sem-categoria' ? area.name : null,
     subarea: subarea?.name ?? null,
-    elementosDosPontos: [],
+    divisao: null, elementosDosPontos: [],
     // Cada dose é 1 ponto do ciclo do item, pago quando todas as do dia são marcadas.
     pontos: dose.habit.areaId ? [{ areaId: dose.habit.areaId, valor: 1, titulo: `+1 ${area?.name || 'Sem Categoria'}`, rotulo: '+1' }] : [],
     duracaoMin: 0,

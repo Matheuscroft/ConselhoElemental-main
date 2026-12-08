@@ -7,6 +7,7 @@ import type { Habit, HabitCompletion, Action } from '@/types';
 import { AREAS, DEFAULT_SCORES } from '@/constants';
 import { calculateNextSortOrder } from '@/lib/tree-helpers';
 import { isSameDay, isHabitCompletedOnDate, syncHabitSemanticBackups, calculateHabitPlannedScore, calculateHabitExecutedScore, getScheduledStreak, findHabitByIdDeep, collectHabitIdsDeep, normalizeSequenceState } from './helpers';
+import { xpSharesFor } from '@/lib/cycles/area-split';
 import type { AppState, StoreGet, StoreSet } from './types';
 
 export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
@@ -46,6 +47,8 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
           ?? parentHabit?.elementId
           ?? 'terra';
 
+        const inherited = resolvedAreaId === parentHabit?.areaId ? parentHabit : null;
+
         const newHabit: Habit = {
           id: crypto.randomUUID(),
           title: habitData.title || 'Novo Subciclo',
@@ -66,10 +69,12 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
           baseValue: habitData.plannedPoints ?? DEFAULT_SCORES.CICLO.plannedPoints,
           effortLevel: 1,
           actualTimeMinutes: null,
-          areaSecondaryId1: null,
+          areaSecondaryId1: habitData.areaSecondaryId1 ?? inherited?.areaSecondaryId1 ?? null,
           areaSecondaryId2: null,
-          subareaSecondaryId1: null,
+          subareaSecondaryId1: habitData.subareaSecondaryId1 ?? inherited?.subareaSecondaryId1 ?? null,
           subareaSecondaryId2: null,
+          areaTertiaryId1: habitData.areaTertiaryId1 ?? inherited?.areaTertiaryId1 ?? null,
+          subareaTertiaryId1: habitData.subareaTertiaryId1 ?? inherited?.subareaTertiaryId1 ?? null,
           lastStartedAt: null,
           recurrenceType: habitData.recurrenceType || parentHabit?.recurrenceType || 'DAILY',
           recurrenceConfig: habitData.recurrenceConfig || parentHabit?.recurrenceConfig || {},
@@ -293,6 +298,13 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
           return 0;
         }
 
+        // Two or three areas share the same total (02-Motor §3); with one area nothing is added.
+        const allAreas = [...AREAS, ...state.customAreas];
+        const sharesOf = (habit: Habit, total: number) => {
+          const xpShares = xpSharesFor(habit, total, (areaId) => allAreas.find((area) => area.id === areaId)?.elementId);
+          return xpShares ? { xpShares } : {};
+        };
+
         const targetPlannedScore = calculateHabitPlannedScore(targetHabit);
         const targetExecutedScore = calculateHabitExecutedScore(targetHabit, timeSpentMinutes);
 
@@ -341,6 +353,7 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
           xpAwarded: Number.isFinite(targetExecutedScore) ? targetExecutedScore : 0,
           xpElementId: targetHabit.elementId,
           xpRuleset: 'cycle-xp-v1',
+          ...sharesOf(targetHabit, targetExecutedScore),
           // Faísca de Fogo (02-Motor §8.1; Matheus, 01/12/2026): every completion also lights Fogo.
           ...(Number.isFinite(targetExecutedScore) && targetExecutedScore > 0 ? { fireSpark: fireSparkOf(targetExecutedScore) } : {}),
           startedAtCycleSeconds: metadata?.startedAtCycleSeconds,
@@ -378,6 +391,7 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
                     xpAwarded: shouldAutoCompleteDescendant ? calculateHabitExecutedScore(habit, 0) : 0,
                     xpElementId: habit.elementId,
                     xpRuleset: 'cycle-xp-v1',
+                    ...(shouldAutoCompleteDescendant ? sharesOf(habit, calculateHabitExecutedScore(habit, 0)) : {}),
                     ...(shouldAutoCompleteDescendant && calculateHabitExecutedScore(habit, 0) > 0 ? { fireSpark: fireSparkOf(calculateHabitExecutedScore(habit, 0)) } : {}),
                   };
               const updatedCompletions = [...baseHabit.completions, completionToApply];

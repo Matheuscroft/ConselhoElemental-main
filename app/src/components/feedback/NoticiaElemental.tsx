@@ -120,6 +120,9 @@ export function NoticiaElemental({ noticia, onFechar, onVer, semTemporizador = f
         {tipo === 'ascensao' && <span className="noticia__nivel">{nivelNome}</span>}
         <span className="noticia__nome">{tipo === 'ascensao' ? rotulo : noticia.nome}</span>
         <span className="noticia__rotulo">{tipo === 'ascensao' ? 'Seu quadro evoluiu' : rotulo}</span>
+        {noticia.parcelas && <span className="noticia__parcelas">
+          {noticia.parcelas.map((p) => <span key={p.area} style={{ color: ACENTO[p.elemento] }}>+{p.xp.toLocaleString('pt-BR', { maximumFractionDigits: 3 })} {NOME[p.elemento]} · {p.area}</span>)}
+        </span>}
       </span>
       {noticia.xp > 0 && (
         <span className="noticia__xp">

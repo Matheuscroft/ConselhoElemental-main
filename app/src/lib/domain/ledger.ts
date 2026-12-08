@@ -14,6 +14,7 @@
  */
 
 import { localDateKey, readClosedDays, type DueItem } from './day-close';
+import { recordedShares } from '../cycles/area-split';
 
 type Data = Record<string, unknown>;
 const record = (value: unknown): value is Data => !!value && typeof value === 'object' && !Array.isArray(value);
@@ -48,6 +49,8 @@ export interface LedgerEvent {
   xp: number;
   minutes: number | null;
   ruleset: string | null;
+  /** The second or third area's part of one completion: it adds XP, never another conclusion or its minutes. */
+  extraShare?: boolean;
 }
 
 /**
@@ -112,7 +115,12 @@ export function collectLedger({ core }: LedgerInput): LedgerEvent[] {
       const event: LedgerEvent = { id: `cycle:${completion.id}`, source: 'cycle', subjectId: textOf(habit.id), rootId: root, areaId: textOf(habit.areaId), subareaId: textOf(habit.subareaId),
         occurredAt: textOf(completion.completionDate), day: textOf(completion.dateKey), element: where, xp, minutes: minutesOf(completion.timeSpentMinutes),
         ruleset: textOf(completion.xpRuleset) };
-      events.push(event);
+      const shares = recordedShares(completion);
+      if (shares) {
+        shares.forEach((share, index) => events.push({ ...event, areaId: share.areaId, subareaId: share.subareaId, element: share.elementId, xp: share.xp,
+          ...(index ? { id: `${event.id}:${index + 1}`, minutes: null, extraShare: true } : {}) }));
+      } else events.push(event);
+      // One Faísca per completion, on its whole value.
       spark(event, completion.fireSpark);
     }
     cycles(list(habit.childHabits), root);

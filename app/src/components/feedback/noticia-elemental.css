@@ -101,6 +101,9 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+/* Um ciclo com mais de uma área: cada parte na cor do seu elemento, uma por linha. */
+.noticia__parcelas { display: grid; font-size: var(--ds-text-micro); font-variant-numeric: tabular-nums; }
+.noticia__parcelas > span { overflow-wrap: anywhere; }
 .noticia__xp {
   flex: none;
   font-size: var(--ds-text-small);

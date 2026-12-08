@@ -149,6 +149,18 @@ Arredondamento para exibição não altera o valor canônico armazenado nem o to
 
 Agregadores somam os valores efetivamente alocados pelas unidades pontuáveis descendentes da árvore `actions`, área por área e em qualquer profundidade. Não recebem teto próprio, não recebem multiplicadores e não redistribuem a soma. `VALUELESS` e `NOTE` não pontuam.
 
+### 3.3 Nos ciclos (Matheus, 08/12/2026)
+
+Regra em `src/lib/cycles/area-split.ts`; decisão no [ADR-006](../04-ADRs/ADR-006-Modulo-Leitura.md).
+
+- O ciclo tem área principal e, opcionalmente, secundária e terciária, cada uma com subárea. Sem área principal não há extras; uma área não se repete.
+- A conclusão com duas ou três áreas grava `xpShares` (área, subárea, elemento e pontos de cada uma), com até três casas; a última parcela fecha o total. Com uma área, a conclusão não muda. Conclusões anteriores não são recalculadas.
+- Em ciclo com etapas, quem divide é cada etapa. Etapa nova na mesma área herda as extras do ciclo.
+- A Faísca de Fogo é uma só, sobre o total. Os Marcos de Consistência ficam inteiros no elemento principal.
+- Só os pontos se dividem: minutos, contagem de conclusões, elemento da semana e a prova "Duas Forças" contam a área principal.
+- O Treino não divide: pontua em Terra pelo próprio caminho.
+- O aviso de conclusão mostra cada parcela.
+
 ## 4. Prana — Energia Vital
 
 `prana_level` representa a energia vital disponível ao usuário, limitado ao intervalo `[0, 100]`. O Prana não é uma recompensa de interface nem um prêmio por limpar listas: a única operação de domínio que o recupera é a conclusão de uma tarefa ou hábito com `task_energy_type = 'RESTORATIVE'`, processada pelas regras desta seção. Conclusões comuns, Ressonância, bônus diários, Marcos de Consistência, badges, Quests e Projetos nunca restauram Prana. Débitos por esforço e reversões explícitas por Undo continuam permitidos. O delta efetivamente aplicado deve ser registrado em cada execução.

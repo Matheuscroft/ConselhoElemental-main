@@ -29,6 +29,7 @@ import { ACENTO, AURA, type ElementoId } from '@/lib/design/palette';
 import { CycleSigil } from '@/components/cycles/CycleSigil';
 import { CabecalhoDoCordao } from '@/components/cycles/ContaDoFio';
 import { CartaoDetalhado, CartaoLinha, ContaDoCiclo, MarcaDoCiclo, estiloDoElemento, type AcoesDoCartao, type PecasDoCartao } from '@/components/cycles/CartaoDoCiclo';
+import { ExtraAreaFields, SEM_AREAS_EXTRAS, type AreaExtra } from '@/components/cycles/ExtraAreaFields';
 import { areasAgregadas, estadoDaMarca, modeloDoCartao, type ContextoDoModelo, type SequenciaDoCartao } from '@/components/cycles/cycle-card-model';
 import { readCycleDensity, saveCycleDensity, type CycleDensity } from '@/components/cycles/cycle-density';
 import { agruparPorElemento, semanaDoCiclo } from '@/components/cycles/conta-do-fio';
@@ -241,6 +242,7 @@ export const Ciclos: React.FC = () => {
   const [editName, setEditName] = useState('');
   const [editArea, setEditArea] = useState<string>('none');
   const [editSubarea, setEditSubarea] = useState<string>('none');
+  const [editExtras, setEditExtras] = useState<readonly [AreaExtra, AreaExtra]>(SEM_AREAS_EXTRAS);
   const [editChildType, setEditChildType] = useState<ChildExecutionType>('valuable');
   const [editPoints, setEditPoints] = useState(1);
   const [editTimeMinutes, setEditTimeMinutes] = useState<number>(0);
@@ -1304,6 +1306,10 @@ export const Ciclos: React.FC = () => {
     setEditName(habit.title);
     setEditArea(habit.areaId || 'none');
     setEditSubarea(habit.subareaId || 'none');
+    setEditExtras([
+      { areaId: habit.areaSecondaryId1 || 'none', subareaId: habit.subareaSecondaryId1 || 'none' },
+      { areaId: habit.areaTertiaryId1 || 'none', subareaId: habit.subareaTertiaryId1 || 'none' },
+    ]);
     setEditPoints(habit.plannedPoints || 1);
     setEditChildType(isChild ? getChildExecutionType(habit) : 'valuable');
     setEditSchedule({ type: habit.recurrenceType, config: { ...habit.recurrenceConfig } });
@@ -1346,7 +1352,11 @@ export const Ciclos: React.FC = () => {
       : isAggregatorLocked
         ? habit.subareaId
         : selectedSubareaBelongsToArea ? selectedSubareaId : null;
-    
+    // Extras sem repetição e sem buraco: sem a secundária, a terciária passa a ser a secundária.
+    const extras = isEditingNonValuable || nextAreaId === 'sem-categoria' ? [] : editExtras.filter((extra, index) =>
+      extra.areaId !== 'none' && extra.areaId !== nextAreaId && editExtras.findIndex((other) => other.areaId === extra.areaId) === index);
+    const subareaDaExtra = (extra?: AreaExtra) => extra && getMergedSubareasForArea(extra.areaId).some((item) => item.id === extra.subareaId) ? extra.subareaId : null;
+
     const transition = editingHabitIsChild ? buildChildTypeTransition(habit, targetChildType) : {};
     const payload: Partial<Habit> = {
       ...transition,
@@ -1354,6 +1364,11 @@ export const Ciclos: React.FC = () => {
       ...(editingHabitIsChild ? { semanticType: targetChildType } : {}),
       areaId: nextAreaId,
       subareaId: nextSubareaId,
+      // Um agregador não paga pontos próprios: as áreas extras dele só servem de herança para as etapas novas.
+      ...(isAggregatorLocked ? {} : {
+        areaSecondaryId1: extras[0]?.areaId ?? null, subareaSecondaryId1: subareaDaExtra(extras[0]),
+        areaTertiaryId1: extras[1]?.areaId ?? null, subareaTertiaryId1: subareaDaExtra(extras[1]),
+      }),
       plannedPoints: isEditingNonValuable ? 0 : isAggregatorLocked ? habit.plannedPoints : Math.max(1, editPoints),
       baseValue: isEditingNonValuable ? 0 : habit.baseValue,
       ...(!editingHabitIsChild ? {
@@ -1377,6 +1392,7 @@ export const Ciclos: React.FC = () => {
     setEditName('');
     setEditArea('none');
     setEditSubarea('none');
+    setEditExtras(SEM_AREAS_EXTRAS);
     setEditScheduleChanged(false);
     setEditScheduleError('');
     setEditPoints(1);
@@ -2644,7 +2660,7 @@ export const Ciclos: React.FC = () => {
                   disabled={isEditAggregatorLocked}
                 >
                   <SelectTrigger aria-label="Área principal"
-                    className="bg-white/5 border-white/10"
+                    className="w-full min-w-0 bg-white/5 border-white/10"
                     style={selectedAreaForEdit ? { borderColor: `${selectedAreaForEdit.color}80` } : undefined}
                   >
                     <SelectValue placeholder="Selecione uma área" />
@@ -2671,7 +2687,7 @@ export const Ciclos: React.FC = () => {
                   disabled={isEditAggregatorLocked || !editArea || editArea === 'none'}
                 >
                   <SelectTrigger aria-label="Subárea primária"
-                    className="bg-white/5 border-white/10"
+                    className="w-full min-w-0 bg-white/5 border-white/10"
                     style={selectedAreaForEdit ? { borderColor: `${selectedAreaForEdit.color}60` } : undefined}
                   >
                     <SelectValue placeholder="Selecione..." />
@@ -2693,6 +2709,12 @@ export const Ciclos: React.FC = () => {
                 </Select>
               </div>
             </div>}
+
+            {!isEditingNonValuable && !isEditAggregatorLocked && editingHabit?.sourceModule !== 'modulo_treino'
+              && (editArea !== 'none' ? editArea : editingHabit?.areaId) !== 'sem-categoria' && (
+              <ExtraAreaFields areas={allAreasForEdit} principal={editArea !== 'none' ? editArea : editingHabit?.areaId ?? 'none'}
+                extras={editExtras} subareasDe={getMergedSubareasForArea} onChange={setEditExtras} />
+            )}
 
             <RecurrenceEditor value={editSchedule} disabled={editingHabitIsChild}
               referenceDate={new Date(findHabitById(habits, editingHabitId || '')?.startDate ?? findHabitById(habits, editingHabitId || '')?.createdAt ?? Date.now())}

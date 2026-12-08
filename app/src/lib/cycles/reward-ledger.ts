@@ -1,4 +1,5 @@
 import type { ElementId, Habit, User } from '@/types';
+import { recordedShares } from './area-split';
 
 const keys = { terra: 'xp_earth', fogo: 'xp_fire', agua: 'xp_water', ar: 'xp_air' } as const;
 
@@ -11,7 +12,9 @@ function recordedXp(habits: readonly Habit[]) {
       const { xpAwarded, xpElementId } = receipt;
       if (seen.has(receipt.id)) return;
       seen.add(receipt.id);
-      if (xpElementId && Object.hasOwn(keys, xpElementId) && typeof xpAwarded === 'number' && Number.isFinite(xpAwarded) && xpAwarded > 0) totals[xpElementId] += xpAwarded;
+      const shares = recordedShares(receipt);
+      if (shares) shares.forEach(share => { totals[share.elementId] += share.xp; });
+      else if (xpElementId && Object.hasOwn(keys, xpElementId) && typeof xpAwarded === 'number' && Number.isFinite(xpAwarded) && xpAwarded > 0) totals[xpElementId] += xpAwarded;
     });
     walk(habit.childHabits);
   });

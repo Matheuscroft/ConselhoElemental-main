@@ -3,6 +3,7 @@ import type { ProgressSnapshot } from './progress-backup';
 import type { ElementId } from '@/types';
 import { auditWorkouts } from './fitness-audit';
 import { auditProgressLinks } from './progress-links';
+import { recordedShares } from '@/lib/cycles/area-split';
 
 export interface ProgressIssue { path: string; message: string }
 export interface CriticalProgressAudit { issues: ProgressIssue[]; truncated: boolean }
@@ -87,6 +88,7 @@ export function auditCriticalProgress(snapshot: ProgressSnapshot): CriticalProgr
     if (['xpAwarded', 'xpElementId', 'xpRuleset'].some(name => name in item)
       && (!nonnegative(item.xpAwarded) || !element(item.xpElementId) || typeof item.xpRuleset !== 'string'
         || item.xpRuleset !== 'cycle-xp-v1')) add(path, 'Recibo de XP do ciclo incompleto ou incompatível.');
+    if ('xpShares' in item && !recordedShares(item)) add(path, 'Divisão do XP por área incompleta ou incompatível.');
     if ('recurrenceConfig' in item && shape(item.recurrenceConfig, `${path}.recurrenceConfig`)) {
       if ('until' in item.recurrenceConfig && !validDayKey(item.recurrenceConfig.until)) add(path, 'Data final de recorrência inválida.');
       const { time, period } = item.recurrenceConfig;

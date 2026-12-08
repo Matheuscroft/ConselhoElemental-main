@@ -1,6 +1,7 @@
 import { LevelingCalculatorService } from '../../services/leveling-calculator.ts';
 import { nivelDeVfx, type NivelVfx } from '../momentos/nivel-vfx.ts';
 import type { ElementoDoDia } from '../momentos/elemento-do-dia.ts';
+import { recordedShares } from '../cycles/area-split.ts';
 
 /**
  * What the person just did, read from the difference between two states of the
@@ -13,7 +14,10 @@ export interface ConclusaoNova {
   readonly nome: string;
   readonly elemento: ElementoDoDia | null;
   readonly xp: number;
+  /** A cycle with two or three areas: what each one got of `xp`. */
+  readonly parcelas?: readonly ParcelaNova[];
 }
+export interface ParcelaNova { readonly areaId: string; readonly elemento: ElementoDoDia; readonly xp: number }
 
 /** An element crossed into a higher level of the frame (Fluxo, then Domínio). */
 export interface AscensaoNova {
@@ -39,7 +43,7 @@ interface HabitoLido {
   readonly title?: string;
   readonly elementId: string;
   readonly sourceModule?: string;
-  readonly completions?: readonly { readonly id: string; readonly xpAwarded?: number; readonly xpElementId?: string; readonly executedScore?: number }[];
+  readonly completions?: readonly { readonly id: string; readonly xpAwarded?: number; readonly xpElementId?: string; readonly xpShares?: unknown; readonly executedScore?: number }[];
   readonly childHabits?: readonly HabitoLido[];
 }
 interface AcaoLida {
@@ -95,10 +99,12 @@ function recibos(estado: EstadoLido): Map<string, ConclusaoNova> {
           : treino && typeof c.executedScore === 'number' && Number.isFinite(c.executedScore) ? Math.round(c.executedScore * 10) / 10 : 0;
         // A parent whose children already paid carries an explicit 0 of its own: it must not announce "+0".
         if (c.xpAwarded === 0) continue;
+        const parcelas = recordedShares(c)?.map((p) => ({ areaId: p.areaId, elemento: p.elementId, xp: p.xp }));
         mapa.set(`ciclo:${c.id}`, {
           tipo: 'conclusao', id: `ciclo:${c.id}`, nome: habito.title ?? '',
           elemento: treino ? 'terra' : comoElemento(c.xpElementId ?? habito.elementId),
           xp,
+          ...(parcelas ? { parcelas } : {}),
         });
       }
       visitar(habito.childHabits ?? []);

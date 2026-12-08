@@ -35,8 +35,9 @@ export const createHabitsSlice = (set: StoreSet, get: StoreGet) => ({
           sourceRefId: habitData.sourceRefId,
           baseValue: habitData.baseValue ?? habitData.plannedPoints ?? DEFAULT_SCORES.CICLO.plannedPoints,
           effortLevel: habitData.effortLevel ?? 1,
-          areaSecondaryId1: null, areaSecondaryId2: null,
-          subareaSecondaryId1: null, subareaSecondaryId2: null,
+          areaSecondaryId1: habitData.areaSecondaryId1 ?? null, areaSecondaryId2: null,
+          subareaSecondaryId1: habitData.subareaSecondaryId1 ?? null, subareaSecondaryId2: null,
+          areaTertiaryId1: habitData.areaTertiaryId1 ?? null, subareaTertiaryId1: habitData.subareaTertiaryId1 ?? null,
           actualTimeMinutes: null, lastStartedAt: null, sortOrder: nextSortOrder,
           semanticValueBackup: {
             plannedPoints: habitData.plannedPoints ?? DEFAULT_SCORES.CICLO.plannedPoints,

@@ -176,3 +176,6 @@
 @container (max-width: 400px) {
   .cyc-det-corpo { padding-inline-start: 8px; }
 }
+
+/* Como os pontos se dividem entre as áreas: uma linha apagada, sem competir com o título. */
+.cyc-det-divisao { margin: 0; font-size: var(--ds-text-micro); line-height: var(--ds-leading-snug); color: rgb(var(--el-text) / 60%); overflow-wrap: anywhere; }

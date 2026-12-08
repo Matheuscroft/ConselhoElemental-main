@@ -244,7 +244,7 @@ export const createCharacterSlice = (set: StoreSet, get: StoreGet) => ({
         const events = collectLedger({ core: state as unknown as Record<string, unknown> });
         const totals = xpByElement(events);
         const habitCount: Record<ElementId, number> = { terra: 0, fogo: 0, agua: 0, ar: 0 };
-        for (const event of events) if (event.source === 'cycle' && event.element) habitCount[event.element] += 1;
+        for (const event of events) if (event.source === 'cycle' && event.element && !event.extraShare) habitCount[event.element] += 1;
         const taskCount: Record<ElementId, number> = { terra: 0, fogo: 0, agua: 0, ar: 0 };
         for (const task of state.tasks) if (task.isCompleted && Object.hasOwn(taskCount, task.elementId)) taskCount[task.elementId] += 1;
         const total = Object.values(totals).reduce((sum, value) => sum + value, 0);
@@ -266,7 +266,7 @@ export const createCharacterSlice = (set: StoreSet, get: StoreGet) => ({
         for (const event of collectLedger({ core: state as unknown as Record<string, unknown> })) {
           if (!event.areaId || !EXECUTION_SOURCES.includes(event.source)) continue;
           of(event.areaId).score += event.xp;
-          if (event.source === 'cycle') of(event.areaId).habitCount += 1;
+          if (event.source === 'cycle' && !event.extraShare) of(event.areaId).habitCount += 1;
         }
         for (const task of state.tasks) if (task.isCompleted && task.areaId) of(task.areaId).taskCount += 1;
         return Object.entries(areaMap).map(([areaId, data]) => ({ areaId, score: roundXp(data.score), taskCount: data.taskCount, habitCount: data.habitCount }));

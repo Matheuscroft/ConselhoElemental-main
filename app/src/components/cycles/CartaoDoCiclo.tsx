@@ -106,6 +106,7 @@ export function CartaoDetalhado({ modelo, pecas, acoes }: Props) {
     </div>
     <div className="cyc-det-corpo">
       {m.descricao && <p className="cyc-det-descricao">{m.descricao}</p>}
+      {m.divisao && <p className="cyc-det-divisao">{m.divisao}</p>}
       <div className="cycle-card-metadata"><div className="cycle-meta-line">
         {!unicoPonto && m.pontos.map((p) => <span key={p.areaId} className="cycle-meta-points" title={p.titulo}>{p.rotulo}</span>)}
         <HoraEDuracao modelo={m} />
@@ -147,6 +148,7 @@ export function CartaoLinha({ modelo, pecas, acoes, aberta, onAlternar, idCorpo 
     {aberta && <div id={idCorpo} className="cyc-linha-aberta">
       {m.sequencia && <p className="cyc-linha-seq"><ArcaneIcon name="ciclo" size={14} />{m.sequencia.nome} · passo {m.sequencia.passo}</p>}
       {m.descricao && <p className="cyc-det-descricao">{m.descricao}</p>}
+      {m.divisao && <p className="cyc-det-divisao">{m.divisao}</p>}
       {m.mediaMin && <p className="cyc-det-descricao">Tempo médio: {formatDuration(m.mediaMin)}</p>}
       {pecas.subitens && <div className="cyc-linha-subitens">{pecas.subitens}</div>}
       {pecas.compositor}
@@ -185,6 +187,7 @@ export function ContaDoCiclo({ modelo, pecas, acoes, aberta, onAlternar, idCorpo
           </div>
         </div>
         {m.descricao && <p className="cyc-aberta-descricao">{m.descricao}</p>}
+        {m.divisao && <p className="cyc-det-divisao">{m.divisao}</p>}
 
         <div className="cycle-card-metadata">
           <div className="cycle-meta-line">

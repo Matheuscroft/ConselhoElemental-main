@@ -113,9 +113,10 @@ test('actual quick-edit handler preserves monthly/annual schedules on name edits
     const scope = { editingHabitId: 'annual', editName: 'Nome novo', habits: [habit], findHabitById: () => habit,
       editScheduleChanged: edited, editSchedule: { type: 'MONTHLY', config: { daysOfMonth: [] } }, validateRecurrence,
       hasTime: false, editTimeMinutes: 0, editTimeSeconds: 0, editArea: 'none', editSubarea: 'none', editPoints: 1,
+      editExtras: [{ areaId: 'none', subareaId: 'none' }, { areaId: 'none', subareaId: 'none' }], SEM_AREAS_EXTRAS: [],
       allAreasForEdit: [], getMergedSubareasForArea: () => [], getChildExecutionType: () => 'valuable', editingHabitIsChild: false, updateHabit: (_id, next) => { payload = next; }, updateHabitChild: () => assert.fail('child'),
     };
-    for (const name of ['setEditChildType','setShowQuickEdit','setEditingHabitId','setEditingHabitIsChild','setEditName','setEditArea','setEditSubarea','setEditScheduleChanged','setEditPoints','setEditTimeMinutes','setEditTimeSeconds','setHasTime']) scope[name] = () => {};
+    for (const name of ['setEditChildType','setShowQuickEdit','setEditingHabitId','setEditingHabitIsChild','setEditName','setEditArea','setEditSubarea','setEditExtras','setEditScheduleChanged','setEditPoints','setEditTimeMinutes','setEditTimeSeconds','setHasTime']) scope[name] = () => {};
     scope.setEditScheduleError = value => { error = value; };
     new Function(...Object.keys(scope), `${output}; return handler;`)(...Object.values(scope))();
     if (edited) { assert.equal(payload, undefined); assert.match(error, /dia do mês/); }

@@ -121,6 +121,34 @@ test('one ciclo, one day, one completion: completed on both devices offline, it 
   assert.deepEqual(phone.state.core.events.map(e => e.id).sort(), ['cycle_completion:c-note-2', 'cycle_completion:c-phone']);
 });
 
+test('areas secundária e terciária: the cycle and the shares of a completion reach the other device whole', async () => {
+  const userId = await newAccount(), phone = device(userId), notebook = device(userId);
+  const areas = { areaId: 'area-leitura', areaSecondaryId1: 'area-emocoes', subareaSecondaryId1: 'sub-x', areaTertiaryId1: 'area-saude', subareaTertiaryId1: null };
+  const xpShares = [{ areaId: 'area-leitura', subareaId: null, elementId: 'ar', xp: 9 }, { areaId: 'area-emocoes', subareaId: 'sub-x', elementId: 'agua', xp: 3.75 }, { areaId: 'area-saude', subareaId: null, elementId: 'terra', xp: 2.25 }];
+  phone.edit(core => core.actions.push({ kind: 'habit', id: 'h1', title: 'Ler', completions: [], dailyEntries: [] }));
+  await phone.sync(); await notebook.sync();
+  phone.edit(core => {
+    Object.assign(core.actions[0], areas);
+    const done = completion('c1', 'h1', '2026-12-08');
+    Object.assign(done.data, { xpAwarded: 15, xpElementId: 'ar', xpShares });
+    core.events.push(done);
+  });
+  // The other device renames the same cycle meanwhile: each field keeps the side that changed it.
+  notebook.edit(core => { core.actions[0].title = 'Ler um capítulo'; });
+  await phone.sync(); await notebook.sync(); await phone.sync();
+  assert.ok(same(phone, notebook));
+  const cycle = notebook.state.core.actions[0];
+  assert.equal(cycle.title, 'Ler um capítulo');
+  // An absent field and an empty (`null`) one are the same thing to the sync.
+  assert.deepEqual(Object.fromEntries(Object.keys(areas).map(key => [key, cycle[key] ?? null])), areas);
+  assert.deepEqual(notebook.state.core.events[0].data.xpShares, xpShares);
+  // Removing the extra areas on one device removes them on the other.
+  notebook.edit(core => Object.assign(core.actions[0], { areaSecondaryId1: null, areaTertiaryId1: null }));
+  await notebook.sync(); await phone.sync();
+  assert.ok(same(phone, notebook));
+  assert.deepEqual([phone.state.core.actions[0].areaSecondaryId1 ?? null, phone.state.core.actions[0].areaTertiaryId1 ?? null], [null, null]);
+});
+
 test('a send cut before its answer is settled by the next sync, without duplicates or a stuck loop', async () => {
   const userId = await newAccount();
   let cut = true;

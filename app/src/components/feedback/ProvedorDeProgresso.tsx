@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppStore } from '@/stores/appStore';
+import { AREAS } from '@/constants';
 import { ativarSom, tocarConclusao, tocarConquista, tocarNivel, tocarToque } from '@/lib/audio';
 import { detectarEventos, type EstadoLido } from '@/lib/progresso/eventos';
 import { emitirAscensao } from '@/lib/progresso/canal';
@@ -13,7 +14,7 @@ import {
   type PedidoDeNivel,
 } from '@/lib/cerimonia/nivel';
 import { NoticiaElemental } from './NoticiaElemental';
-import { empilhar, intensidadeDoXp, noticiasDeConclusoes, remover, type Noticia } from './fila';
+import { MAX_VISIVEIS, empilhar, intensidadeDoXp, noticiasDeConclusoes, remover, type Noticia } from './fila';
 
 const lerEstado = (s: { habits: unknown; actions: unknown; user: unknown; quests?: unknown[]; projects?: unknown[] }) =>
   ({ habits: s.habits, actions: s.actions, user: s.user, conquistas: [...(s.quests ?? []), ...(s.projects ?? [])] }) as unknown as EstadoLido;
@@ -82,7 +83,8 @@ export function ProvedorDeProgresso() {
       } catch { /* the ceremony is only an answer: never in the way of the completion */ }
 
       const conclusoes = eventos.flatMap((e) => (e.tipo === 'conclusao' ? [e] : []));
-      const novas: Noticia[] = noticiasDeConclusoes(conclusoes, novoId);
+      const areas = [...AREAS, ...useAppStore.getState().customAreas];
+      const novas: Noticia[] = noticiasDeConclusoes(conclusoes, novoId, MAX_VISIVEIS, (id) => areas.find((a) => a.id === id)?.name ?? 'Área');
       // One sound per completion, except a burst: a single sound at the strength of the total.
       if (novas.length === 1 && novas[0].tipo === 'resumo') {
         const resumo = novas[0];
