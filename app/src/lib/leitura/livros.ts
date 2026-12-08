@@ -54,7 +54,20 @@ export interface PlanoDeLeitura {
 export const FOCOS = [{ id: 'disperso', nome: 'Disperso' }, { id: 'ok', nome: 'Ok' }, { id: 'imerso', nome: 'Imerso' }] as const;
 export type FocoDaLeitura = typeof FOCOS[number]['id'];
 /** O que fica na conclusão do dia: o livro lido e, se informados, a página e o foco. */
-export interface LeituraDaSessao { bookId: string; pagina?: number; foco?: FocoDaLeitura }
+export interface LeituraDaSessao { bookId: string; volta?: number; pagina?: number; foco?: FocoDaLeitura }
+
+/** Um marco do bônus já pago (`marcos.ts`), guardado no livro; o livro-razão só lê. */
+export interface MarcoPago {
+  /** `<livro>:<volta>:<percentual>`: o mesmo marco nunca entra duas vezes. */
+  id: string;
+  volta: number;
+  percentual: number;
+  pagina: number;
+  pontos: number;
+  data: string;
+  dia: string;
+  xpShares?: import('../cycles/area-split').XpShare[];
+}
 
 export interface Livro {
   id: string;
@@ -77,6 +90,10 @@ export interface Livro {
   paginaAtual: number;
   criadoEm: string;
   meta?: MetaDeLeitura;
+  /** Qual leitura é a atual: 0 na primeira, 1 na primeira releitura. */
+  volta?: number;
+  /** Bônus pagos, de todas as leituras. */
+  marcos?: MarcoPago[];
 }
 
 export type EntradaLivro = Partial<Omit<Livro, 'id' | 'criadoEm'>>;
@@ -118,6 +135,8 @@ export function validarLivro(entrada: EntradaLivro, id: string, criadoEm: string
     : entrada.meta && 'ate' in entrada.meta && /^\d{4}-\d{2}-\d{2}$/.test(entrada.meta.ate) ? { ate: entrada.meta.ate } : null;
   return {
     ...(meta ? { meta } : {}),
+    ...(entrada.volta ? { volta: entrada.volta } : {}),
+    ...(entrada.marcos?.length ? { marcos: entrada.marcos } : {}),
     id, criadoEm, titulo, paginas, genero, paginaInicial,
     paginaAtual: Math.max(paginaInicial, inteiro(entrada.paginaAtual, 0, paginas) ?? paginaInicial),
     autores: (entrada.autores ?? []).map(autor => texto(autor, 120)).filter(Boolean).slice(0, 10),

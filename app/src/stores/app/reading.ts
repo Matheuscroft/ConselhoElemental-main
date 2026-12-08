@@ -1,6 +1,8 @@
 /** Estante e livro da vez do módulo de Leitura (ADR-006, fase 1). */
 import { AREA_LEITURA, BASE_DA_LEITURA, SUBAREA_LIVROS, validarLivro, type EntradaLivro, type FocoDaLeitura, type Livro, type PlanoDeLeitura } from '@/lib/leitura/livros';
 import { paginasPorDia } from '@/lib/leitura/meta';
+import { acertarMarcos } from '@/lib/leitura/marcos';
+import { AREAS } from '@/constants';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { completionDay } from '@/lib/cycles/completion-day';
 import type { Habit, HabitCompletion } from '@/types';
@@ -18,9 +20,9 @@ export function livroDaVez(habits: readonly Habit[], books: readonly Livro[], ho
   return books.find(item => item.id === habit.sourceRefId) ?? null;
 }
 
-/** A página da sessão mais recente daquele livro que tem página. */
-function paginaDasSessoes(completions: readonly HabitCompletion[], bookId: string): number | undefined {
-  return completions.filter(item => item.leitura?.bookId === bookId && item.leitura.pagina !== undefined)
+/** A página da sessão mais recente da leitura atual daquele livro que tem página. */
+function paginaDasSessoes(completions: readonly HabitCompletion[], livro: Livro): number | undefined {
+  return completions.filter(item => item.leitura?.bookId === livro.id && (item.leitura.volta ?? 0) === (livro.volta ?? 0) && item.leitura.pagina !== undefined)
     .sort((a, b) => completionDay(a).getTime() - completionDay(b).getTime()).at(-1)?.leitura?.pagina;
 }
 
@@ -60,15 +62,19 @@ export const createReadingSlice = (set: StoreSet, get: StoreGet) => {
    * A página do livro é a da última sessão com página; sem nenhuma, a de quando a leitura começou.
    * Só mexe nos livros que tinham página em `antes` (as sessões de antes da mudança).
    */
-  const alinharPagina = (antes: readonly HabitCompletion[]) => {
+  const alinharPagina = (antes: readonly HabitCompletion[], date = new Date()) => {
     const agora = findReadingHabit(get().habits)?.completions ?? [];
     const tocados = new Set(antes.filter(item => item.leitura?.pagina !== undefined).map(item => item.leitura!.bookId));
     agora.forEach(item => { if (item.leitura?.pagina !== undefined) tocados.add(item.leitura.bookId); });
+    const areas = [...AREAS, ...get().customAreas];
+    const elementoDa = (areaId: string) => areas.find(area => area.id === areaId)?.elementId;
+    // É a página que paga o bônus do livro: os marcos se acertam aqui, junto com ela.
     set(state => ({
       books: state.books.map(livro => {
         if (!tocados.has(livro.id)) return livro;
-        const paginaAtual = Math.min(livro.paginas, paginaDasSessoes(agora, livro.id) ?? livro.paginaInicial);
-        return paginaAtual === livro.paginaAtual ? livro : { ...livro, paginaAtual };
+        const paginaAtual = Math.min(livro.paginas, paginaDasSessoes(agora, livro) ?? livro.paginaInicial);
+        return acertarMarcos(paginaAtual === livro.paginaAtual ? livro : { ...livro, paginaAtual },
+          { data: new Date().toISOString(), dia: dailyDateKey(date) }, elementoDa, { areaId: AREA_LEITURA, subareaId: SUBAREA_LIVROS });
       }),
     }));
   };
@@ -92,10 +98,17 @@ export const createReadingSlice = (set: StoreSet, get: StoreGet) => {
       if (!habit || !sessao || !livro) throw new Error('Marque a leitura do dia primeiro.');
       const { pagina, foco } = registro;
       if (pagina !== undefined && (!Number.isInteger(pagina) || pagina < 0 || pagina > livro.paginas)) throw new Error(`A página vai de 0 a ${livro.paginas}.`);
-      const leitura = { bookId: livro.id, ...(pagina !== undefined ? { pagina } : {}), ...(foco ? { foco } : {}) };
+      const leitura = { bookId: livro.id, ...(sessao.leitura?.volta ? { volta: sessao.leitura.volta } : {}), ...(pagina !== undefined ? { pagina } : {}), ...(foco ? { foco } : {}) };
       const antes = habit.completions;
       get().updateHabit(habit.id, { completions: antes.map(item => item.id === sessao.id ? { ...item, leitura } : item) });
-      alinharPagina(antes);
+      alinharPagina(antes, date);
+    },
+
+    // Releitura: começa do zero e os marcos pagam de novo; os já pagos ficam.
+    relerLivro: (bookId: string) => {
+      const livro = get().books.find(item => item.id === bookId);
+      if (!livro) throw new Error('Livro não encontrado.');
+      updateBook(bookId, { volta: (livro.volta ?? 0) + 1, paginaInicial: 0, paginaAtual: 0, estado: 'quero-ler' });
     },
 
 

@@ -27,9 +27,11 @@ const ELEMENTS: readonly Element[] = ['fogo', 'agua', 'ar', 'terra'];
 const element = (value: unknown): Element | null => ELEMENTS.includes(value as Element) ? value as Element : null;
 export const XP_KEY: Record<Element, 'xp_fire' | 'xp_water' | 'xp_air' | 'xp_earth'> = { fogo: 'xp_fire', agua: 'xp_water', ar: 'xp_air', terra: 'xp_earth' };
 
-export type LedgerSource = 'cycle' | 'task' | 'step' | 'native' | 'bonus' | 'spark' | 'clarity' | 'resonance' | 'harmony' | 'milestone';
+export type LedgerSource = 'cycle' | 'task' | 'step' | 'native' | 'bonus' | 'spark' | 'clarity' | 'resonance' | 'harmony' | 'milestone' | 'book';
 /** Executions: what was done. Bonuses (`bonus`, `spark`, `clarity`, `resonance`) are paid on top of them. */
 export const EXECUTION_SOURCES: readonly LedgerSource[] = ['cycle', 'task', 'step', 'native'];
+/** What an area holds: what was executed in it, and the book marks, which are split between the book's areas. */
+export const AREA_SOURCES: readonly LedgerSource[] = [...EXECUTION_SOURCES, 'book'];
 export interface LedgerEvent {
   /** Stable: `<source>:<record id>`. */
   id: string;
@@ -156,6 +158,18 @@ export function collectLedger({ core }: LedgerInput): LedgerEvent[] {
         areaId: source === 'bonus' ? textOf(goal.areaId) : null, subareaId: null, occurredAt: textOf(bonus.completedAt), day: null, element: where, xp, minutes: null,
         ruleset: textOf(bonus.ruleset) });
     }
+  }
+
+  // Bônus do livro (ADR-006): the marks stamped on each book, split between its areas like a session. No Faísca.
+  for (const book of list(core.books)) for (const mark of list(book.marcos)) {
+    const xp = positive(mark.pontos);
+    if (xp === null || typeof mark.id !== 'string' || typeof book.id !== 'string') continue;
+    const event: LedgerEvent = { id: `book:${mark.id}`, source: 'book', subjectId: book.id, rootId: null, areaId: 'area-leitura', subareaId: 'sub-leitura-livros',
+      occurredAt: textOf(mark.data), day: textOf(mark.dia), element: 'ar', xp, minutes: null, ruleset: 'book-milestone-v1' };
+    const shares = recordedShares({ xpAwarded: xp, xpShares: mark.xpShares });
+    if (shares) shares.forEach((share, index) => events.push({ ...event, areaId: share.areaId, subareaId: share.subareaId, element: share.elementId, xp: share.xp,
+      ...(index ? { id: `${event.id}:${index + 1}`, extraShare: true } : {}) }));
+    else events.push(event);
   }
 
   // Clareza do Ar: stamped on what a Forja draft became.

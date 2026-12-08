@@ -16,7 +16,7 @@ const PERIODOS = [['week', 'Semanas'], ['month', 'Meses']] as const;
 const QUANTOS = 12;
 const ORIGENS: Record<XpOrigin, string> = { cycle: 'Ciclos', task: 'Encargos', step: 'Passos de encargos', workout: 'Treinos', bonus: 'Bônus de jornadas e obras',
   spark: 'Faísca de Fogo', clarity: 'Clareza do Ar (Forja)', resonance: 'Ressonância de jornadas e obras',
-  harmony: 'Harmonia do dia', milestone: 'Marcos de ciclos' };
+  harmony: 'Harmonia do dia', milestone: 'Marcos de ciclos', book: 'Marcos de leitura' };
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const format = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 
@@ -53,6 +53,7 @@ export function GrimoireEvolution({ now }: { now: Date }) {
   const quests = useAppStore(state => state.quests);
   const projects = useAppStore(state => state.projects);
   const executionLogs = useAppStore(state => state.executionLogs);
+  const books = useAppStore(state => state.books);
   // The closed days (Harmonia, milestones, adherence) live on the character; sequences count as one due item.
   const user = useAppStore(state => state.user);
   const sequenceMemberships = useAppStore(state => state.sequenceMemberships);
@@ -63,8 +64,8 @@ export function GrimoireEvolution({ now }: { now: Date }) {
   const secaoRef = useRef<HTMLElement>(null);
   const chegou = useChegadaGrimorio(secaoRef, 'evolucao');
 
-  const core = useMemo(() => ({ tasks, habits, quests, projects, executionLogs, user, sequenceMemberships }) as unknown as Record<string, unknown>,
-    [tasks, habits, quests, projects, executionLogs, user, sequenceMemberships]);
+  const core = useMemo(() => ({ tasks, habits, quests, projects, executionLogs, user, sequenceMemberships, books }) as unknown as Record<string, unknown>,
+    [tasks, habits, quests, projects, executionLogs, user, sequenceMemberships, books]);
   const events = useMemo(() => collectLedger({ core }), [core]);
   const opcoes = useMemo(() => ({ granularity, count: QUANTOS, now, weekStartsOn: (weekStartsOn === 1 ? 1 : 0) as 0 | 1 }), [granularity, now, weekStartsOn]);
   const linha = useMemo(() => xpTimeline(events, opcoes), [events, opcoes]);

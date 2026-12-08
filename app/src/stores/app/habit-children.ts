@@ -305,6 +305,7 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
           return xpShares ? { xpShares } : {};
         };
 
+        const voltaDe = (bookId: string) => { const volta = state.books.find(item => item.id === bookId)?.volta; return volta ? { volta } : {}; };
         const targetPlannedScore = calculateHabitPlannedScore(targetHabit);
         const targetExecutedScore = calculateHabitExecutedScore(targetHabit, timeSpentMinutes);
 
@@ -354,7 +355,7 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
           xpElementId: targetHabit.elementId,
           xpRuleset: 'cycle-xp-v1',
           ...sharesOf(targetHabit, targetExecutedScore),
-          ...(targetHabit.sourceModule === 'modulo_leitura' && targetHabit.sourceRefId ? { leitura: { bookId: targetHabit.sourceRefId } } : {}),
+          ...(targetHabit.sourceModule === 'modulo_leitura' && targetHabit.sourceRefId ? { leitura: { bookId: targetHabit.sourceRefId, ...voltaDe(targetHabit.sourceRefId) } } : {}),
           // Faísca de Fogo (02-Motor §8.1; Matheus, 01/12/2026): every completion also lights Fogo.
           ...(Number.isFinite(targetExecutedScore) && targetExecutedScore > 0 ? { fireSpark: fireSparkOf(targetExecutedScore) } : {}),
           startedAtCycleSeconds: metadata?.startedAtCycleSeconds,

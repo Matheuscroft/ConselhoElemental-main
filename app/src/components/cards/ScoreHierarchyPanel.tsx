@@ -1,9 +1,11 @@
-import { collectLedger, xpByElement, roundXp, EXECUTION_SOURCES } from '@/lib/domain/ledger';
+import { collectLedger, xpByElement, roundXp, AREA_SOURCES } from '@/lib/domain/ledger';
 import { ElementScoreExplorer } from '@/components/elemental/ElementScoreExplorer';
 import { ArcaneIcon, ElementIcon } from '@/components/elemental/ArcaneIcon';
 import React, { useMemo, useState } from 'react';
 import type { Area, ElementId, ExecutionLog, Habit, Project, Quest, Task } from '@/types';
 import { AREAS, ELEMENTS } from '@/constants';
+
+import type { Livro } from '@/lib/leitura/livros';
 
 interface ScoreHierarchyPanelProps {
   presentation?: 'default' | 'showcase' | 'explorer';
@@ -13,9 +15,12 @@ interface ScoreHierarchyPanelProps {
   quests?: Quest[];
   projects?: Project[];
   executionLogs?: ExecutionLog[];
+  books?: Livro[];
   customAreas?: Area[];
   customSubareas?: Record<string, Area[]>;
 }
+
+const SEM_LIVROS: Livro[] = [];
 
 type AreaWithSubareas = Area & { mergedSubareas: Area[] };
 
@@ -29,6 +34,7 @@ export const ScoreHierarchyPanel: React.FC<ScoreHierarchyPanelProps> = ({
   quests = [],
   projects = [],
   executionLogs = [],
+  books = SEM_LIVROS,
   customAreas = [],
   customSubareas = {},
   presentation = 'default',
@@ -56,13 +62,13 @@ export const ScoreHierarchyPanel: React.FC<ScoreHierarchyPanelProps> = ({
   // Pontos elementais are the ledger's XP (Matheus, 01/12/2026): per element with every bonus; per area and
   // subarea only what was executed there (the elemental bonuses belong to no area).
   const scoreData = useMemo(() => {
-    const events = collectLedger({ core: { tasks, habits, quests, projects, executionLogs } as unknown as Record<string, unknown> });
+    const events = collectLedger({ core: { tasks, habits, quests, projects, executionLogs, books } as unknown as Record<string, unknown> });
     const totals = xpByElement(events);
     const areaScores = new Map<string, number>();
     const subareaScores = new Map<string, number>();
     const add = (map: Map<string, number>, id: string | null, xp: number) => { if (id) map.set(id, roundXp((map.get(id) || 0) + xp)); };
     for (const event of events) {
-      if (!EXECUTION_SOURCES.includes(event.source)) continue;
+      if (!AREA_SOURCES.includes(event.source)) continue;
       add(areaScores, event.areaId, event.xp);
       add(subareaScores, event.subareaId, event.xp);
     }
@@ -71,7 +77,7 @@ export const ScoreHierarchyPanel: React.FC<ScoreHierarchyPanelProps> = ({
       areaScoresById: areaScores,
       subareaScoresById: subareaScores,
     };
-  }, [tasks, habits, quests, projects, executionLogs]);
+  }, [tasks, habits, quests, projects, executionLogs, books]);
 
   const elementScores = scoreData.elementScores;
   const areaScoresById = scoreData.areaScoresById;

@@ -18,7 +18,7 @@
 .biblioteca-dados { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
 .biblioteca-dados small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
 
-.biblioteca :is(input, select) { min-height: 44px; padding: 8px 12px; color: inherit; background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control); }
+.biblioteca :is(input, select) { min-height: 44px; padding: 8px 12px; font-size: var(--ds-text-body); color: inherit; background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control); }
 .biblioteca option { background: rgb(var(--el-canvas)); color: rgb(var(--el-text)); }
 .biblioteca-janela { max-height: 90dvh; overflow-y: auto; }
 .biblioteca-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }

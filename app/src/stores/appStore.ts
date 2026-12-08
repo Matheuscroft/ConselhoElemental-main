@@ -33,7 +33,7 @@ export const useAppStore = create<AppState>()(
        */
       const set = ((partial: unknown, replace?: boolean) => rawSet((state: AppState) => {
         const next = (typeof partial === 'function' ? (partial as (current: AppState) => Partial<AppState>)(state) : partial) as Partial<AppState>;
-        if (!next || !('tasks' in next || 'habits' in next || 'actions' in next || 'quests' in next || 'projects' in next || 'executionLogs' in next || 'user' in next || 'sequenceMemberships' in next)) return next;
+        if (!next || !('tasks' in next || 'habits' in next || 'actions' in next || 'quests' in next || 'projects' in next || 'executionLogs' in next || 'user' in next || 'sequenceMemberships' in next || 'books' in next)) return next;
         // One name per field (D.3, src/lib/domain/canonical-fields.ts), then the dates stamped only
         // on the old copy (steps completed before 11d) move into the steps.
         const listed = next.tasks ?? state.tasks, tasks = carryStepCompletions(canonicalList(listed, 'childItems'), next.actions ?? state.actions);

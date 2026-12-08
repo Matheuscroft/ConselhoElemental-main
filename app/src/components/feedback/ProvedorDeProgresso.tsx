@@ -16,8 +16,8 @@ import {
 import { NoticiaElemental } from './NoticiaElemental';
 import { MAX_VISIVEIS, empilhar, intensidadeDoXp, noticiasDeConclusoes, remover, type Noticia } from './fila';
 
-const lerEstado = (s: { habits: unknown; actions: unknown; user: unknown; quests?: unknown[]; projects?: unknown[] }) =>
-  ({ habits: s.habits, actions: s.actions, user: s.user, conquistas: [...(s.quests ?? []), ...(s.projects ?? [])] }) as unknown as EstadoLido;
+const lerEstado = (s: { habits: unknown; actions: unknown; user: unknown; books?: unknown; quests?: unknown[]; projects?: unknown[] }) =>
+  ({ habits: s.habits, actions: s.actions, user: s.user, livros: s.books, conquistas: [...(s.quests ?? []), ...(s.projects ?? [])] }) as unknown as EstadoLido;
 
 const CHAVE_DE_XP: Record<ElementoDoRitual, 'xp_earth' | 'xp_fire' | 'xp_water' | 'xp_air'> = { terra: 'xp_earth', fogo: 'xp_fire', agua: 'xp_water', ar: 'xp_air' };
 
@@ -67,7 +67,7 @@ export function ProvedorDeProgresso() {
     const pararFim = useAppStore.persist?.onFinishHydration(() => { hidratando = false; });
     const parar = useAppStore.subscribe((depois, antes) => {
       if (hidratando) return;
-      if (depois.habits === antes.habits && depois.actions === antes.actions && depois.user === antes.user && depois.quests === antes.quests && depois.projects === antes.projects) return;
+      if (depois.habits === antes.habits && depois.actions === antes.actions && depois.user === antes.user && depois.quests === antes.quests && depois.projects === antes.projects && depois.books === antes.books) return;
       let eventos;
       try { eventos = detectarEventos(lerEstado(antes), lerEstado(depois)); } catch { return; }
       if (!eventos.length) return;

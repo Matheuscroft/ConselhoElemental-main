@@ -68,7 +68,13 @@ interface ConquistaLida {
   readonly isCompleted?: boolean;
   readonly completionBonus?: { readonly amount: number; readonly elementId: string };
 }
+interface LivroLido {
+  readonly titulo?: string;
+  readonly marcos?: readonly { readonly id: string; readonly percentual: number; readonly pontos: number; readonly xpShares?: unknown }[];
+}
 export interface EstadoLido {
+  /** Reading: each new mark of a book pays its bonus and is announced. */
+  readonly livros?: readonly LivroLido[];
   readonly habits: readonly HabitoLido[];
   readonly actions: readonly AcaoLida[];
   /** Quests and Great Works: finishing one is a completion of its own, paying its bonus to its element. */
@@ -111,6 +117,16 @@ function recibos(estado: EstadoLido): Map<string, ConclusaoNova> {
     }
   };
   visitar(estado.habits);
+  for (const livro of estado.livros ?? []) {
+    for (const marco of livro.marcos ?? []) {
+      if (!(marco.pontos > 0)) continue;
+      const parcelas = recordedShares({ xpAwarded: marco.pontos, xpShares: marco.xpShares })?.map((p) => ({ areaId: p.areaId, elemento: p.elementId, xp: p.xp }));
+      mapa.set(`marco:${marco.id}`, {
+        tipo: 'conclusao', id: `marco:${marco.id}`, nome: `${marco.percentual}% de ${livro.titulo ?? ''}`, elemento: 'ar', xp: marco.pontos,
+        ...(parcelas ? { parcelas } : {}),
+      });
+    }
+  }
   for (const conquista of estado.conquistas ?? []) {
     if (!conquista.isCompleted || !conquista.completionBonus) continue;
     mapa.set(`conquista:${conquista.id}`, {

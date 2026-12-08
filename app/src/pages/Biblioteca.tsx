@@ -53,7 +53,7 @@ export function Biblioteca() {
   const habits = useAppStore(state => state.habits);
   const customAreas = useAppStore(state => state.customAreas);
   const customSubareas = useAppStore(state => state.customSubareas);
-  const { addBook, updateBook, removeBook, stopReading } = useAppStore.getState();
+  const { addBook, updateBook, removeBook, stopReading, relerLivro } = useAppStore.getState();
   const [filtro, setFiltro] = useState<EstadoDoLivro | 'todos'>('todos');
   const [edicao, setEdicao] = useState<{ id?: string; rascunho: Rascunho } | null>(null);
   const [remocao, setRemocao] = useState<Livro | null>(null);
@@ -142,6 +142,7 @@ export function Biblioteca() {
                   {ESTADOS.map(estado => <option key={estado.id} value={estado.id}>{estado.nome}</option>)}
                 </select>
                 {daVez?.id !== livro.id && livro.paginaAtual < livro.paginas && <button type="button" className="ds-elo" aria-label={`Ler ${livro.titulo} agora`} onClick={() => setPlanoDe(livro)}><BookOpen size={16} aria-hidden="true" />Ler agora</button>}
+                {livro.paginaAtual >= livro.paginas && <button type="button" className="ds-elo" aria-label={`Reler ${livro.titulo}`} onClick={() => { relerLivro(livro.id); setMensagem(`${livro.titulo} voltou para a página 0.`); }}><BookOpen size={16} aria-hidden="true" />Reler</button>}
                 <button type="button" className="ds-elo" aria-label={`Editar ${livro.titulo}`} onClick={() => abrir(livro)}><PencilLine size={16} aria-hidden="true" />Editar</button>
                 <button type="button" className="ds-elo" aria-label={`Remover ${livro.titulo}`} onClick={() => setRemocao(livro)}><Trash2 size={16} aria-hidden="true" />Remover</button>
               </div>
@@ -219,7 +220,7 @@ export function Biblioteca() {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle className="break-words">Remover {remocao?.titulo}?</AlertDialogTitle>
-          <AlertDialogDescription>O livro sai da estante. Não dá para desfazer.</AlertDialogDescription>
+          <AlertDialogDescription>O livro sai da estante.{remocao?.marcos?.length ? ` Os ${remocao.marcos.reduce((soma, marco) => soma + marco.pontos, 0)} pontos de bônus dele saem junto.` : ''} Não dá para desfazer.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Manter</AlertDialogCancel>

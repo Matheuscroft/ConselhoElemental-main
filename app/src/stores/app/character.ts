@@ -2,7 +2,7 @@
 import { completionDateKey } from '@/lib/cycles/completion-day';
 import { mutateProfileReminders, type ProfileReminders } from '@/lib/reminders/profile-reminders';
 import { daysToClose, dueOnDate } from '@/lib/domain/day-close';
-import { collectLedger, xpByElement, fireSparkOf, roundXp, EXECUTION_SOURCES } from '@/lib/domain/ledger';
+import { collectLedger, xpByElement, fireSparkOf, roundXp, AREA_SOURCES } from '@/lib/domain/ledger';
 import { getSequencePositionForDate } from '@/lib/temporal/sequence-position';
 import { buildNativeCompletion } from '@/lib/core/native-action-completion';
 import type { Area, ElementId, HabitCompletion, ExecutionLog } from '@/types';
@@ -264,7 +264,7 @@ export const createCharacterSlice = (set: StoreSet, get: StoreGet) => ({
         const areaMap: Record<string, { score: number; taskCount: number; habitCount: number }> = {};
         const of = (areaId: string) => (areaMap[areaId] ??= { score: 0, taskCount: 0, habitCount: 0 });
         for (const event of collectLedger({ core: state as unknown as Record<string, unknown> })) {
-          if (!event.areaId || !EXECUTION_SOURCES.includes(event.source)) continue;
+          if (!event.areaId || !AREA_SOURCES.includes(event.source)) continue;
           of(event.areaId).score += event.xp;
           if (event.source === 'cycle' && !event.extraShare) of(event.areaId).habitCount += 1;
         }

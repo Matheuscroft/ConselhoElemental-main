@@ -91,6 +91,61 @@ test('trocar o livro no ciclo e registrar página e foco não mexem nos pontos',
   assert.equal(pagina(b.id), 0, 'desmarcar devolve a página');
 });
 
+test('bônus do livro: 1 ponto a cada 3 páginas, nos quatro marcos, 70/30, sem Faísca; voltar a página desfaz; reler paga de novo', () => {
+  const { core } = fixture();
+  const s = () => core.getState();
+  const magia = s().addBook(livro({ titulo: 'Magia', paginas: 300, genero: 'espiritualidade' }));
+  s().startReading(magia.id, { meta: { porDia: 20 }, recurrenceType: 'DAILY', recurrenceConfig: {}, minutos: 30 });
+  const ciclo = () => s().habits.find(habit => habit.sourceModule === 'modulo_leitura');
+  const atual = () => s().books.find(item => item.id === magia.id);
+  const marcos = () => (atual().marcos ?? []).map(marco => [marco.percentual, marco.pontos]);
+  const dia = n => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
+  const ler = (n, pagina) => { s().completeHabit(ciclo().id, 30, dia(n)); s().registrarLeitura(dia(n), { pagina }); };
+  s().completeHabit(ciclo().id, 30, dia(5));
+  const xp = () => [s().user.xp_air, s().user.xp_water, s().user.xp_fire];
+  const semBonus = xp();
+  s().registrarLeitura(dia(5), { pagina: 74 });
+  assert.deepEqual([marcos(), xp()], [[], semBonus]);
+  s().registrarLeitura(dia(5), { pagina: 75 });
+  assert.deepEqual(marcos(), [[25, 25]]);
+  const depois = xp();
+  assert.deepEqual([depois[0] - semBonus[0], depois[1] - semBonus[1], depois[2]].map(v => Math.round(v * 1000) / 1000), [17.5, 7.5, semBonus[2]], '70/30 e sem Faísca');
+  s().registrarLeitura(dia(5), { pagina: 70 });
+  assert.deepEqual([marcos(), xp()], [[], semBonus], 'corrigir para trás desfaz');
+  s().registrarLeitura(dia(5), { pagina: 160 });
+  assert.deepEqual(marcos(), [[25, 25], [50, 25]]);
+  ler(4, 300);
+  assert.deepEqual(marcos(), [[25, 25], [50, 25], [75, 25], [100, 25]]);
+  s().updateBook(magia.id, { estado: 'abandonado' });
+  assert.equal(marcos().length, 4, 'largar mantém');
+
+  s().relerLivro(magia.id);
+  assert.deepEqual([atual().paginaAtual, atual().volta, marcos().length], [0, 1, 4]);
+  s().startReading(magia.id, { meta: { porDia: 20 }, recurrenceType: 'DAILY', recurrenceConfig: {}, minutos: 30 });
+  ler(3, 90);
+  assert.deepEqual(marcos().slice(4), [[25, 25]], 'releitura paga de novo');
+  s().uncompleteHabit(ciclo().id, dia(3));
+  assert.deepEqual([atual().paginaAtual, marcos().length], [0, 4], 'desmarcar tira o marco daquela leitura');
+});
+
+test('marcos ultrapassados no cadastro não pagam; audiolivro não paga', () => {
+  const { core } = fixture();
+  const s = () => core.getState();
+  const plano = { meta: { porDia: 20 }, recurrenceType: 'DAILY', recurrenceConfig: {}, minutos: 30 };
+  const meio = s().addBook(livro({ titulo: 'Meio', paginas: 100, paginaInicial: 60 }));
+  s().startReading(meio.id, plano);
+  const ciclo = () => s().habits.find(habit => habit.sourceModule === 'modulo_leitura');
+  s().completeHabit(ciclo().id, 30);
+  s().registrarLeitura(new Date(), { pagina: 100 });
+  assert.deepEqual(s().books[0].marcos.map(marco => [marco.percentual, marco.pontos]), [[75, 5], [100, 8]], 'fecha em 40 páginas / 3 = 13');
+  s().uncompleteHabit(ciclo().id, new Date());
+  const audio = s().addBook(livro({ titulo: 'Áudio', paginas: 100, formato: 'audiolivro' }));
+  s().startReading(audio.id, plano);
+  s().completeHabit(ciclo().id, 30);
+  s().registrarLeitura(new Date(), { pagina: 100 });
+  assert.equal(s().books.find(item => item.id === audio.id).marcos, undefined);
+});
+
 async function savedCopy(prepare) {
   const f = fixture(); prepare(f.core.getState);
   const text = await f.createProgressBackup(f.captureProgress('http://fixture.test'));

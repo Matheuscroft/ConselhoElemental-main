@@ -200,7 +200,8 @@ export interface AppState {
   stopReading: () => void;
   trocarLivroDaVez: (bookId: string) => void;
   registrarLeitura: (date: Date, registro: { pagina?: number; foco?: FocoDaLeitura }) => void;
-  alinharPagina: (antes: readonly import('@/types').HabitCompletion[]) => void;
+  alinharPagina: (antes: readonly import('@/types').HabitCompletion[], date?: Date) => void;
+  relerLivro: (bookId: string) => void;
 
   // ========== TIMER ==========
   timer: TimerState;
