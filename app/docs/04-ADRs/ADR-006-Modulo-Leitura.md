@@ -93,7 +93,9 @@ O ISBN é o código de barras da contracapa. Testado em 08/12/2026 com *1984* (C
 
 1. **BrasilAPI** `https://brasilapi.com.br/api/isbn/v1/{isbn}`: título, editora, ano, sinopse e 416 páginas. Os autores vieram junto com os tradutores e o gênero veio só como "Literatura"; sem capa nesse caso.
 2. **Open Library** `https://covers.openlibrary.org/b/isbn/{isbn}-M.jpg?default=false`: tinha a capa (sem capa responde 404).
-3. **Google Books**: sem chave respondeu 429 (cota anônima esgotada). Só com uma chave gratuita na Vercel; opcional.
+3. **Google Books**: sem chave respondeu 429 (cota anônima esgotada). Só com uma chave gratuita na Vercel; opcional. Preparado em 08/12/2026, desligado até a chave existir (usado só para a capa, antes da Open Library).
+
+   Para ligar: (1) em `console.cloud.google.com`, criar um projeto; (2) em "APIs e serviços › Biblioteca", ativar a **Books API**; (3) em "Credenciais", criar uma **chave de API**; (4) restringir a chave: aplicativos do tipo **Sites**, com `https://conselho-elemental-main.vercel.app/*`, e API restrita à **Books API**; (5) na Vercel, em Settings › Environment Variables do projeto, criar `VITE_GOOGLE_BOOKS_KEY` (Production) com a chave; (6) publicar de novo (Redeploy). A chave vai dentro do app, visível a quem inspecionar: por isso as duas restrições.
 
 A pessoa sempre confere o que veio (tirar tradutor, ajustar páginas) e escolhe o gênero. Sem resultado, cadastro manual. Não há política de segurança de conteúdo no site que bloqueie essas buscas.
 

@@ -17,7 +17,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { AREAS, ELEMENTS } from '@/constants';
 import { AREA_PERCENTS } from '@/lib/cycles/area-split';
-import { buscarPorIsbn, capaDaOpenLibrary } from '@/lib/leitura/isbn';
+import { buscarCapa, buscarPorIsbn } from '@/lib/leitura/isbn';
 import { AREA_LEITURA, GENEROS, areaDoGenero, type EntradaLivro, type EstadoDoLivro, type FormatoDoLivro, type Livro, emPercentual, paginaDoPercentual, percentualDaPagina, ehFoto, lerIsbn } from '@/lib/leitura/livros';
 import { useAppStore } from '@/stores/appStore';
 import './biblioteca.css';
@@ -28,6 +28,8 @@ const ESTADOS: readonly { id: EstadoDoLivro; nome: string }[] = [
 const FORMATOS: readonly { id: FormatoDoLivro; nome: string }[] = [
   { id: 'fisico', nome: 'Físico' }, { id: 'ebook', nome: 'E-book' }, { id: 'audiolivro', nome: 'Audiolivro' },
 ];
+/** Chave pública do Google Books, restrita ao endereço do app; sem ela, essa fonte fica desligada. */
+const CHAVE_DO_GOOGLE = import.meta.env.VITE_GOOGLE_BOOKS_KEY as string | undefined;
 const erroDe = (error: unknown) => error instanceof Error ? error.message : 'Não foi possível salvar.';
 
 /** O formulário guarda texto; a conferência é de `validarLivro`, na loja. */
@@ -101,7 +103,7 @@ export function Biblioteca() {
     const meu = ++pedido.current;
     setBusca({ ocupada: true, texto: 'Procurando…' });
     try {
-      const achado = await buscarPorIsbn(isbn);
+      const achado = await buscarPorIsbn(isbn, undefined, CHAVE_DO_GOOGLE);
       if (meu !== pedido.current) return;
       if (!achado) { setBusca({ ocupada: false, texto: 'Nenhum registro para esse ISBN. Preencha à mão.' }); return; }
       mudar({
@@ -124,6 +126,15 @@ export function Biblioteca() {
     if (!escolhida) return;
     try { setFoto(await reduzirFoto(escolhida)); setErro(''); }
     catch (error) { setErro(erroDe(error)); }
+  };
+
+  const procurarCapa = async (isbn: string) => {
+    const meu = ++pedido.current;
+    setBusca({ ocupada: true, texto: 'Procurando a capa… pode levar alguns segundos. Depois é só salvar.' });
+    const capa = await buscarCapa(isbn, CHAVE_DO_GOOGLE);
+    if (meu !== pedido.current) return;
+    mudar({ capa });
+    setBusca(atual => ({ ...atual, ocupada: false }));
   };
 
   const salvar = async () => {
@@ -223,10 +234,7 @@ export function Biblioteca() {
             mudar({ capa: '' });
             setBusca({ ocupada: false, texto: 'Não achei a capa desse livro na internet. Toque em "Foto da capa" para usar a sua.' });
           }} />}
-          {!foto && !r.capa && lerIsbn(r.isbn) && <button type="button" className="ds-elo biblioteca-camera" onClick={() => {
-            mudar({ capa: capaDaOpenLibrary(lerIsbn(r.isbn)!) });
-            setBusca({ ocupada: false, texto: 'Procurando a capa… pode levar alguns segundos. Depois é só salvar.' });
-          }}><Search size={16} aria-hidden="true" />Buscar capa na internet</button>}
+          {!foto && !r.capa && lerIsbn(r.isbn) && <button type="button" className="ds-elo biblioteca-camera" disabled={busca.ocupada} onClick={() => void procurarCapa(lerIsbn(r.isbn)!)}><Search size={16} aria-hidden="true" />Buscar capa na internet</button>}
           {conta && <div className="biblioteca-acoes">
             <button type="button" className="ds-elo" onClick={() => arquivo.current?.click()}><Camera size={16} aria-hidden="true" />{foto || ehFoto(r.capa) ? 'Trocar a foto' : 'Foto da capa'}</button>
             {(foto || ehFoto(r.capa)) && <button type="button" className="ds-elo" onClick={() => { setFoto(null); if (ehFoto(r.capa)) mudar({ capa: '' }); }}>Tirar a foto</button>}

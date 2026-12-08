@@ -47,3 +47,18 @@ test('an unknown ISBN falls back to manual entry; a failed search says so', asyn
   await assert.rejects(buscarPorIsbn('9788535914849', async () => { throw new Error('rede'); }), /cadastre à mão/);
   await assert.rejects(buscarPorIsbn('1', async () => assert.fail('no request')), /ISBN/);
 });
+
+test('with a Google Books key the cover comes from there; without one or without a result, Open Library', async () => {
+  const dados = { title: 'Corpus', page_count: 336, cover_url: null };
+  const pedidos = [];
+  const responder = google => async url => { pedidos.push(url); return url.includes('googleapis') ? google() : resposta(200, dados); };
+  const achou = await buscarPorIsbn('9786557362600', responder(() => resposta(200, { items: [{ volumeInfo: { imageLinks: { thumbnail: 'http://books.google.com/x?id=1&edge=curl&zoom=1' } } }] })), 'chave');
+  assert.equal(achou.capa, 'https://books.google.com/x?id=1&zoom=1');
+  assert.match(pedidos[1], /q=isbn:9786557362600.*key=chave/);
+  for (const falha of [() => resposta(200, { totalItems: 0 }), () => resposta(429, {}), () => { throw new Error('rede'); }]) {
+    assert.equal((await buscarPorIsbn('9786557362600', responder(falha), 'chave')).capa, capaDaOpenLibrary('9786557362600'));
+  }
+  pedidos.length = 0;
+  await buscarPorIsbn('9786557362600', responder(() => assert.fail('no key, no request')));
+  assert.equal(pedidos.length, 1);
+});
