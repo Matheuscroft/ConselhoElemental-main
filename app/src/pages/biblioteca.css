@@ -41,3 +41,11 @@
 .biblioteca-sessao label { flex: 1 1 120px; }
 .biblioteca-focos { display: flex; flex-wrap: wrap; gap: 6px; }
 .biblioteca-focos [aria-pressed='true'] { color: var(--biblioteca); text-decoration: underline; }
+.biblioteca-leitor { display: grid; gap: 8px; justify-items: start; }
+.biblioteca-leitor video { width: 100%; max-height: 240px; object-fit: cover; border-radius: var(--ds-radius-control); background: #000; }
+.biblioteca-camera { justify-self: start; }
+.biblioteca-ritmo { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.biblioteca-ritmo summary { min-height: 44px; display: flex; align-items: center; gap: 6px; cursor: pointer; color: rgb(var(--el-gold)); }
+.biblioteca-ritmo summary::before { content: "▸"; }
+.biblioteca-ritmo[open] summary::before { content: "▾"; }
+.biblioteca-ritmo ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }

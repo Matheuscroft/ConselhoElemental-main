@@ -1,7 +1,8 @@
 import { useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, BookOpen, PencilLine, Plus, Search, Trash2 } from 'lucide-react';
+import { ArrowLeft, BookOpen, PencilLine, Plus, Search, Trash2, ScanBarcode } from 'lucide-react';
 import { Capa } from '@/components/leitura/Capa';
+import { LeitorDeCodigo } from '@/components/leitura/LeitorDeCodigo';
 import { LivroDaVez } from '@/components/leitura/LivroDaVez';
 import { PlanoDoLivro } from '@/components/leitura/PlanoDoLivro';
 import { livroDaVez } from '@/stores/app/reading';
@@ -66,6 +67,7 @@ export function Biblioteca() {
   const [erro, setErro] = useState('');
   const [planoDe, setPlanoDe] = useState<Livro | null>(null);
   const [mensagem, setMensagem] = useState('');
+  const [camera, setCamera] = useState(false);
   // A resposta de uma busca antiga não escreve num formulário que já fechou.
   const pedido = useRef(0);
 
@@ -75,16 +77,16 @@ export function Biblioteca() {
   ).values()];
   const nomeDaArea = (areaId: string) => areas.find(area => area.id === areaId)?.name;
 
-  const abrir = (livro?: Livro) => { pedido.current++; setErro(''); setBusca({ ocupada: false, texto: '' }); setEdicao(livro ? { id: livro.id, rascunho: rascunhoDe(livro) } : { rascunho: NOVO }); };
-  const fechar = () => { pedido.current++; setEdicao(null); };
+  const abrir = (livro?: Livro) => { pedido.current++; setCamera(false); setErro(''); setBusca({ ocupada: false, texto: '' }); setEdicao(livro ? { id: livro.id, rascunho: rascunhoDe(livro) } : { rascunho: NOVO }); };
+  const fechar = () => { pedido.current++; setCamera(false); setEdicao(null); };
   const mudar = (parte: Partial<Rascunho>) => setEdicao(atual => atual && { ...atual, rascunho: { ...atual.rascunho, ...parte } });
 
-  const buscar = async () => {
-    if (!edicao) return;
+  const buscar = async (isbn = edicao?.rascunho.isbn) => {
+    if (!edicao || !isbn) return;
     const meu = ++pedido.current;
     setBusca({ ocupada: true, texto: 'Procurando…' });
     try {
-      const achado = await buscarPorIsbn(edicao.rascunho.isbn);
+      const achado = await buscarPorIsbn(isbn);
       if (meu !== pedido.current) return;
       if (!achado) { setBusca({ ocupada: false, texto: 'Nenhum registro para esse ISBN. Preencha à mão.' }); return; }
       mudar({
@@ -168,6 +170,9 @@ export function Biblioteca() {
               onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); void buscar(); } }} /></label>
             <button type="button" className="ds-elo" disabled={busca.ocupada || !r.isbn.trim()} onClick={() => void buscar()}><Search size={16} aria-hidden="true" />Buscar</button>
           </div>
+          {camera
+            ? <LeitorDeCodigo aoFechar={() => setCamera(false)} aoLer={isbn => { setCamera(false); mudar({ isbn }); void buscar(isbn); }} />
+            : <button type="button" className="ds-elo biblioteca-camera" onClick={() => setCamera(true)}><ScanBarcode size={16} aria-hidden="true" />Ler pela câmera</button>}
           <p className="biblioteca-mensagem" role="status">{busca.texto}</p>
           {r.capa && <Capa capa={r.capa} />}
           <label>Título<input required value={r.titulo} onChange={event => mudar({ titulo: event.target.value })} /></label>

@@ -216,3 +216,17 @@ test('o ritmo sai só das sessões cronometradas com página; e-book em % cai na
   assert.equal(percentualDaPagina(76, 301), 25);
   assert.equal(paginaDoPercentual(100, 301), 301);
 });
+
+test('a previsão de término anda pelos dias da agenda no mesmo tanto por sessão', () => {
+  const { previsaoDeTermino, sessoesDoRitmo } = leitura;
+  const sessao = (dia, pagina, foco) => ({ dateKey: `2026-12-0${dia}`, completionDate: new Date(2026, 11, dia), leitura: { bookId: 'x', pagina, foco } });
+  const doLivro = { id: 'x', paginas: 100, paginaInicial: 0, paginaAtual: 40 };
+  const diaria = { recurrenceType: 'DAILY', recurrenceConfig: {}, createdAt: new Date(2026, 11, 1) };
+  const feitas = [sessao(1, 20, 'ok'), sessao(2, 40, 'imerso')];
+  // 20 por sessão, faltam 60: três dias, contando hoje (dia 3).
+  assert.equal(previsaoDeTermino(feitas, doLivro, diaria, new Date(2026, 11, 3)).getDate(), 5);
+  // Com a de hoje feita, começa amanhã.
+  assert.equal(previsaoDeTermino(feitas, doLivro, diaria, new Date(2026, 11, 2)).getDate(), 5);
+  assert.equal(previsaoDeTermino(feitas.slice(0, 1), doLivro, diaria, new Date(2026, 11, 3)), null, 'uma sessão só não prevê');
+  assert.deepEqual(sessoesDoRitmo(feitas, doLivro).map(s => [s.paginas, s.segundos, s.foco]), [[20, null, 'ok'], [20, null, 'imerso']]);
+});

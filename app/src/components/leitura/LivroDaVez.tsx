@@ -7,6 +7,7 @@ import { proximoMarco } from '@/lib/leitura/marcos';
 import { useAppStore } from '@/stores/appStore';
 import { findReadingHabit } from '@/stores/app/reading';
 import { Capa } from './Capa';
+import { RitmoDoLivro } from './RitmoDoLivro';
 
 export function LivroDaVez({ livro, aoAjustar, aoParar }: { livro: Livro; aoAjustar: () => void; aoParar: () => void }) {
   const habits = useAppStore(state => state.habits);
@@ -29,6 +30,7 @@ export function LivroDaVez({ livro, aoAjustar, aoParar }: { livro: Livro; aoAjus
         const partes = [ganho ? `Bônus ganho: ${ganho} pontos` : null, proximo ? (emPercentual(livro) ? `próximo marco em ${proximo.percentual}%` : `próximo marco (${proximo.percentual}%) na página ${proximo.pagina}`) : null].filter(Boolean);
         return partes.length ? <small>{partes.join(' · ')}</small> : null;
       })()}
+      <RitmoDoLivro livro={livro} habit={habit} />
       <div className="biblioteca-acoes">
         <Link className="ds-elo" to="/ciclos">Ver em Ciclos<ArrowUpRight size={16} aria-hidden="true" /></Link>
         <button type="button" className="ds-elo" onClick={aoAjustar}><PencilLine size={16} aria-hidden="true" />Ajustar</button>
