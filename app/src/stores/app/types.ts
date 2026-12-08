@@ -1,5 +1,6 @@
 /** The main store: its state and actions (`useAppStore` in `src/stores/appStore.ts`). */
 import type { ProfileReminders, ReminderMutation } from '@/lib/reminders/profile-reminders';
+import type { EntradaLivro, Livro } from '@/lib/leitura/livros';
 import type { BoticaSettings, EntradaItem, ItemBotica } from '@/lib/botica/itens';
 import type { HydrationSettings, PerfilHidratacao, Recipiente, TipoRecipiente } from '@/lib/hidratacao/meta';
 import type { AchievementKind } from '@/lib/achievement-completion';
@@ -190,6 +191,12 @@ export interface AppState {
   deleteDraft: (draftId: string) => void;
   convertDraft: (draftId: string, type: 'ACTION' | 'HABIT' | 'QUEST' | 'PROJECT') => string | null;
   
+  // ========== LEITURA (src/stores/app/reading.ts) ==========
+  books: Livro[];
+  addBook: (entrada: EntradaLivro) => Livro;
+  updateBook: (bookId: string, entrada: EntradaLivro) => Livro;
+  removeBook: (bookId: string) => void;
+
   // ========== TIMER ==========
   timer: TimerState;
   startTimer: (entityId: string, entityType: 'TASK' | 'HABIT', activityDate?: Date) => void;

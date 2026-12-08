@@ -180,6 +180,11 @@ export const SIGILOS: Record<string, Sigilo> = {
     nucleo: 'M12 7.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 1 0 0-2.6Z',
     ornamento: `${CANT} M12 1.6h.01 M12 22.4h.01`,
   },
+  livro: {
+    traco: 'M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M4 19a2 2 0 0 1 2-2h13 M10 3v8l2-2 2 2V3',
+    nucleo: 'M10 3v8l2-2 2 2V3Z',
+    ornamento: 'M21 6v3 M21 12v3',
+  },
   grimorio: {
     traco: 'M12 6.5 4 5.5v13l8 1 8-1v-13Z M12 9 14.5 13h-5Z M12 13v6.5',
     nucleo: 'M12 9 14.5 13h-5Z',

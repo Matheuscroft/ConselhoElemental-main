@@ -38,19 +38,3 @@ export function canonicalList<T>(items: readonly T[], steps: StepList, parentId?
   const next = items.map(item => { const done = canonicalItem(item, steps, parentId); if (done !== item) changed = true; return done; });
   return changed ? next : items as T[];
 }
-
-/**
- * A rotation's single state (04/12/2026). A rotation saved before kept `isActive` beside an
- * optional `status`: one made in Treinos and not put in Ciclos is `PLANNING`; otherwise
- * `isActive` decides, as the agenda read it. Same array when nothing changed.
- */
-export function canonicalSequences<T>(items: readonly T[]): T[] {
-  let changed = false;
-  const next = items.map(item => {
-    if (!record(item) || !Object.hasOwn(item, 'isActive')) return item;
-    changed = true;
-    const { isActive, ...rest } = item;
-    return { ...rest, status: item.status === 'PLANNING' ? 'PLANNING' : isActive === true ? 'ACTIVE' : 'PAUSED' } as T;
-  });
-  return changed ? next : items as T[];
-}

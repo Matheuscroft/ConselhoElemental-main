@@ -12,7 +12,7 @@ export function rpcSql(name, args) {
 
 /** The account's rows now (not deleted), for assertions. */
 export async function accountRows(db, userId) {
-  const tables = ['profile', 'actions', 'goals', 'goal_items', 'sequences', 'sequence_items', 'events', 'drafts', 'custom_areas',
+  const tables = ['books', 'profile', 'actions', 'goals', 'goal_items', 'sequences', 'sequence_items', 'events', 'drafts', 'custom_areas',
     'workout_exercises', 'workout_templates', 'workout_sessions', 'body_measurements', 'workout_ratings'];
   const rows = [];
   for (const table of tables) {

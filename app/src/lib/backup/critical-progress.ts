@@ -116,6 +116,7 @@ export function auditCriticalProgress(snapshot: ProgressSnapshot): CriticalProgr
       for (const key of ['xp_fire', 'xp_earth', 'xp_water', 'xp_air']) if (!nonnegative(value.user[key])) add(`${path}.user.${key}`, 'XP registrado inválido.');
     }
     for (const name of rootLists) list(value[name], `${path}.${name}`);
+    if ('books' in value) list(value.books, `${path}.books`);
   }
   // Any app version from 0.1.85 on (Matheus, 30/11/2026): the format is guarded by
   // schemaVersion and the structure checks, not by a list of reviewed app versions.

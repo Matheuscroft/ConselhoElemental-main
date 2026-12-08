@@ -52,7 +52,8 @@ function checkStore(value: unknown, type: keyof typeof STORE_KEYS, schemaVersion
   exactKeys(value, ['key', 'version', 'state']);
   if (value.key !== STORE_KEYS[type] || value.version !== (type === 'core' ? 0 : FITNESS_STORE_VERSION) || !object(value.state)) fail('Versão de armazenamento incompatível.');
   const state = value.state;
-  const lists: readonly string[] = type === 'core' ? (schemaVersion === 2 ? FORMAT2_CORE_LISTS : coreLists) : fitnessLists;
+  // Leitura (ADR-006): `books` is optional, so what was saved before it stays valid.
+  const lists: readonly string[] = type === 'core' ? [...(schemaVersion === 2 ? FORMAT2_CORE_LISTS : coreLists), ...(Object.hasOwn(state, 'books') ? ['books'] : [])] : fitnessLists;
   const objects: readonly string[] = type === 'core' ? (schemaVersion === 2 ? FORMAT2_CORE_OBJECTS : coreObjects) : fitnessObjects;
   exactKeys(state, [...lists, ...objects, ...(type === 'core' ? [] : ['activeNativeSession'])]);
   if (type === 'fitness' && state.activeNativeSession !== null && !object(state.activeNativeSession)) fail('Dados de progresso incompletos.');

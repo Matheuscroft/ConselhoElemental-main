@@ -63,6 +63,9 @@ function xp(data: Data | undefined, key: string): number | null {
 }
 function rows(a: Progress, b: Progress): ComparisonRow[] {
   const result = sections.map(([key, label]) => row(label, a.core[key] ?? [], b.core[key] ?? []));
+  // Only there when one side has a shelf.
+  const shelf = (p: Progress) => Array.isArray(p.core.books) ? p.core.books : [];
+  if (shelf(a).length || shelf(b).length) result.push(row('Livros', shelf(a), shelf(b)));
   result.push(row('Treinos salvos', a.workouts.templates ?? [], b.workouts.templates ?? []));
   result.push(row('Histórico de treinos', a.workouts.nativeHistory ?? [], b.workouts.nativeHistory ?? []));
   // All other fields (subareas, character, onboarding, custom exercises, measurements,
@@ -70,6 +73,7 @@ function rows(a: Progress, b: Progress): ComparisonRow[] {
   const remainder = (p: Progress) => {
     const c = { ...p.core }, w = { ...p.workouts };
     for (const [key] of sections) delete c[key];
+    delete c.books;
     delete w.templates; delete w.nativeHistory;
     return [{ id: 'other', core: c, workouts: w }];
   };

@@ -1,0 +1,108 @@
+/**
+ * Os livros do módulo de Leitura (ADR-006, fase 1; Matheus, 08/12/2026), um registro por livro (`books`),
+ * com tabela própria na sincronização: o perfil tem limite de tamanho. Aqui só o formato, os gêneros e a conferência
+ * do que vem da busca ou do formulário. Puro: sem loja, armazenamento ou rede.
+ */
+
+export const AREA_LEITURA = 'area-leitura';
+export const SUBAREA_LIVROS = 'sub-leitura-livros';
+
+export type EstadoDoLivro = 'quero-ler' | 'lendo' | 'lido' | 'abandonado';
+export type FormatoDoLivro = 'fisico' | 'ebook' | 'audiolivro';
+
+/**
+ * A lista de gêneros do app e a área secundária que cada um sugere (ADR-006, item 3). As linhas da
+ * tabela que citam duas áreas viraram dois gêneros. `null`: o livro é 100% Leitura.
+ */
+export const GENEROS = [
+  { id: 'ficcao', nome: 'Ficção', area: null },
+  { id: 'fantasia', nome: 'Fantasia', area: null },
+  { id: 'poesia', nome: 'Poesia', area: null },
+  { id: 'hq', nome: 'HQ', area: null },
+  { id: 'ciencia', nome: 'Ciência', area: null },
+  { id: 'filosofia', nome: 'Filosofia', area: null },
+  { id: 'historia', nome: 'História', area: null },
+  { id: 'espiritualidade', nome: 'Espiritualidade, magia e esoterismo', area: 'area-espiritualidade' },
+  { id: 'psicologia', nome: 'Psicologia e autoconhecimento', area: 'area-desenvolvimento-pessoal' },
+  { id: 'saude', nome: 'Saúde e esporte', area: 'area-saude-fisica' },
+  { id: 'nutricao', nome: 'Nutrição', area: 'area-nutricao' },
+  { id: 'financas', nome: 'Finanças pessoais', area: 'area-financas' },
+  { id: 'negocios', nome: 'Negócios e carreira', area: 'area-carreira' },
+  { id: 'lideranca', nome: 'Liderança', area: 'area-lideranca' },
+  { id: 'arte', nome: 'Arte, música e escrita', area: 'area-arte' },
+] as const;
+export type GeneroId = typeof GENEROS[number]['id'];
+
+export const areaDoGenero = (genero: string): string | null => GENEROS.find(item => item.id === genero)?.area ?? null;
+
+export interface Livro {
+  id: string;
+  titulo: string;
+  autores: string[];
+  isbn: string | null;
+  editora: string | null;
+  ano: number | null;
+  paginas: number;
+  formato: FormatoDoLivro;
+  genero: GeneroId;
+  /** Sugerida pelo gênero; a pessoa pode trocar ou tirar. */
+  areaSecundariaId: string | null;
+  subareaSecundariaId: string | null;
+  /** Link externo da capa. */
+  capa: string | null;
+  estado: EstadoDoLivro;
+  /** Página em que o livro estava quando a leitura atual começou: só o que passar dela paga bônus. */
+  paginaInicial: number;
+  paginaAtual: number;
+  criadoEm: string;
+}
+
+export type EntradaLivro = Partial<Omit<Livro, 'id' | 'criadoEm'>>;
+
+const PAGINAS_MAXIMAS = 20_000;
+const texto = (value: unknown, max = 300): string => typeof value === 'string' ? value.trim().slice(0, max) : '';
+const inteiro = (value: unknown, min: number, max: number): number | null =>
+  typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max ? value : null;
+
+/** Os dígitos de um ISBN-10 ou ISBN-13 com o dígito verificador certo, ou `null`. */
+export function lerIsbn(value: string): string | null {
+  const isbn = value.replace(/[\s-]/g, '').toUpperCase();
+  if (/^97[89]\d{10}$/.test(isbn)) {
+    const soma = [...isbn].reduce((total, d, i) => total + Number(d) * (i % 2 ? 3 : 1), 0);
+    return soma % 10 === 0 ? isbn : null;
+  }
+  if (/^\d{9}[\dX]$/.test(isbn)) {
+    const soma = [...isbn].reduce((total, d, i) => total + (d === 'X' ? 10 : Number(d)) * (10 - i), 0);
+    return soma % 11 === 0 ? isbn : null;
+  }
+  return null;
+}
+
+/** Um livro conferido a partir do formulário; lança com a mensagem que a pessoa lê. */
+export function validarLivro(entrada: EntradaLivro, id: string, criadoEm: string): Livro {
+  const titulo = texto(entrada.titulo);
+  if (!titulo) throw new Error('Informe o título do livro.');
+  const paginas = inteiro(entrada.paginas, 1, PAGINAS_MAXIMAS);
+  if (paginas === null) throw new Error('Informe o total de páginas.');
+  const genero = GENEROS.find(item => item.id === entrada.genero)?.id;
+  if (!genero) throw new Error('Escolha o gênero.');
+  const paginaInicial = inteiro(entrada.paginaInicial ?? 0, 0, paginas);
+  if (paginaInicial === null) throw new Error('A página em que você está não pode passar do total.');
+  const secundaria = entrada.areaSecundariaId === undefined ? areaDoGenero(genero) : entrada.areaSecundariaId;
+  const areaSecundariaId = secundaria && secundaria !== AREA_LEITURA ? secundaria : null;
+  const isbn = texto(entrada.isbn, 20);
+  if (isbn && !lerIsbn(isbn)) throw new Error('Confira o ISBN: o número não fecha.');
+  return {
+    id, criadoEm, titulo, paginas, genero, paginaInicial,
+    paginaAtual: Math.max(paginaInicial, inteiro(entrada.paginaAtual, 0, paginas) ?? paginaInicial),
+    autores: (entrada.autores ?? []).map(autor => texto(autor, 120)).filter(Boolean).slice(0, 10),
+    isbn: isbn ? lerIsbn(isbn) : null,
+    editora: texto(entrada.editora, 120) || null,
+    ano: inteiro(entrada.ano, 1, 3000),
+    formato: entrada.formato === 'ebook' || entrada.formato === 'audiolivro' ? entrada.formato : 'fisico',
+    areaSecundariaId,
+    subareaSecundariaId: areaSecundariaId ? texto(entrada.subareaSecundariaId, 80) || null : null,
+    capa: /^https:\/\//.test(texto(entrada.capa, 600)) ? texto(entrada.capa, 600) : null,
+    estado: entrada.estado === 'lendo' || entrada.estado === 'lido' || entrada.estado === 'abandonado' ? entrada.estado : 'quero-ler',
+  };
+}

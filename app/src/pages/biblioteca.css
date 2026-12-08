@@ -1,0 +1,28 @@
+/* Biblioteca: a estante e o cadastro de livros. Acento: ar. */
+.biblioteca { --biblioteca: var(--element-ar, rgb(var(--el-gold))); color: rgb(var(--el-text)); min-width: 0; max-width: 100%; padding-bottom: 16px; }
+.biblioteca :is(a, button, input, select):focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
+.biblioteca-topo { margin: 8px 0 var(--ds-ritmo-secao); }
+.biblioteca-topo h1 { margin: 0 0 6px; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; }
+.biblioteca-topo p, .biblioteca-vazio, .biblioteca-nota { margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+.biblioteca-mensagem { margin: 0 0 8px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.biblioteca-mensagem:empty { margin: 0; }
+.biblioteca-erro { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
+.biblioteca-filtros, .biblioteca-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.biblioteca-filtros { margin-bottom: 12px; }
+.biblioteca-filtros [aria-pressed='true'] { color: var(--biblioteca); }
+
+.biblioteca-livros { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; }
+.biblioteca-livros li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px; border: 1px solid color-mix(in srgb, var(--biblioteca) 28%, transparent); border-radius: var(--ds-radius-panel); background: var(--ds-surface-raised); }
+.biblioteca-capa { display: grid; place-items: center; width: 72px; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 6px; background: color-mix(in srgb, var(--biblioteca) 14%, transparent); color: var(--biblioteca); }
+.biblioteca-capa img { width: 100%; height: 100%; object-fit: cover; }
+.biblioteca-dados { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.biblioteca-dados small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
+
+.biblioteca :is(input, select) { min-height: 44px; padding: 8px 12px; color: inherit; background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control); }
+.biblioteca option { background: rgb(var(--el-canvas)); color: rgb(var(--el-text)); }
+.biblioteca-janela { max-height: 90dvh; overflow-y: auto; }
+.biblioteca-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.biblioteca-form label { display: grid; gap: 6px; min-width: 0; font-size: var(--ds-text-small); }
+.biblioteca-form :is(input, select) { width: 100%; min-width: 0; box-sizing: border-box; }
+.biblioteca-duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px; align-items: end; }
+.biblioteca-isbn { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }

@@ -4,7 +4,7 @@
 // One store, its actions split by domain in src/stores/app/ (item 20).
 import { carryStepCompletions, deriveActions } from '@/lib/domain/derive-actions';
 import { refreshGoalCopies } from '@/lib/domain/goal-copies';
-import { canonicalList, canonicalSequences } from '@/lib/domain/canonical-fields';
+import { canonicalList } from '@/lib/domain/canonical-fields';
 import { withHabitStreaks } from '@/lib/domain/derived-progress';
 import { xpFromLedger, progressOf } from './app/helpers';
 import { create } from 'zustand';
@@ -19,6 +19,7 @@ import { createHabitChildrenSlice } from './app/habit-children';
 import { createSequencesSlice } from './app/sequences';
 import { createGoalsSlice } from './app/goals';
 import { createDraftsSlice } from './app/drafts';
+import { createReadingSlice } from './app/reading';
 import { createTimerSlice } from './app/timer';
 import { createHydrationSlice } from './app/hydration';
 import { createBoticaSlice } from './app/botica';
@@ -31,10 +32,7 @@ export const useAppStore = create<AppState>()(
        * every update that touches any of the three rebuilds it, so it can no longer go stale.
        */
       const set = ((partial: unknown, replace?: boolean) => rawSet((state: AppState) => {
-        const given = (typeof partial === 'function' ? (partial as (current: AppState) => Partial<AppState>)(state) : partial) as Partial<AppState>;
-        // Rotations keep one state, `status` (04/12/2026, src/lib/domain/canonical-fields.ts).
-        const next = given && Array.isArray(given.cycleSequences) && canonicalSequences(given.cycleSequences) !== given.cycleSequences
-          ? { ...given, cycleSequences: canonicalSequences(given.cycleSequences) } : given;
+        const next = (typeof partial === 'function' ? (partial as (current: AppState) => Partial<AppState>)(state) : partial) as Partial<AppState>;
         if (!next || !('tasks' in next || 'habits' in next || 'actions' in next || 'quests' in next || 'projects' in next || 'executionLogs' in next || 'user' in next || 'sequenceMemberships' in next)) return next;
         // One name per field (D.3, src/lib/domain/canonical-fields.ts), then the dates stamped only
         // on the old copy (steps completed before 11d) move into the steps.
@@ -62,6 +60,7 @@ export const useAppStore = create<AppState>()(
       ...createSequencesSlice(set, get),
       ...createGoalsSlice(set, get),
       ...createDraftsSlice(set, get),
+      ...createReadingSlice(set, get),
       ...createTimerSlice(set, get),
       ...createHydrationSlice(set, get),
       ...createBoticaSlice(set, get),
@@ -76,7 +75,7 @@ export const useAppStore = create<AppState>()(
         // Derived values (actions, goal copies, XP) are rebuilt on load, writing only if something changed.
         const tasks = state.tasks ?? [], carried = carryStepCompletions(tasks, state.actions);
         const goals = refreshGoalCopies(carried, state.habits ?? [], state.quests ?? [], state.projects ?? []);
-        if (carried !== tasks || canonicalSequences(state.cycleSequences ?? []) !== (state.cycleSequences ?? []) || canonicalList(state.habits ?? [], 'childHabits') !== (state.habits ?? []) || canonicalList(tasks, 'childItems') !== tasks || goals.quests !== state.quests || goals.projects !== state.projects
+        if (carried !== tasks || canonicalList(state.habits ?? [], 'childHabits') !== (state.habits ?? []) || canonicalList(tasks, 'childItems') !== tasks || goals.quests !== state.quests || goals.projects !== state.projects
           || xpFromLedger(state as unknown as Record<string, unknown>, state.user) !== state.user
           || JSON.stringify(deriveActions(carried, state.habits ?? [])) !== JSON.stringify(state.actions ?? [])) state.refreshDerived();
       },
@@ -95,6 +94,7 @@ export const useAppStore = create<AppState>()(
         projects: state.projects,
         quests: state.quests,
         drafts: state.drafts,
+        books: state.books,
       }),
     }
   )

@@ -1,0 +1,217 @@
+import { useId, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, BookOpen, PencilLine, Plus, Search, Trash2 } from 'lucide-react';
+import { AppLayout } from '@/components/layout';
+import { areaHref } from '@/components/elemental/navigation';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { AREAS } from '@/constants';
+import { AREA_PERCENTS } from '@/lib/cycles/area-split';
+import { buscarPorIsbn } from '@/lib/leitura/isbn';
+import { AREA_LEITURA, GENEROS, areaDoGenero, type EntradaLivro, type EstadoDoLivro, type FormatoDoLivro, type Livro } from '@/lib/leitura/livros';
+import { useAppStore } from '@/stores/appStore';
+import './biblioteca.css';
+
+const ESTADOS: readonly { id: EstadoDoLivro; nome: string }[] = [
+  { id: 'lendo', nome: 'Lendo' }, { id: 'quero-ler', nome: 'Quero ler' }, { id: 'lido', nome: 'Lido' }, { id: 'abandonado', nome: 'Abandonado' },
+];
+const FORMATOS: readonly { id: FormatoDoLivro; nome: string }[] = [
+  { id: 'fisico', nome: 'Físico' }, { id: 'ebook', nome: 'E-book' }, { id: 'audiolivro', nome: 'Audiolivro' },
+];
+const erroDe = (error: unknown) => error instanceof Error ? error.message : 'Não foi possível salvar.';
+
+/** O formulário guarda texto; a conferência é de `validarLivro`, na loja. */
+interface Rascunho {
+  isbn: string; titulo: string; autores: string; paginas: string; paginaAtual: string; genero: string;
+  areaSecundariaId: string; subareaSecundariaId: string; formato: FormatoDoLivro; estado: EstadoDoLivro; editora: string; ano: string; capa: string;
+}
+const NOVO: Rascunho = {
+  isbn: '', titulo: '', autores: '', paginas: '', paginaAtual: '', genero: '',
+  areaSecundariaId: '', subareaSecundariaId: '', formato: 'fisico', estado: 'quero-ler', editora: '', ano: '', capa: '',
+};
+const rascunhoDe = (livro: Livro): Rascunho => ({
+  isbn: livro.isbn ?? '', titulo: livro.titulo, autores: livro.autores.join(', '), paginas: String(livro.paginas), paginaAtual: '', genero: livro.genero,
+  areaSecundariaId: livro.areaSecundariaId ?? '', subareaSecundariaId: livro.subareaSecundariaId ?? '', formato: livro.formato, estado: livro.estado,
+  editora: livro.editora ?? '', ano: livro.ano ? String(livro.ano) : '', capa: livro.capa ?? '',
+});
+const numero = (texto: string) => texto.trim() ? Number(texto) : undefined;
+const entradaDe = (r: Rascunho, novo: boolean): EntradaLivro => ({
+  isbn: r.isbn, titulo: r.titulo, autores: r.autores.split(/[,;]/), paginas: numero(r.paginas), genero: r.genero as EntradaLivro['genero'],
+  areaSecundariaId: r.areaSecundariaId || null, subareaSecundariaId: r.subareaSecundariaId || null, formato: r.formato, estado: r.estado,
+  editora: r.editora, ano: numero(r.ano) ?? null, capa: r.capa,
+  // A página só entra no cadastro: depois ela avança com a leitura.
+  ...(novo ? { paginaInicial: numero(r.paginaAtual) ?? 0, paginaAtual: numero(r.paginaAtual) ?? 0 } : {}),
+});
+
+function Capa({ capa }: { capa: string | null }) {
+  const [falhou, setFalhou] = useState('');
+  return <div className="biblioteca-capa">
+    {capa && falhou !== capa ? <img src={capa} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFalhou(capa)} /> : <BookOpen size={28} aria-hidden="true" />}
+  </div>;
+}
+
+export function Biblioteca() {
+  const id = useId();
+  const books = useAppStore(state => state.books);
+  const customAreas = useAppStore(state => state.customAreas);
+  const customSubareas = useAppStore(state => state.customSubareas);
+  const { addBook, updateBook, removeBook } = useAppStore.getState();
+  const [filtro, setFiltro] = useState<EstadoDoLivro | 'todos'>('todos');
+  const [edicao, setEdicao] = useState<{ id?: string; rascunho: Rascunho } | null>(null);
+  const [remocao, setRemocao] = useState<Livro | null>(null);
+  const [busca, setBusca] = useState<{ ocupada: boolean; texto: string }>({ ocupada: false, texto: '' });
+  const [erro, setErro] = useState('');
+  const [mensagem, setMensagem] = useState('');
+  // A resposta de uma busca antiga não escreve num formulário que já fechou.
+  const pedido = useRef(0);
+
+  const areas = [...AREAS, ...customAreas];
+  const subareasDe = (areaId: string) => [...new Map(
+    [...(AREAS.find(area => area.id === areaId)?.subareas ?? []).filter(sub => sub.parentId === areaId), ...(customSubareas[areaId] ?? [])].map(sub => [sub.id, sub]),
+  ).values()];
+  const nomeDaArea = (areaId: string) => areas.find(area => area.id === areaId)?.name;
+
+  const abrir = (livro?: Livro) => { pedido.current++; setErro(''); setBusca({ ocupada: false, texto: '' }); setEdicao(livro ? { id: livro.id, rascunho: rascunhoDe(livro) } : { rascunho: NOVO }); };
+  const fechar = () => { pedido.current++; setEdicao(null); };
+  const mudar = (parte: Partial<Rascunho>) => setEdicao(atual => atual && { ...atual, rascunho: { ...atual.rascunho, ...parte } });
+
+  const buscar = async () => {
+    if (!edicao) return;
+    const meu = ++pedido.current;
+    setBusca({ ocupada: true, texto: 'Procurando…' });
+    try {
+      const achado = await buscarPorIsbn(edicao.rascunho.isbn);
+      if (meu !== pedido.current) return;
+      if (!achado) { setBusca({ ocupada: false, texto: 'Nenhum registro para esse ISBN. Preencha à mão.' }); return; }
+      mudar({
+        isbn: achado.isbn ?? '', titulo: achado.titulo ?? '', autores: (achado.autores ?? []).join(', '), paginas: achado.paginas ? String(achado.paginas) : '',
+        editora: achado.editora ?? '', ano: achado.ano ? String(achado.ano) : '', formato: achado.formato ?? 'fisico', capa: achado.capa ?? '',
+      });
+      setBusca({ ocupada: false, texto: 'Preenchido. Confira os autores (às vezes vêm com os tradutores) e escolha o gênero.' });
+    } catch (error) {
+      if (meu === pedido.current) setBusca({ ocupada: false, texto: erroDe(error) });
+    }
+  };
+
+  const salvar = () => {
+    if (!edicao) return;
+    try {
+      const livro = edicao.id ? updateBook(edicao.id, entradaDe(edicao.rascunho, false)) : addBook(entradaDe(edicao.rascunho, true));
+      setMensagem(edicao.id ? `${livro.titulo} atualizado.` : `${livro.titulo} entrou na estante.`);
+      fechar();
+    } catch (error) { setErro(erroDe(error)); }
+  };
+
+  const visiveis = books.filter(livro => filtro === 'todos' || livro.estado === filtro);
+  const r = edicao?.rascunho;
+
+  return <AppLayout>
+    <div className="elemental-system biblioteca">
+      <nav aria-label="Navegação da Biblioteca">
+        <Link className="ds-elo" to={areaHref('ar', AREA_LEITURA)}><ArrowLeft size={16} aria-hidden="true" />Leitura &amp; Conteúdo</Link>
+      </nav>
+      <header className="biblioteca-topo">
+        <h1>Biblioteca</h1>
+        <p>{books.length ? `${books.length} ${books.length === 1 ? 'livro' : 'livros'} na sua estante.` : 'Os livros que você tem, quer ler ou já leu.'}</p>
+      </header>
+
+      <section aria-labelledby={`${id}-estante`}>
+        <div className="ds-secao"><h2 id={`${id}-estante`}>Estante</h2>
+          <button type="button" className="ds-elo" onClick={() => abrir()}><Plus size={16} aria-hidden="true" />Adicionar livro</button></div>
+        <p className="biblioteca-mensagem" role="status">{mensagem}</p>
+        {books.length > 0 && <div className="biblioteca-filtros" role="group" aria-label="Mostrar">
+          {[{ id: 'todos' as const, nome: 'Todos' }, ...ESTADOS].map(estado => <button key={estado.id} type="button" className="ds-elo" aria-pressed={filtro === estado.id} onClick={() => setFiltro(estado.id)}>
+            {estado.nome} <small>{estado.id === 'todos' ? books.length : books.filter(livro => livro.estado === estado.id).length}</small>
+          </button>)}
+        </div>}
+        {visiveis.length === 0 ? <p className="biblioteca-vazio">{books.length ? 'Nenhum livro neste estado.' : 'Estante vazia. "Adicionar livro" busca pelo ISBN (o número do código de barras) ou aceita o cadastro à mão.'}</p>
+          : <ul className="biblioteca-livros">{visiveis.map(livro => <li key={livro.id}>
+            <Capa capa={livro.capa} />
+            <div className="biblioteca-dados">
+              <strong>{livro.titulo}</strong>
+              {livro.autores.length > 0 && <small>{livro.autores.join(', ')}</small>}
+              <small>{livro.paginaAtual > 0 && livro.paginaAtual < livro.paginas ? `Página ${livro.paginaAtual} de ${livro.paginas}` : `${livro.paginas} páginas`} · {GENEROS.find(genero => genero.id === livro.genero)?.nome}</small>
+              {livro.areaSecundariaId && <small>Também em {nomeDaArea(livro.areaSecundariaId) ?? 'área removida'}</small>}
+              <div className="biblioteca-acoes">
+                <select aria-label={`Estado de ${livro.titulo}`} value={livro.estado} onChange={event => { updateBook(livro.id, { estado: event.target.value as EstadoDoLivro }); setMensagem(''); }}>
+                  {ESTADOS.map(estado => <option key={estado.id} value={estado.id}>{estado.nome}</option>)}
+                </select>
+                <button type="button" className="ds-elo" aria-label={`Editar ${livro.titulo}`} onClick={() => abrir(livro)}><PencilLine size={16} aria-hidden="true" />Editar</button>
+                <button type="button" className="ds-elo" aria-label={`Remover ${livro.titulo}`} onClick={() => setRemocao(livro)}><Trash2 size={16} aria-hidden="true" />Remover</button>
+              </div>
+            </div>
+          </li>)}</ul>}
+      </section>
+    </div>
+
+    <Dialog open={!!edicao} onOpenChange={aberto => { if (!aberto) fechar(); }}>
+      <DialogContent className="elemental-system biblioteca biblioteca-janela">
+        <DialogHeader>
+          <DialogTitle>{edicao?.id ? 'Editar livro' : 'Novo livro'}</DialogTitle>
+          <DialogDescription>Busque pelo ISBN ou preencha à mão.</DialogDescription>
+        </DialogHeader>
+        {r && <form className="biblioteca-form" onSubmit={event => { event.preventDefault(); salvar(); }}>
+          <div className="biblioteca-isbn">
+            <label>ISBN<input inputMode="numeric" autoComplete="off" value={r.isbn} onChange={event => mudar({ isbn: event.target.value })}
+              onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); void buscar(); } }} /></label>
+            <button type="button" className="ds-elo" disabled={busca.ocupada || !r.isbn.trim()} onClick={() => void buscar()}><Search size={16} aria-hidden="true" />Buscar</button>
+          </div>
+          <p className="biblioteca-mensagem" role="status">{busca.texto}</p>
+          {r.capa && <Capa capa={r.capa} />}
+          <label>Título<input required value={r.titulo} onChange={event => mudar({ titulo: event.target.value })} /></label>
+          <label>Autores (separados por vírgula)<input value={r.autores} onChange={event => mudar({ autores: event.target.value })} /></label>
+          <div className="biblioteca-duas">
+            <label>Total de páginas<input type="number" inputMode="numeric" required min={1} value={r.paginas} onChange={event => mudar({ paginas: event.target.value })} /></label>
+            {!edicao?.id && r.estado !== 'lido' && <label>Página em que está<input type="number" inputMode="numeric" min={0} placeholder="0" value={r.paginaAtual} onChange={event => mudar({ paginaAtual: event.target.value })} /></label>}
+            <label>Estado<select value={r.estado} onChange={event => mudar({ estado: event.target.value as EstadoDoLivro })}>
+              {ESTADOS.map(estado => <option key={estado.id} value={estado.id}>{estado.nome}</option>)}
+            </select></label>
+            <label>Formato<select value={r.formato} onChange={event => mudar({ formato: event.target.value as FormatoDoLivro })}>
+              {FORMATOS.map(formato => <option key={formato.id} value={formato.id}>{formato.nome}</option>)}
+            </select></label>
+          </div>
+          <label>Gênero<select required value={r.genero} onChange={event => mudar({ genero: event.target.value, areaSecundariaId: areaDoGenero(event.target.value) ?? '', subareaSecundariaId: '' })}>
+            <option value="" disabled>Escolha</option>
+            {GENEROS.map(genero => <option key={genero.id} value={genero.id}>{genero.nome}</option>)}
+          </select></label>
+          <div className="biblioteca-duas">
+            <label>Área secundária<select value={r.areaSecundariaId} onChange={event => mudar({ areaSecundariaId: event.target.value, subareaSecundariaId: '' })}>
+              <option value="">Nenhuma</option>
+              {areas.filter(area => area.id !== AREA_LEITURA).map(area => <option key={area.id} value={area.id}>{area.name}</option>)}
+            </select></label>
+            <label>Subárea secundária<select value={r.subareaSecundariaId} disabled={!r.areaSecundariaId} onChange={event => mudar({ subareaSecundariaId: event.target.value })}>
+              <option value="">Nenhuma</option>
+              {subareasDe(r.areaSecundariaId).map(sub => <option key={sub.id} value={sub.id}>{sub.name}</option>)}
+            </select></label>
+          </div>
+          {r.areaSecundariaId && <p className="biblioteca-nota">Os pontos da leitura se dividem em {AREA_PERCENTS[1].join(' / ')}%: Leitura e {nomeDaArea(r.areaSecundariaId)}.</p>}
+          <div className="biblioteca-duas">
+            <label>Editora<input value={r.editora} onChange={event => mudar({ editora: event.target.value })} /></label>
+            <label>Ano<input type="number" inputMode="numeric" min={1} max={3000} value={r.ano} onChange={event => mudar({ ano: event.target.value })} /></label>
+          </div>
+          <label>Link da capa (https)<input type="url" value={r.capa} onChange={event => mudar({ capa: event.target.value })} /></label>
+          {erro && <p className="biblioteca-erro" role="alert">{erro}</p>}
+          <div className="biblioteca-acoes">
+            <button type="submit" className="ds-botao">{edicao?.id ? 'Salvar' : 'Colocar na estante'}</button>
+            <button type="button" className="ds-elo" onClick={fechar}>Cancelar</button>
+          </div>
+        </form>}
+      </DialogContent>
+    </Dialog>
+
+    <AlertDialog open={!!remocao} onOpenChange={aberto => { if (!aberto) setRemocao(null); }}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle className="break-words">Remover {remocao?.titulo}?</AlertDialogTitle>
+          <AlertDialogDescription>O livro sai da estante. Não dá para desfazer.</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Manter</AlertDialogCancel>
+          <AlertDialogAction className="bg-red-600 text-white hover:bg-red-700" onClick={() => { if (remocao) { removeBook(remocao.id); setMensagem(`${remocao.titulo} saiu da estante.`); } }}>Remover</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  </AppLayout>;
+}
+
+export default Biblioteca;

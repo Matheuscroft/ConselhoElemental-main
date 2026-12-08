@@ -23,7 +23,6 @@
  * keeps each thing once). Pure: no stores, storage or network.
  */
 import { deriveActions } from './derive-actions';
-import { canonicalSequences } from './canonical-fields';
 import { collectLedger, xpByElement } from './ledger';
 import { userProgress, withHabitStreaks } from './derived-progress';
 import type { Habit, Project, Quest, SequenceMembership, Task } from '@/types';
@@ -66,7 +65,7 @@ const HABIT_DERIVED = ['streak', 'longestStreak', 'lastCompletedAt'] as const;
  * device would send the same content back after every download.
  */
 const STORE_ORDER = ['executionLogs', 'user', 'onboarding', 'customAreas', 'customSubareas',
-  'actions', 'tasks', 'habits', 'cycleSequences', 'sequenceMemberships', 'commitments', 'projects', 'quests', 'drafts'] as const;
+  'actions', 'tasks', 'habits', 'cycleSequences', 'sequenceMemberships', 'commitments', 'projects', 'quests', 'drafts', 'books'] as const;
 const ordered = (item: Data, order: readonly string[]): Data => {
   const out: Data = {};
   for (const key of order) if (Object.hasOwn(item, key)) out[key] = item[key];
@@ -197,6 +196,8 @@ function encodeProfile(profile: Data): Data {
     out.user = without(profile.user, [...Object.values(XP_FIELDS), ...USER_DERIVED, 'dayCloses']);
   }
   out.events = events;
+  // Leitura (ADR-006): an empty shelf is not saved, so what was saved before stays as it was.
+  if (Array.isArray(out.books) && !out.books.length) delete out.books;
   return out;
 }
 
@@ -267,8 +268,9 @@ function decodeProfile(saved: Data): Data {
   }) : item) : profile.projects;
 
   const out = without(profile, ['events']);
-  if (Array.isArray(profile.cycleSequences)) out.cycleSequences = canonicalSequences(profile.cycleSequences);
   out.executionLogs = list(profile.events).filter(event => event.kind === 'execution' && record(event.data)).map(event => event.data);
+  // Always there for the app, so a progress without books never keeps the ones held before it.
+  out.books = Array.isArray(profile.books) ? profile.books : [];
   out.tasks = decodedTasks;
   out.habits = decodedHabits;
   if (Object.hasOwn(profile, 'quests')) out.quests = decodedQuests;
