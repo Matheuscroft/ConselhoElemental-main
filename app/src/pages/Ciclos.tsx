@@ -127,6 +127,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { LeituraDoCiclo } from '@/components/leitura/LeituraDoCiclo';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import type { Habit, SemanticType } from '@/types';
 
@@ -2025,7 +2026,8 @@ export const Ciclos: React.FC = () => {
                     contador: treino ? treino.placar
                       : agua ? <AguaDoCiclo habit={habit} date={selectedDate} />
                       : habit.sourceModule === 'modulo_hidratacao' ? <HydrationCycleLink habit={habit} date={selectedDate} />
-                      : habit.sourceModule === 'modulo_botica' ? <DosesDoCiclo habit={habit} date={selectedDate} /> : null,
+                      : habit.sourceModule === 'modulo_botica' ? <DosesDoCiclo habit={habit} date={selectedDate} />
+                      : habit.sourceModule === 'modulo_leitura' ? <LeituraDoCiclo habit={habit} /> : null,
                     compositor: isAddTargetForHabit(habit.id) ? <CycleSubitemComposer name={newChildHabitName} points={newChildHabitPoints} minutes={newChildHabitMinutes}
                       onName={setNewChildHabitName} onPoints={setNewChildHabitPoints} onMinutes={setNewChildHabitMinutes}
                       onAdd={() => handleAddChildHabit(habit.id)} onCancel={() => setActiveAddHabitTarget(null)} /> : null,

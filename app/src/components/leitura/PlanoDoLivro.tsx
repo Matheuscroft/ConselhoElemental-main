@@ -1,0 +1,54 @@
+import { useState } from 'react';
+import { RecurrenceEditor, type RecurrenceEditorValue } from '@/components/cycles/RecurrenceEditor';
+import { BASE_DA_LEITURA, type Livro, type MetaDeLeitura } from '@/lib/leitura/livros';
+import { paginasPorDia } from '@/lib/leitura/meta';
+import { defaultRecurrenceConfig } from '@/lib/temporal/recurrence';
+import { useAppStore } from '@/stores/appStore';
+import { findReadingHabit } from '@/stores/app/reading';
+
+/** Meta, dias e tempo previsto de um livro; salvar faz dele o livro da vez. */
+export function PlanoDoLivro({ livro, aoSalvar, aoCancelar }: { livro: Livro; aoSalvar: () => void; aoCancelar: () => void }) {
+  // Quem já lê mantém os dias e o tempo ao trocar de livro.
+  const [habit] = useState(() => findReadingHabit(useAppStore.getState().habits));
+  const [tipo, setTipo] = useState<'porDia' | 'ate'>(livro.meta && 'ate' in livro.meta ? 'ate' : 'porDia');
+  const [porDia, setPorDia] = useState(livro.meta && 'porDia' in livro.meta ? String(livro.meta.porDia) : '');
+  const [ate, setAte] = useState(livro.meta && 'ate' in livro.meta ? livro.meta.ate : '');
+  const [agenda, setAgenda] = useState<RecurrenceEditorValue>(() => {
+    const config = { ...(habit?.recurrenceConfig ?? defaultRecurrenceConfig('DAILY', new Date())) };
+    delete config.until;
+    return { type: habit?.recurrenceType ?? 'DAILY', config };
+  });
+  const [minutos, setMinutos] = useState(habit?.plannedTimeMinutes ? String(habit.plannedTimeMinutes) : '');
+  const [erro, setErro] = useState('');
+
+  const meta: MetaDeLeitura = tipo === 'porDia' ? { porDia: Number(porDia) } : { ate };
+  const calculada = tipo === 'ate' && ate ? paginasPorDia(livro, meta, { recurrenceType: agenda.type, recurrenceConfig: agenda.config, createdAt: new Date() }, new Date()) : null;
+
+  const salvar = () => {
+    try {
+      useAppStore.getState().startReading(livro.id, { meta, recurrenceType: agenda.type, recurrenceConfig: agenda.config, minutos: Number(minutos) });
+      aoSalvar();
+    } catch (error) { setErro(error instanceof Error ? error.message : 'Não foi possível salvar.'); }
+  };
+
+  return <form className="biblioteca-form" onSubmit={event => { event.preventDefault(); salvar(); }}>
+    <div className="biblioteca-duas">
+      <label>Meta<select value={tipo} onChange={event => setTipo(event.target.value as 'porDia' | 'ate')}>
+        <option value="porDia">Páginas por dia</option>
+        <option value="ate">Terminar até uma data</option>
+      </select></label>
+      {tipo === 'porDia'
+        ? <label>Páginas por dia<input type="number" inputMode="numeric" required min={1} max={livro.paginas} value={porDia} onChange={event => setPorDia(event.target.value)} /></label>
+        : <label>Terminar até<input type="date" required value={ate} onChange={event => setAte(event.target.value)} /></label>}
+    </div>
+    {tipo === 'ate' && ate && <p className="biblioteca-nota" role="status">{calculada === null ? 'Nenhum dia de leitura até essa data.' : `Dá ${calculada} ${calculada === 1 ? 'página' : 'páginas'} por dia de leitura.`}</p>}
+    <RecurrenceEditor value={agenda} onChange={setAgenda} />
+    <label>Minutos de leitura por dia<input type="number" inputMode="numeric" required min={1} max={600} value={minutos} onChange={event => setMinutos(event.target.value)} /></label>
+    <p className="biblioteca-nota">Quanto você costuma levar. Vale quando você marca a leitura sem cronômetro. A sessão tem base {BASE_DA_LEITURA}, como os ciclos.</p>
+    {erro && <p className="biblioteca-erro" role="alert">{erro}</p>}
+    <div className="biblioteca-acoes">
+      <button type="submit" className="ds-botao">{habit?.sourceRefId === livro.id ? 'Salvar plano' : 'Ler este agora'}</button>
+      <button type="button" className="ds-elo" onClick={aoCancelar}>Cancelar</button>
+    </div>
+  </form>;
+}

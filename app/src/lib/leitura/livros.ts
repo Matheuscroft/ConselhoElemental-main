@@ -4,6 +4,8 @@
  * do que vem da busca ou do formulário. Puro: sem loja, armazenamento ou rede.
  */
 
+import type { RecurrenceConfig, RecurrenceType } from '@/types';
+
 export const AREA_LEITURA = 'area-leitura';
 export const SUBAREA_LIVROS = 'sub-leitura-livros';
 
@@ -35,6 +37,19 @@ export type GeneroId = typeof GENEROS[number]['id'];
 
 export const areaDoGenero = (genero: string): string | null => GENEROS.find(item => item.id === genero)?.area ?? null;
 
+/** Base da sessão de leitura (ADR-006, aprovada por Matheus em 08/12/2026). Não mudar sem ele. */
+export const BASE_DA_LEITURA = 5;
+
+export type MetaDeLeitura = { porDia: number } | { ate: string };
+/** O que se escolhe ao tornar um livro o da vez. */
+export interface PlanoDeLeitura {
+  meta: MetaDeLeitura;
+  recurrenceType: RecurrenceType;
+  recurrenceConfig: RecurrenceConfig;
+  /** Previsto da sessão: vale quando se marca sem cronômetro. */
+  minutos: number;
+}
+
 export interface Livro {
   id: string;
   titulo: string;
@@ -55,6 +70,7 @@ export interface Livro {
   paginaInicial: number;
   paginaAtual: number;
   criadoEm: string;
+  meta?: MetaDeLeitura;
 }
 
 export type EntradaLivro = Partial<Omit<Livro, 'id' | 'criadoEm'>>;
@@ -92,7 +108,10 @@ export function validarLivro(entrada: EntradaLivro, id: string, criadoEm: string
   const areaSecundariaId = secundaria && secundaria !== AREA_LEITURA ? secundaria : null;
   const isbn = texto(entrada.isbn, 20);
   if (isbn && !lerIsbn(isbn)) throw new Error('Confira o ISBN: o número não fecha.');
+  const meta = entrada.meta && 'porDia' in entrada.meta && inteiro(entrada.meta.porDia, 1, paginas) !== null ? { porDia: entrada.meta.porDia }
+    : entrada.meta && 'ate' in entrada.meta && /^\d{4}-\d{2}-\d{2}$/.test(entrada.meta.ate) ? { ate: entrada.meta.ate } : null;
   return {
+    ...(meta ? { meta } : {}),
     id, criadoEm, titulo, paginas, genero, paginaInicial,
     paginaAtual: Math.max(paginaInicial, inteiro(entrada.paginaAtual, 0, paginas) ?? paginaInicial),
     autores: (entrada.autores ?? []).map(autor => texto(autor, 120)).filter(Boolean).slice(0, 10),

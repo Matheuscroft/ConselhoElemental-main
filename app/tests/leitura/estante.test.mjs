@@ -32,6 +32,38 @@ test('a loja confere o livro: lido começa no fim, ISBN não repete, corrigir o 
   assert.deepEqual(s().books.map(item => item.id), [lido.id]);
 });
 
+test('o livro da vez vira um ciclo só: base 5, 70/30 pelo gênero, uma sessão por dia, e parar guarda o feito', () => {
+  const { core } = fixture();
+  const s = () => core.getState();
+  const plano = (extra = {}) => ({ meta: { porDia: 20 }, recurrenceType: 'DAILY', recurrenceConfig: {}, minutos: 30, ...extra });
+  const magia = s().addBook(livro({ titulo: 'Magia', genero: 'espiritualidade' }));
+  const duna = s().addBook(livro({ titulo: 'Duna' }));
+  assert.throws(() => s().startReading(magia.id, plano({ minutos: 0 })), /minutos/);
+  assert.throws(() => s().startReading(magia.id, plano({ meta: { ate: '2000-01-01' } })), /dia de leitura/);
+  s().startReading(magia.id, plano());
+  const ciclos = () => s().habits.filter(habit => habit.sourceModule === 'modulo_leitura');
+  const [ciclo] = ciclos();
+  assert.deepEqual([ciclo.title, ciclo.areaId, ciclo.elementId, ciclo.areaSecondaryId1, ciclo.baseValue, ciclo.plannedTimeMinutes],
+    ['Ler: Magia', 'area-leitura', 'ar', 'area-espiritualidade', 5, 30]);
+  assert.equal(s().books.find(item => item.id === magia.id).estado, 'lendo');
+  s().completeHabit(ciclo.id, 30);
+  const [feita] = ciclos()[0].completions;
+  assert.deepEqual(feita.xpShares.map(share => share.elementId), ['ar', 'agua']);
+
+  s().startReading(duna.id, plano({ minutos: 20 }));
+  assert.equal(ciclos().length, 1, 'trocar de livro não cria outro ciclo');
+  assert.deepEqual([ciclos()[0].title, ciclos()[0].sourceRefId, ciclos()[0].areaSecondaryId1], ['Ler: Duna', duna.id, null]);
+  assert.deepEqual(ciclos()[0].completions[0].xpShares, feita.xpShares, 'a sessão feita não muda');
+
+  s().updateBook(duna.id, { estado: 'abandonado' });
+  assert.ok(ciclos()[0].recurrenceConfig.until, 'largar o livro tira o ciclo da rotina');
+  assert.equal(ciclos()[0].completions.length, 1);
+  s().startReading(magia.id, plano());
+  assert.equal(ciclos()[0].recurrenceConfig.until, undefined);
+  s().removeBook(magia.id);
+  assert.ok(ciclos()[0].recurrenceConfig.until);
+});
+
 async function savedCopy(prepare) {
   const f = fixture(); prepare(f.core.getState);
   const text = await f.createProgressBackup(f.captureProgress('http://fixture.test'));

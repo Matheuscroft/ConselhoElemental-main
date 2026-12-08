@@ -1,6 +1,6 @@
 /** The main store: its state and actions (`useAppStore` in `src/stores/appStore.ts`). */
 import type { ProfileReminders, ReminderMutation } from '@/lib/reminders/profile-reminders';
-import type { EntradaLivro, Livro } from '@/lib/leitura/livros';
+import type { EntradaLivro, Livro, PlanoDeLeitura } from '@/lib/leitura/livros';
 import type { BoticaSettings, EntradaItem, ItemBotica } from '@/lib/botica/itens';
 import type { HydrationSettings, PerfilHidratacao, Recipiente, TipoRecipiente } from '@/lib/hidratacao/meta';
 import type { AchievementKind } from '@/lib/achievement-completion';
@@ -196,6 +196,8 @@ export interface AppState {
   addBook: (entrada: EntradaLivro) => Livro;
   updateBook: (bookId: string, entrada: EntradaLivro) => Livro;
   removeBook: (bookId: string) => void;
+  startReading: (bookId: string, plano: PlanoDeLeitura) => void;
+  stopReading: () => void;
 
   // ========== TIMER ==========
   timer: TimerState;

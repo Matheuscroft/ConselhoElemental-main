@@ -1,6 +1,10 @@
 import { useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, BookOpen, PencilLine, Plus, Search, Trash2 } from 'lucide-react';
+import { Capa } from '@/components/leitura/Capa';
+import { LivroDaVez } from '@/components/leitura/LivroDaVez';
+import { PlanoDoLivro } from '@/components/leitura/PlanoDoLivro';
+import { livroDaVez } from '@/stores/app/reading';
 import { AppLayout } from '@/components/layout';
 import { areaHref } from '@/components/elemental/navigation';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -43,24 +47,19 @@ const entradaDe = (r: Rascunho, novo: boolean): EntradaLivro => ({
   ...(novo ? { paginaInicial: numero(r.paginaAtual) ?? 0, paginaAtual: numero(r.paginaAtual) ?? 0 } : {}),
 });
 
-function Capa({ capa }: { capa: string | null }) {
-  const [falhou, setFalhou] = useState('');
-  return <div className="biblioteca-capa">
-    {capa && falhou !== capa ? <img src={capa} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFalhou(capa)} /> : <BookOpen size={28} aria-hidden="true" />}
-  </div>;
-}
-
 export function Biblioteca() {
   const id = useId();
   const books = useAppStore(state => state.books);
+  const habits = useAppStore(state => state.habits);
   const customAreas = useAppStore(state => state.customAreas);
   const customSubareas = useAppStore(state => state.customSubareas);
-  const { addBook, updateBook, removeBook } = useAppStore.getState();
+  const { addBook, updateBook, removeBook, stopReading } = useAppStore.getState();
   const [filtro, setFiltro] = useState<EstadoDoLivro | 'todos'>('todos');
   const [edicao, setEdicao] = useState<{ id?: string; rascunho: Rascunho } | null>(null);
   const [remocao, setRemocao] = useState<Livro | null>(null);
   const [busca, setBusca] = useState<{ ocupada: boolean; texto: string }>({ ocupada: false, texto: '' });
   const [erro, setErro] = useState('');
+  const [planoDe, setPlanoDe] = useState<Livro | null>(null);
   const [mensagem, setMensagem] = useState('');
   // A resposta de uma busca antiga não escreve num formulário que já fechou.
   const pedido = useRef(0);
@@ -104,6 +103,7 @@ export function Biblioteca() {
 
   const visiveis = books.filter(livro => filtro === 'todos' || livro.estado === filtro);
   const r = edicao?.rascunho;
+  const daVez = livroDaVez(habits, books);
 
   return <AppLayout>
     <div className="elemental-system biblioteca">
@@ -114,6 +114,11 @@ export function Biblioteca() {
         <h1>Biblioteca</h1>
         <p>{books.length ? `${books.length} ${books.length === 1 ? 'livro' : 'livros'} na sua estante.` : 'Os livros que você tem, quer ler ou já leu.'}</p>
       </header>
+
+      {daVez && <section aria-labelledby={`${id}-vez`}>
+        <div className="ds-secao"><h2 id={`${id}-vez`}>Livro da vez</h2></div>
+        <LivroDaVez livro={daVez} aoAjustar={() => setPlanoDe(daVez)} aoParar={() => { stopReading(); setMensagem(`Leitura de ${daVez.titulo} pausada. As sessões feitas ficam.`); }} />
+      </section>}
 
       <section aria-labelledby={`${id}-estante`}>
         <div className="ds-secao"><h2 id={`${id}-estante`}>Estante</h2>
@@ -136,6 +141,7 @@ export function Biblioteca() {
                 <select aria-label={`Estado de ${livro.titulo}`} value={livro.estado} onChange={event => { updateBook(livro.id, { estado: event.target.value as EstadoDoLivro }); setMensagem(''); }}>
                   {ESTADOS.map(estado => <option key={estado.id} value={estado.id}>{estado.nome}</option>)}
                 </select>
+                {daVez?.id !== livro.id && livro.paginaAtual < livro.paginas && <button type="button" className="ds-elo" aria-label={`Ler ${livro.titulo} agora`} onClick={() => setPlanoDe(livro)}><BookOpen size={16} aria-hidden="true" />Ler agora</button>}
                 <button type="button" className="ds-elo" aria-label={`Editar ${livro.titulo}`} onClick={() => abrir(livro)}><PencilLine size={16} aria-hidden="true" />Editar</button>
                 <button type="button" className="ds-elo" aria-label={`Remover ${livro.titulo}`} onClick={() => setRemocao(livro)}><Trash2 size={16} aria-hidden="true" />Remover</button>
               </div>
@@ -196,6 +202,16 @@ export function Biblioteca() {
             <button type="button" className="ds-elo" onClick={fechar}>Cancelar</button>
           </div>
         </form>}
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={!!planoDe} onOpenChange={aberto => { if (!aberto) setPlanoDe(null); }}>
+      <DialogContent className="elemental-system biblioteca biblioteca-janela">
+        <DialogHeader>
+          <DialogTitle className="break-words">Ler {planoDe?.titulo}</DialogTitle>
+          <DialogDescription>Escolha a meta, os dias e o tempo. Vira um ciclo em Ciclos.</DialogDescription>
+        </DialogHeader>
+        {planoDe && <PlanoDoLivro livro={planoDe} aoCancelar={() => setPlanoDe(null)} aoSalvar={() => { setMensagem(`${planoDe.titulo} é o livro da vez.`); setPlanoDe(null); }} />}
       </DialogContent>
     </Dialog>
 
