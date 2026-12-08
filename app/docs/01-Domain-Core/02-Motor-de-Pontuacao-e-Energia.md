@@ -29,7 +29,7 @@ O Core valida e calcula a pontuação. Um módulo nativo pode fornecer um `base_
 - **Item originado em módulo nativo:** `base_value` calculado a partir da métrica de domínio e bloqueado para edição manual. O valor pode ser fracionário.
 - O item deve identificar a origem por `source_module` e `source_ref_id`, permitindo rastreabilidade e reconciliação.
 - **Botica** (Matheus, 07/12/2026): `base_value` do ciclo de um item é o número de doses do dia (1 ponto por dose), pago quando todas são marcadas; a Faísca segue a seção 8.1. Conclusões anteriores não são recalculadas.
-- **Leitura** (Matheus, 08/12/2026, [ADR-006](../04-ADRs/ADR-006-Modulo-Leitura.md)): a sessão é o ciclo do livro da vez, com base 5 e a régua de tempo dos Ciclos; as páginas não pontuam a sessão. O livro paga um bônus à parte de 1 ponto a cada 3 páginas lidas no app, sem teto, nos marcos de 25/50/75/100%, dividido entre as áreas do livro (seção 3).
+- **Leitura** (Matheus, 08/12/2026, [ADR-006](../04-ADRs/ADR-006-Modulo-Leitura.md)): a sessão é o ciclo do livro da vez, com base 5 e a régua de tempo dos Ciclos; as páginas não pontuam a sessão. O livro paga um bônus à parte de 1 ponto a cada 3 páginas lidas no app, sem teto, nos marcos de 25/50/75/100%, dividido entre as áreas do livro (seção 3). Audiolivro paga igual, com a porcentagem ouvida convertida em páginas.
 
 O **Módulo de Treino** é responsável por calcular o valor-base consolidado do treino conforme a seção 5. A **Forja** é exclusivamente a inbox de Rascunhos e triagem; não calcula exercícios nem representa o Módulo de Treino.
 

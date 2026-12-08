@@ -44,6 +44,7 @@ Livro de 300 páginas: de 240 (30 páginas em 1 h por dia) a 450 pontos (10 pág
 - É pago quando o "parei na página X" alcança o marco, não por clicar em "Lido".
 - Abandonar o livro mantém os marcos já ganhos. Corrigir a página para trás de um marco remove aquele marco (como um desfazer, sem lançamento de estorno).
 - **Releitura paga os marcos de novo.**
+- **Audiolivro paga pela porcentagem ouvida** (Matheus, 08/12/2026): cadastrado com o total de páginas da edição impressa, a porcentagem vira página e a regra é a mesma.
 - **O bônus não gera Faísca de Fogo**: a Faísca é da ação (a sessão concluída), não de bônus (Matheus, 08/12/2026).
 - O bônus é um lançamento próprio, separado da sessão: não passa pelo multiplicador de tempo nem altera o ponto da sessão. É dividido entre as áreas do livro como a sessão (item 3).
 - Se o total de páginas do livro for corrigido, os marcos futuros usam o total novo; os pagos ficam.
@@ -100,11 +101,10 @@ A pessoa sempre confere o que veio (tirar tradutor, ajustar páginas) e escolhe 
 
 - **Fase 1 (módulo base):** rota própria `/biblioteca` (nome "Biblioteca" por enquanto, Matheus, 08/12/2026); estante com capas e estados; cadastro manual e por ISBN digitado; livro da vez; meta por páginas por dia ou por data de término (o app calcula as páginas por dia); dias de leitura pelo editor de agenda do Core; tempo previsto sugerido pelo ritmo do livro ("20 páginas ≈ 35 min no seu ritmo"), que a pessoa confirma; ciclo do livro; "parei na página" e foco nos dois caminhos; marcos com aviso do valor ganho; área secundária pelo gênero; cartão nos Ciclos; cartão no painel do Santuário (`CartaoId` novo em `src/lib/santuario/painel.ts`); e-book informado em % (convertido em página pelo total).
 - **Fase 2:** leitura do código de barras pela câmera (BarcodeDetector no Chrome do Android; biblioteca de leitura no iPhone); foto da capa pelo celular (precisa de espaço no Supabase Storage: migração só depois de mostrar o SQL e receber o "sim" de Matheus); panorama de ritmo (páginas por hora comparadas às do próprio livro, com o foco ao lado) e previsão de término.
-- **Fase 3:** citações por sessão; meta do ano (ex.: 24 livros); empréstimos ("emprestei para…"); audiolivro (só tempo).
+- **Fase 3:** citações por sessão; meta do ano (ex.: 24 livros); empréstimos ("emprestei para…"); audiolivro (acompanhar o tempo de áudio).
 
 ### Em aberto (decisão de Matheus quando chegar a hora)
 
-- Audiolivro não tem página: se e como paga o bônus do livro.
 - Se a pendência da Botica mudar a base dos ciclos de 5 para 1, rever a base da leitura junto.
 
 ## Consequências

@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 08/12/2026 · `2a729a9` · Leitura: tempo sugerido pelo seu ritmo, e-book e audiolivro informados em %, cartão "Leitura" no Santuário; audiolivro passa a pagar o bônus dos marcos (aprovado por Matheus)
 - 08/12/2026 · `c7a4ac0` · Leitura: o livro paga bônus nos marcos de 25/50/75/100% (1 ponto a cada 3 páginas lidas no app, dividido entre as áreas), com aviso do valor; "Reler" para livros terminados. Audiolivro ainda sem bônus
 - 08/12/2026 · `84ed014` · Leitura: o cartão do ciclo deixa escolher o livro do dia (o escolhido segue até trocar) e, concluído, registrar "parei na página" e o foco (Disperso, Ok, Imerso), que não mudam os pontos.
 - 08/12/2026 · `d42ce5b` · Leitura: livro da vez na Biblioteca, com meta (páginas por dia ou data de término), dias e minutos; vira um ciclo de leitura em Ciclos, de base 5 (aprovada por Matheus, ADR-006), com a divisão 70/30 pelo gênero. Sem mudança nas regras de XP.
