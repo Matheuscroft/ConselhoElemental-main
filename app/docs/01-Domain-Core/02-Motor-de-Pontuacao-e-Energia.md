@@ -29,6 +29,7 @@ O Core valida e calcula a pontuação. Um módulo nativo pode fornecer um `base_
 - **Item originado em módulo nativo:** `base_value` calculado a partir da métrica de domínio e bloqueado para edição manual. O valor pode ser fracionário.
 - O item deve identificar a origem por `source_module` e `source_ref_id`, permitindo rastreabilidade e reconciliação.
 - **Botica** (Matheus, 07/12/2026): `base_value` do ciclo de um item é o número de doses do dia (1 ponto por dose), pago quando todas são marcadas; a Faísca segue a seção 8.1. Conclusões anteriores não são recalculadas.
+- **Leitura** (Matheus, 08/12/2026, [ADR-006](../04-ADRs/ADR-006-Modulo-Leitura.md)): a sessão é o ciclo do livro da vez, com base 5 e a régua de tempo dos Ciclos; as páginas não pontuam a sessão. O livro paga um bônus à parte de 1 ponto a cada 3 páginas lidas no app, sem teto, nos marcos de 25/50/75/100%, dividido entre as áreas do livro (seção 3).
 
 O **Módulo de Treino** é responsável por calcular o valor-base consolidado do treino conforme a seção 5. A **Forja** é exclusivamente a inbox de Rascunhos e triagem; não calcula exercícios nem representa o Módulo de Treino.
 
@@ -65,6 +66,8 @@ O multiplicador de tempo usa a duração real registrada para a execução. Esta
 `t` é a duração real registrada em minutos e pode ser fracionária. As condições da tabela são exaustivas e sem sobreposição. Duração nula significa que o usuário não informou tempo: nesse caso, `time_multiplier = 1.0`. Não inferir duração. Valores negativos ou não numéricos são inválidos.
 
 **Nos Ciclos** (decisão de Matheus, 07/12/2026), o tempo da execução é: o **cronometrado**, quando há cronômetro naquele ciclo e data, tenha ele tempo previsto ou não; sem cronômetro, marcar significa que o **previsto** foi cumprido e é ele que conta; sem cronômetro e sem previsto, não há tempo (×1.0, sem presença).
+
+**Régua dos Ciclos** (Matheus, 08/12/2026): a tabela acima é a do Módulo de Treino, que também conta repetição. Os Ciclos usam a própria régua, a do código (`getTimeMultiplier` em `src/constants/index.ts`), e as duas ficam como estão: menos de 3 min ×1.0; até 5 min ×1.2; até 10 ×1.5; até 20 ×2.0; até 40 ×2.6; até 60 ×3.2; até 90 ×3.8; acima de 90 ×4.5 (teto).
 
 ### 2.3 Bônus de presença
 
