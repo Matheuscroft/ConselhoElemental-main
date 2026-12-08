@@ -12,6 +12,12 @@ const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
 const { createRecordSync, createSyncTransport, memoryBase, toRecords, canonicalJson } = mod.exports;
 
+const puro = await build({ stdin: { contents: `export * from './src/lib/leitura/meta'; export * from './src/lib/leitura/livros';`, resolveDir: process.cwd(), loader: 'ts' },
+  bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
+const doPuro = { exports: {} };
+new Function('module', 'exports', 'require', puro.outputFiles[0].text)(doPuro, doPuro.exports, () => ({}));
+const leitura = doPuro.exports;
+
 let db;
 before(async () => { db = await createAccountDatabase(); });
 after(async () => { await db?.close(); });
@@ -128,7 +134,7 @@ test('bônus do livro: 1 ponto a cada 3 páginas, nos quatro marcos, 70/30, sem 
   assert.deepEqual([atual().paginaAtual, marcos().length], [0, 4], 'desmarcar tira o marco daquela leitura');
 });
 
-test('marcos ultrapassados no cadastro não pagam; audiolivro não paga', () => {
+test('marcos ultrapassados no cadastro não pagam; audiolivro paga igual', () => {
   const { core } = fixture();
   const s = () => core.getState();
   const plano = { meta: { porDia: 20 }, recurrenceType: 'DAILY', recurrenceConfig: {}, minutos: 30 };
@@ -143,7 +149,7 @@ test('marcos ultrapassados no cadastro não pagam; audiolivro não paga', () => 
   s().startReading(audio.id, plano);
   s().completeHabit(ciclo().id, 30);
   s().registrarLeitura(new Date(), { pagina: 100 });
-  assert.equal(s().books.find(item => item.id === audio.id).marcos, undefined);
+  assert.deepEqual(s().books.find(item => item.id === audio.id).marcos.map(marco => marco.pontos), [8, 9, 8, 8], '100 páginas ouvidas = 33');
 });
 
 async function savedCopy(prepare) {
@@ -195,4 +201,18 @@ test('dois aparelhos: o livro vai, a edição de cada lado fica e a remoção ch
   await phone.sync(); await notebook.sync();
   assert.equal(notebook.state.core.books?.length ?? 0, 0);
   assert.deepEqual(await notebook.sync(), { rounds: 1, pulled: 0, pushed: 0, merged: 0, dropped: 0 });
+});
+
+test('o ritmo sai só das sessões cronometradas com página; e-book em % cai na página do marco', () => {
+  const { ritmoDoLivro, minutosNoRitmo, paginaDoPercentual, percentualDaPagina } = leitura;
+  const sessao = (dia, pagina, timedSeconds) => ({ dateKey: `2026-12-0${dia}`, completionDate: new Date(2026, 11, dia), timedSeconds, leitura: { bookId: 'x', pagina } });
+  const doLivro = { id: 'x', paginaInicial: 10 };
+  assert.equal(ritmoDoLivro([sessao(1, 30, undefined)], doLivro), null, 'tempo previsto não é medida');
+  // 20 páginas em 40 min; a sem página quebra a conta; a seguinte volta a valer.
+  const ritmo = ritmoDoLivro([sessao(4, 90, 1200), sessao(1, 30, 2400), sessao(2, undefined, 600), sessao(3, 80, 600)], doLivro);
+  assert.equal(ritmo, 30 / 60);
+  assert.equal(minutosNoRitmo(20, ritmo), 40);
+  assert.equal(paginaDoPercentual(25, 301), 76);
+  assert.equal(percentualDaPagina(76, 301), 25);
+  assert.equal(paginaDoPercentual(100, 301), 301);
 });

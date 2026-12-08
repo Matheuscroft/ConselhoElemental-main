@@ -29,7 +29,10 @@
 
 /* Livro da vez, e a linha do ciclo de leitura em Ciclos. */
 .biblioteca-da-vez { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 14px; border: 1px solid color-mix(in srgb, var(--biblioteca) 50%, transparent); border-radius: var(--ds-radius-panel); background: var(--ds-surface-raised); }
-.biblioteca-da-vez progress { width: 100%; height: 8px; accent-color: var(--biblioteca); }
+.biblioteca-da-vez progress { appearance: none; width: 100%; height: 8px; border: 0; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--biblioteca) 18%, transparent); }
+.biblioteca-da-vez progress::-webkit-progress-bar { background: transparent; }
+.biblioteca-da-vez progress::-webkit-progress-value { background: var(--biblioteca); }
+.biblioteca-da-vez progress::-moz-progress-bar { background: var(--biblioteca); }
 .biblioteca-ciclo.biblioteca { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px 0; font-size: var(--ds-text-small); }
 .biblioteca-ciclo label, .biblioteca-sessao label { display: grid; gap: 4px; min-width: 0; }
 .biblioteca-ciclo :is(input, select) { width: 100%; min-width: 0; box-sizing: border-box; }

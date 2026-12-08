@@ -12,7 +12,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { AREAS } from '@/constants';
 import { AREA_PERCENTS } from '@/lib/cycles/area-split';
 import { buscarPorIsbn } from '@/lib/leitura/isbn';
-import { AREA_LEITURA, GENEROS, areaDoGenero, type EntradaLivro, type EstadoDoLivro, type FormatoDoLivro, type Livro } from '@/lib/leitura/livros';
+import { AREA_LEITURA, GENEROS, areaDoGenero, type EntradaLivro, type EstadoDoLivro, type FormatoDoLivro, type Livro, emPercentual, paginaDoPercentual, percentualDaPagina } from '@/lib/leitura/livros';
 import { useAppStore } from '@/stores/appStore';
 import './biblioteca.css';
 
@@ -39,12 +39,17 @@ const rascunhoDe = (livro: Livro): Rascunho => ({
   editora: livro.editora ?? '', ano: livro.ano ? String(livro.ano) : '', capa: livro.capa ?? '',
 });
 const numero = (texto: string) => texto.trim() ? Number(texto) : undefined;
+/** A página onde se está no cadastro: e-book e audiolivro informam em %. */
+const paginaInformada = (r: Rascunho) => {
+  const valor = numero(r.paginaAtual) ?? 0;
+  return emPercentual(r) ? paginaDoPercentual(valor, numero(r.paginas) ?? 0) : valor;
+};
 const entradaDe = (r: Rascunho, novo: boolean): EntradaLivro => ({
   isbn: r.isbn, titulo: r.titulo, autores: r.autores.split(/[,;]/), paginas: numero(r.paginas), genero: r.genero as EntradaLivro['genero'],
   areaSecundariaId: r.areaSecundariaId || null, subareaSecundariaId: r.subareaSecundariaId || null, formato: r.formato, estado: r.estado,
   editora: r.editora, ano: numero(r.ano) ?? null, capa: r.capa,
   // A página só entra no cadastro: depois ela avança com a leitura.
-  ...(novo ? { paginaInicial: numero(r.paginaAtual) ?? 0, paginaAtual: numero(r.paginaAtual) ?? 0 } : {}),
+  ...(novo ? { paginaInicial: paginaInformada(r), paginaAtual: paginaInformada(r) } : {}),
 });
 
 export function Biblioteca() {
@@ -135,7 +140,7 @@ export function Biblioteca() {
             <div className="biblioteca-dados">
               <strong>{livro.titulo}</strong>
               {livro.autores.length > 0 && <small>{livro.autores.join(', ')}</small>}
-              <small>{livro.paginaAtual > 0 && livro.paginaAtual < livro.paginas ? `Página ${livro.paginaAtual} de ${livro.paginas}` : `${livro.paginas} páginas`} · {GENEROS.find(genero => genero.id === livro.genero)?.nome}</small>
+              <small>{livro.paginaAtual > 0 && livro.paginaAtual < livro.paginas ? (emPercentual(livro) ? `${percentualDaPagina(livro.paginaAtual, livro.paginas)}% de ${livro.paginas} páginas` : `Página ${livro.paginaAtual} de ${livro.paginas}`) : `${livro.paginas} páginas`} · {GENEROS.find(genero => genero.id === livro.genero)?.nome}</small>
               {livro.areaSecundariaId && <small>Também em {nomeDaArea(livro.areaSecundariaId) ?? 'área removida'}</small>}
               <div className="biblioteca-acoes">
                 <select aria-label={`Estado de ${livro.titulo}`} value={livro.estado} onChange={event => { updateBook(livro.id, { estado: event.target.value as EstadoDoLivro }); setMensagem(''); }}>
@@ -169,7 +174,7 @@ export function Biblioteca() {
           <label>Autores (separados por vírgula)<input value={r.autores} onChange={event => mudar({ autores: event.target.value })} /></label>
           <div className="biblioteca-duas">
             <label>Total de páginas<input type="number" inputMode="numeric" required min={1} value={r.paginas} onChange={event => mudar({ paginas: event.target.value })} /></label>
-            {!edicao?.id && r.estado !== 'lido' && <label>Página em que está<input type="number" inputMode="numeric" min={0} placeholder="0" value={r.paginaAtual} onChange={event => mudar({ paginaAtual: event.target.value })} /></label>}
+            {!edicao?.id && r.estado !== 'lido' && <label>{r.formato === 'ebook' ? 'Já leu (%)' : r.formato === 'audiolivro' ? 'Já ouviu (%)' : 'Página em que está'}<input type="number" inputMode="numeric" min={0} max={emPercentual(r) ? 100 : undefined} placeholder="0" value={r.paginaAtual} onChange={event => mudar({ paginaAtual: event.target.value })} /></label>}
             <label>Estado<select value={r.estado} onChange={event => mudar({ estado: event.target.value as EstadoDoLivro })}>
               {ESTADOS.map(estado => <option key={estado.id} value={estado.id}>{estado.nome}</option>)}
             </select></label>

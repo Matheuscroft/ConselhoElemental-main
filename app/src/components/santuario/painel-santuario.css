@@ -18,6 +18,7 @@
 .sp-cartao[data-cartao='botica'] { --sp-acento: var(--element-terra, rgb(var(--el-gold))); }
 .sp-cartao[data-cartao='treino'] { --sp-acento: rgb(var(--el-gold)); }
 .sp-cartao[data-cartao='hidratacao'] { --sp-acento: var(--element-agua); }
+.sp-cartao[data-cartao='leitura'] { --sp-acento: var(--element-ar); }
 .sp-cartao::after {
   content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
   background: radial-gradient(ellipse 90% 70% at 0 0, color-mix(in srgb, var(--sp-acento) 16%, transparent), transparent 70%);
@@ -88,6 +89,10 @@
 .sp-treino-lista { list-style: none; margin: 0; padding: 6px 0 0; border-top: 1px solid var(--ds-fio); display: grid; gap: 2px; min-width: 0; }
 .sp-treino-lista li { font-size: var(--ds-text-small); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sp-treino-mais { margin: 0; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: none; }
+.sp-leitura-progresso { appearance: none; inline-size: 100%; block-size: 6px; border: 0; border-radius: 3px; overflow: hidden; flex: none; color: var(--sp-acento); background: color-mix(in srgb, var(--sp-acento) 18%, transparent); }
+.sp-leitura-progresso::-webkit-progress-bar { background: transparent; }
+.sp-leitura-progresso::-webkit-progress-value { background: var(--sp-acento); }
+.sp-leitura-progresso::-moz-progress-bar { background: var(--sp-acento); }
 .sp-treino-semana { list-style: none; margin: auto 0 0; padding: 0; display: flex; justify-content: space-between; }
 .sp-treino-semana li { display: grid; justify-items: center; gap: 5px; min-width: 20px; }
 .sp-treino-semana i { display: block; width: 10px; height: 10px; transform: rotate(45deg); border: 1px solid var(--sp-acento); }

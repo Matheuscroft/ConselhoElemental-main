@@ -12,9 +12,8 @@ export const PAGINAS_POR_PONTO = 3;
 
 const paginaDoMarco = (paginas: number, percentual: number) => Math.ceil(paginas * percentual / 100);
 
-/** O próximo marco que ainda paga nesta leitura, ou `null`. Audiolivro: em aberto, não paga. */
+/** O próximo marco que ainda paga nesta leitura, ou `null`. Audiolivro paga igual, pela porcentagem ouvida (Matheus, 08/12/2026). */
 export function proximoMarco(livro: Livro): { percentual: number; pagina: number } | null {
-  if (livro.formato === 'audiolivro') return null;
   const volta = livro.volta ?? 0;
   for (const percentual of PERCENTUAIS) {
     const pagina = paginaDoMarco(livro.paginas, percentual);

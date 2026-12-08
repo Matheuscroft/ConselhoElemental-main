@@ -53,6 +53,11 @@ export interface PlanoDeLeitura {
 /** Foco da sessão (ADR-006, item 4): registro, sem efeito nos pontos. */
 export const FOCOS = [{ id: 'disperso', nome: 'Disperso' }, { id: 'ok', nome: 'Ok' }, { id: 'imerso', nome: 'Imerso' }] as const;
 export type FocoDaLeitura = typeof FOCOS[number]['id'];
+/** E-book e audiolivro se informam em %; o que se guarda é a página que o total dá. */
+export const emPercentual = (livro: { formato: FormatoDoLivro }) => livro.formato !== 'fisico';
+export const paginaDoPercentual = (percentual: number, paginas: number) => Math.ceil(percentual * paginas / 100);
+export const percentualDaPagina = (pagina: number, paginas: number) => Math.floor(pagina * 100 / paginas);
+
 /** O que fica na conclusão do dia: o livro lido e, se informados, a página e o foco. */
 export interface LeituraDaSessao { bookId: string; volta?: number; pagina?: number; foco?: FocoDaLeitura }
 

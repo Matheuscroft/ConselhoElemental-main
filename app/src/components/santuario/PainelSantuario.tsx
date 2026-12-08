@@ -7,10 +7,11 @@ import {
 } from '@/lib/santuario/painel';
 import { CartaoBotica } from './CartaoBotica';
 import { CartaoHidratacao } from './CartaoHidratacao';
+import { CartaoLeitura } from './CartaoLeitura';
 import { CartaoTreino } from './CartaoTreino';
 import './painel-santuario.css';
 
-const CORPOS: Record<CartaoId, (props: { tamanho: TamanhoCartao }) => ReactElement> = { botica: CartaoBotica, treino: CartaoTreino, hidratacao: CartaoHidratacao };
+const CORPOS: Record<CartaoId, (props: { tamanho: TamanhoCartao }) => ReactElement> = { botica: CartaoBotica, treino: CartaoTreino, hidratacao: CartaoHidratacao, leitura: CartaoLeitura };
 const SEGURAR_MS = 450, TOLERANCIA_PX = 8, LIMIAR = 0.4;
 
 interface Gesto {

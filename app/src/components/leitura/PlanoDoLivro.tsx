@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { RecurrenceEditor, type RecurrenceEditorValue } from '@/components/cycles/RecurrenceEditor';
 import { BASE_DA_LEITURA, type Livro, type MetaDeLeitura } from '@/lib/leitura/livros';
-import { paginasPorDia } from '@/lib/leitura/meta';
+import { minutosNoRitmo, paginasPorDia, ritmoDoLivro } from '@/lib/leitura/meta';
 import { defaultRecurrenceConfig } from '@/lib/temporal/recurrence';
 import { useAppStore } from '@/stores/appStore';
 import { findReadingHabit } from '@/stores/app/reading';
@@ -24,6 +24,10 @@ export function PlanoDoLivro({ livro, aoSalvar, aoCancelar }: { livro: Livro; ao
   const meta: MetaDeLeitura = tipo === 'porDia' ? { porDia: Number(porDia) } : { ate };
   const calculada = tipo === 'ate' && ate ? paginasPorDia(livro, meta, { recurrenceType: agenda.type, recurrenceConfig: agenda.config, createdAt: new Date() }, new Date()) : null;
 
+  const paginasDoDia = tipo === 'porDia' ? Number(porDia) : calculada ?? 0;
+  const ritmo = ritmoDoLivro(habit?.completions ?? [], livro);
+  const sugestao = ritmo && paginasDoDia > 0 ? minutosNoRitmo(paginasDoDia, ritmo) : null;
+
   const salvar = () => {
     try {
       useAppStore.getState().startReading(livro.id, { meta, recurrenceType: agenda.type, recurrenceConfig: agenda.config, minutos: Number(minutos) });
@@ -44,7 +48,9 @@ export function PlanoDoLivro({ livro, aoSalvar, aoCancelar }: { livro: Livro; ao
     {tipo === 'ate' && ate && <p className="biblioteca-nota" role="status">{calculada === null ? 'Nenhum dia de leitura até essa data.' : `Dá ${calculada} ${calculada === 1 ? 'página' : 'páginas'} por dia de leitura.`}</p>}
     <RecurrenceEditor value={agenda} onChange={setAgenda} />
     <label>Minutos de leitura por dia<input type="number" inputMode="numeric" required min={1} max={600} value={minutos} onChange={event => setMinutos(event.target.value)} /></label>
-    <p className="biblioteca-nota">Quanto você costuma levar. Vale quando você marca a leitura sem cronômetro. A sessão tem base {BASE_DA_LEITURA}, como os ciclos.</p>
+    {sugestao !== null && <p className="biblioteca-nota" role="status">{paginasDoDia} {paginasDoDia === 1 ? 'página' : 'páginas'} ≈ {sugestao} min no seu ritmo.{' '}
+      {String(sugestao) !== minutos && <button type="button" className="ds-elo" onClick={() => setMinutos(String(sugestao))}>Usar {sugestao} min</button>}</p>}
+    <p className="biblioteca-nota">Quanto você costuma levar. Vale quando você marca a leitura sem cronômetro. A sessão tem base {BASE_DA_LEITURA}, como os ciclos.{ritmo === null ? ' Depois de cronometrar uma sessão e informar onde parou, o app sugere o tempo.' : ''}</p>
     {erro && <p className="biblioteca-erro" role="alert">{erro}</p>}
     <div className="biblioteca-acoes">
       <button type="submit" className="ds-botao">{habit?.sourceRefId === livro.id ? 'Salvar plano' : 'Ler este agora'}</button>

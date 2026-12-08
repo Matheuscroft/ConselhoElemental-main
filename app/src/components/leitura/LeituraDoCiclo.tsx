@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, PencilLine } from 'lucide-react';
 import type { Habit, HabitCompletion } from '@/types';
 import { completionDay } from '@/lib/cycles/completion-day';
-import { FOCOS, type FocoDaLeitura, type Livro } from '@/lib/leitura/livros';
+import { emPercentual, FOCOS, paginaDoPercentual, percentualDaPagina, type FocoDaLeitura, type Livro } from '@/lib/leitura/livros';
 import { useAppStore } from '@/stores/appStore';
 import '@/pages/biblioteca.css';
 
@@ -14,23 +14,26 @@ function Sessao({ sessao, livro, date }: { sessao: HabitCompletion; livro: Livro
   const salvo = sessao.leitura;
   const feito = salvo?.pagina !== undefined || salvo?.foco !== undefined;
   const [editando, setEditando] = useState(false);
-  const [pagina, setPagina] = useState(salvo?.pagina !== undefined ? String(salvo.pagina) : '');
+  const percentual = emPercentual(livro);
+  const naTela = (pagina: number) => percentual ? percentualDaPagina(pagina, livro.paginas) : pagina;
+  const [pagina, setPagina] = useState(salvo?.pagina !== undefined ? String(naTela(salvo.pagina)) : '');
   const [foco, setFoco] = useState<FocoDaLeitura | undefined>(salvo?.foco);
   const [erro, setErro] = useState('');
 
   if (feito && !editando) return <div className="biblioteca-sessao">
-    <span>{[salvo?.pagina !== undefined ? `Parou na página ${salvo.pagina}` : null, FOCOS.find(item => item.id === salvo?.foco)?.nome].filter(Boolean).join(' · ')}</span>
+    <span>{[salvo?.pagina !== undefined ? (percentual ? `Parou em ${naTela(salvo.pagina)}%` : `Parou na página ${salvo.pagina}`) : null, FOCOS.find(item => item.id === salvo?.foco)?.nome].filter(Boolean).join(' · ')}</span>
     <button type="button" className="ds-elo" onClick={() => setEditando(true)}><PencilLine size={16} aria-hidden="true" />Editar</button>
   </div>;
 
   return <form className="biblioteca-sessao" onSubmit={event => {
     event.preventDefault();
     try {
-      useAppStore.getState().registrarLeitura(date, { pagina: pagina.trim() ? Number(pagina) : undefined, foco });
+      const informado = pagina.trim() ? Number(pagina) : undefined;
+      useAppStore.getState().registrarLeitura(date, { pagina: informado !== undefined && percentual ? paginaDoPercentual(informado, livro.paginas) : informado, foco });
       setErro(''); setEditando(false);
     } catch (error) { setErro(erroDe(error)); }
   }}>
-    <label>Parei na página<input type="number" inputMode="numeric" min={0} max={livro.paginas} placeholder={String(livro.paginaAtual)} value={pagina} onChange={event => setPagina(event.target.value)} /></label>
+    <label>{percentual ? 'Parei em (%)' : 'Parei na página'}<input type="number" inputMode="numeric" min={0} max={percentual ? 100 : livro.paginas} placeholder={String(naTela(livro.paginaAtual))} value={pagina} onChange={event => setPagina(event.target.value)} /></label>
     <div role="group" aria-label="Foco da leitura" className="biblioteca-focos">
       {FOCOS.map(item => <button key={item.id} type="button" className="ds-elo" aria-pressed={foco === item.id} onClick={() => setFoco(atual => atual === item.id ? undefined : item.id)}>{item.nome}</button>)}
     </div>
@@ -63,7 +66,7 @@ export function LeituraDoCiclo({ habit, date }: { habit: Habit; date: Date }) {
       <Sessao key={sessao.id} sessao={sessao} livro={lido} date={date} />
     </>}
     <div className="biblioteca-acoes">
-      {livro && <span>Página {livro.paginaAtual} de {livro.paginas}</span>}
+      {livro && <span>{emPercentual(livro) ? `${percentualDaPagina(livro.paginaAtual, livro.paginas)}%` : `Página ${livro.paginaAtual} de ${livro.paginas}`}</span>}
       <Link className="ds-elo" to="/biblioteca">Abrir Biblioteca<ArrowUpRight size={16} aria-hidden="true" /></Link>
     </div>
   </div>;
