@@ -53,7 +53,7 @@ export function PlanoDoLivro({ livro, aoSalvar, aoCancelar }: { livro: Livro; ao
     <p className="biblioteca-nota">Quanto você costuma levar. Vale quando você marca a leitura sem cronômetro. A sessão tem base {BASE_DA_LEITURA}, como os ciclos.{ritmo === null ? ' Depois de cronometrar uma sessão e informar onde parou, o app sugere o tempo.' : ''}</p>
     {erro && <p className="biblioteca-erro" role="alert">{erro}</p>}
     <div className="biblioteca-acoes">
-      <button type="submit" className="ds-botao">{habit?.sourceRefId === livro.id ? 'Salvar plano' : 'Ler este agora'}</button>
+      <button type="submit" className="ds-botao">{habit?.sourceRefId === livro.id ? 'Salvar plano' : 'Colocar nos Ciclos'}</button>
       <button type="button" className="ds-elo" onClick={aoCancelar}>Cancelar</button>
     </div>
   </form>;

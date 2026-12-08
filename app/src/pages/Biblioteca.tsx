@@ -15,10 +15,10 @@ import { AppLayout } from '@/components/layout';
 import { areaHref } from '@/components/elemental/navigation';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { AREAS } from '@/constants';
+import { AREAS, ELEMENTS } from '@/constants';
 import { AREA_PERCENTS } from '@/lib/cycles/area-split';
-import { buscarPorIsbn } from '@/lib/leitura/isbn';
-import { AREA_LEITURA, GENEROS, areaDoGenero, type EntradaLivro, type EstadoDoLivro, type FormatoDoLivro, type Livro, emPercentual, paginaDoPercentual, percentualDaPagina, ehFoto } from '@/lib/leitura/livros';
+import { buscarPorIsbn, capaDaOpenLibrary } from '@/lib/leitura/isbn';
+import { AREA_LEITURA, GENEROS, areaDoGenero, type EntradaLivro, type EstadoDoLivro, type FormatoDoLivro, type Livro, emPercentual, paginaDoPercentual, percentualDaPagina, ehFoto, lerIsbn } from '@/lib/leitura/livros';
 import { useAppStore } from '@/stores/appStore';
 import './biblioteca.css';
 
@@ -74,6 +74,7 @@ export function Biblioteca() {
   const [planoDe, setPlanoDe] = useState<Livro | null>(null);
   const [mensagem, setMensagem] = useState('');
   const [camera, setCamera] = useState(false);
+  const [dividir, setDividir] = useState(false);
   const conta = useContext(AccountConnectionContext);
   // A foto escolhida só sobe ao salvar o livro; até lá é uma prévia deste aparelho.
   const [foto, setFoto] = useState<Blob | null>(null);
@@ -89,8 +90,9 @@ export function Biblioteca() {
     [...(AREAS.find(area => area.id === areaId)?.subareas ?? []).filter(sub => sub.parentId === areaId), ...(customSubareas[areaId] ?? [])].map(sub => [sub.id, sub]),
   ).values()];
   const nomeDaArea = (areaId: string) => areas.find(area => area.id === areaId)?.name;
+  const elementoDaArea = (areaId: string) => { const elemento = areas.find(area => area.id === areaId)?.elementId; return elemento ? ELEMENTS[elemento].name : 'Ar'; };
 
-  const abrir = (livro?: Livro) => { pedido.current++; setCamera(false); setFoto(null); setErro(''); setBusca({ ocupada: false, texto: '' }); setEdicao(livro ? { id: livro.id, rascunho: rascunhoDe(livro) } : { rascunho: NOVO }); };
+  const abrir = (livro?: Livro) => { pedido.current++; setDividir(false); setCamera(false); setFoto(null); setErro(''); setBusca({ ocupada: false, texto: '' }); setEdicao(livro ? { id: livro.id, rascunho: rascunhoDe(livro) } : { rascunho: NOVO }); };
   const fechar = () => { pedido.current++; setCamera(false); setFoto(null); setEdicao(null); };
   const mudar = (parte: Partial<Rascunho>) => setEdicao(atual => atual && { ...atual, rascunho: { ...atual.rascunho, ...parte } });
 
@@ -162,7 +164,7 @@ export function Biblioteca() {
 
       {daVez && <section aria-labelledby={`${id}-vez`}>
         <div className="ds-secao"><h2 id={`${id}-vez`}>Livro da vez</h2></div>
-        <LivroDaVez livro={daVez} aoAjustar={() => setPlanoDe(daVez)} aoParar={() => { stopReading(); setMensagem(`Leitura de ${daVez.titulo} pausada. As sessões feitas ficam.`); }} />
+        <LivroDaVez livro={daVez} aoAjustar={() => setPlanoDe(daVez)} aoParar={() => { stopReading(); setMensagem(`${daVez.titulo} saiu dos Ciclos. As sessões feitas ficam.`); }} />
       </section>}
 
       <section aria-labelledby={`${id}-estante`}>
@@ -189,7 +191,7 @@ export function Biblioteca() {
                 <select aria-label={`Estado de ${livro.titulo}`} value={livro.estado} onChange={event => { updateBook(livro.id, { estado: event.target.value as EstadoDoLivro }); setMensagem(''); }}>
                   {ESTADOS.map(estado => <option key={estado.id} value={estado.id}>{estado.nome}</option>)}
                 </select>
-                {daVez?.id !== livro.id && livro.paginaAtual < livro.paginas && <button type="button" className="ds-elo" aria-label={`Ler ${livro.titulo} agora`} onClick={() => setPlanoDe(livro)}><BookOpen size={16} aria-hidden="true" />Ler agora</button>}
+                {daVez?.id !== livro.id && livro.paginaAtual < livro.paginas && <button type="button" className="ds-elo" aria-label={`Colocar ${livro.titulo} nos Ciclos`} onClick={() => setPlanoDe(livro)}><BookOpen size={16} aria-hidden="true" />Colocar nos Ciclos</button>}
                 {livro.paginaAtual >= livro.paginas && <button type="button" className="ds-elo" aria-label={`Reler ${livro.titulo}`} onClick={() => { relerLivro(livro.id); setMensagem(`${livro.titulo} voltou para a página 0.`); }}><BookOpen size={16} aria-hidden="true" />Reler</button>}
                 <button type="button" className="ds-elo" aria-label={`Editar ${livro.titulo}`} onClick={() => abrir(livro)}><PencilLine size={16} aria-hidden="true" />Editar</button>
                 <button type="button" className="ds-elo" aria-label={`Remover ${livro.titulo}`} onClick={() => setRemocao(livro)}><Trash2 size={16} aria-hidden="true" />Remover</button>
@@ -216,7 +218,15 @@ export function Biblioteca() {
             ? <LeitorDeCodigo aoFechar={() => setCamera(false)} aoLer={isbn => { setCamera(false); mudar({ isbn }); void buscar(isbn); }} />
             : <button type="button" className="ds-elo biblioteca-camera" onClick={() => setCamera(true)}><ScanBarcode size={16} aria-hidden="true" />Ler pela câmera</button>}
           <p className="biblioteca-mensagem" role="status">{busca.texto}</p>
-          {(previa || r.capa) && <Capa capa={previa ?? r.capa} />}
+          {(previa || r.capa) && <Capa capa={previa ?? r.capa} aoFalhar={endereco => {
+            if (endereco !== r.capa) return;
+            mudar({ capa: '' });
+            setBusca({ ocupada: false, texto: 'Não achei a capa desse livro na internet. Toque em "Foto da capa" para usar a sua.' });
+          }} />}
+          {!foto && !r.capa && lerIsbn(r.isbn) && <button type="button" className="ds-elo biblioteca-camera" onClick={() => {
+            mudar({ capa: capaDaOpenLibrary(lerIsbn(r.isbn)!) });
+            setBusca({ ocupada: false, texto: 'Procurando a capa… pode levar alguns segundos. Depois é só salvar.' });
+          }}><Search size={16} aria-hidden="true" />Buscar capa na internet</button>}
           {conta && <div className="biblioteca-acoes">
             <button type="button" className="ds-elo" onClick={() => arquivo.current?.click()}><Camera size={16} aria-hidden="true" />{foto || ehFoto(r.capa) ? 'Trocar a foto' : 'Foto da capa'}</button>
             {(foto || ehFoto(r.capa)) && <button type="button" className="ds-elo" onClick={() => { setFoto(null); if (ehFoto(r.capa)) mudar({ capa: '' }); }}>Tirar a foto</button>}
@@ -239,17 +249,22 @@ export function Biblioteca() {
             <option value="" disabled>Escolha</option>
             {GENEROS.map(genero => <option key={genero.id} value={genero.id}>{genero.nome}</option>)}
           </select></label>
-          <div className="biblioteca-duas">
-            <label>Área secundária<select value={r.areaSecundariaId} onChange={event => mudar({ areaSecundariaId: event.target.value, subareaSecundariaId: '' })}>
+          <p className="biblioteca-nota">
+            {r.areaSecundariaId
+              ? `Pontos: ${AREA_PERCENTS[1][0]}% Leitura (Ar) e ${AREA_PERCENTS[1][1]}% ${nomeDaArea(r.areaSecundariaId) ?? 'área removida'} (${elementoDaArea(r.areaSecundariaId)}).`
+              : 'Pontos: 100% Leitura (Ar).'}{' '}
+            <button type="button" className="ds-elo" aria-expanded={dividir} onClick={() => setDividir(valor => !valor)}>{dividir ? 'Fechar' : 'Mudar divisão'}</button>
+          </p>
+          {dividir && <div className="biblioteca-duas">
+            <label>Área que divide com Leitura<select value={r.areaSecundariaId} onChange={event => mudar({ areaSecundariaId: event.target.value, subareaSecundariaId: '' })}>
               <option value="">Nenhuma</option>
               {areas.filter(area => area.id !== AREA_LEITURA).map(area => <option key={area.id} value={area.id}>{area.name}</option>)}
             </select></label>
-            <label>Subárea secundária<select value={r.subareaSecundariaId} disabled={!r.areaSecundariaId} onChange={event => mudar({ subareaSecundariaId: event.target.value })}>
+            <label>Subárea (opcional)<select value={r.subareaSecundariaId} disabled={!r.areaSecundariaId} onChange={event => mudar({ subareaSecundariaId: event.target.value })}>
               <option value="">Nenhuma</option>
               {subareasDe(r.areaSecundariaId).map(sub => <option key={sub.id} value={sub.id}>{sub.name}</option>)}
             </select></label>
-          </div>
-          {r.areaSecundariaId && <p className="biblioteca-nota">Os pontos da leitura se dividem em {AREA_PERCENTS[1].join(' / ')}%: Leitura e {nomeDaArea(r.areaSecundariaId)}.</p>}
+          </div>}
           <div className="biblioteca-duas">
             <label>Editora<input value={r.editora} onChange={event => mudar({ editora: event.target.value })} /></label>
             <label>Ano<input type="number" inputMode="numeric" min={1} max={3000} value={r.ano} onChange={event => mudar({ ano: event.target.value })} /></label>
@@ -267,10 +282,10 @@ export function Biblioteca() {
     <Dialog open={!!planoDe} onOpenChange={aberto => { if (!aberto) setPlanoDe(null); }}>
       <DialogContent className="elemental-system biblioteca biblioteca-janela">
         <DialogHeader>
-          <DialogTitle className="break-words">Ler {planoDe?.titulo}</DialogTitle>
-          <DialogDescription>Escolha a meta, os dias e o tempo. Vira um ciclo em Ciclos.</DialogDescription>
+          <DialogTitle className="break-words">{planoDe?.titulo} nos Ciclos</DialogTitle>
+          <DialogDescription>Escolha a meta, os dias da semana e o tempo.</DialogDescription>
         </DialogHeader>
-        {planoDe && <PlanoDoLivro livro={planoDe} aoCancelar={() => setPlanoDe(null)} aoSalvar={() => { setMensagem(`${planoDe.titulo} é o livro da vez.`); setPlanoDe(null); }} />}
+        {planoDe && <PlanoDoLivro livro={planoDe} aoCancelar={() => setPlanoDe(null)} aoSalvar={() => { setMensagem(`${planoDe.titulo} está nos Ciclos.`); setPlanoDe(null); }} />}
       </DialogContent>
     </Dialog>
 

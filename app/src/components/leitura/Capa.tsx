@@ -4,7 +4,7 @@ import { AccountConnectionContext } from '@/lib/backup/account-connection-contex
 import { urlDaCapa, type ClienteDeArquivos } from '@/lib/leitura/capa-foto';
 import { ehFoto } from '@/lib/leitura/livros';
 
-export function Capa({ capa }: { capa: string | null }) {
+export function Capa({ capa, aoFalhar }: { capa: string | null; aoFalhar?: (endereco: string) => void }) {
   const conta = useContext(AccountConnectionContext);
   const [falhou, setFalhou] = useState('');
   const [foto, setFoto] = useState<{ capa: string; url: string } | null>(null);
@@ -22,6 +22,6 @@ export function Capa({ capa }: { capa: string | null }) {
 
   const endereco = ehFoto(capa) ? (foto?.capa === capa ? foto.url : null) : capa;
   return <div className="biblioteca-capa">
-    {endereco && falhou !== endereco ? <img src={endereco} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFalhou(endereco)} /> : <BookOpen size={28} aria-hidden="true" />}
+    {endereco && falhou !== endereco ? <img src={endereco} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => { setFalhou(endereco); aoFalhar?.(endereco); }} /> : <BookOpen size={28} aria-hidden="true" />}
   </div>;
 }

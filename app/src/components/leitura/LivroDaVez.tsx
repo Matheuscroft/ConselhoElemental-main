@@ -22,7 +22,7 @@ export function LivroDaVez({ livro, aoAjustar, aoParar }: { livro: Livro; aoAjus
       <strong>{livro.titulo}</strong>
       <small>{emPercentual(livro) ? `${percentualDaPagina(livro.paginaAtual, livro.paginas)}% de ${livro.paginas} páginas` : `Página ${livro.paginaAtual} de ${livro.paginas}`}</small>
       <progress aria-label={`Progresso de ${livro.titulo}`} max={livro.paginas} value={livro.paginaAtual} />
-      <small>{!livro.meta ? 'Sem meta: toque em Ajustar.' : porDia === null ? 'O prazo passou: ajuste a meta.' : `${porDia} ${porDia === 1 ? 'página' : 'páginas'} por dia${prazo ? `, até ${prazo}` : ''}`}</small>
+      <small>{!livro.meta ? 'Sem meta: toque em Dias e meta.' : porDia === null ? 'O prazo passou: ajuste a meta.' : `${porDia} ${porDia === 1 ? 'página' : 'páginas'} por dia${prazo ? `, até ${prazo}` : ''}`}</small>
       <small>{resumoDaAgenda({ type: habit.recurrenceType, config: habit.recurrenceConfig })} · {habit.plannedTimeMinutes} min</small>
       {ritmo !== null && porDia !== null && porDia > 0 && <small>{porDia} {porDia === 1 ? 'página' : 'páginas'} ≈ {minutosNoRitmo(porDia, ritmo)} min no seu ritmo</small>}
       {(() => {
@@ -33,8 +33,8 @@ export function LivroDaVez({ livro, aoAjustar, aoParar }: { livro: Livro; aoAjus
       <RitmoDoLivro livro={livro} habit={habit} />
       <div className="biblioteca-acoes">
         <Link className="ds-elo" to="/ciclos">Ver em Ciclos<ArrowUpRight size={16} aria-hidden="true" /></Link>
-        <button type="button" className="ds-elo" onClick={aoAjustar}><PencilLine size={16} aria-hidden="true" />Ajustar</button>
-        <button type="button" className="ds-elo" onClick={aoParar}><PauseCircle size={16} aria-hidden="true" />Parar</button>
+        <button type="button" className="ds-elo" onClick={aoAjustar}><PencilLine size={16} aria-hidden="true" />Dias e meta</button>
+        <button type="button" className="ds-elo" onClick={aoParar}><PauseCircle size={16} aria-hidden="true" />Tirar dos Ciclos</button>
       </div>
     </div>
   </div>;

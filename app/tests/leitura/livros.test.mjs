@@ -38,7 +38,7 @@ test('the search fills the form, taking the cover from Open Library when there i
   assert.equal(achado.paginas, 416);
   assert.deepEqual(achado.autores, ['George Orwell', 'Heloisa Jahn']);
   assert.equal(achado.capa, capaDaOpenLibrary('9788535914849'));
-  assert.equal(pedidos.length, 2);
+  assert.equal(pedidos.length, 1, 'não espera a Open Library');
 });
 
 test('an unknown ISBN falls back to manual entry; a failed search says so', async () => {
