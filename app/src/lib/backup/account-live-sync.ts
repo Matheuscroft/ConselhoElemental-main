@@ -5,6 +5,7 @@ import { isTransientAccountError, type AccountRpcClient } from './account-transp
 import { STORE_KEYS } from './progress-backup';
 import { RESTORE_JOURNAL_KEY, type RestoreStorage } from './restore-journal';
 import { deleteAccountOnServer } from './account-delete';
+import { apagarCapasDaConta, type ClienteDeArquivos } from '../leitura/capa-foto';
 import { changeAccountPassword, type PasswordClient } from './account-password';
 import { createRecordSync, type BaseStore, type SyncTransport } from '@/lib/sync/record-sync';
 import { createSyncTransport } from '@/lib/sync/sync-transport';
@@ -208,6 +209,9 @@ export function createLiveAccountSync(options: Options) {
     try {
       const token = ++generation; cancelRetry?.(); cancelRetry = undefined;
       const live = await connected(token);
+      // As fotos das capas não saem junto com a conta: saem antes.
+      const arquivos = live.client as unknown as Partial<ClienteDeArquivos>;
+      if (arquivos.storage) await apagarCapasDaConta(arquivos as ClienteDeArquivos, userId);
       await deleteAccountOnServer(live.client, userId);
     } catch (error) {
       deleting = false;
@@ -216,6 +220,12 @@ export function createLiveAccountSync(options: Options) {
       throw error;
     }
     stop();
+  }
+  /** The connected client and its account, for what lives outside the record sync (cover photos). */
+  async function account() {
+    if (!active) throw new Error('Entre de novo na conta.');
+    const live = await connected(generation);
+    return { client: live.client, userId };
   }
   /** Changes the account's password with the connected session (see account-password.ts). */
   async function changePassword(password: string, nonce?: string): Promise<'changed' | 'code-sent'> {
@@ -243,6 +253,7 @@ export function createLiveAccountSync(options: Options) {
     forgetAccess,
     deleteAccount,
     changePassword,
+    account,
     stop,
   };
 }

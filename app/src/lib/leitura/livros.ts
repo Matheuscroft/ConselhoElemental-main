@@ -53,6 +53,10 @@ export interface PlanoDeLeitura {
 /** Foco da sessão (ADR-006, item 4): registro, sem efeito nos pontos. */
 export const FOCOS = [{ id: 'disperso', nome: 'Disperso' }, { id: 'ok', nome: 'Ok' }, { id: 'imerso', nome: 'Imerso' }] as const;
 export type FocoDaLeitura = typeof FOCOS[number]['id'];
+/** A capa é um link `https` ou a foto guardada na conta (`capa-foto.ts`). */
+export const PREFIXO_DA_FOTO = 'foto:';
+export const ehFoto = (capa: string | null | undefined): capa is string => /^foto:[\w-]+\/[\w-]+\.jpg$/.test(capa ?? '');
+
 /** E-book e audiolivro se informam em %; o que se guarda é a página que o total dá. */
 export const emPercentual = (livro: { formato: FormatoDoLivro }) => livro.formato !== 'fisico';
 export const paginaDoPercentual = (percentual: number, paginas: number) => Math.ceil(percentual * paginas / 100);
@@ -73,6 +77,11 @@ export interface MarcoPago {
   dia: string;
   xpShares?: import('../cycles/area-split').XpShare[];
 }
+
+export interface Citacao { id: string; texto: string; pagina?: number; dia: string }
+/** Em que dia uma leitura terminou; `volta` como nos marcos. */
+export interface Conclusao { volta: number; dia: string }
+export interface Emprestimo { quem: string; desde: string }
 
 export interface Livro {
   id: string;
@@ -99,6 +108,11 @@ export interface Livro {
   volta?: number;
   /** Bônus pagos, de todas as leituras. */
   marcos?: MarcoPago[];
+  citacoes?: Citacao[];
+  concluidoEm?: Conclusao[];
+  emprestimo?: Emprestimo;
+  /** Audiolivro: duração total, para mostrar quanto já se ouviu. */
+  duracaoMin?: number;
 }
 
 export type EntradaLivro = Partial<Omit<Livro, 'id' | 'criadoEm'>>;
@@ -138,10 +152,18 @@ export function validarLivro(entrada: EntradaLivro, id: string, criadoEm: string
   if (isbn && !lerIsbn(isbn)) throw new Error('Confira o ISBN: o número não fecha.');
   const meta = entrada.meta && 'porDia' in entrada.meta && inteiro(entrada.meta.porDia, 1, paginas) !== null ? { porDia: entrada.meta.porDia }
     : entrada.meta && 'ate' in entrada.meta && /^\d{4}-\d{2}-\d{2}$/.test(entrada.meta.ate) ? { ate: entrada.meta.ate } : null;
+  const citacoes = (entrada.citacoes ?? []).filter(item => texto(item.texto, 1000)).slice(-300)
+    .map(item => ({ id: item.id, dia: item.dia, texto: texto(item.texto, 1000), ...(inteiro(item.pagina, 1, paginas) !== null ? { pagina: item.pagina } : {}) }));
+  const quem = texto(entrada.emprestimo?.quem, 80);
+  const duracaoMin = inteiro(entrada.duracaoMin, 1, 60_000);
   return {
     ...(meta ? { meta } : {}),
     ...(entrada.volta ? { volta: entrada.volta } : {}),
     ...(entrada.marcos?.length ? { marcos: entrada.marcos } : {}),
+    ...(citacoes.length ? { citacoes } : {}),
+    ...(entrada.concluidoEm?.length ? { concluidoEm: entrada.concluidoEm } : {}),
+    ...(quem ? { emprestimo: { quem, desde: texto(entrada.emprestimo?.desde, 10) } } : {}),
+    ...(entrada.formato === 'audiolivro' && duracaoMin ? { duracaoMin } : {}),
     id, criadoEm, titulo, paginas, genero, paginaInicial,
     paginaAtual: Math.max(paginaInicial, inteiro(entrada.paginaAtual, 0, paginas) ?? paginaInicial),
     autores: (entrada.autores ?? []).map(autor => texto(autor, 120)).filter(Boolean).slice(0, 10),
@@ -151,7 +173,7 @@ export function validarLivro(entrada: EntradaLivro, id: string, criadoEm: string
     formato: entrada.formato === 'ebook' || entrada.formato === 'audiolivro' ? entrada.formato : 'fisico',
     areaSecundariaId,
     subareaSecundariaId: areaSecundariaId ? texto(entrada.subareaSecundariaId, 80) || null : null,
-    capa: /^https:\/\//.test(texto(entrada.capa, 600)) ? texto(entrada.capa, 600) : null,
+    capa: /^https:\/\//.test(texto(entrada.capa, 600)) || ehFoto(texto(entrada.capa, 600)) ? texto(entrada.capa, 600) : null,
     estado: entrada.estado === 'lendo' || entrada.estado === 'lido' || entrada.estado === 'abandonado' ? entrada.estado : 'quero-ler',
   };
 }

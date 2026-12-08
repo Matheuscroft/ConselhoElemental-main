@@ -12,13 +12,13 @@
 .biblioteca-filtros [aria-pressed='true'] { color: var(--biblioteca); }
 
 .biblioteca-livros { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; }
-.biblioteca-livros li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px; border: 1px solid color-mix(in srgb, var(--biblioteca) 28%, transparent); border-radius: var(--ds-radius-panel); background: var(--ds-surface-raised); }
+.biblioteca-livros > li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px; border: 1px solid color-mix(in srgb, var(--biblioteca) 28%, transparent); border-radius: var(--ds-radius-panel); background: var(--ds-surface-raised); }
 .biblioteca-capa { display: grid; place-items: center; width: 72px; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 6px; background: color-mix(in srgb, var(--biblioteca) 14%, transparent); color: var(--biblioteca); }
 .biblioteca-capa img { width: 100%; height: 100%; object-fit: cover; }
 .biblioteca-dados { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
 .biblioteca-dados small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
 
-.biblioteca :is(input, select) { min-height: 44px; padding: 8px 12px; font-size: var(--ds-text-body); color: inherit; background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control); }
+.biblioteca :is(input, select, textarea) { min-height: 44px; padding: 8px 12px; font-size: var(--ds-text-body); color: inherit; background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control); }
 .biblioteca option { background: rgb(var(--el-canvas)); color: rgb(var(--el-text)); }
 .biblioteca-janela { max-height: 90dvh; overflow-y: auto; }
 .biblioteca-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
@@ -49,3 +49,13 @@
 .biblioteca-ritmo summary::before { content: "▸"; }
 .biblioteca-ritmo[open] summary::before { content: "▾"; }
 .biblioteca-ritmo ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.biblioteca textarea { resize: vertical; font-family: inherit; }
+.biblioteca-citacao { display: grid; gap: 8px; justify-items: start; margin: 8px 0; }
+.biblioteca-citacao label { display: grid; gap: 6px; justify-self: stretch; }
+.biblioteca-trecho { display: grid; gap: 4px; justify-items: start; }
+.biblioteca-trecho blockquote { margin: 0; padding-left: 10px; border-left: 2px solid var(--biblioteca, rgb(var(--el-gold))); color: rgb(var(--el-text)); white-space: pre-wrap; overflow-wrap: anywhere; }
+.biblioteca-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: var(--ds-text-small); }
+.biblioteca-meta progress { flex: 1 1 100%; width: 100%; height: 6px; appearance: none; border: 0; border-radius: 3px; overflow: hidden; background: rgb(var(--el-muted) / .25); order: 3; }
+.biblioteca-meta progress::-webkit-progress-bar { background: transparent; }
+.biblioteca-meta progress::-webkit-progress-value { background: rgb(var(--el-gold)); }
+.biblioteca-meta progress::-moz-progress-bar { background: rgb(var(--el-gold)); }

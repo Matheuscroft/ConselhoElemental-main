@@ -25,6 +25,7 @@ export function createFollowingSync() {
     forgetAccess: () => target ? target.forgetAccess() : false,
     deleteAccount: () => target ? target.deleteAccount() : elsewhere(),
     changePassword: (password: string, nonce?: string) => target ? target.changePassword(password, nonce) : elsewhere(),
+    account: () => target ? target.account() : elsewhere(),
     stop: () => { target?.stop(); },
   };
   return {

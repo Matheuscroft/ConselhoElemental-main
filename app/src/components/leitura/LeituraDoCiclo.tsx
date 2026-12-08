@@ -5,6 +5,7 @@ import type { Habit, HabitCompletion } from '@/types';
 import { completionDay } from '@/lib/cycles/completion-day';
 import { emPercentual, FOCOS, paginaDoPercentual, percentualDaPagina, type FocoDaLeitura, type Livro } from '@/lib/leitura/livros';
 import { useAppStore } from '@/stores/appStore';
+import { NovaCitacao } from './CitacoesEEmprestimo';
 import '@/pages/biblioteca.css';
 
 const erroDe = (error: unknown) => error instanceof Error ? error.message : 'Não foi possível salvar.';
@@ -64,6 +65,7 @@ export function LeituraDoCiclo({ habit, date }: { habit: Habit; date: Date }) {
     {sessao && lido && <>
       <small>Lido neste dia: {lido.titulo}</small>
       <Sessao key={sessao.id} sessao={sessao} livro={lido} date={date} />
+      <details className="biblioteca-ritmo"><summary>Guardar uma citação</summary><NovaCitacao key={lido.id} livro={lido} /></details>
     </>}
     <div className="biblioteca-acoes">
       {livro && <span>{emPercentual(livro) ? `${percentualDaPagina(livro.paginaAtual, livro.paginas)}%` : `Página ${livro.paginaAtual} de ${livro.paginas}`}</span>}

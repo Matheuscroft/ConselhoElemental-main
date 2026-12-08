@@ -12,7 +12,7 @@ const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
 const { createRecordSync, createSyncTransport, memoryBase, toRecords, canonicalJson } = mod.exports;
 
-const puro = await build({ stdin: { contents: `export * from './src/lib/leitura/meta'; export * from './src/lib/leitura/livros';`, resolveDir: process.cwd(), loader: 'ts' },
+const puro = await build({ stdin: { contents: `export * from './src/lib/leitura/meta'; export * from './src/lib/leitura/livros'; export * from './src/lib/leitura/capa-foto'; export * from './src/lib/leitura/extras';`, resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
 const doPuro = { exports: {} };
 new Function('module', 'exports', 'require', puro.outputFiles[0].text)(doPuro, doPuro.exports, () => ({}));
@@ -229,4 +229,59 @@ test('a previsão de término anda pelos dias da agenda no mesmo tanto por sess�
   assert.equal(previsaoDeTermino(feitas, doLivro, diaria, new Date(2026, 11, 2)).getDate(), 5);
   assert.equal(previsaoDeTermino(feitas.slice(0, 1), doLivro, diaria, new Date(2026, 11, 3)), null, 'uma sessão só não prevê');
   assert.deepEqual(sessoesDoRitmo(feitas, doLivro).map(s => [s.paginas, s.segundos, s.foco]), [[20, null, 'ok'], [20, null, 'imerso']]);
+});
+
+test('a foto da capa vive na pasta da conta; excluir a conta apaga todas antes, ou nada', async () => {
+  const { enviarCapa, urlDaCapa, apagarCapa, apagarCapasDaConta, validarLivro } = leitura;
+  const guardados = new Set();
+  let falhar = false;
+  const cliente = { storage: { from: balde => {
+    assert.equal(balde, 'capas');
+    return {
+      upload: async caminho => { guardados.add(caminho); return { error: null }; },
+      createSignedUrl: async caminho => ({ data: { signedUrl: `https://servidor/${caminho}?t=1` } }),
+      list: async pasta => ({ data: [...guardados].filter(c => c.startsWith(`${pasta}/`)).slice(0, 2).map(c => ({ name: c.split('/')[1] })), error: null }),
+      remove: async caminhos => { if (falhar) return { data: null, error: { message: 'x' } }; caminhos.forEach(c => guardados.delete(c)); return { data: caminhos, error: null }; },
+    };
+  } } };
+  const capa = await enviarCapa(cliente, 'u1', new Blob(['x']));
+  assert.match(capa, /^foto:u1\/[0-9a-f-]+\.jpg$/);
+  const livroComFoto = validarLivro({ titulo: 'A', paginas: 10, genero: 'ficcao', capa }, 'id', 'agora');
+  assert.equal(livroComFoto.capa, capa, 'o livro aceita a foto');
+  assert.equal(validarLivro({ titulo: 'A', paginas: 10, genero: 'ficcao', capa: 'foto:../x.jpg' }, 'id', 'agora').capa, null);
+  assert.match(await urlDaCapa(cliente, capa), /^https:\/\/servidor\/u1\//);
+  await apagarCapa(cliente, capa);
+  assert.equal(guardados.size, 0);
+  for (let i = 0; i < 5; i++) await enviarCapa(cliente, 'u1', new Blob(['x']));
+  await enviarCapa(cliente, 'u2', new Blob(['x']));
+  falhar = true;
+  await assert.rejects(apagarCapasDaConta(cliente, 'u1'), /conta não foi excluída/);
+  falhar = false;
+  await apagarCapasDaConta(cliente, 'u1');
+  assert.deepEqual([...guardados].map(c => c.split('/')[0]), ['u2'], 'só a pasta da própria conta');
+});
+
+test('a meta do ano conta leituras terminadas no app; citação, empréstimo e duração ficam no livro sem dar pontos', () => {
+  const { leiturasNoAno, tempoDeAudio } = leitura;
+  const { core } = fixture();
+  const s = () => core.getState();
+  const ano = new Date().getFullYear();
+  s().addBook(livro({ titulo: 'Antigo', estado: 'lido' }));
+  const b = s().addBook(livro({ titulo: 'Novo', paginas: 100, formato: 'audiolivro', duracaoMin: 600 }));
+  assert.equal(leiturasNoAno(s().books, ano), 0, 'cadastrado já lido não conta');
+  s().updateBook(b.id, { estado: 'lido' });
+  assert.equal(leiturasNoAno(s().books, ano), 1);
+  s().updateBook(b.id, { estado: 'lendo' });
+  assert.equal(leiturasNoAno(s().books, ano), 0, 'desfeito');
+  s().updateBook(b.id, { estado: 'lido' });
+  s().relerLivro(b.id);
+  assert.equal(leiturasNoAno(s().books, ano), 1, 'reler mantém a anterior');
+  s().updateBook(b.id, { citacoes: [{ id: 'c1', texto: '  Um trecho  ', pagina: 5, dia: '2026-12-08' }], emprestimo: { quem: 'Ana', desde: '2026-12-08' }, paginaAtual: 25 });
+  const guardado = () => s().books.find(item => item.id === b.id);
+  assert.deepEqual([guardado().citacoes[0].texto, guardado().emprestimo.quem], ['Um trecho', 'Ana']);
+  assert.equal(tempoDeAudio(guardado()), '2 h 30 min de 10 h ouvidos');
+  s().updateBook(b.id, { emprestimo: undefined });
+  assert.equal(guardado().emprestimo, undefined);
+  assert.equal(guardado().citacoes.length, 1);
+  assert.equal(guardado().marcos, undefined, 'nada disso paga');
 });

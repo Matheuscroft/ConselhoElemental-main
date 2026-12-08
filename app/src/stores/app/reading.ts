@@ -2,6 +2,7 @@
 import { AREA_LEITURA, BASE_DA_LEITURA, SUBAREA_LIVROS, validarLivro, type EntradaLivro, type FocoDaLeitura, type Livro, type PlanoDeLeitura } from '@/lib/leitura/livros';
 import { paginasPorDia } from '@/lib/leitura/meta';
 import { acertarMarcos } from '@/lib/leitura/marcos';
+import { acertarConclusao } from '@/lib/leitura/extras';
 import { AREAS } from '@/constants';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { completionDay } from '@/lib/cycles/completion-day';
@@ -48,8 +49,8 @@ export const createReadingSlice = (set: StoreSet, get: StoreGet) => {
     const junto = { ...atual, ...entrada };
     // Corrigir o total para menos puxa as páginas junto.
     const paginas = junto.paginas ?? atual.paginas;
-    const livro = validarLivro({ ...junto, paginaInicial: Math.min(junto.paginaInicial, paginas), paginaAtual: Math.min(junto.paginaAtual, paginas) },
-      bookId, atual.criadoEm);
+    const livro = acertarConclusao(atual, validarLivro({ ...junto, paginaInicial: Math.min(junto.paginaInicial, paginas), paginaAtual: Math.min(junto.paginaAtual, paginas) },
+      bookId, atual.criadoEm), dailyDateKey(new Date()));
     if (livro.isbn && get().books.some(item => item.id !== bookId && item.isbn === livro.isbn)) throw new Error(REPETIDO);
     const eraDaVez = daVez()?.id === bookId;
     if (eraDaVez && livro.estado !== 'lendo') stopReading();
@@ -73,8 +74,8 @@ export const createReadingSlice = (set: StoreSet, get: StoreGet) => {
       books: state.books.map(livro => {
         if (!tocados.has(livro.id)) return livro;
         const paginaAtual = Math.min(livro.paginas, paginaDasSessoes(agora, livro) ?? livro.paginaInicial);
-        return acertarMarcos(paginaAtual === livro.paginaAtual ? livro : { ...livro, paginaAtual },
-          { data: new Date().toISOString(), dia: dailyDateKey(date) }, elementoDa, { areaId: AREA_LEITURA, subareaId: SUBAREA_LIVROS });
+        const movido = paginaAtual === livro.paginaAtual ? livro : acertarConclusao(livro, { ...livro, paginaAtual }, dailyDateKey(date));
+        return acertarMarcos(movido, { data: new Date().toISOString(), dia: dailyDateKey(date) }, elementoDa, { areaId: AREA_LEITURA, subareaId: SUBAREA_LIVROS });
       }),
     }));
   };

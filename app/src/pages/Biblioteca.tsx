@@ -1,7 +1,12 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useRef, useState, useContext, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, BookOpen, PencilLine, Plus, Search, Trash2, ScanBarcode } from 'lucide-react';
+import { ArrowLeft, BookOpen, PencilLine, Plus, Search, Trash2, ScanBarcode, Camera } from 'lucide-react';
 import { Capa } from '@/components/leitura/Capa';
+import { CitacoesEEmprestimo } from '@/components/leitura/CitacoesEEmprestimo';
+import { MetaDoAno } from '@/components/leitura/MetaDoAno';
+import { tempoDeAudio } from '@/lib/leitura/extras';
+import { AccountConnectionContext } from '@/lib/backup/account-connection-context';
+import { apagarCapa, enviarCapa, reduzirFoto, type ClienteDeArquivos } from '@/lib/leitura/capa-foto';
 import { LeitorDeCodigo } from '@/components/leitura/LeitorDeCodigo';
 import { LivroDaVez } from '@/components/leitura/LivroDaVez';
 import { PlanoDoLivro } from '@/components/leitura/PlanoDoLivro';
@@ -13,7 +18,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { AREAS } from '@/constants';
 import { AREA_PERCENTS } from '@/lib/cycles/area-split';
 import { buscarPorIsbn } from '@/lib/leitura/isbn';
-import { AREA_LEITURA, GENEROS, areaDoGenero, type EntradaLivro, type EstadoDoLivro, type FormatoDoLivro, type Livro, emPercentual, paginaDoPercentual, percentualDaPagina } from '@/lib/leitura/livros';
+import { AREA_LEITURA, GENEROS, areaDoGenero, type EntradaLivro, type EstadoDoLivro, type FormatoDoLivro, type Livro, emPercentual, paginaDoPercentual, percentualDaPagina, ehFoto } from '@/lib/leitura/livros';
 import { useAppStore } from '@/stores/appStore';
 import './biblioteca.css';
 
@@ -28,16 +33,16 @@ const erroDe = (error: unknown) => error instanceof Error ? error.message : 'Nã
 /** O formulário guarda texto; a conferência é de `validarLivro`, na loja. */
 interface Rascunho {
   isbn: string; titulo: string; autores: string; paginas: string; paginaAtual: string; genero: string;
-  areaSecundariaId: string; subareaSecundariaId: string; formato: FormatoDoLivro; estado: EstadoDoLivro; editora: string; ano: string; capa: string;
+  areaSecundariaId: string; subareaSecundariaId: string; formato: FormatoDoLivro; estado: EstadoDoLivro; editora: string; ano: string; capa: string; horas: string;
 }
 const NOVO: Rascunho = {
   isbn: '', titulo: '', autores: '', paginas: '', paginaAtual: '', genero: '',
-  areaSecundariaId: '', subareaSecundariaId: '', formato: 'fisico', estado: 'quero-ler', editora: '', ano: '', capa: '',
+  areaSecundariaId: '', subareaSecundariaId: '', formato: 'fisico', estado: 'quero-ler', editora: '', ano: '', capa: '', horas: '',
 };
 const rascunhoDe = (livro: Livro): Rascunho => ({
   isbn: livro.isbn ?? '', titulo: livro.titulo, autores: livro.autores.join(', '), paginas: String(livro.paginas), paginaAtual: '', genero: livro.genero,
   areaSecundariaId: livro.areaSecundariaId ?? '', subareaSecundariaId: livro.subareaSecundariaId ?? '', formato: livro.formato, estado: livro.estado,
-  editora: livro.editora ?? '', ano: livro.ano ? String(livro.ano) : '', capa: livro.capa ?? '',
+  editora: livro.editora ?? '', ano: livro.ano ? String(livro.ano) : '', capa: livro.capa ?? '', horas: livro.duracaoMin ? String(Math.round(livro.duracaoMin / 6) / 10) : '',
 });
 const numero = (texto: string) => texto.trim() ? Number(texto) : undefined;
 /** A página onde se está no cadastro: e-book e audiolivro informam em %. */
@@ -49,6 +54,7 @@ const entradaDe = (r: Rascunho, novo: boolean): EntradaLivro => ({
   isbn: r.isbn, titulo: r.titulo, autores: r.autores.split(/[,;]/), paginas: numero(r.paginas), genero: r.genero as EntradaLivro['genero'],
   areaSecundariaId: r.areaSecundariaId || null, subareaSecundariaId: r.subareaSecundariaId || null, formato: r.formato, estado: r.estado,
   editora: r.editora, ano: numero(r.ano) ?? null, capa: r.capa,
+  duracaoMin: r.formato === 'audiolivro' && r.horas.trim() ? Math.round(Number(r.horas.replace(',', '.')) * 60) : undefined,
   // A página só entra no cadastro: depois ela avança com a leitura.
   ...(novo ? { paginaInicial: paginaInformada(r), paginaAtual: paginaInformada(r) } : {}),
 });
@@ -68,6 +74,13 @@ export function Biblioteca() {
   const [planoDe, setPlanoDe] = useState<Livro | null>(null);
   const [mensagem, setMensagem] = useState('');
   const [camera, setCamera] = useState(false);
+  const conta = useContext(AccountConnectionContext);
+  // A foto escolhida só sobe ao salvar o livro; até lá é uma prévia deste aparelho.
+  const [foto, setFoto] = useState<Blob | null>(null);
+  const [salvando, setSalvando] = useState(false);
+  const arquivo = useRef<HTMLInputElement>(null);
+  const previa = useMemo(() => foto ? URL.createObjectURL(foto) : null, [foto]);
+  useEffect(() => () => { if (previa) URL.revokeObjectURL(previa); }, [previa]);
   // A resposta de uma busca antiga não escreve num formulário que já fechou.
   const pedido = useRef(0);
 
@@ -77,8 +90,8 @@ export function Biblioteca() {
   ).values()];
   const nomeDaArea = (areaId: string) => areas.find(area => area.id === areaId)?.name;
 
-  const abrir = (livro?: Livro) => { pedido.current++; setCamera(false); setErro(''); setBusca({ ocupada: false, texto: '' }); setEdicao(livro ? { id: livro.id, rascunho: rascunhoDe(livro) } : { rascunho: NOVO }); };
-  const fechar = () => { pedido.current++; setCamera(false); setEdicao(null); };
+  const abrir = (livro?: Livro) => { pedido.current++; setCamera(false); setFoto(null); setErro(''); setBusca({ ocupada: false, texto: '' }); setEdicao(livro ? { id: livro.id, rascunho: rascunhoDe(livro) } : { rascunho: NOVO }); };
+  const fechar = () => { pedido.current++; setCamera(false); setFoto(null); setEdicao(null); };
   const mudar = (parte: Partial<Rascunho>) => setEdicao(atual => atual && { ...atual, rascunho: { ...atual.rascunho, ...parte } });
 
   const buscar = async (isbn = edicao?.rascunho.isbn) => {
@@ -99,13 +112,38 @@ export function Biblioteca() {
     }
   };
 
-  const salvar = () => {
-    if (!edicao) return;
+  /** Apaga do servidor uma foto que o livro deixou de usar. Sem internet, o arquivo só sobra. */
+  const descartar = (capa: string | null | undefined) => {
+    if (!conta || !ehFoto(capa)) return;
+    conta.account().then(({ client }) => apagarCapa(client as unknown as ClienteDeArquivos, capa)).catch(() => {});
+  };
+
+  const escolherFoto = async (escolhida: File | undefined) => {
+    if (!escolhida) return;
+    try { setFoto(await reduzirFoto(escolhida)); setErro(''); }
+    catch (error) { setErro(erroDe(error)); }
+  };
+
+  const salvar = async () => {
+    if (!edicao || salvando) return;
+    const antes = books.find(livro => livro.id === edicao.id)?.capa;
+    let enviada: string | null = null;
+    setSalvando(true);
     try {
-      const livro = edicao.id ? updateBook(edicao.id, entradaDe(edicao.rascunho, false)) : addBook(entradaDe(edicao.rascunho, true));
+      if (foto && conta) {
+        const { client, userId } = await conta.account();
+        enviada = await enviarCapa(client as unknown as ClienteDeArquivos, userId, foto);
+      }
+      const entrada = entradaDe(edicao.rascunho, !edicao.id);
+      if (enviada) entrada.capa = enviada;
+      const livro = edicao.id ? updateBook(edicao.id, entrada) : addBook(entrada);
+      if (antes !== livro.capa) descartar(antes);
       setMensagem(edicao.id ? `${livro.titulo} atualizado.` : `${livro.titulo} entrou na estante.`);
       fechar();
-    } catch (error) { setErro(erroDe(error)); }
+    } catch (error) {
+      descartar(enviada);
+      setErro(erroDe(error));
+    } finally { setSalvando(false); }
   };
 
   const visiveis = books.filter(livro => filtro === 'todos' || livro.estado === filtro);
@@ -130,6 +168,7 @@ export function Biblioteca() {
       <section aria-labelledby={`${id}-estante`}>
         <div className="ds-secao"><h2 id={`${id}-estante`}>Estante</h2>
           <button type="button" className="ds-elo" onClick={() => abrir()}><Plus size={16} aria-hidden="true" />Adicionar livro</button></div>
+        {books.length > 0 && <MetaDoAno />}
         <p className="biblioteca-mensagem" role="status">{mensagem}</p>
         {books.length > 0 && <div className="biblioteca-filtros" role="group" aria-label="Mostrar">
           {[{ id: 'todos' as const, nome: 'Todos' }, ...ESTADOS].map(estado => <button key={estado.id} type="button" className="ds-elo" aria-pressed={filtro === estado.id} onClick={() => setFiltro(estado.id)}>
@@ -143,6 +182,8 @@ export function Biblioteca() {
               <strong>{livro.titulo}</strong>
               {livro.autores.length > 0 && <small>{livro.autores.join(', ')}</small>}
               <small>{livro.paginaAtual > 0 && livro.paginaAtual < livro.paginas ? (emPercentual(livro) ? `${percentualDaPagina(livro.paginaAtual, livro.paginas)}% de ${livro.paginas} páginas` : `Página ${livro.paginaAtual} de ${livro.paginas}`) : `${livro.paginas} páginas`} · {GENEROS.find(genero => genero.id === livro.genero)?.nome}</small>
+              {tempoDeAudio(livro) && <small>{tempoDeAudio(livro)}</small>}
+              {livro.emprestimo && <small>Emprestado para {livro.emprestimo.quem}</small>}
               {livro.areaSecundariaId && <small>Também em {nomeDaArea(livro.areaSecundariaId) ?? 'área removida'}</small>}
               <div className="biblioteca-acoes">
                 <select aria-label={`Estado de ${livro.titulo}`} value={livro.estado} onChange={event => { updateBook(livro.id, { estado: event.target.value as EstadoDoLivro }); setMensagem(''); }}>
@@ -153,6 +194,7 @@ export function Biblioteca() {
                 <button type="button" className="ds-elo" aria-label={`Editar ${livro.titulo}`} onClick={() => abrir(livro)}><PencilLine size={16} aria-hidden="true" />Editar</button>
                 <button type="button" className="ds-elo" aria-label={`Remover ${livro.titulo}`} onClick={() => setRemocao(livro)}><Trash2 size={16} aria-hidden="true" />Remover</button>
               </div>
+              <CitacoesEEmprestimo livro={livro} />
             </div>
           </li>)}</ul>}
       </section>
@@ -164,7 +206,7 @@ export function Biblioteca() {
           <DialogTitle>{edicao?.id ? 'Editar livro' : 'Novo livro'}</DialogTitle>
           <DialogDescription>Busque pelo ISBN ou preencha à mão.</DialogDescription>
         </DialogHeader>
-        {r && <form className="biblioteca-form" onSubmit={event => { event.preventDefault(); salvar(); }}>
+        {r && <form className="biblioteca-form" onSubmit={event => { event.preventDefault(); void salvar(); }}>
           <div className="biblioteca-isbn">
             <label>ISBN<input inputMode="numeric" autoComplete="off" value={r.isbn} onChange={event => mudar({ isbn: event.target.value })}
               onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); void buscar(); } }} /></label>
@@ -174,7 +216,12 @@ export function Biblioteca() {
             ? <LeitorDeCodigo aoFechar={() => setCamera(false)} aoLer={isbn => { setCamera(false); mudar({ isbn }); void buscar(isbn); }} />
             : <button type="button" className="ds-elo biblioteca-camera" onClick={() => setCamera(true)}><ScanBarcode size={16} aria-hidden="true" />Ler pela câmera</button>}
           <p className="biblioteca-mensagem" role="status">{busca.texto}</p>
-          {r.capa && <Capa capa={r.capa} />}
+          {(previa || r.capa) && <Capa capa={previa ?? r.capa} />}
+          {conta && <div className="biblioteca-acoes">
+            <button type="button" className="ds-elo" onClick={() => arquivo.current?.click()}><Camera size={16} aria-hidden="true" />{foto || ehFoto(r.capa) ? 'Trocar a foto' : 'Foto da capa'}</button>
+            {(foto || ehFoto(r.capa)) && <button type="button" className="ds-elo" onClick={() => { setFoto(null); if (ehFoto(r.capa)) mudar({ capa: '' }); }}>Tirar a foto</button>}
+            <input ref={arquivo} type="file" accept="image/*" hidden onChange={event => { void escolherFoto(event.target.files?.[0]); event.target.value = ''; }} />
+          </div>}
           <label>Título<input required value={r.titulo} onChange={event => mudar({ titulo: event.target.value })} /></label>
           <label>Autores (separados por vírgula)<input value={r.autores} onChange={event => mudar({ autores: event.target.value })} /></label>
           <div className="biblioteca-duas">
@@ -187,6 +234,7 @@ export function Biblioteca() {
               {FORMATOS.map(formato => <option key={formato.id} value={formato.id}>{formato.nome}</option>)}
             </select></label>
           </div>
+          {r.formato === 'audiolivro' && <label>Duração do áudio, em horas (opcional)<input type="number" inputMode="decimal" min={0.1} max={1000} step={0.1} value={r.horas} onChange={event => mudar({ horas: event.target.value })} /></label>}
           <label>Gênero<select required value={r.genero} onChange={event => mudar({ genero: event.target.value, areaSecundariaId: areaDoGenero(event.target.value) ?? '', subareaSecundariaId: '' })}>
             <option value="" disabled>Escolha</option>
             {GENEROS.map(genero => <option key={genero.id} value={genero.id}>{genero.nome}</option>)}
@@ -206,10 +254,10 @@ export function Biblioteca() {
             <label>Editora<input value={r.editora} onChange={event => mudar({ editora: event.target.value })} /></label>
             <label>Ano<input type="number" inputMode="numeric" min={1} max={3000} value={r.ano} onChange={event => mudar({ ano: event.target.value })} /></label>
           </div>
-          <label>Link da capa (https)<input type="url" value={r.capa} onChange={event => mudar({ capa: event.target.value })} /></label>
+          {!foto && !ehFoto(r.capa) && <label>Link da capa (https)<input type="url" value={r.capa} onChange={event => mudar({ capa: event.target.value })} /></label>}
           {erro && <p className="biblioteca-erro" role="alert">{erro}</p>}
           <div className="biblioteca-acoes">
-            <button type="submit" className="ds-botao">{edicao?.id ? 'Salvar' : 'Colocar na estante'}</button>
+            <button type="submit" className="ds-botao" disabled={salvando}>{salvando ? 'Salvando…' : edicao?.id ? 'Salvar' : 'Colocar na estante'}</button>
             <button type="button" className="ds-elo" onClick={fechar}>Cancelar</button>
           </div>
         </form>}
@@ -234,7 +282,7 @@ export function Biblioteca() {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Manter</AlertDialogCancel>
-          <AlertDialogAction className="bg-red-600 text-white hover:bg-red-700" onClick={() => { if (remocao) { removeBook(remocao.id); setMensagem(`${remocao.titulo} saiu da estante.`); } }}>Remover</AlertDialogAction>
+          <AlertDialogAction className="bg-red-600 text-white hover:bg-red-700" onClick={() => { if (remocao) { removeBook(remocao.id); descartar(remocao.capa); setMensagem(`${remocao.titulo} saiu da estante.`); } }}>Remover</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

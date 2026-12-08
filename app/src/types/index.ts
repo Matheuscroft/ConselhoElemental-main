@@ -451,6 +451,8 @@ export interface User {
   botica?: import('@/lib/botica/itens').BoticaSettings;
   /** Painel do Santuário: quais cartões aparecem, em que ordem e de que tamanho. */
   painelSantuario?: import('@/lib/santuario/painel').PainelSantuario;
+  /** Quantos livros a pessoa quer terminar por ano (módulo de Leitura). */
+  metaDeLivros?: number;
   id: string;
   name: string;
   avatar: string;
