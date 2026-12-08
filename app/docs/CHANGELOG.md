@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 08/12/2026 · `84ed014` · Leitura: o cartão do ciclo deixa escolher o livro do dia (o escolhido segue até trocar) e, concluído, registrar "parei na página" e o foco (Disperso, Ok, Imerso), que não mudam os pontos.
 - 08/12/2026 · `d42ce5b` · Leitura: livro da vez na Biblioteca, com meta (páginas por dia ou data de término), dias e minutos; vira um ciclo de leitura em Ciclos, de base 5 (aprovada por Matheus, ADR-006), com a divisão 70/30 pelo gênero. Sem mudança nas regras de XP.
 - 08/12/2026 · `17197af` · Leitura: nova Biblioteca (no menu e em Pilares › Ar › Leitura › Livros), com estante por estado, capa, cadastro à mão ou pelo ISBN e área secundária sugerida pelo gênero; os livros sincronizam entre aparelhos (tabela `books`, aplicada no servidor com o ok de Matheus). Ainda sem ciclo nem pontos de leitura. Um aparelho na versão anterior para de sincronizar ao receber um livro, até atualizar. Sai a conversão antiga do estado das rotações. Sem mudança de XP nem de Prana.
 - 08/12/2026 · `fbaecbf` · Ciclos: áreas secundária e terciária, cada uma com subárea; os pontos do ciclo se dividem em 70/30 ou 60/25/15 do mesmo total, o cartão mostra a divisão e o aviso de conclusão mostra cada parcela. Divisão aprovada por Matheus (ADR-006). Conclusões antigas não mudam.
