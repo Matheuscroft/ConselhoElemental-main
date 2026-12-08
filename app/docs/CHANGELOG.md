@@ -2,6 +2,8 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 08/12/2026 · `091e508` · Botica: os avisos com o app fechado passam a usar a conta (continuam desligados até a chave ser configurada)
+- 08/12/2026 · `6adbd7d` · Leitura: foto da capa pelo celular, citações, meta de livros no ano, empréstimo e duração do audiolivro
 - 08/12/2026 · `5705360` · Leitura: "Ler pela câmera" cadastra pelo código de barras; ritmo por sessão com o foco e previsão de término no livro da vez
 - 08/12/2026 · `24d8852` · Manutenção: dependências atualizadas sem troca de versão maior; o `npm audit` foi de 26 falhas para 0
 - 08/12/2026 · `2a729a9` · Leitura: tempo sugerido pelo seu ritmo, e-book e audiolivro informados em %, cartão "Leitura" no Santuário; audiolivro passa a pagar o bônus dos marcos (aprovado por Matheus)
