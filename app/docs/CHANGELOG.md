@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 09/12/2026 · `aa4f98a` · Santuário: conserta o painel que ficava estreito e centralizado no celular (vinha de um recurso de CSS que deixava o tamanho do cartão depender do conteúdo). Agora o painel mede o que cabe em cada cartão de uma coluna e só diminui o título e o selo quando falta espaço; o ícone fica. Só aparência.
 - 09/12/2026 · `379dbe4` · Santuário: nos cartões de uma coluna o ícone do título volta a aparecer (a versão anterior o escondia); quando falta espaço em celular estreito ou com fonte maior, é o título que fica menor. Só aparência.
 - 09/12/2026 · `afa195c` · Santuário: os cartões de uma coluna (como o da Hidratação) não cortam mais o título nem o texto de baixo em celular estreito ou com fonte do sistema maior: o ícone some quando falta espaço, o título desce um degrau e a quantidade de água quebra em duas linhas. Só aparência.
 - 08/12/2026 · `0f4cbd0` · Leitura: a capa também é procurada no Google Books (chave `VITE_GOOGLE_BOOKS_KEY` na Vercel), antes da Open Library
