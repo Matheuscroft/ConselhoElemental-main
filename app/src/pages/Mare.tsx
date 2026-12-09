@@ -8,7 +8,7 @@ import { RegistroDeMare } from '@/components/mare/RegistroDeMare';
 import { Semana } from '@/components/mare/Semana';
 import { MesDaMare, PadroesDaMare } from '@/components/mare/PadroesDaMare';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { AREA_EMOCOES, EMOCOES, MOTIVOS, chaveDoDia, dataDaChave, degrauDe, registrosDoDia, valorDoDia, type RegistroMare } from '@/lib/mare/registros';
+import { AREA_EMOCOES, EMOCOES, MOTIVOS, chaveDoDia, dataDaChave, degrauDe, nomeDaEnergia, registrosDoDia, valorDoDia, type RegistroMare } from '@/lib/mare/registros';
 import { mareNosCiclos } from '@/stores/app/mare';
 import { isHabitCompletedOnDate } from '@/stores/app/helpers';
 import { useAppStore } from '@/stores/appStore';
@@ -80,6 +80,7 @@ export function Mare() {
             <span className="mare-bolinha" style={{ background: corDaAgua(registro.valor) }} aria-hidden="true" />
             <div><strong>{degrauDe(registro.valor).nome}</strong>
               <small>{registro.tipo === 'dia' && registro.dia !== hoje ? 'Registrado neste dia' : hora(registro.registradoEm)}</small>
+              {registro.energia !== null && registro.energia !== undefined && <small>Energia: {nomeDaEnergia(registro.energia).toLowerCase()}</small>}
               {registro.emocoes.length > 0 && <p>{registro.emocoes.map(nomeDaEmocao).join(', ')}</p>}
               {registro.motivos.length > 0 && <p className="mare-motivos">Por causa de: {registro.motivos.map(nomeDoMotivo).join(', ')}</p>}
               {registro.nota && <p className="mare-nota-lida">{registro.nota}</p>}</div>

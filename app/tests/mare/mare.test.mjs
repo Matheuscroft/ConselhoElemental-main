@@ -208,3 +208,20 @@ test('dois aparelhos: o registro vai, a edição chega, apagar tudo chega; a tab
   const aberta = await db.query(`select has_table_privilege('authenticated', 'progress_sync.mood_entries', 'select') as ler, relrowsecurity as rls from pg_class where oid = 'progress_sync.mood_entries'::regclass`);
   assert.deepEqual([aberta.rows[0].ler, aberta.rows[0].rls], [false, true]);
 });
+
+test('a energia é opcional, de −3 a +3, nunca muda pontos e a correção pode tirá-la', () => {
+  const { core } = fixture();
+  const s = () => core.getState();
+  assert.throws(() => s().addMare({ tipo: 'dia', valor: 0, energia: 4 }), /energia/);
+  assert.throws(() => s().addMare({ tipo: 'dia', valor: 0, energia: 0.5 }), /energia/);
+  const sem = s().addMare({ tipo: 'dia', valor: -2 });
+  assert.equal(sem.energia, null);
+  const com = s().addMare({ tipo: 'dia', valor: -2, energia: 3 });
+  assert.equal(com.energia, 3, 'ansioso e desanimado agora se distinguem: mesmo agrado, energias diferentes');
+  assert.equal(s().updateMare(com.id, { tipo: 'dia', valor: -2, energia: -3 }).energia, -3);
+  assert.equal(s().updateMare(com.id, { tipo: 'dia', valor: -2 }).energia, null);
+  assert.equal(mare.nomeDaEnergia(-3), 'Sem energia');
+  assert.equal(mare.nomeDaEnergia(3), 'Muita energia');
+  assert.deepEqual([s().user.xp_water, s().user.xp_fire], [0, 0]);
+  assert.equal(mare.valorDoDia(s().mares, mare.chaveDoDia(new Date())), -2, 'o humor do dia vem só do agrado');
+});

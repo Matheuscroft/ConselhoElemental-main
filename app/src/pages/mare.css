@@ -94,3 +94,6 @@
 .mare-ranking { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .mare-ranking li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--mare) 22%, transparent); border-radius: 10px; font-size: var(--ds-text-small); }
 .mare-ranking small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
+
+/* A régua opcional da energia. */
+.mare-energia { display: grid; justify-items: center; gap: 8px; inline-size: 100%; }

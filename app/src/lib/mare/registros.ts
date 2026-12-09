@@ -31,6 +31,9 @@ export const DEGRAUS: ReadonlyArray<DegrauDaRegua> = [
   { valor: 3, nome: 'Muito agradável', cor: '#d9b44a', brilho: '#7ef0dc' },
 ];
 export const degrauDe = (valor: number): DegrauDaRegua => DEGRAUS.find(item => item.valor === valor) ?? DEGRAUS[3];
+/** Os sete degraus da energia, de −3 a +3. */
+export const NOMES_DA_ENERGIA: ReadonlyArray<string> = ['Sem energia', 'Pouca energia', 'Um pouco baixa', 'Média', 'Um pouco alta', 'Energia alta', 'Muita energia'];
+export const nomeDaEnergia = (valor: number): string => NOMES_DA_ENERGIA[valor + 3] ?? 'Média';
 export const valorValido = (valor: unknown): valor is number => Number.isInteger(valor) && (valor as number) >= -3 && (valor as number) <= 3;
 
 export type Regiao = 'desagradavel' | 'neutra' | 'agradavel';
@@ -85,12 +88,13 @@ export interface RegistroMare {
   dia: string;
   tipo: TipoDeRegistro;
   valor: number;
-  energia: null;
+  /** O segundo eixo, opcional: de −3 (sem energia) a +3 (muita energia). Nulo quando a pessoa não informou. */
+  energia: number | null;
   emocoes: string[];
   motivos: string[];
   nota?: string;
 }
-export interface EntradaMare { tipo: TipoDeRegistro; valor: number; emocoes?: readonly string[]; motivos?: readonly string[]; nota?: string }
+export interface EntradaMare { tipo: TipoDeRegistro; valor: number; energia?: number | null; emocoes?: readonly string[]; motivos?: readonly string[]; nota?: string }
 
 const unicos = (lista: readonly string[] | undefined, conhecidos: ReadonlySet<string>, limite: number, rotulo: string): string[] => {
   const vistos = [...new Set(lista ?? [])];
@@ -106,10 +110,11 @@ export function validarRegistro(entrada: EntradaMare, id: string, dia: string, r
   if (!DIA.test(dia)) throw new Error('Dia inválido.');
   if (entrada.tipo !== 'agora' && entrada.tipo !== 'dia') throw new Error('Escolha "agora" ou "dia todo".');
   if (!valorValido(entrada.valor)) throw new Error('Escolha um ponto da régua.');
+  if (entrada.energia !== undefined && entrada.energia !== null && !valorValido(entrada.energia)) throw new Error('Escolha um ponto da régua de energia.');
   const nota = (entrada.nota ?? '').trim();
   if (nota.length > LIMITES.nota) throw new Error(`A nota vai até ${LIMITES.nota} caracteres.`);
   return {
-    id, registradoEm, dia, tipo: entrada.tipo, valor: entrada.valor, energia: null,
+    id, registradoEm, dia, tipo: entrada.tipo, valor: entrada.valor, energia: entrada.energia ?? null,
     emocoes: unicos(entrada.emocoes, IDS_EMOCOES, LIMITES.emocoes, 'Emoção'),
     motivos: unicos(entrada.motivos, IDS_MOTIVOS, LIMITES.motivos, 'Motivo'),
     ...(nota ? { nota } : {}),

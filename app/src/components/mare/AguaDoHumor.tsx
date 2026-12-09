@@ -62,13 +62,16 @@ function useValorSuave(alvo: number): number {
  * (azul-acinzentado, liso) e à flor d'água (dourado-turquesa, pétalas, brilho). Sem vermelho. Com movimento reduzido só a cor muda.
  * `valor` nulo é a água em repouso, sem registro.
  */
-export function AguaDoHumor({ valor, tamanho = 180, titulo }: { valor: number | null; tamanho?: number; titulo?: string }) {
+export function AguaDoHumor({ valor, tamanho = 180, titulo, energia = null }: { valor: number | null; tamanho?: number; titulo?: string; energia?: number | null }) {
   const id = useId().replace(/:/g, '');
-  const alvo = valor ?? 0, suave = useValorSuave(alvo);
+  const alvo = valor ?? 0, suave = useValorSuave(alvo), energiaSuave = useValorSuave(energia ?? 0);
   const reduzido = usaMovimentoReduzido();
   const forma = reduzido ? 0 : suave;
   const cor = valor === null ? 'rgb(93 131 153)' : corDaAgua(suave), brilho = corDaAgua(suave, 'brilho');
   const tempestade = reduzido ? 0 : Math.max(0, -suave - 1) / 2, flor = reduzido ? 0 : Math.max(0, suave - 1) / 2;
+  // A energia muda o tamanho e a luz da água (baixa: menor e mais apagada; alta: maior e com halo). Com movimento reduzido, nada disso.
+  const e = reduzido || energia === null ? 0 : energiaSuave;
+  const escala = 1 + e * .05, apagada = 1 + Math.min(0, e) * .1, halo = Math.max(0, e) / 3;
   const gotas = [[34, 52, 7], [168, 44, 5], [158, 150, 6], [44, 156, 4]] as const;
   return <svg className="mare-agua" viewBox="0 0 200 200" width={tamanho} height={tamanho} role="img" aria-label={titulo ?? (valor === null ? 'Água em repouso, sem registro' : `Água: ${degrauDe(valor).nome}`)}>
     <defs>
@@ -76,7 +79,10 @@ export function AguaDoHumor({ valor, tamanho = 180, titulo }: { valor: number | 
       <radialGradient id={`${id}-b`}><stop offset="0" stopColor={brilho} stopOpacity=".55" /><stop offset="1" stopColor={brilho} stopOpacity="0" /></radialGradient>
     </defs>
     {flor > 0 && <circle cx={centro} cy={centro} r={92} fill={`url(#${id}-b)`} opacity={flor} />}
-    <path d={contornoDaAgua(forma)} fill={`url(#${id}-g)`} stroke={brilho} strokeOpacity=".5" strokeWidth="1.5" />
+    {halo > 0 && <circle cx={centro} cy={centro} r={raio * 1.5} fill={`url(#${id}-b)`} opacity={halo * .8} />}
+    <g transform={`translate(${centro} ${centro}) scale(${escala}) translate(${-centro} ${-centro})`} opacity={apagada}>
+      <path d={contornoDaAgua(forma)} fill={`url(#${id}-g)`} stroke={brilho} strokeOpacity=".5" strokeWidth="1.5" />
+    </g>
     {flor > 0 && <circle cx={centro} cy={centro} r={raio * .34} fill={brilho} opacity={flor * .55} />}
     {gotas.map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill={brilho} opacity={tempestade * .75} />)}
   </svg>;
@@ -86,7 +92,9 @@ export function AguaDoHumor({ valor, tamanho = 180, titulo }: { valor: number | 
  * A régua de sete degraus (−3 a +3): arrasta-se para o lado, o celular vibra a cada degrau e o teclado funciona
  * (setas, Home, End). `aria-valuetext` diz o nome do degrau.
  */
-export function ReguaDoHumor({ valor, aoMudar, rotulo = 'Humor' }: { valor: number; aoMudar: (valor: number) => void; rotulo?: string }) {
+export function ReguaDoHumor({ valor, aoMudar, rotulo = 'Humor', nomeDe = (v: number) => degrauDe(v).nome, cores = DEGRAUS.map(item => item.cor), pontas = ['Muito desagradável', 'Muito agradável'] }: {
+  valor: number; aoMudar: (valor: number) => void; rotulo?: string; nomeDe?: (valor: number) => string; cores?: readonly string[]; pontas?: readonly [string, string];
+}) {
   const trilho = useRef<HTMLDivElement>(null), arrastando = useRef(false);
   const mudar = (novo: number) => {
     const limitado = Math.max(-3, Math.min(3, novo));
@@ -108,14 +116,14 @@ export function ReguaDoHumor({ valor, aoMudar, rotulo = 'Humor' }: { valor: numb
   const posicao = ((valor + 3) / 6) * 100;
   return <div className="mare-regua">
     <div ref={trilho} className="mare-regua-trilho" role="slider" tabIndex={0} aria-label={rotulo} aria-orientation="horizontal"
-      aria-valuemin={-3} aria-valuemax={3} aria-valuenow={valor} aria-valuetext={degrauDe(valor).nome} onKeyDown={teclas}
+      aria-valuemin={-3} aria-valuemax={3} aria-valuenow={valor} aria-valuetext={nomeDe(valor)} onKeyDown={teclas}
       onPointerDown={evento => { arrastando.current = true; evento.currentTarget.setPointerCapture(evento.pointerId); doPonteiro(evento); }}
       onPointerMove={evento => { if (arrastando.current) doPonteiro(evento); }}
       onPointerUp={() => { arrastando.current = false; }} onPointerCancel={() => { arrastando.current = false; }}>
-      <span className="mare-regua-linha" style={{ background: `linear-gradient(90deg, ${DEGRAUS.map(item => item.cor).join(', ')})` }} />
+      <span className="mare-regua-linha" style={{ background: `linear-gradient(90deg, ${cores.join(', ')})` }} />
       {DEGRAUS.map(item => <span key={item.valor} className="mare-regua-marca" data-ativa={item.valor === valor ? '' : undefined} style={{ left: `${((item.valor + 3) / 6) * 100}%` }} />)}
-      <span className="mare-regua-pino" style={{ left: `${posicao}%`, background: degrauDe(valor).cor }} />
+      <span className="mare-regua-pino" style={{ left: `${posicao}%`, background: cores[valor + 3] }} />
     </div>
-    <div className="mare-regua-pontas" aria-hidden="true"><span>Muito desagradável</span><span>Muito agradável</span></div>
+    <div className="mare-regua-pontas" aria-hidden="true"><span>{pontas[0]}</span><span>{pontas[1]}</span></div>
   </div>;
 }

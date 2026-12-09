@@ -2,11 +2,13 @@ import { useId, useState } from 'react';
 import { ArrowLeft, Info } from 'lucide-react';
 import { AguaDoHumor, ReguaDoHumor } from './AguaDoHumor';
 import { Semana } from './Semana';
-import { EMOCOES, MOTIVOS, degrauDe, emocoesDaRegua, type EntradaMare, type RegistroMare } from '@/lib/mare/registros';
+import { EMOCOES, MOTIVOS, degrauDe, nomeDaEnergia, emocoesDaRegua, type EntradaMare, type RegistroMare } from '@/lib/mare/registros';
 import { useAppStore } from '@/stores/appStore';
 
 type Passo = 'regua' | 'emocoes' | 'motivos' | 'nota' | 'resultado';
 const PASSOS: Passo[] = ['regua', 'emocoes', 'motivos', 'nota'];
+/** A régua da energia: do cinza-azulado apagado ao dourado aceso, sem vermelho. */
+const CORES_DA_ENERGIA = ['#46506a', '#56627f', '#68789a', '#7d93b3', '#8fb0b8', '#b5c27c', '#e0c25a'];
 const erroDe = (error: unknown) => error instanceof Error ? error.message : 'Não foi possível salvar.';
 const alternar = (lista: readonly string[], id: string) => lista.includes(id) ? lista.filter(item => item !== id) : [...lista, id];
 
@@ -21,13 +23,14 @@ export function RegistroDeMare({ dia, editando, aoFechar }: { dia: Date; editand
   // Uma só avaliação, que vale para o dia inteiro: os registros antigos de "agora" continuam como estão.
   const tipo: EntradaMare['tipo'] = editando?.tipo ?? 'dia';
   const [valor, setValor] = useState(editando?.valor ?? 0);
+  const [energia, setEnergia] = useState<number | null>(editando?.energia ?? null);
   const [emocoes, setEmocoes] = useState<string[]>(editando?.emocoes ?? []);
   const [motivos, setMotivos] = useState<string[]>(editando?.motivos ?? []);
   const [nota, setNota] = useState(editando?.nota ?? '');
   const [todas, setTodas] = useState(false), [explicar, setExplicar] = useState(false);
   const [erro, setErro] = useState(''), [salvo, setSalvo] = useState<RegistroMare | null>(null);
   const indice = PASSOS.indexOf(passo as typeof PASSOS[number]);
-  const entrada = (): EntradaMare => ({ tipo, valor, emocoes, motivos, nota });
+  const entrada = (): EntradaMare => ({ tipo, valor, energia, emocoes, motivos, nota });
 
   const salvar = () => {
     try {
@@ -54,8 +57,8 @@ export function RegistroDeMare({ dia, editando, aoFechar }: { dia: Date; editand
     const dados = degrauDe(salvo.valor);
     return <section className="mare-registro" aria-labelledby={`${id}-t`}>
       <h2 id={`${id}-t`} className="mare-titulo">{editando ? 'Registro atualizado' : 'Registrado'}</h2>
-      <AguaDoHumor valor={salvo.valor} tamanho={190} />
-      <p className="mare-degrau"><strong>{dados.nome}</strong></p>
+      <AguaDoHumor valor={salvo.valor} tamanho={190} energia={salvo.energia} />
+      <p className="mare-degrau"><strong>{dados.nome}</strong>{salvo.energia !== null && ` · ${nomeDaEnergia(salvo.energia).toLowerCase()}`}</p>
       {salvo.emocoes.length > 0 && <ul className="mare-chips" aria-label="Emoções do registro">{salvo.emocoes.map(item => <li key={item}>{EMOCOES.find(emocao => emocao.id === item)?.nome}</li>)}</ul>}
       <Semana registros={mares} fim={new Date()} />
       <div className="mare-acoes"><button type="button" className="ds-botao" onClick={aoFechar}>Concluir</button></div>
@@ -66,9 +69,18 @@ export function RegistroDeMare({ dia, editando, aoFechar }: { dia: Date; editand
     {cabeca}{explicacao}
     {passo === 'regua' && <>
       <h2 id={`${id}-t`} className="mare-titulo">Como você está se sentindo?</h2>
-      <AguaDoHumor valor={valor} tamanho={210} />
+      <AguaDoHumor valor={valor} tamanho={210} energia={energia} />
       <p className="mare-degrau" aria-live="polite"><strong>{degrauDe(valor).nome}</strong></p>
       <ReguaDoHumor valor={valor} aoMudar={novo => { setValor(novo); setEmocoes(atual => atual.filter(item => emocoesDaRegua(novo, true).some(emocao => emocao.id === item))); }} />
+      <div className="mare-energia">
+        {energia === null
+          ? <button type="button" className="ds-elo" onClick={() => setEnergia(0)}>Informar a energia</button>
+          : <>
+            <p className="mare-degrau" aria-live="polite">Energia: <strong>{nomeDaEnergia(energia)}</strong></p>
+            <ReguaDoHumor valor={energia} aoMudar={setEnergia} rotulo="Energia" nomeDe={nomeDaEnergia} cores={CORES_DA_ENERGIA} pontas={['Sem energia', 'Muita energia']} />
+            <button type="button" className="ds-elo" onClick={() => setEnergia(null)}>Não informar a energia</button>
+          </>}
+      </div>
       <div className="mare-acoes"><button type="button" className="ds-botao" onClick={seguir}>Continuar</button></div>
     </>}
     {passo === 'emocoes' && <>
