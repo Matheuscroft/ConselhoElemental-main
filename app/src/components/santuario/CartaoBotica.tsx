@@ -54,11 +54,26 @@ export function CartaoBotica({ tamanho }: { tamanho: TamanhoCartao }) {
     <p className="sp-numero"><strong>{doses.length ? `${tomadas}/${doses.length}` : '–'}</strong><small>doses hoje</small></p>
     <p className="sp-nota">{proxima ? <><time>{proxima.horario.hora}</time> {proxima.item.nome}</> : situacao}</p></div>;
 
-  if (tamanho === '2x1') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
-    <div className="sp-linha-larga"><Anel feitas={tomadas} total={doses.length} />
-      <div className="sp-proxima">{proxima
-        ? <><small>Próxima dose</small><ol className="sp-doses">{linha(proxima, true)}</ol></>
-        : <><small>Hoje</small><p className="sp-nota">{situacao}</p></>}</div></div>{aviso}</div>;
+  // O anel do dia fica no canto do título; a linha de baixo é toda do texto e do botão.
+  if (tamanho === '2x1') return <div className="sp-corpo" data-tamanho={tamanho}>
+    <header className="sp-cabeca"><SigiloBotica size={22} className="sp-sigilo" />
+      <h3><Link className="sp-esticado" to="/botica" aria-label={falado}>Botica</Link></h3><Anel feitas={tomadas} total={doses.length} /></header>
+    <div className="sp-linha-larga">
+      {/* O horário vai para o rótulo e o nome ganha até duas linhas; o botão fica à direita. */}
+      {proxima
+        ? <><div className="sp-proxima sp-proxima-dose"><small>Próxima dose · <time>{proxima.horario.hora}</time></small>
+          <strong>{proxima.item.nome}</strong><small>{rotulo(proxima)}</small></div>{botao(proxima)}</>
+        : <div className="sp-proxima"><small>Hoje</small><p className="sp-nota">{situacao}</p></div>}</div>{aviso}</div>;
+
+  // Alto (uma coluna): a próxima dose usa a largura toda, com o nome em até três linhas, e o botão fica no rodapé.
+  if (tamanho === '1x2') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
+    <div className="sp-resumo"><Anel feitas={tomadas} total={doses.length} /><p><strong>{situacao}</strong></p></div>
+    {proxima && <div className="sp-proxima sp-proxima-dose"><small>Próxima dose · <time>{proxima.horario.hora}</time></small>
+      <strong>{proxima.item.nome}</strong><small>{rotulo(proxima)}</small></div>}
+    {pendentes.length > 1 && <p className="sp-nota">+{pendentes.length - 1} mais hoje</p>}
+    {atencao.length > 0 && <ul className="sp-avisos" aria-label="Atenção">{atencao.slice(0, 1).map(a =>
+      <li key={`${a.itemId}:${a.texto}`}><TriangleAlert size={14} aria-hidden="true" /><span><strong>{a.nome}</strong> · {a.texto}</span></li>)}</ul>}
+    {proxima && <span className="sp-botao-rodape">{botao(proxima)}</span>}{aviso}</div>;
 
   const lista = pendentes.slice(0, 3), grande = tamanho === '2x2';
   return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
