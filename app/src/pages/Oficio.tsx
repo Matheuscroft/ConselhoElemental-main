@@ -5,6 +5,7 @@ import { AppLayout } from '@/components/layout';
 import { areaHref } from '@/components/elemental/navigation';
 import { CadastroDoOficio } from '@/components/oficio/CadastroDoOficio';
 import { PontoDoOficio } from '@/components/oficio/PontoDoOficio';
+import { BancoDeHorasDoOficio, JornadasDoOficio } from '@/components/oficio/BancoEJornadas';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { feriadosDoAno } from '@/lib/oficio/feriados';
 import {
@@ -112,7 +113,7 @@ function SemanaDoOficio({ oficio }: { oficio: Oficio }) {
     const feito = minutosDoDia(turnos, oficio.id, dia), prev = previstoDoDia(oficio, excecoes, dia);
     return <li key={dia}><small>{rotuloDoDia(dia)}</small><strong>{feito ? horasEm(feito) : '–'}</strong><small>{prev.minutos ? `de ${horasEm(prev.minutos)}` : prev.motivo === 'ferias' ? 'férias' : prev.motivo === 'afastamento' ? 'afastado' : prev.motivo === 'feriado' ? 'feriado' : prev.motivo === 'folga' ? 'folga' : ''}</small></li>;
   })}</ul>
-    <p className="oficio-dica">Na semana: {horasEm(total)} trabalhadas de {horasEm(previsto)} previstas.{total > previsto ? ` Horas extras: ${horasEm(total - previsto)}, que valem na mesma proporção.` : ''}</p></>;
+    <p className="oficio-dica">{previsto > 0 ? `Na semana: ${horasEm(total)} trabalhadas de ${horasEm(previsto)} previstas.` : `Na semana: ${horasEm(total)} trabalhadas.`}{previsto > 0 && total > previsto ? ` Horas extras: ${horasEm(total - previsto)}, que valem na mesma proporção.` : ''}</p></>;
 }
 
 /** O módulo Ofício (ADR-008): trabalho, jornada e turnos. A área é sempre Fogo › Profissão; os pontos vêm das horas trabalhadas. */
@@ -128,8 +129,8 @@ export function PaginaOficio() {
 
   if (cadastrando || (editando && escolhido)) return <AppLayout><div className="elemental-system oficio">
     <CadastroDoOficio editando={editando ? escolhido : undefined} aoCancelar={() => { setCadastrando(false); setEditando(false); }}
-      aoSalvar={entrada => {
-        if (editando && escolhido) { store().updateOficio(escolhido.id, entrada); setMensagem('Ofício atualizado. Mudanças de horário e esforço valem daqui para a frente.'); }
+      aoSalvar={(entrada, valeDesde) => {
+        if (editando && escolhido) { store().updateOficio(escolhido.id, entrada, valeDesde); setMensagem(valeDesde > chaveDoDia(new Date()) ? 'Ofício atualizado. A nova jornada vale a partir de ' + dataCurta(valeDesde) + '.' : 'Ofício atualizado. Mudanças de jornada e esforço valem daqui para a frente.'); }
         else { const criado = store().addOficio(entrada); setParams({ id: criado.id }, { replace: true }); setMensagem('Ofício cadastrado. Ele já está nos Ciclos.'); }
         setCadastrando(false); setEditando(false);
       }} />
@@ -169,6 +170,9 @@ export function PaginaOficio() {
           <div className="ds-secao"><h2 id={`${id}-semana`}>Semana</h2></div>
           <SemanaDoOficio oficio={escolhido} />
         </section>
+
+        <BancoDeHorasDoOficio oficio={escolhido} />
+        <JornadasDoOficio oficio={escolhido} />
 
         <section aria-labelledby={`${id}-excecoes`}>
           <div className="ds-secao"><h2 id={`${id}-excecoes`}>Exceções</h2>

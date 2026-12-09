@@ -28,14 +28,25 @@ export const naturezaDe = (id: string) => NATUREZAS.find(item => item.id === id)
 
 /** Hora do dia `HH:MM`. Fim igual ou antes do início atravessa a meia-noite (igual = 24 h). */
 export interface Turno { inicio: string; fim: string }
-export interface VersaoDaJornada {
+export const REGIMES = [
+  ['semanal', 'Semana fixa'], ['escala', 'Escala (12x36, 24x48…)'], ['revezamento', 'Revezamento de semanas'], ['flexivel', 'Flexível, com meta por semana'],
+] as const;
+export type Regime = typeof REGIMES[number][0];
+/**
+ * Como a jornada se descreve (ADR-008). Semana fixa: sete dias. Escala: uma sequência de dias que se repete a partir de `ancora`
+ * (cada posição tem 0..N turnos; folga é lista vazia). Revezamento: várias semanas-tipo que se alternam, a primeira começando na
+ * segunda-feira da `ancora`. Flexível: só a meta de minutos por semana; o trabalho vale pelo que for registrado.
+ */
+export type Jornada =
+  | { regime: 'semanal'; semana: Turno[][] }
+  | { regime: 'escala'; ancora: string; ciclo: Turno[][] }
+  | { regime: 'revezamento'; ancora: string; semanas: Turno[][][] }
+  | { regime: 'flexivel'; metaSemanalMinutos: number };
+export type VersaoDaJornada = Jornada & {
   /** `AAAA-MM-DD`: vale a partir deste dia; uma versão nova não reescreve o passado. */
   valeDesde: string;
-  regime: 'semanal';
-  /** Sete listas de turnos, de domingo (0) a sábado (6). */
-  semana: Turno[][];
   esforco: 1 | 2 | 3 | 4 | 5;
-}
+};
 export interface Oficio {
   id: string;
   vinculo: Vinculo;
@@ -58,7 +69,9 @@ export interface EntradaOficio {
   cargo?: string; empresa?: string; ramo?: string;
   modalidade: Modalidade; diasPresenciais: number[]; naturezas: Natureza[];
   entrada: string | null; encerramento: string | null;
-  semana: Turno[][]; esforco: number;
+  /** O regime; sem ele vale a semana fixa. Cada regime lê só os seus campos. */
+  regime?: Regime; semana: Turno[][]; ancora?: string; ciclo?: Turno[][]; semanas?: Turno[][][]; metaSemanalMinutos?: number;
+  esforco: number;
 }
 
 export const CATEGORIAS_DE_AFASTAMENTO = [
@@ -147,6 +160,42 @@ export function versaoEm(oficio: Pick<Oficio, 'versoes'>, dia: string): VersaoDa
   return validas.at(-1) ?? null;
 }
 
+export const somarDiasNaChave = (chave: string, dias: number) => { const [a, m, d] = chave.split('-').map(Number); return chaveDoDia(new Date(a, m - 1, d + dias, 12)); };
+/** Dias corridos de `de` até `ate` (negativo se for antes), sem depender de horário de verão. */
+export function diasEntre(de: string, ate: string): number {
+  const [a1, m1, d1] = de.split('-').map(Number), [a2, m2, d2] = ate.split('-').map(Number);
+  return Math.round((Date.UTC(a2, m2 - 1, d2) - Date.UTC(a1, m1 - 1, d1)) / 86400000);
+}
+const resto = (valor: number, base: number) => ((valor % base) + base) % base;
+export const segundaDe = (chave: string) => somarDiasNaChave(chave, -resto(dataDaChave(chave).getDay() + 6, 7));
+
+/** Os turnos que a jornada da versão manda para um dia, antes das exceções. */
+export function turnosDaVersao(versao: Jornada, dia: string): Turno[] {
+  if (versao.regime === 'semanal') return versao.semana[dataDaChave(dia).getDay()] ?? [];
+  if (versao.regime === 'escala') return versao.ciclo[resto(diasEntre(versao.ancora, dia), versao.ciclo.length)] ?? [];
+  if (versao.regime === 'revezamento') {
+    const semana = Math.floor(diasEntre(segundaDe(versao.ancora), dia) / 7);
+    return versao.semanas[resto(semana, versao.semanas.length)]?.[dataDaChave(dia).getDay()] ?? [];
+  }
+  return [];
+}
+
+/** A jornada sem a data e o esforço. */
+export const jornadaDaVersao = (versao: VersaoDaJornada): Jornada => {
+  const { valeDesde: _desde, esforco: _esforco, ...jornada } = versao; // eslint-disable-line @typescript-eslint/no-unused-vars
+  return jornada as Jornada;
+};
+
+/** O que o ciclo precisa saber da jornada: a janela do primeiro turno e o dia mais longo (para o valor previsto típico). */
+export function resumoDaJornada(jornada: Jornada): { dias: number[]; primeiro?: string; tipico: number } {
+  const porDia = jornada.regime === 'semanal' ? jornada.semana : jornada.regime === 'escala' ? jornada.ciclo : jornada.regime === 'revezamento' ? jornada.semanas.flat() : [];
+  const turnos = porDia.flat();
+  const dias = jornada.regime === 'semanal' ? jornada.semana.flatMap((lista, dia) => lista.length ? [dia] : []) : [0, 1, 2, 3, 4, 5, 6];
+  const tipico = jornada.regime === 'flexivel' ? Math.round(jornada.metaSemanalMinutos / 5) : Math.max(0, ...porDia.map(lista => Math.min(1440, minutosDosTurnos(lista))));
+  const primeiro = [...turnos].sort((a, b) => a.inicio < b.inicio ? -1 : 1)[0]?.inicio;
+  return { dias, ...(primeiro ? { primeiro } : {}), tipico };
+}
+
 /**
  * O que está previsto para um dia: a semana da versão vigente, depois as exceções.
  * Feriado nacional é folga, a menos que a pessoa confirme que trabalha. Férias e afastamento não aceitam turno.
@@ -161,7 +210,7 @@ export function previstoDoDia(oficio: Oficio, excecoes: readonly Excecao[], dia:
   const dasDatas = excecoes.filter(item => item.oficioId === oficio.id && item.de <= dia && dia <= item.ate);
   const dura = dasDatas.find(item => item.tipo === 'afastamento' || item.tipo === 'ferias');
   if (dura) return nada(dura.tipo === 'ferias' ? 'ferias' : 'afastamento', dura.categoria ? { categoria: dura.categoria } : {});
-  let turnos: Turno[] = versao.semana[dataDaChave(dia).getDay()] ?? [];
+  let turnos: Turno[] = turnosDaVersao(versao, dia);
   let motivo: PrevistoDoDia['motivo'] = null, feriado: string | undefined;
   const nacional = feriadoDoDia(dia);
   const feriados = dasDatas.filter(item => item.tipo === 'feriado');
@@ -210,6 +259,66 @@ export function validarSemana(semana: unknown): Turno[][] {
   return limpa.map(dia => [...dia].sort((a, b) => a.inicio < b.inicio ? -1 : 1));
 }
 
+/** Trava para uma sequência que se repete (escala ou semanas alternadas): a cauda do último dia não invade o primeiro do ciclo. */
+export function problemaNoCiclo(ciclo: readonly (readonly Turno[])[]): string | null {
+  if (ciclo.length < 1 || ciclo.length > 98) return 'A escala vai de 1 a 98 dias.';
+  for (const turnos of ciclo) { const problema = problemaNosTurnos(turnos); if (problema) return problema; }
+  for (let dia = 0; dia < ciclo.length; dia++) {
+    const cauda = Math.max(0, ...ciclo[dia].map(turno => minutosDaHora(turno.inicio) + minutosDoTurno(turno) - 1440));
+    const proximo = Math.min(1440, ...ciclo[(dia + 1) % ciclo.length].map(turno => minutosDaHora(turno.inicio)));
+    if (cauda > proximo) return 'Um turno que passa da meia-noite invade o primeiro turno do dia seguinte.';
+  }
+  return null;
+}
+const limparDia = (turnos: readonly Turno[]) => turnos.map(turno => ({ inicio: turno?.inicio, fim: turno?.fim })).sort((a, b) => a.inicio < b.inicio ? -1 : 1);
+
+/** A jornada que a entrada descreve, no regime escolhido. */
+export function validarJornada(entrada: Pick<EntradaOficio, 'regime' | 'semana' | 'ancora' | 'ciclo' | 'semanas' | 'metaSemanalMinutos'>): Jornada {
+  const regime = entrada.regime ?? 'semanal';
+  if (!REGIMES.some(item => item[0] === regime)) throw new Error('Escolha o regime da jornada.');
+  if (regime === 'semanal') {
+    if (!entrada.semana.some(dia => dia.length)) throw new Error('Informe pelo menos um turno na semana.');
+    return { regime, semana: validarSemana(entrada.semana) };
+  }
+  if (regime === 'flexivel') {
+    const meta = entrada.metaSemanalMinutos;
+    if (!Number.isInteger(meta) || (meta as number) < 60 || (meta as number) > 168 * 60) throw new Error('A meta da semana vai de 1 a 168 horas.');
+    return { regime, metaSemanalMinutos: meta as number };
+  }
+  if (!dataValida(entrada.ancora)) throw new Error('Informe o dia em que a escala começa.');
+  if (regime === 'escala') {
+    const ciclo = entrada.ciclo;
+    if (!Array.isArray(ciclo) || ciclo.some(dia => !Array.isArray(dia))) throw new Error('Descreva os dias da escala.');
+    if (!ciclo.some(dia => dia.length)) throw new Error('Informe pelo menos um dia de trabalho na escala.');
+    const limpo = ciclo.map(limparDia), problema = problemaNoCiclo(limpo);
+    if (problema) throw new Error(problema);
+    return { regime, ancora: entrada.ancora as string, ciclo: limpo };
+  }
+  const semanas = entrada.semanas;
+  if (!Array.isArray(semanas) || semanas.length < 2 || semanas.length > 8) throw new Error('O revezamento tem de 2 a 8 semanas.');
+  const limpas = semanas.map(semana => {
+    if (!Array.isArray(semana) || semana.length !== 7 || semana.some(dia => !Array.isArray(dia))) throw new Error('Cada semana tem sete dias.');
+    return semana.map(limparDia);
+  });
+  if (!limpas.some(semana => semana.some(dia => dia.length))) throw new Error('Informe pelo menos um turno no revezamento.');
+  const problema = problemaNoCiclo(limpas.flat());
+  if (problema) throw new Error(problema);
+  return { regime, ancora: entrada.ancora as string, semanas: limpas };
+}
+
+/** A entrada de cadastro que reproduz um ofício na jornada de uma versão (para editar, encerrar e reabrir). */
+export function paraEntrada(oficio: Oficio, versao: VersaoDaJornada): EntradaOficio {
+  const { cargo, empresa, ramo } = oficio;
+  return {
+    vinculo: oficio.vinculo, profissao: oficio.profissao, cargo, empresa, ramo, modalidade: oficio.modalidade, diasPresenciais: oficio.diasPresenciais,
+    naturezas: oficio.naturezas, entrada: oficio.entrada, encerramento: oficio.encerramento, esforco: versao.esforco, regime: versao.regime,
+    semana: versao.regime === 'semanal' ? versao.semana : Array.from({ length: 7 }, () => []),
+    ...(versao.regime === 'escala' ? { ancora: versao.ancora, ciclo: versao.ciclo } : {}),
+    ...(versao.regime === 'revezamento' ? { ancora: versao.ancora, semanas: versao.semanas } : {}),
+    ...(versao.regime === 'flexivel' ? { metaSemanalMinutos: versao.metaSemanalMinutos } : {}),
+  };
+}
+
 /** Os campos que não são a jornada: vínculo, profissão, empresa, naturezas, datas. */
 export function validarDadosDoOficio(entrada: EntradaOficio) {
   if (!VINCULOS.some(item => item[0] === entrada.vinculo)) throw new Error('Escolha o vínculo.');
@@ -221,7 +330,6 @@ export function validarDadosDoOficio(entrada: EntradaOficio) {
   if (!esforcoValido(entrada.esforco)) throw new Error('O esforço vai de 1 a 5.');
   if (entrada.entrada !== null && !dataValida(entrada.entrada)) throw new Error('Data de entrada inválida.');
   if (entrada.encerramento !== null && !dataValida(entrada.encerramento)) throw new Error('Data de encerramento inválida.');
-  if (!entrada.semana.some(dia => dia.length)) throw new Error('Informe pelo menos um turno na semana.');
   const presenciais = [...new Set((entrada.diasPresenciais ?? []).filter(dia => Number.isInteger(dia) && dia >= 0 && dia <= 6))].sort();
   return {
     vinculo: entrada.vinculo, profissao,
@@ -229,14 +337,14 @@ export function validarDadosDoOficio(entrada: EntradaOficio) {
     ...(texto(entrada.ramo, 80) ? { ramo: texto(entrada.ramo, 80) } : {}),
     modalidade: entrada.modalidade, diasPresenciais: entrada.modalidade === 'hibrido' ? presenciais : [],
     naturezas: entrada.naturezas, entrada: entrada.entrada, encerramento: entrada.encerramento,
-    semana: validarSemana(entrada.semana), esforco: entrada.esforco as 1 | 2 | 3 | 4 | 5,
+    jornada: validarJornada(entrada), esforco: entrada.esforco as 1 | 2 | 3 | 4 | 5,
   };
 }
 
 /** O ofício que o cadastro descreve. A data de cadastro e a primeira versão da jornada nascem aqui; nada vale antes dela. */
 export function validarOficio(entrada: EntradaOficio, id: string, hoje: string, criadoEm: string): Oficio {
-  const { semana, esforco, ...dados } = validarDadosDoOficio(entrada);
-  return { id, ...dados, cadastro: hoje, versoes: [{ valeDesde: hoje, regime: 'semanal', semana, esforco }], criadoEm };
+  const { jornada, esforco, ...dados } = validarDadosDoOficio(entrada);
+  return { id, ...dados, cadastro: hoje, versoes: [{ valeDesde: hoje, esforco, ...jornada }], criadoEm };
 }
 
 export type EntradaExcecao = Pick<Excecao, 'tipo' | 'de' | 'ate'> & Partial<Pick<Excecao, 'turnos' | 'trabalha' | 'categoria' | 'nome' | 'nota'>>;

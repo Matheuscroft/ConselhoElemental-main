@@ -35,6 +35,7 @@ export function PontoDoOficio({ oficioId }: { oficioId: string }) {
       {aberto && <button type="button" className="ds-elo" onClick={() => agir(() => sairDoPonto(oficioId))}><LogOut size={16} aria-hidden="true" />Sair</button>}
     </div>
     {aberto && <p className="oficio-dica">A pausa não desconta: o turno vale da entrada até a saída.</p>}
+    {aberto && !aberto.pausas.length && decorrido > 6 * 3600 && <p className="oficio-dica" role="status">Já são mais de 6 h sem pausa registrada. Quando der, descanse um pouco.</p>}
     {erro && <p className="oficio-erro" role="alert">{erro}</p>}
   </div>;
 }

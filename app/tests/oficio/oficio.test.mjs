@@ -12,7 +12,7 @@ const empacotar = async conteudo => {
   return mod.exports;
 };
 const lib = await empacotar(`export * from './src/lib/oficio/pontos'; export * from './src/lib/oficio/jornada'; export * from './src/lib/oficio/feriados';
-  export * from './src/lib/oficio/catalogo'; export { collectLedger, xpByElement, xpDoOficio, xpOutsideAreas } from './src/lib/domain/ledger';`);
+  export * from './src/lib/oficio/catalogo'; export * from './src/lib/oficio/banco'; export { collectLedger, xpByElement, xpDoOficio, xpOutsideAreas } from './src/lib/domain/ledger';`);
 const { pontosDoOficio, previstoDoDia, validarOficio, validarExcecao, minutosDoTurno, problemaNosTurnos, pascoa, feriadoDoDia, CATALOGO, buscarProfissoes,
   chaveDoDia, collectLedger, xpByElement, xpDoOficio, xpOutsideAreas } = lib;
 const plain = value => JSON.parse(JSON.stringify(value));
@@ -252,4 +252,96 @@ test('o Ofício tem subárea própria em Fogo › Profissão e cartão no painel
   const area = mod.AREAS_WITH_SUBAREAS.find(item => item.id === mod.AREA_PROFISSAO);
   assert.deepEqual(area.subareas.filter(item => item.id === mod.SUBAREA_OFICIO).map(item => [item.name, item.elementId]), [['Trabalho e jornada', 'fogo']]);
   assert.ok(mod.CARTOES.some(item => item.id === 'oficio') && mod.painelPadrao().cartoes.some(item => item.id === 'oficio'));
+});
+
+// ---------- fase 2: regimes, versões e banco de horas ----------
+const semanaCom = (porDia = {}) => Array.from({ length: 7 }, (_, i) => porDia[i] ?? []);
+const registrado = (id, diaChave, h1, h2) => {
+  const [a, m, d] = diaChave.split('-').map(Number);
+  return { id, oficioId: 'o1', dia: diaChave, entrada: new Date(a, m - 1, d, h1).toISOString(), saida: new Date(a, m - 1, d, h2).toISOString(), pausas: [], origem: 'ponto' };
+};
+
+test('escala 12x36: o primeiro dia é a âncora, a sequência se repete e vale antes da âncora também', () => {
+  const o = novo({ regime: 'escala', ancora: '2026-12-01', ciclo: [[dia('07:00', '19:00')], []] }, '2026-11-01');
+  const min = d => previstoDoDia(o, [], d).minutos;
+  assert.deepEqual(['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-05'].map(min), [720, 0, 720, 720]);
+  assert.equal(min('2026-11-30'), 0, 'um dia antes da âncora cai no fim da sequência (folga)');
+  assert.equal(min('2026-11-29'), 720);
+});
+
+test('escala 24x48: o turno de 24 h vale 1440 minutos e a trava de meia-noite aceita a escala', () => {
+  const o = novo({ regime: 'escala', ancora: '2026-12-01', ciclo: [[dia('07:00', '07:00')], [], []] }, '2026-11-01');
+  assert.deepEqual(['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04'].map(d => previstoDoDia(o, [], d).minutos), [1440, 0, 0, 1440]);
+  assert.throws(() => novo({ regime: 'escala', ancora: '2026-12-01', ciclo: [[dia('19:00', '07:00')], [dia('06:00', '10:00')]] }), /meia-noite invade/);
+  assert.throws(() => novo({ regime: 'escala', ancora: '2026-12-01', ciclo: [[], []] }), /pelo menos um dia/);
+  assert.throws(() => novo({ regime: 'escala', ancora: 'ontem', ciclo: [[dia('07:00', '19:00')], []] }), /escala começa/);
+});
+
+test('revezamento: as semanas se alternam a partir da segunda-feira da âncora', () => {
+  const manha = semanaCom({ 1: [dia('07:00', '15:00')] }), tarde = semanaCom({ 1: [dia('15:00', '23:00')] });
+  const o = novo({ regime: 'revezamento', ancora: '2026-12-02', semanas: [manha, tarde] }, '2026-11-01');
+  const turno = d => plain(previstoDoDia(o, [], d).turnos);
+  assert.deepEqual(turno('2026-11-30'), [dia('07:00', '15:00')], 'a segunda da semana da âncora é a semana 1');
+  assert.deepEqual(turno('2026-12-07'), [dia('15:00', '23:00')]);
+  assert.deepEqual(turno('2026-12-14'), [dia('07:00', '15:00')]);
+  assert.deepEqual(turno('2026-11-23'), [dia('15:00', '23:00')], 'antes da âncora a sequência continua para trás');
+  assert.throws(() => novo({ regime: 'revezamento', ancora: '2026-12-02', semanas: [manha] }), /2 a 8 semanas/);
+});
+
+test('flexível: sem horário previsto, meta validada, e o resumo do ciclo usa a meta', () => {
+  const o = novo({ regime: 'flexivel', metaSemanalMinutos: 1200 }, '2026-11-01');
+  assert.deepEqual(plain(previstoDoDia(o, [], '2026-12-02')), { turnos: [], minutos: 0, motivo: 'sem-turno' });
+  assert.throws(() => novo({ regime: 'flexivel', metaSemanalMinutos: 10 }), /meta da semana/);
+  assert.equal(lib.resumoDaJornada(lib.jornadaDaVersao(o.versoes[0])).tipico, 240);
+});
+
+test('banco de horas: saldo contra o previsto, dia de hoje fora da conta e exceção tira o dia', () => {
+  const o = novo({}, '2026-11-30');
+  const turnos = [registrado('t1', '2026-11-30', 9, 18)];
+  const banco = lib.bancoDeHoras(o, [], turnos, '2026-12-09');
+  assert.deepEqual([banco.saldo, banco.extras], [540 - 9 * 480, 60], 'de 30/11 a 08/12 são 9 dias previstos de 8 h (semana toda) e só a segunda foi trabalhada; hoje (09/12) ainda não entra');
+  const folga = validarExcecao({ tipo: 'folga', de: '2026-12-01', ate: '2026-12-01' }, 'e1', 'o1');
+  assert.equal(lib.bancoDeHoras(o, [folga], turnos, '2026-12-09').saldo, 540 - 8 * 480, 'a folga de 01/12 sai da conta');
+  assert.equal(lib.saldoEmHoras(-65), '−1h05'); assert.equal(lib.saldoEmHoras(200), '+3h20'); assert.equal(lib.saldoEmHoras(0), '0h');
+});
+
+test('banco de horas no regime flexível: a semana só entra quando fecha, contra a meta', () => {
+  const o = novo({ regime: 'flexivel', metaSemanalMinutos: 600 }, '2026-11-30');
+  const turnos = [registrado('t1', '2026-12-01', 9, 17), registrado('t2', '2026-12-08', 9, 17)];
+  const banco = lib.bancoDeHoras(o, [], turnos, '2026-12-09');
+  assert.equal(banco.saldo, 480 - 600, 'a semana de 30/11 fechou; a de 07/12 segue aberta e não entra');
+  assert.deepEqual(banco.semanas.map(item => [item.inicio, item.aberta]), [['2026-12-07', true], ['2026-11-30', false]]);
+});
+
+test('o banco de horas não muda pontos: a conclusão paga só as horas', () => {
+  const f = fixture(), s = () => f.core.getState();
+  const o = s().addOficio(entrada({ semana: toda([dia('08:00', '12:00')]) }));
+  const habit = s().habits.find(item => item.sourceRefId === o.id);
+  s().completeHabit(habit.id, 0, new Date());
+  const feita = s().habits.find(item => item.id === habit.id).completions.at(-1);
+  assert.equal(feita.xpAwarded, pontosDoOficio(240, 3));
+});
+
+test('versões: a mudança vale de hoje em diante ou de um dia futuro, nunca do passado, e a futura pode ser retirada', () => {
+  const f = fixture(), s = () => f.core.getState();
+  const o = s().addOficio(entrada());
+  const amanha = chaveDoDia(new Date(Date.now() + 86400000)), ontem = chaveDoDia(new Date(Date.now() - 86400000));
+  s().updateOficio(o.id, entrada({ regime: 'flexivel', metaSemanalMinutos: 1200 }), amanha);
+  const atual = () => s().workJobs.find(item => item.id === o.id);
+  assert.equal(atual().versoes.length, 2);
+  assert.equal(lib.versaoEm(atual(), HOJE).regime, 'semanal', 'hoje ainda vale a jornada antiga');
+  assert.equal(lib.versaoEm(atual(), amanha).regime, 'flexivel');
+  assert.throws(() => s().updateOficio(o.id, entrada({ esforco: 5 }), ontem), /passado/);
+  assert.throws(() => s().removerVersaoFutura(o.id, HOJE), /ainda não começou/);
+  s().removerVersaoFutura(o.id, amanha);
+  assert.equal(atual().versoes.length, 1);
+});
+
+test('um ofício em escala aparece nos Ciclos no dia de trabalho e não na folga', () => {
+  const f = fixture(), s = () => f.core.getState();
+  const hoje = chaveDoDia(new Date()), amanha = new Date(Date.now() + 86400000);
+  const o = s().addOficio(entrada({ regime: 'escala', ancora: hoje, ciclo: [[dia('07:00', '19:00')], []] }));
+  const aparece = data => s().getHabitsForDate(data).some(item => item.sourceRefId === o.id);
+  assert.equal(aparece(new Date()), true);
+  assert.equal(aparece(amanha), false, 'o dia 2 da escala é folga');
 });

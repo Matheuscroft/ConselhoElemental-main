@@ -5,7 +5,7 @@
  * cadastro. A autoavaliação nunca muda pontos. É código do módulo: chama as ações do Core, e o Core só lê `prepararConclusaoDoOficio`.
  */
 import {
-  AREA_PROFISSAO, SUBAREA_OFICIO, chaveDoDia, dataDaChave, minutosDoDia, minutosDosTurnos, naturezaDe, previstoDoDia, turnosPrevistos, validarDadosDoOficio, validarExcecao, validarOficio, versaoEm,
+  AREA_PROFISSAO, SUBAREA_OFICIO, chaveDoDia, dataDaChave, jornadaDaVersao, minutosDoDia, naturezaDe, paraEntrada, previstoDoDia, resumoDaJornada, turnosPrevistos, validarDadosDoOficio, validarExcecao, validarOficio, versaoEm,
   type ConclusaoDoOficio, type EntradaExcecao, type EntradaOficio, type Excecao, type Oficio, type TurnoRegistrado,
 } from '@/lib/oficio/jornada';
 import { pontosDoOficio } from '@/lib/oficio/pontos';
@@ -42,9 +42,7 @@ export function createOficioSlice(set: StoreSet, get: StoreGet) {
   const doCiclo = (oficio: Oficio) => {
     const versao = versaoEm(oficio, hoje()) ?? oficio.versoes.at(-1)!;
     const naturezas = oficio.naturezas.map(id => naturezaDe(id)!);
-    const dias = versao.semana.flatMap((turnos, dia) => turnos.length ? [dia] : []);
-    const primeiro = versao.semana.flat().sort((a, b) => a.inicio < b.inicio ? -1 : 1)[0];
-    const tipico = Math.max(0, ...versao.semana.map(turnos => minutosDosTurnos(turnos)));
+    const { dias, primeiro, tipico } = resumoDaJornada(jornadaDaVersao(versao));
     return {
       title: oficio.profissao.texto + (oficio.empresa ? ` · ${oficio.empresa}` : ''),
       areaId: AREA_PROFISSAO, subareaId: SUBAREA_OFICIO, elementId: 'fogo' as const,
@@ -52,7 +50,7 @@ export function createOficioSlice(set: StoreSet, get: StoreGet) {
       areaTertiaryId1: naturezas[1]?.area ?? null, subareaTertiaryId1: null,
       effortLevel: versao.esforco, plannedTimeMinutes: tipico, plannedPoints: Math.round(pontosDoOficio(tipico, versao.esforco)),
       recurrenceType: 'WEEKLY' as const,
-      recurrenceConfig: { daysOfWeek: dias, ...(primeiro ? { time: primeiro.inicio } : {}), ...(oficio.encerramento ? { until: oficio.encerramento } : {}) },
+      recurrenceConfig: { daysOfWeek: dias, ...(primeiro ? { time: primeiro } : {}), ...(oficio.encerramento ? { until: oficio.encerramento } : {}) },
     };
   };
 
@@ -114,15 +112,19 @@ export function createOficioSlice(set: StoreSet, get: StoreGet) {
       return oficio;
     },
 
-    /** Mudar horário ou esforço vale daqui para a frente: nasce uma versão nova da jornada, o passado não se reescreve. */
-    updateOficio: (id: string, entrada: EntradaOficio): Oficio => {
+    /**
+     * Mudar a jornada ou o esforço vale a partir de `valeDesde` (hoje, por padrão; pode ser uma data futura): nasce uma versão nova
+     * da jornada e o passado não se reescreve. Os dados do ofício (empresa, naturezas, datas) mudam na hora.
+     */
+    updateOficio: (id: string, entrada: EntradaOficio, valeDesde: string = hoje()): Oficio => {
       const atual = oficioDe(id);
       if (!atual) throw new Error('Ofício não encontrado.');
-      const { semana, esforco, ...dados } = validarDadosDoOficio(entrada);
-      const vigente = versaoEm(atual, hoje()) ?? atual.versoes.at(-1)!;
-      const mudou = JSON.stringify(vigente.semana) !== JSON.stringify(semana) || vigente.esforco !== esforco;
-      const versoes = !mudou ? atual.versoes
-        : [...atual.versoes.filter(item => item.valeDesde !== hoje()), { valeDesde: hoje() < atual.cadastro ? atual.cadastro : hoje(), regime: 'semanal' as const, semana, esforco }];
+      const { jornada, esforco, ...dados } = validarDadosDoOficio(entrada);
+      if (valeDesde < hoje()) throw new Error('A mudança vale a partir de hoje ou de um dia futuro: o passado não se reescreve.');
+      const desde = valeDesde;
+      const vigente = versaoEm(atual, desde) ?? atual.versoes.at(-1)!;
+      const mudou = JSON.stringify(jornadaDaVersao(vigente)) !== JSON.stringify(jornada) || vigente.esforco !== esforco;
+      const versoes = !mudou ? atual.versoes : [...atual.versoes.filter(item => item.valeDesde !== desde), { valeDesde: desde, esforco, ...jornada }];
       const oficio: Oficio = { ...atual, ...dados, versoes };
       if (!dados.cargo) delete oficio.cargo;
       if (!dados.empresa) delete oficio.empresa;
@@ -132,17 +134,26 @@ export function createOficioSlice(set: StoreSet, get: StoreGet) {
       return oficio;
     },
 
+    /** Tira uma versão que ainda não começou (a da jornada que vale de hoje em diante e a primeira nunca saem). */
+    removerVersaoFutura: (id: string, valeDesde: string) => {
+      const atual = oficioDe(id);
+      if (!atual) throw new Error('Ofício não encontrado.');
+      if (valeDesde <= hoje()) throw new Error('Só uma mudança que ainda não começou pode ser retirada.');
+      trocar({ ...atual, versoes: atual.versoes.filter(item => item.valeDesde !== valeDesde) });
+    },
+
     /** "Saí dessa empresa": o ciclo para no dia, o histórico e os pontos já ganhos ficam. */
     encerrarOficio: (id: string, dia: string) => {
       const atual = oficioDe(id);
       if (!atual) throw new Error('Ofício não encontrado.');
-      get().updateOficio(id, { ...atual, semana: versaoEm(atual, hoje())?.semana ?? atual.versoes.at(-1)!.semana, esforco: (versaoEm(atual, hoje()) ?? atual.versoes.at(-1)!).esforco, encerramento: dia });
+      const versao = versaoEm(atual, hoje()) ?? atual.versoes.at(-1)!;
+      get().updateOficio(id, { ...paraEntrada(atual, versao), encerramento: dia });
     },
     reabrirOficio: (id: string) => {
       const atual = oficioDe(id);
       if (!atual) throw new Error('Ofício não encontrado.');
       const versao = versaoEm(atual, hoje()) ?? atual.versoes.at(-1)!;
-      get().updateOficio(id, { ...atual, semana: versao.semana, esforco: versao.esforco, encerramento: null });
+      get().updateOficio(id, { ...paraEntrada(atual, versao), encerramento: null });
       const habit = findOficioHabit(get().habits, id);
       if (habit?.recurrenceConfig.until) { const resto = { ...habit.recurrenceConfig }; delete resto.until; get().updateHabit(habit.id, { recurrenceConfig: resto }); }
     },

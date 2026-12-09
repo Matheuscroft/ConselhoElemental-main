@@ -202,7 +202,8 @@ export interface AppState {
   workExceptions: Excecao[];
   workShifts: TurnoRegistrado[];
   addOficio: (entrada: EntradaOficio) => Oficio;
-  updateOficio: (id: string, entrada: EntradaOficio) => Oficio;
+  updateOficio: (id: string, entrada: EntradaOficio, valeDesde?: string) => Oficio;
+  removerVersaoFutura: (id: string, valeDesde: string) => void;
   encerrarOficio: (id: string, dia: string) => void;
   reabrirOficio: (id: string) => void;
   removeOficio: (id: string) => void;
