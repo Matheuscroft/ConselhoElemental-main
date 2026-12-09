@@ -31,6 +31,7 @@ Um **Módulo Nativo não é uma entidade de domínio alienígena ou independente
 | **Módulo de Treino** | Saúde Física (`area-saude-fisica`, Terra) e Alta Performance (`area-alta-performance`, Fogo), conforme o foco definido pelo usuário | Terra e Fogo | Planejamento de exercícios, séries, repetições e carga. |
 | **Hidratação** | Nutrição › Hidratação (`area-nutricao`, `sub-nutricao-hidratacao`) | Terra | Recipientes, registro por volume e meta diária calculada. Ver "Módulo de Hidratação" abaixo. |
 | **Botica** (proposto, 05/12/2026; ainda não implementado) | Por item: Saúde Física › Medicamentos e tratamentos (subárea nova), Nutrição › Suplementação, Saúde Física › Saúde da pele, ou outra escolhida | Terra | Remédios, suplementos e cuidados: doses por horário, estoque calculado. Ver "Módulo Botica" abaixo. |
+| **Maré** (proposto, 09/12/2026; ainda não implementado) | Emoções & Saúde Mental › Humor e emoções (`area-emocoes`, `sub-emocoes-humor`, subárea nova) | Água | Check-in de humor (régua de 7 degraus) e emoções, motivos e nota; ciclo opcional. Ver [ADR-007](../04-ADRs/ADR-007-Modulo-Mare.md). |
 
 O módulo pode manter seus próprios dados operacionais (por exemplo, catálogo de livros ou séries e repetições), mas a atividade que participa da gamificação deve ser representada no Core por uma `Action` ou `Habit` com uma ou mais áreas válidas. O módulo não cria um novo Elemento nem uma entidade estrutural paralela para substituir `Action`/`Habit`.
 
