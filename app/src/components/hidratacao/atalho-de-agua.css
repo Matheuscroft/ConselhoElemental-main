@@ -1,12 +1,4 @@
-/* A round vessel set into a notch shared by the two sky cards. */
-.cycle-sky-links { position: relative; }
-.cycle-sky-links:has(> .agua-atalho) { gap: 10px; }
-.cycle-sky-links:has(> .agua-atalho) > .ceu-botao { -webkit-mask: radial-gradient(circle 36px at var(--furo) 50%, transparent 98%, #000 100%); mask: radial-gradient(circle 36px at var(--furo) 50%, transparent 98%, #000 100%); }
-.cycle-sky-links:has(> .agua-atalho) > .ceu-botao:first-child { --furo: calc(100% + 5px); }
-.cycle-sky-links:has(> .agua-atalho) > .ceu-botao:last-child { --furo: -5px; }
-.cycle-sky-links:has(> .agua-atalho) > .ceu-botao:last-child .ceu-texto { text-align: end; align-items: flex-end; }
-.cycle-sky-links:has(> .agua-atalho) .ceu-chevron { display: none; }
-.cycle-sky-links:has(> .agua-atalho) > .ceu-botao:focus-visible { outline-offset: -3px; }
+/* The round water vessel, drawn in the Santuário card. */
 
 .agua-atalho { position: absolute; z-index: 2; inset-inline-start: 50%; inset-block-start: 50%; translate: -50% -50%; box-sizing: border-box; display: grid; place-items: center;
   inline-size: 60px; block-size: 60px; padding: 3px; border: 0; border-radius: 50%; cursor: pointer;

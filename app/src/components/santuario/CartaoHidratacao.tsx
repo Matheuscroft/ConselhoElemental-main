@@ -11,7 +11,7 @@ import type { TamanhoCartao } from '@/lib/santuario/painel';
 const numero = (valor: number) => valor.toLocaleString('pt-BR');
 const BOTOES: Record<TamanhoCartao, number> = { '1x1': 0, '2x1': 1, '1x2': 2, '2x2': 4 };
 
-/** O cartão da água no painel do Santuário. O menor é o atalho de Ciclos; os maiores registram com um toque. */
+/** O cartão da água no painel do Santuário. O menor mostra o nível do dia; os maiores registram com um toque. */
 export function CartaoHidratacao({ tamanho }: { tamanho: TamanhoCartao }) {
   const hydration = useAppStore(state => state.user.hydration), habits = useAppStore(state => state.habits);
   const drinkWater = useAppStore(state => state.drinkWater), undoWater = useAppStore(state => state.undoWater);
