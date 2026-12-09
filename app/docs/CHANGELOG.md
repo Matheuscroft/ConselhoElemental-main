@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 09/12/2026 · `afa195c` · Santuário: os cartões de uma coluna (como o da Hidratação) não cortam mais o título nem o texto de baixo em celular estreito ou com fonte do sistema maior: o ícone some quando falta espaço, o título desce um degrau e a quantidade de água quebra em duas linhas. Só aparência.
 - 08/12/2026 · `0f4cbd0` · Leitura: a capa também é procurada no Google Books (chave `VITE_GOOGLE_BOOKS_KEY` na Vercel), antes da Open Library
 - 08/12/2026 · `4bb9f33` · Leitura: "Tirar foto do código" quando a câmera não foca, pontos do livro numa linha com "Mudar divisão", capa que não espera a busca e "Buscar capa na internet", botões "Colocar nos Ciclos", "Dias e meta" e "Tirar dos Ciclos"
 - 08/12/2026 · `091e508` · Botica: os avisos com o app fechado passam a usar a conta (continuam desligados até a chave ser configurada)
