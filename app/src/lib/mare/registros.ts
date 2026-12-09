@@ -10,6 +10,7 @@ export const BASE_DA_MARE = 5;
 export const LIMITES = { nota: 1000, emocoes: 12, motivos: 8 } as const;
 
 export type TipoDeRegistro = 'agora' | 'dia';
+/** Fica por compatibilidade: o registro novo é sempre "dia"; os antigos de "agora" seguem valendo. */
 export const TIPOS: ReadonlyArray<{ id: TipoDeRegistro; nome: string; pergunta: string }> = [
   { id: 'agora', nome: 'Agora', pergunta: 'Como você está se sentindo agora?' },
   { id: 'dia', nome: 'Dia todo', pergunta: 'Como foi o seu dia, no geral?' },

@@ -6,8 +6,9 @@ import { areaHref } from '@/components/elemental/navigation';
 import { AguaDoHumor, corDaAgua } from '@/components/mare/AguaDoHumor';
 import { RegistroDeMare } from '@/components/mare/RegistroDeMare';
 import { Semana } from '@/components/mare/Semana';
+import { MesDaMare, PadroesDaMare } from '@/components/mare/PadroesDaMare';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { AREA_EMOCOES, EMOCOES, MOTIVOS, TIPOS, chaveDoDia, dataDaChave, degrauDe, registrosDoDia, valorDoDia, type RegistroMare } from '@/lib/mare/registros';
+import { AREA_EMOCOES, EMOCOES, MOTIVOS, chaveDoDia, dataDaChave, degrauDe, registrosDoDia, valorDoDia, type RegistroMare } from '@/lib/mare/registros';
 import { mareNosCiclos } from '@/stores/app/mare';
 import { isHabitCompletedOnDate } from '@/stores/app/helpers';
 import { useAppStore } from '@/stores/appStore';
@@ -78,7 +79,7 @@ export function Mare() {
           : <ul className="mare-linha-do-tempo">{doDia.map(registro => <li key={registro.id}>
             <span className="mare-bolinha" style={{ background: corDaAgua(registro.valor) }} aria-hidden="true" />
             <div><strong>{degrauDe(registro.valor).nome}</strong>
-              <small>{registro.tipo === 'agora' ? `Agora, ${hora(registro.registradoEm)}` : TIPOS.find(item => item.id === registro.tipo)?.nome}</small>
+              <small>{registro.tipo === 'dia' && registro.dia !== hoje ? 'Registrado neste dia' : hora(registro.registradoEm)}</small>
               {registro.emocoes.length > 0 && <p>{registro.emocoes.map(nomeDaEmocao).join(', ')}</p>}
               {registro.motivos.length > 0 && <p className="mare-motivos">Por causa de: {registro.motivos.map(nomeDoMotivo).join(', ')}</p>}
               {registro.nota && <p className="mare-nota-lida">{registro.nota}</p>}</div>
@@ -92,6 +93,16 @@ export function Mare() {
       <section aria-labelledby={`${id}-semana`}>
         <div className="ds-secao"><h2 id={`${id}-semana`}>Semana</h2></div>
         <Semana registros={mares} fim={new Date()} />
+      </section>
+
+      <section aria-labelledby={`${id}-mes`}>
+        <div className="ds-secao"><h2 id={`${id}-mes`}>Mês</h2></div>
+        <MesDaMare registros={mares} selecionado={selecionado} aoEscolher={chave => { const data = dataDaChave(chave); setFimDaFaixa(data); escolher(data); }} />
+      </section>
+
+      <section aria-labelledby={`${id}-padroes`}>
+        <div className="ds-secao"><h2 id={`${id}-padroes`}>Padrões</h2></div>
+        <PadroesDaMare registros={mares} />
       </section>
 
       <section aria-labelledby={`${id}-ciclo`}>

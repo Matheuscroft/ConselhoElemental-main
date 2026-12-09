@@ -2,11 +2,11 @@ import { useId, useState } from 'react';
 import { ArrowLeft, Info } from 'lucide-react';
 import { AguaDoHumor, ReguaDoHumor } from './AguaDoHumor';
 import { Semana } from './Semana';
-import { EMOCOES, MOTIVOS, TIPOS, degrauDe, emocoesDaRegua, type EntradaMare, type RegistroMare } from '@/lib/mare/registros';
+import { EMOCOES, MOTIVOS, degrauDe, emocoesDaRegua, type EntradaMare, type RegistroMare } from '@/lib/mare/registros';
 import { useAppStore } from '@/stores/appStore';
 
-type Passo = 'quando' | 'regua' | 'emocoes' | 'motivos' | 'nota' | 'resultado';
-const PASSOS: Passo[] = ['quando', 'regua', 'emocoes', 'motivos', 'nota'];
+type Passo = 'regua' | 'emocoes' | 'motivos' | 'nota' | 'resultado';
+const PASSOS: Passo[] = ['regua', 'emocoes', 'motivos', 'nota'];
 const erroDe = (error: unknown) => error instanceof Error ? error.message : 'Não foi possível salvar.';
 const alternar = (lista: readonly string[], id: string) => lista.includes(id) ? lista.filter(item => item !== id) : [...lista, id];
 
@@ -17,8 +17,9 @@ const alternar = (lista: readonly string[], id: string) => lista.includes(id) ? 
 export function RegistroDeMare({ dia, editando, aoFechar }: { dia: Date; editando?: RegistroMare; aoFechar: () => void }) {
   const id = useId();
   const mares = useAppStore(state => state.mares);
-  const [passo, setPasso] = useState<Passo>(editando ? 'regua' : 'quando');
-  const [tipo, setTipo] = useState<EntradaMare['tipo']>(editando?.tipo ?? 'agora');
+  const [passo, setPasso] = useState<Passo>('regua');
+  // Uma só avaliação, que vale para o dia inteiro: os registros antigos de "agora" continuam como estão.
+  const tipo: EntradaMare['tipo'] = editando?.tipo ?? 'dia';
   const [valor, setValor] = useState(editando?.valor ?? 0);
   const [emocoes, setEmocoes] = useState<string[]>(editando?.emocoes ?? []);
   const [motivos, setMotivos] = useState<string[]>(editando?.motivos ?? []);
@@ -27,7 +28,6 @@ export function RegistroDeMare({ dia, editando, aoFechar }: { dia: Date; editand
   const [erro, setErro] = useState(''), [salvo, setSalvo] = useState<RegistroMare | null>(null);
   const indice = PASSOS.indexOf(passo as typeof PASSOS[number]);
   const entrada = (): EntradaMare => ({ tipo, valor, emocoes, motivos, nota });
-  const pergunta = TIPOS.find(item => item.id === tipo)?.pergunta ?? '';
 
   const salvar = () => {
     try {
@@ -36,11 +36,11 @@ export function RegistroDeMare({ dia, editando, aoFechar }: { dia: Date; editand
       setErro(''); setPasso('resultado');
     } catch (error) { setErro(erroDe(error)); }
   };
-  const voltar = () => { setErro(''); if (indice > 0 && !(editando && passo === 'regua')) setPasso(PASSOS[indice - 1]); else aoFechar(); };
+  const voltar = () => { setErro(''); if (indice > 0) setPasso(PASSOS[indice - 1]); else aoFechar(); };
   const seguir = () => setPasso(PASSOS[indice + 1]);
 
   const cabeca = <header className="mare-passo-topo">
-    <button type="button" className="ds-elo" onClick={voltar}><ArrowLeft size={16} aria-hidden="true" />{indice > 0 && !(editando && passo === 'regua') ? 'Voltar' : 'Cancelar'}</button>
+    <button type="button" className="ds-elo" onClick={voltar}><ArrowLeft size={16} aria-hidden="true" />{indice > 0 ? 'Voltar' : 'Cancelar'}</button>
     <span className="mare-passo-conta" aria-hidden="true">{passo === 'resultado' ? '' : `${indice + 1} de ${PASSOS.length}`}</span>
     <button type="button" className="ds-elo mare-info" aria-expanded={explicar} aria-controls={`${id}-info`} aria-label="Humor e emoção, qual a diferença?" onClick={() => setExplicar(valor => !valor)}><Info size={16} aria-hidden="true" /></button>
   </header>;
@@ -64,16 +64,8 @@ export function RegistroDeMare({ dia, editando, aoFechar }: { dia: Date; editand
 
   return <section className="mare-registro" aria-labelledby={`${id}-t`}>
     {cabeca}{explicacao}
-    {passo === 'quando' && <>
-      <h2 id={`${id}-t`} className="mare-titulo">Do que você quer falar?</h2>
-      <div className="mare-escolhas" role="radiogroup" aria-label="Tipo de registro">
-        {TIPOS.map(item => <button key={item.id} type="button" role="radio" aria-checked={tipo === item.id} className="mare-escolha" onClick={() => setTipo(item.id)}>
-          <strong>{item.nome}</strong><small>{item.id === 'agora' ? 'A emoção do momento.' : 'O humor do dia todo, de fundo.'}</small></button>)}
-      </div>
-      <div className="mare-acoes"><button type="button" className="ds-botao" onClick={seguir}>Continuar</button></div>
-    </>}
     {passo === 'regua' && <>
-      <h2 id={`${id}-t`} className="mare-titulo">{pergunta}</h2>
+      <h2 id={`${id}-t`} className="mare-titulo">Como você está se sentindo?</h2>
       <AguaDoHumor valor={valor} tamanho={210} />
       <p className="mare-degrau" aria-live="polite"><strong>{degrauDe(valor).nome}</strong></p>
       <ReguaDoHumor valor={valor} aoMudar={novo => { setValor(novo); setEmocoes(atual => atual.filter(item => emocoesDaRegua(novo, true).some(emocao => emocao.id === item))); }} />

@@ -35,7 +35,7 @@ Sem regra nova: os +5 são a base do ciclo comum. O ciclo **"Maré do dia"** (`s
 
 ### Registro (uma tela por passo)
 
-0. **Onda de agora** (emoção do momento) ou **Maré do dia** (humor do dia todo). Botão "i" no topo explica humor × emoção.
+0. ~~Onda de agora ou Maré do dia~~ — **Matheus, 09/12/2026: uma só avaliação**, que vale para o dia inteiro; sem a tela de escolha. Os registros novos são `dia`; os antigos de `agora` seguem válidos. Botão "i" no topo explica humor × emoção.
 1. **Régua.** O usuário arrasta para o lado e a figura do centro, que é água, muda de cor e forma em 7 degraus: tempestade (violeta-escuro, pontiaguda, gotas) → lago parado (azul-acinzentado, liso) → flor d'água (dourado-turquesa, pétalas, brilho). Sem vermelho para "ruim". O celular vibra a cada degrau. Com movimento reduzido, só a cor muda. Funciona pelo teclado, com `aria-valuetext` com o nome do degrau. Pode aproveitar os shaders das orbes do Santuário (`src/components/sanctuary/orbes-shaders.ts`).
 2. **Emoções.** Etiquetas filtradas pela região da régua, com "ver todas". Mais de uma permitida. Catálogo fixo com IDs estáveis, fora da conta:
    - Desagradáveis: ansioso, preocupado, estressado, sobrecarregado, irritado, com raiva, frustrado, triste, decepcionado, solitário, desanimado, cansado, com medo, culpado, envergonhado, com ciúme, inseguro.
