@@ -51,6 +51,7 @@ import '@/components/backup/restore-workspace.css';
 const Laboratorio = lazy(() => import('@/pages/Laboratorio'));
 const Hidratacao = lazy(() => import('@/pages/Hidratacao'));
 const Botica = lazy(() => import('@/pages/Botica'));
+const Mare = lazy(() => import('@/pages/Mare'));
 const Biblioteca = lazy(() => import('@/pages/Biblioteca'));
 const ElementalPreview = lazy(() => import('@/pages/ElementalPreview'));
 const PilarElemento = lazy(() => import('@/pages/PilarElemento'));
@@ -153,6 +154,7 @@ function App() {
             <Route path="/treinos/resumo/:sessionId" element={<WorkoutSummary />} />
             <Route path="/hidratacao" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando a Hidratação…</p>}><Hidratacao /></Suspense>} />
             <Route path="/botica" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando a Botica…</p>}><Botica /></Suspense>} />
+            <Route path="/mare" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando a Maré…</p>}><Mare /></Suspense>} />
             <Route path="/biblioteca" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando a Biblioteca…</p>}><Biblioteca /></Suspense>} />
             <Route path="/dominios/yoga" element={<Navigate to="/fitness?modalidade=yoga" replace />} />
             <Route path="/dominios/yoga/:poseId" element={<YogaPoseDetail />} />

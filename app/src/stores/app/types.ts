@@ -1,6 +1,7 @@
 /** The main store: its state and actions (`useAppStore` in `src/stores/appStore.ts`). */
 import type { ProfileReminders, ReminderMutation } from '@/lib/reminders/profile-reminders';
 import type { EntradaLivro, FocoDaLeitura, Livro, PlanoDeLeitura } from '@/lib/leitura/livros';
+import type { EntradaMare, RegistroMare } from '@/lib/mare/registros';
 import type { BoticaSettings, EntradaItem, ItemBotica } from '@/lib/botica/itens';
 import type { HydrationSettings, PerfilHidratacao, Recipiente, TipoRecipiente } from '@/lib/hidratacao/meta';
 import type { AchievementKind } from '@/lib/achievement-completion';
@@ -193,6 +194,16 @@ export interface AppState {
   
   // ========== LEITURA (src/stores/app/reading.ts) ==========
   books: Livro[];
+
+  // ========== MARÉ (src/stores/app/mare.ts) ==========
+  mares: RegistroMare[];
+  addMare: (entrada: EntradaMare, date?: Date) => RegistroMare;
+  updateMare: (id: string, entrada: EntradaMare) => RegistroMare;
+  removeMare: (id: string) => void;
+  removeAllMares: () => void;
+  ensureMareHabit: () => Habit;
+  putMareInCycles: () => Habit;
+  takeMareOutOfCycles: () => void;
   addBook: (entrada: EntradaLivro) => Livro;
   updateBook: (bookId: string, entrada: EntradaLivro) => Livro;
   removeBook: (bookId: string) => void;

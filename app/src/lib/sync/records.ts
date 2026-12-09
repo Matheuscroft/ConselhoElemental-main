@@ -19,7 +19,7 @@ type Data = Record<string, unknown>;
 const record = (value: unknown): value is Data => !!value && typeof value === 'object' && !Array.isArray(value);
 
 export const SYNC_TABLES = ['profile', 'actions', 'goals', 'goal_items', 'sequences', 'sequence_items', 'events', 'drafts',
-  'custom_areas', 'workout_exercises', 'workout_templates', 'workout_sessions', 'body_measurements', 'workout_ratings', 'books'] as const;
+  'custom_areas', 'workout_exercises', 'workout_templates', 'workout_sessions', 'body_measurements', 'workout_ratings', 'books', 'mood_entries'] as const;
 export type SyncTable = typeof SYNC_TABLES[number];
 
 export interface SyncRow {
@@ -144,6 +144,8 @@ export function toRecords(states: SavedStates): SyncRow[] {
   items(core.drafts, 'drafts').forEach((item, index) => add('drafts', idOf(item, 'drafts'), null, null, index, item));
   // Leitura (ADR-006): the list is only there once there is a book.
   items(core.books ?? [], 'books').forEach((item, index) => add('books', idOf(item, 'books'), null, null, index, item));
+  // Maré (ADR-007): a record of mood, one row each; the list is only there once there is one.
+  items(core.mares ?? [], 'mares').forEach((item, index) => add('mood_entries', idOf(item, 'mares'), null, null, index, item));
   items(core.customAreas, 'customAreas').forEach((item, index) => add('custom_areas', idOf(item, 'customAreas'), 'area', null, index, item));
   if (!record(core.customSubareas)) fail('customSubareas não é um objeto');
   const subareas = core.customSubareas as Data;
@@ -219,6 +221,7 @@ export function fromRecords(rows: readonly SyncRow[]): SavedStates {
     quests: of('goals', 'journey').map(row => withLinks(row, () => {})),
     drafts: datas('drafts'),
     ...(of('books').length ? { books: datas('books') } : {}),
+    ...(of('mood_entries').length ? { mares: datas('mood_entries') } : {}),
     user: profile.user,
     onboarding: profile.onboarding,
     customSubareas: subareas,

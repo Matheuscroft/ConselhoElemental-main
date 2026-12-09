@@ -8,10 +8,11 @@ import {
 import { CartaoBotica } from './CartaoBotica';
 import { CartaoHidratacao } from './CartaoHidratacao';
 import { CartaoLeitura } from './CartaoLeitura';
+import { CartaoMare } from './CartaoMare';
 import { CartaoTreino } from './CartaoTreino';
 import './painel-santuario.css';
 
-const CORPOS: Record<CartaoId, (props: { tamanho: TamanhoCartao }) => ReactElement> = { botica: CartaoBotica, treino: CartaoTreino, hidratacao: CartaoHidratacao, leitura: CartaoLeitura };
+const CORPOS: Record<CartaoId, (props: { tamanho: TamanhoCartao }) => ReactElement> = { botica: CartaoBotica, treino: CartaoTreino, hidratacao: CartaoHidratacao, leitura: CartaoLeitura, mare: CartaoMare };
 const SEGURAR_MS = 450, TOLERANCIA_PX = 8, LIMIAR = 0.4;
 
 interface Gesto {

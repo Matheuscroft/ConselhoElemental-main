@@ -65,7 +65,7 @@ const HABIT_DERIVED = ['streak', 'longestStreak', 'lastCompletedAt'] as const;
  * device would send the same content back after every download.
  */
 const STORE_ORDER = ['executionLogs', 'user', 'onboarding', 'customAreas', 'customSubareas',
-  'actions', 'tasks', 'habits', 'cycleSequences', 'sequenceMemberships', 'commitments', 'projects', 'quests', 'drafts', 'books'] as const;
+  'actions', 'tasks', 'habits', 'cycleSequences', 'sequenceMemberships', 'commitments', 'projects', 'quests', 'drafts', 'books', 'mares'] as const;
 const ordered = (item: Data, order: readonly string[]): Data => {
   const out: Data = {};
   for (const key of order) if (Object.hasOwn(item, key)) out[key] = item[key];
@@ -198,6 +198,8 @@ function encodeProfile(profile: Data): Data {
   out.events = events;
   // Leitura (ADR-006): an empty shelf is not saved, so what was saved before stays as it was.
   if (Array.isArray(out.books) && !out.books.length) delete out.books;
+  // Maré (ADR-007): same, an empty list of records is not saved.
+  if (Array.isArray(out.mares) && !out.mares.length) delete out.mares;
   return out;
 }
 
@@ -271,6 +273,7 @@ function decodeProfile(saved: Data): Data {
   out.executionLogs = list(profile.events).filter(event => event.kind === 'execution' && record(event.data)).map(event => event.data);
   // Always there for the app, so a progress without books never keeps the ones held before it.
   out.books = Array.isArray(profile.books) ? profile.books : [];
+  out.mares = Array.isArray(profile.mares) ? profile.mares : [];
   out.tasks = decodedTasks;
   out.habits = decodedHabits;
   if (Object.hasOwn(profile, 'quests')) out.quests = decodedQuests;

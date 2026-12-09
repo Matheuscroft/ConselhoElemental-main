@@ -127,6 +127,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { LeituraDoCiclo } from '@/components/leitura/LeituraDoCiclo';
+import { MareDoCiclo } from '@/components/mare/MareDoCiclo';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import type { Habit, SemanticType } from '@/types';
 
@@ -975,7 +976,11 @@ export const Ciclos: React.FC = () => {
     catch (error) { toast.error(error instanceof Error ? error.message : 'Não foi possível marcar.'); }
   };
 
+  // O ciclo da Maré conclui pelo registro do dia: o checkbox abre o registro em vez de marcar por conta própria.
+  const abrirMare = (habit: Habit) => { if (habit.sourceModule !== 'modulo_mare') return false; navigate(`/mare?dia=${chaveDoDia(selectedDate)}&registrar=1`); return true; };
+
   const handleQuickCompleteHabit = (habit: Habit) => {
+    if (abrirMare(habit)) return;
     withCompletionLock(habit.id, () => {
     const { minutos, medido } = tempoAoMarcar(habit);
     if (ehCicloDaAgua(habit)) useAppStore.getState().completeHydrationDay(selectedDate, minutos, medido);
@@ -986,6 +991,7 @@ export const Ciclos: React.FC = () => {
   };
 
   const handleQuickUncompleteHabit = (habit: Habit) => {
+    if (habit.sourceModule === 'modulo_mare') { toast('A conclusão da Maré acompanha os registros: apague o último registro do dia na Maré para desfazer.'); navigate(`/mare?dia=${chaveDoDia(selectedDate)}`); return; }
     withCompletionLock(habit.id, () => {
       if (itemDaBotica(habit)) { marcarDoses(habit, false); return; }
       if (!ehCicloDaAgua(habit)) { uncompleteHabit(habit.id, selectedDate); return; }
@@ -2013,7 +2019,7 @@ export const Ciclos: React.FC = () => {
                     onMarcar: concluirPeloSelo,
                     onDesmarcar: () => (treino ? treino.desmarcar() : handleQuickUncompleteHabit(habit)),
                     // Água e dose não se cronometram: o cartão delas registra em vez de executar. O treino tem o próprio Executar no placar.
-                    onIniciar: agua || botica || treino ? undefined : () => handleStartHabit(habit.id),
+                    onIniciar: agua || botica || treino || habit.sourceModule === 'modulo_mare' ? undefined : () => handleStartHabit(habit.id),
                     onSomar: modelo.origem === 'hidratacao' ? () => somarAoDia(habit) : undefined,
                     onPular: o.onPular,
                     onAlternarSubitens: () => toggleHabitChildExpansion(habit.id),
@@ -2025,7 +2031,8 @@ export const Ciclos: React.FC = () => {
                       : agua ? <AguaDoCiclo habit={habit} date={selectedDate} />
                       : habit.sourceModule === 'modulo_hidratacao' ? <HydrationCycleLink habit={habit} date={selectedDate} />
                       : habit.sourceModule === 'modulo_botica' ? <DosesDoCiclo habit={habit} date={selectedDate} />
-                      : habit.sourceModule === 'modulo_leitura' ? <LeituraDoCiclo habit={habit} date={selectedDate} /> : null,
+                      : habit.sourceModule === 'modulo_leitura' ? <LeituraDoCiclo habit={habit} date={selectedDate} />
+                      : habit.sourceModule === 'modulo_mare' ? <MareDoCiclo date={selectedDate} /> : null,
                     compositor: isAddTargetForHabit(habit.id) ? <CycleSubitemComposer name={newChildHabitName} points={newChildHabitPoints} minutes={newChildHabitMinutes}
                       onName={setNewChildHabitName} onPoints={setNewChildHabitPoints} onMinutes={setNewChildHabitMinutes}
                       onAdd={() => handleAddChildHabit(habit.id)} onCancel={() => setActiveAddHabitTarget(null)} /> : null,

@@ -368,6 +368,7 @@ export const AREAS_WITH_SUBAREAS: Area[] = [
     subareas: [
       { id: 'sub-emocoes-regulacao', name: 'Regulação emocional', description: '', elementId: 'agua', color: '#00B4D8', parentId: 'area-emocoes', subareas: [], isUserSelected: false, isCustom: false },
       { id: 'sub-emocoes-autocuidado', name: 'Autocuidado', description: '', elementId: 'agua', color: '#00B4D8', parentId: 'area-emocoes', subareas: [], isUserSelected: false, isCustom: false },
+      { id: 'sub-emocoes-humor', name: 'Humor e emoções', description: '', elementId: 'agua', color: '#00B4D8', parentId: 'area-emocoes', subareas: [], isUserSelected: false, isCustom: false },
       { id: 'sub-emocoes-mindfulness', name: 'Mindfulness', description: '', elementId: 'agua', color: '#00B4D8', parentId: 'area-emocoes', subareas: [], isUserSelected: false, isCustom: false },
     ],
     isUserSelected: false,

@@ -19,6 +19,9 @@
 .sp-cartao[data-cartao='treino'] { --sp-acento: rgb(var(--el-gold)); }
 .sp-cartao[data-cartao='hidratacao'] { --sp-acento: var(--element-agua); }
 .sp-cartao[data-cartao='leitura'] { --sp-acento: var(--element-ar); }
+.sp-cartao[data-cartao='mare'] { --sp-acento: var(--element-agua); }
+.sp-mare .mare-agua { flex: none; align-self: center; }
+.sp-mare .mare-semana { margin: 0; }
 .sp-cartao::after {
   content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
   background: radial-gradient(ellipse 90% 70% at 0 0, color-mix(in srgb, var(--sp-acento) 16%, transparent), transparent 70%);

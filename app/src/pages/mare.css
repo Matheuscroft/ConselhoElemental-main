@@ -1,0 +1,76 @@
+/* Maré: humor e emoções. Acento: água. Sem vermelho para o que é difícil: a água só escurece e se agita. */
+.mare { --mare: var(--element-agua); color: rgb(var(--el-text)); min-width: 0; max-width: 100%; padding-bottom: 16px; }
+.mare :is(a, button, textarea, [role='slider']):focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
+.mare-topo { display: flex; align-items: center; gap: 16px; margin: 8px 0 var(--ds-ritmo-secao); }
+.mare-topo h1 { margin: 0 0 4px; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; }
+.mare-topo p, .mare-vazio, .mare-dica, .mare-mensagem { margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+.mare-mensagem:empty { display: none; }
+.mare-agua { flex: none; max-width: 100%; height: auto; }
+.mare-erro { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
+
+.mare-bolinha { display: inline-grid; place-items: center; inline-size: 26px; block-size: 26px; border-radius: 50%; background: rgb(var(--el-muted) / .35); color: #0c1220; font-size: var(--ds-text-micro); line-height: 1; }
+.mare-bolinha[data-vazia] { background: transparent; border: 1.5px dashed rgb(var(--el-muted) / .5); }
+.mare-bolinha b { font-weight: 700; }
+
+.mare-faixa { display: flex; align-items: center; gap: 4px; }
+.mare-faixa ol { flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.mare-faixa ol button { inline-size: 100%; min-block-size: 64px; display: grid; justify-items: center; align-content: center; gap: 4px; padding: 6px 2px; cursor: pointer; color: inherit; font-family: inherit;
+  background: transparent; border: 1px solid transparent; border-radius: 12px; }
+.mare-faixa ol button small { text-transform: capitalize; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
+.mare-faixa ol button[aria-pressed='true'] { border-color: color-mix(in srgb, var(--mare) 70%, transparent); background: color-mix(in srgb, var(--mare) 14%, transparent); }
+.mare-faixa ol button:disabled { opacity: .35; cursor: default; }
+
+.mare-linha-do-tempo { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.mare-linha-do-tempo > li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 12px; align-items: start; padding: 12px; border: 1px solid color-mix(in srgb, var(--mare) 28%, transparent); border-radius: 12px; }
+.mare-linha-do-tempo > li > div:nth-child(2) { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.mare-linha-do-tempo p { margin: 0; font-size: var(--ds-text-small); }
+.mare-linha-do-tempo small, .mare-motivos { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
+.mare-nota-lida { white-space: pre-wrap; font-style: italic; }
+.mare-linha-acoes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+
+.mare-semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; text-align: center; }
+.mare-semana li { display: grid; justify-items: center; gap: 4px; }
+.mare-semana small { text-transform: capitalize; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
+
+.mare-acoes-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; }
+.mare-situacao { font-size: var(--ds-text-small); color: var(--mare); }
+
+/* O registro, uma tela por passo. */
+.mare-registro { display: grid; justify-items: center; gap: 14px; max-inline-size: 560px; margin-inline: auto; padding-block: 8px 24px; text-align: center; }
+.mare-registro > * { max-inline-size: 100%; min-inline-size: 0; }
+.mare-passo-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; inline-size: 100%; }
+.mare-passo-conta { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.mare-titulo { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.25; text-wrap: balance; }
+.mare-degrau { margin: 0; font-size: var(--ds-text-lead); }
+.mare-explica { text-align: start; padding: 12px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--mare) 35%, transparent); background: color-mix(in srgb, var(--mare) 10%, transparent); }
+.mare-explica p { margin: 0 0 6px; font-size: var(--ds-text-small); line-height: 1.5; }
+.mare-explica p:last-child { margin: 0; }
+.mare-escolhas { display: grid; gap: 10px; inline-size: 100%; }
+.mare-escolha { display: grid; gap: 2px; padding: 14px 16px; text-align: start; cursor: pointer; color: inherit; font-family: inherit; background: transparent; border: 1px solid rgb(var(--el-muted) / .35); border-radius: 14px; }
+.mare-escolha small { color: rgb(var(--el-muted)); }
+.mare-escolha[aria-checked='true'] { border-color: var(--mare); background: color-mix(in srgb, var(--mare) 14%, transparent); }
+.mare-acoes { display: flex; justify-content: center; gap: 10px; inline-size: 100%; }
+
+/* A régua: arrastar para o lado, setas no teclado. */
+.mare-regua { inline-size: 100%; display: grid; gap: 6px; }
+.mare-regua-trilho { position: relative; block-size: 56px; margin-inline: 14px; cursor: grab; touch-action: none; user-select: none; }
+.mare-regua-linha { position: absolute; inset-inline: 0; top: 50%; block-size: 8px; translate: 0 -50%; border-radius: 999px; opacity: .85; }
+.mare-regua-marca { position: absolute; top: 50%; inline-size: 4px; block-size: 14px; translate: -50% -50%; border-radius: 2px; background: rgb(242 239 231 / .45); }
+.mare-regua-marca[data-ativa] { background: transparent; }
+.mare-regua-pino { position: absolute; top: 50%; inline-size: 34px; block-size: 34px; translate: -50% -50%; border-radius: 50%; border: 3px solid #f2efe7; box-shadow: 0 2px 10px rgb(0 0 0 / .35); transition: left 120ms ease-out; }
+.mare-regua-pontas { display: flex; justify-content: space-between; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+@media (prefers-reduced-motion: reduce) { .mare-regua-pino { transition: none; } }
+
+.mare-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.mare-chips > li { padding: 6px 12px; border-radius: 999px; font-size: var(--ds-text-small); border: 1px solid rgb(var(--el-muted) / .35); }
+.mare-chips-escolha > li { padding: 0; border: 0; }
+.mare-chips-escolha button { min-block-size: 44px; padding: 6px 14px; cursor: pointer; color: inherit; font-family: inherit; font-size: var(--ds-text-small); background: transparent; border: 1px solid rgb(var(--el-muted) / .4); border-radius: 999px; }
+.mare-chips-escolha button[aria-pressed='true'] { border-color: var(--mare); background: color-mix(in srgb, var(--mare) 22%, transparent); font-weight: 600; }
+.mare-nota { display: grid; gap: 6px; inline-size: 100%; text-align: start; font-size: var(--ds-text-small); }
+.mare-nota textarea { inline-size: 100%; box-sizing: border-box; padding: 10px 12px; font: inherit; color: inherit; background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .4); border-radius: 10px; resize: vertical; }
+
+/* Em Ciclos: a cor e as emoções do dia, e o botão Registrar. */
+.mare-ciclo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding-bottom: 0; }
+.mare-ciclo .mare-agua { flex: none; }
+.mare-ciclo-texto { display: grid; gap: 2px; min-width: 0; flex: 1 1 120px; overflow-wrap: anywhere; }
+.mare-ciclo-texto small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }

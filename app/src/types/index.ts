@@ -102,7 +102,7 @@ export interface Action extends BaseItem {
   /** Optional local date YYYY-MM-DD, independent of creation time and device time zone. */
   dueDate?: string | null;
   /** Native module that owns the item; `modulo_hidratacao` items follow the ordinary cycle rules. */
-  sourceModule?: 'modulo_treino' | 'modulo_hidratacao' | 'modulo_botica' | 'modulo_leitura';
+  sourceModule?: 'modulo_treino' | 'modulo_hidratacao' | 'modulo_botica' | 'modulo_leitura' | 'modulo_mare';
   sourceRefId?: string;
   type: 'TASK' | 'HABIT' | 'TASK_ITEM';
   lifecycleType: ActionLifecycleType | null;

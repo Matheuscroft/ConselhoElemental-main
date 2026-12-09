@@ -13,7 +13,7 @@ export function rpcSql(name, args) {
 /** The account's rows now (not deleted), for assertions. */
 export async function accountRows(db, userId) {
   const tables = ['books', 'profile', 'actions', 'goals', 'goal_items', 'sequences', 'sequence_items', 'events', 'drafts', 'custom_areas',
-    'workout_exercises', 'workout_templates', 'workout_sessions', 'body_measurements', 'workout_ratings'];
+    'workout_exercises', 'workout_templates', 'workout_sessions', 'body_measurements', 'workout_ratings', 'mood_entries'];
   const rows = [];
   for (const table of tables) {
     const result = await db.query(`select id, data from progress_sync.${table} where user_id=$1 and deleted_at is null`, [userId]);

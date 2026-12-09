@@ -54,7 +54,7 @@ test('the three densities draw the same model, pieces and handlers', () => {
 test('a workout cycle is the same card, alone or inside a sequence, with the module in charge of completing it', () => {
   assert.equal(source.match(/<TreinoNoCiclo key=/g)?.length, 2);
   assert.match(habitCard, /contador: treino \? treino\.placar/);
-  assert.match(habitCard, /onIniciar: agua \|\| botica \|\| treino \? undefined/);
+  assert.match(habitCard, /onIniciar: agua \|\| botica \|\| treino \|\| habit\.sourceModule === 'modulo_mare' \? undefined/);
 });
 
 test('cycles are grouped in one cord per element, one open at a time, and the toolbar keeps the seal trail', () => {

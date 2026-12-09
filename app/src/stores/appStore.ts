@@ -23,6 +23,7 @@ import { createReadingSlice } from './app/reading';
 import { createTimerSlice } from './app/timer';
 import { createHydrationSlice } from './app/hydration';
 import { createBoticaSlice } from './app/botica';
+import { createMareSlice } from './app/mare';
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -64,6 +65,7 @@ export const useAppStore = create<AppState>()(
       ...createTimerSlice(set, get),
       ...createHydrationSlice(set, get),
       ...createBoticaSlice(set, get),
+      ...createMareSlice(set, get),
     });
     },
     {
@@ -95,6 +97,7 @@ export const useAppStore = create<AppState>()(
         quests: state.quests,
         drafts: state.drafts,
         books: state.books,
+        mares: state.mares,
       }),
     }
   )

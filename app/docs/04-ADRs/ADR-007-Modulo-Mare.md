@@ -26,10 +26,10 @@ O capítulo [07-Principios-de-UX-e-Fluxos](../02-Platform-Architecture/07-Princi
 
 Sem regra nova: os +5 são a base do ciclo comum. O ciclo **"Maré do dia"** (`sourceModule: 'modulo_mare'`) paga quando é concluído, uma vez por dia, como qualquer ciclo. Não tem tempo previsto nem "Executar", então paga os 5 sem a régua de tempo. Registrar sem o ciclo nos Ciclos não paga (um motor de pontuação só).
 
-**A confirmar com Matheus:**
-- (a) Os +5 saem uma vez por dia (leitura acima) ou a cada registro?
-- (b) O ciclo entra na Harmonia do dia como ciclo comum (como a Botica) ou fica de fora (como a água)?
-- (c) Se pede um registro por dia ou tem meta ajustável de 1 a 3.
+**Confirmado por Matheus (09/12/2026):**
+- (a) Os +5 saem **uma vez por dia**, pelo ciclo concluído.
+- (b) O ciclo **entra na Harmonia do dia como ciclo comum** (como a Botica).
+- (c) **Meta de 1 registro por dia**, sem ajuste.
 
 ## Desenho
 
