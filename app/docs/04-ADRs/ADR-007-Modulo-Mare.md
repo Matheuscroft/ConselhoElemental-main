@@ -16,7 +16,7 @@ O capítulo [07-Principios-de-UX-e-Fluxos](../02-Platform-Architecture/07-Princi
 
 ## Decisões de Matheus (09/12/2026)
 
-1. **Nome: Maré**, provisório.
+1. **Nome: Maré**, definitivo por ora (Matheus, 09/12/2026).
 2. **Régua de 7 degraus**: Muito desagradável, Desagradável, Um pouco desagradável, Neutro, Um pouco agradável, Agradável, Muito agradável. Guardada como inteiro de −3 a +3.
 3. **Subárea nova** em Emoções & Saúde Mental: **"Humor e emoções"** (`sub-emocoes-humor`, Água).
 4. **Pontos: +5 de Água na área Emoções (subárea Humor e emoções), seja qual for o registro.** O valor da régua, as emoções e os motivos nunca mudam os pontos.
@@ -75,8 +75,8 @@ Cartão `mare` no painel (`src/lib/santuario/painel.ts`, `src/components/santuar
 
 ### Ciclos
 
-- O ciclo é opcional: o módulo funciona sem ele.
-- Botões "Colocar nos Ciclos" e "Tirar dos Ciclos", como na Leitura.
+- O módulo funciona sem o ciclo. **Registrar paga os +5 de Água do dia de qualquer jeito**, na Maré ou pelo cartão dos Ciclos; estar nos Ciclos só decide se ele **conta na Harmonia do dia** (Matheus, 09/12/2026). Pode ser tirado a qualquer momento.
+- Botões "Colocar nos Ciclos" e "Tirar dos Ciclos" no topo da tela da Maré, sem seção própria.
 - Com o ciclo, o cartão nos Ciclos mostra a cor e as emoções do dia e tem o botão "Registrar". Esse botão abre o fluxo, no estilo do link da Hidratação.
 - O primeiro registro do dia conclui o ciclo naquela data, inclusive em dia passado registrado pela faixa de dias.
 - Apagar o último registro do dia desfaz a conclusão.
@@ -109,6 +109,6 @@ Cartão `mare` no painel (`src/lib/santuario/painel.ts`, `src/components/santuar
    - motivos dos dias agradáveis e dos desagradáveis;
    - cruzamentos com treino, hidratação, Botica e Leitura;
    - fase da Lua como curiosidade, sem efeito mecânico (capítulo de astrologia);
-   - eixo de energia (arrastar a figura nas duas direções);
-   - lembrete opcional à noite pelo Web Push da Botica.
+   - eixo de energia: segunda régua opcional (não é arrasto 2D), que também muda a água; emoções filtradas pelo quadrante, com "Mostrar mais"; padrões de energia (quadrantes e cruzamentos);
+   - lembrete opcional à noite: fica para o Web Push de todos os módulos, em outra ocasião (Matheus, 09/12/2026).
 3. **Extras:** exportar, reflexão com IA só a pedido, apoio discreto (ex.: CVV 188) depois de vários dias muito desagradáveis, se Matheus aprovar.
