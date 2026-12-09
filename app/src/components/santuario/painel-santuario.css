@@ -11,7 +11,7 @@
 .sp-vazio { margin: 0 0 12px; }
 
 .sp-grade { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: var(--sp-linha); gap: 12px; }
-.sp-cartao { position: relative; min-width: 0; min-height: 0; overflow: visible; padding: 0; margin: 0 !important; }
+.sp-cartao { container-type: inline-size; position: relative; min-width: 0; min-height: 0; overflow: visible; padding: 0; margin: 0 !important; }
 .sp-conteudo { height: 100%; min-height: 0; }
 
 /* O cartão da Botica fala na cor da terra; o dos treinos, no latão do módulo. */
@@ -31,6 +31,12 @@
 /* Em uma coluna o título cabe inteiro: um degrau menor e sem espaçar as letras. */
 :is([data-tamanho='1x1'], [data-tamanho='1x2']) > .sp-cabeca { gap: 6px; }
 :is([data-tamanho='1x1'], [data-tamanho='1x2']) > .sp-cabeca h3 { font-size: var(--ds-text-body); letter-spacing: 0; }
+/* Quando o título "Hidratação" não cabe ao lado do ícone (celular estreito ou fonte do sistema maior; 6,6 rem é o título, o resto é ícone, vão e margens), o cartão de uma coluna perde o ícone, o título desce um degrau se ainda assim faltar espaço e o texto de baixo quebra linha em vez de cortar. */
+@container (max-width: calc(56px + 6.6rem)) {
+  .sp-cartao :is([data-tamanho='1x1'], [data-tamanho='1x2']) > .sp-cabeca > svg.sp-sigilo { display: none !important; /* o ArcaneIcon fixa o display no próprio elemento */ }
+  .sp-cartao [data-tamanho='1x1'] > :is(.agua-atalho.sp-agua, .sp-treino-selo) { inline-size: 48px; block-size: 48px; }
+  [data-tamanho='1x1'] { gap: 6px; }
+}
 .sp-seta { flex: none; color: rgb(var(--el-muted)); }
 /* O cartão inteiro é o link: o título estica sobre ele, e os botões ficam acima. */
 .sp-esticado { color: inherit; text-decoration: none; }
@@ -103,7 +109,7 @@
 /* Hidratação: o mesmo recipiente redondo do atalho de Ciclos, aqui como desenho (o cartão é o link). */
 .sp-cartao .agua-atalho.sp-agua { position: static; translate: none; flex: none; inline-size: 64px; block-size: 64px; }
 .sp-cartao [data-tamanho='1x1'] > .agua-atalho.sp-agua { align-self: center; margin-block: auto; }
-.sp-agua-legenda { margin: 0; text-align: center; font-size: var(--ds-text-micro); font-variant-numeric: tabular-nums; color: rgb(var(--el-muted)); white-space: nowrap; }
+.sp-agua-legenda { margin: 0; text-align: center; font-size: var(--ds-text-micro); font-variant-numeric: tabular-nums; color: rgb(var(--el-muted)); text-wrap: balance; line-height: 1.25; overflow-wrap: anywhere; }
 .sp-agua-topo { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .sp-agua-topo > div { display: grid; gap: 4px; min-width: 0; }
 [data-tamanho='1x2'] > .sp-agua-topo { flex-direction: column; gap: 6px; text-align: center; }
@@ -153,4 +159,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .sp-cartao { transition: transform var(--ds-dur-curta, .18s) ease, box-shadow var(--ds-dur-curta, .18s) ease; }
+}
+@container (max-width: calc(28px + 6.6rem)) {
+  :is([data-tamanho='1x1'], [data-tamanho='1x2']) > .sp-cabeca h3 { font-size: var(--ds-text-small); }
 }
