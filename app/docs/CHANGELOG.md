@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 09/12/2026 · `ef4a237` · Ciclos: sai o atalho redondo de água entre a Lua e a estação (a água segue no cartão do Santuário, na página de Hidratação e no ciclo de água). Sem mudança de XP nem de Prana.
 - 09/12/2026 · `a0b8be7` · Santuário, cartão da Botica: no tamanho largo o anel do dia vai para o canto do título, o horário sobe para o rótulo e o nome da dose ganha duas linhas, com o botão à direita; no alto a próxima dose usa a largura toda (nome em até três linhas) e o botão ocupa o rodapé. Só aparência.
 - 09/12/2026 · `aa4f98a` · Santuário: conserta o painel que ficava estreito e centralizado no celular (vinha de um recurso de CSS que deixava o tamanho do cartão depender do conteúdo). Agora o painel mede o que cabe em cada cartão de uma coluna e só diminui o título e o selo quando falta espaço; o ícone fica. Só aparência.
 - 09/12/2026 · `379dbe4` · Santuário: nos cartões de uma coluna o ícone do título volta a aparecer (a versão anterior o escondia); quando falta espaço em celular estreito ou com fonte maior, é o título que fica menor. Só aparência.
