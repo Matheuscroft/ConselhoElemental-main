@@ -97,3 +97,9 @@
 
 /* A régua opcional da energia. */
 .mare-energia { display: grid; justify-items: center; gap: 8px; inline-size: 100%; }
+
+/* O cuidado discreto: calmo, sem vermelho e sem alarme. */
+.mare-apoio { display: grid; gap: 8px; padding: 16px; border-radius: 16px; border: 1px solid rgb(var(--el-agua, 120 160 200) / .4); background: rgb(var(--el-agua, 120 160 200) / .08); }
+.mare-apoio p { margin: 0; font-size: var(--ds-text-small); line-height: 1.55; }
+.mare-apoio a { color: inherit; text-decoration: underline; }
+.mare-nota-opcao { display: flex; align-items: center; gap: 8px; font-size: var(--ds-text-small); }

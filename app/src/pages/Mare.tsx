@@ -8,6 +8,9 @@ import { RegistroDeMare } from '@/components/mare/RegistroDeMare';
 import { Semana } from '@/components/mare/Semana';
 import { MesDaMare, PadroesDaMare } from '@/components/mare/PadroesDaMare';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { CHAVE_DO_APOIO, DIAS_PARA_APOIO, mostrarApoio } from '@/lib/mare/apoio';
+import { baixar, paraCsv, paraJson } from '@/lib/mare/exportar';
+import { IA_DISPONIVEL, MENSAGEM_IA_INDISPONIVEL } from '@/lib/mare/reflexao';
 import { AREA_EMOCOES, EMOCOES, MOTIVOS, chaveDoDia, dataDaChave, degrauDe, nomeDaEnergia, registrosDoDia, valorDoDia, type RegistroMare } from '@/lib/mare/registros';
 import { mareNosCiclos } from '@/stores/app/mare';
 import { useAppStore } from '@/stores/appStore';
@@ -33,6 +36,15 @@ export function Mare() {
   const [registrando, setRegistrando] = useState(params.get('registrar') === '1'), [editando, setEditando] = useState<RegistroMare | undefined>();
   const [apagar, setApagar] = useState<{ id: string } | 'todos' | null>(null), [mensagem, setMensagem] = useState('');
   const ciclo = mareNosCiclos(habits);
+  const [dispensadoEm, setDispensadoEm] = useState<string | null>(() => { try { return localStorage.getItem(CHAVE_DO_APOIO); } catch { return null; } });
+  const [incluirNota, setIncluirNota] = useState(false), [aviso, setAviso] = useState('');
+  const apoio = mostrarApoio(mares, hoje, dispensadoEm);
+  const dispensarApoio = () => { try { localStorage.setItem(CHAVE_DO_APOIO, hoje); } catch { /* sem armazenamento: o cartão só some nesta visita */ } setDispensadoEm(hoje); };
+  const exportar = (formato: 'csv' | 'json') => {
+    const opcoes = { incluirNota }, base = `mare-${hoje}`;
+    if (formato === 'csv') baixar(`${base}.csv`, paraCsv(mares, opcoes), 'text/csv'); else baixar(`${base}.json`, paraJson(mares, opcoes), 'application/json');
+    setAviso(`Arquivo ${formato.toUpperCase()} baixado no seu aparelho${incluirNota ? ', com as notas' : ', sem as notas'}. Guarde-o com cuidado.`);
+  };
 
   const faixa = useMemo(() => Array.from({ length: 7 }, (_, i) => somarDias(fimDaFaixa, i - 6)), [fimDaFaixa]);
   const escolher = (data: Date) => { setParams(chaveDoDia(data) === hoje ? {} : { dia: chaveDoDia(data) }, { replace: true }); };
@@ -57,6 +69,12 @@ export function Mare() {
               : <button type="button" className="ds-botao" onClick={() => { putMareInCycles(); setMensagem('A Maré entrou nos Ciclos e passa a contar na Harmonia do dia.'); }}>Colocar nos Ciclos</button>}
           </div></div>
       </header>
+
+      {apoio && <aside className="mare-apoio" aria-label="Um cuidado">
+        <p><strong>Tem sido um período difícil.</strong> Os últimos {DIAS_PARA_APOIO} dias ou mais foram pesados. Conversar com alguém pode ajudar, e você não precisa passar por isso sozinho.</p>
+        <p>O CVV atende de graça, 24 horas, pelo telefone <a href="tel:188"><strong>188</strong></a> ou pelo chat em <a href="https://cvv.org.br" target="_blank" rel="noreferrer">cvv.org.br</a>. Em risco imediato, ligue 192 (SAMU).</p>
+        <div className="mare-acoes-linha"><button type="button" className="ds-elo" onClick={dispensarApoio}>Agora não</button></div>
+      </aside>}
 
       <section aria-labelledby={`${id}-dias`}>
         <div className="ds-secao"><h2 id={`${id}-dias`}>Dias</h2>
@@ -110,8 +128,17 @@ export function Mare() {
         <PadroesDaMare registros={mares} />
       </section>
 
-      {mares.length > 0 && <section aria-label="Dados da Maré">
-        <button type="button" className="ds-elo" onClick={() => setApagar('todos')}><Trash2 size={16} aria-hidden="true" />Apagar todos os registros</button>
+      {mares.length > 0 && <section aria-labelledby={`${id}-dados`}>
+        <h2 id={`${id}-dados`}>Seus dados</h2>
+        <p className="mare-dica">Os registros são seus. Nada sai do aparelho sem você pedir.</p>
+        <label className="mare-nota-opcao"><input type="checkbox" checked={incluirNota} onChange={event => setIncluirNota(event.target.checked)} /> Incluir as notas no arquivo</label>
+        <div className="mare-acoes-linha">
+          <button type="button" className="ds-botao" onClick={() => exportar('csv')}>Exportar CSV</button>
+          <button type="button" className="ds-elo" onClick={() => exportar('json')}>Exportar JSON</button>
+          <button type="button" className="ds-elo" onClick={() => setAviso(IA_DISPONIVEL ? '' : MENSAGEM_IA_INDISPONIVEL)}>Refletir com IA</button>
+        </div>
+        <p className="mare-mensagem" role="status">{aviso}</p>
+        <div className="mare-acoes-linha"><button type="button" className="ds-elo" onClick={() => setApagar('todos')}><Trash2 size={16} aria-hidden="true" />Apagar todos os registros</button></div>
       </section>}
     </div>
 
