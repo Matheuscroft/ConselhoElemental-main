@@ -31,11 +31,16 @@
 /* Em uma coluna o título cabe inteiro: um degrau menor e sem espaçar as letras. */
 :is([data-tamanho='1x1'], [data-tamanho='1x2']) > .sp-cabeca { gap: 6px; }
 :is([data-tamanho='1x1'], [data-tamanho='1x2']) > .sp-cabeca h3 { font-size: var(--ds-text-body); letter-spacing: 0; }
-/* Quando o título "Hidratação" não cabe ao lado do ícone (celular estreito ou fonte do sistema maior; 6,6 rem é o título, o resto é ícone, vão e margens), o cartão de uma coluna perde o ícone, o título desce um degrau se ainda assim faltar espaço e o texto de baixo quebra linha em vez de cortar. */
+/* Quando o título "Hidratação" não cabe ao lado do ícone (celular estreito ou fonte do sistema maior; 6,6 rem é o título, o resto é ícone, vão e margens), o cartão de uma coluna mantém o ícone, um pouco menor, e põe o título um degrau abaixo; o texto de baixo quebra linha em vez de cortar. */
 @container (max-width: calc(56px + 6.6rem)) {
-  .sp-cartao :is([data-tamanho='1x1'], [data-tamanho='1x2']) > .sp-cabeca > svg.sp-sigilo { display: none !important; /* o ArcaneIcon fixa o display no próprio elemento */ }
+  :is([data-tamanho='1x1'], [data-tamanho='1x2']) > .sp-cabeca h3 { font-size: var(--ds-text-small); }
+  .sp-cartao :is([data-tamanho='1x1'], [data-tamanho='1x2']) > .sp-cabeca > svg.sp-sigilo { width: 18px; height: 18px; }
   .sp-cartao [data-tamanho='1x1'] > :is(.agua-atalho.sp-agua, .sp-treino-selo) { inline-size: 48px; block-size: 48px; }
   [data-tamanho='1x1'] { gap: 6px; }
+}
+/* Fonte do sistema ainda maior: o título desce mais um degrau, e o ícone continua. */
+@container (max-width: calc(52px + 5.9rem)) {
+  :is([data-tamanho='1x1'], [data-tamanho='1x2']) > .sp-cabeca h3 { font-size: var(--ds-text-micro); }
 }
 .sp-seta { flex: none; color: rgb(var(--el-muted)); }
 /* O cartão inteiro é o link: o título estica sobre ele, e os botões ficam acima. */
@@ -159,7 +164,4 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .sp-cartao { transition: transform var(--ds-dur-curta, .18s) ease, box-shadow var(--ds-dur-curta, .18s) ease; }
-}
-@container (max-width: calc(28px + 6.6rem)) {
-  :is([data-tamanho='1x1'], [data-tamanho='1x2']) > .sp-cabeca h3 { font-size: var(--ds-text-small); }
 }
