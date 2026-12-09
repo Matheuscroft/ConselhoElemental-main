@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactElement } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactElement } from 'react';
 import { Move, Pencil, Plus, X } from 'lucide-react';
 import { useAppStore } from '@/stores/appStore';
 import {
@@ -61,6 +61,27 @@ export function PainelSantuario() {
     return () => document.removeEventListener('touchmove', parar);
   }, [gesto]);
   useEffect(() => () => { if (segurando.current) window.clearTimeout(segurando.current.timer); }, []);
+
+  // Aperto: em celular estreito ou com a fonte do sistema maior, o título ou o texto de um cartão de uma coluna pode não caber.
+  // Mede o que de fato coube e sobe um degrau (data-aperto 1, depois 2) até caber; o CSS diminui o título e o selo, e o ícone fica.
+  useLayoutEffect(() => {
+    const el = grade.current;
+    if (!el) return undefined;
+    const ajustar = () => {
+      el.querySelectorAll<HTMLElement>('.sp-cartao').forEach(cartao => {
+        const titulo = cartao.querySelector('h3'), corpo = cartao.querySelector<HTMLElement>('.sp-corpo');
+        if (!titulo || !corpo || !(cartao.dataset.tamanho === '1x1' || cartao.dataset.tamanho === '1x2')) { delete cartao.dataset.aperto; return; }
+        const cabe = () => titulo.scrollWidth <= titulo.clientWidth && corpo.scrollHeight <= corpo.clientHeight;
+        delete cartao.dataset.aperto;
+        for (const nivel of ['1', '2']) { if (cabe()) break; cartao.dataset.aperto = nivel; }
+      });
+    };
+    ajustar();
+    const observador = new ResizeObserver(ajustar);
+    observador.observe(el);
+    void document.fonts?.ready.then(ajustar);
+    return () => observador.disconnect();
+  });
 
   const comecarMover = (id: CartaoId, pointerId: number, x: number, y: number, de: Painel) => {
     const cartao = posicaoDe(id, de);
