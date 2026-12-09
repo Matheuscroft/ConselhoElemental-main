@@ -39,23 +39,33 @@ export const valorValido = (valor: unknown): valor is number => Number.isInteger
 export type Regiao = 'desagradavel' | 'neutra' | 'agradavel';
 export const regiaoDe = (valor: number): Regiao => valor < 0 ? 'desagradavel' : valor > 0 ? 'agradavel' : 'neutra';
 
-export interface Emocao { id: string; nome: string; regiao: Regiao }
-const emocoes = (regiao: Regiao, itens: ReadonlyArray<readonly [string, string]>): Emocao[] => itens.map(([id, nome]) => ({ id, nome, regiao }));
+export type EnergiaDaEmocao = 'baixa' | 'media' | 'alta';
+export interface Emocao { id: string; nome: string; regiao: Regiao; /** O quanto a emoção costuma ser ativa; "média" cabe em qualquer energia. */ energia: EnergiaDaEmocao }
+const B = 'baixa', M = 'media', A = 'alta';
+const emocoes = (regiao: Regiao, itens: ReadonlyArray<readonly [string, string, EnergiaDaEmocao]>): Emocao[] => itens.map(([id, nome, energia]) => ({ id, nome, regiao, energia }));
 /** Catálogo fixo, com ids estáveis: o que fica guardado é o id, o nome pode ser reescrito sem quebrar os registros. */
 export const EMOCOES: ReadonlyArray<Emocao> = [
-  ...emocoes('desagradavel', [['ansioso', 'Ansioso'], ['preocupado', 'Preocupado'], ['estressado', 'Estressado'], ['sobrecarregado', 'Sobrecarregado'], ['irritado', 'Irritado'],
-    ['com-raiva', 'Com raiva'], ['frustrado', 'Frustrado'], ['triste', 'Triste'], ['decepcionado', 'Decepcionado'], ['solitario', 'Solitário'], ['desanimado', 'Desanimado'],
-    ['cansado', 'Cansado'], ['com-medo', 'Com medo'], ['culpado', 'Culpado'], ['envergonhado', 'Envergonhado'], ['com-ciume', 'Com ciúme'], ['inseguro', 'Inseguro']]),
-  ...emocoes('neutra', [['indiferente', 'Indiferente'], ['pensativo', 'Pensativo'], ['distraido', 'Distraído'], ['entediado', 'Entediado'], ['surpreso', 'Surpreso']]),
-  ...emocoes('agradavel', [['calmo', 'Calmo'], ['em-paz', 'Em paz'], ['aliviado', 'Aliviado'], ['satisfeito', 'Satisfeito'], ['grato', 'Grato'], ['contente', 'Contente'],
-    ['feliz', 'Feliz'], ['animado', 'Animado'], ['empolgado', 'Empolgado'], ['confiante', 'Confiante'], ['orgulhoso', 'Orgulhoso'], ['esperancoso', 'Esperançoso'],
-    ['amado', 'Amado'], ['inspirado', 'Inspirado'], ['corajoso', 'Corajoso'], ['divertido', 'Divertido']]),
+  ...emocoes('desagradavel', [['ansioso', 'Ansioso', A], ['preocupado', 'Preocupado', A], ['estressado', 'Estressado', A], ['sobrecarregado', 'Sobrecarregado', A], ['irritado', 'Irritado', A],
+    ['com-raiva', 'Com raiva', A], ['frustrado', 'Frustrado', A], ['triste', 'Triste', B], ['decepcionado', 'Decepcionado', B], ['solitario', 'Solitário', B], ['desanimado', 'Desanimado', B],
+    ['cansado', 'Cansado', B], ['com-medo', 'Com medo', A], ['culpado', 'Culpado', B], ['envergonhado', 'Envergonhado', B], ['com-ciume', 'Com ciúme', A], ['inseguro', 'Inseguro', M]]),
+  ...emocoes('neutra', [['indiferente', 'Indiferente', B], ['pensativo', 'Pensativo', M], ['distraido', 'Distraído', M], ['entediado', 'Entediado', B], ['surpreso', 'Surpreso', A]]),
+  ...emocoes('agradavel', [['calmo', 'Calmo', B], ['em-paz', 'Em paz', B], ['aliviado', 'Aliviado', B], ['satisfeito', 'Satisfeito', B], ['grato', 'Grato', M], ['contente', 'Contente', M],
+    ['feliz', 'Feliz', M], ['animado', 'Animado', A], ['empolgado', 'Empolgado', A], ['confiante', 'Confiante', M], ['orgulhoso', 'Orgulhoso', M], ['esperancoso', 'Esperançoso', M],
+    ['amado', 'Amado', M], ['inspirado', 'Inspirado', A], ['corajoso', 'Corajoso', A], ['divertido', 'Divertido', A]]),
 ];
-/** As emoções da região da régua primeiro; com `todas`, o resto vem atrás. */
-export const emocoesDaRegua = (valor: number, todas = false): Emocao[] => {
-  const regiao = regiaoDe(valor);
-  const daRegiao = EMOCOES.filter(item => item.regiao === regiao);
-  return todas ? [...daRegiao, ...EMOCOES.filter(item => item.regiao !== regiao)] : daRegiao;
+/** A energia da régua (−3 a +3) em baixa, média ou alta; `null` quando a pessoa não informou. */
+export const faixaDaEnergia = (energia: number | null | undefined): EnergiaDaEmocao | null => energia === null || energia === undefined ? null : energia <= -1 ? 'baixa' : energia >= 1 ? 'alta' : 'media';
+/**
+ * As emoções do quadrante da régua: o lado (agradável, neutro, desagradável) e, se a energia foi informada, a energia.
+ * Energia média na régua mostra o lado inteiro; uma emoção de energia média cabe em qualquer energia.
+ * Com `todas`, o resto vem atrás: primeiro o que sobrou do lado, depois o outro lado.
+ */
+export const emocoesDaRegua = (valor: number, todas = false, energia?: number | null): Emocao[] => {
+  const regiao = regiaoDe(valor), faixa = faixaDaEnergia(energia);
+  const doLado = EMOCOES.filter(item => item.regiao === regiao);
+  const doQuadrante = faixa === null || faixa === 'media' ? doLado : doLado.filter(item => item.energia === faixa || item.energia === 'media');
+  if (!todas) return doQuadrante;
+  return [...doQuadrante, ...doLado.filter(item => !doQuadrante.includes(item)), ...EMOCOES.filter(item => item.regiao !== regiao)];
 };
 
 export interface Motivo { id: string; nome: string; /** A área padrão, para cruzar depois; `null` quando não há. */ areaId: string | null }

@@ -87,9 +87,9 @@ export function RegistroDeMare({ dia, editando, aoFechar }: { dia: Date; editand
       <h2 id={`${id}-t`} className="mare-titulo">O que você está sentindo?</h2>
       <p className="mare-dica">Pode escolher mais de uma. Pular também vale.</p>
       <ul className="mare-chips mare-chips-escolha" aria-label="Emoções">
-        {emocoesDaRegua(valor, todas).map(item => <li key={item.id}><button type="button" aria-pressed={emocoes.includes(item.id)} onClick={() => setEmocoes(atual => alternar(atual, item.id))}>{item.nome}</button></li>)}
+        {emocoesDaRegua(valor, todas, energia).map(item => <li key={item.id}><button type="button" aria-pressed={emocoes.includes(item.id)} onClick={() => setEmocoes(atual => alternar(atual, item.id))}>{item.nome}</button></li>)}
       </ul>
-      <button type="button" className="ds-elo" onClick={() => setTodas(valor => !valor)}>{todas ? 'Ver só as próximas da régua' : 'Ver todas'}</button>
+      <button type="button" className="ds-elo" onClick={() => setTodas(valor => !valor)}>{todas ? 'Mostrar menos' : 'Mostrar mais'}</button>
       <div className="mare-acoes"><button type="button" className="ds-botao" onClick={seguir}>{emocoes.length ? 'Continuar' : 'Pular'}</button></div>
     </>}
     {passo === 'motivos' && <>

@@ -2,7 +2,7 @@
  * Maré, fase 2 (ADR-007): padrões lidos dos registros. Tudo puro e só leitura: nada aqui muda pontos, nada diagnostica e
  * nenhum cruzamento afirma causa ("coincide com", nunca "causa"). Cruzamento e Lua só aparecem com dias suficientes.
  */
-import { EMOCOES, MOTIVOS, chaveDoDia, dataDaChave, valorDoDia, type RegistroMare } from './registros';
+import { EMOCOES, MOTIVOS, chaveDoDia, dataDaChave, faixaDaEnergia, regiaoDe, valorDoDia, type RegistroMare } from './registros';
 
 /** Dias de registro mínimos de cada lado para um cruzamento ou uma fase da Lua aparecer: antes disso é acaso. */
 export const MINIMO_DE_DIAS = 3;
@@ -61,13 +61,43 @@ const arredondar = (valor: number) => Math.round(valor * 10) / 10;
  */
 export function cruzamentos(registros: readonly RegistroMare[], atividades: ReadonlyArray<{ id: string; nome: string; dias: ReadonlySet<string> }>): Cruzamento[] {
   const humores = [...new Set(registros.map(item => item.dia))].map(dia => ({ dia, valor: valorDoDia(registros, dia) as number }));
+  return comparar(humores, atividades);
+}
+
+/** A energia média de um dia: só conta os registros que informaram a energia. Sem nenhum, nulo. */
+export function energiaDoDia(registros: readonly RegistroMare[], dia: string): number | null {
+  const valores = registros.filter(item => item.dia === dia && item.energia !== null && item.energia !== undefined).map(item => item.energia as number);
+  return valores.length ? Math.max(-3, Math.min(3, Math.round(media(valores)))) : null;
+}
+
+/** Como `cruzamentos`, mas com a energia do dia: só entram os dias em que a energia foi informada. */
+export function cruzamentosDeEnergia(registros: readonly RegistroMare[], atividades: ReadonlyArray<{ id: string; nome: string; dias: ReadonlySet<string> }>): Cruzamento[] {
+  const energias = [...new Set(registros.map(item => item.dia))].flatMap(dia => { const valor = energiaDoDia(registros, dia); return valor === null ? [] : [{ dia, valor }]; });
+  return comparar(energias, atividades);
+}
+
+function comparar(dias: ReadonlyArray<{ dia: string; valor: number }>, atividades: ReadonlyArray<{ id: string; nome: string; dias: ReadonlySet<string> }>): Cruzamento[] {
   return atividades.flatMap(atividade => {
-    const com = humores.filter(item => atividade.dias.has(item.dia)).map(item => item.valor);
-    const sem = humores.filter(item => !atividade.dias.has(item.dia)).map(item => item.valor);
+    const com = dias.filter(item => atividade.dias.has(item.dia)).map(item => item.valor);
+    const sem = dias.filter(item => !atividade.dias.has(item.dia)).map(item => item.valor);
     if (com.length < MINIMO_DE_DIAS || sem.length < MINIMO_DE_DIAS) return [];
     const [mediaCom, mediaSem] = [arredondar(media(com)), arredondar(media(sem))];
     return [{ id: atividade.id, nome: atividade.nome, diasCom: com.length, diasSem: sem.length, mediaCom, mediaSem, diferenca: arredondar(mediaCom - mediaSem) }];
   });
+}
+
+export type LadoDoAgrado = 'desagradavel' | 'neutra' | 'agradavel';
+export interface Quadrantes { total: number; porLado: Record<LadoDoAgrado, { baixa: number; media: number; alta: number }> }
+/** Quantos registros caem em cada quadrante (agrado × energia). Só conta quem informou a energia; abaixo do mínimo, nada. */
+export function quadrantes(registros: readonly RegistroMare[]): Quadrantes | null {
+  const porLado: Quadrantes['porLado'] = { desagradavel: { baixa: 0, media: 0, alta: 0 }, neutra: { baixa: 0, media: 0, alta: 0 }, agradavel: { baixa: 0, media: 0, alta: 0 } };
+  let total = 0;
+  for (const item of registros) {
+    const faixa = faixaDaEnergia(item.energia);
+    if (!faixa) continue;
+    porLado[regiaoDe(item.valor)][faixa] += 1; total += 1;
+  }
+  return total >= MINIMO_DE_DIAS ? { total, porLado } : null;
 }
 
 export interface FaseComHumor { nome: string; icone: string; dias: number; media: number }

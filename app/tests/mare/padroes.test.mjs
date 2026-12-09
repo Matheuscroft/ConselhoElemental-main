@@ -59,3 +59,17 @@ test('humor por fase da Lua: só fases com dias suficientes, e a fase vem de que
   const r = m.humorPorFaseDaLua(lista, fase);
   assert.deepEqual(r.map(i => [i.nome, i.dias, i.media]), [['Lua Cheia', 3, 2]]);
 });
+
+test('padrões de energia: quadrantes e cruzamentos só com os dias que informaram a energia', () => {
+  const { quadrantes, cruzamentosDeEnergia, energiaDoDia } = m;
+  const r = (dia, valor, energia) => ({ id: dia + valor, registradoEm: dia + 'T12:00:00', dia, tipo: 'dia', valor, energia, emocoes: [], motivos: [] });
+  assert.equal(quadrantes([r('2026-12-01', -2, 3), r('2026-12-02', 1, null)]), null, 'abaixo do mínimo');
+  const q = quadrantes([r('2026-12-01', -2, 3), r('2026-12-02', -2, -3), r('2026-12-03', 2, 0), r('2026-12-04', 2, null)]);
+  assert.equal(q.total, 3);
+  assert.deepEqual(q.porLado.desagradavel, { baixa: 1, media: 0, alta: 1 });
+  assert.equal(q.porLado.agradavel.media, 1);
+  assert.equal(energiaDoDia([r('2026-12-04', 2, null)], '2026-12-04'), null);
+  const regs = ['01', '02', '03', '04', '05', '06'].map((d, i) => r('2026-12-' + d, 0, i < 3 ? 3 : -3));
+  const [c] = cruzamentosDeEnergia(regs, [{ id: 'treino', nome: 'Treino', dias: new Set(['2026-12-01', '2026-12-02', '2026-12-03']) }]);
+  assert.deepEqual([c.mediaCom, c.mediaSem], [3, -3]);
+});

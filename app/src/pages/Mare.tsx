@@ -10,7 +10,6 @@ import { MesDaMare, PadroesDaMare } from '@/components/mare/PadroesDaMare';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { AREA_EMOCOES, EMOCOES, MOTIVOS, chaveDoDia, dataDaChave, degrauDe, nomeDaEnergia, registrosDoDia, valorDoDia, type RegistroMare } from '@/lib/mare/registros';
 import { mareNosCiclos } from '@/stores/app/mare';
-import { isHabitCompletedOnDate } from '@/stores/app/helpers';
 import { useAppStore } from '@/stores/appStore';
 import './mare.css';
 
@@ -51,7 +50,12 @@ export function Mare() {
       <header className="mare-topo">
         <AguaDoHumor valor={valorHoje} tamanho={150} titulo={valorHoje === null ? 'A água de hoje, em repouso' : `A água de hoje: ${degrauDe(valorHoje).nome}`} />
         <div><h1>Maré</h1>
-          <p>{valorHoje === null ? 'Hoje ainda sem registro. Como você está?' : `Hoje: ${degrauDe(valorHoje).nome.toLowerCase()}.`}</p></div>
+          <p>{valorHoje === null ? 'Hoje ainda sem registro. Como você está?' : `Hoje: ${degrauDe(valorHoje).nome.toLowerCase()}.`}</p>
+          <div className="mare-acoes-linha">
+            {ciclo
+              ? <button type="button" className="ds-elo" onClick={() => { takeMareOutOfCycles(); setMensagem('A Maré saiu dos Ciclos. Registrar continua somando pontos, mas ela deixa de contar na Harmonia.'); }}>Tirar dos Ciclos</button>
+              : <button type="button" className="ds-botao" onClick={() => { putMareInCycles(); setMensagem('A Maré entrou nos Ciclos e passa a contar na Harmonia do dia.'); }}>Colocar nos Ciclos</button>}
+          </div></div>
       </header>
 
       <section aria-labelledby={`${id}-dias`}>
@@ -106,22 +110,9 @@ export function Mare() {
         <PadroesDaMare registros={mares} />
       </section>
 
-      <section aria-labelledby={`${id}-ciclo`}>
-        <div className="ds-secao"><h2 id={`${id}-ciclo`}>Ciclo "Maré do dia"</h2></div>
-        <p className="mare-dica">Opcional. Com o ciclo nos Ciclos, o primeiro registro do dia o conclui (+5 de Água em Emoções, uma vez por dia). Sem ele você registra do mesmo jeito, sem pontos.</p>
-        <div className="mare-acoes-linha">
-          {ciclo
-            ? <><span className="mare-situacao">{isHabitCompletedOnDate(ciclo, new Date()) ? 'Nos Ciclos, concluído hoje.' : 'Nos Ciclos.'}</span>
-              <button type="button" className="ds-elo" onClick={() => { takeMareOutOfCycles(); setMensagem('A Maré saiu dos Ciclos. O que foi feito fica.'); }}>Tirar dos Ciclos</button></>
-            : <button type="button" className="ds-botao" onClick={() => { putMareInCycles(); setMensagem('A Maré entrou nos Ciclos.'); }}>Colocar nos Ciclos</button>}
-        </div>
-      </section>
-
-      <section aria-labelledby={`${id}-privado`}>
-        <div className="ds-secao"><h2 id={`${id}-privado`}>Só seu</h2></div>
-        <p className="mare-dica">Registro emocional é dado de saúde: é seu, a nota nunca aparece em notificações e nada vai para a IA sem você pedir. A Maré não faz diagnóstico nem avalia você; ela só guarda o que você mesmo anotou.</p>
-        {mares.length > 0 && <button type="button" className="ds-elo" onClick={() => setApagar('todos')}><Trash2 size={16} aria-hidden="true" />Apagar todos os registros</button>}
-      </section>
+      {mares.length > 0 && <section aria-label="Dados da Maré">
+        <button type="button" className="ds-elo" onClick={() => setApagar('todos')}><Trash2 size={16} aria-hidden="true" />Apagar todos os registros</button>
+      </section>}
     </div>
 
     <AlertDialog open={apagar !== null} onOpenChange={aberto => { if (!aberto) setApagar(null); }}>
@@ -131,7 +122,7 @@ export function Mare() {
           <AlertDialogDescription>{apagar === 'todos'
             ? 'Todos os registros de humor, emoções, motivos e notas saem deste aparelho e da sua conta. Não dá para desfazer.'
             : 'O registro sai deste aparelho e da sua conta. Não dá para desfazer.'}
-          {ciclo ? ' Se o ciclo da Maré estava concluído só por causa dele, a conclusão é desfeita.' : ''}</AlertDialogDescription>
+          {' Se era o último do dia, os pontos do dia saem junto.'}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancelar</AlertDialogCancel>

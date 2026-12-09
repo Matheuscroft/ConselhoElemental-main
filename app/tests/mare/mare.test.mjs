@@ -79,12 +79,15 @@ test('um dia passado fica no meio-dia dele; o humor do dia e a semana saem dos r
   assert.deepEqual([semana.length, semana[6].dia, semana[6].registros, semana[5].valor, semana[0].registros], [7, hoje, 2, -3, 0]);
 });
 
-test('sem o ciclo nos Ciclos, registrar não paga nada', () => {
+test('sem o ciclo nos Ciclos, registrar paga +5 do mesmo jeito, mas o ciclo fica fora da rotina e da Harmonia', () => {
   const { core } = fixture();
   const s = () => core.getState();
   s().addMare(agora);
-  assert.equal(s().habits.some(habit => habit.sourceModule === 'modulo_mare'), false);
-  assert.deepEqual([s().user.xp_water, s().user.xp_fire, s().user.xp_earth, s().user.xp_air], [0, 0, 0, 0]);
+  assert.equal(ciclo(s).completions.length, 1);
+  assert.equal(s().user.xp_water, 5);
+  assert.ok(ciclo(s).recurrenceConfig.until, 'a agenda termina ontem: não aparece hoje nem entra no que estava agendado');
+  s().addMare({ tipo: 'dia', valor: 1 });
+  assert.equal(s().user.xp_water, 5, 'o segundo registro do dia não paga de novo');
 });
 
 test('o ciclo Maré do dia: o primeiro registro conclui e paga +5 de Água uma vez; o segundo não paga; apagar o último desfaz; o Prana não muda', () => {
@@ -139,7 +142,7 @@ test('colocar nos Ciclos depois de registrar conclui hoje; tirar guarda o feito;
   assert.ok(ciclo(s).recurrenceConfig.until);
   assert.equal(ciclo(s).completions.length, 1);
   s().addMare({ tipo: 'agora', valor: 1 });
-  assert.equal(ciclo(s).completions.length, 1, 'fora dos Ciclos nada paga nem desfaz');
+  assert.equal(ciclo(s).completions.length, 1, 'fora dos Ciclos o dia continua pago uma vez só');
   const id = ciclo(s).id;
   s().putMareInCycles();
   assert.equal(ciclo(s).id, id);
@@ -222,6 +225,6 @@ test('a energia é opcional, de −3 a +3, nunca muda pontos e a correção pode
   assert.equal(s().updateMare(com.id, { tipo: 'dia', valor: -2 }).energia, null);
   assert.equal(mare.nomeDaEnergia(-3), 'Sem energia');
   assert.equal(mare.nomeDaEnergia(3), 'Muita energia');
-  assert.deepEqual([s().user.xp_water, s().user.xp_fire], [0, 0]);
+  assert.deepEqual([s().user.xp_water, s().user.xp_fire], [5, 0.5], 'só o +5 do dia (ciclo comum); a energia não soma nada');
   assert.equal(mare.valorDoDia(s().mares, mare.chaveDoDia(new Date())), -2, 'o humor do dia vem só do agrado');
 });

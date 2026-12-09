@@ -4,12 +4,13 @@ import { corDaAgua } from './AguaDoHumor';
 import { getMoonPhase } from '@/constants';
 import { completionDay } from '@/lib/cycles/completion-day';
 import { chaveDoDia, degrauDe, type RegistroMare } from '@/lib/mare/registros';
-import { MINIMO_DE_DIAS, cruzamentos, emocoesMaisFrequentes, humorPorFaseDaLua, mesDe, motivosMaisFrequentes, motivosPorTipoDeDia, naJanela } from '@/lib/mare/padroes';
+import { MINIMO_DE_DIAS, cruzamentos, cruzamentosDeEnergia, emocoesMaisFrequentes, humorPorFaseDaLua, mesDe, motivosMaisFrequentes, motivosPorTipoDeDia, naJanela, quadrantes } from '@/lib/mare/padroes';
 import { useAppStore } from '@/stores/appStore';
 import { useWorkoutStore } from '@/stores/workoutStore';
 
 const SEMANA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 const JANELAS = [{ dias: 30, nome: '30 dias' }, { dias: 90, nome: '90 dias' }, { dias: 0, nome: 'Tudo' }] as const;
+const LADOS = [['desagradavel', 'Desagradável'], ['neutra', 'Neutro'], ['agradavel', 'Agradável']] as const;
 const comVirgula = (valor: number) => valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 
 /** O mês num calendário colorido pelas marés. Tocar num dia abre aquele dia na tela inicial. */
@@ -56,6 +57,8 @@ export function PadroesDaMare({ registros }: { registros: readonly RegistroMare[
     ];
   }, [habits, historico]);
   const cruzados = useMemo(() => cruzamentos(lista, atividades), [lista, atividades]);
+  const cruzadosEnergia = useMemo(() => cruzamentosDeEnergia(lista, atividades), [lista, atividades]);
+  const quadro = useMemo(() => quadrantes(lista), [lista]);
   const luas = useMemo(() => humorPorFaseDaLua(lista, getMoonPhase), [lista]);
   const porTipo = useMemo(() => motivosPorTipoDeDia(lista), [lista]);
 
@@ -76,6 +79,15 @@ export function PadroesDaMare({ registros }: { registros: readonly RegistroMare[
       : <ul className="mare-ranking">{cruzados.map(item => <li key={item.id}><span>{item.nome}</span>
         <small>{item.diasCom} dias com: {comVirgula(item.mediaCom)} · {item.diasSem} sem: {comVirgula(item.mediaSem)} (de −3 a +3)</small></li>)}</ul>}
     {cruzados.length > 0 && <p className="mare-dica">Coincidência não é causa: isto só mostra o que andou junto nos seus registros.</p>}
+    <h3>Energia</h3>
+    {quadro === null ? <p className="mare-dica">Aparece depois de {MINIMO_DE_DIAS} registros com a energia informada.</p> : <>
+      <ul className="mare-ranking">{LADOS.map(([lado, nome]) => <li key={lado}><span>{nome}</span>
+        <small>energia baixa {quadro.porLado[lado].baixa} · média {quadro.porLado[lado].media} · alta {quadro.porLado[lado].alta}</small></li>)}</ul>
+      <p className="mare-dica">Quantos registros caíram em cada combinação de agrado e energia ({quadro.total} com a energia informada).</p></>}
+    {cruzadosEnergia.length > 0 && <>
+      <h3>Energia nos dias com e sem…</h3>
+      <ul className="mare-ranking">{cruzadosEnergia.map(item => <li key={item.id}><span>{item.nome}</span>
+        <small>{item.diasCom} dias com: {comVirgula(item.mediaCom)} · {item.diasSem} sem: {comVirgula(item.mediaSem)} (de −3 a +3)</small></li>)}</ul></>}
     <h3>Curiosidade: a Lua</h3>
     {luas.length === 0 ? <p className="mare-dica">Precisa de pelo menos {MINIMO_DE_DIAS} dias em uma mesma fase.</p>
       : <ul className="mare-ranking">{luas.map(item => <li key={item.nome}><span>{item.icone} {item.nome}</span><small>{item.dias} dias · média {comVirgula(item.media)}</small></li>)}</ul>}

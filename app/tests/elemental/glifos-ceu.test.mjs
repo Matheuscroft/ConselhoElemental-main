@@ -131,5 +131,5 @@ test('o ceu so troca emoji no calendario, na barra do topo e nos ingressos; a ro
   assert.match(le('src/components/layout/TopBar.tsx'), /GlifoCeu signo=/);
   assert.match(le('src/pages/temporal/TemporalCalendarPage.tsx'), /GlifoCeu signo=/);
   for (const p of ['src/components/astrolabio/RodaAstrolabio.tsx', 'src/components/entry/PesquisaInicial.tsx']) assert.doesNotMatch(le(p), /GlifoCeu/);
-  assert.equal(Object.keys(SIGILOS).length, 66);
+  assert.equal(Object.keys(SIGILOS).length, 67);
 });
