@@ -102,7 +102,7 @@ export interface Action extends BaseItem {
   /** Optional local date YYYY-MM-DD, independent of creation time and device time zone. */
   dueDate?: string | null;
   /** Native module that owns the item; `modulo_hidratacao` items follow the ordinary cycle rules. */
-  sourceModule?: 'modulo_treino' | 'modulo_hidratacao' | 'modulo_botica' | 'modulo_leitura' | 'modulo_mare';
+  sourceModule?: 'modulo_treino' | 'modulo_hidratacao' | 'modulo_botica' | 'modulo_leitura' | 'modulo_mare' | 'modulo_oficio';
   sourceRefId?: string;
   type: 'TASK' | 'HABIT' | 'TASK_ITEM';
   lifecycleType: ActionLifecycleType | null;
@@ -253,11 +253,13 @@ export interface HabitCompletion {
   /** Actual XP credited by this receipt. Absent on historical, unreconciled completions. */
   xpAwarded?: number;
   xpElementId?: ElementId;
-  xpRuleset?: 'cycle-xp-v1';
+  xpRuleset?: 'cycle-xp-v1' | 'oficio-v1';
   /** Cycles with two or three areas (08/12/2026): each area's part of `xpAwarded`, the primary first. Absent with one area. */
   xpShares?: { areaId: string; subareaId: string | null; elementId: ElementId; xp: number }[];
   /** Reading cycle only (ADR-006): the book of that day and, if informed, page and focus. Never scored. */
   leitura?: import('@/lib/leitura/livros').LeituraDaSessao;
+  /** Ofício only (ADR-008): the minutes and version that paid the day, and the self-rating. Never changes points. */
+  oficio?: import('@/lib/oficio/jornada').ConclusaoDoOficio;
   /** Faísca de Fogo paid with this completion (from 01/12/2026). */
   fireSpark?: number;
   plannedScoreAtCompletion?: number;

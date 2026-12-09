@@ -10,6 +10,7 @@
  * Pure: no stores, storage or network.
  */
 import { operationalDateKey, recurrenceMatchesDate } from '../temporal/recurrence';
+import { chaveDoDia, previstoDoDia, type Excecao, type Oficio } from '../oficio/jornada';
 import type { ElementId, RecurrenceConfig, RecurrenceType } from '@/types';
 
 type Data = Record<string, unknown>;
@@ -43,11 +44,18 @@ const schedule = (item: Data) => ({ recurrenceType: item.recurrenceType as Recur
   createdAt: item.createdAt as string, startDate: item.startDate as string | undefined });
 
 /** What was due on a day, by the same rules as the agenda (temporal selectors). */
-export function dueOnDate(state: { habits?: unknown; cycleSequences?: unknown; tasks?: unknown }, dayKey: string): DueItem[] {
+export function dueOnDate(state: { habits?: unknown; cycleSequences?: unknown; tasks?: unknown; workJobs?: unknown; workExceptions?: unknown }, dayKey: string): DueItem[] {
   const day = dateOfKey(dayKey);
   const due: DueItem[] = [];
   for (const habit of list(state.habits)) {
     if (typeof habit.id !== 'string' || habit.controlledBySequenceId || !habit.recurrenceType) continue;
+    // Ofício: due only on days with a planned shift (journey + exceptions); holidays, leave and days off are not due.
+    if (habit.sourceModule === 'modulo_oficio') {
+      const oficio = (list(state.workJobs) as unknown as Oficio[]).find(item => item.id === habit.sourceRefId);
+      if (!oficio || previstoDoDia(oficio, list(state.workExceptions) as unknown as Excecao[], chaveDoDia(day)).minutos <= 0) continue;
+      due.push({ ref: `habit:${habit.id}`, element: 'fogo' });
+      continue;
+    }
     try { if (!recurrenceMatchesDate(schedule(habit), day)) continue; } catch { continue; }
     due.push({ ref: `habit:${habit.id}`, element: ELEMENTS.includes(habit.elementId as ElementId) ? habit.elementId as ElementId : null });
   }

@@ -2,7 +2,7 @@
 import { completionDateKey } from '@/lib/cycles/completion-day';
 import { mutateProfileReminders, type ProfileReminders } from '@/lib/reminders/profile-reminders';
 import { daysToClose, dueOnDate } from '@/lib/domain/day-close';
-import { collectLedger, xpByElement, fireSparkOf, roundXp, AREA_SOURCES } from '@/lib/domain/ledger';
+import { collectLedger, xpByElement, fireSparkOf, roundXp, countsInArea, xpOutsideAreas, xpDoOficio } from '@/lib/domain/ledger';
 import { getSequencePositionForDate } from '@/lib/temporal/sequence-position';
 import { buildNativeCompletion } from '@/lib/core/native-action-completion';
 import type { Area, ElementId, HabitCompletion, ExecutionLog } from '@/types';
@@ -264,12 +264,21 @@ export const createCharacterSlice = (set: StoreSet, get: StoreGet) => ({
         const areaMap: Record<string, { score: number; taskCount: number; habitCount: number }> = {};
         const of = (areaId: string) => (areaMap[areaId] ??= { score: 0, taskCount: 0, habitCount: 0 });
         for (const event of collectLedger({ core: state as unknown as Record<string, unknown> })) {
-          if (!event.areaId || !AREA_SOURCES.includes(event.source)) continue;
+          if (!countsInArea(event)) continue;
           of(event.areaId).score += event.xp;
           if (event.source === 'cycle' && !event.extraShare) of(event.areaId).habitCount += 1;
         }
         for (const task of state.tasks) if (task.isCompleted && task.areaId) of(task.areaId).taskCount += 1;
         return Object.entries(areaMap).map(([areaId, data]) => ({ areaId, score: roundXp(data.score), taskCount: data.taskCount, habitCount: data.habitCount }));
+      },
+
+      // What entered an element without an area: with the areas it closes the element's total (ADR-008, fase 0).
+      getOutsideAreaScores: () => xpOutsideAreas(collectLedger({ core: get() as unknown as Record<string, unknown> })),
+
+      // The part of each element that came from the Ofício, for the stripes of the Placar and the balance (display only, ADR-008).
+      getOficioElementScores: () => {
+        const parts = xpDoOficio(collectLedger({ core: get() as unknown as Record<string, unknown> }));
+        return { terra: parts.terra, fogo: parts.fogo, agua: parts.agua, ar: parts.ar } as Record<ElementId, number>;
       },
 
       getTotalScore: () => {

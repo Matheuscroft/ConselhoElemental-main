@@ -30,6 +30,7 @@ O Core valida e calcula a pontuação. Um módulo nativo pode fornecer um `base_
 - O item deve identificar a origem por `source_module` e `source_ref_id`, permitindo rastreabilidade e reconciliação.
 - **Botica** (Matheus, 07/12/2026): `base_value` do ciclo de um item é o número de doses do dia (1 ponto por dose), pago quando todas são marcadas; a Faísca segue a seção 8.1. Conclusões anteriores não são recalculadas.
 - **Leitura** (Matheus, 08/12/2026, [ADR-006](../04-ADRs/ADR-006-Modulo-Leitura.md)): a sessão é o ciclo do livro da vez, com base 5 e a régua de tempo dos Ciclos; as páginas não pontuam a sessão. O livro paga um bônus à parte de 1 ponto a cada 3 páginas lidas no app, sem teto, nos marcos de 25/50/75/100%, dividido entre as áreas do livro (seção 3). Audiolivro paga igual, com a porcentagem ouvida convertida em páginas.
+- **Ofício** (Matheus, 09/12/2026, [ADR-008](../04-ADRs/ADR-008-Modulo-Oficio.md)): o ciclo `modulo_oficio` (um por ofício, uma conclusão por dia) vale **minutos ÷ 60 × 10 × multiplicador de esforço do ofício** (seção 2.1), calculado por minuto em função própria do módulo; hora extra na mesma proporção, pausa dentro do turno não desconta, turno virado a meia-noite conta no dia do início. Sem ponto batido, marcar o ciclo credita a jornada prevista do dia. A área primária é sempre Fogo › Profissão; a natureza do trabalho só divide para a secundária e a terciária (70/30 com uma natureza, 60/25/15 com duas) e não soma. A Prana não muda e a Faísca de Fogo paga normal. Nada pontua antes do cadastro.
 
 O **Módulo de Treino** é responsável por calcular o valor-base consolidado do treino conforme a seção 5. A **Forja** é exclusivamente a inbox de Rascunhos e triagem; não calcula exercícios nem representa o Módulo de Treino.
 
@@ -104,6 +105,8 @@ projected_leaf = MIN(raw_leaf_value, effort_cap(effort_level))
 ```
 
 Para execução sem tempo registrado, `time_multiplier = 1.0` e `presence = 0`. Portanto, `raw_leaf_value = base_value × effort_multiplier`. `projected_leaf` não pode exceder o teto do esforço associado à folha.
+
+**Exceção: Ofício** (Matheus, 09/12/2026). O ciclo `modulo_oficio` não passa por este teto nem pela régua de tempo da seção 2.2: seu valor é minutos ÷ 60 × 10 × multiplicador de esforço (seção 1.1), sem limite por execução, porque a jornada longa é o próprio mérito do ofício. `calculateTaskScore` e o multiplicador de tempo seguem intactos para todo o resto.
 
 O teto não aumenta por haver várias áreas. O valor limitado é o orçamento total gerado pela execução, e a distribuição da seção 3 apenas aloca esse orçamento.
 
@@ -449,6 +452,8 @@ O Core classifica cada dia fechado, uma única vez por `(user_id, local_date)`, 
 `RESTORATIVE` concluído conta como `COMPLETED`; sua recuperação ordinária por duração decorre exclusivamente da execução restauradora, nunca do estado do dia. Um `SKIPPED` permite classificar o dia como Gerenciado, mas sempre exclui o status Impecável.
 
 O ciclo do Módulo de Hidratação (`sourceModule: 'modulo_hidratacao'`) fica fora do Bônus de Harmonia (regra B, Matheus, 04/12/2026, revisável): continua no snapshot do dia, mas não bater a meta de água nunca impede o dia Impecável, e um dia em que só a água estava prevista não é Impecável. A conclusão do ciclo e os Marcos de Consistência dele seguem as regras comuns.
+
+O ciclo do Módulo Ofício (`sourceModule: 'modulo_oficio'`) também fica fora do Bônus de Harmonia, pela mesma regra B (Matheus, 09/12/2026): exceção, feriado, férias ou folga nunca impedem o dia Impecável, e um dia em que só o ofício estava previsto não é Impecável. A conclusão e os marcos seguem as regras comuns.
 
 O Bônus de Harmonia é fixo e versionado: `DAILY_FLAWLESS_XP_PER_ELEMENT = 25`, aplicado uma vez a cada um dos quatro Elementos, totalizando 100 XP. Não existe parâmetro de Prana associado. A aplicação é idempotente por `(user_id, local_date)`. Caso um Undo posterior altere o resultado diário, o Core remove fisicamente o registro do bônus diário afetado e subtrai os XP efetivamente aplicados, sem criar lançamento compensatório; o marcador de fechamento permanece para evitar pagamento duplicado. Nenhum caminho desse fluxo pode escrever em `prana_level`.
 

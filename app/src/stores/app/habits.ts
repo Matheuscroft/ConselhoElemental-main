@@ -2,6 +2,7 @@
 import { defaultRecurrenceConfig } from '@/lib/temporal/recurrence';
 import { dailyDateKey, validateDailyTracking } from '@/lib/cycles/daily-tracking';
 import { habitMatchesDate } from '@/lib/temporal/habit-schedule';
+import { oficioDevidoEm } from './oficio';
 import { getSequencePositionForDate } from '@/lib/temporal/sequence-position';
 import type { Habit, Action } from '@/types';
 import { DEFAULT_SCORES, getAreaById } from '@/constants';
@@ -242,6 +243,8 @@ export const createHabitsSlice = (set: StoreSet, get: StoreGet) => ({
 
         const standalone = habits.filter((habit) => {
           if (habit.controlledBySequenceId) return false;
+          // Ofício: the journey and its exceptions decide the day; a holiday, leave or day off is never pending (ADR-008, decisão 9).
+          if (habit.sourceModule === 'modulo_oficio') return oficioDevidoEm(get(), habit, date);
           return habitMatchesDate(habit, date);
         });
 

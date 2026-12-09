@@ -34,7 +34,7 @@ export const INSCRICOES: Record<ElementId, Inscricao> = {
  * As rotas latentes (subrotas de Treinos e Exercício Físico) só aparecem na busca.
  */
 export const ROTAS_POR_ELEMENTO: Record<ElementId, readonly string[]> = {
-  fogo: ['invocar', 'rituais', 'jornadas', 'grandes-obras', 'forja', 'cassino'],
+  fogo: ['invocar', 'rituais', 'jornadas', 'grandes-obras', 'oficio', 'forja', 'cassino'],
   ar: ['grimorio', 'biblioteca', 'astrolabio', 'mapa', 'laboratorio'],
   agua: ['ciclos', 'hidratacao', 'mare', 'temporal', 'temporal-mes', 'temporal-ano', 'temporal-calendario', 'lua', 'estacoes'],
   terra: [

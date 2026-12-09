@@ -82,3 +82,25 @@ test('XP is derived from the ledger in the store and survives reopening the app'
   const reopened = fixture([...f.memory]);
   assert.equal(reopened.core.getState().user.xp_air, air);
 });
+
+test('areas + "Fora das áreas" close the total of each element (ADR-008, fase 0)', () => {
+  const { countsInArea, xpByElement, xpOutsideAreas } = mod.exports;
+  const f = fixture(), s = () => f.core.getState();
+  const habit = s().addHabit({ title: 'Respirar', elementId: 'ar', areaId: null, recurrenceType: 'DAILY', recurrenceConfig: {} });
+  s().completeHabit(habit.id, 15);
+  const task = s().addTask({ title: 'Escrever', elementId: 'fogo' });
+  s().completeTask(task.id, 20);
+  s().completeNativeAction({ sessionId: crypto.randomUUID(), title: 'Treino A', baseValue: 3, durationSeconds: 1800, completedAt: new Date().toISOString(), effortLevel: 2 });
+  const quest = s().addQuest({ title: 'Conquista', xpBonus: 40, elementId: 'ar' });
+  s().setAchievementCompleted('quest', quest.id, true, achievementPlan(s(), 'quest', quest.id).signature);
+  const events = collectLedger({ core: plain(s()) });
+  const totals = xpByElement(events), outside = xpOutsideAreas(events);
+  const round = value => Math.round(value * 1000) / 1000;
+  for (const el of ['fogo', 'agua', 'ar', 'terra']) {
+    const inAreas = events.filter(e => e.element === el && countsInArea(e)).reduce((sum, e) => sum + e.xp, 0);
+    const fora = outside.filter(e => e.element === el).reduce((sum, e) => sum + e.xp, 0);
+    assert.equal(round(inAreas + fora), round(totals[el]), `${el}: áreas + fora das áreas = total`);
+  }
+  const sources = new Set(outside.map(e => e.source));
+  for (const expected of ['spark', 'native', 'bonus']) assert.ok(sources.has(expected), `${expected} está fora das áreas`);
+});

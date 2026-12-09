@@ -1,0 +1,212 @@
+import { useId, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, Briefcase, Car, PencilLine, Plus, Trash2 } from 'lucide-react';
+import { AppLayout } from '@/components/layout';
+import { areaHref } from '@/components/elemental/navigation';
+import { CadastroDoOficio } from '@/components/oficio/CadastroDoOficio';
+import { PontoDoOficio } from '@/components/oficio/PontoDoOficio';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { feriadosDoAno } from '@/lib/oficio/feriados';
+import {
+  AREA_PROFISSAO, CATEGORIAS_DE_AFASTAMENTO, MODALIDADES, TIPOS_DE_EXCECAO, VINCULOS, chaveDoDia, dataDaChave, janelaDosTurnos, minutosDoDia, previstoDoDia,
+  type EntradaExcecao, type Excecao, type Oficio, type TipoDeExcecao,
+} from '@/lib/oficio/jornada';
+import { pontosDoOficio } from '@/lib/oficio/pontos';
+import { findOficioHabit } from '@/stores/app/oficio';
+import { useAppStore } from '@/stores/appStore';
+import './oficio.css';
+
+const horasEm = (minutos: number) => `${Math.floor(minutos / 60)}h${String(minutos % 60).padStart(2, '0')}`;
+const somarDias = (data: Date, dias: number) => new Date(data.getFullYear(), data.getMonth(), data.getDate() + dias, 12);
+const dataCurta = (chave: string) => dataDaChave(chave).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+const rotuloDoDia = (chave: string) => dataDaChave(chave).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric' }).replace('.', '');
+const NIVEIS_FOCO = ['Enrolei bastante', 'Enrolei um pouco', 'Normal', 'Rendi bem', 'Rendi muito'];
+const NIVEIS_DESGASTE = ['Leve', 'Tranquilo', 'Normal', 'Cansativo', 'Exausto'];
+
+function tempoDeCasa(entrada: string | null, hoje: Date): string | null {
+  if (!entrada) return null;
+  const inicio = dataDaChave(entrada);
+  let meses = (hoje.getFullYear() - inicio.getFullYear()) * 12 + hoje.getMonth() - inicio.getMonth();
+  if (hoje.getDate() < inicio.getDate()) meses -= 1;
+  if (meses < 0) return null;
+  const anos = Math.floor(meses / 12), resto = meses % 12;
+  return [anos ? `${anos} ${anos === 1 ? 'ano' : 'anos'}` : '', resto ? `${resto} ${resto === 1 ? 'mês' : 'meses'}` : ''].filter(Boolean).join(' e ') || 'menos de um mês';
+}
+
+function NovaExcecao({ oficioId, aoFechar }: { oficioId: string; aoFechar: () => void }) {
+  const id = useId(), hoje = chaveDoDia(new Date());
+  const [tipo, setTipo] = useState<TipoDeExcecao>('folga'), [de, setDe] = useState(hoje), [ate, setAte] = useState(hoje);
+  const [inicio, setInicio] = useState('09:00'), [fim, setFim] = useState('13:00'), [trabalha, setTrabalha] = useState(false), [nome, setNome] = useState('');
+  const [categoria, setCategoria] = useState<string>('saude'), [erro, setErro] = useState('');
+  const umDia = tipo === 'parcial' || tipo === 'extra';
+  const salvar = () => {
+    try {
+      const entrada: EntradaExcecao = { tipo, de, ate: umDia ? de : ate,
+        ...(umDia ? { turnos: [{ inicio, fim }] } : {}), ...(tipo === 'feriado' ? { trabalha, nome } : {}), ...(tipo === 'afastamento' ? { categoria: categoria as never } : {}) };
+      useAppStore.getState().addExcecao(oficioId, entrada);
+      aoFechar();
+    } catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não foi possível salvar.'); }
+  };
+  return <form className="oficio-form oficio-excecao" onSubmit={evento => { evento.preventDefault(); salvar(); }} aria-label="Nova exceção">
+    <label>Tipo<select value={tipo} onChange={evento => setTipo(evento.target.value as TipoDeExcecao)}>{TIPOS_DE_EXCECAO.map(([valor, rotulo]) => <option key={valor} value={valor}>{rotulo}</option>)}</select></label>
+    <div className="oficio-par">
+      <label>{umDia ? 'Dia' : 'De'}<input type="date" value={de} onChange={evento => { setDe(evento.target.value); if (evento.target.value > ate) setAte(evento.target.value); }} /></label>
+      {!umDia && <label>Até<input type="date" value={ate} min={de} onChange={evento => setAte(evento.target.value)} /></label>}
+    </div>
+    {umDia && <div className="oficio-par"><label>Entrada<input type="time" value={inicio} onChange={evento => setInicio(evento.target.value)} /></label><label>Saída<input type="time" value={fim} onChange={evento => setFim(evento.target.value)} /></label></div>}
+    {tipo === 'feriado' && <>
+      <label>Nome (opcional)<input value={nome} maxLength={80} onChange={evento => setNome(evento.target.value)} placeholder="Ex.: aniversário da cidade, ponte" /></label>
+      <label className="oficio-marca"><input type="checkbox" checked={trabalha} onChange={evento => setTrabalha(evento.target.checked)} />Eu trabalho nesse dia</label></>}
+    {tipo === 'afastamento' && <label>Categoria<select value={categoria} onChange={evento => setCategoria(evento.target.value)}>{CATEGORIAS_DE_AFASTAMENTO.map(([valor, rotulo]) => <option key={valor} value={valor}>{rotulo}</option>)}</select>
+      <small className="oficio-dica">Só a categoria fica guardada, nunca diagnóstico. Ela não vai para a IA nem para exportações sem você marcar.</small></label>}
+    <p className="oficio-dica" id={`${id}-nota`}>Exceção nunca conta como falha: o ciclo não fica pendente e nada quebra. Também não pontua, porque não houve trabalho.</p>
+    {erro && <p className="oficio-erro" role="alert">{erro}</p>}
+    <div className="oficio-acoes"><button type="submit" className="ds-botao">Adicionar</button><button type="button" className="ds-elo" onClick={aoFechar}>Cancelar</button></div>
+  </form>;
+}
+
+const resumoDaExcecao = (excecao: Excecao) => {
+  const tipo = TIPOS_DE_EXCECAO.find(item => item[0] === excecao.tipo)?.[1] ?? excecao.tipo;
+  const quando = excecao.de === excecao.ate ? dataCurta(excecao.de) : `${dataCurta(excecao.de)} a ${dataCurta(excecao.ate)}`;
+  const detalhe = excecao.turnos ? janelaDosTurnos(excecao.turnos) : excecao.categoria ? CATEGORIAS_DE_AFASTAMENTO.find(item => item[0] === excecao.categoria)?.[1]
+    : excecao.tipo === 'feriado' ? [excecao.nome, excecao.trabalha ? 'trabalho' : 'folga'].filter(Boolean).join(' · ') : excecao.nome;
+  return `${tipo}, ${quando}${detalhe ? ` (${detalhe})` : ''}`;
+};
+
+function DiaDoOficio({ oficio }: { oficio: Oficio }) {
+  const id = useId();
+  const turnos = useAppStore(state => state.workShifts), excecoes = useAppStore(state => state.workExceptions), habits = useAppStore(state => state.habits);
+  const hoje = chaveDoDia(new Date()), previsto = previstoDoDia(oficio, excecoes, hoje);
+  const habit = findOficioHabit(habits, oficio.id), feita = habit?.completions.find(item => item.dateKey === hoje);
+  const registrado = minutosDoDia(turnos, oficio.id, hoje);
+  const [nota, setNota] = useState(feita?.oficio?.nota ?? ''), [erro, setErro] = useState('');
+  const avaliar = (parte: { foco?: number; desgaste?: number; nota?: string }) => {
+    try { setErro(''); useAppStore.getState().registrarAutoavaliacao(oficio.id, hoje, parte); } catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não foi possível registrar.'); }
+  };
+  return <section aria-labelledby={`${id}-hoje`}>
+    <div className="ds-secao"><h2 id={`${id}-hoje`}>Hoje</h2></div>
+    <p className="oficio-janela">{previsto.turnos.length ? `Previsto: ${janelaDosTurnos(previsto.turnos)} (${horasEm(previsto.minutos)})`
+      : previsto.feriado ? `Feriado: ${previsto.feriado}. Sem trabalho previsto.` : previsto.motivo === 'sem-turno' ? 'Sem turno previsto hoje.' : previsto.motivo === 'ferias' ? 'Férias. Sem trabalho previsto.'
+        : previsto.motivo === 'afastamento' ? 'Afastamento. Sem trabalho previsto.' : previsto.motivo === 'folga' ? 'Folga.' : 'Sem trabalho previsto.'}</p>
+    <PontoDoOficio oficioId={oficio.id} />
+    <p className="oficio-dica">{feita?.oficio
+      ? `Dia concluído: ${horasEm(feita.oficio.minutos)} ${feita.oficio.origem === 'ponto' ? 'pelo ponto' : 'pela jornada prevista'}, ${feita.xpAwarded ?? 0} pontos.`
+      : registrado > 0 ? `Registrado até agora: ${horasEm(registrado)}.` : `Valor do dia previsto: ${pontosDoOficio(previsto.minutos, versaoEsforco(oficio))} pontos.`}</p>
+    {feita?.oficio && <div className="oficio-avaliacao" role="group" aria-labelledby={`${id}-aval`}>
+      <h3 id={`${id}-aval`}>Como foi o dia?</h3>
+      <p className="oficio-dica">Isso não muda a pontuação. Serve só para você ver padrões.</p>
+      <fieldset><legend>Foco</legend>{NIVEIS_FOCO.map((rotulo, i) => <button key={rotulo} type="button" className="ds-elo" aria-pressed={feita.oficio?.foco === i + 1} onClick={() => avaliar({ foco: i + 1 })}>{rotulo}</button>)}</fieldset>
+      <fieldset><legend>Desgaste</legend>{NIVEIS_DESGASTE.map((rotulo, i) => <button key={rotulo} type="button" className="ds-elo" aria-pressed={feita.oficio?.desgaste === i + 1} onClick={() => avaliar({ desgaste: i + 1 })}>{rotulo}</button>)}</fieldset>
+      <label>Nota (opcional)<textarea rows={2} maxLength={500} value={nota} onChange={evento => setNota(evento.target.value)} onBlur={() => nota !== (feita.oficio?.nota ?? '') && avaliar({ nota })} /></label>
+      {erro && <p className="oficio-erro" role="alert">{erro}</p>}
+    </div>}
+  </section>;
+}
+const versaoEsforco = (oficio: Oficio) => (oficio.versoes.filter(item => item.valeDesde <= chaveDoDia(new Date())).at(-1) ?? oficio.versoes.at(-1)!).esforco;
+
+function SemanaDoOficio({ oficio }: { oficio: Oficio }) {
+  const turnos = useAppStore(state => state.workShifts), excecoes = useAppStore(state => state.workExceptions);
+  const dias = useMemo(() => Array.from({ length: 7 }, (_, i) => chaveDoDia(somarDias(new Date(), i - 6))), []);
+  const total = dias.reduce((soma, dia) => soma + minutosDoDia(turnos, oficio.id, dia), 0), previsto = dias.reduce((soma, dia) => soma + previstoDoDia(oficio, excecoes, dia).minutos, 0);
+  return <><ul className="oficio-semana-lista" aria-label="Últimos sete dias">{dias.map(dia => {
+    const feito = minutosDoDia(turnos, oficio.id, dia), prev = previstoDoDia(oficio, excecoes, dia);
+    return <li key={dia}><small>{rotuloDoDia(dia)}</small><strong>{feito ? horasEm(feito) : '–'}</strong><small>{prev.minutos ? `de ${horasEm(prev.minutos)}` : prev.motivo === 'ferias' ? 'férias' : prev.motivo === 'afastamento' ? 'afastado' : prev.motivo === 'feriado' ? 'feriado' : prev.motivo === 'folga' ? 'folga' : ''}</small></li>;
+  })}</ul>
+    <p className="oficio-dica">Na semana: {horasEm(total)} trabalhadas de {horasEm(previsto)} previstas.{total > previsto ? ` Horas extras: ${horasEm(total - previsto)}, que valem na mesma proporção.` : ''}</p></>;
+}
+
+/** O módulo Ofício (ADR-008): trabalho, jornada e turnos. A área é sempre Fogo › Profissão; os pontos vêm das horas trabalhadas. */
+export function PaginaOficio() {
+  const id = useId();
+  const [params, setParams] = useSearchParams();
+  const jobs = useAppStore(state => state.workJobs), excecoes = useAppStore(state => state.workExceptions);
+  const [cadastrando, setCadastrando] = useState(false), [editando, setEditando] = useState(false), [excecaoAberta, setExcecaoAberta] = useState(false);
+  const [apagar, setApagar] = useState(false), [mensagem, setMensagem] = useState('');
+  const escolhido = jobs.find(item => item.id === params.get('id')) ?? jobs.find(item => !item.encerramento) ?? jobs[0];
+  const hoje = new Date(), ano = hoje.getFullYear();
+  const store = useAppStore.getState;
+
+  if (cadastrando || (editando && escolhido)) return <AppLayout><div className="elemental-system oficio">
+    <CadastroDoOficio editando={editando ? escolhido : undefined} aoCancelar={() => { setCadastrando(false); setEditando(false); }}
+      aoSalvar={entrada => {
+        if (editando && escolhido) { store().updateOficio(escolhido.id, entrada); setMensagem('Ofício atualizado. Mudanças de horário e esforço valem daqui para a frente.'); }
+        else { const criado = store().addOficio(entrada); setParams({ id: criado.id }, { replace: true }); setMensagem('Ofício cadastrado. Ele já está nos Ciclos.'); }
+        setCadastrando(false); setEditando(false);
+      }} />
+  </div></AppLayout>;
+
+  return <AppLayout>
+    <div className="elemental-system oficio">
+      <nav aria-label="Navegação do Ofício"><Link className="ds-elo" to={areaHref('fogo', AREA_PROFISSAO)}><ArrowLeft size={16} aria-hidden="true" />Profissão</Link></nav>
+      <header className="oficio-topo">
+        <span className="oficio-selo" aria-hidden="true"><Briefcase size={34} /></span>
+        <div><h1>Ofício</h1>
+          <p>Seu trabalho, a jornada e os turnos. Cada hora trabalhada rende pontos em Fogo, na área Profissão.</p></div>
+      </header>
+      <p className="oficio-mensagem" role="status">{mensagem}</p>
+
+      {!escolhido ? <section className="oficio-vazio" aria-labelledby={`${id}-vazio`}>
+        <h2 id={`${id}-vazio`}>Sem ofício no momento</h2>
+        <p>Tudo bem: aposentado, entre trabalhos ou estudando. Nada é cobrado. Quando houver um trabalho, cadastre para ver a jornada nos Ciclos e somar as horas.</p>
+        <button type="button" className="ds-botao" onClick={() => setCadastrando(true)}><Plus size={16} aria-hidden="true" />Cadastrar um ofício</button>
+      </section> : <>
+        {jobs.length > 1 && <nav className="oficio-abas" aria-label="Seus ofícios">{jobs.map(item => <button key={item.id} type="button" className="ds-elo" aria-pressed={item.id === escolhido.id} onClick={() => setParams({ id: item.id }, { replace: true })}>
+          {item.profissao.texto}{item.empresa ? ` · ${item.empresa}` : ''}{item.encerramento ? ' (encerrado)' : ''}</button>)}</nav>}
+
+        <section aria-labelledby={`${id}-ficha`} className="oficio-ficha">
+          <div className="ds-secao"><h2 id={`${id}-ficha`}>{escolhido.profissao.texto}</h2>
+            <button type="button" className="ds-elo" onClick={() => setEditando(true)}><PencilLine size={16} aria-hidden="true" />Editar</button></div>
+          <p>{[escolhido.cargo, escolhido.empresa, escolhido.ramo].filter(Boolean).join(' · ') || 'Sem empresa informada'}</p>
+          <p className="oficio-dica">{VINCULOS.find(item => item[0] === escolhido.vinculo)?.[1]} · {MODALIDADES.find(item => item[0] === escolhido.modalidade)?.[1]}
+            {tempoDeCasa(escolhido.entrada, hoje) ? ` · ${tempoDeCasa(escolhido.entrada, hoje)} de casa` : ''}</p>
+          {escolhido.encerramento && <p className="oficio-dica">Encerrado em {dataCurta(escolhido.encerramento)}. O histórico fica.
+            <button type="button" className="ds-elo" onClick={() => { store().reabrirOficio(escolhido.id); setMensagem('Ofício reaberto.'); }}>Reabrir</button></p>}
+        </section>
+
+        {!escolhido.encerramento && <DiaDoOficio oficio={escolhido} />}
+
+        <section aria-labelledby={`${id}-semana`}>
+          <div className="ds-secao"><h2 id={`${id}-semana`}>Semana</h2></div>
+          <SemanaDoOficio oficio={escolhido} />
+        </section>
+
+        <section aria-labelledby={`${id}-excecoes`}>
+          <div className="ds-secao"><h2 id={`${id}-excecoes`}>Exceções</h2>
+            {!excecaoAberta && <button type="button" className="ds-botao" onClick={() => setExcecaoAberta(true)}><Plus size={16} aria-hidden="true" />Adicionar</button>}</div>
+          {excecaoAberta && <NovaExcecao oficioId={escolhido.id} aoFechar={() => setExcecaoAberta(false)} />}
+          {(() => {
+            const dele = excecoes.filter(item => item.oficioId === escolhido.id).sort((a, b) => a.de < b.de ? 1 : -1);
+            return dele.length === 0 ? <p className="oficio-dica">Nenhuma exceção. Os feriados nacionais já entram como folga; se você trabalha em um, adicione “Feriado” marcando que trabalha.</p>
+              : <ul className="oficio-lista">{dele.map(item => <li key={item.id}><span>{resumoDaExcecao(item)}</span>
+                <button type="button" className="ds-elo" aria-label={`Remover: ${resumoDaExcecao(item)}`} onClick={() => store().removeExcecao(item.id)}><Trash2 size={14} aria-hidden="true" />Remover</button></li>)}</ul>;
+          })()}
+          <details className="oficio-feriados"><summary>Feriados nacionais de {ano}</summary>
+            <ul>{feriadosDoAno(ano).map(item => <li key={item.dia}>{dataCurta(item.dia)} · {item.nome}{item.facultativo ? ' (ponto facultativo)' : ''}</li>)}</ul>
+            <p className="oficio-dica">Feriados estaduais e municipais você cadastra à mão por enquanto.</p></details>
+        </section>
+
+        <section aria-labelledby={`${id}-desloc`}>
+          <div className="oficio-desloc" aria-disabled="true" data-desativado>
+            <Car size={22} aria-hidden="true" />
+            <div><h2 id={`${id}-desloc`}>Deslocamento: em breve</h2><p>O caminho até o trabalho vai poder render pontos em Terra, na área Logística. Ainda não está ativo.</p></div>
+          </div>
+        </section>
+
+        <section className="oficio-perigo" aria-label="Encerrar ou apagar">
+          {!escolhido.encerramento && <button type="button" className="ds-elo" onClick={() => { store().encerrarOficio(escolhido.id, chaveDoDia(new Date())); setMensagem('Ofício encerrado hoje. O ciclo para e o histórico fica.'); }}>Saí dessa empresa</button>}
+          <button type="button" className="ds-elo" onClick={() => setApagar(true)}><Trash2 size={16} aria-hidden="true" />Apagar este ofício</button>
+        </section>
+      </>}
+      {escolhido && <p className="oficio-dica"><button type="button" className="ds-elo" onClick={() => setCadastrando(true)}><Plus size={14} aria-hidden="true" />Outro ofício</button></p>}
+
+      <AlertDialog open={apagar} onOpenChange={setApagar}>
+        <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Apagar este ofício?</AlertDialogTitle>
+          <AlertDialogDescription>Os turnos e as exceções dele são apagados e o ciclo sai dos Ciclos. Os pontos que já entraram ficam.</AlertDialogDescription></AlertDialogHeader>
+          <AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { if (escolhido) store().removeOficio(escolhido.id); setApagar(false); setMensagem('Ofício apagado.'); }}>Apagar</AlertDialogAction></AlertDialogFooter></AlertDialogContent>
+      </AlertDialog>
+    </div>
+  </AppLayout>;
+}
+
+export default PaginaOficio;

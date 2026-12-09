@@ -19,7 +19,8 @@ type Data = Record<string, unknown>;
 const record = (value: unknown): value is Data => !!value && typeof value === 'object' && !Array.isArray(value);
 
 export const SYNC_TABLES = ['profile', 'actions', 'goals', 'goal_items', 'sequences', 'sequence_items', 'events', 'drafts',
-  'custom_areas', 'workout_exercises', 'workout_templates', 'workout_sessions', 'body_measurements', 'workout_ratings', 'books', 'mood_entries'] as const;
+  'custom_areas', 'workout_exercises', 'workout_templates', 'workout_sessions', 'body_measurements', 'workout_ratings', 'books', 'mood_entries',
+  'work_jobs', 'work_exceptions', 'work_shifts'] as const;
 export type SyncTable = typeof SYNC_TABLES[number];
 
 export interface SyncRow {
@@ -146,6 +147,10 @@ export function toRecords(states: SavedStates): SyncRow[] {
   items(core.books ?? [], 'books').forEach((item, index) => add('books', idOf(item, 'books'), null, null, index, item));
   // Maré (ADR-007): a record of mood, one row each; the list is only there once there is one.
   items(core.mares ?? [], 'mares').forEach((item, index) => add('mood_entries', idOf(item, 'mares'), null, null, index, item));
+  // Ofício (ADR-008): jobs, exceptions and recorded shifts, one row each; the lists are only there once there is one.
+  items(core.workJobs ?? [], 'workJobs').forEach((item, index) => add('work_jobs', idOf(item, 'workJobs'), null, null, index, item));
+  items(core.workExceptions ?? [], 'workExceptions').forEach((item, index) => add('work_exceptions', idOf(item, 'workExceptions'), null, null, index, item));
+  items(core.workShifts ?? [], 'workShifts').forEach((item, index) => add('work_shifts', idOf(item, 'workShifts'), null, null, index, item));
   items(core.customAreas, 'customAreas').forEach((item, index) => add('custom_areas', idOf(item, 'customAreas'), 'area', null, index, item));
   if (!record(core.customSubareas)) fail('customSubareas não é um objeto');
   const subareas = core.customSubareas as Data;
@@ -222,6 +227,9 @@ export function fromRecords(rows: readonly SyncRow[]): SavedStates {
     drafts: datas('drafts'),
     ...(of('books').length ? { books: datas('books') } : {}),
     ...(of('mood_entries').length ? { mares: datas('mood_entries') } : {}),
+    ...(of('work_jobs').length ? { workJobs: datas('work_jobs') } : {}),
+    ...(of('work_exceptions').length ? { workExceptions: datas('work_exceptions') } : {}),
+    ...(of('work_shifts').length ? { workShifts: datas('work_shifts') } : {}),
     user: profile.user,
     onboarding: profile.onboarding,
     customSubareas: subareas,

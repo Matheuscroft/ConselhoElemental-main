@@ -723,3 +723,12 @@
   .elemento-cena *, .elemento-cena *::before, .elemento-cena *::after { animation: none !important; transition: none !important; }
   .elemento-particulas, .elemento-pulso { display: none; }
 }
+
+/* Fora das áreas (ADR-008, fase 0): points that enter the element with no area. */
+.elemento-fora { display: grid; gap: 8px; margin-block-start: var(--ds-ritmo-secao); min-inline-size: 0; }
+.elemental-preview .elemento-fora h2 { margin: 0; font-size: var(--ds-text-lead); }
+.elemento-fora-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.elemento-fora-lista li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--element-color, currentColor) 8%, transparent); }
+.elemento-fora-lista strong { font-variant-numeric: tabular-nums; }
+.elemento-fora-total { border: 1px solid color-mix(in srgb, currentColor 18%, transparent); font-weight: 600; }
+@media (min-width: 900px) { .elemento-fora { max-inline-size: 820px; } }

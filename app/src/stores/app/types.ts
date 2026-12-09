@@ -2,11 +2,13 @@
 import type { ProfileReminders, ReminderMutation } from '@/lib/reminders/profile-reminders';
 import type { EntradaLivro, FocoDaLeitura, Livro, PlanoDeLeitura } from '@/lib/leitura/livros';
 import type { EntradaMare, RegistroMare } from '@/lib/mare/registros';
+import type { ConclusaoDoOficio, EntradaExcecao, EntradaOficio, Excecao, Oficio, TurnoRegistrado } from '@/lib/oficio/jornada';
 import type { BoticaSettings, EntradaItem, ItemBotica } from '@/lib/botica/itens';
 import type { HydrationSettings, PerfilHidratacao, Recipiente, TipoRecipiente } from '@/lib/hidratacao/meta';
 import type { AchievementKind } from '@/lib/achievement-completion';
 import type { NativeActionCompletion } from '@/lib/core/native-action-completion';
 import type { Area, Task, Habit, CycleSequence, Commitment, SequenceMembership, Project, Quest, Draft, User, ElementScore, AreaScore, TimerState, ElementId, OnboardingState, HabitDailyTracking, Action, ExecutionLog, TaskItem, Mission } from '@/types';
+import type { OutsideAreasEntry } from '@/lib/domain/ledger';
 import { LevelingCalculatorService } from '@/services/leveling-calculator';
 import type { StoreApi } from 'zustand';
 
@@ -195,6 +197,26 @@ export interface AppState {
   // ========== LEITURA (src/stores/app/reading.ts) ==========
   books: Livro[];
 
+  // ========== OFÍCIO (src/stores/app/oficio.ts) ==========
+  workJobs: Oficio[];
+  workExceptions: Excecao[];
+  workShifts: TurnoRegistrado[];
+  addOficio: (entrada: EntradaOficio) => Oficio;
+  updateOficio: (id: string, entrada: EntradaOficio) => Oficio;
+  encerrarOficio: (id: string, dia: string) => void;
+  reabrirOficio: (id: string) => void;
+  removeOficio: (id: string) => void;
+  addExcecao: (oficioId: string, entrada: EntradaExcecao) => Excecao;
+  removeExcecao: (id: string) => void;
+  entrarNoPonto: (oficioId: string, date?: Date) => TurnoRegistrado;
+  pausarPonto: (oficioId: string, date?: Date) => void;
+  voltarAoPonto: (oficioId: string, date?: Date) => void;
+  sairDoPonto: (oficioId: string, date?: Date) => TurnoRegistrado | null;
+  removeTurnoRegistrado: (id: string) => void;
+  prepararConclusaoDoOficio: (habit: Habit, date: Date) => { conclusao: ConclusaoDoOficio; previstoMinutos: number } | null;
+  soltarPrevistosDoOficio: (habit: Habit, date: Date) => void;
+  registrarAutoavaliacao: (oficioId: string, dia: string, avaliacao: { foco?: number; desgaste?: number; nota?: string }) => void;
+
   // ========== MARÉ (src/stores/app/mare.ts) ==========
   mares: RegistroMare[];
   addMare: (entrada: EntradaMare, date?: Date) => RegistroMare;
@@ -225,6 +247,8 @@ export interface AppState {
   // ========== PONTUAÇÕES ==========
   getElementScores: () => ElementScore[];
   getAreaScores: () => AreaScore[];
+  getOutsideAreaScores: () => OutsideAreasEntry[];
+  getOficioElementScores: () => Record<ElementId, number>;
   getTotalScore: () => number;
   
   // ========== ESTATÍSTICAS ==========

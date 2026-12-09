@@ -172,3 +172,8 @@
   .placar-linha-texto strong em { animation: none; }
   [class*="placar"] { animation-iteration-count: 1; }
 }
+
+/* Listras do Ofício (ADR-008, decisão 14): a parte de cada elemento que veio do trabalho. Só exibição. */
+.placar-equilibrio > i { position: relative; }
+.placar-equilibrio > i::after { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: calc(var(--oficio, 0) * 100%); pointer-events: none;
+  background: repeating-linear-gradient(135deg, rgb(255 255 255 / .55) 0 3px, transparent 3px 6px); }

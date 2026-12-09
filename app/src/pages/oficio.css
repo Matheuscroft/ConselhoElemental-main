@@ -1,0 +1,53 @@
+/* Ofício: trabalho, jornada e turnos. Acento: fogo (a área é sempre Fogo › Profissão). */
+.oficio { --oficio: var(--element-fogo); color: rgb(var(--el-text)); min-width: 0; max-width: 100%; padding-bottom: 16px; display: grid; gap: var(--ds-ritmo-secao); }
+.oficio :is(a, button, input, select, textarea):focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
+.oficio-topo { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
+.oficio-topo h1 { margin: 0 0 4px; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; }
+.oficio-topo p, .oficio-dica, .oficio-mensagem, .oficio-ficha p { margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+.oficio-ficha { display: grid; gap: 4px; }
+.oficio-mensagem:empty { display: none; }
+.oficio-selo { flex: none; display: grid; place-items: center; inline-size: 64px; block-size: 64px; border-radius: 18px; color: var(--oficio); background: color-mix(in srgb, var(--oficio) 14%, transparent); border: 1px solid color-mix(in srgb, var(--oficio) 45%, transparent); }
+.oficio-erro { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
+.oficio-abas { display: flex; flex-wrap: wrap; gap: 8px; }
+.oficio-abas button[aria-pressed='true'], .oficio-form button[aria-pressed='true'], .oficio-avaliacao button[aria-pressed='true'] { border-color: var(--oficio); background: color-mix(in srgb, var(--oficio) 16%, transparent); }
+
+.oficio-janela { margin: 0 0 8px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.oficio-ponto { display: grid; gap: 8px; padding: 12px; border: 1px solid color-mix(in srgb, var(--oficio) 35%, transparent); border-radius: 14px; }
+.oficio-ponto-estado { margin: 0; }
+.oficio-ponto-botoes, .oficio-acoes, .oficio-atalhos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.oficio-relogio { margin-inline-start: 8px; font-variant-numeric: tabular-nums; color: var(--oficio); }
+.oficio-ciclo { display: grid; gap: 8px; padding-block: 8px; }
+
+.oficio-avaliacao { display: grid; gap: 8px; margin-top: 12px; padding: 12px; border-radius: 14px; border: 1px dashed rgb(var(--el-muted) / .45); }
+.oficio-avaliacao h3 { margin: 0; font-size: var(--ds-text-lead); }
+.oficio-avaliacao fieldset, .oficio-dias { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+.oficio-avaliacao legend, .oficio-dias legend { padding: 0; margin-bottom: 6px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+
+.oficio-form { display: grid; gap: 12px; max-inline-size: 640px; }
+.oficio-form h2, .oficio-form h3 { margin: 0; }
+.oficio-form label { display: grid; gap: 4px; font-size: var(--ds-text-small); }
+.oficio-form :is(input, select, textarea) { inline-size: 100%; min-block-size: 40px; padding: 8px 10px; color: inherit; font: inherit; background: transparent; border: 1px solid rgb(var(--el-muted) / .4); border-radius: 10px; }
+.oficio-par { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.oficio-marca { display: inline-flex !important; grid-auto-flow: column; align-items: center; gap: 6px !important; }
+.oficio-marca input { inline-size: auto !important; min-block-size: 0 !important; }
+.oficio-sugestoes { list-style: none; margin: -6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.oficio-semana { display: grid; gap: 10px; }
+.oficio-dia-linha { display: grid; gap: 6px; padding: 8px 0; border-top: 1px solid rgb(var(--el-muted) / .2); }
+.oficio-turnos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.oficio-turno { display: inline-flex; align-items: center; gap: 6px; }
+.oficio-turno input[type='time'] { inline-size: 116px; }
+
+.oficio-semana-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
+.oficio-semana-lista li { display: grid; gap: 2px; padding: 6px 2px; border-radius: 10px; border: 1px solid rgb(var(--el-muted) / .2); }
+.oficio-semana-lista small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); text-transform: capitalize; }
+.oficio-lista { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.oficio-lista li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgb(var(--el-muted) / .25); }
+.oficio-feriados { margin-top: 10px; font-size: var(--ds-text-small); }
+.oficio-feriados ul { margin: 8px 0; padding-inline-start: 18px; display: grid; gap: 2px; }
+
+.oficio-desloc { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 14px; border: 1px dashed rgb(var(--el-muted) / .45); opacity: .6; cursor: not-allowed; }
+.oficio-desloc h2 { margin: 0 0 2px; font-size: var(--ds-text-lead); }
+.oficio-desloc p { margin: 0; font-size: var(--ds-text-small); }
+.oficio-perigo { display: flex; flex-wrap: wrap; gap: 8px; }
+.oficio-vazio { display: grid; gap: 10px; justify-items: start; padding: 16px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--oficio) 30%, transparent); }
+.oficio-vazio h2, .oficio-vazio p { margin: 0; }

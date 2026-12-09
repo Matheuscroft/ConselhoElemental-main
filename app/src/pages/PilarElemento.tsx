@@ -11,6 +11,7 @@ import { ElementoAbas } from '@/components/elemento/ElementoAbas';
 import { ElementoBusca } from '@/components/elemento/ElementoBusca';
 import { ElementoRuna } from '@/components/elemento/ElementoRuna';
 import { ElementoVazio } from '@/components/elemento/ElementoVazio';
+import { ElementoForaDasAreas } from '@/components/elemento/ElementoForaDasAreas';
 import { TrilhaPilares } from '@/components/pilares/TrilhaPilares';
 import { PILARES_HOME, areaFilters, matchesAreaName, parseElement, updateAreaFilters } from '@/components/elemental/navigation';
 import { Button } from '@/components/ui/button';
@@ -57,7 +58,7 @@ function ElementComposition({ id }: { id: ElementId }) {
   const [params, setParams] = useSearchParams();
   const { query, activeOnly } = areaFilters(params);
   const updateFilters = (patch: { query?: string; activeOnly?: boolean }) => setParams((current) => updateAreaFilters(current, patch), { replace: true, state: { elementalFilter: true } });
-  const { customAreas, customSubareas, getAreaScores, getElementScores } = useAppStore();
+  const { customAreas, customSubareas, getAreaScores, getElementScores, getOutsideAreaScores } = useAppStore();
   const [criando, setCriando] = useState(false);
   const element = ELEMENTS[id];
   const todas = [...AREAS, ...customAreas];
@@ -113,6 +114,7 @@ function ElementComposition({ id }: { id: ElementId }) {
         acoes={<button type="button" className="ds-botao" data-tipo="secundario" onClick={() => updateFilters({ query: '', activeOnly: false })}>Mostrar todas as áreas</button>}
       />}
     </section>
+    <ElementoForaDasAreas elemento={id} entradas={getOutsideAreaScores()} />
     <NovaArea id={id} aberta={criando} aoMudar={setCriando} aoCriar={() => updateFilters({ query: '', activeOnly: false })} />
   </ElementoCena>;
 }

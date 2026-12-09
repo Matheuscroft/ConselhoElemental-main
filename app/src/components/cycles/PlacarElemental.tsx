@@ -27,6 +27,8 @@ interface Fatia {
   readonly id: ElementId;
   readonly pontos: number;
   readonly porcentagem: number;
+  /** Fraction (0 to 1) of this element's points that came from the Ofício: shown as stripes, never changes a point. */
+  readonly doOficio: number;
 }
 
 /** Where each arc starts and how long it is, in percent of the ring. */
@@ -75,6 +77,7 @@ export function PlacarElemental({ aoAbrir }: { aoAbrir: () => void }) {
   const painelId = useId();
   const user = useAppStore((estado) => estado.user);
   const getElementScores = useAppStore((estado) => estado.getElementScores);
+  const getOficioElementScores = useAppStore((estado) => estado.getOficioElementScores);
   const tasks = useAppStore((estado) => estado.tasks);
   const habits = useAppStore((estado) => estado.habits);
   const projects = useAppStore((estado) => estado.projects);
@@ -86,16 +89,17 @@ export function PlacarElemental({ aoAbrir }: { aoAbrir: () => void }) {
   const { fatias, total } = useMemo(() => {
     const lidos = getElementScores();
     const soma = lidos.reduce((parcial, lido) => parcial + lido.score, 0);
+    const oficio = getOficioElementScores();
     return {
       total: soma,
       fatias: ELEMENT_ORDER.map((id): Fatia => {
         const pontos = lidos.find((lido) => lido.elementId === id)?.score ?? 0;
-        return { id, pontos, porcentagem: soma > 0 ? Math.round((pontos / soma) * 100) : 0 };
+        return { id, pontos, porcentagem: soma > 0 ? Math.round((pontos / soma) * 100) : 0, doOficio: pontos > 0 ? Math.min(1, oficio[id] / pontos) : 0 };
       }),
     };
     // The store reads these slices itself; they are what invalidates the answer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [getElementScores, tasks, habits, projects, quests]);
+  }, [getElementScores, getOficioElementScores, tasks, habits, projects, quests]);
 
   const vazio = total <= 0;
   const forma = arcos(fatias, total);
@@ -139,7 +143,7 @@ export function PlacarElemental({ aoAbrir }: { aoAbrir: () => void }) {
         {vazio || aberto ? null : (
           <span className="placar-barras" aria-hidden="true">
             {fatias.map((fatia, indice) => (
-              <span key={fatia.id} className="placar-barra" data-element={fatia.id} data-sem-pontos={fatia.pontos <= 0} style={{ '--parte': Math.min(1, fatia.porcentagem / 100), '--ordem': indice } as CSSProperties}>
+              <span key={fatia.id} className="placar-barra" data-element={fatia.id} data-sem-pontos={fatia.pontos <= 0} style={{ '--parte': Math.min(1, fatia.porcentagem / 100), '--ordem': indice, '--oficio': fatia.doOficio } as CSSProperties}>
                 <span className="placar-nome">{ELEMENTS[fatia.id].name}<b><Contagem valor={chegou ? fatia.porcentagem : 0} />%</b></span>
                 <i><span className="placar-preenche" /></i>
               </span>
@@ -152,7 +156,7 @@ export function PlacarElemental({ aoAbrir }: { aoAbrir: () => void }) {
         <div className="placar-painel-int">
           <div className="placar-equilibrio" aria-hidden="true">
             {linhas.map((linha, i) => (
-              <i key={linha.id} data-element={linha.id} style={{ '--parte': linha.porcentagem || 0, '--ordem': i } as CSSProperties} />
+              <i key={linha.id} data-element={linha.id} style={{ '--parte': linha.porcentagem || 0, '--ordem': i, '--oficio': linha.doOficio } as CSSProperties} />
             ))}
           </div>
           <ul className="placar-linhas">
@@ -163,7 +167,7 @@ export function PlacarElemental({ aoAbrir }: { aoAbrir: () => void }) {
                   <strong>{ELEMENTS[linha.id].name}{linha.id === lider ? <em>Em ação</em> : null}</strong>
                   <small>Nível {linha.nivel} · {linha.titulo}</small>
                 </span>
-                <span className="placar-linha-pontos"><b><Contagem valor={aberto ? linha.pontos : 0} formatar={formatar} /></b><small>{linha.porcentagem}% dos pontos</small></span>
+                <span className="placar-linha-pontos"><b><Contagem valor={aberto ? linha.pontos : 0} formatar={formatar} /></b><small>{linha.porcentagem}% dos pontos{linha.doOficio > 0 ? ` · ${Math.round(linha.doOficio * 100)}% do Ofício` : ''}</small></span>
                 <span className="placar-xp" role="img" aria-label={`Maestria de ${ELEMENTS[linha.id].name}: nível ${linha.nivel}, faltam ${formatar(linha.faltam)} XP para o próximo`}>
                   <i><span /></i>
                   <small>faltam <b>{formatar(linha.faltam)} XP</b> para o nível {linha.nivel + 1}</small>

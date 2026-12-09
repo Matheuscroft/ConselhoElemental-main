@@ -9,7 +9,8 @@ import { CapaDeAba } from '@/components/ui/CapaDeAba';
 import { EquilibrioElemental } from '@/components/pilares/EquilibrioElemental';
 
 export const Pilares = () => {
-  const { getElementScores, getAreaScores, customAreas } = useAppStore();
+  const { getElementScores, getAreaScores, getOficioElementScores, customAreas } = useAppStore();
+  const doOficio = getOficioElementScores();
   const scores = getElementScores();
   const areas = [...AREAS, ...customAreas];
   const total = scores.reduce((sum, score) => sum + score.score, 0);
@@ -32,7 +33,7 @@ export const Pilares = () => {
         <PalcoPilares itens={itens} />
       </section>
       <EquilibrioElemental
-        fatias={itens.map(({ id, pontos, porcentagem }) => ({ id, pontos, porcentagem }))}
+        fatias={itens.map(({ id, pontos, porcentagem }) => ({ id, pontos, porcentagem, doOficio: pontos > 0 ? Math.min(100, Math.round(doOficio[id] / pontos * 100)) : 0 }))}
         total={total}
         areasAtivas={activeCount}
       />

@@ -24,6 +24,7 @@ import { createTimerSlice } from './app/timer';
 import { createHydrationSlice } from './app/hydration';
 import { createBoticaSlice } from './app/botica';
 import { createMareSlice } from './app/mare';
+import { createOficioSlice } from './app/oficio';
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -66,6 +67,7 @@ export const useAppStore = create<AppState>()(
       ...createHydrationSlice(set, get),
       ...createBoticaSlice(set, get),
       ...createMareSlice(set, get),
+      ...createOficioSlice(set, get),
     });
     },
     {
@@ -98,6 +100,9 @@ export const useAppStore = create<AppState>()(
         drafts: state.drafts,
         books: state.books,
         mares: state.mares,
+        workJobs: state.workJobs,
+        workExceptions: state.workExceptions,
+        workShifts: state.workShifts,
       }),
     }
   )

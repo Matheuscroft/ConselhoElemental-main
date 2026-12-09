@@ -5,7 +5,7 @@
  * Quando um cartão toma o lugar de outro, o outro desce; depois todos sobem até encostar (sem buraco vertical).
  */
 export type TamanhoCartao = '1x1' | '2x1' | '1x2' | '2x2';
-export type CartaoId = 'botica' | 'treino' | 'hidratacao' | 'leitura' | 'mare';
+export type CartaoId = 'botica' | 'treino' | 'hidratacao' | 'leitura' | 'mare' | 'oficio';
 
 export const COLUNAS = 2;
 export const LINHAS_MAX = 12;
@@ -25,6 +25,7 @@ export const CARTOES: ReadonlyArray<CartaoInfo> = [
   { id: 'hidratacao', titulo: 'Hidratação', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1', colunaPadrao: 1 },
   { id: 'leitura', titulo: 'Leitura', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '2x1' },
   { id: 'mare', titulo: 'Maré', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1' },
+  { id: 'oficio', titulo: 'Ofício', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1', colunaPadrao: 1 },
 ];
 
 export interface CartaoNoPainel { id: CartaoId; tamanho: TamanhoCartao; /** 0 = esquerda, 1 = direita. */ col: number; /** 0 = topo. */ linha: number }

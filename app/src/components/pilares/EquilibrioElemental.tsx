@@ -10,6 +10,8 @@ export interface FatiaEquilibrio {
   readonly id: ElementId;
   readonly pontos: number;
   readonly porcentagem: number;
+  /** Percent of this element's points that came from the Ofício (ADR-008, decisão 14): only shown, as stripes. */
+  readonly doOficio?: number;
 }
 
 const NOMES: Record<ElementId, string> = { terra: 'Terra', fogo: 'Fogo', agua: 'Água', ar: 'Ar' };
@@ -58,6 +60,7 @@ function Prato({ fatia, lado, vazio, lider, fraco, inclinacao }: {
         </g>
         {aceso && <g className="eq-brilho"><circle cx="0" cy="35" r="27" opacity=".1" /><circle cx="0" cy="35" r="21" opacity=".16" /></g>}
         <path className="eq-bacia" d="M-23 49 H23 C21 62 11 66 0 66 C-11 66 -21 62 -23 49 Z" />
+        {(fatia.doOficio ?? 0) > 0 && <path className="eq-bacia-oficio" d="M-23 49 H23 C21 62 11 66 0 66 C-11 66 -21 62 -23 49 Z" fill="url(#eq-listras)" style={{ opacity: .35 + .65 * (fatia.doOficio ?? 0) / 100 }} />}
         <path className="eq-bacia-luz" d="M-21 51 H8" />
         <path className="eq-filigrana" d="M-12 58 Q0 62 12 58 M-6 54.5 H6" />
         <ellipse className="eq-borda" cx="0" cy="49" rx="23" ry="3" />
@@ -102,7 +105,7 @@ export function EquilibrioElemental({ fatias, total, areasAtivas }: {
   const lado = principal === 0 ? 'nivelada' : principal < 0 ? 'pende para Fogo e Água' : 'pende para Terra e Ar';
   const descricao = vazio
     ? 'Balança dos quatro elementos, ainda sem pontos: os quatro pratos vazios, apagados e nivelados'
-    : `Balança dos quatro elementos: ${ordenadas.map((fatia) => `${NOMES[fatia.id]} ${formatar(fatia.porcentagem)}%`).join(', ')}. A trave principal ${lado}. ${texto}`;
+    : `Balança dos quatro elementos: ${ordenadas.map((fatia) => `${NOMES[fatia.id]} ${formatar(fatia.porcentagem)}%${(fatia.doOficio ?? 0) > 0 ? `, ${fatia.doOficio}% do Ofício` : ''}`).join(', ')}. A trave principal ${lado}. ${texto}`;
 
   // The slow rest sway only runs while the scale is on screen.
   useEffect(() => {
@@ -140,6 +143,7 @@ export function EquilibrioElemental({ fatias, total, areasAtivas }: {
                 <stop offset=".72" stopColor="#9c7f45" />
                 <stop offset="1" stopColor="#6e5730" />
               </linearGradient>
+              <pattern id="eq-listras" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" fill="#fff" fillOpacity=".85" /></pattern>
               <linearGradient id="eq-pedra" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0" style={{ stopColor: 'rgb(var(--el-muted) / .55)' }} />
                 <stop offset="1" style={{ stopColor: 'rgb(var(--el-canvas))' }} />
@@ -212,14 +216,15 @@ export function EquilibrioElemental({ fatias, total, areasAtivas }: {
           {vazio
             ? <p className="eq-frase">Registre encargos para ver o equilíbrio</p>
             : <p className="eq-frase" data-dominante={dominante}>{texto}</p>}
+          {ordenadas.some((fatia) => (fatia.doOficio ?? 0) > 0) && <p className="eq-oficio">Listras: parte que veio do Ofício. {ordenadas.filter((fatia) => (fatia.doOficio ?? 0) > 0).map((fatia) => `${NOMES[fatia.id]} ${formatar(fatia.porcentagem)}% · ${fatia.doOficio}% do Ofício`).join(' · ')}</p>}
         </div>
 
         <table className="sr-only">
           <caption>Pontos por elemento</caption>
-          <thead><tr><th scope="col">Elemento</th><th scope="col">Pontos</th><th scope="col">Parte</th></tr></thead>
+          <thead><tr><th scope="col">Elemento</th><th scope="col">Pontos</th><th scope="col">Parte</th><th scope="col">Do Ofício</th></tr></thead>
           <tbody>
             {ordenadas.map((fatia) => (
-              <tr key={fatia.id}><th scope="row">{NOMES[fatia.id]}</th><td>{formatar(fatia.pontos)}</td><td>{formatar(fatia.porcentagem)}%</td></tr>
+              <tr key={fatia.id}><th scope="row">{NOMES[fatia.id]}</th><td>{formatar(fatia.pontos)}</td><td>{formatar(fatia.porcentagem)}%</td><td>{fatia.doOficio ?? 0}%</td></tr>
             ))}
           </tbody>
         </table>

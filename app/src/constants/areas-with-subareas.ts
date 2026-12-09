@@ -186,6 +186,7 @@ export const AREAS_WITH_SUBAREAS: Area[] = [
     subareas: [
       { id: 'sub-profissao-especializacoes', name: 'Especializações', description: '', elementId: 'fogo', color: '#D9480F', parentId: 'area-profissao', subareas: [], isUserSelected: false, isCustom: false },
       { id: 'sub-profissao-projetos', name: 'Projetos profissionais', description: '', elementId: 'fogo', color: '#D9480F', parentId: 'area-profissao', subareas: [], isUserSelected: false, isCustom: false },
+      { id: 'sub-profissao-oficio', name: 'Trabalho e jornada', description: '', elementId: 'fogo', color: '#D9480F', parentId: 'area-profissao', subareas: [], isUserSelected: false, isCustom: false },
       { id: 'sub-profissao-aprendizado', name: 'Aprendizado técnico', description: '', elementId: 'fogo', color: '#D9480F', parentId: 'area-profissao', subareas: [], isUserSelected: false, isCustom: false },
     ],
     isUserSelected: false,

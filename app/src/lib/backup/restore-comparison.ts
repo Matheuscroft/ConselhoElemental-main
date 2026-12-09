@@ -69,6 +69,11 @@ function rows(a: Progress, b: Progress): ComparisonRow[] {
   // Registros de humor (Maré), also only when one side has them.
   const tides = (p: Progress) => Array.isArray(p.core.mares) ? p.core.mares : [];
   if (tides(a).length || tides(b).length) result.push(row('Registros da Maré', tides(a), tides(b)));
+  // Ofício (ADR-008), only when one side has it.
+  const work = (p: Progress, name: string) => Array.isArray(p.core[name]) ? p.core[name] as unknown[] : [];
+  for (const [name, label] of [['workJobs', 'Ofícios'], ['workExceptions', 'Exceções do Ofício'], ['workShifts', 'Turnos do Ofício']] as const) {
+    if (work(a, name).length || work(b, name).length) result.push(row(label, work(a, name), work(b, name)));
+  }
   result.push(row('Treinos salvos', a.workouts.templates ?? [], b.workouts.templates ?? []));
   result.push(row('Histórico de treinos', a.workouts.nativeHistory ?? [], b.workouts.nativeHistory ?? []));
   // All other fields (subareas, character, onboarding, custom exercises, measurements,
@@ -76,7 +81,7 @@ function rows(a: Progress, b: Progress): ComparisonRow[] {
   const remainder = (p: Progress) => {
     const c = { ...p.core }, w = { ...p.workouts };
     for (const [key] of sections) delete c[key];
-    delete c.books; delete c.mares;
+    delete c.books; delete c.mares; delete c.workJobs; delete c.workExceptions; delete c.workShifts;
     delete w.templates; delete w.nativeHistory;
     return [{ id: 'other', core: c, workouts: w }];
   };

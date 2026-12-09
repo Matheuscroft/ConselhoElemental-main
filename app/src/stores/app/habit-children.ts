@@ -8,6 +8,7 @@ import { AREAS, DEFAULT_SCORES } from '@/constants';
 import { calculateNextSortOrder } from '@/lib/tree-helpers';
 import { isSameDay, isHabitCompletedOnDate, syncHabitSemanticBackups, calculateHabitPlannedScore, calculateHabitExecutedScore, getScheduledStreak, findHabitByIdDeep, collectHabitIdsDeep, normalizeSequenceState } from './helpers';
 import { xpSharesFor } from '@/lib/cycles/area-split';
+import { REGRA_DO_OFICIO, pontosDoOficio } from '@/lib/oficio/pontos';
 import type { AppState, StoreGet, StoreSet } from './types';
 
 export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
@@ -306,8 +307,12 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
         };
 
         const voltaDe = (bookId: string) => { const volta = state.books.find(item => item.id === bookId)?.volta; return volta ? { volta } : {}; };
-        const targetPlannedScore = calculateHabitPlannedScore(targetHabit);
-        const targetExecutedScore = calculateHabitExecutedScore(targetHabit, timeSpentMinutes);
+        // Ofício (ADR-008): the day pays minutes ÷ 60 × 10 × the job's effort, by the module's own account; the
+        // time ruler, the presence bonus and the ceiling of the ciclos do not apply, and `calculateTaskScore` is untouched.
+        const oficio = targetHabit.sourceModule === 'modulo_oficio' ? get().prepararConclusaoDoOficio(targetHabit, completionAt) : null;
+        if (oficio) timeSpentMinutes = oficio.conclusao.minutos;
+        const targetPlannedScore = oficio ? pontosDoOficio(oficio.previstoMinutos, oficio.conclusao.esforco) : calculateHabitPlannedScore(targetHabit);
+        const targetExecutedScore = oficio ? pontosDoOficio(oficio.conclusao.minutos, oficio.conclusao.esforco) : calculateHabitExecutedScore(targetHabit, timeSpentMinutes);
 
         // Case A (doc): parent with no descendants completed on this date auto-completes all descendants.
         const targetHasDescendants = targetHabit.childHabits.length > 0;
@@ -349,11 +354,12 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
           scoreEarned: targetExecutedScore,
           plannedScoreAtCompletion: targetPlannedScore,
           executedScore: targetExecutedScore,
-          actualEffortLevel: 1,
-          formulaVersion: 'habit-v1',
+          actualEffortLevel: oficio ? oficio.conclusao.esforco : 1,
+          formulaVersion: oficio ? REGRA_DO_OFICIO : 'habit-v1',
           xpAwarded: Number.isFinite(targetExecutedScore) ? targetExecutedScore : 0,
           xpElementId: targetHabit.elementId,
-          xpRuleset: 'cycle-xp-v1',
+          xpRuleset: oficio ? REGRA_DO_OFICIO : 'cycle-xp-v1',
+          ...(oficio ? { oficio: oficio.conclusao } : {}),
           ...sharesOf(targetHabit, targetExecutedScore),
           ...(targetHabit.sourceModule === 'modulo_leitura' && targetHabit.sourceRefId ? { leitura: { bookId: targetHabit.sourceRefId, ...voltaDe(targetHabit.sourceRefId) } } : {}),
           // Faísca de Fogo (02-Motor §8.1; Matheus, 01/12/2026): every completion also lights Fogo.
@@ -464,6 +470,9 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
 
       uncompleteHabitChild: (habitId, completionDate) => {
         const targetDate = new Date(completionDate).toDateString();
+        // Ofício: the day that was credited from the planned journey leaves with the completion (what came from the ponto stays).
+        const oficioHabit = get().habits.find((item) => item.id === habitId && item.sourceModule === 'modulo_oficio');
+        if (oficioHabit) get().soltarPrevistosDoOficio(oficioHabit, new Date(completionDate));
         let didUncomplete = false;
         const isCompletedOnTargetDate = (habit: Habit) =>
           habit.completions.some(

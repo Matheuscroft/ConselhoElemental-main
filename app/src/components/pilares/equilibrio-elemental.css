@@ -85,3 +85,7 @@
   .eq-painel[data-visivel='true'][data-chegou='true'] .eq-balanco { animation: none; }
   .eq-painel > summary > svg { transition: none; }
 }
+
+/* Listras do Ofício (ADR-008, decisão 14): só mostram de onde veio parte dos pontos. */
+.eq-bacia-oficio { stroke: none; pointer-events: none; mix-blend-mode: soft-light; }
+.eq-oficio { margin: 6px 0 0; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }

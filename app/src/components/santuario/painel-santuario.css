@@ -20,6 +20,10 @@
 .sp-cartao[data-cartao='hidratacao'] { --sp-acento: var(--element-agua); }
 .sp-cartao[data-cartao='leitura'] { --sp-acento: var(--element-ar); }
 .sp-cartao[data-cartao='mare'] { --sp-acento: var(--element-agua); }
+.sp-cartao[data-cartao='oficio'] { --sp-acento: var(--element-fogo); }
+.sp-oficio-dias { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; font-size: var(--ds-text-small, 0.75rem); text-align: center; }
+.sp-oficio-dias li { display: grid; gap: 2px; }
+.sp-oficio-dias span { opacity: 0.7; text-transform: capitalize; }
 .sp-mare .mare-agua { flex: none; align-self: center; }
 .sp-mare .mare-semana { margin: 0; }
 .sp-cartao::after {

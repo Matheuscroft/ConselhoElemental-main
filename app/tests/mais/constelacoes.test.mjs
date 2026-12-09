@@ -22,7 +22,7 @@ test('todo id de APP_ROUTES é mapeado exatamente uma vez, sem ids fantasmas', (
 
 test('a distribuição do briefing', () => {
   const visiveis = (e) => c.ROTAS_POR_ELEMENTO[e].filter((id) => !c.ehLatente(id) && !c.ehSubportal(id));
-  assert.deepEqual(visiveis('fogo'), ['invocar', 'rituais', 'jornadas', 'grandes-obras', 'forja', 'cassino']);
+  assert.deepEqual(visiveis('fogo'), ['invocar', 'rituais', 'jornadas', 'grandes-obras', 'oficio', 'forja', 'cassino']);
   assert.deepEqual(visiveis('ar'), ['grimorio', 'biblioteca', 'astrolabio', 'mapa', 'laboratorio']);
   assert.deepEqual(visiveis('agua'), ['ciclos', 'hidratacao', 'mare', 'temporal', 'lua', 'estacoes']);
   assert.deepEqual(visiveis('terra'), ['santuario', 'pilares', 'treinos']);
@@ -41,7 +41,7 @@ test("conjurar('') coincide com o filtro padrão e nada acende", () => {
   assert.deepEqual(ids(r.visiveis).sort(), ids(filterNavigationRoutes(APP_ROUTES, '')).sort());
   assert.deepEqual(r.acesas, []);
   assert.equal(r.primeira, null);
-  assert.deepEqual(r.contagemPorElemento, { fogo: 6, ar: 5, agua: 6, terra: 3 });
+  assert.deepEqual(r.contagemPorElemento, { fogo: 7, ar: 5, agua: 6, terra: 3 });
   assert.ok(!ids(r.visiveis).includes('treinos-historico'));
 });
 

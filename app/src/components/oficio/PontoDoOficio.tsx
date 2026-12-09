@@ -1,0 +1,40 @@
+import { useEffect, useState } from 'react';
+import { LogIn, LogOut, Pause, Play } from 'lucide-react';
+import { useAppStore } from '@/stores/appStore';
+import '@/pages/oficio.css';
+
+const doisDigitos = (valor: number) => String(valor).padStart(2, '0');
+const relogio = (segundos: number) => `${doisDigitos(Math.floor(segundos / 3600))}:${doisDigitos(Math.floor(segundos % 3600 / 60))}:${doisDigitos(segundos % 60)}`;
+const hora = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+/**
+ * O ponto: Entrar, Pausa, Voltar, Sair (ADR-008). Usa o cronômetro dos Ciclos. A pausa não desconta: o turno vale da entrada à saída.
+ * Um turno que passa da meia-noite conta no dia em que começou.
+ */
+export function PontoDoOficio({ oficioId }: { oficioId: string }) {
+  const turnos = useAppStore(state => state.workShifts);
+  const aberto = turnos.find(item => item.oficioId === oficioId && !item.saida);
+  const pausado = !!aberto?.pausas.some(item => !item.ate);
+  const [agora, setAgora] = useState(() => Date.now()), [erro, setErro] = useState('');
+  useEffect(() => {
+    if (!aberto) return;
+    const intervalo = setInterval(() => setAgora(Date.now()), 1000);
+    return () => clearInterval(intervalo);
+  }, [aberto]);
+  const agir = (acao: () => unknown) => { try { setErro(''); acao(); } catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não foi possível registrar.'); } };
+  const { entrarNoPonto, pausarPonto, voltarAoPonto, sairDoPonto } = useAppStore.getState();
+  const decorrido = aberto ? Math.max(0, Math.floor((agora - new Date(aberto.entrada).getTime()) / 1000)) : 0;
+  return <div className="oficio-ponto">
+    {aberto
+      ? <p className="oficio-ponto-estado" role="status"><strong>{pausado ? 'Em pausa' : 'Em turno'}</strong> desde {hora(aberto.entrada)} <span className="oficio-relogio" aria-label="Tempo decorrido">{relogio(decorrido)}</span></p>
+      : <p className="oficio-ponto-estado">Fora de turno.</p>}
+    <div className="oficio-ponto-botoes">
+      {!aberto && <button type="button" className="ds-botao" onClick={() => agir(() => entrarNoPonto(oficioId))}><LogIn size={16} aria-hidden="true" />Entrar</button>}
+      {aberto && !pausado && <button type="button" className="ds-elo" onClick={() => agir(() => pausarPonto(oficioId))}><Pause size={16} aria-hidden="true" />Pausa</button>}
+      {aberto && pausado && <button type="button" className="ds-botao" onClick={() => agir(() => voltarAoPonto(oficioId))}><Play size={16} aria-hidden="true" />Voltar</button>}
+      {aberto && <button type="button" className="ds-elo" onClick={() => agir(() => sairDoPonto(oficioId))}><LogOut size={16} aria-hidden="true" />Sair</button>}
+    </div>
+    {aberto && <p className="oficio-dica">A pausa não desconta: o turno vale da entrada até a saída.</p>}
+    {erro && <p className="oficio-erro" role="alert">{erro}</p>}
+  </div>;
+}

@@ -202,6 +202,50 @@ export function xpByElement(events: readonly LedgerEvent[]): Record<Element, num
   return totals;
 }
 
+/** An event the areas hold: what was executed in an area (or the book marks). Everything else is outside the areas. */
+export const countsInArea = (event: LedgerEvent): event is LedgerEvent & { areaId: string } => !!event.areaId && AREA_SOURCES.includes(event.source);
+
+/**
+ * The part of each element's points that came from the Ofício (ADR-008, decisão 14): its day completions and the Faíscas
+ * stamped on them. Only for display (the stripes in the Placar and the balance); it never changes a point.
+ */
+export function xpDoOficio(events: readonly LedgerEvent[]): Record<Element, number> {
+  const totals: Record<Element, number> = { fogo: 0, agua: 0, ar: 0, terra: 0 };
+  const dele = new Set(events.filter(event => event.source === 'cycle' && event.ruleset === 'oficio-v1').map(event => event.id.split(':').slice(0, 2).join(':')));
+  for (const event of events) {
+    if (!event.element) continue;
+    const base = event.source === 'spark' ? event.id.slice('spark:'.length).split(':').slice(0, 2).join(':') : event.id.split(':').slice(0, 2).join(':');
+    if ((event.source === 'cycle' || event.source === 'spark') && dele.has(base)) totals[event.element] += event.xp;
+  }
+  for (const where of ELEMENTS) totals[where] = roundXp(totals[where]);
+  return totals;
+}
+
+export interface OutsideAreasEntry {
+  element: Element;
+  source: LedgerSource;
+  xp: number;
+  /** How many events paid it. */
+  count: number;
+}
+
+/**
+ * The points that enter an element without an area (Faísca, Harmonia, marcos, Clareza, Ressonâncias, bônus, treino
+ * nativo, and any execution with no area), grouped by element and source. Areas + this = `xpByElement` (ADR-008, fase 0).
+ */
+export function xpOutsideAreas(events: readonly LedgerEvent[]): OutsideAreasEntry[] {
+  const groups = new Map<string, OutsideAreasEntry>();
+  for (const event of events) {
+    if (!event.element || countsInArea(event)) continue;
+    const key = `${event.element}:${event.source}`;
+    const entry = groups.get(key) ?? { element: event.element, source: event.source, xp: 0, count: 0 };
+    entry.xp += event.xp;
+    if (!event.extraShare) entry.count += 1;
+    groups.set(key, entry);
+  }
+  return [...groups.values()].map(entry => ({ ...entry, xp: roundXp(entry.xp) }));
+}
+
 export interface XpReconciliation {
   stored: Record<Element, number>;
   fromEvents: Record<Element, number>;
@@ -238,8 +282,9 @@ function dayEvents(core: Data): LedgerEvent[] {
   if (!closes.length) return [];
   const dueOf = (close: { due: readonly DueItem[] }) => close.due;
   // Hydration stays out of the Harmonia (rule B, Matheus, 04/12/2026): drinking less than the goal never
-  // keeps a day from being impecável. Its cycle still pays its completion and its milestones.
-  const outsideHarmony = new Set(list(core.habits).filter(habit => habit.sourceModule === 'modulo_hidratacao' && typeof habit.id === 'string').map(habit => `habit:${habit.id}`));
+  // keeps a day from being impecável. Its cycle still pays its completion and its milestones. The Ofício is the second
+  // (ADR-008, decisão 13): not having worked never prevents an impecável day, and a day with only the Ofício due is not one.
+  const outsideHarmony = new Set(list(core.habits).filter(habit => (habit.sourceModule === 'modulo_hidratacao' || habit.sourceModule === 'modulo_oficio') && typeof habit.id === 'string').map(habit => `habit:${habit.id}`));
 
   const events: LedgerEvent[] = [];
   const base = { rootId: null, areaId: null, subareaId: null, occurredAt: null, minutes: null } as const;

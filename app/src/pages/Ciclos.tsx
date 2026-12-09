@@ -128,6 +128,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { LeituraDoCiclo } from '@/components/leitura/LeituraDoCiclo';
 import { MareDoCiclo } from '@/components/mare/MareDoCiclo';
+import { OficioDoCiclo } from '@/components/oficio/OficioDoCiclo';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import type { Habit, SemanticType } from '@/types';
 
@@ -2019,7 +2020,7 @@ export const Ciclos: React.FC = () => {
                     onMarcar: concluirPeloSelo,
                     onDesmarcar: () => (treino ? treino.desmarcar() : handleQuickUncompleteHabit(habit)),
                     // Água e dose não se cronometram: o cartão delas registra em vez de executar. O treino tem o próprio Executar no placar.
-                    onIniciar: agua || botica || treino || habit.sourceModule === 'modulo_mare' ? undefined : () => handleStartHabit(habit.id),
+                    onIniciar: agua || botica || treino || habit.sourceModule === 'modulo_mare' ? undefined : habit.sourceModule === 'modulo_oficio' ? undefined : () => handleStartHabit(habit.id),
                     onSomar: modelo.origem === 'hidratacao' ? () => somarAoDia(habit) : undefined,
                     onPular: o.onPular,
                     onAlternarSubitens: () => toggleHabitChildExpansion(habit.id),
@@ -2032,7 +2033,8 @@ export const Ciclos: React.FC = () => {
                       : habit.sourceModule === 'modulo_hidratacao' ? <HydrationCycleLink habit={habit} date={selectedDate} />
                       : habit.sourceModule === 'modulo_botica' ? <DosesDoCiclo habit={habit} date={selectedDate} />
                       : habit.sourceModule === 'modulo_leitura' ? <LeituraDoCiclo habit={habit} date={selectedDate} />
-                      : habit.sourceModule === 'modulo_mare' ? <MareDoCiclo date={selectedDate} /> : null,
+                      : habit.sourceModule === 'modulo_mare' ? <MareDoCiclo date={selectedDate} />
+                      : habit.sourceModule === 'modulo_oficio' ? <OficioDoCiclo habit={habit} date={selectedDate} /> : null,
                     compositor: isAddTargetForHabit(habit.id) ? <CycleSubitemComposer name={newChildHabitName} points={newChildHabitPoints} minutes={newChildHabitMinutes}
                       onName={setNewChildHabitName} onPoints={setNewChildHabitPoints} onMinutes={setNewChildHabitMinutes}
                       onAdd={() => handleAddChildHabit(habit.id)} onCancel={() => setActiveAddHabitTarget(null)} /> : null,
