@@ -12,7 +12,7 @@ const empacotar = async conteudo => {
   return mod.exports;
 };
 const lib = await empacotar(`export * from './src/lib/oficio/pontos'; export * from './src/lib/oficio/jornada'; export * from './src/lib/oficio/feriados';
-  export * from './src/lib/oficio/catalogo'; export * from './src/lib/oficio/banco'; export * from './src/lib/oficio/feriados-locais'; export { oficioEmFolga } from './src/stores/app/oficio'; export { collectLedger, xpByElement, xpDoOficio, xpOutsideAreas } from './src/lib/domain/ledger';`);
+  export * from './src/lib/oficio/catalogo'; export * from './src/lib/oficio/banco'; export * from './src/lib/oficio/feriados-locais'; export * from './src/lib/oficio/padroes'; export { oficioEmFolga } from './src/stores/app/oficio'; export { collectLedger, xpByElement, xpDoOficio, xpOutsideAreas } from './src/lib/domain/ledger';`);
 const { pontosDoOficio, previstoDoDia, validarOficio, validarExcecao, minutosDoTurno, problemaNosTurnos, pascoa, feriadoDoDia, CATALOGO, buscarProfissoes,
   chaveDoDia, collectLedger, xpByElement, xpDoOficio, xpOutsideAreas } = lib;
 const plain = value => JSON.parse(JSON.stringify(value));
@@ -398,4 +398,55 @@ test('os arquivos de feriados: municípios, estado e licença MIT acompanham o a
   assert.ok(rj.cidades[RIO.ibge].some(item => item.md === '01-20'));
   for (const item of [...rj.estado, ...Object.values(rj.cidades).flat()]) assert.match(item.md, /^\d{2}-\d{2}$/);
   assert.match(await readFile('public/feriados/LICENCA.txt', 'utf8'), /MIT License/);
+});
+
+// ---------- fase 3: padrões, humor da Maré, aniversário e exportação ----------
+const dc = (dia, minutos, foco, desgaste, nota) => ({ dia, oficio: { oficioId: 'o1', minutos, versao: '2026-01-01', esforco: 3, origem: 'ponto', ...(foco ? { foco } : {}), ...(desgaste ? { desgaste } : {}), ...(nota ? { nota } : {}) } });
+
+test('padrões da autoavaliação: média por dia da semana e por duração, só com 3 dias avaliados no grupo', () => {
+  // 2026-03-02, 09, 16 são segundas; 2026-03-03 é terça.
+  const dias = [dc('2026-03-02', 620, 2, 5), dc('2026-03-09', 660, 3, 4), dc('2026-03-16', 700, 1, 5), dc('2026-03-03', 360, 5, 1), dc('2026-03-10', 420, 4)];
+  const p = lib.padroesDaAutoavaliacao(dias);
+  assert.equal(p.avaliados, 5);
+  const segunda = p.porDiaDaSemana.find(item => item.id === '1');
+  assert.deepEqual([segunda.dias, segunda.foco, segunda.desgaste], [3, 2, 4.7]);
+  assert.equal(p.porDiaDaSemana.some(item => item.id === '2'), false, 'terça tem só 2 dias: não aparece');
+  const longa = p.porDuracao.find(item => item.id === 'muito-longa');
+  assert.equal(longa.dias, 3);
+  assert.equal(lib.padroesDaAutoavaliacao([dc('2026-03-02', 480)]).avaliados, 0, 'dia sem avaliação não conta');
+});
+
+test('humor da Maré nos dias de jornada longa só compara com dias suficientes dos dois lados', () => {
+  const registro = (dia, valor) => ({ id: dia, tipo: 'dia', dia, valor, energia: null, emocoes: [], motivos: [], registradoEm: `${dia}T20:00:00.000Z` });
+  const longos = ['2026-03-02', '2026-03-03', '2026-03-04'], curtos = ['2026-03-05', '2026-03-06', '2026-03-07'];
+  const dias = [...longos.map(d => dc(d, 600)), ...curtos.map(d => dc(d, 300))];
+  const marés = [...longos.map(d => registro(d, -2)), ...curtos.map(d => registro(d, 2))];
+  const longo = lib.humorNosDiasDeJornada(marés, dias).find(item => item.id === 'jornada-longa');
+  assert.deepEqual([longo.diasCom, longo.diasSem, longo.mediaCom, longo.mediaSem], [3, 3, -2, 2]);
+  assert.deepEqual(lib.humorNosDiasDeJornada(marés.slice(0, 4), dias), [], 'poucos dias: nada');
+});
+
+test('aniversário de empresa: próximo, hoje, anos, 29 de fevereiro e sem entrada', () => {
+  const dia = (a, m, d) => new Date(a, m - 1, d, 9);
+  assert.equal(lib.aniversarioDeEmpresa(null, dia(2026, 12, 9)), null);
+  assert.equal(lib.aniversarioDeEmpresa('2027-01-01', dia(2026, 12, 9)), null, 'entrada no futuro');
+  assert.deepEqual(plain(lib.aniversarioDeEmpresa('2020-12-20', dia(2026, 12, 9))), { anos: 6, proximo: '2026-12-20', emDias: 11, hoje: false });
+  assert.deepEqual(plain(lib.aniversarioDeEmpresa('2020-12-09', dia(2026, 12, 9))), { anos: 6, proximo: '2026-12-09', emDias: 0, hoje: true });
+  assert.equal(lib.aniversarioDeEmpresa('2020-03-10', dia(2026, 12, 9)).proximo, '2027-03-10', 'já passou neste ano: o do próximo');
+  assert.equal(lib.aniversarioDeEmpresa('2020-02-29', dia(2026, 12, 9)).proximo, '2027-02-28');
+});
+
+test('exportar: nota e categoria de afastamento só saem se a pessoa marcar, e fórmula de planilha é neutralizada', () => {
+  const o = novo({ empresa: '=SOMA(1)' }, '2026-01-01');
+  const dias = [dc('2026-03-02', 480, 4, 2, 'dia puxado')];
+  const excecoes = [{ id: 'e1', oficioId: o.id, tipo: 'afastamento', de: '2026-04-01', ate: '2026-04-03', categoria: 'saude' }];
+  const sem = lib.paraCsv(o, [], dias, excecoes, { incluirNota: false, incluirCategoria: false });
+  assert.ok(!sem.includes('dia puxado') && !sem.includes('saude'));
+  const com = lib.paraCsv(o, [], dias, excecoes, { incluirNota: true, incluirCategoria: true });
+  assert.ok(com.includes('dia puxado') && com.includes('saude'));
+  const json = JSON.parse(lib.paraJson(o, [], dias, excecoes, { incluirNota: false, incluirCategoria: false }));
+  assert.equal(json.dias[0].nota, undefined);
+  assert.equal(json.excecoes[0].categoria, undefined);
+  assert.equal(JSON.parse(lib.paraJson(o, [], dias, excecoes, { incluirNota: true, incluirCategoria: true })).excecoes[0].categoria, 'saude');
+  assert.ok(lib.paraCsv(o, [], dias, [], { incluirNota: false, incluirCategoria: false }).startsWith('﻿'));
 });

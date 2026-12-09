@@ -6,6 +6,7 @@ import { areaHref } from '@/components/elemental/navigation';
 import { CadastroDoOficio } from '@/components/oficio/CadastroDoOficio';
 import { PontoDoOficio } from '@/components/oficio/PontoDoOficio';
 import { BancoDeHorasDoOficio, JornadasDoOficio } from '@/components/oficio/BancoEJornadas';
+import { PadroesDoOficio } from '@/components/oficio/PadroesDoOficio';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { feriadosDoAno } from '@/lib/oficio/feriados';
 import { feriadosLocaisDoAno } from '@/lib/oficio/feriados-locais';
@@ -176,6 +177,7 @@ export function PaginaOficio() {
 
         <BancoDeHorasDoOficio oficio={escolhido} />
         <JornadasDoOficio oficio={escolhido} />
+        <PadroesDoOficio oficio={escolhido} />
 
         <section aria-labelledby={`${id}-excecoes`}>
           <div className="ds-secao"><h2 id={`${id}-excecoes`}>Exceções</h2>

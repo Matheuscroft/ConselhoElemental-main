@@ -65,11 +65,13 @@ export function CadastroDoOficio({ editando, aoSalvar, aoCancelar }: { editando?
   const [entrada, setEntrada] = useState(inicial?.entrada ?? ''), [encerramento, setEncerramento] = useState(inicial?.encerramento ?? '');
   const [semana, setSemana] = useState<Turno[][]>(inicial?.semana ?? vazia()), [erro, setErro] = useState('');
   const [cidade, setCidade] = useState<Municipio | null>(inicial?.cidade ? { ibge: inicial.cidade.ibge, nome: inicial.cidade.nome, uf: inicial.cidade.uf } : null);
-  const [cidadeTexto, setCidadeTexto] = useState(inicial?.cidade ? `${inicial.cidade.nome} (${inicial.cidade.uf})` : ''), [cidades, setCidades] = useState<Municipio[]>([]);
+  const [cidadeTexto, setCidadeTexto] = useState(inicial?.cidade ? `${inicial.cidade.nome} (${inicial.cidade.uf})` : ''), [cidades, setCidades] = useState<Municipio[]>([]), [cidadeAviso, setCidadeAviso] = useState('');
   useEffect(() => {
     let ativo = true;
-    if (cidade || cidadeTexto.trim().length < 2) { setCidades([]); return; }
-    void buscarMunicipios(cidadeTexto).then(lista => { if (ativo) setCidades(lista); });
+    if (cidade || cidadeTexto.trim().length < 2) { setCidades([]); setCidadeAviso(''); return; }
+    setCidadeAviso('Procurando…');
+    buscarMunicipios(cidadeTexto).then(lista => { if (ativo) { setCidades(lista); setCidadeAviso(lista.length ? '' : 'Nenhuma cidade com esse nome na lista. Confira a escrita ou deixe o campo vazio.'); } })
+      .catch(() => { if (ativo) { setCidades([]); setCidadeAviso('Não consegui carregar a lista de cidades agora. Você pode salvar o ofício sem a cidade e informá-la depois.'); } });
     return () => { ativo = false; };
   }, [cidadeTexto, cidade]);
   const [regime, setRegime] = useState<Regime>(inicial?.regime ?? 'semanal');
@@ -86,17 +88,24 @@ export function CadastroDoOficio({ editando, aoSalvar, aoCancelar }: { editando?
   };
   const alternarNatureza = (natureza: Natureza) => setNaturezas(atual => atual.includes(natureza) ? atual.filter(item => item !== natureza) : atual.length >= 2 ? [atual[1], natureza] : [...atual, natureza]);
 
-  const salvar = () => {
+  const salvar = async () => {
     try {
       setErro('');
-      if (cidadeTexto.trim() && !cidade) throw new Error('Escolha a cidade na lista, ou apague o campo.');
-      aoSalvar({ vinculo, cidade, profissao: { ...(catalogoId ? { catalogoId } : {}), texto: profissao }, cargo, empresa, ramo, modalidade, diasPresenciais: presenciais, naturezas,
+      let escolhida = cidade;
+      if (cidadeTexto.trim() && !escolhida) {
+        // Escreveu o nome sem tocar na sugestão: se só uma cidade bate, é ela; se a lista não carrega, o ofício salva sem cidade.
+        const achadas = await buscarMunicipios(cidadeTexto).catch(() => null);
+        if (achadas === null) escolhida = null;
+        else if (achadas.length === 1) escolhida = achadas[0];
+        else throw new Error(achadas.length ? 'Há mais de uma cidade com esse nome: toque na certa, com o estado, nas sugestões.' : 'Cidade não encontrada. Confira a escrita ou apague o campo.');
+      }
+      aoSalvar({ vinculo, cidade: escolhida, profissao: { ...(catalogoId ? { catalogoId } : {}), texto: profissao }, cargo, empresa, ramo, modalidade, diasPresenciais: presenciais, naturezas,
         entrada: entrada || null, encerramento: encerramento || null, semana, esforco,
         regime, ancora, ciclo, semanas, metaSemanalMinutos: Math.round(Number(metaHoras.replace(',', '.')) * 60) }, valeDesde);
     } catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não foi possível salvar.'); }
   };
 
-  return <form className="oficio-form" onSubmit={evento => { evento.preventDefault(); salvar(); }} aria-labelledby={`${id}-titulo`}>
+  return <form className="oficio-form" onSubmit={evento => { evento.preventDefault(); void salvar(); }} aria-labelledby={`${id}-titulo`}>
     <h2 id={`${id}-titulo`}>{editando ? 'Editar o ofício' : 'Cadastrar o ofício'}</h2>
     {editando && <p className="oficio-dica">Mudar a jornada ou o esforço vale daqui para a frente. O que já foi registrado não muda.</p>}
 
@@ -116,6 +125,7 @@ export function CadastroDoOficio({ editando, aoSalvar, aoCancelar }: { editando?
 
     <label>Cidade onde você trabalha (opcional)
       <input value={cidadeTexto} onChange={evento => { setCidadeTexto(evento.target.value); setCidade(null); }} placeholder="Comece a escrever o nome da cidade" aria-describedby={`${id}-cidades`} autoComplete="off" /></label>
+    {cidadeAviso && <p className="oficio-dica" role="status">{cidadeAviso}</p>}
     <ul id={`${id}-cidades`} className="oficio-sugestoes" aria-label="Sugestões de cidade">
       {cidades.map(item => <li key={item.ibge}><button type="button" className="ds-elo" onClick={() => { setCidade(item); setCidadeTexto(`${item.nome} (${item.uf})`); setCidades([]); }}>{item.nome} ({item.uf})</button></li>)}
     </ul>

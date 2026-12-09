@@ -78,12 +78,12 @@ export async function carregarCalendarioLocal(cidade: { ibge: string; uf: string
 
 let municipios: Promise<Municipio[]> | null = null;
 const semAcento = (texto: string) => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-/** Busca de município pelo nome (a lista dos 5.570 vem do próprio app e carrega na primeira busca). */
+/** Busca de município pelo nome (a lista dos 5.570 vem do próprio app e carrega na primeira busca). Falha se a lista não carregar. */
 export async function buscarMunicipios(texto: string, limite = 8): Promise<Municipio[]> {
   const termo = semAcento(texto.trim());
   if (termo.length < 2) return [];
   municipios ??= fetch(urlDoArquivo('municipios.json')).then(resposta => resposta.json() as Promise<[string, string, string][]>)
-    .then(lista => lista.map(([ibge, nome, uf]) => ({ ibge, nome, uf }))).catch(() => { municipios = null; return []; });
+    .then(lista => lista.map(([ibge, nome, uf]) => ({ ibge, nome, uf }))).catch((falha: unknown) => { municipios = null; throw falha; });
   const lista = await municipios;
   const comeca = lista.filter(item => semAcento(item.nome).startsWith(termo)), contem = lista.filter(item => !semAcento(item.nome).startsWith(termo) && semAcento(item.nome).includes(termo));
   return [...comeca, ...contem].slice(0, limite);

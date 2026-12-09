@@ -2016,6 +2016,9 @@ export const Ciclos: React.FC = () => {
                   const base = modeloDoCartao({ habit, sequencia: o.sequencia, horarioDe: o.horarioDe }, contextoDoModelo);
                   const { treino } = o;
                   const modelo = treino ? treino.ajustar(base) : base;
+                  // Folga do ofício: o cartão só avisa, então não mostra pontos, horário nem duração do dia normal.
+                  const emFolga = habit.sourceModule === 'modulo_oficio' && oficioEmFolga(useAppStore.getState(), habit, selectedDate);
+                  if (emFolga) Object.assign(modelo, { pontos: [], divisao: null, duracaoMin: 0, horario: null, dado: null });
                   const completed = modelo.concluido;
                   const aberta = contaAberta === habit.id;
                   const idCorpo = `conta-${habit.id}`;
