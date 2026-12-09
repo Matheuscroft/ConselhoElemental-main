@@ -5,6 +5,7 @@
  */
 import { esforcoValido } from './pontos';
 import { feriadoDoDia } from './feriados';
+import { feriadoLocalDoDia } from './feriados-locais';
 
 export const AREA_PROFISSAO = 'area-profissao';
 export const SUBAREA_OFICIO = 'sub-profissao-oficio';
@@ -47,12 +48,15 @@ export type VersaoDaJornada = Jornada & {
   valeDesde: string;
   esforco: 1 | 2 | 3 | 4 | 5;
 };
+/** A cidade onde se trabalha: dá os feriados estaduais e municipais (código IBGE de 7 dígitos). */
+export interface Cidade { ibge: string; nome: string; uf: string }
 export interface Oficio {
   id: string;
   vinculo: Vinculo;
   profissao: { catalogoId?: string; texto: string };
   cargo?: string; empresa?: string; ramo?: string;
   modalidade: Modalidade;
+  cidade?: Cidade;
   diasPresenciais: number[];
   /** Uma ou duas, em ordem: a primeira vira a secundária, a segunda a terciária. */
   naturezas: Natureza[];
@@ -67,7 +71,7 @@ export interface Oficio {
 export interface EntradaOficio {
   vinculo: Vinculo; profissao: { catalogoId?: string; texto: string };
   cargo?: string; empresa?: string; ramo?: string;
-  modalidade: Modalidade; diasPresenciais: number[]; naturezas: Natureza[];
+  modalidade: Modalidade; diasPresenciais: number[]; naturezas: Natureza[]; cidade?: Cidade | null;
   entrada: string | null; encerramento: string | null;
   /** O regime; sem ele vale a semana fixa. Cada regime lê só os seus campos. */
   regime?: Regime; semana: Turno[][]; ancora?: string; ciclo?: Turno[][]; semanas?: Turno[][][]; metaSemanalMinutos?: number;
@@ -212,7 +216,7 @@ export function previstoDoDia(oficio: Oficio, excecoes: readonly Excecao[], dia:
   if (dura) return nada(dura.tipo === 'ferias' ? 'ferias' : 'afastamento', dura.categoria ? { categoria: dura.categoria } : {});
   let turnos: Turno[] = turnosDaVersao(versao, dia);
   let motivo: PrevistoDoDia['motivo'] = null, feriado: string | undefined;
-  const nacional = feriadoDoDia(dia);
+  const nacional = feriadoDoDia(dia) ?? feriadoLocalDoDia(oficio.cidade?.ibge, dia);
   const feriados = dasDatas.filter(item => item.tipo === 'feriado');
   const trabalha = feriados.some(item => item.trabalha);
   if ((nacional || feriados.length) && !trabalha) { turnos = []; motivo = 'feriado'; feriado = feriados.find(item => item.nome)?.nome ?? nacional?.nome; }
@@ -310,13 +314,21 @@ export function validarJornada(entrada: Pick<EntradaOficio, 'regime' | 'semana' 
 export function paraEntrada(oficio: Oficio, versao: VersaoDaJornada): EntradaOficio {
   const { cargo, empresa, ramo } = oficio;
   return {
-    vinculo: oficio.vinculo, profissao: oficio.profissao, cargo, empresa, ramo, modalidade: oficio.modalidade, diasPresenciais: oficio.diasPresenciais,
+    vinculo: oficio.vinculo, profissao: oficio.profissao, cargo, empresa, ramo, modalidade: oficio.modalidade, diasPresenciais: oficio.diasPresenciais, cidade: oficio.cidade ?? null,
     naturezas: oficio.naturezas, entrada: oficio.entrada, encerramento: oficio.encerramento, esforco: versao.esforco, regime: versao.regime,
     semana: versao.regime === 'semanal' ? versao.semana : Array.from({ length: 7 }, () => []),
     ...(versao.regime === 'escala' ? { ancora: versao.ancora, ciclo: versao.ciclo } : {}),
     ...(versao.regime === 'revezamento' ? { ancora: versao.ancora, semanas: versao.semanas } : {}),
     ...(versao.regime === 'flexivel' ? { metaSemanalMinutos: versao.metaSemanalMinutos } : {}),
   };
+}
+
+/** A cidade, se informada: código IBGE de 7 dígitos, nome e estado. */
+export function validarCidade(cidade: unknown): Cidade | null {
+  if (cidade === undefined || cidade === null) return null;
+  const { ibge, nome, uf } = cidade as Partial<Cidade>;
+  if (typeof ibge !== 'string' || !/^\d{7}$/.test(ibge) || typeof nome !== 'string' || !nome.trim() || typeof uf !== 'string' || !/^[A-Za-z]{2}$/.test(uf)) throw new Error('Escolha a cidade na lista.');
+  return { ibge, nome: nome.trim().slice(0, 80), uf: uf.toUpperCase() };
 }
 
 /** Os campos que não são a jornada: vínculo, profissão, empresa, naturezas, datas. */
@@ -330,12 +342,13 @@ export function validarDadosDoOficio(entrada: EntradaOficio) {
   if (!esforcoValido(entrada.esforco)) throw new Error('O esforço vai de 1 a 5.');
   if (entrada.entrada !== null && !dataValida(entrada.entrada)) throw new Error('Data de entrada inválida.');
   if (entrada.encerramento !== null && !dataValida(entrada.encerramento)) throw new Error('Data de encerramento inválida.');
+  const cidade = validarCidade(entrada.cidade);
   const presenciais = [...new Set((entrada.diasPresenciais ?? []).filter(dia => Number.isInteger(dia) && dia >= 0 && dia <= 6))].sort();
   return {
     vinculo: entrada.vinculo, profissao,
     ...(texto(entrada.cargo, 80) ? { cargo: texto(entrada.cargo, 80) } : {}), ...(texto(entrada.empresa, 80) ? { empresa: texto(entrada.empresa, 80) } : {}),
     ...(texto(entrada.ramo, 80) ? { ramo: texto(entrada.ramo, 80) } : {}),
-    modalidade: entrada.modalidade, diasPresenciais: entrada.modalidade === 'hibrido' ? presenciais : [],
+    modalidade: entrada.modalidade, diasPresenciais: entrada.modalidade === 'hibrido' ? presenciais : [], ...(cidade ? { cidade } : {}),
     naturezas: entrada.naturezas, entrada: entrada.entrada, encerramento: entrada.encerramento,
     jornada: validarJornada(entrada), esforco: entrada.esforco as 1 | 2 | 3 | 4 | 5,
   };

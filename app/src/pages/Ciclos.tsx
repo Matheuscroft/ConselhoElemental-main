@@ -129,6 +129,8 @@ import {
 import { LeituraDoCiclo } from '@/components/leitura/LeituraDoCiclo';
 import { MareDoCiclo } from '@/components/mare/MareDoCiclo';
 import { OficioDoCiclo } from '@/components/oficio/OficioDoCiclo';
+import { oficioEmFolga } from '@/stores/app/oficio';
+import { useCalendarioLocal } from '@/components/oficio/useCalendarioLocal';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import type { Habit, SemanticType } from '@/types';
 
@@ -635,12 +637,19 @@ export const Ciclos: React.FC = () => {
   };
 
   // Get habits for selected date
-  const habitsForDate = getHabitsForDate(selectedDate);
+  useCalendarioLocal();
+  // Ofício de folga (feriado, folga, férias, afastamento): aparece já preenchido, só para avisar. Nunca é falha nem pendência.
+  const habitsForDate = (() => {
+    const doDia = getHabitsForDate(selectedDate), estado = useAppStore.getState();
+    const folgas = habits.filter(habit => habit.sourceModule === 'modulo_oficio' && !doDia.some(item => item.id === habit.id) && oficioEmFolga(estado, habit, selectedDate));
+    return folgas.length ? [...doDia, ...folgas] : doDia;
+  })();
 
   const activeNativeSession = useWorkoutStore((state) => state.activeNativeSession);
 
   // Check if habit is completed for selected date
   const isHabitCompleted = useCallback((habit: Habit) => {
+    if (habit.sourceModule === 'modulo_oficio' && oficioEmFolga(useAppStore.getState(), habit, selectedDate)) return true;
     return habit.completions.some(
       (c) => completionDay(c).toDateString() === selectedDate.toDateString()
     );
@@ -992,6 +1001,7 @@ export const Ciclos: React.FC = () => {
   };
 
   const handleQuickUncompleteHabit = (habit: Habit) => {
+    if (habit.sourceModule === 'modulo_oficio' && oficioEmFolga(useAppStore.getState(), habit, selectedDate)) { toast('Dia de folga: nada a desfazer.'); return; }
     if (habit.sourceModule === 'modulo_mare') { toast('A conclusão da Maré acompanha os registros: apague o último registro do dia na Maré para desfazer.'); navigate(`/mare?dia=${chaveDoDia(selectedDate)}`); return; }
     withCompletionLock(habit.id, () => {
       if (itemDaBotica(habit)) { marcarDoses(habit, false); return; }

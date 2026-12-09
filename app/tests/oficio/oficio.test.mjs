@@ -12,7 +12,7 @@ const empacotar = async conteudo => {
   return mod.exports;
 };
 const lib = await empacotar(`export * from './src/lib/oficio/pontos'; export * from './src/lib/oficio/jornada'; export * from './src/lib/oficio/feriados';
-  export * from './src/lib/oficio/catalogo'; export * from './src/lib/oficio/banco'; export { collectLedger, xpByElement, xpDoOficio, xpOutsideAreas } from './src/lib/domain/ledger';`);
+  export * from './src/lib/oficio/catalogo'; export * from './src/lib/oficio/banco'; export * from './src/lib/oficio/feriados-locais'; export { oficioEmFolga } from './src/stores/app/oficio'; export { collectLedger, xpByElement, xpDoOficio, xpOutsideAreas } from './src/lib/domain/ledger';`);
 const { pontosDoOficio, previstoDoDia, validarOficio, validarExcecao, minutosDoTurno, problemaNosTurnos, pascoa, feriadoDoDia, CATALOGO, buscarProfissoes,
   chaveDoDia, collectLedger, xpByElement, xpDoOficio, xpOutsideAreas } = lib;
 const plain = value => JSON.parse(JSON.stringify(value));
@@ -344,4 +344,58 @@ test('um ofício em escala aparece nos Ciclos no dia de trabalho e não na folga
   const aparece = data => s().getHabitsForDate(data).some(item => item.sourceRefId === o.id);
   assert.equal(aparece(new Date()), true);
   assert.equal(aparece(amanha), false, 'o dia 2 da escala é folga');
+});
+
+// ---------- fase 2: cidade, feriados locais e o cartão de folga ----------
+const RIO = { ibge: '3304557', nome: 'Rio de Janeiro', uf: 'RJ' };
+
+test('feriados da cidade e do estado viram folga, a pessoa confirma que trabalha, e a cidade vale antes do estado', () => {
+  lib.definirCalendarioLocal(RIO.ibge, { estado: [{ md: '04-23', nome: 'Dia de São Jorge' }, { md: '01-20', nome: 'Dia do estado' }], cidade: [{ md: '01-20', nome: 'São Sebastião' }] }, false);
+  const o = novo({ cidade: RIO }, '2026-01-01');
+  const previsto = d => plain(previstoDoDia(o, [], d));
+  assert.deepEqual([previsto('2026-01-20').minutos, previsto('2026-01-20').motivo, previsto('2026-01-20').feriado], [0, 'feriado', 'São Sebastião']);
+  assert.equal(previsto('2026-04-23').feriado, 'Dia de São Jorge');
+  assert.equal(previsto('2026-04-22').minutos, 480, 'um dia comum segue a jornada');
+  const trabalho = validarExcecao({ tipo: 'feriado', de: '2026-01-20', ate: '2026-01-20', trabalha: true }, 'e1', 'o1');
+  assert.equal(previstoDoDia(o, [trabalho], '2026-01-20').minutos, 480, 'o feriado local com "eu trabalho" volta ao normal');
+  const sem = novo({}, '2026-01-01');
+  assert.equal(previstoDoDia(sem, [], '2026-01-20').minutos, 480, 'sem cidade só os feriados nacionais valem');
+});
+
+test('a cidade só vale com código IBGE de 7 dígitos, nome e estado', () => {
+  assert.equal(novo({ cidade: RIO }).cidade.ibge, RIO.ibge);
+  assert.equal(novo({ cidade: null }).cidade, undefined);
+  for (const ruim of [{ ibge: '123', nome: 'X', uf: 'RJ' }, { ibge: RIO.ibge, nome: '', uf: 'RJ' }, { ibge: RIO.ibge, nome: 'Rio', uf: 'Rio' }]) assert.throws(() => novo({ cidade: ruim }), /cidade na lista/);
+});
+
+test('ofício de folga por exceção aparece nos Ciclos só como aviso: nada pendente, e o dia de trabalho registrado não é folga', () => {
+  const f = fixture(), s = () => f.core.getState();
+  const o = s().addOficio(entrada());
+  const habit = () => s().habits.find(item => item.sourceRefId === o.id);
+  const folga = () => lib.oficioEmFolga(s(), habit(), new Date());
+  assert.equal(folga(), false, 'dia de trabalho comum não é folga');
+  s().addExcecao(o.id, { tipo: 'folga', de: HOJE, ate: HOJE });
+  assert.equal(folga(), true);
+  assert.equal(s().getHabitsForDate(new Date()).some(item => item.id === habit().id), false, 'o ciclo não entra na lista de pendentes');
+  s().entrarNoPonto(o.id); s().sairDoPonto(o.id);
+  assert.equal(folga(), false, 'quem trabalhou na folga deixa de estar de folga');
+});
+
+test('folga no fim de semana comum ou no dia livre da escala não vira aviso', () => {
+  const f = fixture(), s = () => f.core.getState();
+  const o = s().addOficio(entrada({ regime: 'escala', ancora: HOJE, ciclo: [[dia('07:00', '19:00')], []] }));
+  const habit = s().habits.find(item => item.sourceRefId === o.id);
+  assert.equal(lib.oficioEmFolga(s(), habit, new Date(Date.now() + 86400000)), false, 'o dia 2 da escala é folga comum, não exceção');
+});
+
+test('os arquivos de feriados: municípios, estado e licença MIT acompanham o app', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const municipios = JSON.parse(await readFile('public/feriados/municipios.json', 'utf8'));
+  assert.equal(municipios.length, 5570);
+  assert.deepEqual(municipios.find(item => item[0] === RIO.ibge), [RIO.ibge, RIO.nome, 'RJ']);
+  const rj = JSON.parse(await readFile('public/feriados/RJ.json', 'utf8'));
+  assert.ok(rj.estado.some(item => item.nome === 'Dia de São Jorge' && item.md === '04-23'));
+  assert.ok(rj.cidades[RIO.ibge].some(item => item.md === '01-20'));
+  for (const item of [...rj.estado, ...Object.values(rj.cidades).flat()]) assert.match(item.md, /^\d{2}-\d{2}$/);
+  assert.match(await readFile('public/feriados/LICENCA.txt', 'utf8'), /MIT License/);
 });

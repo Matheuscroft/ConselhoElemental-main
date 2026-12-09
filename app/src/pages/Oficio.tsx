@@ -8,6 +8,8 @@ import { PontoDoOficio } from '@/components/oficio/PontoDoOficio';
 import { BancoDeHorasDoOficio, JornadasDoOficio } from '@/components/oficio/BancoEJornadas';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { feriadosDoAno } from '@/lib/oficio/feriados';
+import { feriadosLocaisDoAno } from '@/lib/oficio/feriados-locais';
+import { useCalendarioLocal } from '@/components/oficio/useCalendarioLocal';
 import {
   AREA_PROFISSAO, CATEGORIAS_DE_AFASTAMENTO, MODALIDADES, TIPOS_DE_EXCECAO, VINCULOS, chaveDoDia, dataDaChave, janelaDosTurnos, minutosDoDia, previstoDoDia,
   type EntradaExcecao, type Excecao, type Oficio, type TipoDeExcecao,
@@ -125,6 +127,7 @@ export function PaginaOficio() {
   const [apagar, setApagar] = useState(false), [mensagem, setMensagem] = useState('');
   const escolhido = jobs.find(item => item.id === params.get('id')) ?? jobs.find(item => !item.encerramento) ?? jobs[0];
   const hoje = new Date(), ano = hoje.getFullYear();
+  useCalendarioLocal();
   const store = useAppStore.getState;
 
   if (cadastrando || (editando && escolhido)) return <AppLayout><div className="elemental-system oficio">
@@ -186,7 +189,13 @@ export function PaginaOficio() {
           })()}
           <details className="oficio-feriados"><summary>Feriados nacionais de {ano}</summary>
             <ul>{feriadosDoAno(ano).map(item => <li key={item.dia}>{dataCurta(item.dia)} · {item.nome}{item.facultativo ? ' (ponto facultativo)' : ''}</li>)}</ul>
-            <p className="oficio-dica">Feriados estaduais e municipais você cadastra à mão por enquanto.</p></details>
+            {escolhido.cidade
+              ? <><h3>{escolhido.cidade.nome} ({escolhido.cidade.uf})</h3>
+                {feriadosLocaisDoAno(escolhido.cidade.ibge, ano).length
+                  ? <ul>{feriadosLocaisDoAno(escolhido.cidade.ibge, ano).map(item => <li key={`${item.origem}-${item.dia}-${item.nome}`}>{dataCurta(item.dia)} · {item.nome} ({item.origem === 'cidade' ? 'municipal' : 'estadual'})</li>)}</ul>
+                  : <p className="oficio-dica">Sem feriados estaduais ou municipais na base para essa cidade.</p>}
+                <p className="oficio-dica">A base é pública e incompleta, e as datas se repetem todo ano. Se faltar um feriado ou algum estiver errado, cadastre à mão em Exceções.</p></>
+              : <p className="oficio-dica">Informe a cidade em Editar para ver os feriados do seu estado e da sua cidade. Você também pode cadastrá-los à mão.</p>}</details>
         </section>
 
         <section aria-labelledby={`${id}-desloc`}>

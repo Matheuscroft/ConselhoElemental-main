@@ -1,4 +1,5 @@
 import { DayCloser } from '@/components/progress/DayCloser';
+import { CarregadorDeFeriados } from '@/components/oficio/useCalendarioLocal';
 import { AppUpdateNotice } from '@/components/updates/AppUpdateNotice';
 import { ActiveTimerBar } from '@/components/elemental/ActiveTimerBar';
 import { FitnessRoot } from '@/pages/fitness/FitnessRoot';
@@ -100,6 +101,7 @@ function App() {
       <ActiveTimerBar />
       <AppUpdateNotice />
       <DayCloser />
+      <CarregadorDeFeriados />
       <RestoredLocalNotice />
       <AnimatePresence mode="wait">
         <Routes>

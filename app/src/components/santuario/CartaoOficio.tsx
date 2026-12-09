@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, Briefcase } from 'lucide-react';
 import { bancoDeHoras, saldoEmHoras } from '@/lib/oficio/banco';
 import { chaveDoDia, dataDaChave, minutosDoDia, previstoDoDia, versaoEm, type Oficio } from '@/lib/oficio/jornada';
+import { useCalendarioLocal } from '@/components/oficio/useCalendarioLocal';
 import { useAppStore } from '@/stores/appStore';
 import type { TamanhoCartao } from '@/lib/santuario/painel';
 
@@ -23,6 +24,7 @@ function diasDaSemana(hoje: Date): string[] {
  */
 export function CartaoOficio({ tamanho }: { tamanho: TamanhoCartao }) {
   const oficios = useAppStore(state => state.workJobs), excecoes = useAppStore(state => state.workExceptions), turnos = useAppStore(state => state.workShifts);
+  useCalendarioLocal();
   const agora = new Date(), hoje = chaveDoDia(agora);
   const oficio: Oficio | undefined = oficios.find(item => !item.encerramento || item.encerramento >= hoje) ?? oficios[0];
   const banco = oficio ? bancoDeHoras(oficio, excecoes, turnos, hoje, 1) : null;

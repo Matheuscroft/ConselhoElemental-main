@@ -1,8 +1,9 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { MODALIDADES, NATUREZAS, REGIMES, VINCULOS, minutosDosTurnos, paraEntrada, type EntradaOficio, type Natureza, type Oficio, type Regime, type Turno, type Vinculo, type Modalidade, versaoEm, chaveDoDia } from '@/lib/oficio/jornada';
 import { CATALOGO, buscarProfissoes, profissaoDo, regimeSugeridoPor } from '@/lib/oficio/catalogo';
 import { PONTOS_POR_HORA } from '@/lib/oficio/pontos';
+import { buscarMunicipios, type Municipio } from '@/lib/oficio/feriados-locais';
 import { EFFORT_MULTIPLIERS } from '@/constants/effort';
 import '@/pages/oficio.css';
 
@@ -63,6 +64,14 @@ export function CadastroDoOficio({ editando, aoSalvar, aoCancelar }: { editando?
   const [naturezas, setNaturezas] = useState<Natureza[]>(inicial?.naturezas ?? []), [esforco, setEsforco] = useState<number>(inicial?.esforco ?? 2);
   const [entrada, setEntrada] = useState(inicial?.entrada ?? ''), [encerramento, setEncerramento] = useState(inicial?.encerramento ?? '');
   const [semana, setSemana] = useState<Turno[][]>(inicial?.semana ?? vazia()), [erro, setErro] = useState('');
+  const [cidade, setCidade] = useState<Municipio | null>(inicial?.cidade ? { ibge: inicial.cidade.ibge, nome: inicial.cidade.nome, uf: inicial.cidade.uf } : null);
+  const [cidadeTexto, setCidadeTexto] = useState(inicial?.cidade ? `${inicial.cidade.nome} (${inicial.cidade.uf})` : ''), [cidades, setCidades] = useState<Municipio[]>([]);
+  useEffect(() => {
+    let ativo = true;
+    if (cidade || cidadeTexto.trim().length < 2) { setCidades([]); return; }
+    void buscarMunicipios(cidadeTexto).then(lista => { if (ativo) setCidades(lista); });
+    return () => { ativo = false; };
+  }, [cidadeTexto, cidade]);
   const [regime, setRegime] = useState<Regime>(inicial?.regime ?? 'semanal');
   const [ancora, setAncora] = useState(inicial?.ancora ?? hojeChave()), [ciclo, setCiclo] = useState<Turno[][]>(inicial?.ciclo ?? ESCALAS[0].ciclo);
   const [semanas, setSemanas] = useState<Turno[][][]>(inicial?.semanas ?? [vazia(), vazia()]);
@@ -80,7 +89,8 @@ export function CadastroDoOficio({ editando, aoSalvar, aoCancelar }: { editando?
   const salvar = () => {
     try {
       setErro('');
-      aoSalvar({ vinculo, profissao: { ...(catalogoId ? { catalogoId } : {}), texto: profissao }, cargo, empresa, ramo, modalidade, diasPresenciais: presenciais, naturezas,
+      if (cidadeTexto.trim() && !cidade) throw new Error('Escolha a cidade na lista, ou apague o campo.');
+      aoSalvar({ vinculo, cidade, profissao: { ...(catalogoId ? { catalogoId } : {}), texto: profissao }, cargo, empresa, ramo, modalidade, diasPresenciais: presenciais, naturezas,
         entrada: entrada || null, encerramento: encerramento || null, semana, esforco,
         regime, ancora, ciclo, semanas, metaSemanalMinutos: Math.round(Number(metaHoras.replace(',', '.')) * 60) }, valeDesde);
     } catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não foi possível salvar.'); }
@@ -104,6 +114,12 @@ export function CadastroDoOficio({ editando, aoSalvar, aoCancelar }: { editando?
       <label>Ramo ou setor (opcional)<input value={ramo} maxLength={80} onChange={evento => setRamo(evento.target.value)} /></label>
     </div>
 
+    <label>Cidade onde você trabalha (opcional)
+      <input value={cidadeTexto} onChange={evento => { setCidadeTexto(evento.target.value); setCidade(null); }} placeholder="Comece a escrever o nome da cidade" aria-describedby={`${id}-cidades`} autoComplete="off" /></label>
+    <ul id={`${id}-cidades`} className="oficio-sugestoes" aria-label="Sugestões de cidade">
+      {cidades.map(item => <li key={item.ibge}><button type="button" className="ds-elo" onClick={() => { setCidade(item); setCidadeTexto(`${item.nome} (${item.uf})`); setCidades([]); }}>{item.nome} ({item.uf})</button></li>)}
+    </ul>
+    <p className="oficio-dica">Serve para os feriados do seu estado e da sua cidade. A lista é do próprio app: ninguém é consultado com a sua cidade. A base é incompleta, então você sempre pode cadastrar um feriado à mão.</p>
     <label>Modalidade
       <select value={modalidade} onChange={evento => setModalidade(evento.target.value as Modalidade)}>{MODALIDADES.map(([valor, nome]) => <option key={valor} value={valor}>{nome}</option>)}</select></label>
     {modalidade === 'hibrido' && <fieldset className="oficio-dias"><legend>Dias presenciais</legend>

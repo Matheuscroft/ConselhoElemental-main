@@ -32,6 +32,19 @@ export function oficioDevidoEm(state: EstadoDoOficio, habit: Pick<Habit, 'source
   return (state.workShifts ?? []).some(item => item.oficioId === oficio.id && item.dia === dia) || habit.completions.some(item => item.dateKey === dia);
 }
 
+const MOTIVOS_DE_FOLGA: ReadonlyArray<string> = ['folga', 'feriado', 'ferias', 'afastamento'];
+/**
+ * O ofício está de folga hoje por exceção (feriado, folga avulsa, férias, afastamento) e nada foi registrado: nos Ciclos o cartão
+ * aparece já preenchido como folga, sem cobrar nada, e nunca conta como falha. Dia comum sem turno (domingo, folga da escala) não aparece.
+ */
+export function oficioEmFolga(state: EstadoDoOficio, habit: Pick<Habit, 'sourceRefId' | 'completions'>, date: Date): boolean {
+  const oficio = state.workJobs?.find(item => item.id === habit.sourceRefId);
+  if (!oficio) return false;
+  const dia = chaveDoDia(date), previsto = previstoDoDia(oficio, state.workExceptions ?? [], dia);
+  if (previsto.minutos > 0 || !previsto.motivo || !MOTIVOS_DE_FOLGA.includes(previsto.motivo)) return false;
+  return !(state.workShifts ?? []).some(item => item.oficioId === oficio.id && item.dia === dia) && !habit.completions.some(item => item.dateKey === dia);
+}
+
 const ontemEmChave = () => { const ontem = new Date(); ontem.setDate(ontem.getDate() - 1); return dailyDateKey(ontem); };
 
 export function createOficioSlice(set: StoreSet, get: StoreGet) {
@@ -129,6 +142,7 @@ export function createOficioSlice(set: StoreSet, get: StoreGet) {
       if (!dados.cargo) delete oficio.cargo;
       if (!dados.empresa) delete oficio.empresa;
       if (!dados.ramo) delete oficio.ramo;
+      if (!dados.cidade) delete oficio.cidade;
       trocar(oficio);
       garantirCiclo(oficio); atualizarCiclo(oficio);
       return oficio;

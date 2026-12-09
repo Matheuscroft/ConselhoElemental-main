@@ -18,7 +18,8 @@
     "verify:release": "node scripts/verify-release.mjs",
     "publish:main": "node scripts/publish-main.mjs",
     "build:release": "node scripts/build-release.mjs",
-    "teste:offline": "node scripts/teste-offline.mjs"
+    "teste:offline": "node scripts/teste-offline.mjs",
+    "feriados:importar": "node scripts/importar-feriados.mjs"
   },
   "dependencies": {
     "@radix-ui/react-alert-dialog": "^1.1.15",
