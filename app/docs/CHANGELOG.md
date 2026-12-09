@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 09/12/2026 · `cc24954` · Maré: segunda régua opcional de energia (de sem energia a muita energia); a energia também muda a água (menor e apagada, ou maior e com halo) e aparece no resultado e no histórico do dia. Não muda o humor do dia, o XP nem o Prana.
 - 09/12/2026 · `51e19e3` · Maré, fase 2: calendário do mês, emoções e motivos mais frequentes, motivos dos dias agradáveis e desagradáveis, cruzamentos com treino, água, Botica e Leitura (mínimo de 3 dias de cada lado) e a Lua como curiosidade; o registro abre direto na régua (uma só avaliação, vale para o dia inteiro). Sem mudança de XP nem de Prana.
 - 09/12/2026 · `eb83a7c` · Maré (humor e emoções), fase 1: subárea Humor e emoções, registro em passos com régua e figura de água, tela /mare com faixa de dias e semana, cartão no Santuário, ciclo opcional Maré do dia (+5 de Água uma vez por dia, ciclo comum, entra na Harmonia) e tabela mood_entries no sync.
 - 09/12/2026 · `ef4a237` · Ciclos: sai o atalho redondo de água entre a Lua e a estação (a água segue no cartão do Santuário, na página de Hidratação e no ciclo de água). Sem mudança de XP nem de Prana.
