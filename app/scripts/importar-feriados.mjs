@@ -1,6 +1,6 @@
 /*
  * Importa os feriados estaduais e municipais para o app (ADR-008, fase 2). Roda uma vez por ano (`npm run feriados:importar`),
- * escreve arquivos pequenos em `public/feriados/` (um por estado, mais a lista de municípios) e o app serve esses arquivos.
+ * escreve arquivos pequenos em `src/data/feriados/` (um por estado, mais a lista de municípios), que entram no app como pedaços carregados sob demanda, e a licença em `public/feriados/`.
  * O app nunca consulta serviço de terceiros com a cidade da pessoa.
  *
  * Fonte: https://github.com/joaopbini/feriados-brasil (MIT), que por sua vez compila fontes públicas. Os feriados municipais
@@ -14,7 +14,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ = 'https://raw.githubusercontent.com/joaopbini/feriados-brasil/master';
-const SAIDA = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'feriados');
+const SAIDA = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data', 'feriados');
+const LICENCA = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'feriados');
 const UF_DO_CODIGO = { 11: 'RO', 12: 'AC', 13: 'AM', 14: 'RR', 15: 'PA', 16: 'AP', 17: 'TO', 21: 'MA', 22: 'PI', 23: 'CE', 24: 'RN', 25: 'PB', 26: 'PE', 27: 'AL', 28: 'SE', 29: 'BA',
   31: 'MG', 32: 'ES', 33: 'RJ', 35: 'SP', 41: 'PR', 42: 'SC', 43: 'RS', 50: 'MS', 51: 'MT', 52: 'GO', 53: 'DF' };
 /** Datas fixas que o app já tem como feriado nacional: não se repetem como locais. */
@@ -83,6 +84,7 @@ for (const a of anos) {
 if (!anosUsados.length) throw new Error(`A base não tem feriados de ${anos.join(' nem ')}.`);
 
 await mkdir(SAIDA, { recursive: true });
+await mkdir(LICENCA, { recursive: true });
 const lista = mapa => [...mapa].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([md, nome]) => ({ md, nome }));
 let comMunicipio = 0;
 for (const [uf, dados] of porUf) {
@@ -91,5 +93,5 @@ for (const [uf, dados] of porUf) {
   await writeFile(join(SAIDA, `${uf}.json`), JSON.stringify({ uf, estado: lista(dados.estado), cidades }));
 }
 await writeFile(join(SAIDA, 'municipios.json'), JSON.stringify(municipios));
-await writeFile(join(SAIDA, 'LICENCA.txt'), `Feriados estaduais e municipais: dados de https://github.com/joaopbini/feriados-brasil (compilados de fontes públicas), importados em ${new Date().toISOString().slice(0, 10)} a partir dos anos ${anosUsados.join(', ')}.\n\n${licenca.trim()}\n`);
+await writeFile(join(LICENCA, 'LICENCA.txt'), `Feriados estaduais e municipais: dados de https://github.com/joaopbini/feriados-brasil (compilados de fontes públicas), importados em ${new Date().toISOString().slice(0, 10)} a partir dos anos ${anosUsados.join(', ')}.\n\n${licenca.trim()}\n`);
 console.log(`Importado: ${municipios.length} municípios, ${comMunicipio} com feriado próprio, anos ${anosUsados.join(' e ')}. Arquivos em ${SAIDA}.`);

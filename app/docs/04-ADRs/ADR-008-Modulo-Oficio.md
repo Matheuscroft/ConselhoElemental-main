@@ -81,7 +81,7 @@ O capítulo [07-Principios-de-UX-e-Fluxos](../02-Platform-Architecture/07-Princi
 
 9. **Exceção nunca conta como falha.** Em dia de feriado, folga, férias ou afastamento, o ciclo não aparece pendente e não quebra nada. Também não pontua, porque não houve trabalho.
 
-10. **Aniversário de empresa:** o app lembra a data. Uma festa, se houver, é registrada como ciclo ou tarefa comum, numa área de Água (Relacionamentos ou Comunidade), sem regra especial. Falta uma área de Lazer no app; isso fica para outra conversa.
+10. **Confraternização da empresa (ajustado em 09/12/2026, por Matheus):** em vez do aniversário de empresa, a pessoa informa no cadastro o dia da confra e o app lembra até a data. Uma festa, se houver, é registrada como ciclo ou tarefa comum, numa área de Água (Relacionamentos ou Comunidade), sem regra especial. Falta uma área de Lazer no app; isso fica para outra conversa.
 
 11. **Deslocamento fica para depois, sem ser esquecido.** Na tela do ofício há um cartão **"Deslocamento: em breve"** desativado, e um item em `PENDENCIAS.md`. Quando entrar, pontua em Terra › Logística › Transporte. A modalidade (presencial, remoto, híbrido e os dias presenciais) já é pedida no cadastro por causa dele.
 

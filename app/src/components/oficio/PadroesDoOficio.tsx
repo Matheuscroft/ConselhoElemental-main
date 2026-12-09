@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { baixar } from '@/lib/mare/exportar';
 import { chaveDoDia, dataDaChave, type Oficio } from '@/lib/oficio/jornada';
-import { aniversarioDeEmpresa, diasConcluidos, humorNosDiasDeJornada, padroesDaAutoavaliacao, paraCsv, paraJson, type GrupoDePadrao } from '@/lib/oficio/padroes';
+import { diasConcluidos, humorNosDiasDeJornada, padroesDaAutoavaliacao, paraCsv, paraJson, proximaConfra, type GrupoDePadrao } from '@/lib/oficio/padroes';
 import { useAppStore } from '@/stores/appStore';
 import '@/pages/oficio.css';
 
@@ -28,7 +28,7 @@ export function PadroesDoOficio({ oficio }: { oficio: Oficio }) {
   const habit = habits.find(item => item.sourceModule === 'modulo_oficio' && item.sourceRefId === oficio.id);
   const dias = diasConcluidos(habit?.completions ?? []);
   const padroes = padroesDaAutoavaliacao(dias), humor = humorNosDiasDeJornada(mares, dias);
-  const aniversario = aniversarioDeEmpresa(oficio.entrada, new Date());
+  const confra = proximaConfra(oficio.confra, new Date());
   const exportar = (formato: 'csv' | 'json') => {
     const opcoes = { incluirNota: nota, incluirCategoria: categoria }, nome = `oficio-${chaveDoDia(new Date())}`;
     if (formato === 'csv') baixar(`${nome}.csv`, paraCsv(oficio, turnos, dias, excecoes, opcoes), 'text/csv');
@@ -36,8 +36,7 @@ export function PadroesDoOficio({ oficio }: { oficio: Oficio }) {
   };
   return <section aria-labelledby={`${id}-padroes`}>
     <div className="ds-secao"><h2 id={`${id}-padroes`}>Padrões e dados</h2></div>
-    {aniversario && <p className="oficio-janela">{aniversario.hoje ? `Hoje a empresa faz ${aniversario.anos} ${aniversario.anos === 1 ? 'ano' : 'anos'} da sua entrada.`
-      : `Próximo aniversário de empresa: ${dataLonga(aniversario.proximo)}, ${aniversario.anos} ${aniversario.anos === 1 ? 'ano' : 'anos'} (em ${aniversario.emDias} ${aniversario.emDias === 1 ? 'dia' : 'dias'}).`}</p>}
+    {confra && <p className="oficio-janela">{confra.hoje ? 'Hoje é a confraternização da empresa.' : `Confraternização da empresa: ${dataLonga(confra.dia)} (em ${confra.emDias} ${confra.emDias === 1 ? 'dia' : 'dias'}).`}</p>}
     {padroes.porDiaDaSemana.length + padroes.porDuracao.length > 0
       ? <><Tabela titulo="Por dia da semana" grupos={padroes.porDiaDaSemana} /><Tabela titulo="Por duração da jornada" grupos={padroes.porDuracao} /></>
       : <p className="oficio-dica">Os padrões aparecem com pelo menos 3 dias avaliados no mesmo grupo (hoje: {padroes.avaliados}). Avalie o dia depois de concluir.</p>}

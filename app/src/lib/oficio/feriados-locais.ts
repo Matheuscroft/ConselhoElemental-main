@@ -21,8 +21,41 @@ export function aoMudarCalendarioLocal(ouvinte: () => void): () => void { ouvint
 const mudou = () => { versao += 1; ouvintes.forEach(ouvinte => ouvinte()); };
 
 const CHAVE = (ibge: string) => `oficio-feriados:${ibge}`;
-/** Endereço de um arquivo de `public/feriados/` (o app é servido na raiz, como `/app-version.json`). */
-const urlDoArquivo = (nome: string) => `/feriados/${nome}`;
+/**
+ * Os dados vão dentro do app, em pedaços carregados sob demanda (um por estado e a lista de municípios): chegam junto com o código,
+ * sem pedir nada a ninguém e sem depender de arquivo solto no servidor.
+ */
+type ArquivoDoEstado = { default: { estado?: FeriadoLocal[]; cidades?: Record<string, FeriadoLocal[]> } };
+const ESTADOS: Record<string, () => Promise<ArquivoDoEstado>> = {
+  AC: () => import('@/data/feriados/AC.json'),
+  AL: () => import('@/data/feriados/AL.json'),
+  AM: () => import('@/data/feriados/AM.json'),
+  AP: () => import('@/data/feriados/AP.json'),
+  BA: () => import('@/data/feriados/BA.json'),
+  CE: () => import('@/data/feriados/CE.json'),
+  DF: () => import('@/data/feriados/DF.json'),
+  ES: () => import('@/data/feriados/ES.json'),
+  GO: () => import('@/data/feriados/GO.json'),
+  MA: () => import('@/data/feriados/MA.json'),
+  MG: () => import('@/data/feriados/MG.json'),
+  MS: () => import('@/data/feriados/MS.json'),
+  MT: () => import('@/data/feriados/MT.json'),
+  PA: () => import('@/data/feriados/PA.json'),
+  PB: () => import('@/data/feriados/PB.json'),
+  PE: () => import('@/data/feriados/PE.json'),
+  PI: () => import('@/data/feriados/PI.json'),
+  PR: () => import('@/data/feriados/PR.json'),
+  RJ: () => import('@/data/feriados/RJ.json'),
+  RN: () => import('@/data/feriados/RN.json'),
+  RO: () => import('@/data/feriados/RO.json'),
+  RR: () => import('@/data/feriados/RR.json'),
+  RS: () => import('@/data/feriados/RS.json'),
+  SC: () => import('@/data/feriados/SC.json'),
+  SE: () => import('@/data/feriados/SE.json'),
+  SP: () => import('@/data/feriados/SP.json'),
+  TO: () => import('@/data/feriados/TO.json'),
+};
+const listaDeMunicipios = () => import('@/data/feriados/municipios.json') as unknown as Promise<{ default: [string, string, string][] }>;
 const guardado = (ibge: string): CalendarioLocal | null => {
   try {
     const bruto = typeof localStorage === 'undefined' ? null : localStorage.getItem(CHAVE(ibge));
@@ -69,9 +102,9 @@ export async function carregarCalendarioLocal(cidade: { ibge: string; uf: string
   if (carregados.has(cidade.ibge)) return;
   carregados.add(cidade.ibge);
   try {
-    const resposta = await fetch(urlDoArquivo(`${cidade.uf.toUpperCase()}.json`));
-    if (!resposta.ok) throw new Error('indisponível');
-    const arquivo = await resposta.json() as { estado?: FeriadoLocal[]; cidades?: Record<string, FeriadoLocal[]> };
+    const carregar = ESTADOS[cidade.uf.toUpperCase()];
+    if (!carregar) throw new Error('estado desconhecido');
+    const arquivo = (await carregar()).default;
     definirCalendarioLocal(cidade.ibge, { estado: arquivo.estado ?? [], cidade: arquivo.cidades?.[cidade.ibge] ?? [] });
   } catch { carregados.delete(cidade.ibge); }
 }
@@ -82,8 +115,8 @@ const semAcento = (texto: string) => texto.normalize('NFD').replace(/[̀-ͯ]/g, 
 export async function buscarMunicipios(texto: string, limite = 8): Promise<Municipio[]> {
   const termo = semAcento(texto.trim());
   if (termo.length < 2) return [];
-  municipios ??= fetch(urlDoArquivo('municipios.json')).then(resposta => resposta.json() as Promise<[string, string, string][]>)
-    .then(lista => lista.map(([ibge, nome, uf]) => ({ ibge, nome, uf }))).catch((falha: unknown) => { municipios = null; throw falha; });
+  municipios ??= listaDeMunicipios()
+    .then(modulo => modulo.default.map(([ibge, nome, uf]) => ({ ibge, nome, uf }))).catch((falha: unknown) => { municipios = null; throw falha; });
   const lista = await municipios;
   const comeca = lista.filter(item => semAcento(item.nome).startsWith(termo)), contem = lista.filter(item => !semAcento(item.nome).startsWith(termo) && semAcento(item.nome).includes(termo));
   return [...comeca, ...contem].slice(0, limite);

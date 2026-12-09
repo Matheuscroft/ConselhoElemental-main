@@ -59,7 +59,7 @@ export function CadastroDoOficio({ editando, aoSalvar, aoCancelar }: { editando?
   const inicial = editando ? doOficio(editando) : null;
   const [vinculo, setVinculo] = useState<Vinculo>(inicial?.vinculo ?? 'clt');
   const [profissao, setProfissao] = useState(inicial?.profissao.texto ?? ''), [catalogoId, setCatalogoId] = useState(inicial?.profissao.catalogoId);
-  const [cargo, setCargo] = useState(inicial?.cargo ?? ''), [empresa, setEmpresa] = useState(inicial?.empresa ?? ''), [ramo, setRamo] = useState(inicial?.ramo ?? '');
+  const [cargo, setCargo] = useState(inicial?.cargo ?? ''), [empresa, setEmpresa] = useState(inicial?.empresa ?? ''), [ramo, setRamo] = useState(inicial?.ramo ?? ''), [confra, setConfra] = useState(inicial?.confra ?? '');
   const [modalidade, setModalidade] = useState<Modalidade>(inicial?.modalidade ?? 'presencial'), [presenciais, setPresenciais] = useState<number[]>(inicial?.diasPresenciais ?? []);
   const [naturezas, setNaturezas] = useState<Natureza[]>(inicial?.naturezas ?? []), [esforco, setEsforco] = useState<number>(inicial?.esforco ?? 2);
   const [entrada, setEntrada] = useState(inicial?.entrada ?? ''), [encerramento, setEncerramento] = useState(inicial?.encerramento ?? '');
@@ -99,7 +99,7 @@ export function CadastroDoOficio({ editando, aoSalvar, aoCancelar }: { editando?
         else if (achadas.length === 1) escolhida = achadas[0];
         else throw new Error(achadas.length ? 'Há mais de uma cidade com esse nome: toque na certa, com o estado, nas sugestões.' : 'Cidade não encontrada. Confira a escrita ou apague o campo.');
       }
-      aoSalvar({ vinculo, cidade: escolhida, profissao: { ...(catalogoId ? { catalogoId } : {}), texto: profissao }, cargo, empresa, ramo, modalidade, diasPresenciais: presenciais, naturezas,
+      aoSalvar({ vinculo, cidade: escolhida, confra: confra || null, profissao: { ...(catalogoId ? { catalogoId } : {}), texto: profissao }, cargo, empresa, ramo, modalidade, diasPresenciais: presenciais, naturezas,
         entrada: entrada || null, encerramento: encerramento || null, semana, esforco,
         regime, ancora, ciclo, semanas, metaSemanalMinutos: Math.round(Number(metaHoras.replace(',', '.')) * 60) }, valeDesde);
     } catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não foi possível salvar.'); }
@@ -123,6 +123,8 @@ export function CadastroDoOficio({ editando, aoSalvar, aoCancelar }: { editando?
       <label>Ramo ou setor (opcional)<input value={ramo} maxLength={80} onChange={evento => setRamo(evento.target.value)} /></label>
     </div>
 
+    <label>Dia da confraternização da empresa (opcional)<input type="date" value={confra} onChange={evento => setConfra(evento.target.value)} /></label>
+    <p className="oficio-dica">Só um lembrete. Quando a empresa marcar outra data, é só trocar aqui.</p>
     <label>Cidade onde você trabalha (opcional)
       <input value={cidadeTexto} onChange={evento => { setCidadeTexto(evento.target.value); setCidade(null); }} placeholder="Comece a escrever o nome da cidade" aria-describedby={`${id}-cidades`} autoComplete="off" /></label>
     {cidadeAviso && <p className="oficio-dica" role="status">{cidadeAviso}</p>}

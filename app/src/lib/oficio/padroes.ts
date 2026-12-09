@@ -4,7 +4,7 @@
  */
 import { cruzamentos, MINIMO_DE_DIAS, type Cruzamento } from '@/lib/mare/padroes';
 import type { RegistroMare } from '@/lib/mare/registros';
-import { chaveDoDia, dataDaChave, minutosRegistrados, type ConclusaoDoOficio, type Excecao, type Oficio, type TurnoRegistrado } from './jornada';
+import { dataDaChave, minutosRegistrados, type ConclusaoDoOficio, type Excecao, type Oficio, type TurnoRegistrado } from './jornada';
 
 export interface DiaConcluido { dia: string; oficio: ConclusaoDoOficio }
 
@@ -60,20 +60,12 @@ export function humorNosDiasDeJornada(registros: readonly RegistroMare[], dias: 
   ]);
 }
 
-export interface Aniversario { anos: number; proximo: string; emDias: number; hoje: boolean }
-/** Aniversário de empresa: só lembra a data (ADR-008, item 10). Sem data de entrada, nada. 29/02 comemora em 28/02 nos anos comuns. */
-export function aniversarioDeEmpresa(entrada: string | null, hoje: Date): Aniversario | null {
-  if (!entrada) return null;
-  const inicio = dataDaChave(entrada), dia = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate(), 12);
-  if (inicio > dia) return null;
-  const nesteAno = (ano: number) => {
-    const mes = inicio.getMonth(), dias = new Date(ano, mes + 1, 0).getDate();
-    return new Date(ano, mes, Math.min(inicio.getDate(), dias), 12);
-  };
-  let data = nesteAno(dia.getFullYear());
-  if (data < dia) data = nesteAno(dia.getFullYear() + 1);
-  const emDias = Math.round((data.getTime() - dia.getTime()) / 86400000);
-  return { anos: data.getFullYear() - inicio.getFullYear(), proximo: chaveDoDia(data), emDias, hoje: emDias === 0 };
+export interface Confra { dia: string; emDias: number; hoje: boolean }
+/** O lembrete da confraternização da empresa: só enquanto a data não passou. Sem data, ou já passada, nada (a pessoa atualiza quando marcarem outra). */
+export function proximaConfra(confra: string | null | undefined, hoje: Date): Confra | null {
+  if (!confra) return null;
+  const emDias = Math.round((dataDaChave(confra).getTime() - new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate(), 12).getTime()) / 86400000);
+  return emDias < 0 ? null : { dia: confra, emDias, hoje: emDias === 0 };
 }
 
 const BOM = String.fromCharCode(0xFEFF);

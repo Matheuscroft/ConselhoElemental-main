@@ -143,6 +143,7 @@ export function createOficioSlice(set: StoreSet, get: StoreGet) {
       if (!dados.empresa) delete oficio.empresa;
       if (!dados.ramo) delete oficio.ramo;
       if (!dados.cidade) delete oficio.cidade;
+      if (!dados.confra) delete oficio.confra;
       trocar(oficio);
       garantirCiclo(oficio); atualizarCiclo(oficio);
       return oficio;

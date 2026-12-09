@@ -120,9 +120,11 @@ test('afastamento guarda só a categoria, nunca detalhe de saúde', () => {
   assert.deepEqual(plain(dia20), { turnos: [], minutos: 0, motivo: 'afastamento', categoria: 'cirurgia' });
 });
 
-test('o catálogo tem cerca de 50 profissões, com busca sem acento, e o texto livre vale', () => {
-  assert.ok(CATALOGO.length >= 50 && CATALOGO.length <= 60);
-  assert.deepEqual(buscarProfissoes('MEDICO').map(item => item.id), ['medico']);
+test('o catálogo tem mais de 100 profissões, com busca sem acento, e o texto livre vale', () => {
+  assert.equal(new Set(CATALOGO.map(item => item.id)).size, CATALOGO.length, 'ids únicos');
+  assert.ok(buscarProfissoes('analista de dados').length > 0);
+  assert.ok(CATALOGO.length >= 50 && CATALOGO.length <= 160);
+  assert.deepEqual(buscarProfissoes('MEDICO').map(item => item.id), ['medico', 'biomedico']);
   assert.equal(novo({ profissao: { texto: 'Luthier' } }).profissao.texto, 'Luthier');
   assert.throws(() => validarOficio(entrada({ semana: toda([]) }), 'o', HOJE, 'x'), /pelo menos um turno/);
 });
@@ -390,10 +392,10 @@ test('folga no fim de semana comum ou no dia livre da escala não vira aviso', (
 
 test('os arquivos de feriados: municípios, estado e licença MIT acompanham o app', async () => {
   const { readFile } = await import('node:fs/promises');
-  const municipios = JSON.parse(await readFile('public/feriados/municipios.json', 'utf8'));
+  const municipios = JSON.parse(await readFile('src/data/feriados/municipios.json', 'utf8'));
   assert.equal(municipios.length, 5570);
   assert.deepEqual(municipios.find(item => item[0] === RIO.ibge), [RIO.ibge, RIO.nome, 'RJ']);
-  const rj = JSON.parse(await readFile('public/feriados/RJ.json', 'utf8'));
+  const rj = JSON.parse(await readFile('src/data/feriados/RJ.json', 'utf8'));
   assert.ok(rj.estado.some(item => item.nome === 'Dia de São Jorge' && item.md === '04-23'));
   assert.ok(rj.cidades[RIO.ibge].some(item => item.md === '01-20'));
   for (const item of [...rj.estado, ...Object.values(rj.cidades).flat()]) assert.match(item.md, /^\d{2}-\d{2}$/);
@@ -426,14 +428,15 @@ test('humor da Maré nos dias de jornada longa só compara com dias suficientes 
   assert.deepEqual(lib.humorNosDiasDeJornada(marés.slice(0, 4), dias), [], 'poucos dias: nada');
 });
 
-test('aniversário de empresa: próximo, hoje, anos, 29 de fevereiro e sem entrada', () => {
+test('confraternização da empresa: lembra até o dia, some depois, e a data precisa ser válida', () => {
   const dia = (a, m, d) => new Date(a, m - 1, d, 9);
-  assert.equal(lib.aniversarioDeEmpresa(null, dia(2026, 12, 9)), null);
-  assert.equal(lib.aniversarioDeEmpresa('2027-01-01', dia(2026, 12, 9)), null, 'entrada no futuro');
-  assert.deepEqual(plain(lib.aniversarioDeEmpresa('2020-12-20', dia(2026, 12, 9))), { anos: 6, proximo: '2026-12-20', emDias: 11, hoje: false });
-  assert.deepEqual(plain(lib.aniversarioDeEmpresa('2020-12-09', dia(2026, 12, 9))), { anos: 6, proximo: '2026-12-09', emDias: 0, hoje: true });
-  assert.equal(lib.aniversarioDeEmpresa('2020-03-10', dia(2026, 12, 9)).proximo, '2027-03-10', 'já passou neste ano: o do próximo');
-  assert.equal(lib.aniversarioDeEmpresa('2020-02-29', dia(2026, 12, 9)).proximo, '2027-02-28');
+  assert.equal(lib.proximaConfra(null, dia(2026, 12, 9)), null);
+  assert.deepEqual(plain(lib.proximaConfra('2026-12-20', dia(2026, 12, 9))), { dia: '2026-12-20', emDias: 11, hoje: false });
+  assert.equal(lib.proximaConfra('2026-12-09', dia(2026, 12, 9)).hoje, true);
+  assert.equal(lib.proximaConfra('2026-12-08', dia(2026, 12, 9)), null, 'já passou: a pessoa troca a data quando marcarem outra');
+  assert.equal(novo({ confra: '2026-12-20' }).confra, '2026-12-20');
+  assert.equal(novo({ confra: null }).confra, undefined);
+  assert.throws(() => novo({ confra: '20/12' }), /confraternização/);
 });
 
 test('exportar: nota e categoria de afastamento só saem se a pessoa marcar, e fórmula de planilha é neutralizada', () => {

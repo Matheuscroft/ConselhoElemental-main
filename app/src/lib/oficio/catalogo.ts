@@ -1,5 +1,5 @@
 /**
- * Catálogo inicial de profissões (ADR-008): cerca de 50 comuns, só para sugerir natureza, esforço e regime.
+ * Catálogo inicial de profissões (ADR-008): cerca de 130 comuns, só para sugerir natureza, esforço e regime.
  * Nada de regra própria por profissão. Texto livre sempre vale; a CBO (uns 2.600 itens) é grande demais para a tela.
  */
 import type { Natureza, Vinculo } from './jornada';
@@ -29,6 +29,36 @@ export const CATALOGO: readonly Profissao[] = [
   p('faxineiro', 'Faxineiro(a)', ['fisica'], 4), p('cozinheiro', 'Cozinheiro(a)', ['fisica', 'acao'], 4), p('garcom', 'Garçom / garçonete', ['fisica', 'cuidado'], 4),
   p('agricultor', 'Agricultor(a)', ['fisica'], 5), p('vigilante', 'Vigilante', ['fisica'], 3, 'escala'), p('policial', 'Policial', ['acao', 'fisica'], 4, 'escala'),
   p('bombeiro', 'Bombeiro(a)', ['fisica', 'cuidado'], 5, 'escala'), p('estoquista', 'Estoquista', ['fisica'], 3), p('barbeiro-cabeleireiro', 'Cabeleireiro(a) / barbeiro(a)', ['fisica', 'cuidado'], 3),
+  // Tecnologia e dados
+  p('analista-dados', 'Analista de dados', ['mental'], 2), p('cientista-dados', 'Cientista de dados', ['mental'], 3), p('engenheiro-dados', 'Engenheiro(a) de dados', ['mental'], 3),
+  p('analista-bi', 'Analista de BI', ['mental'], 2), p('desenvolvedor', 'Desenvolvedor(a)', ['mental'], 2), p('devops', 'DevOps / SRE', ['mental'], 3),
+  p('analista-suporte', 'Analista de suporte técnico', ['mental', 'cuidado'], 2), p('qa', 'Analista de testes (QA)', ['mental'], 2), p('product-manager', 'Product manager', ['mental', 'acao'], 3),
+  p('scrum-master', 'Scrum master / agilista', ['mental', 'acao'], 2), p('seguranca-informacao', 'Analista de segurança da informação', ['mental'], 3), p('ux-designer', 'UX / UI designer', ['mental', 'acao'], 2, 'flexivel'),
+  p('tecnico-ti', 'Técnico(a) de TI', ['mental', 'fisica'], 2), p('administrador-redes', 'Administrador(a) de redes', ['mental'], 2),
+  // Administrativo, finanças, jurídico e comunicação
+  p('analista-financeiro', 'Analista financeiro', ['mental'], 2), p('analista-rh', 'Analista de RH', ['mental', 'cuidado'], 2), p('auxiliar-administrativo', 'Auxiliar administrativo', ['mental'], 1),
+  p('analista-marketing', 'Analista de marketing', ['mental', 'acao'], 2), p('analista-fiscal', 'Analista fiscal', ['mental'], 2), p('auditor', 'Auditor(a)', ['mental'], 3),
+  p('consultor', 'Consultor(a)', ['mental', 'acao'], 3, 'flexivel'), p('economista', 'Economista', ['mental'], 2), p('administrador', 'Administrador(a)', ['mental', 'acao'], 2),
+  p('analista-logistica', 'Analista de logística', ['mental'], 2), p('comprador', 'Comprador(a)', ['mental', 'acao'], 2), p('despachante', 'Despachante', ['acao'], 2),
+  p('analista-juridico', 'Analista jurídico / paralegal', ['mental'], 2), p('juiz-promotor', 'Juiz(a) / promotor(a)', ['mental'], 3), p('servidor-administrativo', 'Servidor(a) público administrativo', ['mental'], 2),
+  p('auxiliar-contabil', 'Auxiliar contábil', ['mental'], 1), p('atendente-sac', 'Atendente de SAC / call center', ['cuidado', 'mental'], 3, 'escala'), p('publicitario', 'Publicitário(a)', ['mental', 'acao'], 2, 'flexivel'),
+  p('social-media', 'Social media', ['mental', 'acao'], 2, 'flexivel'), p('editor-video', 'Editor(a) de vídeo', ['mental', 'acao'], 2, 'flexivel'), p('produtor-conteudo', 'Produtor(a) de conteúdo', ['acao', 'mental'], 2, 'flexivel'),
+  // Saúde, cuidado e educação
+  p('nutricionista', 'Nutricionista', ['cuidado', 'mental'], 2), p('fonoaudiologo', 'Fonoaudiólogo(a)', ['cuidado'], 3), p('terapeuta-ocupacional', 'Terapeuta ocupacional', ['cuidado', 'fisica'], 3),
+  p('veterinario', 'Veterinário(a)', ['cuidado', 'fisica'], 3), p('biomedico', 'Biomédico(a)', ['mental', 'cuidado'], 2), p('tecnico-laboratorio', 'Técnico(a) de laboratório', ['mental', 'fisica'], 2),
+  p('agente-saude', 'Agente comunitário de saúde', ['cuidado', 'fisica'], 3), p('personal-trainer', 'Personal trainer / educador(a) físico', ['fisica', 'cuidado'], 3, 'flexivel'),
+  p('massoterapeuta', 'Massoterapeuta', ['cuidado', 'fisica'], 3, 'flexivel'), p('esteticista', 'Esteticista / manicure', ['cuidado', 'fisica'], 2, 'flexivel'), p('baba', 'Babá', ['cuidado', 'fisica'], 4),
+  p('auxiliar-educacao', 'Auxiliar de educação / monitor(a)', ['cuidado', 'fisica'], 3), p('pedagogo', 'Pedagogo(a)', ['cuidado', 'mental'], 3), p('professor-idiomas', 'Professor(a) de idiomas', ['mental', 'cuidado'], 3, 'flexivel'),
+  p('professor-universitario', 'Professor(a) universitário(a)', ['mental', 'cuidado'], 3),
+  // Comércio, serviços e produção
+  p('padeiro', 'Padeiro(a) / confeiteiro(a)', ['fisica'], 4), p('acougueiro', 'Açougueiro(a)', ['fisica'], 4), p('repositor', 'Repositor(a)', ['fisica'], 3), p('porteiro', 'Porteiro(a)', ['cuidado'], 2, 'escala'),
+  p('zelador', 'Zelador(a) / auxiliar de limpeza', ['fisica'], 3), p('jardineiro', 'Jardineiro(a)', ['fisica'], 4), p('soldador', 'Soldador(a)', ['fisica'], 5), p('marceneiro', 'Marceneiro(a)', ['fisica'], 4),
+  p('costureiro', 'Costureiro(a)', ['fisica'], 3), p('tecnico-manutencao', 'Técnico(a) de manutenção', ['fisica', 'mental'], 3), p('tecnico-seguranca', 'Técnico(a) de segurança do trabalho', ['mental', 'fisica'], 2),
+  p('operador-maquinas', 'Operador(a) de máquinas', ['fisica'], 4, 'escala'), p('motorista-caminhao', 'Motorista de caminhão', ['fisica'], 4, 'flexivel'), p('motoboy', 'Motoboy', ['fisica'], 4, 'flexivel'),
+  p('piloto-comissario', 'Piloto / comissário(a) de bordo', ['acao', 'cuidado'], 4, 'escala'), p('guia-turismo', 'Guia de turismo', ['acao', 'cuidado'], 3, 'flexivel'), p('atendente-hotel', 'Atendente de hotelaria', ['cuidado'], 2, 'escala'),
+  p('barista', 'Barista', ['fisica', 'cuidado'], 3), p('bartender', 'Bartender', ['fisica', 'cuidado'], 3, 'escala'), p('agente-viagens', 'Agente de viagens', ['acao', 'mental'], 2),
+  p('militar', 'Militar', ['fisica', 'acao'], 4, 'escala'), p('guarda-municipal', 'Guarda municipal', ['fisica', 'acao'], 4, 'escala'), p('estagiario', 'Estagiário(a)', ['mental'], 1),
+  p('produtor-rural', 'Produtor(a) rural', ['fisica', 'acao'], 5, 'flexivel'),
 ];
 
 export const profissaoDo = (id: string | undefined) => CATALOGO.find(item => item.id === id);
