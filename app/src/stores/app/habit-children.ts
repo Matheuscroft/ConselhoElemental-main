@@ -10,6 +10,7 @@ import { calculateNextSortOrder } from '@/lib/tree-helpers';
 import { isSameDay, isHabitCompletedOnDate, syncHabitSemanticBackups, calculateHabitPlannedScore, calculateHabitExecutedScore, getScheduledStreak, findHabitByIdDeep, collectHabitIdsDeep, normalizeSequenceState } from './helpers';
 import { xpSharesFor } from '@/lib/cycles/area-split';
 import { REGRA_DO_OFICIO, pontosDoOficio } from '@/lib/oficio/pontos';
+import { bateuAMeta, chaveDoDia, noiteDoDia } from '@/lib/repouso/noites';
 import type { AppState, StoreGet, StoreSet } from './types';
 
 export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
@@ -297,6 +298,11 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
 
         const targetHabit = findHabitById(state.habits, habitId);
         if (!targetHabit || isHabitCompletedOnDate(targetHabit, completionAt)) {
+          return 0;
+        }
+
+        // Repouso (ADR-010): only a recorded night that reaches its goal concludes the sleep ciclo, whoever asks.
+        if (targetHabit.sourceModule === 'modulo_sono' && !bateuAMeta(noiteDoDia(state.sleepEntries, chaveDoDia(completionAt)))) {
           return 0;
         }
 

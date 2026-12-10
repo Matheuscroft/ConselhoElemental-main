@@ -219,6 +219,10 @@ Rota `/hidratacao`, aberta pela subárea Hidratação (Terra › Nutrição) e p
 - **Meta.** 35 ml/kg limitados a 1,5–4 L (2 L sem peso informado), +10%/+20% para clima quente/muito quente, +300 ml gestação, +700 ml amamentação (EFSA), teto de 5 L; meta manual de 0,5 a 6 L substitui o cálculo. Aviso quando a última hora passa de 1 L. É estimativa de bem-estar; a tela diz que não substitui orientação médica.
 - **Dependência.** O módulo chama as ações do Core (`addHabit`, `recordHabitQuantity`, `completeHabit`, `uncompleteHabit`); o Core não importa o módulo.
 
+### Módulo Repouso (sono, fase 1, 10/12/2026)
+
+Decisões e desenho em [ADR-010](../04-ADRs/ADR-010-Modulo-Sono.md). Os registros (noite e cochilo) são do módulo (`sleepEntries`, tabela `sleep_entries`); a meta e a data de nascimento ficam em `user.repouso`. O ciclo opcional "Sono da noite" (`modulo_sono`) é o único caminho dos pontos.
+
 ### Módulo Botica (fase 1 em implementação, 05/12/2026)
 
 Desenho combinado com Matheus em 05/12/2026; backlog em [PENDENCIAS.md](../PENDENCIAS.md), seção H. Segue o caminho da Hidratação: um módulo, um ciclo comum por item, registros do dia no próprio ciclo. Código: `src/lib/botica/itens.ts` (regras puras), `src/stores/app/botica.ts` (ações), `src/pages/Botica.tsx`. A visão Horário (uma linha por dose) e a escolha de área no cadastro existem. Entre aparelhos, `user.botica` viaja na linha do perfil, mas a sincronização (três vias, `account-merge.ts`) junta por id as listas de itens, compras, usos e pulos, e as doses tomadas são `dailyEntries` do ciclo (eventos, por id); não precisa de tabela nem migração nova. Dois aparelhos que lançam offline ficam com tudo; um item editado nos dois no mesmo campo fica com o valor do lado preferido (`updatedAt` mais novo, senão este aparelho). Dois "Ajustar estoque" simultâneos somam os dois ajustes.

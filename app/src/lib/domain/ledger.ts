@@ -340,8 +340,9 @@ function dayEvents(core: Data): LedgerEvent[] {
   // Hydration stays out of the Harmonia (rule B, Matheus, 04/12/2026): drinking less than the goal never
   // keeps a day from being impecável. Its cycle still pays its completion and its milestones. The Ofício is the second
   // (ADR-008, decisão 13): not having worked never prevents an impecável day, and a day with only the Ofício due is not one.
-  // Ciclos of a period (ADR-009, the items with `since`) are the third, on every day of their window.
-  const outsideHarmony = new Set(list(core.habits).filter(habit => (habit.sourceModule === 'modulo_hidratacao' || habit.sourceModule === 'modulo_oficio') && typeof habit.id === 'string').map(habit => `habit:${habit.id}`));
+  // Ciclos of a period (ADR-009, the items with `since`) are the third, on every day of their window. Sleep (ADR-010)
+  // is the fourth: a short night never keeps a day from being impecável.
+  const outsideHarmony = new Set(list(core.habits).filter(habit => (habit.sourceModule === 'modulo_hidratacao' || habit.sourceModule === 'modulo_oficio' || habit.sourceModule === 'modulo_sono') && typeof habit.id === 'string').map(habit => `habit:${habit.id}`));
 
   const events: LedgerEvent[] = [];
   const base = { rootId: null, areaId: null, subareaId: null, occurredAt: null, minutes: null } as const;

@@ -203,3 +203,12 @@ A lista do papel no app: encargos com prazo de semana, mês ou ano, ciclos de 1�
 1. [x] **Fase 1** — publicada em 09/12/2026 (`ed9d726`), conferida na entrada de QA local (perfil sem conta): prazo no Invocar e na edição do encargo, "1× por…" no editor do ciclo, lista do período e semana inteira no Temporal, pendentes do período no topo dos Ciclos, fechamento do dia e livro-razão, testes (`tests/domain/periodo.test.mjs`, `tests/temporal/lista-do-periodo.test.mjs`).
 2. [x] **Fase 2** — publicada em 09/12/2026 (`94c2f48`): "N vezes por período" (3× por semana em dias diferentes; a ocorrência só conta com os N) e "a cada N dias, contando da última vez" (creatina; fora do fechamento do dia), ADR-009 decisões 7 e 8.
 3. [ ] **Ar por criar treino ou ciclo pela primeira vez** — desligado; só se Matheus ligar.
+
+## N. Sono (Matheus, 10/12/2026)
+
+Registro da noite (manual, e depois importado do Samsung Health), meta de horas, noites abaixo da meta com o que o sono curto faz, ciclo que paga Terra só ao bater a meta. Decisões e desenho em [ADR-010](04-ADRs/ADR-010-Modulo-Sono.md).
+
+0. [ ] **Decisões de Matheus** — 10/12/2026: **5 de Terra** em Sono & Recuperação, **só ao bater a meta** (abaixo dela, nada; sem folga); meta ajustável à pessoa, mas nunca abaixo da recomendação para a idade ("não podemos normalizar tempo insuficiente de sono"); cochilo não soma; Faísca vale; fora da Harmonia do dia; Prana depois; mostrar as noites abaixo da meta e os malefícios; app nativo em aberto. **Faltam** marcos, nome do módulo, a tabela da meta por idade (fim do ADR-010) e o "sim" do SQL da tabela.
+1. [ ] **Fase 1, base manual** — tabela, registro da noite e do cochilo, meta, ciclo "Sono da noite", tela `/sono` com noites abaixo da meta e o cartão explicativo, cartões no Santuário e nos Ciclos, testes.
+2. [ ] **Fase 2, importação do Samsung Health e padrões** — leitura do ZIP exportado no aparelho (conferir antes com um export real de Matheus), fases do sono, regularidade, cruzamentos (fecha o cruzamento com o sono do Ofício, item L.4), exportar.
+3. [ ] **Em aberto: app nativo** (Health Connect e Apple Saúde automáticos) — sem data, decisão de produto à parte (Matheus, 10/12/2026).

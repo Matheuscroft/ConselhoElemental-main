@@ -1,0 +1,75 @@
+/* Repouso: o sono. Acento: terra. Noite curta não é alarme: sem vermelho, o dourado marca o que faltou. */
+.repouso { --repouso: var(--element-terra); color: rgb(var(--el-text)); min-width: 0; max-width: 100%; padding-bottom: 16px; }
+.repouso :is(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
+.repouso-topo { margin: 8px 0 var(--ds-ritmo-secao); }
+.repouso h1 { margin: 0 0 4px; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; }
+.repouso-topo p, .repouso-dica, .repouso-mensagem, .repouso-total, .repouso-fontes { margin: 6px 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+.repouso-mensagem:empty, .repouso-resumo:empty { display: none; }
+.repouso-fontes a { color: inherit; text-decoration: underline; }
+.repouso-erro { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
+.repouso-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; }
+
+.repouso-faixa { display: flex; align-items: center; gap: 4px; }
+.repouso-faixa ol { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.repouso-faixa ol button { inline-size: 100%; min-block-size: 64px; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 6px 0; cursor: pointer; color: inherit; font-family: inherit;
+  background: transparent; border: 1px solid transparent; border-radius: 12px; }
+.repouso-faixa small { text-transform: capitalize; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
+.repouso-faixa span { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); white-space: nowrap; }
+.repouso-faixa span[data-meta='sim'] { color: var(--repouso); }
+.repouso-faixa span[data-meta='nao'] { color: rgb(var(--el-gold)); }
+.repouso-faixa ol button[aria-pressed='true'] { border-color: color-mix(in srgb, var(--repouso) 70%, transparent); background: color-mix(in srgb, var(--repouso) 14%, transparent); }
+.repouso-faixa ol button:disabled { opacity: .35; cursor: default; }
+
+.repouso-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.repouso-lista > li { display: grid; gap: 8px; padding: 12px; border: 1px solid color-mix(in srgb, var(--repouso) 30%, transparent); border-radius: 12px; }
+.repouso-lista > li > div:first-child { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.repouso-lista small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
+.repouso-lista small[data-meta='nao'] { color: rgb(var(--el-gold)); }
+.repouso-nota { margin: 0; white-space: pre-wrap; font-style: italic; font-size: var(--ds-text-small); }
+
+.repouso-barras { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.repouso-barras[data-dias='30'] { gap: 2px; }
+.repouso-barras li { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 4px; }
+.repouso-coluna { position: relative; display: flex; align-items: flex-end; inline-size: 100%; max-inline-size: 28px; block-size: 96px; border-radius: 6px; background: rgb(var(--el-muted) / .12); }
+.repouso-coluna i { inline-size: 100%; border-radius: 6px; background: rgb(var(--el-muted) / .55); }
+.repouso-coluna i[data-bateu] { background: var(--repouso); }
+.repouso-coluna u { position: absolute; inset-inline: 0; block-size: 2px; background: rgb(var(--el-gold)); }
+.repouso-barras small { min-block-size: 1.2em; text-transform: capitalize; white-space: nowrap; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
+
+.repouso-curtas { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; }
+.repouso-curtas li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 12px; padding: 4px 12px; border: 1px solid color-mix(in srgb, var(--repouso) 22%, transparent); border-radius: 10px; font-size: var(--ds-text-small); }
+.repouso-curtas span { color: rgb(var(--el-muted)); }
+
+.repouso-aviso { display: grid; justify-items: start; gap: 8px; margin-block: 8px; padding: 16px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--repouso) 40%, transparent); background: color-mix(in srgb, var(--repouso) 8%, transparent); }
+.repouso-aviso p, .repouso-aviso dl { margin: 0; font-size: var(--ds-text-small); line-height: 1.55; }
+.repouso-aviso h3 { margin: 0; font-size: var(--ds-text-body); font-weight: 600; }
+.repouso-aviso dl { display: grid; gap: 6px; }
+.repouso-aviso dt { font-weight: 600; }
+.repouso-aviso dd { margin: 0; color: rgb(var(--el-muted)); }
+
+.repouso-meta { display: flex; align-items: center; gap: 12px; }
+.repouso-meta output { font-size: var(--ds-text-lead); }
+.repouso-meta button:disabled { opacity: .35; cursor: default; }
+
+.repouso-registro { display: grid; gap: 14px; max-inline-size: 480px; margin-inline: auto; padding-block: 8px 24px; }
+.repouso-registro > * { min-inline-size: 0; max-inline-size: 100%; }
+.repouso-registro > .ds-elo { justify-self: start; }
+.repouso-registro label { display: grid; gap: 6px; min-inline-size: 0; font-size: var(--ds-text-small); }
+.repouso-registro :is(input, select, textarea) { inline-size: 100%; box-sizing: border-box; min-block-size: 44px; padding: 8px 12px; font: inherit; color: inherit; color-scheme: dark;
+  background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .4); border-radius: 10px; }
+.repouso-registro option { background: rgb(var(--el-canvas)); }
+.repouso-horas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.repouso-resumo { margin: 0; font-size: var(--ds-text-lead); }
+.repouso-qualidade { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+.repouso-qualidade legend { margin-bottom: 8px; font-size: var(--ds-text-small); }
+.repouso-qualidade legend span { color: rgb(var(--el-muted)); }
+.repouso-qualidade button { min-block-size: 44px; padding: 6px 14px; cursor: pointer; color: inherit; font-family: inherit; font-size: var(--ds-text-small); background: transparent; border: 1px solid rgb(var(--el-muted) / .4); border-radius: 999px; }
+.repouso-qualidade button[aria-pressed='true'] { border-color: var(--repouso); background: color-mix(in srgb, var(--repouso) 22%, transparent); font-weight: 600; }
+.repouso-registro details { display: grid; }
+.repouso-registro details > summary { cursor: pointer; min-block-size: 44px; display: list-item; align-content: center; font-size: var(--ds-text-small); }
+.repouso-registro details > :not(summary) { margin-top: 12px; }
+
+/* Em Ciclos: a noite do dia, a meta e o botão. */
+.repouso-ciclo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-bottom: 0; }
+.repouso-ciclo-texto { display: grid; gap: 2px; min-width: 0; flex: 1 1 120px; }
+.repouso-ciclo-texto small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }

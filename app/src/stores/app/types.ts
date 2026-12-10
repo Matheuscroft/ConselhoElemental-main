@@ -2,6 +2,7 @@
 import type { ProfileReminders, ReminderMutation } from '@/lib/reminders/profile-reminders';
 import type { EntradaLivro, FocoDaLeitura, Livro, PlanoDeLeitura } from '@/lib/leitura/livros';
 import type { EntradaMare, RegistroMare } from '@/lib/mare/registros';
+import type { EntradaDeSono, RegistroDeSono, RepousoSettings } from '@/lib/repouso/noites';
 import type { ConclusaoDoOficio, EntradaExcecao, EntradaOficio, Excecao, Oficio, TurnoRegistrado } from '@/lib/oficio/jornada';
 import type { BoticaSettings, EntradaItem, ItemBotica } from '@/lib/botica/itens';
 import type { HydrationSettings, PerfilHidratacao, Recipiente, TipoRecipiente } from '@/lib/hidratacao/meta';
@@ -217,6 +218,18 @@ export interface AppState {
   prepararConclusaoDoOficio: (habit: Habit, date: Date) => { conclusao: ConclusaoDoOficio; previstoMinutos: number } | null;
   soltarPrevistosDoOficio: (habit: Habit, date: Date) => void;
   registrarAutoavaliacao: (oficioId: string, dia: string, avaliacao: { foco?: number; desgaste?: number; nota?: string }) => void;
+
+  // ========== REPOUSO (src/stores/app/repouso.ts) ==========
+  sleepEntries: RegistroDeSono[];
+  repousoSettings: () => RepousoSettings;
+  metaDoSono: (dia: string) => number;
+  addSono: (entrada: EntradaDeSono) => RegistroDeSono;
+  updateSono: (id: string, entrada: EntradaDeSono) => RegistroDeSono;
+  removeSono: (id: string) => void;
+  removeAllSono: () => void;
+  setMetaDoSono: (minutos: number) => void;
+  putRepousoInCycles: () => Habit;
+  takeRepousoOutOfCycles: () => void;
 
   // ========== MARÉ (src/stores/app/mare.ts) ==========
   mares: RegistroMare[];

@@ -20,7 +20,7 @@ const record = (value: unknown): value is Data => !!value && typeof value === 'o
 
 export const SYNC_TABLES = ['profile', 'actions', 'goals', 'goal_items', 'sequences', 'sequence_items', 'events', 'drafts',
   'custom_areas', 'workout_exercises', 'workout_templates', 'workout_sessions', 'body_measurements', 'workout_ratings', 'books', 'mood_entries',
-  'work_jobs', 'work_exceptions', 'work_shifts'] as const;
+  'work_jobs', 'work_exceptions', 'work_shifts', 'sleep_entries'] as const;
 export type SyncTable = typeof SYNC_TABLES[number];
 
 export interface SyncRow {
@@ -151,6 +151,8 @@ export function toRecords(states: SavedStates): SyncRow[] {
   items(core.workJobs ?? [], 'workJobs').forEach((item, index) => add('work_jobs', idOf(item, 'workJobs'), null, null, index, item));
   items(core.workExceptions ?? [], 'workExceptions').forEach((item, index) => add('work_exceptions', idOf(item, 'workExceptions'), null, null, index, item));
   items(core.workShifts ?? [], 'workShifts').forEach((item, index) => add('work_shifts', idOf(item, 'workShifts'), null, null, index, item));
+  // Repouso (ADR-010): nights and naps, one row each; the list is only there once there is one.
+  items(core.sleepEntries ?? [], 'sleepEntries').forEach((item, index) => add('sleep_entries', idOf(item, 'sleepEntries'), null, null, index, item));
   items(core.customAreas, 'customAreas').forEach((item, index) => add('custom_areas', idOf(item, 'customAreas'), 'area', null, index, item));
   if (!record(core.customSubareas)) fail('customSubareas não é um objeto');
   const subareas = core.customSubareas as Data;
@@ -230,6 +232,7 @@ export function fromRecords(rows: readonly SyncRow[]): SavedStates {
     ...(of('work_jobs').length ? { workJobs: datas('work_jobs') } : {}),
     ...(of('work_exceptions').length ? { workExceptions: datas('work_exceptions') } : {}),
     ...(of('work_shifts').length ? { workShifts: datas('work_shifts') } : {}),
+    ...(of('sleep_entries').length ? { sleepEntries: datas('sleep_entries') } : {}),
     user: profile.user,
     onboarding: profile.onboarding,
     customSubareas: subareas,

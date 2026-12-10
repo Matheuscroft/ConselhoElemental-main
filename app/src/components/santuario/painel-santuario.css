@@ -26,6 +26,10 @@
 .sp-oficio-dias span { opacity: 0.7; text-transform: capitalize; }
 .sp-mare .mare-agua { flex: none; align-self: center; }
 .sp-mare .mare-semana { margin: 0; }
+.sp-repouso.repouso { padding-bottom: 0; }
+.sp-repouso .repouso-barras { min-height: 0; flex: 1; }
+.sp-repouso .repouso-coluna { block-size: 44px; }
+.sp-repouso[data-tamanho='2x1'] .repouso-coluna { block-size: 28px; }
 .sp-cartao::after {
   content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
   background: radial-gradient(ellipse 90% 70% at 0 0, color-mix(in srgb, var(--sp-acento) 16%, transparent), transparent 70%);

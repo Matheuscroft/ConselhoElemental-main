@@ -191,6 +191,12 @@ export const SIGILOS: Record<string, Sigilo> = {
     nucleo: 'M12 12.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 1 0 0-2.6Z',
     ornamento: 'M12 1.8h.01 M3 4.5h.01 M21 4.5h.01',
   },
+  // O repouso: a lua sobre o leito.
+  repouso: {
+    traco: 'M14.5 3.5a4.5 4.5 0 1 0 4 6.6 3.6 3.6 0 0 1-4-6.6Z M3 12v8 M3 17h18v3 M21 17v-1.5a2.5 2.5 0 0 0-2.5-2.5H8v4',
+    nucleo: 'M14.5 3.5a4.5 4.5 0 1 0 4 6.6 3.6 3.6 0 0 1-4-6.6Z',
+    ornamento: 'M5 4.5h.01 M8.5 8h.01 M21.5 4h.01',
+  },
   // A maré: o sol baixo sobre duas ondas.
   mare: {
     traco: 'M12 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5Z M3 14a3 3 0 0 1 4.5 0 3 3 0 0 0 4.5 0 3 3 0 0 1 4.5 0 3 3 0 0 0 4.5 0 M3 19a3 3 0 0 1 4.5 0 3 3 0 0 0 4.5 0 3 3 0 0 1 4.5 0 3 3 0 0 0 4.5 0',
