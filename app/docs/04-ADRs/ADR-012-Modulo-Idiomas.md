@@ -1,7 +1,7 @@
 ---
 title: "ADR-012: Módulo Idiomas"
 date: "2026-12-10"
-status: "Aceito — desenho, nome e pontuação da sessão aprovados por Matheus em 10/12/2026; SQL da fase 1 aguarda o sim dele"
+status: "Aceito — desenho, nome e pontuação da sessão aprovados por Matheus em 10/12/2026; fase 1 feita no mesmo dia (SQL aplicado com o sim dele)"
 ---
 
 # ADR-012: Módulo Idiomas
@@ -85,7 +85,7 @@ Três coisas separadas, nunca somadas num número só:
 
 ### Dados
 
-- `user.idiomas` ou tabela por registro no esquema `progress_sync` para os idiomas da pessoa (motivo, nível desejado, estado) e para o progresso dos tópicos. Com vários idiomas são centenas de marcações; decidir ao escrever a fase 1, pelo peso da linha do perfil.
+- Tabela por registro no esquema `progress_sync` para os idiomas da pessoa (motivo, nível desejado) e o progresso dos tópicos. Decidido na fase 1: tabela `languages`, uma linha por idioma, com as marcas e os tópicos próprios dentro dela.
 - Tópico, habilidades e fonte da sessão ficam na conclusão do ciclo, como a página e o foco da Leitura.
 - **O SQL é mostrado a Matheus antes de ser aplicado.**
 
@@ -96,15 +96,16 @@ Aprovado por Matheus em 10/12/2026:
 - **Sessão de estudo:** base 5 e régua de tempo dos Ciclos, em Ar (Comunicação › Idiomas). Tópico, habilidades e fonte não mudam os pontos.
 - **Marcar "domino" não paga.** Quem marca é a própria pessoa; pagar premiaria marcar caixinhas.
 
+Confirmado por Matheus em 10/12/2026: o ciclo de Idiomas **entra na Harmonia do dia, e Faísca e marcos de consistência valem**, como na Leitura.
+
 Sugerido, ainda sem aprovação explícita (não implementar antes do "sim" dele):
 
 | Pergunta | Sugestão |
 |---|---|
-| Entra na Harmonia do dia? Faísca e marcos valem? | Como um ciclo comum, igual à Leitura. |
 | Livro lido em outro idioma | Um pagamento só, pela Leitura, com Idiomas como área secundária (70/30). Assunto da fase 3. |
 | Há bônus à parte, por horas praticadas ou prova comprovada? | Nenhum por enquanto. |
 
-Ao publicar a fase 1, o [capítulo 02](../01-Domain-Core/02-Motor-de-Pontuacao-e-Energia.md) ganha a linha de Idiomas na seção 1.1.
+A linha de Idiomas está na seção 1.1 do [capítulo 02](../01-Domain-Core/02-Motor-de-Pontuacao-e-Energia.md).
 
 ## Fases
 
@@ -123,7 +124,5 @@ Ao publicar a fase 1, o [capítulo 02](../01-Domain-Core/02-Motor-de-Pontuacao-e
 
 ## Em aberto (decisão de Matheus)
 
-- Harmonia, Faísca e marcos do ciclo de Idiomas (antes de publicar a fase 1).
-- O SQL da fase 1.
 - Quem revisa o mapa de inglês e os próximos, e quando.
 - Se a checklist de habilidades entra já na base (pelo desenho acima, fica para depois do mapa).
