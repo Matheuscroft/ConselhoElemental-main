@@ -203,6 +203,8 @@ A lista do papel no app: encargos com prazo de semana, mês ou ano, ciclos de 1�
 1. [x] **Fase 1** — publicada em 09/12/2026 (`ed9d726`), conferida na entrada de QA local (perfil sem conta): prazo no Invocar e na edição do encargo, "1× por…" no editor do ciclo, lista do período e semana inteira no Temporal, pendentes do período no topo dos Ciclos, fechamento do dia e livro-razão, testes (`tests/domain/periodo.test.mjs`, `tests/temporal/lista-do-periodo.test.mjs`).
 2. [x] **Fase 2** — publicada em 09/12/2026 (`94c2f48`): "N vezes por período" (3× por semana em dias diferentes; a ocorrência só conta com os N) e "a cada N dias, contando da última vez" (creatina; fora do fechamento do dia), ADR-009 decisões 7 e 8.
 3. [ ] **Ar por criar treino ou ciclo pela primeira vez** — desligado; só se Matheus ligar.
+4. [x] **Guia de exemplos de criação** — publicado em 10/12/2026 (`ce7ebbb`), a pedido de Matheus: botão "Exemplos" no Invocar, no novo ciclo e no novo encargo, com os casos da lista em papel em Encargo e Ciclo; "Criar assim" abre o Invocar preenchido na revisão (`src/components/criacao/exemplos-de-criacao.ts`, `tests/criacao/exemplos-de-criacao.test.mjs`). Pode ser temporário, enquanto o app não estiver claro para quem usa.
+5. [ ] **"Classificar ideia" da Forja guiado pelos exemplos** — usar os mesmos exemplos para propor tipo, prazo ou ritmo e área do rascunho e mostrar o que ele vai virar antes de criar. Só se Matheus quiser.
 
 ## N. Sono (Matheus, 10/12/2026)
 
