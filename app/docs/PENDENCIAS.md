@@ -235,3 +235,15 @@ Módulo para acompanhar o estudo de idiomas em Comunicação › Idiomas: o mapa
 2. [x] **Fase 1, base só com inglês** — 10/12/2026 · `c177655`: cadastro, mapa com estados, ciclo, sessão com tópico, habilidade e fonte, tela, cartões, tabela `languages` no sync, testes. Do desenho do ADR-012 ficaram para depois a pergunta "continua firme?" em tópico dominado há semanas e o aviso de estudo que não bate com a meta.
 3. [ ] **Fase 2, outros mapas** — espanhol, italiano e francês; alemão; japonês, coreano e chinês, com a trilha de escrita.
 4. [ ] **Fase 3, conveniência** — checklist de habilidades, provas e certificados, vocabulário próprio com revisão espaçada, ligação com a Biblioteca, exportar.
+
+## Q. Espiritualidade: astrologia e chakras (Matheus, 10/12/2026)
+
+Módulos da área Espiritualidade, começando pela astrologia numa página nova; a análise de dados que hoje se chama Astrolábio continua em página própria. Desenho, cálculo conferido e padrões em [ADR-013](04-ADRs/ADR-013-Modulo-Astrologia.md).
+
+0. [x] **Decisões de Matheus** — 10/12/2026: página separada; ordem das fases abaixo; zodíaco tropical, casas Placidus, tom de reflexão sem previsão, nenhum ponto.
+1. [x] **Nomes** — Matheus, 10/12/2026: a astrologia fica com **Astrolábio** (`/astrolabio`) e a análise de dados passa a **Panorama** (`/panorama`), com as mesmas abas e números. A troca no código sai junto com a fase 1.
+2. [ ] **Fase 1, Meu mapa e Céu de hoje** — troca dos nomes e rotas, hora e cidade de nascimento, lista de cidades, roda com casas e aspectos, textos "em revisão", posição dos astros hoje.
+3. [ ] **Fase 2, Trânsitos** — o céu de hoje sobre o mapa da pessoa, com início, pico e fim.
+4. [ ] **Fase 3, Relações** — mapa de outras pessoas e comparação, sem nota de compatibilidade.
+5. [ ] **Fase 4** — revolução solar, retorno de Saturno, diário do céu, cruzamento com a Maré.
+6. [ ] **Chakras** — módulo próprio, depois da astrologia. Ideia inicial: autoavaliação, práticas e meditação. Desenho a fazer, em ADR próprio.

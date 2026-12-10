@@ -1,0 +1,107 @@
+---
+title: "ADR-013: Módulo Astrologia"
+date: "2026-12-10"
+status: "Aceito — desenho, ordem, padrões e nomes aprovados por Matheus em 10/12/2026; nada implementado"
+---
+
+# ADR-013: Módulo Astrologia
+
+## Contexto
+
+Matheus quer começar os módulos de **Espiritualidade** (`area-espiritualidade`, Água): astrologia, chakras e outros. A astrologia vem primeiro, numa página nova.
+
+A página Astrolábio de hoje é análise de dados (ritmo, equilíbrio dos elementos, encargos concluídos). De astrologia ela só tem o signo do Sol, embora o menu a descreva como "Seu mapa astral e o céu". A análise continua existindo, em página própria.
+
+## Decisões de Matheus (10/12/2026)
+
+1. Página **nova** para astrologia, separada da análise de dados.
+2. Ordem: **(1)** Meu mapa e Céu de hoje; **(2)** Trânsitos; **(3)** Relações; **(4)** o resto. Chakras é um módulo próprio, depois.
+3. Padrões: zodíaco tropical, casas Placidus, tom de reflexão sem previsão, **nenhum ponto**.
+4. Nomes: a astrologia fica com **Astrolábio** e a análise de dados passa a se chamar **Panorama**.
+
+## Os nomes (decisão 4)
+
+Um astrolábio é um instrumento antigo que mostra a posição dos astros. Servia para saber a hora, orientar-se e calcular o Ascendente de um mapa astral.
+
+| Página | Nome | Rota |
+|---|---|---|
+| Astrologia (nova) | **Astrolábio** | `/astrolabio` |
+| Análise de dados (a que hoje se chama Astrolábio) | **Panorama** | `/panorama` |
+
+Motivos: o nome passa a dizer o que a página é; a descrição que já está no menu ("Seu mapa astral e o céu") fica verdadeira; a prova "O Céu Que Te Acompanha" do Diário do Aprendiz já trata o Astrolábio como página do céu; e a análise já abre com o título "Seu panorama atual".
+
+A análise muda de nome, rota, ícone e capa, sem perder nada: mesmas abas, mesmos números. Quem tiver o endereço antigo salvo cai na astrologia, que traz um link para o Panorama. **No código a troca ainda não foi feita:** as duas mudanças saem juntas, na fase 1, para `/astrolabio` nunca ficar vazio.
+
+## Desenho
+
+### Meu mapa (fase 1)
+
+- Cadastro: data (a que o app já tem), **hora**, opção "não sei a hora" e **cidade** de nascimento.
+- Roda com os 10 astros (Sol, Lua, Mercúrio a Plutão), signos, 12 casas, Ascendente, Meio do Céu e aspectos. Sol, Lua e Ascendente em destaque.
+- Equilíbrio de elementos e modalidades do mapa. É uma leitura do mapa, separada dos pontos elementais do app: não somar nem comparar como se fossem a mesma coisa.
+- Tocar num item abre o texto. Toda a informação da roda também existe em lista, para leitor de tela e celular pequeno.
+- **Sem a hora:** mostra os astros e os aspectos, esconde Ascendente, Meio do Céu e casas, e avisa quando a Lua mudou de signo naquele dia (ela anda cerca de 13° por dia). Nunca supor meio-dia em silêncio.
+
+### Céu de hoje (fase 1)
+
+- Posição de cada astro, quais estão retrógrados, signo e fase da Lua, aspectos do dia e próximas mudanças de signo.
+- Funciona sem cadastro nenhum.
+- Reaproveita `getZodiacIngresses` (`src/constants/index.ts`) e `lunar-presentation.ts`.
+
+### Trânsitos (fase 2)
+
+- Aspectos dos astros de hoje com os do nascimento, com início, pico e fim. Um astro retrógrado pode passar três vezes pelo mesmo ponto: é um trânsito só, com três picos.
+- Ordenar por duração e importância, e mostrar poucos por vez.
+
+### Relações (fase 3)
+
+- Mapas de outras pessoas e comparação com o da pessoa: afinidades e tensões. **Sem nota de compatibilidade.**
+- São dados de nascimento de terceiros: só na conta de quem cadastrou, apelido no lugar do nome completo como sugestão, apagar a qualquer momento.
+
+### Depois (fase 4)
+
+Revolução solar, retorno de Saturno, diário do céu, cruzamento com a Maré. Quíron não está na biblioteca atual; só entra se aparecer fonte com licença compatível.
+
+## Cálculo
+
+- Biblioteca **`astronomy-engine`**, já instalada e usada na Lua. `Ecliptic(GeoVector(corpo, data, true))` devolve a longitude na eclíptica da data, que é a do zodíaco tropical.
+- **Conferido em 10/12/2026:** Sol a 0,0000° no equinócio de março de 2026. Meio do Céu e Ascendente comparados com o trânsito e o nascer geométrico do Sol em 4 cidades (São Paulo, Manaus, Porto Alegre, Lisboa), em 16 datas de 1950 a 2026: erro máximo de 0,0001° e 0,0052°. **Falta** comparar mapas completos, com casas, com um programa de astrologia.
+- Fórmulas, com θ = tempo sideral local e ε = obliquidade verdadeira (`e_tilt(tempo).tobl`):
+  - Meio do Céu = `atan2(sen θ, cos θ · cos ε)`
+  - Ascendente = `atan2(cos θ, −(sen θ · cos ε + tan latitude · sen ε))`
+- O Ascendente andou 0,9° em 4 minutos no teste (varia com o lugar e a hora). Por isso a hora e o fuso importam.
+- **Fuso histórico:** converter a hora local pelo fuso IANA da cidade com `Intl`, que conhece os horários de verão brasileiros antigos (conferido para São Paulo em 1986, 1998 e 2018). Nunca usar o fuso do aparelho. Tratar a hora que não existiu e a que se repetiu na virada do horário de verão.
+- **Placidus** não existe perto dos polos: nesses casos, casas de signo inteiro, com aviso.
+- **Aspectos:** conjunção, sextil, quadratura, trígono e oposição. Tolerância proposta: 8° com Sol ou Lua, 6° entre os demais, 4° no sextil.
+- Tudo é calculado no aparelho. Dado de nascimento não vai para serviço externo nem para IA.
+
+## Cidades
+
+Hoje o app só conhece Recife e Olinda (`src/lib/temporal/sanctuary-city.ts`). O módulo precisa de uma lista com latitude, longitude e fuso: todos os municípios do Brasil e as maiores cidades do mundo, dentro do app e carregada só nessa página. Candidata: GeoNames; **conferir a licença e a atribuição antes de usar**. Quem não achar a cidade informa coordenadas e fuso à mão.
+
+Essa lista não muda a cidade do céu do Santuário, que é outra preferência.
+
+## Textos
+
+- Escritos para o app, nunca copiados de sites ou livros. Marcados "em revisão" até alguém conferir, como o mapa de inglês.
+- Tom de reflexão ("pode aparecer como…"). Nada de previsão, saúde, dinheiro ou destino.
+- Fase 1: astro em signo (120), astro em casa (120), Ascendente em signo (12) e aspectos. Para não segurar a entrega: primeiro Sol, Lua e Ascendente; nos demais, um texto montado com o que o astro, o signo e a casa representam.
+- Arquivos estáticos em `src/lib/astrologia/`, fora do servidor.
+
+## Dados
+
+- A data de nascimento já vive em `src/lib/sanctuary/zodiac.ts` (no aparelho) e em cópias de `user.repouso` e da alimentação. **Não criar outra cópia editável:** o módulo lê e grava a mesma preferência.
+- Hora, cidade, coordenadas e fuso vão para a conta, para o mapa aparecer em todos os aparelhos. O mapa calculado não é guardado.
+- Fase 1: avaliar um campo no perfil, como `user.repouso`, que pode dispensar migração. Fase 3: tabela por registro no `progress_sync`. **Todo SQL é mostrado a Matheus antes de ser aplicado.**
+- Dado sensível: botão para apagar, que remove do aparelho e da conta.
+
+## Pontuação
+
+Nenhuma. Abrir a página, cadastrar o mapa ou ler um texto não paga, e o céu não altera pontos, Prana nem tetos ([capítulo 03](../01-Domain-Core/03-Astrology-Engine.md)). Se um dia houver prática que pague (diário do céu, meditação), a regra é decisão de Matheus.
+
+## Fases
+
+1. **Meu mapa e Céu de hoje:** rotas, cadastro, lista de cidades, cálculo com testes, roda, lista, textos. Inclui passar a análise atual para Panorama.
+2. **Trânsitos.**
+3. **Relações.**
+4. **Revolução solar, diário do céu e cruzamentos.**

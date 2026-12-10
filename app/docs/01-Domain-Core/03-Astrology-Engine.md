@@ -57,5 +57,6 @@ Qualquer proposta futura para atribuir efeitos mecânicos à astrologia exige re
 
 ## Referências
 
+- Página de astrologia (mapa, céu de hoje, trânsitos, relações), ainda não implementada → [ADR-013](../04-ADRs/ADR-013-Modulo-Astrologia.md)
 - Pontuação, teto, distribuição e Prana → [02-Motor-de-Pontuacao-e-Energia.md](./02-Motor-de-Pontuacao-e-Energia.md)
 - Estrutura de itens → [01-Hierarquia-e-Tipos.md](./01-Hierarquia-e-Tipos.md)
