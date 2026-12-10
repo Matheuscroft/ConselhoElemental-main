@@ -132,6 +132,7 @@ import { RepousoDoCiclo } from '@/components/repouso/RepousoDoCiclo';
 import { OficioDoCiclo } from '@/components/oficio/OficioDoCiclo';
 import { ListaDoPeriodo } from '@/components/temporal/ListaDoPeriodo';
 import { periodOf } from '@/lib/temporal/periodo';
+import { EncargosDoDia } from '@/components/temporal/EncargosDoDia';
 import { oficioEmFolga } from '@/stores/app/oficio';
 import { useCalendarioLocal } from '@/components/oficio/useCalendarioLocal';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
@@ -1999,6 +2000,8 @@ export const Ciclos: React.FC = () => {
       {selectedDate.toDateString() === new Date().toDateString() && <div className="temporal-semana-planejada">
         {(['week', 'month', 'year'] as const).map(scope => <ListaDoPeriodo key={scope} range={periodOf(scope, selectedDate)} compacta soPendentes />)}
       </div>}
+      {/* Encargos com prazo neste dia (Matheus, 10/12/2026): à parte dos ciclos, os mesmos que o fechamento do dia conta. */}
+      <EncargosDoDia data={selectedDate} />
       {/* Habits List */}
       <motion.div {...chegada(DURATION.conjure / 1000)}>
         {displayedMixedCards.length > 0 && <CycleRoutineToolbar

@@ -124,3 +124,22 @@ test('o cartão: um só primário, sem backdrop-filter, sem font-size nem duraç
   const santuario = lerFonte('../../src/pages/ElementalPreview.tsx');
   assert.match(santuario, /temPendentes \|\| comCartao \? 'secundario' : 'primario'/, '"Criar encargo" vira secundário enquanto o cartão existe');
 });
+
+test('sem área (10/12/2026): o primeiro encargo nasce numa área do elemento, e pontos guardados não fazem cerimônia nem prova', async () => {
+  const { AREA_DO_PRIMEIRO_RITUAL, elementosConcluidos } = await import('../../src/lib/diario/index.ts');
+  const { AREAS_WITH_SUBAREAS: AREAS } = loadComponent('src/constants/areas-with-subareas.ts');
+  for (const [el, area] of Object.entries(AREA_DO_PRIMEIRO_RITUAL)) assert.equal(AREAS.find(a => a.id === area)?.elementId, el, `${area} é de ${el}`);
+  const guardado = { ...pago('terra', 4), areaId: null, completionXp: { amount: 4, elementId: 'terra', guardado: true } };
+  assert.equal(primeiraConclusaoPaga(vazio, { acoes: [guardado], habitos: [] }, marcada, AGORA), null, 'sem cerimônia de "+4 de Terra" que não subiu');
+  const depois = primeiraConclusaoPaga({ acoes: [guardado], habitos: [] }, { acoes: [guardado, pago('ar', 2)], habitos: [] }, marcada, AGORA);
+  assert.deepEqual(depois, { elemento: 'ar', ganho: 2 }, 'a primeira que sobe celebra');
+  assert.deepEqual([...elementosConcluidos({ acoes: [guardado], habitos: [] })], []);
+  assert.deepEqual([...elementosConcluidos({ acoes: [{ ...guardado, areaId: 'area-estudos', elementId: 'ar' }], habitos: [] })], ['ar'], 'com a área escolhida, conta o elemento dela');
+  const ciclo = { areaId: 'sem-categoria', elementId: 'terra', completions: [{ completionDate: AGORA, xpElementId: 'terra', xpGuardado: true }] };
+  assert.deepEqual([...elementosConcluidos({ acoes: [], habitos: [ciclo] })], []);
+});
+
+test('a sugestão do primeiro encargo usa a área do elemento', () => {
+  const fonte = readFileSync(new URL('../../src/components/diario/PrimeiroRitual.tsx', import.meta.url), 'utf8');
+  assert.match(fonte, /areaDoPrimeiroRitual\(\[AREA_DO_PRIMEIRO_RITUAL\[elemento\]\]/);
+});

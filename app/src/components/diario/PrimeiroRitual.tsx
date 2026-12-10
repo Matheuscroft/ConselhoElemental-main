@@ -7,7 +7,7 @@ import { AREAS } from '@/constants';
 import { areasDoElemento } from '@/lib/sanctuary/foco-inicial';
 import { getZodiacPreference } from '@/lib/sanctuary/zodiac';
 import {
-  EVENTO_DO_DIARIO, NOME_DO_ELEMENTO, PRIMEIRO_RITUAL_ESFORCO, PRIMEIRO_RITUAL_MINUTOS, TEXTO_DO_PRIMEIRO_RITUAL,
+  AREA_DO_PRIMEIRO_RITUAL, EVENTO_DO_DIARIO, NOME_DO_ELEMENTO, PRIMEIRO_RITUAL_ESFORCO, PRIMEIRO_RITUAL_MINUTOS, TEXTO_DO_PRIMEIRO_RITUAL,
   areaDoPrimeiroRitual, elementoDoPrimeiroRitual, lerDiario, marcarPrimeiroRitual, mostrarPrimeiroRitual, mostrarProximoCapitulo, ritualPago,
   type ElementoDoRitual,
 } from '@/lib/diario';
@@ -58,7 +58,8 @@ export function usePrimeiroRitual(): PrimeiroRitualEstado {
 
   // No areas are chosen any more (01/12/2026): the element comes from the sign, the encargo starts without an area.
   const elemento = useMemo(() => elementoDoPrimeiroRitual({}, getZodiacPreference()?.element ?? null), []);
-  const areaId = useMemo(() => areaDoPrimeiroRitual([], areasDoElemento(elemento).map((a) => a.id)), [elemento]);
+  // Sem área os pontos ficariam guardados (10/12/2026): a sugestão nasce na área que combina com ela.
+  const areaId = useMemo(() => areaDoPrimeiroRitual([AREA_DO_PRIMEIRO_RITUAL[elemento]], areasDoElemento(elemento).map((a) => a.id)), [elemento]);
   const areaNome = areaId ? AREAS.find((a) => a.id === areaId)?.name ?? null : null;
 
   const tarefa = local.primeiroRitual?.tarefaId ? tasks.find((t) => t.id === local.primeiroRitual?.tarefaId && !t.isCompleted) ?? null : null;

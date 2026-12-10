@@ -21,6 +21,17 @@ export const TEXTO_DO_PRIMEIRO_RITUAL: Record<ElementoDoRitual, string> = {
   ar: 'Ler uma página de algo que você quer aprender',
 };
 
+/**
+ * A área de cada sugestão (10/12/2026): sem área não há elemento e os pontos ficam guardados, então o primeiro
+ * encargo, que existe para mostrar o elemento subindo, nasce na área que combina com o texto dele.
+ */
+export const AREA_DO_PRIMEIRO_RITUAL: Record<ElementoDoRitual, string> = {
+  terra: 'area-saude-fisica',
+  fogo: 'area-alta-performance',
+  agua: 'area-relacionamentos',
+  ar: 'area-estudos',
+};
+
 /** Esforço Leve e 5 minutos: o que o primeiro ritual vale, sem exceção. */
 export const PRIMEIRO_RITUAL_ESFORCO = 1;
 export const PRIMEIRO_RITUAL_MINUTOS = 5;
@@ -91,8 +102,10 @@ export function primeiraConclusaoPaga(antes: LeituraDeConta, depois: LeituraDeCo
   if (local.primeiroRitual?.celebrado) return null;
   const antiga = local.antiga === true || (local.primeiraCarga === undefined && temHistorico(antes, agora));
   if (antiga) return null;
-  if (antes.acoes.some(ritualPago)) return null;
-  const nova = depois.acoes.find(ritualPago);
+  // Pontos guardados (sem área) ainda não subiram nenhum elemento: a cerimônia espera a primeira conclusão que sobe.
+  const sobe = (a: AcaoLida) => ritualPago(a) && a.completionXp?.guardado !== true;
+  if (antes.acoes.some(sobe)) return null;
+  const nova = depois.acoes.find(sobe);
   const xp = nova?.completionXp;
   if (!nova || !xp) return null;
   if (!(ORDEM_DOS_ELEMENTOS as readonly string[]).includes(xp.elementId)) return null;

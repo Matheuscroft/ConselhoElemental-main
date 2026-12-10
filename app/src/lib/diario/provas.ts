@@ -1,4 +1,5 @@
 import type { CapituloId, ProvaId, VisitaId } from './ids.ts';
+import { semArea } from '../areas/sem-area.ts';
 
 /** Só o que as provas leem da conta. Nada daqui volta para o estado. */
 export interface HabitoLido {
@@ -7,14 +8,15 @@ export interface HabitoLido {
   readonly areaId?: string;
   readonly elementId?: string;
   readonly longestStreak?: number;
-  readonly completions?: readonly { readonly completionDate: Date | string; readonly dateKey?: string | null; readonly xpElementId?: string }[];
+  readonly completions?: readonly { readonly completionDate: Date | string; readonly dateKey?: string | null; readonly xpElementId?: string; readonly xpGuardado?: boolean }[];
 }
 export interface AcaoLida {
   readonly isCompleted?: boolean;
   readonly sourceModule?: string;
   readonly elementId?: string;
+  readonly areaId?: string | null;
   readonly completedAt?: Date | string | null;
-  readonly completionXp?: { readonly amount: number; readonly elementId: string };
+  readonly completionXp?: { readonly amount: number; readonly elementId: string; readonly guardado?: boolean };
 }
 export interface TrilhaLida { readonly archived: boolean; readonly total: number; readonly done: number }
 
@@ -55,13 +57,14 @@ export function elementosConcluidos(estado: Pick<EstadoDoDiario, 'habitos' | 'ac
   const achados = new Set<string>();
   for (const h of estado.habitos) {
     for (const c of h.completions ?? []) {
-      const el = c.xpElementId ?? (h.sourceModule === 'modulo_treino' ? 'terra' : h.elementId);
+      // Guardado (sem área, 10/12/2026): conta o elemento da área que o ciclo ganhou depois, e nenhum enquanto não tem.
+      const el = c.xpGuardado ? (semArea(h.areaId) ? undefined : h.elementId) : c.xpElementId ?? (h.sourceModule === 'modulo_treino' ? 'terra' : h.elementId);
       if (el && ELEMENTOS_VALIDOS.has(el)) achados.add(el);
     }
   }
   for (const a of estado.acoes) {
     if (!a.completedAt || a.isCompleted === false) continue;
-    const el = a.completionXp?.elementId ?? (a.sourceModule === 'modulo_treino' ? 'terra' : a.elementId);
+    const el = a.completionXp?.guardado ? (semArea(a.areaId) ? undefined : a.elementId) : a.completionXp?.elementId ?? (a.sourceModule === 'modulo_treino' ? 'terra' : a.elementId);
     if (el && ELEMENTOS_VALIDOS.has(el)) achados.add(el);
   }
   return achados;
