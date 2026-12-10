@@ -3060,6 +3060,7 @@ export const Ciclos: React.FC = () => {
             editor={<RecurrenceEditor comPeriodo value={quickCreateCycleSchedule} referenceDate={selectedDate} onChange={value => { setQuickCreateCycleSchedule(value); setQuickCreateCycleError(''); }} />}
             esforco={quickCreateEffort} onEsforco={setQuickCreateEffort} minutos={quickCreateMinutes} onMinutos={setQuickCreateMinutes}
             startLabel={selectedDate.toLocaleDateString('pt-BR')} agendaResumo={resumoDaAgenda(quickCreateCycleSchedule, selectedDate)}
+            aoCriarExemplo={(exemplo) => { setShowQuickCreateCycle(false); navigate('/invocar', { state: { exemplo } }); }}
             onSubmit={() => { if (handleQuickCreateCycle()) { setWorkspaceView('routine'); setCycleFilters({ query: '', element: 'all', status: 'all' }); } }}
             onCancel={() => { setShowQuickCreateCycle(false); setQuickCreateCycleError(''); }}
             erro={quickCreateCycleError ? <p role="alert">{quickCreateCycleError}</p> : null} />

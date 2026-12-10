@@ -11,7 +11,7 @@ import '@/components/invocation/invocation.css';
 import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CreationResult } from '@/components/invocation/CreationResult';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { AppLayout } from '@/components/layout';
 import { useAppStore } from '@/stores/appStore';
 import { AREAS, ELEMENTS, EFFORT_LABELS } from '@/constants';
@@ -19,6 +19,8 @@ import type { Area, ElementId } from '@/types';
 import { subareasDaArea } from '@/lib/areas/subareas';
 import { isSupabaseAuthEnabled, supabase } from '@/lib/supabase';
 import { PrazoDoEncargo, type PrazoValue } from '@/components/temporal/PrazoDoEncargo';
+import { BotaoDeExemplos } from '@/components/criacao/GuiaDeExemplos';
+import { preenchimentoDoExemplo, type PreenchimentoDoExemplo } from '@/components/criacao/exemplos-de-criacao';
 
 /** The reference knots of the time ruler; the fine control under it keeps every five minutes from 5 to 120. */
 const NOS_DE_TEMPO = [5, 15, 30, 60, 90, 120] as const;
@@ -27,14 +29,19 @@ const NOS_DE_TEMPO = [5, 15, 30, 60, 90, 120] as const;
 const SEM_PROPRIAS: Area[] = [];
 const SEM_SUBPROPRIAS: Record<string, Area[]> = {};
 
-/** Both are for opening the page on a given step and kind (a link or a test); the route renders it with neither. */
-export interface InvocarProps { etapaInicial?: number; tipoInicial?: InvocationKind }
+/**
+ * The first two are for opening the page on a given step and kind (a link or a test); the route renders it with neither.
+ * `exemploInicial` (or `exemplo` in the navigation state, from the guide on another sheet) opens it filled in by an
+ * example of the creation guide, on the review step.
+ */
+export interface InvocarProps { etapaInicial?: number; tipoInicial?: InvocationKind; exemploInicial?: string }
 
 export const Invocar: React.FC<InvocarProps> = (props: InvocarProps = {}) => {
-  return <InvocationWorkspace {...props} />;
+  const doEstado = (useLocation().state as { exemplo?: unknown } | null)?.exemplo;
+  return <InvocationWorkspace {...props} exemploInicial={props.exemploInicial ?? (typeof doEstado === 'string' ? doEstado : undefined)} />;
 };
 
-function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION' }: InvocarProps) {
+function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION', exemploInicial }: InvocarProps) {
   const navigate = useNavigate();
   const { addTask, addHabit, addQuest, addProject, addDraft, customAreas = SEM_PROPRIAS, customSubareas = SEM_SUBPROPRIAS } = useAppStore();
   /** Every area the person can pick, built-in and their own, grouped by element. */
@@ -43,25 +50,28 @@ function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION' }: InvocarPr
   const submitted = useRef(false);
   /** The sheet's own way to jump to a step, kept for the "Mudar" links of the review. */
   const irParaEtapa = useRef<((etapa: number) => void) | null>(null);
-  const [entityType, setEntityType] = useState<InvocationKind>(tipoInicial);
+  /** The example of the creation guide that filled this invocation, and how many were chosen (each one reopens the sheet on the review). */
+  const [preenchimento, setPreenchimento] = useState<PreenchimentoDoExemplo | null>(() => preenchimentoDoExemplo(exemploInicial));
+  const [vezDoExemplo, setVezDoExemplo] = useState(0);
+  const [entityType, setEntityType] = useState<InvocationKind>(preenchimento?.tipo ?? tipoInicial);
 
   // Common fields
-  const [title, setTitle] = useState('');
+  const [title, setTitle] = useState(preenchimento?.titulo ?? '');
   const [description, setDescription] = useState('');
   const [showDetails, setShowDetails] = useState(false);
-  const [selectedArea, setSelectedArea] = useState<string>('none');
-  const [selectedSubarea, setSelectedSubarea] = useState<string | null>(null);
+  const [selectedArea, setSelectedArea] = useState<string>(preenchimento?.areaId ?? 'none');
+  const [selectedSubarea, setSelectedSubarea] = useState<string | null>(preenchimento?.subareaId ?? null);
 
   // Task specific
   const [effortLevel, setEffortLevel] = useState(2);
   const [plannedTime, setPlannedTime] = useState(30);
 
   // Habit specific
-  const [schedule, setSchedule] = useState<RecurrenceEditorValue>(() => ({ type: 'DAILY', config: defaultRecurrenceConfig('DAILY', new Date()) }));
+  const [schedule, setSchedule] = useState<RecurrenceEditorValue>(() => preenchimento?.ritmo ?? { type: 'DAILY', config: defaultRecurrenceConfig('DAILY', new Date()) });
 
   // Quest/Project specific
-  const [dueDate, setDueDate] = useState('');
-  const [dueScope, setDueScope] = useState<PrazoValue['scope']>('day');
+  const [dueDate, setDueDate] = useState(preenchimento?.prazo.date ?? '');
+  const [dueScope, setDueScope] = useState<PrazoValue['scope']>(preenchimento?.prazo.scope ?? 'day');
   const [reward, setReward] = useState('');
 
   const [showSuccess, setShowSuccess] = useState(false);
@@ -85,6 +95,27 @@ function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION' }: InvocarPr
     setAiBusy(false);
     setAiStatus('Sugestão cancelada. Seu preenchimento foi mantido.');
   }
+
+  /** "Criar assim": the fields of the example, as the person would pick them, and the sheet back on the review. */
+  const aoEscolherExemplo = (id: string) => {
+    const exemplo = preenchimentoDoExemplo(id);
+    if (!exemplo) return;
+    cancelSuggestion();
+    setPreenchimento(exemplo);
+    setEntityType(exemplo.tipo);
+    setTitle(exemplo.titulo);
+    setDescription('');
+    setShowDetails(false);
+    setSelectedArea(exemplo.areaId ?? 'none');
+    setSelectedSubarea(exemplo.subareaId);
+    setEffortLevel(2);
+    setPlannedTime(30);
+    setSchedule(exemplo.ritmo);
+    setDueDate(exemplo.prazo.date);
+    setDueScope(exemplo.prazo.scope);
+    setCreationError('');
+    setVezDoExemplo(vez => vez + 1);
+  };
 
   const requestSuggestion = async () => {
     if (aiRequest.current || !aiConsent || !aiMessage.trim() || aiMessage.length > 2000) return;
@@ -218,6 +249,7 @@ function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION' }: InvocarPr
 
   const passoEscolher = (
     <>
+      <BotaoDeExemplos aoCriar={aoEscolherExemplo} />
       <InvocationChoices value={entityType} onChange={setEntityType} />
       <PassoDaInvocacao aoSair={sairDaEtapa} />
     </>
@@ -280,6 +312,9 @@ function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION' }: InvocarPr
   const dataLabel = entityType === 'ACTION' ? 'Prazo (opcional)' : 'Data limite (opcional)';
   const passoRevisar = (
     <>
+      {preenchimento && (
+        <p className="ds-nota inv-do-exemplo">Preenchido pelo exemplo: {preenchimento.exemplo.comoFica} Confira e toque em Invocar. <BotaoDeExemplos rotulo="Ver outros exemplos" aoCriar={aoEscolherExemplo} /></p>
+      )}
       {hasEffort && (
         <>
           <h4 className="cr-subtitulo">Quanto vale?</h4>
@@ -392,7 +427,7 @@ function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION' }: InvocarPr
         <h1 className="sr-only">Invocar</h1>
         {showSuccess && createdEntity
           ? <CreationResult type={entityType} title={createdEntity.title} elemento={elementoVisivel} />
-          : <FolhaDeCriacao tipo="invocar" modo="pagina" etapaInicial={etapaInicial} rotuloDosPassos="Etapas da invocação" etapas={etapas} elemento={elementoVisivel}
+          : <FolhaDeCriacao key={vezDoExemplo} tipo="invocar" modo="pagina" etapaInicial={preenchimento ? 2 : etapaInicial} rotuloDosPassos="Etapas da invocação" etapas={etapas} elemento={elementoVisivel}
               cabeca={{ nome: name || selectedType.name, meta: name ? selectedType.name : 'Criar encargo, ciclo ou trilha' }}
               resumo={resumo} acaoFinal="Invocar" rotuloContinuar={passo => (passo === 0 ? `Continuar com ${selectedType.name}` : 'Continuar')}
               onConcluir={handleSubmit} onCancelar={() => navigate('/santuario')}

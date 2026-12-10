@@ -32,7 +32,7 @@ function carregarPagina() {
     if (id.endsWith('.css')) return {};
     if (id === '@/stores/appStore') return { useAppStore };
     if (id === '@/components/layout') return { AppLayout: ({ children }) => React.createElement('div', { 'data-layout': '' }, children) };
-    if (id === 'react-router-dom') return { useNavigate: () => () => {}, Link: 'a' };
+    if (id === 'react-router-dom') return { useNavigate: () => () => {}, useLocation: () => ({ state: null }), Link: 'a' };
     if (id === '@/lib/supabase') return { isSupabaseAuthEnabled: false, supabase: null };
     if (id === '@/components/cycles/CycleCategoryPicker') return { CycleCategoryPicker: marcador('seletor-de-elemento-e-area') };
     if (id === '@/components/cycles/RecurrenceEditor') return { RecurrenceEditor: marcador('agenda') };

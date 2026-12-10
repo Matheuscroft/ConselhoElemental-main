@@ -862,7 +862,8 @@ export const Rituais: React.FC = () => {
             onArea={(area) => { setQuickAreaId(area?.id ?? null); setQuickSubareaId(null); if (area) setQuickElement(area.elementId); }}
             subareas={quickAreaId ? getMergedSubareasForArea(quickAreaId) : []} subareaId={quickSubareaId} onSubarea={(sub) => setQuickSubareaId(sub?.id ?? null)}
             esforco={quickEffort} onEsforco={setQuickEffort} minutos={quickMinutes} onMinutos={setQuickMinutes}
-            onSubmit={handleQuickCreate} onCancel={() => setShowQuickCreate(false)} />
+            onSubmit={handleQuickCreate} onCancel={() => setShowQuickCreate(false)}
+            aoCriarExemplo={(exemplo) => { setShowQuickCreate(false); navigate('/invocar', { state: { exemplo } }); }} />
         </DialogContent>
       </Dialog>
 

@@ -1,0 +1,43 @@
+/*
+ * The creation examples guide: a window over the page with two columns, Encargo and Ciclo. The app is one phone
+ * column on every screen (postcss-so-mobile), so the two are stacked, each with a heading that stays at the top while
+ * its list scrolls. Only opacity and transform move; reduced motion keeps it still.
+ */
+.cr-guia-botao { gap: 8px; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
+.cr-guia-interrogacao { display: inline-grid; place-items: center; inline-size: 22px; block-size: 22px; border-radius: 50%; border: 1px solid rgb(var(--el-gold) / .6); font-weight: 700; font-size: 13px; line-height: 1; }
+
+.cr-guia[data-slot='dialog-content'] {
+  display: flex; flex-direction: column; gap: 12px; padding: 18px 16px calc(16px + env(safe-area-inset-bottom));
+  inline-size: calc(100% - 24px); max-inline-size: 456px; max-block-size: 92dvh; overflow-y: auto; overscroll-behavior: contain;
+  border: 1px solid color-mix(in srgb, var(--mat-latao) 40%, transparent); border-radius: 16px; background: rgb(var(--el-canvas)); box-shadow: var(--sombra-3); color: rgb(var(--el-text));
+}
+.cr-guia-cabeca { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cr-guia-titulo { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 600; line-height: 1.2; }
+.cr-guia-fechar { flex: none; inline-size: 44px; block-size: 44px; min-block-size: 44px; padding: 0; display: grid; place-items: center; }
+.cr-guia-apoio { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+
+.cr-guia-colunas { display: grid; gap: 16px; }
+.cr-guia-coluna { min-inline-size: 0; }
+.cr-guia-coluna-titulo { position: sticky; inset-block-start: -18px; z-index: 1; display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 8px 0; background: rgb(var(--el-canvas)); font-size: var(--ds-text-body); font-weight: 600; color: rgb(var(--el-gold)); }
+.cr-guia-coluna-titulo small { font-weight: 400; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
+.cr-guia-coluna ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+
+.cr-guia-item {
+  display: grid; grid-template-columns: 1fr auto; column-gap: 12px; row-gap: 2px; align-items: center;
+  padding: 10px 12px; border-radius: 12px; background: var(--ds-surface-sunken); border: 1px solid rgb(var(--el-muted) / .22);
+}
+.cr-guia-item > strong { grid-column: 1; font-size: var(--ds-text-body); line-height: 1.3; }
+.cr-guia-item > span { grid-column: 1; font-size: var(--ds-text-small); color: rgb(var(--el-text) / .85); }
+.cr-guia-item > small { grid-column: 1; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.cr-guia-item > .cr-guia-criar { grid-column: 2; grid-row: 1 / span 3; min-block-size: 44px; white-space: nowrap; }
+@media (max-width: 380px) {
+  .cr-guia-item { grid-template-columns: 1fr; }
+  .cr-guia-item > .cr-guia-criar { grid-column: 1; grid-row: auto; margin-block-start: 6px; justify-self: start; }
+}
+
+.cr-guia[data-state='open'] { animation: cr-guia-entra var(--ds-duration-reveal) var(--ds-ease) both; }
+@keyframes cr-guia-entra { from { opacity: 0; transform: translate(-50%, calc(-50% + 12px)); } to { opacity: 1; transform: translate(-50%, -50%); } }
+@media (prefers-reduced-motion: reduce) { .cr-guia[data-state='open'] { animation: none; } }
+
+/* the note on the review of an invocation filled in by an example */
+.inv-do-exemplo { margin: 0 0 4px; }

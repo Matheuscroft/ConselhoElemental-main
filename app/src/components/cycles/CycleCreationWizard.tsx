@@ -4,6 +4,7 @@ import { CartasDeFeitico, type Carta } from '@/components/criacao/CartasDeFeitic
 import { CartoesDeValor } from '@/components/criacao/CartoesDeValor';
 import { FolhaDeCriacao, type Etapa } from '@/components/criacao/FolhaDeCriacao';
 import { ReguaDeTempo } from '@/components/criacao/ReguaDeTempo';
+import { BotaoDeExemplos } from '@/components/criacao/GuiaDeExemplos';
 import { ELEMENTS } from '@/constants';
 import type { ElementoId } from '@/lib/design/palette';
 import type { Area } from '@/types';
@@ -34,9 +35,11 @@ export function resumoDoCiclo({ nome, elemento, area, subarea, agendaResumo, esf
 }
 
 /** Step 1: what to practise, with spell cards that already bring their element. */
-export function conteudoDoQue({ name, onNameChange, areas, onSugestao }: {
+export function conteudoDoQue({ name, onNameChange, areas, onSugestao, aoCriarExemplo }: {
   name: string; onNameChange: (nome: string) => void; areas: readonly Area[];
   onSugestao: (sugestao: { texto: string; areaId: string }) => void;
+  /** The creation examples guide, when the caller can open the Invocar filled in. */
+  aoCriarExemplo?: (id: string) => void;
 }): ReactNode {
   const nome = name.trim();
   const cartas: Carta<{ texto: string; areaId: string }>[] = SUGESTOES.map((s) => ({
@@ -49,6 +52,7 @@ export function conteudoDoQue({ name, onNameChange, areas, onSugestao }: {
       </label>
       <CartasDeFeitico titulo="Sugestões de ciclo" cartas={cartas} ativa={cartas.find((c) => c.texto === nome)?.chave ?? null} onEscolher={onSugestao} />
       <p className="cr-apoio">Toque numa sugestão e a área já vem escolhida.</p>
+      {aoCriarExemplo ? <BotaoDeExemplos aoCriar={aoCriarExemplo} /> : null}
     </>
   );
 }
@@ -89,7 +93,7 @@ export function conteudoDoRitmo({ ritmo, onRitmo, editor, personalizar, onPerson
  * the rhythm with its value and time. It owns only the step you are on (and a little memory of which element is in view):
  * the name, element, category and rhythm are the caller's, so creating still goes through the same command with the same values.
  */
-export function CycleCreationWizard({ name, onNameChange, areas, areaId, onArea, subareas, subareaId, onSubarea, onSugestao, ritmo, onRitmo, editor, esforco, onEsforco, minutos, onMinutos, startLabel, agendaResumo, onSubmit, onCancel, erro }: {
+export function CycleCreationWizard({ name, onNameChange, areas, areaId, onArea, subareas, subareaId, onSubarea, onSugestao, ritmo, onRitmo, editor, esforco, onEsforco, minutos, onMinutos, startLabel, agendaResumo, onSubmit, onCancel, erro, aoCriarExemplo }: {
   name: string; onNameChange: (nome: string) => void;
   areas: readonly Area[]; /** Kept for the caller: the element shown is always the chosen area's. */ elemento?: ElementoId | null; areaId: string | null;
   /** Kept for the caller; the sheet only reports the area, whose element is the cycle's. */
@@ -104,6 +108,8 @@ export function CycleCreationWizard({ name, onNameChange, areas, areaId, onArea,
   minutos: number; onMinutos: (minutos: number) => void;
   startLabel: string; agendaResumo: string;
   onSubmit: () => void; onCancel: () => void; erro?: ReactNode;
+  /** Opens the Invocar filled in by an example of the creation guide; without it the guide is not offered. */
+  aoCriarExemplo?: (id: string) => void;
 }) {
   const [personalizar, setPersonalizar] = useState(false);
   const nome = name.trim();
@@ -116,7 +122,7 @@ export function CycleCreationWizard({ name, onNameChange, areas, areaId, onArea,
   const etapas: Etapa[] = [
     {
       id: 'que', rotulo: 'O quê', pergunta: 'O que você quer praticar?', apoio: 'Transforme uma pequena ação em parte da sua rotina.', pronta: Boolean(nome),
-      conteudo: conteudoDoQue({ name, onNameChange, areas, onSugestao }),
+      conteudo: conteudoDoQue({ name, onNameChange, areas, onSugestao, aoCriarExemplo }),
       rodape: nome ? undefined : 'Dê um nome para continuar',
     },
     {

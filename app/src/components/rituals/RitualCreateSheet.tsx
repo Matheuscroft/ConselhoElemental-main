@@ -4,6 +4,7 @@ import { CartoesDeValor } from '@/components/criacao/CartoesDeValor';
 import { FolhaDeCriacao, type Etapa } from '@/components/criacao/FolhaDeCriacao';
 import { LequeDeCartas } from '@/components/criacao/LequeDeCartas';
 import { ReguaDeTempo } from '@/components/criacao/ReguaDeTempo';
+import { BotaoDeExemplos } from '@/components/criacao/GuiaDeExemplos';
 import { CycleCategoryPicker } from '@/components/cycles/CycleCategoryPicker';
 import { DURACOES, ESFORCOS, rotuloDuracao } from '@/components/cycles/CycleCreationWizard';
 import { ELEMENTS } from '@/constants';
@@ -32,7 +33,7 @@ export function resumoDoRitual({ nome, elemento, area, esforco, minutos }: { nom
  * the values and the command, so what is saved is exactly what it was before. It only remembers which step you are on
  * and whether you have chosen an element yet (the caller always holds one, Earth by default, which is not a choice).
  */
-export function RitualCreateSheet({ name, onNameChange, areas, areaId, onArea, subareas = [], subareaId = null, onSubarea, esforco, onEsforco, minutos, onMinutos, onSubmit, onCancel }: {
+export function RitualCreateSheet({ name, onNameChange, areas, areaId, onArea, subareas = [], subareaId = null, onSubarea, esforco, onEsforco, minutos, onMinutos, onSubmit, onCancel, aoCriarExemplo }: {
   name: string; onNameChange: (nome: string) => void;
   /** Kept for the caller: the element shown is always the chosen area's. */
   areas: readonly Area[]; elemento?: ElementoId | null; areaId: string | null;
@@ -43,6 +44,8 @@ export function RitualCreateSheet({ name, onNameChange, areas, areaId, onArea, s
   esforco: number; onEsforco: (pontos: number) => void;
   minutos: number; onMinutos: (minutos: number) => void;
   onSubmit: () => void; onCancel: () => void;
+  /** Opens the Invocar filled in by an example of the creation guide; without it the guide is not offered. */
+  aoCriarExemplo?: (id: string) => void;
 }) {
   // The element is the chosen area's; with no area the sheet shows the four-colour ring (the encargo goes without a category).
   const nome = name.trim();
@@ -60,6 +63,7 @@ export function RitualCreateSheet({ name, onNameChange, areas, areaId, onArea, s
       <LequeDeCartas titulo="Sugestões de encargo" cartas={cartas} ativa={cartas.find((c) => c.texto === nome)?.chave ?? null}
         onEscolher={(s) => { onNameChange(s.texto); const daCarta = areas.find((a) => a.id === s.areaId); if (daCarta) onArea(daCarta); }} />
       <p className="cr-apoio">Escolha uma carta: a área vem com ela.</p>
+      {aoCriarExemplo ? <BotaoDeExemplos aoCriar={aoCriarExemplo} /> : null}
     </>
   );
   const passo3: ReactNode = (
