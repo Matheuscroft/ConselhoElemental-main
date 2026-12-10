@@ -7,6 +7,7 @@ const ORIGEM: Record<LedgerSource, string> = {
   harmony: 'Harmonia do dia',
   milestone: 'Marcos',
   clarity: 'Clareza',
+  planning: 'Planejamento',
   resonance: 'Ressonâncias',
   bonus: 'Bônus de jornadas e obras',
   native: 'Treino',
@@ -15,7 +16,7 @@ const ORIGEM: Record<LedgerSource, string> = {
   step: 'Passos sem área',
   book: 'Leitura sem área',
 };
-const ORDEM: LedgerSource[] = ['spark', 'harmony', 'milestone', 'clarity', 'resonance', 'bonus', 'native', 'cycle', 'task', 'step', 'book'];
+const ORDEM: LedgerSource[] = ['spark', 'harmony', 'milestone', 'clarity', 'planning', 'resonance', 'bonus', 'native', 'cycle', 'task', 'step', 'book'];
 
 /** The points of this element that belong to no area, by origin. Areas + this block = the element's total. */
 export function ElementoForaDasAreas({ elemento, entradas }: { elemento: ElementId; entradas: readonly OutsideAreasEntry[] }) {

@@ -22,6 +22,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { getAreaById, formatDuration, ELEMENTS, AREAS } from '@/constants';
 import type { Task, TaskItem, Area, ElementId } from '@/types';
+import { keyOf, prazoLegivel } from '@/lib/temporal/periodo';
+
+const prazoDoCartao = (task: Task) => prazoLegivel(task, keyOf(new Date()));
 
 export interface CartaDeRitualProps {
   task: Task;
@@ -705,7 +708,7 @@ export const CartaDeRitual: React.FC<CartaDeRitualProps> = ({
     );
   };
 
-  const dueLabel = task.dueDate ? task.dueDate.split('-').reverse().slice(0, 2).join('/') : null;
+  const dueLabel = prazoDoCartao(task);
   const xpOfCompletion = completed ? task.completionXp?.amount : undefined;
   const emAndamento = !completed && task.isInProgress;
   const segundos = tempoDecorrido ?? task.elapsedSeconds ?? 0;

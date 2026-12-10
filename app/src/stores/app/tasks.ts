@@ -1,6 +1,8 @@
 /** Encargos (rituais): criar, concluir, ordenar, duplicar e virar ciclo. Os passos ficam em `task-steps`. */
 import { operationalDateKey } from '@/lib/temporal/recurrence';
 import { withTaskXpUpdate } from '@/lib/task-rewards';
+import { periodDueDate } from '@/lib/temporal/periodo';
+import { planningStampFor } from '@/lib/domain/planejamento';
 import type { Task, Habit, ElementId, Action, TaskItem } from '@/types';
 import { AREAS, DEFAULT_SCORES, EFFORT_MULTIPLIERS, calculateTaskScore } from '@/constants';
 import { getDefaultAreaIdForElement } from './helpers';
@@ -12,7 +14,9 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
       tasks: [],
       
       addTask: (taskData) => {
-        const dueDate = operationalDateKey(taskData.dueDate);
+        // An encargo of a period (ADR-009) saves the last day of that week, month or year.
+        const dueScope = taskData.dueScope === 'week' || taskData.dueScope === 'month' || taskData.dueScope === 'year' ? taskData.dueScope : null;
+        const dueDate = dueScope ? periodDueDate(dueScope, operationalDateKey(taskData.dueDate) ?? new Date()) : operationalDateKey(taskData.dueDate);
         const state = get();
         // Calcular o próximo sortOrder (maior existente + 1)
         const maxOrder = state.tasks.reduce((max, task) => Math.max(max, task.sortOrder || 0), 0);
@@ -21,6 +25,7 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
           id: crypto.randomUUID(),
           title: taskData.title || 'Novo Encargo',
           dueDate,
+          ...(dueScope ? { dueScope } : {}),
           description: taskData.description || '',
           lifecycleType: 'ACTION',
           type: 'TASK',
@@ -51,13 +56,27 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
           isExpanded: false,
           sortOrder: taskData.sortOrder ?? (maxOrder + 1),
         };
+        // Clareza do Planejamento (ADR-009): a root encargo made for a later day or a period. Steps have no agenda of their own.
+        const planningBonus = newTask.parentId ? undefined : planningStampFor(newTask, state.tasks, new Date());
+        if (planningBonus) newTask.planningBonus = planningBonus;
         const rootAction: Action = { ...newTask, parentId: null, lifecycleType: 'ACTION', semanticType: null, };
         set((state) => ({ actions: [...state.actions, rootAction], tasks: [newTask, ...state.tasks] }));
         return newTask;
       },
       
       updateTask: (taskId, updates) => {
-        if ('dueDate' in updates) updates = { ...updates, dueDate: operationalDateKey(updates.dueDate) };
+        if ('dueDate' in updates || 'dueScope' in updates) {
+          const current = get().tasks.find(task => task.id === taskId);
+          const scope = 'dueScope' in updates ? updates.dueScope : current?.dueScope;
+          const day = 'dueDate' in updates ? operationalDateKey(updates.dueDate) : operationalDateKey(current?.dueDate);
+          const dueScope = scope === 'week' || scope === 'month' || scope === 'year' ? scope : null;
+          updates = { ...updates, ...(dueScope || current?.dueScope || 'dueScope' in updates ? { dueScope } : {}), dueDate: dueScope ? periodDueDate(dueScope, day ?? new Date()) : day };
+          // Clareza do Planejamento (ADR-009): paid once, the first time the encargo gets a later day or a period.
+          if (current && !current.planningBonus) {
+            const planningBonus = planningStampFor({ ...current, ...updates } as typeof current, get().tasks, new Date());
+            if (planningBonus) updates = { ...updates, planningBonus };
+          }
+        }
         // An explicitly changed primary area and its element describe the same classification.
         // Keep the chosen element when removing a category; never rewrite historical XP receipts.
         if (updates.areaId) {

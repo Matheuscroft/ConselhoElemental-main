@@ -24,6 +24,8 @@ import {
   startOfYear,
 } from '@/lib/temporal';
 import { TemporalLayout } from '@/pages/temporal/TemporalLayout';
+import { ListaDoPeriodo } from '@/components/temporal/ListaDoPeriodo';
+import { periodOf } from '@/lib/temporal/periodo';
 
 const ANNUAL_ENTRY_MARKER = '[ANUAL_ENTRY]';
 const LEGACY_ANNUAL_TASK_MARKER = '[ANUAL_TASK]';
@@ -236,6 +238,8 @@ export const TemporalYearPage: React.FC = () => {
 
       <MapaDoAno ano={year} direcao={direcao} returnTo={returnTo} atual={year === now.getFullYear() ? now.getMonth() : null}
         meses={months.map(({ monthDate, metrics }) => ({ data: monthDate, concluidos: metrics.totals.totalCompleted, compromissos: metrics.totals.commitments, dias: metrics.days.map((day) => day.totalCompleted) }))} />
+
+      <div className="temporal-semana-planejada"><ListaDoPeriodo range={periodOf('year', anchorDate)} /></div>
 
       <section className="temporal-painel ds-pane">
         <h3 className="temporal-section-title">Tarefas anuais e aniversários</h3>

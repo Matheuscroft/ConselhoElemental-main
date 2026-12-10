@@ -129,6 +129,8 @@ import {
 import { LeituraDoCiclo } from '@/components/leitura/LeituraDoCiclo';
 import { MareDoCiclo } from '@/components/mare/MareDoCiclo';
 import { OficioDoCiclo } from '@/components/oficio/OficioDoCiclo';
+import { ListaDoPeriodo } from '@/components/temporal/ListaDoPeriodo';
+import { periodOf } from '@/lib/temporal/periodo';
 import { oficioEmFolga } from '@/stores/app/oficio';
 import { useCalendarioLocal } from '@/components/oficio/useCalendarioLocal';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
@@ -1988,6 +1990,10 @@ export const Ciclos: React.FC = () => {
         <button type="button" aria-pressed={workspaceView === 'sequences'} aria-controls="cycle-library-panel" onClick={() => setWorkspaceView('sequences')}><ArcaneIcon name="ciclo" size={20} />Sequências<span>{sequenceSummaries.length}</span></button>
       </AbasDeslizantes>
       <section id="cycle-routine-panel" aria-label="Rotina da data selecionada" hidden={workspaceView !== 'routine'}>
+      {/* Do período (ADR-009): ciclos 1× por semana, mês ou ano e encargos sem dia, até serem feitos; fora do dia impecável. */}
+      {selectedDate.toDateString() === new Date().toDateString() && <div className="temporal-semana-planejada">
+        {(['week', 'month', 'year'] as const).map(scope => <ListaDoPeriodo key={scope} range={periodOf(scope, selectedDate)} compacta soPendentes />)}
+      </div>}
       {/* Habits List */}
       <motion.div {...chegada(DURATION.conjure / 1000)}>
         {displayedMixedCards.length > 0 && <CycleRoutineToolbar
@@ -2738,7 +2744,7 @@ export const Ciclos: React.FC = () => {
                 extras={editExtras} subareasDe={getMergedSubareasForArea} onChange={setEditExtras} />
             )}
 
-            <RecurrenceEditor value={editSchedule} disabled={editingHabitIsChild}
+            <RecurrenceEditor value={editSchedule} disabled={editingHabitIsChild} comPeriodo={editingHabit?.sourceModule === undefined}
               referenceDate={new Date(findHabitById(habits, editingHabitId || '')?.startDate ?? findHabitById(habits, editingHabitId || '')?.createdAt ?? Date.now())}
               onChange={value => { setEditSchedule(value); setEditScheduleChanged(true); setEditScheduleError(''); }} />
             {editScheduleError && <p role="alert" className="text-sm text-red-300">{editScheduleError}</p>}
@@ -3042,7 +3048,7 @@ export const Ciclos: React.FC = () => {
             subareas={quickCreateAreaId ? getMergedSubareasForArea(quickCreateAreaId) : []} subareaId={quickCreateSubareaId} onSubarea={(subarea) => setQuickCreateSubareaId(subarea?.id ?? null)}
             onSugestao={({ texto, areaId }) => { setQuickCreateCycleName(texto); setQuickCreateSubareaId(null); const area = allAreasForEdit.find((entry) => entry.id === areaId); if (area) { setQuickCreateElement(area.elementId); setQuickCreateAreaId(area.id); } }}
             ritmo={quickCreateCycleSchedule} onRitmo={value => { setQuickCreateCycleSchedule(value); setQuickCreateCycleError(''); }}
-            editor={<RecurrenceEditor value={quickCreateCycleSchedule} referenceDate={selectedDate} onChange={value => { setQuickCreateCycleSchedule(value); setQuickCreateCycleError(''); }} />}
+            editor={<RecurrenceEditor comPeriodo value={quickCreateCycleSchedule} referenceDate={selectedDate} onChange={value => { setQuickCreateCycleSchedule(value); setQuickCreateCycleError(''); }} />}
             esforco={quickCreateEffort} onEsforco={setQuickCreateEffort} minutos={quickCreateMinutes} onMinutos={setQuickCreateMinutes}
             startLabel={selectedDate.toLocaleDateString('pt-BR')} agendaResumo={resumoDaAgenda(quickCreateCycleSchedule, selectedDate)}
             onSubmit={() => { if (handleQuickCreateCycle()) { setWorkspaceView('routine'); setCycleFilters({ query: '', element: 'all', status: 'all' }); } }}

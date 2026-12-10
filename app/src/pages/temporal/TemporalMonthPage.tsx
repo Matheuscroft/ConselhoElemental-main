@@ -19,6 +19,8 @@ import {
 } from '@/lib/temporal';
 import { TemporalLayout } from '@/pages/temporal/TemporalLayout';
 import { DayDetailsDialog } from '@/components/temporal/DayDetailsDialog';
+import { ListaDoPeriodo } from '@/components/temporal/ListaDoPeriodo';
+import { periodOf } from '@/lib/temporal/periodo';
 
 const formatMonthLabel = (date: Date): string => {
   return date.toLocaleDateString('pt-BR', {
@@ -101,6 +103,8 @@ export const TemporalMonthPage = () => {
       </div>
 
       <TemporalMonthPicker days={interval.days} weekStartsOn={weekStartsOn} selectedDayStamp={selectedDayStamp} onSelect={setSelectedDayStamp} elementos={elementos} chave={chaveDoMes} direcao={direcao} />
+
+      <div className="temporal-semana-planejada"><ListaDoPeriodo range={periodOf('month', anchorDate)} /></div>
 
       <details className="temporal-week-summary"><summary>Resumo do mês<ChevronDown size={18} aria-hidden="true" /></summary>
         <dl>

@@ -17,6 +17,7 @@ import { useAppStore } from '@/stores/appStore';
 import { AREAS, ELEMENTS, EFFORT_LABELS } from '@/constants';
 import type { ElementId } from '@/types';
 import { isSupabaseAuthEnabled, supabase } from '@/lib/supabase';
+import { PrazoDoEncargo, type PrazoValue } from '@/components/temporal/PrazoDoEncargo';
 
 /** The reference knots of the time ruler; the fine control under it keeps every five minutes from 5 to 120. */
 const NOS_DE_TEMPO = [5, 15, 30, 60, 90, 120] as const;
@@ -53,6 +54,7 @@ function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION' }: InvocarPr
 
   // Quest/Project specific
   const [dueDate, setDueDate] = useState('');
+  const [dueScope, setDueScope] = useState<PrazoValue['scope']>('day');
   const [reward, setReward] = useState('');
 
   const [showSuccess, setShowSuccess] = useState(false);
@@ -150,7 +152,7 @@ function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION' }: InvocarPr
     setCreationError('');
     try {
       let entity: { id: string; type: string; title: string } | null = null;
-      const plan = planoDaInvocacao(entityType, { title, description, element: selectedElement, area: selectedArea, effortLevel, plannedTime, schedule, dueDate, reward }, AREAS);
+      const plan = planoDaInvocacao(entityType, { title, description, element: selectedElement, area: selectedArea, effortLevel, plannedTime, schedule, dueDate, dueScope: entityType === 'ACTION' && dueScope !== 'day' ? dueScope : null, reward }, AREAS);
 
       switch (plan.kind) {
         case 'ACTION': {
@@ -262,7 +264,7 @@ function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION' }: InvocarPr
     </>
   );
 
-  const dataLabel = entityType === 'ACTION' ? 'Data planejada (opcional)' : 'Data limite (opcional)';
+  const dataLabel = entityType === 'ACTION' ? 'Prazo (opcional)' : 'Data limite (opcional)';
   const passoRevisar = (
     <>
       {hasEffort && (
@@ -285,10 +287,11 @@ function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION' }: InvocarPr
       )}
 
       {/* Recurrence for Habits */}
-      {entityType === 'HABIT' && <RecurrenceEditor value={schedule} onChange={setSchedule} />}
+      {entityType === 'HABIT' && <RecurrenceEditor comPeriodo value={schedule} onChange={setSchedule} />}
 
       {/* Due date for Rituals, Quests and Projects */}
-      {(entityType === 'ACTION' || entityType === 'QUEST' || entityType === 'PROJECT') && (
+      {entityType === 'ACTION' && <PrazoDoEncargo idDoDia="invocar-due" rotulo={dataLabel} value={{ scope: dueScope, date: dueDate }} onChange={next => { setDueScope(next.scope); setDueDate(next.date); }} />}
+      {(entityType === 'QUEST' || entityType === 'PROJECT') && (
         <label className="ds-campo" htmlFor="invocar-due">
           <span>{dataLabel}</span>
           <input id="invocar-due" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />

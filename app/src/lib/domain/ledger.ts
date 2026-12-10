@@ -27,8 +27,8 @@ const ELEMENTS: readonly Element[] = ['fogo', 'agua', 'ar', 'terra'];
 const element = (value: unknown): Element | null => ELEMENTS.includes(value as Element) ? value as Element : null;
 export const XP_KEY: Record<Element, 'xp_fire' | 'xp_water' | 'xp_air' | 'xp_earth'> = { fogo: 'xp_fire', agua: 'xp_water', ar: 'xp_air', terra: 'xp_earth' };
 
-export type LedgerSource = 'cycle' | 'task' | 'step' | 'native' | 'bonus' | 'spark' | 'clarity' | 'resonance' | 'harmony' | 'milestone' | 'book';
-/** Executions: what was done. Bonuses (`bonus`, `spark`, `clarity`, `resonance`) are paid on top of them. */
+export type LedgerSource = 'cycle' | 'task' | 'step' | 'native' | 'bonus' | 'spark' | 'clarity' | 'planning' | 'resonance' | 'harmony' | 'milestone' | 'book';
+/** Executions: what was done. Bonuses (`bonus`, `spark`, `clarity`, `planning`, `resonance`) are paid on top of them. */
 export const EXECUTION_SOURCES: readonly LedgerSource[] = ['cycle', 'task', 'step', 'native'];
 /** What an area holds: what was executed in it, and the book marks, which are split between the book's areas. */
 export const AREA_SOURCES: readonly LedgerSource[] = [...EXECUTION_SOURCES, 'book'];
@@ -64,6 +64,12 @@ export const RESONANCE = {
   fireSpark: 0.1,
   /** Clareza do Ar: classifying a Forja draft for the first time. */
   clarity: 1,
+  /** Clareza do Planejamento (ADR-009): an encargo that first gets a future day or a period, in Ar... */
+  planning: 1,
+  /** ...at most this many per week (Monday to Sunday of when it was planned)... */
+  planningWeeklyCap: 10,
+  /** ...and, when a planned encargo is done, this share of what it paid, in Ar. */
+  planningDone: 0.1,
   /** Fundação da Terra (obra) and Conquista da Água (jornada): a share of what was done inside it. */
   goal: 0.1,
   /** A step's points use the fixed light effort (EFFORT_MULTIPLIERS[2]). */
@@ -77,6 +83,7 @@ export const RESONANCE = {
 /** Bonus values keep three decimals: enough for a tenth of a fractional workout, no float noise. */
 export const roundXp = (value: number) => Math.round(value * 1000) / 1000;
 export const fireSparkOf = (xp: number) => roundXp(Math.max(0, xp) * RESONANCE.fireSpark);
+export const airPlanOf = (xp: number) => roundXp(Math.max(0, xp) * RESONANCE.planningDone);
 
 export interface LedgerInput {
   /** The main store's state. */
@@ -91,6 +98,11 @@ export function collectLedger({ core }: LedgerInput): LedgerEvent[] {
   const spark = (base: LedgerEvent, value: unknown) => {
     const xp = positive(value);
     if (xp !== null) events.push({ ...base, id: `spark:${base.id}`, source: 'spark', areaId: null, subareaId: null, element: 'fogo', xp, minutes: null, ruleset: 'fire-spark-v1' });
+  };
+  /** The Clareza do Planejamento stamped on a planned encargo's paid step: its own event in Ar (ADR-009). */
+  const airPlan = (base: LedgerEvent, value: unknown) => {
+    const xp = positive(value);
+    if (xp !== null) events.push({ ...base, id: `planning:${base.id}`, source: 'planning', areaId: null, subareaId: null, element: 'ar', xp, minutes: null, ruleset: 'air-planning-v1' });
   };
 
   // Native workouts (and native encargos): the execution log is the receipt; it pays Terra.
@@ -143,6 +155,7 @@ export function collectLedger({ core }: LedgerInput): LedgerEvent[] {
         ruleset: textOf(receipt?.ruleset) };
       events.push(event);
       spark(event, receipt?.fireSpark);
+      airPlan(event, receipt?.airPlan);
     }
     tasks(list(item.childItems), top);
   });
@@ -179,6 +192,15 @@ export function collectLedger({ core }: LedgerInput): LedgerEvent[] {
     if (!bonus || xp === null || typeof item.id !== 'string') continue;
     events.push({ id: `clarity:${textOf(bonus.draftId) ?? item.id}`, source: 'clarity', subjectId: item.id, rootId: item.id, areaId: null, subareaId: null,
       occurredAt: textOf(bonus.at), day: null, element: 'ar', xp, minutes: null, ruleset: 'air-clarity-v1' });
+  }
+
+  // Clareza do Planejamento (ADR-009): stamped on the encargo when it first got a future day or a period.
+  for (const item of list(core.tasks)) {
+    const bonus = record(item.planningBonus) ? item.planningBonus : null;
+    const xp = bonus ? positive(bonus.amount) : null;
+    if (!bonus || xp === null || typeof item.id !== 'string') continue;
+    events.push({ id: `planning:${item.id}`, source: 'planning', subjectId: item.id, rootId: item.id, areaId: null, subareaId: null,
+      occurredAt: textOf(bonus.at), day: null, element: 'ar', xp, minutes: null, ruleset: 'air-planning-v1' });
   }
 
   // Days closed (`day-close.ts`): Harmonia and the weekly and monthly milestones of each ciclo.
@@ -284,12 +306,13 @@ function dayEvents(core: Data): LedgerEvent[] {
   // Hydration stays out of the Harmonia (rule B, Matheus, 04/12/2026): drinking less than the goal never
   // keeps a day from being impecável. Its cycle still pays its completion and its milestones. The Ofício is the second
   // (ADR-008, decisão 13): not having worked never prevents an impecável day, and a day with only the Ofício due is not one.
+  // Ciclos of a period (ADR-009, the items with `since`) are the third, on every day of their window.
   const outsideHarmony = new Set(list(core.habits).filter(habit => (habit.sourceModule === 'modulo_hidratacao' || habit.sourceModule === 'modulo_oficio') && typeof habit.id === 'string').map(habit => `habit:${habit.id}`));
 
   const events: LedgerEvent[] = [];
   const base = { rootId: null, areaId: null, subareaId: null, occurredAt: null, minutes: null } as const;
   for (const close of closes) {
-    const day = close.id as string, due = dueOf(close).filter(item => !outsideHarmony.has(item.ref));
+    const day = close.id as string, due = dueOf(close).filter(item => !outsideHarmony.has(item.ref) && !item.since);
     if (!due.length || !due.every(item => done(item.ref, day))) continue;
     for (const where of ELEMENTS) events.push({ ...base, id: `harmony:${day}:${where}`, source: 'harmony', subjectId: null, day, element: where, xp: RESONANCE.harmonyPerElement, ruleset: 'day-harmony-v1' });
   }
@@ -299,15 +322,16 @@ function dayEvents(core: Data): LedgerEvent[] {
     for (const close of closes) groups.set(keyOf(close.id as string), [...(groups.get(keyOf(close.id as string)) ?? []), close]);
     for (const [period, days] of groups) {
       if (days.length !== length(period)) continue; // not over yet, or not all of it under the rules
-      const occurrences = new Map<string, { days: string[]; element: Element | null }>();
+      const occurrences = new Map<string, { days: string[]; since: (string | undefined)[]; element: Element | null }>();
       for (const close of days) for (const item of dueOf(close)) {
         if (!item.ref.startsWith('habit:')) continue;
-        const entry = occurrences.get(item.ref) ?? { days: [], element: element(item.element) };
+        const entry = occurrences.get(item.ref) ?? { days: [], since: [], element: element(item.element) };
         entry.days.push(close.id as string);
+        entry.since.push(item.since);
         occurrences.set(item.ref, entry);
       }
-      for (const [ref, { days: dueDays, element: where }] of occurrences) {
-        if (dueDays.length < 2 || !where || !dueDays.every(day => done(ref, day))) continue;
+      for (const [ref, { days: dueDays, since, element: where }] of occurrences) {
+        if (dueDays.length < 2 || !where || !dueDays.every((day, index) => done(ref, day, since[index]))) continue;
         const habitId = ref.slice('habit:'.length), last = dueDays.sort().at(-1)!;
         events.push({ ...base, id: `milestone:${name}:${period}:${habitId}`, source: 'milestone', subjectId: habitId, rootId: habitId, day: last, element: where, xp, ruleset: 'cycle-milestone-v1' });
       }

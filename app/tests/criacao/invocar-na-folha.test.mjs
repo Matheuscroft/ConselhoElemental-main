@@ -115,7 +115,7 @@ test('a etapa Revisar usa cartões de valor (5 níveis), régua de tempo, data e
   assert.equal((acao.match(/<button type="button" aria-pressed/g) ?? []).length >= 6, true);
   assert.match(acao, /id="invocar-time" type="range"[^>]*min="5"[^>]*max="120"[^>]*step="5"/);
   assert.match(acao, /id="invocar-due" type="date"/);
-  assert.match(acao, /Data planejada \(opcional\)/);
+  assert.match(acao, /Prazo \(opcional\)/);
   assert.match(acao, /class="cr-pergaminho"/);
   assert.match(acao, /Sua invocação/);
   assert.equal((acao.match(/inv-mudar/g) ?? []).length, 3, 'Tipo, Nome e Elemento têm o seu "Mudar"');
@@ -145,7 +145,8 @@ function antes(entityType, f, areas) {
   const { title, description, area, effortLevel, plannedTime, schedule, dueDate, reward } = f;
   switch (entityType) {
     case 'ACTION': return ['addTask', { title: title.trim(), dueDate: dueDate || null, description: description.trim(), baseValue: 1, effortLevel, plannedTimeMinutes: plannedTime, areaId: area === 'none' ? null : area, elementId: f.element }];
-    case 'HABIT': return ['addHabit', { name: title.trim(), description: description.trim(), areaId: area === 'none' ? filteredAreas[0].id : area, elementId: f.element, plannedTimeMinutes: plannedTime, plannedPoints: effortLevel * 5, recurrenceType: schedule.type, recurrenceConfig: schedule.config }];
+    // `title`, not `name`: the store reads only `title` since e07903c (the old copy froze the "Novo Ciclo" bug).
+    case 'HABIT': return ['addHabit', { title: title.trim(), description: description.trim(), areaId: area === 'none' ? filteredAreas[0].id : area, elementId: f.element, plannedTimeMinutes: plannedTime, plannedPoints: effortLevel * 5, recurrenceType: schedule.type, recurrenceConfig: schedule.config }];
     case 'QUEST': return ['addQuest', { title: title.trim(), description: description.trim(), areaId: area === 'none' ? filteredAreas[0].id : area, elementId: f.element, status: 'active', dueDate: recurrence.dateFromInput(dueDate), reward: reward || undefined, xpBonus: 50 }];
     case 'PROJECT': return ['addProject', { title: title.trim(), description: description.trim(), areaId: area === 'none' ? filteredAreas[0].id : area, elementId: f.element, status: 'active', dueDate: recurrence.dateFromInput(dueDate), reward: reward || undefined, xpBonus: 100 }];
     default: return ['addDraft', title.trim(), description.trim()];
@@ -194,7 +195,7 @@ test('valores fixos: o ritual leva baseValue 1 e a escala de 5 níveis; o ciclo,
 test('a página entrega o plano ao store pelos mesmos cinco comandos e não grava por conta própria', () => {
   const corpo = semComentarios(fontePagina);
   for (const cmd of ['addTask(plan.data)', 'addHabit(plan.data)', 'addQuest(plan.data)', 'addProject(plan.data)', 'addDraft(plan.title, plan.description)']) assert.ok(corpo.includes(cmd), cmd);
-  assert.match(corpo, /planoDaInvocacao\(entityType, \{ title, description, element: selectedElement, area: selectedArea, effortLevel, plannedTime, schedule, dueDate, reward \}, AREAS\)/);
+  assert.match(corpo, /planoDaInvocacao\(entityType, \{ title, description, element: selectedElement, area: selectedArea, effortLevel, plannedTime, schedule, dueDate, dueScope: entityType === 'ACTION' && dueScope !== 'day' \? dueScope : null, reward \}, AREAS\)/);
   assert.doesNotMatch(corpo, /<Select|SelectTrigger|ds-glass|backdrop/);
   assert.match(ler('src/components/invocation/invocation-payload.ts'), /^import \{ dateFromInput \}/m);
   assert.doesNotMatch(semComentarios(ler('src/components/invocation/invocation-payload.ts')), /useAppStore|localStorage|persist/);

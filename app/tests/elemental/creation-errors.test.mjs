@@ -203,9 +203,11 @@ test('Invocar refuses an incomplete monthly agenda before any command and retain
 
 test('Invocar validates a ritual calendar date before writing and preserves the exact corrected date key', () => {
   const f = fixture('Invocar'); f.click('Continuar com ACTION'); f.input('invocar-title', 'Ritual planejado'); f.click('Continuar');
-  f.input('invocar-due', '2026-02-30'); f.click('Invocar');
+  // The day lives in the deadline field (a day, or a week, month or year: ADR-009), which keeps the input id.
+  const day = value => { const prazo = f.find(n => n.props?.idDoDia === 'invocar-due'); assert.ok(prazo, 'invocar-due'); prazo.onChange({ scope: 'day', date: value }); f.render(); };
+  day('2026-02-30'); f.click('Invocar');
   assert.equal(f.calls.length, 0); assert.match(f.alerts()[0], /data válida/);
-  f.click('Voltar'); f.click('Continuar'); f.input('invocar-due', '2026-11-15'); f.click('Invocar');
+  f.click('Voltar'); f.click('Continuar'); day('2026-11-15'); f.click('Invocar');
   assert.equal(f.state.tasks.length, 1); assert.equal(f.state.tasks[0].dueDate, '2026-11-15');
 });
 

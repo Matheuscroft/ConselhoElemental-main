@@ -43,6 +43,9 @@ export function recurrenceMatchesDate(schedule: RecurrenceSchedule, value: Date 
       const gap = dayNumber(date) - dayNumber(anchor);
       return gap >= 0 && gap % every! === 0;
     }
+    case 'PERIOD':
+      // Once per week, month or year on any day (ADR-009): never "of a day". `periodo.ts` lists what is pending.
+      return false;
     default:
       return false;
   }
@@ -52,6 +55,7 @@ export function defaultRecurrenceConfig(type: RecurrenceType, anchor: Date): Rec
   if (type === 'YEARLY') return { month: anchor.getMonth() + 1, day: anchor.getDate() };
   if (type === 'MONTHLY') return { daysOfMonth: [anchor.getDate()] };
   if (type === 'INTERVAL') return { everyDays: 2, anchor: dateToInput(anchor) };
+  if (type === 'PERIOD') return { per: 'month' };
   return { daysOfWeek: type === 'WEEKLY' ? [anchor.getDay()] : [0, 1, 2, 3, 4, 5, 6] };
 }
 
@@ -68,6 +72,17 @@ export function validateRecurrence(type: RecurrenceType, config: RecurrenceConfi
     const max = type === 'MONTHLY' ? 31 : 6;
     if (!days?.length || days.some(day => !Number.isInteger(day) || day < min || day > max)) {
       throw new Error(type === 'MONTHLY' ? 'Escolha pelo menos um dia do mês.' : 'Escolha pelo menos um dia da semana.');
+    }
+    return;
+  }
+  if (type === 'PERIOD') {
+    if (config.per !== 'week' && config.per !== 'month' && config.per !== 'year') throw new Error('Escolha semana, mês ou ano.');
+    const from = config.windowFrom, to = config.windowTo;
+    if (from === undefined && to === undefined) return;
+    if (config.per === 'week') throw new Error('A semana não tem janela: o ciclo vale de segunda a domingo.');
+    const max = config.per === 'month' ? 31 : 12;
+    if (!Number.isInteger(from) || !Number.isInteger(to) || from! < 1 || to! > max || from! > to!) {
+      throw new Error(config.per === 'month' ? 'Escolha a janela entre os dias 1 e 31, com o início antes do fim.' : 'Escolha a janela entre os meses, com o início antes do fim.');
     }
     return;
   }

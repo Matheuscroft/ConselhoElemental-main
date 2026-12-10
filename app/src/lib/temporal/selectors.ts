@@ -231,7 +231,8 @@ export const buildTemporalCommitments = (
       });
     });
 
-  snapshot.tasks.filter(task => !task.isCompleted).forEach(task => {
+  // An encargo of a period (ADR-009) has no day: it is listed with its period, not on its last day.
+  snapshot.tasks.filter(task => !task.isCompleted && !task.dueScope).forEach(task => {
     const date = operationalDate(task.dueDate);
     if (!date || !isWithinInterval(date, rangeStart, rangeEnd)) return;
     const dayStamp = toDayStamp(date)!;

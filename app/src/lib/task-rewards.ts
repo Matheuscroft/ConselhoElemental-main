@@ -1,6 +1,6 @@
 import type { Action, ElementId, Task, TaskItem, User } from '@/types';
 import { EFFORT_MULTIPLIERS } from '@/constants';
-import { fireSparkOf } from '@/lib/domain/ledger';
+import { airPlanOf, fireSparkOf } from '@/lib/domain/ledger';
 
 const keys = { terra: 'xp_earth', fogo: 'xp_fire', agua: 'xp_water', ar: 'xp_air' } as const;
 type Node = Task | TaskItem;
@@ -12,8 +12,10 @@ export function withTaskXpUpdate<T extends { tasks?: Task[]; user?: User; action
   const index = (items: Node[]) => items.forEach(item => { before.set(item.id, item); index(item.childItems ?? []); });
   index(state.tasks);
   const user = { ...(update.user ?? state.user) };
-  const walk = <N extends Node>(items: N[], root = true, native = false, inheritedElement: ElementId = 'terra'): N[] => items.map(item => {
+  const walk = <N extends Node>(items: N[], root = true, native = false, inheritedElement: ElementId = 'terra', inheritedPlan = false): N[] => items.map(item => {
     const old = before.get(item.id);
+    // Clareza do Planejamento (ADR-009): an encargo planned ahead pays, when done, a share of each paid step in Ar.
+    const planned = root ? !!item.planningBonus : inheritedPlan;
     const isNative = native || item.sourceModule === 'modulo_treino';
     const element = item.elementId ?? inheritedElement;
     let reward = item.completionXp;
@@ -28,7 +30,7 @@ export function withTaskXpUpdate<T extends { tasks?: Task[]; user?: User; action
         const points = root ? item.completedScore : Math.round((item.baseValue || 1) * EFFORT_MULTIPLIERS[2]);
         // Encargos and steps pay their points 1:1, like ciclos, plus the Faísca de Fogo (Matheus, 01/12/2026).
         const amount = valuable && leaf && Object.hasOwn(keys, element) && typeof points === 'number' && Number.isFinite(points) ? Math.max(0, Math.round(points)) : 0;
-        reward = amount > 0 ? { amount, points: amount, fireSpark: fireSparkOf(amount), elementId: element, ruleset: 'ritual-leaf-xp-v1' } : { amount, elementId: element, ruleset: 'ritual-leaf-xp-v1' };
+        reward = amount > 0 ? { amount, points: amount, fireSpark: fireSparkOf(amount), ...(planned ? { airPlan: airPlanOf(amount) } : {}), elementId: element, ruleset: 'ritual-leaf-xp-v1' } : { amount, elementId: element, ruleset: 'ritual-leaf-xp-v1' };
         if (amount > 0) user[keys[element]] += amount;
         completedAt = item.completedAt ?? new Date();
       } else if (!item.isCompleted && old.isCompleted) {
@@ -42,7 +44,7 @@ export function withTaskXpUpdate<T extends { tasks?: Task[]; user?: User; action
         completedAt = null;
       }
     }
-    return { ...item, completionXp: reward, completedAt, childItems: walk(item.childItems ?? [], false, isNative, element) };
+    return { ...item, completionXp: reward, completedAt, childItems: walk(item.childItems ?? [], false, isNative, element, planned) };
   });
   const tasks = walk(update.tasks);
   // `actions` mirrors these completions on its own: the store derives it from `tasks` (item 11d).

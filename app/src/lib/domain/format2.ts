@@ -54,6 +54,7 @@ export interface StoredEvent {
 /** What a completed encargo or step executed; the encargo keeps its plan and its `isCompleted` state. */
 const TASK_COMPLETION_FIELDS = ['completedAt', 'completedScore', 'completionXp', 'actualTimeMinutes'] as const;
 const GOAL_BONUS_FIELDS = ['completionBonus', 'resonanceBonus'] as const;
+const CLARITY_FIELDS = ['clarityBonus', 'planningBonus'] as const;
 const XP_FIELDS = { fogo: 'xp_fire', agua: 'xp_water', ar: 'xp_air', terra: 'xp_earth' } as const;
 /** Computed from the records (item 13, `derived-progress.ts`), never saved: the character's... */
 const USER_DERIVED = ['totalScore', 'streak', 'longestStreak', 'level', 'experience', 'experienceToNextLevel'] as const;
@@ -131,7 +132,8 @@ function encodeProfile(profile: Data): Data {
   const events: StoredEvent[] = [];
   const add = (kind: StoredEventKind, id: unknown, subjectId: unknown, data: Data) =>
     events.push({ id: `${kind}:${text(id) ?? events.length}`, kind, subjectId: text(subjectId), data });
-  const clarity = (item: Data) => { if (record(item.clarityBonus)) add('clarity', item.id, item.id, { clarityBonus: item.clarityBonus }); };
+  // The Clareza do Planejamento of an encargo (ADR-009) travels in the same event as the Clareza do Ar: no new kind on the server.
+  const clarity = (item: Data) => { if (record(item.clarityBonus) || record(item.planningBonus)) add('clarity', item.id, item.id, pick(item, CLARITY_FIELDS)); };
 
   for (const log of list(profile.executionLogs)) add('execution', log.id, log.subjectId, log);
 
@@ -144,7 +146,7 @@ function encodeProfile(profile: Data): Data {
       for (const entry of list(item.dailyEntries)) add('daily_entry', entry.id, item.id, entry);
       if (root) clarity(item);
       // The lists stay, empty: what they held is in `events` (an absent list stays absent).
-      const out = without(item, [...HABIT_DERIVED, ...(root ? ['clarityBonus'] : [])]);
+      const out = without(item, [...HABIT_DERIVED, ...(root ? CLARITY_FIELDS : [])]);
       for (const key of ['completions', 'dailyEntries']) if (Array.isArray(item[key])) out[key] = [];
       return out;
     }) : flat;
@@ -158,7 +160,7 @@ function encodeProfile(profile: Data): Data {
       const completed = item.isCompleted === true;
       if (completed) { const done = pick(item, TASK_COMPLETION_FIELDS); if (Object.keys(done).length) add('task_completion', item.id, item.id, done); }
       if (root) clarity(item);
-      return without(item, [...(completed ? TASK_COMPLETION_FIELDS : []), ...(root ? ['clarityBonus'] : [])]);
+      return without(item, [...(completed ? TASK_COMPLETION_FIELDS : []), ...(root ? CLARITY_FIELDS : [])]);
     }) : flat;
   };
 
@@ -172,7 +174,7 @@ function encodeProfile(profile: Data): Data {
     const bonus = pick(item, GOAL_BONUS_FIELDS);
     if (Object.keys(bonus).length) add('goal_bonus', item.id, item.id, bonus);
     clarity(item);
-    const out = without(item, [...GOAL_BONUS_FIELDS, 'clarityBonus']);
+    const out = without(item, [...GOAL_BONUS_FIELDS, ...CLARITY_FIELDS]);
     if (Object.hasOwn(item, 'tasks')) out.tasks = refs(item.tasks, taskIds);
     if (Object.hasOwn(item, 'habits')) out.habits = refs(item.habits, habitIds);
     extra(out);

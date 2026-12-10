@@ -15,7 +15,7 @@ import './grimorio-evolucao.css';
 const PERIODOS = [['week', 'Semanas'], ['month', 'Meses']] as const;
 const QUANTOS = 12;
 const ORIGENS: Record<XpOrigin, string> = { cycle: 'Ciclos', task: 'Encargos', step: 'Passos de encargos', workout: 'Treinos', bonus: 'Bônus de jornadas e obras',
-  spark: 'Faísca de Fogo', clarity: 'Clareza do Ar (Forja)', resonance: 'Ressonância de jornadas e obras',
+  spark: 'Faísca de Fogo', clarity: 'Clareza do Ar (Forja)', planning: 'Clareza do Planejamento', resonance: 'Ressonância de jornadas e obras',
   harmony: 'Harmonia do dia', milestone: 'Marcos de ciclos', book: 'Marcos de leitura' };
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const format = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 1 });

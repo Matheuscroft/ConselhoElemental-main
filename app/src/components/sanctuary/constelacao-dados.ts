@@ -7,6 +7,8 @@ interface RituaisLidos {
   readonly isCompleted: boolean;
   readonly elementId: string;
   readonly dueDate?: string | null;
+  /** An encargo of a period (ADR-009) waits for the person like one with no date. */
+  readonly dueScope?: string | null;
 }
 
 interface AreaLida {
@@ -30,7 +32,7 @@ export function pendentesDeHoje(tasks: readonly RituaisLidos[], hoje: string): R
   const total: Record<string, number> = {};
   for (const task of tasks) {
     if (task.isCompleted) continue;
-    if (task.dueDate && task.dueDate > hoje) continue;
+    if (task.dueDate && !task.dueScope && task.dueDate > hoje) continue;
     total[task.elementId] = (total[task.elementId] ?? 0) + 1;
   }
   return total;

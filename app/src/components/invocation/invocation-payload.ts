@@ -1,5 +1,5 @@
 import { dateFromInput } from '@/lib/temporal/recurrence';
-import type { ElementId } from '@/types';
+import type { ElementId, PeriodScope } from '@/types';
 import type { RecurrenceEditorValue } from '@/components/cycles/RecurrenceEditor';
 
 /**
@@ -24,14 +24,16 @@ export interface InvocationFields {
   plannedTime: number;
   schedule: RecurrenceEditorValue;
   dueDate: string;
+  /** An encargo with a period deadline (ADR-009); `dueDate` is any day inside it. */
+  dueScope?: PeriodScope | null;
   reward: string;
 }
 
 type AreaRef = { id: string; elementId: string };
 
 export type InvocationPlan =
-  | { kind: 'ACTION'; data: { title: string; dueDate: string | null; description: string; baseValue: number; effortLevel: number; plannedTimeMinutes: number; areaId: string | null; elementId: ElementId } }
-  | { kind: 'HABIT'; data: { name: string; description: string; areaId: string; elementId: ElementId; plannedTimeMinutes: number; plannedPoints: number; recurrenceType: RecurrenceEditorValue['type']; recurrenceConfig: RecurrenceEditorValue['config'] } }
+  | { kind: 'ACTION'; data: { title: string; dueDate: string | null; dueScope?: PeriodScope; description: string; baseValue: number; effortLevel: number; plannedTimeMinutes: number; areaId: string | null; elementId: ElementId } }
+  | { kind: 'HABIT'; data: { title: string; description: string; areaId: string; elementId: ElementId; plannedTimeMinutes: number; plannedPoints: number; recurrenceType: RecurrenceEditorValue['type']; recurrenceConfig: RecurrenceEditorValue['config'] } }
   | { kind: 'QUEST' | 'PROJECT'; data: { title: string; description: string; areaId: string; elementId: ElementId; status: 'active'; dueDate: Date | null; reward: string | undefined; xpBonus: number } }
   | { kind: 'DRAFT'; title: string; description: string };
 
@@ -49,6 +51,7 @@ export function planoDaInvocacao(kind: InvocationKind, fields: InvocationFields,
       return { kind, data: {
         title: title.trim(),
         dueDate: dueDate || null,
+        ...(fields.dueScope && dueDate ? { dueScope: fields.dueScope } : {}),
         description: description.trim(),
         baseValue: 1,
         effortLevel,
@@ -58,7 +61,7 @@ export function planoDaInvocacao(kind: InvocationKind, fields: InvocationFields,
       } };
     case 'HABIT':
       return { kind, data: {
-        name: title.trim(),
+        title: title.trim(),
         description: description.trim(),
         areaId: area === 'none' ? filteredAreas[0].id : area,
         elementId: element,

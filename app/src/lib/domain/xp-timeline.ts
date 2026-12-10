@@ -7,9 +7,9 @@ import type { Element, LedgerEvent, LedgerSource } from './ledger';
 
 export type Granularity = 'week' | 'month';
 /** Where XP came from, as the person reads it (workouts are "Treinos"). */
-export type XpOrigin = 'cycle' | 'task' | 'step' | 'workout' | 'bonus' | 'spark' | 'clarity' | 'resonance' | 'harmony' | 'milestone' | 'book';
-export const XP_ORIGINS: readonly XpOrigin[] = ['cycle', 'task', 'step', 'workout', 'bonus', 'spark', 'clarity', 'resonance', 'harmony', 'milestone', 'book'];
-const ORIGIN_OF: Record<LedgerSource, XpOrigin> = { cycle: 'cycle', task: 'task', step: 'step', native: 'workout', bonus: 'bonus', spark: 'spark', clarity: 'clarity', resonance: 'resonance', harmony: 'harmony', milestone: 'milestone', book: 'book' };
+export type XpOrigin = 'cycle' | 'task' | 'step' | 'workout' | 'bonus' | 'spark' | 'clarity' | 'planning' | 'resonance' | 'harmony' | 'milestone' | 'book';
+export const XP_ORIGINS: readonly XpOrigin[] = ['cycle', 'task', 'step', 'workout', 'bonus', 'spark', 'clarity', 'planning', 'resonance', 'harmony', 'milestone', 'book'];
+const ORIGIN_OF: Record<LedgerSource, XpOrigin> = { cycle: 'cycle', task: 'task', step: 'step', native: 'workout', bonus: 'bonus', spark: 'spark', clarity: 'clarity', planning: 'planning', resonance: 'resonance', harmony: 'harmony', milestone: 'milestone', book: 'book' };
 const TIMELINE_ELEMENTS: readonly Element[] = ['terra', 'agua', 'fogo', 'ar'];
 
 export interface XpPeriod {

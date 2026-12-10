@@ -50,6 +50,7 @@ import type { TaskItem, ElementId } from '@/types';
 
 import { CapaDeAba } from '@/components/ui/CapaDeAba';
 import { APP_ROUTES } from '@/lib/app-routes';
+import { PrazoDoEncargo, type PrazoValue } from '@/components/temporal/PrazoDoEncargo';
 
 const rota = APP_ROUTES.find(r => r.id === 'rituais')!;
 
@@ -140,6 +141,7 @@ export const Rituais: React.FC = () => {
   const [editingItemTaskId, setEditingItemTaskId] = useState<string | null>(null); // 🎯 TaskId do pai do item
   const [editName, setEditName] = useState('');
   const [editDueDate, setEditDueDate] = useState('');
+  const [editDueScope, setEditDueScope] = useState<PrazoValue['scope']>('day');
   const [editDateError, setEditDateError] = useState('');
   const [editArea, setEditArea] = useState<string>('none');
   const [editSubarea, setEditSubarea] = useState<string>('none');
@@ -381,6 +383,7 @@ export const Rituais: React.FC = () => {
       updateTask(editingTaskId, {
         title: editName.trim(),
         dueDate: plannedDate,
+        dueScope: plannedDate && editDueScope !== 'day' ? editDueScope : null,
         areaId: nextAreaPrimaryId,
         ...(!hasChildren ? { elementId: editElement } : {}),
         subareaId: nextSubareaId,
@@ -479,6 +482,7 @@ export const Rituais: React.FC = () => {
     setEditingItemTaskId(null);
     setEditName(task.title);
     setEditDueDate(dateToInput(task.dueDate));
+    setEditDueScope(task.dueScope ?? 'day');
     setEditDateError('');
     setEditArea(task.areaId || 'none');
     setEditElement(allAreasForEdit.find(area => area.id === task.areaId)?.elementId ?? task.elementId);
@@ -895,13 +899,9 @@ export const Rituais: React.FC = () => {
             </label>
 
             {editingTaskId && <div className="space-y-2">
-              <label htmlFor="ritual-planned-date" className="ds-campo">
-                <span>Data planejada (opcional)</span>
-                <Input id="ritual-planned-date" type="date" value={editDueDate}
-                  aria-invalid={editDateError ? true : undefined}
-                  onChange={event => { setEditDueDate(event.target.value); setEditDateError(''); }} />
-              </label>
-              <p className="ds-nota">Aparece no Temporal nesta data. A data de cadastro e o histórico são preservados.</p>
+              <PrazoDoEncargo rotulo="Prazo (opcional)" value={{ scope: editDueScope, date: editDueDate }}
+                onChange={next => { setEditDueScope(next.scope); setEditDueDate(next.date); setEditDateError(''); }} />
+              <p className="ds-nota">Aparece no Temporal {editDueScope === 'day' ? 'nesta data' : 'na lista do período'}. A data de cadastro e o histórico são preservados.</p>
               {editDateError && <p role="alert" className="ds-nota" style={{ color: 'var(--ds-perigo)' }}>{editDateError}</p>}
             </div>}
 

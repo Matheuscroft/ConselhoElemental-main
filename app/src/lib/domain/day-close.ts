@@ -11,6 +11,7 @@
  */
 import { operationalDateKey, recurrenceMatchesDate } from '../temporal/recurrence';
 import { chaveDoDia, previstoDoDia, type Excecao, type Oficio } from '../oficio/jornada';
+import { isPeriodHabit, occurrenceOf } from '../temporal/periodo';
 import type { ElementId, RecurrenceConfig, RecurrenceType } from '@/types';
 
 type Data = Record<string, unknown>;
@@ -27,6 +28,11 @@ export interface DueItem {
   ref: string;
   /** The ciclo's element when the day closed (milestones pay it); null for sequences and encargos. */
   element: ElementId | null;
+  /**
+   * Ciclo of a period (ADR-009): its occurrence is closed on the last day of the period and counts as
+   * done with a completion from this day (start of its window) on. It never enters the Harmonia.
+   */
+  since?: string;
 }
 export interface DayClose {
   /** The local day, `YYYY-MM-DD`. */
@@ -56,8 +62,15 @@ export function dueOnDate(state: { habits?: unknown; cycleSequences?: unknown; t
       due.push({ ref: `habit:${habit.id}`, element: 'fogo' });
       continue;
     }
+    const element = ELEMENTS.includes(habit.elementId as ElementId) ? habit.elementId as ElementId : null;
+    // Ciclo of a period: one occurrence per week, month or year, closed on the period's last day.
+    if (isPeriodHabit(habit as never)) {
+      const window = occurrenceOf(habit as never, dayKey);
+      if (window && window.period.end === dayKey) due.push({ ref: `habit:${habit.id}`, element, since: window.start });
+      continue;
+    }
     try { if (!recurrenceMatchesDate(schedule(habit), day)) continue; } catch { continue; }
-    due.push({ ref: `habit:${habit.id}`, element: ELEMENTS.includes(habit.elementId as ElementId) ? habit.elementId as ElementId : null });
+    due.push({ ref: `habit:${habit.id}`, element });
   }
   for (const sequence of list(state.cycleSequences)) {
     if (typeof sequence.id !== 'string' || sequence.status !== 'ACTIVE' || !sequence.recurrenceType) continue;
@@ -65,7 +78,8 @@ export function dueOnDate(state: { habits?: unknown; cycleSequences?: unknown; t
     due.push({ ref: `sequence:${sequence.id}`, element: null });
   }
   for (const task of list(state.tasks)) {
-    if (typeof task.id !== 'string') continue;
+    // An encargo of a period has no day (ADR-009): it never enters a day's list.
+    if (typeof task.id !== 'string' || task.dueScope === 'week' || task.dueScope === 'month' || task.dueScope === 'year') continue;
     let key: string | null = null;
     try { key = operationalDateKey(task.dueDate as string | null); } catch { key = null; }
     if (key === dayKey) due.push({ ref: `task:${task.id}`, element: null });
@@ -89,7 +103,7 @@ export function daysToClose(closes: readonly { id: string }[], now: Date, start 
 
 /**
  * The closed days of a profile, and whether a due item was done on its day: the ciclo (or a member
- * of its sequence) has a completion that day, or the encargo is completed. The Harmonia, the
+ * of its sequence) has a completion that day (a ciclo of a period: from `since` to that day), or the encargo is completed. The Harmonia, the
  * milestones and the adherence panel all read this, so they agree.
  */
 export function readClosedDays(core: Record<string, unknown>) {
@@ -97,6 +111,7 @@ export function readClosedDays(core: Record<string, unknown>) {
   const closes = list(user.dayCloses)
     .filter(close => typeof close.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(close.id as string))
     .map(close => ({ id: close.id as string, due: list(close.due).filter(item => typeof item.ref === 'string') as unknown as DueItem[] }));
+  const habitDayList = new Map<string, string[]>();
   const habitDays = new Map<string, Set<string>>();
   for (const habit of list(core.habits)) {
     if (typeof habit.id !== 'string') continue;
@@ -109,6 +124,7 @@ export function readClosedDays(core: Record<string, unknown>) {
       if (key) days.add(key);
     }
     habitDays.set(habit.id, days);
+    habitDayList.set(habit.id, [...days]);
   }
   const members = new Map<string, string[]>();
   for (const membership of list(core.sequenceMemberships)) {
@@ -116,8 +132,9 @@ export function readClosedDays(core: Record<string, unknown>) {
     members.set(membership.sequenceId, [...(members.get(membership.sequenceId) ?? []), membership.habitId]);
   }
   const completedTasks = new Set(list(core.tasks).filter(task => task.isCompleted === true).map(task => task.id as string));
-  const done = (ref: string, day: string) => {
+  const done = (ref: string, day: string, since?: string) => {
     const kind = ref.slice(0, ref.indexOf(':')), id = ref.slice(ref.indexOf(':') + 1);
+    if (kind === 'habit' && since) return (habitDayList.get(id) ?? []).some(key => key >= since && key <= day);
     if (kind === 'habit') return habitDays.get(id)?.has(day) ?? false;
     if (kind === 'sequence') return (members.get(id) ?? []).some(habitId => habitDays.get(habitId)?.has(day));
     if (kind === 'task') return completedTasks.has(id);

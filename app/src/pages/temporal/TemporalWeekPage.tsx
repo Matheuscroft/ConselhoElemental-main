@@ -10,6 +10,9 @@ import { useElementosDosDias } from '@/components/temporal/useElementosDosDias';
 import { elementoDominante } from '@/components/temporal/elementos-dos-dias';
 import { Contagem } from '@/components/motion/Contagem';
 import { dateToInput } from '@/lib/temporal/recurrence';
+import { ListaDoPeriodo } from '@/components/temporal/ListaDoPeriodo';
+import { SemanaInteira } from '@/components/temporal/SemanaInteira';
+import { periodOf } from '@/lib/temporal/periodo';
 
 const formatDate = (date: Date) => date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
 
@@ -33,6 +36,8 @@ export const TemporalWeekPage = () => {
   const direcao = useDirecao(dateToInput(interval.start));
   const dayEvents = events.filter(event => event.dayStamp === selected?.dayStamp);
   const dayCommitments = weekCommitments.filter(item => item.dayStamp === selected?.dayStamp);
+  // The list of the week (ADR-009) is Monday to Sunday: the one holding the middle of the week on screen.
+  const semana = useMemo(() => periodOf('week', addDays(interval.start, 3)), [interval.start]);
 
   return <TemporalLayout className="temporal-week-view" title="Temporal - Semana" subtitle="Escolha um dia e encontre seu próximo passo.">
     <div className="temporal-period-controls" aria-label="Escolher semana">
@@ -61,6 +66,11 @@ export const TemporalWeekPage = () => {
       })}
     </div>
     <p className="temporal-legenda">A altura do fio mostra o que foi concluído do que estava na agenda; o número abaixo é a agenda do dia.</p>
+    <div className="temporal-semana-planejada">
+      <ListaDoPeriodo range={semana} />
+      <SemanaInteira days={interval.days.filter((day): day is typeof day & { dayStamp: number } => day.dayStamp != null)} commitments={weekCommitments} events={events}
+        today={today} onEscolher={setSelectedDayStamp} returnTo={returnTo} />
+    </div>
     {selected && <div className="temporal-vidro">
       <div className="temporal-vidro-luz" aria-hidden="true" />
       <section id="temporal-selected-day" className="temporal-selected-day ds-glass-float" data-luz aria-labelledby="temporal-selected-heading">

@@ -386,6 +386,12 @@ Quando o usuário classifica com sucesso um Rascunho — transição de `lifecyc
 
 O bônus não depende do tipo de entidade resultante e não é concedido por correções, reclassificações, migrações de dados ou repetição técnica da mesma solicitação. Ar deve ser registrado como elemento da recompensa (`element_code = 'air'`, resolvido para `element_id` UUID v4); não se atribui uma área de usuário. Se a classificação for revertida e refeita, o identificador original do Rascunho impede novo pagamento.
 
+**Clareza do Planejamento** ([ADR-009](../04-ADRs/ADR-009-Tarefas-de-Periodo.md); Matheus, 09/12/2026). Só encargos, a partir de 09/12/2026:
+
+- *Planejar:* +1 em Ar quando o encargo ganha, pela primeira vez, um dia futuro ou um prazo de semana, mês ou ano (ao criar ou ao editar); até 10 por semana, de segunda a domingo da hora em que se planejou. Acima do teto o encargo fica marcado como planejado, com 0. Apagar o encargo leva o ponto.
+- *Cumprir:* ao concluir um encargo planejado, cada passo pago rende mais 10% do que pagou, em Ar (como a Faísca de Fogo, em outro elemento). Desfazer a conclusão tira.
+- Fora das áreas, origem `planning` no livro-razão. Ar por criar treino ou ciclo pela primeira vez fica desligado.
+
 ### 8.3 Terra — Fundação do Projeto
 
 Na primeira transição de um Projeto para concluído, o Core calcula um pagamento único:
@@ -452,6 +458,8 @@ O Core classifica cada dia fechado, uma única vez por `(user_id, local_date)`, 
 `RESTORATIVE` concluído conta como `COMPLETED`; sua recuperação ordinária por duração decorre exclusivamente da execução restauradora, nunca do estado do dia. Um `SKIPPED` permite classificar o dia como Gerenciado, mas sempre exclui o status Impecável.
 
 O ciclo do Módulo de Hidratação (`sourceModule: 'modulo_hidratacao'`) fica fora do Bônus de Harmonia (regra B, Matheus, 04/12/2026, revisável): continua no snapshot do dia, mas não bater a meta de água nunca impede o dia Impecável, e um dia em que só a água estava prevista não é Impecável. A conclusão do ciclo e os Marcos de Consistência dele seguem as regras comuns.
+
+Encargos e ciclos de período (semana, mês ou ano, [ADR-009](../04-ADRs/ADR-009-Tarefas-de-Periodo.md); Matheus, 09/12/2026) também ficam fora: o encargo de período nunca entra na lista de um dia, e o ciclo de 1× por período entra no fechamento do último dia do período só para os marcos, nunca para a Harmonia.
 
 O ciclo do Módulo Ofício (`sourceModule: 'modulo_oficio'`) também fica fora do Bônus de Harmonia, pela mesma regra B (Matheus, 09/12/2026): exceção, feriado, férias ou folga nunca impedem o dia Impecável, e um dia em que só o ofício estava previsto não é Impecável. A conclusão e os marcos seguem as regras comuns.
 

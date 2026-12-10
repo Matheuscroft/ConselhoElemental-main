@@ -74,7 +74,9 @@ export interface BaseItem {
   clarityBonus?: { amount: number; draftId: string; at: string };
 }
 
-export type RecurrenceType = 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY' | 'INTERVAL';
+export type RecurrenceType = 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY' | 'INTERVAL' | 'PERIOD';
+/** A week (Monday to Sunday, fixed), a calendar month or a calendar year (ADR-009). */
+export type PeriodScope = 'week' | 'month' | 'year';
 /** Months are 1–12. Missing fields are retained for legacy, unconfigured schedules. */
 export interface RecurrenceConfig {
   daysOfWeek?: number[];
@@ -91,6 +93,11 @@ export interface RecurrenceConfig {
   time?: string;
   /** Optional part of the day for a cycle with no exact time. A valid `time` decides the part by itself. */
   period?: DayPeriod;
+  /** `PERIOD` only (ADR-009): once per week, month or year, on any day. */
+  per?: PeriodScope;
+  /** `PERIOD` only, optional window inside the period: day of the month (month) or month 1–12 (year), inclusive. */
+  windowFrom?: number;
+  windowTo?: number;
 }
 export type DayPeriod = 'madrugada' | 'manha' | 'tarde' | 'noite';
 
@@ -101,6 +108,10 @@ export interface Action extends BaseItem {
   sortOrder: number;
   /** Optional local date YYYY-MM-DD, independent of creation time and device time zone. */
   dueDate?: string | null;
+  /** Encargo with a period deadline (ADR-009): `dueDate` is the last day of that week, month or year. Absent: a day. */
+  dueScope?: PeriodScope | null;
+  /** Clareza do Planejamento (ADR-009): when the encargo first got a future day or a period, and the Ar it paid (0 past the weekly cap). */
+  planningBonus?: { amount: number; at: string; ruleset: 'air-planning-v1' };
   /** Native module that owns the item; `modulo_hidratacao` items follow the ordinary cycle rules. */
   sourceModule?: 'modulo_treino' | 'modulo_hidratacao' | 'modulo_botica' | 'modulo_leitura' | 'modulo_mare' | 'modulo_oficio';
   sourceRefId?: string;
@@ -114,7 +125,7 @@ export interface Action extends BaseItem {
   actualTimeMinutes: number | null;
   completedScore?: number | null;
   /** What a completed valuable leaf paid. `points` (1:1, from 01/12/2026) and `fireSpark` are absent on older receipts. */
-  completionXp?: { amount: number; elementId: ElementId; ruleset: 'ritual-leaf-xp-v1'; points?: number; fireSpark?: number };
+  completionXp?: { amount: number; elementId: ElementId; ruleset: 'ritual-leaf-xp-v1'; points?: number; fireSpark?: number; /** Clareza do Planejamento: Ar for doing what was planned ahead (ADR-009). */ airPlan?: number };
   completedAt?: Date | null;
   areaSecondaryId1: string | null;
   areaSecondaryId2: string | null;

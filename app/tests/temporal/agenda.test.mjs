@@ -87,7 +87,11 @@ test('date-only planning survives real store persistence without changing IDs, c
   store.getState().updateTask(task.id, { dueDate: '2026-12-16' });
   assert.equal(store.getState().tasks[0].id, task.id);
   assert.equal(store.getState().tasks[0].createdAt.toISOString(), createdAt);
-  assert.equal(JSON.stringify(store.getState().user), user);
+  // The only change a date makes in XP: the Clareza do Planejamento, once, when the day is still ahead (ADR-009).
+  const withoutAir = value => JSON.stringify({ ...value, xp_air: 0 });
+  assert.equal(withoutAir(store.getState().user), withoutAir(JSON.parse(user)));
+  const now = new Date(), today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  assert.equal(store.getState().user.xp_air - JSON.parse(user).xp_air, '2026-12-16' > today ? 1 : 0);
   assert.equal(store.getState().actions.find(item => item.id === task.id).dueDate, '2026-12-16');
   await store.persist.rehydrate();
   assert.equal(store.getState().tasks[0].dueDate, '2026-12-16');
