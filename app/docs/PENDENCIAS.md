@@ -214,3 +214,14 @@ Registro da noite (manual, e depois importado do Samsung Health), meta de horas,
 1. [x] **Fase 1, base manual** — tabela, registro da noite e do cochilo, meta, ciclo "Sono da noite", tela `/repouso` com noites abaixo da meta e o cartão explicativo, cartões no Santuário e nos Ciclos, testes. **Publicada em 10/12/2026** (`9e9d2f7`).
 2. [ ] **Fase 2, importação do Samsung Health e padrões** — leitura do ZIP exportado no aparelho (conferir antes com um export real de Matheus), fases do sono, regularidade, cruzamentos (fecha o cruzamento com o sono do Ofício, item L.4), exportar.
 3. [ ] **Em aberto: app nativo** (Health Connect e Apple Saúde automáticos) — sem data, decisão de produto à parte (Matheus, 10/12/2026).
+
+## O. Alimentação (Matheus, 10/12/2026)
+
+Registro do que se come por refeição, com todas as fontes em camadas (TACO dentro do app, despensa pessoal pelo rótulo, código de barras no Open Food Facts, foto do rótulo lida pela IA, receitas e lançamento rápido), perfil corporal com IMC e objetivo, metas de kcal e macros, ciclo que paga pelo dia registrado. Decisões e desenho em [ADR-011](04-ADRs/ADR-011-Modulo-Alimentacao.md).
+
+0. [x] **Decisões de Matheus, parte 1** — 10/12/2026: paga **por dia registrado** (não por ficar dentro das calorias); **fora da Harmonia do dia**; todas as fontes de alimento; perfil corporal completo (peso, altura, IMC e afins) com o objetivo (perder gordura, manter, ganhar massa, ganhar peso etc.); tela bonita no padrão dos outros módulos.
+1. [ ] **Decisões de Matheus, parte 2** — as oito perguntas em aberto do ADR-011: valor (proposta 5 de Terra), definição de dia registrado, Faísca e marcos, nome do módulo, limites de segurança, medidas numa fonte só, percentuais das metas, SQL.
+2. [ ] **Fase 1, base** — perfil e metas, TACO, despensa manual, lançamento rápido, registro por refeição, ciclo do dia registrado, tela, cartões no Santuário e nos Ciclos, tabela, testes.
+3. [ ] **Fase 2, cadastro rápido** — receitas, código de barras (Open Food Facts), foto do rótulo (Gemini), refeições salvas.
+4. [ ] **Fase 3, conveniência e padrões** — descrever a refeição por texto ou voz, mês, cruzamentos (Treino, Repouso, Maré, Hidratação, Botica, peso), exportar, importação do Samsung Health.
+5. [ ] **Prana da alimentação** — **Matheus decide**, junto com o item D.5.

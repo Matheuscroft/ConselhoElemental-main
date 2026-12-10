@@ -1,0 +1,155 @@
+---
+title: "ADR-011: Módulo Alimentação"
+date: "2026-12-10"
+status: "Proposto — decisões parciais de Matheus em 10/12/2026; faltam as da seção \"Perguntas em aberto\""
+---
+
+# ADR-011: Módulo Alimentação
+
+## Contexto
+
+O app não registra o que a pessoa come. A área já existe: **Nutrição** (`area-nutricao`, Terra), com as subáreas Alimentação saudável (`sub-nutricao-alimentacao-saudavel`), Hidratação, Planejamento alimentar, Suplementação e Dietas específicas (`src/constants/areas-with-subareas.ts`).
+
+Apps de nutrição costumam depender de uma base montada pela comunidade de usuários. Aqui isso não acontece: o app tem poucas contas, e cada uma teria de cadastrar o que come. Tirar foto do prato e deixar a IA estimar também não serve como base, porque o erro no tamanho da porção é grande. A saída combinada com Matheus é **usar todas as fontes boas que existem, em camadas**, e deixar o cadastro próprio rápido de fazer uma vez só.
+
+O que o app já tem e serve aqui:
+
+- **Medidas do corpo** no Treino (`BodyMeasurement` em `src/types/workout.ts`: `heightCm`, `weightKg`, `bodyFatPercent`, `muscleMassKg`, `waistCm` etc., com evolução em `src/lib/fitness/corpo-evolucao.ts`).
+- **Data de nascimento** na conta, desde o Repouso (`user.repouso.nascimento`, ADR-010, decisão 14).
+- **Peso da Hidratação** (`pesoKg` no perfil de `src/lib/hidratacao/meta.ts`), hoje separado das medidas do Treino.
+- **IA** numa Edge Function com Gemini ([04-Integracao-LLM-e-Voz.md](../02-Platform-Architecture/04-Integracao-LLM-e-Voz.md)): a IA só chama funções fechadas, nunca escreve direto no banco.
+- O padrão dos módulos anteriores: um ciclo comum (`HABIT` com `sourceModule`) é o único caminho dos pontos; o módulo funciona sem ele.
+
+O capítulo [07-Principios-de-UX-e-Fluxos](../02-Platform-Architecture/07-Principios-de-UX-e-Fluxos.md) vale aqui: registro voluntário, o dono dos dados é o usuário, nada de diagnóstico, e nada de inferir calorias sem fonte de dados.
+
+## Decisões de Matheus (10/12/2026)
+
+1. **Paga por dia registrado.** O que conta é registrar o dia, não ficar dentro das calorias. Bater ou passar da meta de calorias não dá nem tira ponto (premiar a restrição incentivaria a comer menos que o necessário e a lançar números falsos).
+2. **Fora da Harmonia do dia** (regra B, como a Hidratação, o Ofício e o Repouso).
+3. **Todas as fontes de alimento**, em camadas (ver "Fontes"): tabela pública brasileira dentro do app, despensa pessoal cadastrada pelo rótulo, código de barras numa base aberta, foto do rótulo lida pela IA, receitas e lançamento rápido só com as calorias.
+4. **Perfil corporal completo**: peso, altura, IMC e afins, com o objetivo da pessoa (perder gordura, manter, ganhar massa, ganhar peso etc.), para calcular as metas.
+5. **Tela bonita**, no padrão visual dos outros módulos (versão noturna, vidro, cartões no Santuário e nos Ciclos).
+
+### Como as decisões 1 e 2 entram no motor (proposta, falta o valor)
+
+Sem regra nova, como a Hidratação e o Repouso: um ciclo diário **"Diário da mesa"** (nome provisório; `sourceModule: 'modulo_alimentacao'`), em Nutrição › Alimentação saudável, que se conclui sozinho quando o dia fica **registrado** e paga a base do ciclo comum, sem régua de tempo. O valor está nas perguntas em aberto.
+
+- **Dia registrado** (proposta): cada refeição principal que a pessoa escolheu como sua (por exemplo café da manhã, almoço e jantar) tem pelo menos um lançamento **ou** está marcada como "não comi". Lanches são opcionais e não bloqueiam. "Não comi" é registro honesto (jejum, dia corrido) e conta.
+- Apagar lançamentos até uma refeição principal ficar vazia desfaz a conclusão e tira os pontos; completar conclui.
+- Lançar um dia passado (até 7 dias atrás) paga pelas regras comuns dos ciclos, como no Repouso.
+- Nenhum caminho conclui o ciclo sem o dia registrado: a conclusão do Core confere os lançamentos.
+- O módulo funciona sem o ciclo, mas sem o ciclo não há pontos.
+
+## Desenho
+
+### Fontes de alimento
+
+A busca é uma só e procura em todas as fontes ao mesmo tempo, com um selo de onde veio cada resultado. A ordem: recentes e favoritos, despensa pessoal, receitas, tabela pública.
+
+1. **Tabela pública brasileira (TACO).** A Tabela Brasileira de Composição de Alimentos (NEPA/Unicamp) tem cerca de 600 alimentos in natura e preparações básicas (arroz, feijão, frango, ovo, banana, pão francês). Entra no app como arquivo estático carregado sob demanda, sem servidor. Cobre a comida de verdade, a mais difícil de cadastrar. Conferir os termos de uso e citar a fonte na tela. A TBCA (USP) é a alternativa ou o complemento, se a TACO faltar.
+2. **Despensa pessoal.** Produtos de embalagem que a pessoa cadastra **uma vez** pelo rótulo e depois só reusa.
+   - O rótulo brasileiro traz sempre a coluna "por 100 g" ou "por 100 ml" (RDC 429/2020 e IN 75/2020 da Anvisa). O app guarda tudo **por 100 g (ou 100 ml)**, mais a porção da embalagem (ex.: 30 g = 1 fatia) e unidades caseiras opcionais.
+   - Campos obrigatórios: nome e kcal. Campos principais: carboidratos, proteínas, gorduras totais, fibra, sódio. Opcionais: açúcares totais e adicionados, gorduras saturadas e trans, marca, código de barras.
+   - O formulário imita a tabela nutricional do rótulo, para que a pessoa copie linha por linha sem pensar.
+   - Validação simples: avisar (sem bloquear) quando kcal ficar muito longe de 4·carbo + 4·proteína + 9·gordura.
+3. **Código de barras → Open Food Facts.** Base aberta (licença ODbL), consulta pública por código, sem chave. Se o produto estiver lá, os campos vêm preenchidos para a pessoa conferir com o rótulo antes de salvar na despensa. Só o código de barras sai do aparelho. Leitura pela câmera: `BarcodeDetector` onde houver (Chrome no Android) e uma biblioteca de leitura no Safari do iPhone, que não tem a API.
+4. **Foto do rótulo → IA.** A pessoa fotografa a tabela nutricional; a Edge Function pede ao Gemini os valores **lidos** (texto impresso, não estimativa) e devolve o formulário preenchido para conferência. Nada é salvo sem o "Salvar" da pessoa. A foto não é guardada.
+5. **Receitas.** Pratos montados com ingredientes de qualquer fonte, com o rendimento em gramas (pesar a panela pronta) ou em porções. O app calcula por 100 g e por porção. Ex.: a marmita da semana, a vitamina de sempre.
+6. **Lançamento rápido.** Só kcal (e proteína, se souber), com um nome opcional. Para restaurante, festa ou quando não dá para saber. Não entra na despensa.
+
+**Foto do prato com IA estimando tudo: fora**, pelo menos até a fase 3. Na fase 3, a versão útil é **descrever** ("2 ovos, 1 pão francês e café com leite"), por texto ou voz: a IA casa cada item com a despensa e a TACO e mostra a lista para a pessoa confirmar as quantidades.
+
+### Registro do dia
+
+- **Refeições**: café da manhã, almoço, lanche, jantar e ceia por padrão; a pessoa renomeia, tira, acrescenta e escolhe quais são principais (contam para o dia registrado).
+- **Quantidade** em gramas ou ml, em porções da embalagem ou em unidades caseiras (1 ovo, 1 fatia, 1 colher de sopa). Sugerir a balança de cozinha na primeira vez, sem insistir.
+- **Menos atrito**: repetir uma refeição de outro dia, refeições salvas ("meu café de sempre"), favoritos e recentes, e copiar o dia de ontem.
+- Cada lançamento guarda os **valores calculados no momento** (kcal e macros), para que editar o alimento depois não reescreva o passado. Corrigir o passado é uma ação explícita.
+
+### Perfil corporal e metas
+
+**Medidas: uma fonte só.** Peso, altura, % de gordura e massa muscular vêm das medidas do corpo do Treino. Se não houver medida, o módulo pede e grava lá. Proposta à parte: a Hidratação passar a ler o peso dali também.
+
+Pedido no primeiro uso (com "pular" em cada item, menos peso e altura para quem quer meta calculada):
+
+- **Peso** e **altura** → **IMC** = peso / altura², com a faixa da OMS (abaixo de 18,5; 18,5 a 24,9; 25 a 29,9; 30 ou mais) e a ressalva, na tela, de que o IMC não separa músculo de gordura.
+- **Idade**, pela data de nascimento da conta.
+- **Sexo para a fórmula** (masculino, feminino ou "prefiro não informar", que usa a média dos dois).
+- **% de gordura** (opcional): quando existe, mostrar também massa magra e usar a fórmula de Katch-McArdle.
+- **Cintura** (opcional): relação cintura/altura, informativa.
+- **Nível de atividade**: sedentário (×1,2), leve (×1,375), moderado (×1,55), intenso (×1,725), muito intenso (×1,9), com descrição curta de cada um.
+- **Objetivo**: perder gordura, manter, recomposição (perder gordura e ganhar massa ao mesmo tempo), ganhar massa, ganhar peso.
+
+**Cálculo** (proposta, números de nutrição, não de pontuação):
+
+- **Gasto basal** (Mifflin-St Jeor): 10·peso + 6,25·altura − 5·idade, +5 no masculino, −161 no feminino, −78 sem informar. Com % de gordura, Katch-McArdle: 370 + 21,6·massa magra.
+- **Gasto do dia** = basal × fator de atividade.
+- **Meta de kcal** pelo objetivo: perder gordura −20%; recomposição −10%; manter 0; ganhar massa +10%; ganhar peso +15%. A pessoa ajusta.
+- **Proteína** em g/kg, com padrão pelo objetivo (perder gordura 2,0; recomposição 2,0; manter 1,4; ganhar massa 1,8; ganhar peso 1,6), ajustável de 0,8 a 2,5.
+- **Gordura**: 25% das kcal por padrão, nunca abaixo de 0,6 g/kg. **Carboidrato**: o que sobra.
+- **Fibra**: 14 g a cada 1000 kcal. **Sódio**: até 2000 mg (OMS), só como referência.
+- A tela mostra a conta inteira, passo a passo, como a meta da Hidratação.
+- A meta de cada dia fica gravada no dia, para que mudar o peso ou o objetivo não reescreva o passado.
+
+**Limites de segurança** (proposta, no espírito da decisão 8 do Repouso: "não normalizar o insuficiente"):
+
+- A meta de kcal **nunca fica abaixo do gasto basal**, mesmo ajustada à mão.
+- Com **IMC abaixo de 18,5**, "perder gordura" não aparece como opção.
+- O app **não pune nem pinta de vermelho** o dia que passou da meta; mostra o número, sem julgamento.
+- Muitos dias seguidos muito abaixo do basal mostram, só nesta tela, uma sugestão discreta de conversar com um profissional (nutricionista ou médico), como na Maré e no Repouso. Nunca notificação.
+- Texto fixo na tela: o app organiza o que a pessoa registra e calcula estimativas; não é dieta nem orientação de nutricionista.
+
+### Tela do módulo
+
+Rota própria (nome a definir), aberta pela subárea Alimentação saudável nos Pilares e pelo cartão do ciclo.
+
+- **Topo**: anel de calorias do dia (consumido e meta) com três barras finas de proteína, carboidrato e gordura. Tocar abre o detalhe (fibra, sódio, açúcares).
+- **Faixa de dias**, a mesma dos Ciclos, com um ponto nos dias registrados.
+- **Refeições** em cartões, cada uma com o total e os itens; "+" abre a busca já na refeição certa. "Não comi" no menu do cartão.
+- **Busca** em folha de baixo (sheet), com abas ou selos por fonte, o leitor de código de barras e a câmera do rótulo ao lado do campo.
+- **Folha de quantidade**: gramas, porção ou unidade, com os macros mudando ao vivo.
+- **Despensa e receitas**: lista própria, com editar, favoritar e arquivar.
+- **Corpo e metas**: medidas, IMC, objetivo, a conta da meta e a evolução do peso (o gráfico do Treino).
+- **Semana**: kcal e proteína por dia contra a meta, média da semana. Mês na fase 3.
+- Visual: versão noturna com vidro, como a Hidratação e o Repouso. Fábio refina.
+
+### Santuário e Ciclos
+
+- Cartão `alimentacao` no painel: 1×1 o anel do dia e um toque para lançar; 2×1 anel e macros; 2×2 também as refeições do dia.
+- Cartão nos Ciclos: as refeições principais com marca de feita, e o botão "Lançar". O checkbox abre o registro, porque só os lançamentos decidem se o dia está registrado (como no Repouso).
+- Botões "Colocar nos Ciclos" e "Tirar dos Ciclos" no topo da tela.
+
+### Dados
+
+- **Tabela própria por registro** no esquema `progress_sync`, como `sleep_entries` (lista em `src/lib/sync/records.ts`), para os lançamentos: `id`, dia local, refeição, origem do alimento (`taco` | `despensa` | `receita` | `rapido`), id do alimento (nulo no rápido), nome no momento, quantidade e unidade, gramas, kcal e macros calculados, nota. O SQL é mostrado a Matheus antes de ser aplicado.
+- **Despensa e receitas**: provavelmente outra tabela por registro (podem passar de centenas de itens, o que pesa na linha do perfil). Decidir ao escrever a fase 1.
+- **Perfil, metas e refeições configuradas** em `user.alimentacao`, como `user.repouso`.
+- A TACO é arquivo estático do app, não vai para o servidor.
+- Dado sensível (saúde, pela LGPD): apagar tudo, exportar em CSV ou JSON só por ação da pessoa, nada de peso, alimento ou nota em notificação, URL ou log.
+
+### Cruzamentos futuros (fase 3, com 3 dias mínimos de cada lado e a ressalva de coincidência)
+
+- Treino: proteína nos dias de treino e no dia seguinte.
+- Repouso: kcal e horário da última refeição contra a noite.
+- Maré: humor e alimentação.
+- Hidratação: bebidas com caloria (leite, suco, matcha) aparecem na Alimentação sem contar duas vezes. Definir quem é o dono do lançamento.
+- Botica: suplemento com valor nutricional (whey, por exemplo) lançado na Botica pode virar lançamento aqui.
+- Evolução do peso contra a média de kcal das semanas.
+
+## Fases
+
+1. **Base**: perfil corporal e metas (com os limites de segurança), TACO, despensa manual pelo rótulo, lançamento rápido, registro por refeição com recentes, favoritos e repetir, ciclo do dia registrado, tela, cartões no Santuário e nos Ciclos, tabela no servidor, testes.
+2. **Cadastro rápido**: receitas com rendimento, código de barras com Open Food Facts, foto do rótulo com o Gemini, refeições salvas.
+3. **Conveniência e padrões**: descrever a refeição por texto ou voz, mês, cruzamentos, exportar, importação do Samsung Health (alimentação e peso, aproveitando o leitor de ZIP do Repouso, fase 2).
+4. **Depois, com o Prana (D.5)**: alimentação no Prana, regra de Matheus.
+
+## Perguntas em aberto para Matheus
+
+1. **Valor**: quanto paga o dia registrado? Proposta: 5 de Terra, como o Repouso.
+2. **Definição de dia registrado**: as refeições principais com lançamento ou "não comi", como proposto acima?
+3. **Faísca de Fogo e marcos** valem, como em qualquer ciclo (foi assim no Repouso)?
+4. **Nome do módulo e da rota.** Ideias no tema do app: Caldeirão, Mesa, Banquete, Despensa. O ciclo, "Diário da mesa" ou outro.
+5. **Limites de segurança**: confirmar meta nunca abaixo do basal, sem "perder gordura" com IMC abaixo de 18,5 e sem cor de erro ao passar da meta.
+6. **Medidas numa fonte só**: confirmar que peso e altura ficam nas medidas do Treino e que a Hidratação passa a ler o peso dali.
+7. **Percentuais do objetivo e proteína padrão**: confirmar os números da seção "Cálculo" ou ajustar.
+8. **SQL das tabelas** da fase 1, quando estiver pronto.
