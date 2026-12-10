@@ -1,6 +1,9 @@
 /** The main store: its state and actions (`useAppStore` in `src/stores/appStore.ts`). */
 import type { ProfileReminders, ReminderMutation } from '@/lib/reminders/profile-reminders';
 import type { PropostaDoRascunho } from '@/components/criacao/exemplos-de-criacao';
+import type { EntradaIdioma, EstadoDoTopico, Fonte, Habilidade, Idioma, Marca } from '@/lib/idiomas/idiomas';
+import type { Trilha } from '@/lib/idiomas/mapa';
+import type { PlanoDeEstudo } from './idiomas';
 import type { EntradaLivro, FocoDaLeitura, Livro, PlanoDeLeitura } from '@/lib/leitura/livros';
 import type { EntradaMare, RegistroMare } from '@/lib/mare/registros';
 import type { EntradaDeSono, RegistroDeSono, RepousoSettings } from '@/lib/repouso/noites';
@@ -207,6 +210,22 @@ export interface AppState {
   
   // ========== LEITURA (src/stores/app/reading.ts) ==========
   books: Livro[];
+
+  // ========== IDIOMAS (src/stores/app/idiomas.ts) ==========
+  idiomas: Idioma[];
+  addIdioma: (entrada: EntradaIdioma) => Idioma;
+  updateIdioma: (id: string, entrada: EntradaIdioma) => Idioma;
+  removeIdioma: (id: string) => void;
+  marcarTopicos: (id: string, topicos: readonly string[], estado: EstadoDoTopico) => void;
+  restaurarMarcas: (id: string, marcas: Record<string, Marca>) => void;
+  addTopico: (id: string, entrada: { nome: string; trilha: Trilha; nivel: string }) => void;
+  removeTopico: (id: string, topicoId: string) => void;
+  ocultarTopico: (id: string, topicoId: string, oculto: boolean) => void;
+  moverTopico: (id: string, topicoId: string, passo: -1 | 1) => void;
+  startStudy: (id: string, plano: PlanoDeEstudo) => void;
+  stopStudy: () => void;
+  trocarIdiomaDaVez: (id: string) => void;
+  registrarEstudo: (date: Date, registro: { topicoId?: string; habilidades?: readonly Habilidade[]; fonte?: Fonte }) => void;
 
   // ========== OFÍCIO (src/stores/app/oficio.ts) ==========
   workJobs: Oficio[];

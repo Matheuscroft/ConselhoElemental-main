@@ -27,6 +27,7 @@ import { createMareSlice } from './app/mare';
 import { createRepousoSlice } from './app/repouso';
 import { createOficioSlice } from './app/oficio';
 import { createAlimentacaoSlice } from './app/alimentacao';
+import { createIdiomasSlice } from './app/idiomas';
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -72,6 +73,7 @@ export const useAppStore = create<AppState>()(
       ...createRepousoSlice(set, get),
       ...createOficioSlice(set, get),
       ...createAlimentacaoSlice(set, get),
+      ...createIdiomasSlice(set, get),
     });
     },
     {
@@ -110,6 +112,7 @@ export const useAppStore = create<AppState>()(
         sleepEntries: state.sleepEntries,
         foodEntries: state.foodEntries,
         pantryFoods: state.pantryFoods,
+        idiomas: state.idiomas,
       }),
     }
   )

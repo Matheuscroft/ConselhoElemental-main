@@ -118,7 +118,7 @@ export function auditCriticalProgress(snapshot: ProgressSnapshot): CriticalProgr
     for (const name of rootLists) list(value[name], `${path}.${name}`);
     if ('books' in value) list(value.books, `${path}.books`);
     if ('mares' in value) list(value.mares, `${path}.mares`);
-    for (const name of ['workJobs', 'workExceptions', 'workShifts', 'sleepEntries', 'foodEntries', 'pantryFoods']) if (name in value) list(value[name], `${path}.${name}`);
+    for (const name of ['workJobs', 'workExceptions', 'workShifts', 'sleepEntries', 'foodEntries', 'pantryFoods', 'idiomas']) if (name in value) list(value[name], `${path}.${name}`);
   }
   // Any app version from 0.1.85 on (Matheus, 30/11/2026): the format is guarded by
   // schemaVersion and the structure checks, not by a list of reviewed app versions.

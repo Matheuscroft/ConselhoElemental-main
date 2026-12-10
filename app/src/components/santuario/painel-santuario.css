@@ -19,6 +19,7 @@
 .sp-cartao[data-cartao='treino'] { --sp-acento: rgb(var(--el-gold)); }
 .sp-cartao[data-cartao='hidratacao'] { --sp-acento: var(--element-agua); }
 .sp-cartao[data-cartao='leitura'] { --sp-acento: var(--element-ar); }
+.sp-cartao[data-cartao='idiomas'] { --sp-acento: var(--element-ar); }
 .sp-cartao[data-cartao='mare'] { --sp-acento: var(--element-agua); }
 .sp-cartao[data-cartao='oficio'] { --sp-acento: var(--element-fogo); }
 .sp-oficio-dias { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; font-size: var(--ds-text-small, 0.75rem); text-align: center; }

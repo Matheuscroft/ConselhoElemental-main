@@ -120,7 +120,7 @@ export interface Action extends BaseItem {
   /** Clareza do Planejamento (ADR-009): when the encargo first got a future day or a period, and the Ar it paid (0 past the weekly cap). */
   planningBonus?: { amount: number; at: string; ruleset: 'air-planning-v1' };
   /** Native module that owns the item; `modulo_hidratacao` items follow the ordinary cycle rules. */
-  sourceModule?: 'modulo_treino' | 'modulo_hidratacao' | 'modulo_botica' | 'modulo_leitura' | 'modulo_mare' | 'modulo_oficio' | 'modulo_sono' | 'modulo_alimentacao';
+  sourceModule?: 'modulo_treino' | 'modulo_hidratacao' | 'modulo_botica' | 'modulo_leitura' | 'modulo_mare' | 'modulo_oficio' | 'modulo_sono' | 'modulo_alimentacao' | 'modulo_idiomas';
   sourceRefId?: string;
   type: 'TASK' | 'HABIT' | 'TASK_ITEM';
   lifecycleType: ActionLifecycleType | null;
@@ -276,6 +276,8 @@ export interface HabitCompletion {
   xpShares?: { areaId: string; subareaId: string | null; elementId: ElementId; xp: number }[];
   /** Reading cycle only (ADR-006): the book of that day and, if informed, page and focus. Never scored. */
   leitura?: import('@/lib/leitura/livros').LeituraDaSessao;
+  /** Idiomas only (ADR-012): the language of that day and, if informed, topic, skills and source. Never scored. */
+  estudo?: import('@/lib/idiomas/idiomas').EstudoDaSessao;
   /** Ofício only (ADR-008): the minutes and version that paid the day, and the self-rating. Never changes points. */
   oficio?: import('@/lib/oficio/jornada').ConclusaoDoOficio;
   /** Faísca de Fogo paid with this completion (from 01/12/2026). */

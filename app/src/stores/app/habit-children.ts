@@ -377,6 +377,7 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
           ...(oficio ? { oficio: oficio.conclusao } : {}),
           ...sharesOf(targetHabit, targetExecutedScore),
           ...(targetHabit.sourceModule === 'modulo_leitura' && targetHabit.sourceRefId ? { leitura: { bookId: targetHabit.sourceRefId, ...voltaDe(targetHabit.sourceRefId) } } : {}),
+          ...(targetHabit.sourceModule === 'modulo_idiomas' && targetHabit.sourceRefId ? { estudo: { idiomaId: targetHabit.sourceRefId } } : {}),
           // Faísca de Fogo (02-Motor §8.1; Matheus, 01/12/2026): every completion also lights Fogo.
           ...(Number.isFinite(targetExecutedScore) && targetExecutedScore > 0 ? { fireSpark: fireSparkOf(targetExecutedScore) } : {}),
           startedAtCycleSeconds: metadata?.startedAtCycleSeconds,

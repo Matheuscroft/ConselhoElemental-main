@@ -1,0 +1,56 @@
+/* Idiomas: os idiomas, o mapa de cada um e a linha do ciclo de estudo. Acento: ar. */
+.idiomas { --idiomas: var(--element-ar, rgb(var(--el-gold))); color: rgb(var(--el-text)); min-width: 0; max-width: 100%; padding-bottom: 16px; }
+.idiomas :is(a, button, input, select, summary):focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
+.idiomas-topo { margin: 8px 0 var(--ds-ritmo-secao); }
+.idiomas-topo h1 { margin: 0 0 6px; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; }
+.idiomas-topo p, .idiomas-nota { margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+.idiomas-mensagem { margin: 0 0 8px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.idiomas-mensagem:empty { margin: 0; }
+.idiomas-erro { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
+.idiomas-selo { display: inline-block; padding: 1px 8px; border: 1px solid color-mix(in srgb, var(--idiomas) 55%, transparent); border-radius: 999px; color: var(--idiomas); }
+.idiomas-acoes, .idiomas-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.idiomas-chips [aria-pressed='true'], .idiomas-acoes [aria-pressed='true'], .idiomas-filtros [aria-pressed='true'] { color: var(--idiomas); text-decoration: underline; }
+
+.idiomas :is(input, select) { min-height: 44px; padding: 8px 12px; font-size: var(--ds-text-body); color: inherit; background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control); }
+.idiomas option, .idiomas optgroup { background: rgb(var(--el-canvas)); color: rgb(var(--el-text)); }
+.idiomas-janela { max-height: 90dvh; overflow-y: auto; }
+.idiomas-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.idiomas-form label { display: grid; gap: 6px; min-width: 0; font-size: var(--ds-text-small); }
+.idiomas-form :is(input, select) { width: 100%; min-width: 0; box-sizing: border-box; }
+.idiomas-duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px; align-items: end; }
+
+.idiomas-da-vez, .idiomas-lista > li { display: grid; gap: 6px; min-width: 0; padding: 14px; overflow-wrap: anywhere; border: 1px solid color-mix(in srgb, var(--idiomas) 28%, transparent); border-radius: var(--ds-radius-panel); background: var(--ds-surface-raised); }
+.idiomas-da-vez { border-color: color-mix(in srgb, var(--idiomas) 50%, transparent); }
+.idiomas-da-vez small, .idiomas-dados small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
+.idiomas-da-vez details { font-size: var(--ds-text-small); }
+.idiomas-da-vez summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: rgb(var(--el-gold)); }
+.idiomas-da-vez ul { margin: 0; padding-left: 18px; color: rgb(var(--el-muted)); }
+.idiomas-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; }
+.idiomas-lista > li[data-aberto] { border-color: var(--idiomas); }
+.idiomas-dados { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+
+/* O mapa: um bloco por nível, uma linha por tópico. */
+.idiomas-filtros { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin: 10px 0; }
+.idiomas-filtros label { display: grid; gap: 4px; flex: 1 1 140px; min-width: 0; font-size: var(--ds-text-small); }
+.idiomas-nivel { border-top: 1px solid rgb(var(--el-muted) / .25); }
+.idiomas-nivel h3 { margin: 0; }
+.idiomas-nivel h3 button { width: 100%; min-height: 52px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; background: none; border: 0; color: inherit; text-align: left; font-size: var(--ds-text-lead); cursor: pointer; }
+.idiomas-nivel h3 small { margin-left: auto; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.idiomas-lote { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.idiomas-topicos { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.idiomas-topicos > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; padding: 10px 12px; border-left: 3px solid transparent; border-radius: var(--ds-radius-control); background: var(--ds-surface-raised); }
+.idiomas-topicos > li[data-estado='estudando'] { border-left-color: var(--idiomas); }
+.idiomas-topicos > li[data-estado='domino'] { border-left-color: rgb(var(--el-gold)); }
+.idiomas-topicos > li[data-estado='revisar'] { border-left-color: rgb(var(--el-gold) / .45); border-left-style: dashed; }
+.idiomas-topicos > li[data-oculto] { opacity: .6; }
+.idiomas-topicos select { max-width: 130px; }
+.idiomas-exemplo { font-style: italic; }
+.idiomas-organizar { grid-column: 1 / -1; }
+
+/* A linha do ciclo de estudo em Ciclos. */
+.idiomas-ciclo.idiomas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px 0; font-size: var(--ds-text-small); }
+.idiomas-ciclo label { display: grid; gap: 4px; min-width: 0; }
+.idiomas-ciclo :is(input, select) { width: 100%; min-width: 0; box-sizing: border-box; }
+.idiomas-sessao { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.idiomas-sessao label { flex: 1 1 150px; }
+.idiomas-sessao .idiomas-chips { flex: 1 1 100%; }

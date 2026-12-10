@@ -9,7 +9,7 @@ const subtitulo = (path: string) => APP_ROUTES.find((rota) => rota.path === path
 
 const ITEMS = [
   { label: 'Santuário', path: '/santuario', active: (path: string) => path === '/santuario' },
-  { label: 'Pilares', path: '/pilares', active: (path: string) => path.startsWith('/pilares') || path.startsWith('/hidratacao') || path.startsWith('/biblioteca') || path.startsWith('/jornadas') || path.startsWith('/grandes-obras') },
+  { label: 'Pilares', path: '/pilares', active: (path: string) => path.startsWith('/pilares') || path.startsWith('/hidratacao') || path.startsWith('/biblioteca') || path.startsWith('/idiomas') || path.startsWith('/jornadas') || path.startsWith('/grandes-obras') },
   { label: 'Ciclos', path: '/ciclos', active: (path: string) => path.startsWith('/ciclos') },
 ] as const;
 
