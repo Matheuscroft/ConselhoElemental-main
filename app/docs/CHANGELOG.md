@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 10/12/2026 · `9e9d2f7` · Repouso (sono), fase 1: tela /repouso com a noite e o cochilo, meta pela idade (nunca abaixo da recomendação), noites abaixo da meta em 7 e 30 dias e o que o sono curto faz, com fontes; ciclo opcional "Sono da noite" com 5 de Terra só ao bater a meta, marcos comuns e fora do dia impecável; cartões no Santuário e nos Ciclos; a data de nascimento passa a ir para a conta de quem usa o módulo; tabela sleep_entries no sync (migração aplicada com o sim de Matheus).
 - 10/12/2026 · `ffbe26f` · Sem área não há elemento (opção 3, aprovada por Matheus): encargo ou ciclo concluído sem área não pontua mais Terra; os pontos ficam guardados e vão para o elemento da área assim que você escolher uma, com a Faísca, o Ar do planejado e os marcos. O aviso diz "guardados" e o painel de pontos mostra quanto está esperando. Acaba o +1 por deixar sem categoria; o que já pagou Terra antes fica como está. Sem migração.
 - 10/12/2026 · `c06a029` · Com o cronômetro rodando, o mini-player "Em foco" não fica mais na frente dos botões Continuar e Invocar da criação: some enquanto a folha está aberta e volta ao fechar, sem parar de contar.
 - 10/12/2026 · `dd4a2e0` · No novo ciclo, o botão da agenda completa passa a dizer o que tem lá dentro: "Mais ritmos: N vezes por semana, a cada N dias, mensal, anual".
