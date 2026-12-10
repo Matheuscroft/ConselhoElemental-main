@@ -164,6 +164,9 @@ test('a Hidratação usa o peso medido no Treino', () => {
   assert.equal(f.core.getState().hydrationSettings().perfil.pesoKg, 80);
   f.fitness.getState().addBodyMeasurement({ waistCm: 90 });
   assert.equal(f.core.getState().hydrationSettings().perfil.pesoKg, 80);
+  const mesmoInstante = new Date(Date.now() + 1000).toISOString();
+  for (const weightKg of [82, 84]) f.fitness.getState().addBodyMeasurement({ weightKg, measuredAt: mesmoInstante });
+  assert.equal(f.core.getState().hydrationSettings().perfil.pesoKg, 84, 'no mesmo horário, vale a gravada por último');
 });
 
 async function copiaCom(prepare) {
