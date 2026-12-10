@@ -18,8 +18,10 @@ export interface InvocationFields {
   title: string;
   description: string;
   element: ElementId;
-  /** The area id, or 'none' when the person left it out. */
+  /** The area id, or 'none' when the person chose "Sem área". */
   area: string;
+  /** The subarea id of the chosen area, when there is one. */
+  subarea?: string | null;
   effortLevel: number;
   plannedTime: number;
   schedule: RecurrenceEditorValue;
@@ -32,20 +34,21 @@ export interface InvocationFields {
 type AreaRef = { id: string; elementId: string };
 
 export type InvocationPlan =
-  | { kind: 'ACTION'; data: { title: string; dueDate: string | null; dueScope?: PeriodScope; description: string; baseValue: number; effortLevel: number; plannedTimeMinutes: number; areaId: string | null; elementId: ElementId } }
-  | { kind: 'HABIT'; data: { title: string; description: string; areaId: string; elementId: ElementId; plannedTimeMinutes: number; plannedPoints: number; recurrenceType: RecurrenceEditorValue['type']; recurrenceConfig: RecurrenceEditorValue['config'] } }
+  | { kind: 'ACTION'; data: { title: string; dueDate: string | null; dueScope?: PeriodScope; description: string; baseValue: number; effortLevel: number; plannedTimeMinutes: number; areaId: string | null; subareaId?: string; elementId: ElementId } }
+  | { kind: 'HABIT'; data: { title: string; description: string; areaId: string; subareaId?: string; elementId: ElementId; plannedTimeMinutes: number; plannedPoints: number; recurrenceType: RecurrenceEditorValue['type']; recurrenceConfig: RecurrenceEditorValue['config'] } }
   | { kind: 'QUEST' | 'PROJECT'; data: { title: string; description: string; areaId: string; elementId: ElementId; status: 'active'; dueDate: Date | null; reward: string | undefined; xpBonus: number } }
   | { kind: 'DRAFT'; title: string; description: string };
 
-/** The areas of the element in view, which is where an unchosen area falls back to the first one. */
-export function areasDoElemento<T extends AreaRef>(areas: readonly T[], element: ElementId): T[] {
-  return areas.filter(area => area.elementId === element);
-}
+/** How each kind says "no category": a ciclo keeps the 'sem-categoria' mark and a journey the one its own composer uses. */
+export const SEM_AREA = { ACTION: null, HABIT: 'sem-categoria', QUEST: 'area-sem-categoria', PROJECT: 'area-sem-categoria' } as const;
 
 /** The command and the values for one invocation. Throws on an invalid calendar date, exactly as the page did. */
 export function planoDaInvocacao(kind: InvocationKind, fields: InvocationFields, areas: readonly AreaRef[]): InvocationPlan {
-  const { title, description, element, area, effortLevel, plannedTime, schedule, dueDate, reward } = fields;
-  const filteredAreas = areasDoElemento(areas, element);
+  const { title, description, area, effortLevel, plannedTime, schedule, dueDate, reward } = fields;
+  // The element is always the chosen area's; with no area (or an unknown one) the thing goes without a category, under Earth.
+  const escolhida = area === 'none' ? undefined : areas.find(entry => entry.id === area);
+  const element = (escolhida?.elementId as ElementId | undefined) ?? 'terra';
+  const sub = escolhida && fields.subarea ? { subareaId: fields.subarea } : {};
   switch (kind) {
     case 'ACTION':
       return { kind, data: {
@@ -56,14 +59,16 @@ export function planoDaInvocacao(kind: InvocationKind, fields: InvocationFields,
         baseValue: 1,
         effortLevel,
         plannedTimeMinutes: plannedTime,
-        areaId: area === 'none' ? null : area,
+        areaId: escolhida?.id ?? SEM_AREA.ACTION,
+        ...sub,
         elementId: element,
       } };
     case 'HABIT':
       return { kind, data: {
         title: title.trim(),
         description: description.trim(),
-        areaId: area === 'none' ? filteredAreas[0].id : area,
+        areaId: escolhida?.id ?? SEM_AREA.HABIT,
+        ...sub,
         elementId: element,
         plannedTimeMinutes: plannedTime,
         plannedPoints: effortLevel * 5,
@@ -75,7 +80,7 @@ export function planoDaInvocacao(kind: InvocationKind, fields: InvocationFields,
       return { kind, data: {
         title: title.trim(),
         description: description.trim(),
-        areaId: area === 'none' ? filteredAreas[0].id : area,
+        areaId: escolhida?.id ?? SEM_AREA[kind],
         elementId: element,
         status: 'active',
         dueDate: dateFromInput(dueDate),

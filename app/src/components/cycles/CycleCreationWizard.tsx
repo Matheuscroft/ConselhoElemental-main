@@ -48,7 +48,7 @@ export function conteudoDoQue({ name, onNameChange, areas, onSugestao }: {
         <input autoFocus required value={name} onChange={(e) => onNameChange(e.target.value)} placeholder="Ex.: Ler por 20 minutos" enterKeyHint="next" />
       </label>
       <CartasDeFeitico titulo="Sugestões de ciclo" cartas={cartas} ativa={cartas.find((c) => c.texto === nome)?.chave ?? null} onEscolher={onSugestao} />
-      <p className="cr-apoio">Toque numa sugestão e o elemento já vem escolhido.</p>
+      <p className="cr-apoio">Toque numa sugestão e a área já vem escolhida.</p>
     </>
   );
 }
@@ -89,10 +89,11 @@ export function conteudoDoRitmo({ ritmo, onRitmo, editor, personalizar, onPerson
  * the rhythm with its value and time. It owns only the step you are on (and a little memory of which element is in view):
  * the name, element, category and rhythm are the caller's, so creating still goes through the same command with the same values.
  */
-export function CycleCreationWizard({ name, onNameChange, areas, elemento, areaId, onElemento, onArea, subareas, subareaId, onSubarea, onSugestao, ritmo, onRitmo, editor, esforco, onEsforco, minutos, onMinutos, startLabel, agendaResumo, onSubmit, onCancel, erro }: {
+export function CycleCreationWizard({ name, onNameChange, areas, areaId, onArea, subareas, subareaId, onSubarea, onSugestao, ritmo, onRitmo, editor, esforco, onEsforco, minutos, onMinutos, startLabel, agendaResumo, onSubmit, onCancel, erro }: {
   name: string; onNameChange: (nome: string) => void;
-  areas: readonly Area[]; elemento: ElementoId | null; areaId: string | null;
-  onElemento: (elemento: ElementoId | null) => void; onArea: (area: Area | null) => void;
+  areas: readonly Area[]; /** Kept for the caller: the element shown is always the chosen area's. */ elemento?: ElementoId | null; areaId: string | null;
+  /** Kept for the caller; the sheet only reports the area, whose element is the cycle's. */
+  onElemento?: (elemento: ElementoId | null) => void; onArea: (area: Area | null) => void;
   subareas: readonly Area[]; subareaId: string | null; onSubarea: (subarea: Area | null) => void;
   onSugestao: (sugestao: { texto: string; areaId: string }) => void;
   ritmo: RecurrenceEditorValue; onRitmo: (valor: RecurrenceEditorValue) => void;
@@ -105,14 +106,12 @@ export function CycleCreationWizard({ name, onNameChange, areas, elemento, areaI
   onSubmit: () => void; onCancel: () => void; erro?: ReactNode;
 }) {
   const [personalizar, setPersonalizar] = useState(false);
-  // On the element step the one in view is the chosen one; the caller only learns it when you go on (or touch it).
-  const [emVista, setEmVista] = useState<ElementoId | null>(elemento);
-  const [limpou, setLimpou] = useState(false);
   const nome = name.trim();
   const area = areas.find((a) => a.id === areaId);
   const subarea = subareas.find((a) => a.id === subareaId);
-  const alvo: ElementoId | null = elemento ?? (limpou ? null : emVista);
-  const resumo = resumoDoCiclo({ nome, elemento, area: area?.name, subarea: subarea?.name, agendaResumo, esforco, minutos });
+  // The element is the area's: with no area there is none to show (the cycle goes without a category).
+  const doCiclo: ElementoId | null = area?.elementId ?? null;
+  const resumo = resumoDoCiclo({ nome, elemento: doCiclo, area: area?.name ?? 'Sem área', subarea: subarea?.name, agendaResumo, esforco, minutos });
 
   const etapas: Etapa[] = [
     {
@@ -121,17 +120,12 @@ export function CycleCreationWizard({ name, onNameChange, areas, elemento, areaI
       rodape: nome ? undefined : 'Dê um nome para continuar',
     },
     {
-      id: 'elemento', rotulo: 'Elemento', pergunta: 'Qual elemento rege este ciclo?', pronta: Boolean(nome), elemento: alvo,
+      id: 'elemento', rotulo: 'Área', pergunta: 'Em que área entra este ciclo?', apoio: 'O elemento vem da área. Sem área, ele vai sem categoria e dá para escolher depois.', pronta: Boolean(nome), elemento: doCiclo,
       conteudo: (
-        <CycleCategoryPicker semConfirmar areas={areas} elemento={alvo} areaId={areaId} subareas={subareas} subareaId={subareaId} onSubarea={onSubarea} onArea={onArea}
-          onAtivoChange={setEmVista}
-          onElemento={(escolhido) => { setLimpou(escolhido === null); onElemento(escolhido); }} />
+        <CycleCategoryPicker rotuloOculto rotulo="Em que área entra este ciclo?" areas={areas} areaId={areaId} subareas={subareas} subareaId={subareaId} onSubarea={onSubarea}
+          onArea={onArea} />
       ),
-      rodape: ({ ir }) => (
-        <>Escolher o elemento é opcional ·{' '}
-          <button type="button" className="ds-elo" onClick={() => { setLimpou(true); if (elemento) onElemento(null); ir(2); }}>Pular</button>
-        </>
-      ),
+      rodape: area ? `${ELEMENTS[area.elementId].name} · ${area.name}` : 'Sem área: vai sem categoria',
     },
     {
       id: 'ritmo', rotulo: 'Ritmo', pergunta: 'Com que ritmo?', apoio: 'Esforço e tempo decidem o XP de cada conclusão. Dá para mudar depois.', pronta: Boolean(nome),
@@ -140,13 +134,10 @@ export function CycleCreationWizard({ name, onNameChange, areas, elemento, areaI
   ];
 
   return (
-    <FolhaDeCriacao tipo="ciclo" etapas={etapas} elemento={elemento}
+    <FolhaDeCriacao tipo="ciclo" etapas={etapas} elemento={doCiclo}
       cabeca={{ nome: nome || 'Seu novo ciclo', area: [area?.name, subarea?.name].filter(Boolean).join(' · ') || null, meta: <>A partir de {startLabel} · <b>{agendaResumo}</b></> }}
       resumo={resumo} acaoFinal="Conjurar ciclo"
-      rotuloContinuar={(passo) => (passo === 1 ? (alvo ? `Continuar com ${ELEMENTS[alvo].name}` : 'Continuar sem elemento') : 'Continuar')}
-      aoAvancar={(de) => {
-        if (de === 1 && !elemento && !limpou && emVista) onElemento(emVista);
-      }}
+      rotuloContinuar={(passo) => (passo === 1 ? (area ? `Continuar com ${area.name}` : 'Continuar sem área') : 'Continuar')}
       onConcluir={onSubmit} onCancelar={onCancel} erro={erro} />
   );
 }

@@ -101,7 +101,7 @@ test('a etapa Dar forma deixa de ser formulário cru: campo principal por tipo, 
       assert.match(html, /seletor-de-elemento-e-area/);
       assert.match(html, /Acrescentar detalhes/);
       assert.doesNotMatch(html, /<textarea id="invocar-description"/);
-      assert.match(html, /data-elemento="terra"/, 'Terra continua o elemento de partida, como antes');
+      assert.doesNotMatch(html, /data-elemento=/, 'sem área escolhida não há elemento: a cabeça mostra o anel das quatro cores');
     }
   }
 });
@@ -139,16 +139,22 @@ test('a etapa Revisar usa cartões de valor (5 níveis), régua de tempo, data e
 });
 
 // ---------- what is saved: identical to what the page handed to the store before ----------
-/** The switch of the old `handleSubmit`, copied as it was, so the new plan is compared with the old one and not with itself. */
+/**
+ * The switch of the old `handleSubmit`, written out by hand, so the plan is compared with a copy and not with itself. Since
+ * 10/12/2026 the area is the choice (Matheus): the element is always the area's, and "Sem área" goes without a category
+ * under Earth (null on an encargo, 'sem-categoria' on a ciclo, 'area-sem-categoria' on a journey), never into the first
+ * area of an element as before.
+ */
 function antes(entityType, f, areas) {
-  const filteredAreas = areas.filter((area) => area.elementId === f.element);
   const { title, description, area, effortLevel, plannedTime, schedule, dueDate, reward } = f;
+  const escolhida = area === 'none' ? undefined : areas.find((a) => a.id === area);
+  const elementId = escolhida?.elementId ?? 'terra';
   switch (entityType) {
-    case 'ACTION': return ['addTask', { title: title.trim(), dueDate: dueDate || null, description: description.trim(), baseValue: 1, effortLevel, plannedTimeMinutes: plannedTime, areaId: area === 'none' ? null : area, elementId: f.element }];
+    case 'ACTION': return ['addTask', { title: title.trim(), dueDate: dueDate || null, description: description.trim(), baseValue: 1, effortLevel, plannedTimeMinutes: plannedTime, areaId: escolhida?.id ?? null, elementId }];
     // `title`, not `name`: the store reads only `title` since e07903c (the old copy froze the "Novo Ciclo" bug).
-    case 'HABIT': return ['addHabit', { title: title.trim(), description: description.trim(), areaId: area === 'none' ? filteredAreas[0].id : area, elementId: f.element, plannedTimeMinutes: plannedTime, plannedPoints: effortLevel * 5, recurrenceType: schedule.type, recurrenceConfig: schedule.config }];
-    case 'QUEST': return ['addQuest', { title: title.trim(), description: description.trim(), areaId: area === 'none' ? filteredAreas[0].id : area, elementId: f.element, status: 'active', dueDate: recurrence.dateFromInput(dueDate), reward: reward || undefined, xpBonus: 50 }];
-    case 'PROJECT': return ['addProject', { title: title.trim(), description: description.trim(), areaId: area === 'none' ? filteredAreas[0].id : area, elementId: f.element, status: 'active', dueDate: recurrence.dateFromInput(dueDate), reward: reward || undefined, xpBonus: 100 }];
+    case 'HABIT': return ['addHabit', { title: title.trim(), description: description.trim(), areaId: escolhida?.id ?? 'sem-categoria', elementId, plannedTimeMinutes: plannedTime, plannedPoints: effortLevel * 5, recurrenceType: schedule.type, recurrenceConfig: schedule.config }];
+    case 'QUEST': return ['addQuest', { title: title.trim(), description: description.trim(), areaId: escolhida?.id ?? 'area-sem-categoria', elementId, status: 'active', dueDate: recurrence.dateFromInput(dueDate), reward: reward || undefined, xpBonus: 50 }];
+    case 'PROJECT': return ['addProject', { title: title.trim(), description: description.trim(), areaId: escolhida?.id ?? 'area-sem-categoria', elementId, status: 'active', dueDate: recurrence.dateFromInput(dueDate), reward: reward || undefined, xpBonus: 100 }];
     default: return ['addDraft', title.trim(), description.trim()];
   }
 }
@@ -165,7 +171,7 @@ const ENTRADAS = [
   { ...base, element: 'ar', effortLevel: 4, plannedTime: 45, dueDate: '2027-02-28', reward: '' },
 ];
 
-test('o que o Invocar entrega a addTask, addHabit, addQuest, addProject e addDraft é idêntico ao de antes', () => {
+test('o que o Invocar entrega: o elemento é o da área, e sem área vai sem categoria (nunca só com o elemento)', () => {
   for (const tipo of TIPOS) {
     for (const entrada of ENTRADAS) {
       const plano = payload.planoDaInvocacao(tipo, entrada, AREAS);
@@ -182,7 +188,11 @@ test('valores fixos: o ritual leva baseValue 1 e a escala de 5 níveis; o ciclo,
   assert.deepEqual(JSON.parse(JSON.stringify(ritual.data)), { title: 'Ler o capítulo 3', dueDate: null, description: 'Com calma.', baseValue: 1, effortLevel: 2, plannedTimeMinutes: 30, areaId: null, elementId: 'terra' });
   const ciclo = payload.planoDaInvocacao('HABIT', { ...base, effortLevel: 3 }, AREAS);
   assert.equal(ciclo.data.plannedPoints, 15);
-  assert.equal(ciclo.data.areaId, AREAS.find((a) => a.elementId === 'terra').id, 'sem área, cai na primeira do elemento');
+  assert.equal(ciclo.data.areaId, 'sem-categoria', 'sem área, vai sem categoria');
+  assert.equal(payload.planoDaInvocacao('HABIT', { ...base, element: 'fogo' }, AREAS).data.elementId, 'terra', 'um elemento sem área não decide nada');
+  const comSub = payload.planoDaInvocacao('HABIT', { ...base, area: 'area-saude', subarea: 'sub-x' }, AREAS).data;
+  assert.deepEqual([comSub.areaId, comSub.subareaId, comSub.elementId], ['area-saude', 'sub-x', 'terra'], 'a subárea vai junto da área');
+  assert.equal(payload.planoDaInvocacao('ACTION', { ...base, subarea: 'sub-x' }, AREAS).data.subareaId, undefined, 'sem área não há subárea');
   assert.equal(payload.planoDaInvocacao('QUEST', base, AREAS).data.xpBonus, 50);
   assert.equal(payload.planoDaInvocacao('PROJECT', base, AREAS).data.xpBonus, 100);
   assert.deepEqual([...payload.EFFORT_MULTIPLIERS], [1, 1.2, 1.5, 2, 2.8]);
@@ -195,7 +205,10 @@ test('valores fixos: o ritual leva baseValue 1 e a escala de 5 níveis; o ciclo,
 test('a página entrega o plano ao store pelos mesmos cinco comandos e não grava por conta própria', () => {
   const corpo = semComentarios(fontePagina);
   for (const cmd of ['addTask(plan.data)', 'addHabit(plan.data)', 'addQuest(plan.data)', 'addProject(plan.data)', 'addDraft(plan.title, plan.description)']) assert.ok(corpo.includes(cmd), cmd);
-  assert.match(corpo, /planoDaInvocacao\(entityType, \{ title, description, element: selectedElement, area: selectedArea, effortLevel, plannedTime, schedule, dueDate, dueScope: entityType === 'ACTION' && dueScope !== 'day' \? dueScope : null, reward \}, AREAS\)/);
+  assert.match(corpo, /planoDaInvocacao\(entityType, \{ title, description, element: selectedElement, area: selectedArea, subarea: subareaChosen\?\.id \?\? null, effortLevel, plannedTime, schedule, dueDate, dueScope: entityType === 'ACTION' && dueScope !== 'day' \? dueScope : null, reward \}, todasAsAreas\)/);
+  // the areas are every one the person can pick, built-in and their own, and the element is the chosen area's
+  assert.match(corpo, /\[\.\.\.AREAS, \.\.\.customAreas\]/);
+  assert.match(corpo, /const selectedElement: ElementId = areaChosen\?\.elementId \?\? 'terra';/);
   assert.doesNotMatch(corpo, /<Select|SelectTrigger|ds-glass|backdrop/);
   assert.match(ler('src/components/invocation/invocation-payload.ts'), /^import \{ dateFromInput \}/m);
   assert.doesNotMatch(semComentarios(ler('src/components/invocation/invocation-payload.ts')), /useAppStore|localStorage|persist/);

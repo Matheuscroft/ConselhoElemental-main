@@ -40,6 +40,9 @@
 .invocation-choice-texto strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.25; letter-spacing: .02em; overflow-wrap: anywhere; }
 .invocation-choice-texto > span { font-size: var(--ds-text-small); line-height: 1.35; color: rgb(var(--el-text)); }
 .invocation-choice-texto small { font-size: var(--ds-text-micro); line-height: 1.35; color: rgb(var(--el-muted)); }
+/* the example shows on the chosen door only, so the five stay short and the chosen one says what fits in it */
+.invocation-choice-exemplo { display: none; }
+.invocation-choice input:checked + .invocation-choice-face .invocation-choice-exemplo { display: block; }
 @media (hover: hover) { .invocation-choice:hover .invocation-choice-face { border-color: rgb(var(--el-gold) / .65); } }
 
 /* ---------- step two: the draft helper, the details link ---------- */

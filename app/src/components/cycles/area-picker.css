@@ -1,0 +1,27 @@
+/* The area picker of every creation sheet: "Sem área", four element tabs that only narrow the list, the areas, the subareas. */
+.area-picker { display: grid; gap: 12px; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.area-picker > legend { padding: 0 0 4px; font-size: var(--ds-text-small); font-weight: 500; color: rgb(var(--el-muted)); }
+
+.ap-sem { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-block-size: 48px; padding: 10px 14px; border: 1px dashed rgb(var(--el-muted) / .5); border-radius: 14px; background: transparent; color: rgb(var(--el-text)); text-align: start; font-size: var(--ds-text-small); transition: background var(--ds-duration-feedback) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease); }
+.ap-sem span { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.ap-sem[aria-pressed='true'] { border-style: solid; border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .12); }
+.ap-sem[aria-pressed='true'] strong { color: rgb(var(--el-gold)); }
+
+.ap-filtro { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ap-filtro > button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-block-size: 44px; padding: 0 4px; border: 1px solid transparent; border-radius: 12px; background: transparent; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); transition: background var(--ds-duration-feedback) var(--ds-ease), color var(--ds-duration-feedback) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease); }
+.ap-filtro > button[aria-pressed='true'] { border-color: color-mix(in srgb, var(--acento) 55%, transparent); background: color-mix(in srgb, var(--acento) 14%, transparent); color: var(--acento); font-weight: 600; }
+
+.ap-areas { display: flex; flex-wrap: wrap; gap: 8px; }
+.ap-areas > button { min-block-size: 44px; padding-inline: 14px; border: 1px solid color-mix(in srgb, var(--acento) 35%, transparent); border-radius: 50px; background: transparent; color: rgb(var(--el-text)); font-size: var(--ds-text-small); animation: ap-chip var(--ds-duration-settle) var(--ds-ease-conjure) calc(var(--i, 0) * var(--ds-stagger)) both; transition: transform var(--ds-duration-press) var(--ds-ease), background var(--ds-duration-feedback) var(--ds-ease), color var(--ds-duration-feedback) var(--ds-ease); }
+.ap-areas > button[aria-pressed='true'] { border-color: var(--acento); background: color-mix(in srgb, var(--acento) 22%, transparent); color: var(--acento); font-weight: 600; }
+.ap-areas > button:active { transform: scale(.96); }
+
+.ap-sub { display: grid; gap: 8px; padding-block-start: 4px; }
+.ap-sub h4 { margin: 0; font-size: var(--ds-text-small); font-weight: 500; color: rgb(var(--el-muted)); }
+.ap-sub h4 small { margin-inline-start: 6px; font-size: var(--ds-text-micro); opacity: .8; }
+
+.ap-escolha { margin: 0; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.ap-escolha strong { color: rgb(var(--el-text)); font-weight: 600; }
+
+@keyframes ap-chip { from { opacity: 0; transform: translateY(6px) scale(.94); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ap-areas > button { animation: none; } }

@@ -2,10 +2,10 @@ import { useEffect, useRef, type CSSProperties } from 'react';
 import { ArcaneIcon, type ArcaneIconName } from '@/components/elemental/ArcaneIcon';
 
 export const INVOCATION_TYPES = [
-  { id: 'ACTION', name: 'Encargo', icon: 'ritual', description: 'Uma ação com começo e fim.', example: 'Ler um capítulo, resolver uma pendência.' },
-  { id: 'HABIT', name: 'Ciclo', icon: 'ciclo', description: 'Um hábito para cultivar.', example: 'Meditar, estudar ou cuidar da casa.' },
-  { id: 'QUEST', name: 'Jornada', icon: 'jornada', description: 'Uma conquista em etapas.', example: 'Aprender uma habilidade, concluir um curso.' },
-  { id: 'PROJECT', name: 'Grande Obra', icon: 'obra', description: 'Um projeto que reúne conquistas.', example: 'Organizar uma mudança, construir um projeto.' },
+  { id: 'ACTION', name: 'Encargo', icon: 'ritual', description: 'Feito uma vez só. Pode ter prazo de dia, semana, mês ou ano.', example: 'Ex.: pagar a conta até sexta, ler um livro este mês.' },
+  { id: 'HABIT', name: 'Ciclo', icon: 'ciclo', description: 'Se repete: todo dia, em alguns dias, N vezes por semana ou a cada N dias.', example: 'Ex.: meditar todo dia, treinar 3 vezes por semana.' },
+  { id: 'QUEST', name: 'Jornada', icon: 'jornada', description: 'Uma conquista em etapas.', example: 'Ex.: aprender uma habilidade, concluir um curso.' },
+  { id: 'PROJECT', name: 'Grande Obra', icon: 'obra', description: 'Um projeto que reúne conquistas.', example: 'Ex.: organizar uma mudança, construir um projeto.' },
   { id: 'DRAFT', name: 'Rascunho', icon: 'grimorio', description: 'Uma ideia para lapidar depois.', example: 'Salve sem pontuação. A decisão vem depois.' },
 ] as const satisfies readonly { id: string; name: string; icon: ArcaneIconName; description: string; example: string }[];
 
@@ -56,7 +56,7 @@ export function InvocationChoices({ value, onChange }: { value: InvocationType; 
         <span className="invocation-choice-texto">
           <strong>{choice.name}</strong>
           <span>{choice.description}</span>
-          <small id={`invocation-example-${choice.id}`} className="sr-only">{choice.example}</small>
+          <small id={`invocation-example-${choice.id}`} className="invocation-choice-exemplo">{choice.example}</small>
         </span>
       </span>
     </label>)}

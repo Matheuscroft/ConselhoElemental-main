@@ -130,6 +130,7 @@ export const Rituais: React.FC = () => {
   const [quickCreateName, setQuickCreateName] = useState('');
   const [quickElement, setQuickElement] = useState<ElementId>('terra');
   const [quickAreaId, setQuickAreaId] = useState<string | null>(null);
+  const [quickSubareaId, setQuickSubareaId] = useState<string | null>(null);
   const [quickEffort, setQuickEffort] = useState(1);
   const [quickMinutes, setQuickMinutes] = useState(0);
   // The steps of Journeys and Great Works live in Trilhas; here they are hidden unless asked for.
@@ -317,13 +318,15 @@ export const Rituais: React.FC = () => {
     addTask({
       title: quickCreateName.trim(),
       areaId: area?.id ?? null,
+      ...(area && quickSubareaId ? { subareaId: quickSubareaId } : {}),
       baseValue: quickEffort,
-      elementId: area?.elementId ?? quickElement,
+      elementId: area?.elementId ?? 'terra', // sem área: sem categoria, sob Terra como no resto do app
       plannedTimeMinutes: quickMinutes > 0 ? quickMinutes : null, // Sem tempo por padrão
     });
     
     setQuickCreateName('');
     setQuickAreaId(null);
+    setQuickSubareaId(null);
     setQuickEffort(1);
     setQuickMinutes(0);
     setShowQuickCreate(false);
@@ -856,8 +859,8 @@ export const Rituais: React.FC = () => {
           </DialogHeader>
           <RitualCreateSheet name={quickCreateName} onNameChange={setQuickCreateName}
             areas={allAreasForEdit} elemento={quickElement} areaId={quickAreaId}
-            onElemento={(elemento) => { setQuickElement(elemento ?? 'terra'); setQuickAreaId(null); }}
-            onArea={(area) => { setQuickAreaId(area?.id ?? null); if (area) setQuickElement(area.elementId); }}
+            onArea={(area) => { setQuickAreaId(area?.id ?? null); setQuickSubareaId(null); if (area) setQuickElement(area.elementId); }}
+            subareas={quickAreaId ? getMergedSubareasForArea(quickAreaId) : []} subareaId={quickSubareaId} onSubarea={(sub) => setQuickSubareaId(sub?.id ?? null)}
             esforco={quickEffort} onEsforco={setQuickEffort} minutos={quickMinutes} onMinutos={setQuickMinutes}
             onSubmit={handleQuickCreate} onCancel={() => setShowQuickCreate(false)} />
         </DialogContent>

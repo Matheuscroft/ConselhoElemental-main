@@ -9,18 +9,23 @@ import { EFFORT_MULTIPLIERS, planoDaInvocacao, type InvocationKind, pontosDaInvo
 import '@/styles/elemental-design-system.css';
 import '@/components/invocation/invocation.css';
 import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CreationResult } from '@/components/invocation/CreationResult';
 import { useNavigate } from 'react-router-dom';
 import { AppLayout } from '@/components/layout';
 import { useAppStore } from '@/stores/appStore';
 import { AREAS, ELEMENTS, EFFORT_LABELS } from '@/constants';
-import type { ElementId } from '@/types';
+import type { Area, ElementId } from '@/types';
+import { subareasDaArea } from '@/lib/areas/subareas';
 import { isSupabaseAuthEnabled, supabase } from '@/lib/supabase';
 import { PrazoDoEncargo, type PrazoValue } from '@/components/temporal/PrazoDoEncargo';
 
 /** The reference knots of the time ruler; the fine control under it keeps every five minutes from 5 to 120. */
 const NOS_DE_TEMPO = [5, 15, 30, 60, 90, 120] as const;
+
+/** No areas of the person's own yet (a stable value, so the merged list is not rebuilt on every render). */
+const SEM_PROPRIAS: Area[] = [];
+const SEM_SUBPROPRIAS: Record<string, Area[]> = {};
 
 /** Both are for opening the page on a given step and kind (a link or a test); the route renders it with neither. */
 export interface InvocarProps { etapaInicial?: number; tipoInicial?: InvocationKind }
@@ -31,7 +36,9 @@ export const Invocar: React.FC<InvocarProps> = (props: InvocarProps = {}) => {
 
 function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION' }: InvocarProps) {
   const navigate = useNavigate();
-  const { addTask, addHabit, addQuest, addProject, addDraft } = useAppStore();
+  const { addTask, addHabit, addQuest, addProject, addDraft, customAreas = SEM_PROPRIAS, customSubareas = SEM_SUBPROPRIAS } = useAppStore();
+  /** Every area the person can pick, built-in and their own, grouped by element. */
+  const todasAsAreas = useMemo(() => (['terra', 'fogo', 'agua', 'ar'] as const).flatMap(el => [...AREAS, ...customAreas].filter(area => area.elementId === el)), [customAreas]);
 
   const submitted = useRef(false);
   /** The sheet's own way to jump to a step, kept for the "Mudar" links of the review. */
@@ -42,8 +49,8 @@ function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION' }: InvocarPr
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [showDetails, setShowDetails] = useState(false);
-  const [selectedElement, setSelectedElement] = useState<ElementId>('terra');
   const [selectedArea, setSelectedArea] = useState<string>('none');
+  const [selectedSubarea, setSelectedSubarea] = useState<string | null>(null);
 
   // Task specific
   const [effortLevel, setEffortLevel] = useState(2);
@@ -135,7 +142,13 @@ function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION' }: InvocarPr
   const isDraft = entityType === 'DRAFT';
   const hasEffort = entityType === 'ACTION' || entityType === 'HABIT';
   const name = title.trim();
-  const areaChosen = AREAS.find(area => area.id === selectedArea);
+  const areaChosen = todasAsAreas.find(area => area.id === selectedArea);
+  const subareasDaEscolhida = areaChosen ? subareasDaArea(areaChosen, todasAsAreas, customSubareas) : [];
+  const subareaChosen = subareasDaEscolhida.find(sub => sub.id === selectedSubarea);
+  /** The element is the area's; with no area the thing goes without a category, under Earth as everywhere else in the app. */
+  const selectedElement: ElementId = areaChosen?.elementId ?? 'terra';
+  const elementoVisivel: ElementId | null = isDraft ? null : areaChosen?.elementId ?? null;
+  const nomeDaArea = areaChosen ? [ELEMENTS[areaChosen.elementId].name, areaChosen.name, subareaChosen?.name].filter(Boolean).join(' · ') : 'Sem área';
 
   const handleSubmit = () => {
     if (submitted.current) return;
@@ -152,7 +165,7 @@ function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION' }: InvocarPr
     setCreationError('');
     try {
       let entity: { id: string; type: string; title: string } | null = null;
-      const plan = planoDaInvocacao(entityType, { title, description, element: selectedElement, area: selectedArea, effortLevel, plannedTime, schedule, dueDate, dueScope: entityType === 'ACTION' && dueScope !== 'day' ? dueScope : null, reward }, AREAS);
+      const plan = planoDaInvocacao(entityType, { title, description, element: selectedElement, area: selectedArea, subarea: subareaChosen?.id ?? null, effortLevel, plannedTime, schedule, dueDate, dueScope: entityType === 'ACTION' && dueScope !== 'day' ? dueScope : null, reward }, todasAsAreas);
 
       switch (plan.kind) {
         case 'ACTION': {
@@ -201,7 +214,7 @@ function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION' }: InvocarPr
   );
 
   const tempoPronto = hasEffort ? `${EFFORT_LABELS[effortLevel].label} · ${rotuloDeTempo(plannedTime)}` : '';
-  const resumo = [name, selectedType.name, isDraft ? '' : ELEMENTS[selectedElement].name, isDraft ? '' : areaChosen?.name ?? '', tempoPronto].filter(Boolean).join(' · ');
+  const resumo = [name, selectedType.name, isDraft ? '' : nomeDaArea, tempoPronto].filter(Boolean).join(' · ');
 
   const passoEscolher = (
     <>
@@ -255,10 +268,10 @@ function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION' }: InvocarPr
       )}
 
       {!isDraft && (
-        <CycleCategoryPicker semConfirmar rotulo={`Qual elemento rege ${selectedType.name === 'Encargo' ? 'este encargo' : selectedType.name === 'Ciclo' ? 'este ciclo' : selectedType.name === 'Jornada' ? 'esta jornada' : 'esta grande obra'}?`}
-          areas={AREAS} elemento={selectedElement} areaId={selectedArea === 'none' ? null : selectedArea}
-          onElemento={(el) => { if (el && el !== selectedElement) { setSelectedElement(el); setSelectedArea('none'); } }}
-          onArea={(area) => setSelectedArea(area ? area.id : 'none')} />
+        <CycleCategoryPicker rotulo={`Em que área entra ${selectedType.name === 'Encargo' ? 'este encargo' : selectedType.name === 'Ciclo' ? 'este ciclo' : selectedType.name === 'Jornada' ? 'esta jornada' : 'esta grande obra'}?`}
+          areas={todasAsAreas} areaId={areaChosen?.id ?? null}
+          onArea={(area) => { setSelectedArea(area ? area.id : 'none'); setSelectedSubarea(null); }}
+          subareas={subareasDaEscolhida} subareaId={subareaChosen?.id ?? null} onSubarea={(sub) => setSelectedSubarea(sub?.id ?? null)} />
       )}
       <PassoDaInvocacao aoSair={sairDaEtapa} />
     </>
@@ -288,9 +301,11 @@ function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION' }: InvocarPr
 
       {/* Recurrence for Habits */}
       {entityType === 'HABIT' && <RecurrenceEditor comPeriodo value={schedule} onChange={setSchedule} />}
+      {entityType === 'HABIT' && <p className="ds-nota inv-troca">Feito uma vez só, mesmo com prazo de semana ou mês? Isso é um encargo. <button type="button" className="ds-elo" onClick={() => setEntityType('ACTION')}>Trocar para Encargo</button></p>}
 
       {/* Due date for Rituals, Quests and Projects */}
       {entityType === 'ACTION' && <PrazoDoEncargo idDoDia="invocar-due" rotulo={dataLabel} value={{ scope: dueScope, date: dueDate }} onChange={next => { setDueScope(next.scope); setDueDate(next.date); }} />}
+      {entityType === 'ACTION' && <p className="ds-nota inv-troca">Vai se repetir, como 3 vezes por semana? Isso é um ciclo. <button type="button" className="ds-elo" onClick={() => setEntityType('HABIT')}>Trocar para Ciclo</button></p>}
       {(entityType === 'QUEST' || entityType === 'PROJECT') && (
         <label className="ds-campo" htmlFor="invocar-due">
           <span>{dataLabel}</span>
@@ -307,7 +322,7 @@ function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION' }: InvocarPr
       )}
 
       {/* The parchment: what is about to be invoked, with a way back to each part */}
-      <section className="cr-pergaminho" aria-labelledby="invocation-review-heading" data-element={isDraft ? undefined : selectedElement}>
+      <section className="cr-pergaminho" aria-labelledby="invocation-review-heading" data-element={elementoVisivel ?? undefined}>
         <i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" />
         <h3 id="invocation-review-heading">Sua invocação</h3>
         <ul className="inv-linhas">
@@ -338,9 +353,9 @@ function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION' }: InvocarPr
           {!isDraft && (
             <>
               <li>
-                <span className="inv-linha-glifo" aria-hidden="true"><ArcaneIcon name={selectedElement} size={18} /></span>
-                <span className="inv-linha-texto"><small>Elemento</small><strong>{ELEMENTS[selectedElement].name}{areaChosen ? ` · ${areaChosen.name}` : ''}</strong></span>
-                {mudar(1, 'o elemento')}
+                <span className="inv-linha-glifo" aria-hidden="true"><ArcaneIcon name={areaChosen ? areaChosen.elementId : 'grimorio'} size={18} /></span>
+                <span className="inv-linha-texto"><small>Área</small><strong data-suave={areaChosen ? undefined : ''}>{areaChosen ? nomeDaArea : 'Sem área (dá para escolher depois)'}</strong></span>
+                {mudar(1, 'a área')}
               </li>
               <li>
                 <span className="inv-linha-glifo" aria-hidden="true"><ArcaneIcon name="conquista" size={18} /></span>
@@ -358,7 +373,7 @@ function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION' }: InvocarPr
   const etapas: Etapa[] = [
     {
       id: 'escolher', rotulo: 'Escolher', pergunta: 'O que deseja invocar?', pronta: true, elemento: null,
-      conteudo: passoEscolher, rodape: `${selectedType.description} ${selectedType.example}`,
+      conteudo: passoEscolher, rodape: 'Na dúvida: feito uma vez só é Encargo; o que se repete é Ciclo.',
     },
     {
       id: 'forma', rotulo: 'Dar forma', pergunta: 'Dê forma à sua intenção', apoio: `${selectedType.name}: comece pelo nome e acrescente o que fizer sentido.`, pronta: Boolean(name) && !aiBusy,
@@ -376,8 +391,8 @@ function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION' }: InvocarPr
       <div className="invocar-pagina elemental-system invocation">
         <h1 className="sr-only">Invocar</h1>
         {showSuccess && createdEntity
-          ? <CreationResult type={entityType} title={createdEntity.title} elemento={isDraft ? null : selectedElement} />
-          : <FolhaDeCriacao tipo="invocar" modo="pagina" etapaInicial={etapaInicial} rotuloDosPassos="Etapas da invocação" etapas={etapas} elemento={isDraft ? null : selectedElement}
+          ? <CreationResult type={entityType} title={createdEntity.title} elemento={elementoVisivel} />
+          : <FolhaDeCriacao tipo="invocar" modo="pagina" etapaInicial={etapaInicial} rotuloDosPassos="Etapas da invocação" etapas={etapas} elemento={elementoVisivel}
               cabeca={{ nome: name || selectedType.name, meta: name ? selectedType.name : 'Criar encargo, ciclo ou trilha' }}
               resumo={resumo} acaoFinal="Invocar" rotuloContinuar={passo => (passo === 0 ? `Continuar com ${selectedType.name}` : 'Continuar')}
               onConcluir={handleSubmit} onCancelar={() => navigate('/santuario')}

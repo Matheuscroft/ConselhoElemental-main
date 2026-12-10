@@ -61,7 +61,7 @@ function fixture(page, client = null) {
   const useAppStore = Object.assign(selector => selector ? selector(state) : state, { getState: () => state });
   const react = {
     useState(initial) { const i = si++; if (!(i in slots)) slots[i] = typeof initial === 'function' ? initial() : initial; return [slots[i], value => { slots[i] = typeof value === 'function' ? value(slots[i]) : value; }]; },
-    useRef(initial) { return refs[ri++] ??= { current: initial }; }, useEffect(effect) { if (!mounted) cleanups.push(effect()); },
+    useRef(initial) { return refs[ri++] ??= { current: initial }; }, useMemo(fabricar) { return fabricar(); }, useEffect(effect) { if (!mounted) cleanups.push(effect()); },
   };
   const stub = new Proxy({}, { get: (_, name) => name });
   const mod = { exports: {} };
