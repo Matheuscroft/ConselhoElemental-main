@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 10/12/2026 · `c06a029` · Com o cronômetro rodando, o mini-player "Em foco" não fica mais na frente dos botões Continuar e Invocar da criação: some enquanto a folha está aberta e volta ao fechar, sem parar de contar.
 - 10/12/2026 · `dd4a2e0` · No novo ciclo, o botão da agenda completa passa a dizer o que tem lá dentro: "Mais ritmos: N vezes por semana, a cada N dias, mensal, anual".
 - 10/12/2026 · `03bc9b0` · Criar ficou mais claro (pedido de Matheus): no Invocar, no novo ciclo e no novo encargo a escolha é a área (e a subárea, inclusive as suas); o elemento só filtra a lista, em quatro abas pequenas no lugar do cartão grande. Nada nasce só com o elemento: "Sem área" vai sem categoria e dá para escolher depois, em vez de cair escondido na primeira área do elemento. Encargo ("feito uma vez só, com prazo de dia, semana, mês ou ano") e Ciclo ("se repete") se explicam na escolha, e a revisão tem "Trocar para Ciclo/Encargo". Sem regra de pontos nova nem migração.
 - 10/12/2026 · `d0f5c3d` · Ofício, o ponto não pune atraso: até 15 minutos do previsto vale o previsto; passando disso o app pergunta quando você começou ou saiu. Sem mudança na conta dos pontos.
