@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react';
+import { useContext, useRef, useState } from 'react';
 import { Camera } from 'lucide-react';
 import type { RascunhoDeAlimento } from '@/lib/alimentacao/codigo';
-import { enviarRotulo, iaDisponivel } from '@/lib/alimentacao/enviar';
+import { IA_LIGADA, enviarRotulo } from '@/lib/alimentacao/enviar';
 import { doRotulo } from '@/lib/alimentacao/ia';
+import { AccountConnectionContext } from '@/lib/backup/account-connection-context';
 import { ConsentimentoDaIA } from './ConsentimentoDaIA';
 
 /** Fotografar a tabela nutricional: os números lidos preenchem o formulário para a pessoa conferir. */
@@ -12,14 +13,16 @@ export function LerRotulo({ aoLer }: { aoLer: (rascunho: RascunhoDeAlimento) => 
   const [concordo, setConcordo] = useState(false);
   const [aviso, setAviso] = useState('');
   const [lendo, setLendo] = useState(false);
-  if (!iaDisponivel) return null;
+  const conta = useContext(AccountConnectionContext)?.account;
+  if (!IA_LIGADA) return <p className="caldeirao-dica">Ler o rótulo por foto é uma função que vem depois.</p>;
+  if (!conta) return null;
 
   const ler = async (foto: File | undefined) => {
     if (!foto || !concordo) return;
     setLendo(true);
     setAviso('Lendo o rótulo…');
     try {
-      const rascunho = doRotulo(await enviarRotulo(foto));
+      const rascunho = doRotulo(await enviarRotulo(conta, foto));
       if (rascunho) { aoLer(rascunho); setAberto(false); setAviso(''); }
       else setAviso('Não achei uma tabela nutricional legível. Enquadre só a tabela, com boa luz.');
     } catch (falha) { setAviso(falha instanceof Error ? falha.message : 'Não consegui ler.'); }

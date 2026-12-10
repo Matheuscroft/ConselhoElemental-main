@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Mic, Square } from 'lucide-react';
 import type { Alimento } from '@/lib/alimentacao/alimentos';
-import { enviarDescricao, iaDisponivel } from '@/lib/alimentacao/enviar';
+import { IA_LIGADA, enviarDescricao } from '@/lib/alimentacao/enviar';
 import { daDescricao, type ItemDescrito } from '@/lib/alimentacao/ia';
+import { AccountConnectionContext } from '@/lib/backup/account-connection-context';
 import { ConsentimentoDaIA } from './ConsentimentoDaIA';
 
 type Fala = {
@@ -28,9 +29,11 @@ export function Descrever({ fontes, aoLancar }: { fontes: Alimento[]; aoLancar: 
   const [ocupado, setOcupado] = useState(false);
   const [ouvindo, setOuvindo] = useState(false);
   const fala = useRef<Fala | null>(null);
+  const conta = useContext(AccountConnectionContext)?.account;
   useEffect(() => () => fala.current?.stop(), []);
 
-  if (!iaDisponivel) return <p className="caldeirao-dica">Descrever a refeição precisa de uma conta com a leitura por IA ligada.</p>;
+  if (!IA_LIGADA) return <p className="caldeirao-dica">Descrever a refeição por texto ou voz é uma função que vem depois. Por enquanto, use a busca ou lance só as calorias.</p>;
+  if (!conta) return <p className="caldeirao-dica">Descrever a refeição precisa de uma conta com a leitura por IA ligada.</p>;
 
   const ouvir = () => {
     if (ouvindo) { fala.current?.stop(); return; }
@@ -51,7 +54,7 @@ export function Descrever({ fontes, aoLancar }: { fontes: Alimento[]; aoLancar: 
     setAviso('Separando os alimentos…');
     setLinhas([]);
     try {
-      const itens = daDescricao(await enviarDescricao(texto.trim()), fontes);
+      const itens = daDescricao(await enviarDescricao(conta, texto.trim()), fontes);
       setLinhas(itens.map(item => ({ ...item, escolhida: item.opcoes[0]?.id ?? '', quantos: item.gramas === null ? '' : String(item.gramas).replace('.', ',') })));
       setAviso(itens.length ? 'Confira o alimento e a quantidade: o peso é uma estimativa.' : 'Não identifiquei alimentos nessa descrição.');
     } catch (falha) { setAviso(falha instanceof Error ? falha.message : 'Não consegui separar.'); }

@@ -1,7 +1,12 @@
 /** Envia para a função `caldeirao-ler`. Só com o consentimento dado na tela; nada fica guardado no caminho. */
-import { isSupabaseAuthEnabled, supabase } from '@/lib/supabase';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { LiveAccountSync } from '@/lib/backup/account-live-sync';
 
-export const iaDisponivel = isSupabaseAuthEnabled;
+/** A conexão com a conta (a mesma da sincronia). O cliente antigo do Supabase fica desligado no app publicado. */
+export type ContaDaIA = LiveAccountSync['account'];
+
+/** Desligada por decisão de Matheus (10/12/2026): a tela só avisa que a função vem depois. */
+export const IA_LIGADA: boolean = false;
 
 const MENSAGENS: Record<string, string> = {
   unauthorized: 'Entre na sua conta para usar a leitura por IA.',
@@ -11,9 +16,11 @@ const MENSAGENS: Record<string, string> = {
 };
 const FALHOU = 'Não consegui ler agora. Tente de novo ou preencha à mão.';
 
-async function chamar(corpo: Record<string, unknown>): Promise<unknown> {
-  if (!supabase) throw new Error(MENSAGENS.unauthorized);
-  const { data, error } = await supabase.functions.invoke('caldeirao-ler', { body: { ...corpo, consent: true } });
+async function chamar(conta: ContaDaIA, corpo: Record<string, unknown>): Promise<unknown> {
+  const { client } = await conta().catch(() => { throw new Error(MENSAGENS.unauthorized); });
+  // O cliente é o do supabase-js; o tipo da sincronia só declara o que ela usa.
+  const { functions } = client as unknown as Pick<SupabaseClient, 'functions'>;
+  const { data, error } = await functions.invoke('caldeirao-ler', { body: { ...corpo, consent: true } });
   if (!error) return (data as { lido?: unknown } | null)?.lido;
   const resposta = (error as { context?: unknown }).context;
   const codigo = resposta instanceof Response ? await resposta.json().then(dados => dados?.code, () => '') : '';
@@ -33,5 +40,5 @@ async function reduzir(foto: Blob): Promise<string> {
   } finally { imagem.close(); }
 }
 
-export const enviarRotulo = async (foto: Blob) => chamar({ tarefa: 'rotulo', imagem: await reduzir(foto), tipo: 'image/jpeg' });
-export const enviarDescricao = (texto: string) => chamar({ tarefa: 'refeicao', texto });
+export const enviarRotulo = async (conta: ContaDaIA, foto: Blob) => chamar(conta, { tarefa: 'rotulo', imagem: await reduzir(foto), tipo: 'image/jpeg' });
+export const enviarDescricao = (conta: ContaDaIA, texto: string) => chamar(conta, { tarefa: 'refeicao', texto });
