@@ -160,3 +160,9 @@ test('Ciclos.tsx só ganhou a classe do contêiner e o assistente antigo saiu', 
   assert.match(ler('src/components/cycles/CycleCreationWizard.tsx'), /FolhaDeCriacao/);
   assert.equal(/ciclos-assistente|ciclo-assistente/.test(ler('src/components/cycles/CycleCreationWizard.tsx')), false);
 });
+
+test('com a Folha de Criação aberta, o mini-player do cronômetro sai da frente dos botões do rodapé', () => {
+  // the mini-player floats where the sheet's Continue/Invocar buttons are; it steps aside while a sheet is open (the clock keeps running)
+  const css = ler('src/components/elemental/elemental-timer.css');
+  assert.match(css, /body:has\(\.cr-folha\) \.active-timer-bar\.foco-mini \{ display: none; \}/);
+});
