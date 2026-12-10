@@ -34,7 +34,7 @@ function renderFeedback(store) {
 
 
 test('ritual list observes actual leaf rewards, batches, reverses and resets on dismissal',()=>{
-  const {store}=fixture();const a=store.getState().addTask({title:'A',baseValue:10});const b=store.getState().addTask({title:'B',baseValue:20});
+  const {store}=fixture();const a=store.getState().addTask({title:'A',areaId:'area-saude',baseValue:10});const b=store.getState().addTask({title:'B',areaId:'area-saude',baseValue:20});
   const f=renderFeedback(store);assert.equal(f.receipt(),undefined);
   store.getState().completeTask(a.id,5);f.render();const first=f.receipt().xp;assert.ok(first>0);
   store.getState().completeTask(b.id,5);f.render();assert.ok(f.receipt().xp>first);assert.equal(f.receipt().title,'2 etapas registradas');

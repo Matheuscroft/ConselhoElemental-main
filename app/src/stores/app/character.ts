@@ -4,6 +4,7 @@ import { mutateProfileReminders, type ProfileReminders } from '@/lib/reminders/p
 import { daysToClose, dueOnDate } from '@/lib/domain/day-close';
 import { collectLedger, xpByElement, fireSparkOf, roundXp, countsInArea, xpOutsideAreas, xpDoOficio } from '@/lib/domain/ledger';
 import { getSequencePositionForDate } from '@/lib/temporal/sequence-position';
+import { semArea } from '@/lib/areas/sem-area';
 import { buildNativeCompletion } from '@/lib/core/native-action-completion';
 import type { Area, ElementId, HabitCompletion, ExecutionLog } from '@/types';
 import { DEFAULT_SCORES, ELEMENTS } from '@/constants';
@@ -246,7 +247,8 @@ export const createCharacterSlice = (set: StoreSet, get: StoreGet) => ({
         const habitCount: Record<ElementId, number> = { terra: 0, fogo: 0, agua: 0, ar: 0 };
         for (const event of events) if (event.source === 'cycle' && event.element && !event.extraShare) habitCount[event.element] += 1;
         const taskCount: Record<ElementId, number> = { terra: 0, fogo: 0, agua: 0, ar: 0 };
-        for (const task of state.tasks) if (task.isCompleted && Object.hasOwn(taskCount, task.elementId)) taskCount[task.elementId] += 1;
+        // An encargo with no area is in no element until it gets one (10/12/2026).
+        for (const task of state.tasks) if (task.isCompleted && !semArea(task.areaId) && Object.hasOwn(taskCount, task.elementId)) taskCount[task.elementId] += 1;
         const total = Object.values(totals).reduce((sum, value) => sum + value, 0);
         return (['terra', 'fogo', 'agua', 'ar'] as ElementId[]).map((elementId) => ({
           elementId,

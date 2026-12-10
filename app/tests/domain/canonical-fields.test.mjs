@@ -31,7 +31,7 @@ test('a step names its parent and every item has its step list; a root keeps its
 
 test('format 2 keeps the steps flat, each after its parent, XP identical', () => {
   const app = fixture(), s = () => app.core.getState();
-  const task = s().addTask({ title: 'Encargo' });
+  const task = s().addTask({ title: 'Encargo', areaId: 'area-saude' });
   s().addTaskItem(task.id, { title: 'Passo' });
   const step = s().tasks[0].childItems[0];
   s().addTaskItem(task.id, { title: 'Neto', baseValue: 3 }, step.id);

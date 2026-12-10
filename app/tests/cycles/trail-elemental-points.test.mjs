@@ -12,9 +12,10 @@ const { achievementPlan, defaultTrailBonus } = loadComponent('src/lib/achievemen
 function trailOfFire() {
   const { store } = fixture();
   const s = () => store.getState();
-  const quest = s().addQuest({ title: 'Projeto de Fogo', elementId: 'fogo' });
-  s().addTaskToQuest(quest.id, { title: 'Etapa 1', elementId: 'fogo' });
-  s().addTaskToQuest(quest.id, { title: 'Etapa 2', elementId: 'fogo' });
+  // An area of Fogo: with no area the points would wait for one (10/12/2026).
+  const quest = s().addQuest({ title: 'Projeto de Fogo', elementId: 'fogo', areaId: 'area-carreira' });
+  s().addTaskToQuest(quest.id, { title: 'Etapa 1', elementId: 'fogo', areaId: 'area-carreira' });
+  s().addTaskToQuest(quest.id, { title: 'Etapa 2', elementId: 'fogo', areaId: 'area-carreira' });
   const second = s().tasks.find(t => t.title === 'Etapa 2');
   s().addTaskItem(second.id, { title: 'Sub A', baseValue: 10 });
   s().addTaskItem(second.id, { title: 'Sub B', baseValue: 10 });
@@ -104,8 +105,8 @@ test('a workout (loose action or workout cycle) announces the XP it paid, in Ter
 
 test('a cycle parent that paid nothing of its own does not announce "+0", its child does announce its XP', () => {
   const { store } = fixture(); const s = () => store.getState();
-  const h = s().addHabit({ title: 'Pai', elementId: 'fogo', areaId: 'sem-categoria', plannedPoints: 3, plannedTimeMinutes: 5 });
-  s().addHabitChild(h.id, { title: 'Filho', elementId: 'fogo', areaId: 'sem-categoria', plannedPoints: 2 });
+  const h = s().addHabit({ title: 'Pai', elementId: 'fogo', areaId: 'area-carreira', plannedPoints: 3, plannedTimeMinutes: 5 });
+  s().addHabitChild(h.id, { title: 'Filho', elementId: 'fogo', areaId: 'area-carreira', plannedPoints: 2 });
   const antes = lido(s); s().completeHabitChild(s().habits[0].childHabits[0].id, 2, new Date());
   const novas = conclusoes(antes, lido(s));
   assert.deepEqual(novas.map(n => n.nome), ['Filho']);

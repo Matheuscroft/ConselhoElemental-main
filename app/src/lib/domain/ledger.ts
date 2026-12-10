@@ -15,6 +15,8 @@
 
 import { localDateKey, readClosedDays, type DueItem } from './day-close';
 import { recordedShares } from '../cycles/area-split';
+import { semArea } from '../areas/sem-area';
+import { AREAS_WITH_SUBAREAS } from '../../constants/areas-with-subareas';
 
 type Data = Record<string, unknown>;
 const record = (value: unknown): value is Data => !!value && typeof value === 'object' && !Array.isArray(value);
@@ -25,6 +27,20 @@ const textOf = (value: unknown): string | null => typeof value === 'string' && v
 export type Element = 'fogo' | 'agua' | 'ar' | 'terra';
 const ELEMENTS: readonly Element[] = ['fogo', 'agua', 'ar', 'terra'];
 const element = (value: unknown): Element | null => ELEMENTS.includes(value as Element) ? value as Element : null;
+/**
+ * Where kept points go (Matheus, 10/12/2026): what was done with no area waits in no element and goes to the element of the
+ * area the item has now, once it has one. The area's element comes from the catalogue and the person's own areas; an
+ * area that is no longer known falls back to the item's own element.
+ */
+function liberadoPara(core: Data) {
+  const daArea = new Map<string, Element>();
+  for (const area of [...AREAS_WITH_SUBAREAS, ...list(core.customAreas)] as Data[]) {
+    const where = element(area.elementId);
+    if (typeof area.id === 'string' && where) daArea.set(area.id, where);
+  }
+  return (item: Data): Element | null => semArea(item.areaId) ? null : daArea.get(item.areaId as string) ?? element(item.elementId);
+}
+
 export const XP_KEY: Record<Element, 'xp_fire' | 'xp_water' | 'xp_air' | 'xp_earth'> = { fogo: 'xp_fire', agua: 'xp_water', ar: 'xp_air', terra: 'xp_earth' };
 
 export type LedgerSource = 'cycle' | 'task' | 'step' | 'native' | 'bonus' | 'spark' | 'clarity' | 'planning' | 'resonance' | 'harmony' | 'milestone' | 'book';
@@ -93,6 +109,7 @@ export interface LedgerInput {
 export function collectLedger({ core }: LedgerInput): LedgerEvent[] {
   const events: LedgerEvent[] = [];
   const nativeLogIds = new Set<string>();
+  const liberado = liberadoPara(core);
   const minutesOf = (value: unknown) => typeof value === 'number' ? value : null;
   /** A Faísca stamped on an execution: its own event in Fogo, same moment and subject. */
   const spark = (base: LedgerEvent, value: unknown) => {
@@ -124,8 +141,10 @@ export function collectLedger({ core }: LedgerInput): LedgerEvent[] {
     for (const completion of list(habit.completions)) {
       if (typeof completion.id !== 'string' || seen.has(completion.id) || nativeLogIds.has(completion.id)) continue;
       seen.add(completion.id);
-      const xp = positive(completion.xpAwarded), where = element(completion.xpElementId);
-      if (xp === null || !where) continue;
+      // Kept points (done with no area) are in no element until the ciclo has an area, then in that area's element.
+      const kept = completion.xpGuardado === true;
+      const xp = positive(completion.xpAwarded), where = kept ? liberado(habit) : element(completion.xpElementId);
+      if (xp === null || (!where && !kept)) continue;
       const event: LedgerEvent = { id: `cycle:${completion.id}`, source: 'cycle', subjectId: textOf(habit.id), rootId: root, areaId: textOf(habit.areaId), subareaId: textOf(habit.subareaId),
         occurredAt: textOf(completion.completionDate), day: textOf(completion.dateKey), element: where, xp, minutes: minutesOf(completion.timeSpentMinutes),
         ruleset: textOf(completion.xpRuleset) };
@@ -134,8 +153,8 @@ export function collectLedger({ core }: LedgerInput): LedgerEvent[] {
         shares.forEach((share, index) => events.push({ ...event, areaId: share.areaId, subareaId: share.subareaId, element: share.elementId, xp: share.xp,
           ...(index ? { id: `${event.id}:${index + 1}`, minutes: null, extraShare: true } : {}) }));
       } else events.push(event);
-      // One Faísca per completion, on its whole value.
-      spark(event, completion.fireSpark);
+      // One Faísca per completion, on its whole value (kept with the points while there is no area).
+      if (where) spark(event, completion.fireSpark);
     }
     cycles(list(habit.childHabits), root);
   });
@@ -146,16 +165,20 @@ export function collectLedger({ core }: LedgerInput): LedgerEvent[] {
   const tasks = (items: Data[], root: Data | null) => items.forEach(item => {
     const top = root ?? item;
     const receipt = record(item.completionXp) ? item.completionXp : null;
-    const paid = receipt ? positive(receipt.amount) : null, where = receipt ? element(receipt.elementId) : null;
-    if (item.isCompleted === true && item.sourceModule !== 'modulo_treino' && paid !== null && where && typeof item.id === 'string') {
+    // Kept points (done with no area): in no element until the encargo has an area, then in that area's element.
+    const kept = receipt?.guardado === true;
+    const paid = receipt ? positive(receipt.amount) : null, where = receipt ? (kept ? liberado(top) : element(receipt.elementId)) : null;
+    if (item.isCompleted === true && item.sourceModule !== 'modulo_treino' && paid !== null && (where || kept) && typeof item.id === 'string') {
       const base = typeof item.baseValue === 'number' && item.baseValue > 0 ? item.baseValue : 1;
       const xp = positive(receipt?.points) ?? (root ? positive(Math.round(base * RESONANCE.stepEffort)) : positive(item.completedScore)) ?? paid * 2;
       const event: LedgerEvent = { id: `${root ? 'step' : 'task'}:${item.id}`, source: root ? 'step' : 'task', subjectId: item.id, rootId: textOf(top.id),
         areaId: textOf(top.areaId), subareaId: textOf(top.subareaId), occurredAt: textOf(item.completedAt), day: null, element: where, xp, minutes: minutesOf(item.actualTimeMinutes),
         ruleset: textOf(receipt?.ruleset) };
       events.push(event);
-      spark(event, receipt?.fireSpark);
-      airPlan(event, receipt?.airPlan);
+      if (where) {
+        spark(event, receipt?.fireSpark);
+        airPlan(event, receipt?.airPlan);
+      }
     }
     tasks(list(item.childItems), top);
   });
@@ -216,6 +239,13 @@ export function collectLedger({ core }: LedgerInput): LedgerEvent[] {
 export function goalResonanceBasis(events: readonly LedgerEvent[], memberIds: ReadonlySet<string>): number {
   return roundXp(events.filter(event => (EXECUTION_SOURCES.includes(event.source) || event.source === 'spark')
     && event.rootId !== null && memberIds.has(event.rootId)).reduce((sum, event) => sum + event.xp, 0));
+}
+
+/** The points done with no area (Matheus, 10/12/2026): kept in no element until each item gets an area. */
+export function xpGuardado(events: readonly LedgerEvent[]): number {
+  let total = 0;
+  for (const event of events) if (!event.element && (EXECUTION_SOURCES.includes(event.source) || event.source === 'milestone')) total += event.xp;
+  return roundXp(total);
 }
 
 export function xpByElement(events: readonly LedgerEvent[]): Record<Element, number> {
@@ -302,6 +332,10 @@ const daysInMonth = (month: string) => { const [y, m] = month.split('-').map(Num
 function dayEvents(core: Data): LedgerEvent[] {
   const { closes, done } = readClosedDays(core);
   if (!closes.length) return [];
+  // A ciclo closed with no area has no element on its day: its milestone waits for the area the ciclo has now.
+  const liberado = liberadoPara(core), ciclos = new Map<string, Data>();
+  const indexar = (habits: Data[]) => habits.forEach(habit => { if (typeof habit.id === 'string') ciclos.set(habit.id, habit); indexar(list(habit.childHabits)); });
+  indexar(list(core.habits));
   const dueOf = (close: { due: readonly DueItem[] }) => close.due;
   // Hydration stays out of the Harmonia (rule B, Matheus, 04/12/2026): drinking less than the goal never
   // keeps a day from being impecável. Its cycle still pays its completion and its milestones. The Ofício is the second
@@ -331,9 +365,13 @@ function dayEvents(core: Data): LedgerEvent[] {
         entry.times.push(item.times);
         occurrences.set(item.ref, entry);
       }
-      for (const [ref, { days: dueDays, since, times, element: where }] of occurrences) {
-        if (dueDays.length < 2 || !where || !dueDays.every((day, index) => done(ref, day, since[index], times[index]))) continue;
-        const habitId = ref.slice('habit:'.length), last = dueDays.sort().at(-1)!;
+      for (const [ref, { days: dueDays, since, times, element: closedIn }] of occurrences) {
+        const habitId = ref.slice('habit:'.length), ciclo = ciclos.get(habitId);
+        const where = closedIn ?? (ciclo ? liberado(ciclo) : null);
+        // A ciclo with no area earns its milestone too, but it waits in no element until the ciclo gets an area.
+        const kept = !closedIn && !!ciclo && semArea(ciclo.areaId);
+        if (dueDays.length < 2 || (!where && !kept) || !dueDays.every((day, index) => done(ref, day, since[index], times[index]))) continue;
+        const last = dueDays.sort().at(-1)!;
         events.push({ ...base, id: `milestone:${name}:${period}:${habitId}`, source: 'milestone', subjectId: habitId, rootId: habitId, day: last, element: where, xp, ruleset: 'cycle-milestone-v1' });
       }
     }

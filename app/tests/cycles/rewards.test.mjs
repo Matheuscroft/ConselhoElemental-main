@@ -2,9 +2,11 @@ import test from 'node:test';
 import { grantXp } from '../support/grant-xp.mjs';
 import assert from 'node:assert/strict';
 import { fixture } from './load-store.mjs';
+import { AREA_DO_ELEMENTO } from '../support/area-do-elemento.mjs';
 const day = new Date(2026, 9, 27, 12);
 const xp = s => s.user.xp_earth + s.user.xp_fire + s.user.xp_water + s.user.xp_air;
-const add = (store, elementId = 'agua') => store.getState().addHabit({ title: 'Atividade diária', elementId, areaId: 'sem-categoria', plannedPoints: 3, plannedTimeMinutes: 5 });
+// An area of its element: with no area the points would wait for one (10/12/2026).
+const add = (store, elementId = 'agua') => store.getState().addHabit({ title: 'Atividade diária', elementId, areaId: AREA_DO_ELEMENTO[elementId], plannedPoints: 3, plannedTimeMinutes: 5 });
 
 test('daily completion grants the computed reward once, persists it and undoes the original element', async () => {
   const {store} = fixture(); const h = add(store); const before = xp(store.getState());
@@ -38,7 +40,7 @@ test('small Water and Air rewards without a timer advance balances even before t
   const {store} = fixture();
   for (const [elementId, key, points, initial] of [['agua', 'xp_water', 2, 51], ['ar', 'xp_air', 5, 93]]) {
     grantXp(store, initial, elementId);
-    const habit = store.getState().addHabit({ title: `Constância de ${elementId}`, elementId, plannedPoints: points, plannedTimeMinutes: 0 });
+    const habit = store.getState().addHabit({ title: `Constância de ${elementId}`, elementId, areaId: AREA_DO_ELEMENTO[elementId], plannedPoints: points, plannedTimeMinutes: 0 });
     const beforeScore = store.getState().getElementScores().find(item => item.elementId === elementId).score;
     const beforeLevel = store.getState().getMasteryProgress()[elementId].level;
     store.getState().completeHabit(habit.id, 0, day);

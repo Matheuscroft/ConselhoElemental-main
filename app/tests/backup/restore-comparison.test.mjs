@@ -23,7 +23,7 @@ test('the comparison covers activities, the Treinos of the account and XP exactl
   const f=fixture();f.core.getState().addDraft('Atual','');
   const current=snapshot(f);
   // The file: no drafts, a workout, and an executed encargo of Fogo (XP comes only from what was executed).
-  const g=fixture(),task=g.core.getState().addTask({title:'Fazer',elementId:'fogo',baseValue:2});g.core.getState().completeTask(task.id,5);
+  const g=fixture(),task=g.core.getState().addTask({title:'Fazer',elementId:'fogo',areaId:'area-carreira',baseValue:2});g.core.getState().completeTask(task.id,5);
   const incoming=snapshot(g);incoming.stores.fitness.state.nativeHistory=[{id:'session-x',status:'completed'}];
   const result=await f.compareProgressBackup(await archive(f,incoming),current);
   assert.equal(row(result,'Rascunhos').removed,1);

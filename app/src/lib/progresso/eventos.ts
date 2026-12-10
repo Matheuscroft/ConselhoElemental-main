@@ -14,6 +14,8 @@ export interface ConclusaoNova {
   readonly nome: string;
   readonly elemento: ElementoDoDia | null;
   readonly xp: number;
+  /** Done with no area (Matheus, 10/12/2026): `xp` waits, in no element, until the item gets an area. */
+  readonly guardado?: boolean;
   /** A cycle with two or three areas: what each one got of `xp`. */
   readonly parcelas?: readonly ParcelaNova[];
 }
@@ -43,7 +45,7 @@ interface HabitoLido {
   readonly title?: string;
   readonly elementId: string;
   readonly sourceModule?: string;
-  readonly completions?: readonly { readonly id: string; readonly xpAwarded?: number; readonly xpElementId?: string; readonly xpShares?: unknown; readonly executedScore?: number }[];
+  readonly completions?: readonly { readonly id: string; readonly xpAwarded?: number; readonly xpElementId?: string; readonly xpShares?: unknown; readonly executedScore?: number; readonly xpGuardado?: boolean }[];
   readonly childHabits?: readonly HabitoLido[];
 }
 interface AcaoLida {
@@ -51,7 +53,7 @@ interface AcaoLida {
   readonly title?: string;
   readonly elementId: string;
   readonly completedAt?: Date | string | null;
-  readonly completionXp?: { readonly amount: number; readonly elementId: string };
+  readonly completionXp?: { readonly amount: number; readonly elementId: string; readonly guardado?: boolean };
   readonly sourceModule?: string;
   readonly completedScore?: number | null;
 }
@@ -108,8 +110,9 @@ function recibos(estado: EstadoLido): Map<string, ConclusaoNova> {
         const parcelas = recordedShares(c)?.map((p) => ({ areaId: p.areaId, elemento: p.elementId, xp: p.xp }));
         mapa.set(`ciclo:${c.id}`, {
           tipo: 'conclusao', id: `ciclo:${c.id}`, nome: habito.title ?? '',
-          elemento: treino ? 'terra' : comoElemento(c.xpElementId ?? habito.elementId),
+          elemento: treino ? 'terra' : c.xpGuardado ? null : comoElemento(c.xpElementId ?? habito.elementId),
           xp,
+          ...(c.xpGuardado ? { guardado: true } : {}),
           ...(parcelas ? { parcelas } : {}),
         });
       }
@@ -143,7 +146,8 @@ function recibos(estado: EstadoLido): Map<string, ConclusaoNova> {
     const treino = acao.sourceModule === 'modulo_treino' && !acao.completionXp;
     mapa.set(`acao:${acao.id}`, {
       tipo: 'conclusao', id: `acao:${acao.id}`, nome: acao.title ?? '',
-      elemento: treino ? 'terra' : comoElemento(acao.completionXp?.elementId ?? acao.elementId),
+      elemento: treino ? 'terra' : acao.completionXp?.guardado ? null : comoElemento(acao.completionXp?.elementId ?? acao.elementId),
+      ...(acao.completionXp?.guardado ? { guardado: true } : {}),
       xp: treino ? (typeof acao.completedScore === 'number' && Number.isFinite(acao.completedScore) ? Math.round(acao.completedScore * 10) / 10 : 0) : acao.completionXp?.amount ?? 0,
     });
   }

@@ -177,7 +177,8 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
         if (!hasChildren) {
           // FOLHA: comportamento normal
           const timeMinutes = actualTimeMinutes ?? (task.elapsedSeconds / 60);
-          const hasCategory = !!task.areaId;
+          // No bonus for leaving the area out any more (Matheus, 10/12/2026): with no area the points wait for one.
+          const hasCategory = true;
           
           const score = calculateTaskScore(
             task.baseValue || 1,
@@ -359,7 +360,7 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
               task.baseValue || 1,
               task.effortLevel || 1,
               task.actualTimeMinutes ?? 0,
-              !!task.areaId
+              true
             );
             return Math.round(score);
           }

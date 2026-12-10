@@ -5,7 +5,8 @@ import { fixture } from '../cycles/load-store.mjs';
 import { loadComponent } from '../elemental/load-component.mjs';
 
 const xp = s => ['xp_earth','xp_fire','xp_water','xp_air'].reduce((sum,k)=>sum+s.user[k],0);
-const root = store => store.getState().addTask({title:'Praticar',elementId:'agua',baseValue:10});
+// An area of Água: with no area the points would wait for one (10/12/2026).
+const root = store => store.getState().addTask({title:'Praticar',elementId:'agua',areaId:'area-emocoes',baseValue:10});
 const task = (store,id) => store.getState().tasks.find(t=>t.id===id);
 function child(store,id,baseValue=10,parentId=null) {
   store.getState().addTaskItem(id,{title:'Etapa',baseValue},parentId);

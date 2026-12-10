@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { fixture } from '../backup/load-progress.mjs';
+import { AREA_DO_ELEMENTO } from '../support/area-do-elemento.mjs';
 
 // Tarefas de período e Clareza do Planejamento (ADR-009; Matheus, 09/12/2026).
 const bundle = async entry => {
@@ -79,8 +80,8 @@ test('encargos of a period: the current one, and unfinished earlier ones carried
 test('the day close: an encargo of a period has no day; a ciclo of a period closes on the period\'s last day', () => {
   const state = {
     habits: [
-      { id: 'weekly', recurrenceType: 'PERIOD', recurrenceConfig: { per: 'week' }, createdAt: '2026-11-01', elementId: 'agua' },
-      { id: 'internet', recurrenceType: 'PERIOD', recurrenceConfig: { per: 'month', windowFrom: 1, windowTo: 10 }, createdAt: '2026-11-01', elementId: 'terra' },
+      { id: 'weekly', recurrenceType: 'PERIOD', recurrenceConfig: { per: 'week' }, createdAt: '2026-11-01', elementId: 'agua', areaId: 'area-emocoes' },
+      { id: 'internet', recurrenceType: 'PERIOD', recurrenceConfig: { per: 'month', windowFrom: 1, windowTo: 10 }, createdAt: '2026-11-01', elementId: 'terra', areaId: 'area-saude' },
     ],
     tasks: [{ id: 'relatorio', dueScope: 'week', dueDate: '2026-12-13' }, { id: 'dentista', dueDate: '2026-12-13' }],
   };
@@ -92,7 +93,7 @@ test('the day close: an encargo of a period has no day; a ciclo of a period clos
 function setup() {
   const f = fixture(), s = () => f.core.getState();
   const habit = (title, recurrenceType, recurrenceConfig, elementId = 'agua') => {
-    const h = s().addHabit({ title, elementId, recurrenceType, recurrenceConfig });
+    const h = s().addHabit({ title, elementId, areaId: AREA_DO_ELEMENTO[elementId], recurrenceType, recurrenceConfig });
     f.core.setState(state => ({ habits: state.habits.map(item => item.id === h.id ? { ...item, createdAt: at(2026, 11, 1), startDate: at(2026, 11, 1) } : item) }));
     return h;
   };
@@ -134,7 +135,7 @@ test('N× por período: 3× por semana in different days; the occurrence counts 
   assert.deepEqual([half.days, half.times, half.doneOn], [['2026-12-07', '2026-12-09'], 3, null], 'the same day twice counts once');
   academia.completions.push({ dateKey: '2026-12-12' });
   assert.equal(periodo.periodHabitStatus(academia, '2026-12-13').doneOn, '2026-12-12', 'done on the third day');
-  assert.deepEqual(days.dueOnDate({ habits: [{ id: 'academia', elementId: 'fogo', ...academia }] }, '2026-12-13'), [{ ref: 'habit:academia', element: 'fogo', since: '2026-12-07', times: 3 }]);
+  assert.deepEqual(days.dueOnDate({ habits: [{ id: 'academia', elementId: 'fogo', areaId: 'area-carreira', ...academia }] }, '2026-12-13'), [{ ref: 'habit:academia', element: 'fogo', since: '2026-12-07', times: 3 }]);
 
   const { s, habit } = setup();
   const treino = habit('Academia', 'PERIOD', { per: 'week', times: 3 }, 'fogo');

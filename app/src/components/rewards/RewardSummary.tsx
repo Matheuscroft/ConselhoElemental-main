@@ -14,8 +14,10 @@ const SPARKS = [0, 1, 2, 3, 4, 5, 6, 7] as const;
 const format = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 
 /** Pure receipt: never infers XP from points, time or progress, and never writes rewards. */
-export function RewardSummary({ xp, elements = [], progress, fromLevel, animate = false }: {
+export function RewardSummary({ xp, elements = [], progress, fromLevel, animate = false, guardado = 0 }: {
   xp: number | null; elements?: readonly ElementReward[]; progress?: LevelProgress; fromLevel?: number; animate?: boolean;
+  /** Points done with no area: they wait, in no element, until the item gets an area (Matheus, 10/12/2026). */
+  guardado?: number;
 }) {
   const reduced = useMotionPreference();
   const amount = typeof xp === 'number' && Number.isFinite(xp) ? xp : null;
@@ -46,7 +48,8 @@ export function RewardSummary({ xp, elements = [], progress, fromLevel, animate 
         {levelUp ? <ArcaneIcon name="conquista" size={28}/> : <ExperienceIcon size={32}/>}</span>
       <div><span className="elemental-reward-label">{amount !== null && amount < 0 ? 'Ajuste registrado' : 'XP registrado'}</span>
         {counts ? <strong><span className="sr-only">{exact}</span><span aria-hidden="true">{amount! > 0 ? '+' : '−'}<Contagem valor={target} beat="conjure" formatar={format} /> XP</span></strong> : <strong>{exact}</strong>}
-        {amount === 0 && <small>Sem XP adicional</small>}
+        {amount === 0 && !(guardado > 0) && <small>Sem XP adicional</small>}
+        {guardado > 0 && <small className="elemental-reward-guardado">+{format(guardado)} guardados: escolha uma área para recebê-los</small>}
       </div>
     </div>
     {amount !== null && amount !== 0 && <div className="elemental-reward-elements">{(Object.keys(names) as ElementId[]).map((element, index) => {

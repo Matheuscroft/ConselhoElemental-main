@@ -17,7 +17,7 @@ const conclude = (s, kind, id, completed = true) => s().setAchievementCompleted(
 
 test('Faísca de Fogo: every new completion lights Fogo by 10%, and undoing takes it back', () => {
   const f = fixture(), s = () => f.core.getState();
-  const habit = s().addHabit({ title: 'Respirar', elementId: 'agua', recurrenceType: 'DAILY', recurrenceConfig: {} });
+  const habit = s().addHabit({ title: 'Respirar', elementId: 'agua', areaId: 'area-emocoes', recurrenceType: 'DAILY', recurrenceConfig: {} });
   const day = new Date();
   s().completeHabit(habit.id, 15, day);
   const completion = s().habits.find(h => h.id === habit.id).completions[0];
@@ -51,7 +51,7 @@ test('Conquista da Água and Fundação da Terra: 10% of what was done inside, p
     const f = fixture(), s = () => f.core.getState();
     const goal = kind === 'quest' ? s().addQuest({ title: 'Jornada', xpBonus: 0, bonusAutomatico: false, elementId: 'ar' })
       : s().addProject({ title: 'Obra', xpBonus: 0, bonusAutomatico: false, elementId: 'ar' });
-    const task = s().addTask({ title: 'Passo da meta', elementId: 'fogo', parentId: goal.id });
+    const task = s().addTask({ title: 'Passo da meta', elementId: 'fogo', areaId: 'area-carreira', parentId: goal.id });
     s().completeTask(task.id, 20);
     const receipt = s().tasks.find(t => t.id === task.id).completionXp;
     const before = s().user[key];
@@ -75,7 +75,7 @@ test('Conquista da Água and Fundação da Terra: 10% of what was done inside, p
 test('the chosen journey bonus stays, in its own element, on top of the Ressonância', () => {
   const f = fixture(), s = () => f.core.getState();
   const quest = s().addQuest({ title: 'Jornada', xpBonus: 40, bonusAutomatico: false, elementId: 'ar' });
-  const task = s().addTask({ title: 'Passo', elementId: 'terra', parentId: quest.id });
+  const task = s().addTask({ title: 'Passo', elementId: 'terra', areaId: 'area-saude', parentId: quest.id });
   s().completeTask(task.id, 20);
   conclude(s, 'quest', quest.id);
   const sources = collectLedger({ core: plain(s()) }).filter(event => event.rootId === quest.id).map(event => `${event.source}:${event.element}`).sort();
@@ -95,9 +95,9 @@ test('encargos concluded before 01/12/2026 count their full points, not the half
 
 test('every screen reads the same numbers: element scores are the XP balances', () => {
   const f = fixture(), s = () => f.core.getState();
-  const habit = s().addHabit({ title: 'Respirar', elementId: 'ar', recurrenceType: 'DAILY', recurrenceConfig: {} });
+  const habit = s().addHabit({ title: 'Respirar', elementId: 'ar', areaId: 'area-estudos', recurrenceType: 'DAILY', recurrenceConfig: {} });
   s().completeHabit(habit.id, 15);
-  const task = s().addTask({ title: 'Escrever', elementId: 'terra' });
+  const task = s().addTask({ title: 'Escrever', elementId: 'terra', areaId: 'area-saude' });
   s().completeTask(task.id, 20);
   const user = s().user, byElement = Object.fromEntries(s().getElementScores().map(item => [item.elementId, item.score]));
   assert.deepEqual(byElement, { terra: user.xp_earth, fogo: user.xp_fire, agua: user.xp_water, ar: user.xp_air });

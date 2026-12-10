@@ -226,7 +226,7 @@ test('a parte do Ofício por elemento (as listras) soma a conclusão e a Faísca
   const f = fixture(), s = () => f.core.getState();
   const o = s().addOficio(entrada());
   const trabalho = s().habits.find(item => item.sourceRefId === o.id);
-  const outro = s().addHabit({ title: 'Respirar', elementId: 'ar', areaId: null, recurrenceType: 'DAILY', recurrenceConfig: {} });
+  const outro = s().addHabit({ title: 'Respirar', elementId: 'ar', areaId: 'area-estudos', recurrenceType: 'DAILY', recurrenceConfig: {} });
   s().completeHabit(outro.id, 15, new Date());
   s().completeHabit(trabalho.id, 0, new Date());
   const events = collectLedger({ core: plain(s()) });

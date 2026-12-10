@@ -33,7 +33,8 @@ export function TaskCompletionFeedback() {
   }, [dismissVersion]);
   return <div role="status" aria-live="polite" aria-atomic="true" className="elemental-reward-region">
     {receipt && <RewardNotice title={receipt.events.length > 1 ? `${receipt.events.length} etapas registradas` : 'Encargo registrado'} name={receipt.events.at(-1)?.name}
-      xp={receipt.events.reduce((sum,e) => sum + e.xp + (e.spark ?? 0),0)} elements={receipt.events.flatMap(e => [...(e.spark ? [{ element: 'fogo' as const, amount: e.spark }] : []), { element: e.element, amount: e.xp }])}
+      xp={receipt.events.filter(e => !e.guardado).reduce((sum,e) => sum + e.xp + (e.spark ?? 0),0)} elements={receipt.events.filter(e => !e.guardado).flatMap(e => [...(e.spark ? [{ element: 'fogo' as const, amount: e.spark }] : []), { element: e.element, amount: e.xp }])}
+      guardado={receipt.events.filter(e => e.guardado).reduce((sum,e) => sum + e.xp + (e.spark ?? 0),0)}
       progress={receipt.progress} fromLevel={receipt.fromLevel}
       onDismiss={() => { setReceipt(null); setDismissVersion(v => v + 1); }} />}
   </div>;

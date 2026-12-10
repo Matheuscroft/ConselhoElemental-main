@@ -13,6 +13,8 @@ export interface Noticia {
   readonly nome: string;
   readonly elemento: ElementoDoDia | null;
   readonly xp: number;
+  /** Done with no area: the XP waits for an area (it is in no element yet). */
+  readonly guardado?: boolean;
   /** A cycle split between areas: each part of the XP, shown under the name. */
   readonly parcelas?: readonly { readonly area: string; readonly elemento: ElementoDoDia; readonly xp: number }[];
   /** Ascension only: 2 = Fluxo, 3 = Domínio. */
@@ -40,6 +42,7 @@ export function noticiasDeConclusoes(
   if (conclusoes.length <= max) {
     return conclusoes.map((c) => ({
       id: novoId(), tipo: 'conclusao', nome: c.nome, elemento: c.elemento, xp: c.xp,
+      ...(c.guardado ? { guardado: true } : {}),
       ...(c.parcelas ? { parcelas: c.parcelas.map((p) => ({ area: nomeDaArea(p.areaId), elemento: p.elemento, xp: p.xp })) } : {}),
     }));
   }

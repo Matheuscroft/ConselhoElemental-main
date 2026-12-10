@@ -12,6 +12,8 @@ function recordedXp(habits: readonly Habit[]) {
       const { xpAwarded, xpElementId } = receipt;
       if (seen.has(receipt.id)) return;
       seen.add(receipt.id);
+      // Kept points (no area yet) are in no element.
+      if (receipt.xpGuardado) return;
       const shares = recordedShares(receipt);
       if (shares) shares.forEach(share => { totals[share.elementId] += share.xp; });
       else if (xpElementId && Object.hasOwn(keys, xpElementId) && typeof xpAwarded === 'number' && Number.isFinite(xpAwarded) && xpAwarded > 0) totals[xpElementId] += xpAwarded;

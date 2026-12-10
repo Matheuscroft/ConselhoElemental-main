@@ -79,7 +79,7 @@ export function NoticiaElemental({ noticia, onFechar, onVer, semTemporizador = f
   };
 
   const variante = elemento ?? 'neutro';
-  const rotulo = elemento ? NOME[elemento] : tipo === 'resumo' ? 'Conclusões' : 'Conclusão';
+  const rotulo = elemento ? NOME[elemento] : noticia.guardado ? 'Pontos guardados: escolha uma área' : tipo === 'resumo' ? 'Conclusões' : 'Conclusão';
   const nivelNome = NIVEL[noticia.nivel ?? 2];
   const titulo = tipo === 'ascensao' ? `${nivelNome} · ${rotulo}` : noticia.nome;
   const estilo = elemento
@@ -126,8 +126,8 @@ export function NoticiaElemental({ noticia, onFechar, onVer, semTemporizador = f
       </span>
       {noticia.xp > 0 && (
         <span className="noticia__xp">
-          <span className="noticia__sr">+{noticia.xp} XP</span>
-          <span aria-hidden="true"><Contagem valor={xpMostrado} formatar={(v) => `+${v} XP`} className="noticia__xp-conta" /></span>
+          <span className="noticia__sr">+{noticia.xp} {noticia.guardado ? 'guardados' : 'XP'}</span>
+          <span aria-hidden="true"><Contagem valor={xpMostrado} formatar={(v) => (noticia.guardado ? `+${v} guardados` : `+${v} XP`)} className="noticia__xp-conta" /></span>
         </span>
       )}
       {mostrarBotao && (

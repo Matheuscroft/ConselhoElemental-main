@@ -1,4 +1,4 @@
-import { collectLedger, xpByElement, roundXp, AREA_SOURCES } from '@/lib/domain/ledger';
+import { collectLedger, xpByElement, xpGuardado, roundXp, AREA_SOURCES } from '@/lib/domain/ledger';
 import { ElementScoreExplorer } from '@/components/elemental/ElementScoreExplorer';
 import { ArcaneIcon, ElementIcon } from '@/components/elemental/ArcaneIcon';
 import React, { useMemo, useState } from 'react';
@@ -74,6 +74,7 @@ export const ScoreHierarchyPanel: React.FC<ScoreHierarchyPanelProps> = ({
     }
     return {
       elementScores: ELEMENT_ORDER.map((elementId) => ({ elementId, score: roundXp(totals[elementId]) })),
+      guardado: xpGuardado(events),
       areaScoresById: areaScores,
       subareaScoresById: subareaScores,
     };
@@ -155,6 +156,7 @@ export const ScoreHierarchyPanel: React.FC<ScoreHierarchyPanelProps> = ({
             );
           })}
         </div>
+        {scoreData.guardado > 0 && <p className="ds-nota">+{format(scoreData.guardado)} pts guardados em itens sem área: dê uma área a eles para os pontos irem ao elemento dela.</p>}
       </section>
 
       {selectedElement && (

@@ -1,6 +1,7 @@
 import type { Action, ElementId, Task, TaskItem, User } from '@/types';
 import { EFFORT_MULTIPLIERS } from '@/constants';
 import { airPlanOf, fireSparkOf } from '@/lib/domain/ledger';
+import { semArea } from '@/lib/areas/sem-area';
 
 const keys = { terra: 'xp_earth', fogo: 'xp_fire', agua: 'xp_water', ar: 'xp_air' } as const;
 type Node = Task | TaskItem;
@@ -12,12 +13,14 @@ export function withTaskXpUpdate<T extends { tasks?: Task[]; user?: User; action
   const index = (items: Node[]) => items.forEach(item => { before.set(item.id, item); index(item.childItems ?? []); });
   index(state.tasks);
   const user = { ...(update.user ?? state.user) };
-  const walk = <N extends Node>(items: N[], root = true, native = false, inheritedElement: ElementId = 'terra', inheritedPlan = false): N[] => items.map(item => {
+  const walk = <N extends Node>(items: N[], root = true, native = false, inheritedElement: ElementId = 'terra', inheritedPlan = false, inheritedKept = false): N[] => items.map(item => {
     const old = before.get(item.id);
     // Clareza do Planejamento (ADR-009): an encargo planned ahead pays, when done, a share of each paid step in Ar.
     const planned = root ? !!item.planningBonus : inheritedPlan;
     const isNative = native || item.sourceModule === 'modulo_treino';
     const element = item.elementId ?? inheritedElement;
+    // Sem área (the encargo's own area, which its steps follow): no element, the points wait for an area (Matheus, 10/12/2026).
+    const kept = root ? semArea(item.areaId) : inheritedKept;
     let reward = item.completionXp;
     // The completion date lives on the step itself (item 11d); `actions` is derived from here.
     let completedAt = item.completedAt;
@@ -30,13 +33,13 @@ export function withTaskXpUpdate<T extends { tasks?: Task[]; user?: User; action
         const points = root ? item.completedScore : Math.round((item.baseValue || 1) * EFFORT_MULTIPLIERS[2]);
         // Encargos and steps pay their points 1:1, like ciclos, plus the Faísca de Fogo (Matheus, 01/12/2026).
         const amount = valuable && leaf && Object.hasOwn(keys, element) && typeof points === 'number' && Number.isFinite(points) ? Math.max(0, Math.round(points)) : 0;
-        reward = amount > 0 ? { amount, points: amount, fireSpark: fireSparkOf(amount), ...(planned ? { airPlan: airPlanOf(amount) } : {}), elementId: element, ruleset: 'ritual-leaf-xp-v1' } : { amount, elementId: element, ruleset: 'ritual-leaf-xp-v1' };
-        if (amount > 0) user[keys[element]] += amount;
+        reward = amount > 0 ? { amount, points: amount, fireSpark: fireSparkOf(amount), ...(planned ? { airPlan: airPlanOf(amount) } : {}), elementId: element, ruleset: 'ritual-leaf-xp-v1', ...(kept ? { guardado: true } : {}) } : { amount, elementId: element, ruleset: 'ritual-leaf-xp-v1' };
+        if (amount > 0 && !kept) user[keys[element]] += amount;
         completedAt = item.completedAt ?? new Date();
       } else if (!item.isCompleted && old.isCompleted) {
         // Historical completions lack a paid snapshot: never estimate their debit from today's settings.
         const paid = old.completionXp;
-        if (paid && Number.isFinite(paid.amount) && paid.amount > 0 && Object.hasOwn(keys, paid.elementId)) {
+        if (paid && !paid.guardado && Number.isFinite(paid.amount) && paid.amount > 0 && Object.hasOwn(keys, paid.elementId)) {
           const key = keys[paid.elementId];
           user[key] = Math.max(0, user[key] - paid.amount);
         }
@@ -44,7 +47,7 @@ export function withTaskXpUpdate<T extends { tasks?: Task[]; user?: User; action
         completedAt = null;
       }
     }
-    return { ...item, completionXp: reward, completedAt, childItems: walk(item.childItems ?? [], false, isNative, element, planned) };
+    return { ...item, completionXp: reward, completedAt, childItems: walk(item.childItems ?? [], false, isNative, element, planned, kept) };
   });
   const tasks = walk(update.tasks);
   // `actions` mirrors these completions on its own: the store derives it from `tasks` (item 11d).

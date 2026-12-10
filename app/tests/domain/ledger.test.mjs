@@ -20,13 +20,14 @@ test('the ledger reader is pure: no stores, storage or network', () => {
 test('every way of earning XP today leaves an event, and the stored XP is exactly their sum', () => {
   const f = fixture(), s = () => f.core.getState();
   const reconcile = () => reconcileXp({ core: plain(s()) });
+  // Each item has an area of its element: with no area the points would wait for one (10/12/2026).
   // Cycle completion (air).
-  const habit = s().addHabit({ title: 'Respirar', elementId: 'ar', areaId: null, recurrenceType: 'DAILY', recurrenceConfig: {} });
+  const habit = s().addHabit({ title: 'Respirar', elementId: 'ar', areaId: 'area-estudos', recurrenceType: 'DAILY', recurrenceConfig: {} });
   s().completeHabit(habit.id, 15);
   // Encargo completed (fire) and a step completed on its own (water).
-  const task = s().addTask({ title: 'Escrever', elementId: 'fogo' });
+  const task = s().addTask({ title: 'Escrever', elementId: 'fogo', areaId: 'area-carreira' });
   s().completeTask(task.id, 20);
-  const other = s().addTask({ title: 'Limpar', elementId: 'agua' });
+  const other = s().addTask({ title: 'Limpar', elementId: 'agua', areaId: 'area-emocoes' });
   s().addTaskItem(other.id, { title: 'Pia' });
   s().addTaskItem(other.id, { title: 'Chão' });
   s().completeTaskItem(other.id, s().tasks.find(t => t.id === other.id).childItems[0].id);
@@ -44,10 +45,10 @@ test('every way of earning XP today leaves an event, and the stored XP is exactl
 
 test('undoing removes the event and the XP together', () => {
   const f = fixture(), s = () => f.core.getState();
-  const habit = s().addHabit({ title: 'Respirar', elementId: 'ar', recurrenceType: 'DAILY', recurrenceConfig: {} });
+  const habit = s().addHabit({ title: 'Respirar', elementId: 'ar', areaId: 'area-estudos', recurrenceType: 'DAILY', recurrenceConfig: {} });
   const day = new Date();
   s().completeHabit(habit.id, 15, day);
-  const task = s().addTask({ title: 'Escrever', elementId: 'fogo' });
+  const task = s().addTask({ title: 'Escrever', elementId: 'fogo', areaId: 'area-carreira' });
   s().completeTask(task.id, 20);
   s().uncompleteHabit(habit.id, day);
   s().uncompleteTask(task.id);
@@ -58,7 +59,7 @@ test('undoing removes the event and the XP together', () => {
 
 test('the twin completion of a native workout cycle is counted once, through its execution log', () => {
   const f = fixture(), s = () => f.core.getState();
-  const habit = s().addHabit({ title: 'Treino A', elementId: 'terra', recurrenceType: 'DAILY', recurrenceConfig: {}, sourceModule: 'modulo_treino', sourceRefId: 'treino-a' });
+  const habit = s().addHabit({ title: 'Treino A', elementId: 'terra', areaId: 'area-saude', recurrenceType: 'DAILY', recurrenceConfig: {}, sourceModule: 'modulo_treino', sourceRefId: 'treino-a' });
   s().completeNativeAction({ sessionId: crypto.randomUUID(), habitId: habit.id, title: 'Treino A', baseValue: 3, durationSeconds: 1200, completedAt: new Date().toISOString(), effortLevel: 2 });
   const events = collectLedger({ core: plain(s()) });
   assert.deepEqual(events.map(event => event.source), ['native', 'spark'], 'one execution and its Faísca, never the twin completion');
@@ -72,7 +73,7 @@ test('XP with no record behind it (old balances) shows up as unexplained, per el
 
 test('XP is derived from the ledger in the store and survives reopening the app', () => {
   const f = fixture(), s = () => f.core.getState();
-  const habit = s().addHabit({ title: 'Respirar', elementId: 'ar', recurrenceType: 'DAILY', recurrenceConfig: {} });
+  const habit = s().addHabit({ title: 'Respirar', elementId: 'ar', areaId: 'area-estudos', recurrenceType: 'DAILY', recurrenceConfig: {} });
   s().completeHabit(habit.id, 15);
   const air = s().user.xp_air;
   assert.ok(air > 0);
@@ -86,9 +87,9 @@ test('XP is derived from the ledger in the store and survives reopening the app'
 test('areas + "Fora das áreas" close the total of each element (ADR-008, fase 0)', () => {
   const { countsInArea, xpByElement, xpOutsideAreas } = mod.exports;
   const f = fixture(), s = () => f.core.getState();
-  const habit = s().addHabit({ title: 'Respirar', elementId: 'ar', areaId: null, recurrenceType: 'DAILY', recurrenceConfig: {} });
+  const habit = s().addHabit({ title: 'Respirar', elementId: 'ar', areaId: 'area-estudos', recurrenceType: 'DAILY', recurrenceConfig: {} });
   s().completeHabit(habit.id, 15);
-  const task = s().addTask({ title: 'Escrever', elementId: 'fogo' });
+  const task = s().addTask({ title: 'Escrever', elementId: 'fogo', areaId: 'area-carreira' });
   s().completeTask(task.id, 20);
   s().completeNativeAction({ sessionId: crypto.randomUUID(), title: 'Treino A', baseValue: 3, durationSeconds: 1800, completedAt: new Date().toISOString(), effortLevel: 2 });
   const quest = s().addQuest({ title: 'Conquista', xpBonus: 40, elementId: 'ar' });

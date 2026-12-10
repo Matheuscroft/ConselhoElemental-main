@@ -132,7 +132,7 @@ export interface Action extends BaseItem {
   actualTimeMinutes: number | null;
   completedScore?: number | null;
   /** What a completed valuable leaf paid. `points` (1:1, from 01/12/2026) and `fireSpark` are absent on older receipts. */
-  completionXp?: { amount: number; elementId: ElementId; ruleset: 'ritual-leaf-xp-v1'; points?: number; fireSpark?: number; /** Clareza do Planejamento: Ar for doing what was planned ahead (ADR-009). */ airPlan?: number };
+  completionXp?: { amount: number; elementId: ElementId; ruleset: 'ritual-leaf-xp-v1'; points?: number; fireSpark?: number; /** Clareza do Planejamento: Ar for doing what was planned ahead (ADR-009). */ airPlan?: number; /** Done while the encargo had no area (Matheus, 10/12/2026): its points wait, in no element, until it gets one; `elementId` is not used then. */ guardado?: boolean };
   completedAt?: Date | null;
   areaSecondaryId1: string | null;
   areaSecondaryId2: string | null;
@@ -280,6 +280,8 @@ export interface HabitCompletion {
   oficio?: import('@/lib/oficio/jornada').ConclusaoDoOficio;
   /** Faísca de Fogo paid with this completion (from 01/12/2026). */
   fireSpark?: number;
+  /** Done while the ciclo had no area (Matheus, 10/12/2026): its points wait, in no element, until the ciclo gets one. */
+  xpGuardado?: boolean;
   plannedScoreAtCompletion?: number;
   executedScore?: number;
   actualEffortLevel?: number;

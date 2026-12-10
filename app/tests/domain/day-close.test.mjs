@@ -22,7 +22,8 @@ const zero = { fogo: 0, agua: 0, ar: 0, terra: 0 };
 function setup() {
   const f = fixture(), s = () => f.core.getState();
   const habit = name => {
-    const h = s().addHabit({ title: name, elementId: 'agua', recurrenceType: 'DAILY', recurrenceConfig: {} });
+    // An area of Água: with no area the points wait for one (10/12/2026).
+    const h = s().addHabit({ title: name, elementId: 'agua', areaId: 'area-emocoes', recurrenceType: 'DAILY', recurrenceConfig: {} });
     f.core.setState(state => ({ habits: state.habits.map(item => item.id === h.id ? { ...item, createdAt: at(2026, 11, 1), startDate: at(2026, 11, 1) } : item) }));
     return h;
   };
@@ -37,7 +38,7 @@ test('the day closer is pure', () => {
 test('what was due: ciclos scheduled that day, active sequences and encargos with that date', () => {
   const state = {
     habits: [
-      { id: 'daily', recurrenceType: 'DAILY', recurrenceConfig: {}, createdAt: '2026-11-01', elementId: 'fogo' },
+      { id: 'daily', recurrenceType: 'DAILY', recurrenceConfig: {}, createdAt: '2026-11-01', elementId: 'fogo', areaId: 'area-carreira' },
       { id: 'mondays', recurrenceType: 'WEEKLY', recurrenceConfig: { daysOfWeek: [1] }, createdAt: '2026-11-01', elementId: 'ar' },
       { id: 'later', recurrenceType: 'DAILY', recurrenceConfig: {}, createdAt: '2026-12-10', elementId: 'ar' },
       { id: 'member', recurrenceType: 'DAILY', recurrenceConfig: {}, createdAt: '2026-11-01', elementId: 'ar', controlledBySequenceId: 'seq' },

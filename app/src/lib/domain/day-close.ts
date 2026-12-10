@@ -12,6 +12,7 @@
 import { operationalDateKey, recurrenceMatchesDate } from '../temporal/recurrence';
 import { chaveDoDia, previstoDoDia, type Excecao, type Oficio } from '../oficio/jornada';
 import { isPeriodHabit, occurrenceOf, timesOf } from '../temporal/periodo';
+import { semArea } from '../areas/sem-area';
 import type { ElementId, RecurrenceConfig, RecurrenceType } from '@/types';
 
 type Data = Record<string, unknown>;
@@ -64,7 +65,8 @@ export function dueOnDate(state: { habits?: unknown; cycleSequences?: unknown; t
       due.push({ ref: `habit:${habit.id}`, element: 'fogo' });
       continue;
     }
-    const element = ELEMENTS.includes(habit.elementId as ElementId) ? habit.elementId as ElementId : null;
+    // Sem área, no element (Matheus, 10/12/2026): its milestones wait until it gets an area.
+    const element = !semArea(habit.areaId) && ELEMENTS.includes(habit.elementId as ElementId) ? habit.elementId as ElementId : null;
     // Ciclo of a period: one occurrence per week, month or year, closed on the period's last day.
     if (isPeriodHabit(habit as never)) {
       const window = occurrenceOf(habit as never, dayKey);

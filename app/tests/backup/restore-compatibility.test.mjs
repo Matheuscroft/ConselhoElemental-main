@@ -94,7 +94,7 @@ test('a real app-created task with direct and nested legacy items restores witho
  const f=fixture();const task=f.core.getState().addTask({title:'Sintético'});
  f.core.getState().addTaskItem(task.id,{title:'Direto'});
  const child=f.core.getState().tasks[0].childItems[0];f.core.getState().addTaskItem(task.id,{title:'Neto'},child.id);
- const habit=f.core.getState().addHabit({title:'Prática sintética',elementId:'ar',plannedTimeMinutes:5,plannedPoints:2});
+ const habit=f.core.getState().addHabit({title:'Prática sintética',elementId:'ar',areaId:'area-estudos',plannedTimeMinutes:5,plannedPoints:2});
  f.core.getState().completeHabit(habit.id,5,new Date(2026,9,28,12));
  const snapshot=JSON.parse(JSON.stringify(f.captureProgress(origin))),before=JSON.stringify(snapshot);
  snapshot.appVersion='0.1.130'; // Same producer as the phone screenshot; archive remains untouched by import.
@@ -121,7 +121,7 @@ test('app-created quest and mission tasks/habits retain canonical roots and cont
  const f=fixture(),s=f.core.getState();const project=s.addProject({title:'Projeto sintético'});s.addMissionToProject(project.id,{title:'Missão sintética'});
  const mission=f.core.getState().projects[0].missions[0];const quest=s.addQuest({title:'Jornada sintética'});
  for(const [addTask,addHabit] of [[data=>s.addTaskToQuest(quest.id,data),data=>s.addHabitToQuest(quest.id,data)],[data=>s.addTaskToMission(project.id,mission.id,data),data=>s.addHabitToMission(project.id,mission.id,data)]]){
-  addTask({title:'Ritual sintético'});addHabit({title:'Ciclo sintético',elementId:'ar',plannedTimeMinutes:5,plannedPoints:2});
+  addTask({title:'Ritual sintético'});addHabit({title:'Ciclo sintético',elementId:'ar',areaId:'area-estudos',plannedTimeMinutes:5,plannedPoints:2});
  }
  s.completeHabit(f.core.getState().habits[0].id,5,new Date(2026,10,6,12));
  const snapshot=JSON.parse(JSON.stringify(f.captureProgress(origin)));snapshot.appVersion='0.1.130';const original=JSON.stringify(snapshot);

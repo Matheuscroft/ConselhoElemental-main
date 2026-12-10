@@ -164,6 +164,18 @@ Regra em `src/lib/cycles/area-split.ts`; decisão no [ADR-006](../04-ADRs/ADR-00
 - O Treino não divide: pontua em Terra pelo próprio caminho.
 - O aviso de conclusão mostra cada parcela.
 
+### 3.4 Sem área: pontos guardados (Matheus, 10/12/2026)
+
+Regra em `src/lib/areas/sem-area.ts` e `src/lib/domain/ledger.ts`.
+
+- Sem área não há elemento: o item sem área (encargo com `areaId` vazio, ciclo `sem-categoria`, jornada ou projeto `area-sem-categoria`) não pontua Terra nem outro elemento.
+- A conclusão vale o mesmo que com área e fica guardada: o recibo grava `xpGuardado` (ciclo) ou `guardado` (encargo) e o elemento só é lido quando o item ganha uma área. Os pontos, a Faísca de Fogo, os +10% de Ar do encargo planejado e os Marcos de Consistência vão então ao elemento da área, sem migração; tirar a área de novo os guarda outra vez.
+- Desfazer uma conclusão guardada não tira nada de nenhum elemento.
+- O dia continua contando: o item sem área entra no previsto do dia e no Impecável (a Harmonia paga todos os elementos). O +1 de Ar por planejar também continua, porque premia o planejar.
+- Acabou o +1 por deixar sem categoria: o mesmo item vale o mesmo com ou sem área.
+- Conclusões antigas que já pagaram Terra ficam como estão.
+- O aviso de conclusão diz "guardados" e pede uma área; o painel de pontos mostra o total guardado.
+
 ## 4. Prana — Energia Vital
 
 `prana_level` representa a energia vital disponível ao usuário, limitado ao intervalo `[0, 100]`. O Prana não é uma recompensa de interface nem um prêmio por limpar listas: a única operação de domínio que o recupera é a conclusão de uma tarefa ou hábito com `task_energy_type = 'RESTORATIVE'`, processada pelas regras desta seção. Conclusões comuns, Ressonância, bônus diários, Marcos de Consistência, badges, Quests e Projetos nunca restauram Prana. Débitos por esforço e reversões explícitas por Undo continuam permitidos. O delta efetivamente aplicado deve ser registrado em cada execução.

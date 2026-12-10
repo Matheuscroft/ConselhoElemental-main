@@ -5,7 +5,8 @@ import { fixture } from './load-store.mjs';
 const fields = { terra: 'xp_earth', fogo: 'xp_fire', agua: 'xp_water', ar: 'xp_air' };
 const values = state => Object.fromEntries(Object.entries(fields).map(([element, key]) => [element, state.user[key]]));
 
-test('chosen ritual element without category survives creation, completion, reload and exact Undo', async () => {
+// Since 10/12/2026 (Matheus) an encargo with no area has no element: what it earns waits, in no element, for an area.
+test('an encargo with no area keeps its points in no element through completion, reload and exact Undo', async () => {
   for (const elementId of Object.keys(fields)) {
     const { store } = fixture();
     const before = values(store.getState());
@@ -16,19 +17,19 @@ test('chosen ritual element without category survives creation, completion, relo
     const current = store.getState().tasks.find(item => item.id === task.id);
     const receipt = current.completionXp;
     assert.ok(receipt.amount > 0);
-    assert.equal(receipt.elementId, elementId);
-    // The chosen element gets the encargo's points; Fogo also gets the Faísca (Matheus, 01/12/2026).
-    for (const [element, key] of Object.entries(fields)) assert.equal(store.getState().user[key], before[element] + (element === elementId ? receipt.amount : 0) + (element === 'fogo' ? receipt.fireSpark : 0));
+    assert.equal(receipt.guardado, true);
+    // No element moves, not the stored one, not Fogo's Faísca: the points wait for an area.
+    assert.deepEqual(values(store.getState()), before);
     await store.persist.rehydrate();
-    assert.equal(store.getState().tasks.find(item => item.id === task.id).elementId, elementId);
+    assert.equal(store.getState().tasks.find(item => item.id === task.id).completionXp.guardado, true);
     store.getState().completeTask(task.id, 20);
-    assert.equal(store.getState().user[fields[elementId]], before[elementId] + receipt.amount + (elementId === 'fogo' ? receipt.fireSpark : 0));
+    assert.deepEqual(values(store.getState()), before);
     store.getState().uncompleteTask(task.id);
     assert.deepEqual(values(store.getState()), before);
   }
 });
 
-test('primary area classification aligns root/canonical action, nested item and custom area without rewriting paid history', () => {
+test('primary area classification aligns root/canonical action, nested item and custom area; the area given later receives what was kept', () => {
   const { store } = fixture();
   const area = store.getState().addCustomArea('Conexões QA', 'agua');
   const task = store.getState().addTask({ title: 'Ritual QA', areaId: area.id });
@@ -38,14 +39,17 @@ test('primary area classification aligns root/canonical action, nested item and 
   store.getState().completeTask(task.id, 15);
   const userBefore = values(store.getState());
   const paid = store.getState().tasks[0].completionXp;
+  assert.equal(paid.guardado, true, 'done with no area: kept');
   store.getState().updateTask(task.id, { areaId: area.id });
   assert.equal(store.getState().tasks[0].elementId, 'agua');
   assert.equal(store.getState().actions.find(action => action.id === task.id).elementId, 'agua');
-  assert.deepEqual(store.getState().tasks[0].completionXp, paid);
-  assert.deepEqual(values(store.getState()), userBefore);
+  assert.deepEqual(store.getState().tasks[0].completionXp, paid, 'the receipt itself is not rewritten');
+  // The custom area of Água receives what was kept, and Fogo its Faísca; Ar, the element it had, nothing.
+  assert.equal(store.getState().user.xp_water, userBefore.agua + paid.amount);
+  assert.equal(store.getState().user.xp_fire, userBefore.fogo + paid.fireSpark);
+  assert.equal(store.getState().user.xp_air, userBefore.ar);
   store.getState().uncompleteTask(task.id);
-  assert.equal(store.getState().user.xp_air, userBefore.ar - paid.amount);
-  assert.equal(store.getState().user.xp_water, userBefore.agua);
+  assert.deepEqual(values(store.getState()), userBefore);
   const parent = store.getState().addTask({ title: 'Pai', elementId: 'terra' });
   store.getState().addTaskItem(parent.id, { title: 'Filho', areaId: area.id });
   let child = store.getState().tasks.find(item => item.id === parent.id).childItems[0];

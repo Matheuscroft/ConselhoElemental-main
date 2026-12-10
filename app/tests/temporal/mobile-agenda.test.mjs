@@ -239,7 +239,7 @@ test('quick cycle is born with the effort and time chosen in the form, which dec
   for (const [esforco, minutos] of [[1, 0], [3, 15], [5, 60]]) {
     const f = fixture();
     const scope = { quickCreateCycleName: 'Estudar', quickCreateCycleSchedule: { type: 'DAILY', config: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] } }, selectedDate: date, validateRecurrence,
-      addHabit: f.store.getState().addHabit, quickCreateAreaId: null, quickCreateSubareaId: null, setQuickCreateSubareaId: () => {}, quickCreateEffort: esforco, quickCreateMinutes: minutos, allAreasForEdit: [],
+      addHabit: f.store.getState().addHabit, quickCreateAreaId: 'area-saude', quickCreateSubareaId: null, setQuickCreateSubareaId: () => {}, quickCreateEffort: esforco, quickCreateMinutes: minutos, allAreasForEdit: [{ id: 'area-saude', name: 'Saúde', elementId: 'terra' }],
       setQuickCreateElement: () => {}, setQuickCreateAreaId: () => {}, setQuickCreateEffort: () => {}, setQuickCreateMinutes: () => {}, setQuickCreateCycleName: () => {}, setQuickCreateCycleSchedule: () => {},
       setQuickCreateCycleError: () => {}, setShowQuickCreateCycle: () => {} };
     assert.equal(new Function(...Object.keys(scope), `${js}; return handler;`)(...Object.values(scope))(), true);

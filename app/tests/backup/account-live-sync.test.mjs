@@ -214,8 +214,8 @@ test('the account refusing this session while it still works: the deletion check
 // Matheus, 30/11/2026: two air cycles completed on the phone, only one showed on the notebook.
 async function airCycles(){
  const f=await setup();
- const a=f.local.core.getState().addHabit({title:'Respirar',elementId:'ar',recurrenceType:'DAILY',recurrenceConfig:{}});
- const b=f.local.core.getState().addHabit({title:'Caminhar ao ar livre',elementId:'ar',recurrenceType:'DAILY',recurrenceConfig:{}});
+ const a=f.local.core.getState().addHabit({title:'Respirar',elementId:'ar',areaId:'area-estudos',recurrenceType:'DAILY',recurrenceConfig:{}});
+ const b=f.local.core.getState().addHabit({title:'Caminhar ao ar livre',elementId:'ar',areaId:'area-estudos',recurrenceType:'DAILY',recurrenceConfig:{}});
  await cutover(f);
  const phone=fixture([...f.local.memory]);
  const phoneStorage={getItem:k=>phone.memory.get(k)??null,setItem:(k,v)=>phone.memory.set(k,v),removeItem:k=>phone.memory.delete(k)};

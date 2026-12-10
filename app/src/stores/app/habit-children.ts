@@ -2,6 +2,7 @@
 import { completionDateKey, completionDay } from '@/lib/cycles/completion-day';
 import { applyCycleXpDelta } from '@/lib/cycles/reward-ledger';
 import { fireSparkOf } from '@/lib/domain/ledger';
+import { semArea } from '@/lib/areas/sem-area';
 import { getSequencePositionForDate } from '@/lib/temporal/sequence-position';
 import type { Habit, HabitCompletion, Action } from '@/types';
 import { AREAS, DEFAULT_SCORES } from '@/constants';
@@ -359,6 +360,8 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
           xpAwarded: Number.isFinite(targetExecutedScore) ? targetExecutedScore : 0,
           xpElementId: targetHabit.elementId,
           xpRuleset: oficio ? REGRA_DO_OFICIO : 'cycle-xp-v1',
+          // Sem área, no element: the points wait until the ciclo gets an area (Matheus, 10/12/2026).
+          ...(semArea(targetHabit.areaId) ? { xpGuardado: true } : {}),
           ...(oficio ? { oficio: oficio.conclusao } : {}),
           ...sharesOf(targetHabit, targetExecutedScore),
           ...(targetHabit.sourceModule === 'modulo_leitura' && targetHabit.sourceRefId ? { leitura: { bookId: targetHabit.sourceRefId, ...voltaDe(targetHabit.sourceRefId) } } : {}),
@@ -399,6 +402,7 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
                     xpAwarded: shouldAutoCompleteDescendant ? calculateHabitExecutedScore(habit, 0) : 0,
                     xpElementId: habit.elementId,
                     xpRuleset: 'cycle-xp-v1',
+                    ...(semArea(habit.areaId) ? { xpGuardado: true } : {}),
                     ...(shouldAutoCompleteDescendant ? sharesOf(habit, calculateHabitExecutedScore(habit, 0)) : {}),
                     ...(shouldAutoCompleteDescendant && calculateHabitExecutedScore(habit, 0) > 0 ? { fireSpark: fireSparkOf(calculateHabitExecutedScore(habit, 0)) } : {}),
                   };
