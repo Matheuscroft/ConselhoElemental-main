@@ -9,6 +9,8 @@ import { CenaForja } from '@/components/forge/CenaForja';
 import { EstadoVazioForja } from '@/components/forge/EstadoVazioForja';
 import { ForgeDraftCard } from '@/components/forge/ForgeDraftCard';
 import { INVOCATION_TYPES, type InvocationType } from '@/components/invocation/InvocationChoices';
+import { BotaoDeExemplos } from '@/components/criacao/GuiaDeExemplos';
+import { nomeDaArea, oQueVaiVirar, preenchimentoDoExemplo, propostaDoExemplo, sugerirExemplo, type PreenchimentoDoExemplo } from '@/components/criacao/exemplos-de-criacao';
 import { useAppStore } from '@/stores/appStore';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { CapaDeAba } from '@/components/ui/CapaDeAba';
@@ -47,6 +49,8 @@ function ForgeWorkspace() {
   const [editTitle, setEditTitle] = useState('');
   const [editNotes, setEditNotes] = useState('');
   const [classification, setClassification] = useState<Classification | null>(null);
+  /** The example of the creation guide chosen for this draft: it brings the type, the deadline or rhythm and the area. */
+  const [proposta, setProposta] = useState<PreenchimentoDoExemplo | null>(null);
   const [feedback, setFeedback] = useState<(ForgeFeedbackValue & { n: number }) | null>(null);
   const feedbackSeq = useRef(0);
   // The newest idea glows for a moment, and the pane that kept it lights up once.
@@ -57,6 +61,15 @@ function ForgeWorkspace() {
   const query = search.trim().toLocaleLowerCase('pt-BR');
   const visibleDrafts = drafts.filter(draft => `${draft.title} ${draft.notes ?? ''}`.toLocaleLowerCase('pt-BR').includes(query));
   const selectedType = TYPES.find(type => type.id === classification);
+  // The example the idea looks like, by its words; it only applies while its type is the one chosen.
+  const sugestao = dialog?.mode === 'classify' && selectedDraft ? sugerirExemplo(`${selectedDraft.title} ${selectedDraft.notes ?? ''}`) : null;
+  const propostaAtiva = proposta && proposta.tipo === classification ? proposta : null;
+  function usarExemplo(id: string) {
+    const exemplo = preenchimentoDoExemplo(id);
+    if (!exemplo) return;
+    setProposta(exemplo);
+    setClassification(exemplo.tipo);
+  }
 
   // `n` makes every announcement a new element, so the celebration plays again for the next idea.
   function announce(value: ForgeFeedbackValue) {
@@ -76,6 +89,7 @@ function ForgeWorkspace() {
     dialogCommitted.current = false;
     setDialog({ mode, id });
     setClassification(null);
+    setProposta(null);
     setEditTitle(draft.title);
     setEditNotes(draft.notes ?? '');
     setError('');
@@ -124,7 +138,7 @@ function ForgeWorkspace() {
     setError('');
     setFeedback(null);
     try {
-      const id = convertDraft(selectedDraft.id, classification);
+      const id = convertDraft(selectedDraft.id, classification, propostaAtiva ? propostaDoExemplo(propostaAtiva) : undefined);
       const state = useAppStore.getState();
       const items = { ACTION: state.tasks, HABIT: state.habits, QUEST: state.quests, PROJECT: state.projects }[classification];
       if (!id || state.drafts.some(item => item.id === selectedDraft.id) || !items.some(item => item.id === id)) throw new Error('Conversion not confirmed');
@@ -218,11 +232,25 @@ function ForgeWorkspace() {
           <div className="ds-folha-pe"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setDialog(null)}>Cancelar</button><button type="submit" className="ds-botao" data-tipo="primario" disabled={!editTitle.trim()}>Salvar alterações</button></div>
         </form> : selectedDraft && <>
           <div className="forge-selected-draft"><ArcaneIcon name="forja" size={24} /><strong>{selectedDraft.title}</strong></div>
+          {dialog?.mode === 'classify' && <section className="forge-sugestao" aria-labelledby="forge-sugestao-titulo">
+            <h3 id="forge-sugestao-titulo" className="forge-bloco-titulo">{sugestao ? 'Parece com um exemplo do guia' : 'Na dúvida, veja os exemplos'}</h3>
+            {sugestao && <p className="forge-sugestao-texto"><strong>{sugestao.titulo}</strong>: {sugestao.tipo === 'ACTION' ? 'Encargo' : 'Ciclo'}. {sugestao.comoFica} Área: {nomeDaArea(sugestao.areaId, sugestao.subareaId)}.</p>}
+            <div className="forge-sugestao-acoes">
+              {sugestao && <button type="button" className="ds-botao" data-tipo="secundario" aria-pressed={propostaAtiva?.exemplo.id === sugestao.id} onClick={() => usarExemplo(sugestao.id)}>Usar esta sugestão</button>}
+              <BotaoDeExemplos rotulo={sugestao ? 'Escolher outro exemplo' : 'Exemplos: o que criar?'} rotuloDoItem="Usar este" aoCriar={usarExemplo}
+                apoio="Escolha o caso que mais se parece com a ideia: o tipo, o prazo ou o ritmo e a área vêm com ele, e você confere antes de criar." />
+            </div>
+          </section>}
           {dialog?.mode === 'classify' && <fieldset className="forge-types"><legend className="sr-only">Formato da atividade</legend>
             {TYPES.map(type => <label key={type.id} className="ds-linha" data-selecionada={classification === type.id ? '' : undefined}><input type="radio" name="forge-type" value={type.id} checked={classification === type.id} onChange={() => setClassification(type.id)} />
               <ArcaneIcon name={type.icon} size={28} /><span><strong>{type.name}</strong><small>{type.description}</small></span><span className="forge-type-check" aria-hidden="true"><ArcaneIcon name="concluir" size={20} /></span>
             </label>)}
           </fieldset>}
+          {dialog?.mode === 'classify' && classification && <section className="forge-vai-virar" aria-labelledby="forge-vai-virar-titulo" aria-live="polite">
+            <h3 id="forge-vai-virar-titulo" className="forge-bloco-titulo">O que vai virar</h3>
+            <dl>{oQueVaiVirar(classification, selectedDraft.title, proposta).map(linha => <div key={linha.rotulo}><dt>{linha.rotulo}</dt><dd>{linha.valor}</dd></div>)}</dl>
+            <p className="ds-nota">{propostaAtiva ? `Pelo exemplo "${propostaAtiva.exemplo.titulo}". ` : ''}A ideia sai da Forja e vira este item; dá para ajustar depois, na lista dele.</p>
+          </section>}
           <div className="ds-folha-pe"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setDialog(null)}>Cancelar</button>
             <button type="button" className="ds-botao" data-tipo={dialog?.mode === 'delete' ? 'perigo' : 'primario'} disabled={dialog?.mode === 'classify' && !classification} onClick={dialog?.mode === 'delete' ? removeDraft : classifyDraft}>
               {dialog?.mode === 'delete' ? 'Excluir rascunho' : selectedType ? `Criar ${selectedType.name}` : 'Escolha o formato'}

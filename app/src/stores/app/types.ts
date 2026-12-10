@@ -1,5 +1,6 @@
 /** The main store: its state and actions (`useAppStore` in `src/stores/appStore.ts`). */
 import type { ProfileReminders, ReminderMutation } from '@/lib/reminders/profile-reminders';
+import type { PropostaDoRascunho } from '@/components/criacao/exemplos-de-criacao';
 import type { EntradaLivro, FocoDaLeitura, Livro, PlanoDeLeitura } from '@/lib/leitura/livros';
 import type { EntradaMare, RegistroMare } from '@/lib/mare/registros';
 import type { EntradaDeSono, RegistroDeSono, RepousoSettings } from '@/lib/repouso/noites';
@@ -193,7 +194,11 @@ export interface AppState {
   addDraft: (title: string, notes?: string) => Draft;
   updateDraft: (draftId: string, updates: Partial<Draft>) => void;
   deleteDraft: (draftId: string) => void;
-  convertDraft: (draftId: string, type: 'ACTION' | 'HABIT' | 'QUEST' | 'PROJECT') => string | null;
+  /**
+   * Turns a draft into what it was classified as. `proposta` (an example of the creation guide) adds the area, and
+   * the deadline of an encargo or the rhythm of a cycle: the same fields the Invocar saves, under the same rules.
+   */
+  convertDraft: (draftId: string, type: 'ACTION' | 'HABIT' | 'QUEST' | 'PROJECT', proposta?: PropostaDoRascunho) => string | null;
   
   // ========== LEITURA (src/stores/app/reading.ts) ==========
   books: Livro[];

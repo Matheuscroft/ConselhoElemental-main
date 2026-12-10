@@ -78,7 +78,7 @@ function fixture(page, client = null) {
     if (id === 'react-router-dom') return { useNavigate: () => () => {}, useLocation: () => ({ state: null }) };
     if (id.includes('InvocationChoices')) return { ...Object.fromEntries(['InvocationChoices', 'PassoDaInvocacao'].map(n => [n, n])), INVOCATION_TYPES: types, INVOCATION_PLACEHOLDERS: Object.fromEntries(types.map(t => [t.id, `Ex.: ${t.id}`])) };
     if (id.includes('invocation-payload')) return payload;
-    if (id.includes('exemplos-de-criacao')) return { preenchimentoDoExemplo: () => null };
+    if (id.includes('exemplos-de-criacao')) return { preenchimentoDoExemplo: () => null, sugerirExemplo: () => null, oQueVaiVirar: () => [], nomeDaArea: () => '', propostaDoExemplo: () => undefined };
     if (id === '@/constants') return { AREAS: [{ id: 'area', elementId: 'terra' }], ELEMENTS: { terra: { name: 'Terra' } }, EFFORT_LABELS: Object.fromEntries([1, 2, 3, 4, 5].map(n => [n, { label: 'Esforco', description: 'Descricao' }])) };
     if (id.includes('useMotionPreference')) return { useMotionPreference: () => true };
     if (id === '@/lib/supabase') return { isSupabaseAuthEnabled: !!client, supabase: client };

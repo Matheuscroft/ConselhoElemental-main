@@ -68,3 +68,15 @@
 .forge-feedback-content a { grid-column: 2; width: fit-content; }
 .forge-feedback-seal { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid currentColor; border-radius: 50%; }
 .forge-feedback:focus-visible { outline: 2px solid rgb(var(--el-gold) / 0.6); outline-offset: 2px; }
+
+/* Classificar ideia guided by the creation guide: the suggestion, then exactly what the draft becomes. */
+.forge-dialog h3.forge-bloco-titulo { margin: 0 0 6px; font-family: var(--ds-font-body); font-size: var(--ds-text-small); font-weight: 600; color: rgb(var(--el-gold)); }
+.forge-sugestao, .forge-vai-virar { margin: 0 0 12px; padding: 12px 14px; border-radius: var(--ds-raio-controle); background: var(--ds-surface-sunken); border: 1px solid rgb(var(--el-muted) / .22); }
+.forge-sugestao-texto { margin: 0 0 8px; font-size: var(--ds-text-small); line-height: 1.5; }
+.forge-sugestao-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.forge-sugestao-acoes .ds-botao[aria-pressed='true'] { border-color: rgb(var(--el-gold)); color: rgb(var(--el-gold)); }
+.forge-vai-virar dl { display: grid; gap: 4px; margin: 0 0 8px; }
+.forge-vai-virar dl > div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; font-size: var(--ds-text-small); }
+.forge-vai-virar dt { color: rgb(var(--el-muted)); }
+.forge-vai-virar dd { margin: 0; overflow-wrap: anywhere; }
+.forge-vai-virar .ds-nota { margin: 0; font-size: var(--ds-text-micro); }

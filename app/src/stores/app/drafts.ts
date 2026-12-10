@@ -35,10 +35,13 @@ export const createDraftsSlice = (set: StoreSet, get: StoreGet) => ({
         }));
       },
       
-      convertDraft: (draftId, type) => {
+      convertDraft: (draftId, type, proposta) => {
         const { drafts } = get();
         const draft = drafts.find((d) => d.id === draftId);
         if (!draft) return null;
+        // The proposed area, only when it exists; its element is the item's (no area: no category, as before).
+        const area = proposta?.areaId ? [...AREAS, ...get().customAreas].find((item) => item.id === proposta.areaId) : undefined;
+        const subareaId = area && proposta?.subareaId ? proposta.subareaId : null;
         
         let newId: string | null = null;
         
@@ -52,8 +55,10 @@ export const createDraftsSlice = (set: StoreSet, get: StoreGet) => ({
               baseValue: DEFAULT_SCORES.RITUAL.baseValue,
               effortLevel: DEFAULT_SCORES.RITUAL.effortLevel,
               plannedTimeMinutes: DEFAULT_SCORES.RITUAL.plannedTimeMinutes,
-              areaId: null, // Sem categoria = +1 ponto
-              elementId: 'terra',
+              areaId: area?.id ?? null, // Sem área: os pontos ficam guardados até escolher uma
+              ...(subareaId ? { subareaId } : {}),
+              elementId: area?.elementId ?? 'terra',
+              ...(proposta?.dueDate ? { dueDate: proposta.dueDate, ...(proposta.dueScope ? { dueScope: proposta.dueScope } : {}) } : {}),
             });
             newId = task.id;
             break;
@@ -62,11 +67,13 @@ export const createDraftsSlice = (set: StoreSet, get: StoreGet) => ({
             const habit = get().addHabit({
               title: draft.title,
               description: draft.notes || '',
-              areaId: 'sem-categoria',
-              elementId: 'terra',
+              areaId: area?.id ?? 'sem-categoria',
+              ...(subareaId ? { subareaId } : {}),
+              elementId: area?.elementId ?? 'terra',
               plannedTimeMinutes: DEFAULT_SCORES.CICLO.plannedTimeMinutes,
               plannedPoints: DEFAULT_SCORES.CICLO.plannedPoints,
-              recurrenceType: 'DAILY',
+              recurrenceType: proposta?.recurrenceType ?? 'DAILY',
+              ...(proposta?.recurrenceType && proposta.recurrenceConfig ? { recurrenceConfig: proposta.recurrenceConfig } : {}),
             });
             newId = habit.id;
             break;
