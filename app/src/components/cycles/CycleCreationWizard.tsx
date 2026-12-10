@@ -73,7 +73,7 @@ export function conteudoDoRitmo({ ritmo, onRitmo, editor, personalizar, onPerson
         })}
       </div>
       <button type="button" className="ds-elo cr-personalizar" aria-expanded={personalizar} onClick={() => onPersonalizar(!personalizar)}>
-        <ArcaneIcon name="chevron" size={16} />{personalizar ? 'Fechar a agenda completa' : 'Personalizar (mensal, anual, data final)'}
+        <ArcaneIcon name="chevron" size={16} />{personalizar ? 'Fechar a agenda completa' : 'Mais ritmos: N vezes por semana, a cada N dias, mensal, anual'}
       </button>
       {personalizar ? <div className="cr-editor">{editor}</div> : null}
       <h4 className="cr-subtitulo">Quanto vale?</h4>
