@@ -93,6 +93,15 @@ details.caldeirao-vidro[open] { padding-bottom: 16px; }
 .caldeirao-resultados button { inline-size: 100%; display: grid; gap: 2px; text-align: start; padding: 10px 12px; min-block-size: 44px; cursor: pointer; color: inherit; font-family: inherit; font-size: var(--ds-text-small); background: transparent; border: 1px solid rgb(var(--el-muted) / .22); border-radius: 12px; }
 .caldeirao-resultados small { color: rgb(var(--el-muted)); }
 
+.caldeirao-resultados .caldeirao-salva { display: flex; gap: 6px; }
+.caldeirao-resultados .caldeirao-salva button:first-child { flex: 1; min-width: 0; }
+.caldeirao-resultados .caldeirao-salva button:last-child { inline-size: 44px; place-items: center; }
+.caldeirao .biblioteca-leitor { display: grid; gap: 8px; margin-block: 8px; }
+.caldeirao .biblioteca-leitor video { inline-size: 100%; max-block-size: 40dvh; object-fit: cover; border-radius: 12px; background: rgb(var(--el-muted) / .12); }
+.caldeirao .biblioteca-leitor p { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.caldeirao .biblioteca-leitor p:empty { display: none; }
+.caldeirao .biblioteca-acoes { display: flex; flex-wrap: wrap; gap: 12px; }
+
 /* Em Ciclos e no Santuário. */
 .caldeirao-ciclo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .caldeirao-ciclo ul, .caldeirao-cartao-refeicoes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 140px; }
@@ -108,3 +117,18 @@ details.caldeirao-vidro[open] { padding-bottom: 16px; }
 .caldeirao-cartao-anel small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); white-space: nowrap; }
 .sp-caldeirao .caldeirao-de { display: none; }
 .sp-caldeirao .caldeirao-kcal { dominant-baseline: middle; }
+.caldeirao-ingrediente { display: grid; grid-template-columns: minmax(0, 1fr) 6rem auto; align-items: center; gap: 8px; font-size: var(--ds-text-small); }
+.caldeirao textarea { inline-size: 100%; box-sizing: border-box; padding: 8px 12px; font: inherit; color: inherit; background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .4); border-radius: 10px; resize: vertical; }
+.caldeirao-form .caldeirao-consentimento { display: flex; gap: 10px; align-items: flex-start; color: rgb(var(--el-muted)); line-height: 1.5; }
+.caldeirao-consentimento input { flex: none; inline-size: 20px; block-size: 20px; margin: 2px 0 0; }
+.caldeirao-descritos { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.caldeirao-descritos li { display: grid; grid-template-columns: minmax(0, 1fr) 6rem; gap: 6px; font-size: var(--ds-text-small); }
+.caldeirao-descritos li > :is(span, small) { grid-column: 1 / -1; }
+.caldeirao-mes-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.caldeirao-mes-topo h3::first-letter { text-transform: uppercase; }
+.caldeirao-mes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 8px 0; padding: 0; list-style: none; }
+.caldeirao-mes button { inline-size: 100%; min-block-size: 48px; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 4px 0; cursor: pointer; color: inherit; font-family: inherit; background: rgb(var(--el-muted) / .08); border: 0; border-radius: 10px; }
+.caldeirao-mes button:disabled { opacity: .35; cursor: default; }
+.caldeirao-mes small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); min-block-size: 1em; }
+.caldeirao-mes i { inline-size: 6px; block-size: 6px; border-radius: 50%; }
+.caldeirao-mes i[data-feito] { background: var(--caldeirao); }

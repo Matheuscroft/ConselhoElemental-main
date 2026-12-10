@@ -31,6 +31,8 @@ O LLM **nunca** escreve diretamente no banco de dados — ele só pode invocar u
 
 ---
 
+**Leitura do Caldeirão (10/12/2026, [ADR-011](../04-ADRs/ADR-011-Modulo-Alimentacao.md)):** a função `caldeirao-ler` pede ao Gemini os números impressos de um rótulo ou a separação dos alimentos de uma descrição, com saída em JSON. Não chama ferramentas nem escreve no banco; a pessoa confere e salva na tela. Exige login e consentimento; não guarda nem registra o conteúdo.
+
 ## 2. Infraestrutura de Backend
 
 - **Runtime:** Supabase Edge Functions (Deno), uma função dedicada por responsabilidade (`assistant-chat`, `assistant-transcribe`, `assistant-execute-tool`).

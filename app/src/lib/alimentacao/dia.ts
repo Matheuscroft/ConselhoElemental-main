@@ -27,9 +27,16 @@ export interface AlimentacaoSettings extends PerfilDeMeta {
   refeicoes?: Refeicao[];
   /** Ids de alimentos da despensa ou da tabela (`taco:12`). */
   favoritos?: string[];
+  /** Refeições salvas ("meu café de sempre"). */
+  salvas?: RefeicaoSalva[];
 }
 
-export type Origem = 'taco' | 'despensa' | 'rapido' | 'nao_comi';
+/** Um item de refeição salva: o alimento e os valores de quando foi salva. */
+export type ItemSalvo = Pick<Lancamento, 'origem' | 'alimentoId' | 'nome' | 'quantidade' | 'unidade' | 'gramas' | 'kcal' | 'proteina' | 'carbo' | 'gordura' | 'fibra' | 'sodio' | 'acucares'>;
+export interface RefeicaoSalva { id: string; nome: string; itens: ItemSalvo[] }
+export const LIMITES_DAS_SALVAS = { refeicoes: 20, itens: 15, nome: 40 } as const;
+
+export type Origem = 'taco' | 'despensa' | 'receita' | 'rapido' | 'nao_comi';
 
 /** Os valores ficam calculados no lançamento: editar o alimento depois não reescreve o passado. */
 export interface Lancamento {
@@ -67,6 +74,7 @@ export function lerAlimentacao(bruto: unknown): AlimentacaoSettings {
     ...(dados as AlimentacaoSettings),
     refeicoes: Array.isArray(dados.refeicoes) ? dados.refeicoes.filter(REFEICAO_VALIDA) : undefined,
     favoritos: Array.isArray(dados.favoritos) ? dados.favoritos.filter((item): item is string => typeof item === 'string') : undefined,
+    salvas: Array.isArray(dados.salvas) ? dados.salvas.filter((item): item is RefeicaoSalva => REFEICAO_VALIDA(item) && Array.isArray((item as unknown as RefeicaoSalva).itens)) : undefined,
   };
 }
 
@@ -118,7 +126,7 @@ export function gramasDe(alimento: { base: string; medidas: readonly Medida[] },
 }
 
 export function lancarAlimento(
-  alimento: Alimento, origem: 'taco' | 'despensa', quanto: Quantidade,
+  alimento: Alimento, origem: 'taco' | 'despensa' | 'receita', quanto: Quantidade,
   onde: { id: string; dia: string; refeicaoId: string; meta: Meta | null; criadoEm: string },
 ): Lancamento {
   const { gramas, unidade } = gramasDe(alimento, quanto);
@@ -151,6 +159,19 @@ export const naoComi = (onde: { id: string; dia: string; refeicaoId: string; met
   ...onde, origem: 'nao_comi', alimentoId: null, nome: 'Não comi', quantidade: null, unidade: null, gramas: null,
   kcal: 0, proteina: null, carbo: null, gordura: null, fibra: null, sodio: null, acucares: null,
 });
+
+/** Guarda os alimentos de uma refeição para lançar de novo num toque. */
+export function salvarRefeicao(nome: string, itens: readonly Lancamento[], id: string): RefeicaoSalva {
+  const limpo = nome.trim(), comidas = itens.filter(ehAlimento);
+  if (!limpo || limpo.length > LIMITES_DAS_SALVAS.nome) throw new Error(`Dê um nome com até ${LIMITES_DAS_SALVAS.nome} letras.`);
+  if (!comidas.length) throw new Error('A refeição está vazia.');
+  if (comidas.length > LIMITES_DAS_SALVAS.itens) throw new Error(`Uma refeição salva leva até ${LIMITES_DAS_SALVAS.itens} itens.`);
+  return {
+    id, nome: limpo,
+    itens: comidas.map(({ origem, alimentoId, nome: item, quantidade, unidade, gramas, kcal, proteina, carbo, gordura, fibra, sodio, acucares }) =>
+      ({ origem, alimentoId, nome: item, quantidade, unidade, gramas, kcal, proteina, carbo, gordura, fibra, sodio, acucares })),
+  };
+}
 
 /** Os alimentos usados mais recentemente (o último lançamento de cada um). */
 export function recentes(lista: readonly Lancamento[], limite = 12): Lancamento[] {

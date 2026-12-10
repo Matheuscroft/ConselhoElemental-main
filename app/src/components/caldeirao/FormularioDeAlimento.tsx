@@ -1,18 +1,25 @@
 import { useState } from 'react';
 import { CAMPOS_DO_ROTULO, caloriasEstranhas, type Alimento, type Base, type EntradaDeAlimento, type Nutrientes } from '@/lib/alimentacao/alimentos';
+import type { RascunhoDeAlimento } from '@/lib/alimentacao/codigo';
 import { useAppStore } from '@/stores/appStore';
+import { LerRotulo } from './LerRotulo';
 
 const numero = (texto: string): number | null => texto.trim() === '' ? null : Number(texto.replace(',', '.'));
 const texto = (valor: number | null | undefined) => valor === null || valor === undefined ? '' : String(valor).replace('.', ',');
 
 /** O cadastro imita a tabela nutricional do rótulo, na coluna "por 100 g" ou "por 100 ml", para copiar linha por linha. */
-export function FormularioDeAlimento({ editando, nomeInicial = '', aoSalvar }: { editando?: Alimento; nomeInicial?: string; aoSalvar: (alimento: Alimento) => void }) {
-  const [nome, setNome] = useState(editando?.nome ?? nomeInicial);
-  const [marca, setMarca] = useState(editando?.marca ?? '');
-  const [base, setBase] = useState<Base>(editando?.base ?? 'g');
-  const [valores, setValores] = useState<Record<string, string>>(() => Object.fromEntries(CAMPOS_DO_ROTULO.map(campo => [campo.id, texto(editando?.[campo.id])])));
-  const [medidas, setMedidas] = useState(() => (editando?.medidas.length ? editando.medidas : [{ nome: '', quantidade: 0 }]).map(item => ({ nome: item.nome, quantidade: texto(item.quantidade || null) })));
+export function FormularioDeAlimento({ editando, inicial, nomeInicial = '', aoSalvar }: {
+  editando?: Alimento; /** O que o código de barras ou a foto trouxeram, para conferir. */ inicial?: RascunhoDeAlimento;
+  nomeInicial?: string; aoSalvar: (alimento: Alimento) => void;
+}) {
+  const fonte: RascunhoDeAlimento | undefined = editando ?? inicial;
+  const [nome, setNome] = useState(fonte?.nome || nomeInicial);
+  const [marca, setMarca] = useState(fonte?.marca ?? '');
+  const [base, setBase] = useState<Base>(fonte?.base ?? 'g');
+  const [valores, setValores] = useState<Record<string, string>>(() => Object.fromEntries(CAMPOS_DO_ROTULO.map(campo => [campo.id, texto(fonte?.[campo.id])])));
+  const [medidas, setMedidas] = useState(() => (fonte?.medidas?.length ? fonte.medidas : [{ nome: '', quantidade: 0 }]).map(item => ({ nome: item.nome, quantidade: texto(item.quantidade || null) })));
   const [erro, setErro] = useState('');
+  const [lidoDaFoto, setLidoDaFoto] = useState(false);
 
   const nutrientes = Object.fromEntries(CAMPOS_DO_ROTULO.map(campo => [campo.id, numero(valores[campo.id])])) as unknown as Nutrientes;
   const estranhas = numero(valores.kcal) === null ? null : caloriasEstranhas(nutrientes);
@@ -20,12 +27,23 @@ export function FormularioDeAlimento({ editando, nomeInicial = '', aoSalvar }: {
 
   const salvar = (evento: React.FormEvent) => {
     evento.preventDefault();
-    const entrada: EntradaDeAlimento = { ...nutrientes, nome, marca, base, medidas: medidas.map(item => ({ nome: item.nome, quantidade: numero(item.quantidade) ?? 0 })) };
+    const entrada: EntradaDeAlimento = { ...nutrientes, nome, marca, base, codigo: fonte?.codigo, medidas: medidas.map(item => ({ nome: item.nome, quantidade: numero(item.quantidade) ?? 0 })) };
     try { aoSalvar(useAppStore.getState().savePantryFood(entrada, editando?.id)); }
     catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não foi possível salvar.'); }
   };
 
+  /** O que a foto leu entra nos campos; nome e marca já digitados ficam. */
+  const preencher = (lido: RascunhoDeAlimento) => {
+    if (lido.nome && !nome.trim()) setNome(lido.nome);
+    if (lido.base) setBase(lido.base);
+    setValores(Object.fromEntries(CAMPOS_DO_ROTULO.map(campo => [campo.id, texto(lido[campo.id])])));
+    if (lido.medidas?.length) setMedidas(lido.medidas.map(item => ({ nome: item.nome, quantidade: texto(item.quantidade) })));
+    setLidoDaFoto(true);
+  };
+
   return <form className="caldeirao-form" onSubmit={salvar} noValidate>
+    <LerRotulo aoLer={preencher} />
+    {lidoDaFoto && <p className="caldeirao-aviso" role="status">Preenchido pela foto. Confira número por número com o rótulo antes de salvar.</p>}
     <label>Nome<input value={nome} onChange={event => setNome(event.target.value)} maxLength={80} required /></label>
     <label>Marca (opcional)<input value={marca} onChange={event => setMarca(event.target.value)} maxLength={60} /></label>
 

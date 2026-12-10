@@ -6,6 +6,9 @@ import { Anel, Macros } from '@/components/caldeirao/Anel';
 import { CorpoEMetas } from '@/components/caldeirao/CorpoEMetas';
 import { EditarRefeicoes } from '@/components/caldeirao/EditarRefeicoes';
 import { FormularioDeAlimento } from '@/components/caldeirao/FormularioDeAlimento';
+import { FormularioDeReceita } from '@/components/caldeirao/FormularioDeReceita';
+import { SalvarRefeicao } from '@/components/caldeirao/SalvarRefeicao';
+import { Exportar, Mes, Padroes } from '@/components/caldeirao/MesEPadroes';
 import { useCaldeirao } from '@/components/caldeirao/useCaldeirao';
 import { areaHref } from '@/components/elemental/navigation';
 import { AppLayout } from '@/components/layout';
@@ -34,7 +37,7 @@ export function Caldeirao() {
   const selecionado = pedido && /^\d{4}-\d{2}-\d{2}$/.test(pedido) && pedido <= hoje ? pedido : hoje;
   const [fimDaFaixa, setFimDaFaixa] = useState(() => dataDaChave(selecionado));
   const [adicionando, setAdicionando] = useState<Refeicao | null>(null);
-  const [editando, setEditando] = useState<Alimento | 'novo' | null>(null);
+  const [editando, setEditando] = useState<Alimento | 'novo' | 'receita' | null>(null);
   const [apagarTudo, setApagarTudo] = useState(false);
   const [mensagem, setMensagem] = useState('');
 
@@ -124,9 +127,10 @@ export function Caldeirao() {
             {podeRegistrar && refeicao.id && <button type="button" className="caldeirao-mais" aria-label={`Adicionar em ${refeicao.nome}`} onClick={() => setAdicionando(refeicao)}><Plus size={20} aria-hidden="true" /></button>}
           </header>
           {daRefeicao.length > 0 && <ul className="caldeirao-itens">{daRefeicao.map(item => <li key={item.id}>
-            <span>{item.nome}<small>{item.gramas !== null ? `${n(item.quantidade!)} ${item.unidade} · ` : ''}{item.origem === 'nao_comi' ? '' : `${n(item.kcal)} kcal`}</small></span>
+            <span>{item.nome}<small>{item.gramas !== null ? `${n(item.quantidade!)}${item.unidade === 'g' || item.unidade === 'ml' ? '' : ' ×'} ${item.unidade} · ` : ''}{item.origem === 'nao_comi' ? '' : `${n(item.kcal)} kcal`}</small></span>
             <button type="button" className="ds-elo" aria-label={`Apagar ${item.nome}`} onClick={() => agir(() => useAppStore.getState().removeFoodEntry(item.id), 'Lançamento apagado.')}><Trash2 size={16} aria-hidden="true" /></button>
           </li>)}</ul>}
+          {comidas.length > 1 && <SalvarRefeicao nome={refeicao.nome} ids={comidas.map(item => item.id)} aoSalvar={setMensagem} />}
           {podeRegistrar && refeicao.id && !daRefeicao.length && <div className="caldeirao-acoes">
             <button type="button" className="ds-elo" onClick={() => agir(() => useAppStore.getState().skipMeal({ dia: selecionado, refeicaoId: refeicao.id, meta: metaAoLancar }), `${refeicao.nome}: marcado “não comi”.`)}>Não comi</button>
             {anterior.length > 0 && <button type="button" className="ds-elo" onClick={() => repetir(anterior, refeicao.id)}>Repetir da véspera</button>}
@@ -144,24 +148,39 @@ export function Caldeirao() {
         <p className="caldeirao-dica">{comRegistro.length ? `Média dos dias com registro: ${n(media('kcal'))} kcal e ${n(media('proteina'))} g de proteína.` : 'Sem registros nos últimos 7 dias.'}{metaAtual ? ' A linha é a meta.' : ''}</p>
       </section>
 
+      <details className="caldeirao-vidro">
+        <summary>Mês</summary>
+        <Mes lancamentos={lancamentos} refeicoes={refeicoes} aoEscolher={dia => { setFimDaFaixa(dataDaChave(dia)); escolher(dia); window.scrollTo({ top: 0 }); }} />
+      </details>
+
+      <details className="caldeirao-vidro">
+        <summary>Padrões</summary>
+        <Padroes lancamentos={lancamentos} refeicoes={refeicoes} />
+      </details>
+
       <details className="caldeirao-vidro" open={!resultado.meta && !resultado.semMeta && !lancamentos.length}>
         <summary>Corpo e metas</summary>
         <CorpoEMetas />
       </details>
 
       <details className="caldeirao-vidro">
-        <summary>Despensa</summary>
+        <summary>Despensa e receitas</summary>
         {editando
           ? <><button type="button" className="ds-elo" onClick={() => setEditando(null)}><ArrowLeft size={16} aria-hidden="true" />Voltar</button>
-            <FormularioDeAlimento editando={editando === 'novo' ? undefined : editando} aoSalvar={() => setEditando(null)} /></>
+            {editando === 'receita' || (typeof editando === 'object' && editando.receita)
+              ? <FormularioDeReceita editando={editando === 'receita' ? undefined : editando as Alimento} aoSalvar={() => setEditando(null)} />
+              : <FormularioDeAlimento editando={editando === 'novo' ? undefined : editando as Alimento} aoSalvar={() => setEditando(null)} />}</>
           : <>
             <ul className="caldeirao-itens">{despensa.map(item => <li key={item.id} data-arquivado={item.arquivado ? '' : undefined}>
-              <span>{item.nome}<small>{n(item.kcal)} kcal por 100 {item.base}{item.arquivado ? ' · arquivado' : ''}</small></span>
+              <span>{item.nome}<small>{n(item.kcal)} kcal por 100 {item.base}{item.receita ? ' · receita' : ''}{item.arquivado ? ' · arquivado' : ''}</small></span>
               <button type="button" className="ds-elo" onClick={() => setEditando(item)}>Editar</button>
               <button type="button" className="ds-elo" onClick={() => useAppStore.getState().setPantryFoodArchived(item.id, !item.arquivado)}>{item.arquivado ? 'Voltar' : 'Arquivar'}</button>
             </li>)}</ul>
             {!despensa.length && <p className="caldeirao-dica">Cadastre uma vez pelo rótulo e depois é só reusar.</p>}
-            <button type="button" className="ds-elo" onClick={() => setEditando('novo')}><Plus size={16} aria-hidden="true" />Novo alimento</button>
+            <div className="caldeirao-acoes">
+              <button type="button" className="ds-elo" onClick={() => setEditando('novo')}><Plus size={16} aria-hidden="true" />Novo alimento</button>
+              <button type="button" className="ds-elo" onClick={() => setEditando('receita')}><Plus size={16} aria-hidden="true" />Nova receita</button>
+            </div>
           </>}
       </details>
 
@@ -172,6 +191,7 @@ export function Caldeirao() {
 
       {(lancamentos.length > 0 || despensa.length > 0) && <section aria-labelledby={`${id}-dados`}>
         <h2 id={`${id}-dados`}>Seus dados</h2>
+        <Exportar lancamentos={lancamentos} refeicoes={refeicoes} />
         <button type="button" className="ds-elo" onClick={() => setApagarTudo(true)}><Trash2 size={16} aria-hidden="true" />Apagar tudo do Caldeirão</button>
       </section>}
     </div>

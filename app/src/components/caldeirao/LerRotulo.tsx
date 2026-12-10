@@ -1,0 +1,39 @@
+import { useRef, useState } from 'react';
+import { Camera } from 'lucide-react';
+import type { RascunhoDeAlimento } from '@/lib/alimentacao/codigo';
+import { enviarRotulo, iaDisponivel } from '@/lib/alimentacao/enviar';
+import { doRotulo } from '@/lib/alimentacao/ia';
+import { ConsentimentoDaIA } from './ConsentimentoDaIA';
+
+/** Fotografar a tabela nutricional: os números lidos preenchem o formulário para a pessoa conferir. */
+export function LerRotulo({ aoLer }: { aoLer: (rascunho: RascunhoDeAlimento) => void }) {
+  const arquivo = useRef<HTMLInputElement>(null);
+  const [aberto, setAberto] = useState(false);
+  const [concordo, setConcordo] = useState(false);
+  const [aviso, setAviso] = useState('');
+  const [lendo, setLendo] = useState(false);
+  if (!iaDisponivel) return null;
+
+  const ler = async (foto: File | undefined) => {
+    if (!foto || !concordo) return;
+    setLendo(true);
+    setAviso('Lendo o rótulo…');
+    try {
+      const rascunho = doRotulo(await enviarRotulo(foto));
+      if (rascunho) { aoLer(rascunho); setAberto(false); setAviso(''); }
+      else setAviso('Não achei uma tabela nutricional legível. Enquadre só a tabela, com boa luz.');
+    } catch (falha) { setAviso(falha instanceof Error ? falha.message : 'Não consegui ler.'); }
+    finally { setLendo(false); }
+  };
+
+  if (!aberto) return <button type="button" className="ds-elo" onClick={() => setAberto(true)}><Camera size={16} aria-hidden="true" />Ler o rótulo por foto</button>;
+  return <div className="caldeirao-form">
+    <ConsentimentoDaIA oQue="a foto do rótulo" marcado={concordo} aoMudar={setConcordo} />
+    <div className="caldeirao-acoes">
+      <button type="button" className="ds-botao" disabled={!concordo || lendo} onClick={() => arquivo.current?.click()}>Fotografar a tabela</button>
+      <button type="button" className="ds-elo" onClick={() => setAberto(false)}>Cancelar</button>
+    </div>
+    <p className="caldeirao-dica" role="status">{aviso}</p>
+    <input ref={arquivo} type="file" accept="image/*" capture="environment" hidden onChange={event => { void ler(event.target.files?.[0]); event.target.value = ''; }} />
+  </div>;
+}

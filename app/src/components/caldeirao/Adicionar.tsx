@@ -1,14 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Plus, Star } from 'lucide-react';
+import { ArrowLeft, ScanBarcode, Plus, Star, Trash2 } from 'lucide-react';
+import { LeitorDeCodigo, type Alvo } from '@/components/leitura/LeitorDeCodigo';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { buscarAlimentos, porQuantidade, type Alimento } from '@/lib/alimentacao/alimentos';
-import { gramasDe, recentes, type Quantidade, type Refeicao } from '@/lib/alimentacao/dia';
+import { codigoDeProduto, consultarCodigo, type RascunhoDeAlimento } from '@/lib/alimentacao/codigo';
+import { gramasDe, lerAlimentacao, recentes, somar, type Lancamento, type Quantidade, type Refeicao } from '@/lib/alimentacao/dia';
 import type { Meta } from '@/lib/alimentacao/metas';
 import { carregarTaco } from '@/lib/alimentacao/taco';
 import { useAppStore } from '@/stores/appStore';
+import { Descrever } from './Descrever';
 import { FormularioDeAlimento } from './FormularioDeAlimento';
 
-type Item = Alimento & { origem: 'despensa' | 'taco' };
+type Item = Alimento & { origem: 'despensa' | 'receita' | 'taco' };
+const daDespensa = (item: Alimento): Item => ({ ...item, origem: item.receita ? 'receita' : 'despensa' });
+const SELO = { despensa: 'despensa', receita: 'receita', taco: 'TACO' } as const;
+const PRODUTO: Alvo = { interpretar: codigoDeProduto, formatos: ['ean_13', 'ean_8', 'upc_a'], digitar: 'os números na busca', objeto: 'o produto' };
 const n = (valor: number | null) => valor === null ? '–' : valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 const numero = (texto: string): number => Number(texto.replace(',', '.'));
 const falhou = (falha: unknown) => falha instanceof Error ? falha.message : 'Não foi possível lançar.';
@@ -18,15 +24,19 @@ export function Adicionar({ refeicao, dia, meta, aoFechar }: { refeicao: Refeica
   const despensa = useAppStore(state => state.pantryFoods);
   const lancamentos = useAppStore(state => state.foodEntries);
   const favoritos = useAppStore(state => state.user.alimentacao?.favoritos);
+  const salvas = lerAlimentacao(useAppStore(state => state.user.alimentacao)).salvas ?? [];
+  const [camera, setCamera] = useState(false);
+  const [rascunho, setRascunho] = useState<{ alimento: RascunhoDeAlimento; nota: string } | null>(null);
+  const [aviso, setAviso] = useState('');
   const [taco, setTaco] = useState<Alimento[] | null>(null);
-  const [modo, setModo] = useState<'buscar' | 'rapido' | 'novo'>('buscar');
+  const [modo, setModo] = useState<'buscar' | 'descrever' | 'rapido' | 'novo'>('buscar');
   const [busca, setBusca] = useState('');
   const [escolhido, setEscolhido] = useState<Item | null>(null);
   const [erro, setErro] = useState('');
   useEffect(() => { let vivo = true; void carregarTaco().then(lista => { if (vivo) setTaco(lista); }); return () => { vivo = false; }; }, []);
 
   const todos = useMemo<Item[]>(() => [
-    ...despensa.filter(item => !item.arquivado).map(item => ({ ...item, origem: 'despensa' as const })),
+    ...despensa.filter(item => !item.arquivado).map(daDespensa),
     ...(taco ?? []).map(item => ({ ...item, origem: 'taco' as const })),
   ], [despensa, taco]);
   const porId = new Map(todos.map(item => [item.id, item]));
@@ -34,15 +44,35 @@ export function Adicionar({ refeicao, dia, meta, aoFechar }: { refeicao: Refeica
   const usados = recentes(lancamentos, 200);
 
   const grupos: Array<[string, Item[]]> = busca.trim()
-    ? [['Despensa', buscarAlimentos(todos.filter(item => item.origem === 'despensa'), busca)], ['Tabela TACO', buscarAlimentos(todos.filter(item => item.origem === 'taco'), busca)]]
+    ? [['Despensa', buscarAlimentos(todos.filter(item => item.origem !== 'taco'), busca)], ['Tabela TACO', buscarAlimentos(todos.filter(item => item.origem === 'taco'), busca)]]
     : (() => {
       const favs = (favoritos ?? []).flatMap(id => porId.get(id) ?? []);
       const ja = new Set(favs.map(item => item.id));
       const rec = usados.slice(0, 12).flatMap(item => porId.get(item.alimentoId!) ?? []).filter(item => !ja.has(item.id));
       rec.forEach(item => ja.add(item.id));
-      return [['Favoritos', favs], ['Recentes', rec], ['Despensa', todos.filter(item => item.origem === 'despensa' && !ja.has(item.id))]];
+      return [['Favoritos', favs], ['Recentes', rec], ['Despensa', todos.filter(item => item.origem !== 'taco' && !ja.has(item.id))]];
     })();
   const vazio = grupos.every(([, itens]) => !itens.length);
+
+  /** Primeiro a despensa (já cadastrado); depois a base aberta; sem nada, o cadastro já com o código. */
+  const porCodigo = async (codigo: string) => {
+    setCamera(false);
+    const conhecido = despensa.find(item => item.codigo === codigo && !item.arquivado);
+    if (conhecido) { setEscolhido(daDespensa(conhecido)); return; }
+    setAviso('Procurando o código…');
+    const consulta = await consultarCodigo(codigo);
+    setAviso('');
+    setRascunho(consulta.situacao === 'achou'
+      ? { alimento: consulta.alimento, nota: 'Veio do Open Food Facts, uma base aberta feita por voluntários. Confira com o rótulo antes de salvar.' }
+      : { alimento: { codigo }, nota: consulta.situacao === 'nao_achou' ? 'Esse produto não está na base. Copie do rótulo: o código fica guardado.' : 'Não consegui consultar agora. Copie do rótulo: o código fica guardado.' });
+    setModo('novo');
+  };
+  const codigoDigitado = codigoDeProduto(busca);
+
+  const salva = (id: string, nome: string) => {
+    try { useAppStore.getState().addSavedMeal(id, destino); aoFechar(`${nome} entrou em ${refeicao.nome.toLowerCase()}.`); }
+    catch (falha) { setAviso(falhou(falha)); }
+  };
 
   const rapido = (evento: React.FormEvent<HTMLFormElement>) => {
     evento.preventDefault();
@@ -61,23 +91,46 @@ export function Adicionar({ refeicao, dia, meta, aoFechar }: { refeicao: Refeica
       aoLancar={quanto => { useAppStore.getState().addFood(destino, escolhido, escolhido.origem, quanto); aoFechar(`${escolhido.nome} entrou em ${refeicao.nome.toLowerCase()}.`); }} />
     : <>
       <div className="caldeirao-abas" role="group" aria-label="Como adicionar">
-        {([['buscar', 'Buscar'], ['rapido', 'Só calorias'], ['novo', 'Novo pelo rótulo']] as const).map(([id, nome]) =>
-          <button key={id} type="button" aria-pressed={modo === id} onClick={() => { setModo(id); setErro(''); }}>{nome}</button>)}
+        {([['buscar', 'Buscar'], ['descrever', 'Descrever'], ['rapido', 'Só calorias'], ['novo', 'Novo pelo rótulo']] as const).map(([id, nome]) =>
+          <button key={id} type="button" aria-pressed={modo === id} onClick={() => { setModo(id); setErro(''); setRascunho(null); setCamera(false); }}>{nome}</button>)}
       </div>
       {modo === 'buscar' && <>
         <input type="search" className="caldeirao-busca" aria-label="Buscar alimento" placeholder="Arroz, banana, iogurte…" value={busca} onChange={event => setBusca(event.target.value)} />
+        {camera
+          ? <LeitorDeCodigo alvo={PRODUTO} aoLer={codigo => void porCodigo(codigo)} aoFechar={() => setCamera(false)} />
+          : <button type="button" className="ds-elo" onClick={() => setCamera(true)}><ScanBarcode size={16} aria-hidden="true" />Ler código de barras</button>}
+        {codigoDigitado && <button type="button" className="ds-elo" onClick={() => void porCodigo(codigoDigitado)}>Procurar o código {codigoDigitado}</button>}
+        <p className="caldeirao-dica" role="status">{aviso}</p>
+        {!busca.trim() && salvas.length > 0 && <section>
+          <h3>Refeições salvas</h3>
+          <ul className="caldeirao-resultados">{salvas.map(item => <li key={item.id} className="caldeirao-salva">
+            <button type="button" onClick={() => salva(item.id, item.nome)}>
+              <span>{item.nome}</span>
+              <small>{n(somar(item.itens as Lancamento[]).kcal)} kcal · {item.itens.map(i => i.nome).join(', ')}</small>
+            </button>
+            <button type="button" aria-label={`Apagar a refeição salva ${item.nome}`} onClick={() => useAppStore.getState().removeSavedMeal(item.id)}><Trash2 size={16} aria-hidden="true" /></button>
+          </li>)}</ul>
+        </section>}
         {grupos.map(([titulo, itens]) => itens.length > 0 && <section key={titulo}>
           <h3>{titulo}</h3>
           <ul className="caldeirao-resultados">{itens.map(item => <li key={item.id}><button type="button" onClick={() => setEscolhido(item)}>
             <span>{item.nome}{item.marca ? <small> · {item.marca}</small> : null}</span>
-            <small>{n(item.kcal)} kcal por 100 {item.base} · {item.origem === 'taco' ? 'TACO' : 'despensa'}</small>
+            <small>{n(item.kcal)} kcal por 100 {item.base} · {SELO[item.origem]}</small>
           </button></li>)}</ul>
         </section>)}
         {vazio && <p className="caldeirao-dica">{busca.trim() ? 'Nada encontrado.' : 'Digite para buscar, ou cadastre o primeiro alimento pelo rótulo.'}</p>}
         {busca.trim() && <button type="button" className="ds-elo" onClick={() => setModo('novo')}><Plus size={16} aria-hidden="true" />Cadastrar “{busca.trim()}” pelo rótulo</button>}
         {taco?.length === 0 && <p className="caldeirao-dica">A tabela TACO ainda não está neste aparelho.</p>}
         {!!taco?.length && <p className="caldeirao-dica">TACO: Tabela Brasileira de Composição de Alimentos, NEPA/Unicamp, 4ª edição.</p>}
+        <p className="caldeirao-dica">Código de barras: Open Food Facts (licença ODbL). Só o número do código sai do aparelho.</p>
       </>}
+      {modo === 'descrever' && <Descrever fontes={todos} aoLancar={itens => {
+        try {
+          for (const { alimento, gramas } of itens) useAppStore.getState().addFood(destino, alimento, porId.get(alimento.id)?.origem ?? 'taco', { quantidade: gramas });
+          aoFechar(`${itens.length} ${itens.length === 1 ? 'item entrou' : 'itens entraram'} em ${refeicao.nome.toLowerCase()}.`);
+        } catch (falha) { setErro(falhou(falha)); }
+      }} />}
+      {modo === 'descrever' && erro && <p className="caldeirao-erro" role="alert">{erro}</p>}
       {modo === 'rapido' && <form className="caldeirao-form" noValidate onSubmit={rapido}>
         <p className="caldeirao-dica">Para restaurante ou festa, quando não dá para saber os detalhes.</p>
         <label>Calorias (kcal)<input name="kcal" inputMode="decimal" required /></label>
@@ -86,7 +139,11 @@ export function Adicionar({ refeicao, dia, meta, aoFechar }: { refeicao: Refeica
         {erro && <p className="caldeirao-erro" role="alert">{erro}</p>}
         <button type="submit" className="ds-botao">Lançar</button>
       </form>}
-      {modo === 'novo' && <FormularioDeAlimento nomeInicial={busca.trim()} aoSalvar={alimento => { setModo('buscar'); setEscolhido({ ...alimento, origem: 'despensa' }); }} />}
+      {modo === 'novo' && <>
+        {rascunho && <p className="caldeirao-aviso" role="status">{rascunho.nota}</p>}
+        <FormularioDeAlimento key={rascunho?.alimento.codigo ?? ''} inicial={rascunho?.alimento} nomeInicial={rascunho ? '' : busca.trim()}
+          aoSalvar={alimento => { setModo('buscar'); setRascunho(null); setEscolhido(daDespensa(alimento)); }} />
+      </>}
     </>;
 
   return <Sheet open onOpenChange={aberta => { if (!aberta) aoFechar(); }}>

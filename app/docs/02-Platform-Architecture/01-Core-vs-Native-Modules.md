@@ -226,7 +226,7 @@ Decisões e desenho em [ADR-010](../04-ADRs/ADR-010-Modulo-Sono.md). Os registro
 
 ### Módulo Caldeirão (alimentação, fase 1, 10/12/2026)
 
-Decisões e desenho em [ADR-011](../04-ADRs/ADR-011-Modulo-Alimentacao.md). O diário (`foodEntries`, tabela `food_entries`) e a despensa (`pantryFoods`, tabela `pantry_foods`) são do módulo; perfil, refeições e favoritos ficam em `user.alimentacao`. O peso e as medidas moram no Treino (`bodyMeasurements`), e a Hidratação lê o peso dali. A TACO é um arquivo estático do app (`public/dados/taco.json`, fonte NEPA/Unicamp citada na tela). O ciclo opcional "Diário da mesa" (`modulo_alimentacao`) é o único caminho dos pontos.
+Decisões e desenho em [ADR-011](../04-ADRs/ADR-011-Modulo-Alimentacao.md). O diário (`foodEntries`, tabela `food_entries`) e a despensa (`pantryFoods`, tabela `pantry_foods`) são do módulo; perfil, refeições e favoritos ficam em `user.alimentacao`. O peso e as medidas moram no Treino (`bodyMeasurements`), e a Hidratação lê o peso dali. A TACO é um arquivo estático do app (`public/dados/taco.json`, fonte NEPA/Unicamp citada na tela). O ciclo opcional "Diário da mesa" (`modulo_alimentacao`) é o único caminho dos pontos. Receitas são alimentos da despensa com os ingredientes guardados; refeições salvas ficam em `user.alimentacao`. Só o código de barras vai ao Open Food Facts; foto do rótulo e descrição vão à função `caldeirao-ler`, que só propõe: os valores nutricionais vêm do rótulo, da despensa ou da TACO.
 
 ### Módulo Botica (fase 1 em implementação, 05/12/2026)
 

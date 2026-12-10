@@ -2,6 +2,8 @@
  * Os alimentos do Caldeirão (ADR-011): a despensa pessoal (copiada do rótulo) e a tabela pública, sempre por 100 g ou 100 ml.
  * Puro: sem stores nem rede.
  */
+import type { Receita } from './receitas';
+
 export type Base = 'g' | 'ml';
 /** Os campos do rótulo, na ordem em que aparecem nele. `null` = a pessoa não informou. */
 export interface Nutrientes {
@@ -38,6 +40,10 @@ export interface Alimento extends Nutrientes {
   base: Base;
   /** A porção da embalagem, quando houver, é a primeira. */
   medidas: Medida[];
+  /** O código de barras do produto, quando veio dele. */
+  codigo?: string;
+  /** Presente quando o alimento é uma receita montada pela pessoa. */
+  receita?: Receita;
   arquivado?: boolean;
 }
 export type EntradaDeAlimento = Omit<Alimento, 'id' | 'arquivado'>;
@@ -70,7 +76,9 @@ export function validarAlimento(entrada: EntradaDeAlimento, id: string): Aliment
     if (!medida.nome || medida.nome.length > LIMITES_DO_ALIMENTO.nomeDaMedida) throw new Error('Dê um nome curto à porção (por exemplo, "1 fatia").');
     if (!Number.isFinite(medida.quantidade) || medida.quantidade <= 0 || medida.quantidade > LIMITES_DO_ALIMENTO.quantidade) throw new Error(`Informe quantos ${entrada.base} tem "${medida.nome}".`);
   }
-  return { id, nome, ...(marca ? { marca } : {}), base: entrada.base, medidas, ...(nutrientes as unknown as Nutrientes) };
+  const codigo = aparar(entrada.codigo);
+  if (codigo && !/^\d{8,14}$/.test(codigo)) throw new Error('Confira o código de barras.');
+  return { id, nome, ...(marca ? { marca } : {}), ...(codigo ? { codigo } : {}), base: entrada.base, medidas, ...(nutrientes as unknown as Nutrientes) };
 }
 
 /** Aviso, sem bloquear: as calorias ficam longe de 4·carbo + 4·proteína + 9·gordura. */

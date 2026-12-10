@@ -156,3 +156,7 @@ Rota própria (`/caldeirao`), aberta pela subárea Alimentação saudável nos P
 
 - ~~SQL das tabelas da fase 1~~: mostrado a Matheus, aprovado e aplicado em 10/12/2026 (`sync_alimentacao`).
 - Nome do ciclo: "Diário da mesa" segue provisório.
+- **IA (fase 2)**: função própria `caldeirao-ler` (Gemini, API Interactions, `store: false`), com consentimento na tela a cada envio. No plano gratuito o Google pode usar o que é enviado; a escolha do plano é de Matheus.
+- **Hidratação e Botica**: quem é o dono do lançamento de uma bebida com caloria ou de um suplemento.
+- **Samsung Health**: o leitor depende de um export real (o do Repouso também não foi feito ainda).
+- Horário da última refeição não é guardado (só o do lançamento); o cruzamento com o sono usa a ceia.

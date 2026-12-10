@@ -6,9 +6,10 @@
  * Peso e altura são medidas do Treino: quem lê é a tela, que passa a meta pronta para cada lançamento.
  */
 import { validarAlimento, type Alimento, type EntradaDeAlimento } from '@/lib/alimentacao/alimentos';
+import { montarReceita, type EntradaDeReceita } from '@/lib/alimentacao/receitas';
 import {
   BASE_DO_CALDEIRAO, DIAS_PARA_TRAS, SUBAREA_ALIMENTACAO, diaRegistrado, ehAlimento, lancarAlimento, lancarRapido, lerAlimentacao,
-  naoComi, refeicoesDe, validarRefeicoes, type AlimentacaoSettings, type Lancamento, type Quantidade, type Refeicao,
+  naoComi, refeicoesDe, salvarRefeicao, validarRefeicoes, LIMITES_DAS_SALVAS, type AlimentacaoSettings, type Lancamento, type Quantidade, type Refeicao,
 } from '@/lib/alimentacao/dia';
 import type { Meta } from '@/lib/alimentacao/metas';
 import { AREA_NUTRICAO } from '@/lib/hidratacao/meta';
@@ -84,7 +85,7 @@ export function createAlimentacaoSlice(set: StoreSet, get: StoreGet) {
     pantryFoods: [] as Alimento[],
     alimentacaoSettings: settings,
 
-    addFood: (destino: Destino, alimento: Alimento, origem: 'taco' | 'despensa', quanto: Quantidade): Lancamento => {
+    addFood: (destino: Destino, alimento: Alimento, origem: 'taco' | 'despensa' | 'receita', quanto: Quantidade): Lancamento => {
       conferirDestino(destino);
       const lancamento = lancarAlimento(alimento, origem, quanto, onde(destino));
       incluir([lancamento]);
@@ -125,6 +126,28 @@ export function createAlimentacaoSlice(set: StoreSet, get: StoreGet) {
       set(state => ({ pantryFoods: atual ? state.pantryFoods.map(item => item.id === id ? alimento : item) : [...state.pantryFoods, alimento] }));
       return alimento;
     },
+    saveRecipe: (entrada: EntradaDeReceita, id?: string): Alimento => {
+      const atual = id ? get().pantryFoods.find(item => item.id === id) : undefined;
+      if (id && !atual?.receita) throw new Error('Receita não encontrada.');
+      const receita = { ...montarReceita(entrada, id ?? crypto.randomUUID()), ...(atual?.arquivado ? { arquivado: true } : {}) };
+      set(state => ({ pantryFoods: atual ? state.pantryFoods.map(item => item.id === id ? receita : item) : [...state.pantryFoods, receita] }));
+      return receita;
+    },
+
+    saveSavedMeal: (nome: string, entradaIds: readonly string[]) => {
+      const salvas = settings().salvas ?? [];
+      if (salvas.length >= LIMITES_DAS_SALVAS.refeicoes) throw new Error(`Até ${LIMITES_DAS_SALVAS.refeicoes} refeições salvas. Apague uma antes.`);
+      const nova = salvarRefeicao(nome, get().foodEntries.filter(item => entradaIds.includes(item.id)), crypto.randomUUID());
+      salvar({ ...settings(), salvas: [...salvas, nova] });
+    },
+    addSavedMeal: (id: string, destino: Destino) => {
+      const salva = settings().salvas?.find(item => item.id === id);
+      if (!salva) throw new Error('Refeição salva não encontrada.');
+      conferirDestino(destino);
+      incluir(salva.itens.map(item => ({ ...item, ...onde(destino) })));
+    },
+    removeSavedMeal: (id: string) => salvar({ ...settings(), salvas: (settings().salvas ?? []).filter(item => item.id !== id) }),
+
     setPantryFoodArchived: (id: string, arquivado: boolean) => {
       set(state => ({ pantryFoods: state.pantryFoods.map(item => item.id === id ? { ...item, arquivado } : item) }));
     },
