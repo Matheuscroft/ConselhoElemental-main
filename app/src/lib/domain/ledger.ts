@@ -322,16 +322,17 @@ function dayEvents(core: Data): LedgerEvent[] {
     for (const close of closes) groups.set(keyOf(close.id as string), [...(groups.get(keyOf(close.id as string)) ?? []), close]);
     for (const [period, days] of groups) {
       if (days.length !== length(period)) continue; // not over yet, or not all of it under the rules
-      const occurrences = new Map<string, { days: string[]; since: (string | undefined)[]; element: Element | null }>();
+      const occurrences = new Map<string, { days: string[]; since: (string | undefined)[]; times: (number | undefined)[]; element: Element | null }>();
       for (const close of days) for (const item of dueOf(close)) {
         if (!item.ref.startsWith('habit:')) continue;
-        const entry = occurrences.get(item.ref) ?? { days: [], since: [], element: element(item.element) };
+        const entry = occurrences.get(item.ref) ?? { days: [], since: [], times: [], element: element(item.element) };
         entry.days.push(close.id as string);
         entry.since.push(item.since);
+        entry.times.push(item.times);
         occurrences.set(item.ref, entry);
       }
-      for (const [ref, { days: dueDays, since, element: where }] of occurrences) {
-        if (dueDays.length < 2 || !where || !dueDays.every((day, index) => done(ref, day, since[index]))) continue;
+      for (const [ref, { days: dueDays, since, times, element: where }] of occurrences) {
+        if (dueDays.length < 2 || !where || !dueDays.every((day, index) => done(ref, day, since[index], times[index]))) continue;
         const habitId = ref.slice('habit:'.length), last = dueDays.sort().at(-1)!;
         events.push({ ...base, id: `milestone:${name}:${period}:${habitId}`, source: 'milestone', subjectId: habitId, rootId: habitId, day: last, element: where, xp, ruleset: 'cycle-milestone-v1' });
       }

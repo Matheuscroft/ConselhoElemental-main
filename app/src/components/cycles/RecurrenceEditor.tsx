@@ -3,7 +3,7 @@ import type { DayPeriod, RecurrenceConfig, RecurrenceType } from '@/types';
 import { CampoHora } from './CampoHora';
 import { DAY_PERIODS, cyclePeriod, cycleTimeLabel, isValidCycleTime } from './cycle-time';
 import { defaultRecurrenceConfig } from '@/lib/temporal/recurrence';
-import { windowLabel } from '@/lib/temporal/periodo';
+import { timesOf, windowLabel } from '@/lib/temporal/periodo';
 import type { PeriodScope } from '@/types';
 import './recurrence-editor.css';
 
@@ -11,7 +11,7 @@ export interface RecurrenceEditorValue { type: RecurrenceType; config: Recurrenc
 const names = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const TIPOS: ReadonlyArray<{ type: RecurrenceType; rotulo: string }> = [
   { type: 'DAILY', rotulo: 'Diário' }, { type: 'WEEKLY', rotulo: 'Semanal' }, { type: 'MONTHLY', rotulo: 'Mensal' }, { type: 'YEARLY', rotulo: 'Anual' }, { type: 'INTERVAL', rotulo: 'A cada N' },
-  { type: 'PERIOD', rotulo: '1× por…' },
+  { type: 'PERIOD', rotulo: 'Por período' },
 ];
 const PERIODOS: ReadonlyArray<{ per: PeriodScope; rotulo: string }> = [{ per: 'week', rotulo: 'Semana' }, { per: 'month', rotulo: 'Mês' }, { per: 'year', rotulo: 'Ano' }];
 /** Up to five choices in one row; six become two rows of three (a phone has no room for six). */
@@ -36,9 +36,9 @@ export function resumoDaAgenda(value: RecurrenceEditorValue, referenceDate: Date
     const dias = config.daysOfMonth;
     return `${dias && dias.length ? `Todo mês, dia ${[...dias].sort((a, b) => a - b).join(', ')}` : 'Todo mês'}${ate}`;
   }
-  if (type === 'INTERVAL') return `A cada ${config.everyDays ?? 2} dias${ate}`;
+  if (type === 'INTERVAL') return `A cada ${config.everyDays ?? 2} dias${config.fromLast ? ', da última vez' : ''}${ate}`;
   if (type === 'PERIOD') {
-    const vez = config.per === 'week' ? '1× por semana' : config.per === 'year' ? '1× por ano' : '1× por mês';
+    const vez = `${timesOf(config)}× por ${config.per === 'week' ? 'semana' : config.per === 'year' ? 'ano' : 'mês'}`;
     return `${vez}, ${windowLabel(config)}${ate}`;
   }
   return `Todo ano, ${config.day ?? referenceDate.getDate()}/${config.month ?? referenceDate.getMonth() + 1}${ate}`;
@@ -65,13 +65,16 @@ export function RecurrenceEditor({ value, onChange, referenceDate = new Date(), 
   const tipos = TIPOS.filter(item => item.type !== 'PERIOD' || comPeriodo || period);
   const per = value.config.per ?? 'month';
   const janela = value.config.windowFrom !== undefined && value.config.windowTo !== undefined;
-  const setPeriodo = (next: Partial<Pick<RecurrenceConfig, 'per' | 'windowFrom' | 'windowTo'>> | 'sem-janela') => {
+  const vezes = timesOf(value.config);
+  const maxVezes = per === 'week' ? 7 : per === 'month' ? (janela ? Math.max(1, value.config.windowTo! - value.config.windowFrom! + 1) : 31) : 52;
+  const setPeriodo = (next: Partial<Pick<RecurrenceConfig, 'per' | 'windowFrom' | 'windowTo' | 'times'>> | 'sem-janela') => {
     const config = { ...value.config };
     if (next === 'sem-janela') { delete config.windowFrom; delete config.windowTo; }
     else {
       Object.assign(config, next);
-      if (next.per) { delete config.windowFrom; delete config.windowTo; }
+      if (next.per) { delete config.windowFrom; delete config.windowTo; if ((config.times ?? 1) > (next.per === 'week' ? 7 : 52)) config.times = next.per === 'week' ? 7 : 52; }
     }
+    if ((config.times ?? 1) <= 1) delete config.times;
     onChange({ ...value, config });
   };
   const days = monthly ? value.config.daysOfMonth : value.config.daysOfWeek;
@@ -102,7 +105,15 @@ export function RecurrenceEditor({ value, onChange, referenceDate = new Date(), 
     </div>
     {period ? <div className="space-y-3">
       <div className="rec-campo">
-        <span id={`${id}-per`} className="rec-rotulo">Uma vez por</span>
+        <span id={`${id}-vezes`} className="rec-rotulo">Quantas vezes, em dias diferentes</span>
+        <div className="rec-vezes" role="group" aria-labelledby={`${id}-vezes`}>
+          <button type="button" className="rec-vezes-botao" aria-label="Uma vez a menos" disabled={vezes <= 1} onClick={() => setPeriodo({ times: vezes - 1 })}>−</button>
+          <output aria-live="polite"><strong>{vezes}×</strong> por {per === 'week' ? 'semana' : per === 'month' ? 'mês' : 'ano'}</output>
+          <button type="button" className="rec-vezes-botao" aria-label="Uma vez a mais" disabled={vezes >= maxVezes} onClick={() => setPeriodo({ times: vezes + 1 })}>+</button>
+        </div>
+      </div>
+      <div className="rec-campo">
+        <span id={`${id}-per`} className="rec-rotulo">Por</span>
         <div role="radiogroup" aria-labelledby={`${id}-per`} className="rec-segmentos" style={{ '--rec-i': Math.max(0, PERIODOS.findIndex(item => item.per === per)), '--rec-n': PERIODOS.length } as CSSProperties}>
           <span className="rec-pilula" aria-hidden="true" />
           {PERIODOS.map(item => <button key={item.per} type="button" role="radio" aria-checked={per === item.per} className="rec-segmento"
@@ -132,9 +143,14 @@ export function RecurrenceEditor({ value, onChange, referenceDate = new Date(), 
       <label className="space-y-2" htmlFor={`${id}-every`}><span className="rec-rotulo">A cada quantos dias</span>
         <input id={`${id}-every`} className={control} type="number" inputMode="numeric" min={2} max={365} value={value.config.everyDays ?? ''}
           onChange={event => { const config = { ...value.config }; if (event.target.value === '') delete config.everyDays; else config.everyDays = Number(event.target.value); onChange({ ...value, config }); }} /></label>
-      <label className="space-y-2" htmlFor={`${id}-anchor`}><span className="rec-rotulo">Contar a partir de</span>
+      <label className="space-y-2" htmlFor={`${id}-anchor`}><span className="rec-rotulo">{value.config.fromLast ? 'Primeira vez em' : 'Contar a partir de'}</span>
         <input id={`${id}-anchor`} className={control} type="date" value={value.config.anchor ?? ''}
           onChange={event => { const config = { ...value.config }; if (event.target.value) config.anchor = event.target.value; else delete config.anchor; onChange({ ...value, config }); }} /></label>
+      {(comPeriodo || value.config.fromLast) && <label className="col-span-2 flex min-h-12 items-center gap-3 text-sm text-white/80" htmlFor={`${id}-ultima`}>
+        <input id={`${id}-ultima`} type="checkbox" className="h-5 w-5 accent-mystic-gold" checked={value.config.fromLast === true}
+          onChange={event => { const config = { ...value.config }; if (event.target.checked) config.fromLast = true; else delete config.fromLast; onChange({ ...value, config }); }} />
+        Contar da última vez que fiz
+      </label>}
     </div> : yearly ? <div className="grid grid-cols-2 gap-3">
       <label className="space-y-2" htmlFor={`${id}-month`}><span className="rec-rotulo">Mês</span><select id={`${id}-month`} className={control} value={month} onChange={event => onChange({ ...value, config: { ...value.config, month: Number(event.target.value), day } })}>
         {months.map((name, index) => <option key={name} value={index + 1}>{name}</option>)}
@@ -167,7 +183,7 @@ export function RecurrenceEditor({ value, onChange, referenceDate = new Date(), 
     </label>
     </details>}
     {disabled ? <p className="text-sm text-white/60">A agenda é definida no ciclo principal.</p>
-      : <p className="text-sm text-white/60">{period ? `Uma vez ${per === 'week' ? 'por semana (segunda a domingo)' : per === 'month' ? 'por mês' : 'por ano'}, ${windowLabel(value.config)}. Fica na lista do período até você fazer, sem perder ponto e sem contar no dia impecável. ` : interval ? 'Repete a cada N dias contados a partir da data de referência; mudar o início do ciclo não desloca a contagem. ' : yearly ? `Uma vez por ano, em ${day}/${month}. ` : monthly ? 'Repete nos dias do mês escolhidos. ' : 'Repete nos dias da semana escolhidos. '}{(monthly || yearly) && 'Datas inexistentes são puladas, sem antecipação. '}O histórico de conclusões é preservado.</p>}
+      : <p className="text-sm text-white/60">{period ? `${vezes === 1 ? 'Uma vez' : `${vezes} vezes, em dias diferentes,`} ${per === 'week' ? 'por semana (segunda a domingo)' : per === 'month' ? 'por mês' : 'por ano'}, ${windowLabel(value.config)}. Fica na lista do período até você fazer, sem perder ponto e sem contar no dia impecável. ` : interval ? value.config.fromLast ? 'Volta N dias depois da última vez que você fez (a creatina que dura um mês). Se atrasar, espera na lista da semana sem perder ponto e sem contar no dia impecável; a próxima conta da nova data. ' : 'Repete a cada N dias contados a partir da data de referência; mudar o início do ciclo não desloca a contagem. ' : yearly ? `Uma vez por ano, em ${day}/${month}. ` : monthly ? 'Repete nos dias do mês escolhidos. ' : 'Repete nos dias da semana escolhidos. '}{(monthly || yearly) && 'Datas inexistentes são puladas, sem antecipação. '}O histórico de conclusões é preservado.</p>}
     {!yearly && !interval && !period && !days && <p className="text-sm text-mystic-gold">Agenda anterior sem dias definidos: aparece todos os dias. Escolha os dias para ajustar.</p>}
     {yearly && (value.config.month == null || value.config.day == null) && <p className="text-sm text-mystic-gold">Agenda anterior: mês e dia seguem a data de início. Altere os campos para definir outra data.</p>}
   </fieldset>;

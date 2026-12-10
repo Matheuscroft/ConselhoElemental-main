@@ -15,6 +15,7 @@
   transition: background var(--ds-duration-feedback, .15s) var(--ds-ease, ease), transform var(--ds-duration-press, .1s) var(--ds-ease, ease);
 }
 .lista-periodo-check[aria-pressed="true"] { background: rgb(var(--el-gold) / .2); }
+.lista-periodo-check[data-parcial] { border-style: dashed; color: rgb(var(--el-gold)); font-weight: 600; font-size: var(--ds-text-small); }
 .lista-periodo-check:active { transform: scale(.94); }
 .lista-periodo-check:disabled { cursor: default; opacity: .45; }
 .lista-periodo-check:focus-visible { outline: 2px solid rgb(var(--el-gold) / .8); outline-offset: 2px; }

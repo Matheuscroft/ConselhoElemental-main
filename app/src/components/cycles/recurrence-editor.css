@@ -50,3 +50,11 @@
 
 /* Cinco segmentos cabem em 320 px: rótulo menor e sem quebra no meio da palavra. */
 .rec-segmento { min-inline-size: 0; padding-inline: 2px; font-size: clamp(.72rem, 3.4vw, 1rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* How many times per period (3× por semana): − 3× por semana + */
+.rec-vezes { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 8px; padding: 4px; border-radius: 16px; border: 1px solid rgb(255 255 255 / .12); background: rgb(255 255 255 / .03); }
+.rec-vezes output { text-align: center; color: rgb(255 255 255 / .8); font-size: var(--ds-text-body); }
+.rec-vezes output strong { color: rgb(var(--el-gold)); font-size: var(--ds-text-lead); margin-inline-end: 4px; }
+.rec-vezes-botao { min-height: 44px; border-radius: 12px; font-size: var(--ds-text-title); color: #fff; background: rgb(255 255 255 / .06); }
+.rec-vezes-botao:disabled { opacity: .35; }
+.rec-vezes-botao:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }

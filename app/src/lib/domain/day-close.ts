@@ -11,7 +11,7 @@
  */
 import { operationalDateKey, recurrenceMatchesDate } from '../temporal/recurrence';
 import { chaveDoDia, previstoDoDia, type Excecao, type Oficio } from '../oficio/jornada';
-import { isPeriodHabit, occurrenceOf } from '../temporal/periodo';
+import { isPeriodHabit, occurrenceOf, timesOf } from '../temporal/periodo';
 import type { ElementId, RecurrenceConfig, RecurrenceType } from '@/types';
 
 type Data = Record<string, unknown>;
@@ -33,6 +33,8 @@ export interface DueItem {
    * done with a completion from this day (start of its window) on. It never enters the Harmonia.
    */
   since?: string;
+  /** With `since`: how many different days it asks for (3× por semana); 1 when absent. */
+  times?: number;
 }
 export interface DayClose {
   /** The local day, `YYYY-MM-DD`. */
@@ -66,7 +68,8 @@ export function dueOnDate(state: { habits?: unknown; cycleSequences?: unknown; t
     // Ciclo of a period: one occurrence per week, month or year, closed on the period's last day.
     if (isPeriodHabit(habit as never)) {
       const window = occurrenceOf(habit as never, dayKey);
-      if (window && window.period.end === dayKey) due.push({ ref: `habit:${habit.id}`, element, since: window.start });
+      const times = timesOf((habit as { recurrenceConfig?: RecurrenceConfig }).recurrenceConfig);
+      if (window && window.period.end === dayKey) due.push({ ref: `habit:${habit.id}`, element, since: window.start, ...(times > 1 ? { times } : {}) });
       continue;
     }
     try { if (!recurrenceMatchesDate(schedule(habit), day)) continue; } catch { continue; }
@@ -132,9 +135,9 @@ export function readClosedDays(core: Record<string, unknown>) {
     members.set(membership.sequenceId, [...(members.get(membership.sequenceId) ?? []), membership.habitId]);
   }
   const completedTasks = new Set(list(core.tasks).filter(task => task.isCompleted === true).map(task => task.id as string));
-  const done = (ref: string, day: string, since?: string) => {
+  const done = (ref: string, day: string, since?: string, times = 1) => {
     const kind = ref.slice(0, ref.indexOf(':')), id = ref.slice(ref.indexOf(':') + 1);
-    if (kind === 'habit' && since) return (habitDayList.get(id) ?? []).some(key => key >= since && key <= day);
+    if (kind === 'habit' && since) return new Set((habitDayList.get(id) ?? []).filter(key => key >= since && key <= day)).size >= Math.max(1, times);
     if (kind === 'habit') return habitDays.get(id)?.has(day) ?? false;
     if (kind === 'sequence') return (members.get(id) ?? []).some(habitId => habitDays.get(habitId)?.has(day));
     if (kind === 'task') return completedTasks.has(id);

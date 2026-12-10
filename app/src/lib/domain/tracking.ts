@@ -44,7 +44,7 @@ export function cycleAdherence(core: Record<string, unknown>, options: PeriodOpt
     const period = periods.find(item => time >= item.start && time < item.end);
     if (!period) continue;
     for (const item of close.due) {
-      const ok = done(item.ref, close.id, item.since);
+      const ok = done(item.ref, close.id, item.since, item.times);
       period.due += 1;
       if (ok) period.done += 1;
       if (!item.ref.startsWith('habit:')) continue;

@@ -4,7 +4,7 @@ import { build } from 'esbuild';
 import { createRequire } from 'node:module';
 import { webcrypto } from 'node:crypto';
 
-// Telas das tarefas de período (ADR-009): a lista da semana/mês/ano, o prazo do encargo e o "1× por…" do ciclo.
+// Telas das tarefas de período (ADR-009): a lista da semana/mês/ano, o prazo do encargo e o "Por período" do ciclo.
 // Rendered with the real store, in one bundle, without a browser or an account.
 const out = await build({
   stdin: { contents: `
@@ -92,13 +92,13 @@ test('the deadline field offers day, week, month and year; a period shows this o
   assert.match(week, /fora do dia impecável/);
 });
 
-test('the ciclo editor offers "1× por…" only where asked, with the window of the month or of the year', () => {
+test('the ciclo editor offers "Por período" only where asked, with the window of the month or of the year', () => {
   const value = { type: 'PERIOD', config: { per: 'month', windowFrom: 1, windowTo: 10 } };
   const html = render(h(RecurrenceEditor, { value, comPeriodo: true, onChange: () => assert.fail('render must not edit') }));
-  assert.match(html, /1× por…/);
+  assert.match(html, />Por período</);
   assert.match(html, /Do dia/);
   assert.match(html, /sem contar no dia impecável/);
-  assert.doesNotMatch(render(h(RecurrenceEditor, { value: { type: 'DAILY', config: {} }, onChange: () => {} })), /1× por…/, 'not offered by default (Botica, Leitura)');
+  assert.doesNotMatch(render(h(RecurrenceEditor, { value: { type: 'DAILY', config: {} }, onChange: () => {} })), />Por período</, 'not offered by default (Botica, Leitura)');
   assert.equal(resumoDaAgenda(value), '1× por mês, do dia 1 ao 10');
   assert.equal(resumoDaAgenda({ type: 'PERIOD', config: { per: 'year', windowFrom: 11, windowTo: 12 } }), '1× por ano, de novembro a dezembro');
 });
@@ -107,4 +107,47 @@ test('a ciclo invoked from Invocar keeps the name typed (it came out as "Novo Ci
   const schedule = { type: 'PERIOD', config: { per: 'month', windowFrom: 1, windowTo: 10 } };
   const plano = planoDaInvocacao('HABIT', { title: ' Pagar internet ', description: '', element: 'terra', area: 'none', effortLevel: 1, plannedTime: 5, schedule, dueDate: '', reward: '' }, AREAS);
   assert.equal(s().addHabit(plano.data).title, 'Pagar internet');
+});
+
+test('3× por semana: the editor has the count, the list shows "2 de 3" and the check marks today only once', () => {
+  const editor = render(h(RecurrenceEditor, { value: { type: 'PERIOD', config: { per: 'week', times: 3 } }, onChange: () => {}, comPeriodo: true }));
+  assert.match(editor, /Quantas vezes, em dias diferentes/);
+  assert.match(editor, /<strong>3×<\/strong> por semana/);
+  assert.match(editor, /3 vezes, em dias diferentes, por semana/);
+  assert.equal(resumoDaAgenda({ type: 'PERIOD', config: { per: 'week', times: 3 } }), '3× por semana, qualquer dia');
+  const today = new Date();
+  const week = periodOf('week', today);
+  const academia = s().addHabit({ title: 'Academia 3x', elementId: 'fogo', recurrenceType: 'PERIOD', recurrenceConfig: { per: 'week', times: 3 } });
+  s().completeHabit(academia.id, 60, today);
+  const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1, 12);
+  if (key(yesterday) >= week.start) s().completeHabit(academia.id, 60, yesterday);
+  const linha = linhasDoPeriodo(s().tasks, s().habits, week, key(today)).find(item => item.id === academia.id);
+  const feitos = key(yesterday) >= week.start ? 2 : 1;
+  assert.equal(linha.feito, false);
+  assert.match(linha.meta, new RegExp(`3× · qualquer dia · ${feitos} de 3`));
+  const html = render(h(ListaDoPeriodo, { range: week, hoje: today }));
+  assert.match(html, /aria-label="Desmarcar hoje em Academia 3x"/, 'today is already checked: the button undoes today');
+  assert.match(html, new RegExp(`data-parcial="true"[^>]*>(<[^>]+>)*${feitos}<`));
+});
+
+test('a cada N dias, da última vez: the editor option, and the week list until it is done', () => {
+  const editor = render(h(RecurrenceEditor, { value: { type: 'INTERVAL', config: { everyDays: 30, anchor: '2026-12-01', fromLast: true } }, onChange: () => {}, comPeriodo: true }));
+  assert.match(editor, /Contar da última vez que fiz/);
+  assert.match(editor, /Primeira vez em/);
+  assert.doesNotMatch(render(h(RecurrenceEditor, { value: { type: 'INTERVAL', config: { everyDays: 30, anchor: '2026-12-01' } }, onChange: () => {} })), /Contar da última vez/, 'not offered to the Botica');
+  assert.equal(resumoDaAgenda({ type: 'INTERVAL', config: { everyDays: 30, fromLast: true } }), 'A cada 30 dias, da última vez');
+  const today = new Date();
+  const week = periodOf('week', today);
+  const ontem = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 3, 12);
+  const creatina = s().addHabit({ title: 'Comprar creatina', elementId: 'terra', recurrenceType: 'INTERVAL', recurrenceConfig: { everyDays: 30, anchor: key(ontem), fromLast: true } });
+  let linha = linhasDoPeriodo(s().tasks, s().habits, week, key(today)).find(item => item.id === creatina.id);
+  assert.equal(linha.feito, false);
+  assert.match(linha.meta, /a cada 30 dias, da última vez · desde .*sem custo/);
+  assert.match(render(h(ListaDoPeriodo, { range: week, hoje: today, soPendentes: true })), /Comprar creatina/, 'late: pending at the top of the Ciclos');
+  s().completeHabit(creatina.id, 5, today);
+  linha = linhasDoPeriodo(s().tasks, s().habits, week, key(today)).find(item => item.id === creatina.id);
+  assert.equal(linha.feito, true);
+  assert.match(linha.meta, /feito em .* · próxima /);
+  const next = linhasDoPeriodo(s().tasks, s().habits, periodOf('week', new Date(today.getFullYear(), today.getMonth(), today.getDate() + 30, 12)), key(today)).find(item => item.id === creatina.id);
+  assert.ok(next && !next.feito && /vence /.test(next.meta), 'the week it comes back shows it');
 });

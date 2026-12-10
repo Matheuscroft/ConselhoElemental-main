@@ -42,7 +42,7 @@ A diferença que separa os tipos é **quantas execuções** há, não o tamanho.
 3. **Cada passo acontece em outro momento, em ordem?** Jornada. Cada passo é um **encargo de verdade** (ou ciclo), com data, execução e passos próprios; a jornada organiza a ordem e paga o bônus ao terminar. Ex.: resolver o pedido no correio → comprar papel, imprimir o código, levar aos Correios.
 4. **Leva meses ou anos e tem fases?** Grande Obra, dividida em Missões. Cada missão reúne encargos, ciclos e jornadas, e pode ter uma meta medível ("ganhar 5 kg até junho").
 
-Prazos existem em todos, opcionais, com o sentido do tipo: encargo "fazer até" (um dia, ou uma semana, um mês ou um ano inteiro); ciclo "repetir até"; jornada "prazo"; missão "período" (início e fim); obra "data-alvo". O ciclo também pode repetir 1× por semana, mês ou ano, em qualquer dia, com janela opcional ([ADR-009](../04-ADRs/ADR-009-Tarefas-de-Periodo.md)).
+Prazos existem em todos, opcionais, com o sentido do tipo: encargo "fazer até" (um dia, ou uma semana, um mês ou um ano inteiro); ciclo "repetir até"; jornada "prazo"; missão "período" (início e fim); obra "data-alvo". O ciclo também pode repetir N vezes por semana, mês ou ano, em qualquer dia, com janela opcional, ou a cada N dias contando da última vez ([ADR-009](../04-ADRs/ADR-009-Tarefas-de-Periodo.md)).
 
 ## 3. Tabelas
 

@@ -36,6 +36,8 @@ export function recurrenceMatchesDate(schedule: RecurrenceSchedule, value: Date 
     case 'INTERVAL': {
       const every = config.everyDays;
       if (!Number.isInteger(every) || every! < 2) return false;
+      // Counted from the last time (ADR-009): no fixed day; `periodo.ts` says when it is due.
+      if (config.fromLast) return false;
       const anchor = config.anchor ? operationalDate(config.anchor) : start;
       if (!anchor) return false;
       // Calendar-day difference through UTC day numbers, so DST never shifts the count.
@@ -78,12 +80,17 @@ export function validateRecurrence(type: RecurrenceType, config: RecurrenceConfi
   if (type === 'PERIOD') {
     if (config.per !== 'week' && config.per !== 'month' && config.per !== 'year') throw new Error('Escolha semana, mês ou ano.');
     const from = config.windowFrom, to = config.windowTo;
+    const limit = config.per === 'week' ? 7 : config.per === 'month' ? 31 : 52;
+    if (config.times !== undefined && (!Number.isInteger(config.times) || config.times < 1 || config.times > limit)) {
+      throw new Error(`Escolha de 1 a ${limit} vezes por ${config.per === 'week' ? 'semana' : config.per === 'month' ? 'mês' : 'ano'}.`);
+    }
     if (from === undefined && to === undefined) return;
     if (config.per === 'week') throw new Error('A semana não tem janela: o ciclo vale de segunda a domingo.');
     const max = config.per === 'month' ? 31 : 12;
     if (!Number.isInteger(from) || !Number.isInteger(to) || from! < 1 || to! > max || from! > to!) {
       throw new Error(config.per === 'month' ? 'Escolha a janela entre os dias 1 e 31, com o início antes do fim.' : 'Escolha a janela entre os meses, com o início antes do fim.');
     }
+    if (config.per === 'month' && (config.times ?? 1) > to! - from! + 1) throw new Error('A janela tem menos dias do que as vezes escolhidas.');
     return;
   }
   if (type === 'INTERVAL') {

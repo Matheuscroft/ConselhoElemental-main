@@ -459,7 +459,7 @@ O Core classifica cada dia fechado, uma única vez por `(user_id, local_date)`, 
 
 O ciclo do Módulo de Hidratação (`sourceModule: 'modulo_hidratacao'`) fica fora do Bônus de Harmonia (regra B, Matheus, 04/12/2026, revisável): continua no snapshot do dia, mas não bater a meta de água nunca impede o dia Impecável, e um dia em que só a água estava prevista não é Impecável. A conclusão do ciclo e os Marcos de Consistência dele seguem as regras comuns.
 
-Encargos e ciclos de período (semana, mês ou ano, [ADR-009](../04-ADRs/ADR-009-Tarefas-de-Periodo.md); Matheus, 09/12/2026) também ficam fora: o encargo de período nunca entra na lista de um dia, e o ciclo de 1× por período entra no fechamento do último dia do período só para os marcos, nunca para a Harmonia.
+Encargos e ciclos de período (semana, mês ou ano, [ADR-009](../04-ADRs/ADR-009-Tarefas-de-Periodo.md); Matheus, 09/12/2026) também ficam fora: o encargo de período nunca entra na lista de um dia, e o ciclo de N× por período entra no fechamento do último dia do período só para os marcos (feito com N dias diferentes na janela), nunca para a Harmonia. O ciclo "a cada N dias, contando da última vez" não entra no fechamento do dia: nem Harmonia nem marcos.
 
 O ciclo do Módulo Ofício (`sourceModule: 'modulo_oficio'`) também fica fora do Bônus de Harmonia, pela mesma regra B (Matheus, 09/12/2026): exceção, feriado, férias ou folga nunca impedem o dia Impecável, e um dia em que só o ofício estava previsto não é Impecável. A conclusão e os marcos seguem as regras comuns.
 

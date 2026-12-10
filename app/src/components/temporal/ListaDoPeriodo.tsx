@@ -4,8 +4,8 @@ import { Check, Plus } from 'lucide-react';
 import { useAppStore } from '@/stores/appStore';
 import type { Habit, PeriodScope, Task } from '@/types';
 import {
-  dateOf, isPeriodHabit, keyOf, periodHabitStatus, periodLabel, periodTaskStatus, SCOPE_LABEL, tasksOfPeriod, windowLabel,
-  type PeriodHabitStatus, type PeriodRange,
+  afterHabitStatus, dateOf, isAfterHabit, isPeriodHabit, keyOf, periodHabitStatus, toKey, periodLabel, periodTaskStatus, SCOPE_LABEL, tasksOfPeriod, windowLabel,
+  type AfterHabitStatus, type PeriodHabitStatus, type PeriodRange,
 } from '@/lib/temporal/periodo';
 import './lista-do-periodo.css';
 
@@ -16,7 +16,9 @@ const ESTADO: Record<PeriodHabitStatus['state'], string> = { antes: 'ainda não 
 
 export type Linha =
   | { tipo: 'task'; id: string; titulo: string; feito: boolean; meta: string; task: Task }
-  | { tipo: 'habit'; id: string; titulo: string; feito: boolean; meta: string; habit: Habit; status: PeriodHabitStatus };
+  | { tipo: 'habit'; id: string; titulo: string; feito: boolean; meta: string; habit: Habit; status: PeriodHabitStatus }
+  /** "A cada N dias, contando da última vez" (ADR-009): in the week it is due, until done. `feitoEm`: done inside this week. */
+  | { tipo: 'after'; id: string; titulo: string; feito: boolean; meta: string; habit: Habit; after: AfterHabitStatus; feitoEm: string | null };
 
 /** The lines of a period list: its encargos (and carried-over ones) and its ciclos of 1× per period, pending first. Pure. */
 export function linhasDoPeriodo(tasks: readonly Task[], habits: readonly Habit[], range: PeriodRange, today: string): Linha[] {
@@ -31,8 +33,21 @@ export function linhasDoPeriodo(tasks: readonly Task[], habits: readonly Habit[]
     if (!isPeriodHabit(habit) || habit.recurrenceConfig.per !== range.scope || habit.sourceModule) continue;
     const status = periodHabitStatus(habit, today, range.start);
     if (!status) continue;
+    const conta = status.times > 1 ? ` · ${Math.min(status.days.length, status.times)} de ${status.times}` : '';
     out.push({ tipo: 'habit', id: habit.id, titulo: habit.title, feito: !!status.doneOn, habit, status,
-      meta: `Ciclo · ${windowLabel(habit.recurrenceConfig)}${status.doneOn ? ` · feito em ${curto(status.doneOn)}` : atual ? ` · ${ESTADO[status.state]}` : ''}` });
+      meta: `Ciclo · ${status.times > 1 ? `${status.times}× · ` : ''}${windowLabel(habit.recurrenceConfig)}${conta}${status.doneOn ? ` · feito em ${curto(status.doneOn)}` : atual ? ` · ${ESTADO[status.state]}` : ''}` });
+  }
+  if (range.scope === 'week') for (const habit of habits) {
+    if (!isAfterHabit(habit) || habit.sourceModule) continue;
+    const after = afterHabitStatus(habit, today);
+    if (!after) continue;
+    const feitoEm = (habit.completions ?? []).map(item => item.dateKey ?? toKey(item.completionDate)).filter((key): key is string => !!key && key >= range.start && key <= range.end && key <= today).sort().at(-1) ?? null;
+    // This week: pending when due by Sunday; done when done this week and the next one is later. Another week: what falls in it.
+    const pendente = atual ? after.due <= range.end : range.start > today && after.due >= range.start && after.due <= range.end;
+    const feito = !!feitoEm && after.due > range.end;
+    if (!pendente && !feito) continue;
+    const quando = feito ? `feito em ${curto(feitoEm!)} · próxima ${curto(after.due)}` : !atual || after.state === 'antes' ? `vence ${curto(after.due)}` : after.state === 'vence-hoje' ? 'vence hoje' : `desde ${curto(after.due)}, sem custo`;
+    out.push({ tipo: 'after', id: habit.id, titulo: habit.title, feito, habit, after, feitoEm, meta: `Ciclo · a cada ${after.every} dias, da última vez · ${quando}` });
   }
   return out.sort((a, b) => Number(a.feito) - Number(b.feito) || a.titulo.localeCompare(b.titulo, 'pt-BR'));
 }
@@ -61,8 +76,17 @@ export function ListaDoPeriodo({ range, hoje = new Date(), compacta = false, soP
       if (linha.feito) uncompleteTask(linha.id); else completeTask(linha.id);
       return;
     }
-    if (linha.status.doneOn) uncompleteHabit(linha.id, dateOf(linha.status.doneOn));
-    else completeHabit(linha.id, linha.habit.plannedTimeMinutes ?? 0, hoje);
+    if (linha.tipo === 'after') {
+      // Today's check is undone; a done line undoes its day this week; otherwise it is done today.
+      if (linha.feitoEm && (linha.feitoEm === today || linha.feito)) uncompleteHabit(linha.id, dateOf(linha.feitoEm));
+      else completeHabit(linha.id, linha.habit.plannedTimeMinutes ?? 0, hoje);
+      return;
+    }
+    // One check per day: today's is undone if there is one; otherwise it adds today, or (all done) undoes the last.
+    const { days, doneOn } = linha.status;
+    if (days.includes(today)) uncompleteHabit(linha.id, dateOf(today));
+    else if (!doneOn) completeHabit(linha.id, linha.habit.plannedTimeMinutes ?? 0, hoje);
+    else uncompleteHabit(linha.id, dateOf(days.at(-1)!));
   };
   return <VistaDoPeriodo range={range} today={today} linhas={linhas} compacta={compacta} soPendentes={soPendentes} onAlternar={alternar} />;
 }
@@ -75,7 +99,7 @@ export function VistaDoPeriodo({ range, today, linhas, compacta = false, soPende
   const atual = range.start <= today && today <= range.end;
   const pendentes = linhas.filter(linha => !linha.feito).length;
   // Pending now: not done, and not a ciclo whose window has not opened yet (the PSN in March).
-  const mostradas = soPendentes ? linhas.filter(linha => !linha.feito && !(linha.tipo === 'habit' && linha.status.state === 'antes')) : linhas;
+  const mostradas = soPendentes ? linhas.filter(linha => !linha.feito && !(linha.tipo === 'habit' && linha.status.state === 'antes') && !(linha.tipo === 'after' && linha.after.state === 'antes')) : linhas;
   if (soPendentes && !mostradas.length) return null;
 
   return <section className="lista-periodo ds-glass-float" data-compacta={compacta || undefined} aria-labelledby={`${id}-titulo`}>
@@ -85,8 +109,9 @@ export function VistaDoPeriodo({ range, today, linhas, compacta = false, soPende
     </header>
     {mostradas.length ? <ul>{mostradas.map((linha, index) => <li key={`${linha.tipo}:${linha.id}`} data-feito={linha.feito || undefined} style={{ '--i': Math.min(index, 8) } as CSSProperties}>
       <button type="button" className="lista-periodo-check" aria-pressed={linha.feito} disabled={!atual}
-        aria-label={`${linha.feito ? 'Desmarcar' : 'Concluir'} ${linha.titulo}`} onClick={() => onAlternar(linha)}>
-        {linha.feito && <Check size={16} aria-hidden="true" />}
+        data-parcial={!linha.feito && linha.tipo === 'habit' && linha.status.days.length > 0 || undefined}
+        aria-label={`${linha.tipo === 'habit' && linha.status.days.includes(today) ? 'Desmarcar hoje em' : linha.feito ? 'Desmarcar' : linha.tipo === 'habit' && linha.status.times > 1 ? 'Marcar hoje em' : 'Concluir'} ${linha.titulo}`} onClick={() => onAlternar(linha)}>
+        {linha.feito ? <Check size={16} aria-hidden="true" /> : linha.tipo === 'habit' && linha.status.days.length > 0 && <span aria-hidden="true">{linha.status.days.length}</span>}
       </button>
       <span><strong>{linha.titulo}</strong><small>{linha.meta}</small></span>
     </li>)}</ul> : <p className="lista-periodo-vazia">{VAZIO[range.scope]}</p>}

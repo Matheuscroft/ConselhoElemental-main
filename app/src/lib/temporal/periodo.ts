@@ -154,14 +154,25 @@ export function occurrenceOf(habit: PeriodHabitLike, day: string | Date): Period
   return window;
 }
 
-/** The day a ciclo of a period was done in this occurrence: a completion from the start of the window to the end of the period. */
+/** How many times a ciclo of a period asks for in each occurrence (3× por semana); 1 by default. */
+export const timesOf = (config: RecurrenceConfig | undefined) => Number.isInteger(config?.times) && config!.times! > 1 ? config!.times! : 1;
+
+/** The different days with a completion from the start of the window to the end of the period, in order. */
+export function daysInOccurrence(habit: PeriodHabitLike, window: PeriodWindow): string[] {
+  return [...new Set((habit.completions ?? []).map(completionKey).filter((key): key is string => !!key && key >= window.start && key <= window.period.end))].sort();
+}
+
+/** The day a ciclo of a period was done in this occurrence: the day of its N-th different completion (N = `times`). */
 export function doneInOccurrence(habit: PeriodHabitLike, window: PeriodWindow): string | null {
-  const days = (habit.completions ?? []).map(completionKey).filter((key): key is string => !!key && key >= window.start && key <= window.period.end).sort();
-  return days[0] ?? null;
+  return daysInOccurrence(habit, window)[timesOf(habit.recurrenceConfig) - 1] ?? null;
 }
 
 export type PeriodHabitState = 'antes' | 'aberto' | 'vence-hoje' | 'atrasado';
-export interface PeriodHabitStatus { window: PeriodWindow; state: PeriodHabitState; doneOn: string | null }
+export interface PeriodHabitStatus {
+  window: PeriodWindow; state: PeriodHabitState; doneOn: string | null;
+  /** Different days done in this occurrence and how many it asks for (3× por semana: 0 to 3 of 3). */
+  days: string[]; times: number;
+}
 
 /**
  * A ciclo of a period in the period that holds `at` (today by default), seen from `today`: before its
@@ -171,7 +182,40 @@ export function periodHabitStatus(habit: PeriodHabitLike, today: string, at: str
   const window = occurrenceOf(habit, at);
   if (!window) return null;
   const state: PeriodHabitState = today < window.start ? 'antes' : today === window.end ? 'vence-hoje' : today > window.end ? 'atrasado' : 'aberto';
-  return { window, state, doneOn: doneInOccurrence(habit, window) };
+  const days = daysInOccurrence(habit, window), times = timesOf(habit.recurrenceConfig);
+  return { window, state, doneOn: days[times - 1] ?? null, days, times };
+}
+
+// ── "A cada N dias, contando da última vez" (ADR-009): the creatina that lasts 30 days ──
+
+export const isAfterHabit = (habit: PeriodHabitLike) =>
+  habit.recurrenceType === 'INTERVAL' && habit.recurrenceConfig?.fromLast === true && Number.isInteger(habit.recurrenceConfig.everyDays);
+
+const plusDays = (key: string, days: number) => { const date = dateOf(key); date.setDate(date.getDate() + days); return keyOf(date); };
+
+export interface AfterHabitStatus {
+  /** The day it is due: the last time + N days (the reference day when it was never done). */
+  due: string;
+  state: PeriodHabitState;
+  /** The last time it was done (up to `today`), if any. */
+  last: string | null;
+  every: number;
+}
+
+/**
+ * When a ciclo counted from the last time is due, seen from `today`: before, due today or late (since the
+ * due day; late costs nothing). Done today moves the next due day N days ahead.
+ */
+export function afterHabitStatus(habit: PeriodHabitLike, today: string): AfterHabitStatus | null {
+  if (!isAfterHabit(habit)) return null;
+  const every = habit.recurrenceConfig!.everyDays!;
+  const until = habit.recurrenceConfig?.until;
+  const done = (habit.completions ?? []).map(completionKey).filter((key): key is string => !!key && key <= today).sort();
+  const last = done.at(-1) ?? null;
+  const reference = toKey(habit.recurrenceConfig?.anchor) ?? toKey(habit.startDate ?? habit.createdAt) ?? today;
+  const due = last ? plusDays(last, every) : reference;
+  if (typeof until === 'string' && KEY.test(until) && due > until) return null;
+  return { due, last, every, state: today < due ? 'antes' : today === due ? 'vence-hoje' : 'atrasado' };
 }
 
 /** "qualquer dia", "do dia 1 ao 10", "de novembro a dezembro". */

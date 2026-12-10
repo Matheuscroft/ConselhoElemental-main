@@ -33,14 +33,20 @@ Pelo critério das entidades ([00-Entidades §2](../01-Domain-Core/00-Entidades.
    - Vale só para encargos: o ciclo é planejado uma vez e se repete. Continua valendo o +1 da Clareza do Ar ao classificar um rascunho da Forja.
    - Vale do que for planejado a partir de 09/12/2026.
 
+## Fase 2 (09/12/2026, com a autorização de Matheus para seguir sem esperar)
+
+Seguem as decisões 2 a 5 sem regra de pontos nova; cada conclusão paga como qualquer ciclo.
+
+7. **N vezes por período.** O ciclo de período pode pedir **N dias diferentes** dentro da janela (`recurrenceConfig.times`, 1 quando ausente; até 7 por semana, 31 por mês e 52 por ano; com janela no mês, no máximo os dias da janela). Duas conclusões no mesmo dia contam como uma. A ocorrência do período só conta como feita no fechamento com os N dias; assim, 3× por semana em todas as semanas do mês ganha o marco mensal, e uma semana com 2 não. Continua fora da Harmonia. Na lista, a linha mostra "2 de 3" e o botão marca ou desmarca só o dia de hoje.
+8. **A cada N dias, contando da última vez.** O ciclo "A cada N" pode contar **da última vez que foi feito** (`recurrenceConfig.fromLast`), em vez de uma data fixa: a creatina que dura 30 dias, a lâmina, o filtro. Vence N dias depois da última conclusão; sem nenhuma, na data escolhida em "Primeira vez em". Não é "do dia": não entra no fechamento do dia, na Harmonia nem nos marcos, e atrasar não custa nada; a próxima conta da nova data. Aparece na lista "Desta semana" quando vence até domingo (e no topo dos Ciclos a partir do dia em que vence) e, feito, mostra a próxima data. Só nos ciclos comuns; a Botica continua com sua contagem própria.
+
 ## Em aberto
 
 - **Ar por criar um treino ou um ciclo pela primeira vez** — ideia de Matheus (09/12/2026), deixada desligada por enquanto.
-- **"N vezes por período"** (3× por semana em qualquer dia) e **"N dias depois da última vez"** (creatina) — o modelo cabe (`recurrenceConfig`), mas não entram nesta versão.
 
 ## Consequências
 
 - Sem migração no servidor: os campos novos ficam no registro do encargo ou do ciclo, e o carimbo do planejamento viaja no mesmo evento da Clareza (`clarity`), que já existe.
 - `recurrenceMatchesDate` nunca dá um ciclo de período como "do dia"; quem lista o que está pendente no período é `src/lib/temporal/periodo.ts`.
 - No livro-razão, os pontos do planejamento têm origem própria (`planning`), fora das áreas.
-- Onde aparece: o campo **Prazo** (Dia, Semana, Mês, Ano; "esta" ou "próxima") no Invocar e na edição do encargo; a opção **"1× por…"** no editor de agenda dos ciclos (Ciclos e Invocar; a Botica e a Leitura não oferecem); a **lista do período** em Temporal · Semana (com a semana inteira, dia a dia), · Mês e · Ano; e o que está pendente no topo da rotina dos Ciclos, no dia de hoje. A lista de um período que não é o atual é só leitura.
+- Onde aparece: o campo **Prazo** (Dia, Semana, Mês, Ano; "esta" ou "próxima") no Invocar e na edição do encargo; a opção **"Por período"** (quantas vezes, por semana, mês ou ano) e o **"Contar da última vez que fiz"** do "A cada N" no editor de agenda dos ciclos (Ciclos e Invocar; a Botica e a Leitura não oferecem); a **lista do período** em Temporal · Semana (com a semana inteira, dia a dia), · Mês e · Ano; e o que está pendente no topo da rotina dos Ciclos, no dia de hoje. A lista de um período que não é o atual é só leitura.

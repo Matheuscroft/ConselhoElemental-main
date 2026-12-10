@@ -98,6 +98,13 @@ export interface RecurrenceConfig {
   /** `PERIOD` only, optional window inside the period: day of the month (month) or month 1–12 (year), inclusive. */
   windowFrom?: number;
   windowTo?: number;
+  /** `PERIOD` only: how many different days inside the window (3× por semana); 1 when absent. */
+  times?: number;
+  /**
+   * `INTERVAL` only (ADR-009): count the N days from the last time it was done, not from `anchor` (the
+   * creatina that lasts 30 days). Never "of a day": it waits in the list until done, outside the Harmonia.
+   */
+  fromLast?: boolean;
 }
 export type DayPeriod = 'madrugada' | 'manha' | 'tarde' | 'noite';
 

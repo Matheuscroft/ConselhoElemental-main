@@ -124,6 +124,47 @@ test('marcos sem mudança: 1× por semana done every week of a month earns the m
   assert.deepEqual(sources(s, 'milestone'), [], 'a missed week takes the milestone back');
 });
 
+test('N× por período: 3× por semana in different days; the occurrence counts only with all three', () => {
+  assert.doesNotThrow(() => validateRecurrence('PERIOD', { per: 'week', times: 3 }));
+  assert.throws(() => validateRecurrence('PERIOD', { per: 'week', times: 8 }), /1 a 7 vezes por semana/);
+  assert.throws(() => validateRecurrence('PERIOD', { per: 'month', windowFrom: 1, windowTo: 2, times: 3 }), /menos dias/);
+  const academia = { recurrenceType: 'PERIOD', recurrenceConfig: { per: 'week', times: 3 }, createdAt: '2026-11-01',
+    completions: [{ dateKey: '2026-12-07' }, { dateKey: '2026-12-07' }, { dateKey: '2026-12-09' }] };
+  const half = periodo.periodHabitStatus(academia, '2026-12-10');
+  assert.deepEqual([half.days, half.times, half.doneOn], [['2026-12-07', '2026-12-09'], 3, null], 'the same day twice counts once');
+  academia.completions.push({ dateKey: '2026-12-12' });
+  assert.equal(periodo.periodHabitStatus(academia, '2026-12-13').doneOn, '2026-12-12', 'done on the third day');
+  assert.deepEqual(days.dueOnDate({ habits: [{ id: 'academia', elementId: 'fogo', ...academia }] }, '2026-12-13'), [{ ref: 'habit:academia', element: 'fogo', since: '2026-12-07', times: 3 }]);
+
+  const { s, habit } = setup();
+  const treino = habit('Academia', 'PERIOD', { per: 'week', times: 3 }, 'fogo');
+  for (const day of [1, 2, 3, 8, 9, 10, 15, 16, 17, 22, 23, 24]) s().completeHabit(treino.id, 60, at(2026, 12, day));
+  s().closePastDays(at(2027, 1, 1, 8));
+  assert.deepEqual(sources(s, 'milestone').map(event => event.id), [`milestone:month:2026-12:${treino.id}`], 'three a week, every week: the monthly milestone');
+  assert.deepEqual(reconcileXp({ core: plain(s()) }).unexplained, zero);
+  s().uncompleteHabit(treino.id, at(2026, 12, 17));
+  assert.deepEqual(sources(s, 'milestone'), [], 'two in one week is not the week');
+  assert.equal(sources(s, 'harmony').length, 0, 'never in the Harmonia');
+});
+
+test('a cada N dias, da última vez: due N days after the last time, never of a day, outside the Harmonia and the marcos', () => {
+  const creatina = { recurrenceType: 'INTERVAL', recurrenceConfig: { everyDays: 30, anchor: '2026-12-05', fromLast: true }, createdAt: '2026-11-01', completions: [] };
+  assert.equal(recurrenceMatchesDate(creatina, at(2026, 12, 5)), false, 'no fixed day');
+  assert.deepEqual(periodo.afterHabitStatus(creatina, '2026-12-01'), { due: '2026-12-05', last: null, every: 30, state: 'antes' }, 'never done: the reference day');
+  assert.equal(periodo.afterHabitStatus(creatina, '2026-12-09').state, 'atrasado');
+  creatina.completions.push({ dateKey: '2026-12-09' });
+  assert.deepEqual(periodo.afterHabitStatus(creatina, '2026-12-09'), { due: '2027-01-08', last: '2026-12-09', every: 30, state: 'antes' }, 'late moves the next one: it counts from the new day');
+  assert.equal(periodo.afterHabitStatus({ ...creatina, recurrenceConfig: { ...creatina.recurrenceConfig, until: '2027-01-01' } }, '2026-12-10'), null, 'after its end date');
+  assert.deepEqual(days.dueOnDate({ habits: [{ id: 'creatina', elementId: 'terra', ...creatina }] }, '2027-01-08'), []);
+
+  const { s, habit } = setup();
+  const daily = habit('Água', 'DAILY', {});
+  habit('Lâmina', 'INTERVAL', { everyDays: 7, anchor: '2026-12-01', fromLast: true });
+  for (let day = 1; day <= 6; day++) s().completeHabit(daily.id, 5, at(2026, 12, day));
+  s().closePastDays(at(2026, 12, 7, 8));
+  assert.equal(new Set(sources(s, 'harmony').map(event => event.day)).size, 6, 'the late lâmina never takes a day from the Harmonia');
+});
+
 test('Clareza do Planejamento: +1 Ar for planning ahead, at most 10 a week; +10% in Ar when done', () => {
   const { s } = setup();
   const now = new Date();
