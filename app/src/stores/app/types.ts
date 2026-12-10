@@ -4,6 +4,10 @@ import type { PropostaDoRascunho } from '@/components/criacao/exemplos-de-criaca
 import type { EntradaLivro, FocoDaLeitura, Livro, PlanoDeLeitura } from '@/lib/leitura/livros';
 import type { EntradaMare, RegistroMare } from '@/lib/mare/registros';
 import type { EntradaDeSono, RegistroDeSono, RepousoSettings } from '@/lib/repouso/noites';
+import type { Alimento, EntradaDeAlimento } from '@/lib/alimentacao/alimentos';
+import type { AlimentacaoSettings, Lancamento, Quantidade, Refeicao } from '@/lib/alimentacao/dia';
+import type { Meta } from '@/lib/alimentacao/metas';
+import type { Destino } from './alimentacao';
 import type { ConclusaoDoOficio, EntradaExcecao, EntradaOficio, Excecao, Oficio, TurnoRegistrado } from '@/lib/oficio/jornada';
 import type { BoticaSettings, EntradaItem, ItemBotica } from '@/lib/botica/itens';
 import type { HydrationSettings, PerfilHidratacao, Recipiente, TipoRecipiente } from '@/lib/hidratacao/meta';
@@ -223,6 +227,24 @@ export interface AppState {
   prepararConclusaoDoOficio: (habit: Habit, date: Date) => { conclusao: ConclusaoDoOficio; previstoMinutos: number } | null;
   soltarPrevistosDoOficio: (habit: Habit, date: Date) => void;
   registrarAutoavaliacao: (oficioId: string, dia: string, avaliacao: { foco?: number; desgaste?: number; nota?: string }) => void;
+
+  // ========== ALIMENTAÇÃO (src/stores/app/alimentacao.ts) ==========
+  foodEntries: Lancamento[];
+  pantryFoods: Alimento[];
+  alimentacaoSettings: () => AlimentacaoSettings;
+  addFood: (destino: Destino, alimento: Alimento, origem: 'taco' | 'despensa', quanto: Quantidade) => Lancamento;
+  addQuickFood: (destino: Destino, entrada: { nome?: string; kcal: number; proteina?: number | null }) => Lancamento;
+  repeatFoods: (origemIds: readonly string[], destino: { dia: string; refeicaoId?: string; meta?: Meta | null }) => number;
+  skipMeal: (destino: Destino) => void;
+  removeFoodEntry: (id: string) => void;
+  savePantryFood: (entrada: EntradaDeAlimento, id?: string) => Alimento;
+  setPantryFoodArchived: (id: string, arquivado: boolean) => void;
+  toggleFavoriteFood: (id: string) => void;
+  saveFoodProfile: (patch: Partial<AlimentacaoSettings>) => void;
+  saveMeals: (lista: readonly Refeicao[]) => void;
+  removeAllFood: () => void;
+  putCaldeiraoInCycles: () => Habit;
+  takeCaldeiraoOutOfCycles: () => void;
 
   // ========== REPOUSO (src/stores/app/repouso.ts) ==========
   sleepEntries: RegistroDeSono[];

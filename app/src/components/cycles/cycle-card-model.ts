@@ -52,7 +52,7 @@ export interface ModeloDoCartao {
   estado: EstadoDaMarca;
   subitens: { total: number; acionaveis: number; feitos: number; notas: number };
   contador: ContadorDoCartao | null;
-  origem: 'hidratacao' | 'botica' | 'treino' | 'mare' | 'repouso' | null;
+  origem: 'hidratacao' | 'botica' | 'treino' | 'mare' | 'repouso' | 'caldeirao' | null;
   sequencia: SequenciaDoCartao | null;
   /** O único dado da Linha compacta, com o texto para leitor de tela. */
   dado: { texto: string; rotulo: string } | null;
@@ -110,7 +110,7 @@ export function estadoDaMarca(habit: Habit, concluido: (habit: Habit) => boolean
   return algumSubitemFeito(habit.childHabits, concluido) ? 'parcial' : 'vazio';
 }
 
-const ORIGEM: Record<string, ModeloDoCartao['origem']> = { modulo_hidratacao: 'hidratacao', modulo_botica: 'botica', modulo_treino: 'treino', modulo_mare: 'mare', modulo_sono: 'repouso' };
+const ORIGEM: Record<string, ModeloDoCartao['origem']> = { modulo_hidratacao: 'hidratacao', modulo_botica: 'botica', modulo_treino: 'treino', modulo_mare: 'mare', modulo_sono: 'repouso', modulo_alimentacao: 'caldeirao' };
 
 function contadorDo(habit: Habit, data: Date, origem: ModeloDoCartao['origem']): ContadorDoCartao | null {
   const config = habit.dailyTracking;
@@ -194,7 +194,7 @@ export function modeloDoCartao(
     habit,
     titulo: habit.title,
     // O texto padrão dos módulos de água e Botica não vai no cartão: o desenho já diz o que é.
-    descricao: origem === 'hidratacao' || origem === 'botica' || origem === 'mare' || origem === 'repouso' ? null : habit.description || null,
+    descricao: origem === 'hidratacao' || origem === 'botica' || origem === 'mare' || origem === 'repouso' || origem === 'caldeirao' ? null : habit.description || null,
     elemento,
     area: semCategoria || !area ? null : area.name,
     subarea: subarea?.name ?? null,

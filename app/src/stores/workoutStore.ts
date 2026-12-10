@@ -4,6 +4,8 @@
  * (templates), what was executed, body measurements and ratings. Sequences live in the main store
  * (`cycleSequences`), where they become ciclos. One account, one character: nothing here is per profile.
  */
+import { ultimoValor } from '@/lib/alimentacao/corpo';
+import { LIMITES as LIMITES_DA_AGUA } from '@/lib/hidratacao/meta';
 import { completionDay } from '@/lib/cycles/completion-day';
 import { create } from 'zustand';
 import { sessionClockSeconds } from '@/lib/workout/session-clock';
@@ -153,6 +155,8 @@ interface WorkoutState extends SavedWorkouts {
   getSessionRating: (sessionId: string) => WorkoutRating | undefined;
 
   addBodyMeasurement: (input: BodyMeasurementInput) => BodyMeasurement | undefined;
+  /** A Hidratação usa o último peso medido aqui (ADR-011). */
+  alinharPesoDaAgua: (mesmoSemUso?: boolean) => void;
   updateBodyMeasurement: (measurementId: string, updates: BodyMeasurementInput) => BodyMeasurement | undefined;
   deleteBodyMeasurement: (measurementId: string) => void;
   getLatestBodyMeasurement: () => BodyMeasurement | undefined;
@@ -494,6 +498,7 @@ export const useWorkoutStore = create<WorkoutState>()(
           notes: input.notes?.trim() || undefined,
         };
         set((state) => ({ bodyMeasurements: [...state.bodyMeasurements, measurement].sort(byMeasuredAt) }));
+        if (measurement.weightKg !== undefined) get().alinharPesoDaAgua();
         return measurement;
       },
 
@@ -507,11 +512,22 @@ export const useWorkoutStore = create<WorkoutState>()(
           notes: updates.notes === undefined ? current.notes : updates.notes.trim() || undefined,
         };
         set((state) => ({ bodyMeasurements: state.bodyMeasurements.map((measurement) => measurement.id === measurementId ? updated : measurement).sort(byMeasuredAt) }));
+        get().alinharPesoDaAgua();
         return updated;
+      },
+
+      alinharPesoDaAgua: (mesmoSemUso) => {
+        const medido = ultimoValor(get().bodyMeasurements, 'weightKg');
+        if (medido === undefined || medido < LIMITES_DA_AGUA.pesoMinKg || medido > LIMITES_DA_AGUA.pesoMaxKg) return;
+        const core = useAppStore.getState(), perfil = core.hydrationSettings().perfil, pesoKg = Math.round(medido * 10) / 10;
+        // Quem não usa a Hidratação não ganha ajustes dela só por se pesar: a tela de lá alinha ao abrir.
+        if (!mesmoSemUso && !core.user.hydration && !core.habits.some(habit => habit.sourceModule === 'modulo_hidratacao')) return;
+        if (perfil.pesoKg !== pesoKg) core.saveHydrationProfile({ ...perfil, pesoKg });
       },
 
       deleteBodyMeasurement: (measurementId) => {
         set((state) => ({ bodyMeasurements: state.bodyMeasurements.filter((measurement) => measurement.id !== measurementId) }));
+        get().alinharPesoDaAgua();
       },
 
       getLatestBodyMeasurement: () => get().bodyMeasurements.at(-1),

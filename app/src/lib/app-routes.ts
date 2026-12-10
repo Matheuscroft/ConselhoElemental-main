@@ -1,7 +1,7 @@
 import {
   Sparkles, CheckSquare, Flame, Dumbbell, Swords, Mountain, Calendar, Library,
   BookOpen, Dice6, Bot, Shield, Moon, Leaf, Plus, Map as MapIcon, BarChart3, History, Activity,
-  CalendarDays, CalendarRange, CalendarClock, FlaskConical, GlassWater, BookMarked, Waves, Briefcase, BedDouble, type LucideIcon,
+  CalendarDays, CalendarRange, CalendarClock, FlaskConical, GlassWater, BookMarked, Waves, Briefcase, BedDouble, CookingPot, type LucideIcon,
 } from 'lucide-react';
 
 export type RouteGroup = 'Núcleo' | 'Tempo e ciclos' | 'Treino' | 'Domínios';
@@ -37,6 +37,7 @@ export const APP_ROUTES: AppRoute[] = [
   { id: 'hidratacao', label: 'Hidratação', path: '/hidratacao', group: 'Tempo e ciclos', icon: GlassWater, description: 'Água do dia e sua meta', mobile: 'more' },
   { id: 'mare', label: 'Maré', path: '/mare', group: 'Domínios', icon: Waves, description: 'Humor e emoções', mobile: 'more' },
   { id: 'repouso', label: 'Repouso', path: '/repouso', group: 'Domínios', icon: BedDouble, description: 'Sono e descanso', mobile: 'more' },
+  { id: 'caldeirao', label: 'Caldeirão', path: '/caldeirao', group: 'Domínios', icon: CookingPot, description: 'Alimentação e metas', mobile: 'more' },
   { id: 'oficio', label: 'Ofício', path: '/oficio', group: 'Domínios', icon: Briefcase, description: 'Trabalho, jornada e turnos', mobile: 'more' },
   { id: 'biblioteca', label: 'Biblioteca', path: '/biblioteca', group: 'Domínios', icon: BookMarked, description: 'Seus livros e leituras', mobile: 'more' },
   { id: 'jornadas', label: 'Jornadas', path: '/jornadas', group: 'Tempo e ciclos', icon: Swords, description: 'Metas em etapas, médio prazo', sidebar: true, mobile: 'more' },

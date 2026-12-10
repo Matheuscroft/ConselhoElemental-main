@@ -197,6 +197,12 @@ export const SIGILOS: Record<string, Sigilo> = {
     nucleo: 'M14.5 3.5a4.5 4.5 0 1 0 4 6.6 3.6 3.6 0 0 1-4-6.6Z',
     ornamento: 'M5 4.5h.01 M8.5 8h.01 M21.5 4h.01',
   },
+  // O caldeirão: a panela com o vapor.
+  caldeirao: {
+    traco: 'M4 11h16 M5.5 11v3a6.5 6.5 0 0 0 13 0v-3 M3 11h1 M20 11h1 M9 20L8 21.5 M15 20L16 21.5',
+    nucleo: 'M5.5 11v3a6.5 6.5 0 0 0 13 0v-3Z',
+    ornamento: 'M9 3.5L8 5.5L10 7L9 8.5 M15 3.5L14 5.5L16 7L15 8.5 M12 2h.01',
+  },
   // A maré: o sol baixo sobre duas ondas.
   mare: {
     traco: 'M12 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5Z M3 14a3 3 0 0 1 4.5 0 3 3 0 0 0 4.5 0 3 3 0 0 1 4.5 0 3 3 0 0 0 4.5 0 M3 19a3 3 0 0 1 4.5 0 3 3 0 0 0 4.5 0 3 3 0 0 1 4.5 0 3 3 0 0 0 4.5 0',

@@ -1,4 +1,6 @@
-import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { ultimoValor } from '@/lib/alimentacao/corpo';
+import { useWorkoutStore } from '@/stores/workoutStore';
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Coffee, Eye, EyeOff, GlassWater, Minus, Plus, Undo2, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -39,6 +41,8 @@ export function Hidratacao() {
   const settings = readHydrationSettings(user.hydration);
   const habit = findHydrationHabit(habits);
   const hoje = new Date();
+  // O peso mora nas medidas do Treino (ADR-011): o que foi medido lá vale aqui.
+  useEffect(() => { useWorkoutStore.getState().alinharPesoDaAgua(true); }, []);
   const meta = calcularMetaDiaria(settings.perfil);
   const alvo = habit?.dailyTracking?.target ?? meta.metaMl;
   const { items, total } = dailyQuantity(habit?.dailyEntries ?? [], hoje, UNIDADE_AGUA);
@@ -93,7 +97,12 @@ export function Hidratacao() {
       <DialogContent className="hidra-folha elemental-system hidratacao" onOpenAutoFocus={event => event.preventDefault()}>
         <DialogTitle className="hidra-folha-titulo">{ajustes === 'meta' ? 'Quanto beber por dia' : 'Sua água'}</DialogTitle>
         <DialogDescription className="sr-only">Meta diária, registros de hoje e recipientes.</DialogDescription>
-        <MetaSecao perfil={settings.perfil} retorno={retornoEm('meta')} onSalvar={perfil => agir('meta', () => saveHydrationProfile(perfil), `Meta de ${ml(calcularMetaDiaria(perfil).metaMl)} salva.`)} />
+        <MetaSecao perfil={settings.perfil} retorno={retornoEm('meta')} onSalvar={perfil => agir('meta', () => {
+          saveHydrationProfile(perfil);
+          // O peso mora nas medidas do Treino: o que for digitado aqui vira uma medida de lá.
+          const treino = useWorkoutStore.getState();
+          if (perfil.pesoKg !== undefined && perfil.pesoKg !== ultimoValor(treino.bodyMeasurements, 'weightKg')) treino.addBodyMeasurement({ weightKg: perfil.pesoKg });
+        }, `Meta de ${ml(calcularMetaDiaria(perfil).metaMl)} salva.`)} />
         {ajustes === 'meta' ? <button type="button" className="hidra-mais" onClick={() => setAjustes('tudo')}>Ver registros e recipientes</button> : <>
         <section className="hidra-bloco" aria-labelledby={`${id}-hoje`}>
           <div className="hidra-cabeca"><h2 id={`${id}-hoje`}>Hoje</h2><small>{items.length === 1 ? '1 registro' : `${items.length} registros`}</small></div>

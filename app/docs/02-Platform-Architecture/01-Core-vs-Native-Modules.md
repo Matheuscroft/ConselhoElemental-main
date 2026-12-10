@@ -224,6 +224,10 @@ Rota `/hidratacao`, aberta pela subárea Hidratação (Terra › Nutrição) e p
 
 Decisões e desenho em [ADR-010](../04-ADRs/ADR-010-Modulo-Sono.md). Os registros (noite e cochilo) são do módulo (`sleepEntries`, tabela `sleep_entries`); a meta e a data de nascimento ficam em `user.repouso`. O ciclo opcional "Sono da noite" (`modulo_sono`) é o único caminho dos pontos.
 
+### Módulo Caldeirão (alimentação, fase 1, 10/12/2026)
+
+Decisões e desenho em [ADR-011](../04-ADRs/ADR-011-Modulo-Alimentacao.md). O diário (`foodEntries`, tabela `food_entries`) e a despensa (`pantryFoods`, tabela `pantry_foods`) são do módulo; perfil, refeições e favoritos ficam em `user.alimentacao`. O peso e as medidas moram no Treino (`bodyMeasurements`), e a Hidratação lê o peso dali. A TACO é um arquivo estático do app (`public/dados/taco.json`, fonte NEPA/Unicamp citada na tela). O ciclo opcional "Diário da mesa" (`modulo_alimentacao`) é o único caminho dos pontos.
+
 ### Módulo Botica (fase 1 em implementação, 05/12/2026)
 
 Desenho combinado com Matheus em 05/12/2026; backlog em [PENDENCIAS.md](../PENDENCIAS.md), seção H. Segue o caminho da Hidratação: um módulo, um ciclo comum por item, registros do dia no próprio ciclo. Código: `src/lib/botica/itens.ts` (regras puras), `src/stores/app/botica.ts` (ações), `src/pages/Botica.tsx`. A visão Horário (uma linha por dose) e a escolha de área no cadastro existem. Entre aparelhos, `user.botica` viaja na linha do perfil, mas a sincronização (três vias, `account-merge.ts`) junta por id as listas de itens, compras, usos e pulos, e as doses tomadas são `dailyEntries` do ciclo (eventos, por id); não precisa de tabela nem migração nova. Dois aparelhos que lançam offline ficam com tudo; um item editado nos dois no mesmo campo fica com o valor do lado preferido (`updatedAt` mais novo, senão este aparelho). Dois "Ajustar estoque" simultâneos somam os dois ajustes.

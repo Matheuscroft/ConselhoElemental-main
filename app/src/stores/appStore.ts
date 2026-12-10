@@ -26,6 +26,7 @@ import { createBoticaSlice } from './app/botica';
 import { createMareSlice } from './app/mare';
 import { createRepousoSlice } from './app/repouso';
 import { createOficioSlice } from './app/oficio';
+import { createAlimentacaoSlice } from './app/alimentacao';
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -70,6 +71,7 @@ export const useAppStore = create<AppState>()(
       ...createMareSlice(set, get),
       ...createRepousoSlice(set, get),
       ...createOficioSlice(set, get),
+      ...createAlimentacaoSlice(set, get),
     });
     },
     {
@@ -106,6 +108,8 @@ export const useAppStore = create<AppState>()(
         workExceptions: state.workExceptions,
         workShifts: state.workShifts,
         sleepEntries: state.sleepEntries,
+        foodEntries: state.foodEntries,
+        pantryFoods: state.pantryFoods,
       }),
     }
   )

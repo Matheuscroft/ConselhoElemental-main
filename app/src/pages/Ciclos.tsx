@@ -129,6 +129,7 @@ import {
 import { LeituraDoCiclo } from '@/components/leitura/LeituraDoCiclo';
 import { MareDoCiclo } from '@/components/mare/MareDoCiclo';
 import { RepousoDoCiclo } from '@/components/repouso/RepousoDoCiclo';
+import { CaldeiraoDoCiclo } from '@/components/caldeirao/CaldeiraoDoCiclo';
 import { OficioDoCiclo } from '@/components/oficio/OficioDoCiclo';
 import { ListaDoPeriodo } from '@/components/temporal/ListaDoPeriodo';
 import { periodOf } from '@/lib/temporal/periodo';
@@ -996,8 +997,11 @@ export const Ciclos: React.FC = () => {
   // O Sono da noite só conclui pela noite registrada: o checkbox abre o registro.
   const abrirRepouso = (habit: Habit) => { if (habit.sourceModule !== 'modulo_sono') return false; navigate(`/repouso?dia=${chaveDoDia(selectedDate)}&registrar=1`); return true; };
 
+  // O Diário da mesa só conclui pelo dia registrado: o checkbox abre o Caldeirão.
+  const abrirCaldeirao = (habit: Habit) => { if (habit.sourceModule !== 'modulo_alimentacao') return false; navigate(`/caldeirao?dia=${chaveDoDia(selectedDate)}`); return true; };
+
   const handleQuickCompleteHabit = (habit: Habit) => {
-    if (abrirMare(habit) || abrirRepouso(habit)) return;
+    if (abrirMare(habit) || abrirRepouso(habit) || abrirCaldeirao(habit)) return;
     withCompletionLock(habit.id, () => {
     const { minutos, medido } = tempoAoMarcar(habit);
     if (ehCicloDaAgua(habit)) useAppStore.getState().completeHydrationDay(selectedDate, minutos, medido);
@@ -1011,6 +1015,7 @@ export const Ciclos: React.FC = () => {
     if (habit.sourceModule === 'modulo_oficio' && oficioEmFolga(useAppStore.getState(), habit, selectedDate)) { toast('Dia de folga: nada a desfazer.'); return; }
     if (habit.sourceModule === 'modulo_mare') { toast('A conclusão da Maré acompanha os registros: apague o último registro do dia na Maré para desfazer.'); navigate(`/mare?dia=${chaveDoDia(selectedDate)}`); return; }
     if (habit.sourceModule === 'modulo_sono') { toast('A conclusão acompanha a noite registrada: corrija ou apague a noite no Repouso para desfazer.'); navigate(`/repouso?dia=${chaveDoDia(selectedDate)}`); return; }
+    if (habit.sourceModule === 'modulo_alimentacao') { toast('A conclusão acompanha o diário: apague um lançamento no Caldeirão para desfazer.'); navigate(`/caldeirao?dia=${chaveDoDia(selectedDate)}`); return; }
     withCompletionLock(habit.id, () => {
       if (itemDaBotica(habit)) { marcarDoses(habit, false); return; }
       if (!ehCicloDaAgua(habit)) { uncompleteHabit(habit.id, selectedDate); return; }
@@ -2047,7 +2052,7 @@ export const Ciclos: React.FC = () => {
                     onMarcar: concluirPeloSelo,
                     onDesmarcar: () => (treino ? treino.desmarcar() : handleQuickUncompleteHabit(habit)),
                     // Água e dose não se cronometram: o cartão delas registra em vez de executar. O treino tem o próprio Executar no placar.
-                    onIniciar: agua || botica || treino || habit.sourceModule === 'modulo_mare' ? undefined : habit.sourceModule === 'modulo_oficio' || habit.sourceModule === 'modulo_sono' ? undefined : () => handleStartHabit(habit.id),
+                    onIniciar: agua || botica || treino || habit.sourceModule === 'modulo_mare' ? undefined : habit.sourceModule === 'modulo_oficio' || habit.sourceModule === 'modulo_sono' || habit.sourceModule === 'modulo_alimentacao' ? undefined : () => handleStartHabit(habit.id),
                     onSomar: modelo.origem === 'hidratacao' ? () => somarAoDia(habit) : undefined,
                     onPular: o.onPular,
                     onAlternarSubitens: () => toggleHabitChildExpansion(habit.id),
@@ -2062,6 +2067,7 @@ export const Ciclos: React.FC = () => {
                       : habit.sourceModule === 'modulo_leitura' ? <LeituraDoCiclo habit={habit} date={selectedDate} />
                       : habit.sourceModule === 'modulo_mare' ? <MareDoCiclo date={selectedDate} />
                       : habit.sourceModule === 'modulo_sono' ? <RepousoDoCiclo date={selectedDate} />
+                      : habit.sourceModule === 'modulo_alimentacao' ? <CaldeiraoDoCiclo date={selectedDate} />
                       : habit.sourceModule === 'modulo_oficio' ? <OficioDoCiclo habit={habit} date={selectedDate} /> : null,
                     compositor: isAddTargetForHabit(habit.id) ? <CycleSubitemComposer name={newChildHabitName} points={newChildHabitPoints} minutes={newChildHabitMinutes}
                       onName={setNewChildHabitName} onPoints={setNewChildHabitPoints} onMinutes={setNewChildHabitMinutes}

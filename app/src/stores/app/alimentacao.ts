@@ -1,0 +1,169 @@
+/**
+ * Módulo Alimentação, o Caldeirão (ADR-011, fase 1): os lançamentos em `foodEntries` e a despensa em `pantryFoods`
+ * (uma linha cada no sync); perfil, refeições e favoritos em `user.alimentacao`. O ciclo "Diário da mesa" é opcional
+ * e é o único caminho dos pontos: com ele nos Ciclos, o dia registrado o conclui pelas regras comuns (+10 de Terra).
+ * É código do módulo: chama as ações do Core, e o Core não importa nada daqui (a guarda da conclusão usa só `lib/alimentacao`).
+ * Peso e altura são medidas do Treino: quem lê é a tela, que passa a meta pronta para cada lançamento.
+ */
+import { validarAlimento, type Alimento, type EntradaDeAlimento } from '@/lib/alimentacao/alimentos';
+import {
+  BASE_DO_CALDEIRAO, DIAS_PARA_TRAS, SUBAREA_ALIMENTACAO, diaRegistrado, ehAlimento, lancarAlimento, lancarRapido, lerAlimentacao,
+  naoComi, refeicoesDe, validarRefeicoes, type AlimentacaoSettings, type Lancamento, type Quantidade, type Refeicao,
+} from '@/lib/alimentacao/dia';
+import type { Meta } from '@/lib/alimentacao/metas';
+import { AREA_NUTRICAO } from '@/lib/hidratacao/meta';
+import { chaveDoDia, dataDaChave, diasAntes } from '@/lib/repouso/noites';
+import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { getBirthDatePreference } from '@/lib/sanctuary/zodiac';
+import { habitMatchesDate } from '@/lib/temporal/habit-schedule';
+import type { Habit } from '@/types';
+import { isHabitCompletedOnDate } from './helpers';
+import type { StoreGet, StoreSet } from './types';
+
+export const findCaldeiraoHabit = (habits: readonly Habit[]): Habit | undefined =>
+  habits.find(habit => habit.sourceModule === 'modulo_alimentacao' && !habit.parentId);
+
+/** O ciclo está valendo: existe e não foi encerrado. */
+export const caldeiraoNosCiclos = (habits: readonly Habit[], hoje = new Date()): Habit | undefined => {
+  const habit = findCaldeiraoHabit(habits);
+  return habit && !(habit.recurrenceConfig.until && habit.recurrenceConfig.until < dailyDateKey(hoje)) ? habit : undefined;
+};
+
+/** Onde e quando entra um lançamento; a meta é a que a tela calculou. */
+export interface Destino { dia: string; refeicaoId: string; meta?: Meta | null }
+
+export function createAlimentacaoSlice(set: StoreSet, get: StoreGet) {
+  const settings = (): AlimentacaoSettings => lerAlimentacao(get().user.alimentacao);
+  const salvar = (next: AlimentacaoSettings) => {
+    // A data informada neste aparelho vai para a conta junto com o uso do módulo.
+    const nascimento = getBirthDatePreference() ?? next.nascimento;
+    const limpo = Object.fromEntries(Object.entries({ ...next, ...(nascimento ? { nascimento } : {}) }).filter(([, valor]) => valor !== undefined));
+    get().updateUser({ alimentacao: limpo });
+  };
+
+  /** A conclusão acompanha o diário: o dia fica registrado, conclui; deixa de estar, desfaz. */
+  const settleDay = (dia: string) => {
+    const habit = findCaldeiraoHabit(get().habits);
+    if (!habit) return;
+    const date = dataDaChave(dia);
+    const registrado = diaRegistrado(get().foodEntries, refeicoesDe(settings()), dia);
+    const completed = isHabitCompletedOnDate(habit, date);
+    const recente = dia >= chaveDoDia(diasAntes(new Date(), DIAS_PARA_TRAS));
+    if (registrado && !completed && recente && habitMatchesDate(habit, date)) get().completeHabit(habit.id, 0, date);
+    else if (!registrado && completed) get().uncompleteHabit(habit.id, date);
+  };
+
+  const conferirDestino = ({ dia, refeicaoId }: Destino) => {
+    if (dia > chaveDoDia(new Date())) throw new Error('Esse dia ainda não chegou.');
+    if (dia < chaveDoDia(diasAntes(new Date(), DIAS_PARA_TRAS))) throw new Error(`Dá para registrar até ${DIAS_PARA_TRAS} dias atrás.`);
+    if (!refeicoesDe(settings()).some(item => item.id === refeicaoId)) throw new Error('Escolha uma refeição.');
+  };
+  const onde = (destino: Destino) => ({
+    id: crypto.randomUUID(), dia: destino.dia, refeicaoId: destino.refeicaoId, meta: destino.meta ?? null, criadoEm: new Date().toISOString(),
+  });
+
+  /** Entra no diário: um alimento tira o "não comi" daquela refeição. */
+  const incluir = (novos: Lancamento[]) => {
+    const comeu = new Set(novos.filter(ehAlimento).map(item => `${item.dia}|${item.refeicaoId}`));
+    set(state => ({ foodEntries: [...state.foodEntries.filter(item => item.origem !== 'nao_comi' || !comeu.has(`${item.dia}|${item.refeicaoId}`)), ...novos] }));
+    new Set(novos.map(item => item.dia)).forEach(settleDay);
+  };
+
+  const garantirCiclo = (): Habit => {
+    const existing = findCaldeiraoHabit(get().habits);
+    if (existing) return existing;
+    return get().addHabit({
+      title: 'Diário da mesa', description: 'Registrar o que comeu no dia. Os lançamentos ficam no Caldeirão.',
+      areaId: AREA_NUTRICAO, subareaId: SUBAREA_ALIMENTACAO, elementId: 'terra', recurrenceType: 'DAILY',
+      sourceModule: 'modulo_alimentacao', effortLevel: 1, baseValue: BASE_DO_CALDEIRAO, plannedPoints: BASE_DO_CALDEIRAO, plannedTimeMinutes: 0,
+    });
+  };
+
+  return {
+    foodEntries: [] as Lancamento[],
+    pantryFoods: [] as Alimento[],
+    alimentacaoSettings: settings,
+
+    addFood: (destino: Destino, alimento: Alimento, origem: 'taco' | 'despensa', quanto: Quantidade): Lancamento => {
+      conferirDestino(destino);
+      const lancamento = lancarAlimento(alimento, origem, quanto, onde(destino));
+      incluir([lancamento]);
+      return lancamento;
+    },
+    addQuickFood: (destino: Destino, entrada: { nome?: string; kcal: number; proteina?: number | null }): Lancamento => {
+      conferirDestino(destino);
+      const lancamento = lancarRapido(entrada, onde(destino));
+      incluir([lancamento]);
+      return lancamento;
+    },
+    /** Repetir: os mesmos alimentos, com os valores de quando foram lançados, num dia e refeição de agora. */
+    repeatFoods: (origemIds: readonly string[], destino: { dia: string; refeicaoId?: string; meta?: Meta | null }): number => {
+      const copias = get().foodEntries.filter(item => origemIds.includes(item.id) && ehAlimento(item)).map(item => {
+        const alvo = { ...destino, refeicaoId: destino.refeicaoId ?? item.refeicaoId };
+        conferirDestino(alvo);
+        return { ...item, ...onde(alvo) };
+      });
+      if (copias.length) incluir(copias);
+      return copias.length;
+    },
+    skipMeal: (destino: Destino) => {
+      conferirDestino(destino);
+      if (get().foodEntries.some(item => item.dia === destino.dia && item.refeicaoId === destino.refeicaoId)) throw new Error('Esta refeição já tem lançamento.');
+      incluir([naoComi(onde(destino))]);
+    },
+    removeFoodEntry: (id: string) => {
+      const atual = get().foodEntries.find(item => item.id === id);
+      if (!atual) return;
+      set(state => ({ foodEntries: state.foodEntries.filter(item => item.id !== id) }));
+      settleDay(atual.dia);
+    },
+
+    savePantryFood: (entrada: EntradaDeAlimento, id?: string): Alimento => {
+      const atual = id ? get().pantryFoods.find(item => item.id === id) : undefined;
+      if (id && !atual) throw new Error('Alimento não encontrado.');
+      const alimento = { ...validarAlimento(entrada, id ?? crypto.randomUUID()), ...(atual?.arquivado ? { arquivado: true } : {}) };
+      set(state => ({ pantryFoods: atual ? state.pantryFoods.map(item => item.id === id ? alimento : item) : [...state.pantryFoods, alimento] }));
+      return alimento;
+    },
+    setPantryFoodArchived: (id: string, arquivado: boolean) => {
+      set(state => ({ pantryFoods: state.pantryFoods.map(item => item.id === id ? { ...item, arquivado } : item) }));
+    },
+    toggleFavoriteFood: (id: string) => {
+      const favoritos = settings().favoritos ?? [];
+      salvar({ ...settings(), favoritos: favoritos.includes(id) ? favoritos.filter(item => item !== id) : [...favoritos, id] });
+    },
+
+    saveFoodProfile: (patch: Partial<AlimentacaoSettings>) => salvar({ ...settings(), ...patch }),
+    saveMeals: (lista: readonly Refeicao[]) => {
+      salvar({ ...settings(), refeicoes: validarRefeicoes(lista) });
+      // Só hoje é reavaliado: mudar as refeições não mexe nos pontos dos dias passados.
+      settleDay(chaveDoDia(new Date()));
+    },
+
+    /** Dado sensível: apaga lançamentos, despensa e perfil do módulo, e desfaz as conclusões que dependiam deles. */
+    removeAllFood: () => {
+      const dias = [...new Set(get().foodEntries.map(item => item.dia))];
+      set({ foodEntries: [], pantryFoods: [] });
+      dias.forEach(settleDay);
+      get().updateUser({ alimentacao: {} });
+    },
+
+    putCaldeiraoInCycles: (): Habit => {
+      salvar(settings());
+      const habit = garantirCiclo();
+      if (habit.recurrenceConfig.until) {
+        const resto = { ...habit.recurrenceConfig };
+        delete resto.until;
+        get().updateHabit(habit.id, { recurrenceConfig: resto });
+      }
+      settleDay(chaveDoDia(new Date()));
+      return get().habits.find(item => item.id === habit.id) ?? habit;
+    },
+    /** "Tirar dos Ciclos": a agenda termina ontem; o histórico e os pontos já ganhos ficam. */
+    takeCaldeiraoOutOfCycles: () => {
+      const habit = caldeiraoNosCiclos(get().habits);
+      if (!habit) return;
+      get().updateHabit(habit.id, { recurrenceConfig: { ...habit.recurrenceConfig, until: dailyDateKey(diasAntes(new Date(), 1)) } });
+    },
+  };
+}

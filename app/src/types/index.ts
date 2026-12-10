@@ -120,7 +120,7 @@ export interface Action extends BaseItem {
   /** Clareza do Planejamento (ADR-009): when the encargo first got a future day or a period, and the Ar it paid (0 past the weekly cap). */
   planningBonus?: { amount: number; at: string; ruleset: 'air-planning-v1' };
   /** Native module that owns the item; `modulo_hidratacao` items follow the ordinary cycle rules. */
-  sourceModule?: 'modulo_treino' | 'modulo_hidratacao' | 'modulo_botica' | 'modulo_leitura' | 'modulo_mare' | 'modulo_oficio' | 'modulo_sono';
+  sourceModule?: 'modulo_treino' | 'modulo_hidratacao' | 'modulo_botica' | 'modulo_leitura' | 'modulo_mare' | 'modulo_oficio' | 'modulo_sono' | 'modulo_alimentacao';
   sourceRefId?: string;
   type: 'TASK' | 'HABIT' | 'TASK_ITEM';
   lifecycleType: ActionLifecycleType | null;
@@ -473,6 +473,8 @@ export interface User {
   botica?: import('@/lib/botica/itens').BoticaSettings;
   /** Módulo Repouso (ADR-010): meta de sono e data de nascimento. */
   repouso?: import('@/lib/repouso/noites').RepousoSettings;
+  /** Módulo Alimentação (ADR-011): perfil de meta, refeições e favoritos. */
+  alimentacao?: import('@/lib/alimentacao/dia').AlimentacaoSettings;
   /** Painel do Santuário: quais cartões aparecem, em que ordem e de que tamanho. */
   painelSantuario?: import('@/lib/santuario/painel').PainelSantuario;
   /** Quantos livros a pessoa quer terminar por ano (módulo de Leitura). */

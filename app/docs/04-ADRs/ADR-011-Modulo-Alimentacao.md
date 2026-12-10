@@ -1,7 +1,7 @@
 ---
 title: "ADR-011: Módulo Alimentação"
 date: "2026-12-10"
-status: "Proposto — decisões parciais de Matheus em 10/12/2026; faltam as da seção \"Perguntas em aberto\""
+status: "Aceito — decisões de Matheus em 10/12/2026; SQL da fase 1 aplicado no servidor em 10/12/2026"
 ---
 
 # ADR-011: Módulo Alimentação
@@ -29,12 +29,20 @@ O capítulo [07-Principios-de-UX-e-Fluxos](../02-Platform-Architecture/07-Princi
 3. **Todas as fontes de alimento**, em camadas (ver "Fontes"): tabela pública brasileira dentro do app, despensa pessoal cadastrada pelo rótulo, código de barras numa base aberta, foto do rótulo lida pela IA, receitas e lançamento rápido só com as calorias.
 4. **Perfil corporal completo**: peso, altura, IMC e afins, com o objetivo da pessoa (perder gordura, manter, ganhar massa, ganhar peso etc.), para calcular as metas.
 5. **Tela bonita**, no padrão visual dos outros módulos (versão noturna, vidro, cartões no Santuário e nos Ciclos).
+6. **O dia registrado paga 10 de Terra.**
+7. **Dia registrado**: cada refeição principal com lançamento ou "não comi", **e pelo menos um lançamento de alimento no dia**.
+8. **Faísca de Fogo vale; marcos (semana e mês) não.**
+9. O módulo se chama **Caldeirão** (rota `/caldeirao`).
+10. **Limites de segurança** confirmados; com IMC abaixo de 18,5 somem "perder gordura" **e "recomposição"**.
+11. **Menores de 18 anos, gestantes e lactantes** registram o dia e pontuam, **sem meta calculada** e sem faixa de IMC, com a sugestão de procurar um nutricionista.
+12. **Medidas numa fonte só**: peso e altura nas medidas do corpo do Treino; a Hidratação passa a ler o peso dali.
+13. **Percentuais do objetivo e proteína padrão** como na seção "Cálculo". Quando o limite do basal segura a meta (sedentário em "perder gordura": 1,2 × 0,8 = 0,96), a tela explica.
 
-### Como as decisões 1 e 2 entram no motor (proposta, falta o valor)
+### Como as decisões entram no motor
 
-Sem regra nova, como a Hidratação e o Repouso: um ciclo diário **"Diário da mesa"** (nome provisório; `sourceModule: 'modulo_alimentacao'`), em Nutrição › Alimentação saudável, que se conclui sozinho quando o dia fica **registrado** e paga a base do ciclo comum, sem régua de tempo. O valor está nas perguntas em aberto.
+Sem regra nova, como a Hidratação e o Repouso: um ciclo diário **"Diário da mesa"** (nome provisório; `sourceModule: 'modulo_alimentacao'`), em Nutrição › Alimentação saudável, que se conclui sozinho quando o dia fica **registrado** e paga a base do ciclo comum (10 de Terra), sem régua de tempo. O motor hoje dá marcos de semana e mês a todo ciclo (`src/lib/domain/ledger.ts`): a fase 1 precisa excluir este ciclo.
 
-- **Dia registrado** (proposta): cada refeição principal que a pessoa escolheu como sua (por exemplo café da manhã, almoço e jantar) tem pelo menos um lançamento **ou** está marcada como "não comi". Lanches são opcionais e não bloqueiam. "Não comi" é registro honesto (jejum, dia corrido) e conta.
+- **Dia registrado**: cada refeição principal que a pessoa escolheu como sua (por exemplo café da manhã, almoço e jantar) tem pelo menos um lançamento **ou** está marcada como "não comi", e o dia tem pelo menos um lançamento de alimento. Lanches são opcionais e não bloqueiam. "Não comi" é registro honesto (jejum, dia corrido) e conta.
 - Apagar lançamentos até uma refeição principal ficar vazia desfaz a conclusão e tira os pontos; completar conclui.
 - Lançar um dia passado (até 7 dias atrás) paga pelas regras comuns dos ciclos, como no Repouso.
 - Nenhum caminho conclui o ciclo sem o dia registrado: a conclusão do Core confere os lançamentos.
@@ -68,12 +76,12 @@ A busca é uma só e procura em todas as fontes ao mesmo tempo, com um selo de o
 
 ### Perfil corporal e metas
 
-**Medidas: uma fonte só.** Peso, altura, % de gordura e massa muscular vêm das medidas do corpo do Treino. Se não houver medida, o módulo pede e grava lá. Proposta à parte: a Hidratação passar a ler o peso dali também.
+**Medidas: uma fonte só.** Peso, altura, % de gordura e massa muscular vêm das medidas do corpo do Treino. Se não houver medida, o módulo pede e grava lá. A Hidratação passa a ler o peso dali também.
 
 Pedido no primeiro uso (com "pular" em cada item, menos peso e altura para quem quer meta calculada):
 
 - **Peso** e **altura** → **IMC** = peso / altura², com a faixa da OMS (abaixo de 18,5; 18,5 a 24,9; 25 a 29,9; 30 ou mais) e a ressalva, na tela, de que o IMC não separa músculo de gordura.
-- **Idade**, pela data de nascimento da conta.
+- **Idade**, pela data de nascimento. Atenção: `user.repouso.nascimento` só existe para quem usou o Repouso e sai com o "apagar tudo" de lá; a fonte no aparelho é `getBirthDatePreference()`. O Caldeirão guarda a própria cópia em `user.alimentacao`.
 - **Sexo para a fórmula** (masculino, feminino ou "prefiro não informar", que usa a média dos dois).
 - **% de gordura** (opcional): quando existe, mostrar também massa magra e usar a fórmula de Katch-McArdle.
 - **Cintura** (opcional): relação cintura/altura, informativa.
@@ -91,17 +99,18 @@ Pedido no primeiro uso (com "pular" em cada item, menos peso e altura para quem 
 - A tela mostra a conta inteira, passo a passo, como a meta da Hidratação.
 - A meta de cada dia fica gravada no dia, para que mudar o peso ou o objetivo não reescreva o passado.
 
-**Limites de segurança** (proposta, no espírito da decisão 8 do Repouso: "não normalizar o insuficiente"):
+**Limites de segurança** (no espírito da decisão 8 do Repouso: "não normalizar o insuficiente"):
 
 - A meta de kcal **nunca fica abaixo do gasto basal**, mesmo ajustada à mão.
-- Com **IMC abaixo de 18,5**, "perder gordura" não aparece como opção.
+- Com **IMC abaixo de 18,5**, "perder gordura" e "recomposição" não aparecem como opção.
+- **Menores de 18 anos, gestantes e lactantes**: sem meta calculada e sem faixa de IMC.
 - O app **não pune nem pinta de vermelho** o dia que passou da meta; mostra o número, sem julgamento.
 - Muitos dias seguidos muito abaixo do basal mostram, só nesta tela, uma sugestão discreta de conversar com um profissional (nutricionista ou médico), como na Maré e no Repouso. Nunca notificação.
 - Texto fixo na tela: o app organiza o que a pessoa registra e calcula estimativas; não é dieta nem orientação de nutricionista.
 
 ### Tela do módulo
 
-Rota própria (nome a definir), aberta pela subárea Alimentação saudável nos Pilares e pelo cartão do ciclo.
+Rota própria (`/caldeirao`), aberta pela subárea Alimentação saudável nos Pilares e pelo cartão do ciclo.
 
 - **Topo**: anel de calorias do dia (consumido e meta) com três barras finas de proteína, carboidrato e gordura. Tocar abre o detalhe (fibra, sódio, açúcares).
 - **Faixa de dias**, a mesma dos Ciclos, com um ponto nos dias registrados.
@@ -143,13 +152,7 @@ Rota própria (nome a definir), aberta pela subárea Alimentação saudável nos
 3. **Conveniência e padrões**: descrever a refeição por texto ou voz, mês, cruzamentos, exportar, importação do Samsung Health (alimentação e peso, aproveitando o leitor de ZIP do Repouso, fase 2).
 4. **Depois, com o Prana (D.5)**: alimentação no Prana, regra de Matheus.
 
-## Perguntas em aberto para Matheus
+## Em aberto
 
-1. **Valor**: quanto paga o dia registrado? Proposta: 5 de Terra, como o Repouso.
-2. **Definição de dia registrado**: as refeições principais com lançamento ou "não comi", como proposto acima?
-3. **Faísca de Fogo e marcos** valem, como em qualquer ciclo (foi assim no Repouso)?
-4. **Nome do módulo e da rota.** Ideias no tema do app: Caldeirão, Mesa, Banquete, Despensa. O ciclo, "Diário da mesa" ou outro.
-5. **Limites de segurança**: confirmar meta nunca abaixo do basal, sem "perder gordura" com IMC abaixo de 18,5 e sem cor de erro ao passar da meta.
-6. **Medidas numa fonte só**: confirmar que peso e altura ficam nas medidas do Treino e que a Hidratação passa a ler o peso dali.
-7. **Percentuais do objetivo e proteína padrão**: confirmar os números da seção "Cálculo" ou ajustar.
-8. **SQL das tabelas** da fase 1, quando estiver pronto.
+- ~~SQL das tabelas da fase 1~~: mostrado a Matheus, aprovado e aplicado em 10/12/2026 (`sync_alimentacao`).
+- Nome do ciclo: "Diário da mesa" segue provisório.

@@ -13,7 +13,7 @@ const sobrepoe = painel => painel.cartoes.some((a, i) => painel.cartoes.some((b,
 test('sem nada gravado, o painel traz todos os cartões no tamanho padrão', () => {
   for (const bruto of [undefined, null, 'x', {}, { cartoes: 3 }]) {
     const painel = p.lerPainel(bruto);
-    assert.deepEqual(painel.cartoes.map(c => c.id), ['botica', 'treino', 'hidratacao', 'leitura', 'mare', 'oficio', 'repouso']);
+    assert.deepEqual(painel.cartoes.map(c => c.id), ['botica', 'treino', 'hidratacao', 'leitura', 'mare', 'oficio', 'repouso', 'alimentacao']);
     assert.deepEqual(pos(painel, 'hidratacao'), { id: 'hidratacao', tamanho: '1x1', col: 1, linha: 1 }, 'a água divide a linha com os treinos');
     assert.deepEqual(pos(painel, 'botica'), { id: 'botica', tamanho: '2x1', col: 0, linha: 0 });
     assert.deepEqual(pos(painel, 'treino'), { id: 'treino', tamanho: '1x1', col: 0, linha: 1 });
@@ -34,7 +34,7 @@ test('ler o perfil não confia no que veio: ignora desconhecido e repetido, troc
 test('um cartão novo entra num painel já salvo, e o de Constância, que saiu, some', () => {
   const antigo = { cartoes: [{ id: 'constancia', tamanho: '1x1', col: 0, linha: 0 }, { id: 'botica', tamanho: '2x1', col: 0, linha: 1 }] };
   const painel = p.lerPainel(antigo);
-  assert.deepEqual(painel.cartoes.map(c => c.id), ['botica', 'treino', 'hidratacao', 'leitura', 'mare', 'oficio', 'repouso']);
+  assert.deepEqual(painel.cartoes.map(c => c.id), ['botica', 'treino', 'hidratacao', 'leitura', 'mare', 'oficio', 'repouso', 'alimentacao']);
   assert.deepEqual(pos(painel, 'botica'), { id: 'botica', tamanho: '2x1', col: 0, linha: 0 });
   assert.deepEqual(pos(painel, 'treino'), { id: 'treino', tamanho: '1x1', col: 0, linha: 1 });
   assert.deepEqual(pos(painel, 'hidratacao'), { id: 'hidratacao', tamanho: '1x1', col: 1, linha: 1 });
@@ -43,11 +43,11 @@ test('um cartão novo entra num painel já salvo, e o de Constância, que saiu, 
 
 test('um cartão tirado e salvo não volta sozinho', () => {
   const salvo = p.paraGravar(p.removerCartao(p.painelPadrao(), 'hidratacao'));
-  assert.deepEqual(p.lerPainel(salvo).cartoes.map(c => c.id), ['botica', 'treino', 'leitura', 'mare', 'oficio', 'repouso']);
+  assert.deepEqual(p.lerPainel(salvo).cartoes.map(c => c.id), ['botica', 'treino', 'leitura', 'mare', 'oficio', 'repouso', 'alimentacao']);
 });
 
 /** Os testes de movimento usam dois cartões, para a grade esperada caber na cabeça. */
-const dois = () => p.removerCartao(p.removerCartao(p.removerCartao(p.removerCartao(p.removerCartao(p.painelPadrao(), 'hidratacao'), 'leitura'), 'mare'), 'oficio'), 'repouso');
+const dois = () => p.removerCartao(p.removerCartao(p.removerCartao(p.removerCartao(p.removerCartao(p.removerCartao(p.painelPadrao(), 'hidratacao'), 'leitura'), 'mare'), 'oficio'), 'repouso'), 'alimentacao');
 
 test('um cartão pequeno pode ficar na coluna da direita, e o resto não se mexe', () => {
   let painel = p.mudarTamanho(dois(), 'botica', '1x1');
@@ -84,7 +84,7 @@ test('mover, tirar e adicionar mantêm a grade sem sobreposição', () => {
   assert.ok(!sobrepoe(painel));
   assert.equal(p.moverCartao(painel, 'treino', 1, 0), painel, 'sem mudança, o mesmo objeto');
   painel = p.removerCartao(painel, 'botica');
-  assert.deepEqual(p.cartoesAusentes(painel).map(c => c.id), ['botica', 'hidratacao', 'leitura', 'mare', 'oficio', 'repouso']);
+  assert.deepEqual(p.cartoesAusentes(painel).map(c => c.id), ['botica', 'hidratacao', 'leitura', 'mare', 'oficio', 'repouso', 'alimentacao']);
   assert.equal(pos(painel, 'treino').linha, 0);
   painel = p.adicionarCartao(painel, 'botica');
   assert.equal(pos(painel, 'botica').tamanho, '2x1');

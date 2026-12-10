@@ -1,0 +1,196 @@
+import { useId, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, ChevronLeft, ChevronRight, Plus, Trash2 } from 'lucide-react';
+import { Adicionar } from '@/components/caldeirao/Adicionar';
+import { Anel, Macros } from '@/components/caldeirao/Anel';
+import { CorpoEMetas } from '@/components/caldeirao/CorpoEMetas';
+import { EditarRefeicoes } from '@/components/caldeirao/EditarRefeicoes';
+import { FormularioDeAlimento } from '@/components/caldeirao/FormularioDeAlimento';
+import { useCaldeirao } from '@/components/caldeirao/useCaldeirao';
+import { areaHref } from '@/components/elemental/navigation';
+import { AppLayout } from '@/components/layout';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import type { Alimento } from '@/lib/alimentacao/alimentos';
+import {
+  BASE_DO_CALDEIRAO, DIAS_PARA_TRAS, diaRegistrado, doDia, ehAlimento, metaDoDia, somar, sugerirProfissional, type Lancamento, type Refeicao,
+} from '@/lib/alimentacao/dia';
+import { AREA_NUTRICAO } from '@/lib/hidratacao/meta';
+import { chaveDoDia, dataDaChave, diasAntes } from '@/lib/repouso/noites';
+import { caldeiraoNosCiclos } from '@/stores/app/alimentacao';
+import { useAppStore } from '@/stores/appStore';
+import './caldeirao.css';
+
+const n = (valor: number) => valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+const rotuloDoDia = (chave: string, hoje: string) => chave === hoje ? 'Hoje' : dataDaChave(chave).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+/** O módulo Alimentação (ADR-011): o diário por refeição, a meta, a despensa e as medidas. */
+export function Caldeirao() {
+  const id = useId();
+  const [params, setParams] = useSearchParams();
+  const habits = useAppStore(state => state.habits), despensa = useAppStore(state => state.pantryFoods);
+  const { lancamentos, refeicoes, resultado, metaAtual } = useCaldeirao();
+  const agora = new Date(), hoje = chaveDoDia(agora);
+  const pedido = params.get('dia');
+  const selecionado = pedido && /^\d{4}-\d{2}-\d{2}$/.test(pedido) && pedido <= hoje ? pedido : hoje;
+  const [fimDaFaixa, setFimDaFaixa] = useState(() => dataDaChave(selecionado));
+  const [adicionando, setAdicionando] = useState<Refeicao | null>(null);
+  const [editando, setEditando] = useState<Alimento | 'novo' | null>(null);
+  const [apagarTudo, setApagarTudo] = useState(false);
+  const [mensagem, setMensagem] = useState('');
+
+  const itens = doDia(lancamentos, selecionado), totais = somar(itens);
+  const meta = selecionado === hoje ? metaAtual : metaDoDia(lancamentos, selecionado);
+  const metaAoLancar = selecionado === hoje ? metaAtual : meta ?? metaAtual;
+  const ciclo = caldeiraoNosCiclos(habits);
+  const registrado = diaRegistrado(lancamentos, refeicoes, selecionado);
+  const podeRegistrar = selecionado >= chaveDoDia(diasAntes(agora, DIAS_PARA_TRAS));
+  const vespera = chaveDoDia(diasAntes(dataDaChave(selecionado), 1));
+  const deOntem = doDia(lancamentos, vespera).filter(ehAlimento);
+  const apoio = sugerirProfissional(lancamentos, refeicoes, resultado.meta?.basal ?? null, hoje);
+  // Itens de uma refeição que a pessoa tirou continuam no dia.
+  const grupos: Refeicao[] = [...refeicoes, ...(itens.some(item => !refeicoes.some(r => r.id === item.refeicaoId)) ? [{ id: '', nome: 'Outros', principal: false }] : [])];
+
+  const semana = Array.from({ length: 7 }, (_, i) => chaveDoDia(diasAntes(agora, 6 - i))).map(dia => ({
+    dia, totais: somar(doDia(lancamentos, dia)), meta: dia === hoje ? metaAtual : metaDoDia(lancamentos, dia), tem: doDia(lancamentos, dia).some(ehAlimento),
+  }));
+  const comRegistro = semana.filter(item => item.tem);
+  const teto = Math.max(1, ...semana.map(item => Math.max(item.totais.kcal, item.meta?.kcal ?? 0)));
+  const media = (campo: 'kcal' | 'proteina') => Math.round(comRegistro.reduce((soma, item) => soma + item.totais[campo], 0) / comRegistro.length);
+
+  const escolher = (chave: string) => { setMensagem(''); setParams(chave === hoje ? {} : { dia: chave }, { replace: true }); };
+  const mover = (dias: number) => { const novo = diasAntes(fimDaFaixa, -dias); setFimDaFaixa(chaveDoDia(novo) > hoje ? new Date() : novo); };
+  const agir = (acao: () => void, ok: string) => {
+    try { acao(); setMensagem(ok); } catch (falha) { setMensagem(falha instanceof Error ? falha.message : 'Não foi possível.'); }
+  };
+  const repetir = (origem: Lancamento[], refeicaoId?: string) => agir(
+    () => { useAppStore.getState().repeatFoods(origem.map(item => item.id), { dia: selecionado, refeicaoId, meta: metaAoLancar }); }, 'Repetido da véspera.');
+
+  return <AppLayout>
+    <div className="elemental-system caldeirao caldeirao-tela">
+      <nav aria-label="Navegação do Caldeirão"><Link className="ds-elo" to={areaHref('terra', AREA_NUTRICAO)}><ArrowLeft size={16} aria-hidden="true" />Nutrição</Link></nav>
+      <header className="caldeirao-topo">
+        <h1>Caldeirão</h1>
+        <div className="caldeirao-acoes">
+          {ciclo
+            ? <button type="button" className="ds-elo" onClick={() => agir(useAppStore.getState().takeCaldeiraoOutOfCycles, 'O Diário da mesa saiu dos Ciclos. Registrar continua funcionando, sem pontos.')}>Tirar dos Ciclos</button>
+            : <button type="button" className="ds-botao" onClick={() => agir(() => { useAppStore.getState().putCaldeiraoInCycles(); }, `O Diário da mesa entrou nos Ciclos. Cada dia registrado soma ${BASE_DO_CALDEIRAO} de Terra.`)}>Colocar nos Ciclos</button>}
+        </div>
+        {!ciclo && <p className="caldeirao-dica">Fora dos Ciclos o registro funciona, mas não soma pontos.</p>}
+      </header>
+
+      {apoio && <aside className="caldeirao-aviso" aria-label="Um cuidado">
+        Os últimos dias registrados ficaram bem abaixo do que o corpo gasta em repouso. Se isso não é um registro incompleto, vale conversar com um nutricionista ou médico.
+      </aside>}
+
+      <section aria-labelledby={`${id}-dias`}>
+        <h2 id={`${id}-dias`} className="sr-only">Dias</h2>
+        <div className="caldeirao-faixa">
+          <button type="button" className="ds-elo" aria-label="Mostrar sete dias anteriores" onClick={() => mover(-7)}><ChevronLeft size={18} aria-hidden="true" /></button>
+          <ol>{Array.from({ length: 7 }, (_, i) => diasAntes(fimDaFaixa, 6 - i)).map(data => {
+            const chave = chaveDoDia(data), feito = diaRegistrado(lancamentos, refeicoes, chave);
+            return <li key={chave}><button type="button" disabled={chave > hoje} aria-pressed={chave === selecionado} onClick={() => escolher(chave)}
+              aria-label={`${rotuloDoDia(chave, hoje)}${feito ? ', dia registrado' : ''}`}>
+              <small aria-hidden="true">{data.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}</small>
+              <b aria-hidden="true">{data.getDate()}</b>
+              <i aria-hidden="true" data-feito={feito ? '' : undefined} /></button></li>;
+          })}</ol>
+          <button type="button" className="ds-elo" aria-label="Mostrar próximos sete dias" disabled={chaveDoDia(fimDaFaixa) >= hoje} onClick={() => mover(7)}><ChevronRight size={18} aria-hidden="true" /></button>
+        </div>
+      </section>
+
+      <section className="caldeirao-vidro caldeirao-resumo" aria-labelledby={`${id}-resumo`}>
+        <h2 id={`${id}-resumo`}>{rotuloDoDia(selecionado, hoje)}</h2>
+        <Anel totais={totais} meta={meta} tamanho={184} />
+        <Macros totais={totais} meta={meta} />
+        <p className="caldeirao-dica">{registrado ? 'Dia registrado.' : 'Falta lançar as refeições principais (ou marcar “não comi”).'}</p>
+        <details><summary>Fibra, sódio e açúcares</summary>
+          <p className="caldeirao-dica">Fibra {n(totais.fibra)} g · Sódio {n(totais.sodio)} mg · Açúcares {n(totais.acucares)} g</p>
+        </details>
+        {totais.incompleto && <p className="caldeirao-dica">Alguns lançamentos não têm todos os macros, então a soma deles fica abaixo do real.</p>}
+      </section>
+
+      <p className="caldeirao-mensagem" role="status">{mensagem}</p>
+      {!podeRegistrar && <p className="caldeirao-dica">Dá para registrar até {DIAS_PARA_TRAS} dias atrás.</p>}
+      {podeRegistrar && !itens.length && deOntem.length > 0 && <button type="button" className="ds-elo" onClick={() => repetir(deOntem)}>Copiar o dia anterior</button>}
+
+      {grupos.map(refeicao => {
+        const daRefeicao = itens.filter(item => refeicao.id ? item.refeicaoId === refeicao.id : !refeicoes.some(r => r.id === item.refeicaoId));
+        const comidas = daRefeicao.filter(ehAlimento), pulou = daRefeicao.length > 0 && !comidas.length;
+        const anterior = deOntem.filter(item => item.refeicaoId === refeicao.id);
+        return <section key={refeicao.id || 'outros'} className="caldeirao-vidro" aria-label={refeicao.nome}>
+          <header className="caldeirao-refeicao">
+            <h3>{refeicao.nome}</h3>
+            <small>{pulou ? 'Não comi' : comidas.length ? `${n(somar(comidas).kcal)} kcal` : refeicao.principal ? 'principal' : ''}</small>
+            {podeRegistrar && refeicao.id && <button type="button" className="caldeirao-mais" aria-label={`Adicionar em ${refeicao.nome}`} onClick={() => setAdicionando(refeicao)}><Plus size={20} aria-hidden="true" /></button>}
+          </header>
+          {daRefeicao.length > 0 && <ul className="caldeirao-itens">{daRefeicao.map(item => <li key={item.id}>
+            <span>{item.nome}<small>{item.gramas !== null ? `${n(item.quantidade!)} ${item.unidade} · ` : ''}{item.origem === 'nao_comi' ? '' : `${n(item.kcal)} kcal`}</small></span>
+            <button type="button" className="ds-elo" aria-label={`Apagar ${item.nome}`} onClick={() => agir(() => useAppStore.getState().removeFoodEntry(item.id), 'Lançamento apagado.')}><Trash2 size={16} aria-hidden="true" /></button>
+          </li>)}</ul>}
+          {podeRegistrar && refeicao.id && !daRefeicao.length && <div className="caldeirao-acoes">
+            <button type="button" className="ds-elo" onClick={() => agir(() => useAppStore.getState().skipMeal({ dia: selecionado, refeicaoId: refeicao.id, meta: metaAoLancar }), `${refeicao.nome}: marcado “não comi”.`)}>Não comi</button>
+            {anterior.length > 0 && <button type="button" className="ds-elo" onClick={() => repetir(anterior, refeicao.id)}>Repetir da véspera</button>}
+          </div>}
+        </section>;
+      })}
+
+      <section className="caldeirao-vidro" aria-labelledby={`${id}-semana`}>
+        <h2 id={`${id}-semana`}>Semana</h2>
+        <ol className="caldeirao-semana">{semana.map(item => <li key={item.dia}
+          aria-label={`${rotuloDoDia(item.dia, hoje)}: ${item.tem ? `${n(item.totais.kcal)} kcal, ${n(item.totais.proteina)} g de proteína` : 'sem registro'}${item.meta ? `, meta ${n(item.meta.kcal)} kcal` : ''}`}>
+          <span aria-hidden="true"><i style={{ blockSize: `${item.totais.kcal / teto * 100}%` }} />{item.meta && <u style={{ insetBlockEnd: `${item.meta.kcal / teto * 100}%` }} />}</span>
+          <small aria-hidden="true">{dataDaChave(item.dia).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}</small>
+        </li>)}</ol>
+        <p className="caldeirao-dica">{comRegistro.length ? `Média dos dias com registro: ${n(media('kcal'))} kcal e ${n(media('proteina'))} g de proteína.` : 'Sem registros nos últimos 7 dias.'}{metaAtual ? ' A linha é a meta.' : ''}</p>
+      </section>
+
+      <details className="caldeirao-vidro" open={!resultado.meta && !resultado.semMeta && !lancamentos.length}>
+        <summary>Corpo e metas</summary>
+        <CorpoEMetas />
+      </details>
+
+      <details className="caldeirao-vidro">
+        <summary>Despensa</summary>
+        {editando
+          ? <><button type="button" className="ds-elo" onClick={() => setEditando(null)}><ArrowLeft size={16} aria-hidden="true" />Voltar</button>
+            <FormularioDeAlimento editando={editando === 'novo' ? undefined : editando} aoSalvar={() => setEditando(null)} /></>
+          : <>
+            <ul className="caldeirao-itens">{despensa.map(item => <li key={item.id} data-arquivado={item.arquivado ? '' : undefined}>
+              <span>{item.nome}<small>{n(item.kcal)} kcal por 100 {item.base}{item.arquivado ? ' · arquivado' : ''}</small></span>
+              <button type="button" className="ds-elo" onClick={() => setEditando(item)}>Editar</button>
+              <button type="button" className="ds-elo" onClick={() => useAppStore.getState().setPantryFoodArchived(item.id, !item.arquivado)}>{item.arquivado ? 'Voltar' : 'Arquivar'}</button>
+            </li>)}</ul>
+            {!despensa.length && <p className="caldeirao-dica">Cadastre uma vez pelo rótulo e depois é só reusar.</p>}
+            <button type="button" className="ds-elo" onClick={() => setEditando('novo')}><Plus size={16} aria-hidden="true" />Novo alimento</button>
+          </>}
+      </details>
+
+      <details className="caldeirao-vidro">
+        <summary>Refeições</summary>
+        <EditarRefeicoes key={refeicoes.map(item => item.id).join()} refeicoes={refeicoes} />
+      </details>
+
+      {(lancamentos.length > 0 || despensa.length > 0) && <section aria-labelledby={`${id}-dados`}>
+        <h2 id={`${id}-dados`}>Seus dados</h2>
+        <button type="button" className="ds-elo" onClick={() => setApagarTudo(true)}><Trash2 size={16} aria-hidden="true" />Apagar tudo do Caldeirão</button>
+      </section>}
+    </div>
+
+    {adicionando && <Adicionar refeicao={adicionando} dia={selecionado} meta={metaAoLancar} aoFechar={ok => { setAdicionando(null); if (ok) setMensagem(ok); }} />}
+
+    <AlertDialog open={apagarTudo} onOpenChange={setApagarTudo}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Apagar tudo do Caldeirão?</AlertDialogTitle>
+          <AlertDialogDescription>Lançamentos, despensa e o perfil de meta saem deste aparelho e da sua conta, e os pontos dos dias registrados saem junto. As medidas do corpo ficam no Treino. Não dá para desfazer.</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+          <AlertDialogAction onClick={() => { useAppStore.getState().removeAllFood(); setMensagem('Tudo apagado.'); }}>Apagar</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  </AppLayout>;
+}
+
+export default Caldeirao;

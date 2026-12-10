@@ -341,8 +341,8 @@ function dayEvents(core: Data): LedgerEvent[] {
   // keeps a day from being impecável. Its cycle still pays its completion and its milestones. The Ofício is the second
   // (ADR-008, decisão 13): not having worked never prevents an impecável day, and a day with only the Ofício due is not one.
   // Ciclos of a period (ADR-009, the items with `since`) are the third, on every day of their window. Sleep (ADR-010)
-  // is the fourth: a short night never keeps a day from being impecável.
-  const outsideHarmony = new Set(list(core.habits).filter(habit => (habit.sourceModule === 'modulo_hidratacao' || habit.sourceModule === 'modulo_oficio' || habit.sourceModule === 'modulo_sono') && typeof habit.id === 'string').map(habit => `habit:${habit.id}`));
+  // is the fourth: a short night never keeps a day from being impecável. The Caldeirão (ADR-011) is the fifth.
+  const outsideHarmony = new Set(list(core.habits).filter(habit => (habit.sourceModule === 'modulo_hidratacao' || habit.sourceModule === 'modulo_oficio' || habit.sourceModule === 'modulo_sono' || habit.sourceModule === 'modulo_alimentacao') && typeof habit.id === 'string').map(habit => `habit:${habit.id}`));
 
   const events: LedgerEvent[] = [];
   const base = { rootId: null, areaId: null, subareaId: null, occurredAt: null, minutes: null } as const;
@@ -368,6 +368,8 @@ function dayEvents(core: Data): LedgerEvent[] {
       }
       for (const [ref, { days: dueDays, since, times, element: closedIn }] of occurrences) {
         const habitId = ref.slice('habit:'.length), ciclo = ciclos.get(habitId);
+        // The Caldeirão pays no milestones (Matheus, 10/12/2026, ADR-011).
+        if (ciclo?.sourceModule === 'modulo_alimentacao') continue;
         const where = closedIn ?? (ciclo ? liberado(ciclo) : null);
         // A ciclo with no area earns its milestone too, but it waits in no element until the ciclo gets an area.
         const kept = !closedIn && !!ciclo && semArea(ciclo.areaId);
