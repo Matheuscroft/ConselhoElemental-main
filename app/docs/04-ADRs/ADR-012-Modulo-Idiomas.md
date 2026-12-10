@@ -1,0 +1,129 @@
+---
+title: "ADR-012: Módulo Idiomas"
+date: "2026-12-10"
+status: "Aceito — desenho, nome e pontuação da sessão aprovados por Matheus em 10/12/2026; SQL da fase 1 aguarda o sim dele"
+---
+
+# ADR-012: Módulo Idiomas
+
+## Contexto
+
+Matheus quer um módulo para acompanhar o estudo de idiomas: guardar os idiomas que a pessoa estuda e o nível em cada um, registrar sessões de estudo e, principalmente, **listar os conteúdos do idioma** (past perfect, condicionais, vocabulário de viagem) para ela indicar o que domina e o que vai estudar. Fica em Comunicação, sem tratar de oratória por enquanto.
+
+A subárea já existe: **Comunicação › Idiomas** (`sub-comunicacao-idiomas`, Ar). A estrutura da Leitura ([ADR-006](ADR-006-Modulo-Leitura.md)) serve de modelo: lá há o livro da vez, aqui o idioma da vez.
+
+## Decisões de Matheus (10/12/2026)
+
+1. Subárea **Idiomas**, dentro de Comunicação. Oratória fica fora por enquanto.
+2. O centro do módulo é o **mapa do idioma**: a lista dos conteúdos, em que a pessoa indica o que domina e o que vai estudar.
+3. **Começar só com inglês** é aceito. O mínimo desejado é também **espanhol, alemão, italiano, francês, japonês, chinês e coreano**.
+4. **Pontuação da sessão**: como a Leitura, base 5 e régua de tempo dos Ciclos, em Ar. **Marcar "domino" não paga nada.**
+5. O módulo se chama **Idiomas** (rota `/idiomas`).
+6. A **revisão do mapa de inglês fica para depois** e não segura a fase 1: a tela mostra o mapa como "em revisão".
+
+O desenho abaixo foi aceito por ele no mesmo dia. O que ainda depende dele está em "Em aberto".
+
+## Desenho
+
+### O que o app não faz
+
+- **Não dá aula.** O mapa diz o que existe para aprender; lição, áudio e exercício ficam com o curso, o livro ou o aplicativo que a pessoa usa.
+- **Não se conecta ao Duolingo.** Não encontramos API oficial; as ferramentas que existem não são oficiais, várias pedem a senha ou o token da pessoa, e os termos do Duolingo proíbem robôs e raspagem para obter conteúdo do serviço (conferido em 10/12/2026). XP e ofensiva também medem uso, não conhecimento. O Duolingo entra como **fonte de estudo** da sessão.
+- **Não aplica teste de nível próprio.**
+
+### O mapa do idioma
+
+Cada tópico tem trilha, nível, nome, resumo curto em português e exemplo.
+
+| Trilha | O que tem | Idiomas |
+|---|---|---|
+| Gramática | Tempos verbais, condicionais, artigos, casos, partículas | Todos |
+| Vocabulário | Temas, expressões, combinações | Todos |
+| Pronúncia | Sons, ritmo, entonação, pensados para quem fala português do Brasil | Todos |
+| Situações | Pedir comida, entrevista, e-mail formal | Todos |
+| Escrita | Kana e kanji; hangul; pinyin, tons e caracteres | Japonês, coreano, chinês |
+
+**Estados de um tópico:** não vi, estudando, domino, revisar. A pessoa pode marcar um nível inteiro de uma vez ("domino todo o A1") e corrigir as exceções. Tópico dominado há algumas semanas volta com a pergunta "continua firme?", sem mudar de estado sozinho.
+
+**O mapa é da pessoa:** ela acrescenta, esconde e reordena tópicos. Num idioma sem mapa pronto, monta o próprio (por exemplo, pelo índice do livro que usa).
+
+**Onde fica:** arquivo estático do app, um por idioma, em `src/lib/idiomas/` (formato em `mapa.ts`). Não vai para o servidor. O `id` de um tópico nunca muda nem leva o nível, porque é o que o progresso guarda: a revisão pode trocar o nível ou o texto sem perder o que a pessoa marcou.
+
+**Situação:** um mapa nasce `rascunho` e a tela mostra "em revisão" até alguém que domina o idioma conferir.
+
+### Escalas de nível
+
+| Idioma | Escala do mapa | Observação |
+|---|---|---|
+| Inglês, espanhol, italiano, francês, alemão | A1 a C2 (CEFR) | O CEFR descreve o que a pessoa consegue fazer; não diz em que nível cai cada regra. O nível dos tópicos é aproximado. |
+| Japonês | JLPT, N5 a N1 | A organização da prova não publica lista oficial de kanji, vocabulário e gramática. O mapa será montado por material de curso. |
+| Coreano | TOPIK, 1 a 6 | A conferir ao montar o mapa. |
+| Chinês | HSK novo, 1 a 6 e 7–9 | O programa novo saiu em novembro de 2025. As fontes divergem sobre a data da primeira prova mundial nesse formato (a mais citada é 13/12/2026). Conferir no site oficial ao montar o mapa. |
+
+**Kanji e caracteres** não viram um tópico cada: entram como contador ou em blocos por nível.
+
+### Nível da pessoa
+
+Três coisas separadas, nunca somadas num número só:
+
+1. **Mapa:** quantos tópicos de cada nível ela domina ("B1: 12 de 26 em gramática").
+2. **Habilidades:** uma checklist curta de "consigo fazer…" para ouvir, ler, conversar, falar e escrever, de A1 a C2 em todos os idiomas. Serve para conferir o mapa: dá para conhecer a regra do past perfect e ainda travar ao usá-la. Refazer a cada 2 ou 3 meses, por sugestão discreta. Base: grade de autoavaliação do Conselho da Europa, que tem tradução oficial em português; o site pede a tradução oficial e a citação dos direitos. **Conferir as condições de uso antes de copiar o texto.**
+3. **Provas e certificados:** nome, data e nota, informados pela pessoa (fase 3).
+
+### Sessão de estudo
+
+- Um ciclo do **idioma da vez** (`sourceModule: 'modulo_idiomas'`, `sourceRefId` com o id do idioma), com o idioma trocável no cartão, como o livro na Leitura. Pelo Executar, com cronômetro, ou pelo checkbox, com o tempo previsto.
+- Ao fechar, a pessoa informa, tudo opcional: **tópico** do mapa, **habilidades** praticadas e **fonte** (Duolingo, aula, livro, série, conversa, outra). Pode mudar o estado do tópico ali mesmo.
+- Nada disso muda os pontos da sessão.
+
+### Tela (`/idiomas`)
+
+- Idiomas em cartões, com o da vez em destaque: horas da semana, nível desejado e tópicos em estudo.
+- Dentro do idioma: o mapa por nível, com filtro por trilha e por estado; "estudar agora" no tópico; habilidades; sessões recentes.
+- Aviso quando o estudo não bate com a meta ("sua meta é conversar, mas 90% do tempo foi leitura"), sem cobrança.
+- Cartão no Santuário e cartão nos Ciclos.
+
+### Dados
+
+- `user.idiomas` ou tabela por registro no esquema `progress_sync` para os idiomas da pessoa (motivo, nível desejado, estado) e para o progresso dos tópicos. Com vários idiomas são centenas de marcações; decidir ao escrever a fase 1, pelo peso da linha do perfil.
+- Tópico, habilidades e fonte da sessão ficam na conclusão do ciclo, como a página e o foco da Leitura.
+- **O SQL é mostrado a Matheus antes de ser aplicado.**
+
+## Pontuação
+
+Aprovado por Matheus em 10/12/2026:
+
+- **Sessão de estudo:** base 5 e régua de tempo dos Ciclos, em Ar (Comunicação › Idiomas). Tópico, habilidades e fonte não mudam os pontos.
+- **Marcar "domino" não paga.** Quem marca é a própria pessoa; pagar premiaria marcar caixinhas.
+
+Sugerido, ainda sem aprovação explícita (não implementar antes do "sim" dele):
+
+| Pergunta | Sugestão |
+|---|---|
+| Entra na Harmonia do dia? Faísca e marcos valem? | Como um ciclo comum, igual à Leitura. |
+| Livro lido em outro idioma | Um pagamento só, pela Leitura, com Idiomas como área secundária (70/30). Assunto da fase 3. |
+| Há bônus à parte, por horas praticadas ou prova comprovada? | Nenhum por enquanto. |
+
+Ao publicar a fase 1, o [capítulo 02](../01-Domain-Core/02-Motor-de-Pontuacao-e-Energia.md) ganha a linha de Idiomas na seção 1.1.
+
+## Fases
+
+0. **Mapa do inglês.** Rascunho de 10/12/2026 em `src/lib/idiomas/mapa-ingles.ts`: 189 tópicos (111 de gramática, 37 de vocabulário, 17 de pronúncia, 24 de situações). A revisão fica para depois (decisão 6). Ainda não aparece em nenhuma tela.
+1. **Base, só com inglês:** cadastro do idioma, mapa com estados, ciclo, sessão com tópico, habilidade e fonte, tela, cartões, dados no servidor, testes. Idioma sem mapa pronto já pode ser criado com tópicos próprios.
+2. **Outros mapas:** espanhol, italiano e francês (parecidos entre si e com o português); alemão; japonês, coreano e chinês, com a trilha de escrita.
+3. **Conveniência:** checklist de habilidades, provas e certificados, palavras e frases da pessoa com revisão espaçada, ligação com a Biblioteca, exportar.
+
+## Como o rascunho do inglês foi feito
+
+- **Gramática, A1 a B2:** comparada com o [programa da Universidade de Palermo](https://www.unipa.it/strutture/cla/.content/documenti/20230308-ENGLISH-SYLLABUS.pdf), feito sobre o English Profile.
+- **Gramática, A1 a C1:** comparada com as listas do [LearnEnglish, do British Council](https://learnenglish.britishcouncil.org/free-resources/grammar).
+- **Sem comparação com fonte:** todo o C2, o vocabulário, a pronúncia e as situações.
+- Só nomes de tópicos foram comparados. Resumos e exemplos são do app.
+- Tópicos em que as fontes puxam para outro nível têm o campo `conferir`, que é por onde a revisão deve começar.
+
+## Em aberto (decisão de Matheus)
+
+- Harmonia, Faísca e marcos do ciclo de Idiomas (antes de publicar a fase 1).
+- O SQL da fase 1.
+- Quem revisa o mapa de inglês e os próximos, e quando.
+- Se a checklist de habilidades entra já na base (pelo desenho acima, fica para depois do mapa).

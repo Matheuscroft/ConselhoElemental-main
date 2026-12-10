@@ -225,3 +225,13 @@ Registro do que se come por refeição, com todas as fontes em camadas (TACO den
 3. [ ] **Fase 2, cadastro rápido** — receitas, código de barras (Open Food Facts), foto do rótulo (Gemini), refeições salvas. Publicada em 10/12/2026 (`449341c`; receitas e refeições salvas sem tabela nova; função `caldeirao-ler` implantada). **A leitura por IA fica para depois (Matheus, 10/12/2026): a tela só avisa que vem depois.** Para ligar: segredos `GEMINI_API_KEY` e `ASSISTANT_ALLOWED_ORIGINS`, `IA_LIGADA` em `lib/alimentacao/enviar.ts` e um teste com foto real (sem ela, foto e descrição avisam que a leitura não está ligada).
 4. [ ] **Fase 3, conveniência e padrões** — descrever a refeição por texto ou voz, mês, cruzamentos (Treino, Repouso, Maré, Hidratação, Botica, peso), exportar, importação do Samsung Health. Publicados em 10/12/2026 (`449341c`): mês, cruzamentos de treino, ceia/sono, humor e peso, e exportar. **Faltam:** a importação do Samsung Health (precisa de um arquivo exportado por Matheus) e os cruzamentos com Hidratação e Botica (precisa decidir quem é o dono do lançamento).
 5. [ ] **Prana da alimentação** — **Matheus decide**, junto com o item D.5. Matheus (10/12/2026): fica para depois, quando o Prana for feito para tudo junto.
+
+## P. Idiomas (Matheus, 10/12/2026)
+
+Módulo para acompanhar o estudo de idiomas em Comunicação › Idiomas: o mapa dos conteúdos de cada idioma, para a pessoa marcar o que domina e o que vai estudar, e sessões de estudo como ciclo. O app não dá aula. Desenho e perguntas em aberto em [ADR-012](04-ADRs/ADR-012-Modulo-Idiomas.md).
+
+0. [x] **Decisões de Matheus** — 10/12/2026: mapa de conteúdos como centro do módulo; começar com inglês, e no mínimo também espanhol, alemão, italiano, francês, japonês, chinês e coreano; sessão paga como a Leitura (**base 5, régua de tempo dos Ciclos, em Ar**) e **marcar "domino" não paga**; o módulo se chama **Idiomas** (`/idiomas`); a revisão do mapa fica para depois. **Confirmar antes de publicar a fase 1:** Harmonia, Faísca e marcos (sugestão: como a Leitura).
+1. [ ] **Fase 0, mapa do inglês** — rascunho escrito em 10/12/2026 (`src/lib/idiomas/mapa-ingles.ts`, 189 tópicos, sem tela). **Falta a revisão**, a começar pelos tópicos com `conferir`; Matheus deixou para depois, e ela não segura a fase 1.
+2. [ ] **Fase 1, base só com inglês** — cadastro, mapa com estados, ciclo, sessão com tópico, habilidade e fonte, tela, cartões, dados no servidor (SQL só com o "sim" de Matheus), testes.
+3. [ ] **Fase 2, outros mapas** — espanhol, italiano e francês; alemão; japonês, coreano e chinês, com a trilha de escrita.
+4. [ ] **Fase 3, conveniência** — checklist de habilidades, provas e certificados, vocabulário próprio com revisão espaçada, ligação com a Biblioteca, exportar.
