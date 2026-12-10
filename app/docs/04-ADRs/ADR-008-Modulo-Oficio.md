@@ -174,6 +174,7 @@ Manhã, tarde, noite e madrugada são só atalhos para preencher os horários. A
 - Pausa curta (Pausa/Voltar) não desconta. Sair e entrar de novo abre um turno novo; o intervalo entre eles fica fora.
 - **Sem bater ponto**, marcar o ciclo credita a jornada prevista daquele dia (jornada + exceções), pela regra dos Ciclos de 07/12/2026: marcar significa que o previsto foi cumprido.
 - **Esqueceu de bater o ponto:** segue a regra que os Ciclos já usam para marcar dias passados, sem regra própria.
+- **O ponto não vigia atraso (decisão de Matheus, 10/12/2026):** entrar até 15 minutos depois do previsto conta o previsto (antes do horário conta o toque); sair até 15 minutos antes ou depois do fim previsto conta o fim. Passando disso, o app pergunta quando foi (previsto, agora ou outro horário) antes de registrar. No regime flexível e em dia sem turno, conta o toque.
 - Corrigir o ponto de um dia já concluído = desfazer a conclusão e concluir de novo com o tempo corrigido. Sem lançamento de estorno, como no resto do motor.
 
 ### Como entra no motor

@@ -56,3 +56,4 @@
 .oficio-banco { display: flex; align-items: baseline; gap: 10px; margin: 8px 0 0; }
 .oficio-banco strong { font-size: var(--ds-text-lead); }
 .oficio-semana-tipo { border: 1px solid rgb(var(--el-muted) / .25); border-radius: 12px; padding: 8px 12px; margin: 8px 0 0; }
+.oficio-confirmacao { display: grid; gap: 8px; }

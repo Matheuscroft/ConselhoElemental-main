@@ -12,7 +12,7 @@ const empacotar = async conteudo => {
   return mod.exports;
 };
 const lib = await empacotar(`export * from './src/lib/oficio/pontos'; export * from './src/lib/oficio/jornada'; export * from './src/lib/oficio/feriados';
-  export * from './src/lib/oficio/catalogo'; export * from './src/lib/oficio/banco'; export * from './src/lib/oficio/feriados-locais'; export * from './src/lib/oficio/padroes'; export { oficioEmFolga } from './src/stores/app/oficio'; export { collectLedger, xpByElement, xpDoOficio, xpOutsideAreas } from './src/lib/domain/ledger';`);
+  export * from './src/lib/oficio/catalogo'; export * from './src/lib/oficio/banco'; export * from './src/lib/oficio/feriados-locais'; export * from './src/lib/oficio/padroes'; export * from './src/lib/oficio/ponto'; export { oficioEmFolga } from './src/stores/app/oficio'; export { collectLedger, xpByElement, xpDoOficio, xpOutsideAreas } from './src/lib/domain/ledger';`);
 const { pontosDoOficio, previstoDoDia, validarOficio, validarExcecao, minutosDoTurno, problemaNosTurnos, pascoa, feriadoDoDia, CATALOGO, buscarProfissoes,
   chaveDoDia, collectLedger, xpByElement, xpDoOficio, xpOutsideAreas } = lib;
 const plain = value => JSON.parse(JSON.stringify(value));
@@ -452,4 +452,41 @@ test('exportar: nota e categoria de afastamento só saem se a pessoa marcar, e f
   assert.equal(json.excecoes[0].categoria, undefined);
   assert.equal(JSON.parse(lib.paraJson(o, [], dias, excecoes, { incluirNota: true, incluirCategoria: true })).excecoes[0].categoria, 'saude');
   assert.ok(lib.paraCsv(o, [], dias, [], { incluirNota: false, incluirCategoria: false }).startsWith('﻿'));
+});
+
+// ---------- o ponto: folga de 15 minutos ----------
+const as = (hhmm, dia = '2026-03-02') => { const [a, m, d] = dia.split('-').map(Number); const [h, min] = hhmm.split(':').map(Number); return new Date(a, m - 1, d, h, min); };
+const hm = data => `${String(data.getHours()).padStart(2, '0')}:${String(data.getMinutes()).padStart(2, '0')}`;
+const lido = s => s.quando ? [s.tipo, hm(s.quando), ...(s.sentido ? [s.sentido] : [])] : [s.tipo];
+
+test('entrar: antes vale o toque, até 15 min depois vale o previsto, além disso pergunta', () => {
+  const o = novo({}, '2026-01-01'), entrar = (hora, turnos = []) => lido(lib.sugerirEntrada(o, [], turnos, as(hora)));
+  assert.deepEqual(entrar('08:20'), ['agora']);
+  assert.deepEqual(entrar('09:15'), ['previsto', '09:00']);
+  assert.deepEqual(entrar('09:16'), ['perguntar', '09:00', 'tarde']);
+  assert.deepEqual(entrar('13:10'), ['previsto', '13:00'], 'o segundo turno do dia');
+  assert.deepEqual(entrar('19:00'), ['agora'], 'depois do último turno vale o toque');
+  const voltou = [{ id: 't', oficioId: o.id, dia: '2026-03-02', entrada: as('09:00').toISOString(), saida: as('10:00').toISOString(), pausas: [], origem: 'ponto' }];
+  assert.deepEqual(entrar('10:30', voltou), ['agora'], 'quem volta não registra por cima do que já fez');
+});
+
+test('sair: 15 min em volta do fim vale o previsto; muito depois ou muito antes pergunta', () => {
+  const o = novo({}, '2026-01-01'), sair = (hora, entrada = '09:00') => lido(lib.sugerirSaida(o, [], { entrada: as(entrada).toISOString() }, as(hora)));
+  assert.deepEqual(sair('17:46'), ['previsto', '18:00']);
+  assert.deepEqual(sair('18:15'), ['previsto', '18:00']);
+  assert.deepEqual(sair('20:00'), ['perguntar', '18:00', 'tarde']);
+  assert.deepEqual(sair('16:00'), ['perguntar', '18:00', 'cedo']);
+  assert.deepEqual(sair('12:05'), ['previsto', '12:00'], 'saída para o almoço');
+});
+
+test('flexível e dia sem turno não perguntam; o turno da noite de ontem ainda vale; horário escrito', () => {
+  const flex = novo({ regime: 'flexivel', metaSemanalMinutos: 2400 }, '2026-01-01');
+  assert.deepEqual(lido(lib.sugerirEntrada(flex, [], [], as('11:00'))), ['agora']);
+  const noite = novo({ semana: toda([dia('22:00', '06:00')]) }, '2026-01-01');
+  assert.deepEqual(lido(lib.sugerirEntrada(noite, [], [], as('00:30'))), ['perguntar', '22:00', 'tarde']);
+  assert.equal(lib.sugerirEntrada(noite, [], [], as('00:30')).quando.getDate(), 1);
+  assert.deepEqual(lido(lib.sugerirSaida(noite, [], { entrada: as('22:00', '2026-03-01').toISOString() }, as('06:05'))), ['previsto', '06:00']);
+  assert.equal(lib.entradaEscrita('23:00', as('00:30')).getDate(), 1);
+  assert.equal(hm(lib.saidaEscrita('06:00', as('22:00', '2026-03-01'), as('07:00'))), '06:00');
+  assert.throws(() => lib.saidaEscrita('19:00', as('09:00'), as('18:00')), /ainda não chegou/);
 });

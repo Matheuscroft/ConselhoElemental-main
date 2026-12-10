@@ -212,6 +212,9 @@ export function createOficioSlice(set: StoreSet, get: StoreGet) {
       const turno: TurnoRegistrado = { id: crypto.randomUUID(), oficioId, dia, entrada: date.toISOString(), saida: null, pausas: [], origem: 'ponto' };
       set(state => ({ workShifts: [...state.workShifts, turno] }));
       if (!get().timer.entityId) get().startTimer(habit.id, 'HABIT', date);
+      // Entrada confirmada num horário que já passou: o cronômetro conta dele, não do toque.
+      const atraso = Date.now() - date.getTime();
+      if (atraso > 0 && get().timer.entityId === habit.id) set(state => ({ timer: { ...state.timer, startedAt: date, elapsedSeconds: Math.floor(atraso / 1000) } }));
       return turno;
     },
 
