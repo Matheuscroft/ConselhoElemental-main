@@ -113,7 +113,7 @@ A linha de Idiomas está na seção 1.1 do [capítulo 02](../01-Domain-Core/02-M
 0. **Mapa do inglês.** Rascunho de 10/12/2026 em `src/lib/idiomas/mapa-ingles.ts`: 189 tópicos (111 de gramática, 37 de vocabulário, 17 de pronúncia, 24 de situações). A revisão fica para depois (decisão 6). Ainda não aparece em nenhuma tela.
 1. **Base, só com inglês:** cadastro do idioma, mapa com estados, ciclo, sessão com tópico, habilidade e fonte, tela, cartões, dados no servidor, testes. Idioma sem mapa pronto já pode ser criado com tópicos próprios.
 2. **Outros mapas:** espanhol, italiano e francês (parecidos entre si e com o português); alemão; japonês, coreano e chinês, com a trilha de escrita.
-3. **Conveniência:** checklist de habilidades, provas e certificados, palavras e frases da pessoa com revisão espaçada, ligação com a Biblioteca, exportar.
+3. **Conveniência** (publicada em 11/12/2026): nível por habilidade, provas e certificados, palavras e frases da pessoa com revisão espaçada (caixas de 1, 3, 7, 14, 30 e 60 dias; esquecer volta amanhã), livros da Biblioteca ligados ao idioma e exportação em JSON e CSV. Tudo dentro do registro do idioma, sem pontos. Fica para Matheus decidir o pagamento 70/30 de livro lido em outro idioma.
 
 ## Como o rascunho do inglês foi feito
 
