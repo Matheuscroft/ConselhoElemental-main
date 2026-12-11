@@ -81,7 +81,7 @@ Três coisas separadas, nunca somadas num número só:
 - Idiomas em cartões com bandeira e saudação, com o da vez em destaque: horas da semana, nível desejado e tópicos em estudo.
 - Cada idioma tem página própria (`/idiomas/:idiomaId`, pedido de Matheus em 11/12/2026).
 - Dentro do idioma: o mapa por nível, com filtro por trilha e por estado; "estudar agora" no tópico; habilidades; sessões recentes.
-- Aviso quando o estudo não bate com a meta ("sua meta é conversar, mas 90% do tempo foi leitura"), sem cobrança.
+- Aviso quando o estudo não bate com o foco ("sua meta é conversar, mas 90% do tempo foi leitura"), sem cobrança. O foco é o campo "Quero praticar mais" do idioma (habilidades); o aviso olha os últimos 28 dias e só fala com 5 sessões que informaram a habilidade, quando menos de um quarto tocou o foco.
 - Cartão no Santuário e cartão nos Ciclos.
 
 ### Dados
