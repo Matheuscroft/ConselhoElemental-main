@@ -74,6 +74,8 @@ export interface Idioma {
   bandeira?: string | null;
   /** Posição no ciclo de estudo (1, 2, ...), na ordem em que os idiomas se revezam; ausente ou null: fora do ciclo. */
   ciclo?: number | null;
+  /** O que a pessoa quer praticar mais (ouvir, conversar...); base do aviso de foco. Ausente ou vazio: sem foco. */
+  foco?: Habilidade[];
   criadoEm: string;
   /** As listas abaixo existem sempre, mesmo vazias: a junção entre aparelhos é campo a campo. */
   marcas: Record<string, Marca>;
@@ -83,7 +85,7 @@ export interface Idioma {
   ordem: Record<string, string[]>;
 }
 
-export interface EntradaIdioma { codigo?: string | null; nome?: string; motivo?: string; nivelDesejado?: string | null; bandeira?: string | null }
+export interface EntradaIdioma { codigo?: string | null; nome?: string; motivo?: string; nivelDesejado?: string | null; bandeira?: string | null; foco?: readonly Habilidade[] }
 
 /** As bandeiras que cada idioma do catálogo oferece; a primeira é a de partida. Os desenhos ficam em `Bandeira.tsx`. */
 export const BANDEIRAS_DO_IDIOMA: Readonly<Record<string, readonly { id: string; nome: string }[]>> = {
@@ -121,6 +123,7 @@ export function validarIdioma(entrada: EntradaIdioma, id: string, criadoEm: stri
     nivelDesejado: desejado && niveisDe({ escala }).includes(desejado) ? desejado : null,
     bandeira: (() => { const codigo = doCatalogo?.codigo ?? null, quer = entrada.bandeira === undefined ? atual?.bandeira : entrada.bandeira; return quer && codigo && BANDEIRAS_DO_IDIOMA[codigo]?.some(item => item.id === quer) ? quer : null; })(),
     ciclo: atual?.ciclo ?? null,
+    foco: HABILIDADES.map(item => item.id).filter(item => (entrada.foco ?? atual?.foco ?? []).includes(item)),
     marcas: atual?.marcas ?? {},
     proprios: atual?.proprios ?? [],
     ocultos: atual?.ocultos ?? [],
@@ -157,6 +160,30 @@ export function marcar(idioma: Idioma, ids: readonly string[], estado: EstadoDoT
     else if (marcas[id]?.estado !== estado) marcas[id] = { estado, desde: dia };
   }
   return { ...idioma, marcas };
+}
+
+/** O aviso de foco olha as sessões dos últimos 28 dias que disseram o que praticaram, e só fala com pelo menos 5 delas. */
+export const DIAS_DO_FOCO = 28;
+export const SESSOES_PARA_O_FOCO = 5;
+
+export interface AvisoDeFoco { foco: Habilidade[]; sessoes: number; noFoco: number; maisPraticada: Habilidade | null }
+
+/**
+ * Compara o foco da pessoa com o que ela praticou. Avisa (sem cobrar) quando menos de um quarto das sessões com habilidade
+ * informada tocou o foco. `sessoes` traz o dia (AAAA-MM-DD) e as habilidades de cada sessão; `hoje` no mesmo formato.
+ */
+export function avisoDeFoco(idioma: Pick<Idioma, 'foco'>, sessoes: readonly { dia: string; habilidades?: readonly Habilidade[] }[], hoje: string): AvisoDeFoco | null {
+  const foco = idioma.foco ?? [];
+  if (!foco.length) return null;
+  const limite = new Date(`${hoje}T12:00:00`); limite.setDate(limite.getDate() - DIAS_DO_FOCO);
+  const corte = `${limite.getFullYear()}-${String(limite.getMonth() + 1).padStart(2, '0')}-${String(limite.getDate()).padStart(2, '0')}`;
+  const contadas = sessoes.filter(item => item.dia > corte && item.dia <= hoje && item.habilidades?.length);
+  if (contadas.length < SESSOES_PARA_O_FOCO) return null;
+  const noFoco = contadas.filter(item => item.habilidades!.some(habilidade => foco.includes(habilidade))).length;
+  if (noFoco / contadas.length >= .25) return null;
+  const vezes = (habilidade: Habilidade) => contadas.filter(item => item.habilidades!.includes(habilidade)).length;
+  const maisPraticada = HABILIDADES.map(item => item.id).filter(item => !foco.includes(item)).sort((a, b) => vezes(b) - vezes(a))[0] ?? null;
+  return { foco, sessoes: contadas.length, noFoco, maisPraticada: maisPraticada && vezes(maisPraticada) ? maisPraticada : null };
 }
 
 /** Marcou "domino" e o tempo passou: a pergunta "continua firme?" volta depois de tantos dias. */

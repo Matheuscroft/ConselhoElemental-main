@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, PauseCircle, PencilLine, Trash2 } from 'lucide-react';
+import { AvisoDeFocoDoIdioma } from '@/components/idiomas/AvisoDeFoco';
 import { Bandeira, saudacaoDe } from '@/components/idiomas/Bandeira';
 import { JanelaDoCiclo } from '@/components/idiomas/JanelaDoCiclo';
 import { JanelaDoIdioma } from '@/components/idiomas/JanelaDoIdioma';
@@ -91,6 +92,7 @@ export function IdiomaDetalhe() {
         </div>
       </section>
 
+      <AvisoDeFocoDoIdioma idioma={idioma} />
       <PerguntaFirme idioma={idioma} />
 
       <MapaDoIdioma key={idioma.id} idioma={idioma} />

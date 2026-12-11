@@ -11,7 +11,7 @@ const out = await build({ stdin: { contents: `export * from './src/lib/idiomas/i
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
-const { topicosDe, contar, estadoDe, paraConfirmar, bandeiraDe, createRecordSync, createSyncTransport, memoryBase, toRecords, canonicalJson } = mod.exports;
+const { topicosDe, contar, estadoDe, paraConfirmar, bandeiraDe, avisoDeFoco, createRecordSync, createSyncTransport, memoryBase, toRecords, canonicalJson } = mod.exports;
 
 let db;
 before(async () => { db = await createAccountDatabase(); });
@@ -169,6 +169,23 @@ test('"continua firme?": domino há 30 dias ou mais volta a perguntar; firme rec
   s().confirmarFirmeza(ingles.id, 'en-there-is');
   assert.equal(agora().marcas['en-there-is'].estado, 'estudando', 'só vale para quem está dominado');
   assert.deepEqual([s().user.xp_air, s().user.xp_fire], pontos);
+});
+
+test('aviso de foco: só fala com 5 sessões em 28 dias e quando menos de um quarto tocou o foco; o foco é conferido', () => {
+  const s = loja();
+  const ingles = s().addIdioma({ codigo: 'en', foco: ['conversar', 'falar', 'voar', 'conversar'] });
+  assert.deepEqual(ingles.foco, ['conversar', 'falar'], 'só habilidades conhecidas, sem repetir, na ordem da lista');
+  assert.deepEqual(s().updateIdioma(ingles.id, { motivo: 'viagem' }).foco, ['conversar', 'falar'], 'editar outra coisa mantém o foco');
+  assert.deepEqual(s().updateIdioma(ingles.id, { foco: [] }).foco, []);
+  const dia = (n, habilidades) => ({ dia: `2026-12-${String(11 - n).padStart(2, '0')}`, habilidades });
+  const lendo = [0, 1, 2, 3, 4, 5].map(n => dia(n, ['ler']));
+  const com = foco => ({ foco });
+  assert.equal(avisoDeFoco(com([]), lendo, '2026-12-11'), null, 'sem foco, nada a avisar');
+  assert.equal(avisoDeFoco(com(['conversar']), lendo.slice(0, 4), '2026-12-11'), null, 'poucas sessões não bastam');
+  assert.deepEqual(avisoDeFoco(com(['conversar']), lendo, '2026-12-11'), { foco: ['conversar'], sessoes: 6, noFoco: 0, maisPraticada: 'ler' });
+  assert.equal(avisoDeFoco(com(['conversar']), [...lendo, dia(0, ['conversar']), dia(1, ['conversar']), dia(2, ['falar', 'conversar'])], '2026-12-11'), null, 'um quarto ou mais no foco: tudo bem');
+  assert.equal(avisoDeFoco(com(['conversar']), [...lendo, dia(0, undefined), dia(1, [])], '2026-12-11')?.sessoes, 6, 'sessão sem habilidade informada não conta');
+  assert.equal(avisoDeFoco(com(['conversar']), lendo.map(item => ({ ...item, dia: '2026-10-01' })), '2026-12-11'), null, 'sessões antigas (mais de 28 dias) não contam');
 });
 
 async function copiaCom(prepare) {
