@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 11/12/2026 · `75bb669` · Estações: arrastar para baixo agora rola a página, em vez de trocar a estação até a última. A estação troca de lado (arrastando ou tocando nas miniaturas), e as miniaturas ficam logo abaixo do desenho, sem cobri-lo.
 - 11/12/2026 · `e6e606d` · Astrolábio, fase 4b: diário do céu (uma nota por dia, com a Lua e os retrógrados do dia, sincronizada e na cópia de segurança) e humor da Maré pelo signo e elemento da Lua, só com dias suficientes e sem afirmar causa. Sem migração e sem pontos.
 - 11/12/2026 · `fab7717` · Astrolábio, fase 4a: dicas do dia (cuidado e fluxo) no Céu de hoje e nos Trânsitos, revolução solar do próximo aniversário e retornos de Saturno e Júpiter na aba Trânsitos; sai o aviso do Panorama do rodapé. Sem migração e sem pontos.
 - 11/12/2026 · `aa92bd4` · Idiomas, fase 3: a página de cada idioma ganhou abas. Habilidades (você se avalia em ouvir, ler, conversar, falar e escrever), Vocabulário (palavras e frases suas com revisão espaçada: 1, 3, 7, 14, 30 e 60 dias; esquecer volta amanhã), Provas (data e resultado), Livros (liga livros da Biblioteca, sem mexer na Leitura) e exportação em JSON e CSV. Sem regra de pontos nova nem migração.
