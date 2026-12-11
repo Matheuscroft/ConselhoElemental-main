@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { ArcanoMenor, Carta, NaipeId } from '@/lib/oraculo/cartas';
+import { imagemDaCarta } from './imagem';
 import './carta.css';
 
 /** Os sinais dos quatro naipes, em caixa de 24. */
@@ -51,11 +52,8 @@ function Menor({ carta }: { carta: ArcanoMenor }) {
   })}</>;
 }
 
-/**
- * A face da carta enquanto o baralho de 1909 não entra (ADR-014): o número e, nos menores, os sinais do naipe na
- * disposição antiga. É decorativa; o nome da carta está sempre em texto ao lado ou no rótulo do botão.
- */
-export function FrenteDaCarta({ carta, invertida = false }: { carta: Carta; invertida?: boolean }) {
+/** A carta desenhada pelo app: aparece quando a imagem não carrega, como na primeira vez sem internet. */
+function FaceDesenhada({ carta, invertida }: { carta: Carta; invertida: boolean }) {
   return <svg className="orac-face" data-naipe={carta.tipo === 'menor' ? carta.naipe : 'maior'} data-invertida={invertida ? '' : undefined} viewBox="0 0 84 144" aria-hidden="true">
     <rect className="orac-face-papel" x=".75" y=".75" width="82.500" height="142.500" rx="7" />
     <rect className="orac-face-fio" x="5" y="5" width="74" height="134" rx="4" />
@@ -66,6 +64,17 @@ export function FrenteDaCarta({ carta, invertida = false }: { carta: Carta; inve
     <path className="orac-face-fio" d="M5 121h74" />
     <text className="orac-face-nome" fontSize={LETRA.nome} x="42" y="133" textLength={carta.nome.length > 13 ? 68 : undefined} lengthAdjust="spacingAndGlyphs">{carta.nome}</text>
   </svg>;
+}
+
+/**
+ * A face da carta: a arte de 1909 (ADR-014), em `public/oraculo`, com o ID da carta como nome do arquivo. É decorativa:
+ * o nome em português está sempre em texto ao lado ou no rótulo do botão. `grande` é a da ficha.
+ */
+export function FrenteDaCarta({ carta, invertida = false, grande = false }: { carta: Carta; invertida?: boolean; grande?: boolean }) {
+  const [falhou, setFalhou] = useState('');
+  if (falhou === carta.id) return <FaceDesenhada carta={carta} invertida={invertida} />;
+  return <img className="orac-foto" src={imagemDaCarta(carta.id, grande)} data-invertida={invertida ? '' : undefined} alt="" width={grande ? 490 : 210} height={grande ? 840 : 360}
+    loading="lazy" decoding="async" draggable={false} onError={() => setFalhou(carta.id)} />;
 }
 
 /** O verso, igual para todas: o que está fechado não dá pista nenhuma. O desenho vem do CSS, para o leque ser leve. */

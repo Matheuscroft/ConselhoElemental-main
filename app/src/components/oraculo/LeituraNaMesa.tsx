@@ -8,6 +8,7 @@ import type { Posicao } from '@/lib/oraculo/tiragens';
 import { GradeDeCartas } from './Baralho';
 import { VersoDaCarta } from './Carta';
 import { TextoDaCarta } from './FichaDaCarta';
+import { imagemDaCarta } from './imagem';
 import { Leque } from './Leque';
 import { Mesa } from './Mesa';
 import { guardarInvertidas, lerInvertidas } from './preferencias';
@@ -43,6 +44,10 @@ export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar }: { 
   const [registrando, setRegistrando] = useState<Posicao | null>(null), [confirmar, setConfirmar] = useState<'apagar' | 'encerrar' | null>(null), [aviso, setAviso] = useState('');
   const aberta = leitura.estado === 'aberta', virtual = leitura.modo === 'virtual', proxima = aberta ? proximaPosicao(leitura) : null;
   const fechadas = leitura.mesa.filter(item => !item.virada).length;
+
+  // A imagem começa a carregar quando a carta vai para a mesa, para já estar pronta na virada.
+  const naMesa = leitura.mesa.map(item => item.carta).join(' ');
+  useEffect(() => { for (const carta of naMesa.split(' ').filter(Boolean)) new Image().src = imagemDaCarta(carta); }, [naMesa]);
 
   const misturar = () => {
     guardarInvertidas(invertidas);

@@ -1,7 +1,7 @@
 ---
 title: "ADR-014: Módulo Oráculo (tarô)"
 date: "2026-12-10"
-status: "Aceito — decisões aprovadas por Matheus em 10/12/2026; fase 1 publicada em 11/12/2026, sem as imagens"
+status: "Aceito — decisões aprovadas por Matheus em 10/12/2026; fase 1 publicada em 11/12/2026, com a arte de 1909"
 ---
 
 # ADR-014: Módulo Oráculo (tarô)
@@ -96,7 +96,7 @@ Tabela e decanatos consultados em 10/12/2026 no [guia da Kerykeion](https://www.
 
 ## Arte das cartas
 
-Conferido em 10/12/2026, lendo pela API da Wikimedia Commons a página de cada arquivo. É a leitura das fontes, não um parecer jurídico. As imagens ainda não foram baixadas nem avaliadas a olho.
+Conferido em 10/12/2026, lendo pela API da Wikimedia Commons a página de cada arquivo. É a leitura das fontes, não um parecer jurídico. As imagens entraram no app em 11/12/2026, conferidas a olho uma a uma.
 
 **Os desenhos estão livres.** Pamela Colman Smith, a ilustradora, morreu em 1951, e Arthur Waite em 1942. Pelo prazo de 70 anos após a morte (no Brasil, arts. 41 e 45 da Lei 9.610/1998), estão em domínio público desde 2022. Nos Estados Unidos, pela data de publicação.
 
@@ -104,7 +104,7 @@ Conferido em 10/12/2026, lendo pela API da Wikimedia Commons a página de cada a
 - As 78 cartas estão lá, sem falta nem repetição, com 812 a 860 px de largura, 23 MB ao todo.
 - As 78 declaram a mesma licença (`PD-old-70-expired`), a mesma autora e a mesma origem: baralho da coleção de **Saskia Jansen**, digitalizado por ela, vindo de um blog japonês que não abre mais. Nenhuma tem aviso de disputa ou pedido de remoção.
 - **O que falta:** a licença fala do desenho, não da digitalização, e o campo de permissão está vazio. Um vendedor declara ter recebido [autorização dela](https://www.makeplayingcards.com/sell/marketplace/1909-roses-lilies.html) para editar e vender as imagens, sinal de que ela pode considerá-las suas. A lei brasileira protege fotografias (art. 7º, VII) e não diz se a cópia fiel de um desenho livre conta como obra nova; não foi achada decisão que resolva isso.
-- **Risco: baixo, não nulo.** Antes de publicar, pedir o aval de Saskia Jansen e dar o crédito numa tela "Sobre as cartas". Se ela recusar, trocar o conjunto. Sem resposta, Matheus decide.
+- **Risco: baixo, não nulo.** O crédito a ela fica na tela "Sobre as cartas". **Matheus, 11/12/2026:** usar as imagens já e mandar a mensagem pedindo o aval depois, com o módulo consolidado. Se ela recusar, trocar o conjunto.
 
 **Alternativas conferidas:**
 

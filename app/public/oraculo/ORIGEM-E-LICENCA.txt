@@ -1,0 +1,10 @@
+As imagens desta pasta são as 78 cartas do tarô desenhado por Pamela Colman Smith (1878-1951) e publicado em
+Londres em 1909, num projeto com Arthur Edward Waite (1857-1942). Os desenhos estão em domínio público.
+
+Digitalização: Saskia Jansen, do baralho da coleção dela (edição "Roses & Lilies").
+Fonte: https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck_(Roses_%26_Lilies)
+Licença declarada em cada arquivo da fonte: PD-old-70-expired. Conferido em 10/12/2026 (ADR-014).
+Baixadas em 11/12/2026, na versão de 500 px.
+
+Alterações: bordas aparadas em cerca de 1%, proporção igualada em 7 por 12 e conversão para WebP em dois tamanhos:
+p (210 x 360) e g (490 x 840). O nome do arquivo é o ID da carta em src/lib/oraculo/cartas.ts.

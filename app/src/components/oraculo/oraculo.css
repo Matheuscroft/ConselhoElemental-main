@@ -134,11 +134,14 @@
 .orac-grade h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .orac-grade ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 12px; }
 .orac-grade li button { display: block; width: 100%; padding: 0; border-radius: 8px; transition: transform .16s ease-out; }
+.orac-grade li button > span { display: block; margin-top: 6px; font-size: var(--ds-text-micro); line-height: 1.3; text-align: center; color: rgb(var(--el-text) / .82); }
 .orac-grade li button:not(:disabled):hover { transform: translateY(-3px); }
 .orac-grade li button:disabled { opacity: .3; }
 .orac.orac-ficha { width: calc(100% - 24px); margin: 0; padding: 24px 16px; max-height: 88dvh; overflow-y: auto; }
 .orac-ficha-titulo { font: 500 var(--ds-text-title)/1.3 var(--ds-font-heading); }
-.orac-ficha-carta { width: 150px; margin: 0 auto; filter: drop-shadow(0 8px 14px rgb(0 0 0 / .45)); }
+.orac-sobre { margin-top: 24px; }
+.orac-ficha p a { color: var(--latao); text-decoration: underline; text-underline-offset: 3px; }
+.orac-ficha-carta { width: 190px; margin: 0 auto; filter: drop-shadow(0 8px 14px rgb(0 0 0 / .45)); }
 
 @media (prefers-reduced-motion: reduce) {
   .orac-giro-frente { animation: none; }

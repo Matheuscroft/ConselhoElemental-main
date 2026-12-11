@@ -19,6 +19,8 @@
 .orac-face-figura { font-weight: 600; fill: var(--tom) !important; }
 .orac-face-nome { font-weight: 600; }
 .orac-sinal { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.orac-foto { display: block; width: 100%; height: auto; aspect-ratio: 7 / 12; object-fit: cover; border-radius: 6% / 3.5%; background: #e9dfc6; box-shadow: 0 0 0 1px rgb(0 0 0 / .35); user-select: none; }
+.orac-foto[data-invertida] { transform: rotate(180deg); }
 /* O verso: a rosa dos quatro elementos em latão sobre o vinho. Simétrico, para não denunciar a carta invertida. */
 .orac-verso {
   display: block; width: 100%; aspect-ratio: 7 / 12; box-sizing: border-box; border-radius: 8.5% / 5%;

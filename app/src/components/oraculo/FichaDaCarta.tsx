@@ -33,7 +33,7 @@ function Conteudo({ carta }: { carta: Carta }) {
       <DialogTitle className="orac-ficha-titulo">{carta.nome}</DialogTitle>
       <DialogDescription>{naipe ? `${naipe.nome} fala de ${naipe.tema}.` : 'Arcano maior, acima dos quatro naipes.'}</DialogDescription>
     </DialogHeader>
-    <div className="orac-ficha-carta"><FrenteDaCarta carta={carta} invertida={invertida} /></div>
+    <div className="orac-ficha-carta"><FrenteDaCarta carta={carta} invertida={invertida} grande /></div>
     <div className="orac-sentidos" role="group" aria-label="Sentido da carta">
       <button type="button" aria-pressed={!invertida} onClick={() => setInvertida(false)}>Normal</button>
       <button type="button" aria-pressed={invertida} onClick={() => setInvertida(true)}>Invertida</button>

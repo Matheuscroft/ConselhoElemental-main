@@ -3,6 +3,7 @@ import { NAIPES, type Carta } from '@/lib/oraculo/cartas';
 import { buscarCartas } from '@/lib/oraculo/diario';
 import { FrenteDaCarta, SinalDoNaipe } from './Carta';
 import { FichaDaCarta } from './FichaDaCarta';
+import { SobreAsCartas } from './SobreAsCartas';
 
 /** As cartas em grupos (maiores e naipes), com busca por nome. Serve para estudar e para registrar uma leitura física. */
 export function GradeDeCartas({ aoEscolher, usadas, acao }: { aoEscolher: (carta: Carta) => void; /** Já estão na mesa: não podem sair de novo. */ usadas?: ReadonlySet<string>; /** O que o toque faz, para o leitor de tela. */ acao: string }) {
@@ -20,7 +21,7 @@ export function GradeDeCartas({ aoEscolher, usadas, acao }: { aoEscolher: (carta
     {grupos.map(grupo => <section key={grupo.id} aria-labelledby={`${id}-${grupo.id}`}>
       <h3 id={`${id}-${grupo.id}`}>{grupo.naipe && <SinalDoNaipe naipe={grupo.naipe} tamanho={18} />}{grupo.nome}</h3>
       <ul>{grupo.cartas.map(carta => <li key={carta.id}>
-        <button type="button" disabled={usadas?.has(carta.id)} aria-label={usadas?.has(carta.id) ? `${carta.nome}, já está na mesa` : `${acao} ${carta.nome}`} onClick={() => aoEscolher(carta)}><FrenteDaCarta carta={carta} /></button>
+        <button type="button" disabled={usadas?.has(carta.id)} aria-label={usadas?.has(carta.id) ? `${carta.nome}, já está na mesa` : `${acao} ${carta.nome}`} onClick={() => aoEscolher(carta)}><FrenteDaCarta carta={carta} /><span>{carta.nome}</span></button>
       </li>)}</ul>
     </section>)}
   </div>;
@@ -30,6 +31,7 @@ export function Baralho() {
   const [aberta, setAberta] = useState<Carta | null>(null);
   return <>
     <GradeDeCartas aoEscolher={setAberta} acao="Ler sobre" />
+    <SobreAsCartas />
     <FichaDaCarta carta={aberta} onClose={() => setAberta(null)} />
   </>;
 }
