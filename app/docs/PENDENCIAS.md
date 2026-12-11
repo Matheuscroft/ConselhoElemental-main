@@ -257,3 +257,12 @@ Módulo de tarô em Espiritualidade: diário de leituras físicas e virtuais, as
 2. [ ] **Fase 2, profundidade** — ritual guiado, editor de tiragens, tiragens da Lua e do ano, anotação por carta, revisitar em 7 ou 30 dias, menores invertidos.
 3. [ ] **Fase 3, paralelos** — padrões da leitura e do tempo, Maré, Lua e Astrolábio. Antes: conferir as correspondências com uma fonte da Golden Dawn.
 4. [ ] **Fase 4, conveniência** — modo estudo, vários baralhos, foto da mesa, exportar, IA a pedido.
+
+## S. Metas da estação, do signo e da Lua (Matheus, 10/12/2026)
+
+Uma meta por estação, uma etapa por signo e uma intenção por ciclo lunar, com as quatro fases como momentos dela. Ficam nas páginas Estações e Lua. Desenho e textos em [ADR-015](04-ADRs/ADR-015-Metas-do-Ceu.md).
+
+0. [x] **Decisões de Matheus** — 10/12/2026: começar com estação, signo e Lua; ano depois; semana e mês como estão; nomes Meta da estação, Etapa do signo e Intenção da Lua; uma de cada por período; nenhum ponto, com selo visual no lugar. A revisão dos textos segue em aberto e não segura a fase 1.
+1. [x] **Fase 1, base** — datas de signo e estação pelo cálculo, em vez das tabelas fixas que erram o dia; as três metas com avaliação da pessoa, fechamento, cartão no Santuário e tabela no sync (SQL só com o "sim" de Matheus). Boa estreia: 21/12/2026, início do verão e de Capricórnio. Publicada em 11/12/2026 · `24353ab`, com o SQL aplicado no mesmo dia com o "sim" de Matheus. A revisão dos textos segue em aberto.
+2. [ ] **Fase 2, contagem automática** — ligar a meta a ciclos, encargos, treinos, livros e obras.
+3. [ ] **Fase 3, memória** — retrospectiva do ano, selos, tema do ano e ligação opcional com o Oráculo.
