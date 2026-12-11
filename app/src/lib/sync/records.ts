@@ -20,7 +20,7 @@ const record = (value: unknown): value is Data => !!value && typeof value === 'o
 
 export const SYNC_TABLES = ['profile', 'actions', 'goals', 'goal_items', 'sequences', 'sequence_items', 'events', 'drafts',
   'custom_areas', 'workout_exercises', 'workout_templates', 'workout_sessions', 'body_measurements', 'workout_ratings', 'books', 'mood_entries',
-  'work_jobs', 'work_exceptions', 'work_shifts', 'sleep_entries', 'food_entries', 'pantry_foods', 'languages', 'oracle_entries', 'period_goals'] as const;
+  'work_jobs', 'work_exceptions', 'work_shifts', 'sleep_entries', 'food_entries', 'pantry_foods', 'languages', 'oracle_entries', 'period_goals', 'astro_entries'] as const;
 export type SyncTable = typeof SYNC_TABLES[number];
 
 export interface SyncRow {
@@ -162,6 +162,8 @@ export function toRecords(states: SavedStates): SyncRow[] {
   items(core.leiturasDoOraculo ?? [], 'leiturasDoOraculo').forEach((item, index) => add('oracle_entries', idOf(item, 'leiturasDoOraculo'), 'leitura', null, index, item));
   // Metas da estação, do signo e da Lua (ADR-015): one row per goal; the id is the period's, the same in every device.
   items(core.metasDoCeu ?? [], 'metasDoCeu').forEach((item, index) => add('period_goals', idOf(item, 'metasDoCeu'), idOf(item, 'metasDoCeu', 'tipo'), null, index, item));
+  // Astrolábio (ADR-013): one row per person whose chart is compared with the owner's.
+  items(core.pessoasDoAstrolabio ?? [], 'pessoasDoAstrolabio').forEach((item, index) => add('astro_entries', idOf(item, 'pessoasDoAstrolabio'), 'pessoa', null, index, item));
   items(core.customAreas, 'customAreas').forEach((item, index) => add('custom_areas', idOf(item, 'customAreas'), 'area', null, index, item));
   if (!record(core.customSubareas)) fail('customSubareas não é um objeto');
   const subareas = core.customSubareas as Data;
@@ -247,6 +249,7 @@ export function fromRecords(rows: readonly SyncRow[]): SavedStates {
     ...(of('languages').length ? { idiomas: datas('languages') } : {}),
     ...(of('oracle_entries', 'leitura').length ? { leiturasDoOraculo: datas('oracle_entries', 'leitura') } : {}),
     ...(of('period_goals').length ? { metasDoCeu: datas('period_goals') } : {}),
+    ...(of('astro_entries', 'pessoa').length ? { pessoasDoAstrolabio: datas('astro_entries', 'pessoa') } : {}),
     user: profile.user,
     onboarding: profile.onboarding,
     customSubareas: subareas,

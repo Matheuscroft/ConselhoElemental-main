@@ -3,7 +3,7 @@
  * astrolábio. O resto fica quieto: linhas finas e listas, sem cartões.
  */
 .astro { max-width: 640px; margin: 0 auto; padding: 4px 0 24px; --latao: rgb(var(--el-gold)); --fio: rgb(var(--el-muted) / .22); }
-.astro .astro-abas { width: 100%; height: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: rgb(var(--el-surface) / .7); border: 1px solid var(--fio); border-radius: 16px; padding: 4px; }
+.astro .astro-abas { width: 100%; height: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: rgb(var(--el-surface) / .7); border: 1px solid var(--fio); border-radius: 16px; padding: 4px; }
 .astro .astro-abas [role="tab"] { min-height: 44px; border-radius: 12px; color: rgb(var(--el-muted)); }
 .astro .astro-abas [role="tab"][data-state="active"] { color: var(--latao); background: rgb(var(--el-gold) / .1); border-color: rgb(var(--el-gold) / .35); }
 .astro-aba { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 12px; }
@@ -138,3 +138,16 @@
 .astro-regua i { position: absolute; top: 1px; width: 8px; height: 8px; margin-left: -4px; transform: rotate(45deg); background: var(--latao); }
 .astro-regua i[data-perto] { background: rgb(var(--el-canvas)); border: 1px solid var(--latao); }
 .astro-regua u { position: absolute; top: -1px; width: 2px; height: 12px; margin-left: -1px; background: rgb(var(--el-text)); }
+
+/* ---------- Relações ---------- */
+@media (max-width: 480px) { .astro .astro-abas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.astro-dois { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: var(--ds-text-small); text-align: center; }
+.astro-dois th, .astro-dois td { border-top: 1px solid var(--fio); padding: 10px 4px; overflow-wrap: anywhere; }
+.astro-dois thead td { border-top: 0; }
+.astro-dois thead th { border-top: 0; font-weight: 600; color: var(--latao); }
+.astro-dois tbody th { text-align: left; font-weight: 400; color: rgb(var(--el-muted)); }
+.astro-dois td > span { display: inline-flex; align-items: center; gap: 6px; }
+.astro-dois svg { color: var(--latao); }
+.astro-outro summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--latao); }
+.astro-outro > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 12px; }
+.astro input[maxlength] { width: 100%; }

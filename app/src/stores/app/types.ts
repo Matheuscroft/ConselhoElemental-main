@@ -3,6 +3,7 @@ import type { ProfileReminders, ReminderMutation } from '@/lib/reminders/profile
 import type { PropostaDoRascunho } from '@/components/criacao/exemplos-de-criacao';
 import type { EntradaIdioma, EstadoDoTopico, Fonte, Habilidade, Idioma, Marca } from '@/lib/idiomas/idiomas';
 import type { Trilha } from '@/lib/idiomas/mapa';
+import type { Pessoa } from '@/lib/astrologia/relacoes';
 import type { Gesto, Leitura } from '@/lib/oraculo/leitura';
 import type { PlanoDeEstudo } from './idiomas';
 import type { Fechamento, MetaDoCeu } from '@/lib/metas-do-ceu/metas';
@@ -244,6 +245,11 @@ export interface AppState {
   reabrirMeta: (id: string) => void;
   anotarMomento: (id: string, momento: MomentoId, texto: string) => void;
   removerMeta: (id: string) => void;
+
+  // ========== ASTROLÁBIO (src/stores/app/astrologia.ts) ==========
+  pessoasDoAstrolabio: Pessoa[];
+  salvarPessoa: (pessoa: Pessoa) => void;
+  apagarPessoa: (id: string) => void;
 
   // ========== OFÍCIO (src/stores/app/oficio.ts) ==========
   workJobs: Oficio[];

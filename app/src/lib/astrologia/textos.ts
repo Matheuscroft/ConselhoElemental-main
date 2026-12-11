@@ -140,3 +140,23 @@ export function textoDoTransito(astro: AstroId, nomeDoAstro: string, ponto: Pont
 }
 
 export const TEXTO_DAS_PASSAGENS = 'Visto da Terra, o astro anda para trás no meio do caminho e volta ao mesmo ponto. As passagens contam como um trânsito só.';
+
+/* ---------- Relações (fase 3) ---------- */
+const ENCONTRO_ENTRE_DOIS: Record<TipoDeAspecto, [string, string]> = {
+  conjuncao: ['se encontram no mesmo lugar e podem se intensificar', 'Onde isso soma e onde um ocupa o espaço do outro?'],
+  sextil: ['podem se apoiar quando alguém dá o primeiro passo', 'O que vocês poderiam fazer juntos com isso?'],
+  quadratura: ['podem se atritar, e o atrito também ensina a combinar', 'Que combinado ajudaria os dois lados?'],
+  trigono: ['tendem a se entender com facilidade', 'O que já funciona e merece ser reconhecido?'],
+  oposicao: ['ficam em lados opostos, e podem tanto atrair quanto pedir conversa', 'O que um enxerga que o outro não vê?'],
+};
+
+export function textoDaLigacao(meu: PontoNatal, dele: PontoNatal, tipo: TipoDeAspecto, apelido: string): string[] {
+  const [encontro, pergunta] = ENCONTRO_ENTRE_DOIS[tipo];
+  return [
+    `Do seu lado, ${temaDoPonto(meu)}. Do lado de ${apelido}, ${temaDoPonto(dele)}.`,
+    `Entre vocês, os dois temas ${encontro}.`,
+    `Para conversar: ${pergunta}`,
+  ];
+}
+
+export const textoDaChegada = (casa: number): string => `Essa presença pode se fazer notar no que envolve ${TEMA_DA_CASA[casa - 1]}.`;

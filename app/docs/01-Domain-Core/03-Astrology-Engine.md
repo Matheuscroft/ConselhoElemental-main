@@ -57,6 +57,6 @@ Qualquer proposta futura para atribuir efeitos mecânicos à astrologia exige re
 
 ## Referências
 
-- Astrolábio (`/astrolabio`): mapa de nascimento, céu de hoje e trânsitos, calculados no aparelho com `astronomy-engine` e sem efeito em pontos; relações ainda não existem → [ADR-013](../04-ADRs/ADR-013-Modulo-Astrologia.md)
+- Astrolábio (`/astrolabio`): mapa de nascimento, céu de hoje, trânsitos e relações, calculados no aparelho com `astronomy-engine` e sem efeito em pontos → [ADR-013](../04-ADRs/ADR-013-Modulo-Astrologia.md)
 - Pontuação, teto, distribuição e Prana → [02-Motor-de-Pontuacao-e-Energia.md](./02-Motor-de-Pontuacao-e-Energia.md)
 - Estrutura de itens → [01-Hierarquia-e-Tipos.md](./01-Hierarquia-e-Tipos.md)

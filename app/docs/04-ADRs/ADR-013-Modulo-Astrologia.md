@@ -1,7 +1,7 @@
 ---
 title: "ADR-013: Módulo Astrologia"
 date: "2026-12-10"
-status: "Aceito — desenho, ordem, padrões e nomes aprovados por Matheus em 10/12/2026; fase 1 publicada em 10/12/2026; fase 2 publicada em 11/12/2026"
+status: "Aceito — desenho, ordem, padrões e nomes aprovados por Matheus em 10/12/2026; fase 1 publicada em 10/12/2026; fase 2 publicada em 11/12/2026; fase 3 implementada em 11/12/2026, ainda não publicada"
 ---
 
 # ADR-013: Módulo Astrologia
@@ -95,6 +95,15 @@ Terceira aba do Astrolábio, "Trânsitos", com o cálculo em `src/lib/astrologia
 - **Um trânsito só:** as idas e voltas do mesmo astro sobre o mesmo ponto são reunidas, com todos os picos. Quando o astro para e volta sem encostar, o ponto mais próximo aparece como pico "perto".
 - **Na tela:** "De fundo, por meses" (dura mais de 45 dias), "Passando por estes dias" e "Começam nos próximos 30 dias", ordenados por importância (astro e ponto), quatro por vez. Cada linha tem uma régua do começo ao fim, com os picos e o dia de hoje.
 - **Textos:** montados com o tema do astro, o do ponto e o tipo de aspecto, com uma pergunta para refletir. "Em revisão", como os demais.
+
+## Como a fase 3 ficou
+
+Quarta aba do Astrolábio, "Relações". Cálculo em `src/lib/astrologia/relacoes.ts`, tela em `src/components/astrologia/Relacoes.tsx`. Sem pontos.
+
+- **Dados:** cada pessoa é uma linha em `astro_entries` (`kind = 'pessoa'`; `'diario'` fica reservado para a fase 4), migração `20261211190000_sync_astrologia.sql`, com as mesmas proteções das outras tabelas do sync. Entra na cópia de segurança. Apelido de até 40 letras; o cadastro pede o conhecimento da pessoa e diz que fica só na conta.
+- **Comparação:** os 10 astros, o Ascendente e o Meio do Céu dos dois lados. Pares em que os dois são astros lentos ficam de fora, porque valem para uma geração inteira. Tolerância de 6° com Sol, Lua ou Ascendente, 4° entre os demais e 3° no sextil (escolha da implementação). Sem a hora de um lado, saem a Lua, o Ascendente e o Meio do Céu desse lado.
+- **Na tela:** Sol, Lua e Ascendente lado a lado; "Afinidades" (trígono e sextil), "Encontros" (conjunção) e "Tensões" (quadratura e oposição), cinco por vez e **sem contagem nem nota**; "Onde um chega no outro" (Sol, Lua, Vênus e Marte de um nas casas do outro); e o mapa completo da pessoa, que pode ser alterado ou apagado.
+- **Textos:** montados com os temas dos dois pontos e uma pergunta para conversar, "em revisão".
 
 ## Cálculo
 

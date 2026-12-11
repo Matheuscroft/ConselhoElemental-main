@@ -1,21 +1,25 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { buscarCidades, carregarCidades, type ListaDeCidades } from '@/lib/astrologia/cidades';
 import { instanteDe, textoDoDeslocamento } from '@/lib/astrologia/fuso';
+import { APELIDO_MAXIMO } from '@/lib/astrologia/relacoes';
 import { ANO_MINIMO, horaValida, lerCidade, lerData, type AstrologiaSettings, type Cidade } from '@/lib/astrologia/nascimento';
 
 interface Props {
   dados: AstrologiaSettings;
   nascimento: string | null;
-  onSalvar: (data: string, novos: Omit<AstrologiaSettings, 'nascimento'>) => void;
+  onSalvar: (data: string, novos: Omit<AstrologiaSettings, 'nascimento'>, apelido: string) => void;
   onCancelar?: () => void;
+  /** Presente quando o cadastro é de outra pessoa; `apelido` vazio numa pessoa nova. */
+  pessoa?: { apelido: string };
 }
 
 const nomeDaCidade = (cidade: Cidade) => [cidade.nome, cidade.regiao].filter(Boolean).join(', ');
 const fusos = (): string[] => (Intl as { supportedValuesOf?: (chave: string) => string[] }).supportedValuesOf?.('timeZone') ?? [];
 const numero = (texto: string) => texto.trim() ? Number(texto.trim().replace(',', '.')) : NaN;
 
-export function CadastroDoNascimento({ dados, nascimento, onSalvar, onCancelar }: Props) {
+export function CadastroDoNascimento({ dados, nascimento, onSalvar, onCancelar, pessoa }: Props) {
   const id = useId();
+  const [apelido, setApelido] = useState(pessoa?.apelido ?? '');
   const [data, setData] = useState(nascimento ?? '');
   const [hora, setHora] = useState(dados.hora ?? '');
   const [semHora, setSemHora] = useState(dados.semHora ?? false);
@@ -46,20 +50,28 @@ export function CadastroDoNascimento({ dados, nascimento, onSalvar, onCancelar }
 
   const salvar = (event: React.FormEvent) => {
     event.preventDefault();
+    if (pessoa && !apelido.trim()) return setErro('Dê um apelido para reconhecer essa pessoa.');
     if (!quando) return setErro(`Informe uma data de nascimento entre ${ANO_MINIMO} e hoje.`);
     if (!semHora && !horaValida(hora)) return setErro('Informe a hora ou marque "Não sei a hora".');
     if (aMao && !manualLida) return setErro('Confira o nome, a latitude (de -90 a 90), a longitude (de -180 a 180) e o fuso.');
-    if (!semHora && !escolhida) return setErro('Escolha a cidade onde você nasceu. Ela define o fuso e o horizonte.');
+    if (!semHora && !escolhida) return setErro(`Escolha a cidade onde ${pessoa ? 'essa pessoa' : 'você'} nasceu. Ela define o fuso e o horizonte.`);
     onSalvar(data, {
       ...(semHora ? { semHora: true } : { hora }),
       ...(escolhida ? { cidade: escolhida } : {}),
       ...(virada?.situacao === 'repetida' && segunda ? { ocorrencia: 'segunda' as const } : {}),
-    });
+    }, apelido.trim());
   };
 
   return <form className="astro-cadastro" onSubmit={salvar} noValidate aria-labelledby={`${id}-titulo`}>
-    <h2 id={`${id}-titulo`}>Dados do seu nascimento</h2>
-    <p className="astro-nota">O cálculo é feito neste aparelho. A data, a hora e a cidade ficam na sua conta, para o mapa abrir nos outros aparelhos, e podem ser apagadas quando você quiser.</p>
+    <h2 id={`${id}-titulo`}>{pessoa ? 'Dados da pessoa' : 'Dados do seu nascimento'}</h2>
+    <p className="astro-nota">{pessoa
+      ? 'Cadastre com o conhecimento dela. Fica só na sua conta, não é enviado a ninguém e pode ser apagado quando você quiser.'
+      : 'O cálculo é feito neste aparelho. A data, a hora e a cidade ficam na sua conta, para o mapa abrir nos outros aparelhos, e podem ser apagadas quando você quiser.'}</p>
+
+    {pessoa && <>
+      <label htmlFor={`${id}-apelido`}>Apelido (não precisa do nome completo)</label>
+      <input id={`${id}-apelido`} autoComplete="off" maxLength={APELIDO_MAXIMO} value={apelido} onChange={event => { setApelido(event.target.value); setErro(''); }} />
+    </>}
 
     <label htmlFor={`${id}-data`}>Data</label>
     <input id={`${id}-data`} type="date" min={`${ANO_MINIMO}-01-01`} value={data} onChange={event => { setData(event.target.value); setErro(''); }} />
@@ -83,7 +95,7 @@ export function CadastroDoNascimento({ dados, nascimento, onSalvar, onCancelar }
           <p className="astro-nota" aria-live="polite">{falhouALista ? 'Não foi possível carregar a lista de cidades. Informe as coordenadas à mão.'
             : !lista && busca ? 'Carregando as cidades…' : busca.trim().length >= 2 && !achadas.length ? 'Nenhuma cidade com esse nome na lista.' : ''}</p>
         </>}
-      <button type="button" className="astro-link" onClick={() => setAMao(true)}>Não achei minha cidade</button>
+      <button type="button" className="astro-link" onClick={() => setAMao(true)}>{pessoa ? 'Não achei a cidade' : 'Não achei minha cidade'}</button>
     </div> : <fieldset className="astro-manual">
       <legend>Cidade informada à mão</legend>
       <label htmlFor={`${id}-nome`}>Nome do lugar</label>
@@ -107,7 +119,7 @@ export function CadastroDoNascimento({ dados, nascimento, onSalvar, onCancelar }
 
     {erro && <p className="astro-erro" role="alert">{erro}</p>}
     <div className="astro-acoes">
-      <button type="submit" className="elemental-action">Ver meu mapa</button>
+      <button type="submit" className="elemental-action">{pessoa ? 'Salvar' : 'Ver meu mapa'}</button>
       {onCancelar && <button type="button" className="elemental-action elemental-action-secondary" onClick={onCancelar}>Cancelar</button>}
     </div>
     <p className="astro-nota">Cidades: <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a>, licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>, com recorte e ajustes.</p>

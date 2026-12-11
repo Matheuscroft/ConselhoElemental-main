@@ -5,8 +5,9 @@ import { nomeDoAstro, type Posicao } from '@/lib/astrologia/astros';
 import { ASPECTOS, type Aspecto } from '@/lib/astrologia/aspectos';
 import {
   SOBRE_O_ASCENDENTE, SOBRE_O_MEIO_DO_CEU, TEXTO_RETROGRADO, textoDaCasa, textoDoAscendente, textoDoAspecto, textoDoAstroNaCasa,
-  textoDoAstroNoCeu, textoDoAstroNoSigno, textoDoMeioDoCeu, textoDoTransito, TEXTO_DAS_PASSAGENS,
+  textoDoAstroNoCeu, textoDoAstroNoSigno, textoDoMeioDoCeu, textoDoTransito, textoDaChegada, textoDaLigacao, TEXTO_DAS_PASSAGENS,
 } from '@/lib/astrologia/textos';
+import type { Chegada, Ligacao } from '@/lib/astrologia/relacoes';
 import type { PontoNatal, Transito } from '@/lib/astrologia/transitos';
 import { grauNoSigno, SIGNOS, textoDaPosicao } from '@/lib/astrologia/zodiaco';
 
@@ -87,3 +88,25 @@ export function itemDoTransito(t: Transito, agora: Date): Item {
     textos: [...textoDoTransito(t.astro, nomeDoAstro(t.astro), t.ponto, t.tipo), ...(t.picos.length > 1 ? [TEXTO_DAS_PASSAGENS] : [])],
   };
 }
+
+const feminino = (ponto: PontoNatal) => ponto === 'lua' || ponto === 'venus';
+
+export const tituloDaLigacao = (l: Ligacao, apelido: string): string =>
+  `${feminino(l.meu) ? 'Sua' : 'Seu'} ${nomeDoPonto(l.meu)} em ${ASPECTOS[l.tipo].nome.toLowerCase()} com ${feminino(l.dele) ? 'a' : 'o'} ${nomeDoPonto(l.dele)} de ${apelido}`;
+
+export const itemDaLigacao = (l: Ligacao, apelido: string): Item => ({
+  titulo: tituloDaLigacao(l, apelido),
+  resumo: textoDoOrbe(l.orbe),
+  textos: textoDaLigacao(l.meu, l.dele, l.tipo, apelido),
+});
+
+/** `apelido` presente: o astro é da outra pessoa e cai numa casa sua. Ausente: o astro é seu, na casa dela. */
+export const tituloDaChegada = (c: Chegada, apelido: string, doOutro: boolean): string => doOutro
+  ? `${feminino(c.astro) ? 'A' : 'O'} ${nomeDoPonto(c.astro)} de ${apelido} na sua casa ${c.casa}`
+  : `${feminino(c.astro) ? 'Sua' : 'Seu'} ${nomeDoPonto(c.astro)} na casa ${c.casa} de ${apelido}`;
+
+export const itemDaChegada = (c: Chegada, apelido: string, doOutro: boolean): Item => ({
+  titulo: tituloDaChegada(c, apelido, doOutro),
+  resumo: `casa ${c.casa}`,
+  textos: [textoDaChegada(c.casa)],
+});

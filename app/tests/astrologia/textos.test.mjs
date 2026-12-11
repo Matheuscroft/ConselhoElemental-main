@@ -21,6 +21,8 @@ const todos = () => {
   t.SIGNOS.forEach((signo, i) => lista.push(t.textoDoAscendente(i), t.textoDoMeioDoCeu(signo, i)));
   for (let casa = 1; casa <= 12; casa += 1) lista.push(t.textoDaCasa(casa));
   for (const astro of t.ASTROS) for (const ponto of [...t.ASTROS.map(a => a.id), 'ascendente', 'meioDoCeu']) for (const tipo of ['conjuncao', 'sextil', 'quadratura', 'trigono', 'oposicao']) lista.push(...t.textoDoTransito(astro.id, astro.nome, ponto, tipo));
+  for (const ponto of [...t.ASTROS.map(a => a.id), 'ascendente', 'meioDoCeu']) for (const tipo of ['conjuncao', 'sextil', 'quadratura', 'trigono', 'oposicao']) lista.push(...t.textoDaLigacao(ponto, 'sol', tipo, 'Alguém'));
+  for (let casa = 1; casa <= 12; casa += 1) lista.push(t.textoDaChegada(casa));
   return [...lista, t.SOBRE_O_ASCENDENTE, t.SOBRE_O_MEIO_DO_CEU, t.TEXTO_RETROGRADO, t.TEXTO_DAS_PASSAGENS];
 };
 
