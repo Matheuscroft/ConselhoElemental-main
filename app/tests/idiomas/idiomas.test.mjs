@@ -7,11 +7,11 @@ import { createAccountDatabase, userQuery } from '../backup/load-account-db.mjs'
 import { rpcSql } from '../support/account-rpc.mjs';
 
 // Idiomas (ADR-012), fase 1: o mapa da pessoa, o ciclo do idioma da vez, a cópia de segurança e a sincronização.
-const out = await build({ stdin: { contents: `export * from './src/lib/idiomas/idiomas'; export * from './src/lib/sync/record-sync'; export * from './src/lib/sync/sync-transport'; export { toRecords } from './src/lib/sync/records'; export { canonicalJson } from './src/lib/domain/format2';`, resolveDir: process.cwd(), loader: 'ts' },
+const out = await build({ stdin: { contents: `export * from './src/lib/idiomas/idiomas'; export * from './src/lib/sync/record-sync'; export * from './src/lib/sync/sync-transport'; export { toRecords } from './src/lib/sync/records'; export { canonicalJson } from './src/lib/domain/format2'; export * from './src/lib/idiomas/conveniencia';`, resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
-const { topicosDe, contar, estadoDe, paraConfirmar, bandeiraDe, avisoDeFoco, createRecordSync, createSyncTransport, memoryBase, toRecords, canonicalJson } = mod.exports;
+const { topicosDe, contar, estadoDe, paraConfirmar, bandeiraDe, avisoDeFoco, palavrasParaRevisar, provasEmOrdem, exportarIdioma, palavrasEmCsv, somarDias, createRecordSync, createSyncTransport, memoryBase, toRecords, canonicalJson } = mod.exports;
 
 let db;
 before(async () => { db = await createAccountDatabase(); });
@@ -186,6 +186,65 @@ test('aviso de foco: só fala com 5 sessões em 28 dias e quando menos de um qua
   assert.equal(avisoDeFoco(com(['conversar']), [...lendo, dia(0, ['conversar']), dia(1, ['conversar']), dia(2, ['falar', 'conversar'])], '2026-12-11'), null, 'um quarto ou mais no foco: tudo bem');
   assert.equal(avisoDeFoco(com(['conversar']), [...lendo, dia(0, undefined), dia(1, [])], '2026-12-11')?.sessoes, 6, 'sessão sem habilidade informada não conta');
   assert.equal(avisoDeFoco(com(['conversar']), lendo.map(item => ({ ...item, dia: '2026-10-01' })), '2026-12-11'), null, 'sessões antigas (mais de 28 dias) não contam');
+});
+
+test('fase 3: nível por habilidade, palavras com revisão espaçada, provas, livros e exportação; nada disso dá pontos', () => {
+  const s = loja(), ingles = s().addIdioma({ codigo: 'en' });
+  const pontos = [s().user.xp_air, s().user.xp_fire];
+  const agora = () => s().idiomas[0];
+  const d = new Date(), hoje = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+  s().definirNivelHabilidade(ingles.id, 'ouvir', 'B1');
+  assert.equal(agora().nivelPorHabilidade.ouvir, 'B1');
+  assert.throws(() => s().definirNivelHabilidade(ingles.id, 'ouvir', 'N5'), /fora da escala/);
+  assert.throws(() => s().definirNivelHabilidade(ingles.id, 'voar', 'B1'), /desconhecida/);
+  s().definirNivelHabilidade(ingles.id, 'ouvir', '');
+  assert.deepEqual(agora().nivelPorHabilidade, {});
+
+  assert.throws(() => s().addPalavra(ingles.id, { termo: '   ' }), /Escreva/);
+  s().addPalavra(ingles.id, { termo: 'serendipity', traducao: 'acaso feliz', exemplo: 'A pure serendipity.' });
+  assert.throws(() => s().addPalavra(ingles.id, { termo: 'Serendipity' }), /já está/);
+  const [palavra] = agora().palavras;
+  assert.deepEqual([palavra.caixa, palavra.proxima, palavrasParaRevisar(agora(), hoje).length], [0, hoje, 1], 'palavra nova vence hoje');
+  s().revisarPalavra(ingles.id, palavra.id, true);
+  assert.deepEqual([agora().palavras[0].caixa, agora().palavras[0].proxima, agora().palavras[0].acertos], [1, somarDias(hoje, 1), 1]);
+  s().revisarPalavra(ingles.id, palavra.id, true);
+  assert.deepEqual([agora().palavras[0].caixa, agora().palavras[0].proxima], [2, somarDias(hoje, 3)], 'cada acerto espaça mais');
+  for (let i = 0; i < 10; i++) s().revisarPalavra(ingles.id, palavra.id, true);
+  assert.deepEqual([agora().palavras[0].caixa, agora().palavras[0].proxima], [6, somarDias(hoje, 60)], 'o teto é 60 dias');
+  s().revisarPalavra(ingles.id, palavra.id, false);
+  assert.deepEqual([agora().palavras[0].caixa, agora().palavras[0].proxima, agora().palavras[0].erros], [0, somarDias(hoje, 1), 1], 'esquecer volta amanhã');
+  assert.equal(palavrasParaRevisar(agora(), hoje).length, 0);
+  assert.equal(palavrasParaRevisar(agora(), somarDias(hoje, 1)).length, 1);
+
+  assert.throws(() => s().addProva(ingles.id, { nome: '', data: '2027-03-10' }), /nome/);
+  assert.throws(() => s().addProva(ingles.id, { nome: 'TOEFL', data: '2027-02-30' }), /data/);
+  s().addProva(ingles.id, { nome: 'TOEFL', data: somarDias(hoje, 20) });
+  s().addProva(ingles.id, { nome: 'Cambridge B2', data: somarDias(hoje, 5) });
+  s().addProva(ingles.id, { nome: 'Teste de nivelamento', data: somarDias(hoje, -30), resultado: 'B1', feita: true });
+  assert.deepEqual(provasEmOrdem(agora(), hoje).map(item => item.nome), ['Cambridge B2', 'TOEFL', 'Teste de nivelamento']);
+  const toefl = agora().provas.find(item => item.nome === 'TOEFL');
+  s().updateProva(ingles.id, toefl.id, { nome: 'TOEFL', data: toefl.data, resultado: '92', feita: true });
+  assert.deepEqual(provasEmOrdem(agora(), hoje).map(item => item.nome), ['Cambridge B2', 'TOEFL', 'Teste de nivelamento'], 'feitas depois das que vêm, da mais recente à mais antiga');
+  assert.equal(agora().provas.find(item => item.id === toefl.id).resultado, '92');
+  assert.throws(() => s().updateProva(ingles.id, 'nao-existe', { nome: 'X', data: hoje }), /não encontrada/);
+  s().removeProva(ingles.id, toefl.id);
+  assert.equal(agora().provas.length, 2);
+
+  s().ligarLivroAoIdioma(ingles.id, 'livro-1', true); s().ligarLivroAoIdioma(ingles.id, 'livro-1', true); s().ligarLivroAoIdioma(ingles.id, 'livro-2', true);
+  assert.deepEqual(agora().livros, ['livro-1', 'livro-2'], 'ligar duas vezes não repete');
+  s().ligarLivroAoIdioma(ingles.id, 'livro-1', false);
+  assert.deepEqual(agora().livros, ['livro-2']);
+
+  s().addPalavra(ingles.id, { termo: '=SOMA(A1)', traducao: 'diz "oi", e segue' });
+  const csv = palavrasEmCsv(agora());
+  assert.ok(csv.startsWith('palavra,traducao,exemplo,entrou_em,proxima_revisao,acertos,erros\r\n'));
+  assert.ok(csv.includes(`'=SOMA(A1),"diz ""oi"", e segue"`), 'texto com cara de fórmula ganha aspa; vírgula e aspas são protegidas');
+  const arquivo = exportarIdioma(agora(), topicosDe(agora()), [{ id: 'livro-2', titulo: 'Grammar in Use' }], hoje);
+  assert.deepEqual([arquivo.idioma, arquivo.palavras.length, arquivo.provas.length, arquivo.livros], ['Inglês', 2, 2, ['Grammar in Use']]);
+  assert.ok(arquivo.topicos.length > 100 && arquivo.topicos[0].estado === 'nao-vi' && !('id' in arquivo.topicos[0]));
+
+  assert.deepEqual([s().user.xp_air, s().user.xp_fire], pontos);
 });
 
 async function copiaCom(prepare) {

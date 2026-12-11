@@ -3,6 +3,7 @@
  * na sincronização (`languages`). O mapa pronto é arquivo do app; aqui só fica o que é dela: o que marcou e o que
  * acrescentou, escondeu ou reordenou. Puro: sem loja, armazenamento ou rede.
  */
+import type { Palavra, Prova } from './conveniencia';
 import { ESCALAS, type Escala, type MapaDeIdioma, type Topico, type Trilha } from './mapa';
 import { MAPA_ALEMAO } from './mapa-alemao';
 import { MAPA_CHINES } from './mapa-chines';
@@ -76,6 +77,13 @@ export interface Idioma {
   ciclo?: number | null;
   /** O que a pessoa quer praticar mais (ouvir, conversar...); base do aviso de foco. Ausente ou vazio: sem foco. */
   foco?: Habilidade[];
+  /** Como a pessoa se avalia em cada habilidade, numa nota da escala do idioma (fase 3). */
+  nivelPorHabilidade?: Partial<Record<Habilidade, string>>;
+  /** Palavras e frases da pessoa, com a revisão espaçada (fase 3). */
+  palavras?: Palavra[];
+  provas?: Prova[];
+  /** Ids de livros da Biblioteca ligados ao idioma (fase 3). */
+  livros?: string[];
   criadoEm: string;
   /** As listas abaixo existem sempre, mesmo vazias: a junção entre aparelhos é campo a campo. */
   marcas: Record<string, Marca>;
@@ -123,6 +131,10 @@ export function validarIdioma(entrada: EntradaIdioma, id: string, criadoEm: stri
     nivelDesejado: desejado && niveisDe({ escala }).includes(desejado) ? desejado : null,
     bandeira: (() => { const codigo = doCatalogo?.codigo ?? null, quer = entrada.bandeira === undefined ? atual?.bandeira : entrada.bandeira; return quer && codigo && BANDEIRAS_DO_IDIOMA[codigo]?.some(item => item.id === quer) ? quer : null; })(),
     ciclo: atual?.ciclo ?? null,
+    nivelPorHabilidade: atual?.nivelPorHabilidade ?? {},
+    palavras: atual?.palavras ?? [],
+    provas: atual?.provas ?? [],
+    livros: atual?.livros ?? [],
     foco: HABILIDADES.map(item => item.id).filter(item => (entrada.foco ?? atual?.foco ?? []).includes(item)),
     marcas: atual?.marcas ?? {},
     proprios: atual?.proprios ?? [],

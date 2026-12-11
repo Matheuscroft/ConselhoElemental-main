@@ -3,6 +3,7 @@ import {
   AREA_COMUNICACAO, BASE_DE_IDIOMAS, SUBAREA_IDIOMAS, FONTES, HABILIDADES, esconder, marcar, mover, novoTopico, reafirmar, tirarTopico, validarIdioma,
   type EntradaIdioma, type EstadoDoTopico, type Fonte, type Habilidade, type Idioma, type Marca,
 } from '@/lib/idiomas/idiomas';
+import { definirNivelDaHabilidade, ligarLivro, mudarProva, novaPalavra, novaProva, revisarPalavra, tirarPalavra, tirarProva, type EntradaDeProva } from '@/lib/idiomas/conveniencia';
 import type { Trilha } from '@/lib/idiomas/mapa';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { completionDay } from '@/lib/cycles/completion-day';
@@ -91,6 +92,15 @@ export const createIdiomasSlice = (set: StoreSet, get: StoreGet) => {
     restaurarMarcas: (id: string, marcas: Record<string, Marca>) => { trocar({ ...achar(id), marcas }); },
     /** "Continua firme": o tópico segue dominado e a contagem dos dias recomeça. */
     confirmarFirmeza: (id: string, topicoId: string) => { trocar(reafirmar(achar(id), topicoId, dailyDateKey(new Date()))); },
+    // Fase 3: nada disso dá pontos.
+    definirNivelHabilidade: (id: string, habilidade: Habilidade, nivel: string) => { trocar(definirNivelDaHabilidade(achar(id), habilidade, nivel)); },
+    addPalavra: (id: string, entrada: { termo: string; traducao?: string; exemplo?: string }) => { trocar(novaPalavra(achar(id), entrada, crypto.randomUUID(), dailyDateKey(new Date()))); },
+    removePalavra: (id: string, palavraId: string) => { trocar(tirarPalavra(achar(id), palavraId)); },
+    revisarPalavra: (id: string, palavraId: string, lembrou: boolean) => { trocar(revisarPalavra(achar(id), palavraId, lembrou, dailyDateKey(new Date()))); },
+    addProva: (id: string, entrada: EntradaDeProva) => { trocar(novaProva(achar(id), entrada, crypto.randomUUID())); },
+    updateProva: (id: string, provaId: string, entrada: EntradaDeProva) => { trocar(mudarProva(achar(id), provaId, entrada)); },
+    removeProva: (id: string, provaId: string) => { trocar(tirarProva(achar(id), provaId)); },
+    ligarLivroAoIdioma: (id: string, livroId: string, ligado: boolean) => { trocar(ligarLivro(achar(id), livroId, ligado)); },
     addTopico: (id: string, entrada: { nome: string; trilha: Trilha; nivel: string }) => { trocar(novoTopico(achar(id), entrada, `proprio-${crypto.randomUUID()}`)); },
     removeTopico: (id: string, topicoId: string) => { trocar(tirarTopico(achar(id), topicoId)); },
     ocultarTopico: (id: string, topicoId: string, oculto: boolean) => { trocar(esconder(achar(id), topicoId, oculto)); },

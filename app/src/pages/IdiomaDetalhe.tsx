@@ -3,19 +3,28 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, PauseCircle, PencilLine, Trash2 } from 'lucide-react';
 import { AvisoDeFocoDoIdioma } from '@/components/idiomas/AvisoDeFoco';
 import { Bandeira, saudacaoDe } from '@/components/idiomas/Bandeira';
+import { HabilidadesDoIdioma } from '@/components/idiomas/HabilidadesDoIdioma';
 import { JanelaDoCiclo } from '@/components/idiomas/JanelaDoCiclo';
 import { JanelaDoIdioma } from '@/components/idiomas/JanelaDoIdioma';
+import { LivrosEExportar } from '@/components/idiomas/LivrosEExportar';
 import { MapaDoIdioma } from '@/components/idiomas/MapaDoIdioma';
 import { PerguntaFirme } from '@/components/idiomas/PerguntaFirme';
+import { ProvasDoIdioma } from '@/components/idiomas/ProvasDoIdioma';
 import { tempoDeEstudo } from '@/components/idiomas/tempo';
+import { VocabularioDoIdioma } from '@/components/idiomas/VocabularioDoIdioma';
 import { resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
 import { AppLayout } from '@/components/layout';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { completionDay } from '@/lib/cycles/completion-day';
+import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { palavrasParaRevisar } from '@/lib/idiomas/conveniencia';
 import { FONTES, HABILIDADES, topicosDe } from '@/lib/idiomas/idiomas';
 import { findStudyHabit, idiomaDaVez, minutosNaSemana, sequenciaDe, sessoesDe } from '@/stores/app/idiomas';
 import { useAppStore } from '@/stores/appStore';
 import './idiomas.css';
+
+const ABAS = [{ id: 'mapa', nome: 'Mapa' }, { id: 'habilidades', nome: 'Habilidades' }, { id: 'vocabulario', nome: 'Vocabulário' }, { id: 'provas', nome: 'Provas' }, { id: 'livros', nome: 'Livros e exportar' }] as const;
+type Aba = typeof ABAS[number]['id'];
 
 /** A página de um idioma: o que é dele (meta, motivo, estudo), a pergunta "continua firme?" e o mapa. */
 export function IdiomaDetalhe() {
@@ -28,6 +37,7 @@ export function IdiomaDetalhe() {
   const [planejando, setPlanejando] = useState(false);
   const [removendo, setRemovendo] = useState(false);
   const [mensagem, setMensagem] = useState('');
+  const [aba, setAba] = useState<Aba>('mapa');
   // Preenchido junto com a remoção: o redirecionamento abaixo leva o aviso para a lista.
   const [saiu, setSaiu] = useState('');
 
@@ -95,7 +105,16 @@ export function IdiomaDetalhe() {
       <AvisoDeFocoDoIdioma idioma={idioma} />
       <PerguntaFirme idioma={idioma} />
 
-      <MapaDoIdioma key={idioma.id} idioma={idioma} />
+      <nav className="idiomas-abas" aria-label={`Seções de ${idioma.nome}`}>
+        {ABAS.map(item => <button key={item.id} type="button" className="ds-elo" aria-pressed={aba === item.id} onClick={() => setAba(item.id)}>
+          {item.nome}{item.id === 'vocabulario' && palavrasParaRevisar(idioma, dailyDateKey(new Date())).length > 0 ? ` (${palavrasParaRevisar(idioma, dailyDateKey(new Date())).length})` : ''}
+        </button>)}
+      </nav>
+      {aba === 'mapa' && <MapaDoIdioma key={idioma.id} idioma={idioma} />}
+      {aba === 'habilidades' && <HabilidadesDoIdioma idioma={idioma} />}
+      {aba === 'vocabulario' && <VocabularioDoIdioma idioma={idioma} />}
+      {aba === 'provas' && <ProvasDoIdioma idioma={idioma} />}
+      {aba === 'livros' && <LivrosEExportar idioma={idioma} />}
     </div>
 
     <JanelaDoIdioma aberta={editando} idioma={idioma} aoFechar={() => setEditando(false)} aoSalvar={salvo => { setEditando(false); setMensagem(`${salvo.nome} atualizado.`); }} />

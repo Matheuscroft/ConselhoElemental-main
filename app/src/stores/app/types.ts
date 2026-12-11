@@ -2,6 +2,7 @@
 import type { ProfileReminders, ReminderMutation } from '@/lib/reminders/profile-reminders';
 import type { PropostaDoRascunho } from '@/components/criacao/exemplos-de-criacao';
 import type { EntradaIdioma, EstadoDoTopico, Fonte, Habilidade, Idioma, Marca } from '@/lib/idiomas/idiomas';
+import type { EntradaDeProva } from '@/lib/idiomas/conveniencia';
 import type { Trilha } from '@/lib/idiomas/mapa';
 import type { Pessoa } from '@/lib/astrologia/relacoes';
 import type { Gesto, Leitura } from '@/lib/oraculo/leitura';
@@ -229,6 +230,14 @@ export interface AppState {
   salvarCiclo: (ids: readonly string[], plano: PlanoDeEstudo) => void;
   acertarVezDoEstudo: () => void;
   confirmarFirmeza: (id: string, topicoId: string) => void;
+  definirNivelHabilidade: (id: string, habilidade: Habilidade, nivel: string) => void;
+  addPalavra: (id: string, entrada: { termo: string; traducao?: string; exemplo?: string }) => void;
+  removePalavra: (id: string, palavraId: string) => void;
+  revisarPalavra: (id: string, palavraId: string, lembrou: boolean) => void;
+  addProva: (id: string, entrada: EntradaDeProva) => void;
+  updateProva: (id: string, provaId: string, entrada: EntradaDeProva) => void;
+  removeProva: (id: string, provaId: string) => void;
+  ligarLivroAoIdioma: (id: string, livroId: string, ligado: boolean) => void;
   stopStudy: () => void;
   trocarIdiomaDaVez: (id: string) => void;
   registrarEstudo: (date: Date, registro: { topicoId?: string; habilidades?: readonly Habilidade[]; fonte?: Fonte }) => void;
