@@ -46,11 +46,14 @@ export interface EstacaoPalcoProps {
 }
 
 /**
- * Estações como Scroll Index, num palco de altura fixa com rolagem própria:
- * uma seção por estação num contêiner com snap vertical obrigatório. As imagens
+ * Estações como Scroll Index, num palco de altura fixa com rolagem própria e
+ * DE LADO: uma seção por estação num contêiner com snap horizontal obrigatório.
+ * Arrastar para cima ou para baixo é sempre a página (antes o palco prendia a
+ * rolagem até a última estação; Matheus, 11/12/2026). As imagens
  * ficam atrás, empilhadas, e se fundem em 420 ms (só opacidade) conforme a
  * seção que ocupa o contêiner; o nome gigante cruza do mesmo jeito. As
- * miniaturas, numa pílula escura, marcam o lugar e levam à cena ao toque.
+ * miniaturas, numa pílula escura logo abaixo do desenho (nunca por cima dele),
+ * marcam o lugar e levam à cena ao toque.
  * A página não é sequestrada: abaixo do palco tudo rola normalmente. A cena é
  * decorativa (aria-hidden): nome, datas e elemento regente estão no texto.
  */
@@ -66,16 +69,16 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
 
   useEffect(() => () => window.clearTimeout(limpar.current), []);
 
-  // A rolagem do contêiner escolhe a cena e afina a pílula; um rAF por quadro, só leitura de scrollTop.
+  // A rolagem do contêiner escolhe a cena e afina a pílula; um rAF por quadro, só leitura de scrollLeft.
   useEffect(() => {
     const no = rolo.current;
     if (!no) return undefined;
     let quadro = 0;
     const medir = () => {
       quadro = 0;
-      const alto = no.clientHeight;
-      if (alto <= 0) return;
-      const progresso = Math.min(total - 1, Math.max(0, no.scrollTop / alto));
+      const largo = no.clientWidth;
+      if (largo <= 0) return;
+      const progresso = Math.min(total - 1, Math.max(0, no.scrollLeft / largo));
       tabs.current.forEach((botao, i) => {
         if (!botao) return;
         const d = Math.abs(i - progresso);
@@ -92,12 +95,21 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
       if (!reduzido && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(8);
     };
     const aoRolar = () => { if (!quadro) quadro = window.requestAnimationFrame(medir); };
+    // Mudou a largura (girar o celular, janela): a mesma estação continua na tela, sem parar entre duas.
+    let largura = no.clientWidth;
+    const aoMudarDeTamanho = () => {
+      if (no.clientWidth === largura) return;
+      largura = no.clientWidth;
+      no.scrollTo({ left: indiceRef.current * largura });
+      aoRolar();
+    };
+    const observador = typeof ResizeObserver === 'function' ? new ResizeObserver(aoMudarDeTamanho) : null;
+    observador?.observe(no);
     no.addEventListener('scroll', aoRolar, { passive: true });
-    window.addEventListener('resize', aoRolar);
     aoRolar();
     return () => {
       no.removeEventListener('scroll', aoRolar);
-      window.removeEventListener('resize', aoRolar);
+      observador?.disconnect();
       window.cancelAnimationFrame(quadro);
     };
   }, [total, reduzido]);
@@ -119,7 +131,7 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
   const irPara = (destino: number, foco = false) => {
     const no = rolo.current;
     if (!no) return;
-    no.scrollTo({ top: destino * no.clientHeight, behavior: reduzido ? 'auto' : 'smooth' });
+    no.scrollTo({ left: destino * no.clientWidth, behavior: reduzido ? 'auto' : 'smooth' });
     if (foco) tabs.current[destino]?.focus({ preventScroll: true });
   };
 
@@ -193,6 +205,7 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
         <div ref={rolo} className="esc-rolo" tabIndex={0} aria-label="Rolar entre as estações">
           {estacoes.map((e) => <span key={e.name} className="esc-secao" aria-hidden="true" />)}
         </div>
+      </section>
 
         <div
           className="esc-indice"
@@ -226,7 +239,6 @@ export function EstacaoPalco({ estacoes, now, hemisphere, onHemisphere }: Estaca
             );
           })}
         </div>
-      </section>
 
       <div className="esc-leitura" id="est-cena" role="tabpanel" aria-labelledby={`est-tab-${escolhida}`} aria-live="polite">
         <article key={estacao.name} className="est-texto" style={tinta(elemento)}>

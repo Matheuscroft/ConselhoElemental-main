@@ -1,9 +1,9 @@
 /*
  * Estações como Scroll Index: um palco de altura fixa (a tela menos a HUD, a
- * pílula do Temporal e a barra de baixo) com rolagem PRÓPRIA. Dentro dele, um
- * contêiner de snap vertical obrigatório com uma seção por estação escolhe a
- * cena (EstacaoPalco); as imagens ficam empilhadas atrás e se fundem em 420 ms.
- * A página não é sequestrada: o que vem depois do palco rola normalmente.
+ * barra de baixo e a pílula das miniaturas, que fica logo abaixo dele) com
+ * rolagem PRÓPRIA e de lado: um contêiner de snap horizontal obrigatório com
+ * uma seção por estação escolhe a cena (EstacaoPalco); as imagens ficam
+ * empilhadas atrás e se fundem em 420 ms. Arrastar na vertical é sempre a página.
  * Só transform e opacity se movem; will-change só durante a troca. Sem vidro,
  * sem desfoque. Tempos: tokens --ds-duration-*.
  */
@@ -11,14 +11,16 @@
   --esc-sangria: 16px;
   --esc-topo: 52px;
   --esc-nav: calc(64px + env(safe-area-inset-bottom, 0px));
-  --esc-alto: max(380px, calc(100vh - var(--esc-topo) - var(--esc-nav) - 8px));
+  /* A pílula (60 px e as margens) cabe na primeira tela, embaixo do desenho. */
+  --esc-pilula: 92px;
+  --esc-alto: max(320px, calc(100vh - var(--esc-topo) - var(--esc-nav) - var(--esc-pilula)));
   min-width: 0;
   margin-inline: calc(var(--esc-sangria) * -1);
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
 }
 @supports (height: 100dvh) {
-  .est-bloco { --esc-alto: max(380px, calc(100dvh - var(--esc-topo) - var(--esc-nav) - 8px)); }
+  .est-bloco { --esc-alto: max(320px, calc(100dvh - var(--esc-topo) - var(--esc-nav) - var(--esc-pilula))); }
 }
 .est-palco { position: relative; block-size: var(--esc-alto); min-width: 0; overflow: clip; isolation: isolate; scroll-margin-top: 52px; }
 
@@ -44,24 +46,24 @@
 @keyframes esc-zoom { from { transform: scale(1) translate3d(0, 0, 0); } to { transform: scale(1.06) translate3d(-1%, -.8%, 0); } }
 @keyframes esc-aparece { from { opacity: 0; } }
 
-/* A rolagem própria: transparente por cima da cena, uma seção por estação. */
+/* A rolagem própria: transparente por cima da cena, uma seção por estação, de lado.
+   Ela não rola na vertical, então arrastar para cima ou para baixo passa direto para a página. */
 .esc-rolo {
   position: absolute;
   inset: 0;
   z-index: 1;
-  overflow-x: hidden;
-  overflow-y: auto;
-  /* Nas pontas a rolagem passa para a página (senão a leitura abaixo ficaria inalcançável com o palco quase da altura da tela). */
-  overscroll-behavior-y: auto;
-  overscroll-behavior-x: none;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  /* Nas pontas o gesto não vira "voltar" do navegador. */
+  overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
-  scroll-snap-type: y mandatory;
+  scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  touch-action: pan-y;
 }
 .esc-rolo::-webkit-scrollbar { display: none; }
 .esc-rolo:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: -4px; }
-.esc-secao { display: block; block-size: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.esc-secao { display: block; flex: none; inline-size: 100%; block-size: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
 
 /* ---------------------------------------------------------- palavra-cena */
 .esc-titulos { position: absolute; inset: 0; pointer-events: none; --esc-reserva: 0px; }
@@ -133,23 +135,21 @@
 .esc-vinheta::before { content: ""; position: absolute; inset: 0; background-image: var(--grao-pedra); background-size: 160px; opacity: .5; mix-blend-mode: multiply; }
 
 /* ------------------------------------------------------------- índice */
-/* Pílula escura quase opaca, sem vidro: horizontal embaixo no celular, vertical à direita na tela larga. */
+/* Pílula escura quase opaca, sem vidro, em linha logo abaixo do desenho: nunca cobre a cena. */
 .esc-indice {
   --mini: 44px;
   --vao: 8px;
-  position: absolute;
+  position: relative;
   z-index: 2;
-  inset-block-start: 42%;
-  inset-inline: 0;
-  margin-inline: auto;
+  margin: 16px auto 0;
   inline-size: max-content;
   display: grid;
+  grid-auto-flow: column;
   gap: var(--vao);
   padding: 8px;
   border-radius: 22px;
   background: rgb(40 40 40 / .9);
   box-shadow: var(--sombra-2);
-  translate: 0 -50%;
 }
 .esc-mini {
   position: relative;
@@ -182,13 +182,13 @@
   border-radius: 14px;
   pointer-events: none;
   z-index: 2;
-  transform: translateY(calc(var(--pos, 0) * (var(--mini) + var(--vao)))) scale(1.15);
+  transform: translateX(calc(var(--pos, 0) * (var(--mini) + var(--vao)))) scale(1.15);
   transition: transform var(--ds-duration-feedback) var(--ds-ease);
 }
 .esc-mini-img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* ------------------------------------------------- página de leitura */
-.esc-leitura { position: relative; display: grid; min-width: 0; padding: 32px var(--esc-sangria) 0; }
+.esc-leitura { position: relative; display: grid; min-width: 0; padding: 24px var(--esc-sangria) 0; }
 /* O fim do palco é a cor da tela; a leitura nasce dela e clareia aos poucos, sem degrau. */
 .esc-leitura::before { content: ""; position: absolute; inset: 0 0 auto; block-size: 72px; pointer-events: none; background: linear-gradient(180deg, rgb(var(--el-canvas)), rgb(var(--el-canvas) / .6) 40%, rgb(var(--el-canvas) / 0)); }
 .est-texto { grid-area: 1 / 1; display: grid; gap: 12px; align-content: start; min-width: 0; }

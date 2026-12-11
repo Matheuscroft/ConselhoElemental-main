@@ -20,7 +20,7 @@ function rolarAteCena(indice: number, reduzido: boolean) {
   const palco = document.querySelector<HTMLElement>('.est-palco');
   if (!rolo || !palco) return;
   const comportamento = reduzido ? 'auto' : 'smooth';
-  rolo.scrollTo({ top: indice * rolo.clientHeight, behavior: comportamento });
+  rolo.scrollTo({ left: indice * rolo.clientWidth, behavior: comportamento });
   const topo = Number.parseFloat(getComputedStyle(palco).scrollMarginTop) || 0;
   window.scrollTo({ top: Math.max(0, window.scrollY + palco.getBoundingClientRect().top - topo), behavior: comportamento });
 }
