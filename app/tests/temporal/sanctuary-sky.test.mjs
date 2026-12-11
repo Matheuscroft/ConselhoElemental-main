@@ -9,17 +9,6 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(new URL('../../package.json', import.meta.url));
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
-// The real getSeason and getHemisphereFromLatitude, lifted out of the constants
-// barrel so the test never pulls in leveling, storage or account code.
-const constants = readFileSync(resolve(root, 'src/constants/index.ts'), 'utf8');
-const ast = ts.createSourceFile('constants.ts', constants, ts.ScriptTarget.Latest, true);
-const helpers = ast.statements
-  .filter((node) => ts.isFunctionDeclaration(node) && ['getSeason', 'getHemisphereFromLatitude'].includes(node.name?.text))
-  .map((node) => node.getText(ast))
-  .join('\n');
-const legacyModule = { exports: {} };
-new Function('exports', ts.transpileModule(helpers, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText)(legacyModule.exports);
-
 const cache = new Map();
 function load(file) {
   const path = resolve(root, file);
@@ -28,7 +17,8 @@ function load(file) {
   const output = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
   const module = { exports: {} };
   new Function('require', 'module', 'exports', output)((id) => {
-    if (id === '@/constants') return legacyModule.exports;
+    // The seasons live in their own file, so the test never pulls in leveling, storage or account code.
+    if (id === '@/constants') return load('src/lib/temporal/viradas-do-sol.ts');
     if (id.startsWith('@/')) return load('src/' + id.slice(2) + '.ts');
     if (!id.startsWith('.')) return require(id);
     const target = resolve(dirname(path), id);

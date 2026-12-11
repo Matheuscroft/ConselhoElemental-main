@@ -11,6 +11,7 @@ import { useMotionPreference } from '@/components/motion/useMotionPreference';
 import { EstacaoPalco } from '@/components/cycles/ceu/EstacaoPalco';
 import { LinhaDoAno } from '@/components/cycles/ceu/LinhaDoAno';
 import { CartasDeEstacao } from '@/components/cycles/ceu/CartasDeEstacao';
+import { MetaDaEstacao } from '@/components/metas-do-ceu/MetaDaEstacao';
 import '@/components/cycles/ceu/estacoes-pagina.css';
 
 /** Leva a página ao palco e o palco à cena escolhida (a mesma ação do toque nas miniaturas). */
@@ -35,6 +36,7 @@ export const Estacoes = () => {
   return <TemporalLayout title="Estações" subtitle="Quatro capítulos para observar a passagem do tempo e olhar para sua jornada." className="temporal-seasons" variant="pilula">
     <CenaDaTela tela="estacoes" className="est-cena">
       <EstacaoPalco key={hemisphere} estacoes={seasons} now={now} hemisphere={hemisphere} onHemisphere={setHemisphere} />
+      <MetaDaEstacao now={now} />
       <section className="ee-sec" aria-labelledby={idLinha}>
         <h3 id={idLinha} className="ee-titulo">A linha do ano</h3>
         <LinhaDoAno estacoes={seasons} now={now} onIr={(i) => rolarAteCena(i, reduzido)} />
@@ -49,8 +51,8 @@ export const Estacoes = () => {
         <ArrowRight className="ee-ano-seta" size={20} aria-hidden="true" />
       </Link>
       <details className="ee-rodape"><summary>Como esta página funciona</summary>
-        <p>Datas do calendário aproximado já usado no app. As estações são opostas entre os hemisférios; o clima local pode seguir outros ritmos.</p>
-        <p>O hemisfério inicial usa a latitude já salva no app; sem ela, o padrão é Sul. A seleção acima muda apenas esta visualização. Os textos são convites à reflexão e não alteram pontuação, hábitos ou recursos.</p>
+        <p>As estações começam nos solstícios e equinócios, calculados para o seu horário; o dia em que acontecem já conta inteiro. Elas são opostas entre os hemisférios; o clima local pode seguir outros ritmos.</p>
+        <p>O hemisfério inicial usa a latitude já salva no app; sem ela, o padrão é Sul. A seleção acima muda apenas esta visualização. Os textos são convites à reflexão. Metas e etapas não dão pontos: quem pontua é o que você faz nos ciclos e encargos.</p>
       </details>
     </CenaDaTela>
   </TemporalLayout>;

@@ -53,7 +53,7 @@ function checkStore(value: unknown, type: keyof typeof STORE_KEYS, schemaVersion
   if (value.key !== STORE_KEYS[type] || value.version !== (type === 'core' ? 0 : FITNESS_STORE_VERSION) || !object(value.state)) fail('Versão de armazenamento incompatível.');
   const state = value.state;
   // Leitura (ADR-006): `books` is optional, so what was saved before it stays valid.
-  const lists: readonly string[] = type === 'core' ? [...(schemaVersion === 2 ? FORMAT2_CORE_LISTS : coreLists), ...(Object.hasOwn(state, 'books') ? ['books'] : []), ...(Object.hasOwn(state, 'mares') ? ['mares'] : []), ...['workJobs', 'workExceptions', 'workShifts', 'sleepEntries', 'foodEntries', 'pantryFoods', 'idiomas', 'leiturasDoOraculo'].filter(name => Object.hasOwn(state, name))] : fitnessLists;
+  const lists: readonly string[] = type === 'core' ? [...(schemaVersion === 2 ? FORMAT2_CORE_LISTS : coreLists), ...(Object.hasOwn(state, 'books') ? ['books'] : []), ...(Object.hasOwn(state, 'mares') ? ['mares'] : []), ...['workJobs', 'workExceptions', 'workShifts', 'sleepEntries', 'foodEntries', 'pantryFoods', 'idiomas', 'leiturasDoOraculo', 'metasDoCeu'].filter(name => Object.hasOwn(state, name))] : fitnessLists;
   const objects: readonly string[] = type === 'core' ? (schemaVersion === 2 ? FORMAT2_CORE_OBJECTS : coreObjects) : fitnessObjects;
   exactKeys(state, [...lists, ...objects, ...(type === 'core' ? [] : ['activeNativeSession'])]);
   if (type === 'fitness' && state.activeNativeSession !== null && !object(state.activeNativeSession)) fail('Dados de progresso incompletos.');

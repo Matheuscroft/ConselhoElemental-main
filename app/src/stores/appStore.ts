@@ -29,6 +29,7 @@ import { createOficioSlice } from './app/oficio';
 import { createAlimentacaoSlice } from './app/alimentacao';
 import { createIdiomasSlice } from './app/idiomas';
 import { createOraculoSlice } from './app/oraculo';
+import { createMetasDoCeuSlice } from './app/metas-do-ceu';
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -76,6 +77,7 @@ export const useAppStore = create<AppState>()(
       ...createAlimentacaoSlice(set, get),
       ...createIdiomasSlice(set, get),
       ...createOraculoSlice(set),
+      ...createMetasDoCeuSlice(set, get),
     });
     },
     {
@@ -116,6 +118,7 @@ export const useAppStore = create<AppState>()(
         pantryFoods: state.pantryFoods,
         idiomas: state.idiomas,
         leiturasDoOraculo: state.leiturasDoOraculo,
+        metasDoCeu: state.metasDoCeu,
       }),
     }
   )
