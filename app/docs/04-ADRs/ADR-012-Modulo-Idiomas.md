@@ -78,7 +78,8 @@ Três coisas separadas, nunca somadas num número só:
 
 ### Tela (`/idiomas`)
 
-- Idiomas em cartões, com o da vez em destaque: horas da semana, nível desejado e tópicos em estudo.
+- Idiomas em cartões com bandeira e saudação, com o da vez em destaque: horas da semana, nível desejado e tópicos em estudo.
+- Cada idioma tem página própria (`/idiomas/:idiomaId`, pedido de Matheus em 11/12/2026).
 - Dentro do idioma: o mapa por nível, com filtro por trilha e por estado; "estudar agora" no tópico; habilidades; sessões recentes.
 - Aviso quando o estudo não bate com a meta ("sua meta é conversar, mas 90% do tempo foi leitura"), sem cobrança.
 - Cartão no Santuário e cartão nos Ciclos.

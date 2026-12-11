@@ -235,6 +235,7 @@ Módulo para acompanhar o estudo de idiomas em Comunicação › Idiomas: o mapa
 2. [x] **Fase 1, base só com inglês** — 10/12/2026 · `c177655`: cadastro, mapa com estados, ciclo, sessão com tópico, habilidade e fonte, tela, cartões, tabela `languages` no sync, testes. Do desenho do ADR-012 ficaram para depois a pergunta "continua firme?" em tópico dominado há semanas e o aviso de estudo que não bate com a meta.
 3. [x] **Fase 2, outros mapas** — 10/12/2026 · `909988b` e `ed8f5c7`: espanhol, italiano, francês, alemão, japonês, coreano e chinês, na tela como "em revisão" (fontes no ADR-012). A revisão por quem domina cada idioma segue em aberto.
 4. [ ] **Fase 3, conveniência** — checklist de habilidades, provas e certificados, vocabulário próprio com revisão espaçada, ligação com a Biblioteca, exportar.
+5. [x] **Página própria para cada idioma** (pedido de Matheus) — 11/12/2026 · `749d907`: cartões com bandeira na entrada e o mapa na página do idioma.
 
 ## Q. Espiritualidade: astrologia e chakras (Matheus, 10/12/2026)
 
