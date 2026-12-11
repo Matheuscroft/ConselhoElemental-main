@@ -122,6 +122,15 @@ A linha de Idiomas está na seção 1.1 do [capítulo 02](../01-Domain-Core/02-M
 - Só nomes de tópicos foram comparados. Resumos e exemplos são do app.
 - Tópicos em que as fontes puxam para outro nível têm o campo `conferir`, que é por onde a revisão deve começar.
 
+## Como os rascunhos de espanhol, italiano e francês foram feitos
+
+Feitos em 10/12/2026, com as mesmas regras do inglês (`mapa-espanhol.ts`, `mapa-italiano.ts`, `mapa-frances.ts`): 123, 124 e 126 tópicos.
+
+- **Espanhol:** tempos verbais, pronomes e tipos de oração comparados com os títulos do [inventário de gramática do Plano Curricular do Instituto Cervantes](https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm), A1 a C2.
+- **Italiano:** gramática de A1 a B2 comparada com o [sílabo da Universidade de Gênova](https://unige.it/sites/unige.it/files/documents/sillabo_300920.pdf).
+- **Francês:** gramática de A1 a B2 comparada com um [resumo da digiSchool](https://www.digischool.fr/articles/fle/grammaire-delf-a1-a2-b1-b2/) do inventário CIEP/Eaquals, não com o inventário em si. É a comparação mais fraca das três.
+- **Sem comparação com fonte:** o resto da gramática, o vocabulário, a pronúncia e as situações.
+
 ## Em aberto (decisão de Matheus)
 
 - Quem revisa o mapa de inglês e os próximos, e quando.

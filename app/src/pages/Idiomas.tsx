@@ -91,7 +91,7 @@ export function Idiomas() {
         <div className="ds-secao"><h2 id={`${id}-lista`}>Seus idiomas</h2>
           <button type="button" className="ds-elo" onClick={() => abrir()}><Plus size={16} aria-hidden="true" />Adicionar idioma</button></div>
         <p className="idiomas-mensagem" role="status">{mensagem}</p>
-        {!idiomas.length ? <p className="idiomas-nota">Nenhum idioma ainda. O inglês já vem com um mapa pronto; nos outros, você acrescenta os tópicos.</p>
+        {!idiomas.length ? <p className="idiomas-nota">Nenhum idioma ainda. Inglês, espanhol, italiano e francês já vêm com um mapa pronto; nos outros, você acrescenta os tópicos.</p>
           : <ul className="idiomas-lista">{idiomas.map(idioma => {
             const conta = contar(idioma, topicosDe(idioma));
             return <li key={idioma.id} data-aberto={aberto?.id === idioma.id ? '' : undefined}>
