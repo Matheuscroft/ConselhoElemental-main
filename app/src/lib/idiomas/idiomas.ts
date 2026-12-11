@@ -4,10 +4,14 @@
  * acrescentou, escondeu ou reordenou. Puro: sem loja, armazenamento ou rede.
  */
 import { ESCALAS, type Escala, type MapaDeIdioma, type Topico, type Trilha } from './mapa';
+import { MAPA_ALEMAO } from './mapa-alemao';
+import { MAPA_CHINES } from './mapa-chines';
+import { MAPA_COREANO } from './mapa-coreano';
 import { MAPA_ESPANHOL } from './mapa-espanhol';
 import { MAPA_FRANCES } from './mapa-frances';
 import { MAPA_INGLES } from './mapa-ingles';
 import { MAPA_ITALIANO } from './mapa-italiano';
+import { MAPA_JAPONES } from './mapa-japones';
 
 export const AREA_COMUNICACAO = 'area-comunicacao';
 export const SUBAREA_IDIOMAS = 'sub-comunicacao-idiomas';
@@ -15,9 +19,9 @@ export const SUBAREA_IDIOMAS = 'sub-comunicacao-idiomas';
 /** Base da sessão de estudo (ADR-012, aprovada por Matheus em 10/12/2026). Não mudar sem ele. */
 export const BASE_DE_IDIOMAS = 5;
 
-const MAPAS: Record<string, MapaDeIdioma> = { en: MAPA_INGLES, es: MAPA_ESPANHOL, it: MAPA_ITALIANO, fr: MAPA_FRANCES };
+const MAPAS: Record<string, MapaDeIdioma> = { en: MAPA_INGLES, es: MAPA_ESPANHOL, it: MAPA_ITALIANO, fr: MAPA_FRANCES, de: MAPA_ALEMAO, ja: MAPA_JAPONES, ko: MAPA_COREANO, zh: MAPA_CHINES };
 
-/** Os idiomas oferecidos no cadastro e a escala de nível de cada um. Só o inglês tem mapa pronto por enquanto. */
+/** Os idiomas oferecidos no cadastro e a escala de nível de cada um. */
 export const CATALOGO: readonly { codigo: string; nome: string; escala: Escala }[] = [
   { codigo: 'en', nome: 'Inglês', escala: 'cefr' },
   { codigo: 'es', nome: 'Espanhol', escala: 'cefr' },

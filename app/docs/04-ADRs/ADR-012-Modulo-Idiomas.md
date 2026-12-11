@@ -131,6 +131,16 @@ Feitos em 10/12/2026, com as mesmas regras do inglês (`mapa-espanhol.ts`, `mapa
 - **Francês:** gramática de A1 a B2 comparada com um [resumo da digiSchool](https://www.digischool.fr/articles/fle/grammaire-delf-a1-a2-b1-b2/) do inventário CIEP/Eaquals, não com o inventário em si. É a comparação mais fraca das três.
 - **Sem comparação com fonte:** o resto da gramática, o vocabulário, a pronúncia e as situações.
 
+## Como os rascunhos de alemão, japonês, coreano e chinês foram feitos
+
+Feitos em 10/12/2026, com as mesmas regras (`mapa-alemao.ts`, `mapa-japones.ts`, `mapa-coreano.ts`, `mapa-chines.ts`). Japonês, coreano e chinês têm a trilha de escrita e, nos primeiros níveis, exemplo com a leitura em letras latinas (coreano e japonês) ou pinyin (chinês). O chinês usa caracteres simplificados.
+
+- **Alemão:** gramática de A1 a C1 comparada com os [temas por curso do Centro de Línguas da Universidade de Viena](https://sprachenzentrum.univie.ac.at/index.php?L=1&id=544).
+- **Japonês:** gramática de N5 a N2 comparada com o [guia do JLPT no Wikibooks](https://en.wikibooks.org/wiki/JLPT_Guide/JLPT_N5_Grammar), colaborativo. O JLPT não publica lista oficial.
+- **Coreano:** padrões de 1 a 4 comparados com as listas do [TOPIK Guide](https://www.topikguide.com/complete-topik-grammar-list-beginner-level-with-explanations/), que só separam iniciante de [intermediário](https://www.topikguide.com/topik-intermediate-grammar-list/). **É o mapa com níveis menos confiáveis.**
+- **Chinês:** gramática de 1 a 6 comparada com o [Mandarin Temple](https://mandarintemple.com/chinese-grammar/hsk-1), que diz seguir o programa do HSK 3.0 de novembro de 2025; o programa oficial não foi conferido.
+- **Sem comparação com fonte:** os níveis mais altos, o vocabulário, a escrita, a pronúncia e as situações.
+
 ## Em aberto (decisão de Matheus)
 
 - Quem revisa o mapa de inglês e os próximos, e quando.

@@ -8,7 +8,8 @@ const out = await build({ stdin: { contents: `export * from './src/lib/idiomas/m
 const mod = { exports: {} };
 new Function('module', 'exports', out.outputFiles[0].text)(mod, mod.exports);
 const { ESCALAS, mapaDe } = mod.exports;
-const CODIGOS = ['en', 'es', 'it', 'fr'];
+const CODIGOS = ['en', 'es', 'it', 'fr', 'de', 'ja', 'ko', 'zh'];
+const COM_ESCRITA = ['ja', 'ko', 'zh'];
 
 for (const codigo of CODIGOS) {
   const mapa = mapaDe({ codigo });
@@ -25,7 +26,9 @@ for (const codigo of CODIGOS) {
 
   test(`${codigo}: gramática, vocabulário e situações cobrem todos os níveis, e cada trilha vem em ordem de nível`, () => {
     const niveis = ESCALAS[mapa.escala];
-    for (const trilha of ['gramatica', 'vocabulario', 'situacoes', 'pronuncia']) {
+    const trilhas = ['gramatica', 'vocabulario', 'situacoes', 'pronuncia', ...(COM_ESCRITA.includes(codigo) ? ['escrita'] : [])];
+    assert.deepEqual([...new Set(topicos.map(t => t.trilha))].sort(), [...trilhas].sort(), 'trilhas');
+    for (const trilha of trilhas) {
       const ordem = topicos.filter(t => t.trilha === trilha).map(t => niveis.indexOf(t.nivel));
       assert.ok(ordem.length && ordem.every((n, i) => n >= 0 && (i === 0 || n >= ordem[i - 1])), trilha);
       if (trilha !== 'pronuncia') assert.deepEqual([...new Set(ordem)], niveis.map((_, i) => i), trilha);
