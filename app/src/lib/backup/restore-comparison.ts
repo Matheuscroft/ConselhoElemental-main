@@ -71,7 +71,7 @@ function rows(a: Progress, b: Progress): ComparisonRow[] {
   if (tides(a).length || tides(b).length) result.push(row('Registros da Maré', tides(a), tides(b)));
   // Ofício (ADR-008), only when one side has it.
   const work = (p: Progress, name: string) => Array.isArray(p.core[name]) ? p.core[name] as unknown[] : [];
-  for (const [name, label] of [['workJobs', 'Ofícios'], ['workExceptions', 'Exceções do Ofício'], ['workShifts', 'Turnos do Ofício'], ['sleepEntries', 'Registros de sono'], ['foodEntries', 'Lançamentos de alimentação'], ['pantryFoods', 'Alimentos da despensa'], ['idiomas', 'Idiomas'], ['leiturasDoOraculo', 'Leituras do Oráculo']] as const) {
+  for (const [name, label] of [['workJobs', 'Ofícios'], ['workExceptions', 'Exceções do Ofício'], ['workShifts', 'Turnos do Ofício'], ['sleepEntries', 'Registros de sono'], ['foodEntries', 'Lançamentos de alimentação'], ['pantryFoods', 'Alimentos da despensa'], ['idiomas', 'Idiomas'], ['leiturasDoOraculo', 'Leituras do Oráculo'], ['metasDoCeu', 'Metas da estação, do signo e da Lua']] as const) {
     if (work(a, name).length || work(b, name).length) result.push(row(label, work(a, name), work(b, name)));
   }
   result.push(row('Treinos salvos', a.workouts.templates ?? [], b.workouts.templates ?? []));
@@ -81,7 +81,7 @@ function rows(a: Progress, b: Progress): ComparisonRow[] {
   const remainder = (p: Progress) => {
     const c = { ...p.core }, w = { ...p.workouts };
     for (const [key] of sections) delete c[key];
-    delete c.books; delete c.mares; delete c.workJobs; delete c.workExceptions; delete c.workShifts; delete c.sleepEntries; delete c.foodEntries; delete c.pantryFoods; delete c.idiomas; delete c.leiturasDoOraculo;
+    delete c.books; delete c.mares; delete c.workJobs; delete c.workExceptions; delete c.workShifts; delete c.sleepEntries; delete c.foodEntries; delete c.pantryFoods; delete c.idiomas; delete c.leiturasDoOraculo; delete c.metasDoCeu;
     delete w.templates; delete w.nativeHistory;
     return [{ id: 'other', core: c, workouts: w }];
   };

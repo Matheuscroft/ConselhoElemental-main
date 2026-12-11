@@ -5,6 +5,7 @@ import { LevelingCalculatorService } from '@/services/leveling-calculator';
 
 import type { Element, Area, ElementId } from '@/types';
 import { Body, Ecliptic, GeoVector } from 'astronomy-engine';
+import { signoDoDia, viradaNoDia } from '@/lib/temporal/viradas-do-sol';
 
 import { AREAS_WITH_SUBAREAS } from './areas-with-subareas';
 
@@ -247,21 +248,6 @@ const ZODIAC_PLANET_DEFINITIONS = [
   { name: 'Plutão', body: Body.Pluto },
 ] as const;
 
-const SOL_INGRESS_DATES: Array<{ month: number; day: number; name: string; icon: string }> = [
-  { month: 1, day: 20, name: 'Aquário', icon: '♒' },
-  { month: 2, day: 19, name: 'Peixes', icon: '♓' },
-  { month: 3, day: 21, name: 'Áries', icon: '♈' },
-  { month: 4, day: 20, name: 'Touro', icon: '♉' },
-  { month: 5, day: 21, name: 'Gêmeos', icon: '♊' },
-  { month: 6, day: 21, name: 'Câncer', icon: '♋' },
-  { month: 7, day: 23, name: 'Leão', icon: '♌' },
-  { month: 8, day: 23, name: 'Virgem', icon: '♍' },
-  { month: 9, day: 23, name: 'Libra', icon: '♎' },
-  { month: 10, day: 23, name: 'Escorpião', icon: '♏' },
-  { month: 11, day: 22, name: 'Sagitário', icon: '♐' },
-  { month: 12, day: 22, name: 'Capricórnio', icon: '♑' },
-];
-
 export type ZodiacIngress = ZodiacSign & { date: Date };
 
 const normalizeDegrees = (degrees: number) => ((degrees + 180) % 360 + 360) % 360 - 180;
@@ -340,106 +326,23 @@ export function getZodiacIngresses(startDate: Date, endDate: Date): ZodiacIngres
 }
 
 export function getZodiacIngress(date: Date = new Date()): ZodiacSign | null {
-  const month = date.getMonth() + 1;
-  const day = date.getDate();
-
-  const ingress = SOL_INGRESS_DATES.find((entry) => entry.month === month && entry.day === day);
-  if (!ingress) return null;
-
-  return {
-    name: `Entrada de Sol em ${ingress.name}`,
-    icon: ingress.icon,
-    planet: 'Sol',
-  };
+  const virada = viradaNoDia(date);
+  if (!virada) return null;
+  const { name, icon } = ZODIAC_SIGNS[virada.signo];
+  return { name: `Entrada de Sol em ${name}`, icon, planet: 'Sol' };
 }
 
+/** O signo do Sol no dia, pela entrada calculada (vale o dia inteiro). */
 export function getZodiacSign(date: Date = new Date()): ZodiacSign {
-  const month = date.getMonth() + 1;
-  const day = date.getDate();
-
-  if ((month === 1 && day >= 20) || (month === 2 && day <= 18)) {
-    return { name: 'Aquário', icon: '♒', planet: 'Sol' };
-  }
-  if ((month === 2 && day >= 19) || (month === 3 && day <= 20)) {
-    return { name: 'Peixes', icon: '♓', planet: 'Sol' };
-  }
-  if ((month === 3 && day >= 21) || (month === 4 && day <= 19)) {
-    return { name: 'Áries', icon: '♈', planet: 'Sol' };
-  }
-  if ((month === 4 && day >= 20) || (month === 5 && day <= 20)) {
-    return { name: 'Touro', icon: '♉', planet: 'Sol' };
-  }
-  if ((month === 5 && day >= 21) || (month === 6 && day <= 20)) {
-    return { name: 'Gêmeos', icon: '♊', planet: 'Sol' };
-  }
-  if ((month === 6 && day >= 21) || (month === 7 && day <= 22)) {
-    return { name: 'Câncer', icon: '♋', planet: 'Sol' };
-  }
-  if ((month === 7 && day >= 23) || (month === 8 && day <= 22)) {
-    return { name: 'Leão', icon: '♌', planet: 'Sol' };
-  }
-  if ((month === 8 && day >= 23) || (month === 9 && day <= 22)) {
-    return { name: 'Virgem', icon: '♍', planet: 'Sol' };
-  }
-  if ((month === 9 && day >= 23) || (month === 10 && day <= 22)) {
-    return { name: 'Libra', icon: '♎', planet: 'Sol' };
-  }
-  if ((month === 10 && day >= 23) || (month === 11 && day <= 21)) {
-    return { name: 'Escorpião', icon: '♏', planet: 'Sol' };
-  }
-  if ((month === 11 && day >= 22) || (month === 12 && day <= 21)) {
-    return { name: 'Sagitário', icon: '♐', planet: 'Sol' };
-  }
-  return { name: 'Capricórnio', icon: '♑', planet: 'Sol' };
+  const { name, icon } = ZODIAC_SIGNS[signoDoDia(date)];
+  return { name, icon, planet: 'Sol' };
 }
 
 // ============================================
-// ESTAÇÕES DO ANO (Hemisfério Sul)
+// ESTAÇÕES DO ANO (src/lib/temporal/viradas-do-sol.ts)
 // ============================================
 
-export type Hemisphere = 'north' | 'south';
-
-export function getHemisphereFromLatitude(latitude?: number | null): Hemisphere {
-  if (typeof latitude !== 'number' || Number.isNaN(latitude)) return 'south';
-  return latitude >= 0 ? 'north' : 'south';
-}
-
-export function getSeason(
-  date: Date = new Date(),
-  options?: { hemisphere?: Hemisphere; latitude?: number | null }
-): { name: string; icon: string } {
-  const month = date.getMonth() + 1; // 1-12
-  const day = date.getDate();
-  const hemisphere = options?.hemisphere ?? getHemisphereFromLatitude(options?.latitude);
-
-  if (hemisphere === 'south') {
-    // Hemisferio Sul por marcos astronomicos aproximados.
-    // Verao: 21/12-19/03 | Outono: 20/03-20/06 | Inverno: 21/06-22/09 | Primavera: 23/09-20/12
-    if ((month === 12 && day >= 21) || month === 1 || month === 2 || (month === 3 && day <= 19)) {
-      return { name: 'Verão', icon: '☀️' };
-    }
-    if ((month === 3 && day >= 20) || month === 4 || month === 5 || (month === 6 && day <= 20)) {
-      return { name: 'Outono', icon: '🍂' };
-    }
-    if ((month === 6 && day >= 21) || month === 7 || month === 8 || (month === 9 && day <= 22)) {
-      return { name: 'Inverno', icon: '❄️' };
-    }
-    return { name: 'Primavera', icon: '🌸' };
-  }
-
-  // Hemisferio Norte por marcos astronomicos aproximados.
-  // Inverno: 21/12-19/03 | Primavera: 20/03-20/06 | Verao: 21/06-22/09 | Outono: 23/09-20/12
-  if ((month === 12 && day >= 21) || month === 1 || month === 2 || (month === 3 && day <= 19)) {
-    return { name: 'Inverno', icon: '❄️' };
-  }
-  if ((month === 3 && day >= 20) || month === 4 || month === 5 || (month === 6 && day <= 20)) {
-    return { name: 'Primavera', icon: '🌸' };
-  }
-  if ((month === 6 && day >= 21) || month === 7 || month === 8 || (month === 9 && day <= 22)) {
-    return { name: 'Verão', icon: '☀️' };
-  }
-  return { name: 'Outono', icon: '🍂' };
-}
+export { getHemisphereFromLatitude, getSeason, type Hemisphere } from '@/lib/temporal/viradas-do-sol';
 
 // ============================================
 // DIAS DA SEMANA

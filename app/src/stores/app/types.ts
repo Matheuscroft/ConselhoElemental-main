@@ -5,6 +5,8 @@ import type { EntradaIdioma, EstadoDoTopico, Fonte, Habilidade, Idioma, Marca } 
 import type { Trilha } from '@/lib/idiomas/mapa';
 import type { Gesto, Leitura } from '@/lib/oraculo/leitura';
 import type { PlanoDeEstudo } from './idiomas';
+import type { Fechamento, MetaDoCeu } from '@/lib/metas-do-ceu/metas';
+import type { MomentoId, TipoDeMeta } from '@/lib/metas-do-ceu/periodos';
 import type { EntradaLivro, FocoDaLeitura, Livro, PlanoDeLeitura } from '@/lib/leitura/livros';
 import type { EntradaMare, RegistroMare } from '@/lib/mare/registros';
 import type { EntradaDeSono, RegistroDeSono, RepousoSettings } from '@/lib/repouso/noites';
@@ -234,6 +236,14 @@ export interface AppState {
   mudarLeitura: (id: string, gesto: Gesto) => void;
   apagarLeitura: (id: string) => void;
   apagarLeituras: () => void;
+
+  // ========== METAS DO CÉU (src/stores/app/metas-do-ceu.ts) ==========
+  metasDoCeu: MetaDoCeu[];
+  definirMeta: (tipo: TipoDeMeta, texto: string, hemisferio?: 'north' | 'south', quando?: Date) => MetaDoCeu;
+  fecharMeta: (id: string, como: Fechamento, nota?: string, quando?: Date) => void;
+  reabrirMeta: (id: string) => void;
+  anotarMomento: (id: string, momento: MomentoId, texto: string) => void;
+  removerMeta: (id: string) => void;
 
   // ========== OFÍCIO (src/stores/app/oficio.ts) ==========
   workJobs: Oficio[];

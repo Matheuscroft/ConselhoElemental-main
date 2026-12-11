@@ -37,13 +37,7 @@ const { subscribeLiveClock } = load(dir + 'live-clock.ts');
 const { MonthShowcase } = load('src/components/temporal/MonthShowcase.tsx');
 const { default: MoonScene } = load(dir + 'MoonScene.tsx');
 
-// Execute the actual existing helpers, extracted without importing app storage or secrets.
-const constants = readFileSync(resolve(root, 'src/constants/index.ts'), 'utf8');
-const ast = ts.createSourceFile('constants.ts', constants, ts.ScriptTarget.Latest, true);
-const helpers = ast.statements.filter(node => ts.isFunctionDeclaration(node) && ['getSeason', 'getHemisphereFromLatitude'].includes(node.name?.text)).map(node => node.getText(ast)).join('\n');
-const legacy = ts.transpileModule(helpers, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
-const legacyModule = { exports: {} }; new Function('exports', legacy)(legacyModule.exports);
-const { getSeason } = legacyModule.exports;
+const { getSeason } = load('src/lib/temporal/viradas-do-sol.ts');
 
 test('lunar primary phase times agree with USNO April/May 2024 to within two minutes', () => {
   // https://aa.usno.navy.mil/calculated/moon/phases?date=2024-4-08&format=p&nump=5&submit=Get+Data
@@ -89,7 +83,7 @@ test('render light illuminates the expected projected fraction and reverses side
   }
 });
 
-test('the season cycle follows unchanged app boundaries in both hemispheres across year rollover', () => {
+test('the season cycle follows the boundaries of the app in both hemispheres across year rollover', () => {
   for (const hemisphere of ['south', 'north']) for (const date of [new Date(2024, 1, 29, 23, 59), new Date(2024, 2, 20), new Date(2026, 11, 31, 23, 59)]) {
     const read = day => getSeason(day, { hemisphere });
     const windows = seasonCycle(date, read);

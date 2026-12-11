@@ -20,6 +20,7 @@
 .sp-cartao[data-cartao='hidratacao'] { --sp-acento: var(--element-agua); }
 .sp-cartao[data-cartao='leitura'] { --sp-acento: var(--element-ar); }
 .sp-cartao[data-cartao='idiomas'] { --sp-acento: var(--element-ar); }
+.sp-cartao[data-cartao='metas'] { --sp-acento: rgb(var(--el-gold)); }
 .sp-cartao[data-cartao='mare'] { --sp-acento: var(--element-agua); }
 .sp-cartao[data-cartao='oraculo'] { --sp-acento: var(--element-agua); }
 .sp-oraculo { display: flex; align-items: center; gap: 14px; flex: 1; min-height: 0; min-width: 0; }
@@ -120,6 +121,8 @@
 .sp-treino-legenda { margin: 0; text-align: center; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sp-treino-texto { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .sp-treino-texto strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+/* Metas mostra o que a pessoa escreveu: fonte de leitura, não a de títulos. */
+.sp-metas .sp-treino-texto strong { font-family: inherit; }
 .sp-treino-texto small { font-size: var(--ds-text-micro); line-height: 1.35; color: rgb(var(--el-muted)); }
 .sp-treino-topo { display: grid; justify-items: center; gap: 6px; text-align: center; min-width: 0; }
 .sp-treino-topo .sp-treino-texto { justify-items: center; max-width: 100%; }

@@ -8,6 +8,7 @@ import { useHemisphereView } from '@/components/temporal/celestial/useHemisphere
 import { CapaDeAba } from '@/components/ui/CapaDeAba';
 import { CenaDaTela } from '@/components/mais/CenaDaTela';
 import { LuaCiclo, LuaPalco } from '@/components/cycles/ceu/LuaPalco';
+import { IntencaoDaLua } from '@/components/metas-do-ceu/IntencaoDaLua';
 
 export const Lua = () => {
   const { now, refresh } = useLiveDate();
@@ -21,6 +22,7 @@ export const Lua = () => {
     <CenaDaTela tela="lua" className="lua-cena">
       <LuaPalco moon={moon} south={south} now={now} proxima={upcoming[0]} proximas={upcoming} hemisphere={hemisphere} onHemisphere={setHemisphere} onAtualizar={refresh} />
       <p className="temporal-note">Vista 3D calculada para o instante atual. A inclinação aparente no céu depende da sua localização e não é reproduzida nesta vista. Horários em {timeZone}.</p>
+      <IntencaoDaLua now={now} south={south} />
       <LuaCiclo moon={moon} south={south} />
       <Link className="temporal-journey-link" to="/temporal/mes"><span><strong>Encontre espaço no seu mês</strong><small>Volte ao planejamento das suas atividades.</small></span><ArrowRight size={20} /></Link>
       <details className="temporal-source"><summary>Sobre esta visualização</summary><p>Efemérides calculadas localmente com Astronomy Engine. Mapas de superfície: <a href="https://svs.gsfc.nasa.gov/4720/" target="_blank" rel="noreferrer">NASA’s Scientific Visualization Studio — CGI Moon Kit</a>, com dados LRO/LROC/LOLA. Sem transmissão de vídeo, simulação de eclipses ou efeitos sobre pontos e recursos do jogo.</p></details>
