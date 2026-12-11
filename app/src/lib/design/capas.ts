@@ -35,6 +35,8 @@ export const CAPAS = {
   forja: capa('forja', 'rgb(49 37 33)', '50% 20%'),
   cassino: capa('cassino', 'rgb(21 25 33)', '50% 30%'),
   astrolabio: capa('astrolabio', 'rgb(27 26 43)', '50% 10%'),
+  // O Oráculo reusa a arte da Lua, com a paleta do veludo da mesa.
+  oraculo: capa('lua', 'rgb(60 32 52)', '50% 38%', true),
   // O Panorama reusa a arte do Mapa (terras vistas do alto), com outro foco e paleta própria.
   panorama: capa('mapa', 'rgb(59 59 57)', '50% 30%'),
   diario: capa('diario', 'rgb(43 40 40)', '50% 0%'),

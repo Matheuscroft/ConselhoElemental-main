@@ -20,7 +20,7 @@ export function emptyProgressSnapshot(origin: string): ProgressSnapshot {
         user: createInitialUser(), onboarding: createInitialOnboarding(),
         customAreas: [], customSubareas: {},
         actions: [], tasks: [], habits: [], cycleSequences: [], sequenceMemberships: [],
-        commitments: [], projects: [], quests: [], drafts: [], books: [], mares: [], workJobs: [], workExceptions: [], workShifts: [], sleepEntries: [], foodEntries: [], pantryFoods: [], idiomas: [],
+        commitments: [], projects: [], quests: [], drafts: [], books: [], mares: [], workJobs: [], workExceptions: [], workShifts: [], sleepEntries: [], foodEntries: [], pantryFoods: [], idiomas: [], leiturasDoOraculo: [],
       } },
       fitness: { key: STORE_KEYS.fitness, version: FITNESS_STORE_VERSION, state: {
         customExercises: [], templates: [], activeNativeSession: null, nativeHistory: [], nativeCheckins: {}, bodyMeasurements: [], ratings: [],

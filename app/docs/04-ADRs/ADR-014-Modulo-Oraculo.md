@@ -1,0 +1,155 @@
+---
+title: "ADR-014: Módulo Oráculo (tarô)"
+date: "2026-12-10"
+status: "Aceito — decisões aprovadas por Matheus em 10/12/2026; fase 1 publicada em 11/12/2026, sem as imagens"
+---
+
+# ADR-014: Módulo Oráculo (tarô)
+
+## Contexto
+
+Matheus quer um módulo de tarô: salvar leituras físicas, fazer leituras virtuais, informações das cartas, paralelos, modelos de tiragem, anotações e rituais de leitura. Entra em **Espiritualidade** (`area-espiritualidade`, Água), ao lado da astrologia ([ADR-013](ADR-013-Modulo-Astrologia.md)).
+
+O tarô já se divide nos quatro elementos do app: **Paus é Fogo, Copas é Água, Espadas é Ar e Ouros é Terra**. Os 22 arcanos maiores ficam acima dos naipes.
+
+O centro do módulo é o **diário de leituras**. Sortear cartas é a parte fácil; o valor está em reler o que saiu, com a própria anotação, ao lado do resto da vida registrada no app.
+
+## Decisões de Matheus (10/12/2026)
+
+1. **Nome: Oráculo** (`/oraculo`). Deixa espaço para runas e I Ching. "Arcano" confundiria com o Cassino Arcano.
+2. **Pontos: nenhum.** Abrir, sortear, registrar, anotar ou estudar não paga e não mexe em Prana. Assim ninguém tira carta por XP.
+3. **Tom de reflexão, sem previsão**, o mesmo do Astrolábio.
+4. **Arte: Rider-Waite-Smith de 1909**, a partir de digitalizações da edição original.
+5. **IA só a pedido**, leitura por leitura, e só na última fase.
+6. **O Oráculo vem antes dos Chakras.** A construção começa depois de publicada a fase 1 do Astrolábio.
+
+## Desenho
+
+### Leituras (fase 1)
+
+- **Física:** a pessoa escolhe a tiragem, toca na posição e procura a carta por naipe ou nome. Cada carta pode ser normal ou invertida. A mesma carta não entra duas vezes. A data pode ser passada.
+- **Virtual:** embaralhar, cortar, escolher do leque e virar uma a uma.
+  - Sorteio com `crypto.getRandomValues` e embaralhamento de Fisher-Yates sem viés, nunca `Math.random`.
+  - A ordem do baralho e as inversões são definidas ao embaralhar. Cada carta escolhida é **gravada antes de virar**: fechar o app e voltar continua a mesma leitura, sem novo sorteio.
+  - Dá para embaralhar e cortar quantas vezes quiser até escolher a primeira carta; depois dela, o baralho não muda mais.
+  - Dá para abandonar uma leitura. Ela fica no diário como "não terminada", e a pessoa pode apagá-la.
+  - Invertidas são opcionais (preferência da pessoa).
+  - Com movimento reduzido, as cartas só trocam de face. Tudo funciona pelo teclado e tem texto para leitor de tela.
+- **Carta do dia:** uma por dia local, virtual ou física. Cartão `oraculo` no Santuário (`src/lib/santuario/painel.ts`).
+- **O que cada leitura guarda:** data, pergunta (opcional), tiragem, cartas e posições, anotação por carta e anotação geral.
+- **Diário:** lista por data, com busca por carta e por texto da pergunta.
+
+### Tiragens
+
+- **Prontas na fase 1 (6):** uma carta; três cartas (situação, obstáculo, conselho; com a opção passado, presente, futuro); dois caminhos; ferradura; cruz celta; **Quatro Elementos**, própria do app (o que agir, saber, sentir e sustentar, com os verbos da rosa do menu).
+- **Fase 2:** lua nova, lua cheia, ano em 12 casas e o **editor**, em que a pessoa cria posições, nomes e perguntas.
+- A leitura guarda uma **cópia** das posições. Editar ou apagar uma tiragem não muda leituras antigas.
+- No celular, a cruz celta e o ano não cabem com todas as cartas legíveis: a mesa mostra o desenho, e uma lista ao lado ou embaixo traz cada posição.
+
+### As cartas
+
+- Ficha com imagem, palavras-chave, significado normal e invertido, símbolos, elemento e, na fase 3, a astrologia.
+- **Minha anotação** sobre cada carta (fase 2), com as leituras em que ela apareceu. Com o tempo vira o livro de tarô da própria pessoa.
+- A carta é identificada por um ID estável (`maior-forca`, `copas-03`), nunca pelo número: Força e Justiça trocam de lugar (8 e 11) conforme a tradição do baralho.
+
+### Ritual de leitura (fase 2)
+
+- Roteiro opcional, com cada passo podendo ser pulado: respirar, formular a pergunta, embaralhar, abrir, interpretar, encerrar.
+- Ajuda com a pergunta: sugerir trocar "vai dar certo?" por "o que preciso enxergar?". É só sugestão; o app não bloqueia nem analisa a pergunta.
+- Cuidado do baralho: limpeza, consagração e descanso, com data. Se a pessoa quiser um lembrete recorrente, ela cria um ciclo comum; o módulo não cria hábito paralelo.
+
+### Revisitar (fase 2)
+
+Ao salvar, a pessoa pode marcar 7 ou 30 dias. Na data, o Oráculo mostra a leitura e pergunta "o que fez sentido?". A resposta é texto livre, **sem nota de acerto**. O aviso aparece dentro do app; notificação depende do Web Push e, se houver, nunca mostra a pergunta nem as cartas.
+
+### Paralelos (fase 3)
+
+- **Dentro da leitura:** elemento dominante e ausente, quantidade de arcanos maiores, números repetidos, figuras da corte. O equilíbrio é da leitura e não se soma nem se compara com os pontos elementais do app.
+- **Ao longo do tempo:** cartas mais e menos frequentes. Com poucas leituras, repetição é comum só por acaso: mostrar a partir de um mínimo de cartas tiradas, com o total ao lado, e nunca dizer que a frequência significa algo.
+- **Com o app:**
+  - Maré do dia, só leitura;
+  - fase da Lua (`src/components/temporal/celestial/lunar-presentation.ts`);
+  - Astrolábio: as cartas do Sol, da Lua e do Ascendente da pessoa, e a carta do decanato em que o Sol está hoje. O Ascendente só aparece com a hora de nascimento informada.
+- São curiosidades lado a lado, sem afirmar causa.
+
+### Correspondências astrológicas
+
+Sistema da tradição da Golden Dawn, com os sete planetas antigos (sem Urano, Netuno e Plutão, que são acréscimo moderno).
+
+| Carta | Atributo | Carta | Atributo |
+|---|---|---|---|
+| Louco | Ar | Justiça | Libra |
+| Mago | Mercúrio | Enforcado | Água |
+| Sacerdotisa | Lua | Morte | Escorpião |
+| Imperatriz | Vênus | Temperança | Sagitário |
+| Imperador | Áries | Diabo | Capricórnio |
+| Hierofante | Touro | Torre | Marte |
+| Enamorados | Gêmeos | Estrela | Aquário |
+| Carro | Câncer | Lua | Peixes |
+| Força | Leão | Sol | Sol |
+| Eremita | Virgem | Julgamento | Fogo |
+| Roda da Fortuna | Júpiter | Mundo | Saturno |
+
+As 36 cartas numeradas de 2 a 10 correspondem aos 36 decanatos (fatias de 10° do zodíaco), na ordem caldeia dos planetas: 2, 3 e 4 de cada naipe nos signos cardinais, 5, 6 e 7 nos fixos, 8, 9 e 10 nos mutáveis. O 2 de Paus, por exemplo, é Marte em Áries.
+
+Tabela e decanatos consultados em 10/12/2026 no [guia da Kerykeion](https://www.kerykeion.net/content/learn-tarots/guides/Tarot_Astrology_Correspondences), que não diz de qual tradição os tirou. **Falta** conferir com uma fonte da própria Golden Dawn antes da fase 3. Outras tradições usam outras tabelas; a tela diz qual é esta.
+
+## Arte das cartas
+
+Conferido em 10/12/2026, lendo pela API da Wikimedia Commons a página de cada arquivo. É a leitura das fontes, não um parecer jurídico. As imagens ainda não foram baixadas nem avaliadas a olho.
+
+**Os desenhos estão livres.** Pamela Colman Smith, a ilustradora, morreu em 1951, e Arthur Waite em 1942. Pelo prazo de 70 anos após a morte (no Brasil, arts. 41 e 45 da Lei 9.610/1998), estão em domínio público desde 2022. Nos Estados Unidos, pela data de publicação.
+
+**Conjunto escolhido: ["Roses & Lilies"](https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck_(Roses_%26_Lilies)), a edição de 1909.**
+- As 78 cartas estão lá, sem falta nem repetição, com 812 a 860 px de largura, 23 MB ao todo.
+- As 78 declaram a mesma licença (`PD-old-70-expired`), a mesma autora e a mesma origem: baralho da coleção de **Saskia Jansen**, digitalizado por ela, vindo de um blog japonês que não abre mais. Nenhuma tem aviso de disputa ou pedido de remoção.
+- **O que falta:** a licença fala do desenho, não da digitalização, e o campo de permissão está vazio. Um vendedor declara ter recebido [autorização dela](https://www.makeplayingcards.com/sell/marketplace/1909-roses-lilies.html) para editar e vender as imagens, sinal de que ela pode considerá-las suas. A lei brasileira protege fotografias (art. 7º, VII) e não diz se a cópia fiel de um desenho livre conta como obra nova; não foi achada decisão que resolva isso.
+- **Risco: baixo, não nulo.** Antes de publicar, pedir o aval de Saskia Jansen e dar o crédito numa tela "Sobre as cartas". Se ela recusar, trocar o conjunto. Sem resposta, Matheus decide.
+
+**Alternativas conferidas:**
+
+| Conjunto | Situação |
+|---|---|
+| "Pam-A" (TaionWC), 78 cartas, cerca de 1.100 × 1.920 px | Reserva. Também vem de um blog, sem dizer quem digitalizou |
+| "Geldard", 78 cartas, 2.100 × 3.600 px | Não usar: a origem declarada é só "Wikimedia Commons" |
+| Biblioteca de Yale (ENG 38) | Não serve: baralho de cerca de 1937, com só 10 cartas digitalizadas |
+
+**Regras:**
+- **Versões recoloridas podem ter direitos próprios.** Não usar a edição da US Games nem imagem achada na internet sem origem.
+- "Rider-Waite" pode ser marca registrada: não usar como nome do módulo nem do baralho na tela.
+- O verso é desenho próprio do app. O verso original, com rosas e lírios, tem autoria incerta.
+- Converter para WebP em dois tamanhos (miniatura e ficha) e carregar só quando aparecem, em `public/oraculo/`, com um arquivo de origem e licença ao lado. O nome do arquivo é o ID da carta, para trocar o conjunto sem mexer no código.
+- Sem imagem, a carta mostra nome, naipe e número, e a leitura funciona.
+
+## Textos
+
+- Escritos para o app, nunca copiados de livros ou sites. Marcados "em revisão" até alguém conferir.
+- "Pode falar de…", nunca "vai acontecer". Nada sobre saúde, morte, gravidez, dinheiro ou destino como previsão. Morte, Torre, Diabo e 10 de Espadas merecem cuidado extra: sem susto e sem suavizar até perder o sentido.
+- São 156 textos (78 cartas, normal e invertida). Para não segurar a entrega:
+  - **Fase 1, 100 textos:** os 22 maiores nos dois sentidos e os 56 menores no sentido normal. O menor invertido mostra o texto normal com uma explicação geral do que é ler invertido.
+  - **Fase 2, 56 textos:** os menores invertidos.
+- Arquivos estáticos em `src/lib/oraculo/`, fora do servidor, carregados só nesta página.
+
+## Dados
+
+- Uma tabela nova por registro no `progress_sync`, no molde de `languages` (`20261210200000_sync_idiomas.sql`, lista em `src/lib/sync/records.ts`). Proposta: `oracle_entries`, com `kind` para `leitura`, `tiragem`, `nota` e `baralho`, para uma migração só atender às quatro fases. **O SQL é mostrado a Matheus antes de ser aplicado.**
+- **Como ficou na fase 1:** as leituras ficam em `leiturasDoOraculo` (`src/stores/app/oraculo.ts`) e viram linhas de `kind` `leitura`. Cada gesto é aplicado à versão mais recente da leitura. O módulo abre pelo menu, pelo cartão do Santuário e pela subárea Autoconhecimento, em Espiritualidade.
+- Na migração, `progress_sync.tables()` é recriada com a lista inteira: partir da versão em vigor no dia, para não derrubar tabela criada depois deste texto.
+- Fotos da mesa (fase 4): bucket privado, no molde de `capas`, com as mesmas regras de acesso por conta e os arquivos apagados antes da conta. Também pede o sim de Matheus.
+- **Conteúdo íntimo:** perguntas e anotações não aparecem em notificação nem no cartão do Santuário (ele mostra só a carta do dia). Botão para apagar uma leitura ou todas.
+- Exportar segue a regra da Maré: só por ação da pessoa, e perguntas e anotações ficam fora a menos que ela marque.
+
+## IA (fase 4)
+
+Vale a regra já decidida na Maré ([ADR-007](ADR-007-Modulo-Mare.md)): só a pedido, mostrando antes o que vai, texto da pessoa só se ela marcar, resposta não guardada. Nunca vão dados de nascimento. Reconhecer as cartas por foto também seria IA e segue a mesma regra, com a pessoa conferindo carta por carta.
+
+## Fases
+
+1. **Base:** rota, menu, 78 cartas com arte e textos, carta do dia, leitura física e virtual, 6 tiragens, diário, cartão no Santuário, tabela no sync, testes (baralho com 78 cartas únicas, sorteio sem repetição e sem viés, leitura retomada sem novo sorteio, ida e volta no sync).
+2. **Profundidade:** ritual guiado, editor de tiragens, tiragens da Lua e do ano, minha anotação por carta, revisitar, menores invertidos.
+3. **Paralelos:** padrões da leitura e do tempo, Maré, Lua e Astrolábio.
+4. **Conveniência:** modo estudo com revisão espaçada, vários baralhos, foto da mesa, exportar, IA a pedido.
+
+## Fora do escopo
+
+Previsão, nota de acerto, leitura compartilhada ou pública, leitura sobre outra pessoa com os dados dela, e baralhos comerciais com arte protegida. Runas e I Ching cabem no nome, mas pedem ADR próprio.

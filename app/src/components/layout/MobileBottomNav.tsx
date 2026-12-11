@@ -17,7 +17,7 @@ export const MobileBottomNav: React.FC = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [moreOpen, setMoreOpen] = useState(false);
-  const moreActive = ['/grimorio', '/rituais', '/invocar', '/forja', '/treinos', '/fitness', '/dominios/yoga', '/dominios/calistenia', '/astrolabio', '/panorama', '/lua', '/estacoes', '/temporal', '/mapa', '/laboratorio', '/cassino-arcano'].some((path) => pathname.startsWith(path));
+  const moreActive = ['/grimorio', '/rituais', '/invocar', '/forja', '/treinos', '/fitness', '/dominios/yoga', '/dominios/calistenia', '/astrolabio', '/oraculo', '/panorama', '/lua', '/estacoes', '/temporal', '/mapa', '/laboratorio', '/cassino-arcano'].some((path) => pathname.startsWith(path));
 
   const indice = Math.max(0, ITEMS.findIndex(({ active }) => active(pathname)));
   const atual = ITEMS.some(({ active }) => active(pathname)) ? indice : moreActive ? ITEMS.length : -1;

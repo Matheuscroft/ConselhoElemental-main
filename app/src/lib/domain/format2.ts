@@ -66,7 +66,7 @@ const HABIT_DERIVED = ['streak', 'longestStreak', 'lastCompletedAt'] as const;
  * device would send the same content back after every download.
  */
 const STORE_ORDER = ['executionLogs', 'user', 'onboarding', 'customAreas', 'customSubareas',
-  'actions', 'tasks', 'habits', 'cycleSequences', 'sequenceMemberships', 'commitments', 'projects', 'quests', 'drafts', 'books', 'mares', 'workJobs', 'workExceptions', 'workShifts', 'sleepEntries', 'foodEntries', 'pantryFoods', 'idiomas'] as const;
+  'actions', 'tasks', 'habits', 'cycleSequences', 'sequenceMemberships', 'commitments', 'projects', 'quests', 'drafts', 'books', 'mares', 'workJobs', 'workExceptions', 'workShifts', 'sleepEntries', 'foodEntries', 'pantryFoods', 'idiomas', 'leiturasDoOraculo'] as const;
 const ordered = (item: Data, order: readonly string[]): Data => {
   const out: Data = {};
   for (const key of order) if (Object.hasOwn(item, key)) out[key] = item[key];
@@ -203,7 +203,7 @@ function encodeProfile(profile: Data): Data {
   // Maré (ADR-007): same, an empty list of records is not saved.
   if (Array.isArray(out.mares) && !out.mares.length) delete out.mares;
   // Ofício (ADR-008), Repouso (ADR-010) and Caldeirão (ADR-011): same, empty lists are not saved.
-  for (const name of ['workJobs', 'workExceptions', 'workShifts', 'sleepEntries', 'foodEntries', 'pantryFoods', 'idiomas']) if (Array.isArray(out[name]) && !(out[name] as unknown[]).length) delete out[name];
+  for (const name of ['workJobs', 'workExceptions', 'workShifts', 'sleepEntries', 'foodEntries', 'pantryFoods', 'idiomas', 'leiturasDoOraculo']) if (Array.isArray(out[name]) && !(out[name] as unknown[]).length) delete out[name];
   return out;
 }
 
@@ -278,7 +278,7 @@ function decodeProfile(saved: Data): Data {
   // Always there for the app, so a progress without books never keeps the ones held before it.
   out.books = Array.isArray(profile.books) ? profile.books : [];
   out.mares = Array.isArray(profile.mares) ? profile.mares : [];
-  for (const name of ['workJobs', 'workExceptions', 'workShifts', 'sleepEntries', 'foodEntries', 'pantryFoods', 'idiomas']) out[name] = Array.isArray(profile[name]) ? profile[name] : [];
+  for (const name of ['workJobs', 'workExceptions', 'workShifts', 'sleepEntries', 'foodEntries', 'pantryFoods', 'idiomas', 'leiturasDoOraculo']) out[name] = Array.isArray(profile[name]) ? profile[name] : [];
   out.tasks = decodedTasks;
   out.habits = decodedHabits;
   if (Object.hasOwn(profile, 'quests')) out.quests = decodedQuests;

@@ -21,6 +21,12 @@
 .sp-cartao[data-cartao='leitura'] { --sp-acento: var(--element-ar); }
 .sp-cartao[data-cartao='idiomas'] { --sp-acento: var(--element-ar); }
 .sp-cartao[data-cartao='mare'] { --sp-acento: var(--element-agua); }
+.sp-cartao[data-cartao='oraculo'] { --sp-acento: var(--element-agua); }
+.sp-oraculo { display: flex; align-items: center; gap: 14px; flex: 1; min-height: 0; min-width: 0; }
+.sp-oraculo-carta { flex: none; inline-size: 48px; }
+[data-tamanho='2x2'] .sp-oraculo-carta { inline-size: 118px; }
+[data-tamanho='1x2'] .sp-oraculo { flex-direction: column; align-items: flex-start; }
+[data-tamanho='1x2'] .sp-oraculo-carta { inline-size: 84px; }
 .sp-cartao[data-cartao='oficio'] { --sp-acento: var(--element-fogo); }
 .sp-oficio-dias { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; font-size: var(--ds-text-small, 0.75rem); text-align: center; }
 .sp-oficio-dias li { display: grid; gap: 2px; }

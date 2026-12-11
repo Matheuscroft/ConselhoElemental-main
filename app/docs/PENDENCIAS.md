@@ -246,4 +246,14 @@ Módulos da área Espiritualidade, começando pela astrologia numa página nova;
 3. [ ] **Fase 2, Trânsitos** — o céu de hoje sobre o mapa da pessoa, com início, pico e fim.
 4. [ ] **Fase 3, Relações** — mapa de outras pessoas e comparação, sem nota de compatibilidade.
 5. [ ] **Fase 4** — revolução solar, retorno de Saturno, diário do céu, cruzamento com a Maré.
-6. [ ] **Chakras** — módulo próprio, depois da astrologia. Ideia inicial: autoavaliação, práticas e meditação. Desenho a fazer, em ADR próprio.
+6. [ ] **Chakras** — módulo próprio, depois da astrologia e do Oráculo (seção R). Ideia inicial: autoavaliação, práticas e meditação. Desenho a fazer, em ADR próprio.
+
+## R. Oráculo: tarô (Matheus, 10/12/2026)
+
+Módulo de tarô em Espiritualidade: diário de leituras físicas e virtuais, as 78 cartas, tiragens, ritual e paralelos com o resto do app. Começa depois da fase 1 do Astrolábio. Desenho em [ADR-014](04-ADRs/ADR-014-Modulo-Oraculo.md).
+
+0. [x] **Decisões de Matheus** — 10/12/2026: nome Oráculo (`/oraculo`), nenhum ponto, tom de reflexão sem previsão, arte de 1909, IA só a pedido, e o Oráculo antes dos Chakras.
+1. [ ] **Fase 1, base** — cartas com arte e textos "em revisão", carta do dia, leitura física e virtual, 6 tiragens, diário, cartão no Santuário, tabela no sync (SQL só com o "sim" de Matheus). **Publicado em 11/12/2026, sem as imagens:** rota `/oraculo`, menu, cartão no Santuário, diário, 78 cartas com textos "em revisão" e face provisória, cópia de segurança e sync. Migração `20261211120000_sync_oraculo.sql` aplicada em 11/12/2026, com o "sim" de Matheus. **Falta:** as imagens de 1909. Antes de publicar com as imagens, escrever para Saskia Jansen (ver o ADR).
+2. [ ] **Fase 2, profundidade** — ritual guiado, editor de tiragens, tiragens da Lua e do ano, anotação por carta, revisitar em 7 ou 30 dias, menores invertidos.
+3. [ ] **Fase 3, paralelos** — padrões da leitura e do tempo, Maré, Lua e Astrolábio. Antes: conferir as correspondências com uma fonte da Golden Dawn.
+4. [ ] **Fase 4, conveniência** — modo estudo, vários baralhos, foto da mesa, exportar, IA a pedido.

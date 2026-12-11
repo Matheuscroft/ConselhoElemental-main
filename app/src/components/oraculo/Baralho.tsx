@@ -1,0 +1,35 @@
+import { useId, useState } from 'react';
+import { NAIPES, type Carta } from '@/lib/oraculo/cartas';
+import { buscarCartas } from '@/lib/oraculo/diario';
+import { FrenteDaCarta, SinalDoNaipe } from './Carta';
+import { FichaDaCarta } from './FichaDaCarta';
+
+/** As cartas em grupos (maiores e naipes), com busca por nome. Serve para estudar e para registrar uma leitura física. */
+export function GradeDeCartas({ aoEscolher, usadas, acao }: { aoEscolher: (carta: Carta) => void; /** Já estão na mesa: não podem sair de novo. */ usadas?: ReadonlySet<string>; /** O que o toque faz, para o leitor de tela. */ acao: string }) {
+  const id = useId(), [termo, setTermo] = useState('');
+  const cartas = buscarCartas(termo);
+  const grupos = [
+    { id: 'maiores', nome: 'Arcanos maiores', naipe: null, cartas: cartas.filter(carta => carta.tipo === 'maior') },
+    ...NAIPES.map(naipe => ({ id: naipe.id, nome: naipe.nome, naipe: naipe.id, cartas: cartas.filter(carta => carta.tipo === 'menor' && carta.naipe === naipe.id) })),
+  ].filter(grupo => grupo.cartas.length);
+  return <div className="orac-grade">
+    <label className="orac-campo">Procurar carta
+      <input type="search" value={termo} onChange={event => setTermo(event.target.value)} placeholder="Estrela, 3 de copas, rainha" /></label>
+    <p className="sr-only" role="status">{termo ? `${cartas.length} ${cartas.length === 1 ? 'carta encontrada' : 'cartas encontradas'}` : ''}</p>
+    {!grupos.length && <p className="orac-nota">Nenhuma carta com esse nome. Tente só o naipe ou só a figura.</p>}
+    {grupos.map(grupo => <section key={grupo.id} aria-labelledby={`${id}-${grupo.id}`}>
+      <h3 id={`${id}-${grupo.id}`}>{grupo.naipe && <SinalDoNaipe naipe={grupo.naipe} tamanho={18} />}{grupo.nome}</h3>
+      <ul>{grupo.cartas.map(carta => <li key={carta.id}>
+        <button type="button" disabled={usadas?.has(carta.id)} aria-label={usadas?.has(carta.id) ? `${carta.nome}, já está na mesa` : `${acao} ${carta.nome}`} onClick={() => aoEscolher(carta)}><FrenteDaCarta carta={carta} /></button>
+      </li>)}</ul>
+    </section>)}
+  </div>;
+}
+
+export function Baralho() {
+  const [aberta, setAberta] = useState<Carta | null>(null);
+  return <>
+    <GradeDeCartas aoEscolher={setAberta} acao="Ler sobre" />
+    <FichaDaCarta carta={aberta} onClose={() => setAberta(null)} />
+  </>;
+}

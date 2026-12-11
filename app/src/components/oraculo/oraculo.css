@@ -1,0 +1,146 @@
+/*
+ * Oráculo (ADR-014). A mesa é um pano de veludo cor de vinho escuro e as cartas são papel marfim: é a única
+ * superfície clara da página, então o olho vai sempre para elas. O resto são linhas finas e texto.
+ */
+.orac {
+  max-width: 640px; margin: 0 auto; padding: 4px 0 24px;
+  --veludo: #2a1426; --latao: rgb(var(--el-gold)); --fio: rgb(var(--el-muted) / .22);
+}
+.orac h2 { font: 500 var(--ds-text-title)/1.3 var(--ds-font-heading); margin: 0; }
+.orac h3 { font: 500 var(--ds-text-lead)/1.4 var(--ds-font-heading); margin: 0; }
+.orac p { margin: 0; line-height: 1.65; }
+.orac small { font-size: var(--ds-text-micro); }
+.orac :is(button, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--latao); outline-offset: 3px; }
+.orac-nota { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); max-width: 68ch; }
+.orac-pergunta { font-style: italic; overflow-wrap: anywhere; }
+.orac-erro { color: var(--ds-perigo); font-size: var(--ds-text-small); }
+.orac-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
+.orac-acoes-centro { justify-content: center; }
+.orac .ds-elo { font-size: var(--ds-text-small); }
+.orac .ds-elo:disabled { opacity: .45; cursor: default; }
+.orac-rodape { margin-top: 32px !important; padding-top: 16px; border-top: 1px solid var(--fio); }
+
+.orac .orac-abas { width: 100%; height: auto; display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 20px; padding: 4px; background: rgb(var(--el-surface) / .7); border: 1px solid var(--fio); border-radius: 16px; }
+.orac .orac-abas [role="tab"] { min-height: 44px; border-radius: 12px; color: rgb(var(--el-muted)); }
+.orac .orac-abas [role="tab"][data-state="active"] { color: var(--latao); background: rgb(var(--el-gold) / .1); }
+
+/* ---------- Campos ---------- */
+.orac-campo { display: grid; gap: 6px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.orac-campo :is(input, select, textarea) { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 10px 12px; font: 400 var(--ds-text-body)/1.5 var(--ds-font-body); color: rgb(var(--el-text)); background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .35); border-radius: 12px; }
+.orac-campo textarea { resize: vertical; }
+.orac-marcar { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.orac-marcar input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--latao); }
+.orac-sentidos { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0; padding: 4px; border: 1px solid var(--fio); border-radius: 14px; }
+.orac-sentidos :is(button, label) { position: relative; display: grid; place-items: center; min-height: 44px; padding: 6px 8px; border-radius: 10px; text-align: center; font-size: var(--ds-text-small); line-height: 1.3; color: rgb(var(--el-muted)); cursor: pointer; }
+.orac-sentidos input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.orac-sentidos :is([aria-pressed="true"], label:has(:checked)) { color: var(--latao); background: rgb(var(--el-gold) / .1); }
+.orac-sentidos label:has(:focus-visible), .orac-tiragens label:has(:focus-visible) { outline: 2px solid var(--latao); outline-offset: 2px; }
+
+/* ---------- Carta do dia ---------- */
+.orac-do-dia { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 20px; padding: 20px; border-radius: 20px; background: radial-gradient(120% 140% at 0% 50%, #43203a, var(--veludo)); }
+.orac-do-dia > div:last-child { display: grid; justify-items: start; gap: 10px; }
+.orac-do-dia-carta { filter: drop-shadow(0 8px 14px rgb(0 0 0 / .45)); }
+
+/* ---------- Nova leitura ---------- */
+.orac-nova { display: grid; gap: 20px; }
+.orac-nova > [type="submit"] { justify-self: stretch; }
+.orac-tiragens { display: grid; margin: 0; padding: 0; border: 0; }
+.orac-tiragens legend { padding: 0 0 8px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.orac-tiragens label { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 16px; min-height: 72px; padding: 8px; border-top: 1px solid var(--fio); cursor: pointer; }
+.orac-tiragens input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.orac-tiragens label:has(:checked) { background: linear-gradient(90deg, rgb(var(--el-gold) / .12), transparent); }
+.orac-tiragens label:has(:checked) strong { color: var(--latao); }
+.orac-tiragens strong, .orac-tiragens small { display: block; }
+.orac-tiragens strong { font-weight: 600; }
+.orac-tiragens small { color: rgb(var(--el-muted)); line-height: 1.45; }
+.orac-miniatura { width: 56px; height: 52px; }
+.orac-miniatura rect { fill: rgb(var(--el-canvas)); stroke: rgb(var(--el-muted)); stroke-width: .9; }
+.orac-tiragens label:has(:checked) .orac-miniatura rect { stroke: var(--latao); }
+
+/* ---------- A leitura ---------- */
+.orac-leitura { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.orac-leitura > .ds-elo { justify-self: start; }
+.orac-leitura > header { display: grid; gap: 4px; }
+.orac-leitura > header .orac-pergunta { font-size: var(--ds-text-lead); margin-top: 6px; }
+.orac-guia { text-align: center; }
+.orac-embaralhar { display: grid; justify-items: center; gap: 16px; padding: 32px 20px; border-radius: 20px; text-align: center; background: radial-gradient(90% 90% at 50% 20%, #43203a, var(--veludo)); }
+.orac-monte { position: relative; width: 112px; margin-bottom: 8px; }
+.orac-monte .orac-verso:not(:first-child) { position: absolute; inset: 0; }
+.orac-monte .orac-verso:nth-child(2) { transform: translate(3px, 3px); }
+.orac-monte .orac-verso:nth-child(3) { transform: translate(6px, 6px); box-shadow: 0 12px 24px rgb(0 0 0 / .45); }
+
+.orac-mesa { --vao: 6px; position: relative; list-style: none; box-sizing: content-box; width: min(100% - 32px, calc(var(--colunas) * 104px)); margin: 0 auto; padding: 16px; }
+.orac-mesa::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 20px; background: radial-gradient(100% 90% at 50% 30%, #43203a, var(--veludo)); }
+.orac-leitura { isolation: isolate; }
+.orac-mesa > li {
+  position: absolute; box-sizing: border-box; padding: calc(var(--vao) / 2);
+  width: calc((100% - 32px) / var(--colunas)); height: calc((100% - 32px) / var(--linhas));
+  left: calc(16px + (100% - 32px) * var(--x) / var(--colunas)); top: calc(16px + (100% - 32px) * var(--y) / var(--linhas));
+}
+.orac-mesa > li[data-deitada] { transform: rotate(90deg); pointer-events: none; }
+.orac-mesa > li[data-deitada] > button { pointer-events: auto; }
+.orac-lugar { display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border-radius: 8.5% / 5%; background: none; border: 0; cursor: pointer; }
+.orac-lugar:disabled { cursor: default; }
+.orac-lugar[data-estado="vazia"] { border: 1px dashed rgb(var(--el-gold) / .4); background: rgb(0 0 0 / .18); }
+.orac-mesa > li[data-deitada] .orac-lugar[data-estado="vazia"] { background: none; }
+.orac-lugar[data-atual] { border-style: solid; border-color: var(--latao); box-shadow: 0 0 18px rgb(var(--el-gold) / .3); }
+.orac-lugar-numero { font: 500 var(--ds-text-small)/1 var(--ds-font-heading); color: rgb(var(--el-text) / .8); }
+.orac-mesa > li[data-deitada] .orac-lugar-numero { align-self: start; margin-top: 8px; transform: rotate(-90deg); }
+/* A virada é o momento da tela: a carta gira uma vez, quando a pessoa toca. */
+.orac-giro { position: relative; display: block; width: 100%; transform-style: preserve-3d; filter: drop-shadow(0 4px 6px rgb(0 0 0 / .4)); }
+.orac-giro > span { display: block; }
+.orac-lugar[data-estado="aberta"] .orac-giro-verso { visibility: hidden; }
+.orac-giro-frente { position: absolute; inset: 0; animation: orac-virar .5s cubic-bezier(.2, .7, .2, 1); }
+@keyframes orac-virar { from { transform: perspective(600px) rotateY(90deg); } to { transform: none; } }
+
+/* ---------- O leque ---------- */
+.orac-leque-bloco { display: grid; gap: 8px; }
+.orac-leque-guia { text-align: center; }
+.orac-leque { position: relative; width: 100%; max-width: 344px; margin: 0 auto; height: 176px; overflow: hidden; touch-action: pan-y; }
+.orac-leque-cartas > span {
+  position: absolute; left: 50%; top: 40px; width: 58px; margin-left: -29px; transform-origin: 50% 400px;
+  transform: rotate(var(--angulo)); transition: transform .16s ease-out;
+}
+.orac-leque-cartas > [data-erguida] { transform: rotate(var(--angulo)) translateY(-30px); }
+.orac-leque-cartas > [data-erguida] .orac-verso { border-color: var(--latao); box-shadow: 0 0 20px rgb(var(--el-gold) / .55); }
+.orac-leque input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: grab; }
+.orac-leque:has(input:focus-visible) { outline: 2px solid var(--latao); outline-offset: -2px; border-radius: 16px; }
+
+/* ---------- Os textos ---------- */
+.orac-textos { display: grid; gap: 28px; }
+.orac-textos:empty { display: none; }
+.orac-textos > section { display: grid; gap: 8px; padding-top: 20px; border-top: 1px solid var(--fio); scroll-margin-top: 88px; }
+.orac-posicao { display: flex; align-items: center; gap: 10px; color: var(--latao); }
+.orac-posicao > span { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid rgb(var(--el-gold) / .5); border-radius: 50%; font-size: var(--ds-text-micro); }
+.orac-textos h3 small { font: 400 var(--ds-text-small)/1 var(--ds-font-body); color: rgb(var(--el-muted)); }
+.orac-texto { display: grid; gap: 8px; }
+.orac-palavras { color: rgb(var(--el-text) / .82); font-size: var(--ds-text-small); }
+.orac-conjunto { display: grid; gap: 10px; padding-top: 20px; border-top: 1px solid var(--fio); }
+
+/* ---------- Diário ---------- */
+.orac-linhas { list-style: none; margin: 0; padding: 0; }
+.orac-linhas > li { border-top: 1px solid var(--fio); }
+.orac-linha { display: grid; gap: 4px; width: 100%; min-height: 64px; padding: 12px 4px; text-align: left; }
+.orac-linha:hover { background: rgb(var(--el-gold) / .06); }
+.orac-linha-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.orac-linha-topo time { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); white-space: nowrap; }
+.orac-linha small { color: rgb(var(--el-muted)); line-height: 1.5; }
+.orac-vazio { display: grid; justify-items: start; gap: 16px; padding: 16px 0; }
+.orac-campo + .orac-nota { min-height: 16px; margin: 4px 0; }
+.orac-apagar-tudo { margin-top: 24px; }
+
+/* ---------- O baralho e a ficha ---------- */
+.orac-grade { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.orac-grade h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.orac-grade ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 12px; }
+.orac-grade li button { display: block; width: 100%; padding: 0; border-radius: 8px; transition: transform .16s ease-out; }
+.orac-grade li button:not(:disabled):hover { transform: translateY(-3px); }
+.orac-grade li button:disabled { opacity: .3; }
+.orac.orac-ficha { width: calc(100% - 24px); margin: 0; padding: 24px 16px; max-height: 88dvh; overflow-y: auto; }
+.orac-ficha-titulo { font: 500 var(--ds-text-title)/1.3 var(--ds-font-heading); }
+.orac-ficha-carta { width: 150px; margin: 0 auto; filter: drop-shadow(0 8px 14px rgb(0 0 0 / .45)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .orac-giro-frente { animation: none; }
+  .orac-leque-cartas > span, .orac-grade li button { transition: none; }
+}

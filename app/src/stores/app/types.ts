@@ -3,6 +3,7 @@ import type { ProfileReminders, ReminderMutation } from '@/lib/reminders/profile
 import type { PropostaDoRascunho } from '@/components/criacao/exemplos-de-criacao';
 import type { EntradaIdioma, EstadoDoTopico, Fonte, Habilidade, Idioma, Marca } from '@/lib/idiomas/idiomas';
 import type { Trilha } from '@/lib/idiomas/mapa';
+import type { Gesto, Leitura } from '@/lib/oraculo/leitura';
 import type { PlanoDeEstudo } from './idiomas';
 import type { EntradaLivro, FocoDaLeitura, Livro, PlanoDeLeitura } from '@/lib/leitura/livros';
 import type { EntradaMare, RegistroMare } from '@/lib/mare/registros';
@@ -226,6 +227,13 @@ export interface AppState {
   stopStudy: () => void;
   trocarIdiomaDaVez: (id: string) => void;
   registrarEstudo: (date: Date, registro: { topicoId?: string; habilidades?: readonly Habilidade[]; fonte?: Fonte }) => void;
+
+  // ========== ORÁCULO (src/stores/app/oraculo.ts) ==========
+  leiturasDoOraculo: Leitura[];
+  guardarLeitura: (nova: Leitura) => void;
+  mudarLeitura: (id: string, gesto: Gesto) => void;
+  apagarLeitura: (id: string) => void;
+  apagarLeituras: () => void;
 
   // ========== OFÍCIO (src/stores/app/oficio.ts) ==========
   workJobs: Oficio[];
