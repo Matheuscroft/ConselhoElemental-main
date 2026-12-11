@@ -16,7 +16,7 @@
 
 .caldeirao-vidro { padding: 16px; border-radius: 22px; border: 1px solid rgb(var(--el-muted) / .22); background: rgb(var(--el-canvas) / .72); }
 .caldeirao-vidro > summary, .caldeirao details > summary { cursor: pointer; min-block-size: 44px; align-content: center; }
-details.caldeirao-vidro { padding-block: 8px; }
+details.caldeirao-vidro { padding-block: 8px; scroll-margin-top: 80px; }
 details.caldeirao-vidro[open] { padding-bottom: 16px; }
 
 .caldeirao-faixa { display: flex; align-items: center; gap: 4px; }
@@ -29,7 +29,24 @@ details.caldeirao-vidro[open] { padding-bottom: 16px; }
 .caldeirao-faixa ol button:disabled { opacity: .35; cursor: default; }
 
 .caldeirao-resumo { display: grid; justify-items: center; gap: 10px; text-align: center; }
-.caldeirao-resumo > .caldeirao-macros { justify-self: stretch; }
+.caldeirao-resumo > .caldeirao-barras { justify-self: stretch; text-align: start; }
+.caldeirao-barras { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 0; }
+.caldeirao-barras > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 4px 10px; }
+.caldeirao-barras dt { font-size: var(--ds-text-small); font-weight: 600; }
+.caldeirao-barras dd { margin: 0; text-align: end; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.caldeirao-barras strong { color: rgb(var(--el-text)); font-size: var(--ds-text-body); }
+.caldeirao-barras .caldeirao-barra { grid-column: 1 / -1; block-size: 12px; border-radius: 999px; }
+.caldeirao-barras .caldeirao-barra i { border-radius: inherit; background: var(--nutriente, var(--caldeirao)); transition: inline-size .6s ease; }
+.caldeirao-barras .caldeirao-resta { grid-column: 1 / -1; font-size: var(--ds-text-micro); }
+.caldeirao-barras [data-nutriente='proteina'] { --nutriente: var(--element-agua); }
+.caldeirao-barras [data-nutriente='carbo'] { --nutriente: rgb(var(--el-gold)); }
+.caldeirao-barras [data-nutriente='gordura'] { --nutriente: var(--element-ar); }
+.caldeirao-barras-refeicao { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin-block: 10px; }
+.caldeirao-barras-refeicao > div { align-content: start; }
+.caldeirao-barras-refeicao dt { font-size: var(--ds-text-micro); font-weight: 400; color: rgb(var(--el-muted)); }
+.caldeirao-barras-refeicao strong { font-size: var(--ds-text-small); }
+.caldeirao-barras-refeicao .caldeirao-barra { block-size: 7px; }
+@media (prefers-reduced-motion: reduce) { .caldeirao-barras .caldeirao-barra i { transition: none; } }
 .caldeirao-anel { display: block; flex: none; max-inline-size: 100%; }
 .caldeirao-anel circle { fill: none; stroke-width: 11; }
 .caldeirao-trilho { stroke: rgb(var(--el-muted) / .18); }

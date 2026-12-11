@@ -1,6 +1,8 @@
 import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ATIVIDADES, LIMITES_DO_CORPO as L, OBJETIVOS, SODIO_DE_REFERENCIA_MG, faixaDoImc, imc, objetivosDisponiveis, type Atividade, type Objetivo, type Sexo } from '@/lib/alimentacao/metas';
+import { chaveDoDia } from '@/lib/repouso/noites';
+import { getBirthDatePreference } from '@/lib/sanctuary/zodiac';
 import { useAppStore } from '@/stores/appStore';
 import { useWorkoutStore } from '@/stores/workoutStore';
 import { useCaldeirao } from './useCaldeirao';
@@ -26,7 +28,10 @@ export function CorpoEMetas() {
   const [objetivo, setObjetivo] = useState<Objetivo | ''>(settings.objetivo ?? '');
   const [gestante, setGestante] = useState(!!settings.gestante);
   const [lactante, setLactante] = useState(!!settings.lactante);
-  const [mensagem, setMensagem] = useState(''), [erro, setErro] = useState('');
+  const [nascimento, setNascimento] = useState(settings.nascimento ?? '');
+  const [salvo, setSalvo] = useState(false), [erro, setErro] = useState('');
+  // Quem já informou a data no menu do topo não vê o campo de novo.
+  const pedeNascimento = !getBirthDatePreference() && (idade === null || Boolean(settings.nascimento));
 
   const ler = (valor: string, minimo: number, maximo: number, nome: string): number | undefined => {
     if (!valor.trim()) return undefined;
@@ -47,16 +52,18 @@ export function CorpoEMetas() {
       };
       const metaKcal = ler(campos.kcal, 500, L.kcalMax, 'Meta de calorias');
       const proteinaPorKg = ler(campos.proteina, L.proteinaMin, L.proteinaMax, 'Proteína por kg');
+      if (nascimento && (nascimento < '1900-01-01' || nascimento > chaveDoDia(new Date()))) throw new Error('Confira a data de nascimento.');
       // Só o que mudou vira uma medida nova no Treino.
       const antes = { weightKg: corpo.pesoKg, heightCm: corpo.alturaCm, bodyFatPercent: corpo.gorduraPct, waistCm: corpo.cinturaCm };
       const mudou = Object.fromEntries(Object.entries(medida).filter(([campo, valor]) => valor !== undefined && valor !== antes[campo as keyof typeof antes]));
       if (Object.keys(mudou).length) useWorkoutStore.getState().addBodyMeasurement(mudou);
       useAppStore.getState().saveFoodProfile({
+        ...(pedeNascimento ? { nascimento: nascimento || undefined } : {}),
         sexo, atividade: atividade || undefined, objetivo: objetivo && disponiveis.includes(objetivo) ? objetivo : undefined,
         gestante: gestante || undefined, lactante: lactante || undefined, metaKcal, proteinaPorKg,
       });
-      setErro(''); setMensagem('Salvo. A meta vale de hoje em diante.');
-    } catch (falha) { setMensagem(''); setErro(falha instanceof Error ? falha.message : 'Não foi possível salvar.'); }
+      setErro(''); setSalvo(true);
+    } catch (falha) { setSalvo(false); setErro(falha instanceof Error ? falha.message : 'Não foi possível salvar.'); }
   };
   const campo = (chave: keyof typeof campos, rotulo: string, dica?: string) => <label>{rotulo}
     <input inputMode="decimal" placeholder={dica} value={campos[chave]} onChange={event => setCampos(atual => ({ ...atual, [chave]: event.target.value }))} /></label>;
@@ -64,7 +71,6 @@ export function CorpoEMetas() {
   return <div className="caldeirao-corpo">
     {resultado.semMeta && <p className="caldeirao-aviso">{SEM_META[resultado.semMeta]} Um nutricionista pode orientar o que faz sentido para você.</p>}
     {resultado.falta && <p className="caldeirao-dica">Para calcular a meta falta: {resultado.falta.join(', ')}.</p>}
-    {idade === null && <p className="caldeirao-dica">A idade vem da data de nascimento: informe a sua no menu do topo.</p>}
     {resultado.meta && <>
       <ol className="caldeirao-conta">{resultado.meta.passos.map(passo => <li key={passo.rotulo}><span>{passo.rotulo}</span><strong>{passo.valor}</strong></li>)}</ol>
       <p className="caldeirao-dica">Referências do dia: {n(resultado.meta.fibra)} g de fibra e até {n(SODIO_DE_REFERENCIA_MG)} mg de sódio.</p>
@@ -75,6 +81,8 @@ export function CorpoEMetas() {
 
     <form className="caldeirao-form" onSubmit={salvar} noValidate>
       <div className="caldeirao-quanto">{campo('peso', 'Peso (kg)')}{campo('altura', 'Altura (cm)')}{campo('gordura', '% de gordura (opcional)')}{campo('cintura', 'Cintura em cm (opcional)')}</div>
+      {pedeNascimento && <label htmlFor={`${id}-nascimento`}>Data de nascimento
+        <input id={`${id}-nascimento`} type="date" max={chaveDoDia(new Date())} value={nascimento} onChange={event => setNascimento(event.target.value)} /></label>}
       <label htmlFor={`${id}-sexo`}>Sexo para a fórmula<select id={`${id}-sexo`} value={sexo} onChange={event => setSexo(event.target.value as Sexo)}>
         <option value="nao_informar">Prefiro não informar</option><option value="feminino">Feminino</option><option value="masculino">Masculino</option></select></label>
       <label htmlFor={`${id}-atividade`}>Nível de atividade<select id={`${id}-atividade`} value={atividade} onChange={event => setAtividade(event.target.value as Atividade)}>
@@ -90,7 +98,7 @@ export function CorpoEMetas() {
         <p className="caldeirao-dica">Em branco, vale a conta. A meta nunca fica abaixo do gasto basal.</p>
       </details>
       {erro && <p className="caldeirao-erro" role="alert">{erro}</p>}
-      <p className="caldeirao-dica" role="status">{mensagem}</p>
+      <p className="caldeirao-dica" role="status">{!salvo ? '' : resultado.meta ? 'Salvo. A meta vale de hoje em diante.' : resultado.falta ? `Salvo, mas a meta ainda não foi calculada. Falta: ${resultado.falta.join(', ')}.` : 'Salvo.'}</p>
       <button type="submit" className="ds-botao">Salvar</button>
     </form>
     <Link className="ds-elo" to="/treinos/corpo">Ver a evolução das medidas no Treino</Link>

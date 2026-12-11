@@ -1,8 +1,9 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ChevronLeft, ChevronRight, Plus, Trash2 } from 'lucide-react';
 import { Adicionar } from '@/components/caldeirao/Adicionar';
-import { Anel, Macros } from '@/components/caldeirao/Anel';
+import { Anel } from '@/components/caldeirao/Anel';
+import { BarrasDaRefeicao, BarrasDoDia, quantoFalta } from '@/components/caldeirao/Barras';
 import { CorpoEMetas } from '@/components/caldeirao/CorpoEMetas';
 import { EditarRefeicoes } from '@/components/caldeirao/EditarRefeicoes';
 import { FormularioDeAlimento } from '@/components/caldeirao/FormularioDeAlimento';
@@ -31,7 +32,7 @@ export function Caldeirao() {
   const id = useId();
   const [params, setParams] = useSearchParams();
   const habits = useAppStore(state => state.habits), despensa = useAppStore(state => state.pantryFoods);
-  const { lancamentos, refeicoes, resultado, metaAtual } = useCaldeirao();
+  const { lancamentos, refeicoes, resultado, metaAtual, metaPara } = useCaldeirao();
   const agora = new Date(), hoje = chaveDoDia(agora);
   const pedido = params.get('dia');
   const selecionado = pedido && /^\d{4}-\d{2}-\d{2}$/.test(pedido) && pedido <= hoje ? pedido : hoje;
@@ -40,10 +41,10 @@ export function Caldeirao() {
   const [editando, setEditando] = useState<Alimento | 'novo' | 'receita' | null>(null);
   const [apagarTudo, setApagarTudo] = useState(false);
   const [mensagem, setMensagem] = useState('');
+  const corpoEMetas = useRef<HTMLDetailsElement>(null);
 
   const itens = doDia(lancamentos, selecionado), totais = somar(itens);
-  const meta = selecionado === hoje ? metaAtual : metaDoDia(lancamentos, selecionado);
-  const metaAoLancar = selecionado === hoje ? metaAtual : meta ?? metaAtual;
+  const meta = metaPara(selecionado);
   const ciclo = caldeiraoNosCiclos(habits);
   const registrado = diaRegistrado(lancamentos, refeicoes, selecionado);
   const podeRegistrar = selecionado >= chaveDoDia(diasAntes(agora, DIAS_PARA_TRAS));
@@ -66,7 +67,7 @@ export function Caldeirao() {
     try { acao(); setMensagem(ok); } catch (falha) { setMensagem(falha instanceof Error ? falha.message : 'Não foi possível.'); }
   };
   const repetir = (origem: Lancamento[], refeicaoId?: string) => agir(
-    () => { useAppStore.getState().repeatFoods(origem.map(item => item.id), { dia: selecionado, refeicaoId, meta: metaAoLancar }); }, 'Repetido da véspera.');
+    () => { useAppStore.getState().repeatFoods(origem.map(item => item.id), { dia: selecionado, refeicaoId, meta }); }, 'Repetido da véspera.');
 
   return <AppLayout>
     <div className="elemental-system caldeirao caldeirao-tela">
@@ -104,8 +105,13 @@ export function Caldeirao() {
       <section className="caldeirao-vidro caldeirao-resumo" aria-labelledby={`${id}-resumo`}>
         <h2 id={`${id}-resumo`}>{rotuloDoDia(selecionado, hoje)}</h2>
         <Anel totais={totais} meta={meta} tamanho={184} />
-        <Macros totais={totais} meta={meta} />
-        <p className="caldeirao-dica">{registrado ? 'Dia registrado.' : 'Falta lançar as refeições principais (ou marcar “não comi”).'}</p>
+        {meta && <p className="caldeirao-dica">{quantoFalta(meta.kcal - totais.kcal, 'kcal')}</p>}
+        <BarrasDoDia totais={totais} meta={meta} semBarras={!meta && Boolean(resultado.semMeta)} />
+        {!meta && !resultado.semMeta && <>
+          <p className="caldeirao-dica">Para calcular sua meta, falta: {resultado.falta?.join(', ')}.</p>
+          <button type="button" className="ds-botao" onClick={() => { const alvo = corpoEMetas.current; if (!alvo) return; alvo.open = true; alvo.scrollIntoView({ block: 'start' }); }}>Completar meus dados</button>
+        </>}
+        {registrado && <p className="caldeirao-dica">Dia registrado.</p>}
         <details><summary>Fibra, sódio e açúcares</summary>
           <p className="caldeirao-dica">Fibra {n(totais.fibra)} g · Sódio {n(totais.sodio)} mg · Açúcares {n(totais.acucares)} g</p>
         </details>
@@ -123,16 +129,17 @@ export function Caldeirao() {
         return <section key={refeicao.id || 'outros'} className="caldeirao-vidro" aria-label={refeicao.nome}>
           <header className="caldeirao-refeicao">
             <h3>{refeicao.nome}</h3>
-            <small>{pulou ? 'Não comi' : comidas.length ? `${n(somar(comidas).kcal)} kcal` : refeicao.principal ? 'principal' : ''}</small>
+            <small>{pulou ? 'Não comi' : !comidas.length && refeicao.principal ? 'principal' : ''}</small>
             {podeRegistrar && refeicao.id && <button type="button" className="caldeirao-mais" aria-label={`Adicionar em ${refeicao.nome}`} onClick={() => setAdicionando(refeicao)}><Plus size={20} aria-hidden="true" /></button>}
           </header>
+          {comidas.length > 0 && <BarrasDaRefeicao totais={somar(comidas)} meta={meta} />}
           {daRefeicao.length > 0 && <ul className="caldeirao-itens">{daRefeicao.map(item => <li key={item.id}>
             <span>{item.nome}<small>{item.gramas !== null ? `${n(item.quantidade!)}${item.unidade === 'g' || item.unidade === 'ml' ? '' : ' ×'} ${item.unidade} · ` : ''}{item.origem === 'nao_comi' ? '' : `${n(item.kcal)} kcal`}</small></span>
             <button type="button" className="ds-elo" aria-label={`Apagar ${item.nome}`} onClick={() => agir(() => useAppStore.getState().removeFoodEntry(item.id), 'Lançamento apagado.')}><Trash2 size={16} aria-hidden="true" /></button>
           </li>)}</ul>}
           {comidas.length > 1 && <SalvarRefeicao nome={refeicao.nome} ids={comidas.map(item => item.id)} aoSalvar={setMensagem} />}
           {podeRegistrar && refeicao.id && !daRefeicao.length && <div className="caldeirao-acoes">
-            <button type="button" className="ds-elo" onClick={() => agir(() => useAppStore.getState().skipMeal({ dia: selecionado, refeicaoId: refeicao.id, meta: metaAoLancar }), `${refeicao.nome}: marcado “não comi”.`)}>Não comi</button>
+            <button type="button" className="ds-elo" onClick={() => agir(() => useAppStore.getState().skipMeal({ dia: selecionado, refeicaoId: refeicao.id, meta }), `${refeicao.nome}: marcado “não comi”.`)}>Não comi</button>
             {anterior.length > 0 && <button type="button" className="ds-elo" onClick={() => repetir(anterior, refeicao.id)}>Repetir da véspera</button>}
           </div>}
         </section>;
@@ -158,7 +165,7 @@ export function Caldeirao() {
         <Padroes lancamentos={lancamentos} refeicoes={refeicoes} />
       </details>
 
-      <details className="caldeirao-vidro" open={!resultado.meta && !resultado.semMeta && !lancamentos.length}>
+      <details ref={corpoEMetas} className="caldeirao-vidro" open={!resultado.meta && !resultado.semMeta && !lancamentos.length}>
         <summary>Corpo e metas</summary>
         <CorpoEMetas />
       </details>
@@ -196,7 +203,7 @@ export function Caldeirao() {
       </section>}
     </div>
 
-    {adicionando && <Adicionar refeicao={adicionando} dia={selecionado} meta={metaAoLancar} aoFechar={ok => { setAdicionando(null); if (ok) setMensagem(ok); }} />}
+    {adicionando && <Adicionar refeicao={adicionando} dia={selecionado} meta={meta} aoFechar={ok => { setAdicionando(null); if (ok) setMensagem(ok); }} />}
 
     <AlertDialog open={apagarTudo} onOpenChange={setApagarTudo}>
       <AlertDialogContent>
