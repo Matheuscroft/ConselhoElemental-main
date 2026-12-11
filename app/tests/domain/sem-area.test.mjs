@@ -90,6 +90,8 @@ test('an encargo with no area keeps its points; no +1 for leaving the area out; 
 test('closing a day: a ciclo with no area is due with no element, and its milestone waits for the area', () => {
   const f = fixture(), s = () => f.core.getState();
   const ciclo = s().addHabit({ title: 'Ler', recurrenceType: 'DAILY', elementId: 'terra' });
+  // O ciclo nasce hoje de verdade; sem esta data ele não existiria no dia conferido.
+  f.core.setState(state => ({ habits: state.habits.map(h => h.id === ciclo.id ? { ...h, createdAt: at(2026, 11, 1), startDate: at(2026, 11, 1) } : h) }));
   const due = days.dueOnDate(plain(s()), '2026-12-10').find(item => item.ref === `habit:${ciclo.id}`);
   assert.ok(due);
   assert.equal(due.element, null);

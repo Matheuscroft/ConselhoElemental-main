@@ -42,7 +42,8 @@ test('the week list shows the encargos of the week, the carried-over ones and th
   const lastWeek = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 7, 12);
   s().updateTask(old.id, { dueScope: 'week', dueDate: periodOf('week', lastWeek).end });
   const faxina = s().addHabit({ title: 'Faxina', elementId: 'terra', recurrenceType: 'PERIOD', recurrenceConfig: { per: 'week' } });
-  s().addHabit({ title: 'Pagar internet', elementId: 'terra', recurrenceType: 'PERIOD', recurrenceConfig: { per: 'month', windowFrom: 1, windowTo: 10 } });
+  // Janela do mês inteiro: a lista é a de hoje de verdade, e um ciclo criado depois da janela não entra neste mês.
+  s().addHabit({ title: 'Pagar internet', elementId: 'terra', recurrenceType: 'PERIOD', recurrenceConfig: { per: 'month', windowFrom: 1, windowTo: 31 } });
   s().completeHabit(faxina.id, 30, today);
 
   const html = render(h(ListaDoPeriodo, { range: week, hoje: today }));
@@ -59,7 +60,7 @@ test('the week list shows the encargos of the week, the carried-over ones and th
   const month = render(h(ListaDoPeriodo, { range: periodOf('month', today), hoje: today }));
   assert.match(month, /Deste mês/);
   assert.match(month, /Pagar internet/);
-  assert.match(month, /do dia 1 ao 10/);
+  assert.match(month, /do dia 1 ao 31/);
 
   const pending = render(h(ListaDoPeriodo, { range: periodOf('year', today), hoje: today, soPendentes: true }));
   assert.equal(pending, '', 'nothing pending: the Ciclos page shows nothing');
