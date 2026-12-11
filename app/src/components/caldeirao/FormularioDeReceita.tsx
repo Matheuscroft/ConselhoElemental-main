@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { buscarAlimentos, porQuantidade, type Alimento } from '@/lib/alimentacao/alimentos';
 import { nutrientesDe, pesoCru, totalDaReceita, type Ingrediente } from '@/lib/alimentacao/receitas';
-import { carregarTaco } from '@/lib/alimentacao/taco';
+import { carregarTabelas, nomeDaTabela } from '@/lib/alimentacao/taco';
 import { useAppStore } from '@/stores/appStore';
 
 const numero = (texto: string): number => Number(texto.replace(',', '.'));
@@ -20,7 +20,7 @@ export function FormularioDeReceita({ editando, aoSalvar }: { editando?: Aliment
   const [porcoes, setPorcoes] = useState(texto(editando?.receita?.porcoes));
   const [busca, setBusca] = useState('');
   const [erro, setErro] = useState('');
-  useEffect(() => { let vivo = true; void carregarTaco().then(lista => { if (vivo) setTaco(lista); }); return () => { vivo = false; }; }, []);
+  useEffect(() => { let vivo = true; void carregarTabelas().then(lista => { if (vivo) setTaco(lista); }); return () => { vivo = false; }; }, []);
 
   const fontes = useMemo(() => [...despensa.filter(item => !item.arquivado && item.id !== editando?.id), ...taco], [despensa, taco, editando]);
   const achados = busca.trim() ? buscarAlimentos(fontes, busca, 8) : [];
@@ -28,6 +28,9 @@ export function FormularioDeReceita({ editando, aoSalvar }: { editando?: Aliment
   const total = totalDaReceita(ingredientes);
   const pronto = opcional(rendimento) || pesoCru(ingredientes);
   const partes = opcional(porcoes);
+
+  // Líquido cadastrado por 100 ml se mede em ml.
+  const unidade = (alimentoId: string) => despensa.find(item => item.id === alimentoId)?.base ?? 'g';
 
   const juntar = (alimento: Alimento) => {
     setItens(atual => [...atual, { alimentoId: alimento.id, nome: alimento.nome, por100: nutrientesDe(alimento), gramas: 0, texto: '' }]);
@@ -44,14 +47,14 @@ export function FormularioDeReceita({ editando, aoSalvar }: { editando?: Aliment
     <fieldset className="caldeirao-rotulo">
       <legend>Ingredientes</legend>
       {itens.map((item, indice) => <div key={indice} className="caldeirao-ingrediente">
-        <span>{item.nome}</span>
-        <input inputMode="decimal" aria-label={`Gramas de ${item.nome}`} placeholder="g" value={item.texto}
+        <span>{item.nome} <small>({unidade(item.alimentoId)})</small></span>
+        <input inputMode="decimal" aria-label={`Quantidade de ${item.nome} em ${unidade(item.alimentoId)}`} placeholder={unidade(item.alimentoId)} value={item.texto}
           onChange={event => setItens(atual => atual.map((outro, i) => i === indice ? { ...outro, texto: event.target.value } : outro))} />
         <button type="button" className="ds-elo" aria-label={`Tirar ${item.nome}`} onClick={() => setItens(atual => atual.filter((_, i) => i !== indice))}><Trash2 size={16} aria-hidden="true" /></button>
       </div>)}
       <input type="search" aria-label="Buscar ingrediente" placeholder="Buscar ingrediente…" value={busca} onChange={event => setBusca(event.target.value)} />
       {achados.length > 0 && <ul className="caldeirao-resultados">{achados.map(item => <li key={item.id}><button type="button" onClick={() => juntar(item)}>
-        <span>{item.nome}</span><small>{n(porQuantidade(item, 100).kcal)} kcal por 100 {item.base}</small>
+        <span>{item.nome}</span><small>{n(porQuantidade(item, 100).kcal)} kcal por 100 {item.base}{/^(taco|ibge):/.test(item.id) ? ` · ${nomeDaTabela(item.id)}` : ''}</small>
       </button></li>)}</ul>}
     </fieldset>
     <div className="caldeirao-quanto">

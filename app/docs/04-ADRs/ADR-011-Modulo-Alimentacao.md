@@ -134,6 +134,7 @@ Rota própria (`/caldeirao`), aberta pela subárea Alimentação saudável nos P
 - **Despensa e receitas**: provavelmente outra tabela por registro (podem passar de centenas de itens, o que pesa na linha do perfil). Decidir ao escrever a fase 1.
 - **Perfil, metas e refeições configuradas** em `user.alimentacao`, como `user.repouso`.
 - A TACO é arquivo estático do app, não vai para o servidor.
+- **Complemento do IBGE (decidido por Matheus em 11/12/2026)**: `public/dados/ibge.json` traz 1.293 itens das Tabelas de Composição Nutricional dos Alimentos Consumidos no Brasil (POF 2008-2009, tabelas 1, 3 e 5), extraídos do PDF oficial (biblioteca.ibge.gov.br, liv50002). Fora: linhas copiadas da TACO e nomes iguais; preparos de mesmo valor viram um item; sódio = intrínseco + de adição; "-" vale zero, exceto em rótulos e alimentos regionais (não analisado). A TBCA ficou de fora (exige licença); a publicação do IBGE não declara licença de reuso: citar a fonte e confirmar antes de qualquer uso comercial.
 - Dado sensível (saúde, pela LGPD): apagar tudo, exportar em CSV ou JSON só por ação da pessoa, nada de peso, alimento ou nota em notificação, URL ou log.
 
 ### Cruzamentos futuros (fase 3, com 3 dias mínimos de cada lado e a ressalva de coincidência)

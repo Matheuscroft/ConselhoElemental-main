@@ -231,3 +231,21 @@ test('a TACO que vai no app: citada, sem repetição e com valores dentro do pos
   }
   assert.deepEqual(taco.alimentos.find(linha => linha[0] === 3), [3, 'Arroz, tipo 1, cozido', 128, 28.1, 2.5, 0.2, 1.6, 1]);
 });
+
+test('o complemento do IBGE: citado, sem repetir nome (nem o da TACO) e dentro do possível por 100 g', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const ler = async nome => JSON.parse(await readFile(`public/dados/${nome}.json`, 'utf8'));
+  const [taco, ibge] = [await ler('taco'), await ler('ibge')];
+  assert.match(ibge.fonte, /IBGE/);
+  assert.equal(ibge.alimentos.length, 1293);
+  assert.equal(new Set(ibge.alimentos.map(linha => linha[0])).size, 1293);
+  const nomes = ibge.alimentos.map(linha => linha[1].toLowerCase());
+  assert.equal(new Set(nomes).size, 1293);
+  const daTaco = new Set(taco.alimentos.map(linha => linha[1].toLowerCase()));
+  assert.ok(nomes.every(nome => !daTaco.has(nome)));
+  for (const [codigo, nome, kcal, ...resto] of ibge.alimentos) {
+    assert.ok(nome && nome.length <= 80 && kcal >= 0 && kcal <= 900 && resto.length === 5, codigo);
+    assert.ok(resto.slice(0, 4).every(v => v === null || (v >= 0 && v <= 100)), codigo);
+  }
+  assert.deepEqual(ibge.alimentos.find(linha => linha[0] === '7900101'), ['7900101', 'Leite de vaca integral', 60, 4.5, 3.2, 3.2, 0, 40]);
+});

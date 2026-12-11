@@ -6,14 +6,13 @@ import { buscarAlimentos, porQuantidade, type Alimento } from '@/lib/alimentacao
 import { codigoDeProduto, consultarCodigo, type RascunhoDeAlimento } from '@/lib/alimentacao/codigo';
 import { gramasDe, lerAlimentacao, recentes, somar, type Lancamento, type Quantidade, type Refeicao } from '@/lib/alimentacao/dia';
 import type { Meta } from '@/lib/alimentacao/metas';
-import { carregarTaco } from '@/lib/alimentacao/taco';
+import { carregarTabelas, nomeDaTabela } from '@/lib/alimentacao/taco';
 import { useAppStore } from '@/stores/appStore';
 import { Descrever } from './Descrever';
 import { FormularioDeAlimento } from './FormularioDeAlimento';
 
 type Item = Alimento & { origem: 'despensa' | 'receita' | 'taco' };
 const daDespensa = (item: Alimento): Item => ({ ...item, origem: item.receita ? 'receita' : 'despensa' });
-const SELO = { despensa: 'despensa', receita: 'receita', taco: 'TACO' } as const;
 const PRODUTO: Alvo = { interpretar: codigoDeProduto, formatos: ['ean_13', 'ean_8', 'upc_a'], digitar: 'os números na busca', objeto: 'o produto' };
 const n = (valor: number | null) => valor === null ? '–' : valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 const numero = (texto: string): number => Number(texto.replace(',', '.'));
@@ -33,7 +32,7 @@ export function Adicionar({ refeicao, dia, meta, aoFechar }: { refeicao: Refeica
   const [busca, setBusca] = useState('');
   const [escolhido, setEscolhido] = useState<Item | null>(null);
   const [erro, setErro] = useState('');
-  useEffect(() => { let vivo = true; void carregarTaco().then(lista => { if (vivo) setTaco(lista); }); return () => { vivo = false; }; }, []);
+  useEffect(() => { let vivo = true; void carregarTabelas().then(lista => { if (vivo) setTaco(lista); }); return () => { vivo = false; }; }, []);
 
   const todos = useMemo<Item[]>(() => [
     ...despensa.filter(item => !item.arquivado).map(daDespensa),
@@ -44,7 +43,7 @@ export function Adicionar({ refeicao, dia, meta, aoFechar }: { refeicao: Refeica
   const usados = recentes(lancamentos, 200);
 
   const grupos: Array<[string, Item[]]> = busca.trim()
-    ? [['Despensa', buscarAlimentos(todos.filter(item => item.origem !== 'taco'), busca)], ['Tabela TACO', buscarAlimentos(todos.filter(item => item.origem === 'taco'), busca)]]
+    ? [['Despensa', buscarAlimentos(todos.filter(item => item.origem !== 'taco'), busca)], ['Tabelas TACO e IBGE', buscarAlimentos(todos.filter(item => item.origem === 'taco'), busca)]]
     : (() => {
       const favs = (favoritos ?? []).flatMap(id => porId.get(id) ?? []);
       const ja = new Set(favs.map(item => item.id));
@@ -115,13 +114,13 @@ export function Adicionar({ refeicao, dia, meta, aoFechar }: { refeicao: Refeica
           <h3>{titulo}</h3>
           <ul className="caldeirao-resultados">{itens.map(item => <li key={item.id}><button type="button" onClick={() => setEscolhido(item)}>
             <span>{item.nome}{item.marca ? <small> · {item.marca}</small> : null}</span>
-            <small>{n(item.kcal)} kcal por 100 {item.base} · {SELO[item.origem]}</small>
+            <small>{n(item.kcal)} kcal por 100 {item.base} · {item.origem === 'taco' ? nomeDaTabela(item.id) : item.origem}</small>
           </button></li>)}</ul>
         </section>)}
         {vazio && <p className="caldeirao-dica">{busca.trim() ? 'Nada encontrado.' : 'Digite para buscar, ou cadastre o primeiro alimento pelo rótulo.'}</p>}
         {busca.trim() && <button type="button" className="ds-elo" onClick={() => setModo('novo')}><Plus size={16} aria-hidden="true" />Cadastrar “{busca.trim()}” pelo rótulo</button>}
-        {taco?.length === 0 && <p className="caldeirao-dica">A tabela TACO ainda não está neste aparelho.</p>}
-        {!!taco?.length && <p className="caldeirao-dica">TACO: Tabela Brasileira de Composição de Alimentos, NEPA/Unicamp, 4ª edição.</p>}
+        {taco?.length === 0 && <p className="caldeirao-dica">As tabelas de alimentos ainda não estão neste aparelho.</p>}
+        {!!taco?.length && <p className="caldeirao-dica">TACO: Tabela Brasileira de Composição de Alimentos, NEPA/Unicamp, 4ª edição. IBGE: Tabelas de Composição Nutricional dos Alimentos Consumidos no Brasil, 2011.</p>}
         <p className="caldeirao-dica">Código de barras: Open Food Facts (licença ODbL). Só o número do código sai do aparelho.</p>
       </>}
       {modo === 'descrever' && <Descrever fontes={todos} aoLancar={itens => {
