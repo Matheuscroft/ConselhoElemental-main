@@ -74,6 +74,18 @@
 .mc-momento[aria-pressed="true"] strong { text-decoration: underline; text-decoration-color: var(--elem-acento); text-underline-offset: 6px; text-decoration-thickness: 2px; }
 .mc-momento:focus-visible { outline: 3px solid rgb(var(--el-gold)); outline-offset: 2px; border-radius: 12px; }
 
+/* ------------------------------------------- contagem automática (fase 2) */
+.mc-andamento { display: grid; gap: 8px; min-width: 0; }
+.mc-conta { font-size: var(--ds-text-body); line-height: 1.45; color: rgb(var(--el-text)); overflow-wrap: anywhere; }
+.mc-conta strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+.mc-conta span { display: block; margin-top: 2px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+/* A régua cresce por scale, não por largura: só transform se move. */
+.mc-regua { display: block; block-size: 6px; border-radius: 999px; background: rgb(var(--el-muted) / .18); overflow: hidden; }
+.mc-regua > span { display: block; block-size: 100%; background: var(--mat-latao-grad); transform: scaleX(var(--mc-parte, 0)); transform-origin: left; transition: transform var(--ds-duration-settle) var(--ds-ease); }
+.mc-andamento[data-chegou] .mc-regua > span { background: rgb(var(--el-gold)); }
+.mc-saida[data-vazia] { opacity: .55; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .mc-regua > span { transition: none; } }
+
 /* ----------------------------------------------------------- fechamento */
 .mc-fechar fieldset { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .mc-fechar legend { margin-bottom: 8px; padding: 0; font-size: var(--ds-text-body); color: rgb(var(--el-text)); }

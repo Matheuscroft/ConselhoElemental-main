@@ -1,7 +1,7 @@
 ---
 title: "ADR-015: Metas da estação, do signo e da Lua"
 date: "2026-12-10"
-status: "Aceito — decisões aprovadas por Matheus em 10/12/2026; fase 1 publicada em 11/12/2026; textos em revisão"
+status: "Aceito — decisões aprovadas por Matheus em 10/12/2026; fase 1 publicada em 11/12/2026; fase 2 feita em 11/12/2026; textos em revisão"
 ---
 
 # ADR-015: Metas da estação, do signo e da Lua
@@ -168,6 +168,16 @@ Os títulos, textos e perguntas de `SEASON_STORIES` continuam. Muda só o convit
 - **O convite para fechar** fica até o período seguinte acabar. Depois, a meta continua na lista das que passaram e ainda pode ser fechada ou apagada.
 - **Aviso "em revisão":** as telas mostram enquanto `TEXTOS_EM_REVISAO` for verdadeiro em `src/lib/metas-do-ceu/textos.ts`.
 - **SQL:** `20261211180000_sync_metas_do_ceu.sql` acrescenta a tabela à lista em vigor, sem repetir as outras. Aplicado no servidor em 11/12/2026, com o "sim" de Matheus, depois do SQL do Oráculo.
+
+### Como a fase 2 ficou
+
+- **O que conta:** dias de um ciclo; passos de uma Grande Obra ou jornada (encargos dela concluídos e dias dos ciclos dela, missões incluídas); encargos concluídos; treinos terminados; livros terminados (a releitura conta de novo). As missões não guardam o dia em que terminaram, por isso a obra conta os passos de dentro dela.
+- **Número desejado:** opcional, inteiro de 1 a 999. Sem ele, a meta mostra só quanto já foi feito.
+- **Leitura, não registro:** `src/lib/metas-do-ceu/contagem.ts` lê o que já existe na janela da meta. A meta guarda só `ligacao` e `alvo`, no mesmo registro de `period_goals`, sem migração.
+- **Item apagado:** a meta continua e avisa que volta para a avaliação da pessoa, com "Parar de contar".
+- **"Levo adiante"** leva a contagem junto, e o período seguinte conta do zero.
+- **Onde aparece:** a frase e uma régua na meta, no convite para fechar e nas metas que passaram. O cartão do Santuário mostra a contagem da etapa ou da meta da estação, nunca a da Lua.
+- **Encargos de uma área só** ficaram para depois: hoje a opção conta todos os encargos.
 
 O melhor dia para estrear é **21/12/2026**, quando o verão e Capricórnio começam juntos. Se a fase 1 não ficar pronta, nada se perde: dá para definir a meta no meio do período.
 

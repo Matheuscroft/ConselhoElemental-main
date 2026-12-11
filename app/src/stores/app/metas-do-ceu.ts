@@ -2,6 +2,7 @@
  * Metas do céu (ADR-015, fase 1): uma por estação, uma por signo e uma intenção por ciclo da Lua, em `metasDoCeu`
  * (uma linha cada, sincroniza por registro). Não pontuam e não criam encargo nem ciclo.
  */
+import { validarLigacao, type Ligacao } from '@/lib/metas-do-ceu/contagem';
 import { destinoAdiante, metaDe, novaMeta, validarNota, validarTexto, type Fechamento, type MetaDoCeu } from '@/lib/metas-do-ceu/metas';
 import { chaveDoDia, periodoEm, type MomentoId, type TipoDeMeta } from '@/lib/metas-do-ceu/periodos';
 import type { StoreGet, StoreSet } from './types';
@@ -44,7 +45,9 @@ export function createMetasDoCeuSlice(set: StoreSet, get: StoreGet) {
       if (como !== 'adiante') return;
       const destino = destinoAdiante(meta, chaveDoDia(quando));
       if (metaDe(get().metasDoCeu, destino)) return;
-      const levada = novaMeta(destino, meta.texto, quando, { veioDe: meta.id, ...(meta.hemisferio ? { hemisferio: meta.hemisferio } : {}) });
+      // A contagem vai junto: o próximo período conta a mesma coisa, do zero.
+      const levada = novaMeta(destino, meta.texto, quando, { veioDe: meta.id, ...(meta.hemisferio ? { hemisferio: meta.hemisferio } : {}),
+        ...(meta.ligacao ? { ligacao: meta.ligacao } : {}), ...(meta.alvo ? { alvo: meta.alvo } : {}) });
       set(state => ({ metasDoCeu: [...state.metasDoCeu, levada] }));
     },
 
@@ -61,6 +64,15 @@ export function createMetasDoCeuSlice(set: StoreSet, get: StoreGet) {
       const meta = achar(id), nota = validarNota(texto), momentos = { ...meta.momentos };
       if (nota) momentos[momento] = nota; else delete momentos[momento];
       trocar(Object.keys(momentos).length ? { ...meta, momentos } : sem(meta, 'momentos'));
+    },
+
+    /** Liga a meta ao que ela conta sozinha (fase 2), com um número opcional; `null` desliga e volta à avaliação da pessoa. */
+    ligarMeta: (id: string, ligacao: Ligacao | null, alvo?: number): void => {
+      const meta = achar(id);
+      if (meta.fechamento) throw new Error('Reabra a meta para mudar a contagem.');
+      if (!ligacao) { trocar(sem(sem(meta, 'ligacao'), 'alvo')); return; }
+      const valida = validarLigacao(ligacao, alvo);
+      trocar({ ...sem(sem(meta, 'ligacao'), 'alvo'), ...valida });
     },
 
     removerMeta: (id: string): void => {

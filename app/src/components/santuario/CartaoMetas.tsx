@@ -5,6 +5,8 @@ import { GlifoCeu } from '@/components/elemental/GlifoCeu';
 import { savedHemisphere } from '@/components/temporal/celestial/useHemisphereView';
 import { useLiveDate } from '@/components/temporal/celestial/useLiveDate';
 import { tempoRestante } from '@/components/metas-do-ceu/formato';
+import { useContagem } from '@/components/metas-do-ceu/Contar';
+import { frase, perdida } from '@/lib/metas-do-ceu/contagem';
 import { SIGNOS } from '@/lib/astrologia/zodiaco';
 import { metaDe, paraFechar } from '@/lib/metas-do-ceu/metas';
 import { chaveDoDia, momentoEm, momentosDaLua, nomeDaEstacao, periodoEm } from '@/lib/metas-do-ceu/periodos';
@@ -28,7 +30,9 @@ export function CartaoMetas({ tamanho }: { tamanho: TamanhoCartao }) {
   const nomeDoSigno = SIGNOS[signo.signo ?? 0], textos = TEXTOS_DOS_SIGNOS[signo.signo ?? 0];
   const nome = nomeDaEstacao(estacao.inicio, metaDaEstacao?.hemisferio ?? savedHemisphere());
   const principal = etapa?.texto ?? metaDaEstacao?.texto ?? textos.verbo;
-  const resumo = esperando ? (esperando === 1 ? 'Uma meta para fechar' : `${esperando} metas para fechar`) : `${nomeDoSigno}, ${tempoRestante(hoje, signo.fim)}`;
+  // A contagem da que está à mostra (a etapa, senão a estação). A da Lua nunca aparece aqui.
+  const contagem = useContagem(etapa ?? metaDaEstacao), conta = contagem && !perdida(contagem) ? frase(contagem) : null;
+  const resumo = esperando ? (esperando === 1 ? 'Uma meta para fechar' : `${esperando} metas para fechar`) : conta ? `${conta}, ${tempoRestante(hoje, (etapa ?? metaDaEstacao)?.fim ?? signo.fim)}` : `${nomeDoSigno}, ${tempoRestante(hoje, signo.fim)}`;
   const grande = tamanho !== '1x1';
 
   return <div className="sp-corpo sp-metas" data-tamanho={tamanho}>

@@ -10,6 +10,7 @@ import type { Gesto, Leitura } from '@/lib/oraculo/leitura';
 import type { PlanoDeEstudo } from './idiomas';
 import type { Fechamento, MetaDoCeu } from '@/lib/metas-do-ceu/metas';
 import type { MomentoId, TipoDeMeta } from '@/lib/metas-do-ceu/periodos';
+import type { Ligacao } from '@/lib/metas-do-ceu/contagem';
 import type { EntradaLivro, FocoDaLeitura, Livro, PlanoDeLeitura } from '@/lib/leitura/livros';
 import type { EntradaMare, RegistroMare } from '@/lib/mare/registros';
 import type { EntradaDeSono, RegistroDeSono, RepousoSettings } from '@/lib/repouso/noites';
@@ -256,6 +257,7 @@ export interface AppState {
   fecharMeta: (id: string, como: Fechamento, nota?: string, quando?: Date) => void;
   reabrirMeta: (id: string) => void;
   anotarMomento: (id: string, momento: MomentoId, texto: string) => void;
+  ligarMeta: (id: string, ligacao: Ligacao | null, alvo?: number) => void;
   removerMeta: (id: string) => void;
 
   // ========== ASTROLÁBIO (src/stores/app/astrologia.ts) ==========

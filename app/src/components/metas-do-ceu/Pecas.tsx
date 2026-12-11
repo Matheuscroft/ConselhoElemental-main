@@ -4,6 +4,7 @@ import { MOMENTOS, dataDaChave, nomeDaEstacao, periodoEm, type TipoDeMeta } from
 import { TEXTOS_DOS_MOMENTOS } from '@/lib/metas-do-ceu/textos';
 import { SIGNOS } from '@/lib/astrologia/zodiaco';
 import { useAppStore } from '@/stores/appStore';
+import { Andamento, EscolherContagem } from './Contar';
 import { dia, tempoRestante } from './formato';
 import './metas-do-ceu.css';
 
@@ -126,7 +127,7 @@ export function MetaDoPeriodo({ tipo, meta, hoje, rotulo, pergunta, exemplos, gu
   const definirMeta = useAppStore(state => state.definirMeta);
   const reabrirMeta = useAppStore(state => state.reabrirMeta);
   const removerMeta = useAppStore(state => state.removerMeta);
-  const [modo, setModo] = useState<'ler' | 'mudar' | 'fechar'>('ler');
+  const [modo, setModo] = useState<'ler' | 'mudar' | 'fechar' | 'contar'>('ler');
 
   if (!meta) return <Escrever rotulo={rotulo} pergunta={pergunta} exemplos={exemplos} guardar={guardar} aoGuardar={texto => { definirMeta(tipo, texto, hemisferio); }} />;
   if (modo === 'mudar') {
@@ -139,14 +140,17 @@ export function MetaDoPeriodo({ tipo, meta, hoje, rotulo, pergunta, exemplos, gu
       {meta.fechamento ? (
         <p className="mc-prazo"><strong>{NOME_DO_FECHAMENTO[meta.fechamento.como]}.</strong>{meta.fechamento.nota ? ` ${meta.fechamento.nota}` : ''}</p>
       ) : <p className="mc-prazo">Até {dia(meta.fim)}, {tempoRestante(hoje, meta.fim)}</p>}
+      <Andamento meta={meta} />
       {children}
-      {modo === 'fechar' ? <Fechar meta={meta} aoTerminar={() => setModo('ler')} aoCancelar={() => setModo('ler')} /> : (
+      {modo === 'fechar' ? <Fechar meta={meta} aoTerminar={() => setModo('ler')} aoCancelar={() => setModo('ler')} />
+        : modo === 'contar' ? <EscolherContagem meta={meta} aoTerminar={() => setModo('ler')} /> : (
         <div className="mc-acoes">
           {meta.fechamento
             ? <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => reabrirMeta(meta.id)}>Reabrir</button>
             : <>
               <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setModo('fechar')}>Fechar {rotulo}</button>
               <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setModo('mudar')}>Mudar</button>
+              <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setModo('contar')}>{meta.ligacao ? 'Mudar a contagem' : 'Contar sozinha'}</button>
             </>}
         </div>
       )}
@@ -164,6 +168,7 @@ export function ParaFechar({ metas }: { readonly metas: readonly MetaDoCeu[] }) 
         <li key={meta.id} className="ds-pane mc-terminou">
           <p className="mc-rotulo">{nomeDoPeriodo(meta)} terminou em {dia(meta.fim)}</p>
           <p className="mc-texto" data-menor="">{meta.texto}</p>
+          <Andamento meta={meta} />
           {aberta === meta.id ? <Fechar meta={meta} aoCancelar={() => setAberta(null)} />
             : <div className="mc-acoes"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setAberta(meta.id)}>Contar como foi</button></div>}
         </li>
@@ -191,6 +196,7 @@ export function Anteriores({ metas, tipos, hoje, titulo }: { readonly metas: rea
               <p className="mc-rotulo">{nomeDoPeriodo(meta)}, {ano}</p>
               <p className="mc-texto" data-menor="">{meta.texto}</p>
               <p className="mc-prazo">{meta.fechamento ? <><strong>{NOME_DO_FECHAMENTO[meta.fechamento.como]}.</strong>{meta.fechamento.nota ? ` ${meta.fechamento.nota}` : ''}</> : 'Sem fechamento.'}</p>
+              <Andamento meta={meta} />
               {meta.momentos ? <dl className="mc-linhas">{MOMENTOS.filter(id => meta.momentos?.[id]).map(id => <div key={id}><dt>{TEXTOS_DOS_MOMENTOS[id].verbo}</dt><dd>{meta.momentos?.[id]}</dd></div>)}</dl> : null}
               {fechando === meta.id ? <Fechar meta={meta} aoTerminar={() => setFechando(null)} aoCancelar={() => setFechando(null)} />
                 : apagando === meta.id ? (

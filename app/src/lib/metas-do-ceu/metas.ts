@@ -1,3 +1,4 @@
+import type { Ligacao } from './contagem';
 import { periodoEm, periodoSeguinte, type MomentoId, type Periodo, type TipoDeMeta } from './periodos';
 
 /**
@@ -24,6 +25,9 @@ export interface MetaDoCeu {
   fechamento?: { como: Fechamento; nota?: string; em: string };
   /** Só na Lua: uma linha por momento. */
   momentos?: Partial<Record<MomentoId, string>>;
+  /** Fase 2: o que a meta conta sozinha, lendo o que já foi feito; e o número desejado, opcional. */
+  ligacao?: Ligacao;
+  alvo?: number;
 }
 
 export const LIMITE_DO_TEXTO = 160;
