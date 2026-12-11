@@ -5,6 +5,7 @@
  */
 import type { AstroId } from './astros';
 import type { TipoDeAspecto } from './aspectos';
+import type { PontoNatal } from './transitos';
 
 export const TEXTOS_EM_REVISAO = true;
 
@@ -116,3 +117,26 @@ const RELACAO: Record<TipoDeAspecto, string> = {
 
 export const textoDoAspecto = (a: AstroId, b: AstroId, tipo: TipoDeAspecto): string =>
   `Dois temas se encontram: ${TEMA_DO_ASTRO[a]}, de um lado, e ${TEMA_DO_ASTRO[b]}, do outro. Eles ${RELACAO[tipo]}.`;
+
+/* ---------- Trânsitos (fase 2) ---------- */
+export const temaDoPonto = (ponto: PontoNatal): string =>
+  ponto === 'ascendente' ? 'o jeito de chegar' : ponto === 'meioDoCeu' ? 'vocação e imagem pública' : TEMA_DO_ASTRO[ponto];
+
+const ENCONTRO_EM_TRANSITO: Record<TipoDeAspecto, [string, string]> = {
+  conjuncao: ['os dois temas se sobrepõem, e pode ser um tempo de olhar para eles bem de perto', 'O que por aqui pede a sua atenção?'],
+  sextil: ['os dois temas se aproximam, a favor de quem faz um gesto', 'Que passo pequeno juntaria os dois?'],
+  quadratura: ['os dois temas se atritam, e o que estava acomodado pode pedir ajuste', 'O que dá para ajustar, sem pressa de resolver tudo?'],
+  trigono: ['os dois temas correm no mesmo sentido, e pode haver facilidade para quem repara nela', 'O que já está fluindo e vale aproveitar?'],
+  oposicao: ['os dois temas ficam frente a frente, e pode ser hora de pesar os dois lados', 'Que lado tem recebido menos atenção?'],
+};
+
+export function textoDoTransito(astro: AstroId, nomeDoAstro: string, ponto: PontoNatal, tipo: TipoDeAspecto): string[] {
+  const [encontro, pergunta] = ENCONTRO_EM_TRANSITO[tipo];
+  return [
+    `${nomeDoAstro} fala de ${TEMA_DO_ASTRO[astro]}. Neste trânsito, toca um ponto do seu nascimento ligado a ${temaDoPonto(ponto)}.`,
+    `Nesse período, ${encontro}.`,
+    `Para refletir: ${pergunta}`,
+  ];
+}
+
+export const TEXTO_DAS_PASSAGENS = 'Visto da Terra, o astro anda para trás no meio do caminho e volta ao mesmo ponto. As passagens contam como um trânsito só.';

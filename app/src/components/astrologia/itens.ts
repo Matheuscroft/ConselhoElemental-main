@@ -5,8 +5,9 @@ import { nomeDoAstro, type Posicao } from '@/lib/astrologia/astros';
 import { ASPECTOS, type Aspecto } from '@/lib/astrologia/aspectos';
 import {
   SOBRE_O_ASCENDENTE, SOBRE_O_MEIO_DO_CEU, TEXTO_RETROGRADO, textoDaCasa, textoDoAscendente, textoDoAspecto, textoDoAstroNaCasa,
-  textoDoAstroNoCeu, textoDoAstroNoSigno, textoDoMeioDoCeu,
+  textoDoAstroNoCeu, textoDoAstroNoSigno, textoDoMeioDoCeu, textoDoTransito, TEXTO_DAS_PASSAGENS,
 } from '@/lib/astrologia/textos';
+import type { PontoNatal, Transito } from '@/lib/astrologia/transitos';
 import { grauNoSigno, SIGNOS, textoDaPosicao } from '@/lib/astrologia/zodiaco';
 
 export interface Item { titulo: string; resumo: string; textos: string[] }
@@ -57,5 +58,32 @@ export function itemDoAspecto(aspecto: Aspecto & { incerto?: boolean }): Item {
     titulo: tituloDoAspecto(aspecto),
     resumo: textoDoOrbe(aspecto.orbe),
     textos: [textoDoAspecto(aspecto.a, aspecto.b, aspecto.tipo), ...(aspecto.incerto ? ['Sem a hora de nascimento, não dá para saber se este aspecto já valia naquele momento.'] : [])],
+  };
+}
+
+export const nomeDoPonto = (ponto: PontoNatal): string => ponto === 'ascendente' ? 'Ascendente' : ponto === 'meioDoCeu' ? 'Meio do Céu' : nomeDoAstro(ponto);
+
+export const tituloDoTransito = (t: Transito): string => {
+  const artigo = t.ponto === 'lua' || t.ponto === 'venus' ? 'a sua' : 'o seu';
+  return `${nomeDoAstro(t.astro)} em ${ASPECTOS[t.tipo].nome.toLowerCase()} com ${artigo} ${nomeDoPonto(t.ponto)}`;
+};
+
+/** "12 mar", com o ano quando não é o de agora. */
+export const diaCurto = (data: Date, agora: Date): string => data.toLocaleDateString('pt-BR', {
+  day: 'numeric', month: 'short', ...(data.getFullYear() === agora.getFullYear() ? {} : { year: 'numeric' }),
+}).replace(/\./g, '').replace(/ de /g, ' ');
+
+export const periodoDoTransito = (t: Transito, agora: Date): string => {
+  if (t.inicio && t.fim) return `de ${diaCurto(t.inicio, agora)} a ${diaCurto(t.fim, agora)}`;
+  if (t.fim) return `até ${diaCurto(t.fim, agora)}`;
+  return t.inicio ? `desde ${diaCurto(t.inicio, agora)}` : 'período longo';
+};
+
+export function itemDoTransito(t: Transito, agora: Date): Item {
+  const picos = t.picos.map(pico => `${diaCurto(pico.quando, agora)}${pico.exato ? '' : ' (chega perto, sem encostar)'}`);
+  return {
+    titulo: tituloDoTransito(t),
+    resumo: [periodoDoTransito(t, agora), picos.length ? `${picos.length > 1 ? 'picos' : 'pico'}: ${picos.join(', ')}` : ''].filter(Boolean).join('; '),
+    textos: [...textoDoTransito(t.astro, nomeDoAstro(t.astro), t.ponto, t.tipo), ...(t.picos.length > 1 ? [TEXTO_DAS_PASSAGENS] : [])],
   };
 }

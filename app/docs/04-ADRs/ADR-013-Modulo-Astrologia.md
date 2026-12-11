@@ -1,7 +1,7 @@
 ---
 title: "ADR-013: Módulo Astrologia"
 date: "2026-12-10"
-status: "Aceito — desenho, ordem, padrões e nomes aprovados por Matheus em 10/12/2026; fase 1 publicada em 10/12/2026"
+status: "Aceito — desenho, ordem, padrões e nomes aprovados por Matheus em 10/12/2026; fase 1 publicada em 10/12/2026; fase 2 implementada em 11/12/2026, ainda não publicada"
 ---
 
 # ADR-013: Módulo Astrologia
@@ -84,6 +84,17 @@ Quatro mapas fictícios (São Paulo 1987 em horário de verão, Manaus 1962, Lis
 | Ascendente, Meio do Céu e casas Placidus | 0,08″ |
 
 Retrógrados e casa de cada astro iguais nos quatro. A conversão de hora local para universal é testada à parte: o `swetest` recebe a hora já convertida.
+
+## Como a fase 2 ficou
+
+Terceira aba do Astrolábio, "Trânsitos", com o cálculo em `src/lib/astrologia/transitos.ts`. Sem dado novo, sem migração e sem pontos.
+
+- **Pontos do nascimento:** os 10 astros, o Ascendente e o Meio do Céu. Sem a hora saem a Lua (pode estar a até 7° do lugar), o Ascendente e o Meio do Céu, e a tela diz que as datas são aproximadas.
+- **Astros de hoje:** do Sol a Plutão. A Lua fica de fora, porque o trânsito dela dura horas.
+- **Tolerância:** 1° do ângulo exato para todos. É a escolha da implementação, mais justa que a do mapa; mudar é uma constante (`ORBE_DE_TRANSITO`).
+- **Um trânsito só:** as idas e voltas do mesmo astro sobre o mesmo ponto são reunidas, com todos os picos. Quando o astro para e volta sem encostar, o ponto mais próximo aparece como pico "perto".
+- **Na tela:** "De fundo, por meses" (dura mais de 45 dias), "Passando por estes dias" e "Começam nos próximos 30 dias", ordenados por importância (astro e ponto), quatro por vez. Cada linha tem uma régua do começo ao fim, com os picos e o dia de hoje.
+- **Textos:** montados com o tema do astro, o do ponto e o tipo de aspecto, com uma pergunta para refletir. "Em revisão", como os demais.
 
 ## Cálculo
 
