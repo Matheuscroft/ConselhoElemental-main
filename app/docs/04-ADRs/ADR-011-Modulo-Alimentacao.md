@@ -157,6 +157,7 @@ Rota própria (`/caldeirao`), aberta pela subárea Alimentação saudável nos P
 - ~~SQL das tabelas da fase 1~~: mostrado a Matheus, aprovado e aplicado em 10/12/2026 (`sync_alimentacao`).
 - Nome do ciclo: "Diário da mesa" segue provisório.
 - **IA (fase 2)**: função própria `caldeirao-ler` (Gemini, API Interactions, `store: false`), com consentimento na tela a cada envio. No plano gratuito o Google pode usar o que é enviado; a escolha do plano é de Matheus. **Desligada em 10/12/2026**: a tela avisa que a função vem depois.
-- **Hidratação e Botica**: quem é o dono do lançamento de uma bebida com caloria ou de um suplemento.
+- **Botica → Caldeirão (decidido por Matheus em 11/12/2026)**: um suplemento pode ser ligado a um alimento, receita ou refeição salva. Ao marcar a dose, o app pergunta ("Lançar", "Foi diferente", "Só marcar"); nada entra sozinho. Desmarcar ou pular apaga o que a dose lançou. O estoque continua sendo só o do item da Botica. Sem regra de pontos nova.
+- **Hidratação**: quem é o dono do lançamento de uma bebida com caloria.
 - **Samsung Health**: o leitor depende de um export real (o do Repouso também não foi feito ainda).
 - Horário da última refeição não é guardado (só o do lançamento); o cruzamento com o sono usa a ceia.

@@ -61,6 +61,8 @@ export interface Lancamento {
   /** A meta que valia ao lançar; mudar o peso ou o objetivo não reescreve o passado. */
   meta: Meta | null;
   criadoEm: string;
+  /** Lançado a partir de uma dose da Botica (`da-botica.ts`). */
+  dose?: string;
 }
 
 const DIA = /^\d{4}-\d{2}-\d{2}$/;

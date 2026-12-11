@@ -37,7 +37,8 @@ export function Caldeirao() {
   const pedido = params.get('dia');
   const selecionado = pedido && /^\d{4}-\d{2}-\d{2}$/.test(pedido) && pedido <= hoje ? pedido : hoje;
   const [fimDaFaixa, setFimDaFaixa] = useState(() => dataDaChave(selecionado));
-  const [adicionando, setAdicionando] = useState<Refeicao | null>(null);
+  // `?adicionar=` abre a refeição pedida (vem de "Foi diferente", na pergunta da Botica).
+  const [adicionando, setAdicionando] = useState<Refeicao | null>(() => refeicoes.find(item => item.id === params.get('adicionar')) ?? null);
   const [editando, setEditando] = useState<Alimento | 'novo' | 'receita' | null>(null);
   const [apagarTudo, setApagarTudo] = useState(false);
   const [mensagem, setMensagem] = useState('');

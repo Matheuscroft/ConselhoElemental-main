@@ -8,7 +8,9 @@ import {
   UNIDADE_DOSE, readBoticaSettings, validarItem, validarDose, validarQuantidade,
   pausadoAgora, frascoAberto, formaDe, type BoticaSettings, type FrascoBotica, type EntradaItem, type ItemBotica,
 } from '@/lib/botica/itens';
+import { chaveDaDose, chaveDoUso, diaAceitaLancamento } from '@/lib/alimentacao/da-botica';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { useMesaStore } from '../mesaStore';
 import { dateFromInput } from '@/lib/temporal/recurrence';
 import { agendaDoCiclo, dosesPorDia, pontosDoItem } from '@/lib/botica/itens';
 import type { Habit, HabitDailyEntry } from '@/types';
@@ -38,6 +40,17 @@ export function createBoticaSlice(_set: StoreSet, get: StoreGet) {
       const pontos = pontosDoItem(item);
       if (habit.plannedPoints !== pontos || habit.baseValue !== pontos) get().updateHabit(habit.id, { plannedPoints: pontos, baseValue: pontos });
     }
+  };
+
+  /** Item ligado ao Caldeirão: a tela pergunta se lança. Nada entra sozinho. */
+  const perguntarDaMesa = (item: ItemBotica, chave: string, dia: string) => {
+    if (item.mesa && diaAceitaLancamento(dia) && !get().foodEntries.some(entry => entry.dose === chave)) {
+      useMesaStore.getState().perguntar({ chave, itemId: item.id, dia });
+    }
+  };
+  const tirarDaMesa = (chave: string) => {
+    useMesaStore.getState().descartar(chave);
+    get().removeDoseFoods(chave);
   };
 
   /** Conclusão acompanha as doses: todas marcadas concluem o dia; desmarcar uma desfaz. */
@@ -137,6 +150,7 @@ export function createBoticaSlice(_set: StoreSet, get: StoreGet) {
         save({ ...current, pulos: current.pulos.filter(p => !(p.itemId === itemId && p.doseId === doseId && p.dateKey === key)) });
       }
       settleDay(itemId, date);
+      perguntarDaMesa(item, chaveDaDose(itemId, doseId, key), key);
       return entry.id;
     },
 
@@ -146,6 +160,7 @@ export function createBoticaSlice(_set: StoreSet, get: StoreGet) {
       const current = settings();
       save({ ...current, pulos: current.pulos.filter(p => !(p.itemId === itemId && p.doseId === doseId && p.dateKey === key)) });
       settleDay(itemId, date);
+      tirarDaMesa(chaveDaDose(itemId, doseId, key));
     },
 
     /** Pular não conta como dose: registra no histórico, não conclui nem desconta do estoque. */
@@ -164,9 +179,10 @@ export function createBoticaSlice(_set: StoreSet, get: StoreGet) {
       const valid = validarDose(dose, item.forma);
       const current = settings(), uso = { id: crypto.randomUUID(), itemId, dose: valid, dateKey: dailyDateKey(date), recordedAt: new Date().toISOString() };
       save({ ...current, usos: [...current.usos, uso] });
+      perguntarDaMesa(item, chaveDoUso(uso.id), uso.dateKey);
       return uso.id;
     },
-    undoBoticaUse: (usoId: string) => { const current = settings(); save({ ...current, usos: current.usos.filter(u => u.id !== usoId) }); },
+    undoBoticaUse: (usoId: string) => { const current = settings(); save({ ...current, usos: current.usos.filter(u => u.id !== usoId) }); tirarDaMesa(chaveDoUso(usoId)); },
 
     addBoticaPurchase: (itemId: string, quantidade: number, date: Date = new Date()) => {
       itemOf(itemId);

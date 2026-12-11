@@ -39,6 +39,7 @@ import { ScrollToTop } from '@/components/layout/ScrollToTop';
 import { FimDaTransicao } from '@/components/motion/TransicaoDePagina';
 import { ProvedorDeProgresso } from '@/components/feedback/ProvedorDeProgresso';
 import { AccountConnectionContext } from '@/lib/backup/account-connection-context';
+import { PerguntaDaMesa } from '@/components/botica/PerguntaDaMesa';
 import type { AccountSyncView } from '@/lib/backup/account-live-sync';
 import { qaBypassAuth } from '@/lib/dev/qa-bypass';
 import { PrimeiroAcesso } from '@/components/entry/PrimeiroAcesso';
@@ -105,6 +106,7 @@ function App() {
       <ActiveTimerBar />
       <AppUpdateNotice />
       <DayCloser />
+      <PerguntaDaMesa />
       <CarregadorDeFeriados />
       <RestoredLocalNotice />
       <AnimatePresence mode="wait">

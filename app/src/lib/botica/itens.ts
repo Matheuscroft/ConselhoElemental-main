@@ -8,6 +8,7 @@
  * O estoque nunca é um número gravado: é a soma das compras e ajustes menos as doses tomadas
  * (as do ciclo do item e os usos avulsos). Assim, dois aparelhos descontando juntos se somam.
  */
+import { validarLigacao, type LigacaoComAMesa } from '@/lib/alimentacao/da-botica';
 import type { RecurrenceConfig, RecurrenceType } from '@/types';
 import { validarAparencia, type AparenciaBotica } from './aparencia';
 import { dateFromInput, dateToInput, recurrenceMatchesDate, validateRecurrence } from '@/lib/temporal/recurrence';
@@ -105,6 +106,8 @@ export interface ItemBotica {
   validade?: string;
   /** Pausas do tratamento. A última sem `ate` está em andamento. Dias pausados não têm dose nem contam como esquecidos. */
   pausas?: PausaBotica[];
+  /** O que uma dose lança no Caldeirão, se a pessoa quiser (ADR-011). */
+  mesa?: LigacaoComAMesa;
 }
 export interface PausaBotica { de: string; ate?: string }
 export type TipoLancamento = 'compra' | 'ajuste';
@@ -116,7 +119,7 @@ export interface PuloDeDose { id: string; itemId: string; doseId: string; dateKe
 export interface FrascoBotica { id: string; itemId: string; abertoEm: string; acabouEm?: string; fechadoPor?: string; recordedAt: string }
 export interface BoticaSettings { itens: ItemBotica[]; lancamentos: LancamentoEstoque[]; usos: UsoAvulso[]; pulos: PuloDeDose[]; frascos: FrascoBotica[] }
 
-export const LIMITES = { compostosMax: 6, nomeMax: 60, textoMax: 200, doseMax: 100, horariosMax: 8, avisoMinDias: 1, avisoMaxDias: 90, quantidadeMax: 100000 } as const;
+export const LIMITES = { compostosMax: 6, nomeMax: 60, textoMax: 200, doseMax: 100, /** Pó e líquido se medem em g e ml. */ doseMaxEmMassa: 500, horariosMax: 8, avisoMinDias: 1, avisoMaxDias: 90, quantidadeMax: 100000 } as const;
 
 export const boticaVazia = (): BoticaSettings => ({ itens: [], lancamentos: [], usos: [], pulos: [], frascos: [] });
 const lista = <T,>(value: unknown, ok: (item: unknown) => item is T): T[] => Array.isArray(value) ? value.filter(ok) : [];
@@ -142,7 +145,7 @@ export interface EntradaItem {
   nome: string; principioAtivo?: string; concentracao?: string; compostos?: ReadonlyArray<CompostoBotica>; aparencia?: AparenciaBotica | null; forma: FormaBotica; categoria: CategoriaBotica;
   areaId?: string; subareaId?: string; instrucoes?: string; necessario: boolean;
   horarios: ReadonlyArray<{ id?: string; hora: string; dose: number }>;
-  recurrenceType: RecurrenceType; recurrenceConfig: RecurrenceConfig; inicio: string; fim?: string; avisoDias?: number; lembrarReabastecer?: boolean; validade?: string;
+  recurrenceType: RecurrenceType; recurrenceConfig: RecurrenceConfig; inicio: string; fim?: string; avisoDias?: number; lembrarReabastecer?: boolean; validade?: string; mesa?: LigacaoComAMesa;
 }
 
 const texto = (value: string | undefined, max: number, rotulo: string) => {
@@ -153,8 +156,9 @@ const texto = (value: string | undefined, max: number, rotulo: string) => {
 
 export function validarDose(dose: number, forma: FormaBotica): number {
   const { passo } = formaDe(forma);
-  if (!Number.isFinite(dose) || dose <= 0 || dose > LIMITES.doseMax || Math.abs(dose / passo - Math.round(dose / passo)) > 1e-9) {
-    throw new Error(`A dose precisa ser um múltiplo de ${String(passo).replace('.', ',')} ${unidadeDe(forma, passo)}, até ${LIMITES.doseMax}.`);
+  const maximo = forma === 'po' || forma === 'liquido' ? LIMITES.doseMaxEmMassa : LIMITES.doseMax;
+  if (!Number.isFinite(dose) || dose <= 0 || dose > maximo || Math.abs(dose / passo - Math.round(dose / passo)) > 1e-9) {
+    throw new Error(`A dose precisa ser um múltiplo de ${String(passo).replace('.', ',')} ${unidadeDe(forma, passo)}, até ${maximo}.`);
   }
   return dose;
 }
@@ -225,6 +229,7 @@ export function validarItem(entrada: EntradaItem, novoId: () => string): Omit<It
     inicio: entrada.inicio, ...(entrada.fim ? { fim: entrada.fim } : {}), avisoDias: aviso,
     ...(entrada.lembrarReabastecer === false ? { lembrarReabastecer: false } : {}),
     ...(entrada.validade ? { validade: entrada.validade } : {}),
+    ...(entrada.mesa ? { mesa: validarLigacao(entrada.mesa) } : {}),
     ...(aparencia ? { aparencia } : {}),
   };
 }

@@ -11,7 +11,7 @@ const texto = (valor: number | undefined) => valor === undefined ? '' : String(v
 const n = (valor: number) => valor.toLocaleString('pt-BR', { maximumFractionDigits: 0 });
 
 /** O prato montado com ingredientes de qualquer fonte; pesar a panela pronta dá o valor certo por 100 g. */
-export function FormularioDeReceita({ editando, aoSalvar }: { editando?: Alimento; aoSalvar: () => void }) {
+export function FormularioDeReceita({ editando, aoSalvar }: { editando?: Alimento; aoSalvar: (receita: Alimento) => void }) {
   const despensa = useAppStore(state => state.pantryFoods);
   const [taco, setTaco] = useState<Alimento[]>([]);
   const [nome, setNome] = useState(editando?.nome ?? '');
@@ -37,8 +37,7 @@ export function FormularioDeReceita({ editando, aoSalvar }: { editando?: Aliment
   return <form className="caldeirao-form" noValidate onSubmit={event => {
     event.preventDefault();
     try {
-      useAppStore.getState().saveRecipe({ nome, ingredientes, rendimentoG: opcional(rendimento), porcoes: opcional(porcoes) }, editando?.id);
-      aoSalvar();
+      aoSalvar(useAppStore.getState().saveRecipe({ nome, ingredientes, rendimentoG: opcional(rendimento), porcoes: opcional(porcoes) }, editando?.id));
     } catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não foi possível salvar.'); }
   }}>
     <label>Nome da receita<input value={nome} maxLength={80} onChange={event => setNome(event.target.value)} placeholder="Marmita da semana" /></label>

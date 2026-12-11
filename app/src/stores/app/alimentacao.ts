@@ -31,7 +31,7 @@ export const caldeiraoNosCiclos = (habits: readonly Habit[], hoje = new Date()):
 };
 
 /** Onde e quando entra um lançamento; a meta é a que a tela calculou. */
-export interface Destino { dia: string; refeicaoId: string; meta?: Meta | null }
+export interface Destino { dia: string; refeicaoId: string; meta?: Meta | null; /** Veio de uma dose da Botica. */ dose?: string }
 
 export function createAlimentacaoSlice(set: StoreSet, get: StoreGet) {
   const settings = (): AlimentacaoSettings => lerAlimentacao(get().user.alimentacao);
@@ -61,6 +61,7 @@ export function createAlimentacaoSlice(set: StoreSet, get: StoreGet) {
   };
   const onde = (destino: Destino) => ({
     id: crypto.randomUUID(), dia: destino.dia, refeicaoId: destino.refeicaoId, meta: destino.meta ?? null, criadoEm: new Date().toISOString(),
+    ...(destino.dose ? { dose: destino.dose } : {}),
   });
 
   /** Entra no diário: um alimento tira o "não comi" daquela refeição. */
@@ -102,7 +103,10 @@ export function createAlimentacaoSlice(set: StoreSet, get: StoreGet) {
       const copias = get().foodEntries.filter(item => origemIds.includes(item.id) && ehAlimento(item)).map(item => {
         const alvo = { ...destino, refeicaoId: destino.refeicaoId ?? item.refeicaoId };
         conferirDestino(alvo);
-        return { ...item, ...onde(alvo) };
+        // A cópia é um lançamento comum: desmarcar a dose antiga não a apaga.
+        const comida = { ...item };
+        delete comida.dose;
+        return { ...comida, ...onde(alvo) };
       });
       if (copias.length) incluir(copias);
       return copias.length;
@@ -117,6 +121,14 @@ export function createAlimentacaoSlice(set: StoreSet, get: StoreGet) {
       if (!atual) return;
       set(state => ({ foodEntries: state.foodEntries.filter(item => item.id !== id) }));
       settleDay(atual.dia);
+    },
+
+    /** Desmarcar a dose apaga o que ela lançou. */
+    removeDoseFoods: (dose: string) => {
+      const daDose = get().foodEntries.filter(item => item.dose === dose);
+      if (!daDose.length) return;
+      set(state => ({ foodEntries: state.foodEntries.filter(item => item.dose !== dose) }));
+      new Set(daDose.map(item => item.dia)).forEach(settleDay);
     },
 
     savePantryFood: (entrada: EntradaDeAlimento, id?: string): Alimento => {

@@ -148,3 +148,6 @@
 .botica-revisao dd { grid-column: 1; margin: 0; overflow-wrap: anywhere; }
 .botica-revisao > div > button { grid-column: 2; grid-row: 1 / span 2; }
 .botica-formatos .ds-elo { min-height: 44px; padding-inline: 14px; }
+/* A folha de criar alimento abre por cima do cadastro (que usa 60 e 61). */
+.botica-acima { z-index: 71; }
+body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }

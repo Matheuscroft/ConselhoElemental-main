@@ -4,6 +4,7 @@ import { CampoHora } from '@/components/cycles/CampoHora';
 import { RecurrenceEditor, resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
 import { PilulaIcone } from '@/components/botica/PilulaIcone';
 import { CampoConcentracao } from '@/components/botica/CampoConcentracao';
+import { CampoDaMesa } from '@/components/botica/CampoDaMesa';
 import { CORES, FORMATOS_COMPRIMIDO, aparenciaDe, corPorId, type AparenciaBotica } from '@/lib/botica/aparencia';
 import {
   CATEGORIAS, FORMAS, LIMITES, ORDEM_DAS_FORMAS, descreverCompostos, duracaoEmDias, fimPorDuracao, formaDe, totalDeDoses, unidadeDe,
@@ -132,6 +133,7 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
     {r.lembrar && <label>Avisar quando durar menos de (dias)<input type="number" min={LIMITES.avisoMinDias} max={LIMITES.avisoMaxDias} value={r.avisoDias} onChange={event => aoMudar({ avisoDias: event.target.value })} /></label>}
     <label>Validade da embalagem (opcional)<input type="date" value={r.validade} onChange={event => aoMudar({ validade: event.target.value })} /></label>
     <label>Instruções curtas (opcional)<input maxLength={LIMITES.textoMax} value={r.instrucoes} onChange={event => aoMudar({ instrucoes: event.target.value })} /></label>
+    {(r.categoria === 'suplemento' || r.mesa) && <CampoDaMesa valor={r.mesa} aoMudar={mesa => aoMudar({ mesa })} />}
   </>;
 
   const linhas: { id: EtapaId; rotulo: string; valor: string }[] = [
@@ -149,6 +151,7 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
     { id: 'estoque', rotulo: 'Reabastecimento', valor: r.lembrar ? `Avisar quando durar menos de ${r.avisoDias} dias` : 'Sem aviso' },
     ...(r.validade ? [{ id: 'estoque' as const, rotulo: 'Validade', valor: dataBr(r.validade) }] : []),
     ...(r.instrucoes.trim() ? [{ id: 'estoque' as const, rotulo: 'Instruções', valor: r.instrucoes.trim() }] : []),
+    ...(r.mesa?.alvo ? [{ id: 'estoque' as const, rotulo: 'Caldeirão', valor: 'Perguntar ao marcar a dose' }] : []),
   ];
   const telaRevisar = <>
     <div className="botica-revisao-topo"><PilulaIcone forma={r.forma} aparencia={r.aparencia} tamanho={52} /><strong>{r.nome.trim() || 'Sem nome'}</strong></div>

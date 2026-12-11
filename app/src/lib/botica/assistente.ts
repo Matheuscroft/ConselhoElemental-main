@@ -3,6 +3,7 @@
  * (tipo, nome e compostos, aparência, frequência, horários, estoque) e uma tela final para revisar e salvar.
  * Puro: o rascunho e a validação de cada tela vivem aqui; a tela só desenha e navega.
  */
+import { validarLigacao, type LigacaoComAMesa } from '@/lib/alimentacao/da-botica';
 import type { RecurrenceConfig, RecurrenceType } from '@/types';
 import { dateToInput } from '@/lib/temporal/recurrence';
 import type { AparenciaBotica } from './aparencia';
@@ -36,7 +37,16 @@ export interface Rascunho {
   estoque: string;
   /** O estoque que o app calculava ao abrir o assistente (só na edição), para lançar apenas a diferença. */
   estoqueBase: number | null;
+  /** Ligação com o Caldeirão; ausente = não lançar. `alvo` é "alimento:id" ou "salva:id". */
+  mesa?: { alvo: string; gramas: string; refeicaoId: string };
 }
+
+/** O rascunho da ligação como o item a guarda. */
+export const ligacaoDe = (mesa: Rascunho['mesa']): LigacaoComAMesa | undefined => {
+  if (!mesa?.alvo) return undefined;
+  const [tipo, ...id] = mesa.alvo.split(':');
+  return { tipo: tipo as LigacaoComAMesa['tipo'], id: id.join(':'), refeicaoId: mesa.refeicaoId, ...(tipo === 'alimento' ? { gramas: Number(mesa.gramas.replace(',', '.')) } : {}) };
+};
 
 export const rascunhoNovo = (): Rascunho => ({
   nome: '', aparencia: null, compostos: [{ nome: '', concentracao: '' }], forma: 'comprimido', categoria: 'remedio', necessario: false,
@@ -54,6 +64,7 @@ export const rascunhoDe = (item: ItemBotica, estoque: number | null, comCompras:
   duracao: item.fim ? String(duracaoEmDias(item.inicio, item.fim) ?? '') : '',
   lembrar: item.lembrarReabastecer !== false,
   estoque: comCompras && estoque !== null ? String(Math.max(0, estoque)) : '', estoqueBase: estoque,
+  ...(item.mesa ? { mesa: { alvo: `${item.mesa.tipo}:${item.mesa.id}`, gramas: item.mesa.gramas ? String(item.mesa.gramas).replace('.', ',') : '', refeicaoId: item.mesa.refeicaoId } } : {}),
 });
 
 export const entradaDe = (r: Rascunho): EntradaItem => ({
@@ -61,6 +72,7 @@ export const entradaDe = (r: Rascunho): EntradaItem => ({
   horarios: r.necessario ? [] : r.horarios.map(h => ({ ...(h.id ? { id: h.id } : {}), hora: h.hora, dose: Number(h.dose.replace(',', '.')) })),
   recurrenceType: r.agenda.type, recurrenceConfig: r.agenda.config, inicio: r.inicio, ...(r.fim ? { fim: r.fim } : {}), avisoDias: Number(r.avisoDias),
   ...(r.lembrar ? {} : { lembrarReabastecer: false }), ...(r.validade ? { validade: r.validade } : {}), instrucoes: r.instrucoes,
+  ...(r.mesa?.alvo ? { mesa: ligacaoDe(r.mesa) } : {}),
 });
 
 /** As telas que valem para este rascunho: "quando necessário" não tem horários. */
@@ -107,7 +119,8 @@ export function validarEtapa(etapa: EtapaId, r: Rascunho): string | null {
       if (quantidade !== null && (!Number.isFinite(quantidade) || quantidade < 0 || quantidade > LIMITES.quantidadeMax)) return 'Informe quanto há agora: zero ou mais.';
       const dias = Number(r.avisoDias);
       if (r.lembrar && (!Number.isInteger(dias) || dias < LIMITES.avisoMinDias || dias > LIMITES.avisoMaxDias)) return `O aviso vai de ${LIMITES.avisoMinDias} a ${LIMITES.avisoMaxDias} dias.`;
-      return null;
+      const ligacao = ligacaoDe(r.mesa);
+      return ligacao ? mensagem(() => validarLigacao(ligacao)) : null;
     }
     case 'revisar': return mensagem(() => validarItem(entradaDe(r), () => 'x'));
   }

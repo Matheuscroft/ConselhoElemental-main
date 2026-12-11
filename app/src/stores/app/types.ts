@@ -257,6 +257,7 @@ export interface AppState {
   saveSavedMeal: (nome: string, entradaIds: readonly string[]) => void;
   addSavedMeal: (id: string, destino: Destino) => void;
   removeSavedMeal: (id: string) => void;
+  removeDoseFoods: (dose: string) => void;
   addQuickFood: (destino: Destino, entrada: { nome?: string; kcal: number; proteina?: number | null }) => Lancamento;
   repeatFoods: (origemIds: readonly string[], destino: { dia: string; refeicaoId?: string; meta?: Meta | null }) => number;
   skipMeal: (destino: Destino) => void;
