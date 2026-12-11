@@ -1,7 +1,7 @@
 ---
 title: "ADR-013: Módulo Astrologia"
 date: "2026-12-10"
-status: "Aceito — desenho, ordem, padrões e nomes aprovados por Matheus em 10/12/2026; fase 1 publicada em 10/12/2026; fase 2 publicada em 11/12/2026; fase 3 implementada em 11/12/2026, ainda não publicada"
+status: "Aceito — desenho, ordem, padrões e nomes aprovados por Matheus em 10/12/2026; fase 1 publicada em 10/12/2026; fase 2 publicada em 11/12/2026; fase 3 publicada em 11/12/2026"
 ---
 
 # ADR-013: Módulo Astrologia

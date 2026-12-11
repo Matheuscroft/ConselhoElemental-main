@@ -245,7 +245,7 @@ Módulos da área Espiritualidade, começando pela astrologia numa página nova;
 1. [x] **Nomes** — Matheus, 10/12/2026: a astrologia fica com **Astrolábio** (`/astrolabio`) e a análise de dados passa a **Panorama** (`/panorama`), com as mesmas abas e números. A troca no código sai junto com a fase 1.
 2. [x] **Fase 1, Meu mapa e Céu de hoje** — 10/12/2026 · `57a8beb`, sem migração e sem pontos: Astrolábio e Panorama, hora e cidade de nascimento, 11.367 cidades (GeoNames), roda com casas e aspectos, listas, textos "em revisão" e céu de hoje; 4 mapas fictícios conferidos com o Swiss Ephemeris (ADR-013). A revisão dos textos segue em aberto.
 3. [x] **Fase 2, Trânsitos** — 11/12/2026 · `3745989`, sem migração e sem pontos: terceira aba do Astrolábio com os trânsitos em curso e os dos próximos 30 dias, início, picos e fim, tolerância de 1° (ADR-013).
-4. [ ] **Fase 3, Relações** — feita em 11/12/2026, sem pontos: pessoas com apelido, comparação em afinidades, encontros e tensões, casas de um no outro e o mapa de cada pessoa, sem nota (ADR-013). **Falta** o "sim" de Matheus para a migração `20261211190000_sync_astrologia.sql` e publicar.
+4. [x] **Fase 3, Relações** — 11/12/2026 · `d0c1649`, sem pontos: pessoas com apelido, comparação em afinidades, encontros e tensões, casas de um no outro e o mapa de cada pessoa, sem nota (ADR-013). Migração `20261211190000_sync_astrologia.sql` aplicada com o "sim" de Matheus em 11/12/2026.
 5. [ ] **Fase 4** — revolução solar, retorno de Saturno, diário do céu, cruzamento com a Maré.
 6. [ ] **Chakras** — módulo próprio, depois da astrologia e do Oráculo (seção R). Ideia inicial: autoavaliação, práticas e meditação. Desenho a fazer, em ADR próprio.
 
