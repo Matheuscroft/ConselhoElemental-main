@@ -21,6 +21,7 @@
 .sp-cartao[data-cartao='leitura'] { --sp-acento: var(--element-ar); }
 .sp-cartao[data-cartao='idiomas'] { --sp-acento: var(--element-ar); }
 .sp-cartao[data-cartao='metas'] { --sp-acento: rgb(var(--el-gold)); }
+.sp-cartao[data-cartao='astrolabio'] { --sp-acento: var(--element-agua); }
 .sp-cartao[data-cartao='mare'] { --sp-acento: var(--element-agua); }
 .sp-cartao[data-cartao='oraculo'] { --sp-acento: var(--element-agua); }
 .sp-oraculo { display: flex; align-items: center; gap: 14px; flex: 1; min-height: 0; min-width: 0; }
