@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 11/12/2026 · `aacc9b0` · Caldeirão: a busca ganha as tabelas do IBGE (1.293 itens que a TACO não traz, como o leite de vaca líquido), cada resultado diz de qual tabela veio, e a receita mostra ml para o que é por 100 ml.
 - 11/12/2026 · `5d3981f` · Botica → Caldeirão: um suplemento pode apontar para um alimento, receita ou refeição salva; ao marcar a dose o app pergunta (Lançar, Foi diferente, Só marcar) e desmarcar apaga o que ela lançou. Dá para criar o alimento ou a receita de dentro do cadastro; dose em pó e líquido vai até 500. Sem regra de pontos nova.
 - 11/12/2026 · `398256d` · Caldeirão: anel de calorias com quanto falta, barras de proteína, carbo e gordura no dia e as quatro em cada refeição (parte da meta do dia); quando a meta não pode ser calculada, a tela diz o que falta, e a data de nascimento se preenche em Corpo e metas.
 - 10/12/2026 · `a202350` · Manutenção: dois testes que dependiam do dia de hoje barravam a publicação a partir de 11/12; o app não mudou. Com isso entram no ar os mapas de `ed8f5c7`.
