@@ -43,7 +43,7 @@ Cada tópico tem trilha, nível, nome, resumo curto em português e exemplo.
 | Situações | Pedir comida, entrevista, e-mail formal | Todos |
 | Escrita | Kana e kanji; hangul; pinyin, tons e caracteres | Japonês, coreano, chinês |
 
-**Estados de um tópico:** não vi, estudando, domino, revisar. A pessoa pode marcar um nível inteiro de uma vez ("domino todo o A1") e corrigir as exceções. Tópico dominado há algumas semanas volta com a pergunta "continua firme?", sem mudar de estado sozinho.
+**Estados de um tópico:** não vi, estudando, domino, revisar. A pessoa pode marcar um nível inteiro de uma vez ("domino todo o A1") e corrigir as exceções. Tópico dominado há 30 dias ou mais volta com a pergunta "continua firme?" (Firme, Revisar ou Depois), sem mudar de estado sozinho.
 
 **O mapa é da pessoa:** ela acrescenta, esconde e reordena tópicos. Num idioma sem mapa pronto, monta o próprio (por exemplo, pelo índice do livro que usa).
 
@@ -72,7 +72,7 @@ Três coisas separadas, nunca somadas num número só:
 
 ### Sessão de estudo
 
-- Um ciclo do **idioma da vez** (`sourceModule: 'modulo_idiomas'`, `sourceRefId` com o id do idioma), com o idioma trocável no cartão, como o livro na Leitura. Pelo Executar, com cronômetro, ou pelo checkbox, com o tempo previsto.
+- Um ciclo do **idioma da vez** (`sourceModule: 'modulo_idiomas'`, `sourceRefId` com o id do idioma), com o idioma trocável no cartão, como o livro na Leitura. O ciclo é um só e pode ter um idioma ou vários em sequência (`ciclo` em cada idioma é a posição): depois de cada sessão a vez passa ao próximo, sem meta e sem trava, e a pessoa escolhe outro no dia se quiser (Matheus, 11/12/2026). Pelo Executar, com cronômetro, ou pelo checkbox, com o tempo previsto.
 - Ao fechar, a pessoa informa, tudo opcional: **tópico** do mapa, **habilidades** praticadas e **fonte** (Duolingo, aula, livro, série, conversa, outra). Pode mudar o estado do tópico ali mesmo.
 - Nada disso muda os pontos da sessão.
 

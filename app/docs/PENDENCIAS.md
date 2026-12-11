@@ -232,10 +232,11 @@ Módulo para acompanhar o estudo de idiomas em Comunicação › Idiomas: o mapa
 
 0. [x] **Decisões de Matheus** — 10/12/2026: mapa de conteúdos como centro do módulo; começar com inglês, e no mínimo também espanhol, alemão, italiano, francês, japonês, chinês e coreano; sessão paga como a Leitura (**base 5, régua de tempo dos Ciclos, em Ar**) e **marcar "domino" não paga**; o módulo se chama **Idiomas** (`/idiomas`); a revisão do mapa fica para depois. Harmonia do dia, Faísca e marcos de consistência valem como na Leitura (confirmado em 10/12/2026).
 1. [ ] **Fase 0, mapa do inglês** — rascunho escrito em 10/12/2026 (`src/lib/idiomas/mapa-ingles.ts`, 189 tópicos; a tela da fase 1 o mostra como "em revisão"). **Falta a revisão**, a começar pelos tópicos com `conferir`; Matheus deixou para depois, e ela não segura a fase 1.
-2. [x] **Fase 1, base só com inglês** — 10/12/2026 · `c177655`: cadastro, mapa com estados, ciclo, sessão com tópico, habilidade e fonte, tela, cartões, tabela `languages` no sync, testes. Do desenho do ADR-012 ficaram para depois a pergunta "continua firme?" em tópico dominado há semanas e o aviso de estudo que não bate com a meta.
+2. [x] **Fase 1, base só com inglês** — 10/12/2026 · `c177655`: cadastro, mapa com estados, ciclo, sessão com tópico, habilidade e fonte, tela, cartões, tabela `languages` no sync, testes. Do desenho do ADR-012 ficou para depois o aviso de estudo que não bate com a meta (a pergunta "continua firme?" saiu em `c68d928`).
 3. [x] **Fase 2, outros mapas** — 10/12/2026 · `909988b` e `ed8f5c7`: espanhol, italiano, francês, alemão, japonês, coreano e chinês, na tela como "em revisão" (fontes no ADR-012). A revisão por quem domina cada idioma segue em aberto.
 4. [ ] **Fase 3, conveniência** — checklist de habilidades, provas e certificados, vocabulário próprio com revisão espaçada, ligação com a Biblioteca, exportar.
 5. [x] **Página própria para cada idioma** (pedido de Matheus) — 11/12/2026 · `749d907`: cartões com bandeira na entrada e o mapa na página do idioma.
+6. [x] **Bandeira, ciclo em sequência e "continua firme?"** (pedido de Matheus) — 11/12/2026 · `c68d928`: bandeira escolhida por idioma; ciclo com um ou vários idiomas que se revezam, com o próximo sugerido e sem meta nem trava; pergunta para tópico dominado há 30 dias ou mais (Firme, Revisar, Depois). Sem migração e sem pontos.
 
 ## Q. Espiritualidade: astrologia e chakras (Matheus, 10/12/2026)
 
