@@ -4,7 +4,9 @@ import { lunarSnapshot, nextLunarQuarters } from '@/components/temporal/celestia
 import { useHemisphereView } from '@/components/temporal/celestial/useHemisphereView';
 import { useLiveDate } from '@/components/temporal/celestial/useLiveDate';
 import { ceuEm, DIAS_DE_MUDANCAS, proximasMudancas } from '@/lib/astrologia/ceu';
+import { dicasDoCeu } from '@/lib/astrologia/dicas';
 import { grauNoSigno, textoDaPosicao } from '@/lib/astrologia/zodiaco';
+import { Dicas } from './Dicas';
 import { GlifoSigno } from './Glifos';
 import { Leitura } from './Leitura';
 import { ListaDeAspectos, ListaDeAstros, Secao } from './Listas';
@@ -22,6 +24,7 @@ export function CeuDeHoje() {
   const lua = useMemo(() => lunarSnapshot(agora), [agora]);
   const fases = useMemo(() => nextLunarQuarters(agora), [agora]);
   const mudancas = useMemo(() => proximasMudancas(agora), [agora]);
+  const dicas = useMemo(() => dicasDoCeu(ceu), [ceu]);
   const [hemisferio] = useHemisphereView();
   const [aberto, setAberto] = useState<Item | null>(null);
 
@@ -38,6 +41,8 @@ export function CeuDeHoje() {
         <p className="astro-nota">{fases[0].name} em {diaEHora(fases[0].at)}</p>
       </div>
     </section>
+
+    <Secao titulo="Dicas do dia"><Dicas dicas={dicas} /></Secao>
 
     <p className="astro-resumo">{retrogrados.length ? `Em movimento retrógrado: ${retrogrados.join(', ')}.` : 'Nenhum astro retrógrado agora.'}</p>
 

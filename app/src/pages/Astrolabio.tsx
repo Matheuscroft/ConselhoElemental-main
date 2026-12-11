@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { CeuDeHoje } from '@/components/astrologia/CeuDeHoje';
 import { MeuMapa } from '@/components/astrologia/MeuMapa';
 import { Relacoes } from '@/components/astrologia/Relacoes';
@@ -43,7 +43,7 @@ function Workspace() {
         <TabsContent value="transitos"><Transitos onCadastrar={() => setParams({ aba: 'mapa' }, { replace: true })} /></TabsContent>
         <TabsContent value="relacoes"><Relacoes /></TabsContent>
       </Tabs>
-      <p className="astro-nota astro-rodape">A astrologia aqui é um convite à reflexão e não dá pontos. Procurando a análise da sua jornada? Ela agora se chama <Link to="/panorama">Panorama</Link>.</p>
+      <p className="astro-nota astro-rodape">A astrologia aqui é um convite à reflexão e não dá pontos.</p>
     </div>
   </>;
 }

@@ -60,7 +60,7 @@ A análise muda de nome, rota, ícone e capa, sem perder nada: mesmas abas, mesm
 
 ### Depois (fase 4)
 
-Revolução solar, retorno de Saturno, diário do céu, cruzamento com a Maré. Quíron não está na biblioteca atual; só entra se aparecer fonte com licença compatível.
+Revolução solar e retornos (fase 4a, publicada), diário do céu e cruzamento com a Maré (fase 4b, em aberto). Quíron não está na biblioteca atual; só entra se aparecer fonte com licença compatível.
 
 ## Como a fase 1 ficou
 
@@ -104,6 +104,16 @@ Quarta aba do Astrolábio, "Relações". Cálculo em `src/lib/astrologia/relacoe
 - **Comparação:** os 10 astros, o Ascendente e o Meio do Céu dos dois lados. Pares em que os dois são astros lentos ficam de fora, porque valem para uma geração inteira. Tolerância de 6° com Sol, Lua ou Ascendente, 4° entre os demais e 3° no sextil (escolha da implementação). Sem a hora de um lado, saem a Lua, o Ascendente e o Meio do Céu desse lado.
 - **Na tela:** Sol, Lua e Ascendente lado a lado; "Afinidades" (trígono e sextil), "Encontros" (conjunção) e "Tensões" (quadratura e oposição), cinco por vez e **sem contagem nem nota**; "Onde um chega no outro" (Sol, Lua, Vênus e Marte de um nas casas do outro); e o mapa completo da pessoa, que pode ser alterado ou apagado.
 - **Textos:** montados com os temas dos dois pontos e uma pergunta para conversar, "em revisão".
+
+## Como a fase 4a ficou
+
+Dicas do dia, revolução solar e retornos, sem tabela nova e sem pontos.
+
+- **Dicas do dia** (`src/lib/astrologia/dicas.ts`, `src/components/astrologia/Dicas.tsx`): no Céu de hoje, a Lua do dia (um texto por signo), os aspectos a até 3° com Sol, Lua, Mercúrio, Vênus ou Marte (no máximo 2 de atrito, 1 conjunção e 2 de fluxo) e Mercúrio, Vênus ou Marte retrógrados. Nos Trânsitos, as três dicas mais fortes dos trânsitos em curso do mapa. Cada dica tem o conselho ("Evite conflitos"), o aspecto de onde vem ("Marte em quadratura com Saturno"), o que pode trazer e um gesto. Atrito (quadratura, oposição) pede cuidado, trígono e sextil são fluxo, conjunção é atenção. O título vem do astro que "manda" no par (Marte no atrito, Vênus no fluxo). Escolha da implementação: texto montado por astro (o excesso, o que favorece e um gesto), em vez de um texto por par de astros.
+- **Limites de tom:** reflexão, sem previsão, saúde, dinheiro ou destino; o teste varre o ano inteiro atrás de palavras proibidas. Aparece "Um convite à reflexão, não uma previsão" e "Textos em revisão".
+- **Revolução solar** (`ciclos.ts`): o instante exato em que o Sol volta à longitude do nascimento, no aniversário do ano (ou do ano seguinte, 30 dias depois dele), na hora do relógio do aparelho, com a Lua do instante e o céu do instante. Sem a hora de nascimento é dito que o instante varia até 12 horas. O Ascendente da revolução depende de onde a pessoa estiver e fica de fora.
+- **Retornos de Saturno e de Júpiter** (`ciclos.ts`): as passagens do astro pelo ponto do nascimento até os 90 anos, agrupadas quando ele vai e volta (até três). Conferidos contra as posições do próprio motor (menos de 0,01°).
+- Ambos ficam no fim da aba Trânsitos.
 
 ## Cálculo
 

@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react';
 import { useLiveDate } from '@/components/temporal/celestial/useLiveDate';
+import { dicasDoMapa } from '@/lib/astrologia/dicas';
 import { calcularMapa } from '@/lib/astrologia/mapa';
 import { mapaPronto } from '@/lib/astrologia/nascimento';
 import { DIAS_ADIANTE, ORBE_DE_TRANSITO, transitosDe, type PontoNatal, type Transito } from '@/lib/astrologia/transitos';
+import { Ciclos } from './Ciclos';
+import { Dicas } from './Dicas';
 import { GlifoAstro } from './Glifos';
-import { diaCurto, itemDoTransito, periodoDoTransito, tituloDoTransito, type Item } from './itens';
+import { diaCurto, itemDoTransito, nomeDoPonto, periodoDoTransito, tituloDoTransito, type Item } from './itens';
 import { Leitura } from './Leitura';
 import { Secao } from './Listas';
 import { useAstrologia } from './useAstrologia';
@@ -19,6 +22,7 @@ export function Transitos({ onCadastrar }: { onCadastrar: () => void }) {
   const agora = useMemo(() => new Date(dia * 86_400_000 + 43_200_000), [dia]);
   const mapa = useMemo(() => nascimento && mapaPronto(dados, nascimento) ? calcularMapa(nascimento, dados) : null, [dados, nascimento]);
   const lista = useMemo(() => mapa ? transitosDe(mapa, agora) : [], [mapa, agora]);
+  const dicas = useMemo(() => dicasDoMapa(lista, nomeDoPonto), [lista]);
   const [aberto, setAberto] = useState<Item | null>(null);
 
   if (!mapa) {
@@ -35,6 +39,8 @@ export function Transitos({ onCadastrar }: { onCadastrar: () => void }) {
   return <div className="astro-aba">
     {!mapa.angulos && <p className="astro-aviso">Sem a hora de nascimento, ficam de fora a Lua, o Ascendente e o Meio do Céu, e as datas são aproximadas.</p>}
 
+    {dicas.length > 0 && <Secao titulo="Dicas para o seu mapa"><Dicas dicas={dicas} /></Secao>}
+
     <Secao titulo="De fundo, por meses">
       <Lista transitos={emCurso.filter(t => t.lento)} agora={agora} onAbrir={abrir} vazio="Nenhum trânsito longo agora." />
     </Secao>
@@ -44,6 +50,8 @@ export function Transitos({ onCadastrar }: { onCadastrar: () => void }) {
     <Secao titulo={`Começam nos próximos ${DIAS_ADIANTE} dias`}>
       <Lista transitos={adiante} agora={agora} onAbrir={abrir} vazio="Nenhum por enquanto." />
     </Secao>
+
+    <Ciclos mapa={mapa} nascimento={nascimento!} agora={agora} />
 
     <p className="astro-nota">Contam os astros a até {ORBE_DE_TRANSITO}° do ângulo exato. Na régua, o losango é o pico (vazado quando só chega perto) e o traço claro é hoje. A Lua fica de fora, porque o trânsito dela dura horas.</p>
     <Leitura item={aberto} doCeu onClose={() => setAberto(null)} />

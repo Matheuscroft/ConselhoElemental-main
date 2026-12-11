@@ -4,6 +4,7 @@
  * montados com o que o astro, o signo e a casa representam.
  */
 import type { AstroId } from './astros';
+import type { AstroDeRetorno } from './ciclos';
 import type { TipoDeAspecto } from './aspectos';
 import type { PontoNatal } from './transitos';
 
@@ -160,3 +161,24 @@ export function textoDaLigacao(meu: PontoNatal, dele: PontoNatal, tipo: TipoDeAs
 }
 
 export const textoDaChegada = (casa: number): string => `Essa presença pode se fazer notar no que envolve ${TEMA_DA_CASA[casa - 1]}.`;
+
+/* ---------- Ciclos (fase 4) ---------- */
+export const TEXTO_DA_REVOLUCAO: readonly string[] = [
+  'A revolução solar é o instante em que o Sol volta ao ponto exato do zodíaco em que estava no seu nascimento. Costuma ser lida como o clima do ano que começa a cada aniversário.',
+  'Nesse instante, o céu fica como uma fotografia do tema do ano. Ela não prevê nada: serve de pretexto para olhar para o que vem.',
+  'Para refletir: o que você quer levar de um aniversário para o outro?',
+];
+export const TEXTO_SEM_HORA_DA_REVOLUCAO = 'Sem a hora de nascimento, o Sol de referência é o do meio-dia, e o instante pode variar até 12 horas.';
+
+export const TEXTO_DO_RETORNO: Record<AstroDeRetorno, readonly string[]> = {
+  saturno: [
+    'O retorno de Saturno acontece quando Saturno volta ao ponto em que estava no seu nascimento, por volta dos 29, dos 58 e dos 87 anos. Costuma ser lido como um tempo de balanço sobre responsabilidade, limites e o que foi construído.',
+    'Para refletir: o que já está firme na sua vida, e o que você carrega por obrigação e não por escolha?',
+  ],
+  jupiter: [
+    'O retorno de Júpiter acontece quando Júpiter volta ao ponto em que estava no seu nascimento, a cada 12 anos mais ou menos. Costuma ser lido como um tempo de renovar a confiança e rever aonde se quer crescer.',
+    'Para refletir: o que merece mais espaço no próximo ciclo de 12 anos?',
+  ],
+};
+export const TEXTO_DAS_PASSAGENS_DO_RETORNO = 'Visto da Terra, o astro anda para trás no meio do caminho e passa pelo ponto até três vezes. As passagens contam como um retorno só.';
+

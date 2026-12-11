@@ -247,8 +247,9 @@ Módulos da área Espiritualidade, começando pela astrologia numa página nova;
 2. [x] **Fase 1, Meu mapa e Céu de hoje** — 10/12/2026 · `57a8beb`, sem migração e sem pontos: Astrolábio e Panorama, hora e cidade de nascimento, 11.367 cidades (GeoNames), roda com casas e aspectos, listas, textos "em revisão" e céu de hoje; 4 mapas fictícios conferidos com o Swiss Ephemeris (ADR-013). A revisão dos textos segue em aberto.
 3. [x] **Fase 2, Trânsitos** — 11/12/2026 · `3745989`, sem migração e sem pontos: terceira aba do Astrolábio com os trânsitos em curso e os dos próximos 30 dias, início, picos e fim, tolerância de 1° (ADR-013).
 4. [x] **Fase 3, Relações** — 11/12/2026 · `d0c1649`, sem pontos: pessoas com apelido, comparação em afinidades, encontros e tensões, casas de um no outro e o mapa de cada pessoa, sem nota (ADR-013). Migração `20261211190000_sync_astrologia.sql` aplicada com o "sim" de Matheus em 11/12/2026.
-5. [ ] **Fase 4** — revolução solar, retorno de Saturno, diário do céu, cruzamento com a Maré.
-6. [ ] **Chakras** — módulo próprio, depois da astrologia e do Oráculo (seção R). Ideia inicial: autoavaliação, práticas e meditação. Desenho a fazer, em ADR próprio.
+5. [x] **Fase 4a, Dicas do dia, revolução solar e retornos** — 11/12/2026 · `HASH`, sem migração e sem pontos: dicas curtas de cuidado e de fluxo no Céu de hoje e nos Trânsitos (a Lua do dia, os aspectos mais fechados, os retrógrados rápidos e os trânsitos do mapa), a revolução solar do próximo aniversário e os retornos de Saturno e de Júpiter (ADR-013). Saiu também o aviso "Procurando a análise da sua jornada?" do rodapé.
+6. [ ] **Fase 4b** — diário do céu (a tabela `astro_entries` já aceita `kind = 'diario'`, sem nova migração) e cruzamento com a Maré.
+7. [ ] **Chakras** — módulo próprio, depois da astrologia e do Oráculo (seção R). Ideia inicial: autoavaliação, práticas e meditação. Desenho a fazer, em ADR próprio.
 
 ## R. Oráculo: tarô (Matheus, 10/12/2026)
 
