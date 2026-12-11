@@ -164,6 +164,8 @@ export function toRecords(states: SavedStates): SyncRow[] {
   items(core.metasDoCeu ?? [], 'metasDoCeu').forEach((item, index) => add('period_goals', idOf(item, 'metasDoCeu'), idOf(item, 'metasDoCeu', 'tipo'), null, index, item));
   // Astrolábio (ADR-013): one row per person whose chart is compared with the owner's.
   items(core.pessoasDoAstrolabio ?? [], 'pessoasDoAstrolabio').forEach((item, index) => add('astro_entries', idOf(item, 'pessoasDoAstrolabio'), 'pessoa', null, index, item));
+  // Diário do céu (ADR-013, fase 4b): one row per day; the id is the day, the same in every device.
+  items(core.diarioDoCeu ?? [], 'diarioDoCeu').forEach((item, index) => add('astro_entries', idOf(item, 'diarioDoCeu'), 'diario', null, index, item));
   items(core.customAreas, 'customAreas').forEach((item, index) => add('custom_areas', idOf(item, 'customAreas'), 'area', null, index, item));
   if (!record(core.customSubareas)) fail('customSubareas não é um objeto');
   const subareas = core.customSubareas as Data;
@@ -250,6 +252,7 @@ export function fromRecords(rows: readonly SyncRow[]): SavedStates {
     ...(of('oracle_entries', 'leitura').length ? { leiturasDoOraculo: datas('oracle_entries', 'leitura') } : {}),
     ...(of('period_goals').length ? { metasDoCeu: datas('period_goals') } : {}),
     ...(of('astro_entries', 'pessoa').length ? { pessoasDoAstrolabio: datas('astro_entries', 'pessoa') } : {}),
+    ...(of('astro_entries', 'diario').length ? { diarioDoCeu: datas('astro_entries', 'diario') } : {}),
     user: profile.user,
     onboarding: profile.onboarding,
     customSubareas: subareas,

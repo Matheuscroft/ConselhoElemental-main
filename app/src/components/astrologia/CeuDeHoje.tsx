@@ -7,6 +7,7 @@ import { ceuEm, DIAS_DE_MUDANCAS, proximasMudancas } from '@/lib/astrologia/ceu'
 import { dicasDoCeu } from '@/lib/astrologia/dicas';
 import { grauNoSigno, textoDaPosicao } from '@/lib/astrologia/zodiaco';
 import { Dicas } from './Dicas';
+import { DiarioDoCeu, HumorEALua } from './DiarioDoCeu';
 import { GlifoSigno } from './Glifos';
 import { Leitura } from './Leitura';
 import { ListaDeAspectos, ListaDeAstros, Secao } from './Listas';
@@ -59,6 +60,9 @@ export function CeuDeHoje() {
       </li>)}</ul> : <p className="astro-nota">Nenhuma nos próximos {DIAS_DE_MUDANCAS} dias.</p>}
       <p className="astro-nota">Próximos {DIAS_DE_MUDANCAS} dias, no relógio deste aparelho. Zodíaco tropical; Sol agora em {textoDaPosicao(ceu.posicoes[0].longitude)}.</p>
     </Secao>
+
+    <DiarioDoCeu hoje={agora} />
+    <HumorEALua />
 
     <Leitura item={aberto} doCeu onClose={() => setAberto(null)} />
   </div>;

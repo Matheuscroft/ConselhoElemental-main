@@ -122,6 +122,7 @@ export const useAppStore = create<AppState>()(
         leiturasDoOraculo: state.leiturasDoOraculo,
         metasDoCeu: state.metasDoCeu,
         pessoasDoAstrolabio: state.pessoasDoAstrolabio,
+        diarioDoCeu: state.diarioDoCeu,
       }),
     }
   )

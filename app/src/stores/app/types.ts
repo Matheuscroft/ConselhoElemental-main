@@ -4,6 +4,7 @@ import type { PropostaDoRascunho } from '@/components/criacao/exemplos-de-criaca
 import type { EntradaIdioma, EstadoDoTopico, Fonte, Habilidade, Idioma, Marca } from '@/lib/idiomas/idiomas';
 import type { EntradaDeProva } from '@/lib/idiomas/conveniencia';
 import type { Trilha } from '@/lib/idiomas/mapa';
+import type { NotaDoCeu } from '@/lib/astrologia/diario';
 import type { Pessoa } from '@/lib/astrologia/relacoes';
 import type { Gesto, Leitura } from '@/lib/oraculo/leitura';
 import type { PlanoDeEstudo } from './idiomas';
@@ -261,6 +262,9 @@ export interface AppState {
   pessoasDoAstrolabio: Pessoa[];
   salvarPessoa: (pessoa: Pessoa) => void;
   apagarPessoa: (id: string) => void;
+  diarioDoCeu: NotaDoCeu[];
+  salvarNotaDoCeu: (dia: string, texto: string, agora?: Date) => void;
+  apagarNotaDoCeu: (dia: string) => void;
 
   // ========== OFÍCIO (src/stores/app/oficio.ts) ==========
   workJobs: Oficio[];

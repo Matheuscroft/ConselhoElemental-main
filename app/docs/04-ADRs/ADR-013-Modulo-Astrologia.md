@@ -60,7 +60,7 @@ A análise muda de nome, rota, ícone e capa, sem perder nada: mesmas abas, mesm
 
 ### Depois (fase 4)
 
-Revolução solar e retornos (fase 4a, publicada), diário do céu e cruzamento com a Maré (fase 4b, em aberto). Quíron não está na biblioteca atual; só entra se aparecer fonte com licença compatível.
+Revolução solar, retornos, diário do céu e cruzamento com a Maré (fases 4a e 4b, publicadas). Quíron não está na biblioteca atual; só entra se aparecer fonte com licença compatível.
 
 ## Como a fase 1 ficou
 
@@ -114,6 +114,14 @@ Dicas do dia, revolução solar e retornos, sem tabela nova e sem pontos.
 - **Revolução solar** (`ciclos.ts`): o instante exato em que o Sol volta à longitude do nascimento, no aniversário do ano (ou do ano seguinte, 30 dias depois dele), na hora do relógio do aparelho, com a Lua do instante e o céu do instante. Sem a hora de nascimento é dito que o instante varia até 12 horas. O Ascendente da revolução depende de onde a pessoa estiver e fica de fora.
 - **Retornos de Saturno e de Júpiter** (`ciclos.ts`): as passagens do astro pelo ponto do nascimento até os 90 anos, agrupadas quando ele vai e volta (até três). Conferidos contra as posições do próprio motor (menos de 0,01°).
 - Ambos ficam no fim da aba Trânsitos.
+
+## Como a fase 4b ficou
+
+Diário do céu e humor pela Lua, no fim do Céu de hoje. Sem pontos e sem migração.
+
+- **Diário** (`diario.ts`, `DiarioDoCeu.tsx`): uma nota por dia, de até 2.000 letras, com o id igual ao dia (as edições do mesmo dia viram uma nota só em todos os aparelhos). Mostra a Lua, a fase e os retrógrados daquele dia, que são calculados, não guardados; dá para escrever sobre um dia que passou. Fica em `astro_entries` (`kind = 'diario'`), entra na cópia de segurança e no sync, e some com "Apagar". Não vai para serviço externo nem para IA.
+- **Humor e Lua** (`mareECeu`): a média do humor da Maré (valor do dia) pelo signo e pelo elemento da Lua ao meio-dia de cada dia registrado. Só entram grupos com pelo menos 3 dias e só aparece com 9 dias ou mais no total ("coincide com, não causa"). A fase da Lua já era cruzada na própria Maré.
+- Escolha da implementação: o diário e o cruzamento ficam no Céu de hoje, e não numa quinta aba, para não apertar as abas no celular.
 
 ## Cálculo
 
