@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 11/12/2026 · `3745989` · Astrologia, fase 2: o Astrolábio ganhou a aba "Trânsitos", que compara o céu de hoje com o mapa de nascimento: o que está em curso e o que começa em 30 dias, com início, picos e fim, e um texto "em revisão" com uma pergunta para refletir. Calculado no aparelho, sem pontos e sem migração.
 - 11/12/2026 · `194e451` · Oráculo (tarô), fase 1: tela /oraculo em Espiritualidade, com carta do dia, leitura no baralho do app (embaralhar, cortar, escolher no leque, virar) ou registro da leitura física, 6 tiragens, diário com busca e as 78 cartas com textos "em revisão" e desenho provisório; cartão no Santuário só com a carta do dia. Não dá pontos. Tabela `oracle_entries` no sync. ADR-014.
 - 11/12/2026 · `aacc9b0` · Caldeirão: a busca ganha as tabelas do IBGE (1.293 itens que a TACO não traz, como o leite de vaca líquido), cada resultado diz de qual tabela veio, e a receita mostra ml para o que é por 100 ml.
 - 11/12/2026 · `5d3981f` · Botica → Caldeirão: um suplemento pode apontar para um alimento, receita ou refeição salva; ao marcar a dose o app pergunta (Lançar, Foi diferente, Só marcar) e desmarcar apaga o que ela lançou. Dá para criar o alimento ou a receita de dentro do cadastro; dose em pó e líquido vai até 500. Sem regra de pontos nova.

@@ -243,7 +243,7 @@ Módulos da área Espiritualidade, começando pela astrologia numa página nova;
 0. [x] **Decisões de Matheus** — 10/12/2026: página separada; ordem das fases abaixo; zodíaco tropical, casas Placidus, tom de reflexão sem previsão, nenhum ponto.
 1. [x] **Nomes** — Matheus, 10/12/2026: a astrologia fica com **Astrolábio** (`/astrolabio`) e a análise de dados passa a **Panorama** (`/panorama`), com as mesmas abas e números. A troca no código sai junto com a fase 1.
 2. [x] **Fase 1, Meu mapa e Céu de hoje** — 10/12/2026 · `57a8beb`, sem migração e sem pontos: Astrolábio e Panorama, hora e cidade de nascimento, 11.367 cidades (GeoNames), roda com casas e aspectos, listas, textos "em revisão" e céu de hoje; 4 mapas fictícios conferidos com o Swiss Ephemeris (ADR-013). A revisão dos textos segue em aberto.
-3. [ ] **Fase 2, Trânsitos** — feita em 11/12/2026, sem migração e sem pontos: terceira aba do Astrolábio com os trânsitos em curso e os dos próximos 30 dias, início, picos e fim, tolerância de 1° (ADR-013). **Falta publicar.**
+3. [x] **Fase 2, Trânsitos** — 11/12/2026 · `3745989`, sem migração e sem pontos: terceira aba do Astrolábio com os trânsitos em curso e os dos próximos 30 dias, início, picos e fim, tolerância de 1° (ADR-013).
 4. [ ] **Fase 3, Relações** — mapa de outras pessoas e comparação, sem nota de compatibilidade.
 5. [ ] **Fase 4** — revolução solar, retorno de Saturno, diário do céu, cruzamento com a Maré.
 6. [ ] **Chakras** — módulo próprio, depois da astrologia e do Oráculo (seção R). Ideia inicial: autoavaliação, práticas e meditação. Desenho a fazer, em ADR próprio.
