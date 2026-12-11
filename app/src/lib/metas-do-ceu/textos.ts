@@ -40,6 +40,12 @@ export const CONVITE_DA_ESTACAO: Record<string, string> = {
   'Primavera': 'O que você quer ver nascer até o verão?',
 };
 
+/** O tema do ano (fase 3): uma frase que dá o tom do ano civil. */
+export const TEXTO_DO_ANO = {
+  pergunta: 'Que frase você quer que dê o tom deste ano?',
+  exemplos: ['Um ano de base firme', 'Menos pressa, mais presença', 'Cuidar do corpo'],
+} as const;
+
 export interface TextoDoMomento { readonly verbo: string; readonly fase: string; readonly convite: string; readonly pergunta: string }
 export const TEXTOS_DOS_MOMENTOS: Record<MomentoId, TextoDoMomento> = {
   semear: { verbo: 'Semear', fase: 'Lua Nova', convite: 'Escolha uma intenção só. Pequena serve.', pergunta: 'O que você quer cultivar neste ciclo?' },

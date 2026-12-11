@@ -1,7 +1,7 @@
 ---
 title: "ADR-015: Metas da estação, do signo e da Lua"
 date: "2026-12-10"
-status: "Aceito — decisões aprovadas por Matheus em 10/12/2026; fase 1 publicada em 11/12/2026; fase 2 feita em 11/12/2026; textos em revisão"
+status: "Aceito — decisões aprovadas por Matheus em 10/12/2026; fase 1 publicada em 11/12/2026; fase 2 publicada em 11/12/2026; fase 3 feita em 11/12/2026, com o SQL aplicado; textos em revisão"
 ---
 
 # ADR-015: Metas da estação, do signo e da Lua
@@ -22,6 +22,13 @@ Usar todas as divisões daria mais de 80 metas por ano. Signo, lunação e mês 
 4. **Nomes:** Meta da estação, Etapa do signo e Intenção da Lua.
 5. **Uma de cada por período**, todas opcionais.
 6. **Nenhum ponto:** nem XP, nem Prana. No lugar, um selo visual (fase 3).
+
+## Decisões de Matheus para a fase 3 (11/12/2026)
+
+7. **O ano é o civil**, de 1/1 a 31/12. Cada meta entra no ano em que cai o meio do seu período: o verão que começa em 21/12/2026 é de 2027, assim como Capricórnio. Cada ano fica com quatro estações e doze signos inteiros.
+8. **Tema do ano:** uma frase por ano, com o mesmo fechamento das outras (Cumpri, Levo adiante, Soltei). Muda a decisão 2. Pede acrescentar `year` aos tipos de `period_goals`, com o SQL mostrado antes.
+9. **Oráculo:** a intenção da Lua lista as leituras do Oráculo feitas dentro do ciclo, com um link para cada. Só leitura. As tiragens de Lua Nova e Lua Cheia, quando existirem, aparecem sozinhas.
+10. **Retrospectiva:** uma seção "O ano" no fim da página Estações, sem página nova.
 
 ## A ideia: três signos, um arco
 
@@ -178,6 +185,14 @@ Os títulos, textos e perguntas de `SEASON_STORIES` continuam. Muda só o convit
 - **"Levo adiante"** leva a contagem junto, e o período seguinte conta do zero.
 - **Onde aparece:** a frase e uma régua na meta, no convite para fechar e nas metas que passaram. O cartão do Santuário mostra a contagem da etapa ou da meta da estação, nunca a da Lua.
 - **Encargos de uma área só** ficaram para depois: hoje a opção conta todos os encargos.
+
+### Como a fase 3 ficou
+
+- **Tema do ano:** um bloco "Tema de 2026" no topo das Estações, antes da meta da estação. Tem o mesmo fechamento e o mesmo "Contar sozinha" das outras metas; o "Levo adiante" leva a frase para o ano seguinte. O id é `year:` seguido do ano.
+- **Selo:** um disco de latão ao lado de "Cumpri", com o glifo do signo (a estação usa o do signo que a abre), a Lua cheia ou os dois últimos números do ano. Sai de `fechamento.como`, some ao reabrir e não guarda saldo.
+- **O ano:** a seção no fim das Estações só aparece com alguma meta. Mostra o tema, os selos, as quatro estações com as três etapas e as Luas, e os botões dos anos que têm metas. Uma Lua entra na estação em que cai o meio do ciclo e vai para o ano dela. O verão mostra o ano do dezembro em que começa.
+- **Oráculo:** a intenção da Lua, a de agora e as que passaram, lista as leituras feitas no ciclo, cada uma com link para o Diário do Oráculo. As cartas do dia viram uma linha só, com a conta. Regras em `src/lib/metas-do-ceu/ano.ts` e `oraculo.ts`.
+- **SQL:** `20261211210000_metas_do_ceu_tema_do_ano.sql` troca só a regra de `kind` para aceitar `year`. Aplicado no servidor em 11/12/2026, com o "sim" de Matheus, antes de publicar o app: sem ele, o servidor recusaria o tema.
 
 O melhor dia para estrear é **21/12/2026**, quando o verão e Capricórnio começam juntos. Se a fase 1 não ficar pronta, nada se perde: dá para definir a meta no meio do período.
 

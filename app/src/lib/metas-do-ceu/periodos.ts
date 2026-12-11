@@ -2,11 +2,11 @@ import { NextMoonQuarter, SearchMoonPhase, SearchMoonQuarter } from 'astronomy-e
 import { getSeason, viradasDoAno, type Hemisphere } from '@/lib/temporal/viradas-do-sol';
 
 /**
- * Os três períodos das metas (ADR-015): a estação, o signo do Sol e o ciclo da Lua. Puro.
+ * Os períodos das metas (ADR-015): a estação, o signo do Sol, o ciclo da Lua e, desde a fase 3, o ano civil. Puro.
  * Cada um começa no dia local em que o evento acontece, o dia inteiro, e termina na véspera do próximo.
  * O id vem do instante (em UTC), nunca do fuso: dois aparelhos chegam ao mesmo registro.
  */
-export type TipoDeMeta = 'season' | 'sign' | 'moon';
+export type TipoDeMeta = 'season' | 'sign' | 'moon' | 'year';
 
 export interface Periodo {
   readonly tipo: TipoDeMeta;
@@ -66,6 +66,11 @@ function luasNovas(dia: string): readonly Evento[] {
 }
 
 export function periodoEm(tipo: TipoDeMeta, dia: string): Periodo {
+  if (tipo === 'year') {
+    // O ano civil local: o id é o próprio ano, igual em todos os aparelhos.
+    const ano = String(dataDaChave(dia).getFullYear()).padStart(4, '0');
+    return { tipo, id: `year:${ano}`, inicio: `${ano}-01-01`, fim: `${ano}-12-31`, quando: dataDaChave(`${ano}-01-01`) };
+  }
   if (tipo === 'moon') {
     const { evento, inicio, fim } = janela(luasNovas(dia), dia);
     return { tipo, id: `moon:${evento.quando.toISOString().slice(0, 10)}`, inicio, fim, quando: evento.quando };

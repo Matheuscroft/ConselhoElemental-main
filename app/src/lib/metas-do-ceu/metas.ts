@@ -60,10 +60,10 @@ export function destinoAdiante(meta: Pick<MetaDoCeu, 'tipo' | 'fim'>, hoje: stri
   return seguinte.fim < hoje ? periodoEm(meta.tipo, hoje) : seguinte;
 }
 
-const ORDEM_DE_FECHAR: readonly TipoDeMeta[] = ['sign', 'season', 'moon'];
+const ORDEM_DE_FECHAR: readonly TipoDeMeta[] = ['sign', 'season', 'year', 'moon'];
 /**
  * As metas que terminaram e convidam ao fechamento: só as do período logo antes do atual. As mais antigas ficam
- * "sem fechamento", sem cobrar. O signo vem antes da estação, porque o terceiro signo e ela terminam juntos.
+ * "sem fechamento", sem cobrar. O signo vem antes da estação, porque o terceiro signo e ela terminam juntos; o ano vem depois.
  */
 export function paraFechar(metas: readonly MetaDoCeu[], hoje: string): MetaDoCeu[] {
   return metas

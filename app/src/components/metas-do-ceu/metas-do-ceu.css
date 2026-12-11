@@ -106,3 +106,36 @@
 .mc-linhas div { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 8px; }
 .mc-linhas dt { color: rgb(var(--el-muted)); }
 .mc-linhas dd { margin: 0; color: rgb(var(--el-text)); overflow-wrap: anywhere; }
+
+/* ------------------------------------------------- memória (fase 3) */
+/* O selo: um disco de latão com o glifo do período. Só visual, sem animação. */
+.mc-fechou { display: flex; align-items: center; gap: 10px; }
+.mc-selo { flex: none; display: inline-grid; place-items: center; inline-size: 36px; block-size: 36px; border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--elem-acento, var(--mat-latao)) 55%, transparent);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--mat-latao) 30%, transparent), transparent 70%), var(--ds-surface-sunken);
+  color: var(--elem-acento, color-mix(in srgb, var(--mat-latao) 70%, #f0dca8)); box-shadow: var(--mat-pedra-bisel); }
+.mc-selo[data-grande] { inline-size: 48px; block-size: 48px; }
+.mc-selo-ano { font-family: var(--ds-font-heading); font-size: var(--ds-text-small); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.mc-selo[data-grande] .mc-selo-ano { font-size: var(--ds-text-body); }
+
+.mc-oraculo { display: grid; gap: 8px; min-width: 0; }
+.mc-oraculo ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.mc-link { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-block-size: 44px; padding: 10px 12px; box-sizing: border-box; border-radius: var(--ds-raio-controle);
+  background: var(--ds-surface-sunken); color: rgb(var(--el-text)); text-decoration: none; font-size: var(--ds-text-small); line-height: 1.4; }
+.mc-link strong { font-weight: 600; }
+.mc-link span { color: rgb(var(--el-muted)); }
+.mc-link:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+
+.mc-anos { display: flex; flex-wrap: wrap; gap: 8px; }
+.mc-ano-botao { min-block-size: 44px; min-inline-size: 64px; padding: 0 14px; border-radius: 999px; border: 1px solid rgb(var(--el-muted) / .25);
+  background: transparent; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); font-variant-numeric: tabular-nums; cursor: pointer; }
+.mc-ano-botao[aria-pressed="true"] { border-color: color-mix(in srgb, var(--mat-latao) 70%, transparent); color: rgb(var(--el-text)); background: var(--ds-surface-sunken); }
+.mc-ano-botao:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+.mc-ano-topo, .mc-ano-selos, .mc-ano-meta { display: grid; gap: 8px; min-width: 0; }
+.mc-ano-selos ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.mc-ano-estacoes, .mc-ano-etapas, .mc-ano-luas { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; min-width: 0; }
+.mc-ano-estacao { display: grid; gap: 12px; padding-block-start: 14px; border-block-start: 1px solid rgb(var(--el-muted) / .14); min-width: 0; }
+.mc-ano-estacao[data-futura] { opacity: .7; }
+.mc-ano-estacao h4 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); color: rgb(var(--el-text)); }
+.mc-ano-estacao h4 small { font-family: var(--ds-font-body); font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.mc-ano-etapas > li, .mc-ano-luas > li { display: grid; gap: 6px; padding-inline-start: 12px; border-inline-start: 2px solid rgb(var(--el-muted) / .16); min-width: 0; }

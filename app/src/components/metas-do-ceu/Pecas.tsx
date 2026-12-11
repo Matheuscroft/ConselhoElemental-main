@@ -5,13 +5,16 @@ import { TEXTOS_DOS_MOMENTOS } from '@/lib/metas-do-ceu/textos';
 import { SIGNOS } from '@/lib/astrologia/zodiaco';
 import { useAppStore } from '@/stores/appStore';
 import { Andamento, EscolherContagem } from './Contar';
+import { LeiturasDoCiclo } from './LeiturasDoCiclo';
+import { Selo } from './Selo';
 import { dia, tempoRestante } from './formato';
 import './metas-do-ceu.css';
 
 const mensagem = (falha: unknown) => falha instanceof Error ? falha.message : 'Não foi possível guardar.';
 
-/** De que período a meta é: "Verão", "Capricórnio" ou "Lua de 8 de dezembro". */
-function nomeDoPeriodo(meta: MetaDoCeu): string {
+/** De que período a meta é: "Verão", "Capricórnio", "Lua de 8 de dezembro" ou "Tema de 2027". */
+export function nomeDoPeriodo(meta: MetaDoCeu): string {
+  if (meta.tipo === 'year') return `Tema de ${meta.inicio.slice(0, 4)}`;
   if (meta.tipo === 'season') return nomeDaEstacao(meta.inicio, meta.hemisferio ?? 'south');
   if (meta.tipo === 'sign') return SIGNOS[periodoEm('sign', meta.inicio).signo ?? 0];
   return `Lua de ${dia(meta.inicio)}`;
@@ -138,7 +141,7 @@ export function MetaDoPeriodo({ tipo, meta, hoje, rotulo, pergunta, exemplos, gu
     <div className="mc-meta" data-fechada={meta.fechamento?.como}>
       <p className="mc-texto">{meta.texto}</p>
       {meta.fechamento ? (
-        <p className="mc-prazo"><strong>{NOME_DO_FECHAMENTO[meta.fechamento.como]}.</strong>{meta.fechamento.nota ? ` ${meta.fechamento.nota}` : ''}</p>
+        <p className="mc-prazo mc-fechou"><Selo meta={meta} /><span><strong>{NOME_DO_FECHAMENTO[meta.fechamento.como]}.</strong>{meta.fechamento.nota ? ` ${meta.fechamento.nota}` : ''}</span></p>
       ) : <p className="mc-prazo">Até {dia(meta.fim)}, {tempoRestante(hoje, meta.fim)}</p>}
       <Andamento meta={meta} />
       {children}
@@ -193,10 +196,11 @@ export function Anteriores({ metas, tipos, hoje, titulo }: { readonly metas: rea
           const ano = dataDaChave(meta.fim).getFullYear();
           return (
             <li key={meta.id}>
-              <p className="mc-rotulo">{nomeDoPeriodo(meta)}, {ano}</p>
+              <p className="mc-rotulo">{meta.tipo === 'year' ? nomeDoPeriodo(meta) : `${nomeDoPeriodo(meta)}, ${ano}`}</p>
               <p className="mc-texto" data-menor="">{meta.texto}</p>
-              <p className="mc-prazo">{meta.fechamento ? <><strong>{NOME_DO_FECHAMENTO[meta.fechamento.como]}.</strong>{meta.fechamento.nota ? ` ${meta.fechamento.nota}` : ''}</> : 'Sem fechamento.'}</p>
+              <p className="mc-prazo mc-fechou"><Selo meta={meta} /><span>{meta.fechamento ? <><strong>{NOME_DO_FECHAMENTO[meta.fechamento.como]}.</strong>{meta.fechamento.nota ? ` ${meta.fechamento.nota}` : ''}</> : 'Sem fechamento.'}</span></p>
               <Andamento meta={meta} />
+              {meta.tipo === 'moon' ? <LeiturasDoCiclo inicio={meta.inicio} fim={meta.fim} /> : null}
               {meta.momentos ? <dl className="mc-linhas">{MOMENTOS.filter(id => meta.momentos?.[id]).map(id => <div key={id}><dt>{TEXTOS_DOS_MOMENTOS[id].verbo}</dt><dd>{meta.momentos?.[id]}</dd></div>)}</dl> : null}
               {fechando === meta.id ? <Fechar meta={meta} aoTerminar={() => setFechando(null)} aoCancelar={() => setFechando(null)} />
                 : apagando === meta.id ? (

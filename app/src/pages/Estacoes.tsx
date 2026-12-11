@@ -12,6 +12,8 @@ import { EstacaoPalco } from '@/components/cycles/ceu/EstacaoPalco';
 import { LinhaDoAno } from '@/components/cycles/ceu/LinhaDoAno';
 import { CartasDeEstacao } from '@/components/cycles/ceu/CartasDeEstacao';
 import { MetaDaEstacao } from '@/components/metas-do-ceu/MetaDaEstacao';
+import { TemaDoAno } from '@/components/metas-do-ceu/TemaDoAno';
+import { OAno } from '@/components/metas-do-ceu/OAno';
 import '@/components/cycles/ceu/estacoes-pagina.css';
 
 /** Leva a página ao palco e o palco à cena escolhida (a mesma ação do toque nas miniaturas). */
@@ -36,6 +38,7 @@ export const Estacoes = () => {
   return <TemporalLayout title="Estações" subtitle="Quatro capítulos para observar a passagem do tempo e olhar para sua jornada." className="temporal-seasons" variant="pilula">
     <CenaDaTela tela="estacoes" className="est-cena">
       <EstacaoPalco key={hemisphere} estacoes={seasons} now={now} hemisphere={hemisphere} onHemisphere={setHemisphere} />
+      <TemaDoAno now={now} />
       <MetaDaEstacao now={now} />
       <section className="ee-sec" aria-labelledby={idLinha}>
         <h3 id={idLinha} className="ee-titulo">A linha do ano</h3>
@@ -45,6 +48,7 @@ export const Estacoes = () => {
         <h3 id={idCartas} className="ee-titulo">Cartas das estações</h3>
         <CartasDeEstacao key={`${hemisphere}-${current?.start.toISOString()}`} estacoes={seasons} />
       </section>
+      <OAno now={now} />
       <Link className="ee-ano ds-pane" to="/temporal/ano">
         <span className="ee-ano-texto"><strong>Veja sua jornada ao longo do ano</strong><small>Meses, atividades e datas que você quer lembrar.</small></span>
         <LinhaDoAno estacoes={seasons} now={now} mini />
@@ -52,7 +56,7 @@ export const Estacoes = () => {
       </Link>
       <details className="ee-rodape"><summary>Como esta página funciona</summary>
         <p>As estações começam nos solstícios e equinócios, calculados para o seu horário; o dia em que acontecem já conta inteiro. Elas são opostas entre os hemisférios; o clima local pode seguir outros ritmos.</p>
-        <p>O hemisfério inicial usa a latitude já salva no app; sem ela, o padrão é Sul. A seleção acima muda apenas esta visualização. Os textos são convites à reflexão. Metas e etapas não dão pontos: quem pontua é o que você faz nos ciclos e encargos.</p>
+        <p>O hemisfério inicial usa a latitude já salva no app; sem ela, o padrão é Sul. A seleção acima muda apenas esta visualização. Os textos são convites à reflexão. O tema do ano, as metas e as etapas não dão pontos, e o selo de um "Cumpri" é só visual: quem pontua é o que você faz nos ciclos e encargos.</p>
       </details>
     </CenaDaTela>
   </TemporalLayout>;

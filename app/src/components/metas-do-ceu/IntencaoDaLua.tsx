@@ -4,6 +4,7 @@ import { LIMITE_DA_NOTA, metaDe, paraFechar, type MetaDoCeu } from '@/lib/metas-
 import { chaveDoDia, momentoEm, momentosDaLua, periodoEm, type MomentoDaLua, type MomentoId } from '@/lib/metas-do-ceu/periodos';
 import { TEXTOS_DOS_MOMENTOS, TEXTOS_EM_REVISAO } from '@/lib/metas-do-ceu/textos';
 import { useAppStore } from '@/stores/appStore';
+import { LeiturasDoCiclo } from './LeiturasDoCiclo';
 import { Anteriores, Escrever, MetaDoPeriodo, ParaFechar } from './Pecas';
 import { dia } from './formato';
 import './metas-do-ceu.css';
@@ -69,6 +70,7 @@ export function IntencaoDaLua({ now, south }: { readonly now: Date; readonly sou
             : meta && momento.id !== 'semear' ? <Linha key={`${meta.id}-${momento.id}`} meta={meta} momento={momento} />
               : <p className="mc-prazo">{meta ? 'A sua semente é a intenção aí em cima.' : 'Escreva a intenção aí em cima. Dá para começar em qualquer momento do ciclo.'}</p>}
         </div>
+        <LeiturasDoCiclo inicio={ciclo.inicio} fim={ciclo.fim} />
         {TEXTOS_EM_REVISAO ? <p className="mc-prazo">Textos da Lua em revisão.</p> : null}
       </div>
       <Anteriores metas={metas} tipos={['moon']} hoje={hoje} titulo="Intenções que passaram" />

@@ -40,7 +40,7 @@ export function MetaDaEstacao({ now }: { readonly now: Date }) {
   const trechos = signos.map(signo => (diasEntre(estacao.inicio, signo.inicio) + (diasEntre(signo.inicio, signo.fim) + 1) / 2) / total);
 
   const signo = signos[indice], numero = signo.signo ?? 0, textos = TEXTOS_DOS_SIGNOS[numero], etapa = metaDe(metas, signo);
-  const terminaram = paraFechar(metas, hoje).filter(meta => meta.tipo !== 'moon');
+  const terminaram = paraFechar(metas, hoje).filter(meta => meta.tipo === 'sign' || meta.tipo === 'season');
 
   return (
     <section className="mc ee-sec" aria-labelledby={titulo}>
@@ -86,7 +86,7 @@ export function MetaDaEstacao({ now }: { readonly now: Date }) {
         </div>
         {TEXTOS_EM_REVISAO ? <p className="mc-prazo">Textos dos signos em revisão.</p> : null}
       </div>
-      <Anteriores metas={metas} tipos={['sign', 'season']} hoje={hoje} titulo="Metas e etapas que passaram" />
+      <Anteriores metas={metas} tipos={['sign', 'season', 'year']} hoje={hoje} titulo="Metas e etapas que passaram" />
     </section>
   );
 }
