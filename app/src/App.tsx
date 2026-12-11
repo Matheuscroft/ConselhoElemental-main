@@ -16,7 +16,7 @@ import {
   Rituais,
   Invocar,
   Grimorio,
-  Astrolabio,
+  Panorama,
   Lua,
   Estacoes,
   Ciclos,
@@ -58,6 +58,7 @@ const Caldeirao = lazy(() => import('@/pages/Caldeirao'));
 const Oficio = lazy(() => import('@/pages/Oficio'));
 const Biblioteca = lazy(() => import('@/pages/Biblioteca'));
 const Idiomas = lazy(() => import('@/pages/Idiomas'));
+const Astrolabio = lazy(() => import('@/pages/Astrolabio'));
 const ElementalPreview = lazy(() => import('@/pages/ElementalPreview'));
 const PilarElemento = lazy(() => import('@/pages/PilarElemento'));
 const DespertarRota = lazy(() => import('@/components/sanctuary/DespertarRota'));
@@ -135,7 +136,8 @@ function App() {
             <Route path="/forja" element={<Forja />} />
             <Route path="/invocar" element={<Invocar />} />
             <Route path="/grimorio" element={<Grimorio />} />
-            <Route path="/astrolabio" element={<Astrolabio />} />
+            <Route path="/astrolabio" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando o Astrolábio…</p>}><Astrolabio /></Suspense>} />
+            <Route path="/panorama" element={<Panorama />} />
             <Route path="/lua" element={<Lua />} />
             <Route path="/estacoes" element={<Estacoes />} />
             <Route path="/temporal" element={<Navigate to="/temporal/semana" replace />} />

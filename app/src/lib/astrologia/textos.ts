@@ -1,0 +1,118 @@
+/**
+ * Textos do Astrolábio, escritos para o app: reflexão, sem previsão e sem falar de saúde, dinheiro ou destino
+ * (ADR-013). EM REVISÃO até alguém conferir. Sol, Lua e Ascendente têm texto próprio em cada signo; os demais são
+ * montados com o que o astro, o signo e a casa representam.
+ */
+import type { AstroId } from './astros';
+import type { TipoDeAspecto } from './aspectos';
+
+export const TEXTOS_EM_REVISAO = true;
+
+export const SOL_NO_SIGNO: readonly string[] = [
+  'A identidade pode se firmar agindo: começar, testar, ir na frente. Esperar demais costuma apagar o brilho. Vale notar onde a coragem de iniciar pede também a paciência de continuar.',
+  'A identidade pode se firmar no que é concreto e leva tempo: construir, cuidar, saborear. A constância é uma força. Vale perguntar quando a firmeza virou apenas resistência a mudar.',
+  'A identidade pode se firmar na troca: perguntar, ligar ideias, contar o que descobriu. A curiosidade renova. Vale escolher, entre tantos fios, quais merecem ser levados até o fim.',
+  'A identidade pode se firmar no vínculo: proteger, lembrar, fazer de um lugar um abrigo. A sensibilidade orienta. Vale distinguir o cuidado que acolhe do receio que fecha a porta.',
+  'A identidade pode se firmar ao criar e se mostrar: dar de si com calor e assinatura própria. O reconhecimento alimenta. Vale lembrar o que continua valendo quando ninguém está olhando.',
+  'A identidade pode se firmar no ofício: observar, ajustar, ser útil de verdade. O detalhe revela o todo. Vale tratar o próprio inacabado com a mesma gentileza oferecida aos outros.',
+  'A identidade pode se firmar no encontro: ponderar, mediar, buscar o justo e o belo. O outro funciona como espelho. Vale notar a própria preferência antes de procurar o acordo.',
+  'A identidade pode se firmar na profundidade: ir até a raiz, atravessar o que é intenso, renascer de uma fase. Meio-termo cansa. Vale escolher o que pode ser contado sem precisar controlar.',
+  'A identidade pode se firmar na busca de sentido: explorar, aprender longe, apostar numa direção. O horizonte anima. Vale conferir se a promessa cabe nos dias comuns.',
+  'A identidade pode se firmar na responsabilidade: planejar, subir um degrau por vez, entregar o combinado. O tempo joga a favor. Vale reservar espaço para ser mais do que o que se realiza.',
+  'A identidade pode se firmar no que é coletivo e diferente: questionar o costume, imaginar outro arranjo, juntar gente. A liberdade importa. Vale reparar se a distância protege ou isola.',
+  'A identidade pode se firmar na empatia e na imaginação: sentir o clima, criar, dissolver fronteiras. A intuição conduz. Vale marcar onde termina o que é seu e começa o que é do outro.',
+];
+
+export const LUA_NO_SIGNO: readonly string[] = [
+  'A emoção pode chegar rápida e direta, pedindo movimento. Acalmar costuma passar por fazer algo com o corpo. Entre o impulso e a resposta, um respiro ajuda.',
+  'O conforto pode estar no ritmo conhecido: comida, textura, silêncio, coisas no lugar. A calma é um modo de se recompor. Mudanças pedem tempo para serem digeridas.',
+  'Sentir pode passar por nomear: conversar, escrever, entender o que aconteceu. A leveza alivia. Algumas coisas continuam pedindo presença mesmo depois de explicadas.',
+  'A memória e o clima do lugar podem pesar muito no humor. Acolher e ser acolhido recompõe. Vale dizer o que precisa, em vez de esperar que adivinhem.',
+  'O afeto pode pedir calor visível: atenção, brincadeira, reconhecimento. A generosidade é natural. Quando a resposta não vem, vale não ler isso como falta de valor.',
+  'A calma pode vir de arrumar, organizar, resolver o que está à mão. Cuidar é fazer. Nem toda inquietação é um problema para consertar.',
+  'O bem-estar pode depender da harmonia em volta e de ter com quem dividir. A beleza acalma. Um desconforto dito com gentileza costuma preservar mais do que o silêncio.',
+  'A emoção pode ser funda e reservada, com pouco espaço para o morno. Confiança é o que permite abrir. Soltar o que já passou também é um gesto de força.',
+  'O ânimo pode se recompor com espaço, riso e a sensação de que há caminho. O otimismo ajuda. Ficar um pouco no que dói também ensina.',
+  'Sentir pode pedir contenção primeiro e palavra depois. Ter algo sob responsabilidade dá chão. Pedir colo não desfaz a firmeza.',
+  'A emoção pode ser observada de certa distância, como quem pensa sobre ela. Amizade e liberdade recompõem. Chegar mais perto do que se sente costuma aproximar das pessoas.',
+  'O humor pode absorver o ambiente como água. Música, sonho e recolhimento recompõem. Um pouco de contorno ajuda a saber de quem é o sentimento.',
+];
+
+export const ASCENDENTE_NO_SIGNO: readonly string[] = [
+  'A chegada pode ser franca e enérgica: quem encontra percebe disposição para começar. É um jeito de abrir portas que ganha com um instante de escuta.',
+  'A chegada pode ser calma e presente: passa a impressão de firmeza, de quem não se deixa apressar. Vale mostrar também o que está em movimento por dentro.',
+  'A chegada pode ser conversadora e atenta: perguntas, humor, gestos rápidos. A primeira impressão é de leveza, mesmo quando o assunto por dentro é sério.',
+  'A chegada pode ser cuidadosa: primeiro sentir o ambiente, depois se aproximar. Quem passa essa primeira camada costuma encontrar muito afeto.',
+  'A chegada pode ser calorosa e visível: a presença se nota. Há prazer em receber e ser recebido, e espaço para deixar o outro brilhar junto.',
+  'A chegada pode ser discreta e observadora: atenção ao detalhe, vontade de ajudar. A primeira impressão de reserva muda quando há uma tarefa em comum.',
+  'A chegada pode ser gentil e ponderada: procura o tom certo antes de entrar. A cortesia aproxima, e uma posição clara aproxima ainda mais.',
+  'A chegada pode ser intensa e reservada: olha antes de falar. A impressão é de profundidade, e um sinal de abertura costuma ser bem recebido.',
+  'A chegada pode ser expansiva e franca: entusiasmo, histórias, vontade de ir adiante. Vale conferir se o outro está no mesmo passo.',
+  'A chegada pode ser séria e contida: passa a impressão de quem dá conta. Com o tempo aparece um humor seco e uma lealdade firme.',
+  'A chegada pode ser original e amistosa, com um pé um pouco de fora. Desperta curiosidade, e a proximidade cresce com presença constante.',
+  'A chegada pode ser suave e receptiva: adapta-se a quem está em volta. A gentileza abre caminho, e um contorno claro evita se perder no clima alheio.',
+];
+
+/** O que cada astro representa, no meio de uma frase. */
+export const TEMA_DO_ASTRO: Record<AstroId, string> = {
+  sol: 'identidade e vontade',
+  lua: 'emoção e o que dá abrigo',
+  mercurio: 'pensamento, fala e aprendizado',
+  venus: 'afeto, gosto e o que agrada',
+  marte: 'ação, desejo e defesa',
+  jupiter: 'expansão, confiança e sentido',
+  saturno: 'limite, responsabilidade e maturação',
+  urano: 'mudança, invenção e liberdade',
+  netuno: 'imaginação, ideal e entrega',
+  plutao: 'intensidade, poder e transformação',
+};
+
+const MODO_DO_SIGNO: readonly string[] = [
+  'com iniciativa e vontade de começar logo', 'com calma, constância e apego ao que é concreto', 'com curiosidade, palavra solta e variedade',
+  'com cuidado, memória e proteção', 'com calor, criatividade e vontade de aparecer', 'com atenção ao detalhe e senso prático',
+  'com diplomacia, medida e olhar para o outro', 'com profundidade, foco e reserva', 'com entusiasmo, franqueza e olhar distante',
+  'com método, paciência e senso de dever', 'com independência, ideias próprias e olhar coletivo', 'com sensibilidade, fantasia e permeabilidade',
+];
+
+export const TEMA_DA_CASA: readonly string[] = [
+  'o jeito de se apresentar e começar as coisas', 'o que você valoriza e o que te dá segurança', 'as conversas, os estudos e o entorno próximo',
+  'a casa, a família e as raízes', 'a criação, o prazer e a brincadeira', 'a rotina, os afazeres e o cuidado com o que se repete',
+  'as parcerias e o encontro de igual para igual', 'a intimidade, a confiança e as viradas', 'as viagens, as crenças e a busca de sentido',
+  'a vocação, a imagem pública e o que se constrói', 'as amizades, os grupos e os planos em comum', 'o recolhimento, o silêncio e o que fica nos bastidores',
+];
+
+export const SOBRE_O_ASCENDENTE = 'O Ascendente é o ponto do zodíaco que nascia no horizonte leste. Costuma ser lido como o jeito de chegar e a primeira impressão.';
+export const SOBRE_O_MEIO_DO_CEU = 'O Meio do Céu é o ponto mais alto do caminho do Sol naquele momento. Costuma ser lido como vocação e imagem pública.';
+
+export function textoDoAstroNoSigno(astro: AstroId, signo: number, nomeDoAstro: string, nomeDoSigno: string): string {
+  if (astro === 'sol') return SOL_NO_SIGNO[signo];
+  if (astro === 'lua') return LUA_NO_SIGNO[signo];
+  return `${nomeDoAstro} fala de ${TEMA_DO_ASTRO[astro]}. Em ${nomeDoSigno}, isso pode aparecer ${MODO_DO_SIGNO[signo]}.`;
+}
+
+/** No céu de hoje o astro está só de passagem: nada de ler como se fosse o nascimento de alguém. */
+export const textoDoAstroNoCeu = (astro: AstroId, signo: number, nomeDoAstro: string, nomeDoSigno: string): string =>
+  `Com ${nomeDoAstro} em ${nomeDoSigno}, o tema de ${TEMA_DO_ASTRO[astro]} pode aparecer ${MODO_DO_SIGNO[signo]}.`;
+
+export const textoDoAscendente = (signo: number): string => ASCENDENTE_NO_SIGNO[signo];
+
+export const textoDoMeioDoCeu = (nomeDoSigno: string, signo: number): string =>
+  `Em ${nomeDoSigno}, a vocação pode se mostrar ${MODO_DO_SIGNO[signo]}.`;
+
+export const textoDoAstroNaCasa = (astro: AstroId, casa: number): string =>
+  `Na casa ${casa}, o tema de ${TEMA_DO_ASTRO[astro]} costuma aparecer no que envolve ${TEMA_DA_CASA[casa - 1]}.`;
+
+export const textoDaCasa = (casa: number): string => `A casa ${casa} reúne ${TEMA_DA_CASA[casa - 1]}.`;
+
+export const TEXTO_RETROGRADO = 'Retrógrado é quando, visto da Terra, o astro parece andar para trás. No mapa, o tema pode ser vivido primeiro por dentro.';
+
+const RELACAO: Record<TipoDeAspecto, string> = {
+  conjuncao: 'andam juntos e podem se misturar, um reforçando o outro',
+  sextil: 'podem se ajudar quando há um gesto para aproximá-los',
+  quadratura: 'podem se atritar e pedir ajuste, o que também move',
+  trigono: 'tendem a conversar com facilidade, às vezes sem que se perceba',
+  oposicao: 'podem puxar para lados contrários e pedir equilíbrio',
+};
+
+export const textoDoAspecto = (a: AstroId, b: AstroId, tipo: TipoDeAspecto): string =>
+  `Dois temas se encontram: ${TEMA_DO_ASTRO[a]}, de um lado, e ${TEMA_DO_ASTRO[b]}, do outro. Eles ${RELACAO[tipo]}.`;

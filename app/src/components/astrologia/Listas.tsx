@@ -1,0 +1,39 @@
+import { useId, type ReactNode } from 'react';
+import type { Posicao } from '@/lib/astrologia/astros';
+import { ASPECTOS, type Aspecto } from '@/lib/astrologia/aspectos';
+import { SIGNOS, textoDoGrau, grauNoSigno } from '@/lib/astrologia/zodiaco';
+import { GlifoAstro, GlifoSigno } from './Glifos';
+import { itemDoAspecto, itemDoAstro, textoDoOrbe, tituloDoAspecto, type Item } from './itens';
+
+export function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
+  const id = useId();
+  return <section className="astro-secao" aria-labelledby={id}><h2 id={id}>{titulo}</h2>{children}</section>;
+}
+
+type AstroDaLista = Posicao & { casa?: number | null; signosPossiveis?: [number, number] | null };
+
+export function ListaDeAstros({ astros, itemDe = itemDoAstro, onAbrir }: { astros: readonly AstroDaLista[]; itemDe?: typeof itemDoAstro; onAbrir: (item: Item) => void }) {
+  return <ul className="astro-lista">{astros.map(astro => {
+    const { signo, nome } = grauNoSigno(astro.longitude);
+    return <li key={astro.id}><button type="button" onClick={() => onAbrir(itemDe(astro))}>
+      <GlifoAstro astro={astro.id} />
+      <span className="astro-lista-nome">{astro.nome}{astro.retrogrado && <small>retrógrado</small>}</span>
+      <span className="astro-lista-valor">
+        <span><GlifoSigno signo={signo} size={15} />{textoDoGrau(astro.longitude)} {nome}</span>
+        {astro.signosPossiveis ? <small>mudou de signo nesse dia: {SIGNOS[astro.signosPossiveis[0]]} ou {SIGNOS[astro.signosPossiveis[1]]}</small>
+          : astro.casa ? <small>casa {astro.casa}</small> : null}
+      </span>
+    </button></li>;
+  })}</ul>;
+}
+
+export function ListaDeAspectos({ aspectos, onAbrir }: { aspectos: readonly (Aspecto & { incerto?: boolean })[]; onAbrir: (item: Item) => void }) {
+  if (!aspectos.length) return <p className="astro-nota">Nenhum aspecto maior dentro da tolerância.</p>;
+  return <ul className="astro-lista">{aspectos.map(aspecto => <li key={`${aspecto.a}-${aspecto.b}`}>
+    <button type="button" onClick={() => onAbrir(itemDoAspecto(aspecto))} aria-label={`${tituloDoAspecto(aspecto)}, ${textoDoOrbe(aspecto.orbe)}${aspecto.incerto ? ', depende da hora' : ''}`}>
+      <span className="astro-par"><GlifoAstro astro={aspecto.a} /><GlifoAstro astro={aspecto.b} /></span>
+      <span className="astro-lista-nome">{tituloDoAspecto(aspecto)}{aspecto.incerto && <small>depende da hora</small>}</span>
+      <span className="astro-lista-valor"><i className="astro-traco" data-tipo={aspecto.tipo} aria-hidden="true" /><small>{ASPECTOS[aspecto.tipo].angulo}°, a {aspecto.orbe.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}°</small></span>
+    </button>
+  </li>)}</ul>;
+}

@@ -236,6 +236,12 @@ export const SIGILOS: Record<string, Sigilo> = {
     traco: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0-17Z M12 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10Z M12 12 17.5 6.5',
     ornamento: 'M12 1.5v1.5 M12 21v1.5 M1.5 12H3 M21 12h1.5 M5.6 5.6 6.6 6.6 M18.4 5.6 17.4 6.6 M5.6 18.4 6.6 17.4 M18.4 18.4 17.4 17.4',
   },
+  // Horizonte com tres colunas: a leitura do que foi registrado.
+  panorama: {
+    traco: 'M3.5 19.5h17 M6.5 19.5v-6 M12 19.5V8.5 M17.5 19.5V11',
+    nucleo: 'M12 19.5V8.5',
+    ornamento: 'M3.5 8.5 8 5.5 13 4.5 20.5 3.5 M3 22h18',
+  },
   laboratorio: {
     traco: 'M9.5 3h5 M10.5 3v6L5 19.5a1 1 0 0 0 .9 1.5h12.2a1 1 0 0 0 .9-1.5L13.5 9V3 M7.8 15h8.4',
     nucleo: 'M7.8 15h8.4',

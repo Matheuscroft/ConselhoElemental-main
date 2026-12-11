@@ -1,7 +1,7 @@
 ---
 title: "ADR-013: Módulo Astrologia"
 date: "2026-12-10"
-status: "Aceito — desenho, ordem, padrões e nomes aprovados por Matheus em 10/12/2026; nada implementado"
+status: "Aceito — desenho, ordem, padrões e nomes aprovados por Matheus em 10/12/2026; fase 1 implementada em 10/12/2026, ainda não publicada"
 ---
 
 # ADR-013: Módulo Astrologia
@@ -30,7 +30,7 @@ Um astrolábio é um instrumento antigo que mostra a posição dos astros. Servi
 
 Motivos: o nome passa a dizer o que a página é; a descrição que já está no menu ("Seu mapa astral e o céu") fica verdadeira; a prova "O Céu Que Te Acompanha" do Diário do Aprendiz já trata o Astrolábio como página do céu; e a análise já abre com o título "Seu panorama atual".
 
-A análise muda de nome, rota, ícone e capa, sem perder nada: mesmas abas, mesmos números. Quem tiver o endereço antigo salvo cai na astrologia, que traz um link para o Panorama. **No código a troca ainda não foi feita:** as duas mudanças saem juntas, na fase 1, para `/astrolabio` nunca ficar vazio.
+A análise muda de nome, rota, ícone e capa, sem perder nada: mesmas abas, mesmos números. Quem tiver o endereço antigo salvo cai na astrologia, que traz um link para o Panorama. A troca foi feita junto com a fase 1, para `/astrolabio` nunca ficar vazio.
 
 ## Desenho
 
@@ -62,10 +62,33 @@ A análise muda de nome, rota, ícone e capa, sem perder nada: mesmas abas, mesm
 
 Revolução solar, retorno de Saturno, diário do céu, cruzamento com a Maré. Quíron não está na biblioteca atual; só entra se aparecer fonte com licença compatível.
 
+## Como a fase 1 ficou
+
+- **Código:** cálculo, fuso, cidades e textos em `src/lib/astrologia/`; telas em `src/components/astrologia/` e `src/pages/Astrolabio.tsx`; a análise em `src/pages/Panorama.tsx` e `src/components/panorama/`.
+- **Menu:** o Astrolábio fica na constelação da Água (Espiritualidade); o Panorama ficou no Ar, onde a análise já estava. O Panorama ganhou ícone próprio e reusa a arte do Mapa na capa.
+- **Dados:** `user.astrologia` (data, hora, "não sei a hora", cidade), sem migração. A data é a preferência de sempre; a cópia na conta serve aos outros aparelhos. Apagar remove hora e cidade e, se a pessoa marcar, também a data, inclusive as cópias do Repouso e do Caldeirão.
+- **Cidades:** `src/data/astrologia/cidades.json`, gerado por `scripts/gerar-cidades.mjs` a partir do GeoNames (CC BY 4.0; crédito no cadastro e em `public/astrologia/`). São 11.367 lugares: Brasil (5.561 dos 5.570 municípios; os que faltam entram à mão), Portugal e as maiores cidades do mundo.
+- **Sem a hora:** posições do meio do dia local, ditas na tela; astro que trocou de signo no dia e aspecto que não vale o dia inteiro são marcados. A cidade é opcional nesse caso.
+- **Textos:** Sol, Lua e Ascendente escritos signo a signo (36); os demais, casas e aspectos, montados. Todos marcados "em revisão". No Céu de hoje há um texto próprio de passagem.
+
+### Conferência com o Swiss Ephemeris (10/12/2026)
+
+Quatro mapas fictícios (São Paulo 1987 em horário de verão, Manaus 1962, Lisboa 1995, Reykjavik 2004) contra o `swetest` 3.00.01 de astro.com, a partir da hora universal. Ficam em `tests/astrologia/referencia.mjs`.
+
+| Item | Maior diferença |
+|---|---|
+| Sol, Lua | 0,8″ |
+| Mercúrio, Vênus, Marte, Plutão | 3″ |
+| Júpiter, Saturno, Urano | 8″ |
+| Netuno | 14″ |
+| Ascendente, Meio do Céu e casas Placidus | 0,08″ |
+
+Retrógrados e casa de cada astro iguais nos quatro. A conversão de hora local para universal é testada à parte: o `swetest` recebe a hora já convertida.
+
 ## Cálculo
 
 - Biblioteca **`astronomy-engine`**, já instalada e usada na Lua. `Ecliptic(GeoVector(corpo, data, true))` devolve a longitude na eclíptica da data, que é a do zodíaco tropical.
-- **Conferido em 10/12/2026:** Sol a 0,0000° no equinócio de março de 2026. Meio do Céu e Ascendente comparados com o trânsito e o nascer geométrico do Sol em 4 cidades (São Paulo, Manaus, Porto Alegre, Lisboa), em 16 datas de 1950 a 2026: erro máximo de 0,0001° e 0,0052°. **Falta** comparar mapas completos, com casas, com um programa de astrologia.
+- **Conferido em 10/12/2026:** Sol a 0,0000° no equinócio de março de 2026. Meio do Céu e Ascendente comparados com o trânsito e o nascer geométrico do Sol em 4 cidades (São Paulo, Manaus, Porto Alegre, Lisboa), em 16 datas de 1950 a 2026: erro máximo de 0,0001° e 0,0052°. Os mapas completos, com casas, estão na tabela acima.
 - Fórmulas, com θ = tempo sideral local e ε = obliquidade verdadeira (`e_tilt(tempo).tobl`):
   - Meio do Céu = `atan2(sen θ, cos θ · cos ε)`
   - Ascendente = `atan2(cos θ, −(sen θ · cos ε + tan latitude · sen ε))`

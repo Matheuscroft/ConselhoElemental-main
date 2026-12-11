@@ -1,0 +1,60 @@
+import { useMemo, useState } from 'react';
+import { MoonDisc } from '@/components/temporal/celestial/MoonDisc';
+import { lunarSnapshot, nextLunarQuarters } from '@/components/temporal/celestial/lunar-presentation';
+import { useHemisphereView } from '@/components/temporal/celestial/useHemisphereView';
+import { useLiveDate } from '@/components/temporal/celestial/useLiveDate';
+import { ceuEm, DIAS_DE_MUDANCAS, proximasMudancas } from '@/lib/astrologia/ceu';
+import { grauNoSigno, textoDaPosicao } from '@/lib/astrologia/zodiaco';
+import { GlifoSigno } from './Glifos';
+import { Leitura } from './Leitura';
+import { ListaDeAspectos, ListaDeAstros, Secao } from './Listas';
+import { Roda } from './Roda';
+import { itemDoAstroNoCeu, type Item } from './itens';
+
+const diaEHora = (data: Date) => data.toLocaleString('pt-BR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+
+/** O céu de agora, sem precisar de cadastro. As posições se refazem a cada hora. */
+export function CeuDeHoje() {
+  const { now } = useLiveDate();
+  const hora = Math.floor(now.getTime() / 3_600_000);
+  const agora = useMemo(() => new Date(hora * 3_600_000 + 1_800_000), [hora]);
+  const ceu = useMemo(() => ceuEm(agora), [agora]);
+  const lua = useMemo(() => lunarSnapshot(agora), [agora]);
+  const fases = useMemo(() => nextLunarQuarters(agora), [agora]);
+  const mudancas = useMemo(() => proximasMudancas(agora), [agora]);
+  const [hemisferio] = useHemisphereView();
+  const [aberto, setAberto] = useState<Item | null>(null);
+
+  const daLua = ceu.posicoes.find(posicao => posicao.id === 'lua')!;
+  const signoDaLua = grauNoSigno(daLua.longitude);
+  const retrogrados = ceu.posicoes.filter(posicao => posicao.retrogrado).map(posicao => posicao.nome);
+
+  return <div className="astro-aba">
+    <section className="astro-lua" aria-label="A Lua agora">
+      <MoonDisc phaseAngle={lua.phaseAngle} waxing={lua.waxing} south={hemisferio === 'south'} />
+      <div>
+        <h2>Lua em {signoDaLua.nome}</h2>
+        <p><GlifoSigno signo={signoDaLua.signo} size={16} />{lua.name}, {Math.round(lua.illuminated * 100)}% iluminada</p>
+        <p className="astro-nota">{fases[0].name} em {diaEHora(fases[0].at)}</p>
+      </div>
+    </section>
+
+    <p className="astro-resumo">{retrogrados.length ? `Em movimento retrógrado: ${retrogrados.join(', ')}.` : 'Nenhum astro retrógrado agora.'}</p>
+
+    <Roda astros={ceu.posicoes} aspectos={ceu.aspectos} angulos={null} itemDe={itemDoAstroNoCeu} onAbrir={setAberto}
+      descricao="Roda do céu de agora, com os dez astros no zodíaco. A mesma informação está nas listas abaixo." />
+
+    <Secao titulo="Onde está cada astro"><ListaDeAstros astros={ceu.posicoes} itemDe={itemDoAstroNoCeu} onAbrir={setAberto} /></Secao>
+    <Secao titulo="Aspectos de hoje"><ListaDeAspectos aspectos={ceu.aspectos} onAbrir={setAberto} /></Secao>
+
+    <Secao titulo="Próximas mudanças de signo">
+      {mudancas.length ? <ul className="astro-mudancas">{mudancas.map(mudanca => <li key={`${mudanca.name}-${mudanca.date.getTime()}`}>
+        <span>{mudanca.name.replace('Entrada de ', '').replace(' em ', ' entra em ')}</span>
+        <time dateTime={mudanca.date.toISOString()}>{diaEHora(mudanca.date)}</time>
+      </li>)}</ul> : <p className="astro-nota">Nenhuma nos próximos {DIAS_DE_MUDANCAS} dias.</p>}
+      <p className="astro-nota">Próximos {DIAS_DE_MUDANCAS} dias, no relógio deste aparelho. Zodíaco tropical; Sol agora em {textoDaPosicao(ceu.posicoes[0].longitude)}.</p>
+    </Secao>
+
+    <Leitura item={aberto} doCeu onClose={() => setAberto(null)} />
+  </div>;
+}

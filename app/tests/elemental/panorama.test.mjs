@@ -4,7 +4,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { loadComponent } from './load-component.mjs';
-const { ElementReading, RecordedDaysTable } = loadComponent('src/components/astrolabio/AstrolabioReadings.tsx');
+const { ElementReading, RecordedDaysTable } = loadComponent('src/components/panorama/PanoramaReadings.tsx');
 
 test('element readings preserve values and use the existing destination for all four elements', () => {
   for (const elementId of ['terra', 'fogo', 'agua', 'ar']) {

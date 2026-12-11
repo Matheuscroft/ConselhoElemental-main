@@ -1,0 +1,126 @@
+/*
+ * Astrolábio (ADR-013). A roda é o instrumento: latão sobre o azul da noite, graduada como o limbo de um
+ * astrolábio. O resto fica quieto: linhas finas e listas, sem cartões.
+ */
+.astro { max-width: 640px; margin: 0 auto; padding: 4px 0 24px; --latao: rgb(var(--el-gold)); --fio: rgb(var(--el-muted) / .22); }
+.astro .astro-abas { width: 100%; height: auto; display: grid; grid-template-columns: 1fr 1fr; background: rgb(var(--el-surface) / .7); border: 1px solid var(--fio); border-radius: 16px; padding: 4px; }
+.astro .astro-abas [role="tab"] { min-height: 44px; border-radius: 12px; color: rgb(var(--el-muted)); }
+.astro .astro-abas [role="tab"][data-state="active"] { color: var(--latao); background: rgb(var(--el-gold) / .1); border-color: rgb(var(--el-gold) / .35); }
+.astro-aba { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 12px; }
+.astro h2 { font: 500 1.15rem/1.45 var(--ds-font-heading); margin: 0 0 10px; }
+.astro p { line-height: 1.65; margin: 0; }
+.astro-nota { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); max-width: 70ch; }
+.astro-aviso { font-size: var(--ds-text-small); padding: 12px 14px; border-left: 2px solid var(--latao); background: rgb(var(--el-gold) / .07); border-radius: 0 10px 10px 0; }
+.astro-resumo { text-align: center; font-size: var(--ds-text-small); }
+.astro a { color: var(--latao); text-decoration: underline; text-underline-offset: 3px; }
+.astro-rodape { margin-top: 32px !important; padding-top: 16px; border-top: 1px solid var(--fio); }
+.astro-glifo { flex-shrink: 0; vertical-align: -0.18em; }
+.astro button:focus-visible, .astro a:focus-visible { outline: 2px solid var(--latao); outline-offset: 2px; }
+
+/* ---------- Sol, Lua e Ascendente ---------- */
+.astro-destaques { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 4px; }
+.astro-destaques button { width: 100%; min-height: 108px; display: grid; justify-items: center; align-content: start; gap: 4px; padding: 10px 4px; border-radius: 14px; text-align: center; }
+.astro-destaques button:not(:disabled):hover { background: rgb(var(--el-gold) / .08); }
+.astro-destaques svg { color: var(--latao); }
+.astro-destaques span { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.astro-destaques strong { font: 500 1.05rem/1.3 var(--ds-font-heading); overflow-wrap: anywhere; }
+.astro-destaques button:disabled strong { font: 400 var(--ds-text-small)/1.4 var(--ds-font-body); color: rgb(var(--el-muted)); }
+.astro-destaques .astro-sem { width: 24px; height: 24px; font-size: var(--ds-text-body); }
+.astro-destaques .astro-mc { grid-column: 1 / -1; border-top: 1px solid var(--fio); margin-top: 4px; }
+.astro-destaques .astro-mc button { min-height: 44px; display: flex; justify-content: center; align-items: baseline; gap: 8px; }
+
+/* ---------- A roda ---------- */
+.astro-roda { margin: 0 -8px; }
+.astro-roda svg { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
+.astro-roda-disco { fill: rgb(var(--el-canvas) / .82); stroke: var(--latao); stroke-width: 1.5; }
+.astro-roda-signo { stroke: rgb(var(--el-gold) / .45); stroke-width: .8; fill: var(--element-fogo); fill-opacity: .13; }
+.astro-roda-signo[data-elemento="terra"] { fill: var(--element-terra); }
+.astro-roda-signo[data-elemento="ar"] { fill: var(--element-ar); }
+.astro-roda-signo[data-elemento="agua"] { fill: var(--element-agua); }
+.astro-roda-glifo-signo, .astro-roda-glifo { fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; stroke: var(--latao); }
+.astro-roda-glifo { stroke: rgb(var(--el-text)); stroke-width: 1.8; }
+.astro-roda [data-destaque] .astro-roda-glifo { stroke: var(--latao); stroke-width: 2.1; }
+.astro-roda-grau { stroke: rgb(var(--el-gold) / .5); stroke-width: .7; }
+.astro-roda-aro { fill: none; stroke: rgb(var(--el-gold) / .55); stroke-width: .9; }
+.astro-roda-cuspide { stroke: var(--fio); stroke-width: .8; }
+.astro-roda-eixo { stroke: rgb(var(--el-gold) / .7); stroke-width: 1.3; }
+.astro-roda-casa, .astro-roda-angulo, .astro-roda-retro { text-anchor: middle; dominant-baseline: central; font-family: var(--ds-font-body); }
+.astro-roda-casa { fill: rgb(var(--el-muted)); }
+.astro-roda-retro { font-weight: 700; fill: rgb(var(--el-muted)); }
+.astro-roda-marca { stroke: rgb(var(--el-muted) / .55); stroke-width: .7; }
+.astro-roda-ponteiro { stroke: var(--latao); stroke-width: 1.8; }
+.astro-roda-selo { fill: rgb(var(--el-canvas)); stroke: var(--latao); stroke-width: 1; }
+.astro-roda-angulo { font-weight: 700; fill: var(--latao); }
+.astro-roda-toque { cursor: pointer; }
+.astro-roda-alvo { stroke: transparent; stroke-width: 8; }
+.astro-roda-alvo-astro { fill: transparent; }
+/* A cor ajuda, mas o traço também diz o tipo: contínuo para o que flui, tracejado para o que atrita. */
+.astro-roda-aspecto, .astro-traco { --cor: var(--element-agua); }
+.astro-roda-aspecto { stroke: var(--cor); stroke-width: 1; opacity: .85; }
+[data-tipo="sextil"].astro-roda-aspecto, [data-tipo="sextil"].astro-traco { --cor: var(--element-ar); }
+[data-tipo="quadratura"].astro-roda-aspecto, [data-tipo="oposicao"].astro-roda-aspecto,
+[data-tipo="quadratura"].astro-traco, [data-tipo="oposicao"].astro-traco { --cor: var(--element-fogo); }
+.astro-roda-aspecto[data-tipo="quadratura"], .astro-roda-aspecto[data-tipo="oposicao"] { stroke-dasharray: 5 3; }
+.astro-roda-aspecto[data-incerto] { opacity: .35; }
+.astro-traco { display: block; width: 28px; border-top: 2px solid var(--cor); margin-left: auto; }
+.astro-traco[data-tipo="quadratura"], .astro-traco[data-tipo="oposicao"] { border-top-style: dashed; }
+.astro-traco[data-tipo="conjuncao"] { --cor: var(--latao); border-top-width: 4px; }
+
+/* ---------- Listas ---------- */
+.astro-lista, .astro-casas, .astro-mudancas { list-style: none; margin: 0; padding: 0; }
+.astro-lista li, .astro-casas li, .astro-mudancas li { border-top: 1px solid var(--fio); }
+.astro-lista button { width: 100%; min-height: 52px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 4px; text-align: left; }
+.astro-lista button:hover, .astro-casas button:hover { background: rgb(var(--el-gold) / .06); }
+.astro-lista button > svg, .astro-par { color: var(--latao); }
+.astro-par { display: inline-flex; gap: 2px; }
+.astro-lista small { display: block; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); line-height: 1.4; }
+.astro-lista-valor { display: grid; justify-items: end; text-align: right; max-width: 190px; font-size: var(--ds-text-small); font-variant-numeric: tabular-nums; }
+.astro-lista-valor > span { display: inline-flex; align-items: center; gap: 6px; }
+.astro-casas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+.astro-casas button { width: 100%; min-height: 52px; display: grid; align-content: center; text-align: left; padding: 6px 4px; font-size: var(--ds-text-small); font-variant-numeric: tabular-nums; }
+.astro-casas button > span:first-child { color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
+.astro-casas button > span:last-child { display: inline-flex; align-items: center; gap: 6px; }
+.astro-mudancas li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 4px; font-size: var(--ds-text-small); }
+.astro-mudancas time { color: rgb(var(--el-muted)); text-align: right; white-space: nowrap; }
+
+.astro-equilibrio { margin: 0 0 14px; display: grid; gap: 6px; }
+.astro-equilibrio > div { display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: 12px; font-size: var(--ds-text-small); --cor: var(--latao); }
+.astro-equilibrio > [data-elemento="fogo"] { --cor: var(--element-fogo); }
+.astro-equilibrio > [data-elemento="terra"] { --cor: var(--element-terra); }
+.astro-equilibrio > [data-elemento="ar"] { --cor: var(--element-ar); }
+.astro-equilibrio > [data-elemento="agua"] { --cor: var(--element-agua); }
+.astro-equilibrio dd { margin: 0; display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }
+.astro-equilibrio i { display: inline-flex; gap: 3px; }
+.astro-equilibrio b { width: 12px; height: 12px; border-radius: 50%; background: var(--cor); }
+
+/* ---------- Lua de hoje ---------- */
+.astro-lua { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 18px; }
+.astro-lua > svg { width: 96px; height: 96px; }
+.astro-lua h2 { margin-bottom: 4px; }
+.astro-lua p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--ds-text-small); }
+
+/* ---------- Cadastro ---------- */
+.astro-cadastro { display: grid; gap: 10px; }
+.astro-cadastro h2 { margin: 0; }
+.astro-cadastro > label, .astro-cidade > label, .astro-manual > label:not(.astro-marcar) { margin-top: 8px; font-size: var(--ds-text-small); }
+.astro-cadastro input:not([type="checkbox"]):not([type="radio"]) { width: 100%; min-width: 0; padding: 0 12px; border: 1px solid rgb(var(--el-muted) / .3); }
+.astro-cadastro input:disabled { opacity: .45; }
+.astro-marcar { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: var(--ds-text-small); }
+.astro-marcar input { width: 20px; height: 20px; flex-shrink: 0; accent-color: rgb(var(--el-gold)); }
+.astro-cidade { display: grid; gap: 8px; }
+.astro-cidade ul { list-style: none; margin: 0; padding: 4px; border: 1px solid var(--fio); border-radius: 12px; background: rgb(var(--el-surface) / .9); }
+.astro-cidade li button { width: 100%; min-height: 44px; text-align: left; padding: 8px 12px; border-radius: 8px; }
+.astro-cidade li button:hover { background: rgb(var(--el-gold) / .1); }
+.astro-escolhida { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 4px 12px; border: 1px solid rgb(var(--el-gold) / .4); border-radius: 12px; }
+.astro-escolhida button { min-height: 40px; padding: 0 8px; color: var(--latao); }
+.astro-manual { display: grid; gap: 8px; border: 1px solid var(--fio); border-radius: 12px; padding: 12px; min-width: 0; }
+.astro-manual legend { padding: 0 6px; font-size: var(--ds-text-small); }
+.astro-link { min-height: 44px; justify-self: start; text-align: left; color: var(--latao); font-size: var(--ds-text-small); text-decoration: underline; text-underline-offset: 3px; }
+.astro-perigo { color: var(--element-fogo); }
+.astro-erro { color: var(--element-fogo); font-size: var(--ds-text-small); }
+.astro-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; }
+
+/* ---------- O texto de um item ---------- */
+.astro-leitura { max-height: 80dvh; overflow-y: auto; line-height: 1.7; }
+.astro-leitura p { margin: 0; }
+.astro-leitura-titulo { font: 500 1.25rem/1.4 var(--ds-font-heading); }

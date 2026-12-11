@@ -1,6 +1,6 @@
 import {
   Sparkles, CheckSquare, Flame, Dumbbell, Swords, Mountain, Calendar, Library,
-  BookOpen, Dice6, Bot, Shield, Moon, Leaf, Plus, Map as MapIcon, BarChart3, History, Activity,
+  Orbit, Dice6, Bot, Shield, Moon, Leaf, Plus, Map as MapIcon, BarChart3, History, Activity,
   CalendarDays, CalendarRange, CalendarClock, FlaskConical, GlassWater, BookMarked, Languages, Waves, Briefcase, BedDouble, CookingPot, type LucideIcon,
 } from 'lucide-react';
 
@@ -29,7 +29,8 @@ export const APP_ROUTES: AppRoute[] = [
   { id: 'grimorio', label: 'Grimório', path: '/grimorio', group: 'Núcleo', icon: Library, description: 'Seu personagem e sua evolução', sidebar: true, mobile: 'bar' },
   { id: 'forja', label: 'Forja', path: '/forja', group: 'Núcleo', icon: Bot, description: 'Assistente que cria com você', sidebar: true, mobile: 'more' },
   { id: 'pilares', label: 'Pilares', path: '/pilares', group: 'Núcleo', icon: Shield, description: 'Seus quatro elementos em equilíbrio', sidebar: true, mobile: 'more' },
-  { id: 'astrolabio', label: 'Astrolábio', path: '/astrolabio', group: 'Núcleo', icon: BookOpen, description: 'Seu mapa astral e o céu', sidebar: true, mobile: 'more' },
+  { id: 'astrolabio', label: 'Astrolábio', path: '/astrolabio', group: 'Núcleo', icon: Orbit, description: 'Seu mapa astral e o céu', sidebar: true, mobile: 'more' },
+  { id: 'panorama', label: 'Panorama', path: '/panorama', group: 'Núcleo', icon: BarChart3, description: 'Ritmo e equilíbrio dos elementos', sidebar: true, mobile: 'more' },
   { id: 'laboratorio', label: 'Laboratório', path: '/laboratorio', group: 'Núcleo', icon: FlaskConical, description: 'Testar efeitos sem ganhar pontos' },
   { id: 'mapa', label: 'Mapa de páginas', path: '/mapa', group: 'Núcleo', icon: MapIcon, description: 'Todas as páginas do app', sidebar: true, mobile: 'more' },
 

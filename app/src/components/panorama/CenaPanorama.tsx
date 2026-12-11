@@ -4,15 +4,15 @@ import { useLuzDoToque, useParalaxe } from '@/components/sanctuary/useCenaViva';
 import { ACENTO, AURA } from '@/lib/design/palette';
 import { conclusoesDoApp, elementoDaSemana } from '@/lib/momentos/elemento-da-semana';
 import { useAppStore } from '@/stores/appStore';
-import { EntradaDaCena, useEntradaAstrolabio } from './entrada-astrolabio';
+import { EntradaDaCena, useEntradaPanorama } from './entrada-panorama';
 
 /**
- * The scene of the Astrolábio: the light of the element leading the week
+ * The scene of the Panorama: the light of the element leading the week
  * behind the heading, the arrival choreographed once per opening of the app,
  * the finger's light on every `[data-luz]` surface and a little depth that
  * follows the hand. It only reads: nothing here writes or scores anything.
  */
-export function CenaAstrolabio({ children }: { children: ReactNode }) {
+export function CenaPanorama({ children }: { children: ReactNode }) {
   const habits = useAppStore((state) => state.habits);
   const actions = useAppStore((state) => state.actions);
   const reduzido = useMotionPreference();
@@ -27,13 +27,13 @@ export function CenaAstrolabio({ children }: { children: ReactNode }) {
     ? ({ '--semana-acento': ACENTO[semana], '--semana-aura': AURA[semana] } as CSSProperties)
     : undefined;
 
-  const { entrada, abrindo } = useEntradaAstrolabio();
+  const { entrada, abrindo } = useEntradaPanorama();
 
   useParalaxe(cenaRef, !reduzido);
   useLuzDoToque(cenaRef);
 
   return <EntradaDaCena.Provider value={entrada}>
-    <div ref={cenaRef} className="elemental-system astrolabe-workspace ast-cena" data-entrada={entrada} data-abrindo={abrindo} style={luz}>
+    <div ref={cenaRef} className="elemental-system panorama-workspace ast-cena" data-entrada={entrada} data-abrindo={abrindo} style={luz}>
       <div className="ast-luz" aria-hidden="true" />
       {children}
     </div>

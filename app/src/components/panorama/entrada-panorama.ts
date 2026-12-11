@@ -1,26 +1,26 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { DURATION } from '@/lib/motion/motion';
 
-export type EntradaAstrolabio = 'plena' | 'breve';
+export type EntradaPanorama = 'plena' | 'breve';
 
 /**
  * Its own flag, on purpose: the Sanctuary, Pillars, Cycles, Rituals, Domínios
  * and the rest each keep theirs, so seeing one of them never takes away the
  * arrival of another.
  */
-let astrolabioJaVisto = false;
+let panoramaJaVisto = false;
 
 /** How long the opening sequence takes to land: the wheel igniting, the figures counting. */
-export const ABERTURA_ASTROLABIO_MS = DURATION.conjure * 2;
+export const ABERTURA_PANORAMA_MS = DURATION.conjure * 2;
 
 /** `entrada` is fixed for the life of the screen: the whole arrival the first time, a short fade after. */
-export function useEntradaAstrolabio(): { entrada: EntradaAstrolabio; abrindo: boolean } {
-  const [entrada] = useState<EntradaAstrolabio>(() => (astrolabioJaVisto ? 'breve' : 'plena'));
+export function useEntradaPanorama(): { entrada: EntradaPanorama; abrindo: boolean } {
+  const [entrada] = useState<EntradaPanorama>(() => (panoramaJaVisto ? 'breve' : 'plena'));
   const [abrindo, setAbrindo] = useState(true);
 
   useEffect(() => {
-    astrolabioJaVisto = true;
-    const fim = window.setTimeout(() => setAbrindo(false), entrada === 'plena' ? ABERTURA_ASTROLABIO_MS + DURATION.settle : DURATION.reveal);
+    panoramaJaVisto = true;
+    const fim = window.setTimeout(() => setAbrindo(false), entrada === 'plena' ? ABERTURA_PANORAMA_MS + DURATION.settle : DURATION.reveal);
     return () => window.clearTimeout(fim);
   }, [entrada]);
 
@@ -28,7 +28,7 @@ export function useEntradaAstrolabio(): { entrada: EntradaAstrolabio; abrindo: b
 }
 
 /** What the scene tells the figures below it: counted from zero only in the full arrival. */
-export const EntradaDaCena = createContext<EntradaAstrolabio>('breve');
+export const EntradaDaCena = createContext<EntradaPanorama>('breve');
 export const useEntradaDaCena = () => useContext(EntradaDaCena);
 
 export { useDeZero } from '@/lib/motion/use-de-zero';

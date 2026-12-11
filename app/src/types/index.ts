@@ -475,6 +475,8 @@ export interface User {
   botica?: import('@/lib/botica/itens').BoticaSettings;
   /** Módulo Repouso (ADR-010): meta de sono e data de nascimento. */
   repouso?: import('@/lib/repouso/noites').RepousoSettings;
+  /** Astrolábio (ADR-013): hora e cidade de nascimento. Dado sensível; o mapa calculado não é guardado. */
+  astrologia?: import('@/lib/astrologia/nascimento').AstrologiaSettings;
   /** Módulo Alimentação (ADR-011): perfil de meta, refeições e favoritos. */
   alimentacao?: import('@/lib/alimentacao/dia').AlimentacaoSettings;
   /** Painel do Santuário: quais cartões aparecem, em que ordem e de que tamanho. */

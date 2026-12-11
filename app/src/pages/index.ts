@@ -2,7 +2,7 @@ export { Onboarding } from './Onboarding';
 export { Rituais } from './Rituais';
 export { Invocar } from './Invocar';
 export { Grimorio } from './Grimorio';
-export { Astrolabio } from './Astrolabio';
+export { Panorama } from './Panorama';
 export { Lua } from './Lua';
 export { Estacoes } from './Estacoes';
 export { Ciclos } from './Ciclos';

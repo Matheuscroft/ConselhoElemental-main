@@ -280,6 +280,10 @@
   --m1: rgb(150 120 214 / .55); --m2: rgb(72 100 190 / .65); --m3: rgb(34 40 112 / .92); --m4: rgb(226 190 130 / .26);
   --capa-base: rgb(11 15 38); --capa-claro: rgb(226 224 246);
 }
+.capa-difusa[data-capa="panorama"] {
+  --m1: rgb(226 196 120 / .36); --m2: rgb(96 104 196 / .6); --m3: rgb(30 44 104 / .92); --m4: rgb(120 190 170 / .24);
+  --capa-base: rgb(11 16 36); --capa-claro: rgb(236 230 210);
+}
 .capa-difusa[data-capa="mapa"] {
   --m1: rgb(214 190 130 / .32); --m2: rgb(70 120 170 / .6); --m3: rgb(28 52 100 / .9); --m4: rgb(110 160 190 / .34);
   --capa-base: rgb(12 19 36); --capa-claro: rgb(226 230 232);

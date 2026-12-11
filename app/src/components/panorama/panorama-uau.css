@@ -1,9 +1,9 @@
 /*
- * Astrolábio, UAU pass. Same language as the Sanctuary, Pillars, Cycles,
+ * Panorama, UAU pass. Same language as the Sanctuary, Pillars, Cycles,
  * Rituals and Journeys:
  *
  *  - a room lit by the element that leads the person's week (--semana-aura and
- *    --semana-acento, written by CenaAstrolabio; gold until the week has a leader);
+ *    --semana-acento, written by CenaPanorama; gold until the week has a leader);
  *  - ONE real pane of glass (.ds-glass-float, so this sheet declares no blur of
  *    its own): the central panel, holding a living astrolabe, with that light
  *    behind it, a one-pixel rim that catches the finger and a light inside
@@ -15,7 +15,7 @@
  *    short fade when coming back (data-entrada="breve");
  *  - everything else is the same material without the blur.
  *
- * Loaded after astrolabio.css, so where the two meet this one wins. Every time
+ * Loaded after panorama.css, so where the two meet this one wins. Every time
  * is a --ds-duration-* token or a multiple of one; only transform, opacity,
  * scale, translate, clip and stroke dashes move.
  */
@@ -46,14 +46,14 @@
 }
 
 /* ---------- Heading ---------- */
-.ast-cena .astrolabe-heading h1 { font-size: var(--ds-fluid-display); letter-spacing: .02em; text-shadow: var(--sombra-1); }
-.ast-cena .astrolabe-seal {
+.ast-cena .panorama-heading h1 { font-size: var(--ds-fluid-display); letter-spacing: .02em; text-shadow: var(--sombra-1); }
+.ast-cena .panorama-seal {
   background: radial-gradient(circle, color-mix(in srgb, var(--semana-aura) 26%, transparent), rgb(var(--el-gold) / .05) 70%);
   box-shadow: var(--sombra-3), inset 0 1px 0 rgb(255 255 255 / .14);
 }
 .ast-cena h2 { text-shadow: var(--sombra-1); }
-.ast-cena .astrolabe-heading > a, .ast-cena .astrolabe-completions > a { transition: scale var(--ds-duration-settle) var(--ds-ease-conjure); }
-.ast-cena .astrolabe-heading > a:active, .ast-cena .astrolabe-completions > a:active { scale: .95; transition-duration: var(--ds-duration-press); }
+.ast-cena .panorama-heading > a, .ast-cena .panorama-completions > a { transition: scale var(--ds-duration-settle) var(--ds-ease-conjure); }
+.ast-cena .panorama-heading > a:active, .ast-cena .panorama-completions > a:active { scale: .95; transition-duration: var(--ds-duration-press); }
 
 /* ---------- The one pane of glass: recipe on the markup, dressing here ---------- */
 .ast-resumo { position: relative; margin-top: 16px; }
@@ -201,14 +201,14 @@
 @keyframes ast-pulso { from { opacity: .16; } to { opacity: .5; } }
 
 /* ---------- Tabs: the marker slides on a spring ---------- */
-.ast-cena .astrolabe-tabs [role="tablist"] {
+.ast-cena .panorama-tabs [role="tablist"] {
   position: relative;
   border-radius: var(--ds-raio-runa);
   background: var(--ds-surface-raised);
   border: var(--ds-edge);
   box-shadow: var(--ds-rim);
 }
-.ast-cena .astrolabe-tabs [role="tablist"]::before {
+.ast-cena .panorama-tabs [role="tablist"]::before {
   content: '';
   position: absolute;
   inset: 5px auto 5px 5px;
@@ -218,15 +218,15 @@
   box-shadow: inset 0 0 0 1px rgb(var(--el-gold) / .35), var(--sombra-2);
   transition: translate var(--ds-duration-settle) var(--ds-ease-conjure);
 }
-.ast-cena .astrolabe-tabs [role="tablist"]:has(> :nth-child(2)[data-state="active"])::before { translate: 100% 0; }
-.ast-cena .astrolabe-tabs [role="tablist"]:has(> :nth-child(3)[data-state="active"])::before { translate: 200% 0; }
-.ast-cena .astrolabe-tabs [role="tab"] { position: relative; z-index: 1; border-radius: var(--ds-raio-controle); transition: color var(--ds-duration-feedback) var(--ds-ease), scale var(--ds-duration-settle) var(--ds-ease-conjure); }
-.ast-cena .astrolabe-tabs [role="tab"]:active { scale: .96; transition-duration: var(--ds-duration-press); }
-.ast-cena .astrolabe-tabs [role="tab"][data-state="active"] { background: transparent; border-color: transparent; box-shadow: none; }
-.ast-cena .astrolabe-tabs [role="tabpanel"][data-state="active"] { animation: ast-subir var(--ds-duration-settle) var(--ds-ease) backwards; }
+.ast-cena .panorama-tabs [role="tablist"]:has(> :nth-child(2)[data-state="active"])::before { translate: 100% 0; }
+.ast-cena .panorama-tabs [role="tablist"]:has(> :nth-child(3)[data-state="active"])::before { translate: 200% 0; }
+.ast-cena .panorama-tabs [role="tab"] { position: relative; z-index: 1; border-radius: var(--ds-raio-controle); transition: color var(--ds-duration-feedback) var(--ds-ease), scale var(--ds-duration-settle) var(--ds-ease-conjure); }
+.ast-cena .panorama-tabs [role="tab"]:active { scale: .96; transition-duration: var(--ds-duration-press); }
+.ast-cena .panorama-tabs [role="tab"][data-state="active"] { background: transparent; border-color: transparent; box-shadow: none; }
+.ast-cena .panorama-tabs [role="tabpanel"][data-state="active"] { animation: ast-subir var(--ds-duration-settle) var(--ds-ease) backwards; }
 
 /* ---------- Panels ---------- */
-.ast-cena .astrolabe-panel { padding: 24px; border: var(--ds-edge); border-radius: var(--ds-raio-runa); background: var(--ds-surface-raised); box-shadow: var(--ds-rim), var(--ds-lift-near); }
+.ast-cena .panorama-panel { padding: 24px; border: var(--ds-edge); border-radius: var(--ds-raio-runa); background: var(--ds-surface-raised); box-shadow: var(--ds-rim), var(--ds-lift-near); }
 .ast-cena .ds-segmento {
   position: relative;
   display: grid;
@@ -248,15 +248,15 @@
 .ast-cena .ds-segmento:has(> :nth-child(3)[aria-pressed="true"])::before { translate: calc(200% + 8px) 0; }
 .ast-cena .ds-segmento button { position: relative; border-radius: var(--ds-raio-controle); transition: color var(--ds-duration-feedback) var(--ds-ease); }
 .ast-cena .ds-segmento button[aria-pressed="true"] { background: transparent; box-shadow: none; }
-.ast-cena .astrolabe-table-scroll, .ast-cena .astrolabe-records { border-radius: var(--ds-raio-controle); }
-.ast-cena .astrolabe-donut { filter: drop-shadow(3px 6px 6px rgb(0 0 0 / .5)); animation: ast-desvelar var(--ds-duration-conjure) var(--ds-ease-conjure) backwards; }
-.ast-cena .astrolabe-legend > div { animation: ast-subir var(--ds-duration-settle) var(--ds-ease) backwards; }
-.ast-cena .astrolabe-legend > div:nth-child(2) { animation-delay: calc(var(--ds-stagger) * 2); }
-.ast-cena .astrolabe-legend > div:nth-child(3) { animation-delay: calc(var(--ds-stagger) * 4); }
-.ast-cena .astrolabe-legend > div:nth-child(4) { animation-delay: calc(var(--ds-stagger) * 6); }
+.ast-cena .panorama-table-scroll, .ast-cena .panorama-records { border-radius: var(--ds-raio-controle); }
+.ast-cena .panorama-donut { filter: drop-shadow(3px 6px 6px rgb(0 0 0 / .5)); animation: ast-desvelar var(--ds-duration-conjure) var(--ds-ease-conjure) backwards; }
+.ast-cena .panorama-legend > div { animation: ast-subir var(--ds-duration-settle) var(--ds-ease) backwards; }
+.ast-cena .panorama-legend > div:nth-child(2) { animation-delay: calc(var(--ds-stagger) * 2); }
+.ast-cena .panorama-legend > div:nth-child(3) { animation-delay: calc(var(--ds-stagger) * 4); }
+.ast-cena .panorama-legend > div:nth-child(4) { animation-delay: calc(var(--ds-stagger) * 6); }
 
 /* ---------- Elements: cards that light up in their own colour when opened ---------- */
-.ast-cena .astrolabe-element {
+.ast-cena .panorama-element {
   position: relative;
   isolation: isolate;
   border: var(--ds-edge);
@@ -265,8 +265,8 @@
   box-shadow: var(--ds-rim);
   transition: border-color var(--ds-duration-settle) var(--ds-ease), box-shadow var(--ds-duration-settle) var(--ds-ease);
 }
-.ast-cena .astrolabe-element[open] { border-color: color-mix(in srgb, var(--reading-color) 55%, transparent); box-shadow: var(--ds-rim), 0 10px 34px color-mix(in srgb, var(--reading-color) 16%, transparent); }
-.ast-cena .astrolabe-element::before {
+.ast-cena .panorama-element[open] { border-color: color-mix(in srgb, var(--reading-color) 55%, transparent); box-shadow: var(--ds-rim), 0 10px 34px color-mix(in srgb, var(--reading-color) 16%, transparent); }
+.ast-cena .panorama-element::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -276,28 +276,28 @@
   opacity: 0;
   transition: opacity var(--ds-duration-settle) var(--ds-ease);
 }
-.ast-cena .astrolabe-element[data-luz-acesa]::before { opacity: 1; transition-duration: var(--ds-duration-feedback); }
-.ast-cena .astrolabe-element summary { transition: scale var(--ds-duration-settle) var(--ds-ease-conjure); }
-.ast-cena .astrolabe-element summary:active { scale: .985; transition-duration: var(--ds-duration-press); }
-.ast-cena .astrolabe-element summary > svg { transition: transform var(--ds-duration-settle) var(--ds-ease-conjure); }
-.ast-cena .astrolabe-element-art img { filter: drop-shadow(0 6px 16px color-mix(in srgb, var(--reading-color) 40%, transparent)); }
-.ast-cena .astrolabe-element[open] .astrolabe-element-art img { animation: ast-flutuar calc(var(--ds-duration-conjure) * 5) ease-in-out infinite alternate; }
-.ast-cena .astrolabe-element[open] .astrolabe-element-detail { animation: ast-subir var(--ds-duration-settle) var(--ds-ease) backwards; }
-.ast-cena .astrolabe-meter, .ast-cena .astrolabe-task-meter { border-radius: var(--ds-raio-controle); }
-.ast-cena .astrolabe-meter > span { transform-origin: left center; box-shadow: 0 0 10px color-mix(in srgb, var(--reading-color) 60%, transparent); border-radius: inherit; }
-.ast-cena .astrolabe-element[open] .astrolabe-meter > span { animation: ast-encher var(--ds-duration-conjure) var(--ds-ease) var(--ds-duration-reveal) backwards; }
-.ast-cena .astrolabe-elements > .astrolabe-element { animation: ast-subir var(--ds-duration-settle) var(--ds-ease) backwards; }
-.ast-cena .astrolabe-elements > :nth-child(2) { animation-delay: calc(var(--ds-stagger) * 2); }
-.ast-cena .astrolabe-elements > :nth-child(3) { animation-delay: calc(var(--ds-stagger) * 4); }
-.ast-cena .astrolabe-elements > :nth-child(4) { animation-delay: calc(var(--ds-stagger) * 6); }
+.ast-cena .panorama-element[data-luz-acesa]::before { opacity: 1; transition-duration: var(--ds-duration-feedback); }
+.ast-cena .panorama-element summary { transition: scale var(--ds-duration-settle) var(--ds-ease-conjure); }
+.ast-cena .panorama-element summary:active { scale: .985; transition-duration: var(--ds-duration-press); }
+.ast-cena .panorama-element summary > svg { transition: transform var(--ds-duration-settle) var(--ds-ease-conjure); }
+.ast-cena .panorama-element-art img { filter: drop-shadow(0 6px 16px color-mix(in srgb, var(--reading-color) 40%, transparent)); }
+.ast-cena .panorama-element[open] .panorama-element-art img { animation: ast-flutuar calc(var(--ds-duration-conjure) * 5) ease-in-out infinite alternate; }
+.ast-cena .panorama-element[open] .panorama-element-detail { animation: ast-subir var(--ds-duration-settle) var(--ds-ease) backwards; }
+.ast-cena .panorama-meter, .ast-cena .panorama-task-meter { border-radius: var(--ds-raio-controle); }
+.ast-cena .panorama-meter > span { transform-origin: left center; box-shadow: 0 0 10px color-mix(in srgb, var(--reading-color) 60%, transparent); border-radius: inherit; }
+.ast-cena .panorama-element[open] .panorama-meter > span { animation: ast-encher var(--ds-duration-conjure) var(--ds-ease) var(--ds-duration-reveal) backwards; }
+.ast-cena .panorama-elements > .panorama-element { animation: ast-subir var(--ds-duration-settle) var(--ds-ease) backwards; }
+.ast-cena .panorama-elements > :nth-child(2) { animation-delay: calc(var(--ds-stagger) * 2); }
+.ast-cena .panorama-elements > :nth-child(3) { animation-delay: calc(var(--ds-stagger) * 4); }
+.ast-cena .panorama-elements > :nth-child(4) { animation-delay: calc(var(--ds-stagger) * 6); }
 
 /* ---------- Completions per element ---------- */
-.ast-cena .astrolabe-task-meter > span { transform-origin: left center; border-radius: inherit; box-shadow: 0 0 8px rgb(var(--el-gold) / .25); }
-.ast-cena[data-entrada="plena"] .astrolabe-completions li { animation: ast-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 18) backwards; }
-.ast-cena[data-entrada="plena"] .astrolabe-completions li:nth-child(2) { animation-delay: calc(var(--ds-duration-reveal) + var(--ds-stagger) * 20); }
-.ast-cena[data-entrada="plena"] .astrolabe-completions li:nth-child(3) { animation-delay: calc(var(--ds-duration-reveal) + var(--ds-stagger) * 22); }
-.ast-cena[data-entrada="plena"] .astrolabe-completions li:nth-child(4) { animation-delay: calc(var(--ds-duration-reveal) + var(--ds-stagger) * 24); }
-.ast-cena[data-entrada="plena"] .astrolabe-task-meter > span { animation: ast-encher var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-duration-conjure) * 2) backwards; }
+.ast-cena .panorama-task-meter > span { transform-origin: left center; border-radius: inherit; box-shadow: 0 0 8px rgb(var(--el-gold) / .25); }
+.ast-cena[data-entrada="plena"] .panorama-completions li { animation: ast-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 18) backwards; }
+.ast-cena[data-entrada="plena"] .panorama-completions li:nth-child(2) { animation-delay: calc(var(--ds-duration-reveal) + var(--ds-stagger) * 20); }
+.ast-cena[data-entrada="plena"] .panorama-completions li:nth-child(3) { animation-delay: calc(var(--ds-duration-reveal) + var(--ds-stagger) * 22); }
+.ast-cena[data-entrada="plena"] .panorama-completions li:nth-child(4) { animation-delay: calc(var(--ds-duration-reveal) + var(--ds-stagger) * 24); }
+.ast-cena[data-entrada="plena"] .panorama-task-meter > span { animation: ast-encher var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-duration-conjure) * 2) backwards; }
 @keyframes ast-encher { from { transform: scaleX(0); } }
 @keyframes ast-flutuar { from { transform: translateY(0); } to { transform: translateY(-6px); } }
 @keyframes ast-subir { from { opacity: 0; transform: translateY(14px); } }
@@ -319,15 +319,15 @@
 .ast-vazio-runa::before { content: ''; position: absolute; inset: -8px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--elem-aura) 30%, transparent), transparent 68%); }
 .ast-vazio-runa > svg { position: relative; filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--elem-aura) 40%, transparent)); }
 .ast-vazio h3 { text-wrap: balance; }
-.ast-cena .astrolabe-empty, .ast-cena .astrolabe-balance-empty { border-radius: var(--ds-raio-runa); background: radial-gradient(ellipse 80% 60% at 50% 0, color-mix(in srgb, var(--semana-aura) 14%, transparent), transparent 100%); }
-.ast-cena .astrolabe-balance-empty { padding: 24px 0; }
+.ast-cena .panorama-empty, .ast-cena .panorama-balance-empty { border-radius: var(--ds-raio-runa); background: radial-gradient(ellipse 80% 60% at 50% 0, color-mix(in srgb, var(--semana-aura) 14%, transparent), transparent 100%); }
+.ast-cena .panorama-balance-empty { padding: 24px 0; }
 
 /* ---------- Arrival of the scene, once per opening of the app ---------- */
 .ast-cena[data-entrada="plena"] .ast-luz { animation: ast-aparecer var(--ds-duration-conjure) var(--ds-ease) backwards; }
-.ast-cena[data-entrada="plena"] .astrolabe-heading > * { animation: ast-subir var(--ds-duration-settle) var(--ds-ease) var(--ds-duration-reveal) backwards; }
-.ast-cena[data-entrada="plena"] .astrolabe-heading > :nth-child(2) { animation-delay: calc(var(--ds-duration-reveal) + var(--ds-stagger) * 2); }
-.ast-cena[data-entrada="plena"] .astrolabe-heading > :nth-child(3) { animation-delay: calc(var(--ds-duration-reveal) + var(--ds-stagger) * 4); }
-.ast-cena[data-entrada="plena"] .astrolabe-overview > :is(h2, p) { animation: ast-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 5) backwards; }
+.ast-cena[data-entrada="plena"] .panorama-heading > * { animation: ast-subir var(--ds-duration-settle) var(--ds-ease) var(--ds-duration-reveal) backwards; }
+.ast-cena[data-entrada="plena"] .panorama-heading > :nth-child(2) { animation-delay: calc(var(--ds-duration-reveal) + var(--ds-stagger) * 2); }
+.ast-cena[data-entrada="plena"] .panorama-heading > :nth-child(3) { animation-delay: calc(var(--ds-duration-reveal) + var(--ds-stagger) * 4); }
+.ast-cena[data-entrada="plena"] .panorama-overview > :is(h2, p) { animation: ast-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 5) backwards; }
 .ast-cena[data-entrada="plena"] .ast-resumo { animation: ast-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 6) backwards; }
 /* The wheel ignites in order: the degrees turn in, the ring settles, the signs light one after another, then the planets and the Sun. */
 .ast-cena[data-entrada="plena"] .ast-camada[data-camada="graus"] { animation: ast-desvelar calc(var(--ds-duration-conjure) * 1.5) var(--ds-ease-conjure) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 7) backwards; }
@@ -336,10 +336,10 @@
 .ast-cena[data-entrada="plena"] .ast-camada[data-camada="orbita"] { animation: ast-aparecer var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-stagger) * (22 + var(--i, 0) * 2)) backwards; }
 .ast-cena[data-entrada="plena"] .ast-centro { animation: ast-selar var(--ds-duration-settle) var(--ds-ease-conjure) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 20) backwards; }
 .ast-cena[data-entrada="plena"] .ast-painel dl { animation: ast-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 12) backwards; }
-.ast-cena[data-entrada="plena"] .astrolabe-tabs { animation: ast-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 14) backwards; }
-.ast-cena[data-entrada="plena"] .astrolabe-completions { animation: ast-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 16) backwards; }
+.ast-cena[data-entrada="plena"] .panorama-tabs { animation: ast-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 14) backwards; }
+.ast-cena[data-entrada="plena"] .panorama-completions { animation: ast-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 16) backwards; }
 /* Coming back from another screen: the scene is already known, so it only fades in. */
-.ast-cena[data-entrada="breve"] :is(.astrolabe-heading, .ast-resumo) { animation: ast-aparecer var(--ds-duration-reveal) var(--ds-ease) backwards; }
+.ast-cena[data-entrada="breve"] :is(.panorama-heading, .ast-resumo) { animation: ast-aparecer var(--ds-duration-reveal) var(--ds-ease) backwards; }
 
 /* ---------- System preferences ---------- */
 @media (prefers-reduced-transparency: reduce) {
@@ -349,10 +349,10 @@
 @media (prefers-reduced-motion: reduce) {
   .ast-luz, .ast-resumo-luz, .ast-roda { translate: none; }
   .ast-cena *, .ast-cena *::before, .ast-cena *::after { animation: none !important; }
-  .ast-painel::before, .ast-painel::after, .ast-cena .astrolabe-tabs [role="tablist"]::before, .ast-cena .ds-segmento::before,
-  .ast-cena .astrolabe-tabs [role="tab"], .ast-cena .astrolabe-element, .ast-cena .astrolabe-element::before,
-  .ast-cena .astrolabe-element summary, .ast-cena .astrolabe-element summary > svg,
-  .ast-cena .astrolabe-heading > a, .ast-cena .astrolabe-completions > a { transition: none; }
+  .ast-painel::before, .ast-painel::after, .ast-cena .panorama-tabs [role="tablist"]::before, .ast-cena .ds-segmento::before,
+  .ast-cena .panorama-tabs [role="tab"], .ast-cena .panorama-element, .ast-cena .panorama-element::before,
+  .ast-cena .panorama-element summary, .ast-cena .panorama-element summary > svg,
+  .ast-cena .panorama-heading > a, .ast-cena .panorama-completions > a { transition: none; }
 }
 
 /* Panorama sem pontuação: o convite ocupa o lugar da roda vazia, sem caixa dentro da caixa. */

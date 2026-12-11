@@ -1,0 +1,11 @@
+import { GLIFOS_SIGNO, SIGNOS_CEU } from '@/components/elemental/glifos-ceu';
+import { GLIFOS_DOS_ASTROS } from './glifos-astros';
+import type { AstroId } from '@/lib/astrologia/astros';
+
+/** Glifo solto, na cor do texto. Decorativo: o nome sempre vem escrito ao lado. */
+export function Glifo({ d, size = 18 }: { d: string; size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" className="astro-glifo"><path d={d} /></svg>;
+}
+
+export const GlifoAstro = ({ astro, size }: { astro: AstroId; size?: number }) => <Glifo d={GLIFOS_DOS_ASTROS[astro]} size={size} />;
+export const GlifoSigno = ({ signo, size }: { signo: number; size?: number }) => <Glifo d={GLIFOS_SIGNO[SIGNOS_CEU[signo]].traco} size={size} />;

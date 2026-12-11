@@ -31,7 +31,7 @@ function diaDeLuaCheia(stamp: number) {
  * are a matte gold line rising from it, peaks wear a diamond and full-moon days a moon glyph. Dragging (or the arrow
  * keys) moves an alidade, the pointer of the astrolabe, which reads the day. It only reads the series it is given.
  */
-export function ArcoRitmoAstrolabio({ dias }: { dias: readonly Dia[] }) {
+export function ArcoRitmoPanorama({ dias }: { dias: readonly Dia[] }) {
   const total = dias.length;
   const [indice, setIndice] = useState(total - 1);
   const [arrastando, setArrastando] = useState(false);

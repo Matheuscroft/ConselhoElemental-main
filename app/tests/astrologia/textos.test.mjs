@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { build } from 'esbuild';
+
+// ADR-013: textos próprios, em revisão, sem previsão e sem falar de saúde, dinheiro ou destino.
+const out = await build({
+  stdin: { contents: `export * from './src/lib/astrologia/textos'; export * from './src/lib/astrologia/astros'; export * from './src/lib/astrologia/zodiaco';`, resolveDir: process.cwd(), loader: 'ts' },
+  bundle: true, platform: 'node', format: 'cjs', write: false, logLevel: 'silent',
+});
+const mod = { exports: {} };
+new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
+const t = mod.exports;
+
+const todos = () => {
+  const lista = [];
+  for (const astro of t.ASTROS) {
+    t.SIGNOS.forEach((signo, i) => lista.push(t.textoDoAstroNoSigno(astro.id, i, astro.nome, signo), t.textoDoAstroNoCeu(astro.id, i, astro.nome, signo)));
+    for (let casa = 1; casa <= 12; casa += 1) lista.push(t.textoDoAstroNaCasa(astro.id, casa));
+    for (const outro of t.ASTROS) for (const tipo of ['conjuncao', 'sextil', 'quadratura', 'trigono', 'oposicao']) if (outro !== astro) lista.push(t.textoDoAspecto(astro.id, outro.id, tipo));
+  }
+  t.SIGNOS.forEach((signo, i) => lista.push(t.textoDoAscendente(i), t.textoDoMeioDoCeu(signo, i)));
+  for (let casa = 1; casa <= 12; casa += 1) lista.push(t.textoDaCasa(casa));
+  return [...lista, t.SOBRE_O_ASCENDENTE, t.SOBRE_O_MEIO_DO_CEU, t.TEXTO_RETROGRADO];
+};
+
+test('Sol, Lua e Ascendente têm um texto próprio em cada um dos 12 signos', () => {
+  for (const lista of [t.SOL_NO_SIGNO, t.LUA_NO_SIGNO, t.ASCENDENTE_NO_SIGNO]) assert.equal(lista.length, 12);
+  assert.equal(new Set([...t.SOL_NO_SIGNO, ...t.LUA_NO_SIGNO, ...t.ASCENDENTE_NO_SIGNO]).size, 36);
+  assert.equal(t.TEXTOS_EM_REVISAO, true);
+});
+
+test('todo item do mapa tem texto, sem lacunas', () => {
+  for (const texto of todos()) {
+    assert.ok(texto && texto.length > 20, texto);
+    assert.doesNotMatch(texto, /undefined|null|NaN|\$\{/);
+  }
+});
+
+test('nenhum texto promete futuro nem fala de saúde, dinheiro ou destino', () => {
+  const proibido = /(^|[^\p{L}])(dinheiro|riqueza|finan\p{L}*|saúde|doença\p{L}*|cura\p{L}*|morte|destino|sorte|azar|vai|vão|irá|irão|será|serão|terá|terão|acontecerá)(?=$|[^\p{L}])/iu;
+  for (const texto of todos()) assert.doesNotMatch(texto, proibido);
+});

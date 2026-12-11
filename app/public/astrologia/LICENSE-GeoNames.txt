@@ -1,0 +1,4 @@
+A lista de cidades do Astrolábio é um recorte de dados do GeoNames (https://www.geonames.org/),
+licenciados sob Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Alterações: filtramos os lugares, arredondamos as coordenadas e ajustamos alguns nomes para o português.
+Os dados são fornecidos "como estão", sem garantia de exatidão ou de completude.

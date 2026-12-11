@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { ELEMENTS, ZODIAC_SIGNS, type ElementId } from '@/constants';
 import { AURA } from '@/lib/design/palette';
 import { zodiacProfile, type ZodiacProfile } from '@/lib/sanctuary/zodiac';
-import { fatiaDoAnel, pontoNaRoda } from './entrada-astrolabio';
+import { fatiaDoAnel, pontoNaRoda } from './entrada-panorama';
 
 /** Text presentation, so the glyph takes the colour of the sign instead of becoming an emoji. */
 const TEXTO = '︎';
@@ -31,13 +31,13 @@ interface Pontuacao { elementId: ElementId; percentage: number; score: number }
  * transform and opacity only. It is a picture of the balance, not a forecast:
  * the numbers it shows are the same ones the tabs below list in text.
  */
-export function RodaAstrolabio({ pontuacoes, sol }: { pontuacoes: readonly Pontuacao[]; sol: ZodiacProfile }) {
+export function RodaPanorama({ pontuacoes, sol }: { pontuacoes: readonly Pontuacao[]; sol: ZodiacProfile }) {
   const porElemento = new Map(pontuacoes.map((item) => [item.elementId, item]));
   const maior = Math.max(0, ...pontuacoes.map((item) => item.percentage));
   const resumo = pontuacoes.map((item) => `${ELEMENTS[item.elementId].name} ${item.percentage}%`).join(', ');
   const largura = 360 / ZODIAC_SIGNS.length;
 
-  return <div className="ast-roda" role="img" aria-label={`Astrolábio. O Sol está em ${sol.name}. Equilíbrio dos elementos: ${resumo}.`}>
+  return <div className="ast-roda" role="img" aria-label={`Panorama. O Sol está em ${sol.name}. Equilíbrio dos elementos: ${resumo}.`}>
     <span className="ast-roda-halo" aria-hidden="true" />
 
     <div className="ast-camada" data-camada="graus" aria-hidden="true">
