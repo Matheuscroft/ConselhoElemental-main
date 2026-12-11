@@ -11,7 +11,6 @@ export function TextoDaCarta({ carta, invertida = false }: { carta: Carta; inver
   return <div className="orac-texto">
     <p className="orac-palavras">{carta.palavras.join(', ')}</p>
     <p>{texto.texto}</p>
-    {texto.explicacao && <p className="orac-nota">{texto.explicacao}</p>}
   </div>;
 }
 

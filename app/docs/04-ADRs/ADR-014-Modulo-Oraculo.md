@@ -1,7 +1,7 @@
 ---
 title: "ADR-014: Módulo Oráculo (tarô)"
 date: "2026-12-10"
-status: "Aceito — decisões aprovadas por Matheus em 10/12/2026; fase 1 publicada em 11/12/2026, com a arte de 1909"
+status: "Aceito — decisões aprovadas por Matheus em 10/12/2026; fase 1 publicada em 11/12/2026, com a arte de 1909; fase 2 em andamento"
 ---
 
 # ADR-014: Módulo Oráculo (tarô)
@@ -127,7 +127,7 @@ Conferido em 10/12/2026, lendo pela API da Wikimedia Commons a página de cada a
 - "Pode falar de…", nunca "vai acontecer". Nada sobre saúde, morte, gravidez, dinheiro ou destino como previsão. Morte, Torre, Diabo e 10 de Espadas merecem cuidado extra: sem susto e sem suavizar até perder o sentido.
 - São 156 textos (78 cartas, normal e invertida). Para não segurar a entrega:
   - **Fase 1, 100 textos:** os 22 maiores nos dois sentidos e os 56 menores no sentido normal. O menor invertido mostra o texto normal com uma explicação geral do que é ler invertido.
-  - **Fase 2, 56 textos:** os menores invertidos.
+  - **Fase 2, 56 textos:** os menores invertidos. Publicados em 11/12/2026: as 78 cartas têm texto próprio nos dois sentidos, e a explicação geral saiu.
 - Arquivos estáticos em `src/lib/oraculo/`, fora do servidor, carregados só nesta página.
 
 ## Dados

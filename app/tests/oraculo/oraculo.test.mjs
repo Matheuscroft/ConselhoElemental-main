@@ -15,7 +15,7 @@ const out = await build({
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
 const {
-  CARTAS, NAIPES, SOBRE_AS_INVERTIDAS, TEXTOS_DOS_MAIORES, TEXTOS_DOS_MENORES, TEXTOS_EM_REVISAO, TIRAGENS, abandonar, abrirLeitura, anotar, cartaDoDia, cartaPorId,
+  CARTAS, NAIPES, TEXTOS_DOS_MAIORES, TEXTOS_DOS_MENORES, TEXTOS_EM_REVISAO, TIRAGENS, abandonar, abrirLeitura, anotar, cartaDoDia, cartaPorId,
   colocar, concluir, cortado, cortar, embaralhado, embaralhar, escolher, inteiroAte, lerLeituras, podeConcluir, proximaPosicao, retirar, textoDaCarta, tiragemPorId, virar,
 } = mod.exports;
 
@@ -51,13 +51,13 @@ test('os ids e os elementos combinados no ADR não mudam', () => {
   assert.ok(CARTAS.filter(c => c.tipo === 'maior').every(c => !('elemento' in c)));
 });
 
-test('há exatamente 100 textos, um para cada carta e mais 22 invertidos, todos diferentes e em revisão', () => {
+test('há exatamente 156 textos, as 78 cartas nos dois sentidos, todos diferentes e em revisão', () => {
   assert.equal(TEXTOS_EM_REVISAO, true);
   assert.deepEqual(Object.keys(TEXTOS_DOS_MAIORES).sort(), CARTAS.filter(c => c.tipo === 'maior').map(c => c.id).sort());
   assert.deepEqual(Object.keys(TEXTOS_DOS_MENORES).sort(), CARTAS.filter(c => c.tipo === 'menor').map(c => c.id).sort());
-  const textos = [...Object.values(TEXTOS_DOS_MAIORES).flatMap(t => [t.normal, t.invertida]), ...Object.values(TEXTOS_DOS_MENORES).map(t => t.normal)];
-  assert.equal(textos.length, 100);
-  assert.equal(new Set(textos).size, 100);
+  const textos = [...Object.values(TEXTOS_DOS_MAIORES), ...Object.values(TEXTOS_DOS_MENORES)].flatMap(t => [t.normal, t.invertida]);
+  assert.equal(textos.length, 156);
+  assert.equal(new Set(textos).size, 156);
   CARTAS.forEach(c => assert.equal(textoDaCarta(c.id).simbolos.length, 3, c.id));
 });
 
@@ -73,14 +73,12 @@ test('os textos convidam a pensar e não fazem previsão', () => {
   }
   assert.match(textoDaCarta('maior-morte').texto, /não anuncia a morte de ninguém/);
   assert.match(textoDaCarta('espadas-10').texto, /não anuncia tragédia/);
+  assert.match(textoDaCarta('espadas-10', true).texto, /não anuncia tragédia/);
 });
 
-test('o menor invertido traz o texto normal com a explicação; o maior tem texto próprio', () => {
-  assert.equal(textoDaCarta('copas-03', true).texto, textoDaCarta('copas-03').texto);
-  assert.equal(textoDaCarta('copas-03', true).explicacao, SOBRE_AS_INVERTIDAS);
-  assert.equal(textoDaCarta('copas-03').explicacao, undefined);
-  assert.notEqual(textoDaCarta('maior-lua', true).texto, textoDaCarta('maior-lua').texto);
-  assert.equal(textoDaCarta('maior-lua', true).explicacao, undefined);
+test('toda carta invertida tem texto próprio, diferente do normal', () => {
+  for (const { id } of CARTAS) assert.notEqual(textoDaCarta(id, true).texto, textoDaCarta(id).texto, id);
+  assert.equal(textoDaCarta('copas-03', true).texto, TEXTOS_DOS_MENORES['copas-03'].invertida);
   assert.equal(textoDaCarta('inexistente'), null);
 });
 
