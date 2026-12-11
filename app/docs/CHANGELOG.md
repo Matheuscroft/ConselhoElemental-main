@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 11/12/2026 · `d68c62b` · Santuário: cartão do Astrolábio no painel, com a Lua de hoje e a fase; nos tamanhos maiores soma os astros retrógrados e a próxima mudança de signo. Abre o Céu de hoje. Não usa dado de nascimento e não dá pontos.
 - 11/12/2026 · `d0c1649` · Astrologia, fase 3: o Astrolábio ganhou a aba "Relações". Cadastre uma pessoa com um apelido e veja o mapa dela e a comparação com o seu: afinidades, encontros e tensões (sem nota de compatibilidade), e em que casa cada um cai no outro. Os dados ficam só na sua conta e podem ser apagados. Sem pontos. Tabela astro_entries no sync, migração aplicada com o sim de Matheus.
 - 11/12/2026 · `749d907` · Idiomas: o mapa saiu de baixo da lista. A página inicial mostra um cartão por idioma, com bandeira, saudação, progresso e o da vez; cada idioma ganhou página própria (/idiomas/<id>) com estudo e mapa; o idioma novo se escolhe pela bandeira. Sem regra de pontos nova nem migração.
 - 11/12/2026 · `163e8bb` · Oráculo com a arte de 1909: as 78 cartas desenhadas por Pamela Colman Smith, em dois tamanhos e carregadas só quando aparecem; sem a imagem, volta o desenho do app. Nome em português embaixo de cada carta e tela "Sobre as cartas" com os créditos. ADR-014.
