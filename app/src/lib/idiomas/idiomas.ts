@@ -70,6 +70,10 @@ export interface Idioma {
   escala: Escala;
   motivo: string;
   nivelDesejado: string | null;
+  /** Bandeira escolhida, uma das de `BANDEIRAS_DO_IDIOMA`; sem ela vale a primeira do idioma. */
+  bandeira?: string | null;
+  /** Posição no ciclo de estudo (1, 2, ...), na ordem em que os idiomas se revezam; ausente ou null: fora do ciclo. */
+  ciclo?: number | null;
   criadoEm: string;
   /** As listas abaixo existem sempre, mesmo vazias: a junção entre aparelhos é campo a campo. */
   marcas: Record<string, Marca>;
@@ -79,7 +83,25 @@ export interface Idioma {
   ordem: Record<string, string[]>;
 }
 
-export interface EntradaIdioma { codigo?: string | null; nome?: string; motivo?: string; nivelDesejado?: string | null }
+export interface EntradaIdioma { codigo?: string | null; nome?: string; motivo?: string; nivelDesejado?: string | null; bandeira?: string | null }
+
+/** As bandeiras que cada idioma do catálogo oferece; a primeira é a de partida. Os desenhos ficam em `Bandeira.tsx`. */
+export const BANDEIRAS_DO_IDIOMA: Readonly<Record<string, readonly { id: string; nome: string }[]>> = {
+  en: [{ id: 'gb', nome: 'Reino Unido' }, { id: 'us', nome: 'Estados Unidos' }, { id: 'ca', nome: 'Canadá' }, { id: 'au', nome: 'Austrália' }],
+  es: [{ id: 'es', nome: 'Espanha' }, { id: 'mx', nome: 'México' }, { id: 'ar', nome: 'Argentina' }, { id: 'co', nome: 'Colômbia' }],
+  it: [{ id: 'it', nome: 'Itália' }, { id: 'ch', nome: 'Suíça' }],
+  fr: [{ id: 'fr', nome: 'França' }, { id: 'ca', nome: 'Canadá' }, { id: 'be', nome: 'Bélgica' }, { id: 'ch', nome: 'Suíça' }],
+  de: [{ id: 'de', nome: 'Alemanha' }, { id: 'at', nome: 'Áustria' }, { id: 'ch', nome: 'Suíça' }],
+  ja: [{ id: 'jp', nome: 'Japão' }],
+  ko: [{ id: 'kr', nome: 'Coreia do Sul' }],
+  zh: [{ id: 'cn', nome: 'China' }, { id: 'tw', nome: 'Taiwan' }],
+};
+/** A bandeira que vale para o idioma: a escolhida, se ainda é uma das do idioma, ou a primeira. `null` num idioma fora do catálogo. */
+export function bandeiraDe(idioma: Pick<Idioma, 'codigo' | 'bandeira'>): string | null {
+  const opcoes = idioma.codigo ? BANDEIRAS_DO_IDIOMA[idioma.codigo] : undefined;
+  return opcoes ? (opcoes.find(item => item.id === idioma.bandeira) ?? opcoes[0]).id : null;
+}
+
 
 const texto = (value: unknown, max: number): string => typeof value === 'string' ? value.trim().slice(0, max) : '';
 export const niveisDe = (idioma: Pick<Idioma, 'escala'>): readonly string[] => ESCALAS[idioma.escala];
@@ -97,6 +119,8 @@ export function validarIdioma(entrada: EntradaIdioma, id: string, criadoEm: stri
     codigo: doCatalogo?.codigo ?? null,
     motivo: texto(entrada.motivo ?? atual?.motivo, 300),
     nivelDesejado: desejado && niveisDe({ escala }).includes(desejado) ? desejado : null,
+    bandeira: (() => { const codigo = doCatalogo?.codigo ?? null, quer = entrada.bandeira === undefined ? atual?.bandeira : entrada.bandeira; return quer && codigo && BANDEIRAS_DO_IDIOMA[codigo]?.some(item => item.id === quer) ? quer : null; })(),
+    ciclo: atual?.ciclo ?? null,
     marcas: atual?.marcas ?? {},
     proprios: atual?.proprios ?? [],
     ocultos: atual?.ocultos ?? [],
@@ -133,6 +157,23 @@ export function marcar(idioma: Idioma, ids: readonly string[], estado: EstadoDoT
     else if (marcas[id]?.estado !== estado) marcas[id] = { estado, desde: dia };
   }
   return { ...idioma, marcas };
+}
+
+/** Marcou "domino" e o tempo passou: a pergunta "continua firme?" volta depois de tantos dias. */
+export const DIAS_PARA_CONFIRMAR = 30;
+
+/** Os tópicos marcados "domino" há `DIAS_PARA_CONFIRMAR` dias ou mais (`hoje` e `desde` no formato AAAA-MM-DD), os mais antigos primeiro. */
+export function paraConfirmar(idioma: Idioma, topicos: readonly TopicoDoIdioma[], hoje: string): TopicoDoIdioma[] {
+  const limite = new Date(`${hoje}T12:00:00`); limite.setDate(limite.getDate() - DIAS_PARA_CONFIRMAR);
+  const corte = `${limite.getFullYear()}-${String(limite.getMonth() + 1).padStart(2, '0')}-${String(limite.getDate()).padStart(2, '0')}`;
+  return topicos.filter(item => !item.oculto && idioma.marcas[item.id]?.estado === 'domino' && idioma.marcas[item.id].desde <= corte)
+    .sort((a, b) => idioma.marcas[a.id].desde.localeCompare(idioma.marcas[b.id].desde));
+}
+
+/** "Continua firme": o tópico segue dominado, e a contagem recomeça de `dia`. */
+export function reafirmar(idioma: Idioma, topicoId: string, dia: string): Idioma {
+  const marca = idioma.marcas[topicoId];
+  return marca?.estado === 'domino' ? { ...idioma, marcas: { ...idioma.marcas, [topicoId]: { estado: 'domino', desde: dia } } } : idioma;
 }
 
 /** Quantos tópicos à vista de um recorte estão em cada estado. */

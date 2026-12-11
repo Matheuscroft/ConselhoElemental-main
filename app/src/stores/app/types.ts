@@ -226,7 +226,9 @@ export interface AppState {
   removeTopico: (id: string, topicoId: string) => void;
   ocultarTopico: (id: string, topicoId: string, oculto: boolean) => void;
   moverTopico: (id: string, topicoId: string, passo: -1 | 1) => void;
-  startStudy: (id: string, plano: PlanoDeEstudo) => void;
+  salvarCiclo: (ids: readonly string[], plano: PlanoDeEstudo) => void;
+  acertarVezDoEstudo: () => void;
+  confirmarFirmeza: (id: string, topicoId: string) => void;
   stopStudy: () => void;
   trocarIdiomaDaVez: (id: string) => void;
   registrarEstudo: (date: Date, registro: { topicoId?: string; habilidades?: readonly Habilidade[]; fonte?: Fonte }) => void;

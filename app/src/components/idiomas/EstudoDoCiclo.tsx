@@ -5,6 +5,7 @@ import type { Habit, HabitCompletion } from '@/types';
 import { completionDay } from '@/lib/cycles/completion-day';
 import { ESTADOS_DO_TOPICO, FONTES, HABILIDADES, estadoDe, topicosDe, type EstadoDoTopico, type Fonte, type Habilidade, type Idioma } from '@/lib/idiomas/idiomas';
 import { useAppStore } from '@/stores/appStore';
+import { sequenciaDe } from '@/stores/app/idiomas';
 import '@/pages/idiomas.css';
 
 const erroDe = (error: unknown) => error instanceof Error ? error.message : 'Não foi possível salvar.';
@@ -76,7 +77,7 @@ export function EstudoDoCiclo({ habit, date }: { habit: Habit; date: Date }) {
         try { useAppStore.getState().trocarIdiomaDaVez(event.target.value); setErro(''); } catch (error) { setErro(erroDe(error)); }
       }}>
         {!idioma && <option value="" disabled>Escolha um idioma</option>}
-        {idiomas.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}
+        {[...sequenciaDe(idiomas), ...idiomas.filter(item => item.ciclo == null)].map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}
       </select>
     </label>
     {erro && <p className="idiomas-erro" role="alert">{erro}</p>}

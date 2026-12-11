@@ -11,7 +11,7 @@ const out = await build({ stdin: { contents: `export * from './src/lib/idiomas/i
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
-const { topicosDe, contar, estadoDe, createRecordSync, createSyncTransport, memoryBase, toRecords, canonicalJson } = mod.exports;
+const { topicosDe, contar, estadoDe, paraConfirmar, bandeiraDe, createRecordSync, createSyncTransport, memoryBase, toRecords, canonicalJson } = mod.exports;
 
 let db;
 before(async () => { db = await createAccountDatabase(); });
@@ -71,8 +71,8 @@ test('tópicos próprios: acrescentar, reordenar, esconder; só o próprio sai d
 test('o idioma da vez vira um ciclo só: base 5 em Ar, Faísca, uma sessão por dia; o registro não muda os pontos', () => {
   const s = loja();
   const ingles = s().addIdioma({ codigo: 'en' }), latim = s().addIdioma({ codigo: null, nome: 'Latim' });
-  assert.throws(() => s().startStudy(ingles.id, plano({ minutos: 0 })), /minutos/);
-  s().startStudy(ingles.id, plano());
+  assert.throws(() => s().salvarCiclo([ingles.id], plano({ minutos: 0 })), /minutos/);
+  s().salvarCiclo([ingles.id], plano());
   const ciclos = () => s().habits.filter(habit => habit.sourceModule === 'modulo_idiomas');
   const [ciclo] = ciclos();
   assert.deepEqual([ciclo.title, ciclo.areaId, ciclo.subareaId, ciclo.elementId, ciclo.baseValue, ciclo.plannedTimeMinutes],
@@ -93,10 +93,82 @@ test('o idioma da vez vira um ciclo só: base 5 em Ar, Faísca, uma sessão por 
   assert.deepEqual([s().user.xp_air, s().user.xp_fire], pontos);
 
   s().removeIdioma(latim.id);
-  assert.ok(ciclos()[0].recurrenceConfig.until, 'remover o idioma da vez tira o ciclo da rotina');
-  assert.equal(ciclos()[0].completions.length, 1);
-  s().startStudy(ingles.id, plano());
+  assert.equal(ciclos()[0].sourceRefId, ingles.id, 'o idioma de fora sai e a vez volta ao do ciclo');
   assert.equal(ciclos()[0].recurrenceConfig.until, undefined);
+  s().removeIdioma(ingles.id);
+  assert.ok(ciclos()[0].recurrenceConfig.until, 'remover o último idioma do ciclo tira o ciclo da rotina');
+  assert.equal(ciclos()[0].completions.length, 1);
+  const volta = s().addIdioma({ codigo: 'en' });
+  s().salvarCiclo([volta.id], plano());
+  assert.equal(ciclos()[0].recurrenceConfig.until, undefined);
+});
+
+test('vários idiomas no ciclo se revezam em sequência; um só estuda sozinho; desfazer devolve a vez', () => {
+  const s = loja();
+  const [en, es, it] = ['en', 'es', 'it'].map(codigo => s().addIdioma({ codigo }));
+  assert.throws(() => s().salvarCiclo([], plano()), /ao menos um/);
+  assert.throws(() => s().salvarCiclo(['nao-existe'], plano()), /não encontrado/);
+  s().salvarCiclo([es.id, en.id, it.id], plano());
+  const ciclo = () => s().habits.filter(habit => habit.sourceModule === 'modulo_idiomas');
+  assert.equal(ciclo().length, 1);
+  assert.deepEqual(s().idiomas.map(item => [item.codigo, item.ciclo]), [['en', 2], ['es', 1], ['it', 3]]);
+  assert.equal(ciclo()[0].sourceRefId, es.id, 'começa pelo primeiro da sequência');
+
+  const dia = n => { const data = new Date(); data.setDate(data.getDate() - n); return data; };
+  s().completeHabit(ciclo()[0].id, 30, dia(2));
+  assert.equal(ciclo()[0].sourceRefId, en.id, 'depois de estudar um, o próximo fica sugerido');
+  s().completeHabit(ciclo()[0].id, 30, dia(1));
+  assert.equal(ciclo()[0].sourceRefId, it.id);
+  assert.deepEqual(ciclo()[0].completions.map(item => item.estudo.idiomaId), [es.id, en.id]);
+
+  s().uncompleteHabitChild(ciclo()[0].id, dia(1));
+  assert.equal(ciclo()[0].sourceRefId, en.id, 'desfazer a sessão devolve a vez');
+
+  // Escolher outro idioma no dia vale; a sequência segue depois dele.
+  s().trocarIdiomaDaVez(it.id);
+  s().completeHabit(ciclo()[0].id, 30, dia(1));
+  assert.equal(ciclo()[0].completions.at(-1).estudo.idiomaId, it.id);
+  assert.equal(ciclo()[0].sourceRefId, es.id, 'depois do último da sequência, volta ao primeiro');
+
+  // Quem sai passa a vez adiante; com um só, o ciclo sai da rotina; com um idioma só nada gira.
+  s().removeIdioma(es.id);
+  assert.equal(ciclo()[0].sourceRefId, en.id);
+  s().removeIdioma(en.id);
+  assert.equal(ciclo()[0].sourceRefId, it.id);
+  s().removeIdioma(it.id);
+  assert.ok(ciclo()[0].recurrenceConfig.until, 'sem idioma no ciclo, ele sai da rotina');
+
+  const solo = loja(), um = solo().addIdioma({ codigo: 'en' });
+  solo().addIdioma({ codigo: 'es' });
+  solo().salvarCiclo([um.id], plano());
+  assert.deepEqual(solo().idiomas.map(item => item.ciclo), [1, null]);
+  solo().completeHabit(solo().habits.find(habit => habit.sourceModule === 'modulo_idiomas').id, 30, new Date());
+  assert.equal(solo().habits.find(habit => habit.sourceModule === 'modulo_idiomas').sourceRefId, um.id);
+});
+
+test('a bandeira é uma das do idioma; sem escolha vale a primeira; idioma de fora não tem', () => {
+  const s = loja();
+  const ingles = s().addIdioma({ codigo: 'en', bandeira: 'us' }), espanhol = s().addIdioma({ codigo: 'es', bandeira: 'us' }), latim = s().addIdioma({ codigo: null, nome: 'Latim', bandeira: 'it' });
+  assert.deepEqual([bandeiraDe(ingles), bandeiraDe(espanhol), bandeiraDe(latim)], ['us', 'es', null]);
+  assert.equal(s().updateIdioma(ingles.id, { bandeira: 'ca' }).bandeira, 'ca');
+  assert.equal(s().updateIdioma(ingles.id, { motivo: 'viagem' }).bandeira, 'ca', 'editar outra coisa mantém a bandeira');
+  assert.equal(bandeiraDe({ codigo: 'en' }), 'gb', 'idioma de antes, sem o campo, usa a primeira');
+});
+
+test('"continua firme?": domino há 30 dias ou mais volta a perguntar; firme recomeça a contagem; não muda pontos', () => {
+  const s = loja(), ingles = s().addIdioma({ codigo: 'en' });
+  const pontos = [s().user.xp_air, s().user.xp_fire];
+  s().restaurarMarcas(ingles.id, { 'en-to-be': { estado: 'domino', desde: '2026-11-11' }, 'en-plurals': { estado: 'domino', desde: '2026-11-12' }, 'en-there-is': { estado: 'estudando', desde: '2026-01-01' } });
+  const agora = () => s().idiomas[0];
+  const ids = hoje => paraConfirmar(agora(), topicosDe(agora()), hoje).map(item => item.id);
+  assert.deepEqual(ids('2026-12-11'), ['en-to-be'], 'só o domínio de 30 dias ou mais; "estudando" não entra');
+  assert.deepEqual(ids('2026-12-12'), ['en-to-be', 'en-plurals']);
+  s().confirmarFirmeza(ingles.id, 'en-to-be');
+  assert.deepEqual(ids('2026-12-12'), ['en-plurals'], 'firme tira da fila');
+  assert.equal(agora().marcas['en-to-be'].estado, 'domino');
+  s().confirmarFirmeza(ingles.id, 'en-there-is');
+  assert.equal(agora().marcas['en-there-is'].estado, 'estudando', 'só vale para quem está dominado');
+  assert.deepEqual([s().user.xp_air, s().user.xp_fire], pontos);
 });
 
 async function copiaCom(prepare) {

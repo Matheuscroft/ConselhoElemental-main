@@ -1,6 +1,6 @@
 /** Idiomas e idioma da vez (ADR-012, fase 1). */
 import {
-  AREA_COMUNICACAO, BASE_DE_IDIOMAS, SUBAREA_IDIOMAS, FONTES, HABILIDADES, esconder, marcar, mover, novoTopico, tirarTopico, validarIdioma,
+  AREA_COMUNICACAO, BASE_DE_IDIOMAS, SUBAREA_IDIOMAS, FONTES, HABILIDADES, esconder, marcar, mover, novoTopico, reafirmar, tirarTopico, validarIdioma,
   type EntradaIdioma, type EstadoDoTopico, type Fonte, type Habilidade, type Idioma, type Marca,
 } from '@/lib/idiomas/idiomas';
 import type { Trilha } from '@/lib/idiomas/mapa';
@@ -13,7 +13,7 @@ const REPETIDO = 'Esse idioma já está na lista.';
 
 export interface PlanoDeEstudo { recurrenceType: RecurrenceType; recurrenceConfig: RecurrenceConfig; /** Previsto da sessão: vale quando se marca sem cronômetro. */ minutos: number }
 
-/** O ciclo de estudo é um só: trocar de idioma troca para onde ele aponta, então há uma sessão por dia. */
+/** O ciclo de estudo é um só: ele aponta para o idioma da vez, então há uma sessão por dia. Um idioma estuda sozinho; vários se revezam em sequência. */
 export const findStudyHabit = (habits: readonly Habit[]) => habits.find(habit => habit.sourceModule === 'modulo_idiomas' && !habit.parentId);
 
 /** O idioma da vez, enquanto o ciclo de estudo está valendo. */
@@ -21,6 +21,18 @@ export function idiomaDaVez(habits: readonly Habit[], idiomas: readonly Idioma[]
   const habit = findStudyHabit(habits);
   if (!habit || (habit.recurrenceConfig.until && habit.recurrenceConfig.until < dailyDateKey(hoje))) return null;
   return idiomas.find(item => item.id === habit.sourceRefId) ?? null;
+}
+
+/** Os idiomas do ciclo de estudo, na ordem em que se revezam. */
+export const sequenciaDe = (idiomas: readonly Idioma[]) => idiomas.filter(item => item.ciclo != null).sort((a, b) => a.ciclo! - b.ciclo!);
+
+/** Quem vem agora na sequência: o que fica depois do último estudado dentre os dela (o idioma de fora não conta), ou o primeiro. */
+export function proximoDaSequencia(habits: readonly Habit[], idiomas: readonly Idioma[]): Idioma | null {
+  const sequencia = sequenciaDe(idiomas);
+  const ultima = (findStudyHabit(habits)?.completions ?? []).filter(item => sequencia.some(idioma => idioma.id === item.estudo?.idiomaId))
+    .sort((a, b) => completionDay(b).getTime() - completionDay(a).getTime())[0];
+  const posicao = sequencia.findIndex(idioma => idioma.id === ultima?.estudo?.idiomaId);
+  return sequencia.length ? sequencia[(posicao + 1) % sequencia.length] : null;
 }
 
 const doIdioma = (idioma: Idioma) => ({
@@ -65,26 +77,45 @@ export const createIdiomasSlice = (set: StoreSet, get: StoreGet) => {
     },
 
     removeIdioma: (id: string) => {
-      if (daVez()?.id === id) stopStudy();
+      // Quem sai do ciclo passa a vez ao próximo da sequência; sem próximo, o ciclo sai da rotina.
+      const eraDaVez = daVez()?.id === id;
+      const proximo = eraDaVez ? proximoDaSequencia(get().habits, get().idiomas.filter(item => item.id !== id)) : null;
+      if (eraDaVez && !proximo) stopStudy();
       set(state => ({ idiomas: state.idiomas.filter(item => item.id !== id) }));
+      if (proximo) get().updateHabit(findStudyHabit(get().habits)!.id, doIdioma(proximo));
     },
 
     // Marcar não dá pontos: quem marca é a própria pessoa (ADR-012).
     marcarTopicos: (id: string, topicos: readonly string[], estado: EstadoDoTopico) => { trocar(marcar(achar(id), topicos, estado, dailyDateKey(new Date()))); },
     /** Desfaz uma marcação em lote. */
     restaurarMarcas: (id: string, marcas: Record<string, Marca>) => { trocar({ ...achar(id), marcas }); },
+    /** "Continua firme": o tópico segue dominado e a contagem dos dias recomeça. */
+    confirmarFirmeza: (id: string, topicoId: string) => { trocar(reafirmar(achar(id), topicoId, dailyDateKey(new Date()))); },
     addTopico: (id: string, entrada: { nome: string; trilha: Trilha; nivel: string }) => { trocar(novoTopico(achar(id), entrada, `proprio-${crypto.randomUUID()}`)); },
     removeTopico: (id: string, topicoId: string) => { trocar(tirarTopico(achar(id), topicoId)); },
     ocultarTopico: (id: string, topicoId: string, oculto: boolean) => { trocar(esconder(achar(id), topicoId, oculto)); },
     moverTopico: (id: string, topicoId: string, passo: -1 | 1) => { trocar(mover(achar(id), topicoId, passo)); },
 
-    startStudy: (id: string, plano: PlanoDeEstudo) => {
-      const idioma = achar(id);
+    /** Põe os idiomas no ciclo de estudo, na ordem dada: um só estuda sozinho, vários se revezam. Os dias e o tempo valem para todos. */
+    salvarCiclo: (ids: readonly string[], plano: PlanoDeEstudo) => {
+      const escolhidos = [...new Set(ids)];
+      if (!escolhidos.length) throw new Error('Escolha ao menos um idioma.');
+      escolhidos.forEach(achar);
       if (!Number.isInteger(plano.minutos) || plano.minutos < 1 || plano.minutos > 600) throw new Error('Informe os minutos de estudo por dia.');
+      set(state => ({ idiomas: state.idiomas.map(item => ({ ...item, ciclo: escolhidos.includes(item.id) ? escolhidos.indexOf(item.id) + 1 : null })) }));
+      const vez = proximoDaSequencia(get().habits, get().idiomas)!;
       const habit = findStudyHabit(get().habits);
-      const patch = { ...doIdioma(idioma), recurrenceType: plano.recurrenceType, recurrenceConfig: plano.recurrenceConfig, plannedTimeMinutes: plano.minutos };
+      const patch = { ...doIdioma(vez), recurrenceType: plano.recurrenceType, recurrenceConfig: plano.recurrenceConfig, plannedTimeMinutes: plano.minutos };
       if (habit) get().updateHabit(habit.id, patch);
       else get().addHabit({ ...patch, description: 'Estudo do idioma da vez.', sourceModule: 'modulo_idiomas', baseValue: BASE_DE_IDIOMAS, plannedPoints: BASE_DE_IDIOMAS, effortLevel: 1, startDate: new Date() });
+    },
+
+    /** Depois de uma sessão (ou de desfazê-la), a vez passa ao próximo da sequência; com um idioma só, nada muda. */
+    acertarVezDoEstudo: () => {
+      const habit = findStudyHabit(get().habits);
+      if (!habit || sequenciaDe(get().idiomas).length < 2) return;
+      const proximo = proximoDaSequencia(get().habits, get().idiomas);
+      if (proximo && proximo.id !== habit.sourceRefId) get().updateHabit(habit.id, doIdioma(proximo));
     },
 
     stopStudy,

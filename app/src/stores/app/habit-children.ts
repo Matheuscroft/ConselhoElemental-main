@@ -478,6 +478,7 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
           }
         }
 
+        if (targetHabit.sourceModule === 'modulo_idiomas') get().acertarVezDoEstudo();
         get().recomputeUserProgress();
         const updatedTotalScore = get().user.totalScore;
         const awardedScore = Math.max(0, updatedTotalScore - previousTotalScore);
@@ -638,6 +639,7 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
           }
         }
 
+        if (didUncomplete) get().acertarVezDoEstudo();
         get().recomputeUserProgress();
       },
 
