@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 11/12/2026 · `3f589b9` · Metas do céu, fase 2: a meta pode contar sozinha dias de um ciclo, passos de uma obra ou jornada, encargos concluídos, treinos ou livros terminados, com um número desejado opcional ("6 de 8 treinos" e uma régua). Lê o que já existe na janela da meta, chegar ao número não fecha a meta, e o cartão do Santuário mostra a contagem da etapa ou da estação. Sem migração e sem pontos.
 - 11/12/2026 · `75bb669` · Estações: arrastar para baixo agora rola a página, em vez de trocar a estação até a última. A estação troca de lado (arrastando ou tocando nas miniaturas), e as miniaturas ficam logo abaixo do desenho, sem cobri-lo.
 - 11/12/2026 · `e6e606d` · Astrolábio, fase 4b: diário do céu (uma nota por dia, com a Lua e os retrógrados do dia, sincronizada e na cópia de segurança) e humor da Maré pelo signo e elemento da Lua, só com dias suficientes e sem afirmar causa. Sem migração e sem pontos.
 - 11/12/2026 · `fab7717` · Astrolábio, fase 4a: dicas do dia (cuidado e fluxo) no Céu de hoje e nos Trânsitos, revolução solar do próximo aniversário e retornos de Saturno e Júpiter na aba Trânsitos; sai o aviso do Panorama do rodapé. Sem migração e sem pontos.
