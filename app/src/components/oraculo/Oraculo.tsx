@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cartaPorId } from '@/lib/oraculo/cartas';
 import { emOrdem } from '@/lib/oraculo/diario';
-import { abrirLeitura, cartaDoDia, type Leitura, type ModoDaLeitura } from '@/lib/oraculo/leitura';
+import { abrirLeitura, cartaDoDia, revisitasPendentes, type Leitura, type ModoDaLeitura } from '@/lib/oraculo/leitura';
 import type { Acervo } from './acervo';
 import { Baralho } from './Baralho';
 import { FrenteDaCarta, VersoDaCarta } from './Carta';
@@ -46,6 +46,7 @@ export function Oraculo({ acervo, hoje }: { acervo: Acervo; hoje: string }) {
 function Ler({ leituras, hoje, aoAbrir, aoComecar }: { leituras: readonly Leitura[]; hoje: string; aoAbrir: (id: string) => void; aoComecar: (leitura: Leitura) => void }) {
   const doDia = cartaDoDia(leituras, hoje), item = doDia?.mesa.find(carta => carta.virada), carta = item && cartaPorId(item.carta);
   const emAndamento = emOrdem(leituras).filter(leitura => leitura.estado === 'aberta' && leitura !== doDia);
+  const paraRevisitar = revisitasPendentes(leituras, hoje);
   const tirar = (modo: ModoDaLeitura) => aoComecar(abrirLeitura({ modo, tiragem: 'uma-carta', cartaDoDia: true }, { id: crypto.randomUUID(), dia: hoje, registradaEm: new Date().toISOString() }));
   return <>
     <section className="orac-do-dia" aria-labelledby="orac-do-dia">
@@ -64,6 +65,12 @@ function Ler({ leituras, hoje, aoAbrir, aoComecar }: { leituras: readonly Leitur
         </>}
       </div>
     </section>
+
+    {paraRevisitar.length > 0 && <section aria-labelledby="orac-revisitar">
+      <div className="ds-secao" data-nivel="2"><h2 id="orac-revisitar">Para revisitar</h2></div>
+      <p className="orac-nota">{paraRevisitar.length === 1 ? 'Uma leitura que você marcou' : `${paraRevisitar.length} leituras que você marcou`} para olhar de novo. O que fez sentido?</p>
+      <ul className="orac-linhas">{paraRevisitar.map(leitura => <LinhaDaLeitura key={leitura.id} leitura={leitura} hoje={hoje} aoAbrir={() => aoAbrir(leitura.id)} />)}</ul>
+    </section>}
 
     {emAndamento.length > 0 && <section aria-labelledby="orac-em-andamento">
       <div className="ds-secao" data-nivel="2"><h2 id="orac-em-andamento">Em andamento</h2></div>

@@ -35,9 +35,15 @@ export interface Leitura {
   tiragem: { id: string; versao: string; nome: string; posicoes: Posicao[] };
   mesa: CartaNaMesa[];
   anotacao?: string;
+  /** Revisitar (fase 2): em que dia a leitura volta e o que a pessoa respondeu. Texto livre, sem nota de acerto. */
+  revisita?: Revisita;
   /** As cartas que restam no monte, na ordem sorteada. Só na virtual aberta. */
   monte?: CartaDoBaralho[];
 }
+
+export const PRAZOS_DE_REVISITA = [7, 30] as const;
+export type PrazoDeRevisita = typeof PRAZOS_DE_REVISITA[number];
+export interface Revisita { prazo: PrazoDeRevisita; /** `YYYY-MM-DD`: a partir deste dia a leitura volta. */ dia: string; resposta?: string; respondidaEm?: string }
 
 /** Uma mudança numa leitura: recebe a versão mais recente e devolve a próxima. */
 export type Gesto = (leitura: Leitura) => Leitura;
@@ -142,6 +148,35 @@ export function anotar(leitura: Leitura, bruto: string, posicao?: string): Leitu
   return { ...leitura, mesa: leitura.mesa.map(item => item.posicao === posicao ? comAnotacao(item, anotacao) : item) };
 }
 
+// Revisitar
+
+/** O dia `YYYY-MM-DD` somado de `dias`, contado no calendário (sem fuso). */
+export function somarDias(dia: string, dias: number): string {
+  if (!DIA.test(dia)) throw new Error('Dia inválido.');
+  const [ano, mes, numero] = dia.split('-').map(Number);
+  return new Date(Date.UTC(ano, mes - 1, numero + dias)).toISOString().slice(0, 10);
+}
+/** Marca a leitura para voltar em 7 ou 30 dias, contados de `hoje`; `null` desmarca. Depois de respondida, não muda mais. */
+export function marcarRevisita(leitura: Leitura, prazo: PrazoDeRevisita | null, hoje: string): Leitura {
+  if (leitura.revisita?.resposta) throw new Error('Esta leitura já foi revisitada.');
+  if (prazo !== null && !PRAZOS_DE_REVISITA.includes(prazo)) throw new Error('Escolha 7 ou 30 dias.');
+  const copia = { ...leitura };
+  if (prazo === null) delete copia.revisita; else copia.revisita = { prazo, dia: somarDias(hoje, prazo) };
+  return copia;
+}
+/** A resposta a "o que fez sentido?", só a partir do dia marcado. Pode ser reescrita; texto vazio volta a esperar resposta. */
+export function responderRevisita(leitura: Leitura, bruto: string, agora: Date, hoje: string): Leitura {
+  const revisita = leitura.revisita;
+  if (!revisita) throw new Error('Esta leitura não está marcada para revisitar.');
+  if (hoje < revisita.dia) throw new Error('Ainda não chegou o dia de revisitar.');
+  const resposta = texto(bruto, LIMITES.anotacao, 'A resposta');
+  return { ...leitura, revisita: resposta ? { prazo: revisita.prazo, dia: revisita.dia, resposta, respondidaEm: agora.toISOString() } : { prazo: revisita.prazo, dia: revisita.dia } };
+}
+/** As leituras encerradas cujo dia de revisitar chegou e que ainda não têm resposta, da mais antiga à mais nova. */
+export const revisitasPendentes = (leituras: readonly Leitura[], hoje: string): Leitura[] =>
+  leituras.filter(leitura => leitura.estado !== 'aberta' && leitura.revisita && !leitura.revisita.resposta && leitura.revisita.dia <= hoje)
+    .sort((a, b) => a.revisita!.dia.localeCompare(b.revisita!.dia));
+
 export const podeConcluir = (leitura: Leitura): boolean => leitura.estado === 'aberta' && !proximaPosicao(leitura) && leitura.mesa.every(item => item.virada);
 
 const encerrar = (leitura: Leitura, estado: EstadoDaLeitura): Leitura => {
@@ -166,10 +201,12 @@ export const cartaDoDia = (leituras: readonly Leitura[], dia: string): Leitura |
 const objeto = (valor: unknown): valor is Record<string, unknown> => !!valor && typeof valor === 'object' && !Array.isArray(valor);
 const ESTADOS: ReadonlySet<unknown> = new Set<EstadoDaLeitura>(['aberta', 'concluida', 'nao-terminada']);
 const cartaValida = (valor: unknown): valor is Record<string, unknown> => objeto(valor) && cartaExiste(valor.carta) && typeof valor.invertida === 'boolean';
+const revisitaValida = (valor: unknown): boolean => valor === undefined || (objeto(valor) && PRAZOS_DE_REVISITA.includes(valor.prazo as PrazoDeRevisita)
+  && typeof valor.dia === 'string' && DIA.test(valor.dia) && (valor.resposta === undefined || typeof valor.resposta === 'string'));
 
 function leituraValida(item: unknown): item is Leitura {
   if (!objeto(item) || typeof item.id !== 'string' || typeof item.registradaEm !== 'string' || typeof item.dia !== 'string' || !DIA.test(item.dia)) return false;
-  if ((item.modo !== 'fisica' && item.modo !== 'virtual') || !ESTADOS.has(item.estado)) return false;
+  if ((item.modo !== 'fisica' && item.modo !== 'virtual') || !ESTADOS.has(item.estado) || !revisitaValida(item.revisita)) return false;
   if (!objeto(item.tiragem) || !Array.isArray(item.tiragem.posicoes) || !Array.isArray(item.mesa)) return false;
   if (!item.tiragem.posicoes.every(posicao => objeto(posicao) && typeof posicao.id === 'string')) return false;
   const posicoes = new Set<unknown>(item.tiragem.posicoes.map(posicao => posicao.id));

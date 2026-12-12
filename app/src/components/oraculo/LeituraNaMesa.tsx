@@ -3,7 +3,7 @@ import { ArrowLeft, RotateCw, Trash2 } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cartaPorId } from '@/lib/oraculo/cartas';
-import { abandonar, anotar, colocar, concluir, cortar, embaralhar, escolher, podeConcluir, proximaPosicao, retirar, virar, type Gesto, type Leitura } from '@/lib/oraculo/leitura';
+import { abandonar, anotar, colocar, concluir, cortar, embaralhar, escolher, marcarRevisita, podeConcluir, proximaPosicao, responderRevisita, retirar, virar, type Gesto, type Leitura, type PrazoDeRevisita } from '@/lib/oraculo/leitura';
 import type { NotaDaCarta } from '@/lib/oraculo/notas';
 import type { Posicao } from '@/lib/oraculo/tiragens';
 import { GradeDeCartas } from './Baralho';
@@ -15,6 +15,37 @@ import { Leque } from './Leque';
 import { Mesa } from './Mesa';
 import { guardarInvertidas, lerInvertidas } from './preferencias';
 import { diaPorExtenso } from './datas';
+
+const PRAZOS: ReadonlyArray<{ prazo: PrazoDeRevisita | null; nome: string }> = [{ prazo: null, nome: 'Não' }, { prazo: 7, nome: 'Em 7 dias' }, { prazo: 30, nome: 'Em 30 dias' }];
+
+/**
+ * Revisitar (ADR-014, fase 2): ao guardar, a pessoa escolhe 7 ou 30 dias; no dia, a leitura volta com a pergunta
+ * "o que fez sentido?". Resposta livre, sem nota de acerto.
+ */
+function Revisitar({ leitura, hoje, aoMudar }: { leitura: Leitura; hoje: string; aoMudar: (gesto: Gesto) => void }) {
+  const id = useId(), revisita = leitura.revisita;
+  const chegou = !!revisita && leitura.estado !== 'aberta' && revisita.dia <= hoje;
+  if (chegou || revisita?.resposta) return <section className="orac-conjunto orac-revisita" aria-labelledby={`${id}-revisita`}>
+    <h3 id={`${id}-revisita`}>{revisita.resposta ? 'Revisitada' : 'Hora de revisitar'}</h3>
+    <p className="orac-nota">Você marcou para olhar de novo {revisita.prazo} dias depois. Releia as cartas e o que anotou.</p>
+    <Anotacao key="revisita" rotulo="O que fez sentido? O que mudou desde então?" linhas={3} valor={revisita.resposta}
+      aoMudar={texto => aoMudar(atual => atual.revisita && atual.revisita.dia <= hoje ? responderRevisita(atual, texto, new Date(), hoje) : atual)} />
+    {!revisita.resposta && <div className="orac-acoes">
+      <button type="button" className="ds-elo" onClick={() => aoMudar(atual => atual.revisita?.resposta ? atual : marcarRevisita(atual, 7, hoje))}>Lembrar de novo em 7 dias</button>
+      <button type="button" className="ds-elo" onClick={() => aoMudar(atual => atual.revisita?.resposta ? atual : marcarRevisita(atual, null, hoje))}>Não revisitar</button>
+    </div>}
+  </section>;
+  return <section className="orac-conjunto orac-revisita" aria-labelledby={`${id}-revisita`}>
+    <h3 id={`${id}-revisita`}>Voltar a esta leitura</h3>
+    <fieldset className="orac-sentidos orac-prazos">
+      <legend className="sr-only">Quando o Oráculo traz esta leitura de volta</legend>
+      {PRAZOS.map(({ prazo, nome }) => <label key={nome}>
+        <input type="radio" name={`${id}-prazo`} checked={(revisita?.prazo ?? null) === prazo} onChange={() => aoMudar(atual => atual.revisita?.resposta ? atual : marcarRevisita(atual, prazo, hoje))} />{nome}
+      </label>)}
+    </fieldset>
+    <p className="orac-nota">{revisita ? `Em ${diaPorExtenso(revisita.dia, hoje)}, ela volta na aba Ler com a pergunta "o que fez sentido?".` : 'Daqui a alguns dias, as mesmas cartas com outros olhos. Sem nota de acerto.'}</p>
+  </section>;
+}
 
 /** Uma leitura, da primeira carta à anotação final; depois de guardada, a mesma tela serve para reler. */
 export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, notas = [] }: { leitura: Leitura; hoje: string; aoMudar: (gesto: Gesto) => void; aoApagar: () => void; aoFechar: () => void; /** Minha anotação sobre cada carta, para lembrar ao lado do texto. */ notas?: readonly NotaDaCarta[] }) {
@@ -101,6 +132,8 @@ export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, nota
       <h3 id={`${id}-conjunto`}>A leitura inteira</h3>
       <Anotacao rotulo="O que o conjunto me mostra" valor={leitura.anotacao} aoMudar={texto => aoMudar(atual => anotar(atual, texto))} />
     </section>}
+
+    {leitura.mesa.some(item => item.virada) && <Revisitar leitura={leitura} hoje={hoje} aoMudar={aoMudar} />}
 
     <footer className="orac-acoes">
       {podeConcluir(leitura) && <button type="button" className="ds-botao" data-tipo="primario" onClick={() => { aoMudar(concluir); aoFechar(); }}>Guardar no diário</button>}

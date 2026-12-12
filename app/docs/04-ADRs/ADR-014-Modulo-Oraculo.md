@@ -62,6 +62,8 @@ O centro do módulo é o **diário de leituras**. Sortear cartas é a parte fác
 
 Ao salvar, a pessoa pode marcar 7 ou 30 dias. Na data, o Oráculo mostra a leitura e pergunta "o que fez sentido?". A resposta é texto livre, **sem nota de acerto**. O aviso aparece dentro do app; notificação depende do Web Push e, se houver, nunca mostra a pergunta nem as cartas.
 
+**Como ficou (11/12/2026):** a revisita fica dentro da própria leitura (`revisita: { prazo, dia, resposta?, respondidaEm? }`), então vai junto no sync e na cópia, sem migração. Os dias contam de quando a pessoa marca. A escolha aparece no fim da leitura, também antes de guardar; no dia, a leitura entra em "Para revisitar" na aba Ler e mostra a pergunta, com "Lembrar de novo em 7 dias" e "Não revisitar". Depois de respondida, a data não muda; a resposta pode ser reescrita. Ainda sem aviso fora do Oráculo.
+
 ### Paralelos (fase 3)
 
 - **Dentro da leitura:** elemento dominante e ausente, quantidade de arcanos maiores, números repetidos, figuras da corte. O equilíbrio é da leitura e não se soma nem se compara com os pontos elementais do app.

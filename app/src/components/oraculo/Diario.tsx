@@ -7,13 +7,20 @@ import { diaPorExtenso } from './datas';
 
 const POR_VEZ = 30;
 
+const revisitaEmTexto = (leitura: Leitura, hoje: string): string => {
+  const revisita = leitura.revisita;
+  if (!revisita) return '';
+  if (revisita.resposta) return '. Revisitada';
+  return revisita.dia <= hoje ? '. Pede revisita' : `. Revisitar em ${diaPorExtenso(revisita.dia, hoje).toLowerCase()}`;
+};
+
 /** Uma leitura numa linha: quando, o que se perguntou e as cartas já abertas. */
 export function LinhaDaLeitura({ leitura, hoje, aoAbrir }: { leitura: Leitura; hoje: string; aoAbrir: () => void }) {
   const cartas = leitura.mesa.filter(item => item.virada).map(item => `${cartaPorId(item.carta)?.nome}${item.invertida ? ' (invertida)' : ''}`);
   return <li><button type="button" className="orac-linha" onClick={aoAbrir}>
     <span className="orac-linha-topo"><strong>{leitura.cartaDoDia ? 'Carta do dia' : leitura.tiragem.nome}</strong><time dateTime={leitura.dia}>{diaPorExtenso(leitura.dia, hoje)}</time></span>
     {leitura.pergunta && <span className="orac-pergunta">{leitura.pergunta}</span>}
-    <small>{cartas.length ? cartas.join(', ') : 'Nenhuma carta aberta ainda'}{leitura.estado === 'aberta' ? '. Em andamento' : leitura.estado === 'nao-terminada' ? '. Não terminada' : ''}</small>
+    <small>{cartas.length ? cartas.join(', ') : 'Nenhuma carta aberta ainda'}{leitura.estado === 'aberta' ? '. Em andamento' : leitura.estado === 'nao-terminada' ? '. Não terminada' : ''}{revisitaEmTexto(leitura, hoje)}</small>
   </button></li>;
 }
 

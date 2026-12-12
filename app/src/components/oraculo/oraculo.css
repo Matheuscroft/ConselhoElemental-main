@@ -116,6 +116,7 @@
 .orac-texto { display: grid; gap: 8px; }
 .orac-palavras { color: rgb(var(--el-text) / .82); font-size: var(--ds-text-small); }
 .orac-conjunto { display: grid; gap: 10px; padding-top: 20px; border-top: 1px solid var(--fio); }
+.orac-prazos { grid-template-columns: repeat(3, 1fr); }
 
 /* ---------- Diário ---------- */
 .orac-linhas { list-style: none; margin: 0; padding: 0; }
