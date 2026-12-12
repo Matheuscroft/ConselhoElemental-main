@@ -257,7 +257,7 @@ Módulo de tarô em Espiritualidade: diário de leituras físicas e virtuais, as
 
 0. [x] **Decisões de Matheus** — 10/12/2026: nome Oráculo (`/oraculo`), nenhum ponto, tom de reflexão sem previsão, arte de 1909, IA só a pedido, e o Oráculo antes dos Chakras.
 1. [x] **Fase 1, base** — cartas com arte e textos "em revisão", carta do dia, leitura física e virtual, 6 tiragens, diário, cartão no Santuário, tabela no sync (SQL só com o "sim" de Matheus). **Publicada em 11/12/2026:** rota `/oraculo`, menu, cartão no Santuário, diário, 78 cartas com textos "em revisão" e a arte de 1909, tela "Sobre as cartas", cópia de segurança e sync. Migração `20261211120000_sync_oraculo.sql` aplicada em 11/12/2026, com o "sim" de Matheus. **Em aberto, sem travar nada:** Matheus revisar os textos e mandar a mensagem a Saskia Jansen, que digitalizou as cartas (ver o ADR).
-2. [ ] **Fase 2, profundidade** — ritual guiado, editor de tiragens, tiragens da Lua e do ano, anotação por carta, revisitar em 7 ou 30 dias, menores invertidos. **Publicado em 11/12/2026:** os 56 textos dos menores invertidos, "em revisão".
+2. [ ] **Fase 2, profundidade** — ritual guiado, editor de tiragens, tiragens da Lua e do ano, anotação por carta, revisitar em 7 ou 30 dias, menores invertidos. **Publicado em 11/12/2026:** os 56 textos dos menores invertidos, "em revisão"; a anotação por carta, com as leituras em que ela saiu (sem migração).
 3. [ ] **Fase 3, paralelos** — padrões da leitura e do tempo, Maré, Lua e Astrolábio. Antes: conferir as correspondências com uma fonte da Golden Dawn.
 4. [ ] **Fase 4, conveniência** — modo estudo, vários baralhos, foto da mesa, exportar, IA a pedido.
 

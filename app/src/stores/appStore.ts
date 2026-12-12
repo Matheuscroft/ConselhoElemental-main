@@ -120,6 +120,7 @@ export const useAppStore = create<AppState>()(
         pantryFoods: state.pantryFoods,
         idiomas: state.idiomas,
         leiturasDoOraculo: state.leiturasDoOraculo,
+        notasDoOraculo: state.notasDoOraculo,
         metasDoCeu: state.metasDoCeu,
         pessoasDoAstrolabio: state.pessoasDoAstrolabio,
         diarioDoCeu: state.diarioDoCeu,

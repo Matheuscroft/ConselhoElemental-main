@@ -25,7 +25,7 @@ export function Oraculo({ acervo, hoje }: { acervo: Acervo; hoje: string }) {
   const comecar = (leitura: Leitura) => { acervo.guardar(leitura); abrir(leitura.id); };
 
   if (atual) return <div className="elemental-system orac">
-    <LeituraNaMesa key={atual.id} leitura={atual} hoje={hoje} aoMudar={gesto => acervo.mudar(atual.id, gesto)} aoApagar={() => acervo.apagar(atual.id)} aoFechar={() => irPara(aba)} />
+    <LeituraNaMesa key={atual.id} leitura={atual} hoje={hoje} aoMudar={gesto => acervo.mudar(atual.id, gesto)} aoApagar={() => acervo.apagar(atual.id)} aoFechar={() => irPara(aba)} notas={acervo.notas} />
   </div>;
 
   return <div className="elemental-system orac">
@@ -37,7 +37,7 @@ export function Oraculo({ acervo, hoje }: { acervo: Acervo; hoje: string }) {
       </TabsList>
       <TabsContent value="ler"><Ler leituras={acervo.leituras} hoje={hoje} aoAbrir={abrir} aoComecar={comecar} /></TabsContent>
       <TabsContent value="diario"><Diario leituras={acervo.leituras} hoje={hoje} aoAbrir={abrir} aoApagarTodas={acervo.apagarTodas} aoComecar={() => irPara('ler')} /></TabsContent>
-      <TabsContent value="cartas"><Baralho /></TabsContent>
+      <TabsContent value="cartas"><Baralho livro={{ leituras: acervo.leituras, notas: acervo.notas, hoje, anotar: acervo.anotarCarta, aoAbrir: abrir }} /></TabsContent>
     </Tabs>
     <p className="orac-nota orac-rodape">O tarô aqui é um convite à reflexão: não prevê nada e não dá pontos.</p>
   </div>;

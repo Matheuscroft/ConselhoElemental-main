@@ -1,4 +1,5 @@
 import type { Gesto, Leitura } from '@/lib/oraculo/leitura';
+import type { NotaDaCarta } from '@/lib/oraculo/notas';
 
 /**
  * De onde a tela lê e onde ela grava as leituras. A tela grava a cada gesto (ADR-014) e não sabe onde: quando a
@@ -11,4 +12,11 @@ export interface Acervo {
   mudar: (id: string, gesto: Gesto) => void;
   apagar: (id: string) => void;
   apagarTodas: () => void;
+  /** Minha anotação sobre cada carta (fase 2), uma por carta. */
+  notas: readonly NotaDaCarta[];
+  /** Texto vazio apaga a anotação da carta. */
+  anotarCarta: (carta: string, texto: string) => void;
 }
+
+/** O que a ficha precisa para virar o livro da pessoa: a anotação e as leituras em que a carta saiu. */
+export interface Livro { leituras: readonly Leitura[]; notas: readonly NotaDaCarta[]; hoje: string; anotar: (carta: string, texto: string) => void; aoAbrir: (id: string) => void }

@@ -3,42 +3,21 @@ import { ArrowLeft, RotateCw, Trash2 } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cartaPorId } from '@/lib/oraculo/cartas';
-import { abandonar, anotar, colocar, concluir, cortar, embaralhar, escolher, LIMITES, podeConcluir, proximaPosicao, retirar, virar, type Gesto, type Leitura } from '@/lib/oraculo/leitura';
+import { abandonar, anotar, colocar, concluir, cortar, embaralhar, escolher, podeConcluir, proximaPosicao, retirar, virar, type Gesto, type Leitura } from '@/lib/oraculo/leitura';
+import type { NotaDaCarta } from '@/lib/oraculo/notas';
 import type { Posicao } from '@/lib/oraculo/tiragens';
 import { GradeDeCartas } from './Baralho';
 import { VersoDaCarta } from './Carta';
-import { TextoDaCarta } from './FichaDaCarta';
+import { Anotacao } from './Anotacao';
+import { MinhaNotaNaLeitura, TextoDaCarta } from './FichaDaCarta';
 import { imagemDaCarta } from './imagem';
 import { Leque } from './Leque';
 import { Mesa } from './Mesa';
 import { guardarInvertidas, lerInvertidas } from './preferencias';
 import { diaPorExtenso } from './datas';
 
-const ESPERA_PARA_GRAVAR = 800;
-
-/** Grava sozinha: depois de uma pausa na digitação, ao sair do campo, da tela ou do app. */
-function Anotacao({ rotulo, valor = '', aoMudar }: { rotulo: string; valor?: string; aoMudar: (texto: string) => void }) {
-  const [texto, setTexto] = useState(valor);
-  const gravar = () => { if (texto.trim() !== valor) aoMudar(texto); };
-  useEffect(() => {
-    if (texto.trim() === valor) return undefined;
-    const espera = setTimeout(() => aoMudar(texto), ESPERA_PARA_GRAVAR);
-    return () => clearTimeout(espera);
-  }, [texto, valor, aoMudar]);
-  const pendente = useRef<(() => void) | null>(null);
-  useEffect(() => { pendente.current = texto.trim() === valor ? null : () => aoMudar(texto); });
-  useEffect(() => {
-    const gravarPendente = () => { pendente.current?.(); pendente.current = null; };
-    const aoEsconder = () => { if (document.visibilityState === 'hidden') gravarPendente(); };
-    document.addEventListener('visibilitychange', aoEsconder);
-    return () => { document.removeEventListener('visibilitychange', aoEsconder); gravarPendente(); };
-  }, []);
-  return <label className="orac-campo">{rotulo}
-    <textarea rows={2} maxLength={LIMITES.anotacao} value={texto} onChange={event => setTexto(event.target.value)} onBlur={gravar} /></label>;
-}
-
 /** Uma leitura, da primeira carta à anotação final; depois de guardada, a mesma tela serve para reler. */
-export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar }: { leitura: Leitura; hoje: string; aoMudar: (gesto: Gesto) => void; aoApagar: () => void; aoFechar: () => void }) {
+export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, notas = [] }: { leitura: Leitura; hoje: string; aoMudar: (gesto: Gesto) => void; aoApagar: () => void; aoFechar: () => void; /** Minha anotação sobre cada carta, para lembrar ao lado do texto. */ notas?: readonly NotaDaCarta[] }) {
   const id = useId(), textos = useRef<HTMLDivElement>(null);
   const [invertidas, setInvertidas] = useState(lerInvertidas), [mistura, setMistura] = useState(0);
   const [registrando, setRegistrando] = useState<Posicao | null>(null), [confirmar, setConfirmar] = useState<'apagar' | 'encerrar' | null>(null), [aviso, setAviso] = useState('');
@@ -107,6 +86,7 @@ export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar }: { 
           <p className="orac-nota">{posicao.pergunta}</p>
           <h3 id={`${id}-${posicao.id}`}>{carta.nome}{item.invertida && <small>, invertida</small>}</h3>
           <TextoDaCarta carta={carta} invertida={item.invertida} />
+          <MinhaNotaNaLeitura carta={carta.id} notas={notas} />
           {aberta && !virtual && <div className="orac-acoes">
             <button type="button" className="ds-elo" onClick={() => aoMudar(atual => colocar(atual, posicao.id, carta.id, !item.invertida))}><RotateCw size={16} aria-hidden="true" />{item.invertida ? 'Saiu normal' : 'Saiu invertida'}</button>
             <button type="button" className="ds-elo" onClick={() => setRegistrando(posicao)}>Trocar a carta</button>

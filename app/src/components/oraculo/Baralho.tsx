@@ -1,12 +1,14 @@
 import { useId, useState } from 'react';
+import { PenLine } from 'lucide-react';
 import { NAIPES, type Carta } from '@/lib/oraculo/cartas';
 import { buscarCartas } from '@/lib/oraculo/diario';
+import type { Livro } from './acervo';
 import { FrenteDaCarta, SinalDoNaipe } from './Carta';
 import { FichaDaCarta } from './FichaDaCarta';
 import { SobreAsCartas } from './SobreAsCartas';
 
 /** As cartas em grupos (maiores e naipes), com busca por nome. Serve para estudar e para registrar uma leitura física. */
-export function GradeDeCartas({ aoEscolher, usadas, acao }: { aoEscolher: (carta: Carta) => void; /** Já estão na mesa: não podem sair de novo. */ usadas?: ReadonlySet<string>; /** O que o toque faz, para o leitor de tela. */ acao: string }) {
+export function GradeDeCartas({ aoEscolher, usadas, acao, comNota }: { aoEscolher: (carta: Carta) => void; /** Já estão na mesa: não podem sair de novo. */ usadas?: ReadonlySet<string>; /** O que o toque faz, para o leitor de tela. */ acao: string; /** As que têm a minha anotação ganham uma marca. */ comNota?: ReadonlySet<string> }) {
   const id = useId(), [termo, setTermo] = useState('');
   const cartas = buscarCartas(termo);
   const grupos = [
@@ -21,17 +23,20 @@ export function GradeDeCartas({ aoEscolher, usadas, acao }: { aoEscolher: (carta
     {grupos.map(grupo => <section key={grupo.id} aria-labelledby={`${id}-${grupo.id}`}>
       <h3 id={`${id}-${grupo.id}`}>{grupo.naipe && <SinalDoNaipe naipe={grupo.naipe} tamanho={18} />}{grupo.nome}</h3>
       <ul>{grupo.cartas.map(carta => <li key={carta.id}>
-        <button type="button" disabled={usadas?.has(carta.id)} aria-label={usadas?.has(carta.id) ? `${carta.nome}, já está na mesa` : `${acao} ${carta.nome}`} onClick={() => aoEscolher(carta)}><FrenteDaCarta carta={carta} /><span>{carta.nome}</span></button>
+        <button type="button" disabled={usadas?.has(carta.id)} aria-label={usadas?.has(carta.id) ? `${carta.nome}, já está na mesa` : `${acao} ${carta.nome}${comNota?.has(carta.id) ? ', com anotação' : ''}`} onClick={() => aoEscolher(carta)}><FrenteDaCarta carta={carta} /><span>{comNota?.has(carta.id) && <PenLine size={12} aria-hidden="true" />}{carta.nome}</span></button>
       </li>)}</ul>
     </section>)}
   </div>;
 }
 
-export function Baralho() {
+export function Baralho({ livro }: { livro?: Livro }) {
   const [aberta, setAberta] = useState<Carta | null>(null);
+  const comNota = new Set(livro?.notas.map(nota => nota.carta));
+  // Abrir uma leitura a partir da ficha fecha a ficha; o "voltar" da leitura devolve às cartas.
+  const doLivro = livro && { ...livro, aoAbrir: (id: string) => { setAberta(null); livro.aoAbrir(id); } };
   return <>
-    <GradeDeCartas aoEscolher={setAberta} acao="Ler sobre" />
+    <GradeDeCartas aoEscolher={setAberta} acao="Ler sobre" comNota={comNota} />
     <SobreAsCartas />
-    <FichaDaCarta carta={aberta} onClose={() => setAberta(null)} />
+    <FichaDaCarta carta={aberta} onClose={() => setAberta(null)} livro={doLivro} />
   </>;
 }
