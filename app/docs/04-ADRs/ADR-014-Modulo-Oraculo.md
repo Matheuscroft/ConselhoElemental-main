@@ -58,7 +58,7 @@ O centro do módulo é o **diário de leituras**. Sortear cartas é a parte fác
 - Ajuda com a pergunta: sugerir trocar "vai dar certo?" por "o que preciso enxergar?". É só sugestão; o app não bloqueia nem analisa a pergunta.
 - Cuidado do baralho: limpeza, consagração e descanso, com data. Se a pessoa quiser um lembrete recorrente, ela cria um ciclo comum; o módulo não cria hábito paralelo.
 
-**Como ficou (11/12/2026):** "Fazer com ritual" é uma marca na nova leitura, lembrada só neste aparelho. Respirar e formular a pergunta vêm antes de abrir a leitura, com cinco ideias de pergunta e a sugestão de trocar "vai dar certo?" por "o que preciso enxergar?"; os outros quatro passos aparecem num quadro na mesa, que segue o momento da leitura (`src/lib/oraculo/ritual.ts`). Todo passo tem "pular", e o quadro tem "Esconder o ritual". A leitura guarda `ritual: true`, sem migração. Os textos ficam "em revisão". O cuidado do baralho fica para depois.
+**Como ficou (12/12/2026):** "Fazer com ritual" é uma marca na nova leitura, lembrada só neste aparelho. Respirar e formular a pergunta vêm antes de abrir a leitura, com cinco ideias de pergunta e a sugestão de trocar "vai dar certo?" por "o que preciso enxergar?"; os outros quatro passos aparecem num quadro na mesa, que segue o momento da leitura (`src/lib/oraculo/ritual.ts`). Todo passo tem "pular", e o quadro tem "Esconder o ritual". A leitura guarda `ritual: true`, sem migração. Os textos ficam "em revisão". O cuidado do baralho fica para depois.
 
 ### Revisitar (fase 2)
 
