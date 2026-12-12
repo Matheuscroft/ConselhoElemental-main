@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { abrirLeitura, LIMITES, type Leitura, type ModoDaLeitura } from '@/lib/oraculo/leitura';
 import { TIRAGENS, tiragemPorId } from '@/lib/oraculo/tiragens';
 import { desenhoDaMesa, PROPORCAO } from './mesa-geometria';
+import { guardarRitual, lerRitual } from './preferencias';
+import { RitualDeAbertura } from './Ritual';
 
 /** O desenho da tiragem em miniatura, para escolher pela forma. */
 function Miniatura({ tiragem }: { tiragem: string }) {
@@ -17,16 +19,24 @@ function Miniatura({ tiragem }: { tiragem: string }) {
 export function NovaLeitura({ hoje, aoAbrir }: { hoje: string; aoAbrir: (leitura: Leitura) => void }) {
   const [modo, setModo] = useState<ModoDaLeitura>('virtual'), [tiragemId, setTiragemId] = useState('tres-cartas'), [versao, setVersao] = useState<string>();
   const [pergunta, setPergunta] = useState(''), [dia, setDia] = useState(hoje), [erro, setErro] = useState('');
+  const [ritual, setRitual] = useState(lerRitual), [noRitual, setNoRitual] = useState(false);
   const tiragem = tiragemPorId(tiragemId)!;
 
+  const quando = modo === 'fisica' ? dia : hoje;
+  const criar = (texto: string) => {
+    try {
+      aoAbrir(abrirLeitura({ modo, tiragem: tiragemId, versao, pergunta: texto, ritual }, { id: crypto.randomUUID(), dia: quando, registradaEm: new Date().toISOString() }));
+    } catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não deu para abrir a leitura.'); setNoRitual(false); }
+  };
   const abrir = (event: FormEvent) => {
     event.preventDefault();
-    const quando = modo === 'fisica' ? dia : hoje;
     if (!quando || quando > hoje) { setErro('Escolha o dia da leitura, até hoje.'); return; }
-    try {
-      aoAbrir(abrirLeitura({ modo, tiragem: tiragemId, versao, pergunta }, { id: crypto.randomUUID(), dia: quando, registradaEm: new Date().toISOString() }));
-    } catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não deu para abrir a leitura.'); }
+    setErro('');
+    if (ritual) setNoRitual(true); else criar(pergunta);
   };
+  const rotulo = modo === 'virtual' ? 'Ir para o baralho' : 'Registrar as cartas';
+
+  if (noRitual) return <RitualDeAbertura perguntaInicial={pergunta} rotuloFinal={rotulo} aoCancelar={() => setNoRitual(false)} aoTerminar={texto => { setPergunta(texto); criar(texto); }} />;
 
   return <form className="orac-nova" onSubmit={abrir}>
     <fieldset className="orac-sentidos"><legend className="sr-only">Como vai ser a leitura</legend>
@@ -45,13 +55,18 @@ export function NovaLeitura({ hoje, aoAbrir }: { hoje: string; aoAbrir: (leitura
     {tiragem.versoes.length > 1 && <label className="orac-campo">O que as cartas mostram
       <select value={versao ?? tiragem.versoes[0].id} onChange={event => setVersao(event.target.value)}>{tiragem.versoes.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</select></label>}
 
-    <label className="orac-campo">Sua pergunta (opcional)
-      <textarea rows={2} maxLength={LIMITES.pergunta} value={pergunta} onChange={event => setPergunta(event.target.value)} placeholder="O que preciso enxergar sobre…" /></label>
+    {!ritual && <label className="orac-campo">Sua pergunta (opcional)
+      <textarea rows={2} maxLength={LIMITES.pergunta} value={pergunta} onChange={event => setPergunta(event.target.value)} placeholder="O que preciso enxergar sobre…" /></label>}
 
     {modo === 'fisica' && <label className="orac-campo">Dia da leitura
       <input type="date" max={hoje} value={dia} onChange={event => setDia(event.target.value)} /></label>}
 
+    <div>
+      <label className="orac-marcar"><input type="checkbox" checked={ritual} onChange={event => { setRitual(event.target.checked); guardarRitual(event.target.checked); }} />Fazer com ritual</label>
+      <p className="orac-nota">Um passo a passo: respirar, formular a pergunta, embaralhar, abrir, interpretar e encerrar. Qualquer passo pode ser pulado.</p>
+    </div>
+
     {erro && <p className="orac-erro" role="alert">{erro}</p>}
-    <button type="submit" className="ds-botao" data-tipo="primario">{modo === 'virtual' ? 'Ir para o baralho' : 'Registrar as cartas'}</button>
+    <button type="submit" className="ds-botao" data-tipo="primario">{ritual ? 'Começar o ritual' : rotulo}</button>
   </form>;
 }

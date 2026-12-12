@@ -31,6 +31,8 @@ export interface Leitura {
   dia: string;
   pergunta?: string;
   cartaDoDia?: true;
+  /** Feita com o ritual guiado (fase 2): a mesa mostra o passo de cada momento. */
+  ritual?: true;
   /** Cópia da tiragem como era na hora. */
   tiragem: { id: string; versao: string; nome: string; posicoes: Posicao[] };
   mesa: CartaNaMesa[];
@@ -47,7 +49,7 @@ export interface Revisita { prazo: PrazoDeRevisita; /** `YYYY-MM-DD`: a partir d
 
 /** Uma mudança numa leitura: recebe a versão mais recente e devolve a próxima. */
 export type Gesto = (leitura: Leitura) => Leitura;
-export interface EntradaDaLeitura { modo: ModoDaLeitura; tiragem: string; versao?: string; pergunta?: string; cartaDoDia?: boolean }
+export interface EntradaDaLeitura { modo: ModoDaLeitura; tiragem: string; versao?: string; pergunta?: string; cartaDoDia?: boolean; ritual?: boolean }
 export interface Registro { id: string; dia: string; registradaEm: string }
 
 const DIA = /^\d{4}-\d{2}-\d{2}$/;
@@ -72,7 +74,7 @@ export function abrirLeitura(entrada: EntradaDaLeitura, { id, dia, registradaEm 
   if (entrada.cartaDoDia && versao.posicoes.length !== 1) throw new Error('A carta do dia é uma carta só.');
   const pergunta = texto(entrada.pergunta, LIMITES.pergunta, 'A pergunta');
   return {
-    id, modo: entrada.modo, estado: 'aberta', registradaEm, dia, ...(pergunta ? { pergunta } : {}), ...(entrada.cartaDoDia ? { cartaDoDia: true as const } : {}),
+    id, modo: entrada.modo, estado: 'aberta', registradaEm, dia, ...(pergunta ? { pergunta } : {}), ...(entrada.cartaDoDia ? { cartaDoDia: true as const } : {}), ...(entrada.ritual ? { ritual: true as const } : {}),
     tiragem: { id: tiragem.id, versao: versao.id, nome: tiragem.nome, posicoes: versao.posicoes.map(posicao => ({ ...posicao })) },
     mesa: [],
   };

@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { cartaPorId } from '@/lib/oraculo/cartas';
 import { abandonar, anotar, colocar, concluir, cortar, embaralhar, escolher, marcarRevisita, podeConcluir, proximaPosicao, responderRevisita, retirar, virar, type Gesto, type Leitura, type PrazoDeRevisita } from '@/lib/oraculo/leitura';
 import type { NotaDaCarta } from '@/lib/oraculo/notas';
+import { etapaDoRitual, etapaNaMesa } from '@/lib/oraculo/ritual';
 import type { Posicao } from '@/lib/oraculo/tiragens';
 import { GradeDeCartas } from './Baralho';
 import { VersoDaCarta } from './Carta';
@@ -14,6 +15,7 @@ import { imagemDaCarta } from './imagem';
 import { Leque } from './Leque';
 import { Mesa } from './Mesa';
 import { guardarInvertidas, lerInvertidas } from './preferencias';
+import { PassoNaMesa } from './Ritual';
 import { diaPorExtenso } from './datas';
 
 const PRAZOS: ReadonlyArray<{ prazo: PrazoDeRevisita | null; nome: string }> = [{ prazo: null, nome: 'Não' }, { prazo: 7, nome: 'Em 7 dias' }, { prazo: 30, nome: 'Em 30 dias' }];
@@ -54,6 +56,7 @@ export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, nota
   const [registrando, setRegistrando] = useState<Posicao | null>(null), [confirmar, setConfirmar] = useState<'apagar' | 'encerrar' | null>(null), [aviso, setAviso] = useState('');
   const aberta = leitura.estado === 'aberta', virtual = leitura.modo === 'virtual', proxima = aberta ? proximaPosicao(leitura) : null;
   const fechadas = leitura.mesa.filter(item => !item.virada).length;
+  const [semRitual, setSemRitual] = useState(false), etapa = semRitual ? null : etapaNaMesa(leitura);
 
   // A imagem começa a carregar quando a carta vai para a mesa, para já estar pronta na virada.
   const naMesa = leitura.mesa.map(item => item.carta).join(' ');
@@ -89,6 +92,8 @@ export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, nota
       <p className="orac-nota">{diaPorExtenso(leitura.dia, hoje)}, {virtual ? 'com o baralho do app' : 'com o seu baralho'}{leitura.estado === 'nao-terminada' ? '. Não terminada' : ''}</p>
       {leitura.pergunta && <p className="orac-pergunta">{leitura.pergunta}</p>}
     </header>
+
+    {etapa && <PassoNaMesa etapa={etapa} fisica={!virtual} aoEsconder={() => setSemRitual(true)} />}
 
     {aberta && virtual && !leitura.monte ? <section className="orac-embaralhar" aria-label="Embaralhar">
       <div className="orac-monte" aria-hidden="true"><VersoDaCarta /><VersoDaCarta /><VersoDaCarta /></div>
@@ -134,6 +139,11 @@ export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, nota
     </section>}
 
     {leitura.mesa.some(item => item.virada) && <Revisitar leitura={leitura} hoje={hoje} aoMudar={aoMudar} />}
+
+    {etapa === 'interpretar' && <aside className="orac-ritual orac-ritual-mesa" aria-label="Ritual de leitura">
+      <p className="orac-ritual-passo">Passo 6 de 6 · <strong>{etapaDoRitual('encerrar').nome}</strong></p>
+      <p>{etapaDoRitual('encerrar').texto}</p>
+    </aside>}
 
     <footer className="orac-acoes">
       {podeConcluir(leitura) && <button type="button" className="ds-botao" data-tipo="primario" onClick={() => { aoMudar(concluir); aoFechar(); }}>Guardar no diário</button>}
