@@ -27,6 +27,8 @@ import { APP_ROUTES } from '@/lib/app-routes';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
 import './grimorio.css';
+import { Mago } from '@/components/personagem/Mago';
+import { lerPersonagem } from '@/lib/personagem/personagem';
 import { hpDoDia } from '@/lib/recursos/vitalidade';
 
 const rota = APP_ROUTES.find(r => r.id === 'grimorio')!;
@@ -51,6 +53,7 @@ function GrimorioContent() {
   const [newName, setNewName] = useState(user.name);
   const [showAvatarDialog, setShowAvatarDialog] = useState(false);
   const [portraitFailed, setPortraitFailed] = useState(false);
+  const mago = lerPersonagem(useAppStore((state) => state.user?.personagem));
   const [now, setNow] = useState(() => new Date());
   const nameTrigger = useRef<HTMLButtonElement>(null);
   const avatarTrigger = useRef<HTMLButtonElement>(null);
@@ -104,7 +107,7 @@ function GrimorioContent() {
       <section id="grimoire-character" ref={vidroRef} tabIndex={-1} className="grimoire-sheet ds-pane material-vidro" data-luz="" aria-labelledby="grimoire-character-name">
         <div className="grimoire-portrait" aria-hidden="true">
           <div className="grimoire-portrait-ring" />
-          {portraitFailed ? <ArcaneIcon name="santuario" size={120} /> : <img src="/sanctuary/elemental-body-v1.png" alt="" width={913} height={1723} onError={() => setPortraitFailed(true)} />}
+          {mago ? <Mago escolhas={mago} rotulo="" /> : portraitFailed ? <ArcaneIcon name="santuario" size={120} /> : <img src="/sanctuary/elemental-body-v1.png" alt="" width={913} height={1723} onError={() => setPortraitFailed(true)} />}
           <div className="grimoire-portrait-seal"><ArcaneIcon name="santuario" size={22} /></div>
         </div>
         <div className="grimoire-identity">
@@ -112,7 +115,7 @@ function GrimorioContent() {
           <h2 id="grimoire-character-name">{user.name}</h2>
           <div className="grimoire-streak ds-meta" data-element="fogo"><span><ArcaneIcon name="ofensiva" size={17} />{user.streak} {user.streak === 1 ? 'dia seguido' : 'dias seguidos'}</span><span>Recorde: {user.longestStreak} {user.longestStreak === 1 ? 'dia' : 'dias'}</span></div>
         </div>
-        <div className="grimoire-profile-actions"><button ref={nameTrigger} className="ds-botao" data-tipo="secundario" type="button" onClick={() => { setNewName(user.name); setEditName(true); }}><ArcaneIcon name="editar" size={16} />Editar nome</button><button ref={avatarTrigger} className="ds-botao" data-tipo="secundario" type="button" onClick={() => setShowAvatarDialog(true)}><ArcaneIcon name="santuario" size={16} />Ícone do perfil</button></div>
+        <div className="grimoire-profile-actions"><button ref={nameTrigger} className="ds-botao" data-tipo="secundario" type="button" onClick={() => { setNewName(user.name); setEditName(true); }}><ArcaneIcon name="editar" size={16} />Editar nome</button><button ref={avatarTrigger} className="ds-botao" data-tipo="secundario" type="button" onClick={() => setShowAvatarDialog(true)}><ArcaneIcon name="santuario" size={16} />Ícone do perfil</button><Link className="ds-botao" data-tipo="secundario" to="/criar-personagem"><ArcaneIcon name="editar" size={16} />{mago ? 'Espelho · editar mago' : 'Criar meu mago'}</Link></div>
         <div className="grimoire-resources ds-pane">
           <div className="grimoire-resource-grid">
             <ResourceMeter label="Vitalidade · HP" value={hp} maximum={100} color={ACENTO.terra} icon={<ArcaneIcon name="vida" size={18} />} chegou={acesa} ordem={0} />
