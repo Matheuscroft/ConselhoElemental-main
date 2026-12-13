@@ -1,13 +1,14 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { FECHAMENTOS, LIMITE_DA_NOTA, LIMITE_DO_TEXTO, NOME_DO_FECHAMENTO, anteriores, type Fechamento, type MetaDoCeu } from '@/lib/metas-do-ceu/metas';
-import { MOMENTOS, dataDaChave, nomeDaEstacao, periodoEm, type TipoDeMeta } from '@/lib/metas-do-ceu/periodos';
+import { MOMENTOS, dataDaChave, periodoEm, type TipoDeMeta } from '@/lib/metas-do-ceu/periodos';
 import { TEXTOS_DOS_MOMENTOS } from '@/lib/metas-do-ceu/textos';
 import { SIGNOS } from '@/lib/astrologia/zodiaco';
 import { useAppStore } from '@/stores/appStore';
+import { savedHemisphere } from '@/components/temporal/celestial/useHemisphereView';
 import { Andamento, EscolherContagem } from './Contar';
 import { LeiturasDoCiclo } from './LeiturasDoCiclo';
 import { Selo } from './Selo';
-import { dia, tempoRestante } from './formato';
+import { dia, nomeDaEstacaoDaMeta, tempoRestante } from './formato';
 import './metas-do-ceu.css';
 
 const mensagem = (falha: unknown) => falha instanceof Error ? falha.message : 'Não foi possível guardar.';
@@ -15,7 +16,7 @@ const mensagem = (falha: unknown) => falha instanceof Error ? falha.message : 'N
 /** De que período a meta é: "Verão", "Capricórnio", "Lua de 8 de dezembro" ou "Tema de 2027". */
 export function nomeDoPeriodo(meta: MetaDoCeu): string {
   if (meta.tipo === 'year') return `Tema de ${meta.inicio.slice(0, 4)}`;
-  if (meta.tipo === 'season') return nomeDaEstacao(meta.inicio, meta.hemisferio ?? 'south');
+  if (meta.tipo === 'season') return nomeDaEstacaoDaMeta(meta.inicio, meta.hemisferio, savedHemisphere());
   if (meta.tipo === 'sign') return SIGNOS[periodoEm('sign', meta.inicio).signo ?? 0];
   return `Lua de ${dia(meta.inicio)}`;
 }
@@ -89,7 +90,7 @@ export function Fechar({ meta, aoTerminar, aoCancelar }: { readonly meta: MetaDo
   const salvar = (evento: FormEvent) => {
     evento.preventDefault();
     if (!como) { setErro('Escolha como esta meta termina.'); return; }
-    try { fecharMeta(meta.id, como, nota); aoTerminar?.(); } catch (falha) { setErro(mensagem(falha)); }
+    try { fecharMeta(meta.id, como, nota, new Date(), savedHemisphere()); aoTerminar?.(); } catch (falha) { setErro(mensagem(falha)); }
   };
   return (
     <form className="mc-fechar" onSubmit={salvar} noValidate>

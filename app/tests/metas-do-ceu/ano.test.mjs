@@ -11,12 +11,12 @@ process.env.TZ = 'America/Recife';
 
 const out = await build({ stdin: { contents: `
 export * from './src/lib/metas-do-ceu/periodos'; export * from './src/lib/metas-do-ceu/metas'; export * from './src/lib/metas-do-ceu/ano';
-export * from './src/lib/metas-do-ceu/oraculo'; export * from './src/lib/sync/record-sync'; export * from './src/lib/sync/sync-transport';
+export * from './src/lib/metas-do-ceu/oraculo'; export { nomeDaEstacaoDaMeta } from './src/components/metas-do-ceu/formato'; export * from './src/lib/sync/record-sync'; export * from './src/lib/sync/sync-transport';
 export { toRecords } from './src/lib/sync/records';`, resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
-const { periodoEm, periodoSeguinte, signosDaEstacao, paraFechar, anoDe, estacoesDoAno, retrospectiva, anosComMetas, temSelo, leiturasNaJanela,
+const { nomeDaEstacaoDaMeta, nomeDaEstacao, periodoEm, periodoSeguinte, signosDaEstacao, paraFechar, anoDe, estacoesDoAno, retrospectiva, anosComMetas, temSelo, leiturasNaJanela,
   createRecordSync, createSyncTransport, memoryBase, toRecords } = mod.exports;
 
 let db;
@@ -91,6 +91,7 @@ test('selos e retrospectiva: o "Cumpri" dá o selo, reabrir tira; cada estação
   assert.deepEqual(verao.luas.map(lua => lua.texto), ['Falar com calma']);
   assert.deepEqual(r.selos.map(meta => meta.id), ['sign:2026-12']);
   assert.deepEqual(anosComMetas(s().metasDoCeu, '2026-12-11'), [2027, 2026]);
+  assert.deepEqual(anosComMetas([], '2026-12-11'), [2026], 'sem meta, só o ano de hoje');
 
   s().reabrirMeta('sign:2026-12');
   assert.equal(retrospectiva(s().metasDoCeu, 2027).selos.length, 0);
@@ -131,4 +132,26 @@ test('o tema do ano vai e volta no sync, com o tipo novo aceito pelo banco', asy
   const linha = await db.query(`select kind from progress_sync.period_goals where user_id = $1`, [userId]);
   assert.deepEqual(linha.rows.map(row => row.kind), ['year']);
   await assert.rejects(db.query(`insert into progress_sync.period_goals(user_id, id, kind, rev, data) values ($1, 'x', 'week', 1, '{}')`, [userId]), /period_goals_kind_check/);
+});
+
+test('viagem ao outro hemisfério: a meta guarda o nome de lá, nada é preenchido para o futuro e o "Levo adiante" volta para o nome de casa', () => {
+  const s = loja();
+  // Em dezembro, na Europa: a janela de 21/12 a 19/03 é o inverno de lá.
+  s().definirMeta('season', 'Aprender a esquiar', 'north', em('2026-12-22'));
+  assert.deepEqual([s().metasDoCeu[0].id, nomeDaEstacao(s().metasDoCeu[0].inicio, 'north')], ['season:2026-12', 'Inverno']);
+  // De volta ao Brasil: o nome da meta fica, com o lugar; a mesma janela, para quem nunca viajou, é o verão.
+  assert.equal(nomeDaEstacaoDaMeta(s().metasDoCeu[0].inicio, 'north', 'south'), 'Inverno, no hemisfério norte');
+  assert.equal(nomeDaEstacaoDaMeta(s().metasDoCeu[0].inicio, 'north', 'north'), 'Inverno');
+  assert.equal(nomeDaEstacaoDaMeta(s().metasDoCeu[0].inicio, undefined, 'south'), 'Verão');
+  // Levar adiante já em casa: vai para a janela seguinte (março), com o nome de casa.
+  s().fecharMeta('season:2026-12', 'adiante', '', em('2027-03-21'), 'south');
+  const levada = s().metasDoCeu[1];
+  assert.deepEqual([levada.id, levada.hemisferio, nomeDaEstacao(levada.inicio, levada.hemisferio)], ['season:2027-03', 'south', 'Outono']);
+  // O inverno de casa (junho) é outra janela e começa vazio.
+  assert.equal(s().metasDoCeu.some(meta => meta.id === 'season:2027-06'), false);
+  assert.equal(s().metasDoCeu.length, 2);
+  // Sem dizer o hemisfério de agora, fica o da meta (como antes).
+  s().reabrirMeta('season:2026-12');
+  s().fecharMeta('season:2026-12', 'adiante', '', em('2027-03-21'));
+  assert.equal(s().metasDoCeu.find(meta => meta.id === 'season:2027-03').hemisferio, 'north');
 });

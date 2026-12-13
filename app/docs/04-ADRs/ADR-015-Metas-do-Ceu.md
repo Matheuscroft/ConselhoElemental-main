@@ -97,6 +97,7 @@ Qualquer pontuação futura é decisão de Matheus.
 - **Signo e estação** mudam na entrada do Sol, calculada com `astronomy-engine`. **Lua:** de uma Lua Nova à seguinte.
 - O período começa no **dia local** em que o evento acontece, o dia inteiro, e termina na véspera do próximo.
 - Início e fim ficam gravados na meta ao criá-la. Viajar ou trocar de aparelho não muda a janela.
+- **Viagem ao outro hemisfério (Matheus, 13/12/2026).** A meta pertence à janela de tempo, não ao nome: nada é preenchido para o futuro. A meta da estação feita lá guarda o nome de lá e, de volta, aparece como "Inverno, no hemisfério norte". O "Levo adiante" dá à estação seguinte o hemisfério de agora. O inverno de casa, em junho, é outra janela e começa vazio. A latitude fica no aparelho e só se atualiza ao abrir Ciclos com a localização permitida.
 - O hemisfério vem da latitude já salva no app; sem ela, é o Sul. O botão da página Estações muda só a visualização, e não é salvo. O hemisfério fica gravado na meta ao criá-la: ele muda o nome e o texto da estação, nunca as datas.
 
 | Próximos períodos (horário de Recife) | Início |
@@ -170,7 +171,7 @@ Os títulos, textos e perguntas de `SEASON_STORIES` continuam. Muda só o convit
 
 - **Código:** datas em `src/lib/temporal/viradas-do-sol.ts`; regras e textos em `src/lib/metas-do-ceu/`; ações em `src/stores/app/metas-do-ceu.ts`; telas em `src/components/metas-do-ceu/`; cartão em `src/components/santuario/CartaoMetas.tsx`.
 - **Estações:** os três signos ficam num arco que é o tempo de verdade, e um marcador anda com os dias. Só a etapa do signo atual pode ser escrita; os outros mostram o convite.
-- **Lua:** os quatro momentos ficam numa linha. Cada um aceita a anotação depois que começa. Semear não pede outra linha, porque a semente é a própria intenção.
+- **Lua:** os quatro momentos ficam numa linha. Cada um aceita a anotação depois que começa. Semear não pede outra linha, porque a semente é a própria intenção, e avisa em que dia abre a primeira linha, no Agir.
 - **"Levo adiante"** não passa por cima de uma meta já escrita no período seguinte. Se a meta fechada é antiga, o texto vai para o período de hoje.
 - **O convite para fechar** fica até o período seguinte acabar. Depois, a meta continua na lista das que passaram e ainda pode ser fechada ou apagada.
 - **Aviso "em revisão":** as telas mostram enquanto `TEXTOS_EM_REVISAO` for verdadeiro em `src/lib/metas-do-ceu/textos.ts`.
@@ -190,7 +191,7 @@ Os títulos, textos e perguntas de `SEASON_STORIES` continuam. Muda só o convit
 
 - **Tema do ano:** um bloco "Tema de 2026" no topo das Estações, antes da meta da estação. Tem o mesmo fechamento e o mesmo "Contar sozinha" das outras metas; o "Levo adiante" leva a frase para o ano seguinte. O id é `year:` seguido do ano.
 - **Selo:** um disco de latão ao lado de "Cumpri", com o glifo do signo (a estação usa o do signo que a abre), a Lua cheia ou os dois últimos números do ano. Sai de `fechamento.como`, some ao reabrir e não guarda saldo.
-- **O ano:** a seção no fim das Estações só aparece com alguma meta. Mostra o tema, os selos, as quatro estações com as três etapas e as Luas, e os botões dos anos que têm metas. Uma Lua entra na estação em que cai o meio do ciclo e vai para o ano dela. O verão mostra o ano do dezembro em que começa.
+- **O ano:** a seção no fim das Estações só aparece com alguma meta e abre no ano civil de hoje. Mostra o tema, os selos, as quatro estações com as três etapas e as Luas, e os botões dos anos que têm metas. Uma Lua entra na estação em que cai o meio do ciclo e vai para o ano dela. O verão mostra o ano do dezembro em que começa.
 - **Oráculo:** a intenção da Lua, a de agora e as que passaram, lista as leituras feitas no ciclo, cada uma com link para o Diário do Oráculo. As cartas do dia viram uma linha só, com a conta. Regras em `src/lib/metas-do-ceu/ano.ts` e `oraculo.ts`.
 - **SQL:** `20261211210000_metas_do_ceu_tema_do_ano.sql` troca só a regra de `kind` para aceitar `year`. Aplicado no servidor em 11/12/2026, com o "sim" de Matheus, antes de publicar o app: sem ele, o servidor recusaria o tema.
 

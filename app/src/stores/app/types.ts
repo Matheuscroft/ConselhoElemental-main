@@ -257,7 +257,7 @@ export interface AppState {
   // ========== METAS DO CÉU (src/stores/app/metas-do-ceu.ts) ==========
   metasDoCeu: MetaDoCeu[];
   definirMeta: (tipo: TipoDeMeta, texto: string, hemisferio?: 'north' | 'south', quando?: Date) => MetaDoCeu;
-  fecharMeta: (id: string, como: Fechamento, nota?: string, quando?: Date) => void;
+  fecharMeta: (id: string, como: Fechamento, nota?: string, quando?: Date, hemisferio?: 'north' | 'south') => void;
   reabrirMeta: (id: string) => void;
   anotarMomento: (id: string, momento: MomentoId, texto: string) => void;
   ligarMeta: (id: string, ligacao: Ligacao | null, alvo?: number) => void;

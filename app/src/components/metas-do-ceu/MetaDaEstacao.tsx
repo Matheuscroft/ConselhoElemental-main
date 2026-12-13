@@ -7,7 +7,7 @@ import { chaveDoDia, diasEntre, nomeDaEstacao, periodoEm, signosDaEstacao } from
 import { CONVITE_DA_ESTACAO, TEXTOS_DOS_SIGNOS, TEXTOS_EM_REVISAO, papelDoSigno } from '@/lib/metas-do-ceu/textos';
 import { useAppStore } from '@/stores/appStore';
 import { Anteriores, MetaDoPeriodo, ParaFechar } from './Pecas';
-import { dia } from './formato';
+import { dia, nomeDaEstacaoDaMeta } from './formato';
 import './metas-do-ceu.css';
 
 /** O arco da estação numa caixa de 300 por 96: sobe, atinge o alto no signo do meio e desce. */
@@ -48,7 +48,7 @@ export function MetaDaEstacao({ now }: { readonly now: Date }) {
       <ParaFechar metas={terminaram} />
       <div className="mc-carta ds-pane">
         <div className="mc-estacao">
-          <p className="mc-rotulo">{nome}{metaDaEstacao && !metaDaEstacao.fechamento ? '' : `, até ${dia(estacao.fim)}`}</p>
+          <p className="mc-rotulo">{nomeDaEstacaoDaMeta(estacao.inicio, metaDaEstacao?.hemisferio, savedHemisphere())}{metaDaEstacao && !metaDaEstacao.fechamento ? '' : `, até ${dia(estacao.fim)}`}</p>
           <MetaDoPeriodo key={estacao.id} tipo="season" meta={metaDaEstacao} hoje={hoje} rotulo="a meta" hemisferio={hemisferio} guardar="Definir a meta" pergunta={CONVITE_DA_ESTACAO[nome] ?? CONVITE_DA_ESTACAO['Primavera']} />
         </div>
 

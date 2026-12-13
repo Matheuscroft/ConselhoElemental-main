@@ -38,15 +38,20 @@ export function createMetasDoCeuSlice(set: StoreSet, get: StoreGet) {
       return meta;
     },
 
-    /** "Levo adiante" copia o texto para o próximo período, se ele ainda está livre. */
-    fecharMeta: (id: string, como: Fechamento, nota?: string, quando: Date = new Date()): void => {
+    /**
+     * "Levo adiante" copia o texto para o próximo período, se ele ainda está livre. A estação levada ganha o hemisfério
+     * de agora (`hemisferio`), não o da meta antiga: quem fez a meta numa viagem ao outro hemisfério e voltou leva o
+     * texto para a estação de casa, com o nome de casa (Matheus, 13/12/2026).
+     */
+    fecharMeta: (id: string, como: Fechamento, nota?: string, quando: Date = new Date(), hemisferio?: 'north' | 'south'): void => {
       const meta = achar(id), limpa = validarNota(nota);
       trocar({ ...meta, fechamento: { como, ...(limpa ? { nota: limpa } : {}), em: quando.toISOString() } });
       if (como !== 'adiante') return;
       const destino = destinoAdiante(meta, chaveDoDia(quando));
       if (metaDe(get().metasDoCeu, destino)) return;
       // A contagem vai junto: o próximo período conta a mesma coisa, do zero.
-      const levada = novaMeta(destino, meta.texto, quando, { veioDe: meta.id, ...(meta.hemisferio ? { hemisferio: meta.hemisferio } : {}),
+      const doDestino = meta.tipo === 'season' ? hemisferio ?? meta.hemisferio : undefined;
+      const levada = novaMeta(destino, meta.texto, quando, { veioDe: meta.id, ...(doDestino ? { hemisferio: doDestino } : {}),
         ...(meta.ligacao ? { ligacao: meta.ligacao } : {}), ...(meta.alvo ? { alvo: meta.alvo } : {}) });
       set(state => ({ metasDoCeu: [...state.metasDoCeu, levada] }));
     },

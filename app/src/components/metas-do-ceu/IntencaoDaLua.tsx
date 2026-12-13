@@ -68,7 +68,9 @@ export function IntencaoDaLua({ now, south }: { readonly now: Date; readonly sou
           {momento.inicio > hoje ? <p className="mc-prazo">Começa em {dia(momento.inicio)}, com {textos.fase === 'Lua Nova' || textos.fase === 'Lua Cheia' ? 'a' : 'o'} {textos.fase}.</p>
             // Semear é a própria intenção: não pede outra linha.
             : meta && momento.id !== 'semear' ? <Linha key={`${meta.id}-${momento.id}`} meta={meta} momento={momento} />
-              : <p className="mc-prazo">{meta ? 'A sua semente é a intenção aí em cima.' : 'Escreva a intenção aí em cima. Dá para começar em qualquer momento do ciclo.'}</p>}
+              : <p className="mc-prazo">{meta
+                ? `A sua semente é a intenção aí em cima. ${momentos[1].inicio > hoje ? `A primeira linha abre em ${dia(momentos[1].inicio)}, no Agir: uma frase sua em cada momento seguinte.` : 'Os momentos seguintes pedem uma frase cada.'}`
+                : 'Escreva a intenção aí em cima. Dá para começar em qualquer momento do ciclo.'}</p>}
         </div>
         <LeiturasDoCiclo inicio={ciclo.inicio} fim={ciclo.fim} />
         {TEXTOS_EM_REVISAO ? <p className="mc-prazo">Textos da Lua em revisão.</p> : null}

@@ -3,11 +3,11 @@ import { savedHemisphere } from '@/components/temporal/celestial/useHemisphereVi
 import { SIGNOS } from '@/lib/astrologia/zodiaco';
 import { anosComMetas, retrospectiva, type EstacaoDoAno } from '@/lib/metas-do-ceu/ano';
 import { NOME_DO_FECHAMENTO, type MetaDoCeu } from '@/lib/metas-do-ceu/metas';
-import { chaveDoDia, nomeDaEstacao } from '@/lib/metas-do-ceu/periodos';
+import { chaveDoDia } from '@/lib/metas-do-ceu/periodos';
 import { useAppStore } from '@/stores/appStore';
 import { Andamento } from './Contar';
 import { Selo } from './Selo';
-import { dia } from './formato';
+import { dia, nomeDaEstacaoDaMeta } from './formato';
 import './metas-do-ceu.css';
 
 /** Como a meta terminou, em uma linha; aberta, diz até quando vai. */
@@ -18,7 +18,7 @@ function ComoFicou({ meta, hoje }: { readonly meta: MetaDoCeu; readonly hoje: st
 
 function Estacao({ estacao, hoje, ano }: { readonly estacao: EstacaoDoAno; readonly hoje: string; readonly ano: number }) {
   const { periodo, meta, etapas, luas } = estacao;
-  const nome = nomeDaEstacao(periodo.inicio, meta?.hemisferio ?? savedHemisphere());
+  const nome = nomeDaEstacaoDaMeta(periodo.inicio, meta?.hemisferio, savedHemisphere());
   const futura = periodo.inicio > hoje;
   const vazia = !meta && !luas.length && etapas.every(etapa => !etapa.meta);
   return (
@@ -58,7 +58,8 @@ export function OAno({ now }: { readonly now: Date }) {
   const metas = useAppStore(state => state.metasDoCeu);
   const anos = useMemo(() => anosComMetas(metas, hoje), [metas, hoje]);
   const [escolhido, setEscolhido] = useState<number | null>(null);
-  const ano = escolhido !== null && anos.includes(escolhido) ? escolhido : anos[0];
+  // Abre no ano civil de hoje, mesmo quando uma Lua ou o verão de dezembro já puseram metas no ano seguinte.
+  const ano = escolhido !== null && anos.includes(escolhido) ? escolhido : now.getFullYear();
   const resumo = useMemo(() => retrospectiva(metas, ano), [metas, ano]);
   if (!metas.length) return null;
 
