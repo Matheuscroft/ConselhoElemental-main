@@ -158,7 +158,7 @@ void main() {
 
   float corpo = 1.0 - smoothstep(1.0, 1.2, r);
   float fres = pow(1.0 - nz, 2.2);
-  float rim = fres * (0.32 + 0.95 * uFoco + 0.25 * max(uProf, 0.0)) * corpo;
+  float rim = fres * (0.24 + 0.34 * uFoco + 0.14 * max(uProf, 0.0)) * corpo;
 
   vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
   float spec = pow(max(dot(n, H), 0.0), 52.0) * corpo;
@@ -203,8 +203,10 @@ void main() {
   col = mix(col, uNevoa, 0.2 * tras);
   emis *= 1.0 - 0.5 * tras;
 
-  vec3 rgb = (col + emis) * a;
-  rgb = min(rgb, vec3(a));
+  // Highlights roll off instead of clipping, so the artwork keeps its detail when it comes to the front.
+  vec3 x = col + emis;
+  x = mix(x, 0.82 + 0.18 * (1.0 - exp(-(x - 0.82) / 0.18)), step(0.82, x));
+  vec3 rgb = x * a;
   gl_FragColor = vec4(rgb, a) * visivel(vPx);
 }
 `;
@@ -227,12 +229,13 @@ void main() {
   float h = exp(-max(d - 0.75, 0.0) * 2.1);
   h *= 1.0 - smoothstep(1.5, 2.3, d);
   float pulso = uCarga * (0.5 + 0.5 * sin(uT * 1.4));
-  float k = 0.3 + 0.55 * uFoco + 0.16 * max(uProf, 0.0) - 0.1 * max(-uProf, 0.0) + 0.55 * pulso;
+  float k = 0.26 + 0.26 * uFoco + 0.12 * max(uProf, 0.0) - 0.1 * max(-uProf, 0.0) + 0.4 * pulso;
   k *= 1.0 + 0.08 * sin(uT * 0.9);
 #if ELEM != 1
-  k *= 1.45;
+  k *= 1.15;
 #endif
-  vec3 rgb = mix(uCor, uBrilho, 0.55) * h * max(k, 0.0);
+  // Mostly the element's own colour: a pale glow would read as white haze over the robe.
+  vec3 rgb = mix(uCor, uBrilho, 0.35) * h * max(k, 0.0);
   gl_FragColor = vec4(rgb, max(rgb.r, max(rgb.g, rgb.b))) * visivel(vPx);
 }
 `;

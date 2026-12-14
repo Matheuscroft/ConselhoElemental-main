@@ -184,7 +184,7 @@ void main() {
     // From behind the light wraps the outline (that is what rim light is); from the front it only catches the side facing it.
     float voltado = mix(pow(max(dot(n, dir), 0.0), 1.4), 0.45 + 0.55 * max(dot(n, dir), 0.0), tras);
     float aceso = voltado * borda;
-    float derrame = (1.0 - smoothstep(0.0, alcance * 0.8, dist)) * 0.3 * frente;
+    float derrame = (1.0 - smoothstep(0.0, alcance * 0.7, dist)) * 0.22 * frente;
     cor += uLuzCor[i] * uLuzForca[i] * queda * (aceso * 0.6 + derrame);
   }
   cor *= cob * (1.0 - rosto * 0.88);
@@ -218,7 +218,7 @@ void main() {
   float anel = exp(-pow((length(a) - 1.0) * uAnel.w / 1.4, 2.0)) * exp(-dot(p, p) * 1.4);
   float reflexo = exp(-p.x * p.x * 2.5) * smoothstep(-0.9, -0.2, p.y) * (1.0 - smoothstep(0.2, 0.9, p.y)) * 0.5;
   float tremor = 1.0 + uTremor * (fbm2(vec2(uT * 3.1, p.x * 2.0)) - 0.5);
-  vec3 cor = uCor * uForca * tremor * (poca * 0.3 + anel * 1.15 + reflexo * 0.07);
+  vec3 cor = uCor * uForca * tremor * (poca * 0.24 + anel * 0.7 + reflexo * 0.06);
   // Behind the body the floor is under its fading hem; and nothing ends in a line at the canvas edge.
   if (uProf < 0.0) cor *= 1.0 - corpoCobre(vPx, 0.0);
   cor *= 1.0 - smoothstep(uTela.y - 10.0, uTela.y, vPx.y);
