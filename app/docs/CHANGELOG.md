@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 14/12/2026 · `ba18c9d` · Oráculo, fase 4: exportar em CSV e JSON, no fim do Diário. Perguntas e anotações só entram se a pessoa marcar, pela regra da Maré. Sem servidor, sem pontos.
 - 14/12/2026 · `3ac2bf4` · Oráculo, fase 4: modo estudo das cartas na aba Cartas. Rodadas de dez, a imagem primeiro e o nome depois, com revisão espaçada (a regra do vocabulário do Idiomas). Um registro por carta no sync, com a migração do tipo `estudo` aplicada no mesmo dia. Sem pontos.
 - 14/12/2026 · `5eb8db7` · Oráculo, fase 3 completa: o Astrolábio no Oráculo. Na aba Cartas, a carta do decanato do Sol de hoje e as cartas do Sol, da Lua e do Ascendente do mapa; na ficha, o atributo astrológico de cada carta. Correspondências conferidas no Book T da Golden Dawn. Sem pontos, sem servidor.
 - 14/12/2026 · `91b9c06` · Oráculo, fase 3: a Lua e a Maré ao lado das leituras. Na leitura, a fase da Lua do dia e o humor da Maré, se houver registro; no Diário, as leituras por quarto da Lua (a partir de 12) e o humor da Maré nos dias com leitura contra os outros (três dias de cada lado). Só lê a Maré; sem pontos, sem servidor.
