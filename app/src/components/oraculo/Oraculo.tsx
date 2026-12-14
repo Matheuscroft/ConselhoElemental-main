@@ -1,15 +1,22 @@
+import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cartaPorId } from '@/lib/oraculo/cartas';
 import { emOrdem } from '@/lib/oraculo/diario';
 import { abrirLeitura, cartaDoDia, revisitasPendentes, type Leitura, type ModoDaLeitura } from '@/lib/oraculo/leitura';
+import { TIRAGENS, tiragemPorId } from '@/lib/oraculo/tiragens';
 import type { Acervo } from './acervo';
 import { Baralho } from './Baralho';
 import { FrenteDaCarta, VersoDaCarta } from './Carta';
+import { Cosmos } from './Cosmos';
 import { Diario, LinhaDaLeitura } from './Diario';
 import { LeituraNaMesa } from './LeituraNaMesa';
+import { Miniatura } from './Miniatura';
 import { NovaLeitura } from './NovaLeitura';
+import { Velas } from './Velas';
 import './oraculo.css';
+import './oraculo-tema.css';
 
 const ABAS = ['ler', 'diario', 'cartas'] as const;
 type Aba = typeof ABAS[number];
@@ -21,21 +28,36 @@ export function Oraculo({ acervo, hoje }: { acervo: Acervo; hoje: string }) {
   const atual = acervo.leituras.find(leitura => leitura.id === params.get('leitura'));
   const irPara = (destino: Aba) => setParams(destino === 'ler' ? {} : { aba: destino }, { replace: true });
   // Entra no histórico: o "voltar" do celular fecha a leitura em vez de sair do Oráculo.
-  const abrir = (id: string) => { setParams({ ...(aba === 'ler' ? {} : { aba }), leitura: id }); window.scrollTo({ top: 0 }); };
+  const escolhida = tiragemPorId(params.get('tiragem') ?? '');
+  // Da tela da pergunta, a leitura toma o lugar dela no histórico: voltar leva ao começo, não à pergunta já usada.
+  const abrir = (id: string) => { setParams({ ...(aba === 'ler' ? {} : { aba }), leitura: id }, { replace: !!escolhida }); window.scrollTo({ top: 0 }); };
+  const perguntar = (tiragem: string) => { setParams({ tiragem }); window.scrollTo({ top: 0 }); };
   const comecar = (leitura: Leitura) => { acervo.guardar(leitura); abrir(leitura.id); };
 
   if (atual) return <div className="elemental-system orac">
+    <Cosmos />
     <LeituraNaMesa key={atual.id} leitura={atual} hoje={hoje} aoMudar={gesto => acervo.mudar(atual.id, gesto)} aoApagar={() => acervo.apagar(atual.id)} aoFechar={() => irPara(aba)} notas={acervo.notas} />
   </div>;
 
+  if (escolhida) return <div className="elemental-system orac">
+    <Cosmos />
+    <button type="button" className="ds-elo orac-voltar" onClick={() => irPara('ler')}><ArrowLeft size={16} aria-hidden="true" /> Voltar</button>
+    <header className="orac-titulo">
+      <h1>Qual é a sua pergunta?</h1>
+      <p>{escolhida.nome}. {escolhida.descricao}</p>
+    </header>
+    <NovaLeitura key={escolhida.id} hoje={hoje} tiragem={escolhida.id} aoAbrir={comecar} />
+  </div>;
+
   return <div className="elemental-system orac">
+    <Cosmos />
     <Tabs value={aba} onValueChange={valor => irPara(valor as Aba)}>
       <TabsList className="orac-abas" aria-label="Partes do Oráculo">
         <TabsTrigger value="ler">Ler</TabsTrigger>
         <TabsTrigger value="diario">Diário</TabsTrigger>
         <TabsTrigger value="cartas">Cartas</TabsTrigger>
       </TabsList>
-      <TabsContent value="ler"><Ler leituras={acervo.leituras} hoje={hoje} aoAbrir={abrir} aoComecar={comecar} /></TabsContent>
+      <TabsContent value="ler"><Ler leituras={acervo.leituras} hoje={hoje} aoAbrir={abrir} aoComecar={comecar} aoPerguntar={perguntar} /></TabsContent>
       <TabsContent value="diario"><Diario leituras={acervo.leituras} hoje={hoje} aoAbrir={abrir} aoApagarTodas={acervo.apagarTodas} aoComecar={() => irPara('ler')} /></TabsContent>
       <TabsContent value="cartas"><Baralho livro={{ leituras: acervo.leituras, notas: acervo.notas, hoje, anotar: acervo.anotarCarta, aoAbrir: abrir }} /></TabsContent>
     </Tabs>
@@ -43,28 +65,39 @@ export function Oraculo({ acervo, hoje }: { acervo: Acervo; hoje: string }) {
   </div>;
 }
 
-function Ler({ leituras, hoje, aoAbrir, aoComecar }: { leituras: readonly Leitura[]; hoje: string; aoAbrir: (id: string) => void; aoComecar: (leitura: Leitura) => void }) {
+function Ler({ leituras, hoje, aoAbrir, aoComecar, aoPerguntar }: { leituras: readonly Leitura[]; hoje: string; aoAbrir: (id: string) => void; aoComecar: (leitura: Leitura) => void; aoPerguntar: (tiragem: string) => void }) {
   const doDia = cartaDoDia(leituras, hoje), item = doDia?.mesa.find(carta => carta.virada), carta = item && cartaPorId(item.carta);
   const emAndamento = emOrdem(leituras).filter(leitura => leitura.estado === 'aberta' && leitura !== doDia);
   const paraRevisitar = revisitasPendentes(leituras, hoje);
   const tirar = (modo: ModoDaLeitura) => aoComecar(abrirLeitura({ modo, tiragem: 'uma-carta', cartaDoDia: true }, { id: crypto.randomUUID(), dia: hoje, registradaEm: new Date().toISOString() }));
+  const [tiragemId, setTiragemId] = useState('tres-cartas');
   return <>
-    <section className="orac-do-dia" aria-labelledby="orac-do-dia">
+    <section className="orac-entrada" aria-labelledby="orac-entrada">
+      <header className="orac-titulo"><h1 id="orac-entrada">Um outro olhar sobre o seu caminho</h1></header>
+      <fieldset className="orac-medalhoes">
+        <legend className="sr-only">Tiragem</legend>
+        {TIRAGENS.map(opcao => <label key={opcao.id}>
+          <input type="radio" name="tiragem" checked={opcao.id === tiragemId} onChange={() => setTiragemId(opcao.id)} />
+          <span className="orac-medalhao"><Miniatura tiragem={opcao.id} /></span>
+          <span className="orac-medalhao-nome">{opcao.nome}</span>
+        </label>)}
+      </fieldset>
+      <p className="orac-entrada-descricao" aria-live="polite">{tiragemPorId(tiragemId)!.descricao}</p>
+      <div className="orac-entrada-botoes">
+        <span className="orac-moldura"><button type="button" className="ds-botao orac-cta" data-tipo="primario" onClick={() => aoPerguntar(tiragemId)}>Fazer esta leitura</button></span>
+        <span className="orac-moldura"><button type="button" className="ds-botao orac-cta" data-tipo="secundario" onClick={() => doDia ? aoAbrir(doDia.id) : tirar('virtual')}>{doDia ? 'Ver a carta do dia' : 'Tirar a carta do dia'}</button></span>
+        {!doDia && <button type="button" className="ds-elo" onClick={() => tirar('fisica')}>Já tirei do meu baralho</button>}
+      </div>
+      <Velas />
+    </section>
+
+    {doDia && <section className="orac-do-dia" aria-labelledby="orac-do-dia">
       <div className="orac-do-dia-carta">{carta ? <FrenteDaCarta carta={carta} invertida={item.invertida} /> : <VersoDaCarta />}</div>
       <div>
         <h2 id="orac-do-dia">Carta do dia</h2>
-        {doDia ? <>
-          <p>{carta ? <><strong>{carta.nome}</strong>{item.invertida && ', invertida'}. {carta.palavras.join(', ')}.</> : 'Você começou e ainda não abriu a carta.'}</p>
-          <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoAbrir(doDia.id)}>{carta ? 'Ler a carta' : 'Continuar'}</button>
-        </> : <>
-          <p>Uma carta para acompanhar o dia.</p>
-          <div className="orac-acoes">
-            <button type="button" className="ds-botao" data-tipo="primario" onClick={() => tirar('virtual')}>Tirar a carta</button>
-            <button type="button" className="ds-elo" onClick={() => tirar('fisica')}>Já tirei do meu baralho</button>
-          </div>
-        </>}
+        <p>{carta ? <><strong>{carta.nome}</strong>{item.invertida && ', invertida'}. {carta.palavras.join(', ')}.</> : 'Você começou e ainda não abriu a carta.'}</p>
       </div>
-    </section>
+    </section>}
 
     {paraRevisitar.length > 0 && <section aria-labelledby="orac-revisitar">
       <div className="ds-secao" data-nivel="2"><h2 id="orac-revisitar">Para revisitar</h2></div>
@@ -77,9 +110,5 @@ function Ler({ leituras, hoje, aoAbrir, aoComecar }: { leituras: readonly Leitur
       <ul className="orac-linhas">{emAndamento.map(leitura => <LinhaDaLeitura key={leitura.id} leitura={leitura} hoje={hoje} aoAbrir={() => aoAbrir(leitura.id)} />)}</ul>
     </section>}
 
-    <section aria-labelledby="orac-nova">
-      <div className="ds-secao"><h2 id="orac-nova">Nova leitura</h2></div>
-      <NovaLeitura hoje={hoje} aoAbrir={aoComecar} />
-    </section>
   </>;
 }

@@ -1,23 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { abrirLeitura, LIMITES, type Leitura, type ModoDaLeitura } from '@/lib/oraculo/leitura';
-import { TIRAGENS, tiragemPorId } from '@/lib/oraculo/tiragens';
-import { desenhoDaMesa, PROPORCAO } from './mesa-geometria';
+import { tiragemPorId } from '@/lib/oraculo/tiragens';
 import { guardarRitual, lerRitual } from './preferencias';
 import { RitualDeAbertura } from './Ritual';
 
-/** O desenho da tiragem em miniatura, para escolher pela forma. */
-function Miniatura({ tiragem }: { tiragem: string }) {
-  const desenho = desenhoDaMesa(tiragem, tiragemPorId(tiragem)?.versoes[0].posicoes ?? []), { largura, altura } = PROPORCAO;
-  return <svg className="orac-miniatura" viewBox={`-1 -1 ${desenho.colunas * largura + 2} ${desenho.linhas * altura + 2}`} aria-hidden="true">
-    {Object.entries(desenho.lugares).map(([id, { x, y, deitada }]) => {
-      const cx = (x + .5) * largura, cy = (y + .5) * altura;
-      return <rect key={id} x={cx - 2.8} y={cy - 4.9} width="5.600" height="9.800" rx=".8" transform={deitada ? `rotate(90 ${cx} ${cy})` : undefined} />;
-    })}
-  </svg>;
-}
-
-export function NovaLeitura({ hoje, aoAbrir }: { hoje: string; aoAbrir: (leitura: Leitura) => void }) {
-  const [modo, setModo] = useState<ModoDaLeitura>('virtual'), [tiragemId, setTiragemId] = useState('tres-cartas'), [versao, setVersao] = useState<string>();
+export function NovaLeitura({ hoje, tiragem: tiragemId, aoAbrir }: { hoje: string; tiragem: string; aoAbrir: (leitura: Leitura) => void }) {
+  const [modo, setModo] = useState<ModoDaLeitura>('virtual'), [versao, setVersao] = useState<string>();
   const [pergunta, setPergunta] = useState(''), [dia, setDia] = useState(hoje), [erro, setErro] = useState('');
   const [ritual, setRitual] = useState(lerRitual), [noRitual, setNoRitual] = useState(false);
   const tiragem = tiragemPorId(tiragemId)!;
@@ -44,14 +32,6 @@ export function NovaLeitura({ hoje, aoAbrir }: { hoje: string; aoAbrir: (leitura
       <label><input type="radio" name="modo" checked={modo === 'fisica'} onChange={() => setModo('fisica')} /><span>Com o meu baralho</span></label>
     </fieldset>
 
-    <fieldset className="orac-tiragens"><legend>Tiragem</legend>
-      {TIRAGENS.map(item => <label key={item.id}>
-        <input type="radio" name="tiragem" checked={item.id === tiragemId} onChange={() => { setTiragemId(item.id); setVersao(undefined); }} />
-        <Miniatura tiragem={item.id} />
-        <span><strong>{item.nome}</strong><small>{item.descricao}</small></span>
-      </label>)}
-    </fieldset>
-
     {tiragem.versoes.length > 1 && <label className="orac-campo">O que as cartas mostram
       <select value={versao ?? tiragem.versoes[0].id} onChange={event => setVersao(event.target.value)}>{tiragem.versoes.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</select></label>}
 
@@ -67,6 +47,6 @@ export function NovaLeitura({ hoje, aoAbrir }: { hoje: string; aoAbrir: (leitura
     </div>
 
     {erro && <p className="orac-erro" role="alert">{erro}</p>}
-    <button type="submit" className="ds-botao" data-tipo="primario">{ritual ? 'Começar o ritual' : rotulo}</button>
+    <button type="submit" className="ds-botao orac-cta" data-tipo="primario">{ritual ? 'Começar o ritual' : rotulo}</button>
   </form>;
 }
