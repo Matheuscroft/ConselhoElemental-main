@@ -231,3 +231,9 @@
 .orac-estudo-resposta { display: grid; gap: 6px; text-align: center; }
 .orac-estudo-resposta h2, .orac-estudo-resposta p { margin: 0; }
 .orac-estudo-respostas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Exportar, no fim do Diário (ADR-014, fase 4). */
+.orac-exportar { display: grid; gap: 10px; margin: 24px 0 8px; padding-top: 16px; border-top: 1px solid var(--fio); }
+.orac-exportar h3, .orac-exportar p { margin: 0; }
+.orac-marca { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; line-height: 1.4; }
+.orac-marca input { flex: none; width: 20px; height: 20px; margin-top: 1px; accent-color: rgb(var(--el-gold)); }

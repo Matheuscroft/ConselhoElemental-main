@@ -6,6 +6,8 @@ import type { Leitura } from '@/lib/oraculo/leitura';
 import type { RegistroMare } from '@/lib/mare/registros';
 import { diaPorExtenso } from './datas';
 import { CartasNoTempo } from './NoTempo';
+import { ExportarOraculo } from './ExportarOraculo';
+import type { OraculoParaExportar } from '@/lib/oraculo/exportar';
 
 const POR_VEZ = 30;
 
@@ -26,7 +28,7 @@ export function LinhaDaLeitura({ leitura, hoje, aoAbrir }: { leitura: Leitura; h
   </button></li>;
 }
 
-export function Diario({ leituras, mares = [], hoje, aoAbrir, aoApagarTodas, aoComecar }: { leituras: readonly Leitura[]; mares?: readonly RegistroMare[]; hoje: string; aoAbrir: (id: string) => void; aoApagarTodas: () => void; aoComecar: () => void }) {
+export function Diario({ leituras, mares = [], exportar, hoje, aoAbrir, aoApagarTodas, aoComecar }: { leituras: readonly Leitura[]; mares?: readonly RegistroMare[]; /** O que vai no arquivo; sem isso, a tela não oferece exportar. */ exportar?: OraculoParaExportar; hoje: string; aoAbrir: (id: string) => void; aoApagarTodas: () => void; aoComecar: () => void }) {
   const [termo, setTermo] = useState(''), [quantas, setQuantas] = useState(POR_VEZ);
   if (!leituras.length) return <div className="orac-vazio">
     <p>Seu diário começa na primeira leitura. Aqui ficam as cartas, a pergunta e o que você anotou, para reler com outros olhos.</p>
@@ -40,6 +42,7 @@ export function Diario({ leituras, mares = [], hoje, aoAbrir, aoApagarTodas, aoC
     <p className="orac-nota" role="status">{termo ? (achadas.length ? `${achadas.length} de ${leituras.length} leituras` : 'Nenhuma leitura com esse nome.') : ''}</p>
     <ul className="orac-linhas">{achadas.slice(0, quantas).map(leitura => <LinhaDaLeitura key={leitura.id} leitura={leitura} hoje={hoje} aoAbrir={() => aoAbrir(leitura.id)} />)}</ul>
     {achadas.length > quantas && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setQuantas(atual => atual + POR_VEZ)}>Mostrar mais</button>}
+    {exportar && <ExportarOraculo oraculo={exportar} hoje={hoje} />}
     <AlertDialog>
       <AlertDialogTrigger asChild><button type="button" className="ds-elo orac-apagar-tudo">Apagar todo o diário</button></AlertDialogTrigger>
       <AlertDialogContent>
