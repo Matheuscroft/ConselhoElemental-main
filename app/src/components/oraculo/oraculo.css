@@ -191,3 +191,13 @@
 .orac-cuidado-lista li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; padding: 10px 0; border-top: 1px solid var(--fio); }
 .orac-cuidado-lista strong { font-weight: 600; }
 .orac-cuidado-lista p { margin: 2px 0 0; }
+
+/* ---------- Paralelos dentro da leitura ---------- */
+.orac-padroes { display: grid; gap: 10px; }
+.orac-padroes-contagem { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.orac-padroes-contagem li { display: grid; justify-items: center; gap: 1px; padding: 8px 2px; border: 1px solid var(--fio); border-radius: 12px; font-size: var(--ds-text-small); text-align: center; }
+.orac-padroes-contagem strong { font: 600 var(--ds-text-body)/1.2 var(--ds-font-body); color: var(--latao); }
+.orac-padroes-contagem small { color: rgb(var(--el-muted)); }
+.orac-padroes-contagem li[data-vazio] { opacity: .5; }
+.orac-padroes-contagem li[data-vazio] strong { color: rgb(var(--el-muted)); }
+.orac-padroes-frases { display: grid; gap: 8px; margin: 0; padding-left: 18px; line-height: 1.5; }

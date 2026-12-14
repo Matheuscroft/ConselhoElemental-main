@@ -1,7 +1,7 @@
 ---
 title: "ADR-014: Módulo Oráculo (tarô)"
 date: "2026-12-10"
-status: "Aceito — decisões aprovadas por Matheus em 10/12/2026; fase 1 publicada em 11/12/2026, com a arte de 1909; fase 2 publicada em 14/12/2026"
+status: "Aceito — decisões aprovadas por Matheus em 10/12/2026; fase 1 publicada em 11/12/2026, com a arte de 1909; fase 2 publicada em 14/12/2026; fase 3 em andamento"
 ---
 
 # ADR-014: Módulo Oráculo (tarô)
@@ -79,6 +79,8 @@ Ao salvar, a pessoa pode marcar 7 ou 30 dias. Na data, o Oráculo mostra a leitu
   - fase da Lua (`src/components/temporal/celestial/lunar-presentation.ts`);
   - Astrolábio: as cartas do Sol, da Lua e do Ascendente da pessoa, e a carta do decanato em que o Sol está hoje. O Ascendente só aparece com a hora de nascimento informada.
 - São curiosidades lado a lado, sem afirmar causa.
+
+**Como ficou dentro da leitura (14/12/2026):** em "A leitura inteira", a contagem por naipe (Paus, Espadas, Copas, Ouros, na ordem da rosa) e de arcanos maiores, e frases com "pode" para: elemento dominante (só com dois ou mais e sem empate), naipes ausentes (a partir de quatro cartas e com algum menor), maiores (metade ou mais, todos, ou nenhum a partir de cinco cartas), números repetidos nos menores, duas ou mais figuras da corte e metade ou mais de invertidas. Só a partir de três cartas, e só com a mesa inteira virada ou a leitura encerrada, para não falar de ausência no meio. Calculado na hora (`src/lib/oraculo/paralelos.ts`), nada guardado e nada no servidor. A tela diz que não soma nem se compara com os pontos.
 
 ### Correspondências astrológicas
 

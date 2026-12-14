@@ -6,6 +6,7 @@ import { cartaPorId } from '@/lib/oraculo/cartas';
 import { abandonar, anotar, colocar, concluir, cortar, embaralhar, escolher, marcarRevisita, podeConcluir, proximaPosicao, responderRevisita, retirar, virar, type Gesto, type Leitura, type PrazoDeRevisita } from '@/lib/oraculo/leitura';
 import type { NotaDaCarta } from '@/lib/oraculo/notas';
 import { etapaDoRitual, etapaNaMesa } from '@/lib/oraculo/ritual';
+import { padroesDaLeitura } from '@/lib/oraculo/paralelos';
 import type { Posicao } from '@/lib/oraculo/tiragens';
 import { GradeDeCartas } from './Baralho';
 import { VersoDaCarta } from './Carta';
@@ -17,6 +18,26 @@ import { Mesa } from './Mesa';
 import { guardarInvertidas, lerInvertidas } from './preferencias';
 import { PassoNaMesa } from './Ritual';
 import { diaPorExtenso } from './datas';
+
+/**
+ * Os paralelos dentro da leitura (fase 3): só curiosidades, a partir de três cartas. Aparecem com a mesa inteira virada,
+ * ou com a leitura encerrada: no meio, "nenhuma carta de Paus" diria o que ainda pode sair.
+ */
+function Padroes({ leitura }: { leitura: Leitura }) {
+  const emCurso = leitura.estado === 'aberta' && (!!proximaPosicao(leitura) || leitura.mesa.some(item => !item.virada));
+  const padroes = emCurso ? null : padroesDaLeitura(leitura);
+  if (!padroes) return null;
+  const { elementos, maiores, total, observacoes } = padroes;
+  return <div className="orac-padroes">
+    <p className="orac-nota">{leitura.estado === 'nao-terminada' ? `Nas ${total} cartas que chegaram a ser viradas:` : 'O que se repete e o que falta:'}</p>
+    <ul className="orac-padroes-contagem" aria-label="Cartas por naipe">
+      {elementos.map(item => <li key={item.elemento} data-vazio={!item.quantas || undefined}><strong>{item.quantas}</strong>{item.naipe}<small>{item.nome}</small></li>)}
+      <li data-vazio={!maiores || undefined}><strong>{maiores}</strong>{maiores === 1 ? 'Maior' : 'Maiores'}<small>Arcanos</small></li>
+    </ul>
+    {observacoes.length > 0 && <ul className="orac-padroes-frases">{observacoes.map(frase => <li key={frase}>{frase}</li>)}</ul>}
+    <p className="orac-nota">São curiosidades da mesa, para olhar o conjunto. Não somam nem se comparam com os seus pontos.</p>
+  </div>;
+}
 
 const PRAZOS: ReadonlyArray<{ prazo: PrazoDeRevisita | null; nome: string }> = [{ prazo: null, nome: 'Não' }, { prazo: 7, nome: 'Em 7 dias' }, { prazo: 30, nome: 'Em 30 dias' }];
 
@@ -135,6 +156,7 @@ export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, nota
 
     {leitura.mesa.some(item => item.virada) && <section className="orac-conjunto" aria-labelledby={`${id}-conjunto`}>
       <h3 id={`${id}-conjunto`}>A leitura inteira</h3>
+      <Padroes leitura={leitura} />
       <Anotacao rotulo="O que o conjunto me mostra" valor={leitura.anotacao} aoMudar={texto => aoMudar(atual => anotar(atual, texto))} />
     </section>}
 
