@@ -1,5 +1,5 @@
 import { type CSSProperties } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { EntryArtwork, EntryBrand } from '@/components/entry/EntryVisuals';
 import { ElementIcon } from '@/components/elemental/ArcaneIcon';
@@ -15,6 +15,10 @@ export function Onboarding() {
   const hasDomainData = useAppStore(state => state.tasks.length + state.habits.length + state.projects.length + state.quests.length + state.drafts.length + state.cycleSequences.length > 0);
   const setOnboardingStep = useAppStore(state => state.setOnboardingStep);
   const completeOnboarding = useAppStore(state => state.completeOnboarding);
+  const temPersonagem = useAppStore(state => Boolean(state.user?.personagem));
+  const navigate = useNavigate();
+  // The first time, the mage is created right after the onboarding; a mage that exists goes home.
+  const concluir = () => { completeOnboarding(); navigate(temPersonagem ? '/santuario' : '/criar-personagem', { replace: true }); };
 
   if (onboarding.isComplete || hasDomainData) return <Navigate to="/santuario" replace />;
   // Every area belongs to everyone (Matheus, 01/12/2026): the second step presents them; nothing is chosen.
@@ -45,7 +49,7 @@ export function Onboarding() {
               </details>;
             })}
           </div>
-          <div className="entry-onboarding-actions"><button className="entry-secondary" type="button" onClick={() => setOnboardingStep(0)}><ArrowLeft size={17} aria-hidden="true" />Voltar</button><button className="entry-primary" type="button" onClick={completeOnboarding}>Abrir meu Santuário <ArrowRight size={17} aria-hidden="true" /></button></div>
+          <div className="entry-onboarding-actions"><button className="entry-secondary" type="button" onClick={() => setOnboardingStep(0)}><ArrowLeft size={17} aria-hidden="true" />Voltar</button><button className="entry-primary" type="button" onClick={concluir}>{temPersonagem ? 'Abrir meu Santuário' : 'Criar meu mago'} <ArrowRight size={17} aria-hidden="true" /></button></div>
         </>}
       </main>
     </div>

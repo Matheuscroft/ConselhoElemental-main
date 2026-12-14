@@ -9,6 +9,8 @@ import { progressoDoNivel, niveisDosElementos } from '@/lib/cerimonia/nivel';
 import { useAppStore } from '@/stores/appStore';
 import { auraScale, useZodiacPreference, type ZodiacModality } from '@/lib/sanctuary/zodiac';
 import { AnelXp } from './AnelXp';
+import { Mago } from '@/components/personagem/Mago';
+import { lerPersonagem } from '@/lib/personagem/personagem';
 import { useParalaxe } from './useCenaViva';
 import type { CenaOrbes } from './orbes-tipos';
 import {
@@ -134,6 +136,7 @@ export function Constelacao({ fracao }: { fracao: number }) {
 
   const user = useAppStore((state) => state.user);
   const tasks = useAppStore((state) => state.tasks);
+  const mago = lerPersonagem(user.personagem);
   const getLevelProgress = useAppStore((state) => state.getLevelProgress);
   // The aura is the person's: their sign gives it colour, their level its reach.
   const { profile: perfil } = useZodiacPreference();
@@ -435,7 +438,9 @@ export function Constelacao({ fracao }: { fracao: number }) {
             reducedMotion={reducedMotion}
           />
         </Suspense>
-        <img className="ep-elemental-body" src="/sanctuary/elemental-body-v1.png" width={913} height={1723} alt="Personagem elemental com vestes escuras, detalhes dourados e cristal luminoso" draggable={false} />
+        {/* The created mage shows from the bust up; without one, the elemental body stays. */}
+        {mago ? <Mago escolhas={mago} quadro="busto" className="ep-elemental-body ep-mago-torso" rotulo={`${user.name}, seu mago`} />
+          : <img className="ep-elemental-body" src="/sanctuary/elemental-body-v1.png" width={913} height={1723} alt="Personagem elemental com vestes escuras, detalhes dourados e cristal luminoso" draggable={false} />}
         <div className="ep-corpo-tinge" key={emFoco} style={{ '--element-accent': ACENTO[emFoco] } as CSSProperties} aria-hidden="true" />
       </div>
       <div className="ep-arte-2d" aria-hidden="true">{ORDER.map((id, index) => {

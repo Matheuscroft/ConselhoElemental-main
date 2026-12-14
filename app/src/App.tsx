@@ -52,6 +52,7 @@ import '@/components/backup/restore-workspace.css';
 
 const Laboratorio = lazy(() => import('@/pages/Laboratorio'));
 const Hidratacao = lazy(() => import('@/pages/Hidratacao'));
+const CriarPersonagem = lazy(() => import('@/pages/CriarPersonagem'));
 const Botica = lazy(() => import('@/pages/Botica'));
 const Mare = lazy(() => import('@/pages/Mare'));
 const Repouso = lazy(() => import('@/pages/Repouso'));
@@ -131,6 +132,7 @@ function App() {
           {/* Main Routes */}
           <Route element={<ProtectedRoute />}>
             <Route path="/onboarding" element={<Onboarding />} />
+            <Route path="/criar-personagem" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando o Espelho…</p>}><CriarPersonagem /></Suspense>} />
             <Route path="/santuario/classico" element={<Navigate to="/santuario" replace />} />
             <Route path="/santuario" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando Santuário…</p>}><ElementalPreview /></Suspense>} />
             <Route path="/rituais" element={<Rituais />} />

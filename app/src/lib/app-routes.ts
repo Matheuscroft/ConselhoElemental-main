@@ -72,6 +72,7 @@ export interface InternalRoute {
 /** Routes with parameters or redirects; they cannot be opened directly from a menu. */
 export const INTERNAL_ROUTES: InternalRoute[] = [
   { pattern: '/onboarding', label: 'Onboarding', opensFrom: 'Primeiro acesso' },
+  { pattern: '/criar-personagem', label: 'Criar personagem', opensFrom: 'Primeiro acesso · Grimório' },
   { pattern: '/treinos/preview/:workoutId', label: 'Prévia do treino', opensFrom: 'Treinos' },
   { pattern: '/treinos/resumo/:sessionId', label: 'Resumo do treino', opensFrom: 'Treino em andamento / Histórico' },
   { pattern: '/pilares/:elementId', label: 'Elemento e suas áreas', opensFrom: 'Pilares' },

@@ -29,7 +29,7 @@
 .grimoire-streak { display: grid; gap: 2px; margin: 10px 0 0; }
 .grimoire-streak > span:first-child { color: var(--elem-acento); }
 .grimoire-portrait { position: absolute; z-index: 0; pointer-events: none; top: 24px; right: 7px; width: 106px; height: 205px; display: flex; align-items: center; justify-content: center; color: rgb(var(--el-gold)); }
-.grimoire-portrait > img { position: relative; width: 100%; height: 100%; object-fit: contain; object-position: center; filter: drop-shadow(0 0 22px color-mix(in srgb, var(--semana-aura) 34%, transparent)); }
+.grimoire-portrait > img, .grimoire-portrait > .mago[data-quadro] { position: relative; width: 100%; height: 100%; object-fit: contain; object-position: center; filter: drop-shadow(0 0 22px color-mix(in srgb, var(--semana-aura) 34%, transparent)); }
 .grimoire-portrait-ring { position: absolute; width: 100%; aspect-ratio: 1; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--semana-acento) 45%, transparent); box-shadow: var(--sombra-3), inset var(--sombra-3); }
 .grimoire-portrait-ring::before { content: ''; position: absolute; inset: -9px; border-radius: inherit; border: 1px dashed rgb(var(--el-gold) / .18); }
 .grimoire-portrait-seal { position: absolute; bottom: -2px; left: calc(50% - 18px); width: 36px; height: 36px; display: grid; place-items: center; background: rgb(var(--el-canvas) / .8); border: 1px solid var(--grimoire-line); border-radius: 50%; }
@@ -108,7 +108,7 @@
 @container (min-width: 690px) {
   .grimoire-workspace .grimoire-sheet { display: grid; grid-template-columns: minmax(180px, .7fr) minmax(0, 1.6fr); column-gap: 28px; padding: 28px 28px 0; }
   .grimoire-portrait { position: relative; grid-column: 1; grid-row: 1 / 3; inset: auto; width: 100%; height: 100%; min-height: 345px; max-height: 440px; }
-  .grimoire-portrait > img { width: 100%; height: 360px; }
+  .grimoire-portrait > img, .grimoire-portrait > .mago[data-quadro] { width: 100%; height: 360px; }
   .grimoire-portrait-seal { bottom: 12px; }
   .grimoire-identity { grid-column: 2; padding-right: 0; min-height: 0; }
   .grimoire-profile-actions { grid-column: 2; }
@@ -188,7 +188,7 @@
 
 /* ---------- The sheet: the resources sit on the glass as a lighter pane, not a second plate ---------- */
 .gr-cena .grimoire-resources { background: rgb(var(--el-canvas) / .4); border-color: rgb(255 255 255 / 8%); }
-.gr-cena .grimoire-portrait > img { translate: calc(var(--par-x, 0) * 7px) calc(var(--par-y, 0) * 4px); animation: gr-respirar calc(var(--ds-duration-conjure) * 7) ease-in-out infinite alternate; }
+.gr-cena .grimoire-portrait > img, .gr-cena .grimoire-portrait > .mago[data-quadro] { translate: calc(var(--par-x, 0) * 7px) calc(var(--par-y, 0) * 4px); animation: gr-respirar calc(var(--ds-duration-conjure) * 7) ease-in-out infinite alternate; }
 .gr-cena .grimoire-portrait-ring { translate: calc(var(--par-x, 0) * -4px) calc(var(--par-y, 0) * -3px); }
 .gr-cena .grimoire-portrait-ring::before { animation: gr-girar calc(var(--ds-duration-conjure) * 40) linear infinite; }
 .gr-cena .grimoire-portrait-seal { background: color-mix(in srgb, rgb(var(--el-canvas)) 70%, var(--semana-aura)); }

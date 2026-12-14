@@ -486,6 +486,8 @@ export interface User {
   id: string;
   name: string;
   avatar: string;
+  /** The mage's appearance (cosmetic only); read it with lerPersonagem. Absent until the character is created. */
+  personagem?: import('@/lib/personagem/personagem').Personagem;
   xp_fire: number;
   xp_earth: number;
   xp_water: number;
