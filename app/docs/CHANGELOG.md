@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 14/12/2026 · `91b9c06` · Oráculo, fase 3: a Lua e a Maré ao lado das leituras. Na leitura, a fase da Lua do dia e o humor da Maré, se houver registro; no Diário, as leituras por quarto da Lua (a partir de 12) e o humor da Maré nos dias com leitura contra os outros (três dias de cada lado). Só lê a Maré; sem pontos, sem servidor.
 - 14/12/2026 · `f3a6f91` · Astrolábio: mais espaço entre elementos e modalidades no meu mapa.
 - 14/12/2026 · `3e525c5` · Astrolábio: percentuais de elementos e modalidades por peso, com os pontos do mapa e o Vértex (só na conta). Sem migração e sem pontos.
 - 14/12/2026 · `af8d484` · Oráculo, fase 3: cartas ao longo do tempo, no alto do Diário. A partir de 40 cartas tiradas, por período: as que mais saíram, maiores e naipes ao lado da parte de cada um no baralho e as que ainda não saíram, com o total e a média por carta. Sem pontos, sem servidor.
