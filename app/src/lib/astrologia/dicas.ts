@@ -5,8 +5,9 @@
  */
 import type { AstroId, Posicao } from './astros';
 import { nomeDoAstro } from './astros';
-import { ASPECTOS, type Aspecto, type TipoDeAspecto } from './aspectos';
+import { ASPECTOS, aspectosDosPontos, juntarAspectos, type Aspecto, type CorpoComAspecto, type TipoDeAspecto } from './aspectos';
 import type { Ceu } from './ceu';
+import { NOME_DO_PONTO_EXTRA, type PontoExtra } from './pontos';
 import { temaDoPonto } from './textos';
 import type { Transito } from './transitos';
 import { indiceDoSigno } from './zodiaco';
@@ -24,7 +25,9 @@ export interface Dica {
 
 interface Voz { evite: string; excesso: string; aproveite: string; favorece: string; gesto: string }
 /** O que cada astro pede, em excesso e em fluxo. */
-const VOZ: Record<AstroId, Voz> = {
+const VOZ: Record<CorpoComAspecto, Voz> = {
+  quiron: { evite: 'Evite se cobrar pelo que ainda dói', excesso: 'sensibilidade à flor da pele e a sensação de não bastar', aproveite: 'Aproveite para cuidar e acolher', favorece: 'escuta, paciência e vontade de ajudar', gesto: 'Vale tratar a si com a gentileza que você daria a um amigo.' },
+  lilith: { evite: 'Evite ser do contra só por ser', excesso: 'rebeldia, rejeição e desejos que atropelam o combinado', aproveite: 'Aproveite para dizer o que é verdade para você', favorece: 'franqueza e contato com o que você deseja', gesto: 'Vale nomear o desejo ou o incômodo antes de agir por ele.' },
   sol: { evite: 'Evite se fechar no orgulho', excesso: 'orgulho e vontade de ter razão', aproveite: 'Aproveite para mostrar o que é seu', favorece: 'clareza sobre o que importa e disposição para aparecer', gesto: 'Vale ouvir antes de afirmar e ceder em um ponto sem perder o seu.' },
   lua: { evite: 'Evite reagir no calor da emoção', excesso: 'humor oscilando e coisas pequenas pesando mais', aproveite: 'Aproveite para cuidar de quem importa', favorece: 'sensibilidade para perceber o que você e os outros precisam', gesto: 'Vale esperar a emoção baixar antes de responder.' },
   mercurio: { evite: 'Evite falar ou escrever com pressa', excesso: 'ruídos na conversa, mal-entendidos e respostas atravessadas', aproveite: 'Aproveite para conversar e resolver pendências', favorece: 'raciocínio ágil e facilidade de se explicar', gesto: 'Vale reler antes de enviar e confirmar o que foi combinado.' },
@@ -38,9 +41,9 @@ const VOZ: Record<AstroId, Voz> = {
 };
 
 /** Quem dá o título da dica: o primeiro da lista que estiver no aspecto. */
-const MANDA_NA_TENSAO: readonly AstroId[] = ['marte', 'plutao', 'urano', 'saturno', 'netuno', 'mercurio', 'venus', 'jupiter', 'sol', 'lua'];
-const MANDA_NO_FLUXO: readonly AstroId[] = ['venus', 'jupiter', 'sol', 'mercurio', 'marte', 'lua', 'saturno', 'urano', 'netuno', 'plutao'];
-const quemManda = (ordem: readonly AstroId[], a: AstroId, b: AstroId): [AstroId, AstroId] => ordem.indexOf(a) <= ordem.indexOf(b) ? [a, b] : [b, a];
+const MANDA_NA_TENSAO: readonly CorpoComAspecto[] = ['marte', 'plutao', 'lilith', 'urano', 'saturno', 'quiron', 'netuno', 'mercurio', 'venus', 'jupiter', 'sol', 'lua'];
+const MANDA_NO_FLUXO: readonly CorpoComAspecto[] = ['venus', 'jupiter', 'sol', 'mercurio', 'marte', 'lua', 'saturno', 'urano', 'netuno', 'plutao', 'quiron', 'lilith'];
+const quemManda = (ordem: readonly CorpoComAspecto[], a: CorpoComAspecto, b: CorpoComAspecto): [CorpoComAspecto, CorpoComAspecto] => ordem.indexOf(a) <= ordem.indexOf(b) ? [a, b] : [b, a];
 
 export const tomDoAspecto = (tipo: TipoDeAspecto): TomDaDica =>
   tipo === 'quadratura' || tipo === 'oposicao' ? 'cuidado' : tipo === 'conjuncao' ? 'atencao' : 'fluxo';
@@ -54,7 +57,7 @@ const GESTO: Record<TipoDeAspecto, string> = {
 };
 
 /** O texto de um aspecto entre dois astros. O primeiro é o que dá o tom. */
-function dicaDoAspecto(a: AstroId, b: AstroId, tipo: TipoDeAspecto, chave: string, origem: string): Dica {
+function dicaDoAspecto(a: CorpoComAspecto, b: CorpoComAspecto, tipo: TipoDeAspecto, chave: string, origem: string): Dica {
   const tom = tomDoAspecto(tipo);
   const [primeiro, segundo] = quemManda(tom === 'fluxo' ? MANDA_NO_FLUXO : MANDA_NA_TENSAO, a, b);
   const x = VOZ[primeiro];
@@ -68,8 +71,9 @@ function dicaDoAspecto(a: AstroId, b: AstroId, tipo: TipoDeAspecto, chave: strin
   return { chave, tom, titulo: x.aproveite, origem, texto: `Os dois temas se ajudam. Favorece ${x.favorece} e ${y.favorece}. ${GESTO[tipo]}` };
 }
 
-const tituloDoAspecto = (a: AstroId, b: AstroId, tipo: TipoDeAspecto): string =>
-  `${nomeDoAstro(a)} em ${ASPECTOS[tipo].nome.toLowerCase()} com ${nomeDoAstro(b)}`;
+const nomeDoCorpo = (corpo: CorpoComAspecto): string => corpo === 'quiron' || corpo === 'lilith' ? NOME_DO_PONTO_EXTRA[corpo] : nomeDoAstro(corpo);
+const tituloDoAspecto = (a: CorpoComAspecto, b: CorpoComAspecto, tipo: TipoDeAspecto): string =>
+  `${nomeDoCorpo(a)} em ${ASPECTOS[tipo].nome.toLowerCase()} com ${nomeDoCorpo(b)}`;
 
 /** A Lua muda de signo a cada dois dias e dá o clima do dia. */
 const LUA_NO_DIA: readonly [string, string][] = [
@@ -93,17 +97,18 @@ const RETROGRADOS: Partial<Record<AstroId, [string, string]>> = {
   marte: ['Poupe a energia', 'Com Marte retrógrado, a ação anda mais devagar e a irritação pode se voltar para dentro. Vale rever o plano e não forçar o que não anda.'],
 };
 
-const PESSOAIS: readonly AstroId[] = ['sol', 'lua', 'mercurio', 'venus', 'marte'];
+const PESSOAIS: readonly CorpoComAspecto[] = ['sol', 'lua', 'mercurio', 'venus', 'marte'];
 const ORBE_DA_DICA = 3;
 const LIMITE = { cuidado: 2, atencao: 1, fluxo: 2 } as const;
 
 /** As dicas do céu de agora, sem precisar de cadastro: a Lua, os aspectos mais fechados e os retrógrados rápidos. */
-export function dicasDoCeu(ceu: Ceu): Dica[] {
+export function dicasDoCeu(ceu: Ceu, pontos: readonly PontoExtra[] = []): Dica[] {
   const lua = ceu.posicoes.find(posicao => posicao.id === 'lua')!;
   const [titulo, texto] = LUA_NO_DIA[indiceDoSigno(lua.longitude)];
   const dicas: Dica[] = [{ chave: 'lua-do-dia', tom: 'atencao', titulo, origem: 'Lua do dia', texto }];
 
-  const candidatos = ceu.aspectos.filter((aspecto: Aspecto) => aspecto.orbe <= ORBE_DA_DICA && (PESSOAIS.includes(aspecto.a) || PESSOAIS.includes(aspecto.b)));
+  const todos = juntarAspectos<Aspecto<CorpoComAspecto>>(ceu.aspectos, aspectosDosPontos(ceu.posicoes, pontos));
+  const candidatos = todos.filter(aspecto => aspecto.orbe <= ORBE_DA_DICA && (PESSOAIS.includes(aspecto.a) || PESSOAIS.includes(aspecto.b)));
   const feitos = { cuidado: 0, atencao: 0, fluxo: 0 };
   const dosAspectos: Dica[] = [];
   for (const aspecto of candidatos) {
@@ -129,7 +134,7 @@ export function dicasDoMapa(transitos: readonly Transito[], nomeDoPonto: (ponto:
   return transitos.filter(t => t.situacao === 'agora').slice(0, POUCAS_PESSOAIS).map(t => {
     const tom = tomDoAspecto(t.tipo);
     const voz = VOZ[t.astro];
-    const origem = `${nomeDoAstro(t.astro)} em ${ASPECTOS[t.tipo].nome.toLowerCase()} com o seu ${nomeDoPonto(t.ponto)}`;
+    const origem = `${nomeDoCorpo(t.astro)} em ${ASPECTOS[t.tipo].nome.toLowerCase()} com ${['lua', 'venus', 'lilith'].includes(t.ponto) ? 'a sua' : 'o seu'} ${nomeDoPonto(t.ponto)}`;
     const tema = temaDoPonto(t.ponto);
     if (tom === 'cuidado') return { chave: t.chave, tom, titulo: voz.evite, origem, texto: `Pode trazer ${voz.excesso}, e o que está em jogo é ${tema}. ${t.tipo === 'oposicao' ? `${voz.gesto} Vale também ouvir o outro lado antes de defender o seu.` : voz.gesto}` };
     if (tom === 'atencao') return { chave: t.chave, tom, titulo: 'Energia concentrada', origem, texto: `Ganham força ${voz.favorece}, ligados a ${tema}, e também ${voz.excesso}. ${GESTO[t.tipo]}` };

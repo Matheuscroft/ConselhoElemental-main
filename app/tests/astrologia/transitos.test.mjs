@@ -10,7 +10,7 @@ const out = await build({
 });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
-const { ASTROS, ASPECTOS, DIAS_ADIANTE, ORBE_DE_TRANSITO, calcularMapa, diferenca, longitudeDe, pontosNatais, transitosDe, volta } = mod.exports;
+const { ASTROS, ASPECTOS, DIAS_ADIANTE, ORBE_DE_TRANSITO, calcularMapa, diferenca, longitudeDe, longitudeEm, pontosNatais, transitosDe, volta } = mod.exports;
 
 const caso = REFERENCIA[0];
 const mapa = calcularMapa(caso.nascimento, { hora: caso.hora, cidade: caso.cidade });
@@ -22,7 +22,7 @@ const corpo = id => ASTROS.find(a => a.id === id).corpo;
 /** Distância do aspecto num instante, direto das posições. */
 const distancia = (t, quando) => {
   const ponto = pontosNatais(mapa).find(p => p.id === t.ponto).longitude;
-  const separacao = Math.abs(diferenca(longitudeDe(corpo(t.astro), quando), ponto));
+  const separacao = Math.abs(diferenca(longitudeEm(t.astro, quando), ponto));
   return Math.abs(separacao - ASPECTOS[t.tipo].angulo);
 };
 
@@ -83,6 +83,9 @@ test('um astro que vai e volta dá um trânsito só, com três picos', () => {
 test('sem a hora, a Lua, o Ascendente e o Meio do Céu ficam de fora', () => {
   const semHora = calcularMapa(caso.nascimento, { semHora: true });
   const pontos = pontosNatais(semHora).map(p => p.id);
-  assert.equal(pontos.length, 9);
+  assert.equal(pontos.length, 11);
+  assert.ok(['quiron', 'lilith'].every(id => pontos.includes(id)));
+  const transitando = new Set(transitosDe(calcularMapa(REFERENCIA[0].nascimento, REFERENCIA[0]), new Date(Date.UTC(2026, 11, 14))).map(t => t.astro));
+  assert.ok(transitando.has('quiron') && transitando.has('lilith'), 'Quíron e Lilith também transitam');
   for (const t of transitosDe(semHora, agora)) assert.ok(!['lua', 'ascendente', 'meioDoCeu'].includes(t.ponto));
 });

@@ -32,8 +32,12 @@ const CENTRAIS: readonly PontoNatal[] = ['sol', 'lua', 'ascendente'];
 const peso = (ponto: PontoNatal): number => CENTRAIS.includes(ponto) ? 3 : PESSOAIS.includes(ponto) || ponto === 'meioDoCeu' ? 2 : 1;
 
 /** Mais justa que a do mapa: entre duas pessoas há muito mais pares. */
-export const toleranciaDaRelacao = (tipo: TipoDeAspecto, a: PontoNatal, b: PontoNatal): number =>
-  tipo === 'sextil' ? 3 : CENTRAIS.includes(a) || CENTRAIS.includes(b) ? 6 : 4;
+export const toleranciaDaRelacao = (tipo: TipoDeAspecto, a: PontoNatal, b: PontoNatal): number => {
+  if (tipo === 'sextil') return 3;
+  // Quíron e Lilith só contam de perto, mesmo com Sol, Lua ou Ascendente.
+  if ([a, b].some(ponto => ponto === 'quiron' || ponto === 'lilith')) return 4;
+  return CENTRAIS.includes(a) || CENTRAIS.includes(b) ? 6 : 4;
+};
 
 export interface Ligacao {
   meu: PontoNatal;

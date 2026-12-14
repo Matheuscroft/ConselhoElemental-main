@@ -125,7 +125,7 @@ export const textoDoAspecto = (a: CorpoComAspecto, b: CorpoComAspecto, tipo: Tip
 
 /* ---------- Trânsitos (fase 2) ---------- */
 export const temaDoPonto = (ponto: PontoNatal): string =>
-  ponto === 'ascendente' ? 'o jeito de chegar' : ponto === 'meioDoCeu' ? 'vocação e imagem pública' : TEMA_DO_ASTRO[ponto];
+  ponto === 'ascendente' ? 'o jeito de chegar' : ponto === 'meioDoCeu' ? 'vocação e imagem pública' : temaDoCorpo(ponto);
 
 const ENCONTRO_EM_TRANSITO: Record<TipoDeAspecto, [string, string]> = {
   conjuncao: ['os dois temas se sobrepõem, e pode ser um tempo de olhar para eles bem de perto', 'O que por aqui pede a sua atenção?'],
@@ -135,10 +135,10 @@ const ENCONTRO_EM_TRANSITO: Record<TipoDeAspecto, [string, string]> = {
   oposicao: ['os dois temas ficam frente a frente, e pode ser hora de pesar os dois lados', 'Que lado tem recebido menos atenção?'],
 };
 
-export function textoDoTransito(astro: AstroId, nomeDoAstro: string, ponto: PontoNatal, tipo: TipoDeAspecto): string[] {
+export function textoDoTransito(astro: CorpoComAspecto, nomeDoAstro: string, ponto: PontoNatal, tipo: TipoDeAspecto): string[] {
   const [encontro, pergunta] = ENCONTRO_EM_TRANSITO[tipo];
   return [
-    `${nomeDoAstro} fala de ${TEMA_DO_ASTRO[astro]}. Neste trânsito, toca um ponto do seu nascimento ligado a ${temaDoPonto(ponto)}.`,
+    `${nomeDoAstro} fala de ${temaDoCorpo(astro)}. Neste trânsito, toca um ponto do seu nascimento ligado a ${temaDoPonto(ponto)}.`,
     `Nesse período, ${encontro}.`,
     `Para refletir: ${pergunta}`,
   ];
@@ -175,6 +175,10 @@ export const TEXTO_DA_REVOLUCAO: readonly string[] = [
 export const TEXTO_SEM_HORA_DA_REVOLUCAO = 'Sem a hora de nascimento, o Sol de referência é o do meio-dia, e o instante pode variar até 12 horas.';
 
 export const TEXTO_DO_RETORNO: Record<AstroDeRetorno, readonly string[]> = {
+  quiron: [
+    'O retorno de Quíron acontece quando Quíron volta ao ponto em que estava no seu nascimento, por volta dos 50 anos. Costuma ser lido como um tempo de rever o que doeu e reconhecer o que isso ensinou a oferecer aos outros.',
+    'Para refletir: o que você já sabe cuidar por ter passado por isso?',
+  ],
   saturno: [
     'O retorno de Saturno acontece quando Saturno volta ao ponto em que estava no seu nascimento, por volta dos 29, dos 58 e dos 87 anos. Costuma ser lido como um tempo de balanço sobre responsabilidade, limites e o que foi construído.',
     'Para refletir: o que já está firme na sua vida, e o que você carrega por obrigação e não por escolha?',

@@ -3,12 +3,13 @@
  * Um astro que vai e volta passa até três vezes pelo mesmo ponto: é um trânsito só. Nada daqui toca pontos.
  */
 import { ASTROS, longitudeDe, type AstroId } from './astros';
-import { ASPECTOS, type TipoDeAspecto } from './aspectos';
+import { ASPECTOS, type CorpoComAspecto, type TipoDeAspecto } from './aspectos';
 import type { Mapa } from './mapa';
+import { lilithEm, quironEm } from './pontos';
 import { diferenca, volta } from './zodiaco';
 
-export type PontoNatal = AstroId | 'ascendente' | 'meioDoCeu';
-export type AstroEmTransito = Exclude<AstroId, 'lua'>;
+export type PontoNatal = CorpoComAspecto | 'ascendente' | 'meioDoCeu';
+export type AstroEmTransito = Exclude<CorpoComAspecto, 'lua'>;
 
 /** Tolerância dos trânsitos, em graus. Mais justa que a do mapa, para o período ter começo e fim claros. */
 export const ORBE_DE_TRANSITO = 1;
@@ -29,12 +30,15 @@ const RITMO: Record<AstroEmTransito, { passo: number; alcance: number; vao: numb
   urano: { passo: 4, alcance: 1300, vao: 340, peso: 7 },
   netuno: { passo: 4, alcance: 1600, vao: 340, peso: 8 },
   plutao: { passo: 4, alcance: 2000, vao: 360, peso: 9 },
+  quiron: { passo: 3, alcance: 900, vao: 320, peso: 5 },
+  // Lilith anda sempre para a frente: um grau em nove dias, sem idas e voltas.
+  lilith: { passo: 1, alcance: 120, vao: 0, peso: 2 },
 };
 /** A partir de quantos dias, do começo ao fim, o trânsito é de fundo. */
 export const DIAS_DE_FUNDO = 45;
 
 const PESO_DO_PONTO: Record<PontoNatal, number> = {
-  sol: 3, lua: 3, ascendente: 3, mercurio: 2, venus: 2, marte: 2, meioDoCeu: 2, jupiter: 1, saturno: 1, urano: 1, netuno: 1, plutao: 1,
+  sol: 3, lua: 3, ascendente: 3, mercurio: 2, venus: 2, marte: 2, meioDoCeu: 2, jupiter: 1, saturno: 1, urano: 1, netuno: 1, plutao: 1, quiron: 1, lilith: 1,
 };
 const PESO_DO_ASPECTO: Record<TipoDeAspecto, number> = { conjuncao: 4, oposicao: 3, quadratura: 2, trigono: 1, sextil: 0 };
 
@@ -65,6 +69,7 @@ export function pontosNatais(mapa: Mapa): { id: PontoNatal; longitude: number }[
   const pontos: { id: PontoNatal; longitude: number }[] = mapa.astros
     .filter(astro => mapa.angulos || astro.id !== 'lua')
     .map(({ id, longitude }) => ({ id, longitude }));
+  for (const extra of mapa.pontos) if (extra.id === 'quiron' || extra.id === 'lilith') pontos.push({ id: extra.id, longitude: extra.longitude });
   if (mapa.angulos) pontos.push({ id: 'ascendente', longitude: mapa.angulos.ascendente }, { id: 'meioDoCeu', longitude: mapa.angulos.meioDoCeu });
   return pontos;
 }
@@ -117,6 +122,14 @@ function percorrer(distancias: readonly number[]): { trechos: Trecho[]; picos: {
   return { trechos, picos: picos.sort((x, y) => x.em - y.em) };
 }
 
+/** Onde está o que transita: os astros pelo motor, Quíron pela tabela do JPL e Lilith pela fórmula. */
+export function longitudeEm(id: AstroEmTransito, quando: Date): number {
+  if (id === 'quiron') return quironEm(quando) ?? Number.NaN;
+  if (id === 'lilith') return lilithEm(quando);
+  return longitudeDe(ASTROS.find(astro => astro.id === id)!.corpo, quando);
+}
+const EM_TRANSITO: readonly AstroEmTransito[] = [...ASTROS.map(astro => astro.id).filter((id): id is Exclude<AstroId, 'lua'> => id !== 'lua'), 'quiron', 'lilith'];
+
 const importancia = (t: Transito): number => (RITMO[t.astro].peso + PESO_DO_PONTO[t.ponto] * 2) * 10 + PESO_DO_ASPECTO[t.tipo];
 
 /** Os trânsitos em andamento e os que começam nos próximos `DIAS_ADIANTE` dias, do mais importante para o menos. */
@@ -125,13 +138,12 @@ export function transitosDe(mapa: Mapa, agora: Date): Transito[] {
   const lista: Transito[] = [];
   const hoje = agora.getTime();
 
-  for (const { id, corpo } of ASTROS) {
-    if (id === 'lua') continue;
+  for (const id of EM_TRANSITO) {
     const { passo, alcance, vao } = RITMO[id];
     const comeco = hoje - alcance * DIA_MS;
     const quantas = Math.round((alcance * 2) / passo) + 1;
-    const longitudes = Array.from({ length: quantas }, (_, i) => longitudeDe(corpo, new Date(comeco + i * passo * DIA_MS)));
-    const longitudeAgora = longitudeDe(corpo, agora);
+    const longitudes = Array.from({ length: quantas }, (_, i) => longitudeEm(id, new Date(comeco + i * passo * DIA_MS)));
+    const longitudeAgora = longitudeEm(id, agora);
     const quando = (indice: number) => new Date(comeco + indice * passo * DIA_MS);
 
     for (const ponto of pontos) {

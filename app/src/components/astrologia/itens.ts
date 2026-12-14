@@ -75,11 +75,11 @@ export function itemDoAspecto(aspecto: Aspecto<CorpoComAspecto> & { incerto?: bo
   };
 }
 
-export const nomeDoPonto = (ponto: PontoNatal): string => ponto === 'ascendente' ? 'Ascendente' : ponto === 'meioDoCeu' ? 'Meio do Céu' : nomeDoAstro(ponto);
+export const nomeDoPonto = (ponto: PontoNatal): string => ponto === 'ascendente' ? 'Ascendente' : ponto === 'meioDoCeu' ? 'Meio do Céu' : nomeDoCorpo(ponto);
 
 export const tituloDoTransito = (t: Transito): string => {
-  const artigo = t.ponto === 'lua' || t.ponto === 'venus' ? 'a sua' : 'o seu';
-  return `${nomeDoAstro(t.astro)} em ${ASPECTOS[t.tipo].nome.toLowerCase()} com ${artigo} ${nomeDoPonto(t.ponto)}`;
+  const artigo = feminino(t.ponto) ? 'a sua' : 'o seu';
+  return `${nomeDoCorpo(t.astro)} em ${ASPECTOS[t.tipo].nome.toLowerCase()} com ${artigo} ${nomeDoPonto(t.ponto)}`;
 };
 
 /** "12 mar", com o ano quando não é o de agora. */
@@ -98,11 +98,11 @@ export function itemDoTransito(t: Transito, agora: Date): Item {
   return {
     titulo: tituloDoTransito(t),
     resumo: [periodoDoTransito(t, agora), picos.length ? `${picos.length > 1 ? 'picos' : 'pico'}: ${picos.join(', ')}` : ''].filter(Boolean).join('; '),
-    textos: [...textoDoTransito(t.astro, nomeDoAstro(t.astro), t.ponto, t.tipo), ...(t.picos.length > 1 ? [TEXTO_DAS_PASSAGENS] : [])],
+    textos: [...textoDoTransito(t.astro, nomeDoCorpo(t.astro), t.ponto, t.tipo), ...(t.picos.length > 1 ? [TEXTO_DAS_PASSAGENS] : [])],
   };
 }
 
-const feminino = (ponto: PontoNatal) => ponto === 'lua' || ponto === 'venus';
+const feminino = (ponto: PontoNatal) => ponto === 'lua' || ponto === 'venus' || ponto === 'lilith';
 
 export const tituloDaLigacao = (l: Ligacao, apelido: string): string =>
   `${feminino(l.meu) ? 'Sua' : 'Seu'} ${nomeDoPonto(l.meu)} em ${ASPECTOS[l.tipo].nome.toLowerCase()} com ${feminino(l.dele) ? 'a' : 'o'} ${nomeDoPonto(l.dele)} de ${apelido}`;
