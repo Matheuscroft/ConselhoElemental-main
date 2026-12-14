@@ -67,7 +67,7 @@ export const AJUSTES = {
   /** The silhouette is measured at this fraction of the image's size. */
   resolucaoDaSilhueta: 0.25,
   /** Seconds of the fire's trail. */
-  duracaoDoRastro: 0.32,
+  duracaoDoRastro: 0.26,
 } as const;
 
 /** Per element: shader code of the artwork orbs, a hotter colour for halo, particles and the light it casts, its pull on the floor. */
@@ -387,9 +387,9 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
       fragmentShader: FOGO_VOLUME_FRAGMENT,
       uniforms: { ...base, uFoco: foco, uFlash: flash, uCarga: carga, uPassos: passos, uRuido3: ruido3 },
     }));
-    const geoLinguas = instancias(8, 0x1f0e5 + indice);
+    const geoLinguas = instancias(4, 0x1f0e5 + indice);
     const linguas = malha(geoLinguas, material({ ...normal, vertexShader: LINGUAS_VERTEX, fragmentShader: LINGUAS_FRAGMENT, uniforms: { ...base, uForca: forcaLinguas } }));
-    const geoFagulhas = instancias(28, 0xfa6 + indice);
+    const geoFagulhas = instancias(16, 0xfa6 + indice);
     const fagulhas = malha(geoFagulhas, material({ ...aditivo, vertexShader: FAGULHAS_VERTEX, fragmentShader: FAGULHAS_FRAGMENT, uniforms: { ...base, uForca: forcaFagulhas } }));
 
     // The trail: a strip along the last positions, rebuilt each frame with no allocation.
@@ -466,8 +466,8 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
         passos.value = q.passos;
         geoLinguas.instanceCount = q.linguas;
         geoFagulhas.instanceCount = q.fagulhas;
-        forcaLinguas.value = 0.75 + 0.35 * d.acorda;
-        forcaFagulhas.value = 0.7 + 0.5 * Math.max(d.acorda, 0) + 0.3 * d.toque;
+        forcaLinguas.value = 0.6 + 0.2 * d.acorda;
+        forcaFagulhas.value = 0.45 + 0.3 * Math.max(d.acorda, 0) + 0.25 * d.toque;
         const agora = tempo.value;
         if (agora - ultimoRegistro > 1 / 70 || agora < ultimoRegistro) {
           historia[cabeca * 3] = e.x;
@@ -479,7 +479,7 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
         }
         const intensidade = reduzido ? 0 : limitar((d.rapidez - 40) / 300, 0, 1);
         forcaRastro.value = 0.55 + 0.6 * intensidade;
-        if (intensidade > 0.01) montarRastro(agora, raio * 0.9);
+        if (intensidade > 0.01) montarRastro(agora, raio * 0.6);
       },
       desenhar(p, alvo) {
         if (alvo === 'brilho') {
@@ -850,7 +850,7 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
       renderer.setRenderTarget(rtBrilhoA);
       pintar(borrar);
       renderer.setRenderTarget(null);
-      brilhoForca.value = 0.55 + 0.35 * Math.max(f.dinamica.acorda, 0);
+      brilhoForca.value = 0.3 + 0.2 * Math.max(f.dinamica.acorda, 0);
       pintar(brilho);
     }
   }

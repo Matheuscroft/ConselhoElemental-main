@@ -148,9 +148,9 @@ export interface Qualidade {
 }
 
 export const QUALIDADES: Record<Nivel, Qualidade> = {
-  3: { passos: 16, fagulhas: 26, linguas: 7, fundoEmTextura: true, desfoque: 1, calor: true, brilho: true, pixelRatio: 1.5 },
-  2: { passos: 10, fagulhas: 16, linguas: 5, fundoEmTextura: true, desfoque: 0.5, calor: false, brilho: true, pixelRatio: 1.25 },
-  1: { passos: 6, fagulhas: 8, linguas: 3, fundoEmTextura: false, desfoque: 0, calor: false, brilho: false, pixelRatio: 1 },
+  3: { passos: 16, fagulhas: 14, linguas: 4, fundoEmTextura: true, desfoque: 1, calor: true, brilho: true, pixelRatio: 1.5 },
+  2: { passos: 10, fagulhas: 10, linguas: 3, fundoEmTextura: true, desfoque: 0.5, calor: false, brilho: true, pixelRatio: 1.25 },
+  1: { passos: 6, fagulhas: 5, linguas: 2, fundoEmTextura: false, desfoque: 0, calor: false, brilho: false, pixelRatio: 1 },
 };
 
 /** A window averaging more than this is below about 50 fps: step down before the frame rate reaches 45. */

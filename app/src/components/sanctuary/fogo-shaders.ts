@@ -2,12 +2,12 @@ import { FOLGA_DE_OCLUSAO, RUIDO, SILHUETA } from './efeitos-shaders';
 
 /**
  * Fire, as a spell: painted, not simulated. The language is the one of drawn
- * effects (Arcane, Genshin): a white heart, three arms of flame swirling round
- * it and tearing into shards at their ends, tongues that climb and fork, all
- * cut into a few flat inks with a crimson rim. Around it: flames that break
- * free, short sparks held by the orb's pull, and a brush-stroke trail when it
- * moves. In black and white it still reads: a blinding heart, a spiral, flames
- * going up.
+ * effects (Arcane, Genshin): a small white heart, three arms of flame swirling
+ * round it and tearing into shards at their ends, a crown of tongues, all cut
+ * into a few flat inks with a crimson rim. Contained: the paint stays close to
+ * the orb's own disc, so it reads as one ball of fire and not a burst. Around
+ * it: a few flames that break free, a few sparks held by the orb's pull, and a
+ * thin brush-stroke trail when it moves.
  *
  * Units: the orb's radius is 1, y up. `uR` is the radius in canvas pixels.
  */
@@ -30,8 +30,8 @@ float fbmT(vec3 p) {
 }
 `;
 
-/** The quad around the orb, in orb units: room for the arms, and tall enough for the tongues. */
-export const FOGO_QUAD = { largura: 1.8, baixo: -1.65, alto: 2.75 } as const;
+/** The quad around the orb, in orb units: room for the arms, and tall enough for the crown of tongues. */
+export const FOGO_QUAD = { largura: 1.55, baixo: -1.4, alto: 1.8 } as const;
 
 /** Paint, not light: a heat value cut into four flat inks with a drawn, antialiased edge. Premultiplied. */
 const TINTA = /* glsl */ `
@@ -113,40 +113,41 @@ void main() {
   float r = length(p);
   bool fino = uPassos > 8.0;
 
-  // The heart: a boiling disc, white in the middle, its bands never quite round.
+  // The heart: a boiling disc, a small white core in the middle, its bands never quite round.
   float nb = ruidoT(vec3(p * 2.3 + vec2(0.0, -t * 0.8), t * 1.25));
-  float raioN = 0.74 + 0.06 * sin(t * 1.9) + 0.08 * vivo;
-  float fN = (1.0 - r / raioN) * 1.3 + 0.18 + (nb - 0.5) * 0.42;
+  float raioN = 0.72 + 0.04 * sin(t * 1.9) + 0.05 * vivo;
+  float fN = (1.0 - r / raioN) * 1.05 + 0.14 + (nb - 0.5) * 0.36;
 
   // Three arms of flame swirling round it, thinning and cooling outward, tearing into shards at the ends.
   float giro = t * (0.5 + 0.45 * vivo + 0.3 * uToque);
   float nv = ruidoT(vec3(p * 1.6, t * 0.85 + 5.0));
   float braco = atan(p.y, p.x) * 0.47746 + log(max(r, 0.04)) * 1.25 - giro + (nv - 0.5) * 0.6;
   float meio = abs(fract(braco) - 0.5) * 2.0;
-  float alcance = 1.36 + 0.3 * vivo + 0.12 * uToque;
-  float rr = r + (nv - 0.5) * 0.32;
-  float espessura = mix(0.82, 0.2, smoothstep(0.3, alcance, rr));
-  float fV = (1.0 - meio / espessura) * mix(1.05, 0.46, smoothstep(0.35, alcance, rr));
-  fV *= 1.0 - smoothstep(alcance - 0.2, alcance + 0.04, rr);
+  // They stay close to the disc: past a little beyond the orb's edge they are gone.
+  float alcance = 1.08 + 0.1 * vivo + 0.08 * uToque;
+  float rr = r + (nv - 0.5) * 0.26;
+  float espessura = mix(0.7, 0.18, smoothstep(0.3, alcance, rr));
+  float fV = (1.0 - meio / espessura) * mix(0.9, 0.4, smoothstep(0.35, alcance, rr));
+  fV *= 1.0 - smoothstep(alcance - 0.22, alcance + 0.02, rr);
   fV *= smoothstep(0.12, 0.42, r);
   float estilhaco = smoothstep(0.32, 0.56, ruidoT(vec3(p * 3.4, t * 1.7 + 9.0)));
-  fV *= mix(1.0, estilhaco, smoothstep(0.85, 1.25, rr));
+  fV *= mix(1.0, estilhaco, smoothstep(0.75, 1.05, rr));
 
-  // An outer ribbon turning the other way: two thin crimson strokes that carry the spell past the orb.
+  // An outer ribbon turning the other way: two fine crimson strokes hugging the rim.
   float fita = atan(p.y, p.x) * 0.31831 - log(max(r, 0.04)) * 0.85 + giro * 0.65 + (nv - 0.5) * 0.35;
   float meioF = abs(fract(fita) - 0.5) * 2.0;
-  float anelF = smoothstep(0.78, 1.0, r) * (1.0 - smoothstep(alcance + 0.05, alcance + 0.3, rr));
-  float fR = (1.0 - meioF / 0.16) * 0.5 * anelF * mix(1.0, estilhaco, 0.5);
+  float anelF = smoothstep(0.8, 0.98, r) * (1.0 - smoothstep(alcance - 0.1, alcance + 0.06, rr));
+  float fR = (1.0 - meioF / 0.12) * 0.3 * anelF * mix(1.0, estilhaco, 0.5);
 
-  // Tongues: born inside the heart, widest just above it, then climbing, forking and tearing.
+  // Tongues: born inside the heart, a low crown over it that flickers and forks without climbing the chest.
   // The width grows from nothing at the base, so the flame has no straight edge anywhere.
   vec2 l = vec2(p.x - uInclina.x * max(p.y, 0.0) * 1.3, p.y);
-  float altura = 1.5 + 0.6 * vivo + 0.22 * uToque;
+  float altura = 0.95 + 0.25 * vivo + 0.12 * uToque;
   float u = clamp((p.y + 0.35) / (altura + 0.35), 0.0, 1.0);
-  float larg = 0.84 * smoothstep(0.0, 0.3, u) * (1.0 - pow(u, 1.3));
+  float larg = 0.64 * smoothstep(0.0, 0.3, u) * (1.0 - pow(u, 1.3));
   vec3 ql = vec3(l.x * 2.6, l.y * 1.55 - t * 2.6, t * 0.45);
   float nf = fino ? fbmT(ql) : ruidoT(ql);
-  float fL = (1.0 - abs(l.x) / max(larg, 0.02)) * 0.55 + (nf - 0.5) * 1.35 + (1.0 - u) * 0.42 - 0.1;
+  float fL = (1.0 - abs(l.x) / max(larg, 0.02)) * 0.55 + (nf - 0.5) * 1.1 + (1.0 - u) * 0.42 - 0.1;
   // Scaled by its own width: the inks then close round at the base, with no line and no hairline along the axis.
   fL *= mix(0.95, 0.5, u) * smoothstep(0.04, 0.45, larg);
 
@@ -156,15 +157,15 @@ void main() {
 
   // A low glow of the fire's own light, only where there is no paint: it lifts it off the dark.
   float pulso = uCarga * (0.5 + 0.5 * sin(t * 1.4));
-  float halo = exp(-max(r - 0.45, 0.0) * 2.3) * (1.0 - smoothstep(1.25, ${(FOGO_QUAD.largura - 0.05).toFixed(2)}, r));
-  halo *= 0.14 + 0.14 * uFoco + 0.08 * uToque + 0.12 * pulso + 0.25 * uFlash;
+  float halo = exp(-max(r - 0.45, 0.0) * 2.6) * (1.0 - smoothstep(1.0, ${(FOGO_QUAD.largura - 0.05).toFixed(2)}, r));
+  halo *= 0.08 + 0.08 * uFoco + 0.06 * uToque + 0.08 * pulso + 0.2 * uFlash;
   c.rgb += vec3(1.0, 0.54, 0.3) * halo * (1.0 - c.a) * guarda;
   if (c.a < 0.002 && maxc(c.rgb) < 0.002) discard;
   gl_FragColor = naProfundidade(c.rgb, c.a, vPx);
 }
 `;
 
-/** Tongues that break free from the top of the ball and climb, cooling as they go. Instanced. */
+/** A few small tongues that break free from the top of the ball and rise a little, cooling as they go. Instanced. */
 export const LINGUAS_VERTEX = /* glsl */ `
 attribute vec4 aSemente;
 uniform vec2 uTela;
@@ -183,10 +184,10 @@ void main() {
   float u = fract(uT / periodo + aSemente.x);
   vVida = u;
   vSemente = aSemente.z;
-  float lado = (aSemente.z - 0.5) * 0.85;
-  vec2 base = vec2(lado * (1.0 - 0.45 * u), 0.6 + u * (1.7 + 0.5 * uAcorda));
-  base.x += sin(u * 5.5 + aSemente.w * 6.2831) * 0.17 * u + uInclina.x * u * 1.2;
-  vec2 tam = vec2(0.34, 0.6) * (1.0 - 0.5 * u) * (0.7 + 0.6 * aSemente.w) * (0.9 + 0.25 * uAcorda);
+  float lado = (aSemente.z - 0.5) * 0.6;
+  vec2 base = vec2(lado * (1.0 - 0.45 * u), 0.55 + u * (0.85 + 0.25 * uAcorda));
+  base.x += sin(u * 5.5 + aSemente.w * 6.2831) * 0.1 * u + uInclina.x * u * 1.2;
+  vec2 tam = vec2(0.24, 0.42) * (1.0 - 0.5 * u) * (0.7 + 0.6 * aSemente.w) * (0.9 + 0.2 * uAcorda);
   vUv = uv;
   vec2 o = base + vec2(position.x, position.y) * 2.0 * tam;
   vec2 px = uCentro + vec2(o.x, -o.y) * uR;
@@ -243,7 +244,7 @@ void main() {
   float ang = aSemente.z * 6.2831;
   vec2 dir = normalize(vec2(cos(ang), abs(sin(ang)) * 0.85 + 0.15));
   vec2 p0 = dir * 0.78;
-  float forca = mix(0.9, 1.7, aSemente.w) * (0.85 + 0.35 * uAcorda + 0.25 * uToque);
+  float forca = mix(0.6, 1.2, aSemente.w) * (0.85 + 0.3 * uAcorda + 0.25 * uToque);
   vec2 v0 = dir * forca + vec2(0.0, 0.45);
   vec2 giro = vec2(-dir.y, dir.x) * (aSemente.w - 0.5) * 2.4;
   float tt = u * periodo;
@@ -251,7 +252,7 @@ void main() {
   vec2 vel = v0 * (1.0 - 1.1 * tt) + giro * 2.0 * tt + vec2(0.0, 1.1) * tt;
   // Held by the orb: past this distance it is drawn back toward it.
   float dist = length(pos);
-  pos *= min(1.0, 1.85 / max(dist, 1e-3));
+  pos *= min(1.0, 1.45 / max(dist, 1e-3));
   float rapidez = length(vel);
   vec2 eixo = vel / max(rapidez, 1e-3);
   vec2 normal = vec2(-eixo.y, eixo.x);

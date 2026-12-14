@@ -213,6 +213,8 @@ export function Constelacao({ fracao }: { fracao: number }) {
   const tamanhosDosRotulos = useRef<{ w: number; h: number }[]>([]);
   const obstaculos = useRef<Retangulo[]>([]);
   const rotulosAtuais = useRef<({ x: number; y: number } | null)[]>([null, null, null, null]);
+  /** A name is still gliding to its place: keep drawing after the orbs stop, or it freezes halfway, over an orb. */
+  const rotulosAndando = useRef(false);
   reduzidoRef.current = reducedMotion;
   cargasRef.current = cargas;
 
@@ -375,7 +377,8 @@ export function Constelacao({ fracao }: { fracao: number }) {
       if (!e) return;
       const reduzido = reduzidoRef.current;
       const estados = estadosDasOrbes(ORDER, fase.current, e, cargasRef.current, tocado.current >= 0 ? tocado.current : pairando.current);
-      if (mexeu || sujo.current) {
+      if (mexeu || sujo.current || rotulosAndando.current) {
+        let andando = false;
         const postos = posicionarRotulos(
           estados.map((o, indice) => ({ indice, x: o.x, y: o.y, raio: o.diametro / 2, profundidade: o.profundidade })),
           tamanhosDosRotulos.current,
@@ -389,9 +392,11 @@ export function Constelacao({ fracao }: { fracao: number }) {
           const atual = rotulosAtuais.current[i];
           const k = reduzido || !atual ? 1 : 0.28;
           const novo = atual ? { x: atual.x + (alvo.x - atual.x) * k, y: atual.y + (alvo.y - atual.y) * k } : alvo;
+          if (Math.abs(alvo.x - novo.x) > 0.3 || Math.abs(alvo.y - novo.y) > 0.3) andando = true;
           rotulosAtuais.current[i] = novo;
           return novo;
         });
+        rotulosAndando.current = andando;
         pintar(alvos, estados, rotulos);
       }
       const cena = cenaRef.current;
@@ -444,7 +449,7 @@ export function Constelacao({ fracao }: { fracao: number }) {
       }
       const naFrente = indiceDaFrente(fase.current);
       if (naFrente !== frente.current) { frente.current = naFrente; setFoco(naFrente); }
-      if (cenaRef.current || mexeu || sujo.current) desenhar(relogio, mexeu);
+      if (cenaRef.current || mexeu || sujo.current || rotulosAndando.current) desenhar(relogio, mexeu);
       if (!cenaRef.current && superficies.length) superficies.forEach((s) => s.paint(relogio));
       sujo.current = false;
       quadro = requestAnimationFrame(tick);
