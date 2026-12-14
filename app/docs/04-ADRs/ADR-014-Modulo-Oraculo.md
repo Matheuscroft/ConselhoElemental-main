@@ -82,6 +82,8 @@ Ao salvar, a pessoa pode marcar 7 ou 30 dias. Na data, o Oráculo mostra a leitu
 
 **Como ficou dentro da leitura (14/12/2026):** em "A leitura inteira", a contagem por naipe (Paus, Espadas, Copas, Ouros, na ordem da rosa) e de arcanos maiores, e frases com "pode" para: elemento dominante (só com dois ou mais e sem empate), naipes ausentes (a partir de quatro cartas e com algum menor), maiores (metade ou mais, todos, ou nenhum a partir de cinco cartas), números repetidos nos menores, duas ou mais figuras da corte e metade ou mais de invertidas. Só a partir de três cartas, e só com a mesa inteira virada ou a leitura encerrada, para não falar de ausência no meio. Calculado na hora (`src/lib/oraculo/paralelos.ts`), nada guardado e nada no servidor. A tela diz que não soma nem se compara com os pontos.
 
+**Como ficou ao longo do tempo (14/12/2026):** no alto do Diário, fechado por padrão, "Cartas ao longo do tempo", com o período (tudo, 12 meses ou 3 meses). Só a partir de 40 cartas tiradas no período; antes disso, a tela diz quantas já saíram e por que espera. Depois: o total de cartas e de leituras, quantas vezes cada uma das 78 sairia em média, as que mais saíram (até cinco, só com duas vezes ou mais, com as invertidas; um empate no corte sai inteiro, para a lista não escolher entre cartas iguais), maiores e naipes em porcentagem ao lado da parte de cada um no baralho (28% e 18%), e a lista das que ainda não saíram. A tela diz que sair mais vezes não quer dizer mais importância e que nada soma pontos. Calculado na hora (`src/lib/oraculo/no-tempo.ts`), sem servidor.
+
 ### Correspondências astrológicas
 
 Sistema da tradição da Golden Dawn, com os sete planetas antigos (sem Urano, Netuno e Plutão, que são acréscimo moderno).
