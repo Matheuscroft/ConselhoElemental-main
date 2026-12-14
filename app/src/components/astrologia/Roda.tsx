@@ -2,14 +2,17 @@ import { GLIFOS_SIGNO, SIGNOS_CEU } from '@/components/elemental/glifos-ceu';
 import type { Posicao } from '@/lib/astrologia/astros';
 import type { Aspecto } from '@/lib/astrologia/aspectos';
 import type { Angulos } from '@/lib/astrologia/casas';
+import type { PontoExtra } from '@/lib/astrologia/pontos';
 import { elementoDoSigno, volta } from '@/lib/astrologia/zodiaco';
-import { GLIFOS_DOS_ASTROS } from './glifos-astros';
-import { itemDoAscendente, itemDoAspecto, itemDoAstro, itemDoMeioDoCeu, type Item } from './itens';
+import { GLIFOS_DOS_ASTROS, GLIFOS_DOS_PONTOS } from './glifos-astros';
+import { itemDoAscendente, itemDoAspecto, itemDoAstro, itemDoMeioDoCeu, itemDoPontoExtra, type Item } from './itens';
 import { CENTRO, espalhar, pontoDaRoda } from './roda-geometria';
 
 interface Props {
   astros: readonly (Posicao & { casa?: number | null; signosPossiveis?: [number, number] | null })[];
   aspectos: readonly (Aspecto & { incerto?: boolean })[];
+  /** Quíron, Lilith, Nodos e Parte da Fortuna: desenhados junto dos astros, sem linhas de aspecto. */
+  pontos?: readonly PontoExtra[];
   /** Nulo no céu de hoje e no mapa sem a hora: sem casas e com Áries à esquerda. */
   angulos: Angulos | null;
   descricao: string;
@@ -33,9 +36,9 @@ function fatia(de: number, base: number, externo: number, interno: number): stri
  * A roda é a vista de relance: o que ela mostra está escrito nas listas, que são o caminho do teclado e do
  * leitor de tela. Por isso os toques aqui são só um atalho.
  */
-export function Roda({ astros, aspectos, angulos, descricao, itemDe = itemDoAstro, onAbrir }: Props) {
+export function Roda({ astros, pontos = [], aspectos, angulos, descricao, itemDe = itemDoAstro, onAbrir }: Props) {
   const base = angulos?.ascendente ?? 0;
-  const desenhados = espalhar(astros.map(astro => astro.longitude));
+  const desenhados = espalhar([...astros, ...pontos].map(corpo => corpo.longitude));
   const onde = new Map(astros.map(astro => [astro.id, astro.longitude]));
 
   return <figure className="astro-roda">
@@ -78,6 +81,17 @@ export function Roda({ astros, aspectos, angulos, descricao, itemDe = itemDoAstr
           <circle className="astro-roda-alvo-astro" cx={ponto[0]} cy={ponto[1]} r="11" />
           {glifo(GLIFOS_DOS_ASTROS[astro.id], ponto, destaque ? 17 : 15, 'astro-roda-glifo')}
           {astro.retrogrado && <text className="astro-roda-retro" fontSize={7.5} x={ponto[0] + 8} y={ponto[1] + 8}>R</text>}
+        </g>;
+      })}
+
+      {pontos.map((extra, i) => {
+        const onde = desenhados[astros.length + i];
+        const ponto = pontoDaRoda(onde, base, 127);
+        return <g key={extra.id} className="astro-roda-toque" data-extra onClick={() => onAbrir(itemDoPontoExtra(extra))}>
+          {linha('astro-roda-marca', pontoDaRoda(extra.longitude, base, 148), pontoDaRoda(onde, base, 138))}
+          <circle className="astro-roda-alvo-astro" cx={ponto[0]} cy={ponto[1]} r="11" />
+          {glifo(GLIFOS_DOS_PONTOS[extra.id], ponto, 14, 'astro-roda-glifo')}
+          {extra.retrogrado && <text className="astro-roda-retro" fontSize={7.5} x={ponto[0] + 8} y={ponto[1] + 8}>R</text>}
         </g>;
       })}
 

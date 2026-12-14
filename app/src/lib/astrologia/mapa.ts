@@ -6,6 +6,7 @@ import { longitudeDe, posicoesEm, ASTROS, type AstroId, type Posicao } from './a
 import { aspectoEntre, aspectosDe, type Aspecto } from './aspectos';
 import { angulosEm, casaDe, type Angulos } from './casas';
 import { instanteDe, type Instante } from './fuso';
+import { pontosExtrasEm, type PontoExtra } from './pontos';
 import { horaValida, lerData, type AstrologiaSettings } from './nascimento';
 import { elementoDoSigno, indiceDoSigno, modalidadeDoSigno, type ElementoDoSigno, type Modalidade } from './zodiaco';
 
@@ -20,6 +21,8 @@ export interface AspectoNoMapa extends Aspecto {
 }
 export interface Mapa {
   astros: AstroNoMapa[];
+  /** Nodos, Lilith e, com a hora, a Parte da Fortuna. Fora de aspectos, elementos, trânsitos e relações. */
+  pontos: PontoExtra[];
   aspectos: AspectoNoMapa[];
   angulos: Angulos | null;
   /** Nulo sem a hora. */
@@ -89,5 +92,8 @@ export function calcularMapa(nascimento: string, dados: AstrologiaSettings): Map
     modalidades[modalidadeDoSigno(signo)] += 1;
   }
 
-  return { astros, aspectos, angulos, instante, elementos, modalidades };
+  const [sol, lua] = posicoes;
+  const pontos = pontosExtrasEm(quando, sol.longitude, lua.longitude, angulos);
+
+  return { astros, pontos, aspectos, angulos, instante, elementos, modalidades };
 }

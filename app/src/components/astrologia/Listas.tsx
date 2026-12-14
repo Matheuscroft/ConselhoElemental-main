@@ -1,9 +1,10 @@
 import { useId, type ReactNode } from 'react';
 import type { Posicao } from '@/lib/astrologia/astros';
+import type { PontoExtra } from '@/lib/astrologia/pontos';
 import { ASPECTOS, type Aspecto } from '@/lib/astrologia/aspectos';
 import { SIGNOS, textoDoGrau, grauNoSigno } from '@/lib/astrologia/zodiaco';
-import { GlifoAstro, GlifoSigno } from './Glifos';
-import { itemDoAspecto, itemDoAstro, textoDoOrbe, tituloDoAspecto, type Item } from './itens';
+import { GlifoAstro, GlifoPonto, GlifoSigno } from './Glifos';
+import { itemDoAspecto, itemDoAstro, itemDoPontoExtra, textoDoOrbe, tituloDoAspecto, type Item } from './itens';
 
 export function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
   const id = useId();
@@ -12,7 +13,7 @@ export function Secao({ titulo, children }: { titulo: string; children: ReactNod
 
 type AstroDaLista = Posicao & { casa?: number | null; signosPossiveis?: [number, number] | null };
 
-export function ListaDeAstros({ astros, itemDe = itemDoAstro, onAbrir }: { astros: readonly AstroDaLista[]; itemDe?: typeof itemDoAstro; onAbrir: (item: Item) => void }) {
+export function ListaDeAstros({ astros, pontos = [], itemDe = itemDoAstro, onAbrir }: { astros: readonly AstroDaLista[]; pontos?: readonly PontoExtra[]; itemDe?: typeof itemDoAstro; onAbrir: (item: Item) => void }) {
   return <ul className="astro-lista">{astros.map(astro => {
     const { signo, nome } = grauNoSigno(astro.longitude);
     return <li key={astro.id}><button type="button" onClick={() => onAbrir(itemDe(astro))}>
@@ -22,6 +23,16 @@ export function ListaDeAstros({ astros, itemDe = itemDoAstro, onAbrir }: { astro
         <span><GlifoSigno signo={signo} size={15} />{textoDoGrau(astro.longitude)} {nome}</span>
         {astro.signosPossiveis ? <small>mudou de signo nesse dia: {SIGNOS[astro.signosPossiveis[0]]} ou {SIGNOS[astro.signosPossiveis[1]]}</small>
           : astro.casa ? <small>casa {astro.casa}</small> : null}
+      </span>
+    </button></li>;
+  })}{pontos.map(ponto => {
+    const { signo, nome } = grauNoSigno(ponto.longitude);
+    return <li key={ponto.id}><button type="button" onClick={() => onAbrir(itemDoPontoExtra(ponto))}>
+      <GlifoPonto ponto={ponto.id} />
+      <span className="astro-lista-nome">{ponto.nome}{ponto.retrogrado && <small>retrógrado</small>}</span>
+      <span className="astro-lista-valor">
+        <span><GlifoSigno signo={signo} size={15} />{textoDoGrau(ponto.longitude)} {nome}</span>
+        {ponto.casa ? <small>casa {ponto.casa}</small> : null}
       </span>
     </button></li>;
   })}</ul>;

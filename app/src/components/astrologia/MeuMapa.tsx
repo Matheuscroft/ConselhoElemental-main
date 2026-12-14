@@ -39,10 +39,13 @@ export function MeuMapa() {
     {!mapa.angulos && <p className="astro-aviso">Sem a hora de nascimento, Ascendente, Meio do Céu e casas não aparecem. As posições são as do meio daquele dia, e o que pode ter mudado nele está marcado.</p>}
     {mapa.angulos?.sistema === 'signo-inteiro' && <p className="astro-aviso">Dentro do círculo polar as casas Placidus não existem. Este mapa usa casas de signo inteiro.</p>}
 
-    <Roda astros={mapa.astros} aspectos={mapa.aspectos} angulos={mapa.angulos} onAbrir={setAberto}
+    <Roda astros={mapa.astros} pontos={mapa.pontos} aspectos={mapa.aspectos} angulos={mapa.angulos} onAbrir={setAberto}
       descricao={`Roda do seu mapa${mapa.angulos ? ', com o Ascendente à esquerda' : ', sem casas'}. A mesma informação está nas listas abaixo.`} />
 
-    <Secao titulo="Astros"><ListaDeAstros astros={mapa.astros} onAbrir={setAberto} /></Secao>
+    <Secao titulo="Astros e pontos">
+      <ListaDeAstros astros={mapa.astros} pontos={mapa.pontos} onAbrir={setAberto} />
+      <p className="astro-nota">Quíron, Lilith, Nodos e Parte da Fortuna não entram nos aspectos, nos percentuais nem nos trânsitos. Nodos e Lilith são as posições médias; Quíron vem do JPL Horizons.{!mapa.angulos && ' Sem a hora, a Parte da Fortuna fica de fora.'}</p>
+    </Secao>
 
     {mapa.angulos && <Secao titulo="Casas">
       <ol className="astro-casas">{mapa.angulos.cuspides.map((cuspide, i) => <li key={i}>
@@ -105,7 +108,7 @@ function Destaques({ mapa, onAbrir }: { mapa: Mapa; onAbrir: (item: Item) => voi
 
 function Equilibrio({ mapa }: { mapa: Mapa }) {
   const barra = (chave: string, nome: string, quantos: number, elemento?: ElementoDoSigno) => <div key={chave} data-elemento={elemento}>
-    <dt>{nome}</dt><dd><i aria-hidden="true">{Array.from({ length: quantos }, (_, i) => <b key={i} />)}</i>{quantos}</dd>
+    <dt>{nome}</dt><dd><i aria-hidden="true">{Array.from({ length: quantos }, (_, i) => <b key={i} />)}</i>{quantos} · {quantos * 10}%</dd>
   </div>;
   const incerto = mapa.astros.some(astro => astro.signosPossiveis);
   return <Secao titulo="Elementos e modalidades do mapa">

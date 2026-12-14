@@ -112,9 +112,9 @@ function VistaDaPessoa({ pessoa, onVoltar, onEditar }: { pessoa: Pessoa; onVolta
     <details className="astro-outro">
       <summary>Mapa de {apelido}</summary>
       <div>
-        <Roda astros={dele.astros} aspectos={dele.aspectos} angulos={dele.angulos} onAbrir={setAberto}
+        <Roda astros={dele.astros} pontos={dele.pontos} aspectos={dele.aspectos} angulos={dele.angulos} onAbrir={setAberto}
           descricao={`Roda do mapa de ${apelido}. A mesma informação está nas listas abaixo.`} />
-        <ListaDeAstros astros={dele.astros} onAbrir={setAberto} />
+        <ListaDeAstros astros={dele.astros} pontos={dele.pontos} onAbrir={setAberto} />
         <ListaDeAspectos aspectos={dele.aspectos} onAbrir={setAberto} />
       </div>
     </details>

@@ -60,7 +60,7 @@ A análise muda de nome, rota, ícone e capa, sem perder nada: mesmas abas, mesm
 
 ### Depois (fase 4)
 
-Revolução solar, retornos, diário do céu e cruzamento com a Maré (fases 4a e 4b, publicadas). Quíron não está na biblioteca atual; só entra se aparecer fonte com licença compatível.
+Revolução solar, retornos, diário do céu e cruzamento com a Maré (fases 4a e 4b, publicadas). Quíron não está na biblioteca; entrou em 14/12/2026 por uma tabela do JPL Horizons (ver "Outros pontos").
 
 ## Como a fase 1 ficou
 
@@ -122,6 +122,17 @@ Diário do céu e humor pela Lua, no fim do Céu de hoje. Sem pontos e sem migra
 - **Diário** (`diario.ts`, `DiarioDoCeu.tsx`): uma nota por dia, de até 2.000 letras, com o id igual ao dia (as edições do mesmo dia viram uma nota só em todos os aparelhos). Mostra a Lua, a fase e os retrógrados daquele dia, que são calculados, não guardados; dá para escrever sobre um dia que passou. Fica em `astro_entries` (`kind = 'diario'`), entra na cópia de segurança e no sync, e some com "Apagar". Não vai para serviço externo nem para IA.
 - **Humor e Lua** (`mareECeu`): a média do humor da Maré (valor do dia) pelo signo e pelo elemento da Lua ao meio-dia de cada dia registrado. Só entram grupos com pelo menos 3 dias e só aparece com 9 dias ou mais no total ("coincide com, não causa"). A fase da Lua já era cruzada na própria Maré.
 - Escolha da implementação: o diário e o cruzamento ficam no Céu de hoje, e não numa quinta aba, para não apertar as abas no celular.
+
+## Outros pontos (14/12/2026)
+
+Pedido de Matheus: Quíron, Lilith, Parte da Fortuna, Nodos, percentuais e o signo em cada casa. Sem migração e sem pontos.
+
+- **Onde aparecem:** junto dos astros, na lista e na roda, no céu de hoje (sem casas nem Parte da Fortuna), no meu mapa e no mapa de cada pessoa. **Não** entram em aspectos, elementos, percentuais, trânsitos nem relações.
+- **Nodos e Lilith** (`pontos.ts`): Nodo médio e apogeu médio da Lua pelas fórmulas de Meeus, o apogeu projetado na eclíptica. Conferidos com o Swiss Ephemeris (menos de 0,02° e 0,05°).
+- **Parte da Fortuna:** Ascendente + Lua − Sol de dia e Ascendente + Sol − Lua de noite (Sol nas casas 7 a 12 é dia). Precisa da hora.
+- **Quíron:** `quiron-dados.ts`, gerado da longitude eclíptica geocêntrica do JPL Horizons (solução JPL#171), de 1900 a 2100 a cada 20 dias, interpolada por quatro pontos. Conferido com o Swiss Ephemeris (menos de 0,02°). Fonte citada na tela. Os termos do JPL não tratam especificamente de tabelas numéricas; usamos com crédito.
+- **Percentuais:** a contagem dos 10 astros vezes 10.
+- Textos novos "em revisão".
 
 ## Cálculo
 

@@ -6,6 +6,7 @@
 import type { AstroId } from './astros';
 import type { AstroDeRetorno } from './ciclos';
 import type { TipoDeAspecto } from './aspectos';
+import type { PontoExtraId } from './pontos';
 import type { PontoNatal } from './transitos';
 
 export const TEXTOS_EM_REVISAO = true;
@@ -182,3 +183,38 @@ export const TEXTO_DO_RETORNO: Record<AstroDeRetorno, readonly string[]> = {
 };
 export const TEXTO_DAS_PASSAGENS_DO_RETORNO = 'Visto da Terra, o astro anda para trás no meio do caminho e passa pelo ponto até três vezes. As passagens contam como um retorno só.';
 
+/* ---------- Outros pontos do mapa ---------- */
+const SOBRE_O_PONTO: Record<PontoExtraId, [string, string]> = {
+  quiron: [
+    'Quíron é um pequeno corpo que gira entre Saturno e Urano. Costuma ser lido como um ponto sensível que, olhado com cuidado, vira um jeito de ajudar os outros.',
+    'esse ponto sensível pode aparecer',
+  ],
+  nodoNorte: [
+    'O Nodo Norte é um dos dois pontos onde a órbita da Lua cruza a eclíptica. Costuma ser lido como uma direção de crescimento: o que pede prática e ainda parece pouco familiar.',
+    'o passo que pede coragem pode se mostrar',
+  ],
+  nodoSul: [
+    'O Nodo Sul é o ponto oposto ao Nodo Norte. Costuma ser lido como o terreno conhecido: o que já se faz com facilidade e pode virar acomodação.',
+    'o hábito antigo pode aparecer',
+  ],
+  lilith: [
+    'Lilith, ou Lua Negra, é o ponto da órbita da Lua mais distante da Terra. Costuma ser lida como o que não se deixa domar: desejos e recusas que pedem um lugar.',
+    'o que não quer se calar pode aparecer',
+  ],
+  fortuna: [
+    'A Parte da Fortuna é um ponto calculado a partir do Ascendente, do Sol e da Lua. Costuma ser lida como onde as coisas tendem a fluir com mais naturalidade.',
+    'o bem-estar pode vir',
+  ],
+};
+
+export function textoDoPontoExtra(ponto: PontoExtraId, signo: number, nomeDoSigno: string, casa: number | null): string[] {
+  const [sobre, frase] = SOBRE_O_PONTO[ponto];
+  return [
+    sobre,
+    `Em ${nomeDoSigno}, ${frase} ${MODO_DO_SIGNO[signo]}.`,
+    ...(casa ? [`Na casa ${casa}, isso costuma aparecer no que envolve ${TEMA_DA_CASA[casa - 1]}.`] : []),
+  ];
+}
+
+export const textoDaCasaNoSigno = (casa: number, signo: number, nomeDoSigno: string): string =>
+  `Começando em ${nomeDoSigno}, o que envolve ${TEMA_DA_CASA[casa - 1]} pode ser vivido ${MODO_DO_SIGNO[signo]}.`;
