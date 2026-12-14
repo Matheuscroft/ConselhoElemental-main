@@ -1,6 +1,6 @@
 import { GLIFOS_SIGNO, SIGNOS_CEU } from '@/components/elemental/glifos-ceu';
 import type { Posicao } from '@/lib/astrologia/astros';
-import type { Aspecto } from '@/lib/astrologia/aspectos';
+import type { Aspecto, CorpoComAspecto } from '@/lib/astrologia/aspectos';
 import type { Angulos } from '@/lib/astrologia/casas';
 import type { PontoExtra } from '@/lib/astrologia/pontos';
 import { elementoDoSigno, volta } from '@/lib/astrologia/zodiaco';
@@ -10,7 +10,7 @@ import { CENTRO, espalhar, pontoDaRoda } from './roda-geometria';
 
 interface Props {
   astros: readonly (Posicao & { casa?: number | null; signosPossiveis?: [number, number] | null })[];
-  aspectos: readonly (Aspecto & { incerto?: boolean })[];
+  aspectos: readonly (Aspecto<CorpoComAspecto> & { incerto?: boolean })[];
   /** Quíron, Lilith, Nodos e Parte da Fortuna: desenhados junto dos astros, sem linhas de aspecto. */
   pontos?: readonly PontoExtra[];
   /** Nulo no céu de hoje e no mapa sem a hora: sem casas e com Áries à esquerda. */
@@ -39,7 +39,7 @@ function fatia(de: number, base: number, externo: number, interno: number): stri
 export function Roda({ astros, pontos = [], aspectos, angulos, descricao, itemDe = itemDoAstro, onAbrir }: Props) {
   const base = angulos?.ascendente ?? 0;
   const desenhados = espalhar([...astros, ...pontos].map(corpo => corpo.longitude));
-  const onde = new Map(astros.map(astro => [astro.id, astro.longitude]));
+  const onde = new Map<string, number>([...astros, ...pontos].map(corpo => [corpo.id, corpo.longitude]));
 
   return <figure className="astro-roda">
     <svg viewBox="0 0 360 360" role="img" aria-label={descricao}>

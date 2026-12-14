@@ -1,9 +1,9 @@
 import { useId, type ReactNode } from 'react';
 import type { Posicao } from '@/lib/astrologia/astros';
 import type { PontoExtra } from '@/lib/astrologia/pontos';
-import { ASPECTOS, type Aspecto } from '@/lib/astrologia/aspectos';
+import { ASPECTOS, type Aspecto, type CorpoComAspecto } from '@/lib/astrologia/aspectos';
 import { SIGNOS, textoDoGrau, grauNoSigno } from '@/lib/astrologia/zodiaco';
-import { GlifoAstro, GlifoPonto, GlifoSigno } from './Glifos';
+import { GlifoAstro, GlifoCorpo, GlifoPonto, GlifoSigno } from './Glifos';
 import { itemDoAspecto, itemDoAstro, itemDoPontoExtra, textoDoOrbe, tituloDoAspecto, type Item } from './itens';
 
 export function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
@@ -38,11 +38,11 @@ export function ListaDeAstros({ astros, pontos = [], itemDe = itemDoAstro, onAbr
   })}</ul>;
 }
 
-export function ListaDeAspectos({ aspectos, onAbrir }: { aspectos: readonly (Aspecto & { incerto?: boolean })[]; onAbrir: (item: Item) => void }) {
+export function ListaDeAspectos({ aspectos, onAbrir }: { aspectos: readonly (Aspecto<CorpoComAspecto> & { incerto?: boolean })[]; onAbrir: (item: Item) => void }) {
   if (!aspectos.length) return <p className="astro-nota">Nenhum aspecto maior dentro da tolerância.</p>;
   return <ul className="astro-lista">{aspectos.map(aspecto => <li key={`${aspecto.a}-${aspecto.b}`}>
     <button type="button" onClick={() => onAbrir(itemDoAspecto(aspecto))} aria-label={`${tituloDoAspecto(aspecto)}, ${textoDoOrbe(aspecto.orbe)}${aspecto.incerto ? ', depende da hora' : ''}`}>
-      <span className="astro-par"><GlifoAstro astro={aspecto.a} /><GlifoAstro astro={aspecto.b} /></span>
+      <span className="astro-par"><GlifoCorpo corpo={aspecto.a} /><GlifoCorpo corpo={aspecto.b} /></span>
       <span className="astro-lista-nome">{tituloDoAspecto(aspecto)}{aspecto.incerto && <small>depende da hora</small>}</span>
       <span className="astro-lista-valor"><i className="astro-traco" data-tipo={aspecto.tipo} aria-hidden="true" /><small>{ASPECTOS[aspecto.tipo].angulo}°, a {aspecto.orbe.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}°</small></span>
     </button>

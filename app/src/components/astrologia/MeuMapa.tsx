@@ -2,12 +2,14 @@ import { useMemo, useState } from 'react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { textoDoDeslocamento } from '@/lib/astrologia/fuso';
 import { calcularMapa, type Mapa } from '@/lib/astrologia/mapa';
+import { juntarAspectos, type Aspecto, type CorpoComAspecto } from '@/lib/astrologia/aspectos';
 import { mapaPronto } from '@/lib/astrologia/nascimento';
 import {
   elementoDoSigno, grauNoSigno, NOME_DA_MODALIDADE, NOME_DO_ELEMENTO, SIGNOS, textoDoGrau, type ElementoDoSigno, type Modalidade,
 } from '@/lib/astrologia/zodiaco';
 import { CadastroDoNascimento } from './CadastroDoNascimento';
 import { GlifoAstro, GlifoSigno } from './Glifos';
+import { JornadaDosNodos } from './JornadaDosNodos';
 import { itemDaCasa, itemDoAscendente, itemDoAstro, itemDoMeioDoCeu, type Item } from './itens';
 import { Leitura } from './Leitura';
 import { ListaDeAspectos, ListaDeAstros, Secao } from './Listas';
@@ -34,18 +36,21 @@ export function MeuMapa() {
   }
 
   const [ano, mes, dia] = nascimento!.split('-');
+  const aspectos = juntarAspectos<Aspecto<CorpoComAspecto> & { incerto: boolean }>(mapa.aspectos, mapa.aspectosDosPontos);
   return <div className="astro-aba">
     <Destaques mapa={mapa} onAbrir={setAberto} />
     {!mapa.angulos && <p className="astro-aviso">Sem a hora de nascimento, Ascendente, Meio do Céu e casas não aparecem. As posições são as do meio daquele dia, e o que pode ter mudado nele está marcado.</p>}
     {mapa.angulos?.sistema === 'signo-inteiro' && <p className="astro-aviso">Dentro do círculo polar as casas Placidus não existem. Este mapa usa casas de signo inteiro.</p>}
 
-    <Roda astros={mapa.astros} pontos={mapa.pontos} aspectos={mapa.aspectos} angulos={mapa.angulos} onAbrir={setAberto}
+    <Roda astros={mapa.astros} pontos={mapa.pontos} aspectos={aspectos} angulos={mapa.angulos} onAbrir={setAberto}
       descricao={`Roda do seu mapa${mapa.angulos ? ', com o Ascendente à esquerda' : ', sem casas'}. A mesma informação está nas listas abaixo.`} />
 
     <Secao titulo="Astros e pontos">
       <ListaDeAstros astros={mapa.astros} pontos={mapa.pontos} onAbrir={setAberto} />
-      <p className="astro-nota">Quíron, Lilith, Nodos e Parte da Fortuna não entram nos aspectos, nos percentuais nem nos trânsitos. Nodos e Lilith são as posições médias; Quíron vem do JPL Horizons.{!mapa.angulos && ' Sem a hora, a Parte da Fortuna fica de fora.'}</p>
+      <p className="astro-nota">Quíron e Lilith fazem aspectos a até 5° (3° no sextil). Eles, os Nodos e a Parte da Fortuna não entram nos percentuais nem nos trânsitos. Nodos e Lilith são as posições médias; Quíron vem do JPL Horizons.{!mapa.angulos && ' Sem a hora, a Parte da Fortuna fica de fora.'}</p>
     </Secao>
+
+    <JornadaDosNodos pontos={mapa.pontos} />
 
     {mapa.angulos && <Secao titulo="Casas">
       <ol className="astro-casas">{mapa.angulos.cuspides.map((cuspide, i) => <li key={i}>
@@ -57,7 +62,7 @@ export function MeuMapa() {
       <p className="astro-nota">{mapa.angulos.sistema === 'placidus' ? 'Sistema Placidus. O grau é onde cada casa começa.' : 'Casas de signo inteiro.'}</p>
     </Secao>}
 
-    <Secao titulo="Aspectos"><ListaDeAspectos aspectos={mapa.aspectos} onAbrir={setAberto} /></Secao>
+    <Secao titulo="Aspectos"><ListaDeAspectos aspectos={aspectos} onAbrir={setAberto} /></Secao>
     <Equilibrio mapa={mapa} />
 
     <Secao titulo="Dados do nascimento">
