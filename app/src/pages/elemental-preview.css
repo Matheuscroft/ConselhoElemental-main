@@ -175,9 +175,9 @@
 /* The body breathes. Anchored at the feet, so the ring under them stays put. */
 .ep-elemental-body { transform-origin: 50% 100%; animation: ep-respirar 6.5s ease-in-out infinite; }
 .ep-orbit[data-motion-paused="true"] .ep-elemental-body { animation-play-state: paused; }
-/* the created mage is cut at the waist: it fades out instead of ending in a straight edge */
+/* the created mage is cut at the bust: it fades out instead of ending in a straight edge */
 .ep-elemental-body.mago { animation: none; }
-.ep-mago-torso { mask-image: linear-gradient(to bottom, #000 78%, transparent); }
+.ep-mago-torso { scale: 1.22; transform-origin: 50% 65%; mask-image: linear-gradient(to bottom, #000 78%, transparent); }
 @keyframes ep-respirar {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.006, 1.014); }

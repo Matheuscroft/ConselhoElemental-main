@@ -438,8 +438,8 @@ export function Constelacao({ fracao }: { fracao: number }) {
             reducedMotion={reducedMotion}
           />
         </Suspense>
-        {/* The created mage shows from the waist up; without one, the elemental body stays. */}
-        {mago ? <Mago escolhas={mago} quadro="torso" className="ep-elemental-body ep-mago-torso" rotulo={`${user.name}, seu mago`} />
+        {/* The created mage shows from the bust up; without one, the elemental body stays. */}
+        {mago ? <Mago escolhas={mago} quadro="busto" className="ep-elemental-body ep-mago-torso" rotulo={`${user.name}, seu mago`} />
           : <img className="ep-elemental-body" src="/sanctuary/elemental-body-v1.png" width={913} height={1723} alt="Personagem elemental com vestes escuras, detalhes dourados e cristal luminoso" draggable={false} />}
         <div className="ep-corpo-tinge" key={emFoco} style={{ '--element-accent': ACENTO[emFoco] } as CSSProperties} aria-hidden="true" />
       </div>
