@@ -47,7 +47,7 @@ export function MeuMapa() {
 
     <Secao titulo="Astros e pontos">
       <ListaDeAstros astros={mapa.astros} pontos={mapa.pontos} onAbrir={setAberto} />
-      <p className="astro-nota">Quíron e Lilith fazem aspectos a até 5° (3° no sextil). Também aparecem nos trânsitos; os Nodos e a Parte da Fortuna, não. Nenhum deles entra nos percentuais. Nodos e Lilith são as posições médias; Quíron vem do JPL Horizons.{!mapa.angulos && ' Sem a hora, a Parte da Fortuna fica de fora.'}</p>
+      {!mapa.angulos && <p className="astro-nota">Sem a hora, a Parte da Fortuna fica de fora.</p>}
     </Secao>
 
     <JornadaDosNodos pontos={mapa.pontos} />

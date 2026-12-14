@@ -6,7 +6,7 @@ import { mapaPronto } from '@/lib/astrologia/nascimento';
 import { DIAS_ADIANTE, ORBE_DE_TRANSITO, transitosDe, type PontoNatal, type Transito } from '@/lib/astrologia/transitos';
 import { Ciclos } from './Ciclos';
 import { Dicas } from './Dicas';
-import { GlifoCorpo } from './Glifos';
+import { GlifoAspecto, GlifoCorpo } from './Glifos';
 import { diaCurto, itemDoTransito, nomeDoPonto, periodoDoTransito, tituloDoTransito, type Item } from './itens';
 import { Leitura } from './Leitura';
 import { Secao } from './Listas';
@@ -65,7 +65,7 @@ function Lista({ transitos, agora, onAbrir, vazio }: { transitos: readonly Trans
     <ul className="astro-transitos">{(todos ? transitos : transitos.slice(0, POUCOS)).map(t => {
       const estado = t.situacao === 'adiante' ? '' : t.orbe === null ? 'entre uma passagem e outra' : `hoje a ${t.orbe.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}°`;
       return <li key={`${t.chave}-${t.inicio?.getTime()}`}><button type="button" onClick={() => onAbrir(t)}>
-        <span className="astro-par"><GlifoCorpo corpo={t.astro} /><Ponto ponto={t.ponto} /></span>
+        <span className="astro-par"><GlifoCorpo corpo={t.astro} /><GlifoAspecto tipo={t.tipo} /><Ponto ponto={t.ponto} /></span>
         <span>{tituloDoTransito(t)}</span>
         <Regua transito={t} agora={agora} />
         <small>{[periodoDoTransito(t, agora), estado, t.picos.length > 1 ? `${t.picos.length} picos` : t.picos[0] ? `pico ${diaCurto(t.picos[0].quando, agora)}` : ''].filter(Boolean).join(' · ')}</small>

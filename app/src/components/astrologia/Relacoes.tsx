@@ -7,7 +7,7 @@ import { grauNoSigno, SIGNOS } from '@/lib/astrologia/zodiaco';
 import { juntarAspectos, type Aspecto, type CorpoComAspecto } from '@/lib/astrologia/aspectos';
 import { useAppStore } from '@/stores/appStore';
 import { CadastroDoNascimento } from './CadastroDoNascimento';
-import { GlifoAstro, GlifoSigno } from './Glifos';
+import { GlifoAstro, GlifoSigno, GlifoAspecto } from './Glifos';
 import { itemDaChegada, itemDaLigacao, tituloDaChegada, tituloDaLigacao, type Item } from './itens';
 import { Leitura } from './Leitura';
 import { ListaDeAspectos, ListaDeAstros, Secao } from './Listas';
@@ -147,7 +147,7 @@ function Ligacoes({ ligacoes, apelido, onAbrir }: { ligacoes: readonly Ligacao[]
   return <>
     <ul className="astro-lista">{(todas ? ligacoes : ligacoes.slice(0, POUCOS)).map(l => <li key={`${l.meu}-${l.dele}`}>
       <button type="button" onClick={() => onAbrir(l)}>
-        <i className="astro-traco" data-tipo={l.tipo} aria-hidden="true" />
+        <GlifoAspecto tipo={l.tipo} size={18} />
         <span className="astro-lista-nome">{tituloDaLigacao(l, apelido)}</span>
         <span />
       </button>

@@ -1,9 +1,9 @@
 import { useId, type ReactNode } from 'react';
 import type { Posicao } from '@/lib/astrologia/astros';
 import type { PontoExtra } from '@/lib/astrologia/pontos';
-import { ASPECTOS, type Aspecto, type CorpoComAspecto } from '@/lib/astrologia/aspectos';
+import { ASPECTOS, type Aspecto, type CorpoComAspecto, type TipoDeAspecto } from '@/lib/astrologia/aspectos';
 import { SIGNOS, textoDoGrau, grauNoSigno } from '@/lib/astrologia/zodiaco';
-import { GlifoAstro, GlifoCorpo, GlifoPonto, GlifoSigno } from './Glifos';
+import { GlifoAspecto, GlifoAstro, GlifoCorpo, GlifoPonto, GlifoSigno } from './Glifos';
 import { itemDoAspecto, itemDoAstro, itemDoPontoExtra, textoDoOrbe, tituloDoAspecto, type Item } from './itens';
 
 export function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
@@ -38,13 +38,22 @@ export function ListaDeAstros({ astros, pontos = [], itemDe = itemDoAstro, onAbr
   })}</ul>;
 }
 
+const GRUPOS_DE_ASPECTO: readonly { tipos: TipoDeAspecto[]; rotulo: string }[] = [
+  { tipos: ['trigono', 'sextil'], rotulo: 'Trígono e sextil: fluem' },
+  { tipos: ['quadratura', 'oposicao'], rotulo: 'Quadratura e oposição: pedem ajuste' },
+  { tipos: ['conjuncao'], rotulo: 'Conjunção: os dois se juntam' },
+];
+export const LegendaDosAspectos = () => <ul className="astro-legenda">{GRUPOS_DE_ASPECTO.map(grupo => <li key={grupo.rotulo}>
+  {grupo.tipos.map(tipo => <GlifoAspecto key={tipo} tipo={tipo} />)}<span>{grupo.rotulo}</span>
+</li>)}</ul>;
+
 export function ListaDeAspectos({ aspectos, onAbrir }: { aspectos: readonly (Aspecto<CorpoComAspecto> & { incerto?: boolean })[]; onAbrir: (item: Item) => void }) {
   if (!aspectos.length) return <p className="astro-nota">Nenhum aspecto maior dentro da tolerância.</p>;
-  return <ul className="astro-lista">{aspectos.map(aspecto => <li key={`${aspecto.a}-${aspecto.b}`}>
+  return <><ul className="astro-lista">{aspectos.map(aspecto => <li key={`${aspecto.a}-${aspecto.b}`}>
     <button type="button" onClick={() => onAbrir(itemDoAspecto(aspecto))} aria-label={`${tituloDoAspecto(aspecto)}, ${textoDoOrbe(aspecto.orbe)}${aspecto.incerto ? ', depende da hora' : ''}`}>
-      <span className="astro-par"><GlifoCorpo corpo={aspecto.a} /><GlifoCorpo corpo={aspecto.b} /></span>
+      <span className="astro-par"><GlifoCorpo corpo={aspecto.a} /><GlifoAspecto tipo={aspecto.tipo} /><GlifoCorpo corpo={aspecto.b} /></span>
       <span className="astro-lista-nome">{tituloDoAspecto(aspecto)}{aspecto.incerto && <small>depende da hora</small>}</span>
       <span className="astro-lista-valor"><i className="astro-traco" data-tipo={aspecto.tipo} aria-hidden="true" /><small>{ASPECTOS[aspecto.tipo].angulo}°, a {aspecto.orbe.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}°</small></span>
     </button>
-  </li>)}</ul>;
+  </li>)}</ul><LegendaDosAspectos /></>;
 }

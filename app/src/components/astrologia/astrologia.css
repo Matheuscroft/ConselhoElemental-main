@@ -54,12 +54,13 @@
 .astro-roda-toque { cursor: pointer; }
 .astro-roda-alvo { stroke: transparent; stroke-width: 8; }
 .astro-roda-alvo-astro { fill: transparent; }
-/* A cor ajuda, mas o traço também diz o tipo: contínuo para o que flui, tracejado para o que atrita. */
-.astro-roda-aspecto, .astro-traco { --cor: var(--element-agua); }
+/* A cor ajuda, mas o símbolo e o traço também dizem o tipo: azul e contínuo flui, vermelho e tracejado atrita, dourado junta. */
+.astro-roda-aspecto, .astro-traco, .astro-simbolo { --cor: var(--element-agua); }
 .astro-roda-aspecto { stroke: var(--cor); stroke-width: 1; opacity: .85; }
-[data-tipo="sextil"].astro-roda-aspecto, [data-tipo="sextil"].astro-traco { --cor: var(--element-ar); }
 [data-tipo="quadratura"].astro-roda-aspecto, [data-tipo="oposicao"].astro-roda-aspecto,
-[data-tipo="quadratura"].astro-traco, [data-tipo="oposicao"].astro-traco { --cor: var(--element-fogo); }
+[data-tipo="quadratura"].astro-traco, [data-tipo="oposicao"].astro-traco,
+[data-tipo="quadratura"].astro-simbolo, [data-tipo="oposicao"].astro-simbolo { --cor: var(--element-fogo); }
+[data-tipo="conjuncao"].astro-roda-aspecto, [data-tipo="conjuncao"].astro-simbolo { --cor: var(--latao); }
 .astro-roda-aspecto[data-tipo="quadratura"], .astro-roda-aspecto[data-tipo="oposicao"] { stroke-dasharray: 5 3; }
 .astro-roda-aspecto[data-incerto] { opacity: .35; }
 .astro-traco { display: block; width: 28px; border-top: 2px solid var(--cor); margin-left: auto; }
@@ -183,3 +184,7 @@
 .astro-passo h3 { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .astro-passo small, .astro-passo-papel { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); margin: 0; }
 .astro-passo p:last-child { margin: 4px 0 0; }
+
+.astro .astro-simbolo { display: inline-flex; align-self: center; color: var(--cor); }
+.astro-legenda { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.astro-legenda li { display: flex; align-items: center; gap: 8px; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
