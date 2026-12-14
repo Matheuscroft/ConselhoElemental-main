@@ -5,7 +5,7 @@
  */
 import type { AstroId } from './astros';
 import type { AstroDeRetorno } from './ciclos';
-import type { TipoDeAspecto } from './aspectos';
+import type { CorpoComAspecto, TipoDeAspecto } from './aspectos';
 import type { PontoExtraId } from './pontos';
 import type { PontoNatal } from './transitos';
 
@@ -117,8 +117,11 @@ const RELACAO: Record<TipoDeAspecto, string> = {
   oposicao: 'podem puxar para lados contrários e pedir equilíbrio',
 };
 
-export const textoDoAspecto = (a: AstroId, b: AstroId, tipo: TipoDeAspecto): string =>
-  `Dois temas se encontram: ${TEMA_DO_ASTRO[a]}, de um lado, e ${TEMA_DO_ASTRO[b]}, do outro. Eles ${RELACAO[tipo]}.`;
+const temaDoCorpo = (corpo: CorpoComAspecto): string =>
+  corpo === 'quiron' ? 'um ponto sensível e o jeito de cuidar' : corpo === 'lilith' ? 'o que não se deixa domar' : TEMA_DO_ASTRO[corpo];
+
+export const textoDoAspecto = (a: CorpoComAspecto, b: CorpoComAspecto, tipo: TipoDeAspecto): string =>
+  `Dois temas se encontram: ${temaDoCorpo(a)}, de um lado, e ${temaDoCorpo(b)}, do outro. Eles ${RELACAO[tipo]}.`;
 
 /* ---------- Trânsitos (fase 2) ---------- */
 export const temaDoPonto = (ponto: PontoNatal): string =>
@@ -218,3 +221,42 @@ export function textoDoPontoExtra(ponto: PontoExtraId, signo: number, nomeDoSign
 
 export const textoDaCasaNoSigno = (casa: number, signo: number, nomeDoSigno: string): string =>
   `Começando em ${nomeDoSigno}, o que envolve ${TEMA_DA_CASA[casa - 1]} pode ser vivido ${MODO_DO_SIGNO[signo]}.`;
+
+/* ---------- A jornada dos Nodos ---------- */
+export const SOBRE_A_JORNADA = 'Os dois Nodos são lidos como uma jornada de vida: o Sul é de onde se parte, com o que já vem fácil, e o Norte é para onde se cresce, com o que pede prática. A ideia não é largar um pelo outro, e sim levar na bagagem o que se sabe para onde ainda se está aprendendo.';
+
+/** O que costuma vir fácil quando o Nodo Sul está em cada signo, e o que pode acomodar. */
+export const BAGAGEM_DO_NODO_SUL: readonly string[] = [
+  'Agir por conta própria, decidir rápido e abrir caminho. O risco é fazer tudo sozinho e brigar antes de ouvir.',
+  'Construir com calma, guardar e sustentar. O risco é se prender ao conforto e resistir a qualquer mudança.',
+  'Conversar, aprender um pouco de tudo e se adaptar. O risco é ficar na superfície e adiar a escolha.',
+  'Cuidar, sentir o clima e proteger os seus. O risco é se fechar na concha e esperar que adivinhem.',
+  'Criar, liderar com o coração e se mostrar. O risco é precisar de aplauso para continuar.',
+  'Organizar, analisar e ser útil. O risco é se perder no detalhe e na autocrítica.',
+  'Mediar, agradar e formar parcerias. O risco é sumir no desejo do outro.',
+  'Ir fundo, atravessar crises e guardar segredo. O risco é controlar e viver em alerta.',
+  'Acreditar, explorar e ensinar. O risco é ter resposta pronta e prometer além da conta.',
+  'Assumir responsabilidade e persistir até chegar. O risco é endurecer e medir o próprio valor pelo resultado.',
+  'Pensar em grupo, ver de longe e inovar. O risco é se manter distante do que se sente.',
+  'Imaginar, ter compaixão e deixar fluir. O risco é se dissolver e fugir do concreto.',
+];
+
+/** O que pede prática quando o Nodo Norte está em cada signo. */
+export const DESTINO_DO_NODO_NORTE: readonly string[] = [
+  'Aprender a escolher por si, começar sem pedir licença e sustentar o que quer.',
+  'Aprender a ir devagar, cuidar do corpo e dos recursos e confiar no que é estável.',
+  'Aprender a perguntar, escutar o entorno e trocar antes de concluir.',
+  'Aprender a acolher, mostrar o que sente e criar um lugar de pertencimento.',
+  'Aprender a aparecer, criar com gosto e assumir o centro quando for a sua vez.',
+  'Aprender a dar forma ao dia, cuidar do que se repete e servir com os pés no chão.',
+  'Aprender a fazer junto, ouvir o outro lado e negociar.',
+  'Aprender a confiar, dividir o que é íntimo e deixar que as coisas se transformem.',
+  'Aprender a buscar sentido, ir mais longe e apostar numa direção.',
+  'Aprender a se comprometer, construir passo a passo e responder pelo que faz.',
+  'Aprender a somar com o coletivo, pensar adiante e abrir mão do controle da própria imagem.',
+  'Aprender a soltar, confiar na intuição e ter compaixão pelo imperfeito.',
+];
+
+export const textoDasCasasDosNodos = (casaSul: number, casaNorte: number): string =>
+  `Pelas casas, o ponto de partida toca ${TEMA_DA_CASA[casaSul - 1]}. O convite ao crescimento toca ${TEMA_DA_CASA[casaNorte - 1]}.`;
+export const IDADES_DO_RETORNO_DOS_NODOS = 'Os Nodos levam cerca de 18 anos e meio para dar uma volta. Muitas leituras olham com atenção para os retornos, por volta dos 19, 37, 56 e 74 anos, como tempos de rever o rumo.';

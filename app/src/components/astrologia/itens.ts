@@ -2,7 +2,7 @@
  * O que a tela abre ao tocar: o mesmo item para a roda e para a lista.
  */
 import { nomeDoAstro, type Posicao } from '@/lib/astrologia/astros';
-import { ASPECTOS, type Aspecto } from '@/lib/astrologia/aspectos';
+import { ASPECTOS, type Aspecto, type CorpoComAspecto } from '@/lib/astrologia/aspectos';
 import {
   SOBRE_O_ASCENDENTE, SOBRE_O_MEIO_DO_CEU, TEXTO_RETROGRADO, textoDaCasa, textoDaCasaNoSigno, textoDoPontoExtra, textoDoAscendente, textoDoAspecto, textoDoAstroNaCasa,
   textoDoAstroNoCeu, textoDoAstroNoSigno, textoDoMeioDoCeu, textoDoTransito, textoDaChegada, textoDaLigacao, TEXTO_DAS_PASSAGENS,
@@ -11,7 +11,7 @@ import type { Chegada, Ligacao } from '@/lib/astrologia/relacoes';
 import type { PontoNatal, Transito } from '@/lib/astrologia/transitos';
 import { grauNoSigno, SIGNOS, textoDaPosicao } from '@/lib/astrologia/zodiaco';
 
-import type { PontoExtra } from '@/lib/astrologia/pontos';
+import { NOME_DO_PONTO_EXTRA, type PontoExtra } from '@/lib/astrologia/pontos';
 
 export interface Item { titulo: string; resumo: string; textos: string[] }
 
@@ -64,9 +64,10 @@ export function itemDaCasa(casa: number, cuspide: number): Item {
   return { titulo: `Casa ${casa} em ${nome}`, resumo: `começa em ${textoDaPosicao(cuspide)}`, textos: [textoDaCasa(casa), textoDaCasaNoSigno(casa, signo, nome)] };
 }
 
-export const tituloDoAspecto = (aspecto: Aspecto): string => `${nomeDoAstro(aspecto.a)} em ${ASPECTOS[aspecto.tipo].nome.toLowerCase()} com ${nomeDoAstro(aspecto.b)}`;
+const nomeDoCorpo = (corpo: CorpoComAspecto): string => corpo === 'quiron' || corpo === 'lilith' ? NOME_DO_PONTO_EXTRA[corpo] : nomeDoAstro(corpo);
+export const tituloDoAspecto = (aspecto: Aspecto<CorpoComAspecto>): string => `${nomeDoCorpo(aspecto.a)} em ${ASPECTOS[aspecto.tipo].nome.toLowerCase()} com ${nomeDoCorpo(aspecto.b)}`;
 
-export function itemDoAspecto(aspecto: Aspecto & { incerto?: boolean }): Item {
+export function itemDoAspecto(aspecto: Aspecto<CorpoComAspecto> & { incerto?: boolean }): Item {
   return {
     titulo: tituloDoAspecto(aspecto),
     resumo: textoDoOrbe(aspecto.orbe),

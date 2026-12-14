@@ -175,3 +175,11 @@
 .astro-mare li > span { display: inline-flex; align-items: baseline; gap: 6px; }
 .astro-mare small { color: rgb(var(--el-muted)); margin-left: 8px; }
 .astro-detalhes summary { cursor: pointer; font-size: var(--ds-text-small); padding: 8px 0; }
+
+/* A jornada dos Nodos: do Sul para o Norte, ligados por um fio. */
+.astro-jornada { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 18px; }
+.astro-passo { position: relative; padding-left: 18px; border-left: 2px solid var(--fio); display: grid; gap: 4px; }
+.astro-passo[data-nodo='nodoNorte'] { border-left-color: var(--latao); }
+.astro-passo h3 { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.astro-passo small, .astro-passo-papel { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); margin: 0; }
+.astro-passo p:last-child { margin: 4px 0 0; }
