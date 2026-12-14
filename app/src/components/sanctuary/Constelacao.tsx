@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as TecladoReact, type PointerEvent as PonteiroReact } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as TecladoReact, type PointerEvent as PonteiroReact } from 'react';
 import { Link } from 'react-router-dom';
 import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import { createMaterialEffect } from '@/components/elemental/material-effects';
@@ -10,14 +10,19 @@ import { useAppStore } from '@/stores/appStore';
 import { auraScale, useZodiacPreference, type ZodiacModality } from '@/lib/sanctuary/zodiac';
 import { AnelXp } from './AnelXp';
 import { Mago } from '@/components/personagem/Mago';
-import { lerPersonagem } from '@/lib/personagem/personagem';
+import { camadasDoMago, lerPersonagem } from '@/lib/personagem/personagem';
+import { pulsoDe } from '@/lib/personagem/pulso';
 import { useParalaxe } from './useCenaViva';
-import type { CenaOrbes } from './orbes-tipos';
+import type { CenaEfeitos, OrbeEstado, PalcoDosEfeitos } from './orbes-tipos';
 import {
   FASE_FRENTE, LIMIAR_ARRASTO, PAUSA_APOS_GESTO_MS, alvoDoEncaixe, avancoAutomatico, cargaDosPendentes,
-  emRepousoDaMola, encaixeMaisProximo, estadosDasOrbes, faseDoArrasto, faseParaFrente, geometria, indiceDaFrente,
+  emRepousoDaMola, encaixeMaisProximo, faseDoArrastoPx, faseParaFrente, indiceDaFrente,
   passoDaMola, velocidadeSuavizada,
 } from './constelacao-fisica';
+import {
+  FONTE_DO_CORPO_ELEMENTAL, JANELA_DO_BUSTO, PROFUNDIDADE_DO_ROTULO, enquadrar, estadosDasOrbes, marcosDoMago, opacidadeDaProfundidade,
+  posicionarRotulos, type CaixaDoAvatar, type Enquadramento, type FonteDoAvatar, type Retangulo,
+} from './santuario-enquadramento';
 import { dataLocal, pendentesDeHoje, textoDePendentes, vertentesDoElemento } from './constelacao-dados';
 
 /**
@@ -56,22 +61,63 @@ function ElementMagic({ id, animated = false }: { id: ElementId; animated?: bool
   </span>;
 }
 
-/** Pixels of canvas beyond each side of the stage (kept below the page's side padding, so nothing scrolls). */
+/** Pixels of canvas beyond each side of the orbit (kept below the page's side padding, so nothing scrolls). */
 const MARGEM_GL = 18;
+/** The parallax of each layer, in px per unit of --par-x/--par-y (the stylesheet's numbers): the canvas and the links move with +9/+5. */
+const PARALAXE = { canvas: [9, 5], palco: [-5, -3], anel: [0, 0] } as const;
 
-function pintar(posicoes: readonly HTMLElement[], fase: number, largura: number) {
-  posicoes.forEach((posicao) => {
-    const indice = Number(posicao.dataset.orbita);
-    const g = geometria(indice, fase, largura);
-    // Behind the body: the name goes above the orb and quieter, so it never covers the face.
-    if (g.profundidade < 0) posicao.dataset.tras = ''; else delete posicao.dataset.tras;
-    posicao.style.setProperty('--orbit-x', String(g.orbitaX));
-    posicao.style.setProperty('--orbit-y', String(g.orbitaY));
-    posicao.style.setProperty('--orbit-scale', String(g.escala));
-    posicao.style.setProperty('--orbit-opacity', String(g.opacidade));
-    posicao.style.zIndex = String(g.z);
+/** Where each orb and its name stand: CSS variables only, so the browser never lays the page out again. */
+function pintar(alvos: readonly HTMLElement[], estados: readonly OrbeEstado[], rotulos: readonly ({ x: number; y: number } | null)[]) {
+  alvos.forEach((alvo) => {
+    const indice = Number(alvo.dataset.orbita);
+    const e = estados[indice];
+    if (!e) return;
+    if (e.profundidade < 0) alvo.dataset.tras = ''; else delete alvo.dataset.tras;
+    alvo.style.setProperty('--orbe-x', `${e.x.toFixed(2)}px`);
+    alvo.style.setProperty('--orbe-y', `${e.y.toFixed(2)}px`);
+    alvo.style.setProperty('--orbe-d', `${e.diametro.toFixed(2)}px`);
+    alvo.style.setProperty('--orbe-alvo', `${Math.max(48, e.diametro * 1.1).toFixed(1)}px`);
+    alvo.style.setProperty('--orbit-opacity', opacidadeDaProfundidade(e.profundidade).toFixed(3));
+    alvo.style.zIndex = String(Math.round(e.profundidade * 90) + 100);
+    const rotulo = rotulos[indice];
+    if (rotulo) {
+      delete alvo.dataset.rotuloOculto;
+      alvo.style.setProperty('--rotulo-x', `${rotulo.x.toFixed(1)}px`);
+      alvo.style.setProperty('--rotulo-y', `${rotulo.y.toFixed(1)}px`);
+    } else alvo.dataset.rotuloOculto = '';
   });
 }
+
+/** The avatar as drawn: its element's box in the orbit after the CSS scale, and where its bust fades. */
+function caixaDoAvatar(orbit: HTMLElement): { caixa: CaixaDoAvatar; palco: Retangulo; corpo: HTMLElement } | null {
+  const palco = orbit.querySelector<HTMLElement>('.ep-avatar-stage');
+  const corpo = palco?.querySelector<HTMLElement>('.ep-elemental-body');
+  if (!palco || !corpo || !palco.offsetWidth || !corpo.offsetWidth) return null;
+  const estilo = getComputedStyle(corpo);
+  const escala = Number.parseFloat(estilo.scale) || 1;
+  const [ox, oy] = estilo.transformOrigin.split(' ').map((v) => Number.parseFloat(v) || 0);
+  const x = palco.offsetLeft + corpo.offsetLeft;
+  const y = palco.offsetTop + corpo.offsetTop;
+  const mago = corpo.classList.contains('ep-mago-torso');
+  return {
+    caixa: {
+      x: x + ox - ox * escala,
+      y: y + oy - oy * escala,
+      w: corpo.offsetWidth * escala,
+      h: corpo.offsetHeight * escala,
+      escalaCss: escala,
+      // The bust fades from 78% down (the stylesheet's mask); the whole body never does.
+      fade: mago ? [0.78, 1] : [0.995, 1],
+    },
+    palco: { x: palco.offsetLeft, y: palco.offsetTop, w: palco.offsetWidth, h: palco.offsetHeight },
+    corpo,
+  };
+}
+
+const lerParalaxe = (orbit: HTMLElement) => ({
+  x: Number.parseFloat(orbit.style.getPropertyValue('--par-x')) || 0,
+  y: Number.parseFloat(orbit.style.getPropertyValue('--par-y')) || 0,
+});
 
 /** The card of the orb in front: what that element is for this person, and the way in. */
 function CartaoDeFoco({ id, pendentes }: { id: ElementId; pendentes: number }) {
@@ -126,8 +172,8 @@ interface Arrasto { id: number; x0: number; y0: number; x: number; t: number; at
 export function Constelacao({ fracao }: { fracao: number }) {
   const orbitRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const canvasTrasRef = useRef<HTMLCanvasElement>(null);
-  const glRef = useRef<readonly CenaOrbes[]>([]);
+  const cenaRef = useRef<CenaEfeitos | null>(null);
+  const palcoRef = useRef<PalcoDosEfeitos | null>(null);
   const [gl, setGl] = useState<'pendente' | 'ativo' | 'recuo'>('pendente');
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [foco, setFoco] = useState(0);
@@ -137,6 +183,8 @@ export function Constelacao({ fracao }: { fracao: number }) {
   const user = useAppStore((state) => state.user);
   const tasks = useAppStore((state) => state.tasks);
   const mago = lerPersonagem(user.personagem);
+  const camadasDoCorpo = mago ? camadasDoMago(mago) : ['/sanctuary/elemental-body-v1.png'];
+  const chaveDoCorpo = `${mago?.forma ?? 'corpo'}|${mago?.chapeu ? 'chapeu' : 'sem'}|${camadasDoCorpo.join('|')}`;
   const getLevelProgress = useAppStore((state) => state.getLevelProgress);
   // The aura is the person's: their sign gives it colour, their level its reach.
   const { profile: perfil } = useZodiacPreference();
@@ -151,7 +199,7 @@ export function Constelacao({ fracao }: { fracao: number }) {
   const modo = useRef<Modo>('auto');
   const alvo = useRef(FASE_FRENTE);
   const pausaAte = useRef(0);
-  const largura = useRef(390);
+  const enq = useRef<Enquadramento | null>(null);
   const pairando = useRef(-1);
   const tocado = useRef(-1);
   const comFoco = useRef(false);
@@ -162,6 +210,9 @@ export function Constelacao({ fracao }: { fracao: number }) {
   const cliqueBloqueado = useRef(false);
   const reduzidoRef = useRef(reducedMotion);
   const cargasRef = useRef(cargas);
+  const tamanhosDosRotulos = useRef<{ w: number; h: number }[]>([]);
+  const obstaculos = useRef<Retangulo[]>([]);
+  const rotulosAtuais = useRef<({ x: number; y: number } | null)[]>([null, null, null, null]);
   reduzidoRef.current = reducedMotion;
   cargasRef.current = cargas;
 
@@ -206,35 +257,38 @@ export function Constelacao({ fracao }: { fracao: number }) {
     } else modo.current = 'mola';
   }, [anunciar]);
 
+  // The aura is the person's: their sign gives it colour, their level its reach (the rule stays: colour from the sign, reach from the level).
+  const aura = { cor: perfil?.colour ?? AURA_SEM_SIGNO.colour, escala: auraScale(nivelDoMago), modalidade: perfil?.modality ?? AURA_SEM_SIGNO.modality };
+  const auraRef = useRef(aura);
+  auraRef.current = aura;
+  useEffect(() => { cenaRef.current?.definirAura(auraRef.current); }, [aura.cor, aura.escala, aura.modalidade, gl]);
+
   // WebGL scene: dynamic, so the page never waits for it, and any failure is just the 2D art.
   useEffect(() => {
-    const canvasTras = canvasTrasRef.current;
-    const canvasFrente = canvasRef.current;
-    if (!canvasTras || !canvasFrente) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
     let vivo = true;
-    let cenas: CenaOrbes[] = [];
+    let cena: CenaEfeitos | null = null;
     let observador: ResizeObserver | undefined;
     const recuar = () => {
-      // Either layer giving up takes both: half an orbit would be worse than the 2D art.
-      cenas.forEach((c) => c.parar());
-      cenas = [];
-      glRef.current = [];
+      cena?.parar();
+      cena = null;
+      cenaRef.current = null;
       if (vivo) setGl('recuo');
     };
     (async () => {
       try {
         const modulo = await import('@/components/sanctuary/orbes-cena');
         if (!vivo) return;
-        const base = { elementos: ORDER, reduzido: reducedMotion, aoDegradar: recuar };
-        const tras = modulo.criarCenaOrbes(canvasTras, { ...base, camada: 'tras' });
-        const frente = tras && modulo.criarCenaOrbes(canvasFrente, { ...base, camada: 'frente' });
-        if (!tras || !frente) { tras?.parar(); setGl('recuo'); return; }
-        cenas = [tras, frente];
-        glRef.current = cenas;
+        cena = modulo.criarCenaEfeitos(canvas, { elementos: ORDER, reduzido: reducedMotion, aoDegradar: recuar });
+        if (!cena) { setGl('recuo'); return; }
+        cenaRef.current = cena;
+        if (palcoRef.current) cena.definirPalco(palcoRef.current);
+        cena.definirAura(auraRef.current);
         sujo.current = true;
         setGl('ativo');
-        observador = new ResizeObserver(() => { cenas.forEach((c) => c.redimensionar()); sujo.current = true; });
-        observador.observe(canvasFrente);
+        observador = new ResizeObserver(() => { cena?.redimensionar(); sujo.current = true; });
+        observador.observe(canvas);
       } catch {
         recuar();
       }
@@ -242,18 +296,65 @@ export function Constelacao({ fracao }: { fracao: number }) {
     return () => {
       vivo = false;
       observador?.disconnect();
-      cenas.forEach((c) => c.parar());
-      glRef.current = [];
+      cena?.parar();
+      cenaRef.current = null;
     };
   }, [reducedMotion]);
 
   const glAtivo = gl === 'ativo';
 
-  useEffect(() => {
+  // Laid out before the first paint, so no orb is ever seen in the corner.
+  useLayoutEffect(() => {
     const orbit = orbitRef.current;
     if (!orbit) return;
-    const posicoes = [...orbit.querySelectorAll<HTMLElement>('[data-orbita]')];
-    const medir = () => { largura.current = orbit.clientWidth || 390; sujo.current = true; };
+    const alvos = [...orbit.querySelectorAll<HTMLElement>('[data-orbita]')];
+    const nomes = ORDER.map((id) => orbit.querySelector<HTMLElement>(`#ep-entry-${id} .ep-portal-name`));
+    let corpo: HTMLElement | null = null;
+    const fonte: FonteDoAvatar = mago
+      ? { imagem: { w: 864, h: 1152 }, janela: JANELA_DO_BUSTO, marcos: marcosDoMago(mago.forma, mago.chapeu) }
+      : FONTE_DO_CORPO_ELEMENTAL;
+
+    const medir = () => {
+      const largura = orbit.clientWidth;
+      const altura = orbit.clientHeight;
+      const avatar = caixaDoAvatar(orbit);
+      if (!largura || !altura || !avatar) return;
+      corpo = avatar.corpo;
+      const e = enquadrar(fonte, avatar.caixa, largura, altura);
+      enq.current = e;
+      orbit.style.setProperty('--orbita-cx', `${e.orbita.cx.toFixed(1)}px`);
+      orbit.style.setProperty('--orbita-cy', `${e.orbita.cy.toFixed(1)}px`);
+      orbit.style.setProperty('--orbita-rx', `${e.orbita.rx.toFixed(1)}px`);
+      orbit.style.setProperty('--orbita-ry', `${e.orbita.ry.toFixed(1)}px`);
+      tamanhosDosRotulos.current = nomes.map((n) => ({ w: n?.offsetWidth ?? 0, h: n?.offsetHeight ?? 0 }));
+      // What a name must not cover: the hint to drag, and the face.
+      const caixaDaOrbita = orbit.getBoundingClientRect();
+      const dicaEl = orbit.querySelector<HTMLElement>('.ep-gesto-dica');
+      const r = dicaEl?.getBoundingClientRect();
+      obstaculos.current = [
+        { x: e.rosto.x - e.rosto.rx, y: e.rosto.y - e.rosto.ry, w: e.rosto.rx * 2, h: e.rosto.ry * 2 },
+        { x: e.pingente.x - e.pingente.r - 6, y: e.pingente.y - e.pingente.r - 6, w: e.pingente.r * 2 + 12, h: e.pingente.r * 2 + 12 },
+        ...(r && r.width ? [{ x: r.left - caixaDaOrbita.left - 10, y: r.top - caixaDaOrbita.top - 10, w: r.width + 20, h: r.height + 14 }] : []),
+      ];
+      const m = MARGEM_GL;
+      palcoRef.current = {
+        camadas: camadasDoCorpo,
+        imagem: fonte.imagem,
+        origem: { x: e.origem.x + m, y: e.origem.y },
+        escala: e.escala,
+        janela: { x: avatar.caixa.x + m, y: avatar.caixa.y, w: avatar.caixa.w, h: avatar.caixa.h },
+        fade: e.fade,
+        rosto: { ...e.rosto, x: e.rosto.x + m },
+        pingente: { ...e.pingente, x: e.pingente.x + m },
+        palco: { ...avatar.palco, x: avatar.palco.x + m },
+        // The ring engraved on the floor (AnelXp): 92% of the orbit wide, 16% tall, on its floor.
+        anel: { x: largura / 2 + m, y: altura * 0.92, rx: largura * 0.4508, ry: altura * 0.07 },
+        orbita: { ...e.orbita, cx: e.orbita.cx + m },
+        vivo: Boolean(mago),
+      };
+      cenaRef.current?.definirPalco(palcoRef.current);
+      sujo.current = true;
+    };
     medir();
 
     // The 2D material effects are only worth their cost while they are the ones seen.
@@ -264,7 +365,55 @@ export function Constelacao({ fracao }: { fracao: number }) {
     });
     const observador = new ResizeObserver(() => { medir(); superficies.forEach((s) => s.resize()); });
     observador.observe(orbit);
+    const palco = orbit.querySelector('.ep-avatar-stage');
+    if (palco) observador.observe(palco);
     orbit.querySelectorAll('[data-element-effect]').forEach((canvas) => observador.observe(canvas));
+
+    const estadosDaCena: OrbeEstado[] = [];
+    const desenhar = (relogio: number, mexeu: boolean) => {
+      const e = enq.current;
+      if (!e) return;
+      const reduzido = reduzidoRef.current;
+      const estados = estadosDasOrbes(ORDER, fase.current, e, cargasRef.current, tocado.current >= 0 ? tocado.current : pairando.current);
+      if (mexeu || sujo.current) {
+        const postos = posicionarRotulos(
+          estados.map((o, indice) => ({ indice, x: o.x, y: o.y, raio: o.diametro / 2, profundidade: o.profundidade })),
+          tamanhosDosRotulos.current,
+          obstaculos.current,
+          { x: 2, y: 0, w: e.largura - 4, h: e.altura },
+        );
+        // The names glide to a new place instead of jumping; under reduced motion they go at once.
+        const rotulos = postos.map((p, i) => {
+          if (!p.caixa || estados[i].profundidade < PROFUNDIDADE_DO_ROTULO) { rotulosAtuais.current[i] = null; return null; }
+          const alvo = { x: p.caixa.x - estados[i].x, y: p.caixa.y - estados[i].y };
+          const atual = rotulosAtuais.current[i];
+          const k = reduzido || !atual ? 1 : 0.28;
+          const novo = atual ? { x: atual.x + (alvo.x - atual.x) * k, y: atual.y + (alvo.y - atual.y) * k } : alvo;
+          rotulosAtuais.current[i] = novo;
+          return novo;
+        });
+        pintar(alvos, estados, rotulos);
+      }
+      const cena = cenaRef.current;
+      if (cena && (!reduzido || sujo.current)) {
+        const par = reduzido ? { x: 0, y: 0 } : lerParalaxe(orbit);
+        const pulso = pulsoDe(corpo);
+        estadosDaCena.length = 0;
+        for (const o of estados) estadosDaCena.push({ ...o, x: o.x + MARGEM_GL });
+        cena.atualizar({
+          estados: estadosDaCena,
+          segundos: relogio,
+          paralaxeAvatar: { x: par.x * (PARALAXE.palco[0] - PARALAXE.canvas[0]), y: par.y * (PARALAXE.palco[1] - PARALAXE.canvas[1]) },
+          paralaxeChao: { x: par.x * (PARALAXE.anel[0] - PARALAXE.canvas[0]), y: par.y * (PARALAXE.anel[1] - PARALAXE.canvas[1]) },
+          vida: pulso ? { t: pulso.t, giroY: pulso.giroY } : null,
+        });
+        // The quality step it settled on, for whoever measures the page.
+        const nivel = String(cena.qualidade());
+        const canvas = canvasRef.current;
+        if (canvas && canvas.dataset.qualidade !== nivel) canvas.dataset.qualidade = nivel;
+      }
+    };
+    desenhar(0, true);
 
     let quadro = 0;
     let anterior: number | undefined;
@@ -293,19 +442,10 @@ export function Constelacao({ fracao }: { fracao: number }) {
         fase.current += avancoAutomatico(dt);
         mexeu = true;
       }
-      if (mexeu || sujo.current) pintar(posicoes, fase.current, largura.current);
       const naFrente = indiceDaFrente(fase.current);
       if (naFrente !== frente.current) { frente.current = naFrente; setFoco(naFrente); }
-      const cenas = glRef.current;
-      if (cenas.length) {
-        if (!reduzido || sujo.current) {
-          // The canvas is wider than the stage by MARGEM_GL on each side, so a halo at the edge is not cut.
-          const w = largura.current;
-          const estados = estadosDasOrbes(ORDER, fase.current, w, cargasRef.current, tocado.current >= 0 ? tocado.current : pairando.current)
-            .map((e) => ({ ...e, x: (e.x * w + MARGEM_GL) / (w + 2 * MARGEM_GL), escala: e.escala * w / (w + 2 * MARGEM_GL) }));
-          for (const cena of cenas) cena.atualizar(estados, relogio);
-        }
-      } else if (superficies.length) superficies.forEach((s) => s.paint(relogio));
+      if (cenaRef.current || mexeu || sujo.current) desenhar(relogio, mexeu);
+      if (!cenaRef.current && superficies.length) superficies.forEach((s) => s.paint(relogio));
       sujo.current = false;
       quadro = requestAnimationFrame(tick);
     };
@@ -324,7 +464,20 @@ export function Constelacao({ fracao }: { fracao: number }) {
       observador.disconnect();
       document.removeEventListener('visibilitychange', sync);
     };
-  }, [reducedMotion, glAtivo, anunciar]);
+    // `chaveDoCorpo` covers the figure (its images, form and hat): a new figure is measured again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reducedMotion, glAtivo, anunciar, chaveDoCorpo]);
+
+  // A name that changes size (the one in front is larger) is measured again.
+  useLayoutEffect(() => {
+    const orbit = orbitRef.current;
+    if (!orbit) return;
+    tamanhosDosRotulos.current = ORDER.map((id) => {
+      const n = orbit.querySelector<HTMLElement>(`#ep-entry-${id} .ep-portal-name`);
+      return { w: n?.offsetWidth ?? 0, h: n?.offsetHeight ?? 0 };
+    });
+    sujo.current = true;
+  }, [foco, pendentes]);
 
   // Depth: the scene leans a few pixels toward the finger, or with the phone.
   useParalaxe(orbitRef, !reducedMotion);
@@ -359,7 +512,7 @@ export function Constelacao({ fracao }: { fracao: number }) {
       try { evento.currentTarget.setPointerCapture(evento.pointerId); } catch { /* the pointer is already gone */ }
       return;
     }
-    const delta = faseDoArrasto(evento.clientX - a.x, largura.current);
+    const delta = faseDoArrastoPx(evento.clientX - a.x, enq.current?.orbita.rx ?? 120);
     const segundos = (evento.timeStamp - a.t) / 1000;
     fase.current += delta;
     velocidade.current = velocidadeSuavizada(velocidade.current, delta, segundos);
@@ -427,36 +580,30 @@ export function Constelacao({ fracao }: { fracao: number }) {
       <div className="ep-orbit-track ep-orbit-track-inner" aria-hidden="true" />
       <div className="ep-chao" aria-hidden="true" />
       <AnelXp fracao={fracao} />
-      <canvas ref={canvasTrasRef} className="ep-orbes-gl" data-camada="tras" aria-hidden="true" />
       <div className="ep-avatar-stage">
         <div className="ep-avatar-halo" aria-hidden="true" />
-        <Suspense fallback={null}>
-          <AuraElemental
-            colour={perfil?.colour ?? AURA_SEM_SIGNO.colour}
-            modality={perfil?.modality ?? AURA_SEM_SIGNO.modality}
-            scale={auraScale(nivelDoMago)}
-            reducedMotion={reducedMotion}
-          />
-        </Suspense>
+        {/* With the effects scene the aura is drawn there; until it starts, or if it gives up, the plain gradient holds its place. */}
+        {glAtivo ? null : <Suspense fallback={null}>
+          <AuraElemental colour={aura.cor} modality={aura.modalidade} scale={aura.escala} reducedMotion={reducedMotion} soGradiente />
+        </Suspense>}
         {/* The created mage shows from the bust up; without one, the elemental body stays. */}
         {mago ? <Mago escolhas={mago} quadro="busto" className="ep-elemental-body ep-mago-torso" rotulo={`${user.name}, seu mago`} />
           : <img className="ep-elemental-body" src="/sanctuary/elemental-body-v1.png" width={913} height={1723} alt="Personagem elemental com vestes escuras, detalhes dourados e cristal luminoso" draggable={false} />}
-        <div className="ep-corpo-tinge" key={emFoco} style={{ '--element-accent': ACENTO[emFoco] } as CSSProperties} aria-hidden="true" />
+        {/* The 2D tint is masked by the elemental body: only that body, and only without the scene's own light. */}
+        {glAtivo || mago ? null : <div className="ep-corpo-tinge" key={emFoco} style={{ '--element-accent': ACENTO[emFoco] } as CSSProperties} aria-hidden="true" />}
       </div>
-      <div className="ep-arte-2d" aria-hidden="true">{ORDER.map((id, index) => {
-        const g = geometria(index, FASE_FRENTE, 390);
-        return <div key={id} className="ep-arte-pos" data-orbita={index} data-pendente={(pendentes[id] ?? 0) > 0 ? '' : undefined}
-          style={{ '--element-accent': ACENTO[id], '--ordem': index, '--carga': cargas[index], '--orbit-x': g.orbitaX, '--orbit-y': g.orbitaY, '--orbit-scale': g.escala, '--orbit-opacity': g.opacidade, zIndex: g.z } as CSSProperties}>
+      <div className="ep-arte-2d" aria-hidden="true">{ORDER.map((id, index) => (
+        <div key={id} className="ep-arte-pos" data-orbita={index} data-pendente={(pendentes[id] ?? 0) > 0 ? '' : undefined}
+          style={{ '--element-accent': ACENTO[id], '--ordem': index, '--carga': cargas[index] } as CSSProperties}>
           <div className="ep-arte"><ElementMagic id={id} animated /></div>
-        </div>;
-      })}</div>
-      <canvas ref={canvasRef} className="ep-orbes-gl" data-camada="frente" aria-hidden="true" />
+        </div>
+      ))}</div>
+      <canvas ref={canvasRef} className="ep-efeitos-gl" aria-hidden="true" />
       <nav className="ep-portals" aria-label="Escolha um elemento" onKeyDown={aoTeclar}>{ORDER.map((id, index) => {
-        const g = geometria(index, FASE_FRENTE, 390);
         const pendente = pendentes[id] ?? 0;
         const nome = ELEMENTS[id].name;
         return <div key={id} className="ep-orbit-position" data-orbita={index} data-frente={index === foco ? '' : undefined} data-pendente={pendente > 0 ? '' : undefined}
-          style={{ '--element-accent': ACENTO[id], '--ordem': index, '--carga': cargas[index], '--orbit-x': g.orbitaX, '--orbit-y': g.orbitaY, '--orbit-scale': g.escala, '--orbit-opacity': g.opacidade, zIndex: g.z } as CSSProperties}>
+          style={{ '--element-accent': ACENTO[id], '--ordem': index, '--carga': cargas[index] } as CSSProperties}>
           <Link id={`ep-entry-${id}`} to={elementHref(id)} className="ep-portal" draggable={false} data-indice={index}
             aria-label={`${nome}, nível ${niveis[id]}${pendente > 0 ? `, ${textoDePendentes(pendente)}` : ''}`}
             onPointerEnter={(evento) => { if (evento.pointerType === 'mouse') pairando.current = index; }}
