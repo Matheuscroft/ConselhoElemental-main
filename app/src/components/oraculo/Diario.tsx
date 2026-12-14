@@ -8,6 +8,7 @@ import { diaPorExtenso } from './datas';
 import { CartasNoTempo } from './NoTempo';
 import { ExportarOraculo } from './ExportarOraculo';
 import type { OraculoParaExportar } from '@/lib/oraculo/exportar';
+import { filtrarPorBaralho, nomeDoBaralho, type MeuBaralho } from '@/lib/oraculo/meus-baralhos';
 
 const POR_VEZ = 30;
 
@@ -28,15 +29,28 @@ export function LinhaDaLeitura({ leitura, hoje, aoAbrir }: { leitura: Leitura; h
   </button></li>;
 }
 
-export function Diario({ leituras, mares = [], exportar, hoje, aoAbrir, aoApagarTodas, aoComecar }: { leituras: readonly Leitura[]; mares?: readonly RegistroMare[]; /** O que vai no arquivo; sem isso, a tela não oferece exportar. */ exportar?: OraculoParaExportar; hoje: string; aoAbrir: (id: string) => void; aoApagarTodas: () => void; aoComecar: () => void }) {
-  const [termo, setTermo] = useState(''), [quantas, setQuantas] = useState(POR_VEZ);
-  if (!leituras.length) return <div className="orac-vazio">
+export function Diario({ leituras: todas, mares = [], baralhos = [], exportar, hoje, aoAbrir, aoApagarTodas, aoComecar }: { leituras: readonly Leitura[]; mares?: readonly RegistroMare[]; /** Meus baralhos (fase 4), para filtrar. */ baralhos?: readonly MeuBaralho[]; /** O que vai no arquivo; sem isso, a tela não oferece exportar. */ exportar?: OraculoParaExportar; hoje: string; aoAbrir: (id: string) => void; aoApagarTodas: () => void; aoComecar: () => void }) {
+  const [termo, setTermo] = useState(''), [quantas, setQuantas] = useState(POR_VEZ), [filtro, setFiltro] = useState('todos');
+  // As escolhas do filtro: só os baralhos que aparecem nas leituras ou estão cadastrados.
+  const usados = new Map<string, string>();
+  for (const item of baralhos) usados.set(item.id, item.nome);
+  for (const item of todas) if (item.baralho && !usados.has(item.baralho.id)) usados.set(item.baralho.id, nomeDoBaralho(item.baralho, baralhos));
+  const temApp = todas.some(item => item.modo === 'virtual'), semNome = todas.some(item => item.modo === 'fisica' && !item.baralho);
+  const leituras = filtrarPorBaralho(todas, usados.has(filtro) || ['app', 'sem-nome'].includes(filtro) ? filtro : 'todos');
+  if (!todas.length) return <div className="orac-vazio">
     <p>Seu diário começa na primeira leitura. Aqui ficam as cartas, a pergunta e o que você anotou, para reler com outros olhos.</p>
     <button type="button" className="ds-botao" data-tipo="secundario" onClick={aoComecar}>Fazer uma leitura</button>
   </div>;
   const achadas = buscarLeituras(leituras, termo);
   return <>
-    <CartasNoTempo leituras={leituras} mares={mares} hoje={hoje} />
+    {usados.size > 0 && <label className="orac-campo">Baralho
+      <select value={filtro} onChange={event => { setFiltro(event.target.value); setQuantas(POR_VEZ); }}>
+        <option value="todos">Todos</option>
+        {temApp && <option value="app">O baralho do app</option>}
+        {[...usados].map(([idDoBaralho, nome]) => <option key={idDoBaralho} value={idDoBaralho}>{nome}</option>)}
+        {semNome && <option value="sem-nome">Meu baralho, sem dizer qual</option>}
+      </select></label>}
+    {leituras.length ? <CartasNoTempo key={filtro} leituras={leituras} mares={mares} hoje={hoje} /> : <p className="orac-nota">Nenhuma leitura com esse baralho.</p>}
     <label className="orac-campo">Procurar por carta ou pergunta
       <input type="search" value={termo} onChange={event => { setTermo(event.target.value); setQuantas(POR_VEZ); }} /></label>
     <p className="orac-nota" role="status">{termo ? (achadas.length ? `${achadas.length} de ${leituras.length} leituras` : 'Nenhuma leitura com esse nome.') : ''}</p>
@@ -48,7 +62,7 @@ export function Diario({ leituras, mares = [], exportar, hoje, aoAbrir, aoApagar
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Apagar todo o diário?</AlertDialogTitle>
-          <AlertDialogDescription>{leituras.length === 1 ? 'A leitura guardada sai' : `As ${leituras.length} leituras saem`} do diário, com perguntas e anotações, e as fotos da mesa saem deste aparelho. Não dá para desfazer.</AlertDialogDescription>
+          <AlertDialogDescription>{todas.length === 1 ? 'A leitura guardada sai' : `As ${todas.length} leituras saem`} do diário, com perguntas e anotações, e as fotos da mesa saem deste aparelho. Não dá para desfazer.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter><AlertDialogCancel>Manter o diário</AlertDialogCancel><AlertDialogAction onClick={aoApagarTodas}>Apagar tudo</AlertDialogAction></AlertDialogFooter>
       </AlertDialogContent>

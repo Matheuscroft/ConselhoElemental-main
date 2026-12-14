@@ -3,7 +3,7 @@ import { ArrowLeft, RotateCw, Trash2 } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cartaPorId } from '@/lib/oraculo/cartas';
-import { abandonar, anotar, colocar, concluir, cortar, embaralhar, escolher, marcarRevisita, podeConcluir, proximaPosicao, responderRevisita, retirar, virar, type Gesto, type Leitura, type PrazoDeRevisita } from '@/lib/oraculo/leitura';
+import { abandonar, anotar, colocar, concluir, cortar, embaralhar, escolher, marcarRevisita, podeConcluir, proximaPosicao, responderRevisita, retirar, trocarBaralho, virar, type Gesto, type Leitura, type PrazoDeRevisita } from '@/lib/oraculo/leitura';
 import type { NotaDaCarta } from '@/lib/oraculo/notas';
 import { etapaDoRitual, etapaNaMesa } from '@/lib/oraculo/ritual';
 import { padroesDaLeitura } from '@/lib/oraculo/paralelos';
@@ -23,6 +23,7 @@ import { Revelacao } from './Revelacao';
 import { PassoNaMesa } from './Ritual';
 import { diaPorExtenso } from './datas';
 import { FotoDaMesa } from './FotoDaMesa';
+import { baralhoUsado, nomeDoBaralho, type MeuBaralho } from '@/lib/oraculo/meus-baralhos';
 
 /**
  * Os paralelos dentro da leitura (fase 3): só curiosidades, a partir de três cartas. Aparecem com a mesa inteira virada,
@@ -84,7 +85,7 @@ function Revisitar({ leitura, hoje, aoMudar }: { leitura: Leitura; hoje: string;
 }
 
 /** Uma leitura, da primeira carta à anotação final; depois de guardada, a mesma tela serve para reler. */
-export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, notas = [], mares = [] }: { leitura: Leitura; hoje: string; aoMudar: (gesto: Gesto) => void; aoApagar: () => void; aoFechar: () => void; /** Minha anotação sobre cada carta, para lembrar ao lado do texto. */ notas?: readonly NotaDaCarta[]; /** A Maré, só para ler. */ mares?: readonly RegistroMare[] }) {
+export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, notas = [], mares = [], baralhos = [] }: { leitura: Leitura; /** Meus baralhos (fase 4), para dizer com qual foi a leitura física. */ baralhos?: readonly MeuBaralho[]; hoje: string; aoMudar: (gesto: Gesto) => void; aoApagar: () => void; aoFechar: () => void; /** Minha anotação sobre cada carta, para lembrar ao lado do texto. */ notas?: readonly NotaDaCarta[]; /** A Maré, só para ler. */ mares?: readonly RegistroMare[] }) {
   const id = useId(), textos = useRef<HTMLDivElement>(null);
   const [invertidas, setInvertidas] = useState(lerInvertidas), [mistura, setMistura] = useState(0);
   const [registrando, setRegistrando] = useState<Posicao | null>(null), [confirmar, setConfirmar] = useState<'apagar' | 'encerrar' | null>(null), [aviso, setAviso] = useState('');
@@ -98,7 +99,7 @@ export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, nota
 
   const embaralhando = aberta && virtual && !leitura.monte;
   const resultado = !embaralhando && !escolhendo && !revelando && !proxima && !!leitura.mesa.length && !fechadas;
-  const quando = `${diaPorExtenso(leitura.dia, hoje)}, ${virtual ? 'com o baralho do app' : 'com o seu baralho'}${leitura.estado === 'nao-terminada' ? '. Não terminada' : ''}`;
+  const quando = `${diaPorExtenso(leitura.dia, hoje)}, ${virtual ? 'com o baralho do app' : leitura.baralho ? `com o baralho ${nomeDoBaralho(leitura.baralho, baralhos)}` : 'com o seu baralho'}${leitura.estado === 'nao-terminada' ? '. Não terminada' : ''}`;
   const nomeDaLeitura = leitura.cartaDoDia ? 'Carta do dia' : leitura.tiragem.nome;
 
   // A imagem começa a carregar quando a carta vai para a mesa, para já estar pronta na virada.
@@ -192,6 +193,12 @@ export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, nota
       })}
     </div>
 
+    {!virtual && (leitura.baralho || baralhos.some(item => !item.guardado)) && <label className="orac-campo orac-qual-baralho">Com qual baralho
+      <select value={leitura.baralho?.id ?? ''} onChange={event => { const novo = baralhos.find(item => item.id === event.target.value); aoMudar(atual => trocarBaralho(atual, novo && baralhoUsado(novo))); setAviso(novo ? `Leitura com o baralho ${novo.nome}.` : 'Leitura sem dizer o baralho.'); }}>
+        {baralhos.filter(item => !item.guardado || item.id === leitura.baralho?.id).map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}
+        {leitura.baralho && !baralhos.some(item => item.id === leitura.baralho!.id) && <option value={leitura.baralho.id}>{leitura.baralho.nome}</option>}
+        <option value="">Sem dizer qual</option>
+      </select></label>}
     {!virtual && <FotoDaMesa leitura={leitura.id} />}
 
     {leitura.mesa.some(item => item.virada) && <section className="orac-conjunto" aria-labelledby={`${id}-conjunto`}>

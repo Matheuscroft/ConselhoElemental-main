@@ -10,6 +10,7 @@ import { lerNotas } from '@/lib/oraculo/notas';
 import { lerTiragensProprias } from '@/lib/oraculo/tiragens-proprias';
 import { lerCuidados } from '@/lib/oraculo/cuidado';
 import { lerEstudo } from '@/lib/oraculo/estudo';
+import { lerBaralhos } from '@/lib/oraculo/meus-baralhos';
 import { useAppStore } from '@/stores/appStore';
 import '@/styles/elemental-design-system.css';
 
@@ -22,15 +23,17 @@ export default function Oraculo() {
   const mares = useAppStore(state => state.mares);
   const guardadoEstudo = useAppStore(state => state.estudoDoOraculo);
   const estudo = useMemo(() => lerEstudo(guardadoEstudo), [guardadoEstudo]);
+  const guardadosBaralhos = useAppStore(state => state.baralhosDoOraculo);
+  const baralhos = useMemo(() => lerBaralhos(guardadosBaralhos), [guardadosBaralhos]);
   const { dados, nascimento } = useAstrologia();
   const mapa = useMemo(() => nascimento && mapaPronto(dados, nascimento) ? calcularMapa(nascimento, dados) : null, [dados, nascimento]);
-  const { guardarLeitura, mudarLeitura, apagarLeitura, apagarLeituras, salvarNotaDaCarta, salvarTiragem, apagarTiragem, registrarCuidado, apagarCuidado, guardarEstudo } = useAppStore.getState();
+  const { guardarLeitura, mudarLeitura, apagarLeitura, apagarLeituras, salvarNotaDaCarta, salvarTiragem, apagarTiragem, registrarCuidado, apagarCuidado, guardarEstudo, salvarBaralho, apagarBaralho } = useAppStore.getState();
   // O que veio da conta é conferido: uma linha que não é uma leitura não aparece, mas também não é apagada.
   const leituras = useMemo(() => lerLeituras(guardadas), [guardadas]);
   const notas = useMemo(() => lerNotas(guardadasNotas), [guardadasNotas]);
   const tiragens = useMemo(() => lerTiragensProprias(guardadasTiragens), [guardadasTiragens]);
   const cuidados = useMemo(() => lerCuidados(guardadosCuidados), [guardadosCuidados]);
   return <AppLayout>
-    <Modulo hoje={chaveDoDia(new Date())} acervo={{ leituras, guardar: guardarLeitura, mudar: mudarLeitura, apagar: apagarLeitura, apagarTodas: apagarLeituras, notas, anotarCarta: (carta, texto) => salvarNotaDaCarta(carta, texto), tiragens, salvarTiragem, apagarTiragem, cuidados, registrarCuidado, apagarCuidado, mares, mapa, estudo, guardarEstudo }} />
+    <Modulo hoje={chaveDoDia(new Date())} acervo={{ leituras, guardar: guardarLeitura, mudar: mudarLeitura, apagar: apagarLeitura, apagarTodas: apagarLeituras, notas, anotarCarta: (carta, texto) => salvarNotaDaCarta(carta, texto), tiragens, salvarTiragem, apagarTiragem, cuidados, registrarCuidado, apagarCuidado, mares, mapa, estudo, guardarEstudo, baralhos, salvarBaralho, apagarBaralho }} />
   </AppLayout>;
 }

@@ -164,6 +164,8 @@ export function toRecords(states: SavedStates): SyncRow[] {
   items(core.tiragensDoOraculo ?? [], 'tiragensDoOraculo').forEach((item, index) => add('oracle_entries', idOf(item, 'tiragensDoOraculo'), 'tiragem', null, index, item));
   items(core.cuidadosDoBaralho ?? [], 'cuidadosDoBaralho').forEach((item, index) => add('oracle_entries', idOf(item, 'cuidadosDoBaralho'), 'baralho', null, index, item));
   items(core.estudoDoOraculo ?? [], 'estudoDoOraculo').forEach((item, index) => add('oracle_entries', idOf(item, 'estudoDoOraculo'), 'estudo', null, index, item));
+  // Meus baralhos: o mesmo tipo `baralho` do cuidado, separado pelo prefixo do id (sem migração).
+  items(core.baralhosDoOraculo ?? [], 'baralhosDoOraculo').forEach((item, index) => add('oracle_entries', idOf(item, 'baralhosDoOraculo'), 'baralho', null, index, item));
   // Metas da estação, do signo e da Lua (ADR-015): one row per goal; the id is the period's, the same in every device.
   items(core.metasDoCeu ?? [], 'metasDoCeu').forEach((item, index) => add('period_goals', idOf(item, 'metasDoCeu'), idOf(item, 'metasDoCeu', 'tipo'), null, index, item));
   // Astrolábio (ADR-013): one row per person whose chart is compared with the owner's.
@@ -206,6 +208,8 @@ export function fromRecords(rows: readonly SyncRow[]): SavedStates {
     .filter(row => row.table === table && (kind === undefined || row.kind === kind) && (parentId === undefined || row.parentId === parentId))
     .sort(order);
   const datas = (table: SyncTable, kind?: string | null) => of(table, kind).map(row => row.data);
+  const doBaralho = datas('oracle_entries', 'baralho'), ehMeuBaralho = (data: Data) => String(data.id ?? '').startsWith('meu-baralho-');
+  const baralhosDoOraculo = doBaralho.filter(ehMeuBaralho), cuidadosDoBaralho = doBaralho.filter(data => !ehMeuBaralho(data));
 
   /** Flat: each encargo or ciclo, then its steps, each naming its parent (the row's parent). */
   const tree = (kind: 'task' | 'habit'): Data[] => {
@@ -256,7 +260,8 @@ export function fromRecords(rows: readonly SyncRow[]): SavedStates {
     ...(of('oracle_entries', 'leitura').length ? { leiturasDoOraculo: datas('oracle_entries', 'leitura') } : {}),
     ...(of('oracle_entries', 'nota').length ? { notasDoOraculo: datas('oracle_entries', 'nota') } : {}),
     ...(of('oracle_entries', 'tiragem').length ? { tiragensDoOraculo: datas('oracle_entries', 'tiragem') } : {}),
-    ...(of('oracle_entries', 'baralho').length ? { cuidadosDoBaralho: datas('oracle_entries', 'baralho') } : {}),
+    ...(cuidadosDoBaralho.length ? { cuidadosDoBaralho } : {}),
+    ...(baralhosDoOraculo.length ? { baralhosDoOraculo } : {}),
     ...(of('oracle_entries', 'estudo').length ? { estudoDoOraculo: datas('oracle_entries', 'estudo') } : {}),
     ...(of('period_goals').length ? { metasDoCeu: datas('period_goals') } : {}),
     ...(of('astro_entries', 'pessoa').length ? { pessoasDoAstrolabio: datas('astro_entries', 'pessoa') } : {}),

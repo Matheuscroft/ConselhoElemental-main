@@ -3,11 +3,15 @@ import { ArrowRight } from 'lucide-react';
 import { abrirLeitura, LIMITES, type Leitura, type ModoDaLeitura } from '@/lib/oraculo/leitura';
 import { IDEIAS_DE_PERGUNTA } from '@/lib/oraculo/ritual';
 import type { Tiragem } from '@/lib/oraculo/tiragens';
+import { baralhoUsado, type MeuBaralho } from '@/lib/oraculo/meus-baralhos';
 import { guardarRitual, lerRitual } from './preferencias';
 import { RitualDeAbertura } from './Ritual';
 
 /** `propria`: a tiragem criada pela pessoa vai inteira para a leitura, que não a acharia pelo id. */
-export function NovaLeitura({ hoje, tiragem, propria, aoAbrir }: { hoje: string; tiragem: Tiragem; propria?: boolean; aoAbrir: (leitura: Leitura) => void }) {
+/** `ultimo`: o baralho da última leitura física, que já vem escolhido. */
+export function NovaLeitura({ hoje, tiragem, propria, baralhos = [], ultimo, aoAbrir }: { hoje: string; tiragem: Tiragem; propria?: boolean; baralhos?: readonly MeuBaralho[]; ultimo?: string; aoAbrir: (leitura: Leitura) => void }) {
+  const ativos = baralhos.filter(item => !item.guardado);
+  const [qual, setQual] = useState(() => ativos.some(item => item.id === ultimo) ? ultimo! : ''), escolhido = ativos.find(item => item.id === qual);
   const [modo, setModo] = useState<ModoDaLeitura>('virtual'), [versao, setVersao] = useState<string>();
   const [pergunta, setPergunta] = useState(''), [dia, setDia] = useState(hoje), [erro, setErro] = useState('');
   const [ritual, setRitual] = useState(lerRitual), [noRitual, setNoRitual] = useState(false);
@@ -15,7 +19,7 @@ export function NovaLeitura({ hoje, tiragem, propria, aoAbrir }: { hoje: string;
   const quando = modo === 'fisica' ? dia : hoje;
   const criar = (texto: string) => {
     try {
-      aoAbrir(abrirLeitura({ modo, tiragem: propria ? tiragem : tiragem.id, versao, pergunta: texto, ritual }, { id: crypto.randomUUID(), dia: quando, registradaEm: new Date().toISOString() }));
+      aoAbrir(abrirLeitura({ modo, tiragem: propria ? tiragem : tiragem.id, versao, pergunta: texto, ritual, ...(modo === 'fisica' && escolhido ? { baralho: baralhoUsado(escolhido) } : {}) }, { id: crypto.randomUUID(), dia: quando, registradaEm: new Date().toISOString() }));
     } catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não deu para abrir a leitura.'); setNoRitual(false); }
   };
   const abrir = (event: FormEvent) => {
@@ -29,7 +33,7 @@ export function NovaLeitura({ hoje, tiragem, propria, aoAbrir }: { hoje: string;
   if (noRitual) return <RitualDeAbertura perguntaInicial={pergunta} rotuloFinal={rotulo} aoCancelar={() => setNoRitual(false)} aoTerminar={texto => { setPergunta(texto); criar(texto); }} />;
 
   const versaoAtual = tiragem.versoes.find(item => item.id === versao) ?? tiragem.versoes[0];
-  const resumo = [modo === 'virtual' ? 'Baralho do app' : 'Meu baralho', tiragem.versoes.length > 1 && versaoAtual.nome, ritual && 'com ritual'].filter(Boolean).join(' · ');
+  const resumo = [modo === 'virtual' ? 'Baralho do app' : escolhido?.nome ?? 'Meu baralho', tiragem.versoes.length > 1 && versaoAtual.nome, ritual && 'com ritual'].filter(Boolean).join(' · ');
 
   return <form className="orac-nova" onSubmit={abrir}>
     {!ritual && <span className="orac-pergunta-moldura"><textarea rows={2} aria-label="Sua pergunta (opcional)" maxLength={LIMITES.pergunta} value={pergunta} onChange={event => setPergunta(event.target.value)} placeholder="Escreva a sua pergunta, se quiser" /></span>}
@@ -52,6 +56,12 @@ export function NovaLeitura({ hoje, tiragem, propria, aoAbrir }: { hoje: string;
 
         {tiragem.versoes.length > 1 && <label className="orac-campo">O que as cartas mostram
           <select value={versaoAtual.id} onChange={event => setVersao(event.target.value)}>{tiragem.versoes.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</select></label>}
+
+        {modo === 'fisica' && ativos.length > 0 && <label className="orac-campo">Com qual baralho
+          <select value={qual} onChange={event => setQual(event.target.value)}>
+            {ativos.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}
+            <option value="">Sem dizer qual</option>
+          </select></label>}
 
         {modo === 'fisica' && <label className="orac-campo">Dia da leitura
           <input type="date" max={hoje} value={dia} onChange={event => setDia(event.target.value)} /></label>}

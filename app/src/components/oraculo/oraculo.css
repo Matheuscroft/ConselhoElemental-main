@@ -232,6 +232,16 @@
 .orac-estudo-resposta h2, .orac-estudo-resposta p { margin: 0; }
 .orac-estudo-respostas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
+/* Meus baralhos (ADR-014, fase 4). */
+.orac-baralhos { display: grid; gap: 12px; }
+.orac-baralhos p { margin: 0; }
+.orac-baralhos-lista { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.orac-baralhos-lista > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--fio); }
+.orac-baralhos-lista > li[data-guardado] strong { opacity: .7; }
+.orac-baralhos-lista .orac-acoes { margin: 0; }
+.orac-baralho-form { display: grid; gap: 10px; width: 100%; }
+.orac-qual-baralho { margin-top: 24px; }
+
 /* Foto da mesa, só no aparelho (ADR-014, fase 4). */
 .orac-foto-mesa { display: grid; gap: 10px; margin: 24px 0 8px; }
 .orac-foto-mesa h3, .orac-foto-mesa p { margin: 0; }

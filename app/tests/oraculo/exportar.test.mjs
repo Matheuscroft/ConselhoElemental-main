@@ -53,10 +53,10 @@ test('marcando, cada uma entra no seu lugar', () => {
 
 test('CSV: BOM, uma linha por carta virada, em ordem de dia, e a leitura sem carta numa linha só', () => {
   const linhas = paraCsv(oraculo().leituras, NADA).replace(/^﻿/, '').trim().split('\r\n');
-  assert.equal(linhas[0], 'dia,registrada_em,modo,estado,tiragem,posicao,carta_id,carta,invertida,revisitar_em');
+  assert.equal(linhas[0], 'dia,registrada_em,modo,estado,tiragem,baralho,posicao,carta_id,carta,invertida,revisitar_em');
   assert.equal(linhas.length, 1 + 1 + 2);
-  assert.match(linhas[1], /^2026-12-01,.*,virtual,em andamento,Uma carta,,,,,$/);
-  assert.match(linhas[2], /^2026-12-10,.*,física,em andamento,Três cartas,Situação,maior-lua,A Lua,sim,2026-12-17$/);
+  assert.match(linhas[1], /^2026-12-01,.*,virtual,em andamento,Uma carta,do app,,,,,$/);
+  assert.match(linhas[2], /^2026-12-10,.*,física,em andamento,Três cartas,,Situação,maior-lua,A Lua,sim,2026-12-17$/);
   assert.ok(paraCsv(oraculo().leituras, TUDO).includes(`"'=HYPERLINK(""x"")"`), 'pergunta que parece fórmula vira texto');
 });
 

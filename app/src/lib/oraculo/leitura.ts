@@ -7,6 +7,7 @@
 import { acasoDoAparelho, cortado, embaralhado, type Acaso, type CartaDoBaralho } from './baralho';
 import { cartaExiste } from './cartas';
 import { tiragemPorId, type Posicao, type Tiragem } from './tiragens';
+import { usadoValido, type BaralhoUsado } from './meus-baralhos';
 
 export const LIMITES = { pergunta: 300, anotacao: 4000 } as const;
 
@@ -35,6 +36,8 @@ export interface Leitura {
   ritual?: true;
   /** Cópia da tiragem como era na hora. */
   tiragem: { id: string; versao: string; nome: string; posicoes: Posicao[] };
+  /** Na física (fase 4): com qual dos meus baralhos, com o nome como era. Sem ele, "o seu baralho". */
+  baralho?: BaralhoUsado;
   mesa: CartaNaMesa[];
   anotacao?: string;
   /** Revisitar (fase 2): em que dia a leitura volta e o que a pessoa respondeu. Texto livre, sem nota de acerto. */
@@ -50,7 +53,7 @@ export interface Revisita { prazo: PrazoDeRevisita; /** `YYYY-MM-DD`: a partir d
 /** Uma mudança numa leitura: recebe a versão mais recente e devolve a próxima. */
 export type Gesto = (leitura: Leitura) => Leitura;
 /** `tiragem` é o id de uma pronta ou a própria tiragem, já montada (as próprias moram na conta, não no código). */
-export interface EntradaDaLeitura { modo: ModoDaLeitura; tiragem: string | Tiragem; versao?: string; pergunta?: string; cartaDoDia?: boolean; ritual?: boolean }
+export interface EntradaDaLeitura { modo: ModoDaLeitura; tiragem: string | Tiragem; versao?: string; pergunta?: string; cartaDoDia?: boolean; ritual?: boolean; baralho?: BaralhoUsado }
 export interface Registro { id: string; dia: string; registradaEm: string }
 
 const DIA = /^\d{4}-\d{2}-\d{2}$/;
@@ -74,9 +77,11 @@ export function abrirLeitura(entrada: EntradaDaLeitura, { id, dia, registradaEm 
   if (!tiragem || !versao) throw new Error('Tiragem desconhecida.');
   if (entrada.cartaDoDia && versao.posicoes.length !== 1) throw new Error('A carta do dia é uma carta só.');
   const pergunta = texto(entrada.pergunta, LIMITES.pergunta, 'A pergunta');
+  if (entrada.baralho && (entrada.modo !== 'fisica' || !usadoValido(entrada.baralho))) throw new Error('O baralho vale só para a leitura física.');
   return {
     id, modo: entrada.modo, estado: 'aberta', registradaEm, dia, ...(pergunta ? { pergunta } : {}), ...(entrada.cartaDoDia ? { cartaDoDia: true as const } : {}), ...(entrada.ritual ? { ritual: true as const } : {}),
     tiragem: { id: tiragem.id, versao: versao.id, nome: tiragem.nome, posicoes: versao.posicoes.map(posicao => ({ ...posicao })) },
+    ...(entrada.baralho ? { baralho: { id: entrada.baralho.id, nome: entrada.baralho.nome } } : {}),
     mesa: [],
   };
 }
@@ -192,6 +197,13 @@ export function concluir(leitura: Leitura): Leitura {
   if (!podeConcluir(leitura)) throw new Error('Ainda falta carta para abrir.');
   return encerrar(leitura, 'concluida');
 }
+/** Na física, em qualquer estado: dizer (ou trocar) com qual baralho a leitura foi feita. Sem baralho, volta a "o seu baralho". */
+export function trocarBaralho(leitura: Leitura, baralho?: BaralhoUsado): Leitura {
+  exigirModo(leitura, 'fisica');
+  const copia = { ...leitura };
+  delete copia.baralho;
+  return baralho ? { ...copia, baralho: { id: baralho.id, nome: baralho.nome } } : copia;
+}
 /** Fica no diário como não terminada, com o que já estava na mesa. */
 export function abandonar(leitura: Leitura): Leitura {
   exigirAberta(leitura);
@@ -210,6 +222,7 @@ const revisitaValida = (valor: unknown): boolean => valor === undefined || (obje
 function leituraValida(item: unknown): item is Leitura {
   if (!objeto(item) || typeof item.id !== 'string' || typeof item.registradaEm !== 'string' || typeof item.dia !== 'string' || !DIA.test(item.dia)) return false;
   if ((item.modo !== 'fisica' && item.modo !== 'virtual') || !ESTADOS.has(item.estado) || !revisitaValida(item.revisita)) return false;
+  if (item.baralho !== undefined && !usadoValido(item.baralho)) return false;
   if (!objeto(item.tiragem) || !Array.isArray(item.tiragem.posicoes) || !Array.isArray(item.mesa)) return false;
   if (!item.tiragem.posicoes.every(posicao => objeto(posicao) && typeof posicao.id === 'string')) return false;
   const posicoes = new Set<unknown>(item.tiragem.posicoes.map(posicao => posicao.id));

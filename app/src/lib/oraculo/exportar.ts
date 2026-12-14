@@ -10,6 +10,7 @@ import type { EstudoDaCarta } from './estudo';
 import type { Leitura } from './leitura';
 import type { NotaDaCarta } from './notas';
 import type { TiragemPropria } from './tiragens-proprias';
+import type { MeuBaralho } from './meus-baralhos';
 
 export interface OpcoesDeExportacao { incluirPerguntas: boolean; incluirAnotacoes: boolean }
 export interface OraculoParaExportar {
@@ -18,6 +19,7 @@ export interface OraculoParaExportar {
   tiragens: readonly TiragemPropria[];
   cuidados: readonly CuidadoDoBaralho[];
   estudo: readonly EstudoDaCarta[];
+  baralhos?: readonly MeuBaralho[];
 }
 
 const BOM = String.fromCharCode(0xFEFF);
@@ -34,13 +36,14 @@ const so = <T,>(incluir: boolean, valor: T | undefined) => incluir && valor ? va
 
 /** CSV com BOM (abre certo no Excel): uma linha por carta virada; a leitura sem carta virada sai numa linha só. */
 export function paraCsv(leituras: readonly Leitura[], { incluirPerguntas, incluirAnotacoes }: OpcoesDeExportacao): string {
-  const cabecalho = ['dia', 'registrada_em', 'modo', 'estado', 'tiragem', 'posicao', 'carta_id', 'carta', 'invertida', 'revisitar_em',
+  const cabecalho = ['dia', 'registrada_em', 'modo', 'estado', 'tiragem', 'baralho', 'posicao', 'carta_id', 'carta', 'invertida', 'revisitar_em',
     ...(incluirPerguntas ? ['pergunta'] : []), ...(incluirAnotacoes ? ['anotacao_da_carta', 'anotacao_da_leitura', 'resposta_da_revisita'] : [])];
   const linhas = emOrdem(leituras).flatMap(leitura => {
     const viradas = leitura.mesa.filter(item => item.virada);
     const nomeDaPosicao = (id: string) => leitura.tiragem.posicoes.find(posicao => posicao.id === id)?.nome ?? id;
     const comum = (item?: Leitura['mesa'][number]) => [
       leitura.dia, leitura.registradaEm, MODO[leitura.modo], ESTADO[leitura.estado], leitura.cartaDoDia ? 'Carta do dia' : leitura.tiragem.nome,
+      leitura.modo === 'virtual' ? 'do app' : leitura.baralho?.nome ?? '',
       item ? nomeDaPosicao(item.posicao) : '', item?.carta ?? '', item ? nomeDaCarta(item.carta) : '', item ? (item.invertida ? 'sim' : 'não') : '',
       leitura.revisita?.dia ?? '',
       ...(incluirPerguntas ? [leitura.pergunta ?? ''] : []),
@@ -59,7 +62,7 @@ export function paraJson(oraculo: OraculoParaExportar, { incluirPerguntas, inclu
     leituras: emOrdem(oraculo.leituras).map(leitura => ({
       dia: leitura.dia, registradaEm: leitura.registradaEm, modo: leitura.modo, estado: leitura.estado,
       ...(leitura.cartaDoDia ? { cartaDoDia: true } : {}), ...(leitura.ritual ? { ritual: true } : {}),
-      tiragem: { id: leitura.tiragem.id, nome: leitura.tiragem.nome },
+      tiragem: { id: leitura.tiragem.id, nome: leitura.tiragem.nome }, baralho: leitura.baralho,
       pergunta: so(incluirPerguntas, leitura.pergunta),
       cartas: leitura.mesa.filter(item => item.virada).map(item => ({
         posicao: { id: item.posicao, nome: leitura.tiragem.posicoes.find(posicao => posicao.id === item.posicao)?.nome ?? item.posicao },
@@ -71,7 +74,8 @@ export function paraJson(oraculo: OraculoParaExportar, { incluirPerguntas, inclu
     })),
     tiragensProprias: oraculo.tiragens.map(tiragem => ({ id: tiragem.id, nome: tiragem.nome, descricao: tiragem.descricao, posicoes: tiragem.posicoes.map(({ id, nome, pergunta }) => ({ id, nome, pergunta })) })),
     anotacoesDasCartas: incluirAnotacoes ? oraculo.notas.map(nota => ({ carta: { id: nota.carta, nome: nomeDaCarta(nota.carta) }, texto: nota.texto, atualizadaEm: nota.atualizadaEm })) : undefined,
-    cuidadosDoBaralho: [...oraculo.cuidados].sort((a, b) => a.dia.localeCompare(b.dia)).map(cuidado => ({ tipo: cuidado.tipo, dia: cuidado.dia, nota: so(incluirAnotacoes, cuidado.nota) })),
+    cuidadosDoBaralho: [...oraculo.cuidados].sort((a, b) => a.dia.localeCompare(b.dia)).map(cuidado => ({ tipo: cuidado.tipo, dia: cuidado.dia, baralho: cuidado.baralho, nota: so(incluirAnotacoes, cuidado.nota) })),
+    meusBaralhos: (oraculo.baralhos ?? []).map(({ id, nome, nota, guardado }) => ({ id, nome, nota, guardado })),
     estudo: oraculo.estudo.map(item => ({ carta: { id: item.carta, nome: nomeDaCarta(item.carta) }, caixa: item.caixa, proxima: item.proxima, acertos: item.acertos, erros: item.erros })),
   }, null, 2);
 }
