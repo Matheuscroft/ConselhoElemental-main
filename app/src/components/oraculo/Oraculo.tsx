@@ -5,6 +5,7 @@ import { emOrdem } from '@/lib/oraculo/diario';
 import { abrirLeitura, cartaDoDia, revisitasPendentes, type Leitura, type ModoDaLeitura } from '@/lib/oraculo/leitura';
 import type { Acervo, Tiragens } from './acervo';
 import { Baralho } from './Baralho';
+import { CuidadoDoBaralho } from './CuidadoDoBaralho';
 import { FrenteDaCarta, VersoDaCarta } from './Carta';
 import { Diario, LinhaDaLeitura } from './Diario';
 import { LeituraNaMesa } from './LeituraNaMesa';
@@ -37,7 +38,10 @@ export function Oraculo({ acervo, hoje }: { acervo: Acervo; hoje: string }) {
       </TabsList>
       <TabsContent value="ler"><Ler leituras={acervo.leituras} hoje={hoje} aoAbrir={abrir} aoComecar={comecar} tiragens={{ proprias: acervo.tiragens, salvar: acervo.salvarTiragem, apagar: acervo.apagarTiragem }} /></TabsContent>
       <TabsContent value="diario"><Diario leituras={acervo.leituras} hoje={hoje} aoAbrir={abrir} aoApagarTodas={acervo.apagarTodas} aoComecar={() => irPara('ler')} /></TabsContent>
-      <TabsContent value="cartas"><Baralho livro={{ leituras: acervo.leituras, notas: acervo.notas, hoje, anotar: acervo.anotarCarta, aoAbrir: abrir }} /></TabsContent>
+      <TabsContent value="cartas">
+        <Baralho livro={{ leituras: acervo.leituras, notas: acervo.notas, hoje, anotar: acervo.anotarCarta, aoAbrir: abrir }} />
+        <CuidadoDoBaralho cuidados={acervo.cuidados} hoje={hoje} aoRegistrar={acervo.registrarCuidado} aoApagar={acervo.apagarCuidado} />
+      </TabsContent>
     </Tabs>
     <p className="orac-nota orac-rodape">O tarô aqui é um convite à reflexão: não prevê nada e não dá pontos.</p>
   </div>;

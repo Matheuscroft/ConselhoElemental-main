@@ -1,7 +1,7 @@
 ---
 title: "ADR-014: Módulo Oráculo (tarô)"
 date: "2026-12-10"
-status: "Aceito — decisões aprovadas por Matheus em 10/12/2026; fase 1 publicada em 11/12/2026, com a arte de 1909; fase 2 em andamento"
+status: "Aceito — decisões aprovadas por Matheus em 10/12/2026; fase 1 publicada em 11/12/2026, com a arte de 1909; fase 2 publicada em 14/12/2026"
 ---
 
 # ADR-014: Módulo Oráculo (tarô)
@@ -60,7 +60,9 @@ O centro do módulo é o **diário de leituras**. Sortear cartas é a parte fác
 - Ajuda com a pergunta: sugerir trocar "vai dar certo?" por "o que preciso enxergar?". É só sugestão; o app não bloqueia nem analisa a pergunta.
 - Cuidado do baralho: limpeza, consagração e descanso, com data. Se a pessoa quiser um lembrete recorrente, ela cria um ciclo comum; o módulo não cria hábito paralelo.
 
-**Como ficou (12/12/2026):** "Fazer com ritual" é uma marca na nova leitura, lembrada só neste aparelho. Respirar e formular a pergunta vêm antes de abrir a leitura, com cinco ideias de pergunta e a sugestão de trocar "vai dar certo?" por "o que preciso enxergar?"; os outros quatro passos aparecem num quadro na mesa, que segue o momento da leitura (`src/lib/oraculo/ritual.ts`). Todo passo tem "pular", e o quadro tem "Esconder o ritual". A leitura guarda `ritual: true`, sem migração. Os textos ficam "em revisão". O cuidado do baralho fica para depois.
+**Como ficou (12/12/2026):** "Fazer com ritual" é uma marca na nova leitura, lembrada só neste aparelho. Respirar e formular a pergunta vêm antes de abrir a leitura, com cinco ideias de pergunta e a sugestão de trocar "vai dar certo?" por "o que preciso enxergar?"; os outros quatro passos aparecem num quadro na mesa, que segue o momento da leitura (`src/lib/oraculo/ritual.ts`). Todo passo tem "pular", e o quadro tem "Esconder o ritual". A leitura guarda `ritual: true`, sem migração. Os textos ficam "em revisão".
+
+**O cuidado do baralho (14/12/2026):** fica na aba Cartas, abaixo das 78. Cada registro tem o tipo (limpeza, consagração ou descanso), o dia (até hoje) e uma nota opcional de até 500 caracteres. Mostra a última data de cada tipo e a lista, do mais novo ao mais antigo. Fica em `cuidadosDoBaralho` (`src/lib/oraculo/cuidado.ts`) e vira linhas de `kind` `baralho`, uma por registro, com id `cuidado-<uuid>`. Sem migração, sem lembrete próprio e sem pontos; o texto da tela sugere criar um ciclo comum para lembrar.
 
 ### Revisitar (fase 2)
 

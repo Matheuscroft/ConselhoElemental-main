@@ -179,3 +179,15 @@
   .orac-giro-frente { animation: none; }
   .orac-leque-cartas > span, .orac-grade li button { transition: none; }
 }
+
+/* ---------- Cuidado do baralho ---------- */
+.orac-cuidado { display: grid; gap: 14px; margin-top: 28px; }
+.orac-cuidado-ultimos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.orac-cuidado-ultimos div { display: grid; gap: 2px; padding: 10px; border: 1px solid var(--fio); border-radius: 12px; }
+.orac-cuidado-ultimos dt { font-size: var(--ds-text-small); color: var(--latao); }
+.orac-cuidado-ultimos dd { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.orac-cuidado form { display: grid; gap: 12px; }
+.orac-cuidado-lista { display: grid; margin: 0; padding: 0; list-style: none; }
+.orac-cuidado-lista li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; padding: 10px 0; border-top: 1px solid var(--fio); }
+.orac-cuidado-lista strong { font-weight: 600; }
+.orac-cuidado-lista p { margin: 2px 0 0; }

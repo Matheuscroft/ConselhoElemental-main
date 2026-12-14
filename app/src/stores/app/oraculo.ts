@@ -1,11 +1,12 @@
 /**
- * Módulo Oráculo (ADR-014): as leituras de tarô, as anotações sobre cada carta e as tiragens próprias, uma linha cada
- * em `oracle_entries` (`leitura`, `nota` e `tiragem`). Nenhuma ação daqui dá pontos nem toca nos ciclos. A tela grava a cada gesto: a carta que saiu
+ * Módulo Oráculo (ADR-014): as leituras de tarô, as anotações sobre cada carta, as tiragens próprias e o cuidado do
+ * baralho, uma linha cada em `oracle_entries` (`leitura`, `nota`, `tiragem` e `baralho`). Nenhuma ação daqui dá pontos nem toca nos ciclos. A tela grava a cada gesto: a carta que saiu
  * não muda depois.
  */
 import type { Gesto, Leitura } from '@/lib/oraculo/leitura';
 import { notaDaCarta, type NotaDaCarta } from '@/lib/oraculo/notas';
 import type { TiragemPropria } from '@/lib/oraculo/tiragens-proprias';
+import type { CuidadoDoBaralho } from '@/lib/oraculo/cuidado';
 import type { StoreSet } from './types';
 
 export function createOraculoSlice(set: StoreSet) {
@@ -31,5 +32,9 @@ export function createOraculoSlice(set: StoreSet) {
     },
     /** As leituras feitas com ela guardam a cópia das posições e continuam iguais. */
     apagarTiragem: (id: string) => { set(state => ({ tiragensDoOraculo: state.tiragensDoOraculo.filter(item => item.id !== id) })); },
+    cuidadosDoBaralho: [] as CuidadoDoBaralho[],
+    /** O registro chega montado e conferido (`registroDeCuidado`). */
+    registrarCuidado: (cuidado: CuidadoDoBaralho) => { set(state => ({ cuidadosDoBaralho: [...state.cuidadosDoBaralho.filter(item => item.id !== cuidado.id), cuidado] })); },
+    apagarCuidado: (id: string) => { set(state => ({ cuidadosDoBaralho: state.cuidadosDoBaralho.filter(item => item.id !== id) })); },
   };
 }

@@ -1,6 +1,7 @@
 import type { Gesto, Leitura } from '@/lib/oraculo/leitura';
 import type { NotaDaCarta } from '@/lib/oraculo/notas';
 import type { TiragemPropria } from '@/lib/oraculo/tiragens-proprias';
+import type { CuidadoDoBaralho } from '@/lib/oraculo/cuidado';
 
 /**
  * De onde a tela lê e onde ela grava as leituras. A tela grava a cada gesto (ADR-014) e não sabe onde: quando a
@@ -21,6 +22,10 @@ export interface Acervo {
   tiragens: readonly TiragemPropria[];
   salvarTiragem: (tiragem: TiragemPropria) => void;
   apagarTiragem: (id: string) => void;
+  /** O cuidado do baralho (fase 2): limpeza, consagração e descanso, com data. */
+  cuidados: readonly CuidadoDoBaralho[];
+  registrarCuidado: (cuidado: CuidadoDoBaralho) => void;
+  apagarCuidado: (id: string) => void;
 }
 
 /** O que a nova leitura precisa das tiragens próprias: a lista e as ações do editor. */
