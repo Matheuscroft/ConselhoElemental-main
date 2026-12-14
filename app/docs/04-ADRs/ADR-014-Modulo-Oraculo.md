@@ -1,7 +1,7 @@
 ---
 title: "ADR-014: Módulo Oráculo (tarô)"
 date: "2026-12-10"
-status: "Aceito — decisões aprovadas por Matheus em 10/12/2026; fase 1 publicada em 11/12/2026, com a arte de 1909; fase 2 publicada em 14/12/2026; fase 3 publicada em 14/12/2026; fase 4 em andamento"
+status: "Aceito — decisões aprovadas por Matheus em 10/12/2026; fase 1 publicada em 11/12/2026, com a arte de 1909; fase 2 publicada em 14/12/2026; fase 3 publicada em 14/12/2026; fase 4 publicada em 14/12/2026, com a IA a pedido como funcionalidade futura"
 ---
 
 # ADR-014: Módulo Oráculo (tarô)
@@ -165,6 +165,8 @@ Conferido em 10/12/2026, lendo pela API da Wikimedia Commons a página de cada a
 - Exportar segue a regra da Maré: só por ação da pessoa, e perguntas e anotações ficam fora a menos que ela marque.
 
 ## IA (fase 4)
+
+**Matheus, 14/12/2026: a IA será implementada futuramente; até lá, é funcionalidade futura.** As regras abaixo valem quando ela vier.
 
 Vale a regra já decidida na Maré ([ADR-007](ADR-007-Modulo-Mare.md)): só a pedido, mostrando antes o que vai, texto da pessoa só se ela marcar, resposta não guardada. Nunca vão dados de nascimento. Reconhecer as cartas por foto também seria IA e segue a mesma regra, com a pessoa conferindo carta por carta.
 
