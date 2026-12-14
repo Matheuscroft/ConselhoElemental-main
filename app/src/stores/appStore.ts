@@ -121,6 +121,7 @@ export const useAppStore = create<AppState>()(
         idiomas: state.idiomas,
         leiturasDoOraculo: state.leiturasDoOraculo,
         notasDoOraculo: state.notasDoOraculo,
+        tiragensDoOraculo: state.tiragensDoOraculo,
         metasDoCeu: state.metasDoCeu,
         pessoasDoAstrolabio: state.pessoasDoAstrolabio,
         diarioDoCeu: state.diarioDoCeu,

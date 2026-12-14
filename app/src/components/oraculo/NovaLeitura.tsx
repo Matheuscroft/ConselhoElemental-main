@@ -1,15 +1,18 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { Moon } from 'lucide-react';
+import { Moon, PenLine, Plus } from 'lucide-react';
 import { abrirLeitura, LIMITES, type Leitura, type ModoDaLeitura } from '@/lib/oraculo/leitura';
-import { TIRAGENS, tiragemPorId } from '@/lib/oraculo/tiragens';
+import { TIRAGENS, type Posicao } from '@/lib/oraculo/tiragens';
+import { comoTiragem } from '@/lib/oraculo/tiragens-proprias';
+import type { Tiragens } from './acervo';
+import { EditorDeTiragem } from './EditorDeTiragem';
 import { tiragemDaLuaEm } from '@/lib/oraculo/lua';
 import { desenhoDaMesa, PROPORCAO } from './mesa-geometria';
 import { guardarRitual, lerRitual } from './preferencias';
 import { RitualDeAbertura } from './Ritual';
 
 /** O desenho da tiragem em miniatura, para escolher pela forma. */
-function Miniatura({ tiragem }: { tiragem: string }) {
-  const desenho = desenhoDaMesa(tiragem, tiragemPorId(tiragem)?.versoes[0].posicoes ?? []), { largura, altura } = PROPORCAO;
+function Miniatura({ tiragem, posicoes }: { tiragem: string; posicoes: readonly Posicao[] }) {
+  const desenho = desenhoDaMesa(tiragem, posicoes), { largura, altura } = PROPORCAO;
   return <svg className="orac-miniatura" viewBox={`-1 -1 ${desenho.colunas * largura + 2} ${desenho.linhas * altura + 2}`} aria-hidden="true">
     {Object.entries(desenho.lugares).map(([id, { x, y, deitada }]) => {
       const cx = (x + .5) * largura, cy = (y + .5) * altura;
@@ -18,18 +21,22 @@ function Miniatura({ tiragem }: { tiragem: string }) {
   </svg>;
 }
 
-export function NovaLeitura({ hoje, aoAbrir }: { hoje: string; aoAbrir: (leitura: Leitura) => void }) {
+export function NovaLeitura({ hoje, aoAbrir, tiragens }: { hoje: string; aoAbrir: (leitura: Leitura) => void; tiragens: Tiragens }) {
   const [modo, setModo] = useState<ModoDaLeitura>('virtual'), [tiragemId, setTiragemId] = useState('tres-cartas'), [versao, setVersao] = useState<string>();
   const [pergunta, setPergunta] = useState(''), [dia, setDia] = useState(hoje), [erro, setErro] = useState('');
   const [ritual, setRitual] = useState(lerRitual), [noRitual, setNoRitual] = useState(false);
-  const tiragem = tiragemPorId(tiragemId)!;
+  const [editando, setEditando] = useState<string | 'nova' | null>(null);
+  const todas = useMemo(() => [...TIRAGENS, ...tiragens.proprias.map(comoTiragem)], [tiragens.proprias]);
+  // Uma própria apagada (aqui ou em outro aparelho) devolve a escolha à tiragem padrão.
+  const tiragem = todas.find(item => item.id === tiragemId) ?? todas.find(item => item.id === 'tres-cartas')!;
+  const propriaEscolhida = tiragens.proprias.find(item => item.id === tiragem.id);
   const daLua = useMemo(() => tiragemDaLuaEm(new Date()), []);
   const escolherTiragem = (id: string) => { setTiragemId(id); setVersao(undefined); };
 
   const quando = modo === 'fisica' ? dia : hoje;
   const criar = (texto: string) => {
     try {
-      aoAbrir(abrirLeitura({ modo, tiragem: tiragemId, versao, pergunta: texto, ritual }, { id: crypto.randomUUID(), dia: quando, registradaEm: new Date().toISOString() }));
+      aoAbrir(abrirLeitura({ modo, tiragem: propriaEscolhida ? tiragem : tiragem.id, versao, pergunta: texto, ritual }, { id: crypto.randomUUID(), dia: quando, registradaEm: new Date().toISOString() }));
     } catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não deu para abrir a leitura.'); setNoRitual(false); }
   };
   const abrir = (event: FormEvent) => {
@@ -40,6 +47,12 @@ export function NovaLeitura({ hoje, aoAbrir }: { hoje: string; aoAbrir: (leitura
   };
   const rotulo = modo === 'virtual' ? 'Ir para o baralho' : 'Registrar as cartas';
 
+  if (editando) {
+    const inicial = editando === 'nova' ? undefined : tiragens.proprias.find(item => item.id === editando);
+    return <EditorDeTiragem key={editando} inicial={inicial} aoFechar={() => setEditando(null)}
+      aoSalvar={nova => { tiragens.salvar(nova); escolherTiragem(nova.id); setEditando(null); }}
+      aoApagar={inicial ? () => { tiragens.apagar(inicial.id); escolherTiragem('tres-cartas'); setEditando(null); } : undefined} />;
+  }
   if (noRitual) return <RitualDeAbertura perguntaInicial={pergunta} rotuloFinal={rotulo} aoCancelar={() => setNoRitual(false)} aoTerminar={texto => { setPergunta(texto); criar(texto); }} />;
 
   return <form className="orac-nova" onSubmit={abrir}>
@@ -55,12 +68,16 @@ export function NovaLeitura({ hoje, aoAbrir }: { hoje: string; aoAbrir: (leitura
     </p>}
 
     <fieldset className="orac-tiragens"><legend>Tiragem</legend>
-      {TIRAGENS.map(item => <label key={item.id}>
-        <input type="radio" name="tiragem" checked={item.id === tiragemId} onChange={() => escolherTiragem(item.id)} />
-        <Miniatura tiragem={item.id} />
+      {todas.map(item => <label key={item.id}>
+        <input type="radio" name="tiragem" checked={item.id === tiragem.id} onChange={() => escolherTiragem(item.id)} />
+        <Miniatura tiragem={item.id} posicoes={item.versoes[0].posicoes} />
         <span><strong>{item.nome}</strong><small>{item.descricao}</small></span>
       </label>)}
     </fieldset>
+    <div className="orac-acoes">
+      {propriaEscolhida && <button type="button" className="ds-elo" onClick={() => setEditando(propriaEscolhida.id)}><PenLine size={16} aria-hidden="true" />Editar “{propriaEscolhida.nome}”</button>}
+      <button type="button" className="ds-elo" onClick={() => setEditando('nova')}><Plus size={16} aria-hidden="true" />Criar uma tiragem</button>
+    </div>
 
     {tiragem.versoes.length > 1 && <label className="orac-campo">O que as cartas mostram
       <select value={versao ?? tiragem.versoes[0].id} onChange={event => setVersao(event.target.value)}>{tiragem.versoes.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</select></label>}

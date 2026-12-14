@@ -7,6 +7,7 @@ import { APP_ROUTES } from '@/lib/app-routes';
 import { chaveDoDia } from '@/lib/mare/registros';
 import { lerLeituras } from '@/lib/oraculo/leitura';
 import { lerNotas } from '@/lib/oraculo/notas';
+import { lerTiragensProprias } from '@/lib/oraculo/tiragens-proprias';
 import { useAppStore } from '@/stores/appStore';
 import '@/styles/elemental-design-system.css';
 
@@ -16,14 +17,16 @@ const rota = APP_ROUTES.find(r => r.id === 'oraculo')!;
 export default function Oraculo() {
   const guardadas = useAppStore(state => state.leiturasDoOraculo);
   const guardadasNotas = useAppStore(state => state.notasDoOraculo);
-  const { guardarLeitura, mudarLeitura, apagarLeitura, apagarLeituras, salvarNotaDaCarta } = useAppStore.getState();
+  const guardadasTiragens = useAppStore(state => state.tiragensDoOraculo);
+  const { guardarLeitura, mudarLeitura, apagarLeitura, apagarLeituras, salvarNotaDaCarta, salvarTiragem, apagarTiragem } = useAppStore.getState();
   // O que veio da conta é conferido: uma linha que não é uma leitura não aparece, mas também não é apagada.
   const leituras = useMemo(() => lerLeituras(guardadas), [guardadas]);
   const notas = useMemo(() => lerNotas(guardadasNotas), [guardadasNotas]);
+  const tiragens = useMemo(() => lerTiragensProprias(guardadasTiragens), [guardadasTiragens]);
   // Com uma leitura aberta, a capa sai: a mesa fica no alto da tela.
   const [params] = useSearchParams(), lendo = leituras.some(item => item.id === params.get('leitura'));
   return <AppLayout>
     {!lendo && <CapaDeAba capa="oraculo" variante="difusa" titulo={rota.label} subtitulo="Tarô para olhar de outro ângulo" />}
-    <Modulo hoje={chaveDoDia(new Date())} acervo={{ leituras, guardar: guardarLeitura, mudar: mudarLeitura, apagar: apagarLeitura, apagarTodas: apagarLeituras, notas, anotarCarta: (carta, texto) => salvarNotaDaCarta(carta, texto) }} />
+    <Modulo hoje={chaveDoDia(new Date())} acervo={{ leituras, guardar: guardarLeitura, mudar: mudarLeitura, apagar: apagarLeitura, apagarTodas: apagarLeituras, notas, anotarCarta: (carta, texto) => salvarNotaDaCarta(carta, texto), tiragens, salvarTiragem, apagarTiragem }} />
   </AppLayout>;
 }

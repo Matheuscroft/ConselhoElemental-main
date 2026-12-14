@@ -3,7 +3,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cartaPorId } from '@/lib/oraculo/cartas';
 import { emOrdem } from '@/lib/oraculo/diario';
 import { abrirLeitura, cartaDoDia, revisitasPendentes, type Leitura, type ModoDaLeitura } from '@/lib/oraculo/leitura';
-import type { Acervo } from './acervo';
+import type { Acervo, Tiragens } from './acervo';
 import { Baralho } from './Baralho';
 import { FrenteDaCarta, VersoDaCarta } from './Carta';
 import { Diario, LinhaDaLeitura } from './Diario';
@@ -35,7 +35,7 @@ export function Oraculo({ acervo, hoje }: { acervo: Acervo; hoje: string }) {
         <TabsTrigger value="diario">Diário</TabsTrigger>
         <TabsTrigger value="cartas">Cartas</TabsTrigger>
       </TabsList>
-      <TabsContent value="ler"><Ler leituras={acervo.leituras} hoje={hoje} aoAbrir={abrir} aoComecar={comecar} /></TabsContent>
+      <TabsContent value="ler"><Ler leituras={acervo.leituras} hoje={hoje} aoAbrir={abrir} aoComecar={comecar} tiragens={{ proprias: acervo.tiragens, salvar: acervo.salvarTiragem, apagar: acervo.apagarTiragem }} /></TabsContent>
       <TabsContent value="diario"><Diario leituras={acervo.leituras} hoje={hoje} aoAbrir={abrir} aoApagarTodas={acervo.apagarTodas} aoComecar={() => irPara('ler')} /></TabsContent>
       <TabsContent value="cartas"><Baralho livro={{ leituras: acervo.leituras, notas: acervo.notas, hoje, anotar: acervo.anotarCarta, aoAbrir: abrir }} /></TabsContent>
     </Tabs>
@@ -43,7 +43,7 @@ export function Oraculo({ acervo, hoje }: { acervo: Acervo; hoje: string }) {
   </div>;
 }
 
-function Ler({ leituras, hoje, aoAbrir, aoComecar }: { leituras: readonly Leitura[]; hoje: string; aoAbrir: (id: string) => void; aoComecar: (leitura: Leitura) => void }) {
+function Ler({ leituras, hoje, aoAbrir, aoComecar, tiragens }: { leituras: readonly Leitura[]; hoje: string; aoAbrir: (id: string) => void; aoComecar: (leitura: Leitura) => void; tiragens: Tiragens }) {
   const doDia = cartaDoDia(leituras, hoje), item = doDia?.mesa.find(carta => carta.virada), carta = item && cartaPorId(item.carta);
   const emAndamento = emOrdem(leituras).filter(leitura => leitura.estado === 'aberta' && leitura !== doDia);
   const paraRevisitar = revisitasPendentes(leituras, hoje);
@@ -79,7 +79,7 @@ function Ler({ leituras, hoje, aoAbrir, aoComecar }: { leituras: readonly Leitur
 
     <section aria-labelledby="orac-nova">
       <div className="ds-secao"><h2 id="orac-nova">Nova leitura</h2></div>
-      <NovaLeitura hoje={hoje} aoAbrir={aoComecar} />
+      <NovaLeitura hoje={hoje} aoAbrir={aoComecar} tiragens={tiragens} />
     </section>
   </>;
 }

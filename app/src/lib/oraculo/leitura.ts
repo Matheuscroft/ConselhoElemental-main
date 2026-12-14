@@ -6,7 +6,7 @@
  */
 import { acasoDoAparelho, cortado, embaralhado, type Acaso, type CartaDoBaralho } from './baralho';
 import { cartaExiste } from './cartas';
-import { tiragemPorId, type Posicao } from './tiragens';
+import { tiragemPorId, type Posicao, type Tiragem } from './tiragens';
 
 export const LIMITES = { pergunta: 300, anotacao: 4000 } as const;
 
@@ -49,7 +49,8 @@ export interface Revisita { prazo: PrazoDeRevisita; /** `YYYY-MM-DD`: a partir d
 
 /** Uma mudança numa leitura: recebe a versão mais recente e devolve a próxima. */
 export type Gesto = (leitura: Leitura) => Leitura;
-export interface EntradaDaLeitura { modo: ModoDaLeitura; tiragem: string; versao?: string; pergunta?: string; cartaDoDia?: boolean; ritual?: boolean }
+/** `tiragem` é o id de uma pronta ou a própria tiragem, já montada (as próprias moram na conta, não no código). */
+export interface EntradaDaLeitura { modo: ModoDaLeitura; tiragem: string | Tiragem; versao?: string; pergunta?: string; cartaDoDia?: boolean; ritual?: boolean }
 export interface Registro { id: string; dia: string; registradaEm: string }
 
 const DIA = /^\d{4}-\d{2}-\d{2}$/;
@@ -68,7 +69,7 @@ const exigirCarta = (leitura: Leitura, posicao: string) => { if (!leitura.mesa.s
 export function abrirLeitura(entrada: EntradaDaLeitura, { id, dia, registradaEm }: Registro): Leitura {
   if (entrada.modo !== 'fisica' && entrada.modo !== 'virtual') throw new Error('Escolha leitura física ou virtual.');
   if (!DIA.test(dia)) throw new Error('Dia inválido.');
-  const tiragem = tiragemPorId(entrada.tiragem);
+  const tiragem = typeof entrada.tiragem === 'string' ? tiragemPorId(entrada.tiragem) : entrada.tiragem;
   const versao = entrada.versao === undefined ? tiragem?.versoes[0] : tiragem?.versoes.find(item => item.id === entrada.versao);
   if (!tiragem || !versao) throw new Error('Tiragem desconhecida.');
   if (entrada.cartaDoDia && versao.posicoes.length !== 1) throw new Error('A carta do dia é uma carta só.');
