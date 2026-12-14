@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 14/12/2026 · `f3a6f91` · Astrolábio: mais espaço entre elementos e modalidades no meu mapa.
 - 14/12/2026 · `3e525c5` · Astrolábio: percentuais de elementos e modalidades por peso, com os pontos do mapa e o Vértex (só na conta). Sem migração e sem pontos.
 - 14/12/2026 · `d3448d7` · Oráculo, fase 3: padrões dentro da leitura. Com a mesa toda virada (três cartas ou mais), "A leitura inteira" mostra quantas cartas saíram de cada naipe e de arcanos maiores e frases curtas sobre o elemento que domina, o que falta, os maiores, os números repetidos, as figuras da corte e as invertidas, sempre com "pode". Calculado na hora, sem guardar nada. Não soma nem se compara com os pontos. ADR-014.
 - 14/12/2026 · `d67255b` · Capas das abas mais baixas, em vidro líquido, com as artes enquadradas e clareadas (pedido de Fábio).
