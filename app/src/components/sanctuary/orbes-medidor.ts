@@ -133,23 +133,20 @@ export function suavizar(t: number): number {
 export type Nivel = 1 | 2 | 3;
 
 export interface Qualidade {
-  /** Detail of the fire's noise: above 8, the flames get a finer layer. */
+  /** Detail of the aura's noise: above 8, its filaments get a finer layer. */
   readonly passos: number;
-  readonly fagulhas: number;
-  /** The back layer drawn at half resolution (depth of field, heat haze); without it, straight to the screen. */
+  /** The back layer drawn at half resolution (depth of field); without it, straight to the screen. */
   readonly fundoEmTextura: boolean;
   /** Blur of the back layer, in texels of that half-resolution layer. */
   readonly desfoque: number;
-  readonly calor: boolean;
-  readonly brilho: boolean;
   /** Highest pixel ratio of the canvas at this step. */
   readonly pixelRatio: number;
 }
 
 export const QUALIDADES: Record<Nivel, Qualidade> = {
-  3: { passos: 16, fagulhas: 14, fundoEmTextura: true, desfoque: 1, calor: true, brilho: true, pixelRatio: 1.5 },
-  2: { passos: 10, fagulhas: 10, fundoEmTextura: true, desfoque: 0.5, calor: false, brilho: true, pixelRatio: 1.25 },
-  1: { passos: 6, fagulhas: 5, fundoEmTextura: false, desfoque: 0, calor: false, brilho: false, pixelRatio: 1 },
+  3: { passos: 16, fundoEmTextura: true, desfoque: 1, pixelRatio: 1.5 },
+  2: { passos: 10, fundoEmTextura: true, desfoque: 0.5, pixelRatio: 1.25 },
+  1: { passos: 6, fundoEmTextura: false, desfoque: 0, pixelRatio: 1 },
 };
 
 /** A window averaging more than this is below about 50 fps: step down before the frame rate reaches 45. */

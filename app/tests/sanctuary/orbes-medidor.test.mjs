@@ -162,6 +162,6 @@ test('governador: uma pausa (aba oculta) não é lentidão', () => {
 
 test('governador: cada degrau abaixo pesa menos que o de cima', () => {
   const [q1, q2, q3] = [m.QUALIDADES[1], m.QUALIDADES[2], m.QUALIDADES[3]];
-  for (const chave of ['passos', 'fagulhas', 'pixelRatio']) assert.ok(q1[chave] < q2[chave] && q2[chave] < q3[chave], chave);
+  for (const chave of ['passos', 'pixelRatio']) assert.ok(q1[chave] < q2[chave] && q2[chave] < q3[chave], chave);
   assert.ok(m.LIMITE_BAIXAR_MS < 1000 / 45, 'desce antes de chegar a 45 fps');
 });

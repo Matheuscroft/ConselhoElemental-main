@@ -4,11 +4,7 @@ import {
   BufferGeometry,
   ClampToEdgeWrapping,
   Color,
-  Data3DTexture,
   DataTexture,
-  DynamicDrawUsage,
-  InstancedBufferAttribute,
-  InstancedBufferGeometry,
   LinearFilter,
   Mesh,
   NormalBlending,
@@ -17,7 +13,6 @@ import {
   PlaneGeometry,
   Points,
   RedFormat,
-  RepeatWrapping,
   ShaderMaterial,
   type Texture,
   TextureLoader,
@@ -34,12 +29,9 @@ import type { AuraDosEfeitos, CenaEfeitos, CriarCenaEfeitos, OrbeEstado, PalcoDo
 import { QUALIDADES, criarGovernador, limitar, pixelRatioDasOrbes, sementeDeterministica, type Nivel } from './orbes-medidor';
 import { comElemento, ESFERA_FRAGMENT, HALO_FRAGMENT, ORBE_VERTEX, PARTICULA_FRAGMENT, PARTICULA_VERTEX, RAIO_DA_ESFERA } from './orbes-shaders';
 import {
-  AURA_VIVA_FRAGMENT, BORDA_FRAGMENT, BORRAR_FRAGMENT, BRILHO_FRAGMENT, CHAO_FRAGMENT, COMPOR_FUNDO_FRAGMENT, QUAD_VERTEX, RUNA_FRAGMENT,
+  AURA_VIVA_FRAGMENT, BORDA_FRAGMENT, CHAO_FRAGMENT, COMPOR_FUNDO_FRAGMENT, QUAD_VERTEX, RUNA_FRAGMENT,
   SILHUETA_DENTRO, SILHUETA_FORA, TELA_VERTEX, TRILHA_FRAGMENT,
 } from './efeitos-shaders';
-import {
-  FAGULHAS_FRAGMENT, FAGULHAS_VERTEX, FOGO_VOLUME_FRAGMENT, FOGO_VOLUME_VERTEX, LADO_DO_RUIDO, RASTRO_FRAGMENT, RASTRO_VERTEX,
-} from './fogo-shaders';
 import { MOTION } from './aura-shader';
 import { codificarDistancia, distanciaComSinal } from './silhueta';
 
@@ -52,9 +44,8 @@ import { codificarDistancia, distanciaComSinal } from './silhueta';
  *
  * Per frame, back to front:
  *   floor light  →  back layer (aura, back half of the track, orbs behind the
- *   body), at half resolution, a little out of focus and bent by the fire's
- *   heat  →  rim light on the body  →  front half of the track and the orbs in
- *   front  →  bloom of the fire, at a quarter of the resolution.
+ *   body), at half resolution and a little out of focus  →  rim light on the
+ *   body  →  front half of the track and the orbs in front.
  *
  * It owns no loop: the page calls `atualizar`. Loaded with `import()`, so
  * three never reaches the entry bundle.
@@ -65,13 +56,11 @@ export const AJUSTES = {
   particulasPorOrbe: 24,
   /** The silhouette is measured at this fraction of the image's size. */
   resolucaoDaSilhueta: 0.25,
-  /** Seconds of the fire's trail. */
-  duracaoDoRastro: 0.26,
 } as const;
 
 /** Per element: shader code of the artwork orbs, a hotter colour for halo, particles and the light it casts, its pull on the floor. */
 const ELEMENTO: Record<ElementoId, { codigo: number; brilho: readonly [number, number, number]; luz: number; tremor: number }> = {
-  fogo: { codigo: 1, brilho: [1.0, 0.45, 0.12], luz: 0.75, tremor: 0.7 },
+  fogo: { codigo: 1, brilho: [1.0, 0.45, 0.12], luz: 1, tremor: 0.7 },
   agua: { codigo: 2, brilho: [0.25, 0.75, 1.0], luz: 0.55, tremor: 0.2 },
   ar: { codigo: 3, brilho: [0.8, 0.92, 1.0], luz: 0.4, tremor: 0.15 },
   terra: { codigo: 4, brilho: [0.95, 0.78, 0.35], luz: 0.45, tremor: 0.05 },
@@ -79,47 +68,10 @@ const ELEMENTO: Record<ElementoId, { codigo: number; brilho: readonly [number, n
 
 const OURO = new Vector3(0.835, 0.714, 0.435);
 const MAX_ORBES = 4;
-const AMOSTRAS_DO_RASTRO = 20;
 
 function rgb(hex: string): Vector3 {
   const n = Number.parseInt(hex.replace('#', ''), 16) || 0xffffff;
   return new Vector3(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
-}
-
-/** A tiling cube of smooth value noise: the fire's volume reads it with one fetch per lookup. */
-function ruidoEmCubo(): Data3DTexture {
-  const n = LADO_DO_RUIDO;
-  const aleatorio = sementeDeterministica(0x51f15e);
-  let a = new Float32Array(n * n * n);
-  for (let i = 0; i < a.length; i += 1) a[i] = aleatorio();
-  const idx = (x: number, y: number, z: number) => ((z + n) % n) * n * n + ((y + n) % n) * n + ((x + n) % n);
-  // Two passes of a [1 2 1] blur on each axis, wrapping: the lattice turns into soft blobs.
-  for (let passe = 0; passe < 2; passe += 1) {
-    for (let eixo = 0; eixo < 3; eixo += 1) {
-      const b = new Float32Array(a.length);
-      for (let z = 0; z < n; z += 1) for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) {
-        const [dx, dy, dz] = eixo === 0 ? [1, 0, 0] : eixo === 1 ? [0, 1, 0] : [0, 0, 1];
-        b[idx(x, y, z)] = (a[idx(x - dx, y - dy, z - dz)] + 2 * a[idx(x, y, z)] + a[idx(x + dx, y + dy, z + dz)]) / 4;
-      }
-      a = b;
-    }
-  }
-  let min = Infinity;
-  let max = -Infinity;
-  for (const v of a) { min = Math.min(min, v); max = Math.max(max, v); }
-  const bytes = new Uint8Array(a.length);
-  for (let i = 0; i < a.length; i += 1) bytes[i] = Math.round(((a[i] - min) / (max - min || 1)) * 255);
-  const t = new Data3DTexture(bytes, n, n, n);
-  t.format = RedFormat;
-  t.type = UnsignedByteType;
-  t.minFilter = LinearFilter;
-  t.magFilter = LinearFilter;
-  t.wrapS = RepeatWrapping;
-  t.wrapT = RepeatWrapping;
-  t.wrapR = RepeatWrapping;
-  t.unpackAlignment = 1;
-  t.needsUpdate = true;
-  return t;
 }
 
 const carregarImagem = (url: string) => new Promise<HTMLImageElement>((ok, falha) => {
@@ -199,7 +151,7 @@ interface Orbe {
   /** Places and sizes the orb for this frame. */
   colocar(e: OrbeEstado, raio: number): void;
   /** Draws it into the current target. */
-  desenhar(pintar: (o: Object3D) => void, alvo: 'tela' | 'brilho'): void;
+  desenhar(pintar: (o: Object3D) => void): void;
   dispose(): void;
 }
 
@@ -256,12 +208,11 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
     uAvParalaxe: { value: new Vector2() },
     uAvAtivo: { value: 0 },
   };
-  const ruido3 = { value: ruidoEmCubo() };
 
   const geoQuad = new PlaneGeometry(1, 1);
   const geometrias: BufferGeometry[] = [geoQuad];
   const materiais: ShaderMaterial[] = [];
-  const texturas: Texture[] = [textura0, ruido3.value];
+  const texturas: Texture[] = [textura0];
   const normal = { transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true, blending: NormalBlending } as const;
   const aditivo = { ...normal, blending: AdditiveBlending } as const;
   const material = (m: ConstructorParameters<typeof ShaderMaterial>[0]) => {
@@ -274,20 +225,6 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
     feita.frustumCulled = false;
     return feita;
   };
-  const instancias = (n: number, semente: number) => {
-    const g = new InstancedBufferGeometry();
-    g.index = geoQuad.index;
-    g.setAttribute('position', geoQuad.getAttribute('position'));
-    g.setAttribute('uv', geoQuad.getAttribute('uv'));
-    const aleatorio = sementeDeterministica(semente);
-    const s = new Float32Array(n * 4);
-    for (let i = 0; i < s.length; i += 1) s[i] = aleatorio();
-    g.setAttribute('aSemente', new InstancedBufferAttribute(s, 4));
-    g.instanceCount = n;
-    geometrias.push(g);
-    return g;
-  };
-
   // ——— The floor: a pool of each orb's light, under it on the ring ———
   const anel = { value: new Vector4(0, 0, 1, 1) };
   const chaoParalaxe = { value: new Vector2() };
@@ -307,7 +244,7 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
     return { mesh: malha(geoQuad, m), u };
   };
 
-  // ——— The artwork orbs (Water, Earth, Air for now): today's look, now hidden by the body ———
+  // ——— The orbs: the artwork of each element, its look of always, now hidden by the body ———
   const novaArte = (elemento: ElementoId, indice: number): Orbe => {
     const { codigo, brilho } = ELEMENTO[elemento];
     const centro = { value: new Vector2() };
@@ -351,8 +288,7 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
         centro.value.set(e.x, e.y);
         arte.value = (raio * 2) / (2 * RAIO_DA_ESFERA);
       },
-      desenhar(p, alvo) {
-        if (alvo === 'brilho') return;
+      desenhar(p) {
         p(halo);
         p(esfera);
         p(pontos);
@@ -361,150 +297,9 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
     };
   };
 
-  // ——— Fire: the artwork set flowing, flames off the rim, sparks, a trail of embers ———
   const rostoProtegido = { value: new Vector4(0, 0, 1, 1) };
-  const pingenteProtegido = { value: new Vector3(0, 0, 0) };
-  const novoFogo = (indice: number): Orbe => {
-    const centro = { value: new Vector2() };
-    const r = { value: 30 };
-    const prof = { value: 0 };
-    const foco = { value: 0 };
-    const carga = { value: 0 };
-    const peso = { value: 1 };
-    const acorda = { value: 0 };
-    const flash = { value: 0 };
-    const toque = { value: 0 };
-    const passos = { value: q.passos };
-    const inclina = { value: new Vector2() };
-    const forcaFagulhas = { value: 1 };
-    const forcaRastro = { value: 0 };
-    const arteFogo = { value: textura0 as Texture };
-    const temArteFogo = { value: 0 };
-    const base = { ...silhueta, uT: tempo, uTela: tela, uCentro: centro, uR: r, uProf: prof, uPeso: peso, uAcorda: acorda, uToque: toque, uInclina: inclina, uRostoP: rostoProtegido, uPingente: pingenteProtegido };
-    const volume = malha(geoQuad, material({
-      ...normal,
-      vertexShader: FOGO_VOLUME_VERTEX,
-      fragmentShader: FOGO_VOLUME_FRAGMENT,
-      uniforms: { ...base, uFoco: foco, uFlash: flash, uCarga: carga, uPassos: passos, uRuido3: ruido3, uArte: arteFogo, uTemArte: temArteFogo },
-    }));
-    // The ball is the artwork itself; until it loads (or if it never does), a procedural ball stands in.
-    new TextureLoader().load('/sanctuary/elements/fogo-v1.webp', (t) => {
-      if (!vivo) { t.dispose(); return; }
-      t.premultiplyAlpha = true;
-      t.needsUpdate = true;
-      texturas.push(t);
-      arteFogo.value = t;
-      temArteFogo.value = 1;
-      redesenhar();
-    }, undefined, () => { temArteFogo.value = 0; });
-    const geoFagulhas = instancias(16, 0xfa6 + indice);
-    const fagulhas = malha(geoFagulhas, material({ ...aditivo, vertexShader: FAGULHAS_VERTEX, fragmentShader: FAGULHAS_FRAGMENT, uniforms: { ...base, uForca: forcaFagulhas } }));
 
-    // The trail: a strip along the last positions, rebuilt each frame with no allocation.
-    const n = AMOSTRAS_DO_RASTRO;
-    const historia = new Float64Array(n * 3);
-    let cabeca = 0;
-    let amostras = 0;
-    const geoRastro = new BufferGeometry();
-    const posicoes = new Float32Array(n * 2 * 3);
-    const lados = new Float32Array(n * 2);
-    const idades = new Float32Array(n * 2);
-    for (let i = 0; i < n; i += 1) { lados[i * 2] = -1; lados[i * 2 + 1] = 1; }
-    const indices: number[] = [];
-    for (let i = 0; i < n - 1; i += 1) { const a = i * 2; indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-    geoRastro.setIndex(indices);
-    const atribPos = new BufferAttribute(posicoes, 3);
-    atribPos.setUsage(DynamicDrawUsage);
-    const atribIdade = new BufferAttribute(idades, 1);
-    atribIdade.setUsage(DynamicDrawUsage);
-    geoRastro.setAttribute('position', atribPos);
-    geoRastro.setAttribute('aLado', new BufferAttribute(lados, 1));
-    geoRastro.setAttribute('aIdade', atribIdade);
-    geometrias.push(geoRastro);
-    const rastro = malha(geoRastro, material({ ...normal, vertexShader: RASTRO_VERTEX, fragmentShader: RASTRO_FRAGMENT, uniforms: { ...base, uForca: forcaRastro } }));
-
-    const montarRastro = (agora: number, largura: number) => {
-      let usados = 0;
-      for (let k = 0; k < amostras; k += 1) {
-        const j = ((cabeca - 1 - k) % n + n) % n;
-        const idade = (agora - historia[j * 3 + 2]) / AJUSTES.duracaoDoRastro;
-        if (idade > 1 || idade < 0) break;
-        const x = historia[j * 3];
-        const y = historia[j * 3 + 1];
-        const jn = ((j - 1) % n + n) % n;
-        const jp = ((j + 1) % n + n) % n;
-        const ax = k + 1 < amostras ? historia[jn * 3] : x;
-        const ay = k + 1 < amostras ? historia[jn * 3 + 1] : y;
-        const bx = k > 0 ? historia[jp * 3] : x;
-        const by = k > 0 ? historia[jp * 3 + 1] : y;
-        let tx = bx - ax;
-        let ty = by - ay;
-        const l = Math.hypot(tx, ty) || 1;
-        tx /= l; ty /= l;
-        const w = largura * Math.pow(1 - idade, 0.7);
-        posicoes[usados * 6] = x - ty * w;
-        posicoes[usados * 6 + 1] = y + tx * w;
-        posicoes[usados * 6 + 3] = x + ty * w;
-        posicoes[usados * 6 + 4] = y - tx * w;
-        idades[usados * 2] = idade;
-        idades[usados * 2 + 1] = idade;
-        usados += 1;
-      }
-      atribPos.needsUpdate = true;
-      atribIdade.needsUpdate = true;
-      geoRastro.setDrawRange(0, Math.max(0, usados - 1) * 6);
-      return usados;
-    };
-
-    const chao = novoChao('fogo');
-    const brilhoV = new Vector3(...ELEMENTO.fogo.brilho);
-    let ultimoRegistro = -1;
-    const orbe: Orbe = {
-      elemento: 'fogo', indice, centro, prof, foco, carga, peso, brilho: brilhoV,
-      chao: chao.mesh, chaoU: chao.u,
-      dinamica: { acorda: 0, velocidade: 0, focoAnterior: 0, toque: 0, vx: 0, rapidez: 0, x: 0, y: 0, iniciado: false },
-      colocar(e, raio) {
-        const d = orbe.dinamica;
-        centro.value.set(e.x, e.y);
-        r.value = raio;
-        acorda.value = limitar(d.acorda, -0.2, 1.3);
-        flash.value = limitar(d.velocidade * 0.12, 0, 1);
-        toque.value = d.toque;
-        inclina.value.set(limitar(-d.vx / (raio * 9), -0.6, 0.6), 0);
-        passos.value = q.passos;
-        geoFagulhas.instanceCount = q.fagulhas;
-        forcaFagulhas.value = 0.45 + 0.3 * Math.max(d.acorda, 0) + 0.25 * d.toque;
-        const agora = tempo.value;
-        if (agora - ultimoRegistro > 1 / 70 || agora < ultimoRegistro) {
-          historia[cabeca * 3] = e.x;
-          historia[cabeca * 3 + 1] = e.y;
-          historia[cabeca * 3 + 2] = agora;
-          cabeca = (cabeca + 1) % n;
-          amostras = Math.min(n, amostras + 1);
-          ultimoRegistro = agora;
-        }
-        const intensidade = reduzido ? 0 : limitar((d.rapidez - 40) / 300, 0, 1);
-        forcaRastro.value = 0.55 + 0.6 * intensidade;
-        if (intensidade > 0.01) montarRastro(agora, raio * 0.6);
-      },
-      desenhar(p, alvo) {
-        if (alvo === 'brilho') {
-          passos.value = 7;
-          p(volume);
-          passos.value = q.passos;
-          p(fagulhas);
-          return;
-        }
-        if (forcaRastro.value > 0.56) p(rastro);
-        p(volume);
-        p(fagulhas);
-      },
-      dispose() {},
-    };
-    return orbe;
-  };
-
-  const orbes: Orbe[] = elementos.map((elemento, i) => (elemento === 'fogo' ? novoFogo(i) : novaArte(elemento, i)));
+  const orbes: Orbe[] = elementos.map((elemento, i) => novaArte(elemento, i));
 
   // ——— The aura (born on the outline, filaments that climb), the Seal on the floor, the track, the rim light, the passes ———
   const auraU = {
@@ -569,22 +364,13 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
 
   const opcoesRT = { depthBuffer: false, stencilBuffer: false, minFilter: LinearFilter, magFilter: LinearFilter, generateMipmaps: false } as const;
   const rtFundo = new WebGLRenderTarget(2, 2, opcoesRT);
-  const rtBrilhoA = new WebGLRenderTarget(2, 2, opcoesRT);
-  const rtBrilhoB = new WebGLRenderTarget(2, 2, opcoesRT);
-  const calor = { value: new Vector4() };
   const desfoque = { value: 1 };
   const compor = malha(geoQuad, material({
     ...normal,
     vertexShader: TELA_VERTEX,
     fragmentShader: COMPOR_FUNDO_FRAGMENT,
-    uniforms: { uFundo: { value: rtFundo.texture }, uTexel: { value: new Vector2() }, uTela: tela, uCalor: calor, uT: tempo, uDesfoque: desfoque },
+    uniforms: { uFundo: { value: rtFundo.texture }, uTexel: { value: new Vector2() }, uDesfoque: desfoque },
   }));
-  const borrarFonte = { value: rtBrilhoA.texture as Texture };
-  const borrarPasso = { value: new Vector2() };
-  const borrar = malha(geoQuad, material({ depthTest: false, depthWrite: false, transparent: false, vertexShader: TELA_VERTEX, fragmentShader: BORRAR_FRAGMENT, uniforms: { uFonte: borrarFonte, uPasso: borrarPasso } }));
-  const brilhoForca = { value: 0.8 };
-  const brilho = malha(geoQuad, material({ ...normal, vertexShader: TELA_VERTEX, fragmentShader: BRILHO_FRAGMENT, uniforms: { uFonte: { value: rtBrilhoA.texture }, uForca: brilhoForca } }));
-
   // ——— Size ———
   let largura = 0;
   let dprAtual = 1;
@@ -601,8 +387,6 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
     const bw = Math.round(l * dprAtual);
     const bh = Math.round(a * dprAtual);
     rtFundo.setSize(Math.max(2, Math.ceil(bw / 2)), Math.max(2, Math.ceil(bh / 2)));
-    rtBrilhoA.setSize(Math.max(2, Math.ceil(bw / 4)), Math.max(2, Math.ceil(bh / 4)));
-    rtBrilhoB.setSize(Math.max(2, Math.ceil(bw / 4)), Math.max(2, Math.ceil(bh / 4)));
     (compor.material as ShaderMaterial).uniforms.uTexel.value.set(1 / rtFundo.width, 1 / rtFundo.height);
     redesenhar();
   };
@@ -622,7 +406,6 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
     silhueta.uAvFade.value.set(palco.fade[0], Math.max(palco.fade[1], palco.fade[0] + 1));
     rosto.value.set(palco.rosto.x, palco.rosto.y, palco.rosto.rx, palco.rosto.ry);
     rostoProtegido.value.copy(rosto.value);
-    pingenteProtegido.value.set(palco.pingente.x, palco.pingente.y, palco.pingente.r);
     bordaCentro.value.set(j.x + j.w / 2, j.y + j.h / 2);
     bordaMeio.value.set(j.w / 2 + 18, j.h / 2 + 12);
     const p = palco.palco;
@@ -738,7 +521,6 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
     }
     ordem.sort((a, b) => a.prof.value - b.prof.value);
     for (let i = 0; i < 4; i += 1) luzForca[i] = 0;
-    let fogoNaFrente: Orbe | null = null;
     for (const orbe of ordem) {
       const e = estadoDe.get(orbe.elemento)!;
       const d = orbe.dinamica;
@@ -762,7 +544,6 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
       orbe.chaoU.uMeio.value.set(Math.max(raio * 2.2, 26), Math.max(raio * 0.75, 9));
       orbe.chaoU.uProf.value = e.profundidade;
       orbe.chaoU.uForca.value = base * (0.35 + 0.3 * (e.profundidade + 1) * 0.5 + 0.35 * Math.max(d.acorda, 0));
-      if (orbe.elemento === 'fogo' && e.profundidade > -0.2) fogoNaFrente = orbe;
       const k = orbe.indice;
       const angulo = Math.atan2(e.profundidade, limitar((e.x - orbita.cx) / Math.max(orbita.rx, 1), -1, 1));
       if (k === 0) runaU.uAngulos.value.x = angulo;
@@ -801,7 +582,7 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
         const w = pesoAtras(orbe.prof.value);
         if (w <= 0.001) continue;
         orbe.peso.value = w;
-        orbe.desenhar(pintar, 'tela');
+        orbe.desenhar(pintar);
       }
     };
     if (q.fundoEmTextura) {
@@ -812,11 +593,6 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
       renderer.setRenderTarget(null);
       esc.value = dprAtual;
       desfoque.value = q.desfoque;
-      const f = fogoNaFrente;
-      if (q.calor && f && !reduzido) {
-        const ef = estadoDe.get('fogo')!;
-        calor.value.set(ef.x, ef.y, ef.diametro / 2, limitar(0.35 + 0.45 * ef.profundidade + 0.4 * f.dinamica.acorda, 0, 1));
-      } else calor.value.set(0, 0, 1, 0);
       pintar(compor);
     } else {
       esc.value = dprAtual;
@@ -835,28 +611,9 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
       if (w <= 0.001) continue;
       if (orbe.prof.value < 0 && !silhuetaPronta) continue;
       orbe.peso.value = w;
-      orbe.desenhar(pintar, 'tela');
+      orbe.desenhar(pintar);
     }
 
-    // Bloom of the fire only: drawn again, small and cheap, blurred, laid over additively.
-    const f = fogoNaFrente;
-    if (q.brilho && f) {
-      f.peso.value = 1 - pesoAtras(f.prof.value);
-      renderer.setRenderTarget(rtBrilhoA);
-      renderer.clear();
-      f.desenhar(pintar, 'brilho');
-      borrarFonte.value = rtBrilhoA.texture;
-      borrarPasso.value.set(1 / rtBrilhoA.width, 0);
-      renderer.setRenderTarget(rtBrilhoB);
-      pintar(borrar);
-      borrarFonte.value = rtBrilhoB.texture;
-      borrarPasso.value.set(0, 1 / rtBrilhoB.height);
-      renderer.setRenderTarget(rtBrilhoA);
-      pintar(borrar);
-      renderer.setRenderTarget(null);
-      brilhoForca.value = 0.16 + 0.16 * Math.max(f.dinamica.acorda, 0);
-      pintar(brilho);
-    }
   }
 
   let pendente = false;
@@ -901,8 +658,6 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
     for (const t of texturas) t.dispose();
     if (silhueta.uSilhueta.value !== textura0) silhueta.uSilhueta.value.dispose();
     rtFundo.dispose();
-    rtBrilhoA.dispose();
-    rtBrilhoB.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
   };

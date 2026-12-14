@@ -2,7 +2,7 @@
  * GLSL shared by the Sanctuary's effects scene: noise, the body's silhouette
  * (a distance field built from the avatar's own image), the rim light that the
  * orbs cast on the body, the floor, the orbit's track and the passes that
- * compose the back layer and the bloom.
+ * compose the back layer.
  *
  * Every quad is placed in CSS pixels of the canvas (`vPx`, top-left origin),
  * so the same shader draws into the screen or into a smaller render target.
@@ -255,68 +255,21 @@ void main() {
 }
 `;
 
-/**
- * The back layer, drawn at half resolution, onto the screen: a little out of
- * focus (depth of field) and bent by the heat of the fire when the fire is
- * near.
- */
+/** The back layer, drawn at half resolution, onto the screen: a little out of focus (depth of field). */
 export const COMPOR_FUNDO_FRAGMENT = /* glsl */ `
 uniform sampler2D uFundo;
 uniform vec2 uTexel;
-uniform vec2 uTela;
-uniform vec4 uCalor;
-uniform float uT;
 uniform float uDesfoque;
 varying vec2 vUv;
-${RUIDO}
 
 void main() {
-  vec2 px = vec2(vUv.x, 1.0 - vUv.y) * uTela;
-  vec2 uv = vUv;
-  if (uCalor.w > 0.0) {
-    vec2 c = (px - uCalor.xy) / (uCalor.z * vec2(1.25, 2.3));
-    c.y += 0.55;
-    float zona = exp(-dot(c, c) * 1.6) * uCalor.w;
-    if (zona > 0.01) {
-      vec2 q = px * 0.11 + vec2(0.0, uT * 2.6);
-      vec2 o = vec2(ruido2(q), ruido2(q + 31.7)) - 0.5;
-      uv += o * zona * 3.2 / uTela * vec2(1.0, -1.0);
-    }
-  }
-  vec4 cor = texture2D(uFundo, uv);
+  vec4 cor = texture2D(uFundo, vUv);
   if (uDesfoque > 0.0) {
     vec2 t = uTexel * uDesfoque;
-    cor = cor * 0.36 + (texture2D(uFundo, uv + vec2(t.x, 0.0)) + texture2D(uFundo, uv - vec2(t.x, 0.0))
-      + texture2D(uFundo, uv + vec2(0.0, t.y)) + texture2D(uFundo, uv - vec2(0.0, t.y))) * 0.16;
+    cor = cor * 0.36 + (texture2D(uFundo, vUv + vec2(t.x, 0.0)) + texture2D(uFundo, vUv - vec2(t.x, 0.0))
+      + texture2D(uFundo, vUv + vec2(0.0, t.y)) + texture2D(uFundo, vUv - vec2(0.0, t.y))) * 0.16;
   }
   gl_FragColor = cor;
-}
-`;
-
-/** One direction of a 9-tap gaussian, for the bloom at a quarter of the resolution. */
-export const BORRAR_FRAGMENT = /* glsl */ `
-uniform sampler2D uFonte;
-uniform vec2 uPasso;
-varying vec2 vUv;
-void main() {
-  vec4 c = texture2D(uFonte, vUv) * 0.2270270270;
-  c += (texture2D(uFonte, vUv + uPasso * 1.3846153846) + texture2D(uFonte, vUv - uPasso * 1.3846153846)) * 0.3162162162;
-  c += (texture2D(uFonte, vUv + uPasso * 3.2307692308) + texture2D(uFonte, vUv - uPasso * 3.2307692308)) * 0.0702702703;
-  gl_FragColor = c;
-}
-`;
-
-/** The bloom on the screen: only what is bright enough glows, and it never reaches white. */
-export const BRILHO_FRAGMENT = /* glsl */ `
-uniform sampler2D uFonte;
-uniform float uForca;
-varying vec2 vUv;
-float maxc(vec3 c) { return max(c.r, max(c.g, c.b)); }
-void main() {
-  vec3 c = texture2D(uFonte, vUv).rgb;
-  c = max(c - 0.08, 0.0) * uForca;
-  c = 1.0 - exp(-c);
-  gl_FragColor = vec4(c, maxc(c));
 }
 `;
 
