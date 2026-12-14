@@ -63,6 +63,14 @@
 .orac-velas-corpo { fill: #3d2f7a; stroke: rgb(var(--el-gold) / .35); stroke-width: .8; }
 .orac-velas-halo { fill: rgb(249 178 107 / .12); }
 .orac-velas-chama { fill: #ffd27a; transform-box: fill-box; transform-origin: 50% 100%; animation: orac-chama 1.9s ease-in-out infinite; }
+.orac .orac-vela:focus, .orac .orac-vela:focus-visible { outline: none; }
+.orac-vela:focus-visible .orac-velas-corpo { stroke: rgb(var(--el-gold)); stroke-width: 2; }
+.orac-vela { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
+.orac-velas-pavio { stroke: #1a1224; stroke-width: 1.4; stroke-linecap: round; }
+.orac-velas-halo, .orac-velas-chama { transition: opacity .25s cubic-bezier(.3, 0, 1, 1); }
+.orac-vela[data-apagada] :is(.orac-velas-halo, .orac-velas-chama) { opacity: 0; }
+.orac-velas-fumaca { fill: none; stroke: rgb(200 196 220 / .7); stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 60; opacity: 0; pointer-events: none; animation: orac-fumaca 1.8s ease-out; }
+@keyframes orac-fumaca { from { stroke-dashoffset: 60; opacity: .9; translate: 0 6px; } to { stroke-dashoffset: 0; opacity: 0; translate: 0 -14px; } }
 @keyframes orac-chama { 0%, 100% { transform: none; } 30% { transform: scale(.9, 1.12) skewX(-3deg); } 65% { transform: scale(1.06, .92) skewX(3deg); } }
 
 /* ---------- O resto da página no mesmo tom ---------- */
@@ -71,4 +79,4 @@
 .orac .orac-abas [role="tab"][data-state="active"] { color: var(--latao); }
 .orac .orac-do-dia { margin-bottom: 24px; border: 1px solid rgb(var(--el-gold) / .3); background: linear-gradient(#1f1a3b, #161433); }
 
-@media (prefers-reduced-motion: reduce) { .orac-velas-chama { animation: none; } .orac-medalhao { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .orac-velas-chama, .orac-velas-fumaca { animation: none; } .orac-medalhao { transition: none; } }
