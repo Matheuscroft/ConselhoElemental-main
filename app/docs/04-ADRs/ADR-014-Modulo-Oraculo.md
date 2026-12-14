@@ -92,6 +92,8 @@ Ao salvar, a pessoa pode marcar 7 ou 30 dias. Na data, o Oráculo mostra a leitu
 
 **Como ficou o exportar (14/12/2026):** no fim do Diário, "Exportar o Oráculo", só por ação da pessoa e com o arquivo no aparelho. CSV com BOM, uma linha por carta virada (a leitura sem carta virada sai numa linha só), com o campo que parece fórmula virando texto; JSON com as leituras, as tiragens próprias, as anotações das cartas, os cuidados do baralho e o estudo, com ids e nomes. Duas marcas, desligadas por padrão: "Incluir as perguntas" e "Incluir as anotações" (da leitura, de cada carta na mesa, da revisita, "minha anotação" e a nota do cuidado). O monte sorteado nunca sai. Código em `src/lib/oraculo/exportar.ts`.
 
+**Como ficou a foto da mesa (14/12/2026):** na leitura física, "Foto da mesa", com guardar, trocar e apagar. Uma foto por leitura, só neste aparelho, no IndexedDB (`ce-oraculo`), como os Momentos: uma cópia WebP com o lado maior de 1600 px, sem o original e sem os dados escondidos da imagem. Não vai para a conta, não sincroniza e não entra na cópia de segurança nem no exportar; a tela diz isso. Apagar a leitura ou o diário apaga a foto, e excluir a conta apaga o banco junto com os outros. Uma leitura apagada em outro aparelho deixa a foto aqui até o diário ser apagado. Código em `src/lib/oraculo/foto-da-mesa.ts`.
+
 ### Correspondências astrológicas
 
 Sistema da tradição da Golden Dawn, com os sete planetas antigos (sem Urano, Netuno e Plutão, que são acréscimo moderno).
@@ -156,7 +158,7 @@ Conferido em 10/12/2026, lendo pela API da Wikimedia Commons a página de cada a
 - **Como ficou na fase 1:** as leituras ficam em `leiturasDoOraculo` (`src/stores/app/oraculo.ts`) e viram linhas de `kind` `leitura`. Cada gesto é aplicado à versão mais recente da leitura. O módulo abre pelo menu, pelo cartão do Santuário e pela subárea Autoconhecimento, em Espiritualidade.
 - **Como ficou a anotação por carta (fase 2):** fica em `notasDoOraculo` (`src/lib/oraculo/notas.ts`) e vira linhas de `kind` `nota`, uma por carta, com o id `nota-<carta>`: dois aparelhos escrevendo sobre a mesma carta mexem na mesma linha. Sem migração. A ficha mostra a anotação e as leituras em que a carta saiu aberta; a leitura mostra a anotação junto do texto da carta. Apagar as leituras não apaga as anotações.
 - Na migração, `progress_sync.tables()` é recriada com a lista inteira: partir da versão em vigor no dia, para não derrubar tabela criada depois deste texto.
-- Fotos da mesa (fase 4): bucket privado, no molde de `capas`, com as mesmas regras de acesso por conta e os arquivos apagados antes da conta. Também pede o sim de Matheus.
+- Fotos da mesa (fase 4): **Matheus, 14/12/2026: ficam no aparelho por enquanto.** Se um dia forem para a conta: bucket privado, no molde de `capas`, com as mesmas regras de acesso por conta e os arquivos apagados antes da conta, com o sim de Matheus.
 - **Conteúdo íntimo:** perguntas e anotações não aparecem em notificação nem no cartão do Santuário (ele mostra só a carta do dia). Botão para apagar uma leitura ou todas.
 - Exportar segue a regra da Maré: só por ação da pessoa, e perguntas e anotações ficam fora a menos que ela marque.
 
