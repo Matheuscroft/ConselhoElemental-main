@@ -48,7 +48,7 @@ export function Diario({ leituras, mares = [], exportar, hoje, aoAbrir, aoApagar
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Apagar todo o diário?</AlertDialogTitle>
-          <AlertDialogDescription>{leituras.length === 1 ? 'A leitura guardada sai' : `As ${leituras.length} leituras saem`} do diário, com perguntas e anotações. Não dá para desfazer.</AlertDialogDescription>
+          <AlertDialogDescription>{leituras.length === 1 ? 'A leitura guardada sai' : `As ${leituras.length} leituras saem`} do diário, com perguntas e anotações, e as fotos da mesa saem deste aparelho. Não dá para desfazer.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter><AlertDialogCancel>Manter o diário</AlertDialogCancel><AlertDialogAction onClick={aoApagarTodas}>Apagar tudo</AlertDialogAction></AlertDialogFooter>
       </AlertDialogContent>

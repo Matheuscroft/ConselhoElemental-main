@@ -22,6 +22,7 @@ import { Atalhos, CabecaDoResultado } from './Resultado';
 import { Revelacao } from './Revelacao';
 import { PassoNaMesa } from './Ritual';
 import { diaPorExtenso } from './datas';
+import { FotoDaMesa } from './FotoDaMesa';
 
 /**
  * Os paralelos dentro da leitura (fase 3): só curiosidades, a partir de três cartas. Aparecem com a mesa inteira virada,
@@ -191,6 +192,8 @@ export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, nota
       })}
     </div>
 
+    {!virtual && <FotoDaMesa leitura={leitura.id} />}
+
     {leitura.mesa.some(item => item.virada) && <section className="orac-conjunto" aria-labelledby={`${id}-conjunto`}>
       <h3 id={`${id}-conjunto`}>A leitura inteira</h3>
       <Padroes leitura={leitura} />
@@ -228,7 +231,7 @@ export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, nota
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{confirmar === 'apagar' ? 'Apagar esta leitura?' : 'Encerrar sem terminar?'}</AlertDialogTitle>
-          <AlertDialogDescription>{confirmar === 'apagar' ? 'As cartas, a pergunta e as anotações saem do diário. Não dá para desfazer.' : 'Ela fica no diário como não terminada, e as cartas que faltam não podem mais ser tiradas.'}</AlertDialogDescription>
+          <AlertDialogDescription>{confirmar === 'apagar' ? `As cartas, a pergunta e as anotações saem do diário${virtual ? '' : ', e a foto da mesa sai deste aparelho'}. Não dá para desfazer.` : 'Ela fica no diário como não terminada, e as cartas que faltam não podem mais ser tiradas.'}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Continuar com ela</AlertDialogCancel>

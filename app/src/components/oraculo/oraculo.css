@@ -232,6 +232,11 @@
 .orac-estudo-resposta h2, .orac-estudo-resposta p { margin: 0; }
 .orac-estudo-respostas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
+/* Foto da mesa, só no aparelho (ADR-014, fase 4). */
+.orac-foto-mesa { display: grid; gap: 10px; margin: 24px 0 8px; }
+.orac-foto-mesa h3, .orac-foto-mesa p { margin: 0; }
+.orac-foto-mesa img { display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; border-radius: 12px; border: 1px solid var(--fio); }
+
 /* Exportar, no fim do Diário (ADR-014, fase 4). */
 .orac-exportar { display: grid; gap: 10px; margin: 24px 0 8px; padding-top: 16px; border-top: 1px solid var(--fio); }
 .orac-exportar h3, .orac-exportar p { margin: 0; }
