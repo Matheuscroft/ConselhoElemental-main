@@ -14,6 +14,7 @@ import { Baralho } from './Baralho';
 import { CuidadoDoBaralho } from './CuidadoDoBaralho';
 import { FrenteDaCarta, VersoDaCarta } from './Carta';
 import { Cosmos } from './Cosmos';
+import { CartasDoCeu } from './CartasDoCeu';
 import { Diario, LinhaDaLeitura } from './Diario';
 import { EditorDeTiragem } from './EditorDeTiragem';
 import { LeituraNaMesa } from './LeituraNaMesa';
@@ -79,6 +80,7 @@ export function Oraculo({ acervo, hoje }: { acervo: Acervo; hoje: string }) {
       <TabsContent value="ler"><Ler leituras={acervo.leituras} hoje={hoje} aoAbrir={abrir} aoComecar={comecar} aoPerguntar={perguntar} aoVerDiario={() => irPara('diario')} tiragens={acervo.tiragens} aoEditar={editar} /></TabsContent>
       <TabsContent value="diario"><Diario leituras={acervo.leituras} mares={acervo.mares} hoje={hoje} aoAbrir={abrir} aoApagarTodas={acervo.apagarTodas} aoComecar={() => irPara('ler')} /></TabsContent>
       <TabsContent value="cartas">
+        <CartasDoCeu mapa={acervo.mapa} hoje={hoje} />
         <Baralho livro={{ leituras: acervo.leituras, notas: acervo.notas, hoje, anotar: acervo.anotarCarta, aoAbrir: abrir }} />
         <CuidadoDoBaralho cuidados={acervo.cuidados} hoje={hoje} aoRegistrar={acervo.registrarCuidado} aoApagar={acervo.apagarCuidado} />
       </TabsContent>

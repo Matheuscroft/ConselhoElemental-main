@@ -3,6 +3,7 @@ import type { NotaDaCarta } from '@/lib/oraculo/notas';
 import type { TiragemPropria } from '@/lib/oraculo/tiragens-proprias';
 import type { CuidadoDoBaralho } from '@/lib/oraculo/cuidado';
 import type { RegistroMare } from '@/lib/mare/registros';
+import type { Mapa } from '@/lib/astrologia/mapa';
 
 /**
  * De onde a tela lê e onde ela grava as leituras. A tela grava a cada gesto (ADR-014) e não sabe onde: quando a
@@ -29,6 +30,8 @@ export interface Acervo {
   apagarCuidado: (id: string) => void;
   /** Os registros da Maré, só para ler (fase 3): a Maré do dia ao lado da leitura. O Oráculo nunca grava nela. */
   mares: readonly RegistroMare[];
+  /** O mapa do Astrolábio, calculado no aparelho, só para ler (fase 3); nulo sem os dados de nascimento. */
+  mapa: Mapa | null;
 }
 
 /** O que a nova leitura precisa das tiragens próprias: a lista e as ações do editor. */

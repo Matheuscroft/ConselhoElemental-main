@@ -1,5 +1,8 @@
 import { useMemo } from 'react';
 import { AppLayout } from '@/components/layout';
+import { useAstrologia } from '@/components/astrologia/useAstrologia';
+import { calcularMapa } from '@/lib/astrologia/mapa';
+import { mapaPronto } from '@/lib/astrologia/nascimento';
 import { Oraculo as Modulo } from '@/components/oraculo/Oraculo';
 import { chaveDoDia } from '@/lib/mare/registros';
 import { lerLeituras } from '@/lib/oraculo/leitura';
@@ -16,6 +19,8 @@ export default function Oraculo() {
   const guardadasTiragens = useAppStore(state => state.tiragensDoOraculo);
   const guardadosCuidados = useAppStore(state => state.cuidadosDoBaralho);
   const mares = useAppStore(state => state.mares);
+  const { dados, nascimento } = useAstrologia();
+  const mapa = useMemo(() => nascimento && mapaPronto(dados, nascimento) ? calcularMapa(nascimento, dados) : null, [dados, nascimento]);
   const { guardarLeitura, mudarLeitura, apagarLeitura, apagarLeituras, salvarNotaDaCarta, salvarTiragem, apagarTiragem, registrarCuidado, apagarCuidado } = useAppStore.getState();
   // O que veio da conta é conferido: uma linha que não é uma leitura não aparece, mas também não é apagada.
   const leituras = useMemo(() => lerLeituras(guardadas), [guardadas]);
@@ -23,6 +28,6 @@ export default function Oraculo() {
   const tiragens = useMemo(() => lerTiragensProprias(guardadasTiragens), [guardadasTiragens]);
   const cuidados = useMemo(() => lerCuidados(guardadosCuidados), [guardadosCuidados]);
   return <AppLayout>
-    <Modulo hoje={chaveDoDia(new Date())} acervo={{ leituras, guardar: guardarLeitura, mudar: mudarLeitura, apagar: apagarLeitura, apagarTodas: apagarLeituras, notas, anotarCarta: (carta, texto) => salvarNotaDaCarta(carta, texto), tiragens, salvarTiragem, apagarTiragem, cuidados, registrarCuidado, apagarCuidado, mares }} />
+    <Modulo hoje={chaveDoDia(new Date())} acervo={{ leituras, guardar: guardarLeitura, mudar: mudarLeitura, apagar: apagarLeitura, apagarTodas: apagarLeituras, notas, anotarCarta: (carta, texto) => salvarNotaDaCarta(carta, texto), tiragens, salvarTiragem, apagarTiragem, cuidados, registrarCuidado, apagarCuidado, mares, mapa }} />
   </AppLayout>;
 }

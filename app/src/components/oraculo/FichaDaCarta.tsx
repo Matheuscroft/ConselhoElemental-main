@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { naipePorId, type Carta } from '@/lib/oraculo/cartas';
 import { aparicoes, type NotaDaCarta } from '@/lib/oraculo/notas';
+import { astrologiaDaCarta, FONTE_DAS_CORRESPONDENCIAS } from '@/lib/oraculo/astrologia';
 import { TEXTOS_EM_REVISAO, textoDaCarta } from '@/lib/oraculo/textos';
 import type { Livro } from './acervo';
 import { Anotacao } from './Anotacao';
@@ -71,6 +72,7 @@ function Conteudo({ carta, livro }: { carta: Carta; livro?: Livro }) {
     <h3 className="orac-secao-estrela">O que ela diz</h3>
     <p className="orac-nota">{naipe ? `${naipe.nome} fala de ${naipe.tema}.` : 'Arcano maior, acima dos quatro naipes.'}</p>
     <TextoDaCarta carta={carta} invertida={invertida} />
+    {astrologiaDaCarta(carta) && <p className="orac-nota">Na astrologia da {FONTE_DAS_CORRESPONDENCIAS}: {astrologiaDaCarta(carta)}.</p>}
     <p className="orac-nota">Na imagem de 1909: {simbolos.join(', ')}.{TEXTOS_EM_REVISAO && ' Texto em revisão.'}</p>
     {livro && <MinhaAnotacao carta={carta} livro={livro} />}
   </>;
