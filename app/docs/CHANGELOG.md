@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 14/12/2026 · `82e772a` · Astrolábio: símbolos e cores dos aspectos, com legenda; sai a nota técnica da lista de astros.
 - 14/12/2026 · `1e869cd` · Oráculo, fase 2: cuidado do baralho, e com ele a fase 2 completa. Na aba Cartas, abaixo das 78, dá para registrar limpeza, consagração ou descanso com o dia e uma nota curta; a tela mostra a última data de cada um e a lista. Vai no sync e na cópia (linhas `baralho`, sem migração). Sem lembrete próprio: para repetir, um ciclo comum. Sem pontos. ADR-014.
 - 14/12/2026 · `46c27cb` · Astrolábio: Quíron e Lilith também nos trânsitos, nas dicas, nas relações e nos retornos. Sem migração e sem pontos.
 - 14/12/2026 · `c0bf49f` · Astrolábio: aspectos de Quíron e Lilith no céu de hoje e nos mapas; área "A jornada dos Nodos" no meu mapa. Sem migração e sem pontos.
