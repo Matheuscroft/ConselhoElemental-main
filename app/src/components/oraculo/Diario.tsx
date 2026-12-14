@@ -4,6 +4,7 @@ import { cartaPorId } from '@/lib/oraculo/cartas';
 import { buscarLeituras } from '@/lib/oraculo/diario';
 import type { Leitura } from '@/lib/oraculo/leitura';
 import { diaPorExtenso } from './datas';
+import { CartasNoTempo } from './NoTempo';
 
 const POR_VEZ = 30;
 
@@ -32,6 +33,7 @@ export function Diario({ leituras, hoje, aoAbrir, aoApagarTodas, aoComecar }: { 
   </div>;
   const achadas = buscarLeituras(leituras, termo);
   return <>
+    <CartasNoTempo leituras={leituras} hoje={hoje} />
     <label className="orac-campo">Procurar por carta ou pergunta
       <input type="search" value={termo} onChange={event => { setTermo(event.target.value); setQuantas(POR_VEZ); }} /></label>
     <p className="orac-nota" role="status">{termo ? (achadas.length ? `${achadas.length} de ${leituras.length} leituras` : 'Nenhuma leitura com esse nome.') : ''}</p>

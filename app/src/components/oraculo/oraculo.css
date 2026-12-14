@@ -201,3 +201,17 @@
 .orac-padroes-contagem li[data-vazio] { opacity: .5; }
 .orac-padroes-contagem li[data-vazio] strong { color: rgb(var(--el-muted)); }
 .orac-padroes-frases { display: grid; gap: 8px; margin: 0; padding-left: 18px; line-height: 1.5; }
+/* As cartas ao longo do tempo, no alto do Diário (ADR-014, fase 3). */
+.orac-tempo { margin: 0 0 16px; padding: 0 14px; border: 1px solid var(--fio); border-radius: 16px; }
+.orac-tempo > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; cursor: pointer; list-style: none; font-weight: 600; color: var(--latao); }
+.orac-tempo > summary::-webkit-details-marker { display: none; }
+.orac-tempo > summary small { flex: none; white-space: nowrap; font-weight: 400; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.orac-tempo-corpo { display: grid; gap: 14px; padding-bottom: 16px; line-height: 1.5; }
+.orac-tempo-corpo p { margin: 0; }
+.orac-tempo-corpo section { display: grid; gap: 8px; }
+.orac-tempo h4 { margin: 0; font: 600 var(--ds-text-small)/1.3 var(--ds-font-body); letter-spacing: .04em; color: rgb(var(--el-muted)); }
+.orac-tempo-lista { margin: 0; padding: 0; list-style: none; }
+.orac-tempo-lista li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--fio); }
+.orac-tempo-lista small { flex: none; color: rgb(var(--el-muted)); }
+.orac-tempo-nunca summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--latao); }
+.orac-tempo-nunca p { color: rgb(var(--el-muted)); }
