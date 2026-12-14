@@ -264,6 +264,8 @@ Módulo de tarô em Espiritualidade: diário de leituras físicas e virtuais, as
 3. [ ] **Fase 3, paralelos** — padrões da leitura e do tempo, Maré, Lua e Astrolábio. Antes: conferir as correspondências com uma fonte da Golden Dawn.
 4. [ ] **Fase 4, conveniência** — modo estudo, vários baralhos, foto da mesa, exportar, IA a pedido.
 
+- [ ] **Personagem e capas (Fábio, 14/12/2026)** — publicados (`6d1f681`, `d67255b`). **Falta:** conferir num celular de verdade e Matheus ver o fluxo novo depois da apresentação inicial.
+
 ## S. Metas da estação, do signo e da Lua (Matheus, 10/12/2026)
 
 Uma meta por estação, uma etapa por signo e uma intenção por ciclo lunar, com as quatro fases como momentos dela. Ficam nas páginas Estações e Lua. Desenho e textos em [ADR-015](04-ADRs/ADR-015-Metas-do-Ceu.md).
