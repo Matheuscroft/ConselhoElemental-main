@@ -1,16 +1,18 @@
 import { FOLGA_DE_OCLUSAO, RUIDO, SILHUETA } from './efeitos-shaders';
 
 /**
- * Fire, as a spell: painted, not simulated. The language is the one of drawn
- * effects (Arcane, Genshin): a small white heart, three arms of flame swirling
- * round it and tearing into shards at their ends, a crown of tongues, all cut
- * into a few flat inks with a crimson rim. Contained: the paint stays close to
- * the orb's own disc, so it reads as one ball of fire and not a burst. Around
- * it: a few flames that break free, a few sparks held by the orb's pull, and a
- * thin brush-stroke trail when it moves.
+ * Fire, alive. The ball is the painted artwork (the same fire as always), set
+ * flowing: its flames stream round and upward, heat shimmers over it and hot
+ * spots breathe through it. Around it, a soft corona of flames rises off the
+ * rim; a few tongues break free and climb, sparks fly and are held by the
+ * orb's pull, and a short trail follows it when it travels fast. Contained:
+ * all of it stays close to the ball, and it parts round the face and pendant.
  *
  * Units: the orb's radius is 1, y up. `uR` is the radius in canvas pixels.
  */
+
+/** Radius of the ball inside the artwork, as a fraction of the artwork's side (same as the other orbs). */
+export const RAIO_DA_ARTE = 0.41;
 
 /** Side of the tiling 3D noise texture (one fetch instead of eight hashes per lookup). */
 export const LADO_DO_RUIDO = 32;
@@ -33,19 +35,18 @@ float fbmT(vec3 p) {
 /** The quad around the orb, in orb units: room for the arms, and tall enough for the crown of tongues. */
 export const FOGO_QUAD = { largura: 1.55, baixo: -1.4, alto: 1.8 } as const;
 
-/** Paint, not light: a heat value cut into four flat inks with a drawn, antialiased edge. Premultiplied. */
-const TINTA = /* glsl */ `
-vec4 tinta(float f) {
-  float aa = clamp(fwidth(f) * 1.1, 0.008, 0.08);
-  float b1 = smoothstep(0.15 - aa, 0.15 + aa, f);
-  float b2 = smoothstep(0.33 - aa, 0.33 + aa, f);
-  float b3 = smoothstep(0.55 - aa, 0.55 + aa, f);
-  float b4 = smoothstep(0.79 - aa, 0.79 + aa, f);
-  vec3 c = vec3(0.6, 0.08, 0.05);
-  c = mix(c, vec3(0.96, 0.37, 0.05), b2);
-  c = mix(c, vec3(1.0, 0.73, 0.2), b3);
-  c = mix(c, vec3(1.0, 0.95, 0.83), b4);
-  return vec4(c, 1.0) * b1;
+/**
+ * Fire's own colours as a smooth ramp, from orange through gold to a pale heart:
+ * the same family as the artwork, so what is drawn around it reads as the same fire. Premultiplied;
+ * `opaco` below 1 lets the flame glow over what is behind it.
+ */
+const CHAMA = /* glsl */ `
+vec4 chama(float f, float opaco) {
+  vec3 c = mix(vec3(0.88, 0.26, 0.04), vec3(1.0, 0.5, 0.1), smoothstep(0.1, 0.42, f));
+  c = mix(c, vec3(1.0, 0.74, 0.28), smoothstep(0.38, 0.72, f));
+  c = mix(c, vec3(1.0, 0.94, 0.74), smoothstep(0.72, 1.05, f));
+  float a = smoothstep(0.08, 0.36, f);
+  return vec4(c * a, a * opaco);
 }
 `;
 
@@ -97,13 +98,22 @@ uniform float uCarga;
 uniform float uToque;
 uniform float uPassos;
 uniform vec2 uInclina;
+uniform sampler2D uArte;
+uniform float uTemArte;
 varying vec2 vQ;
 varying vec2 vPx;
 ${RUIDO}
 ${RUIDO_3D}
 ${SILHUETA}
 ${PROFUNDIDADE}
-${TINTA}
+${CHAMA}
+
+// The artwork, premultiplied, at a point given in orb units (y up). Nothing outside its square.
+vec4 arteEm(vec2 p) {
+  vec2 uv = p * ${RAIO_DA_ARTE.toFixed(2)} + 0.5;
+  vec2 dentro = step(vec2(0.0), uv) * step(uv, vec2(1.0));
+  return texture2D(uArte, uv) * dentro.x * dentro.y;
+}
 
 void main() {
   vec2 p = vQ;
@@ -112,115 +122,62 @@ void main() {
   float vivo = max(acorda, 0.0);
   float r = length(p);
   bool fino = uPassos > 8.0;
+  float topo = smoothstep(-0.7, 0.9, p.y / max(r, 0.001));
 
-  // The heart: a boiling disc, a small white core in the middle, its bands never quite round.
-  float nb = ruidoT(vec3(p * 2.3 + vec2(0.0, -t * 0.8), t * 1.25));
-  float raioN = 0.72 + 0.04 * sin(t * 1.9) + 0.05 * vivo;
-  float fN = (1.0 - r / raioN) * 1.05 + 0.14 + (nb - 0.5) * 0.36;
+  // The ball: the painted fire itself, set flowing. Two samples slide along a field that swirls
+  // round the centre and climbs, half a cycle apart, and cross-fade: the flames stream for ever
+  // and the picture never drifts away. Over that, a fine shimmer of heat.
+  vec4 bola = vec4(0.0);
+  if (uTemArte > 0.5) {
+    vec2 ruidoF = vec2(ruidoT(vec3(p * 1.7, t * 0.3)), ruidoT(vec3(p * 1.7 + 7.3, t * 0.3 + 3.0))) - 0.5;
+    vec2 campo = vec2(-p.y, p.x) * 0.55 + vec2(0.0, 0.5 + 0.5 * topo) + ruidoF * 0.9;
+    float fase = t * (0.42 + 0.18 * vivo + 0.15 * uToque);
+    float f0 = fract(fase);
+    float f1 = fract(fase + 0.5);
+    float passo = mix(0.05, 0.085, smoothstep(0.55, 1.1, r));
+    vec2 calor = (vec2(ruidoT(vec3(p.x * 4.0, p.y * 3.0 - t * 2.4, t * 0.7)), ruidoT(vec3(p.x * 4.0 + 5.0, p.y * 3.0 - t * 2.4, t * 0.7 + 2.0))) - 0.5) * (0.05 + 0.04 * vivo);
+    vec4 a0 = arteEm(p + calor - campo * f0 * passo);
+    vec4 a1 = arteEm(p + calor - campo * f1 * passo + 0.031);
+    bola = mix(a0, a1, abs(f0 - 0.5) * 2.0);
+    // Hot spots that wander upward through it: the ball breathes, brighter where it is already bright.
+    float quente = ruidoT(vec3(p * 2.1 + vec2(0.0, -t * 1.1), t * 0.6));
+    float luma = dot(bola.rgb, vec3(0.3, 0.59, 0.11)) / max(bola.a, 0.001);
+    float sopro = 1.0 + (0.12 + 0.12 * vivo + 0.2 * uToque + 0.3 * uFlash) * smoothstep(0.45, 0.8, quente) * luma + 0.05 * sin(t * 2.3);
+    bola.rgb *= sopro;
+    // Lifted toward gold where it is already hot, as the fire's own light would: the hot parts read pale and bright.
+    vec3 cor = bola.rgb / max(bola.a, 0.001);
+    float brilho = dot(cor, vec3(0.3, 0.59, 0.11));
+    cor = mix(cor, vec3(1.0, 0.9, 0.62), smoothstep(0.38, 0.82, brilho) * 0.55);
+    cor *= 1.06 + 0.2 * smoothstep(0.35, 0.8, brilho);
+    bola.rgb = min(cor, vec3(1.0)) * bola.a;
+  } else {
+    // Without the artwork: a soft procedural ball in the same inks.
+    float nb = fino ? fbmT(vec3(p * 2.3 + vec2(0.0, -t * 0.8), t * 1.25)) : ruidoT(vec3(p * 2.3 + vec2(0.0, -t * 0.8), t * 1.25));
+    bola = chama((1.0 - r) * 1.4 + 0.2 + (nb - 0.5) * 0.6, 1.0);
+  }
 
-  // Three arms of flame swirling round it, thinning and cooling outward, tearing into shards at the ends.
-  float giro = t * (0.5 + 0.45 * vivo + 0.3 * uToque);
-  float nv = ruidoT(vec3(p * 1.6, t * 0.85 + 5.0));
-  float braco = atan(p.y, p.x) * 0.47746 + log(max(r, 0.04)) * 1.25 - giro + (nv - 0.5) * 0.6;
-  float meio = abs(fract(braco) - 0.5) * 2.0;
-  // They stay close to the disc: past a little beyond the orb's edge they are gone.
-  float alcance = 1.08 + 0.1 * vivo + 0.08 * uToque;
-  float rr = r + (nv - 0.5) * 0.26;
-  float espessura = mix(0.7, 0.18, smoothstep(0.3, alcance, rr));
-  float fV = (1.0 - meio / espessura) * mix(0.9, 0.4, smoothstep(0.35, alcance, rr));
-  fV *= 1.0 - smoothstep(alcance - 0.22, alcance + 0.02, rr);
-  fV *= smoothstep(0.12, 0.42, r);
-  float estilhaco = smoothstep(0.32, 0.56, ruidoT(vec3(p * 3.4, t * 1.7 + 9.0)));
-  fV *= mix(1.0, estilhaco, smoothstep(0.75, 1.05, rr));
+  // The corona: thin flames licking up off the rim, tallest at the top, torn by the noise into separate tongues.
+  float ang = atan(p.y, p.x);
+  // Noise read on a circle round the rim (many tongues, no seam) and streaming outward and up.
+  vec2 aro = vec2(cos(ang), sin(ang)) * 5.5;
+  vec3 qc = vec3(aro.x - uInclina.x * max(p.y, 0.0) * 2.0, aro.y + r * 1.9 - t * (2.0 + 0.6 * vivo), t * 0.55 + r * 0.6);
+  float nc = fino ? fbmT(qc) : ruidoT(qc);
+  float alcance = 0.14 + 0.34 * topo + 0.1 * vivo + 0.06 * uToque;
+  float fC = (1.0 - max(r - 0.97, 0.0) / alcance) * 0.6 + (nc - 0.5) * 2.2 - 0.32;
+  // Only past the ball's edge: inside, its own painted flames speak.
+  fC *= smoothstep(0.93, 1.02, r) * (0.6 + 0.4 * topo);
+  vec4 coroa = chama(fC, 0.7);
 
-  // An outer ribbon turning the other way: two fine crimson strokes hugging the rim.
-  float fita = atan(p.y, p.x) * 0.31831 - log(max(r, 0.04)) * 0.85 + giro * 0.65 + (nv - 0.5) * 0.35;
-  float meioF = abs(fract(fita) - 0.5) * 2.0;
-  float anelF = smoothstep(0.8, 0.98, r) * (1.0 - smoothstep(alcance - 0.1, alcance + 0.06, rr));
-  float fR = (1.0 - meioF / 0.12) * 0.3 * anelF * mix(1.0, estilhaco, 0.5);
-
-  // Tongues: born inside the heart, a low crown over it that flickers and forks without climbing the chest.
-  // The width grows from nothing at the base, so the flame has no straight edge anywhere.
-  vec2 l = vec2(p.x - uInclina.x * max(p.y, 0.0) * 1.3, p.y);
-  float altura = 0.95 + 0.25 * vivo + 0.12 * uToque;
-  float u = clamp((p.y + 0.35) / (altura + 0.35), 0.0, 1.0);
-  float larg = 0.64 * smoothstep(0.0, 0.3, u) * (1.0 - pow(u, 1.3));
-  vec3 ql = vec3(l.x * 2.6, l.y * 1.55 - t * 2.6, t * 0.45);
-  float nf = fino ? fbmT(ql) : ruidoT(ql);
-  float fL = (1.0 - abs(l.x) / max(larg, 0.02)) * 0.55 + (nf - 0.5) * 1.1 + (1.0 - u) * 0.42 - 0.1;
-  // Scaled by its own width: the inks then close round at the base, with no line and no hairline along the axis.
-  fL *= mix(0.95, 0.5, u) * smoothstep(0.04, 0.45, larg);
-
-  float f = max(max(fN, fR), max(fV, fL)) + 0.1 * uFlash + 0.05 * uToque;
+  vec4 c = bola + coroa * (1.0 - bola.a);
   float guarda = 1.0 - protegido(vPx);
-  vec4 c = tinta(f) * guarda;
+  c *= guarda;
 
-  // A low glow of the fire's own light, only where there is no paint: it lifts it off the dark.
+  // A low glow of the fire's own light around it: it lifts it off the dark.
   float pulso = uCarga * (0.5 + 0.5 * sin(t * 1.4));
-  float halo = exp(-max(r - 0.45, 0.0) * 2.6) * (1.0 - smoothstep(1.0, ${(FOGO_QUAD.largura - 0.05).toFixed(2)}, r));
-  halo *= 0.08 + 0.08 * uFoco + 0.06 * uToque + 0.08 * pulso + 0.2 * uFlash;
-  c.rgb += vec3(1.0, 0.54, 0.3) * halo * (1.0 - c.a) * guarda;
+  float halo = exp(-max(r - 0.8, 0.0) * 2.8) * (1.0 - smoothstep(1.1, ${(FOGO_QUAD.largura - 0.05).toFixed(2)}, r));
+  halo *= 0.06 + 0.07 * uFoco + 0.05 * uToque + 0.08 * pulso + 0.18 * uFlash;
+  c.rgb += vec3(1.0, 0.66, 0.32) * halo * (1.0 - c.a) * guarda;
   if (c.a < 0.002 && maxc(c.rgb) < 0.002) discard;
-  gl_FragColor = naProfundidade(c.rgb, c.a, vPx);
-}
-`;
-
-/** A few small tongues that break free from the top of the ball and rise a little, cooling as they go. Instanced. */
-export const LINGUAS_VERTEX = /* glsl */ `
-attribute vec4 aSemente;
-uniform vec2 uTela;
-uniform vec2 uCentro;
-uniform float uR;
-uniform float uT;
-uniform float uAcorda;
-uniform float uToque;
-uniform vec2 uInclina;
-varying vec2 vUv;
-varying vec2 vPx;
-varying float vVida;
-varying float vSemente;
-void main() {
-  float periodo = mix(1.25, 2.1, aSemente.y) / (0.85 + 0.5 * uAcorda + 0.3 * uToque);
-  float u = fract(uT / periodo + aSemente.x);
-  vVida = u;
-  vSemente = aSemente.z;
-  float lado = (aSemente.z - 0.5) * 0.6;
-  vec2 base = vec2(lado * (1.0 - 0.45 * u), 0.55 + u * (0.85 + 0.25 * uAcorda));
-  base.x += sin(u * 5.5 + aSemente.w * 6.2831) * 0.1 * u + uInclina.x * u * 1.2;
-  vec2 tam = vec2(0.24, 0.42) * (1.0 - 0.5 * u) * (0.7 + 0.6 * aSemente.w) * (0.9 + 0.2 * uAcorda);
-  vUv = uv;
-  vec2 o = base + vec2(position.x, position.y) * 2.0 * tam;
-  vec2 px = uCentro + vec2(o.x, -o.y) * uR;
-  vPx = px;
-  gl_Position = vec4(px.x / uTela.x * 2.0 - 1.0, 1.0 - px.y / uTela.y * 2.0, 0.0, 1.0);
-}
-`;
-
-export const LINGUAS_FRAGMENT = /* glsl */ `
-uniform float uT;
-uniform float uForca;
-varying vec2 vUv;
-varying vec2 vPx;
-varying float vVida;
-varying float vSemente;
-${RUIDO}
-${SILHUETA}
-${PROFUNDIDADE}
-${TINTA}
-
-void main() {
-  vec2 p = vUv * 2.0 - 1.0;
-  // A teardrop that closes well inside its quad: round below, a fine tip above.
-  float w = mix(0.62, 0.07, clamp((p.y + 0.9) / 1.85, 0.0, 1.0));
-  float sy = (p.y + 0.3) * (p.y < -0.3 ? 1.55 : 0.78);
-  float forma = 1.0 - length(vec2(p.x / w, sy));
-  // The noise breaks the inner bands freely but barely moves the outline, so it never reaches the quad's edge.
-  float n = ruido2(p * vec2(3.0, 2.2) + vec2(vSemente * 13.0, -uT * 3.4)) - 0.5;
-  float s = forma + n * mix(0.18, 0.6, smoothstep(0.0, 0.45, forma));
-  s = min(s, min(1.0 - abs(p.x), min(p.y + 1.0, 1.0 - p.y)) * 2.2 - 0.05);
-  float vida = smoothstep(0.0, 0.14, vVida) * (1.0 - smoothstep(0.5, 1.0, vVida));
-  vec4 c = tinta(s * (1.0 - vVida * 0.5) * vida * uForca) * (1.0 - protegido(vPx));
-  if (c.a < 0.003) discard;
   gl_FragColor = naProfundidade(c.rgb, c.a, vPx);
 }
 `;
@@ -311,7 +268,7 @@ varying float vIdade;
 ${RUIDO}
 ${SILHUETA}
 ${PROFUNDIDADE}
-${TINTA}
+${CHAMA}
 
 // A brush stroke: full and hot at the head, dry and torn at the tail.
 void main() {
@@ -320,7 +277,7 @@ void main() {
   float corpo = 1.0 - vLado * vLado;
   float f = (corpo * 1.05 - 0.08 + (n - 0.5) * 0.7) * pow(1.0 - vIdade, 1.2) * uForca;
   f *= mix(1.0, smoothstep(0.25, 0.6, seco), smoothstep(0.35, 0.9, vIdade));
-  vec4 c = tinta(f) * (1.0 - protegido(vPx));
+  vec4 c = chama(f, 0.8) * (1.0 - protegido(vPx));
   if (c.a < 0.003) discard;
   gl_FragColor = naProfundidade(c.rgb, c.a, vPx);
 }

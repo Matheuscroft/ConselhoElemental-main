@@ -38,8 +38,7 @@ import {
   SILHUETA_DENTRO, SILHUETA_FORA, TELA_VERTEX, TRILHA_FRAGMENT,
 } from './efeitos-shaders';
 import {
-  FAGULHAS_FRAGMENT, FAGULHAS_VERTEX, FOGO_VOLUME_FRAGMENT, FOGO_VOLUME_VERTEX, LADO_DO_RUIDO, LINGUAS_FRAGMENT,
-  LINGUAS_VERTEX, RASTRO_FRAGMENT, RASTRO_VERTEX,
+  FAGULHAS_FRAGMENT, FAGULHAS_VERTEX, FOGO_VOLUME_FRAGMENT, FOGO_VOLUME_VERTEX, LADO_DO_RUIDO, RASTRO_FRAGMENT, RASTRO_VERTEX,
 } from './fogo-shaders';
 import { MOTION } from './aura-shader';
 import { codificarDistancia, distanciaComSinal } from './silhueta';
@@ -72,7 +71,7 @@ export const AJUSTES = {
 
 /** Per element: shader code of the artwork orbs, a hotter colour for halo, particles and the light it casts, its pull on the floor. */
 const ELEMENTO: Record<ElementoId, { codigo: number; brilho: readonly [number, number, number]; luz: number; tremor: number }> = {
-  fogo: { codigo: 1, brilho: [1.0, 0.45, 0.12], luz: 1, tremor: 0.7 },
+  fogo: { codigo: 1, brilho: [1.0, 0.45, 0.12], luz: 0.75, tremor: 0.7 },
   agua: { codigo: 2, brilho: [0.25, 0.75, 1.0], luz: 0.55, tremor: 0.2 },
   ar: { codigo: 3, brilho: [0.8, 0.92, 1.0], luz: 0.4, tremor: 0.15 },
   terra: { codigo: 4, brilho: [0.95, 0.78, 0.35], luz: 0.45, tremor: 0.05 },
@@ -362,7 +361,7 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
     };
   };
 
-  // ——— Fire: plasma marched as a volume, tongues, sparks, a trail of embers ———
+  // ——— Fire: the artwork set flowing, flames off the rim, sparks, a trail of embers ———
   const rostoProtegido = { value: new Vector4(0, 0, 1, 1) };
   const pingenteProtegido = { value: new Vector3(0, 0, 0) };
   const novoFogo = (indice: number): Orbe => {
@@ -377,18 +376,27 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
     const toque = { value: 0 };
     const passos = { value: q.passos };
     const inclina = { value: new Vector2() };
-    const forcaLinguas = { value: 1 };
     const forcaFagulhas = { value: 1 };
     const forcaRastro = { value: 0 };
+    const arteFogo = { value: textura0 as Texture };
+    const temArteFogo = { value: 0 };
     const base = { ...silhueta, uT: tempo, uTela: tela, uCentro: centro, uR: r, uProf: prof, uPeso: peso, uAcorda: acorda, uToque: toque, uInclina: inclina, uRostoP: rostoProtegido, uPingente: pingenteProtegido };
     const volume = malha(geoQuad, material({
       ...normal,
       vertexShader: FOGO_VOLUME_VERTEX,
       fragmentShader: FOGO_VOLUME_FRAGMENT,
-      uniforms: { ...base, uFoco: foco, uFlash: flash, uCarga: carga, uPassos: passos, uRuido3: ruido3 },
+      uniforms: { ...base, uFoco: foco, uFlash: flash, uCarga: carga, uPassos: passos, uRuido3: ruido3, uArte: arteFogo, uTemArte: temArteFogo },
     }));
-    const geoLinguas = instancias(4, 0x1f0e5 + indice);
-    const linguas = malha(geoLinguas, material({ ...normal, vertexShader: LINGUAS_VERTEX, fragmentShader: LINGUAS_FRAGMENT, uniforms: { ...base, uForca: forcaLinguas } }));
+    // The ball is the artwork itself; until it loads (or if it never does), a procedural ball stands in.
+    new TextureLoader().load('/sanctuary/elements/fogo-v1.webp', (t) => {
+      if (!vivo) { t.dispose(); return; }
+      t.premultiplyAlpha = true;
+      t.needsUpdate = true;
+      texturas.push(t);
+      arteFogo.value = t;
+      temArteFogo.value = 1;
+      redesenhar();
+    }, undefined, () => { temArteFogo.value = 0; });
     const geoFagulhas = instancias(16, 0xfa6 + indice);
     const fagulhas = malha(geoFagulhas, material({ ...aditivo, vertexShader: FAGULHAS_VERTEX, fragmentShader: FAGULHAS_FRAGMENT, uniforms: { ...base, uForca: forcaFagulhas } }));
 
@@ -464,9 +472,7 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
         toque.value = d.toque;
         inclina.value.set(limitar(-d.vx / (raio * 9), -0.6, 0.6), 0);
         passos.value = q.passos;
-        geoLinguas.instanceCount = q.linguas;
         geoFagulhas.instanceCount = q.fagulhas;
-        forcaLinguas.value = 0.6 + 0.2 * d.acorda;
         forcaFagulhas.value = 0.45 + 0.3 * Math.max(d.acorda, 0) + 0.25 * d.toque;
         const agora = tempo.value;
         if (agora - ultimoRegistro > 1 / 70 || agora < ultimoRegistro) {
@@ -486,13 +492,11 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
           passos.value = 7;
           p(volume);
           passos.value = q.passos;
-          p(linguas);
           p(fagulhas);
           return;
         }
         if (forcaRastro.value > 0.56) p(rastro);
         p(volume);
-        p(linguas);
         p(fagulhas);
       },
       dispose() {},
@@ -850,7 +854,7 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
       renderer.setRenderTarget(rtBrilhoA);
       pintar(borrar);
       renderer.setRenderTarget(null);
-      brilhoForca.value = 0.3 + 0.2 * Math.max(f.dinamica.acorda, 0);
+      brilhoForca.value = 0.16 + 0.16 * Math.max(f.dinamica.acorda, 0);
       pintar(brilho);
     }
   }
