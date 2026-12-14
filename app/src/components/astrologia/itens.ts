@@ -2,14 +2,16 @@
  * O que a tela abre ao tocar: o mesmo item para a roda e para a lista.
  */
 import { nomeDoAstro, type Posicao } from '@/lib/astrologia/astros';
-import { ASPECTOS, type Aspecto } from '@/lib/astrologia/aspectos';
+import { ASPECTOS, type Aspecto, type CorpoComAspecto } from '@/lib/astrologia/aspectos';
 import {
-  SOBRE_O_ASCENDENTE, SOBRE_O_MEIO_DO_CEU, TEXTO_RETROGRADO, textoDaCasa, textoDoAscendente, textoDoAspecto, textoDoAstroNaCasa,
+  SOBRE_O_ASCENDENTE, SOBRE_O_MEIO_DO_CEU, TEXTO_RETROGRADO, textoDaCasa, textoDaCasaNoSigno, textoDoPontoExtra, textoDoAscendente, textoDoAspecto, textoDoAstroNaCasa,
   textoDoAstroNoCeu, textoDoAstroNoSigno, textoDoMeioDoCeu, textoDoTransito, textoDaChegada, textoDaLigacao, TEXTO_DAS_PASSAGENS,
 } from '@/lib/astrologia/textos';
 import type { Chegada, Ligacao } from '@/lib/astrologia/relacoes';
 import type { PontoNatal, Transito } from '@/lib/astrologia/transitos';
 import { grauNoSigno, SIGNOS, textoDaPosicao } from '@/lib/astrologia/zodiaco';
+
+import { NOME_DO_PONTO_EXTRA, type PontoExtra } from '@/lib/astrologia/pontos';
 
 export interface Item { titulo: string; resumo: string; textos: string[] }
 
@@ -48,13 +50,24 @@ export function itemDoMeioDoCeu(longitude: number): Item {
   return { titulo: `Meio do Céu em ${nome}`, resumo: textoDaPosicao(longitude), textos: [textoDoMeioDoCeu(nome, signo), SOBRE_O_MEIO_DO_CEU] };
 }
 
-export function itemDaCasa(casa: number, cuspide: number): Item {
-  return { titulo: `Casa ${casa}`, resumo: `começa em ${textoDaPosicao(cuspide)}`, textos: [textoDaCasa(casa)] };
+export function itemDoPontoExtra(ponto: PontoExtra): Item {
+  const { signo, nome } = grauNoSigno(ponto.longitude);
+  return {
+    titulo: `${ponto.nome} em ${nome}`,
+    resumo: [textoDaPosicao(ponto.longitude), ponto.casa ? `casa ${ponto.casa}` : '', ponto.retrogrado ? 'retrógrado' : ''].filter(Boolean).join(', '),
+    textos: [...textoDoPontoExtra(ponto.id, signo, nome, ponto.casa), ...(ponto.retrogrado ? [TEXTO_RETROGRADO] : [])],
+  };
 }
 
-export const tituloDoAspecto = (aspecto: Aspecto): string => `${nomeDoAstro(aspecto.a)} em ${ASPECTOS[aspecto.tipo].nome.toLowerCase()} com ${nomeDoAstro(aspecto.b)}`;
+export function itemDaCasa(casa: number, cuspide: number): Item {
+  const { signo, nome } = grauNoSigno(cuspide);
+  return { titulo: `Casa ${casa} em ${nome}`, resumo: `começa em ${textoDaPosicao(cuspide)}`, textos: [textoDaCasa(casa), textoDaCasaNoSigno(casa, signo, nome)] };
+}
 
-export function itemDoAspecto(aspecto: Aspecto & { incerto?: boolean }): Item {
+const nomeDoCorpo = (corpo: CorpoComAspecto): string => corpo === 'quiron' || corpo === 'lilith' ? NOME_DO_PONTO_EXTRA[corpo] : nomeDoAstro(corpo);
+export const tituloDoAspecto = (aspecto: Aspecto<CorpoComAspecto>): string => `${nomeDoCorpo(aspecto.a)} em ${ASPECTOS[aspecto.tipo].nome.toLowerCase()} com ${nomeDoCorpo(aspecto.b)}`;
+
+export function itemDoAspecto(aspecto: Aspecto<CorpoComAspecto> & { incerto?: boolean }): Item {
   return {
     titulo: tituloDoAspecto(aspecto),
     resumo: textoDoOrbe(aspecto.orbe),
@@ -62,11 +75,11 @@ export function itemDoAspecto(aspecto: Aspecto & { incerto?: boolean }): Item {
   };
 }
 
-export const nomeDoPonto = (ponto: PontoNatal): string => ponto === 'ascendente' ? 'Ascendente' : ponto === 'meioDoCeu' ? 'Meio do Céu' : nomeDoAstro(ponto);
+export const nomeDoPonto = (ponto: PontoNatal): string => ponto === 'ascendente' ? 'Ascendente' : ponto === 'meioDoCeu' ? 'Meio do Céu' : nomeDoCorpo(ponto);
 
 export const tituloDoTransito = (t: Transito): string => {
-  const artigo = t.ponto === 'lua' || t.ponto === 'venus' ? 'a sua' : 'o seu';
-  return `${nomeDoAstro(t.astro)} em ${ASPECTOS[t.tipo].nome.toLowerCase()} com ${artigo} ${nomeDoPonto(t.ponto)}`;
+  const artigo = feminino(t.ponto) ? 'a sua' : 'o seu';
+  return `${nomeDoCorpo(t.astro)} em ${ASPECTOS[t.tipo].nome.toLowerCase()} com ${artigo} ${nomeDoPonto(t.ponto)}`;
 };
 
 /** "12 mar", com o ano quando não é o de agora. */
@@ -85,11 +98,11 @@ export function itemDoTransito(t: Transito, agora: Date): Item {
   return {
     titulo: tituloDoTransito(t),
     resumo: [periodoDoTransito(t, agora), picos.length ? `${picos.length > 1 ? 'picos' : 'pico'}: ${picos.join(', ')}` : ''].filter(Boolean).join('; '),
-    textos: [...textoDoTransito(t.astro, nomeDoAstro(t.astro), t.ponto, t.tipo), ...(t.picos.length > 1 ? [TEXTO_DAS_PASSAGENS] : [])],
+    textos: [...textoDoTransito(t.astro, nomeDoCorpo(t.astro), t.ponto, t.tipo), ...(t.picos.length > 1 ? [TEXTO_DAS_PASSAGENS] : [])],
   };
 }
 
-const feminino = (ponto: PontoNatal) => ponto === 'lua' || ponto === 'venus';
+const feminino = (ponto: PontoNatal) => ponto === 'lua' || ponto === 'venus' || ponto === 'lilith';
 
 export const tituloDaLigacao = (l: Ligacao, apelido: string): string =>
   `${feminino(l.meu) ? 'Sua' : 'Seu'} ${nomeDoPonto(l.meu)} em ${ASPECTOS[l.tipo].nome.toLowerCase()} com ${feminino(l.dele) ? 'a' : 'o'} ${nomeDoPonto(l.dele)} de ${apelido}`;

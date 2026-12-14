@@ -82,9 +82,9 @@ test('toda carta invertida tem texto próprio, diferente do normal', () => {
   assert.equal(textoDaCarta('inexistente'), null);
 });
 
-test('as seis tiragens têm o número certo de posições, com ids únicos e perguntas', () => {
+test('as nove tiragens têm o número certo de posições, com ids únicos e perguntas', () => {
   const tamanhos = Object.fromEntries(TIRAGENS.map(t => [t.id, t.versoes.map(v => v.posicoes.length)]));
-  assert.deepEqual(tamanhos, { 'uma-carta': [1], 'tres-cartas': [3, 3], 'dois-caminhos': [5], 'quatro-elementos': [4], ferradura: [7], 'cruz-celta': [10] });
+  assert.deepEqual(tamanhos, { 'uma-carta': [1], 'tres-cartas': [3, 3], 'dois-caminhos': [5], 'quatro-elementos': [4], ferradura: [7], 'cruz-celta': [10], 'lua-nova': [5], 'lua-cheia': [5], ano: [13, 13] });
   TIRAGENS.flatMap(t => t.versoes).forEach(v => {
     assert.equal(new Set(v.posicoes.map(p => p.id)).size, v.posicoes.length);
     v.posicoes.forEach(p => assert.match(p.pergunta, /\?$/));

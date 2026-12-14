@@ -1,21 +1,21 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { abrirLeitura, LIMITES, type Leitura, type ModoDaLeitura } from '@/lib/oraculo/leitura';
-import { tiragemPorId } from '@/lib/oraculo/tiragens';
+import { IDEIAS_DE_PERGUNTA } from '@/lib/oraculo/ritual';
+import type { Tiragem } from '@/lib/oraculo/tiragens';
 import { guardarRitual, lerRitual } from './preferencias';
 import { RitualDeAbertura } from './Ritual';
-import { IDEIAS_DE_PERGUNTA } from '@/lib/oraculo/ritual';
 
-export function NovaLeitura({ hoje, tiragem: tiragemId, aoAbrir }: { hoje: string; tiragem: string; aoAbrir: (leitura: Leitura) => void }) {
+/** `propria`: a tiragem criada pela pessoa vai inteira para a leitura, que não a acharia pelo id. */
+export function NovaLeitura({ hoje, tiragem, propria, aoAbrir }: { hoje: string; tiragem: Tiragem; propria?: boolean; aoAbrir: (leitura: Leitura) => void }) {
   const [modo, setModo] = useState<ModoDaLeitura>('virtual'), [versao, setVersao] = useState<string>();
   const [pergunta, setPergunta] = useState(''), [dia, setDia] = useState(hoje), [erro, setErro] = useState('');
   const [ritual, setRitual] = useState(lerRitual), [noRitual, setNoRitual] = useState(false);
-  const tiragem = tiragemPorId(tiragemId)!;
 
   const quando = modo === 'fisica' ? dia : hoje;
   const criar = (texto: string) => {
     try {
-      aoAbrir(abrirLeitura({ modo, tiragem: tiragemId, versao, pergunta: texto, ritual }, { id: crypto.randomUUID(), dia: quando, registradaEm: new Date().toISOString() }));
+      aoAbrir(abrirLeitura({ modo, tiragem: propria ? tiragem : tiragem.id, versao, pergunta: texto, ritual }, { id: crypto.randomUUID(), dia: quando, registradaEm: new Date().toISOString() }));
     } catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não deu para abrir a leitura.'); setNoRitual(false); }
   };
   const abrir = (event: FormEvent) => {
@@ -33,6 +33,7 @@ export function NovaLeitura({ hoje, tiragem: tiragemId, aoAbrir }: { hoje: strin
 
   return <form className="orac-nova" onSubmit={abrir}>
     {!ritual && <span className="orac-pergunta-moldura"><textarea rows={2} aria-label="Sua pergunta (opcional)" maxLength={LIMITES.pergunta} value={pergunta} onChange={event => setPergunta(event.target.value)} placeholder="Escreva a sua pergunta, se quiser" /></span>}
+
 
     {erro && <p className="orac-erro" role="alert">{erro}</p>}
     <button type="submit" className="ds-botao orac-cta" data-tipo="primario">{ritual ? 'Começar o ritual' : rotulo}<ArrowRight size={20} aria-hidden="true" /></button>

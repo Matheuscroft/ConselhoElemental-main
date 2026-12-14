@@ -158,9 +158,11 @@ export function toRecords(states: SavedStates): SyncRow[] {
   items(core.pantryFoods ?? [], 'pantryFoods').forEach((item, index) => add('pantry_foods', idOf(item, 'pantryFoods'), null, null, index, item));
   // Idiomas (ADR-012): one row per language, with its topic marks and own topics.
   items(core.idiomas ?? [], 'idiomas').forEach((item, index) => add('languages', idOf(item, 'idiomas'), null, null, index, item));
-  // Oráculo (ADR-014): one row per tarot reading; the other kinds of the table belong to the next phases.
+  // Oráculo (ADR-014): one row per tarot reading, per card note, per own spread and per deck care entry.
   items(core.leiturasDoOraculo ?? [], 'leiturasDoOraculo').forEach((item, index) => add('oracle_entries', idOf(item, 'leiturasDoOraculo'), 'leitura', null, index, item));
   items(core.notasDoOraculo ?? [], 'notasDoOraculo').forEach((item, index) => add('oracle_entries', idOf(item, 'notasDoOraculo'), 'nota', null, index, item));
+  items(core.tiragensDoOraculo ?? [], 'tiragensDoOraculo').forEach((item, index) => add('oracle_entries', idOf(item, 'tiragensDoOraculo'), 'tiragem', null, index, item));
+  items(core.cuidadosDoBaralho ?? [], 'cuidadosDoBaralho').forEach((item, index) => add('oracle_entries', idOf(item, 'cuidadosDoBaralho'), 'baralho', null, index, item));
   // Metas da estação, do signo e da Lua (ADR-015): one row per goal; the id is the period's, the same in every device.
   items(core.metasDoCeu ?? [], 'metasDoCeu').forEach((item, index) => add('period_goals', idOf(item, 'metasDoCeu'), idOf(item, 'metasDoCeu', 'tipo'), null, index, item));
   // Astrolábio (ADR-013): one row per person whose chart is compared with the owner's.
@@ -252,6 +254,8 @@ export function fromRecords(rows: readonly SyncRow[]): SavedStates {
     ...(of('languages').length ? { idiomas: datas('languages') } : {}),
     ...(of('oracle_entries', 'leitura').length ? { leiturasDoOraculo: datas('oracle_entries', 'leitura') } : {}),
     ...(of('oracle_entries', 'nota').length ? { notasDoOraculo: datas('oracle_entries', 'nota') } : {}),
+    ...(of('oracle_entries', 'tiragem').length ? { tiragensDoOraculo: datas('oracle_entries', 'tiragem') } : {}),
+    ...(of('oracle_entries', 'baralho').length ? { cuidadosDoBaralho: datas('oracle_entries', 'baralho') } : {}),
     ...(of('period_goals').length ? { metasDoCeu: datas('period_goals') } : {}),
     ...(of('astro_entries', 'pessoa').length ? { pessoasDoAstrolabio: datas('astro_entries', 'pessoa') } : {}),
     ...(of('astro_entries', 'diario').length ? { diarioDoCeu: datas('astro_entries', 'diario') } : {}),

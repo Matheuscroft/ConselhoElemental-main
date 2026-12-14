@@ -230,3 +230,17 @@
 @media (prefers-reduced-motion: reduce) { .orac .orac-leque-cartas > span, .orac-textos[data-resultado] > section > * { animation: none; } .orac-resultado .orac-lua-orbita { animation: none; } }
 .orac-textos[data-resultado] ~ footer { margin-bottom: 76px; }
 .orac.orac-ficha [class][class].orac-ficha-titulo { padding: 0; }
+
+/* ---------- O que veio depois: Lua, tiragens próprias e cuidado ---------- */
+.orac-lua-de-hoje { justify-content: center; margin-top: 24px; font-size: var(--ds-text-small); }
+.orac-modos li > .ds-elo { margin: 4px 0 0 8px; }
+.orac-modos + .orac-entrada-botoes { margin-top: 32px; }
+.orac-entrada-botoes .orac-cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+/* A entrada cabe na primeira dobra do celular. */
+.orac-entrada { gap: 12px; }
+.orac-entrada .orac-titulo { margin: 0; }
+.orac-mesa-de-velas { margin-top: -12px; margin-bottom: -8px; }
+.orac-mesa-cartas > span { width: 68px; }
+/* Os atalhos do resultado ganham um véu, para não brigar com o texto de baixo. */
+.orac.orac-atalhos::before { content: ''; position: absolute; inset: -18px 0 -14px; z-index: -1; background: linear-gradient(transparent, rgb(24 17 54 / .9) 55%, transparent); }
+.orac [class][class][class][class][class].ds-botao:is(.orac-cuidado form > .ds-botao, .orac-editor [type="submit"]) { min-height: 48px; padding: 0 28px; border-radius: 999px; border: 1px solid rgb(var(--el-gold) / .5); background: linear-gradient(#1f1a3b, #161433); color: rgb(var(--el-text)); }

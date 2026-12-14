@@ -3,9 +3,10 @@
  * Meio do Céu nem casas, e o que pode ter mudado ao longo do dia é dito em vez de suposto.
  */
 import { longitudeDe, posicoesEm, ASTROS, type AstroId, type Posicao } from './astros';
-import { aspectoEntre, aspectosDe, type Aspecto } from './aspectos';
+import { aspectoComPonto, aspectoEntre, aspectosDe, aspectosDosPontos, type Aspecto, type CorpoComAspecto } from './aspectos';
 import { angulosEm, casaDe, type Angulos } from './casas';
 import { instanteDe, type Instante } from './fuso';
+import { pontosExtrasEm, type PontoExtra } from './pontos';
 import { horaValida, lerData, type AstrologiaSettings } from './nascimento';
 import { elementoDoSigno, indiceDoSigno, modalidadeDoSigno, type ElementoDoSigno, type Modalidade } from './zodiaco';
 
@@ -20,7 +21,11 @@ export interface AspectoNoMapa extends Aspecto {
 }
 export interface Mapa {
   astros: AstroNoMapa[];
+  /** Nodos, Lilith e, com a hora, a Parte da Fortuna. Fora de aspectos, elementos, trânsitos e relações. */
+  pontos: PontoExtra[];
   aspectos: AspectoNoMapa[];
+  /** Os de Quíron e Lilith, à parte: não entram nas dicas, nas relações nem nos trânsitos. */
+  aspectosDosPontos: (Aspecto<CorpoComAspecto> & { incerto: boolean })[];
   angulos: Angulos | null;
   /** Nulo sem a hora. */
   instante: Instante | null;
@@ -89,5 +94,21 @@ export function calcularMapa(nascimento: string, dados: AstrologiaSettings): Map
     modalidades[modalidadeDoSigno(signo)] += 1;
   }
 
-  return { astros, aspectos, angulos, instante, elementos, modalidades };
+  const [sol, lua] = posicoes;
+  const pontos = pontosExtrasEm(quando, sol.longitude, lua.longitude, angulos);
+
+  // Sem a hora, o aspecto com um ponto é incerto quando não vale o começo e o fim do dia.
+  const nasPontasComPontos = janela && nasPontas
+    ? [janela[0], janela[2]].map((t, i) => new Map<CorpoComAspecto, number>([
+      ...nasPontas[i], ...pontosExtrasEm(t, 0, 0, null).map(p => [p.id as CorpoComAspecto, p.longitude] as [CorpoComAspecto, number]),
+    ]))
+    : null;
+  const comPontos = aspectosDosPontos(posicoes, pontos).map(aspecto => ({
+    ...aspecto,
+    incerto: !!nasPontasComPontos && nasPontasComPontos.some(mapa => aspectoComPonto(
+      { id: aspecto.a, longitude: mapa.get(aspecto.a)! }, { id: aspecto.b, longitude: mapa.get(aspecto.b)! },
+    )?.tipo !== aspecto.tipo),
+  }));
+
+  return { astros, pontos, aspectos, aspectosDosPontos: comPontos, angulos, instante, elementos, modalidades };
 }

@@ -5,12 +5,12 @@ import { REFERENCIA } from './referencia.mjs';
 
 // ADR-013, fase 4: revolução solar e retornos de Júpiter e Saturno, conferidos contra as posições do próprio motor.
 const out = await build({
-  stdin: { contents: ['astros', 'zodiaco', 'mapa', 'ciclos'].map(m => `export * from './src/lib/astrologia/${m}';`).join('\n'), resolveDir: process.cwd(), loader: 'ts' },
+  stdin: { contents: ['astros', 'zodiaco', 'mapa', 'ciclos', 'pontos'].map(m => `export * from './src/lib/astrologia/${m}';`).join('\n'), resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent',
 });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
-const { ASTROS, calcularMapa, diferenca, longitudeDe, proximaRevolucao, retornosDe, revolucaoSolar } = mod.exports;
+const { ASTROS, calcularMapa, diferenca, longitudeDe, proximaRevolucao, quironEm, retornosDe, revolucaoSolar } = mod.exports;
 
 const DIA = 86_400_000;
 const corpo = id => ASTROS.find(a => a.id === id).corpo;
@@ -49,7 +49,7 @@ test('os retornos de Saturno e Júpiter caem nas idades de sempre e o astro est�
   assert.ok(jupiter.length >= 7 && jupiter[0].idade >= 11 && jupiter[0].idade <= 13);
   for (const r of lista) {
     assert.ok(r.passagens.length >= 1 && r.passagens.length <= 3);
-    for (const p of r.passagens) assert.ok(Math.abs(diferenca(longitudeDe(corpo(r.astro), p), natal(r.astro))) < 0.01, `${r.astro} ${r.numero}`);
+    for (const p of r.passagens) assert.ok(Math.abs(diferenca((r.astro === 'quiron' ? quironEm(p) : longitudeDe(corpo(r.astro), p)), r.astro === 'quiron' ? mapa.pontos.find(x => x.id === 'quiron').longitude : natal(r.astro))) < 0.01, `${r.astro} ${r.numero}`);
   }
   assert.ok(lista.every((r, i) => i === 0 || r.passagens[0] >= lista[i - 1].passagens[0]), 'em ordem de data');
   assert.equal(saturno[0].situacao, 'passou', 'aos 39 anos o 1º retorno de Saturno já passou');

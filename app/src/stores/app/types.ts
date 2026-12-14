@@ -8,6 +8,8 @@ import type { NotaDoCeu } from '@/lib/astrologia/diario';
 import type { Pessoa } from '@/lib/astrologia/relacoes';
 import type { Gesto, Leitura } from '@/lib/oraculo/leitura';
 import type { NotaDaCarta } from '@/lib/oraculo/notas';
+import type { TiragemPropria } from '@/lib/oraculo/tiragens-proprias';
+import type { CuidadoDoBaralho } from '@/lib/oraculo/cuidado';
 import type { PlanoDeEstudo } from './idiomas';
 import type { Fechamento, MetaDoCeu } from '@/lib/metas-do-ceu/metas';
 import type { MomentoId, TipoDeMeta } from '@/lib/metas-do-ceu/periodos';
@@ -253,6 +255,12 @@ export interface AppState {
   apagarLeituras: () => void;
   notasDoOraculo: NotaDaCarta[];
   salvarNotaDaCarta: (carta: string, texto: string, agora?: Date) => void;
+  tiragensDoOraculo: TiragemPropria[];
+  salvarTiragem: (tiragem: TiragemPropria) => void;
+  apagarTiragem: (id: string) => void;
+  cuidadosDoBaralho: CuidadoDoBaralho[];
+  registrarCuidado: (cuidado: CuidadoDoBaralho) => void;
+  apagarCuidado: (id: string) => void;
 
   // ========== METAS DO CÉU (src/stores/app/metas-do-ceu.ts) ==========
   metasDoCeu: MetaDoCeu[];

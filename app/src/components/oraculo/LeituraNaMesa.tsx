@@ -145,7 +145,7 @@ export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, nota
         if (!item || !carta) return null;
         return <section key={posicao.id} data-posicao={posicao.id} tabIndex={-1} aria-labelledby={`${id}-${posicao.id}`}>
           <p className="orac-posicao"><span aria-hidden="true">{i + 1}</span>{posicao.nome}</p>
-          <p className="orac-nota">{posicao.pergunta}</p>
+          {posicao.pergunta && <p className="orac-nota">{posicao.pergunta}</p>}
           <h3 id={`${id}-${posicao.id}`}>{carta.nome}{item.invertida && <small>, invertida</small>}</h3>
           {resultado && <div className="orac-resultado-carta"><FrenteDaCarta carta={carta} invertida={item.invertida} grande /></div>}
           <TextoDaCarta carta={carta} invertida={item.invertida} />

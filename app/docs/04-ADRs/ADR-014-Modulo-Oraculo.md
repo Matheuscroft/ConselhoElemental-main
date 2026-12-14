@@ -1,7 +1,7 @@
 ---
 title: "ADR-014: Módulo Oráculo (tarô)"
 date: "2026-12-10"
-status: "Aceito — decisões aprovadas por Matheus em 10/12/2026; fase 1 publicada em 11/12/2026, com a arte de 1909; fase 2 em andamento"
+status: "Aceito — decisões aprovadas por Matheus em 10/12/2026; fase 1 publicada em 11/12/2026, com a arte de 1909; fase 2 publicada em 14/12/2026"
 ---
 
 # ADR-014: Módulo Oráculo (tarô)
@@ -43,6 +43,8 @@ O centro do módulo é o **diário de leituras**. Sortear cartas é a parte fác
 
 - **Prontas na fase 1 (6):** uma carta; três cartas (situação, obstáculo, conselho; com a opção passado, presente, futuro); dois caminhos; ferradura; cruz celta; **Quatro Elementos**, própria do app (o que agir, saber, sentir e sustentar, com os verbos da rosa do menu).
 - **Fase 2:** lua nova, lua cheia, ano em 12 casas e o **editor**, em que a pessoa cria posições, nomes e perguntas.
+  - **Como ficou (14/12/2026):** Lua nova (5 cartas, em arco: semente, solo, cuidado, obstáculo, primeiro passo), Lua cheia (5: o que a luz mostra, colheita, soltar, gratidão, seguir) e O ano (13: o tema no centro e doze em volta), em duas versões: as doze casas, na roda do mapa (casa 1 à esquerda, 10 no alto), ou os doze meses, como o relógio. Perto da lua nova ou da cheia (uns dois dias antes e depois, pela mesma efeméride do app), a nova leitura sugere a tiragem da fase, sem escolher por você.
+  - **O editor (14/12/2026):** nome, descrição opcional e de 1 a 13 posições, cada uma com nome e pergunta opcional; dá para partir de uma tiragem pronta, subir, descer e tirar posições. Fica em `tiragensDoOraculo` (`src/lib/oraculo/tiragens-proprias.ts`) e vira linhas de `kind` `tiragem`, com id `propria-<uuid>`, que nunca coincide com o de uma pronta. Sem migração. A tiragem própria não tem desenho de mesa: as cartas vão em fileiras de quatro. Editar mantém o id das posições que já existiam.
 - A leitura guarda uma **cópia** das posições. Editar ou apagar uma tiragem não muda leituras antigas.
 - No celular, a cruz celta e o ano não cabem com todas as cartas legíveis: a mesa mostra o desenho, e uma lista ao lado ou embaixo traz cada posição.
 
@@ -58,7 +60,9 @@ O centro do módulo é o **diário de leituras**. Sortear cartas é a parte fác
 - Ajuda com a pergunta: sugerir trocar "vai dar certo?" por "o que preciso enxergar?". É só sugestão; o app não bloqueia nem analisa a pergunta.
 - Cuidado do baralho: limpeza, consagração e descanso, com data. Se a pessoa quiser um lembrete recorrente, ela cria um ciclo comum; o módulo não cria hábito paralelo.
 
-**Como ficou (12/12/2026):** "Fazer com ritual" é uma marca na nova leitura, lembrada só neste aparelho. Respirar e formular a pergunta vêm antes de abrir a leitura, com cinco ideias de pergunta e a sugestão de trocar "vai dar certo?" por "o que preciso enxergar?"; os outros quatro passos aparecem num quadro na mesa, que segue o momento da leitura (`src/lib/oraculo/ritual.ts`). Todo passo tem "pular", e o quadro tem "Esconder o ritual". A leitura guarda `ritual: true`, sem migração. Os textos ficam "em revisão". O cuidado do baralho fica para depois.
+**Como ficou (12/12/2026):** "Fazer com ritual" é uma marca na nova leitura, lembrada só neste aparelho. Respirar e formular a pergunta vêm antes de abrir a leitura, com cinco ideias de pergunta e a sugestão de trocar "vai dar certo?" por "o que preciso enxergar?"; os outros quatro passos aparecem num quadro na mesa, que segue o momento da leitura (`src/lib/oraculo/ritual.ts`). Todo passo tem "pular", e o quadro tem "Esconder o ritual". A leitura guarda `ritual: true`, sem migração. Os textos ficam "em revisão".
+
+**O cuidado do baralho (14/12/2026):** fica na aba Cartas, abaixo das 78. Cada registro tem o tipo (limpeza, consagração ou descanso), o dia (até hoje) e uma nota opcional de até 500 caracteres. Mostra a última data de cada tipo e a lista, do mais novo ao mais antigo. Fica em `cuidadosDoBaralho` (`src/lib/oraculo/cuidado.ts`) e vira linhas de `kind` `baralho`, uma por registro, com id `cuidado-<uuid>`. Sem migração, sem lembrete próprio e sem pontos; o texto da tela sugere criar um ciclo comum para lembrar.
 
 ### Revisitar (fase 2)
 

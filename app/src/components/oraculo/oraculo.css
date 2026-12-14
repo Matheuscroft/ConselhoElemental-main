@@ -44,6 +44,20 @@
 /* ---------- Nova leitura ---------- */
 .orac-nova { display: grid; gap: 20px; }
 .orac-nova > [type="submit"] { justify-self: stretch; }
+.orac-lua-de-hoje { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.orac-lua-de-hoje > svg { color: var(--latao); }
+/* ---------- Editor de tiragens ---------- */
+.orac-editor { display: grid; gap: 16px; }
+.orac-editor-posicoes { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.orac-editor-posicoes legend { padding: 0 0 4px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.orac-editor-posicoes ol { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.orac-editor-posicoes li { display: grid; gap: 10px; padding: 14px 0; border-top: 1px solid var(--fio); }
+.orac-editor-posicoes > .ds-elo { justify-self: start; }
+.orac-editor-cabeca { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.orac-editor-cabeca .orac-posicao { margin: 0; }
+.orac-editor-botoes { display: flex; gap: 2px; }
+.orac-editor-botoes .ds-elo { min-width: 40px; min-height: 40px; justify-content: center; }
+.orac-editor-botoes .ds-elo:disabled { opacity: .35; }
 .orac-tiragens { display: grid; margin: 0; padding: 0; border: 0; }
 .orac-tiragens legend { padding: 0 0 8px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .orac-tiragens label { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 16px; min-height: 72px; padding: 8px; border-top: 1px solid var(--fio); cursor: pointer; }
@@ -165,3 +179,15 @@
   .orac-giro-frente { animation: none; }
   .orac-leque-cartas > span, .orac-grade li button { transition: none; }
 }
+
+/* ---------- Cuidado do baralho ---------- */
+.orac-cuidado { display: grid; gap: 14px; margin-top: 28px; }
+.orac-cuidado-ultimos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.orac-cuidado-ultimos div { display: grid; gap: 2px; padding: 10px; border: 1px solid var(--fio); border-radius: 12px; }
+.orac-cuidado-ultimos dt { font-size: var(--ds-text-small); color: var(--latao); }
+.orac-cuidado-ultimos dd { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.orac-cuidado form { display: grid; gap: 12px; }
+.orac-cuidado-lista { display: grid; margin: 0; padding: 0; list-style: none; }
+.orac-cuidado-lista li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; padding: 10px 0; border-top: 1px solid var(--fio); }
+.orac-cuidado-lista strong { font-weight: 600; }
+.orac-cuidado-lista p { margin: 2px 0 0; }
