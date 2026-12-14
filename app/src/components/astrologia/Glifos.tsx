@@ -1,6 +1,7 @@
 import { GLIFOS_SIGNO, SIGNOS_CEU } from '@/components/elemental/glifos-ceu';
-import { GLIFOS_DOS_ASTROS } from './glifos-astros';
+import { GLIFOS_DOS_ASTROS, GLIFOS_DOS_PONTOS } from './glifos-astros';
 import type { AstroId } from '@/lib/astrologia/astros';
+import type { PontoExtraId } from '@/lib/astrologia/pontos';
 
 /** Glifo solto, na cor do texto. Decorativo: o nome sempre vem escrito ao lado. */
 export function Glifo({ d, size = 18 }: { d: string; size?: number }) {
@@ -8,4 +9,5 @@ export function Glifo({ d, size = 18 }: { d: string; size?: number }) {
 }
 
 export const GlifoAstro = ({ astro, size }: { astro: AstroId; size?: number }) => <Glifo d={GLIFOS_DOS_ASTROS[astro]} size={size} />;
+export const GlifoPonto = ({ ponto, size }: { ponto: PontoExtraId; size?: number }) => <Glifo d={GLIFOS_DOS_PONTOS[ponto]} size={size} />;
 export const GlifoSigno = ({ signo, size }: { signo: number; size?: number }) => <Glifo d={GLIFOS_SIGNO[SIGNOS_CEU[signo]].traco} size={size} />;

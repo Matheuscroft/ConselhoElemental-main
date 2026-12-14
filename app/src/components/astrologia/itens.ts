@@ -4,12 +4,14 @@
 import { nomeDoAstro, type Posicao } from '@/lib/astrologia/astros';
 import { ASPECTOS, type Aspecto } from '@/lib/astrologia/aspectos';
 import {
-  SOBRE_O_ASCENDENTE, SOBRE_O_MEIO_DO_CEU, TEXTO_RETROGRADO, textoDaCasa, textoDoAscendente, textoDoAspecto, textoDoAstroNaCasa,
+  SOBRE_O_ASCENDENTE, SOBRE_O_MEIO_DO_CEU, TEXTO_RETROGRADO, textoDaCasa, textoDaCasaNoSigno, textoDoPontoExtra, textoDoAscendente, textoDoAspecto, textoDoAstroNaCasa,
   textoDoAstroNoCeu, textoDoAstroNoSigno, textoDoMeioDoCeu, textoDoTransito, textoDaChegada, textoDaLigacao, TEXTO_DAS_PASSAGENS,
 } from '@/lib/astrologia/textos';
 import type { Chegada, Ligacao } from '@/lib/astrologia/relacoes';
 import type { PontoNatal, Transito } from '@/lib/astrologia/transitos';
 import { grauNoSigno, SIGNOS, textoDaPosicao } from '@/lib/astrologia/zodiaco';
+
+import type { PontoExtra } from '@/lib/astrologia/pontos';
 
 export interface Item { titulo: string; resumo: string; textos: string[] }
 
@@ -48,8 +50,18 @@ export function itemDoMeioDoCeu(longitude: number): Item {
   return { titulo: `Meio do Céu em ${nome}`, resumo: textoDaPosicao(longitude), textos: [textoDoMeioDoCeu(nome, signo), SOBRE_O_MEIO_DO_CEU] };
 }
 
+export function itemDoPontoExtra(ponto: PontoExtra): Item {
+  const { signo, nome } = grauNoSigno(ponto.longitude);
+  return {
+    titulo: `${ponto.nome} em ${nome}`,
+    resumo: [textoDaPosicao(ponto.longitude), ponto.casa ? `casa ${ponto.casa}` : '', ponto.retrogrado ? 'retrógrado' : ''].filter(Boolean).join(', '),
+    textos: [...textoDoPontoExtra(ponto.id, signo, nome, ponto.casa), ...(ponto.retrogrado ? [TEXTO_RETROGRADO] : [])],
+  };
+}
+
 export function itemDaCasa(casa: number, cuspide: number): Item {
-  return { titulo: `Casa ${casa}`, resumo: `começa em ${textoDaPosicao(cuspide)}`, textos: [textoDaCasa(casa)] };
+  const { signo, nome } = grauNoSigno(cuspide);
+  return { titulo: `Casa ${casa} em ${nome}`, resumo: `começa em ${textoDaPosicao(cuspide)}`, textos: [textoDaCasa(casa), textoDaCasaNoSigno(casa, signo, nome)] };
 }
 
 export const tituloDoAspecto = (aspecto: Aspecto): string => `${nomeDoAstro(aspecto.a)} em ${ASPECTOS[aspecto.tipo].nome.toLowerCase()} com ${nomeDoAstro(aspecto.b)}`;
