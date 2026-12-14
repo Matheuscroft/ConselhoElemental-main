@@ -8,6 +8,8 @@ import { fixture } from '../backup/load-progress.mjs';
 
 const { lerPersonagem, personagemDe, camadasDoMago, ELEMENTOS_DO_MAGO, ESCOLHAS_INICIAIS, VERSAO_DO_PERSONAGEM } = loadComponent('src/lib/personagem/personagem.ts');
 
+const { vidaDoMago } = loadComponent('src/lib/personagem/vida.ts');
+
 const bundled = await build({ stdin: { contents: `export * from './src/lib/backup/account-merge';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', write: false });
 const merge = { exports: {} };
 new Function('require', 'module', 'exports', bundled.outputFiles[0].text)(createRequire(import.meta.url), merge, merge.exports);
@@ -52,4 +54,13 @@ test('na mescla de aparelhos fica uma aparência inteira', () => {
   assert.deepEqual(mergeProgressStates(state(base), state(base), state(remoto)).core.user.personagem, remoto);
   const ambos = mergeProgressStates(state(base), state(local), state(remoto)).core.user.personagem;
   assert.ok([local, remoto].some((p) => JSON.stringify(p) === JSON.stringify(ambos)));
+});
+
+test('só as imagens do Fogo ganham movimento, com os olhos acima do pescoço', () => {
+  for (const forma of ['masculino', 'feminino']) for (const elemento of ELEMENTOS_DO_MAGO) for (const chapeu of [true, false]) {
+    const vida = vidaDoMago({ forma, elemento, chapeu, barba: false });
+    assert.equal(vida !== null, elemento === 'fogo');
+    if (vida) for (const [, y] of vida.olhos) assert.ok(y < vida.pescoco);
+    if (vida) assert.equal(vida.chama !== null, chapeu);
+  }
 });

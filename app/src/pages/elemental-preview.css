@@ -176,6 +176,7 @@
 .ep-elemental-body { transform-origin: 50% 100%; animation: ep-respirar 6.5s ease-in-out infinite; }
 .ep-orbit[data-motion-paused="true"] .ep-elemental-body { animation-play-state: paused; }
 /* the created mage is cut at the waist: it fades out instead of ending in a straight edge */
+.ep-elemental-body.mago { animation: none; }
 .ep-mago-torso { mask-image: linear-gradient(to bottom, #000 78%, transparent); }
 @keyframes ep-respirar {
   0%, 100% { transform: scale(1); }

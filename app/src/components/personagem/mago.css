@@ -1,0 +1,6 @@
+:where(.mago) { position: relative; }
+.mago { touch-action: pan-y; }
+.mago > svg, .mago > canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.mago[data-vivo] > svg { visibility: hidden; }
+/* a living figure breathes on its own: no page animation on top of it */
+.mago[data-vivo] { animation: none !important; }
