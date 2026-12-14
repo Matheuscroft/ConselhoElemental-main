@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 14/12/2026 · `1577d26` · Documentação: a IA fica como funcionalidade futura em todo o app (decisão de Matheus). Com isso, a fase 4 do Oráculo e a fase 2 do Caldeirão estão concluídas; as telas seguem avisando que a IA vem depois.
 - 14/12/2026 · `fa303a8` · Oráculo, fase 4: meus baralhos. A pessoa cadastra os baralhos físicos pelo nome; a leitura física e o cuidado dizem com qual, e o Diário filtra por baralho. Sem arte nova, sem migração, sem pontos.
 - 14/12/2026 · `298b872` · Oráculo, fase 4: foto da mesa na leitura física, guardada só no aparelho (não sincroniza nem entra na cópia). Apagar a leitura apaga a foto.
 - 14/12/2026 · `ba18c9d` · Oráculo, fase 4: exportar em CSV e JSON, no fim do Diário. Perguntas e anotações só entram se a pessoa marcar, pela regra da Maré. Sem servidor, sem pontos.
