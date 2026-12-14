@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 14/12/2026 · `fa303a8` · Oráculo, fase 4: meus baralhos. A pessoa cadastra os baralhos físicos pelo nome; a leitura física e o cuidado dizem com qual, e o Diário filtra por baralho. Sem arte nova, sem migração, sem pontos.
 - 14/12/2026 · `298b872` · Oráculo, fase 4: foto da mesa na leitura física, guardada só no aparelho (não sincroniza nem entra na cópia). Apagar a leitura apaga a foto.
 - 14/12/2026 · `ba18c9d` · Oráculo, fase 4: exportar em CSV e JSON, no fim do Diário. Perguntas e anotações só entram se a pessoa marcar, pela regra da Maré. Sem servidor, sem pontos.
 - 14/12/2026 · `3ac2bf4` · Oráculo, fase 4: modo estudo das cartas na aba Cartas. Rodadas de dez, a imagem primeiro e o nome depois, com revisão espaçada (a regra do vocabulário do Idiomas). Um registro por carta no sync, com a migração do tipo `estudo` aplicada no mesmo dia. Sem pontos.
