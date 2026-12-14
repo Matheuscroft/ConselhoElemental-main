@@ -36,8 +36,9 @@ for (const caso of REFERENCIA) {
     assert.ok(segundosDeArco(mapa.angulos.meioDoCeu, caso.cuspides[9]) < 1);
     assert.deepEqual(mapa.astros.filter(a => a.retrogrado).map(a => a.id), caso.retrogrados);
     mapa.astros.forEach(astro => assert.equal(astro.casa, casaDe(astro.longitude, caso.cuspides), astro.nome));
-    assert.equal(Object.values(mapa.elementos).reduce((a, b) => a + b), 10);
-    assert.equal(Object.values(mapa.modalidades).reduce((a, b) => a + b), 10);
+    // Astros 46, Nodos 10, Quíron e Lilith 2, ângulos e Vértex 13, Fortuna 3.
+    assert.equal(Object.values(mapa.elementos).reduce((a, b) => a + b), 74);
+    assert.equal(Object.values(mapa.modalidades).reduce((a, b) => a + b), 74);
   });
 }
 
