@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { abrirLeitura, LIMITES, type Leitura, type ModoDaLeitura } from '@/lib/oraculo/leitura';
 import { tiragemPorId } from '@/lib/oraculo/tiragens';
 import { guardarRitual, lerRitual } from './preferencias';
 import { RitualDeAbertura } from './Ritual';
+import { IDEIAS_DE_PERGUNTA } from '@/lib/oraculo/ritual';
 
 export function NovaLeitura({ hoje, tiragem: tiragemId, aoAbrir }: { hoje: string; tiragem: string; aoAbrir: (leitura: Leitura) => void }) {
   const [modo, setModo] = useState<ModoDaLeitura>('virtual'), [versao, setVersao] = useState<string>();
@@ -26,27 +28,38 @@ export function NovaLeitura({ hoje, tiragem: tiragemId, aoAbrir }: { hoje: strin
 
   if (noRitual) return <RitualDeAbertura perguntaInicial={pergunta} rotuloFinal={rotulo} aoCancelar={() => setNoRitual(false)} aoTerminar={texto => { setPergunta(texto); criar(texto); }} />;
 
+  const versaoAtual = tiragem.versoes.find(item => item.id === versao) ?? tiragem.versoes[0];
+  const resumo = [modo === 'virtual' ? 'Baralho do app' : 'Meu baralho', tiragem.versoes.length > 1 && versaoAtual.nome, ritual && 'com ritual'].filter(Boolean).join(' · ');
+
   return <form className="orac-nova" onSubmit={abrir}>
-    <fieldset className="orac-sentidos"><legend className="sr-only">Como vai ser a leitura</legend>
-      <label><input type="radio" name="modo" checked={modo === 'virtual'} onChange={() => setModo('virtual')} /><span>Com o baralho do app</span></label>
-      <label><input type="radio" name="modo" checked={modo === 'fisica'} onChange={() => setModo('fisica')} /><span>Com o meu baralho</span></label>
-    </fieldset>
-
-    {tiragem.versoes.length > 1 && <label className="orac-campo">O que as cartas mostram
-      <select value={versao ?? tiragem.versoes[0].id} onChange={event => setVersao(event.target.value)}>{tiragem.versoes.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</select></label>}
-
-    {!ritual && <label className="orac-campo">Sua pergunta (opcional)
-      <textarea rows={2} maxLength={LIMITES.pergunta} value={pergunta} onChange={event => setPergunta(event.target.value)} placeholder="O que preciso enxergar sobre…" /></label>}
-
-    {modo === 'fisica' && <label className="orac-campo">Dia da leitura
-      <input type="date" max={hoje} value={dia} onChange={event => setDia(event.target.value)} /></label>}
-
-    <div>
-      <label className="orac-marcar"><input type="checkbox" checked={ritual} onChange={event => { setRitual(event.target.checked); guardarRitual(event.target.checked); }} />Fazer com ritual</label>
-      <p className="orac-nota">Um passo a passo: respirar, formular a pergunta, embaralhar, abrir, interpretar e encerrar. Qualquer passo pode ser pulado.</p>
-    </div>
+    {!ritual && <span className="orac-pergunta-moldura"><textarea rows={2} aria-label="Sua pergunta (opcional)" maxLength={LIMITES.pergunta} value={pergunta} onChange={event => setPergunta(event.target.value)} placeholder="Escreva a sua pergunta, se quiser" /></span>}
 
     {erro && <p className="orac-erro" role="alert">{erro}</p>}
-    <button type="submit" className="ds-botao orac-cta" data-tipo="primario">{ritual ? 'Começar o ritual' : rotulo}</button>
+    <button type="submit" className="ds-botao orac-cta" data-tipo="primario">{ritual ? 'Começar o ritual' : rotulo}<ArrowRight size={20} aria-hidden="true" /></button>
+
+    {!ritual && <div className="orac-sugestoes" role="group" aria-label="Ideias de pergunta">
+      {IDEIAS_DE_PERGUNTA.map(ideia => <button key={ideia} type="button" onClick={() => setPergunta(ideia)}>{ideia}</button>)}
+    </div>}
+
+    <details className="orac-mais" open={erro ? true : undefined}>
+      <summary><span>Mais opções</span><small>{resumo}</small></summary>
+      <div>
+        <fieldset className="orac-sentidos"><legend className="sr-only">Como vai ser a leitura</legend>
+          <label><input type="radio" name="modo" checked={modo === 'virtual'} onChange={() => setModo('virtual')} /><span>Com o baralho do app</span></label>
+          <label><input type="radio" name="modo" checked={modo === 'fisica'} onChange={() => setModo('fisica')} /><span>Com o meu baralho</span></label>
+        </fieldset>
+
+        {tiragem.versoes.length > 1 && <label className="orac-campo">O que as cartas mostram
+          <select value={versaoAtual.id} onChange={event => setVersao(event.target.value)}>{tiragem.versoes.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</select></label>}
+
+        {modo === 'fisica' && <label className="orac-campo">Dia da leitura
+          <input type="date" max={hoje} value={dia} onChange={event => setDia(event.target.value)} /></label>}
+
+        <div>
+          <label className="orac-marcar"><input type="checkbox" checked={ritual} onChange={event => { setRitual(event.target.checked); guardarRitual(event.target.checked); }} />Fazer com ritual</label>
+          <p className="orac-nota">Um passo a passo: respirar, formular a pergunta, embaralhar, abrir, interpretar e encerrar. Qualquer passo pode ser pulado.</p>
+        </div>
+      </div>
+    </details>
   </form>;
 }

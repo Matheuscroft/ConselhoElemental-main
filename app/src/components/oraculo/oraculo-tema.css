@@ -29,22 +29,6 @@
 /* ---------- Entrada ---------- */
 .orac-entrada { display: grid; justify-items: center; gap: 16px; margin-bottom: 24px; }
 .orac-entrada .orac-titulo { margin-bottom: 8px; }
-.orac-medalhoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 8px; width: 100%; max-width: 360px; margin: 0; padding: 0; border: 0; }
-.orac-medalhoes label { position: relative; display: grid; justify-items: center; gap: 8px; cursor: pointer; }
-.orac-medalhoes input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.orac-medalhao {
-  display: grid; place-items: center; width: 72px; aspect-ratio: 1; border-radius: 50%; border: 1px solid transparent;
-  background: linear-gradient(#1f1a3b, #161433) padding-box, linear-gradient(45deg, #4f2b0a, #594028 27%, #efc575 55%, #8c6743 86%) border-box;
-  transition: box-shadow .3s cubic-bezier(.2, 0, 0, 1), transform .3s cubic-bezier(.2, 0, 0, 1);
-}
-.orac-medalhao .orac-miniatura { width: 38px; height: 34px; }
-.orac-medalhao .orac-miniatura rect { fill: rgb(var(--el-gold) / .18); stroke: rgb(var(--el-gold) / .6); }
-.orac-medalhao-nome { text-align: center; font-size: var(--ds-text-micro); line-height: 1.3; text-transform: uppercase; letter-spacing: .04em; color: rgb(var(--el-muted)); }
-.orac-medalhoes input:checked ~ .orac-medalhao { transform: scale(1.06); box-shadow: 0 0 1rem rgb(249 178 107 / .35), 0 0 2rem .25rem rgb(249 178 107 / .15); }
-.orac-medalhoes input:checked ~ .orac-medalhao .orac-miniatura rect { stroke: rgb(var(--el-gold)); fill: rgb(var(--el-gold) / .45); }
-.orac-medalhoes input:checked ~ .orac-medalhao-nome { color: rgb(var(--el-text)); font-weight: 600; }
-.orac-medalhoes input:focus-visible ~ .orac-medalhao { outline: 2px solid var(--latao); outline-offset: 3px; }
-.orac-entrada-descricao { min-height: 3.3em; max-width: 34ch; text-align: center; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .orac-entrada-botoes { display: grid; justify-items: center; gap: 16px; width: 100%; }
 
 /* A moldura dupla: um segundo fio de ouro em volta da pílula, com um losango em cada ponta. */
@@ -79,7 +63,7 @@
 .orac .orac-abas [role="tab"][data-state="active"] { color: var(--latao); }
 .orac .orac-do-dia { margin-bottom: 24px; border: 1px solid rgb(var(--el-gold) / .3); background: linear-gradient(#1f1a3b, #161433); }
 
-@media (prefers-reduced-motion: reduce) { .orac-velas-chama, .orac-velas-fumaca { animation: none; } .orac-medalhao { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .orac-velas-chama, .orac-velas-fumaca { animation: none; } }
 
 /* ---------- O verso ---------- */
 .orac .orac-verso {
@@ -129,8 +113,10 @@
 .orac-preparando-titulo { font: 500 var(--ds-text-display)/1.2 var(--ds-font-heading); color: rgb(var(--el-text)); }
 
 /* ---------- O baralho fechado ---------- */
-.orac-filtros { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 14px; padding: 16px 10px; border: 1px solid rgb(var(--el-gold) / .2); border-radius: 24px; }
-.orac-filtros .orac-moldura { width: auto; padding: 4px; }
+.orac-filtros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; padding: 16px 14px; border: 1px solid rgb(var(--el-gold) / .2); border-radius: 24px; }
+.orac-filtros .orac-moldura { width: 100%; padding: 4px; }
+.orac-filtros .orac-moldura:first-child { grid-column: 1 / -1; }
+.orac-filtros button { width: 100%; }
 .orac-filtros button, .orac-pilula { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 22px; border-radius: 999px; border: 1px solid rgb(255 255 255 / .1); background: linear-gradient(#1f1a3b, #161433); font: 500 var(--ds-text-small)/1 var(--ds-font-body); color: rgb(var(--el-text)); }
 .orac-filtros button[aria-pressed="true"] { color: #1a1539; background: linear-gradient(90deg, rgb(249 175 107 / .89), #f5c867); }
 .orac-grade[data-versos] ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
@@ -180,3 +166,67 @@
 .orac-revelacao .orac-titulo { margin: 0; }
 .orac .orac-revelacao .orac-titulo h2 { max-width: none; font-size: var(--ds-text-display); }
 .orac-revelacao .orac-etiqueta { font-size: var(--ds-text-display); }
+
+/* ---------- A mesa de velas na entrada ---------- */
+.orac-mesa-de-velas { display: grid; justify-items: center; width: 100vw; margin: 0 calc(50% - 50vw); overflow: hidden; }
+.orac-mesa-cartas { display: flex; justify-content: center; gap: 12px; margin-top: -14px; padding: 0 0 10px; transform: perspective(420px) rotateX(38deg); transform-origin: 50% 0; }
+.orac-mesa-cartas > span { width: 76px; flex-shrink: 0; }
+.orac-mesa-cartas > span:nth-child(odd) { rotate: -4deg; }
+.orac-mesa-cartas > span:nth-child(even) { rotate: 3deg; }
+.orac-mesa-de-velas .orac-velas { position: relative; z-index: 1; }
+.orac-modos { scroll-margin-top: 110px; }
+.orac-continuar { display: grid; justify-items: start; gap: 4px; }
+.orac-continuar > :is(.ds-secao, ul) { justify-self: stretch; }
+
+/* ---------- Embaralhar ---------- */
+.orac .orac-embaralhar { gap: 14px; padding: 0; background: none; }
+.orac .orac-leque-fechado { cursor: default; height: 236px; }
+.orac .orac-leque-cartas > span { animation: orac-abrir .7s cubic-bezier(.05, .7, .1, 1) backwards; }
+@keyframes orac-abrir { from { transform: rotate(0deg); } }
+
+/* ---------- As cartas já escolhidas ---------- */
+.orac-marcadores { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: -8px 0 0; padding: 0; list-style: none; }
+.orac-marcadores li { display: grid; place-items: center; width: 26px; aspect-ratio: 7 / 12; border-radius: 4px; border: 1px dashed rgb(var(--el-gold) / .4); font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.orac-marcadores li[data-atual] { border-style: solid; border-color: rgb(var(--el-gold)); color: rgb(var(--el-gold)); box-shadow: 0 0 10px rgb(249 178 107 / .5); }
+.orac-marcadores li[data-posta] { border: 0; }
+
+/* A mesa na noite roxa, sem o vinho. */
+.orac .orac-mesa::before { background: radial-gradient(100% 90% at 50% 30%, rgb(70 55 150 / .35), rgb(31 26 59 / .6)); border: 1px solid rgb(var(--el-gold) / .2); }
+
+/* ---------- O resultado ---------- */
+.orac-resultado svg { width: 120px; height: 120px; fill: none; stroke: rgb(var(--el-gold) / .75); stroke-width: .7; overflow: visible; }
+.orac-resultado :is(.orac-lua-orbita, .orac-pupila) { fill: rgb(var(--el-gold)); stroke: none; }
+.orac .orac-textos[data-resultado] { gap: 56px; }
+.orac .orac-textos[data-resultado] > section { justify-items: center; gap: 12px; padding-top: 8px; border-top: 0; text-align: center; }
+.orac-textos[data-resultado] .orac-posicao { justify-content: center; min-height: 40px; padding: 0 24px; border-radius: 999px; font-weight: 600; color: #1a1539; background: linear-gradient(90deg, rgb(249 175 107 / .89), #f5c867); outline: 1px solid rgb(var(--el-gold) / .35); outline-offset: 5px; margin-bottom: 8px; }
+.orac-textos[data-resultado] .orac-posicao > span { display: none; }
+.orac .orac-textos[data-resultado] h3 { font-size: var(--ds-text-hero); line-height: 1.1; }
+.orac-resultado-carta { width: 204px; margin: 8px 0 12px; rotate: -2deg; }
+.orac-resultado-carta > * { border-radius: 14px; box-shadow: 0 0 0 5px #0d0a1f, 0 0 34px rgb(249 178 107 / .3), 0 22px 34px rgb(0 0 0 / .5); }
+.orac-textos[data-resultado] :is(.orac-texto, .orac-campo, .orac-minha-nota) { justify-self: stretch; text-align: left; }
+.orac-textos[data-resultado] .orac-palavras { text-align: center; color: rgb(var(--el-gold)); }
+.orac-leitura footer .orac-moldura { margin: 0 auto; }
+.orac-leitura footer { justify-content: center; }
+@supports (animation-timeline: view()) {
+  .orac-textos[data-resultado] > section > :is(.orac-posicao, h3, .orac-resultado-carta, .orac-texto) { animation: orac-surgir linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+}
+@keyframes orac-surgir { from { opacity: .15; filter: blur(6px); translate: 0 16px; } to { opacity: 1; filter: none; translate: 0; } }
+.orac.orac-atalhos { position: fixed; z-index: 30; left: 0; right: 0; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; align-items: center; margin: 0 auto; padding: 0 16px; min-height: 48px; pointer-events: none; }
+.orac-atalhos button { pointer-events: auto; border-radius: 999px; color: #1a1539; background: linear-gradient(90deg, rgb(249 175 107), #f5c867); box-shadow: 0 8px 20px rgb(0 0 0 / .5); }
+.orac-atalho-proxima { min-height: 44px; padding: 0 26px; font: 600 var(--ds-text-small)/1 var(--ds-font-body); }
+.orac-atalho-alto { position: absolute; right: 16px; display: grid; place-items: center; width: 48px; height: 48px; }
+
+/* ---------- A pergunta ---------- */
+.orac-pergunta-moldura { display: block; padding: 5px; border-radius: 30px; border: 1px solid rgb(var(--el-gold) / .35); }
+.orac [class][class][class][class].orac-pergunta-moldura textarea[rows][maxlength] { display: block; width: 100%; box-sizing: border-box; resize: none; padding: 16px 20px; border-radius: 24px; border: 1px solid rgb(var(--el-gold) / .5); background: rgb(31 26 59 / .8); font: 400 var(--ds-text-body)/1.5 var(--ds-font-body); color: rgb(var(--el-text)); text-align: center; field-sizing: content; min-height: 76px; }
+.orac .orac-nova > [type="submit"] { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.orac-sugestoes { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px; scrollbar-width: none; mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
+.orac-sugestoes button { flex-shrink: 0; min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid rgb(255 255 255 / .1); background: rgb(46 38 86 / .7); font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.orac-mais summary { display: grid; justify-items: center; gap: 2px; min-height: 48px; align-content: center; cursor: pointer; list-style: none; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
+.orac-mais summary::-webkit-details-marker { display: none; }
+.orac-mais summary small { color: rgb(var(--el-muted)); }
+.orac-mais > div { display: grid; gap: 16px; padding-top: 12px; }
+
+@media (prefers-reduced-motion: reduce) { .orac .orac-leque-cartas > span, .orac-textos[data-resultado] > section > * { animation: none; } .orac-resultado .orac-lua-orbita { animation: none; } }
+.orac-textos[data-resultado] ~ footer { margin-bottom: 76px; }
+.orac.orac-ficha [class][class].orac-ficha-titulo { padding: 0; }

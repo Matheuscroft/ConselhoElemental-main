@@ -4,21 +4,26 @@ import { cartaPorId } from '@/lib/oraculo/cartas';
 import type { Leitura } from '@/lib/oraculo/leitura';
 import { FrenteDaCarta, VersoDaCarta } from './Carta';
 
+/** O olho com três luas em órbita. */
+export function Olho() {
+  return <svg viewBox="-60 -60 120 120" aria-hidden="true">
+    {[0, 60, 120].map((giro, i) => <g key={giro} transform={`rotate(${giro - 30})`}>
+      <ellipse rx="52" ry="22" />
+      <circle r="3" className="orac-lua-orbita" style={{ offsetPath: "path('M52 0A52 22 0 1 1 -52 0A52 22 0 1 1 52 0')", animationDelay: `${i * -1.1}s` } as CSSProperties} />
+    </g>)}
+    <path d="M-22 0Q0-18 22 0Q0 18-22 0Z" />
+    <circle r="7" />
+    <circle r="2.500" className="orac-pupila" />
+  </svg>;
+}
+
 /** A passagem entre virar as cartas e ler: um olho com três luas em órbita. Um toque pula. */
 function Preparando({ aoFim }: { aoFim: () => void }) {
   const parado = useMotionPreference(), fim = useRef(aoFim);
   useEffect(() => { fim.current = aoFim; });
   useEffect(() => { const espera = window.setTimeout(() => fim.current(), parado ? 0 : 2600); return () => window.clearTimeout(espera); }, [parado]);
   return <button type="button" className="orac-preparando" onClick={aoFim} aria-label="Preparando a leitura. Tocar para pular.">
-    <svg viewBox="-60 -60 120 120" aria-hidden="true">
-      {[0, 60, 120].map((giro, i) => <g key={giro} transform={`rotate(${giro - 30})`}>
-        <ellipse rx="52" ry="22" />
-        <circle r="3" className="orac-lua-orbita" style={{ offsetPath: "path('M52 0A52 22 0 1 1 -52 0A52 22 0 1 1 52 0')", animationDelay: `${i * -1.1}s` } as CSSProperties} />
-      </g>)}
-      <path d="M-22 0Q0-18 22 0Q0 18-22 0Z" />
-      <circle r="7" />
-      <circle r="2.500" className="orac-pupila" />
-    </svg>
+    <Olho />
     <span className="orac-preparando-titulo">Reunindo a sua leitura</span>
     <span>As cartas abertas, uma a uma.</span>
   </button>;
@@ -43,7 +48,7 @@ export function Revelacao({ leitura, aoVirar, aoFim }: { leitura: Leitura; aoVir
     </header>
     <p className="orac-etiqueta" key={posicao.id}><span>{String(indice + 1).padStart(2, '0')}</span>{posicao.nome}</p>
     <div className="orac-palco">
-      <button type="button" key={posicao.id} className="orac-vira" data-virada={item.virada ? '' : undefined} disabled={item.virada} onClick={() => aoVirar(posicao.id)}
+      <button type="button" key={posicao.id} className="orac-vira" data-virada={item.virada ? '' : undefined} disabled={item.virada} onClick={() => { navigator.vibrate?.(10); aoVirar(posicao.id); }}
         aria-label={item.virada ? `${posicao.nome}: ${carta.nome}${item.invertida ? ', invertida' : ''}` : `${posicao.nome}: carta fechada. Virar`}>
         <span className="orac-vira-miolo">
           <span className="orac-vira-verso"><VersoDaCarta /></span>
