@@ -15,6 +15,7 @@ import { imagemDaCarta } from './imagem';
 import { Leque } from './Leque';
 import { Mesa } from './Mesa';
 import { guardarInvertidas, lerInvertidas } from './preferencias';
+import { Revelacao } from './Revelacao';
 import { PassoNaMesa } from './Ritual';
 import { diaPorExtenso } from './datas';
 
@@ -57,6 +58,10 @@ export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, nota
   const aberta = leitura.estado === 'aberta', virtual = leitura.modo === 'virtual', proxima = aberta ? proximaPosicao(leitura) : null;
   const fechadas = leitura.mesa.filter(item => !item.virada).length;
   const [semRitual, setSemRitual] = useState(false), etapa = semRitual ? null : etapaNaMesa(leitura);
+  // A revelação começa quando todas as cartas estão na mesa e segue até a pessoa pedir a leitura, mesmo com tudo virado.
+  const [segurando, setSegurando] = useState(false);
+  const escolhendo = aberta && virtual && !!leitura.monte && !!proxima;
+  const revelando = aberta && virtual && !proxima && !!leitura.mesa.length && (fechadas > 0 || segurando);
 
   // A imagem começa a carregar quando a carta vai para a mesa, para já estar pronta na virada.
   const naMesa = leitura.mesa.map(item => item.carta).join(' ');
@@ -87,11 +92,14 @@ export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, nota
 
   return <article className="orac-leitura">
     <button type="button" className="ds-elo" onClick={aoFechar}><ArrowLeft size={16} aria-hidden="true" />Voltar ao Oráculo</button>
-    <header>
+    {escolhendo ? <header className="orac-titulo">
+      <h2>Escolha {leitura.tiragem.posicoes.length === 1 ? 'a sua carta' : <><em>{leitura.tiragem.posicoes.length}</em> cartas</>}</h2>
+      {leitura.pergunta && <p className="orac-pergunta">{leitura.pergunta}</p>}
+    </header> : !revelando && <header>
       <h2>{leitura.cartaDoDia ? 'Carta do dia' : leitura.tiragem.nome}</h2>
       <p className="orac-nota">{diaPorExtenso(leitura.dia, hoje)}, {virtual ? 'com o baralho do app' : 'com o seu baralho'}{leitura.estado === 'nao-terminada' ? '. Não terminada' : ''}</p>
       {leitura.pergunta && <p className="orac-pergunta">{leitura.pergunta}</p>}
-    </header>
+    </header>}
 
     {etapa && <PassoNaMesa etapa={etapa} fisica={!virtual} aoEsconder={() => setSemRitual(true)} />}
 
@@ -100,19 +108,18 @@ export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, nota
       <p>Segure a pergunta por um instante. Quando sentir que é hora, embaralhe.</p>
       <label className="orac-marcar"><input type="checkbox" checked={invertidas} onChange={event => setInvertidas(event.target.checked)} />Deixar sair cartas invertidas</label>
       <button type="button" className="ds-botao" data-tipo="primario" onClick={misturar}>Embaralhar</button>
-    </section> : <>
+    </section> : revelando ? <Revelacao leitura={leitura} aoFim={() => setSegurando(false)} aoVirar={posicao => { setSegurando(true); tocar(posicao); }} />
+    : <>
+      {escolhendo && <Leque key={mistura} quantas={leitura.monte!.length} posicao={proxima!.nome}
+        aoPegar={indice => { aoMudar(atual => escolher(atual, indice)); setAviso(`Carta posta em ${proxima!.nome}, fechada.`); }}
+        aoCortar={leitura.mesa.length ? undefined : indice => { aoMudar(atual => cortar(atual, indice)); setAviso('Monte cortado.'); }} />}
+      {escolhendo && !leitura.mesa.length && <div className="orac-acoes orac-acoes-centro"><button type="button" className="ds-elo" onClick={misturar}>Embaralhar de novo</button></div>}
       <Mesa leitura={leitura} atual={proxima?.id} aoTocar={tocar} />
       {guia && <p className="orac-guia">{guia}</p>}
     </>}
     <p className="sr-only" role="status">{aviso}</p>
 
-    {aberta && virtual && leitura.monte && proxima && <section aria-label="Escolher a carta">
-      <Leque key={mistura} quantas={leitura.monte.length} posicao={proxima.nome}
-        aoPegar={indice => { aoMudar(atual => escolher(atual, indice)); setAviso(`Carta posta em ${proxima.nome}, fechada.`); }}
-        aoCortar={leitura.mesa.length ? undefined : indice => { aoMudar(atual => cortar(atual, indice)); setAviso('Monte cortado.'); }} />
-      {!leitura.mesa.length && <div className="orac-acoes orac-acoes-centro"><button type="button" className="ds-elo" onClick={misturar}>Embaralhar de novo</button></div>}
-    </section>}
-
+    {!revelando && <>
     <div ref={textos} className="orac-textos">
       {leitura.tiragem.posicoes.map((posicao, i) => {
         const item = leitura.mesa.find(carta => carta.posicao === posicao.id), carta = item?.virada ? cartaPorId(item.carta) : undefined;
@@ -150,6 +157,7 @@ export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, nota
       {aberta && !podeConcluir(leitura) && <button type="button" className="ds-elo" onClick={() => setConfirmar('encerrar')}>Encerrar sem terminar</button>}
       <button type="button" className="ds-elo" onClick={() => setConfirmar('apagar')}><Trash2 size={16} aria-hidden="true" />Apagar a leitura</button>
     </footer>
+    </>}
 
     <Dialog open={!!registrando} onOpenChange={abrir => { if (!abrir) setRegistrando(null); }}>
       {registrando && <DialogContent className="elemental-system orac orac-ficha ds-glass-float" onOpenAutoFocus={event => event.preventDefault()}>

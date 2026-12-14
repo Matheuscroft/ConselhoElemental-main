@@ -110,5 +110,15 @@ function Ler({ leituras, hoje, aoAbrir, aoComecar, aoPerguntar }: { leituras: re
       <ul className="orac-linhas">{emAndamento.map(leitura => <LinhaDaLeitura key={leitura.id} leitura={leitura} hoje={hoje} aoAbrir={() => aoAbrir(leitura.id)} />)}</ul>
     </section>}
 
+
+    <ul className="orac-modos" aria-label="Todas as tiragens">
+      {TIRAGENS.map(opcao => <li key={opcao.id}>
+        <span className="orac-modo-selo" aria-hidden="true"><Miniatura tiragem={opcao.id} /></span>
+        <button type="button" className="orac-modo" onClick={() => aoPerguntar(opcao.id)}>
+          <span className="orac-modo-texto"><strong>{opcao.nome}</strong><small>{opcao.versoes[0].posicoes.length === 1 ? '1 carta' : `${opcao.versoes[0].posicoes.length} cartas`}</small></span>
+          <span className="orac-modo-carta" aria-hidden="true"><VersoDaCarta /><Miniatura tiragem={opcao.id} /></span>
+        </button>
+      </li>)}
+    </ul>
   </>;
 }
