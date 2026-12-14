@@ -1,7 +1,7 @@
 ---
 title: "ADR-014: Módulo Oráculo (tarô)"
 date: "2026-12-10"
-status: "Aceito — decisões aprovadas por Matheus em 10/12/2026; fase 1 publicada em 11/12/2026, com a arte de 1909; fase 2 publicada em 14/12/2026; fase 3 publicada em 14/12/2026"
+status: "Aceito — decisões aprovadas por Matheus em 10/12/2026; fase 1 publicada em 11/12/2026, com a arte de 1909; fase 2 publicada em 14/12/2026; fase 3 publicada em 14/12/2026; fase 4 em andamento"
 ---
 
 # ADR-014: Módulo Oráculo (tarô)
@@ -87,6 +87,8 @@ Ao salvar, a pessoa pode marcar 7 ou 30 dias. Na data, o Oráculo mostra a leitu
 **Como ficou com a Lua e a Maré (14/12/2026):** em "A leitura inteira", uma linha com a fase da Lua ao meio-dia do dia da leitura e a parte iluminada (`lunarSnapshot`), e o humor da Maré naquele dia, com a mesma média da Maré; quem não tem nenhum registro na Maré não ouve falar dela. No painel do Diário, no mesmo período das cartas: as leituras pelo quarto da Lua (nova, crescente, cheia, minguante; 90° cada, quase o mesmo tempo), só a partir de 12 leituras e com a lembrança de que, por igual, seria perto de 25% em cada; e o humor médio da Maré nos dias com leitura contra os outros dias com registro, pelo mesmo cruzamento da Maré (três dias de cada lado). O Oráculo só lê a Maré, nunca grava nela; a tela diz que nada afirma causa. Calculado na hora (`src/lib/oraculo/com-o-app.ts`), sem servidor.
 
 **Como ficou com o Astrolábio (14/12/2026):** no alto da aba Cartas, fechado por padrão, "As cartas no céu": a carta do decanato em que o Sol está hoje e, com o mapa do Astrolábio, as cartas do Sol, da Lua e do Ascendente da pessoa (o trunfo do signo e a carta do decanato). Sem a hora, o mapa é do meio-dia: não há Ascendente, a Lua fica só no signo (dois, se trocou naquele dia) e o Sol, perto de uma troca, mostra os dois decanatos possíveis. A ficha de cada carta ganha o atributo: o signo, planeta ou elemento do trunfo e o decanato das cartas de 2 a 10; ases e figuras ficam sem, porque o Book T os divide de outro jeito. O Oráculo só lê o mapa, calculado no aparelho (`src/lib/oraculo/astrologia.ts`).
+
+**Como ficou o modo estudo (14/12/2026):** na aba Cartas, "Estudar as cartas", com o resumo do que já foi estudado e do que pede revisão. Rodadas de dez cartas, de todas, dos maiores ou de um naipe: primeiro as que pedem revisão, das mais atrasadas, depois cartas ainda não vistas, embaralhadas com o mesmo acaso das leituras. A imagem vem primeiro; "Mostrar" traz o nome, as palavras e o atributo da Golden Dawn, e a pessoa diz se lembrou. A regra é a do vocabulário do Idiomas: lembrou, a carta volta em 1, 3, 7, 14, 30 e 60 dias; não lembrou, volta amanhã. A tela avisa que, nos maiores e nas figuras, a arte de 1909 traz o nome em inglês. Um registro por carta (`estudo-<carta>`, `src/lib/oraculo/estudo.ts`), no sync como `kind = 'estudo'` da `oracle_entries`, pela migração `20261214180000_oraculo_estudo.sql`, que só troca a regra do `kind`, aplicada em 14/12/2026 com o "sim" de Matheus. Estudar não dá pontos.
 
 ### Correspondências astrológicas
 
