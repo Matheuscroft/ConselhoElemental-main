@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 14/12/2026 · `c0bf49f` · Astrolábio: aspectos de Quíron e Lilith no céu de hoje e nos mapas; área "A jornada dos Nodos" no meu mapa. Sem migração e sem pontos.
 - 14/12/2026 · `65f3a14` · Astrolábio: Quíron, Lilith, Nodos e Parte da Fortuna junto dos astros, na lista e na roda; percentuais de elementos e qualidades; texto do signo em cada casa. Quíron vem de uma tabela do JPL Horizons. Sem migração e sem pontos.
 - 14/12/2026 · `c7d4f20` · Oráculo, fase 2: tiragens da Lua e do ano. Lua nova (5 cartas em arco, para começar um ciclo), Lua cheia (5, para o que ficou claro e o que soltar) e O ano (13: tema no centro e doze em volta, pelas casas do mapa ou pelos meses). Perto da lua nova ou da cheia, a nova leitura sugere a tiragem da fase. Agora são nove tiragens. Sem migração, sem pontos. ADR-014.
 - 13/12/2026 · `d5ed0b7` · Metas do céu, ajustes: o "Levo adiante" dá à estação seguinte o hemisfério de agora, e a meta feita numa viagem ao outro hemisfério mostra o lugar ("Inverno, no hemisfério norte"), sem preencher nada no futuro; o Semear da Lua diz quando abre a primeira linha; "O ano" abre no ano de hoje.
