@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, RotateCw, Trash2 } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -7,6 +7,8 @@ import { abandonar, anotar, colocar, concluir, cortar, embaralhar, escolher, mar
 import type { NotaDaCarta } from '@/lib/oraculo/notas';
 import { etapaDoRitual, etapaNaMesa } from '@/lib/oraculo/ritual';
 import { padroesDaLeitura } from '@/lib/oraculo/paralelos';
+import { noDiaDaLeitura } from '@/lib/oraculo/com-o-app';
+import type { RegistroMare } from '@/lib/mare/registros';
 import type { Posicao } from '@/lib/oraculo/tiragens';
 import { GradeDeCartas } from './Baralho';
 import { FrenteDaCarta, VersoDaCarta } from './Carta';
@@ -25,6 +27,14 @@ import { diaPorExtenso } from './datas';
  * Os paralelos dentro da leitura (fase 3): só curiosidades, a partir de três cartas. Aparecem com a mesa inteira virada,
  * ou com a leitura encerrada: no meio, "nenhuma carta de Paus" diria o que ainda pode sair.
  */
+/** A Lua e a Maré no dia da leitura (fase 3): lado a lado, só para ler. Quem não usa a Maré não ouve falar dela. */
+function NoDia({ dia, mares }: { dia: string; mares: readonly RegistroMare[] }) {
+  const no = useMemo(() => noDiaDaLeitura(dia, mares), [dia, mares]);
+  return <p className="orac-nota orac-no-dia">
+    No dia da leitura: {no.lua}, {no.iluminada}% iluminada.{no.usaMare ? (no.mare ? ` Na Maré: ${no.mare.nome.toLowerCase()}.` : ' Na Maré, sem registro nesse dia.') : ''}
+  </p>;
+}
+
 function Padroes({ leitura }: { leitura: Leitura }) {
   const emCurso = leitura.estado === 'aberta' && (!!proximaPosicao(leitura) || leitura.mesa.some(item => !item.virada));
   const padroes = emCurso ? null : padroesDaLeitura(leitura);
@@ -73,7 +83,7 @@ function Revisitar({ leitura, hoje, aoMudar }: { leitura: Leitura; hoje: string;
 }
 
 /** Uma leitura, da primeira carta à anotação final; depois de guardada, a mesma tela serve para reler. */
-export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, notas = [] }: { leitura: Leitura; hoje: string; aoMudar: (gesto: Gesto) => void; aoApagar: () => void; aoFechar: () => void; /** Minha anotação sobre cada carta, para lembrar ao lado do texto. */ notas?: readonly NotaDaCarta[] }) {
+export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, notas = [], mares = [] }: { leitura: Leitura; hoje: string; aoMudar: (gesto: Gesto) => void; aoApagar: () => void; aoFechar: () => void; /** Minha anotação sobre cada carta, para lembrar ao lado do texto. */ notas?: readonly NotaDaCarta[]; /** A Maré, só para ler. */ mares?: readonly RegistroMare[] }) {
   const id = useId(), textos = useRef<HTMLDivElement>(null);
   const [invertidas, setInvertidas] = useState(lerInvertidas), [mistura, setMistura] = useState(0);
   const [registrando, setRegistrando] = useState<Posicao | null>(null), [confirmar, setConfirmar] = useState<'apagar' | 'encerrar' | null>(null), [aviso, setAviso] = useState('');
@@ -184,6 +194,7 @@ export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, nota
     {leitura.mesa.some(item => item.virada) && <section className="orac-conjunto" aria-labelledby={`${id}-conjunto`}>
       <h3 id={`${id}-conjunto`}>A leitura inteira</h3>
       <Padroes leitura={leitura} />
+      <NoDia dia={leitura.dia} mares={mares} />
       <Anotacao rotulo="O que o conjunto me mostra" valor={leitura.anotacao} aoMudar={texto => aoMudar(atual => anotar(atual, texto))} />
     </section>}
 

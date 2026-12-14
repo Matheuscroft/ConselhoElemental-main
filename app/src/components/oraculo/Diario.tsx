@@ -3,6 +3,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { cartaPorId } from '@/lib/oraculo/cartas';
 import { buscarLeituras } from '@/lib/oraculo/diario';
 import type { Leitura } from '@/lib/oraculo/leitura';
+import type { RegistroMare } from '@/lib/mare/registros';
 import { diaPorExtenso } from './datas';
 import { CartasNoTempo } from './NoTempo';
 
@@ -25,7 +26,7 @@ export function LinhaDaLeitura({ leitura, hoje, aoAbrir }: { leitura: Leitura; h
   </button></li>;
 }
 
-export function Diario({ leituras, hoje, aoAbrir, aoApagarTodas, aoComecar }: { leituras: readonly Leitura[]; hoje: string; aoAbrir: (id: string) => void; aoApagarTodas: () => void; aoComecar: () => void }) {
+export function Diario({ leituras, mares = [], hoje, aoAbrir, aoApagarTodas, aoComecar }: { leituras: readonly Leitura[]; mares?: readonly RegistroMare[]; hoje: string; aoAbrir: (id: string) => void; aoApagarTodas: () => void; aoComecar: () => void }) {
   const [termo, setTermo] = useState(''), [quantas, setQuantas] = useState(POR_VEZ);
   if (!leituras.length) return <div className="orac-vazio">
     <p>Seu diário começa na primeira leitura. Aqui ficam as cartas, a pergunta e o que você anotou, para reler com outros olhos.</p>
@@ -33,7 +34,7 @@ export function Diario({ leituras, hoje, aoAbrir, aoApagarTodas, aoComecar }: { 
   </div>;
   const achadas = buscarLeituras(leituras, termo);
   return <>
-    <CartasNoTempo leituras={leituras} hoje={hoje} />
+    <CartasNoTempo leituras={leituras} mares={mares} hoje={hoje} />
     <label className="orac-campo">Procurar por carta ou pergunta
       <input type="search" value={termo} onChange={event => { setTermo(event.target.value); setQuantas(POR_VEZ); }} /></label>
     <p className="orac-nota" role="status">{termo ? (achadas.length ? `${achadas.length} de ${leituras.length} leituras` : 'Nenhuma leitura com esse nome.') : ''}</p>

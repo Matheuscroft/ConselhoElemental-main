@@ -45,7 +45,7 @@ export function Oraculo({ acervo, hoje }: { acervo: Acervo; hoje: string }) {
 
   if (atual) return <div className="elemental-system orac">
     <Cosmos />
-    <LeituraNaMesa key={atual.id} leitura={atual} hoje={hoje} aoMudar={gesto => acervo.mudar(atual.id, gesto)} aoApagar={() => acervo.apagar(atual.id)} aoFechar={() => irPara(aba)} notas={acervo.notas} />
+    <LeituraNaMesa key={atual.id} leitura={atual} hoje={hoje} aoMudar={gesto => acervo.mudar(atual.id, gesto)} aoApagar={() => acervo.apagar(atual.id)} aoFechar={() => irPara(aba)} notas={acervo.notas} mares={acervo.mares} />
   </div>;
 
   if (editando) {
@@ -77,7 +77,7 @@ export function Oraculo({ acervo, hoje }: { acervo: Acervo; hoje: string }) {
         <TabsTrigger value="cartas">Cartas</TabsTrigger>
       </TabsList>
       <TabsContent value="ler"><Ler leituras={acervo.leituras} hoje={hoje} aoAbrir={abrir} aoComecar={comecar} aoPerguntar={perguntar} aoVerDiario={() => irPara('diario')} tiragens={acervo.tiragens} aoEditar={editar} /></TabsContent>
-      <TabsContent value="diario"><Diario leituras={acervo.leituras} hoje={hoje} aoAbrir={abrir} aoApagarTodas={acervo.apagarTodas} aoComecar={() => irPara('ler')} /></TabsContent>
+      <TabsContent value="diario"><Diario leituras={acervo.leituras} mares={acervo.mares} hoje={hoje} aoAbrir={abrir} aoApagarTodas={acervo.apagarTodas} aoComecar={() => irPara('ler')} /></TabsContent>
       <TabsContent value="cartas">
         <Baralho livro={{ leituras: acervo.leituras, notas: acervo.notas, hoje, anotar: acervo.anotarCarta, aoAbrir: abrir }} />
         <CuidadoDoBaralho cuidados={acervo.cuidados} hoje={hoje} aoRegistrar={acervo.registrarCuidado} aoApagar={acervo.apagarCuidado} />

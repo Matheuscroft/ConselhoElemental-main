@@ -15,6 +15,7 @@ export default function Oraculo() {
   const guardadasNotas = useAppStore(state => state.notasDoOraculo);
   const guardadasTiragens = useAppStore(state => state.tiragensDoOraculo);
   const guardadosCuidados = useAppStore(state => state.cuidadosDoBaralho);
+  const mares = useAppStore(state => state.mares);
   const { guardarLeitura, mudarLeitura, apagarLeitura, apagarLeituras, salvarNotaDaCarta, salvarTiragem, apagarTiragem, registrarCuidado, apagarCuidado } = useAppStore.getState();
   // O que veio da conta é conferido: uma linha que não é uma leitura não aparece, mas também não é apagada.
   const leituras = useMemo(() => lerLeituras(guardadas), [guardadas]);
@@ -22,6 +23,6 @@ export default function Oraculo() {
   const tiragens = useMemo(() => lerTiragensProprias(guardadasTiragens), [guardadasTiragens]);
   const cuidados = useMemo(() => lerCuidados(guardadosCuidados), [guardadosCuidados]);
   return <AppLayout>
-    <Modulo hoje={chaveDoDia(new Date())} acervo={{ leituras, guardar: guardarLeitura, mudar: mudarLeitura, apagar: apagarLeitura, apagarTodas: apagarLeituras, notas, anotarCarta: (carta, texto) => salvarNotaDaCarta(carta, texto), tiragens, salvarTiragem, apagarTiragem, cuidados, registrarCuidado, apagarCuidado }} />
+    <Modulo hoje={chaveDoDia(new Date())} acervo={{ leituras, guardar: guardarLeitura, mudar: mudarLeitura, apagar: apagarLeitura, apagarTodas: apagarLeituras, notas, anotarCarta: (carta, texto) => salvarNotaDaCarta(carta, texto), tiragens, salvarTiragem, apagarTiragem, cuidados, registrarCuidado, apagarCuidado, mares }} />
   </AppLayout>;
 }

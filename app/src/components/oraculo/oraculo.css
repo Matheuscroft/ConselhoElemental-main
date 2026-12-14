@@ -215,3 +215,5 @@
 .orac-tempo-lista small { flex: none; color: rgb(var(--el-muted)); }
 .orac-tempo-nunca summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--latao); }
 .orac-tempo-nunca p { color: rgb(var(--el-muted)); }
+.orac-tempo-fases { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.orac-no-dia { margin: 0; }

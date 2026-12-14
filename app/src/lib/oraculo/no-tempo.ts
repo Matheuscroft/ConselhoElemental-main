@@ -52,10 +52,13 @@ const ORDEM_NO_BARALHO = new Map(CARTAS.map((carta, i) => [carta.id, i]));
 
 /** As leituras do período: as do dia `hoje` para trás, dentro de `dias`. */
 export function leiturasDoPeriodo(leituras: readonly Leitura[], hoje: string, periodo: PeriodoNoTempo): Leitura[] {
+  return leituras.filter(leitura => noPeriodo(leitura.dia, hoje, periodo));
+}
+
+/** Se o dia `YYYY-MM-DD` cai no período, contado de `hoje` para trás; "tudo" aceita qualquer dia. */
+export function noPeriodo(dia: string, hoje: string, periodo: PeriodoNoTempo): boolean {
   const dias = PERIODOS_NO_TEMPO.find(item => item.id === periodo)?.dias ?? null;
-  if (dias === null) return [...leituras];
-  const desde = somarDias(hoje, 1 - dias);
-  return leituras.filter(leitura => leitura.dia >= desde && leitura.dia <= hoje);
+  return dias === null || (dia >= somarDias(hoje, 1 - dias) && dia <= hoje);
 }
 
 export function cartasNoTempo(leituras: readonly Leitura[], hoje: string, periodo: PeriodoNoTempo = 'tudo'): CartasNoTempo {
