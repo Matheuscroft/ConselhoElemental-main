@@ -155,7 +155,14 @@
   --capa-base: rgb(11 16 38); --capa-claro: rgb(214 220 240);
 }
 .capa-quadro { position: absolute; inset: 0; z-index: -1; overflow: clip; border-radius: inherit; background: var(--capa-base); }
-.capa-quadro-img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: var(--capa-foco, 50% 40%); filter: saturate(1.12) contrast(1.05); }
+.capa-quadro-img { position: absolute; inset: 0 0 0 auto; display: block; inline-size: 62%; block-size: 100%; object-fit: cover; object-position: var(--capa-foco, 50% 40%); filter: saturate(1.12) contrast(1.05);
+  /* A arte ocupa a direita e some para a esquerda: a faixa mostra o dobro dela e o título assenta no escuro. */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 42%); mask-image: linear-gradient(90deg, transparent, #000 42%); }
+/* Artes de objeto único entram inteiras, sem corte, com a borda diluída na base. */
+.capa-difusa:is([data-capa="pilares"], [data-capa="lua"], [data-capa="oraculo"], [data-capa="treinos"], [data-capa="treinos_saude"]) .capa-quadro-img {
+  inset-inline-end: 8px; inline-size: auto; aspect-ratio: 1;
+  -webkit-mask-image: radial-gradient(closest-side, #000 74%, transparent); mask-image: radial-gradient(closest-side, #000 74%, transparent);
+}
 /* Luz única no alto à esquerda, sombra no pé (onde a lente apoia) e um filete na borda do cartão. */
 .capa-difusa .capa-quadro::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
