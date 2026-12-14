@@ -27,9 +27,9 @@ export function CeuDeHoje() {
   const lua = useMemo(() => lunarSnapshot(agora), [agora]);
   const fases = useMemo(() => nextLunarQuarters(agora), [agora]);
   const mudancas = useMemo(() => proximasMudancas(agora), [agora]);
-  const dicas = useMemo(() => dicasDoCeu(ceu), [ceu]);
   // Sem lugar não há casas nem Parte da Fortuna: ficam Quíron, Lilith e os Nodos.
   const pontos = useMemo(() => pontosExtrasEm(agora, ceu.posicoes[0].longitude, ceu.posicoes[1].longitude, null), [agora, ceu]);
+  const dicas = useMemo(() => dicasDoCeu(ceu, pontos), [ceu, pontos]);
   const aspectos = useMemo(() => juntarAspectos<Aspecto<CorpoComAspecto>>(ceu.aspectos, aspectosDosPontos(ceu.posicoes, pontos)), [ceu, pontos]);
   const [hemisferio] = useHemisphereView();
   const [aberto, setAberto] = useState<Item | null>(null);

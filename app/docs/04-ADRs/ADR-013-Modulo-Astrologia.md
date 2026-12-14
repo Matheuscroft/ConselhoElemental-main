@@ -127,7 +127,7 @@ Diário do céu e humor pela Lua, no fim do Céu de hoje. Sem pontos e sem migra
 
 Pedido de Matheus: Quíron, Lilith, Parte da Fortuna, Nodos, percentuais e o signo em cada casa. Sem migração e sem pontos.
 
-- **Onde aparecem:** junto dos astros, na lista e na roda, no céu de hoje (sem casas nem Parte da Fortuna), no meu mapa e no mapa de cada pessoa. **Não** entram em elementos, percentuais, trânsitos, dicas do dia nem na comparação entre pessoas. Só Quíron e Lilith fazem aspectos.
+- **Onde aparecem:** junto dos astros, na lista e na roda, no céu de hoje (sem casas nem Parte da Fortuna), no meu mapa e no mapa de cada pessoa. Nenhum entra em elementos nem em percentuais. Só Quíron e Lilith fazem aspectos, e por isso entram também nos trânsitos (nos dois papéis), nas dicas, na comparação entre pessoas (a até 4°, 3° no sextil, sempre com um lado pessoal) e na lista do céu da revolução solar; Quíron tem ainda o seu retorno, por volta dos 50 anos.
 - **Nodos e Lilith** (`pontos.ts`): Nodo médio e apogeu médio da Lua pelas fórmulas de Meeus, o apogeu projetado na eclíptica. Conferidos com o Swiss Ephemeris (menos de 0,02° e 0,05°).
 - **Parte da Fortuna:** Ascendente + Lua − Sol de dia e Ascendente + Sol − Lua de noite (Sol nas casas 7 a 12 é dia). Precisa da hora.
 - **Quíron:** `quiron-dados.ts`, gerado da longitude eclíptica geocêntrica do JPL Horizons (solução JPL#171), de 1900 a 2100 a cada 20 dias, interpolada por quatro pontos. Conferido com o Swiss Ephemeris (menos de 0,02°). Fonte citada na tela. Os termos do JPL não tratam especificamente de tabelas numéricas; usamos com crédito.

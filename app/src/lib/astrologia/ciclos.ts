@@ -5,6 +5,7 @@
 import { Body } from 'astronomy-engine';
 import { longitudeDe } from './astros';
 import type { Mapa } from './mapa';
+import { quironEm } from './pontos';
 import { lerData } from './nascimento';
 import { diferenca } from './zodiaco';
 
@@ -12,10 +13,12 @@ const DIA_MS = 86_400_000;
 const ANO_DIAS = 365.25;
 
 /** Distância assinada, em graus, entre o astro e o ponto, de -180 a 180. Zero é o encontro exato. */
-const distanciaAo = (corpo: Body, alvo: number, quando: Date): number => diferenca(longitudeDe(corpo, quando), alvo);
+type Onde = Body | ((quando: Date) => number);
+const distanciaAo = (corpo: Onde, alvo: number, quando: Date): number =>
+  diferenca(typeof corpo === 'function' ? corpo(quando) : longitudeDe(corpo, quando), alvo);
 
 /** O instante exato do encontro entre dois instantes que o cercam, por bisseção. */
-function refinar(corpo: Body, alvo: number, de: number, ate: number): Date {
+function refinar(corpo: Onde, alvo: number, de: number, ate: number): Date {
   let a = de;
   let b = ate;
   const sinal = Math.sign(distanciaAo(corpo, alvo, new Date(a)));
@@ -27,7 +30,7 @@ function refinar(corpo: Body, alvo: number, de: number, ate: number): Date {
 }
 
 /** Todas as vezes em que o astro cruza o ponto entre dois instantes, com amostras a cada `passo` dias. */
-function cruzamentos(corpo: Body, alvo: number, de: Date, ate: Date, passo: number): Date[] {
+function cruzamentos(corpo: Onde, alvo: number, de: Date, ate: Date, passo: number): Date[] {
   const achados: Date[] = [];
   let anterior = distanciaAo(corpo, alvo, de);
   let tAnterior = de.getTime();
@@ -67,10 +70,12 @@ export function proximaRevolucao(mapa: Mapa, nascimento: string, agora: Date): R
   return revolucaoSolar(mapa, nascimento, agora.getUTCFullYear() + 1);
 }
 
-export type AstroDeRetorno = 'jupiter' | 'saturno';
-const RETORNO: Record<AstroDeRetorno, { corpo: Body; nome: string; passo: number; vao: number }> = {
+export type AstroDeRetorno = 'jupiter' | 'saturno' | 'quiron';
+const RETORNO: Record<AstroDeRetorno, { corpo: Onde; nome: string; passo: number; vao: number }> = {
   jupiter: { corpo: Body.Jupiter, nome: 'Júpiter', passo: 5, vao: 200 },
   saturno: { corpo: Body.Saturn, nome: 'Saturno', passo: 10, vao: 320 },
+  // Depois de 2100 a tabela acaba: a distância vira NaN e nada é achado.
+  quiron: { corpo: quando => quironEm(quando) ?? Number.NaN, nome: 'Quíron', passo: 10, vao: 320 },
 };
 export const nomeDoRetorno = (astro: AstroDeRetorno): string => RETORNO[astro].nome;
 
@@ -87,7 +92,7 @@ export interface Retorno {
 
 const ANOS_DE_VIDA = 90;
 
-/** Os retornos de Júpiter e de Saturno ao lugar do nascimento, da data de nascimento até os 90 anos. */
+/** Os retornos de Júpiter, de Saturno e de Quíron ao lugar do nascimento, da data de nascimento até os 90 anos. */
 export function retornosDe(mapa: Mapa, nascimento: string, agora: Date): Retorno[] {
   const data = lerData(nascimento);
   if (!data) return [];
@@ -95,7 +100,7 @@ export function retornosDe(mapa: Mapa, nascimento: string, agora: Date): Retorno
   const ate = new Date(nasceu + ANOS_DE_VIDA * ANO_DIAS * DIA_MS);
   const lista: Retorno[] = [];
   (Object.keys(RETORNO) as AstroDeRetorno[]).forEach(astro => {
-    const ponto = mapa.astros.find(a => a.id === astro);
+    const ponto = astro === 'quiron' ? mapa.pontos.find(p => p.id === 'quiron') : mapa.astros.find(a => a.id === astro);
     if (!ponto) return;
     const { corpo, passo, vao } = RETORNO[astro];
     // O primeiro encontro, no próprio nascimento, não conta: começa depois de um ano.

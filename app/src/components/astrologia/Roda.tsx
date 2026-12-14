@@ -11,7 +11,7 @@ import { CENTRO, espalhar, pontoDaRoda } from './roda-geometria';
 interface Props {
   astros: readonly (Posicao & { casa?: number | null; signosPossiveis?: [number, number] | null })[];
   aspectos: readonly (Aspecto<CorpoComAspecto> & { incerto?: boolean })[];
-  /** Quíron, Lilith, Nodos e Parte da Fortuna: desenhados junto dos astros, sem linhas de aspecto. */
+  /** Quíron, Lilith, Nodos e Parte da Fortuna: desenhados junto dos astros; só Quíron e Lilith têm linhas de aspecto. */
   pontos?: readonly PontoExtra[];
   /** Nulo no céu de hoje e no mapa sem a hora: sem casas e com Áries à esquerda. */
   angulos: Angulos | null;
