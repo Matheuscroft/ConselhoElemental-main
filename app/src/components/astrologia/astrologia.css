@@ -85,6 +85,8 @@
 .astro-mudancas time { color: rgb(var(--el-muted)); text-align: right; white-space: nowrap; }
 
 .astro-equilibrio { margin: 0 0 14px; display: grid; gap: 6px; }
+/* As modalidades são outra leitura: um respiro e um fio as separam dos elementos. */
+.astro-equilibrio + .astro-equilibrio { margin-top: 10px; padding-top: 24px; border-top: 1px solid var(--fio); }
 .astro-equilibrio > div { display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: 12px; font-size: var(--ds-text-small); --cor: var(--latao); }
 .astro-equilibrio > [data-elemento="fogo"] { --cor: var(--element-fogo); }
 .astro-equilibrio > [data-elemento="terra"] { --cor: var(--element-terra); }
