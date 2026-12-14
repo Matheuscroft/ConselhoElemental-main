@@ -9,12 +9,14 @@ import { abrirLeitura, cartaDoDia, revisitasPendentes, type Leitura, type ModoDa
 import { tiragemDaLuaEm } from '@/lib/oraculo/lua';
 import { TIRAGENS, tiragemPorId } from '@/lib/oraculo/tiragens';
 import { comoTiragem } from '@/lib/oraculo/tiragens-proprias';
+import { grupoValido, responder, resumoDoEstudo } from '@/lib/oraculo/estudo';
 import type { Acervo, Tiragens } from './acervo';
 import { Baralho } from './Baralho';
 import { CuidadoDoBaralho } from './CuidadoDoBaralho';
 import { FrenteDaCarta, VersoDaCarta } from './Carta';
 import { Cosmos } from './Cosmos';
 import { CartasDoCeu } from './CartasDoCeu';
+import { Estudo, textoDoResumo } from './Estudo';
 import { Diario, LinhaDaLeitura } from './Diario';
 import { EditorDeTiragem } from './EditorDeTiragem';
 import { LeituraNaMesa } from './LeituraNaMesa';
@@ -49,6 +51,14 @@ export function Oraculo({ acervo, hoje }: { acervo: Acervo; hoje: string }) {
     <LeituraNaMesa key={atual.id} leitura={atual} hoje={hoje} aoMudar={gesto => acervo.mudar(atual.id, gesto)} aoApagar={() => acervo.apagar(atual.id)} aoFechar={() => irPara(aba)} notas={acervo.notas} mares={acervo.mares} />
   </div>;
 
+  const estudando = params.get('estudo');
+  if (estudando !== null) return <div className="elemental-system orac">
+    <Cosmos />
+    <Estudo estudo={acervo.estudo} hoje={hoje} grupoInicial={grupoValido(estudando) ? estudando : 'todas'}
+      aoResponder={(carta, lembrou) => acervo.guardarEstudo(responder(acervo.estudo.find(item => item.carta === carta.id), carta.id, lembrou, hoje, new Date()))}
+      aoFechar={() => irPara('cartas')} />
+  </div>;
+
   if (editando) {
     const inicial = acervo.tiragens.find(item => item.id === editando);
     return <div className="elemental-system orac">
@@ -80,6 +90,10 @@ export function Oraculo({ acervo, hoje }: { acervo: Acervo; hoje: string }) {
       <TabsContent value="ler"><Ler leituras={acervo.leituras} hoje={hoje} aoAbrir={abrir} aoComecar={comecar} aoPerguntar={perguntar} aoVerDiario={() => irPara('diario')} tiragens={acervo.tiragens} aoEditar={editar} /></TabsContent>
       <TabsContent value="diario"><Diario leituras={acervo.leituras} mares={acervo.mares} hoje={hoje} aoAbrir={abrir} aoApagarTodas={acervo.apagarTodas} aoComecar={() => irPara('ler')} /></TabsContent>
       <TabsContent value="cartas">
+        <section className="orac-estudar" aria-label="Estudar as cartas">
+          <p><strong>Estudar as cartas</strong> {textoDoResumo(resumoDoEstudo(acervo.estudo, 'todas', hoje), hoje)}</p>
+          <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { setParams({ estudo: 'todas' }); window.scrollTo({ top: 0 }); }}>Estudar</button>
+        </section>
         <CartasDoCeu mapa={acervo.mapa} hoje={hoje} />
         <Baralho livro={{ leituras: acervo.leituras, notas: acervo.notas, hoje, anotar: acervo.anotarCarta, aoAbrir: abrir }} />
         <CuidadoDoBaralho cuidados={acervo.cuidados} hoje={hoje} aoRegistrar={acervo.registrarCuidado} aoApagar={acervo.apagarCuidado} />

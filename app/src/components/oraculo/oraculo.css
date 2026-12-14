@@ -218,3 +218,16 @@
 .orac-tempo-fases { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .orac-no-dia { margin: 0; }
 .orac-ceu-lista li { display: grid; gap: 2px; justify-content: stretch; }
+/* O modo estudo (ADR-014, fase 4). */
+.orac-estudar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--fio); border-radius: 16px; }
+.orac-estudar p { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); line-height: 1.45; }
+.orac-estudar strong { display: block; font-size: var(--ds-text-body); color: var(--latao); }
+.orac-estudar .ds-botao { flex: none; }
+.orac-estudo { display: grid; gap: 16px; }
+.orac-estudo > p { margin: 0; line-height: 1.5; }
+.orac-estudo-carta { display: grid; justify-items: center; }
+.orac-estudo-carta .orac-foto { width: min(62vw, 260px); height: auto; border-radius: 12px; }
+.orac-estudo-pergunta { text-align: center; }
+.orac-estudo-resposta { display: grid; gap: 6px; text-align: center; }
+.orac-estudo-resposta h2, .orac-estudo-resposta p { margin: 0; }
+.orac-estudo-respostas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

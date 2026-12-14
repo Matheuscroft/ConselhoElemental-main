@@ -7,6 +7,7 @@ import type { Gesto, Leitura } from '@/lib/oraculo/leitura';
 import { notaDaCarta, type NotaDaCarta } from '@/lib/oraculo/notas';
 import type { TiragemPropria } from '@/lib/oraculo/tiragens-proprias';
 import type { CuidadoDoBaralho } from '@/lib/oraculo/cuidado';
+import type { EstudoDaCarta } from '@/lib/oraculo/estudo';
 import type { StoreSet } from './types';
 
 export function createOraculoSlice(set: StoreSet) {
@@ -36,5 +37,8 @@ export function createOraculoSlice(set: StoreSet) {
     /** O registro chega montado e conferido (`registroDeCuidado`). */
     registrarCuidado: (cuidado: CuidadoDoBaralho) => { set(state => ({ cuidadosDoBaralho: [...state.cuidadosDoBaralho.filter(item => item.id !== cuidado.id), cuidado] })); },
     apagarCuidado: (id: string) => { set(state => ({ cuidadosDoBaralho: state.cuidadosDoBaralho.filter(item => item.id !== id) })); },
+    estudoDoOraculo: [] as EstudoDaCarta[],
+    /** Um por carta: a resposta nova troca a anterior da mesma carta (`responder`). */
+    guardarEstudo: (registro: EstudoDaCarta) => { set(state => ({ estudoDoOraculo: [...state.estudoDoOraculo.filter(item => item.carta !== registro.carta), registro] })); },
   };
 }

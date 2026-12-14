@@ -123,6 +123,7 @@ export const useAppStore = create<AppState>()(
         notasDoOraculo: state.notasDoOraculo,
         tiragensDoOraculo: state.tiragensDoOraculo,
         cuidadosDoBaralho: state.cuidadosDoBaralho,
+        estudoDoOraculo: state.estudoDoOraculo,
         metasDoCeu: state.metasDoCeu,
         pessoasDoAstrolabio: state.pessoasDoAstrolabio,
         diarioDoCeu: state.diarioDoCeu,

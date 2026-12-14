@@ -4,6 +4,7 @@ import type { TiragemPropria } from '@/lib/oraculo/tiragens-proprias';
 import type { CuidadoDoBaralho } from '@/lib/oraculo/cuidado';
 import type { RegistroMare } from '@/lib/mare/registros';
 import type { Mapa } from '@/lib/astrologia/mapa';
+import type { EstudoDaCarta } from '@/lib/oraculo/estudo';
 
 /**
  * De onde a tela lê e onde ela grava as leituras. A tela grava a cada gesto (ADR-014) e não sabe onde: quando a
@@ -32,6 +33,9 @@ export interface Acervo {
   mares: readonly RegistroMare[];
   /** O mapa do Astrolábio, calculado no aparelho, só para ler (fase 3); nulo sem os dados de nascimento. */
   mapa: Mapa | null;
+  /** O modo estudo (fase 4): um registro por carta estudada. */
+  estudo: readonly EstudoDaCarta[];
+  guardarEstudo: (registro: EstudoDaCarta) => void;
 }
 
 /** O que a nova leitura precisa das tiragens próprias: a lista e as ações do editor. */
