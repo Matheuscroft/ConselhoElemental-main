@@ -43,6 +43,7 @@ O centro do módulo é o **diário de leituras**. Sortear cartas é a parte fác
 
 - **Prontas na fase 1 (6):** uma carta; três cartas (situação, obstáculo, conselho; com a opção passado, presente, futuro); dois caminhos; ferradura; cruz celta; **Quatro Elementos**, própria do app (o que agir, saber, sentir e sustentar, com os verbos da rosa do menu).
 - **Fase 2:** lua nova, lua cheia, ano em 12 casas e o **editor**, em que a pessoa cria posições, nomes e perguntas.
+  - **Como ficou (14/12/2026):** Lua nova (5 cartas, em arco: semente, solo, cuidado, obstáculo, primeiro passo), Lua cheia (5: o que a luz mostra, colheita, soltar, gratidão, seguir) e O ano (13: o tema no centro e doze em volta), em duas versões: as doze casas, na roda do mapa (casa 1 à esquerda, 10 no alto), ou os doze meses, como o relógio. Perto da lua nova ou da cheia (uns dois dias antes e depois, pela mesma efeméride do app), a nova leitura sugere a tiragem da fase, sem escolher por você. O editor continua pendente.
 - A leitura guarda uma **cópia** das posições. Editar ou apagar uma tiragem não muda leituras antigas.
 - No celular, a cruz celta e o ano não cabem com todas as cartas legíveis: a mesa mostra o desenho, e uma lista ao lado ou embaixo traz cada posição.
 

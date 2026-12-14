@@ -44,6 +44,8 @@
 /* ---------- Nova leitura ---------- */
 .orac-nova { display: grid; gap: 20px; }
 .orac-nova > [type="submit"] { justify-self: stretch; }
+.orac-lua-de-hoje { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.orac-lua-de-hoje > svg { color: var(--latao); }
 .orac-tiragens { display: grid; margin: 0; padding: 0; border: 0; }
 .orac-tiragens legend { padding: 0 0 8px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .orac-tiragens label { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 16px; min-height: 72px; padding: 8px; border-top: 1px solid var(--fio); cursor: pointer; }

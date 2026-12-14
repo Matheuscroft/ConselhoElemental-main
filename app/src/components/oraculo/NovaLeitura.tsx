@@ -1,6 +1,8 @@
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
+import { Moon } from 'lucide-react';
 import { abrirLeitura, LIMITES, type Leitura, type ModoDaLeitura } from '@/lib/oraculo/leitura';
 import { TIRAGENS, tiragemPorId } from '@/lib/oraculo/tiragens';
+import { tiragemDaLuaEm } from '@/lib/oraculo/lua';
 import { desenhoDaMesa, PROPORCAO } from './mesa-geometria';
 import { guardarRitual, lerRitual } from './preferencias';
 import { RitualDeAbertura } from './Ritual';
@@ -21,6 +23,8 @@ export function NovaLeitura({ hoje, aoAbrir }: { hoje: string; aoAbrir: (leitura
   const [pergunta, setPergunta] = useState(''), [dia, setDia] = useState(hoje), [erro, setErro] = useState('');
   const [ritual, setRitual] = useState(lerRitual), [noRitual, setNoRitual] = useState(false);
   const tiragem = tiragemPorId(tiragemId)!;
+  const daLua = useMemo(() => tiragemDaLuaEm(new Date()), []);
+  const escolherTiragem = (id: string) => { setTiragemId(id); setVersao(undefined); };
 
   const quando = modo === 'fisica' ? dia : hoje;
   const criar = (texto: string) => {
@@ -44,9 +48,15 @@ export function NovaLeitura({ hoje, aoAbrir }: { hoje: string; aoAbrir: (leitura
       <label><input type="radio" name="modo" checked={modo === 'fisica'} onChange={() => setModo('fisica')} /><span>Com o meu baralho</span></label>
     </fieldset>
 
+    {daLua && tiragemId !== daLua && <p className="orac-lua-de-hoje">
+      <Moon size={16} aria-hidden="true" />
+      <span>{daLua === 'lua-nova' ? 'A Lua está nova por estes dias.' : 'A Lua está cheia por estes dias.'}</span>
+      <button type="button" className="ds-elo" onClick={() => escolherTiragem(daLua)}>Usar a tiragem {daLua === 'lua-nova' ? 'Lua nova' : 'Lua cheia'}</button>
+    </p>}
+
     <fieldset className="orac-tiragens"><legend>Tiragem</legend>
       {TIRAGENS.map(item => <label key={item.id}>
-        <input type="radio" name="tiragem" checked={item.id === tiragemId} onChange={() => { setTiragemId(item.id); setVersao(undefined); }} />
+        <input type="radio" name="tiragem" checked={item.id === tiragemId} onChange={() => escolherTiragem(item.id)} />
         <Miniatura tiragem={item.id} />
         <span><strong>{item.nome}</strong><small>{item.descricao}</small></span>
       </label>)}
