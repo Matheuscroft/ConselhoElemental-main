@@ -38,11 +38,15 @@ test('every blur carries its prefixed twin, or it does nothing on an iPhone', ()
  * (`.ds-glass`/`.ds-glass-float` are kept as names, but are opaque recipes).
  * The ceiling is zero and must stay zero: no new backdrop-filter, no
  * `backdrop-blur-*` class.
+ *
+ * One exception (Fábio, 13/12/2026): the tab cover asks for Liquid Glass. Its lenses
+ * float over the cover's own still art, never over scrolling lists. Nowhere else.
  */
+const COM_VIDRO = 'components/ui/capa-de-aba.css';
 const TETO_VIDRO = 0;
 
 test('the app has no glass: no backdrop-filter anywhere', () => {
-  const total = todos.reduce((soma, [arquivo, texto]) => soma
+  const total = todos.filter(([arquivo]) => !arquivo.endsWith(COM_VIDRO)).reduce((soma, [arquivo, texto]) => soma
     + (arquivo.endsWith('.css') ? (texto.match(semPrefixo) ?? []).length : (texto.match(classesBlur) ?? []).length), 0);
   assert.ok(
     total <= TETO_VIDRO,

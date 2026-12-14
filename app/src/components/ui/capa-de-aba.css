@@ -119,29 +119,29 @@
 .capa-aba[data-reduzido] .capa-par { animation: none; }
 
 /*
- * Variante difusa: cartão de cantos grandes. Fundo de manchas de cor desfocadas (blur no próprio
- * elemento, sem backdrop-filter) que derivam devagar por transform; título nítido em sans bold;
- * a arte da aba num quadrado arredondado à direita, com a sombra de uma luz só.
+ * Variante difusa em vidro líquido: cartão baixo, a arte da aba de borda a borda e, flutuando sobre ela, uma lente de
+ * vidro com o título (e outra com a ação). O vidro desfoca e satura o que está atrás; a borda pega a luz do alto à
+ * esquerda. Raios concêntricos (cartão 28 = lente 20 + respiro 8). Sem desfoque no navegador, ou com "reduzir
+ * transparência" ligado, a lente vira uma placa quase opaca.
  */
 .capa-difusa {
-  --capa-alto-difusa: 196px;
-  --ds-capa-titulo: clamp(var(--ds-text-display), 9.6cqi, var(--ds-text-hero));
+  --capa-alto-difusa: 124px;
+  --ds-capa-titulo: clamp(var(--ds-text-title), 7.4cqi, var(--ds-text-display));
   --capa-latao: rgb(var(--el-gold));
   --m1: rgb(var(--el-gold) / .5); --m2: rgb(70 104 170 / .75); --m3: rgb(32 52 104 / .9); --m4: rgb(var(--el-gold) / .35);
   --capa-base: rgb(14 22 44);
   --capa-claro: rgb(238 214 160);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 40%);
-  grid-template-areas: "texto quadro" "acao quadro";
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "acao" "texto";
   align-items: end;
-  gap: 10px 16px;
-  /* A mesma altura em todas as telas; o título cresce pela largura do cartão (container query). */
+  gap: 6px;
   block-size: var(--capa-alto-difusa);
   container-type: inline-size;
-  margin: 0 0 16px;
-  padding: 18px;
-  border-radius: 20px;
+  margin: 0 0 14px;
+  padding: 8px;
+  border-radius: 28px;
   background: var(--capa-base);
   box-shadow: var(--sombra-2);
 }
@@ -154,84 +154,72 @@
   --m1: rgb(92 108 190 / .7); --m2: rgb(168 156 220 / .5); --m3: rgb(40 52 112 / .9); --m4: rgb(196 204 228 / .35);
   --capa-base: rgb(11 16 38); --capa-claro: rgb(214 220 240);
 }
-.capa-manchas { position: absolute; inset: 0; z-index: -1; overflow: clip; pointer-events: none; }
-.capa-mancha {
-  position: absolute;
-  inline-size: 70%; aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(closest-side, var(--m1), transparent);
-  animation: capa-deriva calc(var(--ds-duration-conjure) * 14) ease-in-out infinite alternate;
+.capa-quadro { position: absolute; inset: 0; z-index: -1; overflow: clip; border-radius: inherit; background: var(--capa-base); }
+.capa-quadro-img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: var(--capa-foco, 50% 40%); filter: saturate(1.12) contrast(1.05); }
+/* Luz única no alto à esquerda, sombra no pé (onde a lente apoia) e um filete na borda do cartão. */
+.capa-difusa .capa-quadro::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background:
+    radial-gradient(90% 120% at 0% 0%, rgb(255 255 255 / .14), transparent 50%),
+    linear-gradient(180deg, transparent 40%, rgb(6 10 22 / .5));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), inset 0 0 0 1px rgb(255 255 255 / .1);
 }
-.capa-mancha:nth-child(1) { inset: -30% auto auto -15%; }
-.capa-mancha:nth-child(2) { inset: auto -20% -40% auto; background: radial-gradient(closest-side, var(--m2), transparent); animation-delay: calc(var(--ds-duration-conjure) * -5); animation-duration: calc(var(--ds-duration-conjure) * 18); }
-.capa-mancha:nth-child(3) { inset: 10% auto auto 35%; inline-size: 55%; background: radial-gradient(closest-side, var(--m3), transparent); animation-delay: calc(var(--ds-duration-conjure) * -9); }
-.capa-mancha:nth-child(4) { inset: auto auto -35% 5%; inline-size: 50%; background: radial-gradient(closest-side, var(--m4), transparent); animation-delay: calc(var(--ds-duration-conjure) * -3); animation-duration: calc(var(--ds-duration-conjure) * 22); }
-/* No celular (toque) as manchas ficam paradas: o gradiente radial já é macio e movê-lo esquentava o aparelho. */
-@media (pointer: coarse) { .capa-mancha { animation: none; } }
-@keyframes capa-deriva { from { transform: translate3d(-6%, -4%, 0) scale(1); opacity: .85; } to { transform: translate3d(8%, 6%, 0) scale(1.12); opacity: 1; } }
-.capa-aba[data-pausa="sim"] .capa-mancha { animation-play-state: paused; }
 
-.capa-difusa .capa-texto { grid-area: texto; }
+.capa-difusa .capa-texto,
+.capa-difusa .capa-acao > :not([data-tipo="primario"]) {
+  position: relative;
+  border: 0;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgb(255 255 255 / .2), transparent 46%),
+    linear-gradient(135deg, color-mix(in srgb, var(--m1) 30%, transparent), transparent 60%),
+    rgb(12 18 36 / .34);
+  -webkit-backdrop-filter: blur(14px) saturate(1.8);
+  backdrop-filter: blur(14px) saturate(1.8);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / .42), inset -1px -1px 0 rgb(255 255 255 / .14),
+    inset 0 0 14px rgb(255 255 255 / .08), 0 8px 22px rgb(0 0 0 / .34);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .capa-difusa .capa-texto, .capa-difusa .capa-acao > :not([data-tipo="primario"]) { background: rgb(14 22 44 / .9); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .capa-difusa .capa-texto, .capa-difusa .capa-acao > :not([data-tipo="primario"]) { background: rgb(14 22 44 / .94); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+.capa-difusa .capa-texto { grid-area: texto; justify-self: start; align-self: end; display: grid; max-inline-size: 100%; padding: 10px 18px 12px; border-radius: 20px; }
 .capa-difusa .capa-titulo {
   font-family: Cinzel, Georgia, serif;
   font-variant-caps: small-caps;
   font-weight: 700;
   font-size: var(--ds-text-title);
   font-size: var(--ds-capa-titulo);
-  line-height: 1.02;
+  line-height: 1.05;
   letter-spacing: .02em;
-  text-shadow: none;
-  color: rgb(246 240 226);
+  color: rgb(252 248 238);
+  text-shadow: 0 1px 2px rgb(0 0 0 / .55);
+  text-wrap: balance;
   overflow-wrap: break-word;
   hyphens: manual;
 }
+.capa-difusa .capa-inicial { color: var(--capa-latao); }
 /* O título é o foco; o subtítulo fica só para leitores de tela. */
 .capa-difusa .capa-subtitulo {
   position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0;
   overflow: clip; clip-path: inset(50%); white-space: nowrap; border: 0;
 }
-.capa-quadro {
-  position: relative;
-  grid-area: quadro;
-  inline-size: 100%; aspect-ratio: 1;
-  border-radius: 20px; overflow: clip;
-  background: var(--capa-base);
-  box-shadow: var(--sombra-3);
-  isolation: isolate;
-}
-.capa-quadro-img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: var(--capa-foco, 50% 40%); }
-.capa-difusa .capa-acao { grid-area: acao; margin: 0; }
-.capa-difusa .capa-acao > a { color: var(--capa-claro); font-weight: 600; }
-.capa-difusa[data-capa="pilares"] .capa-mancha { inline-size: 56%; }
-.capa-difusa[data-capa="pilares"] .capa-mancha:nth-child(1) { inset: -25% auto auto -10%; }
-.capa-difusa[data-capa="pilares"] .capa-mancha:nth-child(2) { inset: -25% -5% auto auto; }
-.capa-difusa[data-capa="pilares"] .capa-mancha:nth-child(3) { inset: auto auto -40% -10%; }
-.capa-difusa[data-capa="pilares"] .capa-mancha:nth-child(4) { inset: auto -10% -40% auto; }
-.capa-difusa .capa-acao > a { inline-size: auto; }
+/* A ação vai no alto à direita e o título no pé: assim nenhuma das duas lentes espreme a outra. */
+.capa-difusa .capa-acao { grid-area: acao; align-self: start; justify-self: end; margin: 0; }
+/* As placas de latão pintam o conteúdo em camada absoluta: sem largura própria, o botão fica com zero. */
+.capa-aba.capa-difusa .capa-acao > button[data-tipo="primario"] { inline-size: min(208px, 72cqi); }
 @media (min-width: 768px) {
-  .capa-difusa { --capa-alto-difusa: 208px; margin: 0 0 20px; padding: 22px 28px; border-radius: 24px; }
-  .capa-difusa { --ds-capa-titulo: clamp(var(--ds-text-display), 6cqi, var(--ds-text-hero)); }
-  .capa-difusa .capa-quadro { inline-size: auto; block-size: 100%; max-block-size: 100%; aspect-ratio: 1; justify-self: end; }
+  .capa-difusa { --capa-alto-difusa: 152px; margin: 0 0 18px; }
 }
-@media (prefers-reduced-motion: reduce) { .capa-mancha { animation: none; } }
-.capa-aba[data-reduzido] .capa-mancha { animation: none; }
 .capa-difusa::after { content: none; }
 
-.capa-difusa .capa-titulo { text-wrap: balance; }
-.capa-difusa .capa-quadro { align-self: center; }
 /* O Santuário tem 20 px de respiro na cena; o cartão volta aos 16 px das outras abas. */
 .ep-cena > .capa-difusa { margin-inline: -4px; }
 /* Acima das camadas do palco (aura, brasas, ambiente), que sangram para cima do cartão e tingem a arte. */
 .capa-difusa { z-index: 3; }
-
-/* Tratamento da arte do cartão difuso: mais nitidez, cor e luz única vinda do alto à esquerda. */
-.capa-difusa .capa-quadro-img { filter: saturate(1.12) contrast(1.06) brightness(1.04); }
-.capa-difusa .capa-quadro::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background:
-    radial-gradient(120% 90% at 8% 0%, rgb(255 255 255 / .22), transparent 55%),
-    linear-gradient(to bottom right, transparent 55%, rgb(0 0 0 / .32));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), inset 1px 0 0 rgb(255 255 255 / .16), inset 0 -2px 6px rgb(0 0 0 / .3);
-}
 
 /* Paletas por aba (difusa): sempre sobre a base azul-marinho; só as manchas mudam de cor e tom. */
 .capa-difusa[data-capa="ciclos"] {
@@ -327,37 +315,12 @@
   --capa-base: rgb(11 16 36); --capa-claro: rgb(232 224 210);
 }
 
-/* Refino do título: marfim com degradê vertical, luz do alto à esquerda, inicial em latão e filete com losango. */
-.capa-difusa .capa-texto { align-self: end; gap: 0; }
-@supports ((background-clip: text) or (-webkit-background-clip: text)) {
-  .capa-difusa .capa-titulo {
-    background: linear-gradient(180deg, rgb(255 251 240) 0, rgb(238 228 206) 100%);
-    -webkit-background-clip: text; background-clip: text;
-    -webkit-text-fill-color: transparent;
-    text-shadow: none;
-    filter: drop-shadow(-1px -1px 0 rgb(255 255 255 / .12)) drop-shadow(1px 2px 1px rgb(0 0 0 / .5));
-  }
-}
-.capa-difusa .capa-inicial { color: var(--capa-latao); -webkit-text-fill-color: var(--capa-latao); }
-/* Ornamento do grimório: losango e fio de latão, pequeno e sem brilho. */
-.capa-difusa .capa-titulo::after {
-  content: ""; display: block; margin-block-start: 10px;
-  inline-size: 64px; block-size: 7px;
-  background: linear-gradient(90deg, var(--capa-latao) 0, var(--capa-latao) 55%, transparent);
-  clip-path: polygon(0 3px, 3.5px 0, 7px 3px, 100% 3px, 100% 4px, 7px 4px, 3.5px 7px, 0 4px);
-}
-/* A ação é uma pílula de latão compacta sob o título. */
-.capa-difusa .capa-acao { align-self: start; justify-self: start; }
-.capa-difusa .capa-acao > * {
+/* A ação é uma cápsula do mesmo vidro, com alvo de 44 px. */
+.capa-difusa .capa-acao > :not([data-tipo="primario"]) {
   inline-size: auto; min-block-size: 44px;
   display: inline-flex; align-items: center; justify-content: center;
   padding: 0 16px; border-radius: 999px;
-  border: 1px solid rgb(var(--el-gold) / .55);
-  background: rgb(var(--el-gold) / .16);
-  color: rgb(244 226 182);
   font-size: var(--ds-text-small); font-weight: 600; line-height: 1;
-  box-shadow: none; text-decoration: none; white-space: nowrap;
+  text-decoration: none; white-space: nowrap;
 }
-
-/* A pílula de ação do cabeçalho: o texto fica em latão (a regra global de link o deixava cinza). */
-.capa-difusa .capa-acao > :is(a, button):is(:link, :visited, :enabled, :hover, :active) { color: rgb(var(--el-gold)); }
+.capa-difusa .capa-acao > :is(a, button):is(:link, :visited, :enabled, :hover, :active) { color: rgb(246 230 188); }

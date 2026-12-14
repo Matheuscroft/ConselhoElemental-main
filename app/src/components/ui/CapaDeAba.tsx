@@ -11,7 +11,7 @@ export interface CapaDeAbaProps {
   readonly subtitulo?: string;
   /** Slot opcional à direita, no pé da capa (ex.: o botão principal). */
   readonly acao?: ReactNode;
-  /** 'foto' (padrão): a arte sangra de borda a borda. 'difusa': cartão de manchas desfocadas com a arte num quadrado à direita. */
+  /** 'foto' (padrão): a arte sangra de borda a borda. 'difusa': cartão baixo em vidro líquido sobre a arte. */
   readonly variante?: 'foto' | 'difusa';
 }
 
@@ -49,12 +49,6 @@ export function CapaDeAba({ capa, titulo, subtitulo, acao, variante = 'foto' }: 
         data-reduzido={reduzido ? '' : undefined}
         style={{ '--capa-foco': foco } as CSSProperties}
       >
-        <div className="capa-manchas" aria-hidden="true">
-          <span className="capa-mancha" />
-          <span className="capa-mancha" />
-          <span className="capa-mancha" />
-          <span className="capa-mancha" />
-        </div>
         <div className="capa-texto">
           <div className="capa-titulo" aria-hidden="true"><span className="capa-inicial">{titulo.charAt(0)}</span>{titulo.slice(1)}</div>
           {subtitulo && <p className="capa-subtitulo">{subtitulo}</p>}
