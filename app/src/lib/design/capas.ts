@@ -23,7 +23,7 @@ const capa = (arquivo: string, tom: string, foco = '50% 38%', quadro = false): C
 export const CAPAS = {
   santuario: capa('santuario', 'rgb(38 41 49)', '20% 28%', true),
   // Reuses the water element art (no new image).
-  rituais: capa('rituais', 'rgb(46 41 40)', '50% 6%'),
+  rituais: capa('rituais', 'rgb(46 41 40)', '50% 0%'),
   ciclos: capa('ciclos', 'rgb(22 30 42)', '50% 20%'),
   pilares: capa('pilares', 'rgb(36 40 51)', '50% 38%', true),
   grimorio: capa('grimorio', 'rgb(39 36 46)', '50% 26%'),
