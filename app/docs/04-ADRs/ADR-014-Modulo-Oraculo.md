@@ -1,7 +1,7 @@
 ---
 title: "ADR-014: Módulo Oráculo (tarô)"
 date: "2026-12-10"
-status: "Aceito — decisões aprovadas por Matheus em 10/12/2026; fase 1 publicada em 11/12/2026, com a arte de 1909; fase 2 publicada em 14/12/2026; fase 3 em andamento"
+status: "Aceito — decisões aprovadas por Matheus em 10/12/2026; fase 1 publicada em 11/12/2026, com a arte de 1909; fase 2 publicada em 14/12/2026; fase 3 publicada em 14/12/2026"
 ---
 
 # ADR-014: Módulo Oráculo (tarô)
@@ -84,7 +84,9 @@ Ao salvar, a pessoa pode marcar 7 ou 30 dias. Na data, o Oráculo mostra a leitu
 
 **Como ficou ao longo do tempo (14/12/2026):** no alto do Diário, fechado por padrão, "Cartas ao longo do tempo", com o período (tudo, 12 meses ou 3 meses). Só a partir de 40 cartas tiradas no período; antes disso, a tela diz quantas já saíram e por que espera. Depois: o total de cartas e de leituras, quantas vezes cada uma das 78 sairia em média, as que mais saíram (até cinco, só com duas vezes ou mais, com as invertidas; um empate no corte sai inteiro, para a lista não escolher entre cartas iguais), maiores e naipes em porcentagem ao lado da parte de cada um no baralho (28% e 18%), e a lista das que ainda não saíram. A tela diz que sair mais vezes não quer dizer mais importância e que nada soma pontos. Calculado na hora (`src/lib/oraculo/no-tempo.ts`), sem servidor.
 
-**Como ficou com a Lua e a Maré (14/12/2026):** em "A leitura inteira", uma linha com a fase da Lua ao meio-dia do dia da leitura e a parte iluminada (`lunarSnapshot`), e o humor da Maré naquele dia, com a mesma média da Maré; quem não tem nenhum registro na Maré não ouve falar dela. No painel do Diário, no mesmo período das cartas: as leituras pelo quarto da Lua (nova, crescente, cheia, minguante; 90° cada, quase o mesmo tempo), só a partir de 12 leituras e com a lembrança de que, por igual, seria perto de 25% em cada; e o humor médio da Maré nos dias com leitura contra os outros dias com registro, pelo mesmo cruzamento da Maré (três dias de cada lado). O Oráculo só lê a Maré, nunca grava nela; a tela diz que nada afirma causa. Calculado na hora (`src/lib/oraculo/com-o-app.ts`), sem servidor. Falta, da fase 3, o Astrolábio, depois de conferir as correspondências.
+**Como ficou com a Lua e a Maré (14/12/2026):** em "A leitura inteira", uma linha com a fase da Lua ao meio-dia do dia da leitura e a parte iluminada (`lunarSnapshot`), e o humor da Maré naquele dia, com a mesma média da Maré; quem não tem nenhum registro na Maré não ouve falar dela. No painel do Diário, no mesmo período das cartas: as leituras pelo quarto da Lua (nova, crescente, cheia, minguante; 90° cada, quase o mesmo tempo), só a partir de 12 leituras e com a lembrança de que, por igual, seria perto de 25% em cada; e o humor médio da Maré nos dias com leitura contra os outros dias com registro, pelo mesmo cruzamento da Maré (três dias de cada lado). O Oráculo só lê a Maré, nunca grava nela; a tela diz que nada afirma causa. Calculado na hora (`src/lib/oraculo/com-o-app.ts`), sem servidor.
+
+**Como ficou com o Astrolábio (14/12/2026):** no alto da aba Cartas, fechado por padrão, "As cartas no céu": a carta do decanato em que o Sol está hoje e, com o mapa do Astrolábio, as cartas do Sol, da Lua e do Ascendente da pessoa (o trunfo do signo e a carta do decanato). Sem a hora, o mapa é do meio-dia: não há Ascendente, a Lua fica só no signo (dois, se trocou naquele dia) e o Sol, perto de uma troca, mostra os dois decanatos possíveis. A ficha de cada carta ganha o atributo: o signo, planeta ou elemento do trunfo e o decanato das cartas de 2 a 10; ases e figuras ficam sem, porque o Book T os divide de outro jeito. O Oráculo só lê o mapa, calculado no aparelho (`src/lib/oraculo/astrologia.ts`).
 
 ### Correspondências astrológicas
 
@@ -106,7 +108,7 @@ Sistema da tradição da Golden Dawn, com os sete planetas antigos (sem Urano, N
 
 As 36 cartas numeradas de 2 a 10 correspondem aos 36 decanatos (fatias de 10° do zodíaco), na ordem caldeia dos planetas: 2, 3 e 4 de cada naipe nos signos cardinais, 5, 6 e 7 nos fixos, 8, 9 e 10 nos mutáveis. O 2 de Paus, por exemplo, é Marte em Áries.
 
-Tabela e decanatos consultados em 10/12/2026 no [guia da Kerykeion](https://www.kerykeion.net/content/learn-tarots/guides/Tarot_Astrology_Correspondences), que não diz de qual tradição os tirou. **Falta** conferir com uma fonte da própria Golden Dawn antes da fase 3. Outras tradições usam outras tabelas; a tela diz qual é esta.
+Tabela e decanatos consultados em 10/12/2026 no [guia da Kerykeion](https://www.kerykeion.net/content/learn-tarots/guides/Tarot_Astrology_Correspondences), que não diz de qual tradição os tirou. **Conferidos em 14/12/2026 no Book T** ("The Tarot", manuscritos da Golden Dawn): a tabela dos 22 trunfos com a letra e o atributo bate inteira, com o Julgamento como "Espírito e Fogo" e o Mundo como "Terra e Saturno"; a dos 36 decanatos, que o Book T começa no primeiro de Leão (5 de Paus, Saturno), bate carta por carta, inclusive Marte repetido no 10 de Copas e no 2 de Paus. O teste `tests/oraculo/astrologia.test.mjs` compara o código com a tabela do Book T. Outras tradições usam outras tabelas; a tela diz qual é esta.
 
 ## Arte das cartas
 
