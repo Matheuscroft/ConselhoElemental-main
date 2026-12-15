@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 15/12/2026 · `31ea2fb` · Astrolábio: as 9 cidades que faltavam (agora os 5.570 municípios) e 39 textos próprios de aspectos entre Sol, Lua, Mercúrio, Vênus e Marte, em revisão.
 - 15/12/2026 · `6926775` · Grimório: saiu o botão e o menu "Ícone do perfil" (o mago já representa a pessoa); mago do perfil maior e botões de uma linha. O botão do mago segue como "Espelho · editar mago" (pedido de Fábio).
 - 15/12/2026 · `713ad79` · Santuário (pedido de Fábio): a aura fica sempre na cor do signo, sem pegar a cor do orbe da frente (Libra segue lilás), e a órbita dos elementos volta a ficar mais afastada do corpo. Só aparência.
 - 15/12/2026 · `9dfb109` · Astrolábio: textos próprios do retrógrado de Mercúrio a Plutão e de Quíron, um por signo (108), e frase própria do céu de hoje, em revisão.
