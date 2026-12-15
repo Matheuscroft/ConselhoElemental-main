@@ -240,6 +240,7 @@ Módulo para acompanhar o estudo de idiomas em Comunicação › Idiomas: o mapa
 4. [x] **Fase 3, conveniência** — 11/12/2026 · `aa92bd4`: nível por habilidade, provas e certificados, vocabulário próprio com revisão espaçada, ligação com a Biblioteca (só liga) e exportação em JSON e CSV; sem pontos e sem migração. Pontuação 70/30 do livro lido em outro idioma aprovada por Matheus e publicada em 15/12/2026 (`3b8db1e`): ligar o livro ao idioma põe Comunicação › Idiomas como área secundária da Leitura.
 5. [x] **Página própria para cada idioma** (pedido de Matheus) — 11/12/2026 · `749d907`: cartões com bandeira na entrada e o mapa na página do idioma.
 6. [x] **Bandeira, ciclo em sequência e "continua firme?"** (pedido de Matheus) — 11/12/2026 · `c68d928`: bandeira escolhida por idioma; ciclo com um ou vários idiomas que se revezam, com o próximo sugerido e sem meta nem trava; pergunta para tópico dominado há 30 dias ou mais (Firme, Revisar, Depois). Sem migração e sem pontos.
+7. [x] **Nivelamento de inglês** — 15/12/2026 · `4c23534`: 72 perguntas de gramática e vocabulário, teste que estima o nível de A1 a C2, resultado com o que errou e ofertas de marcar tópicos, histórico dos últimos 20; sem pontos e sem migração. **Falta:** quem domina o inglês revisar as 72 perguntas (a tela avisa que é rascunho) e, depois, perguntas dos outros idiomas.
 
 ## Q. Espiritualidade: astrologia e chakras (Matheus, 10/12/2026)
 
