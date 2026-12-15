@@ -248,7 +248,8 @@ export function cobreOProtegido(orbe: Circulo, enq: Enquadramento): boolean {
 
 /**
  * Where a fraction of the ring's length falls, as a fraction of the ellipse's
- * parameter, both counted clockwise from twelve o'clock: a flat ring is long
+ * parameter, both counted clockwise from the same point (twelve or six
+ * o'clock: the ellipse is the same turned half round): a flat ring is long
  * at the front and the back and short at the sides, so equal XP must cover
  * equal length, not equal angle.
  */

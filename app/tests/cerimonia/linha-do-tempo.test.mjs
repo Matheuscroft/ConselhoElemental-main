@@ -85,15 +85,15 @@ test('a tabela do anel mede por comprimento de arco, como o dashoffset do SVG', 
   const t = nivel.tabelaDoAnel(64);
   assert.equal(t.length, 65 * 2);
   const perto = (a, b) => Math.abs(a - b) < 1e-3;
-  assert.ok(perto(t[0], 0) && perto(t[1], -1), 'starts at twelve o\'clock');
-  assert.ok(perto(t[16 * 2], 1) && perto(t[16 * 2 + 1], 0), 'a quarter of the length is three o\'clock');
-  assert.ok(perto(t[32 * 2], 0) && perto(t[32 * 2 + 1], 1), 'half is six o\'clock');
-  assert.ok(perto(t[64 * 2], 0) && perto(t[64 * 2 + 1], -1), 'and it closes');
+  assert.ok(perto(t[0], 0) && perto(t[1], 1), 'starts at six o\'clock, the front');
+  assert.ok(perto(t[16 * 2], -1) && perto(t[16 * 2 + 1], 0), 'a quarter of the length is nine o\'clock');
+  assert.ok(perto(t[32 * 2], 0) && perto(t[32 * 2 + 1], -1), 'half is twelve o\'clock');
+  assert.ok(perto(t[64 * 2], 0) && perto(t[64 * 2 + 1], 1), 'and it closes');
   const p = { x: 0, y: 0 };
   nivel.pontoDoAnel(t, 0.25, p);
-  assert.ok(perto(p.x, 1) && perto(p.y, 0));
+  assert.ok(perto(p.x, -1) && perto(p.y, 0));
   nivel.pontoDoAnel(t, 2, p);
-  assert.ok(perto(p.x, 0) && perto(p.y, -1), 'out of range is clamped');
+  assert.ok(perto(p.x, 0) && perto(p.y, 1), 'out of range is clamped');
 });
 
 test('o elemento que acende a cena é o de maior nível; empate é terra', () => {

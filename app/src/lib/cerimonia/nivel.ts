@@ -178,8 +178,8 @@ export function marcosDoPreenchimento(de: number): { marco: number; instante: nu
 
 /**
  * The unit-ring table the particles read: `n + 1` points `(x, y)` on the ring
- * of `AnelXp` (the same ellipse, 98 x 14), spaced by arc length from twelve
- * o'clock clockwise, so index `i / n` is "i / n of the way round" exactly as the
+ * of `AnelXp` (the same ellipse, 98 x 14), spaced by arc length from six
+ * o'clock (the front) clockwise, so index `i / n` is "i / n of the way round" exactly as the
  * path's dash offset reads it. Coordinates are in -1..1 on each axis (y down).
  */
 export function tabelaDoAnel(n = 64): Float32Array {
@@ -203,8 +203,8 @@ export function tabelaDoAnel(n = 64): Float32Array {
     while (j < passos && acumulado[j + 1] < alvo) j += 1;
     const trecho = acumulado[j + 1] - acumulado[j] || 1;
     const t = ((j + (alvo - acumulado[j]) / trecho) / passos) * Math.PI * 2;
-    saida[i * 2] = Math.sin(t);
-    saida[i * 2 + 1] = -Math.cos(t);
+    saida[i * 2] = -Math.sin(t);
+    saida[i * 2 + 1] = Math.cos(t);
   }
   return saida;
 }

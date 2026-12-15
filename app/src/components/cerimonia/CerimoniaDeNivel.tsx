@@ -55,7 +55,7 @@ const CORPO = '/sanctuary/elemental-body-v1.png';
 const esfera = (e: ElementoDoCartao) => `/sanctuary/elements/${e}-v1.webp`;
 
 /** The ring of the sanctuary (`AnelXp`): same ellipse, same path, normalised to a length of 1. */
-const CAMINHO_DO_ANEL = 'M100 2A98 14 0 1 1 100 30A98 14 0 1 1 100 2';
+const CAMINHO_DO_ANEL = 'M100 30A98 14 0 1 1 100 2A98 14 0 1 1 100 30';
 const BRILHO = 0.07;
 const PONTA = 0.012;
 /** One lap of the glint that runs along the filled ring, in ms. */
