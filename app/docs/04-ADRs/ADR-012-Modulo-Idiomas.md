@@ -99,11 +99,12 @@ Aprovado por Matheus em 10/12/2026:
 
 Confirmado por Matheus em 10/12/2026: o ciclo de Idiomas **entra na Harmonia do dia, e Faísca e marcos de consistência valem**, como na Leitura.
 
+Aprovado por Matheus em 15/12/2026: **livro lido em outro idioma** paga um pagamento só, pela Leitura, com Idiomas (Comunicação › Idiomas) como área secundária, 70/30. Vale ao ligar o livro ao idioma (com a caixa marcada, que é o padrão); desligar ou remover o idioma devolve a área sugerida pelo gênero, a menos que outro idioma ainda use o livro. Sessões já feitas não mudam.
+
 Sugerido, ainda sem aprovação explícita (não implementar antes do "sim" dele):
 
 | Pergunta | Sugestão |
 |---|---|
-| Livro lido em outro idioma | Um pagamento só, pela Leitura, com Idiomas como área secundária (70/30). Assunto da fase 3. |
 | Há bônus à parte, por horas praticadas ou prova comprovada? | Nenhum por enquanto. |
 
 A linha de Idiomas está na seção 1.1 do [capítulo 02](../01-Domain-Core/02-Motor-de-Pontuacao-e-Energia.md).
@@ -113,7 +114,7 @@ A linha de Idiomas está na seção 1.1 do [capítulo 02](../01-Domain-Core/02-M
 0. **Mapa do inglês.** Rascunho de 10/12/2026 em `src/lib/idiomas/mapa-ingles.ts`: 189 tópicos (111 de gramática, 37 de vocabulário, 17 de pronúncia, 24 de situações). A revisão fica para depois (decisão 6). Ainda não aparece em nenhuma tela.
 1. **Base, só com inglês:** cadastro do idioma, mapa com estados, ciclo, sessão com tópico, habilidade e fonte, tela, cartões, dados no servidor, testes. Idioma sem mapa pronto já pode ser criado com tópicos próprios.
 2. **Outros mapas:** espanhol, italiano e francês (parecidos entre si e com o português); alemão; japonês, coreano e chinês, com a trilha de escrita.
-3. **Conveniência** (publicada em 11/12/2026): nível por habilidade, provas e certificados, palavras e frases da pessoa com revisão espaçada (caixas de 1, 3, 7, 14, 30 e 60 dias; esquecer volta amanhã), livros da Biblioteca ligados ao idioma e exportação em JSON e CSV. Tudo dentro do registro do idioma, sem pontos. Fica para Matheus decidir o pagamento 70/30 de livro lido em outro idioma.
+3. **Conveniência** (publicada em 11/12/2026): nível por habilidade, provas e certificados, palavras e frases da pessoa com revisão espaçada (caixas de 1, 3, 7, 14, 30 e 60 dias; esquecer volta amanhã), livros da Biblioteca ligados ao idioma e exportação em JSON e CSV. Tudo dentro do registro do idioma, sem pontos. O pagamento 70/30 de livro lido em outro idioma foi aprovado e publicado em 15/12/2026.
 
 ## Como o rascunho do inglês foi feito
 
