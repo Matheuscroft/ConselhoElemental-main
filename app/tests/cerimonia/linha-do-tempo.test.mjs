@@ -4,68 +4,62 @@ import { loadComponent } from '../elemental/load-component.mjs';
 
 const nivel = loadComponent('src/lib/cerimonia/nivel.ts');
 
-test('as três cenas derivam dos tempos do sistema de movimento: anel, cartões, resumo', () => {
-  // The old impact scene (1584 ms) was folded into the ring scene: the title now
-  // lands during the burst. The summary no longer counts the number (the seal
-  // counts in the ring scene), so it shortened from 3.6 to 3 conjures.
-  assert.equal(nivel.CENA.impacto, undefined);
-  assert.equal(nivel.CENA.anel, 4896);
-  assert.equal(nivel.CENA.cartoes, 2160);
-  assert.equal(nivel.CENA.numero, 2160);
-  assert.equal(nivel.duracaoDaCerimonia(), 9216);
+test('o roteiro tem seis fases em ordem e termina em 6 s, no compasso do sistema de movimento', () => {
+  const { ROTEIRO } = nivel;
+  assert.deepEqual({ ...ROTEIRO }, { fundo: 240, faixa: 1380, explosao: 1980, circulo: 2400, resultado: 4500, cartoes: 6000 });
+  const fases = Object.values(ROTEIRO);
+  assert.deepEqual(fases, [...fases].sort((a, b) => a - b));
+  for (const instante of fases) assert.equal(instante % 60, 0, 'every instant is a whole stagger step');
 });
 
-test('o roteiro da cena do anel: entra, preenche, fecha, o selo chega, e sobra tempo para ler', () => {
-  const { ANEL, CENA } = nivel;
-  const DURATION = { conjure: 720 };
-  assert.equal(ANEL.entrada, 504);
-  assert.equal(ANEL.preenche, 2160);
-  assert.equal(ANEL.fecha, ANEL.entrada + ANEL.preenche);
-  assert.equal(ANEL.selo, ANEL.fecha + ANEL.convergencia);
-  assert.equal(ANEL.convergencia, Math.round(DURATION.conjure * 1.5));
-  // the count (one conjure) ends before the scene does
-  assert.ok(ANEL.selo + DURATION.conjure < CENA.anel);
-  assert.equal(nivel.faseDaAscensao(0), 'entra');
-  assert.equal(nivel.faseDaAscensao(ANEL.fecha - 1), 'entra');
-  assert.equal(nivel.faseDaAscensao(ANEL.fecha), 'fecha');
-  assert.equal(nivel.faseDaAscensao(ANEL.selo - 1), 'fecha');
-  assert.equal(nivel.faseDaAscensao(ANEL.selo), 'aceso');
+test('o anel fecha e o número vira dentro da cena de resultado; o anel recomeça logo depois', () => {
+  const { ANEL, ROTEIRO } = nivel;
+  assert.ok(ROTEIRO.circulo < ANEL.fecha && ANEL.fecha < ANEL.recomeca && ANEL.recomeca < ROTEIRO.resultado);
+  assert.equal(nivel.nivelEm(ANEL.fecha - 1, 4, 5), 4);
+  assert.equal(nivel.nivelEm(ANEL.fecha, 4, 5), 5);
 });
 
-test('o anel preenche de onde estava até 100%, acelerando e sem nunca voltar', () => {
-  assert.equal(nivel.fracaoDoAnel(0, 0.35), 0.35);
-  assert.equal(nivel.fracaoDoAnel(1, 0.35), 1);
-  assert.equal(nivel.fracaoDoAnel(-3, 0.35), 0.35, 'before the fill it waits');
-  assert.equal(nivel.fracaoDoAnel(9, 0.35), 1, 'after it, it stays closed');
-  assert.equal(nivel.fracaoDoAnel(Number.NaN, 0.35), 0.35);
-  let anterior = -1;
-  let passoAnterior = 0;
-  for (let i = 0; i <= 100; i += 1) {
-    const f = nivel.fracaoDoAnel(i / 100, 0.2);
-    assert.ok(f >= anterior, 'monotonic');
-    if (i > 0) {
-      const passo = f - anterior;
-      assert.ok(passo >= passoAnterior - 1e-9, 'each step is at least as long as the last: it accelerates');
-      passoAnterior = passo;
-    }
+test('o anel vai de onde estava até 1, espera cheio, volta a zero e sobe até a fração nova, sem trancos', () => {
+  const { ANEL, ROTEIRO } = nivel;
+  assert.equal(nivel.fracaoDoAnelEm(0, 0.35, 0.4), 0.35);
+  assert.equal(nivel.fracaoDoAnelEm(ROTEIRO.circulo, 0.35, 0.4), 0.35);
+  assert.equal(nivel.fracaoDoAnelEm(ANEL.fecha, 0.35, 0.4), 1);
+  assert.equal(nivel.fracaoDoAnelEm(ANEL.recomeca - 1, 0.35, 0.4), 1);
+  assert.equal(nivel.fracaoDoAnelEm(ANEL.recomeca, 0.35, 0.4), 0);
+  assert.equal(nivel.fracaoDoAnelEm(ROTEIRO.resultado, 0.35, 0.4), 0.4);
+  assert.equal(nivel.fracaoDoAnelEm(ROTEIRO.cartoes, 0.35, 0.4), 0.4, 'it stays where it ended');
+  let anterior = 0.35;
+  for (let t = ROTEIRO.circulo; t < ANEL.fecha; t += 20) {
+    const f = nivel.fracaoDoAnelEm(t, 0.35, 0.4);
+    assert.ok(f >= anterior - 1e-9, 'the first fill never goes back');
     anterior = f;
   }
-  // read off the scene clock
-  assert.equal(nivel.fracaoDoAnelEm(0, 0.35), 0.35);
-  assert.equal(nivel.fracaoDoAnelEm(nivel.ANEL.fecha, 0.35), 1);
+  anterior = 0;
+  for (let t = ANEL.recomeca; t <= ROTEIRO.resultado; t += 20) {
+    const f = nivel.fracaoDoAnelEm(t, 0.35, 0.4);
+    assert.ok(f >= anterior - 1e-9 && f <= 0.4 + 1e-9, 'the second fill rises to the new fraction');
+    anterior = f;
+  }
+  assert.equal(nivel.fracaoDoAnelEm(Number.NaN, 0.35, 0.4), 0.35, 'a broken clock leaves the ring at its start');
 });
 
-test('os marcos de 25/50/75% soam no instante em que o anel os cruza, e só os que faltam', () => {
-  assert.deepEqual(nivel.marcosDoPreenchimento(0.35).map((m) => m.marco), [0.5, 0.75]);
-  assert.deepEqual(nivel.marcosDoPreenchimento(0).map((m) => m.marco), [0.25, 0.5, 0.75]);
-  assert.deepEqual(nivel.marcosDoPreenchimento(0.74).map((m) => m.marco), [], 'too close to the start to sound');
-  let ultimo = nivel.ANEL.entrada;
-  for (const { marco, instante } of nivel.marcosDoPreenchimento(0)) {
-    assert.ok(instante > ultimo && instante < nivel.ANEL.fecha);
-    ultimo = instante;
-    // the inverse of the curve: at that instant the ring is at the mark
-    assert.ok(Math.abs(nivel.fracaoDoAnelEm(instante, 0) - marco) < 0.002);
-  }
+test('os três cartões entram um a um, depois do resultado, e cabem nos 6 s', () => {
+  const { CARTAO_INICIO, CARTAO_PASSO, CARTOES, ROTEIRO } = nivel;
+  assert.equal(CARTOES, 3);
+  assert.equal(CARTAO_INICIO, ROTEIRO.resultado);
+  assert.equal(CARTAO_PASSO, 360);
+  assert.ok(CARTAO_INICIO + (CARTOES - 1) * CARTAO_PASSO < ROTEIRO.cartoes);
+  assert.equal(nivel.cartoesEm(CARTAO_INICIO - 1), 0);
+  assert.equal(nivel.cartoesEm(CARTAO_INICIO), 1);
+  assert.equal(nivel.cartoesEm(CARTAO_INICIO + CARTAO_PASSO), 2);
+  assert.equal(nivel.cartoesEm(CARTAO_INICIO + 2 * CARTAO_PASSO), 3);
+  assert.equal(nivel.cartoesEm(ROTEIRO.cartoes), 3);
+});
+
+test('os toques soam em ordem: faixa, explosão, anel fechando e um por cartão', () => {
+  const { TOQUES, ROTEIRO, ANEL, CARTAO_INICIO, CARTAO_PASSO } = nivel;
+  assert.deepEqual([...TOQUES], [ROTEIRO.fundo, ROTEIRO.faixa, ANEL.fecha, CARTAO_INICIO, CARTAO_INICIO + CARTAO_PASSO, CARTAO_INICIO + 2 * CARTAO_PASSO]);
+  assert.deepEqual([...TOQUES], [...TOQUES].sort((a, b) => a - b));
 });
 
 test('a fração de antes do pedido é sempre usável, e o padrão é 0,35', () => {
@@ -112,13 +106,6 @@ test('as partículas e a nitidez se adaptam à tela', () => {
   assert.equal(nivel.quantidadeDeParticulas(375), 300);
   assert.equal(nivel.pixelRatioMaximo(390), 1.5);
   assert.equal(nivel.pixelRatioMaximo(1024), 2);
-});
-
-test('os quatro cartões saltam um a um, a 120 ms, e cabem na cena 2', () => {
-  assert.equal(nivel.CARTAO_PASSO, 120);
-  const ultimo = nivel.CARTAO_INICIO + 3 * nivel.CARTAO_PASSO;
-  assert.ok(ultimo < nivel.CENA.cartoes);
-  assert.deepEqual([...nivel.ELEMENTOS_DOS_CARTOES], ['fogo', 'agua', 'ar', 'terra']);
 });
 
 test('o nível de cada elemento sai do mesmo calculador, e sem usuário é 1', () => {
