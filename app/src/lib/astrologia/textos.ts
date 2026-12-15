@@ -8,6 +8,7 @@ import type { AstroDeRetorno } from './ciclos';
 import type { CorpoComAspecto, TipoDeAspecto } from './aspectos';
 import type { PontoExtraId } from './pontos';
 import { textoProprioDoAspecto } from './textos-aspectos';
+import { PONTO_NA_CASA, PONTO_NO_SIGNO, temTextoProprio } from './textos-pontos-extras';
 import { ASTRO_NA_CASA } from './textos-casas';
 import { RETROGRADO_NO_SIGNO, type CorpoRetrogrado } from './textos-retrogrados';
 import {
@@ -225,6 +226,7 @@ const SOBRE_O_PONTO: Record<PontoExtraId, [string, string]> = {
 
 export function textoDoPontoExtra(ponto: PontoExtraId, signo: number, nomeDoSigno: string, casa: number | null): string[] {
   const [sobre, frase] = SOBRE_O_PONTO[ponto];
+  if (temTextoProprio(ponto)) return [sobre, PONTO_NO_SIGNO[ponto][signo], ...(casa ? [PONTO_NA_CASA[ponto][casa - 1]] : [])];
   return [
     sobre,
     `Em ${nomeDoSigno}, ${frase} ${MODO_DO_SIGNO[signo]}.`,
@@ -279,3 +281,4 @@ export { ASPECTO_ENTRE_PESSOAIS } from './textos-aspectos';
 export { ASPECTO_COM_LENTOS } from './textos-aspectos-lentos';
 export { ASPECTO_ENTRE_LENTOS } from './textos-aspectos-geracionais';
 export { ASPECTO_DOS_PONTOS } from './textos-aspectos-pontos';
+export { QUIRON_NO_SIGNO, QUIRON_NA_CASA, LILITH_NO_SIGNO, LILITH_NA_CASA, FORTUNA_NO_SIGNO, FORTUNA_NA_CASA } from './textos-pontos-extras';

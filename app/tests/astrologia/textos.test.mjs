@@ -60,6 +60,20 @@ test('Sol, Lua e Ascendente têm um texto próprio em cada um dos 12 signos', ()
   assert.equal(dosPontos.length, 105);
   assert.equal(new Set([...dosPontos, ...geracionais, ...lentos, ...aspectos]).size, 319);
   for (const texto of dosPontos) assert.doesNotMatch(texto, /\bvocê\b|dinheiro|saúde|doença|destino|morte|sorte|azar|riqueza|financ|\bcura|invest|certamente|\bvai\b|\bvão\b|\bserá\b|\bterá\b|\birá\b/i, texto);
+  // Quíron, Lilith e Fortuna em cada signo e casa: 6 listas de 12 = 72 textos, todos diferentes.
+  const extras = [t.QUIRON_NO_SIGNO, t.QUIRON_NA_CASA, t.LILITH_NO_SIGNO, t.LILITH_NA_CASA, t.FORTUNA_NO_SIGNO, t.FORTUNA_NA_CASA];
+  for (const lista of extras) assert.equal(lista.length, 12);
+  const textosExtras = extras.flat();
+  assert.equal(new Set(textosExtras).size, 72);
+  for (const texto of textosExtras) assert.doesNotMatch(texto, /\bvocê\b|dinheiro|saúde|doença|destino|morte|sorte|azar|riqueza|financ|\bcura|invest|certamente|\bvai\b|\bvão\b|\bserá\b|\bterá\b|\birá\b/i, texto);
+  for (const ponto of ['quiron', 'lilith', 'fortuna']) {
+    const [sobre, signo, casa] = t.textoDoPontoExtra(ponto, 3, 'Câncer', 5);
+    assert.ok(sobre && signo && casa);
+    assert.doesNotMatch(signo, /^Em /);
+    assert.doesNotMatch(casa, /^Na casa/);
+  }
+  assert.match(t.textoDoPontoExtra('nodoNorte', 3, 'Câncer', 5)[1], /^Em Câncer/);
+  assert.equal(t.textoDoPontoExtra('lilith', 3, 'Câncer', null).length, 2);
   assert.match(t.textoDoAspecto('quiron', 'sol', 'quadratura'), /^Vontade e ponto sensível/);
   assert.match(t.textoDoAspecto('sol', 'quiron', 'quadratura'), /^Vontade e ponto sensível/);
   assert.match(t.textoDoAspecto('lilith', 'quiron', 'oposicao'), /^Cuidar e recusar/);
