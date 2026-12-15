@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 15/12/2026 · `45e219b` · Astrolábio: 50 textos próprios dos aspectos entre Júpiter, Saturno, Urano, Netuno e Plutão, em revisão.
 - 15/12/2026 · `212941c` · Astrolábio: 125 textos próprios dos aspectos entre Júpiter, Saturno, Urano, Netuno e Plutão e os planetas pessoais, em revisão.
 - 15/12/2026 · `31ea2fb` · Astrolábio: as 9 cidades que faltavam (agora os 5.570 municípios) e 39 textos próprios de aspectos entre Sol, Lua, Mercúrio, Vênus e Marte, em revisão.
 - 15/12/2026 · `6926775` · Grimório: saiu o botão e o menu "Ícone do perfil" (o mago já representa a pessoa); mago do perfil maior e botões de uma linha. O botão do mago segue como "Espelho · editar mago" (pedido de Fábio).
