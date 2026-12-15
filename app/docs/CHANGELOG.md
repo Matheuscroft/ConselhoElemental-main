@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 15/12/2026 · `b8d2d50` · Astrolábio: textos próprios de todas as ligações entre duas pessoas (os 105 pares de pontos: 201 por afinidade, encontro e tensão, e 27 com o Ascendente e o Meio do Céu), em revisão.
 - 15/12/2026 · `8a6f959` · Astrolábio: textos próprios da moldura dos trânsitos (tom do astro, Ascendente e Meio do Céu, o mesmo ponto: 85) e das comparações entre duas pessoas (11 pares: 55), em revisão.
 - 15/12/2026 · `a43c767` · Astrolábio: 72 textos próprios de Quíron, Lilith e Parte da Fortuna em cada signo e em cada casa, em revisão.
 - 15/12/2026 · `e004746` · Astrolábio: 105 textos próprios dos aspectos de Quíron e Lilith com os dez astros e entre si, em revisão.
