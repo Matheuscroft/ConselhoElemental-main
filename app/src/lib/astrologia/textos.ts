@@ -7,6 +7,7 @@ import type { AstroId } from './astros';
 import type { AstroDeRetorno } from './ciclos';
 import type { CorpoComAspecto, TipoDeAspecto } from './aspectos';
 import type { PontoExtraId } from './pontos';
+import { textoProprioDoAspecto } from './textos-aspectos';
 import { ASTRO_NA_CASA } from './textos-casas';
 import { RETROGRADO_NO_SIGNO, type CorpoRetrogrado } from './textos-retrogrados';
 import {
@@ -129,7 +130,7 @@ const temaDoCorpo = (corpo: CorpoComAspecto): string =>
   corpo === 'quiron' ? 'um ponto sensível e o jeito de cuidar' : corpo === 'lilith' ? 'o que não se deixa domar' : TEMA_DO_ASTRO[corpo];
 
 export const textoDoAspecto = (a: CorpoComAspecto, b: CorpoComAspecto, tipo: TipoDeAspecto): string =>
-  `Dois temas se encontram: ${temaDoCorpo(a)}, de um lado, e ${temaDoCorpo(b)}, do outro. Eles ${RELACAO[tipo]}.`;
+  textoProprioDoAspecto(a, b, tipo) ?? `Dois temas se encontram: ${temaDoCorpo(a)}, de um lado, e ${temaDoCorpo(b)}, do outro. Eles ${RELACAO[tipo]}.`;
 
 /* ---------- Trânsitos (fase 2) ---------- */
 export const temaDoPonto = (ponto: PontoNatal): string =>
@@ -274,3 +275,4 @@ export const textoDasCasasDosNodos = (casaSul: number, casaNorte: number): strin
 export const IDADES_DO_RETORNO_DOS_NODOS = 'Os Nodos levam cerca de 18 anos e meio para dar uma volta. Muitas leituras olham com atenção para os retornos, por volta dos 19, 37, 56 e 74 anos, como tempos de rever o rumo.';
 export { ASTRO_NA_CASA, JUPITER_NO_SIGNO, MARTE_NO_SIGNO, MERCURIO_NO_SIGNO, NETUNO_NO_SIGNO, PLUTAO_NO_SIGNO, SATURNO_NO_SIGNO, URANO_NO_SIGNO, VENUS_NO_SIGNO };
 export { RETROGRADO_NO_SIGNO };
+export { ASPECTO_ENTRE_PESSOAIS } from './textos-aspectos';

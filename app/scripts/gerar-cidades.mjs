@@ -88,6 +88,23 @@ for (const apelido of EM_PORTUGUES) {
   if (cidade) { cidade.nome = apelido; usados.add(cidade); }
 }
 
+/** Municípios que o GeoNames não traz com o nome do município. Centro do município, pela API de malhas do IBGE (servicodados.ibge.gov.br). */
+const DO_IBGE = [
+  ["Nova Brasil\u00e2ndia D'Oeste", 'RO', -11.6431, -62.2802],
+  ['Gra\u00e7a Aranha', 'MA', -5.4148, -44.3181],
+  ['Tururu', 'CE', -3.5511, -39.4057],
+  ['Pil\u00f5es', 'RN', -6.2866, -38.0292],
+  ['Juazeirinho', 'PB', -7.0549, -36.5585],
+  ['Joca Claudino', 'PB', -6.4771, -38.4809],
+  ['Palmeira dos \u00cdndios', 'AL', -9.4182, -36.6057],
+  ['Mesquita', 'RJ', -22.7993, -43.4523],
+  ['Mundo Novo', 'MS', -23.9427, -54.2742],
+];
+const fusoDaUf = (uf) => { const f = {}; for (const c of escolhidas) if (c.pais === 'BR' && UF_DO_ADMIN1[c.admin1] === uf) f[c.fuso] = (f[c.fuso] ?? 0) + 1; return Object.entries(f).sort((x, y) => y[1] - x[1])[0][0]; };
+for (const [nome, uf, latitude, longitude] of DO_IBGE) {
+  if (!escolhidas.some((c) => c.pais === 'BR' && UF_DO_ADMIN1[c.admin1] === uf && semAcento(c.nome) === semAcento(nome))) escolhidas.push({ nome, admin1: Object.keys(UF_DO_ADMIN1).find((k) => UF_DO_ADMIN1[k] === uf), pais: 'BR', latitude, longitude, fuso: fusoDaUf(uf), populacao: 0, tipo: 'PPL', outros: [] });
+}
+
 const fusos = [];
 const regioes = [];
 const indice = (lista, valor) => { const i = lista.indexOf(valor); return i < 0 ? lista.push(valor) - 1 : i; };
@@ -113,5 +130,5 @@ await writeFile(join(APP, 'public', 'astrologia', 'LICENSE-GeoNames.txt'), [
   '',
 ].join('\n'));
 
-console.log(`${cidades.length} cidades, ${fusos.length} fusos. Municípios sem nome igual na lista: ${faltando.length} de ${municipios.length}.`);
+console.log(`${cidades.length} cidades, ${fusos.length} fusos. Municípios sem nome igual na lista: ${faltando.length} de ${municipios.length} (os do IBGE entram à parte).`);
 console.log(faltando.join('; '));

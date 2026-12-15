@@ -33,6 +33,14 @@ test('Sol, Lua e Ascendente têm um texto próprio em cada um dos 12 signos', ()
   assert.equal(planetas.length, 18);
   for (const lista of planetas) assert.equal(lista.length, 12);
   assert.equal(new Set(planetas.flat()).size, 216);
+  // Aspectos entre os pessoais: 39 textos, só os que existem no céu.
+  const aspectos = Object.values(t.ASPECTO_ENTRE_PESSOAIS).flatMap(tipos => Object.values(tipos));
+  assert.equal(aspectos.length, 39);
+  assert.equal(new Set(aspectos).size, 39);
+  for (const texto of aspectos) assert.doesNotMatch(texto, /\bvocê\b|dinheiro|saúde|doença|destino|morte|certamente|\bvai\b|\bvão\b|\bserá\b|\bterá\b/i, texto);
+  assert.match(t.textoDoAspecto('sol', 'lua', 'quadratura'), /^Vontade e emoção/);
+  assert.match(t.textoDoAspecto('lua', 'sol', 'quadratura'), /^Vontade e emoção/);
+  assert.match(t.textoDoAspecto('jupiter', 'saturno', 'quadratura'), /^Dois temas se encontram/);
   const retrogrados = Object.values(t.RETROGRADO_NO_SIGNO);
   assert.equal(retrogrados.length, 9);
   for (const lista of retrogrados) assert.equal(lista.length, 12);
