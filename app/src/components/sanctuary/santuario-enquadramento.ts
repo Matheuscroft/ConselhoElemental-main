@@ -53,13 +53,13 @@ export const PROPORCAO = {
   /** Free space under the pendant before the front orb begins. */
   folgaPingente: 0.03,
   /** Half the height of the orbit ellipse: open, so front and back stay apart. */
-  raioVertical: 0.13,
+  raioVertical: 0.26,
   /** Half its width, when the screen allows. */
-  raioHorizontal: 0.52,
+  raioHorizontal: 0.4,
   /** How far an orb at the side may reach past the orbit box, into the page margin (px). */
   sangria: 14,
-  /** The orbit leans a little, like a ring seen from above and to the side (radians). */
-  inclinacao: -0.1,
+  /** The orbit leans like a ring around the body: the right side rises, the back passes behind the shoulders (radians). */
+  inclinacao: -0.28,
 } as const;
 
 /** Landmarks of the created mage: every render is 864×1152 with the figure in the same place (measured on the Fire images). */
