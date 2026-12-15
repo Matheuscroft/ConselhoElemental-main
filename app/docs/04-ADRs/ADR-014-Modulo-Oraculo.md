@@ -1,7 +1,7 @@
 ---
 title: "ADR-014: Módulo Oráculo (tarô)"
 date: "2026-12-10"
-status: "Aceito — decisões aprovadas por Matheus em 10/12/2026; fase 1 publicada em 11/12/2026, com a arte de 1909; fase 2 publicada em 14/12/2026"
+status: "Aceito — decisões aprovadas por Matheus em 10/12/2026; fase 1 publicada em 11/12/2026, com a arte de 1909; fase 2 publicada em 14/12/2026; fase 3 publicada em 14/12/2026; fase 4 publicada em 14/12/2026, com a IA a pedido como funcionalidade futura"
 ---
 
 # ADR-014: Módulo Oráculo (tarô)
@@ -80,6 +80,22 @@ Ao salvar, a pessoa pode marcar 7 ou 30 dias. Na data, o Oráculo mostra a leitu
   - Astrolábio: as cartas do Sol, da Lua e do Ascendente da pessoa, e a carta do decanato em que o Sol está hoje. O Ascendente só aparece com a hora de nascimento informada.
 - São curiosidades lado a lado, sem afirmar causa.
 
+**Como ficou dentro da leitura (14/12/2026):** em "A leitura inteira", a contagem por naipe (Paus, Espadas, Copas, Ouros, na ordem da rosa) e de arcanos maiores, e frases com "pode" para: elemento dominante (só com dois ou mais e sem empate), naipes ausentes (a partir de quatro cartas e com algum menor), maiores (metade ou mais, todos, ou nenhum a partir de cinco cartas), números repetidos nos menores, duas ou mais figuras da corte e metade ou mais de invertidas. Só a partir de três cartas, e só com a mesa inteira virada ou a leitura encerrada, para não falar de ausência no meio. Calculado na hora (`src/lib/oraculo/paralelos.ts`), nada guardado e nada no servidor. A tela diz que não soma nem se compara com os pontos.
+
+**Como ficou ao longo do tempo (14/12/2026):** no alto do Diário, fechado por padrão, "Cartas ao longo do tempo", com o período (tudo, 12 meses ou 3 meses). Só a partir de 40 cartas tiradas no período; antes disso, a tela diz quantas já saíram e por que espera. Depois: o total de cartas e de leituras, quantas vezes cada uma das 78 sairia em média, as que mais saíram (até cinco, só com duas vezes ou mais, com as invertidas; um empate no corte sai inteiro, para a lista não escolher entre cartas iguais), maiores e naipes em porcentagem ao lado da parte de cada um no baralho (28% e 18%), e a lista das que ainda não saíram. A tela diz que sair mais vezes não quer dizer mais importância e que nada soma pontos. Calculado na hora (`src/lib/oraculo/no-tempo.ts`), sem servidor.
+
+**Como ficou com a Lua e a Maré (14/12/2026):** em "A leitura inteira", uma linha com a fase da Lua ao meio-dia do dia da leitura e a parte iluminada (`lunarSnapshot`), e o humor da Maré naquele dia, com a mesma média da Maré; quem não tem nenhum registro na Maré não ouve falar dela. No painel do Diário, no mesmo período das cartas: as leituras pelo quarto da Lua (nova, crescente, cheia, minguante; 90° cada, quase o mesmo tempo), só a partir de 12 leituras e com a lembrança de que, por igual, seria perto de 25% em cada; e o humor médio da Maré nos dias com leitura contra os outros dias com registro, pelo mesmo cruzamento da Maré (três dias de cada lado). O Oráculo só lê a Maré, nunca grava nela; a tela diz que nada afirma causa. Calculado na hora (`src/lib/oraculo/com-o-app.ts`), sem servidor.
+
+**Como ficou com o Astrolábio (14/12/2026):** no alto da aba Cartas, fechado por padrão, "As cartas no céu": a carta do decanato em que o Sol está hoje e, com o mapa do Astrolábio, as cartas do Sol, da Lua e do Ascendente da pessoa (o trunfo do signo e a carta do decanato). Sem a hora, o mapa é do meio-dia: não há Ascendente, a Lua fica só no signo (dois, se trocou naquele dia) e o Sol, perto de uma troca, mostra os dois decanatos possíveis. A ficha de cada carta ganha o atributo: o signo, planeta ou elemento do trunfo e o decanato das cartas de 2 a 10; ases e figuras ficam sem, porque o Book T os divide de outro jeito. O Oráculo só lê o mapa, calculado no aparelho (`src/lib/oraculo/astrologia.ts`).
+
+**Como ficou o modo estudo (14/12/2026):** na aba Cartas, "Estudar as cartas", com o resumo do que já foi estudado e do que pede revisão. Rodadas de dez cartas, de todas, dos maiores ou de um naipe: primeiro as que pedem revisão, das mais atrasadas, depois cartas ainda não vistas, embaralhadas com o mesmo acaso das leituras. A imagem vem primeiro; "Mostrar" traz o nome, as palavras e o atributo da Golden Dawn, e a pessoa diz se lembrou. A regra é a do vocabulário do Idiomas: lembrou, a carta volta em 1, 3, 7, 14, 30 e 60 dias; não lembrou, volta amanhã. A tela avisa que, nos maiores e nas figuras, a arte de 1909 traz o nome em inglês. Um registro por carta (`estudo-<carta>`, `src/lib/oraculo/estudo.ts`), no sync como `kind = 'estudo'` da `oracle_entries`, pela migração `20261214180000_oraculo_estudo.sql`, que só troca a regra do `kind`, aplicada em 14/12/2026 com o "sim" de Matheus. Estudar não dá pontos.
+
+**Como ficou o exportar (14/12/2026):** no fim do Diário, "Exportar o Oráculo", só por ação da pessoa e com o arquivo no aparelho. CSV com BOM, uma linha por carta virada (a leitura sem carta virada sai numa linha só), com o campo que parece fórmula virando texto; JSON com as leituras, as tiragens próprias, as anotações das cartas, os cuidados do baralho e o estudo, com ids e nomes. Duas marcas, desligadas por padrão: "Incluir as perguntas" e "Incluir as anotações" (da leitura, de cada carta na mesa, da revisita, "minha anotação" e a nota do cuidado). O monte sorteado nunca sai. Código em `src/lib/oraculo/exportar.ts`.
+
+**Como ficou a foto da mesa (14/12/2026):** na leitura física, "Foto da mesa", com guardar, trocar e apagar. Uma foto por leitura, só neste aparelho, no IndexedDB (`ce-oraculo`), como os Momentos: uma cópia WebP com o lado maior de 1600 px, sem o original e sem os dados escondidos da imagem. Não vai para a conta, não sincroniza e não entra na cópia de segurança nem no exportar; a tela diz isso. Apagar a leitura ou o diário apaga a foto, e excluir a conta apaga o banco junto com os outros. Uma leitura apagada em outro aparelho deixa a foto aqui até o diário ser apagado. Código em `src/lib/oraculo/foto-da-mesa.ts`.
+
+**Como ficaram os vários baralhos (14/12/2026):** Matheus decidiu que são os baralhos físicos da pessoa, sem arte nova; outro baralho com arte no app (um Marselha antigo, por exemplo) pediria nova conferência de licença, textos próprios e não seguiria a Golden Dawn, e fica de fora. Na aba Cartas, "Meus baralhos": cadastrar pelo nome, com nota, editar, guardar (sai das escolhas e segue no histórico) e apagar. A leitura física e o cuidado dizem com qual, guardando o id e o nome como era, então uma leitura com um baralho apagado continua com o nome; dá para trocar depois, na própria leitura. A próxima leitura física já vem com o último baralho usado. O Diário e "ao longo do tempo" filtram por baralho, pelo baralho do app ou por "meu baralho, sem dizer qual"; o exportar leva o baralho. As cartas na tela seguem com a arte de 1909, como referência. No sync, cada baralho é uma linha do mesmo `kind = 'baralho'` do cuidado, separada pelo prefixo do id (`meu-baralho-`), sem migração; o app antigo lê essas linhas como cuidado inválido, não mostra e não apaga. Código em `src/lib/oraculo/meus-baralhos.ts`.
+
 ### Correspondências astrológicas
 
 Sistema da tradição da Golden Dawn, com os sete planetas antigos (sem Urano, Netuno e Plutão, que são acréscimo moderno).
@@ -100,7 +116,7 @@ Sistema da tradição da Golden Dawn, com os sete planetas antigos (sem Urano, N
 
 As 36 cartas numeradas de 2 a 10 correspondem aos 36 decanatos (fatias de 10° do zodíaco), na ordem caldeia dos planetas: 2, 3 e 4 de cada naipe nos signos cardinais, 5, 6 e 7 nos fixos, 8, 9 e 10 nos mutáveis. O 2 de Paus, por exemplo, é Marte em Áries.
 
-Tabela e decanatos consultados em 10/12/2026 no [guia da Kerykeion](https://www.kerykeion.net/content/learn-tarots/guides/Tarot_Astrology_Correspondences), que não diz de qual tradição os tirou. **Falta** conferir com uma fonte da própria Golden Dawn antes da fase 3. Outras tradições usam outras tabelas; a tela diz qual é esta.
+Tabela e decanatos consultados em 10/12/2026 no [guia da Kerykeion](https://www.kerykeion.net/content/learn-tarots/guides/Tarot_Astrology_Correspondences), que não diz de qual tradição os tirou. **Conferidos em 14/12/2026 no Book T** ("The Tarot", manuscritos da Golden Dawn): a tabela dos 22 trunfos com a letra e o atributo bate inteira, com o Julgamento como "Espírito e Fogo" e o Mundo como "Terra e Saturno"; a dos 36 decanatos, que o Book T começa no primeiro de Leão (5 de Paus, Saturno), bate carta por carta, inclusive Marte repetido no 10 de Copas e no 2 de Paus. O teste `tests/oraculo/astrologia.test.mjs` compara o código com a tabela do Book T. Outras tradições usam outras tabelas; a tela diz qual é esta.
 
 ## Arte das cartas
 
@@ -144,11 +160,13 @@ Conferido em 10/12/2026, lendo pela API da Wikimedia Commons a página de cada a
 - **Como ficou na fase 1:** as leituras ficam em `leiturasDoOraculo` (`src/stores/app/oraculo.ts`) e viram linhas de `kind` `leitura`. Cada gesto é aplicado à versão mais recente da leitura. O módulo abre pelo menu, pelo cartão do Santuário e pela subárea Autoconhecimento, em Espiritualidade.
 - **Como ficou a anotação por carta (fase 2):** fica em `notasDoOraculo` (`src/lib/oraculo/notas.ts`) e vira linhas de `kind` `nota`, uma por carta, com o id `nota-<carta>`: dois aparelhos escrevendo sobre a mesma carta mexem na mesma linha. Sem migração. A ficha mostra a anotação e as leituras em que a carta saiu aberta; a leitura mostra a anotação junto do texto da carta. Apagar as leituras não apaga as anotações.
 - Na migração, `progress_sync.tables()` é recriada com a lista inteira: partir da versão em vigor no dia, para não derrubar tabela criada depois deste texto.
-- Fotos da mesa (fase 4): bucket privado, no molde de `capas`, com as mesmas regras de acesso por conta e os arquivos apagados antes da conta. Também pede o sim de Matheus.
+- Fotos da mesa (fase 4): **Matheus, 14/12/2026: ficam no aparelho por enquanto.** Se um dia forem para a conta: bucket privado, no molde de `capas`, com as mesmas regras de acesso por conta e os arquivos apagados antes da conta, com o sim de Matheus.
 - **Conteúdo íntimo:** perguntas e anotações não aparecem em notificação nem no cartão do Santuário (ele mostra só a carta do dia). Botão para apagar uma leitura ou todas.
 - Exportar segue a regra da Maré: só por ação da pessoa, e perguntas e anotações ficam fora a menos que ela marque.
 
 ## IA (fase 4)
+
+**Matheus, 14/12/2026: a IA será implementada futuramente; até lá, é funcionalidade futura.** As regras abaixo valem quando ela vier.
 
 Vale a regra já decidida na Maré ([ADR-007](ADR-007-Modulo-Mare.md)): só a pedido, mostrando antes o que vai, texto da pessoa só se ela marcar, resposta não guardada. Nunca vão dados de nascimento. Reconhecer as cartas por foto também seria IA e segue a mesma regra, com a pessoa conferindo carta por carta.
 

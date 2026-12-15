@@ -112,13 +112,15 @@ function Destaques({ mapa, onAbrir }: { mapa: Mapa; onAbrir: (item: Item) => voi
 }
 
 function Equilibrio({ mapa }: { mapa: Mapa }) {
-  const barra = (chave: string, nome: string, quantos: number, elemento?: ElementoDoSigno) => <div key={chave} data-elemento={elemento}>
-    <dt>{nome}</dt><dd><i aria-hidden="true">{Array.from({ length: quantos }, (_, i) => <b key={i} />)}</i>{quantos} · {quantos * 10}%</dd>
-  </div>;
+  const total = Object.values(mapa.elementos).reduce((soma, peso) => soma + peso, 0);
+  const barra = (chave: string, nome: string, peso: number, elemento?: ElementoDoSigno) => {
+    const parte = Math.round(peso * 100 / total);
+    return <div key={chave} data-elemento={elemento}><dt>{nome}</dt><dd><i aria-hidden="true"><b style={{ width: `${parte}%` }} /></i>{parte}%</dd></div>;
+  };
   const incerto = mapa.astros.some(astro => astro.signosPossiveis);
   return <Secao titulo="Elementos e modalidades do mapa">
     <dl className="astro-equilibrio">{[0, 1, 2, 3].map(elementoDoSigno).map(e => barra(e, NOME_DO_ELEMENTO[e], mapa.elementos[e], e))}</dl>
     <dl className="astro-equilibrio">{(Object.keys(NOME_DA_MODALIDADE) as Modalidade[]).map(m => barra(m, NOME_DA_MODALIDADE[m], mapa.modalidades[m]))}</dl>
-    <p className="astro-nota">Quantos dos 10 astros do nascimento estão em cada um. É uma leitura do mapa, sem relação com os pontos elementais do app.{incerto && ' Sem a hora, a contagem pode variar em um.'}</p>
+    <p className="astro-nota">Como o seu mapa se divide, somando os astros e os pontos. É uma leitura do mapa, sem relação com os pontos elementais do app.{(!mapa.angulos || incerto) && ' Sem a hora, parte dos pontos fica de fora e a divisão é aproximada.'}</p>
   </Secao>;
 }

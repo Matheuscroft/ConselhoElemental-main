@@ -16,6 +16,8 @@ export type SistemaDeCasas = 'placidus' | 'signo-inteiro';
 export interface Angulos {
   ascendente: number;
   meioDoCeu: number;
+  /** Onde a eclíptica cruza o primeiro vertical a oeste. Só entra nos percentuais. */
+  vertex: number;
   sistema: SistemaDeCasas;
   /** As 12 cúspides em longitude, da casa 1 à 12. */
   cuspides: number[];
@@ -53,9 +55,14 @@ export function angulosEm(quando: Date, latitude: number, longitude: number): An
   // Perto dos polos a fórmula pode entregar o ponto do poente: o Ascendente fica sempre a leste do Meio do Céu.
   if (polar && diferenca(ascendente, meioDoCeu) < 0) ascendente = volta(ascendente + 180);
 
+  // O Vértex é a conta do Ascendente feita do lado oposto do céu, com a colatitude.
+  let vertex = atan2(-cos(ramc), sen(ramc) * cos(e) - sen(e) / tan(latitude));
+  // Perto do equador a fórmula entrega o ponto do nascente: o Vértex fica sempre a oeste do Meio do Céu.
+  if (diferenca(vertex, meioDoCeu) > 0) vertex = volta(vertex + 180);
+
   if (polar) {
     const inicio = Math.floor(ascendente / 30) * 30;
-    return { ascendente, meioDoCeu, sistema: 'signo-inteiro', cuspides: Array.from({ length: 12 }, (_, i) => volta(inicio + i * 30)) };
+    return { ascendente, meioDoCeu, vertex, sistema: 'signo-inteiro', cuspides: Array.from({ length: 12 }, (_, i) => volta(inicio + i * 30)) };
   }
 
   const c11 = cuspidePlacidus(ramc, latitude, e, 1 / 3, false);
@@ -64,7 +71,7 @@ export function angulosEm(quando: Date, latitude: number, longitude: number): An
   const c3 = cuspidePlacidus(ramc, latitude, e, 1 / 3, true);
   const oposto = (g: number) => volta(g + 180);
   return {
-    ascendente, meioDoCeu, sistema: 'placidus',
+    ascendente, meioDoCeu, vertex, sistema: 'placidus',
     cuspides: [ascendente, c2, c3, oposto(meioDoCeu), oposto(c11), oposto(c12), oposto(ascendente), oposto(c2), oposto(c3), meioDoCeu, c11, c12],
   };
 }

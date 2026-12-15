@@ -191,3 +191,64 @@
 .orac-cuidado-lista li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; padding: 10px 0; border-top: 1px solid var(--fio); }
 .orac-cuidado-lista strong { font-weight: 600; }
 .orac-cuidado-lista p { margin: 2px 0 0; }
+
+/* ---------- Paralelos dentro da leitura ---------- */
+.orac-padroes { display: grid; gap: 10px; }
+.orac-padroes-contagem { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.orac-padroes-contagem li { display: grid; justify-items: center; gap: 1px; padding: 8px 2px; border: 1px solid var(--fio); border-radius: 12px; font-size: var(--ds-text-small); text-align: center; }
+.orac-padroes-contagem strong { font: 600 var(--ds-text-body)/1.2 var(--ds-font-body); color: var(--latao); }
+.orac-padroes-contagem small { color: rgb(var(--el-muted)); }
+.orac-padroes-contagem li[data-vazio] { opacity: .5; }
+.orac-padroes-contagem li[data-vazio] strong { color: rgb(var(--el-muted)); }
+.orac-padroes-frases { display: grid; gap: 8px; margin: 0; padding-left: 18px; line-height: 1.5; }
+/* As cartas ao longo do tempo, no alto do Diário (ADR-014, fase 3). */
+.orac-tempo { margin: 0 0 16px; padding: 0 14px; border: 1px solid var(--fio); border-radius: 16px; }
+.orac-tempo > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; cursor: pointer; list-style: none; font-weight: 600; color: var(--latao); }
+.orac-tempo > summary::-webkit-details-marker { display: none; }
+.orac-tempo > summary small { flex: none; white-space: nowrap; font-weight: 400; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.orac-tempo-corpo { display: grid; gap: 14px; padding-bottom: 16px; line-height: 1.5; }
+.orac-tempo-corpo p { margin: 0; }
+.orac-tempo-corpo section { display: grid; gap: 8px; }
+.orac-tempo h4 { margin: 0; font: 600 var(--ds-text-small)/1.3 var(--ds-font-body); letter-spacing: .04em; color: rgb(var(--el-muted)); }
+.orac-tempo-lista { margin: 0; padding: 0; list-style: none; }
+.orac-tempo-lista li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--fio); }
+.orac-tempo-lista small { flex: none; color: rgb(var(--el-muted)); }
+.orac-tempo-nunca summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--latao); }
+.orac-tempo-nunca p { color: rgb(var(--el-muted)); }
+.orac-tempo-fases { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.orac-no-dia { margin: 0; }
+.orac-ceu-lista li { display: grid; gap: 2px; justify-content: stretch; }
+/* O modo estudo (ADR-014, fase 4). */
+.orac-estudar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--fio); border-radius: 16px; }
+.orac-estudar p { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); line-height: 1.45; }
+.orac-estudar strong { display: block; font-size: var(--ds-text-body); color: var(--latao); }
+.orac-estudar .ds-botao { flex: none; }
+.orac-estudo { display: grid; gap: 16px; }
+.orac-estudo > p { margin: 0; line-height: 1.5; }
+.orac-estudo-carta { display: grid; justify-items: center; }
+.orac-estudo-carta .orac-foto { width: min(62vw, 260px); height: auto; border-radius: 12px; }
+.orac-estudo-pergunta { text-align: center; }
+.orac-estudo-resposta { display: grid; gap: 6px; text-align: center; }
+.orac-estudo-resposta h2, .orac-estudo-resposta p { margin: 0; }
+.orac-estudo-respostas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Meus baralhos (ADR-014, fase 4). */
+.orac-baralhos { display: grid; gap: 12px; }
+.orac-baralhos p { margin: 0; }
+.orac-baralhos-lista { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.orac-baralhos-lista > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--fio); }
+.orac-baralhos-lista > li[data-guardado] strong { opacity: .7; }
+.orac-baralhos-lista .orac-acoes { margin: 0; }
+.orac-baralho-form { display: grid; gap: 10px; width: 100%; }
+.orac-qual-baralho { margin-top: 24px; }
+
+/* Foto da mesa, só no aparelho (ADR-014, fase 4). */
+.orac-foto-mesa { display: grid; gap: 10px; margin: 24px 0 8px; }
+.orac-foto-mesa h3, .orac-foto-mesa p { margin: 0; }
+.orac-foto-mesa img { display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; border-radius: 12px; border: 1px solid var(--fio); }
+
+/* Exportar, no fim do Diário (ADR-014, fase 4). */
+.orac-exportar { display: grid; gap: 10px; margin: 24px 0 8px; padding-top: 16px; border-top: 1px solid var(--fio); }
+.orac-exportar h3, .orac-exportar p { margin: 0; }
+.orac-marca { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; line-height: 1.4; }
+.orac-marca input { flex: none; width: 20px; height: 20px; margin-top: 1px; accent-color: rgb(var(--el-gold)); }
