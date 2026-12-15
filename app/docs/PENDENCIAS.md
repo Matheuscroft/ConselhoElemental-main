@@ -245,6 +245,7 @@ Módulo para acompanhar o estudo de idiomas em Comunicação › Idiomas: o mapa
 9. [x] **Nivelamento de italiano** — 15/12/2026 · `317c965`: 72 perguntas, na mesma aba e com as mesmas regras. **Falta:** quem domina o italiano revisar as perguntas; nivelamento de francês, alemão, japonês, coreano e chinês.
 10. [x] **Nivelamento de francês** — 15/12/2026 · `6364bfd`: 72 perguntas, na mesma aba e com as mesmas regras. **Falta:** quem domina o francês revisar as perguntas; nivelamento de alemão, japonês, coreano e chinês.
 11. [x] **Nivelamento de alemão** — 15/12/2026 · `3ffe2bd`: 72 perguntas, na mesma aba e com as mesmas regras. **Falta:** quem domina o alemão revisar as perguntas; nivelamento de japonês, coreano e chinês (escalas JLPT, TOPIK e HSK, com escrita).
+12. [x] **Nivelamento de japonês e escala própria de cada idioma** — 15/12/2026 · `656e3c8`: o teste usa os níveis do banco (JLPT para o japonês) e inclui leitura de caracteres. **Falta:** quem domina o japonês revisar as 60 perguntas; nivelamento de chinês (HSK, 7 níveis) e coreano (TOPIK, 6 níveis, depois de revisado o mapa).
 
 ## Q. Espiritualidade: astrologia e chakras (Matheus, 10/12/2026)
 
