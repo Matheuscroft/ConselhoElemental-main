@@ -6,6 +6,7 @@
  */
 import type { TipoDeAspecto } from './aspectos';
 import { ASPECTO_ENTRE_LENTOS } from './textos-aspectos-geracionais';
+import { ASPECTO_DOS_PONTOS } from './textos-aspectos-pontos';
 import { ASPECTO_COM_LENTOS } from './textos-aspectos-lentos';
 
 export const ASPECTO_ENTRE_PESSOAIS: Readonly<Record<string, Partial<Record<TipoDeAspecto, string>>>> = {
@@ -74,4 +75,5 @@ export const ASPECTO_ENTRE_PESSOAIS: Readonly<Record<string, Partial<Record<Tipo
 export const textoProprioDoAspecto = (a: string, b: string, tipo: TipoDeAspecto): string | null =>
   ASPECTO_ENTRE_PESSOAIS[`${a}-${b}`]?.[tipo] ?? ASPECTO_ENTRE_PESSOAIS[`${b}-${a}`]?.[tipo] ??
   ASPECTO_COM_LENTOS[`${a}-${b}`]?.[tipo] ?? ASPECTO_COM_LENTOS[`${b}-${a}`]?.[tipo] ??
-  ASPECTO_ENTRE_LENTOS[`${a}-${b}`]?.[tipo] ?? ASPECTO_ENTRE_LENTOS[`${b}-${a}`]?.[tipo] ?? null;
+  ASPECTO_ENTRE_LENTOS[`${a}-${b}`]?.[tipo] ?? ASPECTO_ENTRE_LENTOS[`${b}-${a}`]?.[tipo] ??
+  ASPECTO_DOS_PONTOS[`${a}-${b}`]?.[tipo] ?? ASPECTO_DOS_PONTOS[`${b}-${a}`]?.[tipo] ?? null;

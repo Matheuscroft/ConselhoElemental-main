@@ -54,10 +54,17 @@ test('Sol, Lua e Ascendente têm um texto próprio em cada um dos 12 signos', ()
   assert.match(t.textoDoAspecto('jupiter', 'saturno', 'quadratura'), /^A vontade de crescer/);
   assert.match(t.textoDoAspecto('saturno', 'lua', 'quadratura'), /^Emoção e limite/);
   assert.match(t.textoDoAspecto('lua', 'saturno', 'quadratura'), /^Emoção e limite/);
-  assert.match(t.textoDoAspecto('quiron', 'sol', 'quadratura'), /^Dois temas se encontram/);
+  // Quíron e Lilith com os dez astros e entre si: 21 pares x 5 aspectos = 105 textos, todos diferentes dos demais.
+  const dosPontos = Object.values(t.ASPECTO_DOS_PONTOS).flatMap(tipos => Object.values(tipos));
+  assert.equal(Object.keys(t.ASPECTO_DOS_PONTOS).length, 21);
+  assert.equal(dosPontos.length, 105);
+  assert.equal(new Set([...dosPontos, ...geracionais, ...lentos, ...aspectos]).size, 319);
+  for (const texto of dosPontos) assert.doesNotMatch(texto, /\bvocê\b|dinheiro|saúde|doença|destino|morte|sorte|azar|riqueza|financ|\bcura|invest|certamente|\bvai\b|\bvão\b|\bserá\b|\bterá\b|\birá\b/i, texto);
+  assert.match(t.textoDoAspecto('quiron', 'sol', 'quadratura'), /^Vontade e ponto sensível/);
+  assert.match(t.textoDoAspecto('sol', 'quiron', 'quadratura'), /^Vontade e ponto sensível/);
+  assert.match(t.textoDoAspecto('lilith', 'quiron', 'oposicao'), /^Cuidar e recusar/);
   assert.match(t.textoDoAspecto('sol', 'lua', 'quadratura'), /^Vontade e emoção/);
   assert.match(t.textoDoAspecto('lua', 'sol', 'quadratura'), /^Vontade e emoção/);
-  assert.match(t.textoDoAspecto('quiron', 'sol', 'quadratura'), /^Dois temas se encontram/);
   const retrogrados = Object.values(t.RETROGRADO_NO_SIGNO);
   assert.equal(retrogrados.length, 9);
   for (const lista of retrogrados) assert.equal(lista.length, 12);

@@ -278,3 +278,4 @@ export { RETROGRADO_NO_SIGNO };
 export { ASPECTO_ENTRE_PESSOAIS } from './textos-aspectos';
 export { ASPECTO_COM_LENTOS } from './textos-aspectos-lentos';
 export { ASPECTO_ENTRE_LENTOS } from './textos-aspectos-geracionais';
+export { ASPECTO_DOS_PONTOS } from './textos-aspectos-pontos';
