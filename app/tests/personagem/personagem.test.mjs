@@ -56,11 +56,11 @@ test('na mescla de aparelhos fica uma aparência inteira', () => {
   assert.ok([local, remoto].some((p) => JSON.stringify(p) === JSON.stringify(ambos)));
 });
 
-test('só as imagens do Fogo ganham movimento, com os olhos acima do pescoço', () => {
+test('toda figura ganha movimento, com os olhos acima do pescoço e a chama só no chapéu do Fogo', () => {
   for (const forma of ['masculino', 'feminino']) for (const elemento of ELEMENTOS_DO_MAGO) for (const chapeu of [true, false]) {
     const vida = vidaDoMago({ forma, elemento, chapeu, barba: false });
-    assert.equal(vida !== null, elemento === 'fogo');
-    if (vida) for (const [, y] of vida.olhos) assert.ok(y < vida.pescoco);
-    if (vida) assert.equal(vida.chama !== null, chapeu);
+    assert.ok(vida);
+    for (const [, y] of vida.olhos) assert.ok(y < vida.pescoco);
+    assert.equal(vida.chama !== null, chapeu && elemento === 'fogo');
   }
 });

@@ -3,11 +3,13 @@
  * Meio do Céu nem casas, e o que pode ter mudado ao longo do dia é dito em vez de suposto.
  */
 import { longitudeDe, posicoesEm, ASTROS, type AstroId, type Posicao } from './astros';
-import { aspectoEntre, aspectosDe, type Aspecto } from './aspectos';
+import { aspectoComPonto, aspectoEntre, aspectosDe, aspectosDosPontos, type Aspecto, type CorpoComAspecto } from './aspectos';
 import { angulosEm, casaDe, type Angulos } from './casas';
+import { equilibrioDe } from './equilibrio';
 import { instanteDe, type Instante } from './fuso';
+import { pontosExtrasEm, type PontoExtra } from './pontos';
 import { horaValida, lerData, type AstrologiaSettings } from './nascimento';
-import { elementoDoSigno, indiceDoSigno, modalidadeDoSigno, type ElementoDoSigno, type Modalidade } from './zodiaco';
+import { indiceDoSigno, type ElementoDoSigno, type Modalidade } from './zodiaco';
 
 export interface AstroNoMapa extends Posicao {
   casa: number | null;
@@ -20,11 +22,15 @@ export interface AspectoNoMapa extends Aspecto {
 }
 export interface Mapa {
   astros: AstroNoMapa[];
+  /** Nodos, Lilith e, com a hora, a Parte da Fortuna. Entram nos percentuais, mas não na lista de aspectos dos astros. */
+  pontos: PontoExtra[];
   aspectos: AspectoNoMapa[];
+  /** Os de Quíron e Lilith, à parte: não entram nas dicas, nas relações nem nos trânsitos. */
+  aspectosDosPontos: (Aspecto<CorpoComAspecto> & { incerto: boolean })[];
   angulos: Angulos | null;
   /** Nulo sem a hora. */
   instante: Instante | null;
-  /** Quantos dos 10 astros há em cada elemento e modalidade. Leitura do mapa, sem ligação com os pontos do app. */
+  /** O peso somado em cada elemento e modalidade (`equilibrio.ts`). Sem ligação com os pontos do app. */
   elementos: Record<ElementoDoSigno, number>;
   modalidades: Record<Modalidade, number>;
 }
@@ -81,13 +87,21 @@ export function calcularMapa(nascimento: string, dados: AstrologiaSettings): Map
     )?.tipo !== aspecto.tipo),
   }));
 
-  const elementos: Record<ElementoDoSigno, number> = { fogo: 0, terra: 0, ar: 0, agua: 0 };
-  const modalidades: Record<Modalidade, number> = { cardinal: 0, fixo: 0, mutavel: 0 };
-  for (const astro of astros) {
-    const signo = indiceDoSigno(astro.longitude);
-    elementos[elementoDoSigno(signo)] += 1;
-    modalidades[modalidadeDoSigno(signo)] += 1;
-  }
+  const [sol, lua] = posicoes;
+  const pontos = pontosExtrasEm(quando, sol.longitude, lua.longitude, angulos);
 
-  return { astros, aspectos, angulos, instante, elementos, modalidades };
+  // Sem a hora, o aspecto com um ponto é incerto quando não vale o começo e o fim do dia.
+  const nasPontasComPontos = janela && nasPontas
+    ? [janela[0], janela[2]].map((t, i) => new Map<CorpoComAspecto, number>([
+      ...nasPontas[i], ...pontosExtrasEm(t, 0, 0, null).map(p => [p.id as CorpoComAspecto, p.longitude] as [CorpoComAspecto, number]),
+    ]))
+    : null;
+  const comPontos = aspectosDosPontos(posicoes, pontos).map(aspecto => ({
+    ...aspecto,
+    incerto: !!nasPontasComPontos && nasPontasComPontos.some(mapa => aspectoComPonto(
+      { id: aspecto.a, longitude: mapa.get(aspecto.a)! }, { id: aspecto.b, longitude: mapa.get(aspecto.b)! },
+    )?.tipo !== aspecto.tipo),
+  }));
+
+  return { astros, pontos, aspectos, aspectosDosPontos: comPontos, angulos, instante, ...equilibrioDe([...astros, ...pontos], angulos) };
 }

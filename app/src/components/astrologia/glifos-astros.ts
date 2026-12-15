@@ -1,4 +1,6 @@
+import type { TipoDeAspecto } from '@/lib/astrologia/aspectos';
 import type { AstroId } from '@/lib/astrologia/astros';
+import type { PontoExtraId } from '@/lib/astrologia/pontos';
 
 /** Símbolos dos 10 astros desenhados na grade 24x24, para não virarem emoji no celular. */
 export const GLIFOS_DOS_ASTROS: Record<AstroId, string> = {
@@ -12,4 +14,21 @@ export const GLIFOS_DOS_ASTROS: Record<AstroId, string> = {
   urano: 'M5 3v11 M19 3v11 M5 8.5h14 M12 3v13 M12 16a3 3 0 1 0 0 6 3 3 0 1 0 0-6Z',
   netuno: 'M5 4v3a7 7 0 0 0 14 0V4 M12 3v19 M8 18h8',
   plutao: 'M12 3a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7Z M6 7a6 6 0 0 0 12 0 M12 13v9 M8.5 18h7',
+};
+
+export const GLIFOS_DOS_PONTOS: Record<PontoExtraId, string> = {
+  quiron: 'M12 14a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7Z M12 3v11 M17 3l-5 5.5 5 5.5',
+  lilith: 'M15 3a6 6 0 1 0 0 11 7.5 7.5 0 0 1 0-11Z M11 14v8 M7.5 18h7',
+  nodoNorte: 'M8 17c-2-3-3-4.500-3-7a7 7 0 0 1 14 0c0 2.500-1 4-3 7 M7 16.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 1 0 0-5Z M17 16.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 1 0 0-5Z',
+  nodoSul: 'M8 7c-2 3-3 4.500-3 7a7 7 0 0 0 14 0c0-2.500-1-4-3-7 M7 2.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 1 0 0-5Z M17 2.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 1 0 0-5Z',
+  fortuna: 'M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0-16Z M6.3 6.3l11.4 11.4 M17.7 6.3 6.3 17.7',
+};
+
+/** Os símbolos tradicionais dos aspectos: ☌ ⚹ □ △ ☍. */
+export const GLIFOS_DOS_ASPECTOS: Record<TipoDeAspecto, string> = {
+  conjuncao: 'M9 10.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 1 0 0-9Z M12.2 11.8 20 4',
+  sextil: 'M12 4v16 M5 8l14 8 M19 8 5 16',
+  quadratura: 'M5.500 5.500h13v13h-13Z',
+  trigono: 'M12 4.500 20.500 19h-17Z',
+  oposicao: 'M7 14a3.500 3.500 0 1 0 0 7 3.500 3.500 0 1 0 0-7Z M17 3a3.500 3.500 0 1 0 0 7 3.500 3.500 0 1 0 0-7Z M9.500 15l5-6',
 };

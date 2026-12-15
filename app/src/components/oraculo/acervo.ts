@@ -1,5 +1,11 @@
 import type { Gesto, Leitura } from '@/lib/oraculo/leitura';
 import type { NotaDaCarta } from '@/lib/oraculo/notas';
+import type { TiragemPropria } from '@/lib/oraculo/tiragens-proprias';
+import type { CuidadoDoBaralho } from '@/lib/oraculo/cuidado';
+import type { RegistroMare } from '@/lib/mare/registros';
+import type { Mapa } from '@/lib/astrologia/mapa';
+import type { EstudoDaCarta } from '@/lib/oraculo/estudo';
+import type { MeuBaralho } from '@/lib/oraculo/meus-baralhos';
 
 /**
  * De onde a tela lê e onde ela grava as leituras. A tela grava a cada gesto (ADR-014) e não sabe onde: quando a
@@ -16,7 +22,29 @@ export interface Acervo {
   notas: readonly NotaDaCarta[];
   /** Texto vazio apaga a anotação da carta. */
   anotarCarta: (carta: string, texto: string) => void;
+  /** As tiragens que a pessoa criou (fase 2). */
+  tiragens: readonly TiragemPropria[];
+  salvarTiragem: (tiragem: TiragemPropria) => void;
+  apagarTiragem: (id: string) => void;
+  /** O cuidado do baralho (fase 2): limpeza, consagração e descanso, com data. */
+  cuidados: readonly CuidadoDoBaralho[];
+  registrarCuidado: (cuidado: CuidadoDoBaralho) => void;
+  apagarCuidado: (id: string) => void;
+  /** Os registros da Maré, só para ler (fase 3): a Maré do dia ao lado da leitura. O Oráculo nunca grava nela. */
+  mares: readonly RegistroMare[];
+  /** O mapa do Astrolábio, calculado no aparelho, só para ler (fase 3); nulo sem os dados de nascimento. */
+  mapa: Mapa | null;
+  /** O modo estudo (fase 4): um registro por carta estudada. */
+  estudo: readonly EstudoDaCarta[];
+  guardarEstudo: (registro: EstudoDaCarta) => void;
+  /** Meus baralhos (fase 4): os baralhos físicos da pessoa, pelo nome. */
+  baralhos: readonly MeuBaralho[];
+  salvarBaralho: (baralho: MeuBaralho) => void;
+  apagarBaralho: (id: string) => void;
 }
+
+/** O que a nova leitura precisa das tiragens próprias: a lista e as ações do editor. */
+export interface Tiragens { proprias: readonly TiragemPropria[]; salvar: (tiragem: TiragemPropria) => void; apagar: (id: string) => void }
 
 /** O que a ficha precisa para virar o livro da pessoa: a anotação e as leituras em que a carta saiu. */
 export interface Livro { leituras: readonly Leitura[]; notas: readonly NotaDaCarta[]; hoje: string; anotar: (carta: string, texto: string) => void; aoAbrir: (id: string) => void }

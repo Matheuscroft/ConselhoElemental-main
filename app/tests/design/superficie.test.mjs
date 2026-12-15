@@ -12,7 +12,8 @@ const walk = (dir) => readdirSync(dir).flatMap((entry) => {
   return statSync(path).isDirectory() ? walk(path) : /\.(css|tsx?)$/.test(path) ? [path] : [];
 });
 
-const todos = walk(src).map((path) => [relative(root, path), readFileSync(path, 'utf8')]);
+// Always forward slashes: on Windows `relative` returns backslashes, and the cover exception below would not match.
+const todos = walk(src).map((path) => [relative(root, path).replaceAll('\\', '/'), readFileSync(path, 'utf8')]);
 const folhas = todos.filter(([arquivo]) => arquivo.endsWith('.css'));
 // Tailwind's `backdrop-blur-*` classes live in .tsx and are the same cost as a
 // declared backdrop-filter, but a guard that only read .css could not see them.

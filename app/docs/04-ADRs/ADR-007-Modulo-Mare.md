@@ -113,5 +113,5 @@ Cartão `mare` no painel (`src/lib/santuario/painel.ts`, `src/components/santuar
    - lembrete opcional à noite: fica para o Web Push de todos os módulos, em outra ocasião (Matheus, 09/12/2026).
 3. **Extras (Matheus aprovou os três em 09/12/2026):**
    - **Exportar** em CSV ou JSON, só por ação da pessoa; a nota fica fora, a menos que ela marque.
-   - **Reflexão com IA** a pedido: o botão existe e mostra "ainda não está disponível" enquanto o app não tiver IA (`IA_DISPONIVEL` em `lib/mare/reflexao.ts`). Quando houver: mostrar antes o que vai, nota só se marcada, sem diagnóstico, resposta não guardada.
+   - **Reflexão com IA** a pedido: o botão existe e mostra "ainda não está disponível" enquanto o app não tiver IA (`IA_DISPONIVEL` em `lib/mare/reflexao.ts`). Quando houver: mostrar antes o que vai, nota só se marcada, sem diagnóstico, resposta não guardada. **Matheus, 14/12/2026: a IA será implementada futuramente; até lá, funcionalidade futura.**
    - **Apoio discreto:** 5 dias seguidos de humor −2 ou pior (hoje sem registro não quebra) mostram, só na tela da Maré, um cartão com o CVV (188, 24 h) e o SAMU (192); "Agora não" o esconde por 14 dias neste aparelho. Nunca notificação, nunca em outro módulo.

@@ -60,7 +60,7 @@ A análise muda de nome, rota, ícone e capa, sem perder nada: mesmas abas, mesm
 
 ### Depois (fase 4)
 
-Revolução solar, retornos, diário do céu e cruzamento com a Maré (fases 4a e 4b, publicadas). Quíron não está na biblioteca atual; só entra se aparecer fonte com licença compatível.
+Revolução solar, retornos, diário do céu e cruzamento com a Maré (fases 4a e 4b, publicadas). Quíron não está na biblioteca; entrou em 14/12/2026 por uma tabela do JPL Horizons (ver "Outros pontos").
 
 ## Como a fase 1 ficou
 
@@ -69,7 +69,7 @@ Revolução solar, retornos, diário do céu e cruzamento com a Maré (fases 4a 
 - **Dados:** `user.astrologia` (data, hora, "não sei a hora", cidade), sem migração. A data é a preferência de sempre; a cópia na conta serve aos outros aparelhos. Apagar remove hora e cidade e, se a pessoa marcar, também a data, inclusive as cópias do Repouso e do Caldeirão.
 - **Cidades:** `src/data/astrologia/cidades.json`, gerado por `scripts/gerar-cidades.mjs` a partir do GeoNames (CC BY 4.0; crédito no cadastro e em `public/astrologia/`). São 11.367 lugares: Brasil (5.561 dos 5.570 municípios; os que faltam entram à mão), Portugal e as maiores cidades do mundo.
 - **Sem a hora:** posições do meio do dia local, ditas na tela; astro que trocou de signo no dia e aspecto que não vale o dia inteiro são marcados. A cidade é opcional nesse caso.
-- **Textos:** Sol, Lua e Ascendente escritos signo a signo (36); os demais, casas e aspectos, montados. Todos marcados "em revisão". No Céu de hoje há um texto próprio de passagem.
+- **Textos:** Sol, Lua e Ascendente escritos signo a signo (36), e desde 14/12/2026 também Mercúrio a Plutão nos signos (96, `textos-planetas.ts`) e os dez astros nas casas (120, `textos-casas.ts`); aspectos, trânsitos e comparações seguem montados. Todos marcados "em revisão". No Céu de hoje há um texto próprio de passagem.
 
 ### Conferência com o Swiss Ephemeris (10/12/2026)
 
@@ -122,6 +122,19 @@ Diário do céu e humor pela Lua, no fim do Céu de hoje. Sem pontos e sem migra
 - **Diário** (`diario.ts`, `DiarioDoCeu.tsx`): uma nota por dia, de até 2.000 letras, com o id igual ao dia (as edições do mesmo dia viram uma nota só em todos os aparelhos). Mostra a Lua, a fase e os retrógrados daquele dia, que são calculados, não guardados; dá para escrever sobre um dia que passou. Fica em `astro_entries` (`kind = 'diario'`), entra na cópia de segurança e no sync, e some com "Apagar". Não vai para serviço externo nem para IA.
 - **Humor e Lua** (`mareECeu`): a média do humor da Maré (valor do dia) pelo signo e pelo elemento da Lua ao meio-dia de cada dia registrado. Só entram grupos com pelo menos 3 dias e só aparece com 9 dias ou mais no total ("coincide com, não causa"). A fase da Lua já era cruzada na própria Maré.
 - Escolha da implementação: o diário e o cruzamento ficam no Céu de hoje, e não numa quinta aba, para não apertar as abas no celular.
+
+## Outros pontos (14/12/2026)
+
+Pedido de Matheus: Quíron, Lilith, Parte da Fortuna, Nodos, percentuais e o signo em cada casa. Sem migração e sem pontos.
+
+- **Onde aparecem:** junto dos astros, na lista e na roda, no céu de hoje (sem casas nem Parte da Fortuna), no meu mapa e no mapa de cada pessoa. Todos entram nos percentuais (abaixo). Só Quíron e Lilith fazem aspectos, e por isso entram também nos trânsitos (nos dois papéis), nas dicas, na comparação entre pessoas (a até 4°, 3° no sextil, sempre com um lado pessoal) e na lista do céu da revolução solar; Quíron tem ainda o seu retorno, por volta dos 50 anos.
+- **Nodos e Lilith** (`pontos.ts`): Nodo médio e apogeu médio da Lua pelas fórmulas de Meeus, o apogeu projetado na eclíptica. Conferidos com o Swiss Ephemeris (menos de 0,02° e 0,05°).
+- **Parte da Fortuna:** Ascendente + Lua − Sol de dia e Ascendente + Sol − Lua de noite (Sol nas casas 7 a 12 é dia). Precisa da hora.
+- **Quíron:** `quiron-dados.ts`, gerado da longitude eclíptica geocêntrica do JPL Horizons (solução JPL#171), de 1900 a 2100 a cada 20 dias, interpolada por quatro pontos. Conferido com o Swiss Ephemeris (menos de 0,02°). Fonte citada na tela. Os termos do JPL não tratam especificamente de tabelas numéricas; usamos com crédito.
+- **Percentuais** (`equilibrio.ts`, decisão de Matheus em 14/12/2026): por peso. Sol e Lua 7; Ascendente, Meio do Céu e os dois Nodos 5; de Mercúrio a Plutão 4; Parte da Fortuna e Vértex 3; Quíron e Lilith 1. Os pesos foram ajustados para reproduzir a divisão que ele vê em outro serviço (um mapa só, não é a regra declarada deles) e não aparecem na tela. O Vértex é calculado só para esta conta, conferido com a Swiss Ephemeris, e não é desenhado nem listado. Sem a hora, Ascendente, Meio do Céu, Fortuna e Vértex ficam de fora.
+- **Aspectos de Quíron e Lilith** (`aspectosDosPontos`): com os 10 astros e entre si, a até 5° (3° no sextil; escolha da implementação), numa lista à parte que a tela junta à dos astros. Sem a hora, marcados como incertos quando não valem o dia inteiro.
+- **A jornada dos Nodos** (`JornadaDosNodos.tsx`, no meu mapa): o Sul como ponto de partida e o Norte como direção de crescimento, um texto por signo de cada lado, o eixo das casas e as idades dos retornos nodais (texto fixo). Reflexão, não destino.
+- Textos novos "em revisão".
 
 ## Cálculo
 

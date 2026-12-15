@@ -2,12 +2,14 @@ import { useMemo, useState } from 'react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { textoDoDeslocamento } from '@/lib/astrologia/fuso';
 import { calcularMapa, type Mapa } from '@/lib/astrologia/mapa';
+import { juntarAspectos, type Aspecto, type CorpoComAspecto } from '@/lib/astrologia/aspectos';
 import { mapaPronto } from '@/lib/astrologia/nascimento';
 import {
   elementoDoSigno, grauNoSigno, NOME_DA_MODALIDADE, NOME_DO_ELEMENTO, SIGNOS, textoDoGrau, type ElementoDoSigno, type Modalidade,
 } from '@/lib/astrologia/zodiaco';
 import { CadastroDoNascimento } from './CadastroDoNascimento';
 import { GlifoAstro, GlifoSigno } from './Glifos';
+import { JornadaDosNodos } from './JornadaDosNodos';
 import { itemDaCasa, itemDoAscendente, itemDoAstro, itemDoMeioDoCeu, type Item } from './itens';
 import { Leitura } from './Leitura';
 import { ListaDeAspectos, ListaDeAstros, Secao } from './Listas';
@@ -34,15 +36,21 @@ export function MeuMapa() {
   }
 
   const [ano, mes, dia] = nascimento!.split('-');
+  const aspectos = juntarAspectos<Aspecto<CorpoComAspecto> & { incerto: boolean }>(mapa.aspectos, mapa.aspectosDosPontos);
   return <div className="astro-aba">
     <Destaques mapa={mapa} onAbrir={setAberto} />
     {!mapa.angulos && <p className="astro-aviso">Sem a hora de nascimento, Ascendente, Meio do Céu e casas não aparecem. As posições são as do meio daquele dia, e o que pode ter mudado nele está marcado.</p>}
     {mapa.angulos?.sistema === 'signo-inteiro' && <p className="astro-aviso">Dentro do círculo polar as casas Placidus não existem. Este mapa usa casas de signo inteiro.</p>}
 
-    <Roda astros={mapa.astros} aspectos={mapa.aspectos} angulos={mapa.angulos} onAbrir={setAberto}
+    <Roda astros={mapa.astros} pontos={mapa.pontos} aspectos={aspectos} angulos={mapa.angulos} onAbrir={setAberto}
       descricao={`Roda do seu mapa${mapa.angulos ? ', com o Ascendente à esquerda' : ', sem casas'}. A mesma informação está nas listas abaixo.`} />
 
-    <Secao titulo="Astros"><ListaDeAstros astros={mapa.astros} onAbrir={setAberto} /></Secao>
+    <Secao titulo="Astros e pontos">
+      <ListaDeAstros astros={mapa.astros} pontos={mapa.pontos} onAbrir={setAberto} />
+      {!mapa.angulos && <p className="astro-nota">Sem a hora, a Parte da Fortuna fica de fora.</p>}
+    </Secao>
+
+    <JornadaDosNodos pontos={mapa.pontos} />
 
     {mapa.angulos && <Secao titulo="Casas">
       <ol className="astro-casas">{mapa.angulos.cuspides.map((cuspide, i) => <li key={i}>
@@ -54,7 +62,7 @@ export function MeuMapa() {
       <p className="astro-nota">{mapa.angulos.sistema === 'placidus' ? 'Sistema Placidus. O grau é onde cada casa começa.' : 'Casas de signo inteiro.'}</p>
     </Secao>}
 
-    <Secao titulo="Aspectos"><ListaDeAspectos aspectos={mapa.aspectos} onAbrir={setAberto} /></Secao>
+    <Secao titulo="Aspectos"><ListaDeAspectos aspectos={aspectos} onAbrir={setAberto} /></Secao>
     <Equilibrio mapa={mapa} />
 
     <Secao titulo="Dados do nascimento">
@@ -104,13 +112,15 @@ function Destaques({ mapa, onAbrir }: { mapa: Mapa; onAbrir: (item: Item) => voi
 }
 
 function Equilibrio({ mapa }: { mapa: Mapa }) {
-  const barra = (chave: string, nome: string, quantos: number, elemento?: ElementoDoSigno) => <div key={chave} data-elemento={elemento}>
-    <dt>{nome}</dt><dd><i aria-hidden="true">{Array.from({ length: quantos }, (_, i) => <b key={i} />)}</i>{quantos}</dd>
-  </div>;
+  const total = Object.values(mapa.elementos).reduce((soma, peso) => soma + peso, 0);
+  const barra = (chave: string, nome: string, peso: number, elemento?: ElementoDoSigno) => {
+    const parte = Math.round(peso * 100 / total);
+    return <div key={chave} data-elemento={elemento}><dt>{nome}</dt><dd><i aria-hidden="true"><b style={{ width: `${parte}%` }} /></i>{parte}%</dd></div>;
+  };
   const incerto = mapa.astros.some(astro => astro.signosPossiveis);
   return <Secao titulo="Elementos e modalidades do mapa">
     <dl className="astro-equilibrio">{[0, 1, 2, 3].map(elementoDoSigno).map(e => barra(e, NOME_DO_ELEMENTO[e], mapa.elementos[e], e))}</dl>
     <dl className="astro-equilibrio">{(Object.keys(NOME_DA_MODALIDADE) as Modalidade[]).map(m => barra(m, NOME_DA_MODALIDADE[m], mapa.modalidades[m]))}</dl>
-    <p className="astro-nota">Quantos dos 10 astros do nascimento estão em cada um. É uma leitura do mapa, sem relação com os pontos elementais do app.{incerto && ' Sem a hora, a contagem pode variar em um.'}</p>
+    <p className="astro-nota">Como o seu mapa se divide, somando os astros e os pontos. É uma leitura do mapa, sem relação com os pontos elementais do app.{(!mapa.angulos || incerto) && ' Sem a hora, parte dos pontos fica de fora e a divisão é aproximada.'}</p>
   </Secao>;
 }

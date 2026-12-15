@@ -5,7 +5,12 @@
  */
 import type { AstroId } from './astros';
 import type { AstroDeRetorno } from './ciclos';
-import type { TipoDeAspecto } from './aspectos';
+import type { CorpoComAspecto, TipoDeAspecto } from './aspectos';
+import type { PontoExtraId } from './pontos';
+import { ASTRO_NA_CASA } from './textos-casas';
+import {
+  JUPITER_NO_SIGNO, MARTE_NO_SIGNO, MERCURIO_NO_SIGNO, NETUNO_NO_SIGNO, PLUTAO_NO_SIGNO, SATURNO_NO_SIGNO, URANO_NO_SIGNO, VENUS_NO_SIGNO,
+} from './textos-planetas';
 import type { PontoNatal } from './transitos';
 
 export const TEXTOS_EM_REVISAO = true;
@@ -86,11 +91,11 @@ export const TEMA_DA_CASA: readonly string[] = [
 export const SOBRE_O_ASCENDENTE = 'O Ascendente é o ponto do zodíaco que nascia no horizonte leste. Costuma ser lido como o jeito de chegar e a primeira impressão.';
 export const SOBRE_O_MEIO_DO_CEU = 'O Meio do Céu é o ponto mais alto do caminho do Sol naquele momento. Costuma ser lido como vocação e imagem pública.';
 
-export function textoDoAstroNoSigno(astro: AstroId, signo: number, nomeDoAstro: string, nomeDoSigno: string): string {
-  if (astro === 'sol') return SOL_NO_SIGNO[signo];
-  if (astro === 'lua') return LUA_NO_SIGNO[signo];
-  return `${nomeDoAstro} fala de ${TEMA_DO_ASTRO[astro]}. Em ${nomeDoSigno}, isso pode aparecer ${MODO_DO_SIGNO[signo]}.`;
-}
+const NO_SIGNO: Record<AstroId, readonly string[]> = {
+  sol: SOL_NO_SIGNO, lua: LUA_NO_SIGNO, mercurio: MERCURIO_NO_SIGNO, venus: VENUS_NO_SIGNO, marte: MARTE_NO_SIGNO,
+  jupiter: JUPITER_NO_SIGNO, saturno: SATURNO_NO_SIGNO, urano: URANO_NO_SIGNO, netuno: NETUNO_NO_SIGNO, plutao: PLUTAO_NO_SIGNO,
+};
+export const textoDoAstroNoSigno = (astro: AstroId, signo: number): string => NO_SIGNO[astro][signo];
 
 /** No céu de hoje o astro está só de passagem: nada de ler como se fosse o nascimento de alguém. */
 export const textoDoAstroNoCeu = (astro: AstroId, signo: number, nomeDoAstro: string, nomeDoSigno: string): string =>
@@ -101,8 +106,7 @@ export const textoDoAscendente = (signo: number): string => ASCENDENTE_NO_SIGNO[
 export const textoDoMeioDoCeu = (nomeDoSigno: string, signo: number): string =>
   `Em ${nomeDoSigno}, a vocação pode se mostrar ${MODO_DO_SIGNO[signo]}.`;
 
-export const textoDoAstroNaCasa = (astro: AstroId, casa: number): string =>
-  `Na casa ${casa}, o tema de ${TEMA_DO_ASTRO[astro]} costuma aparecer no que envolve ${TEMA_DA_CASA[casa - 1]}.`;
+export const textoDoAstroNaCasa = (astro: AstroId, casa: number): string => ASTRO_NA_CASA[astro][casa - 1];
 
 export const textoDaCasa = (casa: number): string => `A casa ${casa} reúne ${TEMA_DA_CASA[casa - 1]}.`;
 
@@ -116,12 +120,15 @@ const RELACAO: Record<TipoDeAspecto, string> = {
   oposicao: 'podem puxar para lados contrários e pedir equilíbrio',
 };
 
-export const textoDoAspecto = (a: AstroId, b: AstroId, tipo: TipoDeAspecto): string =>
-  `Dois temas se encontram: ${TEMA_DO_ASTRO[a]}, de um lado, e ${TEMA_DO_ASTRO[b]}, do outro. Eles ${RELACAO[tipo]}.`;
+const temaDoCorpo = (corpo: CorpoComAspecto): string =>
+  corpo === 'quiron' ? 'um ponto sensível e o jeito de cuidar' : corpo === 'lilith' ? 'o que não se deixa domar' : TEMA_DO_ASTRO[corpo];
+
+export const textoDoAspecto = (a: CorpoComAspecto, b: CorpoComAspecto, tipo: TipoDeAspecto): string =>
+  `Dois temas se encontram: ${temaDoCorpo(a)}, de um lado, e ${temaDoCorpo(b)}, do outro. Eles ${RELACAO[tipo]}.`;
 
 /* ---------- Trânsitos (fase 2) ---------- */
 export const temaDoPonto = (ponto: PontoNatal): string =>
-  ponto === 'ascendente' ? 'o jeito de chegar' : ponto === 'meioDoCeu' ? 'vocação e imagem pública' : TEMA_DO_ASTRO[ponto];
+  ponto === 'ascendente' ? 'o jeito de chegar' : ponto === 'meioDoCeu' ? 'vocação e imagem pública' : temaDoCorpo(ponto);
 
 const ENCONTRO_EM_TRANSITO: Record<TipoDeAspecto, [string, string]> = {
   conjuncao: ['os dois temas se sobrepõem, e pode ser um tempo de olhar para eles bem de perto', 'O que por aqui pede a sua atenção?'],
@@ -131,10 +138,10 @@ const ENCONTRO_EM_TRANSITO: Record<TipoDeAspecto, [string, string]> = {
   oposicao: ['os dois temas ficam frente a frente, e pode ser hora de pesar os dois lados', 'Que lado tem recebido menos atenção?'],
 };
 
-export function textoDoTransito(astro: AstroId, nomeDoAstro: string, ponto: PontoNatal, tipo: TipoDeAspecto): string[] {
+export function textoDoTransito(astro: CorpoComAspecto, nomeDoAstro: string, ponto: PontoNatal, tipo: TipoDeAspecto): string[] {
   const [encontro, pergunta] = ENCONTRO_EM_TRANSITO[tipo];
   return [
-    `${nomeDoAstro} fala de ${TEMA_DO_ASTRO[astro]}. Neste trânsito, toca um ponto do seu nascimento ligado a ${temaDoPonto(ponto)}.`,
+    `${nomeDoAstro} fala de ${temaDoCorpo(astro)}. Neste trânsito, toca um ponto do seu nascimento ligado a ${temaDoPonto(ponto)}.`,
     `Nesse período, ${encontro}.`,
     `Para refletir: ${pergunta}`,
   ];
@@ -171,6 +178,10 @@ export const TEXTO_DA_REVOLUCAO: readonly string[] = [
 export const TEXTO_SEM_HORA_DA_REVOLUCAO = 'Sem a hora de nascimento, o Sol de referência é o do meio-dia, e o instante pode variar até 12 horas.';
 
 export const TEXTO_DO_RETORNO: Record<AstroDeRetorno, readonly string[]> = {
+  quiron: [
+    'O retorno de Quíron acontece quando Quíron volta ao ponto em que estava no seu nascimento, por volta dos 50 anos. Costuma ser lido como um tempo de rever o que doeu e reconhecer o que isso ensinou a oferecer aos outros.',
+    'Para refletir: o que você já sabe cuidar por ter passado por isso?',
+  ],
   saturno: [
     'O retorno de Saturno acontece quando Saturno volta ao ponto em que estava no seu nascimento, por volta dos 29, dos 58 e dos 87 anos. Costuma ser lido como um tempo de balanço sobre responsabilidade, limites e o que foi construído.',
     'Para refletir: o que já está firme na sua vida, e o que você carrega por obrigação e não por escolha?',
@@ -182,3 +193,78 @@ export const TEXTO_DO_RETORNO: Record<AstroDeRetorno, readonly string[]> = {
 };
 export const TEXTO_DAS_PASSAGENS_DO_RETORNO = 'Visto da Terra, o astro anda para trás no meio do caminho e passa pelo ponto até três vezes. As passagens contam como um retorno só.';
 
+/* ---------- Outros pontos do mapa ---------- */
+const SOBRE_O_PONTO: Record<PontoExtraId, [string, string]> = {
+  quiron: [
+    'Quíron é um pequeno corpo que gira entre Saturno e Urano. Costuma ser lido como um ponto sensível que, olhado com cuidado, vira um jeito de ajudar os outros.',
+    'esse ponto sensível pode aparecer',
+  ],
+  nodoNorte: [
+    'O Nodo Norte é um dos dois pontos onde a órbita da Lua cruza a eclíptica. Costuma ser lido como uma direção de crescimento: o que pede prática e ainda parece pouco familiar.',
+    'o passo que pede coragem pode se mostrar',
+  ],
+  nodoSul: [
+    'O Nodo Sul é o ponto oposto ao Nodo Norte. Costuma ser lido como o terreno conhecido: o que já se faz com facilidade e pode virar acomodação.',
+    'o hábito antigo pode aparecer',
+  ],
+  lilith: [
+    'Lilith, ou Lua Negra, é o ponto da órbita da Lua mais distante da Terra. Costuma ser lida como o que não se deixa domar: desejos e recusas que pedem um lugar.',
+    'o que não quer se calar pode aparecer',
+  ],
+  fortuna: [
+    'A Parte da Fortuna é um ponto calculado a partir do Ascendente, do Sol e da Lua. Costuma ser lida como onde as coisas tendem a fluir com mais naturalidade.',
+    'o bem-estar pode vir',
+  ],
+};
+
+export function textoDoPontoExtra(ponto: PontoExtraId, signo: number, nomeDoSigno: string, casa: number | null): string[] {
+  const [sobre, frase] = SOBRE_O_PONTO[ponto];
+  return [
+    sobre,
+    `Em ${nomeDoSigno}, ${frase} ${MODO_DO_SIGNO[signo]}.`,
+    ...(casa ? [`Na casa ${casa}, isso costuma aparecer no que envolve ${TEMA_DA_CASA[casa - 1]}.`] : []),
+  ];
+}
+
+export const textoDaCasaNoSigno = (casa: number, signo: number, nomeDoSigno: string): string =>
+  `Começando em ${nomeDoSigno}, o que envolve ${TEMA_DA_CASA[casa - 1]} pode ser vivido ${MODO_DO_SIGNO[signo]}.`;
+
+/* ---------- A jornada dos Nodos ---------- */
+export const SOBRE_A_JORNADA = 'Os dois Nodos são lidos como uma jornada de vida: o Sul é de onde se parte, com o que já vem fácil, e o Norte é para onde se cresce, com o que pede prática. A ideia não é largar um pelo outro, e sim levar na bagagem o que se sabe para onde ainda se está aprendendo.';
+
+/** O que costuma vir fácil quando o Nodo Sul está em cada signo, e o que pode acomodar. */
+export const BAGAGEM_DO_NODO_SUL: readonly string[] = [
+  'Agir por conta própria, decidir rápido e abrir caminho. O risco é fazer tudo sozinho e brigar antes de ouvir.',
+  'Construir com calma, guardar e sustentar. O risco é se prender ao conforto e resistir a qualquer mudança.',
+  'Conversar, aprender um pouco de tudo e se adaptar. O risco é ficar na superfície e adiar a escolha.',
+  'Cuidar, sentir o clima e proteger os seus. O risco é se fechar na concha e esperar que adivinhem.',
+  'Criar, liderar com o coração e se mostrar. O risco é precisar de aplauso para continuar.',
+  'Organizar, analisar e ser útil. O risco é se perder no detalhe e na autocrítica.',
+  'Mediar, agradar e formar parcerias. O risco é sumir no desejo do outro.',
+  'Ir fundo, atravessar crises e guardar segredo. O risco é controlar e viver em alerta.',
+  'Acreditar, explorar e ensinar. O risco é ter resposta pronta e prometer além da conta.',
+  'Assumir responsabilidade e persistir até chegar. O risco é endurecer e medir o próprio valor pelo resultado.',
+  'Pensar em grupo, ver de longe e inovar. O risco é se manter distante do que se sente.',
+  'Imaginar, ter compaixão e deixar fluir. O risco é se dissolver e fugir do concreto.',
+];
+
+/** O que pede prática quando o Nodo Norte está em cada signo. */
+export const DESTINO_DO_NODO_NORTE: readonly string[] = [
+  'Aprender a escolher por si, começar sem pedir licença e sustentar o que quer.',
+  'Aprender a ir devagar, cuidar do corpo e dos recursos e confiar no que é estável.',
+  'Aprender a perguntar, escutar o entorno e trocar antes de concluir.',
+  'Aprender a acolher, mostrar o que sente e criar um lugar de pertencimento.',
+  'Aprender a aparecer, criar com gosto e assumir o centro quando for a sua vez.',
+  'Aprender a dar forma ao dia, cuidar do que se repete e servir com os pés no chão.',
+  'Aprender a fazer junto, ouvir o outro lado e negociar.',
+  'Aprender a confiar, dividir o que é íntimo e deixar que as coisas se transformem.',
+  'Aprender a buscar sentido, ir mais longe e apostar numa direção.',
+  'Aprender a se comprometer, construir passo a passo e responder pelo que faz.',
+  'Aprender a somar com o coletivo, pensar adiante e abrir mão do controle da própria imagem.',
+  'Aprender a soltar, confiar na intuição e ter compaixão pelo imperfeito.',
+];
+
+export const textoDasCasasDosNodos = (casaSul: number, casaNorte: number): string =>
+  `Pelas casas, o ponto de partida toca ${TEMA_DA_CASA[casaSul - 1]}. O convite ao crescimento toca ${TEMA_DA_CASA[casaNorte - 1]}.`;
+export const IDADES_DO_RETORNO_DOS_NODOS = 'Os Nodos levam cerca de 18 anos e meio para dar uma volta. Muitas leituras olham com atenção para os retornos, por volta dos 19, 37, 56 e 74 anos, como tempos de rever o rumo.';
+export { ASTRO_NA_CASA, JUPITER_NO_SIGNO, MARTE_NO_SIGNO, MERCURIO_NO_SIGNO, NETUNO_NO_SIGNO, PLUTAO_NO_SIGNO, SATURNO_NO_SIGNO, URANO_NO_SIGNO, VENUS_NO_SIGNO };

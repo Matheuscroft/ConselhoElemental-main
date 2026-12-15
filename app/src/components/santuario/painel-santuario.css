@@ -114,7 +114,7 @@
 .sp-avisos span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Treinos: o selo do foco do treino, os primeiros exercícios e a semana em losangos. */
-.sp-treino-selo { flex: none; width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; color: var(--sp-acento); border: 1px solid color-mix(in srgb, var(--sp-acento) 55%, transparent); background: color-mix(in srgb, var(--sp-acento) 12%, transparent); }
+.sp-treino-selo { flex: none; width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; color: var(--sp-acento); border: 2px solid color-mix(in srgb, var(--sp-acento) 45%, transparent); background: radial-gradient(circle at 34% 28%, color-mix(in srgb, rgb(var(--el-water)) 26%, rgb(var(--el-canvas))), rgb(var(--el-canvas)) 74%); box-shadow: 0 0 18px color-mix(in srgb, var(--sp-acento) 16%, transparent); }
 .sp-treino-selo[data-feito] { background: var(--sp-acento); color: rgb(var(--el-canvas)); }
 [data-tamanho='1x1'] > .sp-treino-selo { align-self: center; margin-block: auto; }
 :is([data-tamanho='2x1'], [data-tamanho='1x2']) .sp-treino-selo { width: 48px; height: 48px; }

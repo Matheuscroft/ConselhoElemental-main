@@ -28,7 +28,7 @@ const mapaDe = p => calcularMapa(p.nascimento, p);
 const meu = mapaDe(pessoaDe(REFERENCIA[0]));
 const outro = mapaDe(pessoaDe(REFERENCIA[2]));
 const semHora = calcularMapa(REFERENCIA[2].nascimento, { semHora: true });
-const longitude = (mapa, ponto) => ponto === 'ascendente' ? mapa.angulos.ascendente : ponto === 'meioDoCeu' ? mapa.angulos.meioDoCeu : mapa.astros.find(a => a.id === ponto).longitude;
+const longitude = (mapa, ponto) => ponto === 'ascendente' ? mapa.angulos.ascendente : ponto === 'meioDoCeu' ? mapa.angulos.meioDoCeu : [...mapa.astros, ...mapa.pontos].find(a => a.id === ponto).longitude;
 const todas = c => [...c.afinidades, ...c.encontros, ...c.tensoes];
 
 test('cada ligação confere com as posições, está no grupo certo e tem ao menos um lado pessoal', () => {
@@ -48,6 +48,7 @@ test('cada ligação confere com as posições, está no grupo certo e tem ao me
 test('sem a hora de um lado, a Lua, o Ascendente e o Meio do Céu desse lado não entram', () => {
   const comparacao = compararMapas(meu, semHora);
   assert.ok(todas(comparacao).every(l => !['lua', 'ascendente', 'meioDoCeu'].includes(l.dele)));
+  assert.ok(todas(compararMapas(meu, outro)).some(l => [l.meu, l.dele].some(p => p === 'quiron' || p === 'lilith')), 'Quíron e Lilith entram na comparação');
   assert.deepEqual(chegadas(meu, semHora), []);
   assert.deepEqual(chegadas(semHora, meu).map(c => c.astro), ['sol', 'venus', 'marte']);
   assert.deepEqual(chegadas(outro, meu).map(c => c.astro), ['sol', 'lua', 'venus', 'marte']);

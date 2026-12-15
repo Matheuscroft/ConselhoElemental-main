@@ -4,9 +4,10 @@ import { calcularMapa, type Mapa } from '@/lib/astrologia/mapa';
 import { mapaPronto } from '@/lib/astrologia/nascimento';
 import { chegadas, compararMapas, lerPessoa, type Ligacao, type Pessoa } from '@/lib/astrologia/relacoes';
 import { grauNoSigno, SIGNOS } from '@/lib/astrologia/zodiaco';
+import { juntarAspectos, type Aspecto, type CorpoComAspecto } from '@/lib/astrologia/aspectos';
 import { useAppStore } from '@/stores/appStore';
 import { CadastroDoNascimento } from './CadastroDoNascimento';
-import { GlifoAstro, GlifoSigno } from './Glifos';
+import { GlifoAstro, GlifoSigno, GlifoAspecto } from './Glifos';
 import { itemDaChegada, itemDaLigacao, tituloDaChegada, tituloDaLigacao, type Item } from './itens';
 import { Leitura } from './Leitura';
 import { ListaDeAspectos, ListaDeAstros, Secao } from './Listas';
@@ -112,10 +113,10 @@ function VistaDaPessoa({ pessoa, onVoltar, onEditar }: { pessoa: Pessoa; onVolta
     <details className="astro-outro">
       <summary>Mapa de {apelido}</summary>
       <div>
-        <Roda astros={dele.astros} aspectos={dele.aspectos} angulos={dele.angulos} onAbrir={setAberto}
+        <Roda astros={dele.astros} pontos={dele.pontos} aspectos={juntarAspectos<Aspecto<CorpoComAspecto> & { incerto: boolean }>(dele.aspectos, dele.aspectosDosPontos)} angulos={dele.angulos} onAbrir={setAberto}
           descricao={`Roda do mapa de ${apelido}. A mesma informação está nas listas abaixo.`} />
-        <ListaDeAstros astros={dele.astros} onAbrir={setAberto} />
-        <ListaDeAspectos aspectos={dele.aspectos} onAbrir={setAberto} />
+        <ListaDeAstros astros={dele.astros} pontos={dele.pontos} onAbrir={setAberto} />
+        <ListaDeAspectos aspectos={juntarAspectos<Aspecto<CorpoComAspecto> & { incerto: boolean }>(dele.aspectos, dele.aspectosDosPontos)} onAbrir={setAberto} />
       </div>
     </details>
 
@@ -146,7 +147,7 @@ function Ligacoes({ ligacoes, apelido, onAbrir }: { ligacoes: readonly Ligacao[]
   return <>
     <ul className="astro-lista">{(todas ? ligacoes : ligacoes.slice(0, POUCOS)).map(l => <li key={`${l.meu}-${l.dele}`}>
       <button type="button" onClick={() => onAbrir(l)}>
-        <i className="astro-traco" data-tipo={l.tipo} aria-hidden="true" />
+        <GlifoAspecto tipo={l.tipo} size={18} />
         <span className="astro-lista-nome">{tituloDaLigacao(l, apelido)}</span>
         <span />
       </button>

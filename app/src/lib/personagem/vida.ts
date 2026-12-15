@@ -1,9 +1,7 @@
-import type { Escolhas } from './personagem';
+import type { ElementId } from '@/types';
+import type { Escolhas, Forma } from './personagem';
 
-/**
- * Where each living figure blinks, turns its neck and glows, in pixels of the 864×1152 image. Only the Fire figures have
- * the standing pose these points were measured on; the other elements stay still until their images are redone.
- */
+/** Where each living figure blinks, turns its neck and glows, in pixels of the 864×1152 image. */
 export interface Pontos {
   olhos: readonly [readonly [number, number], readonly [number, number]];
   /** Pivot of the head, and the line under which nothing of the head moves. */
@@ -12,11 +10,28 @@ export interface Pontos {
   brilhos: readonly (readonly [number, number, number])[];
   /** The flame on the hat (x0, y0, x1, y1), when the hat is on. */
   chama: readonly [number, number, number, number] | null;
+  /** Colour of the light points (hex). */
+  cor: string;
 }
 
+const mulher = (y: number): Pontos['olhos'] => [[412, y], [450.5, y]];
+type Figura = Omit<Pontos, 'chama' | 'cor'> & { chama?: Pontos['chama'] };
+
+/** One entry per figure in the relaxed standing pose; hat and no hat share it (the images line up). */
+const FIGURAS: Partial<Record<`${ElementId}-${Forma}`, Figura>> = {
+  'fogo-masculino': { olhos: [[411.5, 195], [450.7, 195]], pescoco: 280, brilhos: [[431, 357, 40], [539, 618, 80]], chama: [468, 70, 540, 180] },
+  'fogo-feminino': { olhos: [[412, 212.5], [452.7, 212.5]], pescoco: 300, brilhos: [[433, 341, 36], [470, 585, 54]], chama: [462, 85, 522, 155] },
+  'agua-masculino': { olhos: [[411.5, 220], [452, 220]], pescoco: 305, brilhos: [[431, 447, 46]] },
+  'ar-masculino': { olhos: [[413.8, 211.6], [450.5, 211.6]], pescoco: 297, brilhos: [[431, 375, 30], [431, 535, 32], [535, 622, 56]] },
+  'terra-masculino': { olhos: [[412, 199], [450.5, 199]], pescoco: 280, brilhos: [[431, 388, 36]] },
+  'agua-feminino': { olhos: mulher(213), pescoco: 300, brilhos: [[432.5, 347, 32], [467, 595, 48]] },
+  'terra-feminino': { olhos: mulher(213), pescoco: 300, brilhos: [[433, 345, 32]] },
+  'ar-feminino': { olhos: mulher(212.7), pescoco: 300, brilhos: [[433.5, 345, 32], [483, 531, 46]] },
+};
+
+const CORES: Record<ElementId, string> = { fogo: '#ffb45a', agua: '#6cc8ff', terra: '#a6e27c', ar: '#cfe4ff' };
+
 export function vidaDoMago({ forma, elemento, chapeu }: Escolhas): Pontos | null {
-  if (elemento !== 'fogo') return null;
-  return forma === 'masculino'
-    ? { olhos: [[411.5, 195], [450.7, 195]], pescoco: 280, brilhos: [[431, 357, 40], [539, 618, 80]], chama: chapeu ? [468, 70, 540, 180] : null }
-    : { olhos: [[412, 212.5], [452.7, 212.5]], pescoco: 300, brilhos: [[433, 341, 36], [470, 585, 54]], chama: chapeu ? [462, 85, 522, 155] : null };
+  const figura = FIGURAS[`${elemento}-${forma}`];
+  return figura ? { ...figura, chama: chapeu ? figura.chama ?? null : null, cor: CORES[elemento] } : null;
 }

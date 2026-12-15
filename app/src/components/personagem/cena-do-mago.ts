@@ -146,7 +146,7 @@ export async function montarMago(alvo: HTMLElement, camadas: readonly string[], 
   const malha = new THREE.PlaneGeometry(W, H, 108, 144);
   mago.add(new THREE.Mesh(malha, material));
 
-  const luz = disco([[0, '#fff'], [0.25, '#ffb45a'], [1, 'rgba(255,80,0,0)']]);
+  const luz = disco([[0, '#fff'], [0.25, pontos.cor], [1, `${pontos.cor}00`]]);
   const brilhos = pontos.brilhos.map(([x, y, tamanho]) => {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: luz, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
     s.position.set(x - W / 2, H / 2 - y, 90); s.scale.setScalar(tamanho); mago.add(s); return s;

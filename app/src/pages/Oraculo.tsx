@@ -1,29 +1,39 @@
 import { useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { AppLayout } from '@/components/layout';
+import { useAstrologia } from '@/components/astrologia/useAstrologia';
+import { calcularMapa } from '@/lib/astrologia/mapa';
+import { mapaPronto } from '@/lib/astrologia/nascimento';
 import { Oraculo as Modulo } from '@/components/oraculo/Oraculo';
-import { CapaDeAba } from '@/components/ui/CapaDeAba';
-import { APP_ROUTES } from '@/lib/app-routes';
 import { chaveDoDia } from '@/lib/mare/registros';
 import { lerLeituras } from '@/lib/oraculo/leitura';
 import { lerNotas } from '@/lib/oraculo/notas';
+import { lerTiragensProprias } from '@/lib/oraculo/tiragens-proprias';
+import { lerCuidados } from '@/lib/oraculo/cuidado';
+import { lerEstudo } from '@/lib/oraculo/estudo';
+import { lerBaralhos } from '@/lib/oraculo/meus-baralhos';
 import { useAppStore } from '@/stores/appStore';
 import '@/styles/elemental-design-system.css';
-
-const rota = APP_ROUTES.find(r => r.id === 'oraculo')!;
 
 /** Tarô (ADR-014): carta do dia, leituras, diário e as 78 cartas. Não dá pontos. */
 export default function Oraculo() {
   const guardadas = useAppStore(state => state.leiturasDoOraculo);
   const guardadasNotas = useAppStore(state => state.notasDoOraculo);
-  const { guardarLeitura, mudarLeitura, apagarLeitura, apagarLeituras, salvarNotaDaCarta } = useAppStore.getState();
+  const guardadasTiragens = useAppStore(state => state.tiragensDoOraculo);
+  const guardadosCuidados = useAppStore(state => state.cuidadosDoBaralho);
+  const mares = useAppStore(state => state.mares);
+  const guardadoEstudo = useAppStore(state => state.estudoDoOraculo);
+  const estudo = useMemo(() => lerEstudo(guardadoEstudo), [guardadoEstudo]);
+  const guardadosBaralhos = useAppStore(state => state.baralhosDoOraculo);
+  const baralhos = useMemo(() => lerBaralhos(guardadosBaralhos), [guardadosBaralhos]);
+  const { dados, nascimento } = useAstrologia();
+  const mapa = useMemo(() => nascimento && mapaPronto(dados, nascimento) ? calcularMapa(nascimento, dados) : null, [dados, nascimento]);
+  const { guardarLeitura, mudarLeitura, apagarLeitura, apagarLeituras, salvarNotaDaCarta, salvarTiragem, apagarTiragem, registrarCuidado, apagarCuidado, guardarEstudo, salvarBaralho, apagarBaralho } = useAppStore.getState();
   // O que veio da conta é conferido: uma linha que não é uma leitura não aparece, mas também não é apagada.
   const leituras = useMemo(() => lerLeituras(guardadas), [guardadas]);
   const notas = useMemo(() => lerNotas(guardadasNotas), [guardadasNotas]);
-  // Com uma leitura aberta, a capa sai: a mesa fica no alto da tela.
-  const [params] = useSearchParams(), lendo = leituras.some(item => item.id === params.get('leitura'));
+  const tiragens = useMemo(() => lerTiragensProprias(guardadasTiragens), [guardadasTiragens]);
+  const cuidados = useMemo(() => lerCuidados(guardadosCuidados), [guardadosCuidados]);
   return <AppLayout>
-    {!lendo && <CapaDeAba capa="oraculo" variante="difusa" titulo={rota.label} subtitulo="Tarô para olhar de outro ângulo" />}
-    <Modulo hoje={chaveDoDia(new Date())} acervo={{ leituras, guardar: guardarLeitura, mudar: mudarLeitura, apagar: apagarLeitura, apagarTodas: apagarLeituras, notas, anotarCarta: (carta, texto) => salvarNotaDaCarta(carta, texto) }} />
+    <Modulo hoje={chaveDoDia(new Date())} acervo={{ leituras, guardar: guardarLeitura, mudar: mudarLeitura, apagar: apagarLeitura, apagarTodas: apagarLeituras, notas, anotarCarta: (carta, texto) => salvarNotaDaCarta(carta, texto), tiragens, salvarTiragem, apagarTiragem, cuidados, registrarCuidado, apagarCuidado, mares, mapa, estudo, guardarEstudo, baralhos, salvarBaralho, apagarBaralho }} />
   </AppLayout>;
 }

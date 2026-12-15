@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react';
 import { ceuEm } from '@/lib/astrologia/ceu';
 import { nomeDoRetorno, proximaRevolucao, retornosDe, type Retorno } from '@/lib/astrologia/ciclos';
 import type { Mapa } from '@/lib/astrologia/mapa';
+import { pontosExtrasEm } from '@/lib/astrologia/pontos';
 import { TEXTO_DAS_PASSAGENS_DO_RETORNO, TEXTO_DA_REVOLUCAO, TEXTO_DO_RETORNO, TEXTO_SEM_HORA_DA_REVOLUCAO } from '@/lib/astrologia/textos';
 import { grauNoSigno } from '@/lib/astrologia/zodiaco';
-import { GlifoAstro } from './Glifos';
+import { GlifoAstro, GlifoCorpo } from './Glifos';
 import { diaCurto, itemDoAstroNoCeu, type Item } from './itens';
 import { Leitura } from './Leitura';
 import { ListaDeAstros, Secao } from './Listas';
@@ -50,19 +51,19 @@ export function Ciclos({ mapa, nascimento, agora }: { mapa: Mapa; nascimento: st
       </button>
       {revolucao.aproximada && <p className="astro-nota">{TEXTO_SEM_HORA_DA_REVOLUCAO}</p>}
       <button type="button" className="astro-link" aria-expanded={ceuAberto} onClick={() => setCeuAberto(!ceuAberto)}>{ceuAberto ? 'Esconder o céu desse instante' : 'Ver o céu desse instante'}</button>
-      {ceuAberto && <ListaDeAstros astros={ceuDaRevolucao.posicoes} itemDe={itemDoAstroNoCeu} onAbrir={setAberto} />}
+      {ceuAberto && <ListaDeAstros astros={ceuDaRevolucao.posicoes} pontos={pontosExtrasEm(revolucao.quando, ceuDaRevolucao.posicoes[0].longitude, ceuDaRevolucao.posicoes[1].longitude, null)} itemDe={itemDoAstroNoCeu} onAbrir={setAberto} />}
       <p className="astro-nota">Horário do relógio deste aparelho. O céu do instante é o mesmo em qualquer lugar; o Ascendente da revolução depende de onde você estiver, e fica de fora.</p>
     </Secao>}
 
-    <Secao titulo="Retornos de Saturno e de Júpiter">
+    <Secao titulo="Retornos de Saturno, Júpiter e Quíron">
       <ul className="astro-transitos">{lista.map(r => <li key={`${r.astro}-${r.numero}`}><button type="button" onClick={() => abrirRetorno(r)}>
-        <span className="astro-par"><GlifoAstro astro={r.astro} /></span>
+        <span className="astro-par"><GlifoCorpo corpo={r.astro} /></span>
         <span>{tituloDoRetorno(r)}</span>
         <span aria-hidden="true" />
         <small>{[periodo(r, agora), `por volta dos ${r.idade} anos`, r.situacao === 'agora' ? 'em curso' : r.situacao === 'passou' ? 'já passou' : ''].filter(Boolean).join(' · ')}</small>
       </button></li>)}</ul>
       {retornos.length > POUCOS && <button type="button" className="astro-link" onClick={() => setTodos(!todos)}>{todos ? 'Mostrar menos' : `Ver todos (${retornos.length})`}</button>}
-      <p className="astro-nota">O ponto é o lugar de Saturno e de Júpiter no seu nascimento; o retorno é quando o astro passa de novo por ele.</p>
+      <p className="astro-nota">O ponto é o lugar de Saturno, de Júpiter e de Quíron no seu nascimento; o retorno é quando o astro passa de novo por ele.</p>
     </Secao>
 
     <Leitura item={aberto} doCeu onClose={() => setAberto(null)} />

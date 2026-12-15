@@ -4,7 +4,9 @@ import { lunarSnapshot, nextLunarQuarters } from '@/components/temporal/celestia
 import { useHemisphereView } from '@/components/temporal/celestial/useHemisphereView';
 import { useLiveDate } from '@/components/temporal/celestial/useLiveDate';
 import { ceuEm, DIAS_DE_MUDANCAS, proximasMudancas } from '@/lib/astrologia/ceu';
+import { aspectosDosPontos, juntarAspectos, type Aspecto, type CorpoComAspecto } from '@/lib/astrologia/aspectos';
 import { dicasDoCeu } from '@/lib/astrologia/dicas';
+import { pontosExtrasEm } from '@/lib/astrologia/pontos';
 import { grauNoSigno, textoDaPosicao } from '@/lib/astrologia/zodiaco';
 import { Dicas } from './Dicas';
 import { DiarioDoCeu, HumorEALua } from './DiarioDoCeu';
@@ -25,7 +27,10 @@ export function CeuDeHoje() {
   const lua = useMemo(() => lunarSnapshot(agora), [agora]);
   const fases = useMemo(() => nextLunarQuarters(agora), [agora]);
   const mudancas = useMemo(() => proximasMudancas(agora), [agora]);
-  const dicas = useMemo(() => dicasDoCeu(ceu), [ceu]);
+  // Sem lugar não há casas nem Parte da Fortuna: ficam Quíron, Lilith e os Nodos.
+  const pontos = useMemo(() => pontosExtrasEm(agora, ceu.posicoes[0].longitude, ceu.posicoes[1].longitude, null), [agora, ceu]);
+  const dicas = useMemo(() => dicasDoCeu(ceu, pontos), [ceu, pontos]);
+  const aspectos = useMemo(() => juntarAspectos<Aspecto<CorpoComAspecto>>(ceu.aspectos, aspectosDosPontos(ceu.posicoes, pontos)), [ceu, pontos]);
   const [hemisferio] = useHemisphereView();
   const [aberto, setAberto] = useState<Item | null>(null);
 
@@ -47,11 +52,11 @@ export function CeuDeHoje() {
 
     <p className="astro-resumo">{retrogrados.length ? `Em movimento retrógrado: ${retrogrados.join(', ')}.` : 'Nenhum astro retrógrado agora.'}</p>
 
-    <Roda astros={ceu.posicoes} aspectos={ceu.aspectos} angulos={null} itemDe={itemDoAstroNoCeu} onAbrir={setAberto}
-      descricao="Roda do céu de agora, com os dez astros no zodíaco. A mesma informação está nas listas abaixo." />
+    <Roda astros={ceu.posicoes} pontos={pontos} aspectos={aspectos} angulos={null} itemDe={itemDoAstroNoCeu} onAbrir={setAberto}
+      descricao="Roda do céu de agora, com os astros, Quíron, Lilith e os Nodos no zodíaco. A mesma informação está nas listas abaixo." />
 
-    <Secao titulo="Onde está cada astro"><ListaDeAstros astros={ceu.posicoes} itemDe={itemDoAstroNoCeu} onAbrir={setAberto} /></Secao>
-    <Secao titulo="Aspectos de hoje"><ListaDeAspectos aspectos={ceu.aspectos} onAbrir={setAberto} /></Secao>
+    <Secao titulo="Onde está cada astro"><ListaDeAstros astros={ceu.posicoes} pontos={pontos} itemDe={itemDoAstroNoCeu} onAbrir={setAberto} /></Secao>
+    <Secao titulo="Aspectos de hoje"><ListaDeAspectos aspectos={aspectos} onAbrir={setAberto} /></Secao>
 
     <Secao titulo="Próximas mudanças de signo">
       {mudancas.length ? <ul className="astro-mudancas">{mudancas.map(mudanca => <li key={`${mudanca.name}-${mudanca.date.getTime()}`}>
