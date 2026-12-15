@@ -23,6 +23,7 @@ const BANCOS: Record<string, () => Promise<readonly PerguntaDeNivel[]>> = {
   en: () => import('./nivelamento-ingles').then(m => m.PERGUNTAS_DE_NIVEL_INGLES),
   es: () => import('./nivelamento-espanhol').then(m => m.PERGUNTAS_DE_NIVEL_ESPANHOL),
   it: () => import('./nivelamento-italiano').then(m => m.PERGUNTAS_DE_NIVEL_ITALIANO),
+  fr: () => import('./nivelamento-frances').then(m => m.PERGUNTAS_DE_NIVEL_FRANCES),
 };
 export const temNivelamento = (codigo: string | null) => !!codigo && !!BANCOS[codigo];
 /** Baixa as perguntas do idioma; só quando a aba é aberta. */
