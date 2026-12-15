@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, Check, Dumbbell, Play } from 'lucide-react';
+import { ArrowUpRight, Check, Play } from 'lucide-react';
 import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import { FitnessGlyph } from '@/components/fitness-kit/FitnessGlyph';
 import { useAppStore } from '@/stores/appStore';
@@ -51,7 +51,9 @@ export function CartaoTreino({ tamanho }: { tamanho: TamanhoCartao }) {
     <Play size={14} aria-hidden="true" />{continuar ? 'Continuar' : 'Executar'}</button>;
 
   const selo = <span className="sp-treino-selo" data-feito={situacao === 'feito' ? '' : undefined} aria-hidden="true">
-    {situacao === 'feito' ? <Check size={26} /> : foco ? <FitnessGlyph name={foco.icon} size={32} /> : <Dumbbell size={26} />}</span>;
+    {situacao === 'feito' ? <Check size={26} />
+      /* Sem um foco de verdade (nada escolhido, ou treino misto), vale o halter do próprio módulo. */
+      : template && foco.icon !== 'mixed' ? <FitnessGlyph name={foco.icon} size={32} /> : <ArcaneIcon name="treino" size={34} />}</span>;
   const cabeca = <header className="sp-cabeca"><ArcaneIcon name="treino" size={22} className="sp-sigilo" />
     {/* No menor não há botão: com uma sessão aberta, o cartão leva direto a ela. */}
     <h3><Link className="sp-esticado" to={tamanho === '1x1' && continuar ? continuar : '/fitness'} aria-label={`Treinos: ${nome}.${detalhe ? ` ${detalhe}.` : ''}`}>Treinos</Link></h3>
