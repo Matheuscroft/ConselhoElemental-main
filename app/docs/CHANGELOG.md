@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 15/12/2026 · `2c4708d` · Idiomas, mapas sob demanda: cada um dos 8 mapas virou arquivo à parte, baixado só quando o idioma é usado; o pacote principal do app caiu de 296 KB para 214 KB. Telas esperam o mapa (`useMapas`); sem mudança de dados nem de pontos.
 - 15/12/2026 · `3b8db1e` · Idiomas, pontuação 70/30 (aprovada por Matheus): ao ligar um livro da Biblioteca a um idioma, o livro passa a ter Comunicação › Idiomas como área secundária e a Leitura divide 70/30 pela divisão de áreas que já existe; a Leitura paga uma vez só. Opcional na hora de ligar; desligar ou remover o idioma devolve a área do gênero; sessões já feitas não mudam. Sem migração.
 - 15/12/2026 · `b8d2d50` · Astrolábio: textos próprios de todas as ligações entre duas pessoas (os 105 pares de pontos: 201 por afinidade, encontro e tensão, e 27 com o Ascendente e o Meio do Céu), em revisão.
 - 15/12/2026 · `8a6f959` · Astrolábio: textos próprios da moldura dos trânsitos (tom do astro, Ascendente e Meio do Céu, o mesmo ponto: 85) e das comparações entre duas pessoas (11 pares: 55), em revisão.
