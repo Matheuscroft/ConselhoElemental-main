@@ -80,6 +80,13 @@
 .idiomas-cartao-revisao strong { font-size: var(--ds-fluid-title); font-family: var(--ds-font-heading); font-weight: 500; }
 .idiomas-provas .idiomas-acoes input { max-width: 160px; }
 
+.idiomas-alternativas { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+.idiomas-alternativas legend { display: grid; gap: 4px; margin-bottom: 8px; padding: 0; }
+.idiomas-alternativas legend strong { font-size: var(--ds-fluid-title); font-weight: 500; }
+.idiomas-alternativas label { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--ds-border, rgba(255,255,255,.14)); border-radius: 10px; cursor: pointer; }
+.idiomas-alternativas input { width: 20px; height: 20px; min-height: 0; flex: none; }
+.idiomas-erros small { display: block; }
+
 .idiomas-dividir { display: flex !important; align-items: center; gap: 8px; flex-basis: 100%; }
 .idiomas-dividir input { width: 20px; height: 20px; min-height: 0; flex: none; }
 

@@ -252,6 +252,26 @@ test('fase 3: nível por habilidade, palavras com revisão espaçada, provas, li
   assert.deepEqual([s().user.xp_air, s().user.xp_fire], pontos);
 });
 
+test('nivelamento: o store guarda o teste em andamento, o resumo no histórico e nada disso dá pontos', () => {
+  const s = loja(), { id } = s().addIdioma({ codigo: 'en' });
+  const agora = () => s().idiomas[0];
+  const pontosAntes = JSON.stringify(s().habits);
+  const curso = { id: 't1', comecouEm: '2026-12-15', sorteio: Array.from({ length: 36 }, (_, i) => `q${i}`).join(','), respostas: { q0: 1 } };
+  s().guardarNivelamentoEmCurso(id, curso);
+  assert.deepEqual(agora().nivelamentoEmCurso, curso);
+  const feito = { id: 't1', dia: '2026-12-15', nivel: 'A2', blocos: { A1: { acertos: 4, respondidas: 4, passou: true } }, erradas: [] };
+  s().registrarNivelamento(id, feito);
+  assert.equal(agora().nivelamentoEmCurso, undefined, 'terminado, não fica em andamento');
+  assert.deepEqual(agora().nivelamentos, [feito]);
+  s().registrarNivelamento(id, { ...feito, id: 't2', dia: '2026-12-16', nivel: 'B1' });
+  assert.deepEqual(agora().nivelamentos.map(item => item.id), ['t2', 't1']);
+  s().guardarNivelamentoEmCurso(id, curso);
+  s().guardarNivelamentoEmCurso(id, null);
+  assert.equal(agora().nivelamentoEmCurso, undefined, 'descartar apaga');
+  assert.equal(agora().nivelamentos.length, 2);
+  assert.equal(JSON.stringify(s().habits), pontosAntes, 'nenhum ciclo nem ponto mudou');
+});
+
 test('livro ligado ao idioma divide os pontos da leitura 70/30 com Idiomas; desligar devolve a área do gênero; o total não muda', () => {
   const s = loja(), [ingles, espanhol] = ['en', 'es'].map(codigo => s().addIdioma({ codigo }));
   const gramatica = s().addBook({ titulo: 'Grammar', paginas: 300, genero: 'ficcao' });

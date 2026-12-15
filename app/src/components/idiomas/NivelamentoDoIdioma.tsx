@@ -1,0 +1,132 @@
+import { useEffect, useId, useState } from 'react';
+import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { estadoDe, topicosDe, type Idioma } from '@/lib/idiomas/idiomas';
+import {
+  ACERTOS_PARA_PASSAR, ERROS_PARA_PARAR, NAO_SEI, avaliar, carregarPerguntasDeNivel, concluir, novoNivelamento, responder, topicosParaMarcar,
+  type NivelamentoEmCurso, type NivelamentoFeito,
+} from '@/lib/idiomas/nivelamento';
+import type { PerguntaDeNivel } from '@/lib/idiomas/nivelamento-ingles';
+import { ESCALAS } from '@/lib/idiomas/mapa';
+import { useAppStore } from '@/stores/appStore';
+
+const dataBr = (dia: string) => new Date(`${dia}T12:00:00`).toLocaleDateString('pt-BR');
+const NIVEIS: readonly string[] = ESCALAS.cefr;
+const nomeDoNivel = (nivel: string | null) => nivel ?? 'abaixo do A1';
+
+/** A pergunta da vez. Escolher e confirmar são dois passos, para um toque sem querer não valer. */
+function PerguntaDaVez({ pergunta, numero, aoResponder }: { pergunta: PerguntaDeNivel; numero: number; aoResponder: (resposta: number) => void }) {
+  const [escolha, setEscolha] = useState<number | null>(null);
+  return <form className="idiomas-form" onSubmit={event => { event.preventDefault(); if (escolha !== null) aoResponder(escolha); }}>
+    <fieldset className="idiomas-alternativas">
+      <legend><small>Pergunta {numero}</small><strong lang="en">{pergunta.enunciado}</strong></legend>
+      {pergunta.opcoes.map((opcao, posicao) => <label key={opcao}>
+        <input type="radio" name={pergunta.id} checked={escolha === posicao} onChange={() => setEscolha(posicao)} /><span lang="en">{opcao}</span>
+      </label>)}
+      <label><input type="radio" name={pergunta.id} checked={escolha === NAO_SEI} onChange={() => setEscolha(NAO_SEI)} /><span>Não sei</span></label>
+    </fieldset>
+    <div className="idiomas-acoes"><button type="submit" className="ds-botao" disabled={escolha === null}>Responder</button></div>
+  </form>;
+}
+
+/** O que sai de um teste terminado: o nível estimado, o que errou e as ofertas de marcar tópicos. Nada é marcado sozinho. */
+function Resultado({ idioma, banco, curso }: { idioma: Idioma; banco: readonly PerguntaDeNivel[]; curso: NivelamentoEmCurso }) {
+  const [mensagem, setMensagem] = useState('');
+  const { guardarNivelamentoEmCurso, registrarNivelamento, marcarTopicos } = useAppStore.getState();
+  const andamento = avaliar(banco, curso);
+  const topicos = topicosDe(idioma);
+  const nomes = new Map(topicos.map(item => [item.id, item.nome]));
+  const porId = new Map(banco.map(item => [item.id, item]));
+  const erros = curso.sorteio.split(',').map(id => porId.get(id)).filter((item): item is PerguntaDeNivel => !!item && curso.respostas[item.id] !== undefined && curso.respostas[item.id] !== item.certa);
+  const abaixo = topicosParaMarcar(topicos, andamento.nivel, andamento.erradas).filter(item => estadoDe(idioma, item) !== 'domino');
+  const paraEstudar = [...new Set(andamento.erradas)].filter(item => estadoDe(idioma, item) === 'nao-vi');
+
+  return <div>
+    <h3>Nível estimado: {nomeDoNivel(andamento.nivel)}</h3>
+    <p className="idiomas-nota">É uma estimativa só de gramática e vocabulário. Ouvir, falar e escrever não entram, e não vale como certificado nem equivale a um exame oficial.</p>
+    <ul className="idiomas-topicos">{andamento.blocos.map(bloco => <li key={bloco.nivel}>
+      <div className="idiomas-dados"><strong>{bloco.nivel}</strong><small>{bloco.passou ? 'passou' : 'não passou'} · {bloco.acertos} de {bloco.respondidas} certas</small></div>
+    </li>)}</ul>
+
+    {erros.length > 0 && <>
+      <h3>O que você errou</h3>
+      <ul className="idiomas-topicos idiomas-erros">{erros.map(pergunta => {
+        const dada = curso.respostas[pergunta.id];
+        return <li key={pergunta.id}><div className="idiomas-dados">
+          <strong lang="en">{pergunta.enunciado}</strong>
+          <small>{nomes.get(pergunta.topicoId) ?? pergunta.topicoId} · você respondeu: {dada === NAO_SEI ? 'não sei' : pergunta.opcoes[dada]} · certa: <span lang="en">{pergunta.opcoes[pergunta.certa]}</span></small>
+          <small>{pergunta.explicacao}</small>
+        </div></li>;
+      })}</ul>
+    </>}
+
+    <h3>Se quiser, marque no mapa</h3>
+    <p className="idiomas-nota">Nada é marcado sozinho. Marcar não dá pontos.</p>
+    <div className="idiomas-acoes">
+      {abaixo.length > 0 && <button type="button" className="ds-elo" onClick={() => { marcarTopicos(idioma.id, abaixo, 'domino'); setMensagem(`${abaixo.length} tópicos marcados como domino.`); }}>
+        Marcar {abaixo.length} tópicos dos níveis abaixo como domino</button>}
+      {paraEstudar.length > 0 && <button type="button" className="ds-elo" onClick={() => { marcarTopicos(idioma.id, paraEstudar, 'estudando'); setMensagem(`${paraEstudar.length} tópicos marcados como estudando.`); }}>
+        Marcar {paraEstudar.length} tópicos errados como estudando</button>}
+      {!abaixo.length && !paraEstudar.length && <small>Nada a marcar.</small>}
+    </div>
+    <p className="idiomas-mensagem" role="status">{mensagem}</p>
+
+    <div className="idiomas-acoes">
+      <button type="button" className="ds-botao" onClick={() => registrarNivelamento(idioma.id, concluir(banco, curso, dailyDateKey(new Date())))}>Guardar resultado</button>
+      <button type="button" className="ds-elo" onClick={() => guardarNivelamentoEmCurso(idioma.id, null)}>Descartar</button>
+    </div>
+  </div>;
+}
+
+function Historico({ feitos }: { feitos: readonly NivelamentoFeito[] }) {
+  if (!feitos.length) return null;
+  return <>
+    <h3>Seus nivelamentos</h3>
+    <ul className="idiomas-topicos">{feitos.map((feito, posicao) => {
+      const antes = feitos[posicao + 1];
+      const blocos = NIVEIS.filter(nivel => feito.blocos[nivel]).map(nivel => `${nivel} ${feito.blocos[nivel].acertos}/${feito.blocos[nivel].respondidas}`).join(' · ');
+      return <li key={feito.id}><div className="idiomas-dados">
+        <strong>{nomeDoNivel(feito.nivel)}</strong>
+        <small>{[dataBr(feito.dia), antes ? `antes: ${nomeDoNivel(antes.nivel)} em ${dataBr(antes.dia)}` : null, blocos].filter(Boolean).join(' · ')}</small>
+      </div></li>;
+    })}</ul>
+  </>;
+}
+
+/** O nivelamento do idioma: um teste curto de gramática e vocabulário que estima o nível. Não muda pontos. */
+export function NivelamentoDoIdioma({ idioma }: { idioma: Idioma }) {
+  const id = useId();
+  const [banco, setBanco] = useState<readonly PerguntaDeNivel[] | null>(null);
+  const [erro, setErro] = useState('');
+  const { guardarNivelamentoEmCurso } = useAppStore.getState();
+  const curso = idioma.nivelamentoEmCurso ?? null;
+  const feitos = idioma.nivelamentos ?? [];
+
+  useEffect(() => {
+    let vivo = true;
+    carregarPerguntasDeNivel(idioma.codigo).then(perguntas => { if (vivo) setBanco(perguntas); }, () => { if (vivo) setErro('Não foi possível carregar as perguntas.'); });
+    return () => { vivo = false; };
+  }, [idioma.codigo]);
+
+  const andamento = banco && curso ? avaliar(banco, curso) : null;
+  const tente = (acao: () => void) => { try { acao(); setErro(''); } catch (error) { setErro(error instanceof Error ? error.message : 'Não foi possível salvar.'); } };
+
+  return <section aria-labelledby={`${id}-nivel`}>
+    <div className="ds-secao"><h2 id={`${id}-nivel`}>Nivelamento</h2></div>
+    {!banco ? <p className="idiomas-nota" role="status">{erro || 'Preparando as perguntas…'}</p> : <>
+      <p className="idiomas-aviso">Rascunho: as perguntas ainda não foram revisadas por quem domina o inglês. Se alguma estiver errada ou ambígua, não leve o resultado a sério.</p>
+      {!curso && <>
+        <p className="idiomas-nota">Um teste de múltipla escolha, de gramática e vocabulário, que começa no A1 e sobe. Cada nível passa com {ACERTOS_PARA_PASSAR} acertos e o teste para com {ERROS_PARA_PARAR} erros no mesmo nível; "Não sei" conta como erro. No fim você vê o nível estimado e o que errou. É uma estimativa: ouvir, falar e escrever não entram, e nada aqui dá pontos. Você pode parar no meio e continuar depois, e refazer quando quiser.</p>
+        <div className="idiomas-acoes"><button type="button" className="ds-botao" onClick={() => tente(() => guardarNivelamentoEmCurso(idioma.id, novoNivelamento(banco, crypto.randomUUID(), dailyDateKey(new Date()))))}>{feitos.length ? 'Refazer o nivelamento' : 'Começar o nivelamento'}</button></div>
+      </>}
+      {curso && andamento && !andamento.terminou && andamento.proxima && <>
+        <PerguntaDaVez key={andamento.proxima.id} pergunta={andamento.proxima} numero={andamento.respondidas + 1}
+          aoResponder={resposta => tente(() => guardarNivelamentoEmCurso(idioma.id, responder(banco, curso, andamento.proxima!.id, resposta)))} />
+        <div className="idiomas-acoes"><button type="button" className="ds-elo" onClick={() => guardarNivelamentoEmCurso(idioma.id, null)}>Descartar este teste</button></div>
+        <p className="idiomas-nota">Pode sair desta aba: o teste fica guardado onde você parou.</p>
+      </>}
+      {curso && andamento?.terminou && <Resultado idioma={idioma} banco={banco} curso={curso} />}
+      {erro && <p className="idiomas-erro" role="alert">{erro}</p>}
+      {!curso && <Historico feitos={feitos} />}
+    </>}
+  </section>;
+}

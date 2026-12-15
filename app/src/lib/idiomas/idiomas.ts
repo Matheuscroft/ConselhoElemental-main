@@ -4,6 +4,7 @@
  * acrescentou, escondeu ou reordenou. Puro: sem loja, armazenamento ou rede.
  */
 import type { Palavra, Prova } from './conveniencia';
+import { lerEmCurso, lerNivelamentos, type NivelamentoEmCurso, type NivelamentoFeito } from './nivelamento';
 import { ESCALAS, type Escala, type MapaDeIdioma, type Topico, type Trilha } from './mapa';
 
 export const AREA_COMUNICACAO = 'area-comunicacao';
@@ -104,6 +105,9 @@ export interface Idioma {
   provas?: Prova[];
   /** Ids de livros da Biblioteca ligados ao idioma (fase 3). */
   livros?: string[];
+  /** O nivelamento em andamento e os já feitos, do mais recente ao mais antigo; só o inglês tem perguntas por enquanto. */
+  nivelamentoEmCurso?: NivelamentoEmCurso;
+  nivelamentos?: NivelamentoFeito[];
   criadoEm: string;
   /** As listas abaixo existem sempre, mesmo vazias: a junção entre aparelhos é campo a campo. */
   marcas: Record<string, Marca>;
@@ -155,6 +159,8 @@ export function validarIdioma(entrada: EntradaIdioma, id: string, criadoEm: stri
     palavras: atual?.palavras ?? [],
     provas: atual?.provas ?? [],
     livros: atual?.livros ?? [],
+    ...(lerEmCurso(atual?.nivelamentoEmCurso) ? { nivelamentoEmCurso: lerEmCurso(atual?.nivelamentoEmCurso)! } : {}),
+    nivelamentos: lerNivelamentos(atual?.nivelamentos),
     foco: HABILIDADES.map(item => item.id).filter(item => (entrada.foco ?? atual?.foco ?? []).includes(item)),
     marcas: atual?.marcas ?? {},
     proprios: atual?.proprios ?? [],

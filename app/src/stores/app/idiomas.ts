@@ -5,6 +5,7 @@ import {
 } from '@/lib/idiomas/idiomas';
 import { definirNivelDaHabilidade, ligarLivro, mudarProva, novaPalavra, novaProva, revisarPalavra, tirarPalavra, tirarProva, type EntradaDeProva } from '@/lib/idiomas/conveniencia';
 import type { Trilha } from '@/lib/idiomas/mapa';
+import { guardarNivelamento, type NivelamentoEmCurso, type NivelamentoFeito } from '@/lib/idiomas/nivelamento';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { completionDay } from '@/lib/cycles/completion-day';
 import type { Habit, RecurrenceConfig, RecurrenceType } from '@/types';
@@ -105,6 +106,18 @@ export const createIdiomasSlice = (set: StoreSet, get: StoreGet) => {
     addProva: (id: string, entrada: EntradaDeProva) => { trocar(novaProva(achar(id), entrada, crypto.randomUUID())); },
     updateProva: (id: string, provaId: string, entrada: EntradaDeProva) => { trocar(mudarProva(achar(id), provaId, entrada)); },
     removeProva: (id: string, provaId: string) => { trocar(tirarProva(achar(id), provaId)); },
+    /** Guarda (ou, com `null`, descarta) o nivelamento em andamento. As regras rodam na tela; aqui só se guarda. Não muda pontos. */
+    guardarNivelamentoEmCurso: (id: string, curso: NivelamentoEmCurso | null) => {
+      const idioma = { ...achar(id) };
+      delete idioma.nivelamentoEmCurso;
+      trocar(curso ? { ...idioma, nivelamentoEmCurso: curso } : idioma);
+    },
+    /** Põe o teste terminado no histórico e encerra o que estava em andamento. */
+    registrarNivelamento: (id: string, feito: NivelamentoFeito) => {
+      const idioma = { ...achar(id) };
+      delete idioma.nivelamentoEmCurso;
+      trocar({ ...idioma, nivelamentos: guardarNivelamento(idioma.nivelamentos, feito) });
+    },
     /**
      * Liga um livro da Biblioteca ao idioma. Com `dividirPontos` (Matheus, 11/12/2026), o livro passa a ter Comunicação › Idiomas como
      * área secundária: a Leitura paga uma vez só e 30% vai para Idiomas (70/30, pela divisão de áreas que já existe). Desligar devolve
