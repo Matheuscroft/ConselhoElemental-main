@@ -9,6 +9,8 @@ import type { CorpoComAspecto, TipoDeAspecto } from './aspectos';
 import type { PontoExtraId } from './pontos';
 import { textoProprioDoAspecto } from './textos-aspectos';
 import { PONTO_NA_CASA, PONTO_NO_SIGNO, temTextoProprio } from './textos-pontos-extras';
+import { TOM_DO_TRANSITO, TRANSITO_SOBRE_O_ANGULO, TRANSITO_SOBRE_O_MESMO } from './textos-transitos';
+import { textoProprioDaLigacao } from './textos-relacoes';
 import { ASTRO_NA_CASA } from './textos-casas';
 import { RETROGRADO_NO_SIGNO, type CorpoRetrogrado } from './textos-retrogrados';
 import {
@@ -147,9 +149,20 @@ const ENCONTRO_EM_TRANSITO: Record<TipoDeAspecto, [string, string]> = {
 
 export function textoDoTransito(astro: CorpoComAspecto, nomeDoAstro: string, ponto: PontoNatal, tipo: TipoDeAspecto): string[] {
   const [encontro, pergunta] = ENCONTRO_EM_TRANSITO[tipo];
+  const transitante = astro === 'lua' ? null : astro;
+  const encontroGenerico = `Nesse período, ${encontro}.`;
+  let miolo: string[] = [encontroGenerico];
+  if (transitante) {
+    const tom = TOM_DO_TRANSITO[transitante];
+    if (ponto === 'ascendente' || ponto === 'meioDoCeu') miolo = [TRANSITO_SOBRE_O_ANGULO[transitante][ponto], encontroGenerico];
+    else {
+      const proprio = astro === ponto ? TRANSITO_SOBRE_O_MESMO[transitante][tipo] : textoProprioDoAspecto(astro, ponto, tipo);
+      if (proprio) miolo = [proprio, tom];
+    }
+  }
   return [
     `${nomeDoAstro} fala de ${temaDoCorpo(astro)}. Neste trânsito, toca um ponto do seu nascimento ligado a ${temaDoPonto(ponto)}.`,
-    `Nesse período, ${encontro}.`,
+    ...miolo,
     `Para refletir: ${pergunta}`,
   ];
 }
@@ -167,9 +180,10 @@ const ENCONTRO_ENTRE_DOIS: Record<TipoDeAspecto, [string, string]> = {
 
 export function textoDaLigacao(meu: PontoNatal, dele: PontoNatal, tipo: TipoDeAspecto, apelido: string): string[] {
   const [encontro, pergunta] = ENCONTRO_ENTRE_DOIS[tipo];
+  const dosAngulos = meu === 'ascendente' || meu === 'meioDoCeu' || dele === 'ascendente' || dele === 'meioDoCeu';
   return [
     `Do seu lado, ${temaDoPonto(meu)}. Do lado de ${apelido}, ${temaDoPonto(dele)}.`,
-    `Entre vocês, os dois temas ${encontro}.`,
+    (!dosAngulos && textoProprioDaLigacao(meu, dele, tipo)) || `Entre vocês, os dois temas ${encontro}.`,
     `Para conversar: ${pergunta}`,
   ];
 }
@@ -282,3 +296,5 @@ export { ASPECTO_COM_LENTOS } from './textos-aspectos-lentos';
 export { ASPECTO_ENTRE_LENTOS } from './textos-aspectos-geracionais';
 export { ASPECTO_DOS_PONTOS } from './textos-aspectos-pontos';
 export { QUIRON_NO_SIGNO, QUIRON_NA_CASA, LILITH_NO_SIGNO, LILITH_NA_CASA, FORTUNA_NO_SIGNO, FORTUNA_NA_CASA } from './textos-pontos-extras';
+export { TOM_DO_TRANSITO, TRANSITO_SOBRE_O_ANGULO, TRANSITO_SOBRE_O_MESMO } from './textos-transitos';
+export { LIGACAO_ENTRE_DOIS } from './textos-relacoes';

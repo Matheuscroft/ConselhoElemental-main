@@ -74,6 +74,31 @@ test('Sol, Lua e Ascendente têm um texto próprio em cada um dos 12 signos', ()
   }
   assert.match(t.textoDoPontoExtra('nodoNorte', 3, 'Câncer', 5)[1], /^Em Câncer/);
   assert.equal(t.textoDoPontoExtra('lilith', 3, 'Câncer', null).length, 2);
+  // Moldura dos trânsitos: tom de 11 astros, 22 sobre os ângulos e 52 sobre o mesmo ponto.
+  const tons = Object.values(t.TOM_DO_TRANSITO);
+  const angulos = Object.values(t.TRANSITO_SOBRE_O_ANGULO).flatMap(a => [a.ascendente, a.meioDoCeu]);
+  const mesmos = Object.values(t.TRANSITO_SOBRE_O_MESMO).flatMap(tipos => Object.values(tipos));
+  assert.equal(tons.length, 11);
+  assert.equal(angulos.length, 22);
+  assert.equal(mesmos.length, 52);
+  assert.equal(new Set([...tons, ...angulos, ...mesmos]).size, 85);
+  // Ligações entre duas pessoas: 11 pares x 5 aspectos = 55 textos.
+  const ligacoes = Object.values(t.LIGACAO_ENTRE_DOIS).flatMap(tipos => Object.values(tipos));
+  assert.equal(Object.keys(t.LIGACAO_ENTRE_DOIS).length, 11);
+  assert.equal(ligacoes.length, 55);
+  assert.equal(new Set(ligacoes).size, 55);
+  for (const texto of [...tons, ...angulos, ...mesmos, ...ligacoes]) assert.doesNotMatch(texto, /\bvocê\b|dinheiro|saúde|doença|destino|morte|sorte|azar|riqueza|financ|\bcura|invest|certamente|\bvai\b|\bvão\b|\bserá\b|\bterá\b|\birá\b/i, texto);
+  const transito = (astro, ponto, tipo) => t.textoDoTransito(astro, 'X', ponto, tipo);
+  assert.ok(transito('saturno', 'lua', 'quadratura').includes(t.textoDoAspecto('saturno', 'lua', 'quadratura')));
+  assert.ok(transito('saturno', 'lua', 'quadratura').includes(t.TOM_DO_TRANSITO.saturno));
+  assert.ok(transito('jupiter', 'ascendente', 'trigono').includes(t.TRANSITO_SOBRE_O_ANGULO.jupiter.ascendente));
+  assert.ok(transito('saturno', 'saturno', 'conjuncao').includes(t.TRANSITO_SOBRE_O_MESMO.saturno.conjuncao));
+  assert.ok(transito('netuno', 'netuno', 'conjuncao').some(frase => frase.startsWith('Nesse período')));
+  assert.equal(transito('marte', 'sol', 'sextil').length, 4);
+  assert.ok(t.textoDaLigacao('sol', 'lua', 'trigono', 'Ana').includes(t.LIGACAO_ENTRE_DOIS['sol-lua'].trigono));
+  assert.ok(t.textoDaLigacao('lua', 'sol', 'trigono', 'Ana').includes(t.LIGACAO_ENTRE_DOIS['sol-lua'].trigono));
+  assert.ok(t.textoDaLigacao('sol', 'ascendente', 'trigono', 'Ana')[1].startsWith('Entre vocês'));
+  assert.ok(t.textoDaLigacao('saturno', 'urano', 'trigono', 'Ana')[1].startsWith('Entre vocês'));
   assert.match(t.textoDoAspecto('quiron', 'sol', 'quadratura'), /^Vontade e ponto sensível/);
   assert.match(t.textoDoAspecto('sol', 'quiron', 'quadratura'), /^Vontade e ponto sensível/);
   assert.match(t.textoDoAspecto('lilith', 'quiron', 'oposicao'), /^Cuidar e recusar/);
