@@ -33,6 +33,11 @@ test('Sol, Lua e Ascendente têm um texto próprio em cada um dos 12 signos', ()
   assert.equal(planetas.length, 18);
   for (const lista of planetas) assert.equal(lista.length, 12);
   assert.equal(new Set(planetas.flat()).size, 216);
+  const retrogrados = Object.values(t.RETROGRADO_NO_SIGNO);
+  assert.equal(retrogrados.length, 9);
+  for (const lista of retrogrados) assert.equal(lista.length, 12);
+  assert.equal(new Set(retrogrados.flat()).size, 108);
+  for (const texto of retrogrados.flat()) assert.doesNotMatch(texto, /\bvocê\b|dinheiro|saúde|doença|destino|morte|certamente|vai (ter|ser|acontecer|ganhar|perder)/i, texto);
   for (const texto of planetas.flat()) assert.doesNotMatch(texto, /\bvocê\b|dinheiro|invest|saúde|doença|destino|morte|certamente|vai (ter|ser|acontecer|ganhar|perder)/i, texto);
   assert.equal(t.TEXTOS_EM_REVISAO, true);
 });

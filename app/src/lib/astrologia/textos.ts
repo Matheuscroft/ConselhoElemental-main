@@ -8,6 +8,7 @@ import type { AstroDeRetorno } from './ciclos';
 import type { CorpoComAspecto, TipoDeAspecto } from './aspectos';
 import type { PontoExtraId } from './pontos';
 import { ASTRO_NA_CASA } from './textos-casas';
+import { RETROGRADO_NO_SIGNO, type CorpoRetrogrado } from './textos-retrogrados';
 import {
   JUPITER_NO_SIGNO, MARTE_NO_SIGNO, MERCURIO_NO_SIGNO, NETUNO_NO_SIGNO, PLUTAO_NO_SIGNO, SATURNO_NO_SIGNO, URANO_NO_SIGNO, VENUS_NO_SIGNO,
 } from './textos-planetas';
@@ -110,6 +111,10 @@ export const textoDoAstroNaCasa = (astro: AstroId, casa: number): string => ASTR
 
 export const textoDaCasa = (casa: number): string => `A casa ${casa} reúne ${TEMA_DA_CASA[casa - 1]}.`;
 
+/** O céu de passagem não é o mapa de ninguém: a frase do retrógrado é outra. */
+export const TEXTO_RETROGRADO_NO_CEU = 'Retrógrado é quando, visto da Terra, o astro parece andar para trás. Enquanto dura, o tema costuma ser lido como tempo de revisar, retomar e olhar de novo.';
+/** O texto próprio do retrógrado no signo; nulo para quem não tem (Sol, Lua, Nodos). */
+export const textoDoRetrogrado = (corpo: string, signo: number): string | null => RETROGRADO_NO_SIGNO[corpo as CorpoRetrogrado]?.[signo] ?? null;
 export const TEXTO_RETROGRADO = 'Retrógrado é quando, visto da Terra, o astro parece andar para trás. No mapa, o tema pode ser vivido primeiro por dentro.';
 
 const RELACAO: Record<TipoDeAspecto, string> = {
@@ -268,3 +273,4 @@ export const textoDasCasasDosNodos = (casaSul: number, casaNorte: number): strin
   `Pelas casas, o ponto de partida toca ${TEMA_DA_CASA[casaSul - 1]}. O convite ao crescimento toca ${TEMA_DA_CASA[casaNorte - 1]}.`;
 export const IDADES_DO_RETORNO_DOS_NODOS = 'Os Nodos levam cerca de 18 anos e meio para dar uma volta. Muitas leituras olham com atenção para os retornos, por volta dos 19, 37, 56 e 74 anos, como tempos de rever o rumo.';
 export { ASTRO_NA_CASA, JUPITER_NO_SIGNO, MARTE_NO_SIGNO, MERCURIO_NO_SIGNO, NETUNO_NO_SIGNO, PLUTAO_NO_SIGNO, SATURNO_NO_SIGNO, URANO_NO_SIGNO, VENUS_NO_SIGNO };
+export { RETROGRADO_NO_SIGNO };
