@@ -13,7 +13,7 @@ import { Contagem } from '@/components/motion/Contagem';
 import { useMotionPreference } from '@/components/motion/useMotionPreference';
 import { Mago } from '@/components/personagem/Mago';
 import { tocarToque } from '@/lib/audio';
-import { ACENTO, AURA } from '@/lib/design/palette';
+import { AURA } from '@/lib/design/palette';
 import {
   ANEL,
   CARTAO_INICIO,
@@ -30,6 +30,7 @@ import {
   niveisDosElementos,
 } from '@/lib/cerimonia/nivel';
 import { lerPersonagem } from '@/lib/personagem/personagem';
+import { HEXAGONO } from '@/components/quests/BrasaoDaTrilha';
 import { useAppStore } from '@/stores/appStore';
 import type { CenaDaAscensao, LayoutDaAscensao } from './ascensao-cena';
 import './cerimonia-de-nivel.css';
@@ -58,19 +59,37 @@ const PONTA = 0.012;
 const FIM_DO_LOOP = ROTEIRO.cartoes;
 const OURO = '#ffd45a';
 
-/** The jagged ("cut") edge of the band: zig-zag points along the top, then back along the bottom. */
-const DENTES = 14;
-const ZIGUE = (() => {
-  const topo = Array.from({ length: DENTES + 1 }, (_, i) => `${((i / DENTES) * 100).toFixed(2)}% ${i % 2 ? 16 : 0}%`);
-  const base = Array.from({ length: DENTES + 1 }, (_, i) => `${(((DENTES - i) / DENTES) * 100).toFixed(2)}% ${i % 2 ? 100 : 84}%`);
-  return `polygon(${[...topo, ...base].join(', ')})`;
+/**
+ * The portrait's gothic arch (ogival top, straight base) as points in percent of
+ * its box. `escala` grows it around the centre: the wipe opens from a bigger copy
+ * of the same polygon, so the two interpolate point by point.
+ */
+const PONTOS_DO_ARCO = (() => {
+  const mola = 38;
+  const ay = mola / Math.sin(Math.PI / 3);
+  const passos = 9;
+  const direita = Array.from({ length: passos }, (_, i) => {
+    const o = (i / (passos - 1)) * (Math.PI / 3);
+    return { x: 100 * Math.cos(o), y: mola - ay * Math.sin(o) };
+  });
+  const esquerda = direita.map((q) => ({ x: 100 - q.x, y: q.y }));
+  // Left side up, left arc to the apex, right arc down, right side down.
+  return [{ x: 0, y: 100 }, ...esquerda, ...direita.slice(0, -1).reverse(), { x: 100, y: 100 }];
 })();
+const poligono = (escala: number) =>
+  `polygon(${PONTOS_DO_ARCO.map((q) => `${(50 + (q.x - 50) * escala).toFixed(2)}% ${(50 + (q.y - 50) * escala).toFixed(2)}%`).join(', ')})`;
+const ARCO = poligono(1);
+const ARCO_ABERTO = poligono(1.6);
+const caminhoDoArco = (escala: number) =>
+  `M${PONTOS_DO_ARCO.map((q) => `${(50 + (q.x - 50) * escala).toFixed(2)} ${(50 + (q.y - 50) * escala).toFixed(2)}`).join('L')}Z`;
+const CAMINHO_ARCO = caminhoDoArco(1);
+const CAMINHO_ARCO_INTERNO = caminhoDoArco(0.93);
 
 /** Deterministic noise: the same ceremony always looks the same. */
 const ruido = (i: number, k: number) => ((Math.sin((i + 1) * k) * 43758.5453) % 1 + 1) % 1;
 
-/** Square confetti thrown from both sides: gold and the four elements. */
-const CORES_DO_CONFETE = [OURO, ACENTO.fogo, ACENTO.agua, ACENTO.ar, ACENTO.terra, '#fff1c2'] as const;
+/** Gold motes thrown from both sides. */
+const CORES_DO_CONFETE = [OURO, '#fff1c2', '#e9c880', '#d5b66f', '#fff8e6'] as const;
 const CONFETES = Array.from({ length: 30 }, (_, i) => {
   const lado = i % 2 ? 1 : -1;
   return {
@@ -79,7 +98,7 @@ const CONFETES = Array.from({ length: 30 }, (_, i) => {
     sobe: -(110 + ruido(i, 78.233) * 190),
     cai: 60 + ruido(i, 37.719) * 160,
     giro: (ruido(i, 4.581) - 0.5) * 900,
-    tam: 6 + Math.round(ruido(i, 9.131) * 7),
+    tam: 3 + Math.round(ruido(i, 9.131) * 4),
     cor: CORES_DO_CONFETE[i % CORES_DO_CONFETE.length],
     atraso: Math.round(ruido(i, 21.17) * 420),
   };
@@ -87,6 +106,17 @@ const CONFETES = Array.from({ length: 30 }, (_, i) => {
 
 /** Sparks of the CSS version of the burst (no WebGL): direction in degrees, distance in px. */
 const FAISCAS_CSS = Array.from({ length: 16 }, (_, i) => ({ ang: (360 / 16) * i + (i % 2 ? 7 : -7), dist: 120 + ruido(i, 31.3) * 140 }));
+
+/** The slow gold dust of the final frame (CSS only, so it needs no loop). */
+const POEIRA = Array.from({ length: 16 }, (_, i) => ({
+  x: 4 + ruido(i, 17.3) * 92,
+  y: 8 + ruido(i, 53.9) * 84,
+  tam: 2 + Math.round(ruido(i, 8.7) * 2),
+  sobe: 40 + ruido(i, 29.1) * 90,
+  lado: (ruido(i, 3.3) - 0.5) * 30,
+  ciclo: 5 + ruido(i, 61.7) * 5,
+  atraso: ruido(i, 13.7) * 6,
+}));
 
 const ms = (n: number) => `${n}ms`;
 
@@ -119,12 +149,56 @@ function AnelSvg({ fracao, mascara, fioRef, recorteRef, pontaRef }: TracosDoAnel
   );
 }
 
-/** The soft gold level seal that stands in for the mage when none was created. */
-function Emblema({ numero }: { numero: number }) {
+/** The hexagonal level seal: deep navy enamel, an embossed gold frame, an inner fillet and the number. */
+function Selo({ numero, novo, grande }: { numero: number; novo: boolean; grande?: boolean }) {
+  const id = `cn-selo-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const vertices = [[80, 10], [140, 45], [140, 115], [80, 150], [20, 115], [20, 45]] as const;
+  const recuo = (k: number) => `translate(80 80) scale(${k}) translate(-80 -80)`;
   return (
-    <div className="cn-emblema" aria-hidden="true">
-      <span className="cn-emblema__aro" />
-      <strong className="cn-emblema__numero" data-n={numero}>{numero}</strong>
+    <div className="cn-selo" data-grande={grande ? 'true' : 'false'} aria-hidden="true">
+      <div key={numero} className="cn-selo__giro" data-novo={novo}>
+        <svg className="cn-selo__svg" viewBox="8 2 144 156" focusable="false">
+          <defs>
+            <linearGradient id={`${id}-latao`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#fff1c2" />
+              <stop offset="0.28" stopColor="#e2c27a" />
+              <stop offset="0.6" stopColor="#a87b2c" />
+              <stop offset="1" stopColor="#5e4015" />
+            </linearGradient>
+            <linearGradient id={`${id}-bisel`} x1="1" y1="1" x2="0" y2="0">
+              <stop offset="0" stopColor="#f6dc9a" />
+              <stop offset="0.5" stopColor="#8a6120" />
+              <stop offset="1" stopColor="#3f2a0c" />
+            </linearGradient>
+            <radialGradient id={`${id}-esmalte`} cx="0.5" cy="0.3" r="0.8">
+              <stop offset="0" stopColor="#2c4f86" />
+              <stop offset="0.55" stopColor="#16305a" />
+              <stop offset="1" stopColor="#0a1730" />
+            </radialGradient>
+            <linearGradient id={`${id}-brilho`} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#fff" stopOpacity="0" />
+              <stop offset="0.5" stopColor="#fffbe6" stopOpacity="0.85" />
+              <stop offset="1" stopColor="#fff" stopOpacity="0" />
+            </linearGradient>
+            <clipPath id={`${id}-forma`}><path d={HEXAGONO} /></clipPath>
+          </defs>
+          <path className="cn-selo__sombra" d={HEXAGONO} transform="translate(0 5)" />
+          <path d={HEXAGONO} fill={`url(#${id}-latao)`} />
+          <path d={HEXAGONO} transform={recuo(0.9)} fill={`url(#${id}-bisel)`} />
+          <path d={HEXAGONO} transform={recuo(0.83)} fill={`url(#${id}-esmalte)`} />
+          <path className="cn-selo__filete" d={HEXAGONO} transform={recuo(0.76)} />
+          <path className="cn-selo__luz" d="M22 112V47L80 13" />
+          {vertices.map(([x, y]) => <circle key={`${x}-${y}`} className="cn-selo__rebite" cx={x} cy={y} r={3.2} />)}
+          <g clipPath={`url(#${id}-forma)`}>
+            <rect className="cn-selo__varre" x={-60} y={0} width={60} height={160} fill={`url(#${id}-brilho)`} />
+          </g>
+          {novo ? <path className="cn-selo__onda" d={HEXAGONO} /> : null}
+        </svg>
+        <span className="cn-selo__miolo">
+          <span className="cn-selo__rotulo">Nível</span>
+          <span className="cn-selo__numero" data-d={String(numero).length}>{numero}</span>
+        </span>
+      </div>
     </div>
   );
 }
@@ -132,9 +206,9 @@ function Emblema({ numero }: { numero: number }) {
 /**
  * The ceremony for the mage's level, in the beat of a "perfect lesson" screen:
  * a diagonal band cuts across with the mage and the title, a burst of light
- * (WebGL god rays and sparks) clears the screen, a circular wipe closes on the
- * mage, who rises while the XP ring fills, closes and starts again, the level
- * number flips, and three stat cards pop in. The script lives in `ROTEIRO`.
+ * (WebGL god rays, a ring of runes and wand-trail sparks) clears the screen, a circular wipe closes on the
+ * mage (in a gothic gold arch), who rises while the XP ring fills, closes and
+ * starts again, the heraldic level seal turns on its Y axis to the new number, and three stat cards pop in. The script lives in `ROTEIRO`.
  *
  * Every element is drawn in its final place; the intro and the entrances only
  * animate towards that, all started by the CSS at mount from the same custom
@@ -357,13 +431,14 @@ export function CerimoniaDeNivel({ de, para, titulo, fracao, fracaoAntes, faltam
     '--t-cartao': ms(CARTAO_INICIO),
     '--t-passo': ms(CARTAO_PASSO),
     '--t-pronto': ms(ROTEIRO.cartoes),
-    '--zigue': ZIGUE,
+    '--arco': ARCO,
+    '--arco-aberto': ARCO_ABERTO,
   } as CSSProperties;
 
   const cartoes = [
-    { rotulo: 'Nível', cor: OURO, legenda: 'alcançado' },
-    { rotulo: 'Maestria', cor: ACENTO.ar, legenda: 'seu título' },
-    { rotulo: 'Próximo', cor: ACENTO.agua, legenda: `faltam para o nível ${proximo}` },
+    { rotulo: 'Nível', tipo: 'nivel', legenda: 'alcançado' },
+    { rotulo: 'Maestria', tipo: 'maestria', legenda: 'seu título' },
+    { rotulo: 'Próximo', tipo: 'proximo', legenda: `faltam para o nível ${proximo}` },
   ] as const;
 
   return (
@@ -396,7 +471,11 @@ export function CerimoniaDeNivel({ de, para, titulo, fracao, fracaoAntes, faltam
           </div>
         )}
         <div className="cn-faixa cn-faixa--sombra" />
-        <div className="cn-faixa" />
+        <div className="cn-faixa">
+          <i className="cn-faixa__borda cn-faixa__borda--cima" />
+          <i className="cn-faixa__borda cn-faixa__borda--baixo" />
+          <i className="cn-faixa__po" />
+        </div>
         <h2 className="cn-titulo">Novo nível!</h2>
         {CONFETES.map((c, i) => (
           <i
@@ -418,18 +497,59 @@ export function CerimoniaDeNivel({ de, para, titulo, fracao, fracaoAntes, faltam
 
       <div className="cn-palco" ref={palcoRef} aria-hidden="true" />
 
+      <div className="cn-poeira" aria-hidden="true">
+        {POEIRA.map((m, i) => (
+          <i
+            key={i}
+            style={{
+              '--x': `${m.x.toFixed(1)}%`,
+              '--y': `${m.y.toFixed(1)}%`,
+              '--tam': `${m.tam}px`,
+              '--sobe': `${m.sobe.toFixed(0)}px`,
+              '--lado': `${m.lado.toFixed(0)}px`,
+              '--ciclo': `${m.ciclo.toFixed(2)}s`,
+              '--atraso': `${m.atraso.toFixed(2)}s`,
+            } as CSSProperties}
+          />
+        ))}
+      </div>
+
       <div className="cn-resultado">
-        <h2 className="cn-resultado__titulo">Novo nível!</h2>
-        <div className="cn-retrato" ref={retratoRef}>
-          <div className="cn-retrato__corte">
-            <div className="cn-retrato__disco" />
-            {mago ? (
-              <Mago escolhas={mago} quadro="busto" rotulo={`${user?.name ?? 'Seu'}, seu mago`} className="cn-mago" />
-            ) : (
-              <Emblema numero={para} />
-            )}
+        <header className="cn-estandarte">
+          <div className="cn-estandarte__linha">
+            <i className="cn-estandarte__filete cn-estandarte__filete--e" />
+            <h2 className="cn-estandarte__titulo">Novo nível!</h2>
+            <i className="cn-estandarte__filete cn-estandarte__filete--d" />
           </div>
-          <i className="cn-retrato__aro" aria-hidden="true" />
+          <p className="cn-estandarte__sub" aria-hidden="true">Nível {para} alcançado</p>
+        </header>
+
+        <div className="cn-retrato" ref={retratoRef} data-selo={!mago}>
+          {mago ? (
+            <>
+              <div className="cn-retrato__corte">
+                <div className="cn-retrato__disco" />
+                <Mago escolhas={mago} quadro="busto" rotulo={`${user?.name ?? 'Seu'}, seu mago`} className="cn-mago" />
+              </div>
+              <svg className="cn-moldura" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id={`${mascara}-ouro`} x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stopColor="#fff1c2" />
+                    <stop offset="0.45" stopColor="#d5b66f" />
+                    <stop offset="1" stopColor="#7a5418" />
+                  </linearGradient>
+                </defs>
+                <path className="cn-moldura__sombra" d={CAMINHO_ARCO} />
+                <path className="cn-moldura__ouro" d={CAMINHO_ARCO} stroke={`url(#${mascara}-ouro)`} />
+                <path className="cn-moldura__fio" d={CAMINHO_ARCO_INTERNO} />
+              </svg>
+              <i className="cn-floreio cn-floreio--topo" aria-hidden="true" />
+              <i className="cn-floreio cn-floreio--e" aria-hidden="true" />
+              <i className="cn-floreio cn-floreio--d" aria-hidden="true" />
+            </>
+          ) : (
+            <Selo numero={nivelNoNumero} novo={nivelNoNumero === para} grande />
+          )}
         </div>
 
         <div className="cn-anel-caixa" ref={anelRef}>
@@ -448,19 +568,15 @@ export function CerimoniaDeNivel({ de, para, titulo, fracao, fracaoAntes, faltam
           </div>
         </div>
 
-        <div className="cn-nivel" aria-hidden="true">
-          <span className="cn-nivel__rotulo">Nível</span>
-          <span className="cn-nivel__caixa">
-            <span key={nivelNoNumero} className="cn-nivel__valor" data-n={nivelNoNumero} data-novo={nivelNoNumero === para}>
-              {nivelNoNumero}
-              {nivelNoNumero === para ? <i className="cn-nivel__pulso" /> : null}
-            </span>
-          </span>
-        </div>
+        {mago ? (
+          <div className="cn-nivel">
+            <Selo numero={nivelNoNumero} novo={nivelNoNumero === para} />
+          </div>
+        ) : null}
 
         <ul className="cn-cartoes">
           {cartoes.map((c, i) => (
-            <li key={c.rotulo} className="cn-cartao ds-pane" style={{ '--cor': c.cor, '--i': i } as CSSProperties}>
+            <li key={c.rotulo} className="cn-cartao ds-pane" data-tipo-cartao={c.tipo} style={{ '--i': i } as CSSProperties}>
               <span className="cn-cartao__rotulo">{c.rotulo}</span>
               <span className="cn-cartao__valor" data-tipo={i === 1 ? 'texto' : 'numero'}>
                 {i === 0 ? <Contagem valor={nCartoes >= 1 ? para : de} /> : null}

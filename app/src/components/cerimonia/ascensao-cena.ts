@@ -33,7 +33,7 @@ import {
  * The WebGL half of the level-up (loaded with `import()` only when the
  * ceremony opens, so three never reaches the entry bundle). One transparent
  * canvas over the CSS scene draws, in five draw calls at most: the god rays
- * behind the mage, the burst of sparks, the burst at the ring closing, the
+ * and the rune ring round the mage (one pass), the burst of sparks (each with a short wand trail), the burst at the ring closing, the
  * sparks off the ring's tip, and the glowing tip.
  *
  * It owns no clock. The component's loop calls `desenhar(ms, fracao)` once per
@@ -76,6 +76,23 @@ function sementes(quantidade: number): Float32Array {
   return dados;
 }
 
+/** Each spark is drawn `passos + 1` times, lagging one step behind the last: the head and a short wand stroke. */
+function geometriaComRastro(quantidade: number, passos: number): BufferGeometry {
+  const copias = passos + 1;
+  const base = sementes(quantidade);
+  const dados = new Float32Array(quantidade * copias * 4);
+  const rastro = new Float32Array(quantidade * copias);
+  for (let c = 0; c < copias; c += 1) {
+    dados.set(base, c * base.length);
+    rastro.fill(c, c * quantidade, (c + 1) * quantidade);
+  }
+  const geometria = new BufferGeometry();
+  geometria.setAttribute('position', new BufferAttribute(new Float32Array(quantidade * copias * 3), 3));
+  geometria.setAttribute('aSeed', new BufferAttribute(dados, 4));
+  geometria.setAttribute('aRastro', new BufferAttribute(rastro, 1));
+  return geometria;
+}
+
 function geometriaDePontos(quantidade: number): BufferGeometry {
   const geometria = new BufferGeometry();
   geometria.setAttribute('position', new BufferAttribute(new Float32Array(quantidade * 3), 3));
@@ -110,7 +127,7 @@ export function criarCenaDaAscensao(opcoes: OpcoesDaAscensao): CenaDaAscensao | 
 
   const largura0 = typeof window === 'undefined' ? 390 : window.innerWidth;
   const total = quantidadeDeParticulas(largura0);
-  const nExplosao = Math.round(total * 0.35);
+  const nExplosao = Math.round(total * 0.3);
   const nFaiscas = Math.round(total * 0.2);
 
   const cena = new Scene();
@@ -142,7 +159,7 @@ export function criarCenaDaAscensao(opcoes: OpcoesDaAscensao): CenaDaAscensao | 
   raios.frustumCulled = false;
 
   // The burst on the mage and the burst on the closing ring share their buffers.
-  const geoExplosao = geometriaDePontos(nExplosao);
+  const geoExplosao = geometriaComRastro(nExplosao, 3);
   const alcanceMago = { value: 600 };
   const matExplosao = new ShaderMaterial({
     ...aditivo,

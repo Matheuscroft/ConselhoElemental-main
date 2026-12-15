@@ -46,3 +46,14 @@ test('plural, week text and the empty name', () => {
   assert.match(sete, /semana inteira/);
   assert.match(sete, />Continuar</);
 });
+
+test('closed day is one-line title, arch frame and talent cards; ofensiva has seven medallions and a closed chest', () => {
+  const r = html({ momento: { tipo: 'fechado', resumo, ofensiva: 12, acendeu: false }, semana, nome: 'Ana', onFechar() {} });
+  assert.match(r, /<h2 id="mdd-titulo-resumo" class="mdd-titulo">Dia fechado!<\/h2>/);
+  assert.match(r, /mdd-arco/);
+  assert.equal((r.match(/class="mdd-cartao /g) ?? []).length, 3);
+  const o = html({ momento: { tipo: 'acesa', de: 0, para: 1 }, semana, nome: 'Ana', onFechar() {} });
+  assert.equal((o.match(/class="mdd-medalhao"|class="mdd-medalhao /g) ?? []).length, 7);
+  assert.match(o, /mdd-bau/);
+  assert.match(o, /mdd-braseiro/);
+});

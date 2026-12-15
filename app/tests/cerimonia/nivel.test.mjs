@@ -31,9 +31,10 @@ test('sem movimento (SSR) o quadro final já está pronto: sem faixa animada, se
   assert.doesNotMatch(out, /cn-antigo|elemental-body-v1/, 'the old mannequin is gone');
 });
 
-test('sem personagem criado o centro é o selo dourado com o número, e há três cartões', () => {
+test('sem personagem criado o centro é o selo heráldico com o número, e há três cartões', () => {
   const out = html();
-  assert.match(out, /cn-emblema/);
+  assert.match(out, /cn-selo__numero/);
+  assert.match(out, /Nível 5 alcançado/);
   assert.equal((out.match(/class="cn-cartao /g) ?? []).length, 3);
   assert.match(out, />Nível</);
   assert.match(out, />Maestria</);
