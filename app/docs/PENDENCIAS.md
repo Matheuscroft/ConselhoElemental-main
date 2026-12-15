@@ -248,6 +248,7 @@ Módulo para acompanhar o estudo de idiomas em Comunicação › Idiomas: o mapa
 12. [x] **Nivelamento de japonês e escala própria de cada idioma** — 15/12/2026 · `656e3c8`: o teste usa os níveis do banco (JLPT para o japonês) e inclui leitura de caracteres. **Falta:** quem domina o japonês revisar as 60 perguntas; nivelamento de chinês (HSK, 7 níveis) e coreano (TOPIK, 6 níveis, depois de revisado o mapa).
 13. [x] **Nivelamento de chinês** — 15/12/2026 · `78230b4`: 84 perguntas na escala HSK, na mesma aba e com as mesmas regras. **Falta:** quem domina o chinês revisar as perguntas; nivelamento de coreano (TOPIK, 6 níveis), depois de revisado o mapa.
 14. [x] **Título do ciclo de estudo em sequência** — 15/12/2026 · `b767220`: com vários idiomas, o card em Ciclos se chama "Estudar idiomas"; o idioma de cada dia fica na sessão. Com um só, o título leva o nome dele.
+15. [x] **Autoavaliação guiada das habilidades** — 15/12/2026 · `876b9ee`: 90 frases próprias (a grade do Conselho da Europa não foi copiada; ver ADR-012, item Habilidades), sugestão de nível aceita ou descartada pela pessoa, para os idiomas de escala CEFR. **Falta:** quem ensina idiomas revisar as frases; frases nas escalas de japonês (JLPT), coreano (TOPIK) e chinês (HSK); se Matheus quiser o texto oficial, pedir permissão por escrito ao Conselho da Europa.
 
 ## Q. Espiritualidade: astrologia e chakras (Matheus, 10/12/2026)
 
