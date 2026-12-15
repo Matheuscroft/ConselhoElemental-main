@@ -29,6 +29,10 @@ const todos = () => {
 test('Sol, Lua e Ascendente têm um texto próprio em cada um dos 12 signos', () => {
   for (const lista of [t.SOL_NO_SIGNO, t.LUA_NO_SIGNO, t.ASCENDENTE_NO_SIGNO]) assert.equal(lista.length, 12);
   assert.equal(new Set([...t.SOL_NO_SIGNO, ...t.LUA_NO_SIGNO, ...t.ASCENDENTE_NO_SIGNO]).size, 36);
+  const planetas = [t.MERCURIO_NO_SIGNO, t.VENUS_NO_SIGNO, t.MARTE_NO_SIGNO];
+  for (const lista of planetas) assert.equal(lista.length, 12);
+  assert.equal(new Set(planetas.flat()).size, 36);
+  for (const texto of planetas.flat()) assert.doesNotMatch(texto, /\bvocê\b|dinheiro|invest|saúde|doença|destino|morte|certamente|vai (ter|ser|acontecer|ganhar|perder)/i, texto);
   assert.equal(t.TEXTOS_EM_REVISAO, true);
 });
 

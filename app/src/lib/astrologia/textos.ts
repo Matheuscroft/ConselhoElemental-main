@@ -7,6 +7,7 @@ import type { AstroId } from './astros';
 import type { AstroDeRetorno } from './ciclos';
 import type { CorpoComAspecto, TipoDeAspecto } from './aspectos';
 import type { PontoExtraId } from './pontos';
+import { MARTE_NO_SIGNO, MERCURIO_NO_SIGNO, VENUS_NO_SIGNO } from './textos-planetas';
 import type { PontoNatal } from './transitos';
 
 export const TEXTOS_EM_REVISAO = true;
@@ -90,6 +91,9 @@ export const SOBRE_O_MEIO_DO_CEU = 'O Meio do Céu é o ponto mais alto do camin
 export function textoDoAstroNoSigno(astro: AstroId, signo: number, nomeDoAstro: string, nomeDoSigno: string): string {
   if (astro === 'sol') return SOL_NO_SIGNO[signo];
   if (astro === 'lua') return LUA_NO_SIGNO[signo];
+  if (astro === 'mercurio') return MERCURIO_NO_SIGNO[signo];
+  if (astro === 'venus') return VENUS_NO_SIGNO[signo];
+  if (astro === 'marte') return MARTE_NO_SIGNO[signo];
   return `${nomeDoAstro} fala de ${TEMA_DO_ASTRO[astro]}. Em ${nomeDoSigno}, isso pode aparecer ${MODO_DO_SIGNO[signo]}.`;
 }
 
@@ -264,3 +268,4 @@ export const DESTINO_DO_NODO_NORTE: readonly string[] = [
 export const textoDasCasasDosNodos = (casaSul: number, casaNorte: number): string =>
   `Pelas casas, o ponto de partida toca ${TEMA_DA_CASA[casaSul - 1]}. O convite ao crescimento toca ${TEMA_DA_CASA[casaNorte - 1]}.`;
 export const IDADES_DO_RETORNO_DOS_NODOS = 'Os Nodos levam cerca de 18 anos e meio para dar uma volta. Muitas leituras olham com atenção para os retornos, por volta dos 19, 37, 56 e 74 anos, como tempos de rever o rumo.';
+export { MARTE_NO_SIGNO, MERCURIO_NO_SIGNO, VENUS_NO_SIGNO };
