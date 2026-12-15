@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { TAU, faseParaFrente } from '../../src/components/sanctuary/constelacao-fisica.ts';
 import {
-  JANELA_DO_BUSTO, PROFUNDIDADE_DO_ROTULO, PROPORCAO, cobreOProtegido, enquadrar, estadosDasOrbes, marcosDoMago,
-  posicionarRotulos, retangulosSeCruzam,
+  JANELA_DO_BUSTO, PROPORCAO, cobreOProtegido, enquadrar, estadosDasOrbes, marcosDoMago,
 } from '../../src/components/sanctuary/santuario-enquadramento.ts';
 import { balanco, folego, subidaDoPeito } from '../../src/lib/personagem/pulso.ts';
 
@@ -21,7 +20,6 @@ const TELAS = [
 const MAGOS = [];
 for (const forma of ['feminino', 'masculino']) for (const chapeu of [true, false]) MAGOS.push({ forma, chapeu });
 // Tamanhos medidos dos nomes, com folga.
-const ROTULOS = [{ w: 54, h: 26 }, { w: 38, h: 26 }, { w: 55, h: 26 }, { w: 60, h: 28 }];
 
 const enquadramentoDe = (tela, mago) => enquadrar(
   { imagem: { w: 864, h: 1152 }, janela: JANELA_DO_BUSTO, marcos: marcosDoMago(mago.forma, mago.chapeu) },
@@ -78,35 +76,6 @@ test('as esferas dos lados não saem da tela além da margem que o canvas desenh
   }
 });
 
-test('os nomes não colidem entre si, com o rosto, com o pingente nem com a dica de arrastar', () => {
-  for (const tela of TELAS) for (const mago of MAGOS) {
-    const e = enquadramentoDe(tela, mago);
-    // A dica fica centrada no pé da órbita (2% acima da base), com a folga que a Constelação lhe dá.
-    const dica = { x: tela.largura / 2 - 77, y: tela.altura * 0.98 - 28, w: 154, h: 28 };
-    const obstaculos = [
-      { x: e.rosto.x - e.rosto.rx, y: e.rosto.y - e.rosto.ry, w: e.rosto.rx * 2, h: e.rosto.ry * 2 },
-      { x: e.pingente.x - e.pingente.r - 6, y: e.pingente.y - e.pingente.r - 6, w: e.pingente.r * 2 + 12, h: e.pingente.r * 2 + 12 },
-      { x: dica.x - 10, y: dica.y - 10, w: dica.w + 20, h: dica.h + 14 },
-    ];
-    const limites = { x: 2, y: 0, w: e.largura - 4, h: e.altura };
-    for (let i = 0; i < 4; i += 1) {
-      const estados = estadosDasOrbes(ORDEM, faseParaFrente(i, 0), e, [0, 0, 0, 0]);
-      const postos = posicionarRotulos(
-        estados.map((o, indice) => ({ indice, x: o.x, y: o.y, raio: o.diametro / 2, profundidade: o.profundidade })),
-        ROTULOS, obstaculos, limites,
-      );
-      const vistos = postos.filter((p, k) => p.caixa && estados[k].profundidade >= PROFUNDIDADE_DO_ROTULO).map((p) => p.caixa);
-      assert.ok(vistos.length >= 3, 'os nomes da frente e dos lados aparecem');
-      for (let a = 0; a < vistos.length; a += 1) {
-        const c = vistos[a];
-        assert.ok(c.x >= limites.x - 1e-6 && c.x + c.w <= limites.x + limites.w + 1e-6, 'o nome fica dentro da órbita');
-        for (let b = a + 1; b < vistos.length; b += 1) assert.ok(!retangulosSeCruzam(c, vistos[b]), `${tela.vw}px, ${mago.forma}: dois nomes se cruzam`);
-        for (const ob of obstaculos) assert.ok(!retangulosSeCruzam(c, ob), `${tela.vw}px, ${mago.forma}${mago.chapeu ? ' com chapéu' : ''}: um nome cobre um obstáculo com ${ORDEM[i]} na frente`);
-      }
-    }
-  }
-});
-
 test('o fôlego e o balanço lidos pelos efeitos são as mesmas curvas do corpo do mago', () => {
   const cena = ler('src/components/personagem/cena-do-mago.ts');
   assert.ok(cena.includes('float folego = sin(t * 1.45 + 0.35 * sin(t * 0.31));'), 'fôlego igual ao do vertex shader');
@@ -124,4 +93,19 @@ test('o Santuário não usa backdrop-filter (a única exceção do app é a capa
   for (const arquivo of ['src/components/sanctuary/constelacao.css', 'src/pages/elemental-preview.css']) {
     assert.ok(!/backdrop-filter\s*:/.test(ler(arquivo)), `${arquivo} usa backdrop-filter`);
   }
+});
+
+test('a barra de XP no anel cobre comprimento igual para XP igual', async () => {
+  const { parametroDoArco } = await import('../../src/components/sanctuary/santuario-enquadramento.ts');
+  assert.equal(parametroDoArco(0, 160, 26), 0);
+  assert.equal(parametroDoArco(1, 160, 26), 1);
+  // Por simetria, um quarto, metade e três quartos do comprimento caem nos mesmos pontos do parâmetro.
+  for (const f of [0.25, 0.5, 0.75]) assert.ok(Math.abs(parametroDoArco(f, 160, 26) - f) < 1e-3, `${f}`);
+  // Num anel achatado a frente e o fundo são longos: 10% do comprimento anda menos que 10% do parâmetro.
+  assert.ok(parametroDoArco(0.1, 160, 26) < 0.1);
+  // Num círculo, comprimento e parâmetro são o mesmo.
+  assert.ok(Math.abs(parametroDoArco(0.1, 50, 50) - 0.1) < 1e-3);
+  let anterior = 0;
+  for (let f = 0.01; f < 1; f += 0.01) { const p = parametroDoArco(f, 160, 26); assert.ok(p > anterior); anterior = p; }
+  assert.equal(parametroDoArco(Number.NaN, 160, 26), 0);
 });

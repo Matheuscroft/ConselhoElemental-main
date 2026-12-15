@@ -84,6 +84,8 @@ export interface CenaEfeitos {
   /** Where the avatar, its stage, the ring and the orbit are. Call on resize. */
   definirPalco(palco: PalcoDosEfeitos): void;
   definirAura(aura: AuraDosEfeitos): void;
+  /** The mage's progress in the level (0..1), drawn as the bar on the ring's edge. */
+  definirXp(fracao: number): void;
   /** The canvas changed size. */
   redimensionar(): void;
   /** The quality step it runs at (3 best, 1 lowest), for measuring. */

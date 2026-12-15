@@ -244,75 +244,29 @@ export function cobreOProtegido(orbe: Circulo, enq: Enquadramento): boolean {
     || circulosSeCruzam(orbe, enq.pingente);
 }
 
-// ——— Names ———
-
-export interface OrbeParaRotulo {
-  readonly indice: number;
-  readonly x: number;
-  readonly y: number;
-  readonly raio: number;
-  readonly profundidade: number;
-}
-
-export interface RotuloPosto {
-  readonly indice: number;
-  /** Centre x and top y of the name, in orbit px; null when it is hidden (behind the body). */
-  readonly caixa: Retangulo | null;
-}
-
-/** Names of orbs at least this far forward are shown; the ones behind the body stay quiet. */
-export const PROFUNDIDADE_DO_ROTULO = -0.05;
-const VAO = 6;
-
-function sobreposicao(a: Retangulo, b: Retangulo): number {
-  const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
-  const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
-  return w > 0 && h > 0 ? w * h : 0;
-}
+// ——— The XP ring ———
 
 /**
- * Places the names: under each orb by default, above it or beside it when
- * that collides with a name already placed (nearer orbs first), with an
- * obstacle (the hint, the face) or with an orb in front. Always inside `limites`.
+ * Where a fraction of the ring's length falls, as a fraction of the ellipse's
+ * parameter, both counted clockwise from twelve o'clock: a flat ring is long
+ * at the front and the back and short at the sides, so equal XP must cover
+ * equal length, not equal angle.
  */
-export function posicionarRotulos(
-  orbes: readonly OrbeParaRotulo[],
-  tamanhos: readonly { readonly w: number; readonly h: number }[],
-  obstaculos: readonly Retangulo[],
-  limites: Retangulo,
-): RotuloPosto[] {
-  const ordem = orbes.map((_, i) => i).sort((a, b) => orbes[b].profundidade - orbes[a].profundidade);
-  const postos: Retangulo[] = [];
-  const saida: RotuloPosto[] = orbes.map((o) => ({ indice: o.indice, caixa: null }));
-  const naFrente = orbes.filter((o) => o.profundidade >= 0).map((o) => ({ x: o.x - o.raio, y: o.y - o.raio, w: o.raio * 2, h: o.raio * 2, indice: o.indice }));
-  const dentro = (r: Retangulo): Retangulo => ({
-    ...r,
-    x: Math.min(Math.max(r.x, limites.x), limites.x + limites.w - r.w),
-    y: Math.min(Math.max(r.y, limites.y), limites.y + limites.h - r.h),
-  });
-  for (const i of ordem) {
-    const o = orbes[i];
-    if (o.profundidade < PROFUNDIDADE_DO_ROTULO) continue;
-    const { w, h } = tamanhos[i] ?? { w: 0, h: 0 };
-    const lado = o.x < limites.x + limites.w / 2 ? -1 : 1;
-    const candidatos = [
-      { x: o.x - w / 2, y: o.y + o.raio + VAO, w, h },
-      { x: o.x - w / 2, y: o.y - o.raio - VAO - h, w, h },
-      { x: o.x + lado * (o.raio + VAO) - (lado < 0 ? w : 0), y: o.y - h / 2, w, h },
-      { x: o.x - lado * (o.raio + VAO) - (lado > 0 ? w : 0), y: o.y - h / 2, w, h },
-    ].map(dentro);
-    let melhor = candidatos[0];
-    let menor = Infinity;
-    for (const c of candidatos) {
-      let custo = 0;
-      for (const p of postos) custo += sobreposicao(c, p);
-      for (const ob of obstaculos) custo += sobreposicao(c, ob);
-      for (const f of naFrente) if (f.indice !== o.indice) custo += sobreposicao(c, f) * 0.5;
-      if (custo < menor - 1e-6) { menor = custo; melhor = c; }
-      if (custo === 0) break;
-    }
-    postos.push(melhor);
-    saida[i] = { indice: o.indice, caixa: melhor };
+export function parametroDoArco(fracao: number, rx: number, ry: number): number {
+  const f = Math.min(1, Math.max(0, Number.isFinite(fracao) ? fracao : 0));
+  if (f <= 0 || f >= 1 || !(rx > 0) || !(ry > 0)) return f;
+  // Two passes and no array: it runs every frame while the bar fills.
+  const N = 256;
+  const passo = (Math.PI * 2) / N;
+  const trecho = (i: number) => Math.hypot(rx * Math.cos((i + 0.5) * passo), ry * Math.sin((i + 0.5) * passo)) * passo;
+  let total = 0;
+  for (let i = 0; i < N; i += 1) total += trecho(i);
+  const alvo = f * total;
+  let andado = 0;
+  for (let i = 0; i < N; i += 1) {
+    const d = trecho(i);
+    if (andado + d >= alvo) return (i + (alvo - andado) / Math.max(d, 1e-9)) / N;
+    andado += d;
   }
-  return saida;
+  return 1;
 }

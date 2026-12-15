@@ -20,8 +20,8 @@ import {
   passoDaMola, velocidadeSuavizada,
 } from './constelacao-fisica';
 import {
-  FONTE_DO_CORPO_ELEMENTAL, JANELA_DO_BUSTO, PROFUNDIDADE_DO_ROTULO, enquadrar, estadosDasOrbes, marcosDoMago, opacidadeDaProfundidade,
-  posicionarRotulos, type CaixaDoAvatar, type Enquadramento, type FonteDoAvatar, type Retangulo,
+  FONTE_DO_CORPO_ELEMENTAL, JANELA_DO_BUSTO, enquadrar, estadosDasOrbes, marcosDoMago, opacidadeDaProfundidade,
+  type CaixaDoAvatar, type Enquadramento, type FonteDoAvatar, type Retangulo,
 } from './santuario-enquadramento';
 import { dataLocal, pendentesDeHoje, textoDePendentes, vertentesDoElemento } from './constelacao-dados';
 
@@ -66,8 +66,8 @@ const MARGEM_GL = 18;
 /** The parallax of each layer, in px per unit of --par-x/--par-y (the stylesheet's numbers): the canvas and the links move with +9/+5. */
 const PARALAXE = { canvas: [9, 5], palco: [-5, -3], anel: [0, 0] } as const;
 
-/** Where each orb and its name stand: CSS variables only, so the browser never lays the page out again. */
-function pintar(alvos: readonly HTMLElement[], estados: readonly OrbeEstado[], rotulos: readonly ({ x: number; y: number } | null)[]) {
+/** Where each orb stands: CSS variables only, so the browser never lays the page out again. */
+function pintar(alvos: readonly HTMLElement[], estados: readonly OrbeEstado[]) {
   alvos.forEach((alvo) => {
     const indice = Number(alvo.dataset.orbita);
     const e = estados[indice];
@@ -79,12 +79,6 @@ function pintar(alvos: readonly HTMLElement[], estados: readonly OrbeEstado[], r
     alvo.style.setProperty('--orbe-alvo', `${Math.max(48, e.diametro * 1.1).toFixed(1)}px`);
     alvo.style.setProperty('--orbit-opacity', opacidadeDaProfundidade(e.profundidade).toFixed(3));
     alvo.style.zIndex = String(Math.round(e.profundidade * 90) + 100);
-    const rotulo = rotulos[indice];
-    if (rotulo) {
-      delete alvo.dataset.rotuloOculto;
-      alvo.style.setProperty('--rotulo-x', `${rotulo.x.toFixed(1)}px`);
-      alvo.style.setProperty('--rotulo-y', `${rotulo.y.toFixed(1)}px`);
-    } else alvo.dataset.rotuloOculto = '';
   });
 }
 
@@ -210,11 +204,6 @@ export function Constelacao({ fracao }: { fracao: number }) {
   const cliqueBloqueado = useRef(false);
   const reduzidoRef = useRef(reducedMotion);
   const cargasRef = useRef(cargas);
-  const tamanhosDosRotulos = useRef<{ w: number; h: number }[]>([]);
-  const obstaculos = useRef<Retangulo[]>([]);
-  const rotulosAtuais = useRef<({ x: number; y: number } | null)[]>([null, null, null, null]);
-  /** A name is still gliding to its place: keep drawing after the orbs stop, or it freezes halfway, over an orb. */
-  const rotulosAndando = useRef(false);
   reduzidoRef.current = reducedMotion;
   cargasRef.current = cargas;
 
@@ -264,6 +253,10 @@ export function Constelacao({ fracao }: { fracao: number }) {
   const auraRef = useRef(aura);
   auraRef.current = aura;
   useEffect(() => { cenaRef.current?.definirAura(auraRef.current); }, [aura.cor, aura.escala, aura.modalidade, gl]);
+  // The XP bar on the ring's edge (read only: the scene shows the progress, it never changes it).
+  const fracaoRef = useRef(fracao);
+  fracaoRef.current = fracao;
+  useEffect(() => { cenaRef.current?.definirXp(fracao); }, [fracao, gl]);
 
   // WebGL scene: dynamic, so the page never waits for it, and any failure is just the 2D art.
   useEffect(() => {
@@ -287,6 +280,7 @@ export function Constelacao({ fracao }: { fracao: number }) {
         cenaRef.current = cena;
         if (palcoRef.current) cena.definirPalco(palcoRef.current);
         cena.definirAura(auraRef.current);
+        cena.definirXp(fracaoRef.current);
         sujo.current = true;
         setGl('ativo');
         observador = new ResizeObserver(() => { cena?.redimensionar(); sujo.current = true; });
@@ -310,7 +304,6 @@ export function Constelacao({ fracao }: { fracao: number }) {
     const orbit = orbitRef.current;
     if (!orbit) return;
     const alvos = [...orbit.querySelectorAll<HTMLElement>('[data-orbita]')];
-    const nomes = ORDER.map((id) => orbit.querySelector<HTMLElement>(`#ep-entry-${id} .ep-portal-name`));
     let corpo: HTMLElement | null = null;
     const fonte: FonteDoAvatar = mago
       ? { imagem: { w: 864, h: 1152 }, janela: JANELA_DO_BUSTO, marcos: marcosDoMago(mago.forma, mago.chapeu) }
@@ -328,16 +321,6 @@ export function Constelacao({ fracao }: { fracao: number }) {
       orbit.style.setProperty('--orbita-cy', `${e.orbita.cy.toFixed(1)}px`);
       orbit.style.setProperty('--orbita-rx', `${e.orbita.rx.toFixed(1)}px`);
       orbit.style.setProperty('--orbita-ry', `${e.orbita.ry.toFixed(1)}px`);
-      tamanhosDosRotulos.current = nomes.map((n) => ({ w: n?.offsetWidth ?? 0, h: n?.offsetHeight ?? 0 }));
-      // What a name must not cover: the hint to drag, and the face.
-      const caixaDaOrbita = orbit.getBoundingClientRect();
-      const dicaEl = orbit.querySelector<HTMLElement>('.ep-gesto-dica');
-      const r = dicaEl?.getBoundingClientRect();
-      obstaculos.current = [
-        { x: e.rosto.x - e.rosto.rx, y: e.rosto.y - e.rosto.ry, w: e.rosto.rx * 2, h: e.rosto.ry * 2 },
-        { x: e.pingente.x - e.pingente.r - 6, y: e.pingente.y - e.pingente.r - 6, w: e.pingente.r * 2 + 12, h: e.pingente.r * 2 + 12 },
-        ...(r && r.width ? [{ x: r.left - caixaDaOrbita.left - 10, y: r.top - caixaDaOrbita.top - 10, w: r.width + 20, h: r.height + 14 }] : []),
-      ];
       const m = MARGEM_GL;
       palcoRef.current = {
         camadas: camadasDoCorpo,
@@ -377,28 +360,7 @@ export function Constelacao({ fracao }: { fracao: number }) {
       if (!e) return;
       const reduzido = reduzidoRef.current;
       const estados = estadosDasOrbes(ORDER, fase.current, e, cargasRef.current, tocado.current >= 0 ? tocado.current : pairando.current);
-      if (mexeu || sujo.current || rotulosAndando.current) {
-        let andando = false;
-        const postos = posicionarRotulos(
-          estados.map((o, indice) => ({ indice, x: o.x, y: o.y, raio: o.diametro / 2, profundidade: o.profundidade })),
-          tamanhosDosRotulos.current,
-          obstaculos.current,
-          { x: 2, y: 0, w: e.largura - 4, h: e.altura },
-        );
-        // The names glide to a new place instead of jumping; under reduced motion they go at once.
-        const rotulos = postos.map((p, i) => {
-          if (!p.caixa || estados[i].profundidade < PROFUNDIDADE_DO_ROTULO) { rotulosAtuais.current[i] = null; return null; }
-          const alvo = { x: p.caixa.x - estados[i].x, y: p.caixa.y - estados[i].y };
-          const atual = rotulosAtuais.current[i];
-          const k = reduzido || !atual ? 1 : 0.28;
-          const novo = atual ? { x: atual.x + (alvo.x - atual.x) * k, y: atual.y + (alvo.y - atual.y) * k } : alvo;
-          if (Math.abs(alvo.x - novo.x) > 0.3 || Math.abs(alvo.y - novo.y) > 0.3) andando = true;
-          rotulosAtuais.current[i] = novo;
-          return novo;
-        });
-        rotulosAndando.current = andando;
-        pintar(alvos, estados, rotulos);
-      }
+      if (mexeu || sujo.current) pintar(alvos, estados);
       const cena = cenaRef.current;
       if (cena && (!reduzido || sujo.current)) {
         const par = reduzido ? { x: 0, y: 0 } : lerParalaxe(orbit);
@@ -449,7 +411,7 @@ export function Constelacao({ fracao }: { fracao: number }) {
       }
       const naFrente = indiceDaFrente(fase.current);
       if (naFrente !== frente.current) { frente.current = naFrente; setFoco(naFrente); }
-      if (cenaRef.current || mexeu || sujo.current || rotulosAndando.current) desenhar(relogio, mexeu);
+      if (cenaRef.current || mexeu || sujo.current) desenhar(relogio, mexeu);
       if (!cenaRef.current && superficies.length) superficies.forEach((s) => s.paint(relogio));
       sujo.current = false;
       quadro = requestAnimationFrame(tick);
@@ -472,17 +434,6 @@ export function Constelacao({ fracao }: { fracao: number }) {
     // `chaveDoCorpo` covers the figure (its images, form and hat): a new figure is measured again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reducedMotion, glAtivo, anunciar, chaveDoCorpo]);
-
-  // A name that changes size (the one in front is larger) is measured again.
-  useLayoutEffect(() => {
-    const orbit = orbitRef.current;
-    if (!orbit) return;
-    tamanhosDosRotulos.current = ORDER.map((id) => {
-      const n = orbit.querySelector<HTMLElement>(`#ep-entry-${id} .ep-portal-name`);
-      return { w: n?.offsetWidth ?? 0, h: n?.offsetHeight ?? 0 };
-    });
-    sujo.current = true;
-  }, [foco, pendentes]);
 
   // Depth: the scene leans a few pixels toward the finger, or with the phone.
   useParalaxe(orbitRef, !reducedMotion);
@@ -612,9 +563,7 @@ export function Constelacao({ fracao }: { fracao: number }) {
           <Link id={`ep-entry-${id}`} to={elementHref(id)} className="ep-portal" draggable={false} data-indice={index}
             aria-label={`${nome}, nível ${niveis[id]}${pendente > 0 ? `, ${textoDePendentes(pendente)}` : ''}`}
             onPointerEnter={(evento) => { if (evento.pointerType === 'mouse') pairando.current = index; }}
-            onPointerLeave={() => { pairando.current = -1; }}>
-            <span className="ep-portal-name">{nome}{pendente > 0 ? <span className="ep-portal-ponto" aria-hidden="true" /> : null}</span>
-          </Link>
+            onPointerLeave={() => { pairando.current = -1; }} />
         </div>;
       })}</nav>
       {dica ? <p className="ep-gesto-dica ds-pane" aria-hidden="true"><span>‹</span> arraste para girar <span>›</span></p> : null}

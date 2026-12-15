@@ -18,6 +18,8 @@
 /* The effects canvas follows the same parallax as the links, so both stay on the same spot. */
 .ep-efeitos-gl { position: absolute; inset: 0 -18px; width: calc(100% + 36px); height: 100%; z-index: 110; pointer-events: none; visibility: hidden; translate: calc(var(--par-x, 0) * 9px) calc(var(--par-y, 0) * 5px); }
 .ep-orbit[data-gl="true"] .ep-efeitos-gl { visibility: visible; }
+/* With the scene running, the XP bar is drawn by it on the ring's edge; the SVG ring is the bar without WebGL. */
+.ep-orbit[data-gl="true"] .anel-xp { visibility: hidden; }
 /* The scene draws the track itself, its back half hidden by the body. */
 .ep-orbit[data-gl="true"] .ep-orbit-track { display: none; }
 
@@ -39,12 +41,6 @@
   mask: url("/sanctuary/elemental-body-v1.png") center / contain no-repeat;
   animation: ep-aparecer var(--ds-duration-settle) var(--ds-ease) backwards;
 }
-
-/* The front orb is named a little larger, and the ones behind stay quiet but readable. */
-.ep-orbit-position[data-frente] .ep-portal-name { font-size: var(--ds-text-small); border-color: color-mix(in srgb, var(--element-accent) 62%, transparent); }
-/* Behind the body the name rests: the orb is hidden there and its name would float over the mage. */
-.ep-orbit-position[data-rotulo-oculto] .ep-portal-name { opacity: 0; }
-.ep-portal-ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--element-accent); box-shadow: 0 0 8px var(--element-accent); }
 
 /* An element with rituals waiting today breathes slowly: an invitation, not an alarm. */
 .ep-arte-pos[data-pendente] .ep-magic-aura { animation: ep-convite calc(var(--ds-duration-conjure) * 5) ease-in-out infinite; background: radial-gradient(circle, color-mix(in srgb, var(--element-accent) 44%, transparent), transparent 72%); }

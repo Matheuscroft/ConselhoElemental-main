@@ -34,6 +34,7 @@ import {
 } from './efeitos-shaders';
 import { MOTION } from './aura-shader';
 import { codificarDistancia, distanciaComSinal } from './silhueta';
+import { parametroDoArco } from './santuario-enquadramento';
 
 /**
  * The Sanctuary's effects, all in ONE transparent WebGL context laid over the
@@ -326,7 +327,13 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
     uCores: { value: [0, 1, 2, 3].map(() => new Vector3(1, 1, 1)) },
     uFocos: { value: new Vector4() },
     uForca: { value: 1 },
+    uXp: { value: 0 },
+    uXpBrilho: { value: -1 },
+    uXpPulso: { value: 0 },
+    uXpCor: { value: OURO },
   };
+  // The XP bar on the ring's edge: it fills in as the scene arrives and glides to each new value.
+  const xp = { alvo: 0, de: 0, visto: 0, inicio: -1, atraso: 0.7, duracao: 1.8, pulsoDesde: -100, subiu: false, definido: false };
   const runa = malha(geoQuad, material({
     ...aditivo,
     vertexShader: QUAD_VERTEX,
@@ -567,7 +574,26 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
     auraU.uFocoPeso.value = reduzido ? 0.15 : 0.15 + 0.85 * Math.exp(-Math.max(desde, 0) / 0.7) * (desde >= 0 ? 1 : 0);
     auraU.uFino.value = q.passos > 8 ? 1 : 0;
     runaU.uCentro.value.set(anelAtual.x + quadro.paralaxeChao.x, anelAtual.y + quadro.paralaxeChao.y);
-    runaU.uMeio.value.set(anelAtual.rx, anelAtual.ry);
+    // A few px past the ring, so the bar on its edge and its glow are not cut.
+    runaU.uMeio.value.set(anelAtual.rx + 14, anelAtual.ry + 14);
+    const agora = Math.max(ultimoSegundos, 0);
+    if (reduzido) {
+      xp.visto = xp.alvo;
+      runaU.uXpBrilho.value = -1;
+      runaU.uXpPulso.value = 0;
+    } else {
+      if (xp.inicio < 0) {
+        xp.inicio = agora + xp.atraso;
+        if (xp.subiu) xp.pulsoDesde = xp.inicio;
+      }
+      const k = limitar((agora - xp.inicio) / xp.duracao, 0, 1);
+      xp.visto = xp.de + (xp.alvo - xp.de) * (1 - (1 - k) ** 3);
+      const volta = (agora % 5.5) / 5.5;
+      runaU.uXpBrilho.value = xp.visto > 0.02 ? parametroDoArco(xp.visto * volta, anelAtual.rx, anelAtual.ry) : -1;
+      const desde = agora - xp.pulsoDesde;
+      runaU.uXpPulso.value = desde >= 0 ? Math.exp(-desde / 0.9) : 0;
+    }
+    runaU.uXp.value = parametroDoArco(xp.visto, anelAtual.rx, anelAtual.ry);
 
     renderer.setRenderTarget(null);
     renderer.clear();
@@ -627,6 +653,19 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
     });
   }
 
+  const definirXp = (fracao: number) => {
+    const f = Number.isFinite(fracao) ? limitar(fracao, 0, 1) : 0;
+    if (xp.definido && Math.abs(f - xp.alvo) < 1e-5) return;
+    xp.subiu = xp.definido && f > xp.alvo;
+    xp.de = xp.visto;
+    xp.alvo = f;
+    xp.duracao = 1.1 + 1.4 * Math.abs(f - xp.de);
+    xp.atraso = xp.definido ? 0 : 0.7;
+    xp.inicio = -1;
+    xp.definido = true;
+    redesenhar();
+  };
+
   const atualizar = (quadro: QuadroDosEfeitos) => {
     if (!vivo || degradado) return;
     if (typeof document !== 'undefined' && document.hidden) return;
@@ -663,6 +702,6 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
   };
 
   redimensionar();
-  const cena: CenaEfeitos = { atualizar, definirPalco, definirAura, redimensionar, qualidade: () => nivel, parar };
+  const cena: CenaEfeitos = { atualizar, definirPalco, definirAura, definirXp, redimensionar, qualidade: () => nivel, parar };
   return cena;
 };

@@ -337,6 +337,12 @@ void main() {
  * with a band of ticks, an inner circle and four quadrants, one per element,
  * that turn with the orbit. The quadrant of the element at the front fills
  * with its colour; the rest stays a faint engraving in the aura's colour.
+ *
+ * Its outer edge is the mage's XP bar: a faint track all the way round and a
+ * line of gold from twelve o'clock, clockwise, as far as the level has gone,
+ * with a bright tip, a slow glint running along what was earned and a breath
+ * over the whole ring when XP comes in. uXp, uXpBrilho are fractions of the
+ * ellipse's parameter (the page turns arc length into it).
  */
 export const RUNA_FRAGMENT = /* glsl */ `
 uniform vec4 uAnel;
@@ -348,6 +354,10 @@ uniform vec4 uAngulos;
 uniform vec3 uCores[4];
 uniform vec4 uFocos;
 uniform float uForca;
+uniform float uXp;
+uniform float uXpBrilho;
+uniform float uXpPulso;
+uniform vec3 uXpCor;
 varying vec2 vPx;
 ${RUIDO}
 ${SILHUETA}
@@ -362,7 +372,7 @@ float volta(float a) { return a - 6.28318 * floor((a + 3.14159) / 6.28318); }
 void main() {
   vec2 a = (vPx - uChaoParalaxe - uAnel.xy) / uAnel.zw;
   float r = length(a);
-  if (r > 0.97) discard;
+  if (r > 1.12) discard;
   float ang = atan(a.y, a.x);
   float linhas = traco(r - 0.88, 1.3) + 0.8 * traco(r - 0.76, 1.0) + 0.7 * traco(r - 0.4, 1.0);
   float marcas = traco((fract(ang * 7.63944 + uAngulos.x * 7.63944) - 0.5) * 0.1309 * r, 1.0) * step(0.77, r) * step(r, 0.87);
@@ -379,8 +389,25 @@ void main() {
   }
   float vivo = 0.85 + 0.15 * sin(uT * 1.1 + ang * 3.0);
   vec3 cor = (uCor * linhas * 0.42 * vivo + sinais * 0.78) * uForca;
-  if (a.y < 0.0) cor *= 1.0 - corpoCobre(vPx, 0.0);
   cor *= 1.0 - smoothstep(0.9, 0.97, r);
+
+  // The XP bar on the edge. t runs 0..1 clockwise from twelve o'clock.
+  float t = fract(atan(a.x, -a.y) / 6.28318);
+  float fr = max(fwidth(r), 1e-5);
+  float borda = traco(r - 1.0, 1.6);
+  float halo = exp(-pow((r - 1.0) / fr / 5.0, 2.0));
+  float aa = min(fwidth(t), 0.01) * 1.5;
+  float cheio = (1.0 - smoothstep(uXp - aa, uXp, t)) * step(0.0005, uXp);
+  vec2 ponta = (a - vec2(sin(uXp * 6.28318), -cos(uXp * 6.28318))) * uAnel.zw;
+  float dp = length(ponta);
+  float luzDaPonta = step(0.0005, uXp) * (exp(-dp * dp / 10.0) * 0.85 + exp(-dp / 9.0) * 0.3);
+  vec2 g = (a - vec2(sin(uXpBrilho * 6.28318), -cos(uXpBrilho * 6.28318))) * uAnel.zw;
+  float corre = step(0.0, uXpBrilho) * exp(-dot(g, g) / 220.0) * cheio * (borda + halo * 0.6) * 0.75;
+  float linha = borda * (0.16 + 0.35 * uXpPulso) + (borda * 0.85 + halo * 0.26) * cheio;
+  vec3 xp = uXpCor * (linha + corre) + mix(uXpCor, vec3(1.0, 0.95, 0.85), 0.5) * luzDaPonta;
+  cor += xp * uForca;
+
+  if (a.y < 0.0) cor *= 1.0 - corpoCobre(vPx, 0.0);
   cor *= 1.0 - smoothstep(uTela.y - 10.0, uTela.y, vPx.y);
   gl_FragColor = vec4(cor, maxc(cor));
 }
