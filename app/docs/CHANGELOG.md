@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 14/12/2026 · `680b174` · Astrolábio: textos próprios de Mercúrio, Vênus e Marte nos 12 signos, em revisão.
 - 14/12/2026 · `5ab39de` · Movimento no personagem (pedido de Fábio): o mago de Terra e as magas de Água, Terra e Ar agora respiram, piscam e olham, com a luz dos pingentes na cor do elemento. Só os magos de Água e Ar seguem parados. Sem XP, pontos ou migração.
 - 14/12/2026 · `1577d26` · Documentação: a IA fica como funcionalidade futura em todo o app (decisão de Matheus). Com isso, a fase 4 do Oráculo e a fase 2 do Caldeirão estão concluídas; as telas seguem avisando que a IA vem depois.
 - 14/12/2026 · `fa303a8` · Oráculo, fase 4: meus baralhos. A pessoa cadastra os baralhos físicos pelo nome; a leitura física e o cuidado dizem com qual, e o Diário filtra por baralho. Sem arte nova, sem migração, sem pontos.
