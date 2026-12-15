@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import './anel-xp.css';
 
-const ANEL = 'M100 2A98 14 0 1 1 100 30A98 14 0 1 1 100 2';
+const ANEL = 'M100 30A98 14 0 1 1 100 2A98 14 0 1 1 100 30';
 /** How much of the ring the travelling glint covers. */
 const BRILHO = 0.07;
 /** The bright point at the tip of the fill. */
@@ -12,7 +12,8 @@ const PONTA = 0.012;
  * the top is the instrument that announces the number; this is the scene, so it
  * is hidden from assistive tech rather than read out twice.
  *
- * The path starts at twelve o'clock and runs clockwise, normalised to a length
+ * The path starts at the front (six o'clock, nearest the viewer) and runs
+ * clockwise, normalised to a length
  * of 1, so the fill is a single dash offset and never needs to measure.
  *
  * The glint travels the whole ring but is seen only through the fill: a mask

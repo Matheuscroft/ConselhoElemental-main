@@ -3,7 +3,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   Mesh,
-  PerspectiveCamera,
+  OrthographicCamera,
   PlaneGeometry,
   Points,
   Scene,
@@ -14,7 +14,7 @@ import {
 } from 'three';
 import {
   ANEL,
-  CURVA_DO_ANEL,
+  ROTEIRO,
   pixelRatioMaximo,
   pontoDoAnel,
   quantidadeDeParticulas,
@@ -23,18 +23,18 @@ import {
 import {
   EXPLOSAO_VERTEX,
   FAISCAS_VERTEX,
-  ONDAS_FRAGMENT,
-  ONDAS_VERTEX,
   PARTICULA_FRAGMENT,
   PONTA_VERTEX,
+  RAIOS_FRAGMENT,
+  RAIOS_VERTEX,
 } from './ascensao-shaders';
 
 /**
- * The WebGL half of the "Ascension" (loaded with `import()` only when the
+ * The WebGL half of the level-up (loaded with `import()` only when the
  * ceremony opens, so three never reaches the entry bundle). One transparent
- * canvas over the CSS background draws, in a handful of draw calls: the sparks
- * that spiral off the tip of the ring, the burst that flies into the seal, the
- * glowing tip and the shock rings on the floor.
+ * canvas over the CSS scene draws, in five draw calls at most: the god rays
+ * and the rune ring round the mage (one pass), the burst of sparks (each with a short wand trail), the burst at the ring closing, the
+ * sparks off the ring's tip, and the glowing tip.
  *
  * It owns no clock. The component's loop calls `desenhar(ms, fracao)` once per
  * frame, so a hidden tab stops it for free. Buffers are filled once; a frame
@@ -45,38 +45,52 @@ export interface LayoutDaAscensao {
   /** The viewport, in CSS px. */
   readonly largura: number;
   readonly altura: number;
-  /** The ring's centre and radii on screen, in CSS px. */
+  /** The XP ring's centre and radii on screen, in CSS px. */
   readonly anel: { readonly x: number; readonly y: number; readonly rx: number; readonly ry: number };
-  /** Where the burst flies to: the centre of the seal, in CSS px. */
-  readonly alvo: { readonly x: number; readonly y: number };
+  /** Where the light bursts from during the intro: the mage's centre, in CSS px. */
+  readonly mago: { readonly x: number; readonly y: number };
 }
 
 export interface OpcoesDaAscensao {
   /** Where the canvas is appended. */
   readonly palco: HTMLElement;
-  /** The colour of the element that lights the scene, as `#rrggbb`. */
+  /** The colour of the element that tints the sparks, as `#rrggbb`. */
   readonly cor: string;
-  /** Where the ring starts filling from (0..1). */
-  readonly fracaoAntes: number;
   /** Called if the browser takes the GL context away; the caller falls back to CSS. */
   readonly aoPerder: () => void;
 }
 
 export interface CenaDaAscensao {
   medir(layout: LayoutDaAscensao): void;
-  /** `ms`: scene clock; `fracao`: how full the ring is right now (0..1). */
+  /** `ms`: ceremony clock; `fracao`: how full the ring is right now (0..1). */
   desenhar(ms: number, fracao: number): void;
   desmontar(): void;
 }
 
-const FOV = 40;
-/** Share of the particles that are sparks off the tip; the rest is the burst. */
-const PARTE_DAS_FAISCAS = 0.6;
+/** How long the sparks of a burst and of the ring may live (ms): past this nothing is left to draw. */
+const VIDA_MAXIMA = 1700;
 
 function sementes(quantidade: number): Float32Array {
   const dados = new Float32Array(quantidade * 4);
   for (let i = 0; i < dados.length; i += 1) dados[i] = Math.random();
   return dados;
+}
+
+/** Each spark is drawn `passos + 1` times, lagging one step behind the last: the head and a short wand stroke. */
+function geometriaComRastro(quantidade: number, passos: number): BufferGeometry {
+  const copias = passos + 1;
+  const base = sementes(quantidade);
+  const dados = new Float32Array(quantidade * copias * 4);
+  const rastro = new Float32Array(quantidade * copias);
+  for (let c = 0; c < copias; c += 1) {
+    dados.set(base, c * base.length);
+    rastro.fill(c, c * quantidade, (c + 1) * quantidade);
+  }
+  const geometria = new BufferGeometry();
+  geometria.setAttribute('position', new BufferAttribute(new Float32Array(quantidade * copias * 3), 3));
+  geometria.setAttribute('aSeed', new BufferAttribute(dados, 4));
+  geometria.setAttribute('aRastro', new BufferAttribute(rastro, 1));
+  return geometria;
 }
 
 function geometriaDePontos(quantidade: number): BufferGeometry {
@@ -89,7 +103,7 @@ function geometriaDePontos(quantidade: number): BufferGeometry {
 export function criarCenaDaAscensao(opcoes: OpcoesDaAscensao): CenaDaAscensao | null {
   let renderer: WebGLRenderer;
   const canvas = document.createElement('canvas');
-  canvas.className = 'cn-asc__canvas';
+  canvas.className = 'cn-canvas';
   canvas.setAttribute('aria-hidden', 'true');
   try {
     renderer = new WebGLRenderer({
@@ -113,54 +127,74 @@ export function criarCenaDaAscensao(opcoes: OpcoesDaAscensao): CenaDaAscensao | 
 
   const largura0 = typeof window === 'undefined' ? 390 : window.innerWidth;
   const total = quantidadeDeParticulas(largura0);
-  const nFaiscas = Math.round(total * PARTE_DAS_FAISCAS);
-  const nExplosao = total - nFaiscas;
+  const nExplosao = Math.round(total * 0.3);
+  const nFaiscas = Math.round(total * 0.2);
 
   const cena = new Scene();
-  const camera = new PerspectiveCamera(FOV, 1, 1, 4000);
+  // The shaders write clip space from CSS px, so the camera is only a formality.
+  const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   // The shaders write sRGB straight to the canvas, so the colour stays as typed (no colour management).
   const hex = Number.parseInt(opcoes.cor.replace('#', ''), 16) || 0xffffff;
 
   // Uniforms shared by every material, so a frame writes each one once.
   const tela = { value: new Vector2(390, 844) };
-  const centro = { value: new Vector2(195, 600) };
-  const raios = { value: new Vector2(190, 27) };
   const esc = { value: 1 };
-  const dist = { value: 1000 };
   const tempo = { value: 0 };
   const corU = { value: new Vector3(((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255) };
+  const centroMago = { value: new Vector2(195, 350) };
+  const centroAnel = { value: new Vector2(195, 600) };
+  const raiosAnel = { value: new Vector2(190, 27) };
   const lut = { value: tabelaDoAnel(64) };
-  const fecha = { value: ANEL.fecha };
-
-  const comuns = { uT: tempo, uTela: tela, uCentro: centro, uR: raios, uEsc: esc, uDist: dist, uLut: lut, uCor: corU };
-  const preencher = {
-    uFill: { value: new Vector3(ANEL.entrada, ANEL.preenche, opcoes.fracaoAntes) },
-    uCurva: { value: new Vector2(CURVA_DO_ANEL.reta, CURVA_DO_ANEL.quadrada) },
-  };
-  const alvo = { value: new Vector2(195, 150) };
-
   const aditivo = { transparent: true, depthTest: false, depthWrite: false, blending: AdditiveBlending } as const;
 
-  const geoFaiscas = geometriaDePontos(nFaiscas);
-  const matFaiscas = new ShaderMaterial({
+  // The god rays: one quad over the screen.
+  const geoRaios = new PlaneGeometry(2, 2);
+  const matRaios = new ShaderMaterial({
     ...aditivo,
-    vertexShader: FAISCAS_VERTEX,
-    fragmentShader: PARTICULA_FRAGMENT,
-    uniforms: { ...comuns, ...preencher },
+    vertexShader: RAIOS_VERTEX,
+    fragmentShader: RAIOS_FRAGMENT,
+    uniforms: { uT: tempo, uTela: tela, uEsc: esc, uCor: corU, uCentro: centroMago, uJanela: { value: new Vector2(ROTEIRO.faixa, ROTEIRO.circulo) } },
   });
-  const faiscas = new Points(geoFaiscas, matFaiscas);
-  faiscas.frustumCulled = false;
+  const raios = new Mesh(geoRaios, matRaios);
+  raios.frustumCulled = false;
 
-  const geoExplosao = geometriaDePontos(nExplosao);
+  // The burst on the mage and the burst on the closing ring share their buffers.
+  const geoExplosao = geometriaComRastro(nExplosao, 3);
+  const alcanceMago = { value: 600 };
   const matExplosao = new ShaderMaterial({
     ...aditivo,
     vertexShader: EXPLOSAO_VERTEX,
     fragmentShader: PARTICULA_FRAGMENT,
-    uniforms: { ...comuns, uClose: fecha, uConv: { value: ANEL.convergencia }, uAlvo: alvo },
+    uniforms: { uT: tempo, uTela: tela, uEsc: esc, uCor: corU, uCentro: centroMago, uB: { value: ROTEIRO.faixa }, uAlcance: alcanceMago },
   });
   const explosao = new Points(geoExplosao, matExplosao);
   explosao.frustumCulled = false;
 
+  const pontaDoFecho = { value: new Vector2(195, 600) };
+  const matFecho = new ShaderMaterial({
+    ...aditivo,
+    vertexShader: EXPLOSAO_VERTEX,
+    fragmentShader: PARTICULA_FRAGMENT,
+    uniforms: { uT: tempo, uTela: tela, uEsc: esc, uCor: corU, uCentro: pontaDoFecho, uB: { value: ANEL.fecha }, uAlcance: { value: 300 } },
+  });
+  const fecho = new Points(geoExplosao, matFecho);
+  fecho.frustumCulled = false;
+
+  // The sparks off the tip of the ring.
+  const geoFaiscas = geometriaDePontos(nFaiscas);
+  const fracaoU = { value: 0 };
+  const velocidade = { value: 0 };
+  const ativo = { value: 0 };
+  const matFaiscas = new ShaderMaterial({
+    ...aditivo,
+    vertexShader: FAISCAS_VERTEX,
+    fragmentShader: PARTICULA_FRAGMENT,
+    uniforms: { uT: tempo, uTela: tela, uEsc: esc, uCor: corU, uCentro: centroAnel, uR: raiosAnel, uLut: lut, uFrac: fracaoU, uVel: velocidade, uAtivo: ativo },
+  });
+  const faiscas = new Points(geoFaiscas, matFaiscas);
+  faiscas.frustumCulled = false;
+
+  // The glowing tip.
   const geoPonta = new BufferGeometry();
   geoPonta.setAttribute('position', new BufferAttribute(new Float32Array(3), 3));
   const ponta = { value: new Vector2(195, 600) };
@@ -170,70 +204,81 @@ export function criarCenaDaAscensao(opcoes: OpcoesDaAscensao): CenaDaAscensao | 
     ...aditivo,
     vertexShader: PONTA_VERTEX,
     fragmentShader: PARTICULA_FRAGMENT,
-    uniforms: { uTela: tela, uEsc: esc, uDist: dist, uCor: corU, uPonta: ponta, uTam: tamPonta, uIntens: intensidade },
+    uniforms: { uTela: tela, uEsc: esc, uCor: corU, uPonta: ponta, uTam: tamPonta, uIntens: intensidade },
   });
-  const pontaPontos = new Points(geoPonta, matPonta);
-  pontaPontos.frustumCulled = false;
+  const ladoPonta = new Points(geoPonta, matPonta);
+  ladoPonta.frustumCulled = false;
 
-  const geoOndas = new PlaneGeometry(1, 1);
-  const quad = { value: new Vector2(390, 240) };
-  const fracaoU = { value: 0 };
-  const matOndas = new ShaderMaterial({
-    ...aditivo,
-    vertexShader: ONDAS_VERTEX,
-    fragmentShader: ONDAS_FRAGMENT,
-    uniforms: { uT: tempo, uTela: tela, uCentro: centro, uQuad: quad, uR: raios, uCor: corU, uClose: fecha, uFracao: fracaoU },
-  });
-  const ondas = new Mesh(geoOndas, matOndas);
-  ondas.frustumCulled = false;
-
-  // Back to front: the floor, then the particles, then the tip on top.
-  ondas.renderOrder = 0;
-  faiscas.renderOrder = 1;
-  explosao.renderOrder = 2;
-  pontaPontos.renderOrder = 3;
-  cena.add(ondas, faiscas, explosao, pontaPontos);
+  // Back to front.
+  raios.renderOrder = 0;
+  explosao.renderOrder = 1;
+  faiscas.renderOrder = 2;
+  fecho.renderOrder = 3;
+  ladoPonta.renderOrder = 4;
+  cena.add(raios, explosao, faiscas, fecho, ladoPonta);
 
   const reutilizado = { x: 0, y: 0 };
   let vivo = true;
+  let anteriorMs = 0;
+  let anteriorFracao = 0;
 
   const medir = (layout: LayoutDaAscensao) => {
     if (!vivo || layout.largura <= 0 || layout.altura <= 0) return;
     const dpr = Math.min(window.devicePixelRatio || 1, pixelRatioMaximo(layout.largura));
     renderer.setPixelRatio(dpr);
     renderer.setSize(layout.largura, layout.altura, false);
-    camera.aspect = layout.largura / layout.altura;
-    const d = layout.altura / 2 / Math.tan((FOV * Math.PI) / 360);
-    camera.position.set(0, 0, d);
-    camera.far = d * 4;
-    camera.updateProjectionMatrix();
-    camera.updateMatrixWorld();
     tela.value.set(layout.largura, layout.altura);
-    centro.value.set(layout.anel.x, layout.anel.y);
-    raios.value.set(layout.anel.rx, layout.anel.ry);
-    quad.value.set(layout.largura, layout.anel.rx * 1.3);
-    alvo.value.set(layout.alvo.x, layout.alvo.y);
     esc.value = dpr;
-    dist.value = d;
+    centroMago.value.set(layout.mago.x, layout.mago.y);
+    centroAnel.value.set(layout.anel.x, layout.anel.y);
+    raiosAnel.value.set(layout.anel.rx, layout.anel.ry);
+    alcanceMago.value = Math.max(layout.largura, layout.altura) * 0.8;
+    pontoDoAnel(lut.value, 1, reutilizado);
+    pontaDoFecho.value.set(layout.anel.x + reutilizado.x * layout.anel.rx, layout.anel.y + reutilizado.y * layout.anel.ry);
   };
 
   const desenhar = (ms: number, fracao: number) => {
     if (!vivo) return;
     tempo.value = ms;
-    fracaoU.value = fracao;
-    // The tip: runs round the ring while it fills, then flares at the top as it closes.
-    const depois = ms - ANEL.fecha;
-    pontoDoAnel(lut.value, depois >= 0 ? 1 : fracao, reutilizado);
-    ponta.value.set(centro.value.x + reutilizado.x * raios.value.x, centro.value.y + reutilizado.y * raios.value.y);
-    if (ms < ANEL.entrada) {
-      intensidade.value = 0;
-    } else if (depois < 0) {
-      intensidade.value = Math.min(1, (ms - ANEL.entrada) / 200);
-      tamPonta.value = 30 + 6 * Math.sin(ms * 0.025);
-    } else {
-      intensidade.value = Math.max(0, 1 - depois / 500) * 1.6;
-      tamPonta.value = 30 + 60 * Math.min(1, depois / 220);
+
+    raios.visible = ms >= ROTEIRO.faixa && ms <= ROTEIRO.circulo;
+    explosao.visible = ms >= ROTEIRO.faixa && ms <= ROTEIRO.faixa + VIDA_MAXIMA;
+    fecho.visible = ms >= ANEL.fecha && ms <= ANEL.fecha + VIDA_MAXIMA;
+
+    // The ring runs from the wipe until the second fill ends; the tip and its sparks live there.
+    const noAnel = ms >= ROTEIRO.circulo && ms <= ROTEIRO.resultado + VIDA_MAXIMA;
+    const passo = ms - anteriorMs;
+    if (passo > 0 && passo < 200) {
+      const v = (fracao - anteriorFracao) / (passo / 1000);
+      // The restart from zero is a jump, not a speed.
+      if (v > -2) velocidade.value += (Math.max(0, v) - velocidade.value) * 0.25;
     }
+    anteriorMs = ms;
+    anteriorFracao = fracao;
+    fracaoU.value = fracao;
+    ativo.value = noAnel ? Math.min(1, velocidade.value * 3.5) * (ms < ROTEIRO.resultado ? 1 : 0) : 0;
+    faiscas.visible = noAnel && ms < ROTEIRO.resultado + VIDA_MAXIMA;
+
+    // The tip: runs round the ring while it fills, flares at the front as it closes.
+    const emMovimento = ms >= ROTEIRO.circulo && ms < ROTEIRO.resultado;
+    if (emMovimento) {
+      pontoDoAnel(lut.value, fracao, reutilizado);
+      ponta.value.set(centroAnel.value.x + reutilizado.x * raiosAnel.value.x, centroAnel.value.y + reutilizado.y * raiosAnel.value.y);
+      const depois = ms - ANEL.fecha;
+      if (depois < 0) {
+        intensidade.value = Math.min(1, (ms - ROTEIRO.circulo) / 200);
+        tamPonta.value = 30 + 6 * Math.sin(ms * 0.025);
+      } else if (depois < 600) {
+        intensidade.value = Math.max(0, 1 - depois / 600) * 1.6;
+        tamPonta.value = 30 + 60 * Math.min(1, depois / 220);
+      } else {
+        intensidade.value = ms >= ANEL.recomeca ? 1 : 0;
+        tamPonta.value = 30;
+      }
+    } else {
+      intensidade.value = 0;
+    }
+    ladoPonta.visible = intensidade.value > 0;
     renderer.render(cena, camera);
   };
 
@@ -241,14 +286,15 @@ export function criarCenaDaAscensao(opcoes: OpcoesDaAscensao): CenaDaAscensao | 
     if (!vivo) return;
     vivo = false;
     canvas.removeEventListener('webglcontextlost', aoPerder);
-    geoFaiscas.dispose();
+    geoRaios.dispose();
     geoExplosao.dispose();
+    geoFaiscas.dispose();
     geoPonta.dispose();
-    geoOndas.dispose();
-    matFaiscas.dispose();
+    matRaios.dispose();
     matExplosao.dispose();
+    matFecho.dispose();
+    matFaiscas.dispose();
     matPonta.dispose();
-    matOndas.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
     canvas.remove();

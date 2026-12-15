@@ -4,7 +4,7 @@
 import { nomeDoAstro, type Posicao } from '@/lib/astrologia/astros';
 import { ASPECTOS, type Aspecto, type CorpoComAspecto } from '@/lib/astrologia/aspectos';
 import {
-  SOBRE_O_ASCENDENTE, SOBRE_O_MEIO_DO_CEU, TEXTO_RETROGRADO, textoDaCasa, textoDaCasaNoSigno, textoDoPontoExtra, textoDoAscendente, textoDoAspecto, textoDoAstroNaCasa,
+  SOBRE_O_ASCENDENTE, SOBRE_O_MEIO_DO_CEU, TEXTO_RETROGRADO, TEXTO_RETROGRADO_NO_CEU, textoDoRetrogrado, textoDaCasa, textoDaCasaNoSigno, textoDoPontoExtra, textoDoAscendente, textoDoAspecto, textoDoAstroNaCasa,
   textoDoAstroNoCeu, textoDoAstroNoSigno, textoDoMeioDoCeu, textoDoTransito, textoDaChegada, textoDaLigacao, TEXTO_DAS_PASSAGENS,
 } from '@/lib/astrologia/textos';
 import type { Chegada, Ligacao } from '@/lib/astrologia/relacoes';
@@ -23,9 +23,10 @@ export function itemDoAstro(astro: Posicao & { casa?: number | null; signosPossi
     ? astro.signosPossiveis.map(s => `Se for ${SIGNOS[s]}: ${textoDoAstroNoSigno(astro.id, s)}`)
     : [textoDoAstroNoSigno(astro.id, signo)];
   if (astro.casa) textos.push(textoDoAstroNaCasa(astro.id, astro.casa));
-  if (astro.retrogrado) textos.push(TEXTO_RETROGRADO);
+  // Sem a hora e com dois signos possíveis, não dá para escolher o texto do retrógrado: fica a explicação.
+  if (astro.retrogrado) textos.splice(astro.signosPossiveis ? textos.length : 1, 0, (!astro.signosPossiveis && textoDoRetrogrado(astro.id, signo)) || TEXTO_RETROGRADO);
   return {
-    titulo: astro.signosPossiveis ? `${astro.nome}, entre ${SIGNOS[astro.signosPossiveis[0]]} e ${SIGNOS[astro.signosPossiveis[1]]}` : `${astro.nome} em ${nome}`,
+    titulo: astro.signosPossiveis ? `${astro.nome}, entre ${SIGNOS[astro.signosPossiveis[0]]} e ${SIGNOS[astro.signosPossiveis[1]]}` : `${astro.nome} em ${nome}${astro.retrogrado ? (astro.id === 'venus' ? ' retrógrada' : ' retrógrado') : ''}`,
     resumo: [textoDaPosicao(astro.longitude), astro.casa ? `casa ${astro.casa}` : '', astro.retrogrado ? 'retrógrado' : ''].filter(Boolean).join(', '),
     textos,
   };
@@ -36,7 +37,7 @@ export function itemDoAstroNoCeu(astro: Posicao): Item {
   return {
     titulo: `${astro.nome} em ${nome}`,
     resumo: [textoDaPosicao(astro.longitude), astro.retrogrado ? 'retrógrado' : ''].filter(Boolean).join(', '),
-    textos: [textoDoAstroNoCeu(astro.id, signo, astro.nome, nome), ...(astro.retrogrado ? [TEXTO_RETROGRADO] : [])],
+    textos: [textoDoAstroNoCeu(astro.id, signo, astro.nome, nome), ...(astro.retrogrado ? [TEXTO_RETROGRADO_NO_CEU] : [])],
   };
 }
 
@@ -55,7 +56,7 @@ export function itemDoPontoExtra(ponto: PontoExtra): Item {
   return {
     titulo: `${ponto.nome} em ${nome}`,
     resumo: [textoDaPosicao(ponto.longitude), ponto.casa ? `casa ${ponto.casa}` : '', ponto.retrogrado ? 'retrógrado' : ''].filter(Boolean).join(', '),
-    textos: [...textoDoPontoExtra(ponto.id, signo, nome, ponto.casa), ...(ponto.retrogrado ? [TEXTO_RETROGRADO] : [])],
+    textos: [...textoDoPontoExtra(ponto.id, signo, nome, ponto.casa), ...(ponto.retrogrado ? [textoDoRetrogrado(ponto.id, signo) ?? TEXTO_RETROGRADO] : [])],
   };
 }
 

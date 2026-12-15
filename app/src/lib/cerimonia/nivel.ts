@@ -1,5 +1,5 @@
 import { LevelingCalculatorService } from '../../services/leveling-calculator.ts';
-import { DURATION, STAGGER } from '../motion/motion.ts';
+import { STAGGER } from '../motion/motion.ts';
 import type { Premio } from './cerimonia.ts';
 
 /**
@@ -100,86 +100,71 @@ export const concluirPedido = (fila: readonly PedidoDeNivel[]): PedidoDeNivel[] 
 export const pedidoAtual = (fila: readonly PedidoDeNivel[]): PedidoDeNivel | null => fila[0] ?? null;
 
 /**
- * The clock of the opening scene, "the bar completes", in milliseconds since
- * the scene mounted, all derived from the motion beats. The ring fades in
- * (`entrada`), fills from where the mage was up to 100% (`preenche`), closes
- * (`fecha`: shock rings, flash, the burst of particles and the title), the
- * burst flies into the seal (`convergencia`) and the seal lights up (`selo`).
+ * The script of the ceremony, in milliseconds since it mounted. Every instant
+ * is a multiple of one stagger step, so the whole piece keeps the app's beat.
+ * Each value is where its phase ENDS:
+ *   fundo     the dark navy comes in
+ *   faixa     the diagonal band cuts across with the mage and the title
+ *   explosao  the burst of light: rays, flash, sparks
+ *   circulo   the circular wipe back to the dark; the mage rises to the top
+ *   resultado the XP ring closes, the number flips, the ring restarts
+ *   cartoes   the three stat cards pop in; then it waits for "Continuar"
  */
-export const ANEL = {
-  entrada: Math.round(DURATION.conjure * 0.7),
-  preenche: Math.round(DURATION.conjure * 3),
-  fecha: Math.round(DURATION.conjure * 0.7) + Math.round(DURATION.conjure * 3),
-  convergencia: Math.round(DURATION.conjure * 1.5),
-  selo: Math.round(DURATION.conjure * 0.7) + Math.round(DURATION.conjure * 3) + Math.round(DURATION.conjure * 1.5),
+const PASSO = STAGGER;
+export const ROTEIRO = {
+  fundo: 4 * PASSO,
+  faixa: 23 * PASSO,
+  explosao: 33 * PASSO,
+  circulo: 40 * PASSO,
+  resultado: 75 * PASSO,
+  cartoes: 100 * PASSO,
 } as const;
 
-/**
- * The scenes of the ceremony, in milliseconds. The ring (the old impact scene
- * folded into it: the title now lands during the burst), the four element
- * cards, then the summary. The CSS counts the same multiples of
- * `--ds-duration-conjure`.
- */
-export const CENA = {
-  anel: ANEL.fecha + Math.round(DURATION.conjure * 3.1),
-  cartoes: Math.round(DURATION.conjure * 3),
-  numero: Math.round(DURATION.conjure * 3),
-} as const;
+/** Inside the result scene: when the ring closes (and the number flips), and when it starts again from zero. */
+export const ANEL = { fecha: 58 * PASSO, recomeca: 60 * PASSO } as const;
 
-/** Where inside scene 2 the first card jumps, and the gap between cards (two stagger steps). */
-export const CARTAO_INICIO = DURATION.settle;
-export const CARTAO_PASSO = STAGGER * 2;
-/** Where inside the summary scene the seal lands. */
-export const ACENDE_EM = DURATION.conjure;
+/** The first stat card pops when the result scene ends; the others follow one step apart. */
+export const CARTAO_INICIO = ROTEIRO.resultado;
+export const CARTAO_PASSO = 6 * PASSO;
+export const CARTOES = 3;
 
-export const duracaoDaCerimonia = (): number => CENA.anel + CENA.cartoes + CENA.numero;
+/** Where the mage sits on the screen during the intro, as a fraction of its height. */
+export const CENTRO_DO_MAGO = 0.42;
 
-export type FaseDaAscensao = 'entra' | 'fecha' | 'aceso';
+/** The instants a tick sounds: the band, the burst, the ring closing (the number flips with it), each card. */
+export const TOQUES: readonly number[] = [
+  ROTEIRO.fundo,
+  ROTEIRO.faixa,
+  ANEL.fecha,
+  ...Array.from({ length: CARTOES }, (_, i) => CARTAO_INICIO + i * CARTAO_PASSO),
+];
 
-/** What the ring scene is doing at `ms`: filling, closing with the burst, or with the seal lit. */
-export function faseDaAscensao(ms: number): FaseDaAscensao {
-  if (ms >= ANEL.selo) return 'aceso';
-  return ms >= ANEL.fecha ? 'fecha' : 'entra';
-}
+const limitar = (n: number) => (Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0);
+const entraESai = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const saiDevagar = (t: number) => 1 - (1 - t) ** 3;
 
 /**
- * The fill curve. `curva` is 0..1 of the fill phase; the answer is 0..1 of the
- * ring. It starts at a walk and accelerates to the end: a straight part and a
- * squared part, so the speed grows from 0.3 to 1.7 times the average.
+ * How full the XP ring is at `ms`: it closes from `antes` to 1, waits a beat
+ * full, then starts again from zero up to `fracao`.
  */
-export const CURVA_DO_ANEL = { reta: 0.3, quadrada: 0.7 } as const;
-
-export function fracaoDoAnel(curva: number, de: number, ate = 1): number {
-  const t = Number.isFinite(curva) ? Math.min(1, Math.max(0, curva)) : 0;
-  const u = CURVA_DO_ANEL.reta * t + CURVA_DO_ANEL.quadrada * t * t;
-  return de + (ate - de) * u;
+export function fracaoDoAnelEm(ms: number, antes: number, fracao: number): number {
+  if (!Number.isFinite(ms)) return antes;
+  if (ms < ANEL.fecha) return antes + (1 - antes) * entraESai(limitar((ms - ROTEIRO.circulo) / (ANEL.fecha - ROTEIRO.circulo)));
+  if (ms < ANEL.recomeca) return 1;
+  return limitar(fracao) * saiDevagar(limitar((ms - ANEL.recomeca) / (ROTEIRO.resultado - ANEL.recomeca)));
 }
 
-/** `fracaoDoAnel` read off the scene clock: zero before the fill starts, `ate` once it ends. */
-export const fracaoDoAnelEm = (ms: number, de: number, ate = 1): number =>
-  fracaoDoAnel((ms - ANEL.entrada) / ANEL.preenche, de, ate);
+/** The big number: the level just left until the ring closes, the new one after. */
+export const nivelEm = (ms: number, de: number, para: number): number => (ms >= ANEL.fecha ? para : de);
 
-/** The fractions of the ring that tick (a sound each) while it fills. */
-export const MARCOS_DO_ANEL = [0.25, 0.5, 0.75] as const;
-
-/**
- * The marks still ahead of a ring that starts at `de`, with the scene instant
- * each is crossed at: the inverse of the curve. A mark too close to the start
- * would sound at once, so it is left out.
- */
-export function marcosDoPreenchimento(de: number): { marco: number; instante: number }[] {
-  const { reta, quadrada } = CURVA_DO_ANEL;
-  return MARCOS_DO_ANEL.filter((marco) => marco > de + 0.04).map((marco) => {
-    const u = (marco - de) / (1 - de);
-    const t = (-reta + Math.sqrt(reta * reta + 4 * quadrada * u)) / (2 * quadrada);
-    return { marco, instante: Math.round(ANEL.entrada + t * ANEL.preenche) };
-  });
-}
+/** How many stat cards are on screen at `ms`. */
+export const cartoesEm = (ms: number): number =>
+  ms < CARTAO_INICIO ? 0 : Math.min(CARTOES, 1 + Math.floor((ms - CARTAO_INICIO) / CARTAO_PASSO));
 
 /**
  * The unit-ring table the particles read: `n + 1` points `(x, y)` on the ring
- * of `AnelXp` (the same ellipse, 98 x 14), spaced by arc length from twelve
- * o'clock clockwise, so index `i / n` is "i / n of the way round" exactly as the
+ * of `AnelXp` (the same ellipse, 98 x 14), spaced by arc length from six
+ * o'clock (the front) clockwise, so index `i / n` is "i / n of the way round" exactly as the
  * path's dash offset reads it. Coordinates are in -1..1 on each axis (y down).
  */
 export function tabelaDoAnel(n = 64): Float32Array {
@@ -203,8 +188,8 @@ export function tabelaDoAnel(n = 64): Float32Array {
     while (j < passos && acumulado[j + 1] < alvo) j += 1;
     const trecho = acumulado[j + 1] - acumulado[j] || 1;
     const t = ((j + (alvo - acumulado[j]) / trecho) / passos) * Math.PI * 2;
-    saida[i * 2] = Math.sin(t);
-    saida[i * 2 + 1] = -Math.cos(t);
+    saida[i * 2] = -Math.sin(t);
+    saida[i * 2 + 1] = Math.cos(t);
   }
   return saida;
 }
@@ -225,8 +210,8 @@ export const quantidadeDeParticulas = (largura: number): number => (largura >= 3
 /** The sharpest the canvas may draw: 2x, and 1.5x on a narrow screen. */
 export const pixelRatioMaximo = (largura: number): number => (largura <= 480 ? 1.5 : 2);
 
-export type ElementoDoCartao = 'fogo' | 'agua' | 'ar' | 'terra';
-export const ELEMENTOS_DOS_CARTOES: readonly ElementoDoCartao[] = ['fogo', 'agua', 'ar', 'terra'];
+export type ElementoDoNivel = 'fogo' | 'agua' | 'ar' | 'terra';
+export const ELEMENTOS_DO_NIVEL: readonly ElementoDoNivel[] = ['fogo', 'agua', 'ar', 'terra'];
 
 interface XpPorElemento {
   readonly xp_fire?: number;
@@ -240,14 +225,14 @@ interface XpPorElemento {
  * On a tie earth wins, and if earth is not in the tie, the first in the order
  * fire, water, air.
  */
-export function elementoDominante(niveis: Record<ElementoDoCartao, number>): ElementoDoCartao {
+export function elementoDominante(niveis: Record<ElementoDoNivel, number>): ElementoDoNivel {
   const maior = Math.max(niveis.fogo, niveis.agua, niveis.ar, niveis.terra);
   if (niveis.terra === maior) return 'terra';
-  return ELEMENTOS_DOS_CARTOES.find((el) => niveis[el] === maior) ?? 'terra';
+  return ELEMENTOS_DO_NIVEL.find((el) => niveis[el] === maior) ?? 'terra';
 }
 
 /** Mastery level of each element, from the same calculator the sanctuary and the HUD read. */
-export function niveisDosElementos(user: XpPorElemento | null | undefined): Record<ElementoDoCartao, number> {
+export function niveisDosElementos(user: XpPorElemento | null | undefined): Record<ElementoDoNivel, number> {
   const nivelDe = (xp: number | undefined) => LevelingCalculatorService.calculate(xp ?? 0).level;
   return {
     fogo: nivelDe(user?.xp_fire),

@@ -1,41 +1,47 @@
 /*
- * The mage's level ceremony: three scenes that hit one after the other.
- *   1. The ring (~4.9 s): the XP ring at the mage's feet fills, closes with a
- *      shock and a burst, the title lands, the small seal lights up and counts.
- *      The sparks and the shock are WebGL (ascensao-cena.ts); here is what the
- *      CSS draws, and the whole sequence when WebGL is not there.
- *   2. Cards   (~2.2 s): the mage settles, four element cards jump in.
- *   3. Summary (~2.2 s): the seal lands, the level, the title, the bar fills.
+ * The mage's level-up ceremony, in the beat of a "perfect lesson" screen.
+ *   0 - 0.24 s   the dark navy comes in
+ *   0.24 - 1.38  a diagonal band of magic light (parchment gold, edges of sparks) crosses the
+ *                screen; the mage (or the heraldic seal) lands big inside it; "Novo nível!"
+ *   1.38 - 1.98  the burst: god rays, a ring of runes, wand-trail sparks (WebGL, CSS when there is none)
+ *   1.98 - 2.40  a circular wipe closes back to the dark on the mage, who rises
+ *   2.40 - 4.50  the XP ring closes, the seal turns on its Y axis to the new number, the ring starts again
+ *   4.50 - 6.00  three talent-style cards pop in; gold dust drifts; then "Continuar"
+ * The instants come from `ROTEIRO` (nivel.ts) as the --t-* custom properties on the root.
  *
- * The final scene is the base style of every element. Each scene only animates
- * towards that base, so the end state (and reduced motion, and a skip) is
- * simply "no animation". Only transform, opacity and clip-path move.
- * Whole screen above the header and the notices; no blur, the veil is opaque.
- * Timings are multiples of the motion tokens, never numbers of their own.
+ * Every element is drawn in its final place; the intro and the entrances only
+ * animate towards it, so the end state (reduced motion, a skip) is simply "no
+ * animation". Only transform, opacity and clip-path move. No blur: the veil is opaque.
  */
 .cerimonia-nivel {
-  /* Constants of the ceremony's own palette (the four elements come from the app). */
-  --cn-fundo: #05070c;          /* the dark the scenes sit on */
-  --cn-flash: #fff6d6;          /* the near-white gold of the flash */
-  --cn-petroleo: #0e4a5a;       /* panel gradient, start: deep teal */
-  --cn-esmeralda: #12805a;      /* panel gradient, middle: emerald */
-  --cn-ouro-claro: #f3dc9a;     /* light gold: highlights, shards */
-  --cn-ouro-escuro: #8a6a26;    /* dark gold: ring shadow side */
-  --cn-cinza: #5b616d;          /* the seal before it lights up */
-  --cn-cinza-escuro: #2a2e37;   /* the seal ring before it lights up */
-  --cn-borda: #fff3cf;          /* light edge of the gold button */
-  --ouro: rgb(var(--el-gold));
+  /* The ceremony's own palette (the four elements come from the app). */
+  --cn-claro: #c9dcf5;          /* the cool light of the burst: never pure white */
+  --cn-ouro: #ffd45a;
+  --cn-ouro-claro: #fff1c2;
+  --cn-ouro-fundo: #9a5f0c;     /* the lip under gold things */
+  --cn-tinta: #14233f;          /* the navy of outlines and text on gold */
+  --cn-borda: #fff3cf;
   --c: var(--ds-duration-conjure);
   --cn-mola: var(--ds-ease-conjure);
-  /* A real spring (settles with a few small rebounds) where the browser can draw it; the one-bump curve elsewhere. */
+  --cn-corte: cubic-bezier(.16, 1, .3, 1);
+  --cn-fecha: cubic-bezier(.7, 0, .3, 1);
+  --cn-anel: #d5b66f;           /* the sanctuary ring's gold */
+
+  /* Where the mage is: the portrait in its final place, and the same one big in the intro. */
+  --S: min(36vw, 16dvh, 140px);
+  --SH: min(14dvh, 118px);      /* height of the level seal under the ring */
+  --k: 2.6;
+  --topo: max(env(safe-area-inset-top), 3dvh);
+  --dy: calc(var(--cy) * 100dvh - var(--topo) - var(--S) / 2);
 
   position: fixed;
   inset: 0;
   z-index: 300;
   overflow: hidden;
-  background: var(--cn-fundo);
+  background: radial-gradient(ellipse 90% 60% at 50% 22%, rgb(var(--el-raised)), rgb(var(--el-canvas)) 70%);
   color: rgb(var(--el-text));
   outline: none;
+  animation: cn-abrir var(--t-fundo) var(--ds-ease) backwards;
 }
 
 .cerimonia-nivel[data-reduzido='true'] {
@@ -44,71 +50,422 @@
 
 @keyframes cn-abrir {
   from { opacity: 0; }
-  to { opacity: 1; }
 }
 
-.cn-cena {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  pointer-events: none;
+@supports (transition-timing-function: linear(0, 1)) {
+  .cerimonia-nivel { --cn-mola: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.077 22.1%, 1.121 24.7%, 1.149 27.4%, 1.158 30.1%, 1.134 36.3%, 1.077 41.5%, 1.036 46.5%, 1.012 51.4%, 0.996 57.4%, 0.99 63.7%, 1 100%); }
 }
 
-/* ---------- The flash between scenes ---------- */
-.cn-flash {
+/* ---------- The intro: clipped to nothing by the circular wipe ---------- */
+.cn-intro {
   position: absolute;
   inset: 0;
-  z-index: 5;
+  z-index: 1;
+  overflow: hidden;
   pointer-events: none;
-  background: var(--cn-flash);
+  visibility: hidden;
+  clip-path: circle(0 at 50% calc(var(--cy) * 100%));
+  animation: cn-intro-fecha calc(var(--t-circulo) - var(--t-explosao)) var(--cn-fecha) var(--t-explosao) backwards;
+}
+
+/* Hidden once it ends: the dark must be all that is left of the intro. */
+@keyframes cn-intro-fecha {
+  from { visibility: visible; clip-path: circle(80vmax at 50% calc(var(--cy) * 100%)); }
+  to { visibility: visible; clip-path: circle(0 at 50% calc(var(--cy) * 100%)); }
+}
+
+/* The flash: short and warm-white, then gone. It never leaves the screen light. */
+.cn-clarao {
+  position: absolute;
+  inset: 0;
+  background: #fff4d6;
   opacity: 0;
-  animation: cn-clarao calc(var(--c) * 1.1) var(--ds-ease) both;
+  animation: cn-clarao calc(var(--t-circulo) - var(--t-faixa)) var(--ds-ease) var(--t-faixa) both;
 }
-
-.cerimonia-nivel[data-cena='cartoes'] .cn-flash { background: var(--cn-esmeralda); }
-.cerimonia-nivel[data-cena='numero'] .cn-flash { background: var(--cn-ouro-claro); }
 
 @keyframes cn-clarao {
-  from { opacity: 1; }
-  to { opacity: 0; }
+  from { opacity: 0; }
+  8% { opacity: 0.8; }
+  28% { opacity: 0.2; background: var(--cn-ouro-claro); }
+  55%, 100% { opacity: 0; }
 }
 
-/* ---------- Scene 1: the ring (the bar completes) ---------- */
-.cn-asc {
-  --asc-cor: rgb(var(--el-gold));      /* the dominant element, set inline */
-  --asc-tinta: var(--cn-petroleo);
-  --asc-w: min(94vw, 480px);           /* width of the ring */
-  --asc-chao: 24dvh;                   /* where the floor is, from the bottom */
-  --asc-fill: 0;                       /* how full the ring is, written by the loop */
-  --asc-dy: -40dvh;                    /* ring centre to seal centre, written by the loop */
+/* The band: a tilted ribbon of magic light, translucent parchment gold with sparks along both edges. */
+.cn-faixa {
+  position: absolute;
+  inset-inline: -25%;
+  inset-block-start: calc(var(--cy) * 100dvh - var(--S) * var(--k) * 0.4);
+  block-size: calc(var(--S) * var(--k) * 0.8);
+  rotate: -12deg;
+  background:
+    linear-gradient(180deg, transparent 0%, rgb(247 222 150 / 0.5) 14%, rgb(255 244 208 / 0.88) 50%, rgb(232 190 104 / 0.55) 86%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+  animation: cn-faixa-corta calc(var(--ds-duration-settle) * 1.6) var(--cn-corte) var(--t-fundo) backwards;
 }
 
-/* The element's light on the dark: it grows with the ring. */
-.cn-asc__fundo {
+.cn-faixa::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 38%, rgb(255 255 255 / 0.7) 50%, transparent 62%);
+  animation: cn-brilho-faixa calc(var(--c) * 1.4) var(--ds-ease) calc(var(--t-fundo) + var(--ds-duration-settle)) backwards;
+}
+
+.cn-faixa__borda {
+  position: absolute;
+  inset-inline: 0;
+  block-size: 14px;
+  background:
+    radial-gradient(circle at 50% 50%, #fff6d6 0 1.3px, transparent 2.4px) 0 0 / 23px 14px,
+    radial-gradient(circle at 50% 50%, rgb(255 214 120 / 0.9) 0 1px, transparent 2px) 11px 6px / 17px 14px;
+}
+
+.cn-faixa__borda--cima { inset-block-start: 8%; }
+.cn-faixa__borda--baixo { inset-block-end: 8%; }
+
+/* Gold dust inside the ribbon. */
+.cn-faixa__po {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 95% 42% at 50% calc(100% - var(--asc-chao)), color-mix(in srgb, var(--asc-cor) 42%, transparent), transparent 70%),
-    radial-gradient(ellipse 80% 38% at 50% 14%, color-mix(in srgb, var(--asc-tinta) 80%, transparent), transparent 72%);
-  opacity: calc(0.3 + var(--asc-fill) * 0.7);
-  animation: cn-asc-nascer var(--ds-duration-settle) var(--ds-ease) backwards;
+    radial-gradient(circle, #fff1c2 0 1px, transparent 2px) 0 0 / 37px 29px,
+    radial-gradient(circle, rgb(255 212 90 / 0.8) 0 1.4px, transparent 2.6px) 17px 13px / 53px 41px;
+  opacity: 0.7;
 }
 
-@keyframes cn-asc-nascer {
-  from { opacity: 0; }
+.cn-faixa--sombra {
+  inset-block-start: calc(var(--cy) * 100dvh - var(--S) * var(--k) * 0.4 + 12px);
+  background: linear-gradient(180deg, transparent 0%, rgb(154 95 12 / 0.35) 50%, transparent 100%);
+  animation-delay: calc(var(--t-fundo) + var(--ds-stagger) * 2);
 }
 
-/* The ring is the same ellipse as the sanctuary's, 200 x 32, in perspective on the floor. */
-.cn-asc__anel {
+.cn-faixa--sombra::after { content: none; }
+
+@keyframes cn-faixa-corta {
+  from { translate: -130vw 0; }
+}
+
+@keyframes cn-brilho-faixa {
+  from { translate: -100% 0; }
+  to { translate: 100% 0; }
+}
+
+/* Engraved gold small caps: a lighter edge above, a dark one below. */
+.cn-titulo {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(var(--cy) * 100dvh + var(--S) * var(--k) * 0.6 + 3dvh);
+  margin: 0;
+  text-align: center;
+  font-family: var(--ds-font-heading);
+  font-size: var(--ds-text-display);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cn-ouro);
+  background: linear-gradient(180deg, #fff8dc 0%, #e9c880 45%, #b98a35 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 -1px 0 rgb(255 248 220 / 0.4)) drop-shadow(0 2px 0 rgb(20 12 2 / 0.85)) drop-shadow(0 4px 8px rgb(0 0 0 / 0.5));
+  animation: cn-titulo-pop var(--c) var(--cn-mola) calc(var(--t-fundo) + var(--ds-duration-settle)) backwards;
+}
+
+@keyframes cn-titulo-pop {
+  from { opacity: 0; scale: 0.6; }
+}
+
+/* Square confetti thrown from both edges: up, out, and down. */
+.cn-confete {
+  position: absolute;
+  inset-block-start: calc(var(--cy) * 100dvh);
+  inline-size: var(--lado);
+  block-size: var(--lado);
+  background: var(--confete);
+  border-radius: 50%;
+  box-shadow: 0 0 6px var(--confete);
+  opacity: 0;
+  animation: cn-confete calc(var(--c) * 2.1) linear calc(var(--t-fundo) + var(--ds-duration-settle) + var(--atraso)) backwards;
+}
+
+.cn-confete[data-lado='-1'] { inset-inline-start: 0; }
+.cn-confete[data-lado='1'] { inset-inline-end: 0; }
+
+@keyframes cn-confete {
+  0% { opacity: 1; translate: 0 0; rotate: 0deg; animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  45% { opacity: 1; translate: calc(var(--dx) * 0.8) var(--sobe); rotate: calc(var(--giro) * 0.5); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+  85% { opacity: 1; }
+  100% { opacity: 0; translate: var(--dx) var(--cai); rotate: var(--giro); }
+}
+
+/* The burst without WebGL: a turning fan of rays and sparks. */
+.cn-explosao-css {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: cn-explosao-css calc(var(--t-circulo) - var(--t-faixa)) linear var(--t-faixa) backwards;
+}
+
+@keyframes cn-explosao-css {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.cn-explosao-css__raios {
   position: absolute;
   inset-inline-start: 50%;
-  inset-block-end: var(--asc-chao);
-  inline-size: var(--asc-w);
+  inset-block-start: calc(var(--cy) * 100%);
+  inline-size: 200vmax;
+  block-size: 200vmax;
+  translate: -50% -50%;
+  background: repeating-conic-gradient(from 0deg, rgb(255 214 120 / 0.6) 0 6deg, transparent 6deg 24deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0, transparent 50%);
+  mask-image: radial-gradient(circle, #000 0, transparent 50%);
+  animation: cn-gira calc(var(--c) * 16) linear infinite;
+}
+
+@keyframes cn-gira {
+  to { rotate: 360deg; }
+}
+
+.cn-faisca {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: calc(var(--cy) * 100%);
+  inline-size: 8px;
+  block-size: 8px;
+  margin: -4px;
+  background: var(--cn-ouro-claro);
+  border-radius: 2px;
+  animation: cn-faisca-sai calc(var(--c) * 1.2) var(--ds-ease) var(--t-faixa) backwards;
+}
+
+@keyframes cn-faisca-sai {
+  from { opacity: 1; translate: 0 0; scale: 1.4; }
+  to { opacity: 0; translate: calc(cos(var(--ang)) * var(--dist)) calc(sin(var(--ang)) * var(--dist)); scale: 0.3; }
+}
+
+/* WebGL draws the light over the intro and behind the mage. */
+.cn-palco {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.cn-canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* ---------- The result column: the mage, the ring, the number, the cards ---------- */
+.cn-resultado {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6dvh;
+  padding: max(env(safe-area-inset-top), 16px) 16px calc(96px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+/* The heading of the result: an unlock banner, small caps flanked by tapering fillets. */
+.cn-estandarte {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  inline-size: min(100%, 360px);
+  animation: cn-numero-entra var(--c) var(--cn-mola) var(--t-circulo) backwards;
+}
+
+.cn-estandarte__linha {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  inline-size: 100%;
+}
+
+.cn-estandarte__titulo {
+  flex: none;
+  margin: 0;
+  font-family: var(--ds-font-heading);
+  font-size: var(--ds-text-title);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cn-ouro);
+  background: linear-gradient(180deg, #fff8dc 0%, #e9c880 45%, #b98a35 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 -1px 0 rgb(255 248 220 / 0.4)) drop-shadow(0 1.5px 0 rgb(20 12 2 / 0.85));
+}
+
+.cn-estandarte__filete {
+  position: relative;
+  flex: 0 1 64px;
+  min-inline-size: 12px;
+  block-size: 1.5px;
+}
+
+.cn-estandarte__filete--e { background: linear-gradient(90deg, transparent, var(--cn-anel)); }
+.cn-estandarte__filete--d { background: linear-gradient(270deg, transparent, var(--cn-anel)); }
+
+.cn-estandarte__filete::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inline-size: 6px;
+  block-size: 6px;
+  background: var(--cn-anel);
+  translate: 0 -50%;
+  rotate: 45deg;
+}
+
+.cn-estandarte__filete--e::after { inset-inline-end: -3px; }
+.cn-estandarte__filete--d::after { inset-inline-start: -3px; }
+
+.cn-estandarte__sub {
+  margin: 0;
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-text-micro);
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgb(var(--el-text) / 0.78);
+}
+
+/* The portrait is drawn in its final place; the animations take it from the big intro pose. */
+.cn-retrato {
+  position: relative;
+  flex: none;
+  inline-size: var(--S);
+  aspect-ratio: 5 / 6;
+  animation:
+    cn-retrato-sobe calc(var(--t-circulo) - var(--t-explosao)) var(--cn-fecha) var(--t-explosao) backwards,
+    cn-retrato-entra calc(var(--c) * 1.4) var(--cn-mola) calc(var(--t-fundo) + var(--ds-duration-reveal)) backwards;
+}
+
+/* No mage yet: the heraldic seal takes the portrait's place, a little bigger. */
+.cn-retrato[data-selo='true'] {
+  inline-size: calc(var(--S) * 1.2);
+  aspect-ratio: 144 / 156;
+}
+
+@keyframes cn-retrato-sobe {
+  from { translate: 0 var(--dy); scale: var(--k); }
+}
+
+/* Squash and stretch: it arrives long and thin, lands short and wide, and settles. */
+@keyframes cn-retrato-entra {
+  from { translate: -120vw var(--dy); scale: calc(var(--k) * 1.3) calc(var(--k) * 0.7); rotate: -10deg; }
+  45% { translate: 4vw var(--dy); scale: calc(var(--k) * 0.92) calc(var(--k) * 1.1); rotate: 3deg; }
+  to { translate: 0 var(--dy); scale: var(--k); rotate: 0deg; }
+}
+
+.cn-retrato::before {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--cn-cor) 34%, transparent), transparent 65%);
+  animation: cn-abrir var(--ds-duration-settle) var(--ds-ease) calc(var(--t-circulo) - var(--ds-duration-reveal)) backwards;
+}
+
+/* The gothic arch: ogival top, straight base. It opens from a bigger copy of the same polygon. */
+.cn-retrato__corte {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--arco);
+  animation: cn-corte-fecha calc(var(--t-circulo) - var(--t-explosao)) var(--cn-fecha) var(--t-explosao) backwards;
+}
+
+@keyframes cn-corte-fecha {
+  from { clip-path: var(--arco-aberto); }
+}
+
+.cn-retrato__disco {
+  position: absolute;
+  inset: 0;
+  /* The app's navy with a cool halo behind the head: the burst's light never stays behind the face. */
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 38%, rgb(127 168 232 / 0.38), transparent 70%),
+    radial-gradient(circle at 50% 30%, rgb(var(--el-raised)), rgb(var(--el-canvas)) 75%);
+  animation: cn-abrir var(--ds-duration-reveal) var(--ds-ease) var(--t-explosao) backwards;
+}
+
+/* The frame: a double gold line on the arch (drawn on the same polygon), with small flourishes. */
+.cn-moldura {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--cn-cor) 55%, transparent));
+  animation: cn-abrir var(--ds-duration-reveal) var(--ds-ease) calc(var(--t-circulo) - var(--ds-duration-reveal)) backwards;
+}
+
+.cn-moldura path {
+  fill: none;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.cn-moldura__sombra { stroke: #2a1a05; stroke-width: 7px; stroke-opacity: 0.7; }
+.cn-moldura__ouro { stroke-width: 4.5px; }
+.cn-moldura__fio { stroke: var(--cn-ouro-claro); stroke-width: 1px; stroke-opacity: 0.65; }
+
+.cn-floreio {
+  position: absolute;
+  inline-size: 8px;
+  block-size: 8px;
+  background: linear-gradient(135deg, #fff1c2, #a87b2c);
+  box-shadow: 0 0 0 1px #3f2a0c, 0 0 6px rgb(255 212 90 / 0.55);
+  translate: -50% -50%;
+  rotate: 45deg;
+  animation: cn-abrir var(--ds-duration-reveal) var(--ds-ease) calc(var(--t-circulo) - var(--ds-duration-reveal)) backwards;
+}
+
+.cn-floreio--topo { inset-inline-start: 50%; inset-block-start: 0; inline-size: 11px; block-size: 11px; }
+.cn-floreio--e { inset-inline-start: 0; inset-block-start: 38%; }
+.cn-floreio--d { inset-inline-start: 100%; inset-block-start: 38%; }
+
+.cn-mago {
+  position: absolute;
+  inline-size: 84%;
+  aspect-ratio: 350 / 467;
+  inset-inline-start: 8%;
+  inset-block-end: -4%;
+}
+
+/* ---------- The XP ring: the sanctuary's ellipse, 200 x 32, starting at the front ---------- */
+.cn-anel-caixa {
+  position: relative;
+  flex: none;
+  inline-size: min(88vw, 360px);
   aspect-ratio: 200 / 32;
-  translate: -50% 0;
-  animation: cn-asc-nascer var(--ds-duration-settle) var(--ds-ease) backwards;
+  margin-block-start: calc(var(--S) * -0.16);
+}
+
+.cn-anel-aparece {
+  position: absolute;
+  inset: 0;
+  animation: cn-anel-entra var(--ds-duration-settle) var(--ds-ease) var(--t-circulo) backwards;
+}
+
+@keyframes cn-anel-entra {
+  from { opacity: 0; scale: 0.7; }
 }
 
 .cn-anel {
@@ -125,645 +482,358 @@
 }
 
 .cn-anel__trilho {
-  stroke: color-mix(in srgb, var(--asc-cor, var(--ouro)) 30%, transparent);
-  stroke-width: 1.4;
+  stroke: color-mix(in srgb, var(--cn-anel) 24%, transparent);
+  stroke-width: 1.2;
 }
 
 .cn-anel__fio {
-  stroke: var(--asc-cor, var(--ouro));
-  stroke-width: 2.6;
+  stroke: var(--cn-anel);
+  stroke-width: 1.8;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--asc-cor, var(--ouro)) 70%, transparent));
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--cn-anel) 55%, transparent));
 }
 
 /* The mask is the fill again, wide enough to let the glint's glow through. */
 .cn-anel__recorte {
-  stroke: var(--cn-flash);
+  stroke: var(--cn-ouro-claro);
   stroke-width: 6;
 }
 
 .cn-anel__brilho {
-  stroke: var(--cn-flash);
-  stroke-width: 2.2;
+  stroke: var(--cn-ouro-claro);
+  stroke-width: 1.8;
   stroke-linecap: round;
   opacity: 0.9;
+  animation: cn-volta-do-brilho calc(var(--c) * 3.3) linear infinite;
+}
+
+@keyframes cn-volta-do-brilho {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -1; }
 }
 
 .cn-anel__ponta {
-  stroke: var(--cn-flash);
-  stroke-width: 3.4;
+  stroke: var(--cn-ouro-claro);
+  stroke-width: 2.6;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 4px var(--asc-cor, var(--ouro)));
+  filter: drop-shadow(0 0 3px var(--cn-anel));
 }
 
-/* The mage stands on the ring, the feet on its centre. */
-.cn-asc__mago {
-  position: absolute;
-  inset-inline-start: 50%;
-  inset-block-end: calc(var(--asc-chao) + var(--asc-w) * 0.08 - 1.5dvh);
-  block-size: min(44dvh, 96vw);
-  inline-size: auto;
-  max-inline-size: 70vw;
-  translate: -50% 0;
-  object-fit: contain;
-  object-position: 50% 100%;
-  filter: drop-shadow(0 0 22px color-mix(in srgb, var(--asc-cor) 45%, transparent));
-  animation: cn-asc-mago calc(var(--c) * 1.1) var(--cn-mola) backwards;
+.cerimonia-nivel[data-reduzido='true'] .cn-anel__brilho { display: none; }
+
+/* ---------- The heraldic level seal ---------- */
+.cn-nivel {
+  flex: none;
+  animation: cn-numero-entra var(--c) var(--cn-mola) var(--t-circulo) backwards;
 }
 
-@keyframes cn-asc-mago {
-  from { opacity: 0; scale: 0.92; translate: -50% 3dvh; }
-}
-
-/* Where the burst flies to. Only its opacity animates, so it can be measured. */
-.cn-asc__selo {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-start: 8dvh;
-  display: grid;
-  place-items: center;
-  animation: cn-asc-nascer var(--ds-duration-settle) var(--ds-ease) backwards;
-}
-
-/* The canvas of the WebGL scene sits over the ring and the mage, under the title. */
-.cn-asc__palco {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.cn-asc__canvas {
-  position: absolute;
-  inset: 0;
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  pointer-events: none;
-}
-
-/* A short, soft flash over the floor as the ring closes (never the whole screen white). */
-.cn-asc__clarao {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse 120% 60% at 50% calc(100% - var(--asc-chao)), var(--cn-flash), color-mix(in srgb, var(--asc-cor) 55%, transparent) 45%, transparent 75%);
-  animation: cn-asc-clarao var(--ds-duration-settle) var(--ds-ease) both;
-}
-
-@keyframes cn-asc-clarao {
-  from { opacity: 0.65; }
-  to { opacity: 0; }
-}
-
-/* Without WebGL: three rings of shock in CSS, and sparks that leave the ring for the seal. */
-.cn-asc__onda {
-  position: absolute;
-  inset: 0;
-  border: 3px solid var(--asc-cor);
-  border-radius: 50%;
-  opacity: 0;
-  pointer-events: none;
-  animation: cn-asc-onda calc(var(--c) * 1.3) var(--ds-ease) both;
-}
-
-.cn-asc__onda--b { animation-delay: calc(var(--ds-stagger) * 2.3); }
-.cn-asc__onda--c { animation-delay: calc(var(--ds-stagger) * 4.6); }
-
-@keyframes cn-asc-onda {
-  from { opacity: 0.9; scale: 1; }
-  to { opacity: 0; scale: 4.1; }
-}
-
-.cn-faisca--anel {
-  --cor: var(--cn-flash);
-  inset-inline-start: calc(var(--ux) * 1%);
-  inset-block-start: calc(var(--uy) * 1%);
-  animation: cn-asc-faisca calc(var(--c) * 1.5) var(--ds-ease) calc(var(--k) * var(--ds-stagger) * 0.5) both;
-}
-
-@keyframes cn-asc-faisca {
-  0% { opacity: 0; translate: 0 0; scale: 0; rotate: 0deg; }
-  15% { opacity: 1; scale: 1.2; }
-  100% { opacity: 0; translate: calc((var(--ux) - 50) * var(--asc-w) * -0.01) var(--asc-dy); scale: 0.3; rotate: 90deg; }
-}
-
-/* The small seal: grey until the burst arrives, then it lights up and counts. */
-.cn-selo.cn-selo--mini {
-  --selo: min(30vw, 128px, 17dvh);
-  inline-size: var(--selo);
-  margin-block-end: 0;
-}
-
-.cn-selo--mini strong { scale: 1.2; }
-
-.cn-asc:not([data-fase='aceso']) .cn-selo__aceso { opacity: 0; }
-
-.cn-asc:not([data-fase='aceso']) .cn-selo strong {
-  color: var(--cn-cinza);
-  text-shadow: none;
-}
-
-.cn-asc[data-fase='aceso'] .cn-selo__aceso {
-  animation: cn-acender var(--ds-duration-settle) var(--ds-ease) both;
-}
-
-.cn-asc[data-fase='aceso'] .cn-selo strong {
-  animation:
-    cn-numero-acende var(--ds-duration-settle) var(--ds-ease) both,
-    cn-pulso-mini var(--ds-duration-settle) var(--cn-mola) both;
-}
-
-@keyframes cn-pulso-mini {
-  50% { scale: 1.45; }
-}
-
-.cn-asc[data-fase='aceso'] .cn-selo__onda--a {
-  animation: cn-onda calc(var(--c) * 1.4) var(--ds-ease) both;
-}
-
-.cn-asc[data-fase='aceso'] .cn-selo__onda--b {
-  animation: cn-onda calc(var(--c) * 1.4) var(--ds-ease) calc(var(--ds-stagger) * 3) both;
-}
-
-.cn-asc[data-fase='aceso'] .cn-faisca--selo {
-  animation-delay: calc(var(--k) * var(--ds-stagger) * 0.4);
-}
-
-/* The title lands during the burst, above the canvas. */
-.cn-asc .cn-titulo-caixa { inset-block-start: 6dvh; }
-
-.cn-asc .cn-titulo {
-  animation: cn-titulo-pop var(--c) var(--cn-mola) both;
-}
-
-.cn-asc .cn-estilhaco {
-  animation-delay: calc(var(--i) * var(--ds-stagger) * 0.4);
-}
-
-.cn-titulo-caixa {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-start: 71%;
-  display: grid;
-  place-items: center;
-}
-
-.cn-titulo {
-  margin: 0;
-  color: var(--cn-ouro-claro);
-  font-family: Cinzel, Georgia, serif;
-  font-size: var(--ds-text-hero);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1;
-  text-align: center;
-  text-shadow: 0 0 24px rgb(var(--el-gold) / 55%), 0 3px 0 var(--cn-ouro-escuro);
-  scale: 1.45;
-  will-change: transform;
-  animation: cn-titulo-pop var(--c) var(--cn-mola) calc(var(--c) * 0.9) both;
-}
-
-@keyframes cn-titulo-pop {
-  from { scale: 0.1; opacity: 0; }
-  to { scale: 1.45; opacity: 1; }
-}
-
-.cn-estilhaco {
-  position: absolute;
-  inset-inline-start: 50%;
-  inset-block-start: 50%;
-  inline-size: var(--s);
-  block-size: var(--s);
-  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
-  background: linear-gradient(135deg, var(--cn-flash), var(--cn-ouro-claro) 50%, var(--cn-ouro-escuro));
-  opacity: 0;
-  animation: cn-voar calc(var(--c) * 1.1) var(--ds-ease) calc(var(--c) * 0.95 + var(--i) * var(--ds-stagger) * 0.4) both;
-}
-
-.cn-estilhaco--losango { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-.cn-estilhaco--triangulo { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.cn-estilhaco--ponto { border-radius: 50%; }
-
-@keyframes cn-voar {
-  0% { opacity: 1; translate: 0 0; rotate: 0deg; scale: 0.4; }
-  100% { opacity: 0; translate: var(--tx) var(--ty); rotate: var(--rot); scale: 1.1; }
-}
-
-/* ---------- Scene 2: the four cards ---------- */
-.cn-halo {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-start: 38%;
-  margin-inline: auto;
-  inline-size: 110vmin;
-  block-size: 110vmin;
-  translate: 0 -50%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgb(var(--el-gold) / 30%), rgb(var(--el-gold) / 8%) 45%, transparent 70%);
-}
-
-.cn-halo--topo {
-  inset-block-start: 22%;
-  animation: cn-respirar calc(var(--c) * 3) ease-in-out both;
-}
-
-@keyframes cn-respirar {
-  from { scale: 0.6; opacity: 0; }
-  50% { scale: 1; opacity: 1; }
-  to { scale: 1.08; opacity: 0.85; }
-}
-
-.cn-mago {
-  position: relative;
-  inline-size: min(60%, 260px);
-  block-size: 38dvh;
-  margin-block-start: 5dvh;
-  object-fit: contain;
-  object-position: 50% 0;
-  filter: drop-shadow(0 6px 16px rgb(0 0 0 / 50%));
-  will-change: transform;
-  animation: cn-assentar calc(var(--c) * 1.2) var(--cn-mola) both;
-}
-
-@keyframes cn-assentar {
-  from { translate: 0 22dvh; scale: 1.6; }
-  to { translate: 0 0; scale: 1; }
-}
-
-.cn-subtitulo {
-  position: relative;
-  margin: 10px 0 0;
-  color: rgb(var(--el-muted));
-  font-family: Inter, system-ui, sans-serif;
-  font-size: var(--ds-text-lead);
-  letter-spacing: 0.08em;
-  animation: cn-subir var(--ds-duration-settle) var(--cn-mola) calc(var(--ds-duration-settle) * 0.6) both;
-}
-
-@keyframes cn-subir {
-  from { opacity: 0; translate: 0 24px; }
-  to { opacity: 1; translate: 0 0; }
-}
-
-.cn-cartoes {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  inline-size: min(calc(100% - 40px), 380px);
-  margin: 22px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.cn-cartao {
-  --cor: rgb(var(--el-gold));
-  position: relative;
-  display: grid;
-  grid-template-columns: 44px 1fr;
-  grid-template-rows: auto auto;
-  align-items: center;
-  column-gap: 12px;
-  row-gap: 4px;
-  min-block-size: 68px;
-  padding: 8px 16px 8px 8px;
-  border: 2px solid var(--cor);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--cor) 16%, var(--cn-fundo));
-  box-shadow: 0 0 22px color-mix(in srgb, var(--cor) 35%, transparent);
-  will-change: transform;
-  animation:
-    cn-saltar var(--ds-duration-settle) var(--cn-mola) var(--atraso) both,
-    cn-vibrar var(--ds-duration-settle) ease-in-out calc(var(--atraso) + var(--ds-duration-settle) * 0.7) both;
-}
-
-@keyframes cn-saltar {
-  from { opacity: 0; scale: 0.2; translate: 0 44px; }
-  to { opacity: 1; scale: 1; translate: 0 0; }
-}
-
-@keyframes cn-vibrar {
-  0%, 100% { rotate: 0deg; }
-  25% { rotate: -2.5deg; }
-  50% { rotate: 2.5deg; }
-  75% { rotate: -1.2deg; }
-}
-
-.cn-cartao__esfera {
-  grid-row: 1 / span 2;
-  inline-size: 44px;
-  block-size: 44px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.cn-cartao__nome {
-  align-self: end;
-  font-family: Cinzel, Georgia, serif;
-  font-size: var(--ds-text-small);
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.cn-cartao__nivel {
-  align-self: start;
-  margin-block-start: 2px;
-  letter-spacing: .06em;
-  color: var(--cor);
-  font-family: Inter, system-ui, sans-serif;
-  font-size: var(--ds-text-micro);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Four-pointed sparks: around a card in the colour of its element, and around
-   the seal in gold. */
-.cn-faisca {
-  position: absolute;
-  inset-inline-start: 50%;
-  inset-block-start: 50%;
-  inline-size: 14px;
-  block-size: 14px;
-  margin: -7px 0 0 -7px;
-  background: var(--cor, var(--cn-ouro-claro));
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-  opacity: 0;
-  animation: cn-faiscar calc(var(--ds-duration-settle) * 1.6) var(--ds-ease) calc(var(--atraso, 0ms) + var(--ds-duration-settle) * 0.35 + var(--k) * var(--ds-stagger) * 0.5) both;
-}
-
-@keyframes cn-faiscar {
-  0% { opacity: 0; translate: 0 0; scale: 0; rotate: 0deg; }
-  20% { opacity: 1; scale: 1.1; }
-  100% { opacity: 0; translate: var(--tx) var(--ty); scale: 0.3; rotate: 90deg; }
-}
-
-/* ---------- Scene 3: the number (and the end state) ---------- */
-.cn-c3 {
-  justify-content: center;
-  gap: 14px;
-  padding: 24px 20px calc(96px + env(safe-area-inset-bottom));
-  text-align: center;
+@keyframes cn-numero-entra {
+  from { opacity: 0; scale: 0.4; translate: 0 24px; }
 }
 
 .cn-selo {
   position: relative;
-  inline-size: min(46vw, 240px);
-  aspect-ratio: 1;
-  flex: none;
-  margin-block-end: 8px;
+  block-size: var(--SH);
+  aspect-ratio: 144 / 156;
+  perspective: 700px;
 }
 
-.cn-c3 .cn-selo { z-index: 1; }
-
-.cn-anel-final {
-  position: relative;
-  flex: none;
-  inline-size: min(78vw, 320px);
-  aspect-ratio: 200 / 32;
-  margin-block: -34px 2px;
+.cn-selo[data-grande='true'] {
+  inline-size: 100%;
+  block-size: 100%;
 }
 
-.cn-anel-final .cn-anel__brilho { display: none; }
-
-.cn-selo__corpo {
+.cn-selo__giro {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: conic-gradient(from 200deg, var(--cn-cinza-escuro), var(--cn-cinza), var(--cn-cinza-escuro), var(--cn-cinza), var(--cn-cinza-escuro));
 }
 
-/* The dark inner disc, above both rings (grey and gold), under the number. */
-.cn-selo__corpo::after {
-  content: '';
-  position: absolute;
-  inset: 7%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 35%, rgb(24 27 36), var(--cn-fundo));
+/* The turn on the Y axis: it comes edge-on, overshoots and lands with the new number. */
+.cn-selo__giro[data-novo='true'] {
+  animation: cn-selo-gira calc(var(--c) * 1.2) var(--ds-ease-conjure) backwards;
 }
 
-.cn-selo__aceso {
+@keyframes cn-selo-gira {
+  from { transform: rotateY(-100deg) scale(0.92); opacity: 0; }
+  50% { opacity: 1; }
+  70% { transform: rotateY(12deg) scale(1.06); }
+  to { transform: rotateY(0deg) scale(1); opacity: 1; }
+}
+
+.cn-selo__svg {
   position: absolute;
   inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(from 200deg, var(--cn-ouro-claro), var(--ouro), var(--cn-ouro-escuro), var(--ouro), var(--cn-ouro-claro));
-  box-shadow: 0 0 70px rgb(var(--el-gold) / 50%);
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.5));
 }
 
-.cn-selo strong {
-  position: relative;
-  z-index: 1;
-  color: var(--cn-ouro-claro);
-  font-family: Cinzel, Georgia, serif;
-  font-size: var(--ds-text-hero);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  scale: 2.3;
-  text-shadow: 0 0 18px rgb(var(--el-gold) / 55%);
+.cn-selo__sombra { fill: #3b290c; }
+.cn-selo__filete { fill: none; stroke: var(--cn-anel); stroke-width: 1.3; stroke-opacity: 0.9; }
+.cn-selo__luz { fill: none; stroke: #fff6d8; stroke-opacity: 0.6; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.cn-selo__rebite { fill: #f1d98f; stroke: #5e4015; stroke-width: 0.8; }
+
+/* The specular sweep: it crosses the metal once, on arrival (and again with the new number). */
+.cn-selo__varre {
+  animation: cn-selo-varre calc(var(--c) * 1.1) var(--ds-ease) calc(var(--t-circulo) + var(--ds-duration-settle)) backwards;
+}
+
+.cn-selo__giro[data-novo='true'] .cn-selo__varre {
+  animation-delay: calc(var(--c) * 0.5);
+}
+
+@keyframes cn-selo-varre {
+  from { translate: 0 0; }
+  to { translate: 230px 0; }
 }
 
 .cn-selo__onda {
+  fill: none;
+  stroke: var(--cn-ouro);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cn-selo-onda calc(var(--c) * 1.3) var(--ds-ease) calc(var(--c) * 0.5) backwards;
+}
+
+@keyframes cn-selo-onda {
+  from { opacity: 0.9; scale: 1; }
+  to { opacity: 0; scale: 1.7; }
+}
+
+.cn-selo__miolo {
   position: absolute;
   inset: 0;
-  border: 4px solid var(--cn-ouro-claro);
-  border-radius: 50%;
-  opacity: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-block-start: 2%;
+}
+
+.cn-selo__rotulo {
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-text-micro);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+  text-transform: uppercase;
+  color: var(--cn-ouro-claro);
+  text-shadow: 0 1px 0 rgb(10 20 40 / 0.9);
+}
+
+/* Gold with volume: ivory top, gold belly, brass foot; a sheen band crosses it with the metal. */
+.cn-selo__numero {
+  font-family: var(--ds-font-heading);
+  font-size: var(--ds-text-hero);
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: lining-nums;
+  color: var(--cn-ouro);
+  background:
+    linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.95) 50%, transparent 62%) 100% 0 / 250% 100% no-repeat,
+    linear-gradient(180deg, #fff8dc 0%, #ecd08a 40%, #c0902f 62%, #7a5418 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 #2a1a05) drop-shadow(0 3px 3px rgb(0 0 0 / 0.55));
+  animation: cn-selo-numero-brilha calc(var(--c) * 1.1) var(--ds-ease) calc(var(--t-circulo) + var(--ds-duration-settle)) backwards;
+}
+
+.cn-selo__giro[data-novo='true'] .cn-selo__numero {
+  animation-delay: calc(var(--c) * 0.5);
+}
+
+@keyframes cn-selo-numero-brilha {
+  from { background-position: 100% 0, 0 0; }
+  to { background-position: 0% 0, 0 0; }
+}
+
+.cn-selo[data-grande='true'] .cn-selo__numero { font-size: var(--ds-text-gigante); }
+
+/* Three digits do not fit the enamel at the full size. */
+.cn-selo__numero[data-d='3'] { font-size: var(--ds-text-display); }
+.cn-selo[data-grande='true'] .cn-selo__numero[data-d='3'] { font-size: var(--ds-text-hero); }
+
+/* ---------- Talent-style cards: thin gold frame, chamfered top, enamel panel, brass banner ---------- */
+.cn-cartoes {
+  inline-size: min(100%, 420px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.cn-cartoes .cn-cartao {
+  --esm-a: #2f5a98;
+  --esm-b: #172f58;
+  --esm-c: #0c1a35;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  min-inline-size: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  text-align: center;
+  filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.45));
+  animation: cn-cartao-pop calc(var(--c) * 0.9) var(--cn-mola) calc(var(--t-cartao) + var(--i) * var(--t-passo)) backwards;
+}
+
+.cn-cartao[data-tipo-cartao='maestria'] { --esm-a: #5a3a90; --esm-b: #2f1c58; --esm-c: #170d2e; }
+.cn-cartao[data-tipo-cartao='proximo'] { --esm-a: #20726d; --esm-b: #124743; --esm-c: #082421; }
+
+/* The frame: brass gradient on a chamfered shape; the panel is the same shape, two pixels in. */
+.cn-cartao::before,
+.cn-cartao::after {
+  content: '';
+  position: absolute;
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%, 0 12px);
+}
+
+.cn-cartao::before {
+  inset: 0;
+  background: linear-gradient(160deg, #fff1c2 0%, #d5b66f 35%, #8a6120 70%, #4a3210 100%);
+}
+
+.cn-cartao::after {
+  inset: 2px;
+  clip-path: polygon(10.5px 0, calc(100% - 10.5px) 0, 100% 10.5px, 100% 100%, 0 100%, 0 10.5px);
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0, rgb(255 255 255 / 0.12), transparent 70%),
+    radial-gradient(ellipse 100% 90% at 50% 15%, var(--esm-a), var(--esm-b) 60%, var(--esm-c) 100%);
+  box-shadow: inset 0 0 0 1px rgb(213 182 111 / 0.4), inset 0 -10px 14px rgb(0 0 0 / 0.3);
+}
+
+.cn-cartao > * { position: relative; z-index: 1; }
+
+@keyframes cn-cartao-pop {
+  from { opacity: 0; scale: 0.4; translate: 0 32px; }
+}
+
+/* The label is a small brass pennant with a swallowtail. */
+.cn-cartao__rotulo {
+  margin-block-start: 7px;
+  padding: 3px 10px 8px;
+  background: linear-gradient(180deg, #f6e3a4, #c9a04c 55%, #8a6120);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 4px), 0 100%);
+  color: #2a1a05;
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-text-micro);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cn-cartao__valor {
+  display: flex;
+  /* One line, centred in the card; "XP" sits on the number's baseline. */
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  align-items: baseline;
+  column-gap: 0.18em;
+  padding: 8px 6px 2px;
+  color: #ecd08a;
+  background: linear-gradient(180deg, #fff8dc 0%, #ecd08a 45%, #c0902f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-family: var(--ds-font-heading);
+  font-size: var(--ds-text-display);
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  filter: drop-shadow(0 1px 0 rgb(10 6 2 / 0.8));
+}
+
+.cn-cartao__valor small {
+  font-size: var(--ds-text-small);
+  font-weight: 600;
+}
+
+.cn-cartao__valor[data-tipo='texto'] { font-size: var(--ds-text-small); white-space: normal; overflow-wrap: anywhere; }
+
+.cn-cartao__legenda {
+  padding: 0 6px 9px;
+  color: rgb(var(--el-text) / 0.78);
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-text-micro);
+  line-height: 1.2;
+}
+
+/* ---------- Gold dust: drifts slowly behind the final frame (CSS only, no loop) ---------- */
+.cn-poeira {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
   pointer-events: none;
 }
 
-.cn-nivel {
-  margin: 0;
-  font-family: Cinzel, Georgia, serif;
-  font-size: var(--ds-fluid-display);
-  font-weight: 600;
-  line-height: var(--ds-leading-tight, 1.1);
-}
-
-.cn-titulo-pilula {
-  margin: 0;
-  padding: 4px 16px;
-  border: 1px solid rgb(var(--el-gold) / 55%);
-  border-radius: 999px;
-  color: var(--ouro);
-  font-family: Cinzel, Georgia, serif;
-  font-size: var(--ds-text-body);
-  letter-spacing: 0.08em;
-}
-
-.cn-progresso {
-  display: grid;
-  gap: 10px;
-  inline-size: min(100%, 340px);
-  margin-block-start: 6px;
-}
-
-.cn-progresso p {
-  margin: 0;
-  color: rgb(var(--el-muted));
-  font-size: var(--ds-text-small);
-}
-
-.cn-barra {
-  inline-size: 100%;
-  block-size: 14px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: rgb(var(--el-gold) / 14%);
-  box-shadow: inset 0 0 0 1px rgb(var(--el-gold) / 30%);
-}
-
-.cn-barra i {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--cn-ouro-escuro), var(--ouro) 70%, var(--cn-flash));
-  box-shadow: 0 0 12px rgb(var(--el-gold) / 70%);
-  transform-origin: left center;
-  scale: var(--fracao) 1;
-}
-
-.cn-continuar {
+.cn-poeira i {
   position: absolute;
+  inset-inline-start: var(--x);
+  inset-block-start: var(--y);
+  inline-size: var(--tam);
+  block-size: var(--tam);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff1c2 0, rgb(255 212 90 / 0.8) 45%, transparent 72%);
+  opacity: 0.5;
+  animation: cn-poeira-flutua var(--ciclo) ease-in-out calc(var(--t-circulo) + var(--atraso)) infinite backwards;
+}
+
+@keyframes cn-poeira-flutua {
+  0% { opacity: 0; translate: 0 0; }
+  25% { opacity: 0.7; }
+  75% { opacity: 0.5; }
+  100% { opacity: 0; translate: var(--lado) calc(var(--sobe) * -1); }
+}
+
+/* ---------- The button ---------- */
+.ds-botao.cn-continuar {
+  position: absolute;
+  z-index: 4;
   inset-inline: 0;
-  inset-block-end: max(28px, env(safe-area-inset-bottom));
+  inset-block-end: max(24px, env(safe-area-inset-bottom));
   inline-size: min(calc(100% - 40px), 320px);
-  min-block-size: 44px;
+  min-block-size: 48px;
   margin-inline: auto;
   border: 2px solid var(--cn-borda);
   border-radius: 999px;
-  background: linear-gradient(180deg, var(--cn-ouro-claro), var(--ouro));
-  color: rgb(var(--el-canvas));
-  font-family: Cinzel, Georgia, serif;
+  background: linear-gradient(180deg, #f6e3a4, var(--cn-ouro) 55%, #e0a626);
+  color: var(--cn-tinta);
+  font-family: var(--ds-font-heading);
   font-size: var(--ds-text-body);
   font-weight: 700;
   letter-spacing: 0.06em;
-  cursor: pointer;
+  box-shadow: 0 5px 0 var(--cn-ouro-fundo), 0 12px 18px rgb(0 0 0 / 0.35);
 }
 
-.cn-continuar[data-pronto='false'] { pointer-events: none; }
-
-.cn-continuar:focus-visible {
-  outline: 2px solid rgb(var(--el-text));
-  outline-offset: 3px;
+.cn-continuar[data-pronto='false'] {
+  visibility: hidden;
+  pointer-events: none;
 }
 
-/* Before scene 3 the button is not there yet. */
-.cerimonia-nivel:is([data-cena='anel'], [data-cena='cartoes']) .cn-continuar { visibility: hidden; }
-
-/* Scene 3 plays towards the base style above: the seal (already counted in
-   the ring scene) lands lit, with its waves. */
-.cerimonia-nivel[data-cena='numero'] .cn-selo {
-  will-change: transform;
-  animation: cn-pousar calc(var(--c) * 0.9) var(--cn-mola) both;
+.cn-continuar[data-pronto='true'] {
+  animation: cn-subir var(--ds-duration-settle) var(--cn-mola) backwards;
 }
 
-@keyframes cn-pousar {
-  from { scale: 0.55; opacity: 0; }
-  to { scale: 1; opacity: 1; }
+@keyframes cn-subir {
+  from { opacity: 0; translate: 0 24px; }
 }
 
-.cerimonia-nivel[data-cena='numero'] .cn-anel-final {
-  animation: cn-abrir var(--ds-duration-settle) var(--ds-ease) calc(var(--c) * 0.4) both;
+/* ---------- The end state: no animation at all (a skip, reduced motion, server rendering) ---------- */
+.cerimonia-nivel[data-fim='true'] :not(.cn-anel__brilho),
+.cerimonia-nivel[data-fim='true'] :not(.cn-anel__brilho)::before,
+.cerimonia-nivel[data-fim='true'] :not(.cn-anel__brilho)::after {
+  animation: none !important;
 }
-
-.cerimonia-nivel[data-cena='numero'] .cn-selo__onda--a {
-  animation: cn-onda calc(var(--c) * 1.4) var(--ds-ease) calc(var(--c) * 0.3) both;
-}
-
-.cerimonia-nivel[data-cena='numero'] .cn-selo__onda--b {
-  animation: cn-onda calc(var(--c) * 1.4) var(--ds-ease) calc(var(--c) * 0.3 + var(--ds-stagger) * 3) both;
-}
-
-@keyframes cn-onda {
-  from { opacity: 0.95; scale: 0.7; }
-  to { opacity: 0; scale: 2.6; }
-}
-
-@keyframes cn-acender {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes cn-numero-acende {
-  from { color: var(--cn-cinza); text-shadow: none; }
-  to { color: var(--cn-ouro-claro); text-shadow: 0 0 18px rgb(var(--el-gold) / 55%); }
-}
-
-.cerimonia-nivel[data-cena='numero'] .cn-faisca--selo {
-  animation-delay: calc(var(--c) * 0.3 + var(--k) * var(--ds-stagger) * 0.4);
-}
-
-.cerimonia-nivel[data-cena='numero'] .cn-halo {
-  animation: cn-respirar calc(var(--c) * 2) ease-in-out both;
-}
-
-.cerimonia-nivel[data-cena='numero'] .cn-nivel {
-  animation: cn-subir var(--ds-duration-settle) var(--cn-mola) calc(var(--c) * 0.8) both;
-}
-
-.cerimonia-nivel[data-cena='numero'] .cn-titulo-pilula {
-  animation: cn-subir var(--ds-duration-settle) var(--cn-mola) calc(var(--c) * 1) both;
-}
-
-.cerimonia-nivel[data-cena='numero'] .cn-progresso {
-  animation: cn-subir var(--ds-duration-settle) var(--cn-mola) calc(var(--c) * 1.25) both;
-}
-
-.cerimonia-nivel[data-cena='numero'] .cn-barra i {
-  animation: cn-encher calc(var(--c) * 1.1) var(--cn-mola) calc(var(--c) * 1.4) both;
-}
-
-@keyframes cn-encher {
-  from { scale: 0 1; }
-  to { scale: var(--fracao) 1; }
-}
-
-.cerimonia-nivel[data-cena='numero'] .cn-continuar {
-  will-change: transform;
-  animation: cn-subir var(--ds-duration-settle) var(--cn-mola) calc(var(--c) * 2.2) both;
-}
-
-@supports (transition-timing-function: linear(0, 1)) {
-  .cerimonia-nivel { --cn-mola: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.077 22.1%, 1.121 24.7%, 1.149 27.4%, 1.158 30.1%, 1.134 36.3%, 1.077 41.5%, 1.036 46.5%, 1.012 51.4%, 0.996 57.4%, 0.99 63.7%, 1 100%); }
-}
-
-
-/* ---------- Magic: motes orbiting the seal, and the scene behind everything ---------- */
-.cn-orbita { position: absolute; inset: -14%; pointer-events: none; animation: cn-orbita calc(var(--ds-duration-conjure) * var(--v, 9)) linear infinite; }
-.cn-orbita i { position: absolute; inset-block-start: 0; inset-inline-start: 50%; inline-size: 9px; block-size: 9px; margin-inline-start: -4.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 3px var(--asc-cor, var(--cn-ouro)), 0 0 22px 6px color-mix(in srgb, var(--asc-cor, var(--cn-ouro)) 50%, transparent); }
-.cn-orbita--a { --v: 7; }
-.cn-orbita--b { --v: 11; inset: -24%; animation-direction: reverse; }
-.cn-orbita--b i { inline-size: 6px; block-size: 6px; margin-inline-start: -3px; }
-.cn-orbita--c { --v: 15; inset: -34%; }
-.cn-orbita--c i { inline-size: 5px; block-size: 5px; margin-inline-start: -2.5px; opacity: .8; }
-@keyframes cn-orbita { to { rotate: 360deg; } }
-.cerimonia-nivel > .cena-magica { z-index: 0; }
-@media (prefers-reduced-motion: reduce) { .cn-orbita { animation: none; } }
-
-/* ---------- The level lands: the number counts up, gold dust bursts from the seal, the title is swept by light, a beam rises ---------- */
-.cn-poeira { position: absolute; inset: 0; pointer-events: none; }
-.cn-poeira i { position: absolute; inset-inline-start: 50%; inset-block-start: 50%; inline-size: var(--s); block-size: var(--s); margin: calc(var(--s) / -2); border-radius: 50%; background: var(--cn-ouro-claro); box-shadow: 0 0 8px var(--cn-ouro-claro); opacity: 0; }
-.cerimonia-nivel[data-cena='numero'] .cn-poeira i { animation: cn-poeira calc(var(--c) * 1.9) var(--ds-ease) calc(var(--c) * .35 + var(--ds-stagger) * var(--k) * .12) both; }
-@keyframes cn-poeira {
-  0% { opacity: 1; transform: rotate(var(--ang)) translateY(-44px) scale(1); }
-  100% { opacity: 0; transform: rotate(var(--ang)) translateY(calc(var(--dist) * -1.5)) scale(.2); }
-}
-
-.cn-nivel {
-  background: linear-gradient(100deg, #fff 0 44%, #ffe9a8 50%, #fff 56% 100%) 0 0 / 260% 100%;
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.cerimonia-nivel[data-cena='numero'] .cn-nivel { animation: cn-brilha-titulo calc(var(--c) * 2.2) var(--ds-ease) calc(var(--c) * .9) both; }
-@keyframes cn-brilha-titulo { from { background-position: 100% 0; } to { background-position: 0 0; } }
-
-/* A beam of the element's light rising from the seal, once. */
-.cn-c3::before {
-  content: ''; position: absolute; inset-block: 0 52%; inset-inline: 0; margin-inline: auto; inline-size: min(70vw, 260px); pointer-events: none; opacity: 0;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--asc-cor, var(--cn-ouro-claro)) 34%, transparent) 50%, transparent);
-  -webkit-mask-image: linear-gradient(to top, #000, transparent); mask-image: linear-gradient(to top, #000, transparent);
-}
-.cerimonia-nivel[data-cena='numero'] .cn-c3::before { animation: cn-pilar calc(var(--c) * 2.4) var(--ds-ease) calc(var(--c) * .3) both; }
-@keyframes cn-pilar { 0% { opacity: 0; scale: 1 .2; transform-origin: bottom; } 30% { opacity: 1; } 100% { opacity: .35; scale: 1 1; transform-origin: bottom; } }
-@media (prefers-reduced-motion: reduce) { .cn-poeira { display: none; } .cerimonia-nivel .cn-nivel, .cerimonia-nivel .cn-c3::before { animation: none; } }

@@ -1,39 +1,24 @@
 /**
- * GLSL of the "Ascension": the sparks that are born at the tip of the ring and
- * spiral upwards, the burst that flies into the seal, the tip itself and the
- * shock rings on the floor.
+ * GLSL of the level-up light: the god rays behind the mage, the burst of
+ * sparks, and the sparks that run off the tip of the XP ring.
  *
- * Nothing here is simulated on the CPU. Every particle is a pure function of
- * the scene clock `uT` (milliseconds since the scene mounted) and of four
- * random seeds drawn once, so a frame costs a handful of uniforms and no
- * allocation. World units are CSS pixels, the camera sits where the z = 0 plane
- * maps one to one onto the screen, and `z` only adds depth: parallax and the
- * size falling off with distance.
+ * Nothing is simulated on the CPU. Every particle is a pure function of the
+ * ceremony clock `uT` (ms since it mounted) and four random seeds drawn once.
+ * Positions are CSS pixels on the screen (y down); no camera maths, the vertex
+ * shaders write clip space straight from them.
  */
 
-/** Shared by the particle vertex shaders: the world, the ring and the clock. */
+/** Pixels to clip space, and the shared uniforms of the particle shaders. */
 const COMUM = /* glsl */ `
 uniform float uT;
 uniform vec2 uTela;
-uniform vec2 uCentro;
-uniform vec2 uR;
 uniform float uEsc;
-uniform float uDist;
-uniform vec2 uLut[65];
+uniform vec3 uCor;
 attribute vec4 aSeed;
 varying vec3 vCor;
 varying float vA;
 
-float sorte(float x) { return fract(sin(x * 127.1 + 311.7) * 43758.5453); }
-
-vec3 mundo(vec2 px, float z) { return vec3(px.x - uTela.x * 0.5, uTela.y * 0.5 - px.y, z); }
-
-// A point of the ring (unit coordinates, y down) at a fraction 0..1 of its length.
-vec2 anel(float f) {
-  float x = clamp(f, 0.0, 1.0) * 64.0;
-  int i = int(min(floor(x), 63.0));
-  return mix(uLut[i], uLut[i + 1], x - float(i));
-}
+vec4 clip(vec2 px) { return vec4(px.x / uTela.x * 2.0 - 1.0, 1.0 - px.y / uTela.y * 2.0, 0.0, 1.0); }
 
 void esconder() {
   gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -43,96 +28,170 @@ void esconder() {
 }
 `;
 
-const QUENTE = /* glsl */ `vec3(1.0, 0.95, 0.82)`;
+const QUENTE = /* glsl */ `vec3(1.0, 0.93, 0.7)`;
+
+/** One full-screen triangle pair; the fragment shader does all the work. */
+export const RAIOS_VERTEX = /* glsl */ `
+void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }
+`;
 
 /**
- * The sparks: born at the tip while it runs round the ring (the ring fills at
- * `uFill.z .. 1` along the same curve as the SVG), each rising in a spiral
- * with a light gravity. Their cycles are random, and the birth rate grows as
- * the fill speeds up.
+ * God rays plus the rune ring, in the same full-screen pass (one draw call).
+ * Two fans of rays turn against each other and fade with the distance from the
+ * mage. A ring of simple line-drawn glyphs (signed distance to a few segments,
+ * picked per cell by a hash) widens and turns round the mage. `uJanela` is when
+ * they live (ms): they swell, hold and fade. The colour is gold leaning to cream.
  */
-export const FAISCAS_VERTEX = /* glsl */ `
-${COMUM}
-uniform vec3 uFill;   // x: instant the fill starts (ms), y: how long it lasts, z: fraction it starts from
-uniform vec2 uCurva;  // the fill curve: straight part, squared part
+export const RAIOS_FRAGMENT = /* glsl */ `
+uniform float uT;
+uniform vec2 uTela;
+uniform vec2 uCentro;
+uniform float uEsc;
 uniform vec3 uCor;
+uniform vec2 uJanela;
+
+float seg(vec2 p, vec2 a, vec2 b) {
+  vec2 pa = p - a;
+  vec2 ba = b - a;
+  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  return length(pa - ba * h);
+}
+
+float bit(float h, float k) { return step(0.5, fract(h * k)); }
+
+// Distance to a glyph drawn on a small grid: a spine, two branches, a bar and a dot ring, each picked by the hash.
+float runa(vec2 g, float h) {
+  float d = 9.0;
+  d = min(d, seg(g, vec2(0.0, -0.9), vec2(0.0, 0.9)) + (1.0 - step(0.2, fract(h * 3.7))) * 9.0);
+  d = min(d, seg(g, vec2(-0.55, 0.85), vec2(0.0, 0.2)) + (1.0 - bit(h, 7.31)) * 9.0);
+  d = min(d, seg(g, vec2(0.55, 0.85), vec2(0.0, 0.2)) + (1.0 - bit(h, 11.17)) * 9.0);
+  d = min(d, seg(g, vec2(-0.55, -0.85), vec2(0.55, -0.25)) + (1.0 - bit(h, 13.53)) * 9.0);
+  d = min(d, seg(g, vec2(-0.55, -0.05), vec2(0.55, -0.05)) + (1.0 - bit(h, 17.91)) * 9.0);
+  d = min(d, abs(length(g - vec2(0.0, 0.45)) - 0.28) + (1.0 - bit(h, 5.77)) * 9.0);
+  return d;
+}
 
 void main() {
-  float P = 650.0 + 700.0 * aSeed.z;
-  float O = aSeed.x * P;
-  float k = floor((uT - uFill.x - O) / P);
-  float tb = uFill.x + O + k * P;
-  float idade = uT - tb;
-  float vida = idade / (0.85 * P);
-  float tn = clamp((tb - uFill.x) / uFill.y, 0.0, 1.0);
-  float gate = mix(0.3, 1.0, tn);
-  bool vivo = k >= 0.0 && tb <= uFill.x + uFill.y && vida < 1.0 && sorte(aSeed.y * 57.3 + k * 19.17) < gate;
-  if (!vivo) { esconder(); return; }
+  vec2 p = vec2(gl_FragCoord.x / uEsc, uTela.y - gl_FragCoord.y / uEsc) - uCentro;
+  float r = length(p) / max(uTela.x, uTela.y);
+  float a = atan(p.y, p.x);
+  float t = clamp((uT - uJanela.x) / (uJanela.y - uJanela.x), 0.0, 1.0);
+  float giro = uT * 0.00028;
+  float f1 = pow(abs(sin((a + giro) * 7.0)), 5.0);
+  float f2 = pow(abs(sin((a - giro * 1.6) * 11.0 + 1.3)), 9.0);
+  float feixes = f1 * 0.85 + f2 * 0.55;
+  float queda = exp(-r * 2.1) * smoothstep(0.02, 0.12, r);
+  float vida = smoothstep(0.0, 0.22, t) * (1.0 - smoothstep(0.62, 1.0, t));
+  float i = feixes * queda * vida;
+  vec3 cor = mix(vec3(1.0, 0.8, 0.38), vec3(1.0, 0.96, 0.82), clamp(feixes * 0.9, 0.0, 1.0));
+  float a1 = clamp(i * 1.25, 0.0, 1.0);
 
-  float a = idade * 0.001;
-  float f = uFill.z + (1.0 - uFill.z) * (uCurva.x * tn + uCurva.y * tn * tn);
-  vec2 base = uCentro + anel(f) * uR;
+  // The rune ring: it widens fast, then slowly, turning against the rays.
+  float rp = length(p);
+  float base = min(uTela.x, uTela.y * 0.55);
+  float R = base * mix(0.3, 0.72, 1.0 - pow(1.0 - t, 2.5));
+  float s = R * 0.075;
+  float N = 16.0;
+  float w = 6.28318 / N;
+  float cc = (a - uT * 0.00022) / w;
+  float id = floor(cc);
+  float h = fract(sin(id * 12.9898 + 4.1) * 43758.5453);
+  vec2 g = vec2((fract(cc) - 0.5) * R * w / s, (rp - R) / s);
+  float dr = runa(g, h) * s;
+  float dc = min(abs(rp - (R - s * 1.6)), abs(rp - (R + s * 1.6)));
+  float vidaR = smoothstep(0.02, 0.16, t) * (1.0 - smoothstep(0.55, 0.95, t));
+  float aR = ((1.0 - smoothstep(0.7, 2.0, dr)) + exp(-dr * 0.22) * 0.22 + (1.0 - smoothstep(0.5, 1.5, dc)) * 0.6) * vidaR;
+  aR = clamp(aR, 0.0, 1.0);
+  vec3 corR = vec3(1.0, 0.88, 0.55);
 
-  // Spiral around a vertical axis through the birth point, rising and slowing.
-  float fase = aSeed.w * 6.2831 + a * (5.0 + 5.0 * aSeed.y);
-  float raio = (6.0 + 26.0 * aSeed.y) * (0.2 + a);
-  float subida = (80.0 + 120.0 * aSeed.z) * a - 70.0 * a * a;
-  vec2 p = base + vec2(sin(fase) * raio, -subida);
-  float z = cos(fase) * raio;
-  // Turbulence: two incommensurable waves, stronger as the spark ages.
-  p += vec2(sin(a * 11.0 + aSeed.x * 40.0), cos(a * 9.0 + aSeed.w * 40.0)) * 5.0 * a;
-
-  vec4 mv = modelViewMatrix * vec4(mundo(p, z), 1.0);
-  gl_Position = projectionMatrix * mv;
-  float tam = (3.0 + 7.0 * aSeed.y * aSeed.y) * (0.3 + 0.7 * (1.0 - vida)) * (0.82 + 0.18 * sin(idade * 0.04 + aSeed.x * 30.0));
-  gl_PointSize = clamp(tam * uEsc * uDist / (-mv.z), 1.0, 96.0);
-  vCor = mix(${QUENTE}, uCor, smoothstep(0.0, 0.45, vida));
-  vA = smoothstep(0.0, 0.08, vida) * pow(1.0 - vida, 0.6);
+  float aT = clamp(a1 + aR, 0.0, 1.0);
+  vec3 rgb = (cor * 0.9 * a1 + uCor * 0.1 * a1 + corR * aR) / max(a1 + aR, 0.0001);
+  gl_FragColor = vec4(rgb, aT);
 }
 `;
 
 /**
- * The burst when the ring closes: from random points of the ring the
- * particles shoot up and out, then curve in, spinning, and converge on the seal
- * (`uAlvo`) to arrive together at `uConv`.
+ * The burst: from `uCentro` the sparks fly out in every direction, slow down
+ * (drag) and fall a little. `uB` is the instant it goes off.
  */
 export const EXPLOSAO_VERTEX = /* glsl */ `
 ${COMUM}
-uniform float uClose;
-uniform float uConv;  // ms the flight to the seal takes
-uniform vec2 uAlvo;
-uniform vec3 uCor;
+uniform vec2 uCentro;
+uniform float uB;
+uniform float uAlcance;
+attribute float aRastro;
 
 void main() {
-  float a = (uT - uClose) * 0.001;
-  float chegada = uConv * 0.001 * (0.78 + 0.22 * aSeed.w);
-  if (a < 0.0 || a > chegada) { esconder(); return; }
+  // aRastro (0..3) is how many steps behind the head this point trails: a short wand stroke.
+  float a = (uT - uB) * 0.001 - aRastro * 0.024;
+  float vida = 0.7 + 0.9 * aSeed.z;
+  if (a < 0.0 || a > vida) { esconder(); return; }
+  float ang = aSeed.x * 6.28318;
+  float v = (0.45 + 0.9 * aSeed.y) * uAlcance;
+  float d = v * (1.0 - exp(-a * 2.4)) / 2.4;
+  vec2 p = uCentro + vec2(cos(ang), sin(ang)) * d + vec2(0.0, 150.0 * a * a);
+  gl_Position = clip(p);
+  float k = a / vida;
+  float fio = 1.0 - aRastro * 0.2;
+  float tam = (3.0 + 8.0 * aSeed.w) * (1.0 - 0.7 * k) * (0.8 + 0.2 * sin(a * 40.0 + aSeed.x * 30.0)) * fio;
+  gl_PointSize = clamp(tam * uEsc, 1.0, 64.0);
+  vCor = mix(${QUENTE}, uCor, smoothstep(0.1, 0.8, k));
+  vA = smoothstep(0.0, 0.05, k) * (1.0 - k * k) * (1.0 - aRastro * 0.22);
+}
+`;
 
-  vec2 pr = anel(aSeed.x);
-  vec2 p0 = uCentro + pr * uR;
-  float vSobe = 150.0 + 330.0 * aSeed.y;
-  float vx = pr.x * (90.0 + 170.0 * aSeed.z);
-  float vz = (aSeed.w - 0.5) * 320.0;
-  float tc = 0.30 + 0.30 * aSeed.z;
-  float ac = min(a, tc);
-  vec2 pf = p0 + vec2(vx * ac * (1.0 - 0.3 * ac), -(vSobe * ac - 130.0 * ac * ac));
-  float zf = vz * ac;
+/**
+ * The sparks at the tip of the ring: born on the path just behind the tip
+ * (`uFrac` minus how far it travelled in the spark's age, at `uVel` per
+ * second) and rising in a lazy spiral. `uAtivo` (0..1) gates how many live.
+ */
+export const FAISCAS_VERTEX = /* glsl */ `
+${COMUM}
+uniform vec2 uCentro;
+uniform vec2 uR;
+uniform vec2 uLut[65];
+uniform float uFrac;
+uniform float uVel;
+uniform float uAtivo;
 
-  float s = clamp((a - tc) / (chegada - tc), 0.0, 1.0);
-  float e = s * s;
-  vec2 d = uAlvo - pf;
-  vec2 perp = vec2(-d.y, d.x) / max(length(d), 1.0);
-  float giro = sin(s * 3.14159) * (1.0 - e) * (40.0 + 80.0 * aSeed.y) * (aSeed.x < 0.5 ? 1.0 : -1.0);
-  vec2 p = mix(pf, uAlvo, e) + perp * giro;
-  float z = mix(zf, 0.0, e);
+vec2 anel(float f) {
+  float x = fract(f) * 64.0;
+  int i = int(min(floor(x), 63.0));
+  return mix(uLut[i], uLut[i + 1], x - float(i));
+}
 
-  vec4 mv = modelViewMatrix * vec4(mundo(p, z), 1.0);
-  gl_Position = projectionMatrix * mv;
-  float tam = (4.0 + 8.0 * aSeed.y) * (1.0 - 0.55 * e) * (0.85 + 0.15 * sin(a * 30.0 + aSeed.x * 20.0));
-  gl_PointSize = clamp(tam * uEsc * uDist / (-mv.z), 1.0, 96.0);
-  vec3 ouro = vec3(1.0, 0.86, 0.5);
-  vCor = mix(mix(${QUENTE}, uCor, smoothstep(0.0, 0.4, a)), ouro, e);
-  vA = smoothstep(0.0, 0.05, a) * (1.0 - smoothstep(0.85, 1.0, s));
+void main() {
+  float P = 0.55 + 0.6 * aSeed.z;
+  float fase = fract(uT * 0.001 / P + aSeed.x);
+  float idade = fase * P;
+  if (aSeed.y > uAtivo) { esconder(); return; }
+  vec2 base = uCentro + anel(uFrac - uVel * idade + 1.0) * uR;
+  float giro = aSeed.w * 6.28318 + idade * (4.0 + 5.0 * aSeed.y);
+  vec2 p = base + vec2(sin(giro) * (4.0 + 16.0 * aSeed.y) * (0.3 + idade), -(70.0 * idade + 90.0 * aSeed.z * idade - 60.0 * idade * idade));
+  gl_Position = clip(p);
+  float tam = (2.5 + 6.0 * aSeed.y) * (1.0 - fase * 0.75);
+  gl_PointSize = clamp(tam * uEsc, 1.0, 48.0);
+  vCor = mix(${QUENTE}, uCor, smoothstep(0.0, 0.6, fase));
+  vA = smoothstep(0.0, 0.08, fase) * (1.0 - fase) * uAtivo;
+}
+`;
+
+/** The glowing tip of the ring: one big soft point. */
+export const PONTA_VERTEX = /* glsl */ `
+uniform vec2 uTela;
+uniform float uEsc;
+uniform vec3 uCor;
+uniform vec2 uPonta;
+uniform float uTam;
+uniform float uIntens;
+varying vec3 vCor;
+varying float vA;
+
+void main() {
+  gl_Position = vec4(uPonta.x / uTela.x * 2.0 - 1.0, 1.0 - uPonta.y / uTela.y * 2.0, 0.0, 1.0);
+  gl_PointSize = clamp(uTam * uEsc, 1.0, 128.0) * step(0.001, uIntens);
+  vCor = uCor;
+  vA = uIntens;
 }
 `;
 
@@ -149,77 +208,5 @@ void main() {
   float halo = (1.0 - d) * (1.0 - d);
   vec3 cor = mix(vCor, vec3(1.0, 0.97, 0.88), nucleo * 0.85);
   gl_FragColor = vec4(cor, (nucleo + 0.5 * halo) * vA);
-}
-`;
-
-/** The glowing tip that runs round the ring: one big point at `uPonta`. */
-export const PONTA_VERTEX = /* glsl */ `
-uniform vec2 uTela;
-uniform vec2 uPonta;
-uniform float uTam;
-uniform float uEsc;
-uniform float uDist;
-uniform float uIntens;
-varying vec3 vCor;
-varying float vA;
-uniform vec3 uCor;
-
-void main() {
-  vec4 mv = modelViewMatrix * vec4(uPonta.x - uTela.x * 0.5, uTela.y * 0.5 - uPonta.y, 0.0, 1.0);
-  gl_Position = projectionMatrix * mv;
-  gl_PointSize = clamp(uTam * uEsc * uDist / (-mv.z), 1.0, 128.0) * step(0.001, uIntens);
-  vCor = uCor;
-  vA = uIntens;
-}
-`;
-
-/** The quad that holds the shock rings: it only draws the ellipses, so it is thin. */
-export const ONDAS_VERTEX = /* glsl */ `
-uniform vec2 uTela;
-uniform vec2 uCentro;
-uniform vec2 uQuad;
-varying vec2 vPx;
-
-void main() {
-  vPx = position.xy * uQuad;
-  vec2 mundo = vec2(uCentro.x - uTela.x * 0.5, uTela.y * 0.5 - uCentro.y) + vPx;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(mundo, 0.0, 1.0);
-}
-`;
-
-/**
- * Three rings of shock expanding on the floor in the ring's own perspective
- * (the same 7 : 1 ellipse), the glow the filled ring pours on the floor, and
- * the flare at the instant it closes.
- */
-export const ONDAS_FRAGMENT = /* glsl */ `
-uniform float uT;
-uniform float uClose;
-uniform vec2 uR;
-uniform vec3 uCor;
-uniform float uFracao;
-varying vec2 vPx;
-
-void main() {
-  float depois = (uT - uClose) * 0.001;
-  float acc = 0.0;
-  for (int i = 0; i < 3; i++) {
-    float tau = depois - float(i) * 0.14;
-    float pr = tau / 0.95;
-    if (tau > 0.0 && pr < 1.0) {
-      float s = 1.0 + 3.1 * (1.0 - pow(1.0 - pr, 3.0));
-      float d = length(vPx / (uR * s));
-      float larg = 0.1 + 0.06 * pr;
-      float q = (d - 1.0) / larg;
-      float linha = exp(-q * q);
-      acc += linha * pow(1.0 - pr, 1.4) * (1.0 - 0.2 * float(i));
-    }
-  }
-  float d1 = length(vPx / (uR * 1.15));
-  float chao = (1.0 - smoothstep(0.0, 1.0, d1)) * uFracao * 0.22;
-  float clarao = clamp(1.0 - depois * 1.4, 0.0, 1.0) * step(0.0, depois);
-  chao += clarao * (1.0 - smoothstep(0.0, 1.0, d1)) * 0.8;
-  vec3 cor = uCor * (acc * 1.2 + chao) + vec3(1.0, 0.95, 0.85) * acc * acc * 0.6;
-  gl_FragColor = vec4(cor, clamp(acc + chao, 0.0, 1.0));
 }
 `;

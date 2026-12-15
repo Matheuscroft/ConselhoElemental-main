@@ -108,3 +108,60 @@ test('as sementes das particulas sao deterministicas e iguais nas duas camadas',
     assert.ok(v >= 0 && v < 1);
   }
 });
+
+// ——— Governador: qualidade em degraus ———
+
+function governar(g, trechos, t0 = 0) {
+  const vereditos = [];
+  let t = t0;
+  for (const [passoMs, duracaoS] of trechos) {
+    const fim = t + duracaoS;
+    for (; t < fim; t += passoMs / 1000) {
+      const v = g.amostrar(t);
+      if (v !== 'manter') vereditos.push({ v, t, nivel: g.nivel() });
+    }
+  }
+  return { vereditos, t };
+}
+
+test('governador: 60 fps fica no degrau mais alto', () => {
+  const g = m.criarGovernador(3);
+  assert.deepEqual(governar(g, [[16.7, 60]]).vereditos, []);
+  assert.equal(g.nivel(), 3);
+});
+
+test('governador: abaixo de 45 fps desce um degrau por vez e, no último, desiste para a arte 2D', () => {
+  const g = m.criarGovernador(3);
+  const { vereditos } = governar(g, [[30, 40]]);
+  assert.deepEqual(vereditos.map((x) => x.v), ['baixar', 'baixar', 'desistir']);
+  assert.ok(vereditos[0].t >= m.AQUECIMENTO_S + m.JANELA_S * m.JANELAS_LENTAS, 'só depois do aquecimento e de duas janelas');
+  assert.deepEqual(vereditos.map((x) => x.nivel), [2, 1, 1]);
+  assert.deepEqual(governar(g, [[30, 20]], 41).vereditos, [], 'depois de desistir não volta a mexer');
+});
+
+test('governador: depois de uma queda, uma calma longa sobe de novo; caindo duas vezes, não tenta mais', () => {
+  const g = m.criarGovernador(3);
+  let r = governar(g, [[22, 6], [16.7, 30]]);
+  assert.deepEqual(r.vereditos.map((x) => x.v), ['baixar', 'subir']);
+  assert.equal(g.nivel(), 3);
+  r = governar(g, [[22, 6], [16.7, 60]], r.t);
+  assert.deepEqual(r.vereditos.map((x) => x.v), ['baixar'], 'o degrau de que caiu duas vezes fica fechado');
+  assert.equal(g.nivel(), 2);
+});
+
+test('governador: uma pausa (aba oculta) não é lentidão', () => {
+  const g = m.criarGovernador(3);
+  let t = 0;
+  for (; t < 5; t += 0.0167) g.amostrar(t);
+  t += 8;
+  const vereditos = [];
+  for (const fim = t + 10; t < fim; t += 0.0167) { const v = g.amostrar(t); if (v !== 'manter') vereditos.push(v); }
+  assert.deepEqual(vereditos, []);
+  assert.equal(g.nivel(), 3);
+});
+
+test('governador: cada degrau abaixo pesa menos que o de cima', () => {
+  const [q1, q2, q3] = [m.QUALIDADES[1], m.QUALIDADES[2], m.QUALIDADES[3]];
+  for (const chave of ['passos', 'pixelRatio']) assert.ok(q1[chave] < q2[chave] && q2[chave] < q3[chave], chave);
+  assert.ok(m.LIMITE_BAIXAR_MS < 1000 / 45, 'desce antes de chegar a 45 fps');
+});

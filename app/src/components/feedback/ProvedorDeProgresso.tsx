@@ -13,6 +13,11 @@ import {
   adicionarPedido, atrasoDaCerimonia, concluirPedido, fracaoAntesDoGanho, pedidoAtual, progressoDoNivel, xpParaNivel,
   type PedidoDeNivel,
 } from '@/lib/cerimonia/nivel';
+import { MomentoDoDia } from '@/components/ofensiva/MomentoDoDia';
+import { diasAtivos, momentoDoDia, quantasConclusoes, semanaDaOfensiva, type MomentoDoDia as Momento } from '@/lib/ofensiva/dia';
+import { jaVisto, marcarVisto } from '@/lib/ofensiva/momentos-vistos';
+import { localDateKey } from '@/lib/domain/day-close';
+import { getWeekStartsOnPreference } from '@/lib/temporal/preferences';
 import { NoticiaElemental } from './NoticiaElemental';
 import { MAX_VISIVEIS, empilhar, intensidadeDoXp, noticiasDeConclusoes, remover, type Noticia } from './fila';
 
@@ -41,6 +46,8 @@ export function ProvedorDeProgresso() {
   const [fila, setFila] = useState<Noticia[]>([]);
   const [cerimonias, setCerimonias] = useState<PedidoDeNivel[]>([]);
   const [primeiroRitual, setPrimeiroRitual] = useState<Premio | null>(null);
+  // The day's moment (the ofensiva lit, the day closed) waits for the ceremonies above it.
+  const [momento, setMomento] = useState<Momento | null>(null);
   const navegar = useNavigate();
   const contador = useRef(0);
 
@@ -63,10 +70,32 @@ export function ProvedorDeProgresso() {
     if (import.meta.env.DEV) {
       (window as unknown as Record<string, unknown>).__cerimoniaNivel = disparoDeTeste;
     }
-    const pararHidratacao = useAppStore.persist?.onHydrate(() => { hidratando = true; setFila([]); setCerimonias([]); setPrimeiroRitual(null); });
+    if (import.meta.env.DEV) {
+      // DEV only: `__momentoDoDia('acesa' | 'fechado')` plays the day's moment with today's numbers.
+      (window as unknown as Record<string, unknown>).__momentoDoDia = (tipo: 'acesa' | 'fechado' = 'fechado') => {
+        const vazio = { habits: [], tasks: [] };
+        const m = momentoDoDia(vazio, useAppStore.getState() as never);
+        const ofensiva = Math.max(1, m?.tipo === 'fechado' ? m.ofensiva : m?.para ?? 1);
+        const resumo = m?.tipo === 'fechado' ? m.resumo : { xp: 42, conclusoes: 5, minutos: 74, previstos: 5, feitos: 5 };
+        setMomento(tipo === 'acesa' ? { tipo, de: ofensiva - 1, para: ofensiva } : { tipo, resumo, ofensiva, acendeu: true });
+      };
+    }
+    const pararHidratacao = useAppStore.persist?.onHydrate(() => { hidratando = true; setFila([]); setCerimonias([]); setPrimeiroRitual(null); setMomento(null); });
     const pararFim = useAppStore.persist?.onFinishHydration(() => { hidratando = false; });
     const parar = useAppStore.subscribe((depois, antes) => {
       if (hidratando) return;
+      // The day's moments: only when something was completed (a timer tick or an undo never plays them), once a day per device.
+      if ((depois.habits !== antes.habits || depois.tasks !== antes.tasks) && quantasConclusoes(depois) > quantasConclusoes(antes)) {
+        try {
+          const m = momentoDoDia(antes as never, depois as never);
+          const dia = localDateKey(new Date());
+          if (m && !jaVisto(dia, m.tipo)) {
+            marcarVisto(dia, m.tipo);
+            if (m.tipo === 'fechado' && m.acendeu) marcarVisto(dia, 'acesa');
+            setMomento(m);
+          }
+        } catch { /* only an answer: never in the way of the completion */ }
+      }
       if (depois.habits === antes.habits && depois.actions === antes.actions && depois.user === antes.user && depois.quests === antes.quests && depois.projects === antes.projects && depois.books === antes.books) return;
       let eventos;
       try { eventos = detectarEventos(lerEstado(antes), lerEstado(depois)); } catch { return; }
@@ -143,6 +172,15 @@ export function ProvedorDeProgresso() {
     return real.nivel === cerimonia.para ? real : progressoDoNivel(xpParaNivel(cerimonia.para) + 1);
   }, [cerimonia]);
 
+  const nome = useAppStore((s) => s.user.name);
+  // The week is read when the moment opens, from the same days as the character's streak.
+  const semana = useMemo(() => {
+    if (!momento) return [];
+    const { habits, tasks } = useAppStore.getState();
+    return semanaDaOfensiva(diasAtivos({ habits, tasks }), localDateKey(new Date()), getWeekStartsOnPreference());
+  }, [momento]);
+  const fecharMomento = useCallback(() => setMomento(null), []);
+
   return (
     <>
       {fila.length ? (
@@ -164,6 +202,9 @@ export function ProvedorDeProgresso() {
           faltam={progresso.faltam}
           onFechar={fecharCerimonia}
         />
+      ) : null}
+      {momento && !primeiroRitual && !cerimonia ? (
+        <MomentoDoDia momento={momento} semana={semana} nome={(nome ?? '').trim().split(/\s+/)[0] ?? ''} onFechar={fecharMomento} />
       ) : null}
     </>
   );

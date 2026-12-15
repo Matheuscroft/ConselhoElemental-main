@@ -22,18 +22,23 @@ test('a cerimônia de nível é um diálogo modal com nível, título, barra e C
   assert.match(out, /Faltam 80 XP para o nível 6/);
 });
 
-test('com movimento reduzido (SSR) não há raios nem luzes', () => {
+test('sem movimento (SSR) o quadro final já está pronto: sem faixa animada, sem WebGL, anel na fração nova', () => {
   const out = html();
-  assert.doesNotMatch(out, /cerimonia-nivel__raios/);
-  assert.doesNotMatch(out, /cerimonia-nivel__luzes/);
+  assert.match(out, /data-fim="true"/);
+  assert.match(out, /cn-anel-caixa/);
+  assert.match(out, /stroke-dashoffset="0.6"/, 'the ring stands at 40%');
+  assert.doesNotMatch(out, /cn-canvas/);
+  assert.doesNotMatch(out, /cn-antigo|elemental-body-v1/, 'the old mannequin is gone');
 });
 
-test('sem movimento (SSR) a cena final mostra o anel já completo e o selo aceso, sem partículas', () => {
+test('sem personagem criado o centro é o selo heráldico com o número, e há três cartões', () => {
   const out = html();
-  assert.match(out, /cn-anel-final/);
-  assert.match(out, /stroke-dashoffset="0"/, 'the ring is closed');
-  assert.match(out, /cn-selo/);
-  assert.doesNotMatch(out, /cn-asc__canvas|cn-asc__palco/);
+  assert.match(out, /cn-selo__numero/);
+  assert.match(out, /Nível 5 alcançado/);
+  assert.equal((out.match(/class="cn-cartao /g) ?? []).length, 3);
+  assert.match(out, />Nível</);
+  assert.match(out, />Maestria</);
+  assert.match(out, />Próximo</);
 });
 
 test('a fila toca uma cerimônia por vez, na ordem de chegada', () => {

@@ -1,5 +1,3 @@
-import type { OrbeEstado } from './orbes-tipos.ts';
-
 /**
  * The physics of the Sanctuary's constellation, with no DOM: where each of the
  * four orbs stands for a given phase, which one is at the front, and how the
@@ -7,6 +5,8 @@ import type { OrbeEstado } from './orbes-tipos.ts';
  *
  * The phase is an angle in radians. Orb `i` stands at `angulo(i, fase)`; the
  * sine of that angle is its depth (+1 at the front, nearest to the viewer).
+ * Where that puts it on the screen is measured on the avatar, in
+ * santuario-enquadramento.
  */
 
 export const TAU = Math.PI * 2;
@@ -21,7 +21,6 @@ export const LIMIAR_ARRASTO = 8;
 /** After a gesture the constellation waits this long before it starts turning by itself again. */
 export const PAUSA_APOS_GESTO_MS = 6000;
 
-const RAIO_VERTICAL = 0.17;
 const VELOCIDADE_MAXIMA = 12;
 
 export const limitar = (valor: number, minimo = 0, maximo = 1) =>
@@ -34,50 +33,6 @@ export function envolver(angulo: number): number {
 }
 
 export const angulo = (indice: number, fase: number) => -Math.PI * 0.75 + indice * PASSO + fase;
-
-/**
- * How far to the side an orb travels, as a fraction of the orbit's width. It
- * mirrors the stylesheet's `--orbit-radius-x` for each breakpoint, so the
- * canvas and the links agree on where each orb is.
- */
-export function raioHorizontal(largura: number): number {
-  if (!(largura > 0)) return 0.37;
-  const [teto, folga] = largura <= 600 ? [0.4, 58] : largura <= 900 ? [0.39, 58] : [0.37, 68];
-  return Math.min(teto, 0.5 - folga / largura);
-}
-
-export interface Geometria {
-  /** Offsets in the unit of the stylesheet: multiplied by the radius, they give the position. */
-  readonly orbitaX: number;
-  readonly orbitaY: number;
-  readonly profundidade: number;
-  /** 0.8 at the back, 1.2 at the front. */
-  readonly escala: number;
-  /** 0.55 at the back, 1 at the front: back orbs are dim, never hidden. */
-  readonly opacidade: number;
-  /** Centre of the orb in fractions of the orbit stage, top-left origin. */
-  readonly x: number;
-  readonly y: number;
-  readonly z: number;
-}
-
-export function geometria(indice: number, fase: number, largura: number): Geometria {
-  const a = angulo(indice, fase);
-  const profundidade = Math.sin(a);
-  const perspectiva = 1 / (1 - profundidade * 0.16);
-  const orbitaX = Math.cos(a) * perspectiva;
-  const orbitaY = (profundidade - Math.cos(a) * 0.45) * perspectiva;
-  return {
-    orbitaX,
-    orbitaY,
-    profundidade,
-    escala: 1 + profundidade * 0.2,
-    opacidade: 0.55 + (profundidade + 1) * 0.225,
-    x: 0.5 + orbitaX * raioHorizontal(largura),
-    y: 0.5 + orbitaY * RAIO_VERTICAL,
-    z: Math.round(profundidade * 90) + 100,
-  };
-}
 
 /** The orb nearest to the viewer. */
 export function indiceDaFrente(fase: number, total = 4): number {
@@ -102,28 +57,6 @@ export function cargaDosPendentes(pendentes: number): number {
   return limitar(0.45 + pendentes * 0.18);
 }
 
-/** The frame the scene draws. `tocado` is the index of an orb under a finger or a pointer, or -1. */
-export function estadosDasOrbes<T extends string>(
-  elementos: readonly T[],
-  fase: number,
-  largura: number,
-  cargas: readonly number[],
-  tocado = -1,
-): (OrbeEstado & { elemento: T })[] {
-  return elementos.map((elemento, indice) => {
-    const g = geometria(indice, fase, largura);
-    return {
-      elemento,
-      x: g.x,
-      y: g.y,
-      escala: g.escala,
-      profundidade: g.profundidade,
-      foco: Math.max(focoDaProfundidade(g.profundidade), indice === tocado ? 1 : 0),
-      carga: limitar(cargas[indice] ?? 0),
-    };
-  }) as (OrbeEstado & { elemento: T })[];
-}
-
 /** The phase nearest to `fase` at which some orb is exactly at the front. */
 export function encaixeMaisProximo(fase: number): number {
   return Math.round((fase - FASE_FRENTE) / PASSO) * PASSO + FASE_FRENTE;
@@ -146,9 +79,8 @@ export function velocidadeSuavizada(anterior: number, deltaFase: number, deltaSe
   return anterior + (instantanea - anterior) * 0.4;
 }
 
-/** The turn that follows the finger: dragging right brings the orb in front along with it. */
-export const faseDoArrasto = (deltaPx: number, larguraPx: number): number =>
-  -deltaPx / (Math.max(1, larguraPx) * raioHorizontal(larguraPx));
+/** The turn that follows the finger, for an orbit `raioPx` wide (half its width): the orb under the finger moves with it. */
+export const faseDoArrastoPx = (deltaPx: number, raioPx: number): number => -deltaPx / Math.max(1, raioPx);
 
 const RIGIDEZ = 70;
 const AMORTECIMENTO = 2 * Math.sqrt(RIGIDEZ) * 0.9;

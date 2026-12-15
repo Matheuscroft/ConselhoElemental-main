@@ -10,6 +10,21 @@
  * halo has room. The sphere body is the disc of radius R inside the art.
  */
 
+import { FOLGA_DE_OCLUSAO, SILHUETA } from './efeitos-shaders';
+
+/**
+ * Behind the body (depth below zero) an orb is hidden where the body is drawn.
+ * `uPeso` splits an orb between the sharp front layer and the softer back one
+ * while it crosses the side of the orbit, so it never pops from one to the other.
+ */
+const OCULTO_PELO_CORPO = /* glsl */ `
+${SILHUETA}
+uniform float uPeso;
+float visivel(vec2 px) {
+  return (uProf < 0.0 ? 1.0 - corpoCobre(px, ${FOLGA_DE_OCLUSAO.toFixed(1)}) : 1.0) * uPeso;
+}
+`;
+
 /** The quad is this many times the artwork's side; the halo lives in the margin. */
 export const MARGEM_DO_QUAD = 1.9;
 /** Radius of the sphere body, in art units (the art's side is 1). */
@@ -24,10 +39,12 @@ uniform vec2 uTela;
 uniform vec2 uCentro;
 uniform float uArt;
 varying vec2 vP;
+varying vec2 vPx;
 
 void main() {
   vP = position.xy * ${MARGEM_DO_QUAD.toFixed(2)};
   vec2 px = uCentro + vec2(position.x, -position.y) * uArt * ${MARGEM_DO_QUAD.toFixed(2)};
+  vPx = px;
   gl_Position = vec4(px.x / uTela.x * 2.0 - 1.0, 1.0 - px.y / uTela.y * 2.0, 0.0, 1.0);
 }
 `;
@@ -72,9 +89,11 @@ uniform vec3 uNevoa;
 uniform float uProf;
 uniform float uFoco;
 varying vec2 vP;
+varying vec2 vPx;
 
 #define R ${RAIO_DA_ESFERA.toFixed(2)}
 ${RUIDO}
+${OCULTO_PELO_CORPO}
 
 void main() {
   vec2 p = vP;
@@ -139,7 +158,7 @@ void main() {
 
   float corpo = 1.0 - smoothstep(1.0, 1.2, r);
   float fres = pow(1.0 - nz, 2.2);
-  float rim = fres * (0.32 + 0.95 * uFoco + 0.25 * max(uProf, 0.0)) * corpo;
+  float rim = fres * (0.24 + 0.34 * uFoco + 0.14 * max(uProf, 0.0)) * corpo;
 
   vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
   float spec = pow(max(dot(n, H), 0.0), 52.0) * corpo;
@@ -184,9 +203,11 @@ void main() {
   col = mix(col, uNevoa, 0.2 * tras);
   emis *= 1.0 - 0.5 * tras;
 
-  vec3 rgb = (col + emis) * a;
-  rgb = min(rgb, vec3(a));
-  gl_FragColor = vec4(rgb, a);
+  // Highlights roll off instead of clipping, so the artwork keeps its detail when it comes to the front.
+  vec3 x = col + emis;
+  x = mix(x, 0.82 + 0.18 * (1.0 - exp(-(x - 0.82) / 0.18)), step(0.82, x));
+  vec3 rgb = x * a;
+  gl_FragColor = vec4(rgb, a) * visivel(vPx);
 }
 `;
 
@@ -198,21 +219,24 @@ uniform float uProf;
 uniform float uFoco;
 uniform float uCarga;
 varying vec2 vP;
+varying vec2 vPx;
 
 #define R ${RAIO_DA_ESFERA.toFixed(2)}
+${OCULTO_PELO_CORPO}
 
 void main() {
   float d = length(vP) / R;
   float h = exp(-max(d - 0.75, 0.0) * 2.1);
   h *= 1.0 - smoothstep(1.5, 2.3, d);
   float pulso = uCarga * (0.5 + 0.5 * sin(uT * 1.4));
-  float k = 0.3 + 0.55 * uFoco + 0.16 * max(uProf, 0.0) - 0.1 * max(-uProf, 0.0) + 0.55 * pulso;
+  float k = 0.26 + 0.26 * uFoco + 0.12 * max(uProf, 0.0) - 0.1 * max(-uProf, 0.0) + 0.4 * pulso;
   k *= 1.0 + 0.08 * sin(uT * 0.9);
 #if ELEM != 1
-  k *= 1.45;
+  k *= 1.15;
 #endif
-  vec3 rgb = mix(uCor, uBrilho, 0.55) * h * max(k, 0.0);
-  gl_FragColor = vec4(rgb, max(rgb.r, max(rgb.g, rgb.b)));
+  // Mostly the element's own colour: a pale glow would read as white haze over the robe.
+  vec3 rgb = mix(uCor, uBrilho, 0.35) * h * max(k, 0.0);
+  gl_FragColor = vec4(rgb, max(rgb.r, max(rgb.g, rgb.b))) * visivel(vPx);
 }
 `;
 
@@ -226,6 +250,7 @@ uniform float uEsc;
 uniform float uProf;
 uniform float uFoco;
 varying float vA;
+varying vec2 vPx;
 
 #define TAU 6.28318
 
@@ -265,6 +290,7 @@ void main() {
   sz = 0.5 + 0.7 * s1;
 #endif
   vec2 px = uCentro + vec2(o.x, -o.y) * uArt;
+  vPx = px;
   gl_Position = vec4(px.x / uTela.x * 2.0 - 1.0, 1.0 - px.y / uTela.y * 2.0, 0.0, 1.0);
   gl_PointSize = max(1.0, sz * uArt * 0.085 * uEsc * (0.9 + 0.3 * max(uProf, 0.0)));
   vA = a * (1.0 - 0.35 * clamp(-uProf, 0.0, 1.0)) * (0.7 + 0.5 * uFoco);
@@ -273,7 +299,10 @@ void main() {
 
 export const PARTICULA_FRAGMENT = /* glsl */ `
 uniform vec3 uBrilho;
+uniform float uProf;
 varying float vA;
+varying vec2 vPx;
+${OCULTO_PELO_CORPO}
 
 void main() {
   float d = length(gl_PointCoord - 0.5) * 2.0;
@@ -287,6 +316,6 @@ void main() {
 #endif
   vec3 col = mix(uBrilho, vec3(1.0), nucleo * 0.7);
   float k = clamp((g + nucleo) * vA, 0.0, 1.0);
-  gl_FragColor = vec4(col * k, k);
+  gl_FragColor = vec4(col * k, k) * visivel(vPx);
 }
 `;

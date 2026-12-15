@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Pontos } from '@/lib/personagem/vida';
+import { esquecerPulso, registrarPulso, type PulsoDoMago } from '@/lib/personagem/pulso';
 
 /**
  * The living figure: the approved image on a relief mesh that breathes, blinks, looks around and shifts its weight.
@@ -184,6 +185,9 @@ export async function montarMago(alvo: HTMLElement, camadas: readonly string[], 
 
   const calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let t = 0, antes = 0, proxima = 2.5, olharAlvo = 0, inclinaAlvo = 0, proximoOlhar = 3;
+  // Read by the effects around the figure (the Sanctuary's aura and lights), which live in another context.
+  const pulso: PulsoDoMago = { t: 0, giroY: 0 };
+  registrarPulso(alvo, pulso);
   const quadroAQuadro = (agora: number) => {
     const passo = antes ? Math.min((agora - antes) / 1000, 0.1) : 0;
     antes = agora;
@@ -208,6 +212,8 @@ export async function montarMago(alvo: HTMLElement, camadas: readonly string[], 
       mago.rotation.x += (dedo.y * 0.06 - mago.rotation.x) * 0.06;
     }
     brilhos.forEach((s, i) => { s.material.opacity = 0.42 + 0.22 * Math.sin(t * (i ? 2.3 : 1.55)); });
+    pulso.t = t;
+    pulso.giroY = mago.rotation.y;
     renderer.render(cena, camera);
   };
   renderer.setAnimationLoop(quadroAQuadro);
@@ -215,6 +221,7 @@ export async function montarMago(alvo: HTMLElement, camadas: readonly string[], 
 
   return () => {
     renderer.setAnimationLoop(null);
+    esquecerPulso(alvo);
     observador.disconnect();
     alvo.removeEventListener('pointermove', mover);
     alvo.removeEventListener('pointerleave', soltar);
