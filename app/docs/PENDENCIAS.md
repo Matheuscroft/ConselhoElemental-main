@@ -165,6 +165,7 @@ Módulo único para remédios, suplementos (creatina, vitaminas) e cuidados de u
 2. [ ] **Criação de personagem** — prioridade de Fábio; uma conta, um personagem (B.14). A desenhar.
 3. [ ] **Acabamento do Design System** — vidro e pedra nas telas restantes; talismãs 3D dos elementos (arte de Fábio no Blender).
 4. [x] **Interface única, a do celular** — 04/12/2026, `22e03a2`, publicado a pedido de Fábio: PC e tablet mostram a mesma coluna; saem a barra lateral e a capa da Hidratação (substitui a navegação por largura do item 1).
+5. [x] **Santuário e celebrações (Fábio, 14/12/2026)** — publicado a pedido de Fábio ("publique"), `020e7e5`: órbita em volta do mago, aura, XP no anel, Level Up com o mago, Dia fechado e Ofensiva no estilo do grimório. Só lê dados (ofensiva pela regra de B.13); marca local no aparelho para não repetir a cena. **Falta:** conferir num celular de verdade (fps e o anel de XP) e Matheus ver.
 
 ## J. Leitura (Matheus, 08/12/2026)
 
