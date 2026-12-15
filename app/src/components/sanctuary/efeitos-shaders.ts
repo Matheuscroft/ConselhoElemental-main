@@ -315,8 +315,8 @@ void main() {
     float subida = t * (24.0 + 70.0 * uRise);
     vec2 s = vec2(q.x / 10.5 + (0.3 + 0.4 * uTurbulence) * sin(q.y / 41.0 + t * 0.5), (q.y + subida) / 78.0);
     float n = uFino > 0.5 ? fbm2(s) : ruido2(s * 1.6);
-    float fio = pow(1.0 - abs(n * 2.0 - 1.0), 18.0);
-    float traco = smoothstep(0.44, 0.7, ruido2(vec2(q.x / 15.0, (q.y + subida * 1.7) / 26.0)));
+    float fio = pow(1.0 - abs(n * 2.0 - 1.0), 14.0);
+    float traco = smoothstep(0.34, 0.64, ruido2(vec2(q.x / 15.0, (q.y + subida * 1.7) / 26.0)));
     filamentos = fio * traco * exp(-max(d - 1.0, 0.0) / (alcance * 0.75)) * smoothstep(0.5, 3.0, d);
   }
   // Strongest above the chest, where they climb past the shoulders and the hat.
@@ -326,7 +326,7 @@ void main() {
   float barra = 1.0 - smoothstep(uAvFade.x, uAvFade.y, q.y);
 
   vec3 cor = mix(uColour, uFocoCor, clamp(uFocoPeso, 0.0, 1.0) * 0.5);
-  float a = (contorno * 0.36 + campo * 0.12 + filamentos * (0.8 + 0.75 * cima)) * pulso * rosto * barra * uAuraForca;
+  float a = (contorno * 0.5 + campo * 0.2 + filamentos * (1.3 + 0.9 * cima)) * pulso * rosto * barra * uAuraForca;
   vec3 c = cor * a + vec3(0.12) * filamentos * a;
   gl_FragColor = vec4(c, a);
 }
