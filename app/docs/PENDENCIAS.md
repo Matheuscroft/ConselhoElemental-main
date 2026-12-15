@@ -243,6 +243,7 @@ Módulo para acompanhar o estudo de idiomas em Comunicação › Idiomas: o mapa
 7. [x] **Nivelamento de inglês** — 15/12/2026 · `4c23534`: 72 perguntas de gramática e vocabulário, teste que estima o nível de A1 a C2, resultado com o que errou e ofertas de marcar tópicos, histórico dos últimos 20; sem pontos e sem migração. **Falta:** quem domina o inglês revisar as 72 perguntas (a tela avisa que é rascunho) e, depois, perguntas dos outros idiomas.
 8. [x] **Nivelamento de espanhol** — 15/12/2026 · `d60d16c`: 72 perguntas, na mesma aba e com as mesmas regras do inglês. **Falta:** quem domina o espanhol revisar as perguntas; nivelamento de italiano, francês, alemão, japonês, coreano e chinês (cada um precisa de perguntas escritas e revisadas).
 9. [x] **Nivelamento de italiano** — 15/12/2026 · `317c965`: 72 perguntas, na mesma aba e com as mesmas regras. **Falta:** quem domina o italiano revisar as perguntas; nivelamento de francês, alemão, japonês, coreano e chinês.
+10. [x] **Nivelamento de francês** — 15/12/2026 · `6364bfd`: 72 perguntas, na mesma aba e com as mesmas regras. **Falta:** quem domina o francês revisar as perguntas; nivelamento de alemão, japonês, coreano e chinês.
 
 ## Q. Espiritualidade: astrologia e chakras (Matheus, 10/12/2026)
 
