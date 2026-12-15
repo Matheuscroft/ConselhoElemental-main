@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 
 // Idiomas (ADR-012): perguntas do nivelamento. Aqui se confere a forma; se o conteúdo está certo, quem domina o idioma é que diz.
-const out = await build({ stdin: { contents: `export * from './src/lib/idiomas/nivelamento-ingles'; export * from './src/lib/idiomas/nivelamento-espanhol'; export * from './src/lib/idiomas/nivelamento-italiano'; export * from './src/lib/idiomas/nivelamento-frances'; export * from './src/lib/idiomas/nivelamento-alemao'; export { MAPA_ALEMAO } from './src/lib/idiomas/mapa-alemao'; export { MAPA_FRANCES } from './src/lib/idiomas/mapa-frances'; export { MAPA_ITALIANO } from './src/lib/idiomas/mapa-italiano'; export { MAPA_INGLES } from './src/lib/idiomas/mapa-ingles'; export { MAPA_ESPANHOL } from './src/lib/idiomas/mapa-espanhol'; export * from './src/lib/idiomas/nivelamento-japones'; export { MAPA_JAPONES } from './src/lib/idiomas/mapa-japones'; export { ESCALAS } from './src/lib/idiomas/mapa'; export { PERGUNTAS_POR_NIVEL_NO_BANCO } from './src/lib/idiomas/nivelamento-banco';`, resolveDir: process.cwd(), loader: 'ts' },
+const out = await build({ stdin: { contents: `export * from './src/lib/idiomas/nivelamento-ingles'; export * from './src/lib/idiomas/nivelamento-espanhol'; export * from './src/lib/idiomas/nivelamento-italiano'; export * from './src/lib/idiomas/nivelamento-frances'; export * from './src/lib/idiomas/nivelamento-alemao'; export { MAPA_ALEMAO } from './src/lib/idiomas/mapa-alemao'; export { MAPA_FRANCES } from './src/lib/idiomas/mapa-frances'; export { MAPA_ITALIANO } from './src/lib/idiomas/mapa-italiano'; export { MAPA_INGLES } from './src/lib/idiomas/mapa-ingles'; export { MAPA_ESPANHOL } from './src/lib/idiomas/mapa-espanhol'; export * from './src/lib/idiomas/nivelamento-japones'; export * from './src/lib/idiomas/nivelamento-chines'; export { MAPA_CHINES } from './src/lib/idiomas/mapa-chines'; export { MAPA_JAPONES } from './src/lib/idiomas/mapa-japones'; export { ESCALAS } from './src/lib/idiomas/mapa'; export { PERGUNTAS_POR_NIVEL_NO_BANCO } from './src/lib/idiomas/nivelamento-banco';`, resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', write: false, logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', out.outputFiles[0].text)(mod, mod.exports);
-const { PERGUNTAS_DE_NIVEL_INGLES, PERGUNTAS_DE_NIVEL_ESPANHOL, PERGUNTAS_DE_NIVEL_ITALIANO, PERGUNTAS_DE_NIVEL_FRANCES, PERGUNTAS_DE_NIVEL_ALEMAO, PERGUNTAS_DE_NIVEL_JAPONES, MAPA_JAPONES, ESCALAS, MAPA_ALEMAO, MAPA_FRANCES, MAPA_ITALIANO, MAPA_INGLES, MAPA_ESPANHOL, PERGUNTAS_POR_NIVEL_NO_BANCO: POR_NIVEL } = mod.exports;
+const { PERGUNTAS_DE_NIVEL_INGLES, PERGUNTAS_DE_NIVEL_ESPANHOL, PERGUNTAS_DE_NIVEL_ITALIANO, PERGUNTAS_DE_NIVEL_FRANCES, PERGUNTAS_DE_NIVEL_ALEMAO, PERGUNTAS_DE_NIVEL_JAPONES, PERGUNTAS_DE_NIVEL_CHINES, MAPA_CHINES, MAPA_JAPONES, ESCALAS, MAPA_ALEMAO, MAPA_FRANCES, MAPA_ITALIANO, MAPA_INGLES, MAPA_ESPANHOL, PERGUNTAS_POR_NIVEL_NO_BANCO: POR_NIVEL } = mod.exports;
 
 const BANCOS = [
   { codigo: 'en', nome: 'inglês', perguntas: PERGUNTAS_DE_NIVEL_INGLES, mapa: MAPA_INGLES },
@@ -16,6 +16,7 @@ const BANCOS = [
   { codigo: 'fr', nome: 'francês', perguntas: PERGUNTAS_DE_NIVEL_FRANCES, mapa: MAPA_FRANCES },
   { codigo: 'de', nome: 'alemão', perguntas: PERGUNTAS_DE_NIVEL_ALEMAO, mapa: MAPA_ALEMAO },
   { codigo: 'ja', nome: 'japonês', perguntas: PERGUNTAS_DE_NIVEL_JAPONES, mapa: MAPA_JAPONES },
+  { codigo: 'zh', nome: 'chinês', perguntas: PERGUNTAS_DE_NIVEL_CHINES, mapa: MAPA_CHINES },
 ];
 
 for (const { codigo, nome, perguntas, mapa } of BANCOS) {
@@ -56,7 +57,7 @@ for (const { codigo, nome, perguntas, mapa } of BANCOS) {
       assert.ok(pergunta.opcoes.every(item => item.trim() && item === item.trim()), `${pergunta.id}: alternativa vazia ou com espaço sobrando`);
       assert.ok([0, 1, 2, 3].includes(pergunta.certa), pergunta.id);
       assert.ok(pergunta.enunciado.trim().length > 10 && pergunta.explicacao.trim().length > 20, pergunta.id);
-      assert.ok(pergunta.enunciado.includes('___') || /\?|means|completes|significa|quiere decir/.test(pergunta.enunciado), `${pergunta.id}: o enunciado não pede nada`);
+      assert.ok(pergunta.enunciado.includes('___') || /\?|？|means|completes|significa|quiere decir/.test(pergunta.enunciado), `${pergunta.id}: o enunciado não pede nada`);
       assert.ok(pergunta.enunciado !== pergunta.opcoes[pergunta.certa] && !pergunta.explicacao.includes('undefined'), pergunta.id);
     }
     const enunciados = perguntas.map(item => `${item.enunciado}|${item.opcoes[item.certa]}`);
