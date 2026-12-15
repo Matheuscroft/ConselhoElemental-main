@@ -14,7 +14,7 @@ const t = mod.exports;
 const todos = () => {
   const lista = [];
   for (const astro of t.ASTROS) {
-    t.SIGNOS.forEach((signo, i) => lista.push(t.textoDoAstroNoSigno(astro.id, i, astro.nome, signo), t.textoDoAstroNoCeu(astro.id, i, astro.nome, signo)));
+    t.SIGNOS.forEach((signo, i) => lista.push(t.textoDoAstroNoSigno(astro.id, i), t.textoDoAstroNoCeu(astro.id, i, astro.nome, signo)));
     for (let casa = 1; casa <= 12; casa += 1) lista.push(t.textoDoAstroNaCasa(astro.id, casa));
     for (const outro of t.ASTROS) for (const tipo of ['conjuncao', 'sextil', 'quadratura', 'trigono', 'oposicao']) if (outro !== astro) lista.push(t.textoDoAspecto(astro.id, outro.id, tipo));
   }
@@ -29,9 +29,10 @@ const todos = () => {
 test('Sol, Lua e Ascendente têm um texto próprio em cada um dos 12 signos', () => {
   for (const lista of [t.SOL_NO_SIGNO, t.LUA_NO_SIGNO, t.ASCENDENTE_NO_SIGNO]) assert.equal(lista.length, 12);
   assert.equal(new Set([...t.SOL_NO_SIGNO, ...t.LUA_NO_SIGNO, ...t.ASCENDENTE_NO_SIGNO]).size, 36);
-  const planetas = [t.MERCURIO_NO_SIGNO, t.VENUS_NO_SIGNO, t.MARTE_NO_SIGNO];
+  const planetas = [t.MERCURIO_NO_SIGNO, t.VENUS_NO_SIGNO, t.MARTE_NO_SIGNO, t.JUPITER_NO_SIGNO, t.SATURNO_NO_SIGNO, t.URANO_NO_SIGNO, t.NETUNO_NO_SIGNO, t.PLUTAO_NO_SIGNO, ...Object.values(t.ASTRO_NA_CASA)];
+  assert.equal(planetas.length, 18);
   for (const lista of planetas) assert.equal(lista.length, 12);
-  assert.equal(new Set(planetas.flat()).size, 36);
+  assert.equal(new Set(planetas.flat()).size, 216);
   for (const texto of planetas.flat()) assert.doesNotMatch(texto, /\bvocê\b|dinheiro|invest|saúde|doença|destino|morte|certamente|vai (ter|ser|acontecer|ganhar|perder)/i, texto);
   assert.equal(t.TEXTOS_EM_REVISAO, true);
 });

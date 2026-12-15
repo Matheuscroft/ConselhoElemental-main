@@ -69,7 +69,7 @@ Revolução solar, retornos, diário do céu e cruzamento com a Maré (fases 4a 
 - **Dados:** `user.astrologia` (data, hora, "não sei a hora", cidade), sem migração. A data é a preferência de sempre; a cópia na conta serve aos outros aparelhos. Apagar remove hora e cidade e, se a pessoa marcar, também a data, inclusive as cópias do Repouso e do Caldeirão.
 - **Cidades:** `src/data/astrologia/cidades.json`, gerado por `scripts/gerar-cidades.mjs` a partir do GeoNames (CC BY 4.0; crédito no cadastro e em `public/astrologia/`). São 11.367 lugares: Brasil (5.561 dos 5.570 municípios; os que faltam entram à mão), Portugal e as maiores cidades do mundo.
 - **Sem a hora:** posições do meio do dia local, ditas na tela; astro que trocou de signo no dia e aspecto que não vale o dia inteiro são marcados. A cidade é opcional nesse caso.
-- **Textos:** Sol, Lua e Ascendente escritos signo a signo (36), e desde 14/12/2026 também Mercúrio, Vênus e Marte (36, `textos-planetas.ts`); os demais, casas e aspectos, montados. Todos marcados "em revisão". No Céu de hoje há um texto próprio de passagem.
+- **Textos:** Sol, Lua e Ascendente escritos signo a signo (36), e desde 14/12/2026 também Mercúrio a Plutão nos signos (96, `textos-planetas.ts`) e os dez astros nas casas (120, `textos-casas.ts`); aspectos, trânsitos e comparações seguem montados. Todos marcados "em revisão". No Céu de hoje há um texto próprio de passagem.
 
 ### Conferência com o Swiss Ephemeris (10/12/2026)
 
