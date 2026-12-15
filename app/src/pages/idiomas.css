@@ -115,3 +115,8 @@
 .idiomas-sessao { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
 .idiomas-sessao label { flex: 1 1 150px; }
 .idiomas-sessao .idiomas-chips { flex: 1 1 100%; }
+
+/* A autoavaliação guiada das habilidades: um bloco por nível, com as frases para marcar. */
+.idiomas-autoavaliacao { display: grid; gap: 12px; margin: 12px 0; }
+.idiomas-autoavaliacao h3 { margin: 0; }
+.idiomas-habilidades li { display: grid; gap: 6px; align-content: start; }

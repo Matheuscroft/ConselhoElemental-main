@@ -1,11 +1,15 @@
-import { useId } from 'react';
-import { HABILIDADES, niveisDe, type Idioma } from '@/lib/idiomas/idiomas';
+import { useId, useState } from 'react';
+import { AutoavaliacaoDaHabilidade } from '@/components/idiomas/AutoavaliacaoDaHabilidade';
+import { HABILIDADES, niveisDe, type Habilidade, type Idioma } from '@/lib/idiomas/idiomas';
 import { useAppStore } from '@/stores/appStore';
 
 /** Como a pessoa se avalia em ouvir, ler, conversar, falar e escrever. Só ela vê; não muda pontos. */
 export function HabilidadesDoIdioma({ idioma }: { idioma: Idioma }) {
   const id = useId();
   const niveis = niveisDe(idioma);
+  const [aberta, setAberta] = useState<Habilidade | null>(null);
+  /** As frases valem para os idiomas de escala CEFR; japonês, coreano e chinês têm escalas próprias. */
+  const guiada = idioma.escala === 'cefr';
   const feitas = HABILIDADES.filter(item => idioma.nivelPorHabilidade?.[item.id]).length;
   return <section aria-labelledby={`${id}-hab`}>
     <div className="ds-secao"><h2 id={`${id}-hab`}>Habilidades</h2></div>
@@ -17,7 +21,9 @@ export function HabilidadesDoIdioma({ idioma }: { idioma: Idioma }) {
           {niveis.map(nivel => <option key={nivel} value={nivel}>{nivel}</option>)}
         </select>
       </label>
+      {guiada && <button type="button" className="ds-elo" aria-expanded={aberta === item.id} onClick={() => setAberta(aberta === item.id ? null : item.id)}>Me ajudar a avaliar</button>}
     </li>)}</ul>
+    {guiada && aberta && <AutoavaliacaoDaHabilidade key={aberta} idioma={idioma} habilidade={aberta} aoFechar={() => setAberta(null)} />}
     {feitas > 0 && <p className="idiomas-nota">{feitas} de {HABILIDADES.length} avaliadas.</p>}
   </section>;
 }
