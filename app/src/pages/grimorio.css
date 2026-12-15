@@ -21,18 +21,17 @@
 /* Os acentos claros sobre as manchas do vidro (4.5:1). */
 .grimoire-sheet .grimoire-rank, .grimoire-sheet .ds-elo { color: color-mix(in srgb, rgb(var(--el-gold)) 55%, white); }
 .grimoire-sheet .grimoire-streak > span:first-child { color: color-mix(in srgb, var(--elem-acento) 55%, white); }
-.grimoire-identity { position: relative; z-index: 1; padding-right: 96px; min-height: 205px; }
+.grimoire-identity { position: relative; z-index: 1; padding-right: 132px; min-height: 240px; }
 .grimoire-rank { display: flex; align-items: center; gap: 7px; color: rgb(var(--el-gold)); font-size: var(--ds-text-micro); line-height: 1.6; }
 .grimoire-identity h2 { margin-top: 10px; font-size: var(--ds-fluid-display-cq); line-height: 1.25; overflow-wrap: anywhere; }
 .grimoire-profile-actions { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 2px 0 18px; }
 .grimoire-profile-actions .ds-botao { min-height: 44px; justify-content: center; gap: 6px; padding-inline: 8px; font-size: clamp(.8rem, 3.6vw, .875rem); font-weight: 500; white-space: nowrap; border: 1px solid rgb(var(--el-gold) / .28); border-radius: var(--ds-raio-controle); background: rgb(var(--el-canvas) / .35); }
 .grimoire-streak { display: grid; gap: 2px; margin: 10px 0 0; }
 .grimoire-streak > span:first-child { color: var(--elem-acento); }
-.grimoire-portrait { position: absolute; z-index: 0; pointer-events: none; top: 24px; right: 7px; width: 106px; height: 205px; display: flex; align-items: center; justify-content: center; color: rgb(var(--el-gold)); }
+.grimoire-portrait { position: absolute; z-index: 0; pointer-events: none; top: 14px; right: 0; width: 128px; height: 244px; display: flex; align-items: center; justify-content: center; color: rgb(var(--el-gold)); }
 .grimoire-portrait > img, .grimoire-portrait > .mago[data-quadro] { position: relative; width: 100%; height: 100%; object-fit: contain; object-position: center; filter: drop-shadow(0 0 22px color-mix(in srgb, var(--semana-aura) 34%, transparent)); }
 .grimoire-portrait-ring { position: absolute; width: 100%; aspect-ratio: 1; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--semana-acento) 45%, transparent); box-shadow: var(--sombra-3), inset var(--sombra-3); }
 .grimoire-portrait-ring::before { content: ''; position: absolute; inset: -9px; border-radius: inherit; border: 1px dashed rgb(var(--el-gold) / .18); }
-.grimoire-portrait-seal { position: absolute; bottom: -2px; left: calc(50% - 18px); width: 36px; height: 36px; display: grid; place-items: center; background: rgb(var(--el-canvas) / .8); border: 1px solid var(--grimoire-line); border-radius: 50%; }
 .grimoire-resources { position: relative; z-index: 1; min-width: 0; padding: 18px 14px 12px; border-radius: var(--ds-raio-runa); }
 .grimoire-resource-grid { display: grid; gap: 19px; margin-bottom: 22px; }
 .grimoire-meter { min-width: 0; }
@@ -96,10 +95,6 @@
 .grimoire-dialog .ds-folha-pe > button { flex: 1 1 140px; min-block-size: 48px; }
 .grimoire-dialog .ds-folha-pe > button[data-tipo="secundario"] { color: rgb(var(--el-text)); }
 .grimoire-dialog-close { top: 18px; right: 14px; }
-.grimoire-avatar-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.grimoire-avatar-grid button { position: relative; min-height: 56px; font-size: var(--ds-text-display); border-radius: var(--ds-raio-controle); background: var(--ds-surface-sunken); border: 1px solid rgb(var(--el-muted) / .18); }
-.grimoire-avatar-grid button[aria-pressed="true"] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .12); }
-.grimoire-avatar-grid button svg { position: absolute; right: 4px; bottom: 4px; color: rgb(var(--el-gold)); }
 @container (min-width: 520px) {
   .grimoire-resource-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
   .grimoire-resource-grid .grimoire-meter-label { flex-direction: column; align-items: flex-start; }
@@ -109,8 +104,7 @@
   .grimoire-workspace .grimoire-sheet { display: grid; grid-template-columns: minmax(180px, .7fr) minmax(0, 1.6fr); column-gap: 28px; padding: 28px 28px 0; }
   .grimoire-portrait { position: relative; grid-column: 1; grid-row: 1 / 3; inset: auto; width: 100%; height: 100%; min-height: 345px; max-height: 440px; }
   .grimoire-portrait > img, .grimoire-portrait > .mago[data-quadro] { width: 100%; height: 360px; }
-  .grimoire-portrait-seal { bottom: 12px; }
-  .grimoire-identity { grid-column: 2; padding-right: 0; min-height: 0; }
+    .grimoire-identity { grid-column: 2; padding-right: 0; min-height: 0; }
   .grimoire-profile-actions { grid-column: 2; }
   .grimoire-resources { grid-column: 2; padding: 20px; }
   .grimoire-sheet-footer { grid-column: 1 / -1; border-top: 1px solid var(--grimoire-line); padding-top: 10px; }
@@ -191,8 +185,7 @@
 .gr-cena .grimoire-portrait > img, .gr-cena .grimoire-portrait > .mago[data-quadro] { translate: calc(var(--par-x, 0) * 7px) calc(var(--par-y, 0) * 4px); animation: gr-respirar calc(var(--ds-duration-conjure) * 7) ease-in-out infinite alternate; }
 .gr-cena .grimoire-portrait-ring { translate: calc(var(--par-x, 0) * -4px) calc(var(--par-y, 0) * -3px); }
 .gr-cena .grimoire-portrait-ring::before { animation: gr-girar calc(var(--ds-duration-conjure) * 40) linear infinite; }
-.gr-cena .grimoire-portrait-seal { background: color-mix(in srgb, rgb(var(--el-canvas)) 70%, var(--semana-aura)); }
-@keyframes gr-respirar { from { transform: translateY(0) scale(1); } to { transform: translateY(-5px) scale(1.012); } }
+.gr-cena @keyframes gr-respirar { from { transform: translateY(0) scale(1); } to { transform: translateY(-5px) scale(1.012); } }
 @keyframes gr-girar { to { transform: rotate(360deg); } }
 
 /* ---------- The meters: a thicker thread, a gradient and a glint that keeps passing ---------- */

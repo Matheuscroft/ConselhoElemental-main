@@ -19,7 +19,7 @@ import { DURATION } from '@/lib/motion/motion';
 import { buildGrimoireHistory } from '@/components/grimorio/history';
 import { useAppStore } from '@/stores/appStore';
 import { useWorkoutStore } from '@/stores/workoutStore';
-import { ELEMENTS, AVATARS } from '@/constants';
+import { ELEMENTS } from '@/constants';
 import { ACENTO } from '@/lib/design/palette';
 import { CapaDeAba } from '@/components/ui/CapaDeAba';
 import { vidroRef } from '@/lib/design/vidro-cartao';
@@ -51,12 +51,10 @@ function GrimorioContent() {
   const { getResourceSnapshot } = useWorkoutStore();
   const [editName, setEditName] = useState(false);
   const [newName, setNewName] = useState(user.name);
-  const [showAvatarDialog, setShowAvatarDialog] = useState(false);
   const [portraitFailed, setPortraitFailed] = useState(false);
   const mago = lerPersonagem(useAppStore((state) => state.user?.personagem));
   const [now, setNow] = useState(() => new Date());
   const nameTrigger = useRef<HTMLButtonElement>(null);
-  const avatarTrigger = useRef<HTMLButtonElement>(null);
 
   // Refresh date-sensitive readouts only. Gameplay clocks and resource rules stay in their stores.
   useEffect(() => {
@@ -94,11 +92,6 @@ function GrimorioContent() {
     }
   };
 
-  const handleAvatarSelect = (avatar: string) => {
-    updateUser({ avatar });
-    setShowAvatarDialog(false);
-  };
-
   return <AppLayout>
     <CapaDeAba key={secaoAtiva === 'grimoire-diario' ? 'diario' : 'grimorio'} capa={secaoAtiva === 'grimoire-diario' ? 'diario' : 'grimorio'} variante="difusa" titulo={secaoAtiva === 'grimoire-diario' ? 'Diário do Aprendiz' : rota.label} subtitulo={secaoAtiva === 'grimoire-diario' ? 'Suas anotações, uma página por dia.' : 'Cada conquista, uma nova página'} />
     <CenaGrimorio entrada={entrada}>
@@ -108,14 +101,13 @@ function GrimorioContent() {
         <div className="grimoire-portrait" aria-hidden="true">
           <div className="grimoire-portrait-ring" />
           {mago ? <Mago escolhas={mago} rotulo="" /> : portraitFailed ? <ArcaneIcon name="santuario" size={120} /> : <img src="/sanctuary/elemental-body-v1.png" alt="" width={913} height={1723} onError={() => setPortraitFailed(true)} />}
-          <div className="grimoire-portrait-seal"><ArcaneIcon name="santuario" size={22} /></div>
         </div>
         <div className="grimoire-identity">
           <p className="grimoire-rank ds-meta"><ArcaneIcon name="conquista" size={18} /><span>{levelProgress.title}</span><span>Nível {levelProgress.level}</span></p>
           <h2 id="grimoire-character-name">{user.name}</h2>
           <div className="grimoire-streak ds-meta" data-element="fogo"><span><ArcaneIcon name="ofensiva" size={17} />{user.streak} {user.streak === 1 ? 'dia seguido' : 'dias seguidos'}</span><span>Recorde: {user.longestStreak} {user.longestStreak === 1 ? 'dia' : 'dias'}</span></div>
         </div>
-        <div className="grimoire-profile-actions"><button ref={nameTrigger} className="ds-botao" data-tipo="secundario" type="button" onClick={() => { setNewName(user.name); setEditName(true); }}><ArcaneIcon name="editar" size={16} />Editar nome</button><button ref={avatarTrigger} className="ds-botao" data-tipo="secundario" type="button" onClick={() => setShowAvatarDialog(true)}><ArcaneIcon name="santuario" size={16} />Ícone do perfil</button><Link className="ds-botao" data-tipo="secundario" to="/criar-personagem"><ArcaneIcon name="editar" size={16} />{mago ? 'Espelho · editar mago' : 'Criar meu mago'}</Link></div>
+        <div className="grimoire-profile-actions"><button ref={nameTrigger} className="ds-botao" data-tipo="secundario" type="button" onClick={() => { setNewName(user.name); setEditName(true); }}>Editar nome</button><Link className="ds-botao" data-tipo="secundario" to="/criar-personagem">{mago ? 'Editar mago' : 'Criar meu mago'}</Link></div>
         <div className="grimoire-resources ds-pane">
           <div className="grimoire-resource-grid">
             <ResourceMeter label="Vitalidade · HP" value={hp} maximum={100} color={ACENTO.terra} icon={<ArcaneIcon name="vida" size={18} />} chegou={acesa} ordem={0} />
@@ -155,13 +147,6 @@ function GrimorioContent() {
         <DialogHeader><DialogTitle id="grimoire-name-title">Nome do personagem</DialogTitle><DialogDescription id="grimoire-name-description">Como você quer aparecer em sua jornada?</DialogDescription></DialogHeader>
         <DialogClose className="grimoire-dialog-close" aria-label="Fechar edição de nome"><ArcaneIcon name="fechar" size={20} /></DialogClose>
         <form onSubmit={event => { event.preventDefault(); handleNameSave(); }}><label className="ds-campo" htmlFor="grimoire-name-input"><span>Seu nome</span><input id="grimoire-name-input" value={newName} onChange={event => setNewName(event.target.value)} autoComplete="nickname" autoFocus required /></label><div className="ds-folha-pe"><button className="ds-botao" data-tipo="secundario" type="button" onClick={() => setEditName(false)}>Cancelar</button><button className="ds-botao" data-tipo="primario" type="submit" disabled={!newName.trim()}>Salvar nome</button></div></form>
-      </DialogContent>
-    </Dialog>
-    <Dialog open={showAvatarDialog} onOpenChange={setShowAvatarDialog}>
-      <DialogContent className="grimoire-dialog ds-folha" showCloseButton={false} aria-labelledby="grimoire-avatar-title" aria-describedby="grimoire-avatar-description" onCloseAutoFocus={event => { event.preventDefault(); avatarTrigger.current?.focus(); }}>
-        <DialogHeader><DialogTitle id="grimoire-avatar-title">Ícone do perfil</DialogTitle><DialogDescription id="grimoire-avatar-description">Seu ícone atual: <span aria-label="Ícone atual">{user.avatar}</span>. Escolha para salvar.</DialogDescription></DialogHeader>
-        <DialogClose className="grimoire-dialog-close" aria-label="Fechar seleção de ícone"><ArcaneIcon name="fechar" size={20} /></DialogClose>
-        <div className="grimoire-avatar-grid">{AVATARS.map((avatar, index) => <button type="button" key={avatar} onClick={() => handleAvatarSelect(avatar)} aria-pressed={user.avatar === avatar} aria-label={`Selecionar ícone ${index + 1}: ${avatar}`}><span aria-hidden="true">{avatar}</span>{user.avatar === avatar && <ArcaneIcon name="concluir" size={14} />}</button>)}</div>
       </DialogContent>
     </Dialog>
   </AppLayout>;
