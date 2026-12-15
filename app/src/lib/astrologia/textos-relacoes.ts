@@ -6,6 +6,10 @@
  * Reflexão, sem previsão. Em revisão.
  */
 import type { TipoDeAspecto } from './aspectos';
+import { LIGACAO_DOS_ANGULOS } from './textos-ligacoes-angulos';
+import { LIGACAO_DOS_LENTOS } from './textos-ligacoes-lentos';
+import { LIGACAO_DOS_PESSOAIS, type GrupoDeLigacao, type TextosDaLigacao } from './textos-ligacoes-pessoais';
+import { LIGACAO_DOS_PONTOS } from './textos-ligacoes-pontos';
 
 export const LIGACAO_ENTRE_DOIS: Readonly<Record<string, Record<TipoDeAspecto, string>>> = {
   'sol-sol': {
@@ -87,6 +91,20 @@ export const LIGACAO_ENTRE_DOIS: Readonly<Record<string, Record<TipoDeAspecto, s
   },
 };
 
-/** O texto próprio do par, em qualquer ordem; nulo quando o par não tem (fica o montado). */
-export const textoProprioDaLigacao = (a: string, b: string, tipo: TipoDeAspecto): string | null =>
-  LIGACAO_ENTRE_DOIS[`${a}-${b}`]?.[tipo] ?? LIGACAO_ENTRE_DOIS[`${b}-${a}`]?.[tipo] ?? null;
+const GRUPO_DO_ASPECTO: Record<TipoDeAspecto, GrupoDeLigacao> = {
+  conjuncao: 'encontro', sextil: 'afinidade', trigono: 'afinidade', quadratura: 'tensao', oposicao: 'tensao',
+};
+
+const POR_GRUPO: readonly Readonly<Record<string, TextosDaLigacao>>[] = [LIGACAO_DOS_PESSOAIS, LIGACAO_DOS_PONTOS, LIGACAO_DOS_LENTOS];
+
+/** O texto próprio do par, em qualquer ordem. Com o Ascendente ou o Meio do Céu o texto vale para os cinco aspectos. */
+export function textoProprioDaLigacao(a: string, b: string, tipo: TipoDeAspecto): string | null {
+  const dosCinco = LIGACAO_ENTRE_DOIS[`${a}-${b}`]?.[tipo] ?? LIGACAO_ENTRE_DOIS[`${b}-${a}`]?.[tipo];
+  if (dosCinco) return dosCinco;
+  const grupo = GRUPO_DO_ASPECTO[tipo];
+  for (const tabela of POR_GRUPO) {
+    const texto = tabela[`${a}-${b}`]?.[grupo] ?? tabela[`${b}-${a}`]?.[grupo];
+    if (texto) return texto;
+  }
+  return LIGACAO_DOS_ANGULOS[`${a}-${b}`] ?? LIGACAO_DOS_ANGULOS[`${b}-${a}`] ?? null;
+}

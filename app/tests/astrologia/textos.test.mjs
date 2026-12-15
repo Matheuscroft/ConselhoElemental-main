@@ -97,8 +97,27 @@ test('Sol, Lua e Ascendente têm um texto próprio em cada um dos 12 signos', ()
   assert.equal(transito('marte', 'sol', 'sextil').length, 4);
   assert.ok(t.textoDaLigacao('sol', 'lua', 'trigono', 'Ana').includes(t.LIGACAO_ENTRE_DOIS['sol-lua'].trigono));
   assert.ok(t.textoDaLigacao('lua', 'sol', 'trigono', 'Ana').includes(t.LIGACAO_ENTRE_DOIS['sol-lua'].trigono));
-  assert.ok(t.textoDaLigacao('sol', 'ascendente', 'trigono', 'Ana')[1].startsWith('Entre vocês'));
-  assert.ok(t.textoDaLigacao('saturno', 'urano', 'trigono', 'Ana')[1].startsWith('Entre vocês'));
+  // Todas as ligações possíveis têm texto próprio: 14 pontos, 105 pares, 5 aspectos.
+  const pontosLigacao = [...t.ASTROS.map(a => a.id), 'quiron', 'lilith', 'ascendente', 'meioDoCeu'];
+  const tipos = ['conjuncao', 'sextil', 'quadratura', 'trigono', 'oposicao'];
+  let pares = 0;
+  pontosLigacao.forEach((a, i) => pontosLigacao.slice(i).forEach(b => {
+    pares += 1;
+    for (const tipo of tipos) {
+      assert.ok(t.textoProprioDaLigacao(a, b, tipo), `${a}-${b} ${tipo}`);
+      assert.ok(!t.textoDaLigacao(a, b, tipo, 'Ana')[1].startsWith('Entre vocês'), `${a}-${b} ${tipo}`);
+      assert.equal(t.textoProprioDaLigacao(a, b, tipo), t.textoProprioDaLigacao(b, a, tipo), `${a}-${b} ${tipo}`);
+    }
+  }));
+  assert.equal(pares, 105);
+  const grupos = [t.LIGACAO_DOS_PESSOAIS, t.LIGACAO_DOS_PONTOS, t.LIGACAO_DOS_LENTOS];
+  assert.deepEqual(grupos.map(g => Object.keys(g).length), [29, 23, 15]);
+  const porGrupo = grupos.flatMap(g => Object.values(g).flatMap(textos => Object.values(textos)));
+  const dosAngulos = Object.values(t.LIGACAO_DOS_ANGULOS);
+  assert.equal(porGrupo.length, 201);
+  assert.equal(dosAngulos.length, 27);
+  assert.equal(new Set([...porGrupo, ...dosAngulos, ...ligacoes]).size, 283);
+  for (const texto of [...porGrupo, ...dosAngulos]) assert.doesNotMatch(texto, /\bvocê\b|dinheiro|saúde|doença|destino|morte|sorte|azar|riqueza|financ|\bcura|invest|certamente|\bvai\b|\bvão\b|\bserá\b|\bterá\b|\birá\b/i, texto);
   assert.match(t.textoDoAspecto('quiron', 'sol', 'quadratura'), /^Vontade e ponto sensível/);
   assert.match(t.textoDoAspecto('sol', 'quiron', 'quadratura'), /^Vontade e ponto sensível/);
   assert.match(t.textoDoAspecto('lilith', 'quiron', 'oposicao'), /^Cuidar e recusar/);

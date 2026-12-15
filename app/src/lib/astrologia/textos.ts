@@ -180,10 +180,9 @@ const ENCONTRO_ENTRE_DOIS: Record<TipoDeAspecto, [string, string]> = {
 
 export function textoDaLigacao(meu: PontoNatal, dele: PontoNatal, tipo: TipoDeAspecto, apelido: string): string[] {
   const [encontro, pergunta] = ENCONTRO_ENTRE_DOIS[tipo];
-  const dosAngulos = meu === 'ascendente' || meu === 'meioDoCeu' || dele === 'ascendente' || dele === 'meioDoCeu';
   return [
     `Do seu lado, ${temaDoPonto(meu)}. Do lado de ${apelido}, ${temaDoPonto(dele)}.`,
-    (!dosAngulos && textoProprioDaLigacao(meu, dele, tipo)) || `Entre vocês, os dois temas ${encontro}.`,
+    textoProprioDaLigacao(meu, dele, tipo) ?? `Entre vocês, os dois temas ${encontro}.`,
     `Para conversar: ${pergunta}`,
   ];
 }
@@ -298,3 +297,8 @@ export { ASPECTO_DOS_PONTOS } from './textos-aspectos-pontos';
 export { QUIRON_NO_SIGNO, QUIRON_NA_CASA, LILITH_NO_SIGNO, LILITH_NA_CASA, FORTUNA_NO_SIGNO, FORTUNA_NA_CASA } from './textos-pontos-extras';
 export { TOM_DO_TRANSITO, TRANSITO_SOBRE_O_ANGULO, TRANSITO_SOBRE_O_MESMO } from './textos-transitos';
 export { LIGACAO_ENTRE_DOIS } from './textos-relacoes';
+export { LIGACAO_DOS_PESSOAIS } from './textos-ligacoes-pessoais';
+export { LIGACAO_DOS_PONTOS } from './textos-ligacoes-pontos';
+export { LIGACAO_DOS_LENTOS } from './textos-ligacoes-lentos';
+export { LIGACAO_DOS_ANGULOS } from './textos-ligacoes-angulos';
+export { textoProprioDaLigacao } from './textos-relacoes';
