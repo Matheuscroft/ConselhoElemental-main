@@ -266,7 +266,7 @@ Módulo de tarô em Espiritualidade: diário de leituras físicas e virtuais, as
 3. [x] **Fase 3, paralelos** — **Publicada em 14/12/2026**, sem pontos, sem servidor e sem migração: padrões dentro da leitura (`d3448d7`), cartas ao longo do tempo no Diário (`af8d484`), a Lua e a Maré ao lado das leituras (`91b9c06`) e o Astrolábio na aba Cartas e na ficha (`5eb8db7`), com as correspondências conferidas no Book T da Golden Dawn.
 4. [x] **Fase 4, conveniência** — modo estudo, vários baralhos, foto da mesa, exportar, IA a pedido. **Publicado em 14/12/2026 (`3ac2bf4`):** o modo estudo com revisão espaçada, com a migração `20261214180000_oraculo_estudo.sql` aplicada no mesmo dia com o "sim" de Matheus; e o exportar em CSV e JSON (`ba18c9d`), com perguntas e anotações só se a pessoa marcar. E a foto da mesa (`298b872`), só no aparelho, como Matheus decidiu. E os vários baralhos (`fa303a8`): os baralhos físicos da pessoa, sem arte nova, como Matheus decidiu, sem migração. A IA a pedido fica como funcionalidade futura (Matheus, 14/12/2026), com as regras do ADR-014. **Fase 4 concluída em 14/12/2026.**
 
-- [ ] **Personagem e capas (Fábio, 14/12/2026)** — publicados (`6d1f681`, `d67255b`). **Falta:** conferir num celular de verdade e Matheus ver o fluxo novo depois da apresentação inicial. Movimento nas outras figuras publicado (`5ab39de`); falta a imagem em pé, de braços soltos, dos magos de Água e Ar.
+- [ ] **Personagem e capas (Fábio, 14/12/2026)** — publicados (`6d1f681`, `d67255b`). **Falta:** conferir num celular de verdade e Matheus ver o fluxo novo depois da apresentação inicial. Movimento nas oito figuras publicado (`5ab39de`, `8660011`).
 
 ## S. Metas da estação, do signo e da Lua (Matheus, 10/12/2026)
 
