@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 15/12/2026 · `713ad79` · Santuário (pedido de Fábio): a aura fica sempre na cor do signo, sem pegar a cor do orbe da frente (Libra segue lilás), e a órbita dos elementos volta a ficar mais afastada do corpo. Só aparência.
 - 14/12/2026 · `020e7e5` · Santuário e celebrações (pedido de Fábio): orbes giram em volta do mago sem nomes soltos, aura mais presente, barra de XP na borda do anel (começa pela frente); Level Up refeito com o mago no estilo do grimório (selo de nível que gira, cartas de talento); novas telas Dia fechado (XP, rituais e tempo do dia, ao concluir o último item previsto) e Ofensiva (chama e semana). A ofensiva usa a regra de sequência que já existe (item B.13), só lê e não grava nada na conta; XP, Prana e pontos não mudaram, sem migração.
 - 14/12/2026 · `8340097` · Criação de personagem no estilo do Hogwarts Legacy (pedido de Fábio): carta de abertura, medalhões Linhagens/Adornos/Juramento, retratos emoldurados, aproximação nos adornos e fita para concluir. As escolhas e o que é salvo não mudaram.
 - 14/12/2026 · `36759e6` · Cartão de Treinos no Santuário: sem treino escolhido (ou treino misto) mostra o halter do módulo num medalhão, no lugar dos quatro quadrados que destoavam (pedido de Fábio).
