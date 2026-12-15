@@ -117,6 +117,7 @@ test('vários idiomas no ciclo se revezam em sequência; um só estuda sozinho; 
   assert.equal(ciclo().length, 1);
   assert.deepEqual(s().idiomas.map(item => [item.codigo, item.ciclo]), [['en', 2], ['es', 1], ['it', 3]]);
   assert.equal(ciclo()[0].sourceRefId, es.id, 'começa pelo primeiro da sequência');
+  assert.equal(ciclo()[0].title, 'Estudar idiomas', 'em sequência o título não leva o nome de um idioma só');
 
   const dia = n => { const data = new Date(); data.setDate(data.getDate() - n); return data; };
   s().completeHabit(ciclo()[0].id, 30, dia(2));
@@ -137,8 +138,10 @@ test('vários idiomas no ciclo se revezam em sequência; um só estuda sozinho; 
   // Quem sai passa a vez adiante; com um só, o ciclo sai da rotina; com um idioma só nada gira.
   s().removeIdioma(es.id);
   assert.equal(ciclo()[0].sourceRefId, en.id);
+  assert.equal(ciclo()[0].title, 'Estudar idiomas', 'ainda há dois na sequência');
   s().removeIdioma(en.id);
   assert.equal(ciclo()[0].sourceRefId, it.id);
+  assert.equal(ciclo()[0].title, 'Estudar Italiano', 'sobrou um só: o título volta a levar o nome dele');
   s().removeIdioma(it.id);
   assert.ok(ciclo()[0].recurrenceConfig.until, 'sem idioma no ciclo, ele sai da rotina');
 
