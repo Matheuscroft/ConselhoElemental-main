@@ -5,14 +5,6 @@
  */
 import type { Palavra, Prova } from './conveniencia';
 import { ESCALAS, type Escala, type MapaDeIdioma, type Topico, type Trilha } from './mapa';
-import { MAPA_ALEMAO } from './mapa-alemao';
-import { MAPA_CHINES } from './mapa-chines';
-import { MAPA_COREANO } from './mapa-coreano';
-import { MAPA_ESPANHOL } from './mapa-espanhol';
-import { MAPA_FRANCES } from './mapa-frances';
-import { MAPA_INGLES } from './mapa-ingles';
-import { MAPA_ITALIANO } from './mapa-italiano';
-import { MAPA_JAPONES } from './mapa-japones';
 
 export const AREA_COMUNICACAO = 'area-comunicacao';
 export const SUBAREA_IDIOMAS = 'sub-comunicacao-idiomas';
@@ -20,7 +12,35 @@ export const SUBAREA_IDIOMAS = 'sub-comunicacao-idiomas';
 /** Base da sessão de estudo (ADR-012, aprovada por Matheus em 10/12/2026). Não mudar sem ele. */
 export const BASE_DE_IDIOMAS = 5;
 
-const MAPAS: Record<string, MapaDeIdioma> = { en: MAPA_INGLES, es: MAPA_ESPANHOL, it: MAPA_ITALIANO, fr: MAPA_FRANCES, de: MAPA_ALEMAO, ja: MAPA_JAPONES, ko: MAPA_COREANO, zh: MAPA_CHINES };
+/**
+ * Cada mapa é um arquivo à parte, que só é baixado quando o idioma é usado (são 8, uns 39 KB compactados). Até chegar,
+ * `mapaDe` devolve nada e `topicosDe` só mostra os tópicos próprios; quem desenha chama `useMapas` para esperar.
+ */
+const CARREGADORES: Record<string, () => Promise<MapaDeIdioma>> = {
+  en: () => import('./mapa-ingles').then(m => m.MAPA_INGLES),
+  es: () => import('./mapa-espanhol').then(m => m.MAPA_ESPANHOL),
+  it: () => import('./mapa-italiano').then(m => m.MAPA_ITALIANO),
+  fr: () => import('./mapa-frances').then(m => m.MAPA_FRANCES),
+  de: () => import('./mapa-alemao').then(m => m.MAPA_ALEMAO),
+  ja: () => import('./mapa-japones').then(m => m.MAPA_JAPONES),
+  ko: () => import('./mapa-coreano').then(m => m.MAPA_COREANO),
+  zh: () => import('./mapa-chines').then(m => m.MAPA_CHINES),
+};
+const MAPAS: Record<string, MapaDeIdioma> = {};
+const CHEGANDO = new Map<string, Promise<void>>();
+
+/** Baixa o mapa do idioma, uma vez só. Falha de rede não trava: dá para tentar de novo. */
+export function carregarMapa(codigo: string | null): Promise<void> {
+  if (!codigo || !CARREGADORES[codigo] || MAPAS[codigo]) return Promise.resolve();
+  let espera = CHEGANDO.get(codigo);
+  if (!espera) {
+    espera = CARREGADORES[codigo]().then(mapa => { MAPAS[codigo] = mapa; }).finally(() => { CHEGANDO.delete(codigo); });
+    CHEGANDO.set(codigo, espera);
+  }
+  return espera;
+}
+/** Se o mapa desse idioma já chegou (ou se ele não tem mapa). */
+export const mapaChegou = (codigo: string | null) => !codigo || !CARREGADORES[codigo] || !!MAPAS[codigo];
 
 /** Os idiomas oferecidos no cadastro e a escala de nível de cada um. */
 export const CATALOGO: readonly { codigo: string; nome: string; escala: Escala }[] = [
@@ -33,7 +53,7 @@ export const CATALOGO: readonly { codigo: string; nome: string; escala: Escala }
   { codigo: 'ko', nome: 'Coreano', escala: 'topik' },
   { codigo: 'zh', nome: 'Chinês', escala: 'hsk' },
 ];
-export const temMapaPronto = (codigo: string | null) => !!codigo && !!MAPAS[codigo];
+export const temMapaPronto = (codigo: string | null) => !!codigo && !!CARREGADORES[codigo];
 export const mapaDe = (idioma: Pick<Idioma, 'codigo'>): MapaDeIdioma | null => idioma.codigo ? MAPAS[idioma.codigo] ?? null : null;
 
 export const TRILHAS: readonly { id: Trilha; nome: string }[] = [

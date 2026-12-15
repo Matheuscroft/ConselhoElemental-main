@@ -11,14 +11,17 @@ const out = await build({ stdin: { contents: `export * from './src/lib/idiomas/i
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
-const { topicosDe, contar, estadoDe, paraConfirmar, bandeiraDe, avisoDeFoco, palavrasParaRevisar, provasEmOrdem, exportarIdioma, palavrasEmCsv, somarDias, createRecordSync, createSyncTransport, memoryBase, toRecords, canonicalJson } = mod.exports;
+const { carregarMapa, topicosDe, contar, estadoDe, paraConfirmar, bandeiraDe, avisoDeFoco, palavrasParaRevisar, provasEmOrdem, exportarIdioma, palavrasEmCsv, somarDias, createRecordSync, createSyncTransport, memoryBase, toRecords, canonicalJson } = mod.exports;
+
+await Promise.all(['en', 'es', 'it', 'fr', 'de', 'ja', 'ko', 'zh'].map(carregarMapa));
 
 let db;
 before(async () => { db = await createAccountDatabase(); });
 after(async () => { await db?.close(); });
 
 const plano = (extra = {}) => ({ recurrenceType: 'DAILY', recurrenceConfig: {}, minutos: 30, ...extra });
-const loja = () => { const { core } = fixture(); return () => core.getState(); };
+// Os mapas chegam sob demanda: quem mexe em tópicos pelo store pede antes, como a tela faz.
+const loja = () => { const { core, carregarMapa } = fixture(); const s = () => core.getState(); s.carregar = codigos => Promise.all(codigos.map(carregarMapa)); return s; };
 
 test('o cadastro confere o idioma: o catálogo dá nome e escala, não repete, e nível de fora da escala não entra', () => {
   const s = loja();
@@ -47,8 +50,9 @@ test('marcar um nível inteiro, corrigir a exceção e voltar ao "não vi"; marc
   assert.deepEqual([s().user.xp_air, s().user.xp_fire, s().user.totalScore], [antes.xp_air, antes.xp_fire, antes.totalScore]);
 });
 
-test('tópicos próprios: acrescentar, reordenar, esconder; só o próprio sai de vez', () => {
+test('tópicos próprios: acrescentar, reordenar, esconder; só o próprio sai de vez', async () => {
   const s = loja();
+  await s.carregar(['en']);
   const { id } = s().addIdioma({ codigo: 'en' });
   const eu = () => s().idiomas[0];
   const grupo = () => topicosDe(eu()).filter(item => item.nivel === 'B1' && item.trilha === 'gramatica');

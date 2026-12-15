@@ -7,8 +7,9 @@ const out = await build({ stdin: { contents: `export * from './src/lib/idiomas/m
   bundle: true, platform: 'node', format: 'cjs', write: false, logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', out.outputFiles[0].text)(mod, mod.exports);
-const { ESCALAS, mapaDe } = mod.exports;
+const { ESCALAS, mapaDe, carregarMapa } = mod.exports;
 const CODIGOS = ['en', 'es', 'it', 'fr', 'de', 'ja', 'ko', 'zh'];
+await Promise.all(CODIGOS.map(carregarMapa));
 const COM_ESCRITA = ['ja', 'ko', 'zh'];
 
 for (const codigo of CODIGOS) {

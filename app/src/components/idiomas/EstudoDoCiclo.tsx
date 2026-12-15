@@ -4,6 +4,7 @@ import { ArrowUpRight, PencilLine } from 'lucide-react';
 import type { Habit, HabitCompletion } from '@/types';
 import { completionDay } from '@/lib/cycles/completion-day';
 import { ESTADOS_DO_TOPICO, FONTES, HABILIDADES, estadoDe, topicosDe, type EstadoDoTopico, type Fonte, type Habilidade, type Idioma } from '@/lib/idiomas/idiomas';
+import { useMapas } from '@/lib/idiomas/useMapas';
 import { useAppStore } from '@/stores/appStore';
 import { sequenciaDe } from '@/stores/app/idiomas';
 import '@/pages/idiomas.css';
@@ -13,6 +14,7 @@ const erroDe = (error: unknown) => error instanceof Error ? error.message : 'Nã
 /** Tópico, habilidades e fonte da sessão feita, tudo opcional. Nada aqui muda os pontos. */
 function Sessao({ sessao, idioma, date }: { sessao: HabitCompletion; idioma: Idioma; date: Date }) {
   const salvo = sessao.estudo!;
+  useMapas([idioma.codigo]);
   const topicos = topicosDe(idioma);
   const feito = !!(salvo.topicoId || salvo.habilidades?.length || salvo.fonte);
   const [editando, setEditando] = useState(false);

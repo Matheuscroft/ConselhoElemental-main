@@ -18,6 +18,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { completionDay } from '@/lib/cycles/completion-day';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { palavrasParaRevisar } from '@/lib/idiomas/conveniencia';
+import { useMapas } from '@/lib/idiomas/useMapas';
 import { FONTES, HABILIDADES, topicosDe } from '@/lib/idiomas/idiomas';
 import { findStudyHabit, idiomaDaVez, minutosNaSemana, sequenciaDe, sessoesDe } from '@/stores/app/idiomas';
 import { useAppStore } from '@/stores/appStore';
@@ -42,7 +43,9 @@ export function IdiomaDetalhe() {
   const [saiu, setSaiu] = useState('');
 
   const idioma = idiomas.find(item => item.id === idiomaId);
+  const mapaPronto = useMapas([idioma?.codigo ?? null]);
   if (!idioma) return <Navigate to="/idiomas" replace state={{ aviso: saiu }} />;
+  if (!mapaPronto) return <p className="p-8 text-white" data-abertura-espera="">Preparando o mapa…</p>;
 
   const habit = findStudyHabit(habits);
   const daVez = habit ? idiomaDaVez(habits, idiomas) : null;
