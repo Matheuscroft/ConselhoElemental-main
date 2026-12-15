@@ -231,20 +231,58 @@ test('fase 3: nível por habilidade, palavras com revisão espaçada, provas, li
   s().removeProva(ingles.id, toefl.id);
   assert.equal(agora().provas.length, 2);
 
-  s().ligarLivroAoIdioma(ingles.id, 'livro-1', true); s().ligarLivroAoIdioma(ingles.id, 'livro-1', true); s().ligarLivroAoIdioma(ingles.id, 'livro-2', true);
-  assert.deepEqual(agora().livros, ['livro-1', 'livro-2'], 'ligar duas vezes não repete');
-  s().ligarLivroAoIdioma(ingles.id, 'livro-1', false);
-  assert.deepEqual(agora().livros, ['livro-2']);
+  const [livro1, livro2] = [s().addBook({ titulo: 'Grammar', paginas: 100, genero: 'ficcao' }), s().addBook({ titulo: 'Grammar in Use', paginas: 100, genero: 'ficcao' })];
+  s().ligarLivroAoIdioma(ingles.id, livro1.id, true); s().ligarLivroAoIdioma(ingles.id, livro1.id, true); s().ligarLivroAoIdioma(ingles.id, livro2.id, true, false);
+  assert.deepEqual(agora().livros, [livro1.id, livro2.id], 'ligar duas vezes não repete');
+  s().ligarLivroAoIdioma(ingles.id, livro1.id, false);
+  assert.deepEqual(agora().livros, [livro2.id]);
 
   s().addPalavra(ingles.id, { termo: '=SOMA(A1)', traducao: 'diz "oi", e segue' });
   const csv = palavrasEmCsv(agora());
   assert.ok(csv.startsWith('palavra,traducao,exemplo,entrou_em,proxima_revisao,acertos,erros\r\n'));
   assert.ok(csv.includes(`'=SOMA(A1),"diz ""oi"", e segue"`), 'texto com cara de fórmula ganha aspa; vírgula e aspas são protegidas');
-  const arquivo = exportarIdioma(agora(), topicosDe(agora()), [{ id: 'livro-2', titulo: 'Grammar in Use' }], hoje);
+  const arquivo = exportarIdioma(agora(), topicosDe(agora()), [{ id: livro2.id, titulo: 'Grammar in Use' }], hoje);
   assert.deepEqual([arquivo.idioma, arquivo.palavras.length, arquivo.provas.length, arquivo.livros], ['Inglês', 2, 2, ['Grammar in Use']]);
   assert.ok(arquivo.topicos.length > 100 && arquivo.topicos[0].estado === 'nao-vi' && !('id' in arquivo.topicos[0]));
 
   assert.deepEqual([s().user.xp_air, s().user.xp_fire], pontos);
+});
+
+test('livro ligado ao idioma divide os pontos da leitura 70/30 com Idiomas; desligar devolve a área do gênero; o total não muda', () => {
+  const s = loja(), [ingles, espanhol] = ['en', 'es'].map(codigo => s().addIdioma({ codigo }));
+  const gramatica = s().addBook({ titulo: 'Grammar', paginas: 300, genero: 'ficcao' });
+  const magia = s().addBook({ titulo: 'Magia', paginas: 200, genero: 'espiritualidade' });
+  const area = id => { const livro = s().books.find(item => item.id === id); return [livro.areaSecundariaId, livro.subareaSecundariaId]; };
+  const plano = { meta: { porDia: 20 }, recurrenceType: 'DAILY', recurrenceConfig: {}, minutos: 30 };
+  const ciclo = () => s().habits.find(habit => habit.sourceModule === 'modulo_leitura');
+
+  assert.throws(() => s().ligarLivroAoIdioma(ingles.id, 'nao-existe', true), /Livro não encontrado/);
+  s().ligarLivroAoIdioma(ingles.id, gramatica.id, true);
+  assert.deepEqual(area(gramatica.id), ['area-comunicacao', 'sub-comunicacao-idiomas']);
+  s().startReading(gramatica.id, plano);
+  assert.equal(ciclo().areaSecondaryId1, 'area-comunicacao', 'o ciclo da Leitura herda a área do livro');
+  s().completeHabit(ciclo().id, 30);
+  const [feita] = ciclo().completions;
+  assert.deepEqual(feita.xpShares.map(item => item.areaId), ['area-leitura', 'area-comunicacao']);
+  assert.ok(Math.abs(feita.xpShares[0].xp / feita.xpAwarded - .7) < .01 && Math.abs(feita.xpShares[1].xp / feita.xpAwarded - .3) < .01, '70/30');
+  assert.ok(Math.abs(feita.xpShares[0].xp + feita.xpShares[1].xp - feita.xpAwarded) < .01, 'a Leitura paga uma vez só: o total é o mesmo');
+
+  // Sem dividir: o livro só fica ligado e guarda a área que tinha.
+  s().ligarLivroAoIdioma(ingles.id, magia.id, true, false);
+  assert.equal(area(magia.id)[0], 'area-espiritualidade');
+  assert.deepEqual(s().idiomas[0].livros, [gramatica.id, magia.id]);
+  // Dividir um livro que já tinha outra área troca por Idiomas, e desligar volta à do gênero.
+  s().ligarLivroAoIdioma(espanhol.id, magia.id, true);
+  assert.deepEqual(area(magia.id), ['area-comunicacao', 'sub-comunicacao-idiomas']);
+  s().ligarLivroAoIdioma(ingles.id, magia.id, false);
+  assert.equal(area(magia.id)[0], 'area-comunicacao', 'outro idioma ainda usa o livro: a divisão fica');
+  s().ligarLivroAoIdioma(espanhol.id, magia.id, false);
+  assert.equal(area(magia.id)[0], 'area-espiritualidade', 'ninguém mais usa: volta à área do gênero');
+
+  // Remover o idioma solta o livro e devolve a área; a sessão já feita não muda.
+  s().removeIdioma(ingles.id);
+  assert.equal(area(gramatica.id)[0], null);
+  assert.deepEqual(ciclo().completions[0].xpShares, feita.xpShares);
 });
 
 async function copiaCom(prepare) {

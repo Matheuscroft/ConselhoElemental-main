@@ -82,7 +82,12 @@ export const createIdiomasSlice = (set: StoreSet, get: StoreGet) => {
       const eraDaVez = daVez()?.id === id;
       const proximo = eraDaVez ? proximoDaSequencia(get().habits, get().idiomas.filter(item => item.id !== id)) : null;
       if (eraDaVez && !proximo) stopStudy();
+      const soltos = (get().idiomas.find(item => item.id === id)?.livros ?? []).filter(livroId => !get().idiomas.some(item => item.id !== id && item.livros?.includes(livroId)));
       set(state => ({ idiomas: state.idiomas.filter(item => item.id !== id) }));
+      soltos.forEach(livroId => {
+        const livro = get().books.find(item => item.id === livroId);
+        if (livro?.areaSecundariaId === AREA_COMUNICACAO && livro.subareaSecundariaId === SUBAREA_IDIOMAS) get().updateBook(livroId, { areaSecundariaId: undefined, subareaSecundariaId: undefined });
+      });
       if (proximo) get().updateHabit(findStudyHabit(get().habits)!.id, doIdioma(proximo));
     },
 
@@ -100,7 +105,21 @@ export const createIdiomasSlice = (set: StoreSet, get: StoreGet) => {
     addProva: (id: string, entrada: EntradaDeProva) => { trocar(novaProva(achar(id), entrada, crypto.randomUUID())); },
     updateProva: (id: string, provaId: string, entrada: EntradaDeProva) => { trocar(mudarProva(achar(id), provaId, entrada)); },
     removeProva: (id: string, provaId: string) => { trocar(tirarProva(achar(id), provaId)); },
-    ligarLivroAoIdioma: (id: string, livroId: string, ligado: boolean) => { trocar(ligarLivro(achar(id), livroId, ligado)); },
+    /**
+     * Liga um livro da Biblioteca ao idioma. Com `dividirPontos` (Matheus, 11/12/2026), o livro passa a ter Comunicação › Idiomas como
+     * área secundária: a Leitura paga uma vez só e 30% vai para Idiomas (70/30, pela divisão de áreas que já existe). Desligar devolve
+     * a área sugerida pelo gênero, a menos que outro idioma ainda use o livro. Sessões já feitas não mudam.
+     */
+    ligarLivroAoIdioma: (id: string, livroId: string, ligado: boolean, dividirPontos = true) => {
+      const idioma = achar(id);
+      const livro = get().books.find(item => item.id === livroId);
+      if (ligado && !livro) throw new Error('Livro não encontrado.');
+      trocar(ligarLivro(idioma, livroId, ligado));
+      if (!livro) return;
+      const divide = livro.areaSecundariaId === AREA_COMUNICACAO && livro.subareaSecundariaId === SUBAREA_IDIOMAS;
+      if (ligado && dividirPontos && !divide) get().updateBook(livroId, { areaSecundariaId: AREA_COMUNICACAO, subareaSecundariaId: SUBAREA_IDIOMAS });
+      else if (!ligado && divide && !get().idiomas.some(item => item.id !== id && item.livros?.includes(livroId))) get().updateBook(livroId, { areaSecundariaId: undefined, subareaSecundariaId: undefined });
+    },
     addTopico: (id: string, entrada: { nome: string; trilha: Trilha; nivel: string }) => { trocar(novoTopico(achar(id), entrada, `proprio-${crypto.randomUUID()}`)); },
     removeTopico: (id: string, topicoId: string) => { trocar(tirarTopico(achar(id), topicoId)); },
     ocultarTopico: (id: string, topicoId: string, oculto: boolean) => { trocar(esconder(achar(id), topicoId, oculto)); },

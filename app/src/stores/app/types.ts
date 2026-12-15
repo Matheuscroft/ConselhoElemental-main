@@ -244,7 +244,7 @@ export interface AppState {
   addProva: (id: string, entrada: EntradaDeProva) => void;
   updateProva: (id: string, provaId: string, entrada: EntradaDeProva) => void;
   removeProva: (id: string, provaId: string) => void;
-  ligarLivroAoIdioma: (id: string, livroId: string, ligado: boolean) => void;
+  ligarLivroAoIdioma: (id: string, livroId: string, ligado: boolean, dividirPontos?: boolean) => void;
   stopStudy: () => void;
   trocarIdiomaDaVez: (id: string) => void;
   registrarEstudo: (date: Date, registro: { topicoId?: string; habilidades?: readonly Habilidade[]; fonte?: Fonte }) => void;
