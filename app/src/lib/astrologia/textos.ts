@@ -7,6 +7,10 @@ import type { AstroId } from './astros';
 import type { AstroDeRetorno } from './ciclos';
 import type { CorpoComAspecto, TipoDeAspecto } from './aspectos';
 import type { PontoExtraId } from './pontos';
+import { ASTRO_NA_CASA } from './textos-casas';
+import {
+  JUPITER_NO_SIGNO, MARTE_NO_SIGNO, MERCURIO_NO_SIGNO, NETUNO_NO_SIGNO, PLUTAO_NO_SIGNO, SATURNO_NO_SIGNO, URANO_NO_SIGNO, VENUS_NO_SIGNO,
+} from './textos-planetas';
 import type { PontoNatal } from './transitos';
 
 export const TEXTOS_EM_REVISAO = true;
@@ -87,11 +91,11 @@ export const TEMA_DA_CASA: readonly string[] = [
 export const SOBRE_O_ASCENDENTE = 'O Ascendente é o ponto do zodíaco que nascia no horizonte leste. Costuma ser lido como o jeito de chegar e a primeira impressão.';
 export const SOBRE_O_MEIO_DO_CEU = 'O Meio do Céu é o ponto mais alto do caminho do Sol naquele momento. Costuma ser lido como vocação e imagem pública.';
 
-export function textoDoAstroNoSigno(astro: AstroId, signo: number, nomeDoAstro: string, nomeDoSigno: string): string {
-  if (astro === 'sol') return SOL_NO_SIGNO[signo];
-  if (astro === 'lua') return LUA_NO_SIGNO[signo];
-  return `${nomeDoAstro} fala de ${TEMA_DO_ASTRO[astro]}. Em ${nomeDoSigno}, isso pode aparecer ${MODO_DO_SIGNO[signo]}.`;
-}
+const NO_SIGNO: Record<AstroId, readonly string[]> = {
+  sol: SOL_NO_SIGNO, lua: LUA_NO_SIGNO, mercurio: MERCURIO_NO_SIGNO, venus: VENUS_NO_SIGNO, marte: MARTE_NO_SIGNO,
+  jupiter: JUPITER_NO_SIGNO, saturno: SATURNO_NO_SIGNO, urano: URANO_NO_SIGNO, netuno: NETUNO_NO_SIGNO, plutao: PLUTAO_NO_SIGNO,
+};
+export const textoDoAstroNoSigno = (astro: AstroId, signo: number): string => NO_SIGNO[astro][signo];
 
 /** No céu de hoje o astro está só de passagem: nada de ler como se fosse o nascimento de alguém. */
 export const textoDoAstroNoCeu = (astro: AstroId, signo: number, nomeDoAstro: string, nomeDoSigno: string): string =>
@@ -102,8 +106,7 @@ export const textoDoAscendente = (signo: number): string => ASCENDENTE_NO_SIGNO[
 export const textoDoMeioDoCeu = (nomeDoSigno: string, signo: number): string =>
   `Em ${nomeDoSigno}, a vocação pode se mostrar ${MODO_DO_SIGNO[signo]}.`;
 
-export const textoDoAstroNaCasa = (astro: AstroId, casa: number): string =>
-  `Na casa ${casa}, o tema de ${TEMA_DO_ASTRO[astro]} costuma aparecer no que envolve ${TEMA_DA_CASA[casa - 1]}.`;
+export const textoDoAstroNaCasa = (astro: AstroId, casa: number): string => ASTRO_NA_CASA[astro][casa - 1];
 
 export const textoDaCasa = (casa: number): string => `A casa ${casa} reúne ${TEMA_DA_CASA[casa - 1]}.`;
 
@@ -264,3 +267,4 @@ export const DESTINO_DO_NODO_NORTE: readonly string[] = [
 export const textoDasCasasDosNodos = (casaSul: number, casaNorte: number): string =>
   `Pelas casas, o ponto de partida toca ${TEMA_DA_CASA[casaSul - 1]}. O convite ao crescimento toca ${TEMA_DA_CASA[casaNorte - 1]}.`;
 export const IDADES_DO_RETORNO_DOS_NODOS = 'Os Nodos levam cerca de 18 anos e meio para dar uma volta. Muitas leituras olham com atenção para os retornos, por volta dos 19, 37, 56 e 74 anos, como tempos de rever o rumo.';
+export { ASTRO_NA_CASA, JUPITER_NO_SIGNO, MARTE_NO_SIGNO, MERCURIO_NO_SIGNO, NETUNO_NO_SIGNO, PLUTAO_NO_SIGNO, SATURNO_NO_SIGNO, URANO_NO_SIGNO, VENUS_NO_SIGNO };

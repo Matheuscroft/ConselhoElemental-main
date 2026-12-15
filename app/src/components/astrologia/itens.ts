@@ -20,8 +20,8 @@ export const textoDoOrbe = (orbe: number): string => `${orbe.toLocaleString('pt-
 export function itemDoAstro(astro: Posicao & { casa?: number | null; signosPossiveis?: [number, number] | null }): Item {
   const { signo, nome } = grauNoSigno(astro.longitude);
   const textos = astro.signosPossiveis
-    ? astro.signosPossiveis.map(s => `Se for ${SIGNOS[s]}: ${textoDoAstroNoSigno(astro.id, s, astro.nome, SIGNOS[s])}`)
-    : [textoDoAstroNoSigno(astro.id, signo, astro.nome, nome)];
+    ? astro.signosPossiveis.map(s => `Se for ${SIGNOS[s]}: ${textoDoAstroNoSigno(astro.id, s)}`)
+    : [textoDoAstroNoSigno(astro.id, signo)];
   if (astro.casa) textos.push(textoDoAstroNaCasa(astro.id, astro.casa));
   if (astro.retrogrado) textos.push(TEXTO_RETROGRADO);
   return {
