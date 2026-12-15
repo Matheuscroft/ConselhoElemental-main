@@ -277,3 +277,4 @@ export { ASTRO_NA_CASA, JUPITER_NO_SIGNO, MARTE_NO_SIGNO, MERCURIO_NO_SIGNO, NET
 export { RETROGRADO_NO_SIGNO };
 export { ASPECTO_ENTRE_PESSOAIS } from './textos-aspectos';
 export { ASPECTO_COM_LENTOS } from './textos-aspectos-lentos';
+export { ASPECTO_ENTRE_LENTOS } from './textos-aspectos-geracionais';

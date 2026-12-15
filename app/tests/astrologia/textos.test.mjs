@@ -44,12 +44,20 @@ test('Sol, Lua e Ascendente têm um texto próprio em cada um dos 12 signos', ()
   assert.equal(lentos.length, 125);
   assert.equal(new Set([...lentos, ...aspectos]).size, 164);
   for (const texto of lentos) assert.doesNotMatch(texto, /\bvocê\b|dinheiro|saúde|doença|destino|morte|sorte|azar|riqueza|financ|\bcura|invest|certamente|\bvai\b|\bvão\b|\bserá\b|\bterá\b|\birá\b/i, texto);
+  // Entre os cinco lentos: 10 pares x 5 aspectos = 50 textos, todos diferentes dos demais.
+  const geracionais = Object.values(t.ASPECTO_ENTRE_LENTOS).flatMap(tipos => Object.values(tipos));
+  assert.equal(Object.keys(t.ASPECTO_ENTRE_LENTOS).length, 10);
+  assert.equal(geracionais.length, 50);
+  assert.equal(new Set([...geracionais, ...lentos, ...aspectos]).size, 214);
+  for (const texto of geracionais) assert.doesNotMatch(texto, /\bvocê\b|dinheiro|saúde|doença|destino|morte|sorte|azar|riqueza|financ|\bcura|invest|certamente|\bvai\b|\bvão\b|\bserá\b|\bterá\b|\birá\b/i, texto);
+  assert.match(t.textoDoAspecto('saturno', 'jupiter', 'quadratura'), /^A vontade de crescer/);
+  assert.match(t.textoDoAspecto('jupiter', 'saturno', 'quadratura'), /^A vontade de crescer/);
   assert.match(t.textoDoAspecto('saturno', 'lua', 'quadratura'), /^Emoção e limite/);
   assert.match(t.textoDoAspecto('lua', 'saturno', 'quadratura'), /^Emoção e limite/);
-  assert.match(t.textoDoAspecto('jupiter', 'saturno', 'quadratura'), /^Dois temas se encontram/);
+  assert.match(t.textoDoAspecto('quiron', 'sol', 'quadratura'), /^Dois temas se encontram/);
   assert.match(t.textoDoAspecto('sol', 'lua', 'quadratura'), /^Vontade e emoção/);
   assert.match(t.textoDoAspecto('lua', 'sol', 'quadratura'), /^Vontade e emoção/);
-  assert.match(t.textoDoAspecto('jupiter', 'saturno', 'quadratura'), /^Dois temas se encontram/);
+  assert.match(t.textoDoAspecto('quiron', 'sol', 'quadratura'), /^Dois temas se encontram/);
   const retrogrados = Object.values(t.RETROGRADO_NO_SIGNO);
   assert.equal(retrogrados.length, 9);
   for (const lista of retrogrados) assert.equal(lista.length, 12);
