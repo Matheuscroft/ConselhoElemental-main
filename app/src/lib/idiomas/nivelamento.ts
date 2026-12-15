@@ -4,7 +4,7 @@
  * guarda e desenha é o store e a tela.
  */
 import { ESCALAS } from './mapa';
-import type { PerguntaDeNivel } from './nivelamento-ingles';
+import type { PerguntaDeNivel } from './nivelamento-banco';
 
 /** Perguntas sorteadas por nível. */
 export const PERGUNTAS_POR_BLOCO = 6;
@@ -21,6 +21,7 @@ const NIVEIS: readonly string[] = ESCALAS.cefr;
 /** Os idiomas que já têm perguntas de nivelamento. */
 const BANCOS: Record<string, () => Promise<readonly PerguntaDeNivel[]>> = {
   en: () => import('./nivelamento-ingles').then(m => m.PERGUNTAS_DE_NIVEL_INGLES),
+  es: () => import('./nivelamento-espanhol').then(m => m.PERGUNTAS_DE_NIVEL_ESPANHOL),
 };
 export const temNivelamento = (codigo: string | null) => !!codigo && !!BANCOS[codigo];
 /** Baixa as perguntas do idioma; só quando a aba é aberta. */

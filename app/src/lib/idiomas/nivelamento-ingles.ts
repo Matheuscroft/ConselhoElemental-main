@@ -6,27 +6,9 @@
  * Cada linha traz a certa primeiro; o código a coloca num lugar fixo (conferível nos testes), para a certa não ficar
  * sempre na mesma letra.
  */
-import type { NivelDe } from './mapa';
+import { montarBanco, type BlocosDePerguntas } from './nivelamento-banco';
 
-type Nivel = NivelDe<'cefr'>;
-
-export interface PerguntaDeNivel {
-  id: string;
-  nivel: Nivel;
-  /** O tópico do mapa que a pergunta confere. */
-  topicoId: string;
-  enunciado: string;
-  /** Sempre quatro. */
-  opcoes: readonly [string, string, string, string];
-  /** O lugar da resposta certa em `opcoes`. */
-  certa: 0 | 1 | 2 | 3;
-  /** Mostrada no resultado, em português. */
-  explicacao: string;
-}
-
-type Linha = [topico: string, enunciado: string, certa: string, erradas: [string, string, string], explicacao: string];
-
-const BLOCOS: readonly (readonly [Nivel, readonly Linha[]])[] = [
+const BLOCOS: BlocosDePerguntas = [
   ['A1', [
     ['to-be', 'My brothers ___ at school now.', 'are', ['is', 'am', 'be'], 'O sujeito está no plural, então o verbo to be vai para are.'],
     ['present-simple', 'She ___ coffee every morning.', 'drinks', ['drink', 'drinking', 'is drink'], 'No presente simples, com he, she e it, o verbo ganha -s.'],
@@ -113,12 +95,4 @@ const BLOCOS: readonly (readonly [Nivel, readonly Linha[]])[] = [
   ]],
 ];
 
-/** Onde cada certa cai: uma volta fixa pelas quatro letras, para cada uma ser a certa o mesmo tanto de vezes. */
-const lugarDaCerta = (indice: number): 0 | 1 | 2 | 3 => ((indice * 3 + 1) % 4) as 0 | 1 | 2 | 3;
-
-export const PERGUNTAS_DE_NIVEL_INGLES: readonly PerguntaDeNivel[] = BLOCOS.flatMap(([nivel, linhas], bloco) => linhas.map(([topico, enunciado, certa, erradas, explicacao], i) => {
-  const indice = bloco * 12 + i, lugar = lugarDaCerta(indice);
-  const opcoes = [...erradas];
-  opcoes.splice(lugar, 0, certa);
-  return { id: `en-nivel-${nivel.toLowerCase()}-${i + 1}`, nivel, topicoId: `en-${topico}`, enunciado, opcoes: opcoes as unknown as PerguntaDeNivel['opcoes'], certa: lugar, explicacao };
-}));
+export const PERGUNTAS_DE_NIVEL_INGLES = montarBanco('en', BLOCOS);

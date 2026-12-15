@@ -5,7 +5,7 @@ import {
   ACERTOS_PARA_PASSAR, ERROS_PARA_PARAR, NAO_SEI, avaliar, carregarPerguntasDeNivel, concluir, novoNivelamento, responder, topicosParaMarcar,
   type NivelamentoEmCurso, type NivelamentoFeito,
 } from '@/lib/idiomas/nivelamento';
-import type { PerguntaDeNivel } from '@/lib/idiomas/nivelamento-ingles';
+import type { PerguntaDeNivel } from '@/lib/idiomas/nivelamento-banco';
 import { ESCALAS } from '@/lib/idiomas/mapa';
 import { useAppStore } from '@/stores/appStore';
 
@@ -14,13 +14,13 @@ const NIVEIS: readonly string[] = ESCALAS.cefr;
 const nomeDoNivel = (nivel: string | null) => nivel ?? 'abaixo do A1';
 
 /** A pergunta da vez. Escolher e confirmar são dois passos, para um toque sem querer não valer. */
-function PerguntaDaVez({ pergunta, numero, aoResponder }: { pergunta: PerguntaDeNivel; numero: number; aoResponder: (resposta: number) => void }) {
+function PerguntaDaVez({ pergunta, numero, lingua, aoResponder }: { pergunta: PerguntaDeNivel; numero: number; lingua: string; aoResponder: (resposta: number) => void }) {
   const [escolha, setEscolha] = useState<number | null>(null);
   return <form className="idiomas-form" onSubmit={event => { event.preventDefault(); if (escolha !== null) aoResponder(escolha); }}>
     <fieldset className="idiomas-alternativas">
-      <legend><small>Pergunta {numero}</small><strong lang="en">{pergunta.enunciado}</strong></legend>
+      <legend><small>Pergunta {numero}</small><strong lang={lingua}>{pergunta.enunciado}</strong></legend>
       {pergunta.opcoes.map((opcao, posicao) => <label key={opcao}>
-        <input type="radio" name={pergunta.id} checked={escolha === posicao} onChange={() => setEscolha(posicao)} /><span lang="en">{opcao}</span>
+        <input type="radio" name={pergunta.id} checked={escolha === posicao} onChange={() => setEscolha(posicao)} /><span lang={lingua}>{opcao}</span>
       </label>)}
       <label><input type="radio" name={pergunta.id} checked={escolha === NAO_SEI} onChange={() => setEscolha(NAO_SEI)} /><span>Não sei</span></label>
     </fieldset>
@@ -29,7 +29,7 @@ function PerguntaDaVez({ pergunta, numero, aoResponder }: { pergunta: PerguntaDe
 }
 
 /** O que sai de um teste terminado: o nível estimado, o que errou e as ofertas de marcar tópicos. Nada é marcado sozinho. */
-function Resultado({ idioma, banco, curso }: { idioma: Idioma; banco: readonly PerguntaDeNivel[]; curso: NivelamentoEmCurso }) {
+function Resultado({ idioma, banco, curso, lingua }: { idioma: Idioma; banco: readonly PerguntaDeNivel[]; curso: NivelamentoEmCurso; lingua: string }) {
   const [mensagem, setMensagem] = useState('');
   const { guardarNivelamentoEmCurso, registrarNivelamento, marcarTopicos } = useAppStore.getState();
   const andamento = avaliar(banco, curso);
@@ -52,8 +52,8 @@ function Resultado({ idioma, banco, curso }: { idioma: Idioma; banco: readonly P
       <ul className="idiomas-topicos idiomas-erros">{erros.map(pergunta => {
         const dada = curso.respostas[pergunta.id];
         return <li key={pergunta.id}><div className="idiomas-dados">
-          <strong lang="en">{pergunta.enunciado}</strong>
-          <small>{nomes.get(pergunta.topicoId) ?? pergunta.topicoId} · você respondeu: {dada === NAO_SEI ? 'não sei' : pergunta.opcoes[dada]} · certa: <span lang="en">{pergunta.opcoes[pergunta.certa]}</span></small>
+          <strong lang={lingua}>{pergunta.enunciado}</strong>
+          <small>{nomes.get(pergunta.topicoId) ?? pergunta.topicoId} · você respondeu: {dada === NAO_SEI ? 'não sei' : pergunta.opcoes[dada]} · certa: <span lang={lingua}>{pergunta.opcoes[pergunta.certa]}</span></small>
           <small>{pergunta.explicacao}</small>
         </div></li>;
       })}</ul>
@@ -100,6 +100,7 @@ export function NivelamentoDoIdioma({ idioma }: { idioma: Idioma }) {
   const { guardarNivelamentoEmCurso } = useAppStore.getState();
   const curso = idioma.nivelamentoEmCurso ?? null;
   const feitos = idioma.nivelamentos ?? [];
+  const lingua = idioma.codigo ?? 'en';
 
   useEffect(() => {
     let vivo = true;
@@ -113,18 +114,18 @@ export function NivelamentoDoIdioma({ idioma }: { idioma: Idioma }) {
   return <section aria-labelledby={`${id}-nivel`}>
     <div className="ds-secao"><h2 id={`${id}-nivel`}>Nivelamento</h2></div>
     {!banco ? <p className="idiomas-nota" role="status">{erro || 'Preparando as perguntas…'}</p> : <>
-      <p className="idiomas-aviso">Rascunho: as perguntas ainda não foram revisadas por quem domina o inglês. Se alguma estiver errada ou ambígua, não leve o resultado a sério.</p>
+      <p className="idiomas-aviso">Rascunho: as perguntas ainda não foram revisadas por quem domina o {idioma.nome.toLowerCase()}. Se alguma estiver errada ou ambígua, não leve o resultado a sério.</p>
       {!curso && <>
         <p className="idiomas-nota">Um teste de múltipla escolha, de gramática e vocabulário, que começa no A1 e sobe. Cada nível passa com {ACERTOS_PARA_PASSAR} acertos e o teste para com {ERROS_PARA_PARAR} erros no mesmo nível; "Não sei" conta como erro. No fim você vê o nível estimado e o que errou. É uma estimativa: ouvir, falar e escrever não entram, e nada aqui dá pontos. Você pode parar no meio e continuar depois, e refazer quando quiser.</p>
         <div className="idiomas-acoes"><button type="button" className="ds-botao" onClick={() => tente(() => guardarNivelamentoEmCurso(idioma.id, novoNivelamento(banco, crypto.randomUUID(), dailyDateKey(new Date()))))}>{feitos.length ? 'Refazer o nivelamento' : 'Começar o nivelamento'}</button></div>
       </>}
       {curso && andamento && !andamento.terminou && andamento.proxima && <>
-        <PerguntaDaVez key={andamento.proxima.id} pergunta={andamento.proxima} numero={andamento.respondidas + 1}
+        <PerguntaDaVez key={andamento.proxima.id} pergunta={andamento.proxima} numero={andamento.respondidas + 1} lingua={lingua}
           aoResponder={resposta => tente(() => guardarNivelamentoEmCurso(idioma.id, responder(banco, curso, andamento.proxima!.id, resposta)))} />
         <div className="idiomas-acoes"><button type="button" className="ds-elo" onClick={() => guardarNivelamentoEmCurso(idioma.id, null)}>Descartar este teste</button></div>
         <p className="idiomas-nota">Pode sair desta aba: o teste fica guardado onde você parou.</p>
       </>}
-      {curso && andamento?.terminou && <Resultado idioma={idioma} banco={banco} curso={curso} />}
+      {curso && andamento?.terminou && <Resultado idioma={idioma} banco={banco} curso={curso} lingua={lingua} />}
       {erro && <p className="idiomas-erro" role="alert">{erro}</p>}
       {!curso && <Historico feitos={feitos} />}
     </>}

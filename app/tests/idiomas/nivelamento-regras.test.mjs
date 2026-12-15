@@ -144,7 +144,8 @@ test('o que vem guardado é lido com cuidado: teste estragado some, resposta for
   assert.deepEqual(lidos[0].blocos, { A2: { acertos: 4, respondidas: 4, passou: true } }, 'bloco com número impossível ou nível inventado cai');
   assert.deepEqual(lerNivelamentos('lixo'), []);
   assert.equal(temNivelamento('en'), true);
-  assert.equal(temNivelamento('es'), false);
+  assert.equal(temNivelamento('es'), true);
+  assert.equal(temNivelamento('ja'), false);
   assert.equal(temNivelamento(null), false);
 });
 
