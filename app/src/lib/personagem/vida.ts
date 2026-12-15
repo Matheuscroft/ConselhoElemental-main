@@ -17,10 +17,12 @@ export interface Pontos {
 const mulher = (y: number): Pontos['olhos'] => [[412, y], [450.5, y]];
 type Figura = Omit<Pontos, 'chama' | 'cor'> & { chama?: Pontos['chama'] };
 
-/** Only the figures with the relaxed standing pose have points; hat and no hat share them (the images line up). */
+/** One entry per figure in the relaxed standing pose; hat and no hat share it (the images line up). */
 const FIGURAS: Partial<Record<`${ElementId}-${Forma}`, Figura>> = {
   'fogo-masculino': { olhos: [[411.5, 195], [450.7, 195]], pescoco: 280, brilhos: [[431, 357, 40], [539, 618, 80]], chama: [468, 70, 540, 180] },
   'fogo-feminino': { olhos: [[412, 212.5], [452.7, 212.5]], pescoco: 300, brilhos: [[433, 341, 36], [470, 585, 54]], chama: [462, 85, 522, 155] },
+  'agua-masculino': { olhos: [[411.5, 220], [452, 220]], pescoco: 305, brilhos: [[431, 447, 46]] },
+  'ar-masculino': { olhos: [[413.8, 211.6], [450.5, 211.6]], pescoco: 297, brilhos: [[431, 375, 30], [431, 535, 32], [535, 622, 56]] },
   'terra-masculino': { olhos: [[412, 199], [450.5, 199]], pescoco: 280, brilhos: [[431, 388, 36]] },
   'agua-feminino': { olhos: mulher(213), pescoco: 300, brilhos: [[432.5, 347, 32], [467, 595, 48]] },
   'terra-feminino': { olhos: mulher(213), pescoco: 300, brilhos: [[433, 345, 32]] },
