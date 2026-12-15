@@ -276,3 +276,4 @@ export const IDADES_DO_RETORNO_DOS_NODOS = 'Os Nodos levam cerca de 18 anos e me
 export { ASTRO_NA_CASA, JUPITER_NO_SIGNO, MARTE_NO_SIGNO, MERCURIO_NO_SIGNO, NETUNO_NO_SIGNO, PLUTAO_NO_SIGNO, SATURNO_NO_SIGNO, URANO_NO_SIGNO, VENUS_NO_SIGNO };
 export { RETROGRADO_NO_SIGNO };
 export { ASPECTO_ENTRE_PESSOAIS } from './textos-aspectos';
+export { ASPECTO_COM_LENTOS } from './textos-aspectos-lentos';

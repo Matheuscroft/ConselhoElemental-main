@@ -38,6 +38,15 @@ test('Sol, Lua e Ascendente têm um texto próprio em cada um dos 12 signos', ()
   assert.equal(aspectos.length, 39);
   assert.equal(new Set(aspectos).size, 39);
   for (const texto of aspectos) assert.doesNotMatch(texto, /\bvocê\b|dinheiro|saúde|doença|destino|morte|certamente|\bvai\b|\bvão\b|\bserá\b|\bterá\b/i, texto);
+  // Pessoais com os cinco lentos: 25 pares x 5 aspectos = 125 textos, todos diferentes.
+  const lentos = Object.values(t.ASPECTO_COM_LENTOS).flatMap(tipos => Object.values(tipos));
+  assert.equal(Object.keys(t.ASPECTO_COM_LENTOS).length, 25);
+  assert.equal(lentos.length, 125);
+  assert.equal(new Set([...lentos, ...aspectos]).size, 164);
+  for (const texto of lentos) assert.doesNotMatch(texto, /\bvocê\b|dinheiro|saúde|doença|destino|morte|sorte|azar|riqueza|financ|\bcura|invest|certamente|\bvai\b|\bvão\b|\bserá\b|\bterá\b|\birá\b/i, texto);
+  assert.match(t.textoDoAspecto('saturno', 'lua', 'quadratura'), /^Emoção e limite/);
+  assert.match(t.textoDoAspecto('lua', 'saturno', 'quadratura'), /^Emoção e limite/);
+  assert.match(t.textoDoAspecto('jupiter', 'saturno', 'quadratura'), /^Dois temas se encontram/);
   assert.match(t.textoDoAspecto('sol', 'lua', 'quadratura'), /^Vontade e emoção/);
   assert.match(t.textoDoAspecto('lua', 'sol', 'quadratura'), /^Vontade e emoção/);
   assert.match(t.textoDoAspecto('jupiter', 'saturno', 'quadratura'), /^Dois temas se encontram/);
