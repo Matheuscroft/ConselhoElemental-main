@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 
 // Idiomas (ADR-012): perguntas do nivelamento. Aqui se confere a forma; se o conteúdo está certo, quem domina o idioma é que diz.
-const out = await build({ stdin: { contents: `export * from './src/lib/idiomas/nivelamento-ingles'; export * from './src/lib/idiomas/nivelamento-espanhol'; export * from './src/lib/idiomas/nivelamento-italiano'; export * from './src/lib/idiomas/nivelamento-frances'; export { MAPA_FRANCES } from './src/lib/idiomas/mapa-frances'; export { MAPA_ITALIANO } from './src/lib/idiomas/mapa-italiano'; export { MAPA_INGLES } from './src/lib/idiomas/mapa-ingles'; export { MAPA_ESPANHOL } from './src/lib/idiomas/mapa-espanhol'; export { PERGUNTAS_POR_NIVEL_NO_BANCO } from './src/lib/idiomas/nivelamento-banco';`, resolveDir: process.cwd(), loader: 'ts' },
+const out = await build({ stdin: { contents: `export * from './src/lib/idiomas/nivelamento-ingles'; export * from './src/lib/idiomas/nivelamento-espanhol'; export * from './src/lib/idiomas/nivelamento-italiano'; export * from './src/lib/idiomas/nivelamento-frances'; export * from './src/lib/idiomas/nivelamento-alemao'; export { MAPA_ALEMAO } from './src/lib/idiomas/mapa-alemao'; export { MAPA_FRANCES } from './src/lib/idiomas/mapa-frances'; export { MAPA_ITALIANO } from './src/lib/idiomas/mapa-italiano'; export { MAPA_INGLES } from './src/lib/idiomas/mapa-ingles'; export { MAPA_ESPANHOL } from './src/lib/idiomas/mapa-espanhol'; export { PERGUNTAS_POR_NIVEL_NO_BANCO } from './src/lib/idiomas/nivelamento-banco';`, resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', write: false, logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', out.outputFiles[0].text)(mod, mod.exports);
-const { PERGUNTAS_DE_NIVEL_INGLES, PERGUNTAS_DE_NIVEL_ESPANHOL, PERGUNTAS_DE_NIVEL_ITALIANO, PERGUNTAS_DE_NIVEL_FRANCES, MAPA_FRANCES, MAPA_ITALIANO, MAPA_INGLES, MAPA_ESPANHOL, PERGUNTAS_POR_NIVEL_NO_BANCO: POR_NIVEL } = mod.exports;
+const { PERGUNTAS_DE_NIVEL_INGLES, PERGUNTAS_DE_NIVEL_ESPANHOL, PERGUNTAS_DE_NIVEL_ITALIANO, PERGUNTAS_DE_NIVEL_FRANCES, PERGUNTAS_DE_NIVEL_ALEMAO, MAPA_ALEMAO, MAPA_FRANCES, MAPA_ITALIANO, MAPA_INGLES, MAPA_ESPANHOL, PERGUNTAS_POR_NIVEL_NO_BANCO: POR_NIVEL } = mod.exports;
 const NIVEIS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 const TOTAL = POR_NIVEL * NIVEIS.length;
 
@@ -16,6 +16,7 @@ const BANCOS = [
   { codigo: 'es', nome: 'espanhol', perguntas: PERGUNTAS_DE_NIVEL_ESPANHOL, mapa: MAPA_ESPANHOL },
   { codigo: 'it', nome: 'italiano', perguntas: PERGUNTAS_DE_NIVEL_ITALIANO, mapa: MAPA_ITALIANO },
   { codigo: 'fr', nome: 'francês', perguntas: PERGUNTAS_DE_NIVEL_FRANCES, mapa: MAPA_FRANCES },
+  { codigo: 'de', nome: 'alemão', perguntas: PERGUNTAS_DE_NIVEL_ALEMAO, mapa: MAPA_ALEMAO },
 ];
 
 for (const { codigo, nome, perguntas, mapa } of BANCOS) {
