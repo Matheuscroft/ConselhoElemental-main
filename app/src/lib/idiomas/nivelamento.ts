@@ -3,7 +3,7 @@
  * vocabulário. É só uma estimativa: ouvir, falar e escrever não entram, e nada aqui dá pontos. Só funções puras; quem
  * guarda e desenha é o store e a tela.
  */
-import { ESCALAS } from './mapa';
+import { ESCALAS, type Escala } from './mapa';
 import type { PerguntaDeNivel } from './nivelamento-banco';
 
 /** Perguntas sorteadas por nível. */
@@ -16,7 +16,14 @@ export const NAO_SEI = -1;
 /** Quantos nivelamentos feitos o idioma guarda. */
 export const MAXIMO_DE_NIVELAMENTOS = 20;
 
-const NIVEIS: readonly string[] = ESCALAS.cefr;
+/** Os níveis quando não se diz de qual escala: os do CEFR, que a maioria dos idiomas usa. */
+const NIVEIS_CEFR: readonly string[] = ESCALAS.cefr;
+
+/** Os níveis do banco, do mais fácil ao mais difícil: a ordem dos blocos. */
+export const niveisDoBanco = (banco: readonly PerguntaDeNivel[]): string[] => [...new Set(banco.map(item => item.nivel))];
+
+/** Como o nível aparece na tela: o TOPIK e o HSK são números, que sozinhos não dizem de qual prova. */
+export const rotuloDoNivel = (escala: Escala, nivel: string): string => escala === 'topik' ? `TOPIK ${nivel}` : escala === 'hsk' ? `HSK ${nivel}` : nivel;
 
 /** Os idiomas que já têm perguntas de nivelamento. */
 const BANCOS: Record<string, () => Promise<readonly PerguntaDeNivel[]>> = {
@@ -25,6 +32,7 @@ const BANCOS: Record<string, () => Promise<readonly PerguntaDeNivel[]>> = {
   it: () => import('./nivelamento-italiano').then(m => m.PERGUNTAS_DE_NIVEL_ITALIANO),
   fr: () => import('./nivelamento-frances').then(m => m.PERGUNTAS_DE_NIVEL_FRANCES),
   de: () => import('./nivelamento-alemao').then(m => m.PERGUNTAS_DE_NIVEL_ALEMAO),
+  ja: () => import('./nivelamento-japones').then(m => m.PERGUNTAS_DE_NIVEL_JAPONES),
 };
 export const temNivelamento = (codigo: string | null) => !!codigo && !!BANCOS[codigo];
 /** Baixa as perguntas do idioma; só quando a aba é aberta. */
@@ -36,7 +44,7 @@ export interface NivelamentoEmCurso {
   id: string;
   comecouEm: string;
   /**
-   * Ids das perguntas sorteadas, do A1 ao C2, separados por vírgula. Vai num texto só, e não numa lista, porque a junção
+   * Ids das perguntas sorteadas, do primeiro ao último nível, separados por vírgula. Vai num texto só, e não numa lista, porque a junção
    * entre aparelhos trata listas como conjuntos e perderia a ordem.
    */
   sorteio: string;
@@ -55,9 +63,9 @@ export interface BlocoDoNivelamento {
 export interface NivelamentoFeito {
   id: string;
   dia: string;
-  /** O último nível em que passou, ou `null` se não passou nem do A1. */
+  /** O último nível em que passou, ou `null` se não passou nem do primeiro. */
   nivel: string | null;
-  /** Por nível (`A1`, `A2`...); só os blocos que chegou a fazer. */
+  /** Por nível (`A1`, `N5`, `3`...); só os blocos que chegou a fazer. */
   blocos: Record<string, Omit<BlocoDoNivelamento, 'nivel'>>;
   /** Os tópicos das perguntas que errou (ou marcou "não sei"). */
   erradas: string[];
@@ -86,7 +94,7 @@ function embaralhar<T>(lista: readonly T[], aleatorio: () => number): T[] {
 
 /** Seis perguntas de cada nível, em ordem de nível e embaralhadas dentro dele. */
 export function sortear(banco: readonly PerguntaDeNivel[], aleatorio: () => number = Math.random): string[] {
-  return NIVEIS.flatMap(nivel => {
+  return niveisDoBanco(banco).flatMap(nivel => {
     const doNivel = banco.filter(item => item.nivel === nivel);
     if (doNivel.length < PERGUNTAS_POR_BLOCO) throw new Error(`Faltam perguntas no nível ${nivel}.`);
     return embaralhar(doNivel, aleatorio).slice(0, PERGUNTAS_POR_BLOCO).map(item => item.id);
@@ -104,7 +112,7 @@ export function avaliar(banco: readonly PerguntaDeNivel[], curso: Pick<Nivelamen
   const blocos: BlocoDoNivelamento[] = [], erradas: string[] = [];
   let nivel: string | null = null, respondidas = 0;
 
-  for (const nome of NIVEIS) {
+  for (const nome of niveisDoBanco(banco)) {
     let acertos = 0, erros = 0, dadas = 0;
     for (const pergunta of sorteadas.filter(item => item.nivel === nome)) {
       const resposta = curso.respostas[pergunta.id];
@@ -144,14 +152,14 @@ export const guardarNivelamento = (historico: readonly NivelamentoFeito[] | unde
   [feito, ...(historico ?? []).filter(item => item.id !== feito.id)].slice(0, MAXIMO_DE_NIVELAMENTOS);
 
 /**
- * Os tópicos de gramática e vocabulário dos níveis abaixo do estimado, menos os que a pessoa errou no teste: os que o
- * app oferece para marcar como "domino" de uma vez. Nada é marcado sozinho.
+ * Os tópicos de gramática, vocabulário e escrita dos níveis abaixo do estimado, menos os que a pessoa errou no teste: os que
+ * o app oferece para marcar como "domino" de uma vez. Nada é marcado sozinho.
  */
-export function topicosParaMarcar(topicos: readonly { id: string; trilha: string; nivel: string }[], nivel: string | null, erradas: readonly string[]): string[] {
-  const limite = nivel ? NIVEIS.indexOf(nivel) : -1;
+export function topicosParaMarcar(topicos: readonly { id: string; trilha: string; nivel: string }[], nivel: string | null, erradas: readonly string[], niveis: readonly string[] = NIVEIS_CEFR): string[] {
+  const limite = nivel ? niveis.indexOf(nivel) : -1;
   if (limite < 0) return [];
   return topicos
-    .filter(item => (item.trilha === 'gramatica' || item.trilha === 'vocabulario') && NIVEIS.indexOf(item.nivel) >= 0 && NIVEIS.indexOf(item.nivel) < limite && !erradas.includes(item.id))
+    .filter(item => ['gramatica', 'vocabulario', 'escrita'].includes(item.trilha) && niveis.indexOf(item.nivel) >= 0 && niveis.indexOf(item.nivel) < limite && !erradas.includes(item.id))
     .map(item => item.id);
 }
 
@@ -162,12 +170,12 @@ const dia = (valor: unknown) => typeof valor === 'string' && /^\d{4}-\d{2}-\d{2}
 const inteiro = (valor: unknown, de: number, ate: number) => typeof valor === 'number' && Number.isInteger(valor) && valor >= de && valor <= ate ? valor : null;
 
 /** O teste em andamento como veio do armazenamento, ou `null` se estiver estragado. Veio de outro aparelho: não se confia. */
-export function lerEmCurso(valor: unknown): NivelamentoEmCurso | null {
+export function lerEmCurso(valor: unknown, niveis: readonly string[] = NIVEIS_CEFR): NivelamentoEmCurso | null {
   if (!valor || typeof valor !== 'object') return null;
   const bruto = valor as Record<string, unknown>;
   const id = texto(bruto.id, 80), comecouEm = dia(bruto.comecouEm), sorteio = texto(bruto.sorteio, 2000);
   const ids = sorteio.split(',').filter(Boolean);
-  if (!id || !comecouEm || ids.length !== PERGUNTAS_POR_BLOCO * NIVEIS.length || new Set(ids).size !== ids.length) return null;
+  if (!id || !comecouEm || ids.length !== PERGUNTAS_POR_BLOCO * niveis.length || new Set(ids).size !== ids.length) return null;
   const respostas: Record<string, number> = {};
   if (bruto.respostas && typeof bruto.respostas === 'object') {
     for (const [chave, resposta] of Object.entries(bruto.respostas as Record<string, unknown>)) {
@@ -179,7 +187,7 @@ export function lerEmCurso(valor: unknown): NivelamentoEmCurso | null {
 }
 
 /** O histórico como veio do armazenamento: só os testes inteiros, sem repetir, no máximo `MAXIMO_DE_NIVELAMENTOS`. */
-export function lerNivelamentos(valor: unknown): NivelamentoFeito[] {
+export function lerNivelamentos(valor: unknown, niveis: readonly string[] = NIVEIS_CEFR): NivelamentoFeito[] {
   if (!Array.isArray(valor)) return [];
   const vistos = new Set<string>(), lidos: NivelamentoFeito[] = [];
   for (const item of valor) {
@@ -187,13 +195,13 @@ export function lerNivelamentos(valor: unknown): NivelamentoFeito[] {
     const bruto = item as Record<string, unknown>;
     const id = texto(bruto.id, 80), data = dia(bruto.dia);
     if (!id || !data || vistos.has(id)) continue;
-    const nivel = typeof bruto.nivel === 'string' && NIVEIS.includes(bruto.nivel) ? bruto.nivel : null;
+    const nivel = typeof bruto.nivel === 'string' && niveis.includes(bruto.nivel) ? bruto.nivel : null;
     const blocos: NivelamentoFeito['blocos'] = {};
     if (bruto.blocos && typeof bruto.blocos === 'object') {
       for (const [chave, bloco] of Object.entries(bruto.blocos as Record<string, unknown>)) {
         const dados = bloco && typeof bloco === 'object' ? bloco as Record<string, unknown> : null;
         const acertos = inteiro(dados?.acertos, 0, PERGUNTAS_POR_BLOCO), respondidas = inteiro(dados?.respondidas, 0, PERGUNTAS_POR_BLOCO);
-        if (NIVEIS.includes(chave) && acertos !== null && respondidas !== null) blocos[chave] = { acertos, respondidas, passou: dados?.passou === true };
+        if (niveis.includes(chave) && acertos !== null && respondidas !== null) blocos[chave] = { acertos, respondidas, passou: dados?.passou === true };
       }
     }
     const erradas = Array.isArray(bruto.erradas) ? [...new Set(bruto.erradas.filter((erro): erro is string => typeof erro === 'string').map(erro => erro.slice(0, 120)))].slice(0, 60) : [];

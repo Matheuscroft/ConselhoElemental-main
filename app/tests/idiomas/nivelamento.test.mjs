@@ -3,13 +3,11 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 
 // Idiomas (ADR-012): perguntas do nivelamento. Aqui se confere a forma; se o conteúdo está certo, quem domina o idioma é que diz.
-const out = await build({ stdin: { contents: `export * from './src/lib/idiomas/nivelamento-ingles'; export * from './src/lib/idiomas/nivelamento-espanhol'; export * from './src/lib/idiomas/nivelamento-italiano'; export * from './src/lib/idiomas/nivelamento-frances'; export * from './src/lib/idiomas/nivelamento-alemao'; export { MAPA_ALEMAO } from './src/lib/idiomas/mapa-alemao'; export { MAPA_FRANCES } from './src/lib/idiomas/mapa-frances'; export { MAPA_ITALIANO } from './src/lib/idiomas/mapa-italiano'; export { MAPA_INGLES } from './src/lib/idiomas/mapa-ingles'; export { MAPA_ESPANHOL } from './src/lib/idiomas/mapa-espanhol'; export { PERGUNTAS_POR_NIVEL_NO_BANCO } from './src/lib/idiomas/nivelamento-banco';`, resolveDir: process.cwd(), loader: 'ts' },
+const out = await build({ stdin: { contents: `export * from './src/lib/idiomas/nivelamento-ingles'; export * from './src/lib/idiomas/nivelamento-espanhol'; export * from './src/lib/idiomas/nivelamento-italiano'; export * from './src/lib/idiomas/nivelamento-frances'; export * from './src/lib/idiomas/nivelamento-alemao'; export { MAPA_ALEMAO } from './src/lib/idiomas/mapa-alemao'; export { MAPA_FRANCES } from './src/lib/idiomas/mapa-frances'; export { MAPA_ITALIANO } from './src/lib/idiomas/mapa-italiano'; export { MAPA_INGLES } from './src/lib/idiomas/mapa-ingles'; export { MAPA_ESPANHOL } from './src/lib/idiomas/mapa-espanhol'; export * from './src/lib/idiomas/nivelamento-japones'; export { MAPA_JAPONES } from './src/lib/idiomas/mapa-japones'; export { ESCALAS } from './src/lib/idiomas/mapa'; export { PERGUNTAS_POR_NIVEL_NO_BANCO } from './src/lib/idiomas/nivelamento-banco';`, resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', write: false, logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', out.outputFiles[0].text)(mod, mod.exports);
-const { PERGUNTAS_DE_NIVEL_INGLES, PERGUNTAS_DE_NIVEL_ESPANHOL, PERGUNTAS_DE_NIVEL_ITALIANO, PERGUNTAS_DE_NIVEL_FRANCES, PERGUNTAS_DE_NIVEL_ALEMAO, MAPA_ALEMAO, MAPA_FRANCES, MAPA_ITALIANO, MAPA_INGLES, MAPA_ESPANHOL, PERGUNTAS_POR_NIVEL_NO_BANCO: POR_NIVEL } = mod.exports;
-const NIVEIS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-const TOTAL = POR_NIVEL * NIVEIS.length;
+const { PERGUNTAS_DE_NIVEL_INGLES, PERGUNTAS_DE_NIVEL_ESPANHOL, PERGUNTAS_DE_NIVEL_ITALIANO, PERGUNTAS_DE_NIVEL_FRANCES, PERGUNTAS_DE_NIVEL_ALEMAO, PERGUNTAS_DE_NIVEL_JAPONES, MAPA_JAPONES, ESCALAS, MAPA_ALEMAO, MAPA_FRANCES, MAPA_ITALIANO, MAPA_INGLES, MAPA_ESPANHOL, PERGUNTAS_POR_NIVEL_NO_BANCO: POR_NIVEL } = mod.exports;
 
 const BANCOS = [
   { codigo: 'en', nome: 'inglês', perguntas: PERGUNTAS_DE_NIVEL_INGLES, mapa: MAPA_INGLES },
@@ -17,9 +15,14 @@ const BANCOS = [
   { codigo: 'it', nome: 'italiano', perguntas: PERGUNTAS_DE_NIVEL_ITALIANO, mapa: MAPA_ITALIANO },
   { codigo: 'fr', nome: 'francês', perguntas: PERGUNTAS_DE_NIVEL_FRANCES, mapa: MAPA_FRANCES },
   { codigo: 'de', nome: 'alemão', perguntas: PERGUNTAS_DE_NIVEL_ALEMAO, mapa: MAPA_ALEMAO },
+  { codigo: 'ja', nome: 'japonês', perguntas: PERGUNTAS_DE_NIVEL_JAPONES, mapa: MAPA_JAPONES },
 ];
 
 for (const { codigo, nome, perguntas, mapa } of BANCOS) {
+  const NIVEIS = ESCALAS[mapa.escala];
+  const TOTAL = POR_NIVEL * NIVEIS.length;
+  // Nos idiomas de escrita própria, ler os caracteres também cabe em múltipla escolha.
+  const MEDIDAS = mapa.escala === 'cefr' ? ['gramatica', 'vocabulario'] : ['gramatica', 'vocabulario', 'escrita'];
   test(`${nome}: são doze perguntas por nível, de A1 a C2, com ids únicos`, () => {
     assert.equal(perguntas.length, TOTAL);
     for (const nivel of NIVEIS) assert.equal(perguntas.filter(item => item.nivel === nivel).length, POR_NIVEL, nivel);
@@ -30,13 +33,13 @@ for (const { codigo, nome, perguntas, mapa } of BANCOS) {
 
   test(`${nome}: cada pergunta confere um tópico do mapa, do mesmo nível, e os tópicos se repartem o mais parelho possível`, () => {
     const topicos = new Map(mapa.topicos.map(item => [item.id, item]));
-    const medidos = nivel => mapa.topicos.filter(item => item.nivel === nivel && ['gramatica', 'vocabulario'].includes(item.trilha)).length;
+    const medidos = nivel => mapa.topicos.filter(item => item.nivel === nivel && MEDIDAS.includes(item.trilha)).length;
     const vezes = new Map();
     for (const pergunta of perguntas) {
       const topico = topicos.get(pergunta.topicoId);
       assert.ok(topico, `${pergunta.id}: o tópico ${pergunta.topicoId} não existe no mapa`);
       assert.equal(topico.nivel, pergunta.nivel, `${pergunta.id}: o tópico é do nível ${topico.nivel}`);
-      assert.ok(['gramatica', 'vocabulario'].includes(topico.trilha), `${pergunta.id}: só gramática e vocabulário cabem em múltipla escolha`);
+      assert.ok(MEDIDAS.includes(topico.trilha), `${pergunta.id}: a trilha ${topico.trilha} não cabe em múltipla escolha neste idioma`);
       vezes.set(pergunta.topicoId, (vezes.get(pergunta.topicoId) ?? 0) + 1);
     }
     // Nível com poucos tópicos repete alguns; nunca mais do que o necessário para fechar as doze.
@@ -60,7 +63,7 @@ for (const { codigo, nome, perguntas, mapa } of BANCOS) {
     assert.equal(new Set(enunciados).size, TOTAL, 'pergunta repetida');
   });
 
-  test(`${nome}: a certa não fica sempre no mesmo lugar: cada letra é a certa 18 vezes, e nunca três seguidas`, () => {
+  test(`${nome}: a certa não fica sempre no mesmo lugar: cada letra é a certa o mesmo tanto de vezes, e nunca três seguidas`, () => {
     for (const lugar of [0, 1, 2, 3]) assert.equal(perguntas.filter(item => item.certa === lugar).length, TOTAL / 4, `letra ${lugar}`);
     for (let i = 2; i < perguntas.length; i++) assert.ok(!(perguntas[i].certa === perguntas[i - 1].certa && perguntas[i].certa === perguntas[i - 2].certa), `três seguidas em ${perguntas[i].id}`);
   });

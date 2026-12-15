@@ -1,17 +1,16 @@
 import { useEffect, useId, useState } from 'react';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
-import { estadoDe, topicosDe, type Idioma } from '@/lib/idiomas/idiomas';
+import { estadoDe, niveisDe, topicosDe, type Idioma } from '@/lib/idiomas/idiomas';
 import {
-  ACERTOS_PARA_PASSAR, ERROS_PARA_PARAR, NAO_SEI, avaliar, carregarPerguntasDeNivel, concluir, novoNivelamento, responder, topicosParaMarcar,
+  ACERTOS_PARA_PASSAR, ERROS_PARA_PARAR, NAO_SEI, avaliar, carregarPerguntasDeNivel, concluir, novoNivelamento, responder, rotuloDoNivel, topicosParaMarcar,
   type NivelamentoEmCurso, type NivelamentoFeito,
 } from '@/lib/idiomas/nivelamento';
 import type { PerguntaDeNivel } from '@/lib/idiomas/nivelamento-banco';
-import { ESCALAS } from '@/lib/idiomas/mapa';
 import { useAppStore } from '@/stores/appStore';
 
 const dataBr = (dia: string) => new Date(`${dia}T12:00:00`).toLocaleDateString('pt-BR');
-const NIVEIS: readonly string[] = ESCALAS.cefr;
-const nomeDoNivel = (nivel: string | null) => nivel ?? 'abaixo do A1';
+/** O nível estimado como aparece na tela; sem nível, a pessoa ficou abaixo do primeiro da escala. */
+const nomeDoNivel = (idioma: Idioma, nivel: string | null) => nivel ? rotuloDoNivel(idioma.escala, nivel) : `abaixo do ${rotuloDoNivel(idioma.escala, niveisDe(idioma)[0])}`;
 
 /** A pergunta da vez. Escolher e confirmar são dois passos, para um toque sem querer não valer. */
 function PerguntaDaVez({ pergunta, numero, lingua, aoResponder }: { pergunta: PerguntaDeNivel; numero: number; lingua: string; aoResponder: (resposta: number) => void }) {
@@ -33,18 +32,19 @@ function Resultado({ idioma, banco, curso, lingua }: { idioma: Idioma; banco: re
   const [mensagem, setMensagem] = useState('');
   const { guardarNivelamentoEmCurso, registrarNivelamento, marcarTopicos } = useAppStore.getState();
   const andamento = avaliar(banco, curso);
+  const escreve = idioma.escala !== 'cefr';
   const topicos = topicosDe(idioma);
   const nomes = new Map(topicos.map(item => [item.id, item.nome]));
   const porId = new Map(banco.map(item => [item.id, item]));
   const erros = curso.sorteio.split(',').map(id => porId.get(id)).filter((item): item is PerguntaDeNivel => !!item && curso.respostas[item.id] !== undefined && curso.respostas[item.id] !== item.certa);
-  const abaixo = topicosParaMarcar(topicos, andamento.nivel, andamento.erradas).filter(item => estadoDe(idioma, item) !== 'domino');
+  const abaixo = topicosParaMarcar(topicos, andamento.nivel, andamento.erradas, niveisDe(idioma)).filter(item => estadoDe(idioma, item) !== 'domino');
   const paraEstudar = [...new Set(andamento.erradas)].filter(item => estadoDe(idioma, item) === 'nao-vi');
 
   return <div>
-    <h3>Nível estimado: {nomeDoNivel(andamento.nivel)}</h3>
-    <p className="idiomas-nota">É uma estimativa só de gramática e vocabulário. Ouvir, falar e escrever não entram, e não vale como certificado nem equivale a um exame oficial.</p>
+    <h3>Nível estimado: {nomeDoNivel(idioma, andamento.nivel)}</h3>
+    <p className="idiomas-nota">É uma estimativa só de {escreve ? 'gramática, vocabulário e leitura dos caracteres. Ouvir e falar não entram' : 'gramática e vocabulário. Ouvir, falar e escrever não entram'}, e não vale como certificado nem equivale a um exame oficial.</p>
     <ul className="idiomas-topicos">{andamento.blocos.map(bloco => <li key={bloco.nivel}>
-      <div className="idiomas-dados"><strong>{bloco.nivel}</strong><small>{bloco.passou ? 'passou' : 'não passou'} · {bloco.acertos} de {bloco.respondidas} certas</small></div>
+      <div className="idiomas-dados"><strong>{rotuloDoNivel(idioma.escala, bloco.nivel)}</strong><small>{bloco.passou ? 'passou' : 'não passou'} · {bloco.acertos} de {bloco.respondidas} certas</small></div>
     </li>)}</ul>
 
     {erros.length > 0 && <>
@@ -77,16 +77,16 @@ function Resultado({ idioma, banco, curso, lingua }: { idioma: Idioma; banco: re
   </div>;
 }
 
-function Historico({ feitos }: { feitos: readonly NivelamentoFeito[] }) {
+function Historico({ idioma, feitos }: { idioma: Idioma; feitos: readonly NivelamentoFeito[] }) {
   if (!feitos.length) return null;
   return <>
     <h3>Seus nivelamentos</h3>
     <ul className="idiomas-topicos">{feitos.map((feito, posicao) => {
       const antes = feitos[posicao + 1];
-      const blocos = NIVEIS.filter(nivel => feito.blocos[nivel]).map(nivel => `${nivel} ${feito.blocos[nivel].acertos}/${feito.blocos[nivel].respondidas}`).join(' · ');
+      const blocos = niveisDe(idioma).filter(nivel => feito.blocos[nivel]).map(nivel => `${rotuloDoNivel(idioma.escala, nivel)} ${feito.blocos[nivel].acertos}/${feito.blocos[nivel].respondidas}`).join(' · ');
       return <li key={feito.id}><div className="idiomas-dados">
-        <strong>{nomeDoNivel(feito.nivel)}</strong>
-        <small>{[dataBr(feito.dia), antes ? `antes: ${nomeDoNivel(antes.nivel)} em ${dataBr(antes.dia)}` : null, blocos].filter(Boolean).join(' · ')}</small>
+        <strong>{nomeDoNivel(idioma, feito.nivel)}</strong>
+        <small>{[dataBr(feito.dia), antes ? `antes: ${nomeDoNivel(idioma, antes.nivel)} em ${dataBr(antes.dia)}` : null, blocos].filter(Boolean).join(' · ')}</small>
       </div></li>;
     })}</ul>
   </>;
@@ -101,6 +101,9 @@ export function NivelamentoDoIdioma({ idioma }: { idioma: Idioma }) {
   const curso = idioma.nivelamentoEmCurso ?? null;
   const feitos = idioma.nivelamentos ?? [];
   const lingua = idioma.codigo ?? 'en';
+  const niveis = niveisDe(idioma);
+  /** Japonês, coreano e chinês têm a trilha de escrita: o teste inclui ler os caracteres. */
+  const escreve = idioma.escala !== 'cefr';
 
   useEffect(() => {
     let vivo = true;
@@ -116,7 +119,7 @@ export function NivelamentoDoIdioma({ idioma }: { idioma: Idioma }) {
     {!banco ? <p className="idiomas-nota" role="status">{erro || 'Preparando as perguntas…'}</p> : <>
       <p className="idiomas-aviso">Rascunho: as perguntas ainda não foram revisadas por quem domina o {idioma.nome.toLowerCase()}. Se alguma estiver errada ou ambígua, não leve o resultado a sério.</p>
       {!curso && <>
-        <p className="idiomas-nota">Um teste de múltipla escolha, de gramática e vocabulário, que começa no A1 e sobe. Cada nível passa com {ACERTOS_PARA_PASSAR} acertos e o teste para com {ERROS_PARA_PARAR} erros no mesmo nível; "Não sei" conta como erro. No fim você vê o nível estimado e o que errou. É uma estimativa: ouvir, falar e escrever não entram, e nada aqui dá pontos. Você pode parar no meio e continuar depois, e refazer quando quiser.</p>
+        <p className="idiomas-nota">Um teste de múltipla escolha, de {escreve ? 'gramática, vocabulário e escrita (ler os caracteres)' : 'gramática e vocabulário'}, que começa no {rotuloDoNivel(idioma.escala, niveis[0])} e sobe. Cada nível passa com {ACERTOS_PARA_PASSAR} acertos e o teste para com {ERROS_PARA_PARAR} erros no mesmo nível; "Não sei" conta como erro. No fim você vê o nível estimado e o que errou. É uma estimativa: {escreve ? 'ouvir e falar não entram' : 'ouvir, falar e escrever não entram'}, e nada aqui dá pontos. Você pode parar no meio e continuar depois, e refazer quando quiser.</p>
         <div className="idiomas-acoes"><button type="button" className="ds-botao" onClick={() => tente(() => guardarNivelamentoEmCurso(idioma.id, novoNivelamento(banco, crypto.randomUUID(), dailyDateKey(new Date()))))}>{feitos.length ? 'Refazer o nivelamento' : 'Começar o nivelamento'}</button></div>
       </>}
       {curso && andamento && !andamento.terminou && andamento.proxima && <>
@@ -127,7 +130,7 @@ export function NivelamentoDoIdioma({ idioma }: { idioma: Idioma }) {
       </>}
       {curso && andamento?.terminou && <Resultado idioma={idioma} banco={banco} curso={curso} lingua={lingua} />}
       {erro && <p className="idiomas-erro" role="alert">{erro}</p>}
-      {!curso && <Historico feitos={feitos} />}
+      {!curso && <Historico idioma={idioma} feitos={feitos} />}
     </>}
   </section>;
 }

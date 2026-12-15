@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 
 // Idiomas (ADR-012): as regras do nivelamento, sem tela. Começa no A1, passa com 4 acertos, para com 3 erros.
-const out = await build({ stdin: { contents: `export * from './src/lib/idiomas/nivelamento'; export * from './src/lib/idiomas/nivelamento-ingles'; export { MAPA_INGLES } from './src/lib/idiomas/mapa-ingles'; export { mergeValues } from './src/lib/backup/account-merge';`, resolveDir: process.cwd(), loader: 'ts' },
+const out = await build({ stdin: { contents: `export * from './src/lib/idiomas/nivelamento'; export * from './src/lib/idiomas/nivelamento-ingles'; export { MAPA_INGLES } from './src/lib/idiomas/mapa-ingles'; export * from './src/lib/idiomas/nivelamento-japones'; export { MAPA_JAPONES } from './src/lib/idiomas/mapa-japones'; export { ESCALAS } from './src/lib/idiomas/mapa'; export { mergeValues } from './src/lib/backup/account-merge';`, resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', out.outputFiles[0].text)(mod, mod.exports);
-const { PERGUNTAS_DE_NIVEL_INGLES: banco, MAPA_INGLES, mergeValues, lerEmCurso, lerNivelamentos, temNivelamento, sortear, novoNivelamento, avaliar, responder, concluir, guardarNivelamento, topicosParaMarcar, NAO_SEI, MAXIMO_DE_NIVELAMENTOS } = mod.exports;
+const { PERGUNTAS_DE_NIVEL_INGLES: banco, PERGUNTAS_DE_NIVEL_JAPONES: bancoJa, MAPA_JAPONES, ESCALAS, rotuloDoNivel, niveisDoBanco, MAPA_INGLES, mergeValues, lerEmCurso, lerNivelamentos, temNivelamento, sortear, novoNivelamento, avaliar, responder, concluir, guardarNivelamento, topicosParaMarcar, NAO_SEI, MAXIMO_DE_NIVELAMENTOS } = mod.exports;
 
 /** Um sorteio que se repete: a mesma semente dá o mesmo teste. */
 const semente = (valor) => () => { valor |= 0; valor = valor + 0x6D2B79F5 | 0; let t = Math.imul(valor ^ valor >>> 15, 1 | valor); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -33,7 +33,7 @@ test('o sorteio traz 6 perguntas de cada nível, em ordem, sem repetir, e a mesm
   assert.deepEqual(ids.map(id => porId.get(id).nivel), NIVEIS.flatMap(nivel => Array(6).fill(nivel)));
   assert.deepEqual(sortear(banco, semente(7)), ids);
   assert.notDeepEqual(sortear(banco, semente(8)), ids, 'outra semente traz outro teste');
-  assert.throws(() => sortear(banco.filter(item => item.nivel !== 'B2')), /B2/);
+  assert.throws(() => sortear([...banco.filter(item => item.nivel !== 'B2'), ...banco.filter(item => item.nivel === 'B2').slice(0, 5)]), /B2/);
 });
 
 test('quem acerta tudo passa em quatro respostas por nível e termina no C2', () => {
@@ -145,7 +145,8 @@ test('o que vem guardado é lido com cuidado: teste estragado some, resposta for
   assert.deepEqual(lerNivelamentos('lixo'), []);
   assert.equal(temNivelamento('en'), true);
   assert.equal(temNivelamento('es'), true);
-  assert.equal(temNivelamento('ja'), false);
+  assert.equal(temNivelamento('ja'), true);
+  assert.equal(temNivelamento('ko'), false);
   assert.equal(temNivelamento(null), false);
 });
 
@@ -164,4 +165,43 @@ test('dois aparelhos: as respostas de cada um se somam, o sorteio continua intei
   const feitos = mergeValues(base, { ...base, nivelamentos: [a] }, { ...base, nivelamentos: [b] }).nivelamentos;
   assert.deepEqual(lerNivelamentos(feitos).map(item => [item.id, item.nivel]), [[b.id, 'B1'], [a.id, 'A2']]);
   assert.deepEqual(lerNivelamentos(feitos).find(item => item.id === a.id).blocos, a.blocos);
+});
+
+test('escala do japonês: cinco níveis, de N5 a N1, o nível estimado sai no nome da escala e escrita também entra nas ofertas', () => {
+  assert.deepEqual(niveisDoBanco(bancoJa), [...ESCALAS.jlpt]);
+  const ids = sortear(bancoJa, semente(3));
+  assert.equal(ids.length, 30);
+  let curso = novoNivelamento(bancoJa, 'j1', '2026-12-15', semente(3));
+  for (let guarda = 0; guarda < 40; guarda++) {
+    const { proxima } = avaliar(bancoJa, curso);
+    if (!proxima) break;
+    curso = responder(bancoJa, curso, proxima.id, proxima.certa);
+  }
+  const todo = avaliar(bancoJa, curso);
+  assert.equal(todo.nivel, 'N1');
+  assert.equal(todo.respondidas, 20, 'quatro acertos por nível, cinco níveis');
+  assert.equal(concluir(bancoJa, curso, '2026-12-15').nivel, 'N1');
+  // Quem erra tudo não passa do N5.
+  let ruim = novoNivelamento(bancoJa, 'j2', '2026-12-15', semente(4));
+  for (let guarda = 0; guarda < 40; guarda++) {
+    const { proxima } = avaliar(bancoJa, ruim);
+    if (!proxima) break;
+    ruim = responder(bancoJa, ruim, proxima.id, NAO_SEI);
+  }
+  assert.equal(avaliar(bancoJa, ruim).nivel, null);
+  assert.equal(rotuloDoNivel('jlpt', 'N3'), 'N3');
+  assert.equal(rotuloDoNivel('topik', '4'), 'TOPIK 4');
+  assert.equal(rotuloDoNivel('hsk', '7-9'), 'HSK 7-9');
+  // O que veio guardado é lido na escala certa; um sorteio de seis níveis não vale para o japonês.
+  assert.ok(lerEmCurso(curso, ESCALAS.jlpt));
+  assert.equal(lerEmCurso(curso), null, 'o padrão é o CEFR, de seis níveis');
+  const feito = concluir(bancoJa, curso, '2026-12-15');
+  assert.equal(lerNivelamentos([feito], ESCALAS.jlpt)[0].nivel, 'N1');
+  assert.equal(lerNivelamentos([feito])[0].nivel, null, 'N1 não existe no CEFR');
+  // Ofertas: gramática, vocabulário e escrita dos níveis abaixo.
+  const ofertas = topicosParaMarcar(MAPA_JAPONES.topicos, 'N3', [], ESCALAS.jlpt);
+  assert.ok(ofertas.length > 0);
+  const trilhas = new Set(ofertas.map(id => MAPA_JAPONES.topicos.find(item => item.id === id).trilha));
+  assert.deepEqual([...trilhas].sort(), ['escrita', 'gramatica', 'vocabulario']);
+  assert.ok(ofertas.every(id => ['N5', 'N4'].includes(MAPA_JAPONES.topicos.find(item => item.id === id).nivel)));
 });

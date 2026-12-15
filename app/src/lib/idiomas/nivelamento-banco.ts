@@ -3,9 +3,8 @@
  * perguntas com id, tópico e a certa num lugar fixo. Uma pergunta por linha: tópico, enunciado, a certa, as três erradas
  * (erros que quem aprende costuma cometer) e a explicação em português.
  */
-import type { NivelDe } from './mapa';
-
-export type NivelDoBanco = NivelDe<'cefr'>;
+/** O nível, como está na escala do idioma (`A1`, `N5`, `3`, `7-9`). Os níveis do banco seguem a ordem dos blocos. */
+export type NivelDoBanco = string;
 
 export interface PerguntaDeNivel {
   id: string;
