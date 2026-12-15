@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 14/12/2026 · `8340097` · Criação de personagem no estilo do Hogwarts Legacy (pedido de Fábio): carta de abertura, medalhões Linhagens/Adornos/Juramento, retratos emoldurados, aproximação nos adornos e fita para concluir. As escolhas e o que é salvo não mudaram.
 - 14/12/2026 · `36759e6` · Cartão de Treinos no Santuário: sem treino escolhido (ou treino misto) mostra o halter do módulo num medalhão, no lugar dos quatro quadrados que destoavam (pedido de Fábio).
 - 14/12/2026 · `8660011` · Magos de Água e Ar em pé, de braços soltos, com imagens novas e movimento (pedido de Fábio); as oito figuras do personagem agora se mexem. Só aparência, sem XP, pontos ou migração.
 - 14/12/2026 · `8a79d29` · Astrolábio: textos próprios de Júpiter a Plutão nos signos e dos dez astros nas casas (180), em revisão.
