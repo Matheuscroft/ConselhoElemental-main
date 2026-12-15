@@ -55,7 +55,7 @@ export const PROPORCAO = {
   /** Half the height of the orbit ellipse: open, so front and back stay apart. */
   raioVertical: 0.26,
   /** Half its width, when the screen allows. */
-  raioHorizontal: 0.4,
+  raioHorizontal: 0.52,
   /** How far an orb at the side may reach past the orbit box, into the page margin (px). */
   sangria: 14,
   /** The orbit leans like a ring around the body: the right side rises, the back passes behind the shoulders (radians). */

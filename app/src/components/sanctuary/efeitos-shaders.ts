@@ -289,8 +289,6 @@ uniform float uRise;
 uniform float uTurbulence;
 uniform float uPulse;
 uniform float uAuraForca;
-uniform vec3 uFocoCor;
-uniform float uFocoPeso;
 uniform float uFino;
 uniform vec4 uRosto;
 varying vec2 vPx;
@@ -325,7 +323,8 @@ void main() {
   float rosto = smoothstep(0.9, 1.3, length((q - uRosto.xy) / max(uRosto.zw * vec2(1.3, 1.15), vec2(1.0))));
   float barra = 1.0 - smoothstep(uAvFade.x, uAvFade.y, q.y);
 
-  vec3 cor = mix(uColour, uFocoCor, clamp(uFocoPeso, 0.0, 1.0) * 0.5);
+  // The colour is the person's sign, always: the orb at the front never tints it.
+  vec3 cor = uColour;
   float a = (contorno * 0.5 + campo * 0.2 + filamentos * (1.3 + 0.9 * cima)) * pulso * rosto * barra * uAuraForca;
   vec3 c = cor * a + vec3(0.12) * filamentos * a;
   gl_FragColor = vec4(c, a);

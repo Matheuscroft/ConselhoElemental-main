@@ -313,8 +313,6 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
     uAuraForca: { value: 1 },
     uCentro: { value: new Vector2() },
     uMeio: { value: new Vector2(1, 1) },
-    uFocoCor: { value: new Vector3(1, 1, 1) },
-    uFocoPeso: { value: 0 },
     uFino: { value: 1 },
     uRosto: rostoProtegido,
   };
@@ -340,8 +338,6 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
     fragmentShader: RUNA_FRAGMENT,
     uniforms: { ...silhueta, ...runaU, uTela: tela, uT: tempo, uCor: auraU.uColour, uAnel: anel, uChaoParalaxe: chaoParalaxe },
   }));
-  let focoAtual: ElementoId | null = null;
-  let trocaDoFoco = -10;
 
   const elipse = { value: new Vector4(0, 0, 1, 1) };
   const inclinacao = { value: 0 };
@@ -563,15 +559,7 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
       else if (k === 1) runaU.uFocos.value.y = f;
       else if (k === 2) runaU.uFocos.value.z = f;
       else runaU.uFocos.value.w = f;
-      if (e.foco > 0.6 && focoAtual !== orbe.elemento) {
-        focoAtual = orbe.elemento;
-        trocaDoFoco = tempo.value;
-      }
-      if (focoAtual === orbe.elemento) auraU.uFocoCor.value.copy(orbe.brilho);
     }
-    // The aura takes the colour of the element that just came to the front, then lets it go.
-    const desde = tempo.value - trocaDoFoco;
-    auraU.uFocoPeso.value = reduzido ? 0.15 : 0.15 + 0.85 * Math.exp(-Math.max(desde, 0) / 0.7) * (desde >= 0 ? 1 : 0);
     auraU.uFino.value = q.passos > 8 ? 1 : 0;
     runaU.uCentro.value.set(anelAtual.x + quadro.paralaxeChao.x, anelAtual.y + quadro.paralaxeChao.y);
     // A few px past the ring, so the bar on its edge and its glow are not cut.
