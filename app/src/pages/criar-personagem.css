@@ -1,32 +1,84 @@
-/* Character creator, in the dark-academia palette approved for this screen only (05/12/2026). */
+/* Character creator after the Hogwarts Legacy one, in the palette approved for this screen only (05/12/2026):
+   teal-slate fog, gold filigree, medallions with a blue ring, framed starry cards, a red ribbon to finish. */
 .cp {
-  --cp-ouro: #d9bd7a; --cp-ouro-claro: #f0dca8; --cp-fio: #b8955a; --cp-painel: #0e161c; --cp-alto: #121b22;
-  --cp-texto: #efe6cf; --cp-texto-2: #c9c1aa;
-  position: fixed; inset: 0; z-index: 60; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center;
+  --cp-ouro: #d9bd7a; --cp-ouro-claro: #f0dca8; --cp-ouro-escuro: #8f6d34; --cp-fio: #b8955a; --cp-painel: #0d151b;
+  --cp-anel: #4f6f95; --cp-medalhao: #10181f; --cp-cartao: #2c4668; --cp-selecao: #8fe3ff; --cp-texto: #efe6cf; --cp-texto-2: #c9c1aa;
+  position: fixed; inset: 0; z-index: 60; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; overflow: hidden;
   color: var(--cp-texto); font-family: var(--ds-font-body, Inter, system-ui, sans-serif);
-  background: radial-gradient(ellipse 85% 60% at 50% 28%, #2c3e48 0%, #17232a 55%, #0b1216 100%);
+  background: radial-gradient(ellipse 90% 62% at 50% 26%, #34505c 0%, #182730 52%, #090f13 100%);
 }
 .cp > * { inline-size: min(100%, 480px); box-sizing: border-box; }
-.cp-palco { position: relative; min-block-size: 0; }
-.cp-aura { position: absolute; inset: 14% 12% 6%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--elem-aura, var(--cp-ouro)) 34%, transparent), transparent); }
-.cp-mago { position: absolute; inset: max(8px, env(safe-area-inset-top)) 0 0; inline-size: 100%; block-size: calc(100% - max(8px, env(safe-area-inset-top))); animation: cp-surge var(--ds-duration-reveal) var(--ds-ease) both; }
+
+/* ---------- the stage ---------- */
+.cp-palco { position: relative; min-block-size: 0; overflow: clip; }
+.cp-aura { position: absolute; inset: 14% 12% 4%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--elem-aura, var(--cp-ouro)) 34%, transparent), transparent); }
+.cp-poeira { position: absolute; inset: -20px 0; pointer-events: none; opacity: .65; animation: cp-flutua calc(var(--ds-duration-conjure) * 14) ease-in-out infinite alternate;
+  background: radial-gradient(1.5px 1.5px at 14% 18%, #dcecff, transparent), radial-gradient(1px 1px at 82% 26%, #dcecff, transparent), radial-gradient(1.5px 1.5px at 22% 58%, var(--cp-ouro-claro), transparent), radial-gradient(1px 1px at 88% 66%, #dcecff, transparent), radial-gradient(1px 1px at 66% 10%, var(--cp-ouro-claro), transparent), radial-gradient(1.5px 1.5px at 74% 84%, #dcecff, transparent), radial-gradient(1px 1px at 9% 82%, #dcecff, transparent); }
+@keyframes cp-flutua { from { transform: translateY(-10px); } to { transform: translateY(12px); } }
+.cp-mago { position: absolute; inset: max(8px, env(safe-area-inset-top)) 0 0; inline-size: 100%; block-size: calc(100% - max(8px, env(safe-area-inset-top))); }
+/* each step closes and reopens the stage, as the game reframes its camera */
+.cp-veu { position: absolute; inset: 0; pointer-events: none; background: #090f13; opacity: 0; animation: cp-veu var(--ds-duration-reveal) var(--ds-ease); }
+@keyframes cp-veu { from { opacity: .92; } to { opacity: 0; } }
 .cp-sair { position: absolute; inset: max(8px, env(safe-area-inset-top)) 8px auto auto; inline-size: 44px; block-size: 44px; display: grid; place-items: center; border: 0; background: none; color: inherit; cursor: pointer; }
-.cp-folha { max-block-size: 62dvh; overflow-y: auto; display: grid; gap: 10px; padding: 14px 16px max(14px, env(safe-area-inset-bottom));
-  background: var(--cp-painel); border-top: 1px solid var(--cp-fio); border-radius: 16px 16px 0 0; }
-.cp-folha h1 { margin: 0; text-align: center; font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-title); letter-spacing: .04em; color: var(--cp-ouro); }
-.cp-dupla { display: flex; gap: 12px; }
-.cp-dupla > * { flex: 1; }
+
+/* ---------- the panel ---------- */
+.cp-folha { position: relative; block-size: min(490px, 60.5dvh); display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 8px; padding: 10px 14px max(12px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #111c24, var(--cp-painel) 40%); border-top: 1px solid var(--cp-fio); box-shadow: 0 -20px 40px -22px #000; }
+.cp-titulo { position: relative; margin: 0; padding: 0 0 5px 22px; font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-title); letter-spacing: .1em; text-transform: uppercase; color: var(--cp-ouro); }
+/* the set diamond at the start of the title, and the rule that leaves it, ending in a diamond */
+.cp-titulo::before { content: ''; position: absolute; inset: 8px auto auto 3px; inline-size: 8px; block-size: 8px; transform: rotate(45deg); border: 1.5px solid var(--cp-fio); box-shadow: 0 0 0 2px var(--cp-painel), 0 0 0 3px color-mix(in srgb, var(--cp-fio) 50%, transparent); }
+.cp-titulo::after { content: ''; position: absolute; inset: auto 0 0 6px; block-size: 7px; pointer-events: none;
+  background: linear-gradient(45deg, transparent 35%, var(--cp-fio) 35% 65%, transparent 65%) 100% 50% / 7px 7px no-repeat, linear-gradient(var(--cp-fio), var(--cp-fio)) 0 50% / calc(100% - 6px) 1px no-repeat; }
+
+.cp-medalhoes { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid color-mix(in srgb, var(--cp-fio) 55%, transparent); }
+.cp-seta { inline-size: 44px; block-size: 36px; display: grid; place-items: center; padding: 0; border: 1px solid color-mix(in srgb, var(--cp-fio) 60%, transparent); border-radius: 8px; background: var(--cp-medalhao); color: var(--cp-ouro); cursor: pointer; }
+.cp-seta:disabled { opacity: .3; cursor: default; }
+.cp-medalhao { position: relative; inline-size: 48px; block-size: 48px; display: grid; place-items: center; padding: 0; border: 2px solid var(--cp-anel); border-radius: 50%; background: var(--cp-medalhao); box-shadow: inset 0 0 0 3px var(--cp-medalhao), inset 0 0 0 4px color-mix(in srgb, var(--cp-anel) 60%, transparent); color: var(--cp-texto-2); cursor: pointer; }
+.cp-medalhao svg { inline-size: 24px; block-size: 24px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.cp-medalhao[aria-current] { inline-size: 56px; block-size: 56px; border-color: var(--cp-ouro-claro); color: #2a1d0c; background: radial-gradient(circle at 50% 35%, #f4e7bd, #c9a55a 62%, var(--cp-ouro-escuro)); box-shadow: 0 0 20px color-mix(in srgb, var(--cp-ouro-claro) 55%, transparent); }
+.cp-medalhao[aria-current]::before { content: ''; position: absolute; inset-block-end: 100%; inset-inline: 14px; block-size: 34px; pointer-events: none; background: linear-gradient(0deg, color-mix(in srgb, var(--cp-ouro-claro) 65%, transparent), transparent); animation: cp-surge var(--ds-duration-conjure) var(--ds-ease) both; }
+
+.cp-conteudo { min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; align-content: start; gap: 10px; padding: 2px 3px 6px; scrollbar-width: thin; scrollbar-color: #5fa7a0 transparent; animation: cp-surge var(--ds-duration-reveal) var(--ds-ease) both; }
 .cp-secao { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
-.cp-secao legend, .cp-campo > span { padding: 0 0 4px; font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); letter-spacing: .12em; text-transform: uppercase; color: var(--cp-ouro); }
-.cp-segmento { display: grid; gap: 8px; }
-.cp-segmento label { position: relative; display: grid; place-items: center; min-block-size: 44px; border: 1px solid var(--cp-fio); border-radius: 8px; background: var(--cp-alto); font-size: var(--ds-text-small); cursor: pointer; }
-.cp-segmento input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.cp-segmento label:has(input:checked) { border-color: var(--elem-aura, #7fdcff); box-shadow: 0 0 12px color-mix(in srgb, var(--elem-aura, #7fdcff) 55%, transparent), inset 0 0 0 1px var(--cp-fio); color: var(--cp-ouro-claro); }
-.cp-segmento label:has(input:focus-visible) { outline: 2px solid #f2d24b; outline-offset: 2px; }
-.cp-campo { display: grid; }
-.cp-campo input { min-block-size: 44px; padding: 8px 14px; border: 1px solid var(--cp-fio); border-radius: 8px; background: #10181f; color: var(--cp-texto); font: inherit; font-size: var(--ds-text-body); text-align: center; }
-.cp-dourado { min-block-size: 50px; border: 1px solid var(--cp-ouro-claro); border-radius: 12px; color: #241808; font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-body); letter-spacing: .06em; cursor: pointer;
-  background: linear-gradient(180deg, #f3e4b8, #c9a55a 55%, #9a7a3e); }
-.cp-dourado:disabled { opacity: .45; cursor: default; }
+.cp-secao legend { inline-size: 100%; margin: 0 0 7px; padding: 0 0 3px; font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); letter-spacing: .14em; text-transform: uppercase; color: var(--cp-ouro); border-bottom: 1px solid color-mix(in srgb, var(--cp-fio) 45%, transparent); }
+.cp-grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+/* hat and beard side by side, two cards each */
+.cp-par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.cp-par .cp-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* a starry card in a gold frame; the chosen one glows cyan */
+.cp-cartao { position: relative; aspect-ratio: 3 / 4; overflow: hidden; border: 1.5px solid var(--cp-fio); border-radius: 5px; cursor: pointer;
+  background: radial-gradient(1px 1px at 18% 14%, var(--cp-ouro-claro), transparent), radial-gradient(1.5px 1.5px at 82% 22%, var(--cp-ouro-claro), transparent), radial-gradient(1px 1px at 70% 8%, var(--cp-ouro-claro), transparent), radial-gradient(1px 1px at 12% 40%, var(--cp-ouro-claro), transparent), radial-gradient(circle at 50% 30%, #44678f, var(--cp-cartao) 75%); }
+.cp-cartao::after { content: ''; position: absolute; inset: 3px; pointer-events: none; border: 1px solid color-mix(in srgb, var(--cp-ouro) 55%, transparent); border-radius: 9px; }
+.cp-cartao input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.cp-cartao svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.cp-cartao span { position: absolute; inset: auto 0 0; padding: 8px 0 4px; text-align: center; font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); background: linear-gradient(transparent, #0b1520 75%); }
+.cp-cartao:has(input:checked) { border-color: var(--cp-selecao); box-shadow: 0 0 0 1px var(--cp-selecao), 0 0 14px color-mix(in srgb, var(--cp-selecao) 75%, transparent); }
+.cp-cartao:has(input:checked) span { color: var(--cp-selecao); }
+.cp-cartao:has(input:focus-visible) { outline: 2px solid #f2d24b; outline-offset: 2px; }
+
+.cp-nome { box-sizing: border-box; inline-size: 100%; min-block-size: 48px; padding: 8px 14px; border: 1px solid var(--cp-fio); border-radius: 5px; background: linear-gradient(90deg, #17323f, #10181f 30% 70%, #17323f); box-shadow: inset 0 0 0 3px var(--cp-medalhao), inset 0 0 0 4px color-mix(in srgb, var(--cp-fio) 40%, transparent); color: var(--cp-texto); font: inherit; font-family: var(--ds-font-heading); font-size: var(--ds-text-body); text-align: center; }
+.cp-nome:focus { outline: none; border-color: var(--cp-selecao); box-shadow: 0 0 14px color-mix(in srgb, var(--cp-selecao) 55%, transparent); }
+.cp-aviso { margin: 8px 0 0; text-align: center; font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); letter-spacing: .04em; text-transform: uppercase; color: #ff7a66; }
+.cp-resumo { margin: 0; text-align: center; font-size: var(--ds-text-small); line-height: 1.5; color: var(--cp-texto-2); }
+
+.cp-proximo { min-block-size: 46px; border: 1px solid var(--cp-fio); border-radius: 5px; background: linear-gradient(180deg, #1b2b36, #101a21); box-shadow: inset 0 0 0 3px #101a21, inset 0 0 0 4px color-mix(in srgb, var(--cp-fio) 40%, transparent); color: var(--cp-texto); font-family: var(--ds-font-heading); font-size: var(--ds-text-small); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+
+/* the red ribbon with its forked tails and a shield on top */
+.cp-fita { position: relative; isolation: isolate; justify-self: stretch; min-block-size: 54px; padding: 8px 30px 4px; border: 0; background: none; color: #f6dfa4; font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-body); letter-spacing: .06em; cursor: pointer; text-shadow: 0 1px 2px #000; }
+.cp-fita::before, .cp-fita::after { content: ''; position: absolute; z-index: -1; clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 50%, 100% 100%, 0 100%, 16px 50%); }
+.cp-fita::before { inset: 0; background: linear-gradient(180deg, var(--cp-ouro-claro), var(--cp-ouro-escuro)); }
+.cp-fita::after { inset: 2px 3px; background: linear-gradient(180deg, #8f2a22, #5d1712); }
+.cp-fita:disabled { filter: saturate(.4) brightness(.7); cursor: default; }
+.cp-fita:focus-visible, .cp-proximo:focus-visible, .cp-medalhao:focus-visible, .cp-seta:focus-visible, .cp-sair:focus-visible { outline: 2px solid #f2d24b; outline-offset: 2px; }
+
+/* ---------- the letter, only before the first mage ---------- */
+.cp-carta { display: grid; justify-items: center; gap: 10px; margin-block-end: max(16px, env(safe-area-inset-bottom)); inline-size: min(100% - 28px, 452px); padding: 20px 20px 18px; text-align: center;
+  background: var(--cp-painel); border: 1px solid var(--cp-fio); border-radius: 8px; box-shadow: inset 0 0 0 4px var(--cp-painel), inset 0 0 0 5px color-mix(in srgb, var(--cp-fio) 45%, transparent), 0 20px 40px -20px #000; }
+.cp-carta h1 { margin: 0; font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-title); letter-spacing: .06em; color: var(--cp-ouro); }
+.cp-carta p { margin: 0; font-size: var(--ds-text-body); line-height: 1.5; }
+.cp-carta .cp-remetente { font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); letter-spacing: .16em; text-transform: uppercase; color: var(--cp-texto-2); }
+.cp-carta .cp-fita { justify-self: stretch; }
+
 @keyframes cp-surge { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .cp-mago { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cp-poeira, .cp-veu, .cp-conteudo, .cp-medalhao[aria-current]::before { animation: none; } }
