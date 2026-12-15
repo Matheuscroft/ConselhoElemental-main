@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 15/12/2026 · `3ffe2bd` · Idiomas, nivelamento de alemão: 72 perguntas de gramática e vocabulário (12 por nível, rascunho sem revisão), na mesma aba dos outros. Sem pontos e sem migração.
 - 15/12/2026 · `6364bfd` · Idiomas, nivelamento de francês: 72 perguntas de gramática e vocabulário (12 por nível, rascunho sem revisão), na mesma aba dos outros. Sem pontos e sem migração.
 - 15/12/2026 · `317c965` · Idiomas, nivelamento de italiano: 72 perguntas de gramática e vocabulário (12 por nível, rascunho sem revisão), na mesma aba do inglês e do espanhol. Sem pontos e sem migração.
 - 15/12/2026 · `d60d16c` · Idiomas, nivelamento de espanhol: 72 perguntas de gramática e vocabulário (12 por nível, rascunho sem revisão), na mesma aba do inglês. Os bancos passaram a ser montados por `nivelamento-banco.ts`, e os testes de forma rodam para os dois idiomas. Sem pontos e sem migração.

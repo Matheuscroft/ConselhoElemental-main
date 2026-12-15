@@ -244,6 +244,7 @@ Módulo para acompanhar o estudo de idiomas em Comunicação › Idiomas: o mapa
 8. [x] **Nivelamento de espanhol** — 15/12/2026 · `d60d16c`: 72 perguntas, na mesma aba e com as mesmas regras do inglês. **Falta:** quem domina o espanhol revisar as perguntas; nivelamento de italiano, francês, alemão, japonês, coreano e chinês (cada um precisa de perguntas escritas e revisadas).
 9. [x] **Nivelamento de italiano** — 15/12/2026 · `317c965`: 72 perguntas, na mesma aba e com as mesmas regras. **Falta:** quem domina o italiano revisar as perguntas; nivelamento de francês, alemão, japonês, coreano e chinês.
 10. [x] **Nivelamento de francês** — 15/12/2026 · `6364bfd`: 72 perguntas, na mesma aba e com as mesmas regras. **Falta:** quem domina o francês revisar as perguntas; nivelamento de alemão, japonês, coreano e chinês.
+11. [x] **Nivelamento de alemão** — 15/12/2026 · `3ffe2bd`: 72 perguntas, na mesma aba e com as mesmas regras. **Falta:** quem domina o alemão revisar as perguntas; nivelamento de japonês, coreano e chinês (escalas JLPT, TOPIK e HSK, com escrita).
 
 ## Q. Espiritualidade: astrologia e chakras (Matheus, 10/12/2026)
 
