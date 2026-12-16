@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { aoMudarCalendarioLocal, carregarCalendarioLocal, versaoDoCalendarioLocal } from '@/lib/oficio/feriados-locais';
 import { useAppStore } from '@/stores/appStore';
+import { useVigiaDoPonto } from './vigia-do-ponto';
 
 /** Quem desenha o dia do ofício chama isto: quando o calendário de feriados da cidade chega, a tela se refaz. */
 export function useCalendarioLocal(): number {
@@ -18,5 +19,6 @@ export function CarregadorDeFeriados() {
       void carregarCalendarioLocal(oficio.cidade);
     }
   }, [oficios]);
+  useVigiaDoPonto();
   return null;
 }

@@ -490,3 +490,18 @@ test('flexível e dia sem turno não perguntam; o turno da noite de ontem ainda 
   assert.equal(hm(lib.saidaEscrita('06:00', as('22:00', '2026-03-01'), as('07:00'))), '06:00');
   assert.throws(() => lib.saidaEscrita('19:00', as('09:00'), as('18:00')), /ainda não chegou/);
 });
+
+test('turno esquecido: 2 h depois do fim previsto ou 16 h sem previsto; 24 h não deixa continuar', () => {
+  const o = novo({}, '2026-01-01'), em = (agora, extra = {}, entrada = '09:00') => lib.turnoEsquecido(o, [], { entrada: as(entrada).toISOString(), ...extra }, agora);
+  assert.equal(em(as('20:00')), null);
+  assert.equal(hm(em(as('20:01')).previsto), '18:00');
+  assert.equal(em(as('20:01')).podeContinuar, true);
+  assert.equal(em(as('20:01'), { confirmadoAte: as('22:00').toISOString() }), null, 'quem avisou que segue trabalhando');
+  assert.equal(em(as('10:00', '2026-03-07'), { confirmadoAte: as('12:00', '2026-03-07').toISOString() }).podeContinuar, false, 'cinco dias depois');
+  assert.equal(em(as('23:00'), {}, '19:00'), null, 'depois do último turno conta 16 h');
+  assert.equal(em(as('12:00', '2026-03-03'), {}, '19:00').previsto, null);
+  const plantao = novo({ semana: toda([dia('07:00', '07:00')]) }, '2026-01-01');
+  assert.equal(lib.turnoEsquecido(plantao, [], { entrada: as('07:00').toISOString() }, as('06:00', '2026-03-03')), null, 'plantão de 24 h não é cortado');
+  assert.throws(() => lib.saidaDoEsquecido('2026-03-03T10:00', as('09:00'), as('12:00', '2026-03-05')), /24 horas/);
+  assert.equal(hm(lib.saidaDoEsquecido('2026-03-02T17:30', as('09:00'), as('12:00', '2026-03-05'))), '17:30');
+});

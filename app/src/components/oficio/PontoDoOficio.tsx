@@ -1,7 +1,8 @@
 import { useEffect, useId, useState } from 'react';
 import { LogIn, LogOut, Pause, Play } from 'lucide-react';
-import { entradaEscrita, saidaEscrita, sugerirEntrada, sugerirSaida, type Sugestao } from '@/lib/oficio/ponto';
+import { entradaEscrita, saidaDoEsquecido, saidaEscrita, sugerirEntrada, sugerirSaida, turnoEsquecido, type Esquecido, type Sugestao } from '@/lib/oficio/ponto';
 import { useAppStore } from '@/stores/appStore';
+import { continuarTurno } from './vigia-do-ponto';
 import '@/pages/oficio.css';
 
 const doisDigitos = (valor: number) => String(valor).padStart(2, '0');
@@ -28,12 +29,36 @@ function Confirmacao({ pergunta, aoEscolher, aoEscrever, aoCancelar }: { pergunt
   </div>;
 }
 
+const dataEHora = (data: string | Date) => new Date(data).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+/** Turno que ficou aberto: o relógio não corre, e nada é creditado até a pessoa dizer quando saiu (ou descartar). */
+function TurnoEsquecido({ entrada, caso, aoSair, aoEscrever, aoContinuar, aoDescartar }: {
+  entrada: string; caso: Esquecido; aoSair: (quando: Date) => void; aoEscrever: (texto: string) => void; aoContinuar: () => void; aoDescartar: () => void;
+}) {
+  const id = useId(), [outro, setOutro] = useState(''), [descartando, setDescartando] = useState(false);
+  const previsto = caso.previsto;
+  return <div className="oficio-confirmacao" role="group" aria-labelledby={`${id}-pergunta`}>
+    <p id={`${id}-pergunta`} className="oficio-janela">Quando você saiu?</p>
+    <p className="oficio-dica">O turno de {dataEHora(entrada)} ficou aberto. Nada é contado até você responder.</p>
+    <div className="oficio-ponto-botoes">
+      {previsto && <button type="button" className="ds-botao" onClick={() => aoSair(previsto)}>Saí às {hora(previsto)} (previsto)</button>}
+      {caso.podeContinuar && <button type="button" className="ds-elo" onClick={aoContinuar}>Ainda estou trabalhando</button>}
+    </div>
+    <label>Outro dia e hora<input type="datetime-local" value={outro} onChange={evento => setOutro(evento.target.value)} /></label>
+    <div className="oficio-ponto-botoes">
+      {outro && <button type="button" className="ds-botao" onClick={() => aoEscrever(outro)}>Usar esse horário</button>}
+      <button type="button" className="ds-elo" onClick={() => descartando ? aoDescartar() : setDescartando(true)}>{descartando ? 'Confirmar: apagar o turno' : 'Descartar o turno'}</button>
+    </div>
+  </div>;
+}
+
 /**
  * O ponto: Entrar, Pausa, Voltar, Sair (ADR-008). Usa o cronômetro dos Ciclos. A pausa não desconta: o turno vale da entrada à saída.
  * Um turno que passa da meia-noite conta no dia em que começou. Até 15 minutos do previsto vale o previsto; além disso, o app pergunta.
  */
 export function PontoDoOficio({ oficioId }: { oficioId: string }) {
   const turnos = useAppStore(state => state.workShifts);
+  const trabalho = useAppStore(state => state.workJobs.find(item => item.id === oficioId)), excecoes = useAppStore(state => state.workExceptions);
   const aberto = turnos.find(item => item.oficioId === oficioId && !item.saida);
   const pausado = !!aberto?.pausas.some(item => !item.ate);
   const [agora, setAgora] = useState(() => Date.now()), [erro, setErro] = useState(''), [aviso, setAviso] = useState('');
@@ -66,6 +91,15 @@ export function PontoDoOficio({ oficioId }: { oficioId: string }) {
     const toque = new Date();
     agir(() => registrar(pergunta.acao, pergunta.acao === 'entrar' || !aberto ? entradaEscrita(texto, toque) : saidaEscrita(texto, new Date(aberto.entrada), toque)));
   };
+
+  const esquecido = aberto && trabalho ? turnoEsquecido(trabalho, excecoes, aberto, new Date(agora)) : null;
+  if (aberto && esquecido) return <div className="oficio-ponto">
+    <p className="oficio-ponto-estado" role="status"><strong>Turno sem saída</strong></p>
+    <TurnoEsquecido key={aberto.id} entrada={aberto.entrada} caso={esquecido} aoSair={quando => registrar('sair', quando)}
+      aoEscrever={texto => agir(() => registrar('sair', saidaDoEsquecido(texto, new Date(aberto.entrada), new Date())))}
+      aoContinuar={() => continuarTurno(aberto.id)} aoDescartar={() => agir(() => useAppStore.getState().removeTurnoRegistrado(aberto.id))} />
+    {erro && <p className="oficio-erro" role="alert">{erro}</p>}
+  </div>;
 
   const decorrido = aberto ? Math.max(0, Math.floor((agora - new Date(aberto.entrada).getTime()) / 1000)) : 0;
   return <div className="oficio-ponto">
