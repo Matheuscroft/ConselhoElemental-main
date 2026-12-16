@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 16/12/2026 · `ed75a9e` · Caldeirão: o ciclo passa a se chamar "Sustento do dia"; quem ainda tem o nome provisório "Diário da mesa" ganha o novo ao abrir o app. Sem mudança de pontos.
 - 16/12/2026 · `f675deb` · Santuário (pedido de Fábio): cada um dos 12 signos tem a sua cor de aura, fora das cores dos elementos (Leão em dourado radiante, Libra em roxo). Só visual: nada novo é gravado e nenhuma regra ou pontuação muda
 - 16/12/2026 · `28402a9` · Idiomas, nivelamento de coreano (TOPIK 1 a 6): 72 perguntas de gramática, vocabulário e escrita, na mesma aba e com as mesmas regras dos outros idiomas. Com ele os oito idiomas têm teste. Sem pontos e sem migração.
 - 16/12/2026 · `c9097b1` · Idiomas (pedido de Fábio): visual novo no tema HW, com passaportes de idioma (bandeira, saudação e anel de domínio), trilha de bandeiras no ciclo, fundo de atlas, abas em pílula e mapa dourado. Só interface: regras, pontos e sincronização não mudaram
