@@ -65,7 +65,7 @@ test('Libra is air and cardinal, and sits in the middle of its trio', () => {
   assert.equal(libra.name, 'Libra');
   assert.equal(libra.element, 'ar');
   assert.equal(libra.modality, 'cardeal');
-  assert.equal(z.triadPosition(6), 1, 'the middle sign keeps the base colour');
+  assert.equal(z.triadPosition(6), 1);
 });
 
 test('an element reads as itself while its three signs stay apart', () => {
@@ -134,7 +134,7 @@ test('without a date on this device, the sign comes from the copy in the account
   );
   const libra = z.zodiacProfileAt(z.parseBirthDate('1990-10-10'));
   assert.equal(libra.name, 'Libra');
-  assert.equal(libra.colour, '#c49cf5', 'Libra burns the lilac of Air');
+  assert.equal(libra.colour, '#c065f5', 'Libra burns purple, not the pale lilac of Air');
 });
 
 test('the aura and its settings read the sign through the hook that knows the account', () => {

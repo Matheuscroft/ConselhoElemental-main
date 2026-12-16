@@ -38,6 +38,12 @@ const MODALITIES: readonly ZodiacModality[] = ['cardeal', 'fixo', 'mutavel'];
 /** One base colour per element, from the one palette the app paints from. */
 const AURA_BASE: Record<ZodiacElementId, string> = AURA;
 
+/**
+ * Signs that burn a colour of their own. Libra is purple (Fábio, 15/12/2026):
+ * Air's base is a pale lilac, kept for the element itself.
+ */
+const AURA_PROPRIA: Readonly<Record<number, string>> = { 6: '#c065f5' };
+
 /** Degrees of hue between the three signs that share an element. */
 const TRIAD_HUE_STEP = 14;
 
@@ -93,9 +99,12 @@ const hslToHex = (hue: number, saturation: number, lightness: number): string =>
 /**
  * The three signs of an element share its colour and part on hue alone, so an
  * Air aura always reads as Air while Gêmeos, Libra and Aquário are still told
- * apart. The middle sign of each trio keeps the base colour untouched.
+ * apart. The middle sign of each trio keeps the base colour untouched, except
+ * the signs in AURA_PROPRIA.
  */
 export function auraColour(index: number): string {
+  const propria = AURA_PROPRIA[index];
+  if (propria) return propria;
   const element = ELEMENTS[index % ELEMENTS.length];
   const [hue, saturation, lightness] = hexToHsl(AURA_BASE[element]);
   return hslToHex(hue + (triadPosition(index) - 1) * TRIAD_HUE_STEP, saturation, lightness);
