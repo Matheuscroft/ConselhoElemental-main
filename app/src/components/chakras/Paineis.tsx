@@ -3,6 +3,7 @@ import { Trash2 } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { CHAKRAS, GESTOS, chakraPorId, type ChakraId } from '@/lib/chakras/chakras';
 import { ESTADOS, comparar, gestosDoEstado, pedeCuidado, type LeituraDosChakras } from '@/lib/chakras/leitura';
+import { PRATICAS, type PraticaDosChakras } from '@/lib/chakras/praticas';
 import { dataDaChave } from '@/lib/mare/registros';
 
 export const dataPorExtenso = (dia: string) => dataDaChave(dia).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -21,7 +22,7 @@ export function Resultado({ leitura, anterior }: { leitura: LeituraDosChakras; a
   </ul>;
 }
 
-export function Foco({ leitura, aoTrocar }: { leitura: LeituraDosChakras; aoTrocar: (foco: ChakraId | null) => void }) {
+export function Foco({ leitura, aoTrocar, aoPraticar }: { leitura: LeituraDosChakras; aoTrocar: (foco: ChakraId | null) => void; aoPraticar: (chakra: ChakraId) => void }) {
   const id = useId();
   const chakra = leitura.foco ? chakraPorId(leitura.foco) : undefined, estado = chakra && leitura.estados[chakra.id];
   const algumPede = CHAKRAS.some(item => pedeCuidado(leitura.estados[item.id]));
@@ -33,6 +34,7 @@ export function Foco({ leitura, aoTrocar }: { leitura: LeituraDosChakras; aoTroc
         {gestosDoEstado(estado).length > 1 && <small>{tipo === 'recolhido' ? 'Se parecer recolhido' : 'Se parecer intenso'}</small>}
         {GESTOS[chakra.id][tipo]}
       </p>)}
+      <button type="button" className="ds-botao chak-praticar" data-tipo="secundario" onClick={() => aoPraticar(chakra.id)}>Ver práticas</button>
     </> : <p className="chak-nota">{algumPede ? 'Você ficou sem foco. Se quiser, escolha um.' : 'Pelas suas respostas, nenhum pede cuidado agora. Se quiser, escolha um.'}</p>}
     <div className="chak-trocar">
       <label htmlFor={`${id}-foco`}>Trocar o foco</label>
@@ -44,7 +46,7 @@ export function Foco({ leitura, aoTrocar }: { leitura: LeituraDosChakras; aoTroc
   </section>;
 }
 
-export function OsSete({ aberto, aoAbrir }: { aberto?: string; aoAbrir: (id: ChakraId | null) => void }) {
+export function OsSete({ aberto, aoAbrir, aoPraticar }: { aberto?: string; aoAbrir: (id: ChakraId | null) => void; aoPraticar: (id: ChakraId) => void }) {
   return <div className="chak-fichas">
     {CHAKRAS.map(chakra => <article key={chakra.id} id={`chakra-${chakra.id}`} style={corDe(chakra.cor)}>
       <h2><button type="button" aria-expanded={aberto === chakra.id} aria-controls={`ficha-${chakra.id}`} onClick={() => aoAbrir(aberto === chakra.id ? null : chakra.id)}>
@@ -56,6 +58,7 @@ export function OsSete({ aberto, aoAbrir }: { aberto?: string; aoAbrir: (id: Cha
         <div><dt>Pode aparecer em falta</dt><dd>{chakra.falta}</dd></div>
         <div><dt>Em equilíbrio</dt><dd>{chakra.equilibrio}</dd></div>
         <div><dt>Em excesso</dt><dd>{chakra.excesso}</dd></div>
+        <div><dt className="sr-only">Práticas</dt><dd><button type="button" className="ds-botao chak-praticar" data-tipo="secundario" onClick={() => aoPraticar(chakra.id)}>Ver práticas do {chakra.nome}</button></dd></div>
       </dl>
     </article>)}
   </div>;
@@ -105,6 +108,22 @@ export function Historico({ leituras, aoApagar, aoApagarTodas, aoLer }: { leitur
   </div>;
 }
 
+/** As práticas anotadas, abaixo das leituras. Sem nenhuma, a seção não aparece. */
+export function HistoricoDePraticas({ praticas, aoApagar }: { praticas: readonly PraticaDosChakras[]; aoApagar: (id: string) => void }) {
+  const titulo = useRef<HTMLHeadingElement>(null);
+  if (!praticas.length) return null;
+  return <section className="chak-painel" aria-label="Práticas anotadas">
+    <h2 ref={titulo} tabIndex={-1}>Práticas</h2>
+    <ul className="chak-praticas">
+      {praticas.map(item => <li key={item.id}>
+        <span>{PRATICAS[item.pratica]}, {item.minutos} min<small>{chakraPorId(item.chakra)!.nome} · {dataPorExtenso(item.dia)}, {hora(item.feitaEm)}</small></span>
+        <button type="button" className="ds-botao" data-tipo="fantasma" data-icone aria-label={`Apagar a prática de ${dataPorExtenso(item.dia)}, ${hora(item.feitaEm)}`}
+          onClick={() => { titulo.current?.focus(); aoApagar(item.id); }}><Trash2 size={18} aria-hidden="true" /></button>
+      </li>)}
+    </ul>
+  </section>;
+}
+
 export const Apoio = () => <p className="chak-apoio">Precisa conversar? O CVV atende de graça, 24 horas, pelo telefone <a href="tel:188"><strong>188</strong></a> ou pelo chat em <a href="https://cvv.org.br" target="_blank" rel="noreferrer">cvv.org.br</a>. Em risco imediato, ligue 192 (SAMU).</p>;
 
 export function Sobre() {
@@ -117,7 +136,7 @@ export function Sobre() {
     <p>Um retrato das suas respostas sobre as últimas duas semanas, para você se observar. Os critérios são uma regra deste app, não uma medida validada.</p>
     <h3>O que ela não é</h3>
     <p>Não é diagnóstico, não prevê nada e não cura. Se algo no corpo ou no ânimo preocupa, procure um profissional de saúde: nenhuma prática daqui substitui esse cuidado.</p>
-    <p>Suas respostas ficam na sua conta e não aparecem em avisos nem no Santuário. Nada aqui dá pontos.</p>
+    <p>Suas respostas ficam na sua conta e não aparecem em avisos nem no Santuário. Ler e praticar aqui não dá pontos; um ciclo que você criar segue a regra dos ciclos.</p>
     <Apoio />
   </div>;
 }

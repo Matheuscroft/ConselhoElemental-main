@@ -4,9 +4,10 @@
  */
 import type { ChakraId } from '@/lib/chakras/chakras';
 import type { LeituraDosChakras } from '@/lib/chakras/leitura';
+import type { PraticaDosChakras } from '@/lib/chakras/praticas';
 import type { StoreSet } from './types';
 
-/** O que tem `tipo` não é leitura (próximas fases) e nenhuma ação daqui remove. */
+/** O que tem `tipo` não é leitura: apagar leituras nunca o remove. */
 const ehOutra = (item: object) => 'tipo' in item;
 
 export function createChakrasSlice(set: StoreSet) {
@@ -25,5 +26,8 @@ export function createChakrasSlice(set: StoreSet) {
     },
     apagarLeituraDosChakras: (id: string) => { set(state => ({ leiturasDosChakras: state.leiturasDosChakras.filter(item => item.id !== id || ehOutra(item)) })); },
     apagarLeiturasDosChakras: () => { set(state => ({ leiturasDosChakras: state.leiturasDosChakras.filter(ehOutra) })); },
+    /** Anotar uma prática é opcional. Fica na mesma lista, marcada por `tipo`; quem lê filtra. */
+    registrarPraticaDosChakras: (nova: PraticaDosChakras) => { set(state => ({ leiturasDosChakras: [...state.leiturasDosChakras, nova as unknown as LeituraDosChakras] })); },
+    apagarPraticaDosChakras: (id: string) => { set(state => ({ leiturasDosChakras: state.leiturasDosChakras.filter(item => item.id !== id || (item as { tipo?: string }).tipo !== 'pratica') })); },
   };
 }

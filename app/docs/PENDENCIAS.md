@@ -305,5 +305,5 @@ Os sete chakras, uma leitura de 21 frases, um foco por vez com o que fazer, e a 
 
 0. [x] **Decisões de Matheus** — 16/12/2026: nome **Chakras** (`/chakras`), em Espiritualidade; nenhum ponto; tom de reflexão, sem diagnóstico; a tela diz que as cores e os temas psicológicos são leitura ocidental moderna. A revisão dos textos segue em aberto.
 1. [x] **Fase 1, base** — os sete, a leitura, o resultado em estados (sem nota), o foco com um gesto, histórico com comparação, tabela no sync (SQL só com o "sim" de Matheus). Conferir antes o elemento de cada chakra na fonte citada no ADR. Construída em 16/12/2026 e elementos conferidos (o coronário não tem elemento na fonte); migração `sync_chakras` aplicada com o "sim" de Matheus em 16/12/2026; publicada em 16/12/2026 (`57e4479`). A revisão dos textos segue em aberto.
-2. [ ] **Fase 2, práticas** — respiração e meditação guiadas, yoga do catálogo e ciclo comum.
+2. [ ] **Fase 2, práticas** — respiração e meditação guiadas, yoga do catálogo e ciclo comum. Construída em 16/12/2026, com ritmos e durações aprovados por Matheus; falta publicar e revisar os textos.
 3. [ ] **Fase 3, paralelos** — dados dos módulos, Maré e Lua ao lado das leituras, cartão no Santuário sem expor respostas.

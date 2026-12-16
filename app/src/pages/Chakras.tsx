@@ -5,9 +5,12 @@ import { AppLayout } from '@/components/layout';
 import { areaHref } from '@/components/elemental/navigation';
 import { Figura } from '@/components/chakras/Figura';
 import { Questionario } from '@/components/chakras/Leitura';
-import { Apoio, Foco, Historico, OsSete, Resultado, Sobre, dataPorExtenso } from '@/components/chakras/Paineis';
+import { Praticas } from '@/components/chakras/Praticas';
+import { Apoio, Foco, Historico, HistoricoDePraticas, OsSete, Resultado, Sobre, dataPorExtenso } from '@/components/chakras/Paineis';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { chakraPorId, type ChakraId } from '@/lib/chakras/chakras';
 import { lerLeiturasDosChakras, type LeituraDosChakras } from '@/lib/chakras/leitura';
+import { lerPraticasDosChakras } from '@/lib/chakras/praticas';
 import { apagarRascunho, lerRascunho } from '@/lib/chakras/rascunho';
 import { chaveDoDia } from '@/lib/mare/registros';
 import { periodoEm } from '@/lib/metas-do-ceu/periodos';
@@ -21,16 +24,19 @@ type Aba = typeof ABAS[number];
 /** Sem o céu calculado, a tela só deixa de convidar. */
 const lunacaoDe = (dia: string) => { try { return periodoEm('moon', dia); } catch { return null; } };
 
-/** Chakras (ADR-017, fase 1): conhecer os sete, fazer a leitura, escolher um foco e comparar. Não dá pontos. */
+/** Chakras (ADR-017, fases 1 e 2): conhecer os sete, fazer a leitura, escolher um foco, praticar e comparar. Não dá pontos. */
 export default function Chakras() {
   const guardadas = useAppStore(state => state.leiturasDosChakras);
   const dono = useAppStore(state => state.user.id);
-  const { guardarLeituraDosChakras, definirFocoDosChakras, apagarLeituraDosChakras, apagarLeiturasDosChakras } = useAppStore.getState();
+  const { guardarLeituraDosChakras, definirFocoDosChakras, apagarLeituraDosChakras, apagarLeiturasDosChakras, apagarPraticaDosChakras } = useAppStore.getState();
   // O que veio da conta é conferido: o que não é uma leitura não aparece, mas também não é apagado.
   const leituras = useMemo(() => lerLeiturasDosChakras(guardadas), [guardadas]);
   const [params, setParams] = useSearchParams();
   const aba = ABAS.find(item => item === params.get('aba')) ?? 'agora';
   const fazendo = params.get('leitura') === 'nova';
+  const praticando = chakraPorId(params.get('pratica') ?? '')?.id;
+  const praticas = useMemo(() => lerPraticasDosChakras(guardadas), [guardadas]);
+  const praticar = (chakra: ChakraId) => setParams({ pratica: chakra });
   const resultadoDe = leituras.findIndex(item => item.id === params.get('resultado'));
   const aberto = params.get('chakra') ?? undefined;
   const [rascunho, setRascunho] = useState(() => !!lerRascunho(dono));
@@ -54,6 +60,8 @@ export default function Chakras() {
 
   if (fazendo) return moldura(<Questionario dono={dono} aoConcluir={concluir} aoSair={() => { setRascunho(!!lerRascunho(dono)); irPara('agora'); }} />);
 
+  if (praticando) return moldura(<><Praticas chakra={praticando} aoVoltar={() => irPara('agora')} /><Apoio /></>);
+
   if (resultadoDe >= 0) {
     const leitura = leituras[resultadoDe], anterior = leituras[resultadoDe + 1];
     return moldura(<>
@@ -62,7 +70,7 @@ export default function Chakras() {
         <p>{dataPorExtenso(leitura.dia)}. {anterior ? `Ao lado, o que era na leitura anterior, de ${dataPorExtenso(anterior.dia)}.` : 'É um retrato das respostas, não uma medida.'}</p>
       </header>
       <Resultado leitura={leitura} anterior={anterior} />
-      <Foco leitura={leitura} aoTrocar={foco => definirFocoDosChakras(leitura.id, foco)} />
+      <Foco leitura={leitura} aoTrocar={foco => definirFocoDosChakras(leitura.id, foco)} aoPraticar={praticar} />
       {leitura.nota && <p className="chak-nota-lida">{leitura.nota}</p>}
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => irPara('agora')}>Ver na figura</button>
       <Apoio />
@@ -86,7 +94,7 @@ export default function Chakras() {
       <TabsContent value="agora">
         <p className="chak-nota">{ultima ? `Retrato das suas respostas de ${dataPorExtenso(ultima.dia)}.` : 'Sete pontos para observar como você tem passado. Toque em um para conhecer, ou responda 21 frases sobre as últimas duas semanas.'}</p>
         <Figura leitura={ultima} aoAbrir={abrirFicha} />
-        {ultima && <Foco leitura={ultima} aoTrocar={foco => definirFocoDosChakras(ultima.id, foco)} />}
+        {ultima && <Foco leitura={ultima} aoTrocar={foco => definirFocoDosChakras(ultima.id, foco)} aoPraticar={praticar} />}
         {convidar && <p className="chak-nota">Há uma lunação nova desde a sua última leitura. Se quiser, é um bom momento para outra.</p>}
         <div className="chak-acoes">
           <button type="button" className="ds-botao" data-tipo={ultima && !convidar && !rascunho ? 'secundario' : 'primario'} onClick={ler}>{rascunho ? 'Continuar a leitura' : 'Fazer a leitura'}</button>
@@ -95,11 +103,12 @@ export default function Chakras() {
       </TabsContent>
 
       <TabsContent value="sete">
-        <OsSete aberto={aberto} aoAbrir={chakra => setParams(chakra ? { aba: 'sete', chakra } : { aba: 'sete' }, { replace: true })} />
+        <OsSete aberto={aberto} aoPraticar={praticar} aoAbrir={chakra => setParams(chakra ? { aba: 'sete', chakra } : { aba: 'sete' }, { replace: true })} />
       </TabsContent>
 
       <TabsContent value="historico">
         <Historico leituras={leituras} aoApagar={apagarLeituraDosChakras} aoApagarTodas={apagarLeiturasDosChakras} aoLer={ler} />
+        <HistoricoDePraticas praticas={praticas} aoApagar={apagarPraticaDosChakras} />
       </TabsContent>
 
       <TabsContent value="sobre"><Sobre /></TabsContent>

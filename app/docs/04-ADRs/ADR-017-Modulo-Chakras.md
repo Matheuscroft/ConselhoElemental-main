@@ -1,7 +1,7 @@
 ---
 title: "ADR-017: Módulo Chakras"
 date: "2026-12-16"
-status: "Aceito — desenho e decisões aprovados por Matheus em 16/12/2026; fase 1 construída em 16/12/2026, publicada no mesmo dia (`57e4479`); textos em rascunho"
+status: "Aceito — desenho e decisões aprovados por Matheus em 16/12/2026; fase 1 construída em 16/12/2026, publicada no mesmo dia (`57e4479`); fase 2 construída, ainda não publicada; textos em rascunho"
 ---
 
 # ADR-017: Módulo Chakras
@@ -124,6 +124,15 @@ A figura é desenho próprio, sem gênero definido. Os pontos usam as cores do a
 - **Yoga:** liga às poses que já existem; nada de catálogo paralelo. A ficha da pose continua dona dos cuidados e do nível. Seis das treze são de nível intermediário, então a tela mostra o nível e oferece primeiro a de iniciante, quando houver.
 - **Ciclo:** "Colocar nos Ciclos" cria um ciclo comum, que segue a regra dos ciclos. O módulo não cria hábito paralelo nem fonte de pontos.
 - Registrar a prática é opcional e não paga nada.
+
+### O que a construção da fase 2 fixou
+
+- **Aprovado por Matheus em 16/12/2026:** respiração pelo nariz, sem reter o ar, em dois ritmos (Suave 4 s e 4 s; Longo 4 s e 6 s, começa no Suave), por 2, 3 ou 5 minutos; meditação por 3, 5 ou 10 minutos. A respiração termina num ciclo inteiro.
+- **Meditação:** texto sem som, seis linhas por chakra (rascunho, em revisão), em `src/lib/chakras/praticas.ts`.
+- **Acesso:** "Ver práticas" no foco e nas fichas de "Os sete" (`/chakras?pratica=raiz`).
+- **Registro:** opcional, depois de respirar ou meditar; linha `pratica` em `chakra_entries`, listada no Histórico e apagável. "Apagar todas as leituras" não a leva. Yoga se registra em Treinos.
+- **Ciclo:** "Colocar nos Ciclos" cria o ciclo diário "Prática do chakra …", em Espiritualidade › Meditação, com os valores padrão de um ciclo comum e sem `sourceModule`; o módulo o reconhece por `sourceRefId` `chakra:<id>`.
+- **Treinos:** o link com `exercise` passou a abrir a ficha da postura (antes só preenchia a criação de treino).
 
 ## Paralelos com o app (fase 3)
 

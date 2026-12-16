@@ -142,6 +142,14 @@ export function FitnessRoot() {
   const [createOpen, setCreateOpen] = useState(params.get('novo') === '1');
   const [presetId, setPresetId] = useState<string | undefined>(() => params.get('novo') === '1' ? catalog.find((exercise) => exercise.id === params.get('exercise') || exercise.legacyId === params.get('exercise'))?.id : undefined);
   const [detail, setDetail] = useState<Exercise | null>(null);
+  // Um link com `exercise` (Chakras, `/yoga/:postura`) abre a ficha, uma vez, quando o catálogo chega; com `novo=1` ele só preenche o treino.
+  const detailRequest = params.get('novo') === '1' ? null : params.get('exercise');
+  const [openedDetail, setOpenedDetail] = useState<string | null>(null);
+  const requestedDetail = detailRequest && detailRequest !== openedDetail ? catalog.find((exercise) => [detailRequest, `${params.get('source')}-${detailRequest}`].includes(exercise.legacyId ?? '') || exercise.id === detailRequest) : undefined;
+  if (requestedDetail) {
+    setOpenedDetail(detailRequest);
+    setDetail(requestedDetail);
+  }
   // `?novo=1` (with an optional exercise) opens the creation once per link that asks for it.
   const creationRequest = params.get('novo') === '1' ? params.toString() : null;
   const [handledRequest, setHandledRequest] = useState(creationRequest);

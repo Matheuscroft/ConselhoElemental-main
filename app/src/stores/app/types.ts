@@ -17,6 +17,7 @@ import type { EstudoDaCarta } from '@/lib/oraculo/estudo';
 import type { MeuBaralho } from '@/lib/oraculo/meus-baralhos';
 import type { ChakraId } from '@/lib/chakras/chakras';
 import type { LeituraDosChakras } from '@/lib/chakras/leitura';
+import type { PraticaDosChakras } from '@/lib/chakras/praticas';
 import type { PlanoDeEstudo } from './idiomas';
 import type { Fechamento, MetaDoCeu } from '@/lib/metas-do-ceu/metas';
 import type { MomentoId, TipoDeMeta } from '@/lib/metas-do-ceu/periodos';
@@ -282,6 +283,8 @@ export interface AppState {
   definirFocoDosChakras: (id: string, foco: ChakraId | null) => void;
   apagarLeituraDosChakras: (id: string) => void;
   apagarLeiturasDosChakras: () => void;
+  registrarPraticaDosChakras: (nova: PraticaDosChakras) => void;
+  apagarPraticaDosChakras: (id: string) => void;
 
   // ========== METAS DO CÉU (src/stores/app/metas-do-ceu.ts) ==========
   metasDoCeu: MetaDoCeu[];

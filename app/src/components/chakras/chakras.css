@@ -111,3 +111,32 @@
 .chak-anotar textarea { width: 100%; padding: 10px 12px; }
 .chak .chak-erro { font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
 .chak-erro:empty { margin-block: -10px; }
+
+/* ---------- Práticas ---------- */
+.chak-praticar { justify-self: start; min-height: 44px; }
+.chak-pratica { display: grid; gap: 12px; padding: 16px; border: 1px solid rgb(var(--el-muted) / .2); border-radius: 16px; background: rgb(var(--el-surface) / .5); }
+.chak-pratica > .ds-botao { justify-self: start; min-height: 48px; }
+.chak-pratica fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.chak-pratica legend { margin-bottom: 6px; padding: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.chak-escolha { display: flex; flex-wrap: wrap; gap: 8px; }
+.chak-escolha label { position: relative; display: grid; cursor: pointer; touch-action: manipulation; }
+.chak-escolha input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.chak-escolha span { display: grid; place-items: center; min-height: 44px; padding: 4px 14px; border: 1px solid rgb(var(--el-muted) / .35); border-radius: 12px; font-size: var(--ds-text-small); }
+.chak-escolha input:checked + span { border: 2px solid rgb(var(--el-gold)); background: rgb(var(--el-gold) / .16); font-weight: 700; }
+.chak-escolha input:focus-visible + span { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+.chak .chak-guia { justify-self: center; min-height: 3em; font-size: var(--ds-text-lead); text-align: center; text-wrap: balance; }
+.chak-bola { justify-self: center; width: 120px; height: 120px; margin: 12px; border-radius: 50%; border: 2px solid rgb(var(--el-gold)); background: rgb(var(--el-gold) / .14); }
+/* Cresce ao inspirar e diminui ao soltar. Com movimento reduzido fica parada: a palavra e a contagem guiam. */
+@media (prefers-reduced-motion: no-preference) {
+  .chak-bola[data-fase="inspirar"] { animation: chak-enche var(--chak-passo) ease-in-out both; }
+  .chak-bola[data-fase="soltar"] { animation: chak-esvazia var(--chak-passo) ease-in-out both; }
+}
+@keyframes chak-enche { from { transform: scale(.6); } to { transform: scale(1.1); } }
+@keyframes chak-esvazia { from { transform: scale(1.1); } to { transform: scale(.6); } }
+.chak-poses, .chak-praticas { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.chak-poses a { display: grid; min-height: 52px; padding: 8px 14px; border: 1px solid rgb(var(--el-muted) / .25); border-radius: 12px; }
+.chak-poses small, .chak-praticas small { display: block; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.chak-praticas li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; border-bottom: 1px solid rgb(var(--el-muted) / .16); }
+.chak-elo-texto { text-decoration: underline; }
+.chak .chak-conta { justify-self: center; }
+.chak h2:focus { outline: none; }
