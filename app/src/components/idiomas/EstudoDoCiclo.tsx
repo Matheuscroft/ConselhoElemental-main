@@ -5,6 +5,7 @@ import type { Habit, HabitCompletion } from '@/types';
 import { completionDay } from '@/lib/cycles/completion-day';
 import { ESTADOS_DO_TOPICO, FONTES, HABILIDADES, estadoDe, topicosDe, type EstadoDoTopico, type Fonte, type Habilidade, type Idioma } from '@/lib/idiomas/idiomas';
 import { useMapas } from '@/lib/idiomas/useMapas';
+import { rotuloDoNivel } from '@/lib/idiomas/nivelamento';
 import { useAppStore } from '@/stores/appStore';
 import { sequenciaDe } from '@/stores/app/idiomas';
 import '@/pages/idiomas.css';
@@ -46,8 +47,8 @@ function Sessao({ sessao, idioma, date }: { sessao: HabitCompletion; idioma: Idi
   }}>
     {aVista.length > 0 && <label>Tópico (opcional)<select value={topicoId} onChange={event => { setTopicoId(event.target.value); setEstado(estadoDe(idioma, event.target.value)); }}>
       <option value="">Nenhum</option>
-      {emCurso.length > 0 && <optgroup label="Em estudo ou para revisar">{emCurso.map(item => <option key={item.id} value={item.id}>{item.nivel} · {item.nome}</option>)}</optgroup>}
-      {niveis.map(nivel => <optgroup key={nivel} label={nivel}>{aVista.filter(item => item.nivel === nivel && !emCurso.includes(item)).map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</optgroup>)}
+      {emCurso.length > 0 && <optgroup label="Em estudo ou para revisar">{emCurso.map(item => <option key={item.id} value={item.id}>{rotuloDoNivel(idioma.escala, item.nivel)} · {item.nome}</option>)}</optgroup>}
+      {niveis.map(nivel => <optgroup key={nivel} label={rotuloDoNivel(idioma.escala, nivel)}>{aVista.filter(item => item.nivel === nivel && !emCurso.includes(item)).map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</optgroup>)}
     </select></label>}
     {topicoId && <label>Como está esse tópico<select value={estado} onChange={event => setEstado(event.target.value as EstadoDoTopico)}>
       {ESTADOS_DO_TOPICO.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}

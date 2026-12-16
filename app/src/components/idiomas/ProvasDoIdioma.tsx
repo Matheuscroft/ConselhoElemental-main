@@ -26,10 +26,11 @@ function Linha({ idioma, prova, hoje }: { idioma: Idioma; prova: Prova; hoje: st
       {erro && <small className="idiomas-erro" role="alert">{erro}</small>}
     </div>
     <div className="idiomas-acoes">
-      {!prova.feita && <>
-        <input aria-label={`Resultado de ${prova.nome}`} placeholder="Resultado" maxLength={80} value={resultado} onChange={event => setResultado(event.target.value)} />
-        <button type="button" className="ds-elo" aria-label={`Marcar ${prova.nome} como feita`} onClick={() => salvar(true)}><Check size={16} aria-hidden="true" />Feita</button>
-      </>}
+      {/* O resultado costuma sair semanas depois da prova: o campo continua depois de marcada como feita. */}
+      <input aria-label={`Resultado de ${prova.nome}`} placeholder="Resultado" maxLength={80} value={resultado} onChange={event => setResultado(event.target.value)} />
+      {prova.feita
+        ? <button type="button" className="ds-elo" aria-label={`Guardar o resultado de ${prova.nome}`} disabled={resultado.trim() === prova.resultado} onClick={() => salvar(true)}><Check size={16} aria-hidden="true" />Guardar resultado</button>
+        : <button type="button" className="ds-elo" aria-label={`Marcar ${prova.nome} como feita`} onClick={() => salvar(true)}><Check size={16} aria-hidden="true" />Feita</button>}
       <button type="button" className="ds-elo" aria-label={`Remover ${prova.nome}`} onClick={() => removeProva(idioma.id, prova.id)}><Trash2 size={16} aria-hidden="true" /></button>
     </div>
   </li>;
