@@ -1,4 +1,6 @@
 /** The main store: its state and actions (`useAppStore` in `src/stores/appStore.ts`). */
+import type { EntradaDeItem, EntradaDeLancamento as EntradaDoCofre } from '@/lib/cofre/itens';
+import type { ItemDoCofre, Lancamento as LancamentoDoCofre } from '@/lib/cofre/tipos';
 import type { ProfileReminders, ReminderMutation } from '@/lib/reminders/profile-reminders';
 import type { PropostaDoRascunho } from '@/components/criacao/exemplos-de-criacao';
 import type { EntradaIdioma, EstadoDoTopico, Fonte, Habilidade, Idioma, Marca } from '@/lib/idiomas/idiomas';
@@ -13,6 +15,8 @@ import type { TiragemPropria } from '@/lib/oraculo/tiragens-proprias';
 import type { CuidadoDoBaralho } from '@/lib/oraculo/cuidado';
 import type { EstudoDaCarta } from '@/lib/oraculo/estudo';
 import type { MeuBaralho } from '@/lib/oraculo/meus-baralhos';
+import type { ChakraId } from '@/lib/chakras/chakras';
+import type { LeituraDosChakras } from '@/lib/chakras/leitura';
 import type { PlanoDeEstudo } from './idiomas';
 import type { Fechamento, MetaDoCeu } from '@/lib/metas-do-ceu/metas';
 import type { MomentoId, TipoDeMeta } from '@/lib/metas-do-ceu/periodos';
@@ -136,9 +140,9 @@ export interface AppState {
     habitId: string,
     timeSpentMinutes: number,
     completionDate?: Date,
-    metadata?: { startedAtCycleSeconds?: number; endedAtCycleSeconds?: number; timedSeconds?: number }
+    metadata?: { startedAtCycleSeconds?: number; endedAtCycleSeconds?: number; timedSeconds?: number; contaPeriodo?: string; contaValor?: number }
   ) => number;
-  uncompleteHabit: (habitId: string, completionDate: Date) => void;
+  uncompleteHabit: (habitId: string, completionDate: Date, contaPeriodo?: string) => void;
   undoNativeHabitCompletion: (habitId: string, logId: string) => void;
   duplicateHabit: (habitId: string) => Habit;
   moveHabitUp: (habitId: string) => void;
@@ -151,9 +155,9 @@ export interface AppState {
     habitId: string,
     timeSpentMinutes: number,
     completionDate?: Date,
-    metadata?: { startedAtCycleSeconds?: number; endedAtCycleSeconds?: number; timedSeconds?: number }
+    metadata?: { startedAtCycleSeconds?: number; endedAtCycleSeconds?: number; timedSeconds?: number; contaPeriodo?: string; contaValor?: number }
   ) => number;
-  uncompleteHabitChild: (habitId: string, completionDate: Date) => void;
+  uncompleteHabitChild: (habitId: string, completionDate: Date, contaPeriodo?: string) => void;
   toggleHabitChildExpansion: (habitId: string) => void;
   moveHabitChildUp: (habitId: string) => void;
   moveHabitChildDown: (habitId: string) => void;
@@ -272,6 +276,13 @@ export interface AppState {
   salvarBaralho: (baralho: MeuBaralho) => void;
   apagarBaralho: (id: string) => void;
 
+  // ========== CHAKRAS (src/stores/app/chakras.ts) ==========
+  leiturasDosChakras: LeituraDosChakras[];
+  guardarLeituraDosChakras: (nova: LeituraDosChakras) => void;
+  definirFocoDosChakras: (id: string, foco: ChakraId | null) => void;
+  apagarLeituraDosChakras: (id: string) => void;
+  apagarLeiturasDosChakras: () => void;
+
   // ========== METAS DO CÉU (src/stores/app/metas-do-ceu.ts) ==========
   metasDoCeu: MetaDoCeu[];
   definirMeta: (tipo: TipoDeMeta, texto: string, hemisferio?: 'north' | 'south', quando?: Date) => MetaDoCeu;
@@ -280,6 +291,30 @@ export interface AppState {
   anotarMomento: (id: string, momento: MomentoId, texto: string) => void;
   ligarMeta: (id: string, ligacao: Ligacao | null, alvo?: number) => void;
   removerMeta: (id: string) => void;
+
+  // ========== COFRE (src/stores/app/cofre.ts) ==========
+  cofreItens: ItemDoCofre[];
+  cofreLancamentos: LancamentoDoCofre[];
+  addItemDoCofre: (entrada: EntradaDeItem) => ItemDoCofre;
+  updateItemDoCofre: (id: string, entrada: EntradaDeItem) => ItemDoCofre;
+  removeItemDoCofre: (id: string) => void;
+  apagarCofre: () => void;
+  anotarNoCofre: (entrada: EntradaDoCofre) => LancamentoDoCofre;
+  mudarLancamento: (id: string, entrada: { valor: number; dia: string; descricao?: string }) => LancamentoDoCofre;
+  removeLancamento: (id: string) => void;
+  acertarSaldo: (valor: number) => LancamentoDoCofre;
+  moverNaMeta: (id: string, valor: number, sentido: 'guardar' | 'retirar') => LancamentoDoCofre;
+  importarExtrato: (linhas: readonly import('@/lib/cofre/extrato').LinhaDoExtrato[], saldo?: { valor: number; dia: string }) => void;
+  ajustarAutomatico: (itemId: string, periodo: string, ajuste: { valor: number; dia: string; naoAconteceu?: boolean }) => LancamentoDoCofre;
+  pagarNoCofre: (itemId: string, periodo: string, opcoes?: { valor?: number; dia?: string }) => LancamentoDoCofre;
+  desfazerPagamento: (itemId: string, periodo: string) => void;
+  registrarPagamentoDoCiclo: (itemId: string, periodo: string, quando: Date, valor?: number) => void;
+  removerPagamentosDoCiclo: (itemId: string, periodos: readonly string[]) => void;
+  colocarContaNosCiclos: (id: string) => Habit;
+  ligarContaAoCiclo: (id: string, habitId: string) => Habit;
+  tirarContaDosCiclos: (id: string) => void;
+  colocarRevisaoNosCiclos: () => Habit;
+  tirarRevisaoDosCiclos: () => void;
 
   // ========== ASTROLÁBIO (src/stores/app/astrologia.ts) ==========
   pessoasDoAstrolabio: Pessoa[];
@@ -314,6 +349,7 @@ export interface AppState {
   foodEntries: Lancamento[];
   pantryFoods: Alimento[];
   alimentacaoSettings: () => AlimentacaoSettings;
+  renomearCicloDoCaldeirao: () => void;
   addFood: (destino: Destino, alimento: Alimento, origem: 'taco' | 'despensa' | 'receita', quanto: Quantidade) => Lancamento;
   saveRecipe: (entrada: EntradaDeReceita, id?: string) => Alimento;
   saveSavedMeal: (nome: string, entradaIds: readonly string[]) => void;

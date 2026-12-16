@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Eye, EyeOff, Plus, Trash
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ESTADOS_DO_TOPICO, TRILHAS, contar, estadoDe, mapaDe, niveisDe, topicosDe, type EstadoDoTopico, type Idioma, type Marca } from '@/lib/idiomas/idiomas';
 import type { Trilha } from '@/lib/idiomas/mapa';
+import { rotuloDoNivel } from '@/lib/idiomas/nivelamento';
 import { useAppStore } from '@/stores/appStore';
 
 /** O nível que se abre sozinho: o primeiro com tópico em estudo; sem nenhum, o primeiro que ainda não está todo dominado. */
@@ -62,11 +63,11 @@ export function MapaDoIdioma({ idioma }: { idioma: Idioma }) {
         return <div key={nivel} className="idiomas-nivel">
           <h3><button type="button" aria-expanded={aberto} onClick={() => setAbertos(atual => aberto ? atual.filter(item => item !== nivel) : [...atual, nivel])}>
             {aberto ? <ChevronDown size={18} aria-hidden="true" /> : <ChevronRight size={18} aria-hidden="true" />}
-            <span>{nivel}{idioma.nivelDesejado === nivel ? ' · sua meta' : ''}</span>
+            <span>{rotuloDoNivel(idioma.escala, nivel)}{idioma.nivelDesejado === nivel ? ' · sua meta' : ''}</span>
             <small>domina {conta.domino} de {conta.total}{conta.estudando ? ` · ${conta.estudando} em estudo` : ''}{conta.revisar ? ` · ${conta.revisar} para revisar` : ''}</small>
           </button></h3>
           {aberto && <>
-            {conta.total > 0 && <label className="idiomas-lote">{trilha ? `Marcar ${nomeDaTrilha(trilha).toLowerCase()} de ${nivel} como` : `Marcar todo o ${nivel} como`}
+            {conta.total > 0 && <label className="idiomas-lote">{trilha ? `Marcar ${nomeDaTrilha(trilha).toLowerCase()} de ${rotuloDoNivel(idioma.escala, nivel)} como` : `Marcar todo o ${rotuloDoNivel(idioma.escala, nivel)} como`}
               <select value="" onChange={event => marcarNivel(nivel, event.target.value as EstadoDoTopico)}>
                 <option value="" disabled>Escolha</option>
                 {ESTADOS_DO_TOPICO.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}
@@ -112,7 +113,7 @@ export function MapaDoIdioma({ idioma }: { idioma: Idioma }) {
               {TRILHAS.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}
             </select></label>
             <label>Nível<select value={novo.nivel} onChange={event => setNovo({ ...novo, nivel: event.target.value })}>
-              {niveisDe(idioma).map(item => <option key={item} value={item}>{item}</option>)}
+              {niveisDe(idioma).map(item => <option key={item} value={item}>{rotuloDoNivel(idioma.escala, item)}</option>)}
             </select></label>
           </div>
           {erro && <p className="idiomas-erro" role="alert">{erro}</p>}

@@ -6,20 +6,24 @@ import {
   type NivelamentoEmCurso, type NivelamentoFeito,
 } from '@/lib/idiomas/nivelamento';
 import type { PerguntaDeNivel } from '@/lib/idiomas/nivelamento-banco';
+import { trechosPorEscrita } from '@/lib/idiomas/escrita-do-texto';
 import { useAppStore } from '@/stores/appStore';
 
 const dataBr = (dia: string) => new Date(`${dia}T12:00:00`).toLocaleDateString('pt-BR');
 /** O nível estimado como aparece na tela; sem nível, a pessoa ficou abaixo do primeiro da escala. */
 const nomeDoNivel = (idioma: Idioma, nivel: string | null) => nivel ? rotuloDoNivel(idioma.escala, nivel) : `abaixo do ${rotuloDoNivel(idioma.escala, niveisDe(idioma)[0])}`;
 
+/** O texto de uma pergunta, com o `lang` do idioma só no que está nele. */
+const noIdioma = (texto: string, lingua: string) => trechosPorEscrita(texto, lingua).map((trecho, i) => <span key={i} lang={trecho.lingua}>{trecho.texto}</span>);
+
 /** A pergunta da vez. Escolher e confirmar são dois passos, para um toque sem querer não valer. */
 function PerguntaDaVez({ pergunta, numero, lingua, aoResponder }: { pergunta: PerguntaDeNivel; numero: number; lingua: string; aoResponder: (resposta: number) => void }) {
   const [escolha, setEscolha] = useState<number | null>(null);
   return <form className="idiomas-form" onSubmit={event => { event.preventDefault(); if (escolha !== null) aoResponder(escolha); }}>
     <fieldset className="idiomas-alternativas">
-      <legend><small>Pergunta {numero}</small><strong lang={lingua}>{pergunta.enunciado}</strong></legend>
+      <legend><small>Pergunta {numero}</small><strong>{noIdioma(pergunta.enunciado, lingua)}</strong></legend>
       {pergunta.opcoes.map((opcao, posicao) => <label key={opcao}>
-        <input type="radio" name={pergunta.id} checked={escolha === posicao} onChange={() => setEscolha(posicao)} /><span lang={lingua}>{opcao}</span>
+        <input type="radio" name={pergunta.id} checked={escolha === posicao} onChange={() => setEscolha(posicao)} /><span>{noIdioma(opcao, lingua)}</span>
       </label>)}
       <label><input type="radio" name={pergunta.id} checked={escolha === NAO_SEI} onChange={() => setEscolha(NAO_SEI)} /><span>Não sei</span></label>
     </fieldset>
@@ -52,8 +56,8 @@ function Resultado({ idioma, banco, curso, lingua }: { idioma: Idioma; banco: re
       <ul className="idiomas-topicos idiomas-erros">{erros.map(pergunta => {
         const dada = curso.respostas[pergunta.id];
         return <li key={pergunta.id}><div className="idiomas-dados">
-          <strong lang={lingua}>{pergunta.enunciado}</strong>
-          <small>{nomes.get(pergunta.topicoId) ?? pergunta.topicoId} · você respondeu: {dada === NAO_SEI ? 'não sei' : pergunta.opcoes[dada]} · certa: <span lang={lingua}>{pergunta.opcoes[pergunta.certa]}</span></small>
+          <strong>{noIdioma(pergunta.enunciado, lingua)}</strong>
+          <small>{nomes.get(pergunta.topicoId) ?? pergunta.topicoId} · você respondeu: {dada === NAO_SEI ? 'não sei' : noIdioma(pergunta.opcoes[dada], lingua)} · certa: <span>{noIdioma(pergunta.opcoes[pergunta.certa], lingua)}</span></small>
           <small>{pergunta.explicacao}</small>
         </div></li>;
       })}</ul>

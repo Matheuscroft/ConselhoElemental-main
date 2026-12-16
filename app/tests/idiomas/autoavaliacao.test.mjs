@@ -8,7 +8,7 @@ const out = await build({ stdin: { contents: `export * from './src/lib/idiomas/a
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', out.outputFiles[0].text)(mod, mod.exports);
-const { FRASES, NIVEIS_DA_AUTOAVALIACAO: NIVEIS, FRASES_POR_NIVEL, MARCAS_PARA_VALER, GRADE_OFICIAL, HABILIDADES, idDaFrase, marcadasNoNivel, sugerirNivel } = mod.exports;
+const { frasesDaEscala, FRASES, NIVEIS_DA_AUTOAVALIACAO: NIVEIS, FRASES_POR_NIVEL, MARCAS_PARA_VALER, GRADE_OFICIAL, HABILIDADES, idDaFrase, marcadasNoNivel, sugerirNivel } = mod.exports;
 
 test('há três frases para cada nível de cada habilidade, sem vazia nem repetida', () => {
   assert.deepEqual(Object.keys(FRASES).sort(), HABILIDADES.map(item => item.id).sort());
@@ -44,3 +44,27 @@ test('a sugestão é o último nível, sem pular nenhum, com duas das três fras
   assert.equal(sugerirNivel('ler', marcar('ouvir', { A1: 3, A2: 3 })), null);
   assert.equal(marcadasNoNivel('escrever', 'B1', marcar('escrever', { B1: 2 })), 2);
 });
+
+test('japonês, coreano e chinês têm três frases por nível da escala deles, sem vazia nem repetida', () => {
+  for (const [escala, quantos] of [['jlpt', 5], ['topik', 6], ['hsk', 7]]) {
+    const { niveis, frases } = frasesDaEscala(escala);
+    assert.equal(niveis.length, quantos, escala);
+    assert.deepEqual(Object.keys(frases).sort(), HABILIDADES.map(item => item.id).sort(), escala);
+    for (const [habilidade, grupos] of Object.entries(frases)) {
+      assert.equal(grupos.length, quantos, `${escala} ${habilidade}`);
+      for (const grupo of grupos) assert.equal(grupo.length, FRASES_POR_NIVEL, `${escala} ${habilidade}`);
+    }
+    const todas = Object.values(frases).flat(2);
+    assert.ok(todas.every(frase => frase.trim() === frase && frase.length > 25), escala);
+    assert.equal(new Set(todas).size, todas.length, `${escala}: frase repetida`);
+  }
+});
+
+test('a sugestão segue a escala do idioma', () => {
+  const { niveis } = frasesDaEscala('jlpt');
+  assert.equal(sugerirNivel('ler', marcar('ler', { N5: 2, N4: 3 }), niveis), 'N4');
+  assert.equal(sugerirNivel('ler', marcar('ler', { N4: 3 }), niveis), null, 'sem o N5, nada conta');
+  assert.equal(sugerirNivel('ouvir', marcar('ouvir', { 1: 2, 2: 2, 3: 2 }), frasesDaEscala('topik').niveis), '3');
+  assert.equal(frasesDaEscala('cefr').frases, FRASES);
+});
+

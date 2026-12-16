@@ -112,7 +112,7 @@ export interface PeriodHabitLike {
   recurrenceConfig?: RecurrenceConfig;
   createdAt?: unknown;
   startDate?: unknown;
-  completions?: readonly { dateKey?: string; completionDate?: unknown }[];
+  completions?: readonly { dateKey?: string; completionDate?: unknown; contaPeriodo?: string }[];
 }
 
 export const isPeriodHabit = (habit: PeriodHabitLike) => habit.recurrenceType === 'PERIOD' && isScope(habit.recurrenceConfig?.per);
@@ -157,9 +157,24 @@ export function occurrenceOf(habit: PeriodHabitLike, day: string | Date): Period
 /** How many times a ciclo of a period asks for in each occurrence (3× por semana); 1 by default. */
 export const timesOf = (config: RecurrenceConfig | undefined) => Number.isInteger(config?.times) && config!.times! > 1 ? config!.times! : 1;
 
-/** The different days with a completion from the start of the window to the end of the period, in order. */
+/**
+ * Whether a stamped completion (Cofre, ADR-016: the due date it paid) belongs to a period: a day inside the week, or the
+ * month or year the period starts with.
+ */
+export const stampInPeriod = (stamp: string, period: PeriodRange) => stamp.length === 10 ? stamp >= period.start && stamp <= period.end : period.start.startsWith(stamp);
+
+/**
+ * The different days with a completion from the start of the window to the end of the period, in order. A stamped one
+ * counts for its stamp's period, on whatever day it was done; all the others count by their day, as always.
+ */
 export function daysInOccurrence(habit: PeriodHabitLike, window: PeriodWindow): string[] {
-  return [...new Set((habit.completions ?? []).map(completionKey).filter((key): key is string => !!key && key >= window.start && key <= window.period.end))].sort();
+  const days = (habit.completions ?? []).map(completion => {
+    const key = completionKey(completion);
+    if (!key) return null;
+    const counts = completion.contaPeriodo ? stampInPeriod(completion.contaPeriodo, window.period) : key >= window.start && key <= window.period.end;
+    return counts ? key : null;
+  });
+  return [...new Set(days.filter((key): key is string => !!key))].sort();
 }
 
 /** The day a ciclo of a period was done in this occurrence: the day of its N-th different completion (N = `times`). */

@@ -998,7 +998,7 @@ export const Ciclos: React.FC = () => {
   // O Sono da noite só conclui pela noite registrada: o checkbox abre o registro.
   const abrirRepouso = (habit: Habit) => { if (habit.sourceModule !== 'modulo_sono') return false; navigate(`/repouso?dia=${chaveDoDia(selectedDate)}&registrar=1`); return true; };
 
-  // O Diário da mesa só conclui pelo dia registrado: o checkbox abre o Caldeirão.
+  // O Sustento do dia só conclui pelo dia registrado: o checkbox abre o Caldeirão.
   const abrirCaldeirao = (habit: Habit) => { if (habit.sourceModule !== 'modulo_alimentacao') return false; navigate(`/caldeirao?dia=${chaveDoDia(selectedDate)}`); return true; };
 
   const handleQuickCompleteHabit = (habit: Habit) => {

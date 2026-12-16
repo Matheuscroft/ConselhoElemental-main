@@ -247,6 +247,7 @@ export function createOficioSlice(set: StoreSet, get: StoreGet) {
     removeTurnoRegistrado: (id: string) => {
       const turno = get().workShifts.find(item => item.id === id);
       if (!turno) return;
+      if (!turno.saida && get().timer.entityId === findOficioHabit(get().habits, turno.oficioId)?.id) get().stopTimer();
       set(state => ({ workShifts: state.workShifts.filter(item => item.id !== id) }));
       const habit = findOficioHabit(get().habits, turno.oficioId), date = dataDaChave(turno.dia);
       if (habit && isHabitCompletedOnDate(habit, date) && minutosDoDia(get().workShifts, turno.oficioId, turno.dia) <= 0) get().uncompleteHabit(habit.id, date);

@@ -120,7 +120,7 @@ export interface Action extends BaseItem {
   /** Clareza do Planejamento (ADR-009): when the encargo first got a future day or a period, and the Ar it paid (0 past the weekly cap). */
   planningBonus?: { amount: number; at: string; ruleset: 'air-planning-v1' };
   /** Native module that owns the item; `modulo_hidratacao` items follow the ordinary cycle rules. */
-  sourceModule?: 'modulo_treino' | 'modulo_hidratacao' | 'modulo_botica' | 'modulo_leitura' | 'modulo_mare' | 'modulo_oficio' | 'modulo_sono' | 'modulo_alimentacao' | 'modulo_idiomas';
+  sourceModule?: 'modulo_treino' | 'modulo_hidratacao' | 'modulo_botica' | 'modulo_leitura' | 'modulo_mare' | 'modulo_oficio' | 'modulo_sono' | 'modulo_alimentacao' | 'modulo_idiomas' | 'modulo_cofre';
   sourceRefId?: string;
   type: 'TASK' | 'HABIT' | 'TASK_ITEM';
   lifecycleType: ActionLifecycleType | null;
@@ -282,6 +282,11 @@ export interface HabitCompletion {
   oficio?: import('@/lib/oficio/jornada').ConclusaoDoOficio;
   /** Faísca de Fogo paid with this completion (from 01/12/2026). */
   fireSpark?: number;
+  /**
+   * Cofre only (ADR-016): which due date this completion paid (`2026-12`, `2026`, or the day for a weekly bill). It counts
+   * for that period, not for the day it was marked, so a bill due on the 3rd can be paid on the 28th of the month before.
+   */
+  contaPeriodo?: string;
   /** Done while the ciclo had no area (Matheus, 10/12/2026): its points wait, in no element, until the ciclo gets one. */
   xpGuardado?: boolean;
   plannedScoreAtCompletion?: number;

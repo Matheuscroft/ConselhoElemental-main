@@ -1,5 +1,5 @@
-import { useId, useMemo, type CSSProperties } from 'react';
-import { Link } from 'react-router-dom';
+import { useId, useMemo, useState, type CSSProperties } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Check, Plus } from 'lucide-react';
 import { useAppStore } from '@/stores/appStore';
 import type { Habit, PeriodScope, Task } from '@/types';
@@ -7,6 +7,12 @@ import {
   afterHabitStatus, dateOf, isAfterHabit, isPeriodHabit, keyOf, periodHabitStatus, toKey, periodLabel, periodTaskStatus, SCOPE_LABEL, tasksOfPeriod, windowLabel,
   type AfterHabitStatus, type PeriodHabitStatus, type PeriodRange,
 } from '@/lib/temporal/periodo';
+import { avisarPagamento, enderecoDoPagamento, mensagemDe } from '@/components/cofre/avisos';
+import { JanelaValorEDia } from '@/components/cofre/Janelas';
+import { MODULO_DO_COFRE, REVISAO, periodoDoCiclo } from '@/lib/cofre/ciclos';
+import { ocorrencias } from '@/lib/cofre/datas';
+import type { ItemDoCofre } from '@/lib/cofre/tipos';
+import { toast } from 'sonner';
 import './lista-do-periodo.css';
 
 const curto = (key: string) => `${key.slice(8, 10)}/${key.slice(5, 7)}`;
@@ -30,12 +36,12 @@ export function linhasDoPeriodo(tasks: readonly Task[], habits: readonly Habit[]
       meta: `Encargo${status?.when === 'anterior' && !task.isCompleted ? ` · veio de ${periodLabel(status.period)}` : ''}` });
   }
   for (const habit of habits) {
-    if (!isPeriodHabit(habit) || habit.recurrenceConfig.per !== range.scope || habit.sourceModule) continue;
+    if (!isPeriodHabit(habit) || habit.recurrenceConfig.per !== range.scope || (habit.sourceModule && habit.sourceModule !== MODULO_DO_COFRE)) continue;
     const status = periodHabitStatus(habit, today, range.start);
     if (!status) continue;
     const conta = status.times > 1 ? ` · ${Math.min(status.days.length, status.times)} de ${status.times}` : '';
     out.push({ tipo: 'habit', id: habit.id, titulo: habit.title, feito: !!status.doneOn, habit, status,
-      meta: `Ciclo · ${status.times > 1 ? `${status.times}× · ` : ''}${windowLabel(habit.recurrenceConfig)}${conta}${status.doneOn ? ` · feito em ${curto(status.doneOn)}` : atual ? ` · ${ESTADO[status.state]}` : ''}` });
+      meta: `${habit.sourceModule === MODULO_DO_COFRE ? 'Cofre' : 'Ciclo'} · ${status.times > 1 ? `${status.times}× · ` : ''}${windowLabel(habit.recurrenceConfig)}${conta}${status.doneOn ? ` · feito em ${curto(status.doneOn)}` : atual ? ` · ${ESTADO[status.state]}` : ''}` });
   }
   if (range.scope === 'week') for (const habit of habits) {
     if (!isAfterHabit(habit) || habit.sourceModule) continue;
@@ -69,6 +75,10 @@ export function ListaDoPeriodo({ range, hoje = new Date(), compacta = false, soP
   const completeHabit = useAppStore(state => state.completeHabit);
   const uncompleteHabit = useAppStore(state => state.uncompleteHabit);
   const today = keyOf(hoje);
+  const cofreItens = useAppStore(state => state.cofreItens);
+  const navigate = useNavigate();
+  /** A conta de valor estimado (a luz) confirma o valor antes de marcar. */
+  const [aConfirmar, setAConfirmar] = useState<{ conta: ItemDoCofre; periodo: string; valor: number } | null>(null);
   const linhas = useMemo(() => linhasDoPeriodo(tasks, habits, range, today), [tasks, habits, range, today]);
 
   const alternar = (linha: Linha) => {
@@ -82,13 +92,35 @@ export function ListaDoPeriodo({ range, hoje = new Date(), compacta = false, soP
       else completeHabit(linha.id, linha.habit.plannedTimeMinutes ?? 0, hoje);
       return;
     }
+    // Cofre: the check is the payment of that due date; unchecking gives the money back.
+    const conta = linha.habit.sourceModule === MODULO_DO_COFRE && linha.habit.sourceRefId !== REVISAO ? cofreItens.find(item => item.id === linha.habit.sourceRefId) : undefined;
+    if (conta) {
+      const periodo = periodoDoCiclo(conta, dateOf(linha.status.window.start));
+      const acoes = useAppStore.getState();
+      try {
+        if (linha.feito) { acoes.desfazerPagamento(conta.id, periodo); return; }
+        const valor = ocorrencias(conta, linha.status.window.period.start, linha.status.window.period.end).at(0)?.valor ?? conta.valor;
+        if (conta.estimado) setAConfirmar({ conta, periodo, valor });
+        else pagarConta(conta, periodo, valor, today);
+      } catch (erro) { toast.error(mensagemDe(erro)); }
+      return;
+    }
     // One check per day: today's is undone if there is one; otherwise it adds today, or (all done) undoes the last.
     const { days, doneOn } = linha.status;
     if (days.includes(today)) uncompleteHabit(linha.id, dateOf(today));
     else if (!doneOn) completeHabit(linha.id, linha.habit.plannedTimeMinutes ?? 0, hoje);
     else uncompleteHabit(linha.id, dateOf(days.at(-1)!));
   };
-  return <VistaDoPeriodo range={range} today={today} linhas={linhas} compacta={compacta} soPendentes={soPendentes} onAlternar={alternar} />;
+  function pagarConta(conta: ItemDoCofre, periodo: string, valor: number, dia: string) {
+    const feito = useAppStore.getState().pagarNoCofre(conta.id, periodo, { valor, dia });
+    avisarPagamento(conta.nome, feito.valor, () => navigate(enderecoDoPagamento(conta.id, periodo)));
+  }
+  return <>
+    <VistaDoPeriodo range={range} today={today} linhas={linhas} compacta={compacta} soPendentes={soPendentes} onAlternar={alternar} />
+    {aConfirmar && <JanelaValorEDia titulo={`Paguei ${aConfirmar.conta.nome}`} descricao="O valor muda todo mês: confirme quanto veio." acao="Paguei"
+      valorInicial={aConfirmar.valor} diaInicial={today} aoFechar={() => setAConfirmar(null)}
+      aoSalvar={(valor, dia) => pagarConta(aConfirmar.conta, aConfirmar.periodo, valor, dia)} />}
+  </>;
 }
 
 /** What the list draws, from its lines. Pure: the store stays with `ListaDoPeriodo`. */

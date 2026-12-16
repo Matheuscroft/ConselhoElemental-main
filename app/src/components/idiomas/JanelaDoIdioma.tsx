@@ -3,6 +3,7 @@ import { Bandeira, BandeiraDe } from './Bandeira';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { BANDEIRAS_DO_IDIOMA, CATALOGO, HABILIDADES, bandeiraDe, niveisDe, temMapaPronto, type Habilidade, type Idioma } from '@/lib/idiomas/idiomas';
 import { ESCALAS } from '@/lib/idiomas/mapa';
+import { rotuloDoNivel } from '@/lib/idiomas/nivelamento';
 import { useAppStore } from '@/stores/appStore';
 
 /** `codigo` vazio: um idioma fora do catálogo, com o nome que a pessoa der. */
@@ -30,7 +31,8 @@ function Formulario({ idioma, aoFechar, aoSalvar }: { idioma?: Idioma; aoFechar:
     ? { codigo: idioma.codigo ?? '', nome: idioma.nome, motivo: idioma.motivo, nivelDesejado: idioma.nivelDesejado ?? '', bandeira: bandeiraDe(idioma) ?? '', foco: idioma.foco ?? [] }
     : { codigo: livres[0]?.codigo ?? '', nome: '', motivo: '', nivelDesejado: '', bandeira: '', foco: [] });
   const [erro, setErro] = useState('');
-  const niveis = idioma ? niveisDe(idioma) : ESCALAS[CATALOGO.find(item => item.codigo === rascunho.codigo)?.escala ?? 'cefr'];
+  const escala = idioma?.escala ?? CATALOGO.find(item => item.codigo === rascunho.codigo)?.escala ?? 'cefr';
+  const niveis = idioma ? niveisDe(idioma) : ESCALAS[escala];
 
   const opcoes = BANDEIRAS_DO_IDIOMA[rascunho.codigo] ?? [];
 
@@ -71,7 +73,7 @@ function Formulario({ idioma, aoFechar, aoSalvar }: { idioma?: Idioma; aoFechar:
     </div>
     <label>Nível desejado (opcional)<select value={rascunho.nivelDesejado} onChange={event => setRascunho({ ...rascunho, nivelDesejado: event.target.value })}>
       <option value="">Sem meta de nível</option>
-      {niveis.map(nivel => <option key={nivel} value={nivel}>{nivel}</option>)}
+      {niveis.map(nivel => <option key={nivel} value={nivel}>{rotuloDoNivel(escala, nivel)}</option>)}
     </select></label>
     {erro && <p className="idiomas-erro" role="alert">{erro}</p>}
     <div className="idiomas-acoes">

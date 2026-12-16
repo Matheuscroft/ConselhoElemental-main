@@ -244,10 +244,10 @@ test('fase 3: nível por habilidade, palavras com revisão espaçada, provas, li
   s().ligarLivroAoIdioma(ingles.id, livro1.id, false);
   assert.deepEqual(agora().livros, [livro2.id]);
 
-  s().addPalavra(ingles.id, { termo: '=SOMA(A1)', traducao: 'diz "oi", e segue' });
+  s().addPalavra(ingles.id, { termo: '=SOMA(A1)', traducao: 'diz "oi"; e segue' });
   const csv = palavrasEmCsv(agora());
-  assert.ok(csv.startsWith('palavra,traducao,exemplo,entrou_em,proxima_revisao,acertos,erros\r\n'));
-  assert.ok(csv.includes(`'=SOMA(A1),"diz ""oi"", e segue"`), 'texto com cara de fórmula ganha aspa; vírgula e aspas são protegidas');
+  assert.ok(csv.startsWith('\uFEFFpalavra;traducao;exemplo;entrou_em;proxima_revisao;acertos;erros\r\n'), 'marca de UTF-8 e ponto e vírgula, para o Excel em português');
+  assert.ok(csv.includes(`'=SOMA(A1);"diz ""oi""; e segue"`), 'texto com cara de fórmula ganha aspa; ponto e vírgula e aspas são protegidos');
   const arquivo = exportarIdioma(agora(), topicosDe(agora()), [{ id: livro2.id, titulo: 'Grammar in Use' }], hoje);
   assert.deepEqual([arquivo.idioma, arquivo.palavras.length, arquivo.provas.length, arquivo.livros], ['Inglês', 2, 2, ['Grammar in Use']]);
   assert.ok(arquivo.topicos.length > 100 && arquivo.topicos[0].estado === 'nao-vi' && !('id' in arquivo.topicos[0]));

@@ -5,7 +5,7 @@ import { build } from 'esbuild';
 import { fixture } from '../backup/load-progress.mjs';
 import { createAccountDatabase, userQuery } from '../backup/load-account-db.mjs';
 
-// Caldeirão (ADR-011), fase 1: metas e limites de segurança, os alimentos, o ciclo "Diário da mesa" (+10 de Terra pelo dia
+// Caldeirão (ADR-011), fase 1: metas e limites de segurança, os alimentos, o ciclo "Sustento do dia" (+10 de Terra pelo dia
 // registrado), a Harmonia, a falta de marcos, o peso da Hidratação, a cópia e a sincronização.
 const empacotar = async conteudo => {
   const out = await build({ stdin: { contents: conteudo, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', write: false,
@@ -102,7 +102,7 @@ test('com o ciclo, +10 de Terra e a Faísca pelo dia registrado; desfazer o regi
   const prana = s().user.pranaLevel;
   const habit = s().putCaldeiraoInCycles();
   assert.deepEqual([habit.title, habit.areaId, habit.subareaId, habit.elementId, habit.baseValue, habit.plannedTimeMinutes],
-    ['Diário da mesa', 'area-nutricao', 'sub-nutricao-alimentacao-saudavel', 'terra', 10, 0]);
+    ['Sustento do dia', 'area-nutricao', 'sub-nutricao-alimentacao-saudavel', 'terra', 10, 0]);
   assert.equal(s().putCaldeiraoInCycles().id, habit.id, 'um ciclo só');
   comer(s, 'cafe'); comer(s, 'almoco');
   s().completeHabit(habit.id, 0);
@@ -248,4 +248,19 @@ test('o complemento do IBGE: citado, sem repetir nome (nem o da TACO) e dentro d
     assert.ok(resto.slice(0, 4).every(v => v === null || (v >= 0 && v <= 100)), codigo);
   }
   assert.deepEqual(ibge.alimentos.find(linha => linha[0] === '7900101'), ['7900101', 'Leite de vaca integral', 60, 4.5, 3.2, 3.2, 0, 40]);
+});
+
+test('o ciclo com o nome antigo ganha o atual, sem mexer em pontos; um nome dado pela pessoa fica', async () => {
+  const { core } = fixture();
+  const s = () => core.getState();
+  s().putCaldeiraoInCycles();
+  comer(s, 'almoco');
+  s().updateHabit(ciclo(s).id, { title: 'Diário da mesa' });
+  const antes = [ciclo(s).completions, xp(s)];
+  s().renomearCicloDoCaldeirao();
+  assert.equal(ciclo(s).title, 'Sustento do dia');
+  assert.deepEqual([ciclo(s).completions, xp(s)], antes);
+  s().updateHabit(ciclo(s).id, { title: 'Minha mesa' });
+  s().renomearCicloDoCaldeirao();
+  assert.equal(ciclo(s).title, 'Minha mesa');
 });

@@ -108,6 +108,8 @@ export interface TurnoRegistrado {
   entrada: string; saida: string | null;
   pausas: { de: string; ate: string | null }[];
   origem: 'ponto' | 'previsto';
+  /** "Ainda estou trabalhando": até quando o turno aberto não é tratado como esquecido. */
+  confirmadoAte?: string;
 }
 /** O que a conclusão do dia guarda (ADR-008): minutos e versão usados, de onde vieram, e a autoavaliação, que nunca muda pontos. */
 export interface ConclusaoDoOficio {

@@ -71,3 +71,38 @@ export function saidaEscrita(hora: string, entrada: Date, agora: Date): Date {
   if (saida > agora) throw new Error('Esse horário ainda não chegou.');
   return saida;
 }
+
+/** Turno aberto esquecido: 2 h depois do fim previsto; sem horário previsto, 16 h depois da entrada. */
+export const FOLGA_DO_ESQUECIDO_MIN = 120;
+export const LIMITE_SEM_PREVISTO_MIN = 16 * 60;
+/** Um turno não passa de 24 h (a trava do ADR-008). */
+export const MAXIMO_DO_TURNO_MIN = 24 * 60;
+
+export interface Esquecido {
+  /** O fim previsto, se o dia tinha horário e ele é depois da entrada. */
+  previsto: Date | null;
+  /** Se ainda dá para responder "ainda estou trabalhando" (menos de 24 h de turno). */
+  podeContinuar: boolean;
+}
+
+export function turnoEsquecido(oficio: Oficio, excecoes: readonly Excecao[], aberto: Pick<TurnoRegistrado, 'entrada' | 'confirmadoAte'>, agora: Date): Esquecido | null {
+  const entrada = new Date(aberto.entrada), dia = chaveDoDia(entrada);
+  const fins = [-1, 0].flatMap(passo => janelasDoDia(oficio, excecoes, somarDiasNaChave(dia, passo)))
+    .filter(item => item.fim > entrada && minutos(entrada, item.inicio) < 12 * 60).map(item => item.fim.getTime());
+  const previsto = fins.length ? new Date(Math.max(...fins)) : null;
+  const decorrido = minutos(entrada, agora), maximo = decorrido >= MAXIMO_DO_TURNO_MIN;
+  const passou = previsto ? minutos(previsto, agora) > FOLGA_DO_ESQUECIDO_MIN : decorrido > LIMITE_SEM_PREVISTO_MIN;
+  if (!passou && !maximo) return null;
+  if (!maximo && aberto.confirmadoAte && new Date(aberto.confirmadoAte) > agora) return null;
+  return { previsto, podeContinuar: !maximo };
+}
+
+/** A saída que a pessoa escreveu com data e hora: depois da entrada, até 24 h depois dela e nunca no futuro. */
+export function saidaDoEsquecido(texto: string, entrada: Date, agora: Date): Date {
+  const saida = new Date(texto);
+  if (Number.isNaN(saida.getTime())) throw new Error('Escreva o dia e a hora em que você saiu.');
+  if (saida <= entrada) throw new Error('A saída precisa ser depois da entrada.');
+  if (saida > agora) throw new Error('Esse horário ainda não chegou.');
+  if (minutos(entrada, saida) > MAXIMO_DO_TURNO_MIN) throw new Error('Um turno não passa de 24 horas.');
+  return saida;
+}

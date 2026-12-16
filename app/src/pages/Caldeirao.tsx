@@ -77,8 +77,8 @@ export function Caldeirao() {
         <h1>Caldeirão</h1>
         <div className="caldeirao-acoes">
           {ciclo
-            ? <button type="button" className="ds-elo" onClick={() => agir(useAppStore.getState().takeCaldeiraoOutOfCycles, 'O Diário da mesa saiu dos Ciclos. Registrar continua funcionando, sem pontos.')}>Tirar dos Ciclos</button>
-            : <button type="button" className="ds-botao" onClick={() => agir(() => { useAppStore.getState().putCaldeiraoInCycles(); }, `O Diário da mesa entrou nos Ciclos. Cada dia registrado soma ${BASE_DO_CALDEIRAO} de Terra.`)}>Colocar nos Ciclos</button>}
+            ? <button type="button" className="ds-elo" onClick={() => agir(useAppStore.getState().takeCaldeiraoOutOfCycles, 'O Sustento do dia saiu dos Ciclos. Registrar continua funcionando, sem pontos.')}>Tirar dos Ciclos</button>
+            : <button type="button" className="ds-botao" onClick={() => agir(() => { useAppStore.getState().putCaldeiraoInCycles(); }, `O Sustento do dia entrou nos Ciclos. Cada dia registrado soma ${BASE_DO_CALDEIRAO} de Terra.`)}>Colocar nos Ciclos</button>}
         </div>
         {!ciclo && <p className="caldeirao-dica">Fora dos Ciclos o registro funciona, mas não soma pontos.</p>}
       </header>

@@ -142,11 +142,12 @@ export function exportarIdioma(idioma: Idioma, topicos: readonly TopicoDoIdioma[
 /** Uma célula de CSV; texto que começaria como fórmula de planilha ganha uma aspa simples na frente. */
 const celula = (valor: string | number) => {
   const dado = String(valor), seguro = /^[=+\-@\t\r]/.test(dado) ? `'${dado}` : dado;
-  return /[",\n\r]/.test(seguro) ? `"${seguro.replace(/"/g, '""')}"` : seguro;
+  return /[";,\n\r]/.test(seguro) ? `"${seguro.replace(/"/g, '""')}"` : seguro;
 };
 
+/** Com a marca de UTF-8 e `;` entre as colunas, para o Excel em português abrir com acentos e em colunas. */
 export function palavrasEmCsv(idioma: Idioma): string {
   const linhas = [['palavra', 'traducao', 'exemplo', 'entrou_em', 'proxima_revisao', 'acertos', 'erros'],
     ...(idioma.palavras ?? []).map(item => [item.termo, item.traducao, item.exemplo, item.criadaEm, item.proxima, item.acertos, item.erros])];
-  return linhas.map(linha => linha.map(celula).join(',')).join('\r\n') + '\r\n';
+  return `\uFEFF${linhas.map(linha => linha.map(celula).join(';')).join('\r\n')}\r\n`;
 }

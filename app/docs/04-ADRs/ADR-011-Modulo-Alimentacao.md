@@ -40,7 +40,7 @@ O capítulo [07-Principios-de-UX-e-Fluxos](../02-Platform-Architecture/07-Princi
 
 ### Como as decisões entram no motor
 
-Sem regra nova, como a Hidratação e o Repouso: um ciclo diário **"Diário da mesa"** (nome provisório; `sourceModule: 'modulo_alimentacao'`), em Nutrição › Alimentação saudável, que se conclui sozinho quando o dia fica **registrado** e paga a base do ciclo comum (10 de Terra), sem régua de tempo. O motor hoje dá marcos de semana e mês a todo ciclo (`src/lib/domain/ledger.ts`): a fase 1 precisa excluir este ciclo.
+Sem regra nova, como a Hidratação e o Repouso: um ciclo diário **"Sustento do dia"** (`sourceModule: 'modulo_alimentacao'`), em Nutrição › Alimentação saudável, que se conclui sozinho quando o dia fica **registrado** e paga a base do ciclo comum (10 de Terra), sem régua de tempo. O motor hoje dá marcos de semana e mês a todo ciclo (`src/lib/domain/ledger.ts`): a fase 1 precisa excluir este ciclo.
 
 - **Dia registrado**: cada refeição principal que a pessoa escolheu como sua (por exemplo café da manhã, almoço e jantar) tem pelo menos um lançamento **ou** está marcada como "não comi", e o dia tem pelo menos um lançamento de alimento. Lanches são opcionais e não bloqueiam. "Não comi" é registro honesto (jejum, dia corrido) e conta.
 - Apagar lançamentos até uma refeição principal ficar vazia desfaz a conclusão e tira os pontos; completar conclui.
@@ -156,7 +156,7 @@ Rota própria (`/caldeirao`), aberta pela subárea Alimentação saudável nos P
 ## Em aberto
 
 - ~~SQL das tabelas da fase 1~~: mostrado a Matheus, aprovado e aplicado em 10/12/2026 (`sync_alimentacao`).
-- Nome do ciclo: "Diário da mesa" segue provisório.
+- ~~Nome do ciclo~~: "Sustento do dia" (Matheus, 16/12/2026); substitui o provisório "Diário da mesa".
 - **IA (fase 2)**: função própria `caldeirao-ler` (Gemini, API Interactions, `store: false`), com consentimento na tela a cada envio. No plano gratuito o Google pode usar o que é enviado; a escolha do plano é de Matheus. **Desligada em 10/12/2026**: a tela avisa que a função vem depois. **Matheus, 14/12/2026: a IA será implementada futuramente; até lá, funcionalidade futura.**
 - **Botica → Caldeirão (decidido por Matheus em 11/12/2026)**: um suplemento pode ser ligado a um alimento, receita ou refeição salva. Ao marcar a dose, o app pergunta ("Lançar", "Foi diferente", "Só marcar"); nada entra sozinho. Desmarcar ou pular apaga o que a dose lançou. O estoque continua sendo só o do item da Botica. Sem regra de pontos nova.
 - **Hidratação**: quem é o dono do lançamento de uma bebida com caloria.

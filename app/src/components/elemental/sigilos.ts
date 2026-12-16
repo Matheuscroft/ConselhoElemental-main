@@ -203,6 +203,12 @@ export const SIGILOS: Record<string, Sigilo> = {
     nucleo: 'M5.5 11v3a6.5 6.5 0 0 0 13 0v-3Z',
     ornamento: 'M9 3.5L8 5.5L10 7L9 8.5 M15 3.5L14 5.5L16 7L15 8.5 M12 2h.01',
   },
+  // O cofre: a porta com o segredo no meio e os pés.
+  cofre: {
+    traco: 'M4 4.5h16v14H4Z M12 8a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7Z M12 8v2 M12 13v2 M8.5 11.5h2 M13.5 11.5h2 M6.5 18.5v2 M17.5 18.5v2',
+    nucleo: 'M12 8a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7Z',
+    ornamento: 'M6 6.5h.01 M18 6.5h.01 M6 16.5h.01 M18 16.5h.01 M12 2h.01',
+  },
   // A maré: o sol baixo sobre duas ondas.
   mare: {
     traco: 'M12 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5Z M3 14a3 3 0 0 1 4.5 0 3 3 0 0 0 4.5 0 3 3 0 0 1 4.5 0 3 3 0 0 0 4.5 0 M3 19a3 3 0 0 1 4.5 0 3 3 0 0 0 4.5 0 3 3 0 0 1 4.5 0 3 3 0 0 0 4.5 0',
@@ -237,6 +243,12 @@ export const SIGILOS: Record<string, Sigilo> = {
     ornamento: 'M12 1.5v1.5 M12 21v1.5 M1.5 12H3 M21 12h1.5 M5.6 5.6 6.6 6.6 M18.4 5.6 17.4 6.6 M5.6 18.4 6.6 17.4 M18.4 18.4 17.4 17.4',
   },
   // Duas cartas abertas em leque, com um losango na da frente.
+  // Os chakras: o eixo com três centros e a flor no alto.
+  chakras: {
+    traco: 'M12 8v13 M12 2l2 3-2 3-2-3Z M9.5 11.5a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0-5 0Z M9.5 17.5a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0-5 0Z',
+    nucleo: 'M12 2l2 3-2 3-2-3Z',
+    ornamento: 'M6 5h.01 M18 5h.01 M5 11.5h.01 M19 11.5h.01 M6 17.5h.01 M18 17.5h.01',
+  },
   oraculo: {
     traco: 'M9 5h9.5v14.5H9Z M9 7.5 4.5 9 8 19.5 M13.75 9 16 12.25 13.75 15.5 11.5 12.25Z',
     nucleo: 'M13.75 9 16 12.25 13.75 15.5 11.5 12.25Z',
