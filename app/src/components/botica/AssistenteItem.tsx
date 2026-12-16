@@ -80,7 +80,7 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
   </div>;
   const telaAparencia = <fieldset className="botica-aparencia">
     <legend className="botica-sr">Aparência</legend>
-    <div className="botica-aparencia-topo"><PilulaIcone forma={r.forma} aparencia={r.aparencia} tamanho={72} rotulo="Prévia do ícone" />
+    <div className="botica-aparencia-topo"><PilulaIcone forma={r.forma} aparencia={r.aparencia} nome={r.nome} tamanho={72} rotulo="Prévia do ícone" />
       {r.aparencia && <button type="button" className="ds-elo" onClick={() => aoMudar({ aparencia: null })}>Voltar ao padrão</button>}</div>
     {r.forma === 'comprimido' && <><small>Formato</small><div role="radiogroup" aria-label="Formato do comprimido" className="botica-formatos">
       {FORMATOS_COMPRIMIDO.map(f => <button key={f.id} type="button" role="radio" aria-checked={atual.formato === f.id} className="ds-elo" onClick={() => muda({ formato: f.id })}>{f.rotulo}</button>)}
@@ -154,7 +154,7 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
     ...(r.mesa?.alvo ? [{ id: 'estoque' as const, rotulo: 'Caldeirão', valor: 'Perguntar ao marcar a dose' }] : []),
   ];
   const telaRevisar = <>
-    <div className="botica-revisao-topo"><PilulaIcone forma={r.forma} aparencia={r.aparencia} tamanho={52} /><strong>{r.nome.trim() || 'Sem nome'}</strong></div>
+    <div className="botica-revisao-topo"><PilulaIcone forma={r.forma} aparencia={r.aparencia} nome={r.nome} tamanho={52} /><strong>{r.nome.trim() || 'Sem nome'}</strong></div>
     <dl className="botica-revisao">
       {linhas.map((linha, i) => <div key={`${linha.rotulo}${i}`}>
         <dt>{linha.rotulo}</dt><dd>{linha.valor}</dd>

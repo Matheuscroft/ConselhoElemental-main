@@ -52,7 +52,7 @@ export function DosesDoCiclo({ habit, date }: { habit: Habit; date: Date }) {
           <button type="button" role="checkbox" aria-checked={!!registro} className="doses-alveolo" data-estado={estado} onClick={marcar}
             aria-label={`Dose das ${horario.hora}, ${quantidade}: ${rotulo}`}>
             <span className="doses-bolha" aria-hidden="true">
-              {registro ? <Check size={22} strokeWidth={2.6} /> : <PilulaIcone forma={item.forma} aparencia={item.aparencia} tamanho={24} />}
+              {registro ? <Check size={22} strokeWidth={2.6} /> : <PilulaIcone forma={item.forma} aparencia={item.aparencia} nome={item.nome} tamanho={26} />}
             </span>
             <span className="doses-texto"><strong>{horario.hora}</strong><small>{comum ? rotulo : `${quantidade}, ${rotulo}`}</small></span>
           </button>

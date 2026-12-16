@@ -243,3 +243,19 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
 .botica-progresso span[data-feito] { background: linear-gradient(90deg, var(--bot-ouro-escuro), var(--bot-ouro)); }
 .botica-tipo { border-radius: 14px; }
 .botica-tipo[aria-checked='true'] { border-color: var(--bot-ouro); background: linear-gradient(180deg, rgb(var(--el-gold) / .22), rgb(var(--el-gold) / .06)); }
+
+/* Segunda mão: o frasco maior, com a sombra do desenho, e o acabamento do que sobrava simples. */
+.bot-frasco { inline-size: 62px; block-size: 62px; background: radial-gradient(circle at 35% 28%, #2a6a52, #0b1a15 75%); box-shadow: 0 0 0 2px rgb(var(--el-canvas)), 0 0 0 3px rgb(var(--el-gold) / .3), 0 6px 12px -4px #000c, inset 0 1px 0 #ffffff26; }
+.botica-pilula { filter: drop-shadow(0 1.5px 1.5px #0009); }
+.botica-aparencia-topo .botica-pilula, .botica-revisao-topo .botica-pilula { filter: drop-shadow(0 3px 3px #000a); }
+.bot-dose-corpo, .bot-item-id { gap: 14px; }
+.botica-filtros { align-items: stretch; }
+.botica-filtros label { display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; padding-inline: 14px; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 999px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); cursor: pointer; }
+.botica-filtros input[type='checkbox'] { accent-color: var(--bot-ouro); inline-size: 18px; block-size: 18px; }
+.botica-mensagem:not(:empty) { padding: 10px 14px; border: 1px solid rgb(var(--el-gold) / .35); border-radius: var(--ds-radius-control); background: rgb(var(--el-gold) / .08); color: var(--bot-ouro-claro); }
+.botica-mensagem[data-erro]:not(:empty) { border-color: var(--bot-ouro); }
+.botica-vazio { padding: 18px 16px; text-align: center; border: 1px dashed rgb(var(--el-gold) / .35); border-radius: var(--ds-radius-panel); }
+.botica-lista { border-color: var(--bot-ouro-escuro); background: linear-gradient(180deg, rgb(var(--el-gold) / .06), transparent), rgb(var(--el-canvas) / .6); }
+.botica-validade, .botica-aviso-item { padding: 6px 12px; border-radius: 999px; border: 1px solid rgb(var(--el-gold) / .3); inline-size: fit-content; max-inline-size: 100%; }
+.botica-doses, .botica-itens { gap: 14px; }
+@media (hover: hover) { .botica-item:hover, .botica-dose.ds-linha:hover { border-color: var(--bot-ouro); } }

@@ -162,7 +162,7 @@ export function Botica() {
           const agivel = !item.arquivado && !pausadoAgora(item);
           const quandoDe = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number), quando = new Date(dia.data); quando.setHours(h, m, 0, 0); return quando; };
           return <li key={`${item.id}:${horario.id}`} className="ds-linha botica-dose" data-estado={dose.estado}>
-            <span className="bot-dose-corpo"><span className="bot-frasco"><PilulaIcone forma={item.forma} aparencia={item.aparencia} /></span><span className="bot-dose-texto"><strong>{item.nome}</strong> <small>{horario.hora} · {rotuloDose(item, horario.dose)}</small>
+            <span className="bot-dose-corpo"><span className="bot-frasco"><PilulaIcone forma={item.forma} aparencia={item.aparencia} nome={item.nome} tamanho={40} /></span><span className="bot-dose-texto"><strong>{item.nome}</strong> <small>{horario.hora} · {rotuloDose(item, horario.dose)}</small>
               {dia.ehHoje && situacaoDaValidade(item, hoje)?.vencida && <small className="botica-marco" role="status">Embalagem vencida: confira antes de {verboDe(item.forma).infinitivo}</small>}
               {dose.estado === 'tomada' && dose.registradaEm && <small className="botica-marco">{cap(verboDe(item.forma).passado)} às {hora(dose.registradaEm)}</small>}
               {dose.estado === 'pulada' && <small className="botica-marco">Pulada</small>}
@@ -198,7 +198,7 @@ export function Botica() {
             const sit = semCompras ? null : situacaoDoEstoque(item, estoque);
             const usos = settings.usos.filter(u => u.itemId === item.id && u.dateKey === chave);
             return <li key={item.id} className="botica-item" data-arquivado={item.arquivado || undefined}>
-              <div className="botica-item-topo"><div className="bot-item-id"><span className="bot-frasco"><PilulaIcone forma={item.forma} aparencia={item.aparencia} /></span><span className="bot-dose-texto"><strong>{item.nome}</strong>
+              <div className="botica-item-topo"><div className="bot-item-id"><span className="bot-frasco"><PilulaIcone forma={item.forma} aparencia={item.aparencia} nome={item.nome} tamanho={40} /></span><span className="bot-dose-texto"><strong>{item.nome}</strong>
                 <small>{[descreverCompostos(item), formaDe(item.forma).rotulo, CATEGORIAS.find(c => c.valor === item.categoria)?.rotulo].filter(Boolean).join(' · ')}</small></span></div>
                 <span className="botica-acoes">
                   <button type="button" className="ds-elo" aria-label={`Editar ${item.nome}`} onClick={() => abrirEdicao(item)}><PencilLine size={16} aria-hidden="true" />Editar</button>
