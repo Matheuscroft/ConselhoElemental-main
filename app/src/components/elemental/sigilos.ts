@@ -243,6 +243,12 @@ export const SIGILOS: Record<string, Sigilo> = {
     ornamento: 'M12 1.5v1.5 M12 21v1.5 M1.5 12H3 M21 12h1.5 M5.6 5.6 6.6 6.6 M18.4 5.6 17.4 6.6 M5.6 18.4 6.6 17.4 M18.4 18.4 17.4 17.4',
   },
   // Duas cartas abertas em leque, com um losango na da frente.
+  // Os chakras: o eixo com três centros e a flor no alto.
+  chakras: {
+    traco: 'M12 8v13 M12 2l2 3-2 3-2-3Z M9.5 11.5a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0-5 0Z M9.5 17.5a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0-5 0Z',
+    nucleo: 'M12 2l2 3-2 3-2-3Z',
+    ornamento: 'M6 5h.01 M18 5h.01 M5 11.5h.01 M19 11.5h.01 M6 17.5h.01 M18 17.5h.01',
+  },
   oraculo: {
     traco: 'M9 5h9.5v14.5H9Z M9 7.5 4.5 9 8 19.5 M13.75 9 16 12.25 13.75 15.5 11.5 12.25Z',
     nucleo: 'M13.75 9 16 12.25 13.75 15.5 11.5 12.25Z',

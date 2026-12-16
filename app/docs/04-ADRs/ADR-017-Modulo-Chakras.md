@@ -1,7 +1,7 @@
 ---
 title: "ADR-017: Módulo Chakras"
 date: "2026-12-16"
-status: "Aceito — desenho e decisões aprovados por Matheus em 16/12/2026; nenhuma fase começou; textos em rascunho"
+status: "Aceito — desenho e decisões aprovados por Matheus em 16/12/2026; fase 1 construída em 16/12/2026, ainda não publicada (migração `sync_chakras` aplicada em 16/12/2026); textos em rascunho"
 ---
 
 # ADR-017: Módulo Chakras
@@ -36,7 +36,10 @@ O desenho abaixo foi aprovado em conjunto, em três fases. O que está marcado c
 | `coronario` | Coronário | Sahasrara | sentido | Além dos elementos | área Espiritualidade, Astrolábio | `sukhasana`, `savasana` |
 
 - O elemento aparece só como tradição. **Não muda a área nem o elemento de nada no app:** Relacionamentos e Família continuam de Água, embora o cardíaco seja de Ar.
-- Antes de publicar a fase 1, conferir a coluna do elemento numa tradução do *Ṣaṭ-cakra-nirūpaṇa* (a de John Woodroffe, em *The Serpent Power*, é de 1919) e citar a fonte aqui. Ela ainda não foi conferida.
+- **Fonte do elemento**, conferida em 16/12/2026: *Ṣaṭ-cakra-nirūpaṇa* na tradução de Arthur Avalon (John Woodroffe), *The Serpent Power*, 1919 ([texto no archive.org](https://archive.org/stream/TheSerpentPowerByArthurAvalon/The%20Serpent%20Power%20by%20Arthur%20Avalon_djvu.txt), lido por OCR, páginas aproximadas).
+  - Terra (verso 5, com nota), Água (verso 15, com nota), Fogo (verso 19), Ar (verso 22) e Éter (versos 28-29): confirmados no texto e nas notas.
+  - Mente no Ajna: confirmada só pelo comentário (versos 32 e 40), não pelo verso.
+  - **Sahasrara: a tradução não lhe dá elemento nenhum** (versos 40-49). "Além dos elementos" é leitura nossa dessa ausência, não uma frase da fonte.
 - **Origem:** o sistema ocidental atual se formou entre o fim do século XIX e o século XX, e as cores do arco-íris não estão nas fontes indianas ([Kurt Leland, revista Quest](https://www.theosophical.org/publications/quest-magazine/the-rainbow-body-how-the-western-chakra-system-came-to-be)). A tela "Sobre os chakras" diz isso em poucas palavras.
 
 ## A leitura (fase 1)
@@ -144,6 +147,16 @@ A figura é desenho próprio, sem gênero definido. Os pontos usam as cores do a
 - Respostas, estados e notas são íntimos: não aparecem em notificação, no Santuário nem em texto para IA. IA no módulo fica como funcionalidade futura.
 - O módulo não deduz que a pessoa está mal. "Sobre os chakras" e o fim da leitura trazem a linha "Precisa conversar?", com o mesmo contato do CVV usado na Maré, sempre igual, sejam quais forem as respostas.
 - O app não sugere trocar cuidado de saúde por prática.
+
+## O que a construção da fase 1 fixou
+
+- **Textos novos, também em rascunho:** "Os sete" tem descrições próprias de falta, equilíbrio e excesso (`src/lib/chakras/chakras.ts`), para a ficha não mostrar as frases da leitura nem dirigir a resposta.
+- **Ordem das frases:** fixa, a mesma para todos, com os tipos e os chakras misturados em cada passo (`src/lib/chakras/frases.ts`).
+- **Concluir** pede uma escolha nas 21 frases, nem que seja "Prefiro não responder". O foco sugerido já vem gravado na leitura e pode ser trocado.
+- **Rascunho:** no aparelho, por personagem; não vai para a conta nem para a cópia.
+- **O que não é leitura** (práticas e notas, fases 2 e 3) entra na mesma lista com o campo `tipo` (`pratica` ou `nota`), que vira o `kind` da linha. A fase 1 guarda essas linhas sem mostrar nem apagar.
+- **Convite da lunação:** aparece em "Agora" quando a última leitura é anterior à Lua Nova em curso.
+- **Aba** "Sobre" (o título dentro dela é "Sobre os chakras"). A entrada pela subárea Meditação e as cores do arco-íris nos pontos ficaram como estavam propostas.
 
 ## Fases
 

@@ -15,6 +15,8 @@ import type { TiragemPropria } from '@/lib/oraculo/tiragens-proprias';
 import type { CuidadoDoBaralho } from '@/lib/oraculo/cuidado';
 import type { EstudoDaCarta } from '@/lib/oraculo/estudo';
 import type { MeuBaralho } from '@/lib/oraculo/meus-baralhos';
+import type { ChakraId } from '@/lib/chakras/chakras';
+import type { LeituraDosChakras } from '@/lib/chakras/leitura';
 import type { PlanoDeEstudo } from './idiomas';
 import type { Fechamento, MetaDoCeu } from '@/lib/metas-do-ceu/metas';
 import type { MomentoId, TipoDeMeta } from '@/lib/metas-do-ceu/periodos';
@@ -273,6 +275,13 @@ export interface AppState {
   baralhosDoOraculo: MeuBaralho[];
   salvarBaralho: (baralho: MeuBaralho) => void;
   apagarBaralho: (id: string) => void;
+
+  // ========== CHAKRAS (src/stores/app/chakras.ts) ==========
+  leiturasDosChakras: LeituraDosChakras[];
+  guardarLeituraDosChakras: (nova: LeituraDosChakras) => void;
+  definirFocoDosChakras: (id: string, foco: ChakraId | null) => void;
+  apagarLeituraDosChakras: (id: string) => void;
+  apagarLeiturasDosChakras: () => void;
 
   // ========== METAS DO CÉU (src/stores/app/metas-do-ceu.ts) ==========
   metasDoCeu: MetaDoCeu[];

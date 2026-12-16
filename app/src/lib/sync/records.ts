@@ -21,7 +21,7 @@ const record = (value: unknown): value is Data => !!value && typeof value === 'o
 export const SYNC_TABLES = ['profile', 'actions', 'goals', 'goal_items', 'sequences', 'sequence_items', 'events', 'drafts',
   'custom_areas', 'workout_exercises', 'workout_templates', 'workout_sessions', 'body_measurements', 'workout_ratings', 'books', 'mood_entries',
   'work_jobs', 'work_exceptions', 'work_shifts', 'sleep_entries', 'food_entries', 'pantry_foods', 'languages', 'oracle_entries', 'period_goals', 'astro_entries',
-  'finance_items', 'finance_entries'] as const;
+  'finance_items', 'finance_entries', 'chakra_entries'] as const;
 export type SyncTable = typeof SYNC_TABLES[number];
 
 export interface SyncRow {
@@ -176,6 +176,8 @@ export function toRecords(states: SavedStates): SyncRow[] {
   // Cofre (ADR-016): one row per income, bill, subscription or debt, and one per money movement or typed balance.
   items(core.cofreItens ?? [], 'cofreItens').forEach((item, index) => add('finance_items', idOf(item, 'cofreItens'), idOf(item, 'cofreItens', 'kind'), null, index, item));
   items(core.cofreLancamentos ?? [], 'cofreLancamentos').forEach((item, index) => add('finance_entries', idOf(item, 'cofreLancamentos'), idOf(item, 'cofreLancamentos', 'kind'), null, index, item));
+  // Chakras (ADR-017): one row per reading. What the next phases keep in the same list says so in `tipo`.
+  items(core.leiturasDosChakras ?? [], 'leiturasDosChakras').forEach((item, index) => add('chakra_entries', idOf(item, 'leiturasDosChakras'), item.tipo === 'pratica' || item.tipo === 'nota' ? item.tipo : 'leitura', null, index, item));
   items(core.customAreas, 'customAreas').forEach((item, index) => add('custom_areas', idOf(item, 'customAreas'), 'area', null, index, item));
   if (!record(core.customSubareas)) fail('customSubareas não é um objeto');
   const subareas = core.customSubareas as Data;
@@ -272,6 +274,7 @@ export function fromRecords(rows: readonly SyncRow[]): SavedStates {
     ...(of('astro_entries', 'diario').length ? { diarioDoCeu: datas('astro_entries', 'diario') } : {}),
     ...(of('finance_items').length ? { cofreItens: datas('finance_items') } : {}),
     ...(of('finance_entries').length ? { cofreLancamentos: datas('finance_entries') } : {}),
+    ...(of('chakra_entries').length ? { leiturasDosChakras: datas('chakra_entries') } : {}),
     user: profile.user,
     onboarding: profile.onboarding,
     customSubareas: subareas,
