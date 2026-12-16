@@ -42,7 +42,7 @@ export function RegistroDeSono({ tipo, dia: diaInicial, editando, inicial, aoFec
   return <form className="repouso-registro" onSubmit={salvar} noValidate>
     <button type="button" className="ds-elo" onClick={() => aoFechar()}><ArrowLeft size={16} aria-hidden="true" />Voltar</button>
     <h1>{editando ? (ehNoite ? 'Corrigir a noite' : 'Corrigir o cochilo') : (ehNoite ? 'Registrar a noite' : 'Registrar um cochilo')}</h1>
-    <p className="repouso-dica">{ehNoite ? 'O período principal de sono, em qualquer horário. Ele conta no dia em que você acordou.' : 'O cochilo fica guardado à parte e não soma para a meta da noite.'}</p>
+    {!ehNoite && <p className="repouso-dica">O cochilo fica guardado à parte e não soma para a meta da noite.</p>}
 
     {inicial && !ehNoite && <p className="repouso-dica" role="note">A noite de hoje já está registrada, então esta vela fica como cochilo.</p>}
     {costume && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { setDormiu(costume.dorme); setAcordou(costume.acorda); }}><Sparkles size={16} aria-hidden="true" />Meu costume: {costume.dorme} às {costume.acorda}</button>}

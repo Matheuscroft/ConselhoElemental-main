@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ChevronLeft, ChevronRight, Flame, Check, Minus, Moon, PencilLine, Plus, Settings2, Sunrise, Trash2 } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Flame, Check, Moon, PencilLine, Plus, Settings2, Sunrise, Trash2 } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
 import { areaHref } from '@/components/elemental/navigation';
 import { Lua } from '@/components/repouso/Lua';
@@ -10,14 +10,13 @@ import { RegistroDeSono } from '@/components/repouso/RegistroDeSono';
 import { SonoCurto } from '@/components/repouso/SonoCurto';
 import { AvisosDePush } from '@/components/botica/AvisosDePush';
 import { useAvisosDoAparelho } from '@/components/botica/useAvisosDoAparelho';
-import { CarrosselDeHora } from '@/components/ui/CarrosselDeHora';
 import { Abas } from '@/components/ui/Abas';
 import { Dica } from '@/components/ui/Dica';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { AjustesDoSono } from '@/components/repouso/AjustesDoSono';
 import { gravarHoraDeDormir, lerHoraDeDormir } from '@/lib/push/dormir';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import {
-  AREA_SONO, BASE_DO_REPOUSO, DIAS_PARA_TRAS, NOITES_PARA_APOIO, PASSO_DA_META, QUALIDADES, abaixoDaMeta, bateuAMeta, chaveDoDia, cochilosDoDia,
+  AREA_SONO, BASE_DO_REPOUSO, DIAS_PARA_TRAS, NOITES_PARA_APOIO, QUALIDADES, abaixoDaMeta, bateuAMeta, chaveDoDia, cochilosDoDia,
   dataDaChave, diasAntes, duracao, faixaDaMeta, horaLocal, idadeEm, metaEm, noiteDoDia, sugerirProfissional, lerRepouso, ultimosDias,
   periodo, type RegistroDeSono as Registro, type TipoDeSono,
 } from '@/lib/repouso/noites';
@@ -243,48 +242,16 @@ export function Repouso() {
 
       </div>}
 
-      {/* Sempre montado: desligar o lembrete também precisa chegar ao servidor. */}
-      <AvisosDePush avisos={avisos} oculto={!lembrar || aba !== 'noite'} aoAvisar={texto => setMensagem(texto)} explicacao="Ligue para receber o lembrete de dormir com o app fechado." />
+      {/* Sempre montado (desligar o lembrete também precisa chegar ao servidor); remonta ao fechar os ajustes para reler se os avisos foram ligados. */}
+      <AvisosDePush key={String(ajustes)} avisos={avisos} oculto aoAvisar={texto => setMensagem(texto)} />
 
-      <Sheet open={ajustes} onOpenChange={setAjustes}>
-        <SheetContent side="bottom" className="elemental-system repouso repouso-folha">
-          <SheetHeader><SheetTitle>Ajustes do sono</SheetTitle><SheetDescription>Meta, lembrete, Ciclos e seus dados.</SheetDescription></SheetHeader>
-      <section aria-labelledby={`${id}-meta`}>
-        <div className="ds-secao"><h2 id={`${id}-meta`}>Meta</h2></div>
-        <div className="repouso-meta">
-          <button type="button" className="ds-elo" aria-label="Diminuir 15 minutos" disabled={meta <= faixa.minimo} onClick={() => setMetaDoSono(meta - PASSO_DA_META)}><Minus size={18} aria-hidden="true" /></button>
-          <output aria-live="polite"><b>{duracao(meta)}</b><small>por noite</small></output>
-          <button type="button" className="ds-elo" aria-label="Aumentar 15 minutos" disabled={meta >= faixa.maximo} onClick={() => setMetaDoSono(meta + PASSO_DA_META)}><Plus size={18} aria-hidden="true" /></button>
-        </div>
-        <span className="repouso-trilho" aria-hidden="true"><i style={{ inlineSize: `${(meta - faixa.minimo) / Math.max(1, faixa.maximo - faixa.minimo) * 100}%` }} /></span>
-        <p className="repouso-dica">Recomendado {idade === null ? 'para adultos' : `na sua idade (${faixa.rotulo})`}: {duracao(faixa.minimo)} a {duracao(faixa.maximo)}. Vale para as próximas noites.</p>
-        {idade === null && <p className="repouso-dica">Informe sua data de nascimento no menu do topo para a faixa certa.</p>}
-        <p className="repouso-fontes">Fontes: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4434546/" target="_blank" rel="noreferrer">AASM/SRS 2015 (adultos)</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/27250809/" target="_blank" rel="noreferrer">AASM 2016 (crianças e adolescentes)</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/29073412/" target="_blank" rel="noreferrer">National Sleep Foundation 2015 (faixa máxima)</a></p>
-      </section>
-
-      <section aria-labelledby={`${id}-lembrete`}>
-        <div className="ds-secao"><h2 id={`${id}-lembrete`}>Lembrete de dormir</h2>
-          {lembrar && <button type="button" className="ds-elo" onClick={() => definirLembrete('')}>Desligar</button>}</div>
-        {lembrar ? <CarrosselDeHora rotulo="Hora de dormir" value={lembrar} onChange={definirLembrete} />
-          : <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => definirLembrete(costume?.dorme ?? '22:30')}><Moon size={16} aria-hidden="true" />Lembrar de dormir</button>}
-        {lembrar && <p className="repouso-dica">O aviso só chega com as notificações ligadas neste aparelho, na aba Noite.</p>}
-      </section>
-      <section aria-label="Ciclos">
-      <div className="repouso-ciclos">
-        <p>{ciclo ? 'O Sono da noite está nos Ciclos.' : 'Fora dos Ciclos o registro funciona, mas não soma pontos.'}</p>
-        {ciclo
-          ? <button type="button" className="ds-elo" onClick={() => { takeRepousoOutOfCycles(); setMensagem('O Sono da noite saiu dos Ciclos. Registrar continua funcionando, sem pontos.'); }}>Tirar dos Ciclos</button>
-          : <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { putRepousoInCycles(); setMensagem('O Sono da noite entrou nos Ciclos. Cada noite que bater a meta soma pontos de Terra.'); }}>Colocar nos Ciclos</button>}
-      </div>
-
-      </section>
-      {registros.length > 0 && <section aria-labelledby={`${id}-dados`}>
-        <h2 id={`${id}-dados`}>Seus dados</h2>
-        <p className="repouso-dica">Os registros são seus, e as notas nunca aparecem em aviso.</p>
-        <button type="button" className="ds-elo" onClick={() => setApagar('todos')}><Trash2 size={16} aria-hidden="true" />Apagar todos os registros</button>
-      </section>}
-        </SheetContent>
-      </Sheet>
+      <AjustesDoSono aberta={ajustes} aoFechar={() => setAjustes(false)} meta={meta} faixa={faixa} idade={idade} aoMudarMeta={setMetaDoSono}
+        lembrete={lembrar} aoMudarLembrete={definirLembrete} sugestao={costume?.dorme ?? '22:30'} avisos={avisos} aoAvisar={texto => setMensagem(texto)}
+        noCiclo={!!ciclo} aoMudarCiclo={() => {
+          if (ciclo) { takeRepousoOutOfCycles(); setMensagem('O Sono da noite saiu dos Ciclos. Registrar continua funcionando, sem pontos.'); }
+          else { putRepousoInCycles(); setMensagem('O Sono da noite entrou nos Ciclos. Cada noite que bater a meta soma pontos de Terra.'); }
+        }}
+        temRegistros={registros.length > 0} aoApagarTudo={() => setApagar('todos')} />
     </div>
 
     <AlertDialog open={apagar !== null} onOpenChange={aberto => { if (!aberto) setApagar(null); }}>
