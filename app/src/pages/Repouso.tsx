@@ -1,14 +1,20 @@
 import { useEffect, useId, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ChevronLeft, ChevronRight, Flame, Minus, Moon, PencilLine, Plus, Sunrise, Trash2 } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Flame, Minus, Moon, PencilLine, Plus, Settings2, Sunrise, Trash2 } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
 import { areaHref } from '@/components/elemental/navigation';
-import { Barras } from '@/components/repouso/Barras';
 import { Lua } from '@/components/repouso/Lua';
 import { LuasDoMes } from '@/components/repouso/LuasDoMes';
 import { RelogioDaNoite } from '@/components/repouso/RelogioDaNoite';
 import { RegistroDeSono } from '@/components/repouso/RegistroDeSono';
 import { SonoCurto } from '@/components/repouso/SonoCurto';
+import { AvisosDePush } from '@/components/botica/AvisosDePush';
+import { useAvisosDoAparelho } from '@/components/botica/useAvisosDoAparelho';
+import { CarrosselDeHora } from '@/components/ui/CarrosselDeHora';
+import { Abas } from '@/components/ui/Abas';
+import { Dica } from '@/components/ui/Dica';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { gravarHoraDeDormir, lerHoraDeDormir } from '@/lib/push/dormir';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import {
   AREA_SONO, BASE_DO_REPOUSO, DIAS_PARA_TRAS, NOITES_PARA_APOIO, PASSO_DA_META, QUALIDADES, abaixoDaMeta, bateuAMeta, chaveDoDia, cochilosDoDia,
@@ -53,7 +59,11 @@ export function Repouso() {
     const relogio = setInterval(() => setTique(n => n + 1), 60_000);
     return () => clearInterval(relogio);
   }, [deitouEm]);
-  const [periodoDasBarras, setPeriodo] = useState<7 | 30>(7);
+  const [ajustes, setAjustes] = useState(false);
+  const [lembrar, setLembrar] = useState(() => lerHoraDeDormir());
+  const definirLembrete = (hora: string) => { gravarHoraDeDormir(hora); setLembrar(hora); };
+  const avisos = useAvisosDoAparelho(lembrar);
+  const aba = params.get('aba') === 'historico' ? 'historico' as const : 'noite' as const;
   const [curtoDispensado, setCurtoDispensado] = useState(() => ler(CHAVE_DO_SONO_CURTO) !== null);
   const [curtoAberto, setCurtoAberto] = useState(false);
   const [apoioDispensadoEm, setApoioDispensadoEm] = useState(() => ler(CHAVE_DO_APOIO));
@@ -69,6 +79,7 @@ export function Repouso() {
 
   const faixaDeDias = Array.from({ length: 7 }, (_, i) => diasAntes(fimDaFaixa, 6 - i));
   const escolher = (chave: string) => setParams(chave === hoje ? {} : { dia: chave }, { replace: true });
+  const irParaAba = (nova: 'noite' | 'historico') => setParams({ ...(selecionado === hoje ? {} : { dia: selecionado }), ...(nova === 'historico' ? { aba: nova } : {}) }, { replace: true });
   const mover = (dias: number) => { const novo = diasAntes(fimDaFaixa, -dias); setFimDaFaixa(chaveDoDia(novo) > hoje ? new Date() : novo); };
   const fechar = (dia?: string) => {
     setForm(null);
@@ -110,8 +121,9 @@ export function Repouso() {
   const metaDoDia = noite?.metaMinutos ?? meta;
   const despertar = deitouEm ? new Date(deitouEm.getTime() + meta * 60_000) : null;
   const queimado = deitouEm ? Math.min(1, (agora.getTime() - deitouEm.getTime()) / 60_000 / meta) : 0;
+  // Vindo do histórico: volta para a aba da noite já no dia escolhido.
   const abrirDia = (chave: string) => { setFimDaFaixa(dataDaChave(chave)); escolher(chave); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-  const costume = ritmo(ultimosDias(registros, agora, periodoDasBarras).flatMap(item => item.noite ? [item.noite] : []));
+  const costume = ritmo(ultimosDias(registros, agora, 30).flatMap(item => item.noite ? [item.noite] : []));
   const situacao = !noite ? (selecionado === hoje ? 'A noite de hoje espera o registro.' : 'Sem registro neste dia.')
     : bateuAMeta(noite) ? 'Lua cheia: meta batida.' : `Faltaram ${duracao(metaDoDia - noite.minutos)} para a lua encher.`;
 
@@ -119,9 +131,14 @@ export function Repouso() {
     <div className="elemental-system repouso">
       <nav aria-label="Navegação do Repouso"><Link className="ds-elo" to={areaHref('terra', AREA_SONO)}><ArrowLeft size={16} aria-hidden="true" />Sono &amp; Recuperação</Link></nav>
       <header className="repouso-topo">
-        <h1>Repouso</h1>
-        <p>Seu sono, noite a noite.</p>
+        <div><h1>Repouso</h1>
+          <p>Seu sono, noite a noite.</p></div>
+        <button type="button" className="repouso-engrenagem" aria-label="Ajustes do Repouso" onClick={() => setAjustes(true)}><Settings2 size={20} aria-hidden="true" /></button>
       </header>
+      <Abas base={id} rotulo="Seções do Repouso" ativa={aba} aoMudar={irParaAba} abas={[{ id: 'noite', rotulo: 'Noite' }, { id: 'historico', rotulo: 'Histórico' }]} />
+      <p className="repouso-mensagem" role="status">{mensagem}</p>
+      {aba === 'noite' ? <div role="tabpanel" aria-labelledby={`${id}-aba-noite`}>
+      <Dica chave="repouso-vela">Ao deitar, toque em “Vou dormir”. De manhã, “Acordei” preenche os horários.</Dica>
 
       <section aria-labelledby={`${id}-dias`} className="repouso-dias">
         <h2 id={`${id}-dias`} className="sr-only">Dias</h2>
@@ -156,7 +173,6 @@ export function Repouso() {
         <RelogioDaNoite key={`${selecionado}-${noite?.id ?? ''}`} inicio={noite ? minutoDoDia(new Date(noite.inicio)) : null} minutos={noite?.minutos ?? 0} meta={metaDoDia}
           rotulo={rotuloDoDia(selecionado, hoje)} legenda={noite ? `Dormiu ${duracao(noite.minutos)}, das ${horaLocal(noite.inicio)} às ${horaLocal(noite.fim)}` : 'Sem registro'} />
         <p className="repouso-situacao" data-meta={noite ? (bateuAMeta(noite) ? 'sim' : 'nao') : undefined}>{situacao}</p>
-        <p className="repouso-mensagem" role="status">{mensagem}</p>
         {podeRegistrar
           ? <div className="repouso-acoes">
             {!noite && <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setForm({ tipo: 'noite' })}><Plus size={16} aria-hidden="true" />Registrar a noite</button>}
@@ -173,21 +189,13 @@ export function Repouso() {
         <button type="button" className="ds-elo" onClick={() => { gravar(CHAVE_DO_APOIO, hoje); setApoioDispensadoEm(hoje); }}>Agora não</button>
       </aside>}
 
-      <div className="repouso-ciclos">
-        <p>{ciclo ? 'O Sono da noite está nos Ciclos.' : 'Fora dos Ciclos o registro funciona, mas não soma pontos.'}</p>
-        {ciclo
-          ? <button type="button" className="ds-elo" onClick={() => { takeRepousoOutOfCycles(); setMensagem('O Sono da noite saiu dos Ciclos. Registrar continua funcionando, sem pontos.'); }}>Tirar dos Ciclos</button>
-          : <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { putRepousoInCycles(); setMensagem('O Sono da noite entrou nos Ciclos. Cada noite que bater a meta soma pontos de Terra.'); }}>Colocar nos Ciclos</button>}
-      </div>
-
+      {!ciclo && <button type="button" className="ds-elo repouso-sem-ciclo" onClick={() => setAjustes(true)}>Fora dos Ciclos: registrar não soma pontos</button>}
+      {lembrar && <AvisosDePush avisos={avisos} aoAvisar={texto => setMensagem(texto)} explicacao="Ligue para receber o lembrete de dormir com o app fechado." />}
+      </div> : <div role="tabpanel" aria-labelledby={`${id}-aba-historico`}>
       <section aria-labelledby={`${id}-barras`}>
-        <div className="ds-secao"><h2 id={`${id}-barras`}>{periodoDasBarras === 7 ? 'Semana' : 'Mês'}</h2>
-          <button type="button" className="ds-elo" onClick={() => setPeriodo(periodoDasBarras === 7 ? 30 : 7)}>Ver {periodoDasBarras === 7 ? 'o mês' : 'a semana'}</button></div>
-        {periodoDasBarras === 7
-          ? <><Barras registros={registros} dias={7} aoEscolher={abrirDia} />
-            <p className="repouso-dica">O traço dourado é a meta de cada noite. Toque numa barra para abrir o dia.</p></>
-          : <><LuasDoMes registros={registros} meta={meta} escolhido={selecionado} aoEscolher={abrirDia} />
-            <p className="repouso-dica">Lua cheia é meta batida. Toque numa lua para abrir o dia.</p></>}
+        <div className="ds-secao"><h2 id={`${id}-barras`}>Últimos 30 dias</h2></div>
+        <LuasDoMes registros={registros} meta={meta} escolhido={selecionado} aoEscolher={abrirDia} />
+        <p className="repouso-dica">Lua cheia é meta batida.</p>
         {costume && <dl className="repouso-ritmo" aria-label={`Seu ritmo nos últimos ${periodoDasBarras} dias`}>
           <div><dt>Média</dt><dd>{duracao(costume.media)}</dd></div>
           <div><dt>Costuma dormir</dt><dd>{costume.dorme}</dd></div>
@@ -213,6 +221,11 @@ export function Repouso() {
           : <button type="button" className="ds-elo" onClick={() => setCurtoAberto(true)}>O que o sono curto faz</button>}
       </section>
 
+      </div>}
+
+      <Sheet open={ajustes} onOpenChange={setAjustes}>
+        <SheetContent side="bottom" className="elemental-system repouso repouso-folha">
+          <SheetHeader><SheetTitle>Ajustes do sono</SheetTitle><SheetDescription>Meta, lembrete, Ciclos e seus dados.</SheetDescription></SheetHeader>
       <section aria-labelledby={`${id}-meta`}>
         <div className="ds-secao"><h2 id={`${id}-meta`}>Meta</h2></div>
         <div className="repouso-meta">
@@ -221,18 +234,33 @@ export function Repouso() {
           <button type="button" className="ds-elo" aria-label="Aumentar 15 minutos" disabled={meta >= faixa.maximo} onClick={() => setMetaDoSono(meta + PASSO_DA_META)}><Plus size={18} aria-hidden="true" /></button>
         </div>
         <span className="repouso-trilho" aria-hidden="true"><i style={{ inlineSize: `${(meta - faixa.minimo) / Math.max(1, faixa.maximo - faixa.minimo) * 100}%` }} /></span>
-        <p className="repouso-dica">Recomendado {idade === null ? 'para adultos' : `na sua idade (${faixa.rotulo})`}: de {duracao(faixa.minimo)} a {duracao(faixa.maximo)}. Não dá para ficar abaixo disso. Vale para as próximas noites.</p>
-        <p className="repouso-dica">{idade === null
-          ? 'Sem data de nascimento no perfil, a faixa é a de adulto. Informe a sua no menu do topo.'
-          : 'Sua data de nascimento é guardada na conta quando você usa o módulo, para a meta valer em todos os aparelhos.'}</p>
+        <p className="repouso-dica">Recomendado {idade === null ? 'para adultos' : `na sua idade (${faixa.rotulo})`}: {duracao(faixa.minimo)} a {duracao(faixa.maximo)}. Vale para as próximas noites.</p>
+        {idade === null && <p className="repouso-dica">Informe sua data de nascimento no menu do topo para a faixa certa.</p>}
         <p className="repouso-fontes">Fontes: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4434546/" target="_blank" rel="noreferrer">AASM/SRS 2015 (adultos)</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/27250809/" target="_blank" rel="noreferrer">AASM 2016 (crianças e adolescentes)</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/29073412/" target="_blank" rel="noreferrer">National Sleep Foundation 2015 (faixa máxima)</a></p>
       </section>
 
+      <section aria-labelledby={`${id}-lembrete`}>
+        <div className="ds-secao"><h2 id={`${id}-lembrete`}>Lembrete de dormir</h2>
+          {lembrar && <button type="button" className="ds-elo" onClick={() => definirLembrete('')}>Desligar</button>}</div>
+        {lembrar ? <CarrosselDeHora rotulo="Hora de dormir" value={lembrar} onChange={definirLembrete} />
+          : <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => definirLembrete(costume?.dorme ?? '22:30')}><Moon size={16} aria-hidden="true" />Lembrar de dormir</button>}
+      </section>
+      <section aria-label="Ciclos">
+      <div className="repouso-ciclos">
+        <p>{ciclo ? 'O Sono da noite está nos Ciclos.' : 'Fora dos Ciclos o registro funciona, mas não soma pontos.'}</p>
+        {ciclo
+          ? <button type="button" className="ds-elo" onClick={() => { takeRepousoOutOfCycles(); setMensagem('O Sono da noite saiu dos Ciclos. Registrar continua funcionando, sem pontos.'); }}>Tirar dos Ciclos</button>
+          : <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { putRepousoInCycles(); setMensagem('O Sono da noite entrou nos Ciclos. Cada noite que bater a meta soma pontos de Terra.'); }}>Colocar nos Ciclos</button>}
+      </div>
+
+      </section>
       {registros.length > 0 && <section aria-labelledby={`${id}-dados`}>
         <h2 id={`${id}-dados`}>Seus dados</h2>
         <p className="repouso-dica">Os registros são seus, e as notas nunca aparecem em aviso.</p>
         <button type="button" className="ds-elo" onClick={() => setApagar('todos')}><Trash2 size={16} aria-hidden="true" />Apagar todos os registros</button>
       </section>}
+        </SheetContent>
+      </Sheet>
     </div>
 
     <AlertDialog open={apagar !== null} onOpenChange={aberto => { if (!aberto) setApagar(null); }}>

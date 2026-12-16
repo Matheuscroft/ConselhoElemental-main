@@ -38,7 +38,7 @@ export function RelogioDaNoite({ inicio, minutos, meta, rotulo, legenda }: {
         const a = ponto(hora * 60, 103, C), b = ponto(hora * 60, hora % 6 === 0 ? 97 : 100, C);
         return <line key={hora} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#c59a46" strokeOpacity={hora % 6 === 0 ? .95 : .45} strokeWidth={hora % 6 === 0 ? 2 : 1} />;
       })}
-      {HORAS.map(([hora, texto]) => { const p = ponto(hora * 60, 75, C); return <text key={hora} x={p.x} y={p.y} textAnchor="middle" dominantBaseline="central" fontSize="10" fill="#b9a878">{texto}</text>; })}
+      {HORAS.map(([hora, texto]) => { const p = ponto(hora * 60, 75, C); return <text key={hora} x={p.x} y={p.y} textAnchor="middle" dominantBaseline="central" fontSize="12" fill="#b9a878">{texto}</text>; })}
       <circle cx={C} cy={C} r="92" fill="none" stroke="#f4eacb" strokeOpacity=".08" strokeWidth="9" />
       {inicio === null ? null : <>
         <path className="repouso-relogio-arco" d={arco(inicio, minutos, 92, C)} pathLength={1} fill="none" strokeWidth="9" strokeLinecap="round" />
@@ -50,8 +50,8 @@ export function RelogioDaNoite({ inicio, minutos, meta, rotulo, legenda }: {
       </>}
       <circle cx={C} cy={C - 22} r="17" fill="#f4eacb" fillOpacity=".08" stroke="#f4eacb" strokeOpacity=".25" />
       {inicio !== null && <path d={lua(Math.min(1, minutos / meta), 17, 0)} transform={`translate(${C} ${C - 22})`} fill="#f4eacb" />}
-      <text x={C} y={C + 20} textAnchor="middle" fontSize="28" fill="#f6efdc" style={{ fontFamily: 'var(--ds-font-heading)' }}>{inicio === null ? '–' : duracao(minutos)}</text>
-      <text x={C} y={C + 40} textAnchor="middle" fontSize="11" fill="#b9a878">meta {duracao(meta)}</text>
+      <text x={C} y={C + 20} textAnchor="middle" fontSize="28" fill="#f6efdc" style={{ fontFamily: 'var(--ds-font-body)', fontWeight: 600 }}>{inicio === null ? '–' : duracao(minutos)}</text>
+      <text x={C} y={C + 40} textAnchor="middle" fontSize="13" fill="#b9a878">meta {duracao(meta)}</text>
     </g>
   </svg>;
 }

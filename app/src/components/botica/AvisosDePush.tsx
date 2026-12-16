@@ -14,7 +14,7 @@ const TEXTO: Record<Exclude<EstadoDoPush, 'indisponivel' | 'sem-chave'>, string>
  * Liga e desliga o aviso com o app fechado. Some por inteiro enquanto o aparelho não suporta ou a chave do servidor
  * não está configurada: nada é pedido ao navegador sem a pessoa tocar no botão.
  */
-export function AvisosDePush({ avisos, aoAvisar }: { avisos: readonly AvisoDePush[]; aoAvisar: (texto: string, erro: boolean) => void }) {
+export function AvisosDePush({ avisos, aoAvisar, explicacao }: { avisos: readonly AvisoDePush[]; aoAvisar: (texto: string, erro: boolean) => void; /** Troca o texto do estado desligado. */ explicacao?: string }) {
   const [estado, setEstado] = useState<EstadoDoPush | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const conta = useContext(AccountConnectionContext)?.account ?? null;
@@ -54,6 +54,6 @@ export function AvisosDePush({ avisos, aoAvisar }: { avisos: readonly AvisoDePus
     <div className="ds-secao"><h2 id="botica-push-titulo">Avisos com o app fechado</h2>
       {estado !== 'bloqueado' && <button type="button" className="ds-elo" aria-pressed={ligado} disabled={ocupado} onClick={() => void alternar()}>
         {ligado ? <BellOff size={16} aria-hidden="true" /> : <Bell size={16} aria-hidden="true" />}{ligado ? 'Desligar' : 'Ligar neste aparelho'}</button>}</div>
-    <p className="botica-limites">{TEXTO[estado]}</p>
+    <p className="botica-limites">{estado === 'desligado' && explicacao ? explicacao : TEXTO[estado]}</p>
   </section>;
 }

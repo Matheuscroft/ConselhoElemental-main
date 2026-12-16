@@ -386,3 +386,13 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
 .botica-horario .hora-carrossel { order: 1; }
 
 .bot-tomei-as { flex: 1 1 100%; min-inline-size: 0; display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: 8px 12px; }
+
+/* Menos moldura dentro de moldura, ações com hierarquia e números na fonte do texto. */
+.bot-painel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-ritmo-secao); min-inline-size: 0; }
+.botica-item { box-shadow: none; }
+.bot-rolo-texto { border-inline: 0; padding-inline: 4px; background: none; }
+.bot-rolo::before, .bot-rolo::after { block-size: 5px; }
+.bot-rolo-acoes { display: flex; align-items: center; gap: 8px; }
+.bot-rolo-acoes .ds-botao { flex: 1; }
+.bot-mais { flex: none; display: grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: 50%; border: 1px solid rgb(var(--el-gold) / .35); background: none; color: rgb(var(--el-gold)); cursor: pointer; }
+.botica-item .bot-dose-texto strong, .botica-dose .bot-dose-texto strong { font-family: var(--ds-font-body); font-weight: 600; font-variant: normal; letter-spacing: 0; }

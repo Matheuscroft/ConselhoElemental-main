@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Clock } from 'lucide-react';
 import { CampoHora } from '@/components/cycles/CampoHora';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import './carrossel-de-hora.css';
 
 const HORAS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
@@ -41,23 +42,28 @@ function Fileira({ rotulo, itens, valor, aoEscolher }: { rotulo: string; itens: 
 }
 
 /**
- * Hora do dia como ficha que abre um carrossel de hora e minuto (minutos de 5 em 5). O minuto exato
- * continua nos seletores de baixo. `value` e `onChange` usam "HH:MM".
+ * Hora do dia como ficha que sobe uma folha com o carrossel de hora e minuto (minutos de 5 em 5).
+ * O minuto exato fica a um toque. `value` e `onChange` usam "HH:MM".
  */
-export function CarrosselDeHora({ value, onChange, rotulo, inicialAberto = false }: {
-  value: string; onChange: (value: string) => void; rotulo: string; inicialAberto?: boolean;
-}) {
-  const [aberto, setAberto] = useState(inicialAberto);
+export function CarrosselDeHora({ value, onChange, rotulo }: { value: string; onChange: (value: string) => void; rotulo: string }) {
+  const [aberto, setAberto] = useState(false), [exato, setExato] = useState(false);
   const [hora, minuto] = /^([01]\d|2[0-3]):([0-5]\d)$/.test(value) ? value.split(':') : ['', ''];
   const minutos = !minuto || DE_CINCO.includes(minuto) ? DE_CINCO : [...DE_CINCO, minuto].sort();
   return <>
-    <button type="button" className="hora-ficha" aria-expanded={aberto} aria-label={`${rotulo}: ${value || 'sem horário'}`} onClick={() => setAberto(!aberto)}>
+    <button type="button" className="hora-ficha" aria-haspopup="dialog" aria-label={`${rotulo}: ${value || 'sem horário'}`} onClick={() => setAberto(true)}>
       <Clock size={16} aria-hidden="true" /><b>{value || '--:--'}</b><ChevronDown size={16} aria-hidden="true" />
     </button>
-    {aberto && <div className="hora-carrossel">
-      <Fileira rotulo="Hora" itens={HORAS} valor={hora || '08'} aoEscolher={h => onChange(`${h}:${minuto || '00'}`)} />
-      <Fileira rotulo="Minuto" itens={minutos} valor={minuto || '00'} aoEscolher={m => onChange(`${hora || '08'}:${m}`)} />
-      <div className="hora-exata"><span>Minuto exato</span><CampoHora rotulo={rotulo} value={value} onChange={onChange} /></div>
-    </div>}
+    <Sheet open={aberto} onOpenChange={setAberto}>
+      <SheetContent side="bottom" className="elemental-system hora-folha">
+        <SheetHeader><SheetTitle>{rotulo}</SheetTitle><SheetDescription>Arraste ou toque para escolher.</SheetDescription></SheetHeader>
+        <div className="hora-carrossel">
+          <Fileira rotulo="Hora" itens={HORAS} valor={hora || '08'} aoEscolher={h => onChange(`${h}:${minuto || '00'}`)} />
+          <Fileira rotulo="Minuto" itens={minutos} valor={minuto || '00'} aoEscolher={m => onChange(`${hora || '08'}:${m}`)} />
+          {exato ? <div className="hora-exata"><span>Minuto exato</span><CampoHora rotulo={rotulo} value={value} onChange={onChange} /></div>
+            : <button type="button" className="ds-elo" onClick={() => setExato(true)}>Escolher o minuto exato</button>}
+        </div>
+        <button type="button" className="ds-botao" data-tipo="primario" onClick={() => { if (!value) onChange('08:00'); setAberto(false); }}>Pronto</button>
+      </SheetContent>
+    </Sheet>
   </>;
 }

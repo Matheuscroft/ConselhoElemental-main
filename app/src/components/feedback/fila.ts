@@ -56,7 +56,13 @@ export function noticiasDeConclusoes(
 
 /** Adds notices at the end and drops the oldest so that at most `max` remain. */
 export function empilhar(fila: readonly Noticia[], novas: readonly Noticia[], max: number = MAX_VISIVEIS): Noticia[] {
-  const todas = [...fila, ...novas];
+  const todas = [...fila];
+  for (const nova of novas) {
+    const igual = todas.findIndex((n) => n.tipo === 'conclusao' && nova.tipo === 'conclusao' && n.nome === nova.nome && n.elemento === nova.elemento && !n.parcelas && !nova.parcelas);
+    if (igual < 0) { todas.push(nova); continue; }
+    // O mesmo nome de novo: soma no aviso que já está na tela e reinicia o tempo dele.
+    todas.splice(igual, 1, { ...nova, xp: todas[igual].xp + nova.xp });
+  }
   return todas.length > max ? todas.slice(todas.length - max) : todas;
 }
 
