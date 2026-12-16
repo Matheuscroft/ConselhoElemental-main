@@ -1,10 +1,12 @@
 import { useContext, useEffect, useState } from 'react';
-import { BookOpen } from 'lucide-react';
 import { AccountConnectionContext } from '@/lib/backup/account-connection-context';
 import { urlDaCapa, type ClienteDeArquivos } from '@/lib/leitura/capa-foto';
 import { ehFoto } from '@/lib/leitura/livros';
 
-export function Capa({ capa, aoFalhar }: { capa: string | null; aoFalhar?: (endereco: string) => void }) {
+/** Sem capa, o livro ganha uma de couro com o título, num dos quatro tons, sempre o mesmo para o mesmo título. */
+const tomDe = (texto: string) => [...texto].reduce((soma, letra) => (soma * 31 + letra.charCodeAt(0)) % 4, 0);
+
+export function Capa({ capa, titulo, autor, aoFalhar }: { capa: string | null; titulo?: string; autor?: string; aoFalhar?: (endereco: string) => void }) {
   const conta = useContext(AccountConnectionContext);
   const [falhou, setFalhou] = useState('');
   const [foto, setFoto] = useState<{ capa: string; url: string } | null>(null);
@@ -21,7 +23,10 @@ export function Capa({ capa, aoFalhar }: { capa: string | null; aoFalhar?: (ende
   }, [capa, conta]);
 
   const endereco = ehFoto(capa) ? (foto?.capa === capa ? foto.url : null) : capa;
-  return <div className="biblioteca-capa">
-    {endereco && falhou !== endereco ? <img src={endereco} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => { setFalhou(endereco); aoFalhar?.(endereco); }} /> : <BookOpen size={28} aria-hidden="true" />}
+  const imagem = endereco && falhou !== endereco;
+  return <div className="biblioteca-capa" data-tom={tomDe(titulo ?? '')} data-sem-imagem={imagem ? undefined : ''}>
+    {imagem
+      ? <img src={endereco} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => { setFalhou(endereco); aoFalhar?.(endereco); }} />
+      : <span className="biblioteca-capa-couro" aria-hidden="true"><b>{titulo || 'Livro'}</b>{autor && <i>{autor}</i>}</span>}
   </div>;
 }

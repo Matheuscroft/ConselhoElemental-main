@@ -1,10 +1,10 @@
 import { useId, useRef, useState, useContext, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, BookOpen, PencilLine, Plus, Search, Trash2, ScanBarcode, Camera } from 'lucide-react';
+import { ArrowLeft, Plus, Search, ScanBarcode, Camera } from 'lucide-react';
 import { Capa } from '@/components/leitura/Capa';
-import { CitacoesEEmprestimo } from '@/components/leitura/CitacoesEEmprestimo';
+import { Estante } from '@/components/leitura/Estante';
+import { ESTADOS, FichaDoLivro } from '@/components/leitura/FichaDoLivro';
 import { MetaDoAno } from '@/components/leitura/MetaDoAno';
-import { tempoDeAudio } from '@/lib/leitura/extras';
 import { AccountConnectionContext } from '@/lib/backup/account-connection-context';
 import { apagarCapa, enviarCapa, reduzirFoto, type ClienteDeArquivos } from '@/lib/leitura/capa-foto';
 import { LeitorDeCodigo } from '@/components/leitura/LeitorDeCodigo';
@@ -18,13 +18,10 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { AREAS, ELEMENTS } from '@/constants';
 import { AREA_PERCENTS } from '@/lib/cycles/area-split';
 import { buscarCapa, buscarPorIsbn } from '@/lib/leitura/isbn';
-import { AREA_LEITURA, GENEROS, areaDoGenero, type EntradaLivro, type EstadoDoLivro, type FormatoDoLivro, type Livro, emPercentual, paginaDoPercentual, percentualDaPagina, ehFoto, lerIsbn } from '@/lib/leitura/livros';
+import { AREA_LEITURA, GENEROS, areaDoGenero, type EntradaLivro, type EstadoDoLivro, type FormatoDoLivro, type Livro, emPercentual, paginaDoPercentual, ehFoto, lerIsbn } from '@/lib/leitura/livros';
 import { useAppStore } from '@/stores/appStore';
 import './biblioteca.css';
 
-const ESTADOS: readonly { id: EstadoDoLivro; nome: string }[] = [
-  { id: 'lendo', nome: 'Lendo' }, { id: 'quero-ler', nome: 'Quero ler' }, { id: 'lido', nome: 'Lido' }, { id: 'abandonado', nome: 'Abandonado' },
-];
 const FORMATOS: readonly { id: FormatoDoLivro; nome: string }[] = [
   { id: 'fisico', nome: 'Físico' }, { id: 'ebook', nome: 'E-book' }, { id: 'audiolivro', nome: 'Audiolivro' },
 ];
@@ -71,6 +68,7 @@ export function Biblioteca() {
   const [filtro, setFiltro] = useState<EstadoDoLivro | 'todos'>('todos');
   const [edicao, setEdicao] = useState<{ id?: string; rascunho: Rascunho } | null>(null);
   const [remocao, setRemocao] = useState<Livro | null>(null);
+  const [fichaDe, setFichaDe] = useState<string | null>(null);
   const [busca, setBusca] = useState<{ ocupada: boolean; texto: string }>({ ocupada: false, texto: '' });
   const [erro, setErro] = useState('');
   const [planoDe, setPlanoDe] = useState<Livro | null>(null);
@@ -162,6 +160,7 @@ export function Biblioteca() {
   const visiveis = books.filter(livro => filtro === 'todos' || livro.estado === filtro);
   const r = edicao?.rascunho;
   const daVez = livroDaVez(habits, books);
+  const ficha = books.find(livro => livro.id === fichaDe) ?? null;
 
   return <AppLayout>
     <div className="elemental-system biblioteca">
@@ -169,9 +168,13 @@ export function Biblioteca() {
         <Link className="ds-elo" to={areaHref('ar', AREA_LEITURA)}><ArrowLeft size={16} aria-hidden="true" />Leitura &amp; Conteúdo</Link>
       </nav>
       <header className="biblioteca-topo">
-        <h1>Biblioteca</h1>
-        <p>{books.length ? `${books.length} ${books.length === 1 ? 'livro' : 'livros'} na sua estante.` : 'Os livros que você tem, quer ler ou já leu.'}</p>
+        <div>
+          <h1>Biblioteca</h1>
+          <p>{books.length ? `${books.length} ${books.length === 1 ? 'livro' : 'livros'} na sua estante.` : 'Os livros que você tem, quer ler ou já leu.'}</p>
+        </div>
+        {books.length > 0 && <button type="button" className="bib-medalhao" aria-label="Adicionar livro" onClick={() => abrir()}><Plus size={22} aria-hidden="true" /></button>}
       </header>
+      <div className="bib-filete" aria-hidden="true" />
 
       {daVez && <section aria-labelledby={`${id}-vez`}>
         <div className="ds-secao"><h2 id={`${id}-vez`}>Livro da vez</h2></div>
@@ -179,39 +182,36 @@ export function Biblioteca() {
       </section>}
 
       <section aria-labelledby={`${id}-estante`}>
-        <div className="ds-secao"><h2 id={`${id}-estante`}>Estante</h2>
-          <button type="button" className="ds-elo" onClick={() => abrir()}><Plus size={16} aria-hidden="true" />Adicionar livro</button></div>
+        <div className="ds-secao"><h2 id={`${id}-estante`}>Estante</h2></div>
         {books.length > 0 && <MetaDoAno />}
         <p className="biblioteca-mensagem" role="status">{mensagem}</p>
         {books.length > 0 && <div className="biblioteca-filtros" role="group" aria-label="Mostrar">
-          {[{ id: 'todos' as const, nome: 'Todos' }, ...ESTADOS].map(estado => <button key={estado.id} type="button" className="ds-elo" aria-pressed={filtro === estado.id} onClick={() => setFiltro(estado.id)}>
+          {[{ id: 'todos' as const, nome: 'Todos' }, ...ESTADOS].map(estado => <button key={estado.id} type="button" aria-pressed={filtro === estado.id} onClick={() => setFiltro(estado.id)}>
             {estado.nome} <small>{estado.id === 'todos' ? books.length : books.filter(livro => livro.estado === estado.id).length}</small>
           </button>)}
         </div>}
-        {visiveis.length === 0 ? <p className="biblioteca-vazio">{books.length ? 'Nenhum livro neste estado.' : 'Estante vazia. "Adicionar livro" busca pelo ISBN (o número do código de barras) ou aceita o cadastro à mão.'}</p>
-          : <ul className="biblioteca-livros">{visiveis.map(livro => <li key={livro.id}>
-            <Capa capa={livro.capa} />
-            <div className="biblioteca-dados">
-              <strong>{livro.titulo}</strong>
-              {livro.autores.length > 0 && <small>{livro.autores.join(', ')}</small>}
-              <small>{livro.paginaAtual > 0 && livro.paginaAtual < livro.paginas ? (emPercentual(livro) ? `${percentualDaPagina(livro.paginaAtual, livro.paginas)}% de ${livro.paginas} páginas` : `Página ${livro.paginaAtual} de ${livro.paginas}`) : `${livro.paginas} páginas`} · {GENEROS.find(genero => genero.id === livro.genero)?.nome}</small>
-              {tempoDeAudio(livro) && <small>{tempoDeAudio(livro)}</small>}
-              {livro.emprestimo && <small>Emprestado para {livro.emprestimo.quem}</small>}
-              {livro.areaSecundariaId && <small>Também em {nomeDaArea(livro.areaSecundariaId) ?? 'área removida'}</small>}
-              <div className="biblioteca-acoes">
-                <select aria-label={`Estado de ${livro.titulo}`} value={livro.estado} onChange={event => { updateBook(livro.id, { estado: event.target.value as EstadoDoLivro }); setMensagem(''); }}>
-                  {ESTADOS.map(estado => <option key={estado.id} value={estado.id}>{estado.nome}</option>)}
-                </select>
-                {daVez?.id !== livro.id && livro.paginaAtual < livro.paginas && <button type="button" className="ds-elo" aria-label={`Colocar ${livro.titulo} nos Ciclos`} onClick={() => setPlanoDe(livro)}><BookOpen size={16} aria-hidden="true" />Colocar nos Ciclos</button>}
-                {livro.paginaAtual >= livro.paginas && <button type="button" className="ds-elo" aria-label={`Reler ${livro.titulo}`} onClick={() => { relerLivro(livro.id); setMensagem(`${livro.titulo} voltou para a página 0.`); }}><BookOpen size={16} aria-hidden="true" />Reler</button>}
-                <button type="button" className="ds-elo" aria-label={`Editar ${livro.titulo}`} onClick={() => abrir(livro)}><PencilLine size={16} aria-hidden="true" />Editar</button>
-                <button type="button" className="ds-elo" aria-label={`Remover ${livro.titulo}`} onClick={() => setRemocao(livro)}><Trash2 size={16} aria-hidden="true" />Remover</button>
-              </div>
-              <CitacoesEEmprestimo livro={livro} />
-            </div>
-          </li>)}</ul>}
+        {books.length === 0
+          ? <div className="estante-vazia">
+            <div className="estante-vazia-lombadas" aria-hidden="true"><i /><i /><i /><i /></div>
+            <p className="biblioteca-vazio">Estante vazia. Busque pelo ISBN (o número do código de barras) ou cadastre à mão.</p>
+            <button type="button" className="bib-fita" onClick={() => abrir()}>Colocar o primeiro livro</button>
+          </div>
+          : visiveis.length === 0 ? <p className="biblioteca-vazio">Nenhum livro neste estado.</p>
+            : <Estante livros={visiveis} daVezId={daVez?.id} aoAbrir={livro => setFichaDe(livro.id)} />}
       </section>
     </div>
+
+    <FichaDoLivro
+      livro={ficha}
+      daVez={!!ficha && daVez?.id === ficha.id}
+      nomeDaAreaSecundaria={ficha?.areaSecundariaId ? (nomeDaArea(ficha.areaSecundariaId) ?? 'área removida') : undefined}
+      aoFechar={() => setFichaDe(null)}
+      aoMudarEstado={(livro, estado) => { updateBook(livro.id, { estado }); setMensagem(''); }}
+      aoColocarNosCiclos={livro => { setFichaDe(null); setPlanoDe(livro); }}
+      aoReler={livro => { relerLivro(livro.id); setMensagem(`${livro.titulo} voltou para a página 0.`); }}
+      aoEditar={livro => { setFichaDe(null); abrir(livro); }}
+      aoRemover={livro => { setFichaDe(null); setRemocao(livro); }}
+    />
 
     <Dialog open={!!edicao} onOpenChange={aberto => { if (!aberto) fechar(); }}>
       <DialogContent className="elemental-system biblioteca biblioteca-janela">
@@ -220,6 +220,7 @@ export function Biblioteca() {
           <DialogDescription>Busque pelo ISBN ou preencha à mão.</DialogDescription>
         </DialogHeader>
         {r && <form className="biblioteca-form" onSubmit={event => { event.preventDefault(); void salvar(); }}>
+          <fieldset className="bib-grupo"><legend>Encontrar o livro</legend>
           <div className="biblioteca-isbn">
             <label>ISBN<input inputMode="numeric" autoComplete="off" value={r.isbn} onChange={event => mudar({ isbn: event.target.value })}
               onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); void buscar(); } }} /></label>
@@ -229,7 +230,7 @@ export function Biblioteca() {
             ? <LeitorDeCodigo aoFechar={() => setCamera(false)} aoLer={isbn => { setCamera(false); mudar({ isbn }); void buscar(isbn); }} />
             : <button type="button" className="ds-elo biblioteca-camera" onClick={() => setCamera(true)}><ScanBarcode size={16} aria-hidden="true" />Ler pela câmera</button>}
           <p className="biblioteca-mensagem" role="status">{busca.texto}</p>
-          {(previa || r.capa) && <Capa capa={previa ?? r.capa} aoFalhar={endereco => {
+          {(previa || r.capa) && <Capa capa={previa ?? r.capa} titulo={r.titulo} autor={r.autores.split(/[,;]/)[0]?.trim()} aoFalhar={endereco => {
             if (endereco !== r.capa) return;
             mudar({ capa: '' });
             setBusca({ ocupada: false, texto: 'Não achei a capa desse livro na internet. Toque em "Foto da capa" para usar a sua.' });
@@ -240,6 +241,8 @@ export function Biblioteca() {
             {(foto || ehFoto(r.capa)) && <button type="button" className="ds-elo" onClick={() => { setFoto(null); if (ehFoto(r.capa)) mudar({ capa: '' }); }}>Tirar a foto</button>}
             <input ref={arquivo} type="file" accept="image/*" hidden onChange={event => { void escolherFoto(event.target.files?.[0]); event.target.value = ''; }} />
           </div>}
+          </fieldset>
+          <fieldset className="bib-grupo"><legend>O livro</legend>
           <label>Título<input required value={r.titulo} onChange={event => mudar({ titulo: event.target.value })} /></label>
           <label>Autores (separados por vírgula)<input value={r.autores} onChange={event => mudar({ autores: event.target.value })} /></label>
           <div className="biblioteca-duas">
@@ -257,6 +260,8 @@ export function Biblioteca() {
             <option value="" disabled>Escolha</option>
             {GENEROS.map(genero => <option key={genero.id} value={genero.id}>{genero.nome}</option>)}
           </select></label>
+          </fieldset>
+          <fieldset className="bib-grupo"><legend>Pontos</legend>
           <p className="biblioteca-nota">
             {r.areaSecundariaId
               ? `Pontos: ${AREA_PERCENTS[1][0]}% Leitura (Ar) e ${AREA_PERCENTS[1][1]}% ${nomeDaArea(r.areaSecundariaId) ?? 'área removida'} (${elementoDaArea(r.areaSecundariaId)}).`
@@ -273,14 +278,17 @@ export function Biblioteca() {
               {subareasDe(r.areaSecundariaId).map(sub => <option key={sub.id} value={sub.id}>{sub.name}</option>)}
             </select></label>
           </div>}
+          </fieldset>
+          <fieldset className="bib-grupo"><legend>Detalhes</legend>
           <div className="biblioteca-duas">
             <label>Editora<input value={r.editora} onChange={event => mudar({ editora: event.target.value })} /></label>
             <label>Ano<input type="number" inputMode="numeric" min={1} max={3000} value={r.ano} onChange={event => mudar({ ano: event.target.value })} /></label>
           </div>
           {!foto && !ehFoto(r.capa) && <label>Link da capa (https)<input type="url" value={r.capa} onChange={event => mudar({ capa: event.target.value })} /></label>}
+          </fieldset>
           {erro && <p className="biblioteca-erro" role="alert">{erro}</p>}
           <div className="biblioteca-acoes">
-            <button type="submit" className="ds-botao" disabled={salvando}>{salvando ? 'Salvando…' : edicao?.id ? 'Salvar' : 'Colocar na estante'}</button>
+            <button type="submit" className="bib-fita" disabled={salvando}>{salvando ? 'Salvando…' : edicao?.id ? 'Salvar' : 'Colocar na estante'}</button>
             <button type="button" className="ds-elo" onClick={fechar}>Cancelar</button>
           </div>
         </form>}

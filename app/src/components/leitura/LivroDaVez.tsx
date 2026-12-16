@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, PencilLine, PauseCircle } from 'lucide-react';
+import { PencilLine, PauseCircle } from 'lucide-react';
 import { resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
 import { emPercentual, percentualDaPagina, type Livro } from '@/lib/leitura/livros';
 import { minutosNoRitmo, paginasPorDia, ritmoDoLivro } from '@/lib/leitura/meta';
@@ -16,23 +16,30 @@ export function LivroDaVez({ livro, aoAjustar, aoParar }: { livro: Livro; aoAjus
   const porDia = livro.meta ? paginasPorDia(livro, livro.meta, habit, new Date()) : null;
   const prazo = livro.meta && 'ate' in livro.meta ? livro.meta.ate.split('-').reverse().join('/') : null;
   const ritmo = ritmoDoLivro(habit.completions, livro);
+  const ganho = livro.marcos?.reduce((soma, marco) => soma + marco.pontos, 0) ?? 0, proximo = proximoMarco(livro);
+  const andamento = percentualDaPagina(livro.paginaAtual, livro.paginas);
+  const partes = [ganho ? `Bônus ganho: ${ganho} pontos` : null, proximo ? (emPercentual(livro) ? `próximo marco em ${proximo.percentual}%` : `próximo marco (${proximo.percentual}%) na página ${proximo.pagina}`) : null].filter(Boolean);
   return <div className="biblioteca-da-vez">
-    <Capa capa={livro.capa} />
+    <div className="vez-capa">
+      <Capa capa={livro.capa} titulo={livro.titulo} autor={livro.autores[0]} />
+      <span className="estante-marcador" aria-hidden="true" />
+    </div>
     <div className="biblioteca-dados">
-      <strong>{livro.titulo}</strong>
-      <small>{emPercentual(livro) ? `${percentualDaPagina(livro.paginaAtual, livro.paginas)}% de ${livro.paginas} páginas` : `Página ${livro.paginaAtual} de ${livro.paginas}`}</small>
-      <progress aria-label={`Progresso de ${livro.titulo}`} max={livro.paginas} value={livro.paginaAtual} />
+      <strong className="vez-titulo">{livro.titulo}</strong>
+      {livro.autores.length > 0 && <small>{livro.autores.join(', ')}</small>}
+      <div className="vez-andamento">
+        <progress aria-label={`Progresso de ${livro.titulo}`} max={livro.paginas} value={livro.paginaAtual} />
+        <span>{emPercentual(livro) ? `${andamento}% de ${livro.paginas} páginas` : `Página ${livro.paginaAtual} de ${livro.paginas}`}</span>
+      </div>
       <small>{!livro.meta ? 'Sem meta: toque em Dias e meta.' : porDia === null ? 'O prazo passou: ajuste a meta.' : `${porDia} ${porDia === 1 ? 'página' : 'páginas'} por dia${prazo ? `, até ${prazo}` : ''}`}</small>
       <small>{resumoDaAgenda({ type: habit.recurrenceType, config: habit.recurrenceConfig })} · {habit.plannedTimeMinutes} min</small>
       {ritmo !== null && porDia !== null && porDia > 0 && <small>{porDia} {porDia === 1 ? 'página' : 'páginas'} ≈ {minutosNoRitmo(porDia, ritmo)} min no seu ritmo</small>}
-      {(() => {
-        const ganho = livro.marcos?.reduce((soma, marco) => soma + marco.pontos, 0) ?? 0, proximo = proximoMarco(livro);
-        const partes = [ganho ? `Bônus ganho: ${ganho} pontos` : null, proximo ? (emPercentual(livro) ? `próximo marco em ${proximo.percentual}%` : `próximo marco (${proximo.percentual}%) na página ${proximo.pagina}`) : null].filter(Boolean);
-        return partes.length ? <small>{partes.join(' · ')}</small> : null;
-      })()}
+      {partes.length > 0 && <small>{partes.join(' · ')}</small>}
+    </div>
+    <div className="vez-rodape">
       <RitmoDoLivro livro={livro} habit={habit} />
+      <Link className="bib-fita" to="/ciclos">Ler nos Ciclos</Link>
       <div className="biblioteca-acoes">
-        <Link className="ds-elo" to="/ciclos">Ver em Ciclos<ArrowUpRight size={16} aria-hidden="true" /></Link>
         <button type="button" className="ds-elo" onClick={aoAjustar}><PencilLine size={16} aria-hidden="true" />Dias e meta</button>
         <button type="button" className="ds-elo" onClick={aoParar}><PauseCircle size={16} aria-hidden="true" />Tirar dos Ciclos</button>
       </div>
