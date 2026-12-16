@@ -299,3 +299,20 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
 .bot-convite h2 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-title); letter-spacing: .04em; color: var(--bot-ouro-claro); }
 .bot-convite p { margin: 0; max-inline-size: 34ch; font-size: var(--ds-text-small); line-height: 1.55; color: rgb(var(--el-muted)); }
 .bot-convite .bot-tomar { display: inline-flex; align-items: center; gap: 8px; min-block-size: 48px; cursor: pointer; }
+
+/* O tipo em grupos: cada forma num medalhão, com o nome e a unidade da dose. */
+.bot-grupos { display: grid; gap: 18px; }
+.bot-grupo { display: grid; gap: 10px; min-width: 0; }
+.bot-grupo-titulo { display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--bot-ouro); }
+.bot-grupo-titulo::after { content: ''; flex: 1; block-size: 1px; background: linear-gradient(90deg, rgb(var(--el-gold) / .4), transparent); }
+.botica-tipos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.botica-tipo { position: relative; min-block-size: 112px; padding: 12px 6px 10px; gap: 4px; border-radius: 16px; transition: transform .15s ease, border-color .15s ease; }
+.botica-tipo:active { transform: scale(.97); }
+.bot-tipo-frasco { display: grid; place-items: center; inline-size: 70px; block-size: 70px; margin-block-end: 2px; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #2a6a52, #0b1a15 75%); border: 2px solid var(--bot-ouro-escuro); box-shadow: 0 0 0 2px rgb(var(--el-canvas)), 0 6px 12px -4px #000c, inset 0 1px 0 #ffffff26; }
+.bot-tipo-frasco .botica-pilula { margin: 0; vertical-align: 0; }
+.bot-tipo-nome { font-weight: 500; line-height: 1.2; }
+.botica-tipo small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); line-height: 1.2; }
+.botica-tipo[aria-checked='true'] .bot-tipo-frasco { border-color: var(--bot-ouro); box-shadow: 0 0 0 2px rgb(var(--el-canvas)), 0 0 0 3px var(--bot-ouro), 0 0 18px rgb(var(--el-gold) / .5); }
+.botica-tipo[aria-checked='true'] .bot-tipo-nome { color: var(--bot-ouro-claro); }
+.bot-tipo-marca { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; display: grid; padding: 3px; inline-size: 20px; block-size: 20px; border-radius: 50%; color: #1b1405; background: var(--bot-ouro); }
+@media (prefers-reduced-motion: reduce) { .botica-tipo { transition: none; } .botica-tipo:active { transform: none; } }

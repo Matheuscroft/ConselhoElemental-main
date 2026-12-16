@@ -85,7 +85,14 @@ export function PilulaIcone({ forma, aparencia, tamanho = 28, rotulo, nome }: { 
   /** Cada cor vira um degradê de luz para sombra: o desenho ganha volume em vez de ficar chapado. */
   const degrade = (letra: string, hex: string) => <linearGradient id={`${id}${letra}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={tom(hex, .42)} /><stop offset=".5" stopColor={hex} /><stop offset="1" stopColor={tom(hex, -.3)} /></linearGradient>;
   return <svg className="botica-pilula" width={tamanho} height={tamanho} viewBox="0 0 32 32" role={rotulo ? 'img' : undefined} aria-label={rotulo} aria-hidden={rotulo ? undefined : true} focusable="false">
-    <defs>{degrade('a', c1)}{degrade('b', c2)}</defs>
-    {desenho(forma, `url(#${id}a)`, `url(#${id}b)`, formato, inicial)}
+    <defs>{degrade('a', c1)}{degrade('b', c2)}
+      {/* Relevo: a luz de cima à esquerda desenha o brilho nas bordas de qualquer forma, sem um desenho de brilho por forma. */}
+      <filter id={`${id}f`} x="-12%" y="-12%" width="124%" height="124%" colorInterpolationFilters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="1.3" result="b" />
+        <feSpecularLighting in="b" surfaceScale="3.2" specularConstant=".75" specularExponent="26" lightingColor="#ffffff" result="s"><fePointLight x="5" y="2" z="20" /></feSpecularLighting>
+        <feComposite in="s" in2="SourceAlpha" operator="in" result="s2" />
+        <feComposite in="SourceGraphic" in2="s2" operator="arithmetic" k1="0" k2="1" k3=".6" k4="0" />
+      </filter></defs>
+    <g filter={`url(#${id}f)`}>{desenho(forma, `url(#${id}a)`, `url(#${id}b)`, formato, inicial)}</g>
   </svg>;
 }

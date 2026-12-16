@@ -48,14 +48,31 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
     aoMudar({ aparencia: { cor: atual.cor, cor2: atual.cor2, ...(atual.formato ? { formato: atual.formato } : {}), ...parte } });
   };
 
-  const tipos = ORDEM_DAS_FORMAS.concat(FORMAS.filter(f => f.legado && f.valor === r.forma).map(f => f.valor));
-  const telaTipo = <div role="radiogroup" aria-label="Tipo do item" className="botica-tipos">
-    {tipos.map(valor => {
-      const f = formaDe(valor);
-      return <button key={valor} type="button" role="radio" aria-checked={r.forma === valor} className="botica-tipo"
-        onClick={() => aoMudar({ forma: valor as FormaBotica, ...(r.forma === valor ? {} : { aparencia: null }) })}>
-        <PilulaIcone forma={valor} tamanho={40} /><span>{f.rotulo}</span>
-      </button>;
+  /** Os tipos em grupos que a pessoa reconhece: o que se engole, o que é líquido ou jato, o que vai na pele e o resto. */
+  const GRUPOS: ReadonlyArray<{ titulo: string; formas: ReadonlyArray<FormaBotica> }> = [
+    { titulo: 'Para engolir', formas: ['comprimido', 'capsula', 'capsula_gel', 'goma', 'po'] },
+    { titulo: 'Líquidos e jatos', formas: ['liquido', 'gotas', 'spray'] },
+    { titulo: 'Para a pele', formas: ['creme', 'gel', 'locao', 'pomada', 'topico', 'espuma'] },
+    { titulo: 'Outros', formas: ['inalador', 'adesivo', 'injecao', 'supositorio', 'aparelho', 'outro'] },
+  ];
+  const legado = FORMAS.filter(f => f.legado && f.valor === r.forma).map(f => f.valor);
+  const telaTipo = <div role="radiogroup" aria-label="Tipo do item" className="bot-grupos">
+    {GRUPOS.map(grupo => {
+      const formas = grupo.titulo === 'Outros' ? [...grupo.formas, ...legado] : grupo.formas;
+      return <section key={grupo.titulo} className="bot-grupo" aria-label={grupo.titulo}>
+        <h4 className="bot-grupo-titulo">{grupo.titulo}</h4>
+        <div className="botica-tipos">
+          {formas.filter(valor => ORDEM_DAS_FORMAS.includes(valor) || legado.includes(valor)).map(valor => {
+            const f = formaDe(valor);
+            return <button key={valor} type="button" role="radio" aria-checked={r.forma === valor} className="botica-tipo"
+              onClick={() => aoMudar({ forma: valor as FormaBotica, ...(r.forma === valor ? {} : { aparencia: null }) })}>
+              <span className="bot-tipo-frasco"><PilulaIcone forma={valor} tamanho={54} /></span>
+              <span className="bot-tipo-nome">{f.rotulo}</span>
+              {r.forma === valor && <Check size={14} className="bot-tipo-marca" aria-hidden="true" />}
+            </button>;
+          })}
+        </div>
+      </section>;
     })}
   </div>;
 
