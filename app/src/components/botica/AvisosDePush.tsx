@@ -14,7 +14,7 @@ const TEXTO: Record<Exclude<EstadoDoPush, 'indisponivel' | 'sem-chave'>, string>
  * Liga e desliga o aviso com o app fechado. Some por inteiro enquanto o aparelho não suporta ou a chave do servidor
  * não está configurada: nada é pedido ao navegador sem a pessoa tocar no botão.
  */
-export function AvisosDePush({ avisos, aoAvisar, explicacao }: { avisos: readonly AvisoDePush[]; aoAvisar: (texto: string, erro: boolean) => void; /** Troca o texto do estado desligado. */ explicacao?: string }) {
+export function AvisosDePush({ avisos, aoAvisar, explicacao, oculto = false }: { avisos: readonly AvisoDePush[]; aoAvisar: (texto: string, erro: boolean) => void; /** Troca o texto do estado desligado. */ explicacao?: string; /** Mantém o servidor em dia sem mostrar nada. */ oculto?: boolean }) {
   const [estado, setEstado] = useState<EstadoDoPush | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const conta = useContext(AccountConnectionContext)?.account ?? null;
@@ -34,7 +34,7 @@ export function AvisosDePush({ avisos, aoAvisar, explicacao }: { avisos: readonl
     return () => window.clearTimeout(espera);
   }, [estado, assinatura, conta]);
 
-  if (!estado || estado === 'indisponivel' || estado === 'sem-chave') return null;
+  if (oculto || !estado || estado === 'indisponivel' || estado === 'sem-chave') return null;
   const ligado = estado === 'ligado';
 
   const alternar = async () => {

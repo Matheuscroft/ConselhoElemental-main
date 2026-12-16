@@ -9,7 +9,7 @@ const DE_CINCO = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, 
 
 /** Uma fileira que gira: o número do meio é o escolhido. Toque, arraste ou setas do teclado. */
 function Fileira({ rotulo, itens, valor, aoEscolher }: { rotulo: string; itens: readonly string[]; valor: string; aoEscolher: (valor: string) => void }) {
-  const trilho = useRef<HTMLUListElement>(null), pausa = useRef<ReturnType<typeof setTimeout>>(), primeira = useRef(true);
+  const trilho = useRef<HTMLUListElement>(null), pausa = useRef<ReturnType<typeof setTimeout>>(undefined), primeira = useRef(true);
   const centrar = (indice: number, suave: boolean) => {
     const caixa = trilho.current, item = caixa?.children[indice] as HTMLElement | undefined;
     if (caixa && item) caixa.scrollTo({ left: item.offsetLeft - (caixa.clientWidth - item.clientWidth) / 2, behavior: suave ? 'smooth' : 'auto' });

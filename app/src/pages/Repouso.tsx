@@ -190,13 +190,12 @@ export function Repouso() {
       </aside>}
 
       {!ciclo && <button type="button" className="ds-elo repouso-sem-ciclo" onClick={() => setAjustes(true)}>Fora dos Ciclos: registrar não soma pontos</button>}
-      {lembrar && <AvisosDePush avisos={avisos} aoAvisar={texto => setMensagem(texto)} explicacao="Ligue para receber o lembrete de dormir com o app fechado." />}
       </div> : <div role="tabpanel" aria-labelledby={`${id}-aba-historico`}>
       <section aria-labelledby={`${id}-barras`}>
         <div className="ds-secao"><h2 id={`${id}-barras`}>Últimos 30 dias</h2></div>
         <LuasDoMes registros={registros} meta={meta} escolhido={selecionado} aoEscolher={abrirDia} />
         <p className="repouso-dica">Lua cheia é meta batida.</p>
-        {costume && <dl className="repouso-ritmo" aria-label={`Seu ritmo nos últimos ${periodoDasBarras} dias`}>
+        {costume && <dl className="repouso-ritmo" aria-label={`Seu ritmo nos últimos 30 dias`}>
           <div><dt>Média</dt><dd>{duracao(costume.media)}</dd></div>
           <div><dt>Costuma dormir</dt><dd>{costume.dorme}</dd></div>
           <div><dt>Costuma acordar</dt><dd>{costume.acorda}</dd></div>
@@ -223,6 +222,9 @@ export function Repouso() {
 
       </div>}
 
+      {/* Sempre montado: desligar o lembrete também precisa chegar ao servidor. */}
+      <AvisosDePush avisos={avisos} oculto={!lembrar || aba !== 'noite'} aoAvisar={texto => setMensagem(texto)} explicacao="Ligue para receber o lembrete de dormir com o app fechado." />
+
       <Sheet open={ajustes} onOpenChange={setAjustes}>
         <SheetContent side="bottom" className="elemental-system repouso repouso-folha">
           <SheetHeader><SheetTitle>Ajustes do sono</SheetTitle><SheetDescription>Meta, lembrete, Ciclos e seus dados.</SheetDescription></SheetHeader>
@@ -244,6 +246,7 @@ export function Repouso() {
           {lembrar && <button type="button" className="ds-elo" onClick={() => definirLembrete('')}>Desligar</button>}</div>
         {lembrar ? <CarrosselDeHora rotulo="Hora de dormir" value={lembrar} onChange={definirLembrete} />
           : <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => definirLembrete(costume?.dorme ?? '22:30')}><Moon size={16} aria-hidden="true" />Lembrar de dormir</button>}
+        {lembrar && <p className="repouso-dica">O aviso só chega com as notificações ligadas neste aparelho, na aba Noite.</p>}
       </section>
       <section aria-label="Ciclos">
       <div className="repouso-ciclos">

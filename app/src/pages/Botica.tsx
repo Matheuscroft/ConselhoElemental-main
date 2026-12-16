@@ -290,7 +290,6 @@ export function Botica() {
             </li>;
           })}</ul>}
       </section>
-      {settings.itens.length > 0 && <AvisosDePush avisos={avisos} aoAvisar={(texto, erro) => setAviso({ texto, erro })} />}
 
       {settings.itens.length > 0 && <section aria-labelledby={`${id}-medico`}>
         <div className="ds-secao"><h2 id={`${id}-medico`}>Lista para o médico</h2>
@@ -311,6 +310,8 @@ export function Botica() {
       </section>}
 
       </div>}
+      {/* Fora das abas: a agenda precisa chegar ao servidor em qualquer uma delas. */}
+      <AvisosDePush avisos={avisos} oculto={aba !== 'meus'} aoAvisar={(texto, erro) => setAviso({ texto, erro })} />
       </> : <section className="bot-convite" aria-labelledby={`${id}-convite`}>
         <span className="bot-frasco bot-frasco-grande"><PilulaIcone forma="capsula" tamanho={84} /></span>
         <h2 id={`${id}-convite`}>Seus elixires começam aqui</h2>
