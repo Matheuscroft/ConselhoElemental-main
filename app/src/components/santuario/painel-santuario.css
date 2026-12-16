@@ -197,3 +197,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .sp-cartao { transition: transform var(--ds-dur-curta, .18s) ease, box-shadow var(--ds-dur-curta, .18s) ease; }
 }
+
+/* O ícone do item no cartão dos Elixires: medalhão escuro com aro de ouro. */
+.sp-frasco { display: grid; place-items: center; flex: none; inline-size: 46px; block-size: 46px; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #2a6a52, #0b1a15 75%); border: 2px solid #8f6d34; box-shadow: 0 0 0 2px rgb(var(--el-canvas)), 0 4px 10px -3px #000c; }
+.sp-frasco .botica-pilula { filter: drop-shadow(0 1.5px 1.5px #0009); }

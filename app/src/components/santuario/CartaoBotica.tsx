@@ -7,6 +7,7 @@ import { readBoticaSettings, unidadeDe, verboDe, type DoseDoDia, type EntradaDos
 import { resumoDaBotica } from '@/lib/botica/resumo';
 import type { TamanhoCartao } from '@/lib/santuario/painel';
 import { SigiloBotica } from '@/components/botica/SigiloBotica';
+import { PilulaIcone } from '@/components/botica/PilulaIcone';
 import { NOME_DA_BOTICA } from '@/lib/botica/nome';
 
 const num = (valor: number) => valor.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
@@ -44,6 +45,8 @@ export function CartaoBotica({ tamanho }: { tamanho: TamanhoCartao }) {
   </header>;
   const botao = (dose: DoseDoDia) => <button type="button" className="ds-elo sp-marcar" aria-label={`${verboDe(dose.item.forma).eu}: ${dose.item.nome} das ${dose.horario.hora}`} onClick={() => marcar(dose)}>
     <Check size={16} aria-hidden="true" />{verboDe(dose.item.forma).eu}</button>;
+  /** O ícone do próprio item, com a inicial do nome: o mesmo da tela de Elixires. */
+  const frasco = (dose: DoseDoDia) => <span className="sp-frasco"><PilulaIcone forma={dose.item.forma} aparencia={dose.item.aparencia} nome={dose.item.nome} tamanho={30} /></span>;
   const linha = (dose: DoseDoDia, comBotao: boolean) => <li key={`${dose.item.id}:${dose.horario.id}`}>
     <time>{dose.horario.hora}</time><span><strong>{dose.item.nome}</strong><small>{rotulo(dose)}</small></span>{comBotao && botao(dose)}</li>;
   const aviso = erro && <p className="sp-erro" role="status">{erro}</p>;
@@ -62,7 +65,7 @@ export function CartaoBotica({ tamanho }: { tamanho: TamanhoCartao }) {
     <div className="sp-linha-larga">
       {/* O horário vai para o rótulo e o nome ganha até duas linhas; o botão fica à direita. */}
       {proxima
-        ? <><div className="sp-proxima sp-proxima-dose"><small>Próxima dose · <time>{proxima.horario.hora}</time></small>
+        ? <>{frasco(proxima)}<div className="sp-proxima sp-proxima-dose"><small>Próxima dose · <time>{proxima.horario.hora}</time></small>
           <strong>{proxima.item.nome}</strong><small>{rotulo(proxima)}</small></div>{botao(proxima)}</>
         : <div className="sp-proxima"><small>Hoje</small><p className="sp-nota">{situacao}</p></div>}</div>{aviso}</div>;
 

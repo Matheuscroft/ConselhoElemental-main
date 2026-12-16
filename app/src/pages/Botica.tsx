@@ -57,6 +57,7 @@ export function Botica() {
   const entradas = new Map(settings.itens.map(item => [item.id, entradasDe(item.id)]));
   const doses = dosesDoDia(settings, entradas, hoje, chave);
   const tomadas = doses.filter(d => d.estado === 'tomada').length;
+  const vazio = settings.itens.length === 0;
   const proxima = doses.filter(d => d.estado === 'pendente').sort((a, b) => a.horario.hora.localeCompare(b.horario.hora))[0];
   const historico = adesaoDosDias(settings, entradas, hoje, janela);
   const adesao = resumoDeAdesao(historico);
@@ -123,6 +124,7 @@ export function Botica() {
       </header>
       <div className="bot-filete" aria-hidden="true" />
 
+      {!vazio ? <>
       <div className="bot-hoje" data-completo={doses.length > 0 && tomadas === doses.length || undefined}>
         <span className="bot-anel" style={{ '--parte': `${doses.length ? Math.round((tomadas / doses.length) * 100) : 0}%` } as React.CSSProperties} aria-hidden="true"><b>{tomadas}/{doses.length}</b></span>
         <div>
@@ -248,6 +250,12 @@ export function Botica() {
             </li>;
           })}</ul>}
       </section>
+      </> : <section className="bot-convite" aria-labelledby={`${id}-convite`}>
+        <span className="bot-frasco bot-frasco-grande"><PilulaIcone forma="capsula" tamanho={84} /></span>
+        <h2 id={`${id}-convite`}>Seus elixires começam aqui</h2>
+        <p>Cadastre um remédio, suplemento ou cuidado, com horário e dose. O app lembra a hora, conta o estoque e avisa antes de acabar.</p>
+        <button type="button" className="bot-tomar" onClick={() => setEdicao({ rascunho: rascunhoNovo() })}><Plus size={18} aria-hidden="true" />Cadastrar o primeiro item</button>
+      </section>}
 
       <DialogPrimitive.Root open={Boolean(edicao)} onOpenChange={aberto => { if (!aberto) setEdicao(null); }}>
         <DialogPrimitive.Portal>

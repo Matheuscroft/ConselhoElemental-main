@@ -292,3 +292,10 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
 .botica-estoque { gap: 8px; }
 .botica-estoque[data-aviso] > em { padding: 6px 12px; border-radius: 999px; border: 1px solid rgb(var(--el-gold) / .45); background: rgb(var(--el-gold) / .1); inline-size: fit-content; max-inline-size: 100%; }
 .bot-frasco-grande { inline-size: 112px; block-size: 112px; }
+
+/* Sem itens ainda: um convite no lugar de três avisos vazios. */
+.bot-convite { display: grid; justify-items: center; gap: 12px; padding: 28px 20px; margin-block-start: 8px; text-align: center; border: 1px solid var(--bot-ouro-escuro); border-radius: var(--ds-radius-panel);
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, color-mix(in srgb, var(--bot-verde) 16%, transparent), transparent 70%), var(--ds-surface-raised); box-shadow: inset 0 0 0 3px rgb(var(--el-canvas)), inset 0 0 0 4px rgb(var(--el-gold) / .22); }
+.bot-convite h2 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-title); letter-spacing: .04em; color: var(--bot-ouro-claro); }
+.bot-convite p { margin: 0; max-inline-size: 34ch; font-size: var(--ds-text-small); line-height: 1.55; color: rgb(var(--el-muted)); }
+.bot-convite .bot-tomar { display: inline-flex; align-items: center; gap: 8px; min-block-size: 48px; cursor: pointer; }
