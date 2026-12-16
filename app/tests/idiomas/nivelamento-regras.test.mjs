@@ -147,7 +147,8 @@ test('o que vem guardado é lido com cuidado: teste estragado some, resposta for
   assert.equal(temNivelamento('es'), true);
   assert.equal(temNivelamento('ja'), true);
   assert.equal(temNivelamento('zh'), true);
-  assert.equal(temNivelamento('ko'), false);
+  assert.equal(temNivelamento('ko'), true);
+  assert.equal(temNivelamento('pt'), false);
   assert.equal(temNivelamento(null), false);
 });
 
