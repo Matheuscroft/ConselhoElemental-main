@@ -3,7 +3,7 @@
  * Dinheiro sempre em centavos, número inteiro. Datas são o dia local, `YYYY-MM-DD`.
  */
 export type Repeticao = 'semanal' | 'mensal' | 'trimestral' | 'semestral' | 'anual';
-export type TipoDeItem = 'income' | 'bill' | 'subscription' | 'debt';
+export type TipoDeItem = 'income' | 'bill' | 'subscription' | 'debt' | 'goal';
 
 /** Como o item era antes de uma mudança: vale para os dias anteriores a `ate`, para o passado não mudar. */
 export interface Versao {
@@ -43,6 +43,12 @@ export interface ItemDoCofre {
   saldo?: number;
   /** Juros ao mês, em por cento (12 é 12%). */
   juros?: number;
+  /** Meta (`valor` é o alvo): quanto já havia guardado quando foi criada. */
+  inicial?: number;
+  /** Meta: até quando. */
+  prazo?: string;
+  /** Meta: é a reserva de emergência. */
+  reserva?: boolean;
 }
 
 export interface Lancamento {

@@ -24,6 +24,9 @@ export interface EntradaDeItem {
   restantes?: number;
   saldo?: number;
   juros?: number;
+  inicial?: number;
+  prazo?: string;
+  reserva?: boolean;
 }
 
 const texto = (valor: string | undefined, limite = LIMITE_DO_NOME) => (valor ?? '').trim().replace(/\s+/g, ' ').slice(0, limite);
@@ -46,6 +49,12 @@ export function validarItem(entrada: EntradaDeItem, id: string, criadoEm: string
     repeticao: divida ? 'mensal' : entrada.repeticao,
   };
   if (!REPETICOES.some(opcao => opcao.id === item.repeticao)) throw new Error('Escolha a repetição.');
+  if (entrada.kind === 'goal') {
+    item.repeticao = 'mensal';
+    if (entrada.inicial) item.inicial = centavos(entrada.inicial);
+    if (entrada.prazo) item.prazo = dia(entrada.prazo);
+    if (entrada.reserva) item.reserva = true;
+  }
   if (entrada.kind === 'bill' && entrada.estimado) item.estimado = true;
   if (entrada.kind === 'subscription') {
     if (entrada.testeAte) item.testeAte = dia(entrada.testeAte);

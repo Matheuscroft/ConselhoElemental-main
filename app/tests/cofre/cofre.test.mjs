@@ -232,3 +232,28 @@ test('dois aparelhos que marcam a mesma conta ficam com um pagamento e uma concl
     assert.deepEqual([aberta.rows[0].ler, aberta.rows[0].rls], [false, true]);
   }
 });
+
+test('fase 2: guardar e retirar, importar sem duplicar, e a meta sincroniza; nada disso pontua', async () => {
+  const s = loja();
+  s().acertarSaldo(100000);
+  const antes = pontos(s);
+  const meta = s().addItemDoCofre({ kind: 'goal', nome: 'Viagem', valor: 50000, repeticao: 'mensal', primeira: hoje });
+  s().moverNaMeta(meta.id, 20000, 'guardar');
+  assert.equal(saldo(s), 80000);
+  assert.throws(() => s().moverNaMeta(meta.id, 20001, 'retirar'), /guardado/);
+  s().moverNaMeta(meta.id, 5000, 'retirar');
+  assert.equal(saldo(s), 85000);
+  const linhas = [{ id: 'imp:a', dia: hoje, valor: -1000, descricao: 'Padaria' }];
+  s().importarExtrato(linhas, { valor: 70000, dia: hoje });
+  s().importarExtrato(linhas);
+  assert.equal(s().cofreLancamentos.filter(l => l.id === 'imp:a').length, 1);
+  assert.equal(saldo(s), 70000, 'o saldo do banco já inclui as linhas do extrato');
+  assert.deepEqual(pontos(s), antes);
+
+  const userId = randomUUID();
+  await db.query('insert into auth.users(id) values($1)', [userId]);
+  const base = await copiaCom(estado => { estado().addItemDoCofre({ kind: 'goal', nome: 'Reserva', valor: 1000, repeticao: 'mensal', primeira: hoje, reserva: true }); });
+  const um = aparelho(userId, base), outro = aparelho(userId, await copiaCom(() => {}));
+  await um.sync(); await outro.sync();
+  assert.deepEqual(outro.state.core.cofreItens.map(item => [item.kind, item.reserva]), [['goal', true]]);
+});

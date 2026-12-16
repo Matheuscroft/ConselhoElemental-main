@@ -7,6 +7,8 @@ import { avisarPagamento, mensagemDe } from '@/components/cofre/avisos';
 import { CampoDeValor, Formulario, Janela, JanelaValorEDia, exigirValor } from '@/components/cofre/Janelas';
 import { JanelaDoItem } from '@/components/cofre/JanelaDoItem';
 import { Revisao } from '@/components/cofre/Revisao';
+import { Metas } from '@/components/cofre/Metas';
+import { Importar } from '@/components/cofre/Importar';
 import { escolher, useEscolha } from '@/components/cofre/privacidade';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
@@ -28,7 +30,8 @@ const repete = (item: ItemDoCofre) => REPETICOES.find(opcao => opcao.id === item
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 
 type Aberta =
-  | { tipo: 'item'; kind: TipoDeItem; item?: ItemDoCofre }
+  | { tipo: 'item'; kind: Exclude<TipoDeItem, 'goal'>; item?: ItemDoCofre }
+  | { tipo: 'importar' }
   | { tipo: 'lancar'; kind: 'in' | 'out' }
   | { tipo: 'saldo' }
   | { tipo: 'pagar'; itemId: string; periodo: string }
@@ -97,11 +100,11 @@ export function Cofre() {
 
   const cabecaDoItem = (item: ItemDoCofre, detalhe: string) => <header className="cofre-item-topo">
     <div><h3>{item.nome}</h3><p>{detalhe}</p></div>
-    <button type="button" className="ds-botao" data-tipo="fantasma" data-icone aria-label={`Editar ${item.nome}`} onClick={() => setAberta({ tipo: 'item', kind: item.kind, item })}><PencilLine size={18} aria-hidden="true" /></button>
+    <button type="button" className="ds-botao" data-tipo="fantasma" data-icone aria-label={`Editar ${item.nome}`} onClick={() => setAberta({ tipo: 'item', kind: item.kind as Exclude<TipoDeItem, 'goal'>, item })}><PencilLine size={18} aria-hidden="true" /></button>
   </header>;
 
   const naFatura = (fatura: ItemDoCofre) => itens.filter(item => item.cobradaEm === fatura.id && !item.estado);
-  const novo = (kind: TipoDeItem, texto: string) => <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setAberta({ tipo: 'item', kind })}><Plus size={16} aria-hidden="true" />{texto}</button>;
+  const novo = (kind: Exclude<TipoDeItem, 'goal'>, texto: string) => <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setAberta({ tipo: 'item', kind })}><Plus size={16} aria-hidden="true" />{texto}</button>;
 
   const totais = totaisDeAssinaturas(itens);
 
@@ -131,6 +134,7 @@ export function Cofre() {
         <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setAberta({ tipo: 'lancar', kind: 'out' })}>Saiu</button>
         <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setAberta({ tipo: 'saldo' })}>Acertar saldo</button>
       </div>
+      <button type="button" className="ds-elo" onClick={() => setAberta({ tipo: 'importar' })}>Importar extrato do banco</button>
       {erro && <p className="cofre-erro" role="alert">{erro}</p>}
 
       <section aria-labelledby={`${id}-proximos`}>
@@ -198,13 +202,15 @@ export function Cofre() {
         </TabsContent>
       </Tabs>
 
+      <Metas oculto={oculto} aoApagar={setAApagar} />
+
       <section aria-labelledby={`${id}-mes`}>
         <div className="ds-secao"><h2 id={`${id}-mes`}>O que já passou em {monthName(Number(hoje.slice(5, 7)))}</h2></div>
         {!doMes.length && !acertos.length && <p className="cofre-nota">Nada ainda. Anotar cada compra é opcional: um acerto de saldo por semana basta.</p>}
         <ul className="cofre-linhas">
           {[...doMes].reverse().map(m => {
             const gravado = lancamentos.find(l => l.id === m.id);
-            const pagamento = !!m.itemId && !m.automatico && itens.some(item => item.id === m.itemId);
+            const pagamento = !!m.itemId && !!m.periodo && !m.automatico && itens.some(item => item.id === m.itemId);
             return <li key={m.id}>
               <span><strong>{m.descricao}</strong><small>{data(m.dia, hoje)}{m.automatico ? ', sozinho' : ''}</small></span>
               <b data-sentido={m.kind}>{m.kind === 'in' ? '+' : '−'} {reais(m.valor)}</b>
@@ -245,6 +251,7 @@ export function Cofre() {
     {janela?.tipo === 'item' && <JanelaDoItem kind={janela.kind} item={janela.item} aoFechar={fechar} aoApagar={() => setAApagar(janela.item!)} />}
     {janela?.tipo === 'lancar' && <JanelaDeLancamento kind={janela.kind} aoFechar={fechar} />}
     {janela?.tipo === 'saldo' && <JanelaDeSaldo atual={visao.saldo} oculto={oculto} aoFechar={fechar} />}
+    {janela?.tipo === 'importar' && <Importar oculto={oculto} aoFechar={fechar} />}
     {janela?.tipo === 'revisao' && <Revisao aoFechar={fechar} />}
     {janela?.tipo === 'ciclo' && <JanelaDoCiclo conta={janela.item} aoFechar={fechar} />}
     {janela?.tipo === 'pagar' && (() => {
@@ -270,8 +277,10 @@ export function Cofre() {
         <AlertDialogHeader>
           <AlertDialogTitle>{aApagar === 'tudo' ? 'Apagar tudo do Cofre?' : `Apagar ${aApagar?.nome}?`}</AlertDialogTitle>
           <AlertDialogDescription>{aApagar === 'tudo'
-            ? 'Entradas, contas, assinaturas, dívidas, lançamentos e saldo saem deste aparelho e da sua conta. Os ciclos do Cofre saem da rotina, e os pontos já ganhos ficam. Não dá para desfazer.'
-            : 'O cadastro é apagado. O que já entrou e saiu continua no histórico e no saldo. Não dá para desfazer.'}</AlertDialogDescription>
+            ? 'Entradas, contas, assinaturas, dívidas, metas, lançamentos e saldo saem deste aparelho e da sua conta. Os ciclos do Cofre saem da rotina, e os pontos já ganhos ficam. Não dá para desfazer.'
+            : aApagar?.kind === 'goal'
+              ? 'A meta é apagada. O que foi guardado nela continua fora do saldo: se quiser usar, retire antes. Não dá para desfazer.'
+              : 'O cadastro é apagado. O que já entrou e saiu continua no histórico e no saldo. Não dá para desfazer.'}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancelar</AlertDialogCancel>

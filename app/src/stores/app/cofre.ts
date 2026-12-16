@@ -6,6 +6,8 @@
 import { AREAS_DA_CONTA, AREAS_DA_REVISAO, BASE_DA_CONTA, BASE_DA_REVISAO, MINUTOS_DA_REVISAO, MODULO_DO_COFRE, REVISAO, agendaDaConta, inicioDoCiclo, periodoDoCiclo } from '@/lib/cofre/ciclos';
 import { chaveDe, dataDe, inicioDoMes, mesmoPeriodo, ocorrencias, proximaData, somarDias } from '@/lib/cofre/datas';
 import { situacaoDaDivida } from '@/lib/cofre/dividas';
+import type { LinhaDoExtrato } from '@/lib/cofre/extrato';
+import { guardadoDe } from '@/lib/cofre/metas';
 import { centavos, dia as conferirDia, mudarItem, novoLancamento, validarItem, type EntradaDeItem, type EntradaDeLancamento } from '@/lib/cofre/itens';
 import { idDoPeriodo, movimentos, pagamentoDe, ultimoSaldo } from '@/lib/cofre/saldo';
 import type { ItemDoCofre, Lancamento } from '@/lib/cofre/tipos';
@@ -150,6 +152,25 @@ export function createCofreSlice(set: StoreSet, get: StoreGet) {
 
     acertarSaldo: (valor: number): Lancamento =>
       gravar({ id: crypto.randomUUID(), kind: 'balance', valor: centavos(valor, { zero: true, negativo: true }), dia: hoje(), registradoEm: agora() }),
+
+    /** Guardar numa meta tira do saldo; retirar devolve. O guardado sai destes lançamentos. */
+    moverNaMeta: (id: string, valor: number, sentido: 'guardar' | 'retirar'): Lancamento => {
+      const meta = achar(id);
+      if (meta.kind !== 'goal') throw new Error('Esta meta não existe mais.');
+      if (sentido === 'retirar' && centavos(valor) > guardadoDe(meta, get().cofreLancamentos)) throw new Error('Não há tudo isso guardado aqui.');
+      return gravar({ id: crypto.randomUUID(), kind: sentido === 'guardar' ? 'out' : 'in', valor: centavos(valor), dia: hoje(), registradoEm: agora(), descricao: meta.nome, itemId: id });
+    },
+
+    /** Do extrato entra só o que a pessoa escolheu. O saldo do banco vai depois, já contando com essas linhas. */
+    importarExtrato: (linhas: readonly LinhaDoExtrato[], saldo?: { valor: number; dia: string }) => {
+      const momento = Date.now(), registradoEm = new Date(momento).toISOString();
+      // Uma linha já importada fica como está: regravá-la a contaria de novo depois de um saldo informado.
+      const ja = new Set(get().cofreLancamentos.map(entry => entry.id));
+      const novos = linhas.filter(linha => linha.dia <= hoje() && !ja.has(linha.id)).map(linha => novoLancamento(
+        { kind: linha.valor > 0 ? 'in' : 'out', valor: Math.abs(linha.valor), dia: linha.dia, descricao: linha.descricao }, linha.id, registradoEm, hoje()));
+      novos.forEach(gravar);
+      if (saldo && saldo.dia <= hoje()) gravar({ id: crypto.randomUUID(), kind: 'balance', valor: centavos(saldo.valor, { zero: true, negativo: true }), dia: saldo.dia, registradoEm: new Date(momento + 1).toISOString() });
+    },
 
     /** O que entrou ou saiu sozinho veio diferente, ou não aconteceu. */
     ajustarAutomatico: (itemId: string, periodo: string, ajuste: { valor: number; dia: string; naoAconteceu?: boolean }) => {

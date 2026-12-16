@@ -8,7 +8,8 @@ import type { ItemDoCofre, Repeticao, TipoDeItem } from '@/lib/cofre/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { CampoDeValor, Formulario, Janela, exigirValor } from './Janelas';
 
-export const NOME_DO_TIPO: Record<TipoDeItem, { novo: string; editar: string; exemplo: string }> = {
+type TipoDaJanela = Exclude<TipoDeItem, 'goal'>;
+export const NOME_DO_TIPO: Record<TipoDaJanela, { novo: string; editar: string; exemplo: string }> = {
   income: { novo: 'Nova entrada', editar: 'Editar entrada', exemplo: 'Salário' },
   bill: { novo: 'Nova conta', editar: 'Editar conta', exemplo: 'Internet' },
   subscription: { novo: 'Nova assinatura', editar: 'Editar assinatura', exemplo: 'Música' },
@@ -37,7 +38,7 @@ function rascunhoDe(item: ItemDoCofre | undefined): Rascunho {
 }
 
 /** Cadastro e edição de uma renda, conta, assinatura ou dívida. O que muda vale de hoje em diante. */
-export function JanelaDoItem({ kind, item, aoFechar, aoApagar }: { kind: TipoDeItem; item?: ItemDoCofre; aoFechar: () => void; aoApagar: () => void }) {
+export function JanelaDoItem({ kind, item, aoFechar, aoApagar }: { kind: TipoDaJanela; item?: ItemDoCofre; aoFechar: () => void; aoApagar: () => void }) {
   const itens = useAppStore(state => state.cofreItens);
   const [r, setR] = useState(() => rascunhoDe(item));
   const mudar = <K extends keyof Rascunho>(campo: K, valor: Rascunho[K]) => setR(atual => ({ ...atual, [campo]: valor }));

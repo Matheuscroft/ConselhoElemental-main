@@ -29,11 +29,13 @@ const comecoDo = (item: ItemDoCofre) => [item.primeira, ...(item.historico ?? []
 /** Tudo o que entrou e saiu entre dois dias, do mais antigo ao mais novo. */
 export function movimentos(itens: readonly ItemDoCofre[], lancamentos: readonly Lancamento[], de: string, ate: string): Movimento[] {
   const nomes = new Map(itens.map(item => [item.id, item.nome]));
+  const metas = new Set(itens.filter(item => item.kind === 'goal').map(item => item.id));
+  const titulo = (item: Lancamento) => item.itemId && metas.has(item.itemId) ? `${item.kind === 'out' ? 'Guardado' : 'Retirado'}: ${nomes.get(item.itemId)}` : undefined;
   const gravados = new Set(lancamentos.map(item => item.id));
   const saida: Movimento[] = lancamentos
     .filter(item => item.kind !== 'balance' && !item.naoAconteceu && item.dia >= de && item.dia <= ate)
     .map(item => ({ id: item.id, kind: item.kind as 'in' | 'out', valor: item.valor, dia: item.dia, registradoEm: item.registradoEm,
-      descricao: (item.itemId && nomes.get(item.itemId)) || item.descricao || (item.kind === 'in' ? 'Entrada' : 'Saída'),
+      descricao: titulo(item) || (item.itemId && nomes.get(item.itemId)) || item.descricao || (item.kind === 'in' ? 'Entrada' : 'Saída'),
       automatico: !!item.automatico, ...(item.itemId ? { itemId: item.itemId } : {}), ...(item.periodo ? { periodo: item.periodo } : {}) }));
   for (const item of itens) {
     if (!sozinho(item)) continue;

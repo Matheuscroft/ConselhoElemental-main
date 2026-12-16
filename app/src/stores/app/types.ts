@@ -294,6 +294,8 @@ export interface AppState {
   mudarLancamento: (id: string, entrada: { valor: number; dia: string; descricao?: string }) => LancamentoDoCofre;
   removeLancamento: (id: string) => void;
   acertarSaldo: (valor: number) => LancamentoDoCofre;
+  moverNaMeta: (id: string, valor: number, sentido: 'guardar' | 'retirar') => LancamentoDoCofre;
+  importarExtrato: (linhas: readonly import('@/lib/cofre/extrato').LinhaDoExtrato[], saldo?: { valor: number; dia: string }) => void;
   ajustarAutomatico: (itemId: string, periodo: string, ajuste: { valor: number; dia: string; naoAconteceu?: boolean }) => LancamentoDoCofre;
   pagarNoCofre: (itemId: string, periodo: string, opcoes?: { valor?: number; dia?: string }) => LancamentoDoCofre;
   desfazerPagamento: (itemId: string, periodo: string) => void;
