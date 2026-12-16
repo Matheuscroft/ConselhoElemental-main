@@ -65,8 +65,9 @@ export default function CriarPersonagem() {
       <div className="cp-palco">
         <span className="cp-aura" aria-hidden="true" />
         <span className="cp-poeira" aria-hidden="true" />
-        <Mago key={`${camadasDoMago(escolhas).join()}-${atual.quadro}`} escolhas={escolhas} quadro={atual.quadro} className="cp-mago" rotulo={`Seu mago de ${ELEMENTS[escolhas.elemento].name}`} />
+        <Mago key={`${camadasDoMago(escolhas).join()}-${atual.quadro}`} escolhas={escolhas} quadro={atual.quadro} giro="amplo" className="cp-mago" rotulo={`Seu mago de ${ELEMENTS[escolhas.elemento].name}`} />
         <span key={etapa} className="cp-veu" aria-hidden="true" />
+        {!carta && <span className="cp-dica" aria-hidden="true">arraste para girar</span>}
         <button type="button" className="cp-sair" aria-label="Sair sem salvar" onClick={() => navigate('/santuario')}><X size={20} aria-hidden="true" /></button>
       </div>
 

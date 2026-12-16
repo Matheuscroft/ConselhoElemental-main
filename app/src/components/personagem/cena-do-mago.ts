@@ -9,13 +9,15 @@ import { esquecerPulso, registrarPulso, type PulsoDoMago } from '@/lib/personage
 const W = 864, H = 1152;
 
 const vertex = `
-  uniform sampler2D relevo; uniform float t, olhar, inclina, pescoco, olhoY;
+  uniform sampler2D relevo; uniform float t, olhar, inclina, pescoco, olhoY, prof;
   varying vec2 vUv;
   void main() {
     vUv = uv;
     vec2 p = vec2(uv.x * ${W}.0, (1.0 - uv.y) * ${H}.0);
     vec3 pos = position;
-    float z = sqrt(texture2D(relevo, uv).a) * 70.0;
+    vec4 rv = texture2D(relevo, uv);
+    // a real depth map when there is one (a figure's volume, in image pixels), else the silhouette made round
+    float z = mix(sqrt(rv.a) * 70.0, rv.r * 120.0, prof);
 
     float folego = sin(t * 1.45 + 0.35 * sin(t * 0.31));
     float r = folego + 0.18 * sin(t * 2.9);
@@ -44,12 +46,12 @@ const vertex = `
     float lado = smoothstep(45.0, 130.0, abs(p.x - 432.0));
     pos.x += sin(t * 0.9 + p.y * 0.011 + p.x * 0.004) * 2.8 * barra * lado;
 
-    pos.z = z;
+    pos.z = z - 60.0;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
   }`;
 
 const fragment = `
-  uniform sampler2D mapa, palpebras; uniform float t, piscar, mira; uniform vec2 olhoE, olhoD; uniform vec4 chama;
+  uniform sampler2D mapa, palpebras, relevo; uniform mat3 giroM; uniform float t, piscar, mira, prof; uniform vec2 olhoE, olhoD; uniform vec4 chama;
   varying vec2 vUv;
   void main() {
     vec2 p = vec2(vUv.x * ${W}.0, (1.0 - vUv.y) * ${H}.0);
@@ -68,6 +70,15 @@ const fragment = `
         vec4 pele = texture2D(palpebras, vec2(p.x / ${W}.0, 1.0 - (p.y + (1.0 - piscar) * 10.0) / ${H}.0));
         cor.rgb = mix(cor.rgb, pele.rgb, pele.a * step(-6.0, d.y));
       }
+    }
+    if (prof > 0.5) {
+      // light from the front-left on the depth's slope: it changes as the figure turns, which is what reads as volume
+      vec2 u = vUv; vec2 e = vec2(3.0 / 432.0, 3.0 / 576.0);
+      float dx = texture2D(relevo, u + vec2(e.x, 0.0)).r - texture2D(relevo, u - vec2(e.x, 0.0)).r;
+      float dy = texture2D(relevo, u + vec2(0.0, e.y)).r - texture2D(relevo, u - vec2(0.0, e.y)).r;
+      vec3 n = normalize(vec3(-dx * 120.0 / 12.0, -dy * 120.0 / 12.0, 1.0));
+      vec3 luz = normalize(vec3(-0.45, 0.4, 0.8));
+      cor.rgb *= 1.0 + 0.55 * (dot(giroM * n, luz) - dot(n, luz));
     }
     cor.rgb *= 1.0 + fogo * (0.16 * sin(t * 9.0 + p.y * 0.2) + 0.09 * sin(t * 23.0 + p.x * 0.3));
     if (cor.a < 0.02) discard;
@@ -125,6 +136,12 @@ export async function montarMago(alvo: HTMLElement, camadas: readonly string[], 
   pg.drawImage(composta, 0, 0, 36, 48);
   const relevo = new THREE.CanvasTexture(pequena);
   const palpebras = palpebrasDe(cg, pontos.olhos);
+  // the depth map of the base figure (hat or not); the beard layer sits on the same relief
+  const base = camadas[0].match(/\/personagem\/(.+)\.webp$/)?.[1];
+  const fundo = base ? await imagem(`/personagem/profundidade/${base}.webp`).catch(() => null) : null;
+  if (!vivo()) return () => {};
+  const perfil = fundo ? new THREE.Texture(fundo) : null;
+  if (perfil) { perfil.colorSpace = THREE.NoColorSpace; perfil.needsUpdate = true; }
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
@@ -135,7 +152,7 @@ export async function montarMago(alvo: HTMLElement, camadas: readonly string[], 
 
   const [[ex, ey], [dx, dy]] = pontos.olhos;
   const uniforms = {
-    mapa: { value: mapa }, relevo: { value: relevo }, palpebras: { value: palpebras },
+    mapa: { value: mapa }, relevo: { value: perfil ?? relevo }, prof: { value: perfil ? 1 : 0 }, giroM: { value: new THREE.Matrix3() }, palpebras: { value: palpebras },
     t: { value: 0 }, piscar: { value: 0 }, olhar: { value: 0 }, inclina: { value: 0 }, mira: { value: 0 },
     pescoco: { value: pontos.pescoco }, olhoY: { value: ey },
     olhoE: { value: new THREE.Vector2(ex, ey) }, olhoD: { value: new THREE.Vector2(dx, dy) },
@@ -183,6 +200,8 @@ export async function montarMago(alvo: HTMLElement, camadas: readonly string[], 
   alvo.addEventListener('pointermove', mover);
   alvo.addEventListener('pointerleave', soltar);
 
+  // the creator lets the figure turn wide (there is nothing around it to follow); elsewhere it only leans
+  const amplo = !!perfil && alvo.dataset.giro === 'amplo';
   const calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let t = 0, antes = 0, proxima = 2.5, olharAlvo = 0, inclinaAlvo = 0, proximoOlhar = 3;
   // Read by the effects around the figure (the Sanctuary's aura and lights), which live in another context.
@@ -208,10 +227,12 @@ export async function montarMago(alvo: HTMLElement, camadas: readonly string[], 
     uniforms.olhar.value += (olharAlvo - uniforms.olhar.value) * 0.028;
     uniforms.inclina.value += (inclinaAlvo - uniforms.inclina.value) * 0.03;
     if (!calmo) {
-      mago.rotation.y += (dedo.x * 0.16 + Math.sin(t * 0.29) * 0.02 - mago.rotation.y) * 0.06;
+      mago.rotation.y += (dedo.x * (amplo ? 0.5 : 0.16) + Math.sin(t * 0.29) * 0.02 - mago.rotation.y) * 0.08;
       mago.rotation.x += (dedo.y * 0.06 - mago.rotation.x) * 0.06;
     }
     brilhos.forEach((s, i) => { s.material.opacity = 0.42 + 0.22 * Math.sin(t * (i ? 2.3 : 1.55)); });
+    mago.updateMatrixWorld();
+    uniforms.giroM.value.setFromMatrix4(mago.matrixWorld);
     pulso.t = t;
     pulso.giroY = mago.rotation.y;
     renderer.render(cena, camera);
@@ -227,7 +248,7 @@ export async function montarMago(alvo: HTMLElement, camadas: readonly string[], 
     alvo.removeEventListener('pointerleave', soltar);
     delete alvo.dataset.vivo;
     renderer.domElement.remove();
-    for (const item of [mapa, relevo, palpebras, luz, sombra, malha, material, chaoMalha, chaoMaterial, ...brilhos.map((s) => s.material)]) item.dispose();
+    for (const item of [mapa, relevo, palpebras, ...(perfil ? [perfil] : []), luz, sombra, malha, material, chaoMalha, chaoMaterial, ...brilhos.map((s) => s.material)]) item.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
   };

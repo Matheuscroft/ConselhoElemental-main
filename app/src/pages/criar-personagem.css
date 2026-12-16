@@ -16,6 +16,7 @@
   background: radial-gradient(1.5px 1.5px at 14% 18%, #dcecff, transparent), radial-gradient(1px 1px at 82% 26%, #dcecff, transparent), radial-gradient(1.5px 1.5px at 22% 58%, var(--cp-ouro-claro), transparent), radial-gradient(1px 1px at 88% 66%, #dcecff, transparent), radial-gradient(1px 1px at 66% 10%, var(--cp-ouro-claro), transparent), radial-gradient(1.5px 1.5px at 74% 84%, #dcecff, transparent), radial-gradient(1px 1px at 9% 82%, #dcecff, transparent); }
 @keyframes cp-flutua { from { transform: translateY(-10px); } to { transform: translateY(12px); } }
 .cp-mago { position: absolute; inset: max(8px, env(safe-area-inset-top)) 0 0; inline-size: 100%; block-size: calc(100% - max(8px, env(safe-area-inset-top))); }
+.cp-dica { position: absolute; inset: auto 0 8px; text-align: center; pointer-events: none; font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); letter-spacing: .14em; text-transform: uppercase; color: color-mix(in srgb, var(--cp-texto-2) 70%, transparent); }
 /* each step closes and reopens the stage, as the game reframes its camera */
 .cp-veu { position: absolute; inset: 0; pointer-events: none; background: #090f13; opacity: 0; animation: cp-veu var(--ds-duration-reveal) var(--ds-ease); }
 @keyframes cp-veu { from { opacity: .92; } to { opacity: 0; } }
