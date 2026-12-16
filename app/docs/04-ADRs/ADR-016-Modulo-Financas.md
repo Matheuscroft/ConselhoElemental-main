@@ -1,7 +1,7 @@
 ---
 title: "ADR-016: Módulo Finanças, o Cofre"
 date: "2026-12-16"
-status: "Em decisão — nome, saldo, pontos por conta e Revisão aprovados por Matheus em 16/12/2026; faltam a divisão Terra/Ar da Revisão e o sim para o SQL; nenhum código feito"
+status: "Aceito — fase 1 implementada em 16/12/2026, com o SQL aplicado; falta publicar o app"
 ---
 
 # ADR-016: Módulo Finanças, o Cofre
@@ -33,7 +33,7 @@ A ideia é cuidar dos **compromissos**: o que já está combinado e vai sair. S�
 
 Ele também perguntou como ficam as entradas e saídas avulsas e se a Revisão daria Ar. As propostas estão em "Saldo, entradas e saídas" e em "Pontuação".
 
-**Falta o "sim" dele para:** a divisão da Revisão entre Terra e Ar, e o SQL (seção "Dados").
+Na mesma data ele aprovou a divisão da Revisão (70% Terra, 30% Ar) e a aplicação do SQL (seção "Dados").
 
 ## Desenho da fase 1
 
@@ -131,16 +131,17 @@ O app mostra as duas e não escolhe pela pessoa. É uma **estimativa**: não inc
 - Trimestral e semestral ficam só no módulo: o ciclo de período não tem essas repetições.
 - Quem já tem o ciclo "Pagar a internet" pode **ligar a conta a ele**, sem criar outro.
 - Assinatura cobrada sozinha não vira ciclo, porque não há o que fazer.
-- **A resolver no código:** o ciclo de período só conta conclusões feitas dentro da janela, e a janela não passa de um mês para o outro. Uma conta que vence dia 3 e é paga no dia 28 do mês anterior precisa valer para o vencimento certo e pagar pontos uma vez só.
+- **Conta paga antes do mês** (resolvido): a janela do ciclo de período não passa de um mês para o outro. Por isso a conclusão do ciclo de uma conta leva o vencimento que pagou (`contaPeriodo`) e conta nesse período, seja qual for o dia em que foi feita. O id dela é `<id do ciclo>:<período>`, então um vencimento não pontua duas vezes. Conclusões sem esse carimbo, como as dos outros ciclos, continuam contando pela data.
+- **Conta colocada nos Ciclos depois de paga no mês:** o ciclo aparece em aberto. Marcá-lo paga os 5 pontos e não debita de novo. O ponto não é dado sozinho.
 
 ## Pontuação
 
 **Nenhum ponto depende de dinheiro.** Valor, saldo, sobra, economia e dívida quitada não pagam XP nem mexem em Prana. Se pagassem, o app premiaria quem ganha mais, e os números são digitados pela própria pessoa.
 
 - **Conta paga** (aprovado por Matheus, 16/12/2026): 5 pontos, os de um ciclo comum, em Terra (Finanças › Controle de gastos), e só se a conta estiver nos Ciclos. O ciclo nasce sem tempo previsto, para valer os 5 sem a régua de tempo. Atrasada vale igual, e fica fora da Harmonia do dia, como todo ciclo de período.
-- **Revisão do Cofre** (aprovada; a divisão espera o "sim"): ciclo opcional, 1× por semana, 10 minutos previstos, base 5 e a régua de tempo dos Ciclos. Em três passos: conferir o que entrou e saiu, acertar o saldo e olhar os próximos 7 dias.
-  - **Proposta: 70% Terra** (Finanças › Orçamento) **e 30% Ar** (Planejamento & Estratégia). Usa a divisão de áreas que já existe ([02-Motor §3.3](../01-Domain-Core/02-Motor-de-Pontuacao-e-Energia.md)), sem regra nova.
-  - Com os 10 minutos previstos dá 11,25 pontos: 7,875 em Terra e 3,375 em Ar.
+- **Revisão do Cofre** (aprovada): ciclo opcional, 1× por semana, 10 minutos previstos, base 5 e a régua de tempo dos Ciclos. Em três passos: conferir o que entrou e saiu, acertar o saldo e olhar os próximos 7 dias.
+  - **Divisão: 70% Terra** (Finanças › Orçamento) **e 30% Ar** (Planejamento & Estratégia). Usa a divisão de áreas que já existe ([02-Motor §3.3](../01-Domain-Core/02-Motor-de-Pontuacao-e-Energia.md)), sem regra nova.
+  - Com os 10 minutos previstos a régua dá 11,25, e o motor arredonda o total do ciclo: **11 pontos**, 7,7 em Terra e 3,3 em Ar.
   - Não usa a Clareza do Planejamento ([ADR-009](ADR-009-Tarefas-de-Periodo.md)), que vale só para encargos.
 - **Cadastrar, anotar entrada ou saída, acertar saldo, cancelar assinatura e simular:** nada.
 
@@ -153,7 +154,7 @@ O app mostra as duas e não escolhe pela pessoa. É uma **estimativa**: não inc
 
 ## Dados
 
-- **Duas tabelas novas** no `progress_sync`, no molde de `period_goals`, em `20261216180000_sync_financas.sql`. **Não aplicado:** espera o "sim" de Matheus, e vai ao servidor antes de publicar o app. O nome Cofre não entra nelas, para poder mudar depois.
+- **Duas tabelas novas** no `progress_sync`, no molde de `period_goals`, em `20261216180000_sync_financas.sql`. **Aplicado em 16/12/2026** como `sync_financas`, antes de publicar o app. O nome Cofre não entra nelas, para poder mudar depois.
   - `finance_items`, o que se repete ou está combinado: `kind` é `income`, `bill`, `subscription` ou `debt`.
   - `finance_entries`, o que aconteceu: `kind` é `in`, `out` ou `balance` (o saldo informado).
 - **Dinheiro em centavos, número inteiro**, para não acumular erro de arredondamento. Só reais; uma assinatura em dólar é cadastrada pelo valor em reais.
@@ -170,6 +171,11 @@ O app mostra as duas e não escolhe pela pessoa. É uma **estimativa**: não inc
    - ciclo que debita, desmarcar que devolve, conta paga antes do mês e um pagamento só em dois aparelhos;
    - o exemplo do simulador e a dívida que não diminui;
    - ida e volta no sync e XP igual ao de um ciclo comum.
+   **Feita em 16/12/2026**, com os testes em `app/tests/cofre/`. Regras puras em `src/lib/cofre/`, estado em `src/stores/app/cofre.ts`, tela em `/cofre`. O que ficou diferente ou de fora:
+   - o aviso do pagamento diz "Pago: Internet · R$ 99,90 · Editar";
+   - "Ocultar valores" esconde números na tela e nos avisos; os campos de editar um item ou um pagamento mostram o valor;
+   - a escolha de ocultar e a de mostrar valores no Santuário ficam no aparelho;
+   - o simulador passa a parcela quitada para a próxima nas três linhas, inclusive em "Sem pagar a mais".
 2. **Metas e extrato:** reserva de emergência e metas de economia; importar o extrato em OFX ou CSV, lido no aparelho; sugerir assinaturas a partir de cobranças que se repetem. Guardar ou não as transações é decisão dessa fase.
 3. **Banco conectado:** teste com o Meu Pluggy nas contas de Matheus, com as chaves só no servidor. Antes, confirmar os termos com a Pluggy.
 

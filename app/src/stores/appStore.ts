@@ -31,6 +31,7 @@ import { createIdiomasSlice } from './app/idiomas';
 import { createOraculoSlice } from './app/oraculo';
 import { createMetasDoCeuSlice } from './app/metas-do-ceu';
 import { createAstrologiaSlice } from './app/astrologia';
+import { createCofreSlice } from './app/cofre';
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -80,6 +81,7 @@ export const useAppStore = create<AppState>()(
       ...createOraculoSlice(set),
       ...createMetasDoCeuSlice(set, get),
       ...createAstrologiaSlice(set),
+      ...createCofreSlice(set, get),
     });
     },
     {
@@ -129,6 +131,8 @@ export const useAppStore = create<AppState>()(
         metasDoCeu: state.metasDoCeu,
         pessoasDoAstrolabio: state.pessoasDoAstrolabio,
         diarioDoCeu: state.diarioDoCeu,
+        cofreItens: state.cofreItens,
+        cofreLancamentos: state.cofreLancamentos,
       }),
     }
   )

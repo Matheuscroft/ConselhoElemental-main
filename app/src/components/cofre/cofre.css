@@ -1,0 +1,73 @@
+/* Cofre: finanças, em Terra. A peça central é a conta do mês, somada como no papel; o resto fica quieto. */
+.cofre { color: rgb(var(--el-text)); min-width: 0; max-width: 100%; padding-bottom: 16px; --elem-acento: var(--element-terra); }
+.cofre :is(a, button, input, select):focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
+.cofre h1 { margin: 0 0 12px; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; }
+.cofre-trilha { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.cofre-nota, .cofre-totais { margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+.cofre-erro { margin: 0; font-size: var(--ds-text-small); color: var(--ds-perigo); }
+.cofre b, .cofre dd, .cofre td { font-variant-numeric: tabular-nums; }
+
+.cofre-conta { display: grid; gap: 10px; }
+.cofre-conta dl { margin: 0; padding: 14px 16px; border-radius: 16px; background: var(--ds-surface-sunken); border: 1px solid color-mix(in srgb, var(--element-terra) 30%, transparent); }
+.cofre-conta dl > div { display: grid; grid-template-columns: 1.2ch minmax(0, 1fr) auto; align-items: baseline; gap: 0 8px; padding-block: 4px; }
+.cofre-conta dl > div::before { content: attr(data-sinal); grid-column: 1; color: rgb(var(--el-muted)); }
+.cofre-conta dt { grid-column: 2; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.cofre-conta dd { grid-column: 3; margin: 0; text-align: end; font-size: var(--ds-text-lead); white-space: nowrap; }
+.cofre-conta dd .ds-elo { min-height: 32px; }
+.cofre-conta .cofre-sobra { margin-top: 6px; padding-top: 10px; border-top: 3px double color-mix(in srgb, var(--element-terra) 70%, transparent); }
+.cofre-sobra::before { content: '=' !important; }
+.cofre-sobra dt { color: rgb(var(--el-text)); }
+.cofre-sobra dd { font-family: var(--ds-font-heading); font-size: var(--ds-fluid-display); line-height: 1.1; }
+.cofre-sobra[data-negativo] dd { color: var(--ds-perigo); }
+
+.cofre-atalhos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.cofre-atalhos .ds-botao { padding-inline: 8px; }
+
+.cofre-linhas { list-style: none; margin: 0; padding: 0; }
+.cofre-linhas li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding-block: 8px; border-bottom: 1px solid var(--ds-fio); }
+.cofre-linhas li:last-child { border-bottom: 0; }
+.cofre-linhas li > span:first-child { flex: 1 1 8rem; min-width: 0; display: grid; overflow-wrap: anywhere; }
+.cofre-linhas strong { font-weight: 600; font-size: var(--ds-text-body); }
+.cofre-linhas small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.cofre-linhas li[data-atrasado] small { color: rgb(var(--el-gold)); }
+.cofre-linhas b { font-weight: 500; white-space: nowrap; }
+.cofre-linhas b[data-sentido='in'] { color: var(--element-terra); }
+.cofre-linha-acoes { display: flex; gap: 12px; margin-inline-start: auto; }
+.cofre-linha-acoes .ds-botao { min-height: 44px; }
+
+.cofre-abas { margin-top: var(--ds-ritmo-secao); }
+.cofre-abas [role='tablist'] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; height: auto; padding: 4px; gap: 2px; }
+.cofre-abas [role='tab'] { min-height: 40px; min-width: 0; padding-inline: 2px; font-size: var(--ds-text-micro); }
+.cofre-abas [role='tabpanel'] { display: grid; gap: 14px; justify-items: stretch; margin-top: 12px; }
+.cofre-abas [role='tabpanel'][data-state='inactive'] { display: none; }
+.cofre-abas [role='tabpanel'] > .ds-botao { justify-self: start; }
+.cofre-item { display: grid; gap: 6px; justify-items: start; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--element-terra) 22%, transparent); border-radius: 14px; }
+.cofre-item[data-inativa] { opacity: .65; }
+.cofre-item-topo { display: flex; align-items: start; justify-content: space-between; gap: 8px; width: 100%; }
+.cofre-item-topo > div { min-width: 0; overflow-wrap: anywhere; }
+.cofre-item-topo h3 { margin: 0; font-size: var(--ds-text-lead); font-weight: 600; }
+.cofre-item-topo p { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.cofre-vencimentos { width: 100%; }
+.cofre-aviso { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
+.cofre-totais strong { font-size: var(--ds-text-lead); color: rgb(var(--el-text)); }
+
+.cofre-simulador { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--ds-fio); }
+.cofre-simulador h3 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); }
+.cofre-simulador table { width: 100%; border-collapse: collapse; font-size: var(--ds-text-micro); }
+.cofre-simulador :is(th, td) { padding: 8px 4px; text-align: end; border-bottom: 1px solid var(--ds-fio); }
+.cofre-simulador :is(th, td):first-child { text-align: start; }
+.cofre-simulador thead th { font-weight: 400; color: rgb(var(--el-muted)); }
+
+.cofre-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.cofre-marcar { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: var(--ds-text-small); cursor: pointer; }
+.cofre-marcar input { width: 20px; height: 20px; flex: none; accent-color: var(--element-terra); }
+.cofre-apagar { margin-inline-start: auto; }
+section > .cofre-apagar { margin-inline-start: 0; }
+
+.cofre-janela { max-height: calc(100dvh - 32px); overflow-y: auto; padding-bottom: 24px; }
+.cofre-form { display: grid; gap: 14px; min-width: 0; }
+.cofre-form h3 { margin: 0; font-size: var(--ds-text-lead); }
+.cofre-opcoes { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; border: 0; }
+.cofre-opcoes legend { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.cofre-opcoes label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: var(--ds-text-small); }
+.cofre-opcoes input { width: 20px; height: 20px; accent-color: var(--element-terra); }

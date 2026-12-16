@@ -20,7 +20,8 @@ const record = (value: unknown): value is Data => !!value && typeof value === 'o
 
 export const SYNC_TABLES = ['profile', 'actions', 'goals', 'goal_items', 'sequences', 'sequence_items', 'events', 'drafts',
   'custom_areas', 'workout_exercises', 'workout_templates', 'workout_sessions', 'body_measurements', 'workout_ratings', 'books', 'mood_entries',
-  'work_jobs', 'work_exceptions', 'work_shifts', 'sleep_entries', 'food_entries', 'pantry_foods', 'languages', 'oracle_entries', 'period_goals', 'astro_entries'] as const;
+  'work_jobs', 'work_exceptions', 'work_shifts', 'sleep_entries', 'food_entries', 'pantry_foods', 'languages', 'oracle_entries', 'period_goals', 'astro_entries',
+  'finance_items', 'finance_entries'] as const;
 export type SyncTable = typeof SYNC_TABLES[number];
 
 export interface SyncRow {
@@ -172,6 +173,9 @@ export function toRecords(states: SavedStates): SyncRow[] {
   items(core.pessoasDoAstrolabio ?? [], 'pessoasDoAstrolabio').forEach((item, index) => add('astro_entries', idOf(item, 'pessoasDoAstrolabio'), 'pessoa', null, index, item));
   // Diário do céu (ADR-013, fase 4b): one row per day; the id is the day, the same in every device.
   items(core.diarioDoCeu ?? [], 'diarioDoCeu').forEach((item, index) => add('astro_entries', idOf(item, 'diarioDoCeu'), 'diario', null, index, item));
+  // Cofre (ADR-016): one row per income, bill, subscription or debt, and one per money movement or typed balance.
+  items(core.cofreItens ?? [], 'cofreItens').forEach((item, index) => add('finance_items', idOf(item, 'cofreItens'), idOf(item, 'cofreItens', 'kind'), null, index, item));
+  items(core.cofreLancamentos ?? [], 'cofreLancamentos').forEach((item, index) => add('finance_entries', idOf(item, 'cofreLancamentos'), idOf(item, 'cofreLancamentos', 'kind'), null, index, item));
   items(core.customAreas, 'customAreas').forEach((item, index) => add('custom_areas', idOf(item, 'customAreas'), 'area', null, index, item));
   if (!record(core.customSubareas)) fail('customSubareas não é um objeto');
   const subareas = core.customSubareas as Data;
@@ -266,6 +270,8 @@ export function fromRecords(rows: readonly SyncRow[]): SavedStates {
     ...(of('period_goals').length ? { metasDoCeu: datas('period_goals') } : {}),
     ...(of('astro_entries', 'pessoa').length ? { pessoasDoAstrolabio: datas('astro_entries', 'pessoa') } : {}),
     ...(of('astro_entries', 'diario').length ? { diarioDoCeu: datas('astro_entries', 'diario') } : {}),
+    ...(of('finance_items').length ? { cofreItens: datas('finance_items') } : {}),
+    ...(of('finance_entries').length ? { cofreLancamentos: datas('finance_entries') } : {}),
     user: profile.user,
     onboarding: profile.onboarding,
     customSubareas: subareas,

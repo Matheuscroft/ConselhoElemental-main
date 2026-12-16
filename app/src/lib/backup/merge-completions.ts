@@ -48,7 +48,8 @@ const instant = (item: HabitCompletion) => { const time = new Date(item.completi
  */
 function duplicates(completions: readonly HabitCompletion[], sides: CompletionSides): Set<string> {
   const byDay = new Map<string, HabitCompletion[]>();
-  for (const item of completions) { const day = dayOf(item); byDay.set(day, [...(byDay.get(day) ?? []), item]); }
+  // A bill's cycle (Cofre, ADR-016) is one per due date, not per day: two bills' months may be paid on the same day.
+  for (const item of completions) { const day = item.contaPeriodo ? `conta:${item.contaPeriodo}` : dayOf(item); byDay.set(day, [...(byDay.get(day) ?? []), item]); }
   const drop = new Set<string>();
   for (const group of byDay.values()) {
     if (group.length < 2) continue;

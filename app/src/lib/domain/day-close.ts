@@ -11,7 +11,7 @@
  */
 import { operationalDateKey, recurrenceMatchesDate } from '../temporal/recurrence';
 import { chaveDoDia, previstoDoDia, type Excecao, type Oficio } from '../oficio/jornada';
-import { isPeriodHabit, occurrenceOf, timesOf } from '../temporal/periodo';
+import { isPeriodHabit, occurrenceOf, stampInPeriod, timesOf } from '../temporal/periodo';
 import { semArea } from '../areas/sem-area';
 import type { ElementId, RecurrenceConfig, RecurrenceType } from '@/types';
 
@@ -118,6 +118,8 @@ export function readClosedDays(core: Record<string, unknown>) {
     .map(close => ({ id: close.id as string, due: list(close.due).filter(item => typeof item.ref === 'string') as unknown as DueItem[] }));
   const habitDayList = new Map<string, string[]>();
   const habitDays = new Map<string, Set<string>>();
+  /** Stamped completions (Cofre, ADR-016): in a period they count by the due date paid, not by their day. */
+  const habitStamps = new Map<string, { key: string; stamp: string }[]>();
   for (const habit of list(core.habits)) {
     if (typeof habit.id !== 'string') continue;
     const days = new Set<string>();
@@ -126,10 +128,12 @@ export function readClosedDays(core: Record<string, unknown>) {
         const moment = new Date(completion.completionDate as string);
         return Number.isFinite(moment.getTime()) ? localDateKey(moment) : null;
       })();
-      if (key) days.add(key);
+      if (!key) continue;
+      days.add(key);
+      if (typeof completion.contaPeriodo === 'string') habitStamps.set(habit.id, [...(habitStamps.get(habit.id) ?? []), { key, stamp: completion.contaPeriodo }]);
+      else habitDayList.set(habit.id, [...(habitDayList.get(habit.id) ?? []), key]);
     }
     habitDays.set(habit.id, days);
-    habitDayList.set(habit.id, [...days]);
   }
   const members = new Map<string, string[]>();
   for (const membership of list(core.sequenceMemberships)) {
@@ -139,7 +143,10 @@ export function readClosedDays(core: Record<string, unknown>) {
   const completedTasks = new Set(list(core.tasks).filter(task => task.isCompleted === true).map(task => task.id as string));
   const done = (ref: string, day: string, since?: string, times = 1) => {
     const kind = ref.slice(0, ref.indexOf(':')), id = ref.slice(ref.indexOf(':') + 1);
-    if (kind === 'habit' && since) return new Set((habitDayList.get(id) ?? []).filter(key => key >= since && key <= day)).size >= Math.max(1, times);
+    if (kind === 'habit' && since) {
+      const paid = (habitStamps.get(id) ?? []).filter(item => stampInPeriod(item.stamp, { scope: 'week', start: since, end: day })).map(item => item.key);
+      return new Set([...(habitDayList.get(id) ?? []).filter(key => key >= since && key <= day), ...paid]).size >= Math.max(1, times);
+    }
     if (kind === 'habit') return habitDays.get(id)?.has(day) ?? false;
     if (kind === 'sequence') return (members.get(id) ?? []).some(habitId => habitDays.get(habitId)?.has(day));
     if (kind === 'task') return completedTasks.has(id);

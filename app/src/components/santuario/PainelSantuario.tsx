@@ -10,6 +10,7 @@ import { CartaoBotica } from './CartaoBotica';
 import { CartaoCaldeirao } from './CartaoCaldeirao';
 import { CartaoHidratacao } from './CartaoHidratacao';
 import { CartaoIdiomas } from './CartaoIdiomas';
+import { CartaoCofre } from './CartaoCofre';
 import { CartaoOraculo } from './CartaoOraculo';
 import { CartaoLeitura } from './CartaoLeitura';
 import { CartaoMare } from './CartaoMare';
@@ -19,7 +20,7 @@ import { CartaoOficio } from './CartaoOficio';
 import { CartaoTreino } from './CartaoTreino';
 import './painel-santuario.css';
 
-const CORPOS: Record<CartaoId, (props: { tamanho: TamanhoCartao }) => ReactElement> = { botica: CartaoBotica, treino: CartaoTreino, hidratacao: CartaoHidratacao, leitura: CartaoLeitura, mare: CartaoMare, oficio: CartaoOficio, repouso: CartaoRepouso, alimentacao: CartaoCaldeirao, idiomas: CartaoIdiomas, oraculo: CartaoOraculo, metas: CartaoMetas, astrolabio: CartaoAstrolabio };
+const CORPOS: Record<CartaoId, (props: { tamanho: TamanhoCartao }) => ReactElement> = { botica: CartaoBotica, treino: CartaoTreino, hidratacao: CartaoHidratacao, leitura: CartaoLeitura, mare: CartaoMare, oficio: CartaoOficio, repouso: CartaoRepouso, alimentacao: CartaoCaldeirao, idiomas: CartaoIdiomas, oraculo: CartaoOraculo, metas: CartaoMetas, astrolabio: CartaoAstrolabio, cofre: CartaoCofre };
 const SEGURAR_MS = 450, TOLERANCIA_PX = 8, LIMIAR = 0.4;
 
 interface Gesto {

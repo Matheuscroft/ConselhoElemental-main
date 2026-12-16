@@ -38,7 +38,7 @@ export const ROTAS_POR_ELEMENTO: Record<ElementId, readonly string[]> = {
   ar: ['grimorio', 'biblioteca', 'idiomas', 'panorama', 'mapa', 'laboratorio'],
   agua: ['ciclos', 'hidratacao', 'mare', 'temporal', 'temporal-mes', 'temporal-ano', 'temporal-calendario', 'lua', 'estacoes', 'astrolabio', 'oraculo'],
   terra: [
-    'santuario', 'pilares', 'repouso', 'caldeirao', 'treinos',
+    'santuario', 'pilares', 'repouso', 'caldeirao', 'cofre', 'treinos',
     'fitness', 'treinos-painel', 'treinos-semana', 'treinos-historico', 'treinos-insights', 'treinos-corpo',
   ],
 };

@@ -9,6 +9,8 @@ import { AREAS, DEFAULT_SCORES } from '@/constants';
 import { calculateNextSortOrder } from '@/lib/tree-helpers';
 import { isSameDay, isHabitCompletedOnDate, syncHabitSemanticBackups, calculateHabitPlannedScore, calculateHabitExecutedScore, getScheduledStreak, findHabitByIdDeep, collectHabitIdsDeep, normalizeSequenceState } from './helpers';
 import { xpSharesFor } from '@/lib/cycles/area-split';
+import { REVISAO, periodoDoCiclo } from '@/lib/cofre/ciclos';
+import { cicloDoCofre, conclusoesDoPeriodo } from './cofre';
 import { REGRA_DO_OFICIO, pontosDoOficio } from '@/lib/oficio/pontos';
 import { bateuAMeta, chaveDoDia, noiteDoDia } from '@/lib/repouso/noites';
 import { diaRegistrado, lerAlimentacao, refeicoesDe } from '@/lib/alimentacao/dia';
@@ -298,7 +300,12 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
         };
 
         const targetHabit = findHabitById(state.habits, habitId);
-        if (!targetHabit || isHabitCompletedOnDate(targetHabit, completionAt)) {
+        if (!targetHabit) return 0;
+        // Cofre (ADR-016): a bill's cycle is done once per due date, not once per day (two may be paid on the same day).
+        const conta = targetHabit.sourceModule === 'modulo_cofre' && targetHabit.sourceRefId !== REVISAO && cicloDoCofre(state.habits, targetHabit.sourceRefId ?? '')?.id === habitId
+          ? state.cofreItens.find((item) => item.id === targetHabit.sourceRefId) : undefined;
+        const contaPeriodo = conta ? metadata?.contaPeriodo ?? periodoDoCiclo(conta, completionAt) : undefined;
+        if (conta ? conclusoesDoPeriodo(targetHabit, conta, contaPeriodo!).length > 0 : isHabitCompletedOnDate(targetHabit, completionAt)) {
           return 0;
         }
 
@@ -358,8 +365,10 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
         }
 
         const completion: HabitCompletion = {
-          id: crypto.randomUUID(),
+          // The bill's due date gives the id: two devices that mark it end up with one completion.
+          id: contaPeriodo ? `${habitId}:${contaPeriodo}` : crypto.randomUUID(),
           habitId,
+          ...(contaPeriodo ? { contaPeriodo } : {}),
           completionDate: completionAt,
           dateKey: completionDateKey(completionAt),
           timeSpentMinutes,
@@ -479,6 +488,7 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
         }
 
         if (targetHabit.sourceModule === 'modulo_idiomas') get().acertarVezDoEstudo();
+        if (conta) get().registrarPagamentoDoCiclo(conta.id, contaPeriodo!, completionAt, metadata?.contaValor);
         get().recomputeUserProgress();
         const updatedTotalScore = get().user.totalScore;
         const awardedScore = Math.max(0, updatedTotalScore - previousTotalScore);
@@ -486,8 +496,13 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
         return awardedScore;
       },
 
-      uncompleteHabitChild: (habitId, completionDate) => {
+      uncompleteHabitChild: (habitId, completionDate, contaPeriodo) => {
         const targetDate = new Date(completionDate).toDateString();
+        // Cofre: only the due date asked for leaves; its payment goes with it.
+        const alvo = (c: HabitCompletion) => completionDay(c).toDateString() === targetDate && (!contaPeriodo || !c.contaPeriodo || c.contaPeriodo === contaPeriodo);
+        const cicloDeConta = get().habits.find((item) => item.id === habitId && item.sourceModule === 'modulo_cofre' && item.sourceRefId !== REVISAO);
+        const conta = cicloDeConta && get().cofreItens.find((item) => item.id === cicloDeConta.sourceRefId);
+        const periodosPagos = conta ? cicloDeConta!.completions.filter(alvo).map((c) => c.contaPeriodo ?? periodoDoCiclo(conta, completionDay(c))) : [];
         // Ofício: the day that was credited from the planned journey leaves with the completion (what came from the ponto stays).
         const oficioHabit = get().habits.find((item) => item.id === habitId && item.sourceModule === 'modulo_oficio');
         if (oficioHabit) get().soltarPrevistosDoOficio(oficioHabit, new Date(completionDate));
@@ -506,10 +521,10 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
 
         const uncompleteHabitAndDescendants = (habit: Habit): { habit: Habit; removedScore: number } => {
           const removedCompletions = habit.completions.filter(
-            (c) => completionDay(c).toDateString() === targetDate
+            alvo
           );
           const remainingCompletions = habit.completions.filter(
-            (c) => completionDay(c).toDateString() !== targetDate
+            (c) => !alvo(c)
           );
           const removedScore = removedCompletions.reduce(
             (sum, c) => sum + (c.scoreEarned ?? habit.plannedPoints),
@@ -605,6 +620,8 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
             user: applyCycleXpDelta(current.user, current.habits, result.habits),
           };
         });
+
+        if (didUncomplete && conta) get().removerPagamentosDoCiclo(conta.id, periodosPagos);
 
         // Se o item da sequencia foi desmarcado no mesmo dia da conclusao da sequencia,
         // remove a trava diaria para manter a simetria com o complete.

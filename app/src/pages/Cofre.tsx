@@ -1,0 +1,358 @@
+import { useId, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, Check, Eye, EyeOff, PencilLine, Plus } from 'lucide-react';
+import { AppLayout } from '@/components/layout';
+import { areaHref } from '@/components/elemental/navigation';
+import { avisarPagamento, mensagemDe } from '@/components/cofre/avisos';
+import { CampoDeValor, Formulario, Janela, JanelaValorEDia, exigirValor } from '@/components/cofre/Janelas';
+import { JanelaDoItem } from '@/components/cofre/JanelaDoItem';
+import { Revisao } from '@/components/cofre/Revisao';
+import { escolher, useEscolha } from '@/components/cofre/privacidade';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { REVISAO, agendaDaConta } from '@/lib/cofre/ciclos';
+import { fimDoMes, inicioDoMes, mesmoPeriodo, proximaData, somarDias } from '@/lib/cofre/datas';
+import { paraSimular, simular, situacaoDaDivida, type Simulacao } from '@/lib/cofre/dividas';
+import { emReais, lerCentavos, paraCampo } from '@/lib/cofre/dinheiro';
+import { REPETICOES } from '@/lib/cofre/itens';
+import { avisoDaAssinatura, hojeLocal, movimentos, naoAnotado, proximos, totaisDeAssinaturas, vencimentos, visaoDoMes, type Movimento, type Vencimento } from '@/lib/cofre/saldo';
+import type { ItemDoCofre, Lancamento, TipoDeItem } from '@/lib/cofre/tipos';
+import { monthName } from '@/lib/temporal/periodo';
+import { cicloDoCofre, nosCiclos } from '@/stores/app/cofre';
+import { useAppStore } from '@/stores/appStore';
+import '@/components/cofre/cofre.css';
+
+const data = (chave: string, hoje: string) => `${chave.slice(8, 10)}/${chave.slice(5, 7)}${chave.slice(0, 4) === hoje.slice(0, 4) ? '' : `/${chave.slice(2, 4)}`}`;
+const mes = (chave: string) => `${monthName(Number(chave.slice(5, 7)))} de ${chave.slice(0, 4)}`;
+const repete = (item: ItemDoCofre) => REPETICOES.find(opcao => opcao.id === item.repeticao)!.nome.toLowerCase();
+const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
+
+type Aberta =
+  | { tipo: 'item'; kind: TipoDeItem; item?: ItemDoCofre }
+  | { tipo: 'lancar'; kind: 'in' | 'out' }
+  | { tipo: 'saldo' }
+  | { tipo: 'pagar'; itemId: string; periodo: string }
+  | { tipo: 'ajustar'; movimento: Movimento }
+  | { tipo: 'lancamento'; lancamento: Lancamento }
+  | { tipo: 'ciclo'; item: ItemDoCofre }
+  | { tipo: 'revisao' }
+  | null;
+
+/** O Cofre (ADR-016): quanto há, quanto ainda entra e sai, e o que está combinado. */
+export function Cofre() {
+  const id = useId();
+  const [params, setParams] = useSearchParams();
+  const itens = useAppStore(state => state.cofreItens), lancamentos = useAppStore(state => state.cofreLancamentos), habits = useAppStore(state => state.habits);
+  const oculto = useEscolha('cofre:ocultar-valores'), noSantuario = useEscolha('cofre:valores-no-santuario');
+  const [aberta, setAberta] = useState<Aberta>(null);
+  const [aApagar, setAApagar] = useState<ItemDoCofre | 'tudo' | null>(null);
+  const [aba, setAba] = useState('contas');
+  const [erro, setErro] = useState('');
+
+  const hoje = hojeLocal(), fim = fimDoMes(hoje);
+  const reais = (valor: number) => emReais(valor, oculto);
+  const visao = visaoDoMes(itens, lancamentos, hoje);
+  const vindo = proximos(itens, lancamentos, hoje);
+  const todos = vencimentos(itens, lancamentos, hoje, somarDias(hoje, 400));
+  const doMes = movimentos(itens, lancamentos, inicioDoMes(hoje), hoje);
+  const acertos = naoAnotado(itens, lancamentos, hoje).filter(a => a.saldo.dia >= inicioDoMes(hoje));
+  const contas = itens.filter(item => item.kind === 'bill'), assinaturas = itens.filter(item => item.kind === 'subscription');
+  const dividas = itens.filter(item => item.kind === 'debt'), rendas = itens.filter(item => item.kind === 'income');
+  const revisao = nosCiclos(habits, REVISAO);
+  const pagarDaUrl = params.get('pagar'), periodoDaUrl = params.get('periodo');
+  const naUrl = pagarDaUrl && periodoDaUrl && itens.some(item => item.id === pagarDaUrl) ? { tipo: 'pagar' as const, itemId: pagarDaUrl, periodo: periodoDaUrl } : null;
+  const janela = aberta ?? naUrl;
+  const fechar = () => { setAberta(null); if (params.get('pagar')) setParams({}, { replace: true }); };
+
+  const tentar = (acao: () => void) => { setErro(''); try { acao(); } catch (falha) { setErro(mensagemDe(falha)); } };
+  const paguei = (v: Vencimento) => {
+    // A conta de valor estimado confirma o valor antes.
+    if (v.item.estimado) { setAberta({ tipo: 'pagar', itemId: v.item.id, periodo: v.periodo }); return; }
+    tentar(() => {
+      const feito = useAppStore.getState().pagarNoCofre(v.item.id, v.periodo, { valor: v.valor, dia: hoje });
+      avisarPagamento(v.item.nome, feito.valor, () => setAberta({ tipo: 'pagar', itemId: v.item.id, periodo: v.periodo }));
+    });
+  };
+
+  /** A linha de um vencimento: paga (editar ou desfazer) ou a pagar. */
+  const linha = (v: Vencimento, adiantado = false) => <li key={`${v.item.id}:${v.periodo}`} data-atrasado={!v.pagamento && v.vencimento < hoje || undefined}>
+    <span><small>{v.pagamento ? `Paga em ${data(v.pagamento.dia, hoje)}` : v.vencimento < hoje ? `Atrasada, venceu ${data(v.vencimento, hoje)}` : v.vencimento === hoje ? 'Vence hoje' : `Vence ${data(v.vencimento, hoje)}`}</small></span>
+    <b>{v.item.estimado && !v.pagamento ? 'cerca de ' : ''}{reais(v.pagamento?.valor ?? v.valor)}</b>
+    {v.pagamento
+      ? <span className="cofre-linha-acoes">
+        <button type="button" className="ds-elo" aria-label={`Editar o pagamento de ${v.item.nome}`} onClick={() => setAberta({ tipo: 'pagar', itemId: v.item.id, periodo: v.periodo })}>Editar</button>
+        <button type="button" className="ds-elo" aria-label={`Desfazer o pagamento de ${v.item.nome}`} onClick={() => tentar(() => useAppStore.getState().desfazerPagamento(v.item.id, v.periodo))}>Desfazer</button>
+      </span>
+      : <span className="cofre-linha-acoes"><button type="button" className="ds-botao" data-tipo="secundario" aria-label={`Paguei ${v.item.nome}, ${data(v.vencimento, hoje)}`} onClick={() => paguei(v)}>
+        <Check size={16} aria-hidden="true" />{adiantado ? 'Pagar adiantado' : 'Paguei'}</button></span>}
+  </li>;
+
+  /** O que importa de uma conta ou dívida agora: atrasadas, as do mês e, com o mês em dia, a próxima. */
+  const linhasDe = (item: ItemDoCofre) => {
+    const meus = todos.filter(v => v.item.id === item.id);
+    const agora = meus.filter(v => v.vencimento <= fim ? !v.pagamento || v.vencimento >= inicioDoMes(hoje) || v.pagamento.dia >= inicioDoMes(hoje) : !!v.pagamento && v.pagamento.dia >= inicioDoMes(hoje));
+    const proxima = agora.every(v => v.pagamento) ? meus.find(v => !v.pagamento && v.vencimento > fim) : undefined;
+    return <ul className="cofre-linhas cofre-vencimentos">{agora.map(v => linha(v))}{proxima && linha(proxima, true)}</ul>;
+  };
+
+  const cabecaDoItem = (item: ItemDoCofre, detalhe: string) => <header className="cofre-item-topo">
+    <div><h3>{item.nome}</h3><p>{detalhe}</p></div>
+    <button type="button" className="ds-botao" data-tipo="fantasma" data-icone aria-label={`Editar ${item.nome}`} onClick={() => setAberta({ tipo: 'item', kind: item.kind, item })}><PencilLine size={18} aria-hidden="true" /></button>
+  </header>;
+
+  const naFatura = (fatura: ItemDoCofre) => itens.filter(item => item.cobradaEm === fatura.id && !item.estado);
+  const novo = (kind: TipoDeItem, texto: string) => <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setAberta({ tipo: 'item', kind })}><Plus size={16} aria-hidden="true" />{texto}</button>;
+
+  const totais = totaisDeAssinaturas(itens);
+
+  return <AppLayout>
+    <div className="elemental-system cofre" data-element="terra">
+      <nav aria-label="Navegação do Cofre" className="cofre-trilha">
+        <Link className="ds-elo" to={areaHref('terra', 'area-financas')}><ArrowLeft size={16} aria-hidden="true" />Finanças</Link>
+        <button type="button" className="ds-elo" aria-pressed={oculto} onClick={() => escolher('cofre:ocultar-valores', !oculto)}>
+          {oculto ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}{oculto ? 'Mostrar valores' : 'Ocultar valores'}</button>
+      </nav>
+      <h1>Cofre</h1>
+
+      <section className="cofre-conta" aria-label="A conta do mês">
+        <dl>
+          <div><dt>Saldo de hoje</dt><dd>{visao.saldo === null ? <button type="button" className="ds-elo" onClick={() => setAberta({ tipo: 'saldo' })}>Informar</button> : reais(visao.saldo)}</dd></div>
+          <div data-sinal="+"><dt>Ainda entra</dt><dd>{reais(visao.aindaEntra)}</dd></div>
+          <div data-sinal="−"><dt>Ainda sai</dt><dd>{reais(visao.aindaSai)}</dd></div>
+          <div className="cofre-sobra" data-negativo={visao.sobra !== null && visao.sobra < 0 && !oculto || undefined}>
+            <dt>Sobra no fim de {monthName(Number(hoje.slice(5, 7)))}</dt><dd>{visao.sobra === null ? '—' : reais(visao.sobra)}</dd></div>
+        </dl>
+        {visao.saldo === null && <p className="cofre-nota">Diga quanto você tem hoje para o Cofre acompanhar o saldo. É a soma do que há para usar, sem separar por banco.</p>}
+        <p className="cofre-nota">Neste mês já entraram {reais(visao.entrou)} e saíram {reais(visao.saiu)}.</p>
+      </section>
+
+      <div className="cofre-atalhos">
+        <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setAberta({ tipo: 'lancar', kind: 'in' })}>Entrou</button>
+        <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setAberta({ tipo: 'lancar', kind: 'out' })}>Saiu</button>
+        <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setAberta({ tipo: 'saldo' })}>Acertar saldo</button>
+      </div>
+      {erro && <p className="cofre-erro" role="alert">{erro}</p>}
+
+      <section aria-labelledby={`${id}-proximos`}>
+        <div className="ds-secao"><h2 id={`${id}-proximos`}>Próximos 7 dias</h2></div>
+        {vindo.length ? <ul className="cofre-linhas">{vindo.map(p => <li key={p.id} data-atrasado={p.atrasado || undefined}>
+          <span><strong>{p.nome}</strong><small>{p.atrasado ? `Atrasada, venceu ${data(p.dia, hoje)}` : p.dia === hoje ? 'Hoje' : data(p.dia, hoje)}{p.tipo === 'assinatura' ? ', cobrada sozinha' : ''}</small></span>
+          <b>{reais(p.valor)}</b></li>)}</ul> : <p className="cofre-nota">Nada vence até {data(somarDias(hoje, 7), hoje)}.</p>}
+      </section>
+
+      <Tabs value={aba} onValueChange={setAba} className="cofre-abas">
+        <TabsList aria-label="O que está combinado">
+          <TabsTrigger value="contas">Contas</TabsTrigger><TabsTrigger value="assinaturas">Assinaturas</TabsTrigger>
+          <TabsTrigger value="dividas">Dívidas</TabsTrigger><TabsTrigger value="entradas">Entradas</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="contas">
+          {!contas.length && <p className="cofre-nota">Aluguel, luz, internet, fatura do cartão: o que você paga e marca.</p>}
+          {contas.map(conta => {
+            const ciclo = nosCiclos(habits, conta.id), dentro = naFatura(conta);
+            return <article className="cofre-item" key={conta.id}>
+              {cabecaDoItem(conta, `${repete(conta)}${conta.categoria ? `, ${conta.categoria}` : ''}`)}
+              {linhasDe(conta)}
+              {dentro.length > 0 && <p className="cofre-nota">A fatura já inclui: {dentro.map(item => `${item.nome} (${reais(item.valor)})`).join(', ')}.</p>}
+              {agendaDaConta(conta) && <button type="button" className="ds-elo" onClick={() => setAberta({ tipo: 'ciclo', item: conta })}>{ciclo ? `Nos Ciclos: ${ciclo.title}` : 'Colocar nos Ciclos'}</button>}
+            </article>;
+          })}
+          {novo('bill', 'Nova conta')}
+        </TabsContent>
+
+        <TabsContent value="assinaturas">
+          {assinaturas.length > 0 ? <p className="cofre-totais"><strong>{reais(totais.mes)}</strong> por mês{totais.temMedia ? ', em média' : ''}<br /><strong>{reais(totais.ano)}</strong> por ano</p>
+            : <p className="cofre-nota">O que é cobrado sozinho: streaming, aplicativos, débito automático.</p>}
+          {assinaturas.map(item => {
+            const aviso = avisoDaAssinatura(item, hoje), proxima = item.estado ? null : proximaData(item, item.testeAte && item.testeAte > hoje ? item.testeAte : hoje);
+            const fatura = itens.find(entry => entry.id === item.cobradaEm);
+            return <article className="cofre-item" key={item.id} data-inativa={item.estado || undefined}>
+              {cabecaDoItem(item, [`${reais(item.valor)}, ${repete(item)}`, item.estado === 'pausada' ? 'pausada' : item.estado === 'cancelada' ? 'cancelada' : proxima && `próxima em ${data(proxima, hoje)}`, fatura && `na fatura ${fatura.nome}`].filter(Boolean).join(', '))}
+              {aviso && <p className="cofre-aviso">{aviso.tipo === 'teste' ? 'O teste grátis acaba' : 'Renova'} {aviso.dias === 0 ? 'hoje' : `em ${plural(aviso.dias, 'dia', 'dias')}`}, {data(aviso.dia, hoje)}. Dá tempo de cancelar.</p>}
+              {item.historico?.some(v => v.valor !== item.valor) && <p className="cofre-nota">Antes custava {reais(item.historico.filter(v => v.valor !== item.valor).at(-1)!.valor)}.</p>}
+            </article>;
+          })}
+          {novo('subscription', 'Nova assinatura')}
+        </TabsContent>
+
+        <TabsContent value="dividas">
+          {!dividas.length && <p className="cofre-nota">Parcelas e saldos devedores, com quanto falta e quando acaba.</p>}
+          {dividas.map(divida => {
+            const s = situacaoDaDivida(divida, lancamentos, hoje), fatura = itens.find(entry => entry.id === divida.cobradaEm);
+            return <article className="cofre-item" key={divida.id}>
+              {cabecaDoItem(divida, [s.quitada ? 'quitada' : `faltam ${reais(s.falta)}`, !s.quitada && s.parcelas != null && plural(s.parcelas, 'parcela', 'parcelas'), divida.juros && `${String(divida.juros).replace('.', ',')}% ao mês`, fatura && `na fatura ${fatura.nome}`].filter(Boolean).join(', '))}
+              {!s.quitada && <p className="cofre-nota">{s.quitaEm ? `Quita em ${mes(s.quitaEm)}${s.juros ? `, com cerca de ${reais(s.juros)} de juros até lá` : ''}.` : 'O que você paga por mês não cobre os juros: assim ela não diminui.'}</p>}
+              {!fatura && linhasDe(divida)}
+            </article>;
+          })}
+          {novo('debt', 'Nova dívida')}
+          {paraSimular(itens, lancamentos, hoje).length > 0 && <Simulador itens={itens} lancamentos={lancamentos} hoje={hoje} oculto={oculto} />}
+        </TabsContent>
+
+        <TabsContent value="entradas">
+          {!rendas.length && <p className="cofre-nota">Salário e outras rendas que se repetem. No dia, o valor soma sozinho.</p>}
+          {rendas.map(item => { const proxima = proximaData(item, hoje); return <article className="cofre-item" key={item.id}>
+            {cabecaDoItem(item, `${reais(item.valor)}, ${repete(item)}${proxima ? `, próxima em ${data(proxima, hoje)}` : ''}`)}
+          </article>; })}
+          {novo('income', 'Nova entrada')}
+        </TabsContent>
+      </Tabs>
+
+      <section aria-labelledby={`${id}-mes`}>
+        <div className="ds-secao"><h2 id={`${id}-mes`}>O que já passou em {monthName(Number(hoje.slice(5, 7)))}</h2></div>
+        {!doMes.length && !acertos.length && <p className="cofre-nota">Nada ainda. Anotar cada compra é opcional: um acerto de saldo por semana basta.</p>}
+        <ul className="cofre-linhas">
+          {[...doMes].reverse().map(m => {
+            const gravado = lancamentos.find(l => l.id === m.id);
+            const pagamento = !!m.itemId && !m.automatico && itens.some(item => item.id === m.itemId);
+            return <li key={m.id}>
+              <span><strong>{m.descricao}</strong><small>{data(m.dia, hoje)}{m.automatico ? ', sozinho' : ''}</small></span>
+              <b data-sentido={m.kind}>{m.kind === 'in' ? '+' : '−'} {reais(m.valor)}</b>
+              <button type="button" className="ds-botao" data-tipo="fantasma" data-icone aria-label={`Editar ${m.descricao} de ${data(m.dia, hoje)}`}
+                onClick={() => setAberta(pagamento ? { tipo: 'pagar', itemId: m.itemId!, periodo: m.periodo! } : m.automatico && itens.some(item => item.id === m.itemId) ? { tipo: 'ajustar', movimento: m } : { tipo: 'lancamento', lancamento: gravado! })}>
+                <PencilLine size={16} aria-hidden="true" /></button>
+            </li>;
+          })}
+          {lancamentos.filter(l => l.naoAconteceu && l.dia >= inicioDoMes(hoje)).map(l => <li key={l.id}>
+            <span><strong>{l.descricao}</strong><small>{data(l.dia, hoje)}, não aconteceu</small></span>
+            <button type="button" className="ds-elo" onClick={() => useAppStore.getState().removeLancamento(l.id)}>Aconteceu, sim</button>
+          </li>)}
+          {[...acertos].reverse().map(({ saldo, diferenca }) => <li key={saldo.id}>
+            <span><strong>Saldo acertado em {reais(saldo.valor)}</strong><small>{data(saldo.dia, hoje)}{diferenca ? `, ${reais(Math.abs(diferenca))} ${diferenca > 0 ? 'a mais' : 'a menos'} não anotado` : ''}</small></span>
+            <button type="button" className="ds-elo" aria-label={`Apagar o acerto de ${data(saldo.dia, hoje)}`} onClick={() => useAppStore.getState().removeLancamento(saldo.id)}>Apagar</button>
+          </li>)}
+        </ul>
+      </section>
+
+      <section aria-labelledby={`${id}-revisao`}>
+        <div className="ds-secao"><h2 id={`${id}-revisao`}>Revisão do Cofre</h2></div>
+        <p className="cofre-nota">Uma vez por semana, cerca de 10 minutos: conferir o mês, acertar o saldo e olhar os próximos dias.</p>
+        <div className="cofre-acoes">
+          <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setAberta({ tipo: 'revisao' })}>Fazer a revisão</button>
+          <button type="button" className="ds-elo" onClick={() => tentar(() => { const acoes = useAppStore.getState(); if (revisao) acoes.tirarRevisaoDosCiclos(); else acoes.colocarRevisaoNosCiclos(); })}>
+            {revisao ? 'Tirar dos Ciclos' : 'Colocar nos Ciclos'}</button>
+        </div>
+      </section>
+
+      <section aria-labelledby={`${id}-privacidade`}>
+        <div className="ds-secao"><h2 id={`${id}-privacidade`}>Privacidade</h2></div>
+        <p className="cofre-nota">O Cofre não pede senha de banco, número de cartão, CPF nem chave Pix, e nada daqui vai para IA.</p>
+        <label className="cofre-marcar"><input type="checkbox" checked={noSantuario} onChange={event => escolher('cofre:valores-no-santuario', event.target.checked)} />Mostrar valores no cartão do Santuário</label>
+        {(itens.length > 0 || lancamentos.length > 0) && <button type="button" className="ds-elo cofre-apagar" onClick={() => setAApagar('tudo')}>Apagar tudo do Cofre</button>}
+      </section>
+    </div>
+
+    {janela?.tipo === 'item' && <JanelaDoItem kind={janela.kind} item={janela.item} aoFechar={fechar} aoApagar={() => setAApagar(janela.item!)} />}
+    {janela?.tipo === 'lancar' && <JanelaDeLancamento kind={janela.kind} aoFechar={fechar} />}
+    {janela?.tipo === 'saldo' && <JanelaDeSaldo atual={visao.saldo} oculto={oculto} aoFechar={fechar} />}
+    {janela?.tipo === 'revisao' && <Revisao aoFechar={fechar} />}
+    {janela?.tipo === 'ciclo' && <JanelaDoCiclo conta={janela.item} aoFechar={fechar} />}
+    {janela?.tipo === 'pagar' && (() => {
+      const item = itens.find(entry => entry.id === janela.itemId)!;
+      const v = todos.find(x => x.item.id === janela.itemId && mesmoPeriodo(x.periodo, janela.periodo));
+      const pago = lancamentos.find(l => l.itemId === janela.itemId && !l.naoAconteceu && !!l.periodo && mesmoPeriodo(l.periodo, janela.periodo));
+      return <JanelaValorEDia key={`${janela.itemId}:${janela.periodo}`} titulo={pago ? `Pagamento: ${item.nome}` : `Paguei ${item.nome}`} acao={pago ? 'Salvar' : 'Paguei'}
+        valorInicial={pago?.valor ?? v?.valor ?? item.valor} diaInicial={pago?.dia ?? hoje} aoFechar={fechar}
+        aoSalvar={(valor, dia) => { useAppStore.getState().pagarNoCofre(janela.itemId, janela.periodo, { valor, dia }); }}
+        extra={pago && <button type="button" className="ds-botao cofre-apagar" data-tipo="perigo" onClick={() => { useAppStore.getState().desfazerPagamento(janela.itemId, janela.periodo); fechar(); }}>Desfazer pagamento</button>} />;
+    })()}
+    {janela?.tipo === 'ajustar' && <JanelaValorEDia titulo={janela.movimento.descricao} descricao="Entrou ou saiu sozinho. Corrija se veio diferente." valorInicial={janela.movimento.valor} diaInicial={janela.movimento.dia} aoFechar={fechar}
+      aoSalvar={(valor, dia) => { useAppStore.getState().ajustarAutomatico(janela.movimento.itemId!, janela.movimento.periodo!, { valor, dia }); }}
+      extra={<button type="button" className="ds-botao cofre-apagar" data-tipo="perigo" onClick={() => {
+        const m = janela.movimento; useAppStore.getState().ajustarAutomatico(m.itemId!, m.periodo!, { valor: m.valor, dia: m.dia, naoAconteceu: true }); fechar();
+      }}>Não aconteceu</button>} />}
+    {janela?.tipo === 'lancamento' && <JanelaValorEDia titulo={janela.lancamento.descricao || (janela.lancamento.kind === 'in' ? 'Entrada' : 'Saída')} valorInicial={janela.lancamento.valor} diaInicial={janela.lancamento.dia} aoFechar={fechar}
+      aoSalvar={(valor, dia) => { useAppStore.getState().mudarLancamento(janela.lancamento.id, { valor, dia, descricao: janela.lancamento.descricao }); }}
+      extra={<button type="button" className="ds-botao cofre-apagar" data-tipo="perigo" onClick={() => { useAppStore.getState().removeLancamento(janela.lancamento.id); fechar(); }}>Apagar</button>} />}
+
+    <AlertDialog open={aApagar !== null} onOpenChange={estaAberta => { if (!estaAberta) setAApagar(null); }}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{aApagar === 'tudo' ? 'Apagar tudo do Cofre?' : `Apagar ${aApagar?.nome}?`}</AlertDialogTitle>
+          <AlertDialogDescription>{aApagar === 'tudo'
+            ? 'Entradas, contas, assinaturas, dívidas, lançamentos e saldo saem deste aparelho e da sua conta. Os ciclos do Cofre saem da rotina, e os pontos já ganhos ficam. Não dá para desfazer.'
+            : 'O cadastro é apagado. O que já entrou e saiu continua no histórico e no saldo. Não dá para desfazer.'}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+          <AlertDialogAction onClick={() => {
+            const acoes = useAppStore.getState();
+            if (aApagar === 'tudo') acoes.apagarCofre(); else if (aApagar && itens.some(item => item.id === aApagar.id)) acoes.removeItemDoCofre(aApagar.id);
+            setAApagar(null);
+          }}>Apagar</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  </AppLayout>;
+}
+
+function JanelaDeLancamento({ kind, aoFechar }: { kind: 'in' | 'out'; aoFechar: () => void }) {
+  const [valor, setValor] = useState(''), [dia, setDia] = useState(hojeLocal()), [descricao, setDescricao] = useState('');
+  return <Janela titulo={kind === 'in' ? 'Entrou' : 'Saiu'} descricao={kind === 'in' ? 'Pix recebido, venda, reembolso.' : 'Pix enviado ou compra à vista. Compra no cartão sai quando você paga a fatura.'} aoFechar={aoFechar}>
+    <Formulario acao="Anotar" aoFechar={aoFechar} aoSalvar={() => { useAppStore.getState().anotarNoCofre({ kind, valor: exigirValor(valor), dia, descricao }); }}>
+      <CampoDeValor rotulo="Valor (R$)" valor={valor} aoMudar={setValor} />
+      <label className="ds-campo"><span>Dia</span><input type="date" max={hojeLocal()} value={dia} onChange={event => setDia(event.target.value)} /></label>
+      <label className="ds-campo"><span>O que foi (opcional)</span><input maxLength={80} value={descricao} onChange={event => setDescricao(event.target.value)} /></label>
+    </Formulario>
+  </Janela>;
+}
+
+function JanelaDeSaldo({ atual, oculto, aoFechar }: { atual: number | null; oculto: boolean; aoFechar: () => void }) {
+  const [valor, setValor] = useState(atual === null || oculto ? '' : paraCampo(atual));
+  return <Janela titulo={atual === null ? 'Quanto você tem hoje' : 'Acertar saldo'} aoFechar={aoFechar}
+    descricao={atual === null ? 'A soma do que você tem para usar, em todos os bancos e na carteira.' : 'Digite quanto há de verdade. A diferença fica como "não anotado".'}>
+    <Formulario aoFechar={aoFechar} aoSalvar={() => { useAppStore.getState().acertarSaldo(exigirValor(valor)); }}>
+      <CampoDeValor rotulo="Saldo (R$)" valor={valor} aoMudar={setValor} />
+    </Formulario>
+  </Janela>;
+}
+
+/** Colocar a conta nos Ciclos, ligar a um que já existe ou tirar. */
+function JanelaDoCiclo({ conta, aoFechar }: { conta: ItemDoCofre; aoFechar: () => void }) {
+  const habits = useAppStore(state => state.habits);
+  const ciclo = nosCiclos(habits, conta.id);
+  const per = agendaDaConta(conta)?.per;
+  const livres = habits.filter(habit => !habit.sourceModule && !habit.parentId && !habit.childHabits.length && habit.recurrenceType === 'PERIOD' && habit.recurrenceConfig.per === per
+    && (habit.recurrenceConfig.times ?? 1) === 1 && !habit.recurrenceConfig.until);
+  const [escolhido, setEscolhido] = useState('');
+  const [erro, setErro] = useState('');
+  const fazer = (acao: () => void) => { try { acao(); aoFechar(); } catch (falha) { setErro(mensagemDe(falha)); } };
+  return <Janela titulo={`${conta.nome} nos Ciclos`} aoFechar={aoFechar}
+    descricao={ciclo ? `Marcar "${ciclo.title}" debita a conta, e pagar aqui marca o ciclo.` : 'Vira um ciclo de período: marcar lá debita aqui. Vale 5 pontos, como um ciclo comum.'}>
+    <div className="cofre-form">
+      {ciclo ? <div className="cofre-acoes">
+        <button type="button" className="ds-botao" data-tipo="perigo" onClick={() => fazer(() => useAppStore.getState().tirarContaDosCiclos(conta.id))}>Tirar dos Ciclos</button>
+      </div> : <>
+        <div className="cofre-acoes"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => fazer(() => useAppStore.getState().colocarContaNosCiclos(conta.id))}>
+          {cicloDoCofre(habits, conta.id) ? 'Voltar para os Ciclos' : 'Criar o ciclo'}</button></div>
+        {livres.length > 0 && <>
+          <label className="ds-campo"><span>Ou ligar a um ciclo que você já tem</span><select value={escolhido} onChange={event => setEscolhido(event.target.value)}>
+            <option value="">Escolha</option>{livres.map(habit => <option key={habit.id} value={habit.id}>{habit.title}</option>)}</select></label>
+          <div className="cofre-acoes"><button type="button" className="ds-botao" data-tipo="secundario" disabled={!escolhido} onClick={() => fazer(() => useAppStore.getState().ligarContaAoCiclo(conta.id, escolhido))}>Ligar</button></div>
+        </>}
+      </>}
+      {erro && <p className="cofre-erro" role="alert">{erro}</p>}
+    </div>
+  </Janela>;
+}
+
+const ORDENS = [['Sem pagar a mais', 0, 'juro'], ['Maior juro primeiro', 1, 'juro'], ['Menor saldo primeiro', 1, 'saldo']] as const;
+
+function Simulador({ itens, lancamentos, hoje, oculto }: { itens: ItemDoCofre[]; lancamentos: Lancamento[]; hoje: string; oculto: boolean }) {
+  const [texto, setTexto] = useState('');
+  const extra = Math.max(0, lerCentavos(texto) ?? 0);
+  const dividas = paraSimular(itens, lancamentos, hoje);
+  const linhas: [string, Simulacao | null][] = ORDENS.map(([nome, comExtra, ordem]) => [nome, simular(dividas, comExtra ? extra : 0, ordem)]);
+  return <section className="cofre-simulador" aria-label="Simulador de dívidas">
+    <h3>E se você pagar a mais por mês?</h3>
+    <CampoDeValor rotulo="A mais por mês (R$)" valor={texto} aoMudar={setTexto} />
+    {extra > 0 && <table>
+      <thead><tr><th scope="col">Ordem</th><th scope="col">Tudo quitado</th><th scope="col">Juros</th><th scope="col">Primeira</th></tr></thead>
+      <tbody>{linhas.map(([nome, s]) => <tr key={nome}><th scope="row">{nome}</th>
+        {s ? <><td>{plural(s.meses, 'mês', 'meses')}</td><td>{emReais(s.juros, oculto)}</td><td>{s.primeira}º mês</td></> : <td colSpan={3}>não quita</td>}</tr>)}</tbody>
+    </table>}
+    <p className="cofre-nota">Nas três contas, a parcela do que já foi quitado passa para a próxima. É uma estimativa: não inclui multa, IOF, tarifas nem limites legais de juros. Vale o que está no contrato.</p>
+  </section>;
+}
+
+export default Cofre;
