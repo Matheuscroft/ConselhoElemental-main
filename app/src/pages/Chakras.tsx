@@ -114,7 +114,7 @@ export default function Chakras() {
       </TabsContent>
 
       <TabsContent value="sete">
-        <OsSete aberto={aberto} aoPraticar={praticar} aoAbrir={chakra => setParams({ aba: 'sete', chakra }, { replace: true })} />
+        <OsSete aberto={aberto} aoPraticar={praticar} ultima={leituras[0]} aoAbrir={chakra => setParams({ aba: 'sete', chakra }, { replace: true })} />
       </TabsContent>
 
       <TabsContent value="historico">

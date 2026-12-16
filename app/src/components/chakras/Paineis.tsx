@@ -4,6 +4,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { CHAKRAS, chakraPorId } from '@/lib/chakras/chakras';
 import { ESTADOS, comparar, type LeituraDosChakras } from '@/lib/chakras/leitura';
 import { PRATICAS, type PraticaDosChakras } from '@/lib/chakras/praticas';
+import { AoLado } from './Paralelos';
 import { dataCurta, dataPorExtenso, hora } from './datas';
 import { Rosacea } from './Rosacea';
 
@@ -71,6 +72,7 @@ export function Historico({ leituras, aoApagar, aoApagarTodas, aoLer }: { leitur
       </div>
       <button type="button" className="ds-botao" data-tipo="fantasma" data-icone aria-label={`Apagar a leitura de ${dataPorExtenso(aberta.dia)}, ${hora(aberta.feitaEm)}`} onClick={evento => pedir(aberta, evento.currentTarget)}><Trash2 size={18} aria-hidden="true" /></button>
       {aberta.nota && <p className="chak-nota-lida">{aberta.nota}</p>}
+      <AoLado dia={aberta.dia} />
     </div>
     <button type="button" className="ds-elo" onClick={evento => pedir('todas', evento.currentTarget)}>Apagar todas as leituras</button>
     </>}

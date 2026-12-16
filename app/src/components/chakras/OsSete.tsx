@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useMotionPreference } from '@/components/motion/useMotionPreference';
 import { CHAKRAS, type ChakraId } from '@/lib/chakras/chakras';
+import type { LeituraDosChakras } from '@/lib/chakras/leitura';
 import { PETALAS } from './desenho';
+import { NoApp } from './Paralelos';
 import { Rosacea } from './Rosacea';
 
 const indiceDe = (id?: string) => Math.max(0, CHAKRAS.findIndex(item => item.id === id));
 
 /** Uma cena por chakra, de lado, com o índice de rosáceas embaixo. A página continua rolando para cima e para baixo. */
-export function OsSete({ aberto, aoAbrir, aoPraticar }: { aberto?: string; aoAbrir: (id: ChakraId) => void; aoPraticar: (id: ChakraId) => void }) {
+export function OsSete({ aberto, aoAbrir, aoPraticar, ultima }: { aberto?: string; aoAbrir: (id: ChakraId) => void; aoPraticar: (id: ChakraId) => void; ultima?: LeituraDosChakras }) {
   const parado = useMotionPreference();
   const trilho = useRef<HTMLDivElement>(null);
   const [atual, setAtual] = useState(() => indiceDe(aberto));
@@ -53,6 +55,7 @@ export function OsSete({ aberto, aoAbrir, aoPraticar }: { aberto?: string; aoAbr
           <div><Rosacea chakra={chakra.id} estado="intenso" /><dt>Em excesso</dt><dd>{chakra.excesso}</dd></div>
         </dl>
         <p className="chak-tradicao">Na tradição: {chakra.elemento}, {PETALAS[chakra.id] === 1000 ? 'mil' : PETALAS[chakra.id]} pétalas.</p>
+        {i === atual && <dl className="chak-no-app"><NoApp chakra={chakra.id} leitura={ultima} /></dl>}
         <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoPraticar(chakra.id)}>Ver práticas do {chakra.nome}</button>
       </article>)}
     </div>

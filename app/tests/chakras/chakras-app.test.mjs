@@ -102,5 +102,7 @@ test('a tabela fica fechada, com RLS, entra na lista em vigor sem derrubar as ou
 test('respostas, estados e notas ficam fora de notificação, Santuário e IA', () => {
   const usos = readdirSync('src', { recursive: true }).map(nome => nome.replaceAll('\\', '/')).filter(nome => /\.tsx?$/.test(nome) && /leiturasDosChakras|lib\/chakras/.test(readFileSync(`src/${nome}`, 'utf8')));
   assert.ok(usos.includes('pages/Chakras.tsx'));
-  assert.deepEqual(usos.filter(nome => /santuario|sanctuary|reminder|push|assistant|forja|notific/i.test(nome)), []);
+  // O cartão do Santuário (fase 3) é a única exceção, e só recebe o texto pronto de `noSantuario`.
+  assert.deepEqual(usos.filter(nome => /santuario|sanctuary|reminder|push|assistant|forja|notific/i.test(nome)).sort(), ['components/santuario/CartaoChakras.tsx']);
+  assert.doesNotMatch(readFileSync('src/components/santuario/CartaoChakras.tsx', 'utf8'), /\.(estados|respostas|nota|foco)\b|lib\/chakras\/(leitura|chakras|frases)/);
 });
