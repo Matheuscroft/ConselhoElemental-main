@@ -9,6 +9,13 @@ export function ponto(minuto: number, raio: number, centro: number): { x: number
   return { x: +(centro + raio * Math.sin(angulo)).toFixed(2), y: +(centro - raio * Math.cos(angulo)).toFixed(2) };
 }
 
+/** O caminho inverso: para onde o dedo aponta no mostrador, em passos de `passo` minutos. */
+export function minutoNoMostrador(x: number, y: number, centroX: number, centroY: number, passo = 5): number {
+  const volta = (Math.atan2(x - centroX, centroY - y) / (2 * Math.PI) + 1) % 1;
+  return (Math.round((volta * MINUTOS_DO_DIA) / passo) * passo) % MINUTOS_DO_DIA;
+}
+export const naVolta = (minuto: number): number => ((minuto % MINUTOS_DO_DIA) + MINUTOS_DO_DIA) % MINUTOS_DO_DIA;
+
 /** O arco, no sentido do relógio, que começa em `inicio` e dura `minutos` (menos de uma volta). */
 export function arco(inicio: number, minutos: number, raio: number, centro: number): string {
   const duracao = Math.max(1, Math.min(minutos, MINUTOS_DO_DIA - 1));

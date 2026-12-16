@@ -14,8 +14,8 @@ export function RegistroDeSono({ tipo, dia: diaInicial, editando, inicial, aoFec
   const hoje = chaveDoDia(new Date());
   const dias = Array.from({ length: DIAS_PARA_TRAS + 1 }, (_, i) => chaveDoDia(diasAntes(new Date(), i)));
   const [dia, setDia] = useState(editando?.dia ?? (dias.includes(diaInicial) ? diaInicial : hoje));
-  const [dormiu, setDormiu] = useState(editando ? horaLocal(editando.inicio) : inicial?.dormiu ?? '');
-  const [acordou, setAcordou] = useState(editando ? horaLocal(editando.fim) : inicial?.acordou ?? '');
+  const [dormiu, setDormiu] = useState(inicial?.dormiu ?? (editando ? horaLocal(editando.inicio) : ''));
+  const [acordou, setAcordou] = useState(inicial?.acordou ?? (editando ? horaLocal(editando.fim) : ''));
   const [qualidade, setQualidade] = useState<number | null>(editando?.qualidade ?? null);
   const [latencia, setLatencia] = useState(editando?.latenciaMinutos?.toString() ?? '');
   const [despertares, setDespertares] = useState(editando?.despertares?.toString() ?? '');
@@ -44,18 +44,19 @@ export function RegistroDeSono({ tipo, dia: diaInicial, editando, inicial, aoFec
     <h1>{editando ? (ehNoite ? 'Corrigir a noite' : 'Corrigir o cochilo') : (ehNoite ? 'Registrar a noite' : 'Registrar um cochilo')}</h1>
     <p className="repouso-dica">{ehNoite ? 'O período principal de sono, em qualquer horário. Ele conta no dia em que você acordou.' : 'O cochilo fica guardado à parte e não soma para a meta da noite.'}</p>
 
-    <label>Dia em que acordou
-      <select value={dia} onChange={event => setDia(event.target.value)} disabled={!!editando}>
-        {(dias.includes(dia) ? dias : [dia, ...dias]).map(chave => <option key={chave} value={chave}>{nomeDoDia(chave, hoje)}</option>)}
-      </select></label>
     {inicial && !ehNoite && <p className="repouso-dica" role="note">A noite de hoje já está registrada, então esta vela fica como cochilo.</p>}
     {costume && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { setDormiu(costume.dorme); setAcordou(costume.acorda); }}><Sparkles size={16} aria-hidden="true" />Meu costume: {costume.dorme} às {costume.acorda}</button>}
+    <RelogioDaNoite semHoras inicio={quando ? minutoDoDia(quando.inicio) : null} fim={quando ? minutoDoDia(quando.fim) : null} minutos={total !== null && total > 0 ? total : 0} meta={ehNoite ? meta ?? null : null}
+      rotulo={ehNoite ? 'Horários da noite' : 'Horários do cochilo'} legenda="" costume={ehNoite ? costume : { dorme: '14:00', acorda: '14:30' }}
+      aoAjustar={(dorme, acorda) => { setDormiu(dorme); setAcordou(acorda); setErro(''); }} />
     <div className="repouso-horas repouso-horas-principais">
       <label><span><Moon size={16} aria-hidden="true" />Dormi às</span><input type="time" value={dormiu} onChange={event => setDormiu(event.target.value)} required /></label>
       <label><span><Sun size={16} aria-hidden="true" />Acordei às</span><input type="time" value={acordou} onChange={event => setAcordou(event.target.value)} required /></label>
     </div>
-    {ehNoite && meta && quando && total !== null && total > 0 &&
-      <RelogioDaNoite inicio={minutoDoDia(quando.inicio)} minutos={total} meta={meta} rotulo="Prévia da noite" legenda={`${duracao(total)} de sono`} />}
+    <label>Dia em que acordou
+      <select value={dia} onChange={event => setDia(event.target.value)} disabled={!!editando}>
+        {(dias.includes(dia) ? dias : [dia, ...dias]).map(chave => <option key={chave} value={chave}>{nomeDoDia(chave, hoje)}</option>)}
+      </select></label>
     <p className="repouso-resumo" role="status">{total !== null && total > 0
       ? `${duracao(total)} de sono${quando?.naVespera ? ', começando na véspera' : ''}${ehNoite && meta ? ` · meta ${duracao(meta)}` : ''}`
       : ''}</p>

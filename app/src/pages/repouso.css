@@ -32,6 +32,21 @@
 .repouso-relogio[data-estado='meta'] { filter: drop-shadow(0 0 22px color-mix(in srgb, var(--repouso) 40%, transparent)); }
 .repouso-relogio-arco { stroke: #e0b65c; stroke-dasharray: 1; animation: repouso-corda 1.1s cubic-bezier(.22, .9, .3, 1) both; }
 .repouso-relogio[data-estado='meta'] .repouso-relogio-arco { stroke: var(--repouso); }
+/* O relógio como controle: maior, com as pegas. O traço do arco não se redesenha a cada passo do dedo. */
+.repouso-controle { display: grid; justify-items: center; gap: 4px; }
+.repouso-relogio[data-controle] { inline-size: min(100%, 300px); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.repouso-relogio[data-controle] .repouso-relogio-arco { animation: none; stroke-dasharray: none; }
+.repouso-relogio[data-estado='vazio'][data-controle] .repouso-relogio-arco { opacity: .35; }
+.repouso-relogio [data-pega] { cursor: grab; touch-action: none; }
+.repouso-relogio[data-pegando], .repouso-relogio[data-pegando] [data-pega] { cursor: grabbing; }
+.repouso-pega:focus { outline: none; }
+.repouso-pega:focus-visible .repouso-pega-disco, .repouso-relogio[data-pegando='dorme'] [data-pega='dorme'] .repouso-pega-disco, .repouso-relogio[data-pegando='acorda'] [data-pega='acorda'] .repouso-pega-disco { stroke-width: 4; fill: #2a3766; }
+.repouso-controle-horas { display: flex; gap: 28px; margin: 0; font-size: var(--ds-text-title); font-weight: 600; font-variant-numeric: tabular-nums; }
+.repouso-controle-horas span { display: inline-flex; align-items: center; gap: 8px; }
+.repouso-controle-horas svg { color: rgb(var(--el-gold)); }
+.repouso-controle-horas[data-vazio] { color: rgb(var(--el-muted)); }
+.repouso-controle-guia { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); text-align: center; }
+.repouso-rascunho { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-block: 8px; }
 .repouso-relogio-estrelas circle { animation: repouso-pisca 3.6s ease-in-out infinite alternate; }
 .repouso-relogio-estrelas circle:nth-child(even) { animation-delay: -1.8s; }
 @keyframes repouso-corda { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ChevronLeft, ChevronRight, Flame, Minus, Moon, PencilLine, Plus, Settings2, Sunrise, Trash2 } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Flame, Check, Minus, Moon, PencilLine, Plus, Settings2, Sunrise, Trash2 } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
 import { areaHref } from '@/components/elemental/navigation';
 import { Lua } from '@/components/repouso/Lua';
@@ -19,7 +19,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import {
   AREA_SONO, BASE_DO_REPOUSO, DIAS_PARA_TRAS, NOITES_PARA_APOIO, PASSO_DA_META, QUALIDADES, abaixoDaMeta, bateuAMeta, chaveDoDia, cochilosDoDia,
   dataDaChave, diasAntes, duracao, faixaDaMeta, horaLocal, idadeEm, metaEm, noiteDoDia, sugerirProfissional, lerRepouso, ultimosDias,
-  type RegistroDeSono as Registro, type TipoDeSono,
+  periodo, type RegistroDeSono as Registro, type TipoDeSono,
 } from '@/lib/repouso/noites';
 import { deitada, deitar, levantar, minutoDoDia, ritmo } from '@/lib/repouso/relogio';
 import { useZodiacPreference } from '@/lib/sanctuary/zodiac';
@@ -45,11 +45,12 @@ export function Repouso() {
   const selecionado = pedido && /^\d{4}-\d{2}-\d{2}$/.test(pedido) && pedido <= hoje ? pedido : hoje;
   const [fimDaFaixa, setFimDaFaixa] = useState(() => dataDaChave(selecionado));
   // Vindo dos Ciclos: abre a noite daquele dia. Um dia antigo sem registro não abre, para não gravar por engano em hoje.
-  const [form, setForm] = useState<{ tipo: TipoDeSono; editando?: Registro; inicial?: { dormiu: string; acordou: string }; dia?: string } | null>(() => {
+  const [form, setForm] = useState<{ tipo: TipoDeSono; editando?: Registro; inicial?: { dormiu: string; acordou: string }; dia?: string; daVela?: boolean } | null>(() => {
     if (params.get('registrar') !== '1') return null;
     const editando = noiteDoDia(useAppStore.getState().sleepEntries, selecionado);
     return editando || selecionado >= chaveDoDia(diasAntes(new Date(), DIAS_PARA_TRAS)) ? { tipo: 'noite', editando } : null;
   });
+  const [rascunho, setRascunho] = useState<{ dia: string; dormiu: string; acordou: string } | null>(null);
   const [apagar, setApagar] = useState<Registro | 'todos' | null>(null), [mensagem, setMensagem] = useState('');
   const [deitouEm, setDeitouEm] = useState(() => deitada());
   // A vela queima com a tela aberta: redesenha a cada minuto enquanto ela está acesa.
@@ -83,7 +84,7 @@ export function Repouso() {
   const mover = (dias: number) => { const novo = diasAntes(fimDaFaixa, -dias); setFimDaFaixa(chaveDoDia(novo) > hoje ? new Date() : novo); };
   const fechar = (dia?: string) => {
     setForm(null);
-    if (dia && form?.inicial) { levantar(); setDeitouEm(null); }
+    if (dia && form?.daVela) { levantar(); setDeitouEm(null); }
     if (!dia) { if (params.get('registrar')) escolher(selecionado); return; }
     escolher(dia); setFimDaFaixa(new Date());
     const salvo = noiteDoDia(useAppStore.getState().sleepEntries, dia);
@@ -116,9 +117,22 @@ export function Repouso() {
     if (!deitouEm) return;
     const fim = new Date();
     if (fim.getTime() - deitouEm.getTime() < 10 * 60_000) { setMensagem('A vela mal acendeu. Toque em Acordei quando tiver dormido.'); return; }
-    setForm({ tipo: noiteDeHoje ? 'cochilo' : 'noite', dia: hoje, inicial: { dormiu: horaLocal(deitouEm.toISOString()), acordou: horaLocal(fim.toISOString()) } });
+    setForm({ tipo: noiteDeHoje ? 'cochilo' : 'noite', dia: hoje, daVela: true, inicial: { dormiu: horaLocal(deitouEm.toISOString()), acordou: horaLocal(fim.toISOString()) } });
   };
   const metaDoDia = noite?.metaMinutos ?? meta;
+  // O que o dedo marcou no relógio e ainda não foi salvo.
+  const marcado = rascunho?.dia === selecionado ? rascunho : null;
+  const quando = marcado && periodo(selecionado, marcado.dormiu, marcado.acordou);
+  const previa = quando ? { ...quando, minutos: Math.max(0, Math.round((quando.fim.getTime() - quando.inicio.getTime()) / 60_000) - (noite?.latenciaMinutos ?? 0)) } : null;
+  const salvarRascunho = () => {
+    if (!marcado) return;
+    const entrada = { tipo: 'noite' as const, dia: selecionado, dormiu: marcado.dormiu, acordou: marcado.acordou,
+      qualidade: noite?.qualidade ?? null, latenciaMinutos: noite?.latenciaMinutos ?? null, despertares: noite?.despertares ?? null, nota: noite?.nota ?? '' };
+    try {
+      if (noite) useAppStore.getState().updateSono(noite.id, entrada); else useAppStore.getState().addSono(entrada);
+      setRascunho(null); setMensagem(noite ? 'Noite corrigida.' : 'Noite registrada.');
+    } catch (falha) { setMensagem(falha instanceof Error ? falha.message : 'Não foi possível salvar.'); }
+  };
   const despertar = deitouEm ? new Date(deitouEm.getTime() + meta * 60_000) : null;
   const queimado = deitouEm ? Math.min(1, (agora.getTime() - deitouEm.getTime()) / 60_000 / meta) : 0;
   // Vindo do histórico: volta para a aba da noite já no dia escolhido.
@@ -170,12 +184,19 @@ export function Repouso() {
           <h2 id={`${id}-dia`}>{rotuloDoDia(selecionado, hoje)}</h2>
           {selecionado !== hoje && <button type="button" className="ds-elo" onClick={() => { setFimDaFaixa(new Date()); escolher(hoje); }}>Ir para hoje</button>}
         </div>
-        <RelogioDaNoite key={`${selecionado}-${noite?.id ?? ''}`} inicio={noite ? minutoDoDia(new Date(noite.inicio)) : null} minutos={noite?.minutos ?? 0} meta={metaDoDia}
-          rotulo={rotuloDoDia(selecionado, hoje)} legenda={noite ? `Dormiu ${duracao(noite.minutos)}, das ${horaLocal(noite.inicio)} às ${horaLocal(noite.fim)}` : 'Sem registro'} />
-        <p className="repouso-situacao" data-meta={noite ? (bateuAMeta(noite) ? 'sim' : 'nao') : undefined}>{situacao}</p>
+        <RelogioDaNoite key={`${selecionado}-${noite?.id ?? ''}`} minutos={previa?.minutos ?? noite?.minutos ?? 0} meta={metaDoDia}
+          inicio={previa ? minutoDoDia(previa.inicio) : noite ? minutoDoDia(new Date(noite.inicio)) : null}
+          fim={previa ? minutoDoDia(previa.fim) : noite ? minutoDoDia(new Date(noite.fim)) : null}
+          rotulo={rotuloDoDia(selecionado, hoje)} legenda={noite ? `Dormiu ${duracao(noite.minutos)}, das ${horaLocal(noite.inicio)} às ${horaLocal(noite.fim)}` : 'Sem registro'}
+          costume={costume} aoAjustar={noite || podeRegistrar ? (dormiu, acordou) => { setRascunho({ dia: selecionado, dormiu, acordou }); setMensagem(''); } : undefined} />
+        {previa && <div className="repouso-rascunho">
+          <button type="button" className="ds-botao" data-tipo="primario" onClick={salvarRascunho}><Check size={16} aria-hidden="true" />{noite ? 'Salvar correção' : 'Salvar a noite'}</button>
+          <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setRascunho(null)}>Cancelar</button>
+        </div>}
+        {!previa && <p className="repouso-situacao" data-meta={noite ? (bateuAMeta(noite) ? 'sim' : 'nao') : undefined}>{situacao}</p>}
         {podeRegistrar
           ? <div className="repouso-acoes">
-            {!noite && <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setForm({ tipo: 'noite' })}><Plus size={16} aria-hidden="true" />Registrar a noite</button>}
+            {!noite && !previa && <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setForm({ tipo: 'noite' })}><Plus size={16} aria-hidden="true" />Registrar a noite</button>}
             {selecionado === hoje && !deitouEm && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { deitar(); setDeitouEm(new Date()); setMensagem(''); }}><Moon size={16} aria-hidden="true" />Vou dormir</button>}
             <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setForm({ tipo: 'cochilo' })}><Plus size={16} aria-hidden="true" />Cochilo</button>
           </div>
