@@ -42,6 +42,9 @@ export const VidrosDasRosaceas = memo(function VidrosDasRosaceas() {
           {luz(false)}{luz(true)}{aura(false)}{aura(true)}
           <g id={`chak-v-${id}`}>{vidro(false)}</g>
           <g id={`chak-v-${id}-sem-sinal`}>{vidro(true)}</g>
+          <g id={`chak-v-${id}-luar`}><circle r="50" fill="#070b14" /><circle r="48" fill={mistura(escura, '#22345a', .45)} />
+            {petalas.map(({ d }) => <path key={d} d={d} fill={mistura(cor, '#1b2b52', .5)} {...chumbo} />)}<path d={petalas.map(({ veio }) => veio).join('')} fill={mistura(cor, '#c9d6f2', .45)} opacity=".28" />
+            <circle r="13.5" fill={mistura(cor, '#2b3d68', .35)} {...chumbo} /><circle cx="-3" cy="-4" r="4.5" fill="#dfe8fb" opacity=".5" /></g>
           <g id={`chak-l-${id}-em-fluxo`}><circle r="84" fill={`url(#chak-a-${id})`} />{acesas(petalas)}{miolo(false)}</g>
           <g id={`chak-l-${id}-recolhido`}><circle r="26" fill={`url(#chak-a-${id})`} />{miolo(true)}</g>
           <g id={`chak-l-${id}-intenso`}><circle r="106" fill={`url(#chak-a-${id}-forte)`} />{acesas(petalas, true)}<path d={RAIOS} fill={mistura(cor, '#ffffff', .35)} opacity=".85" />{miolo(false)}</g>
@@ -54,11 +57,11 @@ export const VidrosDasRosaceas = memo(function VidrosDasRosaceas() {
   </svg>;
 });
 
-/** Uma rosácea de vidro. Sem estado, fica apagada; a forma da luz acompanha o estado, que a tela sempre escreve. */
+/** Uma rosácea de vidro. Sem leitura, é só vidro ao luar; a forma da luz acompanha o estado, que a tela sempre escreve. */
 export const Rosacea = memo(function Rosacea({ chakra, estado }: { chakra: ChakraId; estado?: Estado }) {
   const semSinal = estado === 'sem-sinal';
   return <svg className="chak-rosacea" data-estado={estado} viewBox="-54 -54 108 108" aria-hidden="true" focusable="false">
-    <use href={`#chak-v-${chakra}${semSinal ? '-sem-sinal' : ''}`} />
+    <use href={`#chak-v-${chakra}${semSinal ? '-sem-sinal' : estado ? '' : '-luar'}`} />
     {estado && !semSinal && <use className="chak-luz" href={`#chak-l-${chakra}-${estado}`} />}
     <use href={semSinal ? '#chak-aro-sem-sinal' : '#chak-aro'} />
   </svg>;

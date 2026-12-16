@@ -28,7 +28,8 @@
 .chak [data-slot="tabs-content"] { display: grid; gap: 16px; align-content: start; min-width: 0; }
 .chak [data-slot="tabs-content"] > * { min-width: 0; }
 .chak [data-slot="tabs-content"][data-state="inactive"] { display: none; }
-.chak .chak-abas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; height: auto; padding: 0; border-radius: 0; background: none; }
+.chak > nav.chak-barra { margin-block: -8px -6px; }
+.chak .chak-abas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; height: auto; margin-top: -10px; padding: 0; border-radius: 0; background: none; }
 .chak .chak-abas [role="tab"] { position: relative; min-height: 48px; border: 0; border-radius: 0; background: none !important; box-shadow: none; color: rgb(var(--el-muted)); font-size: var(--ds-text-body); }
 .chak .chak-abas [role="tab"]::after { content: ''; position: absolute; inset: auto 22% 4px; height: 2px; background: var(--mat-latao-grad); transform: scaleX(0); transition: transform var(--ds-duration-reveal) var(--ds-ease); }
 .chak .chak-abas [role="tab"][data-state="active"] { color: rgb(var(--el-gold)); }
@@ -36,16 +37,22 @@
 
 /* ---------- O vitral ---------- */
 .chak-retrato { position: relative; display: grid; min-width: 0; margin-inline: -16px; }
-.chak-vitral { position: relative; aspect-ratio: 390 / 476; }
+.chak-vitral { position: relative; aspect-ratio: 390 / 448; }
 .chak-janela { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .chak-vitral ul { margin: 0; padding: 0; list-style: none; }
-.chak-vitral li { position: absolute; inset-inline: 0; top: var(--y); height: 10.6%; transform: translateY(-50%); }
-.chak-vitral li button { display: grid; grid-template-columns: 59.5% minmax(0, 1fr); align-items: center; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.chak-vitral li { position: absolute; inset-inline: 0; top: var(--y); height: 10.7%; transform: translateY(-50%); }
+/* A cor de cada rosácea cai na parede, atrás do nome dela, com a força do estado. */
+.chak-vitral li::before { content: ''; position: absolute; inset: -14% 0 -14% 57.5%; background: radial-gradient(82% 50% at 18% 50%, var(--chak-cor), transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%); mask-image: linear-gradient(90deg, transparent, #000 18%); opacity: 0; pointer-events: none; }
+.chak-vitral li[data-estado="em-fluxo"]::before { opacity: .2; }
+.chak-vitral li[data-estado="intenso"]::before { opacity: .42; }
+.chak-vitral li[data-estado="oscilando"]::before { opacity: .2; inset-inline-end: 22%; }
+.chak-vitral li[data-estado="recolhido"]::before { opacity: .2; inset-inline-end: 34%; }
+.chak-vitral li button { position: relative; display: grid; grid-template-columns: 59.5% minmax(0, 1fr); align-items: center; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .chak .chak-vitral li button:focus-visible { outline-offset: -2px; border-radius: 12px; }
 .chak-engaste { position: relative; justify-self: center; width: 18.6%; transition: transform var(--ds-duration-reveal) var(--ds-ease); }
 /* O aro de latão marca a escolhida; a do foco é um pouco maior e respira três vezes. */
-.chak-engaste::after { content: ''; position: absolute; inset: -5px; border: 2px solid #f0dca8; border-radius: 50%; opacity: 0; transform: scale(.86); transition: opacity var(--ds-duration-feedback) var(--ds-ease), transform var(--ds-duration-reveal) var(--ds-ease); }
-[data-foco] > .chak-engaste { transform: scale(1.14); }
+.chak-engaste::after { content: ''; position: absolute; inset: -4px; border: 1.5px solid #f0dca8; border-radius: 50%; opacity: 0; transform: scale(.86); transition: opacity var(--ds-duration-feedback) var(--ds-ease), transform var(--ds-duration-reveal) var(--ds-ease); }
+[data-foco] > .chak-engaste { transform: scale(1.1); }
 [aria-pressed="true"] > .chak-engaste::after { opacity: 1; transform: none; }
 .chak-vitral button:active > .chak-engaste { transform: scale(.95); }
 .chak-rotulo { display: grid; padding-inline: 6px 10px; line-height: 1.25; text-shadow: 0 1px 2px rgb(0 0 0 / .8); }
@@ -55,17 +62,17 @@
 [aria-pressed="true"] > .chak-rotulo strong { color: #f0dca8; }
 @media (hover: hover) { .chak-vitral button:hover .chak-rotulo strong { color: #f0dca8; } }
 /* As cores caem no peitoril, puxadas para a direita, porque a luz entra do alto à esquerda. */
-.chak-reflexos { position: absolute; inset: 87% 0 0; pointer-events: none; }
+.chak-reflexos { position: absolute; inset: 88.5% 0 0; pointer-events: none; }
 .chak-reflexos i { position: absolute; left: calc(22% + var(--i) * 6.4%); top: calc(34% + (var(--i) - 3) * (var(--i) - 3) * -1.6%); width: 25%; height: 34%; border-radius: 50%; background: radial-gradient(closest-side, var(--chak-cor), transparent); opacity: .3; }
 .chak-reflexos i[data-estado="intenso"] { opacity: .62; width: 32%; }
 .chak-reflexos i[data-estado="recolhido"] { opacity: .12; }
 
 /* ---------- O pergaminho ---------- */
-.chak-pergaminho { position: relative; min-width: 0; margin: -20px 16px 0; padding-block: 8px; scroll-margin-block: 80px calc(96px + env(safe-area-inset-bottom)); color: var(--mat-tinta-papel); }
+.chak-pergaminho { position: relative; min-width: 0; margin: -14px 16px 0; padding-block: 8px; scroll-margin-block: 80px calc(96px + env(safe-area-inset-bottom)); color: var(--mat-tinta-papel); }
 .chak-pergaminho::before, .chak-pergaminho::after { content: ''; position: absolute; z-index: 1; inset-inline: -6px; height: 10px; border-radius: 5px; background: linear-gradient(rgb(255 255 255 / .3), transparent 40%, rgb(0 0 0 / .4)), linear-gradient(90deg, #6e5730, #f0dca8 22%, #c9a962 60%, #6e5730); box-shadow: 0 5px 8px -3px rgb(0 0 0 / .7); }
 .chak-pergaminho::before { top: 0; }
 .chak-pergaminho::after { bottom: 0; }
-.chak-folha { display: grid; gap: 10px; padding: 20px 18px 22px; background: radial-gradient(120% 90% at 25% 0, rgb(255 250 232 / .6), transparent 60%), radial-gradient(110% 110% at 50% 50%, transparent 62%, rgb(92 66 28 / .3)), var(--mat-pergaminho); }
+.chak-folha { display: grid; justify-items: start; gap: 8px; padding: 16px 18px 20px; background: radial-gradient(120% 90% at 25% 0, rgb(255 250 232 / .6), transparent 60%), radial-gradient(110% 110% at 50% 50%, transparent 62%, rgb(92 66 28 / .3)), var(--mat-pergaminho); }
 .chak-folha .chak-legenda { font-size: var(--ds-text-small); color: #5b4a30; }
 .chak-folha .chak-legenda + p, .chak .chak-gesto { font-size: var(--ds-text-lead); line-height: 1.45; }
 .chak-gesto small { display: block; font-size: var(--ds-text-small); color: #5b4a30; }
@@ -80,19 +87,29 @@
 @keyframes chak-desenrola { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
 @keyframes chak-respira { 50% { transform: scale(1.14); opacity: .4; } }
 
-/* ---------- O acender: a luz sobe da raiz ao alto, e só então o pergaminho desce ---------- */
+/* ---------- O acender: penumbra, a luz sobe da raiz ao alto, a janela clareia, e só então o pergaminho desce ---------- */
+.chak-feixe { position: absolute; inset: 0 0 8%; overflow: hidden; pointer-events: none; opacity: 0; -webkit-mask-image: linear-gradient(transparent, #000 34% 74%, transparent); mask-image: linear-gradient(transparent, #000 34% 74%, transparent); }
+.chak-feixe::before { content: ''; position: absolute; inset: -20% 40% -20% -40%; background: linear-gradient(100deg, transparent 20%, rgb(255 246 218 / .34) 46%, rgb(255 246 218 / .1) 62%, transparent 78%); }
 @media (prefers-reduced-motion: no-preference) {
-  [data-acendendo] { --degrau: calc(var(--ds-stagger) * 5); }
-  [data-acendendo] .chak-vitral :is(.chak-luz, .chak-rotulo small) { animation: chak-acende var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-duration-settle) + var(--i) * var(--degrau)) backwards; }
-  [data-acendendo] .chak-engaste { animation: chak-chega var(--ds-duration-conjure) var(--ds-ease-conjure) calc(var(--ds-duration-settle) + var(--i) * var(--degrau)) backwards; }
-  [data-acendendo] .chak-reflexos { animation: chak-acende var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-duration-settle) + 6 * var(--degrau)) backwards; }
+  [data-acendendo] { --degrau: calc(var(--ds-stagger) * 5); --fim: calc(var(--ds-duration-conjure) + 6 * var(--degrau)); }
+  [data-acendendo] .chak-vitral li { --vez: calc(var(--ds-duration-settle) + var(--i) * var(--degrau)); }
+  [data-acendendo] .chak-vitral :is(.chak-luz, .chak-rotulo small) { animation: chak-acende var(--ds-duration-conjure) var(--ds-ease) var(--vez) backwards; }
+  [data-acendendo] .chak-vitral li::before { animation: chak-acende var(--ds-duration-conjure) var(--ds-ease) var(--vez) backwards; }
+  [data-acendendo] .chak-engaste { animation: chak-chega var(--ds-duration-conjure) var(--ds-ease-conjure) var(--vez) backwards; }
+  /* O clarão de cada uma, na cor dela. Quem ficou sem sinal claro não acende. */
+  [data-acendendo] li:not([data-estado="sem-sinal"]) .chak-engaste::before { content: ''; position: absolute; inset: -30%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 250 232 / .9), var(--chak-cor) 34%, transparent); animation: chak-clarao var(--ds-duration-conjure) var(--ds-ease-exit) var(--vez) both; }
+  [data-acendendo] .chak-reflexos { animation: chak-acende var(--ds-duration-conjure) var(--ds-ease) var(--fim) backwards; }
   [data-acendendo] .chak-engaste::after { animation: none; opacity: 0; }
-  [data-acendendo] .chak-janela { animation: chak-amanhece calc(var(--ds-duration-conjure) + 6 * var(--degrau)) var(--ds-ease-exit) var(--ds-duration-settle) backwards; }
-  [data-acendendo] .chak-vitral ul::before { content: ''; position: absolute; left: calc(29.74% - 2px); top: 15.5%; bottom: 19.5%; width: 4px; border-radius: 2px; background: linear-gradient(#fffbe9, #f0dca8 30%, transparent); transform-origin: bottom; animation: chak-sobe calc(var(--ds-duration-conjure) + 6 * var(--degrau)) linear var(--ds-duration-settle) both; }
-  [data-acendendo] .chak-folha { animation-delay: calc(var(--ds-duration-conjure) + 7 * var(--degrau)); }
+  [data-acendendo] .chak-janela { animation: chak-amanhece var(--ds-duration-conjure) var(--ds-ease) var(--fim) backwards; }
+  [data-acendendo] .chak-feixe::before { animation: chak-varre calc(var(--ds-duration-conjure) * 1.5) var(--ds-ease) var(--fim) both; }
+  [data-acendendo] .chak-feixe { opacity: 1; }
+  [data-acendendo] .chak-vitral ul::before { content: ''; position: absolute; left: calc(29.74% - 2px); top: 15.2%; bottom: 20%; width: 4px; border-radius: 2px; background: linear-gradient(#fffbe9, #f0dca8 30%, transparent); transform-origin: bottom; animation: chak-sobe var(--fim) linear var(--ds-duration-settle) both; }
+  [data-acendendo] .chak-folha { animation-delay: calc(var(--fim) + var(--ds-duration-settle)); }
 }
 @keyframes chak-acende { from { opacity: 0; } }
-@keyframes chak-amanhece { from { opacity: .42; } }
+@keyframes chak-amanhece { from { opacity: .4; } }
+@keyframes chak-clarao { from { opacity: 0; transform: scale(.3); } 22% { opacity: .9; } to { opacity: 0; transform: scale(1.5); } }
+@keyframes chak-varre { from { transform: translateX(-30%); opacity: 0; } 35% { opacity: 1; } to { transform: translateX(105%); opacity: 0; } }
 @keyframes chak-sobe { from { transform: scaleY(0); opacity: .9; } 82% { transform: none; opacity: .9; } to { transform: none; opacity: 0; } }
 @keyframes chak-chega { from { transform: scale(.9); } }
 
@@ -167,25 +184,25 @@
 
 /* ---------- A leitura, uma frase por vez ---------- */
 .chak-leitura { display: grid; gap: 12px; min-width: 0; }
-.chak-vinte-e-um { display: block; width: 100%; height: auto; }
-.chak-vinte-e-um rect[data-feita] { fill: #e8eefb; }
-.chak-vinte-e-um g rect:not(:first-child) { transition: fill var(--ds-duration-settle) var(--ds-ease); }
-.chak-vinte-e-um g rect:not(:first-child, [data-feita]) { fill: #172439; }
-.chak-vinte-e-um g rect[data-atual]:not(:first-child) { stroke: #f0dca8; stroke-width: 2.4; }
-.chak-vinte-e-um g rect[data-atual]:not(:first-child, [data-feita]) { fill: #3b5078; }
-.chak-frase fieldset { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.chak-vinte-e-um { display: block; justify-self: center; width: auto; max-width: 100%; height: 116px; transition: height var(--ds-duration-settle) var(--ds-ease); }
+.chak-vinte-e-um[data-cheio] { height: 172px; }
+@media (max-height: 740px) { .chak-vinte-e-um { height: 84px; } .chak-vinte-e-um[data-cheio] { height: 132px; } }
+.chak-vinte-e-um .chak-aceso { opacity: 0; transition: opacity var(--ds-duration-conjure) var(--ds-ease); }
+.chak-vinte-e-um [data-feita] { opacity: 1; }
+.chak-frase fieldset { display: grid; min-width: 0; margin: 0; padding: 0; border: 0; }
 .chak-frase legend { display: grid; align-content: start; gap: 8px; min-height: 126px; padding: 0 0 8px; }
 .chak-frase legend span { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .chak .chak-frase legend h1 { font-family: var(--ds-font-body); font-size: var(--ds-text-title); font-weight: 500; line-height: 1.35; }
 .chak-frase label { position: relative; display: grid; cursor: pointer; touch-action: manipulation; }
-.chak-frase label[data-prefiro] { justify-self: center; }
+.chak-frase label[data-prefiro] { justify-self: center; margin-top: 8px; }
 .chak-frase input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.chak-frase label > span { display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 6px 16px; border: 1px solid rgb(var(--el-muted) / .22); border-radius: 12px; background: rgb(var(--el-surface) / .55); transition: border-color var(--ds-duration-feedback) var(--ds-ease), background-color var(--ds-duration-feedback) var(--ds-ease); }
+.chak-frase label > span { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 6px 12px; border-bottom: 1px solid rgb(var(--el-muted) / .16); transition: background-color var(--ds-duration-feedback) var(--ds-ease), color var(--ds-duration-feedback) var(--ds-ease); }
 /* Cada resposta é uma janelinha com mais ou menos luz. */
-.chak-frase label i { position: relative; flex: none; width: 18px; height: 26px; border-radius: 9px 9px 1px 1px; background: #fdf6df; }
-.chak-frase label > span:has(i)::before { content: ''; position: absolute; left: 14px; width: 22px; height: 30px; box-sizing: border-box; border: 1.5px solid #b8985a; border-radius: 11px 11px 2px 2px; }
-.chak-frase label[data-prefiro] > span { min-height: 44px; border-color: transparent; background: none; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); text-decoration: underline; text-underline-offset: 4px; }
-.chak-frase input:checked + span { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .16); color: rgb(var(--el-text)); }
+.chak-frase label i { position: relative; flex: none; width: 22px; height: 33px; border-radius: 11px 11px 1px 1px; background: linear-gradient(150deg, #fffdf2, #f3dfa8); }
+.chak-frase label > span:has(i)::before { content: ''; position: absolute; left: 10px; width: 26px; height: 37px; box-sizing: border-box; border: 1.5px solid #b8985a; border-radius: 13px 13px 2px 2px; }
+.chak-frase label[data-prefiro] > span { min-height: 44px; border: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); text-decoration: underline; text-underline-offset: 4px; }
+.chak-frase input:checked + span { background: linear-gradient(90deg, rgb(var(--el-gold) / .26), rgb(var(--el-gold) / .04)); color: #f0dca8; }
+.chak-frase input:checked + span:has(i)::before { border-color: #f0dca8; box-shadow: 0 0 14px rgb(240 220 168 / .55); }
 .chak-frase label:active > span { background: rgb(var(--el-gold) / .12); }
 .chak-frase input:focus-visible + span { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
 .chak-anotar { display: grid; gap: 10px; margin-top: 12px; }
@@ -199,6 +216,7 @@
   .chak-frase { --de: 28px; animation: chak-entra var(--ds-duration-settle) var(--ds-ease) both; }
   .chak-frase[data-sentido="volta"] { --de: -28px; }
 }
+@media (max-height: 740px) { .chak-frase legend { min-height: 92px; } .chak-frase label > span { min-height: 47px; } .chak-frase label i { height: 27px; } .chak-frase label > span:has(i)::before { height: 31px; } }
 @keyframes chak-entra { from { transform: translateX(var(--de)); opacity: 0; } }
 
 /* ---------- Práticas ---------- */

@@ -92,6 +92,8 @@ export default function Chakras() {
   const ultima = leituras[0], hoje = chaveDoDia(new Date()), lunacao = lunacaoDe(hoje);
   const convidar = !!ultima && !!lunacao && ultima.dia < lunacao.inicio;
 
+  const botaoDeLer = <button type="button" className="ds-botao" data-tipo={ultima && !convidar && !rascunho ? 'secundario' : 'primario'} onClick={ler}>{rascunho ? 'Continuar a leitura' : ultima ? 'Fazer outra leitura' : 'Fazer a leitura'}</button>;
+
   return moldura(<>
     <nav className="chak-barra" aria-label="Navegação dos Chakras"><Link className="ds-elo" to={areaHref('agua', 'area-espiritualidade')}><ArrowLeft size={16} aria-hidden="true" />Espiritualidade</Link><span>Como você tem passado</span></nav>
     <h1 className="sr-only">Chakras</h1>
@@ -103,10 +105,10 @@ export default function Chakras() {
       </TabsList>
 
       <TabsContent value="agora">
-        <Retrato leitura={ultima} aoTrocar={foco => ultima && definirFocoDosChakras(ultima.id, foco)} aoPraticar={praticar} aoConhecer={abrirFicha} />
+        <Retrato leitura={ultima} comecar={botaoDeLer} aoTrocar={foco => ultima && definirFocoDosChakras(ultima.id, foco)} aoPraticar={praticar} aoConhecer={abrirFicha} />
         <div className="chak-pe">
           {ultima && <p className="chak-nota">{convidar ? 'Há uma lunação nova desde a sua última leitura. Se quiser, é um bom momento para outra.' : `Retrato das suas respostas de ${dataPorExtenso(ultima.dia)}.`}</p>}
-          <button type="button" className="ds-botao" data-tipo={ultima && !convidar && !rascunho ? 'secundario' : 'primario'} onClick={ler}>{rascunho ? 'Continuar a leitura' : ultima ? 'Fazer outra leitura' : 'Fazer a leitura'}</button>
+          {ultima && botaoDeLer}
           {rascunho && <button type="button" className="ds-elo" onClick={() => { apagarRascunho(dono); setRascunho(false); }}>Descartar o que comecei</button>}
         </div>
       </TabsContent>

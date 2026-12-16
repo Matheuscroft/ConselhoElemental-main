@@ -23,14 +23,14 @@ function Folha({ titulo, legenda, children }: { titulo: string; legenda?: string
   </div>;
 }
 
-function Conteudo({ leitura, chakra, aoTrocar, aoPraticar, aoConhecer }: Acoes & { leitura?: LeituraDosChakras; chakra?: Chakra }) {
+function Conteudo({ leitura, chakra, comecar, aoTrocar, aoPraticar, aoConhecer }: Acoes & { leitura?: LeituraDosChakras; chakra?: Chakra; comecar?: ReactNode }) {
   const conhecer = chakra && <button type="button" className="ds-elo" onClick={() => aoConhecer(chakra.id)}>Conhecer melhor</button>;
   if (!leitura) return chakra
     ? <Folha titulo={chakra.nome} legenda={`${chakra.sanscrito} · ${chakra.tema}`}>
         <p>{chakra.equilibrio}</p>
         <div className="chak-acoes"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoPraticar(chakra.id)}>Ver práticas</button>{conhecer}</div>
       </Folha>
-    : <Folha titulo="O vitral espera a sua luz"><p>Sete pontos para observar como você tem passado. Toque em um para conhecer, ou responda 21 frases sobre as últimas duas semanas.</p></Folha>;
+    : <Folha titulo="O vitral espera a sua luz"><p>Toque em um ponto para conhecer, ou responda 21 frases sobre as últimas duas semanas.</p>{comecar}</Folha>;
 
   if (!chakra) return <Folha titulo="Sem foco"><p>{CHAKRAS.some(item => pedeCuidado(leitura.estados[item.id]))
     ? 'Você ficou sem foco. Se quiser, toque em uma rosácea para escolher.' : 'Pelas suas respostas, nenhum pede cuidado agora. Se quiser, toque em uma rosácea para escolher.'}</p></Folha>;
@@ -55,7 +55,7 @@ function Conteudo({ leitura, chakra, aoTrocar, aoPraticar, aoConhecer }: Acoes &
  * O vitral e o pergaminho preso embaixo dele. Tocar numa rosácea troca o que o pergaminho diz. Com `acender`, a luz sobe
  * da raiz ao alto uma vez; um toque pula, e o leitor de tela já encontra tudo escrito.
  */
-export function Retrato({ leitura, acender = false, ...acoes }: Acoes & { leitura?: LeituraDosChakras; acender?: boolean }) {
+export function Retrato({ leitura, acender = false, comecar, ...acoes }: Acoes & { leitura?: LeituraDosChakras; acender?: boolean; /** O botão da primeira leitura, no pergaminho. */ comecar?: ReactNode }) {
   const parado = useMotionPreference();
   const [tocado, setTocado] = useState<ChakraId | null>(null);
   const [aceso, setAceso] = useState(!acender || parado);
@@ -78,9 +78,9 @@ export function Retrato({ leitura, acender = false, ...acoes }: Acoes & { leitur
 
   return <div className="chak-retrato" data-acendendo={!aceso || undefined} onAnimationEnd={fim}
     onClickCapture={aceso ? undefined : evento => { evento.stopPropagation(); setAceso(true); }}>
-    <Vitral leitura={leitura} ativo={ativo} aoTocar={setTocado} />
+    <Vitral leitura={leitura} ativo={ativo} aoTocar={id => setTocado(tocado === id ? null : id)} />
     <section ref={folha} className="chak-pergaminho" aria-live="polite" aria-label="Sobre a rosácea escolhida">
-      <Conteudo key={`${ativo}-${leitura?.foco}`} leitura={leitura} chakra={ativo ? chakraPorId(ativo) : undefined} {...acoes} aoTrocar={trocar} />
+      <Conteudo key={`${ativo}-${leitura?.foco}`} leitura={leitura} chakra={ativo ? chakraPorId(ativo) : undefined} comecar={comecar} {...acoes} aoTrocar={trocar} />
     </section>
   </div>;
 }
