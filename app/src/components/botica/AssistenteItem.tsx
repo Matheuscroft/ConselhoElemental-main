@@ -76,11 +76,11 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
 
   const atual = aparenciaDe(r.forma, r.aparencia);
   const cores = (rotulo: string, valor: string, aoEscolher: (id: string) => void) => <div role="radiogroup" aria-label={rotulo} className="botica-cores">
-    {CORES.map(cor => <button key={cor.id} type="button" role="radio" aria-checked={valor === cor.id} aria-label={cor.rotulo} title={cor.rotulo} className="botica-cor" style={{ background: cor.hex }} onClick={() => aoEscolher(cor.id)} />)}
+    {CORES.map(cor => <button key={cor.id} type="button" role="radio" aria-checked={valor === cor.id} aria-label={cor.rotulo} title={cor.rotulo} className="botica-cor" style={{ background: `radial-gradient(circle at 35% 30%, color-mix(in srgb, ${cor.hex} 55%, white), ${cor.hex} 70%)` }} onClick={() => aoEscolher(cor.id)} />)}
   </div>;
   const telaAparencia = <fieldset className="botica-aparencia">
     <legend className="botica-sr">Aparência</legend>
-    <div className="botica-aparencia-topo"><PilulaIcone forma={r.forma} aparencia={r.aparencia} nome={r.nome} tamanho={72} rotulo="Prévia do ícone" />
+    <div className="botica-aparencia-topo"><span className="bot-frasco bot-frasco-grande"><PilulaIcone forma={r.forma} aparencia={r.aparencia} nome={r.nome} tamanho={84} rotulo="Prévia do ícone" /></span>
       {r.aparencia && <button type="button" className="ds-elo" onClick={() => aoMudar({ aparencia: null })}>Voltar ao padrão</button>}</div>
     {r.forma === 'comprimido' && <><small>Formato</small><div role="radiogroup" aria-label="Formato do comprimido" className="botica-formatos">
       {FORMATOS_COMPRIMIDO.map(f => <button key={f.id} type="button" role="radio" aria-checked={atual.formato === f.id} className="ds-elo" onClick={() => muda({ formato: f.id })}>{f.rotulo}</button>)}
@@ -154,7 +154,7 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
     ...(r.mesa?.alvo ? [{ id: 'estoque' as const, rotulo: 'Caldeirão', valor: 'Perguntar ao marcar a dose' }] : []),
   ];
   const telaRevisar = <>
-    <div className="botica-revisao-topo"><PilulaIcone forma={r.forma} aparencia={r.aparencia} nome={r.nome} tamanho={52} /><strong>{r.nome.trim() || 'Sem nome'}</strong></div>
+    <div className="botica-revisao-topo"><span className="bot-frasco"><PilulaIcone forma={r.forma} aparencia={r.aparencia} nome={r.nome} tamanho={44} /></span><strong>{r.nome.trim() || 'Sem nome'}</strong></div>
     <dl className="botica-revisao">
       {linhas.map((linha, i) => <div key={`${linha.rotulo}${i}`}>
         <dt>{linha.rotulo}</dt><dd>{linha.valor}</dd>
@@ -172,6 +172,8 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
       <div className="botica-progresso" role="progressbar" aria-label="Progresso do cadastro" aria-valuemin={1} aria-valuemax={etapas.length} aria-valuenow={indice + 1}>
         {etapas.map((e, i) => <span key={e.id} data-feito={i <= indice || undefined} />)}
       </div>
+      {etapa.id !== 'tipo' && etapa.id !== 'revisar' && etapa.id !== 'aparencia' && <div className="bot-previa"><span className="bot-frasco"><PilulaIcone forma={r.forma} aparencia={r.aparencia} nome={r.nome} tamanho={40} /></span>
+        <span className="bot-dose-texto"><strong>{r.nome.trim() || 'Sem nome ainda'}</strong><small>{forma.rotulo} · {CATEGORIAS.find(c => c.valor === r.categoria)?.rotulo}</small></span></div>}
       <h3 className="botica-passo-titulo">{informacao.titulo}</h3>
       <p className="botica-passo-dica">{informacao.dica}</p>
     </div>
@@ -179,7 +181,7 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
     {erro && <p className="botica-mensagem" role="alert" data-erro>{erro}</p>}
     <div className="botica-form-acoes">
       {indice > 0 ? <button type="button" className="ds-elo" onClick={voltar}><ArrowLeft size={16} aria-hidden="true" />Voltar</button> : <button type="button" className="ds-elo" onClick={aoCancelar}>Cancelar</button>}
-      <button type="submit" className="ds-elo botica-avancar">{ultima ? <><Check size={16} aria-hidden="true" />Salvar item</> : <>Continuar<ArrowRight size={16} aria-hidden="true" /></>}</button>
+      <button type="submit" className="ds-elo botica-avancar bot-tomar">{ultima ? <><Check size={16} aria-hidden="true" />Salvar item</> : <>Continuar<ArrowRight size={16} aria-hidden="true" /></>}</button>
     </div>
   </form>;
 }
