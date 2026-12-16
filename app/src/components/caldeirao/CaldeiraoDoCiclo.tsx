@@ -5,7 +5,7 @@ import { chaveDoDia } from '@/lib/repouso/noites';
 import { useAppStore } from '@/stores/appStore';
 import '@/pages/caldeirao.css';
 
-/** Em Ciclos, o "Diário da mesa" mostra as refeições principais e o botão de lançar; ele conclui sozinho. */
+/** Em Ciclos, o "Sustento do dia" mostra as refeições principais e o botão de lançar; ele conclui sozinho. */
 export function CaldeiraoDoCiclo({ date }: { date: Date }) {
   const lancamentos = useAppStore(state => state.foodEntries);
   const settings = useAppStore(state => state.user.alimentacao);

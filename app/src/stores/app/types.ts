@@ -314,6 +314,7 @@ export interface AppState {
   foodEntries: Lancamento[];
   pantryFoods: Alimento[];
   alimentacaoSettings: () => AlimentacaoSettings;
+  renomearCicloDoCaldeirao: () => void;
   addFood: (destino: Destino, alimento: Alimento, origem: 'taco' | 'despensa' | 'receita', quanto: Quantidade) => Lancamento;
   saveRecipe: (entrada: EntradaDeReceita, id?: string) => Alimento;
   saveSavedMeal: (nome: string, entradaIds: readonly string[]) => void;

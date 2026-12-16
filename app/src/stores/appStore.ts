@@ -94,6 +94,7 @@ export const useAppStore = create<AppState>()(
         if (carried !== tasks || canonicalList(state.habits ?? [], 'childHabits') !== (state.habits ?? []) || canonicalList(tasks, 'childItems') !== tasks || goals.quests !== state.quests || goals.projects !== state.projects
           || xpFromLedger(state as unknown as Record<string, unknown>, state.user) !== state.user
           || JSON.stringify(deriveActions(carried, state.habits ?? [])) !== JSON.stringify(state.actions ?? [])) state.refreshDerived();
+        state.renomearCicloDoCaldeirao();
       },
       partialize: (state) => ({
         executionLogs: state.executionLogs,

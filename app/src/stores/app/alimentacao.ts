@@ -1,6 +1,6 @@
 /**
  * Módulo Alimentação, o Caldeirão (ADR-011, fase 1): os lançamentos em `foodEntries` e a despensa em `pantryFoods`
- * (uma linha cada no sync); perfil, refeições e favoritos em `user.alimentacao`. O ciclo "Diário da mesa" é opcional
+ * (uma linha cada no sync); perfil, refeições e favoritos em `user.alimentacao`. O ciclo "Sustento do dia" é opcional
  * e é o único caminho dos pontos: com ele nos Ciclos, o dia registrado o conclui pelas regras comuns (+10 de Terra).
  * É código do módulo: chama as ações do Core, e o Core não importa nada daqui (a guarda da conclusão usa só `lib/alimentacao`).
  * Peso e altura são medidas do Treino: quem lê é a tela, que passa a meta pronta para cada lançamento.
@@ -20,6 +20,10 @@ import { habitMatchesDate } from '@/lib/temporal/habit-schedule';
 import type { Habit } from '@/types';
 import { isHabitCompletedOnDate } from './helpers';
 import type { StoreGet, StoreSet } from './types';
+
+const NOME_DO_CICLO = 'Sustento do dia';
+/** O primeiro nome, provisório: quem ainda o tem ganha o atual; um nome dado pela pessoa fica. */
+const NOME_ANTIGO = 'Diário da mesa';
 
 export const findCaldeiraoHabit = (habits: readonly Habit[]): Habit | undefined =>
   habits.find(habit => habit.sourceModule === 'modulo_alimentacao' && !habit.parentId);
@@ -75,7 +79,7 @@ export function createAlimentacaoSlice(set: StoreSet, get: StoreGet) {
     const existing = findCaldeiraoHabit(get().habits);
     if (existing) return existing;
     return get().addHabit({
-      title: 'Diário da mesa', description: 'Registrar o que comeu no dia. Os lançamentos ficam no Caldeirão.',
+      title: NOME_DO_CICLO, description: 'Registrar o que comeu no dia. Os lançamentos ficam no Caldeirão.',
       areaId: AREA_NUTRICAO, subareaId: SUBAREA_ALIMENTACAO, elementId: 'terra', recurrenceType: 'DAILY',
       sourceModule: 'modulo_alimentacao', effortLevel: 1, baseValue: BASE_DO_CALDEIRAO, plannedPoints: BASE_DO_CALDEIRAO, plannedTimeMinutes: 0,
     });
@@ -85,6 +89,11 @@ export function createAlimentacaoSlice(set: StoreSet, get: StoreGet) {
     foodEntries: [] as Lancamento[],
     pantryFoods: [] as Alimento[],
     alimentacaoSettings: settings,
+
+    renomearCicloDoCaldeirao: () => {
+      const habit = findCaldeiraoHabit(get().habits);
+      if (habit?.title === NOME_ANTIGO) get().updateHabit(habit.id, { title: NOME_DO_CICLO });
+    },
 
     addFood: (destino: Destino, alimento: Alimento, origem: 'taco' | 'despensa' | 'receita', quanto: Quantidade): Lancamento => {
       conferirDestino(destino);
