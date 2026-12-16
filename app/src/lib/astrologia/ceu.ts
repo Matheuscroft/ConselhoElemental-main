@@ -13,6 +13,9 @@ export function ceuEm(quando: Date): Ceu {
   return { posicoes, aspectos: aspectosDe(posicoes) };
 }
 
+/** O instante que o Céu de hoje mostra: o meio da hora corrente. As órbitas partem do mesmo, para as posições baterem. */
+export const instanteDoCeu = (agora: Date): Date => new Date(Math.floor(agora.getTime() / 3_600_000) * 3_600_000 + 1_800_000);
+
 export const DIAS_DE_MUDANCAS = 30;
 
 export const proximasMudancas = (quando: Date, dias = DIAS_DE_MUDANCAS): ZodiacIngress[] =>

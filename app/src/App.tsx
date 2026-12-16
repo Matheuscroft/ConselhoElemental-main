@@ -67,6 +67,7 @@ const LiceuCurso = lazy(() => import('@/pages/LiceuCurso'));
 const IdiomaDetalhe = lazy(() => import('@/pages/IdiomaDetalhe'));
 const Oraculo = lazy(() => import('@/pages/Oraculo'));
 const Astrolabio = lazy(() => import('@/pages/Astrolabio'));
+const Orbitas = lazy(() => import('@/pages/Orbitas'));
 const ElementalPreview = lazy(() => import('@/pages/ElementalPreview'));
 const PilarElemento = lazy(() => import('@/pages/PilarElemento'));
 const DespertarRota = lazy(() => import('@/components/sanctuary/DespertarRota'));
@@ -147,6 +148,7 @@ function App() {
             <Route path="/invocar" element={<Invocar />} />
             <Route path="/grimorio" element={<Grimorio />} />
             <Route path="/astrolabio" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando o Astrolábio…</p>}><Astrolabio /></Suspense>} />
+            <Route path="/astrolabio/orbitas" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando as órbitas…</p>}><Orbitas /></Suspense>} />
             <Route path="/panorama" element={<Panorama />} />
             <Route path="/lua" element={<Lua />} />
             <Route path="/estacoes" element={<Estacoes />} />
