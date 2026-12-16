@@ -1,11 +1,11 @@
 /* Stroke widths are in viewBox units: non-scaling-stroke would also stop
    pathLength from normalising the dashes, so the fill would not be a fraction.
-   About 92% of the stage wide and 16% tall, on its floor. Behind the stones
+   About 92% of the stage wide and 16% tall, just above its floor. Behind the stones
    that pass in front of it and under the body, whose feet it frames. */
 .anel-xp {
   position: absolute;
   left: 4%;
-  bottom: 0;
+  bottom: 2%;
   width: 92%;
   height: 16%;
   z-index: 1;
@@ -32,6 +32,16 @@
      reduced motion, so the ring then simply sits at its value. */
   transition: stroke-dashoffset var(--ds-duration-settle) var(--ds-ease);
 }
+
+/* Specificity: `.anel-xp path` clears the fill, and a lozenge needs one. */
+.anel-xp .anel-xp-marco {
+  fill: color-mix(in srgb, var(--ep-gold, #d5b66f) 12%, #0b1020);
+  stroke: color-mix(in srgb, var(--ep-gold, #d5b66f) 60%, transparent);
+  stroke-width: .6;
+  transition: fill var(--ds-duration-settle) var(--ds-ease);
+}
+
+.anel-xp .anel-xp-marco[data-aceso] { fill: color-mix(in srgb, var(--ep-gold, #d5b66f) 55%, var(--ds-nucleo, #fff6e8)); }
 
 /* The mask is the fill again, wide enough to let the glint's glow through. */
 .anel-xp-recorte {

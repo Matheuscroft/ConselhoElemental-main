@@ -174,9 +174,11 @@
 /* The body breathes. Anchored at the feet, so the ring under them stays put. */
 .ep-elemental-body { transform-origin: 50% 100%; animation: ep-respirar 6.5s ease-in-out infinite; }
 .ep-orbit[data-motion-paused="true"] .ep-elemental-body { animation-play-state: paused; }
-/* the created mage is cut at the bust: it fades out instead of ending in a straight edge */
+/* the created mage is cut at the bust: solid past the back of the XP ring, so the ring goes round behind it,
+   then it fades out before the front instead of ending in a straight edge (same numbers in Constelacao) */
 .ep-elemental-body.mago { animation: none; }
-.ep-mago-torso { scale: 1.22; transform-origin: 50% 65%; mask-image: linear-gradient(to bottom, #000 78%, transparent); }
+/* Its window is 476/350 wider than the stage at the same scale, so the sleeves are never cut at the sides. */
+.ep-mago-torso { width: 136%; margin-inline: -18%; scale: 1.22; transform-origin: 50% 65%; mask-image: linear-gradient(to bottom, #000 95%, transparent); }
 @keyframes ep-respirar {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.006, 1.014); }

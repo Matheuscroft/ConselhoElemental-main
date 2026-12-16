@@ -3,8 +3,8 @@ import { camadasDoMago, type Escolhas } from '@/lib/personagem/personagem';
 import { vidaDoMago } from '@/lib/personagem/vida';
 import './mago.css';
 
-/** Every render is 864×1152 with the mage in the same place; each framing is a window on it. */
-const QUADROS = { corpo: '116 26 632 1100', busto: '257 40 350 467' } as const;
+/** Every render is 864×1152 with the mage in the same place; each framing is a window on it. `santuario` is the bust with its whole sleeves. */
+const QUADROS = { corpo: '116 26 632 1100', busto: '257 40 350 467', santuario: '194 40 476 467' } as const;
 
 interface Props { escolhas: Escolhas; quadro?: keyof typeof QUADROS; rotulo: string; className?: string }
 

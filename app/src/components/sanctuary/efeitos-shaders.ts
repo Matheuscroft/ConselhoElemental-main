@@ -193,8 +193,9 @@ void main() {
 `;
 
 /**
- * The floor: a pool of each orb's light on the ground, a glint on the
- * engraved ring right under it, and the orb's colour smeared faintly on the
+ * The floor: a pool of each orb's light on the ground, a glint on the seal's
+ * inner circle right under it (never on the outer ring: that is the XP bar, and
+ * only XP lights it), and the orb's colour smeared faintly on the
  * floor like a reflection on stone.
  */
 export const CHAO_FRAGMENT = /* glsl */ `
@@ -215,12 +216,14 @@ void main() {
   vec2 p = (vUv - 0.5) * 2.0;
   float poca = exp(-dot(p, p) * 2.6);
   vec2 a = (vPx - uChaoParalaxe - uAnel.xy) / uAnel.zw;
-  float anel = exp(-pow((length(a) - 1.0) * uAnel.w / 1.4, 2.0)) * exp(-dot(p, p) * 1.4);
+  float anel = exp(-pow((length(a) - 0.88) * uAnel.w / 1.4, 2.0)) * exp(-dot(p, p) * 1.4);
+  // The pool keeps clear of the bar's channel.
+  poca *= 1.0 - 0.75 * exp(-pow((length(a) - 1.0) * uAnel.w / 2.6, 2.0));
   float reflexo = exp(-p.x * p.x * 2.5) * smoothstep(-0.9, -0.2, p.y) * (1.0 - smoothstep(0.2, 0.9, p.y)) * 0.5;
   float tremor = 1.0 + uTremor * (fbm2(vec2(uT * 3.1, p.x * 2.0)) - 0.5);
   vec3 cor = uCor * uForca * tremor * (poca * 0.24 + anel * 0.7 + reflexo * 0.06);
-  // Behind the body the floor is under its fading hem; and nothing ends in a line at the canvas edge.
-  if (uProf < 0.0) cor *= 1.0 - corpoCobre(vPx, 0.0);
+  // The mage stands on this floor, so the body hides it; and nothing ends in a line at the canvas edge.
+  cor *= 1.0 - corpoCobre(vPx, 0.0);
   cor *= 1.0 - smoothstep(uTela.y - 10.0, uTela.y, vPx.y);
   gl_FragColor = vec4(cor, maxc(cor));
 }
@@ -354,11 +357,13 @@ void main() {
  * that turn with the orbit. The quadrant of the element at the front fills
  * with its colour; the rest stays a faint engraving in the aura's colour.
  *
- * Its outer edge is the mage's XP bar: a faint track all the way round and a
- * line of gold from the front (six o'clock), clockwise, as far as the level has gone,
- * with a bright tip, a slow glint running along what was earned and a breath
- * over the whole ring when XP comes in. uXp, uXpBrilho are fractions of the
- * ellipse's parameter (the page turns arc length into it).
+ * Its outer edge is the mage's XP bar: a channel between two fine rims of
+ * brass, filled with liquid gold from the front (six o'clock), clockwise, as
+ * far as the level has gone. A lozenge marks the start and each quarter, and
+ * lights when the gold reaches it; a spark sits on the tip. A slow glint runs
+ * along what was earned, and rims and spark flare when XP comes in. uXp and
+ * uXpBrilho are fractions of the ellipse's parameter (the page turns arc
+ * length into it); by symmetry the quarters are the same in both.
  */
 export const RUNA_FRAGMENT = /* glsl */ `
 uniform vec4 uAnel;
@@ -385,10 +390,19 @@ float traco(float d, float px) {
 }
 float volta(float a) { return a - 6.28318 * floor((a + 3.14159) / 6.28318); }
 
+// A lozenge at a point of the ring: x is its filled face, y its outline.
+vec2 losango(vec2 a, float t, vec2 meio) {
+  vec2 p = abs((a - vec2(-sin(t * 6.28318), cos(t * 6.28318))) * uAnel.zw) / meio;
+  float d = (p.x + p.y - 1.0) * meio.y * 0.8;
+  return vec2(1.0 - smoothstep(-0.6, 0.4, d), 1.0 - smoothstep(0.3, 1.1, abs(d)));
+}
+
 void main() {
   vec2 a = (vPx - uChaoParalaxe - uAnel.xy) / uAnel.zw;
   float r = length(a);
-  if (r > 1.12) discard;
+  // Distance to the ring in pixels, so the bar reads the same at the front and at the sides.
+  float dpx = (r - 1.0) / max(length(a / uAnel.zw) / max(r, 1e-4), 1e-5);
+  if (dpx > 13.0) discard;
   float ang = atan(a.y, a.x);
   float linhas = traco(r - 0.88, 1.3) + 0.8 * traco(r - 0.76, 1.0) + 0.7 * traco(r - 0.4, 1.0);
   float marcas = traco((fract(ang * 7.63944 + uAngulos.x * 7.63944) - 0.5) * 0.1309 * r, 1.0) * step(0.77, r) * step(r, 0.87);
@@ -408,23 +422,51 @@ void main() {
   cor *= 1.0 - smoothstep(0.9, 0.97, r);
 
   // The XP bar on the edge. t runs 0..1 clockwise from the front (six o'clock), nearest the viewer.
-  float t = fract(atan(a.x, -a.y) / 6.28318 + 0.5);
-  float fr = max(fwidth(r), 1e-5);
-  float borda = traco(r - 1.0, 1.6);
-  float halo = exp(-pow((r - 1.0) / fr / 5.0, 2.0));
+  // Read at the nearest point of the ring, so the gold ends square to the channel and not at a slant.
+  vec2 perto = a - dpx * normalize(a / uAnel.zw) / uAnel.zw;
+  float t = fract(atan(perto.x, -perto.y) / 6.28318 + 0.5);
+  // The channel narrows towards the back of the floor.
+  float meia = mix(1.5, 2.6, 0.5 + 0.5 * a.y);
   float aa = min(fwidth(t), 0.01) * 1.5;
-  float cheio = (1.0 - smoothstep(uXp - aa, uXp, t)) * step(0.0005, uXp);
-  vec2 ponta = (a - vec2(-sin(uXp * 6.28318), cos(uXp * 6.28318))) * uAnel.zw;
-  float dp = length(ponta);
-  float luzDaPonta = step(0.0005, uXp) * (exp(-dp * dp / 10.0) * 0.85 + exp(-dp / 9.0) * 0.3);
+  float tem = step(0.0005, uXp);
+  float cheio = (1.0 - smoothstep(uXp - aa, uXp, t)) * tem;
+  float aros = 1.0 - smoothstep(0.35, 1.05, abs(abs(dpx) - meia - 0.9));
+  float dentro = 1.0 - smoothstep(meia - 0.5, meia + 0.4, abs(dpx));
+  // Liquid gold: deep at the walls, light along the top of the flow, with slow currents.
+  float corrente = ruido2(vec2(t * 46.0 - uT * 0.55, dpx * 0.35 + 3.0));
+  float lume = 1.0 - smoothstep(0.0, meia, abs(dpx + meia * 0.3));
+  vec3 ouroFundo = uXpCor * vec3(0.74, 0.58, 0.36);
+  vec3 ouroClaro = mix(uXpCor, vec3(1.0, 0.94, 0.78), 0.55);
+  vec3 ouro = mix(ouroFundo, ouroClaro, clamp(lume * 0.75 + (corrente - 0.5) * 0.7, 0.0, 1.0));
+  float halo = exp(-dpx * dpx / 30.0);
+  vec3 xp = uXpCor * aros * (0.2 + 0.28 * cheio + 0.4 * uXpPulso);
+  xp += uXpCor * dentro * 0.035 * (1.0 - cheio);
+  xp += (ouro * dentro + uXpCor * halo * (0.16 + 0.2 * uXpPulso)) * cheio;
   vec2 g = (a - vec2(-sin(uXpBrilho * 6.28318), cos(uXpBrilho * 6.28318))) * uAnel.zw;
-  float corre = step(0.0, uXpBrilho) * exp(-dot(g, g) / 220.0) * cheio * (borda + halo * 0.6) * 0.75;
-  float linha = borda * (0.16 + 0.35 * uXpPulso) + (borda * 0.85 + halo * 0.26) * cheio;
-  vec3 xp = uXpCor * (linha + corre) + mix(uXpCor, vec3(1.0, 0.95, 0.85), 0.5) * luzDaPonta;
-  cor += xp * uForca;
+  xp += ouroClaro * step(0.0, uXpBrilho) * exp(-dot(g, g) / 220.0) * cheio * (dentro * 0.4 + halo * 0.12);
 
-  if (a.y < 0.0) cor *= 1.0 - corpoCobre(vPx, 0.0);
-  cor *= 1.0 - smoothstep(uTela.y - 10.0, uTela.y, vPx.y);
+  // The marks: the start is always lit; the quarters wait for the gold.
+  for (int k = 0; k < 4; k++) {
+    float q = float(k) * 0.25;
+    vec2 l = losango(a, q, (k == 0 ? vec2(7.5, 5.2) : vec2(5.6, 4.2)) * (k == 2 ? 0.8 : 1.0));
+    float aceso = k == 0 ? 1.0 : smoothstep(q - 0.004, q + 0.004, uXp);
+    xp = mix(xp, mix(uXpCor * 0.06, ouroClaro * 0.92, aceso), l.x);
+    xp += uXpCor * l.y * mix(0.5, 0.25, aceso);
+  }
+
+  // The spark on the tip: a small four-pointed star that breathes and flares when XP comes in.
+  vec2 ponta = (a - vec2(-sin(uXp * 6.28318), cos(uXp * 6.28318))) * uAnel.zw;
+  float sopro = (0.88 + 0.12 * sin(uT * 2.3)) * (1.0 + 1.1 * uXpPulso);
+  float nucleo = exp(-dot(ponta, ponta) / 7.0);
+  float raios = exp(-abs(ponta.x) / (4.6 * sopro) - ponta.y * ponta.y / 1.1) + exp(-abs(ponta.y) / (3.8 * sopro) - ponta.x * ponta.x / 1.1);
+  xp += tem * sopro * (vec3(1.0, 0.93, 0.78) * (nucleo * 0.8 + raios * 0.6) + uXpCor * exp(-length(ponta) / 6.0) * 0.28);
+  // Gold stays gold: it never adds up to white.
+  xp = min(xp, vec3(1.0, 0.95, 0.82));
+  // The mage stands inside the ring: the body hides the seal and the back of the bar; the front of the bar passes before it.
+  float coberto = corpoCobre(vPx, 0.0);
+  // The seal fades into the bottom of the canvas; the bar keeps its light to the last pixels, so its front is never dimmed.
+  cor *= (1.0 - coberto) * (1.0 - smoothstep(uTela.y - 10.0, uTela.y, vPx.y));
+  cor += xp * uForca * (1.0 - coberto * step(a.y, 0.0)) * (1.0 - smoothstep(uTela.y - 3.0, uTela.y, vPx.y));
   gl_FragColor = vec4(cor, maxc(cor));
 }
 `;

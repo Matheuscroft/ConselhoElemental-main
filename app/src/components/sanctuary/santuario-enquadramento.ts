@@ -40,6 +40,8 @@ export interface CaixaDoAvatar extends Retangulo {
   readonly escalaCss: number;
   /** Where the fade at the bottom of the bust starts and ends, as fractions of the element's height. */
   readonly fade: readonly [number, number];
+  /** Where the body counts as ending when the scene is measured, as a fraction of the height (default: the middle of the fade). */
+  readonly fim?: number;
 }
 
 /** All the proportions, as fractions of H. Tuned by eye; the tests hold the rules, not these numbers. */
@@ -76,8 +78,8 @@ export function marcosDoMago(forma: 'masculino' | 'feminino', chapeu: boolean): 
   };
 }
 
-/** The bust's window on the 864×1152 render (same numbers as the Mago component). */
-export const JANELA_DO_BUSTO: Retangulo = { x: 257, y: 40, w: 350, h: 467 };
+/** The bust's window on the 864×1152 render, wide enough for the whole sleeves (the `santuario` framing of the Mago component). */
+export const JANELA_DO_SANTUARIO: Retangulo = { x: 194, y: 40, w: 476, h: 467 };
 
 /** The elemental body (913×1723), shown whole when no mage was created: measured on its alpha and its chest crystal. */
 export const FONTE_DO_CORPO_ELEMENTAL: FonteDoAvatar = {
@@ -130,7 +132,8 @@ export function enquadrar(fonte: FonteDoAvatar, caixa: CaixaDoAvatar, largura: n
   const m = fonte.marcos;
   const fade: [number, number] = [caixa.y + caixa.h * caixa.fade[0], caixa.y + caixa.h * caixa.fade[1]];
   const topo = Math.max(caixa.y, py(m.topo));
-  const H = Math.max(1, (fade[0] + fade[1]) / 2 - topo);
+  const fim = caixa.fim === undefined ? (fade[0] + fade[1]) / 2 : caixa.y + caixa.h * caixa.fim;
+  const H = Math.max(1, fim - topo);
   const P = PROPORCAO;
 
   const pingente = { x: px(m.pingente.x), y: py(m.pingente.y), r: m.pingente.r * escala };

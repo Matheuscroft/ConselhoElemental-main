@@ -21,7 +21,7 @@ import {
   passoDaMola, velocidadeSuavizada,
 } from './constelacao-fisica';
 import {
-  FONTE_DO_CORPO_ELEMENTAL, JANELA_DO_BUSTO, enquadrar, estadosDasOrbes, marcosDoMago, opacidadeDaProfundidade,
+  FONTE_DO_CORPO_ELEMENTAL, JANELA_DO_SANTUARIO, enquadrar, estadosDasOrbes, marcosDoMago, opacidadeDaProfundidade,
   type CaixaDoAvatar, type Enquadramento, type FonteDoAvatar, type Retangulo,
 } from './santuario-enquadramento';
 import { dataLocal, pendentesDeHoje, textoDePendentes, vertentesDoElemento } from './constelacao-dados';
@@ -101,8 +101,11 @@ function caixaDoAvatar(orbit: HTMLElement): { caixa: CaixaDoAvatar; palco: Retan
       w: corpo.offsetWidth * escala,
       h: corpo.offsetHeight * escala,
       escalaCss: escala,
-      // The bust fades from 78% down (the stylesheet's mask); the whole body never does.
-      fade: mago ? [0.78, 1] : [0.995, 1],
+      // The bust stays solid past the back of the XP ring, so the ring goes round behind the mage, and fades
+      // only before its front (the stylesheet's mask). The whole body never fades.
+      fade: mago ? [0.95, 1] : [0.995, 1],
+      // The orbit keeps the proportions it was tuned for, whatever the fade.
+      fim: mago ? 0.89 : undefined,
     },
     palco: { x: palco.offsetLeft, y: palco.offsetTop, w: palco.offsetWidth, h: palco.offsetHeight },
     corpo,
@@ -307,7 +310,7 @@ export function Constelacao({ fracao }: { fracao: number }) {
     const alvos = [...orbit.querySelectorAll<HTMLElement>('[data-orbita]')];
     let corpo: HTMLElement | null = null;
     const fonte: FonteDoAvatar = mago
-      ? { imagem: { w: 864, h: 1152 }, janela: JANELA_DO_BUSTO, marcos: marcosDoMago(mago.forma, mago.chapeu) }
+      ? { imagem: { w: 864, h: 1152 }, janela: JANELA_DO_SANTUARIO, marcos: marcosDoMago(mago.forma, mago.chapeu) }
       : FONTE_DO_CORPO_ELEMENTAL;
 
     const medir = () => {
@@ -333,8 +336,8 @@ export function Constelacao({ fracao }: { fracao: number }) {
         rosto: { ...e.rosto, x: e.rosto.x + m },
         pingente: { ...e.pingente, x: e.pingente.x + m },
         palco: { ...avatar.palco, x: avatar.palco.x + m },
-        // The ring engraved on the floor (AnelXp): 92% of the orbit wide, 16% tall, on its floor.
-        anel: { x: largura / 2 + m, y: altura * 0.92, rx: largura * 0.4508, ry: altura * 0.07 },
+        // The ring engraved on the floor (AnelXp): 92% of the orbit wide, 16% tall, just above its floor.
+        anel: { x: largura / 2 + m, y: altura * 0.9, rx: largura * 0.4508, ry: altura * 0.07 },
         orbita: { ...e.orbita, cx: e.orbita.cx + m },
         vivo: Boolean(mago),
       };
@@ -544,7 +547,7 @@ export function Constelacao({ fracao }: { fracao: number }) {
           <AuraElemental colour={aura.cor} modality={aura.modalidade} scale={aura.escala} reducedMotion={reducedMotion} soGradiente />
         </Suspense>}
         {/* The created mage shows from the bust up; without one, the elemental body stays. */}
-        {mago ? <Mago escolhas={mago} quadro="busto" className="ep-elemental-body ep-mago-torso" rotulo={`${user.name}, seu mago`} />
+        {mago ? <Mago escolhas={mago} quadro="santuario" className="ep-elemental-body ep-mago-torso" rotulo={`${user.name}, seu mago`} />
           : <img className="ep-elemental-body" src="/sanctuary/elemental-body-v1.png" width={913} height={1723} alt="Personagem elemental com vestes escuras, detalhes dourados e cristal luminoso" draggable={false} />}
         {/* The 2D tint is masked by the elemental body: only that body, and only without the scene's own light. */}
         {glAtivo || mago ? null : <div className="ep-corpo-tinge" key={emFoco} style={{ '--element-accent': ACENTO[emFoco] } as CSSProperties} aria-hidden="true" />}

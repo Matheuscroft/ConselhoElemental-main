@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { TAU, faseParaFrente } from '../../src/components/sanctuary/constelacao-fisica.ts';
 import {
-  JANELA_DO_BUSTO, PROPORCAO, cobreOProtegido, enquadrar, estadosDasOrbes, marcosDoMago,
+  JANELA_DO_SANTUARIO, PROPORCAO, cobreOProtegido, enquadrar, estadosDasOrbes, marcosDoMago,
 } from '../../src/components/sanctuary/santuario-enquadramento.ts';
 import { balanco, folego, subidaDoPeito } from '../../src/lib/personagem/pulso.ts';
 
@@ -13,16 +13,16 @@ const ler = (caminho) => readFileSync(new URL(caminho, raiz), 'utf8');
 const ORDEM = ['fogo', 'ar', 'agua', 'terra'];
 // Medidas na página (Chromium, mago com busto): caixa do avatar dentro da caixa da órbita, já com a escala do CSS.
 const TELAS = [
-  { vw: 320, largura: 280, altura: 380, caixa: { x: 58.215, y: -5.472, w: 163.48, h: 370.88, escalaCss: 1.22, fade: [0.78, 1] } },
-  { vw: 375, largura: 335, altura: 380, caixa: { x: 69.311, y: -5.472, w: 196.42, h: 370.88, escalaCss: 1.22, fade: [0.78, 1] } },
-  { vw: 430, largura: 379, altura: 380, caixa: { x: 78.01, y: -5.472, w: 222.04, h: 370.88, escalaCss: 1.22, fade: [0.78, 1] } },
+  { vw: 320, largura: 280, altura: 380, caixa: { x: 28.789, y: -5.472, w: 222.33, h: 370.88, escalaCss: 1.22, fade: [0.95, 1], fim: 0.89 } },
+  { vw: 375, largura: 335, altura: 380, caixa: { x: 33.955, y: -5.472, w: 267.13, h: 370.88, escalaCss: 1.22, fade: [0.95, 1], fim: 0.89 } },
+  { vw: 430, largura: 379, altura: 380, caixa: { x: 38.043, y: -5.472, w: 301.97, h: 370.88, escalaCss: 1.22, fade: [0.95, 1], fim: 0.89 } },
 ];
 const MAGOS = [];
 for (const forma of ['feminino', 'masculino']) for (const chapeu of [true, false]) MAGOS.push({ forma, chapeu });
 // Tamanhos medidos dos nomes, com folga.
 
 const enquadramentoDe = (tela, mago) => enquadrar(
-  { imagem: { w: 864, h: 1152 }, janela: JANELA_DO_BUSTO, marcos: marcosDoMago(mago.forma, mago.chapeu) },
+  { imagem: { w: 864, h: 1152 }, janela: JANELA_DO_SANTUARIO, marcos: marcosDoMago(mago.forma, mago.chapeu) },
   tela.caixa, tela.largura, tela.altura,
 );
 const fases = (passos) => Array.from({ length: passos }, (_, i) => (i / passos) * TAU);

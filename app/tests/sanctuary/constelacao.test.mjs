@@ -5,14 +5,14 @@ import {
   faseDoArrastoPx, faseParaFrente, focoDaProfundidade, indiceDaFrente, passoDaMola, velocidadeSuavizada,
 } from '../../src/components/sanctuary/constelacao-fisica.ts';
 import {
-  JANELA_DO_BUSTO, enquadrar, estadosDasOrbes, lugarNaOrbita, marcosDoMago, opacidadeDaProfundidade,
+  JANELA_DO_SANTUARIO, enquadrar, estadosDasOrbes, lugarNaOrbita, marcosDoMago, opacidadeDaProfundidade,
 } from '../../src/components/sanctuary/santuario-enquadramento.ts';
 import { dataLocal, pendentesDeHoje, textoDePendentes, vertentesDoElemento } from '../../src/components/sanctuary/constelacao-dados.ts';
 
 // A órbita medida na página em 375 px, com o mago de chapéu.
 const ENQ = enquadrar(
-  { imagem: { w: 864, h: 1152 }, janela: JANELA_DO_BUSTO, marcos: marcosDoMago('feminino', true) },
-  { x: 69.311, y: -5.472, w: 196.42, h: 370.88, escalaCss: 1.22, fade: [0.78, 1] },
+  { imagem: { w: 864, h: 1152 }, janela: JANELA_DO_SANTUARIO, marcos: marcosDoMago('feminino', true) },
+  { x: 33.955, y: -5.472, w: 267.13, h: 370.88, escalaCss: 1.22, fade: [0.95, 1], fim: 0.89 },
   335, 380,
 );
 const geometria = (indice, fase) => lugarNaOrbita(indice, fase, ENQ);
