@@ -10,9 +10,12 @@ export const VERSAO_DO_PERSONAGEM = 1;
 
 export type Forma = 'masculino' | 'feminino';
 
+/** The four elements and Time, the mage outside them. It only changes how the mage looks (and the glow around it). */
+export type Linhagem = ElementId | 'tempo';
+
 export interface Escolhas {
   forma: Forma;
-  elemento: ElementId;
+  elemento: Linhagem;
   chapeu: boolean;
   /** Only drawn on the masculine form; kept when the form changes. */
   barba: boolean;
@@ -24,7 +27,9 @@ export interface Personagem extends Escolhas {
   updatedAt: string;
 }
 
-export const ELEMENTOS_DO_MAGO: readonly ElementId[] = ['fogo', 'agua', 'terra', 'ar'];
+export const ELEMENTOS_DO_MAGO: readonly Linhagem[] = ['fogo', 'agua', 'terra', 'ar', 'tempo'];
+/** The Time mage has no beard layer: the figure is drawn whole. */
+export const temBarba = ({ forma, elemento }: Pick<Escolhas, 'forma' | 'elemento'>) => forma === 'masculino' && elemento !== 'tempo';
 export const ESCOLHAS_INICIAIS: Escolhas = { forma: 'masculino', elemento: 'fogo', chapeu: true, barba: false };
 
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -53,5 +58,5 @@ export const novoIdDoPersonagem = () => globalThis.crypto?.randomUUID?.() ?? `pe
 export function camadasDoMago({ forma, elemento, chapeu, barba }: Escolhas): string[] {
   const variante = chapeu ? 'chapeu' : 'sem';
   const corpo = `/personagem/${elemento}-${forma === 'feminino' ? 'f' : 'm'}-${variante}.webp`;
-  return forma === 'masculino' && barba ? [corpo, `/personagem/barba-${elemento}-${variante}.webp`] : [corpo];
+  return temBarba({ forma, elemento }) && barba ? [corpo, `/personagem/barba-${elemento}-${variante}.webp`] : [corpo];
 }

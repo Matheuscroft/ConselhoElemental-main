@@ -6,9 +6,9 @@ import './mago.css';
 /** Every render is 864×1152 with the mage in the same place; each framing is a window on it. `santuario` is the bust with its whole sleeves. */
 const QUADROS = { corpo: '116 26 632 1100', busto: '257 40 350 467', santuario: '194 40 476 467' } as const;
 
-interface Props { escolhas: Escolhas; quadro?: keyof typeof QUADROS; rotulo: string; className?: string }
+interface Props { escolhas: Escolhas; quadro?: keyof typeof QUADROS; rotulo: string; className?: string; giro?: 'amplo' }
 
-export function Mago({ escolhas, quadro = 'corpo', rotulo, className }: Props) {
+export function Mago({ escolhas, quadro = 'corpo', rotulo, className, giro }: Props) {
   const alvo = useRef<HTMLDivElement>(null);
   const camadas = camadasDoMago(escolhas);
   const chave = camadas.join('|');
@@ -36,7 +36,7 @@ export function Mago({ escolhas, quadro = 'corpo', rotulo, className }: Props) {
     </svg>
   );
   return (
-    <div ref={alvo} className={`mago ${className ?? ''}`} data-quadro={quadro} {...(rotulo ? { role: 'img', 'aria-label': rotulo } : { 'aria-hidden': true })}>
+    <div ref={alvo} className={`mago ${className ?? ''}`} data-quadro={quadro} data-giro={giro} {...(rotulo ? { role: 'img', 'aria-label': rotulo } : { 'aria-hidden': true })}>
       {desenho}
     </div>
   );
