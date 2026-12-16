@@ -32,7 +32,8 @@ const chaveValida = (dia: string) => /^\d{4}-\d{2}-\d{2}$/.test(dia);
 const meioDia = (dia: string) => new Date(`${dia}T12:00:00`);
 const texto = (valor: string | undefined, limite = 120) => valor?.trim().slice(0, limite) || undefined;
 const linhas = (nomes: readonly string[]) => nomes.map(nome => nome.trim().slice(0, 120)).filter(Boolean).slice(0, 200);
-const ontem = () => { const dia = new Date(); dia.setDate(dia.getDate() - 1); return dailyDateKey(dia); };
+const diaRelativo = (soma: number) => { const dia = new Date(); dia.setDate(dia.getDate() + soma); return dailyDateKey(dia); };
+const ontem = () => diaRelativo(-1);
 /** Tira os campos vazios: o registro salvo não leva `undefined`. */
 const limpo = <T extends object>(item: T): T => Object.fromEntries(Object.entries(item).filter(([, valor]) => valor !== undefined && valor !== '')) as T;
 
@@ -47,6 +48,11 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
   const trocar = (novo: ItemDoLiceu) => set(state => ({ liceuItens: state.liceuItens.map(outro => outro.id === novo.id ? novo : outro) }));
   const guardar = (...novos: ItemDoLiceu[]) => set(state => ({ liceuItens: [...state.liceuItens, ...novos] }));
   const apagarItens = (ids: ReadonlySet<string>) => set(state => ({ liceuItens: state.liceuItens.filter(outro => !ids.has(outro.id)) }));
+
+  const validarHorario = (entrada: { diaDaSemana: number; inicio: string; fim: string }) => {
+    if (!horaValida(entrada.inicio) || !horaValida(entrada.fim) || !minutosDoHorario(entrada.inicio, entrada.fim)) throw new Error('Informe o começo e o fim da aula.');
+    if (!Number.isInteger(entrada.diaDaSemana) || entrada.diaDaSemana < 0 || entrada.diaDaSemana > 6) throw new Error('Escolha o dia da semana.');
+  };
 
   // ---------- os dois ciclos ----------
 
@@ -239,6 +245,12 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
       guardar(periodo);
       return periodo;
     },
+    renomearPeriodo: (id: string, nome: string) => {
+      const periodo = item<Periodo>(id, 'periodo', 'Período não encontrado.');
+      const valor = texto(nome);
+      if (!valor) throw new Error('Dê um nome ao período.');
+      trocar({ ...periodo, nome: valor });
+    },
     /** As disciplinas do período ficam no curso. */
     removerPeriodo: (id: string) => {
       const periodo = item<Periodo>(id, 'periodo', 'Período não encontrado.');
@@ -256,11 +268,31 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
 
     updateDisciplina: (id: string, mudanca: Partial<Pick<Disciplina, 'nome' | 'areaTema' | 'esforco' | 'situacao' | 'idiomaId' | 'paiId'>>) => {
       const atual = disciplina(id);
-      const nova: Disciplina = limpo({ ...atual, ...mudanca });
+      const nome = mudanca.nome === undefined ? atual.nome : texto(mudanca.nome);
+      if (!nome) throw new Error('Dê um nome à disciplina.');
+      if (mudanca.paiId !== undefined && mudanca.paiId !== atual.cursoId
+        && item<Periodo>(mudanca.paiId, 'periodo', 'Período não encontrado.').paiId !== atual.cursoId) throw new Error('Esse período é de outro curso.');
       // `esforco: undefined` volta a valer o do curso (`limpo` já tira o campo).
-      trocar(nova);
+      trocar(limpo({ ...atual, ...mudanca, nome }));
+      // Os encargos abertos que levam o nome da disciplina no título acompanham o nome novo.
+      if (nome !== atual.nome) for (const task of get().tasks) {
+        if (task.sourceModule !== 'modulo_liceu' || task.sourceRefId !== id || task.isCompleted || !task.title.endsWith(` · ${atual.nome}`)) continue;
+        get().updateTask(task.id, { title: `${task.title.slice(0, -atual.nome.length)}${nome}` });
+      }
       if (mudanca.areaTema) acertarTemaDosEncargos(id, mudanca.areaTema);
       acertarCicloDeAulas();
+    },
+
+    /** Traz para este curso disciplinas já concluídas em outro. Entram como concluídas e não pagam de novo. */
+    aproveitarDisciplinas: (cursoId: string, ids: readonly string[]): number => {
+      const destino = curso(cursoId);
+      const jaTem = new Set(disciplinasDe(get().liceuItens, cursoId).map(outra => outra.aproveitadaDe));
+      const novas = ids.filter(id => !jaTem.has(id)).map(disciplina)
+        .filter(origem => origem.cursoId !== cursoId && origem.situacao === 'concluida')
+        .map(origem => novaDisciplina(destino, origem.nome, null, limpo({ areaTema: origem.areaTema, esforco: origem.esforco, situacao: 'concluida' as const, aproveitadaDe: origem.id })));
+      if (!novas.length) throw new Error('Escolha ao menos uma disciplina concluída.');
+      guardar(...novas);
+      return novas.length;
     },
 
     removerDisciplina: (id: string) => {
@@ -271,12 +303,29 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
 
     addHorario: (disciplinaId: string, entrada: { diaDaSemana: number; inicio: string; fim: string; sala?: string }): Horario => {
       disciplina(disciplinaId);
-      if (!horaValida(entrada.inicio) || !horaValida(entrada.fim) || !minutosDoHorario(entrada.inicio, entrada.fim)) throw new Error('Informe o começo e o fim da aula.');
-      if (!Number.isInteger(entrada.diaDaSemana) || entrada.diaDaSemana < 0 || entrada.diaDaSemana > 6) throw new Error('Escolha o dia da semana.');
+      validarHorario(entrada);
       const horario: Horario = limpo({ id: crypto.randomUUID(), kind: 'horario', paiId: disciplinaId, diaDaSemana: entrada.diaDaSemana, inicio: entrada.inicio, fim: entrada.fim, sala: texto(entrada.sala, 60), de: dailyDateKey(new Date()) });
       guardar(horario);
       acertarCicloDeAulas();
       return horario;
+    },
+    /**
+     * Só a sala muda no lugar, assim como qualquer correção antes da primeira marcação. Com aulas já marcadas, mudar o
+     * dia ou a hora termina o horário antigo e começa outro; se a aula de hoje já foi marcada, o novo vale de amanhã.
+     */
+    updateHorario: (id: string, entrada: { diaDaSemana: number; inicio: string; fim: string; sala?: string }) => {
+      const atual = item<Horario>(id, 'horario', 'Horário não encontrado.');
+      validarHorario(entrada);
+      const novo: Horario = limpo({ ...atual, diaDaSemana: entrada.diaDaSemana, inicio: entrada.inicio, fim: entrada.fim, sala: texto(entrada.sala, 60) });
+      const marcadas = get().liceuRegistros.filter(registro => registro.kind === 'aula' && registro.horarioId === id);
+      const mudouAHora = atual.diaDaSemana !== novo.diaDaSemana || atual.inicio !== novo.inicio || atual.fim !== novo.fim;
+      if (!mudouAHora || !marcadas.length) trocar(novo);
+      else {
+        const hojeMarcada = marcadas.some(registro => registro.dia === diaRelativo(0));
+        trocar({ ...atual, ate: hojeMarcada ? diaRelativo(0) : ontem() });
+        guardar({ ...novo, id: crypto.randomUUID(), de: diaRelativo(hojeMarcada ? 1 : 0) });
+      }
+      acertarCicloDeAulas();
     },
     /** Com aulas já marcadas, o horário só termina (o histórico fica); sem nenhuma, sai. */
     removerHorario: (id: string) => {

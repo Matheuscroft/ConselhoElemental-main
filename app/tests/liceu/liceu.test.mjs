@@ -144,6 +144,48 @@ test('concluir paga 10% em Terra uma vez; reabrir tira; cadastrado já concluíd
   assert.equal(s().concluirCurso(feito.id), 0);
 });
 
+test('renomear e mover: o nome vai aos encargos abertos, e período de outro curso é recusado', () => {
+  const { s, curso: c, anatomia } = curso();
+  const periodo = s().addPeriodo(c.id, '1º semestre');
+  s().renomearPeriodo(periodo.id, ' 2026.1 ');
+  const prova = s().addEncargoDoLiceu(anatomia.id, { tipo: 'prova', titulo: 'Prova 1' });
+  s().updateDisciplina(anatomia.id, { nome: 'Anatomia II', paiId: periodo.id });
+  const item = id => s().liceuItens.find(outro => outro.id === id);
+  assert.equal(item(periodo.id).nome, '2026.1');
+  assert.equal(item(anatomia.id).paiId, periodo.id);
+  assert.equal(s().tasks.find(task => task.id === prova.id).title, 'Prova 1 · Anatomia II');
+  assert.throws(() => s().updateDisciplina(anatomia.id, { nome: '  ' }), /nome/);
+  const outro = s().addCurso({ nome: 'Outro', tipo: 'graduacao', modalidade: 'presencial', situacao: 'cursando', esforco: 1 });
+  assert.throws(() => s().updateDisciplina(anatomia.id, { paiId: s().addPeriodo(outro.id, '1º').id }), /outro curso/);
+});
+
+test('editar o horário: sem marcação muda no lugar; com marcação o antigo fica no histórico', () => {
+  const { s, h1, h2 } = curso();
+  const horarios = () => s().liceuItens.filter(item => item.kind === 'horario');
+  s().updateHorario(h2.id, { diaDaSemana: QUARTA, inicio: '20:00', fim: '22:00' });
+  assert.equal(horarios().length, 2);
+  s().marcarAula(h1.id, DIA, 'fui');
+  s().updateHorario(h1.id, { diaDaSemana: QUARTA, inicio: '16:00', fim: '18:00', sala: '301' });
+  assert.equal(horarios().length, 2, 'só a sala muda no lugar');
+  s().updateHorario(h1.id, { diaDaSemana: QUARTA, inicio: '14:00', fim: '15:00' });
+  assert.equal(horarios().length, 3);
+  assert.ok(horarios().find(item => item.id === h1.id).ate);
+  assert.equal(lib.aulasDoDia(s().liceuItens, DIA)[0].horario.inicio, '16:00', 'o passado continua como era');
+  assert.equal(ciclo(s, 'aulas').completions[0].xpAwarded, 20);
+});
+
+test('aproveitar: só disciplina concluída, uma vez, sem pontos', () => {
+  const { s, anatomia, estatistica } = curso();
+  s().updateDisciplina(anatomia.id, { situacao: 'concluida' });
+  const novo = s().addCurso({ nome: 'Enfermagem', tipo: 'graduacao', modalidade: 'presencial', situacao: 'cursando', esforco: 1 });
+  const antes = ar(s) + terra(s);
+  assert.equal(s().aproveitarDisciplinas(novo.id, [anatomia.id, estatistica.id]), 1);
+  const [trazida] = lib.disciplinasDe(s().liceuItens, novo.id);
+  assert.deepEqual([trazida.nome, trazida.situacao, trazida.aproveitadaDe, trazida.areaTema], ['Anatomia', 'concluida', anatomia.id, 'area-saude']);
+  assert.equal(ar(s) + terra(s), antes);
+  assert.throws(() => s().aproveitarDisciplinas(novo.id, [anatomia.id]), /concluída/);
+});
+
 let db;
 before(async () => { db = await createAccountDatabase(); });
 after(async () => { await db?.close(); });

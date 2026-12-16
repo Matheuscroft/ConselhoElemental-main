@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AREAS_WITH_SUBAREAS } from '@/constants/areas-with-subareas';
-import { SITUACOES_DA_DISCIPLINA, horariosDe, type Curso, type Disciplina, type Esforco, type Licao, type SituacaoDaDisciplina } from '@/lib/liceu/tipos';
+import { SITUACOES_DA_DISCIPLINA, horariosDe, periodosDe, type Curso, type Disciplina, type Esforco, type Horario, type Licao, type SituacaoDaDisciplina } from '@/lib/liceu/tipos';
 import type { TipoDeEncargo } from '@/lib/liceu/registros';
 import { operationalDateKey } from '@/lib/temporal/recurrence';
 import { minutosNaSemana } from '@/stores/app/idiomas';
@@ -18,7 +18,8 @@ export function BlocoDaDisciplina({ curso, disciplina }: { curso: Curso; discipl
   const [erro, setErro] = useState('');
   const rodar = (acao: () => unknown) => setErro(tentar(acao));
   const loja = useAppStore.getState();
-  const horarios = horariosDe(itens, disciplina.id);
+  const horarios = horariosDe(itens, disciplina.id), periodos = periodosDe(itens, curso.id);
+  const [editado, setEditado] = useState('');
   const licoes = itens.filter((item): item is Licao => item.kind === 'licao' && item.paiId === disciplina.id).sort((a, b) => a.ordem - b.ordem);
   const encargos = tarefas.filter(task => task.sourceModule === 'modulo_liceu' && task.sourceRefId === disciplina.id);
   const proxima = licoes.find(item => !item.assistidaEm);
@@ -26,6 +27,13 @@ export function BlocoDaDisciplina({ curso, disciplina }: { curso: Curso; discipl
 
   return <div className="liceu-form">
     <div className="liceu-duas">
+      {!disciplina.oculta && <label>Nome<input key={disciplina.nome} defaultValue={disciplina.nome} maxLength={120}
+        onBlur={e => { const campo = e.target; if (campo.value.trim() === disciplina.nome) return; const falha = tentar(() => loja.updateDisciplina(disciplina.id, { nome: campo.value })); setErro(falha); if (falha) campo.value = disciplina.nome; }} /></label>}
+      {!disciplina.oculta && periodos.length > 0 && <label>Período<select value={periodos.some(item => item.id === disciplina.paiId) ? disciplina.paiId : curso.id}
+        onChange={e => rodar(() => loja.updateDisciplina(disciplina.id, { paiId: e.target.value }))}>
+        <option value={curso.id}>Sem período</option>
+        {periodos.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}
+      </select></label>}
       <label>Área do tema<select value={disciplina.areaTema} onChange={e => rodar(() => loja.updateDisciplina(disciplina.id, { areaTema: e.target.value }))}>
         {AREAS_WITH_SUBAREAS.filter(area => !area.parentId).map(area => <option key={area.id} value={area.id}>{area.name} ({ELEMENTOS[area.elementId]})</option>)}
       </select></label>
@@ -46,21 +54,17 @@ export function BlocoDaDisciplina({ curso, disciplina }: { curso: Curso; discipl
     <details open={horarios.length === 0 && !licoes.length}>
       <summary>Grade ({horarios.filter(item => !item.ate).length})</summary>
       <div className="liceu-form">
-        {horarios.map(horario => <div key={horario.id} className="liceu-linha">
-          <span>{DIAS[horario.diaDaSemana]} · {horario.inicio}–{horario.fim}{horario.sala ? ` · ${horario.sala}` : ''}{horario.ate ? ` · até ${dataCurta(horario.ate)}` : ''}</span>
-          {!horario.ate && <button type="button" className="ds-elo" onClick={() => rodar(() => loja.removerHorario(horario.id))}>Tirar</button>}
-        </div>)}
-        <form className="liceu-duas" onSubmit={evento => {
-          evento.preventDefault();
-          const dados = new FormData(evento.currentTarget);
-          rodar(() => loja.addHorario(disciplina.id, { diaDaSemana: Number(dados.get('dia')), inicio: String(dados.get('inicio')), fim: String(dados.get('fim')), sala: String(dados.get('sala')) }));
-        }}>
-          <label>Dia<select name="dia" defaultValue="1">{DIAS.map((dia, i) => <option key={dia} value={i}>{dia}</option>)}</select></label>
-          <label>Começa<input name="inicio" type="time" required /></label>
-          <label>Termina<input name="fim" type="time" required /></label>
-          <label>Sala<input name="sala" maxLength={60} /></label>
-          <button type="submit" className="ds-botao" data-tipo="secundario">Pôr na grade</button>
-        </form>
+        {horarios.map(horario => editado === horario.id && !horario.ate
+          ? <FormDeHorario key={horario.id} inicial={horario} botao="Salvar horário" aoCancelar={() => setEditado('')}
+            aoSalvar={entrada => { const falha = tentar(() => loja.updateHorario(horario.id, entrada)); setErro(falha); if (!falha) setEditado(''); }} />
+          : <div key={horario.id} className="liceu-linha">
+            <span>{DIAS[horario.diaDaSemana]} · {horario.inicio}–{horario.fim}{horario.sala ? ` · ${horario.sala}` : ''}{horario.ate ? ` · até ${dataCurta(horario.ate)}` : ''}</span>
+            {!horario.ate && <span className="liceu-acoes">
+              <button type="button" className="ds-elo" onClick={() => setEditado(horario.id)}>Editar</button>
+              <button type="button" className="ds-elo" onClick={() => rodar(() => loja.removerHorario(horario.id))}>Tirar</button>
+            </span>}
+          </div>)}
+        {!horarios.some(item => item.id === editado && !item.ate) && <FormDeHorario botao="Pôr na grade" aoSalvar={entrada => rodar(() => loja.addHorario(disciplina.id, entrada))} />}
       </div>
     </details>
 
@@ -99,6 +103,23 @@ export function BlocoDaDisciplina({ curso, disciplina }: { curso: Curso; discipl
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
     {!disciplina.oculta && <button type="button" className="ds-elo" onClick={() => { if (window.confirm(`Apagar ${disciplina.nome}? As aulas já marcadas continuam valendo.`)) loja.removerDisciplina(disciplina.id); }}>Apagar a disciplina</button>}
   </div>;
+}
+
+function FormDeHorario({ inicial, botao, aoSalvar, aoCancelar }: {
+  inicial?: Horario; botao: string; aoSalvar: (entrada: { diaDaSemana: number; inicio: string; fim: string; sala: string }) => void; aoCancelar?: () => void;
+}) {
+  return <form className="liceu-duas" onSubmit={evento => {
+    evento.preventDefault();
+    const dados = new FormData(evento.currentTarget);
+    aoSalvar({ diaDaSemana: Number(dados.get('dia')), inicio: String(dados.get('inicio')), fim: String(dados.get('fim')), sala: String(dados.get('sala')) });
+  }}>
+    <label>Dia<select name="dia" defaultValue={inicial?.diaDaSemana ?? 1}>{DIAS.map((dia, i) => <option key={dia} value={i}>{dia}</option>)}</select></label>
+    <label>Começa<input name="inicio" type="time" defaultValue={inicial?.inicio} required /></label>
+    <label>Termina<input name="fim" type="time" defaultValue={inicial?.fim} required /></label>
+    <label>Sala<input name="sala" defaultValue={inicial?.sala} maxLength={60} /></label>
+    <button type="submit" className="ds-botao" data-tipo="secundario">{botao}</button>
+    {aoCancelar && <button type="button" className="ds-elo" onClick={aoCancelar}>Cancelar</button>}
+  </form>;
 }
 
 /** Uma caixa para digitar ou colar uma lista, uma por linha. */

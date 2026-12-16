@@ -5,7 +5,7 @@ import { AppLayout } from '@/components/layout';
 import { BlocoDaDisciplina, Colar } from '@/components/liceu/BlocoDaDisciplina';
 import { JanelaDoCurso } from '@/components/liceu/JanelaDoCurso';
 import { dataCurta, tentar } from '@/components/liceu/comum';
-import { SITUACOES_DA_DISCIPLINA, SITUACOES_DO_CURSO, disciplinasDe, periodosDe, progressoDoCurso, tipoDe, type Curso, type Disciplina, type Recesso } from '@/lib/liceu/tipos';
+import { SITUACOES_DA_DISCIPLINA, SITUACOES_DO_CURSO, cursosDe, disciplinasDe, periodosDe, progressoDoCurso, tipoDe, type Curso, type Disciplina, type Periodo, type Recesso } from '@/lib/liceu/tipos';
 import { useAppStore } from '@/stores/appStore';
 import './liceu.css';
 
@@ -56,8 +56,7 @@ export function LiceuCurso() {
 
       {unica ? <><div className="ds-secao"><h2>Aulas e tarefas</h2></div><div className="liceu-cartao"><BlocoDaDisciplina curso={curso} disciplina={unica} /></div></> : <>
         {periodos.map(periodo => <section key={periodo.id}>
-          <div className="ds-secao"><h2>{periodo.nome}</h2>
-            <button type="button" className="ds-elo" onClick={() => { if (window.confirm(`Apagar ${periodo.nome}? As disciplinas ficam no curso.`)) loja.removerPeriodo(periodo.id); }}>Apagar período</button></div>
+          <TituloDoPeriodo periodo={periodo} />
           <ul className="liceu-lista">{disciplinas.filter(item => item.paiId === periodo.id).map(bloco)}</ul>
           <details><summary>Adicionar disciplinas</summary>{colar(periodo.id)}</details>
         </section>)}
@@ -72,6 +71,7 @@ export function LiceuCurso() {
         <summary>Novo período ({tipo.periodo.toLowerCase()})</summary>
         <NovoPeriodo curso={curso} exemplo={`${periodos.length + 1}º ${tipo.periodo.toLowerCase()}`} />
       </details>}
+      {!unica && <Aproveitar curso={curso} />}
       {!unica && !tipo.periodo && disciplinas.length === 0 && <p className="liceu-nota">Adicione ao menos uma disciplina para montar a grade.</p>}
 
       <details>
@@ -100,6 +100,56 @@ export function LiceuCurso() {
     </div>
     <JanelaDoCurso aberta={editando} curso={curso} aoFechar={() => setEditando(false)} aoSalvar={() => setEditando(false)} />
   </AppLayout>;
+}
+
+/** O nome do período, com renomear e apagar. */
+function TituloDoPeriodo({ periodo }: { periodo: Periodo }) {
+  const [editando, setEditando] = useState(false), [erro, setErro] = useState('');
+  const loja = useAppStore.getState();
+  if (editando) return <form className="liceu-duas" onSubmit={evento => {
+    evento.preventDefault();
+    const falha = tentar(() => loja.renomearPeriodo(periodo.id, String(new FormData(evento.currentTarget).get('nome'))));
+    setErro(falha); if (!falha) setEditando(false);
+  }}>
+    <label className="liceu-form">Nome do período<input name="nome" defaultValue={periodo.nome} required maxLength={120} /></label>
+    <button type="submit" className="ds-botao" data-tipo="secundario">Salvar nome</button>
+    <button type="button" className="ds-elo" onClick={() => setEditando(false)}>Cancelar</button>
+    {erro && <p className="liceu-erro" role="alert">{erro}</p>}
+  </form>;
+  return <div className="ds-secao"><h2>{periodo.nome}</h2>
+    <span className="liceu-acoes">
+      <button type="button" className="ds-elo" onClick={() => setEditando(true)}>Renomear</button>
+      <button type="button" className="ds-elo" onClick={() => { if (window.confirm(`Apagar ${periodo.nome}? As disciplinas ficam no curso.`)) loja.removerPeriodo(periodo.id); }}>Apagar período</button>
+    </span>
+  </div>;
+}
+
+/** Disciplinas concluídas em outros cursos, para trazer a este. Sem nenhuma, não aparece. */
+function Aproveitar({ curso }: { curso: Curso }) {
+  const itens = useAppStore(state => state.liceuItens);
+  const [marcadas, setMarcadas] = useState<string[]>([]), [erro, setErro] = useState('');
+  const jaTem = new Set(disciplinasDe(itens, curso.id).map(item => item.aproveitadaDe));
+  const grupos = cursosDe(itens).filter(outro => outro.id !== curso.id)
+    .map(outro => ({ curso: outro, disciplinas: disciplinasDe(itens, outro.id).filter(item => item.situacao === 'concluida' && !item.oculta && !jaTem.has(item.id)) }))
+    .filter(grupo => grupo.disciplinas.length);
+  if (!grupos.length) return null;
+  return <details>
+    <summary>Aproveitar disciplinas de outro curso</summary>
+    <form className="liceu-form" onSubmit={evento => {
+      evento.preventDefault();
+      const falha = tentar(() => useAppStore.getState().aproveitarDisciplinas(curso.id, marcadas));
+      setErro(falha); if (!falha) setMarcadas([]);
+    }}>
+      {grupos.map(grupo => <fieldset key={grupo.curso.id}><legend>{grupo.curso.nome}</legend>
+        {grupo.disciplinas.map(item => <div key={item.id} className="liceu-linha"><label>
+          <input type="checkbox" checked={marcadas.includes(item.id)} onChange={e => setMarcadas(atual => e.target.checked ? [...atual, item.id] : atual.filter(id => id !== item.id))} />
+          <span>{item.nome}</span></label></div>)}
+      </fieldset>)}
+      <p className="liceu-nota">Entram como concluídas e não pontuam de novo.</p>
+      {erro && <p className="liceu-erro" role="alert">{erro}</p>}
+      <button type="submit" className="ds-botao" data-tipo="secundario">Aproveitar</button>
+    </form>
+  </details>;
 }
 
 function NovoPeriodo({ curso, exemplo }: { curso: Curso; exemplo: string }) {

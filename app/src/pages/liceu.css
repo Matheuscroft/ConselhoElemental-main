@@ -36,3 +36,5 @@ a.liceu-cartao:hover { border-color: var(--liceu); }
 .liceu-linha > label { display: flex; align-items: center; gap: 10px; flex: 1; min-height: 44px; cursor: pointer; }
 .liceu-linha input[type='checkbox'] { width: 22px; height: 22px; flex: none; }
 .liceu-linha .ds-elo { flex: none; }
+.liceu fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.liceu legend { padding: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }

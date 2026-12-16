@@ -306,6 +306,9 @@ export interface AppState {
   reabrirCurso: (id: string) => void;
   addPeriodo: (cursoId: string, nome: string) => import('@/lib/liceu/tipos').Periodo;
   removerPeriodo: (id: string) => void;
+  renomearPeriodo: (id: string, nome: string) => void;
+  aproveitarDisciplinas: (cursoId: string, ids: readonly string[]) => number;
+  updateHorario: (id: string, entrada: { diaDaSemana: number; inicio: string; fim: string; sala?: string }) => void;
   addDisciplinas: (cursoId: string, periodoId: string | null, nomes: readonly string[]) => number;
   updateDisciplina: (id: string, mudanca: Partial<Pick<import('@/lib/liceu/tipos').Disciplina, 'nome' | 'areaTema' | 'esforco' | 'situacao' | 'idiomaId' | 'paiId'>>) => void;
   removerDisciplina: (id: string) => void;
