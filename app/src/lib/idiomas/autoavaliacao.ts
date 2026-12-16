@@ -5,10 +5,15 @@
  * As frases são próprias, escritas aqui em português com a mesma ideia dos níveis A1 a C2 do CEFR (Conselho da Europa), e
  * não a grade oficial: copiar o texto do Conselho pede a tradução oficial, a citação do direito e, para uso num aplicativo,
  * uma permissão que não está escrita na página da grade. Quem quiser comparar tem o link da grade oficial na tela.
- * Valem para qualquer idioma de escala CEFR, porque falam do que a pessoa consegue fazer, e não da língua. Rascunho,
- * sem revisão de quem ensina idiomas. Só funções puras e texto; nada aqui guarda dado nem dá pontos.
+ * As daqui valem para qualquer idioma de escala CEFR, porque falam do que a pessoa consegue fazer, e não da língua.
+ * Japonês, coreano e chinês têm frases próprias nas escalas deles (`autoavaliacao-japones.ts` e os outros), que também
+ * falam da escrita. Rascunho, sem revisão de quem ensina idiomas. Só funções puras e texto; nada aqui guarda dado nem dá pontos.
  */
 import type { Habilidade } from './idiomas';
+import { ESCALAS, type Escala } from './mapa';
+import { FRASES_CHINES } from './autoavaliacao-chines';
+import { FRASES_COREANO } from './autoavaliacao-coreano';
+import { FRASES_JAPONES } from './autoavaliacao-japones';
 
 /** Os níveis que a autoavaliação cobre. */
 export const NIVEIS_DA_AUTOAVALIACAO = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
@@ -18,12 +23,14 @@ export const FRASES_POR_NIVEL = 3;
 export const MARCAS_PARA_VALER = 2;
 
 type Tres = readonly [string, string, string];
-export type FrasesDaHabilidade = readonly [Tres, Tres, Tres, Tres, Tres, Tres];
+/** Um grupo de três frases por nível, na ordem da escala. */
+export type FrasesDaHabilidade = readonly Tres[];
+export type FrasesPorHabilidade = Record<Habilidade, FrasesDaHabilidade>;
 
 /** Onde a grade oficial está, para quem quiser comparar. */
 export const GRADE_OFICIAL = 'https://www.coe.int/en/web/portfolio/self-assessment-grid';
 
-export const FRASES: Record<Habilidade, FrasesDaHabilidade> = {
+export const FRASES: FrasesPorHabilidade = {
   ouvir: [
     ["Entendo cumprimentos, números e palavras do dia a dia quando a pessoa fala bem devagar.", "Respondo a perguntas simples sobre mim, como nome e de onde sou, se repetirem quando peço.", "Entendo avisos muito curtos e claros, como o número de uma plataforma anunciado no alto-falante."],
     ["Pego o essencial de conversas curtas sobre compras, comida, família ou trabalho, quando falam com clareza.", "Sigo indicações de caminho e instruções simples, como virar na segunda rua.", "Entendo a ideia principal de um recado de voz ou de um anúncio curto."],
@@ -75,13 +82,18 @@ export const marcadasNoNivel = (habilidade: Habilidade, nivel: string, marcadas:
 
 /**
  * O nível sugerido: o último em que a pessoa marcou ao menos duas das três frases, contando da base e sem pular nenhum. Se
- * faltar um nível no meio, a sugestão para nele, e o que veio depois não conta. `null` quer dizer que nem o A1 valeu.
+ * faltar um nível no meio, a sugestão para nele, e o que veio depois não conta. `null` quer dizer que nem o primeiro nível valeu.
  */
-export function sugerirNivel(habilidade: Habilidade, marcadas: ReadonlySet<string>): string | null {
+export function sugerirNivel(habilidade: Habilidade, marcadas: ReadonlySet<string>, niveis: readonly string[] = NIVEIS_DA_AUTOAVALIACAO): string | null {
   let nivel: string | null = null;
-  for (const atual of NIVEIS_DA_AUTOAVALIACAO) {
+  for (const atual of niveis) {
     if (marcadasNoNivel(habilidade, atual, marcadas) < MARCAS_PARA_VALER) break;
     nivel = atual;
   }
   return nivel;
+}
+
+/** As frases e os níveis de cada escala: CEFR usa as frases comuns; as outras têm as suas. */
+export function frasesDaEscala(escala: Escala): { niveis: readonly string[]; frases: FrasesPorHabilidade } {
+  return { niveis: ESCALAS[escala], frases: { cefr: FRASES, jlpt: FRASES_JAPONES, topik: FRASES_COREANO, hsk: FRASES_CHINES }[escala] };
 }
