@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Body, Ecliptic, GeoVector } from 'astronomy-engine';
 import { ZODIAC_SIGNS } from '@/constants';
-import { AURA } from '@/lib/design/palette';
 
 /**
  * The sign behind someone's aura, and the aura's own colour and size.
@@ -35,17 +34,30 @@ export interface ZodiacProfile {
 const ELEMENTS: readonly ZodiacElementId[] = ['fogo', 'terra', 'ar', 'agua'];
 const MODALITIES: readonly ZodiacModality[] = ['cardeal', 'fixo', 'mutavel'];
 
-/** One base colour per element, from the one palette the app paints from. */
-const AURA_BASE: Record<ZodiacElementId, string> = AURA;
-
 /**
- * Signs that burn a colour of their own. Libra is purple (Fábio, 15/12/2026):
- * Air's base is a pale lilac, kept for the element itself.
+ * One colour for each of the twelve signs, none of them the colour of an
+ * element (see AURA in the palette), so the sign is told apart from the element
+ * at a glance. Chosen from the colours astrology sites most often give each sign
+ * (Áries red, Gêmeos yellow, Câncer white or silver, Leão gold, Virgem olive,
+ * Escorpião deep red, Sagitário violet or indigo, Capricórnio graphite,
+ * Aquário cobalt, Peixes sea green), moved a little where two of them landed
+ * too close to each other or to an element. Libra is purple (Fábio, 15/12/2026).
+ * Order is the zodiac's, starting at Áries.
  */
-const AURA_PROPRIA: Readonly<Record<number, string>> = { 6: '#c065f5' };
-
-/** Degrees of hue between the three signs that share an element. */
-const TRIAD_HUE_STEP = 14;
+export const AURA_DOS_SIGNOS: readonly string[] = [
+  '#ff3b3b', // Áries: red
+  '#ff7eb6', // Touro: rose, Venus
+  '#fff27a', // Gêmeos: lemon yellow
+  '#d6e2f5', // Câncer: pearl, the Moon's silver-white
+  '#ffc400', // Leão: radiant sun gold
+  '#8a9a2e', // Virgem: olive
+  '#c065f5', // Libra: purple
+  '#b3124f', // Escorpião: wine crimson
+  '#5b4fe8', // Sagitário: indigo
+  '#7c8798', // Capricórnio: graphite
+  '#2f7dff', // Aquário: cobalt
+  '#22c7a9', // Peixes: sea green
+];
 
 export const SIGN_COUNT = ZODIAC_SIGNS.length;
 const DEGREES_PER_SIGN = 360 / SIGN_COUNT;
@@ -55,60 +67,8 @@ const wrapDegrees = (degrees: number): number => ((degrees % 360) + 360) % 360;
 /** Where a sign sits inside its own element's trio: 0, 1 or 2. */
 export const triadPosition = (index: number): number => Math.floor(index / ELEMENTS.length);
 
-const hexToHsl = (hex: string): [number, number, number] => {
-  const value = hex.replace('#', '');
-  const r = parseInt(value.slice(0, 2), 16) / 255;
-  const g = parseInt(value.slice(2, 4), 16) / 255;
-  const b = parseInt(value.slice(4, 6), 16) / 255;
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const lightness = (max + min) / 2;
-  const delta = max - min;
-  if (delta === 0) return [0, 0, lightness];
-
-  const saturation = delta / (1 - Math.abs(2 * lightness - 1));
-  let hue: number;
-  if (max === r) hue = ((g - b) / delta) % 6;
-  else if (max === g) hue = (b - r) / delta + 2;
-  else hue = (r - g) / delta + 4;
-
-  return [wrapDegrees(hue * 60), saturation, lightness];
-};
-
-const hslToHex = (hue: number, saturation: number, lightness: number): string => {
-  const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
-  const sector = wrapDegrees(hue) / 60;
-  const second = chroma * (1 - Math.abs((sector % 2) - 1));
-  const [r, g, b] =
-    sector < 1 ? [chroma, second, 0]
-    : sector < 2 ? [second, chroma, 0]
-    : sector < 3 ? [0, chroma, second]
-    : sector < 4 ? [0, second, chroma]
-    : sector < 5 ? [second, 0, chroma]
-    : [chroma, 0, second];
-
-  const match = lightness - chroma / 2;
-  const channel = (component: number) =>
-    Math.round(Math.min(255, Math.max(0, (component + match) * 255)))
-      .toString(16)
-      .padStart(2, '0');
-
-  return `#${channel(r)}${channel(g)}${channel(b)}`;
-};
-
-/**
- * The three signs of an element share its colour and part on hue alone, so an
- * Air aura always reads as Air while Gêmeos, Libra and Aquário are still told
- * apart. The middle sign of each trio keeps the base colour untouched, except
- * the signs in AURA_PROPRIA.
- */
-export function auraColour(index: number): string {
-  const propria = AURA_PROPRIA[index];
-  if (propria) return propria;
-  const element = ELEMENTS[index % ELEMENTS.length];
-  const [hue, saturation, lightness] = hexToHsl(AURA_BASE[element]);
-  return hslToHex(hue + (triadPosition(index) - 1) * TRIAD_HUE_STEP, saturation, lightness);
-}
+/** The colour a sign's aura burns. */
+export const auraColour = (index: number): string => AURA_DOS_SIGNOS[((index % SIGN_COUNT) + SIGN_COUNT) % SIGN_COUNT];
 
 export function zodiacProfile(index: number): ZodiacProfile {
   const safe = ((index % SIGN_COUNT) + SIGN_COUNT) % SIGN_COUNT;

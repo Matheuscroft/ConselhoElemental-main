@@ -68,12 +68,12 @@ test('Libra is air and cardinal, and sits in the middle of its trio', () => {
   assert.equal(z.triadPosition(6), 1);
 });
 
-test('an element reads as itself while its three signs stay apart', () => {
-  for (const [a, b, c] of [[0, 4, 8], [1, 5, 9], [2, 6, 10], [3, 7, 11]]) {
-    const colours = [a, b, c].map((i) => z.auraColour(i));
-    assert.equal(new Set(colours).size, 3, 'the trio must not collapse into one colour');
-    for (const colour of colours) assert.match(colour, /^#[0-9a-f]{6}$/);
-  }
+test('each of the twelve signs burns its own colour, none of them an element colour', () => {
+  const colours = Array.from({ length: 12 }, (_, i) => z.auraColour(i));
+  for (const colour of colours) assert.match(colour, /^#[0-9a-f]{6}$/);
+  assert.equal(new Set(colours).size, 12, 'two signs share a colour');
+  const elementos = Object.values(load('src/lib/design/palette.ts').AURA).map((c) => c.toLowerCase());
+  for (const colour of colours) assert.ok(!elementos.includes(colour), `${colour} is an element colour`);
 });
 
 test('the sign comes from where the Sun was, not from a table of date ranges', () => {
