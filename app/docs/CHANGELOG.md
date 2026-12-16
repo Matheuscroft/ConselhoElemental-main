@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 16/12/2026 · `57e4479` · Chakras (fase 1): página `/chakras` com os sete, leitura de 21 frases em três passos, resultado em estados (sem nota nem número), um foco com um gesto e histórico com comparação; entrada pelo menu e por Espiritualidade › Meditação. Sem pontos. Textos em rascunho. Migração `sync_chakras` aplicada antes.
 - 16/12/2026 · `6e0cd63` · Ofício, turno esquecido: 2 h depois do fim previsto (ou 16 h sem previsto) o relógio para e o app pergunta quando você saiu, com opção de descartar; nada é creditado sem resposta.
 - 16/12/2026 · `b2cacb0` · Finanças, o Cofre (fase 2): reserva de emergência e metas de economia (guardar tira do saldo, retirar devolve); importar extrato OFX ou CSV, lido no aparelho e sem guardar o arquivo, com sugestão de assinaturas. Sem pontos. Migração `sync_financas_metas` aplicada antes.
 - 16/12/2026 · `d5b7ef5` · Finanças, o Cofre (fase 1): página `/cofre` com saldo, entradas e saídas, contas, assinaturas, dívidas com simulador e quanto sobra no mês; cartão no Santuário sem valores e botão para ocultar valores. Contas podem virar ciclo (marcar debita; 5 pontos, como um ciclo comum) e há a Revisão do Cofre semanal (70% Terra, 30% Ar). Valor, saldo e dívida quitada não dão pontos. Migração `sync_financas` aplicada antes.

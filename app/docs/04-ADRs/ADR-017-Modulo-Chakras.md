@@ -1,7 +1,7 @@
 ---
 title: "ADR-017: Módulo Chakras"
 date: "2026-12-16"
-status: "Aceito — desenho e decisões aprovados por Matheus em 16/12/2026; fase 1 construída em 16/12/2026, ainda não publicada (migração `sync_chakras` aplicada em 16/12/2026); textos em rascunho"
+status: "Aceito — desenho e decisões aprovados por Matheus em 16/12/2026; fase 1 construída em 16/12/2026, publicada no mesmo dia (`57e4479`); textos em rascunho"
 ---
 
 # ADR-017: Módulo Chakras
