@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 15/12/2026 · `9f72ecb` · Santuário (pedido de Fábio): a aura usa a cor do signo também quando a data de nascimento está só na conta (Astrolábio, Repouso ou Caldeirão); antes, num aparelho sem a data, ficava dourada. Só leitura, sem migração.
 - 15/12/2026 · `876b9ee` · Idiomas, autoavaliação guiada de ouvir, ler, conversar, falar e escrever: na aba Habilidades, "Me ajudar a avaliar" mostra frases próprias de "eu consigo…" de A1 a C2 e sugere o nível (último com duas de três frases marcadas, sem pular nenhum); só vale se a pessoa aceitar. Vale para idiomas de escala CEFR. Sem pontos e sem migração.
 - 15/12/2026 · `b767220` · Idiomas, título do ciclo de estudo: com dois ou mais idiomas em sequência o card em Ciclos passa a se chamar "Estudar idiomas", em vez de trocar de nome a cada sessão; com um só continua "Estudar {idioma}". Sem pontos e sem migração.
 - 15/12/2026 · `78230b4` · Idiomas, nivelamento de chinês: 84 perguntas (12 por nível, HSK 1 a 7–9) de gramática, vocabulário e leitura de caracteres, em rascunho sem revisão, na mesma aba dos outros. Sem pontos e sem migração.
