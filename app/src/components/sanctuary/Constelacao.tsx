@@ -64,6 +64,8 @@ function ElementMagic({ id, animated = false }: { id: ElementId; animated?: bool
 
 /** Pixels of canvas beyond each side of the orbit (kept below the page's side padding, so nothing scrolls). */
 const MARGEM_GL = 18;
+/** Pixels of canvas above the orbit: on a wide phone the hat's tip is near its top, and the aura needs room to rise and fade (same number in constelacao.css). */
+const TOPO_GL = 64;
 /** The parallax of each layer, in px per unit of --par-x/--par-y (the stylesheet's numbers): the canvas and the links move with +9/+5. */
 const PARALAXE = { canvas: [9, 5], palco: [-5, -3], anel: [0, 0] } as const;
 
@@ -329,16 +331,16 @@ export function Constelacao({ fracao }: { fracao: number }) {
       palcoRef.current = {
         camadas: camadasDoCorpo,
         imagem: fonte.imagem,
-        origem: { x: e.origem.x + m, y: e.origem.y },
+        origem: { x: e.origem.x + m, y: e.origem.y + TOPO_GL },
         escala: e.escala,
-        janela: { x: avatar.caixa.x + m, y: avatar.caixa.y, w: avatar.caixa.w, h: avatar.caixa.h },
-        fade: e.fade,
-        rosto: { ...e.rosto, x: e.rosto.x + m },
-        pingente: { ...e.pingente, x: e.pingente.x + m },
-        palco: { ...avatar.palco, x: avatar.palco.x + m },
+        janela: { x: avatar.caixa.x + m, y: avatar.caixa.y + TOPO_GL, w: avatar.caixa.w, h: avatar.caixa.h },
+        fade: [e.fade[0] + TOPO_GL, e.fade[1] + TOPO_GL],
+        rosto: { ...e.rosto, x: e.rosto.x + m, y: e.rosto.y + TOPO_GL },
+        pingente: { ...e.pingente, x: e.pingente.x + m, y: e.pingente.y + TOPO_GL },
+        palco: { ...avatar.palco, x: avatar.palco.x + m, y: avatar.palco.y + TOPO_GL },
         // The ring engraved on the floor (AnelXp): 92% of the orbit wide, 16% tall, just above its floor.
-        anel: { x: largura / 2 + m, y: altura * 0.9, rx: largura * 0.4508, ry: altura * 0.07 },
-        orbita: { ...e.orbita, cx: e.orbita.cx + m },
+        anel: { x: largura / 2 + m, y: altura * 0.9 + TOPO_GL, rx: largura * 0.4508, ry: altura * 0.07 },
+        orbita: { ...e.orbita, cx: e.orbita.cx + m, cy: e.orbita.cy + TOPO_GL },
         vivo: Boolean(mago),
       };
       cenaRef.current?.definirPalco(palcoRef.current);
@@ -370,7 +372,7 @@ export function Constelacao({ fracao }: { fracao: number }) {
         const par = reduzido ? { x: 0, y: 0 } : lerParalaxe(orbit);
         const pulso = pulsoDe(corpo);
         estadosDaCena.length = 0;
-        for (const o of estados) estadosDaCena.push({ ...o, x: o.x + MARGEM_GL });
+        for (const o of estados) estadosDaCena.push({ ...o, x: o.x + MARGEM_GL, y: o.y + TOPO_GL });
         cena.atualizar({
           estados: estadosDaCena,
           segundos: relogio,

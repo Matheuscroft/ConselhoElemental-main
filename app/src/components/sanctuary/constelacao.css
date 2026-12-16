@@ -16,7 +16,7 @@
 .ep-orbit { touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: grab; }
 
 /* The effects canvas follows the same parallax as the links, so both stay on the same spot. */
-.ep-efeitos-gl { position: absolute; inset: 0 -18px; width: calc(100% + 36px); height: 100%; z-index: 110; pointer-events: none; visibility: hidden; translate: calc(var(--par-x, 0) * 9px) calc(var(--par-y, 0) * 5px); }
+.ep-efeitos-gl { position: absolute; inset: -64px -18px 0; width: calc(100% + 36px); height: calc(100% + 64px); z-index: 110; pointer-events: none; visibility: hidden; translate: calc(var(--par-x, 0) * 9px) calc(var(--par-y, 0) * 5px); }
 .ep-orbit[data-gl="true"] .ep-efeitos-gl { visibility: visible; }
 /* With the scene running, the XP bar is drawn by it on the ring's edge; the SVG ring is the bar without WebGL. */
 .ep-orbit[data-gl="true"] .anel-xp { visibility: hidden; }

@@ -334,8 +334,8 @@ void main() {
   float rosto = smoothstep(0.9, 1.3, length((q - uRosto.xy) / max(uRosto.zw * vec2(1.3, 1.15), vec2(1.0))));
   float barra = 1.0 - smoothstep(uAvFade.x, uAvFade.y, q.y);
 
-  // The canvas ends a little above the hat: the light dissolves before that edge instead of being cut by it.
-  float teto = smoothstep(2.0, 40.0, vPx.y);
+  // The canvas ends some way above the hat: the light dissolves before that edge instead of being cut by it.
+  float teto = smoothstep(6.0, 56.0, vPx.y);
 
   // The colour is the person's sign, always: the orb at the front never tints it.
   // Taking the same amount off every channel deepens it without turning its hue.
