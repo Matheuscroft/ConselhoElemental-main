@@ -1,69 +1,49 @@
-import { useId, useRef, useState, type CSSProperties } from 'react';
-import { Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Trash2 } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { CHAKRAS, GESTOS, chakraPorId, type ChakraId } from '@/lib/chakras/chakras';
-import { ESTADOS, comparar, gestosDoEstado, pedeCuidado, type LeituraDosChakras } from '@/lib/chakras/leitura';
+import { CHAKRAS, chakraPorId } from '@/lib/chakras/chakras';
+import { ESTADOS, comparar, type LeituraDosChakras } from '@/lib/chakras/leitura';
 import { PRATICAS, type PraticaDosChakras } from '@/lib/chakras/praticas';
-import { AoLado, NoApp } from './Paralelos';
-import { dataDaChave } from '@/lib/mare/registros';
+import { AoLado } from './Paralelos';
+import { dataCurta, dataPorExtenso, hora } from './datas';
+import { Rosacea } from './Rosacea';
 
-export const dataPorExtenso = (dia: string) => dataDaChave(dia).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
-const hora = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-const corDe = (cor: string) => ({ '--chak-cor': cor }) as CSSProperties;
+const DO_ALTO = [...CHAKRAS].reverse();
 
-/** Os sete com o estado escrito; com uma leitura anterior, "antes → agora", sem dizer se melhorou. */
-export function Resultado({ leitura, anterior }: { leitura: LeituraDosChakras; anterior?: LeituraDosChakras }) {
-  const antes = anterior && new Map(comparar(leitura, anterior).map(item => [item.chakra, item.antes]));
-  return <ul className="chak-estados">
-    {CHAKRAS.map(chakra => <li key={chakra.id} style={corDe(chakra.cor)}>
-      <span className="chak-ponto" data-estado={leitura.estados[chakra.id]} aria-hidden="true" />
-      <strong>{chakra.nome}</strong>
-      <span>{antes && <><span className="chak-antes">{ESTADOS[antes.get(chakra.id)!]}</span><span aria-hidden="true"> → </span><span className="sr-only">, agora </span></>}{ESTADOS[leitura.estados[chakra.id]]}</span>
-    </li>)}
-  </ul>;
-}
-
-export function Foco({ leitura, aoTrocar, aoPraticar }: { leitura: LeituraDosChakras; aoTrocar: (foco: ChakraId | null) => void; aoPraticar: (chakra: ChakraId) => void }) {
-  const id = useId();
-  const chakra = leitura.foco ? chakraPorId(leitura.foco) : undefined, estado = chakra && leitura.estados[chakra.id];
-  const algumPede = CHAKRAS.some(item => pedeCuidado(leitura.estados[item.id]));
-  return <section className="chak-foco" aria-labelledby={`${id}-titulo`} style={chakra ? corDe(chakra.cor) : undefined}>
-    <h2 id={`${id}-titulo`}>{chakra ? `Seu foco: ${chakra.nome}` : 'Sem foco'}</h2>
-    {chakra && estado ? <>
-      <p className="chak-nota">{ESTADOS[estado]}. {pedeCuidado(estado) ? 'Suas respostas sugerem que vale cuidar dele.' : 'Você escolheu olhar para ele.'}</p>
-      {gestosDoEstado(estado).map(tipo => <p key={tipo} className="chak-gesto">
-        {gestosDoEstado(estado).length > 1 && <small>{tipo === 'recolhido' ? 'Se parecer recolhido' : 'Se parecer intenso'}</small>}
-        {GESTOS[chakra.id][tipo]}
-      </p>)}
-      <button type="button" className="ds-botao chak-praticar" data-tipo="secundario" onClick={() => aoPraticar(chakra.id)}>Ver práticas</button>
-    </> : <p className="chak-nota">{algumPede ? 'Você ficou sem foco. Se quiser, escolha um.' : 'Pelas suas respostas, nenhum pede cuidado agora. Se quiser, escolha um.'}</p>}
-    <div className="chak-trocar">
-      <label htmlFor={`${id}-foco`}>Trocar o foco</label>
-      <select id={`${id}-foco`} value={leitura.foco ?? ''} onChange={evento => aoTrocar((evento.target.value || null) as ChakraId | null)}>
-        <option value="">Sem foco</option>
-        {CHAKRAS.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}
-      </select>
-    </div>
+/** O que mudou desde a leitura anterior, chakra por chakra, sem dizer se melhorou. */
+export function Mudancas({ leitura, anterior }: { leitura: LeituraDosChakras; anterior: LeituraDosChakras }) {
+  const mudaram = comparar(leitura, anterior).filter(item => item.antes !== item.agora);
+  const quando = leitura.dia === anterior.dia ? `das ${hora(anterior.feitaEm)}` : `de ${dataPorExtenso(anterior.dia)}`;
+  return <section className="chak-mudancas" aria-label="O que mudou">
+    <h2>Desde a leitura {quando}</h2>
+    {mudaram.length ? <ul>{mudaram.map(({ chakra, antes, agora }) => <li key={chakra}>
+      <Rosacea chakra={chakra} estado={antes} /><ArrowRight size={16} aria-hidden="true" /><Rosacea chakra={chakra} estado={agora} />
+      <span><strong>{chakraPorId(chakra)!.nome}</strong><small>Era {ESTADOS[antes].toLowerCase()}, agora {ESTADOS[agora].toLowerCase()}</small></span>
+    </li>)}</ul> : <p className="chak-nota">Os sete estão como estavam.</p>}
   </section>;
 }
 
-export function OsSete({ aberto, aoAbrir, aoPraticar, ultima }: { aberto?: string; aoAbrir: (id: ChakraId | null) => void; aoPraticar: (id: ChakraId) => void; ultima?: LeituraDosChakras }) {
-  return <div className="chak-fichas">
-    {CHAKRAS.map(chakra => <article key={chakra.id} id={`chakra-${chakra.id}`} style={corDe(chakra.cor)}>
-      <h2><button type="button" aria-expanded={aberto === chakra.id} aria-controls={`ficha-${chakra.id}`} onClick={() => aoAbrir(aberto === chakra.id ? null : chakra.id)}>
-        <span className="chak-ponto" data-estado="ficha" aria-hidden="true" />
-        <span><strong>{chakra.nome}</strong><small>{chakra.sanscrito}, {chakra.tema}</small></span>
-      </button></h2>
-      <dl id={`ficha-${chakra.id}`} hidden={aberto !== chakra.id}>
-        <div><dt>Elemento na tradição</dt><dd>{chakra.elemento}</dd></div>
-        <div><dt>Pode aparecer em falta</dt><dd>{chakra.falta}</dd></div>
-        <div><dt>Em equilíbrio</dt><dd>{chakra.equilibrio}</dd></div>
-        <div><dt>Em excesso</dt><dd>{chakra.excesso}</dd></div>
-        {aberto === chakra.id && <NoApp chakra={chakra.id} leitura={ultima} />}
-        <div><dt className="sr-only">Práticas</dt><dd><button type="button" className="ds-botao chak-praticar" data-tipo="secundario" onClick={() => aoPraticar(chakra.id)}>Ver práticas do {chakra.nome}</button></dd></div>
-      </dl>
-    </article>)}
-  </div>;
+/** Uma janela estreita por leitura, da mais antiga à mais nova. Uma fica aberta, com os nomes; as outras viram frestas. */
+function Janelas({ leituras, aberta, aoAbrir }: { leituras: readonly LeituraDosChakras[]; aberta: string; aoAbrir: (id: string) => void }) {
+  const trilho = useRef<HTMLOListElement>(null);
+  const emOrdem = [...leituras].reverse();
+  // Chega mostrando a mais nova, que fica no fim do trilho.
+  useEffect(() => { const no = trilho.current; if (no) no.scrollLeft = no.scrollWidth; }, []);
+  return <ol ref={trilho} className="chak-janelas" tabIndex={0} aria-label="Leituras, da mais antiga à mais nova">
+    {emOrdem.map((leitura, i) => {
+      const { dia, mes } = dataCurta(leitura.dia), abre = leitura.id === aberta, anterior = emOrdem[i - 1];
+      return <li key={leitura.id} data-aberta={abre || undefined}>
+        <button type="button" aria-expanded={abre} aria-label={`Leitura de ${dataPorExtenso(leitura.dia)}, ${hora(leitura.feitaEm)}`} onClick={() => aoAbrir(leitura.id)}>
+          {DO_ALTO.map(chakra => <Rosacea key={chakra.id} chakra={chakra.id} estado={leitura.estados[chakra.id]} />)}
+          <time dateTime={leitura.dia}>{dia}<br />{mes}</time>
+        </button>
+        {abre && <ul>{DO_ALTO.map(chakra => {
+          const estado = leitura.estados[chakra.id], antes = anterior?.estados[chakra.id];
+          return <li key={chakra.id}><strong>{chakra.nome}</strong><span>{ESTADOS[estado]}</span>{antes && antes !== estado && <small>era {ESTADOS[antes].toLowerCase()}</small>}</li>;
+        })}</ul>}
+      </li>;
+    })}
+  </ol>;
 }
 
 export function Historico({ leituras, aoApagar, aoApagarTodas, aoLer }: { leituras: readonly LeituraDosChakras[]; aoApagar: (id: string) => void; aoApagarTodas: () => void; aoLer: () => void }) {
@@ -75,24 +55,25 @@ export function Historico({ leituras, aoApagar, aoApagarTodas, aoLer }: { leitur
     evento.preventDefault();
     if (origem.current?.isConnected) origem.current.focus(); else painel.current?.focus();
   };
+  const [escolhida, setAberta] = useState('');
+  const aberta = leituras.find(item => item.id === escolhida) ?? leituras[0];
   const vazio = <div className="chak-vazio">
     <p>Nenhuma leitura ainda. A primeira aparece aqui quando você concluir.</p>
     <button type="button" className="ds-botao" data-tipo="primario" onClick={aoLer}>Fazer a leitura</button>
   </div>;
   return <div ref={painel} tabIndex={-1} className="chak-painel">
     {!leituras.length ? vazio : <>
-    <p className="chak-nota">Da mais nova à mais antiga. Cada uma mostra o que era na anterior.</p>
-    <ol className="chak-historico">
-      {leituras.map((leitura, i) => <li key={leitura.id}>
-        <header>
-          <h2>{dataPorExtenso(leitura.dia)}<small>{hora(leitura.feitaEm)}{leitura.foco && `, foco: ${chakraPorId(leitura.foco)!.nome}`}</small></h2>
-          <button type="button" className="ds-botao" data-tipo="fantasma" data-icone aria-label={`Apagar a leitura de ${dataPorExtenso(leitura.dia)}, ${hora(leitura.feitaEm)}`} onClick={evento => pedir(leitura, evento.currentTarget)}><Trash2 size={18} aria-hidden="true" /></button>
-        </header>
-        <Resultado leitura={leitura} anterior={leituras[i + 1]} />
-        {leitura.nota && <p className="chak-nota-lida">{leitura.nota}</p>}
-        <AoLado dia={leitura.dia} />
-      </li>)}
-    </ol>
+    <p className="chak-nota">Da mais antiga à mais nova. Toque em uma janela para abrir.</p>
+    <Janelas leituras={leituras} aberta={aberta.id} aoAbrir={setAberta} />
+    <div className="chak-aberta">
+      <div>
+        <h2>{dataPorExtenso(aberta.dia)}</h2>
+        <p className="chak-nota">{hora(aberta.feitaEm)}{aberta.foco && ` · foco: ${chakraPorId(aberta.foco)!.nome}`}</p>
+      </div>
+      <button type="button" className="ds-botao" data-tipo="fantasma" data-icone aria-label={`Apagar a leitura de ${dataPorExtenso(aberta.dia)}, ${hora(aberta.feitaEm)}`} onClick={evento => pedir(aberta, evento.currentTarget)}><Trash2 size={18} aria-hidden="true" /></button>
+      {aberta.nota && <p className="chak-nota-lida">{aberta.nota}</p>}
+      <AoLado dia={aberta.dia} />
+    </div>
     <button type="button" className="ds-elo" onClick={evento => pedir('todas', evento.currentTarget)}>Apagar todas as leituras</button>
     </>}
     <AlertDialog open={!!aApagar} onOpenChange={aberta => { if (!aberta) setAApagar(null); }}>
@@ -131,13 +112,13 @@ export const Apoio = () => <p className="chak-apoio">Precisa conversar? O CVV at
 
 export function Sobre() {
   return <div className="chak-sobre">
-    <h2>Sobre os chakras</h2>
+    <h1 tabIndex={-1}>Sobre os chakras</h1>
     <p>Os chakras vêm de tradições indianas de ioga e tantra. O sistema mais conhecido no Ocidente, com sete centros, se formou entre o fim do século XIX e o século XX.</p>
     <p>As cores do arco-íris e os temas psicológicos, como segurança ou expressão, são uma leitura ocidental moderna. Elas não estão nas fontes indianas.</p>
     <p>O elemento de cada um aparece só como tradição e não muda nada nas áreas do app.</p>
-    <h3>O que a leitura é</h3>
+    <h2>O que a leitura é</h2>
     <p>Um retrato das suas respostas sobre as últimas duas semanas, para você se observar. Os critérios são uma regra deste app, não uma medida validada.</p>
-    <h3>O que ela não é</h3>
+    <h2>O que ela não é</h2>
     <p>Não é diagnóstico, não prevê nada e não cura. Se algo no corpo ou no ânimo preocupa, procure um profissional de saúde: nenhuma prática daqui substitui esse cuidado.</p>
     <p>Suas respostas ficam na sua conta e não aparecem em avisos nem no Santuário. Ler e praticar aqui não dá pontos; um ciclo que você criar segue a regra dos ciclos.</p>
     <Apoio />
