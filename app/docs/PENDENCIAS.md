@@ -158,6 +158,7 @@ Módulo único para remédios, suplementos (creatina, vitaminas) e cuidados de u
 - [x] **Cartão da Botica nos Ciclos** (Matheus, 07/12/2026) — feito em 07/12/2026, `71ee938`, publicado a pedido de Matheus: cartela com um alvéolo por horário; o item passa a valer 1 ponto por dose do dia, também os já cadastrados (conclusões antigas não mudam).
 - [ ] **Matheus decide (pontos):** se cada dose deve pagar na hora (hoje o dia só paga com todas marcadas) e se os outros ciclos também passam de 5 para 1.
 3. [ ] **Fase 3**: **Web Push escrito em 06/12/2026, falta ligar no servidor** (o aparelho envia só os instantes das doses; texto genérico; botão "Ligar neste aparelho" dormente até existir `VITE_VAPID_PUBLIC_KEY`; função `send-push` e migração `20261206120000_push_avisos_botica.sql` prontas; a migração **foi aplicada** em 06/12/2026 (falta só `alter function public.push_avisos_limite() set search_path = public;`) e a função **não foi publicada**: faltam as chaves VAPID, os segredos, a publicação da função, o agendamento e a variável na Vercel; passo a passo em [01-Core-vs-Native-Modules.md](02-Platform-Architecture/01-Core-vs-Native-Modules.md), módulo Botica; serve também à Hidratação, item E.2). Conferido em 08/12/2026: no app publicado a chave não existe (botão oculto, nenhuma assinatura no servidor) e o aparelho usava o cliente global do servidor, que não existe no app com conta, então ligar falharia; corrigido para o cliente da conta (publicado em `091e508`). Faltam da fase 3: lista de princípios ativos a partir dos dados abertos da ANVISA para o preenchimento automático, desmame (dose que muda por fase).
+- [x] **Refino do Elixires** (Fábio, 16/12/2026): abas Hoje/Meus elixires, item que desdobra, hora em carrossel e "Desfazer"; sem mudança de regra, pontos ou dados. **Falta conferir** o carrossel num celular real.
 
 ## I. Design System (Fábio, 04/12/2026)
 
@@ -217,6 +218,7 @@ Registro da noite (manual, e depois importado do Samsung Health), meta de horas,
 1. [x] **Fase 1, base manual** — tabela, registro da noite e do cochilo, meta, ciclo "Sono da noite", tela `/repouso` com noites abaixo da meta e o cartão explicativo, cartões no Santuário e nos Ciclos, testes. **Publicada em 10/12/2026** (`9e9d2f7`).
 2. [ ] **Fase 2, importação do Samsung Health e padrões** — leitura do ZIP exportado no aparelho (conferir antes com um export real de Matheus), fases do sono, regularidade, cruzamentos (fecha o cruzamento com o sono do Ofício, item L.4), exportar.
 3. [ ] **Em aberto: app nativo** (Health Connect e Apple Saúde automáticos) — sem data, decisão de produto à parte (Matheus, 10/12/2026).
+- [x] **Refino do Repouso** (Fábio, 16/12/2026): abas, relógio arrastável, folha de ajustes, mês em luas e lembrete de dormir; sem mudança de regra, pontos ou dados. **Falta conferir** em celular real o arrasto no relógio e a chegada do lembrete (depende das chaves de push do item H.3).
 
 ## O. Alimentação (Matheus, 10/12/2026)
 
@@ -267,6 +269,7 @@ Módulos da área Espiritualidade, começando pela astrologia numa página nova;
 7. [x] **Quíron, Lilith, Nodos e Parte da Fortuna** — 14/12/2026 · `65f3a14`, sem migração e sem pontos: os quatro aparecem com os astros, na lista e na roda (céu de hoje, meu mapa e mapa de cada pessoa); percentuais de elementos e qualidades; texto do signo em cada casa (ADR-013). Tabela do Quíron baixada do JPL Horizons com o "sim" de Matheus.
 8. [x] **Aspectos de Quíron e Lilith e a jornada dos Nodos** — 14/12/2026 · `c0bf49f`, sem migração e sem pontos: Quíron e Lilith fazem aspectos no céu de hoje, no meu mapa e no mapa de cada pessoa; área "A jornada dos Nodos" no meu mapa (ADR-013). Em seguida, Quíron e Lilith também nos trânsitos, nas dicas, nas relações e nos retornos (`46c27cb`).
 9. [ ] **Chakras** — módulo próprio (seção U). Desenho aprovado por Matheus em 16/12/2026, no [ADR-017](04-ADRs/ADR-017-Modulo-Chakras.md).
+10. [x] **Órbitas** — pedido de Matheus em 16/12/2026, para depois do Liceu; sem migração e sem pontos. O mapa das órbitas com a posição de cada astro na data: todos juntos ou um só (inclusive Plutão), visto do Sol ou da Terra, retrógrados marcados no caminho, a Lua com a Terra e a direção do Sol, e controle de tempo. Abre pelo Céu de hoje, sem aba nova. Protótipo com dados reais, fora do código: [Órbitas dos astros](https://claude.ai/artifact/MyAxeCwMsAdTqB5PBiVjwQ) (privado de Matheus). O desenho está no ADR-013. **Publicado em 16/12/2026 (`f69f492`).** **Falta:** conferir num celular de verdade.
 
 ## R. Oráculo: tarô (Matheus, 10/12/2026)
 
@@ -308,3 +311,13 @@ Os sete chakras, uma leitura de 21 frases, um foco por vez com o que fazer, e a 
 2. [x] **Fase 2, práticas** — respiração e meditação guiadas, yoga do catálogo e ciclo comum. Construída em 16/12/2026, com ritmos e durações aprovados por Matheus; publicada em 16/12/2026 (`af07e87`). A revisão dos textos segue em aberto.
 3. [x] **Fase 3, paralelos** — dados dos módulos, Maré e Lua ao lado das leituras, cartão no Santuário sem expor respostas. Publicada em 16/12/2026 (`f3ba96a`).
 4. [x] **Nova interface (Fábio, 16/12/2026)** — vitral no lugar da figura, aprovada e publicada a pedido de Fábio ("Publicar"), `f1a70a8`; ajustes da figura, da leitura e do acender aprovados por Fábio e publicados em `325cf01`. Regras, frases e dados iguais. **Falta:** Fábio conferir no celular, e Matheus rever as frases curtas novas da tela ("O vitral espera a sua luz", "A janela está pronta", "Suas respostas não bastaram para mostrar um estado.").
+
+## V. Liceu: cursos e estudos (Matheus, 16/12/2026)
+
+Cursos, escola, faculdade e pós, com aulas nos Ciclos, provas e tarefas como encargos e sessão de estudo. Desenho, pontos e SQL em [ADR-018](04-ADRs/ADR-018-Modulo-Liceu.md).
+
+1. [x] **Aprovação do desenho** — 16/12/2026: dados, SQL e respostas no ADR-018.
+2. [x] **Fase 1, base** — cursos, períodos, disciplinas, grade, recesso, "Aulas de hoje", provas e tarefas como encargos, sessão de estudo, cartões em Grandes Obras e no Santuário, sincronização e testes. Publicada em 16/12/2026 com o ok de Matheus, `92d06c0`. **Falta:** Matheus conferir num celular de verdade, com a conta. Ajustes de tela (renomear disciplina e período, mover de período, editar horário, aproveitar disciplina concluída) publicados em 16/12/2026 com o ok de Matheus, `f548170`.
+3. [x] **Fase 2, notas, faltas e calendário.** Publicada em 16/12/2026, sem pontos e sem migração; Matheus aprovou os padrões do ADR-018 (média 7, mudando quando precisar). **Falta:** usar com um curso de verdade.
+4. [ ] **Fase 3, conteúdos e anotações.**
+5. [ ] **Fase 4, formação e ligações** (Biblioteca, Cofre, Ofício).

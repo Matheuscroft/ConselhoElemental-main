@@ -136,6 +136,21 @@ Pedido de Matheus: Quíron, Lilith, Parte da Fortuna, Nodos, percentuais e o sig
 - **A jornada dos Nodos** (`JornadaDosNodos.tsx`, no meu mapa): o Sul como ponto de partida e o Norte como direção de crescimento, um texto por signo de cada lado, o eixo das casas e as idades dos retornos nodais (texto fixo). Reflexão, não destino.
 - Textos novos "em revisão".
 
+## Órbitas
+
+Pedido de Matheus em 16/12/2026 (item 10 da seção Q), com um protótipo aprovado fora do código. Sem migração, sem servidor, sem IA e sem pontos.
+
+- **Onde abre:** dentro do Astrolábio, sem quinta aba. "Ver as órbitas", no Céu de hoje, e "Ver a órbita", na leitura de um dos dez astros aberta ali. Meu mapa, Trânsitos e Relações não têm a entrada, porque a data deles pode não ser hoje.
+- **Rota:** `/astrolabio/orbitas` (todos) e `/astrolabio/orbitas?astro=marte` (um só), em página carregada sob demanda. Antes de abrir, o app grava `?aba=ceu` no endereço, para o "voltar" cair no Céu de hoje. Trocar de astro substitui o endereço: um só "voltar" sai da tela.
+- **Um motor só:** longitude, signo e retrógrado saem de `astros.ts`, e o "Agora" é o mesmo instante do Céu de hoje (`instanteDoCeu`, o meio da hora corrente). `orbitas.ts` acrescenta distâncias, posições em volta do Sol, trechos retrógrados, próxima mudança de signo, constelação e a Lua.
+- **Visto do Sol:** órbitas num eixo fixo (a eclíptica de dezembro de 2026), para fecharem. Na visão geral, distância comprimida (logarítmica) ou real. Num astro só, em escala, com a linha que sai da Terra, passa por ele e aponta o signo. **Sem anel de signos:** o signo é a direção vista da Terra, e o anel em volta do Sol mostraria o errado.
+- **Visto da Terra:** eclíptica da data, anel dos 12 signos com Áries à esquerda, como na roda. Num astro só, o caminho em um período próprio (de um ano, no Sol, a 248, em Plutão), com os trechos retrógrados em destaque.
+- **Lua:** a Terra no centro, a direção do Sol, onde ela está, distância, próximas fases e os pontos mais perto e mais longe. A fase desenhada segue a preferência de hemisfério. A Lua do mapa mostra a mesma fase vista da Terra, e não o lado iluminado visto de cima (pedido de Matheus em 16/12/2026).
+- **Tempo:** de 1800 a 2200, com barra, mover e pausar, um dia para trás ou para a frente, "Agora", data e período curto ou longo. Só anda a pedido. Com o tempo correndo em período de mais de 5 anos, a tela mostra o essencial e deixa as datas do retrógrado para a pausa.
+- **Sem sobrepor:** o nome de cada astro vai para o primeiro lado livre; quem não couber fica só na lista. Tudo o que o mapa mostra está também em texto.
+- **Coluna única:** como o app todo, no computador é a tela do celular no centro.
+- **Testes** (`tests/astrologia/orbitas.test.mjs`): posições e retrógrados iguais aos do Céu de hoje, Júpiter e Marte retrógrados em 2026–2027, Plutão em Peixes em março de 2043 e a Lua cheia de 23/12/2026.
+
 ## Cálculo
 
 - Biblioteca **`astronomy-engine`**, já instalada e usada na Lua. `Ecliptic(GeoVector(corpo, data, true))` devolve a longitude na eclíptica da data, que é a do zodíaco tropical.

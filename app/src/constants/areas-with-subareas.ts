@@ -406,6 +406,8 @@ export const AREAS_WITH_SUBAREAS: Area[] = [
       { id: 'sub-estudos-certificacoes', name: 'Certificações', description: '', elementId: 'ar', color: '#90E0EF', parentId: 'area-estudos', subareas: [], isUserSelected: false, isCustom: false },
       { id: 'sub-estudos-pos-graduacao', name: 'Pós-graduação', description: '', elementId: 'ar', color: '#90E0EF', parentId: 'area-estudos', subareas: [], isUserSelected: false, isCustom: false },
       { id: 'sub-estudos-leitura', name: 'Leitura', description: '', elementId: 'ar', color: '#90E0EF', parentId: 'area-estudos', subareas: [], isUserSelected: false, isCustom: false },
+      { id: 'sub-estudos-escola', name: 'Escola', description: '', elementId: 'ar', color: '#90E0EF', parentId: 'area-estudos', subareas: [], isUserSelected: false, isCustom: false },
+      { id: 'sub-estudos-tecnico', name: 'Técnico', description: '', elementId: 'ar', color: '#90E0EF', parentId: 'area-estudos', subareas: [], isUserSelected: false, isCustom: false },
     ],
     isUserSelected: false,
     isCustom: false,

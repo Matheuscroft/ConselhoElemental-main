@@ -128,6 +128,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { LeituraDoCiclo } from '@/components/leitura/LeituraDoCiclo';
 import { EstudoDoCiclo } from '@/components/idiomas/EstudoDoCiclo';
+import { LiceuDoCiclo } from '@/components/liceu/LiceuDoCiclo';
 import { MareDoCiclo } from '@/components/mare/MareDoCiclo';
 import { RepousoDoCiclo } from '@/components/repouso/RepousoDoCiclo';
 import { CaldeiraoDoCiclo } from '@/components/caldeirao/CaldeiraoDoCiclo';
@@ -2053,7 +2054,7 @@ export const Ciclos: React.FC = () => {
                     onMarcar: concluirPeloSelo,
                     onDesmarcar: () => (treino ? treino.desmarcar() : handleQuickUncompleteHabit(habit)),
                     // Água e dose não se cronometram: o cartão delas registra em vez de executar. O treino tem o próprio Executar no placar.
-                    onIniciar: agua || botica || treino || habit.sourceModule === 'modulo_mare' ? undefined : habit.sourceModule === 'modulo_oficio' || habit.sourceModule === 'modulo_sono' || habit.sourceModule === 'modulo_alimentacao' ? undefined : () => handleStartHabit(habit.id),
+                    onIniciar: agua || botica || treino || habit.sourceModule === 'modulo_mare' ? undefined : habit.sourceModule === 'modulo_oficio' || habit.sourceModule === 'modulo_sono' || habit.sourceModule === 'modulo_alimentacao' || (habit.sourceModule === 'modulo_liceu' && habit.sourceRefId === 'aulas') ? undefined : () => handleStartHabit(habit.id),
                     onSomar: modelo.origem === 'hidratacao' ? () => somarAoDia(habit) : undefined,
                     onPular: o.onPular,
                     onAlternarSubitens: () => toggleHabitChildExpansion(habit.id),
@@ -2067,6 +2068,7 @@ export const Ciclos: React.FC = () => {
                       : habit.sourceModule === 'modulo_botica' ? <DosesDoCiclo habit={habit} date={selectedDate} />
                       : habit.sourceModule === 'modulo_leitura' ? <LeituraDoCiclo habit={habit} date={selectedDate} />
                       : habit.sourceModule === 'modulo_idiomas' ? <EstudoDoCiclo habit={habit} date={selectedDate} />
+                      : habit.sourceModule === 'modulo_liceu' ? <LiceuDoCiclo habit={habit} date={selectedDate} />
                       : habit.sourceModule === 'modulo_mare' ? <MareDoCiclo date={selectedDate} />
                       : habit.sourceModule === 'modulo_sono' ? <RepousoDoCiclo date={selectedDate} />
                       : habit.sourceModule === 'modulo_alimentacao' ? <CaldeiraoDoCiclo date={selectedDate} />

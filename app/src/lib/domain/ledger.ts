@@ -15,6 +15,8 @@
 
 import { localDateKey, readClosedDays, type DueItem } from './day-close';
 import { recordedShares } from '../cycles/area-split';
+import { diaSemAula } from '../liceu/grade';
+import type { ItemDoLiceu, RegistroDoLiceu } from '../liceu/tipos';
 import { semArea } from '../areas/sem-area';
 import { AREAS_WITH_SUBAREAS } from '../../constants/areas-with-subareas';
 
@@ -174,7 +176,11 @@ export function collectLedger({ core }: LedgerInput): LedgerEvent[] {
       const event: LedgerEvent = { id: `${root ? 'step' : 'task'}:${item.id}`, source: root ? 'step' : 'task', subjectId: item.id, rootId: textOf(top.id),
         areaId: textOf(top.areaId), subareaId: textOf(top.subareaId), occurredAt: textOf(item.completedAt), day: null, element: where, xp, minutes: minutesOf(item.actualTimeMinutes),
         ruleset: textOf(receipt?.ruleset) };
-      events.push(event);
+      // Liceu encargos record the 70/30 split of the subject (ADR-018).
+      const shares = kept ? null : recordedShares({ xpAwarded: xp, xpShares: receipt?.xpShares });
+      if (shares) shares.forEach((share, index) => events.push({ ...event, areaId: share.areaId, subareaId: share.subareaId, element: share.elementId, xp: share.xp,
+        ...(index ? { id: `${event.id}:${index + 1}`, minutes: null, extraShare: true } : {}) }));
+      else events.push(event);
       if (where) {
         spark(event, receipt?.fireSpark);
         airPlan(event, receipt?.airPlan);
@@ -194,6 +200,15 @@ export function collectLedger({ core }: LedgerInput): LedgerEvent[] {
         areaId: source === 'bonus' ? textOf(goal.areaId) : null, subareaId: null, occurredAt: textOf(bonus.completedAt), day: null, element: where, xp, minutes: null,
         ruleset: textOf(bonus.ruleset) });
     }
+  }
+
+  // Fundação da Terra of a concluded course (ADR-018): 10% of what was done in the app inside it, once.
+  for (const course of list(core.liceuItens)) {
+    const bonus = record(course.bonus) ? course.bonus as Data : null;
+    const xp = bonus ? positive(bonus.amount) : null, where = bonus ? element(bonus.elementId) : null;
+    if (!bonus || xp === null || !where || typeof course.id !== 'string') continue;
+    events.push({ id: `resonance:${textOf(bonus.id) ?? course.id}`, source: 'resonance', subjectId: course.id, rootId: course.id, areaId: null, subareaId: null,
+      occurredAt: textOf(bonus.completedAt), day: null, element: where, xp, minutes: null, ruleset: textOf(bonus.ruleset) });
   }
 
   // Bônus do livro (ADR-006): the marks stamped on each book, split between its areas like a session. No Faísca.
@@ -342,7 +357,9 @@ function dayEvents(core: Data): LedgerEvent[] {
   // (ADR-008, decisão 13): not having worked never prevents an impecável day, and a day with only the Ofício due is not one.
   // Ciclos of a period (ADR-009, the items with `since`) are the third, on every day of their window. Sleep (ADR-010)
   // is the fourth: a short night never keeps a day from being impecável. The Caldeirão (ADR-011) is the fifth.
-  const outsideHarmony = new Set(list(core.habits).filter(habit => (habit.sourceModule === 'modulo_hidratacao' || habit.sourceModule === 'modulo_oficio' || habit.sourceModule === 'modulo_sono' || habit.sourceModule === 'modulo_alimentacao') && typeof habit.id === 'string').map(habit => `habit:${habit.id}`));
+  const outsideHarmony = new Set(list(core.habits).filter(habit => (habit.sourceModule === 'modulo_hidratacao' || habit.sourceModule === 'modulo_oficio' || habit.sourceModule === 'modulo_sono' || habit.sourceModule === 'modulo_alimentacao'
+    // Liceu (ADR-018): classes stay out, by the Ofício rule; the study session counts, like Idiomas.
+    || (habit.sourceModule === 'modulo_liceu' && habit.sourceRefId === 'aulas')) && typeof habit.id === 'string').map(habit => `habit:${habit.id}`));
 
   const events: LedgerEvent[] = [];
   const base = { rootId: null, areaId: null, subareaId: null, occurredAt: null, minutes: null } as const;
@@ -360,6 +377,10 @@ function dayEvents(core: Data): LedgerEvent[] {
       const occurrences = new Map<string, { days: string[]; since: (string | undefined)[]; times: (number | undefined)[]; element: Element | null }>();
       for (const close of days) for (const item of dueOf(close)) {
         if (!item.ref.startsWith('habit:')) continue;
+        // Liceu: a day whose classes were all "não teve" leaves the count (ADR-018).
+        const aulas = ciclos.get(item.ref.slice('habit:'.length));
+        if (aulas?.sourceModule === 'modulo_liceu' && aulas.sourceRefId === 'aulas'
+          && diaSemAula(list(core.liceuItens) as unknown as ItemDoLiceu[], list(core.liceuRegistros) as unknown as RegistroDoLiceu[], close.id as string)) continue;
         const entry = occurrences.get(item.ref) ?? { days: [], since: [], times: [], element: element(item.element) };
         entry.days.push(close.id as string);
         entry.since.push(item.since);

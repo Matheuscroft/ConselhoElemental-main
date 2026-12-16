@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { MoonDisc } from '@/components/temporal/celestial/MoonDisc';
 import { lunarSnapshot, nextLunarQuarters } from '@/components/temporal/celestial/lunar-presentation';
 import { useHemisphereView } from '@/components/temporal/celestial/useHemisphereView';
 import { useLiveDate } from '@/components/temporal/celestial/useLiveDate';
-import { ceuEm, DIAS_DE_MUDANCAS, proximasMudancas } from '@/lib/astrologia/ceu';
+import { ceuEm, DIAS_DE_MUDANCAS, instanteDoCeu, proximasMudancas } from '@/lib/astrologia/ceu';
 import { aspectosDosPontos, juntarAspectos, type Aspecto, type CorpoComAspecto } from '@/lib/astrologia/aspectos';
+import type { AstroId } from '@/lib/astrologia/astros';
 import { dicasDoCeu } from '@/lib/astrologia/dicas';
 import { pontosExtrasEm } from '@/lib/astrologia/pontos';
 import { grauNoSigno, textoDaPosicao } from '@/lib/astrologia/zodiaco';
@@ -22,7 +24,7 @@ const diaEHora = (data: Date) => data.toLocaleString('pt-BR', { day: 'numeric', 
 export function CeuDeHoje() {
   const { now } = useLiveDate();
   const hora = Math.floor(now.getTime() / 3_600_000);
-  const agora = useMemo(() => new Date(hora * 3_600_000 + 1_800_000), [hora]);
+  const agora = useMemo(() => instanteDoCeu(new Date(hora * 3_600_000)), [hora]);
   const ceu = useMemo(() => ceuEm(agora), [agora]);
   const lua = useMemo(() => lunarSnapshot(agora), [agora]);
   const fases = useMemo(() => nextLunarQuarters(agora), [agora]);
@@ -33,6 +35,12 @@ export function CeuDeHoje() {
   const aspectos = useMemo(() => juntarAspectos<Aspecto<CorpoComAspecto>>(ceu.aspectos, aspectosDosPontos(ceu.posicoes, pontos)), [ceu, pontos]);
   const [hemisferio] = useHemisphereView();
   const [aberto, setAberto] = useState<Item | null>(null);
+  const navigate = useNavigate();
+  const verOrbitas = (astro?: AstroId) => {
+    // Grava a aba no endereço antes de sair: sem isso, o "voltar" de quem tem mapa cairia em Meu mapa.
+    navigate('/astrolabio?aba=ceu', { replace: true });
+    navigate(`/astrolabio/orbitas${astro ? `?astro=${astro}` : ''}`, { state: { doCeu: true } });
+  };
 
   const daLua = ceu.posicoes.find(posicao => posicao.id === 'lua')!;
   const signoDaLua = grauNoSigno(daLua.longitude);
@@ -54,6 +62,7 @@ export function CeuDeHoje() {
 
     <Roda astros={ceu.posicoes} pontos={pontos} aspectos={aspectos} angulos={null} itemDe={itemDoAstroNoCeu} onAbrir={setAberto}
       descricao="Roda do céu de agora, com os astros, Quíron, Lilith e os Nodos no zodíaco. A mesma informação está nas listas abaixo." />
+    <button type="button" className="elemental-action elemental-action-secondary astro-orbitas" onClick={() => verOrbitas()}>Ver as órbitas</button>
 
     <Secao titulo="Onde está cada astro"><ListaDeAstros astros={ceu.posicoes} pontos={pontos} itemDe={itemDoAstroNoCeu} onAbrir={setAberto} /></Secao>
     <Secao titulo="Aspectos de hoje"><ListaDeAspectos aspectos={aspectos} onAbrir={setAberto} /></Secao>
@@ -69,6 +78,6 @@ export function CeuDeHoje() {
     <DiarioDoCeu hoje={agora} />
     <HumorEALua />
 
-    <Leitura item={aberto} doCeu onClose={() => setAberto(null)} />
+    <Leitura item={aberto} doCeu onClose={() => setAberto(null)} onVerOrbita={verOrbitas} />
   </div>;
 }

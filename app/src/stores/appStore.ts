@@ -32,6 +32,7 @@ import { createOraculoSlice } from './app/oraculo';
 import { createMetasDoCeuSlice } from './app/metas-do-ceu';
 import { createAstrologiaSlice } from './app/astrologia';
 import { createCofreSlice } from './app/cofre';
+import { createLiceuSlice } from './app/liceu';
 import { createChakrasSlice } from './app/chakras';
 
 export const useAppStore = create<AppState>()(
@@ -83,6 +84,7 @@ export const useAppStore = create<AppState>()(
       ...createMetasDoCeuSlice(set, get),
       ...createAstrologiaSlice(set),
       ...createCofreSlice(set, get),
+      ...createLiceuSlice(set, get),
       ...createChakrasSlice(set),
     });
     },
@@ -99,6 +101,7 @@ export const useAppStore = create<AppState>()(
           || xpFromLedger(state as unknown as Record<string, unknown>, state.user) !== state.user
           || JSON.stringify(deriveActions(carried, state.habits ?? [])) !== JSON.stringify(state.actions ?? [])) state.refreshDerived();
         state.renomearCicloDoCaldeirao();
+        state.acertarLiceu();
       },
       partialize: (state) => ({
         executionLogs: state.executionLogs,
@@ -136,6 +139,8 @@ export const useAppStore = create<AppState>()(
         cofreItens: state.cofreItens,
         cofreLancamentos: state.cofreLancamentos,
         leiturasDosChakras: state.leiturasDosChakras,
+        liceuItens: state.liceuItens,
+        liceuRegistros: state.liceuRegistros,
       }),
     }
   )

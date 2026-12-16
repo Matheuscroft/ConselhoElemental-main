@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, BedDouble, PencilLine, Plus } from 'lucide-react';
-import { chaveDoDia, duracao, noiteDoDia } from '@/lib/repouso/noites';
+import { ArrowUpRight, PencilLine, Plus } from 'lucide-react';
+import { Lua } from '@/components/repouso/Lua';
+import { bateuAMeta, chaveDoDia, duracao, noiteDoDia } from '@/lib/repouso/noites';
 import { useAppStore } from '@/stores/appStore';
 import '@/pages/repouso.css';
 
@@ -10,7 +11,7 @@ export function RepousoDoCiclo({ date }: { date: Date }) {
   const dia = chaveDoDia(date), noite = noiteDoDia(registros, dia);
   const meta = noite?.metaMinutos ?? useAppStore.getState().metaDoSono(dia);
   return <div className="repouso repouso-ciclo">
-    <BedDouble size={28} aria-hidden="true" />
+    <Lua fracao={noite ? noite.minutos / meta : null} cheia={bateuAMeta(noite)} tamanho={32} />
     <span className="repouso-ciclo-texto"><strong>{noite ? duracao(noite.minutos) : 'Sem registro'}</strong><small>Meta {duracao(meta)}</small></span>
     <Link className="ds-elo" to={`/repouso?dia=${dia}&registrar=1`}>{noite ? <PencilLine size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}{noite ? 'Corrigir' : 'Registrar a noite'}<ArrowUpRight size={14} aria-hidden="true" /></Link>
   </div>;

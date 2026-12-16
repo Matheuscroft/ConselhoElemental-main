@@ -1,69 +1,143 @@
 /* Repouso: o sono. Acento: terra. Noite curta não é alarme: sem vermelho, o dourado marca o que faltou. */
 .repouso { --repouso: var(--element-terra); color: rgb(var(--el-text)); min-width: 0; max-width: 100%; padding-bottom: 16px; }
 .repouso :is(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
-.repouso-topo { margin: 8px 0 var(--ds-ritmo-secao); }
+.repouso-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 8px 0 0; }
+.repouso-engrenagem { flex: none; display: grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: 50%; border: 1px solid rgb(var(--el-gold) / .35); background: none; color: rgb(var(--el-gold)); cursor: pointer; }
 .repouso h1 { margin: 0 0 4px; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; }
-.repouso-topo p, .repouso-dica, .repouso-mensagem, .repouso-total, .repouso-fontes { margin: 6px 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+.repouso-topo p, .repouso-dica, .repouso-mensagem, .repouso-fontes { margin: 6px 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
 .repouso-mensagem:empty, .repouso-resumo:empty { display: none; }
 .repouso-fontes a { color: inherit; text-decoration: underline; }
 .repouso-erro { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
 .repouso-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; }
 
-.repouso-faixa { display: flex; align-items: center; gap: 4px; }
-.repouso-faixa ol { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
-.repouso-faixa ol button { inline-size: 100%; min-block-size: 64px; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 6px 0; cursor: pointer; color: inherit; font-family: inherit;
-  background: transparent; border: 1px solid transparent; border-radius: 12px; }
+.repouso-faixa { display: flex; align-items: center; gap: 0; }
+.repouso-faixa > button { min-inline-size: 28px; padding-inline: 2px; }
+.repouso-faixa ol { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin: 0; padding: 0; list-style: none; }
+.repouso-faixa ol button { inline-size: 100%; min-block-size: 76px; display: grid; justify-items: center; align-content: center; gap: 5px; padding: 6px 0; cursor: pointer; color: inherit; font-family: inherit;
+  background: transparent; border: 1px solid transparent; border-radius: 999px; transition: background-color .2s, border-color .2s; }
 .repouso-faixa small { text-transform: capitalize; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
-.repouso-faixa span { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); white-space: nowrap; }
-.repouso-faixa span[data-meta='sim'] { color: var(--repouso); }
-.repouso-faixa span[data-meta='nao'] { color: rgb(var(--el-gold)); }
-.repouso-faixa ol button[aria-pressed='true'] { border-color: color-mix(in srgb, var(--repouso) 70%, transparent); background: color-mix(in srgb, var(--repouso) 14%, transparent); }
+.repouso-faixa b { font-size: var(--ds-text-small); }
+.repouso-faixa ol button[aria-pressed='true'] { border-color: rgb(var(--el-gold) / .65); background: linear-gradient(180deg, rgb(var(--el-gold) / .18), rgb(var(--el-gold) / .04)); }
 .repouso-faixa ol button:disabled { opacity: .35; cursor: default; }
+.repouso-lua > circle { fill: rgb(var(--el-muted) / .12); stroke: rgb(var(--el-muted) / .5); }
+.repouso-lua > path, .repouso-lua > .repouso-lua-luz { fill: #f4eacb; stroke: none; }
+.repouso-lua[data-estado='vazia'] > circle { stroke-dasharray: 3 3; }
+.repouso-lua[data-estado='cheia'] { filter: drop-shadow(0 0 4px rgb(244 234 203 / .75)); }
 
-.repouso-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.repouso-lista > li { display: grid; gap: 8px; padding: 12px; border: 1px solid color-mix(in srgb, var(--repouso) 30%, transparent); border-radius: 12px; }
-.repouso-lista > li > div:first-child { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
-.repouso-lista small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
-.repouso-lista small[data-meta='nao'] { color: rgb(var(--el-gold)); }
+.repouso-palco { display: grid; justify-items: center; text-align: center; margin-top: 12px; }
+.repouso-palco-cabeca { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 12px; }
+.repouso-palco-cabeca h2 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); }
+.repouso-palco-cabeca h2::first-letter { text-transform: uppercase; }
+.repouso-relogio { display: block; inline-size: min(100%, 244px); block-size: auto; margin: 8px auto 0; filter: drop-shadow(0 14px 26px rgb(0 0 0 / .45)); }
+.repouso-relogio[data-estado='meta'] { filter: drop-shadow(0 0 22px color-mix(in srgb, var(--repouso) 40%, transparent)); }
+.repouso-relogio-arco { stroke: #e0b65c; stroke-dasharray: 1; animation: repouso-corda 1.1s cubic-bezier(.22, .9, .3, 1) both; }
+.repouso-relogio[data-estado='meta'] .repouso-relogio-arco { stroke: var(--repouso); }
+/* O relógio como controle: maior, com as pegas. O traço do arco não se redesenha a cada passo do dedo. */
+.repouso-controle { display: grid; justify-items: center; gap: 4px; }
+.repouso-relogio[data-controle] { inline-size: min(100%, 300px); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.repouso-relogio[data-controle] .repouso-relogio-arco { animation: none; stroke-dasharray: none; }
+.repouso-relogio[data-estado='vazio'][data-controle] .repouso-relogio-arco { opacity: .35; }
+.repouso-relogio [data-pega] { cursor: grab; touch-action: none; }
+.repouso-relogio[data-pegando], .repouso-relogio[data-pegando] [data-pega] { cursor: grabbing; }
+.repouso-pega:focus { outline: none; }
+.repouso-pega:focus-visible .repouso-pega-disco, .repouso-relogio[data-pegando='dorme'] [data-pega='dorme'] .repouso-pega-disco, .repouso-relogio[data-pegando='acorda'] [data-pega='acorda'] .repouso-pega-disco { stroke-width: 4; fill: #2a3766; }
+.repouso-controle-horas { display: flex; gap: 28px; margin: 0; font-size: var(--ds-text-title); font-weight: 600; font-variant-numeric: tabular-nums; }
+.repouso-controle-horas span { display: inline-flex; align-items: center; gap: 8px; }
+.repouso-controle-horas svg { color: rgb(var(--el-gold)); }
+.repouso-controle-horas[data-vazio] { color: rgb(var(--el-muted)); }
+.repouso-controle-guia { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); text-align: center; }
+.repouso-rascunho { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-block: 8px; }
+.repouso-relogio-estrelas circle { animation: repouso-pisca 3.6s ease-in-out infinite alternate; }
+.repouso-relogio-estrelas circle:nth-child(even) { animation-delay: -1.8s; }
+@keyframes repouso-corda { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes repouso-pisca { from { opacity: .2; } to { opacity: .9; } }
+.repouso-situacao { margin: 12px 0 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.repouso-situacao[data-meta='sim'] { color: var(--repouso); }
+.repouso-situacao[data-meta='nao'] { color: rgb(var(--el-gold)); }
+.repouso-palco .repouso-acoes { justify-content: center; margin-top: 12px; }
+
+.repouso-vela { display: grid; gap: 10px; margin-top: 16px; padding: 14px 16px; border-radius: 16px; border: 1px solid rgb(var(--el-gold) / .35); background: radial-gradient(120% 100% at 0 0, rgb(var(--el-gold) / .14), transparent 70%); }
+.repouso-vela p { display: flex; gap: 8px; margin: 0; font-size: var(--ds-text-small); line-height: 1.5; }
+.repouso-vela .repouso-acoes { margin: 0; }
+.repouso-chama { flex: none; color: #f7b955; animation: repouso-pisca .9s ease-in-out infinite alternate; }
+.repouso-pavio, .repouso-trilho { display: block; block-size: 6px; border-radius: 999px; background: rgb(var(--el-muted) / .18); overflow: hidden; }
+.repouso-pavio i, .repouso-trilho i { display: block; block-size: 100%; border-radius: inherit; background: linear-gradient(90deg, #8a6a2e, #f3dc97); }
+
+.repouso-ritmo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 0; }
+.repouso-ritmo div { display: grid; justify-items: center; align-content: space-between; gap: 2px; padding: 10px 4px; text-align: center; border-radius: 14px; border: 1px solid rgb(var(--el-gold) / .22); }
+.repouso-ritmo dt { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); line-height: 1.3; }
+.repouso-ritmo dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; font-size: var(--ds-text-lead); }
+
+.repouso-ciclos { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-block: 16px var(--ds-ritmo-secao); padding: 12px 16px; border-radius: 16px; border: 1px solid rgb(var(--el-gold) / .18); }
+.repouso-ciclos p { flex: 1 1 180px; margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+
+.repouso-lista { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+.repouso-lista > li { display: grid; gap: 8px; padding: 8px 6px 10px 14px; border: 1px solid rgb(var(--el-gold) / .2); border-radius: 16px; background: linear-gradient(180deg, rgb(var(--el-gold) / .06), transparent); overflow-wrap: anywhere; }
+.repouso-registro-cabeca { display: flex; align-items: center; gap: 10px; }
+.repouso-registro-cabeca > svg { flex: none; color: rgb(var(--el-gold)); }
+.repouso-registro-cabeca p { flex: 1; min-width: 0; display: grid; gap: 2px; margin: 0; }
+.repouso-registro-cabeca small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
+.repouso-registro-cabeca button { flex: none; inline-size: 44px; block-size: 44px; justify-content: center; }
+.repouso-fichas { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.repouso-fichas span { padding: 4px 10px; border-radius: 999px; background: rgb(var(--el-muted) / .12); font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 .repouso-nota { margin: 0; white-space: pre-wrap; font-style: italic; font-size: var(--ds-text-small); }
 
 .repouso-barras { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .repouso-barras[data-dias='30'] { gap: 2px; }
-.repouso-barras li { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 4px; }
-.repouso-coluna { position: relative; display: flex; align-items: flex-end; inline-size: 100%; max-inline-size: 28px; block-size: 96px; border-radius: 6px; background: rgb(var(--el-muted) / .12); }
-.repouso-coluna i { inline-size: 100%; border-radius: 6px; background: rgb(var(--el-muted) / .55); }
-.repouso-coluna i[data-bateu] { background: var(--repouso); }
-.repouso-coluna u { position: absolute; inset-inline: 0; block-size: 2px; background: rgb(var(--el-gold)); }
+.repouso-barras li { position: relative; flex: 1; min-width: 0; display: grid; justify-items: center; gap: 4px; }
+.repouso-coluna { position: relative; display: flex; align-items: flex-end; inline-size: 100%; max-inline-size: 28px; block-size: 96px; border-radius: 999px; background: rgb(var(--el-muted) / .1); }
+.repouso-coluna i { inline-size: 100%; border-radius: 999px; background: linear-gradient(180deg, #e0b65c, rgb(224 182 92 / .25)); }
+.repouso-coluna i[data-bateu] { background: linear-gradient(180deg, var(--repouso), color-mix(in srgb, var(--repouso) 25%, transparent)); box-shadow: 0 0 10px color-mix(in srgb, var(--repouso) 35%, transparent); }
+.repouso-coluna u { position: absolute; inset-inline: -2px; block-size: 0; border-block-start: 2px dashed #f3dc97; }
 .repouso-barras small { min-block-size: 1.2em; text-transform: capitalize; white-space: nowrap; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
 
+.repouso-coluna-alvo { position: absolute; inset: 0; z-index: 1; padding: 0; cursor: pointer; background: none; border: 0; border-radius: 999px; }
+.repouso-mes { display: grid; gap: 4px; }
+.repouso-mes-semana, .repouso-mes ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; text-align: center; }
+.repouso-mes small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
+.repouso-mes button { inline-size: 100%; min-block-size: 48px; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 2px 0; cursor: pointer; font-family: inherit; color: inherit; background: none; border: 1px solid transparent; border-radius: 12px; }
+.repouso-mes button[aria-pressed='true'] { border-color: rgb(var(--el-gold) / .65); background: rgb(var(--el-gold) / .1); }
+
 .repouso-curtas { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; }
-.repouso-curtas li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 12px; padding: 4px 12px; border: 1px solid color-mix(in srgb, var(--repouso) 22%, transparent); border-radius: 10px; font-size: var(--ds-text-small); }
+.repouso-curtas li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 12px; padding: 0 12px 6px; border: 1px solid color-mix(in srgb, var(--repouso) 22%, transparent); border-radius: 10px; font-size: var(--ds-text-small); }
 .repouso-curtas span { color: rgb(var(--el-muted)); }
 
-.repouso-aviso { display: grid; justify-items: start; gap: 8px; margin-block: 8px; padding: 16px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--repouso) 40%, transparent); background: color-mix(in srgb, var(--repouso) 8%, transparent); }
+.repouso-aviso { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 8px; margin-block: 8px; padding: 16px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--repouso) 40%, transparent); background: color-mix(in srgb, var(--repouso) 8%, transparent); }
 .repouso-aviso p, .repouso-aviso dl { margin: 0; font-size: var(--ds-text-small); line-height: 1.55; }
 .repouso-aviso h3 { margin: 0; font-size: var(--ds-text-body); font-weight: 600; }
-.repouso-aviso dl { display: grid; gap: 6px; }
+.repouso-aviso dl { inline-size: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: 78%; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding-bottom: 6px; scrollbar-width: thin; }
+.repouso-aviso dl > div { scroll-snap-align: start; padding: 12px; border-radius: 12px; border: 1px solid rgb(var(--el-gold) / .22); background: rgb(var(--el-canvas) / .45); }
 .repouso-aviso dt { font-weight: 600; }
 .repouso-aviso dd { margin: 0; color: rgb(var(--el-muted)); }
 
-.repouso-meta { display: flex; align-items: center; gap: 12px; }
-.repouso-meta output { font-size: var(--ds-text-lead); }
+.repouso-meta { display: flex; align-items: center; justify-content: center; gap: 24px; }
+.repouso-meta output { display: grid; justify-items: center; min-inline-size: 104px; }
+.repouso-meta output b { font-weight: 600; font-variant-numeric: tabular-nums; font-size: var(--ds-fluid-title); }
+.repouso-meta output small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
+.repouso-meta button { inline-size: 48px; block-size: 48px; justify-content: center; border: 1px solid rgb(var(--el-gold) / .4); border-radius: 50%; }
 .repouso-meta button:disabled { opacity: .35; cursor: default; }
+.repouso-trilho { margin: 12px 0; }
+
+.repouso-marcos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 8px; }
+.repouso-marco { display: grid; align-content: start; justify-items: center; gap: 2px; padding: 12px 8px; text-align: center; border-radius: 16px; border: 1px solid rgb(var(--el-gold) / .22); background: linear-gradient(180deg, rgb(var(--el-gold) / .08), transparent); }
+.repouso-marco small, .repouso-marco p { margin: 0; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); line-height: 1.4; }
+.repouso-marco b { font-weight: 600; font-variant-numeric: tabular-nums; font-size: var(--ds-fluid-title); color: rgb(var(--el-gold)); }
 
 .repouso-registro { display: grid; gap: 14px; max-inline-size: 480px; margin-inline: auto; padding-block: 8px 24px; }
 .repouso-registro > * { min-inline-size: 0; max-inline-size: 100%; }
 .repouso-registro > .ds-elo { justify-self: start; }
+.repouso-registro label > span { display: flex; align-items: center; gap: 6px; }
+.repouso-horas-principais label { padding: 10px; border-radius: 16px; border: 1px solid rgb(var(--el-gold) / .25); background: linear-gradient(180deg, rgb(var(--el-gold) / .07), transparent); }
 .repouso-registro label { display: grid; gap: 6px; min-inline-size: 0; font-size: var(--ds-text-small); }
 .repouso-registro :is(input, select, textarea) { inline-size: 100%; box-sizing: border-box; min-block-size: 44px; padding: 8px 12px; font: inherit; color: inherit; color-scheme: dark;
   background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .4); border-radius: 10px; }
 .repouso-registro option { background: rgb(var(--el-canvas)); }
 .repouso-horas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
-.repouso-resumo { margin: 0; font-size: var(--ds-text-lead); }
-.repouso-qualidade { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
-.repouso-qualidade legend { margin-bottom: 8px; font-size: var(--ds-text-small); }
+.repouso-resumo { text-align: center; margin: 0; font-size: var(--ds-text-lead); }
+.repouso-qualidade { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; border: 0; }
+.repouso-qualidade legend { grid-column: 1 / -1; margin-bottom: 8px; font-size: var(--ds-text-small); }
 .repouso-qualidade legend span { color: rgb(var(--el-muted)); }
-.repouso-qualidade button { min-block-size: 44px; padding: 6px 14px; cursor: pointer; color: inherit; font-family: inherit; font-size: var(--ds-text-small); background: transparent; border: 1px solid rgb(var(--el-muted) / .4); border-radius: 999px; }
+.repouso-qualidade button { min-block-size: 52px; padding: 4px 2px; cursor: pointer; color: inherit; font-family: inherit; font-size: var(--ds-text-micro); line-height: 1.25; background: transparent; border: 1px solid rgb(var(--el-muted) / .4); border-radius: 12px; }
 .repouso-qualidade button[aria-pressed='true'] { border-color: var(--repouso); background: color-mix(in srgb, var(--repouso) 22%, transparent); font-weight: 600; }
 .repouso-registro details { display: grid; }
 .repouso-registro details > summary { cursor: pointer; min-block-size: 44px; display: list-item; align-content: center; font-size: var(--ds-text-small); }
@@ -73,3 +147,44 @@
 .repouso-ciclo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-bottom: 0; }
 .repouso-ciclo-texto { display: grid; gap: 2px; min-width: 0; flex: 1 1 120px; }
 .repouso-ciclo-texto small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
+@media (prefers-reduced-motion: reduce) { .repouso-relogio-arco, .repouso-relogio-estrelas circle, .repouso-chama { animation: none; } }
+
+/* O Salvar fica à mão: preso acima da barra de navegação enquanto o formulário rola. */
+.repouso-registro > button[type='submit'] { position: sticky; inset-block-end: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 2; }
+.repouso-sem-ciclo { margin-block-start: 12px; }
+.repouso-folha { z-index: 60; max-block-size: 88dvh; overflow-y: auto; gap: 12px; padding: 0 16px calc(20px + env(safe-area-inset-bottom)); border-block-start: 1px solid rgb(var(--el-gold) / .4); border-radius: 16px 16px 0 0; background: rgb(var(--el-surface)); }
+
+/* Cartões dos ajustes: título na fonte do texto, um assunto por cartão. */
+.repouso-folha::before { content: ''; flex: none; align-self: center; inline-size: 40px; block-size: 4px; margin-block-start: 10px; border-radius: 16px; background: rgb(var(--el-muted) / .35); }
+.repouso-folha [data-slot='sheet-header'] { padding: 4px 48px 4px 0; }
+.repouso-folha [data-slot='sheet-title'] { font-family: var(--ds-font-heading); font-size: var(--ds-text-title); font-weight: 500; }
+.ajuste { flex: none; display: grid; gap: 12px; padding: 16px; border-radius: 16px; border: 1px solid rgb(var(--el-gold) / .18); background: rgb(var(--el-canvas) / .55); }
+.ajuste h3 { margin: 0; font-family: var(--ds-font-body); font-size: var(--ds-text-body); font-weight: 600; line-height: 1.3; }
+.ajuste > h3 { text-align: center; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
+.ajuste-linha { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.ajuste-linha > svg { color: rgb(var(--el-gold)); }
+.ajuste-linha p, .ajuste-nota { margin: 0; font-size: var(--ds-text-small); line-height: 1.45; color: rgb(var(--el-muted)); }
+.ajuste-faixa .repouso-trilho { margin: 0; }
+.ajuste-limites { display: flex; justify-content: space-between; gap: 8px; margin: -6px 0 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); font-variant-numeric: tabular-nums; }
+.ajuste > .ajuste-nota { text-align: center; }
+.ajuste-fontes summary { display: flex; align-items: center; justify-content: center; gap: 6px; min-block-size: 44px; margin-block-end: -8px; cursor: pointer; list-style: none; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
+.ajuste-fontes summary::-webkit-details-marker { display: none; }
+.ajuste-fontes[open] summary svg { rotate: 180deg; }
+.ajuste-fontes ul { margin: 8px 0; padding: 0; list-style: none; }
+.ajuste-fontes a { display: flex; align-items: center; min-block-size: 44px; font-size: var(--ds-text-small); color: rgb(var(--el-text)); text-decoration: underline; }
+.ajuste-chave { position: relative; inline-size: 52px; block-size: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.ajuste-chave::before { content: ''; position: absolute; inset: 7px 0; border-radius: 16px; border: 1px solid rgb(var(--el-muted) / .4); background: rgb(var(--el-muted) / .16); }
+.ajuste-chave > span { position: absolute; inset-block-start: 11px; inset-inline-start: 4px; inline-size: 22px; block-size: 22px; border-radius: 50%; background: rgb(var(--el-muted)); transition: translate var(--ds-dur-1, 160ms) ease; }
+.ajuste-chave[aria-checked='true']::before { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .35); }
+.ajuste-chave[aria-checked='true'] > span { translate: 22px 0; background: #f3dc97; }
+.ajuste-chave:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; border-radius: 16px; }
+.ajuste .hora-ficha { justify-self: center; }
+.ajuste .botica-push { display: grid; gap: 4px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.ajuste .botica-push .ds-secao { flex-wrap: wrap; margin: 0; }
+.ajuste .botica-push .ds-secao h2 { font-family: var(--ds-font-body); font-size: var(--ds-text-small); font-weight: 600; }
+.ajuste .botica-push p { margin: 0; font-size: var(--ds-text-small); }
+.ajuste-dados { display: grid; justify-items: center; gap: 4px; padding-block: 4px; text-align: center; }
+.ajuste-dados p { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.ajuste-dados button { min-block-size: 44px; color: #e8a0a0; }
+@media (prefers-reduced-motion: reduce) { .ajuste-chave > span { transition: none; } }
+.repouso-registro .repouso-relogio[data-controle] { inline-size: min(100%, 264px); }

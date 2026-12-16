@@ -5,6 +5,10 @@ import type { CSSProperties } from 'react';
 import type { TemporalCommitment, TemporalEvent } from '@/lib/temporal/selectors';
 import { TemporalReminderControl } from '@/components/reminders/TemporalReminderControl';
 import { dateToInput } from '@/lib/temporal/recurrence';
+import { AulasDoDia } from '@/components/liceu/AulasDoDia';
+import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { aulasDoDia, aulasRegistradas } from '@/lib/liceu/grade';
+import { useAppStore } from '@/stores/appStore';
 
 const labels: Record<TemporalCommitment['sourceType'], string> = {
   task: 'Encargo', habit: 'Ciclo', sequence: 'Sequência', project: 'Grande Obra', quest: 'Jornada',
@@ -27,6 +31,8 @@ export function TemporalDayAgenda({ date, events, commitments, returnTo }: {
   const done = new Set(events.map(event => `${event.sourceType}:${event.sourceId}`));
   const agenda = commitments.filter(item => !done.has(`${item.sourceType}:${item.sourceId}`));
   const linkState = { temporalReturn: returnTo };
+  const liceuItens = useAppStore(state => state.liceuItens), liceuRegistros = useAppStore(state => state.liceuRegistros);
+  const temAula = aulasDoDia(liceuItens, dailyDateKey(date)).length > 0 || aulasRegistradas(liceuRegistros, dailyDateKey(date)).length > 0;
   return <div className="temporal-day-agenda">
     <section aria-labelledby={`${id}-agenda`}>
       <div className="temporal-agenda-heading"><h3 id={`${id}-agenda`}><CalendarDays size={19} aria-hidden="true" />Na agenda</h3><span>{agenda.length} {agenda.length === 1 ? 'item' : 'itens'}</span></div>
@@ -37,6 +43,10 @@ export function TemporalDayAgenda({ date, events, commitments, returnTo }: {
       })}</ul> : <div className="temporal-vazio"><span className="temporal-vazio-selo" aria-hidden="true"><Sparkles size={22} /></span><p className="temporal-agenda-empty">Sem itens pendentes na agenda desta data. Você pode conferir os registros abaixo ou organizar outra atividade.</p></div>}
       <Link className="temporal-agenda-routine" to={`/ciclos?${new URLSearchParams({ data: dateToInput(date) })}`} state={linkState}>Abrir rotina deste dia<ArrowUpRight size={17} aria-hidden="true" /></Link>
     </section>
+    {temAula && <section aria-labelledby={`${id}-aulas`}>
+      <div className="temporal-agenda-heading"><h3 id={`${id}-aulas`}>Aulas</h3></div>
+      <AulasDoDia date={date} />
+    </section>}
     {events.length > 0 && <details className="temporal-day-history"><summary><span><Check size={18} aria-hidden="true" />{events.length} {events.length === 1 ? 'registro de conclusão' : 'registros de conclusão'}</span><ChevronDown size={18} aria-hidden="true" /></summary>
       <ul className="temporal-agenda-list">{events.map(event => <li key={event.id}><div><i className="temporal-agenda-marca" data-fonte="feito" aria-hidden="true" /><span><strong>{event.title}</strong><small>{event.sourceType === 'task' ? 'Encargo' : 'Ciclo'} · {event.score.toLocaleString('pt-BR')} pontos registrados</small></span><Check size={18} aria-hidden="true" /></div></li>)}</ul>
     </details>}

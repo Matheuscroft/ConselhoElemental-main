@@ -209,7 +209,7 @@
 }
 
 .ds-secao { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin: var(--ds-ritmo-secao) 0 var(--ds-ritmo-cabeca); min-width: 0; }
-.ds-secao > :is(h2, h3) { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-title); line-height: 1.3; }
+.ds-secao > :is(h2, h3) { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.3; }
 .ds-secao[data-nivel="2"] > :is(h2, h3) { font-size: var(--ds-text-lead); }
 .ds-secao[data-fio] { padding-top: 16px; border-top: 1px solid var(--ds-fio); }
 .ds-secao > small, .ds-secao > .ds-contagem { font-size: var(--ds-text-micro); color: rgb(var(--el-text) / .82); white-space: nowrap; }
@@ -227,7 +227,7 @@
     mask-image: linear-gradient(90deg, transparent, black 16px, black calc(100% - 16px), transparent);
   }
 }
-.ds-abas > :is(button, a) { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; min-height: 44px; padding: 0 2px; scroll-snap-align: start; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; color: rgb(var(--el-muted)); font-family: var(--ds-font-heading); font-size: var(--ds-text-body); white-space: nowrap; cursor: pointer; }
+.ds-abas > :is(button, a) { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; min-height: 44px; padding: 0 2px; scroll-snap-align: start; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; color: rgb(var(--el-muted)); font-family: var(--ds-font-body); font-size: var(--ds-text-small); font-weight: 600; white-space: nowrap; cursor: pointer; }
 .ds-abas > :is(button, a) > span { padding: 0; background: none; font-family: var(--ds-font-body); font-size: var(--ds-text-micro); }
 .ds-abas > :is([aria-selected="true"], [data-state="active"], [aria-pressed="true"], [aria-current="page"], [aria-current="location"]) { color: rgb(var(--el-gold)); background: none; box-shadow: none; border-bottom-color: rgb(var(--el-gold)); }
 .ds-abas[data-element] > :is([aria-selected="true"], [data-state="active"], [aria-pressed="true"], [aria-current="page"], [aria-current="location"]) { border-bottom-color: var(--elem-acento); }
@@ -411,3 +411,13 @@
   #main-content .ds-cabecalho > h1 { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   #main-content .ds-cabecalho { margin-block-end: 20px; }
 }
+
+/* Abas de página e dica de primeira visita (Repouso e Elixires). */
+.abas-pagina { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin-block: 12px; padding: 4px; border-radius: 16px; border: 1px solid rgb(var(--el-gold) / .25); background: rgb(var(--el-canvas) / .6); }
+.abas-pagina > button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; cursor: pointer; background: none; color: rgb(var(--el-muted)); font-family: var(--ds-font-body); font-size: var(--ds-text-small); font-weight: 600; }
+.abas-pagina > button[aria-selected='true'] { background: linear-gradient(180deg, rgb(var(--el-gold) / .28), rgb(var(--el-gold) / .1)); color: rgb(var(--el-text)); }
+.abas-pagina > button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+.dica-de-uso { display: flex; align-items: center; gap: 10px; margin-block: 8px; padding: 4px 4px 4px 14px; border-radius: 12px; border: 1px dashed rgb(var(--el-gold) / .45); font-size: var(--ds-text-small); line-height: 1.45; }
+.dica-de-uso > svg { flex: none; color: rgb(var(--el-gold)); }
+.dica-de-uso p { flex: 1; min-width: 0; margin: 0; }
+.dica-de-uso button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: rgb(var(--el-muted)); cursor: pointer; }

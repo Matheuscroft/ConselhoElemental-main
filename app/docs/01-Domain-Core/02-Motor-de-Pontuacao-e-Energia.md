@@ -32,6 +32,7 @@ O Core valida e calcula a pontuação. Um módulo nativo pode fornecer um `base_
 - **Leitura** (Matheus, 08/12/2026, [ADR-006](../04-ADRs/ADR-006-Modulo-Leitura.md)): a sessão é o ciclo do livro da vez, com base 5 e a régua de tempo dos Ciclos; as páginas não pontuam a sessão. O livro paga um bônus à parte de 1 ponto a cada 3 páginas lidas no app, sem teto, nos marcos de 25/50/75/100%, dividido entre as áreas do livro (seção 3). Audiolivro paga igual, com a porcentagem ouvida convertida em páginas.
 - **Idiomas** (Matheus, 10/12/2026, [ADR-012](../04-ADRs/ADR-012-Modulo-Idiomas.md)): a sessão é o ciclo do idioma da vez (`modulo_idiomas`, um só), com base 5 e a régua de tempo dos Ciclos, em Ar (Comunicação › Idiomas); entra na Harmonia do dia e tem Faísca e marcos de consistência como um ciclo comum. Tópico, habilidades e fonte da sessão não mudam os pontos, e marcar um tópico como "domino" não paga nada. Livro da Biblioteca ligado ao idioma (Matheus, 15/12/2026) ganha Comunicação › Idiomas como área secundária: a Leitura paga uma vez só e divide 70/30 pela regra comum de áreas.
 - **Ofício** (Matheus, 09/12/2026, [ADR-008](../04-ADRs/ADR-008-Modulo-Oficio.md)): o ciclo `modulo_oficio` (um por ofício, uma conclusão por dia) vale **minutos ÷ 60 × 10 × multiplicador de esforço do ofício** (seção 2.1), calculado por minuto em função própria do módulo; hora extra na mesma proporção, pausa dentro do turno não desconta, turno virado a meia-noite conta no dia do início. Sem ponto batido, marcar o ciclo credita a jornada prevista do dia. A área primária é sempre Fogo › Profissão; a natureza do trabalho só divide para a secundária e a terciária (70/30 com uma natureza, 60/25/15 com duas) e não soma. A Prana não muda e a Faísca de Fogo paga normal. Nada pontua antes do cadastro.
+- **Liceu** (Matheus, 16/12/2026, [ADR-018](../04-ADRs/ADR-018-Modulo-Liceu.md)): há dois ciclos `modulo_liceu` para todos os cursos, cada um com uma conclusão por dia. **Aulas**: cada aula marcada "fui" vale **minutos ÷ 60 × 10 × esforço** (o do curso; a disciplina pode trocar), linear, sem régua, bônus de presença nem teto; "faltei" e "não teve" não pagam. **Estudo**: base 5 × régua de tempo dos ciclos (seção 2.2), aplicada uma vez sobre os minutos do dia e repartida por minutos. Nos dois, e nos encargos de prova, trabalho e tarefa (que valem como qualquer encargo), **70% vai para Ar › Estudos e 30% para a área do tema da disciplina**; divide, não soma, e tema de Ar fica todo em Ar. Nota, certificado e diploma não pagam; concluir o curso paga só a Fundação da Terra (10% do feito no app dentro dele, uma vez; curso cadastrado já concluído não paga). Disciplina ligada a Idiomas paga a sessão só no ciclo de Idiomas. A Prana não muda, a Faísca de Fogo paga normal e nada pontua antes do cadastro.
 
 O **Módulo de Treino** é responsável por calcular o valor-base consolidado do treino conforme a seção 5. A **Forja** é exclusivamente a inbox de Rascunhos e triagem; não calcula exercícios nem representa o Módulo de Treino.
 
@@ -109,6 +110,8 @@ Para execução sem tempo registrado, `time_multiplier = 1.0` e `presence = 0`. 
 
 **Exceção: Ofício** (Matheus, 09/12/2026). O ciclo `modulo_oficio` não passa por este teto nem pela régua de tempo da seção 2.2: seu valor é minutos ÷ 60 × 10 × multiplicador de esforço (seção 1.1), sem limite por execução, porque a jornada longa é o próprio mérito do ofício. `calculateTaskScore` e o multiplicador de tempo seguem intactos para todo o resto.
 
+**Exceção: aulas do Liceu** (Matheus, 16/12/2026). A aula assistida também não passa por este teto nem pela régua da seção 2.2 (seção 1.1). A sessão de estudo do Liceu segue a régua e o teto comuns.
+
 O teto não aumenta por haver várias áreas. O valor limitado é o orçamento total gerado pela execução, e a distribuição da seção 3 apenas aloca esse orçamento.
 
 Neste documento, `final_value` é um alias de `projected_leaf`: o valor pós-teto e pré-distribuição por áreas. A distribuição de base mantém soma de 100% desse valor. Bônus de Ressonância Elemental são lançamentos independentes e não alteram `final_value`, seu teto ou suas parcelas multiárea.
@@ -164,6 +167,8 @@ Regra em `src/lib/cycles/area-split.ts`; decisão no [ADR-006](../04-ADRs/ADR-00
 - Só os pontos se dividem: minutos, contagem de conclusões, elemento da semana e a prova "Duas Forças" contam a área principal.
 - O Treino não divide: pontua em Terra pelo próprio caminho.
 - O aviso de conclusão mostra cada parcela.
+
+A conclusão do Liceu (`liceu-v1`) junta as aulas ou o estudo do dia e pode registrar mais de três partes, uma por área; o total continua sendo o do dia (ADR-018).
 
 ### 3.4 Sem área: pontos guardados (Matheus, 10/12/2026)
 
@@ -479,6 +484,8 @@ O ciclo "Sustento do dia" do Caldeirão (`sourceModule: 'modulo_alimentacao'`, M
 Encargos e ciclos de período (semana, mês ou ano, [ADR-009](../04-ADRs/ADR-009-Tarefas-de-Periodo.md); Matheus, 09/12/2026) também ficam fora: o encargo de período nunca entra na lista de um dia, e o ciclo de N× por período entra no fechamento do último dia do período só para os marcos (feito com N dias diferentes na janela), nunca para a Harmonia. O ciclo "a cada N dias, contando da última vez" não entra no fechamento do dia: nem Harmonia nem marcos.
 
 O ciclo do Módulo Ofício (`sourceModule: 'modulo_oficio'`) também fica fora do Bônus de Harmonia, pela mesma regra B (Matheus, 09/12/2026): exceção, feriado, férias ou folga nunca impedem o dia Impecável, e um dia em que só o ofício estava previsto não é Impecável. A conclusão e os marcos seguem as regras comuns.
+
+O ciclo de **aulas** do Liceu (`modulo_liceu`, referência `aulas`) segue a mesma exceção do Harmonia: não impede nem forma um dia Impecável. O ciclo de estudo entra como um ciclo comum. Nos marcos de consistência, o dia em que todas as aulas foram "não teve" sai da conta; um "fui" basta para o dia contar (Matheus, 16/12/2026).
 
 O Bônus de Harmonia é fixo e versionado: `DAILY_FLAWLESS_XP_PER_ELEMENT = 25`, aplicado uma vez a cada um dos quatro Elementos, totalizando 100 XP. Não existe parâmetro de Prana associado. A aplicação é idempotente por `(user_id, local_date)`. Caso um Undo posterior altere o resultado diário, o Core remove fisicamente o registro do bônus diário afetado e subtrai os XP efetivamente aplicados, sem criar lançamento compensatório; o marcador de fechamento permanece para evitar pagamento duplicado. Nenhum caminho desse fluxo pode escrever em `prana_level`.
 

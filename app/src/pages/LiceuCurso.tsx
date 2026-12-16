@@ -1,0 +1,163 @@
+import { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
+import { AppLayout } from '@/components/layout';
+import { BlocoDaDisciplina, Colar } from '@/components/liceu/BlocoDaDisciplina';
+import { CalendarioDoCurso, Historico, RegrasDeAprovacao } from '@/components/liceu/CalendarioDoCurso';
+import { JanelaDoCurso } from '@/components/liceu/JanelaDoCurso';
+import { dataCurta, tentar } from '@/components/liceu/comum';
+import { SITUACOES_DA_DISCIPLINA, SITUACOES_DO_CURSO, cursosDe, disciplinasDe, periodosDe, progressoDoCurso, tipoDe, type Curso, type Disciplina, type Periodo } from '@/lib/liceu/tipos';
+import { useAppStore } from '@/stores/appStore';
+import './liceu.css';
+
+/** A página de um curso: períodos, disciplinas, recessos e a conclusão. Níveis sem uso não aparecem. */
+export function LiceuCurso() {
+  const { cursoId } = useParams();
+  const itens = useAppStore(state => state.liceuItens);
+  const curso = itens.find((item): item is Curso => item.kind === 'curso' && item.id === cursoId);
+  const [editando, setEditando] = useState(false), [mensagem, setMensagem] = useState('');
+  const navigate = useNavigate();
+  const loja = useAppStore.getState();
+
+  const volta = <nav aria-label="Navegação do Liceu"><Link className="ds-elo" to="/liceu"><ArrowLeft size={16} aria-hidden="true" />Liceu</Link></nav>;
+  if (!curso) return <AppLayout><div className="elemental-system liceu">{volta}<p className="liceu-nota">Curso não encontrado.</p></div></AppLayout>;
+
+  const tipo = tipoDe(curso.tipo), progresso = progressoDoCurso(itens, curso);
+  const periodos = periodosDe(itens, curso.id), disciplinas = disciplinasDe(itens, curso.id);
+  const unica = disciplinas.length === 1 && disciplinas[0].oculta ? disciplinas[0] : null;
+  const soltas = disciplinas.filter(item => !periodos.some(periodo => periodo.id === item.paiId));
+
+  const bloco = (disciplina: Disciplina) => <li key={disciplina.id}><details className="liceu-cartao">
+    <summary><strong>{disciplina.nome}</strong><small>{SITUACOES_DA_DISCIPLINA.find(item => item.id === disciplina.situacao)?.nome}</small></summary>
+    <BlocoDaDisciplina curso={curso} disciplina={disciplina} />
+  </details></li>;
+  const colar = (periodoId: string | null) => <Colar rotulo="Disciplinas, uma por linha" botao="Adicionar disciplinas" aoColar={linhas => loja.addDisciplinas(curso.id, periodoId, linhas)} />;
+
+  return <AppLayout>
+    <div className="elemental-system liceu">
+      {volta}
+      <header className="liceu-topo">
+        <h1>{curso.nome}</h1>
+        <p>{[tipo.nome, curso.instituicao, SITUACOES_DO_CURSO.find(item => item.id === curso.situacao)?.nome, curso.previsao ? `previsão ${dataCurta(curso.previsao)}` : null].filter(Boolean).join(' · ')}</p>
+        {progresso && <><span className="liceu-barra" aria-hidden="true"><i style={{ width: `${progresso.parte}%` }} /></span><p>{progresso.parte}% concluído</p></>}
+        {curso.resumoAnterior && <p>Antes do cadastro: {curso.resumoAnterior}</p>}
+      </header>
+      <div className="liceu-acoes">
+        <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setEditando(true)}>Editar</button>
+        {curso.situacao === 'concluido'
+          ? <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { loja.reabrirCurso(curso.id); setMensagem('Curso reaberto.'); }}>Reabrir</button>
+          : <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => {
+            if (!window.confirm(`Concluir ${curso.nome}?`)) return;
+            const pontos = loja.concluirCurso(curso.id);
+            setMensagem(pontos ? `Curso concluído: +${pontos.toLocaleString('pt-BR')} em Terra.` : 'Curso concluído.');
+          }}>Concluir curso</button>}
+      </div>
+      <p className="liceu-nota" role="status">{mensagem}</p>
+
+      {unica ? <><div className="ds-secao"><h2>Aulas e tarefas</h2></div><div className="liceu-cartao"><BlocoDaDisciplina curso={curso} disciplina={unica} /></div></> : <>
+        {periodos.map(periodo => <section key={periodo.id}>
+          <TituloDoPeriodo periodo={periodo} />
+          <ul className="liceu-lista">{disciplinas.filter(item => item.paiId === periodo.id).map(bloco)}</ul>
+          <details><summary>Adicionar disciplinas</summary>{colar(periodo.id)}</details>
+        </section>)}
+        {(soltas.length > 0 || !periodos.length) && <section>
+          <div className="ds-secao"><h2>{periodos.length ? 'Sem período' : 'Disciplinas'}</h2></div>
+          <ul className="liceu-lista">{soltas.map(bloco)}</ul>
+          <details open={!disciplinas.length}><summary>Adicionar disciplinas</summary>{colar(null)}</details>
+        </section>}
+      </>}
+
+      {tipo.periodo && <details>
+        <summary>Novo período ({tipo.periodo.toLowerCase()})</summary>
+        <NovoPeriodo curso={curso} exemplo={`${periodos.length + 1}º ${tipo.periodo.toLowerCase()}`} />
+      </details>}
+      {!unica && <Aproveitar curso={curso} />}
+      {!unica && !tipo.periodo && disciplinas.length === 0 && <p className="liceu-nota">Adicione ao menos uma disciplina para montar a grade.</p>}
+
+      <CalendarioDoCurso curso={curso} />
+      <RegrasDeAprovacao curso={curso} />
+      <Historico curso={curso} />
+
+      <button type="button" className="ds-elo" onClick={() => {
+        if (!window.confirm(`Apagar ${curso.nome}, as disciplinas e a grade? Os pontos já ganhos ficam e os encargos continuam na lista.`)) return;
+        loja.removerCurso(curso.id); navigate('/liceu');
+      }}>Apagar o curso</button>
+    </div>
+    <JanelaDoCurso aberta={editando} curso={curso} aoFechar={() => setEditando(false)} aoSalvar={() => setEditando(false)} />
+  </AppLayout>;
+}
+
+/** O nome do período, com renomear e apagar. */
+function TituloDoPeriodo({ periodo }: { periodo: Periodo }) {
+  const [editando, setEditando] = useState(false), [erro, setErro] = useState('');
+  const loja = useAppStore.getState();
+  if (editando) return <form className="liceu-duas" onSubmit={evento => {
+    evento.preventDefault();
+    const falha = tentar(() => loja.renomearPeriodo(periodo.id, String(new FormData(evento.currentTarget).get('nome'))));
+    setErro(falha); if (!falha) setEditando(false);
+  }}>
+    <label className="liceu-form">Nome do período<input name="nome" defaultValue={periodo.nome} required maxLength={120} /></label>
+    <button type="submit" className="ds-botao" data-tipo="secundario">Salvar nome</button>
+    <button type="button" className="ds-elo" onClick={() => setEditando(false)}>Cancelar</button>
+    {erro && <p className="liceu-erro" role="alert">{erro}</p>}
+  </form>;
+  const datas = (inicio: string, fim: string) => setErro(tentar(() => loja.datasDoPeriodo(periodo.id, inicio, fim)));
+  return <><div className="ds-secao"><h2>{periodo.nome}</h2>
+    <span className="liceu-acoes">
+      <button type="button" className="ds-elo" onClick={() => setEditando(true)}>Renomear</button>
+      <button type="button" className="ds-elo" onClick={() => { if (window.confirm(`Apagar ${periodo.nome}? As disciplinas ficam no curso.`)) loja.removerPeriodo(periodo.id); }}>Apagar período</button>
+    </span>
+  </div>
+  <details>
+    <summary>{periodo.inicio || periodo.fim ? `De ${periodo.inicio ? dataCurta(periodo.inicio) : '…'} a ${periodo.fim ? dataCurta(periodo.fim) : '…'}` : 'Datas do período'}</summary>
+    <div className="liceu-duas">
+      <label className="liceu-form">Começa<input type="date" key={periodo.inicio} defaultValue={periodo.inicio} onBlur={e => { if (e.target.value !== (periodo.inicio ?? '')) datas(e.target.value, periodo.fim ?? ''); }} /></label>
+      <label className="liceu-form">Termina<input type="date" key={periodo.fim} defaultValue={periodo.fim} onBlur={e => { if (e.target.value !== (periodo.fim ?? '')) datas(periodo.inicio ?? '', e.target.value); }} /></label>
+    </div>
+    {erro && <p className="liceu-erro" role="alert">{erro}</p>}
+  </details></>;
+}
+
+/** Disciplinas concluídas em outros cursos, para trazer a este. Sem nenhuma, não aparece. */
+function Aproveitar({ curso }: { curso: Curso }) {
+  const itens = useAppStore(state => state.liceuItens);
+  const [marcadas, setMarcadas] = useState<string[]>([]), [erro, setErro] = useState('');
+  const jaTem = new Set(disciplinasDe(itens, curso.id).map(item => item.aproveitadaDe));
+  const grupos = cursosDe(itens).filter(outro => outro.id !== curso.id)
+    .map(outro => ({ curso: outro, disciplinas: disciplinasDe(itens, outro.id).filter(item => item.situacao === 'concluida' && !item.oculta && !jaTem.has(item.id)) }))
+    .filter(grupo => grupo.disciplinas.length);
+  if (!grupos.length) return null;
+  return <details>
+    <summary>Aproveitar disciplinas de outro curso</summary>
+    <form className="liceu-form" onSubmit={evento => {
+      evento.preventDefault();
+      const falha = tentar(() => useAppStore.getState().aproveitarDisciplinas(curso.id, marcadas));
+      setErro(falha); if (!falha) setMarcadas([]);
+    }}>
+      {grupos.map(grupo => <fieldset key={grupo.curso.id}><legend>{grupo.curso.nome}</legend>
+        {grupo.disciplinas.map(item => <div key={item.id} className="liceu-linha"><label>
+          <input type="checkbox" checked={marcadas.includes(item.id)} onChange={e => setMarcadas(atual => e.target.checked ? [...atual, item.id] : atual.filter(id => id !== item.id))} />
+          <span>{item.nome}</span></label></div>)}
+      </fieldset>)}
+      <p className="liceu-nota">Entram como concluídas e não pontuam de novo.</p>
+      {erro && <p className="liceu-erro" role="alert">{erro}</p>}
+      <button type="submit" className="ds-botao" data-tipo="secundario">Aproveitar</button>
+    </form>
+  </details>;
+}
+
+function NovoPeriodo({ curso, exemplo }: { curso: Curso; exemplo: string }) {
+  const [erro, setErro] = useState('');
+  return <form className="liceu-duas" onSubmit={evento => {
+    evento.preventDefault();
+    const formulario = evento.currentTarget;
+    const falha = tentar(() => useAppStore.getState().addPeriodo(curso.id, String(new FormData(formulario).get('nome'))));
+    setErro(falha); if (!falha) formulario.reset();
+  }}>
+    <label className="liceu-form">Nome<input name="nome" required maxLength={120} placeholder={exemplo} /></label>
+    <button type="submit" className="ds-botao" data-tipo="secundario">Criar período</button>
+    {erro && <p className="liceu-erro" role="alert">{erro}</p>}
+  </form>;
+}
+
+export default LiceuCurso;

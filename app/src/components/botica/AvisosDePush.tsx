@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Bell, BellOff } from 'lucide-react';
 import { AccountConnectionContext } from '@/lib/backup/account-connection-context';
 import { assinaturaDosAvisos, type AvisoDePush } from '@/lib/push/avisos';
@@ -14,7 +14,7 @@ const TEXTO: Record<Exclude<EstadoDoPush, 'indisponivel' | 'sem-chave'>, string>
  * Liga e desliga o aviso com o app fechado. Some por inteiro enquanto o aparelho não suporta ou a chave do servidor
  * não está configurada: nada é pedido ao navegador sem a pessoa tocar no botão.
  */
-export function AvisosDePush({ avisos, aoAvisar }: { avisos: readonly AvisoDePush[]; aoAvisar: (texto: string, erro: boolean) => void }) {
+export function AvisosDePush({ avisos, aoAvisar, explicacao, oculto = false, sincronizar = true, semSuporte = null }: { avisos: readonly AvisoDePush[]; aoAvisar: (texto: string, erro: boolean) => void; /** Troca o texto do estado desligado. */ explicacao?: string; /** Mantém o servidor em dia sem mostrar nada. */ oculto?: boolean; /** Falso quando outra cópia na tela já reenvia a agenda. */ sincronizar?: boolean; /** No lugar de nada quando o aparelho não recebe avisos. */ semSuporte?: ReactNode }) {
   const [estado, setEstado] = useState<EstadoDoPush | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const conta = useContext(AccountConnectionContext)?.account ?? null;
@@ -27,14 +27,15 @@ export function AvisosDePush({ avisos, aoAvisar }: { avisos: readonly AvisoDePus
 
   // Com os avisos ligados, o servidor recebe a agenda nova só quando ela mudou (e depois de uma pausa curta).
   useEffect(() => {
-    if (estado !== 'ligado' || assinatura === ultimaAssinatura.current) return;
+    if (!sincronizar || estado !== 'ligado' || assinatura === ultimaAssinatura.current) return;
     const espera = window.setTimeout(() => {
       enviarAvisos(conta, avisosRef.current).then(() => { ultimaAssinatura.current = assinatura; }, () => { /* tenta de novo na próxima mudança */ });
     }, 1500);
     return () => window.clearTimeout(espera);
-  }, [estado, assinatura, conta]);
+  }, [sincronizar, estado, assinatura, conta]);
 
-  if (!estado || estado === 'indisponivel' || estado === 'sem-chave') return null;
+  if (oculto || !estado) return null;
+  if (estado === 'indisponivel' || estado === 'sem-chave') return <>{semSuporte}</>;
   const ligado = estado === 'ligado';
 
   const alternar = async () => {
@@ -54,6 +55,6 @@ export function AvisosDePush({ avisos, aoAvisar }: { avisos: readonly AvisoDePus
     <div className="ds-secao"><h2 id="botica-push-titulo">Avisos com o app fechado</h2>
       {estado !== 'bloqueado' && <button type="button" className="ds-elo" aria-pressed={ligado} disabled={ocupado} onClick={() => void alternar()}>
         {ligado ? <BellOff size={16} aria-hidden="true" /> : <Bell size={16} aria-hidden="true" />}{ligado ? 'Desligar' : 'Ligar neste aparelho'}</button>}</div>
-    <p className="botica-limites">{TEXTO[estado]}</p>
+    <p className="botica-limites">{estado === 'desligado' && explicacao ? explicacao : TEXTO[estado]}</p>
   </section>;
 }

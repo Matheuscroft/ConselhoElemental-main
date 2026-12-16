@@ -1,7 +1,7 @@
 /**
  * O que a tela abre ao tocar: o mesmo item para a roda e para a lista.
  */
-import { nomeDoAstro, type Posicao } from '@/lib/astrologia/astros';
+import { nomeDoAstro, type AstroId, type Posicao } from '@/lib/astrologia/astros';
 import { ASPECTOS, type Aspecto, type CorpoComAspecto } from '@/lib/astrologia/aspectos';
 import {
   SOBRE_O_ASCENDENTE, SOBRE_O_MEIO_DO_CEU, TEXTO_RETROGRADO, TEXTO_RETROGRADO_NO_CEU, textoDoRetrogrado, textoDaCasa, textoDaCasaNoSigno, textoDoPontoExtra, textoDoAscendente, textoDoAspecto, textoDoAstroNaCasa,
@@ -13,7 +13,13 @@ import { grauNoSigno, SIGNOS, textoDaPosicao } from '@/lib/astrologia/zodiaco';
 
 import { NOME_DO_PONTO_EXTRA, type PontoExtra } from '@/lib/astrologia/pontos';
 
-export interface Item { titulo: string; resumo: string; textos: string[] }
+export interface Item {
+  titulo: string;
+  resumo: string;
+  textos: string[];
+  /** Só nos itens de um astro do céu: leva à órbita dele. */
+  astro?: AstroId;
+}
 
 export const textoDoOrbe = (orbe: number): string => `${orbe.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}° do ângulo exato`;
 
@@ -35,6 +41,7 @@ export function itemDoAstro(astro: Posicao & { casa?: number | null; signosPossi
 export function itemDoAstroNoCeu(astro: Posicao): Item {
   const { signo, nome } = grauNoSigno(astro.longitude);
   return {
+    astro: astro.id,
     titulo: `${astro.nome} em ${nome}`,
     resumo: [textoDaPosicao(astro.longitude), astro.retrogrado ? 'retrógrado' : ''].filter(Boolean).join(', '),
     textos: [textoDoAstroNoCeu(astro.id, signo, astro.nome, nome), ...(astro.retrogrado ? [TEXTO_RETROGRADO_NO_CEU] : [])],

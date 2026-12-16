@@ -50,9 +50,9 @@
   --botao-gap: 8px;
   --botao-icone: 20px;
   --botao-pad: 18px;
-  --botao-fonte: var(--ds-font-heading);
+  --botao-fonte: var(--ds-font-body);
   --botao-peso: 600;
-  --botao-tracking: .04em;
+  --botao-tracking: .01em;
   --botao-tinta: #1c1409; /* tinta escura sobre o latao: >= 7:1 */
   --botao-latao: linear-gradient(var(--luz-angulo), #f3e2b4 0%, #e0c586 42%, #c9a55e 100%);
   --botao-latao-claro: linear-gradient(var(--luz-angulo), #f8ecc8 0%, #ead198 42%, #d3b068 100%);

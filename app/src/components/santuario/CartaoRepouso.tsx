@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, BedDouble } from 'lucide-react';
 import { Barras } from '@/components/repouso/Barras';
-import { abaixoDaMeta, chaveDoDia, duracao, noiteDoDia } from '@/lib/repouso/noites';
+import { Lua } from '@/components/repouso/Lua';
+import { abaixoDaMeta, bateuAMeta, chaveDoDia, duracao, horaLocal, noiteDoDia } from '@/lib/repouso/noites';
+import { deitada } from '@/lib/repouso/relogio';
 import { useAppStore } from '@/stores/appStore';
 import type { TamanhoCartao } from '@/lib/santuario/painel';
 
@@ -15,16 +17,17 @@ export function CartaoRepouso({ tamanho }: { tamanho: TamanhoCartao }) {
   const deHoje = noiteDoDia(registros, hoje);
   const ultima = registros.filter(item => item.tipo === 'noite').sort((a, b) => b.dia.localeCompare(a.dia))[0];
   const nome = ultima ? duracao(ultima.minutos) : 'Como dormiu?';
-  const resumo = deHoje ? 'Esta noite' : ultima ? 'Toque para registrar hoje' : 'Toque para registrar';
+  const vela = deitada();
+  const resumo = vela ? `Vela acesa desde ${horaLocal(vela.toISOString())}` : deHoje ? 'Esta noite' : ultima ? 'Toque para registrar hoje' : 'Toque para registrar';
   const semana = abaixoDaMeta(registros, new Date(), 7);
 
   const cabeca = <header className="sp-cabeca"><BedDouble size={22} className="sp-sigilo" aria-hidden="true" />
-    <h3><Link className="sp-esticado" to={deHoje ? '/repouso' : '/repouso?registrar=1'} aria-label={`Repouso: ${nome}. ${resumo}.`}>Repouso</Link></h3>
+    <h3><Link className="sp-esticado" to={deHoje || vela ? '/repouso' : '/repouso?registrar=1'} aria-label={`Repouso: ${nome}. ${resumo}.`}>Repouso</Link></h3>
     {tamanho === '2x2' && <ArrowUpRight size={16} aria-hidden="true" className="sp-seta" />}
   </header>;
   const texto = <div className="sp-treino-texto"><strong>{nome}</strong><small>{resumo}</small></div>;
 
-  if (tamanho === '1x1' || tamanho === '1x2') return <div className="sp-corpo sp-repouso" data-tamanho={tamanho}>{cabeca}{texto}
+  if (tamanho === '1x1' || tamanho === '1x2') return <div className="sp-corpo sp-repouso" data-tamanho={tamanho}>{cabeca}<div className="sp-repouso-resumo"><Lua fracao={deHoje ? deHoje.minutos / (deHoje.metaMinutos ?? useAppStore.getState().metaDoSono(hoje)) : null} cheia={bateuAMeta(deHoje)} tamanho={34} />{texto}</div>
     {tamanho === '1x2' && <p className="sp-treino-mais">Meta {duracao(useAppStore.getState().metaDoSono(hoje))}</p>}</div>;
 
   return <div className="sp-corpo sp-repouso repouso" data-tamanho={tamanho}>{cabeca}

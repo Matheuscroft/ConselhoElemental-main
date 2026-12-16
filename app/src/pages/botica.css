@@ -36,7 +36,7 @@
 .botica-check { display: flex !important; align-items: center; gap: 8px; }
 .botica-horarios { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; }
 .botica-horarios legend { font-size: var(--ds-text-small); margin-bottom: 6px; }
-.botica-horario { display: grid; grid-template-columns: 120px 1fr auto; gap: 8px; align-items: center; }
+.botica-horario { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }
 .botica-form-acoes { display: flex; gap: 8px; }
 .botica-ciclo { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; }
 
@@ -71,7 +71,7 @@
 .botica-lista { margin: 8px 0 12px; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: var(--ds-text-small); border: 1px solid rgb(var(--el-muted) / .3); border-radius: var(--ds-radius-control); background: rgb(var(--el-canvas) / .55); }
 
 /* Horário e dose: a hora (duas listas) ganha a largura; a dose cabe num campo curto. */
-.botica-horario { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); }
+.botica-horario { grid-template-columns: auto minmax(0, 1fr); }
 .botica-horario > .ds-elo { grid-column: 1 / -1; justify-self: start; }
 
 /* Vários compostos: nome e concentração lado a lado, o botão de remover abaixo. */
@@ -360,3 +360,39 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
   animation: bot-imprime .9s cubic-bezier(.3, .7, .3, 1) both; }
 @keyframes bot-imprime { from { clip-path: inset(0 0 100% 0); transform: translateY(-10px); } to { clip-path: inset(0); transform: none; } }
 @media (prefers-reduced-motion: reduce) { .bot-receita, .bot-sequencia svg { animation: none; } }
+
+/* "Tomei às": o carrossel ocupa a linha inteira do formulário. */
+.botica-inline .hora-carrossel { flex: 1 1 100%; }
+
+/* O item é um rolo fechado: nome e avisos à vista; ao abrir, o pergaminho desenrola com o resto. */
+.bot-abrir { display: flex; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 56px; padding: 0; cursor: pointer; text-align: start; color: inherit; font: inherit; background: none; border: 0; }
+.bot-abrir:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 4px; border-radius: 10px; }
+.bot-abrir .bot-item-id { flex: 1; }
+.bot-abrir > svg { flex: none; color: rgb(var(--el-gold)); transition: rotate .3s; }
+.bot-abrir[aria-expanded='true'] > svg { rotate: 180deg; }
+.bot-rolo { display: grid; grid-template-rows: auto 1fr auto; animation: bot-desenrola .55s cubic-bezier(.2, .8, .2, 1) both; }
+.bot-rolo::before, .bot-rolo::after { content: ''; block-size: 9px; border-radius: 999px; background: linear-gradient(180deg, #f3dc97, #a47e34 55%, #5c4720); box-shadow: 0 3px 8px -3px #000c; }
+.bot-rolo-folha { min-block-size: 0; overflow: hidden; margin-inline: 8px; }
+.bot-rolo-texto { display: grid; gap: 10px; padding: 12px 10px; background: linear-gradient(180deg, rgb(240 214 160 / .1), rgb(240 214 160 / .03)); border-inline: 1px solid rgb(var(--el-gold) / .22); }
+.bot-rolo-texto > * { min-inline-size: 0; margin-block: 0; animation: bot-escreve .4s ease-out both; }
+.bot-rolo-texto > :nth-child(2) { animation-delay: .08s; }
+.bot-rolo-texto > :nth-child(3) { animation-delay: .16s; }
+.bot-rolo-texto > :nth-child(n+4) { animation-delay: .24s; }
+@keyframes bot-desenrola { from { grid-template-rows: auto 0fr auto; } to { grid-template-rows: auto 1fr auto; } }
+@keyframes bot-escreve { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .bot-rolo, .bot-rolo-texto > * { animation: none; } .bot-abrir > svg { transition: none; } }
+
+/* No cadastro, a dose fica ao lado da ficha; o carrossel vem embaixo dos dois. */
+.botica-horario .hora-carrossel { order: 1; }
+
+.bot-tomei-as { flex: 1 1 100%; min-inline-size: 0; display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: 8px 12px; }
+
+/* Menos moldura dentro de moldura, ações com hierarquia e números na fonte do texto. */
+.bot-painel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-ritmo-secao); min-inline-size: 0; }
+.botica-item { box-shadow: none; }
+.bot-rolo-texto { border-inline: 0; padding-inline: 4px; background: none; }
+.bot-rolo::before, .bot-rolo::after { block-size: 5px; }
+.bot-rolo-acoes { display: flex; align-items: center; gap: 8px; }
+.bot-rolo-acoes .ds-botao { flex: 1; }
+.bot-mais { flex: none; display: grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: 50%; border: 1px solid rgb(var(--el-gold) / .35); background: none; color: rgb(var(--el-gold)); cursor: pointer; }
+.botica-item .bot-dose-texto strong, .botica-dose .bot-dose-texto strong { font-family: var(--ds-font-body); font-weight: 600; font-variant: normal; letter-spacing: 0; }
