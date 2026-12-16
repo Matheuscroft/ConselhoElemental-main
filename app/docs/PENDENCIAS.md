@@ -158,6 +158,7 @@ Módulo único para remédios, suplementos (creatina, vitaminas) e cuidados de u
 - [x] **Cartão da Botica nos Ciclos** (Matheus, 07/12/2026) — feito em 07/12/2026, `71ee938`, publicado a pedido de Matheus: cartela com um alvéolo por horário; o item passa a valer 1 ponto por dose do dia, também os já cadastrados (conclusões antigas não mudam).
 - [ ] **Matheus decide (pontos):** se cada dose deve pagar na hora (hoje o dia só paga com todas marcadas) e se os outros ciclos também passam de 5 para 1.
 3. [ ] **Fase 3**: **Web Push escrito em 06/12/2026, falta ligar no servidor** (o aparelho envia só os instantes das doses; texto genérico; botão "Ligar neste aparelho" dormente até existir `VITE_VAPID_PUBLIC_KEY`; função `send-push` e migração `20261206120000_push_avisos_botica.sql` prontas; a migração **foi aplicada** em 06/12/2026 (falta só `alter function public.push_avisos_limite() set search_path = public;`) e a função **não foi publicada**: faltam as chaves VAPID, os segredos, a publicação da função, o agendamento e a variável na Vercel; passo a passo em [01-Core-vs-Native-Modules.md](02-Platform-Architecture/01-Core-vs-Native-Modules.md), módulo Botica; serve também à Hidratação, item E.2). Conferido em 08/12/2026: no app publicado a chave não existe (botão oculto, nenhuma assinatura no servidor) e o aparelho usava o cliente global do servidor, que não existe no app com conta, então ligar falharia; corrigido para o cliente da conta (publicado em `091e508`). Faltam da fase 3: lista de princípios ativos a partir dos dados abertos da ANVISA para o preenchimento automático, desmame (dose que muda por fase).
+- [x] **Refino do Elixires** (Fábio, 16/12/2026): abas Hoje/Meus elixires, item que desdobra, hora em carrossel e "Desfazer"; sem mudança de regra, pontos ou dados. **Falta conferir** o carrossel num celular real.
 
 ## I. Design System (Fábio, 04/12/2026)
 
@@ -217,6 +218,7 @@ Registro da noite (manual, e depois importado do Samsung Health), meta de horas,
 1. [x] **Fase 1, base manual** — tabela, registro da noite e do cochilo, meta, ciclo "Sono da noite", tela `/repouso` com noites abaixo da meta e o cartão explicativo, cartões no Santuário e nos Ciclos, testes. **Publicada em 10/12/2026** (`9e9d2f7`).
 2. [ ] **Fase 2, importação do Samsung Health e padrões** — leitura do ZIP exportado no aparelho (conferir antes com um export real de Matheus), fases do sono, regularidade, cruzamentos (fecha o cruzamento com o sono do Ofício, item L.4), exportar.
 3. [ ] **Em aberto: app nativo** (Health Connect e Apple Saúde automáticos) — sem data, decisão de produto à parte (Matheus, 10/12/2026).
+- [x] **Refino do Repouso** (Fábio, 16/12/2026): abas, relógio arrastável, folha de ajustes, mês em luas e lembrete de dormir; sem mudança de regra, pontos ou dados. **Falta conferir** em celular real o arrasto no relógio e a chegada do lembrete (depende das chaves de push do item H.3).
 
 ## O. Alimentação (Matheus, 10/12/2026)
 
