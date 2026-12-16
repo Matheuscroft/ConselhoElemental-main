@@ -156,3 +156,29 @@
 /* A capa da página do idioma. */
 .idiomas-capa .idiomas-bandeira { box-shadow: 0 0 0 1px var(--idi-ouro-escuro), 0 6px 14px -4px #000a; }
 .idiomas-capa:not(.idi-cabeca) h1 { color: var(--idi-ouro-claro); letter-spacing: .04em; }
+
+/* Segunda mão: página do idioma, ciclo e cabeçalho. */
+.idiomas-capa { align-items: center; gap: 16px; }
+.idiomas-capa .idiomas-bandeira { inline-size: 84px; block-size: 56px; border-radius: 4px; }
+.idiomas-capa .idiomas-ola { letter-spacing: .04em; }
+.idi-cabeca p { max-inline-size: 30ch; }
+.idi-medalhao:active { transform: scale(.94); }
+.idi-agenda { display: block; padding-block-start: 8px; border-block-start: 1px solid rgb(var(--el-gold) / .2); line-height: 1.5; }
+.idiomas-da-vez .idiomas-acoes { gap: 4px 12px; }
+.idiomas-da-vez .idiomas-acoes > :is(a, button) { min-block-size: 44px; }
+
+/* As abas viram pílulas e o aro da aba aberta fica dourado. */
+.idiomas-abas { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; border-top: 0; }
+.idiomas-abas::-webkit-scrollbar { display: none; }
+.idiomas-abas .ds-elo { flex: none; min-block-size: 44px; padding-inline: 14px; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 999px; text-decoration: none; }
+.idiomas-abas [aria-pressed='true'] { color: var(--idi-ouro-claro); text-decoration: none; border-color: var(--idi-ouro); background: linear-gradient(180deg, rgb(var(--el-gold) / .22), rgb(var(--el-gold) / .06)); }
+
+/* Mapa: níveis e tópicos com o mesmo acabamento dos passaportes. */
+.idiomas-nivel { border-top-color: rgb(var(--el-gold) / .25); }
+.idiomas-nivel h3 button { font-family: var(--ds-font-heading); letter-spacing: .06em; color: var(--idi-ouro-claro); }
+.idiomas-topicos > li { border: 1px solid rgb(var(--el-gold) / .16); border-left-width: 3px; border-left-color: rgb(var(--el-gold) / .16); }
+.idiomas-topicos > li[data-estado='estudando'] { border-left-color: var(--idi-ouro); }
+.idiomas-topicos > li[data-estado='domino'] { border-left-color: #6fbf8b; }
+.idiomas-habilidades li { padding: 12px; border: 1px solid rgb(var(--el-gold) / .22); border-radius: var(--ds-radius-control); background: var(--ds-surface-raised); }
+.idiomas-janela :is([data-slot='dialog-title'], [data-slot='alert-dialog-title']) { font-family: var(--ds-font-heading); letter-spacing: .04em; color: var(--idi-ouro-claro); }
+.idiomas-escolha label:has(:checked) { box-shadow: 0 0 0 1px var(--idi-ouro), 0 0 12px rgb(var(--el-gold) / .3); }

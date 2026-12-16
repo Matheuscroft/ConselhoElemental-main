@@ -54,7 +54,7 @@ export function Idiomas() {
               <Bandeira codigo={item.codigo} bandeira={item.bandeira} nome={item.nome} />
               <span>{item.nome}{item.id === daVez.id ? ' · da vez' : ''}</span>
             </li>)}</ol>}
-            <small>{resumoDaAgenda({ type: habit.recurrenceType, config: habit.recurrenceConfig })} · {habit.plannedTimeMinutes} min{sequencia.length > 1 ? ' · depois de estudar um, o próximo da sequência fica sugerido' : ''}</small>
+            <small className="idi-agenda">{resumoDaAgenda({ type: habit.recurrenceType, config: habit.recurrenceConfig })} · {habit.plannedTimeMinutes} min{sequencia.length > 1 ? ' · depois de estudar um, o próximo da sequência fica sugerido' : ''}</small>
             <div className="idiomas-acoes">
               <Link className="ds-elo" to="/ciclos">Ver em Ciclos<ArrowUpRight size={16} aria-hidden="true" /></Link>
               <button type="button" className="ds-elo" onClick={() => setCiclo(true)}><PencilLine size={16} aria-hidden="true" />Editar o ciclo</button>

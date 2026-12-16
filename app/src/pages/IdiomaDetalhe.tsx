@@ -77,6 +77,7 @@ export function IdiomaDetalhe() {
           {(idioma.nivelDesejado || idioma.motivo) && <p>{[idioma.nivelDesejado ? `Meta ${idioma.nivelDesejado}` : null, idioma.motivo].filter(Boolean).join(' · ')}</p>}
         </div>
       </header>
+      <div className="idi-filete" aria-hidden="true" />
       <div className="idiomas-acoes">
         <button type="button" className="ds-elo" onClick={() => setEditando(true)}><PencilLine size={16} aria-hidden="true" />Editar</button>
         <button type="button" className="ds-elo" onClick={() => setRemovendo(true)}><Trash2 size={16} aria-hidden="true" />Remover</button>
@@ -87,7 +88,7 @@ export function IdiomaDetalhe() {
         <div className="ds-secao"><h2 id={`${id}-estudo`}>Estudo</h2></div>
         <div className="idiomas-da-vez">
           {habit && posicao >= 0 ? <>
-            <strong>{sequencia.length > 1 ? `${daVez?.id === idioma.id ? 'Da vez' : `${posicao + 1}º`} na sequência de ${sequencia.length} idiomas` : 'Este é o único idioma dos Ciclos'}</strong>
+            <strong className="idi-rotulo">{sequencia.length > 1 ? `${daVez?.id === idioma.id ? 'Da vez' : `${posicao + 1}º`} na sequência de ${sequencia.length} idiomas` : 'Este é o único idioma dos Ciclos'}</strong>
             <small>{tempoDeEstudo(semana)} nesta semana · {resumoDaAgenda({ type: habit.recurrenceType, config: habit.recurrenceConfig })} · {habit.plannedTimeMinutes} min</small>
             <div className="idiomas-acoes">
               <Link className="ds-elo" to="/ciclos">Ver em Ciclos<ArrowUpRight size={16} aria-hidden="true" /></Link>
@@ -96,7 +97,7 @@ export function IdiomaDetalhe() {
             </div>
           </> : <>
             <small>{idioma.nome} não está nos Ciclos.{semana ? ` ${tempoDeEstudo(semana)} nesta semana.` : ''}</small>
-            <div className="idiomas-acoes"><button type="button" className="ds-botao" onClick={() => setPlanejando(true)}>{sequencia.length ? 'Juntar ao ciclo' : 'Colocar nos Ciclos'}</button></div>
+            <div className="idiomas-acoes"><button type="button" className="idi-fita" onClick={() => setPlanejando(true)}>{sequencia.length ? 'Juntar ao ciclo' : 'Colocar nos Ciclos'}</button></div>
           </>}
           {sessoes.length > 0 && <details>
             <summary>Sessões recentes</summary>
