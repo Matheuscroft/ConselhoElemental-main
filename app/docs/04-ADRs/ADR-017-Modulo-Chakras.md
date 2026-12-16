@@ -1,7 +1,7 @@
 ---
 title: "ADR-017: Módulo Chakras"
 date: "2026-12-16"
-status: "Aceito — desenho e decisões aprovados por Matheus em 16/12/2026; fase 1 construída em 16/12/2026, publicada no mesmo dia (`57e4479`); fase 2 publicada no mesmo dia (`af07e87`); textos em rascunho"
+status: "Aceito — desenho e decisões aprovados por Matheus em 16/12/2026; fase 1 construída em 16/12/2026, publicada no mesmo dia (`57e4479`); fase 2 publicada no mesmo dia (`af07e87`); fase 3 construída, ainda não publicada; textos em rascunho"
 ---
 
 # ADR-017: Módulo Chakras
@@ -141,6 +141,12 @@ A figura é desenho próprio, sem gênero definido. Os pontos usam as cores do a
 - O dado do app **nunca muda o estado** do chakra, que é só a resposta da pessoa. Se os dois divergirem, a tela mostra os dois e não diz quem está certo.
 - Maré e Lua ao lado das leituras, com os mínimos que a Maré e o Oráculo já usam (`MINIMO_DE_DIAS`). "Coincide com", nunca "causa".
 - Cartão no Santuário com o convite ou o gesto, **sem** estado, frase ou nota.
+
+### O que a construção da fase 3 fixou
+
+- **Na ficha** (`src/lib/chakras/paralelos.ts`): as duas semanas que terminam no dia da última leitura (sem leitura, as últimas), com o estado respondido ao lado. Só contagens; a média aparece no sono e o nome do humor na Maré (com `MINIMO_DE_DIAS`). Nenhum valor em dinheiro. Módulo sem nenhum registro não é citado.
+- **No histórico:** a Lua e a Maré do dia de cada leitura e, com o mínimo de dias, "Coincide com um humor em torno de …" nas duas semanas.
+- **Cartão no Santuário** (`chakras`, largo por padrão): o gesto do foco; com dois gestos, só "Há um gesto para escolher"; sem leitura ou sem foco, um convite neutro. Não mostra nome de chakra, estado, frase nem nota, e não avisa da lunação (esse convite continua só no módulo). O texto do gesto pode deixar adivinhar o tema.
 
 ## Dados
 

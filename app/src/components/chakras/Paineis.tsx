@@ -4,6 +4,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { CHAKRAS, GESTOS, chakraPorId, type ChakraId } from '@/lib/chakras/chakras';
 import { ESTADOS, comparar, gestosDoEstado, pedeCuidado, type LeituraDosChakras } from '@/lib/chakras/leitura';
 import { PRATICAS, type PraticaDosChakras } from '@/lib/chakras/praticas';
+import { AoLado, NoApp } from './Paralelos';
 import { dataDaChave } from '@/lib/mare/registros';
 
 export const dataPorExtenso = (dia: string) => dataDaChave(dia).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -46,7 +47,7 @@ export function Foco({ leitura, aoTrocar, aoPraticar }: { leitura: LeituraDosCha
   </section>;
 }
 
-export function OsSete({ aberto, aoAbrir, aoPraticar }: { aberto?: string; aoAbrir: (id: ChakraId | null) => void; aoPraticar: (id: ChakraId) => void }) {
+export function OsSete({ aberto, aoAbrir, aoPraticar, ultima }: { aberto?: string; aoAbrir: (id: ChakraId | null) => void; aoPraticar: (id: ChakraId) => void; ultima?: LeituraDosChakras }) {
   return <div className="chak-fichas">
     {CHAKRAS.map(chakra => <article key={chakra.id} id={`chakra-${chakra.id}`} style={corDe(chakra.cor)}>
       <h2><button type="button" aria-expanded={aberto === chakra.id} aria-controls={`ficha-${chakra.id}`} onClick={() => aoAbrir(aberto === chakra.id ? null : chakra.id)}>
@@ -58,6 +59,7 @@ export function OsSete({ aberto, aoAbrir, aoPraticar }: { aberto?: string; aoAbr
         <div><dt>Pode aparecer em falta</dt><dd>{chakra.falta}</dd></div>
         <div><dt>Em equilíbrio</dt><dd>{chakra.equilibrio}</dd></div>
         <div><dt>Em excesso</dt><dd>{chakra.excesso}</dd></div>
+        {aberto === chakra.id && <NoApp chakra={chakra.id} leitura={ultima} />}
         <div><dt className="sr-only">Práticas</dt><dd><button type="button" className="ds-botao chak-praticar" data-tipo="secundario" onClick={() => aoPraticar(chakra.id)}>Ver práticas do {chakra.nome}</button></dd></div>
       </dl>
     </article>)}
@@ -88,6 +90,7 @@ export function Historico({ leituras, aoApagar, aoApagarTodas, aoLer }: { leitur
         </header>
         <Resultado leitura={leitura} anterior={leituras[i + 1]} />
         {leitura.nota && <p className="chak-nota-lida">{leitura.nota}</p>}
+        <AoLado dia={leitura.dia} />
       </li>)}
     </ol>
     <button type="button" className="ds-elo" onClick={evento => pedir('todas', evento.currentTarget)}>Apagar todas as leituras</button>

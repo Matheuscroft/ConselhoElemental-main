@@ -140,3 +140,7 @@
 .chak-elo-texto { text-decoration: underline; }
 .chak .chak-conta { justify-self: center; }
 .chak h2:focus { outline: none; }
+
+/* ---------- Paralelos ---------- */
+.chak-no-app ul { display: grid; gap: 4px; margin: 4px 0; padding: 0; list-style: none; line-height: 1.5; }
+.chak-no-app small, .chak-ao-lado { display: block; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
