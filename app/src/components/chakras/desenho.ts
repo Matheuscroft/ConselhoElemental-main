@@ -48,4 +48,8 @@ export const RAIOS = Array.from({ length: 12 }, (_, i) => {
 }).join('');
 
 /** A cena do vitral, em unidades do desenho: largura, altura, o eixo e a altura de cada rosácea, da raiz ao alto. */
-export const CENA = { largura: 390, altura: 476, eixo: 116, alturas: { raiz: 382, sacral: 331, plexo: 280, cardiaco: 229, laringeo: 178, frontal: 127, coronario: 74 } satisfies Record<ChakraId, number> } as const;
+export const CENA = { largura: 390, altura: 448, eixo: 116, alturas: { raiz: 358, sacral: 310, plexo: 262, cardiaco: 214, laringeo: 166, frontal: 118, coronario: 68 } satisfies Record<ChakraId, number> } as const;
+
+/** Um vidro em fatia de anel, entre dois raios e dois ângulos, em volta do ponto 0 0. */
+export const fatia = (dentro: number, fora: number, de: number, ate: number) =>
+  `M${ponto(dentro, de)}L${ponto(fora, de)}A${fora} ${fora} 0 0 1 ${ponto(fora, ate)}L${ponto(dentro, ate)}A${dentro} ${dentro} 0 0 0 ${ponto(dentro, de)}Z`;
