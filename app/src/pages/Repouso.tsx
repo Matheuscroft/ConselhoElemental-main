@@ -1,9 +1,11 @@
 import { useId, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ChevronLeft, ChevronRight, Minus, PencilLine, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Flame, Minus, Moon, PencilLine, Plus, Sunrise, Trash2 } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
 import { areaHref } from '@/components/elemental/navigation';
 import { Barras } from '@/components/repouso/Barras';
+import { Lua } from '@/components/repouso/Lua';
+import { RelogioDaNoite } from '@/components/repouso/RelogioDaNoite';
 import { RegistroDeSono } from '@/components/repouso/RegistroDeSono';
 import { SonoCurto } from '@/components/repouso/SonoCurto';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
@@ -12,6 +14,7 @@ import {
   dataDaChave, diasAntes, duracao, faixaDaMeta, horaLocal, idadeEm, metaEm, noiteDoDia, sugerirProfissional, lerRepouso,
   type RegistroDeSono as Registro, type TipoDeSono,
 } from '@/lib/repouso/noites';
+import { deitada, deitar, levantar, minutoDoDia } from '@/lib/repouso/relogio';
 import { useZodiacPreference } from '@/lib/sanctuary/zodiac';
 import { repousoNosCiclos } from '@/stores/app/repouso';
 import { useAppStore } from '@/stores/appStore';
@@ -35,12 +38,13 @@ export function Repouso() {
   const selecionado = pedido && /^\d{4}-\d{2}-\d{2}$/.test(pedido) && pedido <= hoje ? pedido : hoje;
   const [fimDaFaixa, setFimDaFaixa] = useState(() => dataDaChave(selecionado));
   // Vindo dos Ciclos: abre a noite daquele dia. Um dia antigo sem registro não abre, para não gravar por engano em hoje.
-  const [form, setForm] = useState<{ tipo: TipoDeSono; editando?: Registro } | null>(() => {
+  const [form, setForm] = useState<{ tipo: TipoDeSono; editando?: Registro; inicial?: { dormiu: string; acordou: string }; dia?: string } | null>(() => {
     if (params.get('registrar') !== '1') return null;
     const editando = noiteDoDia(useAppStore.getState().sleepEntries, selecionado);
     return editando || selecionado >= chaveDoDia(diasAntes(new Date(), DIAS_PARA_TRAS)) ? { tipo: 'noite', editando } : null;
   });
   const [apagar, setApagar] = useState<Registro | 'todos' | null>(null), [mensagem, setMensagem] = useState('');
+  const [deitouEm, setDeitouEm] = useState(() => deitada());
   const [periodoDasBarras, setPeriodo] = useState<7 | 30>(7);
   const [curtoDispensado, setCurtoDispensado] = useState(() => ler(CHAVE_DO_SONO_CURTO) !== null);
   const [curtoAberto, setCurtoAberto] = useState(false);
@@ -60,6 +64,7 @@ export function Repouso() {
   const mover = (dias: number) => { const novo = diasAntes(fimDaFaixa, -dias); setFimDaFaixa(chaveDoDia(novo) > hoje ? new Date() : novo); };
   const fechar = (dia?: string) => {
     setForm(null);
+    if (dia && form?.inicial) { levantar(); setDeitouEm(null); }
     if (!dia) { if (params.get('registrar')) escolher(selecionado); return; }
     escolher(dia); setFimDaFaixa(new Date());
     const salvo = noiteDoDia(useAppStore.getState().sleepEntries, dia);
@@ -69,7 +74,7 @@ export function Repouso() {
   };
 
   if (form) return <AppLayout><div className="elemental-system repouso">
-    <RegistroDeSono tipo={form.tipo} dia={selecionado} editando={form.editando} aoFechar={fechar} />
+    <RegistroDeSono tipo={form.tipo} dia={form.dia ?? selecionado} editando={form.editando} inicial={form.inicial} aoFechar={fechar} />
   </div></AppLayout>;
 
   const linha = (registro: Registro) => <li key={registro.id}>
@@ -85,28 +90,28 @@ export function Repouso() {
       <button type="button" className="ds-elo" onClick={() => setApagar(registro)}><Trash2 size={16} aria-hidden="true" />Apagar</button>
     </div></li>;
 
+  const acordei = () => {
+    if (!deitouEm) return;
+    const fim = new Date();
+    if (fim.getTime() - deitouEm.getTime() < 10 * 60_000) { setMensagem('A vela mal acendeu. Toque em Acordei quando tiver dormido.'); return; }
+    setForm({ tipo: noiteDeHoje ? 'cochilo' : 'noite', dia: hoje, inicial: { dormiu: horaLocal(deitouEm.toISOString()), acordou: horaLocal(fim.toISOString()) } });
+  };
+  const metaDoDia = noite?.metaMinutos ?? meta;
+  const despertar = deitouEm ? new Date(deitouEm.getTime() + meta * 60_000) : null;
+  const queimado = deitouEm ? Math.min(1, (agora.getTime() - deitouEm.getTime()) / 60_000 / meta) : 0;
+  const situacao = !noite ? (selecionado === hoje ? 'A noite de hoje espera o registro.' : 'Sem registro neste dia.')
+    : bateuAMeta(noite) ? 'Lua cheia: meta batida.' : `Faltaram ${duracao(metaDoDia - noite.minutos)} para a lua encher.`;
+
   return <AppLayout>
     <div className="elemental-system repouso">
       <nav aria-label="Navegação do Repouso"><Link className="ds-elo" to={areaHref('terra', AREA_SONO)}><ArrowLeft size={16} aria-hidden="true" />Sono &amp; Recuperação</Link></nav>
       <header className="repouso-topo">
         <h1>Repouso</h1>
-        <p>{noiteDeHoje ? `Esta noite: ${duracao(noiteDeHoje.minutos)}. Sua meta é ${duracao(meta)}.` : `A noite de hoje ainda sem registro. Sua meta é ${duracao(meta)}.`}</p>
-        <div className="repouso-acoes">
-          {ciclo
-            ? <button type="button" className="ds-elo" onClick={() => { takeRepousoOutOfCycles(); setMensagem('O Sono da noite saiu dos Ciclos. Registrar continua funcionando, sem pontos.'); }}>Tirar dos Ciclos</button>
-            : <button type="button" className="ds-botao" onClick={() => { putRepousoInCycles(); setMensagem('O Sono da noite entrou nos Ciclos. Cada noite que bater a meta soma pontos de Terra.'); }}>Colocar nos Ciclos</button>}
-        </div>
-        {!ciclo && <p className="repouso-dica">Fora dos Ciclos o registro funciona, mas não soma pontos.</p>}
+        <p>Seu sono, noite a noite.</p>
       </header>
 
-      {apoio && <aside className="repouso-aviso" aria-label="Um cuidado">
-        <p><strong>Faz um tempo que as noites não têm sido boas.</strong> Se isso se repete ou atrapalha o seu dia, vale conversar com um profissional de saúde.</p>
-        <button type="button" className="ds-elo" onClick={() => { gravar(CHAVE_DO_APOIO, hoje); setApoioDispensadoEm(hoje); }}>Agora não</button>
-      </aside>}
-
-      <section aria-labelledby={`${id}-dias`}>
-        <div className="ds-secao"><h2 id={`${id}-dias`}>Dias</h2>
-          {selecionado !== hoje && <button type="button" className="ds-elo" onClick={() => { setFimDaFaixa(new Date()); escolher(hoje); }}>Voltar para hoje</button>}</div>
+      <section aria-labelledby={`${id}-dias`} className="repouso-dias">
+        <h2 id={`${id}-dias`} className="sr-only">Dias</h2>
         <div className="repouso-faixa">
           <button type="button" className="ds-elo" aria-label="Mostrar sete dias anteriores" onClick={() => mover(-7)}><ChevronLeft size={18} aria-hidden="true" /></button>
           <ol>{faixaDeDias.map(data => {
@@ -114,40 +119,71 @@ export function Repouso() {
             return <li key={chave}><button type="button" disabled={chave > hoje} aria-pressed={chave === selecionado} onClick={() => escolher(chave)}
               aria-label={`${rotuloDoDia(chave, hoje)}${doDia ? `, ${duracao(doDia.minutos)}${bateuAMeta(doDia) ? ', meta batida' : ''}` : ', sem registro'}`}>
               <small aria-hidden="true">{data.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}</small>
-              <b aria-hidden="true">{data.getDate()}</b>
-              <span aria-hidden="true" data-meta={doDia ? (bateuAMeta(doDia) ? 'sim' : 'nao') : undefined}>{doDia ? duracao(doDia.minutos) : '–'}</span></button></li>;
+              <Lua fracao={doDia ? doDia.minutos / (doDia.metaMinutos ?? meta) : null} cheia={bateuAMeta(doDia)} />
+              <b aria-hidden="true">{data.getDate()}</b></button></li>;
           })}</ol>
           <button type="button" className="ds-elo" aria-label="Mostrar próximos sete dias" disabled={chaveDoDia(fimDaFaixa) >= hoje} onClick={() => mover(7)}><ChevronRight size={18} aria-hidden="true" /></button>
         </div>
       </section>
 
-      <section aria-labelledby={`${id}-dia`}>
-        <div className="ds-secao"><h2 id={`${id}-dia`}>{rotuloDoDia(selecionado, hoje)}</h2></div>
+      {deitouEm && despertar && <aside className="repouso-vela" aria-label="Vela da noite">
+        <p><Flame size={18} aria-hidden="true" className="repouso-chama" />Vela acesa desde {horaLocal(deitouEm.toISOString())}. A meta se completa às {horaLocal(despertar.toISOString())}.</p>
+        <span className="repouso-pavio" aria-hidden="true"><i style={{ inlineSize: `${queimado * 100}%` }} /></span>
+        <div className="repouso-acoes">
+          <button type="button" className="ds-botao" data-tipo="secundario" onClick={acordei}><Sunrise size={16} aria-hidden="true" />Acordei</button>
+          <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { levantar(); setDeitouEm(null); }}>Apagar a vela</button>
+        </div>
+      </aside>}
+
+      <section aria-labelledby={`${id}-dia`} className="repouso-palco">
+        <div className="repouso-palco-cabeca">
+          <h2 id={`${id}-dia`}>{rotuloDoDia(selecionado, hoje)}</h2>
+          {selecionado !== hoje && <button type="button" className="ds-elo" onClick={() => { setFimDaFaixa(new Date()); escolher(hoje); }}>Voltar para hoje</button>}
+        </div>
+        <RelogioDaNoite key={`${selecionado}-${noite?.id ?? ''}`} inicio={noite ? minutoDoDia(new Date(noite.inicio)) : null} minutos={noite?.minutos ?? 0} meta={metaDoDia}
+          rotulo={rotuloDoDia(selecionado, hoje)} legenda={noite ? `Dormiu ${duracao(noite.minutos)}, das ${horaLocal(noite.inicio)} às ${horaLocal(noite.fim)}` : 'Sem registro'} />
+        <p className="repouso-situacao" data-meta={noite ? (bateuAMeta(noite) ? 'sim' : 'nao') : undefined}>{situacao}</p>
         <p className="repouso-mensagem" role="status">{mensagem}</p>
-        {noite || cochilos.length
-          ? <ul className="repouso-lista">{noite && linha(noite)}{cochilos.map(linha)}</ul>
-          : <p className="repouso-dica">Nenhum registro neste dia.</p>}
         {podeRegistrar
           ? <div className="repouso-acoes">
-            {!noite && <button type="button" className="ds-botao" onClick={() => setForm({ tipo: 'noite' })}><Plus size={16} aria-hidden="true" />Registrar a noite</button>}
-            <button type="button" className="ds-elo" onClick={() => setForm({ tipo: 'cochilo' })}><Plus size={16} aria-hidden="true" />Cochilo</button>
+            {!noite && <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setForm({ tipo: 'noite' })}><Plus size={16} aria-hidden="true" />Registrar a noite</button>}
+            {selecionado === hoje && !deitouEm && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { deitar(); setDeitouEm(new Date()); setMensagem(''); }}><Moon size={16} aria-hidden="true" />Vou dormir</button>}
+            <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setForm({ tipo: 'cochilo' })}><Plus size={16} aria-hidden="true" />Cochilo</button>
           </div>
           : <p className="repouso-dica">Dá para registrar até {DIAS_PARA_TRAS} dias atrás.</p>}
       </section>
+
+      {(noite || cochilos.length > 0) && <ul className="repouso-lista">{noite && linha(noite)}{cochilos.map(linha)}</ul>}
+
+      {apoio && <aside className="repouso-aviso" aria-label="Um cuidado">
+        <p><strong>Faz um tempo que as noites não têm sido boas.</strong> Se isso se repete ou atrapalha o seu dia, vale conversar com um profissional de saúde.</p>
+        <button type="button" className="ds-elo" onClick={() => { gravar(CHAVE_DO_APOIO, hoje); setApoioDispensadoEm(hoje); }}>Agora não</button>
+      </aside>}
+
+      <div className="repouso-ciclos">
+        <p>{ciclo ? 'O Sono da noite está nos Ciclos.' : 'Fora dos Ciclos o registro funciona, mas não soma pontos.'}</p>
+        {ciclo
+          ? <button type="button" className="ds-elo" onClick={() => { takeRepousoOutOfCycles(); setMensagem('O Sono da noite saiu dos Ciclos. Registrar continua funcionando, sem pontos.'); }}>Tirar dos Ciclos</button>
+          : <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { putRepousoInCycles(); setMensagem('O Sono da noite entrou nos Ciclos. Cada noite que bater a meta soma pontos de Terra.'); }}>Colocar nos Ciclos</button>}
+      </div>
 
       <section aria-labelledby={`${id}-barras`}>
         <div className="ds-secao"><h2 id={`${id}-barras`}>{periodoDasBarras === 7 ? 'Semana' : 'Mês'}</h2>
           <button type="button" className="ds-elo" onClick={() => setPeriodo(periodoDasBarras === 7 ? 30 : 7)}>Ver {periodoDasBarras === 7 ? 'o mês' : 'a semana'}</button></div>
         <Barras registros={registros} dias={periodoDasBarras} />
-        <p className="repouso-dica">A linha é a meta de cada noite.</p>
+        <p className="repouso-dica">O traço dourado é a meta de cada noite.</p>
       </section>
 
       <section aria-labelledby={`${id}-curtas`}>
         <div className="ds-secao"><h2 id={`${id}-curtas`}>Noites abaixo da meta</h2></div>
-        {([['Últimos 7 dias', semana], ['Últimos 30 dias', mes]] as const).map(([titulo, resumo]) =>
-          <p key={titulo} className="repouso-total"><strong>{titulo}:</strong> {resumo.registradas === 0 ? 'sem noites registradas.'
-            : resumo.noites.length === 0 ? `nenhuma, em ${resumo.registradas} ${resumo.registradas === 1 ? 'registrada' : 'registradas'}.`
-              : `${resumo.noites.length} de ${resumo.registradas}, faltando ${duracao(resumo.faltou)} ao todo.`}</p>)}
+        <div className="repouso-marcos">{([['Últimos 7 dias', semana], ['Últimos 30 dias', mes]] as const).map(([titulo, resumo]) =>
+          <div key={titulo} className="repouso-marco">
+            <small>{titulo}</small>
+            <b>{resumo.registradas === 0 ? '–' : resumo.noites.length}</b>
+            <p>{resumo.registradas === 0 ? 'sem noites registradas'
+              : resumo.noites.length === 0 ? `nenhuma, em ${resumo.registradas} ${resumo.registradas === 1 ? 'registrada' : 'registradas'}`
+                : `de ${resumo.registradas} · faltaram ${duracao(resumo.faltou)}`}</p>
+          </div>)}</div>
         {mes.noites.length > 0 && <ul className="repouso-curtas">{mes.noites.map(item => <li key={item.dia}>
           <button type="button" className="ds-elo" onClick={() => { setFimDaFaixa(dataDaChave(item.dia)); escolher(item.dia); }}>{rotuloDoDia(item.dia, hoje)}</button>
           <span>{duracao(item.minutos)} de {duracao(item.metaMinutos)} · faltaram {duracao(item.faltou)}</span></li>)}</ul>}
@@ -160,9 +196,10 @@ export function Repouso() {
         <div className="ds-secao"><h2 id={`${id}-meta`}>Meta</h2></div>
         <div className="repouso-meta">
           <button type="button" className="ds-elo" aria-label="Diminuir 15 minutos" disabled={meta <= faixa.minimo} onClick={() => setMetaDoSono(meta - PASSO_DA_META)}><Minus size={18} aria-hidden="true" /></button>
-          <output aria-live="polite">{duracao(meta)} por noite</output>
+          <output aria-live="polite"><b>{duracao(meta)}</b><small>por noite</small></output>
           <button type="button" className="ds-elo" aria-label="Aumentar 15 minutos" disabled={meta >= faixa.maximo} onClick={() => setMetaDoSono(meta + PASSO_DA_META)}><Plus size={18} aria-hidden="true" /></button>
         </div>
+        <span className="repouso-trilho" aria-hidden="true"><i style={{ inlineSize: `${(meta - faixa.minimo) / Math.max(1, faixa.maximo - faixa.minimo) * 100}%` }} /></span>
         <p className="repouso-dica">Recomendado {idade === null ? 'para adultos' : `na sua idade (${faixa.rotulo})`}: de {duracao(faixa.minimo)} a {duracao(faixa.maximo)}. Não dá para ficar abaixo disso. Vale para as próximas noites.</p>
         <p className="repouso-dica">{idade === null
           ? 'Sem data de nascimento no perfil, a faixa é a de adulto. Informe a sua no menu do topo.'

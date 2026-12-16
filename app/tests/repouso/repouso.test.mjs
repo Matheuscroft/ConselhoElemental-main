@@ -218,3 +218,18 @@ test('dois aparelhos: a noite vai, a correção volta, apagar chega; a tabela fi
   const aberta = await db.query(`select has_table_privilege('authenticated', 'progress_sync.sleep_entries', 'select') as ler, relrowsecurity as rls from pg_class where oid = 'progress_sync.sleep_entries'::regclass`);
   assert.deepEqual([aberta.rows[0].ler, aberta.rows[0].rls], [false, true]);
 });
+
+test('o relógio da noite, a lua e o "vou dormir"', async () => {
+  const { ponto, arco, lua, lerDeitada } = await import('../../src/lib/repouso/relogio.ts');
+  assert.deepEqual(ponto(0, 10, 20), { x: 20, y: 10 });
+  assert.deepEqual(ponto(6 * 60, 10, 20), { x: 30, y: 20 });
+  assert.match(arco(23 * 60, 8 * 60, 10, 20), / 0 0 1 /);
+  assert.match(arco(0, 13 * 60, 10, 20), / 0 1 1 /);
+  assert.match(lua(.25, 10, 0), /A 5 10 0 0 0 /);
+  assert.match(lua(.75, 10, 0), /A 5 10 0 0 1 /);
+  const agora = new Date(2026, 11, 16, 7, 0);
+  assert.equal(lerDeitada(new Date(2026, 11, 15, 23, 0).toISOString(), agora)?.getHours(), 23);
+  assert.equal(lerDeitada(new Date(2026, 11, 14, 23, 0).toISOString(), agora), null);
+  assert.equal(lerDeitada('lixo', agora), null);
+  assert.equal(lerDeitada(null, agora), null);
+});
