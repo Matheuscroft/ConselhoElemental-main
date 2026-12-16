@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 16/12/2026 · `ee56520` · Idiomas, autoavaliação guiada de japonês, coreano e chinês: frases próprias nos níveis JLPT, TOPIK e HSK para as cinco habilidades, com a mesma regra dos outros. Os oito idiomas têm "Me ajudar a avaliar". Sem pontos e sem migração.
 - 16/12/2026 · `1e30a2e` · Idiomas, quatro correções: o resultado da prova pode ser anotado depois de marcada como feita; o CSV das palavras abre no Excel em português com acentos e em colunas (UTF-8 com marca e `;`); os níveis aparecem como "TOPIK 1" e "HSK 1" no mapa, no "continua firme?" e nos seletores; o leitor de tela não lê mais o português das perguntas com a voz do idioma estudado.
 - 16/12/2026 · `ed75a9e` · Caldeirão: o ciclo passa a se chamar "Sustento do dia"; quem ainda tem o nome provisório "Diário da mesa" ganha o novo ao abrir o app. Sem mudança de pontos.
 - 16/12/2026 · `f675deb` · Santuário (pedido de Fábio): cada um dos 12 signos tem a sua cor de aura, fora das cores dos elementos (Leão em dourado radiante, Libra em roxo). Só visual: nada novo é gravado e nenhuma regra ou pontuação muda
