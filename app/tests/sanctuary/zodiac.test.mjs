@@ -122,3 +122,25 @@ test('an index outside the wheel wraps instead of throwing', () => {
   assert.equal(z.zodiacProfile(-1).name, 'Peixes');
   assert.equal(z.zodiacProfile(18).name, 'Libra');
 });
+
+test('without a date on this device, the sign comes from the copy in the account', () => {
+  assert.equal(z.nascimentoDaConta({}), null);
+  assert.equal(z.nascimentoDaConta({ astrologia: { nascimento: '1990-10-10' } }), '1990-10-10');
+  assert.equal(z.nascimentoDaConta({ repouso: { nascimento: '1990-10-10' } }), '1990-10-10');
+  assert.equal(z.nascimentoDaConta({ alimentacao: { nascimento: '1990-10-10' } }), '1990-10-10');
+  assert.equal(
+    z.nascimentoDaConta({ astrologia: { nascimento: 'sem data' }, repouso: { nascimento: '1990-10-10' } }),
+    '1990-10-10', 'a broken copy never hides a good one',
+  );
+  const libra = z.zodiacProfileAt(z.parseBirthDate('1990-10-10'));
+  assert.equal(libra.name, 'Libra');
+  assert.equal(libra.colour, '#c49cf5', 'Libra burns the lilac of Air');
+});
+
+test('the aura and its settings read the sign through the hook that knows the account', () => {
+  for (const file of ['src/components/sanctuary/Constelacao.tsx', 'src/components/layout/TopBar.tsx']) {
+    const source = readFileSync(resolve(root, file), 'utf8');
+    assert.match(source, /useSigno\(\)/);
+    assert.doesNotMatch(source, /useZodiacPreference/);
+  }
+});

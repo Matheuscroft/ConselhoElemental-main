@@ -7,12 +7,13 @@ import { AREAS, ELEMENTS, type ElementId } from '@/constants';
 import { ACENTO } from '@/lib/design/palette';
 import { progressoDoNivel, niveisDosElementos } from '@/lib/cerimonia/nivel';
 import { useAppStore } from '@/stores/appStore';
-import { auraScale, useZodiacPreference, type ZodiacModality } from '@/lib/sanctuary/zodiac';
+import { auraScale, type ZodiacModality } from '@/lib/sanctuary/zodiac';
 import { AnelXp } from './AnelXp';
 import { Mago } from '@/components/personagem/Mago';
 import { camadasDoMago, lerPersonagem } from '@/lib/personagem/personagem';
 import { pulsoDe } from '@/lib/personagem/pulso';
 import { useParalaxe } from './useCenaViva';
+import { useSigno } from './useSigno';
 import type { CenaEfeitos, OrbeEstado, PalcoDosEfeitos } from './orbes-tipos';
 import {
   FASE_FRENTE, LIMIAR_ARRASTO, PAUSA_APOS_GESTO_MS, alvoDoEncaixe, avancoAutomatico, cargaDosPendentes,
@@ -181,7 +182,7 @@ export function Constelacao({ fracao }: { fracao: number }) {
   const chaveDoCorpo = `${mago?.forma ?? 'corpo'}|${mago?.chapeu ? 'chapeu' : 'sem'}|${camadasDoCorpo.join('|')}`;
   const getLevelProgress = useAppStore((state) => state.getLevelProgress);
   // The aura is the person's: their sign gives it colour, their level its reach.
-  const { profile: perfil } = useZodiacPreference();
+  const { profile: perfil } = useSigno();
   const nivelDoMago = getLevelProgress().level;
   const niveis = useMemo(() => niveisDosElementos(user), [user]);
   const pendentes = useMemo(() => pendentesDeHoje(tasks, dataLocal(new Date())), [tasks]);

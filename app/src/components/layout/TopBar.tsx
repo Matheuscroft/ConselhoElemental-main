@@ -11,7 +11,7 @@ import './elemental-topbar.css';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useWeekStartsOnPreference } from '@/lib/temporal';
 import { SANCTUARY_CITIES, useSanctuaryCityPreference } from '@/lib/temporal/sanctuary-city';
-import { useZodiacPreference } from '@/lib/sanctuary/zodiac';
+import { useSigno } from '@/components/sanctuary/useSigno';
 
 const ELEMENTO_DA_AURA: Record<string, string> = {
   fogo: 'Fogo', terra: 'Terra', ar: 'Ar', agua: 'Água',
@@ -63,7 +63,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   const { cityId: sanctuaryCityId, setCity: setSanctuaryCity } = useSanctuaryCityPreference();
   // Only the first open asks for this, and whoever already had progress never
   // saw that survey: without it here their aura would stay gold for good.
-  const { profile: signo, birthDate: nascimento, setBirthDate: setNascimento } = useZodiacPreference();
+  const { profile: signo, birthDate: nascimento, setBirthDate: setNascimento } = useSigno();
   const googleConnectUrl = React.useMemo(() => getGoogleCalendarConnectUrl(), []);
 
 
@@ -216,7 +216,8 @@ export const TopBar: React.FC<TopBarProps> = ({
             <p className="text-sm font-medium text-white">Sua aura</p>
             <p className="text-xs text-white/70">
               O seu signo dá a cor da aura em volta do personagem, e ela cresce com o seu
-              nível. A data fica neste aparelho e não serve a mais nada.
+              nível. A data que você põe aqui fica neste aparelho; sem ela, vale a que
+              você já deu no Astrolábio, no Repouso ou no Caldeirão.
             </p>
             <label className="block text-xs text-white/70">
               <span className="mb-1 block">Data de nascimento</span>
