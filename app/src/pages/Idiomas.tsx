@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowLeft, ArrowUpRight, ChevronRight, PauseCircle, PencilLine, Plus } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, PauseCircle, PencilLine, Plus } from 'lucide-react';
 import { Bandeira, saudacaoDe } from '@/components/idiomas/Bandeira';
 import { JanelaDoCiclo } from '@/components/idiomas/JanelaDoCiclo';
 import { JanelaDoIdioma } from '@/components/idiomas/JanelaDoIdioma';
@@ -36,16 +36,20 @@ export function Idiomas() {
       <nav aria-label="Navegação de Idiomas">
         <Link className="ds-elo" to={areaHref('ar', AREA_COMUNICACAO)}><ArrowLeft size={16} aria-hidden="true" />Comunicação</Link>
       </nav>
-      <header className="idiomas-topo">
-        <h1>Idiomas</h1>
-        <p>O que existe para aprender em cada idioma, o que você já domina e o que vai estudar.</p>
+      <header className="idiomas-topo idi-cabeca">
+        <div>
+          <h1>Idiomas</h1>
+          <p>O que existe para aprender em cada idioma, o que você já domina e o que vai estudar.</p>
+        </div>
+        {idiomas.length > 0 && <button type="button" className="idi-medalhao" onClick={() => setNovo(true)} aria-label="Adicionar idioma"><Plus size={22} aria-hidden="true" /></button>}
       </header>
+      <div className="idi-filete" aria-hidden="true" />
 
       {idiomas.length > 0 && <section aria-labelledby={`${id}-ciclo`}>
         <div className="ds-secao"><h2 id={`${id}-ciclo`}>Ciclo de estudo</h2></div>
         <div className="idiomas-da-vez">
           {daVez && habit ? <>
-            <strong>{sequencia.length > 1 ? 'Idiomas em sequência' : `Só ${daVez.nome}`}</strong>
+            <strong className="idi-rotulo">{sequencia.length > 1 ? 'Idiomas em sequência' : `Só ${daVez.nome}`}</strong>
             {sequencia.length > 1 && <ol className="idiomas-sequencia">{sequencia.map(item => <li key={item.id} data-vez={item.id === daVez.id ? '' : undefined}>
               <Bandeira codigo={item.codigo} bandeira={item.bandeira} nome={item.nome} />
               <span>{item.nome}{item.id === daVez.id ? ' · da vez' : ''}</span>
@@ -58,25 +62,25 @@ export function Idiomas() {
             </div>
           </> : <>
             <small>Nenhum idioma nos Ciclos. Coloque um para estudar só ele, ou vários para revezar em sequência.</small>
-            <div className="idiomas-acoes"><button type="button" className="ds-botao" onClick={() => setCiclo(true)}>Montar o ciclo</button></div>
+            <div className="idiomas-acoes"><button type="button" className="idi-fita" onClick={() => setCiclo(true)}>Montar o ciclo</button></div>
           </>}
         </div>
       </section>}
 
       <section aria-labelledby={`${id}-lista`}>
-        <div className="ds-secao"><h2 id={`${id}-lista`}>Seus idiomas</h2>
-          <button type="button" className="ds-elo" onClick={() => setNovo(true)}><Plus size={16} aria-hidden="true" />Adicionar idioma</button></div>
+        <div className="ds-secao"><h2 id={`${id}-lista`}>Seus idiomas</h2></div>
         <p className="idiomas-mensagem" role="status">{mensagem}</p>
         {!idiomas.length ? <div className="idiomas-vazio">
           <div aria-hidden="true">{CATALOGO.map(item => <Bandeira key={item.codigo} codigo={item.codigo} nome={item.nome} />)}</div>
           <p className="idiomas-nota">Nenhum idioma ainda. Os idiomas da lista já vêm com um mapa pronto; se o seu não estiver nela, você acrescenta os tópicos.</p>
-          <button type="button" className="ds-botao" onClick={() => setNovo(true)}>Escolher um idioma</button>
+          <button type="button" className="idi-fita" onClick={() => setNovo(true)}>Escolher um idioma</button>
         </div> : <ul className="idiomas-cartoes">{idiomas.map(idioma => {
           const conta = contar(idioma, topicosDe(idioma));
           const saudacao = saudacaoDe(idioma.codigo);
           const posicao = noCiclo(idioma.id);
           const vez = daVez?.id === idioma.id;
           const semana = minutosNaSemana(habits, idioma.id);
+          const parte = conta.total ? Math.round(conta.domino / conta.total * 100) : 0;
           return <li key={idioma.id} data-vez={vez ? '' : undefined}>
             <Link to={`/idiomas/${idioma.id}`}>
               <Bandeira codigo={idioma.codigo} bandeira={idioma.bandeira} nome={idioma.nome} />
@@ -84,8 +88,8 @@ export function Idiomas() {
                 <strong>{idioma.nome}</strong>
                 {saudacao && <span className="idiomas-ola" lang={idioma.codigo ?? undefined}>{saudacao.ola}</span>}
               </span>
-              <ChevronRight size={18} aria-hidden="true" />
-              <span className="idiomas-progresso" aria-hidden="true"><i style={{ width: `${conta.total ? conta.domino / conta.total * 100 : 0}%` }} /></span>
+              <span className="idi-anel" aria-hidden="true" style={{ '--parte': `${parte}%` } as React.CSSProperties}><b>{parte}%</b></span>
+              <span className="idiomas-progresso" aria-hidden="true"><i style={{ width: `${parte}%` }} /></span>
               <small>{[conta.total ? `domina ${conta.domino} de ${conta.total}` : 'sem tópicos ainda', conta.estudando ? `${conta.estudando} em estudo` : null, idioma.nivelDesejado ? `meta ${idioma.nivelDesejado}` : null,
                 semana ? `${tempoDeEstudo(semana)} nesta semana` : null].filter(Boolean).join(' · ')}</small>
               {posicao >= 0 && <small className="idiomas-selo">{vez ? 'Da vez' : sequencia.length > 1 ? `${posicao + 1}º na sequência` : 'No ciclo'}</small>}
