@@ -266,7 +266,7 @@ Módulos da área Espiritualidade, começando pela astrologia numa página nova;
 6. [x] **Fase 4b, Diário do céu e Maré** — 11/12/2026 · `e6e606d`, sem migração (a tabela `astro_entries` já aceitava `kind = 'diario'`) e sem pontos: uma nota por dia no Céu de hoje, ao lado da Lua e dos retrógrados do dia, com sync e cópia de segurança; e o humor da Maré pelo signo e pelo elemento da Lua, só com dias suficientes e sem afirmar causa (ADR-013).
 7. [x] **Quíron, Lilith, Nodos e Parte da Fortuna** — 14/12/2026 · `65f3a14`, sem migração e sem pontos: os quatro aparecem com os astros, na lista e na roda (céu de hoje, meu mapa e mapa de cada pessoa); percentuais de elementos e qualidades; texto do signo em cada casa (ADR-013). Tabela do Quíron baixada do JPL Horizons com o "sim" de Matheus.
 8. [x] **Aspectos de Quíron e Lilith e a jornada dos Nodos** — 14/12/2026 · `c0bf49f`, sem migração e sem pontos: Quíron e Lilith fazem aspectos no céu de hoje, no meu mapa e no mapa de cada pessoa; área "A jornada dos Nodos" no meu mapa (ADR-013). Em seguida, Quíron e Lilith também nos trânsitos, nas dicas, nas relações e nos retornos (`46c27cb`).
-9. [ ] **Chakras** — módulo próprio, depois da astrologia e do Oráculo (seção R). Ideia inicial: autoavaliação, práticas e meditação. Desenho a fazer, em ADR próprio.
+9. [ ] **Chakras** — módulo próprio (seção U). Desenho aprovado por Matheus em 16/12/2026, no [ADR-017](04-ADRs/ADR-017-Modulo-Chakras.md).
 
 ## R. Oráculo: tarô (Matheus, 10/12/2026)
 
@@ -298,3 +298,12 @@ Saldo com entradas e saídas, assinaturas, contas fixas, dívidas e quanto sobra
 1. [ ] **Fase 1, compromissos e saldo** — feita e conferida no celular em 16/12/2026 (saldo, entradas e saídas, assinaturas, contas, dívidas com simulador, visão do mês, Santuário, Ciclos e Revisão). Publicada em 16/12/2026. **Falta:** usar com contas de verdade em dois aparelhos.
 2. [ ] **Fase 2, metas e extrato** — feita em 16/12/2026 (reserva de emergência, metas, importação de OFX ou CSV no aparelho e sugestão de assinaturas). SQL aplicado e publicada em 16/12/2026. **Falta:** testar com um extrato real do banco de Matheus.
 3. [ ] **Fase 3, banco conectado** — teste com o Meu Pluggy nas contas de Matheus, depois de confirmar os termos com a Pluggy. Para todos os usuários, só com receita que pague o agregador (a partir de R$ 2.500 por mês em 16/12/2026).
+
+## U. Chakras (Matheus, 16/12/2026)
+
+Os sete chakras, uma leitura de 21 frases, um foco por vez com o que fazer, e a vida registrada no app ao lado. Desenho e textos em [ADR-017](04-ADRs/ADR-017-Modulo-Chakras.md).
+
+0. [x] **Decisões de Matheus** — 16/12/2026: nome **Chakras** (`/chakras`), em Espiritualidade; nenhum ponto; tom de reflexão, sem diagnóstico; a tela diz que as cores e os temas psicológicos são leitura ocidental moderna. A revisão dos textos segue em aberto.
+1. [ ] **Fase 1, base** — os sete, a leitura, o resultado em estados (sem nota), o foco com um gesto, histórico com comparação, tabela no sync (SQL só com o "sim" de Matheus). Conferir antes o elemento de cada chakra na fonte citada no ADR.
+2. [ ] **Fase 2, práticas** — respiração e meditação guiadas, yoga do catálogo e ciclo comum.
+3. [ ] **Fase 3, paralelos** — dados dos módulos, Maré e Lua ao lado das leituras, cartão no Santuário sem expor respostas.
