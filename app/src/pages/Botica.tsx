@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { X, ArrowLeft, Archive, ArchiveRestore, Check, Clock, ClipboardCopy, FileText, PauseCircle, PencilLine, Play, Plus, SkipForward, Undo2 } from 'lucide-react';
+import { X, ArrowLeft, Archive, ArchiveRestore, Check, Clock, ClipboardCopy, FileText, Flame, PauseCircle, PencilLine, Play, Plus, SkipForward, Undo2 } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
 import { CampoHora } from '@/components/cycles/CampoHora';
 import { resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
@@ -38,6 +38,9 @@ export function Botica() {
   const settings = useMemo(() => readBoticaSettings(user.botica), [user.botica]);
   const hoje = new Date(), chave = dailyDateKey(hoje);
   const [busca, setBusca] = useState('');
+  /** A dose recém-tomada: por um instante o frasco tomba e derrama (Pour); some sozinho. */
+  const [recem, setRecem] = useState<string | null>(null);
+  useEffect(() => { if (!recem) return; const t = window.setTimeout(() => setRecem(null), 1300); return () => window.clearTimeout(t); }, [recem]);
   const [aviso, setAviso] = useState({ texto: '', erro: false });
   const [edicao, setEdicao] = useState<{ id?: string; rascunho: Rascunho } | null>(null);
   const [compra, setCompra] = useState<{ itemId: string; valor: string } | null>(null);
@@ -60,6 +63,17 @@ export function Botica() {
   const vazio = settings.itens.length === 0;
   const proxima = doses.filter(d => d.estado === 'pendente').sort((a, b) => a.horario.hora.localeCompare(b.horario.hora))[0];
   const historico = adesaoDosDias(settings, entradas, hoje, janela);
+  /** Dias seguidos sem dose esquecida (do mais recente para trás). Dia sem dose não quebra nem soma; hoje ainda pendente não quebra. */
+  const sequencia = (() => {
+    let dias = 0;
+    for (const d of historico) {
+      if (d.doses.length === 0) continue;
+      if (d.esquecidas > 0) break;
+      if (d.pendentes > 0) continue;
+      dias += 1;
+    }
+    return dias;
+  })();
   const adesao = resumoDeAdesao(historico);
   const dia = historico.find(d => d.dateKey === diaSel) ?? historico[0];
   // Um erro de validação pertence à janela: não fica na página depois que ela abre ou fecha.
@@ -126,9 +140,10 @@ export function Botica() {
 
       {!vazio ? <>
       <div className="bot-hoje" data-completo={doses.length > 0 && tomadas === doses.length || undefined}>
-        <span className="bot-anel" style={{ '--parte': `${doses.length ? Math.round((tomadas / doses.length) * 100) : 0}%` } as React.CSSProperties} aria-hidden="true"><b>{tomadas}/{doses.length}</b></span>
+        <span key={tomadas} className="bot-anel" style={{ '--parte': `${doses.length ? Math.round((tomadas / doses.length) * 100) : 0}%` } as React.CSSProperties} aria-hidden="true"><b>{tomadas}/{doses.length}</b></span>
         <div>
           <strong>{doses.length === 0 ? 'Nada para hoje' : tomadas === doses.length ? 'Tudo tomado hoje' : `${tomadas} de ${doses.length} ${doses.length === 1 ? 'dose' : 'doses'} hoje`}</strong>
+          {sequencia >= 2 && <span className="bot-sequencia"><Flame size={14} aria-hidden="true" />{sequencia} dias seguidos sem esquecer</span>}
           <small>{proxima ? `Próxima: ${proxima.item.nome} às ${proxima.horario.hora}` : doses.length === 0 ? 'Cadastre um item com horário.' : 'Nenhuma dose pendente.'}</small>
         </div>
       </div>
@@ -163,7 +178,7 @@ export function Botica() {
           const marcada = dose.estado === 'tomada' || dose.estado === 'pulada';
           const agivel = !item.arquivado && !pausadoAgora(item);
           const quandoDe = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number), quando = new Date(dia.data); quando.setHours(h, m, 0, 0); return quando; };
-          return <li key={`${item.id}:${horario.id}`} className="ds-linha botica-dose" data-estado={dose.estado}>
+          return <li key={`${item.id}:${horario.id}`} className="ds-linha botica-dose" data-estado={dose.estado} data-recem={recem === `${item.id}:${horario.id}` || undefined}>
             <span className="bot-dose-corpo"><span className="bot-frasco"><PilulaIcone forma={item.forma} aparencia={item.aparencia} nome={item.nome} tamanho={40} /></span><span className="bot-dose-texto"><strong>{item.nome}</strong> <small>{horario.hora} · {rotuloDose(item, horario.dose)}</small>
               {dia.ehHoje && situacaoDaValidade(item, hoje)?.vencida && <small className="botica-marco" role="status">Embalagem vencida: confira antes de {verboDe(item.forma).infinitivo}</small>}
               {dose.estado === 'tomada' && dose.registradaEm && <small className="botica-marco">{cap(verboDe(item.forma).passado)} às {hora(dose.registradaEm)}</small>}
@@ -173,7 +188,7 @@ export function Botica() {
             <span className="botica-acoes">
               {marcada ? <button type="button" className="ds-elo" aria-label={`Desfazer ${item.nome} das ${horario.hora}`} onClick={() => agir(() => store.undoBoticaDose(item.id, horario.id, dia.data), 'Registro desfeito.')}><Undo2 size={16} aria-hidden="true" />Desfazer</button>
                 : agivel ? <>
-                  <button type="button" className="ds-elo bot-tomar" onClick={() => agir(() => { store.takeBoticaDose(item.id, horario.id, dia.data, dia.ehHoje ? undefined : quandoDe(horario.hora)); }, `${item.nome} marcado.`)}><Check size={16} aria-hidden="true" />{verboDe(item.forma).eu}</button>
+                  <button type="button" className="ds-elo bot-tomar" onClick={() => { agir(() => { store.takeBoticaDose(item.id, horario.id, dia.data, dia.ehHoje ? undefined : quandoDe(horario.hora)); }, `${item.nome} marcado.`); setRecem(`${item.id}:${horario.id}`); }}><Check size={16} aria-hidden="true" />{verboDe(item.forma).eu}</button>
                   <button type="button" className="ds-elo" aria-expanded={outroHorario?.doseId === horario.id} onClick={() => setOutroHorario(atual => atual?.doseId === horario.id ? null : { itemId: item.id, doseId: horario.id, hora: horario.hora })}><Clock size={16} aria-hidden="true" />Outro horário</button>
                   <button type="button" className="ds-elo" onClick={() => agir(() => store.skipBoticaDose(item.id, horario.id, dia.data), 'Dose pulada. Não conta como tomada.')}><SkipForward size={16} aria-hidden="true" />Pular</button>
                 </> : <small>{item.arquivado ? 'Item arquivado' : 'Item pausado'}</small>}
@@ -201,7 +216,8 @@ export function Botica() {
             const usos = settings.usos.filter(u => u.itemId === item.id && u.dateKey === chave);
             return <li key={item.id} className="botica-item" data-arquivado={item.arquivado || undefined}>
               <div className="botica-item-topo"><div className="bot-item-id"><span className="bot-frasco"><PilulaIcone forma={item.forma} aparencia={item.aparencia} nome={item.nome} tamanho={40} /></span><span className="bot-dose-texto"><strong>{item.nome}</strong>
-                <small>{[descreverCompostos(item), formaDe(item.forma).rotulo, CATEGORIAS.find(c => c.valor === item.categoria)?.rotulo].filter(Boolean).join(' · ')}</small></span></div>
+                <small>{[descreverCompostos(item), formaDe(item.forma).rotulo, CATEGORIAS.find(c => c.valor === item.categoria)?.rotulo].filter(Boolean).join(' · ')}</small>
+                {sit && (sit.avisar || sit.acabou) && <span className="bot-selo" role="status">{sit.acabou ? 'Acabou: repor' : sit.diasRestantes !== null ? `Repor em ${sit.diasRestantes} ${sit.diasRestantes === 1 ? 'dia' : 'dias'}` : 'Repor logo'}</span>}</span></div>
                 <span className="botica-acoes">
                   <button type="button" className="ds-elo" aria-label={`Editar ${item.nome}`} onClick={() => abrirEdicao(item)}><PencilLine size={16} aria-hidden="true" />Editar</button>
                   {!item.necessario && !item.arquivado && <button type="button" className="ds-elo" aria-label={`${pausadoAgora(item) ? 'Retomar' : 'Pausar'} ${item.nome}`} onClick={() => agir(() => store.setBoticaItemPaused(item.id, !pausadoAgora(item)), pausadoAgora(item) ? 'Tratamento retomado.' : 'Tratamento pausado. As doses saem da rotina até você retomar.')}>
@@ -286,7 +302,7 @@ export function Botica() {
           }}><FileText size={16} aria-hidden="true" />{lista !== null ? 'Fechar' : 'Montar lista'}</button></div>
         {lista !== null && <>
           <p className="botica-limites">Texto montado neste aparelho com o que você cadastrou. Nada é enviado: copie e cole onde quiser (mensagem, e-mail, anotação).</p>
-          <pre className="botica-lista" tabIndex={0} aria-label="Lista de remédios, suplementos e cuidados">{lista}</pre>
+          <pre className="botica-lista bot-receita" tabIndex={0} aria-label="Lista de remédios, suplementos e cuidados">{lista}</pre>
           <button type="button" className="ds-elo" onClick={() => {
             const copiar = navigator.clipboard?.writeText(lista);
             if (!copiar) { setAviso({ texto: 'Este navegador não deixou copiar. Selecione o texto e copie.', erro: true }); return; }

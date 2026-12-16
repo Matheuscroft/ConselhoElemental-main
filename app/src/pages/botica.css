@@ -200,7 +200,7 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
 .botica-adesao-resumo strong { color: var(--bot-ouro-claro); font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); }
 
 /* O frasco: o ícone do item num medalhão escuro com aro de ouro. */
-.bot-frasco { display: grid; place-items: center; flex: none; inline-size: 46px; block-size: 46px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #1f4a3a, #0d1c17); border: 2px solid var(--bot-ouro-escuro); box-shadow: 0 0 0 2px rgb(var(--el-canvas)), 0 4px 10px -3px #000a; }
+.bot-frasco { position: relative; display: grid; place-items: center; flex: none; inline-size: 46px; block-size: 46px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #1f4a3a, #0d1c17); border: 2px solid var(--bot-ouro-escuro); box-shadow: 0 0 0 2px rgb(var(--el-canvas)), 0 4px 10px -3px #000a; }
 .bot-frasco .botica-pilula { margin: 0; vertical-align: 0; }
 .bot-dose-corpo, .bot-item-id { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .bot-dose-texto { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
@@ -328,3 +328,35 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
 /* O aviso de embalagem vencida pede atenção: ouro, não o verde de "tomada". */
 .botica-marco[role='status'] { color: var(--bot-ouro) !important; }
 .botica-marco[role='status']::before { content: '⚠ '; }
+
+/* Cadastro rápido: o botão que abre as telas de cor, frequência e estoque ocupa a linha toda, antes de Voltar/Salvar. */
+.bot-personalizar { flex: 1 1 100%; justify-content: center; color: var(--bot-ouro-claro, var(--bot-ouro)); border-color: color-mix(in srgb, var(--bot-ouro) 45%, transparent); }
+.botica-form-acoes { flex-wrap: wrap; }
+
+/* Pour: ao tomar, o frasco tomba, derrama três gotas de ouro e o anel de hoje pulsa. Só transform e opacity. */
+.botica-dose[data-recem] .bot-frasco { animation: bot-tomba 1s cubic-bezier(.3, .7, .3, 1) both; }
+.botica-dose[data-recem] .bot-frasco::after { content: ''; position: absolute; inset-inline-start: 50%; inset-block-start: 8%; inline-size: 5px; block-size: 9px; margin-inline-start: -2px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: linear-gradient(var(--bot-ouro-claro, #f1d58a), var(--bot-ouro)); box-shadow: 9px 6px 0 -1px var(--bot-ouro), -8px 12px 0 -1px var(--bot-ouro-claro, #f1d58a); animation: bot-gota 1s ease-in both; pointer-events: none; }
+.botica-dose[data-recem] { animation: bot-brilha 1.2s ease-out both; }
+.bot-anel { animation: bot-anel-pulso .8s cubic-bezier(.3, .7, .3, 1) both; }
+@keyframes bot-tomba { 0% { transform: rotate(0); } 28% { transform: rotate(-24deg) translateY(-2px); } 62% { transform: rotate(-24deg) translateY(-2px); } 100% { transform: rotate(0); } }
+@keyframes bot-gota { 0%, 18% { opacity: 0; transform: translateY(0) scale(.6); } 34% { opacity: 1; } 100% { opacity: 0; transform: translateY(34px) scale(1); } }
+@keyframes bot-brilha { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--bot-ouro) 70%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+@keyframes bot-anel-pulso { 0% { transform: scale(.9); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .botica-dose[data-recem], .botica-dose[data-recem] .bot-frasco, .botica-dose[data-recem] .bot-frasco::after, .bot-anel { animation: none; }
+}
+
+/* Sequência (Streak): a chama dourada de dias seguidos sem esquecer dose. */
+.bot-sequencia { display: inline-flex; align-items: center; gap: 5px; inline-size: fit-content; margin-block: 4px; padding: 2px 10px 2px 8px; border-radius: 999px; font-size: var(--ds-text-micro); font-weight: 600; color: #2a1a05; background: linear-gradient(135deg, var(--bot-ouro-claro, #f1d58a), var(--bot-ouro)); box-shadow: 0 0 12px -2px color-mix(in srgb, var(--bot-ouro) 70%, transparent); }
+.bot-sequencia svg { fill: #c4571a; stroke: #7a2d08; animation: bot-chama 1.8s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+@keyframes bot-chama { from { transform: scale(1) rotate(-3deg); } to { transform: scale(1.14) rotate(3deg); } }
+
+/* Selo de reposição: aviso dourado, só leitura do estoque que o app já calcula. */
+.bot-selo { display: inline-flex; inline-size: fit-content; margin-block-start: 4px; padding: 2px 10px; border-radius: 999px; font-size: var(--ds-text-micro); font-weight: 600; color: var(--bot-ouro-claro, #f1d58a); border: 1px solid var(--bot-ouro); background: color-mix(in srgb, var(--bot-ouro) 14%, transparent); }
+
+/* Receita (Receipt Printer): a lista sai como um papel de receituário, que "imprime" de cima para baixo e termina em borda serrilhada. */
+.bot-receita { position: relative; padding: 18px 16px 26px; color: #2b2112; background: linear-gradient(180deg, #f6ecd0, #ecdcb4); border: 1px solid #b89a5a; border-radius: 4px 4px 0 0; box-shadow: 0 10px 24px -12px #000c, inset 0 0 28px #c9a85a55; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: var(--ds-text-small); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  animation: bot-imprime .9s cubic-bezier(.3, .7, .3, 1) both; }
+@keyframes bot-imprime { from { clip-path: inset(0 0 100% 0); transform: translateY(-10px); } to { clip-path: inset(0); transform: none; } }
+@media (prefers-reduced-motion: reduce) { .bot-receita, .bot-sequencia svg { animation: none; } }

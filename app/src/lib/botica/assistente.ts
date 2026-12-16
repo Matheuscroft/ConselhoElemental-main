@@ -76,7 +76,10 @@ export const entradaDe = (r: Rascunho): EntradaItem => ({
 });
 
 /** As telas que valem para este rascunho: "quando necessário" não tem horários. */
-export const etapasDe = (r: Pick<Rascunho, 'necessario'>) => ETAPAS.filter(etapa => !(r.necessario && etapa.id === 'horarios'));
+/** O cadastro rápido de item novo: só o essencial (tipo, nome e horário); cor, frequência e estoque ficam nos padrões e se ajustam depois. */
+export const ETAPAS_RAPIDAS: ReadonlyArray<EtapaId> = ['tipo', 'nome', 'horarios'];
+export const etapasDe = (r: Pick<Rascunho, 'necessario'>, rapido = false) =>
+  ETAPAS.filter(etapa => !(r.necessario && etapa.id === 'horarios') && (!rapido || ETAPAS_RAPIDAS.includes(etapa.id)));
 
 const mensagem = (fn: () => unknown): string | null => {
   try { fn(); return null; } catch (error) { return error instanceof Error ? error.message : 'Confira os dados.'; }

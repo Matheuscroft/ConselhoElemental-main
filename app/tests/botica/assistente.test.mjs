@@ -31,6 +31,9 @@ test('etapas: "quando necessário" não tem horários e cada tela valida só o q
   const r = as.rascunhoNovo();
   assert.deepEqual(as.etapasDe(r).map(e => e.id), ['tipo', 'nome', 'aparencia', 'frequencia', 'horarios', 'estoque', 'revisar']);
   assert.ok(!as.etapasDe({ necessario: true }).some(e => e.id === 'horarios'));
+  assert.deepEqual(as.etapasDe(r, true).map(e => e.id), ['tipo', 'nome', 'horarios'], 'cadastro rápido: só o essencial');
+  assert.deepEqual(as.etapasDe({ necessario: true }, true).map(e => e.id), ['tipo', 'nome']);
+  assert.equal(as.validarEtapa('revisar', { ...r, nome: 'Vitamina D' }), null, 'os padrões do cadastro rápido já formam um item válido');
   assert.match(as.validarEtapa('nome', r), /nome/i, 'sem nome não passa da tela do nome');
   assert.equal(as.validarEtapa('nome', { ...r, nome: 'Vitamina D' }), null);
   assert.equal(as.validarEtapa('tipo', r), null);
@@ -95,7 +98,9 @@ test('assistente desenhado: cada tela aparece e a revisão lista o item com o bo
   const React = require('react');
   const noop = () => {};
   const html = renderToStaticMarkup(React.createElement(AssistenteItem, { rascunho: as.rascunhoNovo(), editando: false, aoMudar: noop, aoSalvar: noop, aoCancelar: noop }));
-  assert.match(html, /Etapa 1 de 7/);
+  assert.match(html, /Etapa 1 de 3/, 'item novo começa no cadastro rápido');
+  const edicao = renderToStaticMarkup(React.createElement(AssistenteItem, { rascunho: as.rascunhoNovo(), editando: true, aoMudar: noop, aoSalvar: noop, aoCancelar: noop }));
+  assert.match(edicao, /Etapa 1 de 7/, 'editar mostra todas as telas');
   assert.match(html, /role="radiogroup"[^>]*aria-label="Tipo do item"/);
   for (const rotulo of ['Cápsula de gel', 'Tópico', 'Aparelho', 'Espuma', 'Goma', 'Loção', 'Pomada', 'Supositório', 'Outro']) assert.ok(html.includes(rotulo), rotulo);
   assert.match(html, /role="progressbar"[^>]*aria-valuenow="1"/);

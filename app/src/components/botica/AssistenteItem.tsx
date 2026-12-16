@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowLeft, ArrowRight, Check, Palette, Plus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Palette, Plus, Sparkles } from 'lucide-react';
 import { CampoHora } from '@/components/cycles/CampoHora';
 import { RecurrenceEditor, resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
 import { PilulaIcone } from '@/components/botica/PilulaIcone';
@@ -29,7 +29,9 @@ interface Props {
 export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCancelar }: Props) {
   const [etapaId, setEtapaId] = useState<EtapaId>('tipo');
   const [erro, setErro] = useState('');
-  const etapas = etapasDe(r);
+  // Item novo começa no cadastro rápido (tipo, nome e horário); "Personalizar tudo" abre as outras telas.
+  const [rapido, setRapido] = useState(!editando);
+  const etapas = etapasDe(r, rapido);
   const indice = Math.max(0, etapas.findIndex(e => e.id === etapaId));
   const etapa = etapas[indice];
   const ultima = indice === etapas.length - 1;
@@ -202,6 +204,7 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
     <div className="botica-passo">{tela}</div>
     {erro && <p className="botica-mensagem" role="alert" data-erro>{erro}</p>}
     <div className="botica-form-acoes">
+      {rapido && ultima && <button type="button" className="ds-elo bot-personalizar" onClick={() => { setRapido(false); ir('aparencia'); }}><Sparkles size={16} aria-hidden="true" />Personalizar cor, frequência e estoque</button>}
       {indice > 0 ? <button type="button" className="ds-elo" onClick={voltar}><ArrowLeft size={16} aria-hidden="true" />Voltar</button> : <button type="button" className="ds-elo" onClick={aoCancelar}>Cancelar</button>}
       <button type="submit" className="ds-elo botica-avancar bot-tomar">{ultima ? <><Check size={16} aria-hidden="true" />Salvar item</> : <>Continuar<ArrowRight size={16} aria-hidden="true" /></>}</button>
     </div>
