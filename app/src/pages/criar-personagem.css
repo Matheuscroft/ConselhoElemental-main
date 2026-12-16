@@ -16,7 +16,8 @@
   background: radial-gradient(1.5px 1.5px at 14% 18%, #dcecff, transparent), radial-gradient(1px 1px at 82% 26%, #dcecff, transparent), radial-gradient(1.5px 1.5px at 22% 58%, var(--cp-ouro-claro), transparent), radial-gradient(1px 1px at 88% 66%, #dcecff, transparent), radial-gradient(1px 1px at 66% 10%, var(--cp-ouro-claro), transparent), radial-gradient(1.5px 1.5px at 74% 84%, #dcecff, transparent), radial-gradient(1px 1px at 9% 82%, #dcecff, transparent); }
 @keyframes cp-flutua { from { transform: translateY(-10px); } to { transform: translateY(12px); } }
 .cp-mago { position: absolute; inset: max(8px, env(safe-area-inset-top)) 0 0; inline-size: 100%; block-size: calc(100% - max(8px, env(safe-area-inset-top))); }
-.cp-dica { position: absolute; inset: auto 0 8px; text-align: center; pointer-events: none; font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); letter-spacing: .14em; text-transform: uppercase; color: color-mix(in srgb, var(--cp-texto-2) 70%, transparent); }
+.cp-dica { position: absolute; inset: auto 0 8px; text-align: center; pointer-events: none; font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); letter-spacing: .14em; text-transform: uppercase; color: color-mix(in srgb, var(--cp-texto-2) 70%, transparent); animation: cp-dica calc(var(--ds-duration-conjure) * 12) var(--ds-ease) forwards; }
+@keyframes cp-dica { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
 /* each step closes and reopens the stage, as the game reframes its camera */
 .cp-veu { position: absolute; inset: 0; pointer-events: none; background: #090f13; opacity: 0; animation: cp-veu var(--ds-duration-reveal) var(--ds-ease); }
 @keyframes cp-veu { from { opacity: .92; } to { opacity: 0; } }
@@ -43,6 +44,9 @@
 .cp-secao { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
 .cp-secao legend { inline-size: 100%; margin: 0 0 7px; padding: 0 0 3px; font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); letter-spacing: .14em; text-transform: uppercase; color: var(--cp-ouro); border-bottom: 1px solid color-mix(in srgb, var(--cp-fio) 45%, transparent); }
 .cp-grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.cp-grade[data-colunas="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+/* Time is not one of the four elements: its glow is its own */
+.cp[data-element="tempo"] { --elem-aura: #8f86ff; }
 /* hat and beard side by side, two cards each */
 .cp-par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .cp-par .cp-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -82,4 +86,4 @@
 .cp-carta .cp-fita { justify-self: stretch; }
 
 @keyframes cp-surge { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .cp-poeira, .cp-veu, .cp-conteudo, .cp-medalhao[aria-current]::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cp-poeira, .cp-veu, .cp-dica, .cp-conteudo, .cp-medalhao[aria-current]::before { animation: none; } }

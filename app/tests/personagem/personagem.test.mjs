@@ -36,7 +36,7 @@ test('ler um personagem estranho nunca lança; lixo é nenhum personagem', () =>
 test('toda combinação aponta para imagens que existem, e a barba só entra no mago', () => {
   for (const forma of ['masculino', 'feminino']) for (const elemento of ELEMENTOS_DO_MAGO) for (const chapeu of [true, false]) for (const barba of [true, false]) {
     const camadas = camadasDoMago({ forma, elemento, chapeu, barba });
-    assert.equal(camadas.length, forma === 'masculino' && barba ? 2 : 1);
+    assert.equal(camadas.length, forma === 'masculino' && barba && elemento !== 'tempo' ? 2 : 1);
     for (const url of camadas) assert.ok(existsSync(`public${url}`), url);
   }
 });

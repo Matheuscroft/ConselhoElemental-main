@@ -4,8 +4,8 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { Mago } from '@/components/personagem/Mago';
 import { ELEMENTS } from '@/constants';
 import {
-  ELEMENTOS_DO_MAGO, ESCOLHAS_INICIAIS, camadasDoMago, lerPersonagem, novoIdDoPersonagem, personagemDe,
-  type Escolhas, type Forma,
+  ELEMENTOS_DO_MAGO, ESCOLHAS_INICIAIS, camadasDoMago, lerPersonagem, novoIdDoPersonagem, personagemDe, temBarba,
+  type Escolhas, type Forma, type Linhagem,
 } from '@/lib/personagem/personagem';
 import { useAppStore } from '@/stores/appStore';
 import './criar-personagem.css';
@@ -19,6 +19,9 @@ const ETAPAS = [
 const FORMAS: readonly (readonly [Forma, string])[] = [['masculino', 'Mago'], ['feminino', 'Maga']];
 /** The bust, the same window `Mago` uses; portraits are still images, no animation. */
 const BUSTO = '257 40 350 467';
+
+const nomeDa = (elemento: Linhagem) => (elemento === 'tempo' ? 'Tempo' : ELEMENTS[elemento].name);
+const deDo = (elemento: Linhagem) => `${elemento === 'tempo' ? 'do' : 'de'} ${nomeDa(elemento)}`;
 
 /** A framed portrait of one appearance: the cards of the lineages and of the adornments. */
 function Cartao({ grupo, escolhas, marcado, nome, rotulo, onEscolher }: {
@@ -65,7 +68,7 @@ export default function CriarPersonagem() {
       <div className="cp-palco">
         <span className="cp-aura" aria-hidden="true" />
         <span className="cp-poeira" aria-hidden="true" />
-        <Mago key={`${camadasDoMago(escolhas).join()}-${atual.quadro}`} escolhas={escolhas} quadro={atual.quadro} giro="amplo" className="cp-mago" rotulo={`Seu mago de ${ELEMENTS[escolhas.elemento].name}`} />
+        <Mago key={`${camadasDoMago(escolhas).join()}-${atual.quadro}`} escolhas={escolhas} quadro={atual.quadro} giro="amplo" className="cp-mago" rotulo={`Seu mago ${deDo(escolhas.elemento)}`} />
         <span key={etapa} className="cp-veu" aria-hidden="true" />
         {!carta && <span className="cp-dica" aria-hidden="true">arraste para girar</span>}
         <button type="button" className="cp-sair" aria-label="Sair sem salvar" onClick={() => navigate('/santuario')}><X size={20} aria-hidden="true" /></button>
@@ -96,9 +99,9 @@ export default function CriarPersonagem() {
             {atual.id === 'linhagens' && FORMAS.map(([forma, nomeDaForma]) => (
               <fieldset key={forma} className="cp-secao">
                 <legend>{forma === 'masculino' ? 'Magos' : 'Magas'}</legend>
-                <div className="cp-grade">
+                <div className="cp-grade" data-colunas="5">
                   {ELEMENTOS_DO_MAGO.map((elemento) => (
-                    <Cartao key={elemento} grupo="linhagem" nome={ELEMENTS[elemento].name} rotulo={`${nomeDaForma} de ${ELEMENTS[elemento].name}`}
+                    <Cartao key={elemento} grupo="linhagem" nome={nomeDa(elemento)} rotulo={`${nomeDaForma} ${deDo(elemento)}`}
                       escolhas={{ ...escolhas, forma, elemento }} marcado={escolhas.forma === forma && escolhas.elemento === elemento}
                       onEscolher={() => setEscolhas((e) => ({ ...e, forma, elemento }))} />
                   ))}
@@ -116,7 +119,7 @@ export default function CriarPersonagem() {
                   ))}
                 </div>
               </fieldset>
-              {escolhas.forma === 'masculino' && <fieldset className="cp-secao">
+              {temBarba(escolhas) && <fieldset className="cp-secao">
                 <legend>Barba</legend>
                 <div className="cp-grade">
                   {([true, false] as const).map((barba) => (
@@ -133,7 +136,7 @@ export default function CriarPersonagem() {
                 <input className="cp-nome" aria-label="Nome" aria-describedby={nome.trim() ? undefined : 'cp-aviso'} value={nome} maxLength={40} autoComplete="off" enterKeyHint="done" placeholder="Nome" onChange={(e) => setNome(e.target.value)} />
                 {!nome.trim() && <p id="cp-aviso" className="cp-aviso">Dê um nome ao seu mago para continuar.</p>}
               </fieldset>
-              <p className="cp-resumo">{escolhas.forma === 'feminino' ? 'Maga' : 'Mago'} de {ELEMENTS[escolhas.elemento].name}. Tudo pode mudar depois, no Espelho.</p>
+              <p className="cp-resumo">{escolhas.forma === 'feminino' ? 'Maga' : 'Mago'} {deDo(escolhas.elemento)}. Tudo pode mudar depois, no Espelho.</p>
             </>}
           </div>
 
