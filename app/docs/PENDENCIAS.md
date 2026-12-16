@@ -267,6 +267,7 @@ Módulos da área Espiritualidade, começando pela astrologia numa página nova;
 7. [x] **Quíron, Lilith, Nodos e Parte da Fortuna** — 14/12/2026 · `65f3a14`, sem migração e sem pontos: os quatro aparecem com os astros, na lista e na roda (céu de hoje, meu mapa e mapa de cada pessoa); percentuais de elementos e qualidades; texto do signo em cada casa (ADR-013). Tabela do Quíron baixada do JPL Horizons com o "sim" de Matheus.
 8. [x] **Aspectos de Quíron e Lilith e a jornada dos Nodos** — 14/12/2026 · `c0bf49f`, sem migração e sem pontos: Quíron e Lilith fazem aspectos no céu de hoje, no meu mapa e no mapa de cada pessoa; área "A jornada dos Nodos" no meu mapa (ADR-013). Em seguida, Quíron e Lilith também nos trânsitos, nas dicas, nas relações e nos retornos (`46c27cb`).
 9. [ ] **Chakras** — módulo próprio (seção U). Desenho aprovado por Matheus em 16/12/2026, no [ADR-017](04-ADRs/ADR-017-Modulo-Chakras.md).
+10. [ ] **Órbitas** — pedido de Matheus em 16/12/2026, para depois do Liceu; sem migração e sem pontos. O mapa das órbitas com a posição de cada astro na data: todos juntos ou um só (inclusive Plutão), visto do Sol ou da Terra, retrógrados marcados no caminho, a Lua com a Terra e a direção do Sol, e controle de tempo. Abre pelo Céu de hoje, sem aba nova. Protótipo com dados reais, fora do código: [Órbitas dos astros](https://claude.ai/artifact/MyAxeCwMsAdTqB5PBiVjwQ) (privado de Matheus). O desenho entra no ADR-013 junto com o código.
 
 ## R. Oráculo: tarô (Matheus, 10/12/2026)
 
@@ -308,3 +309,13 @@ Os sete chakras, uma leitura de 21 frases, um foco por vez com o que fazer, e a 
 2. [x] **Fase 2, práticas** — respiração e meditação guiadas, yoga do catálogo e ciclo comum. Construída em 16/12/2026, com ritmos e durações aprovados por Matheus; publicada em 16/12/2026 (`af07e87`). A revisão dos textos segue em aberto.
 3. [x] **Fase 3, paralelos** — dados dos módulos, Maré e Lua ao lado das leituras, cartão no Santuário sem expor respostas. Publicada em 16/12/2026 (`f3ba96a`).
 4. [x] **Nova interface (Fábio, 16/12/2026)** — vitral no lugar da figura, aprovada e publicada a pedido de Fábio ("Publicar"), `f1a70a8`. Regras, frases e dados iguais. **Falta:** Fábio conferir no celular, e Matheus rever as frases curtas novas da tela ("O vitral espera a sua luz", "A janela está pronta", "Suas respostas não bastaram para mostrar um estado.").
+
+## V. Liceu: cursos e estudos (Matheus, 16/12/2026)
+
+Cursos, escola, faculdade e pós, com aulas nos Ciclos, provas e tarefas como encargos e sessão de estudo. Desenho, pontos e SQL em [ADR-018](04-ADRs/ADR-018-Modulo-Liceu.md).
+
+1. [x] **Aprovação do desenho** — 16/12/2026: dados, SQL e respostas no ADR-018.
+2. [ ] **Fase 1, base** — cursos, períodos, disciplinas, grade, recesso, "Aulas de hoje", provas e tarefas como encargos, sessão de estudo, cartões em Grandes Obras e no Santuário, sincronização e testes. Construída e testada no ramo `feat/liceu` em 16/12/2026; **aguarda o ok de Matheus para publicar**.
+3. [ ] **Fase 2, notas, faltas e calendário.**
+4. [ ] **Fase 3, conteúdos e anotações.**
+5. [ ] **Fase 4, formação e ligações** (Biblioteca, Cofre, Ofício).

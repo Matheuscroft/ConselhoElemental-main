@@ -203,6 +203,12 @@ export const SIGILOS: Record<string, Sigilo> = {
     nucleo: 'M5.5 11v3a6.5 6.5 0 0 0 13 0v-3Z',
     ornamento: 'M9 3.5L8 5.5L10 7L9 8.5 M15 3.5L14 5.5L16 7L15 8.5 M12 2h.01',
   },
+  // O liceu: o capelo com a borla.
+  liceu: {
+    traco: 'M2.5 9 12 4.5 21.5 9 12 13.5Z M6.5 11V16.5C9.5 19.1 14.5 19.1 17.5 16.5V11 M21.5 9v6.5',
+    nucleo: 'M12 7.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 1 0 0-2.4Z',
+    ornamento: 'M12 2h.01 M4 20.5h.01 M20 20.5h.01',
+  },
   // O cofre: a porta com o segredo no meio e os pés.
   cofre: {
     traco: 'M4 4.5h16v14H4Z M12 8a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7Z M12 8v2 M12 13v2 M8.5 11.5h2 M13.5 11.5h2 M6.5 18.5v2 M17.5 18.5v2',

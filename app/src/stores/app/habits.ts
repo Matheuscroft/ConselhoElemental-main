@@ -3,6 +3,7 @@ import { defaultRecurrenceConfig } from '@/lib/temporal/recurrence';
 import { dailyDateKey, validateDailyTracking } from '@/lib/cycles/daily-tracking';
 import { habitMatchesDate } from '@/lib/temporal/habit-schedule';
 import { oficioDevidoEm } from './oficio';
+import { CICLO_DE_AULAS, cicloNoDia, liceuDevidoEm } from './liceu';
 import { getSequencePositionForDate } from '@/lib/temporal/sequence-position';
 import type { Habit, Action } from '@/types';
 import { DEFAULT_SCORES, getAreaById } from '@/constants';
@@ -245,6 +246,8 @@ export const createHabitsSlice = (set: StoreSet, get: StoreGet) => ({
           if (habit.controlledBySequenceId) return false;
           // Ofício: the journey and its exceptions decide the day; a holiday, leave or day off is never pending (ADR-008, decisão 9).
           if (habit.sourceModule === 'modulo_oficio') return oficioDevidoEm(get(), habit, date);
+          // Liceu: the timetable, breaks and holidays decide the class days (ADR-018).
+          if (habit.sourceModule === 'modulo_liceu' && habit.sourceRefId === CICLO_DE_AULAS) return liceuDevidoEm(get(), habit, date);
           return habitMatchesDate(habit, date);
         });
 
@@ -269,7 +272,7 @@ export const createHabitsSlice = (set: StoreSet, get: StoreGet) => ({
             sequenceHabits.push(currentHabit);
           });
 
-        return [...standalone, ...sequenceHabits];
+        return [...standalone, ...sequenceHabits].map(habit => habit.sourceModule === 'modulo_liceu' && habit.sourceRefId === CICLO_DE_AULAS ? cicloNoDia(get(), habit, date) : habit);
       },
 
 }) satisfies Partial<AppState>;

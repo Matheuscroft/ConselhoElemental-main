@@ -301,6 +301,8 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
 
         const targetHabit = findHabitById(state.habits, habitId);
         if (!targetHabit) return 0;
+        // Liceu (ADR-018): the day's completion comes from the recorded classes and study minutes, not from this engine.
+        if (targetHabit.sourceModule === 'modulo_liceu') return get().concluirCicloDoLiceu(targetHabit, completionAt, timeSpentMinutes, !!metadata?.timedSeconds);
         // Cofre (ADR-016): a bill's cycle is done once per due date, not once per day (two may be paid on the same day).
         const conta = targetHabit.sourceModule === 'modulo_cofre' && targetHabit.sourceRefId !== REVISAO && cicloDoCofre(state.habits, targetHabit.sourceRefId ?? '')?.id === habitId
           ? state.cofreItens.find((item) => item.id === targetHabit.sourceRefId) : undefined;
@@ -503,6 +505,8 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
         const cicloDeConta = get().habits.find((item) => item.id === habitId && item.sourceModule === 'modulo_cofre' && item.sourceRefId !== REVISAO);
         const conta = cicloDeConta && get().cofreItens.find((item) => item.id === cicloDeConta.sourceRefId);
         const periodosPagos = conta ? cicloDeConta!.completions.filter(alvo).map((c) => c.contaPeriodo ?? periodoDoCiclo(conta, completionDay(c))) : [];
+        const doLiceu = get().habits.find((item) => item.id === habitId && item.sourceModule === 'modulo_liceu');
+        if (doLiceu) { get().desfazerCicloDoLiceu(doLiceu, new Date(completionDate)); return; }
         // Ofício: the day that was credited from the planned journey leaves with the completion (what came from the ponto stays).
         const oficioHabit = get().habits.find((item) => item.id === habitId && item.sourceModule === 'modulo_oficio');
         if (oficioHabit) get().soltarPrevistosDoOficio(oficioHabit, new Date(completionDate));

@@ -11,14 +11,17 @@ export function useCalendarioLocal(): number {
 /** Busca, uma vez por sessão, o calendário de cada cidade de trabalho cadastrada. Não desenha nada. */
 export function CarregadorDeFeriados() {
   const oficios = useAppStore(state => state.workJobs);
+  const liceu = useAppStore(state => state.liceuItens);
   useEffect(() => {
     const vistos = new Set<string>();
-    for (const oficio of oficios) {
-      if (!oficio.cidade || vistos.has(oficio.cidade.ibge)) continue;
-      vistos.add(oficio.cidade.ibge);
-      void carregarCalendarioLocal(oficio.cidade);
+    // Os cursos do Liceu também têm cidade, para os feriados das aulas.
+    const cidades = [...oficios.map(item => item.cidade), ...liceu.map(item => item.kind === 'curso' ? item.cidade : undefined)];
+    for (const cidade of cidades) {
+      if (!cidade || vistos.has(cidade.ibge)) continue;
+      vistos.add(cidade.ibge);
+      void carregarCalendarioLocal(cidade);
     }
-  }, [oficios]);
+  }, [oficios, liceu]);
   useVigiaDoPonto();
   return null;
 }

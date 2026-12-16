@@ -11,6 +11,8 @@
  */
 import { operationalDateKey, recurrenceMatchesDate } from '../temporal/recurrence';
 import { chaveDoDia, previstoDoDia, type Excecao, type Oficio } from '../oficio/jornada';
+import { aulasDoDia } from '../liceu/grade';
+import type { ItemDoLiceu } from '../liceu/tipos';
 import { isPeriodHabit, occurrenceOf, stampInPeriod, timesOf } from '../temporal/periodo';
 import { semArea } from '../areas/sem-area';
 import type { ElementId, RecurrenceConfig, RecurrenceType } from '@/types';
@@ -53,7 +55,7 @@ const schedule = (item: Data) => ({ recurrenceType: item.recurrenceType as Recur
   createdAt: item.createdAt as string, startDate: item.startDate as string | undefined });
 
 /** What was due on a day, by the same rules as the agenda (temporal selectors). */
-export function dueOnDate(state: { habits?: unknown; cycleSequences?: unknown; tasks?: unknown; workJobs?: unknown; workExceptions?: unknown }, dayKey: string): DueItem[] {
+export function dueOnDate(state: { habits?: unknown; cycleSequences?: unknown; tasks?: unknown; workJobs?: unknown; workExceptions?: unknown; liceuItens?: unknown }, dayKey: string): DueItem[] {
   const day = dateOfKey(dayKey);
   const due: DueItem[] = [];
   for (const habit of list(state.habits)) {
@@ -63,6 +65,11 @@ export function dueOnDate(state: { habits?: unknown; cycleSequences?: unknown; t
       const oficio = (list(state.workJobs) as unknown as Oficio[]).find(item => item.id === habit.sourceRefId);
       if (!oficio || previstoDoDia(oficio, list(state.workExceptions) as unknown as Excecao[], chaveDoDia(day)).minutos <= 0) continue;
       due.push({ ref: `habit:${habit.id}`, element: 'fogo' });
+      continue;
+    }
+    // Liceu (ADR-018): the classes ciclo is due only on days with a class (breaks and holidays take them out).
+    if (habit.sourceModule === 'modulo_liceu' && habit.sourceRefId === 'aulas') {
+      if (aulasDoDia(list(state.liceuItens) as unknown as ItemDoLiceu[], dayKey).length) due.push({ ref: `habit:${habit.id}`, element: 'ar' });
       continue;
     }
     // Sem área, no element (Matheus, 10/12/2026): its milestones wait until it gets an area.

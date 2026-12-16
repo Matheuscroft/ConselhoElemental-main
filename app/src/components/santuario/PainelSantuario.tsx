@@ -10,6 +10,7 @@ import { CartaoBotica } from './CartaoBotica';
 import { CartaoCaldeirao } from './CartaoCaldeirao';
 import { CartaoHidratacao } from './CartaoHidratacao';
 import { CartaoIdiomas } from './CartaoIdiomas';
+import { CartaoLiceu } from './CartaoLiceu';
 import { CartaoCofre } from './CartaoCofre';
 import { CartaoChakras } from './CartaoChakras';
 import { CartaoOraculo } from './CartaoOraculo';
@@ -21,7 +22,7 @@ import { CartaoOficio } from './CartaoOficio';
 import { CartaoTreino } from './CartaoTreino';
 import './painel-santuario.css';
 
-const CORPOS: Record<CartaoId, (props: { tamanho: TamanhoCartao }) => ReactElement> = { botica: CartaoBotica, treino: CartaoTreino, hidratacao: CartaoHidratacao, leitura: CartaoLeitura, mare: CartaoMare, oficio: CartaoOficio, repouso: CartaoRepouso, alimentacao: CartaoCaldeirao, idiomas: CartaoIdiomas, oraculo: CartaoOraculo, metas: CartaoMetas, astrolabio: CartaoAstrolabio, cofre: CartaoCofre, chakras: CartaoChakras };
+const CORPOS: Record<CartaoId, (props: { tamanho: TamanhoCartao }) => ReactElement> = { botica: CartaoBotica, treino: CartaoTreino, hidratacao: CartaoHidratacao, leitura: CartaoLeitura, mare: CartaoMare, oficio: CartaoOficio, repouso: CartaoRepouso, alimentacao: CartaoCaldeirao, idiomas: CartaoIdiomas, oraculo: CartaoOraculo, metas: CartaoMetas, astrolabio: CartaoAstrolabio, cofre: CartaoCofre, chakras: CartaoChakras, liceu: CartaoLiceu };
 const SEGURAR_MS = 450, TOLERANCIA_PX = 8, LIMIAR = 0.4;
 
 interface Gesto {

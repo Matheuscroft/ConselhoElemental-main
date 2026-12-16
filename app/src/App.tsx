@@ -62,6 +62,8 @@ const Cofre = lazy(() => import('@/pages/Cofre'));
 const Chakras = lazy(() => import('@/pages/Chakras'));
 const Biblioteca = lazy(() => import('@/pages/Biblioteca'));
 const Idiomas = lazy(() => import('@/pages/Idiomas'));
+const Liceu = lazy(() => import('@/pages/Liceu'));
+const LiceuCurso = lazy(() => import('@/pages/LiceuCurso'));
 const IdiomaDetalhe = lazy(() => import('@/pages/IdiomaDetalhe'));
 const Oraculo = lazy(() => import('@/pages/Oraculo'));
 const Astrolabio = lazy(() => import('@/pages/Astrolabio'));
@@ -180,6 +182,8 @@ function App() {
             <Route path="/dominios/yoga" element={<Navigate to="/fitness?modalidade=yoga" replace />} />
             <Route path="/idiomas" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando Idiomas…</p>}><Idiomas /></Suspense>} />
             <Route path="/idiomas/:idiomaId" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando Idiomas…</p>}><IdiomaDetalhe /></Suspense>} />
+            <Route path="/liceu" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando o Liceu…</p>}><Liceu /></Suspense>} />
+            <Route path="/liceu/:cursoId" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando o Liceu…</p>}><LiceuCurso /></Suspense>} />
             <Route path="/oraculo" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando o Oráculo…</p>}><Oraculo /></Suspense>} />
             <Route path="/dominios/yoga" element={<Navigate to="/fitness?modalidade=yoga" replace />} />
             <Route path="/dominios/yoga/:poseId" element={<YogaPoseDetail />} />

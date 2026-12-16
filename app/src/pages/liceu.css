@@ -1,0 +1,38 @@
+/* Liceu: cursos, disciplinas, aulas do dia e estudo. Acento: ar. Celular primeiro. */
+.liceu { --liceu: var(--element-ar, rgb(var(--el-gold))); color: rgb(var(--el-text)); min-width: 0; max-width: 100%; padding-bottom: 16px; overflow-wrap: anywhere; }
+.liceu :is(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
+.liceu-topo { margin: 8px 0 var(--ds-ritmo-secao); }
+.liceu-topo h1 { margin: 0 0 6px; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; }
+.liceu-nota, .liceu-topo p, .liceu small { margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+.liceu-erro { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
+.liceu-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.liceu-cartao { display: grid; gap: 8px; min-width: 0; padding: 14px; border: 1px solid color-mix(in srgb, var(--liceu) 30%, transparent); border-radius: var(--ds-radius-panel, 24px); background: var(--ds-surface-raised); color: inherit; text-decoration: none; }
+a.liceu-cartao:hover { border-color: var(--liceu); }
+.liceu-cartao strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); }
+.liceu-barra { display: block; height: 6px; border-radius: 999px; background: rgb(var(--el-muted) / .22); overflow: hidden; }
+.liceu-barra i { display: block; height: 100%; background: var(--liceu); }
+.liceu-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.liceu-acoes .ds-botao, .liceu-marcas button { min-height: 44px; }
+
+.liceu-aula { display: grid; gap: 8px; min-width: 0; padding: 10px 0; border-top: 1px solid var(--ds-fio); }
+.liceu-aula:first-child { border-top: 0; padding-top: 0; }
+.liceu-marcas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.liceu-marcas button { padding: 6px; font-size: var(--ds-text-small); color: inherit; background: transparent; border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control, 12px); cursor: pointer; }
+.liceu-marcas button[aria-pressed='true'] { border-color: var(--liceu); background: color-mix(in srgb, var(--liceu) 20%, transparent); color: var(--liceu); }
+.liceu-marcas button:disabled { opacity: .5; cursor: default; }
+
+.liceu-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+.liceu-duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 10px; align-items: end; }
+.liceu-form label { display: grid; gap: 4px; min-width: 0; font-size: var(--ds-text-small); }
+.liceu :is(input:not([type='checkbox']), select, textarea) { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 8px 12px; font-size: var(--ds-text-body); color: inherit; background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control, 12px); }
+.liceu textarea { min-height: 96px; }
+.liceu option { background: rgb(var(--el-canvas)); color: rgb(var(--el-text)); }
+.liceu-janela { max-height: 90dvh; overflow-y: auto; }
+
+.liceu details > summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; color: rgb(var(--el-gold)); font-size: var(--ds-text-small); }
+.liceu details.liceu-cartao > summary { color: inherit; justify-content: space-between; flex-wrap: wrap; }
+.liceu-linha { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; min-height: 44px; }
+.liceu-linha > span, .liceu-linha > label { min-width: 0; }
+.liceu-linha > label { display: flex; align-items: center; gap: 10px; flex: 1; min-height: 44px; cursor: pointer; }
+.liceu-linha input[type='checkbox'] { width: 22px; height: 22px; flex: none; }
+.liceu-linha .ds-elo { flex: none; }

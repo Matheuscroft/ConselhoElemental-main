@@ -296,6 +296,34 @@ export interface AppState {
   removerMeta: (id: string) => void;
 
   // ========== COFRE (src/stores/app/cofre.ts) ==========
+  // Liceu (ADR-018).
+  liceuItens: import('@/lib/liceu/tipos').ItemDoLiceu[];
+  liceuRegistros: import('@/lib/liceu/tipos').RegistroDoLiceu[];
+  addCurso: (entrada: import('./liceu').EntradaDeCurso) => import('@/lib/liceu/tipos').Curso;
+  updateCurso: (id: string, entrada: import('./liceu').EntradaDeCurso) => void;
+  removerCurso: (id: string) => void;
+  concluirCurso: (id: string) => number;
+  reabrirCurso: (id: string) => void;
+  addPeriodo: (cursoId: string, nome: string) => import('@/lib/liceu/tipos').Periodo;
+  removerPeriodo: (id: string) => void;
+  addDisciplinas: (cursoId: string, periodoId: string | null, nomes: readonly string[]) => number;
+  updateDisciplina: (id: string, mudanca: Partial<Pick<import('@/lib/liceu/tipos').Disciplina, 'nome' | 'areaTema' | 'esforco' | 'situacao' | 'idiomaId' | 'paiId'>>) => void;
+  removerDisciplina: (id: string) => void;
+  addHorario: (disciplinaId: string, entrada: { diaDaSemana: number; inicio: string; fim: string; sala?: string }) => import('@/lib/liceu/tipos').Horario;
+  removerHorario: (id: string) => void;
+  addRecesso: (cursoId: string, entrada: { de: string; ate: string; nome?: string }) => void;
+  removerRecesso: (id: string) => void;
+  addLicoes: (disciplinaId: string, titulos: readonly string[]) => number;
+  marcarLicao: (id: string, assistida: boolean) => void;
+  removerLicao: (id: string) => void;
+  marcarAula: (horarioId: string, dia: string, marca: import('@/lib/liceu/tipos').Marca | null, conteudo?: string) => void;
+  registrarEstudoDoLiceu: (dia: string, disciplinaId: string | null, minutos: number) => void;
+  removerEstudo: (id: string) => void;
+  planejarEstudo: (plano: import('./liceu').PlanoDoLiceu | null) => void;
+  concluirCicloDoLiceu: (habit: Habit, date: Date, minutos: number, cronometrado: boolean) => number;
+  desfazerCicloDoLiceu: (habit: Habit, date: Date) => void;
+  acertarLiceu: () => void;
+  addEncargoDoLiceu: (disciplinaId: string, entrada: import('./liceu').EntradaDeEncargo) => Task;
   cofreItens: ItemDoCofre[];
   cofreLancamentos: LancamentoDoCofre[];
   addItemDoCofre: (entrada: EntradaDeItem) => ItemDoCofre;

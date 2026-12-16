@@ -21,7 +21,7 @@ const record = (value: unknown): value is Data => !!value && typeof value === 'o
 export const SYNC_TABLES = ['profile', 'actions', 'goals', 'goal_items', 'sequences', 'sequence_items', 'events', 'drafts',
   'custom_areas', 'workout_exercises', 'workout_templates', 'workout_sessions', 'body_measurements', 'workout_ratings', 'books', 'mood_entries',
   'work_jobs', 'work_exceptions', 'work_shifts', 'sleep_entries', 'food_entries', 'pantry_foods', 'languages', 'oracle_entries', 'period_goals', 'astro_entries',
-  'finance_items', 'finance_entries', 'chakra_entries'] as const;
+  'finance_items', 'finance_entries', 'chakra_entries', 'study_items', 'study_records'] as const;
 export type SyncTable = typeof SYNC_TABLES[number];
 
 export interface SyncRow {
@@ -178,6 +178,9 @@ export function toRecords(states: SavedStates): SyncRow[] {
   items(core.cofreLancamentos ?? [], 'cofreLancamentos').forEach((item, index) => add('finance_entries', idOf(item, 'cofreLancamentos'), idOf(item, 'cofreLancamentos', 'kind'), null, index, item));
   // Chakras (ADR-017): one row per reading. What the next phases keep in the same list says so in `tipo`.
   items(core.leiturasDosChakras ?? [], 'leiturasDosChakras').forEach((item, index) => add('chakra_entries', idOf(item, 'leiturasDosChakras'), item.tipo === 'pratica' || item.tipo === 'nota' ? item.tipo : 'leitura', null, index, item));
+  // Liceu (ADR-018): what is registered in one table, what happens (classes, study minutes) in another.
+  items(core.liceuItens ?? [], 'liceuItens').forEach((item, index) => add('study_items', idOf(item, 'liceuItens'), idOf(item, 'liceuItens', 'kind'), typeof item.paiId === 'string' ? item.paiId : null, index, item));
+  items(core.liceuRegistros ?? [], 'liceuRegistros').forEach((item, index) => add('study_records', idOf(item, 'liceuRegistros'), idOf(item, 'liceuRegistros', 'kind'), typeof item.paiId === 'string' ? item.paiId : null, index, item));
   items(core.customAreas, 'customAreas').forEach((item, index) => add('custom_areas', idOf(item, 'customAreas'), 'area', null, index, item));
   if (!record(core.customSubareas)) fail('customSubareas não é um objeto');
   const subareas = core.customSubareas as Data;
@@ -275,6 +278,8 @@ export function fromRecords(rows: readonly SyncRow[]): SavedStates {
     ...(of('finance_items').length ? { cofreItens: datas('finance_items') } : {}),
     ...(of('finance_entries').length ? { cofreLancamentos: datas('finance_entries') } : {}),
     ...(of('chakra_entries').length ? { leiturasDosChakras: datas('chakra_entries') } : {}),
+    ...(of('study_items').length ? { liceuItens: datas('study_items') } : {}),
+    ...(of('study_records').length ? { liceuRegistros: datas('study_records') } : {}),
     user: profile.user,
     onboarding: profile.onboarding,
     customSubareas: subareas,

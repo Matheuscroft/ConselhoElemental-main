@@ -17,6 +17,8 @@ import React, { useMemo, useState } from 'react';
 import { CapaDeAba } from '@/components/ui/CapaDeAba';
 import { APP_ROUTES } from '@/lib/app-routes';
 import { AppLayout } from '@/components/layout';
+import { CartaoDeCurso } from '@/components/liceu/CartaoDeCurso';
+import { cursosDe } from '@/lib/liceu/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { getAreaById } from '@/constants';
 import {
@@ -53,6 +55,9 @@ export const GrandesObras: React.FC = () => {
   const [showCreateProject, setShowCreateProject] = useState(false);
   const [newProjectTitle, setNewProjectTitle] = useState('');
 
+  // Liceu (ADR-018): as Grandes Obras só listam os cursos; nenhuma obra é criada para eles.
+  const liceuItens = useAppStore(state => state.liceuItens);
+  const cursos = cursosDe(liceuItens);
   const activeProjects = projects.filter(p => p.status === 'active');
   const completedProjects = projects.filter(p => p.status === 'completed');
   const archivedProjects = projects.filter(p => p.status === 'archived');
@@ -109,6 +114,14 @@ export const GrandesObras: React.FC = () => {
           <span className="ds-contagem">{activeProjects.length}</span>
         </div>
         <ProjectList projects={activeProjects} trilhas={trilhas} onSelect={openProjectDetail} onCreate={() => setShowCreateProject(true)} />
+
+        {cursos.length > 0 && <section className="liceu" aria-label="Cursos do Liceu">
+          <div className="ds-secao">
+            <h2>Cursos do Liceu</h2>
+            <span className="ds-contagem">{cursos.length}</span>
+          </div>
+          <ul className="liceu-lista">{cursos.map(curso => <li key={curso.id}><CartaoDeCurso curso={curso} /></li>)}</ul>
+        </section>}
 
         <details className="ds-grupo">
           <summary>
