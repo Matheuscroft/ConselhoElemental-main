@@ -233,3 +233,11 @@ test('o relógio da noite, a lua e o "vou dormir"', async () => {
   assert.equal(lerDeitada('lixo', agora), null);
   assert.equal(lerDeitada(null, agora), null);
 });
+
+test('o ritmo faz a média das horas pela volta do relógio', async () => {
+  const { mediaDeHorario, relogioEm, ritmo } = await import('../../src/lib/repouso/relogio.ts');
+  assert.equal(relogioEm(mediaDeHorario([23 * 60, 60])), '00:00');
+  const noite = (dia, de, ate) => ({ minutos: 480, inicio: new Date(2026, 11, dia - 1, de).toISOString(), fim: new Date(2026, 11, dia, ate).toISOString() });
+  assert.equal(ritmo([noite(10, 23, 7), noite(11, 23, 7)]), null);
+  assert.deepEqual(ritmo([noite(10, 23, 7), noite(11, 23, 7), noite(12, 23, 7)]), { media: 480, dorme: '23:00', acorda: '07:00' });
+});

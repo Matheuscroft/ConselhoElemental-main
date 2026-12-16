@@ -1,5 +1,5 @@
 /** A geometria do relógio da noite (24 h, meia-noite no alto) e da lua, e o "vou dormir" guardado só neste aparelho. */
-import { LIMITES } from './noites.ts';
+import { LIMITES, type RegistroDeSono } from './noites.ts';
 
 export const MINUTOS_DO_DIA = 24 * 60;
 
@@ -24,6 +24,26 @@ export function lua(fracao: number, raio: number, centro: number): string {
 }
 
 export const minutoDoDia = (data: Date): number => data.getHours() * 60 + data.getMinutes();
+
+export const NOITES_PARA_RITMO = 3;
+
+/** A média de horas do relógio, pela volta: 23h e 1h dão meia-noite, não meio-dia. */
+export function mediaDeHorario(minutos: readonly number[]): number {
+  let x = 0, y = 0;
+  for (const minuto of minutos) { const a = (minuto / MINUTOS_DO_DIA) * 2 * Math.PI; x += Math.cos(a); y += Math.sin(a); }
+  return Math.round((Math.atan2(y, x) / (2 * Math.PI)) * MINUTOS_DO_DIA + MINUTOS_DO_DIA) % MINUTOS_DO_DIA;
+}
+export const relogioEm = (minuto: number): string => `${String(Math.floor(minuto / 60)).padStart(2, '0')}:${String(minuto % 60).padStart(2, '0')}`;
+
+/** Duração média e horários de costume das noites dadas; nulo com poucas noites para dizer algo. */
+export function ritmo(noites: readonly RegistroDeSono[]): { media: number; dorme: string; acorda: string } | null {
+  if (noites.length < NOITES_PARA_RITMO) return null;
+  return {
+    media: Math.round(noites.reduce((soma, noite) => soma + noite.minutos, 0) / noites.length),
+    dorme: relogioEm(mediaDeHorario(noites.map(noite => minutoDoDia(new Date(noite.inicio))))),
+    acorda: relogioEm(mediaDeHorario(noites.map(noite => minutoDoDia(new Date(noite.fim))))),
+  };
+}
 
 const CHAVE = 'ce:repouso:deitei';
 

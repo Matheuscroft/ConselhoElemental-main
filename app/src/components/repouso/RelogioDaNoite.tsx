@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { duracao } from '@/lib/repouso/noites';
-import { MINUTOS_DO_DIA, arco, lua, ponto } from '@/lib/repouso/relogio';
+import { arco, lua, ponto } from '@/lib/repouso/relogio';
 
 const C = 120;
 const HORAS = [[0, '0h'], [6, '6h'], [12, '12h'], [18, '18h']] as const;
@@ -14,7 +14,7 @@ export function RelogioDaNoite({ inicio, minutos, meta, rotulo, legenda }: {
 }) {
   const id = useId().replace(/:/g, '');
   const bateu = minutos >= meta;
-  const fim = inicio === null ? null : ponto(inicio + minutos, 92, C), marca = inicio === null ? null : ponto(inicio + meta, 92, C);
+  const fim = inicio === null ? null : ponto(inicio + minutos, 92, C), marca = inicio === null ? null : [ponto(inicio + meta, 82, C), ponto(inicio + meta, 105, C)] as const;
   return <svg className="repouso-relogio" data-estado={inicio === null ? 'vazio' : bateu ? 'meta' : 'curta'} viewBox="0 0 240 252" role="img" aria-label={`${rotulo}. ${legenda}`}>
     <defs>
       <linearGradient id={`${id}-latao`} x1="0" y1="0" x2="1" y2="1">
@@ -42,15 +42,16 @@ export function RelogioDaNoite({ inicio, minutos, meta, rotulo, legenda }: {
       <circle cx={C} cy={C} r="92" fill="none" stroke="#f4eacb" strokeOpacity=".08" strokeWidth="9" />
       {inicio === null ? null : <>
         <path className="repouso-relogio-arco" d={arco(inicio, minutos, 92, C)} pathLength={1} fill="none" strokeWidth="9" strokeLinecap="round" />
-        <circle cx={marca!.x} cy={marca!.y} r="3.5" fill="#f3dc97" stroke="#0a1022" strokeWidth="1.5" />
         {[ponto(inicio, 92, C), fim!].map((p, i) => <circle key={i} cx={p.x} cy={p.y} r="7" fill="#0f1730" stroke="#f3dc97" strokeWidth="1.5" />)}
         <circle cx={ponto(inicio, 92, C).x} cy={ponto(inicio, 92, C).y} r="2.5" fill="#f3dc97" />
         <circle cx={fim!.x} cy={fim!.y} r="3" fill="#f7b955" />
+        {/* Onde a meta se completa: um traço que atravessa o arco, por cima dos pontos. */}
+        <line x1={marca![0].x} y1={marca![0].y} x2={marca![1].x} y2={marca![1].y} stroke="#f3dc97" strokeWidth="2.5" strokeLinecap="round" />
       </>}
       <circle cx={C} cy={C - 22} r="17" fill="#f4eacb" fillOpacity=".08" stroke="#f4eacb" strokeOpacity=".25" />
       {inicio !== null && <path d={lua(Math.min(1, minutos / meta), 17, 0)} transform={`translate(${C} ${C - 22})`} fill="#f4eacb" />}
       <text x={C} y={C + 20} textAnchor="middle" fontSize="28" fill="#f6efdc" style={{ fontFamily: 'var(--ds-font-heading)' }}>{inicio === null ? '–' : duracao(minutos)}</text>
-      <text x={C} y={C + 40} textAnchor="middle" fontSize="11" fill="#b9a878">meta {duracao(meta % MINUTOS_DO_DIA)}</text>
+      <text x={C} y={C + 40} textAnchor="middle" fontSize="11" fill="#b9a878">meta {duracao(meta)}</text>
     </g>
   </svg>;
 }

@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ChevronLeft, ChevronRight, Flame, Minus, Moon, PencilLine, Plus, Sunrise, Trash2 } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
@@ -11,10 +11,10 @@ import { SonoCurto } from '@/components/repouso/SonoCurto';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import {
   AREA_SONO, BASE_DO_REPOUSO, DIAS_PARA_TRAS, NOITES_PARA_APOIO, PASSO_DA_META, QUALIDADES, abaixoDaMeta, bateuAMeta, chaveDoDia, cochilosDoDia,
-  dataDaChave, diasAntes, duracao, faixaDaMeta, horaLocal, idadeEm, metaEm, noiteDoDia, sugerirProfissional, lerRepouso,
+  dataDaChave, diasAntes, duracao, faixaDaMeta, horaLocal, idadeEm, metaEm, noiteDoDia, sugerirProfissional, lerRepouso, ultimosDias,
   type RegistroDeSono as Registro, type TipoDeSono,
 } from '@/lib/repouso/noites';
-import { deitada, deitar, levantar, minutoDoDia } from '@/lib/repouso/relogio';
+import { deitada, deitar, levantar, minutoDoDia, ritmo } from '@/lib/repouso/relogio';
 import { useZodiacPreference } from '@/lib/sanctuary/zodiac';
 import { repousoNosCiclos } from '@/stores/app/repouso';
 import { useAppStore } from '@/stores/appStore';
@@ -45,6 +45,13 @@ export function Repouso() {
   });
   const [apagar, setApagar] = useState<Registro | 'todos' | null>(null), [mensagem, setMensagem] = useState('');
   const [deitouEm, setDeitouEm] = useState(() => deitada());
+  // A vela queima com a tela aberta: redesenha a cada minuto enquanto ela está acesa.
+  const [, setTique] = useState(0);
+  useEffect(() => {
+    if (!deitouEm) return;
+    const relogio = setInterval(() => setTique(n => n + 1), 60_000);
+    return () => clearInterval(relogio);
+  }, [deitouEm]);
   const [periodoDasBarras, setPeriodo] = useState<7 | 30>(7);
   const [curtoDispensado, setCurtoDispensado] = useState(() => ler(CHAVE_DO_SONO_CURTO) !== null);
   const [curtoAberto, setCurtoAberto] = useState(false);
@@ -70,7 +77,7 @@ export function Repouso() {
     const salvo = noiteDoDia(useAppStore.getState().sleepEntries, dia);
     setMensagem(form?.tipo === 'cochilo' ? 'Cochilo guardado.'
       : !bateuAMeta(salvo) ? `Noite guardada. Faltaram ${duracao((salvo?.metaMinutos ?? 0) - (salvo?.minutos ?? 0))} para a meta.`
-      : ciclo ? `Noite guardada. Meta batida: +${BASE_DO_REPOUSO} de Terra no ciclo.` : 'Noite guardada. Meta batida.');
+      : ciclo ? `Noite guardada: +${BASE_DO_REPOUSO} de Terra no ciclo.` : 'Noite guardada.');
   };
 
   if (form) return <AppLayout><div className="elemental-system repouso">
@@ -78,17 +85,20 @@ export function Repouso() {
   </div></AppLayout>;
 
   const linha = (registro: Registro) => <li key={registro.id}>
-    <div><strong>{registro.tipo === 'noite' ? 'Noite' : 'Cochilo'}: {duracao(registro.minutos)}</strong>
-      <small>{horaLocal(registro.inicio)} às {horaLocal(registro.fim)} · {registro.origem === 'manual' ? 'informado por você' : 'pulseira'}</small>
-      {registro.tipo === 'noite' && registro.metaMinutos !== null && <small data-meta={bateuAMeta(registro) ? 'sim' : 'nao'}>{bateuAMeta(registro) ? `Bateu a meta de ${duracao(registro.metaMinutos)}` : `Faltaram ${duracao(registro.metaMinutos - registro.minutos)} para a meta de ${duracao(registro.metaMinutos)}`}</small>}
-      {registro.qualidade !== null && <small>Qualidade: {QUALIDADES[registro.qualidade - 1].toLowerCase()}</small>}
-      {registro.latenciaMinutos !== null && <small>Pegou no sono em {registro.latenciaMinutos} min</small>}
-      {registro.despertares !== null && <small>Acordou {registro.despertares} {registro.despertares === 1 ? 'vez' : 'vezes'}</small>}
-      {registro.nota && <p className="repouso-nota">{registro.nota}</p>}</div>
-    <div className="repouso-acoes">
-      <button type="button" className="ds-elo" onClick={() => setForm({ tipo: registro.tipo, editando: registro })}><PencilLine size={16} aria-hidden="true" />Editar</button>
-      <button type="button" className="ds-elo" onClick={() => setApagar(registro)}><Trash2 size={16} aria-hidden="true" />Apagar</button>
-    </div></li>;
+    <div className="repouso-registro-cabeca">
+      {registro.tipo === 'noite' ? <Moon size={18} aria-hidden="true" /> : <Sunrise size={18} aria-hidden="true" />}
+      <p><strong>{registro.tipo === 'noite' ? 'Noite' : 'Cochilo'} de {duracao(registro.minutos)}</strong>
+        <small>{horaLocal(registro.inicio)} às {horaLocal(registro.fim)}{registro.origem === 'manual' ? '' : ' · pulseira'}</small></p>
+      <button type="button" className="ds-elo" aria-label={`Editar ${registro.tipo}`} onClick={() => setForm({ tipo: registro.tipo, editando: registro })}><PencilLine size={18} aria-hidden="true" /></button>
+      <button type="button" className="ds-elo" aria-label={`Apagar ${registro.tipo}`} onClick={() => setApagar(registro)}><Trash2 size={18} aria-hidden="true" /></button>
+    </div>
+    {(registro.qualidade !== null || registro.latenciaMinutos !== null || registro.despertares !== null) && <p className="repouso-fichas">
+      {registro.qualidade !== null && <span>{QUALIDADES[registro.qualidade - 1]}</span>}
+      {registro.latenciaMinutos !== null && <span>Dormiu em {registro.latenciaMinutos} min</span>}
+      {registro.despertares !== null && <span>Acordou {registro.despertares} {registro.despertares === 1 ? 'vez' : 'vezes'}</span>}
+    </p>}
+    {registro.nota && <p className="repouso-nota">{registro.nota}</p>}
+  </li>;
 
   const acordei = () => {
     if (!deitouEm) return;
@@ -99,6 +109,7 @@ export function Repouso() {
   const metaDoDia = noite?.metaMinutos ?? meta;
   const despertar = deitouEm ? new Date(deitouEm.getTime() + meta * 60_000) : null;
   const queimado = deitouEm ? Math.min(1, (agora.getTime() - deitouEm.getTime()) / 60_000 / meta) : 0;
+  const costume = ritmo(ultimosDias(registros, agora, periodoDasBarras).flatMap(item => item.noite ? [item.noite] : []));
   const situacao = !noite ? (selecionado === hoje ? 'A noite de hoje espera o registro.' : 'Sem registro neste dia.')
     : bateuAMeta(noite) ? 'Lua cheia: meta batida.' : `Faltaram ${duracao(metaDoDia - noite.minutos)} para a lua encher.`;
 
@@ -127,7 +138,7 @@ export function Repouso() {
       </section>
 
       {deitouEm && despertar && <aside className="repouso-vela" aria-label="Vela da noite">
-        <p><Flame size={18} aria-hidden="true" className="repouso-chama" />Vela acesa desde {horaLocal(deitouEm.toISOString())}. A meta se completa às {horaLocal(despertar.toISOString())}.</p>
+        <p><Flame size={18} aria-hidden="true" className="repouso-chama" />Vela acesa desde {horaLocal(deitouEm.toISOString())}. {queimado >= 1 ? 'A meta já se completou.' : `A meta se completa às ${horaLocal(despertar.toISOString())}.`}</p>
         <span className="repouso-pavio" aria-hidden="true"><i style={{ inlineSize: `${queimado * 100}%` }} /></span>
         <div className="repouso-acoes">
           <button type="button" className="ds-botao" data-tipo="secundario" onClick={acordei}><Sunrise size={16} aria-hidden="true" />Acordei</button>
@@ -138,7 +149,7 @@ export function Repouso() {
       <section aria-labelledby={`${id}-dia`} className="repouso-palco">
         <div className="repouso-palco-cabeca">
           <h2 id={`${id}-dia`}>{rotuloDoDia(selecionado, hoje)}</h2>
-          {selecionado !== hoje && <button type="button" className="ds-elo" onClick={() => { setFimDaFaixa(new Date()); escolher(hoje); }}>Voltar para hoje</button>}
+          {selecionado !== hoje && <button type="button" className="ds-elo" onClick={() => { setFimDaFaixa(new Date()); escolher(hoje); }}>Ir para hoje</button>}
         </div>
         <RelogioDaNoite key={`${selecionado}-${noite?.id ?? ''}`} inicio={noite ? minutoDoDia(new Date(noite.inicio)) : null} minutos={noite?.minutos ?? 0} meta={metaDoDia}
           rotulo={rotuloDoDia(selecionado, hoje)} legenda={noite ? `Dormiu ${duracao(noite.minutos)}, das ${horaLocal(noite.inicio)} às ${horaLocal(noite.fim)}` : 'Sem registro'} />
@@ -172,6 +183,11 @@ export function Repouso() {
           <button type="button" className="ds-elo" onClick={() => setPeriodo(periodoDasBarras === 7 ? 30 : 7)}>Ver {periodoDasBarras === 7 ? 'o mês' : 'a semana'}</button></div>
         <Barras registros={registros} dias={periodoDasBarras} />
         <p className="repouso-dica">O traço dourado é a meta de cada noite.</p>
+        {costume && <dl className="repouso-ritmo" aria-label={`Seu ritmo nos últimos ${periodoDasBarras} dias`}>
+          <div><dt>Média</dt><dd>{duracao(costume.media)}</dd></div>
+          <div><dt>Costuma dormir</dt><dd>{costume.dorme}</dd></div>
+          <div><dt>Costuma acordar</dt><dd>{costume.acorda}</dd></div>
+        </dl>}
       </section>
 
       <section aria-labelledby={`${id}-curtas`}>
@@ -185,8 +201,8 @@ export function Repouso() {
                 : `de ${resumo.registradas} · faltaram ${duracao(resumo.faltou)}`}</p>
           </div>)}</div>
         {mes.noites.length > 0 && <ul className="repouso-curtas">{mes.noites.map(item => <li key={item.dia}>
-          <button type="button" className="ds-elo" onClick={() => { setFimDaFaixa(dataDaChave(item.dia)); escolher(item.dia); }}>{rotuloDoDia(item.dia, hoje)}</button>
-          <span>{duracao(item.minutos)} de {duracao(item.metaMinutos)} · faltaram {duracao(item.faltou)}</span></li>)}</ul>}
+          <button type="button" className="ds-elo" onClick={() => { setFimDaFaixa(dataDaChave(item.dia)); escolher(item.dia); }} aria-label={`Abrir ${rotuloDoDia(item.dia, hoje)}`}>{item.dia === hoje ? 'Hoje' : dataDaChave(item.dia).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '')}</button>
+          <span>{duracao(item.minutos)} · faltaram {duracao(item.faltou)}</span></li>)}</ul>}
         {mostrarCurto
           ? <SonoCurto aoDispensar={() => { gravar(CHAVE_DO_SONO_CURTO, hoje); setCurtoDispensado(true); setCurtoAberto(false); }} />
           : <button type="button" className="ds-elo" onClick={() => setCurtoAberto(true)}>O que o sono curto faz</button>}

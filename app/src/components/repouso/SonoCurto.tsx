@@ -16,7 +16,8 @@ const EFEITOS: ReadonlyArray<readonly [string, string]> = [
 export function SonoCurto({ aoDispensar }: { aoDispensar: () => void }) {
   return <aside className="repouso-aviso" aria-labelledby="repouso-sono-curto">
     <h3 id="repouso-sono-curto">O que o sono curto faz</h3>
-    <dl>{EFEITOS.map(([titulo, texto]) => <div key={titulo}><dt>{titulo}</dt><dd>{texto}</dd></div>)}</dl>
+    <p>Deslize para ver os sete efeitos.</p>
+    <dl tabIndex={0} aria-label="Efeitos do sono curto">{EFEITOS.map(([titulo, texto]) => <div key={titulo}><dt>{titulo}</dt><dd>{texto}</dd></div>)}</dl>
     <p className="repouso-fontes">Fontes: {[CONSENSO, NHLBI, CDC].map((fonte, i) => <span key={fonte.url}>{i > 0 && ' · '}<a href={fonte.url} target="_blank" rel="noreferrer">{fonte.nome}</a></span>)}. O consenso trata de adultos que dormem menos de 7 h com frequência.</p>
     <button type="button" className="ds-elo" onClick={aoDispensar}>Fechar</button>
   </aside>;
