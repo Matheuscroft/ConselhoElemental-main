@@ -250,6 +250,7 @@ Módulo para acompanhar o estudo de idiomas em Comunicação › Idiomas: o mapa
 14. [x] **Título do ciclo de estudo em sequência** — 15/12/2026 · `b767220`: com vários idiomas, o card em Ciclos se chama "Estudar idiomas"; o idioma de cada dia fica na sessão. Com um só, o título leva o nome dele.
 15. [x] **Autoavaliação guiada das habilidades** — 15/12/2026 · `876b9ee`: 90 frases próprias (a grade do Conselho da Europa não foi copiada; ver ADR-012, item Habilidades), sugestão de nível aceita ou descartada pela pessoa, para os idiomas de escala CEFR. **Falta:** quem ensina idiomas revisar as frases; frases nas escalas de japonês (JLPT), coreano (TOPIK) e chinês (HSK); se Matheus quiser o texto oficial, pedir permissão por escrito ao Conselho da Europa.
 16. [x] **Nivelamento de coreano** — 16/12/2026 · `28402a9`: 72 perguntas na escala TOPIK, na mesma aba e com as mesmas regras; os oito idiomas têm teste. **Falta:** quem domina o coreano revisar as perguntas e o mapa (o menos firme de todos); se um tópico mudar de nível, mover as perguntas dele.
+17. [x] **Correções vistas na conferência de tela** — 16/12/2026 · `1e30a2e`: resultado de prova depois de feita, CSV para o Excel em português, rótulo de TOPIK e HSK e idioma do texto nas perguntas. **Falta:** abrir o CSV num Excel de verdade; conferir a divisão 70/30 lendo páginas de um livro ligado.
 
 ## Q. Espiritualidade: astrologia e chakras (Matheus, 10/12/2026)
 
