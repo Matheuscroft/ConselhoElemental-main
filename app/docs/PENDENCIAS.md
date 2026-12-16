@@ -289,3 +289,12 @@ Uma meta por estação, uma etapa por signo e uma intenção por ciclo lunar, co
 1. [x] **Fase 1, base** — datas de signo e estação pelo cálculo, em vez das tabelas fixas que erram o dia; as três metas com avaliação da pessoa, fechamento, cartão no Santuário e tabela no sync (SQL só com o "sim" de Matheus). Boa estreia: 21/12/2026, início do verão e de Capricórnio. Publicada em 11/12/2026 · `24353ab`, com o SQL aplicado no mesmo dia com o "sim" de Matheus. A revisão dos textos segue em aberto.
 2. [x] **Fase 2, contagem automática** — ligar a meta a ciclos, encargos, treinos, livros e obras. **Publicada em 11/12/2026 (`3f589b9`):** a meta conta sozinha, com número opcional, lendo o que já existe; obras e jornadas contam os passos de dentro delas. Sem migração e sem pontos.
 3. [x] **Fase 3, memória** — retrospectiva do ano, selos, tema do ano e ligação opcional com o Oráculo. Decidida por Matheus em 11/12/2026: ano civil, tema com fechamento, leituras da lunação, retrospectiva nas Estações. **Publicada em 11/12/2026 (`e51faa8`)**; ajustes de viagem ao outro hemisfério, aviso do Semear e ano de hoje em 13/12/2026 (`d5ed0b7`), com o SQL (`year` em `period_goals`) já aplicado no mesmo dia com o "sim" de Matheus.
+
+## T. Finanças, o Cofre (Matheus, 16/12/2026)
+
+Saldo com entradas e saídas, assinaturas, contas fixas, dívidas e quanto sobra no mês, sem depender de banco. Desenho em [ADR-016](04-ADRs/ADR-016-Modulo-Financas.md).
+
+0. [ ] **Decisões de Matheus** — 16/12/2026: nome **Cofre**; salário e outras entradas cadastradas e editáveis; pagar a conta pelo ciclo debita do saldo, com o valor editável; 5 pontos por conta paga; Revisão do Cofre, sim. **Falta:** a divisão da Revisão (proposta: 70% Terra, 30% Ar) e o "sim" para o SQL (`20261216180000_sync_financas.sql`, escrito e testado no banco local, **não aplicado**).
+1. [ ] **Fase 1, compromissos e saldo** — saldo, entradas e saídas, assinaturas, contas fixas, dívidas com simulador, visão do mês, cartão no Santuário, contas nos Ciclos e Revisão.
+2. [ ] **Fase 2, metas e extrato** — reserva de emergência, metas de economia e importação de OFX ou CSV no aparelho.
+3. [ ] **Fase 3, banco conectado** — teste com o Meu Pluggy nas contas de Matheus, depois de confirmar os termos com a Pluggy. Para todos os usuários, só com receita que pague o agregador (a partir de R$ 2.500 por mês em 16/12/2026).
