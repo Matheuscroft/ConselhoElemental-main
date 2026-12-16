@@ -84,7 +84,7 @@ function desenho(forma: FormaBotica, c1: string, c2: string, traco: string, form
       return <><rect x="3.5" y="3.5" width="25" height="25" rx="8" fill={c1} {...base} /><rect x="5.6" y="5.6" width="20.8" height="20.8" rx="6.4" fill="none" stroke="rgb(255 255 255 / .5)" strokeWidth=".9" strokeDasharray="1.4 1.6" />
         <rect x="9.4" y="9.4" width="13.2" height="13.2" rx="3.4" fill={PERGAMINHO} stroke={OURO_ESCURO} strokeWidth=".7" />{letra(16, 16.2, 7)}{luz('M7 9.4a7 7 0 0 1 3-3', 1.4)}</>;
     case 'injecao':
-      return <g transform="rotate(-35 16 16)"><path d="M1.5 16h4.6" stroke="#d9dde3" strokeWidth="1.3" strokeLinecap="round" />{colar(5.6, 13.4, 2.8, 5.2)}
+      return <g transform="rotate(-35 16 16) translate(-2.4 -2.4) scale(1.15)"><path d="M1.5 16h4.6" stroke="#d9dde3" strokeWidth="1.3" strokeLinecap="round" />{colar(5.6, 13.4, 2.8, 5.2)}
         <rect x="8.4" y="11.4" width="13.6" height="9.2" rx="1.6" {...vidro} /><rect x="9.2" y="12.2" width="7.6" height="7.6" rx="1" fill={c1} /><path d="M12 11.4v2M14.6 11.4v1.4M17.2 11.4v2M19.8 11.4v1.4" stroke="rgb(255 255 255 / .75)" strokeWidth=".7" />
         <path d="M22 16h4.6" {...risco} /><rect x="20.8" y="10.2" width="1.8" height="11.6" rx=".6" fill={c2} {...base} /><rect x="26.4" y="12.2" width="2.4" height="7.6" rx="1" fill={c2} {...base} /></g>;
     case 'topico':
@@ -100,7 +100,7 @@ function desenho(forma: FormaBotica, c1: string, c2: string, traco: string, form
     case 'pomada':
       return <g transform="rotate(-20 16 16)"><rect x="3" y="11" width="6" height="10" rx="1.5" fill={c2} {...base} /><path d="M9 11.5h17.5l2 2.5v4l-2 2.5H9z" fill={c1} {...base} /><path d="M25 11.8v8.4M23 11.8v8.4M21 11.8v8.4" stroke="rgb(0 0 0 / .3)" strokeWidth=".7" />{etiqueta(11, 13.2, 7.6, 5.6, 5)}{luz('M10.4 12.6h10', 1.2)}</g>;
     case 'supositorio':
-      return <g transform="rotate(-35 16 16)"><path d="M4 11.5h13c5.5 0 10.5 2.2 10.5 4.5s-5 4.5-10.5 4.5H4a4.5 4.5 0 0 1 0-9z" fill={c1} {...base} /><path d="M9.5 14.5v3" {...risco} />{luz('M6.5 13.2h9', 1.4)}</g>;
+      return <g transform="rotate(-35 16 16)"><path d="M4 11.5h13c5.5 0 10.5 2.2 10.5 4.5s-5 4.5-10.5 4.5H4a4.5 4.5 0 0 1 0-9z" fill={c1} {...base} /><path d="M9.5 14.5v3" {...risco} /><path d="M20 12.2c3 .5 5.6 1.8 5.6 3.8s-2.6 3.3-5.6 3.8" fill="none" stroke={OURO} strokeWidth="1.2" strokeLinecap="round" />{luz('M6.5 13.2h9', 1.4)}</g>;
     case 'outro':
       // O frasco de alquimia com uma estrela: o que não coube nos outros tipos.
       return <><path d="M13 2.8h6v1.6h-1.3v6.4L26 25.2a2.2 2.2 0 0 1-1.9 3.2H7.9A2.2 2.2 0 0 1 6 25.2l8.3-14.4V4.4H13z" {...vidro} /><path d="M9.6 21.2c2-1.2 4 1 6.4 0s4.2-1.2 6.4 0L24.6 25a1.3 1.3 0 0 1-1.2 1.9H8.6A1.3 1.3 0 0 1 7.4 25z" fill={c1} />
