@@ -19,6 +19,8 @@
 .orb-palco { margin: 0 -8px; min-height: 280px; }
 .orb-ceu { display: block; width: 100%; touch-action: pan-y; }
 .orb-estrelas { fill: rgb(var(--el-text)); }
+.orb-lua circle { fill: #202633; stroke: #8993a5; stroke-width: 2; }
+.orb-lua path { fill: #d6d5cf; }
 .orb-sombra { fill: rgb(var(--el-canvas)); opacity: .62; }
 .orb-signo { fill: var(--element-fogo); fill-opacity: .1; stroke: rgb(var(--el-gold) / .4); stroke-width: .8; }
 .orb-signo[data-elemento="terra"] { fill: var(--element-terra); }

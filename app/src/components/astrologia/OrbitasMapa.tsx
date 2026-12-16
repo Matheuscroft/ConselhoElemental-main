@@ -1,5 +1,6 @@
 import { useId, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
 import { GLIFOS_SIGNO, SIGNOS_CEU } from '@/components/elemental/glifos-ceu';
+import { lunarDiscPath, lunarSnapshot } from '@/components/temporal/celestial/lunar-presentation';
 import { ASTROS, nomeDoAstro, type AstroId } from '@/lib/astrologia/astros';
 import {
   amostra, ANO_MS, elongacaoDaLua, emVoltaDoSol, orbitaDe, PLANETAS, vistoDaTerra, VOLTA_EM_DIAS,
@@ -52,6 +53,15 @@ function Corpo({ id, em: [x, y], raio: r, sol, brilho }: { id: Desenhado; em: Po
   </g>;
 }
 
+/** A Lua com a fase que se vê da Terra, o mesmo desenho do disco da leitura. */
+function LuaComFase({ em: [x, y], raio, quando, sul }: { em: Ponto; raio: number; quando: number; sul: boolean }) {
+  const { phaseAngle, waxing } = lunarSnapshot(new Date(quando));
+  return <g className="orb-lua" transform={`translate(${umaCasa(x)} ${umaCasa(y)}) scale(${raio / 48}) rotate(${sul ? 180 : 0}) translate(-50 -50)`}>
+    <circle cx="50" cy="50" r="48" />
+    <path d={lunarDiscPath(phaseAngle)} transform={waxing ? undefined : 'translate(100 0) scale(-1 1)'} />
+  </g>;
+}
+
 interface Props {
   foco: Foco;
   vista: Vista;
@@ -62,6 +72,7 @@ interface Props {
   largura: number;
   altura: number;
   retrogrado: (id: AstroId) => boolean;
+  hemisferioSul: boolean;
   descricao: string;
   onEscolher: (id: AstroId) => void;
 }
@@ -79,7 +90,7 @@ interface Cena {
  * teclado e do leitor de tela. Por isso o toque aqui é só um atalho.
  */
 export function OrbitasMapa(props: Props) {
-  const { foco, vista, escala, quando, ancora, largura: W, altura: H, retrogrado, descricao, onEscolher } = props;
+  const { foco, vista, escala, quando, ancora, largura: W, altura: H, retrogrado, hemisferioSul, descricao, onEscolher } = props;
   const brilho = useId();
   const centro: Ponto = [W / 2, H / 2];
   const fora = Math.min(W, H) / 2 - 8;
@@ -266,10 +277,10 @@ export function OrbitasMapa(props: Props) {
         {linha('porVir', porVir, 'rgb(var(--el-muted))', 1, .6, '3 5')}
         {linha('percorrido', percorrido, CORES.lua, 2.5, .8)}{mira(lua.longitude)}
         <Corpo id="sol" em={sol} raio={13} brilho={brilho} /><Corpo id="terra" em={centro} raio={raioDaTerra} sol={longe} />
-        <Corpo id="lua" em={em} raio={raioDaTerra / 2} sol={longe} /></>,
+        <LuaComFase em={em} raio={raioDaTerra * .6} quando={quando} sul={hemisferioSul} /></>,
       apoio: nomesDasFases,
       marcas: [
-        { id: 'lua', x: em[0], y: em[1], r: raioDaTerra / 2, nome: 'Lua' },
+        { id: 'lua', x: em[0], y: em[1], r: raioDaTerra * .6, nome: 'Lua' },
         { id: 'terra', x: centro[0], y: centro[1], r: raioDaTerra, nome: 'Terra' },
         { id: 'sol', x: sol[0], y: sol[1], r: 13, nome: 'Sol' },
       ],

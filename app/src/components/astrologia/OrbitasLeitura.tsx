@@ -107,7 +107,7 @@ export function OrbitasLeitura({ foco, vista, escala, quando, leve, hemisferioSu
         {nextLunarQuarters(new Date(quando)).map(fase => <Item key={fase.at.getTime()} nome={fase.name}>{diaEHora(fase.at.getTime())}</Item>)}
         {apsidesDaLua(quando).map(a => <Item key={a.quando} nome={a.maisLonge ? 'Mais longe da Terra' : 'Mais perto da Terra'} nota={`${Math.round(a.km).toLocaleString('pt-BR')} km`}>{diaEHora(a.quando)}</Item>)}
       </dl>
-      <p className="astro-nota">O desenho da fase é o que se vê do hemisfério {hemisferioSul ? 'sul' : 'norte'}. A órbita está em escala; o tamanho da Terra e da Lua e a distância do Sol, não.</p>
+      <p className="astro-nota">A Lua aparece, no mapa e aqui, como é vista da Terra, no hemisfério {hemisferioSul ? 'sul' : 'norte'}. A órbita está em escala; o tamanho da Terra e da Lua e a distância do Sol, não.</p>
     </section>;
   }
 
