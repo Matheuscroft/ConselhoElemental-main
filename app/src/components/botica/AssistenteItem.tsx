@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowLeft, ArrowRight, Check, Plus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Palette, Plus } from 'lucide-react';
 import { CampoHora } from '@/components/cycles/CampoHora';
 import { RecurrenceEditor, resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
 import { PilulaIcone } from '@/components/botica/PilulaIcone';
 import { CampoConcentracao } from '@/components/botica/CampoConcentracao';
 import { CampoDaMesa } from '@/components/botica/CampoDaMesa';
-import { CORES, FORMATOS_COMPRIMIDO, aparenciaDe, corPorId, type AparenciaBotica } from '@/lib/botica/aparencia';
+import { CORES, FORMATOS_COMPRIMIDO, aparenciaDe, corPorId, ehCorLivre, type AparenciaBotica } from '@/lib/botica/aparencia';
 import {
   CATEGORIAS, FORMAS, LIMITES, ORDEM_DAS_FORMAS, descreverCompostos, duracaoEmDias, fimPorDuracao, formaDe, totalDeDoses, unidadeDe,
   type CategoriaBotica, type FormaBotica,
@@ -94,6 +94,11 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
   const atual = aparenciaDe(r.forma, r.aparencia);
   const cores = (rotulo: string, valor: string, aoEscolher: (id: string) => void) => <div role="radiogroup" aria-label={rotulo} className="botica-cores">
     {CORES.map(cor => <button key={cor.id} type="button" role="radio" aria-checked={valor === cor.id} aria-label={cor.rotulo} title={cor.rotulo} className="botica-cor" style={{ background: `radial-gradient(circle at 35% 30%, color-mix(in srgb, ${cor.hex} 55%, white), ${cor.hex} 70%)` }} onClick={() => aoEscolher(cor.id)} />)}
+    {/* Cor livre: o seletor do aparelho escolhe qualquer tom, e o hex fica guardado no item. */}
+    <label className="botica-cor botica-cor-livre" data-escolhida={ehCorLivre(valor) || undefined} title="Escolher outra cor" style={ehCorLivre(valor) ? { background: valor } : undefined}>
+      <input type="color" aria-label={`${rotulo}: cor livre`} value={ehCorLivre(valor) ? valor : '#c9a24a'} onChange={event => aoEscolher(event.target.value)} />
+      <Palette size={18} aria-hidden="true" />
+    </label>
   </div>;
   const telaAparencia = <fieldset className="botica-aparencia">
     <legend className="botica-sr">Aparência</legend>

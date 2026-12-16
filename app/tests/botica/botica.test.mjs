@@ -438,6 +438,11 @@ test('aparência: padrão por forma, escolha validada, dado ruim cai no padrão 
   assert.throws(() => ap.validarAparencia('comprimido', { cor: 'xxx' }), /cor da lista/);
   assert.throws(() => ap.validarAparencia('comprimido', { formato: 'estrela' }), /formato/);
   assert.equal(new Set(ap.CORES.map(c => c.id)).size, ap.CORES.length);
+  assert.ok(ap.CORES.some(c => c.id === 'preto'), 'há preto entre as cores com nome');
+  assert.deepEqual(ap.aparenciaDe('capsula', { cor: '#A1B2C3', cor2: 'preto' }), { cor: '#a1b2c3', cor2: 'preto' }, 'cor livre vale e vem em minúsculas');
+  assert.deepEqual(ap.validarAparencia('capsula', { cor: '#112233' }), { cor: '#112233', cor2: 'branco' });
+  assert.throws(() => ap.validarAparencia('capsula', { cor: '#12345' }), /cor da lista/, 'hex incompleto não vale');
+  assert.deepEqual(ap.aparenciaDe('capsula', { cor: 'red' }), ap.aparenciaDe('capsula'), 'nome de cor do CSS não vale');
   // o item guarda a aparência escolhida
   const v = lib.validarItem(entrada({ forma: 'comprimido', aparencia: { formato: 'alongado', cor: 'azul', cor2: 'branco' } }), () => 'id');
   assert.deepEqual(v.aparencia, { cor: 'azul', cor2: 'branco', formato: 'alongado' });

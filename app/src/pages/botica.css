@@ -316,3 +316,15 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
 .botica-tipo[aria-checked='true'] .bot-tipo-nome { color: var(--bot-ouro-claro); }
 .bot-tipo-marca { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; display: grid; padding: 3px; inline-size: 20px; block-size: 20px; border-radius: 50%; color: #1b1405; background: var(--bot-ouro); }
 @media (prefers-reduced-motion: reduce) { .botica-tipo { transition: none; } .botica-tipo:active { transform: none; } }
+
+/* Cor livre: um disco em arco-íris que abre o seletor de cor do aparelho. */
+.botica-cor-livre { position: relative; display: grid; place-items: center; overflow: hidden; color: #1b1405; background: conic-gradient(#ff5d5d, #ffd54a, #6be585, #4ad0ff, #8d7bff, #ff6ed0, #ff5d5d); }
+.botica-cor-livre[data-escolhida] { color: #fff; border-color: var(--bot-ouro); box-shadow: 0 0 0 2px rgb(var(--el-canvas)), 0 0 0 4px var(--bot-ouro); }
+.botica-cor-livre input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.botica-cor-livre :is(svg) { pointer-events: none; filter: drop-shadow(0 1px 2px #0008); }
+.botica-cor-livre:focus-within { outline: 2px solid rgb(var(--el-gold) / .8); outline-offset: 2px; }
+.botica-cores { gap: 10px; }
+
+/* O aviso de embalagem vencida pede atenção: ouro, não o verde de "tomada". */
+.botica-marco[role='status'] { color: var(--bot-ouro) !important; }
+.botica-marco[role='status']::before { content: '⚠ '; }

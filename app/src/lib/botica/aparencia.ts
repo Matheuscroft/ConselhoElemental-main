@@ -13,8 +13,18 @@ export const CORES: ReadonlyArray<CorBotica> = [
   { id: 'rosa', rotulo: 'Rosa', hex: '#ee8fb0' }, { id: 'roxo', rotulo: 'Roxo', hex: '#8b6bc7' },
   { id: 'azul', rotulo: 'Azul', hex: '#4a8fd8' }, { id: 'verde', rotulo: 'Verde', hex: '#58ad6b' },
   { id: 'marrom', rotulo: 'Marrom', hex: '#8a5a3b' }, { id: 'cinza', rotulo: 'Cinza', hex: '#9aa3ad' },
+  { id: 'preto', rotulo: 'Preto', hex: '#262a33' }, { id: 'dourado', rotulo: 'Dourado', hex: '#d4a84a' },
+  { id: 'turquesa', rotulo: 'Turquesa', hex: '#2bb3a8' }, { id: 'bordo', rotulo: 'Bordô', hex: '#8c2438' },
+  { id: 'musgo', rotulo: 'Verde-musgo', hex: '#3f6b4c' }, { id: 'marinho', rotulo: 'Azul-marinho', hex: '#26408c' },
+  { id: 'lilas', rotulo: 'Lilás', hex: '#b9a0e8' }, { id: 'bege', rotulo: 'Bege', hex: '#dccaa4' },
+  { id: 'coral', rotulo: 'Coral', hex: '#f06a5a' }, { id: 'limao', rotulo: 'Verde-limão', hex: '#a8d84a' },
+  { id: 'celeste', rotulo: 'Azul-claro', hex: '#8ac8f0' }, { id: 'cobre', rotulo: 'Cobre', hex: '#b8693a' },
+  { id: 'magenta', rotulo: 'Magenta', hex: '#c2338f' },
 ];
-export const corPorId = (id: string | undefined): CorBotica | undefined => CORES.find(cor => cor.id === id);
+/** Cor livre: a pessoa escolhe qualquer tom e ele fica guardado como o próprio hex (`#rrggbb`), no mesmo campo das cores com nome. */
+export const ehCorLivre = (id: string | undefined): id is string => typeof id === 'string' && /^#[0-9a-fA-F]{6}$/.test(id);
+export const corPorId = (id: string | undefined): CorBotica | undefined =>
+  ehCorLivre(id) ? { id: id.toLowerCase(), rotulo: 'Personalizada', hex: id.toLowerCase() } : CORES.find(cor => cor.id === id);
 
 export type FormatoComprimido = 'redondo' | 'oval' | 'alongado';
 export const FORMATOS_COMPRIMIDO: ReadonlyArray<{ id: FormatoComprimido; rotulo: string }> = [
