@@ -295,6 +295,6 @@ Uma meta por estação, uma etapa por signo e uma intenção por ciclo lunar, co
 Saldo com entradas e saídas, assinaturas, contas fixas, dívidas e quanto sobra no mês, sem depender de banco. Desenho em [ADR-016](04-ADRs/ADR-016-Modulo-Financas.md).
 
 0. [x] **Decisões de Matheus** — 16/12/2026: nome **Cofre**; salário e outras entradas cadastradas e editáveis; pagar a conta pelo ciclo debita do saldo, com o valor editável; 5 pontos por conta paga; Revisão do Cofre dividida em 70% Terra e 30% Ar; SQL aprovado e aplicado (`20261216180000_sync_financas.sql`).
-1. [ ] **Fase 1, compromissos e saldo** — feita e conferida no celular em 16/12/2026 (saldo, entradas e saídas, assinaturas, contas, dívidas com simulador, visão do mês, Santuário, Ciclos e Revisão). **Falta:** o "pode publicar" de Matheus e, depois, usar com contas de verdade em dois aparelhos.
+1. [ ] **Fase 1, compromissos e saldo** — feita e conferida no celular em 16/12/2026 (saldo, entradas e saídas, assinaturas, contas, dívidas com simulador, visão do mês, Santuário, Ciclos e Revisão). Publicada em 16/12/2026. **Falta:** usar com contas de verdade em dois aparelhos.
 2. [ ] **Fase 2, metas e extrato** — reserva de emergência, metas de economia e importação de OFX ou CSV no aparelho.
 3. [ ] **Fase 3, banco conectado** — teste com o Meu Pluggy nas contas de Matheus, depois de confirmar os termos com a Pluggy. Para todos os usuários, só com receita que pague o agregador (a partir de R$ 2.500 por mês em 16/12/2026).

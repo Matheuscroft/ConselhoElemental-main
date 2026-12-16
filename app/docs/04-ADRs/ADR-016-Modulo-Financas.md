@@ -1,7 +1,7 @@
 ---
 title: "ADR-016: Módulo Finanças, o Cofre"
 date: "2026-12-16"
-status: "Aceito — fase 1 implementada em 16/12/2026, com o SQL aplicado; falta publicar o app"
+status: "Aceito — fase 1 implementada e publicada em 16/12/2026, com o SQL aplicado; fases 2 e 3 não começaram"
 ---
 
 # ADR-016: Módulo Finanças, o Cofre
