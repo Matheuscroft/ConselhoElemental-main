@@ -26,12 +26,16 @@ const PASSO = Math.round(DURATION.settle * 0.72);
 const CARTOES_EM = Math.round(U * 2.5);
 const BOTAO_RESUMO_EM = CARTOES_EM + PASSO * 3 + Math.round(U * 0.8);
 
-/** Ofensiva scene: collapse, ignition, label and week, today drops, text and button. */
-const T_COLAPSA = Math.round(U * 0.9);
-const T_ACENDE = Math.round(U * 1.9);
-const T_ROTULO = T_ACENDE + Math.round(U * 1.2);
-const T_HOJE = T_ROTULO + Math.round(U * 0.9);
-const T_TEXTO = T_HOJE + Math.round(U * 1.4);
+/** Ofensiva scene: the embers gather, the flame lights, the week arrives. */
+const T_COLAPSA = Math.round(U * 0.7);
+const T_ACENDE = T_COLAPSA + Math.round(DURATION.settle * 1.7);
+const T_ROTULO = T_ACENDE + Math.round(U * 0.9);
+/** The week: the light starts running along the chain, one day per step. The CSS reads the same two from the tokens. */
+const CORRE_EM = DURATION.settle;
+const PASSO_DIA = Math.round(DURATION.press * 1.1);
+/** The ember's flight from the flame to today's medallion, and how many sparks trail it. */
+const VOO = Math.round(U * 0.9);
+const RASTRO = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 const textoDaOfensiva = (n: number): string => {
   if (n > 0 && n % 7 === 0) return 'Uma semana inteira de chama acesa!';
@@ -77,6 +81,33 @@ function Defs() {
           <stop offset=".45" stopColor="#ff7a18" />
           <stop offset="1" stopColor="#8a2a08" />
         </radialGradient>
+        <linearGradient id="mdd-taca" x1=".1" y1="0" x2=".9" y2="1">
+          <stop offset="0" stopColor="#f3d994" />
+          <stop offset=".3" stopColor="#c59b46" />
+          <stop offset=".68" stopColor="#7c581c" />
+          <stop offset="1" stopColor="#4e3610" />
+        </linearGradient>
+        <radialGradient id="mdd-taca-luz" cx=".5" cy="0" r=".85">
+          <stop offset="0" stopColor="#ffb04a" stopOpacity=".75" />
+          <stop offset=".5" stopColor="#ff7a1c" stopOpacity=".22" />
+          <stop offset="1" stopColor="#ff7a1c" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="mdd-labio" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#b98f3f" />
+          <stop offset=".3" stopColor="#f6dc9a" />
+          <stop offset=".62" stopColor="#d4ad5a" />
+          <stop offset="1" stopColor="#85601f" />
+        </linearGradient>
+        <radialGradient id="mdd-chao" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stopColor="#ff9a3a" stopOpacity=".34" />
+          <stop offset=".55" stopColor="#ff7a1c" stopOpacity=".1" />
+          <stop offset="1" stopColor="#ff7a1c" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="mdd-ferro" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#5d6879" />
+          <stop offset=".45" stopColor="#353e4c" />
+          <stop offset="1" stopColor="#1f2631" />
+        </linearGradient>
         <clipPath id="mdd-arco-clip" clipPathUnits="objectBoundingBox">
           <path d="M.08 .9398V.3835C.08 .2556 .3 .1353 .5 .0677C.7 .1353 .92 .2556 .92 .3835V.9398Z" />
         </clipPath>
@@ -97,8 +128,6 @@ function Filete({ className }: { className?: string }) {
   );
 }
 
-const PEDRAS = [0, 1, 2, 3, 4, 5, 6];
-
 /** Embers drifting up behind everything: gold dust, slow. */
 const POEIRA = Array.from({ length: 18 }, (_, i) => ({
   x: (i * 53 + 11) % 100,
@@ -107,84 +136,87 @@ const POEIRA = Array.from({ length: 18 }, (_, i) => ({
   s: 2 + (i % 3),
 }));
 
-/** Flame (SVG): three tongues, layered, with a gold outline. Used while WebGL is off or loading. */
+/** The drawn flame, one body in three temperatures: the still frame of reduced motion, and the fallback without WebGL. */
 function ChamaSvg({ fase }: { fase: FaseDaChama }) {
-  const centro = 'M100 28C106 58 128 78 128 108 128 128 116 142 100 142 84 142 72 128 72 108 72 90 84 80 90 62 94 52 98 44 100 28Z';
-  const esq = 'M66 70C70 88 88 100 88 120 88 134 82 142 76 142 66 142 60 130 60 118 60 100 68 88 66 70Z';
-  const dir = 'M136 62C132 84 112 98 112 120 112 134 118 142 124 142 134 142 142 130 142 116 142 96 134 84 136 62Z';
-  const mini = (k: number, cx: number) => `translate(${cx} 142) scale(${k}) translate(${-cx} -142)`;
   return (
     <svg className="mdd-chama-svg" data-fase={fase} viewBox="0 0 200 200" aria-hidden="true">
       <defs>
         <linearGradient id="mdd-ch-f" x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0" stopColor="#b8410f" />
-          <stop offset=".5" stopColor="#ff7a1a" />
-          <stop offset="1" stopColor="#d9531a" />
+          <stop offset="0" stopColor="#ff8420" />
+          <stop offset=".5" stopColor="#fb6a17" />
+          <stop offset="1" stopColor="#cf2f0e" />
         </linearGradient>
         <linearGradient id="mdd-ch-m" x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0" stopColor="#ff8a1f" />
-          <stop offset="1" stopColor="#ffbb38" />
+          <stop offset="0" stopColor="#ffc445" />
+          <stop offset="1" stopColor="#ff9a22" />
         </linearGradient>
         <linearGradient id="mdd-ch-i" x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0" stopColor="#ffe9a8" />
-          <stop offset="1" stopColor="#fff8e0" />
+          <stop offset="0" stopColor="#fff6d8" />
+          <stop offset="1" stopColor="#ffe084" />
         </linearGradient>
       </defs>
-      <g className="mdd-ch-g mdd-ch-e">
-        <path d={esq} fill="url(#mdd-ch-f)" stroke="#e8c26a" strokeWidth="1.3" />
-        <path d={esq} transform={mini(0.55, 74)} fill="url(#mdd-ch-m)" />
+      <path className="mdd-ch-g mdd-ch-e" d="M100 152C82 152 70 146 68 132 66 118 59 108 63 90 66 78 73 70 70 54 81 62 85 72 86 82 90 62 99 44 92 8 108 26 116 48 114 70 119 64 121 56 119 44 131 60 132 78 128 92 138 104 138 116 133 130 130 146 118 152 100 152Z" fill="url(#mdd-ch-f)" />
+      <path className="mdd-ch-g mdd-ch-c" d="M100 151C86 151 77 144 77 130 77 113 89 104 93 86 96 74 95 64 97 52 106 68 111 82 113 96 121 106 125 116 123 128 121 143 114 151 100 151Z" fill="url(#mdd-ch-m)" />
+      <path className="mdd-ch-g mdd-ch-d" d="M100 150C90 150 85 142 86 131 87 118 97 110 100 92 105 108 115 117 115 131 115 142 110 150 100 150Z" fill="url(#mdd-ch-i)" />
+    </svg>
+  );
+}
+
+const BRASAS = [[76, 139, 7], [88, 142, 8], [101, 143, 9], [114, 142, 8], [125, 139, 6], [94, 137, 7], [109, 137, 7]] as const;
+
+/** What is behind the fire: the rune ring on the ground, the far lip of the bowl and the coals. */
+function BraseiroFundo() {
+  return (
+    <svg className="mdd-braseiro" viewBox="0 0 200 200" aria-hidden="true">
+      <ellipse className="mdd-chao" cx="100" cy="189" rx="92" ry="15" fill="url(#mdd-chao)" />
+      <ellipse className="mdd-anel" cx="100" cy="189" rx="78" ry="10" />
+      <ellipse className="mdd-anel mdd-anel-2" cx="100" cy="189" rx="64" ry="7.6" />
+      <ellipse cx="100" cy="138" rx="46" ry="10" fill="url(#mdd-latao)" stroke="#3a2810" strokeWidth=".8" />
+      <ellipse cx="100" cy="138.6" rx="41.5" ry="7.8" fill="#140b06" />
+      <g className="mdd-carvao">
+        {BRASAS.map(([x, y, r]) => <ellipse key={x} cx={x} cy={y} rx={r} ry={r * 0.46} />)}
       </g>
-      <g className="mdd-ch-g mdd-ch-d">
-        <path d={dir} fill="url(#mdd-ch-f)" stroke="#e8c26a" strokeWidth="1.3" />
-        <path d={dir} transform={mini(0.55, 126)} fill="url(#mdd-ch-m)" />
-      </g>
-      <g className="mdd-ch-g mdd-ch-c">
-        <path d={centro} fill="url(#mdd-ch-f)" stroke="#f0cf7e" strokeWidth="1.5" />
-        <path d={centro} transform={mini(0.66, 100)} fill="url(#mdd-ch-m)" />
-        <path d={centro} transform={mini(0.34, 100)} fill="url(#mdd-ch-i)" />
+      <g className="mdd-br-brasa">
+        {BRASAS.map(([x, y, r]) => <ellipse key={x} cx={x} cy={y - 0.6} rx={r * 0.8} ry={r * 0.32} fill="url(#mdd-brasa)" />)}
       </g>
     </svg>
   );
 }
 
-/** The brass brazier: crowned cup, laurels, rune ring on the ground. Smoke when out. */
-function Braseiro() {
-  const folhas = PEDRAS.slice(0, 5).map((i) => {
-    const a = (200 + i * 17) * (Math.PI / 180);
-    const x = 100 + Math.cos(a) * 46, y = 118 + Math.sin(a) * 34;
-    return <ellipse key={i} cx={x} cy={y} rx="2.2" ry="5.4" transform={`rotate(${(a * 180) / Math.PI + 90} ${x} ${y})`} />;
-  });
+const CANELURAS = [-30, -20, -10, 10, 20, 30];
+
+/** What is in front of it: the near lip, the fluted bowl with the sign of fire, the stem and the foot. */
+function BraseiroFrente() {
+  const taca = 'M54 138A46 10 0 0 0 146 138C144 156 128 168 110 171H90C72 168 56 156 54 138Z';
   return (
-    <svg className="mdd-braseiro" viewBox="0 0 200 200" aria-hidden="true">
-      <ellipse className="mdd-anel" cx="100" cy="186" rx="78" ry="10" />
-      <ellipse className="mdd-anel mdd-anel-2" cx="100" cy="186" rx="64" ry="7.6" />
-      <g className="mdd-louros-b" fill="url(#mdd-ouro)">
-        <g>{folhas}</g>
-        <g transform="translate(200 0) scale(-1 1)">{folhas}</g>
+    <svg className="mdd-braseiro mdd-braseiro-frente" viewBox="0 0 200 200" aria-hidden="true">
+      <path className="mdd-br-traco" d="M70 194C72 187 86 186 92 181H108C114 186 128 187 130 194 118 198 82 198 70 194Z" fill="url(#mdd-latao)" />
+      <path d="M74 192.6C90 195.8 110 195.8 126 192.6" fill="none" stroke="#f6dc9a" strokeWidth=".8" opacity=".6" />
+      <path className="mdd-br-traco" d="M93 170H107L105 182H95Z" fill="url(#mdd-latao)" />
+      <ellipse className="mdd-br-traco" cx="100" cy="176" rx="10" ry="3.6" fill="url(#mdd-ouro)" />
+      <path className="mdd-br-traco" d={taca} fill="url(#mdd-taca)" />
+      <g fill="none" stroke="#3a2810" strokeWidth="1.1" opacity=".4">
+        {CANELURAS.map((x) => <path key={x} d={`M${100 + x * 1.28} 152Q${100 + x * 1.12} 163 ${100 + x * 0.34} 170.4`} />)}
       </g>
-      <path className="mdd-br-pe" d="M72 192C86 184 114 184 128 192v3H72Z" fill="url(#mdd-latao)" />
-      <path className="mdd-br-haste" d="M94 168h12l2 17H92Z" fill="url(#mdd-latao)" />
-      <path className="mdd-br-taca" d="M64 138h72c-1 16-14 26-28 30H92C78 164 65 154 64 138Z" fill="url(#mdd-latao)" />
-      <path className="mdd-br-filete" d="M70 143h60c-3 10-12 17-22 20H92c-10-3-19-10-22-20Z" fill="none" stroke="#f6dc9a" strokeWidth=".8" opacity=".7" />
-      <ellipse className="mdd-br-brasa" cx="100" cy="138" rx="32" ry="4.6" fill="url(#mdd-brasa)" />
-      <path className="mdd-br-coroa" d="M66 139 70 128 78 135 85 124 92 134 100 122 108 134 115 124 122 135 130 128 134 139Z" fill="url(#mdd-ouro)" />
-      <path className="mdd-br-aro" d="M62 139h76" stroke="#f6dc9a" strokeWidth="2.2" strokeLinecap="round" />
-      <path className="mdd-pavio" d="M100 140v-9" />
-      <circle className="mdd-pavio-brasa" cx="100" cy="130" r="1.8" />
-      <path className="mdd-fumaca" d="M100 128C93 114 108 106 100 92 94 80 106 74 101 58" />
-      <path className="mdd-fumaca mdd-fumaca-2" d="M101 126C108 116 95 108 102 98" />
+      <path d="M57.5 147A46 10 0 0 0 142.5 147" fill="none" stroke="#3a2810" strokeWidth="1" opacity=".5" />
+      <path className="mdd-br-sigilo" d="M100 152.6 106.4 163.4H93.6Z" />
+      <path className="mdd-br-luz" d={taca} fill="url(#mdd-taca-luz)" />
+      <path d="M54 138A46 10 0 0 0 146 138" fill="none" stroke="url(#mdd-labio)" strokeWidth="4.2" strokeLinecap="round" />
+      <path d="M56 137.4A44.4 9 0 0 0 144 137.4" fill="none" stroke="#fff0c4" strokeWidth=".9" opacity=".8" />
     </svg>
   );
 }
 
 /** The flame: a WebGL canvas when it can, the SVG when it cannot (or when motion is reduced). */
-function Chama({ fase, ignicao, reduzido }: { fase: FaseDaChama; ignicao: boolean; reduzido: boolean }) {
+function Chama({ fase, ignicao, reduzido, lancou }: { fase: FaseDaChama; ignicao: boolean; reduzido: boolean; lancou: boolean }) {
   const palco = useRef<HTMLDivElement>(null);
   const cena = useRef<CenaDaChama | null>(null);
   const faseRef = useRef(fase);
   const [modo, setModo] = useState<'svg' | 'webgl'>('svg');
 
   useEffect(() => { faseRef.current = fase; cena.current?.mudar(fase); }, [fase]);
+
+  useEffect(() => { if (lancou) cena.current?.impulso(); }, [lancou]);
 
   useEffect(() => {
     if (reduzido) return;
@@ -215,6 +247,7 @@ function Chama({ fase, ignicao, reduzido }: { fase: FaseDaChama; ignicao: boolea
 
   return (
     <div ref={palco} className="mdd-chama" data-modo={modo} data-fase={fase}>
+      <span className="mdd-halo" />
       <ChamaSvg fase={fase} />
     </div>
   );
@@ -327,20 +360,6 @@ function CenaResumo({ resumo, nome, reduzido, onContinuar }: { resumo: ResumoDoD
   );
 }
 
-/** Wreath of laurel leaves hugging a medallion. */
-function Louros() {
-  const folhas = [0, 1, 2, 3, 4, 5, 6].map((i) => {
-    const a = (100 + i * 19) * (Math.PI / 180);
-    const x = 30 + Math.cos(a) * 25, y = 30 + Math.sin(a) * 25;
-    return <ellipse key={i} cx={x} cy={y} rx="2.3" ry="5" transform={`rotate(${(a * 180) / Math.PI + 90} ${x} ${y})`} />;
-  });
-  return (
-    <svg className="mdd-louros" viewBox="0 0 60 60" aria-hidden="true">
-      <g fill="url(#mdd-ouro)">{folhas}<g transform="translate(60 0) scale(-1 1)">{folhas}</g></g>
-    </svg>
-  );
-}
-
 /** The week's reward seal: a small brass chest, closed. Visual only. */
 function Bau() {
   return (
@@ -354,8 +373,31 @@ function Bau() {
   );
 }
 
-/** Where each day sits in its run of done days is read from the neighbours: a gold thread joins done days. */
-const FAISCAS_HOJE = [0, 1, 2, 3, 4, 5, 6].map((i) => ({ a: i * 51 + 12, d: 22 + (i % 3) * 7 }));
+const FAISCAS_HOJE = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ a: i * 45 + 12, d: 24 + (i % 3) * 8 }));
+
+/** One medallion: cold iron underneath, lit brass over it. Lighting is the second appearing, so nothing is repainted. */
+function Medalhao({ letra, hoje }: { letra: string; hoje: boolean }) {
+  const corpo = 'M22 2 41 13v22L22 46 3 35V13Z', filete = 'M22 6.4 37 15v18L22 41.6 7 33V15Z', esmalte = 'M22 9.5 34.3 16.7v14.6L22 38.5 9.7 31.3V16.7Z';
+  return (
+    <>
+      <svg className="mdd-med-ferro" viewBox="0 0 44 48" aria-hidden="true">
+        <path d={corpo} fill="url(#mdd-ferro)" stroke="#0c1118" />
+        <path d={filete} fill="none" stroke="#8b97a9" strokeWidth=".8" opacity=".45" />
+        <path d={esmalte} fill="#141a24" opacity=".7" />
+      </svg>
+      <span className="mdd-med-brilho" />
+      <svg className="mdd-med-aceso" viewBox="0 0 44 48" aria-hidden="true">
+        <path d={corpo} fill="url(#mdd-latao)" stroke="#2e1f08" />
+        <path d={filete} fill="none" stroke="#f6dc9a" strokeWidth=".8" opacity=".8" />
+        <path d={esmalte} fill="url(#mdd-brasa)" />
+        <path d="M22 9.5 34.3 16.7 22 22 9.7 16.7Z" fill="#fff0c4" opacity=".16" />
+      </svg>
+      <svg className="mdd-med-onda" viewBox="0 0 44 48" aria-hidden="true"><path d={corpo} /></svg>
+      {hoje && <svg className="mdd-med-aro" viewBox="0 0 44 48" aria-hidden="true"><path d="M22 -1.8 44.3 11.2v25.6L22 49.8 -.3 36.8V11.2Z" /><path d="M22 -4.2 24 -1.8 22 .6 20 -1.8ZM22 47.4 24 49.8 22 52.2 20 49.8Z" /></svg>}
+      <b className="mdd-inicial" data-letra={letra} aria-hidden="true">{letra}</b>
+    </>
+  );
+}
 
 function CenaOfensiva({ de, para, acendeu, semana, nome, reduzido, onFechar }: {
   de: number; para: number; acendeu: boolean; semana: readonly DiaDaSemana[]; nome: string; reduzido: boolean; onFechar: () => void;
@@ -364,90 +406,97 @@ function CenaOfensiva({ de, para, acendeu, semana, nome, reduzido, onFechar }: {
   const [numero, setNumero] = useState(acendeu && !estatico ? de : para);
   const [fase, setFase] = useState<FaseDaChama>(acendeu && !estatico ? 'apagada' : 'acesa');
   const [rotulo, setRotulo] = useState(estatico);
+  const [lancou, setLancou] = useState(false);
   const [hoje, setHoje] = useState(estatico || !acendeu);
   const [texto, setTexto] = useState(estatico);
   const [flash, setFlash] = useState(false);
   const botaoRef = useRef<HTMLButtonElement>(null);
+  const secao = useRef<HTMLElement>(null);
+  const voo = useRef<HTMLSpanElement>(null);
+
+  // Today always counts here: the moment exists because today did.
+  const dias = semana.map((d) => ({ ...d, feito: d.feito || d.hoje }));
+  const deHoje = Math.max(0, dias.findIndex((d) => d.hoje));
+  const primeiro = Math.max(0, dias.findIndex((d) => d.feito));
+  /** Where the running light stops: the last day done before today when today still has to be lit. */
+  const ultimo = acendeu ? dias.reduce((fim, d, i) => (d.feito && !d.hoje ? i : fim), -1) : deHoje;
 
   useEffect(() => {
     if (estatico) return;
     const ids: number[] = [];
     const em = (ms: number, fn: () => void) => ids.push(window.setTimeout(fn, ms));
+    const chega = acendeu ? T_ROTULO : Math.round(U * 0.9);
+    const correu = chega + CORRE_EM + Math.max(0, ultimo) * PASSO_DIA;
+    em(chega, () => setRotulo(true));
     if (acendeu) {
+      const solta = correu + DURATION.reveal;
       em(T_COLAPSA, () => setFase('colapsa'));
       em(T_ACENDE, () => { setFase('acesa'); setNumero(para); setFlash(true); tocarConquista(); });
+      em(solta, () => { setLancou(true); lancarBrasa(secao.current, voo.current); });
+      em(solta + VOO, () => { setHoje(true); tocarToque(); });
+      em(solta + VOO + Math.round(U * 0.8), () => setTexto(true));
     } else {
       em(Math.round(U * 0.4), () => setNumero(para));
+      em(correu, () => tocarConquista());
+      em(correu + Math.round(U * 0.8), () => setTexto(true));
     }
-    em(acendeu ? T_ROTULO : Math.round(U * 1.2), () => setRotulo(true));
-    em(acendeu ? T_HOJE : Math.round(U * 1.8), () => { setHoje(true); if (!acendeu) tocarConquista(); });
-    em(acendeu ? T_TEXTO : Math.round(U * 3), () => setTexto(true));
     return () => ids.forEach(window.clearTimeout);
-  }, [estatico, acendeu, para]);
+  }, [estatico, acendeu, para, ultimo]);
 
   useEffect(() => { if (texto) botaoRef.current?.focus(); }, [texto]);
 
-  // Today always counts here: the moment exists because today did.
-  const dias = semana.map((d) => ({ ...d, feito: d.feito || d.hoje }));
   const plural = para === 1 ? 'dia de ofensiva' : 'dias de ofensiva';
-  const visivel = (i: number) => {
-    const d = dias[i];
-    return d.feito && (!(d.hoje && acendeu) || hoje);
-  };
+  const aceso = (i: number) => dias[i].feito && (!dias[i].hoje || hoje);
 
   return (
-    <section className="mdd-cena mdd-ofensiva" data-reduzido={estatico || undefined} data-acendeu={acendeu || undefined}>
+    <section ref={secao} className="mdd-cena mdd-ofensiva" data-reduzido={estatico || undefined} data-acendeu={acendeu || undefined}>
       <div className="mdd-miolo">
         <div className="mdd-chama-bloco" data-fase={fase} data-ign={acendeu || undefined}>
-          <span className="mdd-halo" aria-hidden="true" />
-          <Braseiro />
-          <Chama fase={fase} ignicao={acendeu} reduzido={estatico} />
+          <BraseiroFundo />
+          <Chama fase={fase} ignicao={acendeu} reduzido={estatico} lancou={lancou} />
+          <BraseiroFrente />
           {flash && <span className="mdd-flash" aria-hidden="true" />}
         </div>
         <h2 id="mdd-titulo-ofensiva" className="mdd-numero-bloco">
           <span className="mdd-numero-linha">
             <Filete className="mdd-numero-filete" />
             <span className="mdd-numero" data-acesa={numero === para && fase === 'acesa' ? '' : undefined} data-apagada={fase !== 'acesa' ? '' : undefined}>
-              <Contagem valor={numero} />
+              {numero}
             </span>
             <Filete className="mdd-numero-filete mdd-numero-filete-d" />
           </span>
           <span className="mdd-numero-rotulo" data-visivel={rotulo || undefined}>{plural}</span>
         </h2>
-        <ol className="mdd-semana" aria-label="Semana" data-visivel={rotulo || undefined}>
-          {dias.map((d, i) => {
-            const entrando = d.hoje && acendeu;
-            const feito = visivel(i);
-            const eloE = feito && i > 0 && visivel(i - 1);
-            const eloD = feito && i < dias.length - 1 && visivel(i + 1);
-            const ultimo = i === dias.length - 1;
-            return (
-              <li key={d.chave} className="mdd-dia" data-hoje={d.hoje || undefined} data-feito={d.feito || undefined} data-futuro={d.futuro || undefined}
-                data-entrou={entrando && hoje ? '' : undefined} aria-label={`${d.rotulo}${d.hoje ? ', hoje' : ''}${d.feito ? ', feito' : ''}`}>
-                {ultimo && <Bau />}
-                <span className="mdd-elo mdd-elo-e" data-on={eloE || undefined} />
-                <span className="mdd-elo mdd-elo-d" data-on={eloD || undefined} />
-                <span className="mdd-medalhao" data-feito={feito || undefined} data-cai={entrando ? (hoje ? 'acende' : 'espera') : undefined}>
-                  <svg viewBox="0 0 44 48" aria-hidden="true">
-                    <path className="mdd-med-latao" d="M22 2 41 13v22L22 46 3 35V13Z" fill="url(#mdd-latao)" />
-                    <path className="mdd-med-filete" d="M22 7 36.5 15.5v17L22 41 7.5 32.5v-17Z" fill="none" />
-                    <path className="mdd-med-brasa" d="M22 9.5 34.3 16.7v14.6L22 38.5 9.7 31.3V16.7Z" fill="url(#mdd-brasa)" />
-                  </svg>
-                  <b className="mdd-inicial" aria-hidden="true">{d.rotulo.slice(0, 1).toLocaleUpperCase('pt-BR')}</b>
-                  {d.hoje && feito && !acendeu && <Louros />}
-                  {entrando && hoje && (
-                    <span className="mdd-faiscas-dia" aria-hidden="true">
-                      {FAISCAS_HOJE.map((f, k) => <i key={k} style={{ '--ang': `${f.a}deg`, '--dist': `${f.d}px` } as CSSProperties} />)}
-                    </span>
-                  )}
-                </span>
-                <span className="mdd-dia-rotulo">{d.rotulo}</span>
-              </li>
-            );
-          })}
-        </ol>
+        <div className="mdd-semana-palco" data-visivel={rotulo || undefined} data-onda={(acendeu && hoje) || undefined}
+          style={{ '--ini': primeiro, '--fim': Math.max(primeiro, ultimo), '--hoje': deHoje } as CSSProperties}>
+          {ultimo > primeiro && <span className="mdd-corre" aria-hidden="true" />}
+          <ol className="mdd-semana" aria-label="Semana">
+            {dias.map((d, i) => {
+              const entrando = d.hoje && acendeu;
+              const cheio = aceso(i);
+              return (
+                <li key={d.chave} className="mdd-dia" style={{ '--i': i } as CSSProperties}
+                  data-hoje={d.hoje || undefined} data-feito={d.feito || undefined} data-futuro={d.futuro || undefined}
+                  data-aceso={cheio || undefined} data-caiu={entrando || undefined} aria-label={`${d.rotulo}${d.hoje ? ', hoje' : ''}${d.feito ? ', feito' : ''}`}>
+                  {i === dias.length - 1 && <Bau />}
+                  {i > 0 && <span className="mdd-elo" data-on={(cheio && aceso(i - 1)) || undefined} />}
+                  <span className="mdd-medalhao">
+                    <Medalhao letra={d.rotulo.slice(0, 1).toLocaleUpperCase('pt-BR')} hoje={d.hoje} />
+                    {d.hoje && cheio && !estatico && (
+                      <span className="mdd-faiscas-dia" aria-hidden="true">
+                        {FAISCAS_HOJE.map((f, k) => <i key={k} style={{ '--ang': `${f.a}deg`, '--dist': `${f.d}px` } as CSSProperties} />)}
+                      </span>
+                    )}
+                  </span>
+                  <span className="mdd-dia-rotulo">{d.rotulo}</span>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
         <p className="mdd-texto" data-visivel={texto || undefined}>{textoDaOfensiva(para)}</p>
       </div>
+      <span ref={voo} className="mdd-voo" aria-hidden="true">{RASTRO.map((i) => <i key={i} />)}</span>
       <div className="mdd-rodape" data-visivel={texto || undefined}>
         <button ref={botaoRef} type="button" className="ds-botao" data-tipo="primario" tabIndex={texto ? 0 : -1} onClick={onFechar}>
           {nome.trim() ? `Vai, ${nome.trim()}!` : 'Continuar'}
@@ -455,6 +504,33 @@ function CenaOfensiva({ de, para, acendeu, semana, nome, reduzido, onFechar }: {
       </div>
     </section>
   );
+}
+
+/**
+ * The flame throws an ember and it falls on today's medallion: one arc, measured when it leaves, with
+ * a tail of smaller sparks on the same path a little later. Transform and opacity only.
+ */
+function lancarBrasa(secao: HTMLElement | null, voo: HTMLElement | null) {
+  const chama = secao?.querySelector('.mdd-chama-bloco')?.getBoundingClientRect();
+  const alvo = secao?.querySelector('.mdd-dia[data-hoje] .mdd-medalhao')?.getBoundingClientRect();
+  if (!secao || !voo || !chama || !alvo || typeof voo.animate !== 'function') return;
+  const base = secao.getBoundingClientRect();
+  const de = { x: chama.left + chama.width / 2 - base.left, y: chama.top + chama.height * 0.3 - base.top + secao.scrollTop };
+  const para = { x: alvo.left + alvo.width / 2 - base.left, y: alvo.top + alvo.height / 2 - base.top + secao.scrollTop };
+  // It leaves upwards and to the side, so a day right under the flame still gets an arc.
+  const lado = para.x >= de.x ? 1 : -1;
+  const curva = { x: para.x + lado * chama.width * 0.22, y: de.y - chama.height * 0.62 };
+  const passos = 24;
+  [...voo.children].forEach((no, k) => {
+    const quadros = Array.from({ length: passos + 1 }, (_, i) => {
+      const t = (i / passos) ** 1.25, r = 1 - t;
+      const x = r * r * de.x + 2 * r * t * curva.x + t * t * para.x;
+      const y = r * r * de.y + 2 * r * t * curva.y + t * t * para.y;
+      const porte = (1 - k * 0.085) * Math.min(1, 0.4 + (i / passos) * 3);
+      return { transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${porte.toFixed(2)})`, opacity: i === 0 ? 0 : 1 - k * 0.095 };
+    });
+    no.animate(quadros, { duration: VOO, delay: k * DURATION.press * 0.055, easing: 'linear' });
+  });
 }
 
 export function MomentoDoDia({ momento, semana, nome, onFechar }: MomentoDoDiaProps) {
