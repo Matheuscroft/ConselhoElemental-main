@@ -15,6 +15,7 @@ import {
 } from '@/lib/cerimonia/nivel';
 import { MomentoDoDia } from '@/components/ofensiva/MomentoDoDia';
 import { diasAtivos, momentoDoDia, quantasConclusoes, semanaDaOfensiva, type MomentoDoDia as Momento } from '@/lib/ofensiva/dia';
+import { bausAbertos, estante, RELIQUIAS, type BauAberto } from '@/lib/ofensiva/reliquias';
 import { jaVisto, marcarVisto } from '@/lib/ofensiva/momentos-vistos';
 import { localDateKey } from '@/lib/domain/day-close';
 import { getWeekStartsOnPreference } from '@/lib/temporal/preferences';
@@ -48,6 +49,8 @@ export function ProvedorDeProgresso() {
   const [primeiroRitual, setPrimeiroRitual] = useState<Premio | null>(null);
   // The day's moment (the ofensiva lit, the day closed) waits for the ceremonies above it.
   const [momento, setMomento] = useState<Momento | null>(null);
+  /** DEV only: the chest `__momentoDoDia('bau')` asks for. */
+  const [bauDeTeste, setBauDeTeste] = useState<BauAberto | null>(null);
   const navegar = useNavigate();
   const contador = useRef(0);
 
@@ -72,7 +75,15 @@ export function ProvedorDeProgresso() {
     }
     if (import.meta.env.DEV) {
       // DEV only: `__momentoDoDia('acesa' | 'fechado')` plays the day's moment with today's numbers.
-      (window as unknown as Record<string, unknown>).__momentoDoDia = (tipo: 'acesa' | 'fechado' = 'fechado') => {
+      (window as unknown as Record<string, unknown>).__momentoDoDia = (tipo: 'acesa' | 'fechado' | 'bau' = 'fechado') => {
+        // `bau` plays a seventh day with the first relic still missing from the shelf.
+        if (tipo === 'bau') {
+          const { habits, tasks, actions } = useAppStore.getState(), abertos = bausAbertos({ habits, tasks, actions });
+          const reliquia = estante(abertos).find((i) => !i.vezes)?.reliquia ?? RELIQUIAS[0];
+          setBauDeTeste({ dia: localDateKey(new Date()), reliquia, vez: 1 });
+          setMomento({ tipo: 'acesa', de: 6, para: 7 });
+          return;
+        }
         const vazio = { habits: [], tasks: [] };
         const m = momentoDoDia(vazio, useAppStore.getState() as never);
         const ofensiva = Math.max(1, m?.tipo === 'fechado' ? m.ofensiva : m?.para ?? 1);
@@ -179,7 +190,16 @@ export function ProvedorDeProgresso() {
     const { habits, tasks } = useAppStore.getState();
     return semanaDaOfensiva(diasAtivos({ habits, tasks }), localDateKey(new Date()), getWeekStartsOnPreference());
   }, [momento]);
-  const fecharMomento = useCallback(() => setMomento(null), []);
+  const reliquias = useMemo(() => {
+    if (!momento) return null;
+    try {
+      const { habits, tasks, actions } = useAppStore.getState();
+      const baus = bausAbertos({ habits, tasks, actions });
+      const hoje = bauDeTeste ?? baus.find((b) => b.dia === localDateKey(new Date())) ?? null;
+      return { hoje, estante: estante(bauDeTeste ? [...baus, bauDeTeste] : baus) };
+    } catch { return null; }
+  }, [momento, bauDeTeste]);
+  const fecharMomento = useCallback(() => { setMomento(null); setBauDeTeste(null); }, []);
 
   return (
     <>
@@ -204,7 +224,7 @@ export function ProvedorDeProgresso() {
         />
       ) : null}
       {momento && !primeiroRitual && !cerimonia ? (
-        <MomentoDoDia momento={momento} semana={semana} nome={(nome ?? '').trim().split(/\s+/)[0] ?? ''} onFechar={fecharMomento} />
+        <MomentoDoDia momento={momento} semana={semana} nome={(nome ?? '').trim().split(/\s+/)[0] ?? ''} bau={reliquias?.hoje ?? null} estante={reliquias?.estante ?? []} onFechar={fecharMomento} />
       ) : null}
     </>
   );

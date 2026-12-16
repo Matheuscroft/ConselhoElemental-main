@@ -7,6 +7,9 @@ import { DURATION } from '@/lib/motion/motion';
 import type { DiaDaSemana, MomentoDoDia as Momento, ResumoDoDia } from '@/lib/ofensiva/dia';
 import { lerPersonagem } from '@/lib/personagem/personagem';
 import { useAppStore } from '@/stores/appStore';
+import { DIAS_DO_BAU, diaDoBau, faltamParaOBau, type BauAberto, type ItemDaEstante } from '@/lib/ofensiva/reliquias';
+import type { Lugar } from '@/components/reliquias/bau-cena';
+import { CenaBau } from './CenaBau';
 import type { CenaDaChama, FaseDaChama } from './chama-cena';
 import './momento-do-dia.css';
 
@@ -14,6 +17,9 @@ export interface MomentoDoDiaProps {
   readonly momento: Momento;
   readonly semana: readonly DiaDaSemana[];
   readonly nome: string;
+  /** The chest that opens with this moment, and the shelf with its relic already there. */
+  readonly bau?: BauAberto | null;
+  readonly estante?: readonly ItemDaEstante[];
   readonly onFechar: () => void;
 }
 
@@ -360,16 +366,17 @@ function CenaResumo({ resumo, nome, reduzido, onContinuar }: { resumo: ResumoDoD
   );
 }
 
-/** The week's reward seal: a small brass chest, closed. Visual only. */
-function Bau() {
+/**
+ * The chest over the day it opens. It glows a little more with each day done, shakes on the eve, and says how
+ * long is left; when its day is in the next week it waits over the last one shown, pointing on.
+ */
+function BauDaSemana({ falta, aberto, pronto, coluna, depois }: { falta: number; aberto: boolean; pronto: boolean; coluna: number; depois: boolean }) {
+  const perto = (DIAS_DO_BAU - falta) / DIAS_DO_BAU;
   return (
-    <svg className="mdd-bau" viewBox="0 0 36 30" aria-hidden="true">
-      <path d="M4 13h28v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" fill="url(#mdd-latao)" />
-      <path d="M4 13C4 6 9 2 18 2s14 4 14 11Z" fill="url(#mdd-latao)" />
-      <path d="M11 3v26M25 3v26" stroke="#4a3412" strokeWidth="2" opacity=".55" />
-      <path d="M4 13h28" stroke="#f6dc9a" strokeWidth="1" opacity=".8" />
-      <path d="M18 11l3.2 3.4v4.2h-6.4v-4.2Z" fill="url(#mdd-ouro)" stroke="#4a3412" strokeWidth=".6" />
-    </svg>
+    <span className="mdd-bau" data-aberto={aberto || undefined} data-vespera={falta === 1 || undefined} data-pronto={pronto || undefined} data-lado={coluna < 2 ? 'fim' : 'inicio'} style={{ '--perto': perto } as CSSProperties} aria-hidden="true">
+      <img src={`/reliquias/bau-${aberto ? 'aberto' : 'fechado'}.webp`} alt="" draggable={false} />
+      {falta > 0 && <small>{falta === 1 ? 'amanhã' : `em ${falta} dias`}{depois ? ' ›' : ''}</small>}
+    </span>
   );
 }
 
@@ -399,8 +406,10 @@ function Medalhao({ letra, hoje }: { letra: string; hoje: boolean }) {
   );
 }
 
-function CenaOfensiva({ de, para, acendeu, semana, nome, reduzido, onFechar }: {
-  de: number; para: number; acendeu: boolean; semana: readonly DiaDaSemana[]; nome: string; reduzido: boolean; onFechar: () => void;
+function CenaOfensiva({ de, para, acendeu, semana, despedida, reduzido, temBau, saindo, onBau, onFechar }: {
+  de: number; para: number; acendeu: boolean; semana: readonly DiaDaSemana[]; despedida: string; reduzido: boolean;
+  /** A chest waits at the end of this scene: instead of closing, it leaves for the middle of the screen. */
+  temBau: boolean; saindo: boolean; onBau: (de: Lugar | null) => void; onFechar: () => void;
 }) {
   const estatico = reduzido;
   const [numero, setNumero] = useState(acendeu && !estatico ? de : para);
@@ -445,11 +454,20 @@ function CenaOfensiva({ de, para, acendeu, semana, nome, reduzido, onFechar }: {
 
   useEffect(() => { if (texto) botaoRef.current?.focus(); }, [texto]);
 
+  const chamar = useCallback(() => {
+    const base = secao.current?.getBoundingClientRect(), caixa = secao.current?.querySelector('.mdd-bau')?.getBoundingClientRect();
+    onBau(base && caixa ? { x: caixa.left + caixa.width / 2 - base.left, y: caixa.bottom - base.top - 3, largura: caixa.width * 0.9 } : null);
+  }, [onBau]);
+  useEffect(() => { if (texto && temBau && !estatico) chamar(); }, [texto, temBau, estatico, chamar]);
+
+  const falta = faltamParaOBau(para);
+  const diaQueAbre = dias.findIndex((d) => d.chave === diaDoBau(para, dias[deHoje]?.chave ?? ''));
+  const colunaDoBau = diaQueAbre < 0 ? dias.length - 1 : diaQueAbre;
   const plural = para === 1 ? 'dia de ofensiva' : 'dias de ofensiva';
   const aceso = (i: number) => dias[i].feito && (!dias[i].hoje || hoje);
 
   return (
-    <section ref={secao} className="mdd-cena mdd-ofensiva" data-reduzido={estatico || undefined} data-acendeu={acendeu || undefined}>
+    <section ref={secao} className="mdd-cena mdd-ofensiva" data-reduzido={estatico || undefined} data-acendeu={acendeu || undefined} data-saindo={saindo || undefined}>
       <div className="mdd-miolo">
         <div className="mdd-chama-bloco" data-fase={fase} data-ign={acendeu || undefined}>
           <BraseiroFundo />
@@ -477,8 +495,8 @@ function CenaOfensiva({ de, para, acendeu, semana, nome, reduzido, onFechar }: {
               return (
                 <li key={d.chave} className="mdd-dia" style={{ '--i': i } as CSSProperties}
                   data-hoje={d.hoje || undefined} data-feito={d.feito || undefined} data-futuro={d.futuro || undefined}
-                  data-aceso={cheio || undefined} data-caiu={entrando || undefined} aria-label={`${d.rotulo}${d.hoje ? ', hoje' : ''}${d.feito ? ', feito' : ''}`}>
-                  {i === dias.length - 1 && <Bau />}
+                  data-aceso={cheio || undefined} data-caiu={entrando || undefined} aria-label={`${d.rotulo}${d.hoje ? ', hoje' : ''}${d.feito ? ', feito' : ''}${i === diaQueAbre ? ', dia do baú' : ''}`}>
+                  {i === colunaDoBau && <BauDaSemana falta={falta} aberto={falta === 0 && !temBau} pronto={temBau && texto} coluna={i} depois={diaQueAbre < 0} />}
                   {i > 0 && <span className="mdd-elo" data-on={(cheio && aceso(i - 1)) || undefined} />}
                   <span className="mdd-medalhao">
                     <Medalhao letra={d.rotulo.slice(0, 1).toLocaleUpperCase('pt-BR')} hoje={d.hoje} />
@@ -494,12 +512,13 @@ function CenaOfensiva({ de, para, acendeu, semana, nome, reduzido, onFechar }: {
             })}
           </ol>
         </div>
+        {falta > 0 && <p className="mdd-sr">{falta === 1 ? 'O baú abre amanhã.' : `O baú abre em ${falta} dias.`}</p>}
         <p className="mdd-texto" data-visivel={texto || undefined}>{textoDaOfensiva(para)}</p>
       </div>
       <span ref={voo} className="mdd-voo" aria-hidden="true">{RASTRO.map((i) => <i key={i} />)}</span>
-      <div className="mdd-rodape" data-visivel={texto || undefined}>
-        <button ref={botaoRef} type="button" className="ds-botao" data-tipo="primario" tabIndex={texto ? 0 : -1} onClick={onFechar}>
-          {nome.trim() ? `Vai, ${nome.trim()}!` : 'Continuar'}
+      <div className="mdd-rodape" data-visivel={(texto && (!temBau || estatico)) || undefined}>
+        <button ref={botaoRef} type="button" className="ds-botao" data-tipo="primario" tabIndex={texto && (!temBau || estatico) ? 0 : -1} onClick={temBau ? chamar : onFechar}>
+          {temBau ? 'Ver o baú' : despedida}
         </button>
       </div>
     </section>
@@ -533,12 +552,24 @@ function lancarBrasa(secao: HTMLElement | null, voo: HTMLElement | null) {
   });
 }
 
-export function MomentoDoDia({ momento, semana, nome, onFechar }: MomentoDoDiaProps) {
+export function MomentoDoDia({ momento, semana, nome, bau = null, estante = [], onFechar }: MomentoDoDiaProps) {
   const reduzido = useMotionPreference();
-  const [cena, setCena] = useState<'resumo' | 'ofensiva'>(momento.tipo === 'fechado' ? 'resumo' : 'ofensiva');
+  const [cena, setCena] = useState<'resumo' | 'ofensiva' | 'bau'>(momento.tipo === 'fechado' ? 'resumo' : 'ofensiva');
   const [anuncio, setAnuncio] = useState('');
   const raiz = useRef<HTMLDivElement>(null);
-  const idResumo = 'mdd-titulo-resumo', idOfensiva = 'mdd-titulo-ofensiva';
+  const [deOnde, setDeOnde] = useState<Lugar | null>(null);
+  const titulos = { resumo: 'mdd-titulo-resumo', ofensiva: 'mdd-titulo-ofensiva', bau: 'mdd-titulo-bau' } as const;
+  const acendeu = momento.tipo === 'acesa' || momento.acendeu;
+  const despedida = nome.trim() ? `Vai, ${nome.trim()}!` : 'Continuar';
+  /** The week stays under the chest until the big one leaves it, and a moment more to fade. */
+  const [semanaNaTela, setSemanaNaTela] = useState<'fica' | 'sai' | 'foi'>('fica');
+  const bauChegou = useCallback(() => setSemanaNaTela('sai'), []);
+  useEffect(() => {
+    if (semanaNaTela !== 'sai') return;
+    const id = window.setTimeout(() => setSemanaNaTela('foi'), reduzido ? 0 : DURATION.settle);
+    return () => window.clearTimeout(id);
+  }, [semanaNaTela, reduzido]);
+  const abrirBau = useCallback((de: Lugar | null) => { setDeOnde(de); setCena('bau'); }, []);
 
   const total = momento.tipo === 'fechado' ? momento.ofensiva : momento.para;
   const frase = cena === 'resumo' && momento.tipo === 'fechado'
@@ -569,7 +600,7 @@ export function MomentoDoDia({ momento, semana, nome, onFechar }: MomentoDoDiaPr
   };
 
   return (
-    <div ref={raiz} className="mdd" data-reduzido={reduzido || undefined} role="dialog" aria-modal="true" aria-labelledby={cena === 'resumo' ? idResumo : idOfensiva} tabIndex={-1} onKeyDown={aoTeclar}>
+    <div ref={raiz} className="mdd" data-reduzido={reduzido || undefined} role="dialog" aria-modal="true" aria-labelledby={titulos[cena]} tabIndex={-1} onKeyDown={aoTeclar}>
       <div className="mdd-sr" aria-live="polite" role="status">{anuncio}</div>
       <Defs />
       <div className="mdd-fundo" aria-hidden="true" />
@@ -579,18 +610,22 @@ export function MomentoDoDia({ momento, semana, nome, onFechar }: MomentoDoDiaPr
       {cena === 'resumo' && momento.tipo === 'fechado' && (
         <CenaResumo key="resumo" resumo={momento.resumo} nome={nome} reduzido={reduzido} onContinuar={() => setCena('ofensiva')} />
       )}
-      {cena === 'ofensiva' && (
+      {(cena === 'ofensiva' || (cena === 'bau' && semanaNaTela !== 'foi')) && (
         <CenaOfensiva
           key="ofensiva"
           de={momento.tipo === 'acesa' ? momento.de : momento.ofensiva - 1}
           para={total}
-          acendeu={momento.tipo === 'acesa' || momento.acendeu}
+          acendeu={acendeu}
           semana={semana}
-          nome={nome}
+          despedida={despedida}
           reduzido={reduzido}
+          temBau={acendeu && bau !== null}
+          saindo={semanaNaTela === 'sai'}
+          onBau={abrirBau}
           onFechar={onFechar}
         />
       )}
+      {cena === 'bau' && bau && <CenaBau key="bau" bau={bau} itens={estante} de={deOnde} despedida={despedida} reduzido={reduzido} onChegar={bauChegou} onFechar={onFechar} />}
     </div>
   );
 }

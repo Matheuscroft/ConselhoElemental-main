@@ -439,7 +439,7 @@
   --coluna: calc(100% / 7);
   position: relative;
   inline-size: min(100%, 420px);
-  margin: clamp(26px, 4dvh, 36px) 0 0;
+  margin: clamp(36px, 5dvh, 46px) 0 0;
 }
 .mdd-semana {
   position: relative;
@@ -603,11 +603,45 @@
 @media (max-height: 620px) {
   .mdd-chama-bloco { inline-size: 25dvh; margin-block-start: 6dvh; }
   .mdd-ofensiva .mdd-miolo { gap: 6px; }
-  .mdd-semana-palco { margin-block-start: 22px; }
+  .mdd-semana-palco { margin-block-start: 34px; }
   .mdd-ofensiva .mdd-numero { font-size: var(--ds-text-display); }
   .mdd-ofensiva .mdd-texto { font-size: var(--ds-text-body); }
 }
-.mdd-bau { position: absolute; inset-block-start: -30px; inline-size: 28px; block-size: auto; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .55)); }
+
+/* The week leaves as the chest jumps off it. */
+.mdd-ofensiva[data-saindo] { opacity: 0; transition: opacity var(--ds-duration-reveal) var(--ds-ease); pointer-events: none; }
+.mdd-ofensiva[data-saindo] .mdd-bau { opacity: 0; }
+
+/* The chest over the day it opens. `--perto` goes from 0 to 1 as the days are done. */
+.mdd-bau { position: absolute; z-index: 1; inset-block-start: -39px; display: grid; place-items: center; inline-size: 46px; }
+.mdd-bau::before {
+  content: '';
+  position: absolute;
+  inset: -30% -34%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 190 92 / .8), rgb(255 150 50 / .22) 46%, transparent 70%);
+  opacity: calc(var(--perto) * var(--perto) * .85);
+}
+.mdd-bau img { position: relative; inline-size: 100%; block-size: auto; filter: brightness(calc(.74 + var(--perto) * .4)) drop-shadow(0 2px 3px rgb(0 0 0 / .55)); transform-origin: 50% 90%; }
+.mdd-bau[data-aberto] { inset-block-start: -56px; }
+.mdd-bau small {
+  position: absolute;
+  inset-block-end: 7px;
+  white-space: nowrap;
+  font-size: var(--ds-text-micro);
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--mdd-ouro);
+}
+.mdd-bau[data-lado='inicio'] small { inset-inline-end: calc(100% + 1px); }
+.mdd-bau[data-lado='fim'] small { inset-inline-start: calc(100% + 1px); }
+/* The eve: now and then it cannot keep still. Its own day: it calls. */
+[data-visivel] .mdd-bau[data-vespera] img { animation: mdd-bau-treme calc(var(--u) * 3.4) linear calc(var(--u) * 2) infinite; }
+[data-visivel] .mdd-bau[data-pronto] img { animation: mdd-bau-chama calc(var(--u) * 1) linear infinite; }
+[data-visivel] .mdd-bau[data-pronto]::before { animation: mdd-bau-pulsa calc(var(--u) * 1) ease-in-out infinite alternate; }
+@keyframes mdd-bau-treme { 0%, 80%, 100% { transform: none; } 83% { transform: translateY(-2px) rotate(-5deg); } 87% { transform: translateY(-3px) rotate(5deg); } 91% { transform: translateY(-1px) rotate(-4deg); } 95% { transform: rotate(2deg); } }
+@keyframes mdd-bau-chama { 0%, 100% { transform: none; } 12% { transform: scale(1.1, .86); } 34% { transform: translateY(-7px) rotate(-6deg) scale(.97, 1.07); } 52% { transform: translateY(-6px) rotate(6deg); } 70% { transform: scale(1.08, .9); } 84% { transform: scale(.98, 1.03); } }
+@keyframes mdd-bau-pulsa { from { opacity: .6; transform: scale(.9); } to { opacity: 1; transform: scale(1.2); } }
 
 .mdd-texto {
   margin: 4px 0 0;

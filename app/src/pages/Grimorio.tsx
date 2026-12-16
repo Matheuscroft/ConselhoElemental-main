@@ -29,6 +29,7 @@ import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Responsi
 import './grimorio.css';
 import { Mago } from '@/components/personagem/Mago';
 import { lerPersonagem } from '@/lib/personagem/personagem';
+import { EstanteDeReliquias } from '@/components/reliquias/EstanteDeReliquias';
 import { hpDoDia } from '@/lib/recursos/vitalidade';
 
 const rota = APP_ROUTES.find(r => r.id === 'grimorio')!;
@@ -127,6 +128,8 @@ function GrimorioContent() {
         <div className="ds-cifra" data-luz=""><span className="gr-brilho" aria-hidden="true" /><span><Contagem valor={acesa ? levelProgress.xpTotal : 0} formatar={format} /></span><small>Pontos elementais</small></div>
         <a className="ds-cifra" href="#grimoire-history" data-luz=""><span className="gr-brilho" aria-hidden="true" /><span><Contagem valor={acesa ? totalHabitCompletions : 0} formatar={format} /></span><small>Conclusões de ciclos</small></a>
       </section>
+
+      <EstanteDeReliquias now={now} />
 
       <DiarioDoAprendiz />
 

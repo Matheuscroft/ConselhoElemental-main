@@ -1,0 +1,101 @@
+/*
+ * The opening of the chest. The canvas draws the chest, the light and the relic; this file lays out what is
+ * around it: titles and shelf in the lower third, so the piece has the upper two thirds to itself.
+ * The final state of each stage is its base style, so reduced motion is simply "no transition".
+ */
+.mdd-cena.bau { display: block; overflow: clip; animation: none; }
+.bau-veu {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 90% 46% at 50% 34%, color-mix(in srgb, var(--cor) 20%, transparent), transparent 100%),
+    radial-gradient(ellipse 120% 80% at 50% 40%, transparent 30%, rgb(0 0 0 / .4));
+  opacity: 0;
+  transition: opacity var(--ds-duration-conjure) var(--ds-ease);
+}
+.bau[data-etapa='mostra'] .bau-veu { opacity: 1; }
+.bau:is([data-etapa='guarda'], [data-etapa='guardada']) .bau-veu { opacity: .3; }
+.bau[data-etapa='abre'] .bau-veu { opacity: 1; transition-delay: var(--abre-em); }
+.bau-palco { position: absolute; inset: 0; }
+.bau-toque { position: absolute; inset: 26% 12% 36%; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+.bau-textos { position: absolute; inset: 70.5% 0 auto; display: grid; justify-items: center; padding-inline: 24px; pointer-events: none; }
+.bau-texto {
+  grid-area: 1 / 1;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-inline-size: 34ch;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity var(--ds-duration-reveal) var(--ds-ease), transform var(--ds-duration-settle) var(--ds-ease);
+}
+.bau-texto[data-visivel] { opacity: 1; transform: none; transition-duration: var(--ds-duration-settle), var(--ds-duration-conjure); }
+.bau-texto p { margin: 0; font-size: var(--ds-text-body); line-height: 1.5; color: rgb(var(--el-text) / .88); text-wrap: balance; }
+.mdd .bau .bau-titulo.bau-titulo {
+  margin: 0;
+  padding: 0;
+  font-family: var(--ds-font-heading);
+  font-size: var(--ds-text-title);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+  background: var(--mdd-grad-ouro);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / .6));
+}
+.bau-kicker {
+  margin: 0;
+  margin-inline-end: -.16em;
+  font-size: var(--ds-text-micro);
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--cor) 72%, white);
+}
+
+/* The shelf: laid out from the start, so the relic knows where it is going. */
+.bau-estante {
+  position: absolute;
+  inset: 24% 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding-inline: 22px;
+  visibility: hidden;
+  opacity: 0;
+}
+.bau-estante[data-visivel] { visibility: visible; opacity: 1; transition: opacity var(--ds-duration-settle) var(--ds-ease) var(--ds-duration-feedback); }
+/* Same order as the cabinet in the Grimório: one column for each element. */
+.bau-estante ul { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, auto); grid-auto-columns: minmax(0, 1fr); gap: 12px; inline-size: min(100%, 340px, 46dvh); margin: 0; padding: 0; list-style: none; }
+.bau-estante[data-visivel] li { animation: bau-lugar var(--ds-duration-settle) var(--ds-ease-conjure) calc(var(--i) * var(--ds-stagger) * .6) backwards; }
+@keyframes bau-lugar { from { opacity: 0; transform: translateY(12px); } }
+.bau .rq-nicho[data-chegou] { animation: bau-pousa var(--ds-duration-conjure) var(--ds-ease); }
+@keyframes bau-pousa { 0% { transform: scale(1.16, .9); box-shadow: 0 0 0 0 color-mix(in srgb, var(--cor) 90%, transparent); } 40% { transform: scale(.96, 1.06); } 100% { transform: none; box-shadow: 0 0 0 22px transparent; } }
+.bau-conta { margin: 0; text-align: center; font-size: var(--ds-text-small); color: rgb(var(--el-text) / .85); opacity: 0; transition: opacity var(--ds-duration-settle) var(--ds-ease); }
+.bau-conta[data-visivel] { opacity: 1; }
+.bau-conta b { color: rgb(var(--el-gold)); font-size: var(--ds-text-lead); }
+
+.bau .mdd-rodape { position: absolute; inset: auto 20px max(20px, env(safe-area-inset-bottom)); margin-inline: auto; inline-size: auto; max-inline-size: 420px; }
+
+/* Without WebGL, and with reduced motion: the same stages with the pictures. */
+.bau-imagem { position: absolute; inset: 8% 0 34%; display: grid; place-items: end center; }
+.bau-imagem img { grid-area: 1 / 1; block-size: auto; transition: opacity var(--ds-duration-settle) var(--ds-ease), transform var(--ds-duration-conjure) var(--ds-ease-conjure); }
+.bau-img-fechado, .bau-img-aberto { inline-size: min(56vw, 30dvh, 240px); }
+.bau-img-aberto { opacity: 0; }
+.bau-imagem .bau-img-reliquia { align-self: start; inline-size: min(60vw, 32dvh, 260px); opacity: 0; transform: translateY(60%) scale(.3); z-index: 1; }
+.bau:is([data-etapa='mostra'], [data-etapa='guarda'], [data-etapa='guardada']) .bau-img-fechado { opacity: 0; }
+.bau:is([data-etapa='mostra'], [data-etapa='guarda'], [data-etapa='guardada']) .bau-img-aberto { opacity: .85; }
+.bau[data-etapa='mostra'] .bau-img-reliquia { opacity: 1; transform: none; }
+.bau:is([data-etapa='guarda'], [data-etapa='guardada']) .bau-imagem { opacity: 0; transition: opacity var(--ds-duration-reveal) var(--ds-ease); }
+
+@media (max-height: 620px) {
+  .bau-textos { inset-block-start: 66%; }
+  .bau-texto { gap: 4px; }
+  .bau-estante { inset-block-start: 13%; gap: 10px; }
+}
+.bau[data-reduzido] :is(.bau-veu, .bau-texto, .bau-estante, .bau-conta, .bau-imagem, .bau-imagem img) { transform: none; }
