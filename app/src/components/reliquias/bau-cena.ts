@@ -84,7 +84,8 @@ void main() {
   float riscos = 0.55 + 0.75 * ruido(vec2(vUv.x * 22.0 + uT * 0.25, sobe * 1.3 - uT * 0.9)) * ruido(vec2(vUv.x * 9.0 - uT * 0.17, uT * 0.2));
   float a = pow(1.0 - sobe, 1.35) * smoothstep(0.0, 0.05, sobe) * pow(vBorda, 1.7) * riscos * uForca;
   vec3 c = mix(vec3(1.0, 0.93, 0.76), uCor, smoothstep(0.02, 0.6, sobe));
-  gl_FragColor = vec4(c * a, a * 0.45);
+  a = min(a, 0.8);
+  gl_FragColor = vec4(c * a, a * 0.7);
 }`;
 const FEIXE_VERTEX = /* glsl */ `
 varying vec2 vUv; varying float vBorda;
@@ -112,8 +113,9 @@ precision mediump float;
 uniform float uForca; uniform vec3 uCor; uniform vec2 uForma; varying vec2 vUv;
 void main() {
   vec2 p = abs(vUv * 2.0 - 1.0); float r = length(vec2(pow(p.x, uForma.x), p.y * uForma.y));
-  float f = pow(max(0.0, 1.0 - r), 2.4) * uForca;
-  gl_FragColor = vec4(mix(uCor, vec3(1.0, 0.97, 0.88), clamp(f, 0.0, 1.0)) * f, f * 0.5);
+  // It covers more than it adds and never gets to 1: the core stays coloured instead of burning out to white.
+  float f = 0.86 * (1.0 - exp(-1.25 * pow(max(0.0, 1.0 - r), 2.4) * uForca));
+  gl_FragColor = vec4(mix(uCor, vec3(1.0, 0.95, 0.80), 0.75 * f) * f, f * 0.82);
 }`;
 /** What grounds the chest: a soft dark ellipse with a ring of light on it. */
 const CHAO = /* glsl */ `
@@ -318,7 +320,7 @@ export function criarCenaDoBau({ palco, reliquia, de, aoPerder }: OpcoesDoBau): 
           // ...and the lid flies open.
           abriu = s;
           aberta = mix(0.05, 1.95, mola(s, 1.15, 5.2));
-          boca_ = 1.5 * Math.exp(-3 * s) + 0.62 + 0.06 * Math.sin(t * 3);
+          boca_ = 0.75 * Math.exp(-3 * s) + 0.62 + 0.06 * Math.sin(t * 3);
           feixe_ = saida(s / 0.16) * (0.95 * Math.exp(-0.9 * s) + 0.36);
           luz_ = 0.5 * saida(s / 0.2);
           gloria_ = suave((s - 0.35) / 0.8) * 0.8;
@@ -338,9 +340,9 @@ export function criarCenaDoBau({ palco, reliquia, de, aoPerder }: OpcoesDoBau): 
       fresta.rotation.y = vira; fresta.position.set(Math.sin(vira) * 0.74, bau.boca.y * amassa + 0.02, Math.cos(vira) * 0.74);
       bau.tampa.rotation.x = -aberta;
       bau.trinco.rotation.x = -solta * 1.5;
-      f.fresta.value = fresta_; f.feixe.value = feixe_; f.boca.value = boca_; f.gloria.value = gloria_; f.luz.value = luz_;
+      f.fresta.value = fresta_ * 2.2; f.feixe.value = feixe_; f.boca.value = boca_; f.gloria.value = gloria_; f.luz.value = luz_;
       f.sombra.value = fase === 'chega' ? suave((dt / TEMPOS.chega - 0.5) * 2) : 1 - some;
-      dentro.intensity = boca_ * 9;
+      dentro.intensity = boca_ * 6;
       fresta.visible = fresta_ > 0.01; feixe.visible = feixe_ > 0.01; boca.visible = boca_ > 0.01; gloria.visible = gloria_ > 0.01;
 
       // ----- the relic -----
