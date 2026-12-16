@@ -277,9 +277,10 @@ void main() {
  * The aura, with presence but light: it is born on the body's outline (a thin
  * line of light and a short field) and leaves it as filaments, long strands
  * that climb from the shoulders and the hat and break into strokes as they
- * go. Its colour comes from the sign and its reach from the level; the breath
- * swells it; for a moment it takes on the colour of the element that comes to
- * the front. It never crosses the face and never washes it.
+ * go. Between the two, a mist with a slow drift gives it body. Two tones of the
+ * sign's colour: the deep one in the mist, the light one on the strands. Its
+ * reach comes from the level and the breath swells it. It never crosses the
+ * face, never washes it, and fades out before the canvas ends above the hat.
  */
 export const AURA_VIVA_FRAGMENT = /* glsl */ `
 uniform float uTime;
@@ -298,7 +299,8 @@ ${SILHUETA}
 void main() {
   float d = distanciaAoCorpo(vPx) * uAvEscala;
   // Reach from the level: auraScale goes from 1 (level 1) to 1.75 (level 50).
-  float alcance = 15.0 + 24.0 * clamp((uScale - 1.0) / 0.75, 0.0, 1.0);
+  float crescido = clamp((uScale - 1.0) / 0.75, 0.0, 1.0);
+  float alcance = 15.0 + 24.0 * crescido;
   if (d < -1.5 || d > alcance * 3.2) discard;
   vec2 q = vPx - uAvParalaxe;
   float t = uTime;
@@ -317,16 +319,31 @@ void main() {
     float traco = smoothstep(0.34, 0.64, ruido2(vec2(q.x / 15.0, (q.y + subida * 1.7) / 26.0)));
     filamentos = fio * traco * exp(-max(d - 1.0, 0.0) / (alcance * 0.75)) * smoothstep(0.5, 3.0, d);
   }
+  // The mist: wider than the field, broken into slow wisps so it never reads as a flat glow.
+  float veu = ruido2(vec2(q.x / 34.0 + 0.35 * sin(t * 0.23), (q.y + t * (9.0 + 20.0 * uRise)) / 46.0));
+  float nevoa = exp(-max(d, 0.0) / (17.0 + alcance * 0.45)) * smoothstep(-1.5, 2.0, d) * (0.4 + 0.6 * smoothstep(0.2, 0.8, veu));
+  nevoa *= 1.0 - smoothstep(28.0 + 22.0 * crescido, 48.0 + 40.0 * crescido, d);
+  // A higher level reaches further with its strands; the mist thins, so it never fogs the scene.
+  nevoa *= 1.0 - 0.45 * crescido;
   // Strongest above the chest, where they climb past the shoulders and the hat.
   float y = (q.y - uAvJanela.y) / max(uAvFade.x - uAvJanela.y, 1.0);
   float cima = 1.0 - smoothstep(0.4, 0.95, y);
   float rosto = smoothstep(0.9, 1.3, length((q - uRosto.xy) / max(uRosto.zw * vec2(1.3, 1.15), vec2(1.0))));
   float barra = 1.0 - smoothstep(uAvFade.x, uAvFade.y, q.y);
 
+  // The canvas ends a little above the hat: the light dissolves before that edge instead of being cut by it.
+  float teto = smoothstep(2.0, 40.0, vPx.y);
+
   // The colour is the person's sign, always: the orb at the front never tints it.
-  vec3 cor = uColour;
-  float a = (contorno * 0.5 + campo * 0.2 + filamentos * (1.3 + 0.9 * cima)) * pulso * rosto * barra * uAuraForca;
-  vec3 c = cor * a + vec3(0.12) * filamentos * a;
+  // Taking the same amount off every channel deepens it without turning its hue.
+  vec3 fundo = uColour - 0.4 * min(uColour.r, min(uColour.g, uColour.b));
+  vec3 claro = mix(uColour, vec3(1.0), 0.22);
+  float presenca = pulso * rosto * barra * teto * uAuraForca;
+  float luz = contorno * 0.5 + campo * 0.2;
+  float bruma = nevoa * (0.26 + 0.26 * cima);
+  float fios = filamentos * (1.3 + 0.9 * cima);
+  float a = min((luz + bruma + fios) * presenca, 1.0);
+  vec3 c = (uColour * luz + fundo * bruma + claro * fios) * presenca;
   gl_FragColor = vec4(c, a);
 }
 `;
