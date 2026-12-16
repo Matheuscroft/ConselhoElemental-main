@@ -1,0 +1,113 @@
+/**
+ * Perguntas do nivelamento de chinês (ADR-012). RASCUNHO de 15/12/2026, ainda sem revisão de quem domina o idioma.
+ *
+ * Sete blocos de doze perguntas, do HSK 1 ao HSK 7–9 (o teste sorteia seis de cada bloco, então refazer traz perguntas
+ * novas), cada uma ligada a um tópico do mapa. Além de gramática e vocabulário, entram perguntas de escrita (ler os
+ * caracteres e o pinyin), sempre em múltipla escolha. Caracteres simplificados; o pinyin com tons fica só na explicação,
+ * salvo nas perguntas que tratam do próprio pinyin. Critério: uma só resposta correta, e as erradas são erros que quem
+ * aprende costuma cometer. Nos níveis altos o mapa tem poucos tópicos medidos, então alguns aparecem duas vezes.
+ */
+import { montarBanco, type BlocosDePerguntas } from './nivelamento-banco';
+
+const BLOCOS: BlocosDePerguntas = [
+  ['1', [
+    ['adjetivo-predicado', "北京的天气今天___好。", "很", ["是", "有", "在"], "Antes de um adjetivo usa-se 很 (hěn), e não 是: 今天天气很好, hoje o tempo está bom."],
+    ['perguntas', "请问，你是中国学生___？", "吗", ["的", "在", "都"], "Para fazer uma pergunta de sim ou não, põe-se 吗 (ma) no fim da frase."],
+    ['negacao', "昨天我生病了，所以___去学校。", "没", ["不", "别", "勿"], "O passado concluído se nega com 没 (méi): 我没去. 不 nega o presente e o futuro."],
+    ['classificadores', "我在书店买了一___书。", "本", ["个", "口", "块"], "Livros levam o classificador 本 (běn): 一本书."],
+    ['modais', "我现在还不___说汉语，但是我想学。", "会", ["想", "要", "可以"], "会 (huì) é saber fazer, por aprendizado: 我不会说汉语, ainda não sei falar chinês."],
+    ['zai', "我的朋友的家___北京。", "在", ["是", "有", "到"], "Para dizer onde algo está, usa-se 在 (zài) + lugar: 在北京."],
+    ['le', "昨天我看___一个电影。", "了", ["的", "吗", "呢"], "了 (le) depois do verbo marca a ação concluída: 看了一个电影, vi um filme."],
+    ['v-numeros', "2:10 用汉语怎么说？", "两点十分", ["二点十分", "两点十个", "二个点十分"], "Antes de 点 (hora) usa-se 两 (liǎng), e não 二: 两点十分."],
+    ['v-familia', "爸爸的妹妹是我的___。", "姑姑", ["阿姨", "姐姐", "奶奶"], "A irmã do pai é 姑姑 (gūgu). A irmã da mãe é 阿姨 (āyí)."],
+    ['e-pinyin', "“你好”的拼音怎么写？", "nǐ hǎo", ["nī hāo", "nì hào", "nǐ hāo"], "你好 se escreve nǐ hǎo, os dois com o terceiro tom (tom descendente e ascendente)."],
+    ['e-tracos', "写汉字“人”的时候，第一笔是什么？", "撇", ["捺", "横", "竖"], "人 começa pelo traço 撇 (piě, para a esquerda) e termina com 捺 (nà, para a direita)."],
+    ['e-caracteres-um', "汉字“水”是什么意思？", "água", ["fogo", "árvore", "terra"], "水 (shuǐ) é água. Fogo é 火, árvore é 木 e terra é 土."],
+  ]],
+  ['2', [
+    ['bi', "北京的冬天今天比昨天___。", "冷", ["很冷", "非常冷", "十分冷"], "Na comparação com 比, não se usa 很 nem outros advérbios de grau antes do adjetivo: 比昨天冷."],
+    ['guo', "我去___中国，没去过日本。", "过", ["着", "得", "地"], "过 (guo) depois do verbo marca a experiência: 去过中国, já estive na China."],
+    ['de-complemento', "他说汉语说___很好。", "得", ["的", "地", "了"], "得 (de) liga o verbo ao complemento de grau: 说得很好, fala muito bem."],
+    ['preposicoes', "我___上海坐火车去北京。", "从", ["给", "跟", "对"], "从 (cóng) indica o ponto de partida: 从上海, saindo de Xangai."],
+    ['bie', "这里不能抽烟，请您___抽。", "别", ["不", "没", "无"], "别 (bié) é a proibição: 请您别抽, por favor, não fume."],
+    ['kuaiyao', "火车___到了，我们快走吧。", "快要", ["一直", "正在", "常常"], "快要 ……了 indica que algo está prestes a acontecer: 快要到了, está quase chegando."],
+    ['causa', "因为下雨，___我们没去公园。", "所以", ["但是", "如果", "或者"], "因为 …… 所以 …… liga causa e consequência: porque choveu, por isso não fomos."],
+    ['shi-de', "你是什么时候来北京___？", "的", ["了", "着", "过"], "A estrutura 是……的 destaca quando, onde ou como algo aconteceu, e termina em 的."],
+    ['v-comida', "在饭馆里，“菜单”是什么意思？", "cardápio", ["conta", "cozinha", "mesa"], "菜单 (càidān) é o cardápio. A conta é 账单."],
+    ['v-compras', "我想买一件衣服，可是太___了，我买不起。", "贵", ["便宜", "大", "新"], "买不起 (não posso pagar) combina com 贵 (guì), caro."],
+    ['e-radicais', "汉字“河”的部首是什么？", "氵", ["可", "丁", "口"], "河 (hé) leva o radical 氵 (água), porque é um rio. A parte 可 dá o som."],
+    ['e-digitar', "用拼音输入法打“你好”，要输入什么？", "nihao", ["nǐhǎo", "nihaoa", "nihaw"], "Na digitação em pinyin escrevem-se as letras sem os sinais de tom: nihao."],
+  ]],
+  ['3', [
+    ['ba', "天气冷了，请你___门关上。", "把", ["被", "对", "跟"], "把 (bǎ) leva o objeto para antes do verbo: 把门关上, feche a porta."],
+    ['bei', "我的自行车___朋友借走了。", "被", ["把", "对", "跟"], "被 (bèi) marca a passiva, com quem fez a ação depois: 被朋友借走了, foi emprestada pelo amigo."],
+    ['resultado', "我已经看___这本书了。", "完", ["得", "地", "的"], "完 (wán) depois do verbo indica que a ação foi concluída: 看完, terminei de ler."],
+    ['yibian', "他喜欢一边吃饭，___看电视。", "一边", ["一直", "一起", "一定"], "一边 …… 一边 …… liga duas ações ao mesmo tempo: comendo e vendo TV."],
+    ['yueyue', "夏天到了，天气越来___热了。", "越", ["很", "更", "太"], "越来越 (yuè lái yuè) quer dizer cada vez mais: 越来越热."],
+    ['ruguo', "如果明天下雨，我们___不去了。", "就", ["才", "却", "还"], "如果 …… 就 …… forma a condição: se chover, então não vamos."],
+    ['cai-jiu', "他昨天太累了，十二点___起床。", "才", ["就", "也", "又"], "才 (cái) indica que algo foi tarde ou demorou: só às doze se levantou. 就 sugeriria cedo."],
+    ['weile', "___学好汉语，他每天都听录音。", "为了", ["关于", "根据", "对于"], "为了 (wèile) introduz o objetivo: para aprender bem chinês."],
+    ['v-saude', "我头疼，发烧，可能是___了。", "感冒", ["毕业", "结婚", "迟到"], "感冒 (gǎnmào) é gripe ou resfriado, que combina com dor de cabeça e febre."],
+    ['v-separaveis', "我昨天和老朋友___了一个小时的面。", "见", ["见面", "面见", "会"], "见面 (jiànmiàn) é um verbo separável: o complemento de duração vai no meio, 见了一个小时的面."],
+    ['e-fonetico', "在形声字“妈”里，“马”表示什么？", "读音", ["意思", "笔画", "部首"], "Nos caracteres fonéticos, uma parte dá o som e a outra dá o sentido: 马 (mǎ) lembra o som de 妈 (mā), e 女 dá o sentido de mulher."],
+    ['e-caracteres-tres', "“图书馆”的拼音怎么写？", "tú shū guǎn", ["tú shū guān", "dú shū guǎn", "tú shù guǎn"], "图书馆 se lê tú shū guǎn, biblioteca."],
+  ]],
+  ['4', [
+    ['lian-dou', "他太忙了，连吃饭的时间___没有。", "都", ["才", "就", "还"], "连 …… 都 …… enfatiza o extremo: nem tempo de comer tinha."],
+    ['que-queshi', "这件衣服很漂亮，___有点儿贵。", "不过", ["因为", "所以", "如果"], "不过 (bùguò) introduz uma ressalva, como mas: bonita, porém um pouco cara."],
+    ['jiran', "___你已经决定了，我们就开始吧。", "既然", ["即使", "虽然", "无论"], "既然 (jìrán) ……就 …… quer dizer já que: já que você decidiu, comecemos."],
+    ['youyu', "由于天气不好，___航班取消了。", "因此", ["但是", "如果", "而且"], "由于 …… 因此 …… liga causa e consequência no registro mais formal."],
+    ['suizhe', "___经济的发展，人们的生活越来越好。", "随着", ["按照", "除了", "对于"], "随着 (suízhe) indica algo que acompanha uma mudança: com o desenvolvimento da economia."],
+    ['duiyu', "___这个问题，大家有不同的看法。", "对于", ["为了", "随着", "除非"], "对于 (duìyú) introduz o assunto da frase: a respeito deste problema."],
+    ['laibuji', "现在去还来得___，电影八点才开始。", "及", ["到", "完", "了"], "来得及 (láidejí) quer dizer dá tempo: ainda dá tempo, o filme só começa às oito."],
+    ['v-sentimentos', "考试没通过，他很___。", "难过", ["热情", "谦虚", "幽默"], "难过 (nánguò) é triste, que combina com não passar na prova."],
+    ['v-internet', "在手机上下载的应用程序，常简称为什么？", "App", ["邮箱", "密码", "网页"], "应用程序 costuma ser chamado simplesmente de App. 邮箱 é caixa de e-mail e 密码, senha."],
+    ['v-compostos', "“图书馆”可以怎样拆开？", "图书 + 馆", ["图 + 书馆", "图书馆 + 馆", "图馆 + 书"], "图书 (livros) + 馆 (local de) forma biblioteca. A formação de palavras junta partes com sentido."],
+    ['e-pontuacao', "在中文里，书名一般用什么符号？", "《》", ["“”", "()", "‘’"], "Os títulos de livros levam 《》. As aspas “” marcam falas ou citações."],
+    ['e-parecidos', "“期末考试”的“末”是哪一个字？", "末", ["未", "木", "本"], "末 (mò) tem o traço de cima mais longo e significa fim. 未 (wèi), com o de cima curto, é ainda não."],
+  ]],
+  ['5', [
+    ['yidan', "你___决定了，就不要再改变。", "一旦", ["一直", "一共", "一起"], "一旦 (yídàn) ……就 …… quer dizer uma vez que: uma vez decidido, não mude."],
+    ['bijing', "他___还是个孩子，你别太批评他。", "毕竟", ["简直", "反正", "究竟"], "毕竟 (bìjìng) é afinal ou no fim das contas, e justifica: afinal ele ainda é uma criança."],
+    ['bijing', "你去不去，我___都去。", "反正", ["毕竟", "简直", "总算"], "反正 (fǎnzhèng) quer dizer de qualquer jeito: venha ou não, eu vou."],
+    ['ping', "我做得很好，你___什么说我错了？", "凭", ["按", "随", "因"], "凭什么 (píng shénme) é por que direito: com que base você diz que errei?"],
+    ['conger', "他每天坚持锻炼，___身体越来越好。", "从而", ["毕竟", "反正", "简直"], "从而 (cóng'ér) liga o resultado à ação: assim, por isso, a saúde melhora."],
+    ['youzucheng', "这个委员会___五个人组成。", "由", ["把", "被", "让"], "由 (yóu) ……组成 indica de que partes algo é composto: formado por cinco pessoas."],
+    ['yilai', "自1949年___，中国发生了巨大的变化。", "以来", ["以前", "之外", "之间"], "自 …… 以来 (yǐlái) indica desde um momento até hoje: desde 1949."],
+    ['v-sociedade', "政府为了控制物价，出台了新的___。", "政策", ["作文", "菜单", "玩具"], "政策 (zhèngcè) é política pública, que o governo estabelece."],
+    ['v-chengyu', "“一举两得”的意思是什么？", "matar dois coelhos com uma cajadada", ["fazer algo em vão", "esperar sem agir", "perder tudo de uma vez"], "一举两得 (yì jǔ liǎng dé): uma ação, dois ganhos."],
+    ['v-chengyu', "“画蛇添足”的意思是什么？", "estragar algo ao acrescentar o desnecessário", ["desenhar muito bem", "andar com cuidado", "esperar a sorte"], "画蛇添足 (huà shé tiān zú): desenhar a cobra com pés, ou seja, exagerar e estragar."],
+    ['e-redacao', "写短文时，一个自然段开头一般要___。", "空两格", ["不空格", "空十格", "加括号"], "Em chinês, cada parágrafo começa com um recuo de dois caracteres: 空两格."],
+    ['e-redacao', "写信时，称呼通常写在信的___。", "第一行顶格", ["最后一行", "日期之后", "信封背面"], "Na carta, o tratamento vai na primeira linha, junto à margem esquerda."],
+  ]],
+  ['6', [
+    ['suo-de', "这就是我___看到的情况。", "所", ["把", "被", "对"], "所 + verbo + 的 forma uma expressão que designa o que se faz: 我所看到的, o que eu vi."],
+    ['zhiyu', "___他的病情，医生还没有说。", "至于", ["为了", "由于", "随着"], "至于 (zhìyú) muda de assunto, como quanto a: quanto ao estado dele, o médico não disse."],
+    ['zhiyu', "除了他___，大家都同意。", "之外", ["之间", "之前", "之下"], "除了 …… 之外 significa com exceção de: todos concordam, exceto ele."],
+    ['weibi', "有钱的人___都幸福。（nem sempre）", "未必", ["必定", "一定", "总是"], "未必 (wèibì) quer dizer não necessariamente: os ricos nem sempre são felizes."],
+    ['sufixos', "要表示“变成……”，例如“现代___”，应该加哪个后缀？", "化", ["式", "型", "性"], "化 (huà) indica transformação: 现代化, modernização."],
+    ['sufixos', "“可能”加___变成“可能性”，表示性质。", "性", ["化", "式", "型"], "性 (xìng) forma substantivos que indicam qualidade ou caráter: 可能性, possibilidade."],
+    ['yehao', "去也好，不去___，你得给我一个答复。", "也好", ["就好", "都好", "才好"], "A……也好，B……也好 diz que tanto faz uma coisa quanto a outra: ir ou não ir, responda."],
+    ['v-academico', "学术论文里的“摘要”是什么？", "resumo no início do artigo", ["bibliografia", "agradecimentos", "índice"], "摘要 (zhāiyào) é o resumo no começo do trabalho. A bibliografia é 参考文献."],
+    ['v-sinonimos', "一百多年前，爱迪生___了电灯。", "发明", ["发现", "发觉", "发展"], "发明 (fāmíng) é inventar algo que não existia. 发现 é descobrir algo que já existia."],
+    ['v-sinonimos', "第一次见面，我们互相___名片。", "交换", ["交流", "交易", "交通"], "交换 (jiāohuàn) é trocar objetos. 交流 é trocar ideias."],
+    ['e-tradicional', "简体字“爱”的繁体字是？", "愛", ["受", "憂", "愁"], "爱 (ài) em caracteres tradicionais é 愛, que inclui a parte 心 (coração)."],
+    ['e-tradicional', "简体字“书”的繁体字是？", "書", ["畫", "晝", "盡"], "书 (shū) em caracteres tradicionais é 書."],
+  ]],
+  ['7-9', [
+    ['wenyan', "“父母之爱”里的“之”，相当于现代汉语的哪个字？", "的", ["吗", "了", "很"], "No chinês clássico, 之 muitas vezes funciona como 的: o amor dos pais."],
+    ['wenyan', "文言文里的“吾”是什么意思？", "eu", ["tu", "ele", "eles"], "吾 (wú) é eu, primeira pessoa no chinês clássico."],
+    ['retorica', "“难道你不知道吗？”这句话的作用是什么？", "ênfase retórica (você deveria saber)", ["pergunta de curiosidade", "pedido de ajuda", "despedida"], "É uma pergunta retórica (反问): afirma o contrário, que a pessoa deveria saber."],
+    ['retorica', "“谁说不是呢？”的意思是什么？", "concordo, é isso mesmo", ["quem disse isso?", "não é verdade", "não sei"], "谁说不是呢 (shéi shuō bú shì ne) é uma pergunta retórica de concordância."],
+    ['registre', "给领导写正式工作报告，开头最合适的是哪一句？", "现将本月工作情况汇报如下", ["咱们聊聊这个月的事儿", "老板，听我说说", "嗨，最近怎么样"], "Em relatórios formais usam-se fórmulas como 现将……如下: a seguir apresento. As outras são informais."],
+    ['registre', "把口语“挺好的”换成书面语，最合适的是？", "较为理想", ["挺不赖", "特棒", "超赞"], "较为理想 é registro escrito e moderado. As outras são coloquiais."],
+    ['v-proverbios', "“不管三七二十一”的意思是什么？", "sem se importar com as consequências", ["calcular com cuidado", "esperar o momento certo", "fazer em três vezes"], "不管三七二十一 (bùguǎn sān qī èrshíyī) quer dizer agir sem pensar nas consequências."],
+    ['v-proverbios', "“塞翁失马”的寓意是什么？", "uma perda pode se tornar uma bênção", ["a sorte nunca volta", "quem espera sempre alcança", "o cavalo é o melhor amigo"], "塞翁失马 (sài wēng shī mǎ) vem da história do velho que perdeu o cavalo: o mal pode trazer o bem."],
+    ['v-regional', "北方话里“咱们”和“我们”有什么不同？", "咱们 inclui quem ouve", ["咱们 só inclui quem fala", "咱们 indica o passado", "咱们 é só língua escrita"], "咱们 (zánmen) inclui o ouvinte, e 我们 pode excluí-lo."],
+    ['v-regional', "网络用语“yyds”是什么意思？", "永远的神 (o melhor de todos)", ["有一点点", "一天一次", "已经很晚"], "yyds é a sigla de 永远的神 (yǒngyuǎn de shén), gíria para algo ou alguém insuperável."],
+    ['e-estilo', "公文结尾的“特此通知”的作用是什么？", "encerrar formalmente o comunicado", ["abrir uma conversa", "pedir desculpas", "fazer uma pergunta"], "特此通知 (tècǐ tōngzhī) é a fórmula que encerra um aviso oficial."],
+    ['e-estilo', "学术论文引用他人观点时，必须___。", "注明出处", ["隐去名字", "只用口语", "不用说明"], "注明出处 (zhùmíng chūchù) é indicar a fonte, regra básica de um texto acadêmico."],
+  ]],
+];
+
+export const PERGUNTAS_DE_NIVEL_CHINES = montarBanco('zh', BLOCOS);

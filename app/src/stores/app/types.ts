@@ -2,6 +2,7 @@
 import type { ProfileReminders, ReminderMutation } from '@/lib/reminders/profile-reminders';
 import type { PropostaDoRascunho } from '@/components/criacao/exemplos-de-criacao';
 import type { EntradaIdioma, EstadoDoTopico, Fonte, Habilidade, Idioma, Marca } from '@/lib/idiomas/idiomas';
+import type { NivelamentoEmCurso, NivelamentoFeito } from '@/lib/idiomas/nivelamento';
 import type { EntradaDeProva } from '@/lib/idiomas/conveniencia';
 import type { Trilha } from '@/lib/idiomas/mapa';
 import type { NotaDoCeu } from '@/lib/astrologia/diario';
@@ -244,7 +245,9 @@ export interface AppState {
   addProva: (id: string, entrada: EntradaDeProva) => void;
   updateProva: (id: string, provaId: string, entrada: EntradaDeProva) => void;
   removeProva: (id: string, provaId: string) => void;
-  ligarLivroAoIdioma: (id: string, livroId: string, ligado: boolean) => void;
+  guardarNivelamentoEmCurso: (id: string, curso: NivelamentoEmCurso | null) => void;
+  registrarNivelamento: (id: string, feito: NivelamentoFeito) => void;
+  ligarLivroAoIdioma: (id: string, livroId: string, ligado: boolean, dividirPontos?: boolean) => void;
   stopStudy: () => void;
   trocarIdiomaDaVez: (id: string) => void;
   registrarEstudo: (date: Date, registro: { topicoId?: string; habilidades?: readonly Habilidade[]; fonte?: Fonte }) => void;

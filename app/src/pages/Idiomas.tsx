@@ -9,6 +9,7 @@ import { resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
 import { AppLayout } from '@/components/layout';
 import { areaHref } from '@/components/elemental/navigation';
 import { AREA_COMUNICACAO, CATALOGO, contar, topicosDe } from '@/lib/idiomas/idiomas';
+import { useMapas } from '@/lib/idiomas/useMapas';
 import { findStudyHabit, idiomaDaVez, minutosNaSemana, sequenciaDe } from '@/stores/app/idiomas';
 import { useAppStore } from '@/stores/appStore';
 import './idiomas.css';
@@ -17,6 +18,7 @@ import './idiomas.css';
 export function Idiomas() {
   const id = useId();
   const idiomas = useAppStore(state => state.idiomas);
+  useMapas(idiomas.map(item => item.codigo));
   const habits = useAppStore(state => state.habits);
   const [novo, setNovo] = useState(false);
   const [ciclo, setCiclo] = useState(false);

@@ -7,6 +7,10 @@ import type { AstroId } from './astros';
 import type { AstroDeRetorno } from './ciclos';
 import type { CorpoComAspecto, TipoDeAspecto } from './aspectos';
 import type { PontoExtraId } from './pontos';
+import { textoProprioDoAspecto } from './textos-aspectos';
+import { PONTO_NA_CASA, PONTO_NO_SIGNO, temTextoProprio } from './textos-pontos-extras';
+import { TOM_DO_TRANSITO, TRANSITO_SOBRE_O_ANGULO, TRANSITO_SOBRE_O_MESMO } from './textos-transitos';
+import { textoProprioDaLigacao } from './textos-relacoes';
 import { ASTRO_NA_CASA } from './textos-casas';
 import { RETROGRADO_NO_SIGNO, type CorpoRetrogrado } from './textos-retrogrados';
 import {
@@ -129,7 +133,7 @@ const temaDoCorpo = (corpo: CorpoComAspecto): string =>
   corpo === 'quiron' ? 'um ponto sensível e o jeito de cuidar' : corpo === 'lilith' ? 'o que não se deixa domar' : TEMA_DO_ASTRO[corpo];
 
 export const textoDoAspecto = (a: CorpoComAspecto, b: CorpoComAspecto, tipo: TipoDeAspecto): string =>
-  `Dois temas se encontram: ${temaDoCorpo(a)}, de um lado, e ${temaDoCorpo(b)}, do outro. Eles ${RELACAO[tipo]}.`;
+  textoProprioDoAspecto(a, b, tipo) ?? `Dois temas se encontram: ${temaDoCorpo(a)}, de um lado, e ${temaDoCorpo(b)}, do outro. Eles ${RELACAO[tipo]}.`;
 
 /* ---------- Trânsitos (fase 2) ---------- */
 export const temaDoPonto = (ponto: PontoNatal): string =>
@@ -145,9 +149,20 @@ const ENCONTRO_EM_TRANSITO: Record<TipoDeAspecto, [string, string]> = {
 
 export function textoDoTransito(astro: CorpoComAspecto, nomeDoAstro: string, ponto: PontoNatal, tipo: TipoDeAspecto): string[] {
   const [encontro, pergunta] = ENCONTRO_EM_TRANSITO[tipo];
+  const transitante = astro === 'lua' ? null : astro;
+  const encontroGenerico = `Nesse período, ${encontro}.`;
+  let miolo: string[] = [encontroGenerico];
+  if (transitante) {
+    const tom = TOM_DO_TRANSITO[transitante];
+    if (ponto === 'ascendente' || ponto === 'meioDoCeu') miolo = [TRANSITO_SOBRE_O_ANGULO[transitante][ponto], encontroGenerico];
+    else {
+      const proprio = astro === ponto ? TRANSITO_SOBRE_O_MESMO[transitante][tipo] : textoProprioDoAspecto(astro, ponto, tipo);
+      if (proprio) miolo = [proprio, tom];
+    }
+  }
   return [
     `${nomeDoAstro} fala de ${temaDoCorpo(astro)}. Neste trânsito, toca um ponto do seu nascimento ligado a ${temaDoPonto(ponto)}.`,
-    `Nesse período, ${encontro}.`,
+    ...miolo,
     `Para refletir: ${pergunta}`,
   ];
 }
@@ -167,7 +182,7 @@ export function textoDaLigacao(meu: PontoNatal, dele: PontoNatal, tipo: TipoDeAs
   const [encontro, pergunta] = ENCONTRO_ENTRE_DOIS[tipo];
   return [
     `Do seu lado, ${temaDoPonto(meu)}. Do lado de ${apelido}, ${temaDoPonto(dele)}.`,
-    `Entre vocês, os dois temas ${encontro}.`,
+    textoProprioDaLigacao(meu, dele, tipo) ?? `Entre vocês, os dois temas ${encontro}.`,
     `Para conversar: ${pergunta}`,
   ];
 }
@@ -224,6 +239,7 @@ const SOBRE_O_PONTO: Record<PontoExtraId, [string, string]> = {
 
 export function textoDoPontoExtra(ponto: PontoExtraId, signo: number, nomeDoSigno: string, casa: number | null): string[] {
   const [sobre, frase] = SOBRE_O_PONTO[ponto];
+  if (temTextoProprio(ponto)) return [sobre, PONTO_NO_SIGNO[ponto][signo], ...(casa ? [PONTO_NA_CASA[ponto][casa - 1]] : [])];
   return [
     sobre,
     `Em ${nomeDoSigno}, ${frase} ${MODO_DO_SIGNO[signo]}.`,
@@ -274,3 +290,15 @@ export const textoDasCasasDosNodos = (casaSul: number, casaNorte: number): strin
 export const IDADES_DO_RETORNO_DOS_NODOS = 'Os Nodos levam cerca de 18 anos e meio para dar uma volta. Muitas leituras olham com atenção para os retornos, por volta dos 19, 37, 56 e 74 anos, como tempos de rever o rumo.';
 export { ASTRO_NA_CASA, JUPITER_NO_SIGNO, MARTE_NO_SIGNO, MERCURIO_NO_SIGNO, NETUNO_NO_SIGNO, PLUTAO_NO_SIGNO, SATURNO_NO_SIGNO, URANO_NO_SIGNO, VENUS_NO_SIGNO };
 export { RETROGRADO_NO_SIGNO };
+export { ASPECTO_ENTRE_PESSOAIS } from './textos-aspectos';
+export { ASPECTO_COM_LENTOS } from './textos-aspectos-lentos';
+export { ASPECTO_ENTRE_LENTOS } from './textos-aspectos-geracionais';
+export { ASPECTO_DOS_PONTOS } from './textos-aspectos-pontos';
+export { QUIRON_NO_SIGNO, QUIRON_NA_CASA, LILITH_NO_SIGNO, LILITH_NA_CASA, FORTUNA_NO_SIGNO, FORTUNA_NA_CASA } from './textos-pontos-extras';
+export { TOM_DO_TRANSITO, TRANSITO_SOBRE_O_ANGULO, TRANSITO_SOBRE_O_MESMO } from './textos-transitos';
+export { LIGACAO_ENTRE_DOIS } from './textos-relacoes';
+export { LIGACAO_DOS_PESSOAIS } from './textos-ligacoes-pessoais';
+export { LIGACAO_DOS_PONTOS } from './textos-ligacoes-pontos';
+export { LIGACAO_DOS_LENTOS } from './textos-ligacoes-lentos';
+export { LIGACAO_DOS_ANGULOS } from './textos-ligacoes-angulos';
+export { textoProprioDaLigacao } from './textos-relacoes';

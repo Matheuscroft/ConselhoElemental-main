@@ -3,6 +3,7 @@ import { ArrowUpRight, Check, Languages } from 'lucide-react';
 import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import { completionDay } from '@/lib/cycles/completion-day';
 import { contar, topicosDe } from '@/lib/idiomas/idiomas';
+import { useMapas } from '@/lib/idiomas/useMapas';
 import { findStudyHabit, idiomaDaVez, minutosNaSemana } from '@/stores/app/idiomas';
 import { useAppStore } from '@/stores/appStore';
 import type { TamanhoCartao } from '@/lib/santuario/painel';
@@ -12,6 +13,7 @@ export function CartaoIdiomas({ tamanho }: { tamanho: TamanhoCartao }) {
   const habits = useAppStore(state => state.habits), idiomas = useAppStore(state => state.idiomas);
   const agora = new Date();
   const idioma = idiomaDaVez(habits, idiomas, agora), habit = findStudyHabit(habits);
+  useMapas([idioma?.codigo ?? null]);
   const feito = !!idioma && !!habit?.completions.some(item => completionDay(item).toDateString() === agora.toDateString());
   const hoje = !!idioma && useAppStore.getState().getHabitsForDate(agora).some(item => item.id === habit?.id);
 

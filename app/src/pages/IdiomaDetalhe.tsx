@@ -8,6 +8,7 @@ import { JanelaDoCiclo } from '@/components/idiomas/JanelaDoCiclo';
 import { JanelaDoIdioma } from '@/components/idiomas/JanelaDoIdioma';
 import { LivrosEExportar } from '@/components/idiomas/LivrosEExportar';
 import { MapaDoIdioma } from '@/components/idiomas/MapaDoIdioma';
+import { NivelamentoDoIdioma } from '@/components/idiomas/NivelamentoDoIdioma';
 import { PerguntaFirme } from '@/components/idiomas/PerguntaFirme';
 import { ProvasDoIdioma } from '@/components/idiomas/ProvasDoIdioma';
 import { tempoDeEstudo } from '@/components/idiomas/tempo';
@@ -18,12 +19,14 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { completionDay } from '@/lib/cycles/completion-day';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { palavrasParaRevisar } from '@/lib/idiomas/conveniencia';
+import { temNivelamento } from '@/lib/idiomas/nivelamento';
+import { useMapas } from '@/lib/idiomas/useMapas';
 import { FONTES, HABILIDADES, topicosDe } from '@/lib/idiomas/idiomas';
 import { findStudyHabit, idiomaDaVez, minutosNaSemana, sequenciaDe, sessoesDe } from '@/stores/app/idiomas';
 import { useAppStore } from '@/stores/appStore';
 import './idiomas.css';
 
-const ABAS = [{ id: 'mapa', nome: 'Mapa' }, { id: 'habilidades', nome: 'Habilidades' }, { id: 'vocabulario', nome: 'Vocabulário' }, { id: 'provas', nome: 'Provas' }, { id: 'livros', nome: 'Livros e exportar' }] as const;
+const ABAS = [{ id: 'mapa', nome: 'Mapa' }, { id: 'habilidades', nome: 'Habilidades' }, { id: 'vocabulario', nome: 'Vocabulário' }, { id: 'provas', nome: 'Provas' }, { id: 'nivelamento', nome: 'Nivelamento' }, { id: 'livros', nome: 'Livros e exportar' }] as const;
 type Aba = typeof ABAS[number]['id'];
 
 /** A página de um idioma: o que é dele (meta, motivo, estudo), a pergunta "continua firme?" e o mapa. */
@@ -42,7 +45,9 @@ export function IdiomaDetalhe() {
   const [saiu, setSaiu] = useState('');
 
   const idioma = idiomas.find(item => item.id === idiomaId);
+  const mapaPronto = useMapas([idioma?.codigo ?? null]);
   if (!idioma) return <Navigate to="/idiomas" replace state={{ aviso: saiu }} />;
+  if (!mapaPronto) return <p className="p-8 text-white" data-abertura-espera="">Preparando o mapa…</p>;
 
   const habit = findStudyHabit(habits);
   const daVez = habit ? idiomaDaVez(habits, idiomas) : null;
@@ -106,7 +111,7 @@ export function IdiomaDetalhe() {
       <PerguntaFirme idioma={idioma} />
 
       <nav className="idiomas-abas" aria-label={`Seções de ${idioma.nome}`}>
-        {ABAS.map(item => <button key={item.id} type="button" className="ds-elo" aria-pressed={aba === item.id} onClick={() => setAba(item.id)}>
+        {ABAS.filter(item => item.id !== 'nivelamento' || temNivelamento(idioma.codigo)).map(item => <button key={item.id} type="button" className="ds-elo" aria-pressed={aba === item.id} onClick={() => setAba(item.id)}>
           {item.nome}{item.id === 'vocabulario' && palavrasParaRevisar(idioma, dailyDateKey(new Date())).length > 0 ? ` (${palavrasParaRevisar(idioma, dailyDateKey(new Date())).length})` : ''}
         </button>)}
       </nav>
@@ -114,6 +119,7 @@ export function IdiomaDetalhe() {
       {aba === 'habilidades' && <HabilidadesDoIdioma idioma={idioma} />}
       {aba === 'vocabulario' && <VocabularioDoIdioma idioma={idioma} />}
       {aba === 'provas' && <ProvasDoIdioma idioma={idioma} />}
+      {aba === 'nivelamento' && <NivelamentoDoIdioma idioma={idioma} />}
       {aba === 'livros' && <LivrosEExportar idioma={idioma} />}
     </div>
 

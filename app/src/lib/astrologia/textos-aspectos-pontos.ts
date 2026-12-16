@@ -1,0 +1,156 @@
+/**
+ * Textos próprios dos aspectos de Quíron e de Lilith (ADR-013): cada um com os dez astros, e os dois entre si.
+ * São 21 pares, 5 aspectos cada, 105 textos. A chave é "astro-ponto". Quíron fala do ponto sensível e do cuidado;
+ * Lilith, do que não se deixa domar. Sem "você", porque também aparecem no mapa de outra pessoa. Em revisão.
+ */
+import type { TipoDeAspecto } from './aspectos';
+
+export const ASPECTO_DOS_PONTOS: Readonly<Record<string, Record<TipoDeAspecto, string>>> = {
+  'sol-quiron': {
+    conjuncao: 'Identidade e ponto sensível se juntam: o jeito de ser carrega uma delicadeza que já doeu. Daí pode vir empatia e vontade de ajudar. Vale tratar essa parte com cuidado, sem escondê-la nem fazer dela bandeira.',
+    sextil: 'A sensibilidade apoia a identidade com um gesto: contar a própria história, escutar quem passa por algo parecido. Vale usar o que se aprendeu para ajudar sem se sobrecarregar.',
+    quadratura: 'Vontade e ponto sensível se atritam: situações em que se sente inadequado ou não reconhecido. A tensão pede cuidado. Vale lembrar que uma falha não define quem se é.',
+    trigono: 'Identidade e sensibilidade fluem: acolhimento natural e jeito de transformar o que doeu em ajuda. Vale cuidar de si com a mesma atenção dada aos outros.',
+    oposicao: 'A identidade e o ponto sensível ficam em polos opostos, e a dor pode ser percebida nos outros ou projetada neles. Vale reconhecer o que é próprio antes de apontar.',
+  },
+  'lua-quiron': {
+    conjuncao: 'Emoção e ponto sensível se fundem: sentimentos delicados, memórias de carência e grande capacidade de acolher. Vale dar a si o cuidado que se oferece aos outros.',
+    sextil: 'O acolhimento emocional ganha apoio com um gesto: conversar, pedir ajuda, ouvir. Vale transformar a sensibilidade em cuidado.',
+    quadratura: 'Emoção e ponto sensível se atritam: gatilhos, sensação de não ser acolhido, reações maiores que o fato. Vale identificar o que dói de fato antes de reagir.',
+    trigono: 'Emoção e sensibilidade fluem: empatia, intuição de cuidado e conforto em acolher. Vale cuidar para não absorver o peso dos outros.',
+    oposicao: 'A necessidade de acolhimento e o ponto sensível ficam em polos opostos, e a carência pode aparecer nas relações. Vale pedir o que se precisa, em vez de esperar adivinhação.',
+  },
+  'mercurio-quiron': {
+    conjuncao: 'Pensamento e ponto sensível se juntam: palavras que tocam e podem ferir, e uma mente que entende a dor alheia. Vale falar e escrever com cuidado, por si e pelo outro.',
+    sextil: 'A palavra apoia o cuidado com um gesto: escrever, conversar, ensinar. Vale usar o que se entendeu pela experiência para orientar.',
+    quadratura: 'Pensamento e ponto sensível se atritam: autocrítica ao falar, medo de ser mal compreendido, crítica que machuca. Vale suavizar o diálogo interno.',
+    trigono: 'Mente e sensibilidade fluem: escuta atenta, palavras que consolam e facilidade de ensinar pela experiência. Vale deixar espaço para o silêncio.',
+    oposicao: 'O que se pensa e o que dói ficam em polos opostos, e as conversas podem tocar em pontos sensíveis. Vale perguntar antes de supor.',
+  },
+  'venus-quiron': {
+    conjuncao: 'Afeto e ponto sensível se fundem: vínculos que tocam áreas delicadas, dúvida sobre merecer amor e grande ternura. Vale amar sem exigir que o outro conserte o que é próprio.',
+    sextil: 'O afeto encontra caminho com um gesto: acolher, ser sincero sobre o que dói. Vale oferecer ternura sem condições.',
+    quadratura: 'Afeto e ponto sensível se atritam: receio de não ser amado, relações que reabrem dores. A tensão pede cuidado. Vale conversar sobre o que machuca, em vez de esconder.',
+    trigono: 'Afeto e sensibilidade fluem: ternura, compaixão nos vínculos e habilidade de acolher. Vale receber carinho com a mesma generosidade.',
+    oposicao: 'O desejo de afeto e o ponto sensível ficam em polos opostos, e os vínculos podem espelhar a dor ou a ternura. Vale distinguir o que é do outro do que é próprio.',
+  },
+  'marte-quiron': {
+    conjuncao: 'Ação e ponto sensível se juntam: coragem que nasce da dor e cuidado ao agir. Pode haver hesitação ou impulso de defender os mais vulneráveis. Vale agir com firmeza e delicadeza.',
+    sextil: 'A ação ganha apoio com um gesto: defender uma causa, ajudar de modo concreto. Vale transformar a sensibilidade em coragem prática.',
+    quadratura: 'Ação e ponto sensível se atritam: medo de errar ao agir, irritação com a própria limitação, impulsos que machucam. Vale desacelerar quando o corpo pedir.',
+    trigono: 'Ação e sensibilidade fluem: coragem a serviço do cuidado, força que protege. Vale lembrar que descansar também é agir.',
+    oposicao: 'A vontade de agir e a dor ficam em polos opostos, e pode haver conflitos com quem toca em pontos sensíveis. Vale dizer o que incomoda sem atacar.',
+  },
+  'jupiter-quiron': {
+    conjuncao: 'Expansão e ponto sensível se juntam: fé que nasce de superar dificuldades e vontade de ensinar o que se aprendeu. Vale dividir a experiência sem sermão.',
+    sextil: 'A confiança apoia o cuidado com um gesto: estudar, orientar, partilhar. Vale transformar a experiência em ensinamento simples.',
+    quadratura: 'Fé e ponto sensível se atritam: otimismo que esconde a dor, ou desânimo que a infla. Vale reconhecer o que dói sem negar a esperança.',
+    trigono: 'Confiança e sensibilidade fluem: generosidade, sabedoria vinda da experiência e vontade de acolher. Vale cuidar de si ao cuidar dos outros.',
+    oposicao: 'O desejo de expandir e o ponto sensível ficam em polos opostos: ora a esperança, ora a lembrança do que doeu. Vale buscar equilíbrio entre confiar e cuidar.',
+  },
+  'saturno-quiron': {
+    conjuncao: 'Estrutura e ponto sensível se fundem: responsabilidade pesada, medo de falhar e grande seriedade com o cuidado. Vale aliviar a exigência e aceitar ajuda.',
+    sextil: 'A disciplina apoia o cuidado com um gesto: criar uma rotina de autocuidado, firmar limites. Vale usar a constância como amparo.',
+    quadratura: 'Limite e ponto sensível se atritam: autocobrança, sensação de insuficiência, bloqueios ligados ao que já doeu. Vale tratar a si com a paciência que se tem com os outros.',
+    trigono: 'Estrutura e sensibilidade fluem: maturidade ao lidar com a dor, paciência e capacidade de sustentar quem precisa. Vale permitir-se ter fraquezas.',
+    oposicao: 'Limite e dor ficam em polos opostos, e figuras de autoridade podem tocar em pontos sensíveis. Vale pôr limites com clareza e sem culpa.',
+  },
+  'urano-quiron': {
+    conjuncao: 'Originalidade e ponto sensível se juntam: sensação de ser diferente e talento para ajudar quem não se encaixa. Vale fazer da singularidade um recurso.',
+    sextil: 'A novidade apoia o cuidado com um gesto: caminhos alternativos, métodos novos de acolher. Vale experimentar sem abandonar o que já ajuda.',
+    quadratura: 'Ruptura e ponto sensível se atritam: mudanças bruscas que tocam em dores, sensação de não pertencer. Vale mudar com cuidado e buscar quem entende.',
+    trigono: 'Originalidade e sensibilidade fluem: jeitos inventivos de cuidar e abertura ao que é diferente. Vale partilhar o que se descobre.',
+    oposicao: 'Liberdade e dor ficam em polos opostos, e o sentimento de ser diferente pode aparecer nas relações. Vale conversar sobre o que cada um precisa para se sentir parte.',
+  },
+  'netuno-quiron': {
+    conjuncao: 'Sensibilidade e ponto sensível se fundem: compaixão ampla, intuição e dificuldade de separar a própria dor da dos outros. Vale proteger a energia e descansar.',
+    sextil: 'A intuição apoia o cuidado com um gesto: arte, música, silêncio, serviço. Vale dar forma ao que se sente.',
+    quadratura: 'Sonho e ponto sensível se atritam: decepções, idealização de quem ajuda ou de quem é ajudado. Vale conferir a realidade com delicadeza.',
+    trigono: 'Compaixão e sensibilidade fluem: empatia, criatividade e facilidade de consolar. Vale firmar limites para não se dissolver na dor alheia.',
+    oposicao: 'O ideal e a dor ficam em polos opostos, e pode haver tendência a salvar ou a se deixar salvar. Vale ajudar sem se perder e aceitar ajuda sem se anular.',
+  },
+  'plutao-quiron': {
+    conjuncao: 'Profundidade e ponto sensível se juntam: processos intensos de transformação e coragem de olhar para o que dói. Vale conduzir esse caminho com apoio e sem pressa.',
+    sextil: 'A profundidade apoia o cuidado com um gesto: olhar para dentro, conversar com alguém de confiança. Vale usar a coragem para se renovar.',
+    quadratura: 'Poder e ponto sensível se atritam: crises que tocam em pontos fundos, medo de perda e de controle. A tensão pede transformação. Vale pedir ajuda e ir por etapas.',
+    trigono: 'Transformação e sensibilidade fluem: capacidade de atravessar fases difíceis e de amparar quem passa por elas. Vale usar essa força com ternura.',
+    oposicao: 'Poder e dor ficam em polos opostos, e as relações trazem intensidade ou espelham o que pede cuidado. Vale lidar com o que vem sem apontar culpados.',
+  },
+  'sol-lilith': {
+    conjuncao: 'Identidade e o que não se deixa domar se juntam: presença marcante, recusa a papéis impostos e desejo de ser inteiro. Vale lembrar que independência não exclui vínculo.',
+    sextil: 'A autenticidade ganha espaço com um gesto: dizer não, assumir um desejo. Vale usar a firmeza para marcar limites com clareza.',
+    quadratura: 'Vontade e rebeldia se atritam: choques com regras, com a imagem que esperam e com o que se reprime. Vale separar a recusa legítima da simples reação.',
+    trigono: 'Identidade e liberdade interior fluem: autenticidade, magnetismo e recusa a se diminuir. Vale cuidar para a autonomia não virar isolamento.',
+    oposicao: 'Quem se é e o que se reprime ficam em polos opostos, e o incômodo pode aparecer em pessoas que expressam isso. Vale reconhecer em si o que se nota no outro.',
+  },
+  'lua-lilith': {
+    conjuncao: 'Emoção e instinto livre se juntam: sentimentos intensos que não aceitam ser domados e necessidade de espaço próprio. Vale acolher o que se sente sem julgar.',
+    sextil: 'O emocional ganha apoio com um gesto: escrever, dançar, nomear o que se sente. Vale dar voz ao que costuma ficar guardado.',
+    quadratura: 'Emoção e rebeldia se atritam: reações fortes, dificuldade em se mostrar vulnerável e sensação de não caber. Vale falar do que incomoda antes que vire explosão.',
+    trigono: 'Emoção e liberdade fluem: expressão verdadeira, instinto confiável e conforto em ser quem é. Vale deixar o outro se aproximar.',
+    oposicao: 'A necessidade de acolhimento e a de independência ficam em polos opostos, e as relações podem despertar o que se esconde. Vale combinar espaço e presença.',
+  },
+  'mercurio-lilith': {
+    conjuncao: 'Pensamento e franqueza se juntam: fala que não suaviza, ideias fora do padrão e vontade de dizer o que se cala. Vale escolher o momento, sem perder a verdade.',
+    sextil: 'A palavra livre ganha apoio com um gesto: escrever sem filtro, defender uma ideia. Vale dar à crítica um rumo construtivo.',
+    quadratura: 'Pensamento e rebeldia se atritam: palavras duras, ironia, dificuldade com quem impõe versões. Vale medir o impacto sem calar o que importa.',
+    trigono: 'Mente e liberdade fluem: voz própria, argumento afiado e coragem de dizer o impopular. Vale ouvir tanto quanto se fala.',
+    oposicao: 'O que se diz e o que se cala ficam em polos opostos, e as conversas podem expor o que ficava oculto. Vale perguntar o que se quer provar.',
+  },
+  'venus-lilith': {
+    conjuncao: 'Afeto e desejo livre se fundem: atração intensa, recusa a ser dono ou propriedade e vontade de viver o amor com verdade. Vale combinar liberdade com cuidado.',
+    sextil: 'O desejo ganha espaço com um gesto: dizer o que se quer, marcar limites no afeto. Vale cultivar relações em que a verdade caiba.',
+    quadratura: 'Afeto e rebeldia se atritam: atração e receio de se prender, ciúme, rejeição de papéis tradicionais. Vale conversar sobre o que se quer antes de reagir.',
+    trigono: 'Afeto e liberdade fluem: magnetismo, autenticidade no amor e conforto com o próprio desejo. Vale deixar a intimidade crescer além da atração.',
+    oposicao: 'O desejo de vínculo e o de independência ficam em polos opostos, e as relações trazem tensão entre estar junto e ser livre. Vale combinar acordos honestos.',
+  },
+  'marte-lilith': {
+    conjuncao: 'Ação e instinto livre se juntam: força crua, impulso de afirmação e recusa a ser contido. Vale canalizar a energia para algo que importe.',
+    sextil: 'A coragem ganha apoio com um gesto: dizer não, começar sem pedir licença. Vale usar a firmeza para proteger o que importa.',
+    quadratura: 'Ação e rebeldia se atritam: raiva, desafio a limites e tendência a reagir ao que parece controle. Vale esperar um instante entre o impulso e o ato.',
+    trigono: 'Ação e liberdade fluem: coragem direta, iniciativa e espontaneidade. Vale dar direção à força para que não se dissipe.',
+    oposicao: 'A vontade de agir e a recusa de ser controlado ficam em polos opostos, e os conflitos aparecem com quem tenta impor limites. Vale negociar, em vez de apenas se opor.',
+  },
+  'jupiter-lilith': {
+    conjuncao: 'Expansão e liberdade se juntam: vontade de viver sem amarras e de ampliar o que se permite. Vale cuidar do excesso e das promessas.',
+    sextil: 'A confiança apoia a liberdade com um gesto: experimentar, ampliar o repertório. Vale usar o entusiasmo para abrir espaço.',
+    quadratura: 'Otimismo e rebeldia se atritam: exagero, desafio a regras e desejo de tudo ao mesmo tempo. Vale medir o que a liberdade exige.',
+    trigono: 'Confiança e liberdade fluem: autenticidade, generosidade e coragem de ser quem se é. Vale incluir os outros nessa abertura.',
+    oposicao: 'Crescimento e recusa ficam em polos opostos, e as relações podem apontar excesso ou limite. Vale ouvir o que o outro vê.',
+  },
+  'saturno-lilith': {
+    conjuncao: 'Estrutura e instinto livre se fundem: tensão entre o que se reprime e o que se quer expressar, com senso de limite forte. Vale permitir que o desejo respire dentro do compromisso.',
+    sextil: 'A disciplina dá forma à liberdade com um gesto: estabelecer limites próprios, escolher regras que fazem sentido. Vale firmar o que é seu.',
+    quadratura: 'Limite e rebeldia se atritam: sensação de repressão, culpa por querer e choques com autoridade. Vale rever quais regras são próprias e quais foram herdadas.',
+    trigono: 'Estrutura e liberdade fluem: autonomia madura, firmeza em dizer não e respeito pelo próprio ritmo. Vale manter abertura ao inesperado.',
+    oposicao: 'Regra e desejo ficam em polos opostos, e autoridades podem ser vistas como obstáculo ou espelho. Vale conversar sobre limites sem se render nem romper.',
+  },
+  'urano-lilith': {
+    conjuncao: 'Originalidade e liberdade interior se juntam: rebeldia criativa, recusa ao convencional e necessidade de espaço. Vale transformar a ruptura em construção.',
+    sextil: 'A liberdade ganha apoio com um gesto: assumir o jeito próprio, testar o novo. Vale aproveitar a coragem de ser diferente.',
+    quadratura: 'Ruptura e rebeldia se atritam: reações súbitas, desafio a tudo que prende. Vale distinguir o que é preciso romper do que só incomoda.',
+    trigono: 'Originalidade e liberdade fluem: independência, criatividade e conforto com o fora do padrão. Vale manter os laços escolhidos.',
+    oposicao: 'O novo e o reprimido ficam em polos opostos, e a ruptura pode aparecer em quem está perto. Vale ouvir o que a mudança diz.',
+  },
+  'netuno-lilith': {
+    conjuncao: 'Sensibilidade e instinto livre se fundem: desejo difuso, fantasia e atração pelo que escapa à forma. Vale ancorar a imaginação em escolhas conscientes.',
+    sextil: 'A imaginação apoia a liberdade com um gesto: arte, dança, símbolos. Vale dar forma ao que o desejo sugere.',
+    quadratura: 'Ideal e rebeldia se atritam: fuga, idealização do proibido e confusão entre desejo e ilusão. Vale conferir o que se quer de fato.',
+    trigono: 'Imaginação e liberdade fluem: sensualidade sutil, criatividade e abertura ao mistério. Vale manter os pés no chão.',
+    oposicao: 'O sonho e o instinto ficam em polos opostos, e o outro pode ser alvo de projeções. Vale olhar as pessoas como são, e não como se deseja que sejam.',
+  },
+  'plutao-lilith': {
+    conjuncao: 'Profundidade e instinto livre se juntam: poder pessoal bruto, desejo intenso e confronto com a própria sombra. Vale usar a intensidade sem dominar nem se anular.',
+    sextil: 'A profundidade apoia a liberdade com um gesto: olhar de frente o que se esconde, reconhecer o próprio poder. Vale usar a coragem para renovar.',
+    quadratura: 'Poder e rebeldia se atritam: disputas intensas, obsessão e vontade de controlar ou de não ser controlado. Vale reconhecer o desejo de domínio e escolher outra via.',
+    trigono: 'Intensidade e liberdade fluem: magnetismo, resiliência e capacidade de transformar o que estava reprimido. Vale agir com consciência do alcance da própria força.',
+    oposicao: 'Poder e instinto ficam em polos opostos, e as relações trazem tensão, atração ou disputa. Vale reconhecer o que se projeta antes de reagir.',
+  },
+  'quiron-lilith': {
+    conjuncao: 'Ponto sensível e instinto livre se juntam: dor ligada a ser quem se é e força de recusar o que ofende. Vale reconhecer a sensibilidade sem abrir mão da liberdade.',
+    sextil: 'A sensibilidade e a liberdade colaboram com um gesto: contar a própria verdade, acolher o que foi reprimido. Vale dar espaço ao que pede voz.',
+    quadratura: 'Ponto sensível e rebeldia se atritam: sensação de rejeição por ser quem se é, reação defensiva. A tensão pede cuidado. Vale transformar a mágoa em limite claro.',
+    trigono: 'Sensibilidade e liberdade fluem: aceitação do que é diferente e coragem de ser inteiro, com delicadeza. Vale oferecer ao outro o mesmo acolhimento.',
+    oposicao: 'Cuidar e recusar ficam em polos opostos, e as relações podem tocar no que foi calado. Vale reconhecer o que dói, sem ataque nem retirada.',
+  },
+};

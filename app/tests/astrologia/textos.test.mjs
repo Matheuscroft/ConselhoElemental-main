@@ -33,6 +33,96 @@ test('Sol, Lua e Ascendente têm um texto próprio em cada um dos 12 signos', ()
   assert.equal(planetas.length, 18);
   for (const lista of planetas) assert.equal(lista.length, 12);
   assert.equal(new Set(planetas.flat()).size, 216);
+  // Aspectos entre os pessoais: 39 textos, só os que existem no céu.
+  const aspectos = Object.values(t.ASPECTO_ENTRE_PESSOAIS).flatMap(tipos => Object.values(tipos));
+  assert.equal(aspectos.length, 39);
+  assert.equal(new Set(aspectos).size, 39);
+  for (const texto of aspectos) assert.doesNotMatch(texto, /\bvocê\b|dinheiro|saúde|doença|destino|morte|certamente|\bvai\b|\bvão\b|\bserá\b|\bterá\b/i, texto);
+  // Pessoais com os cinco lentos: 25 pares x 5 aspectos = 125 textos, todos diferentes.
+  const lentos = Object.values(t.ASPECTO_COM_LENTOS).flatMap(tipos => Object.values(tipos));
+  assert.equal(Object.keys(t.ASPECTO_COM_LENTOS).length, 25);
+  assert.equal(lentos.length, 125);
+  assert.equal(new Set([...lentos, ...aspectos]).size, 164);
+  for (const texto of lentos) assert.doesNotMatch(texto, /\bvocê\b|dinheiro|saúde|doença|destino|morte|sorte|azar|riqueza|financ|\bcura|invest|certamente|\bvai\b|\bvão\b|\bserá\b|\bterá\b|\birá\b/i, texto);
+  // Entre os cinco lentos: 10 pares x 5 aspectos = 50 textos, todos diferentes dos demais.
+  const geracionais = Object.values(t.ASPECTO_ENTRE_LENTOS).flatMap(tipos => Object.values(tipos));
+  assert.equal(Object.keys(t.ASPECTO_ENTRE_LENTOS).length, 10);
+  assert.equal(geracionais.length, 50);
+  assert.equal(new Set([...geracionais, ...lentos, ...aspectos]).size, 214);
+  for (const texto of geracionais) assert.doesNotMatch(texto, /\bvocê\b|dinheiro|saúde|doença|destino|morte|sorte|azar|riqueza|financ|\bcura|invest|certamente|\bvai\b|\bvão\b|\bserá\b|\bterá\b|\birá\b/i, texto);
+  assert.match(t.textoDoAspecto('saturno', 'jupiter', 'quadratura'), /^A vontade de crescer/);
+  assert.match(t.textoDoAspecto('jupiter', 'saturno', 'quadratura'), /^A vontade de crescer/);
+  assert.match(t.textoDoAspecto('saturno', 'lua', 'quadratura'), /^Emoção e limite/);
+  assert.match(t.textoDoAspecto('lua', 'saturno', 'quadratura'), /^Emoção e limite/);
+  // Quíron e Lilith com os dez astros e entre si: 21 pares x 5 aspectos = 105 textos, todos diferentes dos demais.
+  const dosPontos = Object.values(t.ASPECTO_DOS_PONTOS).flatMap(tipos => Object.values(tipos));
+  assert.equal(Object.keys(t.ASPECTO_DOS_PONTOS).length, 21);
+  assert.equal(dosPontos.length, 105);
+  assert.equal(new Set([...dosPontos, ...geracionais, ...lentos, ...aspectos]).size, 319);
+  for (const texto of dosPontos) assert.doesNotMatch(texto, /\bvocê\b|dinheiro|saúde|doença|destino|morte|sorte|azar|riqueza|financ|\bcura|invest|certamente|\bvai\b|\bvão\b|\bserá\b|\bterá\b|\birá\b/i, texto);
+  // Quíron, Lilith e Fortuna em cada signo e casa: 6 listas de 12 = 72 textos, todos diferentes.
+  const extras = [t.QUIRON_NO_SIGNO, t.QUIRON_NA_CASA, t.LILITH_NO_SIGNO, t.LILITH_NA_CASA, t.FORTUNA_NO_SIGNO, t.FORTUNA_NA_CASA];
+  for (const lista of extras) assert.equal(lista.length, 12);
+  const textosExtras = extras.flat();
+  assert.equal(new Set(textosExtras).size, 72);
+  for (const texto of textosExtras) assert.doesNotMatch(texto, /\bvocê\b|dinheiro|saúde|doença|destino|morte|sorte|azar|riqueza|financ|\bcura|invest|certamente|\bvai\b|\bvão\b|\bserá\b|\bterá\b|\birá\b/i, texto);
+  for (const ponto of ['quiron', 'lilith', 'fortuna']) {
+    const [sobre, signo, casa] = t.textoDoPontoExtra(ponto, 3, 'Câncer', 5);
+    assert.ok(sobre && signo && casa);
+    assert.doesNotMatch(signo, /^Em /);
+    assert.doesNotMatch(casa, /^Na casa/);
+  }
+  assert.match(t.textoDoPontoExtra('nodoNorte', 3, 'Câncer', 5)[1], /^Em Câncer/);
+  assert.equal(t.textoDoPontoExtra('lilith', 3, 'Câncer', null).length, 2);
+  // Moldura dos trânsitos: tom de 11 astros, 22 sobre os ângulos e 52 sobre o mesmo ponto.
+  const tons = Object.values(t.TOM_DO_TRANSITO);
+  const angulos = Object.values(t.TRANSITO_SOBRE_O_ANGULO).flatMap(a => [a.ascendente, a.meioDoCeu]);
+  const mesmos = Object.values(t.TRANSITO_SOBRE_O_MESMO).flatMap(tipos => Object.values(tipos));
+  assert.equal(tons.length, 11);
+  assert.equal(angulos.length, 22);
+  assert.equal(mesmos.length, 52);
+  assert.equal(new Set([...tons, ...angulos, ...mesmos]).size, 85);
+  // Ligações entre duas pessoas: 11 pares x 5 aspectos = 55 textos.
+  const ligacoes = Object.values(t.LIGACAO_ENTRE_DOIS).flatMap(tipos => Object.values(tipos));
+  assert.equal(Object.keys(t.LIGACAO_ENTRE_DOIS).length, 11);
+  assert.equal(ligacoes.length, 55);
+  assert.equal(new Set(ligacoes).size, 55);
+  for (const texto of [...tons, ...angulos, ...mesmos, ...ligacoes]) assert.doesNotMatch(texto, /\bvocê\b|dinheiro|saúde|doença|destino|morte|sorte|azar|riqueza|financ|\bcura|invest|certamente|\bvai\b|\bvão\b|\bserá\b|\bterá\b|\birá\b/i, texto);
+  const transito = (astro, ponto, tipo) => t.textoDoTransito(astro, 'X', ponto, tipo);
+  assert.ok(transito('saturno', 'lua', 'quadratura').includes(t.textoDoAspecto('saturno', 'lua', 'quadratura')));
+  assert.ok(transito('saturno', 'lua', 'quadratura').includes(t.TOM_DO_TRANSITO.saturno));
+  assert.ok(transito('jupiter', 'ascendente', 'trigono').includes(t.TRANSITO_SOBRE_O_ANGULO.jupiter.ascendente));
+  assert.ok(transito('saturno', 'saturno', 'conjuncao').includes(t.TRANSITO_SOBRE_O_MESMO.saturno.conjuncao));
+  assert.ok(transito('netuno', 'netuno', 'conjuncao').some(frase => frase.startsWith('Nesse período')));
+  assert.equal(transito('marte', 'sol', 'sextil').length, 4);
+  assert.ok(t.textoDaLigacao('sol', 'lua', 'trigono', 'Ana').includes(t.LIGACAO_ENTRE_DOIS['sol-lua'].trigono));
+  assert.ok(t.textoDaLigacao('lua', 'sol', 'trigono', 'Ana').includes(t.LIGACAO_ENTRE_DOIS['sol-lua'].trigono));
+  // Todas as ligações possíveis têm texto próprio: 14 pontos, 105 pares, 5 aspectos.
+  const pontosLigacao = [...t.ASTROS.map(a => a.id), 'quiron', 'lilith', 'ascendente', 'meioDoCeu'];
+  const tipos = ['conjuncao', 'sextil', 'quadratura', 'trigono', 'oposicao'];
+  let pares = 0;
+  pontosLigacao.forEach((a, i) => pontosLigacao.slice(i).forEach(b => {
+    pares += 1;
+    for (const tipo of tipos) {
+      assert.ok(t.textoProprioDaLigacao(a, b, tipo), `${a}-${b} ${tipo}`);
+      assert.ok(!t.textoDaLigacao(a, b, tipo, 'Ana')[1].startsWith('Entre vocês'), `${a}-${b} ${tipo}`);
+      assert.equal(t.textoProprioDaLigacao(a, b, tipo), t.textoProprioDaLigacao(b, a, tipo), `${a}-${b} ${tipo}`);
+    }
+  }));
+  assert.equal(pares, 105);
+  const grupos = [t.LIGACAO_DOS_PESSOAIS, t.LIGACAO_DOS_PONTOS, t.LIGACAO_DOS_LENTOS];
+  assert.deepEqual(grupos.map(g => Object.keys(g).length), [29, 23, 15]);
+  const porGrupo = grupos.flatMap(g => Object.values(g).flatMap(textos => Object.values(textos)));
+  const dosAngulos = Object.values(t.LIGACAO_DOS_ANGULOS);
+  assert.equal(porGrupo.length, 201);
+  assert.equal(dosAngulos.length, 27);
+  assert.equal(new Set([...porGrupo, ...dosAngulos, ...ligacoes]).size, 283);
+  for (const texto of [...porGrupo, ...dosAngulos]) assert.doesNotMatch(texto, /\bvocê\b|dinheiro|saúde|doença|destino|morte|sorte|azar|riqueza|financ|\bcura|invest|certamente|\bvai\b|\bvão\b|\bserá\b|\bterá\b|\birá\b/i, texto);
+  assert.match(t.textoDoAspecto('quiron', 'sol', 'quadratura'), /^Vontade e ponto sensível/);
+  assert.match(t.textoDoAspecto('sol', 'quiron', 'quadratura'), /^Vontade e ponto sensível/);
+  assert.match(t.textoDoAspecto('lilith', 'quiron', 'oposicao'), /^Cuidar e recusar/);
+  assert.match(t.textoDoAspecto('sol', 'lua', 'quadratura'), /^Vontade e emoção/);
+  assert.match(t.textoDoAspecto('lua', 'sol', 'quadratura'), /^Vontade e emoção/);
   const retrogrados = Object.values(t.RETROGRADO_NO_SIGNO);
   assert.equal(retrogrados.length, 9);
   for (const lista of retrogrados) assert.equal(lista.length, 12);

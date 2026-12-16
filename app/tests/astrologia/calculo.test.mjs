@@ -169,5 +169,8 @@ test('lista de cidades: busca sem acento, com a região, e todo fuso conhecido p
   assert.ok(lista.cidades.every(c => lerCidade({ nome: c[0], regiao: lista.regioes[c[1]], latitude: c[2], longitude: c[3], fuso: lista.fusos[c[4]] })));
   const municipios = JSON.parse(await readFile('src/data/feriados/municipios.json', 'utf8'));
   const tem = new Set(lista.cidades.map(c => `${c[0]}|${lista.regioes[c[1]]}`.toLowerCase()));
-  assert.ok(municipios.filter(([, nome, uf]) => tem.has(`${nome}|${uf}`.toLowerCase())).length > 5400);
+  // Todos os 5.570 municípios, inclusive os 9 que o GeoNames não traz com o nome do município. A conferência ignora acento, espaço e apóstrofo, como o gerador.
+  const junto = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const tem2 = new Set(lista.cidades.map(c => `${junto(c[0])}|${lista.regioes[c[1]]}`));
+  assert.deepEqual(municipios.filter(([, nome, uf]) => !tem2.has(`${junto(nome)}|${uf}`)).map(([, nome, uf]) => `${nome}/${uf}`), []);
 });

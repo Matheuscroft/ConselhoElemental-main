@@ -5,6 +5,7 @@ import {
 } from '@/lib/idiomas/idiomas';
 import { definirNivelDaHabilidade, ligarLivro, mudarProva, novaPalavra, novaProva, revisarPalavra, tirarPalavra, tirarProva, type EntradaDeProva } from '@/lib/idiomas/conveniencia';
 import type { Trilha } from '@/lib/idiomas/mapa';
+import { guardarNivelamento, type NivelamentoEmCurso, type NivelamentoFeito } from '@/lib/idiomas/nivelamento';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { completionDay } from '@/lib/cycles/completion-day';
 import type { Habit, RecurrenceConfig, RecurrenceType } from '@/types';
@@ -36,8 +37,13 @@ export function proximoDaSequencia(habits: readonly Habit[], idiomas: readonly I
   return sequencia.length ? sequencia[(posicao + 1) % sequencia.length] : null;
 }
 
-const doIdioma = (idioma: Idioma) => ({
-  title: `Estudar ${idioma.nome}`, sourceRefId: idioma.id, elementId: 'ar' as const, areaId: AREA_COMUNICACAO, subareaId: SUBAREA_IDIOMAS,
+/**
+ * O ciclo de estudo do idioma da vez. Com vários idiomas em sequência o título não leva o nome de nenhum: o ciclo é um só,
+ * a vez muda depois de cada sessão, e o título de um idioma ficaria errado no dia em que se estudou outro. Quem se estudou em
+ * cada dia está na sessão. `idiomas` é a lista já atualizada.
+ */
+const doIdioma = (idioma: Idioma, idiomas: readonly Idioma[]) => ({
+  title: sequenciaDe(idiomas).length > 1 ? 'Estudar idiomas' : `Estudar ${idioma.nome}`, sourceRefId: idioma.id, elementId: 'ar' as const, areaId: AREA_COMUNICACAO, subareaId: SUBAREA_IDIOMAS,
   areaSecondaryId1: null, subareaSecondaryId1: null, areaTertiaryId1: null, subareaTertiaryId1: null,
 });
 
@@ -73,7 +79,7 @@ export const createIdiomasSlice = (set: StoreSet, get: StoreGet) => {
       if (!idioma.codigo && get().idiomas.some(item => item.id !== id && item.nome.toLowerCase() === idioma.nome.toLowerCase())) throw new Error(REPETIDO);
       const eraDaVez = daVez()?.id === id;
       trocar(idioma);
-      if (eraDaVez) get().updateHabit(findStudyHabit(get().habits)!.id, doIdioma(idioma));
+      if (eraDaVez) get().updateHabit(findStudyHabit(get().habits)!.id, doIdioma(idioma, get().idiomas));
       return idioma;
     },
 
@@ -82,8 +88,13 @@ export const createIdiomasSlice = (set: StoreSet, get: StoreGet) => {
       const eraDaVez = daVez()?.id === id;
       const proximo = eraDaVez ? proximoDaSequencia(get().habits, get().idiomas.filter(item => item.id !== id)) : null;
       if (eraDaVez && !proximo) stopStudy();
+      const soltos = (get().idiomas.find(item => item.id === id)?.livros ?? []).filter(livroId => !get().idiomas.some(item => item.id !== id && item.livros?.includes(livroId)));
       set(state => ({ idiomas: state.idiomas.filter(item => item.id !== id) }));
-      if (proximo) get().updateHabit(findStudyHabit(get().habits)!.id, doIdioma(proximo));
+      soltos.forEach(livroId => {
+        const livro = get().books.find(item => item.id === livroId);
+        if (livro?.areaSecundariaId === AREA_COMUNICACAO && livro.subareaSecundariaId === SUBAREA_IDIOMAS) get().updateBook(livroId, { areaSecundariaId: undefined, subareaSecundariaId: undefined });
+      });
+      if (proximo) get().updateHabit(findStudyHabit(get().habits)!.id, doIdioma(proximo, get().idiomas));
     },
 
     // Marcar não dá pontos: quem marca é a própria pessoa (ADR-012).
@@ -100,7 +111,33 @@ export const createIdiomasSlice = (set: StoreSet, get: StoreGet) => {
     addProva: (id: string, entrada: EntradaDeProva) => { trocar(novaProva(achar(id), entrada, crypto.randomUUID())); },
     updateProva: (id: string, provaId: string, entrada: EntradaDeProva) => { trocar(mudarProva(achar(id), provaId, entrada)); },
     removeProva: (id: string, provaId: string) => { trocar(tirarProva(achar(id), provaId)); },
-    ligarLivroAoIdioma: (id: string, livroId: string, ligado: boolean) => { trocar(ligarLivro(achar(id), livroId, ligado)); },
+    /** Guarda (ou, com `null`, descarta) o nivelamento em andamento. As regras rodam na tela; aqui só se guarda. Não muda pontos. */
+    guardarNivelamentoEmCurso: (id: string, curso: NivelamentoEmCurso | null) => {
+      const idioma = { ...achar(id) };
+      delete idioma.nivelamentoEmCurso;
+      trocar(curso ? { ...idioma, nivelamentoEmCurso: curso } : idioma);
+    },
+    /** Põe o teste terminado no histórico e encerra o que estava em andamento. */
+    registrarNivelamento: (id: string, feito: NivelamentoFeito) => {
+      const idioma = { ...achar(id) };
+      delete idioma.nivelamentoEmCurso;
+      trocar({ ...idioma, nivelamentos: guardarNivelamento(idioma.nivelamentos, feito) });
+    },
+    /**
+     * Liga um livro da Biblioteca ao idioma. Com `dividirPontos` (Matheus, 11/12/2026), o livro passa a ter Comunicação › Idiomas como
+     * área secundária: a Leitura paga uma vez só e 30% vai para Idiomas (70/30, pela divisão de áreas que já existe). Desligar devolve
+     * a área sugerida pelo gênero, a menos que outro idioma ainda use o livro. Sessões já feitas não mudam.
+     */
+    ligarLivroAoIdioma: (id: string, livroId: string, ligado: boolean, dividirPontos = true) => {
+      const idioma = achar(id);
+      const livro = get().books.find(item => item.id === livroId);
+      if (ligado && !livro) throw new Error('Livro não encontrado.');
+      trocar(ligarLivro(idioma, livroId, ligado));
+      if (!livro) return;
+      const divide = livro.areaSecundariaId === AREA_COMUNICACAO && livro.subareaSecundariaId === SUBAREA_IDIOMAS;
+      if (ligado && dividirPontos && !divide) get().updateBook(livroId, { areaSecundariaId: AREA_COMUNICACAO, subareaSecundariaId: SUBAREA_IDIOMAS });
+      else if (!ligado && divide && !get().idiomas.some(item => item.id !== id && item.livros?.includes(livroId))) get().updateBook(livroId, { areaSecundariaId: undefined, subareaSecundariaId: undefined });
+    },
     addTopico: (id: string, entrada: { nome: string; trilha: Trilha; nivel: string }) => { trocar(novoTopico(achar(id), entrada, `proprio-${crypto.randomUUID()}`)); },
     removeTopico: (id: string, topicoId: string) => { trocar(tirarTopico(achar(id), topicoId)); },
     ocultarTopico: (id: string, topicoId: string, oculto: boolean) => { trocar(esconder(achar(id), topicoId, oculto)); },
@@ -115,7 +152,7 @@ export const createIdiomasSlice = (set: StoreSet, get: StoreGet) => {
       set(state => ({ idiomas: state.idiomas.map(item => ({ ...item, ciclo: escolhidos.includes(item.id) ? escolhidos.indexOf(item.id) + 1 : null })) }));
       const vez = proximoDaSequencia(get().habits, get().idiomas)!;
       const habit = findStudyHabit(get().habits);
-      const patch = { ...doIdioma(vez), recurrenceType: plano.recurrenceType, recurrenceConfig: plano.recurrenceConfig, plannedTimeMinutes: plano.minutos };
+      const patch = { ...doIdioma(vez, get().idiomas), recurrenceType: plano.recurrenceType, recurrenceConfig: plano.recurrenceConfig, plannedTimeMinutes: plano.minutos };
       if (habit) get().updateHabit(habit.id, patch);
       else get().addHabit({ ...patch, description: 'Estudo do idioma da vez.', sourceModule: 'modulo_idiomas', baseValue: BASE_DE_IDIOMAS, plannedPoints: BASE_DE_IDIOMAS, effortLevel: 1, startDate: new Date() });
     },
@@ -125,7 +162,7 @@ export const createIdiomasSlice = (set: StoreSet, get: StoreGet) => {
       const habit = findStudyHabit(get().habits);
       if (!habit || sequenciaDe(get().idiomas).length < 2) return;
       const proximo = proximoDaSequencia(get().habits, get().idiomas);
-      if (proximo && proximo.id !== habit.sourceRefId) get().updateHabit(habit.id, doIdioma(proximo));
+      if (proximo && proximo.id !== habit.sourceRefId) get().updateHabit(habit.id, doIdioma(proximo, get().idiomas));
     },
 
     stopStudy,
@@ -133,7 +170,7 @@ export const createIdiomasSlice = (set: StoreSet, get: StoreGet) => {
     trocarIdiomaDaVez: (id: string) => {
       const habit = findStudyHabit(get().habits);
       if (!habit) throw new Error('Escolha o idioma da vez em Idiomas.');
-      get().updateHabit(habit.id, doIdioma(achar(id)));
+      get().updateHabit(habit.id, doIdioma(achar(id), get().idiomas));
     },
 
     registrarEstudo: (date: Date, registro: { topicoId?: string; habilidades?: readonly Habilidade[]; fonte?: Fonte }) => {

@@ -175,6 +175,19 @@ export function setBirthDatePreference(value: string | null): void {
   }
 }
 
+/** The account's copies of the birth date, whichever module keeps one. */
+interface ContaComNascimento {
+  readonly astrologia?: { readonly nascimento?: string };
+  readonly repouso?: { readonly nascimento?: string };
+  readonly alimentacao?: { readonly nascimento?: string };
+}
+
+/** The birth date the account carries, in the same order the Astrolábio reads it; null without a valid one. */
+export function nascimentoDaConta(user: ContaComNascimento): string | null {
+  const copias = [user.astrologia?.nascimento, user.repouso?.nascimento, user.alimentacao?.nascimento];
+  return copias.find((data) => typeof data === 'string' && parseBirthDate(data) !== null) ?? null;
+}
+
 /** The profile for a stored birth date, or null while nobody has given one. */
 export function getZodiacPreference(): ZodiacProfile | null {
   const date = parseBirthDate(getBirthDatePreference());
