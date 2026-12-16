@@ -7,6 +7,7 @@ import { chaveDoDia, degrauDe, type RegistroMare } from '@/lib/mare/registros';
 import { MINIMO_DE_DIAS, cruzamentos, cruzamentosDeEnergia, emocoesMaisFrequentes, humorPorFaseDaLua, mesDe, motivosMaisFrequentes, motivosPorTipoDeDia, naJanela, quadrantes } from '@/lib/mare/padroes';
 import { useAppStore } from '@/stores/appStore';
 import { useWorkoutStore } from '@/stores/workoutStore';
+import { NOME_DA_BOTICA } from '@/lib/botica/nome';
 
 const SEMANA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 const JANELAS = [{ dias: 30, nome: '30 dias' }, { dias: 90, nome: '90 dias' }, { dias: 0, nome: 'Tudo' }] as const;
@@ -53,7 +54,7 @@ export function PadroesDaMare({ registros }: { registros: readonly RegistroMare[
     const treinos = new Set(historico.filter(item => item.status === 'completed' && (item.completedAt ?? item.startedAt)).map(item => chaveDoDia(new Date(item.completedAt ?? item.startedAt))));
     return [
       { id: 'treino', nome: 'Treinar', dias: treinos }, { id: 'hidratacao', nome: 'Bater a meta de água', dias: dosCiclos('modulo_hidratacao') },
-      { id: 'botica', nome: 'Tomar as doses da Botica', dias: dosCiclos('modulo_botica') }, { id: 'leitura', nome: 'Ler', dias: dosCiclos('modulo_leitura') },
+      { id: 'botica', nome: `${NOME_DA_BOTICA}: tomar as doses`, dias: dosCiclos('modulo_botica') }, { id: 'leitura', nome: 'Ler', dias: dosCiclos('modulo_leitura') },
     ];
   }, [habits, historico]);
   const cruzados = useMemo(() => cruzamentos(lista, atividades), [lista, atividades]);

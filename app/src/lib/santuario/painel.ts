@@ -5,6 +5,7 @@
  * Quando um cartão toma o lugar de outro, o outro desce; depois todos sobem até encostar (sem buraco vertical).
  */
 export type TamanhoCartao = '1x1' | '2x1' | '1x2' | '2x2';
+import { NOME_DA_BOTICA } from '@/lib/botica/nome';
 export type CartaoId = 'botica' | 'treino' | 'hidratacao' | 'leitura' | 'mare' | 'oficio' | 'repouso' | 'alimentacao' | 'idiomas' | 'oraculo' | 'metas' | 'astrolabio';
 
 export const COLUNAS = 2;
@@ -20,7 +21,7 @@ export const TAMANHOS: ReadonlyArray<TamanhoInfo> = [
 
 export interface CartaoInfo { id: CartaoId; titulo: string; tamanhos: ReadonlyArray<TamanhoCartao>; padrao: TamanhoCartao; /** Coluna no painel de quem nunca mexeu. */ colunaPadrao?: 0 | 1 }
 export const CARTOES: ReadonlyArray<CartaoInfo> = [
-  { id: 'botica', titulo: 'Botica', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '2x1' },
+  { id: 'botica', titulo: NOME_DA_BOTICA, tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '2x1' },
   { id: 'treino', titulo: 'Treinos', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1' },
   { id: 'hidratacao', titulo: 'Hidratação', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1', colunaPadrao: 1 },
   { id: 'leitura', titulo: 'Leitura', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '2x1' },

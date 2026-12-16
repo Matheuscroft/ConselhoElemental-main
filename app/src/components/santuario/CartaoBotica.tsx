@@ -7,6 +7,7 @@ import { readBoticaSettings, unidadeDe, verboDe, type DoseDoDia, type EntradaDos
 import { resumoDaBotica } from '@/lib/botica/resumo';
 import type { TamanhoCartao } from '@/lib/santuario/painel';
 import { SigiloBotica } from '@/components/botica/SigiloBotica';
+import { NOME_DA_BOTICA } from '@/lib/botica/nome';
 
 const num = (valor: number) => valor.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
 const rotulo = (dose: DoseDoDia) => `${num(dose.horario.dose)} ${unidadeDe(dose.item.forma, dose.horario.dose)}`;
@@ -33,12 +34,12 @@ export function CartaoBotica({ tamanho }: { tamanho: TamanhoCartao }) {
   const { doses, tomadas, pendentes, atencao } = resumo;
   const proxima = pendentes[0];
   const situacao = resumo.itens === 0 ? 'Nenhum item' : doses.length === 0 ? 'Nada hoje' : pendentes.length === 0 ? 'Tudo em dia' : `${pendentes.length} ${pendentes.length === 1 ? 'falta' : 'faltam'}`;
-  const falado = resumo.itens === 0 ? 'Botica: nenhum item cadastrado.' : `Botica: ${tomadas} de ${doses.length} doses de hoje. ${situacao}.`;
+  const falado = resumo.itens === 0 ? `${NOME_DA_BOTICA}: nenhum item cadastrado.` : `${NOME_DA_BOTICA}: ${tomadas} de ${doses.length} doses de hoje. ${situacao}.`;
   const marcar = (dose: DoseDoDia) => { try { take(dose.item.id, dose.horario.id, new Date()); setErro(''); } catch { setErro('Não foi possível marcar agora.'); } };
 
   const cabeca = <header className="sp-cabeca">
     <SigiloBotica size={22} className="sp-sigilo" />
-    <h3><Link className="sp-esticado" to="/botica" aria-label={falado}>Botica</Link></h3>
+    <h3><Link className="sp-esticado" to="/botica" aria-label={falado}>{NOME_DA_BOTICA}</Link></h3>
     {tamanho === '2x2' && <ArrowUpRight size={16} aria-hidden="true" className="sp-seta" />}
   </header>;
   const botao = (dose: DoseDoDia) => <button type="button" className="ds-elo sp-marcar" aria-label={`${verboDe(dose.item.forma).eu}: ${dose.item.nome} das ${dose.horario.hora}`} onClick={() => marcar(dose)}>
@@ -57,7 +58,7 @@ export function CartaoBotica({ tamanho }: { tamanho: TamanhoCartao }) {
   // O anel do dia fica no canto do título; a linha de baixo é toda do texto e do botão.
   if (tamanho === '2x1') return <div className="sp-corpo" data-tamanho={tamanho}>
     <header className="sp-cabeca"><SigiloBotica size={22} className="sp-sigilo" />
-      <h3><Link className="sp-esticado" to="/botica" aria-label={falado}>Botica</Link></h3><Anel feitas={tomadas} total={doses.length} /></header>
+      <h3><Link className="sp-esticado" to="/botica" aria-label={falado}>{NOME_DA_BOTICA}</Link></h3><Anel feitas={tomadas} total={doses.length} /></header>
     <div className="sp-linha-larga">
       {/* O horário vai para o rótulo e o nome ganha até duas linhas; o botão fica à direita. */}
       {proxima

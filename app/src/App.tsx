@@ -167,7 +167,7 @@ function App() {
             <Route path="/treinos/corpo" element={<Navigate to="/treinos?tab=body" replace />} />
             <Route path="/treinos/resumo/:sessionId" element={<WorkoutSummary />} />
             <Route path="/hidratacao" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando a Hidratação…</p>}><Hidratacao /></Suspense>} />
-            <Route path="/botica" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando a Botica…</p>}><Botica /></Suspense>} />
+            <Route path="/botica" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando Elixires…</p>}><Botica /></Suspense>} />
             <Route path="/oficio" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando o Ofício…</p>}><Oficio /></Suspense>} />
             <Route path="/mare" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando a Maré…</p>}><Mare /></Suspense>} />
             <Route path="/repouso" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando o Repouso…</p>}><Repouso /></Suspense>} />

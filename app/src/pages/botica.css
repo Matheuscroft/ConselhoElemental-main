@@ -151,3 +151,95 @@
 /* A folha de criar alimento abre por cima do cadastro (que usa 60 e 61). */
 .botica-acima { z-index: 71; }
 body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
+
+/* Redesenho HW: Elixires, o frasco de cada dose, a fita de tomar e o nível do estoque. Acento: terra (esmeralda) e ouro. */
+.botica { --bot-ouro: rgb(var(--el-gold)); --bot-ouro-claro: #f0dca8; --bot-ouro-escuro: #8f6d34; --bot-verde: var(--element-terra, #86e07a); }
+.bot-pagina { position: relative; isolation: isolate; }
+/* Fundo de boticário: brilho de esmeralda no alto, dois anéis de alquimia e poeira dourada que some para baixo. */
+.bot-pagina::before { content: ''; position: absolute; z-index: -1; pointer-events: none; inset-block-start: -16px; inset-inline: -16px; block-size: 560px;
+  background:
+    radial-gradient(circle at 86% 150px, transparent 0 92px, rgb(var(--el-gold) / .26) 92px 93px, transparent 93px 124px, color-mix(in srgb, var(--bot-verde) 30%, transparent) 124px 125px, transparent 125px),
+    radial-gradient(ellipse 70% 55% at 92% 8%, color-mix(in srgb, var(--bot-verde) 20%, transparent), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 0% 34%, rgb(var(--el-gold) / .1), transparent 70%),
+    radial-gradient(rgb(var(--el-gold) / .4) 1px, transparent 1.6px) 0 0 / 44px 44px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 40%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0, #000 40%, transparent 100%); }
+
+.bot-cabeca { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-block-end: 10px; }
+.bot-cabeca > div { min-width: 0; }
+.bot-cabeca h1 { letter-spacing: .04em; color: var(--bot-ouro-claro); }
+.bot-cabeca p { max-inline-size: 30ch; }
+.bot-rotulo { display: block; margin-block-end: 4px; font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--bot-ouro); }
+.bot-filete { position: relative; block-size: 1px; margin: 0 0 var(--ds-ritmo-secao); background: linear-gradient(90deg, var(--bot-ouro), rgb(var(--el-gold) / .1)); }
+.bot-filete::after { content: ''; position: absolute; inset-block-start: -3px; inset-inline-start: 0; inline-size: 7px; block-size: 7px; background: var(--bot-ouro); transform: rotate(45deg); }
+.bot-medalhao { display: grid; place-items: center; flex: none; inline-size: 48px; block-size: 48px; border-radius: 50%; cursor: pointer; color: var(--bot-ouro-claro); background: radial-gradient(circle at 35% 30%, #1f4a3a, #0d1c17); border: 2px solid var(--bot-ouro-escuro); box-shadow: 0 0 0 3px rgb(var(--el-canvas)), 0 0 0 4px rgb(var(--el-gold) / .3), 0 6px 14px -4px #000a; }
+.bot-medalhao:active { transform: scale(.94); }
+
+/* O resumo do dia: um anel de esmeralda que fecha em ouro quando tudo foi tomado. */
+.bot-hoje { display: flex; align-items: center; gap: 14px; margin-block-end: 6px; padding: 14px 16px; border: 1px solid var(--bot-ouro-escuro); border-radius: var(--ds-radius-panel);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--bot-verde) 14%, transparent), transparent 60%), var(--ds-surface-raised); box-shadow: inset 0 0 0 3px rgb(var(--el-canvas)), inset 0 0 0 4px rgb(var(--el-gold) / .2); }
+.bot-hoje > div { display: grid; gap: 2px; min-width: 0; }
+.bot-hoje strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); color: var(--bot-ouro-claro); }
+.bot-hoje small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); overflow-wrap: anywhere; }
+.bot-anel { display: grid; place-items: center; flex: none; inline-size: 58px; block-size: 58px; border-radius: 50%; background: conic-gradient(var(--bot-verde) var(--parte), rgb(var(--el-muted) / .22) 0); }
+.bot-anel b { display: grid; place-items: center; inline-size: 47px; block-size: 47px; border-radius: 50%; background: var(--ds-surface-raised); font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-small); color: var(--bot-ouro-claro); }
+.bot-hoje[data-completo] { border-color: var(--bot-ouro); box-shadow: inset 0 0 0 3px rgb(var(--el-canvas)), inset 0 0 0 4px rgb(var(--el-gold) / .4), 0 0 26px -8px rgb(var(--el-gold) / .5); }
+.bot-hoje[data-completo] .bot-anel { background: conic-gradient(var(--bot-ouro), var(--bot-ouro-claro), var(--bot-ouro)); }
+
+/* Títulos de seção com o traço de ouro, como no resto do grimório. */
+.bot-pagina .ds-secao h2 { font-family: var(--ds-font-heading); letter-spacing: .06em; }
+.bot-pagina .ds-secao h2::after { content: ''; display: block; inline-size: 36px; block-size: 2px; margin-block-start: 6px; background: linear-gradient(90deg, var(--bot-ouro), transparent); }
+
+/* Os dias: runas que rolam de lado, a escolhida com aro de ouro. */
+.botica-cartao { flex-basis: 66px; border-radius: 14px; border-color: rgb(var(--el-gold) / .28); background: linear-gradient(180deg, rgb(var(--el-gold) / .06), transparent), rgb(var(--el-canvas) / .6); }
+.botica-cartao[aria-pressed='true'] { border-color: var(--bot-ouro); background: linear-gradient(180deg, rgb(var(--el-gold) / .24), rgb(var(--el-gold) / .06)); box-shadow: 0 0 14px -4px rgb(var(--el-gold) / .5); }
+.botica-cartao[aria-pressed='true'] strong { color: var(--bot-ouro-claro); }
+.botica-cartao[data-estado='ok'] span { color: var(--bot-verde); font-weight: 700; }
+.bot-pagina .ds-secao [role='group'] { gap: 4px; }
+.bot-pagina .ds-secao [role='group'] .ds-elo { min-block-size: 44px; padding-inline: 14px; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 999px; text-decoration: none; }
+.bot-pagina .ds-secao [role='group'] [aria-pressed='true'] { color: var(--bot-ouro-claro); border-color: var(--bot-ouro); background: linear-gradient(180deg, rgb(var(--el-gold) / .22), rgb(var(--el-gold) / .06)); }
+.botica-adesao-resumo strong { color: var(--bot-ouro-claro); font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); }
+
+/* O frasco: o ícone do item num medalhão escuro com aro de ouro. */
+.bot-frasco { display: grid; place-items: center; flex: none; inline-size: 46px; block-size: 46px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #1f4a3a, #0d1c17); border: 2px solid var(--bot-ouro-escuro); box-shadow: 0 0 0 2px rgb(var(--el-canvas)), 0 4px 10px -3px #000a; }
+.bot-frasco .botica-pilula { margin: 0; vertical-align: 0; }
+.bot-dose-corpo, .bot-item-id { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.bot-dose-texto { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.bot-dose-texto strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); letter-spacing: .02em; color: var(--bot-ouro-claro); }
+
+/* Cada dose é um cartão de receita; a tomada ganha um fio de esmeralda e o frasco aceso. */
+.botica-dose.ds-linha { position: relative; padding: 14px; border: 1px solid var(--bot-ouro-escuro); border-radius: var(--ds-radius-panel); gap: 12px;
+  background: linear-gradient(135deg, rgb(var(--el-gold) / .07), transparent 55%), var(--ds-surface-raised); box-shadow: inset 0 0 0 3px rgb(var(--el-canvas)), inset 0 0 0 4px rgb(var(--el-gold) / .18); }
+.botica-dose[data-estado='tomada'] { border-color: color-mix(in srgb, var(--bot-verde) 70%, var(--bot-ouro-escuro)); }
+.botica-dose[data-estado='tomada'] .bot-frasco { border-color: var(--bot-verde); box-shadow: 0 0 0 2px rgb(var(--el-canvas)), 0 0 16px color-mix(in srgb, var(--bot-verde) 55%, transparent); }
+.botica-dose[data-estado='tomada'] .bot-dose-texto strong { color: var(--bot-verde); }
+.botica-dose[data-estado='pulada'] .bot-frasco { filter: grayscale(.8); }
+.botica-dose[data-estado='esquecida'] { border-color: rgb(var(--el-gold) / .7); }
+.botica-dose .botica-acoes { gap: 4px 10px; align-items: center; }
+.botica-dose .botica-acoes > .ds-elo { min-block-size: 44px; }
+.bot-tomar { padding-inline: 20px; color: #e8f7dc; font-family: var(--ds-font-heading); font-weight: 600; letter-spacing: .05em; border: 1px solid var(--bot-ouro) !important; border-radius: 999px; text-decoration: none;
+  background: linear-gradient(180deg, #2f7a55, #1a4631); box-shadow: inset 0 1px 0 #ffffff33, 0 4px 12px -4px #000c; }
+.bot-tomar:active { transform: translateY(1px); }
+
+/* Os itens: o receituário, com moldura dupla e o nível do frasco. */
+.botica-item { position: relative; padding: 16px; border: 1px solid var(--bot-ouro-escuro); gap: 10px;
+  background: linear-gradient(135deg, rgb(var(--el-gold) / .08), transparent 55%), var(--ds-surface-raised); box-shadow: inset 0 0 0 3px rgb(var(--el-canvas)), inset 0 0 0 4px rgb(var(--el-gold) / .22); }
+.botica-item-topo { align-items: center; }
+.botica-agenda { padding-block-start: 8px; border-block-start: 1px solid rgb(var(--el-gold) / .2); }
+.botica-item .botica-acoes { gap: 4px 12px; }
+.botica-item .botica-acoes .ds-elo, .botica-estoque .ds-elo { min-block-size: 44px; }
+.botica-estoque { border-block-start-color: rgb(var(--el-gold) / .2); }
+.botica-estoque > span:first-child strong { font-family: var(--ds-font-heading); font-weight: 500; color: var(--bot-ouro-claro); }
+.bot-nivel { display: block; block-size: 8px; border-radius: 999px; overflow: hidden; background: rgb(var(--el-muted) / .22); box-shadow: inset 0 0 0 1px rgb(var(--el-gold) / .22); }
+.bot-nivel::before { content: ''; display: block; inline-size: var(--nivel); block-size: 100%; border-radius: inherit; background: linear-gradient(90deg, #2f9e6a, var(--bot-verde)); }
+.botica-estoque[data-aviso] .bot-nivel::before { background: linear-gradient(90deg, var(--bot-ouro-escuro), var(--bot-ouro)); }
+.botica-filtros input[type='search'] { border-radius: 999px; padding-inline: 16px; }
+
+/* Janela de cadastro com o mesmo aro de ouro; o limite de uso fecha a página com discrição. */
+.botica-modal { border-color: var(--bot-ouro-escuro); box-shadow: 0 28px 90px rgb(0 0 0 / .65), 0 0 0 3px rgb(var(--el-canvas)), 0 0 0 4px rgb(var(--el-gold) / .25); }
+.bot-pagina .botica-limites { padding-block-start: 12px; border-block-start: 1px solid rgb(var(--el-gold) / .18); }
+@media (prefers-reduced-motion: reduce) { .bot-medalhao:active, .bot-tomar:active { transform: none; } }
+/* O assistente de cadastro segue o mesmo ouro: título, progresso e escolha. */
+.botica-passo-titulo { color: var(--bot-ouro-claro); letter-spacing: .04em; }
+.botica-progresso span[data-feito] { background: linear-gradient(90deg, var(--bot-ouro-escuro), var(--bot-ouro)); }
+.botica-tipo { border-radius: 14px; }
+.botica-tipo[aria-checked='true'] { border-color: var(--bot-ouro); background: linear-gradient(180deg, rgb(var(--el-gold) / .22), rgb(var(--el-gold) / .06)); }

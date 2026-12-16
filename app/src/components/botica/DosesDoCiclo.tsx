@@ -8,6 +8,7 @@ import { momentoDaDose, readBoticaSettings, unidadeDe, verboDe, doseAindaNaoCheg
 import { PilulaIcone } from './PilulaIcone';
 import { BoticaCycleLink } from './BoticaCycleLink';
 import './doses-do-ciclo.css';
+import { NOME_DA_BOTICA } from '@/lib/botica/nome';
 
 const hora = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
@@ -61,7 +62,7 @@ export function DosesDoCiclo({ habit, date }: { habit: Habit; date: Date }) {
     {erro && <p className="doses-erro" role="alert">{erro}</p>}
     <div className="doses-rodape">
       <span>{legenda}</span>
-      <Link className="doses-elo" to="/botica" aria-label="Abrir Botica">Botica<ArrowUpRight size={14} aria-hidden="true" /></Link>
+      <Link className="doses-elo" to="/botica" aria-label={`Abrir ${NOME_DA_BOTICA}`}>{NOME_DA_BOTICA}<ArrowUpRight size={14} aria-hidden="true" /></Link>
     </div>
   </div>;
 }

@@ -12,6 +12,7 @@ import { modeloDaDose, type AreaDoModelo } from '@/components/cycles/cycle-card-
 import type { CycleDensity } from '@/components/cycles/cycle-density';
 import { semanaDoCiclo } from '@/components/cycles/conta-do-fio';
 import '@/pages/botica.css';
+import { NOME_DA_BOTICA } from '@/lib/botica/nome';
 
 export interface LinhaDeDose { habit: Habit; item: ItemBotica; horario: HorarioBotica }
 
@@ -41,7 +42,7 @@ function DoseComCheckbox({ linha, date, densidade, areaDe }: { linha: LinhaDeDos
   const agir = (acao: () => void) => { try { acao(); } catch { /* a dose não está mais na agenda */ } };
   const acoes = { onMarcar: () => agir(() => { take(item.id, horario.id, date); }), onDesmarcar: () => agir(() => undo(item.id, horario.id, date)) };
   const pecas = { contador: <div className="botica-ciclo botica"><span>Cada dose marcada conta para o ciclo do dia.</span>
-    <Link className="ds-elo" to="/botica">Abrir Botica<ArrowUpRight size={16} aria-hidden="true" /></Link></div> };
+    <Link className="ds-elo" to="/botica">Abrir {NOME_DA_BOTICA}<ArrowUpRight size={16} aria-hidden="true" /></Link></div> };
   const idCorpo = `dose-${item.id}-${horario.id}`;
   return <div className={`cycle-routine-card ${densidade === 'linha' ? 'cyc-linha' : 'cyc-detalhado ds-runa'} ds-pane material-pedra relative`}
     data-completed={modelo.concluido} data-element={modelo.elemento} data-densidade={densidade} data-aberta={aberta && densidade === 'linha' ? '' : undefined} data-luz
@@ -71,7 +72,7 @@ export function BoticaDoseLinha({ linha, date }: { linha: LinhaDeDose; date: Dat
     {aberta && <CorpoDaConta id={idCorpo}>
       <p className="cyc-aberta-descricao">{textoDaDose(linha)}</p>
       <div className="botica-ciclo botica"><span>Cada dose marcada conta para o ciclo do dia.</span>
-        <Link className="ds-elo" to="/botica">Abrir Botica<ArrowUpRight size={16} aria-hidden="true" /></Link></div>
+        <Link className="ds-elo" to="/botica">Abrir {NOME_DA_BOTICA}<ArrowUpRight size={16} aria-hidden="true" /></Link></div>
     </CorpoDaConta>}
   </div>;
 }
