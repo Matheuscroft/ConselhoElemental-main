@@ -1,8 +1,8 @@
 import { useId, useState } from 'react';
-import { ArrowLeft, Moon, Sun } from 'lucide-react';
+import { ArrowLeft, Moon, Sparkles, Sun } from 'lucide-react';
 import { DIAS_PARA_TRAS, LIMITES, QUALIDADES, chaveDoDia, dataDaChave, diasAntes, duracao, horaLocal, periodo, type RegistroDeSono as Registro, type TipoDeSono } from '@/lib/repouso/noites';
 import { RelogioDaNoite } from '@/components/repouso/RelogioDaNoite';
-import { minutoDoDia } from '@/lib/repouso/relogio';
+import { minutoDoDia, ritmo } from '@/lib/repouso/relogio';
 import { useAppStore } from '@/stores/appStore';
 
 const numero = (texto: string): number | null => texto.trim() === '' ? null : Number(texto);
@@ -21,6 +21,9 @@ export function RegistroDeSono({ tipo, dia: diaInicial, editando, inicial, aoFec
   const [despertares, setDespertares] = useState(editando?.despertares?.toString() ?? '');
   const [nota, setNota] = useState(editando?.nota ?? '');
   const [erro, setErro] = useState('');
+  // Os horários de costume, para registrar uma noite normal com um toque.
+  const [costume] = useState(() => editando || inicial || tipo !== 'noite' ? null
+    : ritmo(useAppStore.getState().sleepEntries.filter(item => item.tipo === 'noite').sort((a, b) => b.dia.localeCompare(a.dia)).slice(0, 14)));
   const ehNoite = tipo === 'noite';
 
   const quando = periodo(dia, dormiu, acordou);
@@ -45,6 +48,8 @@ export function RegistroDeSono({ tipo, dia: diaInicial, editando, inicial, aoFec
       <select value={dia} onChange={event => setDia(event.target.value)} disabled={!!editando}>
         {(dias.includes(dia) ? dias : [dia, ...dias]).map(chave => <option key={chave} value={chave}>{nomeDoDia(chave, hoje)}</option>)}
       </select></label>
+    {inicial && !ehNoite && <p className="repouso-dica" role="note">A noite de hoje já está registrada, então esta vela fica como cochilo.</p>}
+    {costume && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { setDormiu(costume.dorme); setAcordou(costume.acorda); }}><Sparkles size={16} aria-hidden="true" />Meu costume: {costume.dorme} às {costume.acorda}</button>}
     <div className="repouso-horas repouso-horas-principais">
       <label><span><Moon size={16} aria-hidden="true" />Dormi às</span><input type="time" value={dormiu} onChange={event => setDormiu(event.target.value)} required /></label>
       <label><span><Sun size={16} aria-hidden="true" />Acordei às</span><input type="time" value={acordou} onChange={event => setAcordou(event.target.value)} required /></label>

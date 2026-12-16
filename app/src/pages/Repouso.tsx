@@ -5,6 +5,7 @@ import { AppLayout } from '@/components/layout';
 import { areaHref } from '@/components/elemental/navigation';
 import { Barras } from '@/components/repouso/Barras';
 import { Lua } from '@/components/repouso/Lua';
+import { LuasDoMes } from '@/components/repouso/LuasDoMes';
 import { RelogioDaNoite } from '@/components/repouso/RelogioDaNoite';
 import { RegistroDeSono } from '@/components/repouso/RegistroDeSono';
 import { SonoCurto } from '@/components/repouso/SonoCurto';
@@ -109,6 +110,7 @@ export function Repouso() {
   const metaDoDia = noite?.metaMinutos ?? meta;
   const despertar = deitouEm ? new Date(deitouEm.getTime() + meta * 60_000) : null;
   const queimado = deitouEm ? Math.min(1, (agora.getTime() - deitouEm.getTime()) / 60_000 / meta) : 0;
+  const abrirDia = (chave: string) => { setFimDaFaixa(dataDaChave(chave)); escolher(chave); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const costume = ritmo(ultimosDias(registros, agora, periodoDasBarras).flatMap(item => item.noite ? [item.noite] : []));
   const situacao = !noite ? (selecionado === hoje ? 'A noite de hoje espera o registro.' : 'Sem registro neste dia.')
     : bateuAMeta(noite) ? 'Lua cheia: meta batida.' : `Faltaram ${duracao(metaDoDia - noite.minutos)} para a lua encher.`;
@@ -181,8 +183,11 @@ export function Repouso() {
       <section aria-labelledby={`${id}-barras`}>
         <div className="ds-secao"><h2 id={`${id}-barras`}>{periodoDasBarras === 7 ? 'Semana' : 'Mês'}</h2>
           <button type="button" className="ds-elo" onClick={() => setPeriodo(periodoDasBarras === 7 ? 30 : 7)}>Ver {periodoDasBarras === 7 ? 'o mês' : 'a semana'}</button></div>
-        <Barras registros={registros} dias={periodoDasBarras} />
-        <p className="repouso-dica">O traço dourado é a meta de cada noite.</p>
+        {periodoDasBarras === 7
+          ? <><Barras registros={registros} dias={7} aoEscolher={abrirDia} />
+            <p className="repouso-dica">O traço dourado é a meta de cada noite. Toque numa barra para abrir o dia.</p></>
+          : <><LuasDoMes registros={registros} meta={meta} escolhido={selecionado} aoEscolher={abrirDia} />
+            <p className="repouso-dica">Lua cheia é meta batida. Toque numa lua para abrir o dia.</p></>}
         {costume && <dl className="repouso-ritmo" aria-label={`Seu ritmo nos últimos ${periodoDasBarras} dias`}>
           <div><dt>Média</dt><dd>{duracao(costume.media)}</dd></div>
           <div><dt>Costuma dormir</dt><dd>{costume.dorme}</dd></div>

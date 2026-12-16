@@ -1,0 +1,24 @@
+.hora-ficha { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-block-size: 48px; padding: 6px 12px; cursor: pointer; color: rgb(var(--el-text)); font-family: var(--ds-font-heading); font-size: var(--ds-text-lead);
+  background: linear-gradient(180deg, rgb(var(--el-gold) / .16), rgb(var(--el-gold) / .04)); border: 1px solid rgb(var(--el-gold) / .5); border-radius: 999px; }
+.hora-ficha b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.hora-ficha > svg { color: rgb(var(--el-gold)); transition: rotate .2s; }
+.hora-ficha[aria-expanded='true'] > svg:last-child { rotate: 180deg; }
+.hora-ficha:focus-visible, .hora-fileira ul:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+
+.hora-carrossel { grid-column: 1 / -1; min-inline-size: 0; display: grid; gap: 8px; padding: 10px 0; border-radius: 16px; border: 1px solid rgb(var(--el-gold) / .22); background: rgb(var(--el-canvas) / .6); }
+.hora-fileira { min-inline-size: 0; display: grid; justify-items: center; gap: 2px; }
+.hora-fileira small { color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
+/* O número do meio fica dentro da moldura; as laterais somem na sombra. */
+.hora-fileira ul { position: relative; inline-size: 100%; display: flex; margin: 0; padding: 4px calc(50% - 28px); box-sizing: border-box; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent); mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent); }
+.hora-fileira ul::-webkit-scrollbar { display: none; }
+.hora-fileira li { flex: 0 0 56px; block-size: 52px; display: grid; place-items: center; scroll-snap-align: center; cursor: pointer; user-select: none; border-radius: 14px; border: 1px solid transparent; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); color: rgb(var(--el-muted)); font-variant-numeric: tabular-nums; }
+.hora-fileira li[aria-selected='true'] { color: #1b1508; font-weight: 700; background: linear-gradient(180deg, #f3dc97, #c59a46); border-color: #f3dc97; }
+/* Onde o navegador liga a animação à rolagem, os vizinhos viram para o centro, como num carrossel. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hora-fileira li { animation: hora-gira linear both; animation-timeline: view(inline); }
+  }
+}
+@keyframes hora-gira { 0% { opacity: .25; transform: perspective(240px) rotateY(50deg) scale(.7); } 50% { opacity: 1; transform: none; } 100% { opacity: .25; transform: perspective(240px) rotateY(-50deg) scale(.7); } }
+.hora-exata { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }

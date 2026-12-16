@@ -37,6 +37,8 @@
 .sp-mare .mare-agua { flex: none; align-self: center; }
 .sp-mare .mare-semana { margin: 0; }
 .sp-repouso.repouso { padding-bottom: 0; }
+.sp-repouso-resumo { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.sp-repouso-resumo > svg { flex: none; }
 .sp-repouso .repouso-barras { min-height: 0; flex: 1; }
 .sp-repouso .repouso-coluna { block-size: 72px; max-inline-size: 18px; }
 .sp-repouso[data-tamanho='2x1'] .repouso-coluna { block-size: 30px; max-inline-size: 10px; }

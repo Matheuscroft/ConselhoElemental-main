@@ -68,12 +68,19 @@
 
 .repouso-barras { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .repouso-barras[data-dias='30'] { gap: 2px; }
-.repouso-barras li { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 4px; }
+.repouso-barras li { position: relative; flex: 1; min-width: 0; display: grid; justify-items: center; gap: 4px; }
 .repouso-coluna { position: relative; display: flex; align-items: flex-end; inline-size: 100%; max-inline-size: 28px; block-size: 96px; border-radius: 999px; background: rgb(var(--el-muted) / .1); }
 .repouso-coluna i { inline-size: 100%; border-radius: 999px; background: linear-gradient(180deg, #e0b65c, rgb(224 182 92 / .25)); }
 .repouso-coluna i[data-bateu] { background: linear-gradient(180deg, var(--repouso), color-mix(in srgb, var(--repouso) 25%, transparent)); box-shadow: 0 0 10px color-mix(in srgb, var(--repouso) 35%, transparent); }
 .repouso-coluna u { position: absolute; inset-inline: -2px; block-size: 0; border-block-start: 2px dashed #f3dc97; }
 .repouso-barras small { min-block-size: 1.2em; text-transform: capitalize; white-space: nowrap; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
+
+.repouso-coluna-alvo { position: absolute; inset: 0; z-index: 1; padding: 0; cursor: pointer; background: none; border: 0; border-radius: 999px; }
+.repouso-mes { display: grid; gap: 4px; }
+.repouso-mes-semana, .repouso-mes ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; text-align: center; }
+.repouso-mes small { color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
+.repouso-mes button { inline-size: 100%; min-block-size: 48px; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 2px 0; cursor: pointer; font-family: inherit; color: inherit; background: none; border: 1px solid transparent; border-radius: 12px; }
+.repouso-mes button[aria-pressed='true'] { border-color: rgb(var(--el-gold) / .65); background: rgb(var(--el-gold) / .1); }
 
 .repouso-curtas { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; }
 .repouso-curtas li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 12px; padding: 0 12px 6px; border: 1px solid color-mix(in srgb, var(--repouso) 22%, transparent); border-radius: 10px; font-size: var(--ds-text-small); }

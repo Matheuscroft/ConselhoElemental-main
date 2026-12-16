@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, BedDouble } from 'lucide-react';
 import { Barras } from '@/components/repouso/Barras';
-import { abaixoDaMeta, chaveDoDia, duracao, horaLocal, noiteDoDia } from '@/lib/repouso/noites';
+import { Lua } from '@/components/repouso/Lua';
+import { abaixoDaMeta, bateuAMeta, chaveDoDia, duracao, horaLocal, noiteDoDia } from '@/lib/repouso/noites';
 import { deitada } from '@/lib/repouso/relogio';
 import { useAppStore } from '@/stores/appStore';
 import type { TamanhoCartao } from '@/lib/santuario/painel';
@@ -26,7 +27,7 @@ export function CartaoRepouso({ tamanho }: { tamanho: TamanhoCartao }) {
   </header>;
   const texto = <div className="sp-treino-texto"><strong>{nome}</strong><small>{resumo}</small></div>;
 
-  if (tamanho === '1x1' || tamanho === '1x2') return <div className="sp-corpo sp-repouso" data-tamanho={tamanho}>{cabeca}{texto}
+  if (tamanho === '1x1' || tamanho === '1x2') return <div className="sp-corpo sp-repouso" data-tamanho={tamanho}>{cabeca}<div className="sp-repouso-resumo"><Lua fracao={deHoje ? deHoje.minutos / (deHoje.metaMinutos ?? useAppStore.getState().metaDoSono(hoje)) : null} cheia={bateuAMeta(deHoje)} tamanho={34} />{texto}</div>
     {tamanho === '1x2' && <p className="sp-treino-mais">Meta {duracao(useAppStore.getState().metaDoSono(hoje))}</p>}</div>;
 
   return <div className="sp-corpo sp-repouso repouso" data-tamanho={tamanho}>{cabeca}
