@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 15/12/2026 · `9279675` · Santuário e Pilares (pedido de Fábio): ao puxar a página além da borda no celular aparecia atrás o fundo geral do app (halo dourado e estrelas); agora continua o azul-marinho da própria página. Só visual, sem migração.
 - 15/12/2026 · `7f0c0c9` · Biblioteca no tema do grimório (pedido de Fábio): estante com capas sobre prateleiras de ouro, capa de couro com título para livro sem imagem, livro da vez em destaque com fita-marcador, ficha do livro em janela (estado, Ciclos, reler, editar, remover, citações) e cadastro em quatro seções. Só interface; pontos, dados e sincronização iguais.
 - 15/12/2026 · `81b2f00` · Santuário (pedido de Fábio): em celulares maiores a aura ficava achatada logo acima do chapéu; a área de desenho ganhou 64 px no topo e ela sobe até se dissolver. Só visual, sem migração.
 - 15/12/2026 · `fbcb2d4` · Santuário (pedido de Fábio): a barra de XP virou um canal de ouro líquido com losangos em cada quarto, que dá a volta por trás do mago e volta pela frente; só XP acende o dourado. Mangas inteiras no Santuário. Aura com névoa e dois tons do signo, sem corte no topo (`a0c3c17`), e Libra em roxo (`e784ae9`). Só visual: XP, Prana e pontuação não mudam, sem migração.
