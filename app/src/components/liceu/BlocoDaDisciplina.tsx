@@ -8,6 +8,7 @@ import { minutosNaSemana } from '@/stores/app/idiomas';
 import { useAppStore } from '@/stores/appStore';
 import { DIAS, dataCurta, tempo, tentar } from './comum';
 import { ESFORCOS } from './JanelaDoCurso';
+import { Desempenho, NotaDoEncargo } from './Desempenho';
 
 const ELEMENTOS = { ar: 'Ar', terra: 'Terra', agua: 'Água', fogo: 'Fogo' } as const;
 
@@ -21,7 +22,10 @@ export function BlocoDaDisciplina({ curso, disciplina }: { curso: Curso; discipl
   const horarios = horariosDe(itens, disciplina.id), periodos = periodosDe(itens, curso.id);
   const [editado, setEditado] = useState('');
   const licoes = itens.filter((item): item is Licao => item.kind === 'licao' && item.paiId === disciplina.id).sort((a, b) => a.ordem - b.ordem);
-  const encargos = tarefas.filter(task => task.sourceModule === 'modulo_liceu' && task.sourceRefId === disciplina.id);
+  const quando = (task: (typeof tarefas)[number]) => operationalDateKey(task.dueDate ?? null) ?? '9999';
+  // Por data; sem data, no fim.
+  const encargos = tarefas.filter(task => task.sourceModule === 'modulo_liceu' && task.sourceRefId === disciplina.id)
+    .sort((a, b) => quando(a).localeCompare(quando(b)) || a.title.localeCompare(b.title));
   const proxima = licoes.find(item => !item.assistidaEm);
   const idioma = idiomas.find(item => item.id === disciplina.idiomaId);
 
@@ -71,9 +75,12 @@ export function BlocoDaDisciplina({ curso, disciplina }: { curso: Curso; discipl
     <details open={encargos.some(task => !task.isCompleted)}>
       <summary>Provas, trabalhos e tarefas ({encargos.filter(task => !task.isCompleted).length})</summary>
       <div className="liceu-form">
-        {encargos.map(task => { const dia = operationalDateKey(task.dueDate ?? null); return <div key={task.id} className="liceu-linha">
-          <label><input type="checkbox" checked={task.isCompleted} onChange={() => rodar(() => task.isCompleted ? loja.uncompleteTask(task.id) : loja.completeTask(task.id))} />
-            <span>{task.title}{dia ? ` · ${dataCurta(dia)}` : ''}</span></label>
+        {encargos.map(task => { const dia = operationalDateKey(task.dueDate ?? null); return <div key={task.id}>
+          <div className="liceu-linha">
+            <label><input type="checkbox" checked={task.isCompleted} onChange={() => rodar(() => task.isCompleted ? loja.uncompleteTask(task.id) : loja.completeTask(task.id))} />
+              <span>{task.title}{dia ? ` · ${dataCurta(dia)}` : ''}</span></label>
+          </div>
+          {task.liceu && <NotaDoEncargo task={task} comEtapa={curso.tipo === 'escola'} aoErro={setErro} />}
         </div>; })}
         <form className="liceu-duas" onSubmit={evento => {
           evento.preventDefault();
@@ -82,12 +89,14 @@ export function BlocoDaDisciplina({ curso, disciplina }: { curso: Curso; discipl
           setErro(falha); if (!falha) formulario.reset();
         }}>
           <label>O quê<input name="titulo" required maxLength={120} placeholder="Prova 1, resumo do cap. 3…" /></label>
-          <label>Tipo<select name="tipo" defaultValue="prova"><option value="prova">Prova</option><option value="trabalho">Trabalho</option><option value="tarefa">Tarefa de casa</option></select></label>
+          <label>Tipo<select name="tipo" defaultValue="prova"><option value="prova">Prova</option><option value="trabalho">Trabalho</option><option value="tarefa">Tarefa de casa</option><option value="recuperacao">Recuperação</option></select></label>
           <label>Data<input name="data" type="date" /></label>
           <button type="submit" className="ds-botao" data-tipo="secundario">Criar encargo</button>
         </form>
       </div>
     </details>
+
+    <Desempenho curso={curso} disciplina={disciplina} />
 
     {(curso.tipo === 'video' || curso.modalidade === 'gravado' || licoes.length > 0) && <details open={!!proxima}>
       <summary>Videoaulas ({licoes.filter(item => item.assistidaEm).length} de {licoes.length})</summary>

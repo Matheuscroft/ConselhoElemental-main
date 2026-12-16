@@ -10,6 +10,7 @@ import {
 } from '@/lib/liceu/tipos';
 import { aulasDoDia, diasComAula, horaValida, idDaAula, minutosDoHorario } from '@/lib/liceu/grade';
 import { diaDeAulas, diaDeEstudo, estudosDoDia, type TipoDeEncargo } from '@/lib/liceu/registros';
+import { regrasDe, type Regras } from '@/lib/liceu/notas';
 import { BASE_DA_SESSAO, REGRA_DO_LICEU, pontosDaAula } from '@/lib/liceu/pontos';
 import { applyCycleXpDelta } from '@/lib/cycles/reward-ledger';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
@@ -27,6 +28,8 @@ export const cicloDoLiceu = (habits: readonly Habit[], qual: string): Habit | un
 export type EntradaDeCurso = Pick<Curso, 'nome' | 'tipo' | 'modalidade' | 'situacao' | 'esforco'> & Partial<Pick<Curso, 'instituicao' | 'inicio' | 'previsao' | 'cidade' | 'resumoAnterior'>>;
 export interface PlanoDoLiceu { recurrenceType: RecurrenceType; recurrenceConfig: RecurrenceConfig; minutos: number }
 export interface EntradaDeEncargo { tipo: TipoDeEncargo; titulo: string; dia?: string; esforco?: number }
+export type MudancaDaDisciplina = Partial<Pick<Disciplina, 'nome' | 'areaTema' | 'esforco' | 'situacao' | 'idiomaId' | 'paiId' | 'mediaMinima' | 'limiteDeFaltas' | 'faltasAntes' | 'motivoDaReprovacao'>>;
+export interface AnotacaoDeNota { nota?: number; peso?: number; etapa?: number }
 
 const chaveValida = (dia: string) => /^\d{4}-\d{2}-\d{2}$/.test(dia);
 const meioDia = (dia: string) => new Date(`${dia}T12:00:00`);
@@ -266,14 +269,19 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
       return novas.length;
     },
 
-    updateDisciplina: (id: string, mudanca: Partial<Pick<Disciplina, 'nome' | 'areaTema' | 'esforco' | 'situacao' | 'idiomaId' | 'paiId'>>) => {
+    updateDisciplina: (id: string, mudanca: MudancaDaDisciplina) => {
       const atual = disciplina(id);
       const nome = mudanca.nome === undefined ? atual.nome : texto(mudanca.nome);
       if (!nome) throw new Error('Dê um nome à disciplina.');
       if (mudanca.paiId !== undefined && mudanca.paiId !== atual.cursoId
         && item<Periodo>(mudanca.paiId, 'periodo', 'Período não encontrado.').paiId !== atual.cursoId) throw new Error('Esse período é de outro curso.');
+      for (const valor of [mudanca.mediaMinima, mudanca.limiteDeFaltas, mudanca.faltasAntes]) {
+        if (valor !== undefined && !(Number.isFinite(valor) && valor >= 0)) throw new Error('Informe um número a partir de zero.');
+      }
       // `esforco: undefined` volta a valer o do curso (`limpo` já tira o campo).
-      trocar(limpo({ ...atual, ...mudanca, nome }));
+      const nova: Disciplina = limpo({ ...atual, ...mudanca, nome });
+      if (nova.situacao !== 'reprovada') delete nova.motivoDaReprovacao;
+      trocar(nova);
       // Os encargos abertos que levam o nome da disciplina no título acompanham o nome novo.
       if (nome !== atual.nome) for (const task of get().tasks) {
         if (task.sourceModule !== 'modulo_liceu' || task.sourceRefId !== id || task.isCompleted || !task.title.endsWith(` · ${atual.nome}`)) continue;
@@ -335,10 +343,48 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
       acertarCicloDeAulas();
     },
 
-    addRecesso: (cursoId: string, entrada: { de: string; ate: string; nome?: string }) => {
+    definirRegras: (cursoId: string, regras: Partial<Regras>) => {
+      const novo: Curso = limpo({ ...curso(cursoId), ...regras });
+      const r = regrasDe(novo);
+      if (!(r.notaMaxima > 0 && r.notaMaxima <= 1000)) throw new Error('Informe a nota máxima.');
+      if (![r.mediaMinima, r.mediaAposRecuperacao].every(valor => valor >= 0 && valor <= r.notaMaxima)) throw new Error('As médias ficam entre zero e a nota máxima.');
+      if (!(r.frequenciaMinima >= 0 && r.frequenciaMinima <= 100)) throw new Error('A frequência vai de 0 a 100%.');
+      trocar(novo);
+    },
+    datasDoPeriodo: (id: string, inicio: string, fim: string) => {
+      const periodo = item<Periodo>(id, 'periodo', 'Período não encontrado.');
+      if ((inicio && !chaveValida(inicio)) || (fim && !chaveValida(fim)) || (inicio && fim && fim < inicio)) throw new Error('Confira o começo e o fim do período.');
+      trocar(limpo({ ...periodo, inicio: inicio || undefined, fim: fim || undefined }));
+    },
+    /** Nota, peso e etapa moram no encargo. Nada disso dá ponto. */
+    anotarNota: (taskId: string, anotacao: AnotacaoDeNota) => {
+      const task = get().tasks.find(outra => outra.id === taskId && outra.sourceModule === 'modulo_liceu');
+      if (!task?.liceu) throw new Error('Encargo não encontrado.');
+      const dona = disciplina(task.sourceRefId!), maxima = regrasDe(curso(dona.cursoId)).notaMaxima;
+      const novo = limpo({ ...task.liceu, ...anotacao });
+      if (novo.nota !== undefined && !(novo.nota >= 0 && novo.nota <= maxima)) throw new Error(`A nota vai de 0 a ${maxima}.`);
+      if (novo.peso !== undefined && !(novo.peso >= 0 && novo.peso <= 1000)) throw new Error('Confira o peso.');
+      if (novo.etapa !== undefined && !(Number.isInteger(novo.etapa) && novo.etapa >= 1 && novo.etapa <= 6)) throw new Error('A etapa vai de 1 a 6.');
+      get().updateTask(taskId, { liceu: novo });
+    },
+    /** Outra tentativa de uma disciplina reprovada. A anterior fica no histórico, com as notas, as faltas e os pontos. */
+    refazerDisciplina: (id: string, periodoId: string | null): Disciplina => {
+      const origem = disciplina(id), dono = curso(origem.cursoId);
+      if (origem.situacao !== 'reprovada') throw new Error('Só dá para refazer uma disciplina reprovada.');
+      if (get().liceuItens.some(outro => outro.kind === 'disciplina' && outro.tentativaDe === id)) throw new Error('Essa disciplina já está sendo refeita.');
+      if (periodoId && item<Periodo>(periodoId, 'periodo', 'Período não encontrado.').paiId !== dono.id) throw new Error('Esse período é de outro curso.');
+      const nova = novaDisciplina(dono, origem.nome, periodoId, limpo({
+        areaTema: origem.areaTema, esforco: origem.esforco, mediaMinima: origem.mediaMinima, idiomaId: origem.idiomaId, situacao: 'cursando' as const, tentativaDe: origem.id,
+      }));
+      guardar(nova);
+      return nova;
+    },
+
+    addRecesso: (cursoId: string, entrada: { de: string; ate: string; nome?: string; tipo?: Recesso['tipo'] }) => {
       curso(cursoId);
       if (!chaveValida(entrada.de) || !chaveValida(entrada.ate) || entrada.ate < entrada.de) throw new Error('Informe o começo e o fim do recesso.');
-      const recesso: Recesso = { id: crypto.randomUUID(), kind: 'recesso', paiId: cursoId, de: entrada.de, ate: entrada.ate, nome: texto(entrada.nome, 60) ?? 'Recesso' };
+      const nomePadrao = { recesso: 'Recesso', ferias: 'Férias', 'sem-aula': 'Sem aula', evento: 'Evento' }[entrada.tipo ?? 'recesso'];
+      const recesso: Recesso = limpo({ id: crypto.randomUUID(), kind: 'recesso', paiId: cursoId, de: entrada.de, ate: entrada.ate, nome: texto(entrada.nome, 60) ?? nomePadrao, tipo: entrada.tipo });
       guardar(recesso);
     },
     removerRecesso: (id: string) => apagarItens(new Set([id])),

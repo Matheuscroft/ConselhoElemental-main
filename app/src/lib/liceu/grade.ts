@@ -26,7 +26,7 @@ const diaDaSemana = (dia: string) => { const [y, m, d] = dia.split('-').map(Numb
 
 /** Por que um curso não tem aula no dia: feriado ou recesso; `null` quando tem. */
 export function semAulaEm(itens: readonly ItemDoLiceu[], curso: Curso, dia: string): string | null {
-  const recesso = itens.find((item): item is Recesso => item.kind === 'recesso' && item.paiId === curso.id && item.de <= dia && dia <= item.ate);
+  const recesso = itens.find((item): item is Recesso => item.kind === 'recesso' && item.paiId === curso.id && item.tipo !== 'evento' && item.de <= dia && dia <= item.ate);
   if (recesso) return recesso.nome || 'Recesso';
   const feriado = feriadoDoDia(dia) ?? feriadoLocalDoDia(curso.cidade?.ibge, dia);
   return feriado ? `Feriado: ${feriado.nome}` : null;
@@ -43,6 +43,9 @@ export function aulasDoDia(itens: readonly ItemDoLiceu[], dia: string): AulaDoDi
     if (disciplina?.kind !== 'disciplina' || disciplina.situacao !== 'cursando') continue;
     const curso = porId.get(disciplina.cursoId);
     if (curso?.kind !== 'curso' || curso.situacao !== 'cursando' || (curso.inicio && dia < curso.inicio) || semAulaEm(itens, curso, dia)) continue;
+    // Período com datas: só há aula entre o começo e o fim dele.
+    const periodo = porId.get(disciplina.paiId);
+    if (periodo?.kind === 'periodo' && ((periodo.inicio && dia < periodo.inicio) || (periodo.fim && dia > periodo.fim))) continue;
     aulas.push({ id: idDaAula(horario.id, dia), dia, horario, disciplina, curso, minutos: minutosDoHorario(horario.inicio, horario.fim) });
   }
   return aulas.sort((a, b) => a.horario.inicio.localeCompare(b.horario.inicio) || a.disciplina.nome.localeCompare(b.disciplina.nome));
