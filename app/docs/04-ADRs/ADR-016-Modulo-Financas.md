@@ -1,7 +1,7 @@
 ---
 title: "ADR-016: Módulo Finanças, o Cofre"
 date: "2026-12-16"
-status: "Aceito — fase 1 implementada e publicada em 16/12/2026, com o SQL aplicado; fases 2 e 3 não começaram"
+status: "Aceito — fase 1 implementada e publicada em 16/12/2026, com o SQL aplicado; fase 2 feita e publicada em 16/12/2026; fase 3 não começou"
 ---
 
 # ADR-016: Módulo Finanças, o Cofre
@@ -177,6 +177,12 @@ O app mostra as duas e não escolhe pela pessoa. É uma **estimativa**: não inc
    - a escolha de ocultar e a de mostrar valores no Santuário ficam no aparelho;
    - o simulador passa a parcela quitada para a próxima nas três linhas, inclusive em "Sem pagar a mais".
 2. **Metas e extrato:** reserva de emergência e metas de economia; importar o extrato em OFX ou CSV, lido no aparelho; sugerir assinaturas a partir de cobranças que se repetem. Guardar ou não as transações é decisão dessa fase.
+   **Feita em 16/12/2026**, testes em `app/tests/cofre/fase2.test.mjs`:
+   - **Transações:** o arquivo é lido no aparelho e não é guardado. Só vira lançamento a linha que a pessoa marcar; o que já está no Cofre não aparece de novo. CPF, número de conta e outros números longos saem da descrição.
+   - **Fatura de cartão** só serve para sugerir assinaturas: as compras saem do saldo quando a fatura é paga.
+   - **Assinatura sugerida:** cobrada em meses seguidos, com valor parecido (até 15% de diferença), a última há menos de 45 dias. Pede um extrato de dois meses ou mais.
+   - **Metas e reserva:** mais um tipo em `finance_items` (`goal`). Guardar sai do saldo e retirar volta; o guardado é calculado desses lançamentos. A reserva mostra quantos meses de gastos fixos cobre e preenche o alvo com 3, 6 ou 12 meses se a pessoa quiser, sem recomendar um. Nenhum ponto.
+   - **SQL:** `20261216200000_sync_financas_metas.sql` só alarga o tipo aceito. **Aplicado em 16/12/2026**, antes de publicar.
 3. **Banco conectado:** teste com o Meu Pluggy nas contas de Matheus, com as chaves só no servidor. Antes, confirmar os termos com a Pluggy.
 
 ## Fora do escopo
