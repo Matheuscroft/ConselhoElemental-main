@@ -143,7 +143,7 @@ function Palco() {
     <section className="orb-mapa" aria-label="Mapa">
       <div className="orb-palco" ref={palco}>
         {lado > 0 && <OrbitasMapa foco={foco} vista={vista} escala={escala} quando={quando} ancora={ancora} largura={lado} altura={lado}
-          retrogrado={retrogradoEm(quando)} onEscolher={escolher}
+          retrogrado={retrogradoEm(quando)} hemisferioSul={hemisferio === 'south'} onEscolher={escolher}
           descricao={foco === 'geral' ? 'Mapa com todos os astros. As posições estão na lista.' : `Mapa de ${nomeDoAstro(foco)}. Os dados estão no texto.`} />}
       </div>
 
