@@ -39,7 +39,7 @@ O desenho abaixo foi aprovado em conjunto, em três fases. O que está marcado c
 - **Fonte do elemento**, conferida em 16/12/2026: *Ṣaṭ-cakra-nirūpaṇa* na tradução de Arthur Avalon (John Woodroffe), *The Serpent Power*, 1919 ([texto no archive.org](https://archive.org/stream/TheSerpentPowerByArthurAvalon/The%20Serpent%20Power%20by%20Arthur%20Avalon_djvu.txt), lido por OCR, páginas aproximadas).
   - Terra (verso 5, com nota), Água (verso 15, com nota), Fogo (verso 19), Ar (verso 22) e Éter (versos 28-29): confirmados no texto e nas notas.
   - Mente no Ajna: confirmada só pelo comentário (versos 32 e 40), não pelo verso.
-  - **Sahasrara: a tradução não lhe dá elemento nenhum** (versos 40-49). "Além dos elementos" é leitura nossa dessa ausência, não uma frase da fonte.
+  - **Sahasrara: os versos não lhe dão elemento nenhum** (versos 41-49, lidos em 16/12/2026; o 40 e o 43 ficaram sem ler). "Além dos elementos" tem apoio num comentário do livro, não nos versos: no trecho sobre a escola Samaya, citando o Pandit Ananta Shastri, o *Bindu* no Sahasrara fica acima dos 25 *tattvas* (p. 252-253). Matheus manteve a expressão em 16/12/2026.
 - **Origem:** o sistema ocidental atual se formou entre o fim do século XIX e o século XX, e as cores do arco-íris não estão nas fontes indianas ([Kurt Leland, revista Quest](https://www.theosophical.org/publications/quest-magazine/the-rainbow-body-how-the-western-chakra-system-came-to-be)). A tela "Sobre os chakras" diz isso em poucas palavras.
 
 ## A leitura (fase 1)
