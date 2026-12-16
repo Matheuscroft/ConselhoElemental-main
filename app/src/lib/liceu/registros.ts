@@ -8,8 +8,8 @@ import type { RegistroDeAula, RegistroDeEstudo, RegistroDoLiceu } from './tipos'
 
 export interface ParteDaConclusao { registroId: string; cursoId?: string; disciplinaId?: string; minutos: number; pontos: number }
 export interface ConclusaoDoLiceu { tipo: 'aulas' | 'estudo'; partes: ParteDaConclusao[] }
-export type TipoDeEncargo = 'prova' | 'trabalho' | 'tarefa';
-export interface EncargoDoLiceu { tipo: TipoDeEncargo; areaTema: string; subarea: string }
+export type TipoDeEncargo = 'prova' | 'trabalho' | 'tarefa' | 'recuperacao';
+export interface EncargoDoLiceu { tipo: TipoDeEncargo; areaTema: string; subarea: string; nota?: number; peso?: number; etapa?: number }
 
 export interface DiaDoLiceu { minutos: number; pontos: number; parcelas: XpShare[]; conclusao: ConclusaoDoLiceu }
 

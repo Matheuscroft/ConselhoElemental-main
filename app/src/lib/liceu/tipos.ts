@@ -57,15 +57,20 @@ export interface Curso {
   /** Dia do cadastro: nada antes dele pontua. */ cadastro: string;
   /** Cadastrado já concluído: nunca paga a conclusão. */ cadastradoConcluido?: boolean;
   /** Fundação da Terra ao concluir, paga uma vez. */ bonus?: ResonanceBonus; bonusPago?: string;
+  /** Regras de aprovação (fase 2); sem dizer: nota até 10, média 7, recuperação pela média 5 e frequência de 75%. */
+  notaMaxima?: number; mediaMinima?: number; recuperacao?: 'media' | 'substitui'; mediaAposRecuperacao?: number; frequenciaMinima?: number;
 }
-export interface Periodo { id: string; kind: 'periodo'; paiId: string; nome: string; ordem: number }
+export interface Periodo { id: string; kind: 'periodo'; paiId: string; nome: string; ordem: number; inicio?: string; fim?: string }
 export interface Disciplina {
   id: string; kind: 'disciplina'; paiId: string; cursoId: string; nome: string; areaTema: string; esforco?: Esforco; situacao: SituacaoDaDisciplina;
   tentativaDe?: string; aproveitadaDe?: string; idiomaId?: string;
   /** A disciplina única de um curso curto: existe, mas a tela não mostra. */ oculta?: boolean;
+  mediaMinima?: number; limiteDeFaltas?: number; /** Faltas de antes do cadastro, só para a conta do limite. */ faltasAntes?: number;
+  motivoDaReprovacao?: 'nota' | 'falta';
 }
 export interface Horario { id: string; kind: 'horario'; paiId: string; diaDaSemana: number; inicio: string; fim: string; sala?: string; de?: string; ate?: string }
-export interface Recesso { id: string; kind: 'recesso'; paiId: string; de: string; ate: string; nome: string }
+/** Um intervalo do calendário. Só o "evento" (matrícula, semana de provas) mantém as aulas; sem `tipo`, é recesso. */
+export interface Recesso { id: string; kind: 'recesso'; paiId: string; de: string; ate: string; nome: string; tipo?: 'recesso' | 'ferias' | 'sem-aula' | 'evento' }
 export interface Licao { id: string; kind: 'licao'; paiId: string; titulo: string; ordem: number; assistidaEm?: string }
 export type ItemDoLiceu = Curso | Periodo | Disciplina | Horario | Recesso | Licao;
 

@@ -3,9 +3,10 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
 import { BlocoDaDisciplina, Colar } from '@/components/liceu/BlocoDaDisciplina';
+import { CalendarioDoCurso, Historico, RegrasDeAprovacao } from '@/components/liceu/CalendarioDoCurso';
 import { JanelaDoCurso } from '@/components/liceu/JanelaDoCurso';
 import { dataCurta, tentar } from '@/components/liceu/comum';
-import { SITUACOES_DA_DISCIPLINA, SITUACOES_DO_CURSO, cursosDe, disciplinasDe, periodosDe, progressoDoCurso, tipoDe, type Curso, type Disciplina, type Periodo, type Recesso } from '@/lib/liceu/tipos';
+import { SITUACOES_DA_DISCIPLINA, SITUACOES_DO_CURSO, cursosDe, disciplinasDe, periodosDe, progressoDoCurso, tipoDe, type Curso, type Disciplina, type Periodo } from '@/lib/liceu/tipos';
 import { useAppStore } from '@/stores/appStore';
 import './liceu.css';
 
@@ -24,7 +25,6 @@ export function LiceuCurso() {
   const tipo = tipoDe(curso.tipo), progresso = progressoDoCurso(itens, curso);
   const periodos = periodosDe(itens, curso.id), disciplinas = disciplinasDe(itens, curso.id);
   const unica = disciplinas.length === 1 && disciplinas[0].oculta ? disciplinas[0] : null;
-  const recessos = itens.filter((item): item is Recesso => item.kind === 'recesso' && item.paiId === curso.id).sort((a, b) => a.de.localeCompare(b.de));
   const soltas = disciplinas.filter(item => !periodos.some(periodo => periodo.id === item.paiId));
 
   const bloco = (disciplina: Disciplina) => <li key={disciplina.id}><details className="liceu-cartao">
@@ -74,24 +74,9 @@ export function LiceuCurso() {
       {!unica && <Aproveitar curso={curso} />}
       {!unica && !tipo.periodo && disciplinas.length === 0 && <p className="liceu-nota">Adicione ao menos uma disciplina para montar a grade.</p>}
 
-      <details>
-        <summary>Recesso e férias ({recessos.length})</summary>
-        <div className="liceu-form">
-          {recessos.map(item => <div key={item.id} className="liceu-linha"><span>{item.nome} · {dataCurta(item.de)} a {dataCurta(item.ate)}</span>
-            <button type="button" className="ds-elo" onClick={() => loja.removerRecesso(item.id)}>Apagar</button></div>)}
-          <form className="liceu-duas" onSubmit={evento => {
-            evento.preventDefault();
-            const formulario = evento.currentTarget, dados = new FormData(formulario);
-            const falha = tentar(() => loja.addRecesso(curso.id, { nome: String(dados.get('nome')), de: String(dados.get('de')), ate: String(dados.get('ate')) }));
-            setMensagem(falha || 'Recesso salvo.'); if (!falha) formulario.reset();
-          }}>
-            <label>Nome<input name="nome" maxLength={60} placeholder="Recesso" /></label>
-            <label>De<input name="de" type="date" required /></label>
-            <label>Até<input name="ate" type="date" required /></label>
-            <button type="submit" className="ds-botao" data-tipo="secundario">Adicionar</button>
-          </form>
-        </div>
-      </details>
+      <CalendarioDoCurso curso={curso} />
+      <RegrasDeAprovacao curso={curso} />
+      <Historico curso={curso} />
 
       <button type="button" className="ds-elo" onClick={() => {
         if (!window.confirm(`Apagar ${curso.nome}, as disciplinas e a grade? Os pontos já ganhos ficam e os encargos continuam na lista.`)) return;
@@ -116,12 +101,21 @@ function TituloDoPeriodo({ periodo }: { periodo: Periodo }) {
     <button type="button" className="ds-elo" onClick={() => setEditando(false)}>Cancelar</button>
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
   </form>;
-  return <div className="ds-secao"><h2>{periodo.nome}</h2>
+  const datas = (inicio: string, fim: string) => setErro(tentar(() => loja.datasDoPeriodo(periodo.id, inicio, fim)));
+  return <><div className="ds-secao"><h2>{periodo.nome}</h2>
     <span className="liceu-acoes">
       <button type="button" className="ds-elo" onClick={() => setEditando(true)}>Renomear</button>
       <button type="button" className="ds-elo" onClick={() => { if (window.confirm(`Apagar ${periodo.nome}? As disciplinas ficam no curso.`)) loja.removerPeriodo(periodo.id); }}>Apagar período</button>
     </span>
-  </div>;
+  </div>
+  <details>
+    <summary>{periodo.inicio || periodo.fim ? `De ${periodo.inicio ? dataCurta(periodo.inicio) : '…'} a ${periodo.fim ? dataCurta(periodo.fim) : '…'}` : 'Datas do período'}</summary>
+    <div className="liceu-duas">
+      <label className="liceu-form">Começa<input type="date" key={periodo.inicio} defaultValue={periodo.inicio} onBlur={e => { if (e.target.value !== (periodo.inicio ?? '')) datas(e.target.value, periodo.fim ?? ''); }} /></label>
+      <label className="liceu-form">Termina<input type="date" key={periodo.fim} defaultValue={periodo.fim} onBlur={e => { if (e.target.value !== (periodo.fim ?? '')) datas(periodo.inicio ?? '', e.target.value); }} /></label>
+    </div>
+    {erro && <p className="liceu-erro" role="alert">{erro}</p>}
+  </details></>;
 }
 
 /** Disciplinas concluídas em outros cursos, para trazer a este. Sem nenhuma, não aparece. */

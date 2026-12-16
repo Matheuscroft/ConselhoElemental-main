@@ -161,6 +161,17 @@ commit;
 3. **Conteúdos e anotações:** não vi, estudando, domino, revisar; anotações por disciplina e aula; revisão espaçada (a de Idiomas).
 4. **Formação:** TCC, marcos da pós, horas complementares, certificados e diplomas, fotos em espaço privado, exportação; ligações com Biblioteca, Cofre e Ofício.
 
+## Fase 2: notas, faltas e calendário
+
+Acompanhamento, sem ponto e **sem migração**: tudo cabe nas linhas que já existem. Recuperação é um encargo, e paga como qualquer prova.
+
+- **Nota, peso e etapa** ficam no encargo (`liceu.nota`, `peso`, `etapa`). Prova e trabalho valem 1 sem peso dito; tarefa de casa só entra na média com peso. Na Escola, com etapas, a média é a das médias de cada etapa.
+- **Regras no curso**, editáveis, com estes padrões: nota máxima 10, média 7, recuperação que faz média com a nota e passa com 5 (ou que substitui a média, se maior), frequência mínima de 75%. A disciplina pode trocar a média.
+- **Faltas** contam em aulas marcadas "faltei", mais as de antes do cadastro. O limite é o que a pessoa disser ou, sem isso, o que a frequência permite sobre as aulas previstas entre o começo e o fim do período (ou do curso), sem recesso, férias, feriado nem "não teve".
+- **Calendário:** datas do período (fora delas não há aula), recesso, férias, ponto facultativo e eventos (que mantêm a aula), junto com as datas dos encargos.
+- **Reprovação:** a disciplina fica "reprovada", com o motivo se a pessoa quiser; refazer cria outra ligada a ela (`tentativaDe`). O histórico mostra média, faltas e situação.
+- A situação "aprovada" ou "reprovada" nunca muda sozinha: a tela mostra a conta e a pessoa decide.
+
 ## Respostas de Matheus (16/12/2026)
 
 Aprovada a sugestão (a primeira opção) de cada uma. Junto: a régua de tempo da sessão vale uma vez sobre o total do dia, repartido pelos minutos de cada disciplina; ponto facultativo também tira as aulas do dia.

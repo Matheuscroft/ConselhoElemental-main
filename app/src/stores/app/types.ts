@@ -310,11 +310,15 @@ export interface AppState {
   aproveitarDisciplinas: (cursoId: string, ids: readonly string[]) => number;
   updateHorario: (id: string, entrada: { diaDaSemana: number; inicio: string; fim: string; sala?: string }) => void;
   addDisciplinas: (cursoId: string, periodoId: string | null, nomes: readonly string[]) => number;
-  updateDisciplina: (id: string, mudanca: Partial<Pick<import('@/lib/liceu/tipos').Disciplina, 'nome' | 'areaTema' | 'esforco' | 'situacao' | 'idiomaId' | 'paiId'>>) => void;
+  updateDisciplina: (id: string, mudanca: import('./liceu').MudancaDaDisciplina) => void;
+  definirRegras: (cursoId: string, regras: Partial<import('@/lib/liceu/notas').Regras>) => void;
+  datasDoPeriodo: (id: string, inicio: string, fim: string) => void;
+  anotarNota: (taskId: string, anotacao: import('./liceu').AnotacaoDeNota) => void;
+  refazerDisciplina: (id: string, periodoId: string | null) => import('@/lib/liceu/tipos').Disciplina;
   removerDisciplina: (id: string) => void;
   addHorario: (disciplinaId: string, entrada: { diaDaSemana: number; inicio: string; fim: string; sala?: string }) => import('@/lib/liceu/tipos').Horario;
   removerHorario: (id: string) => void;
-  addRecesso: (cursoId: string, entrada: { de: string; ate: string; nome?: string }) => void;
+  addRecesso: (cursoId: string, entrada: { de: string; ate: string; nome?: string; tipo?: import('@/lib/liceu/tipos').Recesso['tipo'] }) => void;
   removerRecesso: (id: string) => void;
   addLicoes: (disciplinaId: string, titulos: readonly string[]) => number;
   marcarLicao: (id: string, assistida: boolean) => void;
