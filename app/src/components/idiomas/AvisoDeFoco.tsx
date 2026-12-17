@@ -11,8 +11,8 @@ export function AvisoDeFocoDoIdioma({ idioma }: { idioma: Idioma }) {
   const habits = useAppStore(state => state.habits);
   const aviso = avisoDeFoco(idioma, sessoesDe(habits, idioma.id).map(item => ({ dia: dailyDateKey(completionDay(item)), habilidades: item.estudo?.habilidades })), dailyDateKey(new Date()));
   if (!aviso) return null;
-  return <p className="idiomas-aviso" role="note">
+  return <p className="idi-aviso" role="note">
     Você quer praticar {aviso.foco.map(nome).join(' e ')}, mas só {aviso.noFoco} de {aviso.sessoes} sessões dos últimos {DIAS_DO_FOCO} dias tocaram nisso
-    {aviso.maisPraticada ? `; a que mais apareceu foi ${nome(aviso.maisPraticada)}` : ''}. Se quiser, na próxima sessão marque essa habilidade. Você muda o foco em Editar.
+    {aviso.maisPraticada ? `; a que mais apareceu foi ${nome(aviso.maisPraticada)}` : ''}. Se quiser, na próxima sessão marque essa habilidade. Você muda o foco nos ajustes.
   </p>;
 }

@@ -245,6 +245,7 @@ export interface AppState {
   confirmarFirmeza: (id: string, topicoId: string) => void;
   definirNivelHabilidade: (id: string, habilidade: Habilidade, nivel: string) => void;
   addPalavra: (id: string, entrada: { termo: string; traducao?: string; exemplo?: string }) => void;
+  updatePalavra: (id: string, palavraId: string, entrada: { termo: string; traducao?: string; exemplo?: string }) => void;
   removePalavra: (id: string, palavraId: string) => void;
   revisarPalavra: (id: string, palavraId: string, lembrou: boolean) => void;
   addProva: (id: string, entrada: EntradaDeProva) => void;

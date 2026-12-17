@@ -1,42 +1,32 @@
-import { useId, useState } from 'react';
-import { GRADE_OFICIAL, frasesDaEscala, idDaFrase, marcadasNoNivel, sugerirNivel } from '@/lib/idiomas/autoavaliacao';
+import { useState } from 'react';
+import { GRADE_OFICIAL, MARCAS_PARA_VALER, frasesDaEscala, idDaFrase, marcadasNoNivel, sugerirNivel } from '@/lib/idiomas/autoavaliacao';
 import { HABILIDADES, type Habilidade, type Idioma } from '@/lib/idiomas/idiomas';
 import { rotuloDoNivel } from '@/lib/idiomas/nivelamento';
-import { useAppStore } from '@/stores/appStore';
 
 /**
- * As frases de "eu consigo…" de uma habilidade, nível por nível. A pessoa marca o que reconhece em si, o app sugere o nível
- * e só vale se ela aceitar. Nada é guardado enquanto ela marca, e nada aqui muda pontos.
+ * As frases de "eu consigo…" de uma habilidade, um nível por vez. Enquanto a pessoa reconhece duas das três, o próximo aparece;
+ * quando para, o app sugere o nível e só vale se ela aceitar. Nada é guardado enquanto ela marca, e nada aqui muda pontos.
  */
-export function AutoavaliacaoDaHabilidade({ idioma, habilidade, aoFechar }: { idioma: Idioma; habilidade: Habilidade; aoFechar: () => void }) {
-  const id = useId();
-  const [marcadas, setMarcadas] = useState<ReadonlySet<string>>(new Set());
-  const nome = HABILIDADES.find(item => item.id === habilidade)?.nome ?? '';
-  const { niveis, frases } = frasesDaEscala(idioma.escala);
-  const sugerido = sugerirNivel(habilidade, marcadas, niveis);
-  const rotulo = (nivel: string) => rotuloDoNivel(idioma.escala, nivel);
-  const atual = idioma.nivelPorHabilidade?.[habilidade];
+export function AutoavaliacaoDaHabilidade({ idioma, habilidade, aoUsar }: { idioma: Idioma; habilidade: Habilidade; aoUsar: (nivel: string) => void }) {
+  const [marcadas, setMarcadas] = useState<ReadonlySet<string>>(new Set()), [passo, setPasso] = useState(0), [pronto, setPronto] = useState(false);
+  const { niveis, frases } = frasesDaEscala(idioma.escala), nivel = niveis[passo], rotulo = (qual: string) => rotuloDoNivel(idioma.escala, qual);
+  const nome = HABILIDADES.find(item => item.id === habilidade)!.nome.toLowerCase(), sugerido = sugerirNivel(habilidade, marcadas, niveis);
   const alterna = (codigo: string) => setMarcadas(antes => { const depois = new Set(antes); if (!depois.delete(codigo)) depois.add(codigo); return depois; });
+  const passou = marcadasNoNivel(habilidade, nivel, marcadas) >= MARCAS_PARA_VALER;
+  const voltar = () => { if (pronto) setPronto(false); else setPasso(passo - 1); };
 
-  return <div className="idiomas-autoavaliacao" role="group" aria-labelledby={`${id}-titulo`}>
-    <h3 id={`${id}-titulo`}>Seu nível de {nome.toLowerCase()}</h3>
-    <p className="idiomas-aviso">Rascunho: as frases são nossas, {idioma.escala === 'cefr' ? 'na ideia dos níveis do CEFR' : 'uma proposta para os níveis da prova, e não a descrição oficial dela'}, e ainda não foram revisadas por quem ensina idiomas. Marque só o que você faz hoje, sem preparar.
+  if (pronto) return <div className="idi-guia"><div className="idi-sugestao" role="status"><small>Sugestão para {nome}</small><strong>{sugerido ? rotulo(sugerido) : `Antes do ${rotulo(niveis[0])}`}</strong>
+    <p>{sugerido ? 'Você reconheceu ao menos duas das três frases em cada nível até aqui.' : 'Você está no começo. Volte aqui quando reconhecer mais frases.'}</p></div>
+    <div className="idi-par"><button type="button" className="ds-botao" data-tipo="secundario" onClick={voltar}>Voltar</button><button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoUsar(sugerido ?? '')}>{sugerido ? `Usar ${rotulo(sugerido)}` : 'Entendi'}</button></div></div>;
+
+  return <div className="idi-guia">
+    <div className="idi-degraus" aria-hidden="true">{niveis.map((item, i) => <i key={item} data-feito={i <= passo ? '' : undefined} />)}</div>
+    <fieldset className="idi-frases" key={nivel}><legend>{rotulo(nivel)}</legend>{frases[habilidade][passo].map((frase, posicao) => { const codigo = idDaFrase(habilidade, nivel, posicao);
+      return <label key={codigo}><input type="checkbox" checked={marcadas.has(codigo)} onChange={() => alterna(codigo)} /><span>{frase}</span></label>; })}</fieldset>
+    <div className="idi-par">{passo > 0 && <button type="button" className="ds-botao" data-tipo="secundario" onClick={voltar}>Voltar</button>}
+      <button type="button" className="ds-botao" data-tipo="primario" onClick={() => { if (passou && passo < niveis.length - 1) setPasso(passo + 1); else setPronto(true); }}>Continuar</button></div>
+    <p className="idi-revisao"><b>Rascunho</b>As frases são nossas, {idioma.escala === 'cefr' ? 'na ideia dos níveis do CEFR' : 'uma proposta para os níveis da prova, e não a descrição oficial dela'}, e ainda não foram revisadas por quem ensina idiomas.
       {idioma.escala === 'jlpt' && ' O JLPT só mede leitura e escuta: nas outras habilidades os degraus são do app.'}
-      {idioma.escala === 'cefr' && <> Para comparar com a <a href={GRADE_OFICIAL} target="_blank" rel="noopener noreferrer">grade oficial do Conselho da Europa</a>, abra o link.</>}</p>
-    {niveis.map((nivel, indice) => <fieldset key={nivel} className="idiomas-alternativas">
-      <legend><strong>{rotulo(nivel)}</strong><small>{marcadasNoNivel(habilidade, nivel, marcadas)} de 3 marcadas</small></legend>
-      {frases[habilidade][indice].map((frase, posicao) => {
-        const codigo = idDaFrase(habilidade, nivel, posicao);
-        return <label key={codigo}><input type="checkbox" checked={marcadas.has(codigo)} onChange={() => alterna(codigo)} />{frase}</label>;
-      })}
-    </fieldset>)}
-    <p className="idiomas-nota" role="status">{sugerido
-      ? `Sugestão: ${rotulo(sugerido)}. Vale o último nível com duas das três frases marcadas, sem pular nenhum.`
-      : marcadas.size ? `Ainda abaixo do ${rotulo(niveis[0])}: marque ao menos duas frases dele para começar.` : 'Marque as frases e a sugestão aparece aqui.'}</p>
-    <div className="idiomas-acoes">
-      <button type="button" className="ds-botao" data-tipo="primario" disabled={!sugerido || sugerido === atual} onClick={() => { useAppStore.getState().definirNivelHabilidade(idioma.id, habilidade, sugerido!); aoFechar(); }}>
-        {sugerido ? `Usar ${rotulo(sugerido)} como meu nível de ${nome.toLowerCase()}` : 'Usar a sugestão'}</button>
-      <button type="button" className="ds-elo" onClick={aoFechar}>Fechar sem mudar</button>
-    </div>
+      {idioma.escala === 'cefr' && <> Compare com a <a href={GRADE_OFICIAL} target="_blank" rel="noopener noreferrer">grade oficial do Conselho da Europa</a>.</>}</p>
   </div>;
 }

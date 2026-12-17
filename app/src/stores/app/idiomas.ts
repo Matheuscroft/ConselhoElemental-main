@@ -3,7 +3,7 @@ import {
   AREA_COMUNICACAO, BASE_DE_IDIOMAS, SUBAREA_IDIOMAS, FONTES, HABILIDADES, esconder, marcar, mover, novoTopico, reafirmar, tirarTopico, validarIdioma,
   type EntradaIdioma, type EstadoDoTopico, type Fonte, type Habilidade, type Idioma, type Marca,
 } from '@/lib/idiomas/idiomas';
-import { definirNivelDaHabilidade, ligarLivro, mudarProva, novaPalavra, novaProva, revisarPalavra, tirarPalavra, tirarProva, type EntradaDeProva } from '@/lib/idiomas/conveniencia';
+import { definirNivelDaHabilidade, ligarLivro, mudarPalavra, mudarProva, novaPalavra, novaProva, revisarPalavra, tirarPalavra, tirarProva, type EntradaDeProva } from '@/lib/idiomas/conveniencia';
 import type { Trilha } from '@/lib/idiomas/mapa';
 import { guardarNivelamento, type NivelamentoEmCurso, type NivelamentoFeito } from '@/lib/idiomas/nivelamento';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
@@ -106,6 +106,7 @@ export const createIdiomasSlice = (set: StoreSet, get: StoreGet) => {
     // Fase 3: nada disso dá pontos.
     definirNivelHabilidade: (id: string, habilidade: Habilidade, nivel: string) => { trocar(definirNivelDaHabilidade(achar(id), habilidade, nivel)); },
     addPalavra: (id: string, entrada: { termo: string; traducao?: string; exemplo?: string }) => { trocar(novaPalavra(achar(id), entrada, crypto.randomUUID(), dailyDateKey(new Date()))); },
+    updatePalavra: (id: string, palavraId: string, entrada: { termo: string; traducao?: string; exemplo?: string }) => { trocar(mudarPalavra(achar(id), palavraId, entrada)); },
     removePalavra: (id: string, palavraId: string) => { trocar(tirarPalavra(achar(id), palavraId)); },
     revisarPalavra: (id: string, palavraId: string, lembrou: boolean) => { trocar(revisarPalavra(achar(id), palavraId, lembrou, dailyDateKey(new Date()))); },
     addProva: (id: string, entrada: EntradaDeProva) => { trocar(novaProva(achar(id), entrada, crypto.randomUUID())); },

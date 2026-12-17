@@ -64,6 +64,15 @@ export function novaPalavra(idioma: Idioma, entrada: { termo: string; traducao?:
   return { ...idioma, palavras: [...palavras, palavra] };
 }
 
+/** Corrige uma palavra sem mexer na revisão dela: a caixa, os acertos e o dia da volta ficam. */
+export function mudarPalavra(idioma: Idioma, id: string, entrada: { termo: string; traducao?: string; exemplo?: string }): Idioma {
+  const termo = texto(entrada.termo, 120), palavras = idioma.palavras ?? [];
+  if (!termo) throw new Error('Escreva a palavra ou a frase.');
+  if (!palavras.some(item => item.id === id)) throw new Error('Palavra não encontrada.');
+  if (palavras.some(item => item.id !== id && item.termo.toLowerCase() === termo.toLowerCase())) throw new Error('Essa palavra já está na sua lista.');
+  return { ...idioma, palavras: palavras.map(item => item.id === id ? { ...item, termo, traducao: texto(entrada.traducao, 200), exemplo: texto(entrada.exemplo, 300) } : item) };
+}
+
 export const tirarPalavra = (idioma: Idioma, id: string): Idioma => ({ ...idioma, palavras: (idioma.palavras ?? []).filter(item => item.id !== id) });
 
 /** O que vence hoje ou antes, o mais atrasado primeiro. */

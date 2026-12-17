@@ -1,64 +1,46 @@
-import { useId, useState } from 'react';
-import { Check, Trash2 } from 'lucide-react';
-import { diasEntre, provasEmOrdem, type Prova } from '@/lib/idiomas/conveniencia';
+import { useState } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
+import { useSaidaComVolta } from './desfazer';
+import { Folha } from './Folha';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { diasEntre, provasEmOrdem, type Prova } from '@/lib/idiomas/conveniencia';
 import type { Idioma } from '@/lib/idiomas/idiomas';
 import { useAppStore } from '@/stores/appStore';
 
-const quando = (data: string, hoje: string) => {
-  const dias = diasEntre(hoje, data);
-  return dias === 0 ? 'hoje' : dias === 1 ? 'amanhã' : dias > 1 ? `em ${dias} dias` : `${new Date(`${data}T12:00:00`).toLocaleDateString('pt-BR')}`;
+const dia = (data: string, opcoes: Intl.DateTimeFormatOptions) => new Date(`${data}T12:00:00`).toLocaleDateString('pt-BR', opcoes).replace('.', '');
+const situacao = (prova: Prova, hoje: string) => {
+  if (prova.feita) return prova.resultado || 'Feita, sem resultado ainda';
+  const dias = diasEntre(hoje, prova.data);
+  return dias < 0 ? 'Já passou. Como foi?' : dias === 0 ? 'É hoje' : dias === 1 ? 'Amanhã' : `Em ${dias} dias`;
 };
 
-function Linha({ idioma, prova, hoje }: { idioma: Idioma; prova: Prova; hoje: string }) {
-  const [resultado, setResultado] = useState(prova.resultado);
-  const [erro, setErro] = useState('');
-  const { updateProva, removeProva } = useAppStore.getState();
-  const pendente = !prova.feita && prova.data >= hoje;
-  const salvar = (feita: boolean) => {
-    try { updateProva(idioma.id, prova.id, { nome: prova.nome, data: prova.data, resultado, feita }); setErro(''); }
-    catch (error) { setErro(error instanceof Error ? error.message : 'Não foi possível salvar.'); }
-  };
-  return <li>
-    <div className="idiomas-dados">
-      <strong>{prova.nome}</strong>
-      <small>{[new Date(`${prova.data}T12:00:00`).toLocaleDateString('pt-BR'), pendente ? quando(prova.data, hoje) : prova.feita ? 'feita' : 'data passada, sem resultado', prova.feita && prova.resultado ? `resultado: ${prova.resultado}` : null].filter(Boolean).join(' · ')}</small>
-      {erro && <small className="idiomas-erro" role="alert">{erro}</small>}
-    </div>
-    <div className="idiomas-acoes">
-      {/* O resultado costuma sair semanas depois da prova: o campo continua depois de marcada como feita. */}
-      <input aria-label={`Resultado de ${prova.nome}`} placeholder="Resultado" maxLength={80} value={resultado} onChange={event => setResultado(event.target.value)} />
-      {prova.feita
-        ? <button type="button" className="ds-elo" aria-label={`Guardar o resultado de ${prova.nome}`} disabled={resultado.trim() === prova.resultado} onClick={() => salvar(true)}><Check size={16} aria-hidden="true" />Guardar resultado</button>
-        : <button type="button" className="ds-elo" aria-label={`Marcar ${prova.nome} como feita`} onClick={() => salvar(true)}><Check size={16} aria-hidden="true" />Feita</button>}
-      <button type="button" className="ds-elo" aria-label={`Remover ${prova.nome}`} onClick={() => removeProva(idioma.id, prova.id)}><Trash2 size={16} aria-hidden="true" /></button>
-    </div>
-  </li>;
+/** Provas e certificados do idioma (TOEFL, DELE, JLPT...): a data, quanto falta e o que saiu dela. Não muda pontos. */
+export function ProvasDoIdioma({ idioma }: { idioma: Idioma }) {
+  const [editando, setEditando] = useState<Prova | 'nova' | null>(null), hoje = dailyDateKey(new Date());
+  const { saindo, apagar } = useSaidaComVolta(id => useAppStore.getState().removeProva(idioma.id, id));
+  const provas = provasEmOrdem(idioma, hoje).filter(item => !saindo.includes(item.id)), editada = editando && editando !== 'nova' ? editando : undefined;
+  return <section className="idi-cartao" aria-labelledby="idi-provas">
+    <div className="idi-cartao-topo"><h2 id="idi-provas">Provas e certificados</h2><button type="button" className="ds-elo" onClick={() => setEditando('nova')}><Plus size={16} aria-hidden="true" />Prova</button></div>
+    {provas.length ? <ul className="idi-provas">{provas.map(prova => <li key={prova.id} data-feita={prova.feita ? '' : undefined}><button type="button" onClick={() => setEditando(prova)}>
+      <time dateTime={prova.data}><b>{dia(prova.data, { day: 'numeric' })}</b><small>{dia(prova.data, { month: 'short' })}</small></time><span><strong>{prova.nome}</strong><small>{situacao(prova, hoje)}</small></span></button></li>)}</ul>
+      : <p className="idi-nota">Marque uma prova e veja quanto falta.</p>}
+    <Folha aberta={!!editando} aoFechar={() => setEditando(null)} titulo={editada ? editada.nome : 'Nova prova'} descricao={editada ? 'A data e o que saiu dela.' : 'Por exemplo, JLPT N4, DELE B2 ou TOEFL.'} mostrarDescricao>
+      <FormularioDeProva idioma={idioma} prova={editada} hoje={hoje} aoSalvar={() => setEditando(null)} aoRemover={editada ? () => { setEditando(null); apagar(editada.id, 'Prova removida.'); } : undefined} /></Folha>
+  </section>;
 }
 
-/** Provas e certificados do idioma (TOEFL, DELE, JLPT...): a data, o que sair dela e quanto falta. Não muda pontos. */
-export function ProvasDoIdioma({ idioma }: { idioma: Idioma }) {
-  const id = useId();
-  const [nome, setNome] = useState('');
-  const [data, setData] = useState('');
-  const [erro, setErro] = useState('');
-  const hoje = dailyDateKey(new Date());
-  const provas = provasEmOrdem(idioma, hoje);
-
-  return <section aria-labelledby={`${id}-provas`}>
-    <div className="ds-secao"><h2 id={`${id}-provas`}>Provas e certificados</h2></div>
-    <p className="idiomas-nota">Prova marcada, data e resultado. Serve para você se organizar; não muda pontos.</p>
-    <form className="idiomas-form idiomas-nova-palavra" onSubmit={event => {
-      event.preventDefault();
-      try { useAppStore.getState().addProva(idioma.id, { nome, data }); setNome(''); setData(''); setErro(''); }
-      catch (error) { setErro(error instanceof Error ? error.message : 'Não foi possível salvar.'); }
-    }}>
-      <label>Prova ou certificado<input required maxLength={80} placeholder="Ex.: JLPT N4" value={nome} onChange={event => setNome(event.target.value)} /></label>
-      <label>Data<input type="date" required value={data} onChange={event => setData(event.target.value)} /></label>
-      {erro && <p className="idiomas-erro" role="alert">{erro}</p>}
-      <div className="idiomas-acoes"><button type="submit" className="ds-botao" data-tipo="primario">Guardar prova</button></div>
-    </form>
-    {provas.length > 0 ? <ul className="idiomas-topicos idiomas-provas">{provas.map(prova => <Linha key={`${prova.id}-${prova.feita}`} idioma={idioma} prova={prova} hoje={hoje} />)}</ul>
-      : <p className="idiomas-nota">Nenhuma prova ainda.</p>}
-  </section>;
+function FormularioDeProva({ idioma, prova, hoje, aoSalvar, aoRemover }: { idioma: Idioma; prova?: Prova; hoje: string; aoSalvar: () => void; aoRemover?: () => void }) {
+  const [entrada, setEntrada] = useState({ nome: prova?.nome ?? '', data: prova?.data ?? '', resultado: prova?.resultado ?? '', feita: prova?.feita ?? false }), [erro, setErro] = useState('');
+  // O resultado costuma sair semanas depois: o campo aparece quando a prova passou ou está marcada como feita, e fica.
+  const jaFoi = !!prova && (entrada.feita || entrada.data <= hoje);
+  return <form className="idi-form" onSubmit={evento => { evento.preventDefault(); const { addProva, updateProva } = useAppStore.getState();
+    try { if (prova) updateProva(idioma.id, prova.id, entrada); else addProva(idioma.id, { nome: entrada.nome, data: entrada.data }); aoSalvar(); } catch (error) { setErro(error instanceof Error ? error.message : 'Não foi possível salvar.'); } }}>
+    <label className="idi-campo"><span>Prova ou certificado</span><input required maxLength={80} value={entrada.nome} onChange={evento => setEntrada({ ...entrada, nome: evento.target.value })} /></label>
+    <label className="idi-campo"><span>Data</span><input type="date" required value={entrada.data} onChange={evento => setEntrada({ ...entrada, data: evento.target.value })} /></label>
+    {prova && <div className="idi-liga"><span id="idi-prova-feita">Já fiz esta prova</span><button type="button" role="switch" className="ajuste-chave" aria-checked={entrada.feita} aria-labelledby="idi-prova-feita" onClick={() => setEntrada({ ...entrada, feita: !entrada.feita })}><span /></button></div>}
+    {jaFoi && <label className="idi-campo"><span>Resultado</span><input maxLength={80} value={entrada.resultado} onChange={evento => setEntrada({ ...entrada, resultado: evento.target.value, feita: entrada.feita || !!evento.target.value.trim() })} /></label>}
+    {erro && <p className="idi-erro" role="alert">{erro}</p>}
+    <div className="idi-salvar"><button type="submit" className="ds-botao" data-tipo="primario">{prova ? 'Salvar' : 'Guardar prova'}</button></div>
+    {aoRemover && <button type="button" className="ds-elo idi-remover" onClick={aoRemover}><Trash2 size={16} aria-hidden="true" />Remover prova</button>}
+  </form>;
 }

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Bandeira, BandeiraDe } from './Bandeira';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { BANDEIRAS_DO_IDIOMA, CATALOGO, HABILIDADES, bandeiraDe, niveisDe, temMapaPronto, type Habilidade, type Idioma } from '@/lib/idiomas/idiomas';
+import { Folha } from './Folha';
+import { Fichas } from './pecas';
+import { BANDEIRAS_DO_IDIOMA, CATALOGO, HABILIDADES, bandeiraDe, niveisDe, type Habilidade, type Idioma } from '@/lib/idiomas/idiomas';
 import { ESCALAS } from '@/lib/idiomas/mapa';
 import { rotuloDoNivel } from '@/lib/idiomas/nivelamento';
 import { useAppStore } from '@/stores/appStore';
@@ -11,19 +12,12 @@ interface Rascunho { codigo: string; nome: string; motivo: string; nivelDesejado
 
 /** Cadastro e edição de um idioma. Sem `idioma`, é um novo: a pessoa escolhe pela bandeira. */
 export function JanelaDoIdioma({ aberta, idioma, aoFechar, aoSalvar }: { aberta: boolean; idioma?: Idioma; aoFechar: () => void; aoSalvar: (salvo: Idioma) => void }) {
-  return <Dialog open={aberta} onOpenChange={estaAberta => { if (!estaAberta) aoFechar(); }}>
-    <DialogContent className="elemental-system idiomas idiomas-janela">
-      <DialogHeader>
-        <DialogTitle>{idioma ? `Editar ${idioma.nome}` : 'Novo idioma'}</DialogTitle>
-        <DialogDescription>Por que você estuda e aonde quer chegar.</DialogDescription>
-      </DialogHeader>
-      {aberta && <Formulario idioma={idioma} aoFechar={aoFechar} aoSalvar={aoSalvar} />}
-    </DialogContent>
-  </Dialog>;
+  return <Folha aberta={aberta} aoFechar={aoFechar} titulo={idioma ? `Editar ${idioma.nome}` : 'Novo idioma'} descricao={idioma ? 'Meta, motivo e o que você quer praticar mais.' : 'Só o idioma é preciso. O resto dá para mudar depois.'} mostrarDescricao>
+    <Formulario idioma={idioma} aoSalvar={aoSalvar} /></Folha>;
 }
 
-/** Montado só com a janela aberta: cada abertura começa do que está salvo. */
-function Formulario({ idioma, aoFechar, aoSalvar }: { idioma?: Idioma; aoFechar: () => void; aoSalvar: (salvo: Idioma) => void }) {
+/** Montado só com a folha aberta: cada abertura começa do que está salvo. */
+function Formulario({ idioma, aoSalvar }: { idioma?: Idioma; aoSalvar: (salvo: Idioma) => void }) {
   const idiomas = useAppStore(state => state.idiomas);
   const { addIdioma, updateIdioma } = useAppStore.getState();
   const livres = CATALOGO.filter(item => !idiomas.some(outro => outro.codigo === item.codigo));
@@ -32,9 +26,7 @@ function Formulario({ idioma, aoFechar, aoSalvar }: { idioma?: Idioma; aoFechar:
     : { codigo: livres[0]?.codigo ?? '', nome: '', motivo: '', nivelDesejado: '', bandeira: '', foco: [] });
   const [erro, setErro] = useState('');
   const escala = idioma?.escala ?? CATALOGO.find(item => item.codigo === rascunho.codigo)?.escala ?? 'cefr';
-  const niveis = idioma ? niveisDe(idioma) : ESCALAS[escala];
-
-  const opcoes = BANDEIRAS_DO_IDIOMA[rascunho.codigo] ?? [];
+  const niveis = idioma ? niveisDe(idioma) : ESCALAS[escala], opcoes = BANDEIRAS_DO_IDIOMA[rascunho.codigo] ?? [];
 
   const salvar = () => {
     try {
@@ -43,42 +35,23 @@ function Formulario({ idioma, aoFechar, aoSalvar }: { idioma?: Idioma; aoFechar:
     } catch (error) { setErro(error instanceof Error ? error.message : 'Não foi possível salvar.'); }
   };
 
-  return <form className="idiomas-form" onSubmit={event => { event.preventDefault(); salvar(); }}>
-    {!idioma && <fieldset className="idiomas-escolha">
-      <legend>Idioma</legend>
+  return <form className="idi-form" onSubmit={event => { event.preventDefault(); salvar(); }}>
+    {!idioma && <fieldset className="idi-bandeiras"><legend>Idioma</legend>
       {[...livres, { codigo: '', nome: 'Outro' }].map(item => <label key={item.codigo || 'outro'}>
-        <input type="radio" name="idioma" value={item.codigo} checked={rascunho.codigo === item.codigo}
-          onChange={() => setRascunho({ ...rascunho, codigo: item.codigo, nivelDesejado: '', bandeira: '' })} />
-        <Bandeira codigo={item.codigo || null} nome="+" />
-        <span>{item.nome}</span>
-      </label>)}
+        <input type="radio" name="idioma" value={item.codigo} checked={rascunho.codigo === item.codigo} onChange={() => setRascunho({ ...rascunho, codigo: item.codigo, nivelDesejado: '', bandeira: '' })} />
+        <Bandeira codigo={item.codigo || null} nome="+" /><span>{item.nome}</span></label>)}
     </fieldset>}
-    {opcoes.length > 1 && <fieldset className="idiomas-escolha">
-      <legend>Bandeira</legend>
+    {!rascunho.codigo && <label className="idi-campo"><span>Nome do idioma</span><input required maxLength={60} value={rascunho.nome} onChange={event => setRascunho({ ...rascunho, nome: event.target.value })} /></label>}
+    {opcoes.length > 1 && <fieldset className="idi-bandeiras" data-pequenas=""><legend>Bandeira</legend>
       {opcoes.map(item => <label key={item.id}>
         <input type="radio" name="bandeira" value={item.id} checked={(rascunho.bandeira || opcoes[0].id) === item.id} onChange={() => setRascunho({ ...rascunho, bandeira: item.id })} />
-        <BandeiraDe id={item.id} />
-        <span>{item.nome}</span>
-      </label>)}
+        <BandeiraDe id={item.id} /><span>{item.nome}</span></label>)}
     </fieldset>}
-    {!idioma && temMapaPronto(rascunho.codigo) && <p className="idiomas-nota">Já vem com mapa pronto.</p>}
-    {!rascunho.codigo && <label>Nome do idioma<input required maxLength={60} value={rascunho.nome} onChange={event => setRascunho({ ...rascunho, nome: event.target.value })} /></label>}
-    <label>Motivo (opcional)<input maxLength={300} placeholder="Ex.: conversar numa viagem" value={rascunho.motivo} onChange={event => setRascunho({ ...rascunho, motivo: event.target.value })} /></label>
-    <div role="group" aria-label="O que você quer praticar mais" className="idiomas-foco">
-      <span>Quero praticar mais (opcional)</span>
-      <div className="idiomas-chips">
-        {HABILIDADES.map(item => <button key={item.id} type="button" className="ds-elo" aria-pressed={rascunho.foco.includes(item.id)}
-          onClick={() => setRascunho({ ...rascunho, foco: rascunho.foco.includes(item.id) ? rascunho.foco.filter(outra => outra !== item.id) : [...rascunho.foco, item.id] })}>{item.nome}</button>)}
-      </div>
-    </div>
-    <label>Nível desejado (opcional)<select value={rascunho.nivelDesejado} onChange={event => setRascunho({ ...rascunho, nivelDesejado: event.target.value })}>
-      <option value="">Sem meta de nível</option>
-      {niveis.map(nivel => <option key={nivel} value={nivel}>{rotuloDoNivel(escala, nivel)}</option>)}
-    </select></label>
-    {erro && <p className="idiomas-erro" role="alert">{erro}</p>}
-    <div className="idiomas-acoes">
-      <button type="submit" className="ds-botao" data-tipo="primario">{idioma ? 'Salvar' : 'Adicionar'}</button>
-      <button type="button" className="ds-elo" onClick={aoFechar}>Cancelar</button>
-    </div>
+    <section><h3>Aonde quer chegar</h3><Fichas rotulo="Nível desejado" unica itens={niveis.map(item => ({ id: item, nome: rotuloDoNivel(escala, item) }))} ligadas={rascunho.nivelDesejado ? [rascunho.nivelDesejado] : []}
+      aoTocar={nivel => setRascunho({ ...rascunho, nivelDesejado: rascunho.nivelDesejado === nivel ? '' : nivel })} /></section>
+    <section><h3>O que quer praticar mais</h3><Fichas rotulo="O que você quer praticar mais" itens={HABILIDADES} ligadas={rascunho.foco} aoTocar={item => setRascunho({ ...rascunho, foco: rascunho.foco.includes(item) ? rascunho.foco.filter(outra => outra !== item) : [...rascunho.foco, item] })} /></section>
+    <label className="idi-campo"><span>Motivo</span><input maxLength={300} placeholder="Ex.: conversar numa viagem" value={rascunho.motivo} onChange={event => setRascunho({ ...rascunho, motivo: event.target.value })} /></label>
+    {erro && <p className="idi-erro" role="alert">{erro}</p>}
+    <div className="idi-salvar"><button type="submit" className="ds-botao" data-tipo="primario">{idioma ? 'Salvar' : 'Adicionar'}</button></div>
   </form>;
 }
