@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 17/12/2026 · `9c5f8fa` · Temporal: a grade da semana mostra os rolês combinados e as datas do Laços, e o dia deixa de aparecer como "livre".
 - 17/12/2026 · `2e56c60` · Laços, festas e memória (fase 3): convidados, o que falta (com encargo) e gasto ligado ao Cofre nas festas, "O ano em lembranças" mês a mês, sem ranking, com o humor do dia da Maré e nunca por pessoa. Sem pontos novos e sem SQL.
 - 17/12/2026 · `76a4a11` · Laços, cuidado (fase 2): ideias de rolê (dá para combinar a partir delas), ideias de presente com "já dei", encargos ligados à pessoa, ciclo semanal opcional "Cultivar um laço" (+5 em Água, só com momento registrado na semana), ligação com Relações do Astrolábio e exportação em JSON. Sem SQL novo.
 - 17/12/2026 · `7299b4d` · Laços, família, amigos e rolês (fase 1): página `/lacos` com pessoas, grupos, aniversários e datas, momentos e rolês com "Rolou?", Faz tempo, aniversários do Temporal trazidos um a um, datas e rolês no Temporal, cartão no Santuário sem nomes por padrão e entrada pelas subáreas de Relacionamentos e Família. Sem pontos; migração `sync_lacos` já aplicada.
