@@ -62,7 +62,7 @@ export function Repouso() {
   const [ajustes, setAjustes] = useState(false);
   const [lembrar, setLembrar] = useState(() => lerHoraDeDormir());
   const definirLembrete = (hora: string) => { gravarHoraDeDormir(hora); setLembrar(hora); };
-  const avisos = useAvisosDoAparelho(lembrar);
+  const avisos = useAvisosDoAparelho({ dormir: lembrar });
   const aba = params.get('aba') === 'historico' ? 'historico' as const : 'noite' as const;
   const [curtoDispensado, setCurtoDispensado] = useState(() => ler(CHAVE_DO_SONO_CURTO) !== null);
   const [curtoAberto, setCurtoAberto] = useState(false);

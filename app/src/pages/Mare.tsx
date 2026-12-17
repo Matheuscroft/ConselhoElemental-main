@@ -4,6 +4,8 @@ import { ArrowLeft, MoreHorizontal, PencilLine, Plus, Settings2, Trash2, Zap } f
 import { toast } from 'sonner';
 import { AppLayout } from '@/components/layout';
 import { areaHref } from '@/components/elemental/navigation';
+import { AvisosDePush } from '@/components/botica/AvisosDePush';
+import { useAvisosDoAparelho } from '@/components/botica/useAvisosDoAparelho';
 import { AguaDoHumor } from '@/components/mare/AguaDoHumor';
 import { AjustesDaMare } from '@/components/mare/AjustesDaMare';
 import { CalendarioDaMare } from '@/components/mare/CalendarioDaMare';
@@ -17,6 +19,7 @@ import { CHAVE_DO_APOIO, DIAS_PARA_APOIO, mostrarApoio } from '@/lib/mare/apoio'
 import { energiaPorExtenso } from '@/lib/mare/leituras';
 import { energiaDoDia } from '@/lib/mare/padroes';
 import { AREA_EMOCOES, EMOCOES, MOTIVOS, chaveDoDia, dataDaChave, degrauDe, registrosDoDia, valorDoDia, type RegistroMare } from '@/lib/mare/registros';
+import { gravarHoraDaMare, lerHoraDaMare } from '@/lib/push/mare';
 import { mareNosCiclos } from '@/stores/app/mare';
 import { useAppStore } from '@/stores/appStore';
 import './repouso.css';
@@ -40,6 +43,7 @@ export function Mare() {
   const aba: Aba = ABAS.find(item => item.id === params.get('aba'))?.id ?? 'dia';
   const [registrando, setRegistrando] = useState(params.get('registrar') === '1'), [editando, setEditando] = useState<RegistroMare | undefined>();
   const [ajustes, setAjustes] = useState(false), [apagarTudo, setApagarTudo] = useState(false);
+  const [lembrete, setLembrete] = useState(() => lerHoraDaMare()), avisos = useAvisosDoAparelho({ mare: lembrete });
   const [dispensadoEm, setDispensadoEm] = useState<string | null>(() => { try { return localStorage.getItem(CHAVE_DO_APOIO); } catch { return null; } });
 
   // Apagar espera o "Desfazer": o registro some da tela na hora e só sai da loja quando o aviso acaba ou a tela fecha.
@@ -102,7 +106,10 @@ export function Mare() {
       {aba === 'padroes' && <div role="tabpanel" aria-labelledby={`${id}-aba-padroes`}><PadroesDaMare registros={mares} aoAbrir={abrirDia} /></div>}
 
       {aberto && <RegistroDeMare dia={dataDaChave(editando?.dia ?? selecionado)} editando={editando} aoFechar={fechar} />}
-      <AjustesDaMare aberta={ajustes} aoFechar={() => setAjustes(false)} registros={mares} hoje={hoje} noCiclo={!!ciclo} aoApagarTudo={() => setApagarTudo(true)}
+      {/* Sempre montado: desligar o lembrete ou registrar também precisa chegar ao servidor; remonta ao fechar os ajustes para reler se os avisos foram ligados. */}
+      <AvisosDePush key={String(ajustes)} avisos={avisos} oculto aoAvisar={texto => toast(texto)} />
+      <AjustesDaMare aberta={ajustes} aoFechar={() => setAjustes(false)} registros={mares} hoje={hoje} noCiclo={!!ciclo}
+        lembrete={lembrete} aoMudarLembrete={hora => { gravarHoraDaMare(hora); setLembrete(hora); }} avisos={avisos} aoAvisar={texto => toast(texto)} aoApagarTudo={() => setApagarTudo(true)}
         aoMudarCiclo={() => { if (ciclo) takeMareOutOfCycles(); else putMareInCycles(); }} />
     </div>
 

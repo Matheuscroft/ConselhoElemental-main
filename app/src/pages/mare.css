@@ -138,8 +138,8 @@
 .mare-energia .mare-regua-pino { inline-size: 30px; block-size: 30px; }
 
 /* ----- O calendário em flores ----- */
-.mare-calendario { display: grid; gap: 24px; }
-.mare-mes { display: grid; gap: 4px; content-visibility: auto; contain-intrinsic-size: auto 400px; }
+.mare-calendario { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.mare-mes { display: grid; gap: 4px; content-visibility: auto; contain-intrinsic-block-size: auto 400px; min-inline-size: 0; }
 .mare-mes header { display: grid; gap: 2px; margin-block-end: 8px; }
 .mare-mes h2 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); }
 .mare-mes h2::first-letter { text-transform: uppercase; }
