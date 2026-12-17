@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import type { TemporalCommitment, TemporalEvent } from '@/lib/temporal/selectors';
 import { temporalActivityHref } from '@/components/temporal/TemporalDayAgenda';
+import { doDiaNoLacos } from '@/components/lacos/LacosDoDia';
+import { useAppStore } from '@/stores/appStore';
 import './lista-do-periodo.css';
 
 /**
@@ -18,6 +20,7 @@ export function SemanaInteira({ days, commitments, events, today, onEscolher, re
   returnTo: string;
 }) {
   const id = useId();
+  const lacosItens = useAppStore(state => state.lacosItens), lacosMomentos = useAppStore(state => state.lacosMomentos);
   return <section className="lista-periodo semana-inteira ds-glass-float" aria-labelledby={`${id}-titulo`}>
     <header><h3 id={`${id}-titulo`}>A semana inteira</h3><span>toque no dia para abrir</span></header>
     <ol>{days.map((day, index) => {
@@ -28,16 +31,18 @@ export function SemanaInteira({ days, commitments, events, today, onEscolher, re
       const naAgenda = new Set(previstos.map(item => `${item.sourceType}:${item.sourceId}`));
       const doDia: TemporalCommitment[] = [...previstos, ...doDiaFeito.filter(event => !naAgenda.has(`${event.sourceType}:${event.sourceId}`))
         .map(event => ({ id: `feito:${event.id}`, sourceType: event.sourceType, sourceId: event.sourceId, title: event.title, date: event.occurredAt, dayStamp: event.dayStamp, kind: 'due' as const }))];
+      // Rolês combinados e datas do Laços: não contam como item da agenda, mas o dia não está livre.
+      const doLacos = doDiaNoLacos(lacosItens ?? [], lacosMomentos ?? [], day.date);
       return <li key={day.dayStamp} data-hoje={day.dayStamp === today || undefined} style={{ '--i': index } as CSSProperties}>
         <button type="button" className="semana-inteira-dia" onClick={() => onEscolher(day.dayStamp)} aria-label={`Abrir ${day.date.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}`}>
           <strong>{day.date.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}</strong><small>{day.date.getDate()}</small>
         </button>
-        {doDia.length ? <ul>{doDia.map(item => {
+        {doDia.length || doLacos.length ? <ul>{doDia.map(item => {
           const feito = feitos.has(`${item.sourceType}:${item.sourceId}`);
           const href = temporalActivityHref(item);
           const texto = <>{feito && <Check size={14} aria-label="feito" />}{item.title}</>;
           return <li key={item.id} data-feito={feito || undefined}>{href ? <Link to={href} state={{ temporalReturn: returnTo }}>{texto}</Link> : <span>{texto}</span>}</li>;
-        })}</ul> : <p className="semana-inteira-livre">livre</p>}
+        })}{doLacos.map(item => <li key={`lacos:${item.id}`}><Link to={item.href} state={{ temporalReturn: returnTo }}>{item.titulo}</Link></li>)}</ul> : <p className="semana-inteira-livre">livre</p>}
       </li>;
     })}</ol>
   </section>;
