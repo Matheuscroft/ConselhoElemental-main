@@ -5,6 +5,7 @@ import { AppLayout } from '@/components/layout';
 import { BlocoDaDisciplina, Colar } from '@/components/liceu/BlocoDaDisciplina';
 import { CalendarioDoCurso, Historico, RegrasDeAprovacao } from '@/components/liceu/CalendarioDoCurso';
 import { ParaRevisar } from '@/components/liceu/Conteudos';
+import { Formacao } from '@/components/liceu/Formacao';
 import { JanelaDoCurso } from '@/components/liceu/JanelaDoCurso';
 import { dataCurta, tentar } from '@/components/liceu/comum';
 import { SITUACOES_DA_DISCIPLINA, SITUACOES_DO_CURSO, cursosDe, disciplinasDe, periodosDe, progressoDoCurso, tipoDe, type Curso, type Disciplina, type Periodo } from '@/lib/liceu/tipos';
@@ -79,6 +80,7 @@ export function LiceuCurso() {
       <CalendarioDoCurso curso={curso} />
       <RegrasDeAprovacao curso={curso} />
       <Historico curso={curso} />
+      <Formacao curso={curso} />
 
       <button type="button" className="ds-elo" onClick={() => {
         if (!window.confirm(`Apagar ${curso.nome}, as disciplinas e a grade? Os pontos já ganhos ficam e os encargos continuam na lista.`)) return;

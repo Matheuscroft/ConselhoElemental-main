@@ -11,6 +11,7 @@ import {
 import { aulasDoDia, diasComAula, horaValida, idDaAula, minutosDoHorario } from '@/lib/liceu/grade';
 import { diaDeAulas, diaDeEstudo, estudosDoDia, type TipoDeEncargo } from '@/lib/liceu/registros';
 import { regrasDe, type Regras } from '@/lib/liceu/notas';
+import type { HoraComplementar } from '@/lib/liceu/formacao';
 import { comEstado, idDaAnotacaoDeAula, revisado } from '@/lib/liceu/conteudos';
 import { BASE_DA_SESSAO, REGRA_DO_LICEU, pontosDaAula } from '@/lib/liceu/pontos';
 import { applyCycleXpDelta } from '@/lib/cycles/reward-ledger';
@@ -425,6 +426,45 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
     estadoDoConteudo: (id: string, estado: EstadoDoConteudo) => trocar(comEstado(conteudo(id), estado, dailyDateKey(new Date()))),
     revisarConteudo: (id: string, lembrou: boolean) => trocar(revisado(conteudo(id), lembrou, dailyDateKey(new Date()))),
     removerConteudo: (id: string) => apagarItens(new Set([id])),
+
+    addMarco: (cursoId: string, nome: string, data?: string) => {
+      const atual = curso(cursoId), novo = texto(nome);
+      if (!novo) throw new Error('Dê um nome ao marco.');
+      if (data && !chaveValida(data)) throw new Error('Data inválida.');
+      trocar({ ...atual, marcos: [...(atual.marcos ?? []), limpo({ id: crypto.randomUUID(), nome: novo, data })] });
+    },
+    marcarMarco: (cursoId: string, id: string, feito: boolean) => {
+      const atual = curso(cursoId);
+      trocar({ ...atual, marcos: (atual.marcos ?? []).map(marco => marco.id === id ? { ...marco, feito } : marco) });
+    },
+    addHoraComplementar: (cursoId: string, entrada: Omit<HoraComplementar, 'id'>) => {
+      const atual = curso(cursoId), nome = texto(entrada.nome);
+      if (!nome) throw new Error('Diga qual foi a atividade.');
+      if (!Number.isFinite(entrada.horas) || entrada.horas <= 0 || entrada.horas > 1000) throw new Error('Informe quantas horas, até 1000.');
+      if (!chaveValida(entrada.dia)) throw new Error('Data inválida.');
+      trocar({ ...atual, horas: [...(atual.horas ?? []), { id: crypto.randomUUID(), nome, horas: entrada.horas, dia: entrada.dia }] });
+    },
+    addDocumento: (cursoId: string, nome: string, data?: string) => {
+      const atual = curso(cursoId), novo = texto(nome);
+      if (!novo) throw new Error('Dê um nome ao documento.');
+      if (data && !chaveValida(data)) throw new Error('Data inválida.');
+      trocar({ ...atual, documentos: [...(atual.documentos ?? []), limpo({ id: crypto.randomUUID(), nome: novo, data })] });
+    },
+    removerDaFormacao: (cursoId: string, lista: 'marcos' | 'horas' | 'documentos', id: string) => {
+      const atual = curso(cursoId);
+      trocar({ ...atual, [lista]: (atual[lista] ?? []).filter(item => item.id !== id) });
+    },
+    /** Orientador, horas exigidas e as ligações. Só muda o que vier; vazio tira. */
+    ligarCurso: (cursoId: string, mudanca: Partial<Pick<Curso, 'orientador' | 'horasExigidas' | 'mensalidadeId' | 'estagioId'>>) => {
+      const horas = mudanca.horasExigidas;
+      if (horas !== undefined && (!Number.isFinite(horas) || horas <= 0 || horas > 10000)) throw new Error('Informe as horas exigidas.');
+      trocar(limpo({ ...curso(cursoId), ...mudanca, ...('orientador' in mudanca ? { orientador: texto(mudanca.orientador) } : {}) }));
+    },
+    ligarLivroADisciplina: (disciplinaId: string, livroId: string, ligado: boolean) => {
+      const atual = disciplina(disciplinaId);
+      const outros = (atual.livros ?? []).filter(item => item !== livroId);
+      trocar({ ...atual, livros: ligado ? [...outros, livroId] : outros });
+    },
 
     addAnotacao: (disciplinaId: string, escrito: string) => {
       disciplina(disciplinaId);

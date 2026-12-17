@@ -328,6 +328,13 @@ export interface AppState {
   revisarConteudo: (id: string, lembrou: boolean) => void;
   removerConteudo: (id: string) => void;
   addAnotacao: (disciplinaId: string, texto: string) => void;
+  addMarco: (cursoId: string, nome: string, data?: string) => void;
+  marcarMarco: (cursoId: string, id: string, feito: boolean) => void;
+  addHoraComplementar: (cursoId: string, entrada: { nome: string; horas: number; dia: string }) => void;
+  addDocumento: (cursoId: string, nome: string, data?: string) => void;
+  removerDaFormacao: (cursoId: string, lista: 'marcos' | 'horas' | 'documentos', id: string) => void;
+  ligarCurso: (cursoId: string, mudanca: Partial<Pick<import('@/lib/liceu/tipos').Curso, 'orientador' | 'horasExigidas' | 'mensalidadeId' | 'estagioId'>>) => void;
+  ligarLivroADisciplina: (disciplinaId: string, livroId: string, ligado: boolean) => void;
   updateAnotacao: (id: string, texto: string) => void;
   anotarAula: (horarioId: string, dia: string, disciplinaId: string, texto: string) => void;
   marcarAula: (horarioId: string, dia: string, marca: import('@/lib/liceu/tipos').Marca | null, conteudo?: string) => void;

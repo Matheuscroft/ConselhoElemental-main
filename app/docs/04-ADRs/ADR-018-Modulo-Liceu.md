@@ -181,6 +181,36 @@ Sem ponto e **sem migração**: usa os tipos `conteudo` e `anotacao` de `study_i
 - **Anotação** por disciplina, ou de uma aula da grade (uma por aula, id fixo), marcada ou não. O "conteúdo do dia" da aula marcada continua como está.
 - Curso sem disciplinas visíveis (preparatório, curso curto) mostra o progresso pelos conteúdos dominados.
 
+## Fase 4: formação e ligações
+
+Sem ponto. Tudo, menos as fotos, **sem migração**: listas e campos no registro do curso e da disciplina.
+
+- **Marcos** (TCC, qualificação, defesa, artigo, simulado), com sugestões por tipo; orientador no mestrado e doutorado. Marco não é encargo e não paga.
+- **Horas complementares** com o total exigido; **certificados e diplomas** com nome e data.
+- **Ligações**, só referência: livros da Biblioteca na disciplina (sem dividir os pontos da leitura), mensalidade num item do Cofre e estágio num trabalho do Ofício.
+- **Exportar:** JSON do curso e CSV do histórico, gerados no aparelho.
+- **Créditos e optativas** não entraram em nenhuma fase.
+
+### Fotos de certificados (proposta, aguarda o "sim" de Matheus)
+
+Espaço privado novo, como o das capas, para não misturar arquivos. O código de envio, a redução da foto e a exclusão junto com a conta entram depois do SQL aplicado.
+
+```sql
+-- Liceu (ADR-018, fase 4): a private bucket for photos of certificates and diplomas. Each account only sees, sends
+-- and removes files under its own folder (`<user id>/...`). Nothing existing is changed.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('liceu', 'liceu', false, 1048576, array['image/jpeg']);
+
+create policy liceu_ver_as_proprias on storage.objects for select to authenticated
+  using (bucket_id = 'liceu' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+create policy liceu_enviar_as_proprias on storage.objects for insert to authenticated
+  with check (bucket_id = 'liceu' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+create policy liceu_apagar_as_proprias on storage.objects for delete to authenticated
+  using (bucket_id = 'liceu' and (storage.foldername(name))[1] = (select auth.uid())::text);
+```
+
 ## Respostas de Matheus (16/12/2026)
 
 Aprovada a sugestão (a primeira opção) de cada uma. Junto: a régua de tempo da sessão vale uma vez sobre o total do dia, repartido pelos minutos de cada disciplina; ponto facultativo também tira as aulas do dia.
