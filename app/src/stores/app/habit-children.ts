@@ -1,4 +1,5 @@
 /** Subciclos dos ciclos: conclusão, ordem, promoção e a soma da árvore. */
+import { podeConcluirLacos } from './lacos';
 import { completionDateKey, completionDay } from '@/lib/cycles/completion-day';
 import { applyCycleXpDelta } from '@/lib/cycles/reward-ledger';
 import { fireSparkOf } from '@/lib/domain/ledger';
@@ -308,6 +309,11 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
           ? state.cofreItens.find((item) => item.id === targetHabit.sourceRefId) : undefined;
         const contaPeriodo = conta ? metadata?.contaPeriodo ?? periodoDoCiclo(conta, completionAt) : undefined;
         if (conta ? conclusoesDoPeriodo(targetHabit, conta, contaPeriodo!).length > 0 : isHabitCompletedOnDate(targetHabit, completionAt)) {
+          return 0;
+        }
+
+        // Laços (ADR-019): once a week, and only for a week with a recorded moment, whoever asks.
+        if (targetHabit.sourceModule === 'modulo_lacos' && !podeConcluirLacos(targetHabit, state.lacosMomentos, chaveDoDia(completionAt))) {
           return 0;
         }
 

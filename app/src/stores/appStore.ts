@@ -87,7 +87,7 @@ export const useAppStore = create<AppState>()(
       ...createCofreSlice(set, get),
       ...createLiceuSlice(set, get),
       ...createChakrasSlice(set),
-      ...createLacosSlice(set),
+      ...createLacosSlice(set, get),
     });
     },
     {

@@ -8,7 +8,9 @@ export type PedidoDeJanela =
   | { tipo: 'momento'; pessoas?: string[]; grupoId?: string }
   | { tipo: 'pessoa'; id?: string; sugestao?: { apelido: string; dia: number; mes: number; compromissoId: string } }
   | { tipo: 'grupo'; id?: string }
-  | { tipo: 'role'; id?: string; pessoas?: string[]; grupoId?: string }
+  | { tipo: 'role'; id?: string; pessoas?: string[]; grupoId?: string; ideiaId?: string }
+  | { tipo: 'ideia'; id?: string; pessoas?: string[] }
+  | { tipo: 'encargo'; pessoaId: string }
   | { tipo: 'ritmo'; id: string }
   | { tipo: 'remarcar'; id: string }
   | { tipo: 'outros' }
@@ -58,4 +60,10 @@ export function lerNomesNoSantuario() {
 }
 export function guardarNomesNoSantuario(sim: boolean) {
   try { localStorage.setItem(NOMES, sim ? 'sim' : 'nao'); } catch { /* fica sem nomes */ }
+}
+
+export function criarEncargoDoLacos(pessoaId: string, title: string, dueDate?: string) {
+  const loja = useAppStore.getState();
+  const encargo = loja.addTask({ title, ...(dueDate ? { dueDate } : {}), areaId: 'area-relacionamentos', elementId: 'agua' });
+  loja.updateTask(encargo.id, { sourceModule: 'modulo_lacos', sourceRefId: pessoaId });
 }

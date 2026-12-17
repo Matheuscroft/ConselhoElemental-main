@@ -25,6 +25,10 @@ export interface Pessoa {
   guardada: boolean;
   /** Resposta opcional do cadastro, para a conta do Faz tempo enquanto não há momento. Nunca aparece como fato. */
   ultimaVezInformada?: { resposta: 'mes' | 'meses' | 'ano'; em: string };
+  /** Ideias de presente. */
+  presentes?: Presente[];
+  /** Só a referência à pessoa de Relações do Astrolábio; os dados de nascimento continuam lá. */
+  astrolabioId?: string;
   /** "Hoje não": fica no registro, para valer nos outros aparelhos. */
   hojeNaoAte?: string;
 }
@@ -42,7 +46,20 @@ export interface Grupo {
   hojeNaoAte?: string;
 }
 
-export type ItemDoLacos = Pessoa | Grupo;
+export interface Presente { id: string; texto: string; dado: boolean }
+
+/** "Um dia a gente vai": lugar, filme, restaurante, viagem. */
+export interface Ideia {
+  id: string;
+  kind: 'ideia';
+  titulo: string;
+  lugar?: string;
+  pessoas: string[];
+  /** O dia do rolê combinado a partir dela. */
+  usadaEm?: string;
+}
+
+export type ItemDoLacos = Pessoa | Grupo | Ideia;
 
 export interface Momento {
   id: string;
@@ -61,6 +78,7 @@ export interface Momento {
 
 export const pessoasDe = (itens: readonly ItemDoLacos[]) => itens.filter((item): item is Pessoa => item.kind === 'pessoa');
 export const gruposDe = (itens: readonly ItemDoLacos[]) => itens.filter((item): item is Grupo => item.kind === 'grupo');
+export const ideiasDe = (itens: readonly ItemDoLacos[]) => itens.filter((item): item is Ideia => item.kind === 'ideia');
 
 export const CIRCULOS: { id: Circulo; nome: string }[] = [
   { id: 'familia', nome: 'Família' },

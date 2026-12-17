@@ -308,7 +308,10 @@ export interface AppState {
   apagarPessoaDoLacos: (id: string) => void;
   apagarGrupoDoLacos: (id: string) => void;
   apagarMomentoDoLacos: (id: string) => void;
+  apagarIdeiaDoLacos: (id: string) => void;
   apagarTudoDoLacos: () => void;
+  colocarLacosNosCiclos: () => void;
+  tirarLacosDosCiclos: () => void;
   liceuItens: import('@/lib/liceu/tipos').ItemDoLiceu[];
   liceuRegistros: import('@/lib/liceu/tipos').RegistroDoLiceu[];
   addCurso: (entrada: import('./liceu').EntradaDeCurso) => import('@/lib/liceu/tipos').Curso;

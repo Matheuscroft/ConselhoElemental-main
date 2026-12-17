@@ -7,24 +7,46 @@ import { FazTempo } from '@/components/lacos/FazTempo';
 import { Janelas } from '@/components/lacos/Janelas';
 import { ItemDeMomento, Rolou } from '@/components/lacos/Momentos';
 import { Escolha, Ponto, Simbolo } from '@/components/lacos/Pecas';
-import { guardarNomesNoSantuario, lerNomesNoSantuario, useAbrirJanela, useLacos } from '@/components/lacos/comum';
+import { criarEncargoDoLacos, guardarNomesNoSantuario, lerNomesNoSantuario, useAbrirJanela, useLacos } from '@/components/lacos/comum';
 import { quandoSera } from '@/lib/lacos/datas';
-import { aniversariosDoTemporal, contaComoVer, esperandoResposta, maisNovosPrimeiro, proximasDatas, proximosRoles } from '@/lib/lacos/regras';
-import { CIRCULOS, gruposDe, pessoasDe, type Pessoa } from '@/lib/lacos/tipos';
+import { aniversariosDoTemporal, contaComoVer, esperandoResposta, ideiasPara, maisNovosPrimeiro, proximasDatas, proximosRoles } from '@/lib/lacos/regras';
+import { CIRCULOS, gruposDe, ideiasDe, pessoasDe, type Pessoa } from '@/lib/lacos/tipos';
+import { lacosNosCiclos } from '@/stores/app/lacos';
 import { useAppStore } from '@/stores/appStore';
 import './lacos.css';
 
 const ABAS = [{ id: 'inicio', nome: 'Início' }, { id: 'pessoas', nome: 'Pessoas' }, { id: 'roles', nome: 'Rolês' }];
+/** Só por ação da pessoa: baixa tudo do módulo num arquivo. */
+function exportar() {
+  const { lacosItens, lacosMomentos } = useAppStore.getState();
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ itens: lacosItens, momentos: lacosMomentos }, null, 2)], { type: 'application/json' }));
+  const link = Object.assign(document.createElement('a'), { href: url, download: 'lacos.json' });
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 const semAcento = (texto: string) => texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 /** Só cria o encargo se a pessoa tocar; ele pontua como qualquer outro. */
-function Presente({ apelido, quando }: { apelido: string; quando: string }) {
-  const titulo = `Comprar presente para ${apelido}`;
+function Presente({ pessoa, quando }: { pessoa: Pessoa; quando: string }) {
+  const titulo = `Comprar presente para ${pessoa.apelido}`;
   const criado = useAppStore(state => state.tasks.some(t => t.title === titulo && !t.isCompleted));
   if (criado) return <Link className="ds-elo" to="/rituais">Encargo do presente criado</Link>;
-  return <button type="button" className="ds-elo" onClick={() => useAppStore.getState().addTask({
-    title: titulo, dueDate: quando, areaId: 'area-relacionamentos', elementId: 'agua',
-  })}>Criar encargo: comprar presente</button>;
+  return <button type="button" className="ds-elo" onClick={() => criarEncargoDoLacos(pessoa.id, titulo, quando)}>Criar encargo: comprar presente</button>;
+}
+
+/** Opcional e é o único caminho dos pontos do módulo. */
+function CicloSemanal() {
+  const noCiclo = useAppStore(state => Boolean(lacosNosCiclos(state.habits)));
+  return <section className="lacos-cartao">
+    <h2>Cultivar um laço</h2>
+    <p className="lacos-nota">{noCiclo ? 'Está nos seus Ciclos. O primeiro momento registrado na semana o conclui.'
+      : 'Um ciclo semanal em Água, opcional: o primeiro momento da semana, com qualquer pessoa, o conclui. Outros na mesma semana não somam.'}</p>
+    <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => {
+      const loja = useAppStore.getState();
+      if (noCiclo) loja.tirarLacosDosCiclos(); else loja.colocarLacosNosCiclos();
+    }}>{noCiclo ? 'Tirar dos Ciclos' : 'Colocar nos Ciclos'}</button>
+  </section>;
 }
 
 function Inicio() {
@@ -48,7 +70,7 @@ function Inicio() {
           <span><strong>{d.pessoa.apelido}</strong><small>{d.nome}{d.anos ? (d.aniversario ? `, faz ${d.anos}` : `, ${d.anos} ${d.anos === 1 ? 'ano' : 'anos'}`) : ''}{d.deslocada && ' (a data é 29/02)'}</small></span>
           <em>{quandoSera(d.quando, lacos.hoje)}</em>
         </Link>
-        {d.emDias <= 7 && <Presente apelido={d.pessoa.apelido} quando={d.quando} />}
+        {d.emDias <= 7 && <Presente pessoa={d.pessoa} quando={d.quando} />}
       </li>)}</ul>}
     </section>
     <section className="lacos-cartao">
@@ -56,6 +78,7 @@ function Inicio() {
       {roles.length === 0 ? <p className="lacos-nota">Nada combinado por enquanto. Que tal marcar um café?</p>
         : <ul className="lacos-lista">{roles.slice(0, 4).map(momento => <ItemDeMomento key={momento.id} momento={momento} />)}</ul>}
     </section>
+    <CicloSemanal />
     <label className="lacos-marcar">
       <input type="checkbox" checked={nomes} onChange={e => { setNomes(e.target.checked); guardarNomesNoSantuario(e.target.checked); }} />
       <span>Mostrar apelidos no cartão do Santuário (neste aparelho)</span>
@@ -116,8 +139,33 @@ function Pessoas() {
       {guardadas.length > 0 && <details className="lacos-cartao" open={Boolean(busca)}><summary>Guardadas ({guardadas.length})</summary><Linhas pessoas={guardadas} /></details>}
     </>}
     <DoTemporal />
-    {itens.length > 0 && <button type="button" className="ds-elo" onClick={apagarTudo}>Apagar tudo do Laços</button>}
+    {itens.length > 0 && <div className="lacos-duas">
+      <button type="button" className="ds-elo" onClick={exportar}>Exportar em JSON</button>
+      <button type="button" className="ds-elo" onClick={apagarTudo}>Apagar tudo do Laços</button>
+    </div>}
   </>;
+}
+
+function Ideias() {
+  const lacos = useLacos(), abrir = useAbrirJanela();
+  const todas = ideiasDe(lacos.itens), novas = ideiasPara(lacos, []), usadas = todas.filter(i => i.usadaEm);
+  const nomes = (ids: string[]) => pessoasDe(lacos.itens).filter(p => ids.includes(p.id)).map(p => p.apelido).join(', ');
+  const apagar = (id: string, titulo: string) => abrir({
+    tipo: 'confirmar', titulo: `Apagar “${titulo}”?`, rotulo: 'Apagar ideia', texto: 'Os rolês já combinados continuam.',
+    aoConfirmar: () => useAppStore.getState().apagarIdeiaDoLacos(id),
+  });
+  return <section className="lacos-cartao">
+    <div className="lacos-cabeca"><h2>Ideias</h2><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'ideia' })}>Nova ideia</button></div>
+    {todas.length === 0 && <p className="lacos-nota">Lugares, filmes, viagens: o “um dia a gente vai” fica aqui.</p>}
+    <ul className="lacos-lista">{[...novas, ...usadas].map(i => <li key={i.id} className="lacos-ideia">
+      <p>{i.titulo}<small>{[i.lugar, nomes(i.pessoas), i.usadaEm && 'já usada'].filter(Boolean).join(' · ')}</small></p>
+      <div className="lacos-tres">
+        <button type="button" className="ds-botao" data-tipo="secundario" aria-label={`Combinar: ${i.titulo}`} onClick={() => abrir({ tipo: 'role', ideiaId: i.id, pessoas: i.pessoas })}>Combinar</button>
+        <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Editar: ${i.titulo}`} onClick={() => abrir({ tipo: 'ideia', id: i.id })}>Editar</button>
+        <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Apagar: ${i.titulo}`} onClick={() => apagar(i.id, i.titulo)}>Apagar</button>
+      </div>
+    </li>)}</ul>
+  </section>;
 }
 
 function Roles() {
@@ -131,6 +179,7 @@ function Roles() {
       <h2>Combinados</h2>
       {proximos.length ? <ul className="lacos-lista">{proximos.map(m => <ItemDeMomento key={m.id} momento={m} />)}</ul> : <p className="lacos-nota">Nada combinado por enquanto. Que tal marcar um café?</p>}
     </section>
+    <Ideias />
     <section className="lacos-cartao">
       <h2>Lembranças</h2>
       {lembrancas.length ? <ol className="lacos-lista">{lembrancas.map(m => <ItemDeMomento key={m.id} momento={m} />)}</ol> : <p className="lacos-nota">O que vocês viverem fica guardado aqui.</p>}

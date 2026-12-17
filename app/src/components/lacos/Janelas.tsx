@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { AbrirJanela, type PedidoDeJanela } from './comum';
 import { OutrosDoFazTempo } from './FazTempo';
-import { CombinarRole, FormDeGrupo, FormDePessoa, MudarRitmo, RegistrarMomento, Remarcar } from './Formularios';
+import { CombinarRole, FormDeEncargo, FormDeGrupo, FormDeIdeia, FormDePessoa, MudarRitmo, RegistrarMomento, Remarcar } from './Formularios';
 import '@/pages/lacos.css';
 
 function titulo(pedido: PedidoDeJanela): string {
@@ -12,6 +12,8 @@ function titulo(pedido: PedidoDeJanela): string {
     case 'grupo': return pedido.id ? 'Editar grupo' : 'Novo grupo';
     case 'role': return pedido.id ? 'Editar rolê' : 'Combinar um rolê';
     case 'ritmo': return 'Mudar o ritmo';
+    case 'ideia': return pedido.id ? 'Editar ideia' : 'Nova ideia';
+    case 'encargo': return 'Novo encargo';
     case 'remarcar': return 'Remarcar';
     case 'outros': return 'Também faz tempo';
     case 'confirmar': return pedido.titulo;
@@ -25,6 +27,8 @@ function Corpo({ pedido, fechar }: { pedido: PedidoDeJanela; fechar: () => void 
     case 'grupo': return <FormDeGrupo id={pedido.id} aoSalvar={fechar} />;
     case 'role': return <CombinarRole pedido={pedido} aoSalvar={fechar} />;
     case 'ritmo': return <MudarRitmo id={pedido.id} aoSalvar={fechar} />;
+    case 'ideia': return <FormDeIdeia pedido={pedido} aoSalvar={fechar} />;
+    case 'encargo': return <FormDeEncargo pessoaId={pedido.pessoaId} aoSalvar={fechar} />;
     case 'remarcar': return <Remarcar id={pedido.id} aoSalvar={fechar} />;
     case 'outros': return <OutrosDoFazTempo aoSair={fechar} />;
     case 'confirmar': return <div className="lacos-duas">

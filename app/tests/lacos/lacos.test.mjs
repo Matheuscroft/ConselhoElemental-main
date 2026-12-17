@@ -118,3 +118,50 @@ test('dois aparelhos: pessoas, grupos e momentos vão e voltam, e apagar tudo ta
   await note.sync(); await celular.sync();
   assert.deepEqual([celular.s().lacosItens.length, celular.s().lacosMomentos.length], [0, 0]);
 });
+
+const diaDeHoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+test('ciclo "Cultivar um laço": sem momento não marca; o primeiro da semana conclui, o segundo não soma e apagar o único desfaz', () => {
+  const f = fixture(), s = () => f.core.getState(), ciclo = () => s().habits.find(h => h.sourceModule === 'modulo_lacos');
+  s().guardarItemDoLacos(pessoa('Bia'));
+  s().colocarLacosNosCiclos();
+  assert.deepEqual([ciclo().recurrenceType, ciclo().recurrenceConfig.per, ciclo().elementId, ciclo().baseValue], ['PERIOD', 'week', 'agua', 5]);
+  s().completeHabit(ciclo().id, 0, new Date());
+  assert.equal(ciclo().completions.length, 0);
+  s().guardarMomentoDoLacos(momento('1', ['Bia'], { dia: diaDeHoje(), tipo: 'ligacao' }));
+  s().guardarMomentoDoLacos(momento('2', ['Bia'], { dia: diaDeHoje() }));
+  assert.equal(ciclo().completions.length, 1);
+  assert.equal(ciclo().completions[0].xpAwarded, 5);
+  s().apagarMomentoDoLacos('1');
+  assert.equal(ciclo().completions.length, 1);
+  s().apagarMomentoDoLacos('2');
+  assert.equal(ciclo().completions.length, 0);
+});
+
+test('rolê só combinado e momento de semana anterior à entrada do ciclo não concluem', () => {
+  const f = fixture(), s = () => f.core.getState(), ciclo = () => s().habits.find(h => h.sourceModule === 'modulo_lacos');
+  s().colocarLacosNosCiclos();
+  s().guardarMomentoDoLacos(momento('1', ['Bia'], { dia: diaDeHoje(), situacao: 'combinado' }));
+  s().guardarMomentoDoLacos(momento('2', ['Bia'], { dia: '2026-01-05' }));
+  assert.equal(ciclo().completions.length, 0);
+});
+
+test('ideias: as ligadas a quem vai primeiro; apagar a pessoa a tira da ideia', () => {
+  const ideia = (id, pessoas, extra = {}) => ({ id, kind: 'ideia', titulo: id, pessoas, ...extra });
+  const lacos = { itens: [ideia('cinema', []), ideia('trilha', ['Bia']), ideia('usada', ['Bia'], { usadaEm: HOJE })], momentos: [] };
+  assert.deepEqual(lib.ideiasPara(lacos, ['Bia']).map(i => i.id), ['trilha', 'cinema']);
+  assert.deepEqual(lib.semPessoa(lacos, 'Bia').itens.find(i => i.id === 'trilha').pessoas, []);
+});
+
+test('o ciclo aparece na lista da semana (Ciclos e Temporal)', async () => {
+  const saida = await build({ stdin: { contents: `export { linhasDoPeriodo } from './src/components/temporal/ListaDoPeriodo'; export { periodOf, keyOf } from './src/lib/temporal/periodo';`, resolveDir: process.cwd(), loader: 'ts' },
+    bundle: true, platform: 'node', format: 'cjs', write: false, jsx: 'automatic', loader: { '.css': 'empty' }, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
+  const m = { exports: {} };
+  const { createRequire } = await import('node:module');
+  new Function('module', 'exports', 'require', saida.outputFiles[0].text)(m, m.exports, createRequire(import.meta.url));
+  const f = fixture(), s = () => f.core.getState();
+  s().colocarLacosNosCiclos();
+  const hoje = diaDeHoje();
+  const linhas = m.exports.linhasDoPeriodo(s().tasks, plain(s().habits), m.exports.periodOf('week', hoje), hoje);
+  assert.deepEqual(linhas.map(l => [l.titulo, l.feito, l.meta.startsWith('Laços')]), [['Cultivar um laço', false, true]]);
+});

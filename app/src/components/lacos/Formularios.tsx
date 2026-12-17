@@ -1,12 +1,13 @@
 import { createElement, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { somarDias } from '@/lib/lacos/datas';
+import { ideiasPara } from '@/lib/lacos/regras';
 import {
-  CIRCULOS, RITMOS, RITMO_SUGERIDO, TIPOS_DE_MOMENTO, gruposDe, nomeDoRitmo, pessoasDe,
+  CIRCULOS, RITMOS, RITMO_SUGERIDO, TIPOS_DE_MOMENTO, gruposDe, ideiasDe, nomeDoRitmo, pessoasDe,
   type Circulo, type DataAnual, type DiasDoRitmo, type OutraData, type Ritmo, type TipoDeMomento,
 } from '@/lib/lacos/tipos';
 import { useAppStore } from '@/stores/appStore';
-import { CORES, SIMBOLOS, iconeDo, useLacos, type PedidoDeJanela } from './comum';
+import { CORES, SIMBOLOS, criarEncargoDoLacos, iconeDo, useLacos, type PedidoDeJanela } from './comum';
 import { Escolha } from './Pecas';
 
 const Erro = ({ texto }: { texto: string }) => texto ? <p className="lacos-erro" role="alert">{texto}</p> : null;
@@ -78,12 +79,15 @@ export function RegistrarMomento({ pedido, aoSalvar }: { pedido: Extract<PedidoD
 }
 
 export function CombinarRole({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJanela, { tipo: 'role' }>; aoSalvar: () => void }) {
-  const { momentos, hoje } = useLacos();
+  const lacos = useLacos(), { itens, momentos, hoje } = lacos;
   const antes = momentos.find(m => m.id === pedido.id);
+  const daIdeia = ideiasDe(itens).find(i => i.id === pedido.ideiaId);
+  const [ideiaId, setIdeiaId] = useState(daIdeia?.id);
   const [turma, setTurma] = useState(useTurmaInicial(antes?.pessoas ?? pedido.pessoas, antes?.grupoId ?? pedido.grupoId));
   const [tipo, setTipo] = useState<TipoDeMomento>(antes?.tipo ?? 'role');
-  const [titulo, setTitulo] = useState(antes?.titulo ?? ''), [dia, setDia] = useState(antes?.dia ?? somarDias(hoje, 7));
-  const [hora, setHora] = useState(antes?.hora ?? ''), [lugar, setLugar] = useState(antes?.lugar ?? ''), [erro, setErro] = useState('');
+  const [titulo, setTitulo] = useState(antes?.titulo ?? daIdeia?.titulo ?? ''), [dia, setDia] = useState(antes?.dia ?? somarDias(hoje, 7));
+  const [hora, setHora] = useState(antes?.hora ?? ''), [lugar, setLugar] = useState(antes?.lugar ?? daIdeia?.lugar ?? ''), [erro, setErro] = useState('');
+  const sugeridas = antes ? [] : ideiasPara(lacos, turma.pessoas).slice(0, 6);
   return <form className="lacos-form" onSubmit={evento => {
     evento.preventDefault();
     if (!turma.pessoas.length) return setErro('Marque com quem é o rolê.');
@@ -91,10 +95,17 @@ export function CombinarRole({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJan
     useAppStore.getState().guardarMomentoDoLacos({
       ...antes, id: antes?.id ?? crypto.randomUUID(), kind: 'momento', tipo, situacao: 'combinado', ...turma, dia, hora, titulo: titulo.trim(), lugar: lugar.trim(),
     });
+    const usada = ideiasDe(itens).find(i => i.id === ideiaId);
+    if (usada) useAppStore.getState().guardarItemDoLacos({ ...usada, usadaEm: dia });
     aoSalvar();
   }}>
     <Escolha legenda="Tipo" marcadas={[tipo]} opcoes={(['role', 'visita', 'festa', 'viagem'] as const).map(id => ({ id, nome: TIPOS_DE_MOMENTO[id] }))} aoAlternar={id => setTipo(id as TipoDeMomento)} />
     <ComQuem turma={turma} aoMudar={nova => { setTurma(nova); setErro(''); }} />
+    {sugeridas.length > 0 && <Escolha legenda="Das suas ideias" marcadas={ideiaId ? [ideiaId] : []} opcoes={sugeridas.map(i => ({ id: i.id, nome: i.titulo }))}
+      aoAlternar={id => {
+        const ideia = sugeridas.find(i => i.id === id)!;
+        setIdeiaId(id); setTitulo(ideia.titulo); setLugar(ideia.lugar ?? '');
+      }} />}
     <label>O que vai ser<input value={titulo} maxLength={80} placeholder="Ex.: café na praça" onChange={e => setTitulo(e.target.value)} /></label>
     <div className="lacos-duas">
       <label>Dia<input type="date" min={hoje} value={dia} onChange={e => setDia(e.target.value)} /></label>
@@ -134,8 +145,8 @@ function CampoRitmo({ ritmo, aoMudar, soFrequencia }: { ritmo: Ritmo; aoMudar: (
 
 export function MudarRitmo({ id, aoSalvar }: { id: string; aoSalvar: () => void }) {
   const item = useLacos().itens.find(outro => outro.id === id);
-  const [ritmo, setRitmo] = useState<Ritmo>(item?.ritmo ?? null);
-  if (!item) return null;
+  const [ritmo, setRitmo] = useState<Ritmo>(item && item.kind !== 'ideia' ? item.ritmo : null);
+  if (!item || item.kind === 'ideia') return null;
   return <form className="lacos-form" onSubmit={evento => { evento.preventDefault(); useAppStore.getState().guardarItemDoLacos({ ...item, ritmo }); aoSalvar(); }}>
     <p className="lacos-nota">De quanto em quanto tempo você gostaria de estar perto? É só para lembrar você.</p>
     <CampoRitmo ritmo={ritmo} aoMudar={setRitmo} soFrequencia={item.kind === 'grupo'} />
@@ -247,5 +258,42 @@ export function FormDeGrupo({ id, aoSalvar }: { id?: string; aoSalvar: () => voi
     <CampoRitmo ritmo={ritmo} aoMudar={setRitmo} soFrequencia />
     <Erro texto={erro} />
     <button type="submit" className="ds-botao" data-tipo="primario">{antes ? 'Salvar' : 'Criar grupo'}</button>
+  </form>;
+}
+
+export function FormDeIdeia({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJanela, { tipo: 'ideia' }>; aoSalvar: () => void }) {
+  const { itens } = useLacos();
+  const antes = ideiasDe(itens).find(i => i.id === pedido.id);
+  const [titulo, setTitulo] = useState(antes?.titulo ?? ''), [lugar, setLugar] = useState(antes?.lugar ?? '');
+  const [pessoas, setPessoas] = useState(antes?.pessoas ?? pedido.pessoas ?? []), [erro, setErro] = useState('');
+  const opcoes = pessoasDe(itens).filter(p => !p.guardada || pessoas.includes(p.id));
+  return <form className="lacos-form" noValidate onSubmit={evento => {
+    evento.preventDefault();
+    if (!titulo.trim()) return setErro('O que vocês querem fazer?');
+    useAppStore.getState().guardarItemDoLacos({ ...antes, id: antes?.id ?? crypto.randomUUID(), kind: 'ideia', titulo: titulo.trim(), lugar: lugar.trim(), pessoas });
+    aoSalvar();
+  }}>
+    <label>Um dia a gente vai…<input value={titulo} maxLength={80} required placeholder="Ex.: trilha da cachoeira" onChange={e => setTitulo(e.target.value)} /></label>
+    <label>Lugar (opcional)<input value={lugar} maxLength={80} onChange={e => setLugar(e.target.value)} /></label>
+    {opcoes.length > 0 && <Escolha legenda="Com quem (opcional)" varias marcadas={pessoas} opcoes={opcoes.map(p => ({ id: p.id, nome: p.apelido }))} aoAlternar={id => setPessoas(lista => alternarEm(lista, id))} />}
+    <Erro texto={erro} />
+    <button type="submit" className="ds-botao" data-tipo="primario">{antes ? 'Salvar' : 'Guardar ideia'}</button>
+  </form>;
+}
+
+/** Um encargo comum, ligado à pessoa: pontua como qualquer outro. */
+export function FormDeEncargo({ pessoaId, aoSalvar }: { pessoaId: string; aoSalvar: () => void }) {
+  const [titulo, setTitulo] = useState(''), [dia, setDia] = useState(''), [erro, setErro] = useState('');
+  const { hoje } = useLacos();
+  return <form className="lacos-form" noValidate onSubmit={evento => {
+    evento.preventDefault();
+    if (!titulo.trim()) return setErro('O que precisa ser feito?');
+    criarEncargoDoLacos(pessoaId, titulo.trim(), dia || undefined);
+    aoSalvar();
+  }}>
+    <label>O que fazer<input value={titulo} maxLength={120} required placeholder="Ex.: ligar para o dentista com ela" onChange={e => setTitulo(e.target.value)} /></label>
+    <label>Para quando (opcional)<input type="date" min={hoje} value={dia} onChange={e => setDia(e.target.value)} /></label>
+    <Erro texto={erro} />
+    <button type="submit" className="ds-botao" data-tipo="primario">Criar encargo</button>
   </form>;
 }

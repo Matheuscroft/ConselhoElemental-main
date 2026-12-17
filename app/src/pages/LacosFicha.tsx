@@ -5,6 +5,7 @@ import { Janelas } from '@/components/lacos/Janelas';
 import { ItemDeMomento, LinhaDoTempo, Rolou } from '@/components/lacos/Momentos';
 import { ParaLembrar, Ponto, Simbolo } from '@/components/lacos/Pecas';
 import { useAbrirJanela, useLacos } from '@/components/lacos/comum';
+import { Encargos, Presentes, NoAstrolabio } from '@/components/lacos/DaPessoa';
 import { dataCurta, diaDaSemana, diaEMes, faz, proximaOcorrencia, quandoSera } from '@/lib/lacos/datas';
 import { momentosSoCom, proximosRoles, ultimaVezFalou, ultimaVezJuntos, ultimaVezViu } from '@/lib/lacos/regras';
 import { CIRCULOS, TIPOS_DE_MOMENTO, gruposDe, nomeDoRitmo, pessoasDe, type DataAnual, type Grupo, type Momento, type Pessoa } from '@/lib/lacos/tipos';
@@ -47,6 +48,8 @@ function DaPessoa({ pessoa }: { pessoa: Pessoa }) {
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'role', pessoas: [pessoa.id] })}>Combinar um rolê</button>
     </div>}
     <section className="lacos-cartao"><h2>Para lembrar</h2><ParaLembrar itens={pessoa.lembrar} exemplo="Ex.: não come camarão" aoMudar={lembrar => guardar({ lembrar })} /></section>
+    <section className="lacos-cartao"><h2>Ideias de presente</h2><Presentes itens={pessoa.presentes ?? []} aoMudar={presentes => guardar({ presentes })} /></section>
+    <Encargos pessoa={pessoa} />
     <section className="lacos-cartao" aria-label="Sobre">
       <dl className="lacos-fatos">
         <div><dt>Vocês se viram</dt><dd>{faz(ultimaVezViu(lacos, pessoa.id), lacos.hoje)}</dd></div>
@@ -57,6 +60,7 @@ function DaPessoa({ pessoa }: { pessoa: Pessoa }) {
       </dl>
     </section>
     <section className="lacos-cartao"><h2>Linha do tempo</h2><LinhaDoTempo momentos={lacos.momentos.filter(m => m.pessoas.includes(pessoa.id))} /></section>
+    <NoAstrolabio pessoa={pessoa} aoMudar={astrolabioId => guardar({ astrolabioId })} />
     <div className="lacos-duas">
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => guardar({ guardada: !pessoa.guardada })}>{pessoa.guardada ? 'Tirar do guardado' : 'Guardar'}</button>
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={apagar}>Apagar pessoa</button>

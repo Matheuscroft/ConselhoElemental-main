@@ -1,6 +1,6 @@
 /** Regras do Laços (ADR-019): a última vez, Faz tempo, as datas e o que apagar leva junto. Puro. */
 import { diasEntre, duracao, proximaOcorrencia, somarDias } from './datas';
-import { gruposDe, pessoasDe, type DataAnual, type Grupo, type ItemDoLacos, type Momento, type Pessoa, type TipoDeMomento } from './tipos';
+import { gruposDe, ideiasDe, pessoasDe, type DataAnual, type Grupo, type ItemDoLacos, type Momento, type Pessoa, type TipoDeMomento } from './tipos';
 
 export interface Lacos { itens: readonly ItemDoLacos[]; momentos: readonly Momento[] }
 
@@ -99,7 +99,8 @@ export const momentosSoCom = (momentos: readonly Momento[], pessoaId: string) =>
 export function semPessoa(lacos: Lacos, id: string) {
   const apagados = new Set(momentosSoCom(lacos.momentos, id).map(m => m.id));
   return {
-    itens: lacos.itens.filter(item => item.id !== id).map(item => item.kind === 'grupo' && item.membros.includes(id) ? { ...item, membros: item.membros.filter(m => m !== id) } : item),
+    itens: lacos.itens.filter(item => item.id !== id).map(item => item.kind === 'grupo' && item.membros.includes(id) ? { ...item, membros: item.membros.filter(m => m !== id) }
+      : item.kind === 'ideia' && item.pessoas.includes(id) ? { ...item, pessoas: item.pessoas.filter(p => p !== id) } : item),
     momentos: lacos.momentos.filter(m => !apagados.has(m.id)).map(m => m.pessoas.includes(id) ? { ...m, pessoas: m.pessoas.filter(p => p !== id) } : m),
   };
 }
@@ -114,6 +115,24 @@ export const semGrupo = (lacos: Lacos, id: string) => ({
     return solto;
   }),
 });
+
+/** Ideias ainda não usadas: as ligadas a quem vai primeiro. */
+export function ideiasPara(lacos: Lacos, pessoas: readonly string[]) {
+  const ligada = (ids: string[]) => ids.some(id => pessoas.includes(id)) ? 0 : 1;
+  return ideiasDe(lacos.itens).filter(i => !i.usadaEm).sort((a, b) => ligada(a.pessoas) - ligada(b.pessoas) || a.titulo.localeCompare(b.titulo, 'pt-BR'));
+}
+
+/** Segunda a domingo (ADR-009). */
+export function semanaDe(dia: string) {
+  const [a, m, d] = dia.split('-').map(Number);
+  const de = somarDias(dia, -((new Date(Date.UTC(a, m - 1, d)).getUTCDay() + 6) % 7));
+  return { de, ate: somarDias(de, 6) };
+}
+/** Os momentos que aconteceram na semana do dia: o primeiro conclui o ciclo "Cultivar um laço". */
+export const aconteceramNaSemana = (momentos: readonly Momento[], dia: string) => {
+  const { de, ate } = semanaDe(dia);
+  return momentos.filter(m => m.situacao === 'aconteceu' && m.dia >= de && m.dia <= ate).sort(porDia);
+};
 
 /** Os compromissos anuais "Aniversário: …" que o Temporal já criou, para trazer para o Laços. */
 export const aniversariosDoTemporal = <T extends { id: string; title: string; recurrence: string; date: Date | string }>(compromissos: readonly T[]) =>

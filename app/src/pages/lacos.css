@@ -77,3 +77,5 @@
 .lacos-estrela { position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%); border-radius: 999px; }
 .lacos-estrela i { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; transform: translate(-50%, -50%); border-radius: 999px; background: #E4F6FB; box-shadow: 0 0 12px 3px rgb(139 206 227 / .55); }
 .lacos .lacos-estrela small { position: absolute; left: 50%; top: 28px; max-width: 4.5rem; transform: translateX(-50%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ds-text-micro); }
+.lacos-ideia { display: grid; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--ds-fio); }
+.lacos-dado > span { text-decoration: line-through; color: rgb(var(--el-muted)); }
