@@ -110,7 +110,8 @@ Cartão `mare` no painel (`src/lib/santuario/painel.ts`, `src/components/santuar
    - cruzamentos com treino, hidratação, Botica e Leitura;
    - fase da Lua como curiosidade, sem efeito mecânico (capítulo de astrologia);
    - eixo de energia: segunda régua opcional (não é arrasto 2D), que também muda a água; emoções filtradas pelo quadrante, com "Mostrar mais"; padrões de energia (quadrantes e cruzamentos);
-   - lembrete opcional à noite: fica para o Web Push de todos os módulos, em outra ocasião (Matheus, 09/12/2026).
+   - lembrete opcional à noite: fica para o Web Push de todos os módulos, em outra ocasião (Matheus, 09/12/2026). Em 17/12/2026 (Fábio) a hora já se escolhe nos ajustes, guardada só no aparelho; o aviso chega quando o Web Push for ligado.
+   - interface nova (Fábio, 17/12/2026): a figura é uma flor viva que também serve de controle, um eixo por gesto (lados = humor, vertical = energia); as réguas continuam, e o registro passa a ter três passos em tela cheia.
 3. **Extras (Matheus aprovou os três em 09/12/2026):**
    - **Exportar** em CSV ou JSON, só por ação da pessoa; a nota fica fora, a menos que ela marque.
    - **Reflexão com IA** a pedido: o botão existe e mostra "ainda não está disponível" enquanto o app não tiver IA (`IA_DISPONIVEL` em `lib/mare/reflexao.ts`). Quando houver: mostrar antes o que vai, nota só se marcada, sem diagnóstico, resposta não guardada. **Matheus, 14/12/2026: a IA será implementada futuramente; até lá, funcionalidade futura.**
