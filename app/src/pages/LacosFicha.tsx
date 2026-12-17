@@ -5,6 +5,7 @@ import { Janelas } from '@/components/lacos/Janelas';
 import { ItemDeMomento, LinhaDoTempo, Rolou } from '@/components/lacos/Momentos';
 import { ParaLembrar, Ponto, Simbolo } from '@/components/lacos/Pecas';
 import { useAbrirJanela, useLacos } from '@/components/lacos/comum';
+import { Festa } from '@/components/lacos/Festa';
 import { Encargos, Presentes, NoAstrolabio } from '@/components/lacos/DaPessoa';
 import { dataCurta, diaDaSemana, diaEMes, faz, proximaOcorrencia, quandoSera } from '@/lib/lacos/datas';
 import { momentosSoCom, proximosRoles, ultimaVezFalou, ultimaVezJuntos, ultimaVezViu } from '@/lib/lacos/regras';
@@ -138,6 +139,7 @@ function DoMomento({ momento }: { momento: Momento }) {
       {grupo && <Link className="lacos-item" to={`/lacos/grupo/${grupo.id}`}><Simbolo grupo={grupo} /><span><strong>{grupo.nome}</strong></span></Link>}
       {pessoas.length ? <Fichas pessoas={pessoas} /> : <p className="lacos-nota">Ninguém marcado.</p>}
     </section>
+    {momento.tipo === 'festa' && <Festa momento={momento} />}
     <button type="button" className="ds-elo" onClick={apagar}>Apagar momento</button>
   </>;
 }

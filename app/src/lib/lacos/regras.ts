@@ -93,7 +93,9 @@ export function comQuem(lacos: Lacos, momento: Momento): string {
 
 /** Os momentos que eram só com essa pessoa: os que saem junto com ela. */
 export const momentosSoCom = (momentos: readonly Momento[], pessoaId: string) =>
-  momentos.filter(m => m.pessoas.length === 1 && m.pessoas[0] === pessoaId);
+  momentos.filter(m => m.pessoas.length === 1 && m.pessoas[0] === pessoaId
+    // Uma festa com outros convidados ou com lista não era só dessa pessoa.
+    && !m.itens?.length && !m.convidados?.some(c => c.pessoaId !== pessoaId));
 
 /** Apagar a pessoa a tira dos grupos e dos momentos com mais gente. */
 export function semPessoa(lacos: Lacos, id: string) {
@@ -101,7 +103,8 @@ export function semPessoa(lacos: Lacos, id: string) {
   return {
     itens: lacos.itens.filter(item => item.id !== id).map(item => item.kind === 'grupo' && item.membros.includes(id) ? { ...item, membros: item.membros.filter(m => m !== id) }
       : item.kind === 'ideia' && item.pessoas.includes(id) ? { ...item, pessoas: item.pessoas.filter(p => p !== id) } : item),
-    momentos: lacos.momentos.filter(m => !apagados.has(m.id)).map(m => m.pessoas.includes(id) ? { ...m, pessoas: m.pessoas.filter(p => p !== id) } : m),
+    momentos: lacos.momentos.filter(m => !apagados.has(m.id)).map(m => !m.pessoas.includes(id) && !m.convidados?.some(c => c.pessoaId === id) ? m
+      : { ...m, pessoas: m.pessoas.filter(p => p !== id), ...(m.convidados ? { convidados: m.convidados.filter(c => c.pessoaId !== id) } : {}) }),
   };
 }
 
@@ -133,6 +136,26 @@ export const aconteceramNaSemana = (momentos: readonly Momento[], dia: string) =
   const { de, ate } = semanaDe(dia);
   return momentos.filter(m => m.situacao === 'aconteceu' && m.dia >= de && m.dia <= ate).sort(porDia);
 };
+
+/** Os anos que têm lembranças, do mais novo ao mais antigo; o de hoje sempre entra. */
+export const anosComLembrancas = (momentos: readonly Momento[], hoje: string) =>
+  [...new Set([hoje, ...momentos.filter(m => m.situacao === 'aconteceu').map(m => m.dia)].map(dia => dia.slice(0, 4)))].sort().reverse();
+
+/** O que aconteceu num ano, por mês e por dia. Conta momentos, nunca pessoas. */
+export function anoEmLembrancas(momentos: readonly Momento[], ano: string) {
+  const doAno = momentos.filter(m => m.situacao === 'aconteceu' && m.dia.startsWith(`${ano}-`)).sort(porDia);
+  const tipos = new Map<TipoDeMomento, number>();
+  const meses: { mes: number; dias: { dia: string; momentos: Momento[] }[] }[] = [];
+  for (const m of doAno) {
+    tipos.set(m.tipo, (tipos.get(m.tipo) ?? 0) + 1);
+    const mes = Number(m.dia.slice(5, 7));
+    if (meses.at(-1)?.mes !== mes) meses.push({ mes, dias: [] });
+    const dias = meses.at(-1)!.dias;
+    if (dias.at(-1)?.dia !== m.dia) dias.push({ dia: m.dia, momentos: [] });
+    dias.at(-1)!.momentos.push(m);
+  }
+  return { total: doAno.length, porTipo: [...tipos], meses };
+}
 
 /** Os compromissos anuais "Aniversário: …" que o Temporal já criou, para trazer para o Laços. */
 export const aniversariosDoTemporal = <T extends { id: string; title: string; recurrence: string; date: Date | string }>(compromissos: readonly T[]) =>

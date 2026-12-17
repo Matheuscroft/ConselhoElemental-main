@@ -181,7 +181,7 @@ function Roles() {
     </section>
     <Ideias />
     <section className="lacos-cartao">
-      <h2>Lembranças</h2>
+      <div className="lacos-cabeca"><h2>Lembranças</h2><Link className="ds-elo" to="/lacos/ano">Ver o ano</Link></div>
       {lembrancas.length ? <ol className="lacos-lista">{lembrancas.map(m => <ItemDeMomento key={m.id} momento={m} />)}</ol> : <p className="lacos-nota">O que vocês viverem fica guardado aqui.</p>}
     </section>
   </>;

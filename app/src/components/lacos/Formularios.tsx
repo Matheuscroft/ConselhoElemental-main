@@ -90,7 +90,7 @@ export function CombinarRole({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJan
   const sugeridas = antes ? [] : ideiasPara(lacos, turma.pessoas).slice(0, 6);
   return <form className="lacos-form" onSubmit={evento => {
     evento.preventDefault();
-    if (!turma.pessoas.length) return setErro('Marque com quem é o rolê.');
+    if (!turma.pessoas.length && tipo !== 'festa') return setErro('Marque com quem é o rolê.');
     if (!dia || dia < hoje) return setErro('Escolha um dia de hoje em diante.');
     useAppStore.getState().guardarMomentoDoLacos({
       ...antes, id: antes?.id ?? crypto.randomUUID(), kind: 'momento', tipo, situacao: 'combinado', ...turma, dia, hora, titulo: titulo.trim(), lugar: lugar.trim(),

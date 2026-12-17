@@ -40,6 +40,7 @@
 .lacos .ds-botao { padding-inline: 10px; }
 .lacos-somar { display: flex; gap: 8px; min-width: 0; }
 .lacos-somar input { flex: 1; }
+.lacos .lacos-linha select { width: auto; flex: none; }
 .lacos-somar .ds-botao { flex: none; }
 
 .lacos-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }

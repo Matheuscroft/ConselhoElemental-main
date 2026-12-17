@@ -67,3 +67,11 @@ export function criarEncargoDoLacos(pessoaId: string, title: string, dueDate?: s
   const encargo = loja.addTask({ title, ...(dueDate ? { dueDate } : {}), areaId: 'area-relacionamentos', elementId: 'agua' });
   loja.updateTask(encargo.id, { sourceModule: 'modulo_lacos', sourceRefId: pessoaId });
 }
+
+/** Um item da festa virando encargo comum; devolve o id dele. */
+export function criarEncargoDaFesta(title: string, dia: string): string {
+  const loja = useAppStore.getState(), hoje = dailyDateKey(new Date());
+  const encargo = loja.addTask({ title, ...(dia >= hoje ? { dueDate: dia } : {}), areaId: 'area-relacionamentos', elementId: 'agua' });
+  loja.updateTask(encargo.id, { sourceModule: 'modulo_lacos' });
+  return encargo.id;
+}

@@ -165,3 +165,19 @@ test('o ciclo aparece na lista da semana (Ciclos e Temporal)', async () => {
   const linhas = m.exports.linhasDoPeriodo(s().tasks, plain(s().habits), m.exports.periodOf('week', hoje), hoje);
   assert.deepEqual(linhas.map(l => [l.titulo, l.feito, l.meta.startsWith('Laços')]), [['Cultivar um laço', false, true]]);
 });
+
+test('festa: apagar uma pessoa a tira dos convidados e não leva a festa que tem outros', () => {
+  const festa = momento('f', ['Bia'], { tipo: 'festa', convidados: [{ id: 'c1', pessoaId: 'Bia', resposta: 'vai' }, { id: 'c2', nome: 'Primo do Léo', resposta: 'talvez' }] });
+  const fica = lib.semPessoa({ itens: [pessoa('Bia')], momentos: [festa, momento('so', ['Bia'])] }, 'Bia');
+  assert.deepEqual(fica.momentos.map(m => [m.id, m.pessoas, m.convidados.map(c => c.id)]), [['f', [], ['c2']]]);
+});
+
+test('o ano em lembranças: só o que aconteceu, por mês e por dia, sem contar pessoas', () => {
+  const momentos = [momento('1', ['Bia'], { dia: '2026-03-02' }), momento('2', ['Caio'], { dia: '2026-03-02', tipo: 'ligacao' }),
+    momento('3', ['Bia'], { dia: '2026-09-10' }), momento('4', ['Bia'], { dia: '2025-01-01' }), momento('5', ['Bia'], { dia: '2026-12-30', situacao: 'combinado' })];
+  const ano = lib.anoEmLembrancas(momentos, '2026');
+  assert.equal(ano.total, 3);
+  assert.deepEqual(ano.porTipo, [['role', 2], ['ligacao', 1]]);
+  assert.deepEqual(ano.meses.map(m => [m.mes, m.dias.map(d => d.momentos.map(x => x.id))]), [[3, [['1', '2']]], [9, [['3']]]]);
+  assert.deepEqual(lib.anosComLembrancas(momentos, HOJE), ['2026', '2025']);
+});

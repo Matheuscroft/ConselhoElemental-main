@@ -74,7 +74,17 @@ export interface Momento {
   nota?: string;
   pessoas: string[];
   grupoId?: string;
+  /** Só nas festas. */
+  convidados?: Convidado[];
+  itens?: ItemDaFesta[];
+  /** Ids de saídas do Cofre: o valor mora lá. */
+  gastos?: string[];
 }
+
+export type RespostaDoConvite = 'convidei' | 'vai' | 'talvez' | 'nao';
+/** Alguém do Laços (`pessoaId`) ou só um nome. */
+export interface Convidado { id: string; pessoaId?: string; nome?: string; resposta: RespostaDoConvite }
+export interface ItemDaFesta { id: string; texto: string; feito: boolean; encargoId?: string }
 
 export const pessoasDe = (itens: readonly ItemDoLacos[]) => itens.filter((item): item is Pessoa => item.kind === 'pessoa');
 export const gruposDe = (itens: readonly ItemDoLacos[]) => itens.filter((item): item is Grupo => item.kind === 'grupo');
