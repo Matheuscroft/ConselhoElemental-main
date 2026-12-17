@@ -125,7 +125,8 @@ function DomainWorkspace({ elementId, areaId }: { elementId?: string; areaId?: s
         const isOficioSubarea = subarea.id === 'sub-profissao-oficio';
         const isRepousoSubarea = subarea.id === 'sub-sono-rotina';
         const isCaldeiraoSubarea = subarea.id === 'sub-nutricao-alimentacao-saudavel';
-        const dedicatedPath = isOraculoSubarea ? '/oraculo' : isChakrasSubarea ? '/chakras' : isCaldeiraoSubarea ? '/caldeirao' : isRepousoSubarea ? '/repouso' : isOficioSubarea ? '/oficio' : isMareSubarea ? '/mare' : isLivrosSubarea ? '/biblioteca' : isIdiomasSubarea ? '/idiomas' : isBoticaSubarea ? '/botica' : isYogaSubarea ? '/dominios/yoga' : isCalisteniaSubarea ? '/dominios/calistenia' : isHidratacaoSubarea ? '/hidratacao' : null;
+        const isLacosSubarea = subarea.id.startsWith('sub-relacionamentos-') || subarea.id.startsWith('sub-familia-');
+        const dedicatedPath = isLacosSubarea ? '/lacos' : isOraculoSubarea ? '/oraculo' : isChakrasSubarea ? '/chakras' : isCaldeiraoSubarea ? '/caldeirao' : isRepousoSubarea ? '/repouso' : isOficioSubarea ? '/oficio' : isMareSubarea ? '/mare' : isLivrosSubarea ? '/biblioteca' : isIdiomasSubarea ? '/idiomas' : isBoticaSubarea ? '/botica' : isYogaSubarea ? '/dominios/yoga' : isCalisteniaSubarea ? '/dominios/calistenia' : isHidratacaoSubarea ? '/hidratacao' : null;
         const linkedTaskCount = tasks.filter((task) =>
           task.subareaId === subarea.id ||
           task.subareaSecondaryId1 === subarea.id ||

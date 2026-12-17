@@ -298,6 +298,17 @@ export interface AppState {
 
   // ========== COFRE (src/stores/app/cofre.ts) ==========
   // Liceu (ADR-018).
+  // Laços (ADR-019).
+  lacosItens: import('@/lib/lacos/tipos').ItemDoLacos[];
+  lacosMomentos: import('@/lib/lacos/tipos').Momento[];
+  guardarItemDoLacos: (item: import('@/lib/lacos/tipos').ItemDoLacos) => void;
+  guardarMomentoDoLacos: (momento: import('@/lib/lacos/tipos').Momento) => void;
+  hojeNaoNoLacos: (alvo: import('@/lib/lacos/regras').Alvo) => void;
+  jaNosFalamosNoLacos: (alvo: import('@/lib/lacos/regras').Alvo) => boolean;
+  apagarPessoaDoLacos: (id: string) => void;
+  apagarGrupoDoLacos: (id: string) => void;
+  apagarMomentoDoLacos: (id: string) => void;
+  apagarTudoDoLacos: () => void;
   liceuItens: import('@/lib/liceu/tipos').ItemDoLiceu[];
   liceuRegistros: import('@/lib/liceu/tipos').RegistroDoLiceu[];
   addCurso: (entrada: import('./liceu').EntradaDeCurso) => import('@/lib/liceu/tipos').Curso;

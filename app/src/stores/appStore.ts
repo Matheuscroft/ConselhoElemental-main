@@ -34,6 +34,7 @@ import { createAstrologiaSlice } from './app/astrologia';
 import { createCofreSlice } from './app/cofre';
 import { createLiceuSlice } from './app/liceu';
 import { createChakrasSlice } from './app/chakras';
+import { createLacosSlice } from './app/lacos';
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -86,6 +87,7 @@ export const useAppStore = create<AppState>()(
       ...createCofreSlice(set, get),
       ...createLiceuSlice(set, get),
       ...createChakrasSlice(set),
+      ...createLacosSlice(set),
     });
     },
     {
@@ -141,6 +143,8 @@ export const useAppStore = create<AppState>()(
         leiturasDosChakras: state.leiturasDosChakras,
         liceuItens: state.liceuItens,
         liceuRegistros: state.liceuRegistros,
+        lacosItens: state.lacosItens,
+        lacosMomentos: state.lacosMomentos,
       }),
     }
   )
