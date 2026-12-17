@@ -1,7 +1,7 @@
 ---
 title: "ADR-019: Módulo Laços (família, amor, amigos e rolês)"
 date: "2026-12-17"
-status: "Aprovado por Matheus em 17/12/2026 (nome, pontos, Faz tempo, ritmo, Já nos falamos e Santuário); fase 1 construída no branch feat/lacos, não publicada. SQL aprovado e aplicado em 17/12/2026"
+status: "Aprovado por Matheus em 17/12/2026 (nome, pontos, Faz tempo, ritmo, Já nos falamos e Santuário); fase 1 publicada em 17/12/2026. SQL aprovado e aplicado em 17/12/2026"
 ---
 
 # ADR-019: Módulo Laços (família, amor, amigos e rolês)

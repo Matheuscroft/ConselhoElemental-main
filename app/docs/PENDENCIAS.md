@@ -325,3 +325,12 @@ Cursos, escola, faculdade e pós, com aulas nos Ciclos, provas e tarefas como en
 3. [x] **Fase 2, notas, faltas e calendário.** Publicada em 16/12/2026, sem pontos e sem migração; Matheus aprovou os padrões do ADR-018 (média 7, mudando quando precisar). **Falta:** usar com um curso de verdade.
 4. [x] **Fase 3, conteúdos e anotações.** Publicada em 17/12/2026 com o ok de Matheus, sem pontos e sem migração; regras no ADR-018. **Falta:** usar com um curso de verdade.
 5. [x] **Fase 4, formação e ligações** (Biblioteca, Cofre, Ofício). Publicada em 17/12/2026 com o ok de Matheus, sem pontos; SQL das fotos de certificados aplicado. **Falta:** testar a foto com a conta, num celular de verdade. Créditos e optativas da graduação não entraram em nenhuma fase.
+
+## W. Laços: família, amor, amigos e rolês (Matheus, 17/12/2026)
+
+Módulo de Água para as relações: pessoas, aniversários, rolês combinados, lembranças e quem a pessoa não vê faz tempo. Sem nota nem ranking de ninguém. Desenho, SQL e perguntas em [ADR-019](04-ADRs/ADR-019-Modulo-Lacos.md).
+
+0. [x] **Aprovação do desenho** — ADR-019 aprovado por Matheus em 17/12/2026: nome, pontos, Faz tempo, ritmo, Já nos falamos e Santuário. SQL aprovado e aplicado em 17/12/2026.
+1. [x] **Fase 1, base** (publicada em 17/12/2026) — pessoas, círculos e grupos (panelinhas), aniversários e datas, momentos e rolês, Faz tempo, Temporal, cartão no Santuário e sincronização.
+2. [ ] **Fase 2, cuidado** — ideias de rolê e de presente, encargos ligados, ciclo semanal opcional, ligação com o Astrolábio e exportação.
+3. [ ] **Fase 3, festas e memória** — convidados, lista e gasto, o ano em lembranças e a Maré ao lado.
