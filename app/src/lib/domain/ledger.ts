@@ -16,6 +16,7 @@
 import { localDateKey, readClosedDays, type DueItem } from './day-close';
 import { recordedShares } from '../cycles/area-split';
 import { diaSemAula } from '../liceu/grade';
+import { MODULO_DA_ENFERMARIA, diaCancelado } from '../enfermaria/regras';
 import type { ItemDoLiceu, RegistroDoLiceu } from '../liceu/tipos';
 import { semArea } from '../areas/sem-area';
 import { AREAS_WITH_SUBAREAS } from '../../constants/areas-with-subareas';
@@ -381,6 +382,9 @@ function dayEvents(core: Data): LedgerEvent[] {
         const aulas = ciclos.get(item.ref.slice('habit:'.length));
         if (aulas?.sourceModule === 'modulo_liceu' && aulas.sourceRefId === 'aulas'
           && diaSemAula(list(core.liceuItens) as unknown as ItemDoLiceu[], list(core.liceuRegistros) as unknown as RegistroDoLiceu[], close.id as string)) continue;
+        // Enfermaria: a day the clinic cancelled leaves the count, unless it was done anyway (Matheus, 17/12/2026, ADR-020).
+        if (aulas?.sourceModule === MODULO_DA_ENFERMARIA && typeof aulas.sourceRefId === 'string' && !done(item.ref, close.id as string)
+          && diaCancelado(list(core.saudeRegistros), aulas.sourceRefId, close.id as string)) continue;
         const entry = occurrences.get(item.ref) ?? { days: [], since: [], times: [], element: element(item.element) };
         entry.days.push(close.id as string);
         entry.since.push(item.since);

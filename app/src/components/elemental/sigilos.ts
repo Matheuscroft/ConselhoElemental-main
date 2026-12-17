@@ -203,6 +203,12 @@ export const SIGILOS: Record<string, Sigilo> = {
     nucleo: 'M5.5 11v3a6.5 6.5 0 0 0 13 0v-3Z',
     ornamento: 'M9 3.5L8 5.5L10 7L9 8.5 M15 3.5L14 5.5L16 7L15 8.5 M12 2h.01',
   },
+  // A enfermaria: a cruz de pontas redondas, com o pulso atravessando.
+  enfermaria: {
+    traco: 'M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6Z M2 12h4.5l1.5-2.5 2 5 1.5-2.5h2.5',
+    nucleo: 'M10.5 10.5h3v3h-3Z',
+    ornamento: 'M3.5 3.5h.01 M20.5 3.5h.01 M3.5 20.5h.01 M20.5 20.5h.01',
+  },
   // Os laços: duas voltas que se cruzam sobre a água.
   lacos: {
     traco: 'M9 5.5a5 5 0 1 0 0 10 5 5 0 1 0 0-10Z M15 5.5a5 5 0 1 0 0 10 5 5 0 1 0 0-10Z M5 20a3.5 2 0 0 1 7 0 3.5 2 0 0 0 7 0',

@@ -1,0 +1,61 @@
+import { Link, useParams } from 'react-router-dom';
+import { AppLayout } from '@/components/layout';
+import { Janelas } from '@/components/enfermaria/Janelas';
+import { Escolha, ItemDeAtendimento } from '@/components/enfermaria/Pecas';
+import { useAbrirJanela, useEnfermaria } from '@/components/enfermaria/comum';
+import { especialidade, nomeDoLocal, quemCuida } from '@/lib/enfermaria/corpo';
+import { cicloDoAtendimento, proximoDiaDoCiclo, quando, situacaoDe } from '@/lib/enfermaria/regras';
+import { SITUACOES, atendimentosDe, notasDe, problemasDe, profissionaisDe, type SituacaoDoProblema } from '@/lib/enfermaria/tipos';
+import { useAppStore } from '@/stores/appStore';
+import './enfermaria.css';
+
+const mes = (desde: string) => desde.length === 7 ? `${desde.slice(5, 7)}/${desde.slice(0, 4)}` : desde;
+
+function Conteudo() {
+  const { id = '' } = useParams(), estado = useEnfermaria(), abrir = useAbrirJanela();
+  const problema = problemasDe(estado.itens).find(p => p.id === id);
+  if (!problema) return <div className="elemental-system enf">
+    <p className="enf-nota enf-topo">Este problema não está mais aqui.</p>
+    <Link className="ds-elo" to="/enfermaria">Voltar à Enfermaria</Link>
+  </div>;
+  const ligados = atendimentosDe(estado.registros).filter(a => a.problemas.includes(id));
+  const notas = notasDe(estado.registros).filter(n => n.problemaId === id).sort((a, b) => b.dia.localeCompare(a.dia));
+  const quem = profissionaisDe(estado.itens).find(p => p.id === problema.profissionalId);
+  const diaDe = (a: (typeof ligados)[number]) => {
+    if (!a.repete) return a.dia;
+    const ciclo = cicloDoAtendimento(estado.habits, a.id);
+    return ciclo ? proximoDiaDoCiclo(ciclo, estado.hoje) : undefined;
+  };
+  const mudar = (situacao: SituacaoDoProblema) => useAppStore.getState().guardarItemDaEnfermaria({ ...problema, situacao });
+  return <div className="elemental-system enf">
+    <Link className="ds-elo enf-voltar" to="/enfermaria">Enfermaria</Link>
+    <header className="enf-ficha-topo">
+      <div><h1>{problema.nome}</h1>
+        <p>{[nomeDoLocal(problema.local), ...problema.afeta.map(a => `afeta ${nomeDoLocal(a).toLowerCase()}`)].join(' · ')}</p>
+        <p>{[problema.desde && `desde ${mes(problema.desde)}`, especialidade(problema.especialidade)?.nome, quem?.nome].filter(Boolean).join(' · ')}</p>
+      </div>
+      <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'problema', id })}>Editar</button>
+    </header>
+    <section className="enf-cartao">
+      <Escolha legenda="Situação" marcadas={[problema.situacao]} opcoes={SITUACOES.map(s => ({ id: s.id, nome: s.nome }))} aoAlternar={id => mudar(id as SituacaoDoProblema)} />
+    </section>
+    <section className="enf-cartao">
+      <div className="enf-cabeca"><h2>Atendimentos</h2><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'atendimento', problemaId: id, especialidade: problema.especialidade, profissionalId: problema.profissionalId })}>Marcar</button></div>
+      {ligados.length ? <ul className="enf-lista">{ligados.map(a => <ItemDeAtendimento key={a.id} atendimento={a} dia={diaDe(a)} hora={a.hora} situacao={a.repete ? undefined : situacaoDe(estado, a)} />)}</ul>
+        : <p className="enf-nota">Nenhum ainda. Quem costuma cuidar: {quemCuida(problema.local.parte).slice(0, 3).map(e => e.nome).join(', ')}.</p>}
+    </section>
+    <section className="enf-cartao">
+      <div className="enf-cabeca"><h2>Anotações</h2><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'nota', problemaId: id })}>Anotar</button></div>
+      {notas.length ? <ol className="enf-lista">{notas.map(n => <li key={n.id}><button type="button" className="enf-item" onClick={() => abrir({ tipo: 'nota', problemaId: id, id: n.id })}>
+        <span><small>{quando(n.dia, estado.hoje)}</small><span className="enf-texto-livre">{n.texto}</span></span>
+      </button></li>)}</ol> : <p className="enf-nota">Como está, o que piorou, o que ajudou: uma linha por dia já basta.</p>}
+    </section>
+  </div>;
+}
+
+/** Um problema, com os atendimentos e as anotações dele. O endereço leva só o id. */
+export function EnfermariaProblema() {
+  return <AppLayout><Janelas><Conteudo /></Janelas></AppLayout>;
+}
+
+export default EnfermariaProblema;

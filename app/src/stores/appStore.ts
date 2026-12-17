@@ -35,6 +35,7 @@ import { createCofreSlice } from './app/cofre';
 import { createLiceuSlice } from './app/liceu';
 import { createChakrasSlice } from './app/chakras';
 import { createLacosSlice } from './app/lacos';
+import { createEnfermariaSlice } from './app/enfermaria';
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -88,6 +89,7 @@ export const useAppStore = create<AppState>()(
       ...createLiceuSlice(set, get),
       ...createChakrasSlice(set),
       ...createLacosSlice(set, get),
+      ...createEnfermariaSlice(set, get),
     });
     },
     {
@@ -145,6 +147,8 @@ export const useAppStore = create<AppState>()(
         liceuRegistros: state.liceuRegistros,
         lacosItens: state.lacosItens,
         lacosMomentos: state.lacosMomentos,
+        saudeItens: state.saudeItens,
+        saudeRegistros: state.saudeRegistros,
       }),
     }
   )

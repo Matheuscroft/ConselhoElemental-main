@@ -126,7 +126,9 @@ function DomainWorkspace({ elementId, areaId }: { elementId?: string; areaId?: s
         const isRepousoSubarea = subarea.id === 'sub-sono-rotina';
         const isCaldeiraoSubarea = subarea.id === 'sub-nutricao-alimentacao-saudavel';
         const isLacosSubarea = subarea.id.startsWith('sub-relacionamentos-') || subarea.id.startsWith('sub-familia-');
-        const dedicatedPath = isLacosSubarea ? '/lacos' : isOraculoSubarea ? '/oraculo' : isChakrasSubarea ? '/chakras' : isCaldeiraoSubarea ? '/caldeirao' : isRepousoSubarea ? '/repouso' : isOficioSubarea ? '/oficio' : isMareSubarea ? '/mare' : isLivrosSubarea ? '/biblioteca' : isIdiomasSubarea ? '/idiomas' : isBoticaSubarea ? '/botica' : isYogaSubarea ? '/dominios/yoga' : isCalisteniaSubarea ? '/dominios/calistenia' : isHidratacaoSubarea ? '/hidratacao' : null;
+        // Enfermaria (ADR-020): check-ups, exames, saúde bucal, visão, coluna e hormonal. A Botica segue com remédios e pele.
+        const isEnfermariaSubarea = ['sub-saude-fisica-checkup', 'sub-saude-fisica-exames', 'sub-saude-fisica-bucal', 'sub-saude-fisica-visao', 'sub-saude-fisica-coluna', 'sub-saude-fisica-hormonal'].includes(subarea.id);
+        const dedicatedPath = isEnfermariaSubarea ? '/enfermaria' : isLacosSubarea ? '/lacos' : isOraculoSubarea ? '/oraculo' : isChakrasSubarea ? '/chakras' : isCaldeiraoSubarea ? '/caldeirao' : isRepousoSubarea ? '/repouso' : isOficioSubarea ? '/oficio' : isMareSubarea ? '/mare' : isLivrosSubarea ? '/biblioteca' : isIdiomasSubarea ? '/idiomas' : isBoticaSubarea ? '/botica' : isYogaSubarea ? '/dominios/yoga' : isCalisteniaSubarea ? '/dominios/calistenia' : isHidratacaoSubarea ? '/hidratacao' : null;
         const linkedTaskCount = tasks.filter((task) =>
           task.subareaId === subarea.id ||
           task.subareaSecondaryId1 === subarea.id ||

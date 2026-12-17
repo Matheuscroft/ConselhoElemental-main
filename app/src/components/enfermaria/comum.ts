@@ -1,0 +1,58 @@
+import { createContext, useContext, useMemo } from 'react';
+import { useCalendarioLocal } from '@/components/oficio/useCalendarioLocal';
+import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import type { EspecialidadeId, Local } from '@/lib/enfermaria/corpo';
+import type { EstadoDaEnfermaria } from '@/lib/enfermaria/regras';
+import type { SituacaoDoProblema, TipoDeAtendimento } from '@/lib/enfermaria/tipos';
+import { useAppStore } from '@/stores/appStore';
+
+export type PedidoDeJanela =
+  | { tipo: 'parte'; local: Local }
+  | { tipo: 'problema'; id?: string; local?: Local; especialidade?: EspecialidadeId }
+  | { tipo: 'atendimento'; id?: string; problemaId?: string; tipoDeAtendimento?: TipoDeAtendimento; especialidade?: EspecialidadeId; retornoDe?: string; profissionalId?: string }
+  | { tipo: 'profissional'; id?: string }
+  | { tipo: 'nota'; problemaId: string; id?: string }
+  | { tipo: 'remarcar'; id: string }
+  | { tipo: 'apagar-problema'; id: string }
+  | { tipo: 'privacidade' }
+  | { tipo: 'confirmar'; titulo: string; texto: string; rotulo: string; cancelar?: string; aoConfirmar: () => void };
+
+export const AbrirJanela = createContext<(pedido: PedidoDeJanela) => void>(() => {});
+export const useAbrirJanela = () => useContext(AbrirJanela);
+
+/** O que a Enfermaria lê da loja, mais o dia de hoje (que muda à meia-noite). */
+export function useEnfermaria(): EstadoDaEnfermaria & { hoje: string } {
+  const itens = useAppStore(state => state.saudeItens), registros = useAppStore(state => state.saudeRegistros);
+  const tasks = useAppStore(state => state.tasks), habits = useAppStore(state => state.habits);
+  useCalendarioLocal();
+  const hoje = dailyDateKey(new Date());
+  return useMemo(() => ({ itens, registros, tasks, habits: habits as unknown as EstadoDaEnfermaria['habits'], hoje }), [itens, registros, tasks, habits, hoje]);
+}
+
+/** Endereços só com o id: nome de problema, parte ou especialidade nunca vão na URL. */
+export const enderecoDoProblema = (id: string) => `/enfermaria/problema/${encodeURIComponent(id)}`;
+
+// O aviso de privacidade é lido uma vez por aparelho. Quem já tem dados na conta não o vê de novo.
+const AVISO = 'enfermaria-aviso-lido';
+export function avisoLido(): boolean {
+  try { return localStorage.getItem(AVISO) === 'sim'; } catch { return false; }
+}
+export function marcarAvisoLido() {
+  try { localStorage.setItem(AVISO, 'sim'); } catch { /* sem armazenamento: vale só nesta visita */ }
+}
+
+/** Cor de cada situação no boneco e nos selos. A forma (cheio, pontos, listras, contorno) também diz, além da cor. */
+export const COR_DA_SITUACAO: Record<SituacaoDoProblema, string> = {
+  ativo: '#F5AD83', investigando: '#DFCEF6', recuperacao: '#A3CE9B', acompanhando: '#8BCEE3', resolvido: '#AAB4C4',
+};
+
+export const Hoje = () => dailyDateKey(new Date());
+
+/** Só por ação da pessoa: baixa tudo do módulo num arquivo. */
+export function exportarEnfermaria() {
+  const { saudeItens, saudeRegistros } = useAppStore.getState();
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ itens: saudeItens, registros: saudeRegistros }, null, 2)], { type: 'application/json' }));
+  const link = Object.assign(document.createElement('a'), { href: url, download: 'enfermaria.json' });
+  link.click();
+  URL.revokeObjectURL(url);
+}

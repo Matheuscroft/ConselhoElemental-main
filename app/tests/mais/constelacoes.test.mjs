@@ -25,7 +25,7 @@ test('a distribuição do briefing', () => {
   assert.deepEqual(visiveis('fogo'), ['invocar', 'rituais', 'jornadas', 'grandes-obras', 'oficio', 'forja', 'cassino']);
   assert.deepEqual(visiveis('ar'), ['grimorio', 'biblioteca', 'idiomas', 'liceu', 'panorama', 'mapa', 'laboratorio']);
   assert.deepEqual(visiveis('agua'), ['ciclos', 'hidratacao', 'mare', 'temporal', 'lua', 'estacoes', 'astrolabio', 'oraculo', 'chakras', 'lacos']);
-  assert.deepEqual(visiveis('terra'), ['santuario', 'pilares', 'repouso', 'caldeirao', 'cofre', 'treinos']);
+  assert.deepEqual(visiveis('terra'), ['santuario', 'pilares', 'repouso', 'caldeirao', 'cofre', 'treinos', 'enfermaria']);
   assert.ok(c.ehLatente('treinos-historico') && c.ehLatente('fitness') && !c.ehLatente('treinos'));
 });
 
@@ -41,7 +41,7 @@ test("conjurar('') coincide com o filtro padrão e nada acende", () => {
   assert.deepEqual(ids(r.visiveis).sort(), ids(filterNavigationRoutes(APP_ROUTES, '')).sort());
   assert.deepEqual(r.acesas, []);
   assert.equal(r.primeira, null);
-  assert.deepEqual(r.contagemPorElemento, { fogo: 7, ar: 7, agua: 10, terra: 6 });
+  assert.deepEqual(r.contagemPorElemento, { fogo: 7, ar: 7, agua: 10, terra: 7 });
   assert.ok(!ids(r.visiveis).includes('treinos-historico'));
 });
 

@@ -6,6 +6,7 @@ import type { TemporalCommitment, TemporalEvent } from '@/lib/temporal/selectors
 import { TemporalReminderControl } from '@/components/reminders/TemporalReminderControl';
 import { dateToInput } from '@/lib/temporal/recurrence';
 import { LacosDoDia, doDiaNoLacos } from '@/components/lacos/LacosDoDia';
+import { EnfermariaDoDia, doDiaNaEnfermaria } from '@/components/enfermaria/EnfermariaDoDia';
 import { AulasDoDia } from '@/components/liceu/AulasDoDia';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { aulasDoDia, aulasRegistradas } from '@/lib/liceu/grade';
@@ -36,6 +37,8 @@ export function TemporalDayAgenda({ date, events, commitments, returnTo }: {
   const temAula = aulasDoDia(liceuItens, dailyDateKey(date)).length > 0 || aulasRegistradas(liceuRegistros, dailyDateKey(date)).length > 0;
   const lacosItens = useAppStore(state => state.lacosItens), lacosMomentos = useAppStore(state => state.lacosMomentos);
   const temLacos = doDiaNoLacos(lacosItens ?? [], lacosMomentos ?? [], date).length > 0;
+  const saudeRegistros = useAppStore(state => state.saudeRegistros);
+  const temEnfermaria = doDiaNaEnfermaria(saudeRegistros ?? [], date).length > 0;
   return <div className="temporal-day-agenda">
     <section aria-labelledby={`${id}-agenda`}>
       <div className="temporal-agenda-heading"><h3 id={`${id}-agenda`}><CalendarDays size={19} aria-hidden="true" />Na agenda</h3><span>{agenda.length} {agenda.length === 1 ? 'item' : 'itens'}</span></div>
@@ -53,6 +56,10 @@ export function TemporalDayAgenda({ date, events, commitments, returnTo }: {
     {temLacos && <section aria-labelledby={`${id}-lacos`}>
       <div className="temporal-agenda-heading"><h3 id={`${id}-lacos`}>Laços</h3></div>
       <LacosDoDia date={date} />
+    </section>}
+    {temEnfermaria && <section aria-labelledby={`${id}-enfermaria`}>
+      <div className="temporal-agenda-heading"><h3 id={`${id}-enfermaria`}>Enfermaria</h3></div>
+      <EnfermariaDoDia date={date} />
     </section>}
     {events.length > 0 && <details className="temporal-day-history"><summary><span><Check size={18} aria-hidden="true" />{events.length} {events.length === 1 ? 'registro de conclusão' : 'registros de conclusão'}</span><ChevronDown size={18} aria-hidden="true" /></summary>
       <ul className="temporal-agenda-list">{events.map(event => <li key={event.id}><div><i className="temporal-agenda-marca" data-fonte="feito" aria-hidden="true" /><span><strong>{event.title}</strong><small>{event.sourceType === 'task' ? 'Encargo' : 'Ciclo'} · {event.score.toLocaleString('pt-BR')} pontos registrados</small></span><Check size={18} aria-hidden="true" /></div></li>)}</ul>

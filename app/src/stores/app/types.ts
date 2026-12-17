@@ -312,6 +312,20 @@ export interface AppState {
   apagarTudoDoLacos: () => void;
   colocarLacosNosCiclos: () => void;
   tirarLacosDosCiclos: () => void;
+  // Enfermaria (ADR-020).
+  saudeItens: import('@/lib/enfermaria/tipos').ItemDaEnfermaria[];
+  saudeRegistros: import('@/lib/enfermaria/tipos').RegistroDaEnfermaria[];
+  guardarItemDaEnfermaria: (item: import('@/lib/enfermaria/tipos').ItemDaEnfermaria) => void;
+  guardarAtendimento: (atendimento: import('@/lib/enfermaria/tipos').Atendimento, agenda?: import('./enfermaria').AgendaDoAtendimento) => import('@/lib/enfermaria/tipos').Atendimento;
+  responderAtendimento: (id: string, resposta: import('./enfermaria').RespostaDoAtendimento, dia?: string) => void;
+  voltarAtendimento: (id: string, dia?: string) => void;
+  remarcarAtendimento: (id: string, dia: string, hora?: string) => void;
+  apagarAtendimentoDaEnfermaria: (id: string) => void;
+  guardarNotaDaEnfermaria: (nota: import('@/lib/enfermaria/tipos').Nota) => void;
+  apagarNotaDaEnfermaria: (id: string) => void;
+  apagarProblemaDaEnfermaria: (id: string, levarAtendimentos: boolean) => void;
+  apagarProfissionalDaEnfermaria: (id: string) => void;
+  apagarTudoDaEnfermaria: () => void;
   liceuItens: import('@/lib/liceu/tipos').ItemDoLiceu[];
   liceuRegistros: import('@/lib/liceu/tipos').RegistroDoLiceu[];
   addCurso: (entrada: import('./liceu').EntradaDeCurso) => import('@/lib/liceu/tipos').Curso;

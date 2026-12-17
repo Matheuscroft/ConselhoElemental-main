@@ -1,0 +1,127 @@
+/**
+ * Enfermaria (ADR-020). `saudeItens` guarda problemas e profissionais (`health_items`); `saudeRegistros`, os atendimentos
+ * e as notas (`health_records`). Puro: sem loja, armazenamento ou rede.
+ *
+ * Dado de saúde: nome de problema, parte do corpo, especialidade e profissional não vão em URL, log nem notificação.
+ * O endereço de um registro leva só o id.
+ */
+import type { EspecialidadeId, Local } from './corpo';
+
+export type SituacaoDoProblema = 'ativo' | 'investigando' | 'recuperacao' | 'acompanhando' | 'resolvido';
+
+/** Na ordem em que valem quando vários problemas estão na mesma parte. */
+export const SITUACOES: ReadonlyArray<{ id: SituacaoDoProblema; nome: string; explica: string }> = [
+  { id: 'ativo', nome: 'Ativo', explica: 'Está acontecendo agora.' },
+  { id: 'investigando', nome: 'Investigando', explica: 'Ainda sem nome certo, em exames ou consultas.' },
+  { id: 'recuperacao', nome: 'Em recuperação', explica: 'Melhorando, em tratamento ou reabilitação.' },
+  { id: 'acompanhando', nome: 'Acompanhando', explica: 'Crônico ou controlado, com cuidado de rotina.' },
+  { id: 'resolvido', nome: 'Resolvido', explica: 'Passou. Fica no histórico.' },
+];
+export const nomeDaSituacao = (id: SituacaoDoProblema) => SITUACOES.find(item => item.id === id)?.nome ?? '';
+
+export interface Problema {
+  id: string;
+  kind: 'problema';
+  /** Como a pessoa chama: "ombro travando", "hérnia de disco". */
+  nome: string;
+  local: Local;
+  /** Outras partes que ele afeta. Na hérnia de disco: a coluna lombar é o local, e a perna, afetada. */
+  afeta: Local[];
+  situacao: SituacaoDoProblema;
+  /** AAAA ou AAAA-MM: só o ano ou o mês, quando a pessoa lembra. */
+  desde?: string;
+  especialidade?: EspecialidadeId;
+  profissionalId?: string;
+  /** AAAA-MM-DD, o dia do cadastro. */
+  criadoEm: string;
+}
+
+export interface Profissional {
+  id: string;
+  kind: 'profissional';
+  nome: string;
+  especialidade?: EspecialidadeId;
+  local?: string;
+  telefone?: string;
+}
+
+export type ItemDaEnfermaria = Problema | Profissional;
+
+export type TipoDeAtendimento = 'consulta' | 'retorno' | 'exame' | 'sessao' | 'procedimento' | 'pronto_atendimento';
+export const TIPOS_DE_ATENDIMENTO: Record<TipoDeAtendimento, string> = {
+  consulta: 'Consulta', retorno: 'Retorno', exame: 'Exame', sessao: 'Sessão', procedimento: 'Procedimento ou cirurgia', pronto_atendimento: 'Pronto atendimento',
+};
+/**
+ * Os que pagam (Matheus, 17/12/2026): entram na rotina como encargo, quando são únicos, ou como ciclo, quando se repetem.
+ * Procedimento, cirurgia e pronto atendimento ficam só como registro, para o app não premiar a doença.
+ */
+export const TIPOS_QUE_PAGAM: ReadonlySet<TipoDeAtendimento> = new Set(['consulta', 'retorno', 'exame', 'sessao']);
+
+/**
+ * `a_marcar`: ainda sem dia (um retorno, por exemplo), com prazo opcional. `marcado`: tem dia. Os outros dizem o que houve.
+ * Com encargo, quem diz se foi é o encargo: concluído é "Fui".
+ */
+export type SituacaoDoAtendimento = 'a_marcar' | 'marcado' | 'aconteceu' | 'nao_fui' | 'cancelado';
+
+export interface Atendimento {
+  id: string;
+  kind: 'atendimento';
+  tipo: TipoDeAtendimento;
+  situacao: SituacaoDoAtendimento;
+  /** O nome que aparece nos Ciclos, nos Encargos e no Temporal. Sem ele, só o tipo ("Consulta"). */
+  titulo?: string;
+  /** AAAA-MM-DD. No que se repete, o primeiro dia. */
+  dia?: string;
+  /** HH:MM */
+  hora?: string;
+  /** Só no que está a marcar: até quando marcar. */
+  prazo?: string;
+  especialidade?: EspecialidadeId;
+  profissionalId?: string;
+  local?: string;
+  /** Ids dos problemas ligados. */
+  problemas: string[];
+  /** O que perguntar. */
+  perguntas?: string;
+  /** O que foi dito. */
+  dito?: string;
+  /** O encargo do atendimento único que paga. */
+  encargoId?: string;
+  /** Repete: o ciclo dele tem `sourceRefId` igual a este id. Cada dia do ciclo é um atendimento. */
+  repete?: boolean;
+  /** O atendimento que pediu este retorno. */
+  retornoDe?: string;
+}
+
+/**
+ * Um dia de um atendimento que se repete em que a pessoa não foi ou a clínica cancelou. "Fui" não precisa de registro:
+ * é a conclusão do ciclo naquele dia. O id é `<atendimento>:<dia>`, igual em todos os aparelhos.
+ */
+export interface DiaDoCiclo {
+  id: string;
+  kind: 'atendimento';
+  de: string;
+  dia: string;
+  situacao: 'nao_fui' | 'cancelado';
+}
+
+export interface Nota {
+  id: string;
+  kind: 'nota';
+  problemaId: string;
+  /** AAAA-MM-DD */
+  dia: string;
+  texto: string;
+}
+
+export type RegistroDaEnfermaria = Atendimento | DiaDoCiclo | Nota;
+
+export const problemasDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Problema => item.kind === 'problema');
+export const profissionaisDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Profissional => item.kind === 'profissional');
+export const ehDiaDoCiclo = (registro: RegistroDaEnfermaria): registro is DiaDoCiclo => registro.kind === 'atendimento' && 'de' in registro;
+export const atendimentosDe = (registros: readonly RegistroDaEnfermaria[]) =>
+  registros.filter((item): item is Atendimento => item.kind === 'atendimento' && !('de' in item));
+export const diasDoCicloDe = (registros: readonly RegistroDaEnfermaria[]) => registros.filter(ehDiaDoCiclo);
+export const notasDe = (registros: readonly RegistroDaEnfermaria[]) => registros.filter((item): item is Nota => item.kind === 'nota');
+
+export const idDoDiaDoCiclo = (atendimentoId: string, dia: string) => `${atendimentoId}:${dia}`;
