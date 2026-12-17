@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
 import { BlocoDaDisciplina, Colar } from '@/components/liceu/BlocoDaDisciplina';
 import { CalendarioDoCurso, Historico, RegrasDeAprovacao } from '@/components/liceu/CalendarioDoCurso';
+import { ParaRevisar } from '@/components/liceu/Conteudos';
 import { JanelaDoCurso } from '@/components/liceu/JanelaDoCurso';
 import { dataCurta, tentar } from '@/components/liceu/comum';
 import { SITUACOES_DA_DISCIPLINA, SITUACOES_DO_CURSO, cursosDe, disciplinasDe, periodosDe, progressoDoCurso, tipoDe, type Curso, type Disciplina, type Periodo } from '@/lib/liceu/tipos';
@@ -53,6 +54,7 @@ export function LiceuCurso() {
           }}>Concluir curso</button>}
       </div>
       <p className="liceu-nota" role="status">{mensagem}</p>
+      <ParaRevisar disciplinas={disciplinas} />
 
       {unica ? <><div className="ds-secao"><h2>Aulas e tarefas</h2></div><div className="liceu-cartao"><BlocoDaDisciplina curso={curso} disciplina={unica} /></div></> : <>
         {periodos.map(periodo => <section key={periodo.id}>

@@ -6,11 +6,12 @@
  */
 import {
   AREA_ESTUDOS, disciplinasDe, tipoDe, temaSugerido,
-  type Curso, type Disciplina, type Horario, type ItemDoLiceu, type Licao, type Marca, type Periodo, type Recesso, type RegistroDeAula, type RegistroDeEstudo, type RegistroDoLiceu,
+  type Anotacao, type Conteudo, type Curso, type Disciplina, type EstadoDoConteudo, type Horario, type ItemDoLiceu, type Licao, type Marca, type Periodo, type Recesso, type RegistroDeAula, type RegistroDeEstudo, type RegistroDoLiceu,
 } from '@/lib/liceu/tipos';
 import { aulasDoDia, diasComAula, horaValida, idDaAula, minutosDoHorario } from '@/lib/liceu/grade';
 import { diaDeAulas, diaDeEstudo, estudosDoDia, type TipoDeEncargo } from '@/lib/liceu/registros';
 import { regrasDe, type Regras } from '@/lib/liceu/notas';
+import { comEstado, idDaAnotacaoDeAula, revisado } from '@/lib/liceu/conteudos';
 import { BASE_DA_SESSAO, REGRA_DO_LICEU, pontosDaAula } from '@/lib/liceu/pontos';
 import { applyCycleXpDelta } from '@/lib/cycles/reward-ledger';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
@@ -51,6 +52,10 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
   const trocar = (novo: ItemDoLiceu) => set(state => ({ liceuItens: state.liceuItens.map(outro => outro.id === novo.id ? novo : outro) }));
   const guardar = (...novos: ItemDoLiceu[]) => set(state => ({ liceuItens: [...state.liceuItens, ...novos] }));
   const apagarItens = (ids: ReadonlySet<string>) => set(state => ({ liceuItens: state.liceuItens.filter(outro => !ids.has(outro.id)) }));
+
+  const conteudo = (id: string) => item<Conteudo>(id, 'conteudo', 'Conteúdo não encontrado.');
+  const DA_DISCIPLINA: ReadonlySet<ItemDoLiceu['kind']> = new Set(['horario', 'licao', 'conteudo', 'anotacao']);
+  const textoDaAnotacao = (valor: string) => valor.trim().slice(0, 10000);
 
   const validarHorario = (entrada: { diaDaSemana: number; inicio: string; fim: string }) => {
     if (!horaValida(entrada.inicio) || !horaValida(entrada.fim) || !minutosDoHorario(entrada.inicio, entrada.fim)) throw new Error('Informe o começo e o fim da aula.');
@@ -206,7 +211,7 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
       const disciplinas = new Set(disciplinasDe(get().liceuItens, id).map(outra => outra.id));
       apagarItens(new Set(get().liceuItens.filter(outro => outro.id === id || disciplinas.has(outro.id)
         || ((outro.kind === 'periodo' || outro.kind === 'recesso') && outro.paiId === id)
-        || ((outro.kind === 'horario' || outro.kind === 'licao') && disciplinas.has(outro.paiId))).map(outro => outro.id)));
+        || (DA_DISCIPLINA.has(outro.kind) && 'paiId' in outro && disciplinas.has(outro.paiId))).map(outro => outro.id)));
       acertarCicloDeAulas();
     },
 
@@ -305,7 +310,7 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
 
     removerDisciplina: (id: string) => {
       disciplina(id);
-      apagarItens(new Set(get().liceuItens.filter(outro => outro.id === id || ((outro.kind === 'horario' || outro.kind === 'licao') && outro.paiId === id)).map(outro => outro.id)));
+      apagarItens(new Set(get().liceuItens.filter(outro => outro.id === id || (DA_DISCIPLINA.has(outro.kind) && 'paiId' in outro && outro.paiId === id)).map(outro => outro.id)));
       acertarCicloDeAulas();
     },
 
@@ -405,6 +410,44 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
       trocar(assistida ? { ...resto, assistidaEm: dailyDateKey(new Date()) } : resto);
     },
     removerLicao: (id: string) => apagarItens(new Set([id])),
+
+    addConteudos: (disciplinaId: string, titulos: readonly string[]): number => {
+      disciplina(disciplinaId);
+      const jaTem = get().liceuItens.filter((outro): outro is Conteudo => outro.kind === 'conteudo' && outro.paiId === disciplinaId);
+      const nomes = new Set(jaTem.map(outro => outro.titulo.toLowerCase()));
+      const inicio = jaTem.reduce((maior, outro) => Math.max(maior, outro.ordem), 0);
+      const novos: Conteudo[] = linhas(titulos).filter(titulo => !nomes.has(titulo.toLowerCase()) && !!nomes.add(titulo.toLowerCase()))
+        .map((titulo, i) => ({ id: crypto.randomUUID(), kind: 'conteudo', paiId: disciplinaId, titulo, ordem: inicio + i + 1, estado: 'nao-vi' }));
+      if (!novos.length) throw new Error('Escreva um conteúdo que ainda não esteja na lista.');
+      guardar(...novos);
+      return novos.length;
+    },
+    estadoDoConteudo: (id: string, estado: EstadoDoConteudo) => trocar(comEstado(conteudo(id), estado, dailyDateKey(new Date()))),
+    revisarConteudo: (id: string, lembrou: boolean) => trocar(revisado(conteudo(id), lembrou, dailyDateKey(new Date()))),
+    removerConteudo: (id: string) => apagarItens(new Set([id])),
+
+    addAnotacao: (disciplinaId: string, escrito: string) => {
+      disciplina(disciplinaId);
+      const novo = textoDaAnotacao(escrito);
+      if (!novo) throw new Error('Escreva a anotação.');
+      guardar({ id: crypto.randomUUID(), kind: 'anotacao', paiId: disciplinaId, dia: dailyDateKey(new Date()), texto: novo });
+    },
+    /** Vazio apaga. */
+    updateAnotacao: (id: string, escrito: string) => {
+      const atual = item<Anotacao>(id, 'anotacao', 'Anotação não encontrada.');
+      const novo = textoDaAnotacao(escrito);
+      if (novo) trocar({ ...atual, texto: novo }); else apagarItens(new Set([id]));
+    },
+    /** A anotação de uma aula da grade, marcada ou não. Vazio apaga. */
+    anotarAula: (horarioId: string, dia: string, disciplinaId: string, escrito: string) => {
+      disciplina(disciplinaId);
+      if (!chaveValida(dia)) throw new Error('Dia inválido.');
+      const id = idDaAnotacaoDeAula(horarioId, dia), novo = textoDaAnotacao(escrito);
+      const existe = get().liceuItens.some(outro => outro.id === id);
+      if (!novo) { if (existe) apagarItens(new Set([id])); return; }
+      const anotacao: Anotacao = { id, kind: 'anotacao', paiId: disciplinaId, dia, horarioId, texto: novo };
+      if (existe) trocar(anotacao); else guardar(anotacao);
+    },
 
     /** Fui, faltei ou não teve; `null` tira a marca. */
     marcarAula: (horarioId: string, dia: string, marca: Marca | null, conteudo?: string) => {

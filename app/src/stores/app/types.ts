@@ -323,6 +323,13 @@ export interface AppState {
   addLicoes: (disciplinaId: string, titulos: readonly string[]) => number;
   marcarLicao: (id: string, assistida: boolean) => void;
   removerLicao: (id: string) => void;
+  addConteudos: (disciplinaId: string, titulos: readonly string[]) => number;
+  estadoDoConteudo: (id: string, estado: import('@/lib/liceu/tipos').EstadoDoConteudo) => void;
+  revisarConteudo: (id: string, lembrou: boolean) => void;
+  removerConteudo: (id: string) => void;
+  addAnotacao: (disciplinaId: string, texto: string) => void;
+  updateAnotacao: (id: string, texto: string) => void;
+  anotarAula: (horarioId: string, dia: string, disciplinaId: string, texto: string) => void;
   marcarAula: (horarioId: string, dia: string, marca: import('@/lib/liceu/tipos').Marca | null, conteudo?: string) => void;
   registrarEstudoDoLiceu: (dia: string, disciplinaId: string | null, minutos: number) => void;
   removerEstudo: (id: string) => void;

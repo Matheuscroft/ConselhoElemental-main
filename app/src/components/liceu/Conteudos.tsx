@@ -1,0 +1,82 @@
+import { useState } from 'react';
+import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { ESTADOS_DO_CONTEUDO, anotacoesDe, conteudosDe, paraRevisar } from '@/lib/liceu/conteudos';
+import type { Anotacao, Disciplina, EstadoDoConteudo } from '@/lib/liceu/tipos';
+import { useAppStore } from '@/stores/appStore';
+import { Colar } from './BlocoDaDisciplina';
+import { dataCurta, tentar } from './comum';
+
+/** Os tópicos da disciplina e em que pé está cada um. */
+export function Conteudos({ disciplina }: { disciplina: Disciplina }) {
+  const itens = useAppStore(state => state.liceuItens);
+  const lista = conteudosDe(itens, disciplina.id);
+  const loja = useAppStore.getState();
+  return <details>
+    <summary>Conteúdos{lista.length ? ` (domino ${lista.filter(item => item.estado === 'domino').length} de ${lista.length})` : ''}</summary>
+    <div className="liceu-form">
+      {lista.map(item => <div key={item.id} className="liceu-linha liceu-conteudo">
+        <span>{item.titulo}{item.proxima ? <small> · revisão {dataCurta(item.proxima)}</small> : null}</span>
+        <span className="liceu-acoes">
+          <select aria-label={`Estado de ${item.titulo}`} value={item.estado} onChange={e => loja.estadoDoConteudo(item.id, e.target.value as EstadoDoConteudo)}>
+            {ESTADOS_DO_CONTEUDO.map(estado => <option key={estado.id} value={estado.id}>{estado.nome}</option>)}
+          </select>
+          <button type="button" className="ds-elo" aria-label={`Apagar ${item.titulo}`} onClick={() => loja.removerConteudo(item.id)}>Apagar</button>
+        </span>
+      </div>)}
+      <Colar rotulo="Conteúdos, um por linha" botao="Adicionar conteúdos" aoColar={linhas => loja.addConteudos(disciplina.id, linhas)} />
+    </div>
+  </details>;
+}
+
+/** As anotações da disciplina, com as das aulas, da mais nova para a mais antiga. */
+export function Anotacoes({ disciplina }: { disciplina: Disciplina }) {
+  const itens = useAppStore(state => state.liceuItens);
+  const [erro, setErro] = useState('');
+  const lista = anotacoesDe(itens, disciplina.id);
+  const loja = useAppStore.getState();
+  const apagar = (item: Anotacao) => { if (window.confirm('Apagar esta anotação?')) loja.updateAnotacao(item.id, ''); };
+  return <details>
+    <summary>Anotações ({lista.length})</summary>
+    <div className="liceu-form">
+      <form className="liceu-form" onSubmit={evento => {
+        evento.preventDefault();
+        const formulario = evento.currentTarget;
+        const falha = tentar(() => loja.addAnotacao(disciplina.id, String(new FormData(formulario).get('texto'))));
+        setErro(falha); if (!falha) formulario.reset();
+      }}>
+        <label>Nova anotação<textarea name="texto" maxLength={10000} required /></label>
+        <button type="submit" className="ds-botao" data-tipo="secundario">Guardar anotação</button>
+      </form>
+      {lista.map(item => <details key={item.id}>
+        <summary>{dataCurta(item.dia)}{item.horarioId ? ' · aula' : ''} · {item.texto.length > 40 ? `${item.texto.slice(0, 40)}…` : item.texto}</summary>
+        <div className="liceu-form">
+          <label><span className="sr-only">Anotação de {dataCurta(item.dia)}</span>
+            {/* Vazio não apaga ao sair do campo: apagar é pelo botão. */}
+            <textarea key={item.texto} defaultValue={item.texto} maxLength={10000}
+              onBlur={e => { const novo = e.target.value.trim(); if (!novo) e.target.value = item.texto; else if (novo !== item.texto) loja.updateAnotacao(item.id, novo); }} /></label>
+          <button type="button" className="ds-elo" onClick={() => apagar(item)}>Apagar anotação</button>
+        </div>
+      </details>)}
+      {erro && <p className="liceu-erro" role="alert">{erro}</p>}
+    </div>
+  </details>;
+}
+
+/** O que a revisão espaçada pede hoje. Sem nada vencido, não aparece. */
+export function ParaRevisar({ disciplinas }: { disciplinas: readonly Disciplina[] }) {
+  const itens = useAppStore(state => state.liceuItens);
+  const porId = new Map(disciplinas.map(item => [item.id, item.nome]));
+  const vencidos = paraRevisar(itens, new Set(porId.keys()), dailyDateKey(new Date()));
+  if (!vencidos.length) return null;
+  const responder = (id: string, lembrou: boolean) => useAppStore.getState().revisarConteudo(id, lembrou);
+  return <section>
+    <div className="ds-secao"><h2>Para revisar ({vencidos.length})</h2></div>
+    <ul className="liceu-lista">{vencidos.slice(0, 5).map(item => <li key={item.id} className="liceu-aula">
+      <span>{item.titulo}<small> · {porId.get(item.paiId)}</small></span>
+      <div className="liceu-marcas" role="group" aria-label={`Revisão de ${item.titulo}`}>
+        <button type="button" onClick={() => responder(item.id, true)}>Lembrei</button>
+        <button type="button" onClick={() => responder(item.id, false)}>Não lembrei</button>
+      </div>
+    </li>)}</ul>
+  </section>;
+}

@@ -39,3 +39,6 @@ a.liceu-cartao:hover { border-color: var(--liceu); }
 .liceu fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .liceu legend { padding: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .liceu-nota-do-encargo { grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); padding-left: 32px; }
+.liceu-conteudo { flex-wrap: wrap; }
+.liceu .liceu-conteudo select { width: auto; }
+.liceu-anotacao { white-space: pre-wrap; margin: 0; }
