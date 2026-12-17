@@ -332,6 +332,7 @@ export interface AppState {
   marcarMarco: (cursoId: string, id: string, feito: boolean) => void;
   addHoraComplementar: (cursoId: string, entrada: { nome: string; horas: number; dia: string }) => void;
   addDocumento: (cursoId: string, nome: string, data?: string) => void;
+  fotoDoDocumento: (cursoId: string, id: string, foto: string | undefined) => void;
   removerDaFormacao: (cursoId: string, lista: 'marcos' | 'horas' | 'documentos', id: string) => void;
   ligarCurso: (cursoId: string, mudanca: Partial<Pick<import('@/lib/liceu/tipos').Curso, 'orientador' | 'horasExigidas' | 'mensalidadeId' | 'estagioId'>>) => void;
   ligarLivroADisciplina: (disciplinaId: string, livroId: string, ligado: boolean) => void;

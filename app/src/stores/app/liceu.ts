@@ -450,6 +450,12 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
       if (data && !chaveValida(data)) throw new Error('Data inválida.');
       trocar({ ...atual, documentos: [...(atual.documentos ?? []), limpo({ id: crypto.randomUUID(), nome: novo, data })] });
     },
+    /** Guarda a referência da foto enviada; `undefined` tira. */
+    fotoDoDocumento: (cursoId: string, id: string, foto: string | undefined) => {
+      const atual = curso(cursoId);
+      if (!(atual.documentos ?? []).some(item => item.id === id)) throw new Error('Documento não encontrado.');
+      trocar({ ...atual, documentos: atual.documentos!.map(item => item.id === id ? limpo({ ...item, foto }) : item) });
+    },
     removerDaFormacao: (cursoId: string, lista: 'marcos' | 'horas' | 'documentos', id: string) => {
       const atual = curso(cursoId);
       trocar({ ...atual, [lista]: (atual[lista] ?? []).filter(item => item.id !== id) });

@@ -42,9 +42,13 @@ export async function apagarCapa(cliente: ClienteDeArquivos, capa: string): Prom
 }
 
 /** Antes de excluir a conta. Lança sem apagar o resto quando o servidor não confirma. */
-export async function apagarCapasDaConta(cliente: ClienteDeArquivos, userId: string): Promise<void> {
-  const falha = () => new Error('Não foi possível apagar as fotos das capas. A conta não foi excluída; tente de novo com internet.');
-  const arquivos = cliente.storage.from(BALDE);
+export const apagarCapasDaConta = (cliente: ClienteDeArquivos, userId: string) =>
+  apagarPastaDaConta(cliente, BALDE, userId, 'Não foi possível apagar as fotos das capas. A conta não foi excluída; tente de novo com internet.');
+
+/** Apaga tudo da pasta da conta num espaço privado. */
+export async function apagarPastaDaConta(cliente: ClienteDeArquivos, balde: string, userId: string, mensagem: string): Promise<void> {
+  const falha = () => new Error(mensagem);
+  const arquivos = cliente.storage.from(balde);
   // Em lotes: cada volta lista de novo o que sobrou.
   for (let volta = 0; volta < 100; volta++) {
     const { data, error } = await arquivos.list(userId, { limit: 100 });
@@ -60,10 +64,10 @@ export async function apagarCapasDaConta(cliente: ClienteDeArquivos, userId: str
  * Reduz a foto do celular para caber no servidor (lado maior de 600 px, JPEG). Redesenhar também tira
  * os dados escondidos da imagem, como o local em que foi tirada.
  */
-export async function reduzirFoto(arquivo: Blob): Promise<Blob> {
+export async function reduzirFoto(arquivo: Blob, lado = 600, limite = BYTES_DA_CAPA): Promise<Blob> {
   const ilegivel = () => new Error('Não consegui ler essa imagem. Tente outra foto.');
   const imagem = await createImageBitmap(arquivo, { imageOrientation: 'from-image' }).catch(() => { throw ilegivel(); });
-  const escala = Math.min(1, 600 / Math.max(imagem.width, imagem.height));
+  const escala = Math.min(1, lado / Math.max(imagem.width, imagem.height));
   const tela = document.createElement('canvas');
   tela.width = Math.max(1, Math.round(imagem.width * escala));
   tela.height = Math.max(1, Math.round(imagem.height * escala));
@@ -71,7 +75,7 @@ export async function reduzirFoto(arquivo: Blob): Promise<Blob> {
   imagem.close();
   for (const qualidade of [0.82, 0.65, 0.45]) {
     const foto = await new Promise<Blob | null>(resolve => tela.toBlob(resolve, 'image/jpeg', qualidade));
-    if (foto && foto.size <= BYTES_DA_CAPA) return foto;
+    if (foto && foto.size <= limite) return foto;
   }
   throw ilegivel();
 }

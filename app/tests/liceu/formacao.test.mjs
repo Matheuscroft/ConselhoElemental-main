@@ -5,7 +5,7 @@ import { fixture } from '../backup/load-progress.mjs';
 
 // Liceu (ADR-018), fase 4: formação, ligações e exportação. Nada disso dá ponto.
 const out = await build({ stdin: { contents: `export * from './src/lib/liceu/formacao'; export * from './src/lib/liceu/tipos';
-  export { encodeCore, decodeCore } from './src/lib/domain/format2';`, resolveDir: process.cwd(), loader: 'ts' },
+  export { encodeCore, decodeCore } from './src/lib/domain/format2'; export * from './src/lib/liceu/foto';`, resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
@@ -51,4 +51,31 @@ test('bibliografia e exportação: nomes em vez de ids, e o CSV protegido contra
   const dados = lib.exportarCurso(s().liceuItens, [], curso(), () => [{ tipo: 'prova', nota: 8.5, titulo: 'P1' }], [{ id: 'l1', titulo: 'Manual' }], '2026-03-04');
   assert.deepEqual(plain([dados.disciplinas[0].livros, dados.disciplinas[0].media, dados.disciplinas[0].notas[0].titulo]), [['Manual'], 8.5, 'P1']);
   assert.match(lib.historicoEmCsv(dados), /;'=Métodos;cursando;"8,5";0/);
+});
+
+test('a foto do certificado vai para a pasta da conta, no espaço do Liceu, e sai junto com a conta', async () => {
+  const guardados = new Set();
+  const cliente = { storage: { from: balde => {
+    assert.equal(balde, 'liceu');
+    return {
+      upload: async caminho => { guardados.add(caminho); return { error: null }; },
+      createSignedUrl: async caminho => ({ data: { signedUrl: `https://servidor/${caminho}` } }),
+      remove: async caminhos => { caminhos.forEach(item => guardados.delete(item)); return { data: caminhos, error: null }; },
+      list: async pasta => ({ data: [...guardados].filter(item => item.startsWith(`${pasta}/`)).map(item => ({ name: item.slice(pasta.length + 1) })), error: null }),
+    };
+  } } };
+  const foto = await lib.enviarDocumento(cliente, 'u1', new Blob(['x']));
+  assert.match(foto, /^foto:u1\/[0-9a-f-]+\.jpg$/);
+  assert.match(await lib.urlDoDocumento(cliente, foto), /^https:\/\/servidor\/u1\//);
+  const { s, curso } = mestrado();
+  s().addDocumento(curso().id, 'Diploma');
+  s().fotoDoDocumento(curso().id, curso().documentos[0].id, foto);
+  assert.equal(curso().documentos[0].foto, foto);
+  s().fotoDoDocumento(curso().id, curso().documentos[0].id, undefined);
+  assert.equal('foto' in curso().documentos[0], false);
+  await lib.apagarDocumentos(cliente, [foto]);
+  assert.equal(guardados.size, 0);
+  await lib.enviarDocumento(cliente, 'u1', new Blob(['y']));
+  await lib.apagarDocumentosDaConta(cliente, 'u1');
+  assert.equal(guardados.size, 0);
 });

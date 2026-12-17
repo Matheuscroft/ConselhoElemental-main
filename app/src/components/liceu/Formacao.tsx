@@ -7,6 +7,7 @@ import { exportarCurso, historicoEmCsv, horasFeitas, marcosSugeridos } from '@/l
 import type { Curso, Disciplina } from '@/lib/liceu/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { dataCurta, nota, numero, tentar } from './comum';
+import { Documentos } from './Documentos';
 
 /** Baixa um texto como arquivo, no próprio aparelho. */
 function baixar(nome: string, conteudo: string, tipo: string) {
@@ -30,7 +31,7 @@ export function Formacao({ curso }: { curso: Curso }) {
   };
   const campo = (dados: FormData, nome: string) => String(dados.get(nome) ?? '');
 
-  const marcos = curso.marcos ?? [], horas = curso.horas ?? [], documentos = curso.documentos ?? [];
+  const marcos = curso.marcos ?? [], horas = curso.horas ?? [];
   const sugeridos = marcosSugeridos(curso.tipo, marcos);
   const feitas = horasFeitas(curso);
   const pagaveis = contas.filter(item => item.kind === 'bill' || item.kind === 'subscription' || item.kind === 'debt');
@@ -82,20 +83,7 @@ export function Formacao({ curso }: { curso: Curso }) {
       </div>
     </details>
 
-    <details>
-      <summary>Certificados e diplomas{documentos.length ? ` (${documentos.length})` : ''}</summary>
-      <div className="liceu-form">
-        {documentos.map(item => <div key={item.id} className="liceu-linha">
-          <span>{item.nome}{item.data ? ` · ${dataCurta(item.data)}` : ''}</span>
-          <button type="button" className="ds-elo" aria-label={`Apagar ${item.nome}`} onClick={() => rodar(() => loja.removerDaFormacao(curso.id, 'documentos', item.id))}>Apagar</button>
-        </div>)}
-        <form className="liceu-duas" onSubmit={enviar(dados => loja.addDocumento(curso.id, campo(dados, 'nome'), campo(dados, 'data') || undefined))}>
-          <label>Nome<input name="nome" required maxLength={120} placeholder="Certificado, diploma…" /></label>
-          <label>Recebido em<input name="data" type="date" /></label>
-          <button type="submit" className="ds-botao" data-tipo="secundario">Guardar</button>
-        </form>
-      </div>
-    </details>
+    <Documentos curso={curso} />
 
     <details>
       <summary>Mensalidade e estágio</summary>

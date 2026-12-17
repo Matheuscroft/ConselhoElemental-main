@@ -8,7 +8,7 @@ import { disciplinasDe, periodosDe, tipoDe, type Curso, type ItemDoLiceu, type R
 
 export interface Marco { id: string; nome: string; data?: string; feito?: boolean }
 export interface HoraComplementar { id: string; nome: string; horas: number; dia: string }
-export interface Documento { id: string; nome: string; data?: string }
+export interface Documento { id: string; nome: string; data?: string; /** `foto:<pasta>/<arquivo>` no espaço privado. */ foto?: string }
 
 /** Os marcos que cada tipo de curso costuma ter; a pessoa escreve os que quiser. */
 const SUGERIDOS: Partial<Record<TipoDeCurso, readonly string[]>> = {
