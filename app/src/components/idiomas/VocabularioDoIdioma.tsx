@@ -43,16 +43,16 @@ export function VocabularioDoIdioma({ idioma }: { idioma: Idioma }) {
         <span>{atual.traducao || 'Sem tradução anotada.'}</span>
         {atual.exemplo && <small className="idiomas-exemplo" lang={idioma.codigo ?? undefined}>{atual.exemplo}</small>}
         <div className="idiomas-acoes">
-          <button type="button" className="ds-botao" onClick={() => responder(true)}><Check size={16} aria-hidden="true" />Lembrei</button>
+          <button type="button" className="ds-botao" data-tipo="primario" onClick={() => responder(true)}><Check size={16} aria-hidden="true" />Lembrei</button>
           <button type="button" className="ds-elo" onClick={() => responder(false)}><X size={16} aria-hidden="true" />Não lembrei</button>
         </div>
       </> : <div className="idiomas-acoes">
-        <button type="button" className="ds-botao" onClick={() => setRevisao({ ...revisao, mostrando: true })}>Mostrar</button>
+        <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setRevisao({ ...revisao, mostrando: true })}>Mostrar</button>
         <button type="button" className="ds-elo" onClick={() => setRevisao(null)}>Parar</button>
       </div>}
     </div>) : <div className="idiomas-da-vez">
       <strong>{vencidas.length ? `${vencidas.length} ${vencidas.length === 1 ? 'palavra' : 'palavras'} para revisar hoje` : palavras.length ? 'Nada para revisar hoje' : 'Nenhuma palavra ainda'}</strong>
-      {vencidas.length > 0 && <div className="idiomas-acoes"><button type="button" className="ds-botao" onClick={() => setRevisao({ fila: vencidas.map(item => item.id), indice: 0, mostrando: false, lembrou: 0 })}>Revisar agora</button></div>}
+      {vencidas.length > 0 && <div className="idiomas-acoes"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setRevisao({ fila: vencidas.map(item => item.id), indice: 0, mostrando: false, lembrou: 0 })}>Revisar agora</button></div>}
     </div>}
 
     <form className="idiomas-form idiomas-nova-palavra" onSubmit={event => {
@@ -64,7 +64,7 @@ export function VocabularioDoIdioma({ idioma }: { idioma: Idioma }) {
       <label>Tradução (opcional)<input maxLength={200} value={traducao} onChange={event => setTraducao(event.target.value)} /></label>
       <label>Exemplo (opcional)<input maxLength={300} lang={idioma.codigo ?? undefined} value={exemplo} onChange={event => setExemplo(event.target.value)} /></label>
       {erro && <p className="idiomas-erro" role="alert">{erro}</p>}
-      <div className="idiomas-acoes"><button type="submit" className="ds-botao">Guardar palavra</button></div>
+      <div className="idiomas-acoes"><button type="submit" className="ds-botao" data-tipo="primario">Guardar palavra</button></div>
     </form>
 
     {palavras.length > 0 && <ul className="idiomas-topicos">{[...palavras].reverse().map(palavra => <li key={palavra.id}>

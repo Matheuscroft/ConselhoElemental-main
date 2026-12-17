@@ -61,7 +61,7 @@ export function PlanoDoEstudo({ selecionados, aoSalvar, aoCancelar }: { selecion
     <p className="idiomas-nota">Quanto você costuma levar. Vale quando você marca o estudo sem cronômetro. A sessão tem base {BASE_DE_IDIOMAS}, como os ciclos.</p>
     {erro && <p className="idiomas-erro" role="alert">{erro}</p>}
     <div className="idiomas-acoes">
-      <button type="submit" className="ds-botao" disabled={!ids.length}>{habit ? 'Salvar ciclo' : 'Colocar nos Ciclos'}</button>
+      <button type="submit" className="ds-botao" data-tipo="primario" disabled={!ids.length}>{habit ? 'Salvar ciclo' : 'Colocar nos Ciclos'}</button>
       <button type="button" className="ds-elo" onClick={aoCancelar}>Cancelar</button>
     </div>
   </form>;

@@ -118,7 +118,7 @@ export function MapaDoIdioma({ idioma }: { idioma: Idioma }) {
           </div>
           {erro && <p className="idiomas-erro" role="alert">{erro}</p>}
           <div className="idiomas-acoes">
-            <button type="submit" className="ds-botao">Acrescentar</button>
+            <button type="submit" className="ds-botao" data-tipo="primario">Acrescentar</button>
             <button type="button" className="ds-elo" onClick={() => setNovo(null)}>Cancelar</button>
           </div>
         </form>}

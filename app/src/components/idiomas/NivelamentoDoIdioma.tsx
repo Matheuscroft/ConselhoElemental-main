@@ -27,7 +27,7 @@ function PerguntaDaVez({ pergunta, numero, lingua, aoResponder }: { pergunta: Pe
       </label>)}
       <label><input type="radio" name={pergunta.id} checked={escolha === NAO_SEI} onChange={() => setEscolha(NAO_SEI)} /><span>Não sei</span></label>
     </fieldset>
-    <div className="idiomas-acoes"><button type="submit" className="ds-botao" disabled={escolha === null}>Responder</button></div>
+    <div className="idiomas-acoes"><button type="submit" className="ds-botao" data-tipo="primario" disabled={escolha === null}>Responder</button></div>
   </form>;
 }
 
@@ -75,7 +75,7 @@ function Resultado({ idioma, banco, curso, lingua }: { idioma: Idioma; banco: re
     <p className="idiomas-mensagem" role="status">{mensagem}</p>
 
     <div className="idiomas-acoes">
-      <button type="button" className="ds-botao" onClick={() => registrarNivelamento(idioma.id, concluir(banco, curso, dailyDateKey(new Date())))}>Guardar resultado</button>
+      <button type="button" className="ds-botao" data-tipo="primario" onClick={() => registrarNivelamento(idioma.id, concluir(banco, curso, dailyDateKey(new Date())))}>Guardar resultado</button>
       <button type="button" className="ds-elo" onClick={() => guardarNivelamentoEmCurso(idioma.id, null)}>Descartar</button>
     </div>
   </div>;
@@ -124,7 +124,7 @@ export function NivelamentoDoIdioma({ idioma }: { idioma: Idioma }) {
       <p className="idiomas-aviso">Rascunho: as perguntas ainda não foram revisadas por quem domina o {idioma.nome.toLowerCase()}. Se alguma estiver errada ou ambígua, não leve o resultado a sério.</p>
       {!curso && <>
         <p className="idiomas-nota">Um teste de múltipla escolha, de {escreve ? 'gramática, vocabulário e escrita (ler os caracteres)' : 'gramática e vocabulário'}, que começa no {rotuloDoNivel(idioma.escala, niveis[0])} e sobe. Cada nível passa com {ACERTOS_PARA_PASSAR} acertos e o teste para com {ERROS_PARA_PARAR} erros no mesmo nível; "Não sei" conta como erro. No fim você vê o nível estimado e o que errou. É uma estimativa: {escreve ? 'ouvir e falar não entram' : 'ouvir, falar e escrever não entram'}, e nada aqui dá pontos. Você pode parar no meio e continuar depois, e refazer quando quiser.</p>
-        <div className="idiomas-acoes"><button type="button" className="ds-botao" onClick={() => tente(() => guardarNivelamentoEmCurso(idioma.id, novoNivelamento(banco, crypto.randomUUID(), dailyDateKey(new Date()))))}>{feitos.length ? 'Refazer o nivelamento' : 'Começar o nivelamento'}</button></div>
+        <div className="idiomas-acoes"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => tente(() => guardarNivelamentoEmCurso(idioma.id, novoNivelamento(banco, crypto.randomUUID(), dailyDateKey(new Date()))))}>{feitos.length ? 'Refazer o nivelamento' : 'Começar o nivelamento'}</button></div>
       </>}
       {curso && andamento && !andamento.terminou && andamento.proxima && <>
         <PerguntaDaVez key={andamento.proxima.id} pergunta={andamento.proxima} numero={andamento.respondidas + 1} lingua={lingua}

@@ -34,7 +34,7 @@ export function AutoavaliacaoDaHabilidade({ idioma, habilidade, aoFechar }: { id
       ? `Sugestão: ${rotulo(sugerido)}. Vale o último nível com duas das três frases marcadas, sem pular nenhum.`
       : marcadas.size ? `Ainda abaixo do ${rotulo(niveis[0])}: marque ao menos duas frases dele para começar.` : 'Marque as frases e a sugestão aparece aqui.'}</p>
     <div className="idiomas-acoes">
-      <button type="button" className="ds-botao" disabled={!sugerido || sugerido === atual} onClick={() => { useAppStore.getState().definirNivelHabilidade(idioma.id, habilidade, sugerido!); aoFechar(); }}>
+      <button type="button" className="ds-botao" data-tipo="primario" disabled={!sugerido || sugerido === atual} onClick={() => { useAppStore.getState().definirNivelHabilidade(idioma.id, habilidade, sugerido!); aoFechar(); }}>
         {sugerido ? `Usar ${rotulo(sugerido)} como meu nível de ${nome.toLowerCase()}` : 'Usar a sugestão'}</button>
       <button type="button" className="ds-elo" onClick={aoFechar}>Fechar sem mudar</button>
     </div>

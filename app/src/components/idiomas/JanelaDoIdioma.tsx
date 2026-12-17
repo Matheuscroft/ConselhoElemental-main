@@ -77,7 +77,7 @@ function Formulario({ idioma, aoFechar, aoSalvar }: { idioma?: Idioma; aoFechar:
     </select></label>
     {erro && <p className="idiomas-erro" role="alert">{erro}</p>}
     <div className="idiomas-acoes">
-      <button type="submit" className="ds-botao">{idioma ? 'Salvar' : 'Adicionar'}</button>
+      <button type="submit" className="ds-botao" data-tipo="primario">{idioma ? 'Salvar' : 'Adicionar'}</button>
       <button type="button" className="ds-elo" onClick={aoFechar}>Cancelar</button>
     </div>
   </form>;

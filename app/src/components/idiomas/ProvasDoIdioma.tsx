@@ -56,7 +56,7 @@ export function ProvasDoIdioma({ idioma }: { idioma: Idioma }) {
       <label>Prova ou certificado<input required maxLength={80} placeholder="Ex.: JLPT N4" value={nome} onChange={event => setNome(event.target.value)} /></label>
       <label>Data<input type="date" required value={data} onChange={event => setData(event.target.value)} /></label>
       {erro && <p className="idiomas-erro" role="alert">{erro}</p>}
-      <div className="idiomas-acoes"><button type="submit" className="ds-botao">Guardar prova</button></div>
+      <div className="idiomas-acoes"><button type="submit" className="ds-botao" data-tipo="primario">Guardar prova</button></div>
     </form>
     {provas.length > 0 ? <ul className="idiomas-topicos idiomas-provas">{provas.map(prova => <Linha key={`${prova.id}-${prova.feita}`} idioma={idioma} prova={prova} hoje={hoje} />)}</ul>
       : <p className="idiomas-nota">Nenhuma prova ainda.</p>}
