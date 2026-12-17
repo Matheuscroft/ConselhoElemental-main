@@ -172,6 +172,15 @@ Acompanhamento, sem ponto e **sem migração**: tudo cabe nas linhas que já exi
 - **Reprovação:** a disciplina fica "reprovada", com o motivo se a pessoa quiser; refazer cria outra ligada a ela (`tentativaDe`). O histórico mostra média, faltas e situação.
 - A situação "aprovada" ou "reprovada" nunca muda sozinha: a tela mostra a conta e a pessoa decide.
 
+## Fase 3: conteúdos e anotações
+
+Sem ponto e **sem migração**: usa os tipos `conteudo` e `anotacao` de `study_items`, já previstos.
+
+- **Conteúdo** (título por disciplina, sem repetir): não vi, estudando, domino ou revisar.
+- **Revisão espaçada**, com os intervalos de Idiomas (1, 3, 7, 14, 30 e 60 dias): "domino" volta amanhã; "lembrei" espaça mais; "não lembrei" vira "revisar" e volta amanhã; "revisar" escolhido à mão fica para hoje; "não vi" e "estudando" saem da fila. "Para revisar" aparece no curso e no Liceu.
+- **Anotação** por disciplina, ou de uma aula da grade (uma por aula, id fixo), marcada ou não. O "conteúdo do dia" da aula marcada continua como está.
+- Curso sem disciplinas visíveis (preparatório, curso curto) mostra o progresso pelos conteúdos dominados.
+
 ## Respostas de Matheus (16/12/2026)
 
 Aprovada a sugestão (a primeira opção) de cada uma. Junto: a régua de tempo da sessão vale uma vez sobre o total do dia, repartido pelos minutos de cada disciplina; ponto facultativo também tira as aulas do dia.

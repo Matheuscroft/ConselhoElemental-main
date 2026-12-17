@@ -6,10 +6,11 @@ import { AppLayout } from '@/components/layout';
 import { AulasDoDia } from '@/components/liceu/AulasDoDia';
 import { CartaoDeCurso } from '@/components/liceu/CartaoDeCurso';
 import { EstudoDoDia } from '@/components/liceu/EstudoDoDia';
+import { ParaRevisar } from '@/components/liceu/Conteudos';
 import { JanelaDoCurso } from '@/components/liceu/JanelaDoCurso';
 import { tentar } from '@/components/liceu/comum';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
-import { cursosDe } from '@/lib/liceu/tipos';
+import { cursosDe, disciplinasDe } from '@/lib/liceu/tipos';
 import { CICLO_DE_ESTUDO, cicloDoLiceu } from '@/stores/app/liceu';
 import { useAppStore } from '@/stores/appStore';
 import type { RecurrenceConfig, RecurrenceType } from '@/types';
@@ -35,6 +36,7 @@ export function Liceu() {
       {cursos.length > 0 && <>
         <div className="ds-secao"><h2>Aulas de hoje</h2></div>
         <AulasDoDia date={hoje} />
+        <ParaRevisar disciplinas={cursos.filter(curso => curso.situacao === 'cursando').flatMap(curso => disciplinasDe(itens, curso.id))} />
         <div className="ds-secao"><h2>Sessão de estudo</h2></div>
         <EstudoDoDia date={hoje} />
         <div className="liceu-acoes">

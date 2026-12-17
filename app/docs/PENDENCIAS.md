@@ -321,5 +321,5 @@ Cursos, escola, faculdade e pós, com aulas nos Ciclos, provas e tarefas como en
 1. [x] **Aprovação do desenho** — 16/12/2026: dados, SQL e respostas no ADR-018.
 2. [x] **Fase 1, base** — cursos, períodos, disciplinas, grade, recesso, "Aulas de hoje", provas e tarefas como encargos, sessão de estudo, cartões em Grandes Obras e no Santuário, sincronização e testes. Publicada em 16/12/2026 com o ok de Matheus, `92d06c0`. **Falta:** Matheus conferir num celular de verdade, com a conta. Ajustes de tela (renomear disciplina e período, mover de período, editar horário, aproveitar disciplina concluída) publicados em 16/12/2026 com o ok de Matheus, `f548170`.
 3. [x] **Fase 2, notas, faltas e calendário.** Publicada em 16/12/2026, sem pontos e sem migração; Matheus aprovou os padrões do ADR-018 (média 7, mudando quando precisar). **Falta:** usar com um curso de verdade.
-4. [ ] **Fase 3, conteúdos e anotações.**
+4. [x] **Fase 3, conteúdos e anotações.** Publicada em 17/12/2026 com o ok de Matheus, sem pontos e sem migração; regras no ADR-018. **Falta:** usar com um curso de verdade.
 5. [ ] **Fase 4, formação e ligações** (Biblioteca, Cofre, Ofício).

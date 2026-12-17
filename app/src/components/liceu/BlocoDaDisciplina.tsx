@@ -9,6 +9,7 @@ import { useAppStore } from '@/stores/appStore';
 import { DIAS, dataCurta, tempo, tentar } from './comum';
 import { ESFORCOS } from './JanelaDoCurso';
 import { Desempenho, NotaDoEncargo } from './Desempenho';
+import { Anotacoes, Conteudos } from './Conteudos';
 
 const ELEMENTOS = { ar: 'Ar', terra: 'Terra', agua: 'Água', fogo: 'Fogo' } as const;
 
@@ -97,6 +98,8 @@ export function BlocoDaDisciplina({ curso, disciplina }: { curso: Curso; discipl
     </details>
 
     <Desempenho curso={curso} disciplina={disciplina} />
+    <Conteudos disciplina={disciplina} />
+    <Anotacoes disciplina={disciplina} />
 
     {(curso.tipo === 'video' || curso.modalidade === 'gravado' || licoes.length > 0) && <details open={!!proxima}>
       <summary>Videoaulas ({licoes.filter(item => item.assistidaEm).length} de {licoes.length})</summary>

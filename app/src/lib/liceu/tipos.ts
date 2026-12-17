@@ -72,7 +72,12 @@ export interface Horario { id: string; kind: 'horario'; paiId: string; diaDaSema
 /** Um intervalo do calendário. Só o "evento" (matrícula, semana de provas) mantém as aulas; sem `tipo`, é recesso. */
 export interface Recesso { id: string; kind: 'recesso'; paiId: string; de: string; ate: string; nome: string; tipo?: 'recesso' | 'ferias' | 'sem-aula' | 'evento' }
 export interface Licao { id: string; kind: 'licao'; paiId: string; titulo: string; ordem: number; assistidaEm?: string }
-export type ItemDoLiceu = Curso | Periodo | Disciplina | Horario | Recesso | Licao;
+export type EstadoDoConteudo = 'nao-vi' | 'estudando' | 'domino' | 'revisar';
+/** Um tópico da disciplina. `proxima` só existe no que está na revisão espaçada. */
+export interface Conteudo { id: string; kind: 'conteudo'; paiId: string; titulo: string; ordem: number; estado: EstadoDoConteudo; caixa?: number; proxima?: string }
+/** Uma anotação da disciplina; com `horarioId`, é a daquela aula. */
+export interface Anotacao { id: string; kind: 'anotacao'; paiId: string; dia: string; texto: string; horarioId?: string }
+export type ItemDoLiceu = Curso | Periodo | Disciplina | Horario | Recesso | Licao | Conteudo | Anotacao;
 
 export type Marca = 'fui' | 'faltei' | 'nao_teve';
 /** Uma aula marcada. Área, esforço e minutos são os do momento da marcação: não se recalculam depois. */
@@ -101,7 +106,10 @@ export function progressoDoCurso(itens: readonly ItemDoLiceu[], curso: Curso): {
   // Uma disciplina refeita conta uma vez: a reprovada sai quando há a nova tentativa.
   const refeitas = new Set(todas.map(item => item.tentativaDe).filter(Boolean));
   const contam = todas.filter(item => !item.oculta && !refeitas.has(item.id));
-  return contam.length ? montar(contam.filter(item => item.situacao === 'concluida').length, contam.length) : null;
+  if (contam.length) return montar(contam.filter(item => item.situacao === 'concluida').length, contam.length);
+  // Sem disciplinas para contar (preparatório, curso curto): os conteúdos dominados.
+  const conteudos = itens.filter((item): item is Conteudo => item.kind === 'conteudo' && ids.has(item.paiId));
+  return conteudos.length ? montar(conteudos.filter(item => item.estado === 'domino').length, conteudos.length) : null;
 }
 
 /** A área do tema sugerida pelo nome da disciplina; a pessoa sempre pode trocar. */
