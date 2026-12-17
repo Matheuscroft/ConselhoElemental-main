@@ -191,9 +191,9 @@ Sem ponto. Tudo, menos as fotos, **sem migração**: listas e campos no registro
 - **Exportar:** JSON do curso e CSV do histórico, gerados no aparelho.
 - **Créditos e optativas** não entraram em nenhuma fase.
 
-### Fotos de certificados (proposta, aguarda o "sim" de Matheus)
+### Fotos de certificados (aplicado em 17/12/2026, com o "sim" de Matheus)
 
-Espaço privado novo, como o das capas, para não misturar arquivos. O código de envio, a redução da foto e a exclusão junto com a conta entram depois do SQL aplicado.
+Espaço privado `liceu`, como o das capas, para não misturar arquivos (`20261217120000_fotos_do_liceu.sql`). A foto é reduzida no aparelho (lado maior de 1600 px, até 1 MB), o documento guarda só a referência e excluir a conta apaga os arquivos antes. A cópia de segurança e a exportação não levam as fotos.
 
 ```sql
 -- Liceu (ADR-018, fase 4): a private bucket for photos of certificates and diplomas. Each account only sees, sends
