@@ -332,5 +332,5 @@ Módulo de Água para as relações: pessoas, aniversários, rolês combinados, 
 
 0. [x] **Aprovação do desenho** — ADR-019 aprovado por Matheus em 17/12/2026: nome, pontos, Faz tempo, ritmo, Já nos falamos e Santuário. SQL aprovado e aplicado em 17/12/2026.
 1. [x] **Fase 1, base** (publicada em 17/12/2026) — pessoas, círculos e grupos (panelinhas), aniversários e datas, momentos e rolês, Faz tempo, Temporal, cartão no Santuário e sincronização.
-2. [ ] **Fase 2, cuidado** — ideias de rolê e de presente, encargos ligados, ciclo semanal opcional, ligação com o Astrolábio e exportação.
+2. [x] **Fase 2, cuidado** (publicada em 17/12/2026) — ideias de rolê e de presente, encargos ligados, ciclo semanal opcional, ligação com o Astrolábio e exportação.
 3. [ ] **Fase 3, festas e memória** — convidados, lista e gasto, o ano em lembranças e a Maré ao lado.
