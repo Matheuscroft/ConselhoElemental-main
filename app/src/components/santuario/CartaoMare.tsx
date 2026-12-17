@@ -24,14 +24,14 @@ export function CartaoMare({ tamanho }: { tamanho: TamanhoCartao }) {
   const agua = (px: number) => <AguaDoHumor valor={valor} tamanho={px} titulo={valor === null ? 'Água em repouso' : `Água: ${nome}`} />;
   const texto = <div className="sp-treino-texto"><strong>{nome}</strong><small>{resumo}</small></div>;
 
-  if (tamanho === '1x1') return <div className="sp-corpo sp-mare" data-tamanho={tamanho}>{cabeca}{agua(64)}
+  if (tamanho === '1x1') return <div className="sp-corpo sp-mare" data-tamanho={tamanho}>{cabeca}{agua(72)}
     <p className="sp-treino-legenda">{valor === null ? 'Registrar' : nome}</p></div>;
 
   if (tamanho === '2x1') return <div className="sp-corpo sp-mare" data-tamanho={tamanho}>{cabeca}
-    <div className="sp-linha-larga">{agua(56)}{texto}</div><Semana registros={mares} /></div>;
+    <div className="sp-linha-larga">{agua(48)}{texto}</div><Semana registros={mares} /></div>;
 
   return <div className="sp-corpo sp-mare" data-tamanho={tamanho}>{cabeca}
-    <div className={tamanho === '1x2' ? 'sp-treino-topo' : 'sp-linha-larga'}>{agua(tamanho === '1x2' ? 64 : 76)}{texto}</div>
+    <div className={tamanho === '1x2' ? 'sp-treino-topo' : 'sp-linha-larga'}>{agua(tamanho === '1x2' ? 84 : 92)}{texto}</div>
     {tamanho === '2x2' && <Semana registros={mares} />}
     <p className="sp-treino-mais">{emocoes.length > 0 ? emocoes.map(item => item.nome).join(', ') : 'Sem emoções hoje.'}</p></div>;
 }

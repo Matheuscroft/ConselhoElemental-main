@@ -82,5 +82,8 @@ export function tocarSelo(): void {
   motor.tocar(selo());
 }
 
+/** The smallest tick: a step of a slider passes under the finger. Follows the touch-feedback setting. */
+export const vibrarDeLeve = (): void => vibrar([8]);
+
 /** For the sound test panel: fires the same pattern a level-up would. */
 export const tocarVibracaoDeTeste = (): void => vibrar([20, 70, 20, 70, 60]);

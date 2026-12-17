@@ -1,113 +1,156 @@
-import { useId, useState } from 'react';
-import { ArrowLeft, Info } from 'lucide-react';
-import { AguaDoHumor, ReguaDoHumor } from './AguaDoHumor';
-import { Semana } from './Semana';
-import { EMOCOES, MOTIVOS, degrauDe, nomeDaEnergia, emocoesDaRegua, type EntradaMare, type RegistroMare } from '@/lib/mare/registros';
+import { useEffect, useId, useMemo, useRef, useState, type PointerEvent } from 'react';
+import * as Dialog from '@radix-ui/react-dialog';
+import { Check, ChevronLeft, Info, Plus, X, Zap } from 'lucide-react';
+import { FlorViva } from './FlorViva';
+import { ReguaDoHumor, passarDegrau } from './AguaDoHumor';
+import { tocarSelo, vibrarDeLeve } from '@/lib/audio';
+import { GRUPOS_DE_MOTIVOS, energiaPorExtenso, gruposDeEmocoes } from '@/lib/mare/leituras';
+import { EMOCOES, LIMITES, MOTIVOS, chaveDoDia, degrauDe, nomeDaEnergia, regiaoDe, type EntradaMare, type RegistroMare } from '@/lib/mare/registros';
+import { DURATION } from '@/lib/motion/motion';
 import { useAppStore } from '@/stores/appStore';
 
-type Passo = 'regua' | 'emocoes' | 'motivos' | 'nota' | 'resultado';
-const PASSOS: Passo[] = ['regua', 'emocoes', 'motivos', 'nota'];
+type Passo = 'regua' | 'emocoes' | 'contexto' | 'fim';
+const PASSOS = ['regua', 'emocoes', 'contexto'] as const;
 /** A régua da energia: do cinza-azulado apagado ao dourado aceso, sem vermelho. */
-const CORES_DA_ENERGIA = ['#46506a', '#56627f', '#68789a', '#7d93b3', '#8fb0b8', '#b5c27c', '#e0c25a'];
+const CORES_DA_ENERGIA = ['#56627f', '#68789a', '#7d93b3', '#8fb0b8', '#a9c0a0', '#c9c67c', '#e8cf74'];
 const erroDe = (error: unknown) => error instanceof Error ? error.message : 'Não foi possível salvar.';
 const alternar = (lista: readonly string[], id: string) => lista.includes(id) ? lista.filter(item => item !== id) : [...lista, id];
+const nomes = (ids: readonly string[], catalogo: ReadonlyArray<{ id: string; nome: string }>) => ids.map(id => catalogo.find(item => item.id === id)?.nome ?? id).join(', ');
+/** O fim: a flor volta ao centro, desfaz-se em luz e a folha sai sozinha. */
+const ATE_DESFAZER = DURATION.conjure, ATE_FECHAR = DURATION.conjure * 4;
 
 /**
- * O registro passo a passo (ADR-007): quando, régua, emoções, motivos, nota e o resultado com a semana.
- * Nada aqui sugere diagnóstico; todo passo depois da régua pode ser pulado. `editando` corrige um registro que já existe.
+ * O registro em tela cheia (ADR-007): a flor no centro, depois as emoções, depois o que está por trás e a nota.
+ * Um só gesto já basta: "Registrar agora" guarda em qualquer passo. Nada aqui sugere diagnóstico.
+ * A flor é também o controle: arrastar para os lados muda o sentimento; para cima e para baixo, a energia.
  */
-export function RegistroDeMare({ dia, editando, aoFechar }: { dia: Date; editando?: RegistroMare; aoFechar: () => void }) {
+export function RegistroDeMare({ dia, editando, aoFechar }: { dia: Date; editando?: RegistroMare; aoFechar: (registro?: RegistroMare) => void }) {
   const id = useId();
   const mares = useAppStore(state => state.mares);
-  const [passo, setPasso] = useState<Passo>('regua');
+  const folha = useRef<HTMLDivElement>(null), rolo = useRef<HTMLDivElement>(null);
+  const [passo, setPasso] = useState<Passo>('regua'), [volta, setVolta] = useState(false);
   // Uma só avaliação, que vale para o dia inteiro: os registros antigos de "agora" continuam como estão.
   const tipo: EntradaMare['tipo'] = editando?.tipo ?? 'dia';
-  const [valor, setValor] = useState(editando?.valor ?? 0);
-  const [energia, setEnergia] = useState<number | null>(editando?.energia ?? null);
+  const [valor, setValor] = useState(editando?.valor ?? 0), [solto, setSolto] = useState<number | null>(null);
+  const [energia, setEnergia] = useState<number | null>(editando?.energia ?? null), [energiaSolta, setEnergiaSolta] = useState<number | null>(null);
   const [emocoes, setEmocoes] = useState<string[]>(editando?.emocoes ?? []);
   const [motivos, setMotivos] = useState<string[]>(editando?.motivos ?? []);
   const [nota, setNota] = useState(editando?.nota ?? '');
-  const [todas, setTodas] = useState(false), [explicar, setExplicar] = useState(false);
-  const [erro, setErro] = useState(''), [salvo, setSalvo] = useState<RegistroMare | null>(null);
+  const [todas, setTodas] = useState(() => (editando?.emocoes ?? []).some(item => EMOCOES.find(e => e.id === item)?.regiao !== regiaoDe(editando?.valor ?? 0)));
+  const [explicar, setExplicar] = useState(false), [erro, setErro] = useState(''), [salvo, setSalvo] = useState<RegistroMare | null>(null), [desfeita, setDesfeita] = useState(false);
+  const gesto = useRef<{ x: number; y: number; valor: number; energia: number; eixo: 'x' | 'y' | null } | null>(null);
   const indice = PASSOS.indexOf(passo as typeof PASSOS[number]);
-  const entrada = (): EntradaMare => ({ tipo, valor, energia, emocoes, motivos, nota });
+  const hoje = chaveDoDia(dia) === chaveDoDia(new Date());
+  const grupos = useMemo(() => gruposDeEmocoes(valor, { energia, todas, registros: mares }), [valor, energia, todas, mares]);
 
+  const aoMudarValor = (novo: number) => {
+    setValor(novo);
+    // Quem mudou de lado da régua escolhe de novo: uma emoção do outro lado não fica marcada sem ser vista.
+    if (regiaoDe(novo) !== regiaoDe(valor)) { setEmocoes([]); setTodas(false); }
+  };
+  const ir = (proximo: Passo, paraTras = false) => { setErro(''); setExplicar(false); setVolta(paraTras); setPasso(proximo); rolo.current?.scrollTo({ top: 0 }); };
   const salvar = () => {
     try {
-      const { addMare, updateMare } = useAppStore.getState();
-      setSalvo(editando ? updateMare(editando.id, entrada()) : addMare(entrada(), dia));
-      setErro(''); setPasso('resultado');
+      const { addMare, updateMare } = useAppStore.getState(), entrada: EntradaMare = { tipo, valor, energia, emocoes, motivos, nota };
+      setSalvo(editando ? updateMare(editando.id, entrada) : addMare(entrada, dia));
+      tocarSelo(); ir('fim');
     } catch (error) { setErro(erroDe(error)); }
   };
-  const voltar = () => { setErro(''); if (indice > 0) setPasso(PASSOS[indice - 1]); else aoFechar(); };
-  const seguir = () => setPasso(PASSOS[indice + 1]);
+  // Fechar tem saída: a folha desce e só então a tela de baixo volta, com o foco em quem abriu.
+  const [fechando, setFechando] = useState(false), [quemAbriu] = useState(() => document.activeElement);
+  const avisar = useRef(aoFechar);
+  useEffect(() => { avisar.current = aoFechar; });
+  useEffect(() => { if (!fechando) return; const relogio = setTimeout(() => avisar.current(salvo ?? undefined), DURATION.reveal); return () => clearTimeout(relogio); }, [fechando, salvo]);
+  useEffect(() => {
+    if (!salvo) return;
+    const desfaz = setTimeout(() => setDesfeita(true), ATE_DESFAZER), fecha = setTimeout(() => setFechando(true), ATE_FECHAR);
+    return () => { clearTimeout(desfaz); clearTimeout(fecha); };
+  }, [salvo]);
 
-  const cabeca = <header className="mare-passo-topo">
-    <button type="button" className="ds-elo" onClick={voltar}><ArrowLeft size={16} aria-hidden="true" />{indice > 0 ? 'Voltar' : 'Cancelar'}</button>
-    <span className="mare-passo-conta" aria-hidden="true">{passo === 'resultado' ? '' : `${indice + 1} de ${PASSOS.length}`}</span>
-    <button type="button" className="ds-elo mare-info" aria-expanded={explicar} aria-controls={`${id}-info`} aria-label="Humor e emoção, qual a diferença?" onClick={() => setExplicar(valor => !valor)}><Info size={16} aria-hidden="true" /></button>
-  </header>;
-  const explicacao = explicar && <div id={`${id}-info`} className="mare-explica" role="note">
-    <p><strong>Humor</strong> é o tom de fundo, difuso: dura de horas a dias e não precisa de um motivo.</p>
-    <p><strong>Emoção</strong> é a reação a algo: dura de segundos a minutos. Nomear o que você sente é só um jeito de se observar; aqui não há certo nem errado.</p>
-    <p>Na Maré, o humor é a régua e as emoções são as etiquetas.</p>
-  </div>;
+  const pegar = (evento: PointerEvent) => { if (passo !== 'regua') return; evento.currentTarget.setPointerCapture(evento.pointerId); gesto.current = { x: evento.clientX, y: evento.clientY, valor, energia: energia ?? 0, eixo: null }; };
+  const puxar = (evento: PointerEvent) => {
+    const g = gesto.current;
+    if (!g) return;
+    const dx = evento.clientX - g.x, dy = g.y - evento.clientY;
+    if (!g.eixo) { if (Math.hypot(dx, dy) < 8) return; g.eixo = Math.abs(dy) > Math.abs(dx) * 1.2 ? 'y' : 'x'; }
+    const curso = evento.currentTarget.clientWidth * .85, livre = (de: number, anda: number) => Math.max(-3, Math.min(3, de + anda / curso * 6));
+    if (g.eixo === 'x') { const novo = livre(g.valor, dx), degrau = Math.round(novo); setSolto(novo); if (degrau !== valor) { passarDegrau(degrau); aoMudarValor(degrau); } }
+    else { const novo = livre(g.energia, dy), degrau = Math.round(novo); setEnergiaSolta(novo); if (degrau !== energia) { passarDegrau(degrau); setEnergia(degrau); } }
+  };
+  const largar = () => { gesto.current = null; setSolto(null); setEnergiaSolta(null); };
 
-  if (passo === 'resultado' && salvo) {
-    const dados = degrauDe(salvo.valor);
-    return <section className="mare-registro" aria-labelledby={`${id}-t`}>
-      <h2 id={`${id}-t`} className="mare-titulo">{editando ? 'Registro atualizado' : 'Registrado'}</h2>
-      <AguaDoHumor valor={salvo.valor} tamanho={190} energia={salvo.energia} />
-      <p className="mare-degrau"><strong>{dados.nome}</strong>{salvo.energia !== null && ` · ${nomeDaEnergia(salvo.energia).toLowerCase()}`}</p>
-      {salvo.emocoes.length > 0 && <ul className="mare-chips" aria-label="Emoções do registro">{salvo.emocoes.map(item => <li key={item}>{EMOCOES.find(emocao => emocao.id === item)?.nome}</li>)}</ul>}
-      <Semana registros={mares} fim={new Date()} />
-      <div className="mare-acoes"><button type="button" className="ds-botao" onClick={aoFechar}>Concluir</button></div>
-    </section>;
-  }
+  const marcados = (total: number, limite: number) => total >= limite;
+  const chips = (itens: ReadonlyArray<{ id: string; nome: string }>, escolhidos: readonly string[], mudar: (id: string) => void, limite: number) => <ul className="mare-chips">
+    {itens.map(item => { const ligado = escolhidos.includes(item.id); return <li key={item.id}><button type="button" aria-pressed={ligado} disabled={!ligado && marcados(escolhidos.length, limite)} onClick={() => { vibrarDeLeve(); mudar(item.id); }}>
+      {ligado && <Check size={16} aria-hidden="true" />}{item.nome}</button></li>; })}</ul>;
 
-  return <section className="mare-registro" aria-labelledby={`${id}-t`}>
-    {cabeca}{explicacao}
-    {passo === 'regua' && <>
-      <h2 id={`${id}-t`} className="mare-titulo">Como você está se sentindo?</h2>
-      <AguaDoHumor valor={valor} tamanho={210} energia={energia} />
-      <p className="mare-degrau" aria-live="polite"><strong>{degrauDe(valor).nome}</strong></p>
-      <ReguaDoHumor valor={valor} aoMudar={novo => { setValor(novo); setEmocoes(atual => atual.filter(item => emocoesDaRegua(novo, true).some(emocao => emocao.id === item))); }} />
-      <div className="mare-energia">
-        {energia === null
-          ? <button type="button" className="ds-elo" onClick={() => setEnergia(0)}>Informar a energia</button>
-          : <>
-            <p className="mare-degrau" aria-live="polite">Energia: <strong>{nomeDaEnergia(energia)}</strong></p>
-            <ReguaDoHumor valor={energia} aoMudar={setEnergia} rotulo="Energia" nomeDe={nomeDaEnergia} cores={CORES_DA_ENERGIA} pontas={['Sem energia', 'Muita energia']} />
-            <button type="button" className="ds-elo" onClick={() => setEnergia(null)}>Não informar a energia</button>
-          </>}
-      </div>
-      <div className="mare-acoes"><button type="button" className="ds-botao" onClick={seguir}>Continuar</button></div>
-    </>}
-    {passo === 'emocoes' && <>
-      <h2 id={`${id}-t`} className="mare-titulo">O que você está sentindo?</h2>
-      <p className="mare-dica">Pode escolher mais de uma. Pular também vale.</p>
-      <ul className="mare-chips mare-chips-escolha" aria-label="Emoções">
-        {emocoesDaRegua(valor, todas, energia).map(item => <li key={item.id}><button type="button" aria-pressed={emocoes.includes(item.id)} onClick={() => setEmocoes(atual => alternar(atual, item.id))}>{item.nome}</button></li>)}
-      </ul>
-      <button type="button" className="ds-elo" onClick={() => setTodas(valor => !valor)}>{todas ? 'Mostrar menos' : 'Mostrar mais'}</button>
-      <div className="mare-acoes"><button type="button" className="ds-botao" onClick={seguir}>{emocoes.length ? 'Continuar' : 'Pular'}</button></div>
-    </>}
-    {passo === 'motivos' && <>
-      <h2 id={`${id}-t`} className="mare-titulo">O que mais pesa nisso?</h2>
-      <p className="mare-dica">Cada motivo está ligado a uma área da sua vida, para você ver depois o que costuma pesar.</p>
-      <ul className="mare-chips mare-chips-escolha" aria-label="Motivos">
-        {MOTIVOS.map(item => <li key={item.id}><button type="button" aria-pressed={motivos.includes(item.id)} onClick={() => setMotivos(atual => alternar(atual, item.id))}>{item.nome}</button></li>)}
-      </ul>
-      <div className="mare-acoes"><button type="button" className="ds-botao" onClick={seguir}>{motivos.length ? 'Continuar' : 'Pular'}</button></div>
-    </>}
-    {passo === 'nota' && <>
-      <h2 id={`${id}-t`} className="mare-titulo">Quer deixar uma nota?</h2>
-      <label className="mare-nota">Nota (opcional)
-        <textarea rows={4} maxLength={1000} value={nota} onChange={evento => setNota(evento.target.value)} placeholder="O que aconteceu, o que você percebeu…" /></label>
-      <p className="mare-dica">A nota fica só com você: não aparece em notificações e não vai para a IA sem você pedir.</p>
-      {erro && <p className="mare-erro" role="alert">{erro}</p>}
-      <div className="mare-acoes"><button type="button" className="ds-botao" onClick={salvar}>{editando ? 'Salvar alterações' : 'Salvar'}</button></div>
-    </>}
-    {erro && passo !== 'nota' && <p className="mare-erro" role="alert">{erro}</p>}
-  </section>;
+  const resumo = passo === 'contexto' && emocoes.length > 0 ? nomes(emocoes, EMOCOES) : energia !== null ? energiaPorExtenso(energia) : '';
+  return <Dialog.Root open={!fechando} onOpenChange={aberto => { if (!aberto) setFechando(true); }}>
+    <Dialog.Portal>
+      <Dialog.Content ref={folha} className="elemental-system mare mare-fluxo" data-passo={passo} data-sentido={volta ? 'volta' : 'vai'} aria-describedby={undefined}
+        onOpenAutoFocus={evento => { evento.preventDefault(); folha.current?.focus({ preventScroll: true }); }}
+        onCloseAutoFocus={evento => { evento.preventDefault(); const volta = quemAbriu instanceof HTMLElement && quemAbriu !== document.body && quemAbriu.isConnected ? quemAbriu : document.querySelector<HTMLElement>('.mare-resumo .ds-botao'); volta?.focus({ preventScroll: true }); }}
+        onEscapeKeyDown={evento => { if (passo === 'emocoes' || passo === 'contexto') { evento.preventDefault(); ir(PASSOS[indice - 1], true); } }}>
+        <header className="mare-fluxo-topo">
+          {indice > 0 ? <button type="button" className="mare-redondo" aria-label="Voltar" onClick={() => ir(PASSOS[indice - 1], true)}><ChevronLeft size={20} aria-hidden="true" /></button> : <span />}
+          <p>{editando ? 'Corrigir registro' : hoje ? 'Hoje' : dia.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}
+            {passo !== 'fim' && <span className="mare-passos" aria-label={`Passo ${indice + 1} de ${PASSOS.length}`}>{PASSOS.map((item, i) => <i key={item} data-feito={i <= indice ? '' : undefined} />)}</span>}</p>
+          <Dialog.Close className="mare-redondo" aria-label="Fechar"><X size={20} aria-hidden="true" /></Dialog.Close>
+        </header>
+
+        <div className="mare-fluxo-flor" onPointerDown={pegar} onPointerMove={puxar} onPointerUp={largar} onPointerCancel={largar}>
+          <FlorViva valor={solto ?? valor} energia={energiaSolta ?? energia} desfeita={desfeita} tinge={folha} rotulo={`Água: ${degrauDe(valor).nome}`} />
+        </div>
+
+        <div ref={rolo} className="mare-fluxo-rolo">
+          {passo === 'regua' && <section key="regua" className="mare-passo">
+            <div className="mare-passo-titulo"><Dialog.Title>{hoje ? 'Como você está?' : 'Como foi esse dia?'}</Dialog.Title></div>
+            <span className="mare-fluxo-vao" aria-hidden="true" />
+            <p className="mare-degrau"><strong key={valor}>{degrauDe(valor).nome}</strong></p>
+            <ReguaDoHumor valor={valor} solto={solto} aoArrastar={setSolto} aoMudar={aoMudarValor} />
+            {energia === null
+              ? <button type="button" className="mare-energia-ficha" onClick={() => setEnergia(0)}><Plus size={16} aria-hidden="true" />Energia</button>
+              : <div className="mare-energia">
+                <p><Zap size={16} aria-hidden="true" /><span>{energiaPorExtenso(energia)}</span>
+                  <button type="button" aria-label="Não informar a energia" onClick={() => setEnergia(null)}><X size={16} aria-hidden="true" /></button></p>
+                <ReguaDoHumor valor={energia} solto={energiaSolta} aoArrastar={setEnergiaSolta} aoMudar={setEnergia} rotulo="Energia" nomeDe={nomeDaEnergia} cores={CORES_DA_ENERGIA} pontas={['Sem energia', 'Muita energia']} />
+              </div>}
+            {energia === null && <p className="mare-guia">Arraste a própria flor: para os lados muda o humor, para cima e para baixo a energia.</p>}
+          </section>}
+
+          {(passo === 'emocoes' || passo === 'contexto') && <section key={passo} className="mare-passo">
+            <div className="mare-fluxo-resumo"><strong>{degrauDe(valor).nome}</strong>{resumo && <span>{resumo}</span>}</div>
+            {passo === 'emocoes' ? <>
+              <div className="mare-passo-titulo"><Dialog.Title>O que descreve melhor?</Dialog.Title>
+                <button type="button" className="mare-redondo" data-quieto="" aria-label="Humor e emoção, qual a diferença?" aria-expanded={explicar} aria-controls={`${id}-info`} onClick={() => setExplicar(v => !v)}><Info size={20} aria-hidden="true" /></button></div>
+              {explicar && <div id={`${id}-info`} className="mare-explica" role="note">
+                <p><strong>Humor</strong> é o tom de fundo: dura de horas a dias e não precisa de um motivo. É a flor.</p>
+                <p><strong>Emoção</strong> é a reação a algo: dura de segundos a minutos. São as palavras daqui. Não há certo nem errado.</p></div>}
+              {grupos.map(grupo => <div key={grupo.id} className="mare-grupo" role="group" aria-label={grupo.nome || 'Emoções'}>
+                {grupo.nome && <h3>{grupo.nome}</h3>}{chips(grupo.itens, emocoes, item => setEmocoes(atual => alternar(atual, item)), LIMITES.emocoes)}</div>)}
+              <button type="button" className="ds-elo mare-todas" aria-expanded={todas} onClick={() => setTodas(v => !v)}>{todas ? 'Mostrar só as deste lado' : 'Ver todas as emoções'}</button>
+            </> : <>
+              <div className="mare-passo-titulo"><Dialog.Title>O que está por trás disso?</Dialog.Title></div>
+              {GRUPOS_DE_MOTIVOS.map(grupo => <div key={grupo.id} className="mare-grupo" role="group" aria-label={grupo.nome}>
+                <h3>{grupo.nome}</h3>{chips(grupo.itens, motivos, item => setMotivos(atual => alternar(atual, item)), LIMITES.motivos)}</div>)}
+              <label className="mare-nota"><span>Quer contar mais?</span>
+                <textarea rows={3} maxLength={LIMITES.nota} value={nota} onChange={evento => setNota(evento.target.value)} placeholder="O que aconteceu, o que você percebeu…" />
+                <small>A nota fica só com você: não aparece em notificações nem em outras telas.</small></label>
+            </>}
+          </section>}
+        </div>
+
+        {passo === 'fim' && salvo ? <div className="mare-fim" role="status">
+          <Dialog.Title><Check size={24} aria-hidden="true" />{editando ? 'Registro atualizado' : 'Registrado'}</Dialog.Title>
+          <p>{degrauDe(salvo.valor).nome}{salvo.motivos.length > 0 && ` · ${nomes(salvo.motivos.slice(0, 2), MOTIVOS)}`}</p></div>
+          : <footer className="mare-fluxo-pe">
+            {erro && <p className="mare-erro" role="alert">{erro}</p>}
+            {passo === 'contexto'
+              ? <button type="button" className="ds-botao" data-tipo="primario" onClick={salvar}>{editando ? 'Salvar' : 'Registrar'}</button>
+              : <><button type="button" className="ds-botao" data-tipo="fantasma" onClick={salvar}>{editando ? 'Salvar assim' : 'Registrar agora'}</button>
+                <button type="button" className="ds-botao" data-tipo="primario" onClick={() => ir(PASSOS[indice + 1])}>{passo === 'emocoes' && emocoes.length === 0 ? 'Pular' : 'Continuar'}</button></>}
+          </footer>}
+      </Dialog.Content>
+    </Dialog.Portal>
+  </Dialog.Root>;
 }
