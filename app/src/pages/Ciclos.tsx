@@ -54,6 +54,7 @@ import { CycleSubitemIdentity } from '@/components/cycles/CycleSubitemIdentity';
 import { CycleCreationForm } from '@/components/cycles/CycleCreationForm';
 import { CycleCreationWizard } from '@/components/cycles/CycleCreationWizard';
 import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
+import { useDetalheDoEstudo } from '@/components/idiomas/estudar';
 import { ElementalTimer } from '@/components/elemental/ElementalTimer';
 import { getSequencePositionForDate } from '@/lib/temporal/sequence-position';
 import { toast } from 'sonner';
@@ -72,10 +73,7 @@ import '@/components/cycles/ciclos-uau.css';
 import '@/components/elemental/element-discovery.css';
 import { 
   Plus, SkipForward, Search,
-  ChevronLeft, 
   ChevronDown,
-  Play, 
-  Pause, 
   Check,
   X,
   Clock,
@@ -153,12 +151,6 @@ type HabitSemanticMetadata = Habit & {
     plannedPoints: number;
     plannedTimeMinutes: number;
   } | null;
-};
-
-type ExecutionTiming = {
-  startedAtCycleSeconds: number;
-  endedAtCycleSeconds: number;
-  elapsedSeconds: number;
 };
 
 const findHabitById = (items: Habit[], id: string): Habit | null => {
@@ -328,7 +320,6 @@ export const Ciclos: React.FC = () => {
     return Number.isNaN(parsed) ? null : parsed;
   });
   const [executionTaskStartCycleSeconds, setExecutionTaskStartCycleSeconds] = useState<number | null>(null);
-  const [executionTimings, setExecutionTimings] = useState<Record<string, ExecutionTiming>>({});
   const executionFullRunRef = useRef(false);
   const executionEarnedPointsRef = useRef(0);
   const completionActionLockRef = useRef<Record<string, number>>({});
@@ -710,11 +701,6 @@ export const Ciclos: React.FC = () => {
     );
   };
 
-  const formatExecutionSnapshot = (seconds?: number | null) => {
-    if (seconds == null) return '--:--:--';
-    return formatTime(seconds);
-  };
-
   const beginExecutionTaskTracking = useCallback((task: Habit | null, startCycleSeconds?: number) => {
     if (!task || isHabitCompleted(task)) {
       setExecutionTaskStartCycleSeconds(null);
@@ -727,7 +713,6 @@ export const Ciclos: React.FC = () => {
 
   const resetExecutionTracking = useCallback(() => {
     setExecutionTaskStartCycleSeconds(null);
-    setExecutionTimings({});
     executionEarnedPointsRef.current = 0;
   }, []);
 
@@ -755,7 +740,6 @@ export const Ciclos: React.FC = () => {
       startTimer(habitId, 'HABIT', selectedDate);
       const initialTask = actionable[initialIndex] ?? null;
       beginExecutionTaskTracking(initialTask, useAppStore.getState().timer.elapsedSeconds);
-      setExecutionTimings({});
       executionEarnedPointsRef.current = 0;
       setShowExecutionMode(true);
       setShowTimer(false);
@@ -795,7 +779,7 @@ export const Ciclos: React.FC = () => {
       return;
     }
 
-    const shouldCancel = window.confirm('Deseja cancelar a execucao deste ciclo?');
+    const shouldCancel = window.confirm('Cancelar a execução deste ciclo?');
     if (!shouldCancel) return;
 
     stopTimer();
@@ -864,15 +848,6 @@ export const Ciclos: React.FC = () => {
       nextExecutionEarnedPoints += points;
       executionEarnedPointsRef.current = nextExecutionEarnedPoints;
 
-      setExecutionTimings((prev) => ({
-        ...prev,
-        [currentTask.id]: {
-          startedAtCycleSeconds,
-          endedAtCycleSeconds,
-          elapsedSeconds,
-        },
-      }));
-
       predictedCompletedIds.add(currentTask.id);
     }
 
@@ -917,7 +892,7 @@ export const Ciclos: React.FC = () => {
   const handleExecutionCancel = () => {
     if (!activeHabit) return;
 
-    const shouldCancel = window.confirm('Deseja cancelar a execucao deste ciclo?');
+    const shouldCancel = window.confirm('Cancelar a execução deste ciclo?');
     if (!shouldCancel) return;
 
     stopTimer();
@@ -1435,6 +1410,7 @@ export const Ciclos: React.FC = () => {
 
   // Get active habit data
   const activeHabitData = activeHabit ? findHabitById(habits, activeHabit) : null;
+  const detalheDoEstudo = useDetalheDoEstudo(showTimer && activeHabitData?.sourceModule === 'modulo_idiomas');
   const executionChildren = getExecutionChildren(activeHabitData);
   const executionActionableChildren = executionChildren.actionable;
   const executionTextChildren = executionChildren.textItems;
@@ -1442,22 +1418,9 @@ export const Ciclos: React.FC = () => {
   const executionCurrentPath = activeHabitData && executionCurrentTask
     ? filaDeExecucao(activeHabitData.childHabits).find((passo) => passo.item.id === executionCurrentTask.id)?.caminho.join(' › ')
     : '';
-  const executionPreviousTask = executionCurrentIndex > 0
-    ? executionActionableChildren[executionCurrentIndex - 1]
-    : null;
-  const executionPreviousTaskCompletion = executionPreviousTask
-    ? getCompletionForDate(executionPreviousTask)
-    : undefined;
-  const executionPreviousTimingFromSession = executionPreviousTask
-    ? executionTimings[executionPreviousTask.id]
-    : undefined;
   const executionNextTask = executionActionableChildren.find(
     (task, index) => index > executionCurrentIndex && !isHabitCompleted(task)
   ) || null;
-  const executionCompletedCount = executionActionableChildren.filter((child) => isHabitCompleted(child)).length;
-  const executionProgressPercent = executionActionableChildren.length > 0
-    ? (executionCompletedCount / executionActionableChildren.length) * 100
-    : 0;
   const executionTaskElapsedSeconds = useMemo(() => {
     if (!showExecutionMode || executionTaskStartCycleSeconds == null) return 0;
     return Math.max(0, timer.elapsedSeconds - executionTaskStartCycleSeconds);
@@ -2456,6 +2419,7 @@ export const Ciclos: React.FC = () => {
           
           {activeHabitData && <ElementalTimer
               title={activeHabitData.title}
+              detalhe={detalheDoEstudo}
               element={activeHabitData.elementId}
               time={formatTime(timer.elapsedSeconds)}
               running={timer.isRunning}
@@ -2471,160 +2435,30 @@ export const Ciclos: React.FC = () => {
 
       {/* Execution Mode Modal (ciclo com filhos) */}
       <Dialog open={showExecutionMode} onOpenChange={handleExecutionModalChange}>
-        <DialogContent aria-labelledby="cycles-execution-title" aria-describedby="cycles-execution-description" className="cycle-dialog max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle id="cycles-execution-title" className="font-mystic text-xl text-center">Executar ciclo</DialogTitle>
-          <DialogDescription id="cycles-execution-description">Execute um passo por vez. O tempo total e o tempo da tarefa atual aparecem separados.</DialogDescription>
+        <DialogContent aria-labelledby="cycles-execution-title" aria-describedby="cycles-execution-description" className="foco-dialog" showCloseButton={false}>
+          <DialogHeader className="sr-only">
+            <DialogTitle id="cycles-execution-title">Executar ciclo</DialogTitle>
+            <DialogDescription id="cycles-execution-description">Execute um passo por vez. O relógio conta a etapa atual; o total do ciclo aparece embaixo.</DialogDescription>
           </DialogHeader>
-
-          {activeHabitData && (
-            <div className="space-y-4 py-2">
-              <div className="cycle-execution-clock">
-                <ArcaneIcon name="ciclo" size={32} />
-                <p>{activeHabitData.title}</p>
-                <p role="timer" aria-label="Tempo total do ciclo">{formatTime(timer.elapsedSeconds)}</p>
-                <p className="text-xs text-white/45 mt-1">Tempo total do ciclo</p>
-              </div>
-
-              <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-                <div className="flex items-center justify-between text-xs mb-2">
-                  <span className="text-white/60">Progresso</span>
-                  <span className="text-mystic-gold">{executionCompletedCount}/{executionActionableChildren.length} tarefas</span>
-                </div>
-                <div className="h-2 bg-black/30 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-mystic-gold to-orange-400"
-                    style={{ width: `${executionProgressPercent}%` }}
-                  />
-                </div>
-              </div>
-
-              {executionPreviousTask && (executionPreviousTaskCompletion || executionPreviousTimingFromSession) && (
-                <div className="rounded-lg border border-white/10 bg-black/15 px-2.5 py-2 text-xs text-white/70">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span>
-                      Anterior: {executionPreviousTask.title} |
-                      {' '}I {formatExecutionSnapshot(
-                        executionPreviousTimingFromSession?.startedAtCycleSeconds
-                        ?? executionPreviousTaskCompletion?.startedAtCycleSeconds
-                      )}
-                      {' '}F {formatExecutionSnapshot(
-                        executionPreviousTimingFromSession?.endedAtCycleSeconds
-                        ?? executionPreviousTaskCompletion?.endedAtCycleSeconds
-                      )}
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              <div className="rounded-xl border border-mystic-gold/40 bg-mystic-gold/10 p-3">
-                {executionCurrentTask ? (
-                  <>
-                    <p className="text-xs text-white/50">Tarefa atual</p>
-                    <h3 className="font-mystic text-base mt-1 leading-tight">{executionCurrentTask.title}</h3>
-                    {executionCurrentPath && <p className="text-xs text-white/50 mt-0.5">em {executionCurrentPath}</p>}
-                    <div className="mt-2 rounded-lg border border-white/15 bg-black/25 px-2.5 py-2">
-                      <p className="text-xs text-white/55">Tempo da atual</p>
-                      <p className="text-lg font-mono font-semibold text-mystic-gold mt-0.5">
-                        {formatTime(executionTaskElapsedSeconds)}
-                      </p>
-                      <p className="text-xs text-white/45 mt-1">
-                        Início no cronômetro: {formatExecutionSnapshot(executionTaskStartCycleSeconds)}
-                      </p>
-                    </div>
-                    {executionCurrentTask.description && (
-                      <p className="text-xs text-white/70 mt-2 leading-snug">{executionCurrentTask.description}</p>
-                    )}
-                    <div className="flex flex-wrap gap-1.5 mt-2">
-                      {executionCurrentTask.plannedTimeMinutes > 0 && (
-                        <Badge variant="outline" className="bg-white/5 text-xs">
-                          <Clock className="w-3 h-3 mr-1" />
-                          {formatDuration(executionCurrentTask.plannedTimeMinutes)}
-                        </Badge>
-                      )}
-                      {tempoMedioMin(executionCurrentTask.completions) !== null && (
-                        <Badge variant="outline" className="bg-white/5 text-xs">média {formatDuration(tempoMedioMin(executionCurrentTask.completions)!)}</Badge>
-                      )}
-                    </div>
-                  </>
-                ) : (
-                  <p className="text-sm text-white/70">Não há tarefas acionáveis neste ciclo.</p>
-                )}
-              </div>
-
-              <div className="rounded-lg border border-white/10 bg-black/15 px-2.5 py-2 text-xs text-white/70">
-                {executionNextTask ? (
-                  <span>
-                    Próximo: <span className="text-mystic-gold">{executionNextTask.title}</span>
-                  </span>
-                ) : (
-                  <span className="text-white/45">Próximo: fim da fila</span>
-                )}
-              </div>
-
-              {executionTextChildren.length > 0 && (
-                <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-                  <p className="text-xs text-white/50 mb-2">Notas e informações</p>
-                  <div className="space-y-1.5">
-                    {executionTextChildren.map((textItem) => (
-                      <div key={textItem.id} className="text-sm text-white/75">
-                        {textItem.title}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className="space-y-2.5">
-                <Button
-                  onClick={handleExecutionCompleteCurrentTask}
-                  className="w-full h-auto min-h-12 whitespace-normal justify-center bg-mystic-gold text-black hover:bg-mystic-gold/90"
-                  disabled={!executionCurrentTask}
-                >
-                  <Check className="w-4 h-4 mr-1" />
-                  Concluir
-                </Button>
-
-                <div className="grid grid-cols-2 gap-2.5">
-                  <Button
-                    onClick={handleExecutionBackTask}
-                    variant="outline"
-                    className="h-auto min-h-11 whitespace-normal justify-center"
-                    disabled={executionCurrentIndex <= 0}
-                  >
-                    <ChevronLeft className="w-4 h-4 mr-1" />
-                    Voltar
-                  </Button>
-
-                  <Button onClick={handleExecutionTogglePause} variant="outline" className="h-auto min-h-11 whitespace-normal justify-center">
-                    {timer.isRunning ? (
-                      <>
-                        <Pause className="w-4 h-4 mr-1" />
-                        Pausar
-                      </>
-                    ) : (
-                      <>
-                        <Play className="w-4 h-4 mr-1" />
-                        Continuar
-                      </>
-                    )}
-                  </Button>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2.5">
-                  <Button onClick={() => finalizeExecutionCycle()} variant="outline" className="h-auto min-h-11 whitespace-normal justify-center">
-                    <Check className="w-4 h-4 mr-1" />
-                    Finalizar ciclo
-                  </Button>
-
-                  <Button onClick={handleExecutionCancel} variant="destructive" className="h-auto min-h-11 whitespace-normal justify-center">
-                    <X className="w-4 h-4 mr-1" />
-                    Cancelar
-                  </Button>
-                </div>
-              </div>
-            </div>
-          )}
+          {activeHabitData && <ElementalTimer
+              title={executionCurrentTask?.title ?? activeHabitData.title}
+              detalhe={[executionCurrentPath, executionCurrentTask?.description, executionCurrentTask && tempoMedioMin(executionCurrentTask.completions) !== null && `média ${formatDuration(tempoMedioMin(executionCurrentTask.completions)!)}`].filter(Boolean).join(' · ') || undefined}
+              element={activeHabitData.elementId}
+              time={formatTime(executionTaskElapsedSeconds)}
+              running={timer.isRunning}
+              plannedLabel={executionCurrentTask && executionCurrentTask.plannedTimeMinutes > 0 ? formatDuration(executionCurrentTask.plannedTimeMinutes) : undefined}
+              elapsedSeconds={executionTaskElapsedSeconds}
+              plannedMinutes={executionCurrentTask && executionCurrentTask.plannedTimeMinutes > 0 ? executionCurrentTask.plannedTimeMinutes : undefined}
+              celebrar={false}
+              etapas={{
+                ciclo: activeHabitData.title, atual: executionCurrentIndex, feitas: executionActionableChildren.map((child) => isHabitCompleted(child)),
+                proxima: executionNextTask?.title, notas: executionTextChildren.map((item) => item.title), tempoTotal: timer.elapsedSeconds,
+                aoVoltar: executionCurrentIndex > 0 ? handleExecutionBackTask : undefined, aoFinalizar: () => finalizeExecutionCycle(), aoCancelar: handleExecutionCancel,
+              }}
+              onToggle={handleExecutionTogglePause}
+              onComplete={handleExecutionCompleteCurrentTask}
+              onMinimize={() => handleExecutionModalChange(false)}
+            />}
         </DialogContent>
       </Dialog>
 

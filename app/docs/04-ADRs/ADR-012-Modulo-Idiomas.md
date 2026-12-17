@@ -88,6 +88,7 @@ Três coisas separadas, nunca somadas num número só:
 - Dentro do idioma: o mapa por nível, com filtro por trilha e por estado; "estudar agora" no tópico; habilidades; sessões recentes.
 - Aviso quando o estudo não bate com o foco ("sua meta é conversar, mas 90% do tempo foi leitura"), sem cobrança. O foco é o campo "Quero praticar mais" do idioma (habilidades); o aviso olha os últimos 28 dias e só fala com 5 sessões que informaram a habilidade, quando menos de um quarto tocou o foco.
 - Cartão no Santuário e cartão nos Ciclos.
+- Interface nova (Fábio, 17/12/2026): o idioma é uma torre, cada nível um andar e cada tópico uma janela. O próximo tópico sugerido é o que está em estudo há mais tempo, depois o que pede revisão, depois o primeiro que ainda não viu (`lib/idiomas/torre.ts`); o escolhido fica só no aparelho, para sugerir na hora de contar o que estudou. A sessão continua se concluindo e pagando nos Ciclos.
 
 ### Dados
 

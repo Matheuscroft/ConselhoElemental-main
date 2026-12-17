@@ -1,18 +1,23 @@
 import './foco.css';
 import { useEffect, useRef, useState } from 'react';
-import type { CSSProperties, MouseEvent, PointerEvent, ReactNode } from 'react';
-import { Check, ChevronDown, Info, Pause, Play } from 'lucide-react';
-import { ELEMENTS, formatDuration } from '@/constants';
-import { useMotionPreference } from '@/components/motion/useMotionPreference';
-import { useParalaxe } from '@/components/sanctuary/useCenaViva';
+import type { CSSProperties, MouseEvent, PointerEvent } from 'react';
+import { Check, ChevronDown, MoreHorizontal, Pause, Play, SkipBack, X } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { ELEMENTS, formatDuration, formatTime } from '@/constants';
 import { dispararHaptico } from '@/lib/audio/haptico';
 import { lerPreferencias } from '@/lib/audio/preferencias';
+import { falta, fracaoDaAmpulheta, horaDoFim } from '@/lib/foco/ampulheta';
 import { DURATION } from '@/lib/motion/motion';
 import type { ElementId } from '@/types';
-import { FocoAnel } from './FocoAnel';
-import { FocoCena, type RajadaFoco } from './FocoCena';
+import { AmpulhetaViva, useGiro } from './AmpulhetaViva';
 import { celebrarFoco } from './FocoCelebracao';
 import { alemDaMeta, anuncioDoMarco, fracaoDoPlano, marcoAlcancado, segundosDoRelogio, segundosDoRotulo } from './foco-tempo';
+
+/** Um ciclo com etapas, uma por vez, na mesma tela. */
+export interface EtapasDoFoco {
+  ciclo: string; atual: number; feitas: readonly boolean[]; proxima?: string; notas?: readonly string[]; tempoTotal: number;
+  aoVoltar?: () => void; aoFinalizar: () => void; aoCancelar: () => void;
+}
 
 export interface FocoTimerProps {
   title: string;
@@ -21,10 +26,13 @@ export interface FocoTimerProps {
   running: boolean;
   plannedLabel?: string;
   effortLabel?: string;
+  /** Uma linha curta embaixo do título: o tópico, o livro, o que for da vez. */
+  detalhe?: string;
   /** Exact seconds, when the owner has them; otherwise they are read from `time`. */
   elapsedSeconds?: number;
   /** The plan in minutes, when the owner has it; otherwise it is read from `plannedLabel`. */
   plannedMinutes?: number;
+  etapas?: EtapasDoFoco;
   onToggle: () => void;
   /** May answer `false` when the completion was not recorded, so nothing is celebrated. */
   onComplete: () => void | boolean;
@@ -32,80 +40,66 @@ export interface FocoTimerProps {
   onMinimize?: () => void;
   /** Turn off the closing seal when the owner already shows a celebration of its own. */
   celebrar?: boolean;
-  /** Decorative material drawn behind the element's seal. */
-  ornamento?: ReactNode;
 }
 
 /** Holding the bar for this long completes the session: long enough that a stray touch never does. */
 const SEGURAR_MS = DURATION.conjure * 2;
 /** A press shorter than this reads as a tap, which only teaches the gesture. */
 const TOQUE_MS = DURATION.settle;
+/** Até aqui a sessão acabou de começar: a ampulheta entra virando. */
+const ACABOU_DE_COMECAR = 4;
+/** Preferência do aparelho: o relógio mostra o que passou ou o que falta. */
+const CHAVE_DO_RELOGIO = 'foco-relogio';
+const lerRelogio = () => { try { return localStorage.getItem(CHAVE_DO_RELOGIO) === 'falta'; } catch { return false; } };
 
 function vibrar(padrao: number[]) {
   try { if (lerPreferencias().haptico) dispararHaptico(padrao); } catch { /* no haptics here */ }
 }
 
-/** The digits, one box each, so only the ones that change are redrawn and nothing shifts sideways. */
+/** Um algarismo: o novo sobe, o antigo sai por cima. Só o que muda se mexe. */
+function Digito({ valor }: { valor: string }) {
+  const [par, setPar] = useState<{ valor: string; antes: string | null }>({ valor, antes: null });
+  if (par.valor !== valor) setPar({ valor, antes: par.valor });
+  return <span className="foco-digito"><span key={valor} className="foco-digito-entra" data-parado={par.antes === null || undefined}>{valor}</span>{par.antes !== null && <span key={`-${par.antes}`} className="foco-digito-sai">{par.antes}</span>}</span>;
+}
 function Digitos({ time }: { time: string }) {
   const simbolos = time.split('');
-  return <span className="foco-digitos" aria-hidden="true">
-    {simbolos.map((simbolo, i) => {
-      // Keyed from the right, so an hour appearing does not remount the minutes.
-      const posicao = simbolos.length - i;
-      return simbolo === ':'
-        ? <span key={posicao} className="foco-doispontos">:</span>
-        : <span key={posicao} className="foco-digito"><span key={simbolo} className="foco-digito-valor">{simbolo}</span></span>;
-    })}
-  </span>;
+  // Keyed from the right, so an hour appearing does not remount the minutes.
+  return <span className="foco-digitos" aria-hidden="true">{simbolos.map((simbolo, i) => simbolo === ':' ? <span key={simbolos.length - i} className="foco-doispontos">:</span> : <Digito key={simbolos.length - i} valor={simbolo} />)}</span>;
 }
 
 /**
- * The focus screen: the element's scene fills the viewport and the time is the
- * protagonist. It is presentation only. Time, pause, completion and reward stay
- * with the owner and arrive as props, exactly as they did for the old dialog.
+ * A tela de foco: a ampulheta do elemento é o tempo que se vê, e o relógio embaixo é o tempo que se lê. It is
+ * presentation only. Time, pause, completion and reward stay with the owner and arrive as props.
  *
- * It expects to fill the box it is given (the dialog styled by `.foco-dialog`).
- * Escape and the close of that dialog are its way to minimise; the owner keeps
- * the clock running either way.
+ * It expects to fill the box it is given (the dialog styled by `.foco-dialog`). Escape and the close of that dialog are
+ * its way to minimise; the owner keeps the clock running either way.
  */
 export function FocoTimer({
-  title, element, time, running, plannedLabel, effortLabel, elapsedSeconds, plannedMinutes,
-  onToggle, onComplete, onMinimize, celebrar = true, ornamento,
+  title, element, time, running, plannedLabel, effortLabel, detalhe, elapsedSeconds, plannedMinutes, etapas,
+  onToggle, onComplete, onMinimize, celebrar = true,
 }: FocoTimerProps) {
-  const reduzido = useMotionPreference();
-  const raiz = useRef<HTMLDivElement>(null);
-  const relogio = useRef<HTMLDivElement>(null);
-  const botaoPausar = useRef<HTMLButtonElement>(null);
-  const barra = useRef<HTMLButtonElement>(null);
-  const [toque, setToque] = useState(0);
-  const [dica, setDica] = useState(0);
-  const [onda, setOnda] = useState(0);
-  const [anuncio, setAnuncio] = useState('');
-  const [rajada, setRajada] = useState<RajadaFoco>({ n: 0, forca: 1 });
-  const [segurando, setSegurando] = useState(false);
+  const palco = useRef<HTMLDivElement>(null), botaoPausar = useRef<HTMLButtonElement>(null), barra = useRef<HTMLButtonElement>(null), segurado = useRef(0);
+  const [dica, setDica] = useState(0), [anuncio, setAnuncio] = useState(''), [rajada, setRajada] = useState({ n: 0, forca: 1 }), [segurando, setSegurando] = useState(false);
+  const [contaRegressiva, setContaRegressiva] = useState(lerRelogio);
 
   const decorrido = elapsedSeconds ?? segundosDoRelogio(time);
   const planejado = plannedMinutes && plannedMinutes > 0 ? Math.round(plannedMinutes * 60) : segundosDoRotulo(plannedLabel);
-  const comPlano = !!planejado;
-  const fracao = fracaoDoPlano(decorrido, planejado);
-  const marco = comPlano ? marcoAlcancado(fracao) : 0;
-  const meta = marco >= 4;
-  const alem = alemDaMeta(decorrido, planejado);
-  const rotuloDoPlano = plannedLabel ?? (planejado ? formatDuration(planejado / 60) : undefined);
+  const fracao = fracaoDoPlano(decorrido, planejado), marco = planejado ? marcoAlcancado(fracao) : 0, meta = marco >= 4, alem = alemDaMeta(decorrido, planejado);
+  const rotuloDoPlano = plannedLabel ?? (planejado ? formatDuration(planejado / 60) : undefined), volta = planejado ? 0 : Math.floor(decorrido / 600);
+  const [acabouDeComecar] = useState(decorrido <= ACABOU_DE_COMECAR);
+  const estourar = (forca: number) => setRajada(anterior => ({ n: anterior.n + 1, forca }));
 
   // A mark reached while watching is a small event; one already behind us when the screen opens is not.
-  const [marcoVisto, setMarcoVisto] = useState(marco);
-  if (marco !== marcoVisto) {
-    setMarcoVisto(marco);
-    if (marco > marcoVisto) {
-      setAnuncio(anuncioDoMarco(marco, rotuloDoPlano));
-      setOnda((n) => n + 1);
-      setRajada((anterior) => ({ n: anterior.n + 1, forca: marco >= 4 ? 2.2 : 1.3 }));
-      vibrar(marco >= 4 ? [14, 50, 14] : [10]);
-    }
+  const [visto, setVisto] = useState({ marco, etapa: etapas?.atual ?? 0 });
+  if (marco !== visto.marco || (etapas?.atual ?? 0) !== visto.etapa) {
+    const mesmaEtapa = (etapas?.atual ?? 0) === visto.etapa;
+    setVisto({ marco, etapa: etapas?.atual ?? 0 });
+    if (!mesmaEtapa) setAnuncio(`Etapa ${(etapas?.atual ?? 0) + 1}: ${title}`);
+    else if (marco > visto.marco) { setAnuncio(anuncioDoMarco(marco, rotuloDoPlano)); estourar(marco >= 4 ? 1.5 : .9); }
   }
-
-  useParalaxe(raiz, !reduzido);
+  const sentido = useRef(marco);
+  useEffect(() => { if (marco > sentido.current) vibrar(marco >= 4 ? [14, 50, 14] : [10]); sentido.current = marco; }, [marco]);
 
   // The latest props for the hold gesture, which outlives the render it started in.
   const ultimo = useRef({ element, title, decorrido, onComplete, celebrar });
@@ -138,7 +132,7 @@ export function FocoTimer({
   const gesto = useRef({ ativo: false, inicio: 0, quadro: 0, feito: false });
   useEffect(() => () => cancelAnimationFrame(gesto.current.quadro), []);
 
-  const preencher = (valor: number) => barra.current?.style.setProperty('--seg', valor.toFixed(3));
+  const preencher = (valor: number) => { segurado.current = valor; barra.current?.style.setProperty('--seg', valor.toFixed(3)); };
 
   const concluir = () => {
     if (gesto.current.feito) return;
@@ -186,71 +180,56 @@ export function FocoTimer({
   const aoAtivar = (evento: MouseEvent<HTMLButtonElement>) => { if (evento.detail === 0) concluir(); };
 
   const alternar = () => { vibrar([8]); onToggle(); };
+  const { giro, maos } = useGiro(() => { estourar(.8); vibrar([6]); });
+  const trocarRelogio = () => setContaRegressiva(antes => { try { localStorage.setItem(CHAVE_DO_RELOGIO, antes ? 'passou' : 'falta'); } catch { /* fica só nesta tela */ } return !antes; });
 
-  const sentir = () => {
-    setToque((n) => n + 1);
-    setRajada((anterior) => ({ n: anterior.n + 1, forca: 0.9 }));
-    vibrar([6]);
-  };
+  const regressivo = contaRegressiva && !!planejado && !meta, mostrado = regressivo ? formatTime(falta(decorrido, planejado)) : time;
+  const legenda = !planejado ? (running ? 'Foco livre' : 'Pausado')
+    : meta ? `${rotuloDoPlano} cumpridos${alem > 0 ? `\u00a0· +${formatTime(alem)}` : ''}`
+      : `${regressivo ? 'para completar' : 'de'} ${rotuloDoPlano}\u00a0· ${running ? `termina às ${horaDoFim(decorrido, planejado, new Date())}` : 'pausado'}`;
+  const sub = [detalhe, effortLabel && `Esforço: ${effortLabel}`].filter(Boolean).join(' · ');
 
-  const legenda = !comPlano ? 'foco livre'
-    : meta ? (alem > 0 ? `meta atingida · +${Math.floor(alem / 60)}:${String(alem % 60).padStart(2, '0')}` : 'meta atingida')
-      : `de ${rotuloDoPlano}`;
-
-  return <div ref={raiz} className="foco" data-element={element} data-running={running} data-meta={meta} data-plano={comPlano}
+  return <div className="foco" data-element={element} data-running={running} data-meta={meta} data-etapas={etapas ? '' : undefined}
     style={{ '--foco-cor': `var(--element-${element})`, '--foco-aura': `var(--aura-${element}, var(--element-${element}))` } as CSSProperties}>
-    <div className="foco-fundo" aria-hidden="true">
-      <span className="foco-luz" />
-      <FocoCena element={element} running={running} rajada={rajada} centroRef={relogio} />
-      <span className="foco-sombra" />
+    <div className="foco-fundo" aria-hidden="true"><span className="foco-luz" />
+      <AmpulhetaViva elemento={element} fracao={fracaoDaAmpulheta(decorrido, planejado)} correndo={running} cumprido={meta} palco={palco} segurar={segurado} giro={giro} rajada={rajada} viradas={volta + (etapas?.atual ?? 0)} entraVirando={acabouDeComecar} />
     </div>
 
     <header className="foco-topo">
-      {onMinimize
-        ? <button type="button" className="foco-icone" onClick={onMinimize} aria-label="Minimizar cronômetro"><ChevronDown size={24} aria-hidden="true" /></button>
-        : <span className="foco-icone" aria-hidden="true" />}
-      <p className="foco-estado"><span className="foco-estado-ponto" aria-hidden="true" />{running ? 'Em foco' : 'Pausado'}</p>
-      <span className="foco-pct" aria-hidden="true">{comPlano ? `${Math.round(fracao * 100)}%` : ''}</span>
+      {onMinimize ? <button type="button" className="foco-icone" onClick={onMinimize} aria-label={etapas ? 'Sair da execução' : 'Minimizar cronômetro'}>{etapas ? <X size={22} aria-hidden="true" /> : <ChevronDown size={24} aria-hidden="true" />}</button> : <span />}
+      <div className="foco-nome">{etapas && <p className="foco-ciclo">{etapas.ciclo}</p>}<h3 className="foco-titulo">{title}</h3>{sub && <p className="foco-meta">{sub}</p>}</div>
+      {etapas ? <DropdownMenu><DropdownMenuTrigger className="foco-icone" aria-label="Mais opções da execução"><MoreHorizontal size={22} aria-hidden="true" /></DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="foco-menu elemental-system"><DropdownMenuItem onSelect={etapas.aoFinalizar}><Check size={18} aria-hidden="true" />Finalizar ciclo</DropdownMenuItem><DropdownMenuItem onSelect={etapas.aoCancelar}><X size={18} aria-hidden="true" />Cancelar execução</DropdownMenuItem></DropdownMenuContent></DropdownMenu> : <span />}
+      {etapas && <p className="foco-etapas" role="img" aria-label={`Etapa ${etapas.atual + 1} de ${etapas.feitas.length}. ${etapas.feitas.filter(Boolean).length} feitas.`}>{etapas.feitas.map((feita, i) => <i key={i} data-feita={feita || undefined} data-atual={i === etapas.atual || undefined} />)}</p>}
     </header>
 
-    <div className="foco-palco">
-      <h3 className="foco-titulo">{title}</h3>
-      {(plannedLabel || effortLabel) && <p className="foco-meta">
-        {effortLabel && <span>Esforço: {effortLabel}</span>}
-        {plannedLabel && <span>Planejado: {plannedLabel}</span>}
-      </p>}
-      <div ref={relogio} className="foco-relogio">
-        <FocoAnel fracao={fracao} comPlano={comPlano} segundoDoMinuto={decorrido % 60} marco={marco} onda={onda} />
-        <div className="foco-miolo">
-          <div className="foco-emblema">
-            {ornamento}
-            <button type="button" className="foco-selo" aria-label={`Sentir a energia de ${ELEMENTS[element].name}`} onClick={sentir}>
-              {toque > 0 && <span key={toque} className="foco-selo-luz" aria-hidden="true" />}
-              <img src={`/sanctuary/elements/${element}-v1.webp`} alt="" className="foco-selo-arte" width={112} height={112} />
-            </button>
-          </div>
-          <div className="foco-tempo" role="timer" aria-label={`Tempo decorrido: ${time}`} aria-live="off" data-longo={time.length > 5}>
-            <Digitos time={time} />
-          </div>
-          <p className="foco-legenda">{legenda}</p>
-        </div>
+    <div ref={palco} className="foco-palco"><button type="button" className="foco-toque" aria-label={`Sentir a energia de ${ELEMENTS[element].name}`} {...maos} /></div>
+
+    <div className="foco-leitura">
+      <div className="foco-relogio">
+        <div className="foco-tempo" role="timer" aria-label={`Tempo decorrido: ${time}`} aria-live="off" data-longo={mostrado.length > 5}><Digitos time={mostrado} /></div>
+        {!!planejado && !meta && <button type="button" className="foco-trocar" onClick={trocarRelogio} aria-label={regressivo ? 'Mostrar o tempo que passou' : 'Mostrar o tempo que falta'} />}
       </div>
+      <p className="foco-legenda">{legenda}</p>
+      {etapas && <p className="foco-proxima">{etapas.proxima ? <>Depois: <b>{etapas.proxima}</b></> : 'Última etapa'} · {formatTime(etapas.tempoTotal)} no total</p>}
+      {!!etapas?.notas?.length && <p className="foco-proxima">{etapas.notas.join(' · ')}</p>}
     </div>
 
     <div className="foco-comandos">
+      {etapas?.aoVoltar && <button type="button" className="foco-icone" onClick={etapas.aoVoltar} aria-label="Voltar uma etapa"><SkipBack size={20} aria-hidden="true" /></button>}
       <button ref={botaoPausar} type="button" className="foco-pausar" data-pausado={!running} onClick={alternar}>
-        <span key={String(running)} className="foco-pausar-icone" aria-hidden="true">{running ? <Pause size={30} /> : <Play size={30} />}</span>
-        <span className="foco-rotulo">{running ? 'Pausar' : 'Retomar'}</span>
+        <span key={String(running)} className="foco-pausar-icone" aria-hidden="true">{running ? <Pause size={26} fill="currentColor" strokeWidth={0} /> : <Play size={26} fill="currentColor" strokeWidth={0} />}</span>
+        <span className="sr-only">{running ? 'Pausar' : 'Retomar'}</span>
       </button>
-      <button ref={barra} type="button" className="foco-concluir ds-pane" data-segurando={segurando}
-        onPointerDown={comecarASegurar} onPointerUp={soltar} onPointerCancel={soltar} onLostPointerCapture={soltar}
-        onContextMenu={(evento) => evento.preventDefault()} onClick={aoAtivar}>
-        <span className="foco-concluir-fio" aria-hidden="true" />
-        <Check size={20} aria-hidden="true" />
-        <span className="foco-concluir-texto"><span className="foco-concluir-rotulo">Concluir</span><small key={dica} className={dica ? 'foco-dica' : undefined}>Segure para concluir</small></span>
-      </button>
-      <p className="foco-nota"><Info size={14} aria-hidden="true" />Pode bloquear a tela: o tempo continua contando.</p>
+      {etapas ? <button type="button" className="ds-botao foco-etapa-feita" data-tipo="primario" onClick={() => { vibrar([12, 30, 12]); onComplete(); }}><Check size={20} aria-hidden="true" />Concluir etapa</button>
+        : <button ref={barra} type="button" className="foco-concluir" data-segurando={segurando}
+          onPointerDown={comecarASegurar} onPointerUp={soltar} onPointerCancel={soltar} onLostPointerCapture={soltar}
+          onContextMenu={(evento) => evento.preventDefault()} onClick={aoAtivar}>
+          <span className="foco-concluir-fio" aria-hidden="true" />
+          <span className="foco-concluir-texto"><span className="foco-concluir-rotulo">Concluir</span><small key={dica} className={dica ? 'foco-dica' : undefined}>Segure para concluir</small></span>
+        </button>}
     </div>
+    <p className="foco-nota">Pode bloquear a tela: o tempo continua contando.</p>
     <p className="sr-only" role="status">{anuncio}</p>
   </div>;
 }

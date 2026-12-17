@@ -1,22 +1,24 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createRoot } from 'react-dom/client';
 import { formatTime } from '@/constants';
 import { DURATION } from '@/lib/motion/motion';
 import type { ElementId } from '@/types';
+import { AmpulhetaViva } from './AmpulhetaViva';
 import './foco.css';
 
-const FAISCAS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] as const;
+/** A ampulheta cheia embaixo fica um instante parada e então vira. */
+const VIRA_EM = DURATION.settle;
 /** The count-up takes a little longer than a conjure, and the veil stays for a few beats. */
 const CONTAGEM_MS = DURATION.conjure * 1.4;
-const PERMANENCIA_MS = DURATION.conjure * 3 + DURATION.settle;
+const PERMANENCIA_MS = DURATION.conjure * 4;
 
 function reduzido(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 /**
- * The short seal that closes a focus session: the element's seal lights inside
- * a ring that draws itself, sparks leave it, and the total time counts up. It
+ * The short seal that closes a focus session: the hourglass, with all its sand
+ * run, turns over in a burst of light while the total time counts up. It
  * is only the face of a completion the owner already recorded; it computes and
  * stores nothing, and a tap anywhere ends it early.
  */
@@ -29,7 +31,9 @@ function FocoCelebracao({ elemento, titulo, rotulo, segundos, aoTerminar }: {
 }) {
   const parado = reduzido();
   const [mostrado, setMostrado] = useState(parado ? segundos : 0);
-  const [saindo, setSaindo] = useState(false);
+  const [saindo, setSaindo] = useState(false), [viradas, setViradas] = useState(0);
+  const palco = useRef<HTMLDivElement>(null);
+  useEffect(() => { const virar = window.setTimeout(() => setViradas(1), VIRA_EM); return () => window.clearTimeout(virar); }, []);
 
   useEffect(() => {
     if (parado) return;
@@ -54,14 +58,8 @@ function FocoCelebracao({ elemento, titulo, rotulo, segundos, aoTerminar }: {
     onPointerDown={() => { setSaindo(true); window.setTimeout(aoTerminar, DURATION.settle); }}
     style={{ '--foco-cor': `var(--element-${elemento})`, '--foco-aura': `var(--aura-${elemento}, var(--element-${elemento}))` } as CSSProperties}>
     <span className="foco-celebra-luz" aria-hidden="true" />
-    <span className="foco-celebra-selo" aria-hidden="true">
-      <svg viewBox="0 0 200 200" focusable="false">
-        <circle className="foco-celebra-trilho" cx="100" cy="100" r="92" />
-        <circle className="foco-celebra-anel" cx="100" cy="100" r="92" pathLength={1} />
-      </svg>
-      {FAISCAS.map((i) => <i key={i} style={{ '--faisca': i } as CSSProperties} />)}
-      <img src={`/sanctuary/elements/${elemento}-v1.webp`} alt="" width={112} height={112} />
-    </span>
+    <AmpulhetaViva elemento={elemento} fracao={viradas ? 0 : 1} correndo cumprido palco={palco} viradas={viradas} rajada={{ n: viradas, forca: 1.6 }} />
+    <div ref={palco} className="foco-celebra-palco" aria-hidden="true" />
     <p className="foco-celebra-titulo">{rotulo}</p>
     <p className="foco-celebra-atividade">{titulo}</p>
     <p className="foco-celebra-tempo">

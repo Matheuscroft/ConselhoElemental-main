@@ -1,106 +1,108 @@
 import { useId, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowLeft, ArrowUpRight, PauseCircle, PencilLine, Plus } from 'lucide-react';
-import { Bandeira, saudacaoDe } from '@/components/idiomas/Bandeira';
+import { ArrowLeft, ChevronRight, Plus, Settings2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { CicloNosAjustes } from '@/components/idiomas/AjustesDoIdioma';
+import { ContarEstudo, resumoDoEstudo } from '@/components/idiomas/ContarEstudo';
+import { useEstudar, useEstudoDeHoje } from '@/components/idiomas/estudar';
+import { Folha } from '@/components/idiomas/Folha';
 import { JanelaDoCiclo } from '@/components/idiomas/JanelaDoCiclo';
 import { JanelaDoIdioma } from '@/components/idiomas/JanelaDoIdioma';
+import { Janela } from '@/components/idiomas/pecas';
 import { tempoDeEstudo } from '@/components/idiomas/tempo';
-import { resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
+import { TorreFoto, TorreViva } from '@/components/idiomas/TorreViva';
 import { AppLayout } from '@/components/layout';
 import { areaHref } from '@/components/elemental/navigation';
-import { AREA_COMUNICACAO, CATALOGO, contar, topicosDe } from '@/lib/idiomas/idiomas';
+import { completionDay } from '@/lib/cycles/completion-day';
+import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { palavrasParaRevisar } from '@/lib/idiomas/conveniencia';
+import { AREA_COMUNICACAO, estadoDe, type Idioma } from '@/lib/idiomas/idiomas';
+import { andarAtual, andaresDe, proximoTopico, semanaDeEstudo } from '@/lib/idiomas/torre';
 import { useMapas } from '@/lib/idiomas/useMapas';
-import { findStudyHabit, idiomaDaVez, minutosNaSemana, sequenciaDe } from '@/stores/app/idiomas';
+import { minutosNaSemana } from '@/stores/app/idiomas';
 import { useAppStore } from '@/stores/appStore';
+import './repouso.css';
 import './idiomas.css';
 
-/** A porta de entrada: o ciclo de estudo e um cartão com bandeira para cada idioma. O mapa mora na página do idioma. */
+const SEM_JANELAS = [[], [], [], [], [], []] as const;
+
+/** A porta de entrada: a torre do idioma do dia com "Estudar agora", as palavras para rever, as outras torres e a semana. */
 export function Idiomas() {
   const id = useId();
-  const idiomas = useAppStore(state => state.idiomas);
-  useMapas(idiomas.map(item => item.codigo));
-  const habits = useAppStore(state => state.habits);
-  const [novo, setNovo] = useState(false);
-  const [ciclo, setCiclo] = useState(false);
+  const idiomas = useAppStore(state => state.idiomas), habits = useAppStore(state => state.habits);
+  const prontos = useMapas(idiomas.map(item => item.codigo));
+  const { situacao, habit, daVez, sessao, sequencia, estudado } = useEstudoDeHoje(), estudar = useEstudar();
+  const [novo, setNovo] = useState(false), [ciclo, setCiclo] = useState(false), [ajustes, setAjustes] = useState(false), [contando, setContando] = useState(false);
   // A página do idioma avisa por aqui quando um idioma é removido.
   const aviso = (useLocation().state as { aviso?: string } | null)?.aviso;
-  const [mensagem, setMensagem] = useState(aviso ?? '');
 
-  const habit = findStudyHabit(habits);
-  const daVez = habit ? idiomaDaVez(habits, idiomas) : null;
-  const sequencia = daVez ? sequenciaDe(idiomas) : [];
-  const noCiclo = (idiomaId: string) => sequencia.findIndex(item => item.id === idiomaId);
+  const hoje = dailyDateKey(new Date());
+  const doDia: Idioma | undefined = estudado ?? daVez ?? idiomas[0];
+  const andares = doDia ? andaresDe(doDia) : [], proximo = doDia ? proximoTopico(doDia, andares) : null;
+  const comPalavras = [doDia, ...idiomas].find(item => item && palavrasParaRevisar(item, hoje).length > 0), vencidas = comPalavras ? palavrasParaRevisar(comPalavras, hoje).length : 0;
+  const total = idiomas.reduce((soma, item) => soma + minutosNaSemana(habits, item.id), 0);
+  const semana = semanaDeEstudo((habit?.completions ?? []).filter(item => item.estudo).map(item => dailyDateKey(completionDay(item))), hoje);
+  const quando = (idioma: Idioma) => {
+    if (idioma.id === estudado?.id) return 'estudado hoje';
+    const de = sequencia.findIndex(item => item.id === daVez?.id), posicao = sequencia.findIndex(item => item.id === idioma.id);
+    if (posicao < 0) return 'fora do ciclo';
+    const falta = (posicao - de + sequencia.length) % sequencia.length;
+    return falta === 0 ? (sessao ? 'a seguir' : 'da vez') : falta === 1 && !sessao ? 'a seguir' : 'depois';
+  };
+  const comecar = () => { if (doDia && !estudar(doDia, proximo?.id)) setCiclo(true); };
 
   return <AppLayout>
     <div className="elemental-system idiomas">
-      <nav aria-label="Navegação de Idiomas">
-        <Link className="ds-elo" to={areaHref('ar', AREA_COMUNICACAO)}><ArrowLeft size={16} aria-hidden="true" />Comunicação</Link>
-      </nav>
-      <header className="idiomas-topo idi-cabeca">
-        <div>
-          <h1>Idiomas</h1>
-          <p>O que existe para aprender em cada idioma, o que você já domina e o que vai estudar.</p>
-        </div>
-        {idiomas.length > 0 && <button type="button" className="idi-medalhao" onClick={() => setNovo(true)} aria-label="Adicionar idioma"><Plus size={22} aria-hidden="true" /></button>}
+      <nav aria-label="Navegação de Idiomas"><Link className="ds-elo" to={areaHref('ar', AREA_COMUNICACAO)}><ArrowLeft size={16} aria-hidden="true" />Comunicação</Link></nav>
+      <header className="repouso-topo idi-topo">
+        <div><h1>Idiomas</h1><p>{aviso || 'Cada tópico é uma janela da torre.'}</p></div>
+        {idiomas.length > 0 && <button type="button" className="repouso-engrenagem" aria-label="Ajustes de Idiomas" onClick={() => setAjustes(true)}><Settings2 size={20} aria-hidden="true" /></button>}
       </header>
-      <div className="idi-filete" aria-hidden="true" />
 
-      {idiomas.length > 0 && <section aria-labelledby={`${id}-ciclo`}>
-        <div className="ds-secao"><h2 id={`${id}-ciclo`}>Ciclo de estudo</h2></div>
-        <div className="idiomas-da-vez">
-          {daVez && habit ? <>
-            <strong className="idi-rotulo">{sequencia.length > 1 ? 'Idiomas em sequência' : `Só ${daVez.nome}`}</strong>
-            {sequencia.length > 1 && <ol className="idiomas-sequencia">{sequencia.map(item => <li key={item.id} data-vez={item.id === daVez.id ? '' : undefined}>
-              <Bandeira codigo={item.codigo} bandeira={item.bandeira} nome={item.nome} />
-              <span>{item.nome}{item.id === daVez.id ? ' · da vez' : ''}</span>
-            </li>)}</ol>}
-            <small className="idi-agenda">{resumoDaAgenda({ type: habit.recurrenceType, config: habit.recurrenceConfig })} · {habit.plannedTimeMinutes} min{sequencia.length > 1 ? ' · depois de estudar um, o próximo da sequência fica sugerido' : ''}</small>
-            <div className="idiomas-acoes">
-              <Link className="ds-elo" to="/ciclos">Ver em Ciclos<ArrowUpRight size={16} aria-hidden="true" /></Link>
-              <button type="button" className="ds-elo" onClick={() => setCiclo(true)}><PencilLine size={16} aria-hidden="true" />Editar o ciclo</button>
-              <button type="button" className="ds-elo" onClick={() => { useAppStore.getState().stopStudy(); setMensagem('O estudo saiu dos Ciclos. As sessões feitas ficam.'); }}><PauseCircle size={16} aria-hidden="true" />Tirar dos Ciclos</button>
-            </div>
-          </> : <>
-            <small>Nenhum idioma nos Ciclos. Coloque um para estudar só ele, ou vários para revezar em sequência.</small>
-            <div className="idiomas-acoes"><button type="button" className="idi-fita" onClick={() => setCiclo(true)}>Montar o ciclo</button></div>
-          </>}
-        </div>
+      {!doDia ? <section className="idi-dia" aria-labelledby={`${id}-vazio`}>
+        <TorreViva codigo={null} andares={SEM_JANELAS} rotulo="Uma torre à noite, ainda sem janelas" />
+        <div className="idi-dia-texto"><h2 id={`${id}-vazio`}>Erga a sua primeira torre</h2>
+          <p>Escolha um idioma. Oito já vêm com o mapa pronto, do primeiro nível ao último.</p></div>
+        <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setNovo(true)}>Escolher um idioma</button>
+      </section> : <section className="idi-dia" aria-labelledby={`${id}-dia`}>
+        <div className="idi-dia-nome"><p>{situacao === 'feito' ? 'Você estudou' : situacao === 'livre' ? 'Hoje é dia livre' : situacao === 'sem-ciclo' ? 'Sua torre' : 'Hoje é dia de'}</p><h2 id={`${id}-dia`}>{doDia.nome}</h2></div>
+        {prontos ? <Link className="idi-dia-torre" to={`/idiomas/${doDia.id}`} draggable={false} aria-label={`Abrir a torre de ${doDia.nome}: domina ${andares.reduce((soma, item) => soma + item.conta.domino, 0)} de ${andares.reduce((soma, item) => soma + item.conta.total, 0)} tópicos`}>
+          <TorreViva key={doDia.id} codigo={doDia.codigo} andares={andares.map(item => item.janelas)} /></Link> : <div className="idi-torre" />}
+        {situacao === 'feito' && sessao ? <>
+          <div className="idi-dia-texto"><h3>Estudo de hoje feito</h3><p>{[tempoDeEstudo(sessao.timeSpentMinutes), resumoDoEstudo(doDia, sessao.estudo)].filter(Boolean).join(' · ')}</p></div>
+          {sessao.estudo && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setContando(true)}>{resumoDoEstudo(doDia, sessao.estudo) ? 'Corrigir o que estudou' : 'Contar o que estudou'}</button>}
+        </> : <>
+          {situacao === 'sem-ciclo' ? <div className="idi-dia-texto"><h3>Coloque o estudo nos Ciclos</h3><p>Escolha os dias e o tempo. Com mais de um idioma, eles se revezam.</p></div>
+            : proximo ? <div className="idi-dia-texto"><h3 lang={doDia.codigo ?? undefined}>{proximo.nome}</h3>
+              <p>{[estadoDe(doDia, proximo.id) === 'revisar' ? 'Para revisar' : estadoDe(doDia, proximo.id) === 'estudando' ? 'Em estudo' : 'O próximo', andares.find(item => item.nivel === proximo.nivel)?.rotulo, `${habit?.plannedTimeMinutes ?? 0} min`].join(' · ')}</p></div>
+              : <div className="idi-dia-texto"><h3>Estudo livre</h3><p>{habit?.plannedTimeMinutes ?? 0} min</p></div>}
+          {situacao === 'livre' ? <Link className="ds-botao" data-tipo="secundario" to={`/idiomas/${doDia.id}`}>Abrir a torre</Link>
+            : <button type="button" className="ds-botao" data-tipo="primario" onClick={comecar}>{situacao === 'sem-ciclo' ? 'Montar o ciclo' : situacao === 'rodando' ? 'Voltar ao estudo' : 'Estudar agora'}</button>}
+        </>}
       </section>}
 
-      <section aria-labelledby={`${id}-lista`}>
-        <div className="ds-secao"><h2 id={`${id}-lista`}>Seus idiomas</h2></div>
-        <p className="idiomas-mensagem" role="status">{mensagem}</p>
-        {!idiomas.length ? <div className="idiomas-vazio">
-          <div aria-hidden="true">{CATALOGO.map(item => <Bandeira key={item.codigo} codigo={item.codigo} nome={item.nome} />)}</div>
-          <p className="idiomas-nota">Nenhum idioma ainda. Os idiomas da lista já vêm com um mapa pronto; se o seu não estiver nela, você acrescenta os tópicos.</p>
-          <button type="button" className="idi-fita" onClick={() => setNovo(true)}>Escolher um idioma</button>
-        </div> : <ul className="idiomas-cartoes">{idiomas.map(idioma => {
-          const conta = contar(idioma, topicosDe(idioma));
-          const saudacao = saudacaoDe(idioma.codigo);
-          const posicao = noCiclo(idioma.id);
-          const vez = daVez?.id === idioma.id;
-          const semana = minutosNaSemana(habits, idioma.id);
-          const parte = conta.total ? Math.round(conta.domino / conta.total * 100) : 0;
-          return <li key={idioma.id} data-vez={vez ? '' : undefined}>
-            <Link to={`/idiomas/${idioma.id}`}>
-              <Bandeira codigo={idioma.codigo} bandeira={idioma.bandeira} nome={idioma.nome} />
-              <span className="idiomas-dados">
-                <strong>{idioma.nome}</strong>
-                {saudacao && <span className="idiomas-ola" lang={idioma.codigo ?? undefined}>{saudacao.ola}</span>}
-              </span>
-              <span className="idi-anel" aria-hidden="true" style={{ '--parte': `${parte}%` } as React.CSSProperties}><b>{parte}%</b></span>
-              <span className="idiomas-progresso" aria-hidden="true"><i style={{ width: `${parte}%` }} /></span>
-              <small>{[conta.total ? `domina ${conta.domino} de ${conta.total}` : 'sem tópicos ainda', conta.estudando ? `${conta.estudando} em estudo` : null, idioma.nivelDesejado ? `meta ${idioma.nivelDesejado}` : null,
-                semana ? `${tempoDeEstudo(semana)} nesta semana` : null].filter(Boolean).join(' · ')}</small>
-              {posicao >= 0 && <small className="idiomas-selo">{vez ? 'Da vez' : sequencia.length > 1 ? `${posicao + 1}º na sequência` : 'No ciclo'}</small>}
-            </Link>
-          </li>;
-        })}</ul>}
-      </section>
+      {comPalavras && vencidas > 0 && <Link className="idi-cartao idi-cartao-elo" to={`/idiomas/${comPalavras.id}?aba=palavras&rever=1`}>
+        <span><strong>{vencidas} {vencidas === 1 ? 'palavra' : 'palavras'} para rever</strong><small>{comPalavras.nome}</small></span><ChevronRight size={20} aria-hidden="true" /></Link>}
+
+      {idiomas.length > 0 && <>
+        <section aria-labelledby={`${id}-torres`}>
+          <div className="idi-secao"><h2 id={`${id}-torres`}>Suas torres</h2><button type="button" className="ds-elo" onClick={() => setNovo(true)}><Plus size={16} aria-hidden="true" />Idioma</button></div>
+          <ul className="idi-torres">{idiomas.map(idioma => { const dele = andaresDe(idioma), atual = andarAtual(dele);
+            return <li key={idioma.id}><Link to={`/idiomas/${idioma.id}`}>{prontos ? <TorreFoto codigo={idioma.codigo} andares={dele.map(item => item.janelas)} /> : <span className="idi-torre-foto" />}
+              <strong>{idioma.nome}</strong><small>{atual.conta.total ? `${atual.rotulo} · ` : ''}{quando(idioma)}</small></Link></li>; })}</ul>
+        </section>
+        {habit && <section className="idi-cartao" aria-labelledby={`${id}-semana`}>
+          <div className="idi-cartao-topo"><h2 id={`${id}-semana`}>Esta semana</h2><small>{total ? `${tempoDeEstudo(total)} de estudo` : 'Nenhum estudo ainda'}</small></div>
+          <ol className="idi-semana">{semana.map(item => <li key={item.dia} data-hoje={item.hoje ? '' : undefined}><Janela estado={item.estudou ? 'domino' : 'nao-vi'} /><span aria-hidden="true">{item.letra}</span><span className="sr-only">{item.nome}: {item.estudou ? 'estudou' : 'sem estudo'}</span></li>)}</ol>
+        </section>}
+      </>}
     </div>
 
-    <JanelaDoIdioma aberta={novo} aoFechar={() => setNovo(false)} aoSalvar={salvo => { setNovo(false); setMensagem(`${salvo.nome} entrou na sua lista.`); }} />
-    <JanelaDoCiclo aberta={ciclo} selecionados={sequencia.map(item => item.id)} aoFechar={() => setCiclo(false)} aoSalvar={() => { setCiclo(false); setMensagem('O ciclo de estudo está salvo.'); }} />
+    <Folha aberta={ajustes} aoFechar={() => setAjustes(false)} titulo="Ajustes de Idiomas" descricao="O ciclo de estudo." >
+      <CicloNosAjustes aoEditar={() => { setAjustes(false); setCiclo(true); }} /></Folha>
+    <JanelaDoIdioma aberta={novo} aoFechar={() => setNovo(false)} aoSalvar={salvo => { setNovo(false); toast(`${salvo.nome} entrou na sua lista.`); }} />
+    <JanelaDoCiclo aberta={ciclo} selecionados={sequencia.length ? sequencia.map(item => item.id) : doDia ? [doDia.id] : []} aoFechar={() => setCiclo(false)} aoSalvar={() => { setCiclo(false); toast('O ciclo de estudo está salvo.'); }} />
+    {sessao?.estudo && estudado && <ContarEstudo aberta={contando} aoFechar={() => setContando(false)} sessao={sessao} idioma={estudado} date={new Date()} />}
   </AppLayout>;
 }
 
