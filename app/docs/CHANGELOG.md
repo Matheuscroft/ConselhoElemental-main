@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 17/12/2026 · `ce6ad95` · Enfermaria, saúde pelo mapa do corpo (fase 1): página `/enfermaria` com boneco de frente e de costas, quem cuida de cada parte, problemas com situação, consultas, exames e sessões (o único vira encargo, o que se repete vira ciclo de base 5; só "Fui" paga e o dia cancelado sai dos marcos), retornos a marcar, Temporal e cartão no Santuário sem detalhe de saúde, aviso de privacidade, exportar e apagar tudo. Migração `sync_enfermaria` já aplicada.
 - 17/12/2026 · `9c5f8fa` · Temporal: a grade da semana mostra os rolês combinados e as datas do Laços, e o dia deixa de aparecer como "livre".
 - 17/12/2026 · `2e56c60` · Laços, festas e memória (fase 3): convidados, o que falta (com encargo) e gasto ligado ao Cofre nas festas, "O ano em lembranças" mês a mês, sem ranking, com o humor do dia da Maré e nunca por pessoa. Sem pontos novos e sem SQL.
 - 17/12/2026 · `76a4a11` · Laços, cuidado (fase 2): ideias de rolê (dá para combinar a partir delas), ideias de presente com "já dei", encargos ligados à pessoa, ciclo semanal opcional "Cultivar um laço" (+5 em Água, só com momento registrado na semana), ligação com Relações do Astrolábio e exportação em JSON. Sem SQL novo.

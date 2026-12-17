@@ -340,7 +340,7 @@ Módulo de Água para as relações: pessoas, aniversários, rolês combinados, 
 Módulo de Terra em Saúde Física: um boneco clicável que liga as partes do corpo às especialidades, aos problemas e às consultas, retornos, receitas e exames. Registra, não diagnostica. Desenho, SQL e perguntas em [ADR-020](04-ADRs/ADR-020-Modulo-Enfermaria.md).
 
 0. [x] **Aprovação do desenho** — ADR-020 aprovado por Matheus em 17/12/2026: nome Enfermaria; consulta e exame pagam (ciclo quando se repetem, encargo quando são únicos) e cancelada não quebra a sequência; partes ausentes na fase 3; Temporal e Santuário sem detalhes. SQL da fase 1 aprovado por Matheus e aplicado no Supabase em 17/12/2026.
-1. [ ] **Fase 1, base** — boneco de frente e costas, especialidades por parte, problemas com situação, consultas e retornos com ciclo ou encargo, Temporal, cartão no Santuário, consentimento e sincronização.
+1. [x] **Fase 1, base** (publicada em 17/12/2026, `ce6ad95`) — boneco de frente e costas, especialidades por parte, problemas com situação, consultas e retornos com ciclo ou encargo, Temporal, cartão no Santuário, consentimento e sincronização.
 2. [ ] **Fase 2, papéis** — receitas ligadas à Botica, pedidos e resultados de exames (o "Feito" paga), fotos e PDF.
 3. [ ] **Fase 3, corpo de cada um** — partes ausentes e próteses, músculo ou articulação, doenças comuns, linha do tempo e resumo para o médico.
 4. [ ] **Fase 4, ligações** — lembrete no Treinos.
