@@ -1,40 +1,7 @@
 /*
- * Two things live here: the material drawn behind the element's seal on the
- * focus screen (see ../foco/foco.css for the screen itself), and the floating
- * mini-player that stands in for that screen when it is minimised.
+ * The floating mini-player that stands in for the focus screen when it is
+ * minimised (see ../foco/foco.css for the screen itself).
  */
-
-/* ---- The material behind the seal ---- */
-.timer-scene { --scene-ink: var(--foco-cor, currentColor); position: absolute; inset: 0; pointer-events: none; color: var(--scene-ink); }
-.timer-scene-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.timer-scene-light { position: absolute; top: 3%; left: 15%; width: 70%; height: 58%; border-radius: 50%; background: radial-gradient(ellipse,var(--scene-ink),transparent 66%); opacity: .13; }
-.timer-earth-shadow { fill: #050a0e; opacity: .75; }
-.timer-earth-contours { animation: timer-earth-light calc(var(--ds-duration-conjure) * 14) ease-in-out infinite; }
-.timer-earth-contours path:nth-child(1) { opacity: .33; }
-.timer-earth-contours path:nth-child(2) { opacity: .48; }
-.timer-earth-contours path:nth-child(3) { opacity: .62; }
-[data-material="terra"] .timer-scene-light { opacity: .1; }
-.timer-water-pool .timer-scene-flow { transform-origin: 140px 145px; animation: timer-water-surface calc(var(--ds-duration-conjure) * 7.5) cubic-bezier(.2,.55,.4,1) infinite; }
-.timer-water-pool .timer-scene-flow:nth-child(2) { animation-delay: calc(var(--ds-duration-conjure) * -2.5); }
-.timer-water-pool .timer-scene-flow:nth-child(3) { animation-delay: calc(var(--ds-duration-conjure) * -5); }
-[data-material="agua"] .timer-scene-light { animation: timer-water-light calc(var(--ds-duration-conjure) * 10) ease-in-out infinite; }
-.timer-air-current { transform-origin: 140px 100px; animation: timer-air-flow calc(var(--ds-duration-conjure) * 19.5) linear infinite; opacity: .4; }
-.timer-air-current:nth-child(2) { animation-duration: calc(var(--ds-duration-conjure) * 29); animation-direction: reverse; opacity: .25; }
-.timer-air-current:nth-child(3) { animation-duration: calc(var(--ds-duration-conjure) * 40); opacity: .22; }
-.timer-fire-heat { transform-origin: 140px 120px; animation: timer-fire-breath calc(var(--ds-duration-conjure) * 7) ease-in-out infinite; }
-.timer-fire-spark { animation: timer-fire-ember calc(var(--ds-duration-conjure) * 6) ease-out infinite; }
-.timer-fire-spark:last-child { animation-delay: calc(var(--ds-duration-conjure) * -3.8); }
-[data-material="fogo"] .timer-scene-light { animation: timer-fire-light calc(var(--ds-duration-conjure) * 7) ease-in-out infinite; }
-/* While the session waits, the material holds still. */
-.foco[data-running="false"] .timer-scene * { animation-play-state: paused; }
-@keyframes timer-earth-light { 0%,100% { opacity: .45; } 50% { opacity: .85; } }
-@keyframes timer-water-surface { 0% { opacity: 0; transform: scale(.64); } 28% { opacity: .4; } 100% { opacity: 0; transform: scale(1.2); } }
-@keyframes timer-water-light { 0%,100% { opacity: .09; } 50% { opacity: .18; } }
-@keyframes timer-air-flow { to { transform: rotate(360deg); } }
-@keyframes timer-fire-breath { 0%,100% { transform: translateY(2px); opacity: .12; } 50% { transform: translateY(-5px); opacity: .38; } }
-@keyframes timer-fire-ember { 0%,15% { opacity: 0; transform: translateY(3px); } 40% { opacity: .7; } 100% { opacity: 0; transform: translateY(-16px); } }
-@keyframes timer-fire-light { 0%,100% { opacity: .15; } 43% { opacity: .24; } 68% { opacity: .18; } }
-@media(prefers-reduced-motion:reduce) { .timer-scene * { animation: none; } }
 
 /* ---- The mini-player ---- */
 /* One surface: the app's floating glass, with the element's light laid over it. */
@@ -54,12 +21,9 @@ body:has(.cr-folha) .active-timer-bar.foco-mini { display: none; }
 }
 .foco-mini-abrir:active { transform: scale(.98); }
 .foco-mini-selo { position: relative; flex: none; display: grid; place-items: center; width: 48px; height: 48px; }
-.foco-mini-anel { position: absolute; inset: 0; width: 100%; height: 100%; }
-.foco-mini-trilho { fill: none; stroke: rgb(var(--el-text) / 16%); stroke-width: 2.4; }
-.foco-mini-arco { fill: none; stroke: var(--foco-cor); stroke-width: 2.8; stroke-linecap: round; transition: stroke-dashoffset var(--ds-duration-settle) linear, opacity var(--ds-duration-conjure) var(--ds-ease); }
-.foco-mini[data-running="false"] .foco-mini-arco { opacity: .55; }
-.foco-mini[data-meta="true"] .foco-mini-arco { stroke: rgb(var(--el-gold)); }
-.foco-mini[data-running="true"][data-plano="false"] .foco-mini-arco { animation: foco-mini-respira calc(var(--ds-duration-conjure) * 5) ease-in-out infinite; }
+.foco-mini-selo .foco-ampulheta-simples { block-size: 42px; }
+.foco-mini[data-meta="true"] .foco-as-areia { fill: rgb(var(--el-gold)); }
+.foco-mini[data-running="false"] .foco-as-areia { opacity: .6; }
 .foco-mini-texto { display: grid; gap: 2px; min-width: 0; }
 .foco-mini-texto strong { overflow: hidden; font-size: var(--ds-text-small); font-weight: 600; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
 .foco-mini-tempo { display: flex; align-items: center; gap: 6px; font-size: var(--ds-text-micro); line-height: 1.3; color: rgb(var(--el-text) / 78%); font-variant-numeric: tabular-nums; }
@@ -81,6 +45,5 @@ body:has(.active-timer-bar) #main-content { padding-bottom: calc(11rem + env(saf
 @media(prefers-reduced-transparency:reduce) { .active-timer-bar.foco-mini { --ds-surface-float: rgb(var(--el-surface)); } }
 @keyframes foco-mini-entra { from { opacity: 0; transform: translateY(18px) scale(.96); } to { opacity: 1; transform: none; } }
 @keyframes foco-mini-ponto { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
-@keyframes foco-mini-respira { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
 @keyframes foco-mini-icone { from { opacity: 0; transform: scale(.4) rotate(-40deg); } to { opacity: 1; transform: none; } }
 @media(prefers-reduced-motion:reduce) { .foco-mini, .foco-mini *, .foco-mini-pausar svg { animation: none !important; } }
