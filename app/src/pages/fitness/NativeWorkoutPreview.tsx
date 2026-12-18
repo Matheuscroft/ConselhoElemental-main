@@ -8,6 +8,7 @@ import { TreinoBarraAcao } from '@/components/fitness-kit/treino-barra';
 import { TreinoCena } from '@/components/fitness-kit/treino-cena';
 import { NumeroQueConta } from '@/components/fitness-kit/treino-numero';
 import '@/components/fitness-kit/treino-uau.css';
+import { LembreteNoTreino } from '@/components/enfermaria/LembreteNoTreino';
 import { NativeTemplateDialog } from '@/components/workout/NativeTemplateDialog';
 import { useWorkoutStore } from '@/stores/workoutStore';
 import { resolveExerciseMedia } from '@/lib/workout/exercise-media';
@@ -49,6 +50,7 @@ export function NativeWorkoutPreview({ template }: { template: WorkoutTemplate }
     <div className="treino-corpo">
       {template.scheduledAt && <p className="treino-corpo-nota treino-entra" style={indice(2)}>Planejado para {new Date(template.scheduledAt).toLocaleDateString('pt-BR')}</p>}
       {reward && <p className="treino-corpo-nota treino-entra" style={indice(2)}>Estimativa das séries planejadas. Sua recompensa usa apenas o que você concluir.</p>}
+      <LembreteNoTreino templates={[template]} className="treino-entra" />
       <h2 className="treino-secao treino-entra" style={indice(3)}>Seu programa</h2>
       <p className="treino-corpo-nota treino-entra" style={indice(3)}>Abra um exercício para ver os detalhes.</p>
       <div className="treino-lista">{rows.map(({ exercise, definition, media }, index) => <details key={exercise.id} className="treino-runa ds-pane treino-entra" style={indice(index + 3)} open={rows.length === 1}>

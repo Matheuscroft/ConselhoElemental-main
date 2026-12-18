@@ -111,3 +111,6 @@
 .enf-linha-do-tempo small { color: rgb(var(--el-muted)); }
 .enf-linha-do-tempo .ds-elo { justify-self: start; text-align: left; min-height: 0; padding: 0; }
 .enf-resumo { margin: 0; padding: 12px; max-height: 50vh; overflow: auto; white-space: pre-wrap; word-break: break-word; font-size: var(--ds-text-small); line-height: 1.5; border: 1px solid rgb(var(--el-muted) / .3); border-radius: var(--ds-radius-control, 12px); }
+
+/* Fase 4: o interruptor do lembrete no Treinos */
+.enf-marcar small { display: block; margin-top: 2px; line-height: 1.4; }

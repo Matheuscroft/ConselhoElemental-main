@@ -7,6 +7,7 @@ import { DialogoCabeca } from '@/components/fitness-kit/dialogo-cabeca';
 import { useLuzDoDialogo } from '@/components/fitness-kit/dialogo-luz';
 import { elementoDaModalidade } from '@/components/fitness-kit/treinos-elementos';
 import { tituloDoDia } from '@/components/fitness-kit/plano-rotulos';
+import { LembreteNoTreino } from '@/components/enfermaria/LembreteNoTreino';
 import { useWorkoutStore } from '@/stores/workoutStore';
 import { useAppStore } from '@/stores/appStore';
 import { calculateEstimatedDuration } from '@/lib/workout/workout-duration';
@@ -63,6 +64,7 @@ export function PlanoDia({ dia, templates, onOpenChange, onCiclo, onAgendar, onC
       <div className="dg-corpo">
         {planejados.length > 0 && <section className="dg-secao" aria-label="Planejado">
           <div className="dg-secao-cab"><h3 className="dg-secao-titulo">Planejado</h3><span className="dg-secao-meta">{planejados.length} {planejados.length === 1 ? 'treino' : 'treinos'}</span></div>
+          <LembreteNoTreino templates={planejados.filter(p => !p.cumprido).flatMap(p => templates.filter(t => t.id === p.templateId))} />
           <ul className="pl-lista">
             {planejados.map((p) => {
               const template = templates.find((t) => t.id === p.templateId);

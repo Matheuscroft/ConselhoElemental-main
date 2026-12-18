@@ -1,7 +1,7 @@
 ---
 title: "ADR-020: Módulo Enfermaria (saúde pelo mapa do corpo)"
 date: "2026-12-17"
-status: "Aceito — desenho e pontos aprovados por Matheus em 17/12/2026, com o nome Enfermaria. Fase 1 publicada em 17/12/2026 (migração sync_enfermaria aplicada). Fase 2 publicada em 18/12/2026 (migração arquivos_da_saude aprovada por Matheus e aplicada no mesmo dia). Fase 3 publicada em 18/12/2026, sem SQL novo"
+status: "Aceito — desenho e pontos aprovados por Matheus em 17/12/2026, com o nome Enfermaria. Fase 1 publicada em 17/12/2026 (migração sync_enfermaria aplicada). Fase 2 publicada em 18/12/2026 (migração arquivos_da_saude aprovada por Matheus e aplicada no mesmo dia). Fase 3 publicada em 18/12/2026, sem SQL novo. Fase 4 aprovada e publicada em 18/12/2026, sem SQL"
 ---
 
 # ADR-020: Módulo Enfermaria (saúde pelo mapa do corpo)
@@ -157,6 +157,41 @@ Texto montado no próprio aparelho, como a lista da Botica: problemas em aberto,
 
 **Como ficou (18/12/2026):** fica na aba Papéis. A pessoa escolhe o período (6 meses, 1 ano ou 2 anos) e se inclui as partes ausentes e os órgãos e os remédios dos Elixires. Entram os problemas em aberto, os atendimentos e exames feitos no período (com o texto do resultado), os tratamentos que se repetem (quantos dias e de quando a quando) e as receitas em validade. As anotações ficam de fora: são da pessoa. A página do problema ganhou a **linha do tempo**, calculada, com o que aconteceu: quando começou, atendimentos feitos, sessões, resultados, receitas e anotações.
 
+### Lembrete no Treinos (fase 4) — aprovado por Matheus em 18/12/2026
+
+**O que é:** um lembrete, e não uma orientação. O app não sabe o que a pessoa pode ou não fazer, e diz isso.
+
+- **Onde:** antes de iniciar: na prévia do treino, acima de "Seu programa"; no cartão do treino em "Meus treinos", acima de "Executar agora" (que pula a prévia); e no plano do dia, acima dos treinos planejados ainda não feitos:
+  > Você tem um registro no ombro direito. O app só lembra: quem sabe o que você pode fazer é quem te acompanha. · Ver na Enfermaria
+- **Sem o nome do problema:** fora da Enfermaria aparece só a parte do corpo, como nos encargos ("Exame 1 de 2"). Quem olha a tela na academia não lê "hérnia". O link leva só o id.
+- **Quais problemas:** os ativos, os em recuperação e os investigando (Matheus, 18/12/2026: uma dor ainda sem nome também merece o lembrete), pelo lugar onde ficam e pelas partes que "também afetam" (a hérnia na lombar que afeta a perna lembra num treino de perna). Acompanhando e resolvido não lembram. Partes ausentes, próteses e órgãos retirados não lembram: são o corpo, e não um problema.
+- **Quando um treino usa uma parte:** pelos músculos de cada exercício, os mesmos que acendem a figura (os primários ou, sem eles, os que têm 25% ou mais da distribuição). Secundários não contam, para o lembrete não aparecer em todo treino. Se o treino não tem músculos informados, vale a modalidade: corrida e ciclismo usam as pernas e a lombar; natação, ombros e lombar.
+- **Tabela de correspondência (músculo → parte do corpo), sem lado:**
+
+  | Parte da Enfermaria | Músculos do Treinos |
+  |---|---|
+  | Ombro | ombros, deltoide posterior, peito, dorsais |
+  | Braço | bíceps, tríceps |
+  | Cotovelo | bíceps, tríceps, antebraço |
+  | Antebraço, punho e mão | antebraço |
+  | Peito | peito, serrátil |
+  | Barriga | abdômen, oblíquos |
+  | Coluna cervical | trapézio e costas altas |
+  | Coluna torácica, costas | costas altas, dorsais, romboides |
+  | Coluna lombar | lombar, abdômen, glúteos, posteriores da coxa |
+  | Glúteos, quadril | glúteos, adutores, abdutores |
+  | Coxa | quadríceps, posteriores, adutores |
+  | Joelho | quadríceps, posteriores |
+  | Perna, tornozelo e pé | panturrilha, tibial |
+
+  O lado vem do problema: o exercício não tem lado, então "ombro direito" aparece porque o problema é no ombro direito.
+- **Quantas vezes:** um "✕" dispensa em todas as telas até o navegador fechar. Se aparecer um lugar novo, volta. Sem marca em cada exercício (Matheus, 18/12/2026).
+- **O que não faz:** não bloqueia, não troca exercício, não pergunta nada, não manda notificação e não muda pontos, XP, Prana nem a recompensa prevista.
+- **Desligar:** em "Privacidade e dados" da Enfermaria, "Lembrar no Treinos", ligado por padrão (Matheus, 18/12/2026). Guardado no aparelho, sem sincronizar.
+- **Músculos de cada exercício:** o ajuste que a pessoa fez no treino vale primeiro; depois os músculos primários do catálogo; sem eles, as fatias de 25% ou mais da distribuição.
+- **O mapa de músculos estimulados** (quanto cada parte foi trabalhada num período, por tipo de treino) é outra funcionalidade, do Treinos, em desenho à parte. A mesma tabela pode servir às duas.
+- **Sem SQL:** o Treinos só lê os problemas que já estão no aparelho.
+
 ### Onde aparece
 
 - **Página `/enfermaria`**, com três abas:
@@ -212,7 +247,7 @@ Dado de saúde é **dado pessoal sensível** na LGPD, e este módulo guarda mais
 
 - **Botica (fase 2):** receita e problema apontam para os itens. A ligação fica na Enfermaria, e a Botica não muda.
 - **Ciclos e encargos (fase 1):** `sourceModule: 'modulo_enfermaria'`. O atendimento guarda o ciclo ou o encargo de que faz parte, e o problema.
-- **Treinos (fase 4):** ao abrir um treino que usa uma região com problema ativo ou em recuperação, uma linha lembra: "Você tem um registro no ombro direito". Aparece uma vez por sessão, só no app, e não bloqueia, não troca exercício e não muda pontos. O catálogo de exercícios informa músculos, e não articulações nem lados, então joelho e cotovelo precisam de uma tabela de correspondência.
+- **Treinos (fase 4):** ao abrir um treino que usa uma região com problema ativo, em recuperação ou investigando, uma linha lembra: "Você tem um registro no ombro direito". Aparece uma vez por sessão, só no app, e não bloqueia, não troca exercício e não muda pontos. O catálogo de exercícios informa músculos, e não articulações nem lados, então joelho e cotovelo precisam de uma tabela de correspondência. Desenho detalhado em "Lembrete no Treinos (fase 4)".
 - **Maré:** nenhuma ligação automática. Humor não é sintoma.
 
 ## Dados

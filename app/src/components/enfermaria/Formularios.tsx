@@ -18,6 +18,7 @@ import type { Habit } from '@/types';
 import { useAppStore } from '@/stores/appStore';
 import { enderecoDoProblema, esquecerAviso, exportarEnfermaria, useAbrirJanela, useDescartarArquivos, useEnfermaria, type PedidoDeJanela } from './comum';
 import { CorpoNaParte } from './CorpoDeCadaUm';
+import { InterruptorDoTreinos } from './LembreteNoTreino';
 import { Erro, Escolha, IconeDoTipo, Selo } from './Pecas';
 
 const loja = () => useAppStore.getState();
@@ -317,6 +318,7 @@ export function Privacidade({ aoSair }: { aoSair: () => void }) {
   const temAlgo = itens.length + registros.length > 0;
   return <div className="enf-form">
     <TextoDePrivacidade />
+    <InterruptorDoTreinos />
     {temAlgo && <>
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={exportarEnfermaria}>Exportar em JSON</button>
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({

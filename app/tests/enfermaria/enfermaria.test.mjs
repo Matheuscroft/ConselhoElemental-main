@@ -8,8 +8,9 @@ import { createAccountDatabase, userQuery } from '../backup/load-account-db.mjs'
 // Enfermaria (ADR-020), fase 1: o corpo e os lados, o que vale numa parte, os retornos, o que paga e o que não paga,
 // o dia cancelado fora dos marcos, o que apagar leva junto e dois aparelhos. Fase 2: receitas, resultados e arquivos.
 // Fase 3: partes ausentes e próteses, órgãos, onde exatamente, nomes comuns, linha do tempo e resumo para o médico.
+// Fase 4: o lembrete no Treinos.
 const out = await build({ stdin: { contents: `export * from './src/lib/enfermaria/corpo'; export * from './src/lib/enfermaria/regras';
-  export * from './src/lib/enfermaria/tipos'; export * from './src/lib/enfermaria/desenho'; export * from './src/lib/enfermaria/arquivos'; export * from './src/lib/enfermaria/corpo-de-cada-um'; export * from './src/lib/enfermaria/resumo'; export { collectLedger } from './src/lib/domain/ledger';
+  export * from './src/lib/enfermaria/tipos'; export * from './src/lib/enfermaria/desenho'; export * from './src/lib/enfermaria/arquivos'; export * from './src/lib/enfermaria/corpo-de-cada-um'; export * from './src/lib/enfermaria/resumo'; export * from './src/lib/enfermaria/treinos'; export { collectLedger } from './src/lib/domain/ledger';
   export * from './src/lib/sync/record-sync'; export * from './src/lib/sync/sync-transport';
   export { encodeCore, decodeCore } from './src/lib/domain/format2';`, resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
@@ -409,6 +410,41 @@ test('linha do tempo e resumo para o médico: só o que aconteceu, sem anotaçõ
   assert.doesNotMatch(lib.resumoParaMedico(estado(), hoje, { meses: 12, corpo: false }), /CORPO/);
   assert.match(lib.resumoParaMedico(estado(), hoje, { meses: 6, corpo: false, remedios: 'Lista de remédios\n- Dipirona' }), /ÚLTIMOS 6 MESES[\s\S]*Lista de remédios\n- Dipirona$/);
   assert.match(lib.resumoParaMedico({ itens: [], registros: [], tasks: [], habits: [] }, hoje, { meses: 12, corpo: true }), /Nada registrado ainda\.$/);
+});
+
+test('lembrete no Treinos: pelos músculos principais, pelo lugar e pelo que o problema afeta; sem o nome do problema', () => {
+  const supino = { primaryMuscles: ['chest'], muscleDistribution: [{ muscleId: 'chest', percentage: 60 }, { muscleId: 'triceps', percentage: 25 }, { muscleId: 'shoulders', percentage: 15 }] };
+  const agachamento = { muscleDistribution: [{ muscleId: 'quadriceps', percentage: 50 }, { muscleId: 'glutes', percentage: 30 }, { muscleId: 'core', percentage: 20 }] };
+  assert.deepEqual(lib.musculosDoExercicio(supino), ['chest'], 'os primários valem antes da distribuição');
+  assert.deepEqual(lib.musculosDoExercicio(agachamento), ['quadriceps', 'glutes'], 'sem primários: fatias de 25% ou mais');
+  assert.deepEqual(lib.musculosDoExercicio({ ...supino, muscleDistributionOverride: [{ muscleId: 'shoulders', percentage: 70 }] }), ['shoulders'], 'o ajuste da pessoa vale antes');
+
+  const ombro = problema('ombro', { parte: 'ombro', lado: 'direito' });
+  const hernia = problema('hernia', { parte: 'coluna-lombar' }, { situacao: 'investigando', afeta: [{ parte: 'perna', lado: 'esquerdo' }] });
+  const acne = problema('acne', { parte: 'pele' });
+  const joelho = problema('joelho', { parte: 'joelho', lado: 'esquerdo' }, { situacao: 'acompanhando' });
+  const velho = problema('velho', { parte: 'coxa', lado: 'direito' }, { situacao: 'resolvido' });
+  const todos = [ombro, hernia, acne, joelho, velho];
+
+  const doSupino = lib.lembreteDoTreino(todos, [supino], 'strength');
+  assert.deepEqual(plain(doSupino), { locais: [{ parte: 'ombro', lado: 'direito' }], problemas: ['ombro'] }, 'o peito usa o ombro; tríceps de 25% sem ser primário não conta');
+  assert.equal(lib.ondeLembrar(doSupino.locais), 'no ombro direito');
+
+  const doAgachamento = lib.lembreteDoTreino(todos, [agachamento], 'strength');
+  assert.deepEqual(plain(doAgachamento.locais), [{ parte: 'coluna-lombar' }], 'glúteo usa a lombar; investigando lembra; acompanhando e resolvido não');
+
+  const corrida = lib.lembreteDoTreino(todos, [{}], 'running');
+  assert.deepEqual(plain(corrida.locais), [{ parte: 'coluna-lombar' }, { parte: 'perna', lado: 'esquerdo' }], 'sem músculos, a corrida usa as pernas e a lombar; o que a hérnia afeta também lembra');
+  assert.equal(lib.ondeLembrar(corrida.locais), 'na coluna lombar e na perna esquerda');
+  assert.equal(lib.lembreteDoTreino(todos, [{}], 'yoga'), null, 'sem músculos e sem modalidade conhecida, não lembra');
+  assert.equal(lib.lembreteDoTreino([acne], [supino, agachamento], 'strength'), null, 'pele não é usada por músculo');
+
+  assert.equal(lib.ondeLembrar([{ parte: 'punho-mao', lado: 'direito' }, { parte: 'costas' }, { parte: 'joelho', lado: 'esquerdo' }]), 'no punho e mão direitos, nas costas e no joelho esquerdo');
+  assert.notEqual(lib.marcaDoLembrete(doSupino), lib.marcaDoLembrete(corrida), 'um lugar novo traz o lembrete de volta');
+  for (const [parte, musculos] of Object.entries(lib.MUSCULOS_DA_PARTE)) {
+    assert.ok(lib.parte(parte), parte);
+    assert.ok(musculos.length > 0, parte);
+  }
 });
 
 test('dois aparelhos: problemas, atendimentos, dias do ciclo e notas vão e voltam, e apagar tudo também', async () => {
