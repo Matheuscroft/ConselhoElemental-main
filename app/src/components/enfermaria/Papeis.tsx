@@ -3,9 +3,9 @@
  * O app não lê a receita, não preenche dose e não diz se um valor de exame está bom ou ruim.
  */
 import { useContext, useMemo, useState } from 'react';
-import { ClipboardCopy, FileText, Image as ImagemIcone, Paperclip, Pill } from 'lucide-react';
+import { ClipboardCopy, FileText, Image as ImagemIcone, Paperclip, Pill, Repeat2 } from 'lucide-react';
 import { resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { AccountConnectionContext } from '@/lib/backup/account-connection-context';
 import { readBoticaSettings } from '@/lib/botica/itens';
 import { listaParaMedico } from '@/lib/botica/lista';
@@ -14,10 +14,11 @@ import { DA_BOTICA, NA_BOTICA } from '@/lib/botica/nome';
 import { especialidade } from '@/lib/enfermaria/corpo';
 import { enviarArquivo, prepararArquivo, tipoDoArquivo, urlDoArquivo } from '@/lib/enfermaria/arquivos';
 import {
-  ARQUIVOS_MAX, NOMES_DO_EXAME, conferirReceita, examesNosPapeis, quando, receitasOrdenadas, tituloDoAtendimento, validadeDaReceita,
+  ARQUIVOS_MAX, NOMES_DO_EXAME, conferirReceita, examesNosPapeis, quando, receitasOrdenadas, tituloDoAtendimento, validadeDaReceita, tratamentoDoProblema,
 } from '@/lib/enfermaria/regras';
 import { atendimentosDe, problemasDe, profissionaisDe, receitasDe, type Receita } from '@/lib/enfermaria/tipos';
 import type { ClienteDeArquivos } from '@/lib/leitura/capa-foto';
+import type { Habit } from '@/types';
 import { useAppStore } from '@/stores/appStore';
 import { useAbrirJanela, useDescartarArquivos, useEnfermaria } from './comum';
 import { EscolherEspecialidade, EscolherProfissional, alternarEm } from './Formularios';
@@ -187,6 +188,54 @@ export function ReceitasDoProblema({ problemaId }: { problemaId: string }) {
     {lista.length ? <ul className="enf-lista">{lista.map(r => <LinhaDeReceita key={r.id} receita={r} />)}</ul>
       : <p className="enf-nota">Receitas deste problema, com os itens {DA_BOTICA} que nasceram delas.</p>}
   </section>;
+}
+
+/**
+ * O tratamento do problema: itens dos Elixires (direto ou pelas receitas) e ciclos da pessoa ligados a ele.
+ * Ligar não muda pontos: cada item e cada ciclo paga como sempre pagou.
+ */
+export function TratamentoDoProblema({ problemaId }: { problemaId: string }) {
+  const { itens, registros, habits, hoje } = useEnfermaria(), abrir = useAbrirJanela(), botica = useItensDaBotica();
+  const problema = problemasDe(itens).find(p => p.id === problemaId);
+  if (!problema) return null;
+  const { elixires, ciclos } = tratamentoDoProblema(problema, registros, botica, habits as unknown as Habit[], hoje);
+  return <section className="enf-cartao">
+    <div className="enf-cabeca"><h2>Tratamento</h2><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'tratamento', problemaId })}>Ligar</button></div>
+    {elixires.length + ciclos.length === 0 ? <p className="enf-nota">Ligue os remédios {DA_BOTICA} e os ciclos que fazem parte do cuidado, como o exercício em casa. Cada um continua valendo como sempre.</p> : <ul className="enf-lista">
+      {elixires.map(e => <li key={`e:${e.id}`}><Link className="enf-item" to="/botica">
+        <span className="enf-icone-tipo" aria-hidden="true"><Pill size={18} /></span>
+        <span><strong>{e.nome}</strong><small>{e.receita ? `Da receita de ${quando(e.receita, hoje)}` : 'Ligado ao problema'}</small></span>
+      </Link></li>)}
+      {ciclos.map(c => <li key={`c:${c.id}`}><Link className="enf-item" to="/ciclos">
+        <span className="enf-icone-tipo" aria-hidden="true"><Repeat2 size={18} /></span>
+        <span><strong>{c.titulo}</strong><small>Ciclo</small></span>
+      </Link></li>)}
+    </ul>}
+  </section>;
+}
+
+/** Ligar e soltar itens dos Elixires e ciclos de um problema. Os itens que vêm de receitas se mudam na receita. */
+export function FormDeTratamento({ problemaId, aoSalvar }: { problemaId: string; aoSalvar: () => void }) {
+  const { itens, habits, hoje } = useEnfermaria(), botica = useItensDaBotica();
+  const problema = problemasDe(itens).find(p => p.id === problemaId);
+  const [itensLigados, setItens] = useState<string[]>(problema?.itensDaBotica ?? []);
+  const [ciclosLigados, setCiclos] = useState<string[]>(problema?.ciclos ?? []);
+  if (!problema) return <p className="enf-nota">Este problema não está mais aqui.</p>;
+  const ativos = botica.filter(b => !b.arquivado || itensLigados.includes(b.id));
+  const seus = (habits as unknown as Habit[]).filter(h => !h.parentId && h.sourceModule !== 'modulo_enfermaria'
+    && (!h.recurrenceConfig?.until || String(h.recurrenceConfig.until).slice(0, 10) >= hoje || ciclosLigados.includes(h.id)));
+  const salvar = () => {
+    loja().guardarItemDaEnfermaria({ ...problema, itensDaBotica: itensLigados.length ? itensLigados : undefined, ciclos: ciclosLigados.length ? ciclosLigados : undefined });
+    aoSalvar();
+  };
+  return <form className="enf-form" onSubmit={e => { e.preventDefault(); salvar(); }}>
+    {ativos.length > 0 ? <Escolha legenda={`Itens ${DA_BOTICA}`} varias marcadas={itensLigados} opcoes={ativos.map(b => ({ id: b.id, nome: b.nome }))} aoAlternar={id => setItens(alternarEm(itensLigados, id))} />
+      : <p className="enf-nota">Nenhum item {NA_BOTICA} ainda.</p>}
+    {seus.length > 0 ? <Escolha legenda="Seus ciclos" varias marcadas={ciclosLigados} opcoes={seus.map(h => ({ id: h.id, nome: h.title }))} aoAlternar={id => setCiclos(alternarEm(ciclosLigados, id))} />
+      : <p className="enf-nota">Nenhum ciclo seu ainda. O exercício em casa, por exemplo, nasce nos Ciclos e se liga aqui.</p>}
+    <p className="enf-nota">Ligar não muda pontos. Os itens que vêm de uma receita se mudam na receita.</p>
+    <button type="submit" className="ds-botao" data-tipo="primario">Guardar</button>
+  </form>;
 }
 
 /** A aba Papéis: receitas e exames. */

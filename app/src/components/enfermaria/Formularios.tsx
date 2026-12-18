@@ -7,7 +7,7 @@ import {
   type EspecialidadeId, type EstruturaId, type Local,
 } from '@/lib/enfermaria/corpo';
 import {
-  atendimentosSoDoProblema, cicloDoAtendimento, conferirAtendimento, conferirProblema, lerExames, meioDia, problemasDoLocal, separarExames, situacaoDe,
+  atendimentosSoDoProblema, cicloDoAtendimento, conferirAtendimento, conferirProblema, encargosParaLigar, lerExames, meioDia, problemasDoLocal, separarExames, situacaoDe,
 } from '@/lib/enfermaria/regras';
 import {
   SITUACOES, TIPOS_DE_ATENDIMENTO, TIPOS_QUE_PAGAM, atendimentosDe, notasDe, problemasDe, profissionaisDe,
@@ -18,6 +18,7 @@ import type { Habit } from '@/types';
 import { useAppStore } from '@/stores/appStore';
 import { enderecoDoProblema, esquecerAviso, exportarEnfermaria, useAbrirJanela, useDescartarArquivos, useEnfermaria, type PedidoDeJanela } from './comum';
 import { CorpoNaParte } from './CorpoDeCadaUm';
+import { InterruptorDoTemporal } from './EnfermariaDoDia';
 import { InterruptorDoTreinos } from './LembreteNoTreino';
 import { Erro, Escolha, IconeDoTipo, Selo } from './Pecas';
 
@@ -176,11 +177,15 @@ export function FormDeAtendimento({ pedido, aoSalvar }: { pedido: Extract<Pedido
   const [profissionalId, setProfissionalId] = useState(antigo?.profissionalId ?? pedido.profissionalId), [lugar, setLugar] = useState(antigo?.local ?? '');
   const [problemas, setProblemas] = useState<string[]>(antigo?.problemas ?? (pedido.problemaId ? [pedido.problemaId] : []));
   const [perguntas, setPerguntas] = useState(antigo?.perguntas ?? ''), [dito, setDito] = useState(antigo?.dito ?? ''), [erro, setErro] = useState('');
-  const [exames, setExames] = useState(antigo?.exame ?? '');
+  const [exames, setExames] = useState(antigo?.exame ?? ''), [ligarA, setLigarA] = useState('novo');
+  const tarefas = useAppStore(state => state.tasks);
   const paga = TIPOS_QUE_PAGAM.has(tipo), podeRepetir = paga && quando === 'marcado';
   const variosExames = tipo === 'exame' && !antigo && !(repete && podeRepetir), listaDeExames = lerExames(exames);
   const lista = problemasDe(estado.itens).filter(p => p.situacao !== 'resolvido' || problemas.includes(p.id));
   const parte = problemasDe(estado.itens).find(p => p.id === problemas[0])?.local;
+  const umSo = !variosExames || listaDeExames.length <= 1;
+  const paraLigar = !antigo && paga && umSo && !(repete && podeRepetir) && (quando === 'marcado' || quando === 'aconteceu') ? encargosParaLigar(tarefas, dia) : [];
+  const ligarEm = paraLigar.some(t => t.id === ligarA) ? ligarA : undefined;
 
   const salvar = () => {
     const vaiRepetir = repete && podeRepetir;
@@ -195,7 +200,7 @@ export function FormDeAtendimento({ pedido, aoSalvar }: { pedido: Extract<Pedido
     const todos = variosExames ? separarExames(atendimento, listaDeExames, novoId) : [atendimento];
     const problema = todos.map(a => conferirAtendimento(a, hoje)).find(Boolean);
     if (problema) return setErro(problema);
-    try { for (const a of todos) loja().guardarAtendimento(a, vaiRepetir ? agenda : undefined); } catch (e) { return setErro(e instanceof Error ? e.message : 'Não deu para guardar.'); }
+    try { for (const a of todos) loja().guardarAtendimento(a, vaiRepetir ? agenda : undefined, todos.length === 1 ? ligarEm : undefined); } catch (e) { return setErro(e instanceof Error ? e.message : 'Não deu para guardar.'); }
     aoSalvar();
   };
   const apagar = () => abrir({
@@ -225,7 +230,13 @@ export function FormDeAtendimento({ pedido, aoSalvar }: { pedido: Extract<Pedido
     {variosExames && <label>Quais exames, um por linha (opcional)<textarea rows={3} value={exames} maxLength={1000} placeholder={'Sangue\nFezes'} onChange={e => { setExames(e.target.value); setErro(''); }} />
       <small>Cada exame diferente vira o seu encargo e paga sozinho: sangue e fezes são dois. Vários pedidos no mesmo tubo de sangue, uma linha só. Os nomes ficam aqui dentro; nos Encargos aparece {listaDeExames.length > 1 ? `“${(titulo.trim() || 'Exame').slice(0, 50)} 1 de ${listaDeExames.length}”` : 'só o título'}.</small></label>}
     {tipo === 'exame' && antigo && <label>Qual exame<input value={exames} maxLength={80} onChange={e => setExames(e.target.value)} /><small>Fica só dentro da Enfermaria.</small></label>}
-    <p className="enf-nota" data-pontos>{variosExames && listaDeExames.length > 1 ? `Viram ${listaDeExames.length} encargos com o dia, um por exame. Cada um vale pontos quando for feito.` : pontos}</p>
+    {paraLigar.length > 0 && <>
+      <Escolha legenda="Já existe um encargo seu neste dia" marcadas={[ligarEm ?? 'novo']}
+        opcoes={[...paraLigar.map(t => ({ id: t.id, nome: `Ligar a “${t.title}”${t.isCompleted ? ' (feito)' : ''}` })), { id: 'novo', nome: 'Criar outro' }]}
+        aoAlternar={setLigarA} />
+      <p className="enf-nota">Se for a mesma consulta, ligue os dois para não pagar duas vezes: o encargo continua seu, e o “Fui” passa a ser concluí-lo.</p>
+    </>}
+    <p className="enf-nota" data-pontos>{ligarEm ? 'Fica ligado ao encargo que você já tinha. Vale pontos uma vez, quando ele for concluído.' : variosExames && listaDeExames.length > 1 ? `Viram ${listaDeExames.length} encargos com o dia, um por exame. Cada um vale pontos quando for feito.` : pontos}</p>
     {lista.length > 0 && <Escolha legenda="Por causa de" varias marcadas={problemas} opcoes={lista.map(p => ({ id: p.id, nome: p.nome }))} aoAlternar={id => setProblemas(alternarEm(problemas, id))} />}
     <EscolherEspecialidade valor={especialidade} aoMudar={setEspecialidade} parte={parte} />
     <details open={Boolean(antigo?.titulo || antigo?.local || antigo?.perguntas || antigo?.dito || quando === 'aconteceu')}><summary>Mais detalhes</summary><div className="enf-form">
@@ -319,6 +330,7 @@ export function Privacidade({ aoSair }: { aoSair: () => void }) {
   return <div className="enf-form">
     <TextoDePrivacidade />
     <InterruptorDoTreinos />
+    <InterruptorDoTemporal />
     {temAlgo && <>
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={exportarEnfermaria}>Exportar em JSON</button>
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({

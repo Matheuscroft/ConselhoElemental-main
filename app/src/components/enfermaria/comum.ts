@@ -21,6 +21,7 @@ export type PedidoDeJanela =
   | { tipo: 'privacidade' }
   | { tipo: 'receita'; id?: string; problemaId?: string }
   | { tipo: 'resultado'; id: string }
+  | { tipo: 'tratamento'; problemaId: string }
   | { tipo: 'confirmar'; titulo: string; texto: string; rotulo: string; cancelar?: string; aoConfirmar: () => void };
 
 export const AbrirJanela = createContext<(pedido: PedidoDeJanela) => void>(() => {});

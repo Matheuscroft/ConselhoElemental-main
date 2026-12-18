@@ -8,7 +8,7 @@ import { createAccountDatabase, userQuery } from '../backup/load-account-db.mjs'
 // Enfermaria (ADR-020), fase 1: o corpo e os lados, o que vale numa parte, os retornos, o que paga e o que não paga,
 // o dia cancelado fora dos marcos, o que apagar leva junto e dois aparelhos. Fase 2: receitas, resultados e arquivos.
 // Fase 3: partes ausentes e próteses, órgãos, onde exatamente, nomes comuns, linha do tempo e resumo para o médico.
-// Fase 4: o lembrete no Treinos.
+// Fase 4: o lembrete no Treinos. Fechamento: sem pagar duas vezes e o tratamento do problema.
 const out = await build({ stdin: { contents: `export * from './src/lib/enfermaria/corpo'; export * from './src/lib/enfermaria/regras';
   export * from './src/lib/enfermaria/tipos'; export * from './src/lib/enfermaria/desenho'; export * from './src/lib/enfermaria/arquivos'; export * from './src/lib/enfermaria/corpo-de-cada-um'; export * from './src/lib/enfermaria/resumo'; export * from './src/lib/enfermaria/treinos'; export { collectLedger } from './src/lib/domain/ledger';
   export * from './src/lib/sync/record-sync'; export * from './src/lib/sync/sync-transport';
@@ -445,6 +445,46 @@ test('lembrete no Treinos: pelos músculos principais, pelo lugar e pelo que o p
     assert.ok(lib.parte(parte), parte);
     assert.ok(musculos.length > 0, parte);
   }
+});
+
+test('sem pagar duas vezes: ligar a consulta ao encargo que já existia; "Fui" paga uma vez; apagar devolve o encargo', () => {
+  const f = fixture(), s = () => f.core.getState(), hoje = diaDeHoje();
+  const dentista = s().addTask({ title: 'Dentista', dueDate: hoje });
+  s().addTask({ title: 'Mercado', dueDate: lib.somarDias(hoje, 1) });
+  const doTreino = s().addTask({ title: 'Treino', dueDate: hoje });
+  s().updateTask(doTreino.id, { sourceModule: 'modulo_treino' });
+  assert.deepEqual(lib.encargosParaLigar(s().tasks, hoje).map(t => t.title), ['Dentista'], 'só os da pessoa, do mesmo dia, fora de módulos');
+  assert.deepEqual(lib.encargosParaLigar(s().tasks, undefined), []);
+
+  const antes = xp(s), quantos = s().tasks.length;
+  const salvo = s().guardarAtendimento(atendimento('c1', { dia: hoje, especialidade: 'odontologia' }), undefined, dentista.id);
+  assert.equal(s().tasks.length, quantos, 'nenhum encargo novo');
+  assert.deepEqual([salvo.encargoId, salvo.encargoDaPessoa, salvo.titulo], [dentista.id, true, 'Dentista'], 'sem título, fica o do encargo');
+  const ligado = () => s().tasks.find(t => t.id === dentista.id);
+  assert.deepEqual([ligado().sourceModule, ligado().sourceRefId, ligado().title, ligado().subareaId], ['modulo_enfermaria', 'c1', 'Dentista', 'sub-saude-fisica-bucal'], 'sem área, recebe a da Enfermaria');
+  s().responderAtendimento('c1', 'fui');
+  const pago = xp(s);
+  assert.ok(pago > antes, 'Fui conclui o encargo que já existia');
+  s().voltarAtendimento('c1');
+  assert.equal(xp(s), antes);
+  s().apagarAtendimentoDaEnfermaria('c1');
+  assert.ok(ligado(), 'o encargo da pessoa não é apagado');
+  assert.deepEqual([ligado().sourceModule, ligado().sourceRefId], [undefined, undefined], 'volta a ser só dela');
+  assert.equal(s().guardarAtendimento(atendimento('c2', { dia: hoje }), undefined, doTreino.id).encargoId === doTreino.id, false, 'não liga a encargo de outro módulo');
+});
+
+test('tratamento do problema: itens da Botica direto ou pela receita, ciclos da pessoa; sem os que sumiram ou encerraram', () => {
+  const hoje = '2026-12-18';
+  const botica = [{ id: 'b1', nome: 'Dipirona' }, { id: 'b2', nome: 'Gelo', arquivado: true }, { id: 'b3', nome: 'Anti-inflamatório' }];
+  const habits = [{ id: 'h1', title: 'Alongar ombro', parentId: null, recurrenceConfig: {} }, { id: 'h2', title: 'Velho', parentId: null, recurrenceConfig: { until: '2026-01-01' } }];
+  const registros = [
+    { id: 'r1', kind: 'receita', dia: '2026-12-10', problemas: ['p'], itensDaBotica: ['b3', 'b1'] },
+    { id: 'r2', kind: 'receita', dia: '2026-12-01', problemas: ['outro'], itensDaBotica: ['b9'] },
+  ];
+  const t = lib.tratamentoDoProblema({ id: 'p', itensDaBotica: ['b1', 'b2', 'sumiu'], ciclos: ['h1', 'h2', 'h9'] }, registros, botica, habits, hoje);
+  assert.deepEqual(t.elixires, [{ id: 'b1', nome: 'Dipirona', receita: undefined }, { id: 'b3', nome: 'Anti-inflamatório', receita: '2026-12-10' }]);
+  assert.deepEqual(t.ciclos, [{ id: 'h1', titulo: 'Alongar ombro' }]);
+  assert.deepEqual(lib.tratamentoDoProblema({ id: 'x' }, registros, botica, habits, hoje), { elixires: [], ciclos: [] });
 });
 
 test('dois aparelhos: problemas, atendimentos, dias do ciclo e notas vão e voltam, e apagar tudo também', async () => {

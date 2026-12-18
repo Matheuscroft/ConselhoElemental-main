@@ -41,10 +41,12 @@ export function createEnfermariaSlice(set: StoreSet, get: StoreGet) {
   const guardarRegistro = (registro: RegistroDaEnfermaria) => set(state => ({ saudeRegistros: trocar(state.saudeRegistros, limpo(registro)) }));
   const tirarRegistros = (ids: ReadonlySet<string>) => set(state => ({ saudeRegistros: state.saudeRegistros.filter(r => !ids.has(r.id)) }));
 
-  /** O encargo aberto sai; o concluído fica, com os pontos que já pagou. */
+  /** O encargo aberto sai; o concluído fica, com os pontos que já pagou. O que era da pessoa só é solto, como era. */
   const soltarEncargo = (a: Atendimento) => {
     const encargo = encargoDe(get().tasks, a);
-    if (encargo && !encargo.isCompleted) get().deleteTask(encargo.id);
+    if (!encargo || encargo.isCompleted) return;
+    if (a.encargoDaPessoa) get().updateTask(encargo.id, { sourceModule: undefined, sourceRefId: undefined });
+    else get().deleteTask(encargo.id);
   };
   /** Sem nenhuma conclusão, o ciclo sai; com histórico, a agenda termina ontem e o que já pagou fica. */
   const encerrarCiclo = (ciclo: CicloLido) => {
@@ -86,7 +88,7 @@ export function createEnfermariaSlice(set: StoreSet, get: StoreGet) {
     const encargo = encargoDe(get().tasks, a);
     if (paga && a.dia && (a.situacao === 'marcado' || a.situacao === 'aconteceu')) {
       if (encargo) {
-        if (!encargo.isCompleted) get().updateTask(encargo.id, { title: tituloDoAtendimento(a), dueDate: a.dia, ...area });
+        if (!encargo.isCompleted) get().updateTask(encargo.id, { title: tituloDoAtendimento(a), dueDate: a.dia, ...(a.encargoDaPessoa ? {} : area) });
         if (a.situacao === 'aconteceu' && !encargo.isCompleted) get().completeTask(encargo.id);
         return a;
       }
@@ -95,7 +97,7 @@ export function createEnfermariaSlice(set: StoreSet, get: StoreGet) {
       return { ...a, encargoId };
     }
     soltarEncargo(a);
-    return { ...a, encargoId: encargo?.isCompleted ? a.encargoId : undefined };
+    return encargo?.isCompleted ? a : { ...a, encargoId: undefined, encargoDaPessoa: undefined };
   };
 
   /** Apaga o atendimento, os dias do ciclo dele, o encargo aberto e encerra o ciclo. */
@@ -118,7 +120,15 @@ export function createEnfermariaSlice(set: StoreSet, get: StoreGet) {
     },
 
     /** Cria ou edita, e põe nos Ciclos ou nos Encargos quando paga. */
-    guardarAtendimento: (a: Atendimento, agenda?: AgendaDoAtendimento): Atendimento => {
+    guardarAtendimento: (a: Atendimento, agenda?: AgendaDoAtendimento, ligarA?: string): Atendimento => {
+      // Sem pagar duas vezes: um encargo que a pessoa já tinha naquele dia passa a ser o deste atendimento.
+      const daPessoa = ligarA && !a.encargoId && !a.repete ? get().tasks.find(t => t.id === ligarA && !t.sourceModule) : undefined;
+      if (daPessoa) {
+        // Sem área, o encargo não renderia nada: recebe a da Enfermaria, para o "Fui" valer como o encargo que o app criaria.
+        const semArea = daPessoa.areaId ? {} : areaDoAtendimento(a, problemasDe(get().saudeItens));
+        get().updateTask(daPessoa.id, { sourceModule: MODULO_DA_ENFERMARIA, sourceRefId: a.id, ...semArea });
+        a = { ...a, encargoId: daPessoa.id, encargoDaPessoa: true, titulo: a.titulo ?? (daPessoa.title.trim().slice(0, 60) || undefined) };
+      }
       const ligado = ligarAosPontos(limpo(a), agenda);
       guardarRegistro(ligado);
       return ligado;

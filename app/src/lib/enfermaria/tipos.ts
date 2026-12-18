@@ -37,6 +37,10 @@ export interface Problema {
   criadoEm: string;
   /** Onde exatamente (fase 3), opcional. */
   estrutura?: EstruturaId;
+  /** Tratamento: itens da Botica ligados direto ao problema (além dos que vêm das receitas dele). */
+  itensDaBotica?: string[];
+  /** Tratamento: ciclos da pessoa ligados ao problema (o exercício em casa, o alongamento). Pagam como sempre. */
+  ciclos?: string[];
 }
 
 export interface Profissional {
@@ -107,6 +111,11 @@ export interface Atendimento {
   dito?: string;
   /** O encargo do atendimento único que paga. */
   encargoId?: string;
+  /**
+   * O encargo já existia antes, criado pela pessoa, e foi ligado a este atendimento para não pagar duas vezes (ADR-020).
+   * Desligar o atendimento solta o encargo e o devolve como era, em vez de apagá-lo.
+   */
+  encargoDaPessoa?: true;
   /** Repete: o ciclo dele tem `sourceRefId` igual a este id. Cada dia do ciclo é um atendimento. */
   repete?: boolean;
   /** O atendimento que pediu este retorno. */

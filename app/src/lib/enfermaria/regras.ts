@@ -88,6 +88,40 @@ export const cicloAtivo = (ciclo: CicloLido, hoje: string) => !(ciclo.recurrence
 export const encargoDe = (tasks: readonly EncargoLido[], atendimento: Pick<Atendimento, 'encargoId'>) =>
   atendimento.encargoId ? tasks.find(t => t.id === atendimento.encargoId) : undefined;
 
+/**
+ * O tratamento de um problema (ADR-020): não é uma entidade nova. Junta os itens da Botica ligados a ele (direto ou
+ * pelas receitas dele) e os ciclos da pessoa ligados a ele. Itens arquivados e ciclos encerrados ficam de fora; os
+ * que sumiram também. Os atendimentos que se repetem já aparecem nos atendimentos do problema.
+ */
+export function tratamentoDoProblema(
+  problema: Pick<Problema, 'id' | 'itensDaBotica' | 'ciclos'>, registros: readonly RegistroDaEnfermaria[],
+  botica: ReadonlyArray<{ id: string; nome: string; arquivado?: boolean }>,
+  habits: ReadonlyArray<{ id: string; title: string; parentId?: string | null; recurrenceConfig?: { until?: string | null } }>, hoje: string,
+): { elixires: Array<{ id: string; nome: string; receita?: string }>; ciclos: Array<{ id: string; titulo: string }> } {
+  const daReceita = new Map<string, string>();
+  for (const r of receitasDe(registros).filter(item => item.problemas.includes(problema.id)).sort((a, b) => b.dia.localeCompare(a.dia))) {
+    for (const item of r.itensDaBotica) if (!daReceita.has(item)) daReceita.set(item, r.dia);
+  }
+  const ids = [...new Set([...(problema.itensDaBotica ?? []), ...daReceita.keys()])];
+  const elixires = ids.map(id => botica.find(b => b.id === id)).filter((b): b is NonNullable<typeof b> => Boolean(b && !b.arquivado))
+    .map(b => ({ id: b.id, nome: b.nome, receita: (problema.itensDaBotica ?? []).includes(b.id) ? undefined : daReceita.get(b.id) }));
+  const ciclos = (problema.ciclos ?? []).map(id => habits.find(h => h.id === id && !h.parentId))
+    .filter((h): h is NonNullable<typeof h> => Boolean(h && (!h.recurrenceConfig?.until || h.recurrenceConfig.until.slice(0, 10) >= hoje)))
+    .map(h => ({ id: h.id, titulo: h.title }));
+  return { elixires, ciclos };
+}
+
+export interface EncargoParaLigar { id: string; title: string; isCompleted: boolean; dueDate?: string | null; dueScope?: unknown; sourceModule?: string; parentId?: string | null }
+
+/**
+ * Sem pagar duas vezes (ADR-020): os encargos da pessoa naquele dia, de fora de qualquer módulo, que podem ser a mesma
+ * consulta. Concluídos também, para quem marcou "Dentista" como feito e agora registra que foi. Encargo de período não.
+ */
+export function encargosParaLigar<T extends EncargoParaLigar>(tasks: readonly T[], dia: string | undefined): T[] {
+  if (!dia) return [];
+  return tasks.filter(t => !t.sourceModule && !t.parentId && !t.dueScope && t.dueDate?.slice(0, 10) === dia);
+}
+
 export const foiNoDia = (ciclo: Pick<CicloLido, 'completions'>, dia: string) => ciclo.completions.some(c => dailyDateKey(completionDay(c)) === dia);
 export const diaDoCiclo = (registros: readonly RegistroDaEnfermaria[], atendimentoId: string, dia: string) =>
   registros.find((r): r is DiaDoCiclo => ehDiaDoCiclo(r) && r.id === idDoDiaDoCiclo(atendimentoId, dia));

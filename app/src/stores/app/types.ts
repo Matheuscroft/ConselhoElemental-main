@@ -317,7 +317,7 @@ export interface AppState {
   saudeRegistros: import('@/lib/enfermaria/tipos').RegistroDaEnfermaria[];
   guardarItemDaEnfermaria: (item: import('@/lib/enfermaria/tipos').ItemDaEnfermaria) => void;
   guardarParteDoCorpo: (local: import('@/lib/enfermaria/corpo').Local, dados: import('@/lib/enfermaria/corpo-de-cada-um').DadosDaParteDoCorpo) => void;
-  guardarAtendimento: (atendimento: import('@/lib/enfermaria/tipos').Atendimento, agenda?: import('./enfermaria').AgendaDoAtendimento) => import('@/lib/enfermaria/tipos').Atendimento;
+  guardarAtendimento: (atendimento: import('@/lib/enfermaria/tipos').Atendimento, agenda?: import('./enfermaria').AgendaDoAtendimento, ligarA?: string) => import('@/lib/enfermaria/tipos').Atendimento;
   responderAtendimento: (id: string, resposta: import('./enfermaria').RespostaDoAtendimento, dia?: string) => void;
   voltarAtendimento: (id: string, dia?: string) => void;
   remarcarAtendimento: (id: string, dia: string, hora?: string) => void;

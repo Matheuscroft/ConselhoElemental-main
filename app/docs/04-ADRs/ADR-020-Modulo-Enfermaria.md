@@ -1,7 +1,7 @@
 ---
 title: "ADR-020: Módulo Enfermaria (saúde pelo mapa do corpo)"
 date: "2026-12-17"
-status: "Aceito — desenho e pontos aprovados por Matheus em 17/12/2026, com o nome Enfermaria. Fase 1 publicada em 17/12/2026 (migração sync_enfermaria aplicada). Fase 2 publicada em 18/12/2026 (migração arquivos_da_saude aprovada por Matheus e aplicada no mesmo dia). Fase 3 publicada em 18/12/2026, sem SQL novo. Fase 4 aprovada e publicada em 18/12/2026, sem SQL"
+status: "Aceito — desenho e pontos aprovados por Matheus em 17/12/2026, com o nome Enfermaria. Fase 1 publicada em 17/12/2026 (migração sync_enfermaria aplicada). Fase 2 publicada em 18/12/2026 (migração arquivos_da_saude aprovada por Matheus e aplicada no mesmo dia). Fase 3 publicada em 18/12/2026, sem SQL novo. Fase 4 aprovada e publicada em 18/12/2026, sem SQL. Fechamento (tratamento no problema, sem pagar duas vezes, detalhes no Temporal) em 18/12/2026, sem SQL"
 ---
 
 # ADR-020: Módulo Enfermaria (saúde pelo mapa do corpo)
@@ -128,6 +128,7 @@ Uma coisa só, o **atendimento**, para o que foi marcado virar histórico sem se
 - "Cadastrar na Botica" abre o assistente da Botica. O app **não lê** a receita nem preenche dose.
 - Apagar a receita não apaga o item da Botica, e apagar o item não apaga a receita.
 - **Tratamento** não é uma entidade nova. No problema, aparecem juntos os itens da Botica, os ciclos (fisioterapia, exercício em casa) e os atendimentos ligados a ele.
+- **Como ficou (18/12/2026):** a seção "Tratamento" do problema junta os itens da Botica ligados direto a ele e os das receitas dele, e os ciclos da pessoa ligados a ele; itens arquivados e ciclos encerrados saem. Ligar não muda pontos.
 
 ### Exames (fase 2)
 
@@ -199,7 +200,7 @@ Texto montado no próprio aparelho, como a lista da Botica: problemas em aberto,
   - **Agenda:** marcados, retornos a marcar e histórico.
   - **Papéis** (fase 2): receitas e exames.
 - **Pilares:** abre pelas subáreas de Saúde Física, menos Medicamentos, que continua na Botica.
-- **Temporal:** atendimentos marcados. Por padrão, só "Consulta, 14:00"; mostrar especialidade e profissional é uma escolha.
+- **Temporal:** atendimentos marcados. Por padrão, só "Consulta, 14:00"; mostrar especialidade e profissional é uma escolha. *Como ficou (18/12/2026):* a escolha fica em "Privacidade e dados", desligada por padrão e guardada no aparelho; ligada, o dia mostra também os atendimentos que já aparecem como encargo, com a especialidade e o profissional.
 - **Santuário:** um cartão sem detalhes: "1 consulta esta semana".
 - **Mais:** uma entrada em Terra.
 
@@ -225,7 +226,7 @@ Texto montado no próprio aparelho, como a lista da Botica: problemas em aberto,
 - Uma conclusão por dia em cada ciclo. Duas sessões do mesmo cuidado no dia contam uma vez.
 - **Área:** Saúde Física › Check-ups médicos, por padrão. O app sugere outra conforme a especialidade (Saúde bucal, Visão, Fisioterapia, Emoções), e a pessoa pode trocar.
 - **Harmonia do dia:** o ciclo de consulta entra como um ciclo comum. Um dia cancelado sai só da conta dos marcos e continua contando na Harmonia (decisão de Matheus, 17/12/2026).
-- **Sem pagar duas vezes:** se já existe um encargo com a consulta, o app oferece ligar os dois em vez de criar outro.
+- **Sem pagar duas vezes:** se já existe um encargo com a consulta, o app oferece ligar os dois em vez de criar outro. *Como ficou (18/12/2026):* ao marcar um atendimento único que paga, o app lista os encargos da pessoa do mesmo dia (fora de módulos, sem prazo de período, concluídos inclusive). Ligado, o encargo continua dela e o "Fui" o conclui; sem área, recebe a da Enfermaria. Apagar ou mudar o atendimento solta o encargo como era, em vez de apagá-lo.
 - Adoecer não paga: problema, pronto atendimento e cirurgia ficam de fora para o app não premiar a doença.
 - **Prana:** nada.
 

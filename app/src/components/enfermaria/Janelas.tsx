@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { chaveDoLocal, nomeDoLocal } from '@/lib/enfermaria/corpo';
 import { AbrirJanela, type PedidoDeJanela } from './comum';
 import { FormDoCorpo } from './CorpoDeCadaUm';
-import { FormDeReceita, FormDeResultado } from './Papeis';
+import { FormDeReceita, FormDeResultado, FormDeTratamento } from './Papeis';
 import { ApagarProblema, DaParte, FormDeAtendimento, FormDeNota, FormDeProblema, FormDeProfissional, Privacidade, Remarcar } from './Formularios';
 import '@/pages/enfermaria.css';
 
@@ -20,6 +20,7 @@ function titulo(pedido: PedidoDeJanela): string {
     case 'privacidade': return 'Privacidade e dados';
     case 'receita': return pedido.id ? 'Receita' : 'Nova receita';
     case 'resultado': return 'Resultado do exame';
+    case 'tratamento': return 'Tratamento';
     case 'confirmar': return pedido.titulo;
   }
 }
@@ -37,6 +38,7 @@ function Corpo({ pedido, fechar }: { pedido: PedidoDeJanela; fechar: () => void 
     case 'privacidade': return <Privacidade aoSair={fechar} />;
     case 'receita': return <FormDeReceita id={pedido.id} problemaId={pedido.problemaId} aoSalvar={fechar} />;
     case 'resultado': return <FormDeResultado id={pedido.id} aoSalvar={fechar} />;
+    case 'tratamento': return <FormDeTratamento problemaId={pedido.problemaId} aoSalvar={fechar} />;
     case 'confirmar': return <div className="enf-duas">
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={fechar}>{pedido.cancelar ?? 'Manter'}</button>
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { fechar(); pedido.aoConfirmar(); }}>{pedido.rotulo}</button>
