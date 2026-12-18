@@ -65,7 +65,7 @@ export function auditWorkouts(data: Data, path: string, report: Report): void {
       if (!Array.isArray(v[key]) || (v[key] as unknown[]).some(item => typeof item !== 'string')) bad(`${p}.${key}`, 'Lista de textos do catálogo inválida.');
     }
     fields(v, p, ['defaultSets', 'defaultReps', 'defaultDurationSeconds', 'defaultLoadKg'], true);
-    const muscles: Record<MuscleGroupId, true> = { chest:true, upper_back:true, lats:true, shoulders:true, biceps:true, triceps:true, forearms:true, core:true, obliques:true, glutes:true, quadriceps:true, hamstrings:true, calves:true, tibialis:true, serratus:true, adductors:true, lower_back:true };
+    const muscles: Record<MuscleGroupId, true> = { chest:true, upper_back:true, lats:true, shoulders:true, biceps:true, triceps:true, forearms:true, core:true, obliques:true, glutes:true, quadriceps:true, hamstrings:true, calves:true, tibialis:true, serratus:true, adductors:true, lower_back:true, upper_chest:true, sternal_chest:true, front_delts:true, side_delts:true, rear_delts:true, hip_flexors:true };
     for (const key of ['primaryMuscles', 'secondaryMuscles']) if (v[key] !== undefined && (!Array.isArray(v[key]) || (v[key] as unknown[]).some(item => typeof item !== 'string' || !Object.hasOwn(muscles,item)))) bad(`${p}.${key}`, 'Grupo muscular não reconhecido.');
     list(v.muscleDistribution, `${p}.muscleDistribution`, (m, loc) => {
       if (typeof m.muscleId !== 'string' || !Object.hasOwn(muscles,m.muscleId) || !number(m.percentage) || (m.percentage as number) > 100) bad(loc, 'Distribuição muscular inválida.');

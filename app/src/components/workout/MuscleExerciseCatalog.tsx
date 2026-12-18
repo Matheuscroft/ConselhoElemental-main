@@ -22,6 +22,8 @@ const muscleLabels: Record<MuscleGroupId, string> = {
   biceps: 'Bíceps', triceps: 'Tríceps', forearms: 'Antebraços', core: 'Abdômen', obliques: 'Oblíquos', glutes: 'Glúteos',
   quadriceps: 'Quadríceps', hamstrings: 'Posteriores da coxa', calves: 'Panturrilhas', tibialis: 'Tibial anterior',
   serratus: 'Serrátil anterior', adductors: 'Adutores',
+  upper_chest: 'Peito superior', sternal_chest: 'Peito médio e inferior', front_delts: 'Deltoide anterior',
+  side_delts: 'Deltoide lateral', rear_delts: 'Deltoide posterior', hip_flexors: 'Flexores do quadril',
 };
 
 /** Filters only the existing catalogue; neither exercises nor muscle assignments are rewritten. */

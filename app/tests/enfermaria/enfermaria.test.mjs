@@ -415,9 +415,9 @@ test('linha do tempo e resumo para o médico: só o que aconteceu, sem anotaçõ
 test('lembrete no Treinos: pelos músculos principais, pelo lugar e pelo que o problema afeta; sem o nome do problema', () => {
   const supino = { primaryMuscles: ['chest'], muscleDistribution: [{ muscleId: 'chest', percentage: 60 }, { muscleId: 'triceps', percentage: 25 }, { muscleId: 'shoulders', percentage: 15 }] };
   const agachamento = { muscleDistribution: [{ muscleId: 'quadriceps', percentage: 50 }, { muscleId: 'glutes', percentage: 30 }, { muscleId: 'core', percentage: 20 }] };
-  assert.deepEqual(lib.musculosDoExercicio(supino), ['chest'], 'os primários valem antes da distribuição');
+  assert.deepEqual(lib.musculosDoExercicio(supino), ['sternal_chest'], 'os primários valem antes da distribuição; o peito antigo vira o esternal (ADR-021)');
   assert.deepEqual(lib.musculosDoExercicio(agachamento), ['quadriceps', 'glutes'], 'sem primários: fatias de 25% ou mais');
-  assert.deepEqual(lib.musculosDoExercicio({ ...supino, muscleDistributionOverride: [{ muscleId: 'shoulders', percentage: 70 }] }), ['shoulders'], 'o ajuste da pessoa vale antes');
+  assert.deepEqual(lib.musculosDoExercicio({ ...supino, muscleDistributionOverride: [{ muscleId: 'shoulders', percentage: 70 }] }), ['front_delts'], 'o ajuste da pessoa vale antes; o ombro antigo vira o deltoide anterior');
 
   const ombro = problema('ombro', { parte: 'ombro', lado: 'direito' });
   const hernia = problema('hernia', { parte: 'coluna-lombar' }, { situacao: 'investigando', afeta: [{ parte: 'perna', lado: 'esquerdo' }] });

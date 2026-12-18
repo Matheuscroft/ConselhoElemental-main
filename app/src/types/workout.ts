@@ -21,7 +21,15 @@ export type MuscleGroupId =
   | 'tibialis'
   | 'serratus'
   | 'adductors'
-  | 'lower_back';
+  | 'lower_back'
+  // ADR-021: partes do peito e do ombro e os flexores do quadril. `chest` e `shoulders` continuam valendo
+  // (ajustes guardados os usam) e se repartem nas partes na conta do corpo trabalhado.
+  | 'upper_chest'
+  | 'sternal_chest'
+  | 'front_delts'
+  | 'side_delts'
+  | 'rear_delts'
+  | 'hip_flexors';
 
 export interface MuscleContribution {
   muscleId: MuscleGroupId;

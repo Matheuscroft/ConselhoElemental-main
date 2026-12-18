@@ -108,6 +108,12 @@ export const MUSCLE_LABELS: Record<MuscleGroupId, string> = {
   serratus: 'Serrátil anterior',
   adductors: 'Adutores',
   lower_back: 'Lombar',
+  upper_chest: 'Peito superior',
+  sternal_chest: 'Peito médio e inferior',
+  front_delts: 'Deltoide anterior',
+  side_delts: 'Deltoide lateral',
+  rear_delts: 'Deltoide posterior',
+  hip_flexors: 'Flexores do quadril',
 };
 
 export const getInstructionsLabel = (source: WorkoutExerciseSource): string =>

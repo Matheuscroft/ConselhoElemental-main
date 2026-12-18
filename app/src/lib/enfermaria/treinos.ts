@@ -6,6 +6,7 @@
  */
 import { chaveDoLocal, mesmoLocal, nomeDoLocal, type Local, type ParteId } from './corpo';
 import type { Problema, SituacaoDoProblema } from './tipos';
+import { musculosPrincipais, perfilDoExercicio, type ExercicioComMusculos, type InstanciaComMusculos } from '@/lib/workout/exercise-muscles';
 
 /** As situações que lembram (Matheus, 18/12/2026: investigando também). */
 export const SITUACOES_QUE_LEMBRAM: ReadonlySet<SituacaoDoProblema> = new Set(['ativo', 'recuperacao', 'investigando']);
@@ -15,12 +16,12 @@ export const SITUACOES_QUE_LEMBRAM: ReadonlySet<SituacaoDoProblema> = new Set(['
  * problema. Pele, mente, corpo todo, cabeça e o rosto ficam de fora: nenhum treino os "usa" pelos músculos.
  */
 export const MUSCULOS_DA_PARTE: Readonly<Partial<Record<ParteId, readonly string[]>>> = {
-  ombro: ['shoulders', 'rear_delts', 'chest', 'lats'],
+  ombro: ['front_delts', 'side_delts', 'rear_delts', 'upper_chest', 'sternal_chest', 'lats'],
   braco: ['biceps', 'triceps'],
   cotovelo: ['biceps', 'triceps', 'forearms'],
   antebraco: ['forearms'],
   'punho-mao': ['forearms'],
-  peito: ['chest', 'serratus'],
+  peito: ['upper_chest', 'sternal_chest', 'serratus'],
   barriga: ['core', 'abs', 'obliques'],
   pescoco: ['traps'],
   'coluna-cervical': ['traps', 'upper_back'],
@@ -28,8 +29,8 @@ export const MUSCULOS_DA_PARTE: Readonly<Partial<Record<ParteId, readonly string
   costas: ['upper_back', 'lats', 'rhomboids', 'traps'],
   'coluna-lombar': ['lower_back', 'core', 'glutes', 'hamstrings'],
   gluteos: ['glutes', 'abductors'],
-  quadril: ['glutes', 'adductors', 'abductors'],
-  coxa: ['quadriceps', 'hamstrings', 'adductors'],
+  quadril: ['glutes', 'adductors', 'abductors', 'hip_flexors'],
+  coxa: ['quadriceps', 'hamstrings', 'adductors', 'hip_flexors'],
   joelho: ['quadriceps', 'hamstrings'],
   perna: ['calves', 'tibialis'],
   'tornozelo-pe': ['calves', 'tibialis'],
@@ -43,22 +44,15 @@ export const PARTES_DA_MODALIDADE: Readonly<Record<string, readonly ParteId[]>> 
   swimming: ['ombro', 'coluna-lombar'],
 };
 
-export interface ExercicioDoTreino {
-  primaryMuscles?: readonly string[];
-  muscleDistribution?: readonly { muscleId: string; percentage: number }[];
-  /** A distribuição que a pessoa ajustou no treino vale antes de tudo. */
-  muscleDistributionOverride?: readonly { muscleId: string; percentage: number }[];
-}
+/** Um exercício do treino: o que o catálogo sabe dele e a cópia com o ajuste da pessoa. */
+export type ExercicioDoTreino = ExercicioComMusculos & InstanciaComMusculos & { definicao?: ExercicioComMusculos };
 
-/** Menor fatia da distribuição que conta, igual à figura do Treinos. Secundários não contam. */
-const FATIA_MINIMA = 25;
-
-/** Os músculos que um exercício usa de verdade: o ajuste da pessoa, os primários ou as fatias de 25% ou mais. */
+/**
+ * Os músculos que um exercício usa de verdade: os de série inteira, pela mesma conta do corpo trabalhado (ADR-021).
+ * Os ids antigos já chegam repartidos (`chest` vira peito esternal; `shoulders`, deltoide anterior).
+ */
 export function musculosDoExercicio(exercicio: ExercicioDoTreino): string[] {
-  const fatias = (lista: ExercicioDoTreino['muscleDistribution']) => (lista ?? []).filter(m => m.percentage >= FATIA_MINIMA).map(m => m.muscleId);
-  if (exercicio.muscleDistributionOverride?.length) return fatias(exercicio.muscleDistributionOverride);
-  if (exercicio.primaryMuscles?.length) return [...exercicio.primaryMuscles];
-  return fatias(exercicio.muscleDistribution);
+  return musculosPrincipais(perfilDoExercicio(exercicio.definicao ?? exercicio, exercicio));
 }
 
 /** As partes do boneco que um treino usa. Sem músculo nenhum, a modalidade decide. */

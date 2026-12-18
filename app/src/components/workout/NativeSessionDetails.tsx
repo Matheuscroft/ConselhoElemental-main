@@ -10,6 +10,7 @@ import { resolveExerciseMedia } from '@/lib/workout/exercise-media';
 import { StarRating } from './StarRating';
 import { coreLevelToDefaultPerceivedExertion } from '@/lib/core/native-workout-reward';
 import { formatLongClock } from '@/lib/fitness-kit/format';
+import { ABAS_DO_CORPO, ESFORCO_QUE_CONTA, UNIDADE_DA_ABA, contarCorpo, fatiaDoMusculo, type AbaDoCorpo } from '@/lib/workout/corpo-trabalhado';
 import type { MuscleContribution, MuscleGroupId, NativeWorkoutSession } from '@/types/workout';
 
 const APOIO_ESTRELAS: Record<number, string> = {
@@ -19,6 +20,8 @@ const APOIO_ESTRELAS: Record<number, string> = {
   4: 'Bom treino! Dá para repetir esse ritmo.',
   5: 'Treino memorável. Guarde esse ritmo.',
 };
+
+const ROTULO_DA_ABA: Record<AbaDoCorpo, string> = { forca: 'Força', cardio: 'Cardio e esportes', alongamento: 'Mobilidade e alongamento' };
 
 const performed = (session: NativeWorkoutSession) => session.exerciseResults.flatMap((exercise) => exercise.sets).filter((set) => set.completed && !set.skipped);
 
@@ -35,16 +38,12 @@ export function NativeSessionDetails({ session, history, stars, onRate }: {
   const active = sets.reduce((sum, set) => sum + seconds(set), 0);
   const rpe = active ? sets.reduce((sum, set) => sum + seconds(set) * (set.perceivedExertion ?? fallbackRpe), 0) / active : 0;
   const volume = sets.reduce((sum, set) => sum + (set.measureMode === 'reps' ? (set.reps ?? 0) * (set.loadKg ?? 0) : 0), 0);
-  const muscles = new Map<MuscleGroupId, number>();
-  let mappedSeconds = 0;
-  for (const exercise of session.exerciseResults) {
-    const profile = exercise.muscleDistributionOverride ?? exercise.muscleDistribution ?? [];
-    const weight = exercise.sets.filter((set) => set.completed && !set.skipped).reduce((sum, set) => sum + seconds(set), 0);
-    if (!profile.length || !weight) continue;
-    mappedSeconds += weight;
-    for (const entry of profile) muscles.set(entry.muscleId, (muscles.get(entry.muscleId) ?? 0) + entry.percentage * weight);
-  }
-  const distribution: MuscleContribution[] = Array.from(muscles, ([muscleId, weight]) => ({ muscleId, percentage: weight / mappedSeconds }));
+  // A mesma conta do corpo trabalhado (ADR-021), para a sessão e o mapa nunca discordarem.
+  const corpo = contarCorpo([{ ...session, status: 'completed' }], catalog);
+  const abas = ABAS_DO_CORPO.map((aba) => ({ aba, conta: corpo[aba] })).filter(({ conta }) => conta.feito > 0 || conta.semPerfil > 0);
+  const distribuicao = (aba: AbaDoCorpo): MuscleContribution[] => (Object.keys(corpo[aba].musculos) as MuscleGroupId[])
+    .map((muscleId) => ({ muscleId, percentage: fatiaDoMusculo(corpo[aba], muscleId) }));
+  const forcaSemSerie = sets.length > 0 && !abas.length;
   const trend = history.filter((item) => item.status === 'completed' && !!session.templateId && item.templateId === session.templateId && item.completedAt && item.completedAt <= (session.completedAt ?? '') && item.activeDurationSeconds != null)
     .sort((a, b) => a.startedAt.localeCompare(b.startedAt)).slice(-7)
     .map((item) => ({ label: new Date(item.startedAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }), value: (item.activeDurationSeconds ?? 0) / 60 }));
@@ -101,8 +100,17 @@ export function NativeSessionDetails({ session, history, stars, onRate }: {
     </section>
     <section className="dg-bloco ds-pane" data-element={elemento} style={ordem(2)} aria-labelledby="dg-musculos-titulo">
       <h3 id="dg-musculos-titulo" className="dg-bloco-titulo">Perfil muscular estimado</h3>
-      <p className="dg-nota">Perfil dos exercícios ponderado pelo tempo ativo realizado. É uma estimativa de distribuição, não uma medição do corpo.{mappedSeconds > 0 && mappedSeconds < active ? ' Alguns exercícios não têm perfil cadastrado e não entram nas barras.' : ''}</p>
-      <MuscleBars elemento={elemento} distribution={distribution} maxItems={20} emptyMessage="Este treino não tem perfil muscular informado. Você pode adicioná-lo ao exercício para as próximas sessões." />
+      <p className="dg-nota">Cada exercício soma série inteira nos músculos que treina diretamente e meia série nos que treina de forma indireta. Força conta as séries com esforço {ESFORCO_QUE_CONTA}/10 ou mais; cardio e alongamento contam os minutos. É uma estimativa, não uma medição do corpo.</p>
+      {abas.map(({ aba, conta }) => {
+        const valor = (n: number) => `${oneDecimal(n)} ${UNIDADE_DA_ABA[aba]}`;
+        return <div key={aba} className="dg-musculos-aba">
+          <h4 className="dg-recibo-nome">{ROTULO_DA_ABA[aba]} · {valor(conta.feito)}</h4>
+          <MuscleBars elemento={elemento} distribution={distribuicao(aba)} maxItems={20} emptyMessage="Nenhum exercício desta parte tem perfil muscular." />
+          {conta.semPerfil > 0 && <p className="dg-nota">{valor(conta.semPerfil)} sem perfil muscular ficaram de fora das barras.</p>}
+        </div>;
+      })}
+      {!abas.length && <p className="dg-nota">{forcaSemSerie ? `Nenhuma série com esforço ${ESFORCO_QUE_CONTA}/10 ou mais, e nenhum minuto de cardio ou alongamento.` : 'Este treino não tem perfil muscular informado.'}</p>}
+      {corpo.relaxamentoMinutos > 0 && <p className="dg-nota">{oneDecimal(corpo.relaxamentoMinutos)} minutos de relaxamento.</p>}
     </section>
     <section className="dg-bloco dg-evolucao ds-pane" data-element={elemento} style={ordem(3)} aria-labelledby="dg-evolucao-titulo">
       <h3 id="dg-evolucao-titulo" className="dg-bloco-titulo">Evolução deste treino</h3>

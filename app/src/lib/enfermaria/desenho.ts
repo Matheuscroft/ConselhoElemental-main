@@ -9,11 +9,12 @@ import { ladoNaTela, type Lado, type Local, type ParteId, type Vista } from './c
 export const LARGURA = 240, ALTURA = 500;
 
 const f = (n: number) => String(Math.round(n * 10) / 10);
-const elipse = (cx: number, cy: number, rx: number, ry: number) =>
+/** Também usada pelo mapa do corpo trabalhado do Treinos (ADR-021). */
+export const elipse = (cx: number, cy: number, rx: number, ry: number) =>
   `M${f(cx - rx)} ${f(cy)}a${f(rx)} ${f(ry)} 0 1 0 ${f(2 * rx)} 0a${f(rx)} ${f(ry)} 0 1 0 ${f(-2 * rx)} 0Z`;
 
 /** Um segmento afilado com as pontas redondas, do ponto 1 (raio r1) ao ponto 2 (raio r2). */
-function capsula(x1: number, y1: number, r1: number, x2: number, y2: number, r2: number): string {
+export function capsula(x1: number, y1: number, r1: number, x2: number, y2: number, r2: number): string {
   const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len;
   const p = (x: number, y: number) => `${f(x)} ${f(y)}`;
   return `M${p(x1 + nx * r1, y1 + ny * r1)}L${p(x2 + nx * r2, y2 + ny * r2)}A${f(r2)} ${f(r2)} 0 0 0 ${p(x2 - nx * r2, y2 - ny * r2)}`

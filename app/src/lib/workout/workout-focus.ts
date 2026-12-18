@@ -20,6 +20,12 @@ const muscleRegions: Record<MuscleGroupId, { id: string; label: string; icon: Fi
   tibialis: { id: 'legs', label: 'Pernas', icon: 'legs' },
   serratus: { id: 'shoulders', label: 'Ombros', icon: 'shoulders' },
   adductors: { id: 'legs', label: 'Pernas', icon: 'legs' },
+  upper_chest: { id: 'chest', label: 'Peito', icon: 'chest' },
+  sternal_chest: { id: 'chest', label: 'Peito', icon: 'chest' },
+  front_delts: { id: 'shoulders', label: 'Ombros', icon: 'shoulders' },
+  side_delts: { id: 'shoulders', label: 'Ombros', icon: 'shoulders' },
+  rear_delts: { id: 'shoulders', label: 'Ombros', icon: 'shoulders' },
+  hip_flexors: { id: 'legs', label: 'Pernas', icon: 'legs' },
 };
 
 /** One vote per exercise, using its first primary muscle; ties follow workout order. */

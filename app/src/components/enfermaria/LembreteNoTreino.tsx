@@ -29,11 +29,11 @@ export function useLembrarNoTreinos(): boolean {
   return useSyncExternalStore(avisar => { window.addEventListener(MUDOU, avisar); return () => window.removeEventListener(MUDOU, avisar); }, lembrarNoTreinos, () => true);
 }
 
-/** Os músculos de cada exercício de um treino: o ajuste da pessoa, os primários do catálogo ou a distribuição. */
+/** Os músculos de cada exercício de um treino, na ordem do ADR-021: o ajuste da pessoa, o catálogo, a cópia. */
 export function exerciciosDoModelo(template: Pick<WorkoutTemplate, 'exercises'>, catalogo: readonly Exercise[]): ExercicioDoTreino[] {
   return template.exercises.map(exercicio => {
     const definicao = catalogo.find(item => item.id === exercicio.exerciseId);
-    return { primaryMuscles: definicao?.primaryMuscles, muscleDistribution: exercicio.muscleDistribution ?? definicao?.muscleDistribution, muscleDistributionOverride: exercicio.muscleDistributionOverride };
+    return { definicao, muscleDistribution: exercicio.muscleDistribution, muscleDistributionOverride: exercicio.muscleDistributionOverride };
   });
 }
 
