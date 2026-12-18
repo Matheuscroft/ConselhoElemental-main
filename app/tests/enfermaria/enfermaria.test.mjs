@@ -136,6 +136,32 @@ test('exame que já aconteceu: guardar como feito cria o encargo concluído', ()
   assert.equal(s().tasks.find(t => t.id === salvo.encargoId).subareaId, 'sub-saude-fisica-exames');
 });
 
+test('exames diferentes na mesma ida: um encargo por exame, cada um paga; o nome do exame não sai da Enfermaria', () => {
+  assert.deepEqual(lib.lerExames('Sangue\n\n  fezes \nSANGUE\nUltrassom  do abdome'), ['Sangue', 'fezes', 'Ultrassom do abdome']);
+  let n = 0;
+  const id = () => `novo-${++n}`;
+  const base = atendimento('ida', { tipo: 'exame', dia: HOJE, problemas: ['p'] });
+  assert.deepEqual(lib.separarExames(base, [], id), [base]);
+  assert.equal(lib.separarExames(base, ['Sangue'], id)[0].exame, 'Sangue');
+  assert.equal(lib.separarExames({ ...base, tipo: 'consulta' }, ['A', 'B'], id).length, 1, 'só exame se separa');
+  const dois = lib.separarExames(base, ['Sangue', 'Fezes'], id);
+  assert.deepEqual(dois.map(a => [a.id, a.exame, a.titulo]), [['ida', 'Sangue', 'Exame 1 de 2'], ['novo-2', 'Fezes', 'Exame 2 de 2']]);
+  assert.equal(dois[0].ida, dois[1].ida);
+  assert.deepEqual(dois[1].problemas, ['p']);
+
+  const f = fixture(), s = () => f.core.getState(), hoje = diaDeHoje();
+  const antes = xp(s);
+  const salvos = lib.separarExames(atendimento('ida2', { tipo: 'exame', dia: hoje, situacao: 'aconteceu' }), ['Sangue', 'Fezes', 'Urina'], randomUUID)
+    .map(a => s().guardarAtendimento(a));
+  const encargos = salvos.map(a => s().tasks.find(t => t.id === a.encargoId));
+  assert.equal(new Set(encargos.map(t => t.id)).size, 3);
+  assert.ok(encargos.every(t => t.isCompleted));
+  const umSo = fixture(), u = () => umSo.core.getState(), antesDoUm = xp(u);
+  u().guardarAtendimento(atendimento('so', { tipo: 'exame', dia: hoje, situacao: 'aconteceu' }));
+  assert.equal(Math.round((xp(s) - antes) * 1000), Math.round((xp(u) - antesDoUm) * 3000), 'três exames pagam três vezes um');
+  assert.ok(encargos.every(t => !/Sangue|Fezes|Urina/.test(t.title)), 'o nome do exame fica dentro da Enfermaria');
+});
+
 test('o que se repete vira ciclo de base 5; "Fui" conclui o dia, cancelado desfaz e apagar encerra sem levar o histórico', () => {
   const f = fixture(), s = () => f.core.getState(), hoje = diaDeHoje();
   const todoDia = { type: 'WEEKLY', config: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] } };

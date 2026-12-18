@@ -284,7 +284,34 @@ export function conferirAtendimento(atendimento: Atendimento, hoje: string): str
   if (atendimento.situacao === 'marcado' && !atendimento.dia) return 'Escolha o dia.';
   if (atendimento.situacao === 'aconteceu' && (!atendimento.dia || atendimento.dia > hoje)) return 'Escolha um dia que já chegou.';
   if (atendimento.repete && !pagaComPontos(atendimento)) return 'Só consulta, retorno, exame e sessão se repetem.';
+  if (atendimento.exame && atendimento.exame.length > 80) return 'Use até 80 letras no nome do exame.';
   return null;
+}
+
+/** Os exames escritos um por linha: sem linhas vazias nem repetidos. */
+export function lerExames(texto: string): string[] {
+  const vistos = new Set<string>();
+  return texto.split(/\r?\n/).map(linha => linha.trim().replace(/\s+/g, ' ')).filter(nome => {
+    const chave = nome.toLocaleLowerCase('pt-BR');
+    if (!nome || vistos.has(chave)) return false;
+    vistos.add(chave);
+    return true;
+  });
+}
+
+/**
+ * Exames diferentes na mesma ida pagam cada um (aprovado por Matheus em 17/12/2026): sangue e fezes são dois trabalhos.
+ * Vira um atendimento por exame, com o mesmo dia, lugar e problemas, cada um com o seu encargo e o seu "Feito".
+ * Vários pedidos no mesmo tubo de sangue são uma linha só. Fora da Enfermaria o nome do exame não aparece: só "Exame 1 de 2".
+ */
+export function separarExames(base: Atendimento, exames: readonly string[], novoId: () => string): Atendimento[] {
+  if (base.tipo !== 'exame' || base.repete || exames.length === 0) return [base];
+  if (exames.length === 1) return [{ ...base, exame: exames[0] }];
+  const ida = novoId(), titulo = tituloDoAtendimento(base);
+  return exames.map((exame, i) => ({
+    ...base, id: i === 0 ? base.id : novoId(), exame, ida, encargoId: undefined,
+    titulo: `${titulo.slice(0, 50)} ${i + 1} de ${exames.length}`,
+  }));
 }
 
 /** "hoje, 14:00", "amanhã", "sex., 19/12", "19/12/2027". */

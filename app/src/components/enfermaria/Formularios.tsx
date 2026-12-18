@@ -7,7 +7,7 @@ import {
   type EspecialidadeId, type Local,
 } from '@/lib/enfermaria/corpo';
 import {
-  atendimentosSoDoProblema, cicloDoAtendimento, conferirAtendimento, conferirProblema, meioDia, problemasDoLocal, situacaoDe,
+  atendimentosSoDoProblema, cicloDoAtendimento, conferirAtendimento, conferirProblema, lerExames, meioDia, problemasDoLocal, separarExames, situacaoDe,
 } from '@/lib/enfermaria/regras';
 import {
   SITUACOES, TIPOS_DE_ATENDIMENTO, TIPOS_QUE_PAGAM, atendimentosDe, notasDe, problemasDe, profissionaisDe,
@@ -166,7 +166,9 @@ export function FormDeAtendimento({ pedido, aoSalvar }: { pedido: Extract<Pedido
   const [profissionalId, setProfissionalId] = useState(antigo?.profissionalId ?? pedido.profissionalId), [lugar, setLugar] = useState(antigo?.local ?? '');
   const [problemas, setProblemas] = useState<string[]>(antigo?.problemas ?? (pedido.problemaId ? [pedido.problemaId] : []));
   const [perguntas, setPerguntas] = useState(antigo?.perguntas ?? ''), [dito, setDito] = useState(antigo?.dito ?? ''), [erro, setErro] = useState('');
+  const [exames, setExames] = useState(antigo?.exame ?? '');
   const paga = TIPOS_QUE_PAGAM.has(tipo), podeRepetir = paga && quando === 'marcado';
+  const variosExames = tipo === 'exame' && !antigo && !(repete && podeRepetir), listaDeExames = lerExames(exames);
   const lista = problemasDe(estado.itens).filter(p => p.situacao !== 'resolvido' || problemas.includes(p.id));
   const parte = problemasDe(estado.itens).find(p => p.id === problemas[0])?.local;
 
@@ -177,11 +179,13 @@ export function FormDeAtendimento({ pedido, aoSalvar }: { pedido: Extract<Pedido
       titulo: titulo.trim() || undefined, dia: quando === 'a_marcar' ? undefined : dia || undefined, hora: quando === 'a_marcar' ? undefined : hora || undefined,
       prazo: quando === 'a_marcar' ? prazo || undefined : undefined, especialidade, profissionalId, local: lugar.trim() || undefined, problemas,
       perguntas: perguntas.trim() || undefined, dito: dito.trim() || undefined, encargoId: antigo?.encargoId, repete: vaiRepetir || undefined,
-      retornoDe: antigo?.retornoDe ?? pedido.retornoDe,
+      retornoDe: antigo?.retornoDe ?? pedido.retornoDe, ida: antigo?.ida,
+      exame: tipo === 'exame' && antigo ? exames.trim() || undefined : undefined,
     };
-    const problema = conferirAtendimento(atendimento, hoje);
+    const todos = variosExames ? separarExames(atendimento, listaDeExames, novoId) : [atendimento];
+    const problema = todos.map(a => conferirAtendimento(a, hoje)).find(Boolean);
     if (problema) return setErro(problema);
-    try { loja().guardarAtendimento(atendimento, vaiRepetir ? agenda : undefined); } catch (e) { return setErro(e instanceof Error ? e.message : 'Não deu para guardar.'); }
+    try { for (const a of todos) loja().guardarAtendimento(a, vaiRepetir ? agenda : undefined); } catch (e) { return setErro(e instanceof Error ? e.message : 'Não deu para guardar.'); }
     aoSalvar();
   };
   const apagar = () => abrir({
@@ -208,7 +212,10 @@ export function FormDeAtendimento({ pedido, aoSalvar }: { pedido: Extract<Pedido
       <RecurrenceEditor value={agenda} onChange={setAgenda} semHorario referenceDate={meioDia(dia || hoje)} />
       <small>{resumoDaAgenda(agenda, meioDia(dia || hoje))}{hora ? ` · ${hora}` : ''}</small>
     </div>}
-    <p className="enf-nota" data-pontos>{pontos}</p>
+    {variosExames && <label>Quais exames, um por linha (opcional)<textarea rows={3} value={exames} maxLength={1000} placeholder={'Sangue\nFezes'} onChange={e => { setExames(e.target.value); setErro(''); }} />
+      <small>Cada exame diferente vira o seu encargo e paga sozinho: sangue e fezes são dois. Vários pedidos no mesmo tubo de sangue, uma linha só. Os nomes ficam aqui dentro; nos Encargos aparece {listaDeExames.length > 1 ? `“${(titulo.trim() || 'Exame').slice(0, 50)} 1 de ${listaDeExames.length}”` : 'só o título'}.</small></label>}
+    {tipo === 'exame' && antigo && <label>Qual exame<input value={exames} maxLength={80} onChange={e => setExames(e.target.value)} /><small>Fica só dentro da Enfermaria.</small></label>}
+    <p className="enf-nota" data-pontos>{variosExames && listaDeExames.length > 1 ? `Viram ${listaDeExames.length} encargos com o dia, um por exame. Cada um vale pontos quando for feito.` : pontos}</p>
     {lista.length > 0 && <Escolha legenda="Por causa de" varias marcadas={problemas} opcoes={lista.map(p => ({ id: p.id, nome: p.nome }))} aoAlternar={id => setProblemas(alternarEm(problemas, id))} />}
     <EscolherEspecialidade valor={especialidade} aoMudar={setEspecialidade} parte={parte} />
     <details open={Boolean(antigo?.titulo || antigo?.local || antigo?.perguntas || antigo?.dito || quando === 'aconteceu')}><summary>Mais detalhes</summary><div className="enf-form">

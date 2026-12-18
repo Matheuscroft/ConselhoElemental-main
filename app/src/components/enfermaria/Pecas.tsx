@@ -46,7 +46,7 @@ export function useDetalhe(a: Atendimento): string {
   const { itens } = useEnfermaria();
   const quem = profissionaisDe(itens).find(p => p.id === a.profissionalId)?.nome;
   const tipo = a.titulo ? TIPOS_DE_ATENDIMENTO[a.tipo] : undefined;
-  return [tipo, especialidade(a.especialidade)?.nome, quem, a.local].filter(Boolean).join(' · ');
+  return [a.exame, tipo, especialidade(a.especialidade)?.nome, quem, a.local].filter(Boolean).join(' · ');
 }
 
 /** Uma linha da agenda. Tocar abre o atendimento para editar ou anotar o que foi dito. */

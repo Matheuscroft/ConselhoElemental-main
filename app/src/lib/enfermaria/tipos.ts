@@ -91,6 +91,10 @@ export interface Atendimento {
   repete?: boolean;
   /** O atendimento que pediu este retorno. */
   retornoDe?: string;
+  /** Exame: qual (sangue, fezes, ultrassom). Fica só dentro da Enfermaria; fora aparece o título. */
+  exame?: string;
+  /** Exames da mesma ida: o mesmo id em todos. Cada um tem o seu encargo e paga sozinho (aprovado por Matheus em 17/12/2026). */
+  ida?: string;
 }
 
 /**

@@ -179,7 +179,7 @@ Texto montado no próprio aparelho, como a lista da Botica: problemas em aberto,
 | Problema, receita, nota, parte ausente, mudar a situação | Só registro | Não paga |
 
 - **Só "Fui" paga** (no exame, "Feito"), no dia em que aconteceu. Marcar, remarcar e "Não fui" não pagam. O resultado do exame não paga: o trabalho foi ir fazer.
-- **Vários exames na mesma ida** ao laboratório são um encargo só e pagam uma vez.
+- **Vários exames na mesma ida:** cada exame diferente é um encargo e paga sozinho, com o seu "Feito" (decisão de Matheus, 17/12/2026): sangue e fezes são dois trabalhos, e três exames de imagem são três. Vários pedidos no mesmo tubo de sangue são uma linha só. Fora da Enfermaria o encargo aparece como "Exame 1 de 2", sem o nome do exame.
 - Desmarcar "Fui" ou apagar o atendimento desfaz a conclusão.
 - **"Foi cancelada"** tira o dia da conta dos marcos, como o "não teve" do Liceu: a pessoa não perde por um cancelamento que não foi dela.
 - Uma conclusão por dia em cada ciclo. Duas sessões do mesmo cuidado no dia contam uma vez.

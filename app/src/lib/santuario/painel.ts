@@ -1,6 +1,6 @@
 /**
  * O painel do Santuário: cartões que a pessoa põe onde quer e redimensiona, como os widgets de um celular.
- * A grade tem 2 colunas; cada cartão tem uma célula (coluna e linha) e ocupa 1 ou 2 colunas por 1 ou 2 linhas. Esse é o limite.
+ * A grade tem 2 colunas e quantas linhas precisar; cada cartão tem uma célula (coluna e linha) e ocupa 1 ou 2 colunas por 1 ou 2 linhas.
  * Puro: lê o que foi gravado em `user.painelSantuario` (sem confiar nele) e devolve o próximo estado.
  * Quando um cartão toma o lugar de outro, o outro desce; depois todos sobem até encostar (sem buraco vertical).
  */
@@ -9,7 +9,6 @@ import { NOME_DA_BOTICA } from '@/lib/botica/nome';
 export type CartaoId = 'botica' | 'treino' | 'hidratacao' | 'leitura' | 'mare' | 'oficio' | 'repouso' | 'alimentacao' | 'idiomas' | 'oraculo' | 'metas' | 'astrolabio' | 'cofre' | 'chakras' | 'liceu' | 'lacos' | 'enfermaria';
 
 export const COLUNAS = 2;
-export const LINHAS_MAX = 13;
 
 export interface TamanhoInfo { valor: TamanhoCartao; rotulo: string; colunas: 1 | 2; linhas: 1 | 2 }
 export const TAMANHOS: ReadonlyArray<TamanhoInfo> = [
@@ -54,6 +53,9 @@ const bate = (a: CartaoNoPainel, b: CartaoNoPainel) => {
   const ta = tamanhoDe(a.tamanho), tb = tamanhoDe(b.tamanho);
   return a.col < b.col + tb.colunas && b.col < a.col + ta.colunas && a.linha < b.linha + tb.linhas && b.linha < a.linha + ta.linhas;
 };
+/** Abaixo de tudo: um painel acomodado nunca passa de 2 linhas por cartão. O dobro é o teto do que vem do perfil, e o fim fica para quem chega. */
+const fundo = (cartoes: readonly CartaoNoPainel[]) => cartoes.length * 2;
+const TETO = (cartoes: readonly CartaoNoPainel[]) => cartoes.length * 4;
 const ajustarColuna = (cartao: CartaoNoPainel): CartaoNoPainel => ({ ...cartao, col: Math.max(0, Math.min(COLUNAS - tamanhoDe(cartao.tamanho).colunas, Math.trunc(cartao.col) || 0)) });
 
 /**
@@ -61,7 +63,7 @@ const ajustarColuna = (cartao: CartaoNoPainel): CartaoNoPainel => ({ ...cartao, 
  * e os outros desviam. Depois de acomodar, cada um sobe até encostar no de cima ou no topo.
  */
 export function resolver(cartoes: readonly CartaoNoPainel[], prioridade?: CartaoId): CartaoNoPainel[] {
-  const ordem = cartoes.map(ajustarColuna).map(c => ({ ...c, linha: Math.max(0, Math.min(LINHAS_MAX - 1, Math.trunc(c.linha) || 0)) }))
+  const ordem = cartoes.map(ajustarColuna).map(c => ({ ...c, linha: Math.max(0, Math.min(TETO(cartoes), Math.trunc(c.linha) || 0)) }))
     .sort((a, b) => a.linha - b.linha || (a.id === prioridade ? -1 : b.id === prioridade ? 1 : 0) || a.col - b.col);
   const postos: CartaoNoPainel[] = [];
   for (const cartao of ordem) {
@@ -99,9 +101,10 @@ export function lerPainel(bruto: unknown): PainelSantuario {
   }
   const salvos = (bruto as { conhecidos?: unknown }).conhecidos;
   const conhecidos: readonly unknown[] = Array.isArray(salvos) ? salvos : ANTES_DA_LISTA;
-  for (const info of CARTOES) {
-    if (!vistos.has(info.id) && !conhecidos.includes(info.id)) cartoes.push({ id: info.id, tamanho: info.padrao, col: info.colunaPadrao ?? 0, linha: LINHAS_MAX - 1 });
-  }
+  const novos = CARTOES.filter(info => !vistos.has(info.id) && !conhecidos.includes(info.id));
+  // Os salvos ficam onde estavam (no máximo até o fundo); os novos entram depois deles, na ordem do catálogo.
+  const inicio = Math.min(TETO(cartoes) + novos.length * 4, Math.max(0, ...cartoes.map(c => Math.trunc(c.linha) || 0)) + 2);
+  novos.forEach((info, i) => cartoes.push({ id: info.id, tamanho: info.padrao, col: info.colunaPadrao ?? 0, linha: inicio + i * 2 }));
   return { cartoes: resolver(cartoes) };
 }
 
@@ -134,7 +137,7 @@ export const removerCartao = (painel: PainelSantuario, id: CartaoId): PainelSant
 
 export function adicionarCartao(painel: PainelSantuario, id: CartaoId): PainelSantuario {
   if (painel.cartoes.some(cartao => cartao.id === id)) return painel;
-  return { cartoes: resolver([...painel.cartoes, { id, tamanho: cartaoDe(id).padrao, col: 0, linha: LINHAS_MAX - 1 }], id) };
+  return { cartoes: resolver([...painel.cartoes, { id, tamanho: cartaoDe(id).padrao, col: 0, linha: fundo(painel.cartoes) + 2 }], id) };
 }
 
 /** Cartões que a pessoa tirou e pode pôr de volta. */

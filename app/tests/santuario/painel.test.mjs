@@ -97,5 +97,19 @@ test('todos os cartões aceitam os mesmos tamanhos, e nenhum passa de 2 colunas 
   for (const c of p.CARTOES) assert.deepEqual([...c.tamanhos].sort(), ['1x1', '1x2', '2x1', '2x2']);
   for (const t of p.TAMANHOS) assert.ok(t.colunas <= 2 && t.linhas <= 2);
   for (const c of p.CARTOES) { assert.ok(c.tamanhos.includes(c.padrao)); for (const t of c.tamanhos) assert.ok(p.TAMANHOS.some(x => x.valor === t)); }
-  assert.ok(p.linhasUsadas(p.painelPadrao()) <= p.LINHAS_MAX);
+  assert.equal(p.LINHAS_MAX, undefined, 'o painel não tem limite de linhas');
+});
+
+test('o painel cresce o quanto precisar: com todos os cartões grandes, nenhum se sobrepõe nem é cortado', () => {
+  let painel = p.painelPadrao();
+  for (const c of p.CARTOES) painel = p.mudarTamanho(painel, c.id, '2x2');
+  assert.equal(painel.cartoes.length, p.CARTOES.length);
+  assert.ok(!sobrepoe(painel));
+  assert.equal(p.linhasUsadas(painel), p.CARTOES.length * 2);
+  const ultimo = p.CARTOES.at(-1).id;
+  painel = p.removerCartao(painel, ultimo);
+  painel = p.adicionarCartao(painel, ultimo);
+  assert.equal(pos(painel, ultimo).linha, (p.CARTOES.length - 1) * 2, 'quem volta entra no fim');
+  const lido = p.lerPainel({ cartoes: [{ id: 'botica', tamanho: '2x1', col: 0, linha: 1e12 }], conhecidos: p.CARTOES.map(c => c.id) });
+  assert.equal(lido.cartoes[0].linha, 0, 'linha absurda vinda do perfil sobe até o topo');
 });
