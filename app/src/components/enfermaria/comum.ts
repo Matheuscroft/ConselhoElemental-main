@@ -11,6 +11,7 @@ import { useAppStore } from '@/stores/appStore';
 
 export type PedidoDeJanela =
   | { tipo: 'parte'; local: Local }
+  | { tipo: 'corpo'; local: Local }
   | { tipo: 'problema'; id?: string; local?: Local; especialidade?: EspecialidadeId }
   | { tipo: 'atendimento'; id?: string; problemaId?: string; tipoDeAtendimento?: TipoDeAtendimento; especialidade?: EspecialidadeId; retornoDe?: string; profissionalId?: string }
   | { tipo: 'profissional'; id?: string }

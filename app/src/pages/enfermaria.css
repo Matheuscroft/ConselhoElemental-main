@@ -97,3 +97,17 @@
 
 @media (prefers-reduced-motion: reduce) { .enf-parte { transition: none; } }
 @media (min-width: 640px) { .enf-quatro { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Fase 3: o corpo de cada um, nomes comuns, linha do tempo e resumo */
+.enf-ausente { fill: none; stroke: rgb(var(--el-muted) / .45); stroke-width: 1.2; stroke-dasharray: 3 3; pointer-events: none; }
+.enf-parte[data-protese] { stroke: rgb(var(--el-muted)); stroke-width: 2; stroke-dasharray: 4 2; }
+.enf-seu-corpo { display: grid; gap: 6px; justify-items: start; }
+.enf-comuns { display: grid; gap: 6px; }
+.enf-comuns small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.enf-linha-do-tempo { list-style: none; margin: 12px 0 0; padding: 0 0 0 14px; border-left: 2px solid color-mix(in srgb, var(--enf) 40%, transparent); display: grid; gap: 10px; }
+.enf-linha-do-tempo li { position: relative; display: grid; gap: 2px; font-size: var(--ds-text-small); }
+.enf-linha-do-tempo li::before { content: ''; position: absolute; left: -20px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--enf); }
+.enf-linha-do-tempo li[data-tipo='nota']::before { background: rgb(var(--el-muted)); }
+.enf-linha-do-tempo small { color: rgb(var(--el-muted)); }
+.enf-linha-do-tempo .ds-elo { justify-self: start; text-align: left; min-height: 0; padding: 0; }
+.enf-resumo { margin: 0; padding: 12px; max-height: 50vh; overflow: auto; white-space: pre-wrap; word-break: break-word; font-size: var(--ds-text-small); line-height: 1.5; border: 1px solid rgb(var(--el-muted) / .3); border-radius: var(--ds-radius-control, 12px); }

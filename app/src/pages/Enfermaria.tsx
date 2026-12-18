@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AppLayout } from '@/components/layout';
 import { Boneco } from '@/components/enfermaria/Boneco';
+import { SeuCorpo } from '@/components/enfermaria/CorpoDeCadaUm';
 import { TextoDePrivacidade } from '@/components/enfermaria/Formularios';
 import { Janelas } from '@/components/enfermaria/Janelas';
 import { Papeis } from '@/components/enfermaria/Papeis';
 import { FoiAoAtendimento, IconeDoTipo, ItemDeAtendimento, Selo, TemRetorno } from '@/components/enfermaria/Pecas';
 import { enderecoDoProblema, marcarAvisoLido, useAbrirJanela, useAvisoLido, useEnfermaria } from '@/components/enfermaria/comum';
 import { especialidade, nomeDoLocal } from '@/lib/enfermaria/corpo';
+import { ausencias } from '@/lib/enfermaria/corpo-de-cada-um';
 import { aMarcar, aMarcarPerto, emAberto, esperandoResposta, historico, proximos, tituloDoAtendimento, type AMarcar } from '@/lib/enfermaria/regras';
 import { problemasDe, profissionaisDe, type Atendimento, type Problema } from '@/lib/enfermaria/tipos';
 import { useAppStore } from '@/stores/appStore';
@@ -53,7 +55,8 @@ function Corpo() {
   return <>
     <Perguntas />
     {retornos.length > 0 && <section className="enf-cartao"><h2>Para marcar</h2><ListaAMarcar lista={retornos} /></section>}
-    <Boneco problemas={problemas} aoTocar={local => abrir({ tipo: 'parte', local })} />
+    <Boneco problemas={problemas} ausentes={ausencias(estado.itens)} aoTocar={local => abrir({ tipo: 'parte', local })} />
+    <SeuCorpo />
     <section className="enf-cartao">
       <div className="enf-cabeca"><h2>Em aberto</h2><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'problema' })}>Novo problema</button></div>
       {abertos.length ? <ul className="enf-lista">{abertos.map(p => <LinhaDeProblema key={p.id} problema={p} />)}</ul>

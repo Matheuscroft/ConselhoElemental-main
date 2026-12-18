@@ -176,6 +176,87 @@ export function lerLocal(valor: unknown): Local | null {
   return { parte: id as ParteId };
 }
 
+// ---------- Fase 3: onde exatamente, nomes comuns, membros e órgãos ----------
+
+/** "Onde exatamente", opcional. "Não sei" é uma resposta. */
+export type EstruturaId = 'musculo' | 'articulacao' | 'osso' | 'nervo' | 'tendao' | 'ligamento' | 'pele' | 'orgao' | 'nao_sei';
+export const ESTRUTURAS: ReadonlyArray<{ id: EstruturaId; nome: string }> = [
+  { id: 'musculo', nome: 'Músculo' }, { id: 'articulacao', nome: 'Articulação' }, { id: 'osso', nome: 'Osso' },
+  { id: 'nervo', nome: 'Nervo' }, { id: 'tendao', nome: 'Tendão' }, { id: 'ligamento', nome: 'Ligamento' },
+  { id: 'pele', nome: 'Pele' }, { id: 'orgao', nome: 'Órgão' }, { id: 'nao_sei', nome: 'Não sei' },
+];
+export const nomeDaEstrutura = (id: string | undefined) => ESTRUTURAS.find(item => item.id === id)?.nome;
+
+/**
+ * Nomes comuns por parte, só para poupar digitação. São nomes, sem sintomas: o app não sugere o que a pessoa tem.
+ * A pessoa sempre pode escrever o dela. A revisar por alguém da saúde (ADR-020).
+ */
+export const COMUNS: Partial<Record<ParteId, readonly string[]>> = {
+  cabeca: ['Enxaqueca', 'Cefaleia tensional', 'Concussão', 'Sinusite'],
+  olhos: ['Miopia', 'Astigmatismo', 'Hipermetropia', 'Presbiopia', 'Conjuntivite', 'Olho seco', 'Catarata', 'Glaucoma'],
+  ouvidos: ['Otite', 'Labirintite', 'Perda auditiva', 'Zumbido'],
+  'nariz-garganta': ['Rinite alérgica', 'Sinusite', 'Desvio de septo', 'Amigdalite', 'Faringite'],
+  'boca-dentes': ['Cárie', 'Gengivite', 'Periodontite', 'Bruxismo', 'Afta', 'Disfunção da ATM'],
+  pescoco: ['Hipotireoidismo', 'Hipertireoidismo', 'Nódulo na tireoide', 'Torcicolo'],
+  peito: ['Asma', 'Bronquite', 'Pneumonia', 'Arritmia', 'Costocondrite'],
+  barriga: ['Gastrite', 'Refluxo', 'Síndrome do intestino irritável', 'Pedra na vesícula', 'Pedra no rim', 'Hérnia umbilical'],
+  pelve: ['Infecção urinária', 'Endometriose', 'Ovário policístico', 'Hemorroida', 'Hiperplasia da próstata', 'Hérnia inguinal'],
+  'coluna-cervical': ['Hérnia de disco cervical', 'Cervicalgia', 'Artrose cervical'],
+  'coluna-toracica': ['Escoliose', 'Cifose', 'Dorsalgia'],
+  'coluna-lombar': ['Hérnia de disco lombar', 'Lombalgia', 'Ciática', 'Escoliose', 'Espondilolistese'],
+  costas: ['Contratura muscular', 'Escoliose', 'Dorsalgia'],
+  gluteos: ['Síndrome do piriforme', 'Tendinopatia glútea'],
+  ombro: ['Tendinite do manguito rotador', 'Bursite', 'Luxação', 'Capsulite adesiva', 'Lesão do lábrum'],
+  braco: ['Fratura do úmero', 'Distensão muscular', 'Tendinite do bíceps'],
+  cotovelo: ['Epicondilite lateral', 'Epicondilite medial', 'Bursite', 'Fratura'],
+  antebraco: ['Fratura do rádio', 'Tendinite', 'Distensão muscular'],
+  'punho-mao': ['Síndrome do túnel do carpo', 'Tenossinovite de De Quervain', 'Dedo em gatilho', 'Cisto sinovial', 'Fratura', 'Artrose'],
+  quadril: ['Bursite trocantérica', 'Artrose do quadril', 'Impacto femoroacetabular'],
+  coxa: ['Distensão muscular', 'Estiramento do posterior da coxa', 'Varizes'],
+  joelho: ['Lesão de menisco', 'Lesão do ligamento cruzado', 'Condromalácia patelar', 'Artrose do joelho', 'Tendinite patelar'],
+  perna: ['Canelite', 'Varizes', 'Trombose venosa', 'Distensão da panturrilha', 'Fratura'],
+  'tornozelo-pe': ['Entorse de tornozelo', 'Fascite plantar', 'Joanete', 'Esporão do calcâneo', 'Tendinite de Aquiles', 'Unha encravada'],
+  'corpo-todo': ['Hipertensão', 'Diabetes', 'Colesterol alto', 'Anemia', 'Fibromialgia', 'Gripe', 'Covid'],
+  pele: ['Acne', 'Dermatite', 'Psoríase', 'Micose', 'Rosácea', 'Vitiligo', 'Urticária'],
+  mente: ['Ansiedade', 'Depressão', 'Insônia', 'TDAH', 'Burnout', 'Transtorno bipolar'],
+};
+
+/**
+ * Os membros, do tronco para a ponta. Faltar uma parte faz faltar as que vêm depois dela, do mesmo lado:
+ * sem o joelho, ficam sem desenho a perna, o tornozelo e o pé.
+ */
+export const MEMBROS: Readonly<Record<'bracos' | 'pernas', readonly ParteId[]>> = {
+  bracos: ['ombro', 'braco', 'cotovelo', 'antebraco', 'punho-mao'],
+  pernas: ['quadril', 'coxa', 'joelho', 'perna', 'tornozelo-pe'],
+};
+export const membroDe = (id: ParteId) => MEMBROS.bracos.includes(id) ? MEMBROS.bracos : MEMBROS.pernas.includes(id) ? MEMBROS.pernas : null;
+/** As partes que vêm depois desta no membro, sem ela. */
+export const depoisDe = (id: ParteId): readonly ParteId[] => { const membro = membroDe(id); return membro ? membro.slice(membro.indexOf(id) + 1) : []; };
+/** A parte de onde o membro sai: o coto quando falta esta. */
+export const antesDe = (id: ParteId): ParteId | undefined => { const membro = membroDe(id); return membro ? membro[membro.indexOf(id) - 1] : undefined; };
+
+/** Órgãos que podem ter sido retirados, na lista da parte. Não mudam o desenho. */
+export type OrgaoId =
+  | 'olho-direito' | 'olho-esquerdo' | 'amigdalas' | 'adenoide' | 'tireoide' | 'mama-direita' | 'mama-esquerda'
+  | 'pulmao-direito' | 'pulmao-esquerdo' | 'vesicula' | 'apendice' | 'baco' | 'rim-direito' | 'rim-esquerdo'
+  | 'utero' | 'ovario-direito' | 'ovario-esquerdo' | 'prostata';
+/** `fim`: a concordância de "retirado" (o útero retirado, a vesícula retirada, as amígdalas retiradas). */
+export const ORGAOS: ReadonlyArray<{ id: OrgaoId; nome: string; parte: ParteId; fim: 'o' | 'a' | 'as' }> = [
+  { id: 'olho-direito', nome: 'Olho direito', parte: 'olhos', fim: 'o' }, { id: 'olho-esquerdo', nome: 'Olho esquerdo', parte: 'olhos', fim: 'o' },
+  { id: 'amigdalas', nome: 'Amígdalas', parte: 'nariz-garganta', fim: 'as' }, { id: 'adenoide', nome: 'Adenoide', parte: 'nariz-garganta', fim: 'a' },
+  { id: 'tireoide', nome: 'Tireoide', parte: 'pescoco', fim: 'a' },
+  { id: 'mama-direita', nome: 'Mama direita', parte: 'peito', fim: 'a' }, { id: 'mama-esquerda', nome: 'Mama esquerda', parte: 'peito', fim: 'a' },
+  { id: 'pulmao-direito', nome: 'Pulmão direito', parte: 'peito', fim: 'o' }, { id: 'pulmao-esquerdo', nome: 'Pulmão esquerdo', parte: 'peito', fim: 'o' },
+  { id: 'vesicula', nome: 'Vesícula', parte: 'barriga', fim: 'a' }, { id: 'apendice', nome: 'Apêndice', parte: 'barriga', fim: 'o' }, { id: 'baco', nome: 'Baço', parte: 'barriga', fim: 'o' },
+  { id: 'rim-direito', nome: 'Rim direito', parte: 'barriga', fim: 'o' }, { id: 'rim-esquerdo', nome: 'Rim esquerdo', parte: 'barriga', fim: 'o' },
+  { id: 'utero', nome: 'Útero', parte: 'pelve', fim: 'o' }, { id: 'ovario-direito', nome: 'Ovário direito', parte: 'pelve', fim: 'o' },
+  { id: 'ovario-esquerdo', nome: 'Ovário esquerdo', parte: 'pelve', fim: 'o' }, { id: 'prostata', nome: 'Próstata', parte: 'pelve', fim: 'a' },
+];
+export const orgaosDaParte = (id: ParteId) => ORGAOS.filter(item => item.parte === id);
+export const nomeDoOrgao = (id: string) => ORGAOS.find(item => item.id === id)?.nome ?? id;
+/** "Vesícula retirada", "Útero retirado", "Amígdalas retiradas". */
+export const orgaoRetirado = (id: string) => `${nomeDoOrgao(id)} retirad${ORGAOS.find(item => item.id === id)?.fim ?? 'o'}`;
+
 /**
  * Onde cada lado da pessoa aparece na tela. De frente, a direita dela fica à esquerda de quem olha;
  * de costas, fica à direita.

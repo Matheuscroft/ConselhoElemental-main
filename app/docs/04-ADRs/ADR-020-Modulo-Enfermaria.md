@@ -1,7 +1,7 @@
 ---
 title: "ADR-020: Módulo Enfermaria (saúde pelo mapa do corpo)"
 date: "2026-12-17"
-status: "Aceito — desenho e pontos aprovados por Matheus em 17/12/2026, com o nome Enfermaria. Fase 1 publicada em 17/12/2026 (migração sync_enfermaria aplicada). Fase 2 publicada em 18/12/2026 (migração arquivos_da_saude aprovada por Matheus e aplicada no mesmo dia)"
+status: "Aceito — desenho e pontos aprovados por Matheus em 17/12/2026, com o nome Enfermaria. Fase 1 publicada em 17/12/2026 (migração sync_enfermaria aplicada). Fase 2 publicada em 18/12/2026 (migração arquivos_da_saude aprovada por Matheus e aplicada no mesmo dia). Fase 3 publicada em 18/12/2026, sem SQL novo"
 ---
 
 # ADR-020: Módulo Enfermaria (saúde pelo mapa do corpo)
@@ -142,16 +142,20 @@ Uma coisa só, o **atendimento**, para o que foi marcado virar histórico sem se
 - A pessoa escolhe como o boneco aparece: **sem a parte** ou **com prótese**.
 - A parte onde o membro termina continua clicável, para registrar coto, prótese ou dor fantasma.
 - Órgão ausente (rim, útero, vesícula) entra na lista da parte, sem mudar o desenho.
+- **Como ficou (18/12/2026):** um registro `parte` por parte, com id previsível (`parte:joelho:esquerdo`), para dois aparelhos não criarem dois. Só braços e pernas, com lado, podem faltar; se duas marcas se cruzam no mesmo membro, vale a mais perto do tronco. Parte ausente fica só no contorno tracejado e não se toca; com prótese, fica tracejada e se toca. A parte antes da falta (o coto) mostra o que vem depois e deixa mudar. Os órgãos que podem ser marcados estão no catálogo, ligados à parte. A lista "Seu corpo" fica abaixo do boneco. Nada disto paga.
 
 ### Estrutura e doenças comuns (fase 3)
 
 - Ao registrar, dá para dizer **onde exatamente**: músculo, articulação, osso, nervo, tendão ou ligamento, pele ou órgão. É opcional, e "não sei" é uma resposta.
 - Cada parte oferece uma lista curta de problemas comuns (cerca de 5 a 10), só para poupar digitação. A pessoa sempre pode escrever o dela.
 - A lista é de nomes. Sem sintomas, para não virar autodiagnóstico, e sem importar a CID inteira.
+- **Como ficou (18/12/2026):** os nomes comuns aparecem como fichas no problema novo, enquanto o nome está vazio; "onde exatamente" fica em "Mais detalhes" e aparece na página do problema. A lista de nomes ainda precisa da revisão de alguém da saúde.
 
 ### Resumo para o médico (fase 3)
 
 Texto montado no próprio aparelho, como a lista da Botica: problemas em aberto, atendimentos recentes, exames e, se a pessoa quiser, os remédios em uso. Sai só quando ela pede. O app não envia nada.
+
+**Como ficou (18/12/2026):** fica na aba Papéis. A pessoa escolhe o período (6 meses, 1 ano ou 2 anos) e se inclui as partes ausentes e os órgãos e os remédios dos Elixires. Entram os problemas em aberto, os atendimentos e exames feitos no período (com o texto do resultado), os tratamentos que se repetem (quantos dias e de quando a quando) e as receitas em validade. As anotações ficam de fora: são da pessoa. A página do problema ganhou a **linha do tempo**, calculada, com o que aconteceu: quando começou, atendimentos feitos, sessões, resultados, receitas e anotações.
 
 ### Onde aparece
 

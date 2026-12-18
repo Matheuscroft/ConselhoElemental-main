@@ -5,7 +5,8 @@
  * Dado de saúde: nome de problema, parte do corpo, especialidade e profissional não vão em URL, log nem notificação.
  * O endereço de um registro leva só o id.
  */
-import type { EspecialidadeId, Local } from './corpo';
+import type { ComoAparece } from './corpo-de-cada-um';
+import type { EspecialidadeId, EstruturaId, Lado, Local, OrgaoId, ParteId } from './corpo';
 
 export type SituacaoDoProblema = 'ativo' | 'investigando' | 'recuperacao' | 'acompanhando' | 'resolvido';
 
@@ -34,6 +35,8 @@ export interface Problema {
   profissionalId?: string;
   /** AAAA-MM-DD, o dia do cadastro. */
   criadoEm: string;
+  /** Onde exatamente (fase 3), opcional. */
+  estrutura?: EstruturaId;
 }
 
 export interface Profissional {
@@ -45,7 +48,24 @@ export interface Profissional {
   telefone?: string;
 }
 
-export type ItemDaEnfermaria = Problema | Profissional;
+/**
+ * O corpo de cada um (fase 3). Um registro por parte, com id previsível (`parte:<parte>` ou `parte:<parte>:<lado>`),
+ * para dois aparelhos não criarem dois. `ausente` vale desta parte em diante no membro; `orgaos`, os retirados.
+ */
+export interface ParteDoCorpo {
+  id: string;
+  kind: 'parte';
+  parte: ParteId;
+  lado?: Lado;
+  /** Falta desta parte em diante. "sem": o boneco não a desenha; "protese": desenha como prótese. */
+  ausente?: ComoAparece;
+  /** AAAA ou AAAA-MM */
+  desde?: string;
+  orgaos?: Array<{ id: OrgaoId; desde?: string }>;
+  nota?: string;
+}
+
+export type ItemDaEnfermaria = Problema | Profissional | ParteDoCorpo;
 
 export type TipoDeAtendimento = 'consulta' | 'retorno' | 'exame' | 'sessao' | 'procedimento' | 'pronto_atendimento';
 export const TIPOS_DE_ATENDIMENTO: Record<TipoDeAtendimento, string> = {
@@ -149,6 +169,7 @@ export type RegistroDaEnfermaria = Atendimento | DiaDoCiclo | Nota | Receita;
 
 export const problemasDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Problema => item.kind === 'problema');
 export const profissionaisDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Profissional => item.kind === 'profissional');
+export const partesDoCorpoDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is ParteDoCorpo => item.kind === 'parte');
 export const ehDiaDoCiclo = (registro: RegistroDaEnfermaria): registro is DiaDoCiclo => registro.kind === 'atendimento' && 'de' in registro;
 export const atendimentosDe = (registros: readonly RegistroDaEnfermaria[]) =>
   registros.filter((item): item is Atendimento => item.kind === 'atendimento' && !('de' in item));

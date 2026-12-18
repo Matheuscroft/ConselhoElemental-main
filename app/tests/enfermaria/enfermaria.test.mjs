@@ -7,8 +7,9 @@ import { createAccountDatabase, userQuery } from '../backup/load-account-db.mjs'
 
 // Enfermaria (ADR-020), fase 1: o corpo e os lados, o que vale numa parte, os retornos, o que paga e o que não paga,
 // o dia cancelado fora dos marcos, o que apagar leva junto e dois aparelhos. Fase 2: receitas, resultados e arquivos.
+// Fase 3: partes ausentes e próteses, órgãos, onde exatamente, nomes comuns, linha do tempo e resumo para o médico.
 const out = await build({ stdin: { contents: `export * from './src/lib/enfermaria/corpo'; export * from './src/lib/enfermaria/regras';
-  export * from './src/lib/enfermaria/tipos'; export * from './src/lib/enfermaria/desenho'; export * from './src/lib/enfermaria/arquivos'; export { collectLedger } from './src/lib/domain/ledger';
+  export * from './src/lib/enfermaria/tipos'; export * from './src/lib/enfermaria/desenho'; export * from './src/lib/enfermaria/arquivos'; export * from './src/lib/enfermaria/corpo-de-cada-um'; export * from './src/lib/enfermaria/resumo'; export { collectLedger } from './src/lib/domain/ledger';
   export * from './src/lib/sync/record-sync'; export * from './src/lib/sync/sync-transport';
   export { encodeCore, decodeCore } from './src/lib/domain/format2';`, resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
@@ -321,6 +322,95 @@ const clientFor = userId => ({
   })(),
 });
 
+test('parte ausente: marca dali para a ponta do mesmo lado; o coto continua; vale a marca mais perto do tronco', () => {
+  const f = fixture(), s = () => f.core.getState();
+  const antes = xp(s);
+  s().guardarParteDoCorpo({ parte: 'joelho', lado: 'esquerdo' }, { ausente: 'sem', desde: '2020-05' });
+  const mapa = () => lib.ausencias(s().saudeItens);
+  assert.deepEqual([...mapa().keys()].sort(), ['joelho:esquerdo', 'perna:esquerdo', 'tornozelo-pe:esquerdo']);
+  assert.equal(lib.ausenciaDe(mapa(), { parte: 'joelho', lado: 'direito' }), undefined, 'o outro lado não muda');
+  assert.equal(lib.faltaDepoisDe(mapa(), { parte: 'coxa', lado: 'esquerdo' })?.comeca.parte, 'joelho', 'a coxa é o coto');
+  assert.equal(lib.faltaDepoisDe(mapa(), { parte: 'coxa', lado: 'direito' }), undefined);
+  assert.equal(lib.nomeDaAusencia({ comeca: { parte: 'joelho', lado: 'esquerdo' } }), 'Perna esquerda a partir do joelho');
+  assert.equal(lib.nomeDaAusencia({ comeca: { parte: 'ombro', lado: 'direito' } }), 'Braço direito inteiro');
+  assert.equal(lib.nomeDaAusencia({ comeca: { parte: 'punho-mao', lado: 'direito' } }), 'Punho e mão direitos');
+  assert.equal(lib.nomeDaAusencia({ comeca: { parte: 'coxa', lado: 'direito' } }), 'Perna direita a partir da coxa');
+  s().guardarParteDoCorpo({ parte: 'tornozelo-pe', lado: 'esquerdo' }, { ausente: 'protese' });
+  assert.equal(mapa().get('tornozelo-pe:esquerdo').comeca.parte, 'joelho', 'vale a marca mais perto do tronco');
+  s().guardarParteDoCorpo({ parte: 'coxa', lado: 'esquerdo' }, { ausente: 'protese' });
+  assert.equal(mapa().get('tornozelo-pe:esquerdo').como, 'protese');
+  assert.equal(mapa().get('coxa:esquerdo').como, 'protese');
+  s().guardarParteDoCorpo({ parte: 'coxa', lado: 'esquerdo' }, {});
+  s().guardarParteDoCorpo({ parte: 'tornozelo-pe', lado: 'esquerdo' }, {});
+  assert.equal(s().saudeItens.length, 1, 'sem falta, órgão nem nota, o registro sai');
+  assert.equal(s().saudeItens[0].id, 'parte:joelho:esquerdo', 'id previsível: dois aparelhos não criam dois');
+  s().guardarParteDoCorpo({ parte: 'joelho' }, { ausente: 'sem' });
+  s().guardarParteDoCorpo({ parte: 'peito' }, { ausente: 'sem' });
+  assert.equal(s().saudeItens.length, 1, 'sem lado ou fora dos membros não marca falta');
+  assert.equal(xp(s), antes, 'nada disto paga');
+});
+
+test('órgãos retirados: só os da parte, sem repetir, com mês; a nota segura o registro', () => {
+  const f = fixture(), s = () => f.core.getState();
+  s().guardarParteDoCorpo({ parte: 'barriga' }, { orgaos: [{ id: 'vesicula', desde: '2022-03' }, { id: 'vesicula' }, { id: 'utero' }, { id: 'apendice', desde: 'ontem' }] });
+  assert.deepEqual(plain(s().saudeItens), [{ id: 'parte:barriga', kind: 'parte', parte: 'barriga', orgaos: [{ id: 'vesicula', desde: '2022-03' }, { id: 'apendice' }] }]);
+  assert.deepEqual(lib.resumoDoCorpo(s().saudeItens).map(l => l.texto), ['Vesícula retirada', 'Apêndice retirado']);
+  s().guardarParteDoCorpo({ parte: 'barriga' }, { nota: '  cicatriz  ' });
+  assert.deepEqual(plain(s().saudeItens), [{ id: 'parte:barriga', kind: 'parte', parte: 'barriga', nota: 'cicatriz' }]);
+  for (const orgao of lib.ORGAOS) assert.ok(lib.parte(orgao.parte), orgao.id);
+  assert.deepEqual(['utero', 'amigdalas', 'tireoide'].map(lib.orgaoRetirado), ['Útero retirado', 'Amígdalas retiradas', 'Tireoide retirada']);
+});
+
+test('catálogo da fase 3: toda parte tem nomes comuns (até 10, sem repetir) e os membros seguem a ordem do corpo', () => {
+  for (const parte of lib.PARTES) {
+    const nomes = lib.COMUNS[parte.id] ?? [];
+    assert.ok(nomes.length >= 2 && nomes.length <= 10, `${parte.id}: ${nomes.length}`);
+    assert.equal(new Set(nomes).size, nomes.length, parte.id);
+  }
+  assert.deepEqual(lib.depoisDe('joelho'), ['perna', 'tornozelo-pe']);
+  assert.equal(lib.antesDe('ombro'), undefined);
+  assert.equal(lib.antesDe('cotovelo'), 'braco');
+  assert.ok(lib.ESTRUTURAS.some(e => e.id === 'nao_sei'), '"não sei" é uma resposta');
+  for (const membro of Object.values(lib.MEMBROS)) for (const id of membro) assert.ok(lib.parte(id)?.concorda, id);
+});
+
+test('linha do tempo e resumo para o médico: só o que aconteceu, sem anotações, dentro do período', () => {
+  const f = fixture(), s = () => f.core.getState(), hoje = diaDeHoje();
+  const dia = n => lib.somarDias(hoje, n);
+  s().guardarItemDaEnfermaria(problema('hernia', { parte: 'coluna-lombar' }, { nome: 'Hérnia de disco', estrutura: 'nervo', desde: '2025-03', afeta: [{ parte: 'perna', lado: 'esquerdo' }] }));
+  s().guardarItemDaEnfermaria(problema('gripe', { parte: 'corpo-todo' }, { nome: 'Gripe', situacao: 'resolvido' }));
+  s().guardarItemDaEnfermaria({ id: 'dra', kind: 'profissional', nome: 'Dra. Ana', especialidade: 'ortopedia' });
+  s().guardarAtendimento(atendimento('c1', { titulo: 'Ortopedista', dia: dia(-10), especialidade: 'ortopedia', profissionalId: 'dra', problemas: ['hernia'], situacao: 'aconteceu' }));
+  s().guardarAtendimento(atendimento('velha', { dia: dia(-400), problemas: ['hernia'], situacao: 'aconteceu' }));
+  s().guardarAtendimento(atendimento('vem', { dia: dia(5), problemas: ['hernia'] }));
+  s().guardarAtendimento(atendimento('rm', { tipo: 'exame', exame: 'Ressonância lombar', dia: dia(-20), problemas: ['hernia'], situacao: 'aconteceu' }));
+  s().guardarResultadoDoExame('rm', { resultado: 'Protrusão L4-L5\nsem compressão', resultadoEm: dia(-15) });
+  s().guardarReceita({ id: 'r', kind: 'receita', dia: dia(-10), validade: dia(20), profissionalId: 'dra', problemas: ['hernia'], itensDaBotica: [] });
+  s().guardarReceita({ id: 'r-velha', kind: 'receita', dia: dia(-200), validade: dia(-100), problemas: ['hernia'], itensDaBotica: [] });
+  s().guardarNotaDaEnfermaria({ id: 'n', kind: 'nota', problemaId: 'hernia', dia: dia(-3), texto: 'dor forte ao acordar\nsegunda linha' });
+  s().guardarParteDoCorpo({ parte: 'barriga' }, { orgaos: [{ id: 'vesicula', desde: '2022-03' }] });
+
+  const estado = () => ({ itens: s().saudeItens, registros: s().saudeRegistros, tasks: s().tasks, habits: s().habits });
+  const linha = lib.linhaDoTempo(estado(), 'hernia');
+  assert.deepEqual(linha.map(p => p.tipo), ['nota', 'atendimento', 'receita', 'resultado', 'atendimento', 'receita', 'atendimento', 'comecou']);
+  assert.equal(linha[0].texto, 'dor forte ao acordar');
+  assert.ok(!linha.some(p => p.abre?.id === 'vem'), 'o marcado não entra');
+  assert.equal(linha[1].texto, 'Ortopedista · Ortopedia e traumatologia, Dra. Ana');
+
+  const texto = lib.resumoParaMedico(estado(), hoje, { meses: 12, corpo: true });
+  assert.match(texto, /PROBLEMAS EM ABERTO\n- Hérnia de disco \(Coluna lombar, nervo; afeta perna esquerda\) · ativo · desde 03\/2025/);
+  assert.doesNotMatch(texto, /Gripe/, 'resolvido fica de fora');
+  assert.match(texto, /CORPO\n- Vesícula retirada \(03\/2022\)/);
+  assert.match(texto, /ATENDIMENTOS NO ÚLTIMO ANO\n- .* · Ortopedista · Ortopedia e traumatologia, Dra\. Ana · Hérnia de disco\n\n/);
+  assert.match(texto, /EXAMES NO ÚLTIMO ANO\n- .* · Ressonância lombar · resultado de .*\n    Protrusão L4-L5\n    sem compressão/);
+  assert.match(texto, /RECEITAS EM VALIDADE\n- .* · Dra\. Ana · Hérnia de disco · vale até/);
+  assert.doesNotMatch(texto, /dor forte/, 'as anotações são da pessoa');
+  assert.doesNotMatch(texto, /· Consulta ·/, 'a consulta de 400 dias atrás fica fora do último ano');
+  assert.doesNotMatch(lib.resumoParaMedico(estado(), hoje, { meses: 12, corpo: false }), /CORPO/);
+  assert.match(lib.resumoParaMedico(estado(), hoje, { meses: 6, corpo: false, remedios: 'Lista de remédios\n- Dipirona' }), /ÚLTIMOS 6 MESES[\s\S]*Lista de remédios\n- Dipirona$/);
+  assert.match(lib.resumoParaMedico({ itens: [], registros: [], tasks: [], habits: [] }, hoje, { meses: 12, corpo: true }), /Nada registrado ainda\.$/);
+});
+
 test('dois aparelhos: problemas, atendimentos, dias do ciclo e notas vão e voltam, e apagar tudo também', async () => {
   const userId = randomUUID();
   await db.query('insert into auth.users(id) values($1)', [userId]);
@@ -338,10 +428,14 @@ test('dois aparelhos: problemas, atendimentos, dias do ciclo e notas vão e volt
   celular.s().responderAtendimento('fisio', 'cancelado', hoje);
   celular.s().guardarNotaDaEnfermaria({ id: 'n', kind: 'nota', problemaId: 'hernia', dia: hoje, texto: 'melhorou' });
   celular.s().guardarReceita({ id: 'r', kind: 'receita', dia: hoje, problemas: ['hernia'], itensDaBotica: ['b1'], arquivos: ['arquivo:u/1.pdf'] });
+  celular.s().guardarParteDoCorpo({ parte: 'joelho', lado: 'esquerdo' }, { ausente: 'protese', desde: '2019' });
   await celular.sync(); await note.sync();
   assert.deepEqual(plain(note.s().saudeItens), plain(celular.s().saudeItens));
   assert.deepEqual(plain(note.s().saudeRegistros), plain(celular.s().saudeRegistros));
   assert.equal(lib.diaCancelado(note.s().saudeRegistros, 'fisio', hoje), true);
+  assert.equal(lib.ausencias(note.s().saudeItens).get('tornozelo-pe:esquerdo')?.como, 'protese', 'a prótese chega no outro aparelho');
+  const itens = (await db.query('select kind from progress_sync.health_items where user_id = $1 order by kind', [userId])).rows.map(r => r.kind);
+  assert.deepEqual(itens, ['parte', 'problema', 'profissional']);
   const linhas = (await db.query('select kind from progress_sync.health_records where user_id = $1 order by kind', [userId])).rows.map(r => r.kind);
   assert.deepEqual(linhas, ['atendimento', 'atendimento', 'nota', 'receita']);
   assert.deepEqual(note.s().apagarTudoDaEnfermaria(), ['arquivo:u/1.pdf'], 'apagar tudo devolve os arquivos para sair do servidor');

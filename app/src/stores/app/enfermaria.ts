@@ -18,6 +18,8 @@ import {
   atendimentosDe, ehDiaDoCiclo, idDoDiaDoCiclo, problemasDe,
   receitasDe, type Atendimento, type DiaDoCiclo, type ItemDaEnfermaria, type Nota, type Receita, type RegistroDaEnfermaria,
 } from '@/lib/enfermaria/tipos';
+import type { Local } from '@/lib/enfermaria/corpo';
+import { idDaParteDoCorpo, prepararParteDoCorpo, type DadosDaParteDoCorpo } from '@/lib/enfermaria/corpo-de-cada-um';
 import type { Habit, RecurrenceConfig, RecurrenceType } from '@/types';
 import type { StoreGet, StoreSet } from './types';
 
@@ -108,6 +110,12 @@ export function createEnfermariaSlice(set: StoreSet, get: StoreGet) {
     saudeRegistros: [] as RegistroDaEnfermaria[],
 
     guardarItemDaEnfermaria: (item: ItemDaEnfermaria) => set(state => ({ saudeItens: trocar(state.saudeItens, limpo(item)) })),
+
+    /** Fase 3: falta, prótese, órgãos retirados e nota de uma parte. Sem nada disso, o registro sai. Não paga. */
+    guardarParteDoCorpo: (local: Local, dados: DadosDaParteDoCorpo) => {
+      const registro = prepararParteDoCorpo(local, dados), id = idDaParteDoCorpo(local);
+      set(state => ({ saudeItens: registro ? trocar(state.saudeItens, limpo(registro)) : state.saudeItens.filter(item => item.id !== id) }));
+    },
 
     /** Cria ou edita, e põe nos Ciclos ou nos Encargos quando paga. */
     guardarAtendimento: (a: Atendimento, agenda?: AgendaDoAtendimento): Atendimento => {

@@ -3,8 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { CampoHora } from '@/components/cycles/CampoHora';
 import { RecurrenceEditor, resumoDaAgenda, type RecurrenceEditorValue } from '@/components/cycles/RecurrenceEditor';
 import {
-  ESPECIALIDADES, GRUPOS, PARTES, TODOS_OS_LOCAIS, chaveDoLocal, mesmoLocal, nomeDoLocal, quemCuida, vizinhasDe,
-  type EspecialidadeId, type Local,
+  COMUNS, ESPECIALIDADES, ESTRUTURAS, GRUPOS, PARTES, TODOS_OS_LOCAIS, chaveDoLocal, mesmoLocal, nomeDoLocal, quemCuida, vizinhasDe,
+  type EspecialidadeId, type EstruturaId, type Local,
 } from '@/lib/enfermaria/corpo';
 import {
   atendimentosSoDoProblema, cicloDoAtendimento, conferirAtendimento, conferirProblema, lerExames, meioDia, problemasDoLocal, separarExames, situacaoDe,
@@ -17,6 +17,7 @@ import { defaultRecurrenceConfig } from '@/lib/temporal/recurrence';
 import type { Habit } from '@/types';
 import { useAppStore } from '@/stores/appStore';
 import { enderecoDoProblema, esquecerAviso, exportarEnfermaria, useAbrirJanela, useDescartarArquivos, useEnfermaria, type PedidoDeJanela } from './comum';
+import { CorpoNaParte } from './CorpoDeCadaUm';
 import { Erro, Escolha, IconeDoTipo, Selo } from './Pecas';
 
 const loja = () => useAppStore.getState();
@@ -80,6 +81,7 @@ export function DaParte({ local }: { local: Local }) {
         <button type="button" className="ds-elo" aria-label={`Marcar com ${e.nome}`} onClick={() => abrir({ tipo: 'atendimento', especialidade: e.id, problemaId: aqui.length === 1 ? aqui[0].id : undefined })}>Marcar</button>
       </li>)}</ul>
     </section>
+    <CorpoNaParte local={local} />
     {vizinhasDe(local).length > 0 && <nav aria-label={local.parte === 'cabeca' ? 'Uma parte do rosto' : 'Não era aqui?'} className="enf-vizinhas">
       <small>{local.parte === 'cabeca' ? 'Uma parte do rosto, ou em volta:' : 'Não era aqui?'}</small>
       <div className="enf-fichas">{vizinhasDe(local).map(v => <button key={chaveDoLocal(v)} type="button" className="enf-ficha" onClick={() => abrir({ tipo: 'parte', local: v })}>{nomeDoLocal(v)}</button>)}</div>
@@ -95,11 +97,13 @@ export function FormDeProblema({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJ
   const [situacao, setSituacao] = useState<SituacaoDoProblema>(antigo?.situacao ?? 'ativo'), [desde, setDesde] = useState(antigo?.desde ?? '');
   const [afeta, setAfeta] = useState<Local[]>(antigo?.afeta ?? []), [especialidade, setEspecialidade] = useState(antigo?.especialidade ?? pedido.especialidade);
   const [profissionalId, setProfissionalId] = useState(antigo?.profissionalId), [erro, setErro] = useState('');
+  const [estrutura, setEstrutura] = useState<EstruturaId | undefined>(antigo?.estrutura);
+  const comuns = local ? COMUNS[local.parte] ?? [] : [];
   const salvar = () => {
     if (!local) return setErro('Escolha onde fica.');
     const problema: Problema = {
       id: antigo?.id ?? novoId(), kind: 'problema', nome: nome.trim(), local, situacao, desde: desde || undefined,
-      afeta: afeta.filter(a => !mesmoLocal(a, local)), especialidade, profissionalId, criadoEm: antigo?.criadoEm ?? hoje,
+      afeta: afeta.filter(a => !mesmoLocal(a, local)), especialidade, profissionalId, criadoEm: antigo?.criadoEm ?? hoje, estrutura,
     };
     const problemaDoForm = conferirProblema(problema);
     if (problemaDoForm) return setErro(problemaDoForm);
@@ -109,10 +113,15 @@ export function FormDeProblema({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJ
   };
   return <form className="enf-form" onSubmit={e => { e.preventDefault(); salvar(); }}>
     <label>Nome, do jeito que você chama<input value={nome} maxLength={80} placeholder="Ex.: dor no ombro, hérnia de disco" onChange={e => { setNome(e.target.value); setErro(''); }} /></label>
+    {!antigo && !nome.trim() && comuns.length > 0 && <div className="enf-comuns">
+      <small>Nomes comuns {local ? `em ${nomeDoLocal({ parte: local.parte }).toLowerCase()}` : ''}, só para poupar digitação:</small>
+      <div className="enf-fichas">{comuns.map(c => <button key={c} type="button" className="enf-ficha" onClick={() => { setNome(c); setErro(''); }}>{c}</button>)}</div>
+    </div>}
     <EscolherLocal rotulo="Onde fica" valor={local} aoMudar={setLocal} vazio={local ? undefined : 'Escolha uma parte'} />
     <Escolha legenda="Situação" marcadas={[situacao]} opcoes={SITUACOES.map(s => ({ id: s.id, nome: s.nome }))} aoAlternar={id => setSituacao(id as SituacaoDoProblema)} />
     <p className="enf-nota">{SITUACOES.find(s => s.id === situacao)!.explica}</p>
-    <details open={afeta.length > 0 || Boolean(antigo?.desde || antigo?.especialidade)}><summary>Mais detalhes</summary><div className="enf-form">
+    <details open={afeta.length > 0 || Boolean(antigo?.desde || antigo?.especialidade || antigo?.estrutura)}><summary>Mais detalhes</summary><div className="enf-form">
+      <Escolha legenda="Onde exatamente" marcadas={estrutura ? [estrutura] : []} opcoes={ESTRUTURAS.map(e => ({ id: e.id, nome: e.nome }))} aoAlternar={id => setEstrutura(id as EstruturaId)} />
       <fieldset className="enf-escolha"><legend>Também afeta</legend>
         {afeta.length > 0 && <div>{afeta.map(a => <button key={chaveDoLocal(a)} type="button" className="enf-ficha" aria-label={`Tirar ${nomeDoLocal(a)}`} onClick={() => setAfeta(afeta.filter(x => !mesmoLocal(x, a)))}>{nomeDoLocal(a)} ✕</button>)}</div>}
         <EscolherLocal rotulo="Somar uma parte" valor={undefined} vazio="Escolha para somar" aoMudar={a => { if (a && !afeta.some(x => mesmoLocal(x, a))) setAfeta([...afeta, a]); }} />

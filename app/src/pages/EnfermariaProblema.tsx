@@ -4,7 +4,8 @@ import { Janelas } from '@/components/enfermaria/Janelas';
 import { ReceitasDoProblema } from '@/components/enfermaria/Papeis';
 import { Escolha, ItemDeAtendimento } from '@/components/enfermaria/Pecas';
 import { useAbrirJanela, useEnfermaria } from '@/components/enfermaria/comum';
-import { especialidade, nomeDoLocal, quemCuida } from '@/lib/enfermaria/corpo';
+import { especialidade, nomeDaEstrutura, nomeDoLocal, quemCuida } from '@/lib/enfermaria/corpo';
+import { linhaDoTempo } from '@/lib/enfermaria/resumo';
 import { cicloDoAtendimento, proximoDiaDoCiclo, quando, situacaoDe } from '@/lib/enfermaria/regras';
 import { SITUACOES, atendimentosDe, notasDe, problemasDe, profissionaisDe, type SituacaoDoProblema } from '@/lib/enfermaria/tipos';
 import { useAppStore } from '@/stores/appStore';
@@ -27,12 +28,13 @@ function Conteudo() {
     const ciclo = cicloDoAtendimento(estado.habits, a.id);
     return ciclo ? proximoDiaDoCiclo(ciclo, estado.hoje) : undefined;
   };
+  const linha = linhaDoTempo(estado, id);
   const mudar = (situacao: SituacaoDoProblema) => useAppStore.getState().guardarItemDaEnfermaria({ ...problema, situacao });
   return <div className="elemental-system enf">
     <Link className="ds-elo enf-voltar" to="/enfermaria">Enfermaria</Link>
     <header className="enf-ficha-topo">
       <div><h1>{problema.nome}</h1>
-        <p>{[nomeDoLocal(problema.local), ...problema.afeta.map(a => `afeta ${nomeDoLocal(a).toLowerCase()}`)].join(' · ')}</p>
+        <p>{[nomeDoLocal(problema.local) + (problema.estrutura && problema.estrutura !== 'nao_sei' ? `, ${nomeDaEstrutura(problema.estrutura)!.toLowerCase()}` : ''), ...problema.afeta.map(a => `afeta ${nomeDoLocal(a).toLowerCase()}`)].join(' · ')}</p>
         <p>{[problema.desde && `desde ${mes(problema.desde)}`, especialidade(problema.especialidade)?.nome, quem?.nome].filter(Boolean).join(' · ')}</p>
       </div>
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'problema', id })}>Editar</button>
@@ -52,6 +54,13 @@ function Conteudo() {
         <span><small>{quando(n.dia, estado.hoje)}</small><span className="enf-texto-livre">{n.texto}</span></span>
       </button></li>)}</ol> : <p className="enf-nota">Como está, o que piorou, o que ajudou: uma linha por dia já basta.</p>}
     </section>
+    {linha.length > 1 && <details className="enf-cartao">
+      <summary>Linha do tempo ({linha.length})</summary>
+      <ol className="enf-linha-do-tempo">{linha.map((ponto, i) => <li key={`${ponto.tipo}:${ponto.abre?.id ?? ''}:${i}`} data-tipo={ponto.tipo}>
+        <small>{ponto.dia.length === 10 ? quando(ponto.dia, estado.hoje) : mes(ponto.dia)}</small>
+        {ponto.abre ? <button type="button" className="ds-elo" onClick={() => abrir(ponto.abre!.tipo === 'nota' ? { tipo: 'nota', id: ponto.abre!.id, problemaId: id } : { tipo: ponto.abre!.tipo, id: ponto.abre!.id })}>{ponto.texto}</button> : <span>{ponto.texto}</span>}
+      </li>)}</ol>
+    </details>}
   </div>;
 }
 

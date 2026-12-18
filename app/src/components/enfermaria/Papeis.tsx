@@ -3,10 +3,13 @@
  * O app não lê a receita, não preenche dose e não diz se um valor de exame está bom ou ruim.
  */
 import { useContext, useMemo, useState } from 'react';
-import { FileText, Image as ImagemIcone, Paperclip, Pill } from 'lucide-react';
+import { ClipboardCopy, FileText, Image as ImagemIcone, Paperclip, Pill } from 'lucide-react';
+import { resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
 import { useNavigate } from 'react-router-dom';
 import { AccountConnectionContext } from '@/lib/backup/account-connection-context';
 import { readBoticaSettings } from '@/lib/botica/itens';
+import { listaParaMedico } from '@/lib/botica/lista';
+import { resumoParaMedico } from '@/lib/enfermaria/resumo';
 import { DA_BOTICA, NA_BOTICA } from '@/lib/botica/nome';
 import { especialidade } from '@/lib/enfermaria/corpo';
 import { enviarArquivo, prepararArquivo, tipoDoArquivo, urlDoArquivo } from '@/lib/enfermaria/arquivos';
@@ -206,5 +209,43 @@ export function Papeis() {
         </button>
       </li>)}</ul> : <p className="enf-nota">Os exames marcados na Agenda aparecem aqui. Depois de feitos, guarde o resultado em texto, foto ou PDF.</p>}
     </section>
+    <ResumoParaMedico />
   </>;
+}
+
+const PERIODOS = [{ id: '6', nome: '6 meses' }, { id: '12', nome: '1 ano' }, { id: '24', nome: '2 anos' }];
+
+/**
+ * O resumo para levar ao médico (fase 3): montado neste aparelho, só quando a pessoa pede. Nada é enviado.
+ * As anotações não entram: são dela.
+ */
+function ResumoParaMedico() {
+  const estado = useEnfermaria(), itensDaBotica = useItensDaBotica();
+  const [aberto, setAberto] = useState(false), [meses, setMeses] = useState('12');
+  const [corpo, setCorpo] = useState(true), [remedios, setRemedios] = useState(false), [aviso, setAviso] = useState('');
+  const temRemedios = itensDaBotica.some(item => !item.arquivado);
+  const texto = useMemo(() => aberto ? resumoParaMedico(estado, estado.hoje, {
+    meses: Number(meses), corpo,
+    remedios: remedios && temRemedios ? listaParaMedico(itensDaBotica, estado.hoje, item => resumoDaAgenda({ type: item.recurrenceType, config: item.recurrenceConfig })) : undefined,
+  }) : '', [aberto, estado, meses, corpo, remedios, temRemedios, itensDaBotica]);
+  const copiar = () => {
+    const pedido = navigator.clipboard?.writeText(texto);
+    if (!pedido) { setAviso('Este navegador não deixou copiar. Selecione o texto e copie.'); return; }
+    pedido.then(() => setAviso('Resumo copiado.'), () => setAviso('Não foi possível copiar. Selecione o texto e copie.'));
+  };
+  return <section className="enf-cartao" aria-labelledby="enf-resumo">
+    <div className="enf-cabeca"><h2 id="enf-resumo">Resumo para o médico</h2>
+      <button type="button" className="ds-elo" aria-expanded={aberto} onClick={() => { setAberto(!aberto); setAviso(''); }}><FileText size={16} aria-hidden="true" />{aberto ? 'Fechar' : 'Montar'}</button>
+    </div>
+    {!aberto ? <p className="enf-nota">Problemas em aberto, atendimentos, exames com o resultado e receitas em validade, num texto para copiar.</p> : <div className="enf-form">
+      <Escolha legenda="Atendimentos e exames de" marcadas={[meses]} opcoes={PERIODOS} aoAlternar={setMeses} />
+      <Escolha legenda="Incluir" varias marcadas={[...(corpo ? ['corpo'] : []), ...(remedios ? ['remedios'] : [])]}
+        opcoes={[{ id: 'corpo', nome: 'Partes ausentes e órgãos' }, ...(temRemedios ? [{ id: 'remedios', nome: `Remédios ${DA_BOTICA}` }] : [])]}
+        aoAlternar={id => id === 'corpo' ? setCorpo(!corpo) : setRemedios(!remedios)} />
+      <p className="enf-nota">Texto montado neste aparelho. Nada é enviado: copie e cole onde quiser. As anotações ficam de fora.</p>
+      <pre className="enf-resumo" tabIndex={0} aria-label="Resumo para o médico">{texto}</pre>
+      <button type="button" className="ds-botao" data-tipo="secundario" onClick={copiar}><ClipboardCopy size={16} aria-hidden="true" />Copiar</button>
+      {aviso && <p className="enf-nota" role="status">{aviso}</p>}
+    </div>}
+  </section>;
 }

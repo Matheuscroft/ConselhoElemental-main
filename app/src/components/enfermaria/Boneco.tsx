@@ -1,5 +1,6 @@
 import { useId, useState, type KeyboardEvent } from 'react';
 import { GRUPOS, PARTES, TODOS_OS_LOCAIS, chaveDoLocal, nomeDoLocal, type Local, type ParteId, type Vista } from '@/lib/enfermaria/corpo';
+import { ausenciaDe, type Ausencia } from '@/lib/enfermaria/corpo-de-cada-um';
 import { ALTURA, LARGURA, regioes, rotulosDosLados } from '@/lib/enfermaria/desenho';
 import { PRIORIDADE, situacaoDaParte, type SituacaoDaParte } from '@/lib/enfermaria/regras';
 import { nomeDaSituacao, type Problema, type SituacaoDoProblema } from '@/lib/enfermaria/tipos';
@@ -19,8 +20,8 @@ function situacaoNoDesenho(problemas: readonly Problema[], local: Local, vista: 
   return { situacao: melhor.situacao, afetada: true, quantos };
 }
 
-const descricao = (local: Local, s: SituacaoDaParte) => !s.situacao ? `${nomeDoLocal(local)}: nada registrado`
-  : `${nomeDoLocal(local)}: ${nomeDaSituacao(s.situacao).toLowerCase()}${s.afetada ? ', afetado por outra parte' : ''}${s.quantos > 1 ? `, ${s.quantos} problemas` : ''}`;
+const descricao = (local: Local, s: SituacaoDaParte, protese?: boolean) => `${nomeDoLocal(local)}${protese ? ', com prótese' : ''}: ${!s.situacao ? 'nada registrado'
+  : `${nomeDaSituacao(s.situacao).toLowerCase()}${s.afetada ? ', afetado por outra parte' : ''}${s.quantos > 1 ? `, ${s.quantos} problemas` : ''}`}`;
 
 export const LEGENDA: ReadonlyArray<{ situacao: SituacaoDoProblema; forma: string }> = [
   { situacao: 'ativo', forma: 'cheio' }, { situacao: 'investigando', forma: 'pontos' },
@@ -61,8 +62,9 @@ function pintura(prefixo: string, s: SituacaoDaParte): { fill: string; stroke: s
 /**
  * O boneco de frente e de costas. Tocar uma parte abre o que há nela. O desenho não substitui a lista:
  * "Escolher na lista" leva às mesmas partes, para quem não usa o toque.
+ * Parte ausente (fase 3) fica só no contorno tracejado e não se toca; com prótese, tem contorno tracejado e se toca.
  */
-export function Boneco({ problemas, aoTocar }: { problemas: readonly Problema[]; aoTocar: (local: Local) => void }) {
+export function Boneco({ problemas, aoTocar, ausentes = new Map() }: { problemas: readonly Problema[]; aoTocar: (local: Local) => void; ausentes?: ReadonlyMap<string, Ausencia> }) {
   const [vista, setVista] = useState<Vista>('frente');
   const prefixo = useId().replace(/:/g, '');
   const lados = rotulosDosLados(vista);
@@ -81,9 +83,11 @@ export function Boneco({ problemas, aoTocar }: { problemas: readonly Problema[];
         <circle className="enf-vitruvio" cx="120" cy="262" r="116" />
         <rect className="enf-vitruvio" x="12" y="22" width="216" height="456" rx="4" />
         {regioes(vista).map(r => {
+          const falta = ausenciaDe(ausentes, r.local);
+          if (falta?.como === 'sem') return <path key={r.chave} d={r.d} className="enf-ausente" aria-hidden="true" />;
           const s = situacaoNoDesenho(problemas, r.local, vista);
-          return <path key={r.chave} d={r.d} className="enf-parte" data-situacao={s.situacao} role="button" tabIndex={0}
-            aria-label={descricao(r.local, s)} {...pintura(prefixo, s)}
+          return <path key={r.chave} d={r.d} className="enf-parte" data-situacao={s.situacao} data-protese={falta ? '' : undefined} role="button" tabIndex={0}
+            aria-label={descricao(r.local, s, Boolean(falta))} {...pintura(prefixo, s)}
             onClick={() => aoTocar(r.local)} onKeyDown={e => teclar(e, r.local)} />;
         })}
       </svg>
