@@ -16,7 +16,7 @@ import {
 import { defaultRecurrenceConfig } from '@/lib/temporal/recurrence';
 import type { Habit } from '@/types';
 import { useAppStore } from '@/stores/appStore';
-import { enderecoDoProblema, exportarEnfermaria, useAbrirJanela, useEnfermaria, type PedidoDeJanela } from './comum';
+import { enderecoDoProblema, esquecerAviso, exportarEnfermaria, useAbrirJanela, useEnfermaria, type PedidoDeJanela } from './comum';
 import { Erro, Escolha, IconeDoTipo, Selo } from './Pecas';
 
 const loja = () => useAppStore.getState();
@@ -76,12 +76,12 @@ export function DaParte({ local }: { local: Local }) {
     <section aria-labelledby="enf-quem-cuida">
       <h3 id="enf-quem-cuida">Quem costuma cuidar</h3>
       <ul className="enf-lista">{quemCuida(local.parte).map(e => <li key={e.id} className="enf-linha">
-        <span>{e.nome}<small>{e.cuida}</small></span>
+        <span>{e.nome}<small>{e.cuida}{e.naoMedica && ' Profissão de saúde, não especialidade médica.'}</small></span>
         <button type="button" className="ds-elo" aria-label={`Marcar com ${e.nome}`} onClick={() => abrir({ tipo: 'atendimento', especialidade: e.id, problemaId: aqui.length === 1 ? aqui[0].id : undefined })}>Marcar</button>
       </li>)}</ul>
     </section>
-    {vizinhasDe(local).length > 0 && <nav aria-label="Não era aqui?" className="enf-vizinhas">
-      <small>Não era aqui?</small>
+    {vizinhasDe(local).length > 0 && <nav aria-label={local.parte === 'cabeca' ? 'Uma parte do rosto' : 'Não era aqui?'} className="enf-vizinhas">
+      <small>{local.parte === 'cabeca' ? 'Uma parte do rosto, ou em volta:' : 'Não era aqui?'}</small>
       <div className="enf-fichas">{vizinhasDe(local).map(v => <button key={chaveDoLocal(v)} type="button" className="enf-ficha" onClick={() => abrir({ tipo: 'parte', local: v })}>{nomeDoLocal(v)}</button>)}</div>
     </nav>}
     <p className="enf-nota">Em emergência, ligue 192 (SAMU).</p>
@@ -309,6 +309,12 @@ export function Privacidade({ aoSair }: { aoSair: () => void }) {
         aoConfirmar: () => loja().apagarTudoDaEnfermaria(),
       })}>Apagar tudo da Enfermaria</button>
     </>}
+    <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({
+      tipo: 'confirmar', titulo: 'Retirar o consentimento?', rotulo: temAlgo ? 'Apagar tudo e retirar' : 'Retirar',
+      texto: temAlgo ? 'Se quiser guardar, exporte em JSON antes. Tudo da Enfermaria sai de todos os seus aparelhos, os pontos já ganhos ficam, e o aviso volta a aparecer antes do próximo registro.'
+        : 'O aviso volta a aparecer antes do próximo registro.',
+      aoConfirmar: () => { loja().apagarTudoDaEnfermaria(); esquecerAviso(); },
+    })}>Retirar o consentimento</button>
     <button type="button" className="ds-botao" data-tipo="fantasma" onClick={aoSair}>Fechar</button>
   </div>;
 }

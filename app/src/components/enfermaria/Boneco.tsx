@@ -5,13 +5,13 @@ import { PRIORIDADE, situacaoDaParte, type SituacaoDaParte } from '@/lib/enferma
 import { nomeDaSituacao, type Problema, type SituacaoDoProblema } from '@/lib/enfermaria/tipos';
 import { COR_DA_SITUACAO } from './comum';
 
-/** O rosto é pequeno demais para tocar parte por parte: olhos, ouvidos, nariz e boca pintam a cabeça, mais claros. */
-const DO_ROSTO: ParteId[] = ['olhos', 'ouvidos', 'nariz-garganta', 'boca-dentes'];
+/** De costas não há olhos, nariz e boca: o que houver neles pinta a nuca, mais claro. De frente, cada um se pinta. */
+const SO_DE_FRENTE: ParteId[] = ['olhos', 'nariz-garganta', 'boca-dentes'];
 
-function situacaoNoDesenho(problemas: readonly Problema[], local: Local): SituacaoDaParte {
+function situacaoNoDesenho(problemas: readonly Problema[], local: Local, vista: Vista): SituacaoDaParte {
   const propria = situacaoDaParte(problemas, local);
-  if (local.parte !== 'cabeca') return propria;
-  const rosto = DO_ROSTO.map(parte => situacaoDaParte(problemas, { parte })).filter(s => s.situacao);
+  if (local.parte !== 'cabeca' || vista === 'frente') return propria;
+  const rosto = SO_DE_FRENTE.map(parte => situacaoDaParte(problemas, { parte })).filter(s => s.situacao);
   if (!rosto.length) return propria;
   const quantos = propria.quantos + rosto.reduce((soma, s) => soma + s.quantos, 0);
   if (propria.situacao && !propria.afetada) return { ...propria, quantos };
@@ -81,7 +81,7 @@ export function Boneco({ problemas, aoTocar }: { problemas: readonly Problema[];
         <circle className="enf-vitruvio" cx="120" cy="262" r="116" />
         <rect className="enf-vitruvio" x="12" y="22" width="216" height="456" rx="4" />
         {regioes(vista).map(r => {
-          const s = situacaoNoDesenho(problemas, r.local);
+          const s = situacaoNoDesenho(problemas, r.local, vista);
           return <path key={r.chave} d={r.d} className="enf-parte" data-situacao={s.situacao} role="button" tabIndex={0}
             aria-label={descricao(r.local, s)} {...pintura(prefixo, s)}
             onClick={() => aoTocar(r.local)} onKeyDown={e => teclar(e, r.local)} />;

@@ -65,6 +65,16 @@ const MEMBROS: ReadonlyArray<{ parte: ParteId; d: string; vistas?: Vista[] }> = 
 
 const PESCOCO = 'M108 68L132 68L134 90Q120 96 106 90Z';
 const CABECA = elipse(120, 46, 22, 27);
+/** O rosto, por cima da cabeça. Os ouvidos aparecem também de costas. */
+const OUVIDO = elipse(97.5, 48, 3.5, 7);
+const OUVIDOS: ReadonlyArray<{ parte: ParteId; d: string }> = [{ parte: 'ouvidos', d: OUVIDO }, { parte: 'ouvidos', d: espelhar(OUVIDO) }];
+const ROSTO: ReadonlyArray<{ parte: ParteId; d: string }> = [
+  { parte: 'olhos', d: elipse(111, 42, 5, 3.5) }, { parte: 'olhos', d: elipse(129, 42, 5, 3.5) },
+  { parte: 'nariz-garganta', d: elipse(120, 51.5, 3.2, 5) },
+  { parte: 'boca-dentes', d: elipse(120, 62, 7.5, 3.2) },
+  ...OUVIDOS,
+];
+export const PARTES_DO_ROSTO: readonly ParteId[] = ['olhos', 'ouvidos', 'nariz-garganta', 'boca-dentes'];
 
 const FRENTE: ReadonlyArray<{ parte: ParteId; d: string }> = [
   { parte: 'peito', d: 'M106 90Q120 96 134 90L146 96Q154 100 154 112L150 160L90 160L86 112Q86 100 94 96Z' },
@@ -72,6 +82,7 @@ const FRENTE: ReadonlyArray<{ parte: ParteId; d: string }> = [
   { parte: 'pelve', d: 'M104 222L136 222L136 254Q130 266 120 272Q110 266 104 254Z' },
   { parte: 'pescoco', d: PESCOCO },
   { parte: 'cabeca', d: CABECA },
+  ...ROSTO,
 ];
 
 const COSTAS_ESQ = 'M106 90Q112 93 115 94L115 192L92 192Q91 176 90 160L86 112Q86 100 94 96Z';
@@ -85,6 +96,7 @@ const COSTAS: ReadonlyArray<{ parte: ParteId; d: string }> = [
   { parte: 'gluteos', d: espelhar(GLUTEO_ESQ) },
   { parte: 'coluna-cervical', d: PESCOCO },
   { parte: 'cabeca', d: CABECA },
+  ...OUVIDOS,
 ];
 
 export interface Regiao { local: Local; d: string; chave: string }
@@ -101,7 +113,9 @@ export function regioes(vista: Vista): Regiao[] {
   const tronco = (vista === 'frente' ? FRENTE : COSTAS).map((t, i) => ({ local: { parte: t.parte }, d: t.d, chave: `${t.parte}:${i}` }));
   // As coxas por baixo da pelve; os ombros por cima do peito.
   const ombros = bracos.filter(r => r.local.parte === 'ombro');
-  return [...pernas, ...bracos.filter(r => r.local.parte !== 'ombro'), ...tronco.filter(r => r.local.parte !== 'cabeca'), ...ombros, ...tronco.filter(r => r.local.parte === 'cabeca')];
+  const daCabeca = (r: Regiao) => r.local.parte === 'cabeca' || PARTES_DO_ROSTO.includes(r.local.parte);
+  // O rosto por cima da cabeça, que vem por último.
+  return [...pernas, ...bracos.filter(r => r.local.parte !== 'ombro'), ...tronco.filter(r => !daCabeca(r)), ...ombros, ...tronco.filter(r => r.local.parte === 'cabeca'), ...tronco.filter(r => daCabeca(r) && r.local.parte !== 'cabeca')];
 }
 
 /** Os rótulos de orientação: de frente, a direita da pessoa fica à esquerda da tela. */

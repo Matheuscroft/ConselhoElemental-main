@@ -19,7 +19,8 @@ export type EspecialidadeId =
   | 'clinica-medica' | 'medicina-familia' | 'ortopedia' | 'fisioterapia' | 'reumatologia' | 'neurocirurgia' | 'neurologia'
   | 'oftalmologia' | 'otorrino' | 'fonoaudiologia' | 'odontologia' | 'endocrinologia' | 'cabeca-pescoco' | 'cardiologia'
   | 'pneumologia' | 'mastologia' | 'gastro' | 'nefrologia' | 'ginecologia' | 'urologia' | 'coloproctologia'
-  | 'angiologia' | 'dermatologia' | 'alergia' | 'psiquiatria' | 'psicologia';
+  | 'angiologia' | 'dermatologia' | 'alergia' | 'psiquiatria' | 'psicologia'
+  | 'cirurgia-mao' | 'cirurgia-vascular' | 'fisiatria' | 'medicina-esportiva' | 'hematologia' | 'infectologia' | 'geriatria';
 
 export interface Especialidade {
   id: EspecialidadeId;
@@ -28,38 +29,50 @@ export interface Especialidade {
   cuida: string;
   /** Onde os pontos caem quando o atendimento vira encargo ou ciclo. A pessoa pode trocar no encargo ou no ciclo. */
   area: { areaId: string; subareaId: string };
+  /** Profissão de saúde com conselho próprio, fora da lista de especialidades médicas do CFM. */
+  naoMedica?: true;
 }
 
 const CHECKUP = { areaId: 'area-saude-fisica', subareaId: 'sub-saude-fisica-checkup' };
 
-/** Nomes a conferir com a lista do Conselho Federal de Medicina antes de publicar (ADR-020). */
+/**
+ * Os nomes médicos seguem a lista A da Resolução CFM nº 2.472/2026 (55 especialidades), conferida em 17/12/2026.
+ * Fisioterapia, fonoaudiologia, odontologia e psicologia são profissões com conselho próprio e vêm marcadas.
+ */
 export const ESPECIALIDADES: readonly Especialidade[] = [
   { id: 'clinica-medica', nome: 'Clínica médica', cuida: 'O adulto como um todo. Um bom começo quando não se sabe por onde ir.', area: CHECKUP },
-  { id: 'medicina-familia', nome: 'Medicina de família', cuida: 'Acompanha a pessoa ao longo do tempo, no posto ou no consultório.', area: CHECKUP },
-  { id: 'ortopedia', nome: 'Ortopedia', cuida: 'Ossos, articulações, músculos e tendões; lesões e dores de movimento.', area: CHECKUP },
-  { id: 'fisioterapia', nome: 'Fisioterapia', cuida: 'Recupera movimento e força depois de lesão, cirurgia ou dor.', area: { areaId: 'area-saude', subareaId: 'sub-saude-fisioterapia' } },
+  { id: 'medicina-familia', nome: 'Medicina de família e comunidade', cuida: 'Acompanha a pessoa ao longo do tempo, no posto ou no consultório.', area: CHECKUP },
+  { id: 'ortopedia', nome: 'Ortopedia e traumatologia', cuida: 'Ossos, articulações, músculos e tendões; lesões e dores de movimento.', area: CHECKUP },
+  { id: 'fisioterapia', nome: 'Fisioterapia', cuida: 'Recupera movimento e força depois de lesão, cirurgia ou dor.', area: { areaId: 'area-saude', subareaId: 'sub-saude-fisioterapia' }, naoMedica: true },
   { id: 'reumatologia', nome: 'Reumatologia', cuida: 'Articulações e doenças do sistema imune, como artrite e lúpus.', area: CHECKUP },
   { id: 'neurocirurgia', nome: 'Neurocirurgia', cuida: 'Cirurgia do cérebro, da coluna e dos nervos.', area: CHECKUP },
   { id: 'neurologia', nome: 'Neurologia', cuida: 'Cérebro e nervos: dor de cabeça, tontura, formigamento.', area: CHECKUP },
   { id: 'oftalmologia', nome: 'Oftalmologia', cuida: 'Olhos e visão.', area: { areaId: 'area-saude-fisica', subareaId: 'sub-saude-fisica-visao' } },
   { id: 'otorrino', nome: 'Otorrinolaringologia', cuida: 'Ouvido, nariz, garganta e seios da face.', area: CHECKUP },
-  { id: 'fonoaudiologia', nome: 'Fonoaudiologia', cuida: 'Voz, fala, audição e o ato de engolir.', area: CHECKUP },
-  { id: 'odontologia', nome: 'Odontologia', cuida: 'Dentes, gengiva e boca.', area: { areaId: 'area-saude-fisica', subareaId: 'sub-saude-fisica-bucal' } },
-  { id: 'endocrinologia', nome: 'Endocrinologia', cuida: 'Hormônios, tireoide, diabetes e metabolismo.', area: { areaId: 'area-saude-fisica', subareaId: 'sub-saude-fisica-hormonal' } },
+  { id: 'fonoaudiologia', nome: 'Fonoaudiologia', cuida: 'Voz, fala, audição e o ato de engolir.', area: CHECKUP, naoMedica: true },
+  { id: 'odontologia', nome: 'Odontologia', cuida: 'Dentes, gengiva e boca.', area: { areaId: 'area-saude-fisica', subareaId: 'sub-saude-fisica-bucal' }, naoMedica: true },
+  { id: 'endocrinologia', nome: 'Endocrinologia e metabologia', cuida: 'Hormônios, tireoide, diabetes e metabolismo.', area: { areaId: 'area-saude-fisica', subareaId: 'sub-saude-fisica-hormonal' } },
   { id: 'cabeca-pescoco', nome: 'Cirurgia de cabeça e pescoço', cuida: 'Nódulos do pescoço, da tireoide e da boca.', area: CHECKUP },
   { id: 'cardiologia', nome: 'Cardiologia', cuida: 'Coração, pressão e circulação.', area: CHECKUP },
   { id: 'pneumologia', nome: 'Pneumologia', cuida: 'Pulmões e respiração: asma, bronquite, falta de ar.', area: CHECKUP },
   { id: 'mastologia', nome: 'Mastologia', cuida: 'Mamas.', area: CHECKUP },
   { id: 'gastro', nome: 'Gastroenterologia', cuida: 'Estômago, intestino, fígado e digestão.', area: CHECKUP },
   { id: 'nefrologia', nome: 'Nefrologia', cuida: 'Rins: cálculos, infecções e a função dos rins.', area: CHECKUP },
-  { id: 'ginecologia', nome: 'Ginecologia', cuida: 'Útero, ovários, gestação e saúde íntima.', area: CHECKUP },
+  { id: 'ginecologia', nome: 'Ginecologia e obstetrícia', cuida: 'Útero, ovários, gestação e saúde íntima.', area: CHECKUP },
   { id: 'urologia', nome: 'Urologia', cuida: 'Bexiga e vias urinárias, próstata e saúde íntima.', area: CHECKUP },
   { id: 'coloproctologia', nome: 'Coloproctologia', cuida: 'Intestino grosso, reto e ânus.', area: CHECKUP },
   { id: 'angiologia', nome: 'Angiologia', cuida: 'Veias e artérias: varizes, inchaço e circulação das pernas.', area: CHECKUP },
   { id: 'dermatologia', nome: 'Dermatologia', cuida: 'Pele, cabelo e unhas.', area: { areaId: 'area-saude-fisica', subareaId: 'sub-saude-fisica-pele' } },
   { id: 'alergia', nome: 'Alergia e imunologia', cuida: 'Alergias, rinite, urticária e as defesas do corpo.', area: CHECKUP },
   { id: 'psiquiatria', nome: 'Psiquiatria', cuida: 'Saúde mental, com diagnóstico e remédio quando precisa.', area: { areaId: 'area-emocoes', subareaId: 'sub-emocoes-regulacao' } },
-  { id: 'psicologia', nome: 'Psicologia', cuida: 'Terapia pela conversa: emoções, relações e hábitos.', area: { areaId: 'area-emocoes', subareaId: 'sub-emocoes-regulacao' } },
+  { id: 'psicologia', nome: 'Psicologia', cuida: 'Terapia pela conversa: emoções, relações e hábitos.', area: { areaId: 'area-emocoes', subareaId: 'sub-emocoes-regulacao' }, naoMedica: true },
+  { id: 'cirurgia-mao', nome: 'Cirurgia da mão', cuida: 'Punho, mão e dedos: tendões, nervos e fraturas.', area: CHECKUP },
+  { id: 'cirurgia-vascular', nome: 'Cirurgia vascular', cuida: 'Cirurgia de veias e artérias, como varizes.', area: CHECKUP },
+  { id: 'fisiatria', nome: 'Medicina física e reabilitação', cuida: 'O médico da reabilitação: dor crônica, coluna e recuperação de função.', area: CHECKUP },
+  { id: 'medicina-esportiva', nome: 'Medicina esportiva', cuida: 'Lesões e cuidados de quem treina ou pratica esporte.', area: CHECKUP },
+  { id: 'hematologia', nome: 'Hematologia e hemoterapia', cuida: 'Sangue: anemia, coagulação e doenças do sangue.', area: CHECKUP },
+  { id: 'infectologia', nome: 'Infectologia', cuida: 'Infecções, vacinas e doenças transmissíveis.', area: CHECKUP },
+  { id: 'geriatria', nome: 'Geriatria', cuida: 'A saúde de quem envelhece, como um todo.', area: CHECKUP },
 ];
 
 export const especialidade = (id: string | undefined) => ESPECIALIDADES.find(item => item.id === id);
@@ -86,7 +99,7 @@ export interface Parte {
 }
 
 const ARTICULACAO: EspecialidadeId[] = ['ortopedia', 'fisioterapia', 'reumatologia'];
-const COLUNA: EspecialidadeId[] = ['ortopedia', 'neurocirurgia', 'fisioterapia', 'reumatologia'];
+const COLUNA: EspecialidadeId[] = ['ortopedia', 'neurocirurgia', 'fisiatria', 'fisioterapia', 'reumatologia'];
 
 export const PARTES: readonly Parte[] = [
   { id: 'cabeca', nome: 'Cabeça', grupo: 'cabeca', especialidades: ['neurologia'], vizinhas: ['olhos', 'ouvidos', 'nariz-garganta', 'boca-dentes', 'pescoco'] },
@@ -107,13 +120,13 @@ export const PARTES: readonly Parte[] = [
   { id: 'braco', nome: 'Braço', grupo: 'bracos', concorda: 'o', especialidades: ['ortopedia', 'fisioterapia'], vizinhas: ['ombro', 'cotovelo'] },
   { id: 'cotovelo', nome: 'Cotovelo', grupo: 'bracos', concorda: 'o', especialidades: ARTICULACAO, vizinhas: ['braco', 'antebraco'] },
   { id: 'antebraco', nome: 'Antebraço', grupo: 'bracos', concorda: 'o', especialidades: ['ortopedia', 'fisioterapia'], vizinhas: ['cotovelo', 'punho-mao'] },
-  { id: 'punho-mao', nome: 'Punho e mão', grupo: 'bracos', concorda: 'os', especialidades: ARTICULACAO, vizinhas: ['antebraco'] },
+  { id: 'punho-mao', nome: 'Punho e mão', grupo: 'bracos', concorda: 'os', especialidades: ['ortopedia', 'cirurgia-mao', 'fisioterapia', 'reumatologia'], vizinhas: ['antebraco'] },
   { id: 'quadril', nome: 'Quadril', grupo: 'pernas', concorda: 'o', especialidades: ARTICULACAO, vizinhas: ['pelve', 'gluteos', 'coxa'] },
   { id: 'coxa', nome: 'Coxa', grupo: 'pernas', concorda: 'a', especialidades: ['ortopedia', 'fisioterapia', 'angiologia'], vizinhas: ['quadril', 'gluteos', 'joelho'] },
-  { id: 'joelho', nome: 'Joelho', grupo: 'pernas', concorda: 'o', especialidades: ARTICULACAO, vizinhas: ['coxa', 'perna'] },
-  { id: 'perna', nome: 'Perna', grupo: 'pernas', concorda: 'a', especialidades: ['ortopedia', 'angiologia', 'fisioterapia'], vizinhas: ['joelho', 'tornozelo-pe'] },
+  { id: 'joelho', nome: 'Joelho', grupo: 'pernas', concorda: 'o', especialidades: [...ARTICULACAO, 'medicina-esportiva'], vizinhas: ['coxa', 'perna'] },
+  { id: 'perna', nome: 'Perna', grupo: 'pernas', concorda: 'a', especialidades: ['ortopedia', 'angiologia', 'cirurgia-vascular', 'fisioterapia'], vizinhas: ['joelho', 'tornozelo-pe'] },
   { id: 'tornozelo-pe', nome: 'Tornozelo e pé', grupo: 'pernas', concorda: 'os', especialidades: ARTICULACAO, vizinhas: ['perna'] },
-  { id: 'corpo-todo', nome: 'Corpo todo', grupo: 'geral', especialidades: ['endocrinologia', 'cardiologia', 'reumatologia', 'alergia'], vizinhas: [] },
+  { id: 'corpo-todo', nome: 'Corpo todo', grupo: 'geral', especialidades: ['endocrinologia', 'cardiologia', 'reumatologia', 'alergia', 'hematologia', 'infectologia', 'geriatria'], vizinhas: [] },
   { id: 'pele', nome: 'Pele', grupo: 'geral', especialidades: ['dermatologia', 'alergia'], vizinhas: [] },
   { id: 'mente', nome: 'Mente', grupo: 'geral', especialidades: ['psiquiatria', 'psicologia'], vizinhas: [] },
 ];

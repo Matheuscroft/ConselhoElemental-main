@@ -5,7 +5,7 @@ import { Boneco } from '@/components/enfermaria/Boneco';
 import { TextoDePrivacidade } from '@/components/enfermaria/Formularios';
 import { Janelas } from '@/components/enfermaria/Janelas';
 import { FoiAoAtendimento, IconeDoTipo, ItemDeAtendimento, Selo, TemRetorno } from '@/components/enfermaria/Pecas';
-import { avisoLido, enderecoDoProblema, marcarAvisoLido, useAbrirJanela, useEnfermaria } from '@/components/enfermaria/comum';
+import { enderecoDoProblema, marcarAvisoLido, useAbrirJanela, useAvisoLido, useEnfermaria } from '@/components/enfermaria/comum';
 import { especialidade, nomeDoLocal } from '@/lib/enfermaria/corpo';
 import { aMarcar, aMarcarPerto, emAberto, esperandoResposta, historico, proximos, tituloDoAtendimento, type AMarcar } from '@/lib/enfermaria/regras';
 import { problemasDe, profissionaisDe, type Atendimento, type Problema } from '@/lib/enfermaria/tipos';
@@ -25,11 +25,16 @@ function Perguntas() {
 
 function ListaAMarcar({ lista }: { lista: AMarcar[] }) {
   const abrir = useAbrirJanela();
+  const dispensar = (id: string, titulo: string) => abrir({
+    tipo: 'confirmar', titulo: `Dispensar “${titulo}”?`, rotulo: 'Dispensar', cancelar: 'Manter a marcar',
+    texto: 'Ele sai da lista para marcar. Não dá para desfazer.',
+    aoConfirmar: () => useAppStore.getState().apagarAtendimentoDaEnfermaria(id),
+  });
   return <ul className="enf-lista">{lista.map(({ atendimento: a, emDias }) => <li key={a.id} className="enf-linha">
     <IconeDoTipo tipo={a.tipo} />
     <span>{tituloDoAtendimento(a)}<small>{[especialidade(a.especialidade)?.nome, emDias === undefined ? 'sem prazo' : emDias < 0 ? 'o prazo passou' : emDias === 0 ? 'prazo hoje' : `prazo em ${emDias} ${emDias === 1 ? 'dia' : 'dias'}`].filter(Boolean).join(' · ')}</small></span>
     <button type="button" className="ds-elo" aria-label={`Marcar o dia: ${tituloDoAtendimento(a)}`} onClick={() => abrir({ tipo: 'atendimento', id: a.id })}>Marcar</button>
-    <button type="button" className="ds-elo" aria-label={`Dispensar: ${tituloDoAtendimento(a)}`} onClick={() => useAppStore.getState().apagarAtendimentoDaEnfermaria(a.id)}>Dispensar</button>
+    <button type="button" className="ds-elo" aria-label={`Dispensar: ${tituloDoAtendimento(a)}`} onClick={() => dispensar(a.id, tituloDoAtendimento(a))}>Dispensar</button>
   </li>)}</ul>;
 }
 
@@ -97,11 +102,11 @@ function Aviso({ aoAceitar }: { aoAceitar: () => void }) {
 function Conteudo() {
   const [busca] = useSearchParams(), abrir = useAbrirJanela(), { itens, registros } = useEnfermaria();
   const aba = ABAS.find(item => item.id === busca.get('aba'))?.id ?? 'corpo';
-  const [lido, setLido] = useState(avisoLido);
+  const lido = useAvisoLido();
   const liberado = lido || itens.length + registros.length > 0;
   return <div className="elemental-system enf">
     <header className="enf-topo"><h1>Enfermaria</h1><p>Seu corpo, suas consultas e o que acompanhar.</p></header>
-    {!liberado ? <Aviso aoAceitar={() => { marcarAvisoLido(); setLido(true); }} /> : <>
+    {!liberado ? <Aviso aoAceitar={marcarAvisoLido} /> : <>
       <nav className="ds-abas" aria-label="Partes da Enfermaria">{ABAS.map(item => <Link key={item.id} to={item.id === 'corpo' ? '/enfermaria' : `/enfermaria?aba=${item.id}`} replace aria-current={aba === item.id ? 'page' : undefined}>{item.nome}</Link>)}</nav>
       {aba === 'agenda' ? <Agenda /> : <Corpo />}
       <button type="button" className="ds-elo enf-rodape" onClick={() => abrir({ tipo: 'privacidade' })}>Privacidade e dados</button>

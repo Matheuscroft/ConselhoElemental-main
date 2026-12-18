@@ -77,7 +77,7 @@ Cada parte leva a uma ou mais especialidades, com uma linha sobre o que cada uma
 - O título é "Quem cuida desta parte", e não "Você precisa de". Uma dor pode vir de outro lugar, e a tela diz isso.
 - A folha traz uma linha fixa: em emergência, ligue 192 (SAMU).
 - Pelve mostra todas as especialidades, sem perguntar o sexo.
-- O catálogo vai dentro do app, igual para todos. **Antes de publicar**, os nomes são conferidos com a lista do Conselho Federal de Medicina, e o texto é revisto por alguém da saúde.
+- O catálogo vai dentro do app, igual para todos. Os nomes médicos foram conferidos em 17/12/2026 com a lista A da Resolução CFM nº 2.472/2026 (55 especialidades); fisioterapia, fonoaudiologia, odontologia e psicologia aparecem marcadas como profissões de saúde com conselho próprio. O texto ainda deve ser revisto por alguém da saúde.
 
 ### Problemas
 
@@ -184,7 +184,7 @@ Texto montado no próprio aparelho, como a lista da Botica: problemas em aberto,
 - **"Foi cancelada"** tira o dia da conta dos marcos, como o "não teve" do Liceu: a pessoa não perde por um cancelamento que não foi dela.
 - Uma conclusão por dia em cada ciclo. Duas sessões do mesmo cuidado no dia contam uma vez.
 - **Área:** Saúde Física › Check-ups médicos, por padrão. O app sugere outra conforme a especialidade (Saúde bucal, Visão, Fisioterapia, Emoções), e a pessoa pode trocar.
-- **Harmonia do dia:** o ciclo de consulta entra como um ciclo comum.
+- **Harmonia do dia:** o ciclo de consulta entra como um ciclo comum. Um dia cancelado sai só da conta dos marcos e continua contando na Harmonia (decisão de Matheus, 17/12/2026).
 - **Sem pagar duas vezes:** se já existe um encargo com a consulta, o app oferece ligar os dois em vez de criar outro.
 - Adoecer não paga: problema, pronto atendimento e cirurgia ficam de fora para o app não premiar a doença.
 - **Prana:** nada.

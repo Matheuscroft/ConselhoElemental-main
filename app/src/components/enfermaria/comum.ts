@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo } from 'react';
+import { createContext, useContext, useMemo, useSyncExternalStore } from 'react';
 import { useCalendarioLocal } from '@/components/oficio/useCalendarioLocal';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import type { EspecialidadeId, Local } from '@/lib/enfermaria/corpo';
@@ -37,8 +37,19 @@ const AVISO = 'enfermaria-aviso-lido';
 export function avisoLido(): boolean {
   try { return localStorage.getItem(AVISO) === 'sim'; } catch { return false; }
 }
+const MUDOU = 'enfermaria-aviso-mudou';
 export function marcarAvisoLido() {
   try { localStorage.setItem(AVISO, 'sim'); } catch { /* sem armazenamento: vale só nesta visita */ }
+  window.dispatchEvent(new Event(MUDOU));
+}
+/** Retirar o consentimento: o aviso volta antes do próximo registro. */
+export function esquecerAviso() {
+  try { localStorage.removeItem(AVISO); } catch { /* nada guardado */ }
+  window.dispatchEvent(new Event(MUDOU));
+}
+/** Lê o aviso e acompanha quando ele muda nesta aba. */
+export function useAvisoLido(): boolean {
+  return useSyncExternalStore(avisar => { window.addEventListener(MUDOU, avisar); return () => window.removeEventListener(MUDOU, avisar); }, avisoLido, () => false);
 }
 
 /** Cor de cada situação no boneco e nos selos. A forma (cheio, pontos, listras, contorno) também diz, além da cor. */
