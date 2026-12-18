@@ -345,6 +345,8 @@ commit;
 
 Um modelo em 3D pode ser avaliado depois da fase 3. Os ids das partes servem para os dois desenhos.
 
+**Boneco 3D (Matheus, 18/12/2026):** fica fora do módulo e não é pendência. Só será feito depois do mapa de músculos do Treinos (ADR-021), e como um boneco único para os dois módulos, separado em músculos: a Enfermaria monta as partes juntando regiões e o Treinos pinta grupo por grupo. Até lá vale o desenho de frente e de costas, que o mapa de músculos também usa. O 3D, se vier, não substitui o texto e o toque por região, que continuam o caminho principal.
+
 ## Decisões de Matheus (17/12/2026)
 
 1. **Nome:** Enfermaria, no lugar de Vitrúvio.
