@@ -344,3 +344,4 @@ Módulo de Terra em Saúde Física: um boneco clicável que liga as partes do co
 2. [x] **Fase 2, papéis** (publicada em 18/12/2026, `981c016`) — receitas ligadas à Botica, pedidos e resultados de exames (o "Feito" paga), fotos e PDF.
 3. [x] **Fase 3, corpo de cada um** (publicada em 18/12/2026, `a128b11`; a lista de nomes comuns ainda pede revisão de alguém da saúde) — partes ausentes e próteses, músculo ou articulação, doenças comuns, linha do tempo e resumo para o médico.
 4. [x] **Fase 4, ligações** (publicada em 18/12/2026, `253b0da`) — lembrete no Treinos, na prévia, no cartão do treino e no plano do dia.
+5. [x] **Fechamento** (publicado em 18/12/2026, `8c94bac`) — tratamento no problema, sem pagar duas vezes (ligar a um encargo que já existe) e especialidade e profissional no Temporal como escolha. Fica aberta só a revisão por alguém da saúde; o boneco 3D é opcional.
