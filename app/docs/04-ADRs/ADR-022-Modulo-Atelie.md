@@ -1,7 +1,7 @@
 ---
 title: "ADR-022: Módulo Ateliê (artes)"
 date: "2026-12-18"
-status: "Aceito — Matheus, 18/12/2026: ideia, as três regras para não pagar duas vezes, os pontos e as sugestões da seção 'Respostas'; nome Ateliê, com as musas dentro. Falta o SQL da fase 1, que é mostrado antes de aplicar"
+status: "Aceito — Matheus, 18/12/2026: ideia, as três regras para não pagar duas vezes, os pontos e as sugestões da seção 'Respostas'; nome Ateliê, com as musas dentro. SQL das tabelas e regra atelie-v1 aprovados por ele em 18/12/2026; fase 1 construída"
 ---
 
 # ADR-022: Módulo Ateliê (artes)
@@ -118,7 +118,7 @@ Eventos: apresentação, show, recital, mostra, exposição, audição, concurso
 - **Uma conclusão por dia em cada ciclo**, calculada a partir das sessões do dia. Marcar, desmarcar ou corrigir refaz a conclusão (como o `acertarDia` do Ofício).
 - A conclusão guarda o detalhe (`atelie.partes`: tipo, obra, tópico, minutos, pontos) para o histórico.
 - A régua de tempo vale uma vez sobre o total do dia, repartida na proporção dos minutos de cada tipo (regra do Liceu).
-- **Limite de parcelas, a resolver na fase 1:** Fogo mais até três secundárias dá quatro parcelas, e `recordedShares` (`src/lib/cycles/area-split.ts`) aceita até três. Proposta: uma regra de conclusão `atelie-v1` que aceita de 1 a 5 parcelas, como o `liceu-v1` fez. Mostrar a Matheus antes de construir, com o efeito em aparelho desatualizado.
+- **Limite de parcelas (aprovado por Matheus, 18/12/2026):** `recordedShares` (`src/lib/cycles/area-split.ts`) aceita até três parcelas, e um dia pode ter Fogo mais até quatro destinos (Saúde Física, Casa, Emoções e Estudos). A regra de conclusão `atelie-v1` aceita de **1 a 5** parcelas (uma só no ensaio, que fica todo em Fogo), como o `liceu-v1` fez com 1 a 40; as demais regras seguem de 2 a 3 e a soma tem de dar o total. Conclusões antigas não mudam. **Efeito em aparelho desatualizado:** ele não reconhece `atelie-v1` e trata a conclusão como incompatível (recibo de XP e divisão por área), e não lê as tabelas novas; os aparelhos precisam atualizar antes de usar o Ateliê.
 
 ## Pontos (aprovados por Matheus, 18/12/2026)
 
@@ -151,12 +151,13 @@ Duas tabelas por registro (ADR-005), como `study_items` e `study_records`.
 - O encargo do evento é o próprio registro em `actions`, com `sourceModule: 'modulo_atelie'`.
 - "Arte ligada" na disciplina do Liceu e no trabalho do Ofício: só um campo no `data` de cada um, sem migração.
 - Subáreas novas de Arte (Canto, Artesanato, Audiovisual) e o novo nome de Pintura: só código.
-- **O SQL é mostrado a Matheus antes de ser aplicado.**
+- **SQL aprovado por Matheus em 18/12/2026:** `20261218120000_sync_atelie.sql`, no molde do `sync_liceu`. Os seis `kind` de `art_items` (`arte`, `topico`, `obra`, `evento`, `midia`, `ideia`) já entram, para as fases 2 a 4 não pedirem outra migração; `art_records` só tem `sessao`. O espaço privado das fotos (fase 4) é outro SQL, mostrado antes de aplicar.
+- Na fase 1 o código usa `arte`, `obra` e `ideia` (`atelieItens`) e `sessao` (`atelieRegistros`). A migração só vai ao Supabase com o "sim" de Matheus para aplicar.
 
 ## Fases
 
-0. **Aprovação:** feita em 18/12/2026 (nome, pontos, divisão, ciclo por arte, escrita). Falta o SQL da fase 1 e a regra `atelie-v1` de parcelas.
-1. **Base:** cadastro de artes por tipo com a musa, subáreas novas, ciclo, sessões com a divisão, repertório, diário de ideias, telas, cartões no Santuário e nos Ciclos, sincronização e testes.
+0. **Aprovação:** feita em 18/12/2026 (nome, pontos, divisão, ciclo por arte, escrita, SQL das tabelas e regra `atelie-v1`).
+1. **Base (construída em 18/12/2026, no ramo `feat/atelie`):** cadastro de artes por tipo com a musa, subáreas novas, ciclo, sessões com a divisão, repertório, diário de ideias, telas, cartões no Santuário e nos Ciclos, sincronização e testes.
 2. **Plano de ensino:** rascunhos de mapa por tipo, estados, revisão espaçada, nivelamento, plano próprio.
 3. **Palco e ligações:** eventos como encargos, ensaios ligados, Grandes Obras, "arte ligada" no Liceu (aulas de hoje no Ateliê, sessão paga aqui, divisão invertida) e no Ofício (evento "foi trabalho").
 4. **Evolução e ferramentas:** fotos em espaço privado (SQL a aprovar), gravações por link lado a lado, metrônomo, afinador, cronômetro, timer de croqui; minutos de dança no "Corpo trabalhado" do Treinos.

@@ -381,6 +381,22 @@ export interface AppState {
   desfazerCicloDoLiceu: (habit: Habit, date: Date) => void;
   acertarLiceu: () => void;
   addEncargoDoLiceu: (disciplinaId: string, entrada: import('./liceu').EntradaDeEncargo) => Task;
+  // Ateliê (ADR-022).
+  atelieItens: import('@/lib/atelie/tipos').ItemDoAtelie[];
+  atelieRegistros: import('@/lib/atelie/tipos').RegistroDoAtelie[];
+  addArte: (entrada: import('./atelie').EntradaDeArte) => import('@/lib/atelie/tipos').Arte;
+  updateArte: (id: string, entrada: import('./atelie').EntradaDeArte) => void;
+  removerArte: (id: string) => void;
+  addObra: (arteId: string, entrada: import('./atelie').EntradaDeObra) => import('@/lib/atelie/tipos').Obra;
+  updateObra: (id: string, entrada: import('./atelie').EntradaDeObra) => void;
+  removerObra: (id: string) => void;
+  addIdeia: (paiId: string, texto: string) => import('@/lib/atelie/tipos').Ideia;
+  removerIdeia: (id: string) => void;
+  registrarSessao: (arteId: string, entrada: import('./atelie').EntradaDeSessao) => import('@/lib/atelie/tipos').RegistroDeSessao;
+  removerSessao: (id: string) => void;
+  concluirCicloDoAtelie: (habit: Habit, date: Date, minutos: number, cronometrado: boolean) => number;
+  desfazerCicloDoAtelie: (habit: Habit, date: Date) => void;
+  acertarAtelie: () => void;
   cofreItens: ItemDoCofre[];
   cofreLancamentos: LancamentoDoCofre[];
   addItemDoCofre: (entrada: EntradaDeItem) => ItemDoCofre;

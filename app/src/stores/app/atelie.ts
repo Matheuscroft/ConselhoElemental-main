@@ -1,0 +1,259 @@
+/**
+ * Módulo Ateliê, fase 1 (ADR-022; Matheus, 18/12/2026). `atelieItens` é o que a pessoa cadastra (artes, obras, ideias);
+ * `atelieRegistros`, as sessões (uma linha cada). Há **um ciclo `modulo_atelie` por arte** (`sourceRefId` = id da arte,
+ * id fixo `atelie-<arte>`), com uma conclusão por dia **calculada a partir das sessões** (`lib/atelie/registros.ts`):
+ * dois aparelhos chegam ao mesmo valor. Eventos, plano de ensino e evolução são das fases seguintes.
+ */
+import { diaDeArte, sessoesDoDia } from '@/lib/atelie/registros';
+import { BASE_DA_SESSAO, REGRA_DO_ATELIE } from '@/lib/atelie/pontos';
+import {
+  AREA_ARTE, SECUNDARIAS, TIPOS_DE_SESSAO, tipoDe,
+  type Arte, type Esforco, type Ideia, type ItemDoAtelie, type Obra, type RegistroDeSessao, type RegistroDoAtelie, type SituacaoDaArte, type SituacaoDaObra, type TipoDeSessao,
+} from '@/lib/atelie/tipos';
+import { applyCycleXpDelta } from '@/lib/cycles/reward-ledger';
+import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { fireSparkOf } from '@/lib/domain/ledger';
+import type { Habit, HabitCompletion, RecurrenceType } from '@/types';
+import { calculateHabitExecutedScore, getScheduledStreak } from './helpers';
+import type { StoreGet, StoreSet } from './types';
+
+export const MODULO_DO_ATELIE = 'modulo_atelie' as const;
+
+export const cicloDaArte = (habits: readonly Habit[], arteId: string): Habit | undefined =>
+  habits.find(habit => habit.sourceModule === MODULO_DO_ATELIE && habit.sourceRefId === arteId && !habit.parentId);
+
+export interface EntradaDeArte {
+  nome: string; tipo: string; situacao: SituacaoDaArte; esforco: Esforco;
+  musa?: string; subarea?: string; dias?: number[]; minutos?: number; grupo?: string; resumoAnterior?: string; campos?: Record<string, string>;
+}
+export interface EntradaDeSessao { dia: string; tipo: TipoDeSessao; minutos: number; obraId?: string; foco?: string; secundaria?: string }
+export interface EntradaDeObra { titulo: string; situacao?: SituacaoDaObra; notas?: string; links?: string[] }
+
+const chaveValida = (dia: string) => /^\d{4}-\d{2}-\d{2}$/.test(dia);
+const meioDia = (dia: string) => new Date(`${dia}T12:00:00`);
+const texto = (valor: string | undefined, limite = 120) => valor?.trim().slice(0, limite) || undefined;
+const ontem = () => { const dia = new Date(); dia.setDate(dia.getDate() - 1); return dailyDateKey(dia); };
+/** Tira os campos vazios: o registro salvo não leva `undefined`. */
+const limpo = <T extends object>(item: T): T => Object.fromEntries(Object.entries(item).filter(([, valor]) => valor !== undefined && valor !== '')) as T;
+const diasValidos = (dias: readonly number[] | undefined) => [...new Set((dias ?? []).filter(dia => Number.isInteger(dia) && dia >= 0 && dia <= 6))].sort();
+
+export function createAtelieSlice(set: StoreSet, get: StoreGet) {
+  const item = <T extends ItemDoAtelie>(id: string, kind: T['kind'], erro: string): T => {
+    const achado = get().atelieItens.find((outro): outro is T => outro.id === id && outro.kind === kind);
+    if (!achado) throw new Error(erro);
+    return achado;
+  };
+  const arte = (id: string) => item<Arte>(id, 'arte', 'Arte não encontrada.');
+  const trocar = (novo: ItemDoAtelie) => set(state => ({ atelieItens: state.atelieItens.map(outro => outro.id === novo.id ? novo : outro) }));
+  const guardar = (...novos: ItemDoAtelie[]) => set(state => ({ atelieItens: [...state.atelieItens, ...novos] }));
+  const trocarRegistros = (tirar: (registro: RegistroDoAtelie) => boolean, novos: RegistroDoAtelie[] = []) =>
+    set(state => ({ atelieRegistros: [...state.atelieRegistros.filter(registro => !tirar(registro)), ...novos] }));
+
+  /** O id é fixo: dois aparelhos sem rede criam o mesmo ciclo, e a junção não paga o dia duas vezes. */
+  const criarCiclo = (dados: Parameters<ReturnType<StoreGet>['addHabit']>[0], arteId: string): Habit => {
+    const id = `atelie-${arteId}`, criado = get().addHabit(dados);
+    set(state => ({ habits: state.habits.map(outro => outro.id === criado.id ? { ...outro, id } : outro) }));
+    return cicloDaArte(get().habits, arteId)!;
+  };
+
+  /** Só uma arte "praticando" com dias escolhidos aparece na rotina. Sem isso o ciclo fica encerrado, e o histórico fica. */
+  const acertarCiclo = (dona: Arte): Habit => {
+    const cobrada = dona.situacao === 'praticando' && !!dona.dias?.length;
+    const habit = cicloDaArte(get().habits, dona.id);
+    const agenda = cobrada
+      ? { recurrenceType: 'WEEKLY' as RecurrenceType, recurrenceConfig: { daysOfWeek: dona.dias! }, plannedTimeMinutes: dona.minutos ?? 30 }
+      : { recurrenceType: 'WEEKLY' as RecurrenceType, recurrenceConfig: { daysOfWeek: habit?.recurrenceConfig.daysOfWeek ?? [], until: ontem() }, plannedTimeMinutes: habit?.plannedTimeMinutes ?? dona.minutos ?? 30 };
+    if (!habit) {
+      return criarCiclo({
+        ...agenda, title: dona.nome, description: `Prática de ${dona.nome}.`, sourceModule: MODULO_DO_ATELIE, sourceRefId: dona.id, elementId: 'fogo',
+        areaId: AREA_ARTE, subareaId: dona.subarea, areaSecondaryId1: null, subareaSecondaryId1: null, areaTertiaryId1: null, subareaTertiaryId1: null,
+        // O esforço da arte vale para os eventos (fase 3); a sessão é a base 5 com a régua de tempo, como Idiomas.
+        baseValue: BASE_DA_SESSAO, plannedPoints: BASE_DA_SESSAO, effortLevel: 1, startDate: new Date(),
+      }, dona.id);
+    }
+    const mudou = habit.title !== dona.nome || habit.subareaId !== dona.subarea || habit.plannedTimeMinutes !== agenda.plannedTimeMinutes
+      || JSON.stringify(habit.recurrenceConfig) !== JSON.stringify(agenda.recurrenceConfig) || habit.recurrenceType !== agenda.recurrenceType;
+    if (mudou) get().updateHabit(habit.id, { ...agenda, title: dona.nome, subareaId: dona.subarea });
+    return cicloDaArte(get().habits, dona.id)!;
+  };
+
+  /** Deixa a conclusão do dia igual ao que as sessões dizem: cria, troca ou tira. O XP acompanha a diferença. */
+  const acertarDia = (arteId: string, dia: string, quando?: Date) => {
+    const habit = cicloDaArte(get().habits, arteId);
+    if (!habit) return;
+    const calculado = diaDeArte(get().atelieRegistros, arteId, dia, minutos => calculateHabitExecutedScore({ ...habit, plannedPoints: BASE_DA_SESSAO, childHabits: [], semanticType: null }, minutos));
+    const doDia = habit.completions.filter(feita => feita.dateKey === dia);
+    const atual = doDia[0];
+    if (!calculado && !atual) return;
+    if (calculado && doDia.length === 1 && atual.id === `${habit.id}:${dia}` && atual.xpAwarded === calculado.pontos && atual.timeSpentMinutes === calculado.minutos
+      && JSON.stringify(atual.xpShares) === JSON.stringify(calculado.parcelas) && JSON.stringify(atual.atelie) === JSON.stringify(calculado.conclusao)) return;
+    const nova: HabitCompletion | null = calculado ? {
+      id: `${habit.id}:${dia}`, habitId: habit.id, dateKey: dia,
+      completionDate: atual?.completionDate ?? quando ?? (dia === dailyDateKey(new Date()) ? new Date() : meioDia(dia)),
+      timeSpentMinutes: calculado.minutos, scoreEarned: calculado.pontos, executedScore: calculado.pontos, plannedScoreAtCompletion: calculado.pontos,
+      xpAwarded: calculado.pontos, xpElementId: 'fogo', xpRuleset: REGRA_DO_ATELIE, formulaVersion: REGRA_DO_ATELIE,
+      xpShares: calculado.parcelas, atelie: calculado.conclusao,
+      ...(calculado.pontos > 0 ? { fireSpark: fireSparkOf(calculado.pontos) } : {}),
+    } : null;
+    set(state => {
+      const habits = state.habits.map(outro => {
+        if (outro.id !== habit.id) return outro;
+        const completions = [...outro.completions.filter(feita => feita.dateKey !== dia), ...(nova ? [nova] : [])];
+        return { ...outro, completions, ...getScheduledStreak(state, outro, completions) };
+      });
+      return { habits, user: applyCycleXpDelta(state.user, state.habits, habits) };
+    });
+    get().recomputeUserProgress();
+  };
+
+  const nomeDoTipo = (id: string) => tipoDe(id).nome;
+
+  const validarArte = (entrada: EntradaDeArte) => {
+    const nome = texto(entrada.nome) ?? texto(nomeDoTipo(entrada.tipo));
+    if (!nome) throw new Error('Dê um nome à arte.');
+    const minutos = entrada.minutos;
+    if (minutos !== undefined && !(Number.isInteger(minutos) && minutos >= 1 && minutos <= 600)) throw new Error('Informe os minutos previstos por dia, de 1 a 600.');
+    return nome;
+  };
+  const camposDe = (tipo: string, campos: Record<string, string> | undefined) => {
+    const aceitos = new Set(tipoDe(tipo).campos.map(campo => campo.id));
+    const lista = Object.entries(campos ?? {}).filter(([id, valor]) => aceitos.has(id) && valor.trim()).map(([id, valor]) => [id, valor.trim().slice(0, 500)] as const);
+    return lista.length ? Object.fromEntries(lista) : undefined;
+  };
+
+  return {
+    atelieItens: [] as ItemDoAtelie[],
+    atelieRegistros: [] as RegistroDoAtelie[],
+
+    addArte: (entrada: EntradaDeArte): Arte => {
+      const nome = validarArte(entrada), tipo = tipoDe(entrada.tipo);
+      const nova: Arte = limpo({
+        id: crypto.randomUUID(), kind: 'arte', nome, tipo: tipo.id, musa: entrada.musa ?? tipo.musa, subarea: entrada.subarea ?? tipo.subarea,
+        situacao: entrada.situacao, esforco: entrada.esforco, dias: diasValidos(entrada.dias).length ? diasValidos(entrada.dias) : undefined, minutos: entrada.minutos,
+        grupo: texto(entrada.grupo), resumoAnterior: texto(entrada.resumoAnterior, 2000), campos: camposDe(tipo.id, entrada.campos), cadastro: dailyDateKey(new Date()),
+      });
+      guardar(nova);
+      acertarCiclo(nova);
+      return nova;
+    },
+
+    updateArte: (id: string, entrada: EntradaDeArte) => {
+      const atual = arte(id), nome = validarArte(entrada), tipo = tipoDe(entrada.tipo);
+      const nova: Arte = limpo({
+        ...atual, nome, tipo: tipo.id, musa: entrada.musa, subarea: entrada.subarea ?? tipo.subarea, situacao: entrada.situacao, esforco: entrada.esforco,
+        dias: diasValidos(entrada.dias).length ? diasValidos(entrada.dias) : undefined, minutos: entrada.minutos,
+        grupo: texto(entrada.grupo), resumoAnterior: texto(entrada.resumoAnterior, 2000), campos: camposDe(tipo.id, entrada.campos),
+      });
+      if (!entrada.musa) delete nova.musa;
+      if (!nova.dias) delete nova.dias;
+      trocar(nova);
+      acertarCiclo(nova);
+    },
+
+    /** Tira a arte, as obras e as ideias. As sessões já feitas continuam pagas; o ciclo sai da rotina e o histórico fica. */
+    removerArte: (id: string) => {
+      const dona = arte(id), obras = new Set(get().atelieItens.filter(outro => outro.kind === 'obra' && outro.paiId === id).map(outro => outro.id));
+      acertarCiclo({ ...dona, situacao: 'deixei' });
+      set(state => ({ atelieItens: state.atelieItens.filter(outro => outro.id !== id && !('paiId' in outro && (outro.paiId === id || obras.has(outro.paiId)))) }));
+    },
+
+    addObra: (arteId: string, entrada: EntradaDeObra): Obra => {
+      arte(arteId);
+      const titulo = texto(entrada.titulo, 160);
+      if (!titulo) throw new Error('Dê um título à obra.');
+      const nova: Obra = limpo({ id: crypto.randomUUID(), kind: 'obra', paiId: arteId, titulo, situacao: entrada.situacao ?? 'quero', notas: texto(entrada.notas, 5000), links: entrada.links?.map(link => link.trim()).filter(Boolean).slice(0, 20) });
+      guardar(nova);
+      return nova;
+    },
+    updateObra: (id: string, entrada: EntradaDeObra) => {
+      const atual = item<Obra>(id, 'obra', 'Obra não encontrada.');
+      const titulo = texto(entrada.titulo, 160);
+      if (!titulo) throw new Error('Dê um título à obra.');
+      trocar(limpo({ ...atual, titulo, situacao: entrada.situacao ?? atual.situacao, notas: texto(entrada.notas, 5000), links: entrada.links?.map(link => link.trim()).filter(Boolean).slice(0, 20) }));
+    },
+    /** As ideias da obra voltam para a arte; as sessões que a citavam ficam sem obra (o pagamento não muda). */
+    removerObra: (id: string) => {
+      const obra = item<Obra>(id, 'obra', 'Obra não encontrada.');
+      set(state => ({
+        atelieItens: state.atelieItens.filter(outro => outro.id !== id).map(outro => outro.kind === 'ideia' && outro.paiId === id ? { ...outro, paiId: obra.paiId } : outro),
+        atelieRegistros: state.atelieRegistros.map(registro => registro.obraId === id ? Object.fromEntries(Object.entries(registro).filter(([nome]) => nome !== 'obraId')) as RegistroDoAtelie : registro),
+      }));
+      for (const registro of get().atelieRegistros.filter(outro => outro.paiId === obra.paiId)) acertarDia(obra.paiId, registro.dia);
+    },
+
+    /** Uma ideia rápida, ligada à arte ou à obra, para não perder a inspiração. Não paga. */
+    addIdeia: (paiId: string, textoDaIdeia: string): Ideia => {
+      const dono = get().atelieItens.find(outro => outro.id === paiId && (outro.kind === 'arte' || outro.kind === 'obra'));
+      if (!dono) throw new Error('Arte ou obra não encontrada.');
+      const valor = texto(textoDaIdeia, 2000);
+      if (!valor) throw new Error('Escreva a ideia.');
+      const nova: Ideia = { id: crypto.randomUUID(), kind: 'ideia', paiId, texto: valor, dia: dailyDateKey(new Date()) };
+      guardar(nova);
+      return nova;
+    },
+    removerIdeia: (id: string) => {
+      item<Ideia>(id, 'ideia', 'Ideia não encontrada.');
+      set(state => ({ atelieItens: state.atelieItens.filter(outro => outro.id !== id) }));
+    },
+
+    registrarSessao: (arteId: string, entrada: EntradaDeSessao): RegistroDeSessao => {
+      const dona = arte(arteId), dia = entrada.dia;
+      if (!chaveValida(dia) || dia > dailyDateKey(new Date())) throw new Error('Escolha um dia até hoje.');
+      if (dia < dona.cadastro) throw new Error('Sessões de antes do cadastro da arte não contam.');
+      if (!Number.isFinite(entrada.minutos) || entrada.minutos < 1 || entrada.minutos > 1440) throw new Error('Informe os minutos da sessão.');
+      if (!TIPOS_DE_SESSAO.some(tipo => tipo.id === entrada.tipo)) throw new Error('Escolha o tipo da sessão.');
+      if (entrada.obraId) {
+        const obra = item<Obra>(entrada.obraId, 'obra', 'Obra não encontrada.');
+        if (obra.paiId !== arteId) throw new Error('Essa obra é de outra arte.');
+      }
+      if (entrada.secundaria && !SECUNDARIAS.some(opcao => opcao.id === entrada.secundaria)) throw new Error('Escolha onde cabe a parte de fora de Fogo.');
+      const registro: RegistroDeSessao = limpo({
+        id: crypto.randomUUID(), kind: 'sessao', paiId: arteId, dia, tipo: entrada.tipo, minutos: Math.round(entrada.minutos),
+        obraId: entrada.obraId, foco: texto(entrada.foco, 200), secundaria: entrada.tipo === 'ensaio' ? undefined : entrada.secundaria,
+        subarea: dona.subarea, pratica: tipoDe(dona.tipo).pratica,
+      });
+      // Uma arte que ainda era "quero começar" ou estava pausada volta a praticar ao registrar uma sessão.
+      if (dona.situacao !== 'praticando') { const nova = { ...dona, situacao: 'praticando' as const }; trocar(nova); acertarCiclo(nova); }
+      trocarRegistros(() => false, [registro]);
+      acertarDia(arteId, dia);
+      return registro;
+    },
+    removerSessao: (id: string) => {
+      const registro = get().atelieRegistros.find(outro => outro.id === id);
+      if (!registro) return;
+      trocarRegistros(outro => outro.id === id);
+      acertarDia(registro.paiId, registro.dia);
+    },
+
+    /** Marcar o ciclo (ou parar o cronômetro) em Ciclos: vira uma sessão de prática com o tempo feito ou o previsto. */
+    concluirCicloDoAtelie: (habit: Habit, date: Date, minutos: number, cronometrado: boolean): number => {
+      const dia = dailyDateKey(date), antes = get().user.totalScore, dona = get().atelieItens.find((outro): outro is Arte => outro.id === habit.sourceRefId && outro.kind === 'arte');
+      const jaTem = sessoesDoDia(get().atelieRegistros, habit.sourceRefId ?? '', dia).length > 0;
+      const total = minutos > 0 ? minutos : habit.plannedTimeMinutes;
+      if (dona && (!jaTem || cronometrado) && total >= 1 && dia <= dailyDateKey(new Date()) && dia >= dona.cadastro) {
+        trocarRegistros(() => false, [{ id: crypto.randomUUID(), kind: 'sessao', paiId: dona.id, dia, tipo: 'pratica', minutos: Math.round(total), subarea: dona.subarea, pratica: tipoDe(dona.tipo).pratica }]);
+      }
+      acertarDia(habit.sourceRefId!, dia, date);
+      return Math.max(0, get().user.totalScore - antes);
+    },
+
+    /** Desmarcar o ciclo tira as sessões do dia daquela arte. */
+    desfazerCicloDoAtelie: (habit: Habit, date: Date) => {
+      const dia = dailyDateKey(date), arteId = habit.sourceRefId ?? '';
+      trocarRegistros(registro => registro.paiId === arteId && registro.dia === dia);
+      acertarDia(arteId, dia);
+    },
+
+    /** Depois de abrir ou de sincronizar: cada dia volta a valer o que a união das sessões diz (dois aparelhos). */
+    acertarAtelie: () => {
+      if (!get().atelieRegistros.length) return;
+      const artes = new Set(get().atelieRegistros.map(registro => registro.paiId));
+      for (const arteId of artes) {
+        const habit = cicloDaArte(get().habits, arteId);
+        if (!habit) continue;
+        const dias = new Set([...get().atelieRegistros.filter(registro => registro.paiId === arteId).map(registro => registro.dia), ...habit.completions.flatMap(feita => feita.dateKey ? [feita.dateKey] : [])]);
+        dias.forEach(dia => acertarDia(arteId, dia));
+      }
+    },
+  };
+}
