@@ -3,7 +3,7 @@
  * guarda o que a pessoa cadastra (artes, obras e ideias, uma linha cada, `art_items`); `atelieRegistros`, as sessões,
  * que crescem com o tempo (`art_records`). Puro: sem loja, armazenamento ou rede.
  *
- * Nesta fase entram `arte`, `obra` e `ideia`. Tópicos, eventos e mídias (fases 2 a 4) já cabem na tabela.
+ * Entram `arte`, `obra`, `ideia` e (fase 2) `topico`. Eventos e mídias (fases 3 e 4) já cabem na tabela.
  */
 export const AREA_ARTE = 'area-arte';
 export const AREA_SAUDE_FISICA = 'area-saude-fisica';
@@ -91,12 +91,27 @@ export interface Arte {
   /** Banda, companhia, coral: só texto; as pessoas ficam no Laços. */ grupo?: string;
   /** O que foi feito antes do cadastro: só resumo, não paga nada. */ resumoAnterior?: string;
   campos?: Record<string, string>;
+  /** O mapa de ensino carregado (fase 2); a arte guarda só o progresso, os tópicos são itens `topico`. */ mapaId?: string;
   /** Dia do cadastro: nada antes dele pontua. */ cadastro: string;
 }
 export interface Obra { id: string; kind: 'obra'; paiId: string; titulo: string; situacao: SituacaoDaObra; notas?: string; links?: string[] }
 /** Uma ideia rápida, ligada à arte ou à obra. Não paga. */
 export interface Ideia { id: string; kind: 'ideia'; paiId: string; texto: string; dia: string }
-export type ItemDoAtelie = Arte | Obra | Ideia;
+export type NivelDoTopico = 'base' | 'intermediario' | 'avancado';
+export const NIVEIS: readonly { id: NivelDoTopico; nome: string }[] = [
+  { id: 'base', nome: 'Base' }, { id: 'intermediario', nome: 'Intermediário' }, { id: 'avancado', nome: 'Avançado' },
+];
+export type EstadoDoTopico = 'nao-vi' | 'estudando' | 'domino' | 'revisar';
+/**
+ * Um tópico do plano de ensino (ADR-022, fase 2). Vem de um mapa (`origem: 'mapa'`, id fixo) ou é da pessoa. `caixa` e
+ * `proxima` só existem no que está na revisão espaçada. Marcar "domino" não paga nada.
+ */
+export interface Topico {
+  id: string; kind: 'topico'; paiId: string; titulo: string; nivel: NivelDoTopico; ordem: number; estado: EstadoDoTopico;
+  trilha?: string; origem?: 'mapa' | 'proprio'; /** Tópico do mapa que a pessoa escondeu. */ oculto?: boolean;
+  caixa?: number; proxima?: string;
+}
+export type ItemDoAtelie = Arte | Obra | Ideia | Topico;
 
 export type TipoDeSessao = 'pratica' | 'estudo' | 'criacao' | 'ensaio';
 export const TIPOS_DE_SESSAO: readonly { id: TipoDeSessao; nome: string; dica: string }[] = [
@@ -113,7 +128,7 @@ export const SECUNDARIAS = [
 /** Uma sessão de arte num dia. Subárea e sugestão ficam como na marcação: não se recalculam depois. */
 export interface RegistroDeSessao {
   id: string; kind: 'sessao'; paiId: string; dia: string; tipo: TipoDeSessao; minutos: number;
-  obraId?: string; foco?: string;
+  obraId?: string; /** O tópico do plano trabalhado (opcional). */ topicoId?: string; foco?: string;
   /** A secundária escolhida; sem ela vale a sugestão do tipo de sessão e da arte. */ secundaria?: string;
   /** A subárea de Fogo da arte no momento do registro. */ subarea: string;
   /** A sugestão da prática técnica da arte no momento do registro. */ pratica: typeof AREA_SAUDE_FISICA | typeof AREA_CASA;
@@ -122,4 +137,7 @@ export type RegistroDoAtelie = RegistroDeSessao;
 
 export const artesDe = (itens: readonly ItemDoAtelie[]) => itens.filter((item): item is Arte => item.kind === 'arte');
 export const obrasDe = (itens: readonly ItemDoAtelie[], arteId: string) => itens.filter((item): item is Obra => item.kind === 'obra' && item.paiId === arteId);
+export const topicosDe = (itens: readonly ItemDoAtelie[], arteId: string) => itens
+  .filter((item): item is Topico => item.kind === 'topico' && item.paiId === arteId)
+  .sort((a, b) => a.ordem - b.ordem || a.id.localeCompare(b.id));
 export const ideiasDe = (itens: readonly ItemDoAtelie[], paiId: string) => itens.filter((item): item is Ideia => item.kind === 'ideia' && item.paiId === paiId);

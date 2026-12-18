@@ -397,6 +397,15 @@ export interface AppState {
   concluirCicloDoAtelie: (habit: Habit, date: Date, minutos: number, cronometrado: boolean) => number;
   desfazerCicloDoAtelie: (habit: Habit, date: Date) => void;
   acertarAtelie: () => void;
+  carregarMapaDaArte: (arteId: string, mapaId: string) => number;
+  addTopicoDaArte: (arteId: string, entrada: import('./atelie').EntradaDeTopico) => import('@/lib/atelie/tipos').Topico;
+  updateTopicoDaArte: (id: string, entrada: import('./atelie').EntradaDeTopico) => void;
+  estadoDoTopicoDaArte: (id: string, estado: import('@/lib/atelie/tipos').EstadoDoTopico) => void;
+  estadoDoNivelDaArte: (arteId: string, nivel: import('@/lib/atelie/tipos').NivelDoTopico, estado: import('@/lib/atelie/tipos').EstadoDoTopico) => number;
+  nivelarArte: (arteId: string, ids: readonly string[]) => number;
+  removerTopicoDaArte: (id: string) => void;
+  mostrarTopicoDaArte: (id: string) => void;
+  revisarTopicoDaArte: (id: string, lembrou: boolean) => void;
   cofreItens: ItemDoCofre[];
   cofreLancamentos: LancamentoDoCofre[];
   addItemDoCofre: (entrada: EntradaDeItem) => ItemDoCofre;

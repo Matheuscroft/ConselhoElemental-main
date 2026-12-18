@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { AppLayout } from '@/components/layout';
 import { JanelaDaArte } from '@/components/atelie/JanelaDaArte';
+import { PlanoDeEnsino, ParaRevisarNoAtelie } from '@/components/atelie/PlanoDeEnsino';
 import { SessoesDoDia } from '@/components/atelie/SessoesDoDia';
 import { dataCurta, tempo, tentar } from '@/components/liceu/comum';
 import { SITUACOES_DA_ARTE, SITUACOES_DA_OBRA, TIPOS_DE_SESSAO, ideiasDe, musaDe, obrasDe, tipoDe, type SituacaoDaObra } from '@/lib/atelie/tipos';
@@ -41,6 +42,10 @@ export function AtelieArte() {
 
       <div className="ds-secao"><h2>Sessão de hoje</h2></div>
       <SessoesDoDia arteId={arte.id} date={new Date()} />
+
+      <ParaRevisarNoAtelie artes={[arte]} />
+      <div className="ds-secao"><h2>Plano de ensino</h2></div>
+      <PlanoDeEnsino arte={arte} />
 
       <div className="ds-secao"><h2>Repertório e obras</h2></div>
       {obras.length > 0 && <ul className="liceu-lista" style={{ gap: 0 }}>{obras.map(obra => <li key={obra.id} className="liceu-linha">

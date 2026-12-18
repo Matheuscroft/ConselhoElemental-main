@@ -7,7 +7,7 @@ import { repartirPorMinutos, somaDasParcelas } from '../liceu/pontos';
 import { dividirSessao, juntarParcelas } from './pontos';
 import type { RegistroDeSessao, RegistroDoAtelie, TipoDeSessao } from './tipos';
 
-export interface ParteDaConclusao { registroId: string; tipo: TipoDeSessao; obraId?: string; minutos: number; pontos: number }
+export interface ParteDaConclusao { registroId: string; tipo: TipoDeSessao; obraId?: string; topicoId?: string; minutos: number; pontos: number }
 export interface ConclusaoDoAtelie { arteId: string; partes: ParteDaConclusao[] }
 export interface DiaDoAtelie { minutos: number; pontos: number; parcelas: XpShare[]; conclusao: ConclusaoDoAtelie }
 
@@ -28,6 +28,6 @@ export function diaDeArte(registros: readonly RegistroDoAtelie[], arteId: string
   if (!parcelas.length) return null;
   return {
     minutos, pontos: somaDasParcelas(parcelas), parcelas,
-    conclusao: { arteId, partes: sessoes.map((item, i) => ({ registroId: item.id, tipo: item.tipo, ...(item.obraId ? { obraId: item.obraId } : {}), minutos: item.minutos, pontos: pontos[i] })) },
+    conclusao: { arteId, partes: sessoes.map((item, i) => ({ registroId: item.id, tipo: item.tipo, ...(item.obraId ? { obraId: item.obraId } : {}), ...(item.topicoId ? { topicoId: item.topicoId } : {}), minutos: item.minutos, pontos: pontos[i] })) },
   };
 }

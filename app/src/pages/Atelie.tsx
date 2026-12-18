@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AppLayout } from '@/components/layout';
 import { CartaoDaArte } from '@/components/atelie/CartaoDaArte';
 import { JanelaDaArte } from '@/components/atelie/JanelaDaArte';
+import { ParaRevisarNoAtelie } from '@/components/atelie/PlanoDeEnsino';
 import { artesDe } from '@/lib/atelie/tipos';
 import { useAppStore } from '@/stores/appStore';
 import './liceu.css';
@@ -21,6 +22,7 @@ export function Atelie() {
         <p>As suas artes, cada uma com a sua musa: prática, estudo, criação e ensaio.</p>
       </header>
       <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setNova(true)}>Nova arte</button>
+      <ParaRevisarNoAtelie artes={artes} />
       <div className="ds-secao"><h2>Suas artes</h2></div>
       {artes.length ? <ul className="liceu-lista">{artes.map(arte => <li key={arte.id}><CartaoDaArte arte={arte} itens={itens} registros={registros} /></li>)}</ul>
         : <p className="liceu-nota">Nenhuma arte ainda. Violão, desenho, dança, escrita: cadastre a primeira.</p>}

@@ -82,6 +82,14 @@ Funciona como o mapa do Idiomas (ADR-012): tópicos de fundamentos por nível, c
 - A pessoa, ou o professor, pode montar um plano próprio: tópicos com título, nível e ordem.
 - Marcar "domino" não paga (regra do Idiomas).
 
+**Como ficou (fase 2, 18/12/2026):** sem SQL novo e sem mudança de pontos.
+
+- Os mapas são arquivo estático (`src/lib/atelie/mapas.ts`), como os de Idiomas, e todos nascem `rascunho`: violão, piano e teclado, canto, desenho, dança (base comum e oito estilos) e teatro, em três níveis (base, intermediário, avançado) e trilhas (técnica, teoria, ouvido, corpo e voz, criação, repertório, estilos). A tela avisa "em revisão". Arte sem mapa pronto monta o próprio plano.
+- A arte carrega o mapa por um botão. Cada tópico vira um item `topico` com id fixo (`topico:<arte>:<id do mapa>`), então dois aparelhos que carregam o mesmo mapa sem rede não duplicam. Carregar de novo só traz o que falta. O id do tópico nunca muda.
+- Estados e revisão espaçada são os de Idiomas e do Liceu (1, 3, 7, 14, 30 e 60 dias): "domino" volta amanhã, lembrar espaça, esquecer volta amanhã. "Para revisar" aparece na arte e em `/atelie`.
+- "Domino todo o nível" e o **nivelamento** (marcar o que já sabe numa lista) usam o mesmo caminho do estado. Tópico do mapa que a pessoa tira fica escondido (volta por "mostrar escondidos"); o tópico da pessoa é apagado.
+- A sessão pode citar um tópico do plano, que vai para o detalhe da conclusão (`atelie.partes`). O valor da sessão não muda.
+
 ### Repertório e obras
 
 Músicas, coreografias, cenas, desenhos, poemas: título, situação (quero, aprendendo, pronto, no repertório, aposentado), notas e links. Como os livros da Leitura, sem pontos.

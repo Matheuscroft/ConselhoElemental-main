@@ -4,11 +4,13 @@
  * id fixo `atelie-<arte>`), com uma conclusão por dia **calculada a partir das sessões** (`lib/atelie/registros.ts`):
  * dois aparelhos chegam ao mesmo valor. Eventos, plano de ensino e evolução são das fases seguintes.
  */
+import { idDoTopicoDoMapa, mapaDe, mapasDoTipo } from '@/lib/atelie/mapas';
+import { comEstado, revisado } from '@/lib/atelie/plano';
 import { diaDeArte, sessoesDoDia } from '@/lib/atelie/registros';
 import { BASE_DA_SESSAO, REGRA_DO_ATELIE } from '@/lib/atelie/pontos';
 import {
   AREA_ARTE, SECUNDARIAS, TIPOS_DE_SESSAO, tipoDe,
-  type Arte, type Esforco, type Ideia, type ItemDoAtelie, type Obra, type RegistroDeSessao, type RegistroDoAtelie, type SituacaoDaArte, type SituacaoDaObra, type TipoDeSessao,
+  type Arte, type Esforco, type EstadoDoTopico, type Ideia, type ItemDoAtelie, type NivelDoTopico, type Obra, type RegistroDeSessao, type RegistroDoAtelie, type SituacaoDaArte, type SituacaoDaObra, type TipoDeSessao, type Topico,
 } from '@/lib/atelie/tipos';
 import { applyCycleXpDelta } from '@/lib/cycles/reward-ledger';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
@@ -26,9 +28,11 @@ export interface EntradaDeArte {
   nome: string; tipo: string; situacao: SituacaoDaArte; esforco: Esforco;
   musa?: string; subarea?: string; dias?: number[]; minutos?: number; grupo?: string; resumoAnterior?: string; campos?: Record<string, string>;
 }
-export interface EntradaDeSessao { dia: string; tipo: TipoDeSessao; minutos: number; obraId?: string; foco?: string; secundaria?: string }
+export interface EntradaDeSessao { dia: string; tipo: TipoDeSessao; minutos: number; obraId?: string; topicoId?: string; foco?: string; secundaria?: string }
+export interface EntradaDeTopico { titulo: string; nivel: NivelDoTopico; trilha?: string }
 export interface EntradaDeObra { titulo: string; situacao?: SituacaoDaObra; notas?: string; links?: string[] }
 
+const NIVEIS_VALIDOS: ReadonlySet<string> = new Set(['base', 'intermediario', 'avancado']);
 const chaveValida = (dia: string) => /^\d{4}-\d{2}-\d{2}$/.test(dia);
 const meioDia = (dia: string) => new Date(`${dia}T12:00:00`);
 const texto = (valor: string | undefined, limite = 120) => valor?.trim().slice(0, limite) || undefined;
@@ -196,6 +200,71 @@ export function createAtelieSlice(set: StoreSet, get: StoreGet) {
       set(state => ({ atelieItens: state.atelieItens.filter(outro => outro.id !== id) }));
     },
 
+    // ---------- plano de ensino (fase 2): nada aqui paga ----------
+
+    /** Traz os tópicos do mapa para a arte. Os que já existem (mesmo id) ficam como estão, escondidos ou não. */
+    carregarMapaDaArte: (arteId: string, mapaId: string): number => {
+      const dona = arte(arteId), mapa = mapaDe(mapaId);
+      if (!mapa || !mapasDoTipo(dona.tipo).some(outro => outro.id === mapa.id)) throw new Error('Esse mapa não serve a esta arte.');
+      const existentes = new Set(get().atelieItens.map(outro => outro.id));
+      const base = get().atelieItens.filter(outro => outro.kind === 'topico' && outro.paiId === arteId).length;
+      const novos: Topico[] = mapa.topicos.filter(topico => !existentes.has(idDoTopicoDoMapa(arteId, topico.id)))
+        .map((topico, i) => ({ id: idDoTopicoDoMapa(arteId, topico.id), kind: 'topico', paiId: arteId, titulo: topico.titulo, nivel: topico.nivel, ordem: base + i + 1, estado: 'nao-vi', trilha: topico.trilha, origem: 'mapa' }));
+      guardar(...novos);
+      if (dona.mapaId !== mapa.id) trocar({ ...dona, mapaId: mapa.id });
+      return novos.length;
+    },
+
+    /** Um tópico da própria pessoa (ou o professor): título, nível e ordem. */
+    addTopicoDaArte: (arteId: string, entrada: EntradaDeTopico): Topico => {
+      arte(arteId);
+      const titulo = texto(entrada.titulo, 160);
+      if (!titulo) throw new Error('Dê um título ao tópico.');
+      if (!NIVEIS_VALIDOS.has(entrada.nivel)) throw new Error('Escolha o nível.');
+      const ordem = get().atelieItens.filter(outro => outro.kind === 'topico' && outro.paiId === arteId).reduce((maior, outro) => Math.max(maior, (outro as Topico).ordem), 0) + 1;
+      const novo: Topico = limpo({ id: crypto.randomUUID(), kind: 'topico', paiId: arteId, titulo, nivel: entrada.nivel, ordem, estado: 'nao-vi' as const, trilha: entrada.trilha, origem: 'proprio' as const });
+      guardar(novo);
+      return novo;
+    },
+    updateTopicoDaArte: (id: string, entrada: EntradaDeTopico) => {
+      const atual = item<Topico>(id, 'topico', 'Tópico não encontrado.');
+      const titulo = texto(entrada.titulo, 160);
+      if (!titulo) throw new Error('Dê um título ao tópico.');
+      if (!NIVEIS_VALIDOS.has(entrada.nivel)) throw new Error('Escolha o nível.');
+      trocar(limpo({ ...atual, titulo, nivel: entrada.nivel, trilha: entrada.trilha ?? atual.trilha }));
+    },
+    estadoDoTopicoDaArte: (id: string, estado: EstadoDoTopico) => trocar(comEstado(item<Topico>(id, 'topico', 'Tópico não encontrado.'), estado, dailyDateKey(new Date()))),
+    /** "Domino todo o Base": muda só os que ainda não estão naquele estado. Os escondidos ficam de fora. */
+    estadoDoNivelDaArte: (arteId: string, nivel: NivelDoTopico, estado: EstadoDoTopico): number => {
+      arte(arteId);
+      const hoje = dailyDateKey(new Date());
+      const alvo = get().atelieItens.filter((outro): outro is Topico => outro.kind === 'topico' && outro.paiId === arteId && outro.nivel === nivel && !outro.oculto && outro.estado !== estado);
+      const novos = new Map(alvo.map(topico => [topico.id, comEstado(topico, estado, hoje)]));
+      set(state => ({ atelieItens: state.atelieItens.map(outro => novos.get(outro.id) ?? outro) }));
+      return novos.size;
+    },
+    /** Nivelamento: a pessoa marca o que já sabe e o resto fica como estava. */
+    nivelarArte: (arteId: string, ids: readonly string[]): number => {
+      arte(arteId);
+      const hoje = dailyDateKey(new Date()), marcados = new Set(ids);
+      const alvo = get().atelieItens.filter((outro): outro is Topico => outro.kind === 'topico' && outro.paiId === arteId && marcados.has(outro.id) && outro.estado !== 'domino');
+      const novos = new Map(alvo.map(topico => [topico.id, comEstado(topico, 'domino', hoje)]));
+      set(state => ({ atelieItens: state.atelieItens.map(outro => novos.get(outro.id) ?? outro) }));
+      return novos.size;
+    },
+    /** Tópico do mapa fica escondido (volta pelo "mostrar escondidos"); o da pessoa é apagado. */
+    removerTopicoDaArte: (id: string) => {
+      const topico = item<Topico>(id, 'topico', 'Tópico não encontrado.');
+      if (topico.origem === 'mapa') trocar({ ...topico, oculto: true });
+      else set(state => ({ atelieItens: state.atelieItens.filter(outro => outro.id !== id) }));
+    },
+    mostrarTopicoDaArte: (id: string) => {
+      const { oculto: _escondido, ...resto } = item<Topico>(id, 'topico', 'Tópico não encontrado.');
+      void _escondido;
+      trocar(resto);
+    },
+    revisarTopicoDaArte: (id: string, lembrou: boolean) => trocar(revisado(item<Topico>(id, 'topico', 'Tópico não encontrado.'), lembrou, dailyDateKey(new Date()))),
+
     registrarSessao: (arteId: string, entrada: EntradaDeSessao): RegistroDeSessao => {
       const dona = arte(arteId), dia = entrada.dia;
       if (!chaveValida(dia) || dia > dailyDateKey(new Date())) throw new Error('Escolha um dia até hoje.');
@@ -206,10 +275,14 @@ export function createAtelieSlice(set: StoreSet, get: StoreGet) {
         const obra = item<Obra>(entrada.obraId, 'obra', 'Obra não encontrada.');
         if (obra.paiId !== arteId) throw new Error('Essa obra é de outra arte.');
       }
+      if (entrada.topicoId) {
+        const topico = item<Topico>(entrada.topicoId, 'topico', 'Tópico não encontrado.');
+        if (topico.paiId !== arteId) throw new Error('Esse tópico é de outra arte.');
+      }
       if (entrada.secundaria && !SECUNDARIAS.some(opcao => opcao.id === entrada.secundaria)) throw new Error('Escolha onde cabe a parte de fora de Fogo.');
       const registro: RegistroDeSessao = limpo({
         id: crypto.randomUUID(), kind: 'sessao', paiId: arteId, dia, tipo: entrada.tipo, minutos: Math.round(entrada.minutos),
-        obraId: entrada.obraId, foco: texto(entrada.foco, 200), secundaria: entrada.tipo === 'ensaio' ? undefined : entrada.secundaria,
+        obraId: entrada.obraId, topicoId: entrada.topicoId, foco: texto(entrada.foco, 200), secundaria: entrada.tipo === 'ensaio' ? undefined : entrada.secundaria,
         subarea: dona.subarea, pratica: tipoDe(dona.tipo).pratica,
       });
       // Uma arte que ainda era "quero começar" ou estava pausada volta a praticar ao registrar uma sessão.
