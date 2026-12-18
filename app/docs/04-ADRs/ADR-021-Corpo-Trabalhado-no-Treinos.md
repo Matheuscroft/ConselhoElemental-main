@@ -1,7 +1,7 @@
 ---
 title: "ADR-021: Corpo trabalhado no Treinos (músculos de cada exercício)"
 date: "2026-12-18"
-status: "Aceito — desenho e pesquisa dos quatro catálogos aprovados por Matheus em 18/12/2026. Construído em 18/12/2026 (ainda não publicado). Sem SQL. Não muda XP, Prana nem pontuação"
+status: "Aceito — desenho e pesquisa dos quatro catálogos aprovados por Matheus em 18/12/2026. Construído e publicado em 18/12/2026 (`59fc488`). Sem SQL. Não muda XP, Prana nem pontuação"
 ---
 
 # ADR-021: Corpo trabalhado no Treinos (músculos de cada exercício)

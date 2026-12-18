@@ -345,3 +345,10 @@ Módulo de Terra em Saúde Física: um boneco clicável que liga as partes do co
 3. [x] **Fase 3, corpo de cada um** (publicada em 18/12/2026, `a128b11`; a lista de nomes comuns ainda pede revisão de alguém da saúde) — partes ausentes e próteses, músculo ou articulação, doenças comuns, linha do tempo e resumo para o médico.
 4. [x] **Fase 4, ligações** (publicada em 18/12/2026, `253b0da`) — lembrete no Treinos, na prévia, no cartão do treino e no plano do dia.
 5. [x] **Fechamento** (publicado em 18/12/2026, `8c94bac`) — tratamento no problema, sem pagar duas vezes (ligar a um encargo que já existe) e especialidade e profissional no Temporal como escolha. Fica aberta só a revisão por alguém da saúde. O boneco 3D saiu da lista (Matheus, 18/12/2026): só depois do mapa de músculos do Treinos (ADR-021) e como um boneco único para os dois módulos.
+
+## Y. Treinos: corpo trabalhado (Matheus, 18/12/2026)
+
+Mapa do corpo no Treinos: o que cada músculo recebeu na semana ou no mês, separado em força, cardio e alongamento. Mostra, não orienta; não muda pontos. Desenho, pesquisa e pesos por exercício em [ADR-021](04-ADRs/ADR-021-Corpo-Trabalhado-no-Treinos.md).
+
+0. [x] **Aprovação do desenho e da pesquisa** — ADR-021 aprovado por Matheus em 18/12/2026: série fracionada (direto 1, indireto 0,5), força só com esforço 7/10 ou mais, cardio e alongamento em minutos, grupos novos de ombro, peito e flexores do quadril, pesos dos quatro catálogos. Sem SQL.
+1. [x] **Construção** (publicada em 18/12/2026, `59fc488`) — pesos dos catálogos, uma conta só para a figura, o lembrete da Enfermaria, a sessão e o mapa, e o painel "Corpo trabalhado" na Saúde do Treinos.
