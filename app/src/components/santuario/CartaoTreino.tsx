@@ -57,13 +57,13 @@ export function CartaoTreino({ tamanho }: { tamanho: TamanhoCartao }) {
   const cabeca = <header className="sp-cabeca"><ArcaneIcon name="treino" size={22} className="sp-sigilo" />
     {/* No menor não há botão: com uma sessão aberta, o cartão leva direto a ela. */}
     <h3><Link className="sp-esticado" to={tamanho === '1x1' && continuar ? continuar : '/fitness'} aria-label={`Treinos: ${nome}.${detalhe ? ` ${detalhe}.` : ''}`}>Treinos</Link></h3>
-    {tamanho === '2x2' && <ArrowUpRight size={16} aria-hidden="true" className="sp-seta" />}
+    {situacao === 'feito' ? <span className="sp-feito" aria-hidden="true"><Check size={14} /></span> : tamanho === '2x2' && <ArrowUpRight size={16} aria-hidden="true" className="sp-seta" />}
   </header>;
   const texto = <div className="sp-treino-texto"><strong>{nome}</strong>{detalhe && <small>{detalhe}</small>}</div>;
   const falha = erro && <p className="sp-erro" role="alert">{erro}</p>;
 
-  if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}{selo}
-    <p className="sp-treino-legenda">{situacao === 'andamento' ? 'Em andamento' : nome}</p></div>;
+  if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
+    <p className="sp-valor" data-texto><strong>{nome}</strong>{(situacao === 'andamento' ? `${resolvidos} de ${exercicios.length}` : detalhe) && <small>{situacao === 'andamento' ? `Em andamento · ${resolvidos} de ${exercicios.length}` : detalhe}</small>}</p></div>;
 
   if (tamanho === '2x1') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
     <div className="sp-linha-larga">{selo}{texto}{botao}</div>{falha}</div>;

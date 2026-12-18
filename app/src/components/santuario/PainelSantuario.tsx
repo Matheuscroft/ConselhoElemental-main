@@ -23,6 +23,8 @@ import { CartaoTreino } from './CartaoTreino';
 import './painel-santuario.css';
 
 const CORPOS: Record<CartaoId, (props: { tamanho: TamanhoCartao }) => ReactElement> = { botica: CartaoBotica, treino: CartaoTreino, hidratacao: CartaoHidratacao, leitura: CartaoLeitura, mare: CartaoMare, oficio: CartaoOficio, repouso: CartaoRepouso, alimentacao: CartaoCaldeirao, idiomas: CartaoIdiomas, oraculo: CartaoOraculo, metas: CartaoMetas, astrolabio: CartaoAstrolabio, cofre: CartaoCofre, chakras: CartaoChakras, liceu: CartaoLiceu };
+/** A arte de fundo de cada cartão: um recorte pequeno (384 px) da capa do próprio módulo. Os outros desenham a sua. */
+const ARTE: Partial<Record<CartaoId, string>> = { treino: 'treino', leitura: 'leitura', oficio: 'oficio', metas: 'metas', astrolabio: 'astrolabio', cofre: 'cofre', liceu: 'liceu' };
 const SEGURAR_MS = 450, TOLERANCIA_PX = 8, LIMIAR = 0.4;
 
 interface Gesto {
@@ -197,6 +199,7 @@ export function PainelSantuario() {
           onPointerDown={evento => aoApertarCartao(evento, cartao.id)} onPointerMove={aoMover}
           onPointerUp={soltar} onPointerCancel={soltar} onContextMenu={evento => evento.preventDefault()}
           onClickCapture={evento => { if (bloquearClique.current) { evento.preventDefault(); evento.stopPropagation(); bloquearClique.current = false; } }}>
+          {ARTE[cartao.id] && <span className="sp-arte" aria-hidden="true"><img src={`/painel/${ARTE[cartao.id]}.webp`} alt="" loading="lazy" decoding="async" /></span>}
           <div className="sp-conteudo" ref={el => { if (el) { if (editando) el.setAttribute('inert', ''); else el.removeAttribute('inert'); } }}><Corpo tamanho={cartao.tamanho} /></div>
           {editando && <div className="sp-edicao">
             <button type="button" className="sp-alca"

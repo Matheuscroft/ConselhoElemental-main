@@ -33,7 +33,8 @@ export function CartaoCofre({ tamanho }: { tamanho: TamanhoCartao }) {
       <h3><Link className="sp-esticado" to="/cofre" aria-label={`Cofre: ${principal}, ${resumo}.`}>Cofre</Link></h3>
       {tamanho === '2x2' && <ArrowUpRight size={16} aria-hidden="true" className="sp-seta" />}
     </header>
-    <div className="sp-treino-texto"><strong>{principal}</strong><small>{resumo}</small></div>
+    {tamanho === '1x1' ? <p className="sp-valor" data-texto><strong>{principal}</strong><small>{resumo}</small></p>
+      : <div className="sp-treino-texto"><strong>{principal}</strong><small>{resumo}</small></div>}
     {tamanho !== '1x1' && restantes.map(item => <p key={item.id} className="sp-nota">{item.nome}, {item.atrasado ? 'atrasada' : curto(item.dia)}{comValores ? `, ${emReais(item.valor, false)}` : ''}</p>)}
     {tamanho !== '1x1' && sobra !== null && <p className="sp-nota">Sobra no mês: {emReais(sobra, false)}</p>}
   </div>;

@@ -34,8 +34,9 @@ export function CartaoIdiomas({ tamanho }: { tamanho: TamanhoCartao }) {
   const texto = <div className="sp-treino-texto"><strong>{nome}</strong>{situacao && <small>{situacao}</small>}</div>;
   const botao = idioma && hoje && !feito && <Link className="ds-elo sp-marcar sp-treino-botao" to="/ciclos">Estudar</Link>;
 
-  if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}{selo}
-    <p className="sp-treino-legenda">{feito ? 'Estudado hoje' : idioma ? nome : 'Começar'}</p></div>;
+  if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
+    <span className="sp-canto-baixo">{selo}</span>
+    <p className="sp-valor" data-texto><strong>{idioma ? nome : 'Começar'}</strong>{situacao && <small>{situacao}</small>}</p></div>;
 
   if (tamanho === '2x1') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
     <div className="sp-linha-larga">{selo}{texto}{botao}</div>{semana && <p className="sp-treino-mais">{semana}</p>}</div>;

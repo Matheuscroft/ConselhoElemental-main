@@ -127,21 +127,45 @@
 .repouso-registro > * { min-inline-size: 0; max-inline-size: 100%; }
 .repouso-registro > .ds-elo { justify-self: start; }
 .repouso-registro label > span { display: flex; align-items: center; gap: 6px; }
-.repouso-horas-principais label { padding: 10px; border-radius: 16px; border: 1px solid rgb(var(--el-gold) / .25); background: linear-gradient(180deg, rgb(var(--el-gold) / .07), transparent); }
+/* Os dois horários: um cartão para cada, com a ficha que abre o carrossel. */
+.repouso-hora { display: grid; justify-items: center; gap: 8px; padding: 12px 10px; border-radius: 16px; border: 1px solid rgb(var(--el-gold) / .22); background: linear-gradient(180deg, rgb(var(--el-gold) / .08), transparent); font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.repouso-hora > span { display: flex; align-items: center; gap: 6px; }
+.repouso-hora > span > svg { color: rgb(var(--el-gold)); }
+.repouso-hora .hora-ficha { inline-size: 100%; }
+/* O dia em que acordou: fichas lado a lado, Hoje primeiro. */
+.repouso-dias { margin: 0; padding: 0; border: 0; min-inline-size: 0; display: grid; gap: 8px; }
+.repouso-dias legend { padding: 0; margin-block-end: 8px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.repouso-dias > div { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-block: 2px; margin-inline: -2px; padding-inline: 2px; scroll-snap-type: x proximity; }
+.repouso-dias > div::-webkit-scrollbar { display: none; }
+.repouso-dias button { flex: none; scroll-snap-align: start; display: grid; justify-items: center; align-content: center; gap: 0; min-inline-size: 52px; min-block-size: 52px; padding: 4px 10px; cursor: pointer; color: rgb(var(--el-text)); font: inherit; font-size: var(--ds-text-micro); text-transform: capitalize; background: rgb(var(--el-canvas) / .45); border: 1px solid rgb(var(--el-muted) / .28); border-radius: 14px; }
+.repouso-dias button b { font-size: var(--ds-text-lead); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.repouso-dias button[aria-pressed='true'] { color: #1b1508; font-weight: 600; background: linear-gradient(180deg, #f3dc97, #c59a46); border-color: #f3dc97; }
+.repouso-dias:disabled button:not([aria-pressed='true']) { opacity: .45; }
+.repouso-dias button:focus-visible, .repouso-qualidade button:focus-visible, .repouso-passos button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; }
+/* Até pegar no sono e vezes que acordou: menos, o número e mais. */
+.repouso-passos { display: grid; gap: 8px; min-inline-size: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.repouso-passos > div { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; min-block-size: 52px; padding: 4px; border-radius: 14px; border: 1px solid rgb(var(--el-muted) / .28); background: rgb(var(--el-canvas) / .45); }
+.repouso-passos button { inline-size: 44px; block-size: 44px; display: grid; place-items: center; padding: 0; cursor: pointer; color: rgb(var(--el-gold)); background: none; border: 0; border-radius: 10px; }
+.repouso-passos button:disabled { color: rgb(var(--el-muted) / .4); cursor: default; }
+.repouso-passos output { text-align: center; color: rgb(var(--el-text)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.repouso-passos output b { font-size: var(--ds-text-lead); font-weight: 600; }
+.repouso-passos output small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 .repouso-registro label { display: grid; gap: 6px; min-inline-size: 0; font-size: var(--ds-text-small); }
 .repouso-registro :is(input, select, textarea) { inline-size: 100%; box-sizing: border-box; min-block-size: 44px; padding: 8px 12px; font: inherit; color: inherit; color-scheme: dark;
   background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .4); border-radius: 10px; }
 .repouso-registro option { background: rgb(var(--el-canvas)); }
 .repouso-horas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
-.repouso-resumo { text-align: center; margin: 0; font-size: var(--ds-text-lead); }
-.repouso-qualidade { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; border: 0; }
-.repouso-qualidade legend { grid-column: 1 / -1; margin-bottom: 8px; font-size: var(--ds-text-small); }
+.repouso-resumo { text-align: center; margin: -6px 0 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.repouso-qualidade { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.repouso-qualidade legend { margin-bottom: 8px; padding: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+/* Um seletor segmentado: os cinco num trilho só, o escolhido em latão. */
+.repouso-qualidade > div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; padding: 4px; border: 1px solid rgb(var(--el-muted) / .22); border-radius: 16px; background: rgb(var(--el-canvas) / .45); }
 .repouso-qualidade legend span { color: rgb(var(--el-muted)); }
-.repouso-qualidade button { min-block-size: 52px; padding: 4px 2px; cursor: pointer; color: inherit; font-family: inherit; font-size: var(--ds-text-micro); line-height: 1.25; background: transparent; border: 1px solid rgb(var(--el-muted) / .4); border-radius: 12px; }
-.repouso-qualidade button[aria-pressed='true'] { border-color: var(--repouso); background: color-mix(in srgb, var(--repouso) 22%, transparent); font-weight: 600; }
-.repouso-registro details { display: grid; }
-.repouso-registro details > summary { cursor: pointer; min-block-size: 44px; display: list-item; align-content: center; font-size: var(--ds-text-small); }
-.repouso-registro details > :not(summary) { margin-top: 12px; }
+.repouso-qualidade button { min-block-size: 48px; padding: 4px 2px; cursor: pointer; color: inherit; font-family: inherit; font-size: var(--ds-text-micro); line-height: 1.25; background: transparent; border: 1px solid transparent; border-radius: 12px; }
+.repouso-qualidade button[aria-pressed='true'] { color: #1b1508; font-weight: 600; background: linear-gradient(180deg, #f3dc97, #c59a46); border-color: #f3dc97; }
+.repouso-registro .repouso-detalhes { margin-top: 4px; }
+.repouso-registro .repouso-detalhes > summary > small { margin-left: 0; margin-right: auto; }
+.repouso-registro .repouso-detalhes > :not(summary) { margin-top: 12px; }
 
 /* Em Ciclos: a noite do dia, a meta e o botão. */
 .repouso-ciclo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-bottom: 0; }

@@ -1,17 +1,39 @@
 import { useId, useState } from 'react';
-import { ArrowLeft, Moon, Sparkles, Sun } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Minus, Moon, Plus, Sparkles, Sun } from 'lucide-react';
 import { DIAS_PARA_TRAS, LIMITES, QUALIDADES, chaveDoDia, dataDaChave, diasAntes, duracao, horaLocal, periodo, type RegistroDeSono as Registro, type TipoDeSono } from '@/lib/repouso/noites';
 import { RelogioDaNoite } from '@/components/repouso/RelogioDaNoite';
+import { CarrosselDeHora } from '@/components/ui/CarrosselDeHora';
 import { minutoDoDia, ritmo } from '@/lib/repouso/relogio';
 import { useAppStore } from '@/stores/appStore';
 
 const numero = (texto: string): number | null => texto.trim() === '' ? null : Number(texto);
 const nomeDoDia = (chave: string, hoje: string) => chave === hoje ? 'Hoje' : dataDaChave(chave).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+/** Na ficha do dia: Hoje, Ontem, depois o dia da semana curto e o número. */
+const fichaDoDia = (chave: string, hoje: string, ontem: string) => chave === hoje ? ['Hoje', ''] : chave === ontem ? ['Ontem', '']
+  : [dataDaChave(chave).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', ''), String(dataDaChave(chave).getDate())];
+
+/** Um número pequeno com menos e mais. Vazio quer dizer "não informado"; o menos no zero volta a vazio. */
+function Passos({ rotulo, valor, passo, maximo, unidade, aoMudar }: { rotulo: string; valor: string; passo: number; maximo: number; unidade: string; aoMudar: (valor: string) => void }) {
+  const atual = numero(valor);
+  const mudar = (sinal: 1 | -1) => {
+    if (atual === null) { if (sinal > 0) aoMudar('0'); return; }
+    const proximo = atual + sinal * passo;
+    aoMudar(proximo < 0 ? '' : String(Math.min(maximo, proximo)));
+  };
+  return <div className="repouso-passos" role="group" aria-label={rotulo}>
+    <span>{rotulo}</span>
+    <div>
+      <button type="button" aria-label={`Menos ${passo} em ${rotulo.toLowerCase()}`} onClick={() => mudar(-1)} disabled={atual === null}><Minus size={18} aria-hidden="true" /></button>
+      <output aria-live="polite">{atual === null ? <><span aria-hidden="true">–</span><span className="sr-only">não informado</span></> : <><b>{atual}</b> <small>{unidade}</small></>}</output>
+      <button type="button" aria-label={`Mais ${passo} em ${rotulo.toLowerCase()}`} onClick={() => mudar(1)} disabled={atual !== null && atual >= maximo}><Plus size={18} aria-hidden="true" /></button>
+    </div>
+  </div>;
+}
 
 /** O registro da noite ou do cochilo: dormi e acordei; o resto é opcional. */
 export function RegistroDeSono({ tipo, dia: diaInicial, editando, inicial, aoFechar }: { tipo: TipoDeSono; dia: string; editando?: Registro; inicial?: { dormiu: string; acordou: string }; aoFechar: (dia?: string) => void }) {
   const id = useId();
-  const hoje = chaveDoDia(new Date());
+  const hoje = chaveDoDia(new Date()), ontem = chaveDoDia(diasAntes(new Date(), 1));
   const dias = Array.from({ length: DIAS_PARA_TRAS + 1 }, (_, i) => chaveDoDia(diasAntes(new Date(), i)));
   const [dia, setDia] = useState(editando?.dia ?? (dias.includes(diaInicial) ? diaInicial : hoje));
   const [dormiu, setDormiu] = useState(inicial?.dormiu ?? (editando ? horaLocal(editando.inicio) : ''));
@@ -49,27 +71,33 @@ export function RegistroDeSono({ tipo, dia: diaInicial, editando, inicial, aoFec
     <RelogioDaNoite semHoras inicio={quando ? minutoDoDia(quando.inicio) : null} fim={quando ? minutoDoDia(quando.fim) : null} minutos={total !== null && total > 0 ? total : 0} meta={ehNoite ? meta ?? null : null}
       rotulo={ehNoite ? 'Horários da noite' : 'Horários do cochilo'} legenda="" costume={ehNoite ? costume : { dorme: '14:00', acorda: '14:30' }}
       aoAjustar={(dorme, acorda) => { setDormiu(dorme); setAcordou(acorda); setErro(''); }} />
-    <div className="repouso-horas repouso-horas-principais">
-      <label><span><Moon size={16} aria-hidden="true" />Dormi às</span><input type="time" value={dormiu} onChange={event => setDormiu(event.target.value)} required /></label>
-      <label><span><Sun size={16} aria-hidden="true" />Acordei às</span><input type="time" value={acordou} onChange={event => setAcordou(event.target.value)} required /></label>
-    </div>
-    <label>Dia em que acordou
-      <select value={dia} onChange={event => setDia(event.target.value)} disabled={!!editando}>
-        {(dias.includes(dia) ? dias : [dia, ...dias]).map(chave => <option key={chave} value={chave}>{nomeDoDia(chave, hoje)}</option>)}
-      </select></label>
     <p className="repouso-resumo" role="status">{total !== null && total > 0
-      ? `${duracao(total)} de sono${quando?.naVespera ? ', começando na véspera' : ''}${ehNoite && meta ? ` · meta ${duracao(meta)}` : ''}`
+      // O relógio já mostra a duração e a meta: aqui só o aviso da véspera fica à vista; o resto é para o leitor de tela.
+      ? <><span className="sr-only">{duracao(total)} de sono{ehNoite && meta ? `, meta ${duracao(meta)}` : ''}. </span>{quando?.naVespera && 'Começou na véspera'}</>
       : ''}</p>
-
-    <fieldset className="repouso-qualidade"><legend>Como foi? <span>(opcional)</span></legend>
-      {QUALIDADES.map((nome, i) => <button key={nome} type="button" aria-pressed={qualidade === i + 1} onClick={() => setQualidade(qualidade === i + 1 ? null : i + 1)}>{nome}</button>)}
+    <div className="repouso-horas repouso-horas-principais">
+      <div className="repouso-hora"><span><Moon size={16} aria-hidden="true" />Dormi às</span>
+        <CarrosselDeHora rotulo="Dormi às" value={dormiu} onChange={valor => { setDormiu(valor); setErro(''); }} /></div>
+      <div className="repouso-hora"><span><Sun size={16} aria-hidden="true" />Acordei às</span>
+        <CarrosselDeHora rotulo="Acordei às" value={acordou} onChange={valor => { setAcordou(valor); setErro(''); }} /></div>
+    </div>
+    <fieldset className="repouso-dias" disabled={!!editando}><legend>Dia em que acordou</legend>
+      <div>{(dias.includes(dia) ? dias : [dia, ...dias]).map(chave => {
+        const [nome, numeroDoDia] = fichaDoDia(chave, hoje, ontem);
+        return <button key={chave} type="button" aria-pressed={dia === chave} aria-label={nomeDoDia(chave, hoje)} onClick={() => setDia(chave)}>
+          <span aria-hidden="true">{nome}</span>{numeroDoDia && <b aria-hidden="true">{numeroDoDia}</b>}</button>;
+      })}</div>
     </fieldset>
 
-    <details open={!!(editando && (editando.latenciaMinutos !== null || editando.despertares !== null || editando.nota))}>
-      <summary>Mais detalhes (opcional)</summary>
+    <fieldset className="repouso-qualidade"><legend>Como foi? <span>(opcional)</span></legend>
+      <div>{QUALIDADES.map((nome, i) => <button key={nome} type="button" aria-pressed={qualidade === i + 1} onClick={() => setQualidade(qualidade === i + 1 ? null : i + 1)}>{nome}</button>)}</div>
+    </fieldset>
+
+    <details className="ds-grupo repouso-detalhes" open={!!(editando && (editando.latenciaMinutos !== null || editando.despertares !== null || editando.nota))}>
+      <summary>Mais detalhes<small>opcional</small><ChevronRight aria-hidden="true" /></summary>
       <div className="repouso-horas">
-        <label>Minutos até pegar no sono<input type="number" inputMode="numeric" min={0} max={LIMITES.latencia} value={latencia} onChange={event => setLatencia(event.target.value)} /></label>
-        <label>Vezes que acordou<input type="number" inputMode="numeric" min={0} max={LIMITES.despertares} value={despertares} onChange={event => setDespertares(event.target.value)} /></label>
+        <Passos rotulo="Até pegar no sono" valor={latencia} passo={5} maximo={LIMITES.latencia} unidade="min" aoMudar={setLatencia} />
+        <Passos rotulo="Vezes que acordou" valor={despertares} passo={1} maximo={LIMITES.despertares} unidade="" aoMudar={setDespertares} />
       </div>
       <label htmlFor={`${id}-nota`}>Nota<textarea id={`${id}-nota`} rows={3} maxLength={LIMITES.nota} value={nota} onChange={event => setNota(event.target.value)} /></label>
     </details>

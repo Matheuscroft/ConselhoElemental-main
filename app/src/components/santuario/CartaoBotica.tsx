@@ -52,11 +52,12 @@ export function CartaoBotica({ tamanho }: { tamanho: TamanhoCartao }) {
   const aviso = erro && <p className="sp-erro" role="status">{erro}</p>;
 
   if (resumo.itens === 0) return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
-    <p className="sp-nota">{tamanho === '1x1' ? 'Cadastre o primeiro item.' : 'Remédios, suplementos e cuidados, cada um na sua hora. Cadastre o primeiro item.'}</p></div>;
+    {tamanho === '1x1' ? <p className="sp-valor" data-texto><strong>Cadastrar</strong><small>o primeiro item</small></p> : <p className="sp-nota">Remédios, suplementos e cuidados, cada um na sua hora. Cadastre o primeiro item.</p>}</div>;
 
   if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
-    <p className="sp-numero"><strong>{doses.length ? `${tomadas}/${doses.length}` : '–'}</strong><small>doses hoje</small></p>
-    <p className="sp-nota">{proxima ? <><time>{proxima.horario.hora}</time> {proxima.item.nome}</> : situacao}</p></div>;
+    <p className="sp-valor"><strong>{doses.length ? `${tomadas}/${doses.length}` : '–'}</strong>
+      <small>{proxima ? <><time>{proxima.horario.hora}</time> {proxima.item.nome}</> : situacao}</small></p>{aviso}
+    {proxima && <button type="button" className="sp-acao" aria-label={`${verboDe(proxima.item.forma).eu}: ${proxima.item.nome} das ${proxima.horario.hora}`} onClick={() => marcar(proxima)}><Check size={22} aria-hidden="true" /></button>}</div>;
 
   // O anel do dia fica no canto do título; a linha de baixo é toda do texto e do botão.
   if (tamanho === '2x1') return <div className="sp-corpo" data-tamanho={tamanho}>

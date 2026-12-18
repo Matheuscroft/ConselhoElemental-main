@@ -14,6 +14,7 @@ export function CartaoChakras({ tamanho }: { tamanho: TamanhoCartao }) {
       <h3><Link className="sp-esticado" to="/chakras" aria-label={`Chakras: ${titulo}. ${detalhe}`}>Chakras</Link></h3>
       {tamanho === '2x2' && <ArrowUpRight size={16} aria-hidden="true" className="sp-seta" />}
     </header>
-    <div className="sp-treino-texto"><strong>{titulo}</strong>{tamanho !== '1x1' && <small>{detalhe}</small>}</div>
+    <p className="sp-valor" data-texto><span className="sp-sete" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></span>
+      <strong>{titulo}</strong>{tamanho !== '1x1' && <small>{detalhe}</small>}</p>
   </div>;
 }

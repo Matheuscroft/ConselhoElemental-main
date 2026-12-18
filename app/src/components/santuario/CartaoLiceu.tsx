@@ -24,10 +24,11 @@ export function CartaoLiceu({ tamanho }: { tamanho: TamanhoCartao }) {
   const cabeca = <header className="sp-cabeca"><ArcaneIcon name="liceu" size={22} className="sp-sigilo" />
     <h3><Link className="sp-esticado" to="/liceu" aria-label={`Liceu: ${[nome, detalhe].filter(Boolean).join('. ')}.`}>Liceu</Link></h3>
   </header>;
-  const selo = <span className="sp-treino-selo" aria-hidden="true"><ArcaneIcon name="liceu" size={26} /></span>;
   const texto = <div className="sp-treino-texto"><strong>{nome}</strong>{detalhe && <small>{detalhe}</small>}</div>;
 
-  if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}{selo}<p className="sp-treino-legenda">{nome}</p></div>;
+  if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
+    {proxima ? <p className="sp-valor"><strong>{proxima.horario.inicio}</strong><small>{proxima.disciplina.nome}</small></p>
+      : <p className="sp-valor" data-texto><strong>{nome}</strong>{detalhe && <small>{detalhe}</small>}</p>}</div>;
   return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
-    <div className={tamanho === '1x2' ? 'sp-treino-topo' : 'sp-linha-larga'}>{selo}{texto}</div></div>;
+    {texto}{tamanho !== '2x1' && detalhe && curso && progresso && <progress className="sp-leitura-progresso" aria-label={`Progresso de ${curso.nome}`} max={100} value={progresso.parte} />}</div>;
 }

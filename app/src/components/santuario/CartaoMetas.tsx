@@ -40,7 +40,8 @@ export function CartaoMetas({ tamanho }: { tamanho: TamanhoCartao }) {
       <h3><Link className="sp-esticado" to="/estacoes" aria-label={`Metas: ${principal}. ${resumo}.`}>Metas</Link></h3>
       {tamanho === '2x2' && <ArrowUpRight size={16} aria-hidden="true" className="sp-seta" />}
     </header>
-    <div className="sp-treino-texto"><strong>{principal}</strong><small>{resumo}</small></div>
+    {tamanho === '1x1' ? <p className="sp-valor" data-texto><strong>{principal}</strong><small>{resumo}</small></p>
+      : <div className="sp-treino-texto"><strong>{principal}</strong><small>{resumo}</small></div>}
     {grande && etapa && <p className="sp-nota">{nome}: {metaDaEstacao?.texto ?? 'sem meta ainda'}</p>}
     {tamanho === '2x2' && <p className="sp-nota">Lua: {TEXTOS_DOS_MOMENTOS[momento.id].verbo}. {TEXTOS_DOS_MOMENTOS[momento.id].convite}</p>}
   </div>;

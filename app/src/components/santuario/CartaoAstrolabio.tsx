@@ -35,7 +35,8 @@ export function CartaoAstrolabio({ tamanho }: { tamanho: TamanhoCartao }) {
       <h3><Link className="sp-esticado" to="/astrolabio?aba=ceu" aria-label={`Astrolábio: Lua em ${signo}, ${fase}. ${retro}.`}>Astrolábio</Link></h3>
       {tamanho === '2x2' && <ArrowUpRight size={16} aria-hidden="true" className="sp-seta" />}
     </header>
-    <div className="sp-treino-texto"><strong>Lua em {signo}</strong><small>{fase}</small></div>
+    {tamanho === '1x1' ? <p className="sp-valor" data-texto><strong>Lua em {signo}</strong><small>{fase}</small></p>
+      : <div className="sp-treino-texto"><strong>Lua em {signo}</strong><small>{fase}</small></div>}
     {tamanho !== '1x1' && <p className="sp-nota">{retro}</p>}
     {tamanho === '2x2' && mudanca && <p className="sp-nota">{mudanca}</p>}
   </div>;

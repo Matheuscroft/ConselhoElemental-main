@@ -1,15 +1,14 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Droplet, Plus } from 'lucide-react';
 import { useAppStore } from '@/stores/appStore';
 import { findHydrationHabit } from '@/stores/app/hydration';
 import { dailyQuantity } from '@/lib/cycles/daily-tracking';
 import { UNIDADE_AGUA, calcularMetaDiaria, metaAlcancada, passouDoLimiteNaHora, readHydrationSettings, recipientesRapidos, type Recipiente } from '@/lib/hidratacao/meta';
-import { SeloDaAgua } from '@/components/hidratacao/AtalhoDeAgua';
 import type { TamanhoCartao } from '@/lib/santuario/painel';
 
 const numero = (valor: number) => valor.toLocaleString('pt-BR');
-const BOTOES: Record<TamanhoCartao, number> = { '1x1': 0, '2x1': 1, '1x2': 2, '2x2': 4 };
+const BOTOES: Record<TamanhoCartao, number> = { '1x1': 1, '2x1': 1, '1x2': 2, '2x2': 4 };
 
 /** O cartão da água no painel do Santuário. O menor mostra o nível do dia; os maiores registram com um toque. */
 export function CartaoHidratacao({ tamanho }: { tamanho: TamanhoCartao }) {
@@ -54,16 +53,25 @@ export function CartaoHidratacao({ tamanho }: { tamanho: TamanhoCartao }) {
     </button>)}</div>;
   const aviso = excesso && <p className="sp-agua-alerta" role="alert">Mais de 1 L em uma hora: vá com calma.</p>;
 
-  if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
-    <SeloDaAgua nivel={nivel} className="sp-agua" />
-    <p className="sp-agua-legenda">{numero(total)} / {numero(alvo)} ml</p></div>;
+  const onda = <span className="sp-onda" data-cheia={nivel >= 1 ? '' : undefined} style={{ '--nivel': nivel } as CSSProperties} aria-hidden="true" />;
+  // O menor é o próprio copo: a água sobe no cartão até o nível do dia, e o botão redondo registra o recipiente de sempre.
+  if (tamanho === '1x1') {
+    const gole = rapidos[0];
+    return <div className="sp-corpo" data-tamanho={tamanho}>{onda}{cabeca}
+      <p className="sp-valor"><strong>{numero(total)}</strong>
+        <small role="status">{desfazivel ? <><b>{desfazivel.texto}</b> · <button type="button" className="sp-desfazer" onClick={() => { undoWater(desfazivel.id); setFeito(null); }}>Desfazer</button></> : `de ${numero(alvo)} ml`}</small></p>
+      {erro && <p className="sp-erro" role="alert">{erro}</p>}
+      {gole && <button type="button" className="sp-acao" aria-label={`Beber ${gole.nome}, ${numero(gole.volumeMl)} ml`} onClick={() => beber(gole)}><Plus size={22} aria-hidden="true" /></button>}
+    </div>;
+  }
 
-  if (tamanho === '2x1') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
-    <div className="sp-linha-larga"><SeloDaAgua nivel={nivel} className="sp-agua" />
+  // Nos maiores a água sobe do mesmo jeito; o total e os goles ficam por cima.
+  if (tamanho === '2x1') return <div className="sp-corpo" data-tamanho={tamanho}>{onda}{cabeca}
+    <div className="sp-linha-larga">
       {/* Só cabem duas linhas sob o total: com o aviso de saúde, ele toma o lugar da situação. */}
       <div className="sp-proxima">{quantidade}{(!excesso || desfazivel || erro) && retorno}{aviso}</div>{botoes}</div></div>;
 
-  return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
-    <div className="sp-agua-topo"><SeloDaAgua nivel={nivel} className="sp-agua" /><div>{quantidade}{retorno}</div></div>
+  return <div className="sp-corpo" data-tamanho={tamanho}>{onda}{cabeca}
+    <div className="sp-agua-topo"><div>{quantidade}{retorno}</div></div>
     {botoes}{aviso}</div>;
 }

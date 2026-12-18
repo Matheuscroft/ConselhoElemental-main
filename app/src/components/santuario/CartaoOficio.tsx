@@ -36,7 +36,7 @@ export function CartaoOficio({ tamanho }: { tamanho: TamanhoCartao }) {
   </header>;
 
   if (!oficio) return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca('Cadastrar')}
-    <p className="sp-treino-legenda">Cadastrar</p>{tamanho !== '1x1' && <p className="sp-treino-mais">Seu trabalho, a jornada e os turnos.</p>}</div>;
+    <p className="sp-valor" data-texto><strong>Cadastrar</strong><small>{tamanho === '1x1' ? 'Seu trabalho' : 'Seu trabalho, a jornada e os turnos.'}</small></p></div>;
 
   const aberto = turnos.find(item => item.oficioId === oficio.id && !item.saida);
   const feitoHoje = minutosDoDia(turnos, oficio.id, hoje);
@@ -47,12 +47,14 @@ export function CartaoOficio({ tamanho }: { tamanho: TamanhoCartao }) {
 
   const flexivel = versaoEm(oficio, hoje)?.regime === 'flexivel';
   const situacao = aberto ? 'Em turno' : feitoHoje > 0 ? `${horas(feitoHoje)} hoje` : previstoHoje > 0 ? `Previsto: ${horas(previstoHoje)}` : flexivel ? 'Sem horário fixo' : 'Sem turno hoje';
-  const legenda = aberto ? 'Em turno' : feitoHoje > 0 ? horas(feitoHoje) : previstoHoje > 0 || flexivel ? 'Entrar' : 'Folga';
   const rotulo = `${oficio.profissao.texto}. ${situacao}.`;
   const nomeSemana = previstoSemana > 0 ? `Semana: ${horas(feitoSemana)} de ${horas(previstoSemana)}` : `Semana: ${horas(feitoSemana)}`;
 
-  if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca(rotulo)}
-    <p className="sp-treino-legenda" data-estado={aberto ? 'aberto' : undefined}>{legenda}</p></div>;
+  // O número do dia: o que já foi feito, senão o previsto; sem horário, uma palavra.
+  const [valor, contexto] = aberto ? ['Em turno', feitoHoje > 0 ? `${horas(feitoHoje)} hoje` : 'agora'] : feitoHoje > 0 ? [horas(feitoHoje), 'feitas hoje']
+    : previstoHoje > 0 ? [horas(previstoHoje), 'previstas hoje'] : flexivel ? ['Livre', 'sem horário fixo'] : ['Folga', 'sem turno hoje'];
+  if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho} data-estado={aberto ? 'aberto' : undefined}>{cabeca(rotulo)}
+    <p className="sp-valor"><strong>{valor}</strong><small>{contexto}</small></p></div>;
 
   return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca(rotulo)}
     <div className="sp-treino-texto"><strong>{oficio.profissao.texto}</strong><small>{situacao}</small></div>

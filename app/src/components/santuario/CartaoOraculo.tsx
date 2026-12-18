@@ -22,9 +22,10 @@ export function CartaoOraculo({ tamanho }: { tamanho: TamanhoCartao }) {
         aria-label={[`Oráculo: ${nome}`, sentido, palavras].filter(Boolean).join('. ') + '.'}>Oráculo</Link></h3>
       {tamanho === '2x2' && <ArrowUpRight size={16} aria-hidden="true" className="sp-seta" />}
     </header>
-    <div className="sp-oraculo">
-      {tamanho !== '1x1' && <span className="sp-oraculo-carta">{carta ? <FrenteDaCarta carta={carta} invertida={item.invertida} /> : <VersoDaCarta />}</span>}
-      <div className="sp-treino-texto"><strong>{nome}</strong>{sentido && <small>{sentido}</small>}{palavras && tamanho !== '1x1' && <small>{palavras}</small>}</div>
-    </div>
+    {tamanho === '1x1' ? <><span className="sp-canto-baixo sp-oraculo-carta">{carta ? <FrenteDaCarta carta={carta} invertida={item.invertida} /> : <VersoDaCarta />}</span>
+      <p className="sp-valor" data-texto><strong>{nome}</strong>{sentido && <small>{sentido}</small>}</p></> : <div className="sp-oraculo">
+      <span className="sp-oraculo-carta">{carta ? <FrenteDaCarta carta={carta} invertida={item.invertida} /> : <VersoDaCarta />}</span>
+      <div className="sp-treino-texto"><strong>{nome}</strong>{sentido && <small>{sentido}</small>}{palavras && <small>{palavras}</small>}</div>
+    </div>}
   </div>;
 }

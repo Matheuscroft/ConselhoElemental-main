@@ -27,8 +27,13 @@ export function CartaoRepouso({ tamanho }: { tamanho: TamanhoCartao }) {
   </header>;
   const texto = <div className="sp-treino-texto"><strong>{nome}</strong><small>{resumo}</small></div>;
 
-  if (tamanho === '1x1' || tamanho === '1x2') return <div className="sp-corpo sp-repouso" data-tamanho={tamanho}>{cabeca}<div className="sp-repouso-resumo"><Lua fracao={deHoje ? deHoje.minutos / (deHoje.metaMinutos ?? useAppStore.getState().metaDoSono(hoje)) : null} cheia={bateuAMeta(deHoje)} tamanho={34} />{texto}</div>
-    {tamanho === '1x2' && <p className="sp-treino-mais">Meta {duracao(useAppStore.getState().metaDoSono(hoje))}</p>}</div>;
+  const lua = (px: number) => <Lua fracao={deHoje ? deHoje.minutos / (deHoje.metaMinutos ?? useAppStore.getState().metaDoSono(hoje)) : null} cheia={bateuAMeta(deHoje)} tamanho={px} />;
+  if (tamanho === '1x1') return <div className="sp-corpo sp-repouso" data-tamanho={tamanho}>{cabeca}
+    <span className="sp-canto-baixo sp-repouso-lua">{lua(84)}</span>
+    <p className="sp-valor" data-texto={ultima ? undefined : ''}><strong>{nome}</strong><small>{resumo}</small></p></div>;
+  if (tamanho === '1x2') return <div className="sp-corpo sp-repouso repouso" data-tamanho={tamanho}>{cabeca}<div className="sp-repouso-resumo">{lua(34)}{texto}</div>
+    <Barras registros={registros} dias={7} />
+    <p className="sp-treino-mais">Meta {duracao(useAppStore.getState().metaDoSono(hoje))}</p></div>;
 
   return <div className="sp-corpo sp-repouso repouso" data-tamanho={tamanho}>{cabeca}
     {texto}
