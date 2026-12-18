@@ -352,3 +352,13 @@ Mapa do corpo no Treinos: o que cada músculo recebeu na semana ou no mês, sepa
 
 0. [x] **Aprovação do desenho e da pesquisa** — ADR-021 aprovado por Matheus em 18/12/2026: série fracionada (direto 1, indireto 0,5), força só com esforço 7/10 ou mais, cardio e alongamento em minutos, grupos novos de ombro, peito e flexores do quadril, pesos dos quatro catálogos. Sem SQL.
 1. [x] **Construção** (publicada em 18/12/2026, `59fc488`) — pesos dos catálogos, uma conta só para a figura, o lembrete da Enfermaria, a sessão e o mapa, e o painel "Corpo trabalhado" na Saúde do Treinos.
+
+## Z. Ateliê: artes (Matheus, 18/12/2026)
+
+Módulo de Fogo para as artes, com as musas como padroeiras: cada arte personalizada, com plano de ensino, repertório, sessões de prática, estudo, criação e ensaio, palco (apresentações, shows, mostras) e evolução. Uma atividade paga num lugar só: trabalho no Ofício, aulas regulares no Liceu, dança como exercício no Treinos. Desenho, pontos e respostas em [ADR-022](04-ADRs/ADR-022-Modulo-Atelie.md).
+
+0. [ ] **Aprovação do desenho** — Matheus aprovou em 18/12/2026 a ideia, as três regras para não pagar duas vezes, o nome Ateliê, os pontos (sessão e ensaio pela régua dos Ciclos, 70% Fogo e 30% pelo tipo, evento como encargo, aula de arte no Liceu com 70% Fogo), um ciclo por arte e a escrita em Fogo. **Falta:** o SQL da fase 1 e a regra `atelie-v1` de parcelas.
+1. [ ] **Fase 1, base** — artes por tipo com a musa, subáreas novas, ciclo, sessões com a divisão, repertório, diário de ideias, telas, Santuário, Ciclos, sincronização e testes.
+2. [ ] **Fase 2, plano de ensino** — rascunhos de mapa por tipo (pedem revisão de alguém da área), estados, revisão espaçada, nivelamento, plano próprio.
+3. [ ] **Fase 3, palco e ligações** — eventos como encargos, ensaios, Grandes Obras, arte ligada no Liceu e no Ofício.
+4. [ ] **Fase 4, evolução e ferramentas** — fotos (SQL a aprovar), gravações por link, metrônomo, afinador, cronômetro, timer de croqui, minutos de dança no Corpo trabalhado.
