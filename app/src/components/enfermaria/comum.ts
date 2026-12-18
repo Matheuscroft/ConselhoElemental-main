@@ -1,4 +1,7 @@
 import { createContext, useContext, useMemo, useSyncExternalStore } from 'react';
+import { AccountConnectionContext } from '@/lib/backup/account-connection-context';
+import { apagarArquivos } from '@/lib/enfermaria/arquivos';
+import type { ClienteDeArquivos } from '@/lib/leitura/capa-foto';
 import { useCalendarioLocal } from '@/components/oficio/useCalendarioLocal';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import type { EspecialidadeId, Local } from '@/lib/enfermaria/corpo';
@@ -15,6 +18,8 @@ export type PedidoDeJanela =
   | { tipo: 'remarcar'; id: string }
   | { tipo: 'apagar-problema'; id: string }
   | { tipo: 'privacidade' }
+  | { tipo: 'receita'; id?: string; problemaId?: string }
+  | { tipo: 'resultado'; id: string }
   | { tipo: 'confirmar'; titulo: string; texto: string; rotulo: string; cancelar?: string; aoConfirmar: () => void };
 
 export const AbrirJanela = createContext<(pedido: PedidoDeJanela) => void>(() => {});
@@ -30,6 +35,15 @@ export function useEnfermaria(): EstadoDaEnfermaria & { hoje: string } {
 }
 
 /** Endereços só com o id: nome de problema, parte ou especialidade nunca vão na URL. */
+/** Apaga do servidor fotos e PDF que deixaram de ser usados. Sem internet, o arquivo só sobra na pasta da conta. */
+export function useDescartarArquivos() {
+  const conta = useContext(AccountConnectionContext);
+  return (arquivos: readonly string[]) => {
+    if (!conta || !arquivos.length) return;
+    conta.account().then(({ client }) => apagarArquivos(client as unknown as ClienteDeArquivos, arquivos)).catch(() => {});
+  };
+}
+
 export const enderecoDoProblema = (id: string) => `/enfermaria/problema/${encodeURIComponent(id)}`;
 
 // O aviso de privacidade é lido uma vez por aparelho. Quem já tem dados na conta não o vê de novo.

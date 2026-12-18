@@ -4,3 +4,6 @@
  */
 export const NOME_DA_BOTICA = 'Elixires';
 export const SUBTITULO_DA_BOTICA = 'Remédios e suplementos';
+/** Com a preposição certa para o nome em uso ("nos Elixires", "dos Elixires"). Trocar junto com o nome. */
+export const NA_BOTICA = 'nos Elixires';
+export const DA_BOTICA = 'dos Elixires';

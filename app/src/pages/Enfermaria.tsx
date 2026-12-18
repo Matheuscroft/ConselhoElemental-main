@@ -4,6 +4,7 @@ import { AppLayout } from '@/components/layout';
 import { Boneco } from '@/components/enfermaria/Boneco';
 import { TextoDePrivacidade } from '@/components/enfermaria/Formularios';
 import { Janelas } from '@/components/enfermaria/Janelas';
+import { Papeis } from '@/components/enfermaria/Papeis';
 import { FoiAoAtendimento, IconeDoTipo, ItemDeAtendimento, Selo, TemRetorno } from '@/components/enfermaria/Pecas';
 import { enderecoDoProblema, marcarAvisoLido, useAbrirJanela, useAvisoLido, useEnfermaria } from '@/components/enfermaria/comum';
 import { especialidade, nomeDoLocal } from '@/lib/enfermaria/corpo';
@@ -12,7 +13,7 @@ import { problemasDe, profissionaisDe, type Atendimento, type Problema } from '@
 import { useAppStore } from '@/stores/appStore';
 import './enfermaria.css';
 
-const ABAS = [{ id: 'corpo', nome: 'Corpo' }, { id: 'agenda', nome: 'Agenda' }];
+const ABAS = [{ id: 'corpo', nome: 'Corpo' }, { id: 'agenda', nome: 'Agenda' }, { id: 'papeis', nome: 'Papéis' }];
 
 /** As perguntas de quem já passou do dia, e o "Tem retorno?" logo depois de um "Fui". */
 function Perguntas() {
@@ -108,7 +109,7 @@ function Conteudo() {
     <header className="enf-topo"><h1>Enfermaria</h1><p>Seu corpo, suas consultas e o que acompanhar.</p></header>
     {!liberado ? <Aviso aoAceitar={marcarAvisoLido} /> : <>
       <nav className="ds-abas" aria-label="Partes da Enfermaria">{ABAS.map(item => <Link key={item.id} to={item.id === 'corpo' ? '/enfermaria' : `/enfermaria?aba=${item.id}`} replace aria-current={aba === item.id ? 'page' : undefined}>{item.nome}</Link>)}</nav>
-      {aba === 'agenda' ? <Agenda /> : <Corpo />}
+      {aba === 'agenda' ? <Agenda /> : aba === 'papeis' ? <Papeis /> : <Corpo />}
       <button type="button" className="ds-elo enf-rodape" onClick={() => abrir({ tipo: 'privacidade' })}>Privacidade e dados</button>
     </>}
   </div>;

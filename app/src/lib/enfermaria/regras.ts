@@ -10,7 +10,7 @@ import { recurrenceMatchesDate, type RecurrenceSchedule } from '../temporal/recu
 import { especialidade, mesmoLocal, type Local } from './corpo';
 import {
   TIPOS_DE_ATENDIMENTO, TIPOS_QUE_PAGAM, atendimentosDe, diasDoCicloDe, ehDiaDoCiclo, idDoDiaDoCiclo, problemasDe,
-  type Atendimento, type DiaDoCiclo, type ItemDaEnfermaria, type Problema, type RegistroDaEnfermaria,
+  receitasDe, type Atendimento, type DiaDoCiclo, type ItemDaEnfermaria, type Problema, type Receita, type RegistroDaEnfermaria,
   type SituacaoDoAtendimento, type SituacaoDoProblema,
 } from './tipos';
 
@@ -226,29 +226,33 @@ export function areaDoAtendimento(atendimento: Pick<Atendimento, 'tipo' | 'espec
 interface Conteudo { itens: ItemDaEnfermaria[]; registros: RegistroDaEnfermaria[] }
 
 /**
- * Apagar um problema leva as notas dele. Os atendimentos ligados só a ele vão junto quando a pessoa escolhe;
- * senão, ficam sem a ligação. Atendimentos ligados também a outro problema sempre ficam.
+ * Apagar um problema leva as notas dele. Os atendimentos e as receitas ligados só a ele vão junto quando a pessoa escolhe;
+ * senão, ficam sem a ligação. Os ligados também a outro problema sempre ficam. `arquivos` são as fotos e PDF que saíram.
  */
-export function semProblema(conteudo: Conteudo, id: string, levarAtendimentos: boolean): Conteudo & { removidos: Atendimento[] } {
-  const removidos: Atendimento[] = [];
+export function semProblema(conteudo: Conteudo, id: string, levarAtendimentos: boolean): Conteudo & { removidos: Atendimento[]; arquivos: string[] } {
+  const removidos: Atendimento[] = [], arquivos: string[] = [];
   const registros = conteudo.registros.flatMap((registro): RegistroDaEnfermaria[] => {
     if (registro.kind === 'nota') return registro.problemaId === id ? [] : [registro];
     if (ehDiaDoCiclo(registro) || !registro.problemas.includes(id)) return [registro];
     const resto = registro.problemas.filter(p => p !== id);
-    if (!resto.length && levarAtendimentos) { removidos.push(registro); return []; }
+    if (!resto.length && levarAtendimentos) {
+      if (registro.kind === 'atendimento') removidos.push(registro);
+      arquivos.push(...registro.arquivos ?? []);
+      return [];
+    }
     return [{ ...registro, problemas: resto }];
   });
   const idsRemovidos = new Set(removidos.map(r => r.id));
   return {
     itens: conteudo.itens.filter(item => item.id !== id),
     registros: registros.filter(r => !ehDiaDoCiclo(r) || !idsRemovidos.has(r.de)),
-    removidos,
+    removidos, arquivos,
   };
 }
 
-/** Quantos atendimentos sairiam junto, para a tela dizer antes de confirmar. */
+/** Quantos atendimentos e receitas sairiam junto, para a tela dizer antes de confirmar. */
 export const atendimentosSoDoProblema = (registros: readonly RegistroDaEnfermaria[], id: string) =>
-  atendimentosDe(registros).filter(a => a.problemas.length === 1 && a.problemas[0] === id);
+  [...atendimentosDe(registros), ...receitasDe(registros)].filter(a => a.problemas.length === 1 && a.problemas[0] === id);
 
 /** Apagar um profissional não apaga nada: problemas e atendimentos só perdem a ligação. */
 export function semProfissional(conteudo: Conteudo, id: string): Conteudo {
@@ -260,7 +264,7 @@ export function semProfissional(conteudo: Conteudo, id: string): Conteudo {
   };
   return {
     itens: conteudo.itens.filter(item => item.id !== id).map(item => item.kind === 'problema' ? solto(item) : item),
-    registros: conteudo.registros.map(r => r.kind === 'atendimento' && !ehDiaDoCiclo(r) ? solto(r) : r),
+    registros: conteudo.registros.map(r => (r.kind === 'atendimento' && !ehDiaDoCiclo(r)) || r.kind === 'receita' ? solto(r) : r),
   };
 }
 
@@ -287,6 +291,62 @@ export function conferirAtendimento(atendimento: Atendimento, hoje: string): str
   if (atendimento.exame && atendimento.exame.length > 80) return 'Use até 80 letras no nome do exame.';
   return null;
 }
+
+/** Até 10 fotos ou PDF por receita ou exame. */
+export const ARQUIVOS_MAX = 10;
+
+export function conferirReceita(receita: Receita): string | null {
+  if (!DIA.test(receita.dia)) return 'Escolha o dia da receita.';
+  if (receita.validade && !DIA.test(receita.validade)) return 'Escolha uma validade válida.';
+  if (receita.validade && receita.validade < receita.dia) return 'A validade vem depois do dia da receita.';
+  if (receita.texto && receita.texto.length > 4000) return 'Use até 4000 letras na anotação.';
+  if ((receita.arquivos?.length ?? 0) > ARQUIVOS_MAX) return `Junte até ${ARQUIVOS_MAX} arquivos.`;
+  return null;
+}
+
+export function conferirResultado(resultado: Pick<Atendimento, 'resultado' | 'resultadoEm'>, hoje: string): string | null {
+  if (resultado.resultado && resultado.resultado.length > 8000) return 'Use até 8000 letras no resultado.';
+  if (resultado.resultadoEm && (!DIA.test(resultado.resultadoEm) || resultado.resultadoEm > hoje)) return 'Escolha um dia que já chegou.';
+  return null;
+}
+
+/** "vale até 10/01", "vence hoje" ou "venceu em 02/12". Sem validade, nada. */
+export function validadeDaReceita(receita: Pick<Receita, 'validade'>, hoje: string): { texto: string; vencida: boolean } | null {
+  if (!receita.validade) return null;
+  const data = meioDia(receita.validade).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: receita.validade.slice(0, 4) === hoje.slice(0, 4) ? undefined : 'numeric' });
+  if (receita.validade < hoje) return { texto: `venceu em ${data}`, vencida: true };
+  return { texto: receita.validade === hoje ? 'vence hoje' : `vale até ${data}`, vencida: false };
+}
+
+/** As receitas, da mais nova para a mais antiga. */
+export const receitasOrdenadas = (registros: readonly RegistroDaEnfermaria[]) =>
+  receitasDe(registros).sort((a, b) => b.dia.localeCompare(a.dia) || a.id.localeCompare(b.id));
+
+export type SituacaoDoExame = 'a_fazer' | 'marcado' | 'feito' | 'com_resultado' | 'nao_fez';
+export const NOMES_DO_EXAME: Record<SituacaoDoExame, string> = {
+  a_fazer: 'a fazer', marcado: 'marcado', feito: 'esperando resultado', com_resultado: 'com resultado', nao_fez: 'não fez',
+};
+
+/** O exame pelo que aconteceu: o encargo decide se foi feito, e o resultado, se já saiu. */
+export function situacaoDoExame(estado: Pick<EstadoDaEnfermaria, 'tasks'>, exame: Atendimento): SituacaoDoExame {
+  const situacao = situacaoDe(estado, exame);
+  if (situacao === 'a_marcar') return 'a_fazer';
+  if (situacao === 'marcado') return 'marcado';
+  if (situacao !== 'aconteceu') return 'nao_fez';
+  return exame.resultado || exame.arquivos?.length ? 'com_resultado' : 'feito';
+}
+
+/** Os exames que não se repetem, para a aba Papéis: os feitos à espera de resultado primeiro, depois do mais novo ao mais antigo. */
+export function examesNosPapeis(estado: Pick<EstadoDaEnfermaria, 'registros' | 'tasks'>): Array<{ exame: Atendimento; situacao: SituacaoDoExame }> {
+  const ordem: Record<SituacaoDoExame, number> = { feito: 0, marcado: 1, a_fazer: 2, com_resultado: 3, nao_fez: 4 };
+  return atendimentosDe(estado.registros).filter(a => a.tipo === 'exame' && !a.repete)
+    .map(exame => ({ exame, situacao: situacaoDoExame(estado, exame) }))
+    .sort((a, b) => ordem[a.situacao] - ordem[b.situacao] || (b.exame.dia ?? '').localeCompare(a.exame.dia ?? '') || a.exame.id.localeCompare(b.exame.id));
+}
+
+/** Todas as fotos e PDF da Enfermaria, para apagar junto com tudo. */
+export const arquivosDaEnfermaria = (registros: readonly RegistroDaEnfermaria[]) =>
+  registros.flatMap(r => (r.kind === 'receita' || (r.kind === 'atendimento' && !ehDiaDoCiclo(r))) ? r.arquivos ?? [] : []);
 
 /** Os exames escritos um por linha: sem linhas vazias nem repetidos. */
 export function lerExames(texto: string): string[] {

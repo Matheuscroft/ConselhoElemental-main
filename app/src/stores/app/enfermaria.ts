@@ -5,15 +5,18 @@
  * Pontos só pelas regras que já existem: o atendimento único que paga (consulta, retorno, exame, sessão) tem um
  * encargo comum; o que se repete tem um ciclo comum de base 5, sem tempo previsto. "Fui" conclui um ou outro.
  * Problema, nota, procedimento e pronto atendimento não pagam. Nada aqui mexe em Prana.
+ *
+ * Fase 2: receitas e resultados de exames. Não pagam: o exame já pagou quando foi feito. As ações que tiram registros
+ * devolvem as fotos e PDF que saíram, para a tela apagá-los do servidor.
  */
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import {
   BASE_DA_CONSULTA, MODULO_DA_ENFERMARIA, areaDoAtendimento, cicloDoAtendimento, encargoDe, foiNoDia, meioDia,
-  pagaComPontos, semProblema, semProfissional, somarDias, tituloDoAtendimento, type CicloLido,
+  arquivosDaEnfermaria, conferirReceita, conferirResultado, pagaComPontos, semProblema, semProfissional, somarDias, tituloDoAtendimento, type CicloLido,
 } from '@/lib/enfermaria/regras';
 import {
   atendimentosDe, ehDiaDoCiclo, idDoDiaDoCiclo, problemasDe,
-  type Atendimento, type DiaDoCiclo, type ItemDaEnfermaria, type Nota, type RegistroDaEnfermaria,
+  receitasDe, type Atendimento, type DiaDoCiclo, type ItemDaEnfermaria, type Nota, type Receita, type RegistroDaEnfermaria,
 } from '@/lib/enfermaria/tipos';
 import type { Habit, RecurrenceConfig, RecurrenceType } from '@/types';
 import type { StoreGet, StoreSet } from './types';
@@ -169,20 +172,58 @@ export function createEnfermariaSlice(set: StoreSet, get: StoreGet) {
       guardarRegistro(ligarAosPontos(limpo({ ...a, situacao: 'marcado', dia, hora, prazo: undefined })));
     },
 
-    apagarAtendimentoDaEnfermaria: (id: string) => {
+    apagarAtendimentoDaEnfermaria: (id: string): string[] => {
       const a = atendimento(id);
       if (a) desfazerDoCore(a);
       set(state => ({ saudeRegistros: state.saudeRegistros.filter(r => r.id !== id && !(ehDiaDoCiclo(r) && r.de === id)) }));
+      return a?.arquivos ?? [];
+    },
+
+    /** O resultado de um exame: texto, dia e arquivos. Não paga nem muda o encargo. */
+    guardarResultadoDoExame: (id: string, resultado: Pick<Atendimento, 'resultado' | 'resultadoEm'>) => {
+      const a = atendimento(id);
+      if (!a || a.tipo !== 'exame') throw new Error('Este exame não existe mais.');
+      const erro = conferirResultado(resultado, hoje());
+      if (erro) throw new Error(erro);
+      guardarRegistro({ ...a, resultado: resultado.resultado?.trim() || undefined, resultadoEm: resultado.resultadoEm || undefined });
+    },
+
+    guardarReceita: (receita: Receita) => {
+      const pronta = limpo({ ...receita, texto: receita.texto?.trim() || undefined, itensDaBotica: [...new Set(receita.itensDaBotica)] });
+      const erro = conferirReceita(pronta);
+      if (erro) throw new Error(erro);
+      guardarRegistro(pronta);
+    },
+
+    /** O item da Botica que nasceu da receita. Sem a receita, nada acontece. */
+    ligarItemNaReceita: (receitaId: string, itemId: string) => {
+      const receita = receitasDe(get().saudeRegistros).find(r => r.id === receitaId);
+      if (receita && !receita.itensDaBotica.includes(itemId)) guardarRegistro({ ...receita, itensDaBotica: [...receita.itensDaBotica, itemId] });
+    },
+
+    /** Apagar a receita não apaga os itens da Botica. */
+    apagarReceitaDaEnfermaria: (id: string): string[] => {
+      const receita = receitasDe(get().saudeRegistros).find(r => r.id === id);
+      tirarRegistros(new Set([id]));
+      return receita?.arquivos ?? [];
+    },
+
+    /** Troca a lista de fotos e PDF de uma receita ou de um exame. */
+    arquivosDoRegistro: (id: string, arquivos: string[]) => {
+      const registro = get().saudeRegistros.find(r => r.id === id);
+      if (!registro || (registro.kind !== 'receita' && (registro.kind !== 'atendimento' || ehDiaDoCiclo(registro)))) throw new Error('Este registro não existe mais.');
+      guardarRegistro(limpo({ ...registro, arquivos: arquivos.length ? arquivos : undefined }));
     },
 
     guardarNotaDaEnfermaria: (nota: Nota) => guardarRegistro(nota),
     apagarNotaDaEnfermaria: (id: string) => tirarRegistros(new Set([id])),
 
     /** Os atendimentos ligados só a ele vão junto se a pessoa escolher; senão, ficam sem a ligação. */
-    apagarProblemaDaEnfermaria: (id: string, levarAtendimentos: boolean) => {
+    apagarProblemaDaEnfermaria: (id: string, levarAtendimentos: boolean): string[] => {
       const fica = semProblema({ itens: get().saudeItens, registros: get().saudeRegistros }, id, levarAtendimentos);
       fica.removidos.forEach(desfazerDoCore);
       set({ saudeItens: fica.itens, saudeRegistros: fica.registros });
+      return fica.arquivos;
     },
 
     apagarProfissionalDaEnfermaria: (id: string) => {
@@ -191,9 +232,11 @@ export function createEnfermariaSlice(set: StoreSet, get: StoreGet) {
     },
 
     /** Tudo sai de todos os aparelhos. Os encargos concluídos e o histórico dos ciclos ficam, com os pontos já ganhos. */
-    apagarTudoDaEnfermaria: () => {
+    apagarTudoDaEnfermaria: (): string[] => {
+      const arquivos = arquivosDaEnfermaria(get().saudeRegistros);
       atendimentosDe(get().saudeRegistros).forEach(desfazerDoCore);
       set({ saudeItens: [], saudeRegistros: [] });
+      return arquivos;
     },
   };
 }

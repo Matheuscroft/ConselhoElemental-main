@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { chaveDoLocal, nomeDoLocal } from '@/lib/enfermaria/corpo';
 import { AbrirJanela, type PedidoDeJanela } from './comum';
+import { FormDeReceita, FormDeResultado } from './Papeis';
 import { ApagarProblema, DaParte, FormDeAtendimento, FormDeNota, FormDeProblema, FormDeProfissional, Privacidade, Remarcar } from './Formularios';
 import '@/pages/enfermaria.css';
 
@@ -15,6 +16,8 @@ function titulo(pedido: PedidoDeJanela): string {
     case 'remarcar': return 'Remarcar';
     case 'apagar-problema': return 'Apagar problema?';
     case 'privacidade': return 'Privacidade e dados';
+    case 'receita': return pedido.id ? 'Receita' : 'Nova receita';
+    case 'resultado': return 'Resultado do exame';
     case 'confirmar': return pedido.titulo;
   }
 }
@@ -29,6 +32,8 @@ function Corpo({ pedido, fechar }: { pedido: PedidoDeJanela; fechar: () => void 
     case 'remarcar': return <Remarcar id={pedido.id} aoSalvar={fechar} />;
     case 'apagar-problema': return <ApagarProblema id={pedido.id} aoSair={fechar} />;
     case 'privacidade': return <Privacidade aoSair={fechar} />;
+    case 'receita': return <FormDeReceita id={pedido.id} problemaId={pedido.problemaId} aoSalvar={fechar} />;
+    case 'resultado': return <FormDeResultado id={pedido.id} aoSalvar={fechar} />;
     case 'confirmar': return <div className="enf-duas">
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={fechar}>{pedido.cancelar ?? 'Manter'}</button>
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { fechar(); pedido.aoConfirmar(); }}>{pedido.rotulo}</button>

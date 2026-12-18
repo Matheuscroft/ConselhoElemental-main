@@ -6,9 +6,9 @@ import { fixture } from '../backup/load-progress.mjs';
 import { createAccountDatabase, userQuery } from '../backup/load-account-db.mjs';
 
 // Enfermaria (ADR-020), fase 1: o corpo e os lados, o que vale numa parte, os retornos, o que paga e o que não paga,
-// o dia cancelado fora dos marcos, o que apagar leva junto e dois aparelhos.
+// o dia cancelado fora dos marcos, o que apagar leva junto e dois aparelhos. Fase 2: receitas, resultados e arquivos.
 const out = await build({ stdin: { contents: `export * from './src/lib/enfermaria/corpo'; export * from './src/lib/enfermaria/regras';
-  export * from './src/lib/enfermaria/tipos'; export * from './src/lib/enfermaria/desenho'; export { collectLedger } from './src/lib/domain/ledger';
+  export * from './src/lib/enfermaria/tipos'; export * from './src/lib/enfermaria/desenho'; export * from './src/lib/enfermaria/arquivos'; export { collectLedger } from './src/lib/domain/ledger';
   export * from './src/lib/sync/record-sync'; export * from './src/lib/sync/sync-transport';
   export { encodeCore, decodeCore } from './src/lib/domain/format2';`, resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
@@ -228,6 +228,88 @@ test('apagar um problema: as notas vão; os atendimentos só dele vão se a pess
 let db;
 before(async () => { db = await createAccountDatabase(); });
 after(async () => { await db?.close(); });
+test('receita: guarda, liga o item da Botica uma vez, confere a validade e apagar não leva o item', () => {
+  const f = fixture(), s = () => f.core.getState(), antes = xp(s);
+  const receita = { id: 'r1', kind: 'receita', dia: '2026-12-10', validade: '2027-01-10', problemas: ['p'], itensDaBotica: ['b1', 'b1'], texto: '  ' };
+  s().guardarReceita(receita);
+  assert.deepEqual(plain(lib.receitasDe(s().saudeRegistros)), [{ id: 'r1', kind: 'receita', dia: '2026-12-10', validade: '2027-01-10', problemas: ['p'], itensDaBotica: ['b1'] }]);
+  s().ligarItemNaReceita('r1', 'b2'); s().ligarItemNaReceita('r1', 'b2'); s().ligarItemNaReceita('nao-existe', 'b3');
+  assert.deepEqual(lib.receitasDe(s().saudeRegistros)[0].itensDaBotica, ['b1', 'b2']);
+  assert.throws(() => s().guardarReceita({ ...receita, validade: '2026-12-01' }), /validade vem depois/);
+  assert.throws(() => s().guardarReceita({ ...receita, dia: '' }), /dia da receita/);
+  assert.deepEqual(lib.validadeDaReceita({ validade: '2027-01-10' }, HOJE), { texto: 'vale até 10/01/2027', vencida: false });
+  assert.deepEqual(lib.validadeDaReceita({ validade: HOJE }, HOJE), { texto: 'vence hoje', vencida: false });
+  assert.equal(lib.validadeDaReceita({ validade: '2026-12-02' }, HOJE).vencida, true);
+  assert.equal(lib.validadeDaReceita({}, HOJE), null);
+  s().arquivosDoRegistro('r1', ['arquivo:u/a.jpg', 'arquivo:u/b.pdf']);
+  assert.deepEqual(s().apagarReceitaDaEnfermaria('r1'), ['arquivo:u/a.jpg', 'arquivo:u/b.pdf']);
+  assert.equal(lib.receitasDe(s().saudeRegistros).length, 0);
+  assert.equal(xp(s), antes, 'receita não paga');
+});
+
+test('resultado do exame: só o feito ganha resultado, não paga de novo, e a ordem põe quem espera resultado primeiro', () => {
+  const f = fixture(), s = () => f.core.getState(), hoje = diaDeHoje();
+  const feito = s().guardarAtendimento(atendimento('feito', { tipo: 'exame', exame: 'Sangue', dia: hoje, situacao: 'aconteceu' }));
+  s().guardarAtendimento(atendimento('futuro', { tipo: 'exame', dia: lib.somarDias(hoje, 3) }));
+  s().guardarAtendimento(atendimento('afazer', { tipo: 'exame', situacao: 'a_marcar' }));
+  const estado = () => ({ registros: s().saudeRegistros, tasks: s().tasks });
+  assert.deepEqual(lib.examesNosPapeis(estado()).map(e => [e.exame.id, e.situacao]), [['feito', 'feito'], ['futuro', 'marcado'], ['afazer', 'a_fazer']]);
+  const pago = xp(s);
+  s().guardarResultadoDoExame('feito', { resultado: '  Hemoglobina 14  ', resultadoEm: hoje });
+  const salvo = lib.atendimentosDe(s().saudeRegistros).find(a => a.id === 'feito');
+  assert.deepEqual([salvo.resultado, salvo.resultadoEm, salvo.encargoId], ['Hemoglobina 14', hoje, feito.encargoId]);
+  assert.equal(xp(s), pago, 'o resultado não paga: o trabalho foi ir fazer');
+  assert.deepEqual(lib.examesNosPapeis(estado()).map(e => e.situacao), ['marcado', 'a_fazer', 'com_resultado']);
+  assert.throws(() => s().guardarResultadoDoExame('feito', { resultadoEm: '2999-01-01' }), /já chegou/);
+  s().guardarAtendimento(atendimento('cons', { dia: hoje }));
+  assert.throws(() => s().guardarResultadoDoExame('cons', { resultado: 'x' }), /não existe/);
+  s().responderAtendimento('feito', 'nao_fui');
+  assert.equal(lib.examesNosPapeis(estado()).find(e => e.exame.id === 'feito').situacao, 'nao_fez');
+});
+
+test('apagar um problema leva as receitas só dele com os arquivos; apagar o profissional só solta a receita', () => {
+  const f = fixture(), s = () => f.core.getState();
+  s().guardarItemDaEnfermaria(problema('ombro', { parte: 'ombro', lado: 'direito' }));
+  s().guardarItemDaEnfermaria({ id: 'dra', kind: 'profissional', nome: 'Dra. Ana' });
+  s().guardarReceita({ id: 'so', kind: 'receita', dia: HOJE, problemas: ['ombro'], itensDaBotica: [], profissionalId: 'dra', arquivos: ['arquivo:u/so.jpg'] });
+  s().guardarReceita({ id: 'outra', kind: 'receita', dia: HOJE, problemas: ['ombro', 'joelho'], itensDaBotica: [], arquivos: ['arquivo:u/outra.jpg'] });
+  assert.deepEqual(lib.atendimentosSoDoProblema(s().saudeRegistros, 'ombro').map(r => r.id), ['so']);
+  s().apagarProfissionalDaEnfermaria('dra');
+  assert.equal('profissionalId' in lib.receitasDe(s().saudeRegistros).find(r => r.id === 'so'), false);
+  assert.deepEqual(s().apagarProblemaDaEnfermaria('ombro', true), ['arquivo:u/so.jpg']);
+  assert.deepEqual(plain(lib.receitasDe(s().saudeRegistros).map(r => [r.id, r.problemas])), [['outra', ['joelho']]]);
+});
+
+test('arquivos: na pasta da conta, no espaço saude, nome sorteado; PDF grande recusado; saem junto com a conta', async () => {
+  const guardados = new Map();
+  const cliente = { storage: { from: balde => {
+    assert.equal(balde, 'saude');
+    return {
+      upload: async (caminho, _conteudo, opcoes) => { guardados.set(caminho, opcoes.contentType); return { error: null }; },
+      createSignedUrl: async (caminho, segundos) => ({ data: { signedUrl: `https://servidor/${caminho}?s=${segundos}` } }),
+      remove: async caminhos => { caminhos.forEach(item => guardados.delete(item)); return { data: caminhos, error: null }; },
+      list: async pasta => ({ data: [...guardados.keys()].filter(item => item.startsWith(`${pasta}/`)).map(item => ({ name: item.slice(pasta.length + 1) })), error: null }),
+    };
+  } } };
+  const pdf = await lib.enviarArquivo(cliente, 'u1', new Blob(['%PDF']), 'pdf');
+  const foto = await lib.enviarArquivo(cliente, 'u1', new Blob(['x']), 'foto');
+  assert.match(pdf, /^arquivo:u1\/[0-9a-f-]+\.pdf$/);
+  assert.match(foto, /^arquivo:u1\/[0-9a-f-]+\.jpg$/);
+  assert.deepEqual([...guardados.values()].sort(), ['application/pdf', 'image/jpeg']);
+  assert.deepEqual([lib.tipoDoArquivo(pdf), lib.tipoDoArquivo(foto)], ['pdf', 'foto']);
+  assert.match(await lib.urlDoArquivo(cliente, pdf), /^https:\/\/servidor\/u1\/.+\.pdf\?s=600$/);
+  assert.equal(await lib.urlDoArquivo(cliente, 'foto:u1/capa.jpg'), null, 'só abre arquivo da Enfermaria');
+  const grande = new File([new Uint8Array(lib.BYTES_DO_ARQUIVO + 1)], 'laudo.pdf', { type: 'application/pdf' });
+  await assert.rejects(lib.prepararArquivo(grande), /5 MB/);
+  const pequeno = new File(['%PDF'], 'laudo.pdf', { type: 'application/pdf' });
+  assert.equal((await lib.prepararArquivo(pequeno)).tipo, 'pdf');
+  await assert.rejects(lib.prepararArquivo(new File(['x'], 'nota.txt', { type: 'text/plain' })), /foto ou um PDF/);
+  await lib.apagarArquivos(cliente, [pdf, 'foto:u1/capa.jpg']);
+  assert.equal(guardados.size, 1);
+  await lib.apagarArquivosDaSaudeDaConta(cliente, 'u1');
+  assert.equal(guardados.size, 0);
+});
+
 const clientFor = userId => ({
   auth: { getUser: async () => ({ data: { user: { id: userId } }, error: null }) },
   rpc: (name, args) => (async () => {
@@ -255,13 +337,14 @@ test('dois aparelhos: problemas, atendimentos, dias do ciclo e notas vão e volt
   celular.s().guardarAtendimento(atendimento('fisio', { tipo: 'sessao', dia: hoje, repete: true, problemas: ['hernia'] }), { type: 'WEEKLY', config: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] } });
   celular.s().responderAtendimento('fisio', 'cancelado', hoje);
   celular.s().guardarNotaDaEnfermaria({ id: 'n', kind: 'nota', problemaId: 'hernia', dia: hoje, texto: 'melhorou' });
+  celular.s().guardarReceita({ id: 'r', kind: 'receita', dia: hoje, problemas: ['hernia'], itensDaBotica: ['b1'], arquivos: ['arquivo:u/1.pdf'] });
   await celular.sync(); await note.sync();
   assert.deepEqual(plain(note.s().saudeItens), plain(celular.s().saudeItens));
   assert.deepEqual(plain(note.s().saudeRegistros), plain(celular.s().saudeRegistros));
   assert.equal(lib.diaCancelado(note.s().saudeRegistros, 'fisio', hoje), true);
   const linhas = (await db.query('select kind from progress_sync.health_records where user_id = $1 order by kind', [userId])).rows.map(r => r.kind);
-  assert.deepEqual(linhas, ['atendimento', 'atendimento', 'nota']);
-  note.s().apagarTudoDaEnfermaria();
+  assert.deepEqual(linhas, ['atendimento', 'atendimento', 'nota', 'receita']);
+  assert.deepEqual(note.s().apagarTudoDaEnfermaria(), ['arquivo:u/1.pdf'], 'apagar tudo devolve os arquivos para sair do servidor');
   await note.sync(); await celular.sync();
   assert.deepEqual([celular.s().saudeItens.length, celular.s().saudeRegistros.length], [0, 0]);
 });

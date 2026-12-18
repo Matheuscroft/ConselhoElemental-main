@@ -1,6 +1,6 @@
 /**
- * Enfermaria (ADR-020). `saudeItens` guarda problemas e profissionais (`health_items`); `saudeRegistros`, os atendimentos
- * e as notas (`health_records`). Puro: sem loja, armazenamento ou rede.
+ * Enfermaria (ADR-020). `saudeItens` guarda problemas e profissionais (`health_items`); `saudeRegistros`, os atendimentos,
+ * as receitas e as notas (`health_records`). Puro: sem loja, armazenamento ou rede.
  *
  * Dado de saúde: nome de problema, parte do corpo, especialidade e profissional não vão em URL, log nem notificação.
  * O endereço de um registro leva só o id.
@@ -95,6 +95,12 @@ export interface Atendimento {
   exame?: string;
   /** Exames da mesma ida: o mesmo id em todos. Cada um tem o seu encargo e paga sozinho (aprovado por Matheus em 17/12/2026). */
   ida?: string;
+  /** Exame feito: o que veio no resultado, como a pessoa quiser escrever. O app não diz se um valor está bom ou ruim. */
+  resultado?: string;
+  /** AAAA-MM-DD, o dia em que o resultado saiu. */
+  resultadoEm?: string;
+  /** Fotos e PDF no espaço privado `saude` (`arquivo:<conta>/<id>.jpg|.pdf`). */
+  arquivos?: string[];
 }
 
 /**
@@ -118,7 +124,28 @@ export interface Nota {
   texto: string;
 }
 
-export type RegistroDaEnfermaria = Atendimento | DiaDoCiclo | Nota;
+/**
+ * Receita (fase 2). O app não lê a receita nem preenche dose: guarda o dia, quem receitou, para quê, a validade, a foto
+ * ou o PDF e os itens da Botica que nasceram dela. Apagar a receita não apaga o item, e apagar o item não apaga a receita.
+ */
+export interface Receita {
+  id: string;
+  kind: 'receita';
+  /** AAAA-MM-DD */
+  dia: string;
+  /** AAAA-MM-DD: até quando vale. */
+  validade?: string;
+  profissionalId?: string;
+  especialidade?: EspecialidadeId;
+  problemas: string[];
+  /** Ids dos itens da Botica. */
+  itensDaBotica: string[];
+  /** Anotação livre. */
+  texto?: string;
+  arquivos?: string[];
+}
+
+export type RegistroDaEnfermaria = Atendimento | DiaDoCiclo | Nota | Receita;
 
 export const problemasDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Problema => item.kind === 'problema');
 export const profissionaisDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Profissional => item.kind === 'profissional');
@@ -127,5 +154,6 @@ export const atendimentosDe = (registros: readonly RegistroDaEnfermaria[]) =>
   registros.filter((item): item is Atendimento => item.kind === 'atendimento' && !('de' in item));
 export const diasDoCicloDe = (registros: readonly RegistroDaEnfermaria[]) => registros.filter(ehDiaDoCiclo);
 export const notasDe = (registros: readonly RegistroDaEnfermaria[]) => registros.filter((item): item is Nota => item.kind === 'nota');
+export const receitasDe = (registros: readonly RegistroDaEnfermaria[]) => registros.filter((item): item is Receita => item.kind === 'receita');
 
 export const idDoDiaDoCiclo = (atendimentoId: string, dia: string) => `${atendimentoId}:${dia}`;

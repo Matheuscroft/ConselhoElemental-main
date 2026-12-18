@@ -16,12 +16,12 @@ import {
 import { defaultRecurrenceConfig } from '@/lib/temporal/recurrence';
 import type { Habit } from '@/types';
 import { useAppStore } from '@/stores/appStore';
-import { enderecoDoProblema, esquecerAviso, exportarEnfermaria, useAbrirJanela, useEnfermaria, type PedidoDeJanela } from './comum';
+import { enderecoDoProblema, esquecerAviso, exportarEnfermaria, useAbrirJanela, useDescartarArquivos, useEnfermaria, type PedidoDeJanela } from './comum';
 import { Erro, Escolha, IconeDoTipo, Selo } from './Pecas';
 
 const loja = () => useAppStore.getState();
 const novoId = () => crypto.randomUUID();
-const alternarEm = (lista: string[], id: string) => lista.includes(id) ? lista.filter(item => item !== id) : [...lista, id];
+export const alternarEm = (lista: string[], id: string) => lista.includes(id) ? lista.filter(item => item !== id) : [...lista, id];
 
 /** Um seletor de parte do corpo, agrupado como no boneco. */
 function EscolherLocal({ rotulo, valor, aoMudar, vazio }: { rotulo: string; valor?: Local; aoMudar: (local: Local | undefined) => void; vazio?: string }) {
@@ -36,7 +36,7 @@ function EscolherLocal({ rotulo, valor, aoMudar, vazio }: { rotulo: string; valo
 }
 
 /** As especialidades da parte primeiro; depois, todas as outras. */
-function EscolherEspecialidade({ valor, aoMudar, parte }: { valor?: EspecialidadeId; aoMudar: (id: EspecialidadeId | undefined) => void; parte?: Local }) {
+export function EscolherEspecialidade({ valor, aoMudar, parte }: { valor?: EspecialidadeId; aoMudar: (id: EspecialidadeId | undefined) => void; parte?: Local }) {
   const daParte = parte ? quemCuida(parte.parte) : [];
   const outras = ESPECIALIDADES.filter(e => !daParte.some(d => d.id === e.id));
   return <label>Especialidade
@@ -48,7 +48,7 @@ function EscolherEspecialidade({ valor, aoMudar, parte }: { valor?: Especialidad
   </label>;
 }
 
-function EscolherProfissional({ valor, aoMudar }: { valor?: string; aoMudar: (id: string | undefined) => void }) {
+export function EscolherProfissional({ valor, aoMudar }: { valor?: string; aoMudar: (id: string | undefined) => void }) {
   const { itens } = useEnfermaria();
   const lista = profissionaisDe(itens);
   if (!lista.length) return null;
@@ -129,17 +129,17 @@ export function FormDeProblema({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJ
 }
 
 export function ApagarProblema({ id, aoSair }: { id: string; aoSair: () => void }) {
-  const { itens, registros } = useEnfermaria(), navegar = useNavigate();
+  const { itens, registros } = useEnfermaria(), navegar = useNavigate(), descartar = useDescartarArquivos();
   const problema = problemasDe(itens).find(p => p.id === id);
   const soDele = atendimentosSoDoProblema(registros, id).length, notas = notasDe(registros).filter(n => n.problemaId === id).length;
   if (!problema) return null;
-  const apagar = (levar: boolean) => { loja().apagarProblemaDaEnfermaria(id, levar); aoSair(); navegar('/enfermaria', { replace: true }); };
+  const apagar = (levar: boolean) => { descartar(loja().apagarProblemaDaEnfermaria(id, levar)); aoSair(); navegar('/enfermaria', { replace: true }); };
   return <div className="enf-form">
     <p className="enf-nota">{notas ? `As ${notas === 1 ? 'anotação' : `${notas} anotações`} dele também saem. ` : ''}Não dá para desfazer.</p>
     {soDele > 0 ? <>
-      <p>{soDele === 1 ? 'Um atendimento está ligado só a ele.' : `${soDele} atendimentos estão ligados só a ele.`} Os pontos já ganhos ficam.</p>
-      <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => apagar(false)}>Apagar e manter os atendimentos</button>
-      <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => apagar(true)}>Apagar com os atendimentos</button>
+      <p>{soDele === 1 ? 'Um atendimento ou receita está ligado só a ele.' : `${soDele} atendimentos e receitas estão ligados só a ele.`} Os pontos já ganhos ficam.</p>
+      <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => apagar(false)}>Apagar e manter os outros registros</button>
+      <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => apagar(true)}>Apagar com eles, e as fotos e PDF</button>
     </> : <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => apagar(false)}>Apagar problema</button>}
     <button type="button" className="ds-botao" data-tipo="fantasma" onClick={aoSair}>Manter</button>
   </div>;
@@ -154,7 +154,7 @@ function agendaInicial(dia: string, ciclo?: Habit): RecurrenceEditorValue {
 }
 
 export function FormDeAtendimento({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJanela, { tipo: 'atendimento' }>; aoSalvar: () => void }) {
-  const estado = useEnfermaria(), { hoje } = estado, abrir = useAbrirJanela();
+  const estado = useEnfermaria(), { hoje } = estado, abrir = useAbrirJanela(), descartar = useDescartarArquivos();
   const [antigo] = useState(() => atendimentosDe(estado.registros).find(a => a.id === pedido.id));
   const [ciclo] = useState(() => antigo ? cicloDoAtendimento(estado.habits, antigo.id) as unknown as Habit | undefined : undefined);
   const situacaoAntiga = antigo ? situacaoDe(estado, antigo) : undefined;
@@ -191,7 +191,7 @@ export function FormDeAtendimento({ pedido, aoSalvar }: { pedido: Extract<Pedido
   const apagar = () => abrir({
     tipo: 'confirmar', titulo: 'Apagar este atendimento?', rotulo: 'Apagar',
     texto: antigo?.repete ? 'A agenda sai dos Ciclos a partir de hoje. As idas já marcadas e os pontos ficam.' : 'O encargo aberto sai junto. Um encargo já concluído e os pontos dele ficam.',
-    aoConfirmar: () => loja().apagarAtendimentoDaEnfermaria(antigo!.id),
+    aoConfirmar: () => descartar(loja().apagarAtendimentoDaEnfermaria(antigo!.id)),
   });
   const pontos = !paga ? 'Fica só no registro: procedimento, cirurgia e pronto atendimento não valem pontos.'
     : repete && podeRepetir ? 'Vira um ciclo nos seus Ciclos. Cada ida conta como um ciclo comum; dia cancelado pela clínica não quebra a sequência.'
@@ -304,7 +304,7 @@ export function TextoDePrivacidade() {
 }
 
 export function Privacidade({ aoSair }: { aoSair: () => void }) {
-  const abrir = useAbrirJanela(), { itens, registros } = useEnfermaria();
+  const abrir = useAbrirJanela(), descartar = useDescartarArquivos(), { itens, registros } = useEnfermaria();
   const temAlgo = itens.length + registros.length > 0;
   return <div className="enf-form">
     <TextoDePrivacidade />
@@ -312,15 +312,15 @@ export function Privacidade({ aoSair }: { aoSair: () => void }) {
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={exportarEnfermaria}>Exportar em JSON</button>
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({
         tipo: 'confirmar', titulo: 'Apagar tudo da Enfermaria?', rotulo: 'Apagar tudo',
-        texto: 'Problemas, atendimentos, profissionais e anotações saem de todos os seus aparelhos. Os pontos já ganhos ficam. Não dá para desfazer.',
-        aoConfirmar: () => loja().apagarTudoDaEnfermaria(),
+        texto: 'Problemas, atendimentos, receitas, profissionais, anotações, fotos e PDF saem de todos os seus aparelhos. Os pontos já ganhos ficam. Não dá para desfazer.',
+        aoConfirmar: () => descartar(loja().apagarTudoDaEnfermaria()),
       })}>Apagar tudo da Enfermaria</button>
     </>}
     <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({
       tipo: 'confirmar', titulo: 'Retirar o consentimento?', rotulo: temAlgo ? 'Apagar tudo e retirar' : 'Retirar',
       texto: temAlgo ? 'Se quiser guardar, exporte em JSON antes. Tudo da Enfermaria sai de todos os seus aparelhos, os pontos já ganhos ficam, e o aviso volta a aparecer antes do próximo registro.'
         : 'O aviso volta a aparecer antes do próximo registro.',
-      aoConfirmar: () => { loja().apagarTudoDaEnfermaria(); esquecerAviso(); },
+      aoConfirmar: () => { descartar(loja().apagarTudoDaEnfermaria()); esquecerAviso(); },
     })}>Retirar o consentimento</button>
     <button type="button" className="ds-botao" data-tipo="fantasma" onClick={aoSair}>Fechar</button>
   </div>;

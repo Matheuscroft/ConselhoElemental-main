@@ -1,7 +1,7 @@
 ---
 title: "ADR-020: Módulo Enfermaria (saúde pelo mapa do corpo)"
 date: "2026-12-17"
-status: "Aceito — desenho e pontos aprovados por Matheus em 17/12/2026, com o nome Enfermaria. Fase 1 construída no branch feat/enfermaria (migração 20261217200000_sync_enfermaria.sql), sem publicar; SQL aprovado por Matheus e aplicado no Supabase em 17/12/2026"
+status: "Aceito — desenho e pontos aprovados por Matheus em 17/12/2026, com o nome Enfermaria. Fase 1 publicada em 17/12/2026 (migração sync_enfermaria aplicada). Fase 2 publicada em 18/12/2026 (migração arquivos_da_saude aprovada por Matheus e aplicada no mesmo dia)"
 ---
 
 # ADR-020: Módulo Enfermaria (saúde pelo mapa do corpo)
@@ -134,6 +134,7 @@ Uma coisa só, o **atendimento**, para o que foi marcado virar histórico sem se
 - **Pedido:** dia, profissional, problema e a lista de exames, uma linha por exame.
 - **Cada exame:** a fazer, marcado, feito ou com resultado. Resultado aceita texto, fotos e PDF.
 - O app não diz se um valor está bom ou ruim.
+- **Como ficou (18/12/2026):** o exame é o próprio atendimento do tipo exame, sem um registro `exame` à parte: o pedido é a lista de exames da ida (cada linha vira um atendimento com encargo), e o resultado (texto, dia em que saiu, fotos e PDF) fica nele. "Feito" continua sendo o "Fui"; guardar o resultado não paga. O `kind` `exame` da tabela fica reservado.
 
 ### Corpo de cada um (fase 3)
 
@@ -293,7 +294,7 @@ end $$;
 commit;
 ```
 
-**Fase 2, em outra migração:** um espaço privado `saude`, com as mesmas regras do `liceu` (cada conta só vê, envia e apaga o que está na própria pasta), aceitando `image/jpeg` e `application/pdf`, até 5 MB por arquivo. O SQL será mostrado quando a fase chegar.
+**Fase 2, em outra migração:** um espaço privado `saude`, com as mesmas regras do `liceu` (cada conta só vê, envia e apaga o que está na própria pasta), aceitando `image/jpeg` e `application/pdf`, até 5 MB por arquivo. SQL em `supabase/migrations/20261217210000_arquivos_da_saude.sql`, aprovado por Matheus e aplicado no Supabase em 18/12/2026. Fotos são reduzidas no aparelho (o que também tira o local da foto); PDF vai como está. O nome do arquivo é um número sorteado.
 
 ## Fases
 

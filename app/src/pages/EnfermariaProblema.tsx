@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { AppLayout } from '@/components/layout';
 import { Janelas } from '@/components/enfermaria/Janelas';
+import { ReceitasDoProblema } from '@/components/enfermaria/Papeis';
 import { Escolha, ItemDeAtendimento } from '@/components/enfermaria/Pecas';
 import { useAbrirJanela, useEnfermaria } from '@/components/enfermaria/comum';
 import { especialidade, nomeDoLocal, quemCuida } from '@/lib/enfermaria/corpo';
@@ -44,6 +45,7 @@ function Conteudo() {
       {ligados.length ? <ul className="enf-lista">{ligados.map(a => <ItemDeAtendimento key={a.id} atendimento={a} dia={diaDe(a)} hora={a.hora} situacao={a.repete ? undefined : situacaoDe(estado, a)} />)}</ul>
         : <p className="enf-nota">Nenhum ainda. Quem costuma cuidar: {quemCuida(problema.local.parte).slice(0, 3).map(e => e.nome).join(', ')}.</p>}
     </section>
+    <ReceitasDoProblema problemaId={id} />
     <section className="enf-cartao">
       <div className="enf-cabeca"><h2>Anotações</h2><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'nota', problemaId: id })}>Anotar</button></div>
       {notas.length ? <ol className="enf-lista">{notas.map(n => <li key={n.id}><button type="button" className="enf-item" onClick={() => abrir({ tipo: 'nota', problemaId: id, id: n.id })}>
