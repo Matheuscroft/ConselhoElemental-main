@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { loadComponent } from '../elemental/load-component.mjs';
 
 const { perfilDoExercicio, musculosPrincipais, distribuicaoDosPesos } = loadComponent('src/lib/workout/exercise-muscles.ts');
@@ -138,4 +140,18 @@ test('níveis relativos ao músculo mais trabalhado do período', () => {
   assert.equal(nivelDoMusculo(6, 9), 'medio');
   assert.equal(nivelDoMusculo(7, 9), 'muito');
   assert.equal(nivelDoMusculo(2, 0), 'nada');
+});
+
+test('a prévia do treino mostra os músculos do catálogo atual, em série inteira e meia série, sem percentual', () => {
+  const { PerfilDoExercicio } = loadComponent('src/components/fitness-kit/perfil-do-exercicio.tsx');
+  const html = (props) => renderToStaticMarkup(React.createElement(PerfilDoExercicio, props)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const supino = doCatalogo('strength-bench-press-barbell');
+  const texto = html({ definicao: supino, instancia: { muscleDistribution: [] }, modalidade: 'strength' });
+  assert.match(texto, /Série inteira: Peito médio e inferior, Peito superior/, 'a cópia vazia de um treino antigo não apaga o perfil');
+  assert.match(texto, /Meia série: Deltoide anterior, Tríceps/);
+  assert.doesNotMatch(texto, /%/);
+  assert.match(html({ definicao: doCatalogo('sport-run-continuous'), modalidade: 'running' }), /Minuto inteiro: .*Meio minuto: .*Também participa:/);
+  assert.match(html({ definicao: doCatalogo('yoga-balasana'), modalidade: 'yoga' }), /Alonga: Lombar, Glúteos Alonga também:/);
+  assert.match(html({ definicao: { source: 'custom', muscleDistribution: [] } }), /Perfil muscular não informado/);
+  assert.match(html({ definicao: supino, instancia: { muscleDistributionOverride: [{ muscleId: 'triceps', percentage: 100 }] } }), /Série inteira: Tríceps .*ajuste que você fez/);
 });
