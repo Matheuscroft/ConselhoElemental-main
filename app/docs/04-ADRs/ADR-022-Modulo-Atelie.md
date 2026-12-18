@@ -152,7 +152,7 @@ Duas tabelas por registro (ADR-005), como `study_items` e `study_records`.
 - "Arte ligada" na disciplina do Liceu e no trabalho do Ofício: só um campo no `data` de cada um, sem migração.
 - Subáreas novas de Arte (Canto, Artesanato, Audiovisual) e o novo nome de Pintura: só código.
 - **SQL aprovado por Matheus em 18/12/2026:** `20261218120000_sync_atelie.sql`, no molde do `sync_liceu`. Os seis `kind` de `art_items` (`arte`, `topico`, `obra`, `evento`, `midia`, `ideia`) já entram, para as fases 2 a 4 não pedirem outra migração; `art_records` só tem `sessao`. O espaço privado das fotos (fase 4) é outro SQL, mostrado antes de aplicar.
-- Na fase 1 o código usa `arte`, `obra` e `ideia` (`atelieItens`) e `sessao` (`atelieRegistros`). A migração só vai ao Supabase com o "sim" de Matheus para aplicar.
+- Na fase 1 o código usa `arte`, `obra` e `ideia` (`atelieItens`) e `sessao` (`atelieRegistros`). A migração `sync_atelie` foi aplicada no Supabase em 18/12/2026, com o "sim" de Matheus para o SQL.
 
 ## Fases
 
