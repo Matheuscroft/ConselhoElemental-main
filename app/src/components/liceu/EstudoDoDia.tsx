@@ -14,7 +14,7 @@ export function EstudoDoDia({ date }: { date: Date }) {
   const feitos = estudosDoDia(registros, dia);
   const nomes = new Map(itens.flatMap(item => item.kind === 'disciplina' ? [[item.id, item.nome] as const] : []));
   const grupos = cursosDe(itens).filter(curso => curso.situacao === 'cursando')
-    .map(curso => ({ curso, disciplinas: disciplinasDe(itens, curso.id).filter(item => item.situacao === 'cursando' && !item.idiomaId) }))
+    .map(curso => ({ curso, disciplinas: disciplinasDe(itens, curso.id).filter(item => item.situacao === 'cursando' && !item.idiomaId && !item.arteId) }))
     .filter(grupo => grupo.disciplinas.length);
   if (dia > dailyDateKey(new Date())) return <p className="liceu liceu-nota">O estudo se registra no dia, ou depois.</p>;
 

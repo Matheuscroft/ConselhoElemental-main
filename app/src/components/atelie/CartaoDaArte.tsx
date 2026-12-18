@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { tempo } from '@/components/liceu/comum';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
-import { SITUACOES_DA_ARTE, musaDe, obrasDe, tipoDe, type Arte, type ItemDoAtelie, type RegistroDoAtelie } from '@/lib/atelie/tipos';
+import { SITUACOES_DA_ARTE, musaDe, obrasDe, proximoEvento, tipoDe, type Arte, type ItemDoAtelie, type RegistroDoAtelie } from '@/lib/atelie/tipos';
 import '@/pages/liceu.css';
 import '@/pages/atelie.css';
 
@@ -15,10 +15,12 @@ export function minutosDaSemana(registros: readonly RegistroDoAtelie[], arteId: 
 /** A arte numa lista: nome, musa, horas da semana e obras em andamento. Abre a página da arte. */
 export function CartaoDaArte({ arte, itens, registros }: { arte: Arte; itens: readonly ItemDoAtelie[]; registros: readonly RegistroDoAtelie[] }) {
   const musa = musaDe(arte.musa), semana = minutosDaSemana(registros, arte.id);
+  const proximo = proximoEvento(itens, arte.id, dailyDateKey(new Date()));
   const emAndamento = obrasDe(itens, arte.id).filter(obra => obra.situacao === 'aprendendo').length;
   return <Link className="liceu-cartao atelie-cartao" to={`/atelie/${arte.id}`}>
     <strong>{arte.nome}</strong>
     <small>{[tipoDe(arte.tipo).nome, SITUACOES_DA_ARTE.find(item => item.id === arte.situacao)?.nome, musa ? `sob ${musa.nome}` : null].filter(Boolean).join(' · ')}</small>
+    {proximo && <small>Próximo: {proximo.titulo}, {proximo.dia.split('-').reverse().join('/')}</small>}
     <small>{semana ? `${tempo(semana)} nesta semana` : 'Nada nesta semana'}{emAndamento ? ` · ${emAndamento} obra${emAndamento > 1 ? 's' : ''} em andamento` : ''}</small>
   </Link>;
 }

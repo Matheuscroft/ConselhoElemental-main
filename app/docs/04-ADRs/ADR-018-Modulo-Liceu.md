@@ -48,6 +48,7 @@ Matheus quer acompanhar cursos, escola, faculdade e pós: **Curso → Período �
 6. **Concluir o curso:** só os 10% da Fundação da Terra sobre o que foi feito no app dentro dele, uma vez, sem o bônus automático das Grandes Obras. Curso cadastrado já concluído não paga.
 7. **Dia Impecável:** as aulas ficam fora (regra do Ofício). A sessão de estudo entra, como Idiomas.
 8. **Prana:** nada por enquanto.
+9. **Disciplina ligada a uma arte do Ateliê** ([ADR-022](ADR-022-Modulo-Atelie.md), aprovada por Matheus em 18/12/2026): a divisão **inverte**, 70% Fogo › Arte (na subárea da arte) e 30% Ar › Estudos, para a aula marcada "fui" e para os encargos da disciplina. A aula e o encargo guardam a subárea da arte no momento (`arteSub`), então trocar ou tirar a arte depois não reescreve o que já foi pago. **A sessão de estudo ou prática dessa disciplina paga no Ateliê**, uma vez só: o Liceu a recusa (como faz com Idiomas). Uma disciplina liga a Idiomas ou a uma arte, nunca às duas. A regra 3 do estudo segue valendo para as disciplinas sem arte.
 
 ## Como entra no motor
 
@@ -82,7 +83,7 @@ Duas tabelas por registro (ADR-005), como `finance_items` e `finance_entries`.
 |---|---|---|---|
 | `study_items` | `curso` | — | nome, tipo, instituição, modalidade, situação, início, previsão de término, esforço, cidade (IBGE), resumo anterior, data do cadastro, `resonanceClaimedAt` |
 | | `periodo` | curso | nome, ordem, início, fim |
-| | `disciplina` | período ou curso | nome, curso, área do tema, esforço (se diferente), situação, tentativa de, aproveitada de, idioma ligado, oculta |
+| | `disciplina` | período ou curso | nome, curso, área do tema, esforço (se diferente), situação, tentativa de, aproveitada de, idioma ligado, arte ligada, oculta |
 | | `horario` | disciplina | dia da semana, início, fim, sala, vale de, vale até |
 | | `recesso` | curso | de, até, nome |
 | | `licao` | disciplina | título, ordem, assistida em (vídeo; não paga) |

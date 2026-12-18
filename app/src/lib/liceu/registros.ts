@@ -9,7 +9,7 @@ import type { RegistroDeAula, RegistroDeEstudo, RegistroDoLiceu } from './tipos'
 export interface ParteDaConclusao { registroId: string; cursoId?: string; disciplinaId?: string; minutos: number; pontos: number }
 export interface ConclusaoDoLiceu { tipo: 'aulas' | 'estudo'; partes: ParteDaConclusao[] }
 export type TipoDeEncargo = 'prova' | 'trabalho' | 'tarefa' | 'recuperacao';
-export interface EncargoDoLiceu { tipo: TipoDeEncargo; areaTema: string; subarea: string; nota?: number; peso?: number; etapa?: number }
+export interface EncargoDoLiceu { tipo: TipoDeEncargo; areaTema: string; subarea: string; nota?: number; peso?: number; etapa?: number; arteSub?: string }
 
 export interface DiaDoLiceu { minutos: number; pontos: number; parcelas: XpShare[]; conclusao: ConclusaoDoLiceu }
 
@@ -20,7 +20,7 @@ export function diaDeAulas(registros: readonly RegistroDoLiceu[], dia: string): 
   const aulas = ordenados(registros.filter((item): item is RegistroDeAula => item.kind === 'aula' && item.dia === dia && item.marca === 'fui' && item.minutos > 0));
   if (!aulas.length) return null;
   const pontos = aulas.map(aula => pontosDaAula(aula.minutos, aula.esforco));
-  const parcelas = juntarParcelas(aulas.flatMap((aula, i) => dividirPorTema(pontos[i], aula.areaTema, aula.subarea)));
+  const parcelas = juntarParcelas(aulas.flatMap((aula, i) => dividirPorTema(pontos[i], aula.areaTema, aula.subarea, aula.arteSub)));
   if (!parcelas.length) return null;
   return {
     minutos: aulas.reduce((soma, aula) => soma + aula.minutos, 0), pontos: somaDasParcelas(parcelas), parcelas,

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { AppLayout } from '@/components/layout';
 import { JanelaDaArte } from '@/components/atelie/JanelaDaArte';
+import { PalcoDaArte } from '@/components/atelie/PalcoDaArte';
 import { PlanoDeEnsino, ParaRevisarNoAtelie } from '@/components/atelie/PlanoDeEnsino';
 import { SessoesDoDia } from '@/components/atelie/SessoesDoDia';
 import { dataCurta, tempo, tentar } from '@/components/liceu/comum';
@@ -44,6 +45,9 @@ export function AtelieArte() {
       <SessoesDoDia arteId={arte.id} date={new Date()} />
 
       <ParaRevisarNoAtelie artes={[arte]} />
+      <div className="ds-secao"><h2>Palco</h2></div>
+      <PalcoDaArte arte={arte} />
+
       <div className="ds-secao"><h2>Plano de ensino</h2></div>
       <PlanoDeEnsino arte={arte} />
 

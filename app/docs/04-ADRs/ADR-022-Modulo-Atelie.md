@@ -109,6 +109,15 @@ Eventos: apresentação, show, recital, mostra, exposição, audição, concurso
 - Evento marcado "foi trabalho" fica ligado ao Ofício e não paga aqui (regra 1).
 - Projeto grande (álbum, espetáculo, temporada, exposição individual) é uma **Grande Obra** ou **Jornada** que já existe, com os eventos e as sessões ligados. Não se cria motor paralelo.
 
+**Como ficou (fase 3, 18/12/2026):** sem SQL novo (o `kind` `evento` já entrava em `art_items`) e com os pontos aprovados.
+
+- **Evento do Palco** (`evento` em `art_items`, mais um encargo comum em `tasks` com `sourceModule: 'modulo_atelie'`, `sourceRefId` = id do evento): Fogo › Arte na subárea da arte, data no encargo, tempo de palco e esforço (o da arte, se não se disser outro). Editar o evento refaz o encargo; evento já concluído ou lançado no Ofício não se edita. Concluir e desfazer usam o encargo comum. Apagar a arte leva os eventos e os encargos.
+- **Ensaio ligado:** a sessão de ensaio pode citar o evento que prepara (`eventoId`); o valor dela não muda.
+- **Grande Obra ou Jornada:** o evento pode morar dentro de uma que já existe. O encargo entra nela e sai com o evento; o bônus de concluir é o dela.
+- **"Foi trabalho":** não cria encargo, não paga no Ateliê. O app oferece "Lançar no Ofício", que cria um turno avulso (`registrarTurnoAvulso`) no dia do evento, com o tempo de palco, e o Ofício paga. Apagar o turno devolve.
+- **Liceu:** a disciplina ganha "arte ligada" (`arteId`). A aula "fui" e os encargos dividem 70% Fogo › Arte e 30% Estudos (regra 9 do ADR-018). O estudo da disciplina ligada se registra no Ateliê; o Liceu recusa. O Ateliê mostra as aulas de hoje das disciplinas ligadas, sem pagar.
+- **Temporal:** o evento aparece como qualquer encargo com data.
+
 ### Evolução e ferramentas
 
 - **Evolução:** fotos de trabalhos e gravações da mesma obra ao longo do tempo, lado a lado, para comparar. Fotos num espaço privado, como as do Liceu (SQL a aprovar). Áudio e vídeo começam como link externo, porque pesam no armazenamento.

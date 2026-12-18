@@ -69,6 +69,7 @@ export interface Periodo { id: string; kind: 'periodo'; paiId: string; nome: str
 export interface Disciplina {
   id: string; kind: 'disciplina'; paiId: string; cursoId: string; nome: string; areaTema: string; esforco?: Esforco; situacao: SituacaoDaDisciplina;
   tentativaDe?: string; aproveitadaDe?: string; idiomaId?: string;
+  /** Uma arte do Ateliê (ADR-022): a aula paga aqui, dividida 70% Fogo › Arte e 30% Estudos; a sessão de estudo e prática paga no Ateliê. */ arteId?: string;
   /** A disciplina única de um curso curto: existe, mas a tela não mostra. */ oculta?: boolean;
   mediaMinima?: number; limiteDeFaltas?: number; /** Faltas de antes do cadastro, só para a conta do limite. */ faltasAntes?: number;
   motivoDaReprovacao?: 'nota' | 'falta';
@@ -90,6 +91,7 @@ export type Marca = 'fui' | 'faltei' | 'nao_teve';
 export interface RegistroDeAula {
   id: string; kind: 'aula'; paiId: string; cursoId: string; horarioId: string; dia: string; marca: Marca; minutos: number;
   areaTema: string; subarea: string; esforco: Esforco; conteudo?: string;
+  /** A subárea de Fogo da arte ligada no momento da marcação: com ela a divisão inverte. */ arteSub?: string;
 }
 /** Minutos estudados num dia. Sem `paiId`, é estudo sem disciplina dita (fica em Estudos). */
 export interface RegistroDeEstudo { id: string; kind: 'estudo'; paiId?: string; cursoId?: string; dia: string; minutos: number; areaTema?: string; subarea?: string }

@@ -397,6 +397,10 @@ export interface AppState {
   concluirCicloDoAtelie: (habit: Habit, date: Date, minutos: number, cronometrado: boolean) => number;
   desfazerCicloDoAtelie: (habit: Habit, date: Date) => void;
   acertarAtelie: () => void;
+  addEvento: (arteId: string, entrada: import('./atelie').EntradaDeEvento) => import('@/lib/atelie/tipos').Evento;
+  updateEvento: (id: string, entrada: import('./atelie').EntradaDeEvento) => void;
+  removerEvento: (id: string) => void;
+  lancarEventoNoOficio: (id: string, oficioId: string) => void;
   carregarMapaDaArte: (arteId: string, mapaId: string) => number;
   addTopicoDaArte: (arteId: string, entrada: import('./atelie').EntradaDeTopico) => import('@/lib/atelie/tipos').Topico;
   updateTopicoDaArte: (id: string, entrada: import('./atelie').EntradaDeTopico) => void;
@@ -450,6 +454,7 @@ export interface AppState {
   addExcecao: (oficioId: string, entrada: EntradaExcecao) => Excecao;
   removeExcecao: (id: string) => void;
   entrarNoPonto: (oficioId: string, date?: Date) => TurnoRegistrado;
+  registrarTurnoAvulso: (oficioId: string, dia: string, inicio: string, minutos: number) => TurnoRegistrado;
   pausarPonto: (oficioId: string, date?: Date) => void;
   voltarAoPonto: (oficioId: string, date?: Date) => void;
   sairDoPonto: (oficioId: string, date?: Date) => TurnoRegistrado | null;

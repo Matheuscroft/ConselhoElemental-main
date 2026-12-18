@@ -111,7 +111,26 @@ export interface Topico {
   trilha?: string; origem?: 'mapa' | 'proprio'; /** Tópico do mapa que a pessoa escondeu. */ oculto?: boolean;
   caixa?: number; proxima?: string;
 }
-export type ItemDoAtelie = Arte | Obra | Ideia | Topico;
+/** O Palco (fase 3). */
+export const TIPOS_DE_EVENTO = [
+  { id: 'apresentacao', nome: 'Apresentação' }, { id: 'show', nome: 'Show' }, { id: 'recital', nome: 'Recital' }, { id: 'mostra', nome: 'Mostra' },
+  { id: 'exposicao', nome: 'Exposição' }, { id: 'audicao', nome: 'Audição' }, { id: 'concurso', nome: 'Concurso' }, { id: 'publicacao', nome: 'Publicação de obra' },
+] as const;
+export type TipoDeEvento = typeof TIPOS_DE_EVENTO[number]['id'];
+export const PAPEIS_NO_EVENTO = [
+  { id: 'solo', nome: 'Solo' }, { id: 'grupo', nome: 'Em grupo' }, { id: 'convidado', nome: 'Convidado' }, { id: 'figurante', nome: 'Figurante' }, { id: 'organizacao', nome: 'Organização' },
+] as const;
+export type PapelNoEvento = typeof PAPEIS_NO_EVENTO[number]['id'];
+/**
+ * Um evento do Palco. Paga como encargo comum (`encargoId` é a tarefa em `tasks`), pelo tempo de palco e o esforço. Marcado
+ * `foiTrabalho`, não tem encargo: o pagamento é do Ofício (`oficioId` e `turnoId` ligam ao trabalho e ao turno criado).
+ * `projetoId` é uma Grande Obra ou Jornada que já existe; o encargo mora dentro dela. Prêmio, nota, público e vendas não pagam.
+ */
+export interface Evento {
+  id: string; kind: 'evento'; paiId: string; titulo: string; tipo: TipoDeEvento; dia: string; hora?: string; local?: string; papel: PapelNoEvento;
+  obraIds?: string[]; minutos: number; esforco: Esforco; foiTrabalho?: boolean; oficioId?: string; turnoId?: string; encargoId?: string; projetoId?: string;
+}
+export type ItemDoAtelie = Arte | Obra | Ideia | Topico | Evento;
 
 export type TipoDeSessao = 'pratica' | 'estudo' | 'criacao' | 'ensaio';
 export const TIPOS_DE_SESSAO: readonly { id: TipoDeSessao; nome: string; dica: string }[] = [
@@ -128,7 +147,7 @@ export const SECUNDARIAS = [
 /** Uma sessão de arte num dia. Subárea e sugestão ficam como na marcação: não se recalculam depois. */
 export interface RegistroDeSessao {
   id: string; kind: 'sessao'; paiId: string; dia: string; tipo: TipoDeSessao; minutos: number;
-  obraId?: string; /** O tópico do plano trabalhado (opcional). */ topicoId?: string; foco?: string;
+  obraId?: string; /** O tópico do plano trabalhado (opcional). */ topicoId?: string; /** O evento que o ensaio prepara (opcional). */ eventoId?: string; foco?: string;
   /** A secundária escolhida; sem ela vale a sugestão do tipo de sessão e da arte. */ secundaria?: string;
   /** A subárea de Fogo da arte no momento do registro. */ subarea: string;
   /** A sugestão da prática técnica da arte no momento do registro. */ pratica: typeof AREA_SAUDE_FISICA | typeof AREA_CASA;
@@ -137,6 +156,11 @@ export type RegistroDoAtelie = RegistroDeSessao;
 
 export const artesDe = (itens: readonly ItemDoAtelie[]) => itens.filter((item): item is Arte => item.kind === 'arte');
 export const obrasDe = (itens: readonly ItemDoAtelie[], arteId: string) => itens.filter((item): item is Obra => item.kind === 'obra' && item.paiId === arteId);
+export const eventosDe = (itens: readonly ItemDoAtelie[], arteId: string) => itens
+  .filter((item): item is Evento => item.kind === 'evento' && item.paiId === arteId)
+  .sort((a, b) => a.dia.localeCompare(b.dia) || (a.hora ?? '').localeCompare(b.hora ?? '') || a.id.localeCompare(b.id));
+/** O próximo evento de hoje em diante; `null` sem nenhum. */
+export const proximoEvento = (itens: readonly ItemDoAtelie[], arteId: string, hoje: string): Evento | null => eventosDe(itens, arteId).find(evento => evento.dia >= hoje) ?? null;
 export const topicosDe = (itens: readonly ItemDoAtelie[], arteId: string) => itens
   .filter((item): item is Topico => item.kind === 'topico' && item.paiId === arteId)
   .sort((a, b) => a.ordem - b.ordem || a.id.localeCompare(b.id));

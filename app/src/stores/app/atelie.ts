@@ -9,8 +9,8 @@ import { comEstado, revisado } from '@/lib/atelie/plano';
 import { diaDeArte, sessoesDoDia } from '@/lib/atelie/registros';
 import { BASE_DA_SESSAO, REGRA_DO_ATELIE } from '@/lib/atelie/pontos';
 import {
-  AREA_ARTE, SECUNDARIAS, TIPOS_DE_SESSAO, tipoDe,
-  type Arte, type Esforco, type EstadoDoTopico, type Ideia, type ItemDoAtelie, type NivelDoTopico, type Obra, type RegistroDeSessao, type RegistroDoAtelie, type SituacaoDaArte, type SituacaoDaObra, type TipoDeSessao, type Topico,
+  AREA_ARTE, PAPEIS_NO_EVENTO, SECUNDARIAS, TIPOS_DE_EVENTO, TIPOS_DE_SESSAO, tipoDe,
+  type Arte, type Esforco, type Evento, type EstadoDoTopico, type PapelNoEvento, type TipoDeEvento, type Ideia, type ItemDoAtelie, type NivelDoTopico, type Obra, type RegistroDeSessao, type RegistroDoAtelie, type SituacaoDaArte, type SituacaoDaObra, type TipoDeSessao, type Topico,
 } from '@/lib/atelie/tipos';
 import { applyCycleXpDelta } from '@/lib/cycles/reward-ledger';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
@@ -28,7 +28,10 @@ export interface EntradaDeArte {
   nome: string; tipo: string; situacao: SituacaoDaArte; esforco: Esforco;
   musa?: string; subarea?: string; dias?: number[]; minutos?: number; grupo?: string; resumoAnterior?: string; campos?: Record<string, string>;
 }
-export interface EntradaDeSessao { dia: string; tipo: TipoDeSessao; minutos: number; obraId?: string; topicoId?: string; foco?: string; secundaria?: string }
+export interface EntradaDeEvento {
+  titulo: string; tipo: TipoDeEvento; dia: string; hora?: string; local?: string; papel: PapelNoEvento; obraIds?: string[]; minutos: number; esforco?: Esforco; foiTrabalho?: boolean; projetoId?: string;
+}
+export interface EntradaDeSessao { dia: string; tipo: TipoDeSessao; minutos: number; obraId?: string; topicoId?: string; eventoId?: string; foco?: string; secundaria?: string }
 export interface EntradaDeTopico { titulo: string; nivel: NivelDoTopico; trilha?: string }
 export interface EntradaDeObra { titulo: string; situacao?: SituacaoDaObra; notas?: string; links?: string[] }
 
@@ -52,6 +55,43 @@ export function createAtelieSlice(set: StoreSet, get: StoreGet) {
   const guardar = (...novos: ItemDoAtelie[]) => set(state => ({ atelieItens: [...state.atelieItens, ...novos] }));
   const trocarRegistros = (tirar: (registro: RegistroDoAtelie) => boolean, novos: RegistroDoAtelie[] = []) =>
     set(state => ({ atelieRegistros: [...state.atelieRegistros.filter(registro => !tirar(registro)), ...novos] }));
+
+  /** O encargo do evento: um encargo comum da área Arte, na subárea da arte, com a data, o tempo de palco e o esforço. */
+  const dadosDoEncargo = (dona: Arte, evento: Evento) => ({
+    title: `${evento.titulo} · ${dona.nome}`, areaId: AREA_ARTE, subareaId: dona.subarea, dueDate: evento.dia,
+    effortLevel: evento.esforco, plannedTimeMinutes: evento.minutos,
+  });
+  const criarEncargo = (dona: Arte, evento: Evento): string => {
+    const novo = get().addTask({ ...dadosDoEncargo(dona, evento), ...(evento.projetoId ? { parentId: evento.projetoId } : {}) });
+    get().updateTask(novo.id, { sourceModule: MODULO_DO_ATELIE, sourceRefId: evento.id });
+    // Dentro de uma Jornada ou Grande Obra que já existe: o bônus de concluir é o dela, sem bônus do Ateliê.
+    const dentro = get().tasks.find(task => task.id === novo.id)!;
+    if (evento.projetoId) set(state => ({
+      quests: state.quests.map(quest => quest.id === evento.projetoId ? { ...quest, tasks: [...quest.tasks, dentro], itemOrder: [...quest.itemOrder, dentro.id] } : quest),
+      projects: state.projects.map(projeto => projeto.id === evento.projetoId ? { ...projeto, tasks: [...projeto.tasks, dentro] } : projeto),
+    }));
+    return novo.id;
+  };
+  const validarEvento = (arteId: string, entrada: EntradaDeEvento) => {
+    const titulo = texto(entrada.titulo, 160);
+    if (!titulo) throw new Error('Dê um nome ao evento.');
+    if (!TIPOS_DE_EVENTO.some(tipo => tipo.id === entrada.tipo)) throw new Error('Escolha o tipo do evento.');
+    if (!PAPEIS_NO_EVENTO.some(papel => papel.id === entrada.papel)) throw new Error('Escolha o seu papel.');
+    if (!chaveValida(entrada.dia)) throw new Error('Informe a data do evento.');
+    if (entrada.hora && !/^([01]\d|2[0-3]):[0-5]\d$/.test(entrada.hora)) throw new Error('Hora inválida.');
+    if (!Number.isInteger(entrada.minutos) || entrada.minutos < 1 || entrada.minutos > 1440) throw new Error('Informe o tempo de palco, em minutos.');
+    const esforco = (entrada.esforco ?? arte(arteId).esforco) as Esforco;
+    if (![1, 2, 3, 4, 5].includes(esforco)) throw new Error('Esforço inválido.');
+    const obras = new Set(get().atelieItens.filter(outro => outro.kind === 'obra' && outro.paiId === arteId).map(outro => outro.id));
+    const obraIds = [...new Set(entrada.obraIds ?? [])].filter(id => obras.has(id));
+    if (entrada.projetoId && !get().quests.some(q => q.id === entrada.projetoId) && !get().projects.some(p => p.id === entrada.projetoId)) throw new Error('Grande Obra ou Jornada não encontrada.');
+    return { titulo, esforco, obraIds };
+  };
+  const guardarEvento = (novo: Evento) => set(state => ({ atelieItens: state.atelieItens.map(outro => outro.id === novo.id ? novo : outro) }));
+  const descolarDaGrandeObra = (taskId: string) => set(state => ({
+    quests: state.quests.map(quest => quest.tasks.some(task => task.id === taskId) ? { ...quest, tasks: quest.tasks.filter(task => task.id !== taskId), itemOrder: quest.itemOrder.filter(outro => outro !== taskId) } : quest),
+    projects: state.projects.map(projeto => projeto.tasks.some(task => task.id === taskId) ? { ...projeto, tasks: projeto.tasks.filter(task => task.id !== taskId) } : projeto),
+  }));
 
   /** O id é fixo: dois aparelhos sem rede criam o mesmo ciclo, e a junção não paga o dia duas vezes. */
   const criarCiclo = (dados: Parameters<ReturnType<StoreGet>['addHabit']>[0], arteId: string): Habit => {
@@ -156,6 +196,7 @@ export function createAtelieSlice(set: StoreSet, get: StoreGet) {
 
     /** Tira a arte, as obras e as ideias. As sessões já feitas continuam pagas; o ciclo sai da rotina e o histórico fica. */
     removerArte: (id: string) => {
+      get().atelieItens.forEach(outro => { if (outro.kind === 'evento' && outro.paiId === id && outro.encargoId) { get().deleteTask(outro.encargoId); descolarDaGrandeObra(outro.encargoId); } });
       const dona = arte(id), obras = new Set(get().atelieItens.filter(outro => outro.kind === 'obra' && outro.paiId === id).map(outro => outro.id));
       acertarCiclo({ ...dona, situacao: 'deixei' });
       set(state => ({ atelieItens: state.atelieItens.filter(outro => outro.id !== id && !('paiId' in outro && (outro.paiId === id || obras.has(outro.paiId)))) }));
@@ -198,6 +239,52 @@ export function createAtelieSlice(set: StoreSet, get: StoreGet) {
     removerIdeia: (id: string) => {
       item<Ideia>(id, 'ideia', 'Ideia não encontrada.');
       set(state => ({ atelieItens: state.atelieItens.filter(outro => outro.id !== id) }));
+    },
+
+    // ---------- Palco (fase 3): o evento é um encargo comum; "foi trabalho" não paga aqui ----------
+
+    addEvento: (arteId: string, entrada: EntradaDeEvento): Evento => {
+      const dona = arte(arteId), { titulo, esforco, obraIds } = validarEvento(arteId, entrada);
+      const evento: Evento = limpo({
+        id: crypto.randomUUID(), kind: 'evento' as const, paiId: arteId, titulo, tipo: entrada.tipo, dia: entrada.dia, hora: entrada.hora, local: texto(entrada.local, 160), papel: entrada.papel,
+        obraIds: obraIds.length ? obraIds : undefined, minutos: entrada.minutos, esforco, foiTrabalho: entrada.foiTrabalho ? true : undefined, projetoId: entrada.foiTrabalho ? undefined : entrada.projetoId,
+      });
+      guardar(evento);
+      if (!evento.foiTrabalho) trocar({ ...evento, encargoId: criarEncargo(dona, evento) });
+      return get().atelieItens.find(outro => outro.id === evento.id) as Evento;
+    },
+    /** Mudar o evento muda o encargo junto. Um evento já concluído não se edita: desfaça o encargo antes. */
+    updateEvento: (id: string, entrada: EntradaDeEvento) => {
+      const atual = item<Evento>(id, 'evento', 'Evento não encontrado.'), dona = arte(atual.paiId);
+      const tarefa = atual.encargoId ? get().tasks.find(task => task.id === atual.encargoId) : undefined;
+      if (tarefa?.isCompleted) throw new Error('Esse evento já foi concluído. Desfaça o encargo para editar.');
+      if (atual.turnoId && get().workShifts.some(turno => turno.id === atual.turnoId)) throw new Error('Esse evento já foi lançado no Ofício. Apague o turno para editar.');
+      const { titulo, esforco, obraIds } = validarEvento(atual.paiId, entrada);
+      const novo: Evento = limpo({
+        ...atual, titulo, tipo: entrada.tipo, dia: entrada.dia, hora: entrada.hora, local: texto(entrada.local, 160), papel: entrada.papel, obraIds: obraIds.length ? obraIds : undefined,
+        minutos: entrada.minutos, esforco, foiTrabalho: entrada.foiTrabalho ? true : undefined, projetoId: entrada.foiTrabalho ? undefined : entrada.projetoId, encargoId: undefined,
+        oficioId: entrada.foiTrabalho ? atual.oficioId : undefined, turnoId: entrada.foiTrabalho ? atual.turnoId : undefined,
+      });
+      if (tarefa) { get().deleteTask(tarefa.id); descolarDaGrandeObra(tarefa.id); }
+      guardarEvento(novo);
+      if (!novo.foiTrabalho) trocar({ ...novo, encargoId: criarEncargo(dona, novo) });
+    },
+    removerEvento: (id: string) => {
+      const evento = item<Evento>(id, 'evento', 'Evento não encontrado.');
+      if (evento.turnoId && get().workShifts.some(turno => turno.id === evento.turnoId)) throw new Error('Esse evento já foi lançado no Ofício. Apague o turno primeiro.');
+      if (evento.encargoId) { get().deleteTask(evento.encargoId); descolarDaGrandeObra(evento.encargoId); }
+      set(state => ({
+        atelieItens: state.atelieItens.filter(outro => outro.id !== id),
+        atelieRegistros: state.atelieRegistros.map(registro => registro.kind === 'sessao' && registro.eventoId === id ? limpo({ ...registro, eventoId: undefined }) : registro),
+      }));
+    },
+    /** O app oferece criar o registro no Ofício: um turno no dia do evento, com o tempo de palco. Paga no Ofício, não aqui. */
+    lancarEventoNoOficio: (id: string, oficioId: string) => {
+      const evento = item<Evento>(id, 'evento', 'Evento não encontrado.');
+      if (!evento.foiTrabalho) throw new Error('Marque o evento como "foi trabalho" antes.');
+      if (evento.turnoId && get().workShifts.some(turno => turno.id === evento.turnoId)) throw new Error('Esse evento já está no Ofício.');
+      const turno = get().registrarTurnoAvulso(oficioId, evento.dia, evento.hora ?? '20:00', evento.minutos);
+      trocar({ ...evento, oficioId, turnoId: turno.id });
     },
 
     // ---------- plano de ensino (fase 2): nada aqui paga ----------
@@ -275,6 +362,10 @@ export function createAtelieSlice(set: StoreSet, get: StoreGet) {
         const obra = item<Obra>(entrada.obraId, 'obra', 'Obra não encontrada.');
         if (obra.paiId !== arteId) throw new Error('Essa obra é de outra arte.');
       }
+      if (entrada.eventoId) {
+        const evento = item<Evento>(entrada.eventoId, 'evento', 'Evento não encontrado.');
+        if (evento.paiId !== arteId) throw new Error('Esse evento é de outra arte.');
+      }
       if (entrada.topicoId) {
         const topico = item<Topico>(entrada.topicoId, 'topico', 'Tópico não encontrado.');
         if (topico.paiId !== arteId) throw new Error('Esse tópico é de outra arte.');
@@ -282,7 +373,7 @@ export function createAtelieSlice(set: StoreSet, get: StoreGet) {
       if (entrada.secundaria && !SECUNDARIAS.some(opcao => opcao.id === entrada.secundaria)) throw new Error('Escolha onde cabe a parte de fora de Fogo.');
       const registro: RegistroDeSessao = limpo({
         id: crypto.randomUUID(), kind: 'sessao', paiId: arteId, dia, tipo: entrada.tipo, minutos: Math.round(entrada.minutos),
-        obraId: entrada.obraId, topicoId: entrada.topicoId, foco: texto(entrada.foco, 200), secundaria: entrada.tipo === 'ensaio' ? undefined : entrada.secundaria,
+        obraId: entrada.obraId, topicoId: entrada.topicoId, eventoId: entrada.eventoId, foco: texto(entrada.foco, 200), secundaria: entrada.tipo === 'ensaio' ? undefined : entrada.secundaria,
         subarea: dona.subarea, pratica: tipoDe(dona.tipo).pratica,
       });
       // Uma arte que ainda era "quero começar" ou estava pausada volta a praticar ao registrar uma sessão.

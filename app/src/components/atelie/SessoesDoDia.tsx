@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { tempo, tentar } from '@/components/liceu/comum';
 import { sessoesDoDia } from '@/lib/atelie/registros';
 import { secundariaSugerida } from '@/lib/atelie/pontos';
-import { SECUNDARIAS, TIPOS_DE_SESSAO, obrasDe, tipoDe, topicosDe, type TipoDeSessao } from '@/lib/atelie/tipos';
+import { SECUNDARIAS, TIPOS_DE_SESSAO, eventosDe, obrasDe, tipoDe, topicosDe, type TipoDeSessao } from '@/lib/atelie/tipos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { useAppStore } from '@/stores/appStore';
 import '@/pages/liceu.css';
@@ -13,7 +13,7 @@ const NOMES = new Map(TIPOS_DE_SESSAO.map(tipo => [tipo.id, tipo.nome]));
 /** As sessões de uma arte num dia e o formulário para registrar outra. O ciclo da arte é um só: os pontos saem da soma do dia. */
 export function SessoesDoDia({ arteId, date }: { arteId: string; date: Date }) {
   const itens = useAppStore(state => state.atelieItens), registros = useAppStore(state => state.atelieRegistros);
-  const [tipo, setTipo] = useState<TipoDeSessao>('pratica'), [minutos, setMinutos] = useState('30'), [obraId, setObraId] = useState(''), [topicoId, setTopicoId] = useState('');
+  const [tipo, setTipo] = useState<TipoDeSessao>('pratica'), [minutos, setMinutos] = useState('30'), [obraId, setObraId] = useState(''), [topicoId, setTopicoId] = useState(''), [eventoId, setEventoId] = useState('');
   const [secundaria, setSecundaria] = useState(''), [foco, setFoco] = useState(''), [erro, setErro] = useState('');
   const dia = dailyDateKey(date), arte = itens.find(item => item.id === arteId && item.kind === 'arte');
   if (!arte || arte.kind !== 'arte') return null;
@@ -21,6 +21,7 @@ export function SessoesDoDia({ arteId, date }: { arteId: string; date: Date }) {
   const feitas = sessoesDoDia(registros, arteId, dia), obras = obrasDe(itens, arteId);
   const sugerida = secundariaSugerida(tipo, tipoDe(arte.tipo).pratica);
   const nomeDaObra = new Map(obras.map(obra => [obra.id, obra.titulo]));
+  const proximos = eventosDe(itens, arteId).filter(item => item.dia >= dailyDateKey(new Date()) && !item.foiTrabalho);
   const topicos = topicosDe(itens, arteId).filter(item => !item.oculto && item.estado !== 'domino');
 
   return <div className="liceu atelie liceu-form">
@@ -30,7 +31,7 @@ export function SessoesDoDia({ arteId, date }: { arteId: string; date: Date }) {
     </li>)}</ul>}
     <form className="liceu-form" onSubmit={evento => {
       evento.preventDefault();
-      setErro(tentar(() => useAppStore.getState().registrarSessao(arteId, { dia, tipo, minutos: Number(minutos), obraId: obraId || undefined, topicoId: topicoId || undefined, foco, secundaria: secundaria || undefined })));
+      setErro(tentar(() => useAppStore.getState().registrarSessao(arteId, { dia, tipo, minutos: Number(minutos), obraId: obraId || undefined, topicoId: topicoId || undefined, eventoId: tipo === 'ensaio' && eventoId ? eventoId : undefined, foco, secundaria: secundaria || undefined })));
     }}>
       <div className="liceu-duas">
         <label>Tipo<select value={tipo} onChange={e => setTipo(e.target.value as TipoDeSessao)}>{TIPOS_DE_SESSAO.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</select>
@@ -39,6 +40,8 @@ export function SessoesDoDia({ arteId, date }: { arteId: string; date: Date }) {
       </div>
       {obras.length > 0 && <label>Obra (opcional)<select value={obraId} onChange={e => setObraId(e.target.value)}>
         <option value="">Nenhuma</option>{obras.map(obra => <option key={obra.id} value={obra.id}>{obra.titulo}</option>)}</select></label>}
+      {tipo === 'ensaio' && proximos.length > 0 && <label>Ensaio para o evento (opcional)<select value={eventoId} onChange={e => setEventoId(e.target.value)}>
+        <option value="">Nenhum</option>{proximos.map(evento => <option key={evento.id} value={evento.id}>{evento.titulo}</option>)}</select></label>}
       {topicos.length > 0 && <label>Tópico do plano (opcional)<select value={topicoId} onChange={e => setTopicoId(e.target.value)}>
         <option value="">Nenhum</option>{topicos.map(topico => <option key={topico.id} value={topico.id}>{topico.titulo}</option>)}</select></label>}
       <label>Foco (opcional)<input value={foco} onChange={e => setFoco(e.target.value)} maxLength={200} placeholder="Escalas, sombra, cena 3…" /></label>

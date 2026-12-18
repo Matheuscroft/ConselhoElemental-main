@@ -30,6 +30,8 @@ export function BlocoDaDisciplina({ curso, disciplina }: { curso: Curso; discipl
     .sort((a, b) => quando(a).localeCompare(quando(b)) || a.title.localeCompare(b.title));
   const proxima = licoes.find(item => !item.assistidaEm);
   const idioma = idiomas.find(item => item.id === disciplina.idiomaId);
+  const artes = useAppStore(state => state.atelieItens).filter(item => item.kind === 'arte');
+  const arte = artes.find(item => item.id === disciplina.arteId);
 
   return <div className="liceu-form">
     <div className="liceu-duas">
@@ -50,11 +52,16 @@ export function BlocoDaDisciplina({ curso, disciplina }: { curso: Curso; discipl
         <option value="">O do curso</option>
         {ESFORCOS.map((rotulo, i) => <option key={rotulo} value={i + 1}>{rotulo}</option>)}
       </select></label>
+      {artes.length > 0 && !disciplina.idiomaId && <label>Ligar a uma arte do Ateliê<select value={arte ? disciplina.arteId : ''} onChange={e => rodar(() => loja.updateDisciplina(disciplina.id, { arteId: e.target.value || undefined }))}>
+        <option value="">Sem ligação</option>
+        {artes.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}
+      </select></label>}
       {curso.tipo === 'idiomas' && idiomas.length > 0 && <label>Ligar a Idiomas<select value={disciplina.idiomaId ?? ''} onChange={e => rodar(() => loja.updateDisciplina(disciplina.id, { idiomaId: e.target.value || undefined }))}>
         <option value="">Sem ligação</option>
         {idiomas.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}
       </select></label>}
     </div>
+    {arte && <small>As aulas dessa disciplina pagam aqui, 70% em Fogo › {arte.nome} e 30% em Estudos. O estudo e a prática se registram em <Link className="ds-elo" to={`/atelie/${arte.id}`}>{arte.nome}</Link>, que paga uma vez só.</small>}
     {idioma && <small>O estudo de {idioma.nome} se registra em <Link className="ds-elo" to={`/idiomas/${idioma.id}`}>Idiomas</Link>, que paga uma vez só. Nesta semana: {tempo(minutosNaSemana(habits, idioma.id))}.</small>}
 
     <details open={horarios.length === 0 && !licoes.length}>
