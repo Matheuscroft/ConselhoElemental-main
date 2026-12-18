@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 17/12/2026 · `c6509df` · Enfermaria: vários exames na mesma ida, um por linha, viram um encargo cada e pagam cada um (sangue e fezes são dois; o nome do exame não sai da Enfermaria). Santuário: o painel não tem mais limite de linhas. Sem SQL.
 - 17/12/2026 · `c60c015` · Enfermaria, ajustes da fase 1: especialidades com os nomes da lista do CFM (Resolução 2.472/2026) e sete novas, olhos, ouvidos, nariz e boca tocáveis no boneco, "Retirar o consentimento" em Privacidade e dados, confirmação ao dispensar um retorno e o título Enfermaria na página de um problema. Sem pontos novos e sem SQL.
 - 17/12/2026 · `ce6ad95` · Enfermaria, saúde pelo mapa do corpo (fase 1): página `/enfermaria` com boneco de frente e de costas, quem cuida de cada parte, problemas com situação, consultas, exames e sessões (o único vira encargo, o que se repete vira ciclo de base 5; só "Fui" paga e o dia cancelado sai dos marcos), retornos a marcar, Temporal e cartão no Santuário sem detalhe de saúde, aviso de privacidade, exportar e apagar tudo. Migração `sync_enfermaria` já aplicada.
 - 17/12/2026 · `9c5f8fa` · Temporal: a grade da semana mostra os rolês combinados e as datas do Laços, e o dia deixa de aparecer como "livre".
