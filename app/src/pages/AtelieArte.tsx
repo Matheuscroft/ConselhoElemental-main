@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { AppLayout } from '@/components/layout';
 import { JanelaDaArte } from '@/components/atelie/JanelaDaArte';
@@ -14,6 +16,11 @@ import { useAppStore } from '@/stores/appStore';
 import { Seletor } from '@/components/ui/Seletor';
 import './liceu.css';
 import './atelie.css';
+
+/** Cada parte da página da arte numa moldura, com o título ornado. */
+function Secao({ id, titulo, children }: { id: string; titulo: string; children: ReactNode }) {
+  return <section className="ds-moldura" aria-labelledby={`atelie-${id}`}><h2 id={`atelie-${id}`} className="ds-titulo-ornado">{titulo}</h2>{children}</section>;
+}
 
 /** Uma arte (ADR-022): as sessões de hoje, o repertório, as ideias e o que já foi feito. */
 export function AtelieArte() {
@@ -31,69 +38,64 @@ export function AtelieArte() {
 
   return <AppLayout>
     <div className="elemental-system liceu atelie">
-      <header className="liceu-topo">
-        <Link className="ds-elo" to="/atelie">Ateliê</Link>
+      <nav aria-label="Navegação do Ateliê"><Link className="ds-elo" to="/atelie"><ArrowLeft size={16} aria-hidden="true" />Ateliê</Link></nav>
+      <header className="ds-topo-guia">
         <h1>{arte.nome}</h1>
         <p>{[info.nome, SITUACOES_DA_ARTE.find(item => item.id === arte.situacao)?.nome, arte.grupo].filter(Boolean).join(' · ')}</p>
         {musa && <p className="atelie-musa">{musa.nome} protege {musa.de}.</p>}
         {arte.dias?.length ? <p>{resumoDaAgenda({ type: 'WEEKLY', config: { daysOfWeek: arte.dias } })} · {arte.minutos ?? 30} min</p> : <p>Sem dias marcados: a arte não é cobrada em nenhum dia.</p>}
       </header>
-      <div className="liceu-acoes">
+      <div className="atelie-acao">
         <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setEditar(true)}>Editar</button>
         <button type="button" className="ds-elo" onClick={() => {
           if (window.confirm(`Tirar "${arte.nome}"? As sessões já feitas continuam valendo.`)) { descartar([...midiasDe(itens, arte.id), ...obras.flatMap(obra => midiasDe(itens, obra.id))]); useAppStore.getState().removerArte(arte.id); navigate('/atelie'); }
         }}>Tirar do Ateliê</button>
       </div>
 
-      <div className="ds-secao"><h2>Sessão de hoje</h2></div>
-      <SessoesDoDia arteId={arte.id} date={new Date()} />
+      <Secao id="sessao" titulo="Sessão de hoje"><SessoesDoDia arteId={arte.id} date={new Date()} /></Secao>
 
       <ParaRevisarNoAtelie artes={[arte]} />
-      <div className="ds-secao"><h2>Palco</h2></div>
-      <PalcoDaArte arte={arte} />
+      <Secao id="palco" titulo="Palco"><PalcoDaArte arte={arte} /></Secao>
 
-      <div className="ds-secao"><h2>Plano de ensino</h2></div>
-      <PlanoDeEnsino arte={arte} />
+      <Secao id="plano" titulo="Plano de ensino"><PlanoDeEnsino arte={arte} /></Secao>
 
-      <div className="ds-secao"><h2>Repertório e obras</h2></div>
-      {obras.length > 0 && <ul className="liceu-lista" style={{ gap: 0 }}>{obras.map(obra => <li key={obra.id} className="liceu-linha">
-        <span>{obra.titulo}</span>
-        <Seletor rotulo={`Situação de ${obra.titulo}`} value={obra.situacao} onChange={valor => useAppStore.getState().updateObra(obra.id, { titulo: obra.titulo, situacao: valor as SituacaoDaObra, notas: obra.notas, links: obra.links })}
-          opcoes={SITUACOES_DA_OBRA.map(item => ({ valor: item.id, rotulo: item.nome }))} />
-        <button type="button" className="ds-elo" aria-label={`Tirar ${obra.titulo}`} onClick={() => { descartar(midiasDe(itens, obra.id)); useAppStore.getState().removerObra(obra.id); }}>Tirar</button>
-      </li>)}</ul>}
-      <form className="liceu-form" onSubmit={evento => { evento.preventDefault(); const falha = tentar(() => useAppStore.getState().addObra(arte.id, { titulo })); setErro(falha); if (!falha) setTitulo(''); }}>
-        <label>Nova obra (música, coreografia, cena, desenho, poema)<input value={titulo} onChange={e => setTitulo(e.target.value)} maxLength={160} /></label>
-        <button type="submit" className="ds-botao" data-tipo="secundario">Adicionar</button>
-      </form>
+      <Secao id="repertorio" titulo="Repertório e obras">
+        {obras.length > 0 && <ul className="liceu-lista" style={{ gap: 0 }}>{obras.map(obra => <li key={obra.id} className="liceu-linha">
+          <span>{obra.titulo}</span>
+          <Seletor rotulo={`Situação de ${obra.titulo}`} value={obra.situacao} onChange={valor => useAppStore.getState().updateObra(obra.id, { titulo: obra.titulo, situacao: valor as SituacaoDaObra, notas: obra.notas, links: obra.links })}
+            opcoes={SITUACOES_DA_OBRA.map(item => ({ valor: item.id, rotulo: item.nome }))} />
+          <button type="button" className="ds-elo" aria-label={`Tirar ${obra.titulo}`} onClick={() => { descartar(midiasDe(itens, obra.id)); useAppStore.getState().removerObra(obra.id); }}>Tirar</button>
+        </li>)}</ul>}
+        <form className="liceu-form" onSubmit={evento => { evento.preventDefault(); const falha = tentar(() => useAppStore.getState().addObra(arte.id, { titulo })); setErro(falha); if (!falha) setTitulo(''); }}>
+          <label className="ds-campo"><span>Nova obra (música, coreografia, cena, desenho, poema)</span><input value={titulo} onChange={e => setTitulo(e.target.value)} maxLength={160} /></label>
+          <button type="submit" className="ds-botao" data-tipo="secundario">Adicionar</button>
+        </form>
+      </Secao>
 
-      <div className="ds-secao"><h2>Evolução</h2></div>
-      <Evolucao arte={arte} />
+      <Secao id="evolucao" titulo="Evolução"><Evolucao arte={arte} /></Secao>
 
-      <div className="ds-secao"><h2>Ferramentas</h2></div>
-      <Ferramentas arte={arte} />
+      <Secao id="ferramentas" titulo="Ferramentas"><Ferramentas arte={arte} /></Secao>
 
-      <div className="ds-secao"><h2>Diário de ideias</h2></div>
-      {ideias.length > 0 && <ul className="liceu-lista" style={{ gap: 0 }}>{ideias.map(item => <li key={item.id} className="liceu-linha">
-        <span>{dataCurta(item.dia)} · {item.texto}</span>
-        <button type="button" className="ds-elo" aria-label="Apagar ideia" onClick={() => useAppStore.getState().removerIdeia(item.id)}>Apagar</button>
-      </li>)}</ul>}
-      <form className="liceu-form" onSubmit={evento => { evento.preventDefault(); const falha = tentar(() => useAppStore.getState().addIdeia(arte.id, ideia)); setErro(falha); if (!falha) setIdeia(''); }}>
-        <label>Uma ideia rápida (não pontua)<textarea value={ideia} onChange={e => setIdeia(e.target.value)} maxLength={2000} /></label>
-        <button type="submit" className="ds-botao" data-tipo="secundario">Guardar</button>
-      </form>
-      {erro && <p className="liceu-erro" role="alert">{erro}</p>}
+      <Secao id="ideias" titulo="Diário de ideias">
+        {ideias.length > 0 && <ul className="liceu-lista" style={{ gap: 0 }}>{ideias.map(item => <li key={item.id} className="liceu-linha">
+          <span>{dataCurta(item.dia)} · {item.texto}</span>
+          <button type="button" className="ds-elo" aria-label="Apagar ideia" onClick={() => useAppStore.getState().removerIdeia(item.id)}>Apagar</button>
+        </li>)}</ul>}
+        <form className="liceu-form" onSubmit={evento => { evento.preventDefault(); const falha = tentar(() => useAppStore.getState().addIdeia(arte.id, ideia)); setErro(falha); if (!falha) setIdeia(''); }}>
+          <label className="ds-campo"><span>Uma ideia rápida (não pontua)</span><textarea value={ideia} onChange={e => setIdeia(e.target.value)} maxLength={2000} /></label>
+          <button type="submit" className="ds-botao" data-tipo="secundario">Guardar</button>
+        </form>
+        {erro && <p className="liceu-erro" role="alert">{erro}</p>}
+      </Secao>
 
-      {recentes.length > 0 && <>
-        <div className="ds-secao"><h2>Sessões recentes</h2></div>
+      {recentes.length > 0 && <Secao id="recentes" titulo="Sessões recentes">
         <ul className="liceu-lista" style={{ gap: 0 }}>{recentes.map(item => <li key={item.id} className="liceu-linha"><span>{dataCurta(item.dia)} · {nomes.get(item.tipo)} · {tempo(item.minutos)}</span></li>)}</ul>
-      </>}
+      </Secao>}
 
-      {(campos.length > 0 || arte.resumoAnterior) && <>
-        <div className="ds-secao"><h2>Sobre a arte</h2></div>
+      {(campos.length > 0 || arte.resumoAnterior) && <Secao id="sobre" titulo="Sobre a arte">
         {campos.map(campo => <p key={campo.id} className="liceu-nota"><strong>{campo.rotulo}:</strong> {arte.campos![campo.id]}</p>)}
         {arte.resumoAnterior && <p className="liceu-nota"><strong>Antes do cadastro (não pontua):</strong> {arte.resumoAnterior}</p>}
-      </>}
+      </Secao>}
     </div>
     <JanelaDaArte aberta={editar} arte={arte} aoFechar={() => setEditar(false)} aoSalvar={() => setEditar(false)} />
   </AppLayout>;

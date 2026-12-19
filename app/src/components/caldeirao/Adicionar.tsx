@@ -133,9 +133,9 @@ export function Adicionar({ refeicao, dia, meta, aoFechar }: { refeicao: Refeica
       {modo === 'descrever' && erro && <p className="caldeirao-erro" role="alert">{erro}</p>}
       {modo === 'rapido' && <form className="caldeirao-form" noValidate onSubmit={rapido}>
         <p className="caldeirao-dica">Para restaurante ou festa, quando não dá para saber os detalhes.</p>
-        <label>Calorias (kcal)<input name="kcal" inputMode="decimal" required /></label>
-        <label>Proteína em g (opcional)<input name="proteina" inputMode="decimal" /></label>
-        <label>Nome (opcional)<input name="nome" maxLength={80} placeholder="Almoço fora" /></label>
+        <label className="ds-campo"><span>Calorias (kcal)</span><input name="kcal" inputMode="decimal" required /></label>
+        <label className="ds-campo"><span>Proteína em g (opcional)</span><input name="proteina" inputMode="decimal" /></label>
+        <label className="ds-campo"><span>Nome (opcional)</span><input name="nome" maxLength={80} placeholder="Almoço fora" /></label>
         {erro && <p className="caldeirao-erro" role="alert">{erro}</p>}
         <button type="submit" className="ds-botao" data-tipo="primario">Lançar</button>
       </form>}
@@ -179,8 +179,8 @@ function Quanto({ item, favorito, anterior, aoVoltar, aoLancar }: {
     </div>
     <h3>{item.nome}</h3>
     <div className="caldeirao-quanto">
-      <label>Quantidade<input inputMode="decimal" value={quantidade} onChange={event => setQuantidade(event.target.value)} /></label>
-      <label>Medida<Seletor rotulo="Medida" value={medida === undefined ? '' : String(medida)} onChange={valor => {
+      <label className="ds-campo"><span>Quantidade</span><input inputMode="decimal" value={quantidade} onChange={event => setQuantidade(event.target.value)} /></label>
+      <label className="ds-campo"><span>Medida</span><Seletor rotulo="Medida" value={medida === undefined ? '' : String(medida)} onChange={valor => {
         const nova = valor === '' ? undefined : Number(valor);
         setMedida(nova); setQuantidade(nova === undefined ? '100' : '1');
       }} opcoes={[{ valor: '', rotulo: item.base === 'g' ? 'gramas' : 'ml' }, ...item.medidas.map((opcao, i) => ({ valor: String(i), rotulo: opcao.nome, detalhe: `${n(opcao.quantidade)} ${item.base}` }))]} /></label>

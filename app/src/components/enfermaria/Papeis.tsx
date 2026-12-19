@@ -125,8 +125,8 @@ export function FormDeReceita({ id, problemaId, aoSalvar }: { id?: string; probl
 
   return <form className="enf-form" onSubmit={e => { e.preventDefault(); if (guardar()) aoSalvar(); }}>
     <div className="enf-duas">
-      <label>Dia da receita<CampoDeData rotulo="Dia da receita" required max={hoje} value={dia} onChange={valor => { setDia(valor); setErro(''); }} /></label>
-      <label>Vale até (opcional)<CampoDeData rotulo="Vale até" min={dia || undefined} value={validade} onChange={valor => { setValidade(valor); setErro(''); }} /></label>
+      <label className="ds-campo"><span>Dia da receita</span><CampoDeData rotulo="Dia da receita" required max={hoje} value={dia} onChange={valor => { setDia(valor); setErro(''); }} /></label>
+      <label className="ds-campo"><span>Vale até (opcional)</span><CampoDeData rotulo="Vale até" min={dia || undefined} value={validade} onChange={valor => { setValidade(valor); setErro(''); }} /></label>
     </div>
     <EscolherProfissional valor={profissionalId} aoMudar={setProfissionalId} />
     <EscolherEspecialidade valor={esp} aoMudar={setEsp} parte={problemasDe(estado.itens).find(p => p.id === problemas[0])?.local} />
@@ -138,7 +138,7 @@ export function FormDeReceita({ id, problemaId, aoSalvar }: { id?: string; probl
       <button type="button" className="ds-elo" onClick={naBotica}>Cadastrar {NA_BOTICA}</button>
       <small>Guarda a receita e abre o assistente {DA_BOTICA}. O item novo volta ligado a ela. O app não lê a receita nem preenche dose.</small>
     </fieldset>
-    <label>Anotação (opcional)<textarea value={texto} maxLength={4000} onChange={e => setTexto(e.target.value)} /></label>
+    <label className="ds-campo"><span>Anotação (opcional)</span><textarea value={texto} maxLength={4000} onChange={e => setTexto(e.target.value)} /></label>
     {atual ? <Arquivos registroId={atual.id} arquivos={atual.arquivos ?? []} /> : <p className="enf-nota">Depois de guardar, dá para juntar a foto ou o PDF da receita.</p>}
     <Erro texto={erro} />
     <button type="submit" className="ds-botao" data-tipo="primario">Guardar</button>
@@ -158,8 +158,8 @@ export function FormDeResultado({ id, aoSalvar }: { id: string; aoSalvar: () => 
     try { loja().guardarResultadoDoExame(id, { resultado, resultadoEm: em || undefined }); aoSalvar(); } catch (falha) { setErro(erroDe(falha)); }
   }}>
     <p className="enf-nota">{[exame.exame, exame.dia && `feito ${quando(exame.dia, hoje)}`].filter(Boolean).join(' · ') || tituloDoAtendimento(exame)}</p>
-    <label>Saiu em (opcional)<CampoDeData rotulo="Saiu em" max={hoje} value={em} onChange={valor => { setEm(valor); setErro(''); }} /></label>
-    <label>O que veio no resultado<textarea rows={5} value={resultado} maxLength={8000} onChange={e => setResultado(e.target.value)} />
+    <label className="ds-campo"><span>Saiu em (opcional)</span><CampoDeData rotulo="Saiu em" max={hoje} value={em} onChange={valor => { setEm(valor); setErro(''); }} /></label>
+    <label className="ds-campo"><span>O que veio no resultado</span><textarea rows={5} value={resultado} maxLength={8000} onChange={e => setResultado(e.target.value)} />
       <small>Escreva como quiser. O app não diz se um valor está bom ou ruim: isso é com quem pediu o exame.</small></label>
     <Arquivos registroId={exame.id} arquivos={exame.arquivos ?? []} />
     <Erro texto={erro} />
@@ -184,8 +184,8 @@ function LinhaDeReceita({ receita }: { receita: Receita }) {
 export function ReceitasDoProblema({ problemaId }: { problemaId: string }) {
   const { registros } = useEnfermaria(), abrir = useAbrirJanela();
   const lista = receitasOrdenadas(registros).filter(r => r.problemas.includes(problemaId));
-  return <section className="enf-cartao">
-    <div className="enf-cabeca"><h2>Receitas</h2><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'receita', problemaId })}>Nova receita</button></div>
+  return <section className="ds-moldura enf-secao">
+    <h2 className="ds-titulo-ornado">Receitas</h2><div className="enf-acao"><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'receita', problemaId })}>Nova receita</button></div>
     {lista.length ? <ul className="enf-lista">{lista.map(r => <LinhaDeReceita key={r.id} receita={r} />)}</ul>
       : <p className="enf-nota">Receitas deste problema, com os itens {DA_BOTICA} que nasceram delas.</p>}
   </section>;
@@ -200,8 +200,8 @@ export function TratamentoDoProblema({ problemaId }: { problemaId: string }) {
   const problema = problemasDe(itens).find(p => p.id === problemaId);
   if (!problema) return null;
   const { elixires, ciclos } = tratamentoDoProblema(problema, registros, botica, habits as unknown as Habit[], hoje);
-  return <section className="enf-cartao">
-    <div className="enf-cabeca"><h2>Tratamento</h2><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'tratamento', problemaId })}>Ligar</button></div>
+  return <section className="ds-moldura enf-secao">
+    <h2 className="ds-titulo-ornado">Tratamento</h2><div className="enf-acao"><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'tratamento', problemaId })}>Ligar</button></div>
     {elixires.length + ciclos.length === 0 ? <p className="enf-nota">Ligue os remédios {DA_BOTICA} e os ciclos que fazem parte do cuidado, como o exercício em casa. Cada um continua valendo como sempre.</p> : <ul className="enf-lista">
       {elixires.map(e => <li key={`e:${e.id}`}><Link className="enf-item" to="/botica">
         <span className="enf-icone-tipo" aria-hidden="true"><Pill size={18} /></span>
@@ -244,13 +244,13 @@ export function Papeis() {
   const estado = useEnfermaria(), abrir = useAbrirJanela();
   const receitas = receitasOrdenadas(estado.registros), exames = examesNosPapeis(estado);
   return <>
-    <section className="enf-cartao">
-      <div className="enf-cabeca"><h2>Receitas</h2><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'receita' })}>Nova receita</button></div>
+    <section className="ds-moldura enf-secao">
+      <h2 className="ds-titulo-ornado">Receitas</h2><div className="enf-acao"><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'receita' })}>Nova receita</button></div>
       {receitas.length ? <ul className="enf-lista">{receitas.map(r => <LinhaDeReceita key={r.id} receita={r} />)}</ul>
         : <p className="enf-nota">Guarde a receita com a foto ou o PDF e ligue os remédios que já estão {NA_BOTICA}.</p>}
     </section>
-    <section className="enf-cartao">
-      <div className="enf-cabeca"><h2>Exames</h2><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'atendimento', tipoDeAtendimento: 'exame' })}>Novo exame</button></div>
+    <section className="ds-moldura enf-secao">
+      <h2 className="ds-titulo-ornado">Exames</h2><div className="enf-acao"><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'atendimento', tipoDeAtendimento: 'exame' })}>Novo exame</button></div>
       {exames.length ? <ul className="enf-lista">{exames.map(({ exame, situacao }) => <li key={exame.id}>
         <button type="button" className="enf-item" onClick={() => abrir(situacao === 'feito' || situacao === 'com_resultado' ? { tipo: 'resultado', id: exame.id } : { tipo: 'atendimento', id: exame.id })}>
           <IconeDoTipo tipo="exame" />
@@ -283,9 +283,10 @@ function ResumoParaMedico() {
     if (!pedido) { setAviso('Este navegador não deixou copiar. Selecione o texto e copie.'); return; }
     pedido.then(() => setAviso('Resumo copiado.'), () => setAviso('Não foi possível copiar. Selecione o texto e copie.'));
   };
-  return <section className="enf-cartao" aria-labelledby="enf-resumo">
-    <div className="enf-cabeca"><h2 id="enf-resumo">Resumo para o médico</h2>
-      <button type="button" className="ds-elo" aria-expanded={aberto} onClick={() => { setAberto(!aberto); setAviso(''); }}><FileText size={16} aria-hidden="true" />{aberto ? 'Fechar' : 'Montar'}</button>
+  return <section className="ds-moldura enf-secao" aria-labelledby="enf-resumo">
+    <h2 id="enf-resumo" className="ds-titulo-ornado">Resumo para o médico</h2>
+    <div className="enf-acao">
+      <button type="button" className="ds-botao" data-tipo="secundario" aria-expanded={aberto} onClick={() => { setAberto(!aberto); setAviso(''); }}><FileText size={16} aria-hidden="true" />{aberto ? 'Fechar' : 'Montar'}</button>
     </div>
     {!aberto ? <p className="enf-nota">Problemas em aberto, atendimentos, exames com o resultado e receitas em validade, num texto para copiar.</p> : <div className="enf-form">
       <Escolha legenda="Atendimentos e exames de" marcadas={[meses]} opcoes={PERIODOS} aoAlternar={setMeses} />

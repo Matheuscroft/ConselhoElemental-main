@@ -125,34 +125,34 @@ export function CadastroDoOficio({ editando, aoSalvar, aoCancelar }: { editando?
     } catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não foi possível salvar.'); }
   };
 
-  return <form className="oficio-form" onSubmit={evento => { evento.preventDefault(); void salvar(); }} aria-labelledby={`${id}-titulo`}>
-    <h2 id={`${id}-titulo`}>{editando ? 'Editar o ofício' : 'Cadastrar o ofício'}</h2>
+  return <form className="oficio-form ds-moldura" onSubmit={evento => { evento.preventDefault(); void salvar(); }} aria-labelledby={`${id}-titulo`}>
+    <h2 id={`${id}-titulo`} className="ds-titulo-ornado">{editando ? 'Editar o ofício' : 'Cadastrar o ofício'}</h2>
     {editando && <p className="oficio-dica">Mudar a jornada ou o esforço vale daqui para a frente. O que já foi registrado não muda.</p>}
 
-    <label>Vínculo
+    <label className="ds-campo"><span>Vínculo</span>
       <Seletor rotulo="Vínculo" value={vinculo} onChange={valor => setVinculo(valor as Vinculo)} opcoes={VINCULOS.map(([valor, nome]) => ({ valor, rotulo: nome }))} /></label>
 
-    <label>Profissão
+    <label className="ds-campo"><span>Profissão</span>
       <input value={profissao} maxLength={80} onChange={evento => { setProfissao(evento.target.value); setCatalogoId(undefined); }} placeholder="Busque no catálogo ou escreva a sua" aria-describedby={`${id}-sugestoes`} /></label>
     <ul id={`${id}-sugestoes`} className="oficio-sugestoes" aria-label="Sugestões de profissão">
       {sugestoes.map(item => <li key={item.id}><button type="button" className="ds-elo" onClick={() => escolherProfissao(item)}>{item.nome}</button></li>)}
     </ul>
-    <label>Cargo (opcional)<input value={cargo} maxLength={80} onChange={evento => setCargo(evento.target.value)} /></label>
+    <label className="ds-campo"><span>Cargo (opcional)</span><input value={cargo} maxLength={80} onChange={evento => setCargo(evento.target.value)} /></label>
     <div className="oficio-par">
-      <label>Empresa (opcional)<input value={empresa} maxLength={80} onChange={evento => setEmpresa(evento.target.value)} /></label>
-      <label>Ramo ou setor (opcional)<input value={ramo} maxLength={80} onChange={evento => setRamo(evento.target.value)} /></label>
+      <label className="ds-campo"><span>Empresa (opcional)</span><input value={empresa} maxLength={80} onChange={evento => setEmpresa(evento.target.value)} /></label>
+      <label className="ds-campo"><span>Ramo ou setor (opcional)</span><input value={ramo} maxLength={80} onChange={evento => setRamo(evento.target.value)} /></label>
     </div>
 
-    <label>Dia da confraternização da empresa (opcional)<CampoDeData rotulo="Dia da confraternização" value={confra} onChange={setConfra} /></label>
+    <label className="ds-campo"><span>Dia da confraternização da empresa (opcional)</span><CampoDeData rotulo="Dia da confraternização" value={confra} onChange={setConfra} /></label>
     <p className="oficio-dica">Só um lembrete. Quando a empresa marcar outra data, é só trocar aqui.</p>
-    <label>Cidade onde você trabalha (opcional)
+    <label className="ds-campo"><span>Cidade onde você trabalha (opcional)</span>
       <input value={cidadeTexto} onChange={evento => { setCidadeTexto(evento.target.value); setCidade(null); }} placeholder="Comece a escrever o nome da cidade" aria-describedby={`${id}-cidades`} autoComplete="off" /></label>
     {cidadeAviso && <p className="oficio-dica" role="status">{cidadeAviso}</p>}
     <ul id={`${id}-cidades`} className="oficio-sugestoes" aria-label="Sugestões de cidade">
       {cidades.map(item => <li key={item.ibge}><button type="button" className="ds-elo" onClick={() => { setCidade(item); setCidadeTexto(`${item.nome} (${item.uf})`); setCidades([]); }}>{item.nome} ({item.uf})</button></li>)}
     </ul>
     <p className="oficio-dica">Serve para os feriados do seu estado e da sua cidade. A lista é do próprio app: ninguém é consultado com a sua cidade. A base é incompleta, então você sempre pode cadastrar um feriado à mão.</p>
-    <div className="oficio-campo"><span>Modalidade</span>
+    <div className="oficio-campo ds-campo"><span>Modalidade</span>
       <Seletor forma="trilho" rotulo="Modalidade" value={modalidade} onChange={valor => setModalidade(valor as Modalidade)} opcoes={MODALIDADES.map(([valor, nome]) => ({ valor, rotulo: nome }))} /></div>
     {modalidade === 'hibrido' && <fieldset className="oficio-dias"><legend>Dias presenciais</legend>
       {DIAS.map((nome, dia) => <button key={nome} type="button" className="ds-elo" aria-label={nome} aria-pressed={presenciais.includes(dia)} onClick={() => setPresenciais(atual => atual.includes(dia) ? atual.filter(item => item !== dia) : [...atual, dia])}>{nome.slice(0, 3)}</button>)}
@@ -170,14 +170,14 @@ export function CadastroDoOficio({ editando, aoSalvar, aoCancelar }: { editando?
     </fieldset>
 
     <div className="oficio-par">
-      <label>Data de entrada (opcional)<CampoDeData rotulo="Data de entrada" value={entrada} onChange={setEntrada} /></label>
-      {editando && <label>Encerramento (saí desta empresa)<CampoDeData rotulo="Encerramento" value={encerramento} onChange={setEncerramento} /></label>}
+      <label className="ds-campo"><span>Data de entrada (opcional)</span><CampoDeData rotulo="Data de entrada" value={entrada} onChange={setEntrada} /></label>
+      {editando && <label className="ds-campo"><span>Encerramento (saí desta empresa)</span><CampoDeData rotulo="Encerramento" value={encerramento} onChange={setEncerramento} /></label>}
     </div>
     <p className="oficio-dica">A data de entrada só serve para mostrar o tempo de casa. Os pontos contam a partir do cadastro, nunca para trás.</p>
 
     <section aria-labelledby={`${id}-semana`} className="oficio-semana">
       <h3 id={`${id}-semana`}>Jornada</h3>
-      <label>Regime
+      <label className="ds-campo"><span>Regime</span>
         <Seletor rotulo="Regime" value={regime} onChange={valor => setRegime(valor as Regime)} opcoes={REGIMES.map(([valor, nome]) => ({ valor, rotulo: nome }))} /></label>
       {sugerido !== 'fixo' && sugerido !== regime && <p className="oficio-dica">Para esse tipo de ofício, o mais comum é {sugerido === 'flexivel' ? 'o regime flexível' : 'a escala'}. Escolha o que for o seu.</p>}
 
@@ -190,7 +190,7 @@ export function CadastroDoOficio({ editando, aoSalvar, aoCancelar }: { editando?
         <div className="oficio-atalhos" role="group" aria-label="Escalas comuns">
           {ESCALAS.map(item => <button key={item.nome} type="button" className="ds-elo" onClick={() => setCiclo(item.ciclo.map(dia => dia.map(turno => ({ ...turno }))))}>{item.nome}</button>)}
         </div>
-        <label>A escala começa em<CampoDeData rotulo="A escala começa em" required value={ancora} onChange={setAncora} /></label>
+        <label className="ds-campo"><span>A escala começa em</span><CampoDeData rotulo="A escala começa em" required value={ancora} onChange={setAncora} /></label>
         <p className="oficio-dica">O dia 1 da sequência cai nesta data. Se o seu primeiro plantão foi outro dia, use a data dele.</p>
         <EditorDeDias dias={ciclo} rotulos={ciclo.map((_, dia) => `Dia ${dia + 1}`)} aoMudar={setCiclo} />
         <div className="oficio-acoes">
@@ -200,7 +200,7 @@ export function CadastroDoOficio({ editando, aoSalvar, aoCancelar }: { editando?
 
       {regime === 'revezamento' && <>
         <p className="oficio-dica">Semanas-tipo que se alternam, uma depois da outra. A primeira começa na segunda-feira da data abaixo.</p>
-        <label>O revezamento começa em<CampoDeData rotulo="O revezamento começa em" required value={ancora} onChange={setAncora} /></label>
+        <label className="ds-campo"><span>O revezamento começa em</span><CampoDeData rotulo="O revezamento começa em" required value={ancora} onChange={setAncora} /></label>
         {semanas.map((dias, indice) => <fieldset key={indice} className="oficio-semana-tipo"><legend>Semana {indice + 1}</legend>
           <EditorDeDias dias={dias} rotulos={DIAS} aoMudar={novo => setSemanas(atual => atual.map((item, i) => i === indice ? novo : item))} copiar /></fieldset>)}
         <div className="oficio-acoes">
@@ -209,10 +209,10 @@ export function CadastroDoOficio({ editando, aoSalvar, aoCancelar }: { editando?
         </div></>}
 
       {regime === 'flexivel' && <>
-        <label>Meta de horas por semana<input type="number" min={1} max={168} step={0.5} value={metaHoras} onChange={evento => setMetaHoras(evento.target.value)} /></label>
+        <label className="ds-campo"><span>Meta de horas por semana</span><input type="number" min={1} max={168} step={0.5} value={metaHoras} onChange={evento => setMetaHoras(evento.target.value)} /></label>
         <p className="oficio-dica">Sem horário fixo: você bate o ponto quando trabalha e o dia vale o que foi registrado. A meta serve só para o saldo da semana. O ciclo aparece nos Ciclos nos dias em que houver trabalho registrado.</p></>}
 
-      {editando && <label>Vale a partir de<CampoDeData rotulo="Vale a partir de" required value={valeDesde} min={hojeChave()} onChange={setValeDesde} /></label>}
+      {editando && <label className="ds-campo"><span>Vale a partir de</span><CampoDeData rotulo="Vale a partir de" required value={valeDesde} min={hojeChave()} onChange={setValeDesde} /></label>}
       {editando && <p className="oficio-dica">Mudou a jornada ou o esforço? Vale desta data em diante (hoje ou um dia futuro, como uma troca de horário já combinada). O passado não muda.</p>}
     </section>
 

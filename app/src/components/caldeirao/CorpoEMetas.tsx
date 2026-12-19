@@ -68,7 +68,7 @@ export function CorpoEMetas() {
       setErro(''); setSalvo(true);
     } catch (falha) { setSalvo(false); setErro(falha instanceof Error ? falha.message : 'Não foi possível salvar.'); }
   };
-  const campo = (chave: keyof typeof campos, rotulo: string, dica?: string) => <label>{rotulo}
+  const campo = (chave: keyof typeof campos, rotulo: string, dica?: string) => <label className="ds-campo"><span>{rotulo}</span>
     <input inputMode="decimal" placeholder={dica} value={campos[chave]} onChange={event => setCampos(atual => ({ ...atual, [chave]: event.target.value }))} /></label>;
 
   return <div className="caldeirao-corpo">
@@ -84,14 +84,14 @@ export function CorpoEMetas() {
 
     <form className="caldeirao-form" onSubmit={salvar} noValidate>
       <div className="caldeirao-quanto">{campo('peso', 'Peso (kg)')}{campo('altura', 'Altura (cm)')}{campo('gordura', '% de gordura (opcional)')}{campo('cintura', 'Cintura em cm (opcional)')}</div>
-      {pedeNascimento && <label htmlFor={`${id}-nascimento`}>Data de nascimento
+      {pedeNascimento && <label className="ds-campo" htmlFor={`${id}-nascimento`}><span>Data de nascimento</span>
         <CampoDeData id={`${id}-nascimento`} rotulo="Data de nascimento" max={chaveDoDia(new Date())} value={nascimento} onChange={setNascimento} /></label>}
-      <div className="caldeirao-campo"><span>Sexo para a fórmula</span>
+      <div className="ds-campo"><span>Sexo para a fórmula</span>
         <Seletor forma="trilho" rotulo="Sexo para a fórmula" value={sexo} onChange={valor => setSexo(valor as Sexo)}
           opcoes={[{ valor: 'nao_informar', rotulo: 'Não informar' }, { valor: 'feminino', rotulo: 'Feminino' }, { valor: 'masculino', rotulo: 'Masculino' }]} /></div>
-      <label htmlFor={`${id}-atividade`}>Nível de atividade<Seletor id={`${id}-atividade`} rotulo="Nível de atividade" value={atividade} onChange={valor => setAtividade(valor as Atividade)}
+      <label className="ds-campo" htmlFor={`${id}-atividade`}><span>Nível de atividade</span><Seletor id={`${id}-atividade`} rotulo="Nível de atividade" value={atividade} onChange={valor => setAtividade(valor as Atividade)}
         opcoes={ATIVIDADES.map(item => ({ valor: item.id, rotulo: item.nome, detalhe: item.texto }))} /></label>
-      <label htmlFor={`${id}-objetivo`}>Objetivo<Seletor id={`${id}-objetivo`} rotulo="Objetivo" value={objetivo && disponiveis.includes(objetivo) ? objetivo : ''} onChange={valor => setObjetivo(valor as Objetivo)}
+      <label className="ds-campo" htmlFor={`${id}-objetivo`}><span>Objetivo</span><Seletor id={`${id}-objetivo`} rotulo="Objetivo" value={objetivo && disponiveis.includes(objetivo) ? objetivo : ''} onChange={valor => setObjetivo(valor as Objetivo)}
         opcoes={OBJETIVOS.filter(item => disponiveis.includes(item.id)).map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
       <div className="caldeirao-opcoes">
         <label><input type="checkbox" checked={gestante} onChange={event => setGestante(event.target.checked)} />Gestação</label>

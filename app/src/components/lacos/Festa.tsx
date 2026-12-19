@@ -25,8 +25,8 @@ function Convidados({ momento }: { momento: Momento }) {
   // Só conta como encontro quem está em "Com quem": isto leva para lá quem respondeu que ia.
   const foram = momento.situacao === 'aconteceu' ? lista.flatMap(c => c.resposta === 'vai' && c.pessoaId && !momento.pessoas.includes(c.pessoaId) ? [c.pessoaId] : []) : [];
   const vao = lista.filter(c => c.resposta === 'vai').length;
-  return <section className="lacos-cartao">
-    <h2>Convidados</h2>
+  return <section className="ds-moldura lacos-secao">
+    <h2 className="ds-titulo-ornado">Convidados</h2>
     {lista.length === 0 ? <p className="lacos-nota">Quem você vai chamar? Vale alguém do Laços ou só um nome.</p> : <p className="lacos-nota">{lista.length} na lista, {vao} {vao === 1 ? 'confirmado' : 'confirmados'}.</p>}
     <ul className="lacos-lista">{lista.map(c => <li key={c.id} className="lacos-linha">
       <span>{nomeDe(c)}</span>
@@ -37,7 +37,7 @@ function Convidados({ momento }: { momento: Momento }) {
     {livres.length > 0 && <Seletor rotulo="Convidar alguém do Laços" vazio="Convidar alguém do Laços…" value="" onChange={id => { if (id) somar({ pessoaId: id }); }}
       opcoes={livres.map(p => ({ valor: p.id, rotulo: p.apelido }))} />}
     <form className="lacos-somar" onSubmit={evento => { evento.preventDefault(); if (!nome.trim()) return; somar({ nome: nome.trim() }); setNome(''); }}>
-      <input aria-label="Só um nome" placeholder="Ou só um nome" value={nome} maxLength={40} onChange={e => setNome(e.target.value)} />
+      <input className="ds-campo-controle" aria-label="Só um nome" placeholder="Ou só um nome" value={nome} maxLength={40} onChange={e => setNome(e.target.value)} />
       <button type="submit" className="ds-botao" data-tipo="secundario" aria-label="Convidar"><Plus size={20} aria-hidden="true" /></button>
     </form>
     {foram.length > 0 && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => guardar(momento, { pessoas: [...momento.pessoas, ...foram] })}>Contar quem foi como encontro</button>}
@@ -48,8 +48,8 @@ function OQueFalta({ momento }: { momento: Momento }) {
   const [texto, setTexto] = useState(''), tarefas = useAppStore(state => state.tasks);
   const lista = momento.itens ?? [];
   const trocar = (id: string, parte: Partial<(typeof lista)[number]>) => guardar(momento, { itens: lista.map(item => item.id === id ? { ...item, ...parte } : item) });
-  return <section className="lacos-cartao">
-    <h2>O que falta</h2>
+  return <section className="ds-moldura lacos-secao">
+    <h2 className="ds-titulo-ornado">O que falta</h2>
     {lista.length === 0 && <p className="lacos-nota">Comprar, levar, reservar.</p>}
     <ul className="lacos-lista">{lista.map(item => <li key={item.id} className="lacos-ideia">
       <div className="lacos-linha">
@@ -67,7 +67,7 @@ function OQueFalta({ momento }: { momento: Momento }) {
       guardar(momento, { itens: [...lista, { id: crypto.randomUUID(), texto: texto.trim(), feito: false }] });
       setTexto('');
     }}>
-      <input aria-label="Algo que falta" placeholder="Ex.: comprar gelo" value={texto} maxLength={120} onChange={e => setTexto(e.target.value)} />
+      <input className="ds-campo-controle" aria-label="Algo que falta" placeholder="Ex.: comprar gelo" value={texto} maxLength={120} onChange={e => setTexto(e.target.value)} />
       <button type="submit" className="ds-botao" data-tipo="secundario" aria-label="Somar à lista"><Plus size={20} aria-hidden="true" /></button>
     </form>
   </section>;
@@ -81,8 +81,8 @@ function Gasto({ momento }: { momento: Momento }) {
   const ligados = (momento.gastos ?? []).flatMap(id => lancamentos.find(l => l.id === id) ?? []);
   const soltos = lancamentos.filter(l => l.kind === 'out' && !l.naoAconteceu && !momento.gastos?.includes(l.id)).sort((a, b) => b.dia.localeCompare(a.dia)).slice(0, 20);
   const ligar = (id: string) => guardar(momento, { gastos: [...(momento.gastos ?? []), id] });
-  return <section className="lacos-cartao">
-    <h2>Gasto</h2>
+  return <section className="ds-moldura lacos-secao">
+    <h2 className="ds-titulo-ornado">Gasto</h2>
     <p className="lacos-nota">Opcional. O valor fica no Cofre; aqui só a ligação. Tirar daqui não apaga lá.</p>
     <ul className="lacos-lista">{ligados.map(l => <li key={l.id} className="lacos-linha">
       <span>{reais(l.valor)}<small>{[l.descricao, dataCurta(l.dia, hoje)].filter(Boolean).join(', ')}</small></span>
@@ -99,7 +99,7 @@ function Gasto({ momento }: { momento: Momento }) {
         setValor(''); setErro('');
       } catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não deu para anotar.'); }
     }}>
-      <input inputMode="decimal" aria-label="Quanto foi" placeholder="Quanto foi (R$)" value={valor} onChange={e => setValor(e.target.value)} />
+      <input className="ds-campo-controle" inputMode="decimal" aria-label="Quanto foi" placeholder="Quanto foi (R$)" value={valor} onChange={e => setValor(e.target.value)} />
       <button type="submit" className="ds-botao" data-tipo="secundario">Anotar no Cofre</button>
     </form>
     {erro && <p className="lacos-erro" role="alert">{erro}</p>}

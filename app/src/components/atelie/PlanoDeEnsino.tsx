@@ -64,8 +64,8 @@ export function PlanoDeEnsino({ arte }: { arte: Arte }) {
     </>}
 
     <form className="liceu-form" onSubmit={evento => { evento.preventDefault(); if (falhou(() => loja.addTopicoDaArte(arte.id, { titulo, nivel }))) setTitulo(''); }}>
-      <label>Tópico próprio (da pessoa ou do professor)<input value={titulo} onChange={e => setTitulo(e.target.value)} maxLength={160} placeholder="Escala de ré menor, cena do 2º ato…" /></label>
-      <label>Nível<Seletor rotulo="Nível" value={nivel} onChange={valor => setNivel(valor as NivelDoTopico)} opcoes={NIVEIS.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
+      <label className="ds-campo"><span>Tópico próprio (da pessoa ou do professor)</span><input value={titulo} onChange={e => setTitulo(e.target.value)} maxLength={160} placeholder="Escala de ré menor, cena do 2º ato…" /></label>
+      <label className="ds-campo"><span>Nível</span><Seletor rotulo="Nível" value={nivel} onChange={valor => setNivel(valor as NivelDoTopico)} opcoes={NIVEIS.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
       <button type="submit" className="ds-botao" data-tipo="secundario">Adicionar ao plano</button>
     </form>
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
@@ -98,8 +98,8 @@ export function ParaRevisarNoAtelie({ artes }: { artes: readonly Arte[] }) {
   const vencidos = paraRevisar(itens, new Set(nomes.keys()), dailyDateKey(new Date()));
   if (!vencidos.length) return null;
   const responder = (id: string, lembrou: boolean) => useAppStore.getState().revisarTopicoDaArte(id, lembrou);
-  return <section>
-    <div className="ds-secao"><h2>Para revisar ({vencidos.length})</h2></div>
+  return <section className="ds-moldura" aria-labelledby="atelie-revisar">
+    <h2 id="atelie-revisar" className="ds-titulo-ornado">Para revisar ({vencidos.length})</h2>
     <ul className="liceu-lista">{vencidos.slice(0, 5).map(item => <li key={item.id} className="liceu-aula">
       <span>{item.titulo}<small> · {nomes.get(item.paiId)}</small></span>
       <div className="liceu-marcas" role="group" aria-label={`Revisão de ${item.titulo}`}>

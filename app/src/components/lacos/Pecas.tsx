@@ -8,6 +8,15 @@ export function Ponto({ pessoa }: { pessoa: Pessoa }) {
   return <span className="lacos-ponto" aria-hidden="true">{pessoa.apelido.charAt(0).toUpperCase()}</span>;
 }
 
+/** Lista vazia: um convite no centro, com o medalhão de latão, a frase e a ação. */
+export function Convite({ icone, texto, acao, aoAgir }: { icone: ReactNode; texto: string; acao: string; aoAgir: () => void }) {
+  return <div className="lacos-convite">
+    <span className="lacos-medalhao" aria-hidden="true">{icone}</span>
+    <p>{texto}</p>
+    <button type="button" className="ds-botao" data-tipo="primario" onClick={aoAgir}>{acao}</button>
+  </div>;
+}
+
 export function Simbolo({ grupo }: { grupo: Grupo }) {
   return <span className="lacos-simbolo" aria-hidden="true" style={{ color: grupo.cor, borderColor: `${grupo.cor}66` }}>
     {createElement(iconeDo(grupo.simbolo), { size: 20 })}
@@ -47,7 +56,7 @@ export function ParaLembrar({ itens, exemplo, aoMudar }: { itens: string[]; exem
       aoMudar([...itens, texto.trim()]);
       setTexto('');
     }}>
-      <input aria-label="Algo para lembrar" placeholder={exemplo} value={texto} maxLength={120} onChange={e => setTexto(e.target.value)} />
+      <input className="ds-campo-controle" aria-label="Algo para lembrar" placeholder={exemplo} value={texto} maxLength={120} onChange={e => setTexto(e.target.value)} />
       <button type="submit" className="ds-botao" data-tipo="secundario" aria-label="Anotar"><Plus size={20} aria-hidden="true" /></button>
     </form>
   </>;

@@ -1,15 +1,19 @@
 /* Liceu: cursos, disciplinas, aulas do dia e estudo. Acento: ar. Celular primeiro. */
 .liceu { --liceu: var(--element-ar, rgb(var(--el-gold))); color: rgb(var(--el-text)); min-width: 0; max-width: 100%; padding-bottom: 16px; overflow-wrap: anywhere; }
 .liceu :is(a, button, input, textarea, summary):focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
-.liceu-topo { margin: 8px 0 var(--ds-ritmo-secao); }
-.liceu-topo h1 { margin: 0 0 6px; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; }
-.liceu-nota, .liceu-topo p, .liceu small { margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+.liceu { display: grid; gap: var(--ds-ritmo-secao); align-content: start; }
+.liceu .ds-moldura { display: grid; gap: 10px; }
+.liceu .ds-moldura > .ds-titulo-ornado { margin-block-end: 4px; }
+.liceu .ds-topo-guia { margin-block-end: 0; }
+.liceu .ds-topo-guia .liceu-barra { margin: 10px auto 6px; max-inline-size: 280px; }
+.liceu-acoes-centro { justify-content: center; }
+.liceu-nota, .liceu small { margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
 .liceu-erro { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
 .liceu-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.liceu-cartao { display: grid; gap: 8px; min-width: 0; padding: 14px; border: 1px solid color-mix(in srgb, var(--liceu) 30%, transparent); border-radius: var(--ds-radius-panel, 24px); background: var(--ds-surface-raised); color: inherit; text-decoration: none; }
+.liceu-cartao { display: grid; gap: 8px; min-width: 0; padding: 14px; border: 1px solid color-mix(in srgb, var(--liceu) 30%, transparent); border-radius: var(--ds-raio-runa, 16px); background: var(--ds-surface-raised); color: inherit; text-decoration: none; }
 a.liceu-cartao:hover { border-color: var(--liceu); }
 .liceu-cartao strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); }
-.liceu-barra { display: block; height: 6px; border-radius: 999px; background: rgb(var(--el-muted) / .22); overflow: hidden; }
+.liceu-barra { display: block; height: 6px; border-radius: 12px; background: rgb(var(--el-muted) / .22); overflow: hidden; }
 .liceu-barra i { display: block; height: 100%; background: var(--liceu); }
 .liceu-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .liceu-acoes .ds-botao, .liceu-marcas button { min-height: 44px; }
@@ -24,8 +28,8 @@ a.liceu-cartao:hover { border-color: var(--liceu); }
 .liceu-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
 .liceu-duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 10px; align-items: end; }
 .liceu-form label { display: grid; gap: 4px; min-width: 0; font-size: var(--ds-text-small); }
-.liceu :is(input:not([type='checkbox']), textarea) { width: 100%; min-width: 0; min-height: 48px; box-sizing: border-box; padding: 10px 14px; font-size: var(--ds-text-body); color: inherit; background: var(--ds-surface-sunken, rgb(var(--el-canvas) / .55)); border: 1px solid rgb(var(--el-muted) / .22); border-radius: var(--ds-raio-controle, 12px); }
-.liceu :is(input:not([type='checkbox']), textarea):focus { border-color: rgb(var(--el-gold) / .6); }
+.liceu :where(input:not([type='checkbox']), textarea) { width: 100%; min-width: 0; min-height: 48px; box-sizing: border-box; padding: 10px 14px; font-size: var(--ds-text-body); color: inherit; background: var(--ds-surface-sunken, rgb(var(--el-canvas) / .55)); border: 1px solid rgb(var(--el-muted) / .22); border-radius: var(--ds-raio-controle, 12px); }
+.liceu :where(input:not([type='checkbox']), textarea):where(:focus) { border-color: rgb(var(--el-gold) / .6); }
 .liceu-inteira { grid-column: 1 / -1; }
 .liceu-semana.seletor-trilho { gap: 2px; padding: 3px; }
 .liceu-semana.seletor-trilho button { padding-inline: 0; font-size: var(--ds-text-micro); }
@@ -50,3 +54,12 @@ a.liceu-cartao:hover { border-color: var(--liceu); }
 .liceu-arquivo { display: inline-flex !important; align-items: center; min-height: 44px; cursor: pointer; }
 .liceu-arquivo:focus-within { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
 .liceu-foto { display: block; max-width: 100%; height: auto; border-radius: var(--ds-radius-control, 12px); }
+
+/* Vazio: um convite centrado, com o medalhão de latão. */
+.liceu-convite { display: grid; justify-items: center; gap: 14px; padding: 28px 16px; text-align: center; border: 1px solid rgb(var(--el-gold) / .2); border-radius: var(--ds-raio-runa, 16px); background: radial-gradient(circle at 50% 0%, rgb(var(--el-gold) / .1), transparent 70%); }
+.liceu-convite p { max-width: 36ch; }
+.liceu-convite .ds-botao { min-inline-size: min(100%, 220px); }
+.liceu-medalha { inline-size: 60px; block-size: 60px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgb(var(--el-gold) / .55); background: radial-gradient(circle at 50% 35%, rgb(var(--el-gold) / .18), rgb(var(--el-canvas) / .9) 70%); box-shadow: inset 0 0 0 4px rgb(var(--el-canvas) / .6), inset 0 0 0 5px rgb(var(--el-gold) / .25), 0 6px 18px rgb(0 0 0 / .35); color: var(--mat-latao, rgb(var(--el-gold))); }
+
+/* O topo encosta no caminho de volta, como nos outros módulos: a grade da página não separa os dois. */
+.liceu > nav + .ds-topo-guia { margin-block-start: calc(8px - var(--ds-ritmo-secao)); }

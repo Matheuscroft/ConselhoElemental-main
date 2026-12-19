@@ -52,7 +52,7 @@ export function PalcoDaArte({ arte }: { arte: Arte }) {
       <small>Paga no Liceu</small>
     </li>)}</ul>}
 
-    {pedeOficio && ativos.length > 1 && <label>Lançar no ofício<Seletor rotulo="Lançar no ofício" value={oficioDoLancamento.id} onChange={setOficioEscolhido}
+    {pedeOficio && ativos.length > 1 && <label className="ds-campo"><span>Lançar no ofício</span><Seletor rotulo="Lançar no ofício" value={oficioDoLancamento.id} onChange={setOficioEscolhido}
       opcoes={ativos.map(oficio => ({ valor: oficio.id, rotulo: `${oficio.profissao.texto}${oficio.empresa ? ` · ${oficio.empresa}` : ''}` }))} /></label>}
     {eventos.length === 0 && <p className="liceu-nota">Nenhum evento marcado. Um show, uma mostra ou um recital entra aqui como encargo, com a data.</p>}
     <ul className="liceu-lista">{eventos.map(item => {
@@ -78,24 +78,24 @@ export function PalcoDaArte({ arte }: { arte: Arte }) {
     })}</ul>
 
     <form className="liceu-form" onSubmit={enviar}>
-      <label>Evento<input value={titulo} onChange={e => setTitulo(e.target.value)} maxLength={160} placeholder="Recital de fim de ano, Mostra do bairro…" /></label>
+      <label className="ds-campo"><span>Evento</span><input value={titulo} onChange={e => setTitulo(e.target.value)} maxLength={160} placeholder="Recital de fim de ano, Mostra do bairro…" /></label>
       <div className="liceu-duas">
-        <label>Tipo<Seletor rotulo="Tipo" value={tipo} onChange={valor => setTipo(valor as TipoDeEvento)} opcoes={TIPOS_DE_EVENTO.map(t => ({ valor: t.id, rotulo: t.nome }))} /></label>
-        <label>Seu papel<Seletor rotulo="Seu papel" value={papel} onChange={valor => setPapel(valor as PapelNoEvento)} opcoes={PAPEIS_NO_EVENTO.map(p => ({ valor: p.id, rotulo: p.nome }))} /></label>
+        <label className="ds-campo"><span>Tipo</span><Seletor rotulo="Tipo" value={tipo} onChange={valor => setTipo(valor as TipoDeEvento)} opcoes={TIPOS_DE_EVENTO.map(t => ({ valor: t.id, rotulo: t.nome }))} /></label>
+        <label className="ds-campo"><span>Seu papel</span><Seletor rotulo="Seu papel" value={papel} onChange={valor => setPapel(valor as PapelNoEvento)} opcoes={PAPEIS_NO_EVENTO.map(p => ({ valor: p.id, rotulo: p.nome }))} /></label>
       </div>
       <div className="liceu-duas">
-        <label>Dia<CampoDeData rotulo="Dia" value={dia} required onChange={setDia} /></label>
-        <label>Hora (opcional)<CarrosselDeHora rotulo="Hora (opcional)" opcional value={hora} onChange={setHora} /></label>
+        <label className="ds-campo"><span>Dia</span><CampoDeData rotulo="Dia" value={dia} required onChange={setDia} /></label>
+        <label className="ds-campo"><span>Hora (opcional)</span><CarrosselDeHora rotulo="Hora (opcional)" opcional value={hora} onChange={setHora} /></label>
       </div>
-      <label>Local (opcional)<input value={local} onChange={e => setLocal(e.target.value)} maxLength={160} /></label>
+      <label className="ds-campo"><span>Local (opcional)</span><input value={local} onChange={e => setLocal(e.target.value)} maxLength={160} /></label>
       <div className="liceu-duas">
-        <label>Tempo de palco (min)<input inputMode="numeric" value={minutos} onChange={e => setMinutos(e.target.value)} /></label>
-        <label>Esforço<Seletor rotulo="Esforço" value={String(esforco)} onChange={setEsforco} opcoes={ESFORCOS.map((rotulo, i) => ({ valor: String(i + 1), rotulo }))} /></label>
+        <label className="ds-campo"><span>Tempo de palco (min)</span><input inputMode="numeric" value={minutos} onChange={e => setMinutos(e.target.value)} /></label>
+        <label className="ds-campo"><span>Esforço</span><Seletor rotulo="Esforço" value={String(esforco)} onChange={setEsforco} opcoes={ESFORCOS.map((rotulo, i) => ({ valor: String(i + 1), rotulo }))} /></label>
       </div>
       {minhasObras.length > 0 && <fieldset><legend>Obras apresentadas</legend>{minhasObras.map(obra =>
         <label key={obra.id}><input type="checkbox" checked={obras.has(obra.id)} onChange={() => alternar(obra.id)} /> {obra.titulo}</label>)}</fieldset>}
       <label><input type="checkbox" checked={foiTrabalho} onChange={e => setFoiTrabalho(e.target.checked)} /> Foi trabalho (show pago, aula dada, encomenda): paga no Ofício, não aqui</label>
-      {!foiTrabalho && (quests.length > 0 || projetos.length > 0) && <label>Dentro de uma Grande Obra ou Jornada (opcional)<Seletor rotulo="Dentro de uma Grande Obra ou Jornada (opcional)" value={projetoId} onChange={setProjetoId}
+      {!foiTrabalho && (quests.length > 0 || projetos.length > 0) && <label className="ds-campo"><span>Dentro de uma Grande Obra ou Jornada (opcional)</span><Seletor rotulo="Dentro de uma Grande Obra ou Jornada (opcional)" value={projetoId} onChange={setProjetoId}
         opcoes={[{ valor: '', rotulo: 'Nenhuma' }, ...projetos.map(p => ({ valor: p.id, rotulo: `Grande Obra · ${p.title}` })), ...quests.map(q => ({ valor: q.id, rotulo: `Jornada · ${q.title}` }))]} /></label>}
       {foiTrabalho && ativos.length === 0 && <p className="liceu-nota">Cadastre um ofício para lançar esse evento como trabalho.</p>}
       <div className="liceu-acoes">

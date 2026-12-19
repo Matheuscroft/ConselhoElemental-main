@@ -1,4 +1,4 @@
-import { ChevronLeft } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AppLayout } from '@/components/layout';
@@ -21,11 +21,11 @@ function Ano() {
   const [ano, setAno] = useState(anos[0]);
   const { total, porTipo, meses } = anoEmLembrancas(lacos.momentos, ano);
   return <>
-    <header className="lacos-topo"><h1>O ano em lembranças</h1><p>{total === 0 ? 'Sem lembranças neste ano ainda.' : `${total} ${total === 1 ? 'momento' : 'momentos'} em ${ano}.`}</p></header>
+    <header className="ds-topo-guia"><h1>O ano em lembranças</h1><p>{total === 0 ? 'Sem lembranças neste ano ainda.' : `${total} ${total === 1 ? 'momento' : 'momentos'} em ${ano}.`}</p></header>
     {anos.length > 1 && <Escolha legenda="Ano" semLegenda marcadas={[ano]} opcoes={anos.map(a => ({ id: a, nome: a }))} aoAlternar={setAno} />}
     {porTipo.length > 0 && <ul className="lacos-fichas" aria-label="Por tipo">{porTipo.map(([tipo, n]) => <li key={tipo} className="lacos-ficha">{TIPOS_DE_MOMENTO[tipo]}: {n}</li>)}</ul>}
-    {meses.map(({ mes, dias }) => <section key={mes} className="lacos-cartao">
-      <h2>{MESES[mes - 1]}</h2>
+    {meses.map(({ mes, dias }) => <section key={mes} className="ds-moldura lacos-secao">
+      <h2 className="ds-titulo-ornado">{MESES[mes - 1]}</h2>
       {dias.map(({ dia, momentos }) => {
         const humor = valorDoDia(mares ?? [], dia);
         return <div key={dia}>
@@ -41,7 +41,7 @@ export function LacosAno() {
   return <AppLayout>
     <Janelas>
       <div className="elemental-system lacos">
-        <Link className="ds-elo lacos-voltar" to="/lacos?aba=roles"><ChevronLeft size={20} aria-hidden="true" />Laços</Link>
+        <nav aria-label="Navegação do Laços"><Link className="ds-elo" to="/lacos?aba=roles"><ArrowLeft size={16} aria-hidden="true" />Laços</Link></nav>
         <Ano />
       </div>
     </Janelas>

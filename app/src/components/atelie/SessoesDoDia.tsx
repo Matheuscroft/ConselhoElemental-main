@@ -35,18 +35,18 @@ export function SessoesDoDia({ arteId, date }: { arteId: string; date: Date }) {
       setErro(tentar(() => useAppStore.getState().registrarSessao(arteId, { dia, tipo, minutos: Number(minutos), obraId: obraId || undefined, topicoId: topicoId || undefined, eventoId: tipo === 'ensaio' && eventoId ? eventoId : undefined, foco, secundaria: secundaria || undefined })));
     }}>
       <div className="liceu-duas">
-        <label>Tipo<Seletor rotulo="Tipo" value={tipo} onChange={valor => setTipo(valor as TipoDeSessao)} opcoes={TIPOS_DE_SESSAO.map(item => ({ valor: item.id, rotulo: item.nome }))} />
+        <label className="ds-campo"><span>Tipo</span><Seletor rotulo="Tipo" value={tipo} onChange={valor => setTipo(valor as TipoDeSessao)} opcoes={TIPOS_DE_SESSAO.map(item => ({ valor: item.id, rotulo: item.nome }))} />
           <small>{TIPOS_DE_SESSAO.find(item => item.id === tipo)?.dica}</small></label>
-        <label>Minutos<input type="number" inputMode="numeric" min={1} max={1440} value={minutos} onChange={e => setMinutos(e.target.value)} /></label>
+        <label className="ds-campo"><span>Minutos</span><input type="number" inputMode="numeric" min={1} max={1440} value={minutos} onChange={e => setMinutos(e.target.value)} /></label>
       </div>
-      {obras.length > 0 && <label>Obra (opcional)<Seletor rotulo="Obra (opcional)" value={obraId} onChange={setObraId}
+      {obras.length > 0 && <label className="ds-campo"><span>Obra (opcional)</span><Seletor rotulo="Obra (opcional)" value={obraId} onChange={setObraId}
         opcoes={[{ valor: '', rotulo: 'Nenhuma' }, ...obras.map(obra => ({ valor: obra.id, rotulo: obra.titulo }))]} /></label>}
-      {tipo === 'ensaio' && proximos.length > 0 && <label>Ensaio para o evento (opcional)<Seletor rotulo="Ensaio para o evento (opcional)" value={eventoId} onChange={setEventoId}
+      {tipo === 'ensaio' && proximos.length > 0 && <label className="ds-campo"><span>Ensaio para o evento (opcional)</span><Seletor rotulo="Ensaio para o evento (opcional)" value={eventoId} onChange={setEventoId}
         opcoes={[{ valor: '', rotulo: 'Nenhum' }, ...proximos.map(evento => ({ valor: evento.id, rotulo: evento.titulo }))]} /></label>}
-      {topicos.length > 0 && <label>Tópico do plano (opcional)<Seletor rotulo="Tópico do plano (opcional)" value={topicoId} onChange={setTopicoId}
+      {topicos.length > 0 && <label className="ds-campo"><span>Tópico do plano (opcional)</span><Seletor rotulo="Tópico do plano (opcional)" value={topicoId} onChange={setTopicoId}
         opcoes={[{ valor: '', rotulo: 'Nenhum' }, ...topicos.map(topico => ({ valor: topico.id, rotulo: topico.titulo }))]} /></label>}
-      <label>Foco (opcional)<input value={foco} onChange={e => setFoco(e.target.value)} maxLength={200} placeholder="Escalas, sombra, cena 3…" /></label>
-      {tipo !== 'ensaio' && <label>Os 30% de fora de Fogo<Seletor rotulo="Os 30% de fora de Fogo" value={secundaria} onChange={setSecundaria}
+      <label className="ds-campo"><span>Foco (opcional)</span><input value={foco} onChange={e => setFoco(e.target.value)} maxLength={200} placeholder="Escalas, sombra, cena 3…" /></label>
+      {tipo !== 'ensaio' && <label className="ds-campo"><span>Os 30% de fora de Fogo</span><Seletor rotulo="Os 30% de fora de Fogo" value={secundaria} onChange={setSecundaria}
         opcoes={[{ valor: '', rotulo: `Sugerida: ${SECUNDARIAS.find(item => item.id === sugerida)?.nome}` }, ...SECUNDARIAS.filter(item => item.id !== sugerida).map(item => ({ valor: item.id, rotulo: item.nome }))]} /></label>}
       <button type="submit" className="ds-botao" data-tipo="secundario">Registrar sessão</button>
     </form>

@@ -43,7 +43,7 @@ export function FormularioDeReceita({ editando, aoSalvar }: { editando?: Aliment
       aoSalvar(useAppStore.getState().saveRecipe({ nome, ingredientes, rendimentoG: opcional(rendimento), porcoes: opcional(porcoes) }, editando?.id));
     } catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não foi possível salvar.'); }
   }}>
-    <label>Nome da receita<input value={nome} maxLength={80} onChange={event => setNome(event.target.value)} placeholder="Marmita da semana" /></label>
+    <label className="ds-campo"><span>Nome da receita</span><input value={nome} maxLength={80} onChange={event => setNome(event.target.value)} placeholder="Marmita da semana" /></label>
     <fieldset className="caldeirao-rotulo">
       <legend>Ingredientes</legend>
       {itens.map((item, indice) => <div key={indice} className="caldeirao-ingrediente">
@@ -58,8 +58,8 @@ export function FormularioDeReceita({ editando, aoSalvar }: { editando?: Aliment
       </button></li>)}</ul>}
     </fieldset>
     <div className="caldeirao-quanto">
-      <label>Peso pronto em g (opcional)<input inputMode="decimal" value={rendimento} onChange={event => setRendimento(event.target.value)} placeholder={pesoCru(ingredientes) ? n(pesoCru(ingredientes)) : ''} /></label>
-      <label>Porções (opcional)<input inputMode="decimal" value={porcoes} onChange={event => setPorcoes(event.target.value)} /></label>
+      <label className="ds-campo"><span>Peso pronto em g (opcional)</span><input inputMode="decimal" value={rendimento} onChange={event => setRendimento(event.target.value)} placeholder={pesoCru(ingredientes) ? n(pesoCru(ingredientes)) : ''} /></label>
+      <label className="ds-campo"><span>Porções (opcional)</span><input inputMode="decimal" value={porcoes} onChange={event => setPorcoes(event.target.value)} /></label>
     </div>
     <p className="caldeirao-previa" role="status">{pronto > 0
       ? `Por 100 g: ${n(total.kcal / pronto * 100)} kcal.${partes && partes > 0 ? ` Por porção: ${n(total.kcal / partes)} kcal.` : ''}` : ''}</p>

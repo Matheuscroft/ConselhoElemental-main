@@ -32,7 +32,7 @@ export const alternarEm = (lista: string[], id: string) => lista.includes(id) ? 
 
 /** Um seletor de parte do corpo, agrupado como no boneco. */
 function EscolherLocal({ rotulo, valor, aoMudar, vazio }: { rotulo: string; valor?: Local; aoMudar: (local: Local | undefined) => void; vazio?: string }) {
-  return <label>{rotulo}
+  return <label className="ds-campo"><span>{rotulo}</span>
     <Seletor rotulo={rotulo} value={valor ? chaveDoLocal(valor) : ''} vazio={vazio ?? 'Escolha uma parte'} onChange={chave => aoMudar(TODOS_OS_LOCAIS.find(l => chaveDoLocal(l) === chave))}
       opcoes={[...(vazio !== undefined ? [{ valor: '', rotulo: vazio }] : []), ...opcoesDeLocais()]} />
   </label>;
@@ -42,7 +42,7 @@ function EscolherLocal({ rotulo, valor, aoMudar, vazio }: { rotulo: string; valo
 export function EscolherEspecialidade({ valor, aoMudar, parte }: { valor?: EspecialidadeId; aoMudar: (id: EspecialidadeId | undefined) => void; parte?: Local }) {
   const daParte = parte ? quemCuida(parte.parte) : [];
   const outras = ESPECIALIDADES.filter(e => !daParte.some(d => d.id === e.id));
-  return <label>Especialidade
+  return <label className="ds-campo"><span>Especialidade</span>
     <Seletor rotulo="Especialidade" value={valor ?? ''} onChange={id => aoMudar((id || undefined) as EspecialidadeId | undefined)}
       opcoes={[{ valor: '', rotulo: 'Nenhuma' },
         ...daParte.map(e => ({ valor: e.id, rotulo: e.nome, detalhe: `Para ${nomeDoLocal(parte!).toLowerCase()}` })),
@@ -54,7 +54,7 @@ export function EscolherProfissional({ valor, aoMudar }: { valor?: string; aoMud
   const { itens } = useEnfermaria();
   const lista = profissionaisDe(itens);
   if (!lista.length) return null;
-  return <label>Profissional
+  return <label className="ds-campo"><span>Profissional</span>
     <Seletor rotulo="Profissional" value={valor ?? ''} onChange={id => aoMudar(id || undefined)}
       opcoes={[{ valor: '', rotulo: 'Nenhum' }, ...lista.map(p => ({ valor: p.id, rotulo: p.nome }))]} />
   </label>;
@@ -111,7 +111,7 @@ export function FormDeProblema({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJ
     if (!antigo) navegar(enderecoDoProblema(problema.id));
   };
   return <form className="enf-form" onSubmit={e => { e.preventDefault(); salvar(); }}>
-    <label>Nome, do jeito que você chama<input value={nome} maxLength={80} placeholder="Ex.: dor no ombro, hérnia de disco" onChange={e => { setNome(e.target.value); setErro(''); }} /></label>
+    <label className="ds-campo"><span>Nome, do jeito que você chama</span><input value={nome} maxLength={80} placeholder="Ex.: dor no ombro, hérnia de disco" onChange={e => { setNome(e.target.value); setErro(''); }} /></label>
     {!antigo && !nome.trim() && comuns.length > 0 && <div className="enf-comuns">
       <small>Nomes comuns {local ? `em ${nomeDoLocal({ parte: local.parte }).toLowerCase()}` : ''}, só para poupar digitação:</small>
       <div className="enf-fichas">{comuns.map(c => <button key={c} type="button" className="enf-ficha" onClick={() => { setNome(c); setErro(''); }}>{c}</button>)}</div>
@@ -126,7 +126,7 @@ export function FormDeProblema({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJ
         <EscolherLocal rotulo="Somar uma parte" valor={undefined} vazio="Escolha para somar" aoMudar={a => { if (a && !afeta.some(x => mesmoLocal(x, a))) setAfeta([...afeta, a]); }} />
         <small>Na hérnia de disco, por exemplo: a coluna lombar é onde fica, e a perna é afetada.</small>
       </fieldset>
-      <label>Desde (mês e ano, se lembrar)<CampoDeMes rotulo="Desde (mês e ano, se lembrar)" max={hoje.slice(0, 7)} value={desde.length === 7 ? desde : ''} onChange={setDesde} /></label>
+      <label className="ds-campo"><span>Desde (mês e ano, se lembrar)</span><CampoDeMes rotulo="Desde (mês e ano, se lembrar)" max={hoje.slice(0, 7)} value={desde.length === 7 ? desde : ''} onChange={setDesde} /></label>
       <EscolherEspecialidade valor={especialidade} aoMudar={setEspecialidade} parte={local} />
       <EscolherProfissional valor={profissionalId} aoMudar={setProfissionalId} />
     </div></details>
@@ -214,9 +214,9 @@ export function FormDeAtendimento({ pedido, aoSalvar }: { pedido: Extract<Pedido
       aoAlternar={id => { setTipo(id as TipoDeAtendimento); setErro(''); }} />
     {!antigo?.repete && <Escolha legenda="Quando" marcadas={[quando]} opcoes={[...QUANDO]} aoAlternar={id => { setQuando(id as Quando); setErro(''); }} />}
     {(quando === 'nao_fui' || quando === 'cancelado') && <p className="enf-nota">Marcado como {quando === 'nao_fui' ? '“não fui”' : '“cancelada”'}. Para remarcar, escolha “Já tem dia”.</p>}
-    {quando === 'a_marcar' ? <label>Marcar até (opcional)<CampoDeData rotulo="Marcar até" min={hoje} value={prazo} onChange={setPrazo} /></label>
+    {quando === 'a_marcar' ? <label className="ds-campo"><span>Marcar até (opcional)</span><CampoDeData rotulo="Marcar até" min={hoje} value={prazo} onChange={setPrazo} /></label>
       : <div className="enf-duas">
-        <label>{repete && podeRepetir ? 'Primeiro dia' : 'Dia'}<CampoDeData rotulo={repete && podeRepetir ? 'Primeiro dia' : 'Dia'} required max={quando === 'aconteceu' ? hoje : undefined} value={dia} onChange={valor => { setDia(valor); setErro(''); }} /></label>
+        <label className="ds-campo"><span>{repete && podeRepetir ? 'Primeiro dia' : 'Dia'}</span><CampoDeData rotulo={repete && podeRepetir ? 'Primeiro dia' : 'Dia'} required max={quando === 'aconteceu' ? hoje : undefined} value={dia} onChange={valor => { setDia(valor); setErro(''); }} /></label>
         <CampoHora rotulo="Horário" value={hora} onChange={setHora} />
       </div>}
     {podeRepetir && <label className="enf-marcar"><input type="checkbox" checked={repete} onChange={e => setRepete(e.target.checked)} /><span>Repete (fisioterapia, terapia, acompanhamento)</span></label>}
@@ -224,9 +224,9 @@ export function FormDeAtendimento({ pedido, aoSalvar }: { pedido: Extract<Pedido
       <RecurrenceEditor value={agenda} onChange={setAgenda} semHorario referenceDate={meioDia(dia || hoje)} />
       <small>{resumoDaAgenda(agenda, meioDia(dia || hoje))}{hora ? ` · ${hora}` : ''}</small>
     </div>}
-    {variosExames && <label>Quais exames, um por linha (opcional)<textarea rows={3} value={exames} maxLength={1000} placeholder={'Sangue\nFezes'} onChange={e => { setExames(e.target.value); setErro(''); }} />
+    {variosExames && <label className="ds-campo"><span>Quais exames, um por linha (opcional)</span><textarea rows={3} value={exames} maxLength={1000} placeholder={'Sangue\nFezes'} onChange={e => { setExames(e.target.value); setErro(''); }} />
       <small>Cada exame diferente vira o seu encargo e paga sozinho: sangue e fezes são dois. Vários pedidos no mesmo tubo de sangue, uma linha só. Os nomes ficam aqui dentro; nos Encargos aparece {listaDeExames.length > 1 ? `“${(titulo.trim() || 'Exame').slice(0, 50)} 1 de ${listaDeExames.length}”` : 'só o título'}.</small></label>}
-    {tipo === 'exame' && antigo && <label>Qual exame<input value={exames} maxLength={80} onChange={e => setExames(e.target.value)} /><small>Fica só dentro da Enfermaria.</small></label>}
+    {tipo === 'exame' && antigo && <label className="ds-campo"><span>Qual exame</span><input value={exames} maxLength={80} onChange={e => setExames(e.target.value)} /><small>Fica só dentro da Enfermaria.</small></label>}
     {paraLigar.length > 0 && <>
       <Escolha legenda="Já existe um encargo seu neste dia" marcadas={[ligarEm ?? 'novo']}
         opcoes={[...paraLigar.map(t => ({ id: t.id, nome: `Ligar a “${t.title}”${t.isCompleted ? ' (feito)' : ''}` })), { id: 'novo', nome: 'Criar outro' }]}
@@ -237,12 +237,12 @@ export function FormDeAtendimento({ pedido, aoSalvar }: { pedido: Extract<Pedido
     {lista.length > 0 && <Escolha legenda="Por causa de" varias marcadas={problemas} opcoes={lista.map(p => ({ id: p.id, nome: p.nome }))} aoAlternar={id => setProblemas(alternarEm(problemas, id))} />}
     <EscolherEspecialidade valor={especialidade} aoMudar={setEspecialidade} parte={parte} />
     <details open={Boolean(antigo?.titulo || antigo?.local || antigo?.perguntas || antigo?.dito || quando === 'aconteceu')}><summary>Mais detalhes</summary><div className="enf-form">
-      <label>Título nos Encargos, Ciclos e Temporal<input value={titulo} maxLength={60} placeholder={TIPOS_DE_ATENDIMENTO[tipo]} onChange={e => setTitulo(e.target.value)} />
+      <label className="ds-campo"><span>Título nos Encargos, Ciclos e Temporal</span><input value={titulo} maxLength={60} placeholder={TIPOS_DE_ATENDIMENTO[tipo]} onChange={e => setTitulo(e.target.value)} />
         <small>Aparece fora da Enfermaria. Sem título, aparece só “{TIPOS_DE_ATENDIMENTO[tipo]}”.</small></label>
       <EscolherProfissional valor={profissionalId} aoMudar={setProfissionalId} />
-      <label>Lugar<input value={lugar} maxLength={80} onChange={e => setLugar(e.target.value)} /></label>
-      <label>O que perguntar<textarea value={perguntas} maxLength={2000} onChange={e => setPerguntas(e.target.value)} /></label>
-      {(quando === 'aconteceu' || antigo?.repete) && <label>O que foi dito<textarea value={dito} maxLength={4000} onChange={e => setDito(e.target.value)} /></label>}
+      <label className="ds-campo"><span>Lugar</span><input value={lugar} maxLength={80} onChange={e => setLugar(e.target.value)} /></label>
+      <label className="ds-campo"><span>O que perguntar</span><textarea value={perguntas} maxLength={2000} onChange={e => setPerguntas(e.target.value)} /></label>
+      {(quando === 'aconteceu' || antigo?.repete) && <label className="ds-campo"><span>O que foi dito</span><textarea value={dito} maxLength={4000} onChange={e => setDito(e.target.value)} /></label>}
     </div></details>
     <Erro texto={erro} />
     <button type="submit" className="ds-botao" data-tipo="primario">Guardar</button>
@@ -261,7 +261,7 @@ export function Remarcar({ id, aoSalvar }: { id: string; aoSalvar: () => void })
     aoSalvar();
   }}>
     <div className="enf-duas">
-      <label>Novo dia<CampoDeData rotulo="Novo dia" required min={hoje} value={dia} onChange={valor => { setDia(valor); setErro(''); }} /></label>
+      <label className="ds-campo"><span>Novo dia</span><CampoDeData rotulo="Novo dia" required min={hoje} value={dia} onChange={valor => { setDia(valor); setErro(''); }} /></label>
       <CampoHora rotulo="Horário" value={hora} onChange={setHora} />
     </div>
     <Erro texto={erro} />
@@ -280,10 +280,10 @@ export function FormDeProfissional({ id, aoSalvar }: { id?: string; aoSalvar: ()
     loja().guardarItemDaEnfermaria({ id: antigo?.id ?? novoId(), kind: 'profissional', nome: nome.trim(), especialidade, local: lugar.trim() || undefined, telefone: telefone.trim() || undefined });
     aoSalvar();
   }}>
-    <label>Nome<input value={nome} maxLength={80} placeholder="Ex.: Dra. Ana, Clínica Bem-Estar" onChange={e => { setNome(e.target.value); setErro(''); }} /></label>
+    <label className="ds-campo"><span>Nome</span><input value={nome} maxLength={80} placeholder="Ex.: Dra. Ana, Clínica Bem-Estar" onChange={e => { setNome(e.target.value); setErro(''); }} /></label>
     <EscolherEspecialidade valor={especialidade} aoMudar={setEspecialidade} />
-    <label>Lugar<input value={lugar} maxLength={80} onChange={e => setLugar(e.target.value)} /></label>
-    <label>Telefone<input type="tel" value={telefone} maxLength={30} onChange={e => setTelefone(e.target.value)} /></label>
+    <label className="ds-campo"><span>Lugar</span><input value={lugar} maxLength={80} onChange={e => setLugar(e.target.value)} /></label>
+    <label className="ds-campo"><span>Telefone</span><input type="tel" value={telefone} maxLength={30} onChange={e => setTelefone(e.target.value)} /></label>
     <Erro texto={erro} />
     <button type="submit" className="ds-botao" data-tipo="primario">Guardar</button>
     {antigo && <button type="button" className="ds-elo" onClick={() => abrir({
@@ -304,8 +304,8 @@ export function FormDeNota({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJanel
     loja().guardarNotaDaEnfermaria({ id: antiga?.id ?? novoId(), kind: 'nota', problemaId: pedido.problemaId, dia, texto: texto.trim() });
     aoSalvar();
   }}>
-    <label>Como está<textarea value={texto} maxLength={2000} placeholder="Ex.: dor menor depois da fisioterapia" onChange={e => { setTexto(e.target.value); setErro(''); }} /></label>
-    <label>Dia<CampoDeData rotulo="Dia" required max={hoje} value={dia} onChange={setDia} /></label>
+    <label className="ds-campo"><span>Como está</span><textarea value={texto} maxLength={2000} placeholder="Ex.: dor menor depois da fisioterapia" onChange={e => { setTexto(e.target.value); setErro(''); }} /></label>
+    <label className="ds-campo"><span>Dia</span><CampoDeData rotulo="Dia" required max={hoje} value={dia} onChange={setDia} /></label>
     <Erro texto={erro} />
     <button type="submit" className="ds-botao" data-tipo="primario">Guardar</button>
     {antiga && <button type="button" className="ds-elo" onClick={() => { loja().apagarNotaDaEnfermaria(antiga.id); aoSalvar(); }}>Apagar anotação</button>}

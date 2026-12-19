@@ -34,8 +34,8 @@ export function PadroesDoOficio({ oficio }: { oficio: Oficio }) {
     if (formato === 'csv') baixar(`${nome}.csv`, paraCsv(oficio, turnos, dias, excecoes, opcoes), 'text/csv');
     else baixar(`${nome}.json`, paraJson(oficio, turnos, dias, excecoes, opcoes), 'application/json');
   };
-  return <section aria-labelledby={`${id}-padroes`}>
-    <div className="ds-secao"><h2 id={`${id}-padroes`}>Padrões e dados</h2></div>
+  return <section className="ds-moldura" aria-labelledby={`${id}-padroes`}>
+    <h2 id={`${id}-padroes`} className="ds-titulo-ornado">Padrões e dados</h2>
     {confra && <p className="oficio-janela">{confra.hoje ? 'Hoje é a confraternização da empresa.' : `Confraternização da empresa: ${dataLonga(confra.dia)} (em ${confra.emDias} ${confra.emDias === 1 ? 'dia' : 'dias'}).`}</p>}
     {padroes.porDiaDaSemana.length + padroes.porDuracao.length > 0
       ? <><Tabela titulo="Por dia da semana" grupos={padroes.porDiaDaSemana} /><Tabela titulo="Por duração da jornada" grupos={padroes.porDuracao} /></>

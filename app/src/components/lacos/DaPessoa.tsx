@@ -24,7 +24,7 @@ export function Presentes({ itens, aoMudar }: { itens: Presente[]; aoMudar: (ite
       aoMudar([...itens, { id: crypto.randomUUID(), texto: texto.trim(), dado: false }]);
       setTexto('');
     }}>
-      <input aria-label="Ideia de presente" placeholder="Ex.: caderno de desenho" value={texto} maxLength={120} onChange={e => setTexto(e.target.value)} />
+      <input className="ds-campo-controle" aria-label="Ideia de presente" placeholder="Ex.: caderno de desenho" value={texto} maxLength={120} onChange={e => setTexto(e.target.value)} />
       <button type="submit" className="ds-botao" data-tipo="secundario" aria-label="Anotar presente"><Plus size={20} aria-hidden="true" /></button>
     </form>
   </>;
@@ -33,8 +33,8 @@ export function Presentes({ itens, aoMudar }: { itens: Presente[]; aoMudar: (ite
 export function Encargos({ pessoa }: { pessoa: Pessoa }) {
   const tarefas = useAppStore(state => state.tasks), abrir = useAbrirJanela();
   const dela = tarefas.filter(t => t.sourceModule === 'modulo_lacos' && t.sourceRefId === pessoa.id && !t.isCompleted);
-  return <section className="lacos-cartao">
-    <div className="lacos-cabeca"><h2>Encargos</h2><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'encargo', pessoaId: pessoa.id })}>Novo encargo</button></div>
+  return <section className="ds-moldura lacos-secao">
+    <h2 className="ds-titulo-ornado">Encargos</h2><div className="lacos-acao"><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'encargo', pessoaId: pessoa.id })}>Novo encargo</button></div>
     {dela.length === 0 ? <p className="lacos-nota">Nada pendente ligado a essa pessoa.</p>
       : <ul className="lacos-lista">{dela.map(t => <li key={t.id}><Link className="lacos-item" to={`/rituais?${new URLSearchParams({ view: 'lista', atividade: t.id })}`}><span><strong>{t.title}</strong></span></Link></li>)}</ul>}
   </section>;
@@ -45,9 +45,9 @@ export function NoAstrolabio({ pessoa, aoMudar }: { pessoa: Pessoa; aoMudar: (id
   const guardadas = useAppStore(state => state.pessoasDoAstrolabio);
   if (!guardadas?.length) return null;
   const ligada = guardadas.find(p => p.id === pessoa.astrolabioId);
-  return <section className="lacos-cartao">
-    <h2>No Astrolábio</h2>
-    <label className="lacos-form">Ligar a alguém de Relações
+  return <section className="ds-moldura lacos-secao">
+    <h2 className="ds-titulo-ornado">No Astrolábio</h2>
+    <label className="ds-campo"><span>Ligar a alguém de Relações</span>
       <Seletor rotulo="Ligar a alguém de Relações" vazio="Ninguém" value={ligada?.id ?? ''} onChange={id => aoMudar(id || undefined)}
         opcoes={[{ valor: '', rotulo: 'Ninguém' }, ...guardadas.map(p => ({ valor: p.id, rotulo: p.apelido }))]} />
     </label>

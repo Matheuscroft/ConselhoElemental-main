@@ -3,21 +3,18 @@
 .caldeirao :is(a, button, input, select, summary):focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
 .caldeirao-tela { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding-bottom: 16px; }
 .caldeirao-tela > * { min-width: 0; }
-.caldeirao h1 { margin: 0 0 4px; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; }
-.caldeirao h2 { margin: 0; font-size: var(--ds-text-lead); }
 .caldeirao h3 { margin: 0; font-size: var(--ds-text-body); font-weight: 600; }
 .caldeirao-dica, .caldeirao-mensagem, .caldeirao-previa { margin: 6px 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
 .caldeirao-mensagem:empty, .caldeirao-previa:empty, .caldeirao [role='status']:empty { display: none; }
 .caldeirao-previa { color: inherit; font-size: var(--ds-text-body); }
 .caldeirao-erro { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
 .caldeirao-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.caldeirao-acoes-topo { justify-content: center; margin-top: 12px; }
+.ds-topo-guia .caldeirao-dica { max-width: 40ch; margin-inline: auto; }
 .caldeirao-aviso { margin: 0; padding: 14px 16px; border-radius: 16px; font-size: var(--ds-text-small); line-height: 1.55;
   border: 1px solid color-mix(in srgb, var(--caldeirao) 40%, transparent); background: color-mix(in srgb, var(--caldeirao) 8%, transparent); }
 
-.caldeirao-vidro { padding: 16px; border-radius: 22px; border: 1px solid rgb(var(--el-muted) / .22); background: rgb(var(--el-canvas) / .72); }
-.caldeirao-vidro > summary, .caldeirao details > summary { cursor: pointer; min-block-size: 44px; align-content: center; }
-details.caldeirao-vidro { padding-block: 8px; scroll-margin-top: 80px; }
-details.caldeirao-vidro[open] { padding-bottom: 16px; }
+.caldeirao details > summary { cursor: pointer; min-block-size: 44px; align-content: center; }
 
 .caldeirao-faixa { display: flex; align-items: center; gap: 4px; }
 .caldeirao-faixa ol { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
@@ -84,11 +81,10 @@ details.caldeirao-vidro[open] { padding-bottom: 16px; }
 .caldeirao-conta strong { white-space: nowrap; }
 
 .caldeirao-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 8px; }
-.caldeirao-form label { display: grid; gap: 6px; min-width: 0; font-size: var(--ds-text-small); }
-.caldeirao :is(input:not([type='checkbox']), select, textarea) { inline-size: 100%; box-sizing: border-box; min-block-size: 48px; padding: 10px 14px; font: inherit; font-size: var(--ds-text-body); color: inherit; color-scheme: dark;
+.caldeirao-form label:not(.ds-campo) { display: grid; gap: 6px; min-width: 0; font-size: var(--ds-text-small); }
+.caldeirao :is(input:not([type='checkbox']), select, textarea):not(.ds-campo *) { inline-size: 100%; box-sizing: border-box; min-block-size: 48px; padding: 10px 14px; font: inherit; font-size: var(--ds-text-body); color: inherit; color-scheme: dark;
   background: var(--ds-surface-sunken, rgb(var(--el-canvas) / .55)); border: 1px solid rgb(var(--el-muted) / .22); border-radius: var(--ds-raio-controle, 12px); }
-.caldeirao :is(input:not([type='checkbox']), textarea):focus { border-color: rgb(var(--el-gold) / .6); }
-.caldeirao-form .caldeirao-campo { display: grid; gap: 6px; min-width: 0; font-size: var(--ds-text-small); }
+.caldeirao :is(input:not([type='checkbox']), textarea):not(.ds-campo *):focus { border-color: rgb(var(--el-gold) / .6); }
 .caldeirao option { background: rgb(var(--el-canvas)); }
 .caldeirao-quanto { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
 .caldeirao-opcoes { display: flex; flex-wrap: wrap; gap: 16px; }
@@ -138,7 +134,7 @@ details.caldeirao-vidro[open] { padding-bottom: 16px; }
 /* No painel o anel é pequeno: o número usa a fonte dos outros valores dos cartões, em tamanho que se lê. */
 .sp-caldeirao .caldeirao-kcal { dominant-baseline: middle; font-family: inherit; font-size: var(--ds-text-display); font-weight: 600; font-variant-numeric: tabular-nums; }
 .caldeirao-ingrediente { display: grid; grid-template-columns: minmax(0, 1fr) 6rem auto; align-items: center; gap: 8px; font-size: var(--ds-text-small); }
-.caldeirao textarea { inline-size: 100%; box-sizing: border-box; padding: 8px 12px; font: inherit; color: inherit; background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .4); border-radius: 10px; resize: vertical; }
+.caldeirao textarea:not(.ds-campo *) { inline-size: 100%; box-sizing: border-box; padding: 8px 12px; font: inherit; color: inherit; background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .4); border-radius: 10px; resize: vertical; }
 .caldeirao-form .caldeirao-consentimento { display: flex; gap: 10px; align-items: flex-start; color: rgb(var(--el-muted)); line-height: 1.5; }
 .caldeirao-consentimento input { flex: none; inline-size: 20px; block-size: 20px; margin: 2px 0 0; }
 .caldeirao-descritos { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -152,8 +148,15 @@ details.caldeirao-vidro[open] { padding-bottom: 16px; }
 .caldeirao-mes small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); min-block-size: 1em; }
 .caldeirao-mes i { inline-size: 6px; block-size: 6px; border-radius: 50%; }
 .caldeirao-mes i[data-feito] { background: var(--caldeirao); }
-details.caldeirao-vidro > summary { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); }
+details.ds-moldura { scroll-margin-top: 80px; }
+details.ds-moldura > summary { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); }
 .caldeirao-form .caldeirao-opcoes { gap: 8px; }
 .caldeirao-form .caldeirao-opcoes label { min-block-size: 44px; padding: 6px 14px; border: 1px solid rgb(var(--el-muted) / .28); border-radius: 999px; background: rgb(var(--el-canvas) / .35); cursor: pointer; }
 .caldeirao-form .caldeirao-opcoes label:has(input:checked) { border-color: rgb(var(--el-gold) / .6); background: rgb(var(--el-gold) / .12); }
 .caldeirao-form .caldeirao-opcoes input { inline-size: 18px; block-size: 18px; margin: 0; accent-color: rgb(var(--el-gold)); }
+
+/* Vazio: um convite com medalhão de latão, como no Astrolábio. */
+.caldeirao-convite { display: grid; justify-items: center; gap: 14px; padding: 24px 16px; text-align: center; border: 1px solid rgb(var(--el-gold) / .2); border-radius: var(--ds-raio-runa); background: radial-gradient(circle at 50% 0%, rgb(var(--el-gold) / .1), transparent 70%); }
+.caldeirao-convite p { margin: 0; max-width: 36ch; color: rgb(var(--el-muted)); }
+.caldeirao-convite .ds-botao { min-inline-size: min(100%, 220px); }
+.caldeirao-convite-medalhao { display: grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: 50%; color: var(--mat-latao); border: 1px solid rgb(var(--el-gold) / .5); background: radial-gradient(circle at 50% 30%, rgb(70 92 130 / .55), rgb(14 21 34)); box-shadow: 0 0 0 3px rgb(var(--el-canvas)), 0 0 0 4px rgb(var(--el-gold) / .3); }

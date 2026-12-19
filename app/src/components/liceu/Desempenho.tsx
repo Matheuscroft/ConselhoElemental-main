@@ -15,7 +15,7 @@ export const avaliacoesDe = (tarefas: readonly Task[], disciplinaId: string) =>
 /** Um campo numérico que salva ao sair; vazio volta ao padrão. */
 export function CampoNumerico({ rotulo, valor, padrao, aoSalvar }: { rotulo: string; valor?: number; padrao?: string; aoSalvar: (valor: number | undefined) => void }) {
   const texto = valor === undefined ? '' : nota(valor);
-  return <label>{rotulo}<input key={texto} defaultValue={texto} placeholder={padrao} inputMode="decimal"
+  return <label className="ds-campo"><span>{rotulo}</span><input key={texto} defaultValue={texto} placeholder={padrao} inputMode="decimal"
     onBlur={evento => { const campo = evento.target; if (campo.value.trim() !== texto) { aoSalvar(numero(campo.value)); } }} /></label>;
 }
 
@@ -26,7 +26,7 @@ export function NotaDoEncargo({ task, comEtapa, aoErro }: { task: Task; comEtapa
   return <div className="liceu-duas liceu-nota-do-encargo" role="group" aria-label={`Nota de ${task.title}`}>
     <CampoNumerico rotulo="Nota" valor={dados.nota} aoSalvar={valor => salvar({ nota: valor })} />
     {dados.tipo !== 'recuperacao' && <CampoNumerico rotulo="Peso" valor={dados.peso} padrao={dados.tipo === 'tarefa' ? 'não conta' : '1'} aoSalvar={valor => salvar({ peso: valor })} />}
-    {comEtapa && dados.tipo !== 'recuperacao' && <label>Etapa<Seletor rotulo="Etapa" value={dados.etapa ? String(dados.etapa) : ''} onChange={valor => salvar({ etapa: valor ? Number(valor) : undefined })}
+    {comEtapa && dados.tipo !== 'recuperacao' && <label className="ds-campo"><span>Etapa</span><Seletor rotulo="Etapa" value={dados.etapa ? String(dados.etapa) : ''} onChange={valor => salvar({ etapa: valor ? Number(valor) : undefined })}
       opcoes={[{ valor: '', rotulo: '—' }, ...[1, 2, 3, 4].map(etapa => ({ valor: String(etapa), rotulo: `${etapa}ª` }))]} /></label>}
   </div>;
 }
@@ -65,10 +65,10 @@ export function Desempenho({ curso, disciplina }: { curso: Curso; disciplina: Di
       </div>
 
       {disciplina.situacao === 'reprovada' && <>
-        <div className="liceu-campo"><span>Reprovou por</span><Seletor forma="trilho" rotulo="Reprovou por" value={disciplina.motivoDaReprovacao ?? ''} onChange={valor => rodar(() => loja.updateDisciplina(disciplina.id, { motivoDaReprovacao: valor === 'nota' || valor === 'falta' ? valor : undefined }))}
+        <div className="ds-campo liceu-campo"><span>Reprovou por</span><Seletor forma="trilho" rotulo="Reprovou por" value={disciplina.motivoDaReprovacao ?? ''} onChange={valor => rodar(() => loja.updateDisciplina(disciplina.id, { motivoDaReprovacao: valor === 'nota' || valor === 'falta' ? valor : undefined }))}
           opcoes={[{ valor: '', rotulo: 'Não dizer' }, { valor: 'nota', rotulo: 'Nota' }, { valor: 'falta', rotulo: 'Falta' }]} /></div>
         {refeita ? <p className="liceu-nota">Já há uma nova tentativa desta disciplina.</p> : <div className="liceu-duas">
-          {periodos.length > 0 && <label>Refazer em<Seletor rotulo="Refazer em" value={periodo} onChange={setPeriodo}
+          {periodos.length > 0 && <label className="ds-campo"><span>Refazer em</span><Seletor rotulo="Refazer em" value={periodo} onChange={setPeriodo}
             opcoes={[{ valor: '', rotulo: 'Sem período' }, ...periodos.map(item => ({ valor: item.id, rotulo: item.nome }))]} /></label>}
           <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => rodar(() => loja.refazerDisciplina(disciplina.id, periodo || null))}>Refazer a disciplina</button>
         </div>}

@@ -48,25 +48,25 @@ function Formulario({ curso, aoSalvar }: { curso?: Curso; aoSalvar: (id: string)
   const situacoes = SITUACOES_DO_CURSO.filter(item => curso ? (curso.situacao === 'concluido' ? item.id === 'concluido' : item.id !== 'concluido') : true);
 
   return <form className="liceu-form" onSubmit={evento => { evento.preventDefault(); salvar(); }}>
-    <label>Nome<input value={nome} onChange={e => setNome(e.target.value)} maxLength={120} required placeholder="Fisioterapia, ENEM, Violão…" /></label>
-    <label>Tipo<Seletor rotulo="Tipo" value={tipo} onChange={valor => setTipo(valor as TipoDeCurso)} opcoes={TIPOS.map(item => ({ valor: item.id, rotulo: item.nome, detalhe: item.dica }))} />
+    <label className="ds-campo"><span>Nome</span><input value={nome} onChange={e => setNome(e.target.value)} maxLength={120} required placeholder="Fisioterapia, ENEM, Violão…" /></label>
+    <label className="ds-campo"><span>Tipo</span><Seletor rotulo="Tipo" value={tipo} onChange={valor => setTipo(valor as TipoDeCurso)} opcoes={TIPOS.map(item => ({ valor: item.id, rotulo: item.nome, detalhe: item.dica }))} />
       <small>{tipoDe(tipo).dica}</small></label>
-    <label>Instituição (opcional)<input value={instituicao} onChange={e => setInstituicao(e.target.value)} maxLength={120} /></label>
+    <label className="ds-campo"><span>Instituição (opcional)</span><input value={instituicao} onChange={e => setInstituicao(e.target.value)} maxLength={120} /></label>
     <div className="liceu-duas">
-      <label>Modalidade<Seletor rotulo="Modalidade" value={modalidade} onChange={valor => setModalidade(valor as Modalidade)} opcoes={MODALIDADES.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
-      <label>Situação<Seletor rotulo="Situação" value={situacao} onChange={valor => setSituacao(valor as SituacaoDoCurso)} opcoes={situacoes.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
+      <label className="ds-campo"><span>Modalidade</span><Seletor rotulo="Modalidade" value={modalidade} onChange={valor => setModalidade(valor as Modalidade)} opcoes={MODALIDADES.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
+      <label className="ds-campo"><span>Situação</span><Seletor rotulo="Situação" value={situacao} onChange={valor => setSituacao(valor as SituacaoDoCurso)} opcoes={situacoes.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
     </div>
-    <label>Esforço de uma aula<Seletor rotulo="Esforço de uma aula" value={String(esforco)} onChange={valor => setEsforco(Number(valor) as Esforco)} opcoes={ESFORCOS.map((rotulo, i) => ({ valor: String(i + 1), rotulo }))} />
+    <label className="ds-campo"><span>Esforço de uma aula</span><Seletor rotulo="Esforço de uma aula" value={String(esforco)} onChange={valor => setEsforco(Number(valor) as Esforco)} opcoes={ESFORCOS.map((rotulo, i) => ({ valor: String(i + 1), rotulo }))} />
       <small>Uma hora de aula vale 10 pontos vezes o esforço.</small></label>
     <div className="liceu-duas">
-      <label>Começo<CampoDeData rotulo="Começo" value={inicio} onChange={setInicio} /></label>
-      <label>Previsão de término<CampoDeData rotulo="Previsão de término" value={previsao} onChange={setPrevisao} /></label>
+      <label className="ds-campo"><span>Começo</span><CampoDeData rotulo="Começo" value={inicio} onChange={setInicio} /></label>
+      <label className="ds-campo"><span>Previsão de término</span><CampoDeData rotulo="Previsão de término" value={previsao} onChange={setPrevisao} /></label>
     </div>
-    <label>Cidade, para os feriados (opcional)
+    <label className="ds-campo"><span>Cidade, para os feriados (opcional)</span>
       <input value={busca} onChange={e => setBusca(e.target.value)} placeholder={cidade ? `${cidade.nome} · ${cidade.uf}. Escreva para trocar.` : 'Escreva e toque na sugestão'} /></label>
     {sugestoes.length > 0 && <div className="liceu-acoes">{sugestoes.map(item => <button key={item.ibge} type="button" className="ds-botao" data-tipo="fantasma"
       onClick={() => { setCidade({ ibge: item.ibge, uf: item.uf, nome: item.nome }); void carregarCalendarioLocal(item); setBusca(''); }}>{item.nome} · {item.uf}</button>)}</div>}
-    <label>Cursado antes do cadastro (opcional, não pontua)<textarea value={resumo} onChange={e => setResumo(e.target.value)} maxLength={2000} placeholder="Ex.: 3 semestres, 18 disciplinas" /></label>
+    <label className="ds-campo"><span>Cursado antes do cadastro (opcional, não pontua)</span><textarea value={resumo} onChange={e => setResumo(e.target.value)} maxLength={2000} placeholder="Ex.: 3 semestres, 18 disciplinas" /></label>
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
     <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>
   </form>;

@@ -1,3 +1,4 @@
+import { Palette } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { tempo } from '@/components/liceu/comum';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
@@ -17,10 +18,13 @@ export function CartaoDaArte({ arte, itens, registros }: { arte: Arte; itens: re
   const musa = musaDe(arte.musa), semana = minutosDaSemana(registros, arte.id);
   const proximo = proximoEvento(itens, arte.id, dailyDateKey(new Date()));
   const emAndamento = obrasDe(itens, arte.id).filter(obra => obra.situacao === 'aprendendo').length;
-  return <Link className="liceu-cartao atelie-cartao" to={`/atelie/${arte.id}`}>
+  return <Link className="atelie-arte" to={`/atelie/${arte.id}`}>
+    <span className="ds-slot" aria-hidden="true"><Palette size={24} /></span>
+    <span className="atelie-arte-texto">
     <strong>{arte.nome}</strong>
     <small>{[tipoDe(arte.tipo).nome, SITUACOES_DA_ARTE.find(item => item.id === arte.situacao)?.nome, musa ? `sob ${musa.nome}` : null].filter(Boolean).join(' · ')}</small>
     {proximo && <small>Próximo: {proximo.titulo}, {proximo.dia.split('-').reverse().join('/')}</small>}
     <small>{semana ? `${tempo(semana)} nesta semana` : 'Nada nesta semana'}{emAndamento ? ` · ${emAndamento} obra${emAndamento > 1 ? 's' : ''} em andamento` : ''}</small>
+    </span>
   </Link>;
 }

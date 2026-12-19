@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, GraduationCap } from 'lucide-react';
+import { areaHref } from '@/components/elemental/navigation';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { RecurrenceEditor, resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
 import { AppLayout } from '@/components/layout';
@@ -10,7 +12,7 @@ import { ParaRevisar } from '@/components/liceu/Conteudos';
 import { JanelaDoCurso } from '@/components/liceu/JanelaDoCurso';
 import { tentar } from '@/components/liceu/comum';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
-import { cursosDe, disciplinasDe } from '@/lib/liceu/tipos';
+import { AREA_ESTUDOS, cursosDe, disciplinasDe } from '@/lib/liceu/tipos';
 import { CICLO_DE_ESTUDO, cicloDoLiceu } from '@/stores/app/liceu';
 import { useAppStore } from '@/stores/appStore';
 import type { RecurrenceConfig, RecurrenceType } from '@/types';
@@ -27,28 +29,36 @@ export function Liceu() {
 
   return <AppLayout>
     <div className="elemental-system liceu">
-      <header className="liceu-topo">
+      <nav aria-label="Navegação do Liceu"><Link className="ds-elo" to={areaHref('ar', AREA_ESTUDOS)}><ArrowLeft size={16} aria-hidden="true" />Estudos</Link></nav>
+      <header className="ds-topo-guia">
         <h1>Liceu</h1>
         <p>Cursos, escola, faculdade e pós: as aulas, as provas e o seu estudo.</p>
       </header>
-      <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setNovo(true)}>Novo curso</button>
+      {cursos.length > 0 && <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setNovo(true)}>Novo curso</button></div>}
 
       {cursos.length > 0 && <>
-        <div className="ds-secao"><h2>Aulas de hoje</h2></div>
-        <AulasDoDia date={hoje} />
+        <section className="ds-moldura" aria-labelledby="liceu-aulas"><h2 id="liceu-aulas" className="ds-titulo-ornado">Aulas de hoje</h2>
+          <AulasDoDia date={hoje} />
+        </section>
         <ParaRevisar disciplinas={cursos.filter(curso => curso.situacao === 'cursando').flatMap(curso => disciplinasDe(itens, curso.id))} />
-        <div className="ds-secao"><h2>Sessão de estudo</h2></div>
+        <section className="ds-moldura" aria-labelledby="liceu-estudo"><h2 id="liceu-estudo" className="ds-titulo-ornado">Sessão de estudo</h2>
         <EstudoDoDia date={hoje} />
         <div className="liceu-acoes">
           <small>{noPlano ? `${resumoDaAgenda({ type: estudo.recurrenceType, config: estudo.recurrenceConfig })} · ${estudo.plannedTimeMinutes} min` : 'Sem dias marcados: o estudo não é cobrado em nenhum dia.'}</small>
           <button type="button" className="ds-elo" onClick={() => setPlano(true)}>{noPlano ? 'Mudar os dias' : 'Escolher os dias de estudo'}</button>
           {noPlano && <button type="button" className="ds-elo" onClick={() => useAppStore.getState().planejarEstudo(null)}>Tirar dos Ciclos</button>}
         </div>
+        </section>
       </>}
 
-      <div className="ds-secao"><h2>Seus cursos</h2></div>
-      {cursos.length ? <ul className="liceu-lista">{cursos.map(curso => <li key={curso.id}><CartaoDeCurso curso={curso} /></li>)}</ul>
-        : <p className="liceu-nota">Nenhum curso ainda.</p>}
+      <section className="ds-moldura" aria-labelledby="liceu-cursos"><h2 id="liceu-cursos" className="ds-titulo-ornado">Seus cursos</h2>
+        {cursos.length ? <ul className="liceu-lista">{cursos.map(curso => <li key={curso.id}><CartaoDeCurso curso={curso} /></li>)}</ul>
+          : <div className="liceu-convite">
+            <i className="liceu-medalha" aria-hidden="true"><GraduationCap size={28} /></i>
+            <p>Nenhum curso ainda.</p>
+            <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setNovo(true)}>Novo curso</button>
+          </div>}
+      </section>
     </div>
 
     <JanelaDoCurso aberta={novo} aoFechar={() => setNovo(false)} aoSalvar={id => { setNovo(false); navigate(`/liceu/${id}`); }} />
@@ -70,7 +80,7 @@ function Plano({ inicial, aoSalvar }: { inicial?: { type: RecurrenceType; config
     if (falha) setErro(falha); else aoSalvar();
   }}>
     <RecurrenceEditor value={agenda} onChange={setAgenda} />
-    <label>Minutos por dia<input type="number" inputMode="numeric" min={1} max={600} value={minutos} onChange={e => setMinutos(e.target.value)} /></label>
+    <label className="ds-campo"><span>Minutos por dia</span><input type="number" inputMode="numeric" min={1} max={600} value={minutos} onChange={e => setMinutos(e.target.value)} /></label>
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
     <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>
   </form>;

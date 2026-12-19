@@ -1,14 +1,13 @@
 /* Cofre: finanças, em Terra. A peça central é a conta do mês, somada como no papel; o resto fica quieto. */
 .cofre { color: rgb(var(--el-text)); min-width: 0; max-width: 100%; padding-bottom: 16px; --elem-acento: var(--element-terra); }
 .cofre :is(a, button, input, select):focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
-.cofre h1 { margin: 0 0 12px; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; }
 .cofre-trilha { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 .cofre-nota, .cofre-totais { margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
 .cofre-erro { margin: 0; font-size: var(--ds-text-small); color: var(--ds-perigo); }
 .cofre b, .cofre dd, .cofre td { font-variant-numeric: tabular-nums; }
 
 .cofre-conta { display: grid; gap: 10px; }
-.cofre-conta dl { margin: 0; padding: 14px 16px; border-radius: 16px; background: var(--ds-surface-sunken); border: 1px solid color-mix(in srgb, var(--element-terra) 30%, transparent); }
+.cofre-conta dl { margin: 0; }
 .cofre-conta dl > div { display: grid; grid-template-columns: 1.2ch minmax(0, 1fr) auto; align-items: baseline; gap: 0 8px; padding-block: 4px; }
 .cofre-conta dl > div::before { content: attr(data-sinal); grid-column: 1; color: rgb(var(--el-muted)); }
 .cofre-conta dt { grid-column: 2; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
@@ -35,9 +34,8 @@
 .cofre-linha-acoes { display: flex; gap: 12px; margin-inline-start: auto; }
 .cofre-linha-acoes .ds-botao { min-height: 44px; }
 
-.cofre-abas { margin-top: var(--ds-ritmo-secao); }
-.cofre-abas [role='tablist'] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; height: auto; padding: 4px; gap: 2px; }
-.cofre-abas [role='tab'] { min-height: 40px; min-width: 0; padding-inline: 2px; font-size: var(--ds-text-micro); }
+.cofre-abas { margin-top: 0; }
+.cofre-abas .ds-abas-guia > [role='tab'] { padding-inline: 2px; }
 .cofre-abas [role='tabpanel'] { display: grid; gap: 14px; justify-items: stretch; margin-top: 12px; }
 .cofre-abas [role='tabpanel'][data-state='inactive'] { display: none; }
 .cofre-abas [role='tabpanel'] > .ds-botao { justify-self: start; }
@@ -79,3 +77,11 @@ section > .cofre-apagar { margin-inline-start: 0; }
 /* Sem isto a coluna cresce com o maior conteúdo (o campo de arquivo) e passa da tela. */
 .cofre-janela, .cofre-form, .cofre-metas { grid-template-columns: minmax(0, 1fr); }
 .cofre-janela input[type='file'] { min-width: 0; max-width: 100%; }
+
+/* Vazio: um convite com medalhão de latão, como no Astrolábio. */
+.cofre-convite { display: grid; justify-items: center; gap: 14px; padding: 24px 16px; text-align: center; border: 1px solid rgb(var(--el-gold) / .2); border-radius: var(--ds-raio-runa); background: radial-gradient(circle at 50% 0%, rgb(var(--el-gold) / .1), transparent 70%); }
+.cofre-convite p { margin: 0; max-width: 36ch; color: rgb(var(--el-muted)); }
+.cofre-convite .ds-botao { min-inline-size: min(100%, 220px); }
+.cofre-convite-medalhao { display: grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: 50%; color: var(--mat-latao); border: 1px solid rgb(var(--el-gold) / .5); background: radial-gradient(circle at 50% 30%, rgb(70 92 130 / .55), rgb(14 21 34)); box-shadow: 0 0 0 3px rgb(var(--el-canvas)), 0 0 0 4px rgb(var(--el-gold) / .3); }
+.cofre > * + * { margin-top: var(--ds-ritmo-secao, 16px); }
+.cofre > .ds-topo-guia { margin-top: 8px; }

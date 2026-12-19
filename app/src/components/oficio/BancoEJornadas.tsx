@@ -23,8 +23,8 @@ export function JornadasDoOficio({ oficio }: { oficio: Oficio }) {
   const id = useId(), hoje = chaveDoDia(new Date());
   const versoes = [...oficio.versoes].sort((a, b) => a.valeDesde < b.valeDesde ? 1 : -1);
   const vigente = versoes.find(item => item.valeDesde <= hoje);
-  return <section aria-labelledby={`${id}-jornadas`}>
-    <div className="ds-secao"><h2 id={`${id}-jornadas`}>Jornada</h2></div>
+  return <section className="ds-moldura" aria-labelledby={`${id}-jornadas`}>
+    <h2 id={`${id}-jornadas`} className="ds-titulo-ornado">Jornada</h2>
     <ul className="oficio-lista">{versoes.map(versao => <li key={versao.valeDesde}>
       <span>{versao.valeDesde <= oficio.cadastro ? 'Desde o cadastro' : `A partir de ${dataCurta(versao.valeDesde)}`}: {descreverVersao(versao)}
         {versao === vigente ? ' (vigente)' : versao.valeDesde > hoje ? ' (ainda não começou)' : ''}</span>
@@ -40,8 +40,8 @@ export function BancoDeHorasDoOficio({ oficio }: { oficio: Oficio }) {
   const id = useId();
   const turnos = useAppStore(state => state.workShifts), excecoes = useAppStore(state => state.workExceptions);
   const banco = useMemo(() => bancoDeHoras(oficio, excecoes, turnos, chaveDoDia(new Date())), [oficio, excecoes, turnos]);
-  return <section aria-labelledby={`${id}-banco`}>
-    <div className="ds-secao"><h2 id={`${id}-banco`}>Banco de horas</h2></div>
+  return <section className="ds-moldura" aria-labelledby={`${id}-banco`}>
+    <h2 id={`${id}-banco`} className="ds-titulo-ornado">Banco de horas</h2>
     <p className="oficio-banco"><strong aria-label={`Saldo: ${saldoEmHoras(banco.saldo)}`}>{saldoEmHoras(banco.saldo)}</strong>
       <span>{banco.saldo > 0 ? 'a mais que o previsto' : banco.saldo < 0 ? 'a menos que o previsto' : 'em dia com o previsto'}</span></p>
     {banco.extras > 0 && <p className="oficio-dica">Horas extras no total: {horas(banco.extras)}, que valem na mesma proporção das outras.</p>}

@@ -1,12 +1,13 @@
-import { Cake, Star } from 'lucide-react';
+import { ArrowLeft, Cake, HeartHandshake, Sparkles, Star, Users } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AppLayout } from '@/components/layout';
+import { Abas } from '@/components/ui/Abas';
 import { Ceu } from '@/components/lacos/Ceu';
 import { FazTempo } from '@/components/lacos/FazTempo';
 import { Janelas } from '@/components/lacos/Janelas';
 import { ItemDeMomento, Rolou } from '@/components/lacos/Momentos';
-import { Escolha, Ponto, Simbolo } from '@/components/lacos/Pecas';
+import { Convite, Escolha, Ponto, Simbolo } from '@/components/lacos/Pecas';
 import { criarEncargoDoLacos, guardarNomesNoSantuario, lerNomesNoSantuario, useAbrirJanela, useLacos } from '@/components/lacos/comum';
 import { quandoSera } from '@/lib/lacos/datas';
 import { aniversariosDoTemporal, contaComoVer, esperandoResposta, ideiasPara, maisNovosPrimeiro, proximasDatas, proximosRoles } from '@/lib/lacos/regras';
@@ -38,8 +39,8 @@ function Presente({ pessoa, quando }: { pessoa: Pessoa; quando: string }) {
 /** Opcional e é o único caminho dos pontos do módulo. */
 function CicloSemanal() {
   const noCiclo = useAppStore(state => Boolean(lacosNosCiclos(state.habits)));
-  return <section className="lacos-cartao">
-    <h2>Cultivar um laço</h2>
+  return <section className="ds-moldura lacos-secao">
+    <h2 className="ds-titulo-ornado">Cultivar um laço</h2>
     <p className="lacos-nota">{noCiclo ? 'Está nos seus Ciclos. O primeiro momento registrado na semana o conclui.'
       : 'Um ciclo semanal em Água, opcional: o primeiro momento da semana, com qualquer pessoa, o conclui. Outros na mesma semana não somam.'}</p>
     <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => {
@@ -54,16 +55,13 @@ function Inicio() {
   const datas = proximasDatas(lacos, lacos.hoje), roles = proximosRoles(lacos, lacos.hoje);
   const [nomes, setNomes] = useState(lerNomesNoSantuario);
   return <>
-    <button type="button" className="ds-botao" data-tipo="primario" onClick={() => abrir({ tipo: 'momento' })}>Registrar momento</button>
+    <button type="button" className="ds-botao lacos-principal" data-tipo="primario" onClick={() => abrir({ tipo: 'momento' })}>Registrar momento</button>
     <Ceu itens={lacos.itens} />
-    {lacos.itens.length === 0 && <section className="lacos-cartao">
-      <p className="lacos-nota">A água está quieta. Comece por alguém de quem você quer lembrar.</p>
-      <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'pessoa' })}>Nova pessoa</button>
-    </section>}
+    {lacos.itens.length === 0 && <Convite icone={<Sparkles size={22} />} texto="A água está quieta. Comece por alguém de quem você quer lembrar." acao="Nova pessoa" aoAgir={() => abrir({ tipo: 'pessoa' })} />}
     <FazTempo />
     {esperandoResposta(lacos, lacos.hoje).map(momento => <Rolou key={momento.id} momento={momento} />)}
-    <section className="lacos-cartao">
-      <h2>Datas por perto</h2>
+    <section className="ds-moldura lacos-secao">
+      <h2 className="ds-titulo-ornado">Datas por perto</h2>
       {datas.length === 0 ? <p className="lacos-nota">Nenhum aniversário ou data nos próximos 30 dias.</p> : <ul className="lacos-lista">{datas.map(d => <li key={`${d.pessoa.id}-${d.nome}`}>
         <Link className="lacos-item" to={`/lacos/pessoa/${d.pessoa.id}`}>
           <span className="lacos-selo" aria-hidden="true">{d.aniversario ? <Cake size={18} /> : <Star size={18} />}</span>
@@ -73,8 +71,8 @@ function Inicio() {
         {d.emDias <= 7 && <Presente pessoa={d.pessoa} quando={d.quando} />}
       </li>)}</ul>}
     </section>
-    <section className="lacos-cartao">
-      <div className="lacos-cabeca"><h2>Próximos rolês</h2><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'role' })}>Combinar</button></div>
+    <section className="ds-moldura lacos-secao">
+      <h2 className="ds-titulo-ornado">Próximos rolês</h2><div className="lacos-acao"><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'role' })}>Combinar</button></div>
       {roles.length === 0 ? <p className="lacos-nota">Nada combinado por enquanto. Que tal marcar um café?</p>
         : <ul className="lacos-lista">{roles.slice(0, 4).map(momento => <ItemDeMomento key={momento.id} momento={momento} />)}</ul>}
     </section>
@@ -96,8 +94,8 @@ function DoTemporal() {
   const compromissos = useAppStore(state => state.commitments), abrir = useAbrirJanela();
   const achados = aniversariosDoTemporal(compromissos);
   if (!achados.length) return null;
-  return <section className="lacos-cartao">
-    <h2>Aniversários no Temporal</h2>
+  return <section className="ds-moldura lacos-secao">
+    <h2 className="ds-titulo-ornado">Aniversários no Temporal</h2>
     <p className="lacos-nota">Traga um por vez: a pessoa entra no Laços e o compromisso anual sai do Temporal. Nada é trazido sozinho.</p>
     <ul className="lacos-lista">{achados.map(a => <li key={a.id} className="lacos-linha">
       <span>{a.nome}<small>{a.data.dia}/{a.data.mes}</small></span>
@@ -122,21 +120,21 @@ function Pessoas() {
   });
   return <>
     <Escolha legenda="Ver por" semLegenda marcadas={[vista]} opcoes={[{ id: 'circulos', nome: 'Círculos' }, { id: 'grupos', nome: 'Grupos' }]} aoAlternar={setVista} />
-    <label className="lacos-busca"><span className="sr-only">Buscar por nome</span><input type="search" placeholder="Buscar por nome" value={busca} onChange={e => setBusca(e.target.value)} /></label>
-    <button type="button" className="ds-botao" data-tipo="primario" onClick={() => abrir({ tipo: vista === 'grupos' ? 'grupo' : 'pessoa' })}>{vista === 'grupos' ? 'Novo grupo' : 'Nova pessoa'}</button>
-    {vista === 'grupos' ? <section className="lacos-cartao">
-      {grupos.length === 0 ? <p className="lacos-nota">{busca ? 'Nenhum grupo com esse nome.' : 'Panelinhas viram constelações: a turma, o time, os primos.'}</p>
-        : <ul className="lacos-lista">{grupos.map(g => <li key={g.id}><Link className="lacos-item" to={`/lacos/grupo/${g.id}`}>
+    <label className="lacos-busca ds-campo"><span className="sr-only">Buscar por nome</span><input type="search" placeholder="Buscar por nome" value={busca} onChange={e => setBusca(e.target.value)} /></label>
+    <button type="button" className="ds-botao lacos-principal" data-tipo="primario" onClick={() => abrir({ tipo: vista === 'grupos' ? 'grupo' : 'pessoa' })}>{vista === 'grupos' ? 'Novo grupo' : 'Nova pessoa'}</button>
+    {vista === 'grupos' ? grupos.length === 0 ? (busca ? <p className="lacos-nota lacos-vazio-busca">Nenhum grupo com esse nome.</p>
+      : <Convite icone={<HeartHandshake size={22} />} texto="Panelinhas viram constelações: a turma, o time, os primos." acao="Novo grupo" aoAgir={() => abrir({ tipo: 'grupo' })} />)
+      : <section className="ds-moldura lacos-secao">
+        <ul className="lacos-lista">{grupos.map(g => <li key={g.id}><Link className="lacos-item" to={`/lacos/grupo/${g.id}`}>
           <Simbolo grupo={g} /><span><strong>{g.nome}</strong><small>{g.membros.length} {g.membros.length === 1 ? 'pessoa' : 'pessoas'}</small></span>
-        </Link></li>)}</ul>}
-    </section> : achadas.length === 0 ? <section className="lacos-cartao">
-      <p className="lacos-nota">{busca ? 'Ninguém com esse nome.' : 'Ninguém por aqui ainda. Só o apelido e o círculo já bastam.'}</p>
-    </section> : <>
+        </Link></li>)}</ul>
+    </section> : achadas.length === 0 ? (busca ? <p className="lacos-nota lacos-vazio-busca">Ninguém com esse nome.</p>
+      : <Convite icone={<Users size={22} />} texto="Ninguém por aqui ainda. Só o apelido e o círculo já bastam." acao="Nova pessoa" aoAgir={() => abrir({ tipo: 'pessoa' })} />) : <>
       {CIRCULOS.map(circulo => {
         const lista = achadas.filter(p => !p.guardada && p.circulo === circulo.id);
-        return lista.length ? <section key={circulo.id} className="lacos-cartao"><h2>{circulo.nome}</h2><Linhas pessoas={lista} /></section> : null;
+        return lista.length ? <section key={circulo.id} className="ds-moldura lacos-secao"><h2 className="ds-titulo-ornado">{circulo.nome}</h2><Linhas pessoas={lista} /></section> : null;
       })}
-      {guardadas.length > 0 && <details className="lacos-cartao" open={Boolean(busca)}><summary>Guardadas ({guardadas.length})</summary><Linhas pessoas={guardadas} /></details>}
+      {guardadas.length > 0 && <details className="ds-moldura lacos-secao" open={Boolean(busca)}><summary>Guardadas ({guardadas.length})</summary><Linhas pessoas={guardadas} /></details>}
     </>}
     <DoTemporal />
     {itens.length > 0 && <div className="lacos-duas">
@@ -154,8 +152,8 @@ function Ideias() {
     tipo: 'confirmar', titulo: `Apagar “${titulo}”?`, rotulo: 'Apagar ideia', texto: 'Os rolês já combinados continuam.',
     aoConfirmar: () => useAppStore.getState().apagarIdeiaDoLacos(id),
   });
-  return <section className="lacos-cartao">
-    <div className="lacos-cabeca"><h2>Ideias</h2><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'ideia' })}>Nova ideia</button></div>
+  return <section className="ds-moldura lacos-secao">
+    <h2 className="ds-titulo-ornado">Ideias</h2><div className="lacos-acao"><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'ideia' })}>Nova ideia</button></div>
     {todas.length === 0 && <p className="lacos-nota">Lugares, filmes, viagens: o “um dia a gente vai” fica aqui.</p>}
     <ul className="lacos-lista">{[...novas, ...usadas].map(i => <li key={i.id} className="lacos-ideia">
       <p>{i.titulo}<small>{[i.lugar, nomes(i.pessoas), i.usadaEm && 'já usada'].filter(Boolean).join(' · ')}</small></p>
@@ -173,15 +171,15 @@ function Roles() {
   const proximos = proximosRoles(lacos, lacos.hoje);
   const lembrancas = maisNovosPrimeiro(lacos.momentos.filter(m => m.situacao === 'aconteceu' && contaComoVer(m.tipo)));
   return <>
-    <button type="button" className="ds-botao" data-tipo="primario" onClick={() => abrir({ tipo: 'role' })}>Combinar um rolê</button>
+    <button type="button" className="ds-botao lacos-principal" data-tipo="primario" onClick={() => abrir({ tipo: 'role' })}>Combinar um rolê</button>
     {esperandoResposta(lacos, lacos.hoje).map(momento => <Rolou key={momento.id} momento={momento} />)}
-    <section className="lacos-cartao">
-      <h2>Combinados</h2>
+    <section className="ds-moldura lacos-secao">
+      <h2 className="ds-titulo-ornado">Combinados</h2>
       {proximos.length ? <ul className="lacos-lista">{proximos.map(m => <ItemDeMomento key={m.id} momento={m} />)}</ul> : <p className="lacos-nota">Nada combinado por enquanto. Que tal marcar um café?</p>}
     </section>
     <Ideias />
-    <section className="lacos-cartao">
-      <div className="lacos-cabeca"><h2>Lembranças</h2><Link className="ds-elo" to="/lacos/ano">Ver o ano</Link></div>
+    <section className="ds-moldura lacos-secao">
+      <h2 className="ds-titulo-ornado">Lembranças</h2><div className="lacos-acao"><Link className="ds-elo" to="/lacos/ano">Ver o ano</Link></div>
       {lembrancas.length ? <ol className="lacos-lista">{lembrancas.map(m => <ItemDeMomento key={m.id} momento={m} />)}</ol> : <p className="lacos-nota">O que vocês viverem fica guardado aqui.</p>}
     </section>
   </>;
@@ -189,14 +187,18 @@ function Roles() {
 
 /** Família, amor, amigos e rolês (ADR-019). */
 export function Lacos() {
-  const [busca] = useSearchParams();
+  const [busca] = useSearchParams(), navigate = useNavigate();
   const aba = ABAS.find(item => item.id === busca.get('aba'))?.id ?? 'inicio';
   return <AppLayout>
     <Janelas>
       <div className="elemental-system lacos">
-        <header className="lacos-topo"><h1>Laços</h1><p>Quem você quer manter por perto, e o que lembrar sobre cada um.</p></header>
-        <nav className="ds-abas" aria-label="Partes do Laços">{ABAS.map(item => <Link key={item.id} to={item.id === 'inicio' ? '/lacos' : `/lacos?aba=${item.id}`} replace aria-current={aba === item.id ? 'page' : undefined}>{item.nome}</Link>)}</nav>
-        {aba === 'pessoas' ? <Pessoas /> : aba === 'roles' ? <Roles /> : <Inicio />}
+        <nav aria-label="Navegação do Laços"><Link className="ds-elo" to="/pilares"><ArrowLeft size={16} aria-hidden="true" />Pilares</Link></nav>
+        <header className="ds-topo-guia"><h1>Laços</h1><p>Quem você quer manter por perto, e o que lembrar sobre cada um.</p></header>
+        <Abas rotulo="Partes do Laços" base="lacos" ativa={aba} abas={ABAS.map(item => ({ id: item.id, rotulo: item.nome }))}
+          aoMudar={id => navigate(id === 'inicio' ? '/lacos' : `/lacos?aba=${id}`, { replace: true })} />
+        <div role="tabpanel" aria-labelledby={`lacos-aba-${aba}`} className="lacos-painel">
+          {aba === 'pessoas' ? <Pessoas /> : aba === 'roles' ? <Roles /> : <Inicio />}
+        </div>
       </div>
     </Janelas>
   </AppLayout>;

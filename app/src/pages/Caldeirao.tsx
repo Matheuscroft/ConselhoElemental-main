@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ChevronLeft, ChevronRight, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Package, Plus, Trash2 } from 'lucide-react';
 import { Adicionar } from '@/components/caldeirao/Adicionar';
 import { Anel } from '@/components/caldeirao/Anel';
 import { BarrasDaRefeicao, BarrasDoDia, quantoFalta } from '@/components/caldeirao/Barras';
@@ -73,9 +73,10 @@ export function Caldeirao() {
   return <AppLayout>
     <div className="elemental-system caldeirao caldeirao-tela">
       <nav aria-label="Navegação do Caldeirão"><Link className="ds-elo" to={areaHref('terra', AREA_NUTRICAO)}><ArrowLeft size={16} aria-hidden="true" />Nutrição</Link></nav>
-      <header className="caldeirao-topo">
+      <header className="ds-topo-guia">
         <h1>Caldeirão</h1>
-        <div className="caldeirao-acoes">
+        <p>O que você comeu, a meta do dia e a despensa.</p>
+        <div className="caldeirao-acoes caldeirao-acoes-topo">
           {ciclo
             ? <button type="button" className="ds-elo" onClick={() => agir(useAppStore.getState().takeCaldeiraoOutOfCycles, 'O Sustento do dia saiu dos Ciclos. Registrar continua funcionando, sem pontos.')}>Tirar dos Ciclos</button>
             : <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => agir(() => { useAppStore.getState().putCaldeiraoInCycles(); }, `O Sustento do dia entrou nos Ciclos. Cada dia registrado soma ${BASE_DO_CALDEIRAO} de Terra.`)}>Colocar nos Ciclos</button>}
@@ -103,8 +104,8 @@ export function Caldeirao() {
         </div>
       </section>
 
-      <section className="caldeirao-vidro caldeirao-resumo" aria-labelledby={`${id}-resumo`}>
-        <h2 id={`${id}-resumo`}>{rotuloDoDia(selecionado, hoje)}</h2>
+      <section className="ds-moldura caldeirao-resumo" aria-labelledby={`${id}-resumo`}>
+        <h2 id={`${id}-resumo`} className="ds-titulo-ornado">{rotuloDoDia(selecionado, hoje)}</h2>
         <Anel totais={totais} meta={meta} tamanho={184} />
         {meta && <p className="caldeirao-dica">{quantoFalta(meta.kcal - totais.kcal, 'kcal')}</p>}
         <BarrasDoDia totais={totais} meta={meta} semBarras={!meta && Boolean(resultado.semMeta)} />
@@ -127,7 +128,7 @@ export function Caldeirao() {
         const daRefeicao = itens.filter(item => refeicao.id ? item.refeicaoId === refeicao.id : !refeicoes.some(r => r.id === item.refeicaoId));
         const comidas = daRefeicao.filter(ehAlimento), pulou = daRefeicao.length > 0 && !comidas.length;
         const anterior = deOntem.filter(item => item.refeicaoId === refeicao.id);
-        return <section key={refeicao.id || 'outros'} className="caldeirao-vidro" aria-label={refeicao.nome}>
+        return <section key={refeicao.id || 'outros'} className="ds-moldura" aria-label={refeicao.nome}>
           <header className="caldeirao-refeicao">
             <h3>{refeicao.nome}</h3>
             <small>{pulou ? 'Não comi' : !comidas.length && refeicao.principal ? 'principal' : ''}</small>
@@ -146,8 +147,8 @@ export function Caldeirao() {
         </section>;
       })}
 
-      <section className="caldeirao-vidro" aria-labelledby={`${id}-semana`}>
-        <h2 id={`${id}-semana`}>Semana</h2>
+      <section className="ds-moldura" aria-labelledby={`${id}-semana`}>
+        <h2 id={`${id}-semana`} className="ds-titulo-ornado">Semana</h2>
         <ol className="caldeirao-semana">{semana.map(item => <li key={item.dia}
           aria-label={`${rotuloDoDia(item.dia, hoje)}: ${item.tem ? `${n(item.totais.kcal)} kcal, ${n(item.totais.proteina)} g de proteína` : 'sem registro'}${item.meta ? `, meta ${n(item.meta.kcal)} kcal` : ''}`}>
           <span aria-hidden="true"><i style={{ blockSize: `${item.totais.kcal / teto * 100}%` }} />{item.meta && <u style={{ insetBlockEnd: `${item.meta.kcal / teto * 100}%` }} />}</span>
@@ -156,22 +157,22 @@ export function Caldeirao() {
         <p className="caldeirao-dica">{comRegistro.length ? `Média dos dias com registro: ${n(media('kcal'))} kcal e ${n(media('proteina'))} g de proteína.` : 'Sem registros nos últimos 7 dias.'}{metaAtual ? ' A linha é a meta.' : ''}</p>
       </section>
 
-      <details className="caldeirao-vidro">
+      <details className="ds-moldura">
         <summary>Mês</summary>
         <Mes lancamentos={lancamentos} refeicoes={refeicoes} aoEscolher={dia => { setFimDaFaixa(dataDaChave(dia)); escolher(dia); window.scrollTo({ top: 0 }); }} />
       </details>
 
-      <details className="caldeirao-vidro">
+      <details className="ds-moldura">
         <summary>Padrões</summary>
         <Padroes lancamentos={lancamentos} refeicoes={refeicoes} />
       </details>
 
-      <details ref={corpoEMetas} className="caldeirao-vidro" open={!resultado.meta && !resultado.semMeta && !lancamentos.length}>
+      <details ref={corpoEMetas} className="ds-moldura" open={!resultado.meta && !resultado.semMeta && !lancamentos.length}>
         <summary>Corpo e metas</summary>
         <CorpoEMetas />
       </details>
 
-      <details className="caldeirao-vidro">
+      <details className="ds-moldura">
         <summary>Despensa e receitas</summary>
         {editando
           ? <><button type="button" className="ds-elo" onClick={() => setEditando(null)}><ArrowLeft size={16} aria-hidden="true" />Voltar</button>
@@ -184,21 +185,23 @@ export function Caldeirao() {
               <button type="button" className="ds-elo" onClick={() => setEditando(item)}>Editar</button>
               <button type="button" className="ds-elo" onClick={() => useAppStore.getState().setPantryFoodArchived(item.id, !item.arquivado)}>{item.arquivado ? 'Voltar' : 'Arquivar'}</button>
             </li>)}</ul>
-            {!despensa.length && <p className="caldeirao-dica">Cadastre uma vez pelo rótulo e depois é só reusar.</p>}
+            {!despensa.length && <div className="caldeirao-convite"><span className="caldeirao-convite-medalhao" aria-hidden="true"><Package size={22} /></span>
+              <p>Cadastre uma vez pelo rótulo e depois é só reusar.</p>
+              <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setEditando('novo')}><Plus size={16} aria-hidden="true" />Novo alimento</button></div>}
             <div className="caldeirao-acoes">
-              <button type="button" className="ds-elo" onClick={() => setEditando('novo')}><Plus size={16} aria-hidden="true" />Novo alimento</button>
-              <button type="button" className="ds-elo" onClick={() => setEditando('receita')}><Plus size={16} aria-hidden="true" />Nova receita</button>
+              <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setEditando('novo')}><Plus size={16} aria-hidden="true" />Novo alimento</button>
+              <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setEditando('receita')}><Plus size={16} aria-hidden="true" />Nova receita</button>
             </div>
           </>}
       </details>
 
-      <details className="caldeirao-vidro">
+      <details className="ds-moldura">
         <summary>Refeições</summary>
         <EditarRefeicoes key={refeicoes.map(item => item.id).join()} refeicoes={refeicoes} />
       </details>
 
-      {(lancamentos.length > 0 || despensa.length > 0) && <section aria-labelledby={`${id}-dados`}>
-        <h2 id={`${id}-dados`}>Seus dados</h2>
+      {(lancamentos.length > 0 || despensa.length > 0) && <section className="ds-moldura" aria-labelledby={`${id}-dados`}>
+        <h2 id={`${id}-dados`} className="ds-titulo-ornado">Seus dados</h2>
         <Exportar lancamentos={lancamentos} refeicoes={refeicoes} />
         <button type="button" className="ds-elo" onClick={() => setApagarTudo(true)}><Trash2 size={16} aria-hidden="true" />Apagar tudo do Caldeirão</button>
       </section>}

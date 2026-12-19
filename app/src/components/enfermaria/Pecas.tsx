@@ -27,6 +27,15 @@ export function Escolha({ legenda, opcoes, marcadas, aoAlternar, varias, semLege
   </fieldset>;
 }
 
+/** Lista vazia: um convite no centro, com o medalhão de latão, a frase e a ação. */
+export function Convite({ icone, texto, acao, aoAgir }: { icone: ReactNode; texto: string; acao: string; aoAgir: () => void }) {
+  return <div className="enf-convite">
+    <span className="enf-medalhao" aria-hidden="true">{icone}</span>
+    <p>{texto}</p>
+    <button type="button" className="ds-botao" data-tipo="primario" onClick={aoAgir}>{acao}</button>
+  </div>;
+}
+
 export function Selo({ situacao }: { situacao: SituacaoDoProblema }) {
   return <span className="enf-selo-situacao">{situacao !== 'resolvido' && <Amostra situacao={situacao} />}{nomeDaSituacao(situacao)}</span>;
 }
@@ -73,7 +82,7 @@ export function FoiAoAtendimento({ compromisso, aoIr }: { compromisso: Compromis
     loja().responderAtendimento(a.id, 'fui', doCiclo ? dia : undefined);
     if (!doCiclo && (a.tipo === 'consulta' || a.tipo === 'retorno')) aoIr?.(a);
   };
-  return <section className="enf-cartao enf-pergunta" aria-label={`${pergunta} ${tituloDoAtendimento(a)}`}>
+  return <section className="ds-moldura enf-secao enf-pergunta" aria-label={`${pergunta} ${tituloDoAtendimento(a)}`}>
     <p><strong>{pergunta}</strong> <span>{tituloDoAtendimento(a)}, {quando(dia, hoje, compromisso.hora)}</span>{detalhe && <small>{detalhe}</small>}</p>
     <div className={doCiclo ? 'enf-tres' : 'enf-quatro'}>
       <button type="button" className="ds-botao" data-tipo="primario" onClick={fui}>{a.tipo === 'exame' ? 'Feito' : 'Fui'}</button>
@@ -90,7 +99,7 @@ export function FoiAoAtendimento({ compromisso, aoIr }: { compromisso: Compromis
  */
 export function TemRetorno({ atendimento: a, aoSair }: { atendimento: Atendimento; aoSair: () => void }) {
   const abrir = useAbrirJanela();
-  return <section className="enf-cartao enf-pergunta" aria-label={`Tem retorno? ${tituloDoAtendimento(a)}`}>
+  return <section className="ds-moldura enf-secao enf-pergunta" aria-label={`Tem retorno? ${tituloDoAtendimento(a)}`}>
     <p><strong>Tem retorno?</strong><small>Se pediram para voltar, deixe o retorno a marcar, com prazo se houver. Ele aparece aqui duas semanas antes.</small></p>
     <div className="enf-duas">
       <button type="button" className="ds-botao" data-tipo="primario" onClick={() => {

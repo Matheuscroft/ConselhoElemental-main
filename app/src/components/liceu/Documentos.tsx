@@ -79,8 +79,8 @@ export function Documentos({ curso }: { curso: Curso }) {
         const falha = tentar(() => loja.addDocumento(curso.id, String(dados.get('nome')), String(dados.get('data')) || undefined));
         setErro(falha); if (!falha) { formulario.reset(); setRemontar(n => n + 1); }
       }}>
-        <label>Nome<input name="nome" required maxLength={120} placeholder="Certificado, diploma…" /></label>
-        <label>Recebido em<CampoDeData key={remontar} rotulo="Recebido em" name="data" /></label>
+        <label className="ds-campo"><span>Nome</span><input name="nome" required maxLength={120} placeholder="Certificado, diploma…" /></label>
+        <label className="ds-campo"><span>Recebido em</span><CampoDeData key={remontar} rotulo="Recebido em" name="data" /></label>
         <button type="submit" className="ds-botao" data-tipo="secundario">Guardar</button>
       </form>
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}

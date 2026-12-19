@@ -21,8 +21,8 @@ export function Metas({ oculto, aoApagar }: { oculto: boolean; aoApagar: (meta: 
   const reais = (valor: number) => emReais(valor, oculto);
   const temReserva = metas.some(meta => meta.reserva);
 
-  return <section aria-labelledby="cofre-metas">
-    <div className="ds-secao"><h2 id="cofre-metas">Reserva e metas</h2></div>
+  return <section className="ds-moldura" aria-labelledby="cofre-metas">
+    <h2 id="cofre-metas" className="ds-titulo-ornado">Reserva e metas</h2>
     {!metas.length && <p className="cofre-nota">Dinheiro separado para um imprevisto ou para algo que você quer. O que você guarda sai do saldo disponível.</p>}
     <div className="cofre-metas">
       {metas.map(meta => {

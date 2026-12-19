@@ -2,25 +2,33 @@
 .enf { --enf: #A3CE9B; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; padding-bottom: 16px; color: rgb(var(--el-text)); overflow-wrap: break-word; }
 .enf:not(.enf-janela) { width: 100%; max-width: 46rem; margin-inline: auto; }
 .enf :is(a, button, input, textarea, summary):focus-visible, .enf label:has(input:focus-visible) { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
-.enf h1 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; }
-.enf h2 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); }
+/* Os títulos ornados e o topo de guia vêm do design system; só os demais h1 e h2 ficam aqui. */
+.enf h1:not(.ds-topo-guia h1) { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; }
+.enf h2:not(.ds-titulo-ornado) { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); }
 .enf h3 { margin: 0 0 4px; font-size: var(--ds-text-small); font-weight: 600; }
 .enf :is(p, ul, ol, dl, dd, figure) { margin: 0; }
 .enf :is(ul, ol) { padding: 0; list-style: none; }
 .enf small { display: block; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
-.enf-topo { display: grid; gap: 6px; margin-top: 8px; }
-.enf-topo p, .enf-nota, .enf-ficha-topo p { font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+.enf-nota { font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
 .enf-erro { font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
-.enf > .ds-abas { margin-bottom: 0; }
-.enf > .ds-abas > a { min-width: 44px; justify-content: center; text-decoration: none; }
+.enf-painel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
 .enf .ds-elo { justify-self: start; text-decoration: none; }
-.enf-voltar { margin-top: 8px; }
-.enf-rodape { margin-top: 8px; }
+.enf-principal { justify-self: center; min-inline-size: min(100%, 220px); }
+.enf-rodape { justify-self: center; margin-top: 8px; }
+.enf-vazio { text-align: center; padding-block: 12px; }
 .enf-texto { display: grid; gap: 8px; font-size: var(--ds-text-small); line-height: 1.6; }
 .enf-texto-livre { white-space: pre-wrap; }
 
-.enf-cartao { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; padding: 16px; border: 1px solid color-mix(in srgb, var(--enf) 25%, transparent); border-radius: var(--ds-radius-panel, 24px); background: var(--ds-surface-raised); }
-.enf-cabeca { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+.enf-secao { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; }
+.enf-secao > .ds-titulo-ornado { margin-bottom: 4px; }
+/* O botão que ficava ao lado do título vai para uma linha logo abaixo dele. */
+.enf-acao { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; min-width: 0; }
+.enf .ds-moldura > summary { justify-content: center; font-family: var(--ds-font-heading); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+/* Sem nada ainda: um convite no centro, com o medalhão de latão e o botão. */
+.enf-convite { display: grid; justify-items: center; gap: 14px; padding: 28px 16px; text-align: center; border: 1px solid rgb(var(--el-gold) / .2); border-radius: var(--ds-raio-runa); background: radial-gradient(circle at 50% 0%, rgb(var(--el-gold) / .1), transparent 70%); }
+.enf-convite p { max-width: 36ch; color: rgb(var(--el-muted)); }
+.enf-convite .ds-botao { min-inline-size: min(100%, 220px); }
+.enf-medalhao { display: grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: 50%; color: #1b1508; background: var(--mat-latao-grad); box-shadow: var(--mat-latao-bisel); }
 .enf summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: rgb(var(--el-gold)); font-size: var(--ds-text-small); }
 
 .enf-item { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; min-height: 56px; padding: 6px 4px; color: inherit; text-align: left; text-decoration: none; font: inherit; background: none; border: 0; border-radius: var(--ds-radius-control, 12px); cursor: pointer; }
@@ -41,16 +49,13 @@
 .enf .ds-botao { padding-inline: 10px; }
 
 .enf-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
-.enf-form label:not(.enf-escolha label, .enf-marcar) { display: grid; gap: 4px; min-width: 0; font-size: var(--ds-text-small); }
-.enf :is(input:not([type='checkbox'], [type='radio']), textarea) { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 8px 12px; font-size: var(--ds-text-body); color: inherit; background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control, 12px); }
-.enf textarea { min-height: 96px; }
 .enf :is(option, optgroup) { background: rgb(var(--el-canvas)); color: rgb(var(--el-text)); }
 .enf.enf-janela { max-width: min(32rem, calc(100% - 1rem)); max-height: 90dvh; overflow-y: auto; }
 .enf-agenda { display: grid; gap: 6px; }
 .enf-nota[data-pontos] { padding: 10px 12px; border-left: 3px solid var(--enf); background: color-mix(in srgb, var(--enf) 8%, transparent); border-radius: 0 var(--ds-radius-control, 12px) var(--ds-radius-control, 12px) 0; }
 
 .enf-escolha { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 8px; }
-.enf-escolha legend { margin-bottom: 8px; padding: 0; font-size: var(--ds-text-small); font-weight: 600; }
+.enf-escolha legend { margin-bottom: 8px; padding: 0; font-family: var(--ds-font-heading); font-weight: 700; font-size: var(--ds-text-micro); letter-spacing: .06em; color: rgb(var(--el-gold) / .85); }
 .enf-escolha > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .enf-escolha label { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; font-size: var(--ds-text-small); border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control, 12px); cursor: pointer; }
 .enf-escolha label[data-marcada] { border-color: var(--enf); background: color-mix(in srgb, var(--enf) 18%, transparent); }
@@ -63,9 +68,6 @@
 .enf-fichas[data-centro] { justify-content: center; }
 .enf-ficha { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; color: inherit; font: inherit; font-size: var(--ds-text-small); background: none; border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control, 12px); cursor: pointer; }
 .enf-vizinhas { display: grid; gap: 6px; }
-.enf-ficha-topo { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
-.enf-ficha-topo > div { flex: 1; min-width: 0; display: grid; gap: 4px; }
-.enf-ficha-topo .ds-botao { flex: none; }
 
 /* O corpo */
 .enf-corpo { justify-items: center; }
@@ -83,13 +85,12 @@
 .enf-legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; width: 100%; }
 .enf-legenda li { display: flex; align-items: center; gap: 8px; font-size: var(--ds-text-small); }
 .enf-legenda li small { display: inline; margin-left: 4px; }
-.enf-pergunta { border-color: color-mix(in srgb, var(--enf) 55%, transparent); }
 .enf-pergunta p { display: grid; gap: 2px; }
 .enf-aviso { gap: 14px; }
 
 /* Fase 2: fotos e PDF de receitas e exames. */
 .enf-arquivos { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 8px; }
-.enf-arquivos legend { margin-bottom: 8px; padding: 0; font-size: var(--ds-text-small); font-weight: 600; }
+.enf-arquivos legend { margin-bottom: 8px; padding: 0; font-family: var(--ds-font-heading); font-weight: 700; font-size: var(--ds-text-micro); letter-spacing: .06em; color: rgb(var(--el-gold) / .85); }
 .enf-form label.enf-arquivo { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; cursor: pointer; }
 .enf-arquivo:focus-within { outline: 2px solid var(--enf); outline-offset: 3px; }
 .enf-foto { display: block; max-width: 100%; height: auto; border-radius: var(--ds-radius-control, 12px); }

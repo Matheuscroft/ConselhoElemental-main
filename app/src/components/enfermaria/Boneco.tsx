@@ -78,7 +78,7 @@ export function Boneco({ problemas, aoTocar, ausentes = new Map() }: { problemas
     if (evento.key === 'Enter' || evento.key === ' ') { evento.preventDefault(); aoTocar(local); }
   };
   const semPonto = PARTES.filter(p => p.grupo === 'geral');
-  return <section className="enf-cartao enf-corpo" aria-label="Mapa do corpo">
+  return <section className="ds-moldura enf-secao enf-corpo" aria-label="Mapa do corpo">
     <div className="enf-vistas" role="group" aria-label="Ver o corpo">
       {(['frente', 'costas'] as Vista[]).map(v => <button key={v} type="button" aria-pressed={vista === v} onClick={() => setVista(v)}>{v === 'frente' ? 'Frente' : 'Costas'}</button>)}
     </div>
@@ -105,7 +105,7 @@ export function Boneco({ problemas, aoTocar, ausentes = new Map() }: { problemas
         {s.situacao && <Amostra situacao={s.situacao} />}{p.nome}
       </button>;
     })}</div>
-    <label className="enf-lista-de-partes"><span>Escolher na lista</span>
+    <label className="enf-lista-de-partes ds-campo"><span>Escolher na lista</span>
       <Seletor rotulo="Escolher na lista" value="" vazio="Uma parte do corpo…" opcoes={opcoesDeLocais()}
         onChange={chave => { const local = TODOS_OS_LOCAIS.find(l => chaveDoLocal(l) === chave); if (local) aoTocar(local); }} />
     </label>

@@ -51,7 +51,7 @@ export function Formacao({ curso }: { curso: Curso }) {
     <details>
       <summary>Marcos{marcos.length ? ` (${marcos.filter(item => item.feito).length} de ${marcos.length})` : ''}</summary>
       <div className="liceu-form">
-        {curso.tipo === 'mestrado' && <label>Orientador<input key={curso.orientador} defaultValue={curso.orientador} maxLength={120}
+        {curso.tipo === 'mestrado' && <label className="ds-campo"><span>Orientador</span><input key={curso.orientador} defaultValue={curso.orientador} maxLength={120}
           onBlur={e => { if (e.target.value.trim() !== (curso.orientador ?? '')) rodar(() => loja.ligarCurso(curso.id, { orientador: e.target.value })); }} /></label>}
         {marcos.map(marco => <div key={marco.id} className="liceu-linha">
           <label><input type="checkbox" checked={!!marco.feito} onChange={e => rodar(() => loja.marcarMarco(curso.id, marco.id, e.target.checked))} />
@@ -59,9 +59,9 @@ export function Formacao({ curso }: { curso: Curso }) {
           <button type="button" className="ds-elo" aria-label={`Apagar ${marco.nome}`} onClick={() => rodar(() => loja.removerDaFormacao(curso.id, 'marcos', marco.id))}>Apagar</button>
         </div>)}
         <form className="liceu-duas" onSubmit={enviar(dados => loja.addMarco(curso.id, campo(dados, 'nome'), campo(dados, 'data') || undefined))}>
-          <label>Marco<input name="nome" required maxLength={120} list={`marcos-${curso.id}`} placeholder="TCC, defesa…" /></label>
+          <label className="ds-campo"><span>Marco</span><input name="nome" required maxLength={120} list={`marcos-${curso.id}`} placeholder="TCC, defesa…" /></label>
           <datalist id={`marcos-${curso.id}`}>{sugeridos.map(nome => <option key={nome} value={nome} />)}</datalist>
-          <label>Data<CampoDeData key={remontar} rotulo="Data" name="data" /></label>
+          <label className="ds-campo"><span>Data</span><CampoDeData key={remontar} rotulo="Data" name="data" /></label>
           <button type="submit" className="ds-botao" data-tipo="secundario">Adicionar marco</button>
         </form>
       </div>
@@ -70,16 +70,16 @@ export function Formacao({ curso }: { curso: Curso }) {
     <details>
       <summary>Horas complementares{feitas || curso.horasExigidas ? ` (${nota(feitas)}${curso.horasExigidas ? ` de ${nota(curso.horasExigidas)}` : ''} h)` : ''}</summary>
       <div className="liceu-form">
-        <label>Horas exigidas<input key={curso.horasExigidas} defaultValue={curso.horasExigidas === undefined ? '' : nota(curso.horasExigidas)} inputMode="decimal"
+        <label className="ds-campo"><span>Horas exigidas</span><input key={curso.horasExigidas} defaultValue={curso.horasExigidas === undefined ? '' : nota(curso.horasExigidas)} inputMode="decimal"
           onBlur={e => { const valor = numero(e.target.value); if (valor !== curso.horasExigidas) rodar(() => loja.ligarCurso(curso.id, { horasExigidas: valor })); }} /></label>
         {horas.map(item => <div key={item.id} className="liceu-linha">
           <span>{dataCurta(item.dia)} · {item.nome} · {nota(item.horas)} h</span>
           <button type="button" className="ds-elo" aria-label={`Apagar ${item.nome}`} onClick={() => rodar(() => loja.removerDaFormacao(curso.id, 'horas', item.id))}>Apagar</button>
         </div>)}
         <form className="liceu-duas" onSubmit={enviar(dados => loja.addHoraComplementar(curso.id, { nome: campo(dados, 'nome'), horas: numero(campo(dados, 'horas')) ?? NaN, dia: campo(dados, 'dia') || dailyDateKey(new Date()) }))}>
-          <label>Atividade<input name="nome" required maxLength={120} /></label>
-          <label>Horas<input name="horas" required inputMode="decimal" /></label>
-          <label>Dia<CampoDeData key={remontar} rotulo="Dia" name="dia" /></label>
+          <label className="ds-campo"><span>Atividade</span><input name="nome" required maxLength={120} /></label>
+          <label className="ds-campo"><span>Horas</span><input name="horas" required inputMode="decimal" /></label>
+          <label className="ds-campo"><span>Dia</span><CampoDeData key={remontar} rotulo="Dia" name="dia" /></label>
           <button type="submit" className="ds-botao" data-tipo="secundario">Lançar horas</button>
         </form>
       </div>
@@ -90,11 +90,11 @@ export function Formacao({ curso }: { curso: Curso }) {
     <details>
       <summary>Mensalidade e estágio</summary>
       <div className="liceu-form">
-        <label>Mensalidade no Cofre<Seletor rotulo="Mensalidade no Cofre" value={mensalidade?.id ?? ''} onChange={valor => rodar(() => loja.ligarCurso(curso.id, { mensalidadeId: valor || undefined }))}
+        <label className="ds-campo"><span>Mensalidade no Cofre</span><Seletor rotulo="Mensalidade no Cofre" value={mensalidade?.id ?? ''} onChange={valor => rodar(() => loja.ligarCurso(curso.id, { mensalidadeId: valor || undefined }))}
           opcoes={[{ valor: '', rotulo: 'Sem ligação' }, ...pagaveis.map(item => ({ valor: item.id, rotulo: item.nome }))]} /></label>
         {mensalidade ? <p className="liceu-nota">{mensalidade.nome}: {emReais(mensalidade.valor, valoresOcultos())}. <Link className="ds-elo" to="/cofre">Abrir o Cofre</Link></p>
           : !pagaveis.length && <p className="liceu-nota">Cadastre a mensalidade como conta no <Link className="ds-elo" to="/cofre">Cofre</Link> para ligar aqui.</p>}
-        <label>Estágio no Ofício<Seletor rotulo="Estágio no Ofício" value={estagio?.id ?? ''} onChange={valor => rodar(() => loja.ligarCurso(curso.id, { estagioId: valor || undefined }))}
+        <label className="ds-campo"><span>Estágio no Ofício</span><Seletor rotulo="Estágio no Ofício" value={estagio?.id ?? ''} onChange={valor => rodar(() => loja.ligarCurso(curso.id, { estagioId: valor || undefined }))}
           opcoes={[{ valor: '', rotulo: 'Sem ligação' }, ...trabalhos.map(item => ({ valor: item.id, rotulo: [item.cargo || item.profissao.texto, item.empresa].filter(Boolean).join(' · ') }))]} /></label>
         <p className="liceu-nota">{estagio ? 'A jornada continua no Ofício, que paga uma vez só. ' : ''}<Link className="ds-elo" to="/oficio">Abrir o Ofício</Link></p>
       </div>
@@ -129,7 +129,7 @@ export function Bibliografia({ disciplina }: { disciplina: Disciplina }) {
         <span>{item.titulo}{item.autores.length ? <small> · {item.autores.join(', ')}</small> : null}</span>
         <button type="button" className="ds-elo" aria-label={`Desligar ${item.titulo}`} onClick={() => ligar(item.id, false)}>Desligar</button>
       </div>)}
-      {livres.length > 0 ? <label>Ligar um livro<Seletor rotulo="Ligar um livro" value="" onChange={valor => { if (valor) ligar(valor, true); }}
+      {livres.length > 0 ? <label className="ds-campo"><span>Ligar um livro</span><Seletor rotulo="Ligar um livro" value="" onChange={valor => { if (valor) ligar(valor, true); }}
         opcoes={livres.map(item => ({ valor: item.id, rotulo: item.titulo }))} /></label> : !livros.length && <p className="liceu-nota">Você ainda não tem livros na <Link className="ds-elo" to="/biblioteca">Biblioteca</Link>.</p>}
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}
     </div>

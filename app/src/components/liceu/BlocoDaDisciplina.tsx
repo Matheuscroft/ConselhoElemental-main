@@ -40,20 +40,20 @@ export function BlocoDaDisciplina({ curso, disciplina }: { curso: Curso; discipl
 
   return <div className="liceu-form">
     <div className="liceu-duas">
-      {!disciplina.oculta && <label className="liceu-inteira">Nome<input key={disciplina.nome} defaultValue={disciplina.nome} maxLength={120}
+      {!disciplina.oculta && <label className="liceu-inteira ds-campo"><span>Nome</span><input key={disciplina.nome} defaultValue={disciplina.nome} maxLength={120}
         onBlur={e => { const campo = e.target; if (campo.value.trim() === disciplina.nome) return; const falha = tentar(() => loja.updateDisciplina(disciplina.id, { nome: campo.value })); setErro(falha); if (falha) campo.value = disciplina.nome; }} /></label>}
-      {!disciplina.oculta && periodos.length > 0 && <label>Período<Seletor rotulo="Período" value={periodos.some(item => item.id === disciplina.paiId) ? disciplina.paiId : curso.id}
+      {!disciplina.oculta && periodos.length > 0 && <label className="ds-campo"><span>Período</span><Seletor rotulo="Período" value={periodos.some(item => item.id === disciplina.paiId) ? disciplina.paiId : curso.id}
         onChange={valor => rodar(() => loja.updateDisciplina(disciplina.id, { paiId: valor }))}
         opcoes={[{ valor: curso.id, rotulo: 'Sem período' }, ...periodos.map(item => ({ valor: item.id, rotulo: item.nome }))]} /></label>}
-      <label className="liceu-inteira">Área do tema<Seletor rotulo="Área do tema" value={disciplina.areaTema} onChange={valor => rodar(() => loja.updateDisciplina(disciplina.id, { areaTema: valor }))}
+      <label className="liceu-inteira ds-campo"><span>Área do tema</span><Seletor rotulo="Área do tema" value={disciplina.areaTema} onChange={valor => rodar(() => loja.updateDisciplina(disciplina.id, { areaTema: valor }))}
         opcoes={AREAS_WITH_SUBAREAS.filter(area => !area.parentId).map(area => ({ valor: area.id, rotulo: area.name, detalhe: ELEMENTOS[area.elementId] }))} /></label>
-      <label>Situação<Seletor rotulo="Situação" value={disciplina.situacao} onChange={valor => rodar(() => loja.updateDisciplina(disciplina.id, { situacao: valor as SituacaoDaDisciplina }))}
+      <label className="ds-campo"><span>Situação</span><Seletor rotulo="Situação" value={disciplina.situacao} onChange={valor => rodar(() => loja.updateDisciplina(disciplina.id, { situacao: valor as SituacaoDaDisciplina }))}
         opcoes={SITUACOES_DA_DISCIPLINA.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
-      <label>Esforço da aula<Seletor rotulo="Esforço da aula" value={disciplina.esforco ? String(disciplina.esforco) : ''} onChange={valor => rodar(() => loja.updateDisciplina(disciplina.id, { esforco: valor ? Number(valor) as Esforco : undefined }))}
+      <label className="ds-campo"><span>Esforço da aula</span><Seletor rotulo="Esforço da aula" value={disciplina.esforco ? String(disciplina.esforco) : ''} onChange={valor => rodar(() => loja.updateDisciplina(disciplina.id, { esforco: valor ? Number(valor) as Esforco : undefined }))}
         opcoes={[{ valor: '', rotulo: 'O do curso' }, ...ESFORCOS.map((rotulo, i) => ({ valor: String(i + 1), rotulo }))]} /></label>
-      {artes.length > 0 && !disciplina.idiomaId && <label>Ligar a uma arte do Ateliê<Seletor rotulo="Ligar a uma arte do Ateliê" value={arte ? disciplina.arteId ?? '' : ''} onChange={valor => rodar(() => loja.updateDisciplina(disciplina.id, { arteId: valor || undefined }))}
+      {artes.length > 0 && !disciplina.idiomaId && <label className="ds-campo"><span>Ligar a uma arte do Ateliê</span><Seletor rotulo="Ligar a uma arte do Ateliê" value={arte ? disciplina.arteId ?? '' : ''} onChange={valor => rodar(() => loja.updateDisciplina(disciplina.id, { arteId: valor || undefined }))}
         opcoes={[{ valor: '', rotulo: 'Sem ligação' }, ...artes.map(item => ({ valor: item.id, rotulo: item.nome }))]} /></label>}
-      {curso.tipo === 'idiomas' && idiomas.length > 0 && <label>Ligar a Idiomas<Seletor rotulo="Ligar a Idiomas" value={disciplina.idiomaId ?? ''} onChange={valor => rodar(() => loja.updateDisciplina(disciplina.id, { idiomaId: valor || undefined }))}
+      {curso.tipo === 'idiomas' && idiomas.length > 0 && <label className="ds-campo"><span>Ligar a Idiomas</span><Seletor rotulo="Ligar a Idiomas" value={disciplina.idiomaId ?? ''} onChange={valor => rodar(() => loja.updateDisciplina(disciplina.id, { idiomaId: valor || undefined }))}
         opcoes={[{ valor: '', rotulo: 'Sem ligação' }, ...idiomas.map(item => ({ valor: item.id, rotulo: item.nome }))]} /></label>}
     </div>
     {arte && <small>As aulas dessa disciplina pagam aqui, 70% em Fogo › {arte.nome} e 30% em Estudos. O estudo e a prática se registram em <Link className="ds-elo" to={`/atelie/${arte.id}`}>{arte.nome}</Link>, que paga uma vez só. Nesta semana: {tempo(minutosDaSemana(sessoesDaArte, arte.id))}.</small>}
@@ -92,10 +92,10 @@ export function BlocoDaDisciplina({ curso, disciplina }: { curso: Curso; discipl
           const falha = tentar(() => loja.addEncargoDoLiceu(disciplina.id, { tipo: String(dados.get('tipo')) as TipoDeEncargo, titulo: String(dados.get('titulo')), dia: String(dados.get('data')) || undefined }));
           setErro(falha); if (!falha) setRodada(atual => atual + 1);
         }}>
-          <label>O quê<input name="titulo" required maxLength={120} placeholder="Prova 1, resumo do cap. 3…" /></label>
-          <label>Tipo<Seletor rotulo="Tipo" name="tipo" defaultValue="prova"
+          <label className="ds-campo"><span>O quê</span><input name="titulo" required maxLength={120} placeholder="Prova 1, resumo do cap. 3…" /></label>
+          <label className="ds-campo"><span>Tipo</span><Seletor rotulo="Tipo" name="tipo" defaultValue="prova"
             opcoes={[{ valor: 'prova', rotulo: 'Prova' }, { valor: 'trabalho', rotulo: 'Trabalho' }, { valor: 'tarefa', rotulo: 'Tarefa de casa' }, { valor: 'recuperacao', rotulo: 'Recuperação' }]} /></label>
-          <label>Data<CampoDeData rotulo="Data" name="data" /></label>
+          <label className="ds-campo"><span>Data</span><CampoDeData rotulo="Data" name="data" /></label>
           <button type="submit" className="ds-botao" data-tipo="secundario">Criar encargo</button>
         </form>
       </div>
@@ -133,12 +133,12 @@ function FormDeHorario({ inicial, botao, aoSalvar, aoCancelar }: {
     setFalta(!inicio || !fim);
     if (inicio && fim) aoSalvar({ diaDaSemana: Number(dados.get('dia')), inicio, fim, sala: String(dados.get('sala')) });
   }}>
-    <div className="liceu-campo liceu-inteira"><span>Dia</span><Seletor forma="trilho" className="liceu-semana" rotulo="Dia da aula" name="dia" defaultValue={String(inicial?.diaDaSemana ?? 1)}
+    <div className="ds-campo liceu-campo liceu-inteira"><span>Dia</span><Seletor forma="trilho" className="liceu-semana" rotulo="Dia da aula" name="dia" defaultValue={String(inicial?.diaDaSemana ?? 1)}
       opcoes={DIAS.map((dia, i) => ({ valor: String(i), rotulo: dia.slice(0, 3), detalhe: dia }))} /></div>
-    <div className="liceu-campo"><span>Começa</span><CarrosselDeHora rotulo="Começa" name="inicio" defaultValue={inicial?.inicio} /></div>
-    <div className="liceu-campo"><span>Termina</span><CarrosselDeHora rotulo="Termina" name="fim" defaultValue={inicial?.fim} /></div>
+    <div className="ds-campo liceu-campo"><span>Começa</span><CarrosselDeHora rotulo="Começa" name="inicio" defaultValue={inicial?.inicio} /></div>
+    <div className="ds-campo liceu-campo"><span>Termina</span><CarrosselDeHora rotulo="Termina" name="fim" defaultValue={inicial?.fim} /></div>
     {falta && <p className="liceu-erro" role="alert">Escolha a hora de começo e de fim.</p>}
-    <label>Sala<input name="sala" defaultValue={inicial?.sala} maxLength={60} /></label>
+    <label className="ds-campo"><span>Sala</span><input name="sala" defaultValue={inicial?.sala} maxLength={60} /></label>
     <button type="submit" className="ds-botao" data-tipo="secundario">{botao}</button>
     {aoCancelar && <button type="button" className="ds-elo" onClick={aoCancelar}>Cancelar</button>}
   </form>;
@@ -148,7 +148,7 @@ function FormDeHorario({ inicial, botao, aoSalvar, aoCancelar }: {
 export function Colar({ rotulo, botao, aoColar }: { rotulo: string; botao: string; aoColar: (linhas: string[]) => unknown }) {
   const [texto, setTexto] = useState(''), [erro, setErro] = useState('');
   return <form className="liceu-form" onSubmit={evento => { evento.preventDefault(); const falha = tentar(() => aoColar(texto.split('\n'))); setErro(falha); if (!falha) setTexto(''); }}>
-    <label>{rotulo}<textarea value={texto} onChange={e => setTexto(e.target.value)} /></label>
+    <label className="ds-campo"><span>{rotulo}</span><textarea value={texto} onChange={e => setTexto(e.target.value)} /></label>
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
     <button type="submit" className="ds-botao" data-tipo="secundario">{botao}</button>
   </form>;

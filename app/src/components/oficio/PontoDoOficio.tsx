@@ -23,7 +23,7 @@ function Confirmacao({ pergunta, aoEscolher, aoEscrever, aoCancelar }: { pergunt
     <p id={`${id}-pergunta`} className="oficio-janela">{entrando ? 'Quando você começou?' : 'Quando você saiu?'}</p>
     {/* Quem saiu antes provavelmente saiu agora; quem tocou depois provavelmente esqueceu. */}
     <div className="oficio-ponto-botoes">{pergunta.sentido === 'cedo' ? [agora, previsto] : [previsto, agora]}</div>
-    <div className="oficio-campo"><span>Outro horário</span><CarrosselDeHora rotulo="Outro horário" value={outro} onChange={setOutro} /></div>
+    <div className="oficio-campo ds-campo"><span>Outro horário</span><CarrosselDeHora rotulo="Outro horário" value={outro} onChange={setOutro} /></div>
     <div className="oficio-ponto-botoes">
       {outro && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoEscrever(outro)}>Usar {outro}</button>}
       <button type="button" className="ds-elo" onClick={aoCancelar}>Cancelar</button>
@@ -47,7 +47,7 @@ function TurnoEsquecido({ entrada, caso, aoSair, aoEscrever, aoContinuar, aoDesc
       {previsto && <button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoSair(previsto)}>Saí às {hora(previsto)} (previsto)</button>}
       {caso.podeContinuar && <button type="button" className="ds-elo" onClick={aoContinuar}>Ainda estou trabalhando</button>}
     </div>
-    <div className="oficio-campo"><span>Outro dia e hora</span><div className="oficio-dia-e-hora"><CampoDeData rotulo="Dia da saída" required value={dia} onChange={setDia} /><CarrosselDeHora rotulo="Hora da saída" value={horario} onChange={setHorario} /></div></div>
+    <div className="oficio-campo ds-campo"><span>Outro dia e hora</span><div className="oficio-dia-e-hora"><CampoDeData rotulo="Dia da saída" required value={dia} onChange={setDia} /><CarrosselDeHora rotulo="Hora da saída" value={horario} onChange={setHorario} /></div></div>
     <div className="oficio-ponto-botoes">
       {outro && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoEscrever(outro)}>Usar esse horário</button>}
       <button type="button" className="ds-elo" onClick={() => descartando ? aoDescartar() : setDescartando(true)}>{descartando ? 'Confirmar: apagar o turno' : 'Descartar o turno'}</button>

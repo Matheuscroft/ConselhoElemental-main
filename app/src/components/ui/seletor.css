@@ -1,7 +1,7 @@
 /* Seletor e CampoDeData: a ficha no lugar do select e do campo de data nativos, e a folha que sobe. */
 .seletor-ficha { inline-size: 100%; min-inline-size: 0; min-block-size: 48px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; box-sizing: border-box; cursor: pointer; text-align: start;
   color: rgb(var(--el-text)); font-family: var(--ds-font-body); font-size: var(--ds-text-body); font-weight: 500; line-height: 1.3;
-  background: var(--ds-surface-sunken, rgb(var(--el-canvas) / .55)); border: 1px solid rgb(var(--el-muted) / .22); border-radius: var(--ds-raio-controle, 12px); }
+  background: rgb(8 12 22 / .55); border: 1px solid rgb(var(--el-gold) / .24); border-radius: var(--ds-raio-controle, 12px); box-shadow: inset 0 2px 6px rgb(0 0 0 / .35); }
 .seletor-ficha > span { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .seletor-ficha[data-vazio] > span { color: rgb(var(--el-muted)); font-weight: 400; }
 .seletor-ficha > svg { flex: none; color: rgb(var(--el-gold)); }
@@ -70,3 +70,11 @@
 .data-atalhos:empty { display: none; }
 
 @media (prefers-reduced-motion: reduce) { .data-mes .data-titulo svg { transition: none; } }
+
+/* O estilo do guia (19/12/2026): o título da folha entre fios com losango e a opção escolhida com um losango aceso. */
+.seletor-folha [data-slot='sheet-title'] { display: flex; align-items: center; gap: 12px; text-align: center; font-weight: 600; letter-spacing: .04em; color: rgb(var(--el-gold)); }
+.seletor-folha [data-slot='sheet-title']::before, .seletor-folha [data-slot='sheet-title']::after { content: ""; flex: 1; min-inline-size: 16px; block-size: 8px; background: var(--ds-losango) right center / 8px 8px no-repeat, linear-gradient(90deg, transparent, rgb(var(--el-gold) / .6)) left center / calc(100% - 10px) 1px no-repeat; }
+.seletor-folha [data-slot='sheet-title']::after { background: var(--ds-losango) left center / 8px 8px no-repeat, linear-gradient(270deg, transparent, rgb(var(--el-gold) / .6)) right center / calc(100% - 10px) 1px no-repeat; }
+/* A opção escolhida ganha um losango aceso, como o item equipado. */
+.seletor-opcoes button[aria-selected='true'] { position: relative; padding-inline-start: 30px; }
+.seletor-opcoes button[aria-selected='true']::before { content: ""; position: absolute; left: 11px; top: 50%; inline-size: 8px; block-size: 8px; translate: 0 -50%; rotate: 45deg; background: rgb(var(--el-gold)); box-shadow: 0 0 8px rgb(var(--el-gold) / .7); }

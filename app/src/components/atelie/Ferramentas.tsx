@@ -51,9 +51,9 @@ function Metronomo() {
     setBatidas(lista); const achado = bpmDasBatidas(lista); if (achado) setBpm(achado);
   };
   return <div className="liceu-form">
-    <label>Andamento: {bpm} BPM<input type="range" min={30} max={300} value={bpm} onChange={e => setBpm(limitarBpm(Number(e.target.value)))} aria-label="Andamento em BPM" /></label>
+    <label className="ds-campo atelie-faixa"><span>Andamento: {bpm} BPM</span><input type="range" min={30} max={300} value={bpm} onChange={e => setBpm(limitarBpm(Number(e.target.value)))} aria-label="Andamento em BPM" /></label>
     <div className="liceu-duas">
-      <label>Tempos por compasso<Seletor rotulo="Tempos por compasso" value={String(tempos)} onChange={valor => setTempos(Number(valor))} opcoes={[2, 3, 4, 5, 6, 7, 8, 9, 12].map(n => ({ valor: String(n), rotulo: String(n) }))} /></label>
+      <label className="ds-campo"><span>Tempos por compasso</span><Seletor rotulo="Tempos por compasso" value={String(tempos)} onChange={valor => setTempos(Number(valor))} opcoes={[2, 3, 4, 5, 6, 7, 8, 9, 12].map(n => ({ valor: String(n), rotulo: String(n) }))} /></label>
       <button type="button" className="ds-botao" data-tipo="fantasma" onClick={bater}>Bater o andamento</button>
     </div>
     <div className="atelie-tempos" aria-hidden="true">{Array.from({ length: tempos }, (_, i) => <span key={i} data-ativo={atual === i || undefined} data-forte={i === 0 || undefined} />)}</div>
@@ -94,7 +94,7 @@ function Afinador() {
   return <div className="liceu-form">
     <p className="atelie-afinador" role="status" aria-live="polite">{ligado ? (nota ? <><strong>{nota.nome}{nota.oitava}</strong> <small>{Math.round(nota.frequencia * 10) / 10} Hz · {centavos === 0 ? 'afinado' : centavos > 0 ? `${centavos} acima` : `${-centavos} abaixo`}</small></> : 'Toque uma nota…') : 'Desligado'}</p>
     <div className="atelie-agulha" aria-hidden="true"><span style={{ left: `${50 + Math.max(-50, Math.min(50, centavos)) }%` }} data-afinado={nota && Math.abs(centavos) <= 5 || undefined} /></div>
-    <label>Lá central (Hz)<input inputMode="numeric" value={la} onChange={e => { const n = Number(e.target.value); if (n >= 400 && n <= 480) setLa(n); else if (e.target.value === '') setLa(440); }} /></label>
+    <label className="ds-campo"><span>Lá central (Hz)</span><input inputMode="numeric" value={la} onChange={e => { const n = Number(e.target.value); if (n >= 400 && n <= 480) setLa(n); else if (e.target.value === '') setLa(440); }} /></label>
     <button type="button" className="ds-botao" data-tipo="primario" aria-pressed={ligado} onClick={() => { setErro(''); setLigado(!ligado); }}>{ligado ? 'Desligar o microfone' : 'Ligar o microfone'}</button>
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
   </div>;
@@ -132,8 +132,8 @@ function Cronometro({ arte }: { arte: Arte }) {
   };
   return <div className="liceu-form">
     {blocos.map((bloco, i) => <div key={i} className="liceu-duas">
-      <label>Bloco {i + 1}<input value={bloco.nome} maxLength={60} onChange={e => setBlocos(antes => antes.map((outro, j) => j === i ? { ...outro, nome: e.target.value } : outro))} /></label>
-      <label>Minutos<input inputMode="numeric" value={bloco.minutos || ''} onChange={e => setBlocos(antes => antes.map((outro, j) => j === i ? { ...outro, minutos: Number(e.target.value) || 0 } : outro))} /></label>
+      <label className="ds-campo"><span>Bloco {i + 1}</span><input value={bloco.nome} maxLength={60} onChange={e => setBlocos(antes => antes.map((outro, j) => j === i ? { ...outro, nome: e.target.value } : outro))} /></label>
+      <label className="ds-campo"><span>Minutos</span><input inputMode="numeric" value={bloco.minutos || ''} onChange={e => setBlocos(antes => antes.map((outro, j) => j === i ? { ...outro, minutos: Number(e.target.value) || 0 } : outro))} /></label>
     </div>)}
     <div className="liceu-acoes">
       <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setBlocos(antes => [...antes, { nome: '', minutos: 10 }])} disabled={blocos.length >= 10}>Mais um bloco</button>
@@ -145,7 +145,7 @@ function Cronometro({ arte }: { arte: Arte }) {
       {segundos > 0 && !rodando && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { zerar(); avisado.current = -1; }}>Zerar</button>}
     </div>
     {segundos > 0 && !rodando && <div className="liceu-duas">
-      <label>Registrar como<Seletor rotulo="Registrar como" value={tipo} onChange={valor => setTipo(valor as TipoDeSessao)} opcoes={TIPOS_DE_SESSAO.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
+      <label className="ds-campo"><span>Registrar como</span><Seletor rotulo="Registrar como" value={tipo} onChange={valor => setTipo(valor as TipoDeSessao)} opcoes={TIPOS_DE_SESSAO.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
       <button type="button" className="ds-botao" data-tipo="secundario" disabled={minutos < 1} onClick={registrar}>Registrar {minutos} min</button>
     </div>}
     {aviso && <p className="liceu-nota" role="status">{aviso}</p>}
@@ -165,8 +165,8 @@ function Croqui() {
   }, [rodando, agora.acabou, agora.numero]); // eslint-disable-line react-hooks/exhaustive-deps
   return <div className="liceu-form">
     <div className="liceu-duas">
-      <label>Tempo de cada pose<Seletor rotulo="Tempo de cada pose" value={String(pose)} disabled={rodando} onChange={valor => setPose(Number(valor) as PoseDoCroqui)} opcoes={POSES_DO_CROQUI.map(valor => ({ valor: String(valor), rotulo: valor < 60 ? `${valor} s` : `${valor / 60} min` }))} /></label>
-      <label>Poses<input inputMode="numeric" value={quantidade} disabled={rodando} onChange={e => setQuantidade(Number(e.target.value) || 1)} /></label>
+      <label className="ds-campo"><span>Tempo de cada pose</span><Seletor rotulo="Tempo de cada pose" value={String(pose)} disabled={rodando} onChange={valor => setPose(Number(valor) as PoseDoCroqui)} opcoes={POSES_DO_CROQUI.map(valor => ({ valor: String(valor), rotulo: valor < 60 ? `${valor} s` : `${valor / 60} min` }))} /></label>
+      <label className="ds-campo"><span>Poses</span><input inputMode="numeric" value={quantidade} disabled={rodando} onChange={e => setQuantidade(Number(e.target.value) || 1)} /></label>
     </div>
     <p className="atelie-afinador" role="timer">{agora.acabou && segundos > 0 ? 'Sessão de croqui concluída' : <>Pose {agora.numero} de {plano.poses}<small> · faltam {relogio(agora.faltam)} · total {relogio(plano.totalSegundos)}</small></>}</p>
     <div className="liceu-acoes">

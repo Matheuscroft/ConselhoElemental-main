@@ -45,8 +45,8 @@ export function FormularioDeAlimento({ editando, inicial, nomeInicial = '', aoSa
   return <form className="caldeirao-form" onSubmit={salvar} noValidate>
     <LerRotulo aoLer={preencher} />
     {lidoDaFoto && <p className="caldeirao-aviso" role="status">Preenchido pela foto. Confira número por número com o rótulo antes de salvar.</p>}
-    <label>Nome<input value={nome} onChange={event => setNome(event.target.value)} maxLength={80} required /></label>
-    <label>Marca (opcional)<input value={marca} onChange={event => setMarca(event.target.value)} maxLength={60} /></label>
+    <label className="ds-campo"><span>Nome</span><input value={nome} onChange={event => setNome(event.target.value)} maxLength={80} required /></label>
+    <label className="ds-campo"><span>Marca (opcional)</span><input value={marca} onChange={event => setMarca(event.target.value)} maxLength={60} /></label>
 
     <fieldset className="caldeirao-rotulo">
       <legend>Informação nutricional</legend>

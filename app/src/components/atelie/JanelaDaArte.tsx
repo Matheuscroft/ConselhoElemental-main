@@ -44,25 +44,25 @@ function Formulario({ arte, aoSalvar }: { arte?: Arte; aoSalvar: (id: string) =>
   };
 
   return <form className="liceu-form" onSubmit={evento => { evento.preventDefault(); salvar(); }}>
-    <label>Tipo<Seletor rotulo="Tipo" value={tipo} onChange={trocarTipo}
+    <label className="ds-campo"><span>Tipo</span><Seletor rotulo="Tipo" value={tipo} onChange={trocarTipo}
       opcoes={GRUPOS.flatMap(grupoDoTipo => TIPOS.filter(item => item.grupo === grupoDoTipo.id).map(item => ({ valor: item.id, rotulo: item.nome, detalhe: grupoDoTipo.nome })))} /></label>
-    <label>Nome<input value={nome} onChange={e => setNome(e.target.value)} maxLength={120} placeholder={`${info.nome}: violão, aquarela, jazz…`} />
+    <label className="ds-campo"><span>Nome</span><input value={nome} onChange={e => setNome(e.target.value)} maxLength={120} placeholder={`${info.nome}: violão, aquarela, jazz…`} />
       <small>Vazio vale o nome do tipo.</small></label>
-    <label>Musa<Seletor rotulo="Musa" value={musa} onChange={setMusa}
+    <label className="ds-campo"><span>Musa</span><Seletor rotulo="Musa" value={musa} onChange={setMusa}
       opcoes={[{ valor: '', rotulo: 'Sem musa' }, ...MUSAS.map(item => ({ valor: item.id, rotulo: `${item.nome}, ${item.de}` }))]} /></label>
-    <label>Situação<Seletor rotulo="Situação" value={situacao} onChange={valor => setSituacao(valor as SituacaoDaArte)} opcoes={SITUACOES_DA_ARTE.map(item => ({ valor: item.id, rotulo: item.nome }))} />
+    <label className="ds-campo"><span>Situação</span><Seletor rotulo="Situação" value={situacao} onChange={valor => setSituacao(valor as SituacaoDaArte)} opcoes={SITUACOES_DA_ARTE.map(item => ({ valor: item.id, rotulo: item.nome }))} />
       <small>Pausar não pune nem avisa atraso.</small></label>
-    <label>Esforço da arte<Seletor rotulo="Esforço da arte" value={String(esforco)} onChange={valor => setEsforco(Number(valor) as Esforco)} opcoes={ESFORCOS.map((rotulo, i) => ({ valor: String(i + 1), rotulo }))} />
+    <label className="ds-campo"><span>Esforço da arte</span><Seletor rotulo="Esforço da arte" value={String(esforco)} onChange={valor => setEsforco(Number(valor) as Esforco)} opcoes={ESFORCOS.map((rotulo, i) => ({ valor: String(i + 1), rotulo }))} />
       <small>Vale para os eventos do Palco, que já nascem com ele. A sessão de prática não muda.</small></label>
     <fieldset><legend>Dias de prática (opcional)</legend>
       {agenda ? <RecurrenceEditor value={agenda} onChange={setAgenda} /> : <button type="button" className="ds-elo" onClick={() => setAgenda({ type: 'WEEKLY', config: { daysOfWeek: [1, 3, 5] } })}>Escolher os dias</button>}
       {agenda && <button type="button" className="ds-elo" onClick={() => setAgenda(null)}>Sem dias marcados</button>}
     </fieldset>
-    {agenda && <label>Minutos por dia<input type="number" inputMode="numeric" min={1} max={600} value={minutos} onChange={e => setMinutos(e.target.value)} /></label>}
-    {info.campos.map(item => <label key={item.id}>{item.rotulo}<input value={campos[item.id] ?? ''} maxLength={500} onChange={e => setCampos(antes => ({ ...antes, [item.id]: e.target.value }))} /></label>)}
-    <label>Grupo artístico (banda, companhia, coral)<input value={grupo} onChange={e => setGrupo(e.target.value)} maxLength={120} />
+    {agenda && <label className="ds-campo"><span>Minutos por dia</span><input type="number" inputMode="numeric" min={1} max={600} value={minutos} onChange={e => setMinutos(e.target.value)} /></label>}
+    {info.campos.map(item => <label key={item.id} className="ds-campo"><span>{item.rotulo}</span><input value={campos[item.id] ?? ''} maxLength={500} onChange={e => setCampos(antes => ({ ...antes, [item.id]: e.target.value }))} /></label>)}
+    <label className="ds-campo"><span>Grupo artístico (banda, companhia, coral)</span><input value={grupo} onChange={e => setGrupo(e.target.value)} maxLength={120} />
       <small>Só o nome. As pessoas ficam no Laços.</small></label>
-    <label>Feito antes do cadastro (opcional, não pontua)<textarea value={resumo} onChange={e => setResumo(e.target.value)} maxLength={2000} placeholder="Ex.: 3 anos de violão, aulas na escola…" /></label>
+    <label className="ds-campo"><span>Feito antes do cadastro (opcional, não pontua)</span><textarea value={resumo} onChange={e => setResumo(e.target.value)} maxLength={2000} placeholder="Ex.: 3 anos de violão, aulas na escola…" /></label>
     {musaDe(musa) && <small>{musaDe(musa)!.nome} protege {musaDe(musa)!.de}.</small>}
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
     <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>

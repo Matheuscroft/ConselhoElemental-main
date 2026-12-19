@@ -28,8 +28,8 @@ export function FazTempo() {
     if (chave && lerDestaque()?.dia !== lacos.hoje) guardarDestaque(lacos.hoje, chave);
   }, [chave, lacos.hoje]);
 
-  return <section className="lacos-cartao">
-    <div className="lacos-cabeca"><h2>Faz tempo</h2>{outros.length > 0 && <button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'outros' })}>Ver mais</button>}</div>
+  return <section className="ds-moldura lacos-secao">
+    <h2 className="ds-titulo-ornado">Faz tempo</h2><div className="lacos-acao">{outros.length > 0 && <button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'outros' })}>Ver mais</button>}</div>
     {item ? <>
       <Link className="lacos-item" to={rotaDe(item)}>
         {item.alvo.tipo === 'pessoa' ? <Ponto pessoa={item.alvo.pessoa} /> : <Simbolo grupo={item.alvo.grupo} />}

@@ -16,7 +16,7 @@ export function SalvarRefeicao({ nome, ids, aoSalvar }: { nome: string; ids: str
       aoSalvar('Refeição salva. Ela aparece na busca de qualquer refeição.');
     } catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não foi possível salvar.'); }
   }}>
-    <label>Nome da refeição salva<input value={titulo} maxLength={40} onChange={event => setTitulo(event.target.value)} /></label>
+    <label className="ds-campo"><span>Nome da refeição salva</span><input value={titulo} maxLength={40} onChange={event => setTitulo(event.target.value)} /></label>
     {erro && <p className="caldeirao-erro" role="alert">{erro}</p>}
     <div className="caldeirao-acoes">
       <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>

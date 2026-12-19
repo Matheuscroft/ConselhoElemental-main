@@ -25,9 +25,9 @@ export function EstudoDoDia({ date }: { date: Date }) {
       <button type="button" className="ds-elo" aria-label={`Apagar ${tempo(item.minutos)} de estudo`} onClick={() => useAppStore.getState().removerEstudo(item.id)}>Apagar</button>
     </li>)}</ul>}
     <form className="liceu-duas" onSubmit={evento => { evento.preventDefault(); setErro(tentar(() => useAppStore.getState().registrarEstudoDoLiceu(dia, disciplina || null, Number(minutos)))); }}>
-      <label>Disciplina<Seletor rotulo="Disciplina" value={disciplina} onChange={setDisciplina}
+      <label className="ds-campo"><span>Disciplina</span><Seletor rotulo="Disciplina" value={disciplina} onChange={setDisciplina}
         opcoes={[{ valor: '', rotulo: 'Sem disciplina' }, ...grupos.flatMap(grupo => grupo.disciplinas.map(item => ({ valor: item.id, rotulo: item.nome, detalhe: grupo.curso.nome })))]} /></label>
-      <label>Minutos<input type="number" inputMode="numeric" min={1} max={1440} value={minutos} onChange={evento => setMinutos(evento.target.value)} /></label>
+      <label className="ds-campo"><span>Minutos</span><input type="number" inputMode="numeric" min={1} max={1440} value={minutos} onChange={evento => setMinutos(evento.target.value)} /></label>
       <button type="submit" className="ds-botao" data-tipo="secundario">Registrar estudo</button>
     </form>
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}

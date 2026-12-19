@@ -2,21 +2,31 @@
 .lacos { --lacos: #8BCEE3; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; padding-bottom: 16px; color: rgb(var(--el-text)); overflow-wrap: break-word; }
 .lacos:not(.lacos-janela) { width: 100%; max-width: 46rem; margin-inline: auto; }
 .lacos :is(a, button, input, textarea, summary):focus-visible, .lacos label:has(input:focus-visible) { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
-.lacos h1 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; }
-.lacos h2 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); }
+/* Os títulos ornados e o topo de guia vêm do design system; só os demais h1 e h2 ficam aqui. */
+.lacos h1:not(.ds-topo-guia h1) { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; }
+.lacos h2:not(.ds-titulo-ornado) { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); }
 .lacos :is(p, ul, ol, dl, dd, figure) { margin: 0; }
 .lacos :is(ul, ol) { padding: 0; list-style: none; }
 .lacos small { display: block; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
-.lacos-topo { display: grid; gap: 6px; margin-top: 8px; }
-.lacos-topo p, .lacos-nota, .lacos-ficha-topo p { font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+.lacos-nota { font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
 .lacos-erro { font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
-.lacos > .ds-abas { margin-bottom: 0; }
-.lacos > .ds-abas > a { min-width: 44px; justify-content: center; text-decoration: none; }
+.lacos-painel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
 .lacos .ds-elo { justify-self: start; text-decoration: none; }
-.lacos-voltar { margin-top: 8px; }
+.lacos-principal { justify-self: center; min-inline-size: min(100%, 220px); }
+.ds-topo-guia > :is(.lacos-ponto, .lacos-simbolo) { margin: 0 auto 8px; }
 
-.lacos-cartao { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; padding: 16px; border: 1px solid color-mix(in srgb, var(--lacos) 25%, transparent); border-radius: var(--ds-radius-panel, 24px); background: var(--ds-surface-raised); }
-.lacos-cabeca { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+.lacos-secao { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; }
+.lacos-secao > .ds-titulo-ornado { margin-bottom: 4px; }
+/* O botão que ficava ao lado do título vai para uma linha logo abaixo dele. */
+.lacos-acao { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; min-width: 0; }
+.lacos-acao[data-centro] { margin-top: -8px; }
+.lacos .ds-moldura > summary { justify-content: center; font-family: var(--ds-font-heading); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.lacos-vazio-busca { text-align: center; padding-block: 12px; }
+/* Sem nada ainda: um convite no centro, com o medalhão de latão e o botão. */
+.lacos-convite { display: grid; justify-items: center; gap: 14px; padding: 28px 16px; text-align: center; border: 1px solid rgb(var(--el-gold) / .2); border-radius: var(--ds-raio-runa); background: radial-gradient(circle at 50% 0%, rgb(var(--el-gold) / .1), transparent 70%); }
+.lacos-convite p { max-width: 36ch; color: rgb(var(--el-muted)); }
+.lacos-convite .ds-botao { min-inline-size: min(100%, 220px); }
+.lacos-medalhao { display: grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: 50%; color: #1b1508; background: var(--mat-latao-grad); box-shadow: var(--mat-latao-bisel); }
 .lacos-caixa { padding: 12px; border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control, 12px); }
 .lacos-texto { white-space: pre-wrap; }
 
@@ -43,16 +53,14 @@
 .lacos-somar .ds-botao { flex: none; }
 
 .lacos-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
-.lacos-form label:not(.lacos-escolha label) { display: grid; gap: 4px; min-width: 0; font-size: var(--ds-text-small); }
-.lacos :is(input:not([type='checkbox'], [type='radio']), textarea) { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 8px 12px; font-size: var(--ds-text-body); color: inherit; background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control, 12px); }
-.lacos textarea { min-height: 96px; }
+.lacos-busca { display: grid; }
 .lacos option { background: rgb(var(--el-canvas)); color: rgb(var(--el-text)); }
 .lacos.lacos-janela { max-width: min(32rem, calc(100% - 1rem)); max-height: 90dvh; overflow-y: auto; }
 .lacos summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: rgb(var(--el-gold)); font-size: var(--ds-text-small); }
 .lacos-data { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 
 .lacos-escolha { margin: 0; padding: 0; border: 0; min-width: 0; }
-.lacos-escolha legend { margin-bottom: 8px; padding: 0; font-size: var(--ds-text-small); font-weight: 600; }
+.lacos-escolha legend { margin-bottom: 8px; padding: 0; font-family: var(--ds-font-heading); font-weight: 700; font-size: var(--ds-text-micro); letter-spacing: .06em; color: rgb(var(--el-gold) / .85); }
 .lacos-escolha > div:not(.lacos-data, .lacos-tres) { display: flex; flex-wrap: wrap; gap: 8px; }
 .lacos-escolha label { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; font-size: var(--ds-text-small); border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control, 12px); cursor: pointer; }
 .lacos-escolha label[data-marcada] { border-color: var(--lacos); background: color-mix(in srgb, var(--lacos) 18%, transparent); }
@@ -64,9 +72,6 @@
 .lacos-fichas { display: flex; flex-wrap: wrap; gap: 8px; }
 .lacos-fichas[data-centro] { justify-content: center; }
 .lacos-ficha { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; color: inherit; text-decoration: none; font-size: var(--ds-text-small); border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control, 12px); }
-.lacos-ficha-topo { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.lacos-ficha-topo > div { flex: 1; min-width: 0; }
-.lacos-ficha-topo .ds-botao { flex: none; }
 .lacos-fatos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .lacos-fatos dt { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 

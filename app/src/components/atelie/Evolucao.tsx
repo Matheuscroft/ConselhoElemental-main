@@ -65,7 +65,7 @@ export function Evolucao({ arte }: { arte: Arte }) {
   const comparadas = escolhidas.map(id => midias.find(item => item.id === id)).filter((item): item is Midia => !!item);
 
   return <div className="liceu atelie liceu-form">
-    {obras.length > 0 && <label>De qual obra<Seletor rotulo="De qual obra" value={dono} onChange={valor => { setAlvo(valor); setEscolhidas([]); }}
+    {obras.length > 0 && <label className="ds-campo"><span>De qual obra</span><Seletor rotulo="De qual obra" value={dono} onChange={valor => { setAlvo(valor); setEscolhidas([]); }}
       opcoes={[{ valor: arte.id, rotulo: `${arte.nome} (geral)` }, ...obras.map(obra => ({ valor: obra.id, rotulo: obra.titulo }))]} /></label>}
     {midias.length === 0 && <p className="liceu-nota">Nada guardado ainda. Junte uma foto do trabalho ou o link de uma gravação, e volte depois para ver o quanto mudou.</p>}
     <ul className="liceu-lista" style={{ gap: 0 }}>{midias.map(item => <li key={item.id} className="liceu-linha">
@@ -87,12 +87,12 @@ export function Evolucao({ arte }: { arte: Arte }) {
       if (tipo === 'link') { const falha = tentar(() => loja.addMidia(dono, { tipo, dia, titulo, ref: endereco })); setErro(falha); if (!falha) { setEndereco(''); setTitulo(''); } }
     }}>
       <div className="liceu-duas">
-        <label>Guardar<Seletor rotulo="Guardar" value={tipo} onChange={valor => setTipo(valor as 'foto' | 'link')} opcoes={[{ valor: 'link', rotulo: 'Link (áudio, vídeo, página)' }, { valor: 'foto', rotulo: 'Foto do trabalho' }]} /></label>
-        <label>Dia<CampoDeData rotulo="Dia" value={dia} max={dailyDateKey(new Date())} required onChange={setDia} /></label>
+        <label className="ds-campo"><span>Guardar</span><Seletor rotulo="Guardar" value={tipo} onChange={valor => setTipo(valor as 'foto' | 'link')} opcoes={[{ valor: 'link', rotulo: 'Link (áudio, vídeo, página)' }, { valor: 'foto', rotulo: 'Foto do trabalho' }]} /></label>
+        <label className="ds-campo"><span>Dia</span><CampoDeData rotulo="Dia" value={dia} max={dailyDateKey(new Date())} required onChange={setDia} /></label>
       </div>
-      <label>Nome (opcional)<input value={titulo} onChange={e => setTitulo(e.target.value)} maxLength={120} placeholder="Primeira versão, ensaio de março…" /></label>
+      <label className="ds-campo"><span>Nome (opcional)</span><input value={titulo} onChange={e => setTitulo(e.target.value)} maxLength={120} placeholder="Primeira versão, ensaio de março…" /></label>
       {tipo === 'link'
-        ? <><label>Endereço<input value={endereco} onChange={e => setEndereco(e.target.value)} inputMode="url" placeholder="https://" /></label>
+        ? <><label className="ds-campo"><span>Endereço</span><input value={endereco} onChange={e => setEndereco(e.target.value)} inputMode="url" placeholder="https://" /></label>
           <button type="submit" className="ds-botao" data-tipo="secundario">Guardar link</button></>
         : conta
           ? <label className="ds-elo liceu-arquivo">{ocupado ? 'Enviando…' : 'Escolher a foto'}

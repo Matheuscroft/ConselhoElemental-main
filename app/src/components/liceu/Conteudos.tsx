@@ -44,7 +44,7 @@ export function Anotacoes({ disciplina }: { disciplina: Disciplina }) {
         const falha = tentar(() => loja.addAnotacao(disciplina.id, String(new FormData(formulario).get('texto'))));
         setErro(falha); if (!falha) formulario.reset();
       }}>
-        <label>Nova anotação<textarea name="texto" maxLength={10000} required /></label>
+        <label className="ds-campo"><span>Nova anotação</span><textarea name="texto" maxLength={10000} required /></label>
         <button type="submit" className="ds-botao" data-tipo="secundario">Guardar anotação</button>
       </form>
       {lista.map(item => <details key={item.id}>
@@ -69,8 +69,8 @@ export function ParaRevisar({ disciplinas }: { disciplinas: readonly Disciplina[
   const vencidos = paraRevisar(itens, new Set(porId.keys()), dailyDateKey(new Date()));
   if (!vencidos.length) return null;
   const responder = (id: string, lembrou: boolean) => useAppStore.getState().revisarConteudo(id, lembrou);
-  return <section>
-    <div className="ds-secao"><h2>Para revisar ({vencidos.length})</h2></div>
+  return <section className="ds-moldura" aria-labelledby="liceu-revisar">
+    <h2 id="liceu-revisar" className="ds-titulo-ornado">Para revisar ({vencidos.length})</h2>
     <ul className="liceu-lista">{vencidos.slice(0, 5).map(item => <li key={item.id} className="liceu-aula">
       <span>{item.titulo}<small> · {porId.get(item.paiId)}</small></span>
       <div className="liceu-marcas" role="group" aria-label={`Revisão de ${item.titulo}`}>

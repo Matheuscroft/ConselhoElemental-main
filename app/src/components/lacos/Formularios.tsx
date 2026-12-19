@@ -62,9 +62,9 @@ export function RegistrarMomento({ pedido, aoSalvar }: { pedido: Extract<PedidoD
       aoAlternar={id => { setTipo(id as TipoDeMomento); setErro(''); }} />
     <ComQuem turma={turma} aoMudar={nova => { setTurma(nova); setErro(''); }} />
     <details><summary>Adicionar detalhes</summary><div className="lacos-form">
-      <label>Título<input value={titulo} maxLength={80} onChange={e => setTitulo(e.target.value)} /></label>
-      <label>Lugar<input value={lugar} maxLength={80} onChange={e => setLugar(e.target.value)} /></label>
-      <label>Nota<textarea value={nota} maxLength={2000} onChange={e => setNota(e.target.value)} /></label>
+      <label className="ds-campo"><span>Título</span><input value={titulo} maxLength={80} onChange={e => setTitulo(e.target.value)} /></label>
+      <label className="ds-campo"><span>Lugar</span><input value={lugar} maxLength={80} onChange={e => setLugar(e.target.value)} /></label>
+      <label className="ds-campo"><span>Nota</span><textarea value={nota} maxLength={2000} onChange={e => setNota(e.target.value)} /></label>
     </div></details>
     <fieldset className="lacos-escolha"><legend>Quando (tocar em Hoje ou Ontem já guarda)</legend>
       <div className="lacos-tres">
@@ -109,12 +109,12 @@ export function CombinarRole({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJan
         const ideia = sugeridas.find(i => i.id === id)!;
         setIdeiaId(id); setTitulo(ideia.titulo); setLugar(ideia.lugar ?? '');
       }} />}
-    <label>O que vai ser<input value={titulo} maxLength={80} placeholder="Ex.: café na praça" onChange={e => setTitulo(e.target.value)} /></label>
+    <label className="ds-campo"><span>O que vai ser</span><input value={titulo} maxLength={80} placeholder="Ex.: café na praça" onChange={e => setTitulo(e.target.value)} /></label>
     <div className="lacos-duas">
-      <label>Dia<CampoDeData rotulo="Dia" required min={hoje} value={dia} onChange={setDia} /></label>
-      <label>Hora (opcional)<CarrosselDeHora rotulo="Hora" opcional value={hora} onChange={setHora} /></label>
+      <label className="ds-campo"><span>Dia</span><CampoDeData rotulo="Dia" required min={hoje} value={dia} onChange={setDia} /></label>
+      <label className="ds-campo"><span>Hora (opcional)</span><CarrosselDeHora rotulo="Hora" opcional value={hora} onChange={setHora} /></label>
     </div>
-    <label>Lugar (opcional)<input value={lugar} maxLength={80} onChange={e => setLugar(e.target.value)} /></label>
+    <label className="ds-campo"><span>Lugar (opcional)</span><input value={lugar} maxLength={80} onChange={e => setLugar(e.target.value)} /></label>
     <Erro texto={erro} />
     <button type="submit" className="ds-botao" data-tipo="primario">{antes ? 'Salvar' : 'Combinar'}</button>
   </form>;
@@ -131,7 +131,7 @@ export function Remarcar({ id, aoSalvar }: { id: string; aoSalvar: () => void })
     useAppStore.getState().guardarMomentoDoLacos({ ...momento, dia, situacao: 'combinado' });
     aoSalvar();
   }}>
-    <label>Novo dia<CampoDeData rotulo="Novo dia" required min={hoje} value={dia} onChange={setDia} /></label>
+    <label className="ds-campo"><span>Novo dia</span><CampoDeData rotulo="Novo dia" required min={hoje} value={dia} onChange={setDia} /></label>
     <button type="submit" className="ds-botao" data-tipo="primario">Remarcar</button>
   </form>;
 }
@@ -171,9 +171,9 @@ const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'o
 
 function CampoData({ legenda, valor, aoMudar }: { legenda: string; valor: DataDigitada; aoMudar: (valor: DataDigitada) => void }) {
   return <fieldset className="lacos-escolha"><legend>{legenda}</legend><div className="lacos-data">
-    <input inputMode="numeric" aria-label="Dia" placeholder="Dia" maxLength={2} value={valor.dia} onChange={e => aoMudar({ ...valor, dia: e.target.value.replace(/\D/g, '') })} />
+    <input className="ds-campo-controle" inputMode="numeric" aria-label="Dia" placeholder="Dia" maxLength={2} value={valor.dia} onChange={e => aoMudar({ ...valor, dia: e.target.value.replace(/\D/g, '') })} />
     <Seletor rotulo="Mês" vazio="Mês" value={valor.mes} onChange={mes => aoMudar({ ...valor, mes })} opcoes={[{ valor: '', rotulo: 'Sem mês' }, ...MESES.map((nome, i) => ({ valor: String(i + 1), rotulo: nome }))]} />
-    <input inputMode="numeric" aria-label="Ano (opcional)" placeholder="Ano" maxLength={4} value={valor.ano} onChange={e => aoMudar({ ...valor, ano: e.target.value.replace(/\D/g, '') })} />
+    <input className="ds-campo-controle" inputMode="numeric" aria-label="Ano (opcional)" placeholder="Ano" maxLength={4} value={valor.ano} onChange={e => aoMudar({ ...valor, ano: e.target.value.replace(/\D/g, '') })} />
   </div></fieldset>;
 }
 
@@ -211,18 +211,18 @@ export function FormDePessoa({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJan
     if (!antes) navigate(`/lacos/pessoa/${id}`);
   };
   return <form className="lacos-form" noValidate onSubmit={evento => { evento.preventDefault(); salvar(); }}>
-    <label>Apelido<input value={apelido} maxLength={40} required onChange={e => setApelido(e.target.value)} /></label>
+    <label className="ds-campo"><span>Apelido</span><input value={apelido} maxLength={40} required onChange={e => setApelido(e.target.value)} /></label>
     <Escolha legenda="Círculo" opcoes={CIRCULOS} marcadas={circulo ? [circulo] : []} aoAlternar={id => setCirculo(id as Circulo)} />
     {!mais ? <>
       {circulo && <p className="lacos-nota">Ritmo sugerido: {nomeDoRitmo(ritmo).toLowerCase()}. Dá para trocar.</p>}
       <button type="button" className="ds-elo" onClick={() => setMais(true)}>Adicionar mais</button>
     </> : <>
-      <label>Vínculo<input value={vinculo} maxLength={40} placeholder="Ex.: irmão, amiga da faculdade" onChange={e => setVinculo(e.target.value)} /></label>
+      <label className="ds-campo"><span>Vínculo</span><input value={vinculo} maxLength={40} placeholder="Ex.: irmão, amiga da faculdade" onChange={e => setVinculo(e.target.value)} /></label>
       <CampoData legenda="Aniversário (o ano é opcional)" valor={aniversario} aoMudar={setAniversario} />
       {datas.map((d, i) => {
         const trocar = (parte: Partial<typeof d>) => setDatas(datas.map((outra, j) => j === i ? { ...outra, ...parte } : outra));
         return <div key={d.id} className="lacos-form lacos-caixa">
-          <label>Nome da data<input value={d.nome} maxLength={40} placeholder="Ex.: começo do namoro" onChange={e => trocar({ nome: e.target.value })} /></label>
+          <label className="ds-campo"><span>Nome da data</span><input value={d.nome} maxLength={40} placeholder="Ex.: começo do namoro" onChange={e => trocar({ nome: e.target.value })} /></label>
           <CampoData legenda="Quando" valor={d} aoMudar={trocar} />
           <button type="button" className="ds-elo" onClick={() => setDatas(datas.filter((_, j) => j !== i))}>Tirar esta data</button>
         </div>;
@@ -253,7 +253,7 @@ export function FormDeGrupo({ id, aoSalvar }: { id?: string; aoSalvar: () => voi
     aoSalvar();
     if (!antes) navigate(`/lacos/grupo/${destino}`);
   }}>
-    <label>Nome<input value={nome} maxLength={40} required placeholder="Ex.: Turma do trabalho" onChange={e => setNome(e.target.value)} /></label>
+    <label className="ds-campo"><span>Nome</span><input value={nome} maxLength={40} required placeholder="Ex.: Turma do trabalho" onChange={e => setNome(e.target.value)} /></label>
     <Escolha legenda="Símbolo" marcadas={[simbolo]} aoAlternar={setSimbolo}
       opcoes={SIMBOLOS.map(s => ({ id: s.id, nome: s.nome, icone: createElement(s.Icone, { size: 16, 'aria-hidden': true }) }))} />
     <Escolha legenda="Cor" marcadas={[cor]} aoAlternar={setCor} opcoes={CORES.map(c => ({ ...c, icone: <span className="lacos-cor" aria-hidden="true" style={{ background: c.id }} /> }))} />
@@ -276,8 +276,8 @@ export function FormDeIdeia({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJane
     useAppStore.getState().guardarItemDoLacos({ ...antes, id: antes?.id ?? crypto.randomUUID(), kind: 'ideia', titulo: titulo.trim(), lugar: lugar.trim(), pessoas });
     aoSalvar();
   }}>
-    <label>Um dia a gente vai…<input value={titulo} maxLength={80} required placeholder="Ex.: trilha da cachoeira" onChange={e => setTitulo(e.target.value)} /></label>
-    <label>Lugar (opcional)<input value={lugar} maxLength={80} onChange={e => setLugar(e.target.value)} /></label>
+    <label className="ds-campo"><span>Um dia a gente vai…</span><input value={titulo} maxLength={80} required placeholder="Ex.: trilha da cachoeira" onChange={e => setTitulo(e.target.value)} /></label>
+    <label className="ds-campo"><span>Lugar (opcional)</span><input value={lugar} maxLength={80} onChange={e => setLugar(e.target.value)} /></label>
     {opcoes.length > 0 && <Escolha legenda="Com quem (opcional)" varias marcadas={pessoas} opcoes={opcoes.map(p => ({ id: p.id, nome: p.apelido }))} aoAlternar={id => setPessoas(lista => alternarEm(lista, id))} />}
     <Erro texto={erro} />
     <button type="submit" className="ds-botao" data-tipo="primario">{antes ? 'Salvar' : 'Guardar ideia'}</button>
@@ -294,8 +294,8 @@ export function FormDeEncargo({ pessoaId, aoSalvar }: { pessoaId: string; aoSalv
     criarEncargoDoLacos(pessoaId, titulo.trim(), dia || undefined);
     aoSalvar();
   }}>
-    <label>O que fazer<input value={titulo} maxLength={120} required placeholder="Ex.: ligar para o dentista com ela" onChange={e => setTitulo(e.target.value)} /></label>
-    <label>Para quando (opcional)<CampoDeData rotulo="Para quando" min={hoje} value={dia} onChange={setDia} /></label>
+    <label className="ds-campo"><span>O que fazer</span><input value={titulo} maxLength={120} required placeholder="Ex.: ligar para o dentista com ela" onChange={e => setTitulo(e.target.value)} /></label>
+    <label className="ds-campo"><span>Para quando (opcional)</span><CampoDeData rotulo="Para quando" min={hoje} value={dia} onChange={setDia} /></label>
     <Erro texto={erro} />
     <button type="submit" className="ds-botao" data-tipo="primario">Criar encargo</button>
   </form>;

@@ -1,12 +1,14 @@
+import { ArrowLeft, CalendarPlus, HeartPulse, UserRound } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AppLayout } from '@/components/layout';
+import { Abas } from '@/components/ui/Abas';
 import { Boneco } from '@/components/enfermaria/Boneco';
 import { SeuCorpo } from '@/components/enfermaria/CorpoDeCadaUm';
 import { TextoDePrivacidade } from '@/components/enfermaria/Formularios';
 import { Janelas } from '@/components/enfermaria/Janelas';
 import { Papeis } from '@/components/enfermaria/Papeis';
-import { FoiAoAtendimento, IconeDoTipo, ItemDeAtendimento, Selo, TemRetorno } from '@/components/enfermaria/Pecas';
+import { Convite, FoiAoAtendimento, IconeDoTipo, ItemDeAtendimento, Selo, TemRetorno } from '@/components/enfermaria/Pecas';
 import { enderecoDoProblema, marcarAvisoLido, useAbrirJanela, useAvisoLido, useEnfermaria } from '@/components/enfermaria/comum';
 import { especialidade, nomeDoLocal } from '@/lib/enfermaria/corpo';
 import { ausencias } from '@/lib/enfermaria/corpo-de-cada-um';
@@ -54,15 +56,14 @@ function Corpo() {
   const retornos = aMarcarPerto(estado, estado.hoje);
   return <>
     <Perguntas />
-    {retornos.length > 0 && <section className="enf-cartao"><h2>Para marcar</h2><ListaAMarcar lista={retornos} /></section>}
+    {retornos.length > 0 && <section className="ds-moldura enf-secao"><h2 className="ds-titulo-ornado">Para marcar</h2><ListaAMarcar lista={retornos} /></section>}
     <Boneco problemas={problemas} ausentes={ausencias(estado.itens)} aoTocar={local => abrir({ tipo: 'parte', local })} />
     <SeuCorpo />
-    <section className="enf-cartao">
-      <div className="enf-cabeca"><h2>Em aberto</h2><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'problema' })}>Novo problema</button></div>
-      {abertos.length ? <ul className="enf-lista">{abertos.map(p => <LinhaDeProblema key={p.id} problema={p} />)}</ul>
-        : <p className="enf-nota">Nada em aberto. Toque numa parte do boneco para registrar uma dor, uma lesão ou algo em tratamento.</p>}
-    </section>
-    {resolvidos.length > 0 && <details className="enf-cartao"><summary>Resolvidos ({resolvidos.length})</summary>
+    {abertos.length ? <section className="ds-moldura enf-secao">
+      <h2 className="ds-titulo-ornado">Em aberto</h2><div className="enf-acao"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'problema' })}>Novo problema</button></div>
+      <ul className="enf-lista">{abertos.map(p => <LinhaDeProblema key={p.id} problema={p} />)}</ul>
+    </section> : <Convite icone={<HeartPulse size={22} />} texto="Nada em aberto. Toque numa parte do boneco para registrar uma dor, uma lesão ou algo em tratamento." acao="Novo problema" aoAgir={() => abrir({ tipo: 'problema' })} />}
+    {resolvidos.length > 0 && <details className="ds-moldura enf-secao"><summary>Resolvidos ({resolvidos.length})</summary>
       <ul className="enf-lista">{resolvidos.map(p => <LinhaDeProblema key={p.id} problema={p} />)}</ul>
     </details>}
   </>;
@@ -73,29 +74,29 @@ function Agenda() {
   const vem = proximos(estado, estado.hoje), marcar = aMarcar(estado, estado.hoje), passado = historico(estado, estado.hoje);
   const profissionais = profissionaisDe(estado.itens);
   return <>
-    <button type="button" className="ds-botao" data-tipo="primario" onClick={() => abrir({ tipo: 'atendimento' })}>Marcar atendimento</button>
+    {vem.length > 0 && <button type="button" className="ds-botao enf-principal" data-tipo="primario" onClick={() => abrir({ tipo: 'atendimento' })}>Marcar atendimento</button>}
     <Perguntas />
-    <section className="enf-cartao">
-      <h2>Próximos</h2>
-      {vem.length ? <ul className="enf-lista">{vem.map(c => <ItemDeAtendimento key={c.atendimento.id} atendimento={c.atendimento} dia={c.dia} hora={c.hora} />)}</ul>
-        : <p className="enf-nota">Nada marcado. Consultas, exames e sessões que você marcar aparecem aqui e no Temporal.</p>}
-    </section>
-    {marcar.length > 0 && <section className="enf-cartao"><h2>Para marcar</h2><ListaAMarcar lista={marcar} /></section>}
-    {passado.length > 0 && <details className="enf-cartao"><summary>Histórico ({passado.length})</summary>
+    {vem.length ? <section className="ds-moldura enf-secao">
+      <h2 className="ds-titulo-ornado">Próximos</h2>
+      <ul className="enf-lista">{vem.map(c => <ItemDeAtendimento key={c.atendimento.id} atendimento={c.atendimento} dia={c.dia} hora={c.hora} />)}</ul>
+    </section> : <Convite icone={<CalendarPlus size={22} />} texto="Nada marcado. Consultas, exames e sessões que você marcar aparecem aqui e no Temporal." acao="Marcar atendimento" aoAgir={() => abrir({ tipo: 'atendimento' })} />}
+    {marcar.length > 0 && <section className="ds-moldura enf-secao"><h2 className="ds-titulo-ornado">Para marcar</h2><ListaAMarcar lista={marcar} /></section>}
+    {passado.length > 0 && <details className="ds-moldura enf-secao"><summary>Histórico ({passado.length})</summary>
       <ol className="enf-lista">{passado.map(p => <ItemDeAtendimento key={`${p.atendimento.id}:${p.dia}`} atendimento={p.atendimento} dia={p.dia} situacao={p.situacao} />)}</ol>
     </details>}
-    <section className="enf-cartao">
-      <div className="enf-cabeca"><h2>Profissionais</h2><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'profissional' })}>Novo</button></div>
+    {profissionais.length === 0 ? <Convite icone={<UserRound size={22} />} texto="Quem cuida de você: médicos, fisioterapeutas, dentistas, clínicas." acao="Novo profissional" aoAgir={() => abrir({ tipo: 'profissional' })} />
+    : <section className="ds-moldura enf-secao">
+      <h2 className="ds-titulo-ornado">Profissionais</h2><div className="enf-acao"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'profissional' })}>Novo</button></div>
       {profissionais.length ? <ul className="enf-lista">{profissionais.map(p => <li key={p.id}><button type="button" className="enf-item" onClick={() => abrir({ tipo: 'profissional', id: p.id })}>
         <span><strong>{p.nome}</strong><small>{[especialidade(p.especialidade)?.nome, p.local, p.telefone].filter(Boolean).join(' · ')}</small></span>
-      </button></li>)}</ul> : <p className="enf-nota">Quem cuida de você: médicos, fisioterapeutas, dentistas, clínicas.</p>}
-    </section>
+      </button></li>)}</ul> : null}
+    </section>}
   </>;
 }
 
 function Aviso({ aoAceitar }: { aoAceitar: () => void }) {
-  return <section className="enf-cartao enf-aviso" aria-labelledby="enf-aviso">
-    <h2 id="enf-aviso">Antes de começar</h2>
+  return <section className="ds-moldura enf-secao enf-aviso" aria-labelledby="enf-aviso">
+    <h2 id="enf-aviso" className="ds-titulo-ornado">Antes de começar</h2>
     <TextoDePrivacidade />
     <p className="enf-nota">Nada é gravado até você concordar. Você pode exportar ou apagar tudo quando quiser, em Privacidade e dados.</p>
     <button type="button" className="ds-botao" data-tipo="primario" onClick={aoAceitar}>Concordo, começar</button>
@@ -104,15 +105,19 @@ function Aviso({ aoAceitar }: { aoAceitar: () => void }) {
 }
 
 function Conteudo() {
-  const [busca] = useSearchParams(), abrir = useAbrirJanela(), { itens, registros } = useEnfermaria();
+  const [busca] = useSearchParams(), navigate = useNavigate(), abrir = useAbrirJanela(), { itens, registros } = useEnfermaria();
   const aba = ABAS.find(item => item.id === busca.get('aba'))?.id ?? 'corpo';
   const lido = useAvisoLido();
   const liberado = lido || itens.length + registros.length > 0;
   return <div className="elemental-system enf">
-    <header className="enf-topo"><h1>Enfermaria</h1><p>Seu corpo, suas consultas e o que acompanhar.</p></header>
+    <nav aria-label="Navegação da Enfermaria"><Link className="ds-elo" to="/pilares"><ArrowLeft size={16} aria-hidden="true" />Pilares</Link></nav>
+    <header className="ds-topo-guia"><h1>Enfermaria</h1><p>Seu corpo, suas consultas e o que acompanhar.</p></header>
     {!liberado ? <Aviso aoAceitar={marcarAvisoLido} /> : <>
-      <nav className="ds-abas" aria-label="Partes da Enfermaria">{ABAS.map(item => <Link key={item.id} to={item.id === 'corpo' ? '/enfermaria' : `/enfermaria?aba=${item.id}`} replace aria-current={aba === item.id ? 'page' : undefined}>{item.nome}</Link>)}</nav>
-      {aba === 'agenda' ? <Agenda /> : aba === 'papeis' ? <Papeis /> : <Corpo />}
+      <Abas rotulo="Partes da Enfermaria" base="enf" ativa={aba} abas={ABAS.map(item => ({ id: item.id, rotulo: item.nome }))}
+        aoMudar={id => navigate(id === 'corpo' ? '/enfermaria' : `/enfermaria?aba=${id}`, { replace: true })} />
+      <div role="tabpanel" aria-labelledby={`enf-aba-${aba}`} className="enf-painel">
+        {aba === 'agenda' ? <Agenda /> : aba === 'papeis' ? <Papeis /> : <Corpo />}
+      </div>
       <button type="button" className="ds-elo enf-rodape" onClick={() => abrir({ tipo: 'privacidade' })}>Privacidade e dados</button>
     </>}
   </div>;

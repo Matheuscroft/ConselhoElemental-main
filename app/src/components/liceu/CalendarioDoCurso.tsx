@@ -42,10 +42,10 @@ export function CalendarioDoCurso({ curso }: { curso: Curso }) {
         const falha = tentar(() => useAppStore.getState().addRecesso(curso.id, { nome: String(dados.get('nome')), de, ate: String(dados.get('ate')) || de, tipo: String(dados.get('tipo')) as Recesso['tipo'] }));
         setErro(falha); if (!falha) setRodada(atual => atual + 1);
       }}>
-        <label>O que é<Seletor rotulo="O que é" name="tipo" defaultValue="recesso" opcoes={TIPOS_DE_DATA.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
-        <label>Nome<input name="nome" maxLength={60} placeholder="Semana de provas…" /></label>
-        <label>De<CampoDeData rotulo="De" name="de" required /></label>
-        <label>Até<CampoDeData rotulo="Até" name="ate" /></label>
+        <label className="ds-campo"><span>O que é</span><Seletor rotulo="O que é" name="tipo" defaultValue="recesso" opcoes={TIPOS_DE_DATA.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
+        <label className="ds-campo"><span>Nome</span><input name="nome" maxLength={60} placeholder="Semana de provas…" /></label>
+        <label className="ds-campo"><span>De</span><CampoDeData rotulo="De" name="de" required /></label>
+        <label className="ds-campo"><span>Até</span><CampoDeData rotulo="Até" name="ate" /></label>
         <button type="submit" className="ds-botao" data-tipo="secundario">Pôr no calendário</button>
       </form>
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}
@@ -60,7 +60,7 @@ export function RegrasDeAprovacao({ curso }: { curso: Curso }) {
   const salvar = (mudanca: Parameters<ReturnType<typeof useAppStore.getState>['definirRegras']>[1]) => setErro(tentar(() => useAppStore.getState().definirRegras(curso.id, mudanca)));
   const campo = (rotulo: string, chave: 'notaMaxima' | 'mediaMinima' | 'mediaAposRecuperacao' | 'frequenciaMinima') => {
     const texto = nota(regras[chave]);
-    return <label>{rotulo}<input key={texto} defaultValue={texto} inputMode="decimal"
+    return <label className="ds-campo"><span>{rotulo}</span><input key={texto} defaultValue={texto} inputMode="decimal"
       onBlur={evento => { if (evento.target.value.trim() !== texto) salvar({ [chave]: numero(evento.target.value) }); }} /></label>;
   };
   return <details>
@@ -70,7 +70,7 @@ export function RegrasDeAprovacao({ curso }: { curso: Curso }) {
         {campo('Nota máxima', 'notaMaxima')}
         {campo('Média para passar', 'mediaMinima')}
         {campo('Frequência mínima (%)', 'frequenciaMinima')}
-        <label>Recuperação<Seletor rotulo="Recuperação" value={regras.recuperacao} onChange={valor => salvar({ recuperacao: valor === 'substitui' ? 'substitui' : 'media' })}
+        <label className="ds-campo"><span>Recuperação</span><Seletor rotulo="Recuperação" value={regras.recuperacao} onChange={valor => salvar({ recuperacao: valor === 'substitui' ? 'substitui' : 'media' })}
           opcoes={[{ valor: 'media', rotulo: 'Faz média com a nota' }, { valor: 'substitui', rotulo: 'Substitui a média, se for maior' }]} /></label>
         {regras.recuperacao === 'media' && campo('Média depois da recuperação', 'mediaAposRecuperacao')}
       </div>

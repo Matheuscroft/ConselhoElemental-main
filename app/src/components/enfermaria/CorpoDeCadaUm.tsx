@@ -57,13 +57,13 @@ export function FormDoCorpo({ local, aoSalvar }: { local: Local; aoSalvar: () =>
     {podeFaltar && <>
       <Escolha legenda={nomeDoLocal(local)} marcadas={[como]} opcoes={COMO.map(c => ({ id: c.id, nome: c.nome }))} aoAlternar={id => setComo(id as typeof como)} />
       {como !== 'tem' && <p className="enf-nota">Vale para {nomeDaAusencia({ comeca: local }).toLowerCase()}. {como === 'sem' ? 'O boneco deixa de desenhar essa parte.' : 'O boneco mostra a prótese.'}</p>}
-      {como !== 'tem' && <label>Desde (mês e ano, se quiser)<CampoDeMes rotulo="Desde (mês e ano, se quiser)" max={hoje.slice(0, 7)} value={desde.length === 7 ? desde : ''} onChange={setDesde} /></label>}
+      {como !== 'tem' && <label className="ds-campo"><span>Desde (mês e ano, se quiser)</span><CampoDeMes rotulo="Desde (mês e ano, se quiser)" max={hoje.slice(0, 7)} value={desde.length === 7 ? desde : ''} onChange={setDesde} /></label>}
     </>}
     {orgaos.length > 0 && <Escolha legenda="Órgãos retirados" varias marcadas={retirados.map(o => o.id)} opcoes={orgaos.map(o => ({ id: o.id, nome: o.nome }))} aoAlternar={id => alternar(id as OrgaoId)} />}
-    {retirados.map(o => <label key={o.id}>{orgaos.find(x => x.id === o.id)?.nome}: quando (se quiser)
+    {retirados.map(o => <label key={o.id} className="ds-campo"><span>{orgaos.find(x => x.id === o.id)?.nome}: quando (se quiser)</span>
       <CampoDeMes rotulo={`${orgaos.find(x => x.id === o.id)?.nome ?? 'Órgão'}: quando`} max={hoje.slice(0, 7)} value={o.desde?.length === 7 ? o.desde : ''} onChange={valor => setRetirados(retirados.map(x => x.id === o.id ? { ...x, desde: valor || undefined } : x))} />
     </label>)}
-    <label>Anotação (opcional)<textarea rows={2} maxLength={1000} value={nota} placeholder="Ex.: tipo de prótese, cuidados com o coto" onChange={e => setNota(e.target.value)} /></label>
+    <label className="ds-campo"><span>Anotação (opcional)</span><textarea rows={2} maxLength={1000} value={nota} placeholder="Ex.: tipo de prótese, cuidados com o coto" onChange={e => setNota(e.target.value)} /></label>
     <button type="submit" className="ds-botao" data-tipo="primario">Guardar</button>
   </form>;
 }
@@ -73,8 +73,8 @@ export function SeuCorpo() {
   const { itens } = useEnfermaria(), abrir = useAbrirJanela();
   const linhas = resumoDoCorpo(itens);
   if (!linhas.length) return null;
-  return <section className="enf-cartao" aria-labelledby="enf-corpo-lista">
-    <h2 id="enf-corpo-lista">Seu corpo</h2>
+  return <section className="ds-moldura enf-secao" aria-labelledby="enf-corpo-lista">
+    <h2 id="enf-corpo-lista" className="ds-titulo-ornado">Seu corpo</h2>
     <ul className="enf-lista">{linhas.map(l => <li key={l.id}><button type="button" className="enf-item" onClick={() => abrir({ tipo: 'corpo', local: l.local })}>
       <span>{l.texto}{l.desde && <small>{mes(l.desde)}</small>}</span>
     </button></li>)}</ul>

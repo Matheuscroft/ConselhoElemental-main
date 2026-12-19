@@ -69,7 +69,7 @@ export function Descrever({ fontes, aoLancar }: { fontes: Alimento[]; aoLancar: 
   });
 
   return <div className="caldeirao-form">
-    <label>O que você comeu?<textarea value={texto} maxLength={1000} rows={3} placeholder="2 ovos, 1 pão francês e café com leite" onChange={event => setTexto(event.target.value)} /></label>
+    <label className="ds-campo"><span>O que você comeu?</span><textarea value={texto} maxLength={1000} rows={3} placeholder="2 ovos, 1 pão francês e café com leite" onChange={event => setTexto(event.target.value)} /></label>
     {Reconhecimento() && <button type="button" className="ds-elo" aria-pressed={ouvindo} onClick={ouvir}>
       {ouvindo ? <Square size={16} aria-hidden="true" /> : <Mic size={16} aria-hidden="true" />}{ouvindo ? 'Parar' : 'Falar'}</button>}
     {Reconhecimento() && <p className="caldeirao-dica">Ao falar, quem transforma a voz em texto é o navegador, no serviço dele.</p>}

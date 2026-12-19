@@ -424,10 +424,6 @@
 }
 
 /* Abas de página e dica de primeira visita (Repouso e Elixires). */
-.abas-pagina { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin-block: 12px; padding: 4px; border-radius: 16px; border: 1px solid rgb(var(--el-gold) / .25); background: rgb(var(--el-canvas) / .6); }
-.abas-pagina > button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; cursor: pointer; background: none; color: rgb(var(--el-muted)); font-family: var(--ds-font-body); font-size: var(--ds-text-small); font-weight: 600; }
-.abas-pagina > button[aria-selected='true'] { background: linear-gradient(180deg, rgb(var(--el-gold) / .28), rgb(var(--el-gold) / .1)); color: rgb(var(--el-text)); }
-.abas-pagina > button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 .dica-de-uso { display: flex; align-items: center; gap: 10px; margin-block: 8px; padding: 4px 4px 4px 14px; border-radius: 12px; border: 1px dashed rgb(var(--el-gold) / .45); font-size: var(--ds-text-small); line-height: 1.45; }
 .dica-de-uso > svg { flex: none; color: rgb(var(--el-gold)); }
 .dica-de-uso p { flex: 1; min-width: 0; margin: 0; }
@@ -438,7 +434,7 @@
  * Título ornado: o nome da seção no centro, entre dois fios que terminam em losango.
  * Casa (slot): o quadrado emoldurado do inventário, com um selo redondo de latão embaixo.
  * Feitas para o Astrolábio e pensadas para os formulários e listas do resto do app. */
-:is(.ds-moldura, .ds-titulo-ornado, .ds-topo-guia) { --ds-losango: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0 10 5 5 10 0 5Z' fill='%23d9bb74'/%3E%3Cpath d='M5 3 7 5 5 7 3 5Z' fill='%23111a29'/%3E%3C/svg%3E"); }
+:is(.ds-moldura, .ds-titulo-ornado, .ds-topo-guia, .ds-folha, .seletor-folha) { --ds-losango: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0 10 5 5 10 0 5Z' fill='%23d9bb74'/%3E%3Cpath d='M5 3 7 5 5 7 3 5Z' fill='%23111a29'/%3E%3C/svg%3E"); }
 .ds-moldura {
   position: relative; min-width: 0; padding: 20px 16px 18px; border: 1px solid rgb(var(--el-gold) / .5); border-radius: 0;
   background: linear-gradient(180deg, rgb(24 34 54 / .86), rgb(12 18 31 / .92));
@@ -470,3 +466,19 @@
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / .55), 0 0 0 1px var(--mat-latao), 0 0 0 3px rgb(var(--el-canvas)), 0 0 0 4px rgb(var(--el-gold) / .3), 0 8px 16px rgb(0 0 0 / .4);
 }
 .ds-slot-selo { position: absolute; left: 50%; bottom: -9px; translate: -50% 0; min-inline-size: 18px; block-size: 18px; padding: 0 4px; display: grid; place-items: center; border-radius: 50%; font-size: var(--ds-text-micro); font-weight: 700; line-height: 1; color: #1b1508; background: var(--mat-latao-grad); box-shadow: var(--mat-latao-bisel); }
+
+/* ---------- O estilo do guia levado ao app inteiro (aprovado por Fábio em 19/12/2026) ---------- */
+/* Abas de página: o mesmo índice de guia das abas do Astrolábio. */
+.abas-pagina { display: flex; align-items: stretch; margin-block: 12px; padding: 0; border: 0; border-block: 1px solid rgb(var(--el-gold) / .35); border-radius: 0; background: linear-gradient(180deg, transparent, rgb(var(--el-canvas) / .75)); }
+.abas-pagina > button { position: relative; flex: 1 1 auto; min-inline-size: 0; min-block-size: 48px; padding: 6px 8px; border: 0; border-radius: 0; cursor: pointer; background: none; color: rgb(var(--el-muted)); font-family: var(--ds-font-heading); font-weight: 700; font-size: var(--ds-text-micro); line-height: 1.25; letter-spacing: .05em; }
+.abas-pagina > button + button::before { content: ""; position: absolute; left: -3px; top: 50%; inline-size: 6px; block-size: 6px; translate: 0 -50%; rotate: 45deg; background: rgb(var(--el-gold) / .45); }
+.abas-pagina > button:hover { color: rgb(var(--el-text)); }
+.abas-pagina > button[aria-selected='true'] { color: rgb(var(--el-gold)); background: radial-gradient(70% 100% at 50% 100%, rgb(var(--el-gold) / .2), transparent 70%); }
+.abas-pagina > button[aria-selected='true']::after { content: ""; position: absolute; inset-inline: 16%; bottom: -1px; block-size: 2px; background: var(--mat-latao-grad); }
+.abas-pagina > button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: -2px; }
+/* Campos: o rótulo em versalete de Cinzel, o campo afundado com fio de latão e um brilho de ouro no foco. */
+.ds-campo > span, .ds-campo > label, .ds-campo legend { font-family: var(--ds-font-heading); font-weight: 700; font-size: var(--ds-text-micro); letter-spacing: .06em; color: rgb(var(--el-gold) / .85); }
+.ds-campo :is(input, textarea, select), .ds-campo-controle { border-color: rgb(var(--el-gold) / .24); background-color: rgb(8 12 22 / .55); box-shadow: inset 0 2px 6px rgb(0 0 0 / .35); }
+.ds-campo :is(input, textarea, select):focus, .ds-campo-controle:focus { outline: 0; border-color: rgb(var(--el-gold) / .75); box-shadow: inset 0 2px 6px rgb(0 0 0 / .35), 0 0 0 3px rgb(var(--el-gold) / .18), 0 0 16px rgb(var(--el-gold) / .2); }
+/* Janelas: filete duplo de latão, como os painéis do guia. */
+.ds-folha { border-color: rgb(var(--el-gold) / .45); box-shadow: inset 0 0 0 3px rgb(var(--el-canvas)), inset 0 0 0 4px rgb(var(--el-gold) / .18), 0 18px 40px rgb(0 0 0 / .45); }

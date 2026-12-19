@@ -1,4 +1,4 @@
-import { ChevronLeft } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AppLayout } from '@/components/layout';
 import { Janelas } from '@/components/lacos/Janelas';
@@ -38,20 +38,20 @@ function DaPessoa({ pessoa }: { pessoa: Pessoa }) {
     });
   };
   return <>
-    <header className="lacos-ficha-topo">
+    <header className="ds-topo-guia">
       <Ponto pessoa={pessoa} />
-      <div><h1>{pessoa.apelido}</h1><p>{pessoa.vinculo ? `${pessoa.vinculo}, em ${circulo}` : circulo}</p></div>
-      <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'pessoa', id: pessoa.id })}>Editar</button>
+      <h1>{pessoa.apelido}</h1><p>{pessoa.vinculo ? `${pessoa.vinculo}, em ${circulo}` : circulo}</p>
     </header>
+    <div className="lacos-acao" data-centro=""><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'pessoa', id: pessoa.id })}>Editar</button></div>
     {grupos.length > 0 && <ul className="lacos-fichas" aria-label="Grupos">{grupos.map(g => <li key={g.id}><Link className="lacos-ficha" to={`/lacos/grupo/${g.id}`}>{g.nome}</Link></li>)}</ul>}
     {pessoa.guardada ? <p className="lacos-nota lacos-caixa">Guardada: fora das sugestões e dos avisos. O histórico continua aqui.</p> : <div className="lacos-duas">
       <button type="button" className="ds-botao" data-tipo="primario" onClick={() => abrir({ tipo: 'momento', pessoas: [pessoa.id] })}>Registrar momento</button>
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'role', pessoas: [pessoa.id] })}>Combinar um rolê</button>
     </div>}
-    <section className="lacos-cartao"><h2>Para lembrar</h2><ParaLembrar itens={pessoa.lembrar} exemplo="Ex.: não come camarão" aoMudar={lembrar => guardar({ lembrar })} /></section>
-    <section className="lacos-cartao"><h2>Ideias de presente</h2><Presentes itens={pessoa.presentes ?? []} aoMudar={presentes => guardar({ presentes })} /></section>
+    <section className="ds-moldura lacos-secao"><h2 className="ds-titulo-ornado">Para lembrar</h2><ParaLembrar itens={pessoa.lembrar} exemplo="Ex.: não come camarão" aoMudar={lembrar => guardar({ lembrar })} /></section>
+    <section className="ds-moldura lacos-secao"><h2 className="ds-titulo-ornado">Ideias de presente</h2><Presentes itens={pessoa.presentes ?? []} aoMudar={presentes => guardar({ presentes })} /></section>
     <Encargos pessoa={pessoa} />
-    <section className="lacos-cartao" aria-label="Sobre">
+    <section className="ds-moldura lacos-secao" aria-label="Sobre">
       <dl className="lacos-fatos">
         <div><dt>Vocês se viram</dt><dd>{faz(ultimaVezViu(lacos, pessoa.id), lacos.hoje)}</dd></div>
         <div><dt>Vocês se falaram</dt><dd>{faz(ultimaVezFalou(lacos, pessoa.id), lacos.hoje)}</dd></div>
@@ -60,7 +60,7 @@ function DaPessoa({ pessoa }: { pessoa: Pessoa }) {
         <div><dt>Ritmo</dt><dd><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'ritmo', id: pessoa.id })}>{nomeDoRitmo(pessoa.ritmo)}<span className="sr-only">, mudar</span></button></dd></div>
       </dl>
     </section>
-    <section className="lacos-cartao"><h2>Linha do tempo</h2><LinhaDoTempo momentos={lacos.momentos.filter(m => m.pessoas.includes(pessoa.id))} /></section>
+    <section className="ds-moldura lacos-secao"><h2 className="ds-titulo-ornado">Linha do tempo</h2><LinhaDoTempo momentos={lacos.momentos.filter(m => m.pessoas.includes(pessoa.id))} /></section>
     <NoAstrolabio pessoa={pessoa} aoMudar={astrolabioId => guardar({ astrolabioId })} />
     <div className="lacos-duas">
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => guardar({ guardada: !pessoa.guardada })}>{pessoa.guardada ? 'Tirar do guardado' : 'Guardar'}</button>
@@ -81,28 +81,28 @@ function DoGrupo({ grupo }: { grupo: Grupo }) {
     aoConfirmar: () => { navigate('/lacos?aba=pessoas', { replace: true }); useAppStore.getState().apagarGrupoDoLacos(grupo.id); },
   });
   return <>
-    <header className="lacos-ficha-topo">
+    <header className="ds-topo-guia">
       <Simbolo grupo={grupo} />
-      <div><h1>{grupo.nome}</h1>{grupo.guardado && <p>Guardado: fora das sugestões.</p>}</div>
-      <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'grupo', id: grupo.id })}>Editar</button>
+      <h1>{grupo.nome}</h1>{grupo.guardado && <p>Guardado: fora das sugestões.</p>}
     </header>
+    <div className="lacos-acao" data-centro=""><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'grupo', id: grupo.id })}>Editar</button></div>
     <button type="button" className="ds-botao" data-tipo="primario" onClick={() => abrir({ tipo: 'momento', grupoId: grupo.id })}>Registrar momento</button>
-    <section className="lacos-cartao" aria-label="Resumo do grupo">
+    <section className="ds-moldura lacos-secao" aria-label="Resumo do grupo">
       <dl className="lacos-fatos">
         <div><dt>Última vez juntos</dt><dd>{faz(ultimaVezJuntos(lacos, grupo.id), lacos.hoje)}</dd></div>
         <div><dt>Ritmo</dt><dd><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'ritmo', id: grupo.id })}>{nomeDoRitmo(grupo.ritmo).replace(/^(Ver|Falar) a cada/, 'A cada')}<span className="sr-only">, mudar</span></button></dd></div>
       </dl>
     </section>
-    <section className="lacos-cartao">
-      <h2>Próximo rolê</h2>
+    <section className="ds-moldura lacos-secao">
+      <h2 className="ds-titulo-ornado">Próximo rolê</h2>
       {proximo ? <ul className="lacos-lista"><ItemDeMomento momento={proximo} /></ul> : <>
         <p className="lacos-nota">Nada combinado com esse grupo.</p>
         <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'role', grupoId: grupo.id })}>Combinar um rolê</button>
       </>}
     </section>
-    <section className="lacos-cartao"><h2>Quem faz parte</h2>{membros.length ? <Fichas pessoas={membros} /> : <p className="lacos-nota">Ninguém no grupo ainda. Toque em Editar para escolher.</p>}</section>
-    <section className="lacos-cartao"><h2>Para lembrar</h2><ParaLembrar itens={grupo.lembrar} exemplo="Ex.: só dá depois das 19h" aoMudar={lembrar => guardar({ lembrar })} /></section>
-    <section className="lacos-cartao"><h2>Linha do tempo</h2><LinhaDoTempo momentos={lacos.momentos.filter(m => m.grupoId === grupo.id)} /></section>
+    <section className="ds-moldura lacos-secao"><h2 className="ds-titulo-ornado">Quem faz parte</h2>{membros.length ? <Fichas pessoas={membros} /> : <p className="lacos-nota">Ninguém no grupo ainda. Toque em Editar para escolher.</p>}</section>
+    <section className="ds-moldura lacos-secao"><h2 className="ds-titulo-ornado">Para lembrar</h2><ParaLembrar itens={grupo.lembrar} exemplo="Ex.: só dá depois das 19h" aoMudar={lembrar => guardar({ lembrar })} /></section>
+    <section className="ds-moldura lacos-secao"><h2 className="ds-titulo-ornado">Linha do tempo</h2><LinhaDoTempo momentos={lacos.momentos.filter(m => m.grupoId === grupo.id)} /></section>
     <div className="lacos-duas">
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => guardar({ guardado: !grupo.guardado })}>{grupo.guardado ? 'Tirar do guardado' : 'Guardar'}</button>
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={apagar}>Apagar grupo</button>
@@ -122,9 +122,9 @@ function DoMomento({ momento }: { momento: Momento }) {
     aoConfirmar: () => { navigate('/lacos?aba=roles', { replace: true }); useAppStore.getState().apagarMomentoDoLacos(momento.id); },
   });
   return <>
-    <header className="lacos-topo"><h1>{titulo}</h1><p>{TIPOS_DE_MOMENTO[momento.tipo]}, {situacao}</p></header>
+    <header className="ds-topo-guia"><h1>{titulo}</h1><p>{TIPOS_DE_MOMENTO[momento.tipo]}, {situacao}</p></header>
     {pendente && <Rolou momento={momento} />}
-    <section className="lacos-cartao" aria-label="Detalhes">
+    <section className="ds-moldura lacos-secao" aria-label="Detalhes">
       <p>{dataCurta(momento.dia, lacos.hoje)}<small>{diaDaSemana(momento.dia)}{momento.hora ? ` às ${momento.hora}` : ''}</small></p>
       {momento.lugar && <p>{momento.lugar}</p>}
       {momento.nota && <p className="lacos-texto">{momento.nota}</p>}
@@ -134,8 +134,8 @@ function DoMomento({ momento }: { momento: Momento }) {
         <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => useAppStore.getState().guardarMomentoDoLacos({ ...momento, situacao: 'nao_rolou' })}>Não vai rolar</button>
       </div>}
     </section>
-    <section className="lacos-cartao">
-      <h2>Com quem</h2>
+    <section className="ds-moldura lacos-secao">
+      <h2 className="ds-titulo-ornado">Com quem</h2>
       {grupo && <Link className="lacos-item" to={`/lacos/grupo/${grupo.id}`}><Simbolo grupo={grupo} /><span><strong>{grupo.nome}</strong></span></Link>}
       {pessoas.length ? <Fichas pessoas={pessoas} /> : <p className="lacos-nota">Ninguém marcado.</p>}
     </section>
@@ -154,7 +154,7 @@ export function LacosFicha({ de }: { de: 'pessoa' | 'grupo' | 'momento' }) {
   return <AppLayout>
     <Janelas>
       <div className="elemental-system lacos">
-        <Link className="ds-elo lacos-voltar" to={de === 'momento' ? '/lacos?aba=roles' : '/lacos?aba=pessoas'}><ChevronLeft size={20} aria-hidden="true" />Laços</Link>
+        <nav aria-label="Navegação do Laços"><Link className="ds-elo" to={de === 'momento' ? '/lacos?aba=roles' : '/lacos?aba=pessoas'}><ArrowLeft size={16} aria-hidden="true" />Laços</Link></nav>
         {pessoa ? <DaPessoa pessoa={pessoa} /> : grupo ? <DoGrupo grupo={grupo} /> : momento ? <DoMomento momento={momento} /> : <p className="lacos-nota">Isso não está mais guardado aqui.</p>}
       </div>
     </Janelas>

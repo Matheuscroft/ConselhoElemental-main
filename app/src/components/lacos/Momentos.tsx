@@ -36,8 +36,8 @@ export function Rolou({ momento }: { momento: Momento }) {
   const lacos = useLacos(), abrir = useAbrirJanela();
   const titulo = momento.titulo || TIPOS_DE_MOMENTO[momento.tipo];
   const responder = (situacao: 'aconteceu' | 'nao_rolou') => useAppStore.getState().guardarMomentoDoLacos({ ...momento, situacao });
-  return <section className="lacos-cartao" aria-label={`Rolou? ${titulo}`}>
-    <h2>Rolou?</h2>
+  return <section className="ds-moldura lacos-secao" aria-label={`Rolou? ${titulo}`}>
+    <h2 className="ds-titulo-ornado">Rolou?</h2>
     <p>{titulo}<small>{[comQuem(lacos, momento), dataCurta(momento.dia, lacos.hoje)].filter(Boolean).join(', ')}</small></p>
     <div className="lacos-tres">
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => responder('aconteceu')}>Sim</button>
