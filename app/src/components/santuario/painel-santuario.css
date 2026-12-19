@@ -214,30 +214,37 @@
 /* Organizar: o conteúdo fica quieto; o cartão mostra as bordas que se puxam, a alça de teclado e o botão de tirar. */
 .sp-cartao { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .sp-grade[data-editando] .sp-cartao { touch-action: none; cursor: grab; outline: 2px solid color-mix(in srgb, var(--sp-acento) 70%, transparent); outline-offset: -2px; }
-.sp-grade[data-editando] .sp-conteudo { opacity: .5; pointer-events: none; }
+.sp-grade[data-editando] .sp-conteudo { opacity: .45; pointer-events: none; }
 .sp-cartao[data-arrastando] { z-index: 5; cursor: grabbing; box-shadow: 0 14px 32px rgb(0 0 0 / .45); transition: none; }
 .sp-edicao { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .sp-alca, .sp-tirar {
   position: absolute; top: 4px; pointer-events: auto; display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; cursor: pointer;
   color: rgb(var(--el-text)); background: transparent; border: 0;
 }
-.sp-alca { left: 4px; }
-.sp-tirar { right: 4px; }
-.sp-alca > svg, .sp-tirar > svg { box-sizing: content-box; padding: 6px; border-radius: 50%; background: rgb(var(--el-canvas) / .85); border: 1px solid color-mix(in srgb, var(--sp-acento) 60%, transparent); }
+/* Tirar: selo no canto, por fora do cartão, como nos widgets do celular; o título fica livre. */
+.sp-tirar { top: -18px; left: -18px; }
+.sp-tirar > svg { box-sizing: content-box; inline-size: 14px; block-size: 14px; padding: 5px; border-radius: 50%; color: rgb(var(--el-text)); background: rgb(var(--el-surface)); border: 1px solid rgb(var(--el-muted) / .45); box-shadow: 0 2px 6px rgb(0 0 0 / .45); }
+/* Alça: no meio do cartão, sobre o conteúdo apagado; diz "arraste" e recebe o teclado. */
+.sp-alca { top: 50%; left: 50%; translate: -50% -50%; }
+.sp-alca > svg { box-sizing: content-box; padding: 10px; border-radius: 50%; color: rgb(var(--el-gold)); background: rgb(var(--el-canvas) / .7); border: 1px solid rgb(var(--el-gold) / .45); }
+.sp-cartao[data-arrastando] .sp-alca > svg { background: rgb(var(--el-gold) / .2); }
 /* Puxadores nas bordas, como o redimensionar de um widget: uma pílula no meio da borda, com área de toque de 44 px. */
 .sp-puxador { position: absolute; pointer-events: auto; display: grid; place-items: center; padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: none; }
 .sp-puxador i { display: block; border-radius: 99px; background: var(--sp-acento); box-shadow: 0 0 0 3px rgb(var(--el-canvas) / .9); }
 .sp-puxador[data-eixo='x'] { top: 50%; width: 44px; height: 88px; transform: translateY(-50%); }
 .sp-puxador[data-eixo='x'][data-lado='direita'] { right: -14px; }
 .sp-puxador[data-eixo='x'][data-lado='esquerda'] { left: -14px; }
-.sp-puxador[data-eixo='x'] i { width: 6px; height: 36px; }
+.sp-puxador[data-eixo='x'] i { width: 4px; height: 32px; }
 .sp-puxador[data-eixo='y'] { left: 50%; bottom: -14px; width: 88px; height: 44px; transform: translateX(-50%); }
-.sp-puxador[data-eixo='y'] i { width: 36px; height: 6px; }
+.sp-puxador[data-eixo='y'] i { width: 32px; height: 4px; }
 .sp-alca:focus-visible, .sp-tirar:focus-visible, .sp-puxador:focus-visible { outline: 2px solid rgb(var(--el-gold) / .8); outline-offset: 2px; }
-.sp-ausentes { display: grid; gap: 4px; margin-top: 12px; }
-.sp-ausentes small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
-.sp-ausentes span { display: flex; flex-wrap: wrap; gap: 6px 16px; }
-.sp-dica { margin: 12px 0 0; }
+.sp-vaga { list-style: none; pointer-events: none; border: 1.5px dashed rgb(var(--el-muted) / .28); border-radius: var(--ds-raio-runa); background: rgb(var(--el-muted) / .04); }
+.sp-ausentes { display: grid; gap: 8px; margin-top: 16px; }
+.sp-ausentes small { font-size: var(--ds-text-micro); letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--el-muted)); }
+.sp-ausentes span { display: flex; flex-wrap: wrap; gap: 8px; }
+.sp-novo { display: inline-flex; align-items: center; gap: 6px; min-block-size: 44px; padding: 0 16px 0 12px; border: 1px dashed rgb(var(--el-gold) / .55); border-radius: 999px; font-size: var(--ds-text-small); font-weight: 600; color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .06); cursor: pointer; }
+.sp-novo:focus-visible { outline: 2px solid rgb(var(--el-gold) / .8); outline-offset: 2px; }
+.sp-dica { margin: 16px 0 0; }
 
 @media (prefers-reduced-motion: no-preference) {
   .sp-cartao { transition: transform var(--ds-dur-curta, .18s) ease, box-shadow var(--ds-dur-curta, .18s) ease; }

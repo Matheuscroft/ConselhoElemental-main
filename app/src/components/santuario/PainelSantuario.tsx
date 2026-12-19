@@ -177,6 +177,12 @@ export function PainelSantuario() {
 
   const ausentes = cartoesAusentes(atual);
   const linhas = linhasUsadas(atual) + (editando ? 1 : 0);
+  // Organizando, as células livres aparecem tracejadas: é onde um cartão pode cair.
+  const vagas: Array<[number, number]> = [];
+  if (editando) for (let linha = 0; linha < linhas; linha++) for (let col = 0; col < COLUNAS; col++) {
+    const ocupada = atual.cartoes.some(k => { const t = tamanhoDe(k.tamanho); return col >= k.col && col < k.col + t.colunas && linha >= k.linha && linha < k.linha + t.linhas; });
+    if (!ocupada) vagas.push([col, linha]);
+  }
   return <section className="sp-painel" aria-labelledby="sp-titulo">
     <div className="ds-secao"><h2 id="sp-titulo">Seu painel</h2>
       {editando
@@ -186,6 +192,7 @@ export function PainelSantuario() {
     <p className="sp-anuncio" role="status" aria-live="polite">{anuncio}</p>
     {atual.cartoes.length === 0 && <p className="ds-nota sp-vazio">{editando ? 'Nenhum cartão no painel. Adicione um abaixo.' : 'Seu painel está vazio. Toque em Organizar para adicionar cartões.'}</p>}
     <ul className="sp-grade" ref={grade} data-editando={editando ? '' : undefined} style={{ gridTemplateRows: linhas ? `repeat(${linhas}, var(--sp-linha))` : undefined }}>
+      {vagas.map(([col, linha]) => <li key={`vaga-${col}-${linha}`} className="sp-vaga" aria-hidden="true" style={{ gridColumn: `${col + 1}`, gridRow: `${linha + 1}` }} />)}
       {atual.cartoes.map(cartao => {
         const info = cartaoDe(cartao.id), Corpo = CORPOS[cartao.id], medida = tamanhoDe(cartao.tamanho);
         const movendo = gesto?.tipo === 'mover' && gesto.id === cartao.id;
@@ -215,7 +222,7 @@ export function PainelSantuario() {
       })}
     </ul>
     {editando && ausentes.length > 0 && <div className="sp-ausentes"><small>Adicionar ao painel</small>
-      <span>{ausentes.map(info => <button key={info.id} type="button" className="ds-elo" onClick={() => mudar(adicionarCartao(atual, info.id), `${info.titulo} voltou ao painel.`)}><Plus size={16} aria-hidden="true" />{info.titulo}</button>)}</span></div>}
+      <span>{ausentes.map(info => <button key={info.id} type="button" className="sp-novo" onClick={() => mudar(adicionarCartao(atual, info.id), `${info.titulo} voltou ao painel.`)}><Plus size={16} aria-hidden="true" />{info.titulo}</button>)}</span></div>}
     <p className="ds-nota sp-dica">{editando ? 'Arraste um cartão para outra célula e puxe as bordas para mudar o tamanho. Os cartões vão de 1×1 a 2×2.' : 'Segure um cartão para reorganizar.'}</p>
   </section>;
 }
