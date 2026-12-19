@@ -1,7 +1,7 @@
 ---
 title: "ADR-022: Módulo Ateliê (artes)"
 date: "2026-12-18"
-status: "Aceito — Matheus, 18/12/2026: ideia, as três regras para não pagar duas vezes, os pontos e as sugestões da seção 'Respostas'; nome Ateliê, com as musas dentro. SQL das tabelas e regra atelie-v1 aprovados por ele em 18/12/2026; fase 1 construída"
+status: "Aceito — Matheus, 18/12/2026: ideia, as três regras para não pagar duas vezes, os pontos e as sugestões da seção 'Respostas'; nome Ateliê, com as musas dentro. SQL das tabelas e regra atelie-v1 aprovados por ele em 18/12/2026; fase 1 construída. Em 19/12/2026: área nova Terra › Técnica para a prática, divisão pela atividade e telas novas (fase 5, construída no ramo feat/atelie-fase5)"
 ---
 
 # ADR-022: Módulo Ateliê (artes)
@@ -27,12 +27,26 @@ Decisão (Matheus, 18/12/2026), seguindo o padrão do Ofício: **área primária
 
 | Tipo de sessão | Secundária |
 |---|---|
-| Prática técnica (escalas, estudos de traço, aquecimento) | Terra: Saúde Física na dança, no teatro e no circo; Casa no artesanato, na cerâmica e na escultura; Saúde Física nos demais, trocável |
+| Prática técnica (escalas, estudos de traço, aquecimento) | Terra: Técnica (área nova, de 19/12/2026), em todas as artes |
 | Criação autoral, improviso, composição livre | Água: Emoções |
 | Estudo de teoria (harmonia, partitura, perspectiva, roteiro) | Ar: Estudos |
 | Ensaio | Fogo inteiro |
 
-O app sugere a secundária e a pessoa troca, como no Liceu.
+Os 30% caem só na área, sem subárea, como a parte secundária no Liceu, no Ofício e na Leitura.
+
+**Até 19/12/2026** a prática ia para Saúde Física (dança, teatro, circo e demais) ou Casa (artesanato, cerâmica, escultura). Matheus trocou as duas: no app, Saúde Física é cuidado clínico (check-up, dentes, pele) e Casa é limpeza, organização e decoração; nenhuma fala de técnica. Exercício Físico e Disciplina e Rotina também foram vistos e recusados: as subáreas de um são modalidades de treino, as do outro são rotinas e construção de hábitos. As sessões já registradas ficam onde caíram; o app não recalcula o passado.
+
+### Área nova: Técnica (Matheus, 19/12/2026)
+
+- **Terra › Técnica**, `area-tecnica`, descrição "Aperfeiçoar a execução pela repetição". Na tradição, a técnica é a face de Terra da arte (repetição, corpo, mãos, matéria), e nenhuma área de Terra falava disso. Não é subárea de Arte porque aí os 30% não sairiam de Fogo.
+- **Subáreas**, pelo que se treina: Corpo e voz, Instrumento, Mãos e materiais, Equipamento e edição, Escrita.
+- **Catálogo universal:** entra em `src/constants/areas-with-subareas.ts`, junto das outras áreas de Terra. O catálogo é constante de código, igual para todas as contas, então a área aparece para quem já tem conta e para quem ainda vai criar, sem SQL e sem passo de migração. Serve também a ciclos e encargos que a pessoa criar fora do Ateliê.
+- Precisa de um glifo próprio em `src/components/elemental/glifos-area.ts`, como as outras áreas. Conferir os testes que listam ou contam áreas e a página do elemento.
+- Água continua em Emoções e Ar em Estudos, sem subárea nova. Uma área de Água para a criação ("Imaginação") bateria com Ar › Criatividade, que já existe.
+
+### A divisão sai da atividade
+
+A pessoa não escolhe os 30% na sessão. Cada tipo de arte tem as suas **atividades**, em botões, e a atividade já diz o tipo de sessão. No canto: aquecimento vocal e técnica (prática), repertório (prática), teoria e percepção (estudo), composição e improviso (criação), ensaio. A folha da sessão mostra a divisão numa linha só de leitura ("70% Fogo · Canto / 30% Terra · Técnica"). O seletor "Os 30% de fora de Fogo" sai.
 
 ## Nome e musas
 
@@ -136,13 +150,42 @@ Eventos: apresentação, show, recital, mostra, exposição, audição, concurso
 - `/atelie/:arteId`: plano de ensino, repertório, sessões recentes, palco, evolução e ferramentas do tipo.
 - Cartão no Santuário, cartões nos Ciclos e eventos no Temporal.
 
+### Telas novas (Matheus, 19/12/2026)
+
+Matheus achou a tela inicial simples (só o botão de cadastrar) e a tela da arte confusa: dez seções uma embaixo da outra, a musa só numa frase, o ciclo escondido no Editar e o nivelamento como um modo de caixas de marcar. O novo desenho:
+
+- **`/atelie`, painel do dia:**
+  - **Friso das musas** no topo: acesas as das artes da pessoa, apagadas as outras. Tocar numa apagada começa uma arte daquele grupo. Sem nenhuma arte, o friso é a própria tela vazia.
+  - **Hoje:** as artes do dia, com "Começar" (cronômetro) ou feito.
+  - **Semana:** minutos por arte e a sequência de dias.
+  - **Próximo palco:** quantos dias faltam e os ensaios feitos.
+  - **Para revisar** (já existe), num cartão menor, e **ideia rápida**.
+- **`/atelie/:arteId`:**
+  - **Cabeçalho** com o desenho da musa, o nível no plano, as horas da semana e o próximo evento.
+  - **Um botão principal, "Começar sessão"**, que abre uma folha com cronômetro e as atividades da arte; obra, tópico e foco ficam opcionais no fim. O formulário sempre aberto sai.
+  - **Abas:** Hoje · Plano · Repertório · Palco · Evolução. As ferramentas ficam em Hoje; ideias e "sobre a arte" vão para lugares menores.
+  - **Cartão "Ritmo"**, com três escolhas: **dias fixos** (o ciclo, nos Ciclos), **livre** (registra quando fizer, sem cobrança) e **meta com data** (por exemplo "aprender Asa Branca até 20/01"), que vira um encargo ligado à arte e paga como encargo comum, em Fogo › Arte na subárea da arte, como o evento do Palco.
+  - **Nivelamento guiado:** ao carregar o mapa, cartões um por um ("Já sabe isso?": sei, mais ou menos, ainda não). O plano vira uma trilha com o próximo tópico em destaque, no espírito da torre do Idiomas.
+- **Desenho das musas:** sugestão de ilustrações próprias em SVG, no estilo dos glifos de área (leves e coloridas pelo elemento). Obras clássicas em domínio público só depois de conferir a licença de cada imagem, como no tarô de 1909. O visual passa por Fábio antes de construir.
+
+**Como ficou (fase 5, 19/12/2026):** sem SQL novo; a divisão muda só no destino da prática, como Matheus decidiu.
+
+- **Área Técnica:** `area-tecnica` (Terra, cor `#8D6E63`) entrou em `AREAS_WITH_SUBAREAS`, com as cinco subáreas e um glifo próprio (um esquadro com régua). Vale para toda conta, nova ou antiga, sem migração. O catálogo passou de 30 para 31 áreas e o teste dos glifos conta 31.
+- **Atividades:** `src/lib/atelie/atividades.ts` lista as atividades de cada tipo de arte (escalas, repertório, aquecimento vocal, coreografia, croqui, revisão de texto e outras); cada uma tem um tipo de sessão, e o tipo decide o destino: prática → Técnica, estudo → Estudos, criação → Emoções, ensaio → todo em Fogo. A sessão guarda `atividade` e `pratica: 'area-tecnica'`. O seletor de secundária saiu; uma `secundaria` enviada por código antigo é ignorada.
+- **Sessões antigas:** as gravadas antes guardam `pratica` (Saúde Física ou Casa) e, se houve troca, `secundaria`. O recálculo ao abrir e ao sincronizar respeita esses valores: nenhum ponto já dado muda de área. Teste próprio.
+- **Aparelho desatualizado:** não conhece `area-tecnica`, então calcula 100% Fogo para a prática nova e pode disputar a conclusão do dia com o aparelho novo até os dois atualizarem. Como na fase 1, os aparelhos precisam atualizar antes de usar o Ateliê.
+- **Meta com data:** encargo comum (`addMetaDaArte`), em Fogo › Arte na subárea da arte, com o esforço da arte, `sourceModule: 'modulo_atelie'` e `sourceRefId` igual ao id da arte (o evento aponta para o id do evento, por isso os dois não se confundem). Paga como qualquer encargo, inclusive a Clareza do Planejamento (+1 do ADR-009, por ser criada para um dia futuro), como o evento; tirar a arte leva as metas não feitas; meta feita não se tira.
+- **Telas:** `/atelie` ganhou o friso das musas (`Musas.tsx`), Hoje (com "Começar", que abre a folha com o cronômetro já correndo), Semana (minutos contra o que o ritmo pede e a sequência), Próximo palco, ideia rápida e Para revisar; os cartões das artes ficam no fim. A tela da arte tem cabeçalho com o medalhão da musa, nível, horas da semana e próximo palco; "Começar sessão" abre `FolhaDaSessao` (cronômetro, atividades em fichas, a divisão só de leitura com a barra dos elementos, obra, tópico, evento e foco opcionais); abas Hoje · Plano · Repertório · Palco · Evolução; cartão Ritmo (`Ritmo.tsx`: dias fixos, livre, metas). O cronômetro das ferramentas registra pela atividade.
+- **Nivelamento guiado:** `NivelamentoGuiado.tsx`, uma folha com um tópico por vez (sei → domino, mais ou menos → estudando, ainda não → fica). Abre sozinho ao carregar o primeiro mapa e pelo botão do plano; a marcação em caixas continua como "Marcar vários de uma vez". O próximo tópico (`proximoTopico`: em estudo, depois revisar, depois o primeiro não visto, do nível mais básico) aparece em destaque em Hoje e no Plano.
+- **Musas:** por enquanto um medalhão de latão com um símbolo por musa (lira, microfone, passos, máscara, riso, pergaminho, pena, martelo). As ilustrações próprias continuam esperando o visual de Fábio e entram no mesmo componente.
+
 ## Como entra no motor
 
 - **Um ciclo por arte** (Matheus, 18/12/2026), `sourceModule: 'modulo_atelie'`, `sourceRefId` com o id da arte, porque cada arte tem dias e minutos próprios.
 - **Uma conclusão por dia em cada ciclo**, calculada a partir das sessões do dia. Marcar, desmarcar ou corrigir refaz a conclusão (como o `acertarDia` do Ofício).
 - A conclusão guarda o detalhe (`atelie.partes`: tipo, obra, tópico, minutos, pontos) para o histórico.
 - A régua de tempo vale uma vez sobre o total do dia, repartida na proporção dos minutos de cada tipo (regra do Liceu).
-- **Limite de parcelas (aprovado por Matheus, 18/12/2026):** `recordedShares` (`src/lib/cycles/area-split.ts`) aceita até três parcelas, e um dia pode ter Fogo mais até quatro destinos (Saúde Física, Casa, Emoções e Estudos). A regra de conclusão `atelie-v1` aceita de **1 a 5** parcelas (uma só no ensaio, que fica todo em Fogo), como o `liceu-v1` fez com 1 a 40; as demais regras seguem de 2 a 3 e a soma tem de dar o total. Conclusões antigas não mudam. **Efeito em aparelho desatualizado:** ele não reconhece `atelie-v1` e trata a conclusão como incompatível (recibo de XP e divisão por área), e não lê as tabelas novas; os aparelhos precisam atualizar antes de usar o Ateliê.
+- **Limite de parcelas (aprovado por Matheus, 18/12/2026):** `recordedShares` (`src/lib/cycles/area-split.ts`) aceita até três parcelas, e um dia podia ter Fogo mais até quatro destinos (Saúde Física, Casa, Emoções e Estudos; desde 19/12/2026 são três: Técnica, Emoções e Estudos). A regra de conclusão `atelie-v1` aceita de **1 a 5** parcelas (uma só no ensaio, que fica todo em Fogo), como o `liceu-v1` fez com 1 a 40; as demais regras seguem de 2 a 3 e a soma tem de dar o total. Conclusões antigas não mudam. **Efeito em aparelho desatualizado:** ele não reconhece `atelie-v1` e trata a conclusão como incompatível (recibo de XP e divisão por área), e não lê as tabelas novas; os aparelhos precisam atualizar antes de usar o Ateliê.
 
 ## Pontos (aprovados por Matheus, 18/12/2026)
 
@@ -185,6 +228,16 @@ Duas tabelas por registro (ADR-005), como `study_items` e `study_records`.
 2. **Plano de ensino:** rascunhos de mapa por tipo, estados, revisão espaçada, nivelamento, plano próprio.
 3. **Palco e ligações:** eventos como encargos, ensaios ligados, Grandes Obras, "arte ligada" no Liceu (aulas de hoje no Ateliê, sessão paga aqui, divisão invertida) e no Ofício (evento "foi trabalho").
 4. **Evolução e ferramentas:** fotos em espaço privado (SQL a aprovar), gravações por link lado a lado, metrônomo, afinador, cronômetro, timer de croqui; minutos de dança no "Corpo trabalhado" do Treinos.
+5. **Área Técnica e telas novas** (decididas e construídas em 19/12/2026): a área Terra › Técnica no catálogo universal, com glifo; a prática de todas as artes indo para ela; as atividades por tipo de arte e a divisão só de leitura; o painel de `/atelie`, a tela da arte com cabeçalho, botão de sessão, abas e Ritmo (com a meta com data como encargo); o nivelamento guiado e o desenho das musas, que passa por Fábio.
+
+## Respostas de Matheus (19/12/2026)
+
+1. **Prática técnica:** vai para uma área nova, Terra › Técnica, em todas as artes, no lugar de Saúde Física e Casa. Subáreas: Corpo e voz, Instrumento, Mãos e materiais, Equipamento e edição, Escrita.
+2. **Catálogo:** a área nova fica no catálogo universal de áreas, para quem já tem conta e para quem ainda não tem.
+3. **Estudo e criação:** continuam em Estudos e Emoções, só a área, sem subárea nova.
+4. **Divisão:** sai da atividade escolhida, sem seletor na sessão.
+5. **Meta com data:** vira encargo ligado à arte e paga como encargo comum.
+6. **Telas:** as da seção "Telas novas".
 
 ## Respostas de Matheus (18/12/2026)
 

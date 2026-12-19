@@ -1,7 +1,7 @@
 import type { Area } from '@/types';
 
 export const AREAS_WITH_SUBAREAS: Area[] = [
-  // 🌱 TERRA (10 áreas)
+  // 🌱 TERRA (11 áreas)
   {
     id: 'area-saude',
     name: 'Exercício Físico',
@@ -155,6 +155,25 @@ export const AREAS_WITH_SUBAREAS: Area[] = [
     color: '#7CB342',
     parentId: null,
     subareas: [],
+    isUserSelected: false,
+    isCustom: false,
+  },
+  {
+    // Técnica (ADR-022, Matheus, 19/12/2026): a face de Terra da arte, aperfeiçoar a execução pela repetição. Destino dos 30%
+    // da prática técnica do Ateliê; serve também a ciclos e encargos de qualquer pessoa.
+    id: 'area-tecnica',
+    name: 'Técnica',
+    description: 'Aperfeiçoar a execução pela repetição',
+    elementId: 'terra',
+    color: '#8D6E63',
+    parentId: null,
+    subareas: [
+      { id: 'sub-tecnica-corpo-voz', name: 'Corpo e voz', description: '', elementId: 'terra', color: '#8D6E63', parentId: 'area-tecnica', subareas: [], isUserSelected: false, isCustom: false },
+      { id: 'sub-tecnica-instrumento', name: 'Instrumento', description: '', elementId: 'terra', color: '#8D6E63', parentId: 'area-tecnica', subareas: [], isUserSelected: false, isCustom: false },
+      { id: 'sub-tecnica-maos-materiais', name: 'Mãos e materiais', description: '', elementId: 'terra', color: '#8D6E63', parentId: 'area-tecnica', subareas: [], isUserSelected: false, isCustom: false },
+      { id: 'sub-tecnica-equipamento', name: 'Equipamento e edição', description: '', elementId: 'terra', color: '#8D6E63', parentId: 'area-tecnica', subareas: [], isUserSelected: false, isCustom: false },
+      { id: 'sub-tecnica-escrita', name: 'Escrita', description: '', elementId: 'terra', color: '#8D6E63', parentId: 'area-tecnica', subareas: [], isUserSelected: false, isCustom: false },
+    ],
     isUserSelected: false,
     isCustom: false,
   },

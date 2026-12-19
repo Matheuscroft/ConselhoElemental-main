@@ -6,7 +6,7 @@ import { fixture } from '../backup/load-progress.mjs';
 import { createAccountDatabase, userQuery } from '../backup/load-account-db.mjs';
 
 // Ateliê (ADR-022), fase 1: a divisão 70/30 por tipo de sessão, o ciclo por arte, a regra atelie-v1 e dois aparelhos.
-const out = await build({ stdin: { contents: `export * from './src/lib/atelie/pontos'; export * from './src/lib/atelie/tipos'; export * from './src/lib/atelie/registros';
+const out = await build({ stdin: { contents: `export * from './src/lib/atelie/pontos'; export * from './src/lib/atelie/tipos'; export * from './src/lib/atelie/registros'; export * from './src/lib/atelie/atividades'; export * from './src/lib/atelie/plano';
   export * from './src/lib/sync/record-sync'; export * from './src/lib/sync/sync-transport';
   export { collectLedger, xpByElement } from './src/lib/domain/ledger'; export { recordedShares } from './src/lib/cycles/area-split';
   export { encodeCore, decodeCore } from './src/lib/domain/format2'; export { AREAS_WITH_SUBAREAS } from './src/constants/areas-with-subareas';`, resolveDir: process.cwd(), loader: 'ts' },
@@ -43,7 +43,7 @@ test('catálogo: cada tipo tem subárea que existe em Fogo, musa conhecida e cam
   assert.equal(lib.tipoDe('violao').id, 'instrumento', 'tipo desconhecido volta ao primeiro');
 });
 
-test('a prática de dança: 70% Fogo na subárea Dança e 30% Saúde Física (Terra); a régua vale uma vez', () => {
+test('a prática de dança: 70% Fogo na subárea Dança e 30% Técnica (Terra); a régua vale uma vez', () => {
   const { s, arte } = ateliê('danca');
   const antes = { fogo: fogo(s), terra: terra(s) };
   s().registrarSessao(arte.id, { dia: DIA, tipo: 'pratica', minutos: 60 });
@@ -55,7 +55,7 @@ test('a prática de dança: 70% Fogo na subárea Dança e 30% Saúde Física (Te
   assert.ok(feita.xpAwarded > 0);
   const [primeira, segunda] = feita.xpShares;
   assert.deepEqual(plain([primeira.areaId, primeira.subareaId, primeira.elementId]), ['area-arte', 'sub-arte-danca', 'fogo']);
-  assert.deepEqual(plain([segunda.areaId, segunda.elementId]), ['area-saude-fisica', 'terra']);
+  assert.deepEqual(plain([segunda.areaId, segunda.subareaId, segunda.elementId]), ['area-tecnica', null, 'terra']);
   assert.equal(centavos(primeira.xp), centavos(feita.xpAwarded * 0.7));
   assert.equal(centavos(primeira.xp + segunda.xp), centavos(feita.xpAwarded));
   assert.ok(feita.fireSpark > 0, 'a Faísca do motor entra na sessão, como em Idiomas');
@@ -63,7 +63,7 @@ test('a prática de dança: 70% Fogo na subárea Dança e 30% Saúde Física (Te
   assert.equal(centavos(terra(s) - antes.terra), centavos(segunda.xp));
 });
 
-test('criação vai a Emoções, estudo a Estudos, ensaio fica todo em Fogo; a prática de cerâmica vai a Casa', () => {
+test('criação vai a Emoções, estudo a Estudos, ensaio fica todo em Fogo; toda prática vai a Técnica', () => {
   const dado = (tipo, sessao) => {
     const { s, arte } = ateliê(tipo);
     s().registrarSessao(arte.id, { dia: DIA, ...sessao });
@@ -72,9 +72,9 @@ test('criação vai a Emoções, estudo a Estudos, ensaio fica todo em Fogo; a p
   assert.deepEqual(dado('instrumento', { tipo: 'criacao', minutos: 45 }), ['area-arte', 'area-emocoes']);
   assert.deepEqual(dado('instrumento', { tipo: 'estudo', minutos: 45 }), ['area-arte', 'area-estudos']);
   assert.deepEqual(dado('instrumento', { tipo: 'ensaio', minutos: 45 }), ['area-arte']);
-  assert.deepEqual(dado('ceramica', { tipo: 'pratica', minutos: 45 }), ['area-arte', 'area-casa']);
-  assert.deepEqual(dado('instrumento', { tipo: 'pratica', minutos: 45, secundaria: 'area-casa' }), ['area-arte', 'area-casa'], 'a pessoa troca a sugestão');
-  assert.deepEqual(dado('instrumento', { tipo: 'ensaio', minutos: 45, secundaria: 'area-casa' }), ['area-arte'], 'ensaio ignora a troca');
+  assert.deepEqual(dado('ceramica', { tipo: 'pratica', minutos: 45 }), ['area-arte', 'area-tecnica']);
+  assert.deepEqual(dado('instrumento', { tipo: 'pratica', minutos: 45 }), ['area-arte', 'area-tecnica']);
+  assert.deepEqual(dado('instrumento', { tipo: 'pratica', minutos: 45, secundaria: 'area-casa' }), ['area-arte', 'area-tecnica'], 'não há mais escolha: a entrada antiga é ignorada');
 });
 
 test('um dia com várias sessões: uma conclusão, a régua uma vez sobre a soma, a soma das parcelas fecha', () => {
@@ -136,7 +136,7 @@ test('o ciclo: id fixo, fora da rotina sem dias, na rotina com dias; pausar ence
   assert.equal(centavos(total(s)), centavos(pontos));
 });
 
-test('regras de entrada: dia futuro, antes do cadastro, minutos, obra de outra arte e secundária desconhecida', () => {
+test('regras de entrada: dia futuro, antes do cadastro, minutos, obra e atividade de outra arte', () => {
   const { s, arte } = ateliê('instrumento');
   const outra = s().addArte({ nome: 'Desenho', tipo: 'desenho', situacao: 'praticando', esforco: 1 });
   const obra = s().addObra(outra.id, { titulo: 'Retrato' });
@@ -144,7 +144,7 @@ test('regras de entrada: dia futuro, antes do cadastro, minutos, obra de outra a
   assert.throws(() => s().registrarSessao(arte.id, { dia: '2025-12-31', tipo: 'pratica', minutos: 10 }), /antes do cadastro/);
   assert.throws(() => s().registrarSessao(arte.id, { dia: DIA, tipo: 'pratica', minutos: 0 }), /minutos/);
   assert.throws(() => s().registrarSessao(arte.id, { dia: DIA, tipo: 'pratica', minutos: 10, obraId: obra.id }), /outra arte/);
-  assert.throws(() => s().registrarSessao(arte.id, { dia: DIA, tipo: 'pratica', minutos: 10, secundaria: 'area-carreira' }), /fora de Fogo/);
+  assert.throws(() => s().registrarSessao(arte.id, { dia: DIA, tipo: 'pratica', atividade: 'aquecimento-vocal', minutos: 10 }), /não é desta arte/);
   assert.throws(() => s().addArte({ nome: 'X', tipo: 'instrumento', situacao: 'praticando', esforco: 1, minutos: 9999 }), /minutos/);
 });
 
@@ -236,4 +236,73 @@ test('o servidor guarda as duas tabelas do Ateliê só para a própria conta', a
   assert.ok(tabelas.includes('study_items') && tabelas.includes('health_records'), 'as tabelas dos outros módulos continuam na lista');
   const acesso = (await db.query(`select has_table_privilege('authenticated', 'progress_sync.art_items', 'select') as itens, has_table_privilege('anon', 'progress_sync.art_records', 'select') as registros`)).rows[0];
   assert.deepEqual([acesso.itens, acesso.registros], [false, false]);
+});
+
+// ---------- Fase 5 (19/12/2026): área Técnica, atividades por arte, metas com data e sessões antigas ----------
+
+test('área Técnica: Terra, no catálogo universal, com as cinco subáreas', () => {
+  const tecnica = lib.AREAS_WITH_SUBAREAS.find(area => area.id === 'area-tecnica');
+  assert.equal(tecnica.elementId, 'terra');
+  assert.deepEqual(plain(tecnica.subareas.map(sub => sub.name)), ['Corpo e voz', 'Instrumento', 'Mãos e materiais', 'Equipamento e edição', 'Escrita']);
+  assert.equal(lib.SECUNDARIAS[0].id, 'area-tecnica');
+});
+
+test('atividades: cada tipo tem as suas, com ids únicos, e a atividade decide o tipo da sessão', () => {
+  for (const tipo of lib.TIPOS) {
+    const lista = lib.atividadesDe(tipo.id);
+    assert.ok(lista.length >= 3, `${tipo.id}: atividades`);
+    assert.equal(new Set(lista.map(item => item.id)).size, lista.length, `${tipo.id}: ids únicos`);
+    for (const item of lista) assert.ok(lib.TIPOS_DE_SESSAO.some(sessao => sessao.id === item.tipo), `${tipo.id}/${item.id}: tipo`);
+  }
+  const { s, arte } = ateliê('canto');
+  const tecnica = lib.atividadesDe('canto').find(item => item.tipo === 'pratica'), teoria = lib.atividadesDe('canto').find(item => item.tipo === 'estudo');
+  const sessao = s().registrarSessao(arte.id, { dia: DIA, tipo: 'criacao', atividade: teoria.id, minutos: 30 });
+  assert.equal(sessao.tipo, 'estudo', 'a atividade manda, não o tipo enviado');
+  assert.equal(sessao.atividade, teoria.id);
+  s().registrarSessao(arte.id, { dia: DIA, tipo: 'pratica', atividade: tecnica.id, minutos: 30 });
+  assert.deepEqual(plain(ciclo(s, arte.id).completions[0].xpShares.map(parcela => parcela.areaId).sort()), ['area-arte', 'area-estudos', 'area-tecnica']);
+});
+
+test('sessões de antes da fase 5 guardam o destino ao recalcular: Saúde Física e Casa continuam onde estavam', () => {
+  const { f, s, arte } = ateliê('danca');
+  s().registrarSessao(arte.id, { dia: DIA, tipo: 'pratica', minutos: 40 });
+  assert.deepEqual(plain(ciclo(s, arte.id).completions[0].xpShares.map(parcela => parcela.areaId)), ['area-arte', 'area-tecnica']);
+  // Como estava gravado antes de 19/12: prática de dança para Saúde Física.
+  f.core.setState(state => ({ atelieRegistros: state.atelieRegistros.map(item => item.kind === 'sessao' ? { ...item, pratica: 'area-saude-fisica' } : item) }));
+  s().acertarAtelie();
+  assert.deepEqual(plain(ciclo(s, arte.id).completions[0].xpShares.map(parcela => parcela.areaId)), ['area-arte', 'area-saude-fisica']);
+  f.core.setState(state => ({ atelieRegistros: state.atelieRegistros.map(item => item.kind === 'sessao' ? { ...item, pratica: 'area-tecnica', secundaria: 'area-casa' } : item) }));
+  s().acertarAtelie();
+  assert.deepEqual(plain(ciclo(s, arte.id).completions[0].xpShares.map(parcela => parcela.areaId)), ['area-arte', 'area-casa'], 'a troca antiga também fica');
+});
+
+test('meta com data: vira um encargo em Fogo › Arte na subárea da arte, ligado a ela; tirar a arte leva as não feitas', () => {
+  const { s, arte } = ateliê('instrumento');
+  const amanha = new Date(Date.now() + 86_400_000);
+  const chave = `${amanha.getFullYear()}-${String(amanha.getMonth() + 1).padStart(2, '0')}-${String(amanha.getDate()).padStart(2, '0')}`;
+  assert.throws(() => s().addMetaDaArte(arte.id, { titulo: ' ', dia: chave }), /Escreva/);
+  assert.throws(() => s().addMetaDaArte(arte.id, { titulo: 'Asa Branca', dia: '2026-01-01' }), /de hoje em diante/);
+  const meta = s().addMetaDaArte(arte.id, { titulo: 'Asa Branca inteira', dia: chave });
+  assert.equal(meta.areaId, 'area-arte');
+  assert.equal(meta.subareaId, arte.subarea);
+  assert.equal(meta.sourceModule, 'modulo_atelie');
+  assert.equal(meta.sourceRefId, arte.id);
+  assert.equal(String(meta.dueDate).slice(0, 10), chave);
+  assert.equal(meta.title, `Asa Branca inteira · ${arte.nome}`);
+  s().removerMetaDaArte(meta.id);
+  assert.ok(!s().tasks.some(task => task.id === meta.id));
+  const outra = s().addMetaDaArte(arte.id, { titulo: 'Escalas em ré', dia: chave });
+  s().removerArte(arte.id);
+  assert.ok(!s().tasks.some(task => task.id === outra.id));
+});
+
+test('plano: o próximo tópico é o em estudo, depois o de revisar, depois o primeiro não visto; o nivelamento pega os não vistos', () => {
+  const topico = (id, nivel, ordem, estado) => ({ id, kind: 'topico', paiId: 'a', nivel, ordem, estado, titulo: id });
+  const lista = [topico('c', 'intermediario', 1, 'nao-vi'), topico('a', 'base', 2, 'nao-vi'), topico('b', 'base', 1, 'domino')];
+  assert.equal(lib.proximoTopico(lista).id, 'a');
+  assert.deepEqual(lib.filaDoNivelamento(lista).map(item => item.id), ['a', 'c']);
+  assert.equal(lib.proximoTopico([...lista, topico('r', 'avancado', 1, 'revisar')]).id, 'r');
+  assert.equal(lib.proximoTopico([...lista, topico('r', 'avancado', 1, 'revisar'), topico('e', 'avancado', 2, 'estudando')]).id, 'e');
+  assert.equal(lib.proximoTopico([topico('b', 'base', 1, 'domino')]), null);
+  assert.deepEqual(plain(lib.nivelAtual(lista)), { nivel: 'base', domino: 1, total: 2 });
 });

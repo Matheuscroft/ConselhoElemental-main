@@ -8,14 +8,15 @@ import { idDoTopicoDoMapa, mapaDe, mapasDoTipo } from '@/lib/atelie/mapas';
 import { comEstado, revisado } from '@/lib/atelie/plano';
 import { diaDeArte, sessoesDoDia } from '@/lib/atelie/registros';
 import { BASE_DA_SESSAO, REGRA_DO_ATELIE } from '@/lib/atelie/pontos';
+import { atividadeDe } from '@/lib/atelie/atividades';
 import {
-  AREA_ARTE, PAPEIS_NO_EVENTO, SECUNDARIAS, TIPOS_DE_EVENTO, TIPOS_DE_SESSAO, tipoDe,
+  AREA_ARTE, AREA_TECNICA, PAPEIS_NO_EVENTO, TIPOS_DE_EVENTO, TIPOS_DE_SESSAO, tipoDe,
   type Arte, type Esforco, type Evento, type Midia, type EstadoDoTopico, type PapelNoEvento, type TipoDeEvento, type Ideia, type ItemDoAtelie, type NivelDoTopico, type Obra, type RegistroDeSessao, type RegistroDoAtelie, type SituacaoDaArte, type SituacaoDaObra, type TipoDeSessao, type Topico,
 } from '@/lib/atelie/tipos';
 import { applyCycleXpDelta } from '@/lib/cycles/reward-ledger';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { fireSparkOf } from '@/lib/domain/ledger';
-import type { Habit, HabitCompletion, RecurrenceType } from '@/types';
+import type { Habit, HabitCompletion, RecurrenceType, Task } from '@/types';
 import { calculateHabitExecutedScore, getScheduledStreak } from './helpers';
 import type { StoreGet, StoreSet } from './types';
 
@@ -24,6 +25,11 @@ export const MODULO_DO_ATELIE = 'modulo_atelie' as const;
 export const cicloDaArte = (habits: readonly Habit[], arteId: string): Habit | undefined =>
   habits.find(habit => habit.sourceModule === MODULO_DO_ATELIE && habit.sourceRefId === arteId && !habit.parentId);
 
+/** As metas com data de uma arte: os encargos do Ateliê que apontam para a própria arte (os do Palco apontam para o evento). */
+export const metasDaArte = (tasks: readonly Task[], arteId: string): Task[] =>
+  tasks.filter(task => task.sourceModule === MODULO_DO_ATELIE && task.sourceRefId === arteId)
+    .sort((a, b) => String(a.dueDate ?? '').localeCompare(String(b.dueDate ?? '')) || a.id.localeCompare(b.id));
+
 export interface EntradaDeArte {
   nome: string; tipo: string; situacao: SituacaoDaArte; esforco: Esforco;
   musa?: string; subarea?: string; dias?: number[]; minutos?: number; grupo?: string; resumoAnterior?: string; campos?: Record<string, string>;
@@ -31,7 +37,10 @@ export interface EntradaDeArte {
 export interface EntradaDeEvento {
   titulo: string; tipo: TipoDeEvento; dia: string; hora?: string; local?: string; papel: PapelNoEvento; obraIds?: string[]; minutos: number; esforco?: Esforco; foiTrabalho?: boolean; projetoId?: string;
 }
-export interface EntradaDeSessao { dia: string; tipo: TipoDeSessao; minutos: number; obraId?: string; topicoId?: string; eventoId?: string; foco?: string; secundaria?: string }
+/** `atividade`, quando vem, decide o tipo (`lib/atelie/atividades.ts`). A pessoa não escolhe para onde vão os 30%. */
+export interface EntradaDeSessao { dia: string; tipo: TipoDeSessao; atividade?: string; minutos: number; obraId?: string; topicoId?: string; eventoId?: string; foco?: string }
+/** Uma meta com data (fase 5): vira um encargo comum ligado à arte, em Fogo › Arte na subárea da arte. */
+export interface EntradaDeMeta { titulo: string; dia: string; obraId?: string }
 export interface EntradaDeMidia { tipo: 'foto' | 'link'; dia: string; titulo?: string; ref: string }
 export interface EntradaDeTopico { titulo: string; nivel: NivelDoTopico; trilha?: string }
 export interface EntradaDeObra { titulo: string; situacao?: SituacaoDaObra; notas?: string; links?: string[] }
@@ -197,6 +206,8 @@ export function createAtelieSlice(set: StoreSet, get: StoreGet) {
 
     /** Tira a arte, as obras e as ideias. As sessões já feitas continuam pagas; o ciclo sai da rotina e o histórico fica. */
     removerArte: (id: string) => {
+      // As metas ainda abertas saem com a arte; as concluídas ficam, como qualquer encargo pago.
+      metasDaArte(get().tasks, id).filter(task => !task.isCompleted).forEach(task => get().deleteTask(task.id));
       get().atelieItens.forEach(outro => { if (outro.kind === 'evento' && outro.paiId === id && outro.encargoId) { get().deleteTask(outro.encargoId); descolarDaGrandeObra(outro.encargoId); } });
       const dona = arte(id), obras = new Set(get().atelieItens.filter(outro => outro.kind === 'obra' && outro.paiId === id).map(outro => outro.id));
       acertarCiclo({ ...dona, situacao: 'deixei' });
@@ -380,7 +391,10 @@ export function createAtelieSlice(set: StoreSet, get: StoreGet) {
       if (!chaveValida(dia) || dia > dailyDateKey(new Date())) throw new Error('Escolha um dia até hoje.');
       if (dia < dona.cadastro) throw new Error('Sessões de antes do cadastro da arte não contam.');
       if (!Number.isFinite(entrada.minutos) || entrada.minutos < 1 || entrada.minutos > 1440) throw new Error('Informe os minutos da sessão.');
-      if (!TIPOS_DE_SESSAO.some(tipo => tipo.id === entrada.tipo)) throw new Error('Escolha o tipo da sessão.');
+      const atividade = atividadeDe(dona.tipo, entrada.atividade);
+      if (entrada.atividade && !atividade) throw new Error('Essa atividade não é desta arte.');
+      const tipo = atividade?.tipo ?? entrada.tipo;
+      if (!TIPOS_DE_SESSAO.some(outro => outro.id === tipo)) throw new Error('Escolha o tipo da sessão.');
       if (entrada.obraId) {
         const obra = item<Obra>(entrada.obraId, 'obra', 'Obra não encontrada.');
         if (obra.paiId !== arteId) throw new Error('Essa obra é de outra arte.');
@@ -393,11 +407,10 @@ export function createAtelieSlice(set: StoreSet, get: StoreGet) {
         const topico = item<Topico>(entrada.topicoId, 'topico', 'Tópico não encontrado.');
         if (topico.paiId !== arteId) throw new Error('Esse tópico é de outra arte.');
       }
-      if (entrada.secundaria && !SECUNDARIAS.some(opcao => opcao.id === entrada.secundaria)) throw new Error('Escolha onde cabe a parte de fora de Fogo.');
       const registro: RegistroDeSessao = limpo({
-        id: crypto.randomUUID(), kind: 'sessao', paiId: arteId, dia, tipo: entrada.tipo, minutos: Math.round(entrada.minutos),
-        obraId: entrada.obraId, topicoId: entrada.topicoId, eventoId: entrada.eventoId, foco: texto(entrada.foco, 200), secundaria: entrada.tipo === 'ensaio' ? undefined : entrada.secundaria,
-        subarea: dona.subarea, pratica: tipoDe(dona.tipo).pratica,
+        id: crypto.randomUUID(), kind: 'sessao', paiId: arteId, dia, tipo, atividade: atividade?.id, minutos: Math.round(entrada.minutos),
+        obraId: entrada.obraId, topicoId: entrada.topicoId, eventoId: tipo === 'ensaio' ? entrada.eventoId : undefined, foco: texto(entrada.foco, 200),
+        subarea: dona.subarea, pratica: AREA_TECNICA,
       });
       // Uma arte que ainda era "quero começar" ou estava pausada volta a praticar ao registrar uma sessão.
       if (dona.situacao !== 'praticando') { const nova = { ...dona, situacao: 'praticando' as const }; trocar(nova); acertarCiclo(nova); }
@@ -412,13 +425,32 @@ export function createAtelieSlice(set: StoreSet, get: StoreGet) {
       acertarDia(registro.paiId, registro.dia);
     },
 
+    // ---------- Ritmo (fase 5): a meta com data é um encargo comum, pago como qualquer encargo ----------
+
+    addMetaDaArte: (arteId: string, entrada: EntradaDeMeta): Task => {
+      const dona = arte(arteId), titulo = texto(entrada.titulo, 160);
+      if (!titulo) throw new Error('Escreva a meta.');
+      if (!chaveValida(entrada.dia) || entrada.dia < dailyDateKey(new Date())) throw new Error('Escolha uma data de hoje em diante.');
+      const obra = entrada.obraId ? item<Obra>(entrada.obraId, 'obra', 'Obra não encontrada.') : undefined;
+      if (obra && obra.paiId !== arteId) throw new Error('Essa obra é de outra arte.');
+      const novo = get().addTask({ title: `${titulo} · ${dona.nome}`, areaId: AREA_ARTE, subareaId: dona.subarea, dueDate: entrada.dia, effortLevel: dona.esforco });
+      get().updateTask(novo.id, { sourceModule: MODULO_DO_ATELIE, sourceRefId: arteId });
+      return get().tasks.find(task => task.id === novo.id)!;
+    },
+    removerMetaDaArte: (taskId: string) => {
+      const meta = get().tasks.find(task => task.id === taskId && task.sourceModule === MODULO_DO_ATELIE);
+      if (!meta) throw new Error('Meta não encontrada.');
+      if (meta.isCompleted) throw new Error('Essa meta já foi concluída. Desfaça o encargo para tirar.');
+      get().deleteTask(taskId);
+    },
+
     /** Marcar o ciclo (ou parar o cronômetro) em Ciclos: vira uma sessão de prática com o tempo feito ou o previsto. */
     concluirCicloDoAtelie: (habit: Habit, date: Date, minutos: number, cronometrado: boolean): number => {
       const dia = dailyDateKey(date), antes = get().user.totalScore, dona = get().atelieItens.find((outro): outro is Arte => outro.id === habit.sourceRefId && outro.kind === 'arte');
       const jaTem = sessoesDoDia(get().atelieRegistros, habit.sourceRefId ?? '', dia).length > 0;
       const total = minutos > 0 ? minutos : habit.plannedTimeMinutes;
       if (dona && (!jaTem || cronometrado) && total >= 1 && dia <= dailyDateKey(new Date()) && dia >= dona.cadastro) {
-        trocarRegistros(() => false, [{ id: crypto.randomUUID(), kind: 'sessao', paiId: dona.id, dia, tipo: 'pratica', minutos: Math.round(total), subarea: dona.subarea, pratica: tipoDe(dona.tipo).pratica }]);
+        trocarRegistros(() => false, [{ id: crypto.randomUUID(), kind: 'sessao', paiId: dona.id, dia, tipo: 'pratica', minutos: Math.round(total), subarea: dona.subarea, pratica: AREA_TECNICA }]);
       }
       acertarDia(habit.sourceRefId!, dia, date);
       return Math.max(0, get().user.totalScore - antes);

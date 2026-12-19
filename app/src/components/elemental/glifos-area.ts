@@ -28,6 +28,8 @@ export const GLIFOS_AREA: Record<string, GlifoAreaDados> = {
   'area-logistica': { traco: 'M4 11V9a8 4 0 0 1 16 0v2Z M4 11h16v9H4Z M8 11v9 M16 11v9 M10.8 9.8h2.4v3h-2.4Z', nucleo: 'M10.8 9.8h2.4v3h-2.4Z', ornamento: 'M2.5 22h19' },
   // Mobilidade
   'area-mobilidade': { traco: 'M12 9a2 2 0 1 0 0 4 2 2 0 1 0 0-4Z M12 9V3.5 M10.6 12.4 5 18 M16.9 6.1A7 7 0 0 1 16.9 15.9', nucleo: 'M12 9a2 2 0 1 0 0 4 2 2 0 1 0 0-4Z', ornamento: 'M16.9 15.9h.01 M3 21h.01 M21 21h.01' },
+  // Técnica: o esquadro, com o losango no vértice e as marcas da régua na borda.
+  'area-tecnica': { traco: 'M4 4V20H20Z M7.5 12.5V16.5H11.5Z', nucleo: 'M4 2.5 5.5 4 4 5.5 2.5 4Z', ornamento: 'M6 8.5H8 M6 11H7.2 M12.5 18V16 M15 18V16.8' },
   // Carreira
   'area-carreira': { traco: 'M3 20.5h5.5V16h5v-4.5h5V7h2.5 M4.5 12.5 11 6 M8 5.5h3.5V9', nucleo: 'M8 5.5h3.5V9Z', ornamento: 'M3 22.5h18 M20.5 4h.01' },
   // Profissão

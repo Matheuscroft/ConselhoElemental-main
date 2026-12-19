@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { dataCurta, tentar } from '@/components/liceu/comum';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { mapaDe, mapasDoTipo, TRILHAS } from '@/lib/atelie/mapas';
-import { ESTADOS_DO_TOPICO, paraRevisar, progressoPorNivel } from '@/lib/atelie/plano';
+import { ESTADOS_DO_TOPICO, filaDoNivelamento, paraRevisar, progressoPorNivel, proximoTopico } from '@/lib/atelie/plano';
+import { NivelamentoGuiado } from './NivelamentoGuiado';
 import { NIVEIS, topicosDe, type Arte, type EstadoDoTopico, type NivelDoTopico, type Topico } from '@/lib/atelie/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { Seletor } from '@/components/ui/Seletor';
@@ -11,10 +12,25 @@ import '@/pages/atelie.css';
 
 const nomeDaTrilha = (id?: string) => TRILHAS.find(trilha => trilha.id === id)?.nome;
 
-/** O plano de ensino de uma arte (ADR-022, fase 2): o mapa por nível, o nivelamento e o plano próprio. Nada aqui paga. */
+/** O próximo tópico do plano, em destaque: o que está em estudo, o que pede revisão ou o primeiro que ainda não viu. */
+export function ProximoDoPlano({ arte, aoVerPlano }: { arte: Arte; aoVerPlano?: () => void }) {
+  const itens = useAppStore(state => state.atelieItens);
+  const proximo = proximoTopico(topicosDe(itens, arte.id));
+  if (!proximo) return null;
+  const estado = ESTADOS_DO_TOPICO.find(item => item.id === proximo.estado)?.nome;
+  return <div className="atelie-proximo">
+    <small>Próximo do plano</small>
+    <strong>{proximo.titulo}</strong>
+    <span>{[NIVEIS.find(item => item.id === proximo.nivel)?.nome, nomeDaTrilha(proximo.trilha), estado].filter(Boolean).join(', ')}</span>
+    {proximo.estado === 'nao-vi' && <button type="button" className="ds-elo" onClick={() => useAppStore.getState().estadoDoTopicoDaArte(proximo.id, 'estudando')}>Começar a estudar</button>}
+    {aoVerPlano && <button type="button" className="ds-elo" onClick={aoVerPlano}>Ver o plano</button>}
+  </div>;
+}
+
+/** O plano de ensino de uma arte (ADR-022, fases 2 e 5): o mapa por nível, o nivelamento guiado e o plano próprio. Nada aqui paga. */
 export function PlanoDeEnsino({ arte }: { arte: Arte }) {
   const itens = useAppStore(state => state.atelieItens);
-  const [erro, setErro] = useState(''), [aviso, setAviso] = useState(''), [nivelando, setNivelando] = useState(false);
+  const [erro, setErro] = useState(''), [aviso, setAviso] = useState(''), [nivelando, setNivelando] = useState(false), [guiado, setGuiado] = useState(false);
   const [marcados, setMarcados] = useState<ReadonlySet<string>>(new Set()), [escondidos, setEscondidos] = useState(false);
   const [titulo, setTitulo] = useState(''), [nivel, setNivel] = useState<NivelDoTopico>('base');
   const loja = useAppStore.getState();
@@ -29,7 +45,10 @@ export function PlanoDeEnsino({ arte }: { arte: Arte }) {
     {mapa?.situacao === 'rascunho' && <p className="liceu-nota">O mapa de {mapa.nome} é um rascunho, em revisão: ainda pede a conferência de alguém da área.</p>}
     {mapas.length > 0 && <div className="liceu-acoes">
       {mapas.map(item => <button key={item.id} type="button" className="ds-botao" data-tipo="secundario"
-        onClick={() => { if (falhou(() => setAviso(`${loja.carregarMapaDaArte(arte.id, item.id)} tópicos novos de ${item.nome}.`))) setErro(''); }}>
+        onClick={() => {
+          const primeiraVez = todos.length === 0;
+          if (falhou(() => setAviso(`${loja.carregarMapaDaArte(arte.id, item.id)} tópicos novos de ${item.nome}.`))) { setErro(''); if (primeiraVez) setGuiado(true); }
+        }}>
         {arte.mapaId === item.id ? `Trazer o que falta de ${item.nome}` : `Carregar o mapa de ${item.nome}`}</button>)}
     </div>}
     {!mapas.length && <p className="liceu-nota">Ainda não há mapa pronto para {arte.nome}: monte o seu plano abaixo.</p>}
@@ -41,9 +60,11 @@ export function PlanoDeEnsino({ arte }: { arte: Arte }) {
         onClick={() => { if (window.confirm('Marcar todos os tópicos desse nível como "domino"? Você corrige as exceções depois.')) falhou(() => loja.estadoDoNivelDaArte(arte.id, linha.nivel, 'domino')); }}>Domino todo o nível</button>
     </li>)}</ul>}
 
+    <ProximoDoPlano arte={arte} />
     {visiveis.length > 0 && <div className="liceu-acoes">
+      {filaDoNivelamento(todos).length > 0 && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setGuiado(true)}>Nivelamento guiado</button>}
       <button type="button" className="ds-botao" data-tipo="fantasma" aria-pressed={nivelando} onClick={() => { setNivelando(!nivelando); setMarcados(new Set()); }}>
-        {nivelando ? 'Sair do nivelamento' : 'Nivelamento: marcar o que já sei'}</button>
+        {nivelando ? 'Sair da marcação' : 'Marcar vários de uma vez'}</button>
       {nivelando && <button type="button" className="ds-botao" data-tipo="primario" disabled={!marcados.size}
         onClick={() => { if (falhou(() => setAviso(`${loja.nivelarArte(arte.id, [...marcados])} tópicos marcados como domino.`))) { setNivelando(false); setMarcados(new Set()); } }}>Salvar ({marcados.size})</button>}
     </div>}
@@ -69,6 +90,7 @@ export function PlanoDeEnsino({ arte }: { arte: Arte }) {
       <button type="submit" className="ds-botao" data-tipo="secundario">Adicionar ao plano</button>
     </form>
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
+    <NivelamentoGuiado arte={arte} aberta={guiado} aoFechar={() => setGuiado(false)} />
   </div>;
 }
 
