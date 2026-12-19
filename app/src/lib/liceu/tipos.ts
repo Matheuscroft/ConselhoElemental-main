@@ -32,6 +32,8 @@ export const TIPOS: readonly InfoDoTipo[] = [
   { id: 'preparatorio', nome: 'Preparatório (ENEM, concurso)', subarea: 'sub-estudos-cursos', periodo: null, dica: 'Conteúdos do edital' },
 ];
 export const tipoDe = (id: string): InfoDoTipo => TIPOS.find(item => item.id === id) ?? TIPOS[5];
+/** Como o curso chama os períodos: o nome que a pessoa escolheu ou o do tipo. */
+export const periodoDoCurso = (curso: Pick<Curso, 'tipo' | 'nomeDoPeriodo'>): string | null => curso.nomeDoPeriodo ?? tipoDe(curso.tipo).periodo;
 
 export const MODALIDADES = [
   { id: 'presencial', nome: 'Presencial' }, { id: 'ao-vivo', nome: 'Online ao vivo' }, { id: 'gravado', nome: 'Gravado' }, { id: 'hibrido', nome: 'Híbrido' },
@@ -64,6 +66,12 @@ export interface Curso {
   marcos?: Marco[]; horas?: HoraComplementar[]; horasExigidas?: number; documentos?: Documento[]; orientador?: string;
   /** Ligações: um item do Cofre (mensalidade) e um trabalho do Ofício (estágio). */
   mensalidadeId?: string; estagioId?: string;
+  /** O título que o curso dá (19/12/2026): o grau e o texto, que a pessoa escolhe ou escreve ("Bacharel em Geografia"). Não paga. */
+  grau?: import('./estrutura').Grau; titulo?: string;
+  /** Dia da conclusão: informado ao cadastrar um curso já feito, ou o dia em que se tocou em "Concluir curso". */
+  conclusao?: string;
+  /** Como o curso se divide, quando a pessoa troca o padrão do tipo ("Ano" numa graduação anual). */
+  nomeDoPeriodo?: string;
 }
 export interface Periodo { id: string; kind: 'periodo'; paiId: string; nome: string; ordem: number; inicio?: string; fim?: string }
 export interface Disciplina {
@@ -74,6 +82,8 @@ export interface Disciplina {
   mediaMinima?: number; limiteDeFaltas?: number; /** Faltas de antes do cadastro, só para a conta do limite. */ faltasAntes?: number;
   motivoDaReprovacao?: 'nota' | 'falta';
   /** Ids de livros da Biblioteca (bibliografia). */ livros?: string[];
+  /** Da matriz curricular (19/12/2026), só para mostrar: carga horária em horas e se é optativa. */
+  cargaHoraria?: number; optativa?: boolean;
 }
 export interface Horario { id: string; kind: 'horario'; paiId: string; diaDaSemana: number; inicio: string; fim: string; sala?: string; de?: string; ate?: string }
 /** Um intervalo do calendário. Só o "evento" (matrícula, semana de provas) mantém as aulas; sem `tipo`, é recesso. */
@@ -113,7 +123,8 @@ export function progressoDoCurso(itens: readonly ItemDoLiceu[], curso: Curso): {
   if (licoes.length) return montar(licoes.filter(item => item.assistidaEm).length, licoes.length);
   // Uma disciplina refeita conta uma vez: a reprovada sai quando há a nova tentativa.
   const refeitas = new Set(todas.map(item => item.tentativaDe).filter(Boolean));
-  const contam = todas.filter(item => !item.oculta && !refeitas.has(item.id));
+  // A optativa da lista à parte só conta depois que a pessoa a escolhe (cursando ou feita).
+  const contam = todas.filter(item => !item.oculta && !refeitas.has(item.id) && !(item.optativa && item.situacao === 'pretendo'));
   if (contam.length) return montar(contam.filter(item => item.situacao === 'concluida').length, contam.length);
   // Sem disciplinas para contar (preparatório, curso curto): os conteúdos dominados.
   const conteudos = itens.filter((item): item is Conteudo => item.kind === 'conteudo' && ids.has(item.paiId));

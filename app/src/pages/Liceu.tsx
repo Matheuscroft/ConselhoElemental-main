@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, GraduationCap, Plus } from 'lucide-react';
+import { ArrowLeft, Plus } from 'lucide-react';
 import { areaHref } from '@/components/elemental/navigation';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { RecurrenceEditor, resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
@@ -9,21 +9,30 @@ import { AulasDoDia } from '@/components/liceu/AulasDoDia';
 import { CartaoDeCurso } from '@/components/liceu/CartaoDeCurso';
 import { EstudoDoDia } from '@/components/liceu/EstudoDoDia';
 import { ParaRevisar } from '@/components/liceu/Conteudos';
-import { JanelaDoCurso } from '@/components/liceu/JanelaDoCurso';
+import { NovoCurso } from '@/components/liceu/NovoCurso';
+import { CabecaDoDia, ConviteDoLiceu, ProximasAvaliacoes, Titulos } from '@/components/liceu/Inicio';
 import { tentar } from '@/components/liceu/comum';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
-import { AREA_ESTUDOS, cursosDe, disciplinasDe } from '@/lib/liceu/tipos';
+import { AREA_ESTUDOS, cursosDe, disciplinasDe, type SituacaoDoCurso, type TipoDeCurso } from '@/lib/liceu/tipos';
 import { CICLO_DE_ESTUDO, cicloDoLiceu } from '@/stores/app/liceu';
 import { useAppStore } from '@/stores/appStore';
 import type { RecurrenceConfig, RecurrenceType } from '@/types';
 import './liceu.css';
 
-/** Cursos e estudos (ADR-018): as aulas de hoje, a sessão de estudo e os cursos. */
+/**
+ * Cursos e estudos (ADR-018): o dia (aulas, avaliações, revisão e estudo), os cursos em andamento com a trilha dos
+ * períodos e a formação, com os títulos dos cursos já feitos. Sem curso, os tipos para começar.
+ */
 export function Liceu() {
   const itens = useAppStore(state => state.liceuItens), habits = useAppStore(state => state.habits);
-  const [novo, setNovo] = useState(false), [plano, setPlano] = useState(false);
+  const [novo, setNovo] = useState<{ tipo?: TipoDeCurso; situacao?: SituacaoDoCurso } | null>(null), [plano, setPlano] = useState(false);
   const navigate = useNavigate();
   const hoje = new Date(), cursos = cursosDe(itens);
+  const emAndamento = cursos.filter(curso => curso.situacao === 'cursando' || curso.situacao === 'pretendo')
+    .sort((a, b) => (a.situacao === b.situacao ? 0 : a.situacao === 'cursando' ? -1 : 1) || a.nome.localeCompare(b.nome));
+  const parados = cursos.filter(curso => curso.situacao === 'trancado' || curso.situacao === 'interrompido');
+  const cursando = cursos.some(curso => curso.situacao === 'cursando');
+  const ativos = emAndamento.length + parados.length > 0;
   const estudo = cicloDoLiceu(habits, CICLO_DE_ESTUDO);
   const noPlano = !!estudo && !(estudo.recurrenceConfig.until && estudo.recurrenceConfig.until < dailyDateKey(hoje));
 
@@ -34,34 +43,36 @@ export function Liceu() {
         <h1>Liceu</h1>
         <p>Cursos, escola, faculdade e pós: as aulas, as provas e o seu estudo.</p>
       </header>
-      {cursos.length > 0 && <div className="liceu-acoes liceu-acoes-centro ds-topo-acoes"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setNovo(true)}><Plus size={16} aria-hidden="true" />Novo curso</button></div>}
+      {ativos && <div className="liceu-acoes liceu-acoes-centro ds-topo-acoes"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setNovo({})}><Plus size={16} aria-hidden="true" />Novo curso</button></div>}
 
-      {cursos.length > 0 && <>
-        <section className="ds-moldura" aria-labelledby="liceu-aulas"><h2 id="liceu-aulas" className="ds-titulo-ornado">Aulas de hoje</h2>
-          <AulasDoDia date={hoje} />
-        </section>
-        <ParaRevisar disciplinas={cursos.filter(curso => curso.situacao === 'cursando').flatMap(curso => disciplinasDe(itens, curso.id))} />
-        <section className="ds-moldura" aria-labelledby="liceu-estudo"><h2 id="liceu-estudo" className="ds-titulo-ornado">Sessão de estudo</h2>
+      {!ativos && <ConviteDoLiceu aoEscolher={tipo => setNovo({ tipo })} />}
+      {cursando && <section className="ds-moldura" aria-labelledby="liceu-aulas"><h2 id="liceu-aulas" className="ds-titulo-ornado">Aulas de hoje</h2>
+        <CabecaDoDia />
+        <AulasDoDia date={hoje} />
+      </section>}
+      <ProximasAvaliacoes />
+      <ParaRevisar disciplinas={cursos.filter(curso => curso.situacao === 'cursando').flatMap(curso => disciplinasDe(itens, curso.id))} />
+      {cursando && <section className="ds-moldura" aria-labelledby="liceu-estudo"><h2 id="liceu-estudo" className="ds-titulo-ornado">Sessão de estudo</h2>
         <EstudoDoDia date={hoje} />
         <div className="liceu-acoes">
           <small>{noPlano ? `${resumoDaAgenda({ type: estudo.recurrenceType, config: estudo.recurrenceConfig })} · ${estudo.plannedTimeMinutes} min` : 'Sem dias marcados: o estudo não é cobrado em nenhum dia.'}</small>
           <button type="button" className="ds-elo" onClick={() => setPlano(true)}>{noPlano ? 'Mudar os dias' : 'Escolher os dias de estudo'}</button>
           {noPlano && <button type="button" className="ds-elo" onClick={() => useAppStore.getState().planejarEstudo(null)}>Tirar dos Ciclos</button>}
         </div>
-        </section>
-      </>}
+      </section>}
 
-      <section className="ds-moldura" aria-labelledby="liceu-cursos"><h2 id="liceu-cursos" className="ds-titulo-ornado">Seus cursos</h2>
-        {cursos.length ? <ul className="liceu-lista">{cursos.map(curso => <li key={curso.id}><CartaoDeCurso curso={curso} /></li>)}</ul>
-          : <div className="ds-convite">
-            <i className="ds-convite-medalhao" aria-hidden="true"><GraduationCap size={28} /></i>
-            <p>Nenhum curso ainda.</p>
-            <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setNovo(true)}>Novo curso</button>
-          </div>}
-      </section>
+      {ativos && <section className="ds-moldura" aria-labelledby="liceu-cursos"><h2 id="liceu-cursos" className="ds-titulo-ornado">Seus cursos</h2>
+        {emAndamento.length ? <ul className="liceu-lista">{emAndamento.map(curso => <li key={curso.id}><CartaoDeCurso curso={curso} /></li>)}</ul>
+          : <p className="liceu-nota">Nenhum curso em andamento.</p>}
+        {parados.length > 0 && <details>
+          <summary>Trancados e interrompidos ({parados.length})</summary>
+          <ul className="liceu-lista">{parados.map(curso => <li key={curso.id}><CartaoDeCurso curso={curso} /></li>)}</ul>
+        </details>}
+      </section>}
+      <Titulos aoCadastrarFeito={() => setNovo({ situacao: 'concluido' })} />
     </div>
 
-    <JanelaDoCurso aberta={novo} aoFechar={() => setNovo(false)} aoSalvar={id => { setNovo(false); navigate(`/liceu/${id}`); }} />
+    <NovoCurso aberta={!!novo} inicial={novo ?? undefined} aoFechar={() => setNovo(null)} aoSalvar={id => { setNovo(null); navigate(`/liceu/${id}`); }} />
     <Dialog open={plano} onOpenChange={setPlano}>
       <DialogContent className="elemental-system liceu liceu-janela">
         <DialogHeader><DialogTitle>Dias de estudo</DialogTitle><DialogDescription>Um ciclo só para todos os cursos.</DialogDescription></DialogHeader>

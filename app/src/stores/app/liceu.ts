@@ -9,6 +9,7 @@ import {
   type Anotacao, type Conteudo, type Curso, type Disciplina, type EstadoDoConteudo, type Horario, type ItemDoLiceu, type Licao, type Marca, type Periodo, type Recesso, type RegistroDeAula, type RegistroDeEstudo, type RegistroDoLiceu,
 } from '@/lib/liceu/tipos';
 import { aulasDoDia, diasComAula, horaValida, idDaAula, minutosDoHorario } from '@/lib/liceu/grade';
+import { grauDe, planejarPeriodos, type MatrizLida } from '@/lib/liceu/estrutura';
 import { diaDeAulas, diaDeEstudo, estudosDoDia, type TipoDeEncargo } from '@/lib/liceu/registros';
 import { regrasDe, type Regras } from '@/lib/liceu/notas';
 import type { HoraComplementar } from '@/lib/liceu/formacao';
@@ -27,7 +28,12 @@ export const CICLO_DE_ESTUDO = 'estudo';
 export const cicloDoLiceu = (habits: readonly Habit[], qual: string): Habit | undefined =>
   habits.find(habit => habit.sourceModule === 'modulo_liceu' && habit.sourceRefId === qual && !habit.parentId);
 
-export type EntradaDeCurso = Pick<Curso, 'nome' | 'tipo' | 'modalidade' | 'situacao' | 'esforco'> & Partial<Pick<Curso, 'instituicao' | 'inicio' | 'previsao' | 'cidade' | 'resumoAnterior'>>;
+export type EntradaDeCurso = Pick<Curso, 'nome' | 'tipo' | 'modalidade' | 'situacao' | 'esforco'> & Partial<Pick<Curso, 'instituicao' | 'inicio' | 'previsao' | 'cidade' | 'resumoAnterior' | 'grau' | 'titulo' | 'conclusao' | 'nomeDoPeriodo'>>;
+/**
+ * A estrutura de um curso novo (19/12/2026): quantos períodos, em qual a pessoa está e as datas dele, e a matriz colada.
+ * Os períodos anteriores ao atual nascem com as disciplinas concluídas, que não pagam nada (o cursado antes do cadastro).
+ */
+export interface EstruturaDoCurso { divisao: string; total: number; atual: number; inicioDoAtual?: string; fimDoAtual?: string; matriz?: MatrizLida }
 export interface PlanoDoLiceu { recurrenceType: RecurrenceType; recurrenceConfig: RecurrenceConfig; minutos: number }
 export interface EntradaDeEncargo { tipo: TipoDeEncargo; titulo: string; dia?: string; esforco?: number }
 export type MudancaDaDisciplina = Partial<Pick<Disciplina, 'nome' | 'areaTema' | 'esforco' | 'situacao' | 'idiomaId' | 'arteId' | 'paiId' | 'mediaMinima' | 'limiteDeFaltas' | 'faltasAntes' | 'motivoDaReprovacao'>>;
@@ -49,6 +55,12 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
     return achado;
   };
   const curso = (id: string) => item<Curso>(id, 'curso', 'Curso não encontrado.');
+  /** Título, conclusão e divisão do curso, conferidos. */
+  const doTitulo = (entrada: EntradaDeCurso) => {
+    if (entrada.conclusao && !chaveValida(entrada.conclusao)) throw new Error('Confira a data de conclusão.');
+    if (entrada.grau && !grauDe(entrada.grau)) throw new Error('Escolha o grau do título.');
+    return { grau: entrada.grau || undefined, titulo: texto(entrada.titulo, 160), conclusao: entrada.conclusao || undefined, nomeDoPeriodo: texto(entrada.nomeDoPeriodo, 30) };
+  };
   const disciplina = (id: string) => item<Disciplina>(id, 'disciplina', 'Disciplina não encontrada.');
   const trocar = (novo: ItemDoLiceu) => set(state => ({ liceuItens: state.liceuItens.map(outro => outro.id === novo.id ? novo : outro) }));
   const guardar = (...novos: ItemDoLiceu[]) => set(state => ({ liceuItens: [...state.liceuItens, ...novos] }));
@@ -203,11 +215,51 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
         id: crypto.randomUUID(), kind: 'curso', nome, tipo: entrada.tipo, modalidade: entrada.modalidade, situacao: entrada.situacao, esforco: entrada.esforco,
         instituicao: texto(entrada.instituicao), inicio: entrada.inicio, previsao: entrada.previsao, cidade: entrada.cidade,
         resumoAnterior: texto(entrada.resumoAnterior, 2000), cadastro: dailyDateKey(new Date()),
-        cadastradoConcluido: entrada.situacao === 'concluido' ? true : undefined,
+        cadastradoConcluido: entrada.situacao === 'concluido' ? true : undefined, ...doTitulo(entrada),
       });
       // Curso sem períodos ganha uma disciplina única, que a tela esconde.
       guardar(novo, ...(tipoDe(novo.tipo).periodo ? [] : [novaDisciplina(novo, novo.nome, null, { oculta: true })]));
       return novo;
+    },
+
+    /**
+     * Cria o curso com os períodos e as disciplinas de uma vez (o cadastro em passos). Os períodos seguem
+     * `planejarPeriodos`; as disciplinas da matriz vão para o período do número delas, as sem período para o atual e
+     * as optativas ficam fora dos períodos. Nada aqui paga ponto: só aula marcada, estudo e encargo pagam.
+     */
+    montarCurso: (entrada: EntradaDeCurso, estrutura?: EstruturaDoCurso): Curso => {
+      const novo = get().addCurso(entrada);
+      if (!estrutura || !tipoDe(novo.tipo).periodo) return novo;
+      const divisao = texto(estrutura.divisao, 30) ?? tipoDe(novo.tipo).periodo!;
+      const matriz = estrutura.matriz;
+      const total = Math.max(Math.round(estrutura.total) || 1, ...(matriz?.periodos.map(periodo => periodo.numero) ?? []));
+      if (total > 30) throw new Error('Um curso tem no máximo 30 períodos.');
+      if ((estrutura.inicioDoAtual && !chaveValida(estrutura.inicioDoAtual)) || (estrutura.fimDoAtual && !chaveValida(estrutura.fimDoAtual))
+        || (estrutura.inicioDoAtual && estrutura.fimDoAtual && estrutura.fimDoAtual < estrutura.inicioDoAtual)) throw new Error('Confira o começo e o fim do período atual.');
+      const atual = novo.situacao === 'concluido' ? total + 1 : novo.situacao === 'pretendo' ? 0 : Math.max(1, Math.min(total, Math.round(estrutura.atual) || 1));
+      const planos = planejarPeriodos({ divisao, total, atual, inicioDoAtual: estrutura.inicioDoAtual, fimDoAtual: estrutura.fimDoAtual });
+      const periodos: Periodo[] = planos.map(plano => limpo({ id: crypto.randomUUID(), kind: 'periodo' as const, paiId: novo.id, nome: plano.nome, ordem: plano.numero, inicio: plano.inicio, fim: plano.fim }));
+      const disciplinas: Disciplina[] = [];
+      const colocar = (lista: readonly { nome: string; cargaHoraria?: number; optativa?: boolean }[], numero: number | null) => {
+        const plano = numero ? planos[numero - 1] : undefined;
+        for (const lida of lista) {
+          const nome = texto(lida.nome);
+          if (!nome) continue;
+          disciplinas.push(novaDisciplina(novo, nome, plano ? periodos[numero! - 1].id : null, limpo({
+            situacao: plano?.situacao ?? (novo.situacao === 'concluido' ? 'concluida' as const : 'pretendo' as const),
+            cargaHoraria: lida.cargaHoraria, optativa: lida.optativa || undefined,
+          })));
+        }
+      };
+      for (const periodo of matriz?.periodos ?? []) colocar(periodo.disciplinas, periodo.numero);
+      colocar(matriz?.soltas ?? [], atual >= 1 && atual <= total ? atual : null);
+      // Num curso já feito não se sabe quais optativas foram cursadas: elas não entram.
+      if (novo.situacao !== 'concluido') colocar(matriz?.optativas ?? [], null);
+      if (disciplinas.length > 400) throw new Error('A matriz passou de 400 disciplinas. Cole um pedaço de cada vez.');
+      const comDatas = limpo({ ...novo, nomeDoPeriodo: divisao === tipoDe(novo.tipo).periodo ? undefined : divisao,
+        inicio: novo.inicio ?? periodos[0]?.inicio, previsao: novo.previsao ?? periodos.at(-1)?.fim });
+      set(state => ({ liceuItens: [...state.liceuItens.map(outro => outro.id === novo.id ? comDatas : outro), ...periodos, ...disciplinas] }));
+      return comDatas;
     },
 
     updateCurso: (id: string, entrada: EntradaDeCurso) => {
@@ -218,6 +270,8 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
       trocar(limpo({
         ...atual, nome, tipo: entrada.tipo, modalidade: entrada.modalidade, situacao: entrada.situacao, esforco: entrada.esforco,
         instituicao: texto(entrada.instituicao), inicio: entrada.inicio, previsao: entrada.previsao, cidade: entrada.cidade, resumoAnterior: texto(entrada.resumoAnterior, 2000),
+        // Título, conclusão e divisão que a entrada não traz ficam como estavam.
+        ...doTitulo({ grau: atual.grau, titulo: atual.titulo, conclusao: atual.conclusao, nomeDoPeriodo: atual.nomeDoPeriodo, ...entrada }),
       }));
       // A disciplina escondida leva o nome do curso.
       for (const outra of disciplinasDe(get().liceuItens, id)) if (outra.oculta && outra.nome !== nome) trocar({ ...outra, nome });
@@ -244,7 +298,7 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
       const completedAt = new Date().toISOString();
       const bonus = basis > 0 ? { id: crypto.randomUUID(), amount: roundXp(basis * RESONANCE.goal), elementId: 'terra' as const, basis, completedAt, ruleset: 'goal-resonance-v1' as const } : undefined;
       set(state => ({
-        liceuItens: state.liceuItens.map(outro => outro.id === id ? limpo({ ...atual, situacao: 'concluido' as const, bonus, bonusPago: atual.bonusPago ?? (bonus ? completedAt : undefined) }) : outro),
+        liceuItens: state.liceuItens.map(outro => outro.id === id ? limpo({ ...atual, situacao: 'concluido' as const, conclusao: atual.conclusao ?? dailyDateKey(new Date()), bonus, bonusPago: atual.bonusPago ?? (bonus ? completedAt : undefined) }) : outro),
         user: bonus ? { ...state.user, xp_earth: state.user.xp_earth + bonus.amount } : state.user,
       }));
       acertarCicloDeAulas();
@@ -254,7 +308,9 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
     reabrirCurso: (id: string) => {
       const atual = curso(id);
       if (atual.situacao !== 'concluido') return;
-      const { bonus, ...resto } = atual;
+      // A data de conclusão sai junto: concluir de novo grava a do novo dia.
+      const { bonus, conclusao: _conclusao, ...resto } = atual;
+      void _conclusao;
       set(state => ({
         liceuItens: state.liceuItens.map(outro => outro.id === id ? { ...resto, situacao: 'cursando' as const } : outro),
         user: bonus ? { ...state.user, xp_earth: Math.max(0, state.user.xp_earth - bonus.amount) } : state.user,

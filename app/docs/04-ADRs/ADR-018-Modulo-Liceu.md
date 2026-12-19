@@ -212,6 +212,17 @@ create policy liceu_apagar_as_proprias on storage.objects for delete to authenti
   using (bucket_id = 'liceu' and (storage.foldername(name))[1] = (select auth.uid())::text);
 ```
 
+## Telas novas: títulos, estrutura e início (19/12/2026)
+
+Pedido de Matheus: o início era só um botão, o curso não sabia a sua divisão oficial e os cursos já feitos não tinham lugar. Sem ponto e **sem migração**: tudo mora no registro do curso e da disciplina (`study_items.data`).
+
+- **Título.** O curso guarda o grau (fundamental, médio, técnico, tecnólogo, bacharelado, licenciatura, especialização, MBA, mestrado, doutorado, certificado) e o título escrito por extenso: "Técnico em Enfermagem", "Bacharel em Geografia". Os graus que mudam com o gênero ("Técnico/Técnica", "Mestre/Mestra") mostram as duas formas e nenhuma vem marcada; a pessoa escolhe ou escreve. Curso concluído guarda a data de conclusão. Concluir pela tela grava o dia; reabrir apaga.
+- **Cursos já feitos.** "Cadastrar curso já feito" abre o cadastro como concluído. O curso nasce com `cadastradoConcluido` e nunca paga a conclusão; os períodos e as disciplinas entram como concluídos, sem ponto, e as optativas ficam de fora, porque não dá para saber quais a pessoa fez. Os títulos aparecem em "Sua formação".
+- **Cadastro em passos.** Tipo, o curso (situação, nome, instituição, modalidade), título e, se o tipo tem períodos, a estrutura e as disciplinas. Na estrutura a pessoa escolhe a divisão (semestre, ano, trimestre, módulo, período, nível), quantos são e em qual está. Os anteriores entram concluídos, o atual cursando e os seguintes a cursar. Com as datas do atual, os outros seguem no mesmo passo de meses. A divisão fica no curso (`nomeDoPeriodo`) só quando difere da do tipo.
+- **Matriz colada.** O app lê o texto colado do site do curso ou do PPC: cabeçalhos ("1º semestre", "Semestre 2", "Terceiro período", "Módulo IV"), códigos, carga horária ("60h", "(60h)", "· 90 h"), créditos, tabelas copiadas e a lista de optativas. Antes de criar, mostra o que reconheceu. Uma disciplina sem período vai para o atual. A matriz que passa do total aumenta os períodos (até 30, com no máximo 400 disciplinas). A carga horária fica na disciplina, só para mostrar. A optativa fica numa lista à parte e só conta no progresso quando a pessoa a escolhe.
+- **Início.** Sem curso, os tipos para tocar. Com curso: aulas de hoje com o resumo do dia, **próximas avaliações** em cartões (atrasadas primeiro, "hoje", "amanhã", "em N dias"), revisão, sessão de estudo, os cursos em andamento com a **trilha dos períodos** ("5º de 9 semestres") e o título a caminho, os trancados e interrompidos dobrados, e "Sua formação".
+- **Próxima etapa, ainda não feita:** grade semanal pintável com os horários da instituição (aulas seguidas viram uma só), "Nova avaliação" de qualquer lugar e abas na página do curso.
+
 ## Respostas de Matheus (16/12/2026)
 
 Aprovada a sugestão (a primeira opção) de cada uma. Junto: a régua de tempo da sessão vale uma vez sobre o total do dia, repartido pelos minutos de cada disciplina; ponto facultativo também tira as aulas do dia.

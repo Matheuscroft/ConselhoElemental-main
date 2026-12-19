@@ -7,6 +7,8 @@ import { tentar } from './comum';
 import '@/pages/liceu.css';
 import { Seletor } from '@/components/ui/Seletor';
 import { CampoDeData } from '@/components/ui/CampoDeData';
+import type { Grau } from '@/lib/liceu/estrutura';
+import { CampoDeTitulo } from './Titulo';
 
 export const ESFORCOS = ['1 · leve (×1)', '2 (×1,2)', '3 · médio (×1,5)', '4 · pesado (×2)', '5 · muito pesado (×2,8)'];
 
@@ -28,6 +30,7 @@ function Formulario({ curso, aoSalvar }: { curso?: Curso; aoSalvar: (id: string)
   const [situacao, setSituacao] = useState<SituacaoDoCurso>(curso?.situacao ?? 'cursando'), [esforco, setEsforco] = useState<Esforco>(curso?.esforco ?? 1);
   const [inicio, setInicio] = useState(curso?.inicio ?? ''), [previsao, setPrevisao] = useState(curso?.previsao ?? '');
   const [resumo, setResumo] = useState(curso?.resumoAnterior ?? ''), [erro, setErro] = useState('');
+  const [grau, setGrau] = useState<Grau | undefined>(curso?.grau), [titulo, setTitulo] = useState(curso?.titulo ?? ''), [conclusao, setConclusao] = useState(curso?.conclusao ?? '');
   const [cidade, setCidade] = useState(curso?.cidade), [busca, setBusca] = useState(''), [achadas, setAchadas] = useState<Municipio[]>([]);
 
   useEffect(() => {
@@ -40,7 +43,7 @@ function Formulario({ curso, aoSalvar }: { curso?: Curso; aoSalvar: (id: string)
   const sugestoes = busca.trim().length < 2 ? [] : achadas;
 
   const salvar = () => {
-    const entrada = { nome, tipo, instituicao, modalidade, situacao, esforco, inicio, previsao, cidade, resumoAnterior: resumo };
+    const entrada = { nome, tipo, instituicao, modalidade, situacao, esforco, inicio, previsao, cidade, resumoAnterior: resumo, grau, titulo, conclusao: situacao === 'concluido' ? conclusao || undefined : curso?.conclusao };
     let id = curso?.id ?? '';
     const falha = tentar(() => { if (curso) useAppStore.getState().updateCurso(curso.id, entrada); else id = useAppStore.getState().addCurso(entrada).id; });
     if (falha) setErro(falha); else aoSalvar(id);
@@ -66,6 +69,10 @@ function Formulario({ curso, aoSalvar }: { curso?: Curso; aoSalvar: (id: string)
       <input value={busca} onChange={e => setBusca(e.target.value)} placeholder={cidade ? `${cidade.nome} · ${cidade.uf}. Escreva para trocar.` : 'Escreva e toque na sugestão'} /></label>
     {sugestoes.length > 0 && <div className="liceu-acoes">{sugestoes.map(item => <button key={item.ibge} type="button" className="ds-botao" data-tipo="fantasma"
       onClick={() => { setCidade({ ibge: item.ibge, uf: item.uf, nome: item.nome }); void carregarCalendarioLocal(item); setBusca(''); }}>{item.nome} · {item.uf}</button>)}</div>}
+    <div className="ds-campo"><span>{situacao === 'concluido' ? 'Título que o curso deu' : 'Título que o curso vai dar'}</span>
+      <CampoDeTitulo tipo={tipo} nomeDoCurso={nome} grau={grau} titulo={titulo} aoMudar={(novoGrau, novoTitulo) => { setGrau(novoGrau); setTitulo(novoTitulo); }} />
+    </div>
+    {situacao === 'concluido' && <label className="ds-campo"><span>Data de conclusão</span><CampoDeData rotulo="Data de conclusão" value={conclusao} onChange={setConclusao} /></label>}
     <label className="ds-campo"><span>Cursado antes do cadastro (opcional, não pontua)</span><textarea value={resumo} onChange={e => setResumo(e.target.value)} maxLength={2000} placeholder="Ex.: 3 semestres, 18 disciplinas" /></label>
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
     <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>
