@@ -128,8 +128,8 @@ function NosCiclos({ chakra }: { chakra: ChakraId }) {
     title: `Prática do chakra ${nome}`, sourceRefId: refDoCiclo(chakra), areaId: 'area-espiritualidade', subareaId: 'sub-espiritualidade-meditacao', elementId: 'agua',
     recurrenceType: 'DAILY', recurrenceConfig: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] }, plannedPoints: DEFAULT_SCORES.CICLO.plannedPoints, plannedTimeMinutes: 0,
   });
-  return <section className="chak-nos-ciclos" aria-labelledby="pratica-ciclo">
-    <h2 id="pratica-ciclo">Nos Ciclos</h2>
+  return <section className="ds-moldura chak-nos-ciclos" aria-labelledby="pratica-ciclo">
+    <h2 id="pratica-ciclo" className="ds-titulo-ornado">Nos Ciclos</h2>
     {jaEsta ? <p className="chak-nota" role="status">“Prática do chakra {nome}” está nos Ciclos. <Link className="chak-elo-texto" to="/ciclos">Abrir Ciclos</Link></p> : <>
       <p className="chak-nota">Cria um ciclo diário comum; a frequência você muda nos Ciclos. Concluir segue a regra de qualquer ciclo.</p>
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={criar}>Colocar nos Ciclos</button>

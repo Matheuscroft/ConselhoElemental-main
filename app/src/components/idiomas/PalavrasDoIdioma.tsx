@@ -28,8 +28,9 @@ export function PalavrasDoIdioma({ idioma, abrirRevisao = false }: { idioma: Idi
         : !palavras.length && <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setEditando('nova')}>Guardar uma palavra</button>}
     </section>
 
-    {palavras.length > 0 && <section aria-labelledby="idi-palavras">
-      <div className="idi-secao"><h2 id="idi-palavras">Suas palavras <small>{palavras.length}</small></h2><button type="button" className="ds-elo" onClick={() => setEditando('nova')}><Plus size={16} aria-hidden="true" />Palavra</button></div>
+    {palavras.length > 0 && <section className="ds-moldura idi-moldura" aria-labelledby="idi-palavras">
+      <h2 id="idi-palavras" className="ds-titulo-ornado">Suas palavras · {palavras.length}</h2>
+      <div className="idi-moldura-pe"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setEditando('nova')}><Plus size={16} aria-hidden="true" />Palavra</button></div>
       {palavras.length > COM_BUSCA && <label className="idi-busca"><Search size={18} aria-hidden="true" /><input type="search" placeholder="Procurar" aria-label="Procurar uma palavra" value={busca} onChange={evento => { setBusca(evento.target.value); setAte(POR_VEZ); }} /></label>}
       <ul className="idi-lista">{achadas.slice(0, ate).map(item => { const falta = diasEntre(hoje, item.proxima); return <li key={item.id}><button type="button" onClick={() => setEditando(item)}>
         <span><strong lang={idioma.codigo ?? undefined}>{item.termo}</strong><small>{item.traducao || 'Sem tradução'}</small></span>
@@ -48,9 +49,9 @@ function FormularioDePalavra({ idioma, palavra, aoSalvar, aoRemover }: { idioma:
   const [entrada, setEntrada] = useState({ termo: palavra?.termo ?? '', traducao: palavra?.traducao ?? '', exemplo: palavra?.exemplo ?? '' }), [erro, setErro] = useState(''), lingua = idioma.codigo ?? undefined;
   return <form className="idi-form" onSubmit={evento => { evento.preventDefault(); const { addPalavra, updatePalavra } = useAppStore.getState();
     try { if (palavra) updatePalavra(idioma.id, palavra.id, entrada); else addPalavra(idioma.id, entrada); aoSalvar(); } catch (error) { setErro(error instanceof Error ? error.message : 'Não foi possível salvar.'); } }}>
-    <label className="idi-campo"><span>Palavra ou frase</span><input required maxLength={120} lang={lingua} autoCapitalize="none" value={entrada.termo} onChange={evento => setEntrada({ ...entrada, termo: evento.target.value })} /></label>
-    <label className="idi-campo"><span>Tradução</span><input maxLength={200} value={entrada.traducao} onChange={evento => setEntrada({ ...entrada, traducao: evento.target.value })} /></label>
-    <label className="idi-campo"><span>Exemplo</span><input maxLength={300} lang={lingua} value={entrada.exemplo} onChange={evento => setEntrada({ ...entrada, exemplo: evento.target.value })} /></label>
+    <label className="idi-campo ds-campo"><span>Palavra ou frase</span><input required maxLength={120} lang={lingua} autoCapitalize="none" value={entrada.termo} onChange={evento => setEntrada({ ...entrada, termo: evento.target.value })} /></label>
+    <label className="idi-campo ds-campo"><span>Tradução</span><input maxLength={200} value={entrada.traducao} onChange={evento => setEntrada({ ...entrada, traducao: evento.target.value })} /></label>
+    <label className="idi-campo ds-campo"><span>Exemplo</span><input maxLength={300} lang={lingua} value={entrada.exemplo} onChange={evento => setEntrada({ ...entrada, exemplo: evento.target.value })} /></label>
     {erro && <p className="idi-erro" role="alert">{erro}</p>}
     <div className="idi-salvar"><button type="submit" className="ds-botao" data-tipo="primario">{palavra ? 'Salvar' : 'Guardar palavra'}</button></div>
     {aoRemover && <button type="button" className="ds-elo idi-remover" onClick={aoRemover}><Trash2 size={16} aria-hidden="true" />Remover palavra</button>}

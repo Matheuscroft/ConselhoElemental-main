@@ -31,9 +31,9 @@ export function MeusBaralhos({ baralhos, leituras, aoSalvar, aoApagar }: { baral
   };
 
   const formulario = <form className="orac-baralho-form" onSubmit={salvar} aria-label={editando === 'novo' ? 'Cadastrar um baralho' : 'Editar o baralho'}>
-    <label className="orac-campo">Nome do baralho
+    <label className="orac-campo ds-campo"><span>Nome do baralho</span>
       <input value={nome} maxLength={LIMITES_DO_BARALHO.nome} onChange={event => setNome(event.target.value)} placeholder="Por exemplo, Rider de bolso" autoFocus /></label>
-    <label className="orac-campo">Nota (opcional)
+    <label className="orac-campo ds-campo"><span>Nota (opcional)</span>
       <input value={nota} maxLength={LIMITES_DO_BARALHO.nota} onChange={event => setNota(event.target.value)} placeholder="De onde veio, com quem aprendeu" /></label>
     {erro && <p className="orac-erro" role="alert">{erro}</p>}
     <div className="orac-acoes">

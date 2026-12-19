@@ -1,6 +1,6 @@
 import { useId, useRef, useState, useContext, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Plus, Search, ScanBarcode, Camera } from 'lucide-react';
+import { ArrowLeft, BookOpen, Library, Plus, Search, ScanBarcode, Camera } from 'lucide-react';
 import { Seletor } from '@/components/ui/Seletor';
 import { Capa } from '@/components/leitura/Capa';
 import { Estante } from '@/components/leitura/Estante';
@@ -169,22 +169,19 @@ export function Biblioteca() {
       <nav aria-label="Navegação da Biblioteca">
         <Link className="ds-elo" to={areaHref('ar', AREA_LEITURA)}><ArrowLeft size={16} aria-hidden="true" />Leitura &amp; Conteúdo</Link>
       </nav>
-      <header className="biblioteca-topo">
-        <div>
-          <h1>Biblioteca</h1>
-          <p>{books.length ? `${books.length} ${books.length === 1 ? 'livro' : 'livros'} na sua estante.` : 'Os livros que você tem, quer ler ou já leu.'}</p>
-        </div>
-        {books.length > 0 && <button type="button" className="bib-medalhao" aria-label="Adicionar livro" onClick={() => abrir()}><Plus size={22} aria-hidden="true" /></button>}
+      <header className="ds-topo-guia">
+        <h1>Biblioteca</h1>
+        <p>{books.length ? `${books.length} ${books.length === 1 ? 'livro' : 'livros'} na sua estante.` : 'Os livros que você tem, quer ler ou já leu.'}</p>
+        {books.length > 0 && <div className="ds-topo-acoes"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir()}><Plus size={16} aria-hidden="true" />Adicionar livro</button></div>}
       </header>
-      <div className="bib-filete" aria-hidden="true" />
 
-      {daVez && <section aria-labelledby={`${id}-vez`}>
-        <div className="ds-secao"><h2 id={`${id}-vez`}>Livro da vez</h2></div>
+      {daVez && <section className="ds-moldura" aria-labelledby={`${id}-vez`}>
+        <h2 id={`${id}-vez`} className="ds-titulo-ornado">Livro da vez</h2>
         <LivroDaVez livro={daVez} aoAjustar={() => setPlanoDe(daVez)} aoParar={() => { stopReading(); setMensagem(`${daVez.titulo} saiu dos Ciclos. As sessões feitas ficam.`); }} />
       </section>}
 
-      <section aria-labelledby={`${id}-estante`}>
-        <div className="ds-secao"><h2 id={`${id}-estante`}>Estante</h2></div>
+      <section className="ds-moldura" aria-labelledby={`${id}-estante`}>
+        <h2 id={`${id}-estante`} className="ds-titulo-ornado">Estante</h2>
         {books.length > 0 && <MetaDoAno />}
         <p className="biblioteca-mensagem" role="status">{mensagem}</p>
         {books.length > 0 && <div className="biblioteca-filtros" role="group" aria-label="Mostrar">
@@ -193,12 +190,15 @@ export function Biblioteca() {
           </button>)}
         </div>}
         {books.length === 0
-          ? <div className="estante-vazia">
-            <div className="estante-vazia-lombadas" aria-hidden="true"><i /><i /><i /><i /></div>
-            <p className="biblioteca-vazio">Estante vazia. Busque pelo ISBN (o número do código de barras) ou cadastre à mão.</p>
-            <button type="button" className="bib-fita" onClick={() => abrir()}>Colocar o primeiro livro</button>
+          ? <div className="ds-convite">
+            <i className="ds-convite-medalhao" aria-hidden="true"><Library size={26} /></i>
+            <p>Estante vazia. Busque pelo ISBN (o número do código de barras) ou cadastre à mão.</p>
+            <button type="button" className="ds-botao" data-tipo="primario" onClick={() => abrir()}>Colocar o primeiro livro</button>
           </div>
-          : visiveis.length === 0 ? <p className="biblioteca-vazio">Nenhum livro neste estado.</p>
+          : visiveis.length === 0 ? <div className="ds-convite">
+            <i className="ds-convite-medalhao" aria-hidden="true"><BookOpen size={26} /></i>
+            <p>Nenhum livro neste estado.</p>
+          </div>
             : <Estante livros={visiveis} daVezId={daVez?.id} aoAbrir={livro => setFichaDe(livro.id)} />}
       </section>
     </div>
@@ -216,7 +216,7 @@ export function Biblioteca() {
     />
 
     <Dialog open={!!edicao} onOpenChange={aberto => { if (!aberto) fechar(); }}>
-      <DialogContent className="elemental-system biblioteca biblioteca-janela">
+      <DialogContent className="elemental-system biblioteca biblioteca-janela ds-folha">
         <DialogHeader>
           <DialogTitle>{edicao?.id ? 'Editar livro' : 'Novo livro'}</DialogTitle>
           <DialogDescription>Busque pelo ISBN ou preencha à mão.</DialogDescription>
@@ -224,9 +224,9 @@ export function Biblioteca() {
         {r && <form className="biblioteca-form" onSubmit={event => { event.preventDefault(); void salvar(); }}>
           <fieldset className="bib-grupo"><legend>Encontrar o livro</legend>
           <div className="biblioteca-isbn">
-            <label>ISBN<input inputMode="numeric" autoComplete="off" value={r.isbn} onChange={event => mudar({ isbn: event.target.value })}
+            <label className="ds-campo"><span>ISBN</span><input inputMode="numeric" autoComplete="off" value={r.isbn} onChange={event => mudar({ isbn: event.target.value })}
               onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); void buscar(); } }} /></label>
-            <button type="button" className="ds-elo" disabled={busca.ocupada || !r.isbn.trim()} onClick={() => void buscar()}><Search size={16} aria-hidden="true" />Buscar</button>
+            <button type="button" className="ds-botao" data-tipo="secundario" disabled={busca.ocupada || !r.isbn.trim()} onClick={() => void buscar()}><Search size={16} aria-hidden="true" />Buscar</button>
           </div>
           {camera
             ? <LeitorDeCodigo aoFechar={() => setCamera(false)} aoLer={isbn => { setCamera(false); mudar({ isbn }); void buscar(isbn); }} />
@@ -245,18 +245,18 @@ export function Biblioteca() {
           </div>}
           </fieldset>
           <fieldset className="bib-grupo"><legend>O livro</legend>
-          <label>Título<input required value={r.titulo} onChange={event => mudar({ titulo: event.target.value })} /></label>
-          <label>Autores (separados por vírgula)<input value={r.autores} onChange={event => mudar({ autores: event.target.value })} /></label>
+          <label className="ds-campo"><span>Título</span><input required value={r.titulo} onChange={event => mudar({ titulo: event.target.value })} /></label>
+          <label className="ds-campo"><span>Autores (separados por vírgula)</span><input value={r.autores} onChange={event => mudar({ autores: event.target.value })} /></label>
           <div className="biblioteca-duas">
-            <label>Total de páginas<input type="number" inputMode="numeric" required min={1} value={r.paginas} onChange={event => mudar({ paginas: event.target.value })} /></label>
-            {!edicao?.id && r.estado !== 'lido' && <label>{r.formato === 'ebook' ? 'Já leu (%)' : r.formato === 'audiolivro' ? 'Já ouviu (%)' : 'Página em que está'}<input type="number" inputMode="numeric" min={0} max={emPercentual(r) ? 100 : undefined} placeholder="0" value={r.paginaAtual} onChange={event => mudar({ paginaAtual: event.target.value })} /></label>}
-            <label>Estado<Seletor rotulo="Estado" value={r.estado} onChange={valor => mudar({ estado: valor as EstadoDoLivro })}
+            <label className="ds-campo"><span>Total de páginas</span><input type="number" inputMode="numeric" required min={1} value={r.paginas} onChange={event => mudar({ paginas: event.target.value })} /></label>
+            {!edicao?.id && r.estado !== 'lido' && <label className="ds-campo"><span>{r.formato === 'ebook' ? 'Já leu (%)' : r.formato === 'audiolivro' ? 'Já ouviu (%)' : 'Página em que está'}</span><input type="number" inputMode="numeric" min={0} max={emPercentual(r) ? 100 : undefined} placeholder="0" value={r.paginaAtual} onChange={event => mudar({ paginaAtual: event.target.value })} /></label>}
+            <label className="ds-campo"><span>Estado</span><Seletor rotulo="Estado" value={r.estado} onChange={valor => mudar({ estado: valor as EstadoDoLivro })}
               opcoes={ESTADOS.map(estado => ({ valor: estado.id, rotulo: estado.nome }))} /></label>
-            <label>Formato<Seletor rotulo="Formato" value={r.formato} onChange={valor => mudar({ formato: valor as FormatoDoLivro })}
+            <label className="ds-campo"><span>Formato</span><Seletor rotulo="Formato" value={r.formato} onChange={valor => mudar({ formato: valor as FormatoDoLivro })}
               opcoes={FORMATOS.map(formato => ({ valor: formato.id, rotulo: formato.nome }))} /></label>
           </div>
-          {r.formato === 'audiolivro' && <label>Duração do áudio, em horas (opcional)<input type="number" inputMode="decimal" min={0.1} max={1000} step={0.1} value={r.horas} onChange={event => mudar({ horas: event.target.value })} /></label>}
-          <label>Gênero<Seletor rotulo="Gênero" vazio="Escolha" value={r.genero} onChange={valor => mudar({ genero: valor, areaSecundariaId: areaDoGenero(valor) ?? '', subareaSecundariaId: '' })}
+          {r.formato === 'audiolivro' && <label className="ds-campo"><span>Duração do áudio, em horas (opcional)</span><input type="number" inputMode="decimal" min={0.1} max={1000} step={0.1} value={r.horas} onChange={event => mudar({ horas: event.target.value })} /></label>}
+          <label className="ds-campo"><span>Gênero</span><Seletor rotulo="Gênero" vazio="Escolha" value={r.genero} onChange={valor => mudar({ genero: valor, areaSecundariaId: areaDoGenero(valor) ?? '', subareaSecundariaId: '' })}
             opcoes={GENEROS.map(genero => ({ valor: genero.id, rotulo: genero.nome }))} /></label>
           </fieldset>
           <fieldset className="bib-grupo"><legend>Pontos</legend>
@@ -267,22 +267,22 @@ export function Biblioteca() {
             <button type="button" className="ds-elo" aria-expanded={dividir} onClick={() => setDividir(valor => !valor)}>{dividir ? 'Fechar' : 'Mudar divisão'}</button>
           </p>
           {dividir && <div className="biblioteca-duas">
-            <label>Área que divide com Leitura<Seletor rotulo="Área que divide com Leitura" value={r.areaSecundariaId} onChange={valor => mudar({ areaSecundariaId: valor, subareaSecundariaId: '' })}
+            <label className="ds-campo"><span>Área que divide com Leitura</span><Seletor rotulo="Área que divide com Leitura" value={r.areaSecundariaId} onChange={valor => mudar({ areaSecundariaId: valor, subareaSecundariaId: '' })}
               opcoes={[{ valor: '', rotulo: 'Nenhuma' }, ...areas.filter(area => area.id !== AREA_LEITURA).map(area => ({ valor: area.id, rotulo: area.name }))]} /></label>
-            <label>Subárea (opcional)<Seletor rotulo="Subárea" value={r.subareaSecundariaId} disabled={!r.areaSecundariaId} onChange={valor => mudar({ subareaSecundariaId: valor })}
+            <label className="ds-campo"><span>Subárea (opcional)</span><Seletor rotulo="Subárea" value={r.subareaSecundariaId} disabled={!r.areaSecundariaId} onChange={valor => mudar({ subareaSecundariaId: valor })}
               opcoes={[{ valor: '', rotulo: 'Nenhuma' }, ...subareasDe(r.areaSecundariaId).map(sub => ({ valor: sub.id, rotulo: sub.name }))]} /></label>
           </div>}
           </fieldset>
           <fieldset className="bib-grupo"><legend>Detalhes</legend>
           <div className="biblioteca-duas">
-            <label>Editora<input value={r.editora} onChange={event => mudar({ editora: event.target.value })} /></label>
-            <label>Ano<input type="number" inputMode="numeric" min={1} max={3000} value={r.ano} onChange={event => mudar({ ano: event.target.value })} /></label>
+            <label className="ds-campo"><span>Editora</span><input value={r.editora} onChange={event => mudar({ editora: event.target.value })} /></label>
+            <label className="ds-campo"><span>Ano</span><input type="number" inputMode="numeric" min={1} max={3000} value={r.ano} onChange={event => mudar({ ano: event.target.value })} /></label>
           </div>
-          {!foto && !ehFoto(r.capa) && <label>Link da capa (https)<input type="url" value={r.capa} onChange={event => mudar({ capa: event.target.value })} /></label>}
+          {!foto && !ehFoto(r.capa) && <label className="ds-campo"><span>Link da capa (https)</span><input type="url" value={r.capa} onChange={event => mudar({ capa: event.target.value })} /></label>}
           </fieldset>
           {erro && <p className="biblioteca-erro" role="alert">{erro}</p>}
           <div className="biblioteca-acoes">
-            <button type="submit" className="bib-fita" disabled={salvando}>{salvando ? 'Salvando…' : edicao?.id ? 'Salvar' : 'Colocar na estante'}</button>
+            <button type="submit" className="ds-botao" data-tipo="primario" disabled={salvando}>{salvando ? 'Salvando…' : edicao?.id ? 'Salvar' : 'Colocar na estante'}</button>
             <button type="button" className="ds-elo" onClick={fechar}>Cancelar</button>
           </div>
         </form>}
@@ -290,7 +290,7 @@ export function Biblioteca() {
     </Dialog>
 
     <Dialog open={!!planoDe} onOpenChange={aberto => { if (!aberto) setPlanoDe(null); }}>
-      <DialogContent className="elemental-system biblioteca biblioteca-janela">
+      <DialogContent className="elemental-system biblioteca biblioteca-janela ds-folha">
         <DialogHeader>
           <DialogTitle className="break-words">{planoDe?.titulo} nos Ciclos</DialogTitle>
           <DialogDescription>Escolha a meta, os dias da semana e o tempo.</DialogDescription>

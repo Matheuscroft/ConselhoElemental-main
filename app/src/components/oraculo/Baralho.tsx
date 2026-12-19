@@ -20,7 +20,7 @@ export function GradeDeCartas({ aoEscolher, usadas, acao, comNota, versos }: { a
       {[{ id: 'maiores', nome: 'Arcanos maiores' }, ...NAIPES].map(grupo => <span key={grupo.id} className="orac-moldura"><button type="button" aria-pressed={!termo && filtro === grupo.id}
         onClick={() => { setTermo(''); setFiltro(grupo.id); }}>{grupo.nome}</button></span>)}
     </div>}
-    <label className="orac-campo">Procurar carta
+    <label className="orac-campo ds-campo"><span>Procurar carta</span>
       <input type="search" value={termo} onChange={event => setTermo(event.target.value)} placeholder="Estrela, 3 de copas, rainha" /></label>
     <p className="sr-only" role="status">{termo ? `${cartas.length} ${cartas.length === 1 ? 'carta encontrada' : 'cartas encontradas'}` : ''}</p>
     {!grupos.length && <p className="orac-nota">Nenhuma carta com esse nome. Tente só o naipe ou só a figura.</p>}

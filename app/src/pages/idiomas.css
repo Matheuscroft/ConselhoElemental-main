@@ -9,9 +9,13 @@
 .idiomas :is(h1, h2, h3, p) { margin: 0; }
 .idiomas .ds-elo { font-size: var(--ds-text-small); text-decoration: none; }
 .idiomas .ds-elo[disabled] { opacity: .4; }
+/* O topo do guia: a trilha leva o voltar e a engrenagem; o título fica sozinho no centro. */
+.idi-engrenagem { flex: none; display: grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: 50%; border: 1px solid rgb(var(--el-gold) / .35); background: none; color: rgb(var(--el-gold)); cursor: pointer; }
 .idi-topo { margin: -8px 0 0; }
-.idi-topo h1, .idi-dia h2, .idi-cheia h2 { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; text-wrap: balance; }
-.idi-topo p { font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+.idi-dia h2, .idi-cheia h2 { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; text-wrap: balance; }
+.idi-moldura { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.idi-moldura > .ds-titulo-ornado { margin: 0; }
+.idi-moldura-pe { display: flex; justify-content: center; margin-block-start: 14px; }
 .idi-topo-acoes { display: flex; gap: 8px; }
 .idi-nota { font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
 .idi-vazio { padding: 28px 12px; text-align: center; font-size: var(--ds-text-body); line-height: 1.5; color: rgb(var(--el-muted)); text-wrap: balance; }

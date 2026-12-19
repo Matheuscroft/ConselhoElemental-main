@@ -88,7 +88,7 @@ export function Oraculo({ acervo, hoje }: { acervo: Acervo; hoje: string }) {
   return <div className="elemental-system orac">
     <Cosmos />
     <Tabs value={aba} onValueChange={valor => irPara(valor as Aba)}>
-      <TabsList className="orac-abas" aria-label="Partes do Oráculo">
+      <TabsList className="ds-abas-guia" aria-label="Partes do Oráculo">
         <TabsTrigger value="ler">Ler</TabsTrigger>
         <TabsTrigger value="diario">Diário</TabsTrigger>
         <TabsTrigger value="cartas">Cartas</TabsTrigger>
@@ -96,7 +96,7 @@ export function Oraculo({ acervo, hoje }: { acervo: Acervo; hoje: string }) {
       <TabsContent value="ler"><Ler leituras={acervo.leituras} hoje={hoje} aoAbrir={abrir} aoComecar={comecar} aoPerguntar={perguntar} aoVerDiario={() => irPara('diario')} tiragens={acervo.tiragens} aoEditar={editar} /></TabsContent>
       <TabsContent value="diario"><Diario leituras={acervo.leituras} mares={acervo.mares} baralhos={acervo.baralhos} exportar={{ leituras: acervo.leituras, notas: acervo.notas, tiragens: acervo.tiragens, cuidados: acervo.cuidados, estudo: acervo.estudo, baralhos: acervo.baralhos }} hoje={hoje} aoAbrir={abrir} aoApagarTodas={() => { acervo.apagarTodas(); void apagarTodasAsFotos(); }} aoComecar={() => irPara('ler')} /></TabsContent>
       <TabsContent value="cartas">
-        <section className="orac-estudar" aria-label="Estudar as cartas">
+        <section className="ds-moldura orac-estudar" aria-label="Estudar as cartas">
           <p><strong>Estudar as cartas</strong> {textoDoResumo(resumoDoEstudo(acervo.estudo, 'todas', hoje), hoje)}</p>
           <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { setParams({ estudo: 'todas' }); window.scrollTo({ top: 0 }); }}>Estudar</button>
         </section>

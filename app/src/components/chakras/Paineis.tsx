@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Trash2 } from 'lucide-react';
+import { ArrowRight, Flower2, Trash2 } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { CHAKRAS, chakraPorId } from '@/lib/chakras/chakras';
 import { ESTADOS, comparar, type LeituraDosChakras } from '@/lib/chakras/leitura';
@@ -14,8 +14,8 @@ const DO_ALTO = [...CHAKRAS].reverse();
 export function Mudancas({ leitura, anterior }: { leitura: LeituraDosChakras; anterior: LeituraDosChakras }) {
   const mudaram = comparar(leitura, anterior).filter(item => item.antes !== item.agora);
   const quando = leitura.dia === anterior.dia ? `das ${hora(anterior.feitaEm)}` : `de ${dataPorExtenso(anterior.dia)}`;
-  return <section className="chak-mudancas" aria-label="O que mudou">
-    <h2>Desde a leitura {quando}</h2>
+  return <section className="ds-moldura chak-mudancas" aria-label="O que mudou">
+    <h2 className="ds-titulo-ornado">Desde a leitura {quando}</h2>
     {mudaram.length ? <ul>{mudaram.map(({ chakra, antes, agora }) => <li key={chakra}>
       <Rosacea chakra={chakra} estado={antes} /><ArrowRight size={16} aria-hidden="true" /><Rosacea chakra={chakra} estado={agora} />
       <span><strong>{chakraPorId(chakra)!.nome}</strong><small>Era {ESTADOS[antes].toLowerCase()}, agora {ESTADOS[agora].toLowerCase()}</small></span>
@@ -57,7 +57,8 @@ export function Historico({ leituras, aoApagar, aoApagarTodas, aoLer }: { leitur
   };
   const [escolhida, setAberta] = useState('');
   const aberta = leituras.find(item => item.id === escolhida) ?? leituras[0];
-  const vazio = <div className="chak-vazio">
+  const vazio = <div className="ds-convite">
+    <i className="ds-convite-medalhao" aria-hidden="true"><Flower2 size={26} /></i>
     <p>Nenhuma leitura ainda. A primeira aparece aqui quando você concluir.</p>
     <button type="button" className="ds-botao" data-tipo="primario" onClick={aoLer}>Fazer a leitura</button>
   </div>;
@@ -96,8 +97,8 @@ export function Historico({ leituras, aoApagar, aoApagarTodas, aoLer }: { leitur
 export function HistoricoDePraticas({ praticas, aoApagar }: { praticas: readonly PraticaDosChakras[]; aoApagar: (id: string) => void }) {
   const titulo = useRef<HTMLHeadingElement>(null);
   if (!praticas.length) return null;
-  return <section className="chak-painel" aria-label="Práticas anotadas">
-    <h2 ref={titulo} tabIndex={-1}>Práticas</h2>
+  return <section className="ds-moldura chak-painel" aria-label="Práticas anotadas">
+    <h2 ref={titulo} tabIndex={-1} className="ds-titulo-ornado">Práticas</h2>
     <ul className="chak-praticas">
       {praticas.map(item => <li key={item.id}>
         <span>{PRATICAS[item.pratica]}, {item.minutos} min<small>{chakraPorId(item.chakra)!.nome} · {dataPorExtenso(item.dia)}, {hora(item.feitaEm)}</small></span>
@@ -111,14 +112,14 @@ export function HistoricoDePraticas({ praticas, aoApagar }: { praticas: readonly
 export const Apoio = () => <p className="chak-apoio">Precisa conversar? O CVV atende de graça, 24 horas, pelo telefone <a href="tel:188"><strong>188</strong></a> ou pelo chat em <a href="https://cvv.org.br" target="_blank" rel="noreferrer">cvv.org.br</a>. Em risco imediato, ligue 192 (SAMU).</p>;
 
 export function Sobre() {
-  return <div className="chak-sobre">
+  return <div className="ds-moldura chak-sobre">
     <h1 tabIndex={-1}>Sobre os chakras</h1>
     <p>Os chakras vêm de tradições indianas de ioga e tantra. O sistema mais conhecido no Ocidente, com sete centros, se formou entre o fim do século XIX e o século XX.</p>
     <p>As cores do arco-íris e os temas psicológicos, como segurança ou expressão, são uma leitura ocidental moderna. Elas não estão nas fontes indianas.</p>
     <p>O elemento de cada um aparece só como tradição e não muda nada nas áreas do app.</p>
-    <h2>O que a leitura é</h2>
+    <h2 className="ds-titulo-ornado">O que a leitura é</h2>
     <p>Um retrato das suas respostas sobre as últimas duas semanas, para você se observar. Os critérios são uma regra deste app, não uma medida validada.</p>
-    <h2>O que ela não é</h2>
+    <h2 className="ds-titulo-ornado">O que ela não é</h2>
     <p>Não é diagnóstico, não prevê nada e não cura. Se algo no corpo ou no ânimo preocupa, procure um profissional de saúde: nenhuma prática daqui substitui esse cuidado.</p>
     <p>Suas respostas ficam na sua conta e não aparecem em avisos nem no Santuário. Ler e praticar aqui não dá pontos; um ciclo que você criar segue a regra dos ciclos.</p>
     <Apoio />

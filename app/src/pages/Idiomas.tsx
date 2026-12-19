@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowLeft, ChevronRight, Plus, Settings2 } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Languages, Plus, Settings2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { CicloNosAjustes } from '@/components/idiomas/AjustesDoIdioma';
 import { ContarEstudo, resumoDoEstudo } from '@/components/idiomas/ContarEstudo';
@@ -53,17 +53,18 @@ export function Idiomas() {
 
   return <AppLayout>
     <div className="elemental-system idiomas">
-      <nav aria-label="Navegação de Idiomas"><Link className="ds-elo" to={areaHref('ar', AREA_COMUNICACAO)}><ArrowLeft size={16} aria-hidden="true" />Comunicação</Link></nav>
-      <header className="repouso-topo idi-topo">
-        <div><h1>Idiomas</h1><p>{aviso || 'Cada tópico é uma janela da torre.'}</p></div>
-        {idiomas.length > 0 && <button type="button" className="repouso-engrenagem" aria-label="Ajustes de Idiomas" onClick={() => setAjustes(true)}><Settings2 size={20} aria-hidden="true" /></button>}
-      </header>
+      <nav className="ds-trilha" aria-label="Navegação de Idiomas"><Link className="ds-elo" to={areaHref('ar', AREA_COMUNICACAO)}><ArrowLeft size={16} aria-hidden="true" />Comunicação</Link>
+        {idiomas.length > 0 && <button type="button" className="idi-engrenagem" aria-label="Ajustes de Idiomas" onClick={() => setAjustes(true)}><Settings2 size={20} aria-hidden="true" /></button>}</nav>
+      <header className="ds-topo-guia idi-topo"><h1>Idiomas</h1><p>{aviso || 'Cada tópico é uma janela da torre.'}</p></header>
 
       {!doDia ? <section className="idi-dia" aria-labelledby={`${id}-vazio`}>
         <TorreViva codigo={null} andares={SEM_JANELAS} rotulo="Uma torre à noite, ainda sem janelas" />
-        <div className="idi-dia-texto"><h2 id={`${id}-vazio`}>Erga a sua primeira torre</h2>
-          <p>Escolha um idioma. Oito já vêm com o mapa pronto, do primeiro nível ao último.</p></div>
-        <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setNovo(true)}>Escolher um idioma</button>
+        <div className="ds-convite">
+          <i className="ds-convite-medalhao" aria-hidden="true"><Languages size={26} /></i>
+          <h2 id={`${id}-vazio`}>Erga a sua primeira torre</h2>
+          <p>Escolha um idioma. Oito já vêm com o mapa pronto, do primeiro nível ao último.</p>
+          <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setNovo(true)}>Escolher um idioma</button>
+        </div>
       </section> : <section className="idi-dia" aria-labelledby={`${id}-dia`}>
         <div className="idi-dia-nome"><p>{situacao === 'feito' ? 'Você estudou' : situacao === 'livre' ? 'Hoje é dia livre' : situacao === 'sem-ciclo' ? 'Sua torre' : 'Hoje é dia de'}</p><h2 id={`${id}-dia`}>{doDia.nome}</h2></div>
         {prontos ? <Link className="idi-dia-torre" to={`/idiomas/${doDia.id}`} draggable={false} aria-label={`Abrir a torre de ${doDia.nome}: domina ${andares.reduce((soma, item) => soma + item.conta.domino, 0)} de ${andares.reduce((soma, item) => soma + item.conta.total, 0)} tópicos`}>
@@ -85,14 +86,15 @@ export function Idiomas() {
         <span><strong>{vencidas} {vencidas === 1 ? 'palavra' : 'palavras'} para rever</strong><small>{comPalavras.nome}</small></span><ChevronRight size={20} aria-hidden="true" /></Link>}
 
       {idiomas.length > 0 && <>
-        <section aria-labelledby={`${id}-torres`}>
-          <div className="idi-secao"><h2 id={`${id}-torres`}>Suas torres</h2><button type="button" className="ds-elo" onClick={() => setNovo(true)}><Plus size={16} aria-hidden="true" />Idioma</button></div>
+        <section className="ds-moldura" aria-labelledby={`${id}-torres`}>
+          <h2 id={`${id}-torres`} className="ds-titulo-ornado">Suas torres</h2>
           <ul className="idi-torres">{idiomas.map(idioma => { const dele = andaresDe(idioma), atual = andarAtual(dele);
             return <li key={idioma.id}><Link to={`/idiomas/${idioma.id}`}>{prontos ? <TorreFoto codigo={idioma.codigo} andares={dele.map(item => item.janelas)} /> : <span className="idi-torre-foto" />}
               <strong>{idioma.nome}</strong><small>{atual.conta.total ? `${atual.rotulo} · ` : ''}{quando(idioma)}</small></Link></li>; })}</ul>
+          <div className="idi-moldura-pe"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setNovo(true)}><Plus size={16} aria-hidden="true" />Idioma</button></div>
         </section>
-        {habit && <section className="idi-cartao" aria-labelledby={`${id}-semana`}>
-          <div className="idi-cartao-topo"><h2 id={`${id}-semana`}>Esta semana</h2><small>{total ? `${tempoDeEstudo(total)} de estudo` : 'Nenhum estudo ainda'}</small></div>
+        {habit && <section className="ds-moldura idi-moldura" aria-labelledby={`${id}-semana`}>
+          <h2 id={`${id}-semana`} className="ds-titulo-ornado">Esta semana</h2><p className="idi-nota idi-centro">{total ? `${tempoDeEstudo(total)} de estudo` : 'Nenhum estudo ainda'}</p>
           <ol className="idi-semana">{semana.map(item => <li key={item.dia} data-hoje={item.hoje ? '' : undefined}><Janela estado={item.estudou ? 'domino' : 'nao-vi'} /><span aria-hidden="true">{item.letra}</span><span className="sr-only">{item.nome}: {item.estudou ? 'estudou' : 'sem estudo'}</span></li>)}</ol>
         </section>}
       </>}

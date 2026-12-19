@@ -1,10 +1,11 @@
 /* Repouso: o sono. Acento: terra. Noite curta não é alarme: sem vermelho, o dourado marca o que faltou. */
 .repouso { --repouso: var(--element-terra); color: rgb(var(--el-text)); min-width: 0; max-width: 100%; padding-bottom: 16px; }
 .repouso :is(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
-.repouso-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 8px 0 0; }
-.repouso-engrenagem { flex: none; display: grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: 50%; border: 1px solid rgb(var(--el-gold) / .35); background: none; color: rgb(var(--el-gold)); cursor: pointer; }
-.repouso h1 { margin: 0 0 4px; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; }
-.repouso-topo p, .repouso-dica, .repouso-mensagem, .repouso-fontes { margin: 6px 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+/* O caminho de volta à esquerda e os ajustes à direita; o título fica sozinho no centro. */
+.repouso-engrenagem { flex: none; display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 50%; border: 1px solid rgb(var(--el-gold) / .35); background: none; color: rgb(var(--el-gold)); cursor: pointer; }
+.repouso-painel { display: grid; gap: var(--ds-ritmo-secao, 20px); min-width: 0; }
+.repouso-painel > * { min-width: 0; margin-block: 0; }
+.repouso-dica, .repouso-mensagem, .repouso-mensagem, .repouso-fontes { margin: 6px 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
 .repouso-mensagem:empty, .repouso-resumo:empty { display: none; }
 .repouso-fontes a { color: inherit; text-decoration: underline; }
 .repouso-erro { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
@@ -24,10 +25,10 @@
 .repouso-lua[data-estado='vazia'] > circle { stroke-dasharray: 3 3; }
 .repouso-lua[data-estado='cheia'] { filter: drop-shadow(0 0 4px rgb(244 234 203 / .75)); }
 
-.repouso-palco { display: grid; justify-items: center; text-align: center; margin-top: 12px; }
-.repouso-palco-cabeca { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 12px; }
-.repouso-palco-cabeca h2 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); }
-.repouso-palco-cabeca h2::first-letter { text-transform: uppercase; }
+.repouso-palco { display: grid; justify-items: center; text-align: center; }
+.repouso-palco > .ds-titulo-ornado { inline-size: 100%; }
+.repouso-palco > .ds-titulo-ornado::first-letter { text-transform: uppercase; }
+.repouso-palco > .ds-convite { inline-size: 100%; padding-block: 12px 4px; }
 .repouso-relogio { display: block; inline-size: min(100%, 244px); block-size: auto; margin: 8px auto 0; filter: drop-shadow(0 14px 26px rgb(0 0 0 / .45)); }
 .repouso-relogio[data-estado='meta'] { filter: drop-shadow(0 0 22px color-mix(in srgb, var(--repouso) 40%, transparent)); }
 .repouso-relogio-arco { stroke: #e0b65c; stroke-dasharray: 1; animation: repouso-corda 1.1s cubic-bezier(.22, .9, .3, 1) both; }
@@ -55,6 +56,7 @@
 .repouso-situacao[data-meta='sim'] { color: var(--repouso); }
 .repouso-situacao[data-meta='nao'] { color: rgb(var(--el-gold)); }
 .repouso-palco .repouso-acoes { justify-content: center; margin-top: 12px; }
+.repouso-palco > .ds-convite + .repouso-acoes { margin-top: 4px; }
 
 .repouso-vela { display: grid; gap: 10px; margin-top: 16px; padding: 14px 16px; border-radius: 16px; border: 1px solid rgb(var(--el-gold) / .35); background: radial-gradient(120% 100% at 0 0, rgb(var(--el-gold) / .14), transparent 70%); }
 .repouso-vela p { display: flex; gap: 8px; margin: 0; font-size: var(--ds-text-small); line-height: 1.5; }
@@ -151,8 +153,7 @@
 .repouso-passos output b { font-size: var(--ds-text-lead); font-weight: 600; }
 .repouso-passos output small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 .repouso-registro label { display: grid; gap: 6px; min-inline-size: 0; font-size: var(--ds-text-small); }
-.repouso-registro :is(input, select, textarea) { inline-size: 100%; box-sizing: border-box; min-block-size: 44px; padding: 8px 12px; font: inherit; color: inherit; color-scheme: dark;
-  background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .4); border-radius: 10px; }
+.repouso-registro h1 { margin: 0; }
 .repouso-registro option { background: rgb(var(--el-canvas)); }
 .repouso-horas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
 .repouso-resumo { text-align: center; margin: -6px 0 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }

@@ -31,7 +31,7 @@ export function TorreDoIdioma({ idioma, aoAbrir, aoEstudar, aoMontarCiclo }: { i
     </TorreViva>
     <ul className="idi-legenda-torre" aria-label="O que cada janela diz">{(['domino', 'estudando', 'revisar', 'nao-vi'] as const).map(item => <li key={item}><Janela estado={item} tamanho={12} />{ESTADOS_DO_TOPICO.find(outro => outro.id === item)!.nome}</li>)}</ul>
 
-    <section className="idi-cartao idi-agora" aria-label="Estudo">
+    <section className="ds-moldura idi-moldura idi-agora" aria-label="Estudo">
       {hojeFoi && sessao ? <><div className="idi-dia-texto"><h2>Estudo de hoje feito</h2><p>{[tempoDeEstudo(sessao.timeSpentMinutes), resumoDoEstudo(idioma, sessao.estudo)].filter(Boolean).join(' · ')}</p></div>
         <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setContando(true)}>{resumoDoEstudo(idioma, sessao.estudo) ? 'Corrigir o que estudou' : 'Contar o que estudou'}</button></>
         : !noCiclo ? <><div className="idi-dia-texto"><h2>{sequencia.length ? `${idioma.nome} está fora do ciclo` : 'Coloque o estudo nos Ciclos'}</h2><p>Escolha os dias e o tempo. Com mais de um idioma, eles se revezam.</p></div>

@@ -98,7 +98,7 @@ export default function Chakras() {
     <nav className="chak-barra" aria-label="Navegação dos Chakras"><Link className="ds-elo" to={areaHref('agua', 'area-espiritualidade')}><ArrowLeft size={16} aria-hidden="true" />Espiritualidade</Link><span>Como você tem passado</span></nav>
     <h1 className="sr-only">Chakras</h1>
     <Tabs value={aba} onValueChange={valor => irPara(valor as Aba)}>
-      <TabsList className="chak-abas" aria-label="Partes dos Chakras">
+      <TabsList className="ds-abas-guia" aria-label="Partes dos Chakras">
         <TabsTrigger value="agora">Agora</TabsTrigger>
         <TabsTrigger value="sete">Os sete</TabsTrigger>
         <TabsTrigger value="historico">Histórico</TabsTrigger>

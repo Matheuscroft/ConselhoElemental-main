@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BookOpen } from 'lucide-react';
 import { Seletor } from '@/components/ui/Seletor';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { cartaPorId } from '@/lib/oraculo/cartas';
@@ -38,18 +39,19 @@ export function Diario({ leituras: todas, mares = [], baralhos = [], exportar, h
   for (const item of todas) if (item.baralho && !usados.has(item.baralho.id)) usados.set(item.baralho.id, nomeDoBaralho(item.baralho, baralhos));
   const temApp = todas.some(item => item.modo === 'virtual'), semNome = todas.some(item => item.modo === 'fisica' && !item.baralho);
   const leituras = filtrarPorBaralho(todas, usados.has(filtro) || ['app', 'sem-nome'].includes(filtro) ? filtro : 'todos');
-  if (!todas.length) return <div className="orac-vazio">
+  if (!todas.length) return <div className="ds-convite">
+    <i className="ds-convite-medalhao" aria-hidden="true"><BookOpen size={26} /></i>
     <p>Seu diário começa na primeira leitura. Aqui ficam as cartas, a pergunta e o que você anotou, para reler com outros olhos.</p>
-    <button type="button" className="ds-botao" data-tipo="secundario" onClick={aoComecar}>Fazer uma leitura</button>
+    <button type="button" className="ds-botao" data-tipo="primario" onClick={aoComecar}>Fazer uma leitura</button>
   </div>;
   const achadas = buscarLeituras(leituras, termo);
   return <>
-    {usados.size > 0 && <label className="orac-campo">Baralho
+    {usados.size > 0 && <label className="orac-campo ds-campo"><span>Baralho</span>
       <Seletor rotulo="Baralho" value={filtro} onChange={valor => { setFiltro(valor); setQuantas(POR_VEZ); }}
         opcoes={[{ valor: 'todos', rotulo: 'Todos' }, ...(temApp ? [{ valor: 'app', rotulo: 'O baralho do app' }] : []),
           ...[...usados].map(([idDoBaralho, nome]) => ({ valor: idDoBaralho, rotulo: nome })), ...(semNome ? [{ valor: 'sem-nome', rotulo: 'Meu baralho, sem dizer qual' }] : [])]} /></label>}
     {leituras.length ? <CartasNoTempo key={filtro} leituras={leituras} mares={mares} hoje={hoje} /> : <p className="orac-nota">Nenhuma leitura com esse baralho.</p>}
-    <label className="orac-campo">Procurar por carta ou pergunta
+    <label className="orac-campo ds-campo"><span>Procurar por carta ou pergunta</span>
       <input type="search" value={termo} onChange={event => { setTermo(event.target.value); setQuantas(POR_VEZ); }} /></label>
     <p className="orac-nota" role="status">{termo ? (achadas.length ? `${achadas.length} de ${leituras.length} leituras` : 'Nenhuma leitura com esse nome.') : ''}</p>
     <ul className="orac-linhas">{achadas.slice(0, quantas).map(leitura => <LinhaDaLeitura key={leitura.id} leitura={leitura} hoje={hoje} aoAbrir={() => aoAbrir(leitura.id)} />)}</ul>

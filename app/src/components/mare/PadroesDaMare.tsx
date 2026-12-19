@@ -1,4 +1,5 @@
 import { useId, useMemo, useState, type CSSProperties } from 'react';
+import { Plus, Waves } from 'lucide-react';
 import { AguaDoHumor } from './AguaDoHumor';
 import { OndaDaMare } from './OndaDaMare';
 import { Abas } from '@/components/ui/Abas';
@@ -26,7 +27,7 @@ const Ligacao = ({ item, oQue }: { item: Cruzamento; oQue: string }) => <li>
   <small>{item.diasCom} dias com, {item.diasSem} sem</small></li>;
 
 /** Os padrões dos registros: a linha do período, o que mais aparece e o que coincide com o humor. Só leitura, nunca diagnóstico. */
-export function PadroesDaMare({ registros, aoAbrir }: { registros: readonly RegistroMare[]; aoAbrir: (dia: string) => void }) {
+export function PadroesDaMare({ registros, aoAbrir, aoRegistrar }: { registros: readonly RegistroMare[]; aoAbrir: (dia: string) => void; aoRegistrar?: () => void }) {
   const id = useId(), hoje = chaveDoDia(new Date());
   const habits = useAppStore(state => state.habits), historico = useWorkoutStore(state => state.nativeHistory);
   const [janela, setJanela] = useState<number>(30), [secao, setSecao] = useState<Secao>('emocoes'), [destaque, setDestaque] = useState<{ tipo: 'emocoes' | 'motivos'; id: string } | null>(null);
@@ -45,8 +46,10 @@ export function PadroesDaMare({ registros, aoAbrir }: { registros: readonly Regi
   const emocoes = useMemo(() => emocoesMaisFrequentes(lista, 6), [lista]), motivos = useMemo(() => ladosDosMotivos(lista), [lista]);
   const acesos = useMemo(() => destaque ? new Set(lista.filter(item => item[destaque.tipo].includes(destaque.id)).map(item => item.dia)) : undefined, [lista, destaque]);
 
-  if (registros.length < 1) return <div className="mare-vazio"><AguaDoHumor valor={null} tamanho={120} titulo="" />
-    <p><strong>A sua maré começa no primeiro registro.</strong></p><p>Aqui vão aparecer a linha dos dias, o que você mais sente e o que costuma andar junto.</p></div>;
+  if (registros.length < 1) return <div className="ds-convite">
+    <i className="ds-convite-medalhao" aria-hidden="true"><Waves size={26} /></i>
+    <h2>A sua maré começa no primeiro registro.</h2><p>Aqui vão aparecer a linha dos dias, o que você mais sente e o que costuma andar junto.</p>
+    {aoRegistrar && <button type="button" className="ds-botao" data-tipo="primario" onClick={aoRegistrar}><Plus size={16} aria-hidden="true" />Registrar</button>}</div>;
 
   const comum = mareMaisComum(pontos), variacao = janela ? variacaoDoPeriodo(registros, new Date(), janela) : null, melhor = diaDaSemanaMaisAlto(pontos);
   const inicio = janela ? chaveDoDia(new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() - janela + 1, 12)) : pontos[0]?.dia ?? hoje;
@@ -56,12 +59,17 @@ export function PadroesDaMare({ registros, aoAbrir }: { registros: readonly Regi
   return <div className="mare-padroes">
     <div className="mare-filtros" role="group" aria-label="Período">{JANELAS.map(item => <button key={item.nome} type="button" aria-pressed={janela === item.dias} onClick={() => setJanela(item.dias)}>{item.nome}</button>)}</div>
     {pontos.length === 0 ? <p className="mare-dica">Nenhum registro neste período.</p> : <>
+      <section className="ds-moldura mare-moldura" aria-labelledby={`${id}-linha`}>
+      <h2 id={`${id}-linha`} className="ds-titulo-ornado">A linha dos dias</h2>
       <div className="mare-manchete">
         {comum !== null && <p>{pontos.length < MINIMO_DE_DIAS ? `${pontos.length} ${pontos.length === 1 ? 'dia registrado' : 'dias registrados'}. ` : ''}Maré mais comum: <strong>{degrauDe(comum).nome.toLowerCase()}</strong>.</p>}
         {(variacao !== null && variacao !== 0 || melhor) && <p className="mare-dica">{variacao !== null && variacao !== 0 && `${Math.abs(variacao) < 1 ? 'Um pouco' : 'Bem'} ${variacao > 0 ? 'acima' : 'abaixo'} dos ${janela} dias anteriores. `}{melhor && `Costuma subir ${DIAS_DA_SEMANA[melhor.dia]}.`}</p>}
       </div>
       <OndaDaMare pontos={pontos} inicio={inicio} fim={hoje} destaque={acesos} aoAbrir={aoAbrir} />
+      </section>
 
+      <section className="ds-moldura mare-moldura" aria-labelledby={`${id}-olhar`}>
+      <h2 id={`${id}-olhar`} className="ds-titulo-ornado">O que olhar</h2>
       <Abas base={id} rotulo="O que olhar" ativa={secao} aoMudar={nova => { setSecao(nova); setDestaque(null); }} abas={[{ id: 'emocoes', rotulo: 'Emoções' }, { id: 'motivos', rotulo: 'Motivos' }, { id: 'ligacoes', rotulo: 'Ligações' }]} />
       <div role="tabpanel" aria-labelledby={`${id}-aba-${secao}`} className="mare-secao">
         {secao === 'emocoes' && (emocoes.length === 0 ? <p className="mare-dica">Nenhuma emoção marcada no período.</p> : <>
@@ -89,6 +97,7 @@ export function PadroesDaMare({ registros, aoAbrir }: { registros: readonly Regi
             : <ul className="mare-luas">{luas.map(item => <li key={item.nome}><AguaDoHumor valor={Math.round(item.media)} tamanho={40} titulo="" /><span><strong>{item.icone} {item.nome}</strong><small>{item.dias} dias, em média {degrauDe(Math.round(item.media)).nome.toLowerCase()}</small></span></li>)}</ul>}
         </>}
       </div>
+      </section>
       <p className="mare-dica mare-rodape">São observações dos seus próprios registros, não avaliações.</p></>}
   </div>;
 }

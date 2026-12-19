@@ -34,11 +34,11 @@ export function EditorDeTiragem({ inicial, aoSalvar, aoApagar, aoFechar }: { ini
 
   return <form className="orac-editor" onSubmit={salvar} aria-labelledby={`${id}-titulo`}>
     <h3 id={`${id}-titulo`}>{inicial ? 'Editar a tiragem' : 'Criar uma tiragem'}</h3>
-    <label className="orac-campo">Nome
+    <label className="orac-campo ds-campo"><span>Nome</span>
       <input value={nome} maxLength={LIMITES_DA_TIRAGEM.nome} onChange={event => setNome(event.target.value)} placeholder="Ex.: Fim de semana" /></label>
-    <label className="orac-campo">Descrição (opcional)
+    <label className="orac-campo ds-campo"><span>Descrição (opcional)</span>
       <input value={descricao} maxLength={LIMITES_DA_TIRAGEM.descricao} onChange={event => setDescricao(event.target.value)} placeholder="Para que ela serve" /></label>
-    {!inicial && <label className="orac-campo">Partir de uma tiragem pronta (opcional)
+    {!inicial && <label className="orac-campo ds-campo"><span>Partir de uma tiragem pronta (opcional)</span>
       <Seletor rotulo="Partir de uma tiragem pronta" defaultValue="" onChange={partirDe} opcoes={[{ valor: '', rotulo: 'Começar do zero' }, ...TIRAGENS.map(item => ({ valor: item.id, rotulo: item.nome }))]} /></label>}
 
     <fieldset className="orac-editor-posicoes">
@@ -54,9 +54,9 @@ export function EditorDeTiragem({ inicial, aoSalvar, aoApagar, aoFechar }: { ini
               <button type="button" className="ds-elo" disabled={linhas.length === 1} onClick={() => setLinhas(atual => atual.filter(outra => outra.chave !== item.chave))} aria-label={`Tirar a posição ${i + 1}`}><Trash2 size={16} aria-hidden="true" /></button>
             </span>
           </div>
-          <label className="orac-campo">Nome da posição
+          <label className="orac-campo ds-campo"><span>Nome da posição</span>
             <input value={item.nome} maxLength={LIMITES_DA_TIRAGEM.nomeDaPosicao} onChange={event => mudar(item.chave, 'nome', event.target.value)} placeholder="Ex.: O que pede cuidado" /></label>
-          <label className="orac-campo">Pergunta (opcional)
+          <label className="orac-campo ds-campo"><span>Pergunta (opcional)</span>
             <textarea rows={2} value={item.pergunta} maxLength={LIMITES_DA_TIRAGEM.pergunta} onChange={event => mudar(item.chave, 'pergunta', event.target.value)} placeholder="O que preciso enxergar aqui?" /></label>
         </li>)}
       </ol>

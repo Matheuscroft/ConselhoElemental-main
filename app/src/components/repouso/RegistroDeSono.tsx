@@ -63,7 +63,7 @@ export function RegistroDeSono({ tipo, dia: diaInicial, editando, inicial, aoFec
 
   return <form className="repouso-registro" onSubmit={salvar} noValidate>
     <button type="button" className="ds-elo" onClick={() => aoFechar()}><ArrowLeft size={16} aria-hidden="true" />Voltar</button>
-    <h1>{editando ? (ehNoite ? 'Corrigir a noite' : 'Corrigir o cochilo') : (ehNoite ? 'Registrar a noite' : 'Registrar um cochilo')}</h1>
+    <header className="ds-topo-guia"><h1>{editando ? (ehNoite ? 'Corrigir a noite' : 'Corrigir o cochilo') : (ehNoite ? 'Registrar a noite' : 'Registrar um cochilo')}</h1></header>
     {!ehNoite && <p className="repouso-dica">O cochilo fica guardado à parte e não soma para a meta da noite.</p>}
 
     {inicial && !ehNoite && <p className="repouso-dica" role="note">A noite de hoje já está registrada, então esta vela fica como cochilo.</p>}
@@ -99,7 +99,7 @@ export function RegistroDeSono({ tipo, dia: diaInicial, editando, inicial, aoFec
         <Passos rotulo="Até pegar no sono" valor={latencia} passo={5} maximo={LIMITES.latencia} unidade="min" aoMudar={setLatencia} />
         <Passos rotulo="Vezes que acordou" valor={despertares} passo={1} maximo={LIMITES.despertares} unidade="" aoMudar={setDespertares} />
       </div>
-      <label htmlFor={`${id}-nota`}>Nota<textarea id={`${id}-nota`} rows={3} maxLength={LIMITES.nota} value={nota} onChange={event => setNota(event.target.value)} /></label>
+      <label className="ds-campo" htmlFor={`${id}-nota`}><span>Nota</span><textarea id={`${id}-nota`} rows={3} maxLength={LIMITES.nota} value={nota} onChange={event => setNota(event.target.value)} /></label>
     </details>
 
     {erro && <p className="repouso-erro" role="alert">{erro}</p>}

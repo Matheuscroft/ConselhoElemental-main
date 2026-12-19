@@ -52,7 +52,7 @@ export function PlanoDoEstudo({ selecionados, aoSalvar }: { selecionados: readon
     <div className="idi-agenda"><RecurrenceEditor value={agenda} onChange={setAgenda} /></div>
     <section><h3>Minutos por dia</h3>
       <Fichas rotulo="Minutos por dia" unica itens={[...MINUTOS.map(item => ({ id: item as string, nome: item })), { id: 'outro', nome: 'Outro' }]} ligadas={[outro ? 'outro' : minutos]} aoTocar={id => { if (id === 'outro') setOutro(true); else { setOutro(false); setMinutos(id); } }} />
-      {outro && <label className="idi-campo"><span>Quantos minutos</span><input type="number" inputMode="numeric" required min={1} max={600} value={minutos} onChange={event => setMinutos(event.target.value)} /></label>}
+      {outro && <label className="idi-campo ds-campo"><span>Quantos minutos</span><input type="number" inputMode="numeric" required min={1} max={600} value={minutos} onChange={event => setMinutos(event.target.value)} /></label>}
       <p className="idi-nota">Vale quando você marca o estudo sem cronômetro. A sessão tem base {BASE_DE_IDIOMAS}, como os ciclos.</p>
     </section>
     {erro && <p className="idi-erro" role="alert">{erro}</p>}

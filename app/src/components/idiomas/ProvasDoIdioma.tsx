@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CampoDeData } from '@/components/ui/CampoDeData';
-import { Plus, Trash2 } from 'lucide-react';
+import { CalendarCheck, Plus, Trash2 } from 'lucide-react';
 import { useSaidaComVolta } from './desfazer';
 import { Folha } from './Folha';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
@@ -20,11 +20,12 @@ export function ProvasDoIdioma({ idioma }: { idioma: Idioma }) {
   const [editando, setEditando] = useState<Prova | 'nova' | null>(null), hoje = dailyDateKey(new Date());
   const { saindo, apagar } = useSaidaComVolta(id => useAppStore.getState().removeProva(idioma.id, id));
   const provas = provasEmOrdem(idioma, hoje).filter(item => !saindo.includes(item.id)), editada = editando && editando !== 'nova' ? editando : undefined;
-  return <section className="idi-cartao" aria-labelledby="idi-provas">
-    <div className="idi-cartao-topo"><h2 id="idi-provas">Provas e certificados</h2><button type="button" className="ds-elo" onClick={() => setEditando('nova')}><Plus size={16} aria-hidden="true" />Prova</button></div>
+  return <section className="ds-moldura idi-moldura" aria-labelledby="idi-provas">
+    <h2 id="idi-provas" className="ds-titulo-ornado">Provas e certificados</h2>
     {provas.length ? <ul className="idi-provas">{provas.map(prova => <li key={prova.id} data-feita={prova.feita ? '' : undefined}><button type="button" onClick={() => setEditando(prova)}>
       <time dateTime={prova.data}><b>{dia(prova.data, { day: 'numeric' })}</b><small>{dia(prova.data, { month: 'short' })}</small></time><span><strong>{prova.nome}</strong><small>{situacao(prova, hoje)}</small></span></button></li>)}</ul>
-      : <p className="idi-nota">Marque uma prova e veja quanto falta.</p>}
+      : <div className="ds-convite"><i className="ds-convite-medalhao" aria-hidden="true"><CalendarCheck size={26} /></i><p>Marque uma prova e veja quanto falta.</p></div>}
+    <div className="idi-moldura-pe"><button type="button" className="ds-botao" data-tipo={provas.length ? 'secundario' : 'primario'} onClick={() => setEditando('nova')}><Plus size={16} aria-hidden="true" />Prova</button></div>
     <Folha aberta={!!editando} aoFechar={() => setEditando(null)} titulo={editada ? editada.nome : 'Nova prova'} descricao={editada ? 'A data e o que saiu dela.' : 'Por exemplo, JLPT N4, DELE B2 ou TOEFL.'} mostrarDescricao>
       <FormularioDeProva idioma={idioma} prova={editada} hoje={hoje} aoSalvar={() => setEditando(null)} aoRemover={editada ? () => { setEditando(null); apagar(editada.id, 'Prova removida.'); } : undefined} /></Folha>
   </section>;
@@ -37,10 +38,10 @@ function FormularioDeProva({ idioma, prova, hoje, aoSalvar, aoRemover }: { idiom
   return <form className="idi-form" onSubmit={evento => { evento.preventDefault(); const { addProva, updateProva } = useAppStore.getState();
     if (!entrada.data) { setErro('Escolha a data da prova.'); return; }
     try { if (prova) updateProva(idioma.id, prova.id, entrada); else addProva(idioma.id, { nome: entrada.nome, data: entrada.data }); aoSalvar(); } catch (error) { setErro(error instanceof Error ? error.message : 'Não foi possível salvar.'); } }}>
-    <label className="idi-campo"><span>Prova ou certificado</span><input required maxLength={80} value={entrada.nome} onChange={evento => setEntrada({ ...entrada, nome: evento.target.value })} /></label>
-    <label className="idi-campo"><span>Data</span><CampoDeData rotulo="Data" required value={entrada.data} onChange={data => setEntrada({ ...entrada, data })} /></label>
+    <label className="idi-campo ds-campo"><span>Prova ou certificado</span><input required maxLength={80} value={entrada.nome} onChange={evento => setEntrada({ ...entrada, nome: evento.target.value })} /></label>
+    <label className="idi-campo ds-campo"><span>Data</span><CampoDeData rotulo="Data" required value={entrada.data} onChange={data => setEntrada({ ...entrada, data })} /></label>
     {prova && <div className="idi-liga"><span id="idi-prova-feita">Já fiz esta prova</span><button type="button" role="switch" className="ajuste-chave" aria-checked={entrada.feita} aria-labelledby="idi-prova-feita" onClick={() => setEntrada({ ...entrada, feita: !entrada.feita })}><span /></button></div>}
-    {jaFoi && <label className="idi-campo"><span>Resultado</span><input maxLength={80} value={entrada.resultado} onChange={evento => setEntrada({ ...entrada, resultado: evento.target.value, feita: entrada.feita || !!evento.target.value.trim() })} /></label>}
+    {jaFoi && <label className="idi-campo ds-campo"><span>Resultado</span><input maxLength={80} value={entrada.resultado} onChange={evento => setEntrada({ ...entrada, resultado: evento.target.value, feita: entrada.feita || !!evento.target.value.trim() })} /></label>}
     {erro && <p className="idi-erro" role="alert">{erro}</p>}
     <div className="idi-salvar"><button type="submit" className="ds-botao" data-tipo="primario">{prova ? 'Salvar' : 'Guardar prova'}</button></div>
     {aoRemover && <button type="button" className="ds-elo idi-remover" onClick={aoRemover}><Trash2 size={16} aria-hidden="true" />Remover prova</button>}

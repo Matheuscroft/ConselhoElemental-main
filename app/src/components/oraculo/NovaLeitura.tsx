@@ -56,13 +56,13 @@ export function NovaLeitura({ hoje, tiragem, propria, baralhos = [], ultimo, aoA
           <label><input type="radio" name="modo" checked={modo === 'fisica'} onChange={() => setModo('fisica')} /><span>Com o meu baralho</span></label>
         </fieldset>
 
-        {tiragem.versoes.length > 1 && <label className="orac-campo">O que as cartas mostram
+        {tiragem.versoes.length > 1 && <label className="orac-campo ds-campo"><span>O que as cartas mostram</span>
           <Seletor rotulo="O que as cartas mostram" value={versaoAtual.id} onChange={setVersao} opcoes={tiragem.versoes.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>}
 
-        {modo === 'fisica' && ativos.length > 0 && <label className="orac-campo">Com qual baralho
+        {modo === 'fisica' && ativos.length > 0 && <label className="orac-campo ds-campo"><span>Com qual baralho</span>
           <Seletor rotulo="Com qual baralho" value={qual} onChange={setQual} opcoes={[...ativos.map(item => ({ valor: item.id, rotulo: item.nome })), { valor: '', rotulo: 'Sem dizer qual' }]} /></label>}
 
-        {modo === 'fisica' && <label className="orac-campo">Dia da leitura
+        {modo === 'fisica' && <label className="orac-campo ds-campo"><span>Dia da leitura</span>
           <CampoDeData rotulo="Dia da leitura" required max={hoje} value={dia} onChange={setDia} /></label>}
 
         <div>

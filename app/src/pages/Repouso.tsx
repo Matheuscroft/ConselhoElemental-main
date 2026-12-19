@@ -142,15 +142,17 @@ export function Repouso() {
 
   return <AppLayout>
     <div className="elemental-system repouso">
-      <nav aria-label="Navegação do Repouso"><Link className="ds-elo" to={areaHref('terra', AREA_SONO)}><ArrowLeft size={16} aria-hidden="true" />Sono &amp; Recuperação</Link></nav>
-      <header className="repouso-topo">
-        <div><h1>Repouso</h1>
-          <p>Seu sono, noite a noite.</p></div>
+      <nav aria-label="Navegação do Repouso" className="ds-trilha repouso-trilha">
+        <Link className="ds-elo" to={areaHref('terra', AREA_SONO)}><ArrowLeft size={16} aria-hidden="true" />Sono &amp; Recuperação</Link>
         <button type="button" className="repouso-engrenagem" aria-label="Ajustes do Repouso" onClick={() => setAjustes(true)}><Settings2 size={20} aria-hidden="true" /></button>
+      </nav>
+      <header className="ds-topo-guia">
+        <h1>Repouso</h1>
+        <p>Seu sono, noite a noite.</p>
       </header>
       <Abas base={id} rotulo="Seções do Repouso" ativa={aba} aoMudar={irParaAba} abas={[{ id: 'noite', rotulo: 'Noite' }, { id: 'historico', rotulo: 'Histórico' }]} />
       <p className="repouso-mensagem" role="status">{mensagem}</p>
-      {aba === 'noite' ? <div role="tabpanel" aria-labelledby={`${id}-aba-noite`}>
+      {aba === 'noite' ? <div role="tabpanel" aria-labelledby={`${id}-aba-noite`} className="repouso-painel">
       <Dica chave="repouso-vela">Ao deitar, toque em “Vou dormir”. De manhã, “Acordei” preenche os horários.</Dica>
 
       <section aria-labelledby={`${id}-dias`} className="repouso-dias">
@@ -178,11 +180,9 @@ export function Repouso() {
         </div>
       </aside>}
 
-      <section aria-labelledby={`${id}-dia`} className="repouso-palco">
-        <div className="repouso-palco-cabeca">
-          <h2 id={`${id}-dia`}>{rotuloDoDia(selecionado, hoje)}</h2>
-          {selecionado !== hoje && <button type="button" className="ds-elo" onClick={() => { setFimDaFaixa(new Date()); escolher(hoje); }}>Ir para hoje</button>}
-        </div>
+      <section aria-labelledby={`${id}-dia`} className="ds-moldura repouso-palco">
+        <h2 id={`${id}-dia`} className="ds-titulo-ornado">{rotuloDoDia(selecionado, hoje)}</h2>
+        {selecionado !== hoje && <button type="button" className="ds-elo" onClick={() => { setFimDaFaixa(new Date()); escolher(hoje); }}>Ir para hoje</button>}
         <RelogioDaNoite key={`${selecionado}-${noite?.id ?? ''}`} minutos={previa?.minutos ?? noite?.minutos ?? 0} meta={metaDoDia}
           inicio={previa ? minutoDoDia(previa.inicio) : noite ? minutoDoDia(new Date(noite.inicio)) : null}
           fim={previa ? minutoDoDia(previa.fim) : noite ? minutoDoDia(new Date(noite.fim)) : null}
@@ -192,12 +192,17 @@ export function Repouso() {
           <button type="button" className="ds-botao" data-tipo="primario" onClick={salvarRascunho}><Check size={16} aria-hidden="true" />{noite ? 'Salvar correção' : 'Salvar a noite'}</button>
           <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setRascunho(null)}>Cancelar</button>
         </div>}
-        {!previa && <p className="repouso-situacao" data-meta={noite ? (bateuAMeta(noite) ? 'sim' : 'nao') : undefined}>{situacao}</p>}
+        {!previa && !noite && podeRegistrar
+          ? <div className="ds-convite">
+            <i className="ds-convite-medalhao" aria-hidden="true"><Moon size={26} /></i>
+            <p className="repouso-situacao">{situacao}</p>
+            <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setForm({ tipo: 'noite' })}><Plus size={16} aria-hidden="true" />Registrar a noite</button>
+          </div>
+          : !previa && <p className="repouso-situacao" data-meta={noite ? (bateuAMeta(noite) ? 'sim' : 'nao') : undefined}>{situacao}</p>}
         {podeRegistrar
-          ? <div className="repouso-acoes">
-            {!noite && !previa && <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setForm({ tipo: 'noite' })}><Plus size={16} aria-hidden="true" />Registrar a noite</button>}
+          ? <div className="ds-topo-acoes repouso-acoes">
             {selecionado === hoje && !deitouEm && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { deitar(); setDeitouEm(new Date()); setMensagem(''); }}><Moon size={16} aria-hidden="true" />Vou dormir</button>}
-            <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setForm({ tipo: 'cochilo' })}><Plus size={16} aria-hidden="true" />Cochilo</button>
+            <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setForm({ tipo: 'cochilo' })}><Plus size={16} aria-hidden="true" />Cochilo</button>
           </div>
           : <p className="repouso-dica">Dá para registrar até {DIAS_PARA_TRAS} dias atrás.</p>}
       </section>
@@ -210,9 +215,9 @@ export function Repouso() {
       </aside>}
 
       {!ciclo && <button type="button" className="ds-elo repouso-sem-ciclo" onClick={() => setAjustes(true)}>Fora dos Ciclos: registrar não soma pontos</button>}
-      </div> : <div role="tabpanel" aria-labelledby={`${id}-aba-historico`}>
-      <section aria-labelledby={`${id}-barras`}>
-        <div className="ds-secao"><h2 id={`${id}-barras`}>Últimos 30 dias</h2></div>
+      </div> : <div role="tabpanel" aria-labelledby={`${id}-aba-historico`} className="repouso-painel">
+      <section aria-labelledby={`${id}-barras`} className="ds-moldura">
+        <h2 id={`${id}-barras`} className="ds-titulo-ornado">Últimos 30 dias</h2>
         <LuasDoMes registros={registros} meta={meta} escolhido={selecionado} aoEscolher={abrirDia} />
         <p className="repouso-dica">Lua cheia é meta batida.</p>
         {costume && <dl className="repouso-ritmo" aria-label={`Seu ritmo nos últimos 30 dias`}>
@@ -222,8 +227,8 @@ export function Repouso() {
         </dl>}
       </section>
 
-      <section aria-labelledby={`${id}-curtas`}>
-        <div className="ds-secao"><h2 id={`${id}-curtas`}>Noites abaixo da meta</h2></div>
+      <section aria-labelledby={`${id}-curtas`} className="ds-moldura">
+        <h2 id={`${id}-curtas`} className="ds-titulo-ornado">Noites abaixo da meta</h2>
         <div className="repouso-marcos">{([['Últimos 7 dias', semana], ['Últimos 30 dias', mes]] as const).map(([titulo, resumo]) =>
           <div key={titulo} className="repouso-marco">
             <small>{titulo}</small>

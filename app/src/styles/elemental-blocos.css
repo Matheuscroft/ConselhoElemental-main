@@ -492,3 +492,5 @@
 .ds-convite .ds-botao { min-inline-size: min(100%, 220px); }
 .ds-convite-medalhao { position: relative; display: grid; place-items: center; inline-size: 64px; block-size: 64px; border-radius: 50%; color: #f0dca8; background: radial-gradient(circle at 50% 35%, rgb(52 66 96), rgb(14 21 34) 70%); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .6), 0 0 0 2px #9c7f45, 0 0 0 4px rgb(var(--el-canvas)), 0 0 0 5px rgb(var(--el-gold) / .35), 0 0 24px rgb(var(--el-gold) / .22); }
 .ds-convite-medalhao > svg { inline-size: 26px; block-size: 26px; }
+/* Trilha: o caminho de volta à esquerda e, se houver, o botão de ajustes ou de privacidade à direita. */
+.ds-trilha { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-inline-size: 0; }

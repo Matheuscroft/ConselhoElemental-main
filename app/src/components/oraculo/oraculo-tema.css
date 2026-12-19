@@ -58,9 +58,6 @@
 @keyframes orac-chama { 0%, 100% { transform: none; } 30% { transform: scale(.9, 1.12) skewX(-3deg); } 65% { transform: scale(1.06, .92) skewX(3deg); } }
 
 /* ---------- O resto da página no mesmo tom ---------- */
-.orac .orac-abas { border-radius: 999px; }
-.orac .orac-abas [role="tab"] { border-radius: 999px; }
-.orac .orac-abas [role="tab"][data-state="active"] { color: var(--latao); }
 .orac .orac-do-dia { margin-bottom: 24px; border: 1px solid rgb(var(--el-gold) / .3); background: linear-gradient(#1f1a3b, #161433); }
 
 @media (prefers-reduced-motion: reduce) { .orac-velas-chama, .orac-velas-fumaca { animation: none; } }

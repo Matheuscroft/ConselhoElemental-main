@@ -20,9 +20,6 @@
 .orac .ds-elo:disabled { opacity: .45; cursor: default; }
 .orac-rodape { margin-top: 32px !important; padding-top: 16px; border-top: 1px solid var(--fio); }
 
-.orac .orac-abas { width: 100%; height: auto; display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 20px; padding: 4px; background: rgb(var(--el-surface) / .7); border: 1px solid var(--fio); border-radius: 16px; }
-.orac .orac-abas [role="tab"] { min-height: 44px; border-radius: 12px; color: rgb(var(--el-muted)); }
-.orac .orac-abas [role="tab"][data-state="active"] { color: var(--latao); background: rgb(var(--el-gold) / .1); }
 
 /* ---------- Campos ---------- */
 .orac-campo { display: grid; gap: 6px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
@@ -219,7 +216,8 @@
 .orac-no-dia { margin: 0; }
 .orac-ceu-lista li { display: grid; gap: 2px; justify-content: stretch; }
 /* O modo estudo (ADR-014, fase 4). */
-.orac-estudar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--fio); border-radius: 16px; }
+.orac .ds-abas-guia { margin-bottom: 20px; }
+.orac-estudar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; }
 .orac-estudar p { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); line-height: 1.45; }
 .orac-estudar strong { display: block; font-size: var(--ds-text-body); color: var(--latao); }
 .orac-estudar .ds-botao { flex: none; }

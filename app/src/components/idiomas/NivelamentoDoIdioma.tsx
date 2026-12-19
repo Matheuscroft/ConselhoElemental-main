@@ -23,8 +23,8 @@ export function NivelamentoDoIdioma({ idioma }: { idioma: Idioma }) {
   const [aberta, setAberta] = useState(false), { guardarNivelamentoEmCurso } = useAppStore.getState();
   const curso = idioma.nivelamentoEmCurso ?? null, feitos = idioma.nivelamentos ?? [], ultimo = feitos[0], respondidas = Object.keys(curso?.respostas ?? {}).length;
   const descartar = () => { guardarNivelamentoEmCurso(idioma.id, null); toast('Teste descartado.', { action: { label: 'Desfazer', onClick: () => guardarNivelamentoEmCurso(idioma.id, curso) } }); };
-  return <section className="idi-cartao" aria-labelledby="idi-nivelamento">
-    <div className="idi-cartao-topo"><h2 id="idi-nivelamento">Teste de nível</h2>{ultimo && <small>{dataBr(ultimo.dia)}</small>}</div>
+  return <section className="ds-moldura idi-moldura" aria-labelledby="idi-nivelamento">
+    <h2 id="idi-nivelamento" className="ds-titulo-ornado">Teste de nível</h2>{ultimo && <p className="idi-nota idi-centro">{dataBr(ultimo.dia)}</p>}
     {ultimo ? <p className="idi-nivel">{nomeDoNivel(idioma, ultimo.nivel)}<small>{feitos[1] ? `antes, ${nomeDoNivel(idioma, feitos[1].nivel)} em ${dataBr(feitos[1].dia)}` : 'estimativa'}</small></p>
       : <p className="idi-nota">Não sabe por qual andar começar? O teste sobe de nível com você e para quando aperta.</p>}
     <div className="idi-par"><button type="button" className="ds-botao" data-tipo={curso || !ultimo ? 'primario' : 'secundario'} onClick={() => setAberta(true)}>{curso ? (respondidas ? `Continuar da pergunta ${respondidas + 1}` : 'Continuar o teste') : ultimo ? 'Refazer o teste' : 'Fazer o teste'}</button>

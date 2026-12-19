@@ -20,6 +20,6 @@ export function Anotacao({ rotulo, valor = '', aoMudar, linhas = 2 }: { rotulo: 
     document.addEventListener('visibilitychange', aoEsconder);
     return () => { document.removeEventListener('visibilitychange', aoEsconder); gravarPendente(); };
   }, []);
-  return <label className="orac-campo">{rotulo}
+  return <label className="orac-campo ds-campo"><span>{rotulo}</span>
     <textarea rows={linhas} maxLength={LIMITES.anotacao} value={texto} onChange={event => setTexto(event.target.value)} onBlur={gravar} /></label>;
 }

@@ -57,8 +57,8 @@ export function FichaDoLivro({ livro, daVez, nomeDaAreaSecundaria, aoFechar, aoM
         </ul>}
 
         <div className="ficha-acoes">
-          {!daVez && !terminado && <button type="button" className="bib-fita" onClick={() => aoColocarNosCiclos(livro)}><BookOpen size={16} aria-hidden="true" />Colocar nos Ciclos</button>}
-          {terminado && <button type="button" className="bib-fita" onClick={() => aoReler(livro)}><RotateCcw size={16} aria-hidden="true" />Reler</button>}
+          {!daVez && !terminado && <button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoColocarNosCiclos(livro)}><BookOpen size={16} aria-hidden="true" />Colocar nos Ciclos</button>}
+          {terminado && <button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoReler(livro)}><RotateCcw size={16} aria-hidden="true" />Reler</button>}
           <div className="biblioteca-acoes">
             <button type="button" className="ds-elo" onClick={() => aoEditar(livro)}><PencilLine size={16} aria-hidden="true" />Editar</button>
             <button type="button" className="ds-elo" onClick={() => aoRemover(livro)}><Trash2 size={16} aria-hidden="true" />Remover</button>

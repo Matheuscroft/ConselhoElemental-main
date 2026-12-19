@@ -52,9 +52,9 @@ function Pagina({ idioma, aoRemover }: { idioma: Idioma; aoRemover: (aviso: stri
   return <>
     <div className="elemental-system idiomas">
       {nivel ? <AndarAberto key={nivel} idioma={idioma} nivel={nivel} aoIr={irAoAndar} aoEstudar={comecar} /> : <>
-        <nav aria-label="Navegação de Idiomas"><Link className="ds-elo" to="/idiomas"><ArrowLeft size={16} aria-hidden="true" />Idiomas</Link></nav>
-        <header className="repouso-topo idi-topo"><div><h1>{idioma.nome}</h1>{saudacao ? <p lang={idioma.codigo ?? undefined}>{saudacao.ola}</p> : idioma.motivo && <p>{idioma.motivo}</p>}</div>
-          <button type="button" className="repouso-engrenagem" aria-label={`Ajustes de ${idioma.nome}`} onClick={() => setAjustes(true)}><Settings2 size={20} aria-hidden="true" /></button></header>
+        <nav className="ds-trilha" aria-label="Navegação de Idiomas"><Link className="ds-elo" to="/idiomas"><ArrowLeft size={16} aria-hidden="true" />Idiomas</Link>
+          <button type="button" className="idi-engrenagem" aria-label={`Ajustes de ${idioma.nome}`} onClick={() => setAjustes(true)}><Settings2 size={20} aria-hidden="true" /></button></nav>
+        <header className="ds-topo-guia idi-topo"><h1>{idioma.nome}</h1>{saudacao ? <p lang={idioma.codigo ?? undefined}>{saudacao.ola}</p> : idioma.motivo && <p>{idioma.motivo}</p>}</header>
         <Abas base={base} rotulo={`Seções de ${idioma.nome}`} abas={abas} ativa={aba} aoMudar={qual => setBusca(qual === 'torre' ? {} : { aba: qual }, { replace: true })} />
         <div role="tabpanel" aria-labelledby={`${base}-aba-${aba}`} className="idi-painel" key={aba}>
           {aba === 'torre' && <TorreDoIdioma idioma={idioma} aoAbrir={irAoAndar} aoEstudar={comecar} aoMontarCiclo={() => setPlanejando(true)} />}

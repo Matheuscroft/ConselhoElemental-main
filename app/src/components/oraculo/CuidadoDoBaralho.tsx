@@ -33,7 +33,7 @@ export function CuidadoDoBaralho({ cuidados, baralhos = [], hoje, aoRegistrar, a
     <div className="ds-secao" data-nivel="2"><h2 id={`${id}-titulo`}>Cuidado do baralho</h2></div>
     <p className="orac-nota">Para quem lê com um baralho físico: anote quando limpou, consagrou ou deixou o baralho descansar. Se quiser um lembrete, crie um ciclo comum.</p>
 
-    {ativos.length > 0 && <label className="orac-campo">Baralho
+    {ativos.length > 0 && <label className="orac-campo ds-campo"><span>Baralho</span>
       <Seletor rotulo="Baralho" value={qual} onChange={setQual} opcoes={[...ativos.map(item => ({ valor: item.id, rotulo: item.nome })), { valor: '', rotulo: 'Sem dizer qual' }]} /></label>}
     <dl className="orac-cuidado-ultimos">
       {TIPOS_DE_CUIDADO.map(item => <div key={item.id}>
@@ -50,9 +50,9 @@ export function CuidadoDoBaralho({ cuidados, baralhos = [], hoje, aoRegistrar, a
         </label>)}
       </fieldset>
       <p className="orac-nota">{TIPOS_DE_CUIDADO.find(item => item.id === tipo)!.texto}</p>
-      <label className="orac-campo">Dia
+      <label className="orac-campo ds-campo"><span>Dia</span>
         <CampoDeData rotulo="Dia" required max={hoje} value={dia} onChange={setDia} /></label>
-      <label className="orac-campo">Nota (opcional)
+      <label className="orac-campo ds-campo"><span>Nota (opcional)</span>
         <textarea rows={2} maxLength={LIMITE_DA_NOTA_DO_CUIDADO} value={nota} onChange={event => setNota(event.target.value)} placeholder={tipo === 'descanso' ? 'Até quando, e por quê' : 'Como foi'} /></label>
       {erro && <p className="orac-erro" role="alert">{erro}</p>}
       <button type="submit" className="ds-botao" data-tipo="primario">Registrar {nomeDoCuidado(tipo).toLowerCase()}</button>

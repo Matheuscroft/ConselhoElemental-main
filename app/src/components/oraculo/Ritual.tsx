@@ -24,7 +24,7 @@ export function RitualDeAbertura({ perguntaInicial, rotuloFinal, aoTerminar, aoC
   return <section className="orac-ritual" aria-label="Ritual de leitura">
     <Cabeca etapa="pergunta" />
     <p>{etapaDoRitual('pergunta').texto}</p>
-    <label className="orac-campo">Sua pergunta (opcional)
+    <label className="orac-campo ds-campo"><span>Sua pergunta (opcional)</span>
       <textarea rows={3} maxLength={LIMITES.pergunta} value={pergunta} onChange={event => setPergunta(event.target.value)} placeholder="O que preciso enxergar sobre…" /></label>
     <div className="orac-ideias" role="group" aria-label="Ideias de pergunta">
       {IDEIAS_DE_PERGUNTA.map(ideia => <button key={ideia} type="button" className="ds-elo" onClick={() => setPergunta(ideia)}>{ideia}</button>)}

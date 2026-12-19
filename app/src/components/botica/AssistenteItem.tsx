@@ -80,7 +80,7 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
   </div>;
 
   const telaNome = <>
-    <label>Nome (como você chama)<input autoFocus required maxLength={LIMITES.nomeMax} value={r.nome} onChange={event => aoMudar({ nome: event.target.value })} /></label>
+    <label className="ds-campo"><span>Nome (como você chama)</span><input autoFocus required maxLength={LIMITES.nomeMax} value={r.nome} onChange={event => aoMudar({ nome: event.target.value })} /></label>
     <div role="radiogroup" aria-label="Categoria" className="botica-formatos">
       {CATEGORIAS.map(c => <button key={c.valor} type="button" role="radio" aria-checked={r.categoria === c.valor} className="ds-elo" onClick={() => aoMudar({ categoria: c.valor as CategoriaBotica })}>{c.rotulo}</button>)}
     </div>
@@ -122,16 +122,16 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
     {!r.necessario && <>
       <RecurrenceEditor value={r.agenda} onChange={agenda => aoMudar({ agenda })} semHorario referenceDate={new Date(`${r.inicio}T12:00:00`)} />
       <div className="botica-form-duas">
-        <label>Início<CampoDeData rotulo="Início" required value={r.inicio} onChange={inicio => {
+        <label className="ds-campo"><span>Início</span><CampoDeData rotulo="Início" required value={r.inicio} onChange={inicio => {
           const dias = Number(r.duracao);
           // Com duração definida, mudar o início leva a data final junto.
           aoMudar({ inicio, ...(r.duracao && fimPorDuracao(inicio, dias) ? { fim: fimPorDuracao(inicio, dias)! } : {}) });
         }} /></label>
-        <label>Duração (dias, opcional)<input type="number" inputMode="numeric" min={1} max={366} placeholder="ex.: 10" value={r.duracao} onChange={event => {
+        <label className="ds-campo"><span>Duração (dias, opcional)</span><input type="number" inputMode="numeric" min={1} max={366} placeholder="ex.: 10" value={r.duracao} onChange={event => {
           const valor = event.target.value, fim = valor ? fimPorDuracao(r.inicio, Number(valor)) : '';
           aoMudar({ duracao: valor, fim: fim ?? r.fim });
         }} /></label>
-        <label>Termina em<CampoDeData rotulo="Termina em" value={r.fim} min={r.inicio} onChange={fim => {
+        <label className="ds-campo"><span>Termina em</span><CampoDeData rotulo="Termina em" value={r.fim} min={r.inicio} onChange={fim => {
           aoMudar({ fim, duracao: fim ? String(duracaoEmDias(r.inicio, fim) ?? '') : '' });
         }} /></label>
       </div>
@@ -151,12 +151,12 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
 
   const telaEstoque = <>
     {forma.contavel
-      ? <label>Doses restantes ({forma.plural}, opcional)<input inputMode="decimal" placeholder="Quanto você tem agora" value={r.estoque} onChange={event => aoMudar({ estoque: event.target.value })} /></label>
+      ? <label className="ds-campo"><span>Doses restantes ({forma.plural}, opcional)</span><input inputMode="decimal" placeholder="Quanto você tem agora" value={r.estoque} onChange={event => aoMudar({ estoque: event.target.value })} /></label>
       : <p className="botica-limites">Este tipo não se conta em unidades. Depois de usar, anote quando abrir e quando acabar cada frasco: o app aprende quanto dura e avisa antes.</p>}
     <label className="botica-check"><input type="checkbox" checked={r.lembrar} onChange={event => aoMudar({ lembrar: event.target.checked })} /> Lembrete de reabastecimento</label>
-    {r.lembrar && <label>Avisar quando durar menos de (dias)<input type="number" min={LIMITES.avisoMinDias} max={LIMITES.avisoMaxDias} value={r.avisoDias} onChange={event => aoMudar({ avisoDias: event.target.value })} /></label>}
-    <label>Validade da embalagem (opcional)<CampoDeData rotulo="Validade da embalagem" value={r.validade} onChange={validade => aoMudar({ validade })} /></label>
-    <label>Instruções curtas (opcional)<input maxLength={LIMITES.textoMax} value={r.instrucoes} onChange={event => aoMudar({ instrucoes: event.target.value })} /></label>
+    {r.lembrar && <label className="ds-campo"><span>Avisar quando durar menos de (dias)</span><input type="number" min={LIMITES.avisoMinDias} max={LIMITES.avisoMaxDias} value={r.avisoDias} onChange={event => aoMudar({ avisoDias: event.target.value })} /></label>}
+    <label className="ds-campo"><span>Validade da embalagem (opcional)</span><CampoDeData rotulo="Validade da embalagem" value={r.validade} onChange={validade => aoMudar({ validade })} /></label>
+    <label className="ds-campo"><span>Instruções curtas (opcional)</span><input maxLength={LIMITES.textoMax} value={r.instrucoes} onChange={event => aoMudar({ instrucoes: event.target.value })} /></label>
     {(r.categoria === 'suplemento' || r.mesa) && <CampoDaMesa valor={r.mesa} aoMudar={mesa => aoMudar({ mesa })} />}
   </>;
 
@@ -206,7 +206,7 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
     <div className="botica-form-acoes">
       {rapido && ultima && <button type="button" className="ds-elo bot-personalizar" onClick={() => { setRapido(false); ir('aparencia'); }}><Sparkles size={16} aria-hidden="true" />Personalizar cor, frequência e estoque</button>}
       {indice > 0 ? <button type="button" className="ds-elo" onClick={voltar}><ArrowLeft size={16} aria-hidden="true" />Voltar</button> : <button type="button" className="ds-elo" onClick={aoCancelar}>Cancelar</button>}
-      <button type="submit" className="ds-elo botica-avancar bot-tomar">{ultima ? <><Check size={16} aria-hidden="true" />Salvar item</> : <>Continuar<ArrowRight size={16} aria-hidden="true" /></>}</button>
+      <button type="submit" className="ds-botao botica-avancar" data-tipo="primario">{ultima ? <><Check size={16} aria-hidden="true" />Salvar item</> : <>Continuar<ArrowRight size={16} aria-hidden="true" /></>}</button>
     </div>
   </form>;
 }

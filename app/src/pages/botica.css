@@ -1,10 +1,8 @@
 /* Botica: doses do dia, itens e estoque em blocos ds-*. Acento: terra. */
 .botica { --botica: var(--element-terra, rgb(var(--el-gold))); container-type: inline-size; color: rgb(var(--el-text)); padding-bottom: 16px; }
-.botica :is(a, button, input, select):focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
+.botica :is(a, button):focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
 .botica-voltar { display: flex; justify-content: space-between; gap: 12px; }
-.botica-topo { margin: 8px 0 var(--ds-ritmo-secao); }
-.botica-topo h1 { margin: 0 0 6px; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; }
-.botica-topo p, .botica-vazio, .botica-limites, .botica-estoque-nota { margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+.botica-limites, .botica-estoque-nota { margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
 .botica-limites { margin-top: var(--ds-ritmo-secao); }
 .botica-mensagem { min-height: 1.5em; margin: 0 0 8px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .botica-mensagem[data-erro] { color: rgb(var(--el-gold)); }
@@ -28,7 +26,7 @@
 .botica-filtros { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 10px; }
 .botica-filtros input[type='search'] { flex: 1 1 220px; }
 
-.botica :is(input:not([type='checkbox']), select) { min-height: 44px; padding: 8px 12px; color: inherit; background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control); }
+:where(.botica) :is(input:not([type='checkbox']), select) { min-height: 44px; padding: 8px 12px; color: inherit; background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control); }
 .botica-form { display: grid; gap: 12px; margin-top: var(--ds-ritmo-secao); padding: 16px; border: 1px solid color-mix(in srgb, var(--botica) 40%, transparent); border-radius: var(--ds-radius-panel); background: var(--ds-surface-raised); }
 .botica-form h2 { margin: 0; }
 .botica-form label { display: grid; gap: 6px; font-size: var(--ds-text-small); }
@@ -97,8 +95,8 @@
 /* Janela de cadastro e edição: voa por cima da página, com véu e foco preso (Radix). */
 .botica-veu { position: fixed; inset: 0; z-index: 60; background: rgb(4 6 12 / .72); animation: botica-veu .2s ease-out both; }
 .botica-modal { position: fixed; z-index: 61; left: 50%; top: 50%; box-sizing: border-box; width: min(560px, calc(100vw - 24px)); max-height: min(92dvh, 860px); overflow-y: auto; overscroll-behavior: contain; padding: 0;
-  transform: translate(-50%, -50%); background: rgb(var(--el-canvas)); border: 1px solid color-mix(in srgb, var(--botica) 45%, transparent); border-radius: var(--ds-radius-panel);
-  box-shadow: 0 28px 90px rgb(0 0 0 / .65); animation: botica-voa .3s cubic-bezier(.2, .9, .25, 1.08) both; }
+  transform: translate(-50%, -50%); background: rgb(var(--el-canvas)); border-radius: 0;
+  animation: botica-voa .3s cubic-bezier(.2, .9, .25, 1.08) both; }
 .botica-modal .botica-form { margin: 0; border: 0; border-radius: 0; background: transparent; }
 .botica-modal .botica-form > h2 { padding-inline-end: 44px; }
 .botica-fechar { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 40px; height: 40px; color: inherit; cursor: pointer; background: transparent; border: 1px solid rgb(var(--el-muted) / .35); border-radius: 50%; }
@@ -125,7 +123,7 @@
 .botica-passo-topo { display: grid; gap: 8px; padding-inline-end: 44px; }
 .botica-passo-numero { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
 .botica-progresso { display: flex; gap: 4px; }
-.botica-progresso span { flex: 1 1 0; height: 4px; border-radius: 2px; background: rgb(var(--el-muted) / .3); }
+.botica-progresso span { flex: 1 1 0; height: 4px; border-radius: 0; background: rgb(var(--el-muted) / .3); }
 .botica-progresso span[data-feito] { background: var(--botica); }
 .botica-passo-titulo { margin: 4px 0 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.2; }
 .botica-passo-dica { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
@@ -164,15 +162,7 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
     radial-gradient(rgb(var(--el-gold) / .4) 1px, transparent 1.6px) 0 0 / 44px 44px;
   -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 40%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0, #000 40%, transparent 100%); }
 
-.bot-cabeca { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-block-end: 10px; }
-.bot-cabeca > div { min-width: 0; }
-.bot-cabeca h1 { letter-spacing: .04em; color: var(--bot-ouro-claro); }
-.bot-cabeca p { max-inline-size: 30ch; }
 .bot-rotulo { display: block; margin-block-end: 4px; font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--bot-ouro); }
-.bot-filete { position: relative; block-size: 1px; margin: 0 0 var(--ds-ritmo-secao); background: linear-gradient(90deg, var(--bot-ouro), rgb(var(--el-gold) / .1)); }
-.bot-filete::after { content: ''; position: absolute; inset-block-start: -3px; inset-inline-start: 0; inline-size: 7px; block-size: 7px; background: var(--bot-ouro); transform: rotate(45deg); }
-.bot-medalhao { display: grid; place-items: center; flex: none; inline-size: 48px; block-size: 48px; border-radius: 50%; cursor: pointer; color: var(--bot-ouro-claro); background: radial-gradient(circle at 35% 30%, #1f4a3a, #0d1c17); border: 2px solid var(--bot-ouro-escuro); box-shadow: 0 0 0 3px rgb(var(--el-canvas)), 0 0 0 4px rgb(var(--el-gold) / .3), 0 6px 14px -4px #000a; }
-.bot-medalhao:active { transform: scale(.94); }
 
 /* O resumo do dia: um anel de esmeralda que fecha em ouro quando tudo foi tomado. */
 .bot-hoje { display: flex; align-items: center; gap: 14px; margin-block-end: 6px; padding: 14px 16px; border: 1px solid var(--bot-ouro-escuro); border-radius: var(--ds-radius-panel);
@@ -186,17 +176,12 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
 .bot-hoje[data-completo] .bot-anel { background: conic-gradient(var(--bot-ouro), var(--bot-ouro-claro), var(--bot-ouro)); }
 
 /* Títulos de seção com o traço de ouro, como no resto do grimório. */
-.bot-pagina .ds-secao h2 { font-family: var(--ds-font-heading); letter-spacing: .06em; }
-.bot-pagina .ds-secao h2::after { content: ''; display: block; inline-size: 36px; block-size: 2px; margin-block-start: 6px; background: linear-gradient(90deg, var(--bot-ouro), transparent); }
 
 /* Os dias: runas que rolam de lado, a escolhida com aro de ouro. */
-.botica-cartao { flex-basis: 66px; border-radius: 14px; border-color: rgb(var(--el-gold) / .28); background: linear-gradient(180deg, rgb(var(--el-gold) / .06), transparent), rgb(var(--el-canvas) / .6); }
+.botica-cartao { flex-basis: 66px; border-radius: 12px; border-color: rgb(var(--el-gold) / .28); background: linear-gradient(180deg, rgb(var(--el-gold) / .06), transparent), rgb(var(--el-canvas) / .6); }
 .botica-cartao[aria-pressed='true'] { border-color: var(--bot-ouro); background: linear-gradient(180deg, rgb(var(--el-gold) / .24), rgb(var(--el-gold) / .06)); box-shadow: 0 0 14px -4px rgb(var(--el-gold) / .5); }
 .botica-cartao[aria-pressed='true'] strong { color: var(--bot-ouro-claro); }
 .botica-cartao[data-estado='ok'] span { color: var(--bot-verde); font-weight: 700; }
-.bot-pagina .ds-secao [role='group'] { gap: 4px; }
-.bot-pagina .ds-secao [role='group'] .ds-elo { min-block-size: 44px; padding-inline: 14px; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 999px; text-decoration: none; }
-.bot-pagina .ds-secao [role='group'] [aria-pressed='true'] { color: var(--bot-ouro-claro); border-color: var(--bot-ouro); background: linear-gradient(180deg, rgb(var(--el-gold) / .22), rgb(var(--el-gold) / .06)); }
 .botica-adesao-resumo strong { color: var(--bot-ouro-claro); font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); }
 
 /* O frasco: o ícone do item num medalhão escuro com aro de ouro. */
@@ -216,9 +201,6 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
 .botica-dose[data-estado='esquecida'] { border-color: rgb(var(--el-gold) / .7); }
 .botica-dose .botica-acoes { gap: 4px 10px; align-items: center; }
 .botica-dose .botica-acoes > .ds-elo { min-block-size: 44px; }
-.bot-tomar { padding-inline: 20px; color: #e8f7dc; font-family: var(--ds-font-heading); font-weight: 600; letter-spacing: .05em; border: 1px solid var(--bot-ouro) !important; border-radius: 999px; text-decoration: none;
-  background: linear-gradient(180deg, #2f7a55, #1a4631); box-shadow: inset 0 1px 0 #ffffff33, 0 4px 12px -4px #000c; }
-.bot-tomar:active { transform: translateY(1px); }
 
 /* Os itens: o receituário, com moldura dupla e o nível do frasco. */
 .botica-item { position: relative; padding: 16px; border: 1px solid var(--bot-ouro-escuro); gap: 10px;
@@ -229,19 +211,17 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
 .botica-item .botica-acoes .ds-elo, .botica-estoque .ds-elo { min-block-size: 44px; }
 .botica-estoque { border-block-start-color: rgb(var(--el-gold) / .2); }
 .botica-estoque > span:first-child strong { font-family: var(--ds-font-heading); font-weight: 500; color: var(--bot-ouro-claro); }
-.bot-nivel { display: block; block-size: 8px; border-radius: 999px; overflow: hidden; background: rgb(var(--el-muted) / .22); box-shadow: inset 0 0 0 1px rgb(var(--el-gold) / .22); }
+.bot-nivel { display: block; block-size: 8px; border-radius: 16px; overflow: hidden; background: rgb(var(--el-muted) / .22); box-shadow: inset 0 0 0 1px rgb(var(--el-gold) / .22); }
 .bot-nivel::before { content: ''; display: block; inline-size: var(--nivel); block-size: 100%; border-radius: inherit; background: linear-gradient(90deg, #2f9e6a, var(--bot-verde)); }
 .botica-estoque[data-aviso] .bot-nivel::before { background: linear-gradient(90deg, var(--bot-ouro-escuro), var(--bot-ouro)); }
-.botica-filtros input[type='search'] { border-radius: 999px; padding-inline: 16px; }
+.botica-filtros input[type='search'] { border-radius: 16px; padding-inline: 16px; }
 
 /* Janela de cadastro com o mesmo aro de ouro; o limite de uso fecha a página com discrição. */
-.botica-modal { border-color: var(--bot-ouro-escuro); box-shadow: 0 28px 90px rgb(0 0 0 / .65), 0 0 0 3px rgb(var(--el-canvas)), 0 0 0 4px rgb(var(--el-gold) / .25); }
 .bot-pagina .botica-limites { padding-block-start: 12px; border-block-start: 1px solid rgb(var(--el-gold) / .18); }
-@media (prefers-reduced-motion: reduce) { .bot-medalhao:active, .bot-tomar:active { transform: none; } }
 /* O assistente de cadastro segue o mesmo ouro: título, progresso e escolha. */
 .botica-passo-titulo { color: var(--bot-ouro-claro); letter-spacing: .04em; }
 .botica-progresso span[data-feito] { background: linear-gradient(90deg, var(--bot-ouro-escuro), var(--bot-ouro)); }
-.botica-tipo { border-radius: 14px; }
+.botica-tipo { border-radius: 12px; }
 .botica-tipo[aria-checked='true'] { border-color: var(--bot-ouro); background: linear-gradient(180deg, rgb(var(--el-gold) / .22), rgb(var(--el-gold) / .06)); }
 
 /* Segunda mão: o frasco maior, com a sombra do desenho, e o acabamento do que sobrava simples. */
@@ -250,13 +230,11 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
 .botica-aparencia-topo .botica-pilula, .botica-revisao-topo .botica-pilula { filter: drop-shadow(0 3px 3px #000a); }
 .bot-dose-corpo, .bot-item-id { gap: 14px; }
 .botica-filtros { align-items: stretch; }
-.botica-filtros label { display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; padding-inline: 14px; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 999px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); cursor: pointer; }
+.botica-filtros label { display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; padding-inline: 14px; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 16px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); cursor: pointer; }
 .botica-filtros input[type='checkbox'] { accent-color: var(--bot-ouro); inline-size: 18px; block-size: 18px; }
 .botica-mensagem:not(:empty) { padding: 10px 14px; border: 1px solid rgb(var(--el-gold) / .35); border-radius: var(--ds-radius-control); background: rgb(var(--el-gold) / .08); color: var(--bot-ouro-claro); }
 .botica-mensagem[data-erro]:not(:empty) { border-color: var(--bot-ouro); }
-.botica-vazio { padding: 18px 16px; text-align: center; border: 1px dashed rgb(var(--el-gold) / .35); border-radius: var(--ds-radius-panel); }
 .botica-lista { border-color: var(--bot-ouro-escuro); background: linear-gradient(180deg, rgb(var(--el-gold) / .06), transparent), rgb(var(--el-canvas) / .6); }
-.botica-validade, .botica-aviso-item { padding: 6px 12px; border-radius: 999px; border: 1px solid rgb(var(--el-gold) / .3); inline-size: fit-content; max-inline-size: 100%; }
 .botica-doses, .botica-itens { gap: 14px; }
 @media (hover: hover) { .botica-item:hover, .botica-dose.ds-linha:hover { border-color: var(--bot-ouro); } }
 
@@ -267,7 +245,6 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
     radial-gradient(circle at 10% 88%, transparent 0 70px, rgb(var(--el-gold) / .2) 70px 71px, transparent 71px 100px, color-mix(in srgb, var(--bot-verde) 24%, transparent) 100px 101px, transparent 101px),
     radial-gradient(rgb(var(--el-gold) / .2) 1px, transparent 1.6px) 22px 22px / 44px 44px;
   -webkit-mask-image: linear-gradient(to top, #000 0, #000 35%, transparent 100%); mask-image: linear-gradient(to top, #000 0, #000 35%, transparent 100%); }
-.botica-form-acoes .bot-tomar { min-block-size: 48px; padding-inline: 22px; }
 .bot-previa { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid rgb(var(--el-gold) / .3); border-radius: var(--ds-radius-panel); background: linear-gradient(135deg, rgb(var(--el-gold) / .08), transparent 60%); }
 .bot-previa .bot-frasco { inline-size: 52px; block-size: 52px; }
 .botica-revisao-topo strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); color: var(--bot-ouro-claro); }
@@ -278,27 +255,20 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
 .botica-tipo .botica-pilula { filter: drop-shadow(0 2px 2px #000a); }
 .botica-cor { border-color: rgb(var(--el-gold) / .35); box-shadow: inset 0 -3px 5px #0005, 0 2px 6px -2px #000a; }
 .botica-cor[aria-checked='true'] { border-color: var(--bot-ouro); box-shadow: 0 0 0 2px rgb(var(--el-canvas)), 0 0 0 4px var(--bot-ouro); }
-.botica-formatos .ds-elo, .botica-formatos [role='radio'] { border-radius: 999px; border: 1px solid rgb(var(--el-gold) / .3); }
+.botica-formatos .ds-elo, .botica-formatos [role='radio'] { border-radius: 16px; border: 1px solid rgb(var(--el-gold) / .3); }
 .botica-formatos [aria-checked='true'] { border-color: var(--bot-ouro); background: linear-gradient(180deg, rgb(var(--el-gold) / .22), rgb(var(--el-gold) / .06)); color: var(--bot-ouro-claro); }
-.botica :is(input:not([type='checkbox']), select):focus-visible { border-color: var(--bot-ouro); box-shadow: 0 0 0 3px rgb(var(--el-gold) / .2); outline: none; }
 .botica-check input { accent-color: var(--bot-ouro); inline-size: 20px; block-size: 20px; }
 
 .botica-cartao[data-estado='ok'] { border-color: color-mix(in srgb, var(--bot-verde) 55%, transparent); box-shadow: 0 0 12px -5px var(--bot-verde); }
 .botica-cartao[data-estado='ok'] strong { color: var(--bot-verde); }
 .botica-cartao[aria-pressed='true'][data-estado='ok'] strong { color: var(--bot-ouro-claro); }
-.botica-dose[data-estado='tomada']::before { content: ''; position: absolute; inset-block: 18px; inset-inline-start: 0; inline-size: 3px; border-radius: 0 3px 3px 0; background: var(--bot-verde); box-shadow: 0 0 10px var(--bot-verde); }
-.bot-dose-texto small:first-of-type { inline-size: fit-content; padding: 1px 10px; border-radius: 999px; background: rgb(var(--el-gold) / .1); border: 1px solid rgb(var(--el-gold) / .22); }
+.botica-dose[data-estado='tomada']::before { content: ''; position: absolute; inset-block: 18px; inset-inline-start: 0; inline-size: 3px; border-radius: 0 0 0 0; background: var(--bot-verde); box-shadow: 0 0 10px var(--bot-verde); }
+.bot-dose-texto small:first-of-type { inline-size: fit-content; padding: 1px 10px; border-radius: 16px; background: rgb(var(--el-gold) / .1); border: 1px solid rgb(var(--el-gold) / .22); }
 .bot-nivel { block-size: 10px; background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), rgb(var(--el-gold) / .3) calc(25% - 1px) 25%), rgb(var(--el-muted) / .22); }
 .botica-estoque { gap: 8px; }
-.botica-estoque[data-aviso] > em { padding: 6px 12px; border-radius: 999px; border: 1px solid rgb(var(--el-gold) / .45); background: rgb(var(--el-gold) / .1); inline-size: fit-content; max-inline-size: 100%; }
+.botica-estoque[data-aviso] > em { padding: 6px 12px; border-radius: 16px; border: 1px solid rgb(var(--el-gold) / .45); background: rgb(var(--el-gold) / .1); inline-size: fit-content; max-inline-size: 100%; }
 .bot-frasco-grande { inline-size: 112px; block-size: 112px; }
 
-/* Sem itens ainda: um convite no lugar de três avisos vazios. */
-.bot-convite { display: grid; justify-items: center; gap: 12px; padding: 28px 20px; margin-block-start: 8px; text-align: center; border: 1px solid var(--bot-ouro-escuro); border-radius: var(--ds-radius-panel);
-  background: radial-gradient(ellipse 80% 60% at 50% 0%, color-mix(in srgb, var(--bot-verde) 16%, transparent), transparent 70%), var(--ds-surface-raised); box-shadow: inset 0 0 0 3px rgb(var(--el-canvas)), inset 0 0 0 4px rgb(var(--el-gold) / .22); }
-.bot-convite h2 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-title); letter-spacing: .04em; color: var(--bot-ouro-claro); }
-.bot-convite p { margin: 0; max-inline-size: 34ch; font-size: var(--ds-text-small); line-height: 1.55; color: rgb(var(--el-muted)); }
-.bot-convite .bot-tomar { display: inline-flex; align-items: center; gap: 8px; min-block-size: 48px; cursor: pointer; }
 
 /* O tipo em grupos: cada forma num medalhão, com o nome e a unidade da dose. */
 .bot-grupos { display: grid; gap: 18px; }
@@ -335,7 +305,7 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
 
 /* Pour: ao tomar, o frasco tomba, derrama três gotas de ouro e o anel de hoje pulsa. Só transform e opacity. */
 .botica-dose[data-recem] .bot-frasco { animation: bot-tomba 1s cubic-bezier(.3, .7, .3, 1) both; }
-.botica-dose[data-recem] .bot-frasco::after { content: ''; position: absolute; inset-inline-start: 50%; inset-block-start: 8%; inline-size: 5px; block-size: 9px; margin-inline-start: -2px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: linear-gradient(var(--bot-ouro-claro, #f1d58a), var(--bot-ouro)); box-shadow: 9px 6px 0 -1px var(--bot-ouro), -8px 12px 0 -1px var(--bot-ouro-claro, #f1d58a); animation: bot-gota 1s ease-in both; pointer-events: none; }
+.botica-dose[data-recem] .bot-frasco::after { content: ''; position: absolute; inset-inline-start: 50%; inset-block-start: 8%; inline-size: 5px; block-size: 9px; margin-inline-start: -2px; border-radius: 50% 50% 50% 50% 0 0 0 0 0; background: linear-gradient(var(--bot-ouro-claro, #f1d58a), var(--bot-ouro)); box-shadow: 9px 6px 0 -1px var(--bot-ouro), -8px 12px 0 -1px var(--bot-ouro-claro, #f1d58a); animation: bot-gota 1s ease-in both; pointer-events: none; }
 .botica-dose[data-recem] { animation: bot-brilha 1.2s ease-out both; }
 .bot-anel { animation: bot-anel-pulso .8s cubic-bezier(.3, .7, .3, 1) both; }
 @keyframes bot-tomba { 0% { transform: rotate(0); } 28% { transform: rotate(-24deg) translateY(-2px); } 62% { transform: rotate(-24deg) translateY(-2px); } 100% { transform: rotate(0); } }
@@ -347,15 +317,15 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
 }
 
 /* Sequência (Streak): a chama dourada de dias seguidos sem esquecer dose. */
-.bot-sequencia { display: inline-flex; align-items: center; gap: 5px; inline-size: fit-content; margin-block: 4px; padding: 2px 10px 2px 8px; border-radius: 999px; font-size: var(--ds-text-micro); font-weight: 600; color: #2a1a05; background: linear-gradient(135deg, var(--bot-ouro-claro, #f1d58a), var(--bot-ouro)); box-shadow: 0 0 12px -2px color-mix(in srgb, var(--bot-ouro) 70%, transparent); }
+.bot-sequencia { display: inline-flex; align-items: center; gap: 5px; inline-size: fit-content; margin-block: 4px; padding: 2px 10px 2px 8px; border-radius: 16px; font-size: var(--ds-text-micro); font-weight: 600; color: #2a1a05; background: linear-gradient(135deg, var(--bot-ouro-claro, #f1d58a), var(--bot-ouro)); box-shadow: 0 0 12px -2px color-mix(in srgb, var(--bot-ouro) 70%, transparent); }
 .bot-sequencia svg { fill: #c4571a; stroke: #7a2d08; animation: bot-chama 1.8s ease-in-out infinite alternate; transform-origin: 50% 90%; }
 @keyframes bot-chama { from { transform: scale(1) rotate(-3deg); } to { transform: scale(1.14) rotate(3deg); } }
 
 /* Selo de reposição: aviso dourado, só leitura do estoque que o app já calcula. */
-.bot-selo { display: inline-flex; inline-size: fit-content; margin-block-start: 4px; padding: 2px 10px; border-radius: 999px; font-size: var(--ds-text-micro); font-weight: 600; color: var(--bot-ouro-claro, #f1d58a); border: 1px solid var(--bot-ouro); background: color-mix(in srgb, var(--bot-ouro) 14%, transparent); }
+.bot-selo { display: inline-flex; inline-size: fit-content; margin-block-start: 4px; padding: 2px 10px; border-radius: 16px; font-size: var(--ds-text-micro); font-weight: 600; color: var(--bot-ouro-claro, #f1d58a); border: 1px solid var(--bot-ouro); background: color-mix(in srgb, var(--bot-ouro) 14%, transparent); }
 
 /* Receita (Receipt Printer): a lista sai como um papel de receituário, que "imprime" de cima para baixo e termina em borda serrilhada. */
-.bot-receita { position: relative; padding: 18px 16px 26px; color: #2b2112; background: linear-gradient(180deg, #f6ecd0, #ecdcb4); border: 1px solid #b89a5a; border-radius: 4px 4px 0 0; box-shadow: 0 10px 24px -12px #000c, inset 0 0 28px #c9a85a55; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: var(--ds-text-small); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere;
+.bot-receita { position: relative; padding: 18px 16px 26px; color: #2b2112; background: linear-gradient(180deg, #f6ecd0, #ecdcb4); border: 1px solid #b89a5a; border-radius: 0 0 0 0; box-shadow: 0 10px 24px -12px #000c, inset 0 0 28px #c9a85a55; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: var(--ds-text-small); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere;
   -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
   animation: bot-imprime .9s cubic-bezier(.3, .7, .3, 1) both; }
 @keyframes bot-imprime { from { clip-path: inset(0 0 100% 0); transform: translateY(-10px); } to { clip-path: inset(0); transform: none; } }
@@ -366,12 +336,12 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
 
 /* O item é um rolo fechado: nome e avisos à vista; ao abrir, o pergaminho desenrola com o resto. */
 .bot-abrir { display: flex; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 56px; padding: 0; cursor: pointer; text-align: start; color: inherit; font: inherit; background: none; border: 0; }
-.bot-abrir:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 4px; border-radius: 10px; }
+.bot-abrir:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 4px; border-radius: 12px; }
 .bot-abrir .bot-item-id { flex: 1; }
 .bot-abrir > svg { flex: none; color: rgb(var(--el-gold)); transition: rotate .3s; }
 .bot-abrir[aria-expanded='true'] > svg { rotate: 180deg; }
 .bot-rolo { display: grid; grid-template-rows: auto 1fr auto; animation: bot-desenrola .55s cubic-bezier(.2, .8, .2, 1) both; }
-.bot-rolo::before, .bot-rolo::after { content: ''; block-size: 9px; border-radius: 999px; background: linear-gradient(180deg, #f3dc97, #a47e34 55%, #5c4720); box-shadow: 0 3px 8px -3px #000c; }
+.bot-rolo::before, .bot-rolo::after { content: ''; block-size: 9px; border-radius: 16px; background: linear-gradient(180deg, #f3dc97, #a47e34 55%, #5c4720); box-shadow: 0 3px 8px -3px #000c; }
 .bot-rolo-folha { min-block-size: 0; overflow: hidden; margin-inline: 8px; }
 .bot-rolo-texto { display: grid; gap: 10px; padding: 12px 10px; background: linear-gradient(180deg, rgb(240 214 160 / .1), rgb(240 214 160 / .03)); border-inline: 1px solid rgb(var(--el-gold) / .22); }
 .bot-rolo-texto > * { min-inline-size: 0; margin-block: 0; animation: bot-escreve .4s ease-out both; }
@@ -396,3 +366,33 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
 .bot-rolo-acoes .ds-botao { flex: 1; }
 .bot-mais { flex: none; display: grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: 50%; border: 1px solid rgb(var(--el-gold) / .35); background: none; color: rgb(var(--el-gold)); cursor: pointer; }
 .botica-item .bot-dose-texto strong, .botica-dose .bot-dose-texto strong { font-family: var(--ds-font-body); font-weight: 600; font-variant: normal; letter-spacing: 0; }
+
+/* ---------- Estilo do guia (19/12/2026) ---------- */
+.bot-rotulo { display: block; margin-block-end: 4px; font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--bot-ouro); }
+.bot-pagina .ds-moldura, .bot-painel { min-inline-size: 0; }
+.bot-pagina > .ds-moldura, .bot-painel > .ds-moldura { margin-block-end: 0; }
+.bot-secao-nota { margin: -6px 0 12px; text-align: center; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.bot-periodo { margin-block: 0 12px; }
+.bot-periodo [aria-pressed='true'] { border-color: var(--bot-ouro); color: var(--bot-ouro-claro); background: rgb(var(--el-gold) / .18); }
+.bot-hoje { margin-block-end: 0; }
+.botica-filtros { margin-block-end: 14px; }
+.botica-filtros .ds-campo { flex: 1 1 220px; }
+.botica-filtros .ds-campo input { border-radius: 12px; padding-inline: 42px 14px; }
+/* Doses e itens: linhas dentro da moldura, separadas por um fio, sem outra caixa em volta. */
+.botica-doses, .botica-itens { gap: 0; }
+.botica-dose.ds-linha, .botica-item { padding: 14px 0; border: 0; border-block-start: 1px solid rgb(var(--el-gold) / .22); border-radius: 0; background: none; box-shadow: none; }
+.botica-doses > li:first-child, .botica-itens > li:first-child { border-block-start: 0; }
+@media (hover: hover) { .botica-item:hover, .botica-dose.ds-linha:hover { border-color: rgb(var(--el-gold) / .22); } }
+.botica-dose[data-estado='tomada'] { border-block-start-color: rgb(var(--el-gold) / .22); }
+.botica-dose[data-estado='tomada']::before { inset-block: 14px; }
+.botica-dose .botica-acoes .ds-botao { min-block-size: 44px; }
+.botica-inline .ds-campo { flex: 1 1 140px; }
+.botica-inline .ds-botao { min-block-size: 44px; }
+.botica-form .ds-campo { font-size: inherit; }
+.botica-passo-titulo { font-family: var(--ds-font-heading); text-transform: uppercase; letter-spacing: .08em; font-size: var(--ds-text-body); }
+.botica-form-acoes .ds-botao { min-block-size: 48px; }
+.bot-push { margin-block-start: var(--ds-ritmo-secao); }
+.bot-push:not(:has(*)) { display: none; }
+.bot-push .ds-secao { display: grid; justify-items: center; gap: 10px; margin: 0 0 8px; }
+.bot-push .ds-secao h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-small); letter-spacing: .14em; text-transform: uppercase; text-align: center; color: rgb(var(--el-gold)); }
+.bot-push .botica-limites { margin-block-start: 0; text-align: center; }

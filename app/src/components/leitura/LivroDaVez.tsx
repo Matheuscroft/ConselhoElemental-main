@@ -38,7 +38,7 @@ export function LivroDaVez({ livro, aoAjustar, aoParar }: { livro: Livro; aoAjus
     </div>
     <div className="vez-rodape">
       <RitmoDoLivro livro={livro} habit={habit} />
-      <Link className="bib-fita" to="/ciclos">Ler nos Ciclos</Link>
+      <Link className="ds-botao" data-tipo="primario" to="/ciclos">Ler nos Ciclos</Link>
       <div className="biblioteca-acoes">
         <button type="button" className="ds-elo" onClick={aoAjustar}><PencilLine size={16} aria-hidden="true" />Dias e meta</button>
         <button type="button" className="ds-elo" onClick={aoParar}><PauseCircle size={16} aria-hidden="true" />Tirar dos Ciclos</button>

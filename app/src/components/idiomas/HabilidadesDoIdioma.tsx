@@ -14,8 +14,8 @@ export function HabilidadesDoIdioma({ idioma }: { idioma: Idioma }) {
   const meta = idioma.nivelDesejado ? niveis.indexOf(idioma.nivelDesejado) : -1;
   const fechar = () => { setAberta(null); setAjuda(false); };
   const definir = (nivel: string) => { if (!aberta) return; useAppStore.getState().definirNivelHabilidade(idioma.id, aberta, nivel); fechar(); toast(nivel ? `${nome}: ${rotuloDoNivel(idioma.escala, nivel)}.` : `${nome}: sem avaliação.`); };
-  return <section className="idi-cartao" aria-labelledby="idi-habilidades">
-    <div className="idi-cartao-topo"><h2 id="idi-habilidades">Habilidades</h2>{meta >= 0 && <small>meta {rotuloDoNivel(idioma.escala, niveis[meta])}</small>}</div>
+  return <section className="ds-moldura idi-moldura" aria-labelledby="idi-habilidades">
+    <h2 id="idi-habilidades" className="ds-titulo-ornado">Habilidades</h2>{meta >= 0 && <p className="idi-nota idi-centro">meta {rotuloDoNivel(idioma.escala, niveis[meta])}</p>}
     <ul className="idi-habilidades">{HABILIDADES.map(item => { const nivel = idioma.nivelPorHabilidade?.[item.id], onde = nivel ? niveis.indexOf(nivel) : -1;
       return <li key={item.id}><button type="button" onClick={() => setAberta(item.id)}>
         <span>{item.nome}{idioma.foco?.includes(item.id) && <em>foco</em>}</span>

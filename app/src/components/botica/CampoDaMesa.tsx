@@ -33,7 +33,7 @@ export function CampoDaMesa({ valor, aoMudar }: { valor: Rascunho['mesa']; aoMud
   return <fieldset className="botica-compostos"><legend>Caldeirão (opcional)</legend>
     {!alimentos.length && !salvas.length
       ? <p className="botica-limites">Para lançar no Caldeirão, crie o alimento ou a receita aqui mesmo.</p>
-      : <label>Ao tomar, lançar<Seletor rotulo="Ao tomar, lançar" value={valor?.alvo ?? ''} onChange={escolher}
+      : <label className="ds-campo"><span>Ao tomar, lançar</span><Seletor rotulo="Ao tomar, lançar" value={valor?.alvo ?? ''} onChange={escolher}
         opcoes={[{ valor: '', rotulo: 'Nada: só marcar a dose' },
           ...alimentos.map(item => ({ valor: `alimento:${item.id}`, rotulo: item.nome, detalhe: 'Alimentos e receitas' })),
           ...salvas.map(item => ({ valor: `salva:${item.id}`, rotulo: item.nome, detalhe: 'Refeições salvas' }))]} /></label>}
@@ -41,10 +41,10 @@ export function CampoDaMesa({ valor, aoMudar }: { valor: Rascunho['mesa']; aoMud
       <button type="button" className="ds-elo" onClick={() => setCriando('alimento')}><Plus size={16} aria-hidden="true" />Criar alimento</button>
       <button type="button" className="ds-elo" onClick={() => setCriando('receita')}><Plus size={16} aria-hidden="true" />Criar receita</button>
     </div>
-    {valor?.alvo.startsWith('alimento:') && <label>Quanto de cada vez (g ou ml)
+    {valor?.alvo.startsWith('alimento:') && <label className="ds-campo"><span>Quanto de cada vez (g ou ml)</span>
       <input inputMode="decimal" value={valor.gramas} onChange={event => aoMudar({ ...valor, gramas: event.target.value })} /></label>}
     {valor?.alvo && <>
-      <label>Em qual refeição<Seletor rotulo="Em qual refeição" value={valor.refeicaoId} onChange={refeicaoId => aoMudar({ ...valor, refeicaoId })}
+      <label className="ds-campo"><span>Em qual refeição</span><Seletor rotulo="Em qual refeição" value={valor.refeicaoId} onChange={refeicaoId => aoMudar({ ...valor, refeicaoId })}
         opcoes={refeicoes.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
       <p className="botica-limites">Ao marcar a dose, o app pergunta antes de lançar.</p>
     </>}

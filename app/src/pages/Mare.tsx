@@ -68,11 +68,11 @@ export function Mare() {
 
   return <AppLayout>
     <div className="elemental-system mare">
-      <nav aria-label="Navegação da Maré"><Link className="ds-elo" to={areaHref('agua', AREA_EMOCOES)}><ArrowLeft size={16} aria-hidden="true" />Emoções &amp; Saúde Mental</Link></nav>
-      <header className="repouso-topo mare-topo">
-        <div><h1>Maré</h1><p>Seus sentimentos, dia a dia.</p></div>
+      <nav aria-label="Navegação da Maré" className="ds-trilha mare-trilha">
+        <Link className="ds-elo" to={areaHref('agua', AREA_EMOCOES)}><ArrowLeft size={16} aria-hidden="true" />Emoções &amp; Saúde Mental</Link>
         <button type="button" className="repouso-engrenagem" aria-label="Ajustes da Maré" onClick={() => setAjustes(true)}><Settings2 size={20} aria-hidden="true" /></button>
-      </header>
+      </nav>
+      <header className="ds-topo-guia"><h1>Maré</h1><p>Seus sentimentos, dia a dia.</p></header>
       <Abas base={id} rotulo="Seções da Maré" ativa={aba} aoMudar={nova => irPara(selecionado, nova)} abas={ABAS} />
 
       {aba === 'dia' && <div role="tabpanel" aria-labelledby={`${id}-aba-dia`}>
@@ -84,7 +84,9 @@ export function Mare() {
           {selecionado !== hoje && <button type="button" className="ds-elo" onClick={() => irPara(hoje)}>Ir para hoje</button>}
         </div>
 
-        {doDia.length > 0 && <ul className="mare-registros" aria-label="Registros do dia">{doDia.map(registro => <li key={registro.id}>
+        {doDia.length > 0 && <section className="ds-moldura mare-registros-moldura" aria-labelledby={`${id}-registros`}>
+          <h2 id={`${id}-registros`} className="ds-titulo-ornado">Registros do dia</h2>
+          <ul className="mare-registros">{doDia.map(registro => <li key={registro.id}>
           <AguaDoHumor valor={registro.valor} tamanho={52} titulo="" />
           <div><p><strong>{degrauDe(registro.valor).nome}</strong><small>{registro.tipo === 'dia' && registro.dia !== hoje && hora(registro.registradoEm) === '12:00' ? 'depois' : hora(registro.registradoEm)}</small></p>
             {registro.emocoes.length > 0 && <p>{nomes(registro.emocoes, EMOCOES)}</p>}
@@ -94,7 +96,7 @@ export function Mare() {
           <DropdownMenu><DropdownMenuTrigger className="mare-redondo" data-quieto="" aria-label={`Opções do registro de ${degrauDe(registro.valor).nome}`}><MoreHorizontal size={20} aria-hidden="true" /></DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="mare-menu"><DropdownMenuItem onSelect={() => setEditando(registro)}><PencilLine aria-hidden="true" />Editar</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => apagar(registro)}><Trash2 aria-hidden="true" />Apagar</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
-        </li>)}</ul>}
+        </li>)}</ul></section>}
 
         {apoio && <aside className="mare-apoio" aria-label="Um cuidado">
           <p><strong>Tem sido um período difícil.</strong> Os últimos {DIAS_PARA_APOIO} dias ou mais foram pesados. Conversar com alguém pode ajudar, e você não precisa passar por isso sozinho.</p>
@@ -103,7 +105,7 @@ export function Mare() {
         </aside>}
       </div>}
       {aba === 'calendario' && <div role="tabpanel" aria-labelledby={`${id}-aba-calendario`}><CalendarioDaMare registros={mares} selecionado={selecionado} aoEscolher={abrirDia} /></div>}
-      {aba === 'padroes' && <div role="tabpanel" aria-labelledby={`${id}-aba-padroes`}><PadroesDaMare registros={mares} aoAbrir={abrirDia} /></div>}
+      {aba === 'padroes' && <div role="tabpanel" aria-labelledby={`${id}-aba-padroes`}><PadroesDaMare registros={mares} aoAbrir={abrirDia} aoRegistrar={() => { irPara(hoje); setRegistrando(true); }} /></div>}
 
       {aberto && <RegistroDeMare dia={dataDaChave(editando?.dia ?? selecionado)} editando={editando} aoFechar={fechar} />}
       {/* Sempre montado: desligar o lembrete ou registrar também precisa chegar ao servidor; remonta ao fechar os ajustes para reler se os avisos foram ligados. */}

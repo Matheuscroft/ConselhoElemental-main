@@ -7,6 +7,8 @@
 .chak h1 { font-size: var(--ds-fluid-title); }
 .chak :is(h1, h2):focus { outline: none; }
 .chak h2 { font-size: var(--ds-text-lead); }
+/* Título ornado das molduras: vence o h2 comum da tela. */
+.chak h2.ds-titulo-ornado { margin: 0 0 6px; font-weight: 600; font-size: var(--ds-text-small); line-height: 1.3; }
 .chak p { margin: 0; line-height: 1.55; max-width: 65ch; }
 .chak button { touch-action: manipulation; }
 .chak .ds-botao { min-height: 48px; }
@@ -29,11 +31,6 @@
 .chak [data-slot="tabs-content"] > * { min-width: 0; }
 .chak [data-slot="tabs-content"][data-state="inactive"] { display: none; }
 .chak > nav.chak-barra { margin-block: -8px -6px; }
-.chak .chak-abas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; height: auto; margin-top: -10px; padding: 0; border-radius: 0; background: none; }
-.chak .chak-abas [role="tab"] { position: relative; min-height: 48px; border: 0; border-radius: 0; background: none !important; box-shadow: none; color: rgb(var(--el-muted)); font-size: var(--ds-text-body); }
-.chak .chak-abas [role="tab"]::after { content: ''; position: absolute; inset: auto 22% 4px; height: 2px; background: var(--mat-latao-grad); transform: scaleX(0); transition: transform var(--ds-duration-reveal) var(--ds-ease); }
-.chak .chak-abas [role="tab"][data-state="active"] { color: rgb(var(--el-gold)); }
-.chak .chak-abas [role="tab"][data-state="active"]::after { transform: none; }
 
 /* ---------- O vitral ---------- */
 .chak-retrato { position: relative; display: grid; min-width: 0; margin-inline: -16px; }
@@ -167,7 +164,6 @@
 .chak-janelas ul small { color: rgb(var(--el-muted)); }
 .chak-aberta { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; }
 .chak-aberta .chak-nota-lida { grid-column: 1 / -1; }
-.chak-vazio { display: grid; justify-items: center; gap: 12px; padding-block: 32px; text-align: center; }
 @media (prefers-reduced-motion: no-preference) {
   .chak-janelas > li { transition: flex-basis var(--ds-duration-reveal) var(--ds-ease), border-radius var(--ds-duration-reveal) var(--ds-ease); }
   .chak-janelas ul { animation: chak-acende var(--ds-duration-settle) var(--ds-ease) both; }
@@ -178,7 +174,8 @@
 
 /* ---------- Sobre e apoio ---------- */
 .chak-sobre { display: grid; gap: 14px; }
-.chak-sobre h2 { margin-top: 10px; }
+.chak-sobre h2.ds-titulo-ornado { margin-block: 10px 0; }
+.chak-painel.ds-moldura, .chak-mudancas.ds-moldura { gap: 8px; padding: 20px 16px 18px; }
 .chak .chak-apoio { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .chak-apoio a { display: inline-block; min-height: 24px; color: rgb(var(--el-text)); text-decoration: underline; }
 
@@ -260,7 +257,7 @@
 .chak-guia span { display: inline-block; min-width: 1.2ch; color: rgb(var(--el-muted)); font-variant-numeric: tabular-nums; }
 .chak-conta { font-variant-numeric: tabular-nums; }
 .chak-poses a { display: grid; align-content: center; min-height: 64px; border-bottom: 1px solid rgb(var(--el-muted) / .14); }
-.chak-nos-ciclos { display: grid; justify-items: start; gap: 8px; margin-top: 8px; padding-top: 16px; border-top: 1px solid rgb(var(--el-muted) / .14); }
+.chak-nos-ciclos { display: grid; justify-items: start; gap: 8px; margin-top: 8px; }
 .chak-elo-texto { text-decoration: underline; }
 .chak .chak-conta { justify-self: center; }
 .chak h2:focus { outline: none; }
