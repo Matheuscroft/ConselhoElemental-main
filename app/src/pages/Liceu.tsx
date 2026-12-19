@@ -74,7 +74,7 @@ export function Liceu() {
 
     <NovoCurso aberta={!!novo} inicial={novo ?? undefined} aoFechar={() => setNovo(null)} aoSalvar={id => { setNovo(null); navigate(`/liceu/${id}`); }} />
     <Dialog open={plano} onOpenChange={setPlano}>
-      <DialogContent className="elemental-system liceu liceu-janela">
+      <DialogContent className="elemental-system liceu liceu-janela ds-folha">
         <DialogHeader><DialogTitle>Dias de estudo</DialogTitle><DialogDescription>Um ciclo só para todos os cursos.</DialogDescription></DialogHeader>
         {plano && <Plano inicial={noPlano ? { type: estudo.recurrenceType, config: estudo.recurrenceConfig, minutos: estudo.plannedTimeMinutes } : undefined} aoSalvar={() => setPlano(false)} />}
       </DialogContent>

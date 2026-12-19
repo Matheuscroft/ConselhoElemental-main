@@ -16,9 +16,8 @@ const RAIO = 50;
 const formatarPercentual = (valor: number) => `${valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
 
 /**
- * The name, the motto and the three figures of an element, as the one real
- * pane of glass of the page (`.ds-glass-float`, so this sheet declares no blur
- * of its own), lit from behind by the element. The share of the total is a
+ * The name, the motto and the figures of an element, in a brass frame
+ * (`.ds-moldura`, the guide style). The share of the total is a
  * ring that draws itself; the figures count to their values the first time
  * and again whenever the element changes under them.
  */
@@ -31,11 +30,9 @@ export function ElementoCabecalho({ nome, lema, pontos, areas, percentual }: Ele
   const arco = Math.min(100, Math.max(0, Number.isFinite(mostradoPercentual) ? mostradoPercentual : 0));
 
   return <div className="elemento-altar">
-    <span className="elemento-altar-luz" aria-hidden="true" />
-    <section className="elemento-painel ds-glass-float" data-luz aria-labelledby="ep-title">
+    <section className="elemento-painel ds-moldura" aria-labelledby="ep-title">
       <header className="elemento-titulo" key={nome}>
-        <p className="elemento-sobretitulo">Elemento</p>
-        <h1 id="ep-title">{nome}</h1>
+        <h1 id="ep-title" className="ds-titulo-ornado">Elemento {nome}</h1>
         <p className="elemento-lema">{lema}.</p>
       </header>
       <div className="elemento-dados">

@@ -13,7 +13,7 @@ import '@/pages/atelie.css';
 /** Cadastro e edição de uma arte. O tipo sugere a musa, a subárea e os campos; tudo continua editável. */
 export function JanelaDaArte({ aberta, arte, aoFechar, aoSalvar }: { aberta: boolean; arte?: Arte; aoFechar: () => void; aoSalvar: (id: string) => void }) {
   return <Dialog open={aberta} onOpenChange={esta => { if (!esta) aoFechar(); }}>
-    <DialogContent className="elemental-system liceu atelie liceu-janela">
+    <DialogContent className="elemental-system liceu atelie liceu-janela ds-folha">
       <DialogHeader>
         <DialogTitle>{arte ? 'Editar a arte' : 'Nova arte'}</DialogTitle>
         <DialogDescription>Cada arte tem a sua musa, os seus dias e os seus campos.</DialogDescription>

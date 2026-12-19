@@ -9,7 +9,6 @@ import { AURA, TINTA } from '@/lib/design/palette';
 import { indiceAtivo } from '@/lib/momentos/reel';
 import { useLuzDoToque, useParalaxe } from '@/components/sanctuary/useCenaViva';
 import type { ElementId } from '@/constants';
-import { vidroRef } from '@/lib/design/vidro-cartao';
 import { BRASAS } from './brasas';
 import './palco-pilares.css';
 
@@ -230,22 +229,17 @@ export function PalcoPilares({ itens }: { itens: readonly PilarPalco[] }) {
       </div>
 
       <div key={atual.id} className="palco-altar" style={tema(atual.id)}>
-        <span className="palco-altar-luz" aria-hidden="true" />
         <section
           id="pilar-leitura"
-          className="palco-leitura material-vidro"
+          className="palco-leitura ds-moldura"
           data-element={atual.id}
-          ref={vidroRef}
-          data-luz
           role="tabpanel"
           aria-labelledby={`pilar-aba-${atual.id}`}
         >
           <header className="palco-leitura-topo">
-            <div>
-              {atual.dominio ? <p className="palco-leitura-dominio">{atual.dominio}</p> : null}
-              <h2 className="palco-leitura-nome">{atual.nome}</h2>
-            </div>
             <span className="palco-leitura-sigilo" aria-hidden="true"><ElementIcon element={atual.id} size={40} /></span>
+            <h2 className="palco-leitura-nome ds-titulo-ornado">{atual.nome}</h2>
+            {atual.dominio ? <p className="palco-leitura-dominio">{atual.dominio}</p> : null}
           </header>
           <p className="palco-leitura-texto">{atual.descricao}</p>
           {vazio

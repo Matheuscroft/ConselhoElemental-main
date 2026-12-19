@@ -15,20 +15,20 @@ function DomainArt({ element }: { element: ElementId }) {
 }
 
 export function DomainShowcase({ area, taskCount, habitCount, subareaCount }: { area: Area; taskCount: number; habitCount: number; subareaCount: number }) {
-  // The one real pane of glass of the detail (`.ds-glass-float`, no blur of its own), lit from behind by the area's element.
-  // Everything is in sight: nothing to unfold before reading the area. The title shares its transition name with the area's rune.
+  // The area's sphere (its art, lit by its element) stays; the name and the line under it are the guide's header.
+  // The title shares its transition name with the area's rune. The three figures sit between two threads.
   return <div className="dom-showcase-cena" data-element={area.elementId}><span className="dom-showcase-luz" aria-hidden="true" />
-  <section className="domain-showcase dom-painel ds-glass-float" data-luz style={tint(area.elementId)} aria-label={`Resumo de ${area.name}`}>
-    <div className="domain-showcase-cover"><span className="domain-showcase-orbit" aria-hidden="true" /><span className="domain-showcase-art" aria-hidden="true"><DomainArt element={area.elementId} /></span>
-      <div className="domain-showcase-title"><p><ElementIcon element={area.elementId} size={20} />{ELEMENTS[area.elementId].name}{area.isCustom ? ' · Área personalizada' : ''}</p><h1 style={{ viewTransitionName: transicaoDaArea(area.id) }}>{area.name}</h1></div>
-    </div>
-    <div className="domain-showcase-detail">
+  <section className="domain-showcase" style={tint(area.elementId)} aria-label={`Resumo de ${area.name}`}>
+    <div className="domain-showcase-cover"><span className="domain-showcase-orbit" aria-hidden="true" /><span className="domain-showcase-art" aria-hidden="true"><DomainArt element={area.elementId} /></span></div>
+    <header className="ds-topo-guia domain-showcase-topo">
+      <p className="domain-showcase-elemento"><ElementIcon element={area.elementId} size={20} />{ELEMENTS[area.elementId].name}{area.isCustom ? ' · Área personalizada' : ''}</p>
+      <h1 style={{ viewTransitionName: transicaoDaArea(area.id) }}>{area.name}</h1>
       <p>{area.description || `Um espaço de ${ELEMENTS[area.elementId].name} para organizar suas atividades e subáreas.`}</p>
-      <dl><div><dt>Encargos na área</dt><dd>{taskCount}</dd></div><div><dt>Ciclos na área</dt><dd>{habitCount}</dd></div><div><dt>Subáreas</dt><dd>{subareaCount}</dd></div></dl>
-    </div>
+    </header>
+    <dl className="domain-showcase-numeros"><div><dt>Encargos na área</dt><dd>{taskCount}</dd></div><div><dt>Ciclos na área</dt><dd>{habitCount}</dd></div><div><dt>Subáreas</dt><dd>{subareaCount}</dd></div></dl>
   </section></div>;
 }
 
 export function DomainEmpty({ title, children }: { title: string; children: React.ReactNode }) {
-  return <div className="domain-empty dom-vazio"><RunasVaziasDominios /><h3>{title}</h3>{children}</div>;
+  return <div className="domain-empty dom-vazio ds-convite"><RunasVaziasDominios /><h3>{title}</h3>{children}</div>;
 }

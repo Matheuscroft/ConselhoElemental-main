@@ -203,46 +203,31 @@
   block-size: calc(var(--palco-alto) + var(--moldura-margem) * 2);
 }
 
-/* The card: vidro-cor (elemental-vidro.css) in the pillar's colour. It rises out of the stage by --palco-sobe. */
+/* The card: a brass frame (ds-moldura, the guide style) with the element's own name as the ornate title. It rises out of the stage by --palco-sobe. */
 .palco-altar { position: relative; z-index: 6; margin-block-start: calc(var(--palco-sobe) * -1); }
-.palco-altar-luz {
-  display: none;
-  position: absolute; inset: -28px -16px -20px; pointer-events: none;
-  background:
-    radial-gradient(ellipse closest-side at 28% 30%, color-mix(in srgb, var(--pilar-aura) 34%, transparent), transparent 100%),
-    radial-gradient(ellipse closest-side at 74% 72%, rgb(var(--el-gold) / .22), transparent 100%),
-    radial-gradient(ellipse closest-side at 60% 16%, color-mix(in srgb, var(--pilar-acento) 22%, transparent), transparent 100%);
-  animation: palco-luz-sobe var(--ds-duration-conjure) var(--ds-ease) backwards;
-}
 
 .palco-leitura {
-  /* O fundo, o fio de luz e a sombra vem do material vidro-cor (elemental-vidro.css), na cor do pilar. */
-  --vidro-c: var(--pilar-acento);
-  --vidro-c2: var(--pilar-aura);
-  /* O vidro clareia o fundo atras do texto secundario: um cinza mais claro mantem 4.5:1. */
-  --el-muted: 214 220 232;
   position: relative; isolation: isolate;
-  display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
-  min-block-size: 220px; padding: 20px; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+  box-sizing: border-box;
   animation: palco-leitura-entra var(--ds-duration-conjure) var(--ds-ease-conjure) backwards;
 }
-
-.palco-leitura-topo { inline-size: 100%; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.palco-leitura-dominio { margin: 0 0 2px; font-size: var(--ds-text-micro); letter-spacing: .12em; text-transform: uppercase; color: rgb(var(--el-muted)); }
-.palco-leitura-nome { margin: 0; font-family: Cinzel, Georgia, serif; font-size: var(--ds-fluid-display); font-weight: 500; line-height: 1.1; color: var(--pilar-acento); text-shadow: var(--sombra-1); }
+.palco-leitura-topo { inline-size: 100%; display: grid; justify-items: center; gap: 6px; }
+.palco-leitura-dominio { margin: 0; font-size: var(--ds-text-micro); letter-spacing: .12em; text-transform: uppercase; color: rgb(var(--el-muted)); }
+.palco-leitura h2.palco-leitura-nome { inline-size: 100%; margin: 0; color: var(--pilar-acento); text-shadow: var(--sombra-1); }
 .palco-leitura-sigilo { flex: 0 0 auto; display: grid; place-items: center; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--pilar-aura) 55%, transparent)); }
 .palco-leitura-texto { margin: 0; font-size: var(--ds-text-small); line-height: 1.6; color: rgb(var(--el-muted)); text-wrap: pretty; }
 .palco-leitura-dados { margin: 0; font-size: var(--ds-text-small); }
 .palco-leitura-dados strong { font-weight: 500; font-variant-numeric: tabular-nums; }
 .palco-leitura-dados[data-vazio='true'] { color: rgb(var(--el-text) / .78); font-style: italic; }
-.palco-leitura-areas { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.palco-leitura-areas { margin: 0; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 10px; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 .palco-pontinhos { display: inline-flex; gap: 4px; }
 .palco-pontinhos > i { inline-size: 6px; block-size: 6px; border-radius: 50%; background: rgb(var(--el-muted) / .3); }
 .palco-pontinhos > i[data-acesa='true'] { background: var(--pilar-acento); box-shadow: 0 0 8px var(--pilar-aura); }
 
 .palco-explorar {
   position: relative; overflow: hidden;
-  margin-block-start: auto; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  margin-block-start: 6px; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   min-block-size: 48px; padding-inline: 22px; border-radius: var(--ds-raio-controle);
   font-size: var(--ds-text-small); font-weight: 600; color: rgb(var(--el-text));
   border: 1px solid color-mix(in srgb, var(--pilar-acento) 60%, transparent);
@@ -266,7 +251,6 @@
 }
 
 @keyframes palco-leitura-entra { from { opacity: 0; transform: translateY(22px) scale(.97); } }
-@keyframes palco-luz-sobe { from { opacity: 0; } }
 @keyframes palco-lampejo { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
 
 /*
@@ -277,7 +261,6 @@
 .palco-pilares[data-entrada='plena'] .palco-camadas { animation: palco-aparece var(--ds-duration-conjure) var(--ds-ease) backwards; }
 .palco-pilares[data-entrada='plena'] .palco-pilula { animation: palco-conjura var(--ds-duration-conjure) var(--ds-ease-conjure) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 2 * var(--ordem, 0)) backwards; }
 /* Not on .palco-altar itself: a faded ancestor would cut the glass off from the stage it bends. */
-.palco-pilares[data-entrada='plena'] .palco-altar-luz { animation-delay: calc(var(--ds-duration-conjure) + var(--ds-stagger) * 4); }
 .palco-pilares[data-entrada='plena'] .palco-leitura { animation-delay: calc(var(--ds-duration-conjure) + var(--ds-stagger) * 4); }
 .palco-pilares[data-entrada='plena'] .palco-explorar::after { animation-delay: calc(var(--ds-duration-conjure) * 3 + var(--ds-stagger) * 4); }
 .palco-pilares[data-entrada='breve'] .palco-cena { animation: palco-aparece var(--ds-duration-reveal) var(--ds-ease) backwards; }
@@ -286,13 +269,10 @@
 @keyframes palco-conjura { from { opacity: 0; transform: translateY(32px) scale(.6); } }
 
 /* Someone who asked the system for less transparency gets a solid card. */
-@media (prefers-reduced-transparency: reduce) {
-  .palco-altar-luz { display: none; }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .palco-pilula, .palco-pilula::before, .palco-eco::before, .palco-eco, .palco-camada, .palco-explorar, .palco-explorar > svg { transition: none; }
-  .palco-leitura, .palco-altar-luz, .palco-cena, .palco-camadas, .palco-pilula, .palco-explorar::after,
+  .palco-leitura, .palco-cena, .palco-camadas, .palco-pilula, .palco-explorar::after,
   .palco-aura, .palco-chao, .palco-pontos[data-vazio='true']::before,
   .palco-camada[data-ativo='true'] .palco-aura, .palco-camada[data-ativo='true'] .palco-chao { animation: none; }
   .palco-brasas { display: none; }

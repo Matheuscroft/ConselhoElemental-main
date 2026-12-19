@@ -30,7 +30,7 @@ export function NovoCurso({ aberta, inicial, aoFechar, aoSalvar }: {
   aberta: boolean; inicial?: { tipo?: TipoDeCurso; situacao?: SituacaoDoCurso }; aoFechar: () => void; aoSalvar: (id: string) => void;
 }) {
   return <Dialog open={aberta} onOpenChange={esta => { if (!esta) aoFechar(); }}>
-    <DialogContent className="elemental-system liceu liceu-janela liceu-passos-janela">
+    <DialogContent className="elemental-system liceu liceu-janela liceu-passos-janela ds-folha">
       {aberta && <Passos inicial={inicial} aoSalvar={aoSalvar} />}
     </DialogContent>
   </Dialog>;

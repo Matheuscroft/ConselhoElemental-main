@@ -36,6 +36,7 @@ export const Pilares = () => {
         fatias={itens.map(({ id, pontos, porcentagem }) => ({ id, pontos, porcentagem, doOficio: pontos > 0 ? Math.min(100, Math.round(doOficio[id] / pontos * 100)) : 0 }))}
         total={total}
         areasAtivas={activeCount}
+        className="ds-moldura"
       />
     </div>
   </AppLayout>;

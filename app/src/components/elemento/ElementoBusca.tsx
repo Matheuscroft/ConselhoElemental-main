@@ -13,7 +13,7 @@ export function ElementoBusca({ nomeDoElemento, valor, aoMudar }: {
   aoMudar: (valor: string) => void;
 }) {
   const id = useId();
-  return <div className="elemento-busca" data-preenchida={valor ? '' : undefined}>
+  return <div className="elemento-busca ds-campo" data-preenchida={valor ? '' : undefined}>
     <label className="sr-only" htmlFor={id}>Buscar áreas de {nomeDoElemento}</label>
     <ArcaneIcon name="buscar" size={18} />
     <input id={id} type="search" name="elemental-area-search" autoComplete="off" spellCheck={false} placeholder="Buscar uma área…" value={valor} onChange={(evento) => aoMudar(evento.target.value)} />

@@ -30,14 +30,14 @@ test('an area rune is one link into the area, with its numbers in sight and noth
   assert.match(runa({ ativa: false, pontos: 0, descricao: undefined }), /Ainda sem registros[\s\S]*Uma área da sua jornada em Terra\./);
 });
 
-test('the trail leads back up: Pilares, then the element with its own filters; the current step is not a link', () => {
+test('the trail is one way back: from an element to Pilares, from an area to its element with its own filters', () => {
   const elemento = render(React.createElement(TrilhaPilares, { elemento: 'agua' }));
-  assert.match(elemento, /href="\/pilares"/);
-  assert.match(elemento, /aria-current="page"[^>]*>.*Água/);
+  assert.match(elemento, /class="ds-trilha trilha-pilares"/);
+  assert.match(elemento, /<a class="ds-elo" href="\/pilares"[^>]*>.*Pilares<\/a>/);
   assert.equal((elemento.match(/<a /g) ?? []).length, 1);
   const area = render(React.createElement(TrilhaPilares, { elemento: 'agua', area: 'Sono', busca: 'busca=so&areas=ativas&x=1' }));
-  assert.match(area, /href="\/pilares\/agua\?busca=so&amp;areas=ativas"/);
-  assert.match(area, /<span aria-current="page">Sono<\/span>/);
+  assert.match(area, /<a class="ds-elo" href="\/pilares\/agua\?busca=so&amp;areas=ativas"[^>]*>.*Água<\/a>/);
+  assert.equal((area.match(/<a /g) ?? []).length, 1);
 });
 
 test('subareas from every source count once; transition names are valid identifiers', () => {

@@ -8,7 +8,7 @@ import { CampoDeData } from '@/components/ui/CampoDeData';
 
 export function Janela({ titulo, descricao, aoFechar, children }: { titulo: string; descricao?: string; aoFechar: () => void; children: ReactNode }) {
   return <Dialog open onOpenChange={aberta => { if (!aberta) aoFechar(); }}>
-    <DialogContent className="elemental-system cofre cofre-janela" data-element="terra">
+    <DialogContent className="elemental-system cofre cofre-janela ds-folha" data-element="terra">
       <DialogHeader>
         <DialogTitle>{titulo}</DialogTitle>
         {descricao && <DialogDescription>{descricao}</DialogDescription>}

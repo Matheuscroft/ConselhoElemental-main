@@ -7,7 +7,6 @@ import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import { ElementoCena } from '@/components/elemento/ElementoCena';
 import { ElementoCabecalho } from '@/components/elemento/ElementoCabecalho';
 import { ElementoPortais } from '@/components/elemento/ElementoPortais';
-import { ElementoAbas } from '@/components/elemento/ElementoAbas';
 import { ElementoBusca } from '@/components/elemento/ElementoBusca';
 import { ElementoRuna } from '@/components/elemento/ElementoRuna';
 import { ElementoVazio } from '@/components/elemento/ElementoVazio';
@@ -41,11 +40,11 @@ function NovaArea({ id, aberta, aoMudar, aoCriar }: { id: ElementId; aberta: boo
     aoCriar();
   };
   return <Dialog open={aberta} onOpenChange={(valor) => { if (valor) aoMudar(true); else fechar(); }}>
-    <DialogContent className="elemental-system domain-dialog" aria-labelledby="pilar-area-titulo" aria-describedby="pilar-area-descricao">
+    <DialogContent className="elemental-system domain-dialog ds-folha" aria-labelledby="pilar-area-titulo" aria-describedby="pilar-area-descricao">
       <DialogHeader><DialogTitle id="pilar-area-titulo">Uma nova área em {ELEMENTS[id].name}</DialogTitle><DialogDescription id="pilar-area-descricao">Dê um nome; ela nasce neste elemento, junto das outras áreas dele.</DialogDescription></DialogHeader>
       <form className="domain-form" onSubmit={(evento) => { evento.preventDefault(); criar(); }}>
-        <label htmlFor="pilar-area-nome">Nome da área</label>
-        <Input id="pilar-area-nome" placeholder="Ex.: Estudo profundo" value={nome} onChange={(evento) => { setNome(evento.target.value); if (erro) setErro(''); }} autoFocus aria-invalid={!!erro} aria-describedby={erro ? 'pilar-area-erro' : undefined} />
+        <label className="ds-campo" htmlFor="pilar-area-nome"><span>Nome da área</span>
+        <Input id="pilar-area-nome" placeholder="Ex.: Estudo profundo" value={nome} onChange={(evento) => { setNome(evento.target.value); if (erro) setErro(''); }} autoFocus aria-invalid={!!erro} aria-describedby={erro ? 'pilar-area-erro' : undefined} /></label>
         <div className="domain-form-preview" style={{ '--preview-cor': `var(--element-${id})` } as CSSProperties}><span className="domain-form-preview-rune"><ArcaneIcon name={id} size={28} /></span><div><small>Prévia da área</small><strong>{nome.trim() || 'Nome da sua área'}</strong><span>{ELEMENTS[id].name}</span></div></div>
         {erro ? <p id="pilar-area-erro" role="alert" className="domain-error">{erro}</p> : null}
         <div className="domain-form-actions"><Button type="button" className="elemental-action elemental-action-secondary" onClick={fechar}>Cancelar</Button><Button type="submit" className="elemental-action">Criar área</Button></div>
@@ -78,16 +77,16 @@ function ElementComposition({ id }: { id: ElementId }) {
   return <ElementoCena id={id} topo={<TrilhaPilares elemento={id} />}>
     <ElementoCabecalho nome={element.name} lema={element.description} pontos={elementScore?.score ?? 0} areas={areas.length} percentual={elementScore?.percentage ?? 0} />
     <ElementoPortais id={id} />
-    <section className="elemento-areas" aria-labelledby="ep-areas-title">
-      <div className="elemento-areas-cabeca">
-        <h2 id="ep-areas-title">Áreas de {element.name}</h2>
+    <section className="elemento-areas ds-moldura" aria-labelledby="ep-areas-title">
+      <h2 id="ep-areas-title" className="ds-titulo-ornado">Áreas de {element.name}</h2>
+      <div className="elemento-areas-acoes">
         <button type="button" className="ds-botao elemento-nova-area" data-tipo="secundario" onClick={() => setCriando(true)}><Plus size={18} aria-hidden="true" />Nova área</button>
       </div>
       <ElementoBusca nomeDoElemento={element.name} valor={query} aoMudar={(value) => updateFilters({ query: value })} />
-      <ElementoAbas className="elemento-filtros" role="group" aria-label="Filtrar áreas de vida">
+      <div className="abas-pagina elemento-filtros" role="group" aria-label="Filtrar áreas de vida">
         <button type="button" aria-pressed={!activeOnly} onClick={() => updateFilters({ activeOnly: false })}>Todas as áreas <span>{areas.length}</span></button>
         <button type="button" aria-pressed={activeOnly} onClick={() => updateFilters({ activeOnly: true })}>Com registros <span>{activeCount}</span></button>
-      </ElementoAbas>
+      </div>
       <p className="ds-nota elemento-contagem" role="status">{filtered.length} de {areas.length} áreas{activeOnly ? ', só as com registros' : ''}</p>
       <div className="elemento-lista" key={id}>{filtered.map((area, ordem) => {
         const score = scores.find((entry) => entry.areaId === area.id);

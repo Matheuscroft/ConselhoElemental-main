@@ -1,20 +1,12 @@
 /*
  * The balance of the four: a brass scale in a tree whose beams lean with the
- * points of each pair of elements. A pane, not glass. Every time comes from the
+ * points of each pair of elements. In a brass frame (ds-moldura). Every time comes from the
  * --ds-duration-* tokens; only transform and opacity move.
  */
-.eq-painel { margin-block-start: var(--ds-ritmo-secao); padding-inline: 16px; border-radius: var(--ds-raio-runa); }
-.eq-painel > summary { display: flex; align-items: center; gap: 12px; min-block-size: 52px; cursor: pointer; list-style: none; font-family: var(--ds-font-heading); font-size: var(--ds-text-body); color: rgb(var(--el-text)); }
-.eq-painel > summary::-webkit-details-marker { display: none; }
-.eq-painel > summary > span { flex: 1 1 auto; min-inline-size: 0; }
-.eq-painel > summary > small { font-family: var(--ds-font-body); font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
-.eq-painel > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 2px; padding-block: 8px; }
-.eq-painel > summary > span { grid-column: 1; }
-.eq-painel > summary > small { grid-column: 1; grid-row: 2; }
-.eq-painel > summary > svg { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
-.eq-painel > summary > svg { flex: 0 0 auto; color: rgb(var(--el-muted)); transition: transform var(--ds-duration-settle) var(--ds-ease-conjure); }
-.eq-painel[open] > summary > svg { transform: rotate(180deg); }
-.eq-painel > summary:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; border-radius: 12px; }
+.eq-painel { margin-block-start: var(--ds-ritmo-secao); }
+.eq-painel > .ds-titulo-ornado { margin-block-end: 4px; }
+.eq-painel .eq-icone { flex: 0 0 auto; margin-inline-end: 0; }
+.eq-total { margin: 0 0 4px; text-align: center; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 
 .eq-corpo { display: grid; justify-items: center; gap: 12px; padding-block: 4px 16px; }
 .eq-nota { margin: 0; max-inline-size: 46ch; text-align: center; font-size: var(--ds-text-micro); line-height: 1.6; color: rgb(var(--el-muted)); }
@@ -74,7 +66,6 @@
 
 .eq-leitura { display: grid; justify-items: center; gap: 12px; inline-size: 100%; }
 .eq-frase { margin: 0; text-align: center; font-family: var(--ds-font-heading); font-size: var(--ds-text-body); line-height: 1.4; color: rgb(var(--el-text)); text-wrap: balance; }
-.eq-painel[data-vazio='true'] 
 @media (prefers-reduced-motion: reduce) {
   .eq-trave, .eq-contra, .eq-prato { transition: none; }
   .eq-trave--principal { transform: rotate(var(--ang-principal)); }
@@ -83,7 +74,6 @@
   .eq-contra { transform: rotate(calc(var(--ang-principal) * -1)); }
   .eq-prato { transform: rotate(var(--contra)); }
   .eq-painel[data-visivel='true'][data-chegou='true'] .eq-balanco { animation: none; }
-  .eq-painel > summary > svg { transition: none; }
 }
 
 /* Listras do Ofício (ADR-008, decisão 14): só mostram de onde veio parte dos pontos. */

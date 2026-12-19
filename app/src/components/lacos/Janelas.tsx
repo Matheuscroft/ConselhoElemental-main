@@ -45,7 +45,7 @@ export function Janelas({ children }: { children: ReactNode }) {
   return <AbrirJanela.Provider value={setPedido}>
     {children}
     <Dialog open={pedido !== null} onOpenChange={aberta => { if (!aberta) fechar(); }}>
-      {pedido && <DialogContent className="elemental-system lacos lacos-janela">
+      {pedido && <DialogContent className="elemental-system lacos lacos-janela ds-folha">
         <DialogHeader>
           <DialogTitle>{titulo(pedido)}</DialogTitle>
           <DialogDescription className={pedido.tipo === 'confirmar' ? undefined : 'sr-only'}>{pedido.tipo === 'confirmar' ? pedido.texto : titulo(pedido)}</DialogDescription>

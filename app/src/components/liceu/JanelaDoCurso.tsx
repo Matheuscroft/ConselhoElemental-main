@@ -14,7 +14,7 @@ export const ESFORCOS = ['1 · leve (×1)', '2 (×1,2)', '3 · médio (×1,5)', 
 
 export function JanelaDoCurso({ aberta, curso, aoFechar, aoSalvar }: { aberta: boolean; curso?: Curso; aoFechar: () => void; aoSalvar: (id: string) => void }) {
   return <Dialog open={aberta} onOpenChange={esta => { if (!esta) aoFechar(); }}>
-    <DialogContent className="elemental-system liceu liceu-janela">
+    <DialogContent className="elemental-system liceu liceu-janela ds-folha">
       <DialogHeader>
         <DialogTitle>{curso ? 'Editar o curso' : 'Novo curso'}</DialogTitle>
         <DialogDescription>O tipo sugere o formato, e tudo pode ser mudado depois.</DialogDescription>

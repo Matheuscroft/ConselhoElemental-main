@@ -14,7 +14,7 @@ export function ElementoVazio({ elemento, titulo, texto, acoes }: {
   acoes: ReactNode;
 }) {
   const id = useId();
-  return <div className="elemento-vazio ds-pane" role="group" aria-labelledby={id} data-element={elemento}>
+  return <div className="elemento-vazio ds-convite" role="group" aria-labelledby={id} data-element={elemento}>
     <span className="elemento-vazio-orbe" aria-hidden="true"><SeloElemental element={elemento} size="vazio" decorativo /></span>
     <h3 id={id}>{titulo}</h3>
     <p>{texto}</p>

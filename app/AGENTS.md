@@ -18,7 +18,7 @@ Gestão pessoal gamificada com magia elemental: encargos, ciclos (hábitos), jor
 Mapa e regras em [docs/README.md](docs/README.md). Em resumo:
 
 - Backlog: `docs/PENDENCIAS.md`. Publicações: `docs/CHANGELOG.md` (uma linha por publicação).
-- Regras do domínio em `docs/01-Domain-Core/`, arquitetura e design system em `docs/02-Platform-Architecture/`, decisões em `docs/04-ADRs/`, procedimentos em `docs/operacao/` (publicar, migrar, testar: [PUBLICAR.md](docs/operacao/PUBLICAR.md)).
+- Regras do domínio em `docs/01-Domain-Core/`, arquitetura e design system em `docs/02-Platform-Architecture/` (toda tela nova segue o [estilo do guia](docs/02-Platform-Architecture/11-Estilo-do-Guia.md)), decisões em `docs/04-ADRs/`, procedimentos em `docs/operacao/` (publicar, migrar, testar: [PUBLICAR.md](docs/operacao/PUBLICAR.md)).
 - Sem relatórios de lote nem arquivos soltos. Se mudou uma regra, atualize o capítulo dela.
 - `docs/archive/` é histórico, somente leitura.
 - Processo de IA (boas-vindas, equipe de modelos, política de modelos, skills instaladas) em `.agents/processo/`.

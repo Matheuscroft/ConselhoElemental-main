@@ -35,10 +35,9 @@ export function ElementoRuna({ elemento, nomeDoElemento, areaId, nome, descricao
   return <LinkComTransicao
     to={areaHref(elemento, areaId)}
     state={{ elementoBusca: busca }}
-    className="elemento-runa ds-pane"
+    className="elemento-runa"
     data-element={elemento}
     data-ativa={ativa ? '' : undefined}
-    data-luz
     style={{ '--ordem': ordem } as CSSProperties}
   >
     <ElementoSigilo elemento={elemento} nome={nome} fracao={fracao} ativa={ativa} areaId={areaId} />

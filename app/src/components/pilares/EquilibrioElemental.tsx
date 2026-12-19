@@ -83,12 +83,14 @@ function Prato({ fatia, lado, vazio, lider, fraco, inclinacao }: {
  * so they hang plumb. The leader's medallion is the only lit one. Only
  * transform and opacity move; without points everything is level and unlit.
  */
-export function EquilibrioElemental({ fatias, total, areasAtivas }: {
+export function EquilibrioElemental({ fatias, total, areasAtivas, className }: {
   fatias: readonly FatiaEquilibrio[];
   total: number;
   areasAtivas: number;
+  /** The frame the page puts the scale in (`ds-moldura`, the guide style). */
+  className?: string;
 }) {
-  const painelRef = useRef<HTMLDetailsElement>(null);
+  const painelRef = useRef<HTMLElement>(null);
   const chegou = useChegada(painelRef);
   const [visivel, setVisivel] = useState(false);
   const vazio = total <= 0;
@@ -122,17 +124,14 @@ export function EquilibrioElemental({ fatias, total, areasAtivas }: {
   );
 
   return (
-    <details ref={painelRef} className="eq-painel ds-pane" open data-vazio={vazio} data-chegou={chegou} data-visivel={visivel}>
-      <summary>
-        <span>
-          <svg className="eq-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M12 4V20 M8 20H16 M4 6H20 M4 6V9 M20 6V9 M1.5 9H6.5 M17.5 9H22.5 M3 9V12 M5 9V12 M19 9V12 M21 9V12 M2 12H6 M18 12H22" />
-          </svg>
-          A balança dos quatro
-        </span>
-        <small>{formatar(total)} pontos registrados</small>
-        <ArcaneIcon name="chevron" size={16} />
-      </summary>
+    <section ref={painelRef} className={className ? `eq-painel ${className}` : 'eq-painel'} aria-labelledby="eq-titulo" data-vazio={vazio} data-chegou={chegou} data-visivel={visivel}>
+      <h2 id="eq-titulo" className="ds-titulo-ornado">
+        <svg className="eq-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 4V20 M8 20H16 M4 6H20 M4 6V9 M20 6V9 M1.5 9H6.5 M17.5 9H22.5 M3 9V12 M5 9V12 M19 9V12 M21 9V12 M2 12H6 M18 12H22" />
+        </svg>
+        A balança dos quatro
+      </h2>
+      <p className="eq-total">{formatar(total)} pontos registrados</p>
       <div className="eq-corpo">
         <div className="eq-balanca" role="img" aria-label={descricao} style={estilo}>
           <svg viewBox="0 0 330 232" aria-hidden="true" focusable="false">
@@ -231,7 +230,7 @@ export function EquilibrioElemental({ fatias, total, areasAtivas }: {
 
         <p className="eq-nota">{areasAtivas} {areasAtivas === 1 ? 'área com registros' : 'áreas com registros'}. {vazio ? 'Prontas para receber seus registros.' : 'A distribuição mostra onde seus pontos foram registrados.'}</p>
       </div>
-    </details>
+    </section>
   );
 }
 

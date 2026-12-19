@@ -6,12 +6,9 @@
  *    of its own, and motes of its own kind (embers, bubbles, wisps, shards);
  *  - the colour is three registered properties, so moving from one element to
  *    another changes the light of the whole page in place instead of cutting;
- *  - ONE real pane of glass (.ds-glass-float, so this sheet declares no blur of
- *    its own): the name, the motto and the three figures, with the element's
- *    light behind it, a one-pixel rim that catches the finger and a light
- *    inside that follows it;
- *  - the four elements as portals with a marker that slides on the spring;
- *  - areas as runes, each with a sigil of its own, that unfold smoothly;
+ *  - the guide style (docs 11-Estilo-do-Guia): the name, the motto and the
+ *    figures in a brass frame (.ds-moldura); the four elements as square
+ *    slots (.ds-slot); areas as rows split by a thread, each with a sigil;
  *  - an arrival once per opening of the app (data-entrada="plena"), and only a
  *    short fade when coming back (data-entrada="breve").
  *
@@ -216,88 +213,12 @@
   100% { opacity: 0; transform: translate(calc(var(--v) * -.6px), -140px) rotate(240deg); }
 }
 
-/* ---------- The one pane of glass: recipe on the markup, dressing here ---------- */
+/* ---------- A moldura do elemento: o nome, o lema e as cifras, no estilo do guia (sem vidro, sem raio) ---------- */
 .elemento-altar { position: relative; z-index: 3; margin-block-start: calc(var(--elemento-sobe) * -1); }
-.elemento-altar-luz {
-  position: absolute;
-  inset: -34px -16px -24px;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse closest-side at 24% 34%, color-mix(in srgb, var(--elemento-aura) 38%, transparent), transparent 100%),
-    radial-gradient(ellipse closest-side at 78% 66%, rgb(var(--el-gold) / .22), transparent 100%),
-    radial-gradient(ellipse closest-side at 58% 16%, color-mix(in srgb, var(--elemento-acento) 22%, transparent), transparent 100%);
-}
-.elemento-cena .elemento-painel {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  gap: 18px;
-  padding: 22px 18px 20px;
-  border: 1px solid rgb(255 255 255 / 10%);
-  border-radius: var(--ds-raio-runa);
-  background:
-    var(--elemento-grao),
-    radial-gradient(ellipse 110% 80% at 50% 0%, color-mix(in srgb, var(--elemento-aura) 13%, transparent), transparent 70%),
-    linear-gradient(180deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 2%) 36%, transparent),
-    rgb(var(--el-surface) / 96%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%), inset 0 -1px 0 rgb(0 0 0 / 32%), var(--ds-lift);
-}
-/* The rim: one pixel of light, brightest where the finger is; at rest it sits on the top edge. */
-:is(.elemento-painel, .elemento-runa)::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  z-index: 1;
-  padding: 1px;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(190px circle at var(--luz-x, 50%) var(--luz-y, 0px), rgb(255 255 255 / .8), color-mix(in srgb, var(--elemento-acento) 60%, transparent) 36%, transparent 72%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  opacity: .38;
-  transition: opacity var(--ds-duration-settle) var(--ds-ease);
-}
-/* The light inside the surface, under its content. */
-:is(.elemento-painel, .elemento-runa)::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(280px circle at var(--luz-x, 50%) var(--luz-y, 0px), color-mix(in srgb, var(--elemento-acento) 16%, transparent), transparent 70%);
-  opacity: 0;
-  transition: opacity var(--ds-duration-settle) var(--ds-ease);
-}
-:is(.elemento-painel, .elemento-runa)[data-luz-acesa]::before,
-:is(.elemento-painel, .elemento-runa)[data-luz-acesa]::after { opacity: 1; transition-duration: var(--ds-duration-feedback); }
+.elemento-cena .elemento-painel { display: grid; gap: 16px; }
 
 .elemento-titulo { display: grid; justify-items: center; gap: 6px; text-align: center; min-inline-size: 0; }
-.elemento-sobretitulo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: var(--ds-text-micro);
-  letter-spacing: .24em;
-  text-transform: uppercase;
-  color: rgb(var(--el-muted));
-}
-.elemento-sobretitulo::before, .elemento-sobretitulo::after {
-  content: '';
-  inline-size: 28px;
-  block-size: 1px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--elemento-acento) 70%, transparent));
-}
-.elemento-sobretitulo::after { transform: scaleX(-1); }
-.elemental-preview .elemento-titulo h1 {
-  font-size: var(--ds-text-hero);
-  line-height: 1.1;
-  letter-spacing: .06em;
-  overflow-wrap: anywhere;
-  color: var(--elemento-acento);
-  text-shadow: var(--sombra-1);
-}
+.elemento-cena .elemento-titulo h1.ds-titulo-ornado { inline-size: 100%; margin: 0; font-size: var(--ds-text-small); letter-spacing: .14em; overflow-wrap: anywhere; color: var(--elemento-acento); }
 .elemento-lema { max-inline-size: 36ch; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); text-wrap: balance; }
 
 .elemento-dados { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 18px; }
@@ -342,121 +263,53 @@
 .elemento-cifra > small { font-size: var(--ds-text-micro); line-height: 1.4; color: rgb(var(--el-muted)); }
 .elemento-convite { padding-block-start: 14px; border-block-start: 1px solid var(--ds-fio); font-size: var(--ds-text-small); line-height: 1.5; text-align: center; color: rgb(var(--el-muted)); text-wrap: balance; }
 
-/* ---------- The four portals: a marker that slides to the element you are in ---------- */
-.elemento-abas { position: relative; }
-.elemento-abas > :not(.elemento-abas-marca) { position: relative; z-index: 1; }
-.elemento-abas-marca {
-  position: absolute;
-  inset-block: var(--aba-topo, 6px);
-  inset-inline-start: 0;
-  inline-size: var(--aba-w, 0px);
-  translate: var(--aba-x, 0px) 0;
-  border: 1px solid color-mix(in srgb, var(--elemento-acento) 46%, transparent);
-  border-radius: var(--ds-raio-controle);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--elemento-acento) 20%, transparent), color-mix(in srgb, var(--elemento-acento) 6%, transparent));
-  box-shadow: var(--sombra-3), inset 0 1px 0 rgb(255 255 255 / .12);
-  opacity: 0;
-  pointer-events: none;
-}
-.elemento-abas[data-pronto='true'] > .elemento-abas-marca { opacity: 1; }
-.elemento-abas[data-pronto='true'][data-anima='true'] > .elemento-abas-marca {
-  transition: translate var(--ds-duration-settle) var(--ds-ease-conjure), inline-size var(--ds-duration-settle) var(--ds-ease-conjure), opacity var(--ds-duration-feedback) var(--ds-ease);
-}
-
+/* ---------- Os quatro elementos: casas quadradas de inventário; a do elemento atual acende na cor dele ---------- */
 .elemento-portais {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
   margin-block-start: var(--ds-ritmo-secao);
-  padding: 6px;
-  border: var(--ds-edge);
-  border-radius: var(--ds-raio-runa);
-  background: radial-gradient(ellipse 120% 160% at 50% 0, color-mix(in srgb, var(--elemento-tinta) 70%, transparent), transparent 70%), var(--ds-surface-raised);
-  box-shadow: var(--ds-rim);
+  padding: 4px 0 8px;
 }
 .elemento-portal {
   display: grid;
   justify-items: center;
-  align-content: center;
-  gap: 6px;
-  min-block-size: 88px;
-  padding: 10px 2px 8px;
-  border-radius: var(--ds-raio-controle);
+  align-content: start;
+  gap: 14px;
+  min-inline-size: 0;
+  padding: 4px 2px;
   color: rgb(var(--el-muted));
+  text-decoration: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition: color var(--ds-duration-feedback) var(--ds-ease), scale var(--ds-duration-settle) var(--ds-ease-conjure);
 }
 .elemento-portal:active { scale: .94; transition-duration: var(--ds-duration-feedback), var(--ds-duration-press); }
 .elemento-portal[aria-current='page'] { color: var(--elem-acento); }
-.elemento-orbe {
-  display: grid;
-  place-items: center;
-  inline-size: 48px;
-  block-size: 48px;
-  border: 1px solid color-mix(in srgb, var(--elem-acento) 38%, transparent);
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 32%, color-mix(in srgb, var(--elem-aura) 32%, transparent), var(--elem-tinta) 82%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .14);
-  opacity: .78;
-  transition: scale var(--ds-duration-settle) var(--ds-ease-conjure), opacity var(--ds-duration-feedback) var(--ds-ease), box-shadow var(--ds-duration-settle) var(--ds-ease);
-}
-.elemento-portal[aria-current='page'] .elemento-orbe { scale: 1.1; opacity: 1; box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), 0 0 26px color-mix(in srgb, var(--elem-aura) 55%, transparent); }
-.elemento-portal-nome { font-size: var(--ds-text-small); font-weight: 500; letter-spacing: .03em; line-height: 1.2; }
+.elemento-orbe { opacity: .78; color: var(--elem-acento); transition: opacity var(--ds-duration-feedback) var(--ds-ease), box-shadow var(--ds-duration-settle) var(--ds-ease); }
+.elemento-portal[aria-current='page'] .elemento-orbe { opacity: 1; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .55), 0 0 0 1px var(--elem-acento), 0 0 0 3px rgb(var(--el-canvas)), 0 0 0 4px color-mix(in srgb, var(--elem-acento) 60%, transparent), 0 0 22px color-mix(in srgb, var(--elem-aura) 45%, transparent); }
+.elemento-portal-nome { font-size: var(--ds-text-small); font-weight: 500; letter-spacing: .03em; line-height: 1.2; overflow-wrap: anywhere; text-align: center; }
 @media (hover: hover) {
-  .elemento-portal:hover .elemento-orbe { scale: 1.08; opacity: 1; }
+  .elemento-portal:hover .elemento-orbe { opacity: 1; }
   .elemento-portal:hover { color: rgb(var(--el-text)); }
   .elemento-portal[aria-current='page']:hover { color: var(--elem-acento); }
 }
 .elemental-preview .elemento-portal:focus-visible { outline: 2px solid var(--elem-acento); outline-offset: 2px; }
 
-/* ---------- The areas ---------- */
+/* ---------- As áreas: uma moldura, e cada área uma linha separada por um fio ---------- */
 .elemento-areas { display: grid; gap: var(--ds-ritmo-cabeca); margin-block-start: var(--ds-ritmo-secao); min-inline-size: 0; }
-.elemento-areas-cabeca { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.elemento-cena .elemento-areas > .ds-titulo-ornado { margin: 0; scroll-margin-top: calc(7rem + env(safe-area-inset-top)); }
+.elemento-areas-acoes { display: flex; justify-content: center; }
 .elemento-nova-area { display: inline-flex; align-items: center; gap: 6px; min-block-size: 44px; }
-.elemental-preview .elemento-areas-cabeca h2 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: var(--ds-text-title);
-  line-height: 1.3;
-  text-shadow: var(--sombra-1);
-  scroll-margin-top: calc(7rem + env(safe-area-inset-top));
-}
-.elemento-areas-cabeca h2::before {
-  content: '';
-  flex: 0 0 auto;
-  inline-size: 10px;
-  block-size: 10px;
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-  background: var(--elemento-acento);
-  filter: drop-shadow(0 0 6px var(--elemento-aura));
-}
 
 .elemento-busca { position: relative; }
-.elemento-busca > svg { position: absolute; inset-inline-start: 16px; inset-block-start: 50%; translate: 0 -50%; color: rgb(var(--el-muted)); pointer-events: none; transition: color var(--ds-duration-feedback) var(--ds-ease); }
+.elemento-busca > svg { position: absolute; inset-inline-start: 16px; inset-block-end: 15px; color: rgb(var(--el-muted)); pointer-events: none; transition: color var(--ds-duration-feedback) var(--ds-ease); }
 .elemento-busca:focus-within > svg { color: var(--elemento-acento); }
-.elemento-cena .elemento-busca input {
-  inline-size: 100%;
-  box-sizing: border-box;
-  min-block-size: 52px;
-  padding: 12px 52px 12px 46px;
-  border: 1px solid color-mix(in srgb, var(--elemento-acento) 24%, transparent);
-  border-radius: var(--ds-raio-controle);
-  background: rgb(var(--el-canvas) / .6);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .05);
-  color: rgb(var(--el-text));
-  font-family: var(--ds-font-body);
-  font-size: var(--ds-text-body);
-  line-height: 1.4;
-  transition: border-color var(--ds-duration-feedback) var(--ds-ease), box-shadow var(--ds-duration-settle) var(--ds-ease);
-}
-.elemento-cena .elemento-busca input::placeholder { color: rgb(var(--el-muted) / .9); }
+.elemento-cena .elemento-busca input { padding: 12px 52px 12px 46px; }
 .elemento-cena .elemento-busca input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
-.elemento-cena .elemento-busca input:focus { border-color: var(--elemento-acento); box-shadow: 0 0 0 3px color-mix(in srgb, var(--elemento-acento) 20%, transparent), 0 0 30px color-mix(in srgb, var(--elemento-aura) 16%, transparent); }
 .elemento-cena .elemento-busca-limpar {
   position: absolute;
-  inset-block-start: 4px;
+  inset-block-end: 2px;
   inset-inline-end: 2px;
   display: grid;
   place-items: center;
@@ -471,88 +324,41 @@
   animation: elemento-conjurar var(--ds-duration-settle) var(--ds-ease-conjure) backwards;
 }
 .elemento-cena .elemento-busca-limpar:active { scale: .86; transition-duration: var(--ds-duration-feedback), var(--ds-duration-press); }
+.elemento-cena .elemento-busca-limpar:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: -2px; }
 @media (hover: hover) { .elemento-busca-limpar:hover { color: rgb(var(--el-text)); } }
 
-.elemento-filtros {
-  --aba-topo: 4px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-  padding: 4px;
-  border: var(--ds-edge);
-  border-radius: var(--ds-raio-runa);
-  background: rgb(var(--el-canvas) / .45);
-}
-.elemento-cena .elemento-filtros > button {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 2px 8px;
-  min-block-size: 48px;
-  min-inline-size: 0;
-  padding: 6px 8px;
-  border: 0;
-  border-radius: var(--ds-raio-controle);
-  background: none;
-  color: rgb(var(--el-muted));
-  font-family: var(--ds-font-body);
-  font-size: var(--ds-text-small);
-  font-weight: 500;
-  line-height: 1.25;
-  text-align: center;
-  text-wrap: balance;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: color var(--ds-duration-feedback) var(--ds-ease), scale var(--ds-duration-settle) var(--ds-ease-conjure);
-}
-.elemento-cena .elemento-filtros > button:active { scale: .96; transition-duration: var(--ds-duration-feedback), var(--ds-duration-press); }
-.elemento-filtros > button[aria-pressed='true'] { color: rgb(var(--el-text)); }
-.elemento-filtros > button > span {
-  display: inline-grid;
-  place-items: center;
-  min-inline-size: 24px;
-  block-size: 22px;
-  padding-inline: 7px;
-  box-sizing: border-box;
-  border-radius: var(--ds-raio-controle);
-  background: color-mix(in srgb, var(--elemento-acento) 16%, transparent);
-  color: var(--elemento-acento);
-  font-size: var(--ds-text-micro);
-  font-variant-numeric: tabular-nums;
-}
-.elemental-preview .elemento-filtros > button:focus-visible { outline: 2px solid var(--elemento-acento); outline-offset: 2px; }
+/* Filtros: o mesmo índice de abas do guia (abas-pagina), com aria-pressed no lugar de aria-selected. */
+.elemento-filtros { margin-block: 0; }
+.elemento-cena .elemento-filtros > button { display: inline-flex; align-items: center; justify-content: center; gap: 2px 8px; flex-wrap: wrap; text-wrap: balance; font-size: var(--ds-text-micro); -webkit-tap-highlight-color: transparent; }
+.elemento-cena .elemento-filtros > button[aria-pressed='true'] { color: rgb(var(--el-gold)); background: radial-gradient(70% 100% at 50% 100%, rgb(var(--el-gold) / .2), transparent 70%); }
+.elemento-cena .elemento-filtros > button[aria-pressed='true']::after { content: ""; position: absolute; inset-inline: 16%; bottom: -1px; block-size: 2px; background: var(--mat-latao-grad); }
+.elemento-filtros > button > span { font-variant-numeric: tabular-nums; color: rgb(var(--el-text)); }
 .elemento-contagem { margin-block: -4px 0; font-variant-numeric: tabular-nums; }
 
 /* ---------- The runes ---------- */
-.elemento-lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-ritmo-lista); align-items: start; }
+.elemento-lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
 .elemento-cena .elemento-runa {
   position: relative;
-  isolation: isolate;
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr) 20px;
   align-items: center;
   gap: 14px;
   min-inline-size: 0;
-  min-block-size: 96px;
-  padding: 14px;
+  min-block-size: 88px;
+  padding: 14px 4px;
   color: inherit;
   text-decoration: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  border: var(--ds-edge);
-  border-radius: var(--ds-raio-runa);
-  background:
-    radial-gradient(ellipse 120% 140% at 0 0, color-mix(in srgb, var(--elemento-aura) 9%, transparent), transparent 60%),
-    var(--ds-surface-raised);
-  box-shadow: var(--ds-rim), var(--ds-lift-near);
-  transition: border-color var(--ds-duration-settle) var(--ds-ease), box-shadow var(--ds-duration-settle) var(--ds-ease), scale var(--ds-duration-settle) var(--ds-ease-conjure);
+  border: 0;
+  border-block-start: 1px solid rgb(var(--el-gold) / .22);
+  border-radius: 0;
+  background: none;
+  transition: background-color var(--ds-duration-settle) var(--ds-ease), scale var(--ds-duration-settle) var(--ds-ease-conjure);
   animation: elemento-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--elemento-base) + min(var(--ordem, 0), 8) * var(--ds-stagger)) backwards;
 }
-.elemento-cena .elemento-runa[data-ativa] { border-color: color-mix(in srgb, var(--elemento-acento) 36%, transparent); box-shadow: var(--ds-rim), var(--ds-lift-near), 0 10px 32px color-mix(in srgb, var(--elemento-aura) 12%, transparent); }
 .elemento-cena .elemento-runa:active { scale: .985; transition-duration: var(--ds-duration-press); }
-.elemental-preview .elemento-runa:focus-visible { outline: 2px solid var(--elemento-acento); outline-offset: 2px; }
+.elemental-preview .elemento-runa:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: -2px; }
 .elemento-runa-titulo { display: grid; gap: 4px; min-inline-size: 0; }
 .elemento-runa-titulo > strong {
   font-family: var(--ds-font-heading);
@@ -572,11 +378,11 @@
   background: color-mix(in srgb, var(--elemento-acento) 38%, transparent);
 }
 .elemento-runa[data-ativa] .elemento-runa-estado { color: var(--elemento-acento); }
-.elemento-runa[data-ativa] .elemento-runa-estado::before { background: var(--elemento-acento); filter: drop-shadow(0 0 4px var(--elemento-aura)); }
+.elemento-runa[data-ativa] .elemento-runa-estado::before { background: var(--elemento-acento); }
 .elemento-runa-seta { color: rgb(var(--el-muted)); rotate: -90deg; transition: translate var(--ds-duration-settle) var(--ds-ease-conjure), color var(--ds-duration-feedback) var(--ds-ease); }
 @media (hover: hover) {
-  .elemento-cena .elemento-runa:hover { border-color: color-mix(in srgb, var(--elemento-acento) 50%, transparent); }
-  .elemento-runa:hover .elemento-runa-seta { color: var(--elemento-acento); translate: 3px 0; }
+  .elemento-cena .elemento-runa:hover { background: rgb(var(--el-gold) / .06); }
+  .elemento-runa:hover .elemento-runa-seta { color: rgb(var(--el-gold)); translate: 3px 0; }
 }
 
 /* The sigil of an area: ticks by its name, an arc by its share, the rune of the element at the centre. */
@@ -618,18 +424,7 @@
 .elemento-runa-dados strong { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--elemento-acento); }
 
 /* ---------- Nothing here yet ---------- */
-.elemento-cena .elemento-vazio {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  padding: 28px 20px 24px;
-  border: 1px solid color-mix(in srgb, var(--elemento-acento) 34%, transparent);
-  border-radius: var(--ds-raio-runa);
-  text-align: center;
-  background: radial-gradient(ellipse 90% 80% at 50% 0%, color-mix(in srgb, var(--elemento-aura) 13%, transparent), transparent 70%), var(--ds-surface-raised);
-  animation: elemento-subir var(--ds-duration-settle) var(--ds-ease) backwards;
-}
+.elemento-cena .elemento-vazio { position: relative; animation: elemento-subir var(--ds-duration-settle) var(--ds-ease) backwards; }
 .elemento-vazio-orbe {
   position: relative;
   display: grid;
@@ -648,7 +443,6 @@
   border-radius: 50%;
   animation: elemento-gira calc(var(--ds-duration-conjure) * 40) linear infinite;
 }
-.elemental-preview .elemento-vazio h3 { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); line-height: 1.4; color: rgb(var(--el-text)); }
 .elemento-vazio > p { max-inline-size: 38ch; font-size: var(--ds-text-small); line-height: 1.6; color: rgb(var(--el-muted)); text-wrap: balance; }
 .elemento-vazio-acoes { display: grid; justify-items: center; gap: 2px; margin-block-start: 6px; }
 .elemento-vazio-acoes .ds-botao { min-block-size: 48px; }
@@ -676,7 +470,6 @@
 .elemento-cena[data-entrada='plena'] .elemento-horizonte { animation: elemento-aparecer var(--ds-duration-conjure) var(--ds-ease) var(--ds-duration-settle) backwards; }
 .elemento-cena[data-entrada='plena'] .elemento-orbita { animation: elemento-aparecer var(--ds-duration-conjure) var(--ds-ease) var(--ds-duration-settle) backwards, elemento-gira calc(var(--ds-duration-conjure) * 50) linear infinite; }
 .elemento-cena[data-entrada='plena'] .elemento-painel { animation: elemento-subir var(--ds-duration-conjure) var(--ds-ease) var(--ds-duration-conjure) backwards; }
-.elemento-cena[data-entrada='plena'] .elemento-altar-luz { animation: elemento-aparecer var(--ds-duration-conjure) var(--ds-ease) var(--ds-duration-conjure) backwards; }
 .elemento-cena[data-entrada='plena'][data-abrindo='true'] .elemento-arte:not([data-saindo]) { animation-delay: var(--ds-duration-reveal); }
 .elemento-cena[data-entrada='breve'] :is(.elemento-heroi, .elemento-altar) { animation: elemento-aparecer var(--ds-duration-reveal) var(--ds-ease) backwards; }
 
@@ -690,23 +483,17 @@
 /* The portals and the filters arrive after the glass: conjured one after another. */
 .elemento-portais { animation: elemento-subir var(--ds-duration-settle) var(--ds-ease) var(--elemento-base) backwards; }
 .elemento-cena[data-entrada='plena'] .elemento-portal { animation: elemento-conjurar var(--ds-duration-settle) var(--ds-ease-conjure) calc(var(--elemento-base) + var(--ordem, 0) * var(--ds-stagger) * 2) backwards; }
-.elemento-areas-cabeca, .elemento-contagem { animation: elemento-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--elemento-base) + var(--ds-stagger) * 2) backwards; }
+.elemento-areas-acoes, .elemento-contagem { animation: elemento-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--elemento-base) + var(--ds-stagger) * 2) backwards; }
 .elemento-busca { animation: elemento-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--elemento-base) + var(--ds-stagger) * 3) backwards; }
 .elemento-filtros { animation: elemento-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--elemento-base) + var(--ds-stagger) * 4) backwards; }
 
 /* ---------- Less transparency, less motion ---------- */
 /* Someone who asked the system for less transparency gets a pane that is nearly solid, with no blur left to show. */
-@media (prefers-reduced-transparency: reduce) {
-  .elemento-cena .elemento-painel.ds-glass-float { --ds-blur-strong: 0px; background: rgb(var(--el-surface) / 96%); }
-  .elemento-altar-luz { display: none; }
-}
 
 @media (min-width: 601px) {
-  .elemento-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .elemento-cena { --elemento-arte: 260px; }
   .elemento-altar, .elemento-portais, .elemento-areas { max-inline-size: 640px; margin-inline: auto; }
   .elemento-areas, .elemento-portais { inline-size: 100%; }
-  .elemento-lista { max-inline-size: none; }
 }
 @media (min-width: 901px) {
   .elemento-areas { max-inline-size: 820px; }
@@ -732,3 +519,6 @@
 .elemento-fora-lista strong { font-variant-numeric: tabular-nums; }
 .elemento-fora-total { border: 1px solid color-mix(in srgb, currentColor 18%, transparent); font-weight: 600; }
 @media (min-width: 900px) { .elemento-fora { max-inline-size: 820px; } }
+
+/* O estado vazio é um convite do guia (ds-convite): o selo do elemento no lugar do medalhão. */
+.elemento-vazio h3 { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 600; line-height: 1.3; color: rgb(var(--el-text)); }

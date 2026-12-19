@@ -16,8 +16,8 @@ export function DomainAreaNavigator({ areas, current, returnSearch, onSelect }: 
   const index = siblings.findIndex(area => area.id === current.id);
   const previous = siblings[index - 1];
   const next = siblings[index + 1];
-  return <nav className="domain-area-navigator material-pedra" data-element={current.elementId} aria-label="Navegar entre áreas">
-    <label htmlFor="domain-area-switch">Ir para outra área</label>
+  return <nav className="domain-area-navigator ds-moldura" data-element={current.elementId} aria-label="Navegar entre áreas">
+    <h2 className="ds-titulo-ornado"><label htmlFor="domain-area-switch">Ir para outra área</label></h2>
     <Seletor id="domain-area-switch" rotulo="Ir para outra área" opcoes={DOMAIN_ELEMENTS.flatMap(element => areas.filter(area => area.elementId === element).map(area => ({ valor: area.id, rotulo: area.name, detalhe: ELEMENTS[element].name })))} value={current.id} onChange={onSelect} />
     <div className="domain-neighbors">
       {previous ? <LinkComTransicao to={areaHref(previous.elementId, previous.id)} state={{ elementoBusca: returnSearch }} aria-label={`Área anterior: ${previous.name}`}><ArrowLeft size={17} aria-hidden="true" /><span>{previous.name}</span></LinkComTransicao> : <span />}
