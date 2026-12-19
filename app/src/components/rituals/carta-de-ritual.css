@@ -4,10 +4,11 @@
  * Nunca há botão dourado aqui: o único dourado da tela é "Novo ritual".
  * Movimento só em transform e opacity, pelos tokens de duração.
  */
-.rc-casca { border-radius: 16px; }
-.rc-casca.is-drag-over { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }
+.rc-casca { border-radius: 0; }
+.rc-casca.is-drag-over { outline: 2px solid rgb(var(--el-gold)); outline-offset: -2px; }
 .rc-casca > .rc { animation: rit-chegar var(--ds-duration-settle) var(--ds-ease) calc(var(--rit-base, calc(var(--ds-stagger) * 0)) + var(--i, 0) * var(--ds-stagger)) backwards; }
 
+/* No guia, o encargo e uma linha do inventario: fio em cima, sem cartao. Quem e do elemento e a cor do selo e um veu fino. */
 .rc.ds-pane {
   --rc-latao: color-mix(in srgb, var(--mat-latao) 60%, var(--elem-acento) 40%);
   position: relative;
@@ -15,46 +16,28 @@
   display: grid;
   box-sizing: border-box;
   overflow: clip;
-  border-radius: 16px;
-  border-color: var(--rc-latao);
+  border: 0;
+  border-block-start: 1px solid var(--ds-fio);
+  border-radius: 0;
+  box-shadow: none;
   color: rgb(var(--el-text));
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--elem-tinta) 55%, transparent), transparent 70%),
-    var(--ds-surface-raised);
-  transition: border-color var(--ds-duration-settle) var(--ds-ease);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--elem-tinta) 40%, transparent), transparent 60%);
 }
+.rit-lista > .rc-casca:first-child > .rc.ds-pane, .rit-selados > .rit-lista > .rc-casca:first-child > .rc.ds-pane { border-block-start: 0; }
 .rc[data-estado="andamento"] { --rc-latao: color-mix(in srgb, var(--elem-acento) 70%, var(--mat-latao) 30%); }
-.rc[data-estado="selado"].ds-pane { border-color: rgb(var(--el-gold) / .4); }
+.rc[data-estado="andamento"].ds-pane { box-shadow: inset 3px 0 0 var(--rc-latao); }
 /* Selado: ouro fosco, discreto. O selo perde o brilho do elemento e fica num dourado baixo. */
 .rc[data-estado="selado"] .rc-selo-concluir[aria-pressed="true"] .rc-quadrante-luz { fill: color-mix(in srgb, rgb(var(--el-gold)) 70%, black); stroke: transparent; opacity: .7; }
 .rc[data-estado="selado"] .rc-titulo { color: rgb(var(--el-text) / .88); }
 
-/* A carta aberta é lavada pelo véu do elemento e ganha as cantoneiras de latão. */
+/* A carta aberta e lavada pelo veu do elemento. */
 .rc[data-aberta].ds-pane {
   background:
     radial-gradient(ellipse 70% 50% at 18% 30%, color-mix(in srgb, var(--elem-aura) 22%, transparent), transparent 100%),
-    linear-gradient(135deg, var(--elem-tinta), transparent 78%),
-    var(--ds-surface-raised);
+    linear-gradient(135deg, var(--elem-tinta), transparent 78%);
 }
-.rc[data-aberta]::before {
-  content: "";
-  position: absolute;
-  inset: 6px;
-  z-index: 0;
-  pointer-events: none;
-  opacity: .7;
-  background:
-    linear-gradient(var(--rc-latao), var(--rc-latao)) left top / 14px 1.5px no-repeat,
-    linear-gradient(var(--rc-latao), var(--rc-latao)) left top / 1.5px 14px no-repeat,
-    linear-gradient(var(--rc-latao), var(--rc-latao)) right top / 14px 1.5px no-repeat,
-    linear-gradient(var(--rc-latao), var(--rc-latao)) right top / 1.5px 14px no-repeat,
-    linear-gradient(var(--rc-latao), var(--rc-latao)) left bottom / 14px 1.5px no-repeat,
-    linear-gradient(var(--rc-latao), var(--rc-latao)) left bottom / 1.5px 14px no-repeat,
-    linear-gradient(var(--rc-latao), var(--rc-latao)) right bottom / 14px 1.5px no-repeat,
-    linear-gradient(var(--rc-latao), var(--rc-latao)) right bottom / 1.5px 14px no-repeat;
-}
-.rc > :is(.rit-borda, .rit-brilho) { z-index: 0; }
-.rc[data-luz-acesa] > :is(.rit-brilho, .rit-borda) { opacity: 1; transition-duration: var(--ds-duration-feedback); }
+.rc > .rit-borda { display: none; }
+.rc > .rit-brilho { z-index: 0; }
 
 /* Etapa de trilha: faixa de latão no topo. */
 .rc-faixa-trilha {

@@ -12,11 +12,11 @@ interface EstadoVazioForjaProps {
 /** Nothing on the anvil yet, said as an invitation: a sigil with embers rising from it. */
 export function EstadoVazioForja({ filtrado = false, onAcao }: EstadoVazioForjaProps) {
   const id = useId();
-  return <div className="forge-vazio ds-pane" role="group" aria-labelledby={id}>
+  return <div className="forge-vazio ds-convite" role="group" aria-labelledby={id}>
     <div className="forge-vazio-brasa" aria-hidden="true">
       <span className="forge-vazio-halo" />
       {BRASAS.map(i => <i key={i} style={{ '--brasa': i } as CSSProperties} />)}
-      <ArcaneIcon name={filtrado ? 'buscar' : 'forja'} size={40} />
+      <span className="ds-convite-medalhao"><ArcaneIcon name={filtrado ? 'buscar' : 'forja'} size={26} /></span>
     </div>
     <h3 id={id}>{filtrado ? 'Nenhuma ideia encontrada' : 'Um espaço para o que ainda vai nascer'}</h3>
     <p>{filtrado

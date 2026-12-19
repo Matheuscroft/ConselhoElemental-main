@@ -202,171 +202,25 @@
   .ritual-page .activity-guide[open]::details-content { block-size: auto; opacity: 1; }
 }
 
-/* ---------- Busca e filtro: a unica superficie de vidro ---------- */
-.rit-busca {
-  --rit-foco: var(--semana-acento);
-  --rit-filtro: blur(var(--ds-blur-strong)) saturate(165%);
-  position: relative;
-  isolation: isolate;
-  display: block;
-  margin-bottom: var(--ds-ritmo-cabeca);
-  padding: 6px;
-  border: 1px solid rgb(255 255 255 / 10%);
-  border-radius: var(--ds-raio-runa);
-  background:
-    var(--rit-grao),
-    linear-gradient(180deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 2%) 36%, transparent),
-    rgb(var(--el-surface) / 97%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%), inset 0 -1px 0 rgb(0 0 0 / 32%), var(--ds-lift-near);
-  transition: border-color var(--ds-duration-feedback) var(--ds-ease), box-shadow var(--ds-duration-settle) var(--ds-ease);
-}
-.rit-busca[data-element] { --rit-foco: var(--elem-acento); }
-/* The rim: one pixel of light around the glass, brightest where the finger is. */
-.rit-busca::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  z-index: 1;
-  padding: 1px;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(190px circle at var(--luz-x, 50%) var(--luz-y, 0px), rgb(255 255 255 / .8), color-mix(in srgb, var(--rit-foco) 60%, transparent) 36%, transparent 72%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  opacity: .38;
-  transition: opacity var(--ds-duration-settle) var(--ds-ease);
-}
-/* The light inside the glass, under its content. */
-.rit-busca::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(280px circle at var(--luz-x, 50%) var(--luz-y, 0px), color-mix(in srgb, var(--rit-foco) 16%, transparent), transparent 70%);
-  opacity: 0;
-  transition: opacity var(--ds-duration-settle) var(--ds-ease);
-}
-.rit-busca[data-luz-acesa]::before, .rit-busca[data-luz-acesa]::after { opacity: 1; transition-duration: var(--ds-duration-feedback); }
-/* Focus is the element's own glow, so the input itself needs no ring. */
-.rit-busca:focus-within { border-color: color-mix(in srgb, var(--rit-foco) 70%, transparent); box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%), inset 0 -1px 0 rgb(0 0 0 / 32%), 0 0 0 1px color-mix(in srgb, var(--rit-foco) 55%, transparent), var(--sombra-2); }
-.rit-busca:focus-within::before { opacity: 1; }
-.rit-campo {
-  position: relative;
-  z-index: 1;
-  border: 1px solid color-mix(in srgb, var(--mat-latao) 60%, transparent);
-  border-radius: var(--ds-raio-controle);
-  transition: border-color var(--ds-duration-feedback) var(--ds-ease);
-}
-.rit-busca:focus-within .rit-campo, .rit-busca[data-filtro] .rit-campo { border-color: color-mix(in srgb, var(--rit-foco) 70%, var(--mat-latao)); }
+/* ---------- Busca e filtro: campo do guia e quatro casas de latao (os elementos) ---------- */
+.rit-busca { display: grid; gap: 14px; margin-bottom: var(--ds-ritmo-cabeca); }
+.rit-campo { position: relative; }
 .rit-busca .ds-campo { min-width: 0; }
-.ritual-page .rit-busca .ds-campo input { min-height: 52px; border-color: transparent; background: transparent; box-shadow: none; outline: none; }
-.ritual-page .rit-busca .ds-campo input:focus, .ritual-page .rit-busca .ds-campo input:focus-visible { border-color: transparent; box-shadow: none; outline: none; }
 .ritual-page .rit-busca[data-filtro] .ds-campo input { padding-inline-end: 56px; }
-.rit-busca .ds-campo[data-tipo="busca"] > svg { bottom: 17px; }
 .rit-filtro-ativo { position: absolute; inset-block: 0; inset-inline-end: 4px; display: grid; place-items: center; inline-size: 44px; margin: auto 0; block-size: 44px; padding: 0; border: 0; background: none; cursor: pointer; animation: rit-aparecer var(--ds-duration-reveal) var(--ds-ease) backwards; }
 .rit-filtro-ativo:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: -2px; border-radius: 50%; }
+.rit-tags { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); justify-items: center; gap: 8px; }
+.rit-tag.ds-slot { inline-size: 48px; block-size: 48px; padding: 0; border: 0; cursor: pointer; font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); font-weight: 700; letter-spacing: 0; text-transform: none; color: rgb(var(--el-muted)); transition: box-shadow var(--ds-duration-feedback) var(--ds-ease), color var(--ds-duration-feedback) var(--ds-ease); }
+.rit-tag[aria-pressed="true"] { color: rgb(var(--el-gold)); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .55), 0 0 0 1px rgb(var(--el-gold)), 0 0 0 3px rgb(var(--el-canvas)), 0 0 0 4px rgb(var(--el-gold) / .55), 0 0 16px rgb(var(--el-gold) / .3); }
+.rit-tag:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 4px; }
+@media (hover: hover) { .rit-tag:hover:not([aria-pressed="true"]) { color: rgb(var(--el-text)); } }
 
-/* Pour: the colour of the element spills from the tag over the field. Only transform and opacity move. */
-.rit-pour, .rit-pour-onda {
-  position: absolute;
-  inset-block-start: 6px;
-  inset-inline: 6px;
-  z-index: 0;
-  block-size: 54px;
-  border-radius: var(--ds-raio-controle);
-  pointer-events: none;
-  transform-origin: var(--pour-x, 50%) 100%;
-}
-.rit-pour {
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--elem-acento, transparent) 20%, transparent));
-  border-bottom: 2px solid var(--elem-acento, transparent);
-  opacity: 0;
-  transform: scaleX(0);
-  transition: transform var(--ds-duration-feedback) var(--ds-ease), opacity var(--ds-duration-feedback) var(--ds-ease);
-}
-.rit-busca[data-filtro] .rit-pour { opacity: 1; transform: scaleX(1); transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), opacity var(--ds-duration-reveal) var(--ds-ease); }
-.rit-pour-onda { background: radial-gradient(ellipse 60% 100% at var(--pour-x, 50%) 100%, color-mix(in srgb, var(--elem-aura) 45%, transparent), transparent 100%); animation: rit-despejar var(--ds-duration-settle) var(--ds-ease) both; }
-@keyframes rit-despejar { from { opacity: 1; transform: scaleX(.1); } to { opacity: 0; transform: scaleX(1); } }
-
-/* The tags: Todos and the four seals. The pill under them slides to the active one. */
-.rit-tags { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 6px; }
-.rit-tags-pilula {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  inline-size: 20%;
-  border: 1px solid color-mix(in srgb, var(--elem-acento, rgb(var(--el-gold))) 50%, transparent);
-  border-radius: var(--ds-raio-controle);
-  background: color-mix(in srgb, var(--elem-acento, rgb(var(--el-gold))) 14%, transparent);
-  transform: translateX(calc(var(--pour-i, 0) * 100%));
-  transition: transform var(--ds-duration-settle) var(--ds-ease-conjure);
-  pointer-events: none;
-}
-.rit-tag { position: relative; display: grid; place-items: center; min-block-size: 44px; padding: 0; border: 0; border-radius: var(--ds-raio-controle); background: none; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); font-weight: 500; cursor: pointer; transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), color var(--ds-duration-feedback) var(--ds-ease); }
-.rit-tag[aria-pressed="true"] { color: rgb(var(--el-text)); }
-.rit-tag:active { transform: scale(.94); transition-duration: var(--ds-duration-press); }
-.rit-tag:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: -2px; }
-
-/* ---------- Abas Pendentes / Feitos: pilula que desliza com mola ---------- */
-.ritual-page .rit-abas {
-  --aba-i: 0;
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0;
-  margin: 0 0 8px; /* as abas ficam num flex com gap de 8: a lista comeca a 16 delas */
-  padding: 4px;
-  border: 1px solid rgb(255 255 255 / 8%);
-  border-radius: var(--ds-raio-runa);
-  background: var(--ds-surface-sunken);
-  box-shadow: var(--ds-rim);
-  overflow: visible;
-  scroll-snap-type: none;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-.ritual-page .rit-abas[data-ativa="completed"] { --aba-i: 1; }
-.rit-abas-indicador {
-  position: absolute;
-  z-index: 0;
-  inset-block: 4px;
-  inset-inline-start: 4px;
-  width: calc((100% - 8px) / 2);
-  border: 1px solid color-mix(in srgb, var(--semana-acento) 45%, transparent);
-  border-radius: var(--ds-raio-controle);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--semana-acento) 24%, transparent), color-mix(in srgb, var(--semana-acento) 10%, transparent));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%), var(--sombra-2);
-  transform: translateX(calc(var(--aba-i) * 100%));
-  transition: transform var(--ds-duration-settle) var(--ds-ease-conjure);
-  pointer-events: none;
-}
-/* A brass diamond rides the lower edge of the pill. */
-.rit-abas-indicador::after { content: ''; position: absolute; inset-inline-start: 50%; inset-block-end: -4px; inline-size: 6px; block-size: 6px; border: 1px solid var(--mat-latao); background: rgb(var(--el-canvas)); transform: translateX(-50%) rotate(45deg); }
-/* The shared tabs ship a filled background for the active one; the pill replaces it, uncut. */
-.ritual-page .rit-abas > [role="tab"][data-state] {
-  position: relative;
-  z-index: 1;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: var(--ds-raio-controle);
-  background: transparent;
-  box-shadow: none;
-  color: rgb(var(--el-muted));
-  white-space: nowrap;
-  transition: color var(--ds-duration-feedback) var(--ds-ease), transform var(--ds-duration-settle) var(--ds-ease-conjure);
-}
-.ritual-page .rit-abas > [role="tab"][data-state="active"] { background: transparent; color: rgb(var(--el-text)); }
-.ritual-page .rit-abas > [role="tab"]:active { transform: scale(.96); transition-duration: var(--ds-duration-press); }
-.ritual-page .rit-abas > [role="tab"]:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: -2px; }
+/* ---------- Abas Pendentes / Feitos: o indice do guia (.ds-abas-guia) ---------- */
+.ritual-page .rit-abas { margin-block: 0 8px; }
 .ritual-page .rit-abas .rit-contador { padding: 0; background: none; font-family: var(--ds-font-body); font-size: var(--ds-text-small); font-variant-numeric: tabular-nums; }
 
-/* ---------- Cartoes em cascata, com a luz do dedo ---------- */
+/* A lista e um inventario: uma linha por encargo, separadas por fio. */
+.rit-lista { display: grid; }
 .rit-lista > :nth-child(1) { --i: 0; }
 .rit-lista > :nth-child(2) { --i: 1; }
 .rit-lista > :nth-child(3) { --i: 2; }
@@ -424,21 +278,8 @@
 .ritual-showcase-actions > button:active:not(:disabled) { transform: scale(.94); transition-duration: var(--ds-duration-press); }
 
 /* ---------- Estado vazio ---------- */
-.ritual-page .rit-vazio {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  padding: 28px 20px 24px;
-  text-align: center;
-  overflow: clip;
-  background:
-    radial-gradient(ellipse 80% 60% at 50% 0, color-mix(in srgb, var(--semana-aura) 16%, transparent), transparent 100%),
-    var(--ds-surface-raised);
-  animation: rit-chegar var(--ds-duration-settle) var(--ds-ease) var(--rit-base, 0ms) backwards;
-}
-.rit-vazio h3 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.4; color: rgb(var(--el-text)); }
+.ritual-page .rit-vazio { animation: rit-chegar var(--ds-duration-settle) var(--ds-ease) var(--rit-base, calc(var(--ds-stagger) * 0)) backwards; }
+.rit-vazio h3 { margin: 0; font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-lead); line-height: 1.4; color: rgb(var(--el-text)); }
 .rit-vazio p { max-width: 36ch; margin: 0; font-size: var(--ds-text-small); line-height: 1.6; color: rgb(var(--el-muted)); }
 .rit-vazio .ds-botao { min-height: 48px; margin-top: 4px; }
 /* Filtered: the seal of the element, put out. Done: three cards face down in brass, opening once. */
@@ -514,34 +355,14 @@
    O menu de Rituais, repaginado: a escolha entre Rituais e Trilhas é uma pílula de vidro com a marca que
    desliza, e uma faixa discreta diz onde estão as etapas das Jornadas e Grandes Obras.
    ========================================================================== */
-.ritual-page .rit-visao {
-  --i: 0; position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0;
-  inline-size: 100%; max-inline-size: 960px; margin: 0 auto var(--ds-ritmo-secao); padding: 4px 4px 8px; border-radius: var(--ds-raio-runa);
-}
-.ritual-page .rit-visao[data-ativa='trilhas'] { --i: 1; }
-/* The diamond slides under the active one, on a brass thread. */
-.rit-visao-indicador {
-  position: absolute; z-index: 0; inset-block-end: 3px; inset-inline-start: 4px; inline-size: calc((100% - 8px) / 2); block-size: 6px;
-  background: linear-gradient(90deg, transparent 18%, var(--mat-latao) 50%, transparent 82%) center / 100% 1px no-repeat;
-  transform: translateX(calc(var(--i, 0) * 100%)); transition: transform var(--ds-duration-settle) var(--ds-ease-conjure); pointer-events: none;
-}
-.rit-visao-indicador::after { content: ''; position: absolute; inset-inline-start: 50%; inset-block-start: 0; inline-size: 6px; block-size: 6px; box-sizing: border-box; border: 1px solid var(--mat-latao); background: rgb(var(--el-canvas)); transform: translateX(-50%) rotate(45deg); }
-.ritual-page .rit-visao > a {
-  position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-block-size: 56px; padding: 0 8px;
-  border-radius: var(--ds-raio-controle); color: rgb(var(--el-muted)); font-size: var(--ds-text-small); font-weight: 500; text-decoration: none; white-space: nowrap;
-  transition: color var(--ds-duration-feedback) var(--ds-ease), transform var(--ds-duration-settle) var(--ds-ease-conjure);
-}
-.ritual-page .rit-visao > a[aria-current='page'] { color: rgb(var(--el-text)); }
-.ritual-page .rit-visao > a:active { transform: scale(.96); transition-duration: var(--ds-duration-press); }
-.ritual-page .rit-visao > a:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: -2px; }
-/* The medallion: a brass ring; the active one turns gold and sends a short beam upward. */
-.rit-medalhao { position: relative; display: grid; place-items: center; flex: none; inline-size: 44px; block-size: 44px; box-sizing: border-box; border: 1.5px solid color-mix(in srgb, var(--mat-latao) 70%, transparent); border-radius: 50%; background: rgb(var(--el-canvas) / .5); color: rgb(var(--el-muted)); transition: color var(--ds-duration-feedback) var(--ds-ease); }
-.rit-medalhao::before { content: ''; position: absolute; inset-inline-start: 50%; inset-block-end: 100%; inline-size: 2px; block-size: 8px; margin-inline-start: -1px; background: linear-gradient(to top, rgb(var(--el-gold)), transparent); opacity: 0; transition: opacity var(--ds-duration-reveal) var(--ds-ease); }
-.rit-medalhao::after { content: ''; position: absolute; inset: -1.5px; border: 1.5px solid rgb(var(--el-gold)); border-radius: 50%; opacity: 0; transition: opacity var(--ds-duration-reveal) var(--ds-ease); }
-.ritual-page .rit-visao > a[aria-current='page'] .rit-medalhao { color: rgb(var(--el-gold)); }
-.ritual-page .rit-visao > a[aria-current='page'] .rit-medalhao::before, .ritual-page .rit-visao > a[aria-current='page'] .rit-medalhao::after { opacity: 1; }
-.ritual-page .rit-visao > a > b { min-inline-size: 22px; padding: 2px 7px; border-radius: 50px; background: rgb(var(--el-muted) / .18); font-size: var(--ds-text-micro); font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; }
-.ritual-page .rit-visao > a[aria-current='page'] > b { background: rgb(var(--el-gold) / .22); }
+.ritual-page .rit-visao { max-inline-size: 960px; margin: 0 auto var(--ds-ritmo-secao); }
+.ritual-page .rit-visao > a { position: relative; flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 8px; min-inline-size: 0; min-block-size: 48px; padding: 6px 8px; color: rgb(var(--el-muted)); font-family: var(--ds-font-heading); font-weight: 700; font-size: var(--ds-text-micro); letter-spacing: .05em; text-transform: uppercase; text-decoration: none; }
+.ritual-page .rit-visao > a + a::before { content: ""; position: absolute; left: -3px; top: 50%; inline-size: 6px; block-size: 6px; translate: 0 -50%; rotate: 45deg; background: rgb(var(--el-gold) / .45); }
+@media (hover: hover) { .ritual-page .rit-visao > a:hover { color: rgb(var(--el-text)); } }
+.ritual-page .rit-visao > a[aria-current='page'] { color: rgb(var(--el-gold)); background: radial-gradient(70% 100% at 50% 100%, rgb(var(--el-gold) / .2), transparent 70%); }
+.ritual-page .rit-visao > a[aria-current='page']::after { content: ""; position: absolute; inset-inline: 16%; bottom: -1px; block-size: 2px; background: var(--mat-latao-grad); }
+.ritual-page .rit-visao > a:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: -2px; }
+.ritual-page .rit-visao > a > b { font-family: var(--ds-font-body); font-size: var(--ds-text-small); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* The notice is one quiet line: the glyph, the sentence and two links. */
 .rit-trilhas-aviso {
@@ -551,7 +372,19 @@
 .rit-trilhas-aviso > svg { flex: none; color: var(--mat-latao); }
 .rit-trilhas-aviso > :is(a, button) { display: inline-flex; align-items: center; min-block-size: 44px; padding: 0; border: 0; background: none; color: var(--semana-acento, rgb(var(--el-gold))); font-size: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
-  .rit-visao-indicador, .rit-trilhas-aviso, .rit-tags-pilula, .rit-pour, .rit-tag { transition: none; animation: none; }
-  .rit-pour-onda, .rit-filtro-ativo, .ritual-page .rit-novo::after { animation: none; }
+  .rit-trilhas-aviso, .rit-tag { transition: none; animation: none; }
+  .rit-filtro-ativo, .ritual-page .rit-novo::after { animation: none; }
   .rit-novo-placa { transition: none; }
 }
+
+/* ---------- O corpo no estilo do guia ---------- */
+.ritual-page .rit-moldura { margin-block-start: var(--ds-ritmo-cabeca); }
+.ritual-page .rit-evolucao { margin-block-start: var(--ds-ritmo-secao); }
+.rit-evolucao > summary { display: flex; align-items: center; gap: 10px; min-block-size: 44px; cursor: pointer; list-style: none; }
+.rit-evolucao > summary::-webkit-details-marker { display: none; }
+.rit-evolucao > summary > .ds-titulo-ornado { flex: 1; margin: 0; }
+.rit-evolucao > summary > svg { flex: none; color: rgb(var(--el-gold)); transition: transform var(--ds-duration-reveal) var(--ds-ease); }
+.rit-evolucao[open] > summary > svg { transform: rotate(90deg); }
+.rit-evolucao[open] > summary { margin-block-end: 12px; }
+.rit-evolucao > summary:focus-visible, .rit-selados > summary:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+.rit-moldura .rit-selados { margin-block-start: 12px; }

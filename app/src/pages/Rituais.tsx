@@ -659,13 +659,14 @@ export const Rituais: React.FC = () => {
 
       <ActivityGuide />
 
-      {/* Busca e filtro: uma só superfície de vidro */}
+      <section className="rit-moldura ds-moldura" aria-labelledby="rit-mesa-titulo">
+      <h2 id="rit-mesa-titulo" className="ds-titulo-ornado">Mesa de encargos</h2>
+      {/* Busca (ds-campo) e filtro por elemento (casas de latão) */}
       <BuscaRituais busca={searchQuery} aoBuscar={setSearchQuery} filtro={filterElement} aoFiltrar={setFilterElement} />
 
       {/* Abas: Pendentes (com Selados recolhido no fim) e Feitos (concluídos direto, sem recolher) */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="ds-abas rit-abas h-auto w-full justify-start" data-ativa={activeTab}>
-          <span className="rit-abas-indicador" aria-hidden="true" />
+        <TabsList className="ds-abas-guia rit-abas" data-ativa={activeTab}>
           <TabsTrigger value="pending">
             Pendentes <span className="rit-contador"><Contagem valor={pendingCount} beat="settle" /></span>
           </TabsTrigger>
@@ -677,7 +678,7 @@ export const Rituais: React.FC = () => {
         <TabsContent value="pending">
           <AnimatePresence mode="popLayout">
             {filteredTasks.length > 0 ? (
-              <div className="space-y-3 rit-lista">
+              <div className="rit-lista">
                 {filteredTasks.map((task) => (
                   <CartaDeRitual 
                     key={task.id} 
@@ -746,13 +747,13 @@ export const Rituais: React.FC = () => {
           </AnimatePresence>
 
           {sealedTasks.length > 0 && (
-            <details className="ds-grupo">
+            <details className="ds-grupo rit-selados">
               <summary>
                 <span>Selados</span>
                 <small>({sealedTasks.length})</small>
                 <ArcaneIcon name="chevron" size={16} />
               </summary>
-              <div className="space-y-3">
+              <div className="rit-lista">
                 {sealedTasks.map((task) => (
                   <CartaDeRitual 
                     key={task.id} 
@@ -775,7 +776,7 @@ export const Rituais: React.FC = () => {
         <TabsContent value="completed">
           <AnimatePresence mode="popLayout">
             {filteredTasks.length > 0 ? (
-              <div className="space-y-3 rit-lista">
+              <div className="rit-lista">
                 {filteredTasks.map((task) => (
                   <CartaDeRitual 
                     key={task.id} 
@@ -797,9 +798,10 @@ export const Rituais: React.FC = () => {
           </AnimatePresence>
         </TabsContent>
       </Tabs>
-      <details className="ds-grupo">
+      </section>
+      <details className="rit-evolucao ds-moldura">
         <summary>
-          <span>Sua evolução elemental</span>
+          <span className="ds-titulo-ornado">Sua evolução elemental</span>
           <ArcaneIcon name="chevron" size={16} />
         </summary>
         <LedgerScorePanel presentation="showcase" />

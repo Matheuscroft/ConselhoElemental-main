@@ -1,70 +1,28 @@
 /*
- * Carta de trilha (lista de Jornadas e Grandes Obras). Superfície .ds-pane, sem vidro.
+ * Carta de trilha (lista de Jornadas e Grandes Obras). Linha com fio dentro da moldura do guia, sem vidro nem cartão.
  * Cor do elemento = onde você está; ouro fosco = o que já foi feito; latão = o que ainda vem e a moldura.
  * Movimento só em transform e opacity, pelos tokens de duração.
  */
-.tr-carta.ds-pane {
+.tr-carta {
   --tr-latao-fio: color-mix(in srgb, var(--mat-latao) 45%, transparent);
   position: relative;
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
-  gap: 12px;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 14px;
   align-items: start;
   box-sizing: border-box;
-  padding: 16px 14px 12px 12px;
-  border-radius: 16px;
-  border-color: var(--tr-latao-fio);
-  background:
-    linear-gradient(90deg, var(--elem-tinta), transparent 62%),
-    var(--ds-surface-raised);
+  padding: 14px 0;
   animation: tr-carta-chega var(--ds-duration-settle) var(--ds-ease) calc(var(--cq-base, 0ms) + var(--i, 0) * var(--ds-stagger)) backwards;
 }
-.tr-carta + .tr-carta { margin-top: var(--ds-ritmo-lista, 12px); }
+.tr-carta + .tr-carta { border-top: 1px solid var(--tr-latao-fio); }
+.tr-carta:first-child { padding-top: 0; }
+.tr-carta:last-child { padding-bottom: 0; }
 
-/* Cantoneiras de latão, só em gradiente: quatro "L" a 6px das bordas. */
-.tr-carta::before {
-  content: "";
-  position: absolute;
-  inset: 6px;
-  pointer-events: none;
-  opacity: .7;
-  background:
-    linear-gradient(var(--tr-latao-fio), var(--tr-latao-fio)) left top / 14px 1.5px no-repeat,
-    linear-gradient(var(--tr-latao-fio), var(--tr-latao-fio)) left top / 1.5px 14px no-repeat,
-    linear-gradient(var(--tr-latao-fio), var(--tr-latao-fio)) right top / 14px 1.5px no-repeat,
-    linear-gradient(var(--tr-latao-fio), var(--tr-latao-fio)) right top / 1.5px 14px no-repeat,
-    linear-gradient(var(--tr-latao-fio), var(--tr-latao-fio)) left bottom / 14px 1.5px no-repeat,
-    linear-gradient(var(--tr-latao-fio), var(--tr-latao-fio)) left bottom / 1.5px 14px no-repeat,
-    linear-gradient(var(--tr-latao-fio), var(--tr-latao-fio)) right bottom / 14px 1.5px no-repeat,
-    linear-gradient(var(--tr-latao-fio), var(--tr-latao-fio)) right bottom / 1.5px 14px no-repeat;
-}
-
-/* Arco à esquerda: janela com o selo do elemento e um filete de latão. */
-.tr-carta-arco {
-  position: relative;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 10px;
-  inline-size: 76px;
-  block-size: 124px;
-  box-sizing: border-box;
-  border-radius: 50% 50% 12px 12px;
-  border: 1px solid var(--tr-latao-fio);
-  background:
-    radial-gradient(ellipse 80% 55% at 50% 38%, color-mix(in srgb, var(--elem-aura) 26%, transparent), transparent 75%),
-    var(--elem-tinta),
-    var(--ds-surface-sunken);
-}
-.tr-carta-arco::after {
-  content: "";
-  inline-size: 22px;
-  block-size: 1px;
-  background: var(--mat-latao);
-}
+/* A casa quadrada do guia (.ds-slot) com o selo do elemento; só a cor do elemento muda. */
+.tr-carta-arco { margin-block-start: 2px; color: var(--elem-acento); }
 .tr-carta-carimbo {
   position: absolute;
-  inset-block-end: 8px;
+  inset-block-end: -9px;
   inset-inline-start: 50%;
   display: grid;
   place-items: center;
@@ -135,13 +93,13 @@
 }
 
 /* Selada: moldura em ouro fosco. Arquivada: tudo a 60%. */
-.tr-carta[data-estado="selada"].ds-pane { --tr-latao-fio: rgb(var(--el-gold) / .55); border-color: rgb(var(--el-gold) / .5); }
+.tr-carta[data-estado="selada"] { --tr-latao-fio: rgb(var(--el-gold) / .5); }
 .tr-carta[data-estado="arquivada"] > * { opacity: .6; }
 
 @keyframes tr-carta-chega { from { opacity: 0; transform: translateY(16px) scale(.98); } }
 @keyframes tr-carta-acende { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .tr-carta.ds-pane, .tr-carta-losangos > i { animation: none; }
+  .tr-carta, .tr-carta-losangos > i { animation: none; }
   .tr-carta-acoes > .ds-botao > svg { transition: none; }
 }

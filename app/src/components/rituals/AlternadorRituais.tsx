@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import { Contagem } from '@/components/motion/Contagem';
 
 export interface AlternadorRituaisProps {
@@ -11,20 +10,16 @@ export interface AlternadorRituaisProps {
 }
 
 /**
- * Escolha entre Rituais e Trilhas: dois medalhões de latão (o ativo em ouro, com um feixe curto),
- * o nome e a contagem de cada um, e um losango que desliza sob o ativo. Reaproveita a `ds-glass-float`
- * que já existia: não soma vidro.
+ * Escolha entre Encargos e Trilhas: duas abas de índice do guia (a ativa em ouro, sobre um fio de latão),
+ * cada uma com o nome e a contagem. São links; a ativa leva `aria-current`.
  */
 export function AlternadorRituais({ ativa, pendentes, trilhas }: AlternadorRituaisProps) {
-  return <nav className="rit-visao ds-glass-float" aria-label="Visualização dos encargos" data-ativa={ativa}>
-    <span className="rit-visao-indicador" aria-hidden="true" />
+  return <nav className="rit-visao abas-pagina" aria-label="Visualização dos encargos" data-ativa={ativa}>
     <Link to="/rituais" aria-current={ativa === 'lista' ? 'page' : undefined}>
-      <span className="rit-medalhao" aria-hidden="true"><ArcaneIcon name="ritual" size={20} /></span>
       <span className="rit-visao-nome">Encargos</span>
       <b><Contagem valor={pendentes} beat="settle" /></b>
     </Link>
     <Link to="/rituais?view=trilhas" aria-current={ativa === 'trilhas' ? 'page' : undefined}>
-      <span className="rit-medalhao" aria-hidden="true"><ArcaneIcon name="jornada" size={20} /></span>
       <span className="rit-visao-nome">Trilhas</span>
       <b><Contagem valor={trilhas} beat="settle" /></b>
     </Link>

@@ -12,7 +12,6 @@ import { CenaConquistas } from '@/components/quests/CenaConquistas';
 import { NumeroVivo } from '@/components/quests/NumeroVivo';
 import { ProgressoVivo } from '@/components/quests/ProgressoVivo';
 import { ResumoConquistas } from '@/components/quests/ResumoConquistas';
-import { VazioConquista } from '@/components/quests/VazioConquista';
 import React, { useMemo, useState } from 'react';
 import { CapaDeAba } from '@/components/ui/CapaDeAba';
 import { APP_ROUTES } from '@/lib/app-routes';
@@ -94,52 +93,54 @@ export const GrandesObras: React.FC = () => {
     setShowCreateProject(false);
   };
 
+  const vazio = projects.length === 0;
   const media = Math.round(projects.reduce((acc, p) => acc + p.progress, 0) / (projects.length || 1));
+
+  const acoes = (
+    <div className="quest-catalog-actions">
+      <QuestComposer initialKind="project" triggerLabel="Nova Grande Obra" onCreated={key => navigate(trailHref(key))} />
+      <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setShowCreateProject(true)}>Criar só com nome</button>
+    </div>
+  );
 
   return (
     <AppLayout>
       <CapaDeAba capa="grandes_obras" variante="difusa" titulo={rota.label} subtitulo="Fases, jornadas e ações" />
       <CenaConquistas tela="obras" className="quest-catalog">
-        <div className="quest-catalog-actions" style={{ marginBottom: 16 }}>
-          <QuestComposer initialKind="project" triggerLabel="Nova Grande Obra" onCreated={key => navigate(trailHref(key))} />
-          <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setShowCreateProject(true)}>Criar só com nome</button>
-        </div>
-
         <ResumoConquistas total={projects.length} ativas={activeProjects.length} media={media}
           unidade={{ um: 'obra', varios: 'obras', ativa: 'ativa', ativas: 'ativas', construcao: 'catedral em construção' }}
-          convite="A catedral espera a primeira pedra. Comece uma Grande Obra." />
+          convite="A catedral espera a primeira pedra. Comece uma Grande Obra."
+          acao={vazio ? acoes : undefined} />
 
-        <div className="ds-secao">
-          <h2>Ativas</h2>
-          <span className="ds-contagem">{activeProjects.length}</span>
-        </div>
-        <ProjectList projects={activeProjects} trilhas={trilhas} onSelect={openProjectDetail} onCreate={() => setShowCreateProject(true)} />
+        {!vazio && acoes}
 
-        {cursos.length > 0 && <section className="liceu" aria-label="Cursos do Liceu">
-          <div className="ds-secao">
-            <h2>Cursos do Liceu</h2>
-            <span className="ds-contagem">{cursos.length}</span>
-          </div>
+        {!vazio && <section className="ds-moldura" aria-labelledby="obras-ativas">
+          <h2 id="obras-ativas" className="ds-titulo-ornado">Ativas <small>({activeProjects.length})</small></h2>
+          <ProjectList projects={activeProjects} trilhas={trilhas} onSelect={openProjectDetail} />
+        </section>}
+
+        {cursos.length > 0 && <section className="liceu ds-moldura" aria-labelledby="obras-cursos">
+          <h2 id="obras-cursos" className="ds-titulo-ornado">Cursos do Liceu <small>({cursos.length})</small></h2>
           <ul className="liceu-lista">{cursos.map(curso => <li key={curso.id}><CartaoDeCurso curso={curso} /></li>)}</ul>
         </section>}
 
-        <details className="ds-grupo">
+        {!vazio && <details className="ds-grupo ds-moldura cq-grupo">
           <summary>
             <span>Selados</span>
             <small>({completedProjects.length})</small>
             <ArcaneIcon name="chevron" size={16} />
           </summary>
           <ProjectList projects={completedProjects} trilhas={trilhas} completed onSelect={openProjectDetail} />
-        </details>
+        </details>}
 
-        <details className="ds-grupo">
+        {!vazio && <details className="ds-grupo ds-moldura cq-grupo">
           <summary>
             <span>Arquivadas</span>
             <small>({archivedProjects.length})</small>
             <ArcaneIcon name="chevron" size={16} />
           </summary>
           <ProjectList projects={archivedProjects} trilhas={trilhas} archived onSelect={openProjectDetail} />
-        </details>
+        </details>}
 
         {/* Detalhe da obra */}
         <Dialog open={showDetail && !!selectedProject} onOpenChange={setShowDetail}>
@@ -260,24 +261,18 @@ interface ProjectListProps {
   completed?: boolean;
   archived?: boolean;
   onSelect: (project: Project) => void;
-  onCreate?: () => void;
 }
 
-const ProjectList: React.FC<ProjectListProps> = ({ projects, trilhas, completed, archived, onSelect, onCreate }) => {
+const ProjectList: React.FC<ProjectListProps> = ({ projects, trilhas, completed, archived, onSelect }) => {
   if (projects.length === 0) {
     return (
-      <VazioConquista forma="corrente"
-        compacto={!!(completed || archived)}
-        titulo={archived ? 'Nenhuma obra arquivada' : completed ? 'Nenhuma obra selada ainda' : 'Nenhuma obra em construção'}
-        texto={archived
-          ? 'As obras arquivadas aparecem aqui.'
+      <p className="ds-nota">
+        {archived
+          ? 'Nenhuma obra arquivada. As obras arquivadas aparecem aqui.'
           : completed
-            ? 'As obras concluídas aparecem aqui.'
-            : 'Uma Grande Obra reúne capítulos e jornadas de longo prazo.'}
-        acao={!archived && !completed && onCreate
-          ? <button type="button" className="ds-botao" data-tipo="secundario" onClick={onCreate}><ArcaneIcon name="criar" size={18} />Criar só com nome</button>
-          : undefined}
-      />
+            ? 'Nenhuma obra selada ainda. As obras concluídas aparecem aqui.'
+            : 'Nenhuma obra em construção. Uma Grande Obra reúne capítulos e jornadas de longo prazo.'}
+      </p>
     );
   }
 

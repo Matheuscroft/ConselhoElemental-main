@@ -167,7 +167,6 @@ const findHabitById = (items: Habit[], id: string): Habit | null => {
 };
 
 import { CapaDeAba } from '@/components/ui/CapaDeAba';
-import { vidroRef } from '@/lib/design/vidro-cartao';
 import { APP_ROUTES } from '@/lib/app-routes';
 
 const rota = APP_ROUTES.find(r => r.id === 'ciclos')!;
@@ -1909,6 +1908,7 @@ export const Ciclos: React.FC = () => {
           <span className="cyc-novo-placa"><span className="cyc-novo-gema" aria-hidden="true"><ArcaneIcon name="criar" size={14} /></span>Novo ciclo</span>
         </button>
       } />
+      <section className="ds-moldura ciclos-resumo" aria-label="Pontuação e maestria">
       <PlacarElemental aoAbrir={() => {
         const section = insightsRef.current;
         if (!section) return;
@@ -1917,10 +1917,11 @@ export const Ciclos: React.FC = () => {
         section.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
       }} />
       <MaestriaDosCiclos />
+      </section>
       {/* Day Card: the one real pane of glass of this screen, with the week's light behind it. */}
       <div className="cycle-day-altar">
       <div className="cycle-day-luz" aria-hidden="true" />
-      <div className="cycle-day-panel ds-pane material-vidro" ref={vidroRef} data-luz>
+      <section className="cycle-day-panel ds-moldura" aria-label="Dia da rotina">
         <CycleCalendarNavigation selectedDate={selectedDate} onPrevious={goToPreviousDay} onNext={goToNextDay} onToday={goToToday}
           onSelect={date => selectCalendarDate(date)} />
 
@@ -1947,7 +1948,7 @@ export const Ciclos: React.FC = () => {
         </div>
 
         <p className="sr-only">{completedToday} de {totalToday} ciclos concluídos nesta data</p>
-      </div>
+      </section>
       </div>
 
       {/* Moon Phase & Season: outside the pane, so no blurred surface sits over another. */}
@@ -1963,7 +1964,7 @@ export const Ciclos: React.FC = () => {
         <BotaoEstacao nome={season.name} south={ceu.south} fim={ceu.fim} onAbrir={() => navigate('/estacoes')} />
       </div>
 
-      <AbasDeslizantes className="cycles-view-switch" role="group" aria-label="Visão de Ciclos">
+      <AbasDeslizantes className="cycles-view-switch abas-pagina" role="group" aria-label="Visão de Ciclos">
         <button type="button" aria-pressed={workspaceView === 'routine'} aria-controls="cycle-routine-panel" onClick={() => setWorkspaceView('routine')}><ArcaneIcon name="ritual" size={20} />Rotina<span>{displayedMixedCards.length}</span></button>
         <button type="button" aria-pressed={workspaceView === 'sequences'} aria-controls="cycle-library-panel" onClick={() => setWorkspaceView('sequences')}><ArcaneIcon name="ciclo" size={20} />Sequências<span>{sequenceSummaries.length}</span></button>
       </AbasDeslizantes>
@@ -1975,7 +1976,7 @@ export const Ciclos: React.FC = () => {
       {/* Encargos com prazo neste dia (Matheus, 10/12/2026): à parte dos ciclos, os mesmos que o fechamento do dia conta. */}
       <EncargosDoDia data={selectedDate} />
       {/* Habits List */}
-      <motion.div {...chegada(DURATION.conjure / 1000)}>
+      <motion.div className="ds-moldura ciclos-rotina" {...chegada(DURATION.conjure / 1000)}>
         {displayedMixedCards.length > 0 && <CycleRoutineToolbar
           title={selectedDate.toDateString() === new Date().toDateString() ? 'Ciclos de hoje' : `Ciclos de ${selectedDate.toLocaleDateString('pt-BR')}`}
           agendaHref={`/temporal/semana?${new URLSearchParams({ data: dateToInput(selectedDate) })}`}
@@ -2335,7 +2336,7 @@ export const Ciclos: React.FC = () => {
               })()}
             </div>
           ) : (
-            displayedMixedCards.length > 0 ? <div className="cycle-filter-empty cycle-empty" data-compact="true"><SigilDiamond /><h3>Nenhum ciclo corresponde aos filtros</h3><p>Altere a busca ou veja todos os itens desta data.</p><button type="button" onClick={() => setCycleFilters({ query: '', element: 'all', status: 'all' })}>Ver todos os ciclos do dia</button></div> : <EmptyState onCreate={() => setShowQuickCreateCycle(true)} />
+            displayedMixedCards.length > 0 ? <div className="ds-convite cycle-filter-empty cycle-empty" data-compact="true"><SigilDiamond /><h3>Nenhum ciclo corresponde aos filtros</h3><p>Altere a busca ou veja todos os itens desta data.</p><button type="button" onClick={() => setCycleFilters({ query: '', element: 'all', status: 'all' })}>Ver todos os ciclos do dia</button></div> : <EmptyState onCreate={() => setShowQuickCreateCycle(true)} />
           )}
         </AnimatePresence>
       </motion.div>
@@ -2347,10 +2348,10 @@ export const Ciclos: React.FC = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: stagger(2) }}
-        className="cycle-library"
+        className="cycle-library ds-moldura"
       >
         <div className="flex items-center justify-between mb-3">
-          <h3 className="font-mystic text-sm">Sequências</h3>
+          <h2 className="ds-titulo-ornado">Sequências</h2>
           <Button
             size="sm"
             variant="outline"
@@ -2372,11 +2373,11 @@ export const Ciclos: React.FC = () => {
           </DialogContent>
         </Dialog>
 
-        {sequenceSummaries.length > 0 && <><label className="cycle-search mb-4"><Search size={18} aria-hidden="true" /><span className="sr-only">Buscar sequências</span><input type="search" value={sequenceQuery} onChange={event => setSequenceQuery(event.target.value)} placeholder="Buscar sequência ou ciclo atual" /></label>
+        {sequenceSummaries.length > 0 && <><label className="ds-campo cycle-search mb-4" data-tipo="busca"><Search size={18} aria-hidden="true" /><span className="sr-only">Buscar sequências</span><input type="search" value={sequenceQuery} onChange={event => setSequenceQuery(event.target.value)} placeholder="Buscar sequência ou ciclo atual" /></label>
         <p className="cycle-library-count" role="status">{visibleSequenceSummaries.length} de {sequenceSummaries.length} sequências</p></>}
         {sequenceSummaries.length > 0 && visibleSequenceSummaries.length === 0 && <div className="cycle-filter-empty"><p>Nenhuma sequência encontrada.</p><button type="button" onClick={() => setSequenceQuery('')}>Limpar busca</button></div>}
         {sequenceSummaries.length === 0 ? (
-          <div className="cycle-welcome-showcase"><span className="cycle-welcome-art seq-cadeia" aria-hidden="true"><i /><i /><i /></span><div><h3>Um passo leva ao próximo</h3><p>Reúna seus ciclos em uma sequência e acompanhe qual está na vez.</p><Button onClick={() => setShowQuickCreateSequence(true)} className="cycle-primary"><Plus size={18} aria-hidden="true" />Criar sequência</Button></div></div>
+          <div className="ds-convite cycle-welcome-showcase"><span className="cycle-welcome-art seq-cadeia" aria-hidden="true"><i /><i /><i /></span><div><h3>Um passo leva ao próximo</h3><p>Reúna seus ciclos em uma sequência e acompanhe qual está na vez.</p><Button onClick={() => setShowQuickCreateSequence(true)} className="cycle-primary"><Plus size={18} aria-hidden="true" />Criar sequência</Button></div></div>
         ) : (
           <div className="space-y-2">
             <p className="text-xs text-white/45">Abra uma sequência para ver os passos e gerenciar sua execução. A ordem da rotina é ajustada na aba Rotina.</p>
@@ -2402,14 +2403,14 @@ export const Ciclos: React.FC = () => {
       </section>
       {/* An occasional notice, not the first thing under the calendar: today's cycles come first. */}
 
-      <details ref={insightsRef} className="cycles-insights"><summary><ArcaneIcon name="conquista" size={22} /><span>Sua evolução<small>Distribuição dos pontos e atividade recente</small></span><ChevronDown size={20} aria-hidden="true" /></summary><div>
+      <section className="ds-moldura ciclos-recolhivel" aria-label="Sua evolução"><details ref={insightsRef} className="cycles-insights"><summary><h2 className="ds-titulo-ornado">Sua evolução</h2><small>Distribuição dos pontos e atividade recente</small><ChevronDown size={20} aria-hidden="true" /></summary><div>
         <div className="cycle-score-showcase"><LedgerScorePanel presentation="explorer" /></div>
-      </div></details>
-      <details className="cycle-routine-guide cycle-guide"><summary>Ciclo, sequência ou subitem?<ChevronDown size={18} /></summary>
+      </div></details></section>
+      <section className="ds-moldura ciclos-recolhivel" aria-label="Ciclo, sequência ou subitem?"><details className="cycle-routine-guide cycle-guide"><summary><h2 className="ds-titulo-ornado">Ciclo, sequência ou subitem?</h2><ChevronDown size={18} aria-hidden="true" /></summary>
         <dl><div><dt>Ciclo: um hábito da rotina</dt><dd>Cada atividade da sua rotina pode ter seu próprio ciclo, disponível junto às demais no mesmo dia. Marque todos os dias da semana para uma rotina diária. As conclusões anteriores ficam no histórico. Depois de concluir, abra Feitos para acrescentar mais registros naquele dia.</dd></div>
         <div><dt>Sequência: um ciclo por vez</dt><dd>Alterna os ciclos nos dias programados, como treino A e B. Não reúne todas as tarefas do dia em uma lista.</dd></div>
         <div><dt>Subitens: etapas fixas</dt><dd>Organizam o que você repete na execução. Ao tocar em Executar, o cronômetro passa por elas na ordem e guarda o tempo de cada uma.</dd></div></dl>
-      </details>
+      </details></section>
       {/* Timer Modal */}
       <Dialog open={showTimer} onOpenChange={handleTimerModalChange}>
         <DialogContent aria-labelledby="cycles-timer-title" aria-describedby="cycles-timer-description" className="foco-dialog" showCloseButton={false}>
@@ -2939,7 +2940,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({ onCreate }) => (
   <motion.div
     initial={{ opacity: 0 }}
     animate={{ opacity: 1 }}
-    className="cycle-welcome-showcase cycle-empty"
+    className="ds-convite cycle-welcome-showcase cycle-empty"
   >
     <SigilDiamond />
     <div>

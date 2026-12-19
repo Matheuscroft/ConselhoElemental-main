@@ -174,8 +174,8 @@ function ForgeWorkspace() {
       {/* The one real pane of glass of this screen, with the week's light behind it. */}
       <div className="forge-altar" data-selando={selando ? '' : undefined}>
       <div className="forge-altar-luz" aria-hidden="true" />
-      <section className="forge-capture ds-glass-float" data-luz="" aria-labelledby="forge-capture-heading">
-        <h2 id="forge-capture-heading">Guarde a próxima ideia</h2>
+      <section className="forge-capture ds-moldura" aria-labelledby="forge-capture-heading">
+        <h2 id="forge-capture-heading" className="ds-titulo-ornado">Guarde a próxima ideia</h2>
         <p>Capture agora. Escolha o caminho depois.</p>
         <form onSubmit={event => { event.preventDefault(); createDraft(); }}>
           <label className="ds-campo" htmlFor="forge-title"><span>Sua ideia</span>
@@ -193,8 +193,9 @@ function ForgeWorkspace() {
       </section>
       </div>
 
-      <section className="forge-inbox" aria-labelledby="forge-inbox-heading">
-        <div className="ds-secao"><h2 id="forge-inbox-heading">Ideias por lapidar</h2><span className="ds-contagem">{drafts.length} {drafts.length === 1 ? 'rascunho' : 'rascunhos'}</span></div>
+      <section className="forge-inbox ds-moldura" aria-labelledby="forge-inbox-heading">
+        <h2 id="forge-inbox-heading" className="ds-titulo-ornado">Ideias por lapidar</h2>
+        <p className="ds-contagem forge-contagem">{drafts.length} {drafts.length === 1 ? 'rascunho' : 'rascunhos'}</p>
         <div ref={feedbackRegion} tabIndex={-1} className="forge-feedback" role="status" aria-live="polite" aria-atomic="true">{feedback && <div className="forge-feedback-caixa" key={feedback.n}>
           <ForgeFeedback value={feedback} />
           <button type="button" className="ds-botao" data-icone="" data-tipo="fantasma" onClick={() => { setFeedback(null); titleInput.current?.focus(); }} aria-label="Dispensar mensagem"><ArcaneIcon name="fechar" size={18} /></button>
@@ -211,7 +212,7 @@ function ForgeWorkspace() {
       </section>
     </div>
 
-    <details className="forge-guide ds-grupo" data-tom="guia"><summary><span>Quando a ideia ganhar forma</span><ArcaneIcon name="chevron" size={16} /></summary>
+    <details className="forge-guide ds-moldura" data-tom="guia"><summary><span className="ds-titulo-ornado">Quando a ideia ganhar forma</span><ArcaneIcon name="chevron" size={16} /></summary>
       <p className="ds-nota forge-guide-nota">Classifique pelo que ela representa. Os detalhes continuam no espaço de cada atividade.</p>
       <ul>{TYPES.map(type => <li key={type.id} className="ds-linha"><ArcaneIcon name={type.icon} size={28} /><div><strong>{type.name}</strong><span>{type.description}</span></div></li>)}</ul>
     </details>

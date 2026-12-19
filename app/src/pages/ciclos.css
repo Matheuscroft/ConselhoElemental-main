@@ -10,7 +10,7 @@
 .cycles-workspace button, .cycle-dialog button, .cycle-menu [role="menuitem"] { min-height: 44px; }
 .cycles-workspace button:has(> svg:only-child), .cycle-dialog button:has(> svg:only-child) { min-width: 44px; }
 .cycles-workspace :is(button,summary,input,select):focus-visible, .cycle-dialog :is(button,input,select):focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }
-.cycle-day-panel { position: relative; overflow: hidden; background: rgb(var(--el-surface)); border: 1px solid rgb(var(--el-gold) / .22); border-radius: 22px; padding: 20px; margin-bottom: 22px; }
+.cycle-day-panel { position: relative; padding: 20px; margin-bottom: 22px; }
 .cycle-day-panel > .pointer-events-none { display: none; }
 .cycle-day-panel > .flex.justify-center { justify-content: flex-end; }
 .cycle-day-panel > .flex.items-center.justify-center { justify-content: flex-start; flex-wrap: wrap; gap: 14px; padding-top: 10px; border-top: 1px solid rgb(var(--el-muted) / .15); }
@@ -542,3 +542,60 @@ button.cycle-view-default:hover { color: rgb(var(--el-gold)); }
 .cycle-empty[data-compact="true"] .cycle-empty-diamond { grid-template-columns: repeat(2, 10px); grid-template-rows: repeat(2, 10px); gap: 3px; margin: 6px 0; }
 .cycle-empty[data-compact="true"] .cycle-empty-diamond > .cycle-sigil { width: 10px; height: 10px; }
 .cycle-empty button { min-height: 44px; padding: 10px 16px; border: 1px solid rgb(var(--el-gold) / .4); border-radius: 12px; color: rgb(var(--el-gold)); }
+
+/* ---------- Estilo do guia (19/12/2026): o corpo da página em molduras; a capa de aba, o carrossel e os cartões ficam como estão ---------- */
+.cycles-workspace > :is(.ds-moldura, .cycle-day-altar, .cycles-view-switch) { margin-block-end: var(--ds-ritmo-secao); }
+.cycles-workspace > .ds-moldura + .ds-moldura { margin-block-start: var(--ds-ritmo-secao); }
+.cycles-workspace .ds-moldura .ds-titulo-ornado { margin-block-end: 14px; }
+
+/* Pontuação e maestria: duas linhas na mesma moldura, separadas por um fio. */
+.cycles-workspace .ciclos-resumo { padding: 6px 0; margin-block-end: var(--ds-ritmo-cabeca); }
+.cycles-workspace .ciclos-resumo .cycle-placar, .cycles-workspace .ciclos-resumo .cycle-maestria { margin: 0; border-radius: 0; }
+.cycles-workspace .ciclos-resumo .cycle-maestria { border-block-start: 1px solid rgb(var(--el-gold) / .22); }
+.cycles-workspace .ciclos-resumo :is(.placar-cabeca, .cycle-maestria > summary):focus-visible { border-radius: 0; }
+.cycles-workspace .ciclos-resumo :is(.placar-linhas > li, .maestria-elementos > li) { padding: 12px 0; border-radius: 0; border-width: 0 0 1px; border-color: rgb(var(--el-gold) / .18); background: none; box-shadow: none; }
+.cycles-workspace .ciclos-resumo :is(.placar-linhas > li, .maestria-elementos > li):last-child { border-width: 0; }
+.cycles-workspace .ciclos-resumo .placar-linhas > li[data-lider] { border-color: color-mix(in srgb, var(--elem-acento) 55%, transparent); box-shadow: none; }
+.cycles-workspace .ciclos-resumo .maestria-elementos > li[data-degrau] { box-shadow: none; }
+.cycles-workspace .ciclos-resumo .placar-linhas, .cycles-workspace .ciclos-resumo .maestria-elementos { gap: 0; }
+
+/* Painel da data: moldura; o carrossel dentro não muda. */
+.cycles-workspace .cycle-day-panel.ds-moldura { padding-inline: 16px; }
+.cycles-workspace .cycle-day-panel .cycle-date-arrow { border-color: rgb(var(--el-gold) / .35); }
+
+/* "Ciclos de hoje": título ornado com o contador logo abaixo e o elo do planejamento. */
+.cycles-workspace .ciclos-rotina .cycle-routine-toolbar { margin: 0 0 16px; }
+.cycles-workspace .ciclos-rotina .cycle-routine-toolbar > header { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 2px; margin-bottom: 4px; }
+.cycles-workspace .ciclos-rotina .cycle-routine-toolbar > header .ds-titulo-ornado { justify-self: stretch; inline-size: auto; margin-block-end: 4px; }
+.cycles-workspace .ciclos-rotina .cycle-plan-link { display: flex; justify-content: center; margin: 0 auto 8px; inline-size: fit-content; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Busca em ds-campo. */
+.cycles-workspace .ds-campo.cycle-search { display: grid; gap: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; }
+.cycles-workspace .ds-campo.cycle-search:focus-within { outline: 0; }
+.cycles-workspace .ds-campo.cycle-search input { min-height: 48px; padding: 10px 14px 10px 42px; border: 1px solid rgb(var(--el-gold) / .24); border-radius: var(--ds-raio-controle); background-color: rgb(8 12 22 / .55); font-size: var(--ds-text-body); }
+.cycles-workspace .ds-campo.cycle-search input:focus-visible { outline: 0; border-color: rgb(var(--el-gold) / .75); box-shadow: inset 0 2px 6px rgb(0 0 0 / .35), 0 0 0 3px rgb(var(--el-gold) / .18); }
+.cycles-workspace .cycle-routine-toolbar .cycle-filter-options summary { border-color: rgb(var(--el-gold) / .24); border-radius: var(--ds-raio-controle); }
+.cycles-workspace .cycle-routine-toolbar .cycle-filter-options[open] summary { border-radius: var(--ds-raio-controle) var(--ds-raio-controle) 0 0; }
+.cycles-workspace .cycle-routine-toolbar .cycle-filter-row { border-radius: 0 0 var(--ds-raio-controle) var(--ds-raio-controle); }
+
+/* Sequências: título ornado, vazio em convite. */
+.cycles-workspace .cycle-library.ds-moldura > .flex { align-items: center; margin-bottom: 14px; }
+.cycles-workspace .cycle-library.ds-moldura > .flex > .ds-titulo-ornado { flex: 1 1 12rem; margin: 0; }
+
+/* Vazios: convite sem caixa, com o losango dos elementos no lugar do medalhão. */
+.cycles-workspace .ds-convite:is(.cycle-empty, .cycle-welcome-showcase, .cycle-filter-empty) { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; padding: 24px 12px 18px; border: 0; border-radius: 0; background: radial-gradient(60% 55% at 50% 22%, rgb(var(--el-gold) / .1), transparent 72%); }
+.cycles-workspace .ds-convite > div { display: grid; justify-items: center; gap: 14px; }
+.cycles-workspace .ds-convite :is(h2, h3) { margin: 0; font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-lead); line-height: 1.3; color: rgb(var(--el-text)); }
+.cycles-workspace .ds-convite p { max-inline-size: 34ch; margin: 0; font-size: var(--ds-text-small); line-height: 1.55; color: rgb(var(--el-muted)); text-wrap: balance; }
+.cycles-workspace .ds-convite button:not(.cycle-primary) { border-color: rgb(var(--el-gold) / .5); border-radius: var(--ds-raio-controle); }
+
+/* Recolhíveis: moldura com o cabeçalho ornado. */
+.cycles-workspace .ciclos-recolhivel { padding-block: 6px; margin-block-start: var(--ds-ritmo-secao); }
+.cycles-workspace .ciclos-recolhivel > details { margin: 0; border: 0; color: rgb(var(--el-muted)); }
+.cycles-workspace .ciclos-recolhivel > details > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 12px 0; min-height: 44px; cursor: pointer; list-style: none; font-size: var(--ds-text-small); }
+.cycles-workspace .ciclos-recolhivel > details > summary > .ds-titulo-ornado { grid-column: 1; margin: 0; }
+.cycles-workspace .ciclos-recolhivel > details > summary > small { grid-column: 1; text-align: center; }
+.cycles-workspace .ciclos-recolhivel > details > summary > svg { grid-column: 2; grid-row: 1 / span 2; color: rgb(var(--el-gold)); }
+.cycles-workspace .ciclos-recolhivel > .cycle-guide > summary > svg { grid-row: 1; }
+.cycles-workspace .ciclos-recolhivel .cycle-routine-guide dl { padding: 4px 0 8px; background: none; border-radius: 0; }
+.cycles-workspace .ciclos-recolhivel .cycle-routine-guide dl > div + div { padding-block-start: 1rem; border-block-start: 1px solid rgb(var(--el-gold) / .18); }

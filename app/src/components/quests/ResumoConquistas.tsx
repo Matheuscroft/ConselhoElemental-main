@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import './arco-de-pedra.css';
 
 /** The arch has twelve voussoirs, each one a twelfth of the average progress. */
@@ -30,10 +30,12 @@ const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um :
  * opacity, the rest is dim stone. The three numbers sit under it as a caption in the display face.
  * Empty: all stone, an invitation instead of the caption.
  */
-export function ResumoConquistas({ total, ativas, media, unidade, convite }: {
+export function ResumoConquistas({ total, ativas, media, unidade, convite, acao }: {
   total: number; ativas: number; media: number;
   unidade: { um: string; varios: string; ativa: string; ativas: string; construcao: string };
   convite: string;
+  /** Botões do convite; só aparecem quando não há nada ainda. */
+  acao?: ReactNode;
 }) {
   const recorte = `arco-${useId().replace(/\W/g, '')}`;
   const vazio = total === 0;
@@ -46,20 +48,24 @@ export function ResumoConquistas({ total, ativas, media, unidade, convite }: {
   const aduela = (indice: number, caminho: string, chave: string) => (
     <path key={chave} d={caminho} className="cq-arco-aduela" data-feita={indice < feitas ? '' : undefined} data-proxima={indice === proxima ? '' : undefined} />
   );
+  const desenho = <svg className="cq-arco-desenho" viewBox="0 0 200 128" role="img" aria-label={descricao}>
+    <defs><clipPath id={recorte}><rect x="0" y="0" width={CENTRO} height="128" /></clipPath></defs>
+    <g clipPath={`url(#${recorte})`}>{CUNHAS.map((d, i) => aduela(i, d, `e${i}`))}</g>
+    <g transform={`translate(${CENTRO * 2} 0) scale(-1 1)`}>
+      <g clipPath={`url(#${recorte})`}>{CUNHAS.map((d, i) => aduela(ADUELAS - 1 - i, d, `d${i}`))}</g>
+    </g>
+    <line className="cq-arco-base" x1="24" x2="176" y1="124" y2="124" />
+  </svg>;
   return <div className="cq-resumo">
-    <span className="cq-resumo-luz" aria-hidden="true" />
-    <section className="cq-painel cq-arco ds-glass-float" data-luz aria-label="Resumo" data-vazio={vazio ? '' : undefined}>
-      <svg className="cq-arco-desenho" viewBox="0 0 200 128" role="img" aria-label={descricao}>
-        <defs><clipPath id={recorte}><rect x="0" y="0" width={CENTRO} height="128" /></clipPath></defs>
-        <g clipPath={`url(#${recorte})`}>{CUNHAS.map((d, i) => aduela(i, d, `e${i}`))}</g>
-        <g transform={`translate(${CENTRO * 2} 0) scale(-1 1)`}>
-          <g clipPath={`url(#${recorte})`}>{CUNHAS.map((d, i) => aduela(ADUELAS - 1 - i, d, `d${i}`))}</g>
-        </g>
-        <line className="cq-arco-base" x1="24" x2="176" y1="124" y2="124" />
-      </svg>
-      {vazio
-        ? <p className="cq-arco-convite">{convite}</p>
-        : <p className="cq-arco-legenda">{nome}</p>}
-    </section>
+    {vazio
+      ? <section className="ds-convite cq-arco" aria-label="Resumo" data-vazio="">
+        {desenho}
+        <p className="cq-arco-convite">{convite}</p>
+        {acao}
+      </section>
+      : <section className="ds-moldura cq-arco" aria-label="Resumo">
+        {desenho}
+        <p className="cq-arco-legenda">{nome}</p>
+      </section>}
   </div>;
 }

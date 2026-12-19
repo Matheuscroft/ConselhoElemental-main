@@ -40,7 +40,7 @@ export function marcosDaTrilha(done: number, total: number): { marcos: number; f
 
 /**
  * Carta de uma Jornada ou Grande Obra na lista: selo do elemento, título, andamento e dois caminhos
- * (abrir a trilha, ver detalhes). Não expande, não vira botão inteiro e não usa vidro.
+ * (abrir a trilha, ver detalhes). Linha com fio dentro da moldura do guia: casa quadrada, sem cartão de pedra nem vidro.
  */
 export function CartaDeTrilha({ tipo, title, element, done, total, proxima, capitulo, selada = false, arquivada = false, ordem, href, onDetalhes }: CartaDeTrilhaProps) {
   const { marcos, feitos } = marcosDaTrilha(done, total);
@@ -52,9 +52,9 @@ export function CartaDeTrilha({ tipo, title, element, done, total, proxima, capi
     : total === 0 ? 'Sem etapas ainda'
     : `${capitulo ? `${capitulo} · ` : ''}Etapa ${etapaAtual} de ${total}${proxima ? ` · Próxima: ${proxima}` : ''}`;
   const estilo = ordem !== undefined ? ({ '--i': Math.min(ordem, 7) } as CSSProperties) : undefined;
-  return <article className="tr-carta ds-pane" data-element={element} data-estado={estado} data-tipo={tipo} style={estilo}>
-    <div className="tr-carta-arco" aria-hidden="true">
-      <SeloElemental element={element} size="vazio" diametro={56} decorativo />
+  return <article className="tr-carta" data-element={element} data-estado={estado} data-tipo={tipo} style={estilo}>
+    <div className="tr-carta-arco ds-slot" aria-hidden="true">
+      <SeloElemental element={element} size="vazio" diametro={40} decorativo />
       {selada && <span className="tr-carta-carimbo"><ArcaneIcon name="concluir" size={12} /></span>}
     </div>
     <div className="tr-carta-corpo">

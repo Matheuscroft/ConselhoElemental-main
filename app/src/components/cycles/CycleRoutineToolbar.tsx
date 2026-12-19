@@ -38,8 +38,8 @@ export function CycleRoutineToolbar({ title, filters, onChange, total, completed
     ? 'Nesta visão a ordem é só de leitura. Para mover itens, use Todos.'
     : hasCycleFilters(filters) ? 'Para mover itens, limpe os filtros e use Todos.' : null;
   return <div className="cycle-routine-toolbar" id="cycles-today-routine">
-    <header><div><h3>{title}</h3><p className="sr-only">{completed} de {total} itens concluídos</p></div><FracaoDoDia feitos={completed} total={total} /></header>
-    {agendaHref && <Link className="cycle-plan-link inline-flex min-h-12 items-center gap-2 text-sm text-mystic-gold" to={agendaHref}><CalendarDays size={18} aria-hidden="true" />Planejar esta semana</Link>}
+    <header><h2 className="ds-titulo-ornado">{title}</h2><FracaoDoDia feitos={completed} total={total} /><p className="sr-only">{completed} de {total} itens concluídos</p></header>
+    {agendaHref && <Link className="ds-elo cycle-plan-link" to={agendaHref}><CalendarDays size={18} aria-hidden="true" />Planejar esta semana</Link>}
     {selos ? <>
       <div className="sr-only" role="progressbar" aria-label="Itens da rotina concluídos" aria-valuemin={0} aria-valuemax={total || 1} aria-valuenow={completed} />
       {selos.length > LIMITE_TRILHA

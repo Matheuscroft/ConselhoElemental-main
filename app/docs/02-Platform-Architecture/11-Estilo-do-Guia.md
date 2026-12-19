@@ -52,4 +52,6 @@ Seletor, campo de data, hora e mês já vêm no estilo (`seletor.css`): use `Sel
 
 ## Exceções aprovadas
 
-As peças de destaque de cada módulo continuam como são e não ganham moldura: a roda do Astrolábio, o relógio do Repouso, a flor da Maré, o copo da Hidratação, a torre de Idiomas, o vitral dos Chakras e a mesa do Oráculo. Chakras e Oráculo mantêm o próprio topo.
+As peças de destaque de cada módulo continuam como são e não ganham moldura: a roda do Astrolábio, o relógio do Repouso, a flor da Maré, o copo da Hidratação, a torre de Idiomas, o vitral dos Chakras, a mesa do Oráculo, e nos Ciclos o cartão do ciclo, o carrossel dos dias, a Lua e a Estação. Chakras e Oráculo mantêm o próprio topo.
+
+As abas principais (Ciclos, Encargos, Jornadas, Grandes Obras, Forja e Pilares) mantêm a capa de aba (`CapaDeAba`) como topo, no lugar do `ds-topo-guia`; o corpo abaixo dela segue o guia.

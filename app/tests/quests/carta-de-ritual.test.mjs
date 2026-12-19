@@ -65,8 +65,7 @@ test('o alternador marca um so ativo e mostra as duas contagens', () => {
   const html = renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(AlternadorRituais, { ativa: 'trilhas', pendentes: 5, trilhas: 2 })));
   assert.equal((html.match(/aria-current="page"/g) ?? []).length, 1);
   assert.match(html, /data-ativa="trilhas"/);
-  assert.match(html, /ds-glass-float/);
-  assert.equal((html.match(/rit-medalhao/g) ?? []).length, 2);
+  assert.match(html, /abas-pagina/, 'as abas de índice do estilo do guia');
   assert.ok(html.includes('>5<') && html.includes('>2<'));
 });
 

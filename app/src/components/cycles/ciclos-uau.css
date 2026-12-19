@@ -74,8 +74,6 @@
  */
 /* O fundo, o fio de luz e a sombra vem do material vidro-cor (elemental-vidro.css); aqui so a cor da semana. */
 .cycles-workspace .cycle-day-panel {
-  --vidro-c: var(--semana-acento);
-  --vidro-c2: var(--semana-aura);
   --el-muted: 214 220 232;
   margin-bottom: 0;
 }
@@ -142,28 +140,17 @@
 .cycles-workspace .aba-grupo > button:active { scale: .95; transition-duration: var(--ds-duration-press); }
 .cycles-workspace .aba-grupo > button > span { font-variant-numeric: tabular-nums; }
 
-/* Rotina / Sequências: o mesmo segmentado do Temporal e de Rituais, uma trilha com moldura e a marca que desliza. */
-.cycles-workspace .cycles-view-switch.aba-grupo {
-  isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; padding: 4px;
-  border: var(--ds-edge); border-radius: 16px; background: var(--ds-surface-sunken); box-shadow: inset 0 1px 6px rgb(0 0 0 / 28%);
-}
-.cycles-workspace .cycles-view-switch.aba-grupo > button {
-  position: relative; z-index: 1; min-block-size: 44px; padding: 0 12px; border: 0; border-radius: 12px; justify-content: center;
-  color: rgb(var(--el-muted)); font-size: var(--ds-text-small); font-weight: 500;
-}
-.cycles-workspace .cycles-view-switch.aba-grupo > button[aria-pressed='true'] { color: rgb(var(--el-gold)); background: transparent; box-shadow: none; }
-.cycles-workspace .cycles-view-switch.aba-grupo > button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: -2px; }
-.cycles-workspace .cycles-view-switch.aba-grupo > .aba-indicador {
-  inset-block: 4px; block-size: auto; z-index: 0; border: 1px solid rgb(var(--el-gold) / .42); border-radius: 12px;
-  background: linear-gradient(180deg, rgb(var(--el-gold) / .26), rgb(var(--el-gold) / .09));
-  box-shadow: var(--sombra-2), inset 0 1px 0 rgb(255 255 255 / 16%);
-}
-.cycles-workspace .cycles-view-switch.aba-grupo:not([data-pronto='true']) > button[aria-pressed='true'] {
-  border: 1px solid rgb(var(--el-gold) / .42); background: linear-gradient(180deg, rgb(var(--el-gold) / .26), rgb(var(--el-gold) / .09));
-}
+/* Rotina / Sequências: abas de índice do guia (abas-pagina); a barra que desliza cede o lugar ao sublinhado de latão da aba. */
+.cycles-workspace .cycles-view-switch.abas-pagina { display: flex; gap: 0; padding: 0; margin-block: 0 var(--ds-ritmo-secao); border: 0; border-block: 1px solid rgb(var(--el-gold) / .35); border-radius: 0; background: linear-gradient(180deg, transparent, rgb(var(--el-canvas) / .75)); box-shadow: none; }
+.cycles-workspace .cycles-view-switch.abas-pagina > .aba-indicador { display: none; }
+.cycles-workspace .cycles-view-switch.abas-pagina > button { display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 0; padding: 6px 8px; margin: 0; background: none; box-shadow: none; text-transform: uppercase; font-size: var(--ds-text-micro); }
+.cycles-workspace .cycles-view-switch.abas-pagina > button > span { padding: 0; background: none; font-family: var(--ds-font-body); }
+.cycles-workspace .cycles-view-switch.abas-pagina > button[aria-pressed='true'] { color: rgb(var(--el-gold)); background: radial-gradient(70% 100% at 50% 100%, rgb(var(--el-gold) / .2), transparent 70%); box-shadow: none; }
+.cycles-workspace .cycles-view-switch.abas-pagina > button[aria-pressed='true']::after { content: ""; position: absolute; inset-inline: 16%; bottom: -1px; block-size: 2px; background: var(--mat-latao-grad); }
+.cycles-workspace .cycles-view-switch.abas-pagina > button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: -2px; }
 
 /* ---------- Empty states that invite ---------- */
-.cycles-workspace :is(.cycle-empty, .cycle-welcome-showcase, .cycle-filter-empty) {
+.cycles-workspace :is(.cycle-empty, .cycle-welcome-showcase, .cycle-filter-empty):not(.ds-convite) {
   background:
     radial-gradient(ellipse 80% 70% at 50% 0, color-mix(in srgb, var(--semana-aura) 14%, transparent), transparent 70%),
     var(--ds-surface-sunken);
@@ -253,10 +240,6 @@
 .cycles-workspace .cycle-seal-trail .cycle-sigil { inline-size: 18px; block-size: 18px; stroke-width: 1.3; }
 .cycles-workspace .cycle-seal-trail > li[data-done="true"] .cycle-sigil { filter: drop-shadow(0 0 5px var(--cyc-trail)); }
 
-/* The day pane is the biggest glass on the screen and scrolls over the animated background: a lighter blur there is
-   the cheapest frame budget the screen has, and it reads the same over a dark ground. */
-.cycles-workspace .cycle-day-panel { --ds-blur-strong: 10px; }
-
 /* ---------- Create-cycle sheet: a lighter preview, so the form starts higher ---------- */
 .cycle-composer .cycle-composer-preview { padding: 12px 14px; gap: 12px; }
 .cycle-composer .cycle-composer-preview > span { inline-size: 40px; block-size: 50px; }
@@ -274,7 +257,7 @@
 .seq-cadeia > i:nth-child(1) { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .22); box-shadow: 0 3px 0 rgb(var(--el-gold) / .3), var(--sombra-2); animation: seq-vez calc(var(--ds-duration-conjure) * 4) ease-in-out infinite; }
 @keyframes seq-vez { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 /* One call to action while there are no sequences. */
-#cycle-library-panel:has(.cycle-welcome-showcase) .cycle-library > .flex button { display: none; }
+#cycle-library-panel:has(.ds-convite) .cycle-library > .flex button { display: none; }
 @media (prefers-reduced-motion: reduce) { .seq-cadeia::after, .seq-cadeia > i:nth-child(1) { animation: none; } }
 
 /* The XP notice now sits after the lists: it needs its own space above. */

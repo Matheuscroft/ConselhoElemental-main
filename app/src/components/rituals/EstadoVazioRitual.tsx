@@ -34,7 +34,7 @@ export function EstadoVazioRitual({ tipo, filtrado = false, elemento = null, aoL
     : mesaLimpa
       ? (aoCriar ? 'Escolha uma carta ou crie o seu encargo.' : 'Tudo em paz por aqui.')
       : 'Cada encargo que você concluir fica selado aqui, com a luz do seu elemento.';
-  return <div className="rit-vazio" role="group" aria-labelledby={id} data-tipo={tipo} data-filtrado={filtrado ? '' : undefined}>
+  return <div className="rit-vazio ds-convite" role="group" aria-labelledby={id} data-tipo={tipo} data-filtrado={filtrado ? '' : undefined}>
     {filtrado && <span className="rit-vazio-apagado" aria-hidden="true">
       <SeloElemental element={elemento ?? 'terra'} size="vazio" diametro={48} decorativo desabilitado />
     </span>}

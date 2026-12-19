@@ -10,7 +10,6 @@ import { CartaDeTrilha } from '@/components/quests/CartaDeTrilha';
 import { CenaConquistas } from '@/components/quests/CenaConquistas';
 import { ProgressoVivo } from '@/components/quests/ProgressoVivo';
 import { ResumoConquistas } from '@/components/quests/ResumoConquistas';
-import { VazioConquista } from '@/components/quests/VazioConquista';
 import React, { useMemo, useState } from 'react';
 import { CapaDeAba } from '@/components/ui/CapaDeAba';
 import { APP_ROUTES } from '@/lib/app-routes';
@@ -48,6 +47,7 @@ export const Jornadas: React.FC = () => {
 
   const activeQuests = quests.filter(q => !q.isCompleted);
   const completedQuests = quests.filter(q => q.isCompleted);
+  const vazio = quests.length === 0;
   const media = Math.round(quests.reduce((acc, q) => acc + q.progress, 0) / (quests.length || 1));
 
   // Open quest detail
@@ -66,40 +66,40 @@ export const Jornadas: React.FC = () => {
     setShowCreateQuest(false);
   };
 
+  const acoes = (
+    <div className="quest-catalog-actions">
+      <QuestComposer initialKind="quest" triggerLabel="Nova Jornada" onCreated={key => navigate(trailHref(key))} />
+      <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setShowCreateQuest(true)}>Criar só com nome</button>
+    </div>
+  );
+
   return (
     <AppLayout>
       <CapaDeAba capa="trilhas" variante="difusa" titulo={rota.label} subtitulo="Trilhas em que cada etapa é um encargo" />
       <CenaConquistas tela="jornadas" className="quest-catalog">
-        <div className="quest-catalog-actions" style={{ marginBottom: 16 }}>
-          <QuestComposer initialKind="quest" triggerLabel="Nova Jornada" onCreated={key => navigate(trailHref(key))} />
-          <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setShowCreateQuest(true)}>Criar só com nome</button>
-        </div>
-
         <ResumoConquistas total={quests.length} ativas={activeQuests.length} media={media}
           unidade={{ um: 'jornada', varios: 'jornadas', ativa: 'ativa', ativas: 'ativas', construcao: 'trilha em construção' }}
-          convite="O arco espera o primeiro passo. Comece uma Jornada." />
+          convite="O arco espera o primeiro passo. Comece uma Jornada."
+          acao={vazio ? acoes : undefined} />
 
-        <p className="ds-nota">Abra a trilha para escolher um encargo. Use Detalhes para consultar a descrição e a recompensa. {completedQuests.length} de {quests.length} jornadas completadas.</p>
+        {!vazio && acoes}
 
-        <div className="ds-secao">
-          <h2>Ativas</h2>
-          <span className="ds-contagem">{activeQuests.length}</span>
-        </div>
-        {activeQuests.length > 0 ? (
-          <div className="cq-lista">
-            {activeQuests.map((quest, index) => (
-              <QuestCard key={quest.id} quest={quest} trail={trilhas.get(quest.id)} ordem={index} onClick={() => openQuestDetail(quest)} />
-            ))}
-          </div>
-        ) : (
-          <VazioConquista forma="corrente"
-            titulo="Nenhuma jornada em curso"
-            texto="Escolha uma meta de médio prazo e divida em etapas."
-            acao={<button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setShowCreateQuest(true)}><ArcaneIcon name="criar" size={18} />Criar só com nome</button>}
-          />
-        )}
+        {!vazio && <p className="ds-nota">Abra a trilha para escolher um encargo. Use Detalhes para consultar a descrição e a recompensa. {completedQuests.length} de {quests.length} jornadas completadas.</p>}
 
-        <details className="ds-grupo">
+        {!vazio && <section className="ds-moldura" aria-labelledby="jornadas-ativas">
+          <h2 id="jornadas-ativas" className="ds-titulo-ornado">Ativas <small>({activeQuests.length})</small></h2>
+          {activeQuests.length > 0 ? (
+            <div className="cq-lista">
+              {activeQuests.map((quest, index) => (
+                <QuestCard key={quest.id} quest={quest} trail={trilhas.get(quest.id)} ordem={index} onClick={() => openQuestDetail(quest)} />
+              ))}
+            </div>
+          ) : (
+            <p className="ds-nota">Nenhuma jornada em curso. Escolha uma meta de médio prazo e divida em etapas.</p>
+          )}
+        </section>}
+
+        {!vazio && <details className="ds-grupo ds-moldura cq-grupo">
           <summary>
             <span>Selados</span>
             <small>({completedQuests.length})</small>
@@ -112,9 +112,9 @@ export const Jornadas: React.FC = () => {
               ))}
             </div>
           ) : (
-            <VazioConquista forma="corrente" compacto titulo="Nenhuma jornada selada ainda" texto="As jornadas concluídas aparecem aqui." />
+            <p className="ds-nota">Nenhuma jornada selada ainda. As jornadas concluídas aparecem aqui.</p>
           )}
-        </details>
+        </details>}
 
         {/* Detalhe da jornada */}
         <Dialog open={showDetail} onOpenChange={setShowDetail}>

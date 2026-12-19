@@ -13,6 +13,7 @@ const ler = (nome) => readFileSync(resolve(pastaDasPaginas, nome), 'utf8');
 /** Telas que não são página de módulo, ou com topo próprio aprovado por Fábio. */
 const FORA_DO_GUIA = new Set([
   'Chakras.tsx', 'Oraculo.tsx', // topo próprio, aprovado em 19/12/2026
+  'Invocar.tsx', // assistente em folha; o guia vem do escopo .invocar-pagina em invocation.css
   'CriarPersonagem.tsx', 'ElementalPreview.tsx', 'Onboarding.tsx', 'Orbitas.tsx', // cenas, não módulos
 ]);
 
@@ -21,10 +22,10 @@ const FORA_DO_GUIA = new Set([
  * ao passar uma tela para o guia, tire-a daqui (o teste avisa).
  */
 const AINDA_NO_PADRAO_ANTIGO = new Set([
-  'Calistenia.tsx', 'CalisteniaExerciseDetail.tsx', 'CassinoArcano.tsx', 'Ciclos.tsx', 'Corpo.tsx',
-  'Estacoes.tsx', 'Forja.tsx', 'GrandesObras.tsx', 'Grimorio.tsx', 'Invocar.tsx', 'Jornadas.tsx',
+  'Calistenia.tsx', 'CalisteniaExerciseDetail.tsx', 'CassinoArcano.tsx', 'Corpo.tsx',
+  'Estacoes.tsx', 'Grimorio.tsx',
   'Laboratorio.tsx', 'Lua.tsx', 'Mapa.tsx', 'Panorama.tsx',
-  'Rituais.tsx', 'Yoga.tsx', 'YogaPoseDetail.tsx',
+  'Yoga.tsx', 'YogaPoseDetail.tsx',
 ]);
 
 const temTopoDeGuia = (texto) => /ds-topo-guia|ds-moldura/.test(texto);

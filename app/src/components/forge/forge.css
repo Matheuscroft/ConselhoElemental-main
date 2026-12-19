@@ -1,7 +1,6 @@
 .forge-workspace { max-width: 1120px; margin: 0 auto; padding: 12px 0 32px; }
 .forge-layout { display: grid; gap: var(--ds-ritmo-secao); align-items: start; }
-.forge-capture h2 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-title); line-height: 1.3; }
-.forge-capture > p { margin: 8px 0 20px; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); line-height: 1.6; }
+.forge-capture > p { margin: -4px 0 16px; text-align: center; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); line-height: 1.6; }
 .forge-capture form, .forge-edit { display: grid; gap: 12px; }
 .forge-capture form > small { color: rgb(var(--el-muted)); line-height: 1.6; font-size: var(--ds-text-micro); }
 .forge-notes-input summary { cursor: pointer; min-height: 48px; padding: 12px 0; color: rgb(var(--el-gold)); font-size: var(--ds-text-small); }
@@ -15,12 +14,13 @@
 .forge-feedback p { flex: 1 1 180px; font-size: var(--ds-text-small); line-height: 1.6; }
 .forge-feedback a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
 .forge-feedback-caixa > button { color: inherit; }
+.forge-contagem { margin: -8px 0 14px; text-align: center; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 .forge-search { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
 .forge-search > .ds-campo { flex: 1; }
 .forge-result-count { margin: -4px 0 16px; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
-.forge-draft { overflow: hidden; padding: 0; transition: border-color var(--ds-duration-feedback) var(--ds-ease); }
-.forge-draft:focus-within { border-color: rgb(var(--el-gold) / 0.5); }
-.forge-draft summary { display: flex; align-items: center; gap: 12px; list-style: none; padding: 16px; min-height: 76px; cursor: pointer; }
+.forge-draft { padding: 0; border-block-start: 1px solid var(--ds-fio); }
+.forge-draft:first-child { border-block-start: 0; }
+.forge-draft summary { display: flex; align-items: center; gap: 12px; list-style: none; padding: 12px 0; min-height: 64px; cursor: pointer; }
 .forge-draft summary::-webkit-details-marker { display: none; }
 .forge-draft-rune { display: grid; place-items: center; flex: 0 0 28px; color: rgb(var(--el-muted)); }
 .forge-draft summary > span:nth-child(2) { flex: 1; min-width: 0; }
@@ -28,12 +28,19 @@
 .forge-draft summary .ds-meta { margin-top: 4px; }
 .forge-draft summary > svg { color: rgb(var(--el-muted)); flex-shrink: 0; transition: transform var(--ds-duration-reveal) var(--ds-ease); }
 .forge-draft details[open] summary > svg { transform: rotate(180deg); }
-.forge-draft-notes { padding: 0 16px 16px; color: rgb(var(--el-text) / 0.85); font-size: var(--ds-text-small); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
-.forge-draft-actions { padding: 4px 8px; border-top: 1px solid var(--ds-fio); }
+.forge-draft-notes { padding: 0 0 12px 40px; color: rgb(var(--el-text) / 0.85); font-size: var(--ds-text-small); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.forge-draft-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 0 8px; }
 .forge-draft-actions .ds-botao[data-tipo="fantasma"]:not([data-icone]) { color: rgb(var(--el-gold)); }
 .forge-menu { min-width: 200px; }
 .forge-menu [role="menuitem"] { min-height: 44px; gap: 12px; cursor: pointer; }
 .forge-delete-option { color: var(--ds-perigo); }
+.forge-guide > summary { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; list-style: none; }
+.forge-guide > summary::-webkit-details-marker { display: none; }
+.forge-guide > summary > .ds-titulo-ornado { flex: 1; margin: 0; }
+.forge-guide > summary > svg { flex: none; color: rgb(var(--el-gold)); transition: transform var(--ds-duration-reveal) var(--ds-ease); }
+.forge-guide[open] > summary > svg { transform: rotate(90deg); }
+.forge-guide[open] > summary { margin-bottom: 12px; }
+.forge-guide { margin-top: var(--ds-ritmo-secao); }
 .forge-guide-nota { margin-bottom: 12px; }
 .forge-guide ul { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
 .forge-guide li strong { display: block; font-size: var(--ds-text-small); font-weight: 500; }

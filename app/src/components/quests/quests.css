@@ -235,3 +235,19 @@ details.quest-chapter[open] > summary .ds-runa-chevron { transform: rotate(180de
 .quest-catalog .ds-cifras { margin-bottom: 0; }
 .quest-catalog-detail .ds-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .quest-catalog-detail .ds-botao[href] { text-decoration: none; }
+
+/* Estilo do guia (Jornadas e Grandes Obras): molduras em sequência, convite único, recolhíveis ornados. */
+.quest-catalog > :is(.ds-moldura, .ds-convite) + :is(.ds-moldura, .ds-convite, .quest-catalog-actions, .ds-nota, .ds-grupo) { margin-block-start: var(--ds-ritmo-secao); }
+.quest-catalog > .quest-catalog-actions { margin-block: var(--ds-ritmo-secao); }
+.quest-catalog > .ds-nota { margin-block: 0 var(--ds-ritmo-secao); }
+.quest-catalog > .ds-grupo.ds-moldura { border-top: 1px solid rgb(var(--el-gold) / .34); }
+.quest-catalog .ds-titulo-ornado small { font-family: var(--ds-font-body); font-size: var(--ds-text-micro); letter-spacing: .04em; color: rgb(var(--el-muted)); }
+.quest-catalog .cq-arco { display: grid; justify-items: center; gap: 10px; }
+.quest-catalog .cq-arco.ds-convite { gap: 14px; }
+.quest-catalog .cq-grupo { padding-block: 6px; }
+.quest-catalog .cq-grupo > summary { padding-block: 8px; font-weight: 600; font-size: var(--ds-text-small); letter-spacing: .14em; text-transform: uppercase; color: rgb(var(--el-gold)); }
+.quest-catalog .cq-grupo[open] > summary { margin-block-end: 10px; border-block-end: 1px solid rgb(var(--el-gold) / .22); }
+.quest-catalog .cq-grupo > .cq-lista, .quest-catalog .cq-grupo > .ds-nota, .quest-catalog .cq-grupo > .liceu-lista { margin-block-end: 12px; }
+.quest-catalog .ds-moldura > .ds-nota { margin: 0; }
+.quest-catalog-actions { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 601px) { .quest-catalog-actions { grid-template-columns: repeat(2, max-content); justify-content: center; } }
