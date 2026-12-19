@@ -335,6 +335,7 @@ export interface AppState {
   liceuItens: import('@/lib/liceu/tipos').ItemDoLiceu[];
   liceuRegistros: import('@/lib/liceu/tipos').RegistroDoLiceu[];
   addCurso: (entrada: import('./liceu').EntradaDeCurso) => import('@/lib/liceu/tipos').Curso;
+  montarCurso: (entrada: import('./liceu').EntradaDeCurso, estrutura?: import('./liceu').EstruturaDoCurso) => import('@/lib/liceu/tipos').Curso;
   updateCurso: (id: string, entrada: import('./liceu').EntradaDeCurso) => void;
   removerCurso: (id: string) => void;
   concluirCurso: (id: string) => number;

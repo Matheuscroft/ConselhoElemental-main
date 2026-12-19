@@ -9,7 +9,7 @@ import { Formacao } from '@/components/liceu/Formacao';
 import { useDescartarFotos } from '@/components/liceu/Documentos';
 import { JanelaDoCurso } from '@/components/liceu/JanelaDoCurso';
 import { dataCurta, tentar } from '@/components/liceu/comum';
-import { SITUACOES_DA_DISCIPLINA, SITUACOES_DO_CURSO, cursosDe, disciplinasDe, periodosDe, progressoDoCurso, tipoDe, type Curso, type Disciplina, type Periodo } from '@/lib/liceu/tipos';
+import { SITUACOES_DA_DISCIPLINA, SITUACOES_DO_CURSO, cursosDe, disciplinasDe, periodoDoCurso, periodosDe, progressoDoCurso, tipoDe, type Curso, type Disciplina, type Periodo } from '@/lib/liceu/tipos';
 import { useAppStore } from '@/stores/appStore';
 import './liceu.css';
 import { CampoDeData } from '@/components/ui/CampoDeData';
@@ -27,7 +27,7 @@ export function LiceuCurso() {
   const volta = <nav aria-label="Navegação do Liceu"><Link className="ds-elo" to="/liceu"><ArrowLeft size={16} aria-hidden="true" />Liceu</Link></nav>;
   if (!curso) return <AppLayout><div className="elemental-system liceu">{volta}<p className="liceu-nota">Curso não encontrado.</p></div></AppLayout>;
 
-  const tipo = tipoDe(curso.tipo), progresso = progressoDoCurso(itens, curso);
+  const tipo = tipoDe(curso.tipo), progresso = progressoDoCurso(itens, curso), divisao = periodoDoCurso(curso);
   const periodos = periodosDe(itens, curso.id), disciplinas = disciplinasDe(itens, curso.id);
   const unica = disciplinas.length === 1 && disciplinas[0].oculta ? disciplinas[0] : null;
   const soltas = disciplinas.filter(item => !periodos.some(periodo => periodo.id === item.paiId));
@@ -45,6 +45,7 @@ export function LiceuCurso() {
         <h1>{curso.nome}</h1>
         <p>{[tipo.nome, curso.instituicao, SITUACOES_DO_CURSO.find(item => item.id === curso.situacao)?.nome, curso.previsao ? `previsão ${dataCurta(curso.previsao)}` : null].filter(Boolean).join(' · ')}</p>
         {progresso && <><span className="liceu-barra" aria-hidden="true"><i style={{ width: `${progresso.parte}%` }} /></span><p>{progresso.parte}% concluído</p></>}
+        {curso.titulo && <p className="liceu-curso-titulo">{curso.situacao === 'concluido' ? `Título: ${curso.titulo}${curso.conclusao ? `, ${dataCurta(curso.conclusao)}` : ''}` : `Vai dar o título de ${curso.titulo}`}</p>}
         {curso.resumoAnterior && <p>Antes do cadastro: {curso.resumoAnterior}</p>}
       </header>
       <div className="liceu-acoes liceu-acoes-centro ds-topo-acoes">
@@ -73,12 +74,12 @@ export function LiceuCurso() {
         </section>}
       </>}
 
-      {tipo.periodo && <details>
-        <summary>Novo período ({tipo.periodo.toLowerCase()})</summary>
-        <NovoPeriodo curso={curso} exemplo={`${periodos.length + 1}º ${tipo.periodo.toLowerCase()}`} />
+      {divisao && <details>
+        <summary>Novo período ({divisao.toLowerCase()})</summary>
+        <NovoPeriodo curso={curso} exemplo={`${periodos.length + 1}º ${divisao.toLowerCase()}`} />
       </details>}
       {!unica && <Aproveitar curso={curso} />}
-      {!unica && !tipo.periodo && disciplinas.length === 0 && <p className="liceu-nota">Adicione ao menos uma disciplina para montar a grade.</p>}
+      {!unica && !divisao && disciplinas.length === 0 && <p className="liceu-nota">Adicione ao menos uma disciplina para montar a grade.</p>}
 
       <CalendarioDoCurso curso={curso} />
       <RegrasDeAprovacao curso={curso} />

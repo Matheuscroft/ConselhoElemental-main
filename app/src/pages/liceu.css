@@ -59,3 +59,87 @@ a.liceu-cartao:hover { border-color: var(--liceu); }
 
 /* O topo encosta no caminho de volta, como nos outros módulos: a grade da página não separa os dois. */
 .liceu > nav + .ds-topo-guia { margin-block-start: calc(8px - var(--ds-ritmo-secao)); }
+
+/* Telas novas (19/12/2026): cadastro em passos, trilha dos períodos, avaliações e títulos. */
+/* Fichas: escolha única em botões; a escolhida em latão, como no trilho do design system. */
+.liceu-fichas { display: flex; flex-wrap: wrap; gap: 6px; min-inline-size: 0; }
+.liceu-fichas button { min-block-size: 40px; padding: 6px 14px; cursor: pointer; font: inherit; font-size: var(--ds-text-small); font-weight: 600; color: rgb(var(--el-muted));
+  background: rgb(var(--el-canvas) / .45); border: 1px solid rgb(var(--el-muted) / .28); border-radius: 999px; }
+.liceu-fichas button[aria-pressed='true'] { color: #1b1508; background: linear-gradient(180deg, #f3dc97, #c59a46); border-color: #f3dc97; }
+.liceu-fichas button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .65); outline-offset: 2px; }
+.liceu-pergunta { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); line-height: 1.3; }
+
+/* Os passos do cadastro: nomes curtos ligados por um fio; o atual em ouro. */
+.liceu-passos { display: flex; gap: 4px; margin: 0 0 4px; padding: 0; list-style: none; counter-reset: passo; }
+.liceu-passos li { flex: 1; min-inline-size: 0; padding-block-start: 8px; font-size: var(--ds-text-micro); line-height: 1.3; text-align: center; color: rgb(var(--el-muted));
+  border-block-start: 2px solid rgb(var(--el-muted) / .25); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.liceu-passos li[data-estado='feito'] { border-color: rgb(var(--el-gold) / .55); }
+.liceu-passos li[data-estado='atual'] { border-color: rgb(var(--el-gold)); color: rgb(var(--el-gold)); font-weight: 600; }
+.liceu-passos-janela { display: grid; gap: 12px; }
+.liceu-rodape { position: sticky; bottom: -1px; display: flex; justify-content: space-between; gap: 10px; padding-block: 12px 2px; background: linear-gradient(180deg, transparent, var(--ds-surface-float, rgb(var(--el-canvas))) 30%); }
+.liceu-rodape .ds-botao { min-block-size: 48px; min-inline-size: 7rem; }
+
+/* Os tipos de curso: tijolos com ícone, nome e dica. */
+.liceu-tipos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(8rem, 100%), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.liceu-tipos button { inline-size: 100%; block-size: 100%; display: grid; justify-items: start; align-content: start; gap: 4px; padding: 12px; cursor: pointer; text-align: start; font: inherit; color: inherit;
+  background: rgb(var(--el-canvas) / .45); border: 1px solid rgb(var(--el-gold) / .2); border-radius: var(--ds-raio-runa, 16px); }
+.liceu-tipos button > svg { color: rgb(var(--el-gold)); margin-block-end: 4px; }
+.liceu-tipos strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); line-height: 1.25; }
+.liceu-tipos small { font-size: var(--ds-text-micro); line-height: 1.35; }
+.liceu-tipos button[aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: linear-gradient(180deg, rgb(var(--el-gold) / .16), rgb(var(--el-gold) / .04)); }
+@media (hover: hover) { .liceu-tipos button:hover { border-color: rgb(var(--el-gold) / .55); } }
+.liceu-tipos button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .65); outline-offset: 2px; }
+.liceu-convite { padding-block-end: 8px; }
+
+/* Contador: menos, o número e mais. */
+.liceu-contador > span:last-child { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.liceu-contador button { inline-size: 44px; block-size: 44px; display: grid; place-items: center; cursor: pointer; color: rgb(var(--el-gold)); background: rgb(var(--el-canvas) / .45);
+  border: 1px solid rgb(var(--el-gold) / .3); border-radius: 50%; }
+.liceu-contador button:disabled { opacity: .35; cursor: default; }
+.liceu-contador output { min-inline-size: 2.5ch; text-align: center; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); }
+
+/* A trilha dos períodos: uma casa por período; feito em verde de folha, o atual em ouro, os que faltam tracejados. */
+.liceu-trilha { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.6rem, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.liceu-trilha li { display: grid; place-items: center; min-block-size: 32px; font-size: var(--ds-text-micro); font-weight: 600; border-radius: 8px;
+  color: rgb(var(--el-muted)); border: 1px dashed rgb(var(--el-muted) / .4); }
+.liceu-trilha li[data-estado='feito'] { color: #d9ecd2; background: rgb(87 140 92 / .35); border: 1px solid rgb(120 178 120 / .55); }
+.liceu-trilha li[data-estado='atual'] { color: #1b1508; background: linear-gradient(180deg, #f3dc97, #c59a46); border: 1px solid #f3dc97; }
+.liceu-trilha-fina { display: flex; gap: 3px; }
+.liceu-trilha-fina li { flex: 1; min-block-size: 0; block-size: 7px; border-radius: 4px; }
+.liceu-trilha-fina li[data-estado='futuro'] { border: 0; background: rgb(var(--el-muted) / .22); }
+
+/* O que o app entendeu da matriz. */
+.liceu-reconhecido { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid rgb(120 178 120 / .45); border-radius: var(--ds-raio-controle, 12px); background: rgb(87 140 92 / .12); }
+.liceu-reconhecido strong { font-size: var(--ds-text-small); font-weight: 600; }
+.liceu-reconhecido ul { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0; list-style: none; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+
+/* O cartão do curso. */
+.liceu-curso-cabeca { display: flex; align-items: center; gap: 12px; min-inline-size: 0; }
+.liceu-curso-cabeca > span:last-child { display: grid; gap: 2px; min-inline-size: 0; }
+.liceu-curso-icone { flex: none; display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 50%; color: rgb(var(--el-gold));
+  border: 1px solid rgb(var(--el-gold) / .45); background: radial-gradient(circle at 50% 35%, rgb(52 66 96), rgb(14 21 34) 70%); }
+.liceu-curso-titulo { font-style: italic; }
+.liceu-curso[data-situacao='trancado'], .liceu-curso[data-situacao='interrompido'] { opacity: .75; }
+
+/* O dia e as avaliações. */
+.liceu-dia { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; }
+.liceu-dia strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); }
+.liceu-avaliacoes { display: flex; gap: 8px; margin: 0; padding: 2px 2px 6px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; }
+.liceu-avaliacoes li { flex: 0 0 min(11.5rem, 70%); scroll-snap-align: start; }
+.liceu-avaliacoes a { block-size: 100%; display: grid; align-content: start; gap: 4px; padding: 12px; box-sizing: border-box; color: inherit; text-decoration: none;
+  border: 1px solid rgb(var(--el-muted) / .3); border-radius: var(--ds-raio-runa, 16px); background: rgb(var(--el-canvas) / .45); }
+.liceu-avaliacoes a strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); line-height: 1.25; }
+.liceu-avaliacoes a[data-urgencia='perto'] { border-color: rgb(var(--el-gold) / .7); }
+.liceu-avaliacoes a[data-urgencia='perto'] .liceu-quando { color: rgb(var(--el-gold)); font-weight: 600; }
+.liceu-avaliacoes a[data-urgencia='atrasada'] { border-color: var(--ds-perigo, #d9826f); }
+.liceu-avaliacoes a[data-urgencia='atrasada'] .liceu-quando { color: var(--ds-perigo, #d9826f); font-weight: 600; }
+
+/* Títulos: o diploma como um selo de lacre e o nome do título em Cinzel. */
+.liceu-titulos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.liceu-selo { position: relative; display: grid; gap: 4px; padding: 16px 16px 14px 60px; color: inherit; text-decoration: none; min-block-size: 64px; align-content: center;
+  border: 1px solid rgb(var(--el-gold) / .4); border-radius: 4px; background: linear-gradient(180deg, rgb(64 54 34 / .35), rgb(24 22 18 / .5));
+  box-shadow: inset 0 0 0 3px rgb(var(--el-canvas) / .6), inset 0 0 0 4px rgb(var(--el-gold) / .15); }
+.liceu-selo::before { content: ''; position: absolute; left: 14px; top: 50%; inline-size: 32px; block-size: 32px; translate: 0 -50%; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #c9574a, #7c2a22 70%); box-shadow: 0 0 0 2px rgb(124 42 34 / .5), inset 0 0 0 5px rgb(0 0 0 / .18); }
+.liceu-selo > span { font-family: var(--ds-font-heading); font-size: var(--ds-text-body); line-height: 1.3; }
+a.liceu-selo:hover { border-color: rgb(var(--el-gold) / .75); }

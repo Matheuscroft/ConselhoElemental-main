@@ -330,6 +330,7 @@ Cursos, escola, faculdade e pós, com aulas nos Ciclos, provas e tarefas como en
 3. [x] **Fase 2, notas, faltas e calendário.** Publicada em 16/12/2026, sem pontos e sem migração; Matheus aprovou os padrões do ADR-018 (média 7, mudando quando precisar). **Falta:** usar com um curso de verdade.
 4. [x] **Fase 3, conteúdos e anotações.** Publicada em 17/12/2026 com o ok de Matheus, sem pontos e sem migração; regras no ADR-018. **Falta:** usar com um curso de verdade.
 5. [x] **Fase 4, formação e ligações** (Biblioteca, Cofre, Ofício). Publicada em 17/12/2026 com o ok de Matheus, sem pontos; SQL das fotos de certificados aplicado. **Falta:** testar a foto com a conta, num celular de verdade. Créditos e optativas da graduação não entraram em nenhuma fase.
+6. [ ] **Telas novas: títulos, estrutura e início (Matheus, 19/12/2026)** — título do curso ("Técnico em Enfermagem", "Bacharel em Geografia"), cursos já feitos em "Sua formação", cadastro em passos com a divisão oficial e a matriz colada, e início com o dia, as próximas avaliações e a trilha dos períodos. Sem ponto e sem migração; regras no ADR-018. Feitas no ramo, **falta** o ok de Matheus para publicar. Depois: grade semanal pintável, "Nova avaliação" de qualquer lugar e abas na página do curso.
 
 ## W. Laços: família, amor, amigos e rolês (Matheus, 17/12/2026)
 
