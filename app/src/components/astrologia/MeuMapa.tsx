@@ -42,8 +42,10 @@ export function MeuMapa() {
     {!mapa.angulos && <p className="astro-aviso">Sem a hora de nascimento, Ascendente, Meio do Céu e casas não aparecem. As posições são as do meio daquele dia, e o que pode ter mudado nele está marcado.</p>}
     {mapa.angulos?.sistema === 'signo-inteiro' && <p className="astro-aviso">Dentro do círculo polar as casas Placidus não existem. Este mapa usa casas de signo inteiro.</p>}
 
-    <Roda astros={mapa.astros} pontos={mapa.pontos} aspectos={aspectos} angulos={mapa.angulos} onAbrir={setAberto}
-      descricao={`Roda do seu mapa${mapa.angulos ? ', com o Ascendente à esquerda' : ', sem casas'}. A mesma informação está nas listas abaixo.`} />
+    <section className="astro-heroi" aria-label="A roda do seu mapa">
+      <Roda astros={mapa.astros} pontos={mapa.pontos} aspectos={aspectos} angulos={mapa.angulos} onAbrir={setAberto}
+        descricao={`Roda do seu mapa${mapa.angulos ? ', com o Ascendente à esquerda' : ', sem casas'}. A mesma informação está nas listas abaixo.`} />
+    </section>
 
     <Secao titulo="Astros e pontos">
       <ListaDeAstros astros={mapa.astros} pontos={mapa.pontos} onAbrir={setAberto} />
@@ -69,7 +71,7 @@ export function MeuMapa() {
       <p>{dia}/{mes}/{ano}{dados.hora ? ` às ${dados.hora}` : ', hora desconhecida'}{dados.cidade && `, em ${[dados.cidade.nome, dados.cidade.regiao].filter(Boolean).join(', ')}`}</p>
       {mapa.instante && <p className="astro-nota">Fuso daquele dia: {textoDoDeslocamento(mapa.instante.deslocamentoMinutos)}.{mapa.instante.situacao === 'pulada' && ' Essa hora não existiu no relógio local; confira a certidão.'}</p>}
       <div className="astro-acoes">
-        <button type="button" className="elemental-action elemental-action-secondary" onClick={() => setEditando(true)}>Alterar</button>
+        <button type="button" data-tipo="secundario" className="ds-botao" onClick={() => setEditando(true)}>Alterar</button>
         <button type="button" className="astro-link astro-perigo" onClick={() => { setTambemAData(false); setConfirmando(true); }}>Apagar meus dados do mapa</button>
       </div>
     </Secao>
@@ -99,10 +101,10 @@ function Destaques({ mapa, onAbrir }: { mapa: Mapa; onAbrir: (item: Item) => voi
     : grauNoSigno(astro.longitude).nome;
   return <ul className="astro-destaques" aria-label="Sol, Lua e Ascendente">
     {[sol, lua].map(astro => <li key={astro.id}><button type="button" onClick={() => onAbrir(itemDoAstro(astro))}>
-      <GlifoAstro astro={astro.id} size={24} /><span>{astro.nome}</span><strong>{signo(astro)}</strong>
+      <i className="astro-medalha" aria-hidden="true"><GlifoAstro astro={astro.id} size={26} /></i><span>{astro.nome}</span><strong>{signo(astro)}</strong>
     </button></li>)}
     <li><button type="button" disabled={!mapa.angulos} onClick={() => mapa.angulos && onAbrir(itemDoAscendente(mapa.angulos.ascendente))}>
-      {mapa.angulos ? <GlifoSigno signo={grauNoSigno(mapa.angulos.ascendente).signo} size={24} /> : <span className="astro-sem" aria-hidden="true">?</span>}
+      <i className="astro-medalha" aria-hidden="true">{mapa.angulos ? <GlifoSigno signo={grauNoSigno(mapa.angulos.ascendente).signo} size={26} /> : <span className="astro-sem">?</span>}</i>
       <span>Ascendente</span><strong>{mapa.angulos ? grauNoSigno(mapa.angulos.ascendente).nome : 'precisa da hora'}</strong>
     </button></li>
     {mapa.angulos && <li className="astro-mc"><button type="button" onClick={() => onAbrir(itemDoMeioDoCeu(mapa.angulos!.meioDoCeu))}>

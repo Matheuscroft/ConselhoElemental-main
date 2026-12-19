@@ -18,6 +18,8 @@ import { ListaDeAspectos, ListaDeAstros, Secao } from './Listas';
 import { Roda } from './Roda';
 import { itemDoAstroNoCeu, type Item } from './itens';
 
+/** As próximas primeiro; o mês inteiro fica a um toque. */
+const POUCAS_MUDANCAS = 6;
 const diaEHora = (data: Date) => data.toLocaleString('pt-BR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 
 /** O céu de agora, sem precisar de cadastro. As posições se refazem a cada hora. */
@@ -35,6 +37,7 @@ export function CeuDeHoje() {
   const aspectos = useMemo(() => juntarAspectos<Aspecto<CorpoComAspecto>>(ceu.aspectos, aspectosDosPontos(ceu.posicoes, pontos)), [ceu, pontos]);
   const [hemisferio] = useHemisphereView();
   const [aberto, setAberto] = useState<Item | null>(null);
+  const [todasAsMudancas, setTodasAsMudancas] = useState(false);
   const navigate = useNavigate();
   const verOrbitas = (astro?: AstroId) => {
     // Grava a aba no endereço antes de sair: sem isso, o "voltar" de quem tem mapa cairia em Meu mapa.
@@ -56,22 +59,24 @@ export function CeuDeHoje() {
       </div>
     </section>
 
+    <section className="astro-heroi" aria-label="O céu agora">
+      <Roda astros={ceu.posicoes} pontos={pontos} aspectos={aspectos} angulos={null} itemDe={itemDoAstroNoCeu} onAbrir={setAberto}
+        descricao="Roda do céu de agora, com os astros, Quíron, Lilith e os Nodos no zodíaco. A mesma informação está nas listas abaixo." />
+      <p className="astro-resumo">{retrogrados.length ? `Em movimento retrógrado: ${retrogrados.join(', ')}.` : 'Nenhum astro retrógrado agora.'}</p>
+      <button type="button" data-tipo="secundario" className="ds-botao astro-orbitas" onClick={() => verOrbitas()}>Ver as órbitas</button>
+    </section>
+
     <Secao titulo="Dicas do dia"><Dicas dicas={dicas} /></Secao>
-
-    <p className="astro-resumo">{retrogrados.length ? `Em movimento retrógrado: ${retrogrados.join(', ')}.` : 'Nenhum astro retrógrado agora.'}</p>
-
-    <Roda astros={ceu.posicoes} pontos={pontos} aspectos={aspectos} angulos={null} itemDe={itemDoAstroNoCeu} onAbrir={setAberto}
-      descricao="Roda do céu de agora, com os astros, Quíron, Lilith e os Nodos no zodíaco. A mesma informação está nas listas abaixo." />
-    <button type="button" className="elemental-action elemental-action-secondary astro-orbitas" onClick={() => verOrbitas()}>Ver as órbitas</button>
 
     <Secao titulo="Onde está cada astro"><ListaDeAstros astros={ceu.posicoes} pontos={pontos} itemDe={itemDoAstroNoCeu} onAbrir={setAberto} /></Secao>
     <Secao titulo="Aspectos de hoje"><ListaDeAspectos aspectos={aspectos} onAbrir={setAberto} /></Secao>
 
     <Secao titulo="Próximas mudanças de signo">
-      {mudancas.length ? <ul className="astro-mudancas">{mudancas.map(mudanca => <li key={`${mudanca.name}-${mudanca.date.getTime()}`}>
+      {mudancas.length ? <ul className="astro-mudancas">{(todasAsMudancas ? mudancas : mudancas.slice(0, POUCAS_MUDANCAS)).map(mudanca => <li key={`${mudanca.name}-${mudanca.date.getTime()}`}>
         <span>{mudanca.name.replace('Entrada de ', '').replace(' em ', ' entra em ')}</span>
         <time dateTime={mudanca.date.toISOString()}>{diaEHora(mudanca.date)}</time>
       </li>)}</ul> : <p className="astro-nota">Nenhuma nos próximos {DIAS_DE_MUDANCAS} dias.</p>}
+      {mudancas.length > POUCAS_MUDANCAS && <button type="button" className="astro-link" onClick={() => setTodasAsMudancas(!todasAsMudancas)}>{todasAsMudancas ? 'Mostrar menos' : `Ver todas (${mudancas.length})`}</button>}
       <p className="astro-nota">Próximos {DIAS_DE_MUDANCAS} dias, no relógio deste aparelho. Zodíaco tropical; Sol agora em {textoDaPosicao(ceu.posicoes[0].longitude)}.</p>
     </Secao>
 

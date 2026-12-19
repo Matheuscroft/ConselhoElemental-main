@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Orbit } from 'lucide-react';
 import { useLiveDate } from '@/components/temporal/celestial/useLiveDate';
 import { dicasDoMapa } from '@/lib/astrologia/dicas';
 import { calcularMapa } from '@/lib/astrologia/mapa';
@@ -27,8 +28,11 @@ export function Transitos({ onCadastrar }: { onCadastrar: () => void }) {
 
   if (!mapa) {
     return <div className="astro-aba">
-      <p>Os trânsitos comparam o céu de hoje com o do seu nascimento. Para isso, o Astrolábio precisa do seu mapa.</p>
-      <div className="astro-acoes"><button type="button" className="elemental-action elemental-action-secondary" onClick={onCadastrar}>Cadastrar meu mapa</button></div>
+      <div className="astro-convite">
+        <i className="astro-medalha" aria-hidden="true"><Orbit size={28} /></i>
+        <p>Os trânsitos comparam o céu de hoje com o do seu nascimento. Para isso, o Astrolábio precisa do seu mapa.</p>
+        <button type="button" className="ds-botao" data-tipo="primario" onClick={onCadastrar}>Cadastrar meu mapa</button>
+      </div>
     </div>;
   }
 

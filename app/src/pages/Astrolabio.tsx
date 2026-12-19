@@ -1,19 +1,17 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { CeuDeHoje } from '@/components/astrologia/CeuDeHoje';
 import { MeuMapa } from '@/components/astrologia/MeuMapa';
 import { Relacoes } from '@/components/astrologia/Relacoes';
 import { Transitos } from '@/components/astrologia/Transitos';
 import { useAstrologia } from '@/components/astrologia/useAstrologia';
+import { areaHref } from '@/components/elemental/navigation';
 import { AppLayout } from '@/components/layout';
-import { CapaDeAba } from '@/components/ui/CapaDeAba';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { mapaPronto } from '@/lib/astrologia/nascimento';
-import { APP_ROUTES } from '@/lib/app-routes';
 import '@/styles/elemental-design-system.css';
 import '@/components/astrologia/astrologia.css';
-
-const rota = APP_ROUTES.find(r => r.id === 'astrolabio')!;
 
 export default function Astrolabio() {
   return <AppLayout><Workspace /></AppLayout>;
@@ -29,8 +27,13 @@ function Workspace() {
   const aba = pedida === 'mapa' || pedida === 'ceu' || pedida === 'transitos' || pedida === 'relacoes' ? pedida : inicial;
 
   return <>
-    <CapaDeAba capa="astrolabio" variante="difusa" titulo={rota.label} subtitulo="Seu mapa de nascimento e o céu de hoje" />
     <div className="elemental-system astro">
+      <nav aria-label="Navegação do Astrolábio"><Link className="ds-elo" to={areaHref('agua', 'area-espiritualidade')}><ArrowLeft size={16} aria-hidden="true" />Espiritualidade</Link></nav>
+      <header className="astro-topo">
+        <h1>Astrolábio</h1>
+        <p>Seu mapa de nascimento e o céu de hoje.</p>
+      </header>
+      <div className="ds-filete" aria-hidden="true" />
       <Tabs value={aba} onValueChange={valor => setParams({ aba: valor }, { replace: true })}>
         <TabsList className="astro-abas" aria-label="Leituras do Astrolábio">
           <TabsTrigger value="mapa">Meu mapa</TabsTrigger>

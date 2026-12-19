@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Users } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { calcularMapa, type Mapa } from '@/lib/astrologia/mapa';
 import { mapaPronto } from '@/lib/astrologia/nascimento';
@@ -51,7 +52,11 @@ export function Relacoes() {
   }
 
   return <div className="astro-aba">
-    <p>Compare o seu mapa com o de outra pessoa: onde há afinidade e onde há atrito. Não existe nota de compatibilidade.</p>
+    {pessoas.length === 0 ? <div className="astro-convite">
+      <i className="astro-medalha" aria-hidden="true"><Users size={28} /></i>
+      <p>Compare o seu mapa com o de outra pessoa: onde há afinidade e onde há atrito. Não existe nota de compatibilidade.</p>
+      <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setVista({ tipo: 'nova' })}>Adicionar pessoa</button>
+    </div> : <p>Compare o seu mapa com o de outra pessoa: onde há afinidade e onde há atrito. Não existe nota de compatibilidade.</p>}
     {pessoas.length > 0 && <ul className="astro-lista">{pessoas.map(p => {
       const mapa = calcularMapa(p.nascimento!, p)!;
       return <li key={p.id}><button type="button" onClick={() => setVista({ tipo: 'pessoa', id: p.id })}>
@@ -60,7 +65,7 @@ export function Relacoes() {
         <span className="astro-lista-valor"><small>Sol em {signoDe(mapa, 'sol')}</small><small>Lua em {signoDe(mapa, 'lua')}</small></span>
       </button></li>;
     })}</ul>}
-    <div className="astro-acoes"><button type="button" className="elemental-action elemental-action-secondary" onClick={() => setVista({ tipo: 'nova' })}>Adicionar pessoa</button></div>
+    {pessoas.length > 0 && <div className="astro-acoes"><button type="button" data-tipo="secundario" className="ds-botao" onClick={() => setVista({ tipo: 'nova' })}>Adicionar pessoa</button></div>}
   </div>;
 }
 
@@ -121,7 +126,7 @@ function VistaDaPessoa({ pessoa, onVoltar, onEditar }: { pessoa: Pessoa; onVolta
     </details>
 
     <div className="astro-acoes">
-      <button type="button" className="elemental-action elemental-action-secondary" onClick={onEditar}>Alterar</button>
+      <button type="button" data-tipo="secundario" className="ds-botao" onClick={onEditar}>Alterar</button>
       <button type="button" className="astro-link astro-perigo" onClick={() => setConfirmando(true)}>Apagar {apelido}</button>
     </div>
 

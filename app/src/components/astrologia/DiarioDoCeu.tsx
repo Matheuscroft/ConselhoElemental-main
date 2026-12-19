@@ -40,7 +40,7 @@ export function DiarioDoCeu({ hoje }: { hoje: Date }) {
       <label htmlFor={`${id}-nota`}><strong>{dia === diaDeHoje ? 'Hoje' : diaPorExtenso(dia)}</strong><Resumo dia={dia} /></label>
       <textarea id={`${id}-nota`} rows={4} maxLength={NOTA_MAXIMO} value={texto} placeholder="O que você percebeu hoje, em você e em volta?" onChange={event => setTexto(event.target.value)} />
       <div className="astro-acoes">
-        <button type="button" className="elemental-action elemental-action-secondary" disabled={!sujo || !texto.trim()} onClick={salvar}>Guardar nota</button>
+        <button type="button" data-tipo="secundario" className="ds-botao" disabled={!sujo || !texto.trim()} onClick={salvar}>Guardar nota</button>
         {guardada && <button type="button" className="astro-link" onClick={() => setApagando(true)}>Apagar</button>}
         {dia !== diaDeHoje && <button type="button" className="astro-link" onClick={() => abrir(diaDeHoje)}>Voltar para hoje</button>}
       </div>

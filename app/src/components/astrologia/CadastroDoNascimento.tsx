@@ -122,8 +122,8 @@ export function CadastroDoNascimento({ dados, nascimento, onSalvar, onCancelar, 
 
     {erro && <p className="astro-erro" role="alert">{erro}</p>}
     <div className="astro-acoes">
-      <button type="submit" className="elemental-action">{pessoa ? 'Salvar' : 'Ver meu mapa'}</button>
-      {onCancelar && <button type="button" className="elemental-action elemental-action-secondary" onClick={onCancelar}>Cancelar</button>}
+      <button type="submit" className="ds-botao" data-tipo="primario">{pessoa ? 'Salvar' : 'Ver meu mapa'}</button>
+      {onCancelar && <button type="button" data-tipo="secundario" className="ds-botao" onClick={onCancelar}>Cancelar</button>}
     </div>
     <p className="astro-nota">Cidades: <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a>, licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>, com recorte e ajustes.</p>
   </form>;

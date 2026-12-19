@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import type { Posicao } from '@/lib/astrologia/astros';
 import type { PontoExtra } from '@/lib/astrologia/pontos';
 import { ASPECTOS, type Aspecto, type CorpoComAspecto, type TipoDeAspecto } from '@/lib/astrologia/aspectos';
@@ -47,13 +47,20 @@ export const LegendaDosAspectos = () => <ul className="astro-legenda">{GRUPOS_DE
   {grupo.tipos.map(tipo => <GlifoAspecto key={tipo} tipo={tipo} />)}<span>{grupo.rotulo}</span>
 </li>)}</ul>;
 
+/** Os mais exatos primeiro (a lista já vem por orbe); o resto fica a um toque, para a página não virar um muro. */
+const POUCOS_ASPECTOS = 8;
+
 export function ListaDeAspectos({ aspectos, onAbrir }: { aspectos: readonly (Aspecto<CorpoComAspecto> & { incerto?: boolean })[]; onAbrir: (item: Item) => void }) {
+  const [todos, setTodos] = useState(false);
   if (!aspectos.length) return <p className="astro-nota">Nenhum aspecto maior dentro da tolerância.</p>;
-  return <><ul className="astro-lista">{aspectos.map(aspecto => <li key={`${aspecto.a}-${aspecto.b}`}>
+  const vistos = todos ? aspectos : aspectos.slice(0, POUCOS_ASPECTOS);
+  return <><ul className="astro-lista">{vistos.map(aspecto => <li key={`${aspecto.a}-${aspecto.b}`}>
     <button type="button" onClick={() => onAbrir(itemDoAspecto(aspecto))} aria-label={`${tituloDoAspecto(aspecto)}, ${textoDoOrbe(aspecto.orbe)}${aspecto.incerto ? ', depende da hora' : ''}`}>
       <span className="astro-par"><GlifoCorpo corpo={aspecto.a} /><GlifoAspecto tipo={aspecto.tipo} /><GlifoCorpo corpo={aspecto.b} /></span>
       <span className="astro-lista-nome">{tituloDoAspecto(aspecto)}{aspecto.incerto && <small>depende da hora</small>}</span>
       <span className="astro-lista-valor"><i className="astro-traco" data-tipo={aspecto.tipo} aria-hidden="true" /><small>{ASPECTOS[aspecto.tipo].angulo}°, a {aspecto.orbe.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}°</small></span>
     </button>
-  </li>)}</ul><LegendaDosAspectos /></>;
+  </li>)}</ul>
+  {aspectos.length > POUCOS_ASPECTOS && <button type="button" className="astro-link" onClick={() => setTodos(!todos)}>{todos ? 'Mostrar menos' : `Ver todos (${aspectos.length})`}</button>}
+  <LegendaDosAspectos /></>;
 }
