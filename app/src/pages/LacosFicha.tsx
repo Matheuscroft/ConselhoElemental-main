@@ -42,7 +42,7 @@ function DaPessoa({ pessoa }: { pessoa: Pessoa }) {
       <Ponto pessoa={pessoa} />
       <h1>{pessoa.apelido}</h1><p>{pessoa.vinculo ? `${pessoa.vinculo}, em ${circulo}` : circulo}</p>
     </header>
-    <div className="lacos-acao" data-centro=""><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'pessoa', id: pessoa.id })}>Editar</button></div>
+    <div className="lacos-acao ds-topo-acoes" data-centro=""><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'pessoa', id: pessoa.id })}>Editar</button></div>
     {grupos.length > 0 && <ul className="lacos-fichas" aria-label="Grupos">{grupos.map(g => <li key={g.id}><Link className="lacos-ficha" to={`/lacos/grupo/${g.id}`}>{g.nome}</Link></li>)}</ul>}
     {pessoa.guardada ? <p className="lacos-nota lacos-caixa">Guardada: fora das sugestões e dos avisos. O histórico continua aqui.</p> : <div className="lacos-duas">
       <button type="button" className="ds-botao" data-tipo="primario" onClick={() => abrir({ tipo: 'momento', pessoas: [pessoa.id] })}>Registrar momento</button>

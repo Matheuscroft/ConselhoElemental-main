@@ -55,10 +55,11 @@ function Inicio() {
   const datas = proximasDatas(lacos, lacos.hoje), roles = proximosRoles(lacos, lacos.hoje);
   const [nomes, setNomes] = useState(lerNomesNoSantuario);
   return <>
-    <button type="button" className="ds-botao lacos-principal" data-tipo="primario" onClick={() => abrir({ tipo: 'momento' })}>Registrar momento</button>
-    <Ceu itens={lacos.itens} />
-    {lacos.itens.length === 0 && <Convite icone={<Sparkles size={22} />} texto="A água está quieta. Comece por alguém de quem você quer lembrar." acao="Nova pessoa" aoAgir={() => abrir({ tipo: 'pessoa' })} />}
-    <FazTempo />
+    {/* Sem ninguém ainda, o convite fala sozinho: sem o céu vazio, sem o momento sem pessoa e sem as seções que dependem de pessoas. */}
+    {lacos.itens.length === 0 ? <Convite icone={<Sparkles size={22} />} texto="A água está quieta. Comece por alguém de quem você quer lembrar." acao="Nova pessoa" aoAgir={() => abrir({ tipo: 'pessoa' })} /> : <>
+      <button type="button" className="ds-botao lacos-principal" data-tipo="primario" onClick={() => abrir({ tipo: 'momento' })}>Registrar momento</button>
+      <Ceu itens={lacos.itens} />
+      <FazTempo />
     {esperandoResposta(lacos, lacos.hoje).map(momento => <Rolou key={momento.id} momento={momento} />)}
     <section className="ds-moldura lacos-secao">
       <h2 className="ds-titulo-ornado">Datas por perto</h2>
@@ -76,6 +77,7 @@ function Inicio() {
       {roles.length === 0 ? <p className="lacos-nota">Nada combinado por enquanto. Que tal marcar um café?</p>
         : <ul className="lacos-lista">{roles.slice(0, 4).map(momento => <ItemDeMomento key={momento.id} momento={momento} />)}</ul>}
     </section>
+    </>}
     <CicloSemanal />
     <label className="lacos-marcar">
       <input type="checkbox" checked={nomes} onChange={e => { setNomes(e.target.checked); guardarNomesNoSantuario(e.target.checked); }} />

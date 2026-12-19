@@ -29,8 +29,8 @@ export function Escolha({ legenda, opcoes, marcadas, aoAlternar, varias, semLege
 
 /** Lista vazia: um convite no centro, com o medalhão de latão, a frase e a ação. */
 export function Convite({ icone, texto, acao, aoAgir }: { icone: ReactNode; texto: string; acao: string; aoAgir: () => void }) {
-  return <div className="enf-convite">
-    <span className="enf-medalhao" aria-hidden="true">{icone}</span>
+  return <div className="ds-convite">
+    <span className="ds-convite-medalhao" aria-hidden="true">{icone}</span>
     <p>{texto}</p>
     <button type="button" className="ds-botao" data-tipo="primario" onClick={aoAgir}>{acao}</button>
   </div>;

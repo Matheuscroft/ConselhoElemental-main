@@ -47,7 +47,7 @@ export function LiceuCurso() {
         {progresso && <><span className="liceu-barra" aria-hidden="true"><i style={{ width: `${progresso.parte}%` }} /></span><p>{progresso.parte}% concluído</p></>}
         {curso.resumoAnterior && <p>Antes do cadastro: {curso.resumoAnterior}</p>}
       </header>
-      <div className="liceu-acoes liceu-acoes-centro">
+      <div className="liceu-acoes liceu-acoes-centro ds-topo-acoes">
         <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setEditando(true)}>Editar</button>
         {curso.situacao === 'concluido'
           ? <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { loja.reabrirCurso(curso.id); setMensagem('Curso reaberto.'); }}>Reabrir</button>

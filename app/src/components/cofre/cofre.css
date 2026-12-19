@@ -79,9 +79,5 @@ section > .cofre-apagar { margin-inline-start: 0; }
 .cofre-janela input[type='file'] { min-width: 0; max-width: 100%; }
 
 /* Vazio: um convite com medalhão de latão, como no Astrolábio. */
-.cofre-convite { display: grid; justify-items: center; gap: 14px; padding: 24px 16px; text-align: center; border: 1px solid rgb(var(--el-gold) / .2); border-radius: var(--ds-raio-runa); background: radial-gradient(circle at 50% 0%, rgb(var(--el-gold) / .1), transparent 70%); }
-.cofre-convite p { margin: 0; max-width: 36ch; color: rgb(var(--el-muted)); }
-.cofre-convite .ds-botao { min-inline-size: min(100%, 220px); }
-.cofre-convite-medalhao { display: grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: 50%; color: var(--mat-latao); border: 1px solid rgb(var(--el-gold) / .5); background: radial-gradient(circle at 50% 30%, rgb(70 92 130 / .55), rgb(14 21 34)); box-shadow: 0 0 0 3px rgb(var(--el-canvas)), 0 0 0 4px rgb(var(--el-gold) / .3); }
 .cofre > * + * { margin-top: var(--ds-ritmo-secao, 16px); }
 .cofre > .ds-topo-guia { margin-top: 8px; }

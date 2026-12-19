@@ -1,4 +1,4 @@
-import { ArrowLeft, Palette } from 'lucide-react';
+import { ArrowLeft, Palette, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AppLayout } from '@/components/layout';
@@ -23,13 +23,13 @@ export function Atelie() {
         <h1>Ateliê</h1>
         <p>As suas artes, cada uma com a sua musa: prática, estudo, criação e ensaio.</p>
       </header>
-      {artes.length > 0 && <div className="atelie-acao"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setNova(true)}>Nova arte</button></div>}
+      {artes.length > 0 && <div className="atelie-acao ds-topo-acoes"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setNova(true)}><Plus size={16} aria-hidden="true" />Nova arte</button></div>}
       <ParaRevisarNoAtelie artes={artes} />
       {artes.length ? <section className="ds-moldura" aria-labelledby="atelie-artes">
         <h2 id="atelie-artes" className="ds-titulo-ornado">Suas artes</h2>
         <ul className="liceu-lista">{artes.map(arte => <li key={arte.id}><CartaoDaArte arte={arte} itens={itens} registros={registros} /></li>)}</ul>
-      </section> : <div className="atelie-convite">
-        <span className="atelie-medalhao" aria-hidden="true"><Palette size={22} /></span>
+      </section> : <div className="ds-convite">
+        <span className="ds-convite-medalhao" aria-hidden="true"><Palette size={22} /></span>
         <p>Nenhuma arte ainda. Violão, desenho, dança, escrita: cadastre a primeira.</p>
         <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setNova(true)}>Nova arte</button>
       </div>}

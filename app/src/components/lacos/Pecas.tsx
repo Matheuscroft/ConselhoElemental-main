@@ -10,8 +10,8 @@ export function Ponto({ pessoa }: { pessoa: Pessoa }) {
 
 /** Lista vazia: um convite no centro, com o medalhão de latão, a frase e a ação. */
 export function Convite({ icone, texto, acao, aoAgir }: { icone: ReactNode; texto: string; acao: string; aoAgir: () => void }) {
-  return <div className="lacos-convite">
-    <span className="lacos-medalhao" aria-hidden="true">{icone}</span>
+  return <div className="ds-convite">
+    <span className="ds-convite-medalhao" aria-hidden="true">{icone}</span>
     <p>{texto}</p>
     <button type="button" className="ds-botao" data-tipo="primario" onClick={aoAgir}>{acao}</button>
   </div>;

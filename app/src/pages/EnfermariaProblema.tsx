@@ -38,7 +38,7 @@ function Conteudo() {
         <p>{[nomeDoLocal(problema.local) + (problema.estrutura && problema.estrutura !== 'nao_sei' ? `, ${nomeDaEstrutura(problema.estrutura)!.toLowerCase()}` : ''), ...problema.afeta.map(a => `afeta ${nomeDoLocal(a).toLowerCase()}`)].join(' · ')}</p>
         <p>{[problema.desde && `desde ${mes(problema.desde)}`, especialidade(problema.especialidade)?.nome, quem?.nome].filter(Boolean).join(' · ')}</p>
     </header>
-    <div className="enf-acao"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'problema', id })}>Editar</button></div>
+    <div className="enf-acao ds-topo-acoes"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'problema', id })}>Editar</button></div>
     <section className="ds-moldura enf-secao">
       <Escolha legenda="Situação" marcadas={[problema.situacao]} opcoes={SITUACOES.map(s => ({ id: s.id, nome: s.nome }))} aoAlternar={id => mudar(id as SituacaoDoProblema)} />
     </section>

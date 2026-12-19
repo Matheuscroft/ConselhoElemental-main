@@ -154,8 +154,8 @@ export function PaginaOficio() {
       </header>
       <p className="oficio-mensagem" role="status">{mensagem}</p>
 
-      {!escolhido ? <section className="oficio-convite" aria-labelledby={`${id}-vazio`}>
-        <i className="oficio-medalha" aria-hidden="true"><Briefcase size={28} /></i>
+      {!escolhido ? <section className="ds-convite" aria-labelledby={`${id}-vazio`}>
+        <i className="ds-convite-medalhao" aria-hidden="true"><Briefcase size={28} /></i>
         <h2 id={`${id}-vazio`}>Sem ofício no momento</h2>
         <p>Tudo bem: aposentado, entre trabalhos ou estudando. Nada é cobrado. Quando houver um trabalho, cadastre para ver a jornada nos Ciclos e somar as horas.</p>
         <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setCadastrando(true)}><Plus size={16} aria-hidden="true" />Cadastrar um ofício</button>

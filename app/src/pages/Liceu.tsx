@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, GraduationCap } from 'lucide-react';
+import { ArrowLeft, GraduationCap, Plus } from 'lucide-react';
 import { areaHref } from '@/components/elemental/navigation';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { RecurrenceEditor, resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
@@ -34,7 +34,7 @@ export function Liceu() {
         <h1>Liceu</h1>
         <p>Cursos, escola, faculdade e pós: as aulas, as provas e o seu estudo.</p>
       </header>
-      {cursos.length > 0 && <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setNovo(true)}>Novo curso</button></div>}
+      {cursos.length > 0 && <div className="liceu-acoes liceu-acoes-centro ds-topo-acoes"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setNovo(true)}><Plus size={16} aria-hidden="true" />Novo curso</button></div>}
 
       {cursos.length > 0 && <>
         <section className="ds-moldura" aria-labelledby="liceu-aulas"><h2 id="liceu-aulas" className="ds-titulo-ornado">Aulas de hoje</h2>
@@ -53,8 +53,8 @@ export function Liceu() {
 
       <section className="ds-moldura" aria-labelledby="liceu-cursos"><h2 id="liceu-cursos" className="ds-titulo-ornado">Seus cursos</h2>
         {cursos.length ? <ul className="liceu-lista">{cursos.map(curso => <li key={curso.id}><CartaoDeCurso curso={curso} /></li>)}</ul>
-          : <div className="liceu-convite">
-            <i className="liceu-medalha" aria-hidden="true"><GraduationCap size={28} /></i>
+          : <div className="ds-convite">
+            <i className="ds-convite-medalhao" aria-hidden="true"><GraduationCap size={28} /></i>
             <p>Nenhum curso ainda.</p>
             <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setNovo(true)}>Novo curso</button>
           </div>}

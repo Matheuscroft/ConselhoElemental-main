@@ -23,10 +23,6 @@
 .lacos .ds-moldura > summary { justify-content: center; font-family: var(--ds-font-heading); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
 .lacos-vazio-busca { text-align: center; padding-block: 12px; }
 /* Sem nada ainda: um convite no centro, com o medalhão de latão e o botão. */
-.lacos-convite { display: grid; justify-items: center; gap: 14px; padding: 28px 16px; text-align: center; border: 1px solid rgb(var(--el-gold) / .2); border-radius: var(--ds-raio-runa); background: radial-gradient(circle at 50% 0%, rgb(var(--el-gold) / .1), transparent 70%); }
-.lacos-convite p { max-width: 36ch; color: rgb(var(--el-muted)); }
-.lacos-convite .ds-botao { min-inline-size: min(100%, 220px); }
-.lacos-medalhao { display: grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: 50%; color: #1b1508; background: var(--mat-latao-grad); box-shadow: var(--mat-latao-bisel); }
 .lacos-caixa { padding: 12px; border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control, 12px); }
 .lacos-texto { white-space: pre-wrap; }
 

@@ -107,8 +107,8 @@ export function Cofre() {
   </header>;
 
   const naFatura = (fatura: ItemDoCofre) => itens.filter(item => item.cobradaEm === fatura.id && !item.estado);
-  const vazio = (Icone: LucideIcon, texto: string, kind: Exclude<TipoDeItem, 'goal'>, botao: string) => <div className="cofre-convite">
-    <span className="cofre-convite-medalhao" aria-hidden="true"><Icone size={22} /></span>
+  const vazio = (Icone: LucideIcon, texto: string, kind: Exclude<TipoDeItem, 'goal'>, botao: string) => <div className="ds-convite">
+    <span className="ds-convite-medalhao" aria-hidden="true"><Icone size={22} /></span>
     <p>{texto}</p>
     <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setAberta({ tipo: 'item', kind })}><Plus size={16} aria-hidden="true" />{botao}</button>
   </div>;

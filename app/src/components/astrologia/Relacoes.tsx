@@ -52,8 +52,8 @@ export function Relacoes() {
   }
 
   return <div className="astro-aba">
-    {pessoas.length === 0 ? <div className="astro-convite">
-      <i className="astro-medalha" aria-hidden="true"><Users size={28} /></i>
+    {pessoas.length === 0 ? <div className="ds-convite">
+      <i className="ds-convite-medalhao" aria-hidden="true"><Users size={28} /></i>
       <p>Compare o seu mapa com o de outra pessoa: onde há afinidade e onde há atrito. Não existe nota de compatibilidade.</p>
       <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setVista({ tipo: 'nova' })}>Adicionar pessoa</button>
     </div> : <p>Compare o seu mapa com o de outra pessoa: onde há afinidade e onde há atrito. Não existe nota de compatibilidade.</p>}

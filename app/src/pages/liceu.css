@@ -56,10 +56,6 @@ a.liceu-cartao:hover { border-color: var(--liceu); }
 .liceu-foto { display: block; max-width: 100%; height: auto; border-radius: var(--ds-radius-control, 12px); }
 
 /* Vazio: um convite centrado, com o medalhão de latão. */
-.liceu-convite { display: grid; justify-items: center; gap: 14px; padding: 28px 16px; text-align: center; border: 1px solid rgb(var(--el-gold) / .2); border-radius: var(--ds-raio-runa, 16px); background: radial-gradient(circle at 50% 0%, rgb(var(--el-gold) / .1), transparent 70%); }
-.liceu-convite p { max-width: 36ch; }
-.liceu-convite .ds-botao { min-inline-size: min(100%, 220px); }
-.liceu-medalha { inline-size: 60px; block-size: 60px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgb(var(--el-gold) / .55); background: radial-gradient(circle at 50% 35%, rgb(var(--el-gold) / .18), rgb(var(--el-canvas) / .9) 70%); box-shadow: inset 0 0 0 4px rgb(var(--el-canvas) / .6), inset 0 0 0 5px rgb(var(--el-gold) / .25), 0 6px 18px rgb(0 0 0 / .35); color: var(--mat-latao, rgb(var(--el-gold))); }
 
 /* O topo encosta no caminho de volta, como nos outros módulos: a grade da página não separa os dois. */
 .liceu > nav + .ds-topo-guia { margin-block-start: calc(8px - var(--ds-ritmo-secao)); }

@@ -76,7 +76,7 @@ export function Caldeirao() {
       <header className="ds-topo-guia">
         <h1>Caldeirão</h1>
         <p>O que você comeu, a meta do dia e a despensa.</p>
-        <div className="caldeirao-acoes caldeirao-acoes-topo">
+        <div className="caldeirao-acoes caldeirao-acoes-topo ds-topo-acoes">
           {ciclo
             ? <button type="button" className="ds-elo" onClick={() => agir(useAppStore.getState().takeCaldeiraoOutOfCycles, 'O Sustento do dia saiu dos Ciclos. Registrar continua funcionando, sem pontos.')}>Tirar dos Ciclos</button>
             : <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => agir(() => { useAppStore.getState().putCaldeiraoInCycles(); }, `O Sustento do dia entrou nos Ciclos. Cada dia registrado soma ${BASE_DO_CALDEIRAO} de Terra.`)}>Colocar nos Ciclos</button>}
@@ -185,7 +185,7 @@ export function Caldeirao() {
               <button type="button" className="ds-elo" onClick={() => setEditando(item)}>Editar</button>
               <button type="button" className="ds-elo" onClick={() => useAppStore.getState().setPantryFoodArchived(item.id, !item.arquivado)}>{item.arquivado ? 'Voltar' : 'Arquivar'}</button>
             </li>)}</ul>
-            {!despensa.length && <div className="caldeirao-convite"><span className="caldeirao-convite-medalhao" aria-hidden="true"><Package size={22} /></span>
+            {!despensa.length && <div className="ds-convite"><span className="ds-convite-medalhao" aria-hidden="true"><Package size={22} /></span>
               <p>Cadastre uma vez pelo rótulo e depois é só reusar.</p>
               <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setEditando('novo')}><Plus size={16} aria-hidden="true" />Novo alimento</button></div>}
             <div className="caldeirao-acoes">

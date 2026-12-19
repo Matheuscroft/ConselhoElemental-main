@@ -8,10 +8,6 @@
 .atelie-arte-texto { display: grid; gap: 2px; flex: 1; min-width: 0; }
 .atelie-arte-texto strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); }
 /* Sem nenhuma arte: um convite no centro, com o medalhão de latão e o botão. */
-.atelie-convite { display: grid; justify-items: center; gap: 14px; padding: 28px 16px; text-align: center; border: 1px solid rgb(var(--el-gold) / .2); border-radius: var(--ds-raio-runa); background: radial-gradient(circle at 50% 0%, rgb(var(--el-gold) / .1), transparent 70%); }
-.atelie-convite p { max-width: 36ch; margin: 0; color: rgb(var(--el-muted)); }
-.atelie-convite .ds-botao { min-inline-size: min(100%, 220px); }
-.atelie-medalhao { display: grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: 50%; color: #1b1508; background: var(--mat-latao-grad); box-shadow: var(--mat-latao-bisel); }
 /* A faixa do andamento não leva o campo afundado. */
 .atelie-faixa input { min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; accent-color: rgb(var(--el-gold)); }
 .atelie-musa { margin: 0; font-style: italic; }

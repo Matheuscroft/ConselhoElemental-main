@@ -161,9 +161,6 @@
 .astro-erro { color: var(--element-fogo); font-size: var(--ds-text-small); }
 .astro-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; }
 /* Sem mapa ou sem pessoas: um convite no centro, com o medalhão e o botão em latão. */
-.astro-convite { display: grid; justify-items: center; gap: 14px; padding: 28px 16px; text-align: center; border: 1px solid rgb(var(--el-gold) / .2); border-radius: var(--ds-raio-runa); background: radial-gradient(circle at 50% 0%, rgb(var(--el-gold) / .1), transparent 70%); }
-.astro-convite p { max-width: 36ch; color: rgb(var(--el-muted)); }
-.astro-convite .ds-botao { min-inline-size: min(100%, 220px); }
 /* A hora da certidão: rótulo em cima, a ficha embaixo, como a data. */
 .astro-hora { display: grid; justify-items: start; gap: 8px; margin-top: 8px; font-size: var(--ds-text-small); }
 

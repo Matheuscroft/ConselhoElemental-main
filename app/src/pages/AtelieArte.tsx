@@ -45,7 +45,7 @@ export function AtelieArte() {
         {musa && <p className="atelie-musa">{musa.nome} protege {musa.de}.</p>}
         {arte.dias?.length ? <p>{resumoDaAgenda({ type: 'WEEKLY', config: { daysOfWeek: arte.dias } })} · {arte.minutos ?? 30} min</p> : <p>Sem dias marcados: a arte não é cobrada em nenhum dia.</p>}
       </header>
-      <div className="atelie-acao">
+      <div className="atelie-acao ds-topo-acoes">
         <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setEditar(true)}>Editar</button>
         <button type="button" className="ds-elo" onClick={() => {
           if (window.confirm(`Tirar "${arte.nome}"? As sessões já feitas continuam valendo.`)) { descartar([...midiasDe(itens, arte.id), ...obras.flatMap(obra => midiasDe(itens, obra.id))]); useAppStore.getState().removerArte(arte.id); navigate('/atelie'); }
