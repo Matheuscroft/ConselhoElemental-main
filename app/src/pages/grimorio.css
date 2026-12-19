@@ -7,33 +7,34 @@
 .grimoire-workspace :is(h1, h2, h3) { font-family: Cinzel, Georgia, serif; font-weight: 500; }
 .grimoire-workspace :is(a, button, summary, input, select):focus-visible,
 .grimoire-dialog :is(a, button, input):focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 4px; }
-.grimoire-workspace :is(section, h2)[id] { scroll-margin-top: 136px; }
+.grimoire-workspace :is(section, h2)[id] { scroll-margin-top: 168px; }
 .grimoire-workspace .ds-nota { margin-top: -8px; margin-bottom: var(--ds-ritmo-cabeca); }
-/* The sheet is the screen's one real pane of glass: the system's own .ds-glass-float on the markup, so this file declares no blur. It only dresses the glass (clearer fill, specular edge, grain; see the UAU block below). */
+/* A ficha do mago é uma moldura do guia: sem vidro, a figura e o anel ficam. */
 .grimoire-workspace .grimoire-sheet {
-  --vidro-c: var(--semana-acento);
-  --vidro-c2: var(--semana-aura);
-  /* O vidro clareia o fundo atras do texto secundario: um cinza mais claro mantem 4.5:1. */
   --el-muted: 214 220 232;
-  margin-top: var(--ds-ritmo-cabeca);
-  padding: 22px 18px 0;
+  padding: 20px 16px 0;
 }
+.grimoire-workspace > .ds-moldura { margin-top: var(--ds-ritmo-secao); }
+.grimoire-workspace > .gr-abas + .ds-moldura { margin-top: 0; }
+/* O reset de títulos do Grimório (0,1,1) não pode zerar o título ornado do guia. */
+.grimoire-workspace .ds-titulo-ornado { margin: 0 0 14px; font-family: var(--ds-font-heading); font-weight: 600; }
 /* Os acentos claros sobre as manchas do vidro (4.5:1). */
 .grimoire-sheet .grimoire-rank, .grimoire-sheet .ds-elo { color: color-mix(in srgb, rgb(var(--el-gold)) 55%, white); }
 .grimoire-sheet .grimoire-streak > span:first-child { color: color-mix(in srgb, var(--elem-acento) 55%, white); }
 .grimoire-identity { position: relative; z-index: 1; padding-right: 132px; min-height: 240px; }
 .grimoire-rank { display: flex; align-items: center; gap: 7px; color: rgb(var(--el-gold)); font-size: var(--ds-text-micro); line-height: 1.6; }
-.grimoire-identity h2 { margin-top: 10px; font-size: var(--ds-fluid-display-cq); line-height: 1.25; overflow-wrap: anywhere; }
+.grimoire-identity h3 { margin-top: 10px; font-size: var(--ds-fluid-display-cq); line-height: 1.25; overflow-wrap: anywhere; }
 .grimoire-profile-actions { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 2px 0 18px; }
 .grimoire-profile-actions .ds-botao { min-height: 44px; justify-content: center; gap: 6px; padding-inline: 8px; font-size: clamp(.8rem, 3.6vw, .875rem); font-weight: 500; white-space: nowrap; border: 1px solid rgb(var(--el-gold) / .28); border-radius: var(--ds-raio-controle); background: rgb(var(--el-canvas) / .35); }
 .grimoire-streak { display: grid; gap: 2px; margin: 10px 0 0; }
 .grimoire-streak > span:first-child { color: var(--elem-acento); }
-.grimoire-portrait { position: absolute; z-index: 0; pointer-events: none; top: 14px; right: 0; width: 128px; height: 244px; display: flex; align-items: center; justify-content: center; color: rgb(var(--el-gold)); }
+.grimoire-portrait { position: absolute; z-index: 0; pointer-events: none; top: 56px; right: 0; width: 128px; height: 244px; display: flex; align-items: center; justify-content: center; color: rgb(var(--el-gold)); }
 .grimoire-portrait > img, .grimoire-portrait > .mago[data-quadro] { position: relative; width: 100%; height: 100%; object-fit: contain; object-position: center; filter: drop-shadow(0 0 22px color-mix(in srgb, var(--semana-aura) 34%, transparent)); }
 .grimoire-portrait-ring { position: absolute; width: 100%; aspect-ratio: 1; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--semana-acento) 45%, transparent); box-shadow: var(--sombra-3), inset var(--sombra-3); }
 .grimoire-portrait-ring::before { content: ''; position: absolute; inset: -9px; border-radius: inherit; border: 1px dashed rgb(var(--el-gold) / .18); }
-.grimoire-resources { position: relative; z-index: 1; min-width: 0; padding: 18px 14px 12px; border-radius: var(--ds-raio-runa); }
-.grimoire-resource-grid { display: grid; gap: 19px; margin-bottom: 22px; }
+.grimoire-resources { position: relative; z-index: 1; min-width: 0; padding: 14px 0 12px; border-top: 1px solid var(--ds-fio); }
+.grimoire-resource-grid { display: grid; gap: 14px; margin-bottom: 14px; }
+.grimoire-resource-grid > .grimoire-meter + .grimoire-meter, .grimoire-resources > .grimoire-meter { padding-top: 14px; border-top: 1px solid var(--ds-fio); }
 .grimoire-meter { min-width: 0; }
 .grimoire-meter-label { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: var(--ds-text-micro); margin-bottom: 12px; }
 .grimoire-meter-label > span { display: inline-flex; align-items: center; gap: 8px; color: var(--medidor-cor, rgb(var(--el-text))); }
@@ -42,13 +43,8 @@
 .grimoire-meter p { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); line-height: 1.5; margin-top: 10px; }
 .grimoire-resource-footnote { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); margin-top: 15px; padding-top: 12px; border-top: 1px solid var(--ds-fio); }
 .grimoire-sheet-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 14px; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); margin-top: 14px; padding: 7px 0 10px; }
-.grimoire-overview { margin: var(--ds-ritmo-secao) 0 0; }
-.grimoire-overview > a { color: inherit; min-height: 44px; }
-.grimoire-overview > a:hover { color: rgb(var(--el-gold)); }
-.grimoire-overview > :is(a, div) { overflow-wrap: anywhere; }
-.grimoire-elements-grid { display: grid; gap: var(--ds-ritmo-lista); align-items: start; }
-.grimoire-elements-grid > .ds-runa { margin-top: 0; }
-.grimoire-element { overflow: clip; isolation: isolate; }
+.grimoire-elements-grid { display: grid; gap: 0; align-items: start; }
+.grimoire-element { position: relative; overflow: clip; isolation: isolate; }
 .grimoire-element > summary { display: flex; align-items: center; gap: 14px; min-height: 56px; cursor: pointer; list-style: none; }
 .grimoire-element > summary::-webkit-details-marker, .grimoire-timeline summary::-webkit-details-marker { display: none; }
 .grimoire-element > summary:focus-visible, .grimoire-timeline summary:focus-visible { outline-offset: 2px; border-radius: var(--ds-raio-controle); }
@@ -97,16 +93,17 @@
 .grimoire-dialog-close { top: 18px; right: 14px; }
 @container (min-width: 520px) {
   .grimoire-resource-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .grimoire-resource-grid > .grimoire-meter + .grimoire-meter { padding-top: 0; border-top: 0; }
   .grimoire-resource-grid .grimoire-meter-label { flex-direction: column; align-items: flex-start; }
-  .grimoire-elements-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container (min-width: 690px) {
   .grimoire-workspace .grimoire-sheet { display: grid; grid-template-columns: minmax(180px, .7fr) minmax(0, 1.6fr); column-gap: 28px; padding: 28px 28px 0; }
+  .grimoire-sheet > .ds-titulo-ornado { grid-column: 1 / -1; }
   .grimoire-portrait { position: relative; grid-column: 1; grid-row: 1 / 3; inset: auto; width: 100%; height: 100%; min-height: 345px; max-height: 440px; }
   .grimoire-portrait > img, .grimoire-portrait > .mago[data-quadro] { width: 100%; height: 360px; }
     .grimoire-identity { grid-column: 2; padding-right: 0; min-height: 0; }
   .grimoire-profile-actions { grid-column: 2; }
-  .grimoire-resources { grid-column: 2; padding: 20px; }
+  .grimoire-resources { grid-column: 2; }
   .grimoire-sheet-footer { grid-column: 1 / -1; border-top: 1px solid var(--grimoire-line); padding-top: 10px; }
   .grimoire-history-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 12px 20px; }
   .grimoire-history-controls > .ds-nota { grid-column: 1 / -1; }
@@ -181,7 +178,6 @@
 [data-luz-acesa] > .gr-brilho, [data-luz-acesa] > summary > .gr-brilho { opacity: 1; transition-duration: var(--ds-duration-feedback); }
 
 /* ---------- The sheet: the resources sit on the glass as a lighter pane, not a second plate ---------- */
-.gr-cena .grimoire-resources { background: rgb(var(--el-canvas) / .4); border-color: rgb(255 255 255 / 8%); }
 .gr-cena .grimoire-portrait > img, .gr-cena .grimoire-portrait > .mago[data-quadro] { translate: calc(var(--par-x, 0) * 7px) calc(var(--par-y, 0) * 4px); animation: gr-respirar calc(var(--ds-duration-conjure) * 7) ease-in-out infinite alternate; }
 .gr-cena .grimoire-portrait-ring { translate: calc(var(--par-x, 0) * -4px) calc(var(--par-y, 0) * -3px); }
 .gr-cena .grimoire-portrait-ring::before { animation: gr-girar calc(var(--ds-duration-conjure) * 40) linear infinite; }
@@ -205,21 +201,29 @@
 .gr-cena[data-entrada="plena"] .grimoire-resources .ds-medidor::after { animation: gr-encher calc(var(--ds-duration-conjure) * 1.5) var(--ds-ease) calc(var(--gr-base) + var(--ordem, 0) * var(--ds-stagger) * 3) backwards; }
 .grimoire-element-detail .ds-medidor::after { animation: gr-encher calc(var(--ds-duration-conjure) * 1.5) var(--ds-ease) var(--ds-duration-reveal) backwards; }
 
-/* ---------- Numbers in tiles ---------- */
-.grimoire-workspace .grimoire-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-ritmo-lista); }
-.grimoire-overview > .ds-cifra, .grimoire-overview > .ds-cifra:first-child {
-  position: relative; isolation: isolate; overflow: clip; align-content: center; min-height: 76px;
-  padding: 14px 16px; border: var(--ds-edge); border-radius: var(--ds-raio-runa);
-  background: var(--ds-surface-raised);
-  transition: scale var(--ds-duration-settle) var(--ds-ease-conjure), border-color var(--ds-duration-feedback) var(--ds-ease);
+/* ---------- Os números: casas separadas por fios, sem cartões ---------- */
+.grimoire-workspace .grimoire-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+.grimoire-workspace .grimoire-cifras > .ds-cifra {
+  position: relative; align-content: center; min-height: 76px; min-width: 0; padding: 12px 14px; border: 0; overflow-wrap: anywhere; color: inherit;
+  transition: scale var(--ds-duration-settle) var(--ds-ease-conjure), color var(--ds-duration-feedback) var(--ds-ease);
 }
-.grimoire-overview > .ds-cifra > span:not(.gr-brilho) { min-width: 0; }
-.grimoire-overview > a.ds-cifra:active { scale: .97; transition-duration: var(--ds-duration-press); }
-@media (hover: hover) { .grimoire-overview > a.ds-cifra:hover { border-color: rgb(var(--el-gold) / .45); } }
-@container (min-width: 520px) { .grimoire-workspace .grimoire-overview { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.grimoire-workspace .grimoire-cifras > .ds-cifra:nth-child(odd) { padding-left: 0; }
+.grimoire-workspace .grimoire-cifras > .ds-cifra:nth-child(even) { border-left: 1px solid var(--ds-fio); }
+.grimoire-workspace .grimoire-cifras > .ds-cifra:nth-child(n+3) { border-top: 1px solid var(--ds-fio); }
+.grimoire-cifras > a.ds-cifra:active { scale: .97; transition-duration: var(--ds-duration-press); }
+@media (hover: hover) { .grimoire-cifras > a.ds-cifra:hover { color: rgb(var(--el-gold)); } }
+@container (min-width: 520px) {
+  .grimoire-workspace .grimoire-cifras { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .grimoire-workspace .grimoire-cifras > .ds-cifra { border-top: 0 !important; padding-left: 14px; }
+  .grimoire-workspace .grimoire-cifras > .ds-cifra:first-child { padding-left: 0; }
+  .grimoire-workspace .grimoire-cifras > .ds-cifra + .ds-cifra { border-left: 1px solid var(--ds-fio); }
+}
 
 /* ---------- Mastery cards: the ring, the seal and a card that lights under the finger ---------- */
-.grimoire-element { --gr-foco: var(--elem-acento); }
+.grimoire-element { --gr-foco: var(--elem-acento); border: 0; border-top: 1px solid var(--ds-fio); border-radius: 0; background: none; }
+.grimoire-element .gr-brilho { border-radius: 0; }
+.grimoire-element[open] .gr-chevron { transform: rotate(90deg); }
+.grimoire-element .gr-chevron { flex: 0 0 auto; color: rgb(var(--el-muted)); transition: transform var(--ds-duration-reveal) var(--ds-ease); }
 .gr-cena .grimoire-element::before { opacity: .16; }
 .grimoire-element-art { transition: scale var(--ds-duration-settle) var(--ds-ease-conjure); }
 .grimoire-element:active .grimoire-element-art { scale: .94; transition-duration: var(--ds-duration-press); }
@@ -325,11 +329,7 @@
 .grimoire-load-more:active { scale: .97; transition-duration: var(--ds-duration-press); }
 
 /* ---------- An empty page invites ---------- */
-.gr-vazio {
-  position: relative; isolation: isolate; display: grid; justify-items: center; gap: 12px; padding: 28px 20px 24px; text-align: center; overflow: clip;
-  border: 1px solid rgb(var(--el-gold) / .3); border-radius: var(--ds-raio-runa);
-  background: radial-gradient(ellipse 80% 60% at 50% 0, color-mix(in srgb, var(--semana-aura) 16%, transparent), transparent 100%), var(--ds-surface-sunken);
-}
+.gr-vazio { position: relative; isolation: isolate; gap: 12px; padding: 24px 12px 20px; text-align: center; overflow: clip; border: 0; border-radius: 0; background: radial-gradient(ellipse 80% 60% at 50% 0, color-mix(in srgb, var(--semana-aura) 14%, transparent), transparent 100%); }
 .gr-vazio h3 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.4; color: rgb(var(--el-text)); }
 .gr-vazio p { max-width: 36ch; margin: 0; font-size: var(--ds-text-small); line-height: 1.6; color: rgb(var(--el-muted)); }
 .gr-vazio .ds-botao { min-height: 48px; margin-top: 4px; }
@@ -361,9 +361,9 @@
 .gr-cena[data-entrada="plena"] .grimoire-identity > :nth-child(3) { animation-delay: calc(var(--ds-duration-reveal) + var(--ds-stagger) * 9); }
 .gr-cena[data-entrada="plena"] .grimoire-identity > :nth-child(4) { animation-delay: calc(var(--ds-duration-reveal) + var(--ds-stagger) * 10); }
 .gr-cena[data-entrada="plena"] .grimoire-resources { animation: gr-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 8) backwards; }
-.gr-cena[data-entrada="plena"] .grimoire-overview > .ds-cifra { animation: gr-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-conjure) + var(--ds-stagger) * 4) backwards; }
-.gr-cena[data-entrada="plena"] .grimoire-overview > :nth-child(3) { animation-delay: calc(var(--ds-duration-conjure) + var(--ds-stagger) * 6); }
-.gr-cena[data-entrada="plena"] .grimoire-overview > :nth-child(4) { animation-delay: calc(var(--ds-duration-conjure) + var(--ds-stagger) * 7); }
+.gr-cena[data-entrada="plena"] .grimoire-cifras > .ds-cifra { animation: gr-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-conjure) + var(--ds-stagger) * 4) backwards; }
+.gr-cena[data-entrada="plena"] .grimoire-cifras > :nth-child(3) { animation-delay: calc(var(--ds-duration-conjure) + var(--ds-stagger) * 6); }
+.gr-cena[data-entrada="plena"] .grimoire-cifras > :nth-child(4) { animation-delay: calc(var(--ds-duration-conjure) + var(--ds-stagger) * 7); }
 .gr-cena[data-entrada="breve"] :is(.gr-cabecalho, .grimoire-sheet, .grimoire-overview) { animation: gr-aparecer var(--ds-duration-reveal) var(--ds-ease) backwards; }
 @keyframes gr-aparecer { from { opacity: 0; } }
 @keyframes gr-subir { from { opacity: 0; transform: translateY(14px); } }
@@ -372,7 +372,6 @@
 
 /* Someone who asked the system for less transparency gets a sheet that is nearly solid, so the blur has nothing left to show. */
 @media (prefers-reduced-transparency: reduce) {
-  .gr-cena .grimoire-resources { background: rgb(var(--el-canvas) / .5); }
   .gr-luz { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -381,43 +380,59 @@
   .gr-cena .grimoire-portrait-ring::before { animation: none; }
 }
 
-/* The section selector: the same glass pill as Treinos, with the lit mark that slides to the section being read. Sticky under the top bar. */
+/* O índice do guia: rótulos em Cinzel entre fios de latão, losango entre abas, a atual em ouro com sublinhado. Sticky sob a barra do topo. */
 .gr-abas {
-  --aba-i: 0;
   position: sticky; z-index: 20; inset-block-start: calc(56px + env(safe-area-inset-top));
-  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
-  width: 100%; margin: 0 0 var(--ds-ritmo-secao); padding: 4px;
-  border-radius: var(--ds-raio-runa);
-  background-color: rgb(var(--el-canvas) / 97%);
-}
-.gr-abas[data-ativa="1"] { --aba-i: 1; }
-.gr-abas[data-ativa="2"] { --aba-i: 2; }
-.gr-abas[data-ativa="3"] { --aba-i: 3; }
-.gr-abas[data-ativa="4"] { --aba-i: 4; }
-.gr-abas[data-ativa="5"] { --aba-i: 5; }
-.gr-abas-indicador {
-  position: absolute; z-index: 0; inset-block: 4px; inset-inline-start: 4px; width: calc((100% - 8px) / 6);
-  border: 1px solid color-mix(in srgb, var(--semana-acento) 45%, transparent);
-  border-radius: var(--ds-raio-controle);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--semana-acento) 24%, transparent), color-mix(in srgb, var(--semana-acento) 10%, transparent));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%), 0 6px 18px color-mix(in srgb, var(--semana-acento) 18%, transparent);
-  transform: translateX(calc(var(--aba-i, 0) * 100%));
-  transition: transform var(--ds-duration-settle) var(--ds-ease-conjure);
-  pointer-events: none;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 0 var(--ds-ritmo-secao);
+  background: rgb(var(--el-canvas) / 97%);
 }
 .gr-abas > a {
-  position: relative; z-index: 1; display: grid; justify-items: center; align-content: center; gap: 3px;
-  min-height: 58px; padding: 6px 2px; border-radius: var(--ds-raio-controle);
-  color: rgb(var(--el-muted)); font-family: var(--ds-font-body); font-size: var(--ds-text-micro); letter-spacing: -.02em; font-weight: 500; line-height: 1.2; white-space: nowrap; text-decoration: none;
-  transition: color var(--ds-duration-feedback) var(--ds-ease), transform var(--ds-duration-settle) var(--ds-ease-conjure);
+  position: relative; display: grid; place-items: center; min-block-size: 48px; padding: 6px 8px; text-align: center; text-decoration: none; white-space: nowrap;
+  font-family: var(--ds-font-heading); font-weight: 700; font-size: var(--ds-text-micro); line-height: 1.25; letter-spacing: .05em; color: rgb(var(--el-muted));
+  transition: color var(--ds-duration-feedback) var(--ds-ease);
 }
-.gr-abas > a > svg { transition: color var(--ds-duration-feedback) var(--ds-ease), transform var(--ds-duration-settle) var(--ds-ease-conjure), filter var(--ds-duration-feedback) var(--ds-ease); }
-.gr-abas > a[aria-current] { color: rgb(var(--el-text)); }
-.gr-abas > a[aria-current] > svg { color: var(--semana-acento); transform: translateY(-1px) scale(1.08); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--semana-acento) 55%, transparent)); }
-.gr-abas > a:active { transform: scale(.96); transition-duration: var(--ds-duration-press); }
-.gr-abas > a:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: -2px; }
-/* A 390px ou menos, cada rótulo ganha folga lateral dentro do seu sexto da pílula. */
-@media (max-width: 400px) { .gr-abas > a { letter-spacing: -.045em; padding-inline: 1px; } }
-@media (hover: hover) { .gr-abas > a:hover { color: rgb(var(--el-text)); } }
+.gr-abas > a:not(:nth-child(3n+1))::before { content: ""; position: absolute; left: -3px; top: 50%; inline-size: 6px; block-size: 6px; translate: 0 -50%; rotate: 45deg; background: rgb(var(--el-gold) / .45); }
+.gr-abas > a:nth-child(n+4) { border-top: 1px solid rgb(var(--el-gold) / .2); }
+.gr-abas > a[aria-current] { color: rgb(var(--el-gold)); background: radial-gradient(70% 100% at 50% 100%, rgb(var(--el-gold) / .2), transparent 70%); }
+.gr-abas > a[aria-current]::after { content: ""; position: absolute; inset-inline: 16%; bottom: -1px; block-size: 2px; background: var(--mat-latao-grad); }
+.gr-abas > a:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: -2px; }
+@media (hover: hover) { .gr-abas > a:hover { color: rgb(var(--el-text)); } .gr-abas > a[aria-current]:hover { color: rgb(var(--el-gold)); } }
+@container (min-width: 560px) {
+  .gr-abas { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .gr-abas > a:not(:nth-child(3n+1))::before { content: none; }
+  .gr-abas > a + a::before { content: ""; }
+  .gr-abas > a:nth-child(n+4) { border-top: 0; }
+}
 @media (min-width: 768px) { .gr-abas { inset-block-start: 0; } }
-@media (prefers-reduced-motion: reduce) { .gr-abas-indicador { transition: none; } }
+
+/* ==========================================================================
+   Estilo do guia: o corpo das abas em molduras, linhas com fio e convites.
+   Escopado aqui: o CSS dos componentes (diário, relíquias, cópia) é compartilhado ou do próprio componente.
+   ========================================================================== */
+/* Diário: capítulos em linhas com fio, não cartões. */
+.grimoire-workspace .diario { margin-top: var(--ds-ritmo-secao); }
+.grimoire-workspace .diario-lista { gap: 0; }
+.grimoire-workspace .diario-cap { border: 0; border-top: 1px solid var(--ds-fio); border-radius: 0; background: none; box-shadow: none; }
+.grimoire-workspace .diario-cap > summary { padding-inline: 0; }
+.grimoire-workspace .diario-cap-corpo { padding-inline: 0; }
+.grimoire-workspace .diario-carta { border-width: 1px 0; border-radius: 0; }
+.grimoire-workspace .diario-pergaminho { border-radius: 0; }
+/* Relíquias: o armário perde a caixa arredondada, as prateleiras de latão ficam. */
+.grimoire-workspace .rq-armario { padding: 10px 0 14px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.grimoire-workspace .rq-contagem { display: block; margin-bottom: 4px; font-family: var(--ds-font-heading); color: rgb(var(--el-gold)); }
+/* Evolução e Histórico: gráficos e painéis planos, separados por fio. */
+.grimoire-workspace :is(.gr-evolucao, .gr-grafico) { padding: 0; border: 0; border-radius: 0; background: none; }
+.grimoire-workspace .gr-grafico { margin-bottom: var(--ds-ritmo-cabeca); }
+.grimoire-workspace .gr-grafico::before, .grimoire-workspace .gr-grafico > .gr-brilho { display: none; }
+.grimoire-workspace .gr-evolucao-painel { padding: 14px 0 0; border: 0; border-top: 1px solid var(--ds-fio); border-radius: 0; background: none; }
+/* Agrupar por / Tipo / Período: abas de índice. */
+.grimoire-workspace .gr-segmento { gap: 0; padding: 0; border: 0; border-block: 1px solid rgb(var(--el-gold) / .35); border-radius: 0; background: linear-gradient(180deg, transparent, rgb(var(--el-canvas) / .75)); }
+.grimoire-workspace .gr-segmento-item { position: relative; min-block-size: 48px; padding: 6px 8px; border-radius: 0; font-family: var(--ds-font-heading); font-weight: 700; font-size: var(--ds-text-micro); letter-spacing: .05em; }
+.grimoire-workspace .gr-segmento-item + .gr-segmento-item::before { content: ""; position: absolute; left: -3px; top: 50%; inline-size: 6px; block-size: 6px; translate: 0 -50%; rotate: 45deg; background: rgb(var(--el-gold) / .45); }
+.grimoire-workspace .gr-segmento-item[aria-checked='true'] { background: radial-gradient(70% 100% at 50% 100%, rgb(var(--el-gold) / .2), transparent 70%); box-shadow: none; }
+.grimoire-workspace .gr-segmento-item[aria-checked='true']::after { content: ""; position: absolute; inset-inline: 16%; bottom: -1px; block-size: 2px; background: var(--mat-latao-grad); }
+/* Cópia: a moldura do guia no lugar do cartão arredondado. */
+.grimoire-workspace .progress-backup.ds-moldura { padding: 20px 16px 18px; border: 1px solid rgb(var(--el-gold) / .34); border-radius: 0; background: linear-gradient(180deg, rgb(24 34 54 / .86), rgb(12 18 31 / .92)); }
+.grimoire-workspace .progress-backup .ds-titulo-ornado { font-size: var(--ds-text-small); }
+@media (prefers-reduced-motion: reduce) { .gr-abas > a, .grimoire-element .gr-chevron { transition: none; } }

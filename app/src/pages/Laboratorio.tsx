@@ -287,17 +287,23 @@ export default function Laboratorio() {
   return (
     <AppLayout>
       <main className="lab">
-        <header className="lab-cabeca">
-          <small>Teste livre</small>
+        <header className="ds-topo-guia">
           <h1>Laboratório</h1>
           <p>Dispare as animações e os efeitos do app sem ganhar XP e sem mexer nos seus dados.</p>
         </header>
-        <div className="lab-abas" role="tablist" aria-label="O que testar">
+        <div className="abas-pagina lab-abas" role="tablist" aria-label="O que testar" onKeyDown={(evento) => {
+          const passo = evento.key === 'ArrowRight' ? 1 : evento.key === 'ArrowLeft' ? -1 : 0;
+          if (!passo) return;
+          evento.preventDefault();
+          const proxima = PAINEIS[(ids.indexOf(painel) + passo + PAINEIS.length) % PAINEIS.length];
+          setPainel(proxima.id);
+          document.getElementById(`lab-aba-${proxima.id}`)?.focus();
+        }}>
           {PAINEIS.map((item) => (
-            <button key={item.id} type="button" role="tab" aria-selected={painel === item.id} onClick={() => setPainel(item.id)}>{item.texto}</button>
+            <button key={item.id} id={`lab-aba-${item.id}`} type="button" role="tab" aria-selected={painel === item.id} tabIndex={painel === item.id ? 0 : -1} onClick={() => setPainel(item.id)}>{item.texto}</button>
           ))}
         </div>
-        <div className="lab-painel" role="tabpanel" key={painel}>
+        <div className="lab-painel" role="tabpanel" aria-labelledby={`lab-aba-${painel}`} key={painel}>
           {painel === 'nivel' ? <PainelNivel /> : null}
           {painel === 'moldura' ? <PainelMoldura /> : null}
           {painel === 'avisos' ? <PainelAvisos /> : null}

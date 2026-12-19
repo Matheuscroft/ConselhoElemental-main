@@ -19,7 +19,7 @@ export function ElementMasteryCard({ element, mastery, score, hasScores, chegou 
 }) {
   const levelXp = mastery.xpTotal - mastery.xpAtLevelStart;
   const fraction = mastery.xpToNextLevel > 0 ? levelXp / mastery.xpToNextLevel : 0;
-  return <details className="ds-runa grimoire-element" data-element={element.id} data-forma="vitrine" data-luz="" data-chegou={chegou} style={{ '--ordem': ordem } as CSSProperties}>
+  return <details className="grimoire-element" data-element={element.id} data-luz="" data-chegou={chegou} style={{ '--ordem': ordem } as CSSProperties}>
     <summary>
       <span className="gr-brilho" aria-hidden="true" />
       <span className="grimoire-element-art" aria-hidden="true">
@@ -27,7 +27,7 @@ export function ElementMasteryCard({ element, mastery, score, hasScores, chegou 
         <span className="grimoire-element-selo"><SeloElemental element={element.id} size="vazio" diametro={46} decorativo /></span>
       </span>
       <span className="grimoire-element-name"><strong>{element.name}</strong><span>{element.domain}</span><span className="ds-meta"><span>{mastery.title}</span><span>Nível {mastery.level}</span></span></span>
-      <ArcaneIcon name="chevron" size={16} className="ds-runa-chevron" />
+      <ArcaneIcon name="chevron" size={16} className="ds-runa-chevron gr-chevron" />
     </summary>
     <div className="grimoire-element-detail ds-runa-conteudo">
       <ResourceMeter label={`Experiência de ${element.name}`} value={levelXp} maximum={mastery.xpToNextLevel} color="var(--elem-acento)" icon={<ElementIcon element={element.id} size={17} />} note={`${format(mastery.xpTotal)} XP acumulados. Faltam ${format(mastery.xpToNextLevel - levelXp)} XP para o nível ${mastery.level + 1}.`} />

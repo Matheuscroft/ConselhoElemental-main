@@ -7,12 +7,17 @@ import { fileURLToPath } from 'node:url';
 // Estilo do guia de campo (docs/02-Platform-Architecture/11-Estilo-do-Guia.md).
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const pastaDasPaginas = resolve(root, 'src/pages');
-const paginas = readdirSync(pastaDasPaginas).filter((nome) => nome.endsWith('.tsx'));
+// Inclui as subpastas (fitness, temporal): o nome é o caminho relativo, ex. 'temporal/TemporalWeekPage.tsx'.
+const paginas = readdirSync(pastaDasPaginas, { recursive: true })
+  .map((nome) => String(nome).split('\\').join('/'))
+  .filter((nome) => nome.endsWith('.tsx'));
 const ler = (nome) => readFileSync(resolve(pastaDasPaginas, nome), 'utf8');
 
 /** Telas que não são página de módulo, ou com topo próprio aprovado por Fábio. */
 const FORA_DO_GUIA = new Set([
   'Chakras.tsx', 'Oraculo.tsx', // topo próprio, aprovado em 19/12/2026
+  'temporal/TemporalLayout.tsx', 'fitness/FitnessRoot.tsx', // moldura de rotas, o conteúdo vem das páginas filhas
+  'Lua.tsx', // capa de aba; as molduras do guia vêm de LuaPalco (components/cycles/ceu)
   'Invocar.tsx', // assistente em folha; o guia vem do escopo .invocar-pagina em invocation.css
   'CriarPersonagem.tsx', 'ElementalPreview.tsx', 'Onboarding.tsx', 'Orbitas.tsx', // cenas, não módulos
 ]);
@@ -23,9 +28,13 @@ const FORA_DO_GUIA = new Set([
  */
 const AINDA_NO_PADRAO_ANTIGO = new Set([
   'Calistenia.tsx', 'CalisteniaExerciseDetail.tsx', 'CassinoArcano.tsx', 'Corpo.tsx',
-  'Estacoes.tsx', 'Grimorio.tsx',
-  'Laboratorio.tsx', 'Lua.tsx', 'Mapa.tsx', 'Panorama.tsx',
   'Yoga.tsx', 'YogaPoseDetail.tsx',
+  // Subpastas, que o teste passou a ver em 19/12/2026.
+  'fitness/ActiveFitnessSession.tsx', 'fitness/HealthDashboard.tsx', 'fitness/HealthInsights.tsx',
+  'fitness/HealthWeeklySummary.tsx', 'fitness/NativeWorkoutPreview.tsx', 'fitness/WorkoutHistory.tsx',
+  'fitness/WorkoutPreview.tsx', 'fitness/WorkoutSummary.tsx',
+  'temporal/TemporalCalendarPage.tsx', 'temporal/TemporalMonthPage.tsx', 'temporal/TemporalWeekPage.tsx',
+  'temporal/TemporalYearPage.tsx',
 ]);
 
 const temTopoDeGuia = (texto) => /ds-topo-guia|ds-moldura/.test(texto);

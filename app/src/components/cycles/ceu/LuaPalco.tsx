@@ -1,5 +1,5 @@
 import { lazy, Suspense, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
-import { Seletor } from '@/components/ui/Seletor';
+import { Abas } from '@/components/ui/Abas';
 import { ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import { Contagem } from '@/components/motion/Contagem';
 import { MoonDisc } from '@/components/temporal/celestial/MoonDisc';
@@ -257,10 +257,10 @@ export function LuaPalco({ moon, south, now, proxima, proximas, hemisphere, onHe
 
       <div className="cena-vidro lua-vidro">
         <span className="cena-vidro-luz" aria-hidden="true" />
-        <div className="lua-painel ds-glass-float" data-luz="">
+        <div className="lua-painel ds-moldura" data-luz="">
+          <h2 className="ds-titulo-ornado">{passo === 0 ? `Lua agora · ${dataCurta(now)}` : 'Fase escolhida'}</h2>
           <div className="lua-cabeca">
             <div className="lua-nome">
-              <p className="temporal-eyebrow">{passo === 0 ? `Lua agora · ${dataCurta(now)}` : 'Fase escolhida'}</p>
               <h3 id="lunar-phase-title" aria-live="polite">{escolhida.nome}</h3>
               {passo > 0 ? <p className="lua-quando">{quandoEscolhida}</p> : null}
             </div>
@@ -300,7 +300,7 @@ export function LuaPalco({ moon, south, now, proxima, proximas, hemisphere, onHe
               </div>
             </div>
           ) : null}
-          <div className="temporal-select"><span>Orientação de referência</span><Seletor forma="trilho" rotulo="Orientação de referência" value={hemisphere} onChange={(valor) => onHemisphere(valor === 'north' ? 'north' : 'south')} opcoes={[{ valor: 'south', rotulo: 'Hemisfério Sul' }, { valor: 'north', rotulo: 'Hemisfério Norte' }]} /></div>
+          <Abas rotulo="Orientação de referência" base="lua-hemisferio" ativa={hemisphere} aoMudar={onHemisphere} abas={[{ id: 'south', rotulo: 'Hemisfério Sul' }, { id: 'north', rotulo: 'Hemisfério Norte' }]} />
           <div className="lunar-update"><span>Atualizada às <time dateTime={now.toISOString()}>{timeLabel}</time><small>Atualização automática a cada minuto</small></span><button type="button" className="temporal-icon-button" onClick={onAtualizar} aria-label="Atualizar Lua agora"><RefreshCw size={17} /></button></div>
         </div>
       </div>
@@ -313,8 +313,9 @@ export function LuaCiclo({ moon, south }: { moon: LunarSnapshot; south: boolean 
   // The last disc is the balsamic one at 315 degrees; past it the line is full.
   const posicao = Math.min(moon.longitude, 315) / 315;
   return (
-    <section className="lua-ciclo" aria-labelledby="lua-ciclo-titulo">
-      <div className="temporal-section-heading"><h3 id="lua-ciclo-titulo">O ciclo do mês</h3><span>Dia {diaDoCiclo(moon.longitude)} de cerca de 30</span></div>
+    <section className="lua-ciclo ds-moldura" aria-labelledby="lua-ciclo-titulo">
+      <h2 id="lua-ciclo-titulo" className="ds-titulo-ornado">O ciclo do mês</h2>
+      <p className="lua-ciclo-dia">Dia {diaDoCiclo(moon.longitude)} de cerca de 30</p>
       <div className="lua-trilho" style={{ '--pos': posicao.toFixed(4) } as CSSProperties}>
         <span className="lua-linha" aria-hidden="true"><span className="lua-linha-feita" /></span>
         <span className="lua-agora-trilho" aria-hidden="true"><span className="lua-agora" /></span>

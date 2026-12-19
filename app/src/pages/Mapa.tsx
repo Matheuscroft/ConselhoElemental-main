@@ -36,14 +36,14 @@ export const Mapa: React.FC = () => {
       <CenaDaTela tela="mapa">
         <MapaDeRunas routes={APP_ROUTES} liveStatus={liveStatus} />
 
-        <details className="elemental-internal-routes ds-dobra">
+        <details className="elemental-internal-routes ds-dobra ds-moldura">
           <summary>Onde encontro os detalhes de cada atividade?</summary>
           <div className="page-atlas-internal">
-            <ul className="space-y-2.5">
+            <ul>
               {INTERNAL_ROUTES.map((route) => (
                 <li key={route.pattern}>
-                  <p className="text-sm text-white">{route.label}</p>
-                  <p className="text-sm text-white/60">Abre a partir de: {route.opensFrom}</p>
+                  <p>{route.label}</p>
+                  <p>Abre a partir de: {route.opensFrom}</p>
                 </li>
               ))}
             </ul>

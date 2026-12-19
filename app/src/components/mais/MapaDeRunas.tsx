@@ -58,15 +58,14 @@ export function MapaDeRunas({ routes, liveStatus }: { routes: AppRoute[]; liveSt
   const ordemDe = (id: string) => Math.min(desenhadas.findIndex((rota) => rota.id === id), CASCATA_MAXIMA);
   return (
     <div className="mapa">
-      <div className="cena-vidro mapa-vidro">
-        <span className="cena-vidro-luz" aria-hidden="true" />
-        <div className="mapa-painel ds-glass-float" data-luz="">
-          <div className="mapa-busca">
-            <ArcaneIcon name="buscar" size={20} />
-            <label className="sr-only" htmlFor={idBusca}>Buscar páginas</label>
+      <section className="mapa-busca-moldura ds-moldura" aria-labelledby={`${idBusca}-busca`}>
+        <h2 id={`${idBusca}-busca`} className="ds-titulo-ornado">Buscar páginas</h2>
+        <div className="mapa-campo">
+          <label className="ds-campo" data-tipo="busca">
+            <span className="sr-only">Buscar páginas</span>
+            <ArcaneIcon name="buscar" size={18} />
             <input
               ref={campoRef}
-              id={idBusca}
               type="search"
               value={query}
               autoComplete="off"
@@ -74,31 +73,31 @@ export function MapaDeRunas({ routes, liveStatus }: { routes: AppRoute[]; liveSt
               placeholder="O que você quer fazer?"
               onChange={(evento) => mudarBusca(evento.target.value)}
             />
-            {query ? (
-              <button type="button" className="mapa-limpar" aria-label="Limpar busca" onClick={() => { mudarBusca(''); campoRef.current?.focus(); }}>
-                <ArcaneIcon name="fechar" size={18} />
-              </button>
-            ) : null}
-          </div>
-          <div className="mapa-filtros" role="group" aria-label="Filtrar páginas por categoria">
-            <button type="button" aria-pressed={!group} onClick={() => mudarGrupo(null)}>Todas</button>
-            {ATLAS_GROUPS.map((item) => (
-              <button type="button" key={item} aria-pressed={group === item} data-element={GRUPOS[item].elemento} onClick={() => mudarGrupo(group === item ? null : item)}>{item}</button>
-            ))}
-          </div>
-          <p className="mapa-contagem" role="status">
-            {resultados.length} {resultados.length === 1 ? 'página disponível' : 'páginas disponíveis'}
-            {filtrando ? <button type="button" onClick={limpar}>Limpar filtros</button> : null}
-          </p>
+          </label>
+          {query ? (
+            <button type="button" className="mapa-limpar" aria-label="Limpar busca" onClick={() => { mudarBusca(''); campoRef.current?.focus(); }}>
+              <ArcaneIcon name="fechar" size={18} />
+            </button>
+          ) : null}
         </div>
-      </div>
+        <div className="abas-pagina mapa-filtros" role="group" aria-label="Filtrar páginas por categoria">
+          <button type="button" aria-pressed={!group} onClick={() => mudarGrupo(null)}>Todas</button>
+          {ATLAS_GROUPS.map((item) => (
+            <button type="button" key={item} aria-pressed={group === item} data-element={GRUPOS[item].elemento} onClick={() => mudarGrupo(group === item ? null : item)}>{item}</button>
+          ))}
+        </div>
+        <p className="mapa-contagem" role="status">
+          {resultados.length} {resultados.length === 1 ? 'página disponível' : 'páginas disponíveis'}
+          {filtrando ? <button type="button" onClick={limpar}>Limpar filtros</button> : null}
+        </p>
+      </section>
 
       {resultados.length === 0 ? (
-        <div className="mapa-vazio ds-pane">
-          <ArcaneIcon name="mapa" size={36} />
+        <div className="mapa-vazio ds-convite">
+          <i className="ds-convite-medalhao" aria-hidden="true"><ArcaneIcon name="mapa" size={26} /></i>
           <h2>Nenhuma página encontrada</h2>
           <p>Tente outro nome ou volte a todas as categorias.</p>
-          <button type="button" onClick={limpar}>Ver todas as páginas</button>
+          <button type="button" className="ds-botao" data-tipo="primario" onClick={limpar}>Ver todas as páginas</button>
         </div>
       ) : null}
 
@@ -107,15 +106,13 @@ export function MapaDeRunas({ routes, liveStatus }: { routes: AppRoute[]; liveSt
           const visual = GRUPOS[item];
           const daqui = resultados.filter((rota) => rota.group === item);
           return (
-            <section key={item} className="mapa-grupo" data-element={visual.elemento} style={{ '--k': ordemDe(daqui[0].id) } as CSSProperties} aria-labelledby={`${idBusca}-${item}`}>
-              <header className="mapa-grupo-cabeca">
+            <section key={item} className="mapa-grupo ds-moldura" data-element={visual.elemento} style={{ '--k': ordemDe(daqui[0].id) } as CSSProperties} aria-labelledby={`${idBusca}-${item}`}>
+              <h2 id={`${idBusca}-${item}`} className="ds-titulo-ornado">
                 <span className="mapa-capitulo" aria-hidden="true">{romano(ATLAS_GROUPS.indexOf(item) + 1)}</span>
-                <div>
-                  <h2 id={`${idBusca}-${item}`}><span className="sr-only">Capítulo {ATLAS_GROUPS.indexOf(item) + 1}: </span>{item}</h2>
-                  <p>{visual.texto}</p>
-                </div>
+                <span className="sr-only">Capítulo {ATLAS_GROUPS.indexOf(item) + 1}: </span>{item}
                 <span className="mapa-grupo-conta">{daqui.length}<span className="sr-only"> páginas</span></span>
-              </header>
+              </h2>
+              <p className="mapa-grupo-texto">{visual.texto}</p>
               <ul className="mapa-runas">
                 {daqui.map((rota, indice) => {
                   const elemento = elementoDaRota(rota.id) ?? visual.elemento;

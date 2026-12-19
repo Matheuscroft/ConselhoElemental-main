@@ -97,8 +97,8 @@ export function GrimoireEvolution({ now }: { now: Date }) {
   };
   const marcas = [0, maximo / 2, maximo];
 
-  return <section ref={secaoRef} id="grimoire-evolution" tabIndex={-1} className="grimoire-evolution" aria-labelledby="grimoire-evolution-title" data-chegou={chegou}>
-    <div className="ds-secao"><h2 id="grimoire-evolution-title">Evolução elemental</h2></div>
+  return <section ref={secaoRef} id="grimoire-evolution" tabIndex={-1} className="grimoire-evolution ds-moldura" aria-labelledby="grimoire-evolution-title" data-chegou={chegou}>
+    <h2 id="grimoire-evolution-title" className="ds-titulo-ornado">Evolução elemental</h2>
     <p className="ds-nota">Cada barra soma o XP do que você executou, por elemento.</p>
     <Segmento rotulo="Agrupar por" valor={granularity} opcoes={PERIODOS} onChange={valor => { setGranularity(valor); setFoco(null); }} />
 

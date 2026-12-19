@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Download, FileCheck2, ShieldCheck } from 'lucide-react';
+import { Download, FileCheck2 } from 'lucide-react';
 import { captureProgress } from '@/lib/backup/capture-progress';
 import { createProgressBackup, inspectProgressBackup, MAX_BACKUP_BYTES, type BackupSummary } from '@/lib/backup/progress-backup';
 import { RestoreComparison } from './RestoreComparison';
@@ -57,8 +57,9 @@ export function ProgressBackup() {
       setMessage('Integridade e formato conferidos. Esta conferência não restaura nem substitui seu progresso.');
     });
   }
-  return <section id="grimoire-backup" tabIndex={-1} className="progress-backup" aria-labelledby="progress-backup-heading">
-    <div className="progress-backup-heading"><ShieldCheck size={28} aria-hidden="true" /><div><h2 id="progress-backup-heading">Guarde sua jornada</h2><p>Uma cópia do progresso local para guardar com você.</p></div></div>
+  return <section id="grimoire-backup" tabIndex={-1} className="progress-backup ds-moldura" aria-labelledby="progress-backup-heading">
+    <h2 id="progress-backup-heading" className="ds-titulo-ornado">Guarde sua jornada</h2>
+    <p>Uma cópia do progresso local para guardar com você.</p>
     <p>Inclui personagem, atividades, conclusões, conquistas e os dados de Treinos de todas as contas locais deste app.</p>
     <div className="progress-backup-actions">
       <a className="progress-backup-import ds-botao" data-tipo="secundario" href="/?progresso=restaurar"><FileCheck2 size={20} aria-hidden="true" />Importar neste dispositivo</a>

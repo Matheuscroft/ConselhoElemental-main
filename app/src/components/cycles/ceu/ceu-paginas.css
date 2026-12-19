@@ -25,7 +25,6 @@
 
 /* Heading rhythm inside the scenes (the temporal stylesheet gives these a margin of their own). */
 .lua-painel .lunar-description, .lua-painel .lunar-update { margin: 0; }
-.lua-painel .temporal-eyebrow { margin: 0 0 4px; }
 
 /* ======================================================================== */
 /* Moon                                                                      */
@@ -122,17 +121,9 @@
 .lua-quando { margin: 4px 0 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .lua-volta { justify-self: start; min-height: 44px; padding: 8px 16px; border: 1px solid var(--mat-latao); border-radius: var(--ds-raio-controle); color: rgb(var(--el-gold)); font-size: var(--ds-text-small); }
 .lua-volta:hover { background: rgb(var(--el-gold) / .12); }
-.lua-painel {
-  display: grid;
-  gap: 14px;
-  padding: 18px 16px;
-  border-radius: var(--ds-raio-runa);
-  background:
-    var(--cena-grao),
-    linear-gradient(180deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 2%) 36%, transparent),
-    rgb(var(--el-surface) / 96%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%), inset 0 -1px 0 rgb(0 0 0 / 32%), var(--ds-lift);
-}
+.lua-painel { display: grid; gap: 14px; }
+.lua-painel > .ds-titulo-ornado { margin: 0; }
+.lua-ciclo-dia { margin: -6px 0 12px; text-align: center; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 .lua-cabeca { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-width: 0; }
 .lua-nome { min-width: 0; }
 .lua-palco h3 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; overflow-wrap: anywhere; }
@@ -140,11 +131,12 @@
 .lua-pct-numero { display: block; font-family: var(--ds-font-heading); font-size: var(--ds-fluid-display); line-height: 1; font-variant-numeric: tabular-nums; text-shadow: var(--sombra-1); }
 .lua-pct-numero small { margin-left: 2px; font-size: var(--ds-text-lead); text-shadow: none; color: rgb(var(--el-muted)); }
 .lua-pct-rotulo { display: block; margin-top: 4px; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
-.lua-fatos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 14px 0; border-block: 1px solid var(--ds-fio); }
-.lua-fatos dt { margin-bottom: 6px; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
-.lua-fatos dd { margin: 0; font-size: var(--ds-text-lead); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.lua-fatos { display: grid; gap: 0; margin: 0; padding: 0; border-block-start: 1px solid var(--ds-fio); }
+.lua-fatos > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-block: 12px; border-block-end: 1px solid var(--ds-fio); }
+.lua-fatos dt { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.lua-fatos dd { margin: 0; font-size: var(--ds-text-lead); font-variant-numeric: tabular-nums; text-align: end; overflow-wrap: anywhere; }
 .lua-fatos small { margin-left: 5px; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
-.lua-proxima { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 14px; padding: 12px; border: var(--ds-edge); border-radius: var(--ds-raio-runa); background: rgb(var(--el-canvas) / 42%); }
+.lua-proxima { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 14px; padding-block: 12px; border-block-end: 1px solid var(--ds-fio); }
 .lua-proxima .celestial-moon-disc { width: 44px; height: 44px; }
 .lua-proxima > div { display: grid; gap: 2px; min-width: 0; }
 .lua-proxima span { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
@@ -210,7 +202,7 @@
 .cena[data-entrada="plena"] .lua-halo { animation: lua-respira calc(var(--ds-duration-conjure) * 8) ease-in-out infinite, lua-floresce var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-stagger) * 2) backwards; }
 .cena[data-entrada="plena"] .lua-aro-giro { animation: cena-aparecer var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-stagger) * 3) backwards; }
 .cena[data-entrada="plena"] .lua-painel { animation: cena-subir var(--ds-duration-conjure) var(--ds-ease) var(--ds-duration-reveal) backwards; }
-.cena[data-entrada="plena"] .lua-ciclo > .temporal-section-heading { animation: cena-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-duration-settle)) backwards; }
+.cena[data-entrada="plena"] .lua-ciclo > .ds-titulo-ornado { animation: cena-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--ds-duration-settle)) backwards; }
 .cena[data-entrada="plena"] .lua-fase { animation: cena-surgir var(--ds-duration-settle) var(--ds-ease-conjure) calc(var(--cena-base) + var(--n, 0) * var(--ds-stagger)) backwards; }
 .cena[data-entrada="plena"] .lua-linha-feita { animation: lua-traca var(--ds-duration-conjure) var(--ds-ease) calc(var(--cena-base) + var(--ds-stagger)) backwards; }
 .cena[data-entrada="plena"] .lua-agora { animation: lua-viaja var(--ds-duration-conjure) var(--ds-ease) calc(var(--cena-base) + var(--ds-stagger)) backwards; }
@@ -238,7 +230,7 @@
   .lua-estrelas, .lua-esfera { translate: none; }
   .lua-aro-giro, .lua-engaste, .lua-real, .lua-mascara, .lua-legenda-agora, .lua-dica { transition: none; }
   .lua-fase .celestial-moon-disc { transition: none; }
-  .cena[data-entrada="plena"] :is(.lua-estrelas, .lua-esfera, .lua-aro-giro, .lua-painel, .lua-ciclo > .temporal-section-heading, .lua-fase, .lua-linha-feita, .lua-agora) { animation: none; }
+  .cena[data-entrada="plena"] :is(.lua-estrelas, .lua-esfera, .lua-aro-giro, .lua-painel, .lua-ciclo > .ds-titulo-ornado, .lua-fase, .lua-linha-feita, .lua-agora) { animation: none; }
   .cena[data-entrada="plena"] .lua-halo { animation: none; }
   .cena:is(.lua-cena, .est-cena)[data-entrada="plena"] > :is(.temporal-note, .temporal-journey-link, .temporal-source) { animation: none; }
   .cena[data-entrada="plena"] .season-explorer { animation: none; }
@@ -246,13 +238,5 @@
 }
 
 /* Someone who asked the system for less transparency gets panes that are nearly solid, so the blur has nothing left to show. */
-@media (prefers-reduced-transparency: reduce) {
-  .lua-painel { background: rgb(var(--el-surface) / 96%); }
-}
-
-/* The ribbons at the top (week, month, year, calendar; Moon and Seasons) take the brass frame of ds-segmento. */
-.temporal-lunar .temporal-navigation { border-color: var(--mat-latao); outline: 1px solid rgb(var(--el-gold) / .15); outline-offset: 2px; }
-.temporal-lunar .temporal-ceu > a { border-color: var(--mat-latao); }
-.temporal-lunar .temporal-ceu > a[aria-current='page'] { border-color: rgb(var(--el-gold) / .6); }
 
 /* Seasons: the Scroll Index scene lives in estacoes-cena.css. */

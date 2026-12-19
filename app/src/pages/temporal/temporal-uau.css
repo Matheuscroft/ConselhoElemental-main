@@ -55,85 +55,71 @@
 .temporal-header h2 { font-size: var(--ds-fluid-display); line-height: var(--ds-leading-tight); margin-bottom: 8px; }
 .temporal-eyebrow { letter-spacing: .08em; text-shadow: var(--sombra-1); }
 
-/* ---------- The view selector: a track with one lit thumb that slides ---------- */
+/* ---------- The view selector: abas de índice do guia (Cinzel, losango entre abas, ativa em dourado com sublinhado de latão) ---------- */
 .temporal-navigation {
   position: relative;
-  isolation: isolate;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0;
-  padding: 4px;
-  border: 1px solid var(--mat-latao);
-  outline: 1px solid rgb(var(--el-gold) / .15);
-  outline-offset: 2px;
-  border-radius: 16px;
-  background: var(--ds-surface-sunken);
-  box-shadow: inset 0 1px 6px rgb(0 0 0 / 28%);
+  margin-block: 12px;
+  padding: 0;
+  border: 0;
+  border-block: 1px solid rgb(var(--el-gold) / .35);
+  border-radius: 0;
+  background: linear-gradient(180deg, transparent, rgb(var(--el-canvas) / .75));
 }
 .temporal-navigation > a {
   position: relative;
-  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
+  min-height: 48px;
   min-width: 0;
-  padding-inline: 4px;
-  border-radius: 12px;
+  padding: 6px 2px;
+  border-radius: 0;
   color: rgb(var(--el-muted));
-  font-size: var(--ds-text-small);
-  font-weight: 500;
-  overflow-wrap: anywhere;
+  font-family: var(--ds-font-heading);
+  font-size: var(--ds-text-micro);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0;
+  overflow-wrap: normal;
+  hyphens: manual;
   text-align: center;
-  transition: color var(--ds-duration-feedback) var(--ds-ease), scale var(--ds-duration-settle) var(--ds-ease-conjure);
+  text-decoration: none;
+  transition: color var(--ds-duration-feedback) var(--ds-ease);
 }
+.temporal-navigation > a + a::before { content: ""; position: absolute; left: -3px; top: 50%; inline-size: 6px; block-size: 6px; translate: 0 -50%; rotate: 45deg; background: rgb(var(--el-gold) / .45); }
 .temporal-navigation > a:hover { color: rgb(var(--el-text)); background: transparent; }
-.temporal-navigation > a:active { scale: .95; transition-duration: var(--ds-duration-press); }
-.temporal-navigation > a[aria-current='page'] { color: rgb(var(--el-gold)); background: transparent; border-bottom-color: transparent; }
-.temporal-aba-marca {
-  position: absolute;
-  inset-block: 4px;
-  inset-inline-start: 0;
-  z-index: 0;
-  inline-size: var(--aba-w, 0px);
-  border: 1px solid rgb(var(--el-gold) / .42);
-  border-radius: 12px;
-  background: linear-gradient(180deg, rgb(var(--el-gold) / .26), rgb(var(--el-gold) / .09));
-  box-shadow: var(--sombra-2), inset 0 1px 0 rgb(255 255 255 / 16%);
-  translate: var(--aba-x, 0px) 0;
-  opacity: 0;
-  pointer-events: none;
-  /* The spring of the system: the thumb passes its mark and comes back. */
-  transition:
-    translate var(--ds-duration-settle) var(--ds-ease-conjure),
-    inline-size var(--ds-duration-settle) var(--ds-ease-conjure),
-    opacity var(--ds-duration-feedback) var(--ds-ease);
-}
-.temporal-navigation[data-pronto='true'] > .temporal-aba-marca { opacity: 1; }
-/* The lozenge of the active scale, at the foot of its item. */
-.temporal-navigation > a[aria-current='page']::after { content: ""; position: absolute; inset-inline-start: 50%; inset-block-end: 3px; inline-size: 6px; block-size: 6px; background: rgb(var(--el-gold)); transform: translateX(-50%) rotate(45deg); }
+.temporal-navigation > a:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: -2px; }
+.temporal-navigation > a[aria-current='page'] { color: rgb(var(--el-gold)); background: radial-gradient(70% 100% at 50% 100%, rgb(var(--el-gold) / .2), transparent 70%); }
+.temporal-navigation > a[aria-current='page']::after { content: ""; position: absolute; inset-inline: 16%; bottom: -1px; block-size: 2px; background: var(--mat-latao-grad); }
+/* The sliding thumb gave way to the brass underline of the active tab. */
+.temporal-aba-marca { display: none; }
 /* Changing scale zooms the weave: it settles from a little smaller. */
 .temporal-surface .temporal-corpo { animation: temporal-zoom var(--ds-duration-settle) var(--ds-ease) backwards; }
 
-/* The sky is a neighbour of the time, not one of its views. */
-.temporal-ceu { display: flex; gap: 12px; margin-top: 8px; padding-block-end: 6px; }
+/* The sky is a neighbour of the time, not one of its views: the same index tabs, in a quieter line. */
+.temporal-ceu { display: flex; justify-content: center; gap: 0; margin-top: 0; padding-block-end: 6px; }
 .temporal-ceu > a {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding-inline: 16px;
-  border: 1px solid var(--ds-latao-fio);
-  border-radius: var(--ds-raio-controle);
-  background: var(--ds-face-secundaria);
-  box-shadow: var(--ds-sombra-secundaria);
-  color: rgb(var(--el-text));
-  font-size: var(--ds-text-small);
+  padding-inline: 20px;
+  color: rgb(var(--el-muted));
+  font-family: var(--ds-font-heading);
+  font-size: var(--ds-text-micro);
+  font-weight: 700;
+  letter-spacing: .05em;
   text-decoration: none;
-  transition: border-color var(--ds-duration-feedback) var(--ds-ease), transform var(--ds-duration-settle) var(--ds-ease-conjure), box-shadow var(--ds-duration-settle) var(--ds-ease-conjure);
+  transition: color var(--ds-duration-feedback) var(--ds-ease);
 }
+.temporal-ceu > a + a::before { content: ""; position: absolute; left: -3px; top: 50%; inline-size: 6px; block-size: 6px; translate: 0 -50%; rotate: 45deg; background: rgb(var(--el-gold) / .45); }
 .temporal-ceu > a:hover { color: rgb(var(--el-text)); }
-.temporal-ceu > a:active { transform: translateY(4px); box-shadow: var(--ds-sombra-secundaria-afundada); transition-duration: var(--ds-duration-press); }
-.temporal-ceu > a[aria-current='page'] { color: rgb(var(--el-gold)); border-color: rgb(var(--el-gold) / .6); }
+.temporal-ceu > a:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: -2px; }
+.temporal-ceu > a[aria-current='page'] { color: rgb(var(--el-gold)); }
+.temporal-ceu > a[aria-current='page']::after { content: ""; position: absolute; inset-inline: 20%; bottom: 0; block-size: 2px; background: var(--mat-latao-grad); }
 
 /* ---------- Period controls: two round keys and a title that turns with the period ---------- */
 .temporal-period-controls > button {

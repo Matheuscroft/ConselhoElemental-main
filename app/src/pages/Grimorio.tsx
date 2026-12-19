@@ -22,7 +22,6 @@ import { useWorkoutStore } from '@/stores/workoutStore';
 import { ELEMENTS } from '@/constants';
 import { ACENTO } from '@/lib/design/palette';
 import { CapaDeAba } from '@/components/ui/CapaDeAba';
-import { vidroRef } from '@/lib/design/vidro-cartao';
 import { APP_ROUTES } from '@/lib/app-routes';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
@@ -96,20 +95,21 @@ function GrimorioContent() {
   return <AppLayout>
     <CapaDeAba key={secaoAtiva === 'grimoire-diario' ? 'diario' : 'grimorio'} capa={secaoAtiva === 'grimoire-diario' ? 'diario' : 'grimorio'} variante="difusa" titulo={secaoAtiva === 'grimoire-diario' ? 'Diário do Aprendiz' : rota.label} subtitulo={secaoAtiva === 'grimoire-diario' ? 'Suas anotações, uma página por dia.' : 'Cada conquista, uma nova página'} />
     <CenaGrimorio entrada={entrada}>
-      <nav className="gr-abas ds-glass-float" aria-label="Seções do Grimório" data-ativa={Math.max(0, SECOES.findIndex(([id]) => id === secaoAtiva))}><span className="gr-abas-indicador" aria-hidden="true" />{SECOES.map(([id, rotulo, nome, icone]) => <a key={id} href={`#${id}`} aria-label={nome} aria-current={secaoAtiva === id ? 'location' : undefined}><ArcaneIcon name={icone} size={20} /><span>{rotulo}</span></a>)}</nav>
+      <nav className="gr-abas ds-abas-guia" aria-label="Seções do Grimório">{SECOES.map(([id, rotulo, nome]) => <a key={id} href={`#${id}`} aria-label={nome} aria-current={secaoAtiva === id ? 'location' : undefined}>{rotulo}</a>)}</nav>
 
-      <section id="grimoire-character" ref={vidroRef} tabIndex={-1} className="grimoire-sheet ds-pane material-vidro" data-luz="" aria-labelledby="grimoire-character-name">
+      <section id="grimoire-character" tabIndex={-1} className="grimoire-sheet ds-moldura" aria-labelledby="grimoire-character-titulo">
+        <h2 id="grimoire-character-titulo" className="ds-titulo-ornado">Personagem</h2>
         <div className="grimoire-portrait" aria-hidden="true">
           <div className="grimoire-portrait-ring" />
           {mago ? <Mago escolhas={mago} rotulo="" /> : portraitFailed ? <ArcaneIcon name="santuario" size={120} /> : <img src="/sanctuary/elemental-body-v1.png" alt="" width={913} height={1723} onError={() => setPortraitFailed(true)} />}
         </div>
         <div className="grimoire-identity">
           <p className="grimoire-rank ds-meta"><ArcaneIcon name="conquista" size={18} /><span>{levelProgress.title}</span><span>Nível {levelProgress.level}</span></p>
-          <h2 id="grimoire-character-name">{user.name}</h2>
+          <h3 id="grimoire-character-name">{user.name}</h3>
           <div className="grimoire-streak ds-meta" data-element="fogo"><span><ArcaneIcon name="ofensiva" size={17} />{user.streak} {user.streak === 1 ? 'dia seguido' : 'dias seguidos'}</span><span>Recorde: {user.longestStreak} {user.longestStreak === 1 ? 'dia' : 'dias'}</span></div>
         </div>
         <div className="grimoire-profile-actions"><button ref={nameTrigger} className="ds-botao" data-tipo="secundario" type="button" onClick={() => { setNewName(user.name); setEditName(true); }}>Editar nome</button><Link className="ds-botao" data-tipo="secundario" to="/criar-personagem">{mago ? 'Espelho · editar mago' : 'Criar meu mago'}</Link></div>
-        <div className="grimoire-resources ds-pane">
+        <div className="grimoire-resources">
           <div className="grimoire-resource-grid">
             <ResourceMeter label="Vitalidade · HP" value={hp} maximum={100} color={ACENTO.terra} icon={<ArcaneIcon name="vida" size={18} />} chegou={acesa} ordem={0} />
             <ResourceMeter label="Stamina" value={resourceSnapshot.currentStamina} maximum={100} color={ACENTO.agua} icon={<ArcaneIcon name="stamina" size={18} />} chegou={acesa} ordem={1} />
@@ -121,20 +121,22 @@ function GrimorioContent() {
         <footer className="grimoire-sheet-footer"><span>{Number.isFinite(joinedAt.getTime()) ? `Jornada iniciada em ${joinedAt.toLocaleDateString('pt-BR')}` : 'Sua jornada elemental'}</span><Link className="ds-elo" to="/santuario">Ir ao Santuário</Link></footer>
       </section>
 
-      <section className="grimoire-overview ds-cifras" aria-labelledby="grimoire-overview-title">
-        <h2 id="grimoire-overview-title" className="sr-only">Sua atividade em números</h2>
-        <Link className="ds-cifra" to="/rituais" data-luz=""><span className="gr-brilho" aria-hidden="true" /><span><Contagem valor={acesa ? completedTasks : 0} /> / {totalTasks}</span><small>Encargos concluídos</small></Link>
-        <Link className="ds-cifra" to="/ciclos" data-luz=""><span className="gr-brilho" aria-hidden="true" /><span><Contagem valor={acesa ? activeHabits : 0} /></span><small>Ciclos cadastrados</small></Link>
-        <div className="ds-cifra" data-luz=""><span className="gr-brilho" aria-hidden="true" /><span><Contagem valor={acesa ? levelProgress.xpTotal : 0} formatar={format} /></span><small>Pontos elementais</small></div>
-        <a className="ds-cifra" href="#grimoire-history" data-luz=""><span className="gr-brilho" aria-hidden="true" /><span><Contagem valor={acesa ? totalHabitCompletions : 0} formatar={format} /></span><small>Conclusões de ciclos</small></a>
+      <section className="grimoire-overview ds-moldura" aria-labelledby="grimoire-overview-title">
+        <h2 id="grimoire-overview-title" className="ds-titulo-ornado">Sua atividade em números</h2>
+        <div className="grimoire-cifras ds-cifras">
+        <Link className="ds-cifra" to="/rituais"><span><Contagem valor={acesa ? completedTasks : 0} /> / {totalTasks}</span><small>Encargos concluídos</small></Link>
+        <Link className="ds-cifra" to="/ciclos"><span><Contagem valor={acesa ? activeHabits : 0} /></span><small>Ciclos cadastrados</small></Link>
+        <div className="ds-cifra"><span><Contagem valor={acesa ? levelProgress.xpTotal : 0} formatar={format} /></span><small>Pontos elementais</small></div>
+        <a className="ds-cifra" href="#grimoire-history"><span><Contagem valor={acesa ? totalHabitCompletions : 0} formatar={format} /></span><small>Conclusões de ciclos</small></a>
+        </div>
       </section>
 
       <EstanteDeReliquias now={now} />
 
       <DiarioDoAprendiz />
 
-      <section ref={elementosRef} id="grimoire-elements" tabIndex={-1} className="grimoire-elements" data-chegou={elementosChegaram} aria-labelledby="grimoire-elements-title">
-        <div className="ds-secao"><h2 id="grimoire-elements-title">Maestria elemental</h2></div>
+      <section ref={elementosRef} id="grimoire-elements" tabIndex={-1} className="grimoire-elements ds-moldura" data-chegou={elementosChegaram} aria-labelledby="grimoire-elements-title">
+        <h2 id="grimoire-elements-title" className="ds-titulo-ornado">Maestria elemental</h2>
         <p className="ds-nota">{hasScores ? 'Abra um elemento para acompanhar sua evolução.' : 'Cada elemento acende conforme você pontua. Abra um para ver o caminho.'}</p>
         <div className="grimoire-elements-grid">{elementScores.map((score, ordem) => <ElementMasteryCard key={score.elementId} element={ELEMENTS[score.elementId]} mastery={mastery[score.elementId]} score={score} hasScores={hasScores} chegou={elementosChegaram} ordem={ordem} />)}</div>
         {hasScores && <details className="ds-grupo grimoire-balance" onToggle={event => setBalanceOpen(event.currentTarget.open)}><summary><span>Ver equilíbrio dos elementos</span><ArcaneIcon name="chevron" size={16} /></summary><div role="img" aria-label={`Pontuação por elemento: ${elementScores.map(score => `${ELEMENTS[score.elementId].name}, ${format(score.score)} pontos`).join('; ')}`}>{balanceOpen && <ResponsiveContainer width="100%" height={250}><RadarChart data={radarData}><PolarGrid stroke="rgb(var(--el-gold) / .2)" /><PolarAngleAxis dataKey="element" tick={{ fill: 'rgb(var(--el-muted))', fontSize: 12 }} /><PolarRadiusAxis angle={90} domain={[0, 'auto']} tick={{ fill: 'rgb(var(--el-muted))', fontSize: 12 }} /><Radar name="Pontuação" dataKey="score" stroke="rgb(var(--el-gold))" fill="rgb(var(--el-gold))" fillOpacity={0.26} strokeWidth={2} isAnimationActive={!reduzido} animationDuration={DURATION.conjure} /></RadarChart></ResponsiveContainer>}</div></details>}

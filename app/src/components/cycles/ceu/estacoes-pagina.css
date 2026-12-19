@@ -111,12 +111,22 @@
 .ih-opcao:focus-visible { outline: 3px solid rgb(var(--el-gold)); outline-offset: 2px; }
 
 /* ---------------------------------------------------- seções da página */
-.est-cena > .ee-sec { margin-top: 36px; }
+.est-cena > .ee-sec { margin-top: 28px; }
 .est-cena > .ee-ano { margin-top: 28px; }
 .est-cena > .ee-rodape { margin-top: 28px; }
-.ee-titulo { margin: 0 0 14px; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-title); line-height: 1.2; letter-spacing: .02em; color: rgb(var(--el-text)); }
-/* Filete de latão simples, a 30 %: separa a leitura do resto. */
-.est-cena > .ee-sec:first-of-type { padding-top: 28px; border-top: 1px solid color-mix(in srgb, var(--mat-latao) 30%, transparent); }
+/* Tema do ano, meta da estação e O ano vêm de metas-do-ceu com a própria marcação: aqui ganham a moldura e o título ornado do guia, sem tocar nesses arquivos. */
+.est-cena > .mc.ee-sec {
+  --ds-losango: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0 10 5 5 10 0 5Z' fill='%23d9bb74'/%3E%3Cpath d='M5 3 7 5 5 7 3 5Z' fill='%23111a29'/%3E%3C/svg%3E");
+  position: relative; padding: 20px 16px 18px; border: 1px solid rgb(var(--el-gold) / .34); border-radius: 0;
+  background: linear-gradient(180deg, rgb(24 34 54 / .86), rgb(12 18 31 / .92));
+  box-shadow: inset 0 0 0 3px rgb(var(--el-canvas) / .85), inset 0 0 0 4px rgb(var(--el-gold) / .09), 0 10px 24px rgb(0 0 0 / .26);
+}
+.est-cena > .mc.ee-sec::before { content: ""; position: absolute; inset-inline: -4px; top: -4px; block-size: 8px; pointer-events: none; background: var(--ds-losango) left center / 8px 8px no-repeat, var(--ds-losango) right center / 8px 8px no-repeat; }
+.est-cena > .ee-sec > .ee-titulo { display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-small); line-height: 1.3; letter-spacing: .14em; text-transform: uppercase; text-align: center; color: rgb(var(--el-gold)); }
+.est-cena > .ee-sec > .ee-titulo::before, .est-cena > .ee-sec > .ee-titulo::after { content: ""; flex: 1; min-inline-size: 16px; block-size: 8px; background: var(--ds-losango) right center / 8px 8px no-repeat, linear-gradient(90deg, transparent, rgb(var(--el-gold) / .6)) left center / calc(100% - 10px) 1px no-repeat; }
+.est-cena > .ee-sec > .ee-titulo::after { background: var(--ds-losango) left center / 8px 8px no-repeat, linear-gradient(270deg, transparent, rgb(var(--el-gold) / .6)) right center / calc(100% - 10px) 1px no-repeat; }
+/* Dentro da moldura não há cartão de pedra: a carta da meta vira só o conteúdo. */
+.est-cena > .mc.ee-sec .mc-carta.ds-pane { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 
 /* -------------------------------------------------------- linha do ano */
 .la { position: relative; }
@@ -138,31 +148,21 @@ button.la-seg:focus-visible { outline: 3px solid rgb(var(--el-gold)); outline-of
 .la[data-mini] .la-hoje { inset-block-start: 3px; inline-size: 10px; block-size: 10px; margin-inline-start: -5px; }
 
 /* ------------------------------------------------------ cartas de estação */
-.ec-lista { display: grid; gap: 12px; }
-.ec.ds-pane {
+.ec-lista { display: grid; gap: 0; }
+.ec {
   --ec-tinta: rgb(var(--el-gold));
   --ec-latao: color-mix(in srgb, var(--mat-latao) 60%, var(--ec-tinta) 40%);
   position: relative;
   overflow: clip;
-  border-radius: 16px;
-  border-color: var(--ec-latao);
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--ec-tinta) 14%, transparent), transparent 70%),
-    var(--ds-surface-raised);
-  box-shadow: var(--mat-pedra-bisel), var(--sombra-1);
-  transition: border-color var(--ds-duration-settle) var(--ds-ease);
+  border-block-end: 1px solid var(--ds-fio);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ec-tinta) 12%, transparent), transparent 70%);
 }
-.ec[data-aberta].ds-pane {
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--ec-tinta) 20%, transparent), transparent 78%),
-    var(--ds-surface-raised);
-  box-shadow: var(--mat-pedra-bisel), var(--sombra-3);
-}
-.ec[data-atual].ds-pane { border-color: var(--mat-latao); }
+.ec:last-child { border-block-end: 0; }
+.ec[data-aberta] { background: linear-gradient(135deg, color-mix(in srgb, var(--ec-tinta) 18%, transparent), transparent 78%); }
 .ec-cabeca { margin: 0; font: inherit; }
 .ec-fita { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 68px; padding: 8px 14px 8px 8px; border: 0; background: none; color: rgb(var(--el-text)); text-align: start; cursor: pointer; font: inherit; }
-.ec-fita:focus-visible { outline: 3px solid rgb(var(--el-gold)); outline-offset: -3px; border-radius: 16px; }
-.ec-mini { inline-size: 52px; block-size: 52px; box-sizing: border-box; border-radius: 10px; border: 1px solid var(--ec-latao); object-fit: cover; background: rgb(var(--el-canvas)); box-shadow: var(--sombra-1); }
+.ec-fita:focus-visible { outline: 3px solid rgb(var(--el-gold)); outline-offset: -3px; }
+.ec-mini { inline-size: 52px; block-size: 52px; box-sizing: border-box; border-radius: 0; border: 1px solid var(--ec-latao); object-fit: cover; background: rgb(var(--el-canvas)); box-shadow: var(--sombra-1); }
 .ec-titulos { display: grid; gap: 4px; min-width: 0; }
 .ec-nome { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.15; letter-spacing: .02em; }
 .ec-sub { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
@@ -171,8 +171,8 @@ button.la-seg:focus-visible { outline: 3px solid rgb(var(--el-gold)); outline-of
 .ec[data-atual] .ec-estado { color: rgb(var(--el-text)); }
 .ec-seta { color: rgb(var(--el-muted)); transition: transform var(--ds-duration-settle) var(--ds-ease); }
 .ec[data-aberta] .ec-seta { transform: rotate(180deg); }
-.ec-miolo { display: grid; gap: 12px; padding: 0 16px 18px; }
-.ec-capa { margin-inline: -16px; block-size: 132px; overflow: hidden; border-block: 1px solid var(--ec-latao); }
+.ec-miolo { display: grid; gap: 12px; padding: 0 8px 18px; }
+.ec-capa { margin-inline: -8px; block-size: 132px; overflow: hidden; border-block: 1px solid var(--ec-latao); }
 .ec-capa img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
 .ec-tema { margin: 4px 0 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-title); line-height: 1.2; letter-spacing: .02em; text-wrap: balance; }
 .ec-frase { margin: 0; max-inline-size: 46ch; font-size: var(--ds-text-body); line-height: 1.6; text-wrap: pretty; }
@@ -180,11 +180,10 @@ button.la-seg:focus-visible { outline: 3px solid rgb(var(--el-gold)); outline-of
 .ec-regente strong { font-family: var(--ds-font-heading); font-weight: 500; color: var(--ec-tinta); }
 .ec-prompt { margin: 0; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--mat-latao) 30%, transparent); font-size: var(--ds-text-small); line-height: 1.6; color: rgb(var(--el-muted)); }
 .ec-acao { justify-self: start; text-decoration: none; }
-.ec[data-atual] .ec-acao { box-shadow: var(--mat-latao-bisel), var(--sombra-2); }
 /* Abrir e fechar: o miolo não é mais focável nem lido enquanto a carta está fechada (visibility). */
 
 /* ------------------------------------------------------ carta larga do ano */
-.ee-ano { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px 12px; padding: 16px; border-radius: 16px; border-color: color-mix(in srgb, var(--mat-latao) 60%, transparent); color: rgb(var(--el-text)); text-decoration: none; box-shadow: var(--mat-pedra-bisel), var(--sombra-1); transition: transform var(--ds-duration-press) var(--ds-ease); }
+.ee-ano { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px 12px; color: rgb(var(--el-text)); text-decoration: none; transition: transform var(--ds-duration-press) var(--ds-ease); }
 .ee-ano:active { transform: scale(.99); }
 .ee-ano:focus-visible { outline: 3px solid rgb(var(--el-gold)); outline-offset: 3px; }
 .ee-ano-texto { display: grid; gap: 4px; }

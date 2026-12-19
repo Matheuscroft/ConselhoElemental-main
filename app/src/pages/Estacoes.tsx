@@ -40,16 +40,16 @@ export const Estacoes = () => {
       <EstacaoPalco key={hemisphere} estacoes={seasons} now={now} hemisphere={hemisphere} onHemisphere={setHemisphere} />
       <TemaDoAno now={now} />
       <MetaDaEstacao now={now} />
-      <section className="ee-sec" aria-labelledby={idLinha}>
-        <h3 id={idLinha} className="ee-titulo">A linha do ano</h3>
+      <section className="ee-sec ds-moldura" aria-labelledby={idLinha}>
+        <h2 id={idLinha} className="ds-titulo-ornado">A linha do ano</h2>
         <LinhaDoAno estacoes={seasons} now={now} onIr={(i) => rolarAteCena(i, reduzido)} />
       </section>
-      <section className="ee-sec est-explorar" aria-labelledby={idCartas}>
-        <h3 id={idCartas} className="ee-titulo">Cartas das estações</h3>
+      <section className="ee-sec est-explorar ds-moldura" aria-labelledby={idCartas}>
+        <h2 id={idCartas} className="ds-titulo-ornado">Cartas das estações</h2>
         <CartasDeEstacao key={`${hemisphere}-${current?.start.toISOString()}`} estacoes={seasons} />
       </section>
       <OAno now={now} />
-      <Link className="ee-ano ds-pane" to="/temporal/ano">
+      <Link className="ee-ano ds-moldura" to="/temporal/ano">
         <span className="ee-ano-texto"><strong>Veja sua jornada ao longo do ano</strong><small>Meses, atividades e datas que você quer lembrar.</small></span>
         <LinhaDoAno estacoes={seasons} now={now} mini />
         <ArrowRight className="ee-ano-seta" size={20} aria-hidden="true" />

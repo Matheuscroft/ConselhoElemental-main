@@ -35,13 +35,13 @@ export function CartasDeEstacao({ estacoes }: { readonly estacoes: Estacoes }) {
         return (
           <article
             key={estacao.name}
-            className="ec ds-pane"
+            className="ec"
             data-aberta={aberto || undefined}
             data-atual={atual || undefined}
             data-tom={tom}
             style={{ '--ec-tinta': `var(--element-${elemento})` } as CSSProperties}
           >
-            <h4 className="ec-cabeca">
+            <h3 className="ec-cabeca">
               <button type="button" className="ec-fita elemental-press" aria-expanded={aberto} aria-controls={id} onClick={() => setAberta(aberto ? null : estacao.name)}>
                 {imagem ? <img className="ec-mini" src={imagem.src} alt="" loading="lazy" decoding="async" draggable={false} style={capa} /> : <span className="ec-mini" aria-hidden="true" />}
                 <span className="ec-titulos">
@@ -51,7 +51,7 @@ export function CartasDeEstacao({ estacoes }: { readonly estacoes: Estacoes }) {
                 <SeloElemental element={elemento} diametro={28} decorativo />
                 <ChevronDown className="ec-seta" size={18} aria-hidden="true" />
               </button>
-            </h4>
+            </h3>
             <div id={id} className="elemental-reveal-panel ec-corpo" data-open={aberto}>
               <div className="elemental-reveal-inner">
                 <div className="ec-miolo">

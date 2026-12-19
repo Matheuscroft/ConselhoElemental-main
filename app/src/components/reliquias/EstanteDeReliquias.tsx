@@ -31,9 +31,9 @@ export function EstanteDeReliquias({ now }: { now: Date }) {
   const tem = itens.filter((i) => i.vezes > 0).length;
 
   return (
-    <section ref={secao} id="grimoire-reliquias" tabIndex={-1} className="rq-estante" data-chegou={chegou || undefined} aria-labelledby="grimoire-reliquias-titulo">
-      <div className="ds-secao"><h2 id="grimoire-reliquias-titulo">Relíquias</h2><span className="ds-contagem">{tem} de {itens.length}</span></div>
-      <p className="ds-nota">A cada sete dias seguidos, o baú da Ofensiva traz uma. {frase}</p>
+    <section ref={secao} id="grimoire-reliquias" tabIndex={-1} className="rq-estante ds-moldura" data-chegou={chegou || undefined} aria-labelledby="grimoire-reliquias-titulo">
+      <h2 id="grimoire-reliquias-titulo" className="ds-titulo-ornado">Relíquias</h2>
+      <p className="ds-nota"><span className="ds-contagem rq-contagem">{tem} de {itens.length}</span> A cada sete dias seguidos, o baú da Ofensiva traz uma. {frase}</p>
       <div className="rq-armario">
         {COLUNAS.map(([elemento, nome], coluna) => (
           <div key={elemento} className="rq-coluna" data-element={elemento}>

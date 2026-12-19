@@ -47,7 +47,7 @@ function Capitulo({ capitulo, numero, atual, carta }: { capitulo: CapituloDeriva
   const primeiraAberta = capitulo.estado === 'aberto' ? capitulo.provas.find((p) => !p.feita)?.id : undefined;
   const status = capitulo.estado === 'selado' ? 'Selado' : capitulo.estado === 'aberto' ? `${capitulo.feitas} de ${capitulo.total} provas` : 'Adormecido';
   return <li>
-    <details className="ds-pane diario-cap" data-estado={capitulo.estado} open={atual} style={{ '--diario-cor': COR_DA_VOZ(capitulo.voz) } as CSSProperties}>
+    <details className="diario-cap" data-estado={capitulo.estado} open={atual} style={{ '--diario-cor': COR_DA_VOZ(capitulo.voz) } as CSSProperties}>
       <summary>
         <Hexagono capitulo={capitulo} />
         <span className="diario-cap-titulo">
@@ -72,8 +72,8 @@ export function DiarioDoAprendiz() {
   const resumo = diario.atual === null
     ? 'Os cinco capítulos estão selados. O Diário fica com você.'
     : `Capítulo ${diario.numeroAtual} de 5 · ${diario.feitas} de ${diario.total} provas`;
-  return <section id="grimoire-diario" tabIndex={-1} className="diario" aria-labelledby="diario-titulo">
-    <div className="ds-secao"><h2 id="diario-titulo">Diário do Aprendiz</h2></div>
+  return <section id="grimoire-diario" tabIndex={-1} className="diario ds-moldura" aria-labelledby="diario-titulo">
+    <h2 id="diario-titulo" className="ds-titulo-ornado">Diário do Aprendiz</h2>
     <p className="ds-nota">Aprenda o app em cinco capítulos.</p>
     <div className="diario-progresso" role="img" aria-label={`${diario.feitas} de ${diario.total} provas cumpridas`}>
       <div className="diario-losangos" aria-hidden="true">

@@ -64,7 +64,7 @@ function BlocoTrilha() {
       {fase === 'tocando'
         ? <Acao aoClicar={parar}>Parar a trilha</Acao>
         : <Acao primaria aoClicar={() => { void tocar(); }}>{fase === 'carregando' ? 'Carregando…' : 'Tocar a trilha'}</Acao>}
-      <div className="lab-campo" role="group" aria-label="Hastes dos elementos">
+      <div className="ds-campo lab-campo" role="group" aria-label="Hastes dos elementos">
         <span className="lab-rotulo">Hastes</span>
         <div className="lab-segmentos">
           {HASTES.map((h) => (

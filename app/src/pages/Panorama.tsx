@@ -59,12 +59,12 @@ function PanoramaWorkspace() {
   } />
   <CenaPanorama>
 
-    <section className="panorama-overview" aria-labelledby="panorama-overview-title">
-      <h2 id="panorama-overview-title">Seu panorama atual</h2><p>Totais atuais da sua jornada, sem filtro de período.</p>
-      {/* The one real pane of glass of the screen (.ds-glass-float, no blur of its own), lit from behind by the week's element. */}
+    <section className="panorama-overview ds-moldura" aria-labelledby="panorama-overview-title">
+      <h2 id="panorama-overview-title" className="ds-titulo-ornado">Seu panorama atual</h2><p>Totais atuais da sua jornada, sem filtro de período.</p>
+      {/* A roda e os quatro totais moram na moldura; a luz do elemento da semana fica atrás da roda. */}
       <div className="ast-resumo">
         <span className="ast-resumo-luz" aria-hidden="true" />
-        <div className="ast-painel ds-glass-float" data-luz>
+        <div className="ast-painel">
           {hasScores ? <>
             <RodaPanorama pontuacoes={elementScores} sol={sol} />
             <p className="ast-legenda"><span>Sol em <strong>{sol.name}</strong></span><span>{destaque ? <>Em destaque: <strong>{ELEMENTS[destaque.elementId].name}</strong></> : null}</span></p>
@@ -80,11 +80,11 @@ function PanoramaWorkspace() {
     </section>
 
     <Tabs defaultValue="evolution" className="panorama-tabs">
-      <TabsList aria-label="Leituras do Panorama"><TabsTrigger value="evolution">Evolução</TabsTrigger><TabsTrigger value="distribution">Equilíbrio</TabsTrigger><TabsTrigger value="elements">Elementos</TabsTrigger></TabsList>
+      <TabsList className="ds-abas-guia" aria-label="Leituras do Panorama"><TabsTrigger value="evolution">Evolução</TabsTrigger><TabsTrigger value="distribution">Equilíbrio</TabsTrigger><TabsTrigger value="elements">Elementos</TabsTrigger></TabsList>
       <TabsContent value="evolution">
-        <section className="panorama-panel ds-pane" aria-labelledby="panorama-evolution-title">
-          <div className="panorama-panel-heading"><div><h2 id="panorama-evolution-title">Seu ritmo ao longo dos dias</h2><p>Pontuação registrada por dia</p></div>
-            <div className="ds-segmento" role="group" aria-label="Período da evolução">{(['week', 'month', 'year'] as const).map(range => <button key={range} type="button" aria-pressed={timeRange === range} onClick={() => setTimeRange(range)}>{range === 'week' ? '7 dias' : range === 'month' ? '30 dias' : '365 dias'}</button>)}</div>
+        <section className="panorama-panel ds-moldura" aria-labelledby="panorama-evolution-title">
+          <div className="panorama-panel-heading"><h2 id="panorama-evolution-title" className="ds-titulo-ornado">Seu ritmo ao longo dos dias</h2><p>Pontuação registrada por dia</p>
+            <div className="abas-pagina panorama-periodo" role="group" aria-label="Período da evolução">{(['week', 'month', 'year'] as const).map(range => <button key={range} type="button" aria-pressed={timeRange === range} onClick={() => setTimeRange(range)}>{range === 'week' ? '7 dias' : range === 'month' ? '30 dias' : '365 dias'}</button>)}</div>
           </div>
           <p className="panorama-period-caption" aria-live="polite">{new Date(historyData[0].stamp).toLocaleDateString('pt-BR')} a {new Date(historyData[historyData.length - 1].stamp).toLocaleDateString('pt-BR')} · {series.recordedCount} {series.recordedCount === 1 ? 'registro' : 'registros'} com pontuação</p>
           {series.recordedCount > 0 ? <>
@@ -95,7 +95,7 @@ function PanoramaWorkspace() {
         </section>
       </TabsContent>
       <TabsContent value="distribution">
-        <section className="panorama-panel ds-pane" aria-labelledby="panorama-distribution-title"><h2 id="panorama-distribution-title">Seu equilíbrio elemental</h2><p className="panorama-note">Distribuição atual dos pontos. Não é uma meta nem uma distribuição histórica por período.</p>
+        <section className="panorama-panel ds-moldura" aria-labelledby="panorama-distribution-title"><h2 id="panorama-distribution-title" className="ds-titulo-ornado">Seu equilíbrio elemental</h2><p className="panorama-note">Distribuição atual dos pontos. Não é uma meta nem uma distribuição histórica por período.</p>
           <div className="panorama-balance">
             {hasScores ? <div className="panorama-donut" aria-hidden="true"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={pieData} cx="50%" cy="50%" innerRadius={68} outerRadius={90} paddingAngle={3} dataKey="value" isAnimationActive={false}>{pieData.map(entry => <Cell key={entry.name} fill={entry.color} />)}</Pie><Tooltip contentStyle={tooltipStyle} itemStyle={tooltipItemStyle} labelStyle={tooltipLabelStyle} formatter={(value, name) => [`${format(Number(value))} pts`, String(name)]} separator=": " /></PieChart></ResponsiveContainer></div>
               : <VazioPanorama className="panorama-balance-empty"><p>A distribuição aparece quando houver pontuação elemental.</p></VazioPanorama>}
@@ -103,10 +103,10 @@ function PanoramaWorkspace() {
           </div>
         </section>
       </TabsContent>
-      <TabsContent value="elements"><section aria-labelledby="panorama-elements-title"><h2 id="panorama-elements-title">Conheça cada elemento</h2><p className="panorama-note">Abra um elemento para explorar o que ele representa e acessar suas áreas.</p><div className="panorama-elements">{elementScores.map(score => <ElementReading key={score.elementId} {...score} />)}</div></section></TabsContent>
+      <TabsContent value="elements"><section className="ds-moldura" aria-labelledby="panorama-elements-title"><h2 id="panorama-elements-title" className="ds-titulo-ornado">Conheça cada elemento</h2><p className="panorama-note">Abra um elemento para explorar o que ele representa e acessar suas áreas.</p><div className="panorama-elements">{elementScores.map(score => <ElementReading key={score.elementId} {...score} />)}</div></section></TabsContent>
     </Tabs>
 
-    <section className="panorama-completions" aria-labelledby="panorama-completions-title"><div><h2 id="panorama-completions-title">Encargos concluídos por elemento</h2><p>Contagem dos Encargos atualmente marcados como concluídos, sem filtro de período.</p></div>
+    <section className="panorama-completions ds-moldura" aria-labelledby="panorama-completions-title"><div><h2 id="panorama-completions-title" className="ds-titulo-ornado">Encargos concluídos por elemento</h2><p>Contagem dos Encargos atualmente marcados como concluídos, sem filtro de período.</p></div>
       <ul>{taskByElement.map(entry => <li key={entry.elementId}><ElementIcon element={entry.elementId} size={22} /><span>{entry.element}</span><strong>{entry.count}</strong><span className="panorama-task-meter" aria-hidden="true"><span style={{ width: `${entry.count / maxTasks * 100}%`, backgroundColor: entry.color }} /></span></li>)}</ul>
       <Link to="/rituais">Consultar Encargos<ArcaneIcon name="ritual" size={18} /></Link>
     </section>

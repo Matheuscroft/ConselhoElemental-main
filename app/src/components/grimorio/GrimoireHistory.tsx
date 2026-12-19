@@ -55,8 +55,8 @@ export function GrimoireHistory({ entries, now }: { entries: GrimoireEntry[]; no
   const clear = () => { setQuery(''); setKind('all'); setPeriod('all'); setElement(null); setLimit(20); };
   const alternar = (chave: string) => setFechados(atual => { const proximo = new Set(atual); if (!proximo.delete(chave)) proximo.add(chave); return proximo; });
   const tipos = [['all', 'Todos'], ...Object.entries(LABELS)] as ReadonlyArray<readonly ['all' | HistoryKind, string]>;
-  return <section ref={secaoRef} id="grimoire-history" tabIndex={-1} className="grimoire-history" aria-labelledby="grimoire-history-title" data-chegou={chegou}>
-    <div className="ds-secao"><h2 id="grimoire-history-title">Memórias da jornada</h2></div>
+  return <section ref={secaoRef} id="grimoire-history" tabIndex={-1} className="grimoire-history ds-moldura" aria-labelledby="grimoire-history-title" data-chegou={chegou}>
+    <h2 id="grimoire-history-title" className="ds-titulo-ornado">Memórias da jornada</h2>
     <p className="ds-nota">Encontre suas atividades e os resultados registrados.</p>
     {recente.recordedCount > 0 && <GraficoRecente dias={recente.days} chegou={chegou} />}
     {entries.length > 0 && <div className="grimoire-history-controls"><label className="ds-campo" data-tipo="busca"><ArcaneIcon name="buscar" size={18} /><span className="sr-only">Buscar no histórico</span><input type="search" value={query} onChange={event => { setQuery(event.target.value); setLimit(20); }} placeholder="Buscar uma atividade…" /></label><div className="grimoire-history-filters"><SeletorElemento valor={element} opcional rotulo="Filtrar por elemento" onChange={id => { setElement(id); setLimit(20); }} /><Segmento rotulo="Tipo de atividade" valor={kind} opcoes={tipos} onChange={id => { setKind(id); setLimit(20); }} /><Segmento rotulo="Período" valor={period} opcoes={PERIODOS} onChange={id => { setPeriod(id); setLimit(20); }} /></div><p className="ds-nota" role="status">{filtered.length} {filtered.length === 1 ? 'registro encontrado' : 'registros encontrados'}</p></div>}
