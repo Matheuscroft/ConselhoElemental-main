@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { ChevronDown, X, ArrowLeft, Archive, ArchiveRestore, Check, Clock, ClipboardCopy, FileText, Flame, MoreHorizontal, PauseCircle, PencilLine, Play, Plus, SkipForward, Undo2 } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
@@ -46,7 +46,8 @@ export function Botica() {
   const [recem, setRecem] = useState<string | null>(null);
   useEffect(() => { if (!recem) return; const t = window.setTimeout(() => setRecem(null), 1300); return () => window.clearTimeout(t); }, [recem]);
   const [aviso, setAviso] = useState({ texto: '', erro: false });
-  const [edicao, setEdicao] = useState<{ id?: string; rascunho: Rascunho } | null>(null);
+  /** `receitaId`: o item novo nasce de uma receita da Enfermaria e volta ligado a ela (ADR-020, fase 2). */
+  const [edicao, setEdicao] = useState<{ id?: string; rascunho: Rascunho; receitaId?: string } | null>(null);
   const [compra, setCompra] = useState<{ itemId: string; valor: string } | null>(null);
   const [ajuste, setAjuste] = useState<{ itemId: string; valor: string } | null>(null);
   const [outroHorario, setOutroHorario] = useState<{ itemId: string; doseId: string; hora: string } | null>(null);
@@ -56,6 +57,15 @@ export function Botica() {
   const [diaSel, setDiaSel] = useState<string>('');
   const [params, setParams] = useSearchParams();
   const aba = params.get('aba') === 'meus' ? 'meus' as const : 'hoje' as const;
+  const navegar = useNavigate();
+  // Vindo de "Cadastrar na Botica" numa receita: o endereço leva só o id dela, e o assistente abre uma vez.
+  const receitaPedida = params.get('receita');
+  const receitaExiste = useAppStore(state => Boolean(receitaPedida && state.saudeRegistros.some(r => r.id === receitaPedida && r.kind === 'receita')));
+  useEffect(() => {
+    if (!receitaPedida) return;
+    if (receitaExiste) setEdicao({ rascunho: rascunhoNovo(), receitaId: receitaPedida });
+    setParams(atual => { const proximo = new URLSearchParams(atual); proximo.delete('receita'); return proximo; }, { replace: true });
+  }, [receitaPedida, receitaExiste, setParams]);
   const avisos = useAvisosDoAparelho();
   const tira = useRef<HTMLDivElement>(null);
   const abridor = useRef<HTMLElement | null>(null);
@@ -121,6 +131,7 @@ export function Botica() {
       const movimento = movimentoDeEstoque(edicao.rascunho, !edicao.id);
       if (movimento?.tipo === 'compra') store.addBoticaPurchase(salvo.id, movimento.quantidade);
       else if (movimento) store.adjustBoticaStock(salvo.id, movimento.quantidade);
+      if (edicao.receitaId) { store.ligarItemNaReceita(edicao.receitaId, salvo.id); setEdicao(null); navegar('/enfermaria?aba=papeis'); return; }
       setEdicao(null); setAviso({ texto: `${salvo.nome} salvo.`, erro: false });
     } catch (error) { return erroDe(error); }
   };

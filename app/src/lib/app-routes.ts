@@ -1,7 +1,7 @@
 import {
   Sparkles, CheckSquare, Flame, Dumbbell, Swords, Mountain, Calendar, Library,
   Orbit, GalleryHorizontalEnd, Dice6, Bot, Shield, Moon, Leaf, Plus, Map as MapIcon, BarChart3, History, Activity,
-  CalendarDays, CalendarRange, CalendarClock, FlaskConical, GlassWater, BookMarked, GraduationCap, Languages, Waves, Briefcase, BedDouble, CookingPot, Vault, Flower, type LucideIcon,
+  CalendarDays, CalendarRange, CalendarClock, FlaskConical, GlassWater, BookMarked, GraduationCap, HeartHandshake, Stethoscope, Languages, Waves, Briefcase, BedDouble, CookingPot, Vault, Flower, Palette, type LucideIcon,
 } from 'lucide-react';
 
 export type RouteGroup = 'Núcleo' | 'Tempo e ciclos' | 'Treino' | 'Domínios';
@@ -45,6 +45,9 @@ export const APP_ROUTES: AppRoute[] = [
   { id: 'cofre', label: 'Cofre', path: '/cofre', group: 'Domínios', icon: Vault, description: 'Contas, dívidas e quanto sobra', mobile: 'more' },
   { id: 'biblioteca', label: 'Biblioteca', path: '/biblioteca', group: 'Domínios', icon: BookMarked, description: 'Seus livros e leituras', mobile: 'more' },
   { id: 'idiomas', label: 'Idiomas', path: '/idiomas', group: 'Domínios', icon: Languages, description: 'Estudo e mapa de cada idioma', mobile: 'more' },
+  { id: 'enfermaria', label: 'Enfermaria', path: '/enfermaria', group: 'Domínios', icon: Stethoscope, description: 'Corpo, consultas e exames', mobile: 'more' },
+  { id: 'atelie', label: 'Ateliê', path: '/atelie', group: 'Domínios', icon: Palette, description: 'Artes, musas e prática', mobile: 'more' },
+  { id: 'lacos', label: 'Laços', path: '/lacos', group: 'Domínios', icon: HeartHandshake, description: 'Família, amigos e rolês', mobile: 'more' },
   { id: 'liceu', label: 'Liceu', path: '/liceu', group: 'Domínios', icon: GraduationCap, description: 'Cursos e estudos', mobile: 'more' },
   { id: 'jornadas', label: 'Jornadas', path: '/jornadas', group: 'Tempo e ciclos', icon: Swords, description: 'Metas em etapas, médio prazo', sidebar: true, mobile: 'more' },
   { id: 'grandes-obras', label: 'Grandes Obras', path: '/grandes-obras', group: 'Tempo e ciclos', icon: Mountain, description: 'Projetos longos, em capítulos', sidebar: true, mobile: 'more' },

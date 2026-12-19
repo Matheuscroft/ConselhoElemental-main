@@ -8,6 +8,8 @@ import { SPORT_ACTIVITIES } from '@/constants/sport-activities';
 import { YOGA_POSES } from '@/constants/yoga-poses';
 import { STRENGTH_TRAINING_EXERCISES } from '@/constants/strength-training-exercises';
 import { stableExerciseId } from '@/lib/workout/global-catalog';
+import { pesosDoCatalogo } from '@/lib/workout/pesos-musculares';
+import { distribuicaoDosPesos } from '@/lib/workout/exercise-muscles';
 import type { Exercise, ExerciseMeasureMode, MuscleContribution, MuscleGroupId, UUIDv4, WorkoutExercise, WorkoutExerciseCategory, WorkoutExerciseSource } from '@/types/workout';
 
 const MUSCLE_PERCENTAGE_UNITS = 10000;
@@ -27,6 +29,16 @@ const MUSCLE_GROUP_ORDER: MuscleGroupId[] = [
   'calves',
   'adductors',
   'lower_back',
+  // Antes ficavam de fora e a distribuição caía em "core 100%" (ADR-021).
+  'obliques',
+  'tibialis',
+  'serratus',
+  'upper_chest',
+  'sternal_chest',
+  'front_delts',
+  'side_delts',
+  'rear_delts',
+  'hip_flexors',
 ];
 
 const sanitizeNonNegative = (value: number | undefined | null, fallback = 0): number => {
@@ -337,8 +349,19 @@ const DEFINITIONS: ReadonlyMap<string, WorkoutExercise> = new Map([...DEFAULT_WO
 export const catalogDefinition = (readableId: string): WorkoutExercise | undefined => DEFINITIONS.get(readableId);
 
 /** The catalog the screens use: one stable id per exercise, `legacyId` keeps the readable id. */
+/**
+ * A distribuição de cada exercício do catálogo sai dos pesos do ADR-021 (série fracionada), no lugar dos moldes
+ * antigos; é o que as barras mostram e o que um treino novo copia.
+ */
+const distribuicaoDoCatalogo = (exercise: { id: string; family?: string; muscleDistribution: MuscleContribution[] }): MuscleContribution[] => {
+  const pesos = pesosDoCatalogo(exercise.id, exercise.family);
+  const distribuicao = pesos ? distribuicaoDosPesos(pesos) : [];
+  return distribuicao.length ? distribuicao : structuredClone(exercise.muscleDistribution);
+};
+
 export const GLOBAL_CATALOG: readonly Exercise[] = [...DEFINITIONS.values()].map(({ category, ...exercise }) => ({
   ...structuredClone(exercise), id: stableExerciseId(exercise.id) as UUIDv4, legacyId: exercise.id, modality: category,
+  muscleDistribution: distribuicaoDoCatalogo(exercise),
 }) as Exercise);
 
 /** The catalog, then what the person created. */

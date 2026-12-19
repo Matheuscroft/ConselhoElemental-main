@@ -243,6 +243,30 @@ export function createOficioSlice(set: StoreSet, get: StoreGet) {
       return fechado;
     },
 
+    /**
+     * Um turno lançado depois, sem bater o ponto (um show, uma aula dada): o dia, a hora em que começou e quantos minutos durou.
+     * Vale como o ponto: tira o previsto do dia e o dia se refaz. É o que o Ateliê usa quando um evento "foi trabalho".
+     */
+    registrarTurnoAvulso: (oficioId: string, dia: string, inicio: string, minutos: number): TurnoRegistrado => {
+      const oficio = oficioDe(oficioId);
+      if (!oficio) throw new Error('Ofício não encontrado.');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dia) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(inicio)) throw new Error('Dia ou hora inválidos.');
+      if (!Number.isInteger(minutos) || minutos < 1 || minutos > 1440) throw new Error('Informe os minutos trabalhados.');
+      if (dia < oficio.cadastro) throw new Error('Esse dia é anterior ao cadastro do ofício.');
+      if (oficio.encerramento && dia > oficio.encerramento) throw new Error('Esse ofício já estava encerrado nesse dia.');
+      const entrada = new Date(`${dia}T${inicio}:00`);
+      const turno: TurnoRegistrado = { id: crypto.randomUUID(), oficioId, dia, entrada: entrada.toISOString(), saida: new Date(entrada.getTime() + minutos * 60000).toISOString(), pausas: [], origem: 'ponto' };
+      const habit = findOficioHabit(get().habits, oficioId);
+      const previstos = get().workShifts.filter(item => item.oficioId === oficioId && item.dia === dia && item.origem === 'previsto');
+      if (previstos.length) {
+        set(state => ({ workShifts: state.workShifts.filter(item => !previstos.some(previsto => previsto.id === item.id)) }));
+        if (habit && isHabitCompletedOnDate(habit, dataDaChave(dia))) get().uncompleteHabit(habit.id, dataDaChave(dia));
+      }
+      set(state => ({ workShifts: [...state.workShifts, turno] }));
+      acertarDia(oficioId, dia);
+      return turno;
+    },
+
     /** Apagar um turno registrado refaz o dia (ou desfaz a conclusão, se nada sobrar). */
     removeTurnoRegistrado: (id: string) => {
       const turno = get().workShifts.find(item => item.id === id);

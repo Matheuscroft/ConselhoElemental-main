@@ -33,7 +33,10 @@ import { createMetasDoCeuSlice } from './app/metas-do-ceu';
 import { createAstrologiaSlice } from './app/astrologia';
 import { createCofreSlice } from './app/cofre';
 import { createLiceuSlice } from './app/liceu';
+import { createAtelieSlice } from './app/atelie';
 import { createChakrasSlice } from './app/chakras';
+import { createLacosSlice } from './app/lacos';
+import { createEnfermariaSlice } from './app/enfermaria';
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -85,7 +88,10 @@ export const useAppStore = create<AppState>()(
       ...createAstrologiaSlice(set),
       ...createCofreSlice(set, get),
       ...createLiceuSlice(set, get),
+      ...createAtelieSlice(set, get),
       ...createChakrasSlice(set),
+      ...createLacosSlice(set, get),
+      ...createEnfermariaSlice(set, get),
     });
     },
     {
@@ -102,6 +108,7 @@ export const useAppStore = create<AppState>()(
           || JSON.stringify(deriveActions(carried, state.habits ?? [])) !== JSON.stringify(state.actions ?? [])) state.refreshDerived();
         state.renomearCicloDoCaldeirao();
         state.acertarLiceu();
+        state.acertarAtelie();
       },
       partialize: (state) => ({
         executionLogs: state.executionLogs,
@@ -141,6 +148,12 @@ export const useAppStore = create<AppState>()(
         leiturasDosChakras: state.leiturasDosChakras,
         liceuItens: state.liceuItens,
         liceuRegistros: state.liceuRegistros,
+        lacosItens: state.lacosItens,
+        lacosMomentos: state.lacosMomentos,
+        saudeItens: state.saudeItens,
+        saudeRegistros: state.saudeRegistros,
+        atelieItens: state.atelieItens,
+        atelieRegistros: state.atelieRegistros,
       }),
     }
   )

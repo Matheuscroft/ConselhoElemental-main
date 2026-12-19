@@ -2,12 +2,14 @@ import { useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronDown, Pencil, Play } from 'lucide-react';
 import { toast } from 'sonner';
-import { FitnessButton, FitnessPageShell, WorkoutPreviewHero, MuscleBars } from '@/components/fitness-kit';
+import { FitnessButton, FitnessPageShell, WorkoutPreviewHero } from '@/components/fitness-kit';
+import { PerfilDoExercicio } from '@/components/fitness-kit/perfil-do-exercicio';
 import { MidiaDoExercicio } from '@/components/fitness-kit/midia-exercicio';
 import { TreinoBarraAcao } from '@/components/fitness-kit/treino-barra';
 import { TreinoCena } from '@/components/fitness-kit/treino-cena';
 import { NumeroQueConta } from '@/components/fitness-kit/treino-numero';
 import '@/components/fitness-kit/treino-uau.css';
+import { LembreteNoTreino } from '@/components/enfermaria/LembreteNoTreino';
 import { NativeTemplateDialog } from '@/components/workout/NativeTemplateDialog';
 import { useWorkoutStore } from '@/stores/workoutStore';
 import { resolveExerciseMedia } from '@/lib/workout/exercise-media';
@@ -49,6 +51,7 @@ export function NativeWorkoutPreview({ template }: { template: WorkoutTemplate }
     <div className="treino-corpo">
       {template.scheduledAt && <p className="treino-corpo-nota treino-entra" style={indice(2)}>Planejado para {new Date(template.scheduledAt).toLocaleDateString('pt-BR')}</p>}
       {reward && <p className="treino-corpo-nota treino-entra" style={indice(2)}>Estimativa das séries planejadas. Sua recompensa usa apenas o que você concluir.</p>}
+      <LembreteNoTreino templates={[template]} className="treino-entra" />
       <h2 className="treino-secao treino-entra" style={indice(3)}>Seu programa</h2>
       <p className="treino-corpo-nota treino-entra" style={indice(3)}>Abra um exercício para ver os detalhes.</p>
       <div className="treino-lista">{rows.map(({ exercise, definition, media }, index) => <details key={exercise.id} className="treino-runa ds-pane treino-entra" style={indice(index + 3)} open={rows.length === 1}>
@@ -64,7 +67,7 @@ export function NativeWorkoutPreview({ template }: { template: WorkoutTemplate }
             <ol className="divide-y divide-white/10">{exercise.sets.map(set => <li key={set.id} className="py-3 text-base text-fitness-text-soft">{set.setNumber}. {set.measureMode === 'reps' ? `${set.targetReps ?? 0} repetições` : `${((set.targetDurationSeconds ?? 0) / 60).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} min`}{set.targetLoadKg ? ` · ${set.targetLoadKg} kg` : ''}<span className="block text-sm text-fitness-muted">{set.restSeconds ?? 0}s de descanso</span></li>)}</ol>
             {!!definition?.instructions.length && <div><h4 className="font-sans text-base font-semibold">Como executar</h4><ol className="mt-2 list-inside list-decimal space-y-2 text-sm leading-relaxed text-fitness-muted">{definition.instructions.map((step, stepIndex) => <li key={stepIndex}>{step}</li>)}</ol></div>}
             {exercise.notes && <p className="whitespace-pre-wrap break-words text-sm text-fitness-muted">{exercise.notes}</p>}
-            <MuscleBars distribution={exercise.muscleDistributionOverride ?? exercise.muscleDistribution ?? []} emptyMessage="Perfil muscular não informado." />
+            <PerfilDoExercicio definicao={definition} instancia={exercise} modalidade={exercise.modality ?? definition?.modality ?? template.modality} />
           </div>
         </details>)}</div>
       {active && !sameSession && <FitnessButton variant="secondary" className="mt-5 w-full" onClick={() => navigate(`/fitness/ativo/${active.id}`)}>Retomar treino em andamento</FitnessButton>}

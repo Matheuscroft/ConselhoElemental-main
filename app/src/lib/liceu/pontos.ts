@@ -6,6 +6,9 @@
  *
  * Divisão por disciplina: 70% Ar › Estudos e 30% a área do tema. Divide o total, não soma. Tema de Ar fica todo em
  * Estudos. Vale para a aula, para a sessão de estudo e para os encargos da disciplina. Puro: só constantes.
+ *
+ * Disciplina ligada a uma arte do Ateliê (ADR-022, regra 9 do ADR-018; Matheus, 18/12/2026): a divisão inverte, 70% Fogo › Arte
+ * (na subárea da arte) e 30% Ar › Estudos. Vale para a aula e para os encargos; a sessão de estudo ou prática é paga no Ateliê.
  */
 import { EFFORT_MULTIPLIERS } from '../../constants/effort';
 import { AREAS_WITH_SUBAREAS } from '../../constants/areas-with-subareas';
@@ -17,6 +20,9 @@ export const PONTOS_POR_HORA_DE_AULA = 10;
 export const BASE_DA_SESSAO = 5;
 export const REGRA_DO_LICEU = 'liceu-v1';
 export const PARTE_DE_ESTUDOS = 0.7;
+/** A parte da aula de uma disciplina ligada a uma arte que vai para Fogo › Arte. */
+export const PARTE_DA_ARTE = 0.7;
+const AREA_DA_ARTE = 'area-arte';
 
 export const milesimos = (valor: number) => Math.round(valor * 1000) / 1000;
 
@@ -29,8 +35,15 @@ export function pontosDaAula(minutos: number, esforco: Esforco | number): number
 const elementoDaArea = (areaId: string) => AREAS_WITH_SUBAREAS.find(area => area.id === areaId)?.elementId;
 
 /** Os pontos de uma disciplina repartidos: Estudos primeiro, depois a área do tema quando ela é de outro elemento. */
-export function dividirPorTema(pontos: number, areaTema: string | undefined, subarea: string | null): XpShare[] {
+export function dividirPorTema(pontos: number, areaTema: string | undefined, subarea: string | null, arteSubarea?: string): XpShare[] {
   if (!(pontos > 0)) return [];
+  if (arteSubarea) {
+    const fogo = milesimos(pontos * PARTE_DA_ARTE);
+    return [
+      { areaId: AREA_DA_ARTE, subareaId: arteSubarea, elementId: 'fogo', xp: fogo },
+      { areaId: AREA_ESTUDOS, subareaId: subarea, elementId: 'ar', xp: milesimos(pontos - fogo) },
+    ];
+  }
   const elemento = areaTema ? elementoDaArea(areaTema) : undefined;
   if (!areaTema || !elemento || elemento === 'ar' || areaTema === AREA_ESTUDOS) return [{ areaId: AREA_ESTUDOS, subareaId: subarea, elementId: 'ar', xp: milesimos(pontos) }];
   const estudos = milesimos(pontos * PARTE_DE_ESTUDOS);

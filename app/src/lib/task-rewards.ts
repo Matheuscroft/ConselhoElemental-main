@@ -40,7 +40,7 @@ export function withTaskXpUpdate<T extends { tasks?: Task[]; user?: User; action
         // Encargos and steps pay their points 1:1, like ciclos, plus the Faísca de Fogo (Matheus, 01/12/2026).
         const amount = valuable && leaf && Object.hasOwn(keys, element) && typeof points === 'number' && Number.isFinite(points) ? Math.max(0, Math.round(points)) : 0;
         reward = amount > 0 ? { amount, points: amount, fireSpark: fireSparkOf(amount), ...(planned ? { airPlan: airPlanOf(amount) } : {}), elementId: element, ruleset: 'ritual-leaf-xp-v1', ...(kept ? { guardado: true } : {}) } : { amount, elementId: element, ruleset: 'ritual-leaf-xp-v1' };
-        const shares = amount > 0 && !kept && liceu ? dividirPorTema(amount, liceu.areaTema, liceu.subarea) : [];
+        const shares = amount > 0 && !kept && liceu ? dividirPorTema(amount, liceu.areaTema, liceu.subarea, liceu.arteSub) : [];
         if (shares.length > 1) { reward = { ...reward, xpShares: shares }; shares.forEach(share => { user[keys[share.elementId]] += share.xp; }); }
         else if (amount > 0 && !kept) user[keys[element]] += amount;
         completedAt = item.completedAt ?? new Date();

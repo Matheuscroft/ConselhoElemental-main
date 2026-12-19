@@ -5,6 +5,8 @@ import { AppLayout } from '@/components/layout';
 import { BlocoDaDisciplina, Colar } from '@/components/liceu/BlocoDaDisciplina';
 import { CalendarioDoCurso, Historico, RegrasDeAprovacao } from '@/components/liceu/CalendarioDoCurso';
 import { ParaRevisar } from '@/components/liceu/Conteudos';
+import { Formacao } from '@/components/liceu/Formacao';
+import { useDescartarFotos } from '@/components/liceu/Documentos';
 import { JanelaDoCurso } from '@/components/liceu/JanelaDoCurso';
 import { dataCurta, tentar } from '@/components/liceu/comum';
 import { SITUACOES_DA_DISCIPLINA, SITUACOES_DO_CURSO, cursosDe, disciplinasDe, periodosDe, progressoDoCurso, tipoDe, type Curso, type Disciplina, type Periodo } from '@/lib/liceu/tipos';
@@ -19,6 +21,7 @@ export function LiceuCurso() {
   const curso = itens.find((item): item is Curso => item.kind === 'curso' && item.id === cursoId);
   const [editando, setEditando] = useState(false), [mensagem, setMensagem] = useState('');
   const navigate = useNavigate();
+  const descartarFotos = useDescartarFotos();
   const loja = useAppStore.getState();
 
   const volta = <nav aria-label="Navegação do Liceu"><Link className="ds-elo" to="/liceu"><ArrowLeft size={16} aria-hidden="true" />Liceu</Link></nav>;
@@ -80,10 +83,11 @@ export function LiceuCurso() {
       <CalendarioDoCurso curso={curso} />
       <RegrasDeAprovacao curso={curso} />
       <Historico curso={curso} />
+      <Formacao curso={curso} />
 
       <button type="button" className="ds-elo" onClick={() => {
         if (!window.confirm(`Apagar ${curso.nome}, as disciplinas e a grade? Os pontos já ganhos ficam e os encargos continuam na lista.`)) return;
-        loja.removerCurso(curso.id); navigate('/liceu');
+        loja.removerCurso(curso.id); descartarFotos(curso.documentos ?? []); navigate('/liceu');
       }}>Apagar o curso</button>
     </div>
     <JanelaDoCurso aberta={editando} curso={curso} aoFechar={() => setEditando(false)} aoSalvar={() => setEditando(false)} />

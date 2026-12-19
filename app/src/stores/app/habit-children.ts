@@ -1,4 +1,5 @@
 /** Subciclos dos ciclos: conclusão, ordem, promoção e a soma da árvore. */
+import { podeConcluirLacos } from './lacos';
 import { completionDateKey, completionDay } from '@/lib/cycles/completion-day';
 import { applyCycleXpDelta } from '@/lib/cycles/reward-ledger';
 import { fireSparkOf } from '@/lib/domain/ledger';
@@ -303,11 +304,18 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
         if (!targetHabit) return 0;
         // Liceu (ADR-018): the day's completion comes from the recorded classes and study minutes, not from this engine.
         if (targetHabit.sourceModule === 'modulo_liceu') return get().concluirCicloDoLiceu(targetHabit, completionAt, timeSpentMinutes, !!metadata?.timedSeconds);
+        // Ateliê (ADR-022): the same, one cycle per art.
+        if (targetHabit.sourceModule === 'modulo_atelie') return get().concluirCicloDoAtelie(targetHabit, completionAt, timeSpentMinutes, !!metadata?.timedSeconds);
         // Cofre (ADR-016): a bill's cycle is done once per due date, not once per day (two may be paid on the same day).
         const conta = targetHabit.sourceModule === 'modulo_cofre' && targetHabit.sourceRefId !== REVISAO && cicloDoCofre(state.habits, targetHabit.sourceRefId ?? '')?.id === habitId
           ? state.cofreItens.find((item) => item.id === targetHabit.sourceRefId) : undefined;
         const contaPeriodo = conta ? metadata?.contaPeriodo ?? periodoDoCiclo(conta, completionAt) : undefined;
         if (conta ? conclusoesDoPeriodo(targetHabit, conta, contaPeriodo!).length > 0 : isHabitCompletedOnDate(targetHabit, completionAt)) {
+          return 0;
+        }
+
+        // Laços (ADR-019): once a week, and only for a week with a recorded moment, whoever asks.
+        if (targetHabit.sourceModule === 'modulo_lacos' && !podeConcluirLacos(targetHabit, state.lacosMomentos, chaveDoDia(completionAt))) {
           return 0;
         }
 
@@ -507,6 +515,8 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
         const periodosPagos = conta ? cicloDeConta!.completions.filter(alvo).map((c) => c.contaPeriodo ?? periodoDoCiclo(conta, completionDay(c))) : [];
         const doLiceu = get().habits.find((item) => item.id === habitId && item.sourceModule === 'modulo_liceu');
         if (doLiceu) { get().desfazerCicloDoLiceu(doLiceu, new Date(completionDate)); return; }
+        const doAtelie = get().habits.find((item) => item.id === habitId && item.sourceModule === 'modulo_atelie');
+        if (doAtelie) { get().desfazerCicloDoAtelie(doAtelie, new Date(completionDate)); return; }
         // Ofício: the day that was credited from the planned journey leaves with the completion (what came from the ponto stays).
         const oficioHabit = get().habits.find((item) => item.id === habitId && item.sourceModule === 'modulo_oficio');
         if (oficioHabit) get().soltarPrevistosDoOficio(oficioHabit, new Date(completionDate));

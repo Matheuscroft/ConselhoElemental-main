@@ -1,0 +1,189 @@
+/**
+ * Enfermaria (ADR-020). `saudeItens` guarda problemas e profissionais (`health_items`); `saudeRegistros`, os atendimentos,
+ * as receitas e as notas (`health_records`). Puro: sem loja, armazenamento ou rede.
+ *
+ * Dado de saúde: nome de problema, parte do corpo, especialidade e profissional não vão em URL, log nem notificação.
+ * O endereço de um registro leva só o id.
+ */
+import type { ComoAparece } from './corpo-de-cada-um';
+import type { EspecialidadeId, EstruturaId, Lado, Local, OrgaoId, ParteId } from './corpo';
+
+export type SituacaoDoProblema = 'ativo' | 'investigando' | 'recuperacao' | 'acompanhando' | 'resolvido';
+
+/** Na ordem em que valem quando vários problemas estão na mesma parte. */
+export const SITUACOES: ReadonlyArray<{ id: SituacaoDoProblema; nome: string; explica: string }> = [
+  { id: 'ativo', nome: 'Ativo', explica: 'Está acontecendo agora.' },
+  { id: 'investigando', nome: 'Investigando', explica: 'Ainda sem nome certo, em exames ou consultas.' },
+  { id: 'recuperacao', nome: 'Em recuperação', explica: 'Melhorando, em tratamento ou reabilitação.' },
+  { id: 'acompanhando', nome: 'Acompanhando', explica: 'Crônico ou controlado, com cuidado de rotina.' },
+  { id: 'resolvido', nome: 'Resolvido', explica: 'Passou. Fica no histórico.' },
+];
+export const nomeDaSituacao = (id: SituacaoDoProblema) => SITUACOES.find(item => item.id === id)?.nome ?? '';
+
+export interface Problema {
+  id: string;
+  kind: 'problema';
+  /** Como a pessoa chama: "ombro travando", "hérnia de disco". */
+  nome: string;
+  local: Local;
+  /** Outras partes que ele afeta. Na hérnia de disco: a coluna lombar é o local, e a perna, afetada. */
+  afeta: Local[];
+  situacao: SituacaoDoProblema;
+  /** AAAA ou AAAA-MM: só o ano ou o mês, quando a pessoa lembra. */
+  desde?: string;
+  especialidade?: EspecialidadeId;
+  profissionalId?: string;
+  /** AAAA-MM-DD, o dia do cadastro. */
+  criadoEm: string;
+  /** Onde exatamente (fase 3), opcional. */
+  estrutura?: EstruturaId;
+  /** Tratamento: itens da Botica ligados direto ao problema (além dos que vêm das receitas dele). */
+  itensDaBotica?: string[];
+  /** Tratamento: ciclos da pessoa ligados ao problema (o exercício em casa, o alongamento). Pagam como sempre. */
+  ciclos?: string[];
+}
+
+export interface Profissional {
+  id: string;
+  kind: 'profissional';
+  nome: string;
+  especialidade?: EspecialidadeId;
+  local?: string;
+  telefone?: string;
+}
+
+/**
+ * O corpo de cada um (fase 3). Um registro por parte, com id previsível (`parte:<parte>` ou `parte:<parte>:<lado>`),
+ * para dois aparelhos não criarem dois. `ausente` vale desta parte em diante no membro; `orgaos`, os retirados.
+ */
+export interface ParteDoCorpo {
+  id: string;
+  kind: 'parte';
+  parte: ParteId;
+  lado?: Lado;
+  /** Falta desta parte em diante. "sem": o boneco não a desenha; "protese": desenha como prótese. */
+  ausente?: ComoAparece;
+  /** AAAA ou AAAA-MM */
+  desde?: string;
+  orgaos?: Array<{ id: OrgaoId; desde?: string }>;
+  nota?: string;
+}
+
+export type ItemDaEnfermaria = Problema | Profissional | ParteDoCorpo;
+
+export type TipoDeAtendimento = 'consulta' | 'retorno' | 'exame' | 'sessao' | 'procedimento' | 'pronto_atendimento';
+export const TIPOS_DE_ATENDIMENTO: Record<TipoDeAtendimento, string> = {
+  consulta: 'Consulta', retorno: 'Retorno', exame: 'Exame', sessao: 'Sessão', procedimento: 'Procedimento ou cirurgia', pronto_atendimento: 'Pronto atendimento',
+};
+/**
+ * Os que pagam (Matheus, 17/12/2026): entram na rotina como encargo, quando são únicos, ou como ciclo, quando se repetem.
+ * Procedimento, cirurgia e pronto atendimento ficam só como registro, para o app não premiar a doença.
+ */
+export const TIPOS_QUE_PAGAM: ReadonlySet<TipoDeAtendimento> = new Set(['consulta', 'retorno', 'exame', 'sessao']);
+
+/**
+ * `a_marcar`: ainda sem dia (um retorno, por exemplo), com prazo opcional. `marcado`: tem dia. Os outros dizem o que houve.
+ * Com encargo, quem diz se foi é o encargo: concluído é "Fui".
+ */
+export type SituacaoDoAtendimento = 'a_marcar' | 'marcado' | 'aconteceu' | 'nao_fui' | 'cancelado';
+
+export interface Atendimento {
+  id: string;
+  kind: 'atendimento';
+  tipo: TipoDeAtendimento;
+  situacao: SituacaoDoAtendimento;
+  /** O nome que aparece nos Ciclos, nos Encargos e no Temporal. Sem ele, só o tipo ("Consulta"). */
+  titulo?: string;
+  /** AAAA-MM-DD. No que se repete, o primeiro dia. */
+  dia?: string;
+  /** HH:MM */
+  hora?: string;
+  /** Só no que está a marcar: até quando marcar. */
+  prazo?: string;
+  especialidade?: EspecialidadeId;
+  profissionalId?: string;
+  local?: string;
+  /** Ids dos problemas ligados. */
+  problemas: string[];
+  /** O que perguntar. */
+  perguntas?: string;
+  /** O que foi dito. */
+  dito?: string;
+  /** O encargo do atendimento único que paga. */
+  encargoId?: string;
+  /**
+   * O encargo já existia antes, criado pela pessoa, e foi ligado a este atendimento para não pagar duas vezes (ADR-020).
+   * Desligar o atendimento solta o encargo e o devolve como era, em vez de apagá-lo.
+   */
+  encargoDaPessoa?: true;
+  /** Repete: o ciclo dele tem `sourceRefId` igual a este id. Cada dia do ciclo é um atendimento. */
+  repete?: boolean;
+  /** O atendimento que pediu este retorno. */
+  retornoDe?: string;
+  /** Exame: qual (sangue, fezes, ultrassom). Fica só dentro da Enfermaria; fora aparece o título. */
+  exame?: string;
+  /** Exames da mesma ida: o mesmo id em todos. Cada um tem o seu encargo e paga sozinho (aprovado por Matheus em 17/12/2026). */
+  ida?: string;
+  /** Exame feito: o que veio no resultado, como a pessoa quiser escrever. O app não diz se um valor está bom ou ruim. */
+  resultado?: string;
+  /** AAAA-MM-DD, o dia em que o resultado saiu. */
+  resultadoEm?: string;
+  /** Fotos e PDF no espaço privado `saude` (`arquivo:<conta>/<id>.jpg|.pdf`). */
+  arquivos?: string[];
+}
+
+/**
+ * Um dia de um atendimento que se repete em que a pessoa não foi ou a clínica cancelou. "Fui" não precisa de registro:
+ * é a conclusão do ciclo naquele dia. O id é `<atendimento>:<dia>`, igual em todos os aparelhos.
+ */
+export interface DiaDoCiclo {
+  id: string;
+  kind: 'atendimento';
+  de: string;
+  dia: string;
+  situacao: 'nao_fui' | 'cancelado';
+}
+
+export interface Nota {
+  id: string;
+  kind: 'nota';
+  problemaId: string;
+  /** AAAA-MM-DD */
+  dia: string;
+  texto: string;
+}
+
+/**
+ * Receita (fase 2). O app não lê a receita nem preenche dose: guarda o dia, quem receitou, para quê, a validade, a foto
+ * ou o PDF e os itens da Botica que nasceram dela. Apagar a receita não apaga o item, e apagar o item não apaga a receita.
+ */
+export interface Receita {
+  id: string;
+  kind: 'receita';
+  /** AAAA-MM-DD */
+  dia: string;
+  /** AAAA-MM-DD: até quando vale. */
+  validade?: string;
+  profissionalId?: string;
+  especialidade?: EspecialidadeId;
+  problemas: string[];
+  /** Ids dos itens da Botica. */
+  itensDaBotica: string[];
+  /** Anotação livre. */
+  texto?: string;
+  arquivos?: string[];
+}
+
+export type RegistroDaEnfermaria = Atendimento | DiaDoCiclo | Nota | Receita;
+
+export const problemasDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Problema => item.kind === 'problema');
+export const profissionaisDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Profissional => item.kind === 'profissional');
+export const partesDoCorpoDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is ParteDoCorpo => item.kind === 'parte');
+export const ehDiaDoCiclo = (registro: RegistroDaEnfermaria): registro is DiaDoCiclo => registro.kind === 'atendimento' && 'de' in registro;
+export const atendimentosDe = (registros: readonly RegistroDaEnfermaria[]) =>
+  registros.filter((item): item is Atendimento => item.kind === 'atendimento' && !('de' in item));
+export const diasDoCicloDe = (registros: readonly RegistroDaEnfermaria[]) => registros.filter(ehDiaDoCiclo);
+export const notasDe = (registros: readonly RegistroDaEnfermaria[]) => registros.filter((item): item is Nota => item.kind === 'nota');
+export const receitasDe = (registros: readonly RegistroDaEnfermaria[]) => registros.filter((item): item is Receita => item.kind === 'receita');
+
+export const idDoDiaDoCiclo = (atendimentoId: string, dia: string) => `${atendimentoId}:${dia}`;

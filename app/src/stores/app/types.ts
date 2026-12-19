@@ -298,6 +298,40 @@ export interface AppState {
 
   // ========== COFRE (src/stores/app/cofre.ts) ==========
   // Liceu (ADR-018).
+  // Laços (ADR-019).
+  lacosItens: import('@/lib/lacos/tipos').ItemDoLacos[];
+  lacosMomentos: import('@/lib/lacos/tipos').Momento[];
+  guardarItemDoLacos: (item: import('@/lib/lacos/tipos').ItemDoLacos) => void;
+  guardarMomentoDoLacos: (momento: import('@/lib/lacos/tipos').Momento) => void;
+  hojeNaoNoLacos: (alvo: import('@/lib/lacos/regras').Alvo) => void;
+  jaNosFalamosNoLacos: (alvo: import('@/lib/lacos/regras').Alvo) => boolean;
+  apagarPessoaDoLacos: (id: string) => void;
+  apagarGrupoDoLacos: (id: string) => void;
+  apagarMomentoDoLacos: (id: string) => void;
+  apagarIdeiaDoLacos: (id: string) => void;
+  apagarTudoDoLacos: () => void;
+  colocarLacosNosCiclos: () => void;
+  tirarLacosDosCiclos: () => void;
+  // Enfermaria (ADR-020).
+  saudeItens: import('@/lib/enfermaria/tipos').ItemDaEnfermaria[];
+  saudeRegistros: import('@/lib/enfermaria/tipos').RegistroDaEnfermaria[];
+  guardarItemDaEnfermaria: (item: import('@/lib/enfermaria/tipos').ItemDaEnfermaria) => void;
+  guardarParteDoCorpo: (local: import('@/lib/enfermaria/corpo').Local, dados: import('@/lib/enfermaria/corpo-de-cada-um').DadosDaParteDoCorpo) => void;
+  guardarAtendimento: (atendimento: import('@/lib/enfermaria/tipos').Atendimento, agenda?: import('./enfermaria').AgendaDoAtendimento, ligarA?: string) => import('@/lib/enfermaria/tipos').Atendimento;
+  responderAtendimento: (id: string, resposta: import('./enfermaria').RespostaDoAtendimento, dia?: string) => void;
+  voltarAtendimento: (id: string, dia?: string) => void;
+  remarcarAtendimento: (id: string, dia: string, hora?: string) => void;
+  apagarAtendimentoDaEnfermaria: (id: string) => string[];
+  guardarResultadoDoExame: (id: string, resultado: Pick<import('@/lib/enfermaria/tipos').Atendimento, 'resultado' | 'resultadoEm'>) => void;
+  guardarReceita: (receita: import('@/lib/enfermaria/tipos').Receita) => void;
+  ligarItemNaReceita: (receitaId: string, itemId: string) => void;
+  apagarReceitaDaEnfermaria: (id: string) => string[];
+  arquivosDoRegistro: (id: string, arquivos: string[]) => void;
+  guardarNotaDaEnfermaria: (nota: import('@/lib/enfermaria/tipos').Nota) => void;
+  apagarNotaDaEnfermaria: (id: string) => void;
+  apagarProblemaDaEnfermaria: (id: string, levarAtendimentos: boolean) => string[];
+  apagarProfissionalDaEnfermaria: (id: string) => void;
+  apagarTudoDaEnfermaria: () => string[];
   liceuItens: import('@/lib/liceu/tipos').ItemDoLiceu[];
   liceuRegistros: import('@/lib/liceu/tipos').RegistroDoLiceu[];
   addCurso: (entrada: import('./liceu').EntradaDeCurso) => import('@/lib/liceu/tipos').Curso;
@@ -329,6 +363,14 @@ export interface AppState {
   revisarConteudo: (id: string, lembrou: boolean) => void;
   removerConteudo: (id: string) => void;
   addAnotacao: (disciplinaId: string, texto: string) => void;
+  addMarco: (cursoId: string, nome: string, data?: string) => void;
+  marcarMarco: (cursoId: string, id: string, feito: boolean) => void;
+  addHoraComplementar: (cursoId: string, entrada: { nome: string; horas: number; dia: string }) => void;
+  addDocumento: (cursoId: string, nome: string, data?: string) => void;
+  fotoDoDocumento: (cursoId: string, id: string, foto: string | undefined) => void;
+  removerDaFormacao: (cursoId: string, lista: 'marcos' | 'horas' | 'documentos', id: string) => void;
+  ligarCurso: (cursoId: string, mudanca: Partial<Pick<import('@/lib/liceu/tipos').Curso, 'orientador' | 'horasExigidas' | 'mensalidadeId' | 'estagioId'>>) => void;
+  ligarLivroADisciplina: (disciplinaId: string, livroId: string, ligado: boolean) => void;
   updateAnotacao: (id: string, texto: string) => void;
   anotarAula: (horarioId: string, dia: string, disciplinaId: string, texto: string) => void;
   marcarAula: (horarioId: string, dia: string, marca: import('@/lib/liceu/tipos').Marca | null, conteudo?: string) => void;
@@ -339,6 +381,37 @@ export interface AppState {
   desfazerCicloDoLiceu: (habit: Habit, date: Date) => void;
   acertarLiceu: () => void;
   addEncargoDoLiceu: (disciplinaId: string, entrada: import('./liceu').EntradaDeEncargo) => Task;
+  // Ateliê (ADR-022).
+  atelieItens: import('@/lib/atelie/tipos').ItemDoAtelie[];
+  atelieRegistros: import('@/lib/atelie/tipos').RegistroDoAtelie[];
+  addArte: (entrada: import('./atelie').EntradaDeArte) => import('@/lib/atelie/tipos').Arte;
+  updateArte: (id: string, entrada: import('./atelie').EntradaDeArte) => void;
+  removerArte: (id: string) => void;
+  addObra: (arteId: string, entrada: import('./atelie').EntradaDeObra) => import('@/lib/atelie/tipos').Obra;
+  updateObra: (id: string, entrada: import('./atelie').EntradaDeObra) => void;
+  removerObra: (id: string) => void;
+  addIdeia: (paiId: string, texto: string) => import('@/lib/atelie/tipos').Ideia;
+  removerIdeia: (id: string) => void;
+  registrarSessao: (arteId: string, entrada: import('./atelie').EntradaDeSessao) => import('@/lib/atelie/tipos').RegistroDeSessao;
+  removerSessao: (id: string) => void;
+  concluirCicloDoAtelie: (habit: Habit, date: Date, minutos: number, cronometrado: boolean) => number;
+  desfazerCicloDoAtelie: (habit: Habit, date: Date) => void;
+  acertarAtelie: () => void;
+  addEvento: (arteId: string, entrada: import('./atelie').EntradaDeEvento) => import('@/lib/atelie/tipos').Evento;
+  updateEvento: (id: string, entrada: import('./atelie').EntradaDeEvento) => void;
+  removerEvento: (id: string) => void;
+  lancarEventoNoOficio: (id: string, oficioId: string) => void;
+  addMidia: (paiId: string, entrada: import('./atelie').EntradaDeMidia) => import('@/lib/atelie/tipos').Midia;
+  removerMidia: (id: string) => void;
+  carregarMapaDaArte: (arteId: string, mapaId: string) => number;
+  addTopicoDaArte: (arteId: string, entrada: import('./atelie').EntradaDeTopico) => import('@/lib/atelie/tipos').Topico;
+  updateTopicoDaArte: (id: string, entrada: import('./atelie').EntradaDeTopico) => void;
+  estadoDoTopicoDaArte: (id: string, estado: import('@/lib/atelie/tipos').EstadoDoTopico) => void;
+  estadoDoNivelDaArte: (arteId: string, nivel: import('@/lib/atelie/tipos').NivelDoTopico, estado: import('@/lib/atelie/tipos').EstadoDoTopico) => number;
+  nivelarArte: (arteId: string, ids: readonly string[]) => number;
+  removerTopicoDaArte: (id: string) => void;
+  mostrarTopicoDaArte: (id: string) => void;
+  revisarTopicoDaArte: (id: string, lembrou: boolean) => void;
   cofreItens: ItemDoCofre[];
   cofreLancamentos: LancamentoDoCofre[];
   addItemDoCofre: (entrada: EntradaDeItem) => ItemDoCofre;
@@ -383,6 +456,7 @@ export interface AppState {
   addExcecao: (oficioId: string, entrada: EntradaExcecao) => Excecao;
   removeExcecao: (id: string) => void;
   entrarNoPonto: (oficioId: string, date?: Date) => TurnoRegistrado;
+  registrarTurnoAvulso: (oficioId: string, dia: string, inicio: string, minutos: number) => TurnoRegistrado;
   pausarPonto: (oficioId: string, date?: Date) => void;
   voltarAoPonto: (oficioId: string, date?: Date) => void;
   sairDoPonto: (oficioId: string, date?: Date) => TurnoRegistrado | null;

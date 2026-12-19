@@ -37,6 +37,7 @@ import type { Exercise, WorkoutExerciseCategory, WorkoutTemplate } from '@/types
 import { CATEGORY_ICONS, CATEGORY_LABELS } from '@/lib/workout';
 import type { CategoryOption } from '@/components/fitness-kit';
 import { RunningReferenceIcon, CoreReferenceIcon, SwimmingReferenceIcon, MartialArtsReferenceIcon, YogaReferenceIcon, CyclingReferenceIcon } from '@/components/fitness-kit/WorkoutReferenceIcons';
+import { LembreteNoTreino } from '@/components/enfermaria/LembreteNoTreino';
 
 const CAPA_DA_ABA: Record<string, CapaChave> = { history: 'treinos_historico', body: 'treinos_corpo', health: 'treinos_saude' };
 
@@ -78,6 +79,7 @@ function TemplateCard({ template, catalog, element, index = 0 }: { template: Wor
   return <FitnessCard luz data-element={element} style={{ '--i': index + 3 } as CSSProperties} className="mo-cartao tc-cartao space-y-4 p-5">
     <h3 className="font-sans"><button type="button" aria-expanded={expanded} aria-controls={`template-content-${template.id}`} onClick={() => setExpanded((value) => !value)} className="tc-cabeca"><span className="tc-icone"><FitnessGlyph name={focus.icon} size={28} label={focus.label} /></span><span className="tc-titulo"><span className="tc-nome">{template.name}</span><span className="tc-chips"><span className="tc-chip">{plural(template.exercises.length, 'exercício', 'exercícios')}</span><span className="tc-chip">{plural(series, 'série', 'séries')}</span><span className="tc-chip">~{totalMinutos} min</span>{template.scheduledAt && <span className="tc-chip" data-destaque="">Planejado {new Date(template.scheduledAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</span>}</span></span><ChevronDown size={20} aria-hidden="true" className="tc-seta" data-aberto={expanded ? '' : undefined} /></button></h3>
     {reward && <div className="tc-recompensa"><ElementalXpBadge value={formatEarthXp(reward.earthXp)} element="terra" /><span className="tc-recompensa-nota">estimativa por sessão</span></div>}
+    <LembreteNoTreino templates={[template]} />
     <FitnessButton size="md" className="tc-executar w-full" disabled={!!active || template.exercises.length === 0} onClick={() => {
       const session = startSession(template.id);
       if (session) navigate(`/fitness/ativo/${session.id}`);

@@ -48,3 +48,6 @@ a.liceu-cartao:hover { border-color: var(--liceu); }
 .liceu-conteudo { flex-wrap: wrap; }
 .liceu .liceu-conteudo select { width: auto; }
 .liceu-anotacao { white-space: pre-wrap; margin: 0; }
+.liceu-arquivo { display: inline-flex !important; align-items: center; min-height: 44px; cursor: pointer; }
+.liceu-arquivo:focus-within { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
+.liceu-foto { display: block; max-width: 100%; height: auto; border-radius: var(--ds-radius-control, 12px); }

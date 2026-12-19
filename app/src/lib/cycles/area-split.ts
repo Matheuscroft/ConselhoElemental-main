@@ -66,8 +66,9 @@ export function xpSharesFor(
 export function recordedShares(completion: { xpAwarded?: unknown; xpShares?: unknown; xpRuleset?: unknown }): XpShare[] | null {
   const shares = completion.xpShares;
   // A Liceu day (ADR-018) may hold many themes and study subareas, or a single share in a subarea other than the cycle's.
-  const liceu = completion.xpRuleset === 'liceu-v1';
-  if (!Array.isArray(shares) || shares.length < (liceu ? 1 : 2) || shares.length > (liceu ? 40 : 3) || typeof completion.xpAwarded !== 'number') return null;
+  // An Ateliê day (ADR-022) holds from one (a rehearsal, all Fire) to five (Fire plus four destinations).
+  const [least, most] = completion.xpRuleset === 'liceu-v1' ? [1, 40] : completion.xpRuleset === 'atelie-v1' ? [1, 5] : [2, 3];
+  if (!Array.isArray(shares) || shares.length < least || shares.length > most || typeof completion.xpAwarded !== 'number') return null;
   const valid = shares.every(share => !!share && typeof share === 'object' && typeof share.areaId === 'string' && !!share.areaId
     && (share.subareaId === null || typeof share.subareaId === 'string')
     && ELEMENT_IDS.includes(share.elementId) && typeof share.xp === 'number' && Number.isFinite(share.xp) && share.xp >= 0);

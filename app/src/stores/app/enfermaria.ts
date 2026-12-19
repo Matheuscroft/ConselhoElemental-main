@@ -1,0 +1,260 @@
+/**
+ * Enfermaria, fase 1 (ADR-020; Matheus, 17/12/2026). Problemas e profissionais em `saudeItens`; atendimentos, dias
+ * dos ciclos e notas em `saudeRegistros`.
+ *
+ * Pontos só pelas regras que já existem: o atendimento único que paga (consulta, retorno, exame, sessão) tem um
+ * encargo comum; o que se repete tem um ciclo comum de base 5, sem tempo previsto. "Fui" conclui um ou outro.
+ * Problema, nota, procedimento e pronto atendimento não pagam. Nada aqui mexe em Prana.
+ *
+ * Fase 2: receitas e resultados de exames. Não pagam: o exame já pagou quando foi feito. As ações que tiram registros
+ * devolvem as fotos e PDF que saíram, para a tela apagá-los do servidor.
+ */
+import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import {
+  BASE_DA_CONSULTA, MODULO_DA_ENFERMARIA, areaDoAtendimento, cicloDoAtendimento, encargoDe, foiNoDia, meioDia,
+  arquivosDaEnfermaria, conferirReceita, conferirResultado, pagaComPontos, semProblema, semProfissional, somarDias, tituloDoAtendimento, type CicloLido,
+} from '@/lib/enfermaria/regras';
+import {
+  atendimentosDe, ehDiaDoCiclo, idDoDiaDoCiclo, problemasDe,
+  receitasDe, type Atendimento, type DiaDoCiclo, type ItemDaEnfermaria, type Nota, type Receita, type RegistroDaEnfermaria,
+} from '@/lib/enfermaria/tipos';
+import type { Local } from '@/lib/enfermaria/corpo';
+import { idDaParteDoCorpo, prepararParteDoCorpo, type DadosDaParteDoCorpo } from '@/lib/enfermaria/corpo-de-cada-um';
+import type { Habit, RecurrenceConfig, RecurrenceType } from '@/types';
+import type { StoreGet, StoreSet } from './types';
+
+export type RespostaDoAtendimento = 'fui' | 'nao_fui' | 'cancelado';
+export interface AgendaDoAtendimento { type: RecurrenceType; config: RecurrenceConfig }
+
+const hoje = () => dailyDateKey(new Date());
+const trocar = <T extends { id: string }>(lista: readonly T[], novo: T) =>
+  lista.some(item => item.id === novo.id) ? lista.map(item => item.id === novo.id ? novo : item) : [...lista, novo];
+/** Tira os campos vazios: o registro salvo não leva `undefined` nem texto vazio. */
+const limpo = <T extends object>(item: T): T =>
+  Object.fromEntries(Object.entries(item).filter(([, valor]) => valor !== undefined && valor !== '')) as T;
+
+export const ciclosDaEnfermaria = (habits: readonly Habit[]) => habits.filter(h => h.sourceModule === MODULO_DA_ENFERMARIA && !h.parentId);
+
+export function createEnfermariaSlice(set: StoreSet, get: StoreGet) {
+  const ciclos = () => get().habits as unknown as CicloLido[];
+  const atendimento = (id: string) => atendimentosDe(get().saudeRegistros).find(a => a.id === id);
+  const guardarRegistro = (registro: RegistroDaEnfermaria) => set(state => ({ saudeRegistros: trocar(state.saudeRegistros, limpo(registro)) }));
+  const tirarRegistros = (ids: ReadonlySet<string>) => set(state => ({ saudeRegistros: state.saudeRegistros.filter(r => !ids.has(r.id)) }));
+
+  /** O encargo aberto sai; o concluído fica, com os pontos que já pagou. O que era da pessoa só é solto, como era. */
+  const soltarEncargo = (a: Atendimento) => {
+    const encargo = encargoDe(get().tasks, a);
+    if (!encargo || encargo.isCompleted) return;
+    if (a.encargoDaPessoa) get().updateTask(encargo.id, { sourceModule: undefined, sourceRefId: undefined });
+    else get().deleteTask(encargo.id);
+  };
+  /** Sem nenhuma conclusão, o ciclo sai; com histórico, a agenda termina ontem e o que já pagou fica. */
+  const encerrarCiclo = (ciclo: CicloLido) => {
+    if (!ciclo.completions.length) return get().deleteHabit(ciclo.id);
+    const ontem = somarDias(hoje(), -1);
+    if (!ciclo.recurrenceConfig.until || ciclo.recurrenceConfig.until > ontem) {
+      get().updateHabit(ciclo.id, { recurrenceConfig: { ...ciclo.recurrenceConfig, until: ontem } });
+    }
+  };
+
+  const criarEncargo = (a: Atendimento, dia: string) => {
+    const area = areaDoAtendimento(a, problemasDe(get().saudeItens));
+    const novo = get().addTask({ title: tituloDoAtendimento(a), dueDate: dia, ...area });
+    get().updateTask(novo.id, { sourceModule: MODULO_DA_ENFERMARIA, sourceRefId: a.id });
+    return novo.id;
+  };
+
+  /** Acerta o encargo ou o ciclo do atendimento com o que ele é agora. Devolve o atendimento com o `encargoId` certo. */
+  const ligarAosPontos = (a: Atendimento, agenda?: AgendaDoAtendimento): Atendimento => {
+    const ciclo = cicloDoAtendimento(ciclos(), a.id);
+    const area = areaDoAtendimento(a, problemasDe(get().saudeItens));
+    const paga = pagaComPontos(a);
+    if (paga && a.repete) {
+      soltarEncargo(a);
+      const atual = ciclo ? { type: (ciclo as unknown as Habit).recurrenceType, config: ciclo.recurrenceConfig } : undefined;
+      const escolhida = agenda ?? atual;
+      if (!escolhida) throw new Error('Escolha quando se repete.');
+      const config: RecurrenceConfig = { ...escolhida.config, ...(a.hora ? { time: a.hora } : {}) };
+      delete config.until;
+      if (ciclo) get().updateHabit(ciclo.id, { title: tituloDoAtendimento(a), ...area, recurrenceType: escolhida.type, recurrenceConfig: config });
+      else get().addHabit({
+        title: tituloDoAtendimento(a), description: '', ...area, recurrenceType: escolhida.type, recurrenceConfig: config,
+        sourceModule: MODULO_DA_ENFERMARIA, sourceRefId: a.id, effortLevel: 1, baseValue: BASE_DA_CONSULTA, plannedPoints: BASE_DA_CONSULTA,
+        plannedTimeMinutes: 0, startDate: meioDia(a.dia ?? hoje()),
+      });
+      return { ...a, encargoId: undefined };
+    }
+    if (ciclo) encerrarCiclo(ciclo);
+    const encargo = encargoDe(get().tasks, a);
+    if (paga && a.dia && (a.situacao === 'marcado' || a.situacao === 'aconteceu')) {
+      if (encargo) {
+        if (!encargo.isCompleted) get().updateTask(encargo.id, { title: tituloDoAtendimento(a), dueDate: a.dia, ...(a.encargoDaPessoa ? {} : area) });
+        if (a.situacao === 'aconteceu' && !encargo.isCompleted) get().completeTask(encargo.id);
+        return a;
+      }
+      const encargoId = criarEncargo(a, a.dia);
+      if (a.situacao === 'aconteceu') get().completeTask(encargoId);
+      return { ...a, encargoId };
+    }
+    soltarEncargo(a);
+    return encargo?.isCompleted ? a : { ...a, encargoId: undefined, encargoDaPessoa: undefined };
+  };
+
+  /** Apaga o atendimento, os dias do ciclo dele, o encargo aberto e encerra o ciclo. */
+  const desfazerDoCore = (a: Atendimento) => {
+    soltarEncargo(a);
+    const ciclo = cicloDoAtendimento(ciclos(), a.id);
+    if (ciclo) encerrarCiclo(ciclo);
+  };
+
+  return {
+    saudeItens: [] as ItemDaEnfermaria[],
+    saudeRegistros: [] as RegistroDaEnfermaria[],
+
+    guardarItemDaEnfermaria: (item: ItemDaEnfermaria) => set(state => ({ saudeItens: trocar(state.saudeItens, limpo(item)) })),
+
+    /** Fase 3: falta, prótese, órgãos retirados e nota de uma parte. Sem nada disso, o registro sai. Não paga. */
+    guardarParteDoCorpo: (local: Local, dados: DadosDaParteDoCorpo) => {
+      const registro = prepararParteDoCorpo(local, dados), id = idDaParteDoCorpo(local);
+      set(state => ({ saudeItens: registro ? trocar(state.saudeItens, limpo(registro)) : state.saudeItens.filter(item => item.id !== id) }));
+    },
+
+    /** Cria ou edita, e põe nos Ciclos ou nos Encargos quando paga. */
+    guardarAtendimento: (a: Atendimento, agenda?: AgendaDoAtendimento, ligarA?: string): Atendimento => {
+      // Sem pagar duas vezes: um encargo que a pessoa já tinha naquele dia passa a ser o deste atendimento.
+      const daPessoa = ligarA && !a.encargoId && !a.repete ? get().tasks.find(t => t.id === ligarA && !t.sourceModule) : undefined;
+      if (daPessoa) {
+        // Sem área, o encargo não renderia nada: recebe a da Enfermaria, para o "Fui" valer como o encargo que o app criaria.
+        const semArea = daPessoa.areaId ? {} : areaDoAtendimento(a, problemasDe(get().saudeItens));
+        get().updateTask(daPessoa.id, { sourceModule: MODULO_DA_ENFERMARIA, sourceRefId: a.id, ...semArea });
+        a = { ...a, encargoId: daPessoa.id, encargoDaPessoa: true, titulo: a.titulo ?? (daPessoa.title.trim().slice(0, 60) || undefined) };
+      }
+      const ligado = ligarAosPontos(limpo(a), agenda);
+      guardarRegistro(ligado);
+      return ligado;
+    },
+
+    /** "Fui", "Não fui" ou "Foi cancelada". Num que se repete, vale para o dia. */
+    responderAtendimento: (id: string, resposta: RespostaDoAtendimento, dia?: string) => {
+      const a = atendimento(id);
+      if (!a) return;
+      if (a.repete) {
+        const ciclo = cicloDoAtendimento(ciclos(), a.id);
+        if (!ciclo || !dia) return;
+        const registroId = idDoDiaDoCiclo(a.id, dia);
+        if (resposta === 'fui') {
+          tirarRegistros(new Set([registroId]));
+          if (!foiNoDia(ciclo, dia)) get().completeHabit(ciclo.id, 0, meioDia(dia));
+        } else {
+          if (foiNoDia(ciclo, dia)) get().uncompleteHabit(ciclo.id, meioDia(dia));
+          guardarRegistro({ id: registroId, kind: 'atendimento', de: a.id, dia, situacao: resposta } satisfies DiaDoCiclo);
+        }
+        return;
+      }
+      const encargo = encargoDe(get().tasks, a);
+      if (resposta === 'fui') {
+        if (encargo) {
+          if (!encargo.isCompleted) get().completeTask(encargo.id);
+          guardarRegistro({ ...a, situacao: 'aconteceu' });
+        } else guardarRegistro(ligarAosPontos({ ...a, situacao: 'aconteceu', dia: a.dia ?? hoje() }));
+        return;
+      }
+      if (encargo) {
+        if (encargo.isCompleted) get().uncompleteTask(encargo.id);
+        get().deleteTask(encargo.id);
+      }
+      guardarRegistro({ ...a, situacao: resposta, encargoId: undefined });
+    },
+
+    /** Desfaz a resposta: o atendimento volta a "marcado". */
+    voltarAtendimento: (id: string, dia?: string) => {
+      const a = atendimento(id);
+      if (!a) return;
+      if (a.repete) {
+        const ciclo = cicloDoAtendimento(ciclos(), a.id);
+        if (!ciclo || !dia) return;
+        tirarRegistros(new Set([idDoDiaDoCiclo(a.id, dia)]));
+        if (foiNoDia(ciclo, dia)) get().uncompleteHabit(ciclo.id, meioDia(dia));
+        return;
+      }
+      const encargo = encargoDe(get().tasks, a);
+      if (encargo?.isCompleted) get().uncompleteTask(encargo.id);
+      guardarRegistro(ligarAosPontos({ ...a, situacao: a.dia ? 'marcado' : 'a_marcar' }));
+    },
+
+    remarcarAtendimento: (id: string, dia: string, hora?: string) => {
+      const a = atendimento(id);
+      if (!a || a.repete) return;
+      const encargo = encargoDe(get().tasks, a);
+      if (encargo?.isCompleted) get().uncompleteTask(encargo.id);
+      guardarRegistro(ligarAosPontos(limpo({ ...a, situacao: 'marcado', dia, hora, prazo: undefined })));
+    },
+
+    apagarAtendimentoDaEnfermaria: (id: string): string[] => {
+      const a = atendimento(id);
+      if (a) desfazerDoCore(a);
+      set(state => ({ saudeRegistros: state.saudeRegistros.filter(r => r.id !== id && !(ehDiaDoCiclo(r) && r.de === id)) }));
+      return a?.arquivos ?? [];
+    },
+
+    /** O resultado de um exame: texto, dia e arquivos. Não paga nem muda o encargo. */
+    guardarResultadoDoExame: (id: string, resultado: Pick<Atendimento, 'resultado' | 'resultadoEm'>) => {
+      const a = atendimento(id);
+      if (!a || a.tipo !== 'exame') throw new Error('Este exame não existe mais.');
+      const erro = conferirResultado(resultado, hoje());
+      if (erro) throw new Error(erro);
+      guardarRegistro({ ...a, resultado: resultado.resultado?.trim() || undefined, resultadoEm: resultado.resultadoEm || undefined });
+    },
+
+    guardarReceita: (receita: Receita) => {
+      const pronta = limpo({ ...receita, texto: receita.texto?.trim() || undefined, itensDaBotica: [...new Set(receita.itensDaBotica)] });
+      const erro = conferirReceita(pronta);
+      if (erro) throw new Error(erro);
+      guardarRegistro(pronta);
+    },
+
+    /** O item da Botica que nasceu da receita. Sem a receita, nada acontece. */
+    ligarItemNaReceita: (receitaId: string, itemId: string) => {
+      const receita = receitasDe(get().saudeRegistros).find(r => r.id === receitaId);
+      if (receita && !receita.itensDaBotica.includes(itemId)) guardarRegistro({ ...receita, itensDaBotica: [...receita.itensDaBotica, itemId] });
+    },
+
+    /** Apagar a receita não apaga os itens da Botica. */
+    apagarReceitaDaEnfermaria: (id: string): string[] => {
+      const receita = receitasDe(get().saudeRegistros).find(r => r.id === id);
+      tirarRegistros(new Set([id]));
+      return receita?.arquivos ?? [];
+    },
+
+    /** Troca a lista de fotos e PDF de uma receita ou de um exame. */
+    arquivosDoRegistro: (id: string, arquivos: string[]) => {
+      const registro = get().saudeRegistros.find(r => r.id === id);
+      if (!registro || (registro.kind !== 'receita' && (registro.kind !== 'atendimento' || ehDiaDoCiclo(registro)))) throw new Error('Este registro não existe mais.');
+      guardarRegistro(limpo({ ...registro, arquivos: arquivos.length ? arquivos : undefined }));
+    },
+
+    guardarNotaDaEnfermaria: (nota: Nota) => guardarRegistro(nota),
+    apagarNotaDaEnfermaria: (id: string) => tirarRegistros(new Set([id])),
+
+    /** Os atendimentos ligados só a ele vão junto se a pessoa escolher; senão, ficam sem a ligação. */
+    apagarProblemaDaEnfermaria: (id: string, levarAtendimentos: boolean): string[] => {
+      const fica = semProblema({ itens: get().saudeItens, registros: get().saudeRegistros }, id, levarAtendimentos);
+      fica.removidos.forEach(desfazerDoCore);
+      set({ saudeItens: fica.itens, saudeRegistros: fica.registros });
+      return fica.arquivos;
+    },
+
+    apagarProfissionalDaEnfermaria: (id: string) => {
+      const fica = semProfissional({ itens: get().saudeItens, registros: get().saudeRegistros }, id);
+      set({ saudeItens: fica.itens, saudeRegistros: fica.registros });
+    },
+
+    /** Tudo sai de todos os aparelhos. Os encargos concluídos e o histórico dos ciclos ficam, com os pontos já ganhos. */
+    apagarTudoDaEnfermaria: (): string[] => {
+      const arquivos = arquivosDaEnfermaria(get().saudeRegistros);
+      atendimentosDe(get().saudeRegistros).forEach(desfazerDoCore);
+      set({ saudeItens: [], saudeRegistros: [] });
+      return arquivos;
+    },
+  };
+}

@@ -11,6 +11,7 @@ import {
 import { aulasDoDia, diasComAula, horaValida, idDaAula, minutosDoHorario } from '@/lib/liceu/grade';
 import { diaDeAulas, diaDeEstudo, estudosDoDia, type TipoDeEncargo } from '@/lib/liceu/registros';
 import { regrasDe, type Regras } from '@/lib/liceu/notas';
+import type { HoraComplementar } from '@/lib/liceu/formacao';
 import { comEstado, idDaAnotacaoDeAula, revisado } from '@/lib/liceu/conteudos';
 import { BASE_DA_SESSAO, REGRA_DO_LICEU, pontosDaAula } from '@/lib/liceu/pontos';
 import { applyCycleXpDelta } from '@/lib/cycles/reward-ledger';
@@ -29,7 +30,7 @@ export const cicloDoLiceu = (habits: readonly Habit[], qual: string): Habit | un
 export type EntradaDeCurso = Pick<Curso, 'nome' | 'tipo' | 'modalidade' | 'situacao' | 'esforco'> & Partial<Pick<Curso, 'instituicao' | 'inicio' | 'previsao' | 'cidade' | 'resumoAnterior'>>;
 export interface PlanoDoLiceu { recurrenceType: RecurrenceType; recurrenceConfig: RecurrenceConfig; minutos: number }
 export interface EntradaDeEncargo { tipo: TipoDeEncargo; titulo: string; dia?: string; esforco?: number }
-export type MudancaDaDisciplina = Partial<Pick<Disciplina, 'nome' | 'areaTema' | 'esforco' | 'situacao' | 'idiomaId' | 'paiId' | 'mediaMinima' | 'limiteDeFaltas' | 'faltasAntes' | 'motivoDaReprovacao'>>;
+export type MudancaDaDisciplina = Partial<Pick<Disciplina, 'nome' | 'areaTema' | 'esforco' | 'situacao' | 'idiomaId' | 'arteId' | 'paiId' | 'mediaMinima' | 'limiteDeFaltas' | 'faltasAntes' | 'motivoDaReprovacao'>>;
 export interface AnotacaoDeNota { nota?: number; peso?: number; etapa?: number }
 
 const chaveValida = (dia: string) => /^\d{4}-\d{2}-\d{2}$/.test(dia);
@@ -146,7 +147,24 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
     return limpo({
       id, kind: 'aula', paiId: aula.disciplina.id, cursoId: aula.curso.id, horarioId, dia, marca, minutos: aula.minutos,
       areaTema: aula.disciplina.areaTema, subarea: tipoDe(aula.curso.tipo).subarea, esforco: aula.disciplina.esforco ?? aula.curso.esforco, conteudo: nota,
+      arteSub: subareaDaArte(aula.disciplina.arteId),
     });
+  };
+
+  /** A subárea de Fogo da arte ligada, se a arte ainda existe. */
+  const subareaDaArte = (arteId: string | undefined) => {
+    const dona = arteId ? get().atelieItens.find(outro => outro.id === arteId && outro.kind === 'arte') : undefined;
+    return dona?.kind === 'arte' ? dona.subarea : undefined;
+  };
+
+  /** Os encargos abertos da disciplina acompanham a arte ligada (ou a falta dela). */
+  const acertarArteDosEncargos = (disciplinaId: string, arteId: string | undefined) => {
+    const arteSub = subareaDaArte(arteId);
+    for (const task of get().tasks) if (task.sourceModule === 'modulo_liceu' && task.sourceRefId === disciplinaId && !task.isCompleted && task.liceu && task.liceu.arteSub !== arteSub) {
+      const { arteSub: _antes, ...resto } = task.liceu;
+      void _antes;
+      get().updateTask(task.id, { liceu: arteSub ? { ...resto, arteSub } : resto });
+    }
   };
 
   /** Os encargos abertos da disciplina acompanham a área do tema nova. */
@@ -280,6 +298,11 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
       if (!nome) throw new Error('Dê um nome à disciplina.');
       if (mudanca.paiId !== undefined && mudanca.paiId !== atual.cursoId
         && item<Periodo>(mudanca.paiId, 'periodo', 'Período não encontrado.').paiId !== atual.cursoId) throw new Error('Esse período é de outro curso.');
+      if (mudanca.arteId) {
+        if (!subareaDaArte(mudanca.arteId)) throw new Error('Arte não encontrada.');
+        if ((mudanca.idiomaId ?? atual.idiomaId)) throw new Error('A disciplina já está ligada a Idiomas. Escolha uma só ligação.');
+      }
+      if (mudanca.idiomaId && (mudanca.arteId ?? atual.arteId)) throw new Error('A disciplina já está ligada a uma arte. Escolha uma só ligação.');
       for (const valor of [mudanca.mediaMinima, mudanca.limiteDeFaltas, mudanca.faltasAntes]) {
         if (valor !== undefined && !(Number.isFinite(valor) && valor >= 0)) throw new Error('Informe um número a partir de zero.');
       }
@@ -293,6 +316,7 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
         get().updateTask(task.id, { title: `${task.title.slice(0, -atual.nome.length)}${nome}` });
       }
       if (mudanca.areaTema) acertarTemaDosEncargos(id, mudanca.areaTema);
+      if ('arteId' in mudanca) acertarArteDosEncargos(id, nova.arteId);
       acertarCicloDeAulas();
     },
 
@@ -379,7 +403,7 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
       if (get().liceuItens.some(outro => outro.kind === 'disciplina' && outro.tentativaDe === id)) throw new Error('Essa disciplina já está sendo refeita.');
       if (periodoId && item<Periodo>(periodoId, 'periodo', 'Período não encontrado.').paiId !== dono.id) throw new Error('Esse período é de outro curso.');
       const nova = novaDisciplina(dono, origem.nome, periodoId, limpo({
-        areaTema: origem.areaTema, esforco: origem.esforco, mediaMinima: origem.mediaMinima, idiomaId: origem.idiomaId, situacao: 'cursando' as const, tentativaDe: origem.id,
+        areaTema: origem.areaTema, esforco: origem.esforco, mediaMinima: origem.mediaMinima, idiomaId: origem.idiomaId, arteId: origem.arteId, situacao: 'cursando' as const, tentativaDe: origem.id,
       }));
       guardar(nova);
       return nova;
@@ -426,6 +450,51 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
     revisarConteudo: (id: string, lembrou: boolean) => trocar(revisado(conteudo(id), lembrou, dailyDateKey(new Date()))),
     removerConteudo: (id: string) => apagarItens(new Set([id])),
 
+    addMarco: (cursoId: string, nome: string, data?: string) => {
+      const atual = curso(cursoId), novo = texto(nome);
+      if (!novo) throw new Error('Dê um nome ao marco.');
+      if (data && !chaveValida(data)) throw new Error('Data inválida.');
+      trocar({ ...atual, marcos: [...(atual.marcos ?? []), limpo({ id: crypto.randomUUID(), nome: novo, data })] });
+    },
+    marcarMarco: (cursoId: string, id: string, feito: boolean) => {
+      const atual = curso(cursoId);
+      trocar({ ...atual, marcos: (atual.marcos ?? []).map(marco => marco.id === id ? { ...marco, feito } : marco) });
+    },
+    addHoraComplementar: (cursoId: string, entrada: Omit<HoraComplementar, 'id'>) => {
+      const atual = curso(cursoId), nome = texto(entrada.nome);
+      if (!nome) throw new Error('Diga qual foi a atividade.');
+      if (!Number.isFinite(entrada.horas) || entrada.horas <= 0 || entrada.horas > 1000) throw new Error('Informe quantas horas, até 1000.');
+      if (!chaveValida(entrada.dia)) throw new Error('Data inválida.');
+      trocar({ ...atual, horas: [...(atual.horas ?? []), { id: crypto.randomUUID(), nome, horas: entrada.horas, dia: entrada.dia }] });
+    },
+    addDocumento: (cursoId: string, nome: string, data?: string) => {
+      const atual = curso(cursoId), novo = texto(nome);
+      if (!novo) throw new Error('Dê um nome ao documento.');
+      if (data && !chaveValida(data)) throw new Error('Data inválida.');
+      trocar({ ...atual, documentos: [...(atual.documentos ?? []), limpo({ id: crypto.randomUUID(), nome: novo, data })] });
+    },
+    /** Guarda a referência da foto enviada; `undefined` tira. */
+    fotoDoDocumento: (cursoId: string, id: string, foto: string | undefined) => {
+      const atual = curso(cursoId);
+      if (!(atual.documentos ?? []).some(item => item.id === id)) throw new Error('Documento não encontrado.');
+      trocar({ ...atual, documentos: atual.documentos!.map(item => item.id === id ? limpo({ ...item, foto }) : item) });
+    },
+    removerDaFormacao: (cursoId: string, lista: 'marcos' | 'horas' | 'documentos', id: string) => {
+      const atual = curso(cursoId);
+      trocar({ ...atual, [lista]: (atual[lista] ?? []).filter(item => item.id !== id) });
+    },
+    /** Orientador, horas exigidas e as ligações. Só muda o que vier; vazio tira. */
+    ligarCurso: (cursoId: string, mudanca: Partial<Pick<Curso, 'orientador' | 'horasExigidas' | 'mensalidadeId' | 'estagioId'>>) => {
+      const horas = mudanca.horasExigidas;
+      if (horas !== undefined && (!Number.isFinite(horas) || horas <= 0 || horas > 10000)) throw new Error('Informe as horas exigidas.');
+      trocar(limpo({ ...curso(cursoId), ...mudanca, ...('orientador' in mudanca ? { orientador: texto(mudanca.orientador) } : {}) }));
+    },
+    ligarLivroADisciplina: (disciplinaId: string, livroId: string, ligado: boolean) => {
+      const atual = disciplina(disciplinaId);
+      const outros = (atual.livros ?? []).filter(item => item !== livroId);
+      trocar({ ...atual, livros: ligado ? [...outros, livroId] : outros });
+    },
+
     addAnotacao: (disciplinaId: string, escrito: string) => {
       disciplina(disciplinaId);
       const novo = textoDaAnotacao(escrito);
@@ -463,6 +532,7 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
       if (!Number.isFinite(minutos) || minutos < 1 || minutos > 1440) throw new Error('Informe os minutos estudados.');
       const escolhida = disciplinaId ? disciplina(disciplinaId) : null;
       if (escolhida?.idiomaId) throw new Error('Essa disciplina está ligada a Idiomas: registre a sessão no ciclo de Idiomas, que paga uma vez só.');
+      if (escolhida?.arteId && subareaDaArte(escolhida.arteId)) throw new Error('Essa disciplina está ligada a uma arte: registre a sessão no Ateliê, que paga uma vez só.');
       const dono = escolhida ? curso(escolhida.cursoId) : null;
       if (dono && dia < dono.cadastro) throw new Error('Estudo de antes do cadastro do curso não conta.');
       const registro: RegistroDeEstudo = limpo({
@@ -536,7 +606,7 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
         title: dona.oculta ? titulo : `${titulo} · ${dona.nome}`, areaId: AREA_ESTUDOS, subareaId: subarea,
         ...(entrada.dia ? { dueDate: entrada.dia } : {}), ...(entrada.esforco ? { effortLevel: entrada.esforco } : {}),
       });
-      get().updateTask(novo.id, { sourceModule: 'modulo_liceu', sourceRefId: disciplinaId, liceu: { tipo: entrada.tipo, areaTema: dona.areaTema, subarea } });
+      get().updateTask(novo.id, { sourceModule: 'modulo_liceu', sourceRefId: disciplinaId, liceu: { tipo: entrada.tipo, areaTema: dona.areaTema, subarea, ...(subareaDaArte(dona.arteId) ? { arteSub: subareaDaArte(dona.arteId) } : {}) } });
       return get().tasks.find(task => task.id === novo.id)!;
     },
   };

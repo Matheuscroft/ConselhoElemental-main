@@ -4,6 +4,7 @@
  * cresce com o tempo (aulas marcadas e minutos de estudo, `study_records`). Puro: sem loja, armazenamento ou rede.
  */
 import type { ResonanceBonus } from '@/types';
+import type { Documento, HoraComplementar, Marco } from './formacao';
 
 export const AREA_ESTUDOS = 'area-estudos';
 export const SUBAREA_ESCOLA = 'sub-estudos-escola';
@@ -59,14 +60,20 @@ export interface Curso {
   /** Fundação da Terra ao concluir, paga uma vez. */ bonus?: ResonanceBonus; bonusPago?: string;
   /** Regras de aprovação (fase 2); sem dizer: nota até 10, média 7, recuperação pela média 5 e frequência de 75%. */
   notaMaxima?: number; mediaMinima?: number; recuperacao?: 'media' | 'substitui'; mediaAposRecuperacao?: number; frequenciaMinima?: number;
+  /** Formação (fase 4). */
+  marcos?: Marco[]; horas?: HoraComplementar[]; horasExigidas?: number; documentos?: Documento[]; orientador?: string;
+  /** Ligações: um item do Cofre (mensalidade) e um trabalho do Ofício (estágio). */
+  mensalidadeId?: string; estagioId?: string;
 }
 export interface Periodo { id: string; kind: 'periodo'; paiId: string; nome: string; ordem: number; inicio?: string; fim?: string }
 export interface Disciplina {
   id: string; kind: 'disciplina'; paiId: string; cursoId: string; nome: string; areaTema: string; esforco?: Esforco; situacao: SituacaoDaDisciplina;
   tentativaDe?: string; aproveitadaDe?: string; idiomaId?: string;
+  /** Uma arte do Ateliê (ADR-022): a aula paga aqui, dividida 70% Fogo › Arte e 30% Estudos; a sessão de estudo e prática paga no Ateliê. */ arteId?: string;
   /** A disciplina única de um curso curto: existe, mas a tela não mostra. */ oculta?: boolean;
   mediaMinima?: number; limiteDeFaltas?: number; /** Faltas de antes do cadastro, só para a conta do limite. */ faltasAntes?: number;
   motivoDaReprovacao?: 'nota' | 'falta';
+  /** Ids de livros da Biblioteca (bibliografia). */ livros?: string[];
 }
 export interface Horario { id: string; kind: 'horario'; paiId: string; diaDaSemana: number; inicio: string; fim: string; sala?: string; de?: string; ate?: string }
 /** Um intervalo do calendário. Só o "evento" (matrícula, semana de provas) mantém as aulas; sem `tipo`, é recesso. */
@@ -84,6 +91,7 @@ export type Marca = 'fui' | 'faltei' | 'nao_teve';
 export interface RegistroDeAula {
   id: string; kind: 'aula'; paiId: string; cursoId: string; horarioId: string; dia: string; marca: Marca; minutos: number;
   areaTema: string; subarea: string; esforco: Esforco; conteudo?: string;
+  /** A subárea de Fogo da arte ligada no momento da marcação: com ela a divisão inverte. */ arteSub?: string;
 }
 /** Minutos estudados num dia. Sem `paiId`, é estudo sem disciplina dita (fica em Estudos). */
 export interface RegistroDeEstudo { id: string; kind: 'estudo'; paiId?: string; cursoId?: string; dia: string; minutos: number; areaTema?: string; subarea?: string }

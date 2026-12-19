@@ -1,0 +1,66 @@
+import { useState, type ReactNode } from 'react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { chaveDoLocal, nomeDoLocal } from '@/lib/enfermaria/corpo';
+import { AbrirJanela, type PedidoDeJanela } from './comum';
+import { FormDoCorpo } from './CorpoDeCadaUm';
+import { FormDeReceita, FormDeResultado, FormDeTratamento } from './Papeis';
+import { ApagarProblema, DaParte, FormDeAtendimento, FormDeNota, FormDeProblema, FormDeProfissional, Privacidade, Remarcar } from './Formularios';
+import '@/pages/enfermaria.css';
+
+function titulo(pedido: PedidoDeJanela): string {
+  switch (pedido.tipo) {
+    case 'parte': return nomeDoLocal(pedido.local);
+    case 'corpo': return `Seu corpo: ${nomeDoLocal(pedido.local).toLowerCase()}`;
+    case 'problema': return pedido.id ? 'Editar problema' : 'Novo problema';
+    case 'atendimento': return pedido.id ? 'Atendimento' : pedido.tipoDeAtendimento === 'retorno' ? 'Retorno' : 'Marcar atendimento';
+    case 'profissional': return pedido.id ? 'Editar profissional' : 'Novo profissional';
+    case 'nota': return pedido.id ? 'Editar anotação' : 'Nova anotação';
+    case 'remarcar': return 'Remarcar';
+    case 'apagar-problema': return 'Apagar problema?';
+    case 'privacidade': return 'Privacidade e dados';
+    case 'receita': return pedido.id ? 'Receita' : 'Nova receita';
+    case 'resultado': return 'Resultado do exame';
+    case 'tratamento': return 'Tratamento';
+    case 'confirmar': return pedido.titulo;
+  }
+}
+
+function Corpo({ pedido, fechar }: { pedido: PedidoDeJanela; fechar: () => void }) {
+  switch (pedido.tipo) {
+    case 'parte': return <DaParte local={pedido.local} />;
+    case 'corpo': return <FormDoCorpo local={pedido.local} aoSalvar={fechar} />;
+    case 'problema': return <FormDeProblema pedido={pedido} aoSalvar={fechar} />;
+    case 'atendimento': return <FormDeAtendimento pedido={pedido} aoSalvar={fechar} />;
+    case 'profissional': return <FormDeProfissional id={pedido.id} aoSalvar={fechar} />;
+    case 'nota': return <FormDeNota pedido={pedido} aoSalvar={fechar} />;
+    case 'remarcar': return <Remarcar id={pedido.id} aoSalvar={fechar} />;
+    case 'apagar-problema': return <ApagarProblema id={pedido.id} aoSair={fechar} />;
+    case 'privacidade': return <Privacidade aoSair={fechar} />;
+    case 'receita': return <FormDeReceita id={pedido.id} problemaId={pedido.problemaId} aoSalvar={fechar} />;
+    case 'resultado': return <FormDeResultado id={pedido.id} aoSalvar={fechar} />;
+    case 'tratamento': return <FormDeTratamento problemaId={pedido.problemaId} aoSalvar={fechar} />;
+    case 'confirmar': return <div className="enf-duas">
+      <button type="button" className="ds-botao" data-tipo="secundario" onClick={fechar}>{pedido.cancelar ?? 'Manter'}</button>
+      <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { fechar(); pedido.aoConfirmar(); }}>{pedido.rotulo}</button>
+    </div>;
+  }
+}
+
+/** Uma janela de cada vez para o módulo inteiro; uma pode abrir outra no lugar dela. */
+export function Janelas({ children }: { children: ReactNode }) {
+  const [pedido, setPedido] = useState<PedidoDeJanela | null>(null);
+  const fechar = () => setPedido(null);
+  const chave = pedido ? `${pedido.tipo}:${pedido.tipo === 'parte' || pedido.tipo === 'corpo' ? chaveDoLocal(pedido.local) : 'id' in pedido ? pedido.id ?? '' : ''}` : '';
+  return <AbrirJanela.Provider value={setPedido}>
+    {children}
+    <Dialog open={pedido !== null} onOpenChange={aberta => { if (!aberta) fechar(); }}>
+      {pedido && <DialogContent className="elemental-system enf enf-janela">
+        <DialogHeader>
+          <DialogTitle>{titulo(pedido)}</DialogTitle>
+          <DialogDescription className={pedido.tipo === 'confirmar' ? undefined : 'sr-only'}>{pedido.tipo === 'confirmar' ? pedido.texto : titulo(pedido)}</DialogDescription>
+        </DialogHeader>
+        <Corpo key={chave} pedido={pedido} fechar={fechar} />
+      </DialogContent>}
+    </Dialog>
+  </AbrirJanela.Provider>;
+}

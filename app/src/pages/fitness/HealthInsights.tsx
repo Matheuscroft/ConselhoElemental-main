@@ -14,6 +14,7 @@ import { useSaudeLuz } from '@/components/fitness-kit/saude-luz';
 import { SaudeCabeca, SaudePainel } from '@/components/fitness-kit/saude-painel';
 import { SaudeVazio } from '@/components/fitness-kit/saude-vazio';
 import { VolumeDeTreino } from '@/components/fitness-kit/volume-treino';
+import { CorpoTrabalhado } from '@/components/fitness-kit/corpo-trabalhado';
 import { BodyMeasurementDialog } from '@/components/workout';
 import { buildWeekBuckets, mapMeasurementToMetrics } from '@/lib/fitness-kit/adapters';
 import { FITNESS_COPY } from '@/lib/fitness-kit/copy';
@@ -74,6 +75,8 @@ const HealthEvolution: React.FC = () => {
         </SaudePainel>
 
         <VolumeDeTreino order={2} />
+
+        <CorpoTrabalhado order={3} />
 
         <BodyMetricsCard
           measuredAt={latestMeasurement?.measuredAt}

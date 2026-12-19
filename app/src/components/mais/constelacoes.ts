@@ -34,11 +34,11 @@ export const INSCRICOES: Record<ElementId, Inscricao> = {
  * As rotas latentes (subrotas de Treinos e Exercício Físico) só aparecem na busca.
  */
 export const ROTAS_POR_ELEMENTO: Record<ElementId, readonly string[]> = {
-  fogo: ['invocar', 'rituais', 'jornadas', 'grandes-obras', 'oficio', 'forja', 'cassino'],
+  fogo: ['invocar', 'rituais', 'jornadas', 'grandes-obras', 'oficio', 'forja', 'cassino', 'atelie'],
   ar: ['grimorio', 'biblioteca', 'idiomas', 'liceu', 'panorama', 'mapa', 'laboratorio'],
-  agua: ['ciclos', 'hidratacao', 'mare', 'temporal', 'temporal-mes', 'temporal-ano', 'temporal-calendario', 'lua', 'estacoes', 'astrolabio', 'oraculo', 'chakras'],
+  agua: ['ciclos', 'hidratacao', 'mare', 'temporal', 'temporal-mes', 'temporal-ano', 'temporal-calendario', 'lua', 'estacoes', 'astrolabio', 'oraculo', 'chakras', 'lacos'],
   terra: [
-    'santuario', 'pilares', 'repouso', 'caldeirao', 'cofre', 'treinos',
+    'santuario', 'pilares', 'repouso', 'caldeirao', 'cofre', 'treinos', 'enfermaria',
     'fitness', 'treinos-painel', 'treinos-semana', 'treinos-historico', 'treinos-insights', 'treinos-corpo',
   ],
 };

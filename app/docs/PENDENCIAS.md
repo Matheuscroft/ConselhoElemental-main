@@ -324,4 +324,41 @@ Cursos, escola, faculdade e pós, com aulas nos Ciclos, provas e tarefas como en
 2. [x] **Fase 1, base** — cursos, períodos, disciplinas, grade, recesso, "Aulas de hoje", provas e tarefas como encargos, sessão de estudo, cartões em Grandes Obras e no Santuário, sincronização e testes. Publicada em 16/12/2026 com o ok de Matheus, `92d06c0`. **Falta:** Matheus conferir num celular de verdade, com a conta. Ajustes de tela (renomear disciplina e período, mover de período, editar horário, aproveitar disciplina concluída) publicados em 16/12/2026 com o ok de Matheus, `f548170`.
 3. [x] **Fase 2, notas, faltas e calendário.** Publicada em 16/12/2026, sem pontos e sem migração; Matheus aprovou os padrões do ADR-018 (média 7, mudando quando precisar). **Falta:** usar com um curso de verdade.
 4. [x] **Fase 3, conteúdos e anotações.** Publicada em 17/12/2026 com o ok de Matheus, sem pontos e sem migração; regras no ADR-018. **Falta:** usar com um curso de verdade.
-5. [ ] **Fase 4, formação e ligações** (Biblioteca, Cofre, Ofício).
+5. [x] **Fase 4, formação e ligações** (Biblioteca, Cofre, Ofício). Publicada em 17/12/2026 com o ok de Matheus, sem pontos; SQL das fotos de certificados aplicado. **Falta:** testar a foto com a conta, num celular de verdade. Créditos e optativas da graduação não entraram em nenhuma fase.
+
+## W. Laços: família, amor, amigos e rolês (Matheus, 17/12/2026)
+
+Módulo de Água para as relações: pessoas, aniversários, rolês combinados, lembranças e quem a pessoa não vê faz tempo. Sem nota nem ranking de ninguém. Desenho, SQL e perguntas em [ADR-019](04-ADRs/ADR-019-Modulo-Lacos.md).
+
+0. [x] **Aprovação do desenho** — ADR-019 aprovado por Matheus em 17/12/2026: nome, pontos, Faz tempo, ritmo, Já nos falamos e Santuário. SQL aprovado e aplicado em 17/12/2026.
+1. [x] **Fase 1, base** (publicada em 17/12/2026) — pessoas, círculos e grupos (panelinhas), aniversários e datas, momentos e rolês, Faz tempo, Temporal, cartão no Santuário e sincronização.
+2. [x] **Fase 2, cuidado** (publicada em 17/12/2026) — ideias de rolê e de presente, encargos ligados, ciclo semanal opcional, ligação com o Astrolábio e exportação.
+3. [x] **Fase 3, festas e memória** (publicada em 17/12/2026) — convidados, lista e gasto, o ano em lembranças e a Maré ao lado.
+
+## X. Enfermaria: saúde pelo mapa do corpo (Matheus, 17/12/2026)
+
+Módulo de Terra em Saúde Física: um boneco clicável que liga as partes do corpo às especialidades, aos problemas e às consultas, retornos, receitas e exames. Registra, não diagnostica. Desenho, SQL e perguntas em [ADR-020](04-ADRs/ADR-020-Modulo-Enfermaria.md).
+
+0. [x] **Aprovação do desenho** — ADR-020 aprovado por Matheus em 17/12/2026: nome Enfermaria; consulta e exame pagam (ciclo quando se repetem, encargo quando são únicos) e cancelada não quebra a sequência; partes ausentes na fase 3; Temporal e Santuário sem detalhes. SQL da fase 1 aprovado por Matheus e aplicado no Supabase em 17/12/2026.
+1. [x] **Fase 1, base** (publicada em 17/12/2026, `ce6ad95`) — boneco de frente e costas, especialidades por parte, problemas com situação, consultas e retornos com ciclo ou encargo, Temporal, cartão no Santuário, consentimento e sincronização.
+2. [x] **Fase 2, papéis** (publicada em 18/12/2026, `981c016`) — receitas ligadas à Botica, pedidos e resultados de exames (o "Feito" paga), fotos e PDF.
+3. [x] **Fase 3, corpo de cada um** (publicada em 18/12/2026, `a128b11`; a lista de nomes comuns ainda pede revisão de alguém da saúde) — partes ausentes e próteses, músculo ou articulação, doenças comuns, linha do tempo e resumo para o médico.
+4. [x] **Fase 4, ligações** (publicada em 18/12/2026, `253b0da`) — lembrete no Treinos, na prévia, no cartão do treino e no plano do dia.
+5. [x] **Fechamento** (publicado em 18/12/2026, `8c94bac`) — tratamento no problema, sem pagar duas vezes (ligar a um encargo que já existe) e especialidade e profissional no Temporal como escolha. Fica aberta só a revisão por alguém da saúde. O boneco 3D saiu da lista (Matheus, 18/12/2026): só depois do mapa de músculos do Treinos (ADR-021) e como um boneco único para os dois módulos.
+
+## Y. Treinos: corpo trabalhado (Matheus, 18/12/2026)
+
+Mapa do corpo no Treinos: o que cada músculo recebeu na semana ou no mês, separado em força, cardio e alongamento. Mostra, não orienta; não muda pontos. Desenho, pesquisa e pesos por exercício em [ADR-021](04-ADRs/ADR-021-Corpo-Trabalhado-no-Treinos.md).
+
+0. [x] **Aprovação do desenho e da pesquisa** — ADR-021 aprovado por Matheus em 18/12/2026: série fracionada (direto 1, indireto 0,5), força só com esforço 7/10 ou mais, cardio e alongamento em minutos, grupos novos de ombro, peito e flexores do quadril, pesos dos quatro catálogos. Sem SQL.
+1. [x] **Construção** (publicada em 18/12/2026, `59fc488`) — pesos dos catálogos, uma conta só para a figura, o lembrete da Enfermaria, a sessão e o mapa, e o painel "Corpo trabalhado" na Saúde do Treinos.
+
+## Z. Ateliê: artes (Matheus, 18/12/2026)
+
+Módulo de Fogo para as artes, com as musas como padroeiras: cada arte personalizada, com plano de ensino, repertório, sessões de prática, estudo, criação e ensaio, palco (apresentações, shows, mostras) e evolução. Uma atividade paga num lugar só: trabalho no Ofício, aulas regulares no Liceu, dança como exercício no Treinos. Desenho, pontos e respostas em [ADR-022](04-ADRs/ADR-022-Modulo-Atelie.md).
+
+0. [x] **Aprovação do desenho** — Matheus aprovou em 18/12/2026 a ideia, as três regras para não pagar duas vezes, o nome Ateliê, os pontos (sessão e ensaio pela régua dos Ciclos, 70% Fogo e 30% pelo tipo, evento como encargo, aula de arte no Liceu com 70% Fogo), um ciclo por arte e a escrita em Fogo. O SQL das tabelas e a regra `atelie-v1` (1 a 5 parcelas) foram aprovados por ele no mesmo dia.
+1. [x] **Fase 1, base** — artes por tipo com a musa, subáreas novas, ciclo por arte, sessões com a divisão, repertório, diário de ideias, telas, Santuário, Ciclos, sincronização e testes. Feita em 18/12/2026; migração `sync_atelie` aplicada no Supabase.
+2. [x] **Fase 2, plano de ensino** — rascunhos de mapa por tipo (pedem revisão de alguém da área), estados, revisão espaçada, nivelamento, plano próprio. **Feita em 18/12/2026.** Os seis mapas seguem em rascunho: a revisão de alguém da área continua pendente.
+3. [x] **Fase 3, palco e ligações** — eventos como encargos, ensaios, Grandes Obras, arte ligada no Liceu e no Ofício. **Feita em 18/12/2026.** Ajustes de 18/12/2026: o Liceu mostra os minutos da semana da arte ligada, "Lançar no Ofício" deixa escolher o ofício e o esforço da arte tem campo na tela.
+4. [x] **Fase 4, evolução e ferramentas** — fotos (SQL a aprovar), gravações por link, metrônomo, afinador, cronômetro, timer de croqui, minutos de dança no Corpo trabalhado. **Feita em 18/12/2026, SQL `fotos_do_atelie` aplicado.** Falta conferir o afinador e o envio de foto num aparelho real.

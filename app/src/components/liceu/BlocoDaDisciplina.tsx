@@ -4,6 +4,7 @@ import { AREAS_WITH_SUBAREAS } from '@/constants/areas-with-subareas';
 import { SITUACOES_DA_DISCIPLINA, horariosDe, periodosDe, type Curso, type Disciplina, type Esforco, type Horario, type Licao, type SituacaoDaDisciplina } from '@/lib/liceu/tipos';
 import type { TipoDeEncargo } from '@/lib/liceu/registros';
 import { operationalDateKey } from '@/lib/temporal/recurrence';
+import { minutosDaSemana } from '@/components/atelie/CartaoDaArte';
 import { minutosNaSemana } from '@/stores/app/idiomas';
 import { useAppStore } from '@/stores/appStore';
 import { DIAS, dataCurta, tempo, tentar } from './comum';
@@ -13,6 +14,7 @@ import { Anotacoes, Conteudos } from './Conteudos';
 import { Seletor } from '@/components/ui/Seletor';
 import { CampoDeData } from '@/components/ui/CampoDeData';
 import { CarrosselDeHora } from '@/components/ui/CarrosselDeHora';
+import { Bibliografia } from './Formacao';
 
 const ELEMENTOS = { ar: 'Ar', terra: 'Terra', agua: 'Água', fogo: 'Fogo' } as const;
 
@@ -32,6 +34,9 @@ export function BlocoDaDisciplina({ curso, disciplina }: { curso: Curso; discipl
     .sort((a, b) => quando(a).localeCompare(quando(b)) || a.title.localeCompare(b.title));
   const proxima = licoes.find(item => !item.assistidaEm);
   const idioma = idiomas.find(item => item.id === disciplina.idiomaId);
+  const artes = useAppStore(state => state.atelieItens).filter(item => item.kind === 'arte');
+  const arte = artes.find(item => item.id === disciplina.arteId);
+  const sessoesDaArte = useAppStore(state => state.atelieRegistros);
 
   return <div className="liceu-form">
     <div className="liceu-duas">
@@ -46,9 +51,12 @@ export function BlocoDaDisciplina({ curso, disciplina }: { curso: Curso; discipl
         opcoes={SITUACOES_DA_DISCIPLINA.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
       <label>Esforço da aula<Seletor rotulo="Esforço da aula" value={disciplina.esforco ? String(disciplina.esforco) : ''} onChange={valor => rodar(() => loja.updateDisciplina(disciplina.id, { esforco: valor ? Number(valor) as Esforco : undefined }))}
         opcoes={[{ valor: '', rotulo: 'O do curso' }, ...ESFORCOS.map((rotulo, i) => ({ valor: String(i + 1), rotulo }))]} /></label>
+      {artes.length > 0 && !disciplina.idiomaId && <label>Ligar a uma arte do Ateliê<Seletor rotulo="Ligar a uma arte do Ateliê" value={arte ? disciplina.arteId ?? '' : ''} onChange={valor => rodar(() => loja.updateDisciplina(disciplina.id, { arteId: valor || undefined }))}
+        opcoes={[{ valor: '', rotulo: 'Sem ligação' }, ...artes.map(item => ({ valor: item.id, rotulo: item.nome }))]} /></label>}
       {curso.tipo === 'idiomas' && idiomas.length > 0 && <label>Ligar a Idiomas<Seletor rotulo="Ligar a Idiomas" value={disciplina.idiomaId ?? ''} onChange={valor => rodar(() => loja.updateDisciplina(disciplina.id, { idiomaId: valor || undefined }))}
         opcoes={[{ valor: '', rotulo: 'Sem ligação' }, ...idiomas.map(item => ({ valor: item.id, rotulo: item.nome }))]} /></label>}
     </div>
+    {arte && <small>As aulas dessa disciplina pagam aqui, 70% em Fogo › {arte.nome} e 30% em Estudos. O estudo e a prática se registram em <Link className="ds-elo" to={`/atelie/${arte.id}`}>{arte.nome}</Link>, que paga uma vez só. Nesta semana: {tempo(minutosDaSemana(sessoesDaArte, arte.id))}.</small>}
     {idioma && <small>O estudo de {idioma.nome} se registra em <Link className="ds-elo" to={`/idiomas/${idioma.id}`}>Idiomas</Link>, que paga uma vez só. Nesta semana: {tempo(minutosNaSemana(habits, idioma.id))}.</small>}
 
     <details open={horarios.length === 0 && !licoes.length}>
@@ -96,6 +104,7 @@ export function BlocoDaDisciplina({ curso, disciplina }: { curso: Curso; discipl
     <Desempenho curso={curso} disciplina={disciplina} />
     <Conteudos disciplina={disciplina} />
     <Anotacoes disciplina={disciplina} />
+    <Bibliografia disciplina={disciplina} />
 
     {(curso.tipo === 'video' || curso.modalidade === 'gravado' || licoes.length > 0) && <details open={!!proxima}>
       <summary>Videoaulas ({licoes.filter(item => item.assistidaEm).length} de {licoes.length})</summary>

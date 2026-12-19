@@ -1,0 +1,5 @@
+/* Enfermaria (ADR-020, fase 4): o lembrete antes do treino. Só lembra: não bloqueia nem muda pontos. */
+.treino-lembrete { display: flex; align-items: flex-start; gap: 8px; margin: 16px 0 0; padding: 10px 6px 10px 12px; border-left: 3px solid rgb(var(--el-muted) / .6); border-radius: 0 12px 12px 0; background: rgb(var(--el-muted) / .1); }
+.treino-lembrete p { flex: 1; margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-text, 255 255 255) / .9); overflow-wrap: break-word; }
+.treino-lembrete a { text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.treino-lembrete button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -10px 0; border: 0; background: none; color: inherit; cursor: pointer; }

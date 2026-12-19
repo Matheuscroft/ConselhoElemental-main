@@ -48,6 +48,7 @@ Matheus quer acompanhar cursos, escola, faculdade e pós: **Curso → Período �
 6. **Concluir o curso:** só os 10% da Fundação da Terra sobre o que foi feito no app dentro dele, uma vez, sem o bônus automático das Grandes Obras. Curso cadastrado já concluído não paga.
 7. **Dia Impecável:** as aulas ficam fora (regra do Ofício). A sessão de estudo entra, como Idiomas.
 8. **Prana:** nada por enquanto.
+9. **Disciplina ligada a uma arte do Ateliê** ([ADR-022](ADR-022-Modulo-Atelie.md), aprovada por Matheus em 18/12/2026): a divisão **inverte**, 70% Fogo › Arte (na subárea da arte) e 30% Ar › Estudos, para a aula marcada "fui" e para os encargos da disciplina. A aula e o encargo guardam a subárea da arte no momento (`arteSub`), então trocar ou tirar a arte depois não reescreve o que já foi pago. **A sessão de estudo ou prática dessa disciplina paga no Ateliê**, uma vez só: o Liceu a recusa (como faz com Idiomas). Uma disciplina liga a Idiomas ou a uma arte, nunca às duas. A regra 3 do estudo segue valendo para as disciplinas sem arte.
 
 ## Como entra no motor
 
@@ -82,7 +83,7 @@ Duas tabelas por registro (ADR-005), como `finance_items` e `finance_entries`.
 |---|---|---|---|
 | `study_items` | `curso` | — | nome, tipo, instituição, modalidade, situação, início, previsão de término, esforço, cidade (IBGE), resumo anterior, data do cadastro, `resonanceClaimedAt` |
 | | `periodo` | curso | nome, ordem, início, fim |
-| | `disciplina` | período ou curso | nome, curso, área do tema, esforço (se diferente), situação, tentativa de, aproveitada de, idioma ligado, oculta |
+| | `disciplina` | período ou curso | nome, curso, área do tema, esforço (se diferente), situação, tentativa de, aproveitada de, idioma ligado, arte ligada, oculta |
 | | `horario` | disciplina | dia da semana, início, fim, sala, vale de, vale até |
 | | `recesso` | curso | de, até, nome |
 | | `licao` | disciplina | título, ordem, assistida em (vídeo; não paga) |
@@ -180,6 +181,36 @@ Sem ponto e **sem migração**: usa os tipos `conteudo` e `anotacao` de `study_i
 - **Revisão espaçada**, com os intervalos de Idiomas (1, 3, 7, 14, 30 e 60 dias): "domino" volta amanhã; "lembrei" espaça mais; "não lembrei" vira "revisar" e volta amanhã; "revisar" escolhido à mão fica para hoje; "não vi" e "estudando" saem da fila. "Para revisar" aparece no curso e no Liceu.
 - **Anotação** por disciplina, ou de uma aula da grade (uma por aula, id fixo), marcada ou não. O "conteúdo do dia" da aula marcada continua como está.
 - Curso sem disciplinas visíveis (preparatório, curso curto) mostra o progresso pelos conteúdos dominados.
+
+## Fase 4: formação e ligações
+
+Sem ponto. Tudo, menos as fotos, **sem migração**: listas e campos no registro do curso e da disciplina.
+
+- **Marcos** (TCC, qualificação, defesa, artigo, simulado), com sugestões por tipo; orientador no mestrado e doutorado. Marco não é encargo e não paga.
+- **Horas complementares** com o total exigido; **certificados e diplomas** com nome e data.
+- **Ligações**, só referência: livros da Biblioteca na disciplina (sem dividir os pontos da leitura), mensalidade num item do Cofre e estágio num trabalho do Ofício.
+- **Exportar:** JSON do curso e CSV do histórico, gerados no aparelho.
+- **Créditos e optativas** não entraram em nenhuma fase.
+
+### Fotos de certificados (aplicado em 17/12/2026, com o "sim" de Matheus)
+
+Espaço privado `liceu`, como o das capas, para não misturar arquivos (`20261217120000_fotos_do_liceu.sql`). A foto é reduzida no aparelho (lado maior de 1600 px, até 1 MB), o documento guarda só a referência e excluir a conta apaga os arquivos antes. A cópia de segurança e a exportação não levam as fotos.
+
+```sql
+-- Liceu (ADR-018, fase 4): a private bucket for photos of certificates and diplomas. Each account only sees, sends
+-- and removes files under its own folder (`<user id>/...`). Nothing existing is changed.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('liceu', 'liceu', false, 1048576, array['image/jpeg']);
+
+create policy liceu_ver_as_proprias on storage.objects for select to authenticated
+  using (bucket_id = 'liceu' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+create policy liceu_enviar_as_proprias on storage.objects for insert to authenticated
+  with check (bucket_id = 'liceu' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+create policy liceu_apagar_as_proprias on storage.objects for delete to authenticated
+  using (bucket_id = 'liceu' and (storage.foldername(name))[1] = (select auth.uid())::text);
+```
 
 ## Respostas de Matheus (16/12/2026)
 

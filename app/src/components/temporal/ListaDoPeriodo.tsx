@@ -13,6 +13,7 @@ import { MODULO_DO_COFRE, REVISAO, periodoDoCiclo } from '@/lib/cofre/ciclos';
 import { ocorrencias } from '@/lib/cofre/datas';
 import type { ItemDoCofre } from '@/lib/cofre/tipos';
 import { toast } from 'sonner';
+import { completionDay } from '@/lib/cycles/completion-day';
 import './lista-do-periodo.css';
 
 const curto = (key: string) => `${key.slice(8, 10)}/${key.slice(5, 7)}`;
@@ -36,12 +37,12 @@ export function linhasDoPeriodo(tasks: readonly Task[], habits: readonly Habit[]
       meta: `Encargo${status?.when === 'anterior' && !task.isCompleted ? ` · veio de ${periodLabel(status.period)}` : ''}` });
   }
   for (const habit of habits) {
-    if (!isPeriodHabit(habit) || habit.recurrenceConfig.per !== range.scope || (habit.sourceModule && habit.sourceModule !== MODULO_DO_COFRE)) continue;
+    if (!isPeriodHabit(habit) || habit.recurrenceConfig.per !== range.scope || (habit.sourceModule && habit.sourceModule !== MODULO_DO_COFRE && habit.sourceModule !== 'modulo_lacos')) continue;
     const status = periodHabitStatus(habit, today, range.start);
     if (!status) continue;
     const conta = status.times > 1 ? ` · ${Math.min(status.days.length, status.times)} de ${status.times}` : '';
     out.push({ tipo: 'habit', id: habit.id, titulo: habit.title, feito: !!status.doneOn, habit, status,
-      meta: `${habit.sourceModule === MODULO_DO_COFRE ? 'Cofre' : 'Ciclo'} · ${status.times > 1 ? `${status.times}× · ` : ''}${windowLabel(habit.recurrenceConfig)}${conta}${status.doneOn ? ` · feito em ${curto(status.doneOn)}` : atual ? ` · ${ESTADO[status.state]}` : ''}` });
+      meta: `${habit.sourceModule === MODULO_DO_COFRE ? 'Cofre' : habit.sourceModule === 'modulo_lacos' ? 'Laços' : 'Ciclo'} · ${status.times > 1 ? `${status.times}× · ` : ''}${windowLabel(habit.recurrenceConfig)}${conta}${status.doneOn ? ` · feito em ${curto(status.doneOn)}` : atual ? ` · ${ESTADO[status.state]}` : ''}` });
   }
   if (range.scope === 'week') for (const habit of habits) {
     if (!isAfterHabit(habit) || habit.sourceModule) continue;
@@ -108,7 +109,13 @@ export function ListaDoPeriodo({ range, hoje = new Date(), compacta = false, soP
     // One check per day: today's is undone if there is one; otherwise it adds today, or (all done) undoes the last.
     const { days, doneOn } = linha.status;
     if (days.includes(today)) uncompleteHabit(linha.id, dateOf(today));
-    else if (!doneOn) completeHabit(linha.id, linha.habit.plannedTimeMinutes ?? 0, hoje);
+    else if (!doneOn) {
+      completeHabit(linha.id, linha.habit.plannedTimeMinutes ?? 0, hoje);
+      // Laços: the week only counts with a recorded moment.
+      if (linha.habit.sourceModule === 'modulo_lacos' && !useAppStore.getState().habits.find(item => item.id === linha.id)?.completions.some(item => keyOf(completionDay(item)) === today)) {
+        toast('Registre um momento no Laços para concluir.', { action: { label: 'Abrir', onClick: () => navigate('/lacos') } });
+      }
+    }
     else uncompleteHabit(linha.id, dateOf(days.at(-1)!));
   };
   function pagarConta(conta: ItemDoCofre, periodo: string, valor: number, dia: string) {

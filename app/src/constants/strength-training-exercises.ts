@@ -169,6 +169,7 @@ const seeds: StrengthSeed[] = [
 
 const MUSCLE_LABELS: Record<MuscleGroupId, string> = {
   chest:'peitoral',upper_back:'costas superiores',lats:'dorsais',shoulders:'ombros',biceps:'bíceps',triceps:'tríceps',forearms:'antebraços',core:'abdômen',obliques:'oblíquos',glutes:'glúteos',quadriceps:'quadríceps',hamstrings:'posteriores da coxa',calves:'panturrilhas',tibialis:'tibial anterior',serratus:'serrátil anterior',adductors:'adutores',lower_back:'lombar',
+  upper_chest:'peito superior',sternal_chest:'peito médio e inferior',front_delts:'deltoide anterior',side_delts:'deltoide lateral',rear_delts:'deltoide posterior',hip_flexors:'flexores do quadril',
 };
 
 function toExercise(seed: StrengthSeed): WorkoutExercise {

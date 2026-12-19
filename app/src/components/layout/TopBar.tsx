@@ -94,6 +94,10 @@ export const TopBar: React.FC<TopBarProps> = ({
       '/oficio': 'Ofício',
       '/biblioteca': 'Biblioteca',
       '/hidratacao': 'Hidratação',
+      '/lacos': 'Laços',
+      '/enfermaria': 'Enfermaria',
+      '/atelie': 'Ateliê',
+      '/lacos/ano': 'Laços',
       '/panorama': 'Panorama',
       '/lua': 'Lua',
       '/estacoes': 'Estações',
@@ -108,7 +112,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       '/temporal/calendario': 'Temporal',
     };
     
-    return titles[path] || (path.startsWith('/pilares/') ? 'Pilares' : path.startsWith('/idiomas/') ? 'Idiomas' : path.startsWith('/liceu/') ? 'Liceu' : 'Conselho Elemental');
+    return titles[path] || (path.startsWith('/pilares/') ? 'Pilares' : path.startsWith('/idiomas/') ? 'Idiomas' : path.startsWith('/liceu/') ? 'Liceu' : path.startsWith('/enfermaria/') ? 'Enfermaria' : path.startsWith('/atelie/') ? 'Ateliê' : path.startsWith('/lacos/') ? 'Laços' : 'Conselho Elemental');
   };
 
   // Ctrl or Cmd + K opens (and closes) the "Todas as páginas" hub from any screen. It lives here, in one place,

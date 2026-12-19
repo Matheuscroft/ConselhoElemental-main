@@ -21,7 +21,7 @@ const record = (value: unknown): value is Data => !!value && typeof value === 'o
 export const SYNC_TABLES = ['profile', 'actions', 'goals', 'goal_items', 'sequences', 'sequence_items', 'events', 'drafts',
   'custom_areas', 'workout_exercises', 'workout_templates', 'workout_sessions', 'body_measurements', 'workout_ratings', 'books', 'mood_entries',
   'work_jobs', 'work_exceptions', 'work_shifts', 'sleep_entries', 'food_entries', 'pantry_foods', 'languages', 'oracle_entries', 'period_goals', 'astro_entries',
-  'finance_items', 'finance_entries', 'chakra_entries', 'study_items', 'study_records'] as const;
+  'finance_items', 'finance_entries', 'chakra_entries', 'study_items', 'study_records', 'bond_items', 'bond_records', 'health_items', 'health_records', 'art_items', 'art_records'] as const;
 export type SyncTable = typeof SYNC_TABLES[number];
 
 export interface SyncRow {
@@ -181,6 +181,15 @@ export function toRecords(states: SavedStates): SyncRow[] {
   // Liceu (ADR-018): what is registered in one table, what happens (classes, study minutes) in another.
   items(core.liceuItens ?? [], 'liceuItens').forEach((item, index) => add('study_items', idOf(item, 'liceuItens'), idOf(item, 'liceuItens', 'kind'), typeof item.paiId === 'string' ? item.paiId : null, index, item));
   items(core.liceuRegistros ?? [], 'liceuRegistros').forEach((item, index) => add('study_records', idOf(item, 'liceuRegistros'), idOf(item, 'liceuRegistros', 'kind'), typeof item.paiId === 'string' ? item.paiId : null, index, item));
+  // Ateliê (ADR-022): arts, works, events and the rest in one table; practice sessions in another.
+  items(core.atelieItens ?? [], 'atelieItens').forEach((item, index) => add('art_items', idOf(item, 'atelieItens'), idOf(item, 'atelieItens', 'kind'), typeof item.paiId === 'string' ? item.paiId : null, index, item));
+  items(core.atelieRegistros ?? [], 'atelieRegistros').forEach((item, index) => add('art_records', idOf(item, 'atelieRegistros'), idOf(item, 'atelieRegistros', 'kind'), typeof item.paiId === 'string' ? item.paiId : null, index, item));
+  // Laços (ADR-019): people and groups in one table, moments in another.
+  items(core.lacosItens ?? [], 'lacosItens').forEach((item, index) => add('bond_items', idOf(item, 'lacosItens'), idOf(item, 'lacosItens', 'kind'), null, index, item));
+  items(core.lacosMomentos ?? [], 'lacosMomentos').forEach((item, index) => add('bond_records', idOf(item, 'lacosMomentos'), idOf(item, 'lacosMomentos', 'kind'), null, index, item));
+  // Enfermaria (ADR-020): problems and professionals in one table; appointments, cycle days and notes in another.
+  items(core.saudeItens ?? [], 'saudeItens').forEach((item, index) => add('health_items', idOf(item, 'saudeItens'), idOf(item, 'saudeItens', 'kind'), null, index, item));
+  items(core.saudeRegistros ?? [], 'saudeRegistros').forEach((item, index) => add('health_records', idOf(item, 'saudeRegistros'), idOf(item, 'saudeRegistros', 'kind'), null, index, item));
   items(core.customAreas, 'customAreas').forEach((item, index) => add('custom_areas', idOf(item, 'customAreas'), 'area', null, index, item));
   if (!record(core.customSubareas)) fail('customSubareas não é um objeto');
   const subareas = core.customSubareas as Data;
@@ -280,6 +289,12 @@ export function fromRecords(rows: readonly SyncRow[]): SavedStates {
     ...(of('chakra_entries').length ? { leiturasDosChakras: datas('chakra_entries') } : {}),
     ...(of('study_items').length ? { liceuItens: datas('study_items') } : {}),
     ...(of('study_records').length ? { liceuRegistros: datas('study_records') } : {}),
+    ...(of('bond_items').length ? { lacosItens: datas('bond_items') } : {}),
+    ...(of('bond_records').length ? { lacosMomentos: datas('bond_records') } : {}),
+    ...(of('health_items').length ? { saudeItens: datas('health_items') } : {}),
+    ...(of('health_records').length ? { saudeRegistros: datas('health_records') } : {}),
+    ...(of('art_items').length ? { atelieItens: datas('art_items') } : {}),
+    ...(of('art_records').length ? { atelieRegistros: datas('art_records') } : {}),
     user: profile.user,
     onboarding: profile.onboarding,
     customSubareas: subareas,
