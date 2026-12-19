@@ -171,7 +171,8 @@ Módulo único para remédios, suplementos (creatina, vitaminas) e cuidados de u
 7. [x] **Contador em ampulheta (Fábio, 17/12/2026)** — publicado a pedido de Fábio ("Publicar"), `8fc636c`: `components/foco/ampulheta-cena.ts` no lugar do anel, nos Ciclos, nos encargos, nas Jornadas, no Santuário e na execução por etapas. O que conclui e o que pontua não mudou. Conferido por Fábio no celular em 17/12/2026.
 
 8. [x] **Telas no padrão novo e painel (Fábio, 18/12/2026)** — publicado a pedido de Fábio ("Publicar"), `7e0dd69` a `bc5b345`: seletores, datas e horas do app no padrão novo (Seletor, CampoDeData, CarrosselDeHora), botões com tipo, grupos com a seta nova, vazios do Treino centralizados, Hidratação em latão, nome do módulo no topo, controles de tempo das Órbitas; painel do Santuário com cartões na cor e arte do módulo, cartões vazios como convite, Organizar com selo de tirar, alça, células livres e barra de Concluir, e nova ordem padrão (só para quem nunca organizou). Sem mudar regra, dado ou ponto.
-9. [ ] **Formulários: segunda volta (Fábio, 18/12/2026)** — Fábio não aprovou ainda os formulários do Caldeirão, Liceu, Ofício e Cofre; rever depois do redesenho dos módulos novos. Ateliê, Enfermaria, Laços e a Formação do Liceu ainda usam seletor e data nativos.
+9. [ ] **Formulários: segunda volta (Fábio, 18/12/2026)** — Fábio não aprovou ainda os formulários do Caldeirão, Liceu, Ofício e Cofre; rever depois do redesenho dos módulos novos.
+10. [x] **Módulos novos sem controles nativos (Fábio, 19/12/2026)** — publicado a pedido de Fábio ("Publicar"), `d3961f3`: Ateliê, Enfermaria, Laços, Formação do Liceu e "Ir direto à data" dos Ciclos com Seletor, CampoDeData, CarrosselDeHora e o novo CampoDeMes; "Sem horário" na hora opcional. Sem mudar regra, dado ou ponto.
 
 ## J. Leitura (Matheus, 08/12/2026)
 
