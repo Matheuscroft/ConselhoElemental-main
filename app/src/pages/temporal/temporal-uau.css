@@ -511,7 +511,7 @@
 .temporal-ritmo-item > p:first-child { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-text)); }
 .temporal-ritmo-item > p:last-child { margin: 4px 0 0; font-size: var(--ds-text-micro); line-height: 1.5; color: rgb(var(--el-muted)); }
 .temporal-gaveta { padding: 0 16px; border-radius: 16px; }
-.temporal-gaveta > summary { display: flex; align-items: center; min-height: 52px; cursor: pointer; color: rgb(var(--el-gold)); font-size: var(--ds-text-small); }
+.temporal-gaveta > summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; cursor: pointer; color: rgb(var(--el-gold)); font-size: var(--ds-text-small); }
 .temporal-gaveta[open] { padding-bottom: 16px; }
 
 /* ---------- Calendário: the month with moon, sign and meteors in each day ---------- */

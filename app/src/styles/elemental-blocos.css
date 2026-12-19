@@ -351,14 +351,14 @@
 /* Número sem as setinhas do navegador: o teclado numérico do celular já basta. */
 .elemental-system input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .elemental-system input[type="number"]::-webkit-inner-spin-button, .elemental-system input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-/* Grupos que abrem nos módulos de formulário: seta à direita no lugar do triângulo do navegador. */
-:is(.caldeirao, .liceu, .oficio) details:not(.ds-grupo) > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-block-size: 44px; cursor: pointer; list-style: none; }
-:is(.caldeirao, .liceu, .oficio) details:not(.ds-grupo) > summary::-webkit-details-marker { display: none; }
-:is(.caldeirao, .liceu, .oficio) details:not(.ds-grupo) > summary::after { content: ''; flex: none; inline-size: 16px; block-size: 16px; background: currentColor; opacity: .7; transition: rotate var(--ds-duration-reveal) var(--ds-ease);
+/* Grupos que abrem (nos módulos de formulário e em qualquer details.ds-dobra): seta à direita no lugar do triângulo do navegador. */
+:is(:is(.caldeirao, .liceu, .oficio) details:not(.ds-grupo), details.ds-dobra) > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-block-size: 44px; cursor: pointer; list-style: none; }
+:is(:is(.caldeirao, .liceu, .oficio) details:not(.ds-grupo), details.ds-dobra) > summary::-webkit-details-marker { display: none; }
+:is(:is(.caldeirao, .liceu, .oficio) details:not(.ds-grupo), details.ds-dobra) > summary::after { content: ''; flex: none; inline-size: 16px; block-size: 16px; background: currentColor; opacity: .7; transition: rotate var(--ds-duration-reveal) var(--ds-ease);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat; }
-:is(.caldeirao, .liceu, .oficio) details[open]:not(.ds-grupo) > summary::after { rotate: 90deg; }
-@media (prefers-reduced-motion: reduce) { :is(.caldeirao, .liceu, .oficio) details:not(.ds-grupo) > summary::after { transition: none; } }
+:is(:is(.caldeirao, .liceu, .oficio) details[open]:not(.ds-grupo), details.ds-dobra[open]) > summary::after { rotate: 90deg; }
+@media (prefers-reduced-motion: reduce) { :is(:is(.caldeirao, .liceu, .oficio) details:not(.ds-grupo), details.ds-dobra) > summary::after { transition: none; } }
 
 /* ---------- Altar e nota ---------- */
 .ds-altar { padding: 20px; border: var(--ds-edge); border-radius: var(--ds-raio-runa); background: var(--grao-pedra), linear-gradient(rgb(var(--el-gold) / .06), rgb(var(--el-gold) / .06)), var(--ds-surface-raised); box-shadow: var(--mat-pedra-bisel), var(--sombra-2); }

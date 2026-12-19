@@ -37,7 +37,7 @@ export function MeusBaralhos({ baralhos, leituras, aoSalvar, aoApagar }: { baral
       <input value={nota} maxLength={LIMITES_DO_BARALHO.nota} onChange={event => setNota(event.target.value)} placeholder="De onde veio, com quem aprendeu" /></label>
     {erro && <p className="orac-erro" role="alert">{erro}</p>}
     <div className="orac-acoes">
-      <button type="submit" className="ds-botao">{editando === 'novo' ? 'Cadastrar' : 'Salvar'}</button>
+      <button type="submit" className="ds-botao" data-tipo="primario">{editando === 'novo' ? 'Cadastrar' : 'Salvar'}</button>
       <button type="button" className="ds-elo" onClick={() => setEditando(null)}>Cancelar</button>
     </div>
   </form>;

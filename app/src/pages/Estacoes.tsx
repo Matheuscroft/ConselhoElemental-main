@@ -54,7 +54,7 @@ export const Estacoes = () => {
         <LinhaDoAno estacoes={seasons} now={now} mini />
         <ArrowRight className="ee-ano-seta" size={20} aria-hidden="true" />
       </Link>
-      <details className="ee-rodape"><summary>Como esta página funciona</summary>
+      <details className="ee-rodape ds-dobra"><summary>Como esta página funciona</summary>
         <p>As estações começam nos solstícios e equinócios, calculados para o seu horário; o dia em que acontecem já conta inteiro. Elas são opostas entre os hemisférios; o clima local pode seguir outros ritmos.</p>
         <p>O hemisfério inicial usa a latitude já salva no app; sem ela, o padrão é Sul. A seleção acima muda apenas esta visualização. Os textos são convites à reflexão. O tema do ano, as metas e as etapas não dão pontos, e o selo de um "Cumpri" é só visual: quem pontua é o que você faz nos ciclos e encargos.</p>
       </details>

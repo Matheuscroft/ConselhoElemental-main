@@ -227,6 +227,8 @@ input[type="range"]:disabled::-moz-range-thumb { background: var(--selo-placa); 
 }
 /* Largura do conteudo: o botao nao estica so porque o pai deixou. */
 [class][class]:is(.tr-botao, .pl-acao, .pl-executar) { inline-size: fit-content; max-inline-size: 100%; justify-self: start; }
+/* No convite vazio (centralizado), a ação fica no meio, junto do selo e do texto. */
+[class][class]:is(.tr-vazio, .saude-vazio) > .tr-botao { justify-self: center; min-inline-size: min(100%, 200px); }
 [class][class].tr-botao { min-inline-size: 160px; }
 [class][class]:is(
   .ds-botao:not([data-icone]) > svg:not([class*="size-"]),

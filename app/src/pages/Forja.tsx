@@ -181,7 +181,7 @@ function ForgeWorkspace() {
           <label className="ds-campo" htmlFor="forge-title"><span>Sua ideia</span>
             <input ref={titleInput} id="forge-title" value={title} onChange={event => { captured.current = false; setTitle(event.target.value); }} placeholder="O que você quer tirar do papel?" required />
           </label>
-          <details className="forge-notes-input"><summary>Acrescentar anotações <span>(opcional)</span></summary>
+          <details className="forge-notes-input ds-dobra"><summary>Acrescentar anotações <span>(opcional)</span></summary>
             <label className="ds-campo" htmlFor="forge-notes"><span className="sr-only">Anotações da ideia</span>
               <textarea id="forge-notes" value={notes} onChange={event => setNotes(event.target.value)} placeholder="Contexto, referências ou um primeiro passo…" rows={4} />
             </label>

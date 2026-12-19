@@ -79,6 +79,6 @@ export function ProgressBackup() {
     {fileText && <RestoreComparison fileText={fileText} />}
     <AccountPreparation />
     <p><a className="progress-backup-restore-link" href="/?progresso=restaurar">Abrir importação com o app pausado</a></p>
-    <details className="progress-backup-details"><summary>O que fica de fora e como guardar</summary><p>Guarde o arquivo em um lugar privado: ele contém seus registros pessoais. Senhas e sessões de acesso não entram na cópia, nem formulários não salvos, cronômetro de encargo em andamento, preferências de calendário/localização ou arquivos de mídia externos.</p><p>A conferência verifica integridade e estrutura, não a autenticidade do arquivo nem toda regra de domínio. A importação substitui os dados locais deste navegador após conferência e confirmação. A conta online e a sincronização entre dispositivos continuam em preparação.</p></details>
+    <details className="progress-backup-details ds-dobra"><summary>O que fica de fora e como guardar</summary><p>Guarde o arquivo em um lugar privado: ele contém seus registros pessoais. Senhas e sessões de acesso não entram na cópia, nem formulários não salvos, cronômetro de encargo em andamento, preferências de calendário/localização ou arquivos de mídia externos.</p><p>A conferência verifica integridade e estrutura, não a autenticidade do arquivo nem toda regra de domínio. A importação substitui os dados locais deste navegador após conferência e confirmação. A conta online e a sincronização entre dispositivos continuam em preparação.</p></details>
   </section>;
 }

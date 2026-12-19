@@ -36,7 +36,7 @@ export const Mapa: React.FC = () => {
       <CenaDaTela tela="mapa">
         <MapaDeRunas routes={APP_ROUTES} liveStatus={liveStatus} />
 
-        <details className="elemental-internal-routes">
+        <details className="elemental-internal-routes ds-dobra">
           <summary>Onde encontro os detalhes de cada atividade?</summary>
           <div className="page-atlas-internal">
             <ul className="space-y-2.5">

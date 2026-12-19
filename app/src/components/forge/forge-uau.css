@@ -146,6 +146,7 @@
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--semana-acento) 55%, transparent), 0 0 30px color-mix(in srgb, var(--semana-acento) 26%, transparent);
 }
 .forge-capture .forge-notes-input summary { display: flex; align-items: center; gap: 6px; }
+.forge-capture .forge-notes-input summary > span { margin-inline-end: auto; }
 .forge-capture .ds-botao[type="submit"] { min-height: 52px; }
 
 /* ---------- "Idea kept": the seal, a ring and sparks ---------- */

@@ -25,7 +25,7 @@ export const Lua = () => {
       <IntencaoDaLua now={now} south={south} />
       <LuaCiclo moon={moon} south={south} />
       <Link className="temporal-journey-link" to="/temporal/mes"><span><strong>Encontre espaço no seu mês</strong><small>Volte ao planejamento das suas atividades.</small></span><ArrowRight size={20} /></Link>
-      <details className="temporal-source"><summary>Sobre esta visualização</summary><p>Efemérides calculadas localmente com Astronomy Engine. Mapas de superfície: <a href="https://svs.gsfc.nasa.gov/4720/" target="_blank" rel="noreferrer">NASA’s Scientific Visualization Studio — CGI Moon Kit</a>, com dados LRO/LROC/LOLA. Sem transmissão de vídeo, simulação de eclipses ou efeitos sobre pontos e recursos do jogo.</p></details>
+      <details className="temporal-source ds-dobra"><summary>Sobre esta visualização</summary><p>Efemérides calculadas localmente com Astronomy Engine. Mapas de superfície: <a href="https://svs.gsfc.nasa.gov/4720/" target="_blank" rel="noreferrer">NASA’s Scientific Visualization Studio — CGI Moon Kit</a>, com dados LRO/LROC/LOLA. Sem transmissão de vídeo, simulação de eclipses ou efeitos sobre pontos e recursos do jogo.</p></details>
     </CenaDaTela>
   </TemporalLayout>;
 };

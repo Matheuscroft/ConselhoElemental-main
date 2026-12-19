@@ -265,7 +265,7 @@ export const TemporalCalendarPage: React.FC = () => {
         </section>
       </div>
 
-      <details className="temporal-section temporal-gaveta ds-pane">
+      <details className="temporal-section temporal-gaveta ds-pane ds-dobra">
         <summary>Contexto celeste do mês</summary>
         <div className="temporal-painel-topo">
           <div>
@@ -356,7 +356,7 @@ export const TemporalCalendarPage: React.FC = () => {
         </div>
       </section>
 
-      <details className="temporal-section temporal-gaveta ds-pane">
+      <details className="temporal-section temporal-gaveta ds-pane ds-dobra">
         <summary>Outros prazos e eventos do mês</summary>
         <div className="temporal-lista-cartoes">
           {selectedMonthCommitments.filter(item => item.sourceType !== 'commitment').length === 0 ? (
