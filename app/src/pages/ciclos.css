@@ -453,8 +453,7 @@
 .cycle-date-jump { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid rgb(var(--el-muted) / .2); }
 .cycle-date-jump > label { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 .cycle-date-jump > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-.cycle-date-jump input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 48px; padding: 10px; font: inherit; font-size: var(--ds-text-body); color: rgb(var(--el-text)); background: rgb(var(--el-canvas)); border: 1px solid rgb(var(--el-muted) / .3); border-radius: 10px; color-scheme: dark; }
-.cycle-date-jump button { padding: 10px 14px; border-radius: 10px; background: rgb(var(--el-gold)); color: rgb(var(--el-canvas)); }
+.cycle-date-jump button[type="submit"] { padding: 10px 14px; border-radius: 10px; background: rgb(var(--el-gold)); color: rgb(var(--el-canvas)); }
 .cycle-date-jump [role="alert"] { color: var(--element-fogo); font-size: var(--ds-text-micro); }
 .cycle-date-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
 .cycle-date-footer button { padding: 8px 12px; min-height: 48px; color: rgb(var(--el-gold)); }

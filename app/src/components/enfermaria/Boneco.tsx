@@ -4,7 +4,13 @@ import { ausenciaDe, type Ausencia } from '@/lib/enfermaria/corpo-de-cada-um';
 import { ALTURA, LARGURA, regioes, rotulosDosLados } from '@/lib/enfermaria/desenho';
 import { PRIORIDADE, situacaoDaParte, type SituacaoDaParte } from '@/lib/enfermaria/regras';
 import { nomeDaSituacao, type Problema, type SituacaoDoProblema } from '@/lib/enfermaria/tipos';
+import { Seletor } from '@/components/ui/Seletor';
 import { COR_DA_SITUACAO } from './comum';
+
+/** As partes do corpo na ordem do boneco; o grupo vai no detalhe de cada opção. */
+export const opcoesDeLocais = () => GRUPOS.flatMap(g => TODOS_OS_LOCAIS.filter(l => PARTES.find(p => p.id === l.parte)!.grupo === g.id)
+  .map(l => { const rotulo = nomeDoLocal(l); return { valor: chaveDoLocal(l), rotulo, detalhe: rotulo === g.nome ? undefined : g.nome }; }));
+
 
 /** De costas não há olhos, nariz e boca: o que houver neles pinta a nuca, mais claro. De frente, cada um se pinta. */
 const SO_DE_FRENTE: ParteId[] = ['olhos', 'nariz-garganta', 'boca-dentes'];
@@ -100,12 +106,8 @@ export function Boneco({ problemas, aoTocar, ausentes = new Map() }: { problemas
       </button>;
     })}</div>
     <label className="enf-lista-de-partes"><span>Escolher na lista</span>
-      <select value="" onChange={e => { const local = TODOS_OS_LOCAIS.find(l => chaveDoLocal(l) === e.target.value); if (local) aoTocar(local); }}>
-        <option value="">Uma parte do corpo…</option>
-        {GRUPOS.map(g => <optgroup key={g.id} label={g.nome}>
-          {TODOS_OS_LOCAIS.filter(l => PARTES.find(p => p.id === l.parte)!.grupo === g.id).map(l => <option key={chaveDoLocal(l)} value={chaveDoLocal(l)}>{nomeDoLocal(l)}</option>)}
-        </optgroup>)}
-      </select>
+      <Seletor rotulo="Escolher na lista" value="" vazio="Uma parte do corpo…" opcoes={opcoesDeLocais()}
+        onChange={chave => { const local = TODOS_OS_LOCAIS.find(l => chaveDoLocal(l) === chave); if (local) aoTocar(local); }} />
     </label>
     <ul className="enf-legenda" aria-label="O que as marcas querem dizer">
       {LEGENDA.map(l => <li key={l.situacao}><Amostra situacao={l.situacao} /><span>{nomeDaSituacao(l.situacao)}<small>{l.forma}</small></span></li>)}

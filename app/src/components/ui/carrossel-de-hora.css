@@ -5,6 +5,7 @@
 .hora-ficha:focus-visible, .hora-fileira ul:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 
 .hora-folha { z-index: 80; max-block-size: 90dvh; overflow-y: auto; gap: 12px; padding: 0 16px calc(16px + env(safe-area-inset-bottom)); border-block-start: 1px solid rgb(var(--el-gold) / .4); border-radius: 16px 16px 0 0; background: var(--ds-surface-float); color: rgb(var(--el-text)); }
+.hora-acoes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
 .hora-carrossel { min-inline-size: 0; display: grid; justify-items: center; gap: 8px; }
 .hora-fileira { inline-size: 100%; }
 .hora-fileira { min-inline-size: 0; display: grid; justify-items: center; gap: 2px; }

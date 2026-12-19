@@ -7,6 +7,7 @@ import {
 } from '@/lib/atelie/ferramentas';
 import { TIPOS_DE_SESSAO, type Arte, type TipoDeSessao } from '@/lib/atelie/tipos';
 import { useAppStore } from '@/stores/appStore';
+import { Seletor } from '@/components/ui/Seletor';
 import '@/pages/liceu.css';
 import '@/pages/atelie.css';
 
@@ -52,7 +53,7 @@ function Metronomo() {
   return <div className="liceu-form">
     <label>Andamento: {bpm} BPM<input type="range" min={30} max={300} value={bpm} onChange={e => setBpm(limitarBpm(Number(e.target.value)))} aria-label="Andamento em BPM" /></label>
     <div className="liceu-duas">
-      <label>Tempos por compasso<select value={tempos} onChange={e => setTempos(Number(e.target.value))}>{[2, 3, 4, 5, 6, 7, 8, 9, 12].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
+      <label>Tempos por compasso<Seletor rotulo="Tempos por compasso" value={String(tempos)} onChange={valor => setTempos(Number(valor))} opcoes={[2, 3, 4, 5, 6, 7, 8, 9, 12].map(n => ({ valor: String(n), rotulo: String(n) }))} /></label>
       <button type="button" className="ds-botao" data-tipo="fantasma" onClick={bater}>Bater o andamento</button>
     </div>
     <div className="atelie-tempos" aria-hidden="true">{Array.from({ length: tempos }, (_, i) => <span key={i} data-ativo={atual === i || undefined} data-forte={i === 0 || undefined} />)}</div>
@@ -144,7 +145,7 @@ function Cronometro({ arte }: { arte: Arte }) {
       {segundos > 0 && !rodando && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { zerar(); avisado.current = -1; }}>Zerar</button>}
     </div>
     {segundos > 0 && !rodando && <div className="liceu-duas">
-      <label>Registrar como<select value={tipo} onChange={e => setTipo(e.target.value as TipoDeSessao)}>{TIPOS_DE_SESSAO.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</select></label>
+      <label>Registrar como<Seletor rotulo="Registrar como" value={tipo} onChange={valor => setTipo(valor as TipoDeSessao)} opcoes={TIPOS_DE_SESSAO.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
       <button type="button" className="ds-botao" data-tipo="secundario" disabled={minutos < 1} onClick={registrar}>Registrar {minutos} min</button>
     </div>}
     {aviso && <p className="liceu-nota" role="status">{aviso}</p>}
@@ -164,7 +165,7 @@ function Croqui() {
   }, [rodando, agora.acabou, agora.numero]); // eslint-disable-line react-hooks/exhaustive-deps
   return <div className="liceu-form">
     <div className="liceu-duas">
-      <label>Tempo de cada pose<select value={pose} disabled={rodando} onChange={e => setPose(Number(e.target.value) as PoseDoCroqui)}>{POSES_DO_CROQUI.map(valor => <option key={valor} value={valor}>{valor < 60 ? `${valor} s` : `${valor / 60} min`}</option>)}</select></label>
+      <label>Tempo de cada pose<Seletor rotulo="Tempo de cada pose" value={String(pose)} disabled={rodando} onChange={valor => setPose(Number(valor) as PoseDoCroqui)} opcoes={POSES_DO_CROQUI.map(valor => ({ valor: String(valor), rotulo: valor < 60 ? `${valor} s` : `${valor / 60} min` }))} /></label>
       <label>Poses<input inputMode="numeric" value={quantidade} disabled={rodando} onChange={e => setQuantidade(Number(e.target.value) || 1)} /></label>
     </div>
     <p className="atelie-afinador" role="timer">{agora.acabou && segundos > 0 ? 'Sessão de croqui concluída' : <>Pose {agora.numero} de {plano.poses}<small> · faltam {relogio(agora.faltam)} · total {relogio(plano.totalSegundos)}</small></>}</p>

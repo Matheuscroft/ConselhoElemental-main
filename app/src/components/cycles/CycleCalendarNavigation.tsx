@@ -4,6 +4,7 @@ import { ptBR } from 'date-fns/locale';
 import { Calendar } from '@/components/ui/calendar';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { dateFromInput, dateToInput } from '@/lib/temporal/recurrence';
+import { CampoDeData } from '@/components/ui/CampoDeData';
 
 /** View-only selection; the parent retains its existing date/window callbacks. */
 export function CycleCalendarNavigation({ selectedDate, onSelect, onPrevious, onNext, onToday }: {
@@ -44,7 +45,7 @@ export function CycleCalendarNavigation({ selectedDate, onSelect, onPrevious, on
           choose(date);
         }}>
           <label htmlFor={`${id}-date`}>Ir direto à data</label>
-          <div><input id={`${id}-date`} type="date" required value={draft} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined} onChange={event => { setDraft(event.target.value); setError(''); }} /><button type="submit">Abrir dia</button></div>
+          <div><CampoDeData id={`${id}-date`} rotulo="Ir direto à data" required invalido={!!error} descritoPor={error ? `${id}-error` : undefined} value={draft} onChange={value => { setDraft(value); setError(''); }} /><button type="submit">Abrir dia</button></div>
           {error && <p id={`${id}-error`} role="alert">{error}</p>}
         </form>
         <footer className="cycle-date-footer"><button type="button" onClick={() => { onToday(); setOpen(false); }}>Ir para hoje</button><button type="button" onClick={() => setOpen(false)}>Cancelar</button></footer>

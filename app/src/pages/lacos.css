@@ -1,7 +1,7 @@
 /* Laços: relações e rolês. Acento: água. Celular primeiro. */
 .lacos { --lacos: #8BCEE3; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; padding-bottom: 16px; color: rgb(var(--el-text)); overflow-wrap: break-word; }
 .lacos:not(.lacos-janela) { width: 100%; max-width: 46rem; margin-inline: auto; }
-.lacos :is(a, button, input, select, textarea, summary):focus-visible, .lacos label:has(input:focus-visible) { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+.lacos :is(a, button, input, textarea, summary):focus-visible, .lacos label:has(input:focus-visible) { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 .lacos h1 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; }
 .lacos h2 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); }
 .lacos :is(p, ul, ol, dl, dd, figure) { margin: 0; }
@@ -40,12 +40,11 @@
 .lacos .ds-botao { padding-inline: 10px; }
 .lacos-somar { display: flex; gap: 8px; min-width: 0; }
 .lacos-somar input { flex: 1; }
-.lacos .lacos-linha select { width: auto; flex: none; }
 .lacos-somar .ds-botao { flex: none; }
 
 .lacos-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
 .lacos-form label:not(.lacos-escolha label) { display: grid; gap: 4px; min-width: 0; font-size: var(--ds-text-small); }
-.lacos :is(input:not([type='checkbox'], [type='radio']), select, textarea) { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 8px 12px; font-size: var(--ds-text-body); color: inherit; background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control, 12px); }
+.lacos :is(input:not([type='checkbox'], [type='radio']), textarea) { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 8px 12px; font-size: var(--ds-text-body); color: inherit; background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control, 12px); }
 .lacos textarea { min-height: 96px; }
 .lacos option { background: rgb(var(--el-canvas)); color: rgb(var(--el-text)); }
 .lacos.lacos-janela { max-width: min(32rem, calc(100% - 1rem)); max-height: 90dvh; overflow-y: auto; }

@@ -5,6 +5,7 @@ import { secundariaSugerida } from '@/lib/atelie/pontos';
 import { SECUNDARIAS, TIPOS_DE_SESSAO, eventosDe, obrasDe, tipoDe, topicosDe, type TipoDeSessao } from '@/lib/atelie/tipos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { useAppStore } from '@/stores/appStore';
+import { Seletor } from '@/components/ui/Seletor';
 import '@/pages/liceu.css';
 import '@/pages/atelie.css';
 
@@ -34,21 +35,19 @@ export function SessoesDoDia({ arteId, date }: { arteId: string; date: Date }) {
       setErro(tentar(() => useAppStore.getState().registrarSessao(arteId, { dia, tipo, minutos: Number(minutos), obraId: obraId || undefined, topicoId: topicoId || undefined, eventoId: tipo === 'ensaio' && eventoId ? eventoId : undefined, foco, secundaria: secundaria || undefined })));
     }}>
       <div className="liceu-duas">
-        <label>Tipo<select value={tipo} onChange={e => setTipo(e.target.value as TipoDeSessao)}>{TIPOS_DE_SESSAO.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</select>
+        <label>Tipo<Seletor rotulo="Tipo" value={tipo} onChange={valor => setTipo(valor as TipoDeSessao)} opcoes={TIPOS_DE_SESSAO.map(item => ({ valor: item.id, rotulo: item.nome }))} />
           <small>{TIPOS_DE_SESSAO.find(item => item.id === tipo)?.dica}</small></label>
         <label>Minutos<input type="number" inputMode="numeric" min={1} max={1440} value={minutos} onChange={e => setMinutos(e.target.value)} /></label>
       </div>
-      {obras.length > 0 && <label>Obra (opcional)<select value={obraId} onChange={e => setObraId(e.target.value)}>
-        <option value="">Nenhuma</option>{obras.map(obra => <option key={obra.id} value={obra.id}>{obra.titulo}</option>)}</select></label>}
-      {tipo === 'ensaio' && proximos.length > 0 && <label>Ensaio para o evento (opcional)<select value={eventoId} onChange={e => setEventoId(e.target.value)}>
-        <option value="">Nenhum</option>{proximos.map(evento => <option key={evento.id} value={evento.id}>{evento.titulo}</option>)}</select></label>}
-      {topicos.length > 0 && <label>Tópico do plano (opcional)<select value={topicoId} onChange={e => setTopicoId(e.target.value)}>
-        <option value="">Nenhum</option>{topicos.map(topico => <option key={topico.id} value={topico.id}>{topico.titulo}</option>)}</select></label>}
+      {obras.length > 0 && <label>Obra (opcional)<Seletor rotulo="Obra (opcional)" value={obraId} onChange={setObraId}
+        opcoes={[{ valor: '', rotulo: 'Nenhuma' }, ...obras.map(obra => ({ valor: obra.id, rotulo: obra.titulo }))]} /></label>}
+      {tipo === 'ensaio' && proximos.length > 0 && <label>Ensaio para o evento (opcional)<Seletor rotulo="Ensaio para o evento (opcional)" value={eventoId} onChange={setEventoId}
+        opcoes={[{ valor: '', rotulo: 'Nenhum' }, ...proximos.map(evento => ({ valor: evento.id, rotulo: evento.titulo }))]} /></label>}
+      {topicos.length > 0 && <label>Tópico do plano (opcional)<Seletor rotulo="Tópico do plano (opcional)" value={topicoId} onChange={setTopicoId}
+        opcoes={[{ valor: '', rotulo: 'Nenhum' }, ...topicos.map(topico => ({ valor: topico.id, rotulo: topico.titulo }))]} /></label>}
       <label>Foco (opcional)<input value={foco} onChange={e => setFoco(e.target.value)} maxLength={200} placeholder="Escalas, sombra, cena 3…" /></label>
-      {tipo !== 'ensaio' && <label>Os 30% de fora de Fogo<select value={secundaria} onChange={e => setSecundaria(e.target.value)}>
-        <option value="">Sugerida: {SECUNDARIAS.find(item => item.id === sugerida)?.nome}</option>
-        {SECUNDARIAS.filter(item => item.id !== sugerida).map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}
-      </select></label>}
+      {tipo !== 'ensaio' && <label>Os 30% de fora de Fogo<Seletor rotulo="Os 30% de fora de Fogo" value={secundaria} onChange={setSecundaria}
+        opcoes={[{ valor: '', rotulo: `Sugerida: ${SECUNDARIAS.find(item => item.id === sugerida)?.nome}` }, ...SECUNDARIAS.filter(item => item.id !== sugerida).map(item => ({ valor: item.id, rotulo: item.nome }))]} /></label>}
       <button type="submit" className="ds-botao" data-tipo="secundario">Registrar sessão</button>
     </form>
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}

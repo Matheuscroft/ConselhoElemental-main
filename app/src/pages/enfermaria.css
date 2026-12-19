@@ -1,7 +1,7 @@
 /* Enfermaria: saúde pelo mapa do corpo. Acento: terra. Celular primeiro. */
 .enf { --enf: #A3CE9B; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; padding-bottom: 16px; color: rgb(var(--el-text)); overflow-wrap: break-word; }
 .enf:not(.enf-janela) { width: 100%; max-width: 46rem; margin-inline: auto; }
-.enf :is(a, button, input, select, textarea, summary):focus-visible, .enf label:has(input:focus-visible) { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+.enf :is(a, button, input, textarea, summary):focus-visible, .enf label:has(input:focus-visible) { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 .enf h1 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; }
 .enf h2 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); }
 .enf h3 { margin: 0 0 4px; font-size: var(--ds-text-small); font-weight: 600; }
@@ -42,7 +42,7 @@
 
 .enf-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
 .enf-form label:not(.enf-escolha label, .enf-marcar) { display: grid; gap: 4px; min-width: 0; font-size: var(--ds-text-small); }
-.enf :is(input:not([type='checkbox'], [type='radio']), select, textarea) { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 8px 12px; font-size: var(--ds-text-body); color: inherit; background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control, 12px); }
+.enf :is(input:not([type='checkbox'], [type='radio']), textarea) { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 8px 12px; font-size: var(--ds-text-body); color: inherit; background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control, 12px); }
 .enf textarea { min-height: 96px; }
 .enf :is(option, optgroup) { background: rgb(var(--el-canvas)); color: rgb(var(--el-text)); }
 .enf.enf-janela { max-width: min(32rem, calc(100% - 1rem)); max-height: 90dvh; overflow-y: auto; }

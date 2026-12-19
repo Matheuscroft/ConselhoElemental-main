@@ -60,6 +60,11 @@
 .data-anos { max-block-size: 300px; overflow-y: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 2px; overscroll-behavior: contain; }
 .data-anos button { min-block-size: 44px; cursor: pointer; color: rgb(var(--el-text)); font: inherit; font-variant-numeric: tabular-nums; background: rgb(var(--el-canvas) / .4); border: 1px solid rgb(var(--el-muted) / .18); border-radius: 12px; }
 .data-anos button[aria-pressed='true'] { color: #1b1508; font-weight: 700; background: linear-gradient(180deg, #f3dc97, #c59a46); border-color: #f3dc97; }
+/* Os doze meses do CampoDeMes: a mesma pedra dos anos, sem rolagem. */
+.data-meses { max-block-size: none; overflow: visible; }
+.data-meses button { text-transform: capitalize; }
+.data-meses button[aria-current='date']:not([aria-pressed='true']) { border-color: rgb(var(--el-gold) / .55); color: rgb(var(--el-gold)); }
+.data-meses button:disabled { opacity: .25; cursor: default; }
 .data-atalhos { display: flex; gap: 8px; }
 .data-atalhos .ds-botao { flex: 1; }
 .data-atalhos:empty { display: none; }

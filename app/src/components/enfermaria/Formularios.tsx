@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { CampoDeData } from '@/components/ui/CampoDeData';
+import { CampoDeMes } from '@/components/ui/CampoDeMes';
+import { Seletor } from '@/components/ui/Seletor';
 import { CampoHora } from '@/components/cycles/CampoHora';
 import { RecurrenceEditor, resumoDaAgenda, type RecurrenceEditorValue } from '@/components/cycles/RecurrenceEditor';
 import {
-  COMUNS, ESPECIALIDADES, ESTRUTURAS, GRUPOS, PARTES, TODOS_OS_LOCAIS, chaveDoLocal, mesmoLocal, nomeDoLocal, quemCuida, vizinhasDe,
+  COMUNS, ESPECIALIDADES, ESTRUTURAS, TODOS_OS_LOCAIS, chaveDoLocal, mesmoLocal, nomeDoLocal, quemCuida, vizinhasDe,
   type EspecialidadeId, type EstruturaId, type Local,
 } from '@/lib/enfermaria/corpo';
 import {
@@ -17,6 +20,7 @@ import { defaultRecurrenceConfig } from '@/lib/temporal/recurrence';
 import type { Habit } from '@/types';
 import { useAppStore } from '@/stores/appStore';
 import { enderecoDoProblema, esquecerAviso, exportarEnfermaria, useAbrirJanela, useDescartarArquivos, useEnfermaria, type PedidoDeJanela } from './comum';
+import { opcoesDeLocais } from './Boneco';
 import { CorpoNaParte } from './CorpoDeCadaUm';
 import { InterruptorDoTemporal } from './EnfermariaDoDia';
 import { InterruptorDoTreinos } from './LembreteNoTreino';
@@ -29,12 +33,8 @@ export const alternarEm = (lista: string[], id: string) => lista.includes(id) ? 
 /** Um seletor de parte do corpo, agrupado como no boneco. */
 function EscolherLocal({ rotulo, valor, aoMudar, vazio }: { rotulo: string; valor?: Local; aoMudar: (local: Local | undefined) => void; vazio?: string }) {
   return <label>{rotulo}
-    <select value={valor ? chaveDoLocal(valor) : ''} onChange={e => aoMudar(TODOS_OS_LOCAIS.find(l => chaveDoLocal(l) === e.target.value))}>
-      {vazio !== undefined && <option value="">{vazio}</option>}
-      {GRUPOS.map(g => <optgroup key={g.id} label={g.nome}>
-        {TODOS_OS_LOCAIS.filter(l => PARTES.find(p => p.id === l.parte)!.grupo === g.id).map(l => <option key={chaveDoLocal(l)} value={chaveDoLocal(l)}>{nomeDoLocal(l)}</option>)}
-      </optgroup>)}
-    </select>
+    <Seletor rotulo={rotulo} value={valor ? chaveDoLocal(valor) : ''} vazio={vazio ?? 'Escolha uma parte'} onChange={chave => aoMudar(TODOS_OS_LOCAIS.find(l => chaveDoLocal(l) === chave))}
+      opcoes={[...(vazio !== undefined ? [{ valor: '', rotulo: vazio }] : []), ...opcoesDeLocais()]} />
   </label>;
 }
 
@@ -43,11 +43,10 @@ export function EscolherEspecialidade({ valor, aoMudar, parte }: { valor?: Espec
   const daParte = parte ? quemCuida(parte.parte) : [];
   const outras = ESPECIALIDADES.filter(e => !daParte.some(d => d.id === e.id));
   return <label>Especialidade
-    <select value={valor ?? ''} onChange={e => aoMudar((e.target.value || undefined) as EspecialidadeId | undefined)}>
-      <option value="">Nenhuma</option>
-      {daParte.length > 0 && <optgroup label={`Para ${nomeDoLocal(parte!).toLowerCase()}`}>{daParte.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}</optgroup>}
-      <optgroup label={daParte.length ? 'Outras' : 'Todas'}>{outras.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}</optgroup>
-    </select>
+    <Seletor rotulo="Especialidade" value={valor ?? ''} onChange={id => aoMudar((id || undefined) as EspecialidadeId | undefined)}
+      opcoes={[{ valor: '', rotulo: 'Nenhuma' },
+        ...daParte.map(e => ({ valor: e.id, rotulo: e.nome, detalhe: `Para ${nomeDoLocal(parte!).toLowerCase()}` })),
+        ...outras.map(e => ({ valor: e.id, rotulo: e.nome, detalhe: daParte.length ? 'Outras' : 'Todas' }))]} />
   </label>;
 }
 
@@ -56,10 +55,8 @@ export function EscolherProfissional({ valor, aoMudar }: { valor?: string; aoMud
   const lista = profissionaisDe(itens);
   if (!lista.length) return null;
   return <label>Profissional
-    <select value={valor ?? ''} onChange={e => aoMudar(e.target.value || undefined)}>
-      <option value="">Nenhum</option>
-      {lista.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}
-    </select>
+    <Seletor rotulo="Profissional" value={valor ?? ''} onChange={id => aoMudar(id || undefined)}
+      opcoes={[{ valor: '', rotulo: 'Nenhum' }, ...lista.map(p => ({ valor: p.id, rotulo: p.nome }))]} />
   </label>;
 }
 
@@ -129,7 +126,7 @@ export function FormDeProblema({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJ
         <EscolherLocal rotulo="Somar uma parte" valor={undefined} vazio="Escolha para somar" aoMudar={a => { if (a && !afeta.some(x => mesmoLocal(x, a))) setAfeta([...afeta, a]); }} />
         <small>Na hérnia de disco, por exemplo: a coluna lombar é onde fica, e a perna é afetada.</small>
       </fieldset>
-      <label>Desde (mês e ano, se lembrar)<input type="month" max={hoje.slice(0, 7)} value={desde.length === 7 ? desde : ''} onChange={e => setDesde(e.target.value)} /></label>
+      <label>Desde (mês e ano, se lembrar)<CampoDeMes rotulo="Desde (mês e ano, se lembrar)" max={hoje.slice(0, 7)} value={desde.length === 7 ? desde : ''} onChange={setDesde} /></label>
       <EscolherEspecialidade valor={especialidade} aoMudar={setEspecialidade} parte={local} />
       <EscolherProfissional valor={profissionalId} aoMudar={setProfissionalId} />
     </div></details>
@@ -217,9 +214,9 @@ export function FormDeAtendimento({ pedido, aoSalvar }: { pedido: Extract<Pedido
       aoAlternar={id => { setTipo(id as TipoDeAtendimento); setErro(''); }} />
     {!antigo?.repete && <Escolha legenda="Quando" marcadas={[quando]} opcoes={[...QUANDO]} aoAlternar={id => { setQuando(id as Quando); setErro(''); }} />}
     {(quando === 'nao_fui' || quando === 'cancelado') && <p className="enf-nota">Marcado como {quando === 'nao_fui' ? '“não fui”' : '“cancelada”'}. Para remarcar, escolha “Já tem dia”.</p>}
-    {quando === 'a_marcar' ? <label>Marcar até (opcional)<input type="date" min={hoje} value={prazo} onChange={e => setPrazo(e.target.value)} /></label>
+    {quando === 'a_marcar' ? <label>Marcar até (opcional)<CampoDeData rotulo="Marcar até" min={hoje} value={prazo} onChange={setPrazo} /></label>
       : <div className="enf-duas">
-        <label>{repete && podeRepetir ? 'Primeiro dia' : 'Dia'}<input type="date" max={quando === 'aconteceu' ? hoje : undefined} value={dia} onChange={e => { setDia(e.target.value); setErro(''); }} /></label>
+        <label>{repete && podeRepetir ? 'Primeiro dia' : 'Dia'}<CampoDeData rotulo={repete && podeRepetir ? 'Primeiro dia' : 'Dia'} required max={quando === 'aconteceu' ? hoje : undefined} value={dia} onChange={valor => { setDia(valor); setErro(''); }} /></label>
         <CampoHora rotulo="Horário" value={hora} onChange={setHora} />
       </div>}
     {podeRepetir && <label className="enf-marcar"><input type="checkbox" checked={repete} onChange={e => setRepete(e.target.checked)} /><span>Repete (fisioterapia, terapia, acompanhamento)</span></label>}
@@ -264,7 +261,7 @@ export function Remarcar({ id, aoSalvar }: { id: string; aoSalvar: () => void })
     aoSalvar();
   }}>
     <div className="enf-duas">
-      <label>Novo dia<input type="date" min={hoje} value={dia} onChange={e => { setDia(e.target.value); setErro(''); }} /></label>
+      <label>Novo dia<CampoDeData rotulo="Novo dia" required min={hoje} value={dia} onChange={valor => { setDia(valor); setErro(''); }} /></label>
       <CampoHora rotulo="Horário" value={hora} onChange={setHora} />
     </div>
     <Erro texto={erro} />
@@ -308,7 +305,7 @@ export function FormDeNota({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJanel
     aoSalvar();
   }}>
     <label>Como está<textarea value={texto} maxLength={2000} placeholder="Ex.: dor menor depois da fisioterapia" onChange={e => { setTexto(e.target.value); setErro(''); }} /></label>
-    <label>Dia<input type="date" max={hoje} value={dia} onChange={e => setDia(e.target.value)} /></label>
+    <label>Dia<CampoDeData rotulo="Dia" required max={hoje} value={dia} onChange={setDia} /></label>
     <Erro texto={erro} />
     <button type="submit" className="ds-botao" data-tipo="primario">Guardar</button>
     {antiga && <button type="button" className="ds-elo" onClick={() => { loja().apagarNotaDaEnfermaria(antiga.id); aoSalvar(); }}>Apagar anotação</button>}

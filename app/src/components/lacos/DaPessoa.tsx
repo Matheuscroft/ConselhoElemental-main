@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import type { Pessoa, Presente } from '@/lib/lacos/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { useAbrirJanela } from './comum';
+import { Seletor } from '@/components/ui/Seletor';
 
 export function Presentes({ itens, aoMudar }: { itens: Presente[]; aoMudar: (itens: Presente[]) => void }) {
   const [texto, setTexto] = useState('');
@@ -47,10 +48,8 @@ export function NoAstrolabio({ pessoa, aoMudar }: { pessoa: Pessoa; aoMudar: (id
   return <section className="lacos-cartao">
     <h2>No Astrolábio</h2>
     <label className="lacos-form">Ligar a alguém de Relações
-      <select value={ligada?.id ?? ''} onChange={e => aoMudar(e.target.value || undefined)}>
-        <option value="">Ninguém</option>
-        {guardadas.map(p => <option key={p.id} value={p.id}>{p.apelido}</option>)}
-      </select>
+      <Seletor rotulo="Ligar a alguém de Relações" vazio="Ninguém" value={ligada?.id ?? ''} onChange={id => aoMudar(id || undefined)}
+        opcoes={[{ valor: '', rotulo: 'Ninguém' }, ...guardadas.map(p => ({ valor: p.id, rotulo: p.apelido }))]} />
     </label>
     {ligada && <Link className="ds-elo" to="/astrolabio?aba=relacoes">Abrir Relações</Link>}
   </section>;

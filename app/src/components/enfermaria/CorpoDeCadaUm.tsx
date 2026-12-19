@@ -8,6 +8,7 @@ import { ausenciaDe, ausencias, faltaDepoisDe, nomeDaAusencia, parteDoCorpo, res
 import { useAppStore } from '@/stores/appStore';
 import { useAbrirJanela, useEnfermaria } from './comum';
 import { Escolha } from './Pecas';
+import { CampoDeMes } from '@/components/ui/CampoDeMes';
 
 const mes = (desde: string) => desde.length === 7 ? `${desde.slice(5, 7)}/${desde.slice(0, 4)}` : desde;
 const COMO: ReadonlyArray<{ id: 'tem' | ComoAparece; nome: string }> = [
@@ -56,11 +57,11 @@ export function FormDoCorpo({ local, aoSalvar }: { local: Local; aoSalvar: () =>
     {podeFaltar && <>
       <Escolha legenda={nomeDoLocal(local)} marcadas={[como]} opcoes={COMO.map(c => ({ id: c.id, nome: c.nome }))} aoAlternar={id => setComo(id as typeof como)} />
       {como !== 'tem' && <p className="enf-nota">Vale para {nomeDaAusencia({ comeca: local }).toLowerCase()}. {como === 'sem' ? 'O boneco deixa de desenhar essa parte.' : 'O boneco mostra a prótese.'}</p>}
-      {como !== 'tem' && <label>Desde (mês e ano, se quiser)<input type="month" max={hoje.slice(0, 7)} value={desde.length === 7 ? desde : ''} onChange={e => setDesde(e.target.value)} /></label>}
+      {como !== 'tem' && <label>Desde (mês e ano, se quiser)<CampoDeMes rotulo="Desde (mês e ano, se quiser)" max={hoje.slice(0, 7)} value={desde.length === 7 ? desde : ''} onChange={setDesde} /></label>}
     </>}
     {orgaos.length > 0 && <Escolha legenda="Órgãos retirados" varias marcadas={retirados.map(o => o.id)} opcoes={orgaos.map(o => ({ id: o.id, nome: o.nome }))} aoAlternar={id => alternar(id as OrgaoId)} />}
     {retirados.map(o => <label key={o.id}>{orgaos.find(x => x.id === o.id)?.nome}: quando (se quiser)
-      <input type="month" max={hoje.slice(0, 7)} value={o.desde?.length === 7 ? o.desde : ''} onChange={e => setRetirados(retirados.map(x => x.id === o.id ? { ...x, desde: e.target.value || undefined } : x))} />
+      <CampoDeMes rotulo={`${orgaos.find(x => x.id === o.id)?.nome ?? 'Órgão'}: quando`} max={hoje.slice(0, 7)} value={o.desde?.length === 7 ? o.desde : ''} onChange={valor => setRetirados(retirados.map(x => x.id === o.id ? { ...x, desde: valor || undefined } : x))} />
     </label>)}
     <label>Anotação (opcional)<textarea rows={2} maxLength={1000} value={nota} placeholder="Ex.: tipo de prótese, cuidados com o coto" onChange={e => setNota(e.target.value)} /></label>
     <button type="submit" className="ds-botao" data-tipo="primario">Guardar</button>

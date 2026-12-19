@@ -13,17 +13,18 @@ function fixture(){
  new Function('require','module','exports',source)(id=>{
   if(id==='react')return {useId:()=> 'date',useRef:()=>({current:null}),useState(v){const i=si++;if(!(i in slots))slots[i]=v;return [slots[i],v=>slots[i]=v];}};
   if(id.endsWith('/calendar'))return {Calendar:'Calendar'};
+  if(id.endsWith('/CampoDeData'))return {CampoDeData:'CampoDeData'};
   if(id.endsWith('/dialog'))return Object.fromEntries(['Dialog','DialogContent','DialogDescription','DialogHeader','DialogTitle'].map(k=>[k,k]));
   if(id.includes('temporal/recurrence'))return loadComponent('src/lib/temporal/recurrence.ts');
   return require(id);
  },mod,mod.exports);
  const props={selectedDate:new Date(2026,9,30),onSelect:d=>selected.push(d),onPrevious:()=>moves.push(-7),onNext:()=>moves.push(7),onToday:()=>moves.push('today')};
  function render(){si=0;tree=mod.exports.CycleCalendarNavigation(props);}
- render();return {render,selected,moves,nodes:()=>flat(tree),content:()=>text(tree),open(){flat(tree).find(n=>n.type==='button'&&n.props['aria-haspopup']==='dialog').props.onClick();render();},click(label){flat(tree).find(n=>n.type==='button'&&text(n)===label).props.onClick();render();},date(value){flat(tree).find(n=>n.type==='input').props.onChange({target:{value}});render();},submit(){flat(tree).find(n=>n.type==='form').props.onSubmit({preventDefault(){}});render();},get isOpen(){return flat(tree).find(n=>n.type==='Dialog').props.open;}};
+ render();return {render,selected,moves,nodes:()=>flat(tree),content:()=>text(tree),open(){flat(tree).find(n=>n.type==='button'&&n.props['aria-haspopup']==='dialog').props.onClick();render();},click(label){flat(tree).find(n=>n.type==='button'&&text(n)===label).props.onClick();render();},date(value){flat(tree).find(n=>n.type==='CampoDeData').props.onChange(value);render();},submit(){flat(tree).find(n=>n.type==='form').props.onSubmit({preventDefault(){}});render();},get isOpen(){return flat(tree).find(n=>n.type==='Dialog').props.open;}};
 }
 
 test('opening the selected date never jumps to today; weekday/window actions stay separate',()=>{
- const f=fixture();f.open();assert.equal(f.isOpen,true);assert.deepEqual(f.moves,[]);assert.deepEqual(f.selected,[]);assert.equal(f.nodes().find(n=>n.type==='input').props.value,'2026-10-30');
+ const f=fixture();f.open();assert.equal(f.isOpen,true);assert.deepEqual(f.moves,[]);assert.deepEqual(f.selected,[]);assert.equal(f.nodes().find(n=>n.type==='CampoDeData').props.value,'2026-10-30');
  for(const label of ['Mostrar sete dias anteriores','Mostrar próximos sete dias'])f.nodes().find(n=>n.props?.['aria-label']===label).props.onClick();assert.deepEqual(f.moves,[-7,7]);f.click('Cancelar');assert.equal(f.isOpen,false);assert.deepEqual(f.selected,[]);f.click('Voltar para hoje');assert.deepEqual(f.moves,[-7,7,'today']);
 });
 
@@ -32,11 +33,11 @@ test('month starts at selected date, uses Portuguese and selects exactly once be
 });
 
 test('direct date handles year changes and rejects impossible date without discarding input',()=>{
- const f=fixture();f.open();f.date('2027-02-30');f.submit();assert.equal(f.selected.length,0);assert.equal(f.isOpen,true);assert.match(f.content(),/data válida/);assert.equal(f.nodes().find(n=>n.type==='input').props.value,'2027-02-30');f.date('2028-02-29');f.submit();assert.equal(f.selected.length,1);assert.equal(f.selected[0].getFullYear(),2028);assert.equal(f.isOpen,false);
+ const f=fixture();f.open();f.date('2027-02-30');f.submit();assert.equal(f.selected.length,0);assert.equal(f.isOpen,true);assert.match(f.content(),/data válida/);assert.equal(f.nodes().find(n=>n.type==='CampoDeData').props.value,'2027-02-30');f.date('2028-02-29');f.submit();assert.equal(f.selected.length,1);assert.equal(f.selected[0].getFullYear(),2028);assert.equal(f.isOpen,false);
 });
 
 test('cancel does not select the edited day; reopening resets unconfirmed input',()=>{
- const f=fixture();f.open();f.date('2030-12-31');f.click('Cancelar');assert.equal(f.selected.length,0);f.open();assert.equal(f.nodes().find(n=>n.type==='input').props.value,'2026-10-30');f.click('Ir para hoje');assert.deepEqual(f.moves,['today']);assert.equal(f.isOpen,false);assert.equal(f.selected.length,0);
+ const f=fixture();f.open();f.date('2030-12-31');f.click('Cancelar');assert.equal(f.selected.length,0);f.open();assert.equal(f.nodes().find(n=>n.type==='CampoDeData').props.value,'2026-10-30');f.click('Ir para hoje');assert.deepEqual(f.moves,['today']);assert.equal(f.isOpen,false);assert.equal(f.selected.length,0);
 });
 
 

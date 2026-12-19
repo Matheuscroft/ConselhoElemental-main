@@ -9,6 +9,9 @@ import {
 import { useAppStore } from '@/stores/appStore';
 import { CORES, SIMBOLOS, criarEncargoDoLacos, iconeDo, useLacos, type PedidoDeJanela } from './comum';
 import { Escolha } from './Pecas';
+import { Seletor } from '@/components/ui/Seletor';
+import { CampoDeData } from '@/components/ui/CampoDeData';
+import { CarrosselDeHora } from '@/components/ui/CarrosselDeHora';
 
 const Erro = ({ texto }: { texto: string }) => texto ? <p className="lacos-erro" role="alert">{texto}</p> : null;
 const alternarEm = (lista: string[], id: string) => lista.includes(id) ? lista.filter(item => item !== id) : [...lista, id];
@@ -71,7 +74,7 @@ export function RegistrarMomento({ pedido, aoSalvar }: { pedido: Extract<PedidoD
       </div>
     </fieldset>
     {outroDia && <div className="lacos-somar">
-      <input type="date" aria-label="Dia do momento" max={hoje} value={dia} onChange={e => setDia(e.target.value)} />
+      <CampoDeData rotulo="Dia do momento" required max={hoje} value={dia} onChange={setDia} />
       <button type="submit" className="ds-botao" data-tipo="primario">Guardar</button>
     </div>}
     <Erro texto={erro} />
@@ -108,8 +111,8 @@ export function CombinarRole({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJan
       }} />}
     <label>O que vai ser<input value={titulo} maxLength={80} placeholder="Ex.: café na praça" onChange={e => setTitulo(e.target.value)} /></label>
     <div className="lacos-duas">
-      <label>Dia<input type="date" min={hoje} value={dia} onChange={e => setDia(e.target.value)} /></label>
-      <label>Hora (opcional)<input type="time" value={hora} onChange={e => setHora(e.target.value)} /></label>
+      <label>Dia<CampoDeData rotulo="Dia" required min={hoje} value={dia} onChange={setDia} /></label>
+      <label>Hora (opcional)<CarrosselDeHora rotulo="Hora" opcional value={hora} onChange={setHora} /></label>
     </div>
     <label>Lugar (opcional)<input value={lugar} maxLength={80} onChange={e => setLugar(e.target.value)} /></label>
     <Erro texto={erro} />
@@ -128,7 +131,7 @@ export function Remarcar({ id, aoSalvar }: { id: string; aoSalvar: () => void })
     useAppStore.getState().guardarMomentoDoLacos({ ...momento, dia, situacao: 'combinado' });
     aoSalvar();
   }}>
-    <label>Novo dia<input type="date" required min={hoje} value={dia} onChange={e => setDia(e.target.value)} /></label>
+    <label>Novo dia<CampoDeData rotulo="Novo dia" required min={hoje} value={dia} onChange={setDia} /></label>
     <button type="submit" className="ds-botao" data-tipo="primario">Remarcar</button>
   </form>;
 }
@@ -169,7 +172,7 @@ const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'o
 function CampoData({ legenda, valor, aoMudar }: { legenda: string; valor: DataDigitada; aoMudar: (valor: DataDigitada) => void }) {
   return <fieldset className="lacos-escolha"><legend>{legenda}</legend><div className="lacos-data">
     <input inputMode="numeric" aria-label="Dia" placeholder="Dia" maxLength={2} value={valor.dia} onChange={e => aoMudar({ ...valor, dia: e.target.value.replace(/\D/g, '') })} />
-    <select aria-label="Mês" value={valor.mes} onChange={e => aoMudar({ ...valor, mes: e.target.value })}><option value="">Mês</option>{MESES.map((nome, i) => <option key={nome} value={i + 1}>{nome}</option>)}</select>
+    <Seletor rotulo="Mês" vazio="Mês" value={valor.mes} onChange={mes => aoMudar({ ...valor, mes })} opcoes={[{ valor: '', rotulo: 'Sem mês' }, ...MESES.map((nome, i) => ({ valor: String(i + 1), rotulo: nome }))]} />
     <input inputMode="numeric" aria-label="Ano (opcional)" placeholder="Ano" maxLength={4} value={valor.ano} onChange={e => aoMudar({ ...valor, ano: e.target.value.replace(/\D/g, '') })} />
   </div></fieldset>;
 }
@@ -292,7 +295,7 @@ export function FormDeEncargo({ pessoaId, aoSalvar }: { pessoaId: string; aoSalv
     aoSalvar();
   }}>
     <label>O que fazer<input value={titulo} maxLength={120} required placeholder="Ex.: ligar para o dentista com ela" onChange={e => setTitulo(e.target.value)} /></label>
-    <label>Para quando (opcional)<input type="date" min={hoje} value={dia} onChange={e => setDia(e.target.value)} /></label>
+    <label>Para quando (opcional)<CampoDeData rotulo="Para quando" min={hoje} value={dia} onChange={setDia} /></label>
     <Erro texto={erro} />
     <button type="submit" className="ds-botao" data-tipo="primario">Criar encargo</button>
   </form>;

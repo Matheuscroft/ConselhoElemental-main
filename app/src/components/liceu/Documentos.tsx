@@ -1,4 +1,5 @@
 import { useContext, useState } from 'react';
+import { CampoDeData } from '@/components/ui/CampoDeData';
 import { AccountConnectionContext } from '@/lib/backup/account-connection-context';
 import type { ClienteDeArquivos } from '@/lib/leitura/capa-foto';
 import { apagarDocumentos, enviarDocumento, reduzirDocumento, urlDoDocumento } from '@/lib/liceu/foto';
@@ -21,7 +22,7 @@ export function useDescartarFotos() {
 export function Documentos({ curso }: { curso: Curso }) {
   const conta = useContext(AccountConnectionContext);
   const descartar = useDescartarFotos();
-  const [erro, setErro] = useState(''), [ocupado, setOcupado] = useState('');
+  const [erro, setErro] = useState(''), [remontar, setRemontar] = useState(0), [ocupado, setOcupado] = useState('');
   const [aberta, setAberta] = useState<{ id: string; url: string } | null>(null);
   const loja = useAppStore.getState();
   const documentos = curso.documentos ?? [];
@@ -76,10 +77,10 @@ export function Documentos({ curso }: { curso: Curso }) {
         evento.preventDefault();
         const formulario = evento.currentTarget, dados = new FormData(formulario);
         const falha = tentar(() => loja.addDocumento(curso.id, String(dados.get('nome')), String(dados.get('data')) || undefined));
-        setErro(falha); if (!falha) formulario.reset();
+        setErro(falha); if (!falha) { formulario.reset(); setRemontar(n => n + 1); }
       }}>
         <label>Nome<input name="nome" required maxLength={120} placeholder="Certificado, diploma…" /></label>
-        <label>Recebido em<input name="data" type="date" /></label>
+        <label>Recebido em<CampoDeData key={remontar} rotulo="Recebido em" name="data" /></label>
         <button type="submit" className="ds-botao" data-tipo="secundario">Guardar</button>
       </form>
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}

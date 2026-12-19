@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { CampoDeData } from '@/components/ui/CampoDeData';
+import { Seletor } from '@/components/ui/Seletor';
 import { Link } from 'react-router-dom';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { valoresOcultos } from '@/components/cofre/privacidade';
@@ -20,14 +22,14 @@ function baixar(nome: string, conteudo: string, tipo: string) {
 
 /** Marcos, horas complementares, certificados, ligações com o Cofre e o Ofício e a exportação. Nada dá pontos. */
 export function Formacao({ curso }: { curso: Curso }) {
-  const [erro, setErro] = useState('');
+  const [erro, setErro] = useState(''), [remontar, setRemontar] = useState(0);
   const contas = useAppStore(state => state.cofreItens), trabalhos = useAppStore(state => state.workJobs);
   const loja = useAppStore.getState();
   const rodar = (acao: () => unknown) => { const falha = tentar(acao); setErro(falha); return !falha; };
   const enviar = (acao: (dados: FormData) => unknown) => (evento: React.FormEvent<HTMLFormElement>) => {
     evento.preventDefault();
     const formulario = evento.currentTarget;
-    if (rodar(() => acao(new FormData(formulario)))) formulario.reset();
+    if (rodar(() => acao(new FormData(formulario)))) { formulario.reset(); setRemontar(n => n + 1); }
   };
   const campo = (dados: FormData, nome: string) => String(dados.get(nome) ?? '');
 
@@ -59,7 +61,7 @@ export function Formacao({ curso }: { curso: Curso }) {
         <form className="liceu-duas" onSubmit={enviar(dados => loja.addMarco(curso.id, campo(dados, 'nome'), campo(dados, 'data') || undefined))}>
           <label>Marco<input name="nome" required maxLength={120} list={`marcos-${curso.id}`} placeholder="TCC, defesa…" /></label>
           <datalist id={`marcos-${curso.id}`}>{sugeridos.map(nome => <option key={nome} value={nome} />)}</datalist>
-          <label>Data<input name="data" type="date" /></label>
+          <label>Data<CampoDeData key={remontar} rotulo="Data" name="data" /></label>
           <button type="submit" className="ds-botao" data-tipo="secundario">Adicionar marco</button>
         </form>
       </div>
@@ -77,7 +79,7 @@ export function Formacao({ curso }: { curso: Curso }) {
         <form className="liceu-duas" onSubmit={enviar(dados => loja.addHoraComplementar(curso.id, { nome: campo(dados, 'nome'), horas: numero(campo(dados, 'horas')) ?? NaN, dia: campo(dados, 'dia') || dailyDateKey(new Date()) }))}>
           <label>Atividade<input name="nome" required maxLength={120} /></label>
           <label>Horas<input name="horas" required inputMode="decimal" /></label>
-          <label>Dia<input name="dia" type="date" /></label>
+          <label>Dia<CampoDeData key={remontar} rotulo="Dia" name="dia" /></label>
           <button type="submit" className="ds-botao" data-tipo="secundario">Lançar horas</button>
         </form>
       </div>
@@ -88,16 +90,12 @@ export function Formacao({ curso }: { curso: Curso }) {
     <details>
       <summary>Mensalidade e estágio</summary>
       <div className="liceu-form">
-        <label>Mensalidade no Cofre<select value={mensalidade?.id ?? ''} onChange={e => rodar(() => loja.ligarCurso(curso.id, { mensalidadeId: e.target.value || undefined }))}>
-          <option value="">Sem ligação</option>
-          {pagaveis.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}
-        </select></label>
+        <label>Mensalidade no Cofre<Seletor rotulo="Mensalidade no Cofre" value={mensalidade?.id ?? ''} onChange={valor => rodar(() => loja.ligarCurso(curso.id, { mensalidadeId: valor || undefined }))}
+          opcoes={[{ valor: '', rotulo: 'Sem ligação' }, ...pagaveis.map(item => ({ valor: item.id, rotulo: item.nome }))]} /></label>
         {mensalidade ? <p className="liceu-nota">{mensalidade.nome}: {emReais(mensalidade.valor, valoresOcultos())}. <Link className="ds-elo" to="/cofre">Abrir o Cofre</Link></p>
           : !pagaveis.length && <p className="liceu-nota">Cadastre a mensalidade como conta no <Link className="ds-elo" to="/cofre">Cofre</Link> para ligar aqui.</p>}
-        <label>Estágio no Ofício<select value={estagio?.id ?? ''} onChange={e => rodar(() => loja.ligarCurso(curso.id, { estagioId: e.target.value || undefined }))}>
-          <option value="">Sem ligação</option>
-          {trabalhos.map(item => <option key={item.id} value={item.id}>{[item.cargo || item.profissao.texto, item.empresa].filter(Boolean).join(' · ')}</option>)}
-        </select></label>
+        <label>Estágio no Ofício<Seletor rotulo="Estágio no Ofício" value={estagio?.id ?? ''} onChange={valor => rodar(() => loja.ligarCurso(curso.id, { estagioId: valor || undefined }))}
+          opcoes={[{ valor: '', rotulo: 'Sem ligação' }, ...trabalhos.map(item => ({ valor: item.id, rotulo: [item.cargo || item.profissao.texto, item.empresa].filter(Boolean).join(' · ') }))]} /></label>
         <p className="liceu-nota">{estagio ? 'A jornada continua no Ofício, que paga uma vez só. ' : ''}<Link className="ds-elo" to="/oficio">Abrir o Ofício</Link></p>
       </div>
     </details>
@@ -131,10 +129,8 @@ export function Bibliografia({ disciplina }: { disciplina: Disciplina }) {
         <span>{item.titulo}{item.autores.length ? <small> · {item.autores.join(', ')}</small> : null}</span>
         <button type="button" className="ds-elo" aria-label={`Desligar ${item.titulo}`} onClick={() => ligar(item.id, false)}>Desligar</button>
       </div>)}
-      {livres.length > 0 ? <label>Ligar um livro<select value="" onChange={e => { if (e.target.value) ligar(e.target.value, true); }}>
-        <option value="">Escolha</option>
-        {livres.map(item => <option key={item.id} value={item.id}>{item.titulo}</option>)}
-      </select></label> : !livros.length && <p className="liceu-nota">Você ainda não tem livros na <Link className="ds-elo" to="/biblioteca">Biblioteca</Link>.</p>}
+      {livres.length > 0 ? <label>Ligar um livro<Seletor rotulo="Ligar um livro" value="" onChange={valor => { if (valor) ligar(valor, true); }}
+        opcoes={livres.map(item => ({ valor: item.id, rotulo: item.titulo }))} /></label> : !livros.length && <p className="liceu-nota">Você ainda não tem livros na <Link className="ds-elo" to="/biblioteca">Biblioteca</Link>.</p>}
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}
     </div>
   </details>;

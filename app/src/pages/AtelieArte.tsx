@@ -11,6 +11,7 @@ import { dataCurta, tempo, tentar } from '@/components/liceu/comum';
 import { SITUACOES_DA_ARTE, SITUACOES_DA_OBRA, TIPOS_DE_SESSAO, ideiasDe, midiasDe, musaDe, obrasDe, tipoDe, type SituacaoDaObra } from '@/lib/atelie/tipos';
 import { resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
 import { useAppStore } from '@/stores/appStore';
+import { Seletor } from '@/components/ui/Seletor';
 import './liceu.css';
 import './atelie.css';
 
@@ -57,9 +58,8 @@ export function AtelieArte() {
       <div className="ds-secao"><h2>Repertório e obras</h2></div>
       {obras.length > 0 && <ul className="liceu-lista" style={{ gap: 0 }}>{obras.map(obra => <li key={obra.id} className="liceu-linha">
         <span>{obra.titulo}</span>
-        <select aria-label={`Situação de ${obra.titulo}`} value={obra.situacao} onChange={e => useAppStore.getState().updateObra(obra.id, { titulo: obra.titulo, situacao: e.target.value as SituacaoDaObra, notas: obra.notas, links: obra.links })}>
-          {SITUACOES_DA_OBRA.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}
-        </select>
+        <Seletor rotulo={`Situação de ${obra.titulo}`} value={obra.situacao} onChange={valor => useAppStore.getState().updateObra(obra.id, { titulo: obra.titulo, situacao: valor as SituacaoDaObra, notas: obra.notas, links: obra.links })}
+          opcoes={SITUACOES_DA_OBRA.map(item => ({ valor: item.id, rotulo: item.nome }))} />
         <button type="button" className="ds-elo" aria-label={`Tirar ${obra.titulo}`} onClick={() => { descartar(midiasDe(itens, obra.id)); useAppStore.getState().removerObra(obra.id); }}>Tirar</button>
       </li>)}</ul>}
       <form className="liceu-form" onSubmit={evento => { evento.preventDefault(); const falha = tentar(() => useAppStore.getState().addObra(arte.id, { titulo })); setErro(falha); if (!falha) setTitulo(''); }}>

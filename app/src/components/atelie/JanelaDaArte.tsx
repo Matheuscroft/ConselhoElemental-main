@@ -6,6 +6,7 @@ import { ESFORCOS } from '@/components/liceu/JanelaDoCurso';
 import { GRUPOS, MUSAS, SITUACOES_DA_ARTE, TIPOS, musaDe, tipoDe, type Arte, type Esforco, type SituacaoDaArte } from '@/lib/atelie/tipos';
 import { useAppStore } from '@/stores/appStore';
 import type { RecurrenceConfig, RecurrenceType } from '@/types';
+import { Seletor } from '@/components/ui/Seletor';
 import '@/pages/liceu.css';
 import '@/pages/atelie.css';
 
@@ -43,17 +44,15 @@ function Formulario({ arte, aoSalvar }: { arte?: Arte; aoSalvar: (id: string) =>
   };
 
   return <form className="liceu-form" onSubmit={evento => { evento.preventDefault(); salvar(); }}>
-    <label>Tipo<select value={tipo} onChange={e => trocarTipo(e.target.value)}>
-      {GRUPOS.map(grupoDoTipo => <optgroup key={grupoDoTipo.id} label={grupoDoTipo.nome}>{TIPOS.filter(item => item.grupo === grupoDoTipo.id).map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</optgroup>)}
-    </select></label>
+    <label>Tipo<Seletor rotulo="Tipo" value={tipo} onChange={trocarTipo}
+      opcoes={GRUPOS.flatMap(grupoDoTipo => TIPOS.filter(item => item.grupo === grupoDoTipo.id).map(item => ({ valor: item.id, rotulo: item.nome, detalhe: grupoDoTipo.nome })))} /></label>
     <label>Nome<input value={nome} onChange={e => setNome(e.target.value)} maxLength={120} placeholder={`${info.nome}: violão, aquarela, jazz…`} />
       <small>Vazio vale o nome do tipo.</small></label>
-    <label>Musa<select value={musa} onChange={e => setMusa(e.target.value)}>
-      <option value="">Sem musa</option>{MUSAS.map(item => <option key={item.id} value={item.id}>{item.nome}, {item.de}</option>)}
-    </select></label>
-    <label>Situação<select value={situacao} onChange={e => setSituacao(e.target.value as SituacaoDaArte)}>{SITUACOES_DA_ARTE.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</select>
+    <label>Musa<Seletor rotulo="Musa" value={musa} onChange={setMusa}
+      opcoes={[{ valor: '', rotulo: 'Sem musa' }, ...MUSAS.map(item => ({ valor: item.id, rotulo: `${item.nome}, ${item.de}` }))]} /></label>
+    <label>Situação<Seletor rotulo="Situação" value={situacao} onChange={valor => setSituacao(valor as SituacaoDaArte)} opcoes={SITUACOES_DA_ARTE.map(item => ({ valor: item.id, rotulo: item.nome }))} />
       <small>Pausar não pune nem avisa atraso.</small></label>
-    <label>Esforço da arte<select value={esforco} onChange={e => setEsforco(Number(e.target.value) as Esforco)}>{ESFORCOS.map((rotulo, i) => <option key={rotulo} value={i + 1}>{rotulo}</option>)}</select>
+    <label>Esforço da arte<Seletor rotulo="Esforço da arte" value={String(esforco)} onChange={valor => setEsforco(Number(valor) as Esforco)} opcoes={ESFORCOS.map((rotulo, i) => ({ valor: String(i + 1), rotulo }))} />
       <small>Vale para os eventos do Palco, que já nascem com ele. A sessão de prática não muda.</small></label>
     <fieldset><legend>Dias de prática (opcional)</legend>
       {agenda ? <RecurrenceEditor value={agenda} onChange={setAgenda} /> : <button type="button" className="ds-elo" onClick={() => setAgenda({ type: 'WEEKLY', config: { daysOfWeek: [1, 3, 5] } })}>Escolher os dias</button>}

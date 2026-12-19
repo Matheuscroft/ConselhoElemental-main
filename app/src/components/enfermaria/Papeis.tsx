@@ -2,6 +2,7 @@
  * Enfermaria, fase 2 (ADR-020): receitas ligadas à Botica, resultados de exames e as fotos e PDF de cada um.
  * O app não lê a receita, não preenche dose e não diz se um valor de exame está bom ou ruim.
  */
+import { CampoDeData } from '@/components/ui/CampoDeData';
 import { useContext, useMemo, useState } from 'react';
 import { ClipboardCopy, FileText, Image as ImagemIcone, Paperclip, Pill, Repeat2 } from 'lucide-react';
 import { resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
@@ -124,8 +125,8 @@ export function FormDeReceita({ id, problemaId, aoSalvar }: { id?: string; probl
 
   return <form className="enf-form" onSubmit={e => { e.preventDefault(); if (guardar()) aoSalvar(); }}>
     <div className="enf-duas">
-      <label>Dia da receita<input type="date" max={hoje} required value={dia} onChange={e => { setDia(e.target.value); setErro(''); }} /></label>
-      <label>Vale até (opcional)<input type="date" min={dia || undefined} value={validade} onChange={e => { setValidade(e.target.value); setErro(''); }} /></label>
+      <label>Dia da receita<CampoDeData rotulo="Dia da receita" required max={hoje} value={dia} onChange={valor => { setDia(valor); setErro(''); }} /></label>
+      <label>Vale até (opcional)<CampoDeData rotulo="Vale até" min={dia || undefined} value={validade} onChange={valor => { setValidade(valor); setErro(''); }} /></label>
     </div>
     <EscolherProfissional valor={profissionalId} aoMudar={setProfissionalId} />
     <EscolherEspecialidade valor={esp} aoMudar={setEsp} parte={problemasDe(estado.itens).find(p => p.id === problemas[0])?.local} />
@@ -157,7 +158,7 @@ export function FormDeResultado({ id, aoSalvar }: { id: string; aoSalvar: () => 
     try { loja().guardarResultadoDoExame(id, { resultado, resultadoEm: em || undefined }); aoSalvar(); } catch (falha) { setErro(erroDe(falha)); }
   }}>
     <p className="enf-nota">{[exame.exame, exame.dia && `feito ${quando(exame.dia, hoje)}`].filter(Boolean).join(' · ') || tituloDoAtendimento(exame)}</p>
-    <label>Saiu em (opcional)<input type="date" max={hoje} value={em} onChange={e => { setEm(e.target.value); setErro(''); }} /></label>
+    <label>Saiu em (opcional)<CampoDeData rotulo="Saiu em" max={hoje} value={em} onChange={valor => { setEm(valor); setErro(''); }} /></label>
     <label>O que veio no resultado<textarea rows={5} value={resultado} maxLength={8000} onChange={e => setResultado(e.target.value)} />
       <small>Escreva como quiser. O app não diz se um valor está bom ou ruim: isso é com quem pediu o exame.</small></label>
     <Arquivos registroId={exame.id} arquivos={exame.arquivos ?? []} />

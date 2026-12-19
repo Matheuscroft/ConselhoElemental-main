@@ -5,6 +5,7 @@ import { mapaDe, mapasDoTipo, TRILHAS } from '@/lib/atelie/mapas';
 import { ESTADOS_DO_TOPICO, paraRevisar, progressoPorNivel } from '@/lib/atelie/plano';
 import { NIVEIS, topicosDe, type Arte, type EstadoDoTopico, type NivelDoTopico, type Topico } from '@/lib/atelie/tipos';
 import { useAppStore } from '@/stores/appStore';
+import { Seletor } from '@/components/ui/Seletor';
 import '@/pages/liceu.css';
 import '@/pages/atelie.css';
 
@@ -64,7 +65,7 @@ export function PlanoDeEnsino({ arte }: { arte: Arte }) {
 
     <form className="liceu-form" onSubmit={evento => { evento.preventDefault(); if (falhou(() => loja.addTopicoDaArte(arte.id, { titulo, nivel }))) setTitulo(''); }}>
       <label>Tópico próprio (da pessoa ou do professor)<input value={titulo} onChange={e => setTitulo(e.target.value)} maxLength={160} placeholder="Escala de ré menor, cena do 2º ato…" /></label>
-      <label>Nível<select value={nivel} onChange={e => setNivel(e.target.value as NivelDoTopico)}>{NIVEIS.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</select></label>
+      <label>Nível<Seletor rotulo="Nível" value={nivel} onChange={valor => setNivel(valor as NivelDoTopico)} opcoes={NIVEIS.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
       <button type="submit" className="ds-botao" data-tipo="secundario">Adicionar ao plano</button>
     </form>
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
@@ -82,9 +83,8 @@ function Linha({ item, nivelando, marcado, aoMarcar }: { item: Topico; nivelando
   return <div className="liceu-linha liceu-conteudo">
     <span>{item.titulo}{detalhe ? <small> · {detalhe}</small> : null}</span>
     <span className="liceu-acoes">
-      <select aria-label={`Estado de ${item.titulo}`} value={item.estado} onChange={e => loja.estadoDoTopicoDaArte(item.id, e.target.value as EstadoDoTopico)}>
-        {ESTADOS_DO_TOPICO.map(estado => <option key={estado.id} value={estado.id}>{estado.nome}</option>)}
-      </select>
+      <Seletor rotulo={`Estado de ${item.titulo}`} value={item.estado} onChange={valor => loja.estadoDoTopicoDaArte(item.id, valor as EstadoDoTopico)}
+        opcoes={ESTADOS_DO_TOPICO.map(estado => ({ valor: estado.id, rotulo: estado.nome }))} />
       <button type="button" className="ds-elo" aria-label={`${item.origem === 'mapa' ? 'Esconder' : 'Apagar'} ${item.titulo}`} onClick={() => loja.removerTopicoDaArte(item.id)}>
         {item.origem === 'mapa' ? 'Esconder' : 'Apagar'}</button>
     </span>

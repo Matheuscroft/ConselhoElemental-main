@@ -8,6 +8,7 @@ import { dataCurta } from '@/lib/lacos/datas';
 import { pessoasDe, type Momento, type RespostaDoConvite } from '@/lib/lacos/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { criarEncargoDaFesta, useLacos } from './comum';
+import { Seletor } from '@/components/ui/Seletor';
 
 const RESPOSTAS: { id: RespostaDoConvite; nome: string }[] = [
   { id: 'convidei', nome: 'Convidei' }, { id: 'vai', nome: 'Vai' }, { id: 'talvez', nome: 'Talvez' }, { id: 'nao', nome: 'Não vai' },
@@ -29,15 +30,12 @@ function Convidados({ momento }: { momento: Momento }) {
     {lista.length === 0 ? <p className="lacos-nota">Quem você vai chamar? Vale alguém do Laços ou só um nome.</p> : <p className="lacos-nota">{lista.length} na lista, {vao} {vao === 1 ? 'confirmado' : 'confirmados'}.</p>}
     <ul className="lacos-lista">{lista.map(c => <li key={c.id} className="lacos-linha">
       <span>{nomeDe(c)}</span>
-      <select aria-label={`Resposta de ${nomeDe(c)}`} value={c.resposta} onChange={e => guardar(momento, { convidados: lista.map(outro => outro.id === c.id ? { ...outro, resposta: e.target.value as RespostaDoConvite } : outro) })}>
-        {RESPOSTAS.map(r => <option key={r.id} value={r.id}>{r.nome}</option>)}
-      </select>
+      <Seletor rotulo={`Resposta de ${nomeDe(c)}`} value={c.resposta} opcoes={RESPOSTAS.map(r => ({ valor: r.id, rotulo: r.nome }))}
+        onChange={resposta => guardar(momento, { convidados: lista.map(outro => outro.id === c.id ? { ...outro, resposta: resposta as RespostaDoConvite } : outro) })} />
       <button type="button" className="lacos-icone" aria-label={`Tirar: ${nomeDe(c)}`} onClick={() => guardar(momento, { convidados: lista.filter(outro => outro.id !== c.id) })}><X size={18} aria-hidden="true" /></button>
     </li>)}</ul>
-    {livres.length > 0 && <select aria-label="Convidar alguém do Laços" value="" onChange={e => { if (e.target.value) somar({ pessoaId: e.target.value }); }}>
-      <option value="">Convidar alguém do Laços…</option>
-      {livres.map(p => <option key={p.id} value={p.id}>{p.apelido}</option>)}
-    </select>}
+    {livres.length > 0 && <Seletor rotulo="Convidar alguém do Laços" vazio="Convidar alguém do Laços…" value="" onChange={id => { if (id) somar({ pessoaId: id }); }}
+      opcoes={livres.map(p => ({ valor: p.id, rotulo: p.apelido }))} />}
     <form className="lacos-somar" onSubmit={evento => { evento.preventDefault(); if (!nome.trim()) return; somar({ nome: nome.trim() }); setNome(''); }}>
       <input aria-label="Só um nome" placeholder="Ou só um nome" value={nome} maxLength={40} onChange={e => setNome(e.target.value)} />
       <button type="submit" className="ds-botao" data-tipo="secundario" aria-label="Convidar"><Plus size={20} aria-hidden="true" /></button>
@@ -105,10 +103,8 @@ function Gasto({ momento }: { momento: Momento }) {
       <button type="submit" className="ds-botao" data-tipo="secundario">Anotar no Cofre</button>
     </form>
     {erro && <p className="lacos-erro" role="alert">{erro}</p>}
-    {soltos.length > 0 && <select aria-label="Ligar uma saída que já está no Cofre" value="" onChange={e => { if (e.target.value) ligar(e.target.value); }}>
-      <option value="">Ligar uma saída que já está no Cofre…</option>
-      {soltos.map(l => <option key={l.id} value={l.id}>{[reais(l.valor), l.descricao, dataCurta(l.dia, hoje)].filter(Boolean).join(' · ')}</option>)}
-    </select>}
+    {soltos.length > 0 && <Seletor rotulo="Ligar uma saída que já está no Cofre" vazio="Ligar uma saída que já está no Cofre…" value="" onChange={id => { if (id) ligar(id); }}
+      opcoes={soltos.map(l => ({ valor: l.id, rotulo: [reais(l.valor), l.descricao, dataCurta(l.dia, hoje)].filter(Boolean).join(' · ') }))} />}
   </section>;
 }
 

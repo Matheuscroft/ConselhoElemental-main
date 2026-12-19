@@ -44,8 +44,9 @@ function Fileira({ rotulo, itens, valor, aoEscolher }: { rotulo: string; itens: 
 /**
  * Hora do dia como ficha que sobe uma folha com o carrossel de hora e minuto (minutos de 5 em 5).
  * O minuto exato fica a um toque. `value` e `onChange` usam "HH:MM".
+ * Com `opcional`, a folha oferece "Sem horário" para voltar ao vazio (onChange recebe '').
  */
-export function CarrosselDeHora({ value: controlado, onChange: avisar, rotulo, name, defaultValue }: { value?: string; onChange?: (value: string) => void; rotulo: string; name?: string; defaultValue?: string }) {
+export function CarrosselDeHora({ value: controlado, onChange: avisar, rotulo, name, defaultValue, opcional }: { value?: string; onChange?: (value: string) => void; rotulo: string; name?: string; defaultValue?: string; opcional?: boolean }) {
   const [aberto, setAberto] = useState(false), [exato, setExato] = useState(false), [interno, setInterno] = useState(defaultValue ?? '');
   const value = controlado ?? interno;
   const onChange = (hora: string) => { if (controlado === undefined) setInterno(hora); avisar?.(hora); };
@@ -65,7 +66,10 @@ export function CarrosselDeHora({ value: controlado, onChange: avisar, rotulo, n
           {exato ? <div className="hora-exata"><span>Minuto exato</span><CampoHora rotulo={rotulo} value={value} onChange={onChange} /></div>
             : <button type="button" className="ds-elo" onClick={() => setExato(true)}>Escolher o minuto exato</button>}
         </div>
-        <button type="button" className="ds-botao" data-tipo="primario" onClick={() => { if (!value) onChange('08:00'); setAberto(false); }}>Pronto</button>
+        <div className="hora-acoes">
+          {opcional && value && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { onChange(''); setAberto(false); }}>Sem horário</button>}
+          <button type="button" className="ds-botao" data-tipo="primario" onClick={() => { if (!value) onChange('08:00'); setAberto(false); }}>Pronto</button>
+        </div>
       </SheetContent>
     </Sheet>
   </>;

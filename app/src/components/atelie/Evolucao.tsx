@@ -6,6 +6,8 @@ import type { ClienteDeArquivos } from '@/lib/leitura/capa-foto';
 import { apagarTrabalhos, enviarTrabalho, reduzirTrabalho, urlDoTrabalho } from '@/lib/atelie/foto';
 import { midiasDe, obrasDe, type Arte, type Midia } from '@/lib/atelie/tipos';
 import { useAppStore } from '@/stores/appStore';
+import { Seletor } from '@/components/ui/Seletor';
+import { CampoDeData } from '@/components/ui/CampoDeData';
 import '@/pages/liceu.css';
 import '@/pages/atelie.css';
 
@@ -63,8 +65,8 @@ export function Evolucao({ arte }: { arte: Arte }) {
   const comparadas = escolhidas.map(id => midias.find(item => item.id === id)).filter((item): item is Midia => !!item);
 
   return <div className="liceu atelie liceu-form">
-    {obras.length > 0 && <label>De qual obra<select value={dono} onChange={e => { setAlvo(e.target.value); setEscolhidas([]); }}>
-      <option value={arte.id}>{arte.nome} (geral)</option>{obras.map(obra => <option key={obra.id} value={obra.id}>{obra.titulo}</option>)}</select></label>}
+    {obras.length > 0 && <label>De qual obra<Seletor rotulo="De qual obra" value={dono} onChange={valor => { setAlvo(valor); setEscolhidas([]); }}
+      opcoes={[{ valor: arte.id, rotulo: `${arte.nome} (geral)` }, ...obras.map(obra => ({ valor: obra.id, rotulo: obra.titulo }))]} /></label>}
     {midias.length === 0 && <p className="liceu-nota">Nada guardado ainda. Junte uma foto do trabalho ou o link de uma gravação, e volte depois para ver o quanto mudou.</p>}
     <ul className="liceu-lista" style={{ gap: 0 }}>{midias.map(item => <li key={item.id} className="liceu-linha">
       <label>{midias.filter(m => m.tipo === 'foto').length > 1 && item.tipo === 'foto' && <input type="checkbox" checked={escolhidas.includes(item.id)} onChange={() => void alternar(item)} aria-label="Comparar" />}
@@ -85,8 +87,8 @@ export function Evolucao({ arte }: { arte: Arte }) {
       if (tipo === 'link') { const falha = tentar(() => loja.addMidia(dono, { tipo, dia, titulo, ref: endereco })); setErro(falha); if (!falha) { setEndereco(''); setTitulo(''); } }
     }}>
       <div className="liceu-duas">
-        <label>Guardar<select value={tipo} onChange={e => setTipo(e.target.value as 'foto' | 'link')}><option value="link">Link (áudio, vídeo, página)</option><option value="foto">Foto do trabalho</option></select></label>
-        <label>Dia<input type="date" value={dia} max={dailyDateKey(new Date())} onChange={e => setDia(e.target.value)} /></label>
+        <label>Guardar<Seletor rotulo="Guardar" value={tipo} onChange={valor => setTipo(valor as 'foto' | 'link')} opcoes={[{ valor: 'link', rotulo: 'Link (áudio, vídeo, página)' }, { valor: 'foto', rotulo: 'Foto do trabalho' }]} /></label>
+        <label>Dia<CampoDeData rotulo="Dia" value={dia} max={dailyDateKey(new Date())} required onChange={setDia} /></label>
       </div>
       <label>Nome (opcional)<input value={titulo} onChange={e => setTitulo(e.target.value)} maxLength={120} placeholder="Primeira versão, ensaio de março…" /></label>
       {tipo === 'link'

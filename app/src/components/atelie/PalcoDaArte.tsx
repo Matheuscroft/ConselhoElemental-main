@@ -4,6 +4,9 @@ import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { aulasDoDia } from '@/lib/liceu/grade';
 import { PAPEIS_NO_EVENTO, TIPOS_DE_EVENTO, eventosDe, obrasDe, type Arte, type Esforco, type Evento, type PapelNoEvento, type TipoDeEvento } from '@/lib/atelie/tipos';
 import { useAppStore } from '@/stores/appStore';
+import { Seletor } from '@/components/ui/Seletor';
+import { CampoDeData } from '@/components/ui/CampoDeData';
+import { CarrosselDeHora } from '@/components/ui/CarrosselDeHora';
 import '@/pages/liceu.css';
 import '@/pages/atelie.css';
 
@@ -49,8 +52,8 @@ export function PalcoDaArte({ arte }: { arte: Arte }) {
       <small>Paga no Liceu</small>
     </li>)}</ul>}
 
-    {pedeOficio && ativos.length > 1 && <label>Lançar no ofício<select value={oficioDoLancamento.id} onChange={e => setOficioEscolhido(e.target.value)}>
-      {ativos.map(oficio => <option key={oficio.id} value={oficio.id}>{oficio.profissao.texto}{oficio.empresa ? ` · ${oficio.empresa}` : ''}</option>)}</select></label>}
+    {pedeOficio && ativos.length > 1 && <label>Lançar no ofício<Seletor rotulo="Lançar no ofício" value={oficioDoLancamento.id} onChange={setOficioEscolhido}
+      opcoes={ativos.map(oficio => ({ valor: oficio.id, rotulo: `${oficio.profissao.texto}${oficio.empresa ? ` · ${oficio.empresa}` : ''}` }))} /></label>}
     {eventos.length === 0 && <p className="liceu-nota">Nenhum evento marcado. Um show, uma mostra ou um recital entra aqui como encargo, com a data.</p>}
     <ul className="liceu-lista">{eventos.map(item => {
       const feito = concluido(item), passou = item.dia < hoje, preparo = ensaios(item.id);
@@ -77,26 +80,23 @@ export function PalcoDaArte({ arte }: { arte: Arte }) {
     <form className="liceu-form" onSubmit={enviar}>
       <label>Evento<input value={titulo} onChange={e => setTitulo(e.target.value)} maxLength={160} placeholder="Recital de fim de ano, Mostra do bairro…" /></label>
       <div className="liceu-duas">
-        <label>Tipo<select value={tipo} onChange={e => setTipo(e.target.value as TipoDeEvento)}>{TIPOS_DE_EVENTO.map(t => <option key={t.id} value={t.id}>{t.nome}</option>)}</select></label>
-        <label>Seu papel<select value={papel} onChange={e => setPapel(e.target.value as PapelNoEvento)}>{PAPEIS_NO_EVENTO.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
+        <label>Tipo<Seletor rotulo="Tipo" value={tipo} onChange={valor => setTipo(valor as TipoDeEvento)} opcoes={TIPOS_DE_EVENTO.map(t => ({ valor: t.id, rotulo: t.nome }))} /></label>
+        <label>Seu papel<Seletor rotulo="Seu papel" value={papel} onChange={valor => setPapel(valor as PapelNoEvento)} opcoes={PAPEIS_NO_EVENTO.map(p => ({ valor: p.id, rotulo: p.nome }))} /></label>
       </div>
       <div className="liceu-duas">
-        <label>Dia<input type="date" value={dia} onChange={e => setDia(e.target.value)} /></label>
-        <label>Hora (opcional)<input type="time" value={hora} onChange={e => setHora(e.target.value)} /></label>
+        <label>Dia<CampoDeData rotulo="Dia" value={dia} required onChange={setDia} /></label>
+        <label>Hora (opcional)<CarrosselDeHora rotulo="Hora (opcional)" opcional value={hora} onChange={setHora} /></label>
       </div>
       <label>Local (opcional)<input value={local} onChange={e => setLocal(e.target.value)} maxLength={160} /></label>
       <div className="liceu-duas">
         <label>Tempo de palco (min)<input inputMode="numeric" value={minutos} onChange={e => setMinutos(e.target.value)} /></label>
-        <label>Esforço<select value={esforco} onChange={e => setEsforco(e.target.value)}>{ESFORCOS.map((rotulo, i) => <option key={rotulo} value={i + 1}>{rotulo}</option>)}</select></label>
+        <label>Esforço<Seletor rotulo="Esforço" value={String(esforco)} onChange={setEsforco} opcoes={ESFORCOS.map((rotulo, i) => ({ valor: String(i + 1), rotulo }))} /></label>
       </div>
       {minhasObras.length > 0 && <fieldset><legend>Obras apresentadas</legend>{minhasObras.map(obra =>
         <label key={obra.id}><input type="checkbox" checked={obras.has(obra.id)} onChange={() => alternar(obra.id)} /> {obra.titulo}</label>)}</fieldset>}
       <label><input type="checkbox" checked={foiTrabalho} onChange={e => setFoiTrabalho(e.target.checked)} /> Foi trabalho (show pago, aula dada, encomenda): paga no Ofício, não aqui</label>
-      {!foiTrabalho && (quests.length > 0 || projetos.length > 0) && <label>Dentro de uma Grande Obra ou Jornada (opcional)<select value={projetoId} onChange={e => setProjetoId(e.target.value)}>
-        <option value="">Nenhuma</option>
-        {projetos.map(p => <option key={p.id} value={p.id}>Grande Obra · {p.title}</option>)}
-        {quests.map(q => <option key={q.id} value={q.id}>Jornada · {q.title}</option>)}
-      </select></label>}
+      {!foiTrabalho && (quests.length > 0 || projetos.length > 0) && <label>Dentro de uma Grande Obra ou Jornada (opcional)<Seletor rotulo="Dentro de uma Grande Obra ou Jornada (opcional)" value={projetoId} onChange={setProjetoId}
+        opcoes={[{ valor: '', rotulo: 'Nenhuma' }, ...projetos.map(p => ({ valor: p.id, rotulo: `Grande Obra · ${p.title}` })), ...quests.map(q => ({ valor: q.id, rotulo: `Jornada · ${q.title}` }))]} /></label>}
       {foiTrabalho && ativos.length === 0 && <p className="liceu-nota">Cadastre um ofício para lançar esse evento como trabalho.</p>}
       <div className="liceu-acoes">
         <button type="submit" className="ds-botao" data-tipo="primario">{editando ? 'Salvar evento' : 'Marcar evento'}</button>

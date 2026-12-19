@@ -34,6 +34,9 @@ type Props = {
   required?: boolean;
   vazio?: string;
   disabled?: boolean;
+  /** Erro de validação: vira `aria-invalid` e aponta para a mensagem pelo id em `descritoPor`. */
+  invalido?: boolean;
+  descritoPor?: string;
 };
 
 /**
@@ -41,7 +44,7 @@ type Props = {
  * com o mês; o título do mês abre os anos, para datas distantes como a de nascimento.
  * `value` e `onChange` usam "AAAA-MM-DD", como o campo nativo.
  */
-export function CampoDeData({ rotulo, value, defaultValue, onChange, name, id, min, max, required, vazio = 'Escolher', disabled }: Props) {
+export function CampoDeData({ rotulo, value, defaultValue, onChange, name, id, min, max, required, vazio = 'Escolher', disabled, invalido, descritoPor }: Props) {
   const [interno, setInterno] = useState(defaultValue ?? '');
   const atual = value ?? interno;
   const [aberto, setAberto] = useState(false);
@@ -64,6 +67,7 @@ export function CampoDeData({ rotulo, value, defaultValue, onChange, name, id, m
 
   return <>
     <button id={id} type="button" className="seletor-ficha data-ficha" disabled={disabled} aria-haspopup="dialog" data-vazio={atual ? undefined : ''}
+      aria-invalid={invalido || undefined} aria-describedby={descritoPor}
       aria-label={`${rotulo}: ${atual ? dataCurta(atual) : 'sem data'}`} onClick={() => { setMes(inicial()); setVista('dias'); setAberto(true); }}>
       <CalendarDays size={18} aria-hidden="true" /><span>{atual ? <><span className="data-longa">{dataCurta(atual)}</span><span className="data-numerica">{atual.slice(8)}/{atual.slice(5, 7)}/{atual.slice(2, 4)}</span></> : vazio}</span><ChevronDown size={18} aria-hidden="true" />
     </button>
