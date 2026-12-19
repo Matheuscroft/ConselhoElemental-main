@@ -1,6 +1,7 @@
 import { ArrowLeft, Palette, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { areaHref } from '@/components/elemental/navigation';
 import { AppLayout } from '@/components/layout';
 import { CartaoDaArte } from '@/components/atelie/CartaoDaArte';
 import { JanelaDaArte } from '@/components/atelie/JanelaDaArte';
@@ -18,7 +19,7 @@ export function Atelie() {
   const artes = artesDe(itens);
   return <AppLayout>
     <div className="elemental-system liceu atelie">
-      <nav aria-label="Navegação do Ateliê"><Link className="ds-elo" to="/pilares"><ArrowLeft size={16} aria-hidden="true" />Pilares</Link></nav>
+      <nav aria-label="Navegação do Ateliê"><Link className="ds-elo" to={areaHref('fogo', 'area-arte')}><ArrowLeft size={16} aria-hidden="true" />Arte &amp; Expressão</Link></nav>
       <header className="ds-topo-guia">
         <h1>Ateliê</h1>
         <p>As suas artes, cada uma com a sua musa: prática, estudo, criação e ensaio.</p>

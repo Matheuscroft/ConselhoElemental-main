@@ -1,6 +1,7 @@
 import { ArrowLeft, Cake, HeartHandshake, Sparkles, Star, Users } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { areaHref } from '@/components/elemental/navigation';
 import { AppLayout } from '@/components/layout';
 import { Abas } from '@/components/ui/Abas';
 import { Ceu } from '@/components/lacos/Ceu';
@@ -194,7 +195,7 @@ export function Lacos() {
   return <AppLayout>
     <Janelas>
       <div className="elemental-system lacos">
-        <nav aria-label="Navegação do Laços"><Link className="ds-elo" to="/pilares"><ArrowLeft size={16} aria-hidden="true" />Pilares</Link></nav>
+        <nav aria-label="Navegação do Laços"><Link className="ds-elo" to={areaHref('agua', 'area-relacionamentos')}><ArrowLeft size={16} aria-hidden="true" />Relacionamentos</Link></nav>
         <header className="ds-topo-guia"><h1>Laços</h1><p>Quem você quer manter por perto, e o que lembrar sobre cada um.</p></header>
         <Abas rotulo="Partes do Laços" base="lacos" ativa={aba} abas={ABAS.map(item => ({ id: item.id, rotulo: item.nome }))}
           aoMudar={id => navigate(id === 'inicio' ? '/lacos' : `/lacos?aba=${id}`, { replace: true })} />

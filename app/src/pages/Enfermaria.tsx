@@ -1,6 +1,7 @@
 import { ArrowLeft, CalendarPlus, HeartPulse, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { areaHref } from '@/components/elemental/navigation';
 import { AppLayout } from '@/components/layout';
 import { Abas } from '@/components/ui/Abas';
 import { Boneco } from '@/components/enfermaria/Boneco';
@@ -100,7 +101,7 @@ function Aviso({ aoAceitar }: { aoAceitar: () => void }) {
     <TextoDePrivacidade />
     <p className="enf-nota">Nada é gravado até você concordar. Você pode exportar ou apagar tudo quando quiser, em Privacidade e dados.</p>
     <button type="button" className="ds-botao" data-tipo="primario" onClick={aoAceitar}>Concordo, começar</button>
-    <Link className="ds-elo" to="/pilares">Agora não</Link>
+    <Link className="ds-elo" to={areaHref('terra', 'area-saude-fisica')}>Agora não</Link>
   </section>;
 }
 
@@ -110,7 +111,7 @@ function Conteudo() {
   const lido = useAvisoLido();
   const liberado = lido || itens.length + registros.length > 0;
   return <div className="elemental-system enf">
-    <nav aria-label="Navegação da Enfermaria"><Link className="ds-elo" to="/pilares"><ArrowLeft size={16} aria-hidden="true" />Pilares</Link></nav>
+    <nav aria-label="Navegação da Enfermaria"><Link className="ds-elo" to={areaHref('terra', 'area-saude-fisica')}><ArrowLeft size={16} aria-hidden="true" />Saúde Física</Link></nav>
     <header className="ds-topo-guia"><h1>Enfermaria</h1><p>Seu corpo, suas consultas e o que acompanhar.</p></header>
     {!liberado ? <Aviso aoAceitar={marcarAvisoLido} /> : <>
       <Abas rotulo="Partes da Enfermaria" base="enf" ativa={aba} abas={ABAS.map(item => ({ id: item.id, rotulo: item.nome }))}
