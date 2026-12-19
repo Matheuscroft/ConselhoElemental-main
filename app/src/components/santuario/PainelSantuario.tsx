@@ -186,7 +186,7 @@ export function PainelSantuario() {
   return <section className="sp-painel" aria-labelledby="sp-titulo">
     <div className="ds-secao"><h2 id="sp-titulo">Seu painel</h2>
       {editando
-        ? <span className="sp-acoes"><button type="button" className="ds-elo" onClick={cancelar}>Cancelar</button><button type="button" className="ds-botao" data-tipo="primario" onClick={concluir}>Concluir</button></span>
+        ? <span className="sp-organizando">Organizando</span>
         : <button type="button" className="ds-elo" onClick={() => setRascunho(painel)}><Pencil size={16} aria-hidden="true" />Organizar</button>}
     </div>
     <p className="sp-anuncio" role="status" aria-live="polite">{anuncio}</p>
@@ -224,5 +224,7 @@ export function PainelSantuario() {
     {editando && ausentes.length > 0 && <div className="sp-ausentes"><small>Adicionar ao painel</small>
       <span>{ausentes.map(info => <button key={info.id} type="button" className="sp-novo" onClick={() => mudar(adicionarCartao(atual, info.id), `${info.titulo} voltou ao painel.`)}><Plus size={16} aria-hidden="true" />{info.titulo}</button>)}</span></div>}
     <p className="ds-nota sp-dica">{editando ? 'Arraste um cartão para outra célula e puxe as bordas para mudar o tamanho. Os cartões vão de 1×1 a 2×2.' : 'Segure um cartão para reorganizar.'}</p>
+    {/* Organizando, Cancelar e Concluir acompanham a rolagem, logo acima da barra de baixo. */}
+    {editando && <div className="sp-barra"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={cancelar}>Cancelar</button><button type="button" className="ds-botao" data-tipo="primario" onClick={concluir}>Concluir</button></div>}
   </section>;
 }

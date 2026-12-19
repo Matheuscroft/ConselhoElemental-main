@@ -27,8 +27,10 @@ export function CartaoCofre({ tamanho }: { tamanho: TamanhoCartao }) {
   const principal = primeiro ? primeiro.nome : itens.length ? 'Nada a vencer' : 'Comece pelo saldo';
   const resumo = primeiro ? `${quando}${comValores ? `, ${emReais(primeiro.valor, false)}` : ''}` : itens.length ? 'nos próximos 7 dias' : 'e pelas suas contas';
   const restantes = vindo.slice(1, tamanho === '2x2' ? 4 : 2);
+  /** Sem nada cadastrado, o cartão vira um convite: texto quieto e um sinal de mais. */
+  const vazio = itens.length === 0;
 
-  return <div className="sp-corpo sp-cofre" data-tamanho={tamanho}>
+  return <div className="sp-corpo sp-cofre" data-tamanho={tamanho} data-vazio={vazio ? '' : undefined}>
     <header className="sp-cabeca"><Vault size={20} aria-hidden="true" className="sp-sigilo" />
       <h3><Link className="sp-esticado" to="/cofre" aria-label={`Cofre: ${principal}, ${resumo}.`}>Cofre</Link></h3>
       {tamanho === '2x2' && <ArrowUpRight size={16} aria-hidden="true" className="sp-seta" />}

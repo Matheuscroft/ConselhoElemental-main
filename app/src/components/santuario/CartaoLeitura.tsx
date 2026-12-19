@@ -21,6 +21,8 @@ export function CartaoLeitura({ tamanho }: { tamanho: TamanhoCartao }) {
   const percentual = livro ? percentualDaPagina(livro.paginaAtual, livro.paginas) : 0;
 
   const nome = livro?.titulo ?? (books.length ? 'Escolha o livro da vez' : 'Nenhum livro ainda');
+  /** Sem nada cadastrado, o cartão vira um convite: texto quieto e um sinal de mais. */
+  const vazio = books.length === 0;
   const onde = !livro ? '' : emPercentual(livro) ? `${percentual}% lido` : `Página ${livro.paginaAtual} de ${livro.paginas}`;
   const situacao = !livro ? '' : feito ? 'Lido hoje' : !hoje ? 'Sem leitura hoje'
     : porDia ? `Hoje: ${porDia} ${porDia === 1 ? 'página' : 'páginas'}` : 'Falta ler hoje';
@@ -35,13 +37,13 @@ export function CartaoLeitura({ tamanho }: { tamanho: TamanhoCartao }) {
   const progresso = livro && <progress className="sp-leitura-progresso" aria-label={`Progresso de ${livro.titulo}`} max={livro.paginas} value={livro.paginaAtual} />;
   const botao = livro && hoje && !feito && <Link className="ds-elo sp-marcar sp-treino-botao" to="/ciclos"><BookOpen size={14} aria-hidden="true" />Ler</Link>;
 
-  if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
+  if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho} data-vazio={vazio ? '' : undefined}>{cabeca}
     <p className="sp-valor" data-texto><strong>{nome}</strong>{(situacao || onde) && <small>{feito ? situacao : onde || situacao}</small>}</p>{progresso}</div>;
 
-  if (tamanho === '2x1') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
+  if (tamanho === '2x1') return <div className="sp-corpo" data-tamanho={tamanho} data-vazio={vazio ? '' : undefined}>{cabeca}
     <div className="sp-linha-larga">{selo}{texto}{botao}</div>{progresso}{onde && <p className="sp-treino-mais">{onde}</p>}</div>;
 
-  return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
+  return <div className="sp-corpo" data-tamanho={tamanho} data-vazio={vazio ? '' : undefined}>{cabeca}
     <div className={tamanho === '1x2' ? 'sp-treino-topo' : 'sp-linha-larga'}>{selo}{texto}</div>
     {progresso}{onde && <p className="sp-treino-mais">{onde}</p>}{botao}</div>;
 }

@@ -51,7 +51,7 @@ export function CartaoBotica({ tamanho }: { tamanho: TamanhoCartao }) {
     <time>{dose.horario.hora}</time><span><strong>{dose.item.nome}</strong><small>{rotulo(dose)}</small></span>{comBotao && botao(dose)}</li>;
   const aviso = erro && <p className="sp-erro" role="status">{erro}</p>;
 
-  if (resumo.itens === 0) return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
+  if (resumo.itens === 0) return <div className="sp-corpo" data-tamanho={tamanho} data-vazio="">{cabeca}
     {tamanho === '1x1' ? <p className="sp-valor" data-texto><strong>Cadastrar</strong><small>o primeiro item</small></p> : <p className="sp-nota">Remédios, suplementos e cuidados, cada um na sua hora. Cadastre o primeiro item.</p>}</div>;
 
   if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}

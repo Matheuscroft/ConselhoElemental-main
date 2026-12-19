@@ -34,6 +34,8 @@ export function CartaoTreino({ tamanho }: { tamanho: TamanhoCartao }) {
   const resolvidos = situacao === 'andamento' ? ativa!.exerciseResults.filter(item => item.sets.length && item.sets.every(set => set.completed || set.skipped)).length : 0;
   const minutos = habit?.plannedTimeMinutes ?? template?.estimatedDurationMinutes;
   const ultimo = ultimoTreino(historico, agora);
+  /** Sem nada cadastrado, o cartão vira um convite: texto quieto e um sinal de mais. */
+  const vazio = situacao === 'livre' && templates.length === 0;
 
   const nome = situacao === 'andamento' ? ativa!.nameSnapshot : situacao === 'livre' ? (templates.length ? 'Sem treino hoje' : 'Nenhum treino ainda') : habit!.title;
   const detalhe = situacao === 'andamento' ? `Em andamento · ${resolvidos} de ${exerciciosEm(exercicios.length)}`
@@ -62,10 +64,10 @@ export function CartaoTreino({ tamanho }: { tamanho: TamanhoCartao }) {
   const texto = <div className="sp-treino-texto"><strong>{nome}</strong>{detalhe && <small>{detalhe}</small>}</div>;
   const falha = erro && <p className="sp-erro" role="alert">{erro}</p>;
 
-  if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
+  if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho} data-vazio={vazio ? '' : undefined}>{cabeca}
     <p className="sp-valor" data-texto><strong>{nome}</strong>{(situacao === 'andamento' ? `${resolvidos} de ${exercicios.length}` : detalhe) && <small>{situacao === 'andamento' ? `Em andamento · ${resolvidos} de ${exercicios.length}` : detalhe}</small>}</p></div>;
 
-  if (tamanho === '2x1') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
+  if (tamanho === '2x1') return <div className="sp-corpo" data-tamanho={tamanho} data-vazio={vazio ? '' : undefined}>{cabeca}
     <div className="sp-linha-larga">{selo}{texto}{botao}</div>{falha}</div>;
 
   // No alto de uma coluna só há espaço para dois nomes antes do botão.
@@ -73,11 +75,11 @@ export function CartaoTreino({ tamanho }: { tamanho: TamanhoCartao }) {
   const lista = exercicios.length > 0 && <><ul className="sp-treino-lista">{exercicios.slice(0, quantos).map(item => <li key={item.id}>{item.exerciseNameSnapshot}</li>)}</ul>
     {exercicios.length > quantos && <p className="sp-treino-mais">+{exercicios.length - quantos} mais</p>}</>;
 
-  if (tamanho === '1x2') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
+  if (tamanho === '1x2') return <div className="sp-corpo" data-tamanho={tamanho} data-vazio={vazio ? '' : undefined}>{cabeca}
     <div className="sp-treino-topo">{selo}{texto}</div>{lista}{botao}{falha}</div>;
 
   const semana = semanaTreinada(historico, agora, weekStartsOn), treinados = semana.filter(item => item.treinou).length;
-  return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
+  return <div className="sp-corpo" data-tamanho={tamanho} data-vazio={vazio ? '' : undefined}>{cabeca}
     <div className="sp-linha-larga">{selo}{texto}{botao}</div>{lista}{falha}
     <ul className="sp-treino-semana" aria-label={`${treinados} ${treinados === 1 ? 'dia treinado' : 'dias treinados'} nesta semana`}>
       {semana.map(item => <li key={item.dia.getDay()} data-treinou={item.treinou ? '' : undefined} data-hoje={item.hoje ? '' : undefined} aria-hidden="true"><i /><small>{INICIAIS[item.dia.getDay()]}</small></li>)}

@@ -19,6 +19,8 @@ export function CartaoLiceu({ tamanho }: { tamanho: TamanhoCartao }) {
   const progresso = curso ? progressoDoCurso(itens, curso) : null;
 
   const nome = proxima ? `${proxima.horario.inicio} ${proxima.disciplina.nome}` : aulas.length ? 'Aulas marcadas' : curso?.nome ?? 'Nenhum curso ainda';
+  /** Sem nada cadastrado, o cartão vira um convite: texto quieto e um sinal de mais. */
+  const vazio = !proxima && aulas.length === 0 && !curso;
   const detalhe = aulas.length ? `${marcadas.size} de ${aulas.length} marcadas` : progresso ? `${progresso.parte}% concluído` : curso ? 'Sem aula hoje' : '';
 
   const cabeca = <header className="sp-cabeca"><ArcaneIcon name="liceu" size={22} className="sp-sigilo" />
@@ -26,9 +28,9 @@ export function CartaoLiceu({ tamanho }: { tamanho: TamanhoCartao }) {
   </header>;
   const texto = <div className="sp-treino-texto"><strong>{nome}</strong>{detalhe && <small>{detalhe}</small>}</div>;
 
-  if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
+  if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho} data-vazio={vazio ? '' : undefined}>{cabeca}
     {proxima ? <p className="sp-valor"><strong>{proxima.horario.inicio}</strong><small>{proxima.disciplina.nome}</small></p>
       : <p className="sp-valor" data-texto><strong>{nome}</strong>{detalhe && <small>{detalhe}</small>}</p>}</div>;
-  return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
+  return <div className="sp-corpo" data-tamanho={tamanho} data-vazio={vazio ? '' : undefined}>{cabeca}
     {texto}{tamanho !== '2x1' && detalhe && curso && progresso && <progress className="sp-leitura-progresso" aria-label={`Progresso de ${curso.nome}`} max={100} value={progresso.parte} />}</div>;
 }

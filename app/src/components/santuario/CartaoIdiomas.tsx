@@ -22,6 +22,8 @@ export function CartaoIdiomas({ tamanho }: { tamanho: TamanhoCartao }) {
   const hoje = !!idioma && useAppStore.getState().getHabitsForDate(agora).some(item => item.id === habit?.id);
 
   const nome = idioma?.nome ?? (idiomas.length ? 'Escolha o idioma da vez' : 'Nenhum idioma ainda');
+  /** Sem nada cadastrado, o cartão vira um convite: texto quieto e um sinal de mais. */
+  const vazio = idiomas.length === 0;
   const situacao = !idioma ? '' : feito ? 'Estudado hoje' : hoje ? 'Falta estudar hoje' : 'Sem estudo hoje';
   const estudando = andares.reduce((soma, item) => soma + item.conta.estudando, 0);
   const semana = idioma ? [`${minutosNaSemana(habits, idioma.id, agora)} min na semana`, estudando ? `${estudando} em estudo` : null].filter(Boolean).join(' · ') : '';
@@ -34,14 +36,14 @@ export function CartaoIdiomas({ tamanho }: { tamanho: TamanhoCartao }) {
   const texto = <div className="sp-treino-texto"><strong>{nome}</strong>{situacao && <small>{situacao}</small>}</div>;
   const botao = idioma && hoje && !feito && <Link className="ds-elo sp-marcar sp-treino-botao" to="/ciclos">Estudar</Link>;
 
-  if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
+  if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho} data-vazio={vazio ? '' : undefined}>{cabeca}
     <span className="sp-canto-baixo">{selo}</span>
     <p className="sp-valor" data-texto><strong>{idioma ? nome : 'Começar'}</strong>{situacao && <small>{situacao}</small>}</p></div>;
 
-  if (tamanho === '2x1') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
+  if (tamanho === '2x1') return <div className="sp-corpo" data-tamanho={tamanho} data-vazio={vazio ? '' : undefined}>{cabeca}
     <div className="sp-linha-larga">{selo}{texto}{botao}</div>{semana && <p className="sp-treino-mais">{semana}</p>}</div>;
 
-  return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
+  return <div className="sp-corpo" data-tamanho={tamanho} data-vazio={vazio ? '' : undefined}>{cabeca}
     <div className={tamanho === '1x2' ? 'sp-treino-topo' : 'sp-linha-larga'}>{selo}{texto}</div>
     {semana && <p className="sp-treino-mais">{semana}</p>}{botao}</div>;
 }

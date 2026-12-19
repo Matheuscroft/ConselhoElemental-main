@@ -5,7 +5,6 @@
  */
 .sp-painel { --sp-linha: 156px; max-width: 560px; margin: var(--ds-ritmo-secao) auto 0; min-width: 0; }
 .sp-painel .ds-secao { margin-top: 0; }
-.sp-acoes { display: inline-flex; align-items: center; gap: 14px; }
 .sp-anuncio { margin: 0; min-height: 0; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 .sp-anuncio:empty { display: none; }
 .sp-vazio { margin: 0 0 12px; }
@@ -291,3 +290,18 @@
 .sp-repouso[data-tamanho='1x2'] .repouso-barras { flex: none; gap: 4px; margin-block: auto 0; }
 .sp-repouso[data-tamanho='1x2'] .repouso-barras small { display: none; }
 .sp-repouso[data-tamanho='1x2'] .repouso-coluna { block-size: 96px; max-inline-size: 14px; }
+
+/* Organizar: o título diz o modo; Cancelar e Concluir ficam numa barra que acompanha a rolagem. */
+.sp-organizando { font-size: var(--ds-text-micro); letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--el-gold)); }
+.sp-barra { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 76px); z-index: 6; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; padding: 10px; border-radius: 999px; background: rgb(var(--el-canvas) / .92); border: 1px solid rgb(var(--el-gold) / .25); box-shadow: 0 10px 28px rgb(0 0 0 / .45); }
+.sp-barra > .ds-botao { min-block-size: 44px; border-radius: 999px; }
+
+/* Cartão vazio: o texto fica quieto e um sinal de mais, no canto, convida a começar. */
+.sp-corpo[data-vazio] :is(.sp-valor, .sp-treino-texto) strong { font-size: var(--ds-text-body); font-weight: 500; line-height: 1.3; color: rgb(var(--el-text) / .78); }
+.sp-corpo[data-vazio] :is(.sp-valor, .sp-treino-texto) small { color: rgb(var(--el-gold)); }
+.sp-corpo[data-vazio]::after {
+  content: ''; position: absolute; right: 12px; bottom: 12px; z-index: 1; inline-size: 30px; block-size: 30px; border-radius: 50%; pointer-events: none;
+  border: 1px dashed rgb(var(--el-gold) / .6);
+  background: linear-gradient(rgb(var(--el-gold)), rgb(var(--el-gold))) center / 12px 2px no-repeat, linear-gradient(rgb(var(--el-gold)), rgb(var(--el-gold))) center / 2px 12px no-repeat, rgb(var(--el-gold) / .08);
+}
+.sp-grade[data-editando] .sp-corpo[data-vazio]::after { display: none; }

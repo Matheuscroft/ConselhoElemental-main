@@ -135,7 +135,8 @@ details.caldeirao-vidro[open] { padding-bottom: 16px; }
 .caldeirao-cartao-anel { display: grid; justify-items: center; gap: 2px; flex: none; }
 .caldeirao-cartao-anel small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); white-space: nowrap; }
 .sp-caldeirao .caldeirao-de { display: none; }
-.sp-caldeirao .caldeirao-kcal { dominant-baseline: middle; }
+/* No painel o anel é pequeno: o número usa a fonte dos outros valores dos cartões, em tamanho que se lê. */
+.sp-caldeirao .caldeirao-kcal { dominant-baseline: middle; font-family: inherit; font-size: var(--ds-text-display); font-weight: 600; font-variant-numeric: tabular-nums; }
 .caldeirao-ingrediente { display: grid; grid-template-columns: minmax(0, 1fr) 6rem auto; align-items: center; gap: 8px; font-size: var(--ds-text-small); }
 .caldeirao textarea { inline-size: 100%; box-sizing: border-box; padding: 8px 12px; font: inherit; color: inherit; background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .4); border-radius: 10px; resize: vertical; }
 .caldeirao-form .caldeirao-consentimento { display: flex; gap: 10px; align-items: flex-start; color: rgb(var(--el-muted)); line-height: 1.5; }

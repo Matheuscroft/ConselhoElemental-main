@@ -23,7 +23,7 @@ export function CartaoCaldeirao({ tamanho }: { tamanho: TamanhoCartao }) {
   return <div className="sp-corpo sp-caldeirao caldeirao" data-tamanho={tamanho}>{cabeca}
     <div className="caldeirao-cartao-corpo">
       <span className="caldeirao-cartao-anel">
-        <Anel totais={totais} meta={meta} tamanho={tamanho === '2x2' ? 88 : tamanho === '2x1' ? 64 : 72} />
+        <Anel totais={totais} meta={meta} tamanho={tamanho === '2x2' ? 88 : tamanho === '2x1' ? 76 : 72} />
         <small>{meta ? `de ${meta.kcal.toLocaleString('pt-BR')} kcal` : 'kcal'}</small>
       </span>
       {(tamanho === '2x1' || tamanho === '2x2') && <Macros totais={totais} meta={meta} />}

@@ -21,21 +21,22 @@ export const TAMANHOS: ReadonlyArray<TamanhoInfo> = [
 
 export interface CartaoInfo { id: CartaoId; titulo: string; tamanhos: ReadonlyArray<TamanhoCartao>; padrao: TamanhoCartao; /** Coluna no painel de quem nunca mexeu. */ colunaPadrao?: 0 | 1 }
 export const CARTOES: ReadonlyArray<CartaoInfo> = [
+  // Ordem de quem nunca mexeu: o cuidado do dia em cima (doses, corpo, comida, sono e sentir), depois estudo e trabalho, e o céu por último.
   { id: 'botica', titulo: NOME_DA_BOTICA, tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '2x1' },
   { id: 'treino', titulo: 'Treinos', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1' },
   { id: 'hidratacao', titulo: 'Hidratação', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1', colunaPadrao: 1 },
-  { id: 'leitura', titulo: 'Leitura', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '2x1' },
-  { id: 'mare', titulo: 'Maré', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1' },
-  { id: 'oficio', titulo: 'Ofício', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1', colunaPadrao: 1 },
-  { id: 'repouso', titulo: 'Repouso', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1' },
   { id: 'alimentacao', titulo: 'Caldeirão', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '2x1' },
+  { id: 'repouso', titulo: 'Repouso', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1' },
+  { id: 'mare', titulo: 'Maré', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1', colunaPadrao: 1 },
+  { id: 'leitura', titulo: 'Leitura', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '2x1' },
   { id: 'idiomas', titulo: 'Idiomas', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '2x1' },
-  { id: 'oraculo', titulo: 'Oráculo', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '2x1' },
-  { id: 'metas', titulo: 'Metas do céu', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1' },
-  { id: 'astrolabio', titulo: 'Astrolábio', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1', colunaPadrao: 1 },
-  { id: 'cofre', titulo: 'Cofre', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '2x1' },
-  { id: 'chakras', titulo: 'Chakras', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '2x1' },
+  { id: 'oficio', titulo: 'Ofício', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1' },
   { id: 'liceu', titulo: 'Liceu', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1', colunaPadrao: 1 },
+  { id: 'astrolabio', titulo: 'Astrolábio', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1' },
+  { id: 'metas', titulo: 'Metas do céu', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1', colunaPadrao: 1 },
+  { id: 'oraculo', titulo: 'Oráculo', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '2x1' },
+  { id: 'cofre', titulo: 'Cofre', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1' },
+  { id: 'chakras', titulo: 'Chakras', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1', colunaPadrao: 1 },
 ];
 
 export interface CartaoNoPainel { id: CartaoId; tamanho: TamanhoCartao; /** 0 = esquerda, 1 = direita. */ col: number; /** 0 = topo. */ linha: number }
