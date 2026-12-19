@@ -401,6 +401,8 @@ export interface AppState {
   updateEvento: (id: string, entrada: import('./atelie').EntradaDeEvento) => void;
   removerEvento: (id: string) => void;
   lancarEventoNoOficio: (id: string, oficioId: string) => void;
+  addMidia: (paiId: string, entrada: import('./atelie').EntradaDeMidia) => import('@/lib/atelie/tipos').Midia;
+  removerMidia: (id: string) => void;
   carregarMapaDaArte: (arteId: string, mapaId: string) => number;
   addTopicoDaArte: (arteId: string, entrada: import('./atelie').EntradaDeTopico) => import('@/lib/atelie/tipos').Topico;
   updateTopicoDaArte: (id: string, entrada: import('./atelie').EntradaDeTopico) => void;

@@ -97,8 +97,20 @@ function contarExercicio(corpo: Corpo, exercicio: WorkoutExercise<'executed'>, d
   somar(corpo.cardio, perfil.trabalha, porTempo.reduce((soma, serie) => soma + segundos(serie), 0) / 60, nome);
 }
 
+/**
+ * Dança do Ateliê (ADR-022, fase 4; ligação opcional): os minutos de prática e ensaio de uma arte de dança entram como cardio, só
+ * aqui, no desenho do corpo. Não paga nada (a sessão já pagou no Ateliê) e não vira treino. Os pesos são uma estimativa de
+ * trabalho de pernas e tronco, sem estudo por trás: ficam fáceis de ajustar.
+ */
+export interface DancaDoAtelie { momento: number; minutos: number }
+export const NOME_DA_DANCA = 'Dança (Ateliê)';
+export const PERFIL_DA_DANCA: readonly MusculoComPeso[] = [
+  { musculo: 'quadriceps', peso: 1 }, { musculo: 'glutes', peso: 1 }, { musculo: 'calves', peso: 1 },
+  { musculo: 'hamstrings', peso: 0.5 }, { musculo: 'core', peso: 0.5 }, { musculo: 'hip_flexors', peso: 0.5 }, { musculo: 'adductors', peso: 0.5 },
+];
+
 /** O corpo trabalhado nas sessões concluídas, opcionalmente só entre `inicio` (incluso) e `fim` (excluso). */
-export function contarCorpo(sessoes: readonly NativeWorkoutSession[], catalogo: readonly Exercise[], janela?: { inicio: number; fim: number }): Corpo {
+export function contarCorpo(sessoes: readonly NativeWorkoutSession[], catalogo: readonly Exercise[], janela?: { inicio: number; fim: number }, danca: readonly DancaDoAtelie[] = []): Corpo {
   const porId = new Map(catalogo.map(item => [item.id, item]));
   const corpo = corpoVazio();
   for (const sessao of sessoes) {
@@ -109,6 +121,10 @@ export function contarCorpo(sessoes: readonly NativeWorkoutSession[], catalogo: 
     }
     const esforcoPadrao = coreLevelToDefaultPerceivedExertion(sessao.effortLevel ?? 1);
     for (const exercicio of sessao.exerciseResults) contarExercicio(corpo, exercicio, porId.get(exercicio.exerciseId), esforcoPadrao);
+  }
+  for (const aula of danca) {
+    if (janela && !(aula.momento >= janela.inicio && aula.momento < janela.fim)) continue;
+    somar(corpo.cardio, PERFIL_DA_DANCA, aula.minutos, NOME_DA_DANCA);
   }
   return corpo;
 }
@@ -153,7 +169,7 @@ export interface CorpoDoPeriodo {
  * A semana ou o mês de calendário que contém `now`, respeitando o início de semana, comparado com o anterior.
  * Com o período em andamento, a comparação usa o mesmo trecho do anterior (do 1º dia até o dia equivalente a hoje).
  */
-export function corpoDoPeriodo(sessoes: readonly NativeWorkoutSession[], catalogo: readonly Exercise[], opcoes: { granularity: 'week' | 'month'; now: Date; weekStartsOn?: 0 | 1 }): CorpoDoPeriodo {
+export function corpoDoPeriodo(sessoes: readonly NativeWorkoutSession[], catalogo: readonly Exercise[], opcoes: { granularity: 'week' | 'month'; now: Date; weekStartsOn?: 0 | 1; danca?: readonly DancaDoAtelie[] }): CorpoDoPeriodo {
   const [previo, corrente] = periodWindows({ granularity: opcoes.granularity, count: 2, now: opcoes.now, weekStartsOn: opcoes.weekStartsOn });
   const amanha = somarDias(inicioDoDia(opcoes.now), 1);
   const emAndamento = amanha < corrente.end;
@@ -174,10 +190,16 @@ export function corpoDoPeriodo(sessoes: readonly NativeWorkoutSession[], catalog
     }
   }
 
+  for (const aula of opcoes.danca ?? []) {
+    if (aula.minutos > 0 && aula.momento >= desde && aula.momento < amanha) {
+      for (const { musculo } of PERFIL_DA_DANCA) if (aula.momento > (ultimaVez.cardio[musculo] ?? -Infinity)) ultimaVez.cardio[musculo] = aula.momento;
+    }
+  }
+
   return {
     inicio: corrente.start, fim, emAndamento,
-    atual: contarCorpo(sessoes, catalogo, { inicio: corrente.start, fim }),
-    anterior: contarCorpo(sessoes, catalogo, { inicio: previo.start, fim: fimAnterior }),
+    atual: contarCorpo(sessoes, catalogo, { inicio: corrente.start, fim }, opcoes.danca),
+    anterior: contarCorpo(sessoes, catalogo, { inicio: previo.start, fim: fimAnterior }, opcoes.danca),
     inicioAnterior: previo.start, fimAnterior, ultimaVez,
   };
 }

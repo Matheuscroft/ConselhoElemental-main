@@ -15,6 +15,8 @@ import {
   type AbaDoCorpo, type ContaDaAba, type NivelDoMusculo,
 } from '@/lib/workout/corpo-trabalhado';
 import { GRUPOS_DO_MAPA, regioesMusculares } from '@/lib/workout/mapa-musculos';
+import { minutosDeDanca } from '@/lib/atelie/tipos';
+import { useAppStore } from '@/stores/appStore';
 import { useWorkoutStore } from '@/stores/workoutStore';
 import type { MuscleGroupId } from '@/types/workout';
 import './corpo-trabalhado.css';
@@ -78,6 +80,8 @@ function Amostra({ nivel, cor }: { nivel: NivelDoMusculo; cor: string }) {
 
 interface Leitura { musculo: MuscleGroupId; valor: number; fatia: number; nivel: NivelDoMusculo; ultima?: number }
 
+const CHAVE_DA_DANCA = 'corpo-trabalhado-danca';
+
 export function CorpoTrabalhado({ order = 3 }: { order?: number }) {
   const [periodo, setPeriodo] = useState<Periodo>('week');
   const [aba, setAba] = useState<AbaDoCorpo>('forca');
@@ -85,6 +89,10 @@ export function CorpoTrabalhado({ order = 3 }: { order?: number }) {
   const { weekStartsOn } = useWeekStartsOnPreference();
   const sessoes = useWorkoutStore((state) => state.nativeHistory);
   const catalogo = useWorkoutStore((state) => state.nativeCatalog);
+  const itensDoAtelie = useAppStore((state) => state.atelieItens), registrosDoAtelie = useAppStore((state) => state.atelieRegistros);
+  // Ligação opcional com o Ateliê (ADR-022): só neste aparelho, desligada até a pessoa pedir. Não paga nada.
+  const [comDanca, setComDanca] = useState(() => { try { return window.localStorage.getItem(CHAVE_DA_DANCA) === '1'; } catch { return false; } });
+  const danca = useMemo(() => minutosDeDanca(itensDoAtelie, registrosDoAtelie), [itensDoAtelie, registrosDoAtelie]);
   const luz = useSaudeLuz();
   const prefixo = useId().replace(/:/g, '');
   // O relógio de quando o painel abriu; volta a ler ao trocar o período ou chegar treino novo.
@@ -92,8 +100,8 @@ export function CorpoTrabalhado({ order = 3 }: { order?: number }) {
   const [base, setBase] = useState({ sessoes, periodo });
   if (base.sessoes !== sessoes || base.periodo !== periodo) { setBase({ sessoes, periodo }); setAgora(new Date()); }
 
-  const dados = useMemo(() => corpoDoPeriodo(sessoes, catalogo, { granularity: periodo, now: agora, weekStartsOn: weekStartsOn === 1 ? 1 : 0 }),
-    [sessoes, catalogo, periodo, agora, weekStartsOn]);
+  const dados = useMemo(() => corpoDoPeriodo(sessoes, catalogo, { granularity: periodo, now: agora, weekStartsOn: weekStartsOn === 1 ? 1 : 0, danca: comDanca ? danca : [] }),
+    [sessoes, catalogo, periodo, agora, weekStartsOn, comDanca, danca]);
   const conta: ContaDaAba = dados.atual[aba];
   const maximo = Math.max(0, ...Object.values(conta.musculos).map((valor) => valor ?? 0));
   const leituras: Leitura[] = GRUPOS_DO_MAPA.map((musculo) => {
@@ -158,6 +166,9 @@ export function CorpoTrabalhado({ order = 3 }: { order?: number }) {
               {ABAS_DO_CORPO.map((opcao) => <button key={opcao} type="button" role="radio" aria-checked={aba === opcao} onClick={() => { setAba(opcao); setEscolhido(null); }}>{NOME_DA_ABA[opcao]}</button>)}
             </div>
           </div>
+          {danca.length > 0 && <label className="ct-nota"><input type="checkbox" checked={comDanca} onChange={(e) => {
+            setComDanca(e.target.checked); try { window.localStorage.setItem(CHAVE_DA_DANCA, e.target.checked ? '1' : '0'); } catch { /* sem armazenamento: vale só nesta visita */ }
+          }} /> Incluir a dança do Ateliê no cardio (não pontua)</label>}
           <p className="ct-nota">{COMO_CONTA[aba]}</p>
           {comparacao && <p className="ct-comparacao">{comparacao}</p>}
 

@@ -130,7 +130,12 @@ export interface Evento {
   id: string; kind: 'evento'; paiId: string; titulo: string; tipo: TipoDeEvento; dia: string; hora?: string; local?: string; papel: PapelNoEvento;
   obraIds?: string[]; minutos: number; esforco: Esforco; foiTrabalho?: boolean; oficioId?: string; turnoId?: string; encargoId?: string; projetoId?: string;
 }
-export type ItemDoAtelie = Arte | Obra | Ideia | Topico | Evento;
+/**
+ * Evolução (fase 4): uma foto de trabalho (espaço privado `atelie`, `ref` = `foto:<pasta>/<arquivo>`) ou um link de áudio, vídeo
+ * ou página (`ref` = endereço http/https). Fica numa obra ou direto na arte. Não paga nada.
+ */
+export interface Midia { id: string; kind: 'midia'; paiId: string; tipo: 'foto' | 'link'; dia: string; titulo?: string; ref: string }
+export type ItemDoAtelie = Arte | Obra | Ideia | Topico | Evento | Midia;
 
 export type TipoDeSessao = 'pratica' | 'estudo' | 'criacao' | 'ensaio';
 export const TIPOS_DE_SESSAO: readonly { id: TipoDeSessao; nome: string; dica: string }[] = [
@@ -156,6 +161,17 @@ export type RegistroDoAtelie = RegistroDeSessao;
 
 export const artesDe = (itens: readonly ItemDoAtelie[]) => itens.filter((item): item is Arte => item.kind === 'arte');
 export const obrasDe = (itens: readonly ItemDoAtelie[], arteId: string) => itens.filter((item): item is Obra => item.kind === 'obra' && item.paiId === arteId);
+/** Da mais antiga para a mais nova: é a evolução, lida de cima para baixo. */
+export const midiasDe = (itens: readonly ItemDoAtelie[], paiId: string) => itens
+  .filter((item): item is Midia => item.kind === 'midia' && item.paiId === paiId)
+  .sort((a, b) => a.dia.localeCompare(b.dia) || a.id.localeCompare(b.id));
+/** Os minutos de prática e ensaio das artes de dança, para o "Corpo trabalhado" do Treinos (ligação opcional). Meio-dia do dia da sessão. */
+export function minutosDeDanca(itens: readonly ItemDoAtelie[], registros: readonly RegistroDoAtelie[]): { momento: number; minutos: number }[] {
+  const dancas = new Set(itens.filter((item): item is Arte => item.kind === 'arte' && item.tipo === 'danca').map(item => item.id));
+  return registros.filter(registro => dancas.has(registro.paiId) && (registro.tipo === 'pratica' || registro.tipo === 'ensaio') && registro.minutos > 0)
+    .map(registro => ({ momento: new Date(`${registro.dia}T12:00:00`).getTime(), minutos: registro.minutos }))
+    .filter(aula => Number.isFinite(aula.momento));
+}
 export const eventosDe = (itens: readonly ItemDoAtelie[], arteId: string) => itens
   .filter((item): item is Evento => item.kind === 'evento' && item.paiId === arteId)
   .sort((a, b) => a.dia.localeCompare(b.dia) || (a.hora ?? '').localeCompare(b.hora ?? '') || a.id.localeCompare(b.id));

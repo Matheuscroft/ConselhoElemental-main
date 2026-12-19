@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { AppLayout } from '@/components/layout';
 import { JanelaDaArte } from '@/components/atelie/JanelaDaArte';
+import { Evolucao, useDescartarFotosDoAtelie } from '@/components/atelie/Evolucao';
+import { Ferramentas } from '@/components/atelie/Ferramentas';
 import { PalcoDaArte } from '@/components/atelie/PalcoDaArte';
 import { PlanoDeEnsino, ParaRevisarNoAtelie } from '@/components/atelie/PlanoDeEnsino';
 import { SessoesDoDia } from '@/components/atelie/SessoesDoDia';
 import { dataCurta, tempo, tentar } from '@/components/liceu/comum';
-import { SITUACOES_DA_ARTE, SITUACOES_DA_OBRA, TIPOS_DE_SESSAO, ideiasDe, musaDe, obrasDe, tipoDe, type SituacaoDaObra } from '@/lib/atelie/tipos';
+import { SITUACOES_DA_ARTE, SITUACOES_DA_OBRA, TIPOS_DE_SESSAO, ideiasDe, midiasDe, musaDe, obrasDe, tipoDe, type SituacaoDaObra } from '@/lib/atelie/tipos';
 import { resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
 import { useAppStore } from '@/stores/appStore';
 import './liceu.css';
@@ -15,6 +17,7 @@ import './atelie.css';
 /** Uma arte (ADR-022): as sessões de hoje, o repertório, as ideias e o que já foi feito. */
 export function AtelieArte() {
   const { arteId = '' } = useParams();
+  const descartar = useDescartarFotosDoAtelie();
   const itens = useAppStore(state => state.atelieItens), registros = useAppStore(state => state.atelieRegistros);
   const [editar, setEditar] = useState(false), [titulo, setTitulo] = useState(''), [ideia, setIdeia] = useState(''), [erro, setErro] = useState('');
   const navigate = useNavigate();
@@ -37,7 +40,7 @@ export function AtelieArte() {
       <div className="liceu-acoes">
         <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setEditar(true)}>Editar</button>
         <button type="button" className="ds-elo" onClick={() => {
-          if (window.confirm(`Tirar "${arte.nome}"? As sessões já feitas continuam valendo.`)) { useAppStore.getState().removerArte(arte.id); navigate('/atelie'); }
+          if (window.confirm(`Tirar "${arte.nome}"? As sessões já feitas continuam valendo.`)) { descartar([...midiasDe(itens, arte.id), ...obras.flatMap(obra => midiasDe(itens, obra.id))]); useAppStore.getState().removerArte(arte.id); navigate('/atelie'); }
         }}>Tirar do Ateliê</button>
       </div>
 
@@ -57,12 +60,18 @@ export function AtelieArte() {
         <select aria-label={`Situação de ${obra.titulo}`} value={obra.situacao} onChange={e => useAppStore.getState().updateObra(obra.id, { titulo: obra.titulo, situacao: e.target.value as SituacaoDaObra, notas: obra.notas, links: obra.links })}>
           {SITUACOES_DA_OBRA.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}
         </select>
-        <button type="button" className="ds-elo" aria-label={`Tirar ${obra.titulo}`} onClick={() => useAppStore.getState().removerObra(obra.id)}>Tirar</button>
+        <button type="button" className="ds-elo" aria-label={`Tirar ${obra.titulo}`} onClick={() => { descartar(midiasDe(itens, obra.id)); useAppStore.getState().removerObra(obra.id); }}>Tirar</button>
       </li>)}</ul>}
       <form className="liceu-form" onSubmit={evento => { evento.preventDefault(); const falha = tentar(() => useAppStore.getState().addObra(arte.id, { titulo })); setErro(falha); if (!falha) setTitulo(''); }}>
         <label>Nova obra (música, coreografia, cena, desenho, poema)<input value={titulo} onChange={e => setTitulo(e.target.value)} maxLength={160} /></label>
         <button type="submit" className="ds-botao" data-tipo="secundario">Adicionar</button>
       </form>
+
+      <div className="ds-secao"><h2>Evolução</h2></div>
+      <Evolucao arte={arte} />
+
+      <div className="ds-secao"><h2>Ferramentas</h2></div>
+      <Ferramentas arte={arte} />
 
       <div className="ds-secao"><h2>Diário de ideias</h2></div>
       {ideias.length > 0 && <ul className="liceu-lista" style={{ gap: 0 }}>{ideias.map(item => <li key={item.id} className="liceu-linha">

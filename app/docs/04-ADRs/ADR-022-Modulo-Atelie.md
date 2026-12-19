@@ -123,6 +123,13 @@ Eventos: apresentação, show, recital, mostra, exposição, audição, concurso
 - **Evolução:** fotos de trabalhos e gravações da mesma obra ao longo do tempo, lado a lado, para comparar. Fotos num espaço privado, como as do Liceu (SQL a aprovar). Áudio e vídeo começam como link externo, porque pesam no armazenamento.
 - **Ferramentas no navegador:** metrônomo, afinador pelo microfone, cronômetro de prática com blocos, timer de croqui rápido (poses de 30 s, 1 min, 5 min).
 
+**Como ficou (fase 4, 18/12/2026):** um SQL, aprovado e aplicado por Matheus no mesmo dia (`20261218180000_fotos_do_atelie.sql`), e nenhum ponto novo.
+
+- **Espaço privado `atelie`** no Storage, no molde do `liceu`: só JPEG, até 1 MiB, uma pasta por conta, e cada conta só vê, envia e apaga o que é seu. O app reduz a foto para 1600 px antes de enviar. A cópia de segurança e a exportação não levam as fotos, só a referência. Ao excluir a conta, o app apaga a pasta antes.
+- **Evolução:** o item `midia` (de `art_items`) é uma foto de trabalho (`foto:<pasta>/<arquivo>`) ou um link http(s) de áudio, vídeo ou página, numa obra ou direto na arte, com a data e um nome opcional. A tela lista em ordem de data e compara duas fotos lado a lado. Tirar a obra ou a arte leva as mídias (e o app apaga as fotos do servidor). Não paga.
+- **Ferramentas** (rodam no aparelho, não pagam): metrônomo (30 a 300 BPM, compasso, acento, andamento batido no botão), afinador pelo microfone (nada sai do aparelho; Lá central ajustável), cronômetro de prática com blocos e timer de croqui (30 s, 1 min ou 5 min). Cada tipo de arte vê as suas, e o cronômetro serve a todas. Ao fim, o cronômetro só preenche a sessão do dia; quem paga é a sessão, como sempre.
+- **Dança no Treinos:** opcional, desligada até a pessoa marcar, e só naquele aparelho. Os minutos de prática e ensaio das artes de dança entram como cardio no Corpo trabalhado (ADR-021), com um perfil de pernas e tronco que é estimativa minha, sem estudo por trás. Não paga e não vira treino.
+
 ### Tela
 
 - `/atelie`: as artes em cartões, cada um com a sua musa, horas da semana, obras em andamento e o próximo evento.

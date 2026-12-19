@@ -6,6 +6,7 @@ import { STORE_KEYS } from './progress-backup';
 import { RESTORE_JOURNAL_KEY, type RestoreStorage } from './restore-journal';
 import { deleteAccountOnServer } from './account-delete';
 import { apagarDocumentosDaConta } from '../liceu/foto';
+import { apagarFotosDoAtelieDaConta } from '../atelie/foto';
 import { apagarArquivosDaSaudeDaConta } from '../enfermaria/arquivos';
 import { apagarCapasDaConta, type ClienteDeArquivos } from '../leitura/capa-foto';
 import { changeAccountPassword, type PasswordClient } from './account-password';
@@ -216,6 +217,7 @@ export function createLiveAccountSync(options: Options) {
       if (arquivos.storage) {
         await apagarCapasDaConta(arquivos as ClienteDeArquivos, userId);
         await apagarDocumentosDaConta(arquivos as ClienteDeArquivos, userId);
+        await apagarFotosDoAtelieDaConta(arquivos as ClienteDeArquivos, userId);
         await apagarArquivosDaSaudeDaConta(arquivos as ClienteDeArquivos, userId);
       }
       await deleteAccountOnServer(live.client, userId);

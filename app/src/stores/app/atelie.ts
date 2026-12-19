@@ -10,7 +10,7 @@ import { diaDeArte, sessoesDoDia } from '@/lib/atelie/registros';
 import { BASE_DA_SESSAO, REGRA_DO_ATELIE } from '@/lib/atelie/pontos';
 import {
   AREA_ARTE, PAPEIS_NO_EVENTO, SECUNDARIAS, TIPOS_DE_EVENTO, TIPOS_DE_SESSAO, tipoDe,
-  type Arte, type Esforco, type Evento, type EstadoDoTopico, type PapelNoEvento, type TipoDeEvento, type Ideia, type ItemDoAtelie, type NivelDoTopico, type Obra, type RegistroDeSessao, type RegistroDoAtelie, type SituacaoDaArte, type SituacaoDaObra, type TipoDeSessao, type Topico,
+  type Arte, type Esforco, type Evento, type Midia, type EstadoDoTopico, type PapelNoEvento, type TipoDeEvento, type Ideia, type ItemDoAtelie, type NivelDoTopico, type Obra, type RegistroDeSessao, type RegistroDoAtelie, type SituacaoDaArte, type SituacaoDaObra, type TipoDeSessao, type Topico,
 } from '@/lib/atelie/tipos';
 import { applyCycleXpDelta } from '@/lib/cycles/reward-ledger';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
@@ -32,6 +32,7 @@ export interface EntradaDeEvento {
   titulo: string; tipo: TipoDeEvento; dia: string; hora?: string; local?: string; papel: PapelNoEvento; obraIds?: string[]; minutos: number; esforco?: Esforco; foiTrabalho?: boolean; projetoId?: string;
 }
 export interface EntradaDeSessao { dia: string; tipo: TipoDeSessao; minutos: number; obraId?: string; topicoId?: string; eventoId?: string; foco?: string; secundaria?: string }
+export interface EntradaDeMidia { tipo: 'foto' | 'link'; dia: string; titulo?: string; ref: string }
 export interface EntradaDeTopico { titulo: string; nivel: NivelDoTopico; trilha?: string }
 export interface EntradaDeObra { titulo: string; situacao?: SituacaoDaObra; notas?: string; links?: string[] }
 
@@ -220,7 +221,7 @@ export function createAtelieSlice(set: StoreSet, get: StoreGet) {
     removerObra: (id: string) => {
       const obra = item<Obra>(id, 'obra', 'Obra não encontrada.');
       set(state => ({
-        atelieItens: state.atelieItens.filter(outro => outro.id !== id).map(outro => outro.kind === 'ideia' && outro.paiId === id ? { ...outro, paiId: obra.paiId } : outro),
+        atelieItens: state.atelieItens.filter(outro => outro.id !== id && !(outro.kind === 'midia' && outro.paiId === id)).map(outro => outro.kind === 'ideia' && outro.paiId === id ? { ...outro, paiId: obra.paiId } : outro),
         atelieRegistros: state.atelieRegistros.map(registro => registro.obraId === id ? Object.fromEntries(Object.entries(registro).filter(([nome]) => nome !== 'obraId')) as RegistroDoAtelie : registro),
       }));
       for (const registro of get().atelieRegistros.filter(outro => outro.paiId === obra.paiId)) acertarDia(obra.paiId, registro.dia);
@@ -238,6 +239,28 @@ export function createAtelieSlice(set: StoreSet, get: StoreGet) {
     },
     removerIdeia: (id: string) => {
       item<Ideia>(id, 'ideia', 'Ideia não encontrada.');
+      set(state => ({ atelieItens: state.atelieItens.filter(outro => outro.id !== id) }));
+    },
+
+    // ---------- evolução (fase 4): fotos e links de uma obra; nada aqui paga ----------
+
+    addMidia: (paiId: string, entrada: EntradaDeMidia): Midia => {
+      const dono = get().atelieItens.find(outro => outro.id === paiId && (outro.kind === 'arte' || outro.kind === 'obra'));
+      if (!dono) throw new Error('Obra ou arte não encontrada.');
+      if (!chaveValida(entrada.dia) || entrada.dia > dailyDateKey(new Date())) throw new Error('Escolha um dia até hoje.');
+      const ref = entrada.ref.trim();
+      if (entrada.tipo === 'foto') { if (!/^foto:[\w-]+\/[\w.-]+$/.test(ref)) throw new Error('Foto inválida.'); }
+      else if (entrada.tipo === 'link') {
+        let endereco: URL | null = null;
+        try { endereco = new URL(ref); } catch { endereco = null; }
+        if (!endereco || !['http:', 'https:'].includes(endereco.protocol)) throw new Error('Cole um endereço que comece com http:// ou https://.');
+      } else throw new Error('Escolha foto ou link.');
+      const nova: Midia = limpo({ id: crypto.randomUUID(), kind: 'midia' as const, paiId, tipo: entrada.tipo, dia: entrada.dia, titulo: texto(entrada.titulo, 120), ref: ref.slice(0, 1000) });
+      guardar(nova);
+      return nova;
+    },
+    removerMidia: (id: string) => {
+      item<Midia>(id, 'midia', 'Item não encontrado.');
       set(state => ({ atelieItens: state.atelieItens.filter(outro => outro.id !== id) }));
     },
 

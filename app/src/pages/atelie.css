@@ -2,3 +2,17 @@
 .atelie { --liceu: var(--element-fogo, rgb(var(--el-gold))); }
 .atelie-cartao { border-left: 3px solid var(--liceu); }
 .atelie-musa { margin: 0; font-style: italic; }
+
+.atelie-comparar { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem; }
+.atelie-comparar figure { margin: 0; }
+.atelie-comparar figcaption { font-size: var(--ds-text-small); opacity: 0.8; }
+
+.atelie-tempos { display: flex; gap: 0.5rem; }
+.atelie-tempos span { width: 1rem; height: 1rem; border-radius: 50%; border: 1px solid currentColor; opacity: 0.5; }
+.atelie-tempos span[data-forte] { width: 1.25rem; height: 1.25rem; }
+.atelie-tempos span[data-ativo] { background: currentColor; opacity: 1; }
+.atelie-afinador { font-size: var(--ds-text-title); margin: 0; }
+.atelie-afinador small { font-size: var(--ds-text-small); opacity: 0.8; }
+.atelie-agulha { position: relative; height: 0.5rem; border-radius: 0.25rem; border: 1px solid currentColor; opacity: 0.8; }
+.atelie-agulha span { position: absolute; top: -0.25rem; width: 0.2rem; height: 1rem; background: currentColor; transform: translateX(-50%); }
+.atelie-agulha span[data-afinado] { background: #6fbf73; }
