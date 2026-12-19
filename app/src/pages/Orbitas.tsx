@@ -14,6 +14,7 @@ import {
 import '@/styles/elemental-design-system.css';
 import '@/components/astrologia/astrologia.css';
 import '@/components/astrologia/orbitas.css';
+import { CampoDeData } from '@/components/ui/CampoDeData';
 
 const DIA_MS = 86_400_000;
 /** A barra cobre um período curto e, para quem tem volta longa, um período inteiro. Em anos. */
@@ -177,9 +178,9 @@ function Palco() {
         </div>
         <div className="orb-linha">
           <button type="button" onClick={() => { const agora = instanteDoCeu(new Date()).getTime(); setAncora(agora); vai(agora); }}>Agora</button>
-          <input type="date" aria-label="Ir para a data" min="1800-01-02" max="2200-12-30" value={paraCampo(quando)}
-            onChange={e => {
-              const [a, m, d] = e.target.value.split('-').map(Number);
+          <CampoDeData rotulo="Ir para a data" required min="1800-01-02" max="2200-12-30" value={paraCampo(quando)}
+            onChange={valor => {
+              const [a, m, d] = valor.split('-').map(Number);
               // Enquanto a pessoa digita o ano, o campo passa por datas como o ano 2: só vale o intervalo.
               if (!(a >= 1800 && a <= 2200)) return;
               const antes = new Date(quando);

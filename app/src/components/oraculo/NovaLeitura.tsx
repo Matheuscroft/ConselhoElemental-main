@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react';
+import { Seletor } from '@/components/ui/Seletor';
+import { CampoDeData } from '@/components/ui/CampoDeData';
 import { ArrowRight } from 'lucide-react';
 import { abrirLeitura, LIMITES, type Leitura, type ModoDaLeitura } from '@/lib/oraculo/leitura';
 import { IDEIAS_DE_PERGUNTA } from '@/lib/oraculo/ritual';
@@ -55,16 +57,13 @@ export function NovaLeitura({ hoje, tiragem, propria, baralhos = [], ultimo, aoA
         </fieldset>
 
         {tiragem.versoes.length > 1 && <label className="orac-campo">O que as cartas mostram
-          <select value={versaoAtual.id} onChange={event => setVersao(event.target.value)}>{tiragem.versoes.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</select></label>}
+          <Seletor rotulo="O que as cartas mostram" value={versaoAtual.id} onChange={setVersao} opcoes={tiragem.versoes.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>}
 
         {modo === 'fisica' && ativos.length > 0 && <label className="orac-campo">Com qual baralho
-          <select value={qual} onChange={event => setQual(event.target.value)}>
-            {ativos.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}
-            <option value="">Sem dizer qual</option>
-          </select></label>}
+          <Seletor rotulo="Com qual baralho" value={qual} onChange={setQual} opcoes={[...ativos.map(item => ({ valor: item.id, rotulo: item.nome })), { valor: '', rotulo: 'Sem dizer qual' }]} /></label>}
 
         {modo === 'fisica' && <label className="orac-campo">Dia da leitura
-          <input type="date" max={hoje} value={dia} onChange={event => setDia(event.target.value)} /></label>}
+          <CampoDeData rotulo="Dia da leitura" required max={hoje} value={dia} onChange={setDia} /></label>}
 
         <div>
           <label className="orac-marcar"><input type="checkbox" checked={ritual} onChange={event => { setRitual(event.target.checked); guardarRitual(event.target.checked); }} />Fazer com ritual</label>

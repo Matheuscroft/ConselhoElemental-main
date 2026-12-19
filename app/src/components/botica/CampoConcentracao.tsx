@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Seletor } from '@/components/ui/Seletor';
 import { UNIDADES_CONCENTRACAO, juntarConcentracao, separarConcentracao, type UnidadeConcentracao } from '@/lib/botica/concentracao';
 
 /** Concentração em dois campos: o número e a unidade. "Outra" deixa escrever o texto como está na embalagem. */
@@ -16,9 +17,7 @@ export function CampoConcentracao({ valor, rotulo, aoMudar }: { valor: string; r
   return <>
     <input aria-label={rotulo} inputMode={unidade ? 'decimal' : 'text'} placeholder={unidade ? 'Ex.: 500' : 'Como está na embalagem'} maxLength={unidade ? 12 : 40}
       value={numero} onChange={event => aoMudar(juntarConcentracao({ valor: event.target.value, unidade }))} />
-    <select aria-label={`Unidade: ${rotulo}`} value={unidade} onChange={event => mudarUnidade(event.target.value as UnidadeConcentracao | '')}>
-      {UNIDADES_CONCENTRACAO.map(u => <option key={u} value={u}>{u}</option>)}
-      <option value="">Outra</option>
-    </select>
+    <Seletor className="seletor-compacto" rotulo={`Unidade: ${rotulo}`} value={unidade} onChange={nova => mudarUnidade(nova as UnidadeConcentracao | '')}
+      opcoes={[...UNIDADES_CONCENTRACAO.map(u => ({ valor: u, rotulo: u })), { valor: '', rotulo: 'Outra' }]} />
   </>;
 }

@@ -1,4 +1,5 @@
 import { useId, useMemo, useState, type CSSProperties, type FormEvent } from 'react';
+import { Seletor } from '@/components/ui/Seletor';
 import { contar, frase, perdida, LIMITE_DO_ALVO, type Contagem, type Fontes, type Ligacao, type Perdida, type TipoDeLigacao } from '@/lib/metas-do-ceu/contagem';
 import type { MetaDoCeu } from '@/lib/metas-do-ceu/metas';
 import { useAppStore } from '@/stores/appStore';
@@ -99,17 +100,13 @@ export function EscolherContagem({ meta, aoTerminar }: { readonly meta: MetaDoCe
       </fieldset>
       {tipo === 'ciclo' ? (
         <div className="ds-campo"><label className="mc-rotulo" htmlFor={`${id}-ciclo`}>Qual ciclo</label>
-          <select id={`${id}-ciclo`} value={ciclo} onChange={evento => { setCiclo(evento.target.value); setErro(''); }}>
-            <option value="">Escolha</option>
-            {ciclos.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
-          </select></div>
+          <Seletor id={`${id}-ciclo`} rotulo="Qual ciclo" vazio="Escolha" value={ciclo} onChange={valor => { setCiclo(valor); setErro(''); }}
+            opcoes={ciclos.map(item => ({ valor: item.id, rotulo: item.title }))} /></div>
       ) : null}
       {tipo === 'trilha' ? (
         <div className="ds-campo"><label className="mc-rotulo" htmlFor={`${id}-trilha`}>Qual obra ou jornada</label>
-          <select id={`${id}-trilha`} value={trilha} onChange={evento => { setTrilha(evento.target.value); setErro(''); }}>
-            <option value="">Escolha</option>
-            {trilhas.map(item => <option key={item.valor} value={item.valor}>{item.nome}</option>)}
-          </select></div>
+          <Seletor id={`${id}-trilha`} rotulo="Qual obra ou jornada" vazio="Escolha" value={trilha} onChange={valor => { setTrilha(valor); setErro(''); }}
+            opcoes={trilhas.map(item => ({ valor: item.valor, rotulo: item.nome }))} /></div>
       ) : null}
       <div className="ds-campo">
         <label className="mc-rotulo" htmlFor={`${id}-alvo`}>Quantas vezes até o fim do período (opcional)</label>

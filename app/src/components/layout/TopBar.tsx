@@ -31,6 +31,7 @@ import {
 } from '@/components/ui/dialog';
 import { GlifoCeu } from '@/components/elemental/GlifoCeu';
 import { signoDoCeu } from '@/components/elemental/glifos-ceu';
+import { CampoDeData } from '@/components/ui/CampoDeData';
 
 interface TopBarProps {
   accountOnly?: boolean;
@@ -222,16 +223,16 @@ export const TopBar: React.FC<TopBarProps> = ({
               nível. A data que você põe aqui fica neste aparelho; sem ela, vale a que
               você já deu no Astrolábio, no Repouso ou no Caldeirão.
             </p>
-            <label className="block text-xs text-white/70">
+            <div className="block text-xs text-white/70">
               <span className="mb-1 block">Data de nascimento</span>
-              <input
-                type="date"
+              <CampoDeData
+                rotulo="Data de nascimento"
                 value={nascimento ?? ''}
                 max={new Date().toISOString().slice(0, 10)}
-                onChange={(event) => setNascimento(event.target.value || null)}
-                className="min-h-[44px] w-full rounded-lg border border-white/20 bg-white/5 px-3 text-sm text-white"
+                onChange={(valor) => setNascimento(valor || null)}
+                vazio="Sem data"
               />
-            </label>
+            </div>
             <p className="text-xs" aria-live="polite">
               {signo ? (
                 <span style={{ color: signo.colour }}>

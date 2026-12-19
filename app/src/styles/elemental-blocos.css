@@ -348,6 +348,9 @@
 .ds-grupo[open] > summary { color: rgb(var(--el-gold)); margin-bottom: var(--ds-ritmo-lista); }
 .ds-grupo > summary:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 .ds-grupo[data-tom="guia"] > summary { font-size: var(--ds-text-lead); }
+/* Número sem as setinhas do navegador: o teclado numérico do celular já basta. */
+.elemental-system input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.elemental-system input[type="number"]::-webkit-inner-spin-button, .elemental-system input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 /* Grupos que abrem nos módulos de formulário: seta à direita no lugar do triângulo do navegador. */
 :is(.caldeirao, .liceu, .oficio) details:not(.ds-grupo) > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-block-size: 44px; cursor: pointer; list-style: none; }
 :is(.caldeirao, .liceu, .oficio) details:not(.ds-grupo) > summary::-webkit-details-marker { display: none; }

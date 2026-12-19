@@ -23,13 +23,15 @@ function formHarness(name, props) {
   new Function('require', 'module', 'exports', js)(id => {
     if (id === 'react') return { useId: () => 'test', useState(initial) { const i = index++; if (!(i in slots)) slots[i] = typeof initial === 'function' ? initial() : initial; return [slots[i], value => { slots[i] = value; }]; } };
     if (id.includes('recurrence')) return recurrence;
+    if (id.endsWith('/ui/Seletor')) return { Seletor: function Seletor() { return null; } };
+    if (id.endsWith('/ui/CampoDeData')) return { CampoDeData: function CampoDeData() { return null; } };
     return require(id);
   }, mod, mod.exports);
   const render = () => { index = 0; tree = mod.exports[name](props); };
   const find = predicate => flatten(tree).find(predicate);
   render();
   return {
-    set(name, value) { const field = find(node => node.props?.name === name); assert.ok(field, name); field.props.onChange({ target: { value } }); render(); },
+    set(name, value) { const field = find(node => node.props?.name === name); assert.ok(field, name); field.props.onChange(typeof field.type === 'function' ? value : { target: { value } }); render(); },
     check() { find(node => node.props?.type === 'checkbox').props.onChange({ target: { checked: true } }); render(); },
     category(value) { find(node => node.props?.type === 'radio' && node.props.value === value).props.onChange(); render(); },
     cancel() { find(node => node.type === 'button' && text(node) === 'Cancelar').props.onClick(); render(); },
@@ -100,11 +102,11 @@ test('year URL survives reload, rejects invalid years, and switches periods with
   assert.equal(navigation.safeTemporalReturn({ temporalReturn: href }), href);
 });
 
-test('forms expose visible labels, native dates, submit semantics and recurrence explanation', () => {
+test('forms expose visible labels, date fields, submit semantics and recurrence explanation', () => {
   const forms = loadComponent('src/components/temporal/TemporalEntryForms.tsx');
   for (const name of ['AnnualEntryForm', 'CommitmentForm']) {
     const output = renderToStaticMarkup(React.createElement(forms[name], { initialDate: new Date(2028, 1, 29), onSave() {}, onCancel() {} }));
-    assert.match(output, /<form/); assert.match(output, /type="submit"/); assert.match(output, /type="date"/); assert.match(output, /<label for=/);
+    assert.match(output, /<form/); assert.match(output, /type="submit"/); assert.match(output, /data-ficha/); assert.match(output, /<label for=/);
     assert.doesNotMatch(output, /onPointer|touch-action/);
   }
 });

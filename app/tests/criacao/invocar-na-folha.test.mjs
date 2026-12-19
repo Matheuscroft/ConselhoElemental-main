@@ -114,7 +114,7 @@ test('a etapa Revisar usa cartões de valor (5 níveis), régua de tempo, data e
   assert.match(acao, /class="cr-regua"/);
   assert.equal((acao.match(/<button type="button" aria-pressed/g) ?? []).length >= 6, true);
   assert.match(acao, /id="invocar-time" type="range"[^>]*min="5"[^>]*max="120"[^>]*step="5"/);
-  assert.match(acao, /id="invocar-due" type="date"/);
+  assert.match(acao, /id="invocar-due" type="button" class="seletor-ficha data-ficha"/);
   assert.match(acao, /Prazo \(opcional\)/);
   assert.match(acao, /class="cr-pergaminho"/);
   assert.match(acao, /Sua invocação/);

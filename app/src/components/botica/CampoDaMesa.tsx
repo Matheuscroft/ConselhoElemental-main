@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Seletor } from '@/components/ui/Seletor';
 import { Plus } from 'lucide-react';
 import { FormularioDeAlimento } from '@/components/caldeirao/FormularioDeAlimento';
 import { FormularioDeReceita } from '@/components/caldeirao/FormularioDeReceita';
@@ -32,11 +33,10 @@ export function CampoDaMesa({ valor, aoMudar }: { valor: Rascunho['mesa']; aoMud
   return <fieldset className="botica-compostos"><legend>Caldeirão (opcional)</legend>
     {!alimentos.length && !salvas.length
       ? <p className="botica-limites">Para lançar no Caldeirão, crie o alimento ou a receita aqui mesmo.</p>
-      : <label>Ao tomar, lançar<select value={valor?.alvo ?? ''} onChange={event => escolher(event.target.value)}>
-        <option value="">Nada: só marcar a dose</option>
-        {alimentos.length > 0 && <optgroup label="Alimentos e receitas">{alimentos.map(item => <option key={item.id} value={`alimento:${item.id}`}>{item.nome}</option>)}</optgroup>}
-        {salvas.length > 0 && <optgroup label="Refeições salvas">{salvas.map(item => <option key={item.id} value={`salva:${item.id}`}>{item.nome}</option>)}</optgroup>}
-      </select></label>}
+      : <label>Ao tomar, lançar<Seletor rotulo="Ao tomar, lançar" value={valor?.alvo ?? ''} onChange={escolher}
+        opcoes={[{ valor: '', rotulo: 'Nada: só marcar a dose' },
+          ...alimentos.map(item => ({ valor: `alimento:${item.id}`, rotulo: item.nome, detalhe: 'Alimentos e receitas' })),
+          ...salvas.map(item => ({ valor: `salva:${item.id}`, rotulo: item.nome, detalhe: 'Refeições salvas' }))]} /></label>}
     <div className="botica-formatos">
       <button type="button" className="ds-elo" onClick={() => setCriando('alimento')}><Plus size={16} aria-hidden="true" />Criar alimento</button>
       <button type="button" className="ds-elo" onClick={() => setCriando('receita')}><Plus size={16} aria-hidden="true" />Criar receita</button>
@@ -44,9 +44,8 @@ export function CampoDaMesa({ valor, aoMudar }: { valor: Rascunho['mesa']; aoMud
     {valor?.alvo.startsWith('alimento:') && <label>Quanto de cada vez (g ou ml)
       <input inputMode="decimal" value={valor.gramas} onChange={event => aoMudar({ ...valor, gramas: event.target.value })} /></label>}
     {valor?.alvo && <>
-      <label>Em qual refeição<select value={valor.refeicaoId} onChange={event => aoMudar({ ...valor, refeicaoId: event.target.value })}>
-        {refeicoes.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}
-      </select></label>
+      <label>Em qual refeição<Seletor rotulo="Em qual refeição" value={valor.refeicaoId} onChange={refeicaoId => aoMudar({ ...valor, refeicaoId })}
+        opcoes={refeicoes.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
       <p className="botica-limites">Ao marcar a dose, o app pergunta antes de lançar.</p>
     </>}
     {criando && <Sheet open onOpenChange={aberta => { if (!aberta) setCriando(null); }}>

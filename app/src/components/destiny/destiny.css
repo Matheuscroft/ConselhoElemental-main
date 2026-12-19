@@ -31,7 +31,7 @@
 .destiny-types input:focus-visible + span { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
 .destiny-settings fieldset:disabled { opacity: .6; }
 .destiny-selects { display: grid; gap: 14px; margin-top: 18px; }
-.destiny-selects label { display: grid; gap: 8px; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); min-width: 0; }
+.destiny-selects :is(label, .destiny-campo) { display: grid; gap: 8px; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); min-width: 0; }
 .destiny-selects select { width: 100%; min-height: 48px; padding: 10px; font-size: var(--ds-text-body); color: rgb(var(--el-text)); background: rgb(var(--el-canvas)); border: 1px solid rgb(var(--el-muted) / .25); border-radius: 12px; }
 .destiny-result { border: 1px solid color-mix(in srgb, var(--destiny-accent) 55%, transparent); border-radius: 24px; overflow: hidden; padding: 20px; margin: 0 0 20px; background: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--destiny-accent) 12%, transparent), transparent 80%), rgb(var(--el-surface)); scroll-margin: 24px; }
 .destiny-result-cover { display: flex; align-items: center; gap: 12px; }

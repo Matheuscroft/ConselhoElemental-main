@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Seletor } from '@/components/ui/Seletor';
+import { CampoDeData } from '@/components/ui/CampoDeData';
 import { RecurrenceEditor, type RecurrenceEditorValue } from '@/components/cycles/RecurrenceEditor';
 import { BASE_DA_LEITURA, type Livro, type MetaDeLeitura } from '@/lib/leitura/livros';
 import { minutosNoRitmo, paginasPorDia, ritmoDoLivro } from '@/lib/leitura/meta';
@@ -29,6 +31,7 @@ export function PlanoDoLivro({ livro, aoSalvar, aoCancelar }: { livro: Livro; ao
   const sugestao = ritmo && paginasDoDia > 0 ? minutosNoRitmo(paginasDoDia, ritmo) : null;
 
   const salvar = () => {
+    if (tipo === 'ate' && !ate) { setErro('Escolha a data para terminar.'); return; }
     try {
       useAppStore.getState().startReading(livro.id, { meta, recurrenceType: agenda.type, recurrenceConfig: agenda.config, minutos: Number(minutos) });
       aoSalvar();
@@ -37,13 +40,11 @@ export function PlanoDoLivro({ livro, aoSalvar, aoCancelar }: { livro: Livro; ao
 
   return <form className="biblioteca-form" onSubmit={event => { event.preventDefault(); salvar(); }}>
     <div className="biblioteca-duas">
-      <label>Meta<select value={tipo} onChange={event => setTipo(event.target.value as 'porDia' | 'ate')}>
-        <option value="porDia">Páginas por dia</option>
-        <option value="ate">Terminar até uma data</option>
-      </select></label>
+      <label>Meta<Seletor rotulo="Meta" value={tipo} onChange={valor => setTipo(valor as 'porDia' | 'ate')}
+        opcoes={[{ valor: 'porDia', rotulo: 'Páginas por dia' }, { valor: 'ate', rotulo: 'Terminar até uma data' }]} /></label>
       {tipo === 'porDia'
         ? <label>Páginas por dia<input type="number" inputMode="numeric" required min={1} max={livro.paginas} value={porDia} onChange={event => setPorDia(event.target.value)} /></label>
-        : <label>Terminar até<input type="date" required value={ate} onChange={event => setAte(event.target.value)} /></label>}
+        : <label>Terminar até<CampoDeData rotulo="Terminar até" required value={ate} onChange={setAte} /></label>}
     </div>
     {tipo === 'ate' && ate && <p className="biblioteca-nota" role="status">{calculada === null ? 'Nenhum dia de leitura até essa data.' : `Dá ${calculada} ${calculada === 1 ? 'página' : 'páginas'} por dia de leitura.`}</p>}
     <RecurrenceEditor value={agenda} onChange={setAgenda} />
@@ -53,7 +54,7 @@ export function PlanoDoLivro({ livro, aoSalvar, aoCancelar }: { livro: Livro; ao
     <p className="biblioteca-nota">Quanto você costuma levar. Vale quando você marca a leitura sem cronômetro. A sessão tem base {BASE_DA_LEITURA}, como os ciclos.{ritmo === null ? ' Depois de cronometrar uma sessão e informar onde parou, o app sugere o tempo.' : ''}</p>
     {erro && <p className="biblioteca-erro" role="alert">{erro}</p>}
     <div className="biblioteca-acoes">
-      <button type="submit" className="ds-botao">{habit?.sourceRefId === livro.id ? 'Salvar plano' : 'Colocar nos Ciclos'}</button>
+      <button type="submit" className="ds-botao" data-tipo="primario">{habit?.sourceRefId === livro.id ? 'Salvar plano' : 'Colocar nos Ciclos'}</button>
       <button type="button" className="ds-elo" onClick={aoCancelar}>Cancelar</button>
     </div>
   </form>;

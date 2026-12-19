@@ -42,7 +42,9 @@ test('filter controls update only their field and clear restores the complete vi
   const tree = CycleFilters({ filters, shown: 2, total: 9, onChange: value => changes.push(value) });
   nodes(tree, 'input')[0].props.onChange({ target: { value: 'novo' } });
   assert.deepEqual(changes.pop(), { ...filters, query: 'novo' });
-  nodes(tree, 'select')[0].props.onChange({ target: { value: 'pending' } });
+  const seletor = (function achar(no) { return React.isValidElement(no) ? (no.type?.name === 'Seletor' ? [no] : React.Children.toArray(no.props.children).flatMap(achar)) : []; })(tree)[0];
+  assert.equal(seletor.props.value, 'completed');
+  seletor.props.onChange('pending');
   assert.deepEqual(changes.pop(), { ...filters, status: 'pending' });
   const buttons = nodes(tree, 'button');
   buttons[1].props.onClick();

@@ -1,4 +1,5 @@
 import { operationalDate } from '@/lib/temporal/recurrence';
+import { Seletor } from '@/components/ui/Seletor';
 import { useTemporalView } from '@/components/temporal/useTemporalView';
 import { CommitmentForm, type CommitmentFormInput } from '@/components/temporal/TemporalEntryForms';
 import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -273,16 +274,7 @@ export const TemporalCalendarPage: React.FC = () => {
           </div>
           <label className="temporal-filtro">
             <span>Planeta</span>
-            <select
-              value={selectedIngressPlanet}
-              onChange={(event) => setSelectedIngressPlanet(event.target.value)}
-            >
-              {ZODIAC_PLANETS.map((planet) => (
-                <option key={planet} value={planet}>
-                  {planet}
-                </option>
-              ))}
-            </select>
+            <Seletor rotulo="Planeta" opcoes={ZODIAC_PLANETS.map(planet => ({ valor: planet, rotulo: planet }))} value={selectedIngressPlanet} onChange={setSelectedIngressPlanet} />
           </label>
         </div>
         <div className="temporal-lista-cartoes">

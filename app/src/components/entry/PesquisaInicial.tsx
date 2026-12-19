@@ -14,6 +14,7 @@ import { MAX_NAME_LENGTH, normaliseName } from '@/lib/sanctuary/first-run';
 import { DURATION } from '@/lib/motion/motion';
 import { SANCTUARY_CITIES, type SanctuaryCityId } from '@/lib/temporal/sanctuary-city';
 import { parseBirthDate, zodiacProfileAt } from '@/lib/sanctuary/zodiac';
+import { CampoDeData } from '@/components/ui/CampoDeData';
 
 const ELEMENTO_NOME: Record<string, string> = {
   fogo: 'Fogo', terra: 'Terra', ar: 'Ar', agua: 'Água',
@@ -92,7 +93,7 @@ export function PesquisaInicial({
       primeiroPasso.current = false;
       return;
     }
-    const alvo = raizRef.current?.querySelector<HTMLElement>(`[data-passo-id="${passo}"] [data-foco]`);
+    const alvo = raizRef.current?.querySelector<HTMLElement>(`[data-passo-id="${passo}"] :is([data-foco], .seletor-ficha)`);
     alvo?.focus({ preventScroll: true });
   }, [passo]);
 
@@ -275,14 +276,14 @@ export function PesquisaInicial({
                   O seu signo decide a cor da aura em volta do personagem. A data fica neste
                   aparelho e não serve a mais nada.
                 </p>
-                <input
+                <CampoDeData
                   id={nascimentoId}
-                  data-foco=""
+                  rotulo="Quando você nasceu?"
                   name="nascimento"
-                  type="date"
                   max={new Date().toISOString().slice(0, 10)}
                   value={nascimento}
-                  onChange={(evento) => setNascimento(evento.target.value)}
+                  onChange={setNascimento}
+                  vazio="Escolher a data"
                 />
                 <p className="pesquisa-signo" aria-live="polite" data-acesa={signo ? '' : undefined}>
                   {signo

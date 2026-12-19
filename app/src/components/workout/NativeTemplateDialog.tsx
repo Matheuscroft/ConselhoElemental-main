@@ -28,8 +28,11 @@ import { FiguraExercicio } from '@/components/fitness-kit/FiguraExercicio';
 import { padraoExiste } from '@/components/fitness-kit/figura-padroes';
 import { padraoDeMovimento, type ExercicioClassificavel } from '@/lib/workout/exercise-motion';
 import { resolveExerciseMedia, validExerciseMediaUrl } from '@/lib/workout/exercise-media';
+import { Seletor } from '@/components/ui/Seletor';
+import { CampoDeData } from '@/components/ui/CampoDeData';
 
 const newId = () => crypto.randomUUID() as UUIDv4;
+const FATORES_DE_CARGA = [{ valor: '0.8', rotulo: 'Leve ×0,8', detalhe: 'Leve (×0,8)' }, { valor: '1', rotulo: 'Manutenção ×1', detalhe: 'Manutenção (×1,0)' }, { valor: '1.5', rotulo: 'PR ×1,5', detalhe: 'Progressão / PR (×1,5)' }] as const;
 const field = 'workout-builder-input';
 
 function plannedExercise(exercise: Exercise, order: number): PlannedExercise {
@@ -213,7 +216,7 @@ export function NativeTemplateDialog({ catalog, modality, presetId, template, on
       }}>
         <section className="dg-secao dg-dados" aria-label="Dados do treino">
           <label className="dg-campo"><span className="dg-rotulo">Nome do treino</span><input required value={name} onChange={(event) => setName(event.target.value)} className={field} placeholder="Ex.: Força e equilíbrio" maxLength={100} autoComplete="off" enterKeyHint="done" /></label>
-          <label className="dg-campo"><span className="dg-rotulo">Data (opcional)</span><input type="date" className={field} value={scheduledDate} onChange={(event) => setScheduledDate(event.target.value)} /></label>
+          <div className="dg-campo"><span className="dg-rotulo">Data (opcional)</span><CampoDeData rotulo="Data (opcional)" value={scheduledDate} onChange={setScheduledDate} vazio="Sem data" /></div>
         </section>
 
         <section className="dg-secao" aria-labelledby={`${formId}-treino`}>
@@ -262,7 +265,7 @@ export function NativeTemplateDialog({ catalog, modality, presetId, template, on
                         {series.measureMode === 'reps' ? <FitnessIntegerField label="Repetições" value={series.targetReps} onChange={(value) => updateSeries(plan.id, series.id, (set) => set.measureMode === 'reps' ? { ...set, targetReps: value } : set)} /> : <FitnessDurationField seconds={series.targetDurationSeconds} minutes={timedActivity} onChange={(value) => updateSeries(plan.id, series.id, (set) => set.measureMode === 'duration' ? { ...set, targetDurationSeconds: value } : set)} />}
                         {!timedActivity && <label className="dg-campo"><span className="dg-rotulo">Carga (kg)</span><input type="number" inputMode="decimal" min="0" step="0.1" required className={field} value={series.targetLoadKg ?? 0} onChange={(event) => updateSeries(plan.id, series.id, (set) => ({ ...set, targetLoadKg: Number(event.target.value) }))} /></label>}
                         <label className="dg-campo" data-larga={timedActivity ? undefined : ''}><span className="dg-rotulo">Descanso (segundos)</span><input type="number" inputMode="numeric" min="0" step="1" required className={field} value={series.restSeconds ?? 0} onChange={(event) => updateSeries(plan.id, series.id, (set) => ({ ...set, restSeconds: Number(event.target.value) }))} /></label>
-                        <label className="dg-campo" data-larga=""><span className="dg-rotulo">Fator de carga da série</span><select className={field} value={series.loadFactor ?? 1} onChange={(event) => updateSeries(plan.id, series.id, (set) => ({ ...set, loadFactor: Number(event.target.value) as 0.8 | 1 | 1.5 }))}><option value="0.8">Leve (×0,8)</option><option value="1">Manutenção (×1,0)</option><option value="1.5">Progressão / PR (×1,5)</option></select></label>
+                        <div className="dg-campo" data-larga=""><span className="dg-rotulo">Fator de carga da série</span><Seletor rotulo="Fator de carga da série" forma="trilho" opcoes={FATORES_DE_CARGA} value={String(series.loadFactor ?? 1)} onChange={(valor) => updateSeries(plan.id, series.id, (set) => ({ ...set, loadFactor: Number(valor) as 0.8 | 1 | 1.5 }))} /></div>
                       </div></Colapso>
                     </div>; })}
                     <button type="button" className="dg-btn" data-tipo="secundario" onClick={() => setPlans((current) => current.map((item) => item.id !== plan.id ? item : { ...item, sets: [...item.sets, { ...structuredClone(item.sets[item.sets.length - 1]), id: newId(), setNumber: item.sets.length + 1 }] }))}><Plus size={16} aria-hidden="true" />Adicionar série</button>

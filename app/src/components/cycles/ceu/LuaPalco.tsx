@@ -1,4 +1,5 @@
 import { lazy, Suspense, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { Seletor } from '@/components/ui/Seletor';
 import { ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import { Contagem } from '@/components/motion/Contagem';
 import { MoonDisc } from '@/components/temporal/celestial/MoonDisc';
@@ -299,7 +300,7 @@ export function LuaPalco({ moon, south, now, proxima, proximas, hemisphere, onHe
               </div>
             </div>
           ) : null}
-          <label className="temporal-select">Orientação de referência<select value={hemisphere} onChange={(event) => onHemisphere(event.target.value === 'north' ? 'north' : 'south')}><option value="south">Hemisfério Sul</option><option value="north">Hemisfério Norte</option></select></label>
+          <div className="temporal-select"><span>Orientação de referência</span><Seletor forma="trilho" rotulo="Orientação de referência" value={hemisphere} onChange={(valor) => onHemisphere(valor === 'north' ? 'north' : 'south')} opcoes={[{ valor: 'south', rotulo: 'Hemisfério Sul' }, { valor: 'north', rotulo: 'Hemisfério Norte' }]} /></div>
           <div className="lunar-update"><span>Atualizada às <time dateTime={now.toISOString()}>{timeLabel}</time><small>Atualização automática a cada minuto</small></span><button type="button" className="temporal-icon-button" onClick={onAtualizar} aria-label="Atualizar Lua agora"><RefreshCw size={17} /></button></div>
         </div>
       </div>

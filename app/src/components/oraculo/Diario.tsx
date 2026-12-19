@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Seletor } from '@/components/ui/Seletor';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { cartaPorId } from '@/lib/oraculo/cartas';
 import { buscarLeituras } from '@/lib/oraculo/diario';
@@ -44,12 +45,9 @@ export function Diario({ leituras: todas, mares = [], baralhos = [], exportar, h
   const achadas = buscarLeituras(leituras, termo);
   return <>
     {usados.size > 0 && <label className="orac-campo">Baralho
-      <select value={filtro} onChange={event => { setFiltro(event.target.value); setQuantas(POR_VEZ); }}>
-        <option value="todos">Todos</option>
-        {temApp && <option value="app">O baralho do app</option>}
-        {[...usados].map(([idDoBaralho, nome]) => <option key={idDoBaralho} value={idDoBaralho}>{nome}</option>)}
-        {semNome && <option value="sem-nome">Meu baralho, sem dizer qual</option>}
-      </select></label>}
+      <Seletor rotulo="Baralho" value={filtro} onChange={valor => { setFiltro(valor); setQuantas(POR_VEZ); }}
+        opcoes={[{ valor: 'todos', rotulo: 'Todos' }, ...(temApp ? [{ valor: 'app', rotulo: 'O baralho do app' }] : []),
+          ...[...usados].map(([idDoBaralho, nome]) => ({ valor: idDoBaralho, rotulo: nome })), ...(semNome ? [{ valor: 'sem-nome', rotulo: 'Meu baralho, sem dizer qual' }] : [])]} /></label>}
     {leituras.length ? <CartasNoTempo key={filtro} leituras={leituras} mares={mares} hoje={hoje} /> : <p className="orac-nota">Nenhuma leitura com esse baralho.</p>}
     <label className="orac-campo">Procurar por carta ou pergunta
       <input type="search" value={termo} onChange={event => { setTermo(event.target.value); setQuantas(POR_VEZ); }} /></label>

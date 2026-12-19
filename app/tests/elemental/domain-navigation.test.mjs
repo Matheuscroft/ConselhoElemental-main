@@ -12,14 +12,16 @@ test('area switch includes all areas while previous and next stay in the current
   for (const current of areas) {
     const tree = DomainAreaNavigator({ areas, current, returnSearch: 'q=estudo', onSelect: () => {} });
     const html = renderToStaticMarkup(React.createElement(MemoryRouter, null, tree));
-    assert.equal((html.match(/<option /g) ?? []).length, 3);
-    assert.equal((html.match(/selected=""/g) ?? []).length, 1);
+    const seletor = tree.props.children[1];
+    assert.equal(seletor.props.opcoes.length, 3);
+    assert.equal(seletor.props.value, current.id);
+    assert.ok(seletor.props.opcoes.some(opcao => opcao.valor === current.id));
     if (current.id === 'a') { assert.match(html, /href="\/pilares\/terra\/b"/); assert.doesNotMatch(html, /href="\/pilares\/ar\/c"/); }
     if (current.id === 'c') assert.doesNotMatch(html, /href=/);
   }
   const selected = [];
   const tree = DomainAreaNavigator({ areas, current: areas[0], returnSearch: '', onSelect: id => selected.push(id) });
-  tree.props.children[1].props.onChange({ target: { value: 'c' } });
+  tree.props.children[1].props.onChange('c');
   assert.deepEqual(selected, ['c']);
 });
 

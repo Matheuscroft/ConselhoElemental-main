@@ -1,4 +1,5 @@
 import { RecurrenceEditor, type RecurrenceEditorValue } from '@/components/cycles/RecurrenceEditor';
+import { CampoDeData } from '@/components/ui/CampoDeData';
 import { CycleCategoryPicker } from '@/components/cycles/CycleCategoryPicker';
 import { CartoesDeValor } from '@/components/criacao/CartoesDeValor';
 import { FolhaDeCriacao, type Etapa } from '@/components/criacao/FolhaDeCriacao';
@@ -344,7 +345,7 @@ function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION', exemploInic
       {(entityType === 'QUEST' || entityType === 'PROJECT') && (
         <label className="ds-campo" htmlFor="invocar-due">
           <span>{dataLabel}</span>
-          <input id="invocar-due" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+          <CampoDeData id="invocar-due" rotulo={dataLabel} value={dueDate} onChange={setDueDate} />
         </label>
       )}
 

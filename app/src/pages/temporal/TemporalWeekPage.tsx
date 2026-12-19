@@ -1,4 +1,5 @@
 import { useMemo, type CSSProperties } from 'react';
+import { Seletor } from '@/components/ui/Seletor';
 import { ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 import { useAppStore } from '@/stores/appStore';
 import { addDays, buildTemporalCommitments, buildTemporalEvents, endOfWeek, getWeekMetrics, startOfWeek, toDayStamp, useWeekStartsOnPreference } from '@/lib/temporal';
@@ -47,7 +48,7 @@ export const TemporalWeekPage = () => {
     </div>
     <div className="temporal-week-options">
       <button type="button" className="temporal-action" onClick={() => setSelectedDayStamp(Date.now())}>Ir para hoje</button>
-      <label>Semana começa em<select value={weekStartsOn} onChange={event => setWeekStartsOn(Number(event.target.value) as 0 | 1)}><option value={0}>Domingo</option><option value={1}>Segunda</option></select></label>
+      <div className="temporal-filtro"><span>Semana começa em</span><Seletor forma="trilho" rotulo="Semana começa em" opcoes={[{ valor: '0', rotulo: 'Domingo' }, { valor: '1', rotulo: 'Segunda' }]} value={String(weekStartsOn)} onChange={v => setWeekStartsOn(Number(v) as 0 | 1)} /></div>
     </div>
     <div className="temporal-week-days" key={dateToInput(interval.start)} data-direcao={direcao} data-tear role="group" aria-label="Dias da semana">
       {interval.days.map((day, index) => {

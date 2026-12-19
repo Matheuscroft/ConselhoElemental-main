@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, PencilLine } from 'lucide-react';
+import { Seletor } from '@/components/ui/Seletor';
 import type { Habit, HabitCompletion } from '@/types';
 import { completionDay } from '@/lib/cycles/completion-day';
 import { emPercentual, FOCOS, paginaDoPercentual, percentualDaPagina, type FocoDaLeitura, type Livro } from '@/lib/leitura/livros';
@@ -54,12 +55,9 @@ export function LeituraDoCiclo({ habit, date }: { habit: Habit; date: Date }) {
 
   return <div className="biblioteca-ciclo biblioteca">
     <label>{sessao ? 'Próxima leitura' : 'Livro'}
-      <select value={livro?.id ?? ''} onChange={event => {
-        try { useAppStore.getState().trocarLivroDaVez(event.target.value); setErro(''); } catch (error) { setErro(erroDe(error)); }
-      }}>
-        {!livro && <option value="" disabled>Escolha um livro</option>}
-        {opcoes.map(item => <option key={item.id} value={item.id}>{item.titulo}</option>)}
-      </select>
+      <Seletor rotulo={sessao ? 'Próxima leitura' : 'Livro'} vazio="Escolha um livro" value={livro?.id ?? ''} opcoes={opcoes.map(item => ({ valor: item.id, rotulo: item.titulo }))} onChange={valor => {
+        try { useAppStore.getState().trocarLivroDaVez(valor); setErro(''); } catch (error) { setErro(erroDe(error)); }
+      }} />
     </label>
     {erro && <p className="biblioteca-erro" role="alert">{erro}</p>}
     {sessao && lido && <>

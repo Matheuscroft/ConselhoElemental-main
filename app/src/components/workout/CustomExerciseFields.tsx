@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useWorkoutStore } from '@/stores/workoutStore';
 import type { Exercise, WorkoutExerciseCategory } from '@/types/workout';
+import { Seletor } from '@/components/ui/Seletor';
 
 export function CustomExerciseFields({ modality, proposedName, onAdded, onCancel }: {
   modality: WorkoutExerciseCategory; proposedName: string; onAdded: (exercise: Exercise) => void; onCancel: () => void;
@@ -12,7 +13,7 @@ export function CustomExerciseFields({ modality, proposedName, onAdded, onCancel
   return <fieldset className="dg-custom">
     <legend className="dg-custom-legenda">Criar exercício</legend>
     <label className="dg-campo"><span className="dg-rotulo">Nome do exercício</span><input className="workout-builder-input" value={name} maxLength={100} onChange={(event) => setName(event.target.value)} placeholder="Ex.: Supino com halteres" /></label>
-    <label className="dg-campo"><span className="dg-rotulo">Como registrar</span><select className="workout-builder-input" value={mode} onChange={(event) => setMode(event.target.value as 'reps' | 'duration')}><option value="reps">Repetições e carga</option><option value="duration">Tempo ativo</option></select></label>
+    <div className="dg-campo"><span className="dg-rotulo">Como registrar</span><Seletor rotulo="Como registrar" forma="trilho" opcoes={[{ valor: 'reps', rotulo: 'Repetições e carga' }, { valor: 'duration', rotulo: 'Tempo ativo' }]} value={mode} onChange={(valor) => setMode(valor as 'reps' | 'duration')} /></div>
     <p className="dg-nota">Fica salvo no seu catálogo. Configure séries e mídia depois de adicionar. A distribuição muscular ficará sem estimativa até ser informada.</p>
     {error && <p role="alert" className="dg-erro">{error}</p>}
     <div className="dg-custom-acoes"><button type="button" className="dg-btn" data-tipo="primario" disabled={!name.trim()} onClick={() => { const exercise = save({ name, modality, measureMode: mode }); if (exercise) onAdded(exercise); else setError('Confira o nome do exercício.'); }}>Adicionar ao treino</button><button type="button" className="dg-btn" data-tipo="fantasma" onClick={onCancel}>Cancelar</button></div>

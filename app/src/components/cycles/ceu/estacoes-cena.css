@@ -217,9 +217,6 @@
 .est-datas { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); letter-spacing: .04em; font-variant-numeric: lining-nums tabular-nums; color: var(--mat-latao); }
 .est-datas i { font-family: var(--ds-font-body); font-style: normal; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .est-proxima { margin: 0; max-width: 52ch; font-size: var(--ds-text-small); line-height: 1.6; color: rgb(var(--el-text)); font-variant-numeric: tabular-nums; }
-/* Foco do select (classe compartilhada .temporal-select): contorno sólido de 2 px em ouro. */
-/* Repetido de propósito: vence a regra de foco de campos em elemental-profundidade.css, que zera o contorno. */
-.temporal-select select:focus-visible:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; box-shadow: none; }
 
 /* ------------------------------------------------ movimento reduzido */
 @media (prefers-reduced-motion: reduce) {

@@ -101,6 +101,7 @@ import {
   AREAS,
 } from '@/constants';
 import { Button } from '@/components/ui/button';
+import { Seletor } from '@/components/ui/Seletor';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -2364,7 +2365,7 @@ export const Ciclos: React.FC = () => {
           <DialogContent className="cycle-dialog cycle-composer-dialog" onCloseAutoFocus={(event) => { event.preventDefault(); newSequenceTriggerRef.current?.focus(); }} aria-labelledby="cycle-new-sequence-title" aria-describedby="cycle-new-sequence-description">
             <DialogHeader><DialogTitle id="cycle-new-sequence-title">Criar sequência</DialogTitle><DialogDescription id="cycle-new-sequence-description">Dê um ritmo aos seus ciclos, um passo por vez.</DialogDescription></DialogHeader>
             <CycleCreationForm kind="sequence" name={quickCreateSequenceName} onNameChange={setQuickCreateSequenceName} days={quickCreateSequenceDaysOfWeek} onToggleDay={day => toggleWeekday(day, setQuickCreateSequenceDaysOfWeek)} startLabel={selectedDate.toLocaleDateString('pt-BR')} onSubmit={handleQuickCreateSequence} onCancel={() => setShowQuickCreateSequence(false)}>
-              <label className="cycle-composer-name">Quais ciclos entram nesta sequência?<select value={quickSequenceRestriction} onChange={event => setQuickSequenceRestriction(event.target.value as 'ANY' | 'WORKOUT')}><option value="ANY">Geral — qualquer ciclo</option><option value="WORKOUT">Treinos — apenas treinos</option></select></label>
+              <label className="cycle-composer-name">Quais ciclos entram nesta sequência?<Seletor rotulo="Quais ciclos entram nesta sequência?" opcoes={[{ valor: 'ANY', rotulo: 'Geral — qualquer ciclo' }, { valor: 'WORKOUT', rotulo: 'Treinos — apenas treinos' }]} value={quickSequenceRestriction} onChange={v => setQuickSequenceRestriction(v as 'ANY' | 'WORKOUT')} /></label>
             </CycleCreationForm>
           </DialogContent>
         </Dialog>

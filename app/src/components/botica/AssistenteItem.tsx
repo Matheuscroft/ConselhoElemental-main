@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { CampoDeData } from '@/components/ui/CampoDeData';
 import { ArrowLeft, ArrowRight, Check, Palette, Plus, Sparkles } from 'lucide-react';
 import { CarrosselDeHora } from '@/components/ui/CarrosselDeHora';
 import { RecurrenceEditor, resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
@@ -121,8 +122,8 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
     {!r.necessario && <>
       <RecurrenceEditor value={r.agenda} onChange={agenda => aoMudar({ agenda })} semHorario referenceDate={new Date(`${r.inicio}T12:00:00`)} />
       <div className="botica-form-duas">
-        <label>Início<input type="date" required value={r.inicio} onChange={event => {
-          const inicio = event.target.value, dias = Number(r.duracao);
+        <label>Início<CampoDeData rotulo="Início" required value={r.inicio} onChange={inicio => {
+          const dias = Number(r.duracao);
           // Com duração definida, mudar o início leva a data final junto.
           aoMudar({ inicio, ...(r.duracao && fimPorDuracao(inicio, dias) ? { fim: fimPorDuracao(inicio, dias)! } : {}) });
         }} /></label>
@@ -130,8 +131,7 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
           const valor = event.target.value, fim = valor ? fimPorDuracao(r.inicio, Number(valor)) : '';
           aoMudar({ duracao: valor, fim: fim ?? r.fim });
         }} /></label>
-        <label>Termina em<input type="date" value={r.fim} min={r.inicio} onChange={event => {
-          const fim = event.target.value;
+        <label>Termina em<CampoDeData rotulo="Termina em" value={r.fim} min={r.inicio} onChange={fim => {
           aoMudar({ fim, duracao: fim ? String(duracaoEmDias(r.inicio, fim) ?? '') : '' });
         }} /></label>
       </div>
@@ -155,7 +155,7 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
       : <p className="botica-limites">Este tipo não se conta em unidades. Depois de usar, anote quando abrir e quando acabar cada frasco: o app aprende quanto dura e avisa antes.</p>}
     <label className="botica-check"><input type="checkbox" checked={r.lembrar} onChange={event => aoMudar({ lembrar: event.target.checked })} /> Lembrete de reabastecimento</label>
     {r.lembrar && <label>Avisar quando durar menos de (dias)<input type="number" min={LIMITES.avisoMinDias} max={LIMITES.avisoMaxDias} value={r.avisoDias} onChange={event => aoMudar({ avisoDias: event.target.value })} /></label>}
-    <label>Validade da embalagem (opcional)<input type="date" value={r.validade} onChange={event => aoMudar({ validade: event.target.value })} /></label>
+    <label>Validade da embalagem (opcional)<CampoDeData rotulo="Validade da embalagem" value={r.validade} onChange={validade => aoMudar({ validade })} /></label>
     <label>Instruções curtas (opcional)<input maxLength={LIMITES.textoMax} value={r.instrucoes} onChange={event => aoMudar({ instrucoes: event.target.value })} /></label>
     {(r.categoria === 'suplemento' || r.mesa) && <CampoDaMesa valor={r.mesa} aoMudar={mesa => aoMudar({ mesa })} />}
   </>;

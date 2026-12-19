@@ -164,7 +164,6 @@
 @keyframes dom-girar { to { transform: rotate(1turn); } }
 .dom-cena .domain-showcase-detail dd { text-shadow: var(--sombra-1); }
 .dom-cena .domain-area-navigator { border-radius: var(--ds-raio-runa); background: var(--ds-surface-raised); border-color: rgb(255 255 255 / 9%); box-shadow: var(--ds-rim); }
-.dom-cena .domain-area-navigator select { border-radius: var(--ds-raio-controle); }
 .dom-cena .domain-neighbors a { min-height: 48px; transition: translate var(--ds-duration-settle) var(--ds-ease-conjure); }
 @media (hover: hover) {
   .dom-cena .domain-neighbors a:first-child:hover { translate: -3px 0; }

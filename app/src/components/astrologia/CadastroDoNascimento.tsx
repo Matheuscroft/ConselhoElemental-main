@@ -1,4 +1,6 @@
 import { useEffect, useId, useMemo, useState } from 'react';
+import { CampoDeData } from '@/components/ui/CampoDeData';
+import { CarrosselDeHora } from '@/components/ui/CarrosselDeHora';
 import { buscarCidades, carregarCidades, type ListaDeCidades } from '@/lib/astrologia/cidades';
 import { instanteDe, textoDoDeslocamento } from '@/lib/astrologia/fuso';
 import { APELIDO_MAXIMO } from '@/lib/astrologia/relacoes';
@@ -74,10 +76,11 @@ export function CadastroDoNascimento({ dados, nascimento, onSalvar, onCancelar, 
     </>}
 
     <label htmlFor={`${id}-data`}>Data</label>
-    <input id={`${id}-data`} type="date" min={`${ANO_MINIMO}-01-01`} value={data} onChange={event => { setData(event.target.value); setErro(''); }} />
+    <CampoDeData id={`${id}-data`} rotulo="Data" required min={`${ANO_MINIMO}-01-01`} value={data} onChange={valor => { setData(valor); setErro(''); }} />
 
-    <label htmlFor={`${id}-hora`}>Hora, como está na certidão</label>
-    <input id={`${id}-hora`} type="time" value={semHora ? '' : hora} disabled={semHora} onChange={event => { setHora(event.target.value); setErro(''); }} />
+    <div className="astro-hora"><span id={`${id}-hora-rotulo`}>Hora, como está na certidão</span>
+      {semHora ? <p className="astro-nota">Sem hora.</p>
+        : <CarrosselDeHora rotulo="Hora de nascimento" value={hora} onChange={valor => { setHora(valor); setErro(''); }} />}</div>
     <label className="astro-marcar">
       <input type="checkbox" checked={semHora} onChange={event => { setSemHora(event.target.checked); setErro(''); }} />
       Não sei a hora

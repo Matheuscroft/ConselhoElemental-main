@@ -1,6 +1,8 @@
 import { useId, type CSSProperties } from 'react';
 import type { DayPeriod, RecurrenceConfig, RecurrenceType } from '@/types';
 import { CampoHora } from './CampoHora';
+import { Seletor } from '@/components/ui/Seletor';
+import { CampoDeData } from '@/components/ui/CampoDeData';
 import { DAY_PERIODS, cyclePeriod, cycleTimeLabel, isValidCycleTime } from './cycle-time';
 import { defaultRecurrenceConfig } from '@/lib/temporal/recurrence';
 import { timesOf, windowLabel } from '@/lib/temporal/periodo';
@@ -13,6 +15,7 @@ const TIPOS: ReadonlyArray<{ type: RecurrenceType; rotulo: string }> = [
   { type: 'DAILY', rotulo: 'Diário' }, { type: 'WEEKLY', rotulo: 'Semanal' }, { type: 'MONTHLY', rotulo: 'Mensal' }, { type: 'YEARLY', rotulo: 'Anual' }, { type: 'INTERVAL', rotulo: 'A cada N' },
   { type: 'PERIOD', rotulo: 'Por período' },
 ];
+const opcoesPeriodo = [{ valor: '', rotulo: 'Sem horário' }, ...DAY_PERIODS.map(period => ({ valor: String(period.id), rotulo: period.label }))];
 const PERIODOS: ReadonlyArray<{ per: PeriodScope; rotulo: string }> = [{ per: 'week', rotulo: 'Semana' }, { per: 'month', rotulo: 'Mês' }, { per: 'year', rotulo: 'Ano' }];
 /** Up to five choices in one row; six become two rows of three (a phone has no room for six). */
 const grade = (index: number, total: number): CSSProperties => {
@@ -20,6 +23,7 @@ const grade = (index: number, total: number): CSSProperties => {
   return { '--rec-i': index, '--rec-n': total, '--rec-cols': cols, '--rec-rows': Math.ceil(total / cols), '--rec-x': index % cols, '--rec-y': Math.floor(index / cols) } as CSSProperties;
 };
 const months = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const opcoesMes = months.map((name, index) => ({ valor: String(index + 1), rotulo: name }));
 
 /** One line in the user's words for what the schedule does ("Seg · Qua · Sex", "Todo dia 15"), for previews. Pure: reads the value only. */
 export function resumoDaAgenda(value: RecurrenceEditorValue, referenceDate: Date = new Date()): string {
@@ -132,29 +136,23 @@ export function RecurrenceEditor({ value, onChange, referenceDate = new Date(), 
           <input id={`${id}-ate`} className={control} type="number" inputMode="numeric" min={1} max={31} value={value.config.windowTo ?? ''} onChange={event => setPeriodo({ windowTo: Number(event.target.value) })} /></label>
       </div>}
       {janela && per === 'year' && <div className="grid grid-cols-2 gap-3">
-        <label className="space-y-2" htmlFor={`${id}-de`}><span className="rec-rotulo">De</span><select id={`${id}-de`} className={control} value={value.config.windowFrom} onChange={event => setPeriodo({ windowFrom: Number(event.target.value) })}>
-          {months.map((name, index) => <option key={name} value={index + 1}>{name}</option>)}
-        </select></label>
-        <label className="space-y-2" htmlFor={`${id}-ate`}><span className="rec-rotulo">Até</span><select id={`${id}-ate`} className={control} value={value.config.windowTo} onChange={event => setPeriodo({ windowTo: Number(event.target.value) })}>
-          {months.map((name, index) => <option key={name} value={index + 1}>{name}</option>)}
-        </select></label>
+        <label className="space-y-2" htmlFor={`${id}-de`}><span className="rec-rotulo">De</span><Seletor id={`${id}-de`} rotulo="De" opcoes={opcoesMes} value={String(value.config.windowFrom ?? '')} onChange={v => setPeriodo({ windowFrom: Number(v) })} /></label>
+        <label className="space-y-2" htmlFor={`${id}-ate`}><span className="rec-rotulo">Até</span><Seletor id={`${id}-ate`} rotulo="Até" opcoes={opcoesMes} value={String(value.config.windowTo ?? '')} onChange={v => setPeriodo({ windowTo: Number(v) })} /></label>
       </div>}
     </div> : interval ? <div className="grid grid-cols-2 gap-3">
       <label className="space-y-2" htmlFor={`${id}-every`}><span className="rec-rotulo">A cada quantos dias</span>
         <input id={`${id}-every`} className={control} type="number" inputMode="numeric" min={2} max={365} value={value.config.everyDays ?? ''}
           onChange={event => { const config = { ...value.config }; if (event.target.value === '') delete config.everyDays; else config.everyDays = Number(event.target.value); onChange({ ...value, config }); }} /></label>
       <label className="space-y-2" htmlFor={`${id}-anchor`}><span className="rec-rotulo">{value.config.fromLast ? 'Primeira vez em' : 'Contar a partir de'}</span>
-        <input id={`${id}-anchor`} className={control} type="date" value={value.config.anchor ?? ''}
-          onChange={event => { const config = { ...value.config }; if (event.target.value) config.anchor = event.target.value; else delete config.anchor; onChange({ ...value, config }); }} /></label>
+        <CampoDeData id={`${id}-anchor`} rotulo={value.config.fromLast ? 'Primeira vez em' : 'Contar a partir de'} value={value.config.anchor ?? ''}
+          onChange={v => { const config = { ...value.config }; if (v) config.anchor = v; else delete config.anchor; onChange({ ...value, config }); }} /></label>
       {(comPeriodo || value.config.fromLast) && <label className="col-span-2 flex min-h-12 items-center gap-3 text-sm text-white/80" htmlFor={`${id}-ultima`}>
         <input id={`${id}-ultima`} type="checkbox" className="h-5 w-5 accent-mystic-gold" checked={value.config.fromLast === true}
           onChange={event => { const config = { ...value.config }; if (event.target.checked) config.fromLast = true; else delete config.fromLast; onChange({ ...value, config }); }} />
         Contar da última vez que fiz
       </label>}
     </div> : yearly ? <div className="grid grid-cols-2 gap-3">
-      <label className="space-y-2" htmlFor={`${id}-month`}><span className="rec-rotulo">Mês</span><select id={`${id}-month`} className={control} value={month} onChange={event => onChange({ ...value, config: { ...value.config, month: Number(event.target.value), day } })}>
-        {months.map((name, index) => <option key={name} value={index + 1}>{name}</option>)}
-      </select></label>
+      <label className="space-y-2" htmlFor={`${id}-month`}><span className="rec-rotulo">Mês</span><Seletor id={`${id}-month`} rotulo="Mês" opcoes={opcoesMes} value={String(month)} onChange={v => onChange({ ...value, config: { ...value.config, month: Number(v), day } })} /></label>
       <label className="space-y-2" htmlFor={`${id}-day`}><span className="rec-rotulo">Dia</span><input id={`${id}-day`} className={control} type="number" inputMode="numeric" min={1} max={31} value={day} onChange={event => onChange({ ...value, config: { ...value.config, month, day: Number(event.target.value) } })} /></label>
     </div> : <fieldset className="rec-dias"><legend className="rec-rotulo">{monthly ? 'Dias do mês' : 'Dias da semana'}</legend>
       <div className="rec-dias-grade" data-modo={monthly ? 'mes' : 'semana'}>
@@ -170,16 +168,13 @@ export function RecurrenceEditor({ value, onChange, referenceDate = new Date(), 
         <CampoHora id={`${id}-time`} rotulo="Horário" value={value.config.time ?? ''} onChange={time => setTime(time, '')} />
       </div>
       <label className="space-y-2" htmlFor={`${id}-period`}><span className="rec-rotulo">Ou só a parte do dia</span>
-        <select id={`${id}-period`} className={control} value={cyclePeriod(value.config) ?? ''} disabled={Boolean(value.config.time)} onChange={event => setTime('', event.target.value as DayPeriod | '')}>
-          <option value="">Sem horário</option>
-          {DAY_PERIODS.map(period => <option key={period.id} value={period.id}>{period.label}</option>)}
-        </select>
+        <Seletor id={`${id}-period`} rotulo="Parte do dia" opcoes={opcoesPeriodo} value={cyclePeriod(value.config) ?? ''} disabled={Boolean(value.config.time)} onChange={v => setTime('', v as DayPeriod | '')} />
       </label>
     </div>}
     {!semHorario && <details className="rec-final" open={Boolean(value.config.until)}><summary>{value.config.until ? 'Data final definida' : 'Definir data final (opcional)'}</summary>
     <label htmlFor={`${id}-until`} className="block space-y-2"><span className="rec-rotulo">Repetir até (opcional)</span>
-      <input id={`${id}-until`} type="date" className={control} value={value.config.until ?? ''}
-        onChange={event => { const config = { ...value.config }; if (event.target.value) config.until = event.target.value; else delete config.until; onChange({ ...value, config }); }} />
+      <CampoDeData id={`${id}-until`} rotulo="Repetir até" value={value.config.until ?? ''}
+        onChange={v => { const config = { ...value.config }; if (v) config.until = v; else delete config.until; onChange({ ...value, config }); }} />
     </label>
     </details>}
     {disabled ? <p className="text-sm text-white/60">A agenda é definida no ciclo principal.</p>

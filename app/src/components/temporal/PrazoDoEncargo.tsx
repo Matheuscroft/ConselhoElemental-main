@@ -1,4 +1,5 @@
 import { useId, type CSSProperties } from 'react';
+import { CampoDeData } from '@/components/ui/CampoDeData';
 import type { PeriodScope } from '@/types';
 import { keyOf, periodLabel, periodOf, shiftPeriod, SCOPE_LABEL } from '@/lib/temporal/periodo';
 import '@/components/cycles/recurrence-editor.css';
@@ -12,7 +13,6 @@ export interface PrazoValue { scope: 'day' | PeriodScope; /** YYYY-MM-DD: the da
 const ESCOPOS: ReadonlyArray<{ scope: PrazoValue['scope']; rotulo: string }> = [
   { scope: 'day', rotulo: 'Dia' }, { scope: 'week', rotulo: 'Semana' }, { scope: 'month', rotulo: 'Mês' }, { scope: 'year', rotulo: 'Ano' },
 ];
-const control = 'min-h-12 w-full rounded-xl border border-white/20 bg-void p-3 text-base text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-mystic-gold';
 
 /** The fields the store takes: `dueScope` only for a period. */
 export function prazoParaTarefa(value: PrazoValue): { dueDate: string | null; dueScope: PeriodScope | null } {
@@ -50,7 +50,7 @@ export function PrazoDoEncargo({ value, onChange, rotulo = 'Prazo (opcional)', h
           className="min-h-12 rounded-xl border px-3 text-left text-sm aria-pressed:border-mystic-gold aria-pressed:text-mystic-gold border-white/20 text-white/80">
           <span className="block font-semibold">{item.rotulo}</span><small className="text-white/60">{periodLabel(item.range)}</small>
         </button>)}
-    </div> : <input id={idDoDia ?? `${id}-dia`} type="date" aria-labelledby={`${id}-tipo`} className={control} value={value.date} onChange={event => onChange({ scope: 'day', date: event.target.value })} />}
+    </div> : <CampoDeData id={idDoDia ?? `${id}-dia`} rotulo={rotulo} value={value.date} onChange={v => onChange({ scope: 'day', date: v })} />}
     {period && <p className="text-sm text-white/60">Sem dia certo: fica na lista {SCOPE_LABEL[period].deste} até você fazer, fora do dia impecável. Se sobrar, passa para o próximo período.</p>}
   </div>;
 }

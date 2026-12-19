@@ -19,6 +19,7 @@ import { chooseDestiny, destinyOptions, destinyRotation, filterDestinyOptions, D
 import '@/styles/elemental-design-system.css';
 import '@/components/destiny/destiny.css';
 import '@/components/cassino/cassino-uau.css';
+import { Seletor } from '@/components/ui/Seletor';
 
 const rota = APP_ROUTES.find(r => r.id === 'cassino')!;
 
@@ -105,7 +106,7 @@ function DestinyWorkspace() {
     </div>}
     <section className="destiny-settings" aria-labelledby="destiny-settings-title"><h2 id="destiny-settings-title">O que o destino pode escolher?</h2>
       <fieldset disabled={spinning} className="destiny-types"><legend>Tipo de atividade</legend>{(['all', 'task', 'habit', 'quest'] as const).map(value => <label key={value}><input type="radio" name="destiny-kind" value={value} checked={kind === value} onChange={() => setKind(value)} /><span><ArcaneIcon name={value === 'task' ? 'ritual' : value === 'habit' ? 'ciclo' : value === 'quest' ? 'jornada' : 'explorar'} size={20} />{value === 'all' ? 'Todas' : value === 'task' ? 'Tarefas' : value === 'habit' ? 'Ciclos' : 'Jornadas'}</span></label>)}</fieldset>
-      <fieldset disabled={spinning} className="destiny-selects"><legend className="sr-only">Filtros do sorteio</legend><label>Elemento<select value={element} onChange={event => setElement(event.target.value as ElementId | 'all')}><option value="all">Todos os elementos</option>{(['terra', 'fogo', 'agua', 'ar'] as const).map(id => <option key={id} value={id}>{ELEMENTS[id].name}</option>)}</select></label><label>Recorrência dos ciclos<select value={days} onChange={event => setDays(Number(event.target.value) as 1 | 7)}><option value={1}>Hoje</option><option value={7}>Próximos 7 dias</option></select></label></fieldset>
+      <fieldset disabled={spinning} className="destiny-selects"><legend className="sr-only">Filtros do sorteio</legend><div className="destiny-campo"><span>Elemento</span><Seletor rotulo="Elemento" opcoes={[{ valor: 'all', rotulo: 'Todos os elementos' }, ...(['terra', 'fogo', 'agua', 'ar'] as const).map(id => ({ valor: id, rotulo: ELEMENTS[id].name }))]} value={element} onChange={valor => setElement(valor as ElementId | 'all')} /></div><div className="destiny-campo"><span>Recorrência dos ciclos</span><Seletor rotulo="Recorrência dos ciclos" forma="trilho" opcoes={[{ valor: '1', rotulo: 'Hoje' }, { valor: '7', rotulo: 'Próximos 7 dias' }]} value={String(days)} onChange={valor => setDays(Number(valor) as 1 | 7)} /></div></fieldset>
       <p className="destiny-note">Tarefas pendentes e jornadas em andamento. Ciclos seguem sua recorrência e entram uma vez, na primeira data disponível do período.</p>
     </section>
     {!options.length && <div className="destiny-empty cas-vazio"><RunasVaziasCassino /><h2>Nenhuma atividade nestes filtros</h2><p>Experimente outro tipo, elemento ou período. Você também pode criar uma nova atividade.</p><Link to="/invocar">Criar atividade<ArrowUpRight size={18} aria-hidden="true" /></Link></div>}

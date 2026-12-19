@@ -1,4 +1,6 @@
 import { useId, useState, type FormEvent } from 'react';
+import { Seletor } from '@/components/ui/Seletor';
+import { CampoDeData } from '@/components/ui/CampoDeData';
 import { Trash2 } from 'lucide-react';
 import { LIMITE_DA_NOTA_DO_CUIDADO, TIPOS_DE_CUIDADO, nomeDoCuidado, novoIdDeCuidado, registroDeCuidado, ultimoDeCada, type CuidadoDoBaralho as Cuidado, type TipoDeCuidado } from '@/lib/oraculo/cuidado';
 import { diaPorExtenso } from './datas';
@@ -32,10 +34,7 @@ export function CuidadoDoBaralho({ cuidados, baralhos = [], hoje, aoRegistrar, a
     <p className="orac-nota">Para quem lê com um baralho físico: anote quando limpou, consagrou ou deixou o baralho descansar. Se quiser um lembrete, crie um ciclo comum.</p>
 
     {ativos.length > 0 && <label className="orac-campo">Baralho
-      <select value={qual} onChange={event => setQual(event.target.value)}>
-        {ativos.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}
-        <option value="">Sem dizer qual</option>
-      </select></label>}
+      <Seletor rotulo="Baralho" value={qual} onChange={setQual} opcoes={[...ativos.map(item => ({ valor: item.id, rotulo: item.nome })), { valor: '', rotulo: 'Sem dizer qual' }]} /></label>}
     <dl className="orac-cuidado-ultimos">
       {TIPOS_DE_CUIDADO.map(item => <div key={item.id}>
         <dt>{item.nome}</dt>
@@ -52,11 +51,11 @@ export function CuidadoDoBaralho({ cuidados, baralhos = [], hoje, aoRegistrar, a
       </fieldset>
       <p className="orac-nota">{TIPOS_DE_CUIDADO.find(item => item.id === tipo)!.texto}</p>
       <label className="orac-campo">Dia
-        <input type="date" max={hoje} value={dia} onChange={event => setDia(event.target.value)} /></label>
+        <CampoDeData rotulo="Dia" required max={hoje} value={dia} onChange={setDia} /></label>
       <label className="orac-campo">Nota (opcional)
         <textarea rows={2} maxLength={LIMITE_DA_NOTA_DO_CUIDADO} value={nota} onChange={event => setNota(event.target.value)} placeholder={tipo === 'descanso' ? 'Até quando, e por quê' : 'Como foi'} /></label>
       {erro && <p className="orac-erro" role="alert">{erro}</p>}
-      <button type="submit" className="ds-botao">Registrar {nomeDoCuidado(tipo).toLowerCase()}</button>
+      <button type="submit" className="ds-botao" data-tipo="primario">Registrar {nomeDoCuidado(tipo).toLowerCase()}</button>
       <p className="sr-only" role="status">{aviso}</p>
     </form>
 

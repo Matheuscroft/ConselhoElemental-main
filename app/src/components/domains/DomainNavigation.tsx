@@ -5,6 +5,7 @@ import { ELEMENTS } from '@/constants';
 import { DOMAIN_ELEMENTS } from './DomainPresentation';
 import { focusDomainSection } from './navigation';
 import { areaHref } from '@/components/elemental/navigation';
+import { Seletor } from '@/components/ui/Seletor';
 
 export function DomainSectionJump({ target, children }: { target: string; children: React.ReactNode }) {
   return <button type="button" className="domain-section-jump" onClick={() => focusDomainSection(target)}>{children}<ArrowDown size={16} aria-hidden="true" /></button>;
@@ -17,7 +18,7 @@ export function DomainAreaNavigator({ areas, current, returnSearch, onSelect }: 
   const next = siblings[index + 1];
   return <nav className="domain-area-navigator material-pedra" data-element={current.elementId} aria-label="Navegar entre áreas">
     <label htmlFor="domain-area-switch">Ir para outra área</label>
-    <select id="domain-area-switch" value={current.id} onChange={event => onSelect(event.target.value)}>{DOMAIN_ELEMENTS.map(element => <optgroup label={ELEMENTS[element].name} key={element}>{areas.filter(area => area.elementId === element).map(area => <option key={area.id} value={area.id}>{area.name}</option>)}</optgroup>)}</select>
+    <Seletor id="domain-area-switch" rotulo="Ir para outra área" opcoes={DOMAIN_ELEMENTS.flatMap(element => areas.filter(area => area.elementId === element).map(area => ({ valor: area.id, rotulo: area.name, detalhe: ELEMENTS[element].name })))} value={current.id} onChange={onSelect} />
     <div className="domain-neighbors">
       {previous ? <LinkComTransicao to={areaHref(previous.elementId, previous.id)} state={{ elementoBusca: returnSearch }} aria-label={`Área anterior: ${previous.name}`}><ArrowLeft size={17} aria-hidden="true" /><span>{previous.name}</span></LinkComTransicao> : <span />}
       <small>{index + 1} de {siblings.length} em {ELEMENTS[current.elementId].name}</small>

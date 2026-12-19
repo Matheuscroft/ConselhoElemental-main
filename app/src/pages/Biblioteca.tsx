@@ -1,6 +1,7 @@
 import { useId, useRef, useState, useContext, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Plus, Search, ScanBarcode, Camera } from 'lucide-react';
+import { Seletor } from '@/components/ui/Seletor';
 import { Capa } from '@/components/leitura/Capa';
 import { Estante } from '@/components/leitura/Estante';
 import { ESTADOS, FichaDoLivro } from '@/components/leitura/FichaDoLivro';
@@ -137,6 +138,7 @@ export function Biblioteca() {
 
   const salvar = async () => {
     if (!edicao || salvando) return;
+    if (!edicao.rascunho.genero) { setErro('Escolha o gênero do livro.'); return; }
     const antes = books.find(livro => livro.id === edicao.id)?.capa;
     let enviada: string | null = null;
     setSalvando(true);
@@ -248,18 +250,14 @@ export function Biblioteca() {
           <div className="biblioteca-duas">
             <label>Total de páginas<input type="number" inputMode="numeric" required min={1} value={r.paginas} onChange={event => mudar({ paginas: event.target.value })} /></label>
             {!edicao?.id && r.estado !== 'lido' && <label>{r.formato === 'ebook' ? 'Já leu (%)' : r.formato === 'audiolivro' ? 'Já ouviu (%)' : 'Página em que está'}<input type="number" inputMode="numeric" min={0} max={emPercentual(r) ? 100 : undefined} placeholder="0" value={r.paginaAtual} onChange={event => mudar({ paginaAtual: event.target.value })} /></label>}
-            <label>Estado<select value={r.estado} onChange={event => mudar({ estado: event.target.value as EstadoDoLivro })}>
-              {ESTADOS.map(estado => <option key={estado.id} value={estado.id}>{estado.nome}</option>)}
-            </select></label>
-            <label>Formato<select value={r.formato} onChange={event => mudar({ formato: event.target.value as FormatoDoLivro })}>
-              {FORMATOS.map(formato => <option key={formato.id} value={formato.id}>{formato.nome}</option>)}
-            </select></label>
+            <label>Estado<Seletor rotulo="Estado" value={r.estado} onChange={valor => mudar({ estado: valor as EstadoDoLivro })}
+              opcoes={ESTADOS.map(estado => ({ valor: estado.id, rotulo: estado.nome }))} /></label>
+            <label>Formato<Seletor rotulo="Formato" value={r.formato} onChange={valor => mudar({ formato: valor as FormatoDoLivro })}
+              opcoes={FORMATOS.map(formato => ({ valor: formato.id, rotulo: formato.nome }))} /></label>
           </div>
           {r.formato === 'audiolivro' && <label>Duração do áudio, em horas (opcional)<input type="number" inputMode="decimal" min={0.1} max={1000} step={0.1} value={r.horas} onChange={event => mudar({ horas: event.target.value })} /></label>}
-          <label>Gênero<select required value={r.genero} onChange={event => mudar({ genero: event.target.value, areaSecundariaId: areaDoGenero(event.target.value) ?? '', subareaSecundariaId: '' })}>
-            <option value="" disabled>Escolha</option>
-            {GENEROS.map(genero => <option key={genero.id} value={genero.id}>{genero.nome}</option>)}
-          </select></label>
+          <label>Gênero<Seletor rotulo="Gênero" vazio="Escolha" value={r.genero} onChange={valor => mudar({ genero: valor, areaSecundariaId: areaDoGenero(valor) ?? '', subareaSecundariaId: '' })}
+            opcoes={GENEROS.map(genero => ({ valor: genero.id, rotulo: genero.nome }))} /></label>
           </fieldset>
           <fieldset className="bib-grupo"><legend>Pontos</legend>
           <p className="biblioteca-nota">
@@ -269,14 +267,10 @@ export function Biblioteca() {
             <button type="button" className="ds-elo" aria-expanded={dividir} onClick={() => setDividir(valor => !valor)}>{dividir ? 'Fechar' : 'Mudar divisão'}</button>
           </p>
           {dividir && <div className="biblioteca-duas">
-            <label>Área que divide com Leitura<select value={r.areaSecundariaId} onChange={event => mudar({ areaSecundariaId: event.target.value, subareaSecundariaId: '' })}>
-              <option value="">Nenhuma</option>
-              {areas.filter(area => area.id !== AREA_LEITURA).map(area => <option key={area.id} value={area.id}>{area.name}</option>)}
-            </select></label>
-            <label>Subárea (opcional)<select value={r.subareaSecundariaId} disabled={!r.areaSecundariaId} onChange={event => mudar({ subareaSecundariaId: event.target.value })}>
-              <option value="">Nenhuma</option>
-              {subareasDe(r.areaSecundariaId).map(sub => <option key={sub.id} value={sub.id}>{sub.name}</option>)}
-            </select></label>
+            <label>Área que divide com Leitura<Seletor rotulo="Área que divide com Leitura" value={r.areaSecundariaId} onChange={valor => mudar({ areaSecundariaId: valor, subareaSecundariaId: '' })}
+              opcoes={[{ valor: '', rotulo: 'Nenhuma' }, ...areas.filter(area => area.id !== AREA_LEITURA).map(area => ({ valor: area.id, rotulo: area.name }))]} /></label>
+            <label>Subárea (opcional)<Seletor rotulo="Subárea" value={r.subareaSecundariaId} disabled={!r.areaSecundariaId} onChange={valor => mudar({ subareaSecundariaId: valor })}
+              opcoes={[{ valor: '', rotulo: 'Nenhuma' }, ...subareasDe(r.areaSecundariaId).map(sub => ({ valor: sub.id, rotulo: sub.name }))]} /></label>
           </div>}
           </fieldset>
           <fieldset className="bib-grupo"><legend>Detalhes</legend>

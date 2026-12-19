@@ -186,7 +186,10 @@ for (const id of IDS) {
     } else {
       const rotulo = { day: 'Dia', week: 'Semana', month: 'Mês', year: 'Ano' }[p.prazo.scope];
       assert.match(html, new RegExp(`role="radio" aria-checked="true" class="rec-segmento">${rotulo}<`), `prazo ${rotulo}`);
-      if (p.prazo.scope === 'day') assert.match(html, new RegExp(`type="date"[^>]*value="${p.prazo.date}"`));
+      if (p.prazo.scope === 'day') {
+        const [ano, mes, dia] = p.prazo.date.split('-');
+        assert.match(html, p.prazo.date ? new RegExp(`class="seletor-ficha data-ficha"[^>]*aria-label="Prazo[^"]*: [^"]*"[^>]*>.*?data-numerica">${dia}/${mes}/${ano.slice(2)}<`) : /class="seletor-ficha data-ficha"[^>]*aria-label="[^"]*: sem data"/);
+      }
       else assert.match(html, /aria-pressed="true"/, 'esta ou próxima marcada');
     }
   });

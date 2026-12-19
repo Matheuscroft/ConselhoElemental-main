@@ -13,7 +13,6 @@
 .temporal-section-heading h3, .temporal-section-title { font: 500 19px/1.4 Cinzel, Georgia, serif; }
 .temporal-section-heading > span { font-size: var(--ds-text-micro); color: #aab4c4; }
 .temporal-select { display: flex; flex-direction: column; gap: 8px; font-size: var(--ds-text-micro); color: #aab4c4; }
-.temporal-select select { border: 1px solid #aab4c43b; color: #f2efe7; background: #141b27; border-radius: 8px; padding: 10px 12px; min-height: 44px; font-size: var(--ds-text-micro); }
 .temporal-icon-button { display: inline-flex; justify-content: center; align-items: center; width: 44px; height: 44px; border: 1px solid var(--temporal-line); border-radius: 9px; color: #d5b66f; flex-shrink: 0; }
 .temporal-journey-link { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 24px 0; border-block: 1px solid var(--temporal-line); }
 .temporal-journey-link strong { display: block; font-weight: 500; font-size: var(--ds-text-body); }

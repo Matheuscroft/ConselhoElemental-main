@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Seletor } from '@/components/ui/Seletor';
 import { ArrowLeft, RotateCw, Trash2 } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -194,11 +195,10 @@ export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, nota
     </div>
 
     {!virtual && (leitura.baralho || baralhos.some(item => !item.guardado)) && <label className="orac-campo orac-qual-baralho">Com qual baralho
-      <select value={leitura.baralho?.id ?? ''} onChange={event => { const novo = baralhos.find(item => item.id === event.target.value); aoMudar(atual => trocarBaralho(atual, novo && baralhoUsado(novo))); setAviso(novo ? `Leitura com o baralho ${novo.nome}.` : 'Leitura sem dizer o baralho.'); }}>
-        {baralhos.filter(item => !item.guardado || item.id === leitura.baralho?.id).map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}
-        {leitura.baralho && !baralhos.some(item => item.id === leitura.baralho!.id) && <option value={leitura.baralho.id}>{leitura.baralho.nome}</option>}
-        <option value="">Sem dizer qual</option>
-      </select></label>}
+      <Seletor rotulo="Com qual baralho" value={leitura.baralho?.id ?? ''} onChange={valor => { const novo = baralhos.find(item => item.id === valor); aoMudar(atual => trocarBaralho(atual, novo && baralhoUsado(novo))); setAviso(novo ? `Leitura com o baralho ${novo.nome}.` : 'Leitura sem dizer o baralho.'); }}
+        opcoes={[...baralhos.filter(item => !item.guardado || item.id === leitura.baralho?.id).map(item => ({ valor: item.id, rotulo: item.nome })),
+          ...(leitura.baralho && !baralhos.some(item => item.id === leitura.baralho!.id) ? [{ valor: leitura.baralho.id, rotulo: leitura.baralho.nome }] : []),
+          { valor: '', rotulo: 'Sem dizer qual' }]} /></label>}
     {!virtual && <FotoDaMesa leitura={leitura.id} />}
 
     {leitura.mesa.some(item => item.virada) && <section className="orac-conjunto" aria-labelledby={`${id}-conjunto`}>

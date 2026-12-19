@@ -85,7 +85,7 @@ test('the whole week: each day with its agenda, and "livre" when empty', () => {
 test('the deadline field offers day, week, month and year; a period shows this one and the next', () => {
   const day = render(h(PrazoDoEncargo, { value: { scope: 'day', date: '' }, onChange: () => {}, idDoDia: 'x' }));
   for (const label of ['Dia', 'Semana', 'Mês', 'Ano']) assert.match(day, new RegExp(`>${label}<`));
-  assert.match(day, /id="x" type="date"/);
+  assert.match(day, /id="x" type="button" class="seletor-ficha data-ficha"/);
   const week = render(h(PrazoDoEncargo, { value: { scope: 'week', date: '2026-12-09' }, onChange: () => {}, hoje: new Date(2026, 11, 9, 12) }));
   assert.match(week, /Esta semana/);
   assert.match(week, /Próxima semana/);

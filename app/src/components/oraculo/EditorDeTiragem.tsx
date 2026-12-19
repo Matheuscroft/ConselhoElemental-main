@@ -1,4 +1,5 @@
 import { useId, useState, type FormEvent } from 'react';
+import { Seletor } from '@/components/ui/Seletor';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { TIRAGENS } from '@/lib/oraculo/tiragens';
@@ -38,10 +39,7 @@ export function EditorDeTiragem({ inicial, aoSalvar, aoApagar, aoFechar }: { ini
     <label className="orac-campo">Descrição (opcional)
       <input value={descricao} maxLength={LIMITES_DA_TIRAGEM.descricao} onChange={event => setDescricao(event.target.value)} placeholder="Para que ela serve" /></label>
     {!inicial && <label className="orac-campo">Partir de uma tiragem pronta (opcional)
-      <select defaultValue="" onChange={event => partirDe(event.target.value)}>
-        <option value="">Começar do zero</option>
-        {TIRAGENS.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}
-      </select></label>}
+      <Seletor rotulo="Partir de uma tiragem pronta" defaultValue="" onChange={partirDe} opcoes={[{ valor: '', rotulo: 'Começar do zero' }, ...TIRAGENS.map(item => ({ valor: item.id, rotulo: item.nome }))]} /></label>}
 
     <fieldset className="orac-editor-posicoes">
       <legend>Posições ({linhas.length} de até {LIMITES_DA_TIRAGEM.posicoes})</legend>

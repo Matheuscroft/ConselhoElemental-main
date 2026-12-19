@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CampoDeData } from '@/components/ui/CampoDeData';
 import { Plus, Trash2 } from 'lucide-react';
 import { useSaidaComVolta } from './desfazer';
 import { Folha } from './Folha';
@@ -34,9 +35,10 @@ function FormularioDeProva({ idioma, prova, hoje, aoSalvar, aoRemover }: { idiom
   // O resultado costuma sair semanas depois: o campo aparece quando a prova passou ou está marcada como feita, e fica.
   const jaFoi = !!prova && (entrada.feita || entrada.data <= hoje);
   return <form className="idi-form" onSubmit={evento => { evento.preventDefault(); const { addProva, updateProva } = useAppStore.getState();
+    if (!entrada.data) { setErro('Escolha a data da prova.'); return; }
     try { if (prova) updateProva(idioma.id, prova.id, entrada); else addProva(idioma.id, { nome: entrada.nome, data: entrada.data }); aoSalvar(); } catch (error) { setErro(error instanceof Error ? error.message : 'Não foi possível salvar.'); } }}>
     <label className="idi-campo"><span>Prova ou certificado</span><input required maxLength={80} value={entrada.nome} onChange={evento => setEntrada({ ...entrada, nome: evento.target.value })} /></label>
-    <label className="idi-campo"><span>Data</span><input type="date" required value={entrada.data} onChange={evento => setEntrada({ ...entrada, data: evento.target.value })} /></label>
+    <label className="idi-campo"><span>Data</span><CampoDeData rotulo="Data" required value={entrada.data} onChange={data => setEntrada({ ...entrada, data })} /></label>
     {prova && <div className="idi-liga"><span id="idi-prova-feita">Já fiz esta prova</span><button type="button" role="switch" className="ajuste-chave" aria-checked={entrada.feita} aria-labelledby="idi-prova-feita" onClick={() => setEntrada({ ...entrada, feita: !entrada.feita })}><span /></button></div>}
     {jaFoi && <label className="idi-campo"><span>Resultado</span><input maxLength={80} value={entrada.resultado} onChange={evento => setEntrada({ ...entrada, resultado: evento.target.value, feita: entrada.feita || !!evento.target.value.trim() })} /></label>}
     {erro && <p className="idi-erro" role="alert">{erro}</p>}

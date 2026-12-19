@@ -21,6 +21,9 @@ import { formatClock, formatDuracaoFalada } from '@/lib/fitness-kit/format';
 import { coreLevelToDefaultPerceivedExertion } from '@/lib/core/native-workout-reward';
 import { resolveExerciseMedia } from '@/lib/workout/exercise-media';
 import type { ExecutedExercise, NativeWorkoutSession, WorkoutSet } from '@/types/workout';
+import { Seletor } from '@/components/ui/Seletor';
+
+const FATORES_DE_CARGA = [{ valor: '0.8', rotulo: 'Leve ×0,8', detalhe: 'Leve (×0,8)' }, { valor: '1', rotulo: 'Manutenção ×1', detalhe: 'Manutenção (×1,0)' }, { valor: '1.5', rotulo: 'PR ×1,5', detalhe: 'Progressão / PR (×1,5)' }] as const;
 
 interface ProgressaoDaSerie { historico: EntradaDeHistorico[]; sugestao: SugestaoDeProgressao }
 interface DemoDaSerie { exercicio: Parameters<typeof DemonstracaoCompacta>[0]['exercicio']; aberta: boolean; onAlternar: () => void }
@@ -68,7 +71,7 @@ function NativeSetRow({ exercise, series, defaultEffortLevel, progressao, demo }
     {['running', 'swimming', 'cycling'].includes(exercise.modality ?? '') && <label className="treino-campo-rotulo">Distância deste bloco (metros, opcional)<input aria-label={`Distância da série ${series.setNumber}`} inputMode="decimal" className={inputClass} value={distance} onChange={event => { const next = event.target.value; if (!/^\d*[.,]?\d*$/.test(next)) return; setDistance(next); logSet(exercise.id, series.id, { distanceMeters: next ? Number(next.replace(',', '.')) : undefined }); }} /></label>}
     <label className="treino-campo-rotulo">O que você fez? (opcional)<textarea aria-label={`Descrição da série ${series.setNumber}`} maxLength={2000} rows={2} className="treino-campo mt-1" placeholder={temCarga ? 'Ex.: pegada, ritmo, como a série se sentiu…' : 'Ex.: corrida leve, subida, técnica praticada…'} value={notes} onChange={event => { setNotes(event.target.value); logSet(exercise.id, series.id, { activityNotes: event.target.value }); }} /></label>
     <p className="treino-ajuda">Descanso: {formatDuracaoFalada(series.restSeconds ?? 0)}{series.completed ? ' · Concluída' : series.skipped ? ' · Pulada' : ''}</p>
-    {!['running', 'swimming', 'cycling', 'martial_arts'].includes(exercise.modality ?? '') && <label className="treino-campo-rotulo">Fator de carga da série<select aria-label={`Fator de carga da série ${series.setNumber} de ${exercise.exerciseNameSnapshot}`} className={inputClass} value={series.loadFactor ?? 1} onChange={(event) => { if (!logSet(exercise.id, series.id, { loadFactor: Number(event.target.value) as 0.8 | 1 | 1.5 })) toast.error('Não foi possível atualizar o fator desta série.'); }}><option value="0.8">Leve (×0,8)</option><option value="1">Manutenção (×1,0)</option><option value="1.5">Progressão / PR (×1,5)</option></select></label>}
+    {!['running', 'swimming', 'cycling', 'martial_arts'].includes(exercise.modality ?? '') && <div className="treino-campo-rotulo"><span>Fator de carga da série</span><Seletor forma="trilho" rotulo={`Fator de carga da série ${series.setNumber} de ${exercise.exerciseNameSnapshot}`} opcoes={FATORES_DE_CARGA} value={String(series.loadFactor ?? 1)} onChange={(valor) => { if (!logSet(exercise.id, series.id, { loadFactor: Number(valor) as 0.8 | 1 | 1.5 })) toast.error('Não foi possível atualizar o fator desta série.'); }} /></div>}
     {!series.completed && <button type="button" className="treino-acao w-full" onClick={() => logSet(exercise.id, series.id, { skipped: !series.skipped, completed: false })}>{series.skipped ? 'Retomar série' : 'Pular série'}</button>}
   </div>;
 }
