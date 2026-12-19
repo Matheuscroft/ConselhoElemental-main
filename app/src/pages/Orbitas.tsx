@@ -169,15 +169,14 @@ function Palco() {
         })}</div>}
         {temFaixa && <p className="sr-only">Períodos retrógrados na barra: {faixa.length ? faixa.map(t => `de ${diaLongo(t.de)} a ${diaLongo(t.ate)}`).join('; ') : 'nenhum'}.</p>}
         <div className="orb-pontas"><span>{ponta(de)}</span>{temFaixa && <span className="orb-retro">laranja: retrógrado</span>}<span>{ponta(de + vao)}</span></div>
-        <div className="orb-linha">
+        <div className="orb-linha orb-passo">
           <button type="button" aria-label="Voltar um dia" disabled={quando <= DATA_MINIMA} onClick={() => vai(quando - DIA_MS)}>− 1 dia</button>
           <button type="button" className="orb-mover" onClick={() => tocando ? pausar() : setTocando(true)}>
             {tocando ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}{tocando ? 'Pausar' : 'Mover o tempo'}
           </button>
           <button type="button" aria-label="Avançar um dia" disabled={quando >= DATA_MAXIMA} onClick={() => vai(quando + DIA_MS)}>+ 1 dia</button>
         </div>
-        <div className="orb-linha">
-          <button type="button" onClick={() => { const agora = instanteDoCeu(new Date()).getTime(); setAncora(agora); vai(agora); }}>Agora</button>
+        <div className="orb-linha orb-data">
           <CampoDeData rotulo="Ir para a data" required min="1800-01-02" max="2200-12-30" value={paraCampo(quando)}
             onChange={valor => {
               const [a, m, d] = valor.split('-').map(Number);
@@ -186,6 +185,9 @@ function Palco() {
               const antes = new Date(quando);
               vai(new Date(a, m - 1, d, antes.getHours(), antes.getMinutes()).getTime());
             }} />
+          <button type="button" onClick={() => { const agora = instanteDoCeu(new Date()).getTime(); setAncora(agora); vai(agora); }}>Agora</button>
+        </div>
+        <div className="orb-linha">
           {periodos.length > 1 && <div className="orb-seg" role="group" aria-label="Período da barra">
             {periodos.map((anos, i) => <button type="button" key={anos} aria-pressed={inteiro === (i === 1)}
               onClick={() => { setTocando(false); setLido(quando); setInteiro(i === 1); setAncora(a => Math.abs(quando - a) > anos * ANO_MS / 2 ? quando : a); }}>{anos} anos</button>)}
