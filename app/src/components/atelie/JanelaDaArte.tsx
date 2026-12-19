@@ -11,21 +11,22 @@ import '@/pages/liceu.css';
 import '@/pages/atelie.css';
 
 /** Cadastro e edição de uma arte. O tipo sugere a musa, a subárea e os campos; tudo continua editável. */
-export function JanelaDaArte({ aberta, arte, aoFechar, aoSalvar }: { aberta: boolean; arte?: Arte; aoFechar: () => void; aoSalvar: (id: string) => void }) {
+export function JanelaDaArte({ aberta, arte, tipoInicial, aoFechar, aoSalvar }: { aberta: boolean; arte?: Arte; /** Para uma arte nova: o tipo já escolhido (pela musa do friso). */ tipoInicial?: string; aoFechar: () => void; aoSalvar: (id: string) => void }) {
   return <Dialog open={aberta} onOpenChange={esta => { if (!esta) aoFechar(); }}>
     <DialogContent className="elemental-system liceu atelie liceu-janela ds-folha">
       <DialogHeader>
         <DialogTitle>{arte ? 'Editar a arte' : 'Nova arte'}</DialogTitle>
         <DialogDescription>Cada arte tem a sua musa, os seus dias e os seus campos.</DialogDescription>
       </DialogHeader>
-      {aberta && <Formulario arte={arte} aoSalvar={aoSalvar} />}
+      {aberta && <Formulario arte={arte} tipoInicial={tipoInicial} aoSalvar={aoSalvar} />}
     </DialogContent>
   </Dialog>;
 }
 
-function Formulario({ arte, aoSalvar }: { arte?: Arte; aoSalvar: (id: string) => void }) {
-  const [tipo, setTipo] = useState(arte?.tipo ?? 'instrumento'), [nome, setNome] = useState(arte?.nome ?? '');
-  const [musa, setMusa] = useState(arte?.musa ?? tipoDe(arte?.tipo ?? 'instrumento').musa ?? '');
+function Formulario({ arte, tipoInicial, aoSalvar }: { arte?: Arte; tipoInicial?: string; aoSalvar: (id: string) => void }) {
+  const inicial = arte?.tipo ?? tipoInicial ?? 'instrumento';
+  const [tipo, setTipo] = useState(inicial), [nome, setNome] = useState(arte?.nome ?? '');
+  const [musa, setMusa] = useState(arte?.musa ?? tipoDe(inicial).musa ?? '');
   const [situacao, setSituacao] = useState<SituacaoDaArte>(arte?.situacao ?? 'praticando'), [esforco, setEsforco] = useState<Esforco>(arte?.esforco ?? 1);
   const [agenda, setAgenda] = useState<{ type: RecurrenceType; config: RecurrenceConfig } | null>(arte?.dias?.length ? { type: 'WEEKLY', config: { daysOfWeek: arte.dias } } : null);
   const [minutos, setMinutos] = useState(String(arte?.minutos ?? 30)), [grupo, setGrupo] = useState(arte?.grupo ?? '');

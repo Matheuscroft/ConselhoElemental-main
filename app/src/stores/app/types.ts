@@ -395,6 +395,8 @@ export interface AppState {
   removerIdeia: (id: string) => void;
   registrarSessao: (arteId: string, entrada: import('./atelie').EntradaDeSessao) => import('@/lib/atelie/tipos').RegistroDeSessao;
   removerSessao: (id: string) => void;
+  addMetaDaArte: (arteId: string, entrada: import('./atelie').EntradaDeMeta) => Task;
+  removerMetaDaArte: (taskId: string) => void;
   concluirCicloDoAtelie: (habit: Habit, date: Date, minutos: number, cronometrado: boolean) => number;
   desfazerCicloDoAtelie: (habit: Habit, date: Date) => void;
   acertarAtelie: () => void;

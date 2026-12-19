@@ -25,3 +25,98 @@
 .atelie-agulha { position: relative; height: 0.5rem; border-radius: 0.25rem; border: 1px solid currentColor; opacity: 0.8; }
 .atelie-agulha span { position: absolute; top: -0.25rem; width: 0.2rem; height: 1rem; background: currentColor; transform: translateX(-50%); }
 .atelie-agulha span[data-afinado] { background: #6fbf73; }
+
+/* ---------- Fase 5: musas, painel, folha da sessão, ritmo e nivelamento guiado ---------- */
+/* O medalhão da musa: o mesmo latão do convite, em três tamanhos. Apagado é a musa de uma arte que a pessoa ainda não tem. */
+.atelie-medalhao { position: relative; display: grid; place-items: center; flex: 0 0 auto; inline-size: 48px; block-size: 48px; border-radius: 50%; color: #f0dca8; background: radial-gradient(circle at 50% 35%, rgb(52 66 96), rgb(14 21 34) 70%); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .6), 0 0 0 2px #9c7f45, 0 0 0 3px rgb(var(--el-canvas)), 0 0 0 4px rgb(var(--el-gold) / .3); }
+.atelie-medalhao > svg { inline-size: 45%; block-size: 45%; }
+.atelie-medalhao[data-tamanho="pequeno"] { inline-size: 40px; block-size: 40px; }
+.atelie-medalhao[data-tamanho="grande"] { inline-size: 76px; block-size: 76px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .6), 0 0 0 2px #9c7f45, 0 0 0 4px rgb(var(--el-canvas)), 0 0 0 5px rgb(var(--el-gold) / .35), 0 0 24px rgb(var(--el-gold) / .22); }
+.atelie-medalhao[data-apagada] { color: rgb(var(--el-muted)); background: rgb(var(--el-muted) / .08); box-shadow: inset 0 0 0 1px rgb(var(--el-muted) / .35); }
+
+/* O friso das oito musas: rola de lado no celular, cabe numa linha no computador. */
+.atelie-friso { display: flex; gap: 6px; margin: 0; padding: 4px 2px 8px; list-style: none; overflow-x: auto; scrollbar-width: none; }
+.atelie-friso::-webkit-scrollbar { display: none; }
+.atelie-friso > li { flex: 1 0 auto; min-inline-size: 64px; }
+.atelie-friso-musa { display: grid; justify-items: center; gap: 6px; inline-size: 100%; padding: 8px 4px; border: 0; white-space: nowrap; border-radius: var(--ds-raio-controle, 12px); background: none; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); cursor: pointer; }
+.atelie-friso-musa[data-acesa] { color: inherit; }
+.atelie-friso-musa:hover { background: rgb(var(--el-gold) / .07); }
+.atelie-friso-musa:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+
+/* Hoje no painel: medalhão, nome com o tempo e a ação. */
+.atelie-hoje, .atelie-semana { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.atelie-hoje > li { display: flex; align-items: center; gap: 12px; min-height: 56px; }
+.atelie-hoje a { display: grid; flex: 1; min-width: 0; color: inherit; text-decoration: none; }
+.atelie-hoje small, .atelie-semana small { color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
+.atelie-semana > li { display: grid; grid-template-columns: minmax(6rem, 10rem) 1fr auto; align-items: center; gap: 12px; min-height: 36px; }
+.atelie-semana .ds-medidor { --medidor-cor: var(--liceu); }
+.atelie-semana > li > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.atelie-dupla { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 16px; }
+.atelie-palco { display: grid; gap: 2px; align-content: start; color: inherit; text-decoration: none; }
+.atelie-palco strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-display); }
+.atelie-palco small { color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
+.atelie-ideia { display: grid; gap: 10px; align-content: start; }
+.atelie-ideia .ds-campo > span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Cabeça da página da arte: a musa ao lado do nome. */
+.atelie-cabeca { display: flex; align-items: center; gap: 20px; padding: 8px 0 4px; }
+.atelie-cabeca h1 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-display); }
+.atelie-cabeca p { margin: 2px 0; }
+.atelie-cabeca .ds-meta { margin-top: 6px; }
+.atelie-acoes-da-arte { justify-content: flex-start; }
+.atelie-aba { display: grid; gap: 16px; margin-top: 12px; }
+.atelie-rodape { display: flex; justify-content: center; padding: 16px 0 8px; }
+
+/* O próximo tópico do plano, em destaque. */
+.atelie-proximo { display: grid; gap: 2px; padding: 12px 16px; border-left: 2px solid var(--liceu); border-radius: 0 var(--ds-raio-controle, 12px) var(--ds-raio-controle, 12px) 0; background: rgb(var(--el-gold) / .05); }
+.atelie-proximo small, .atelie-proximo span { color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
+.atelie-proximo strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); }
+.atelie-proximo .ds-elo { justify-self: start; }
+
+/* Folhas de baixo (sessão, ritmo, meta, nivelamento): altura limitada e rolagem própria. */
+.atelie-folha { max-block-size: 92dvh; overflow-y: auto; }
+.atelie-folha-corpo { padding: 0 16px 20px; }
+.atelie-relogio { display: grid; justify-items: center; gap: 8px; }
+.atelie-relogio [role="timer"] { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-gigante); line-height: 1; font-variant-numeric: tabular-nums; }
+.atelie-atividades { display: flex; flex-wrap: wrap; gap: 8px; }
+.atelie-atividade { min-height: 40px; padding: 6px 14px; border: 1px solid rgb(var(--el-muted) / .35); border-radius: 999px; background: none; color: inherit; font-size: var(--ds-text-small); cursor: pointer; }
+.atelie-atividade[aria-checked="true"] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .14); color: rgb(var(--el-gold)); }
+.atelie-atividade:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+fieldset.ds-campo { margin: 0; padding: 0; border: 0; }
+fieldset.ds-campo > legend { margin-bottom: 8px; font-size: var(--ds-text-small); }
+.atelie-opcional > summary { cursor: pointer; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.atelie-opcional[open] { display: grid; gap: 12px; }
+
+/* A divisão da sessão, só de leitura: a barra com as cores dos elementos e as duas linhas. */
+.atelie-divisao { display: grid; gap: 4px; font-size: var(--ds-text-small); }
+.atelie-divisao p { margin: 0; }
+.atelie-divisao-barra { display: flex; gap: 2px; height: 6px; border-radius: 3px; overflow: hidden; }
+.atelie-divisao-barra > span { display: block; }
+.atelie-divisao-barra > [data-elemento="fogo"] { background: var(--element-fogo, #e2725b); }
+.atelie-divisao-barra > [data-elemento="terra"] { background: var(--element-terra, #8d6e63); }
+.atelie-divisao-barra > [data-elemento="agua"] { background: var(--element-agua, #4f8fbf); }
+.atelie-divisao-barra > [data-elemento="ar"] { background: var(--element-ar, #b6c3d1); }
+
+/* O ritmo: uma linha por coisa (dias fixos ou livre, cada meta). */
+.atelie-ritmo { display: grid; gap: 8px; }
+.atelie-ritmo-linha { display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: 12px; min-height: 44px; }
+.atelie-ritmo-linha > svg { inline-size: 18px; block-size: 18px; color: var(--liceu); }
+.atelie-ritmo-linha > div { display: grid; min-width: 0; }
+.atelie-ritmo-linha small { color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
+.atelie-ritmo-linha[data-feita] { opacity: .6; }
+.atelie-ritmo > .ds-elo { justify-self: start; display: inline-flex; align-items: center; gap: 6px; }
+
+/* Nivelamento guiado: um cartão por vez, três respostas grandes. */
+.atelie-nivelamento { display: grid; gap: 14px; padding: 0 16px 20px; }
+.atelie-nivelamento-conta { margin: 0; text-align: center; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
+.atelie-nivelamento-cartao { display: grid; gap: 6px; justify-items: center; padding: 28px 16px; text-align: center; border: 1px solid rgb(var(--el-gold) / .25); border-radius: var(--ds-raio-runa, 16px); }
+.atelie-nivelamento-cartao small { color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
+.atelie-nivelamento-cartao h2 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-title); }
+.atelie-nivelamento-cartao p { margin: 0; }
+.atelie-nivelamento-respostas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.atelie-nivelamento > .ds-elo { justify-self: center; }
+@media (max-width: 420px) {
+  .atelie-nivelamento-respostas { grid-template-columns: 1fr; }
+  .atelie-semana > li { grid-template-columns: 1fr auto; }
+  .atelie-semana .ds-medidor { grid-column: 1 / -1; grid-row: 2; }
+}

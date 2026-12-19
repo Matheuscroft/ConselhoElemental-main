@@ -5,7 +5,9 @@ import {
   POSES_DO_CROQUI, bpmDasBatidas, blocoAtual, blocosValidos, detectarFrequencia, ehAcento, ferramentasDoTipo, intervaloDoTempo, limitarBpm,
   minutosDaPratica, notaDaFrequencia, planoDoCroqui, poseAtual, totalDosBlocos, type Bloco, type NotaAfinada, type PoseDoCroqui,
 } from '@/lib/atelie/ferramentas';
-import { TIPOS_DE_SESSAO, type Arte, type TipoDeSessao } from '@/lib/atelie/tipos';
+import { type Arte } from '@/lib/atelie/tipos';
+import { atividadesDe } from '@/lib/atelie/atividades';
+import { relogio, useRelogio } from './relogio';
 import { useAppStore } from '@/stores/appStore';
 import { Seletor } from '@/components/ui/Seletor';
 import '@/pages/liceu.css';
@@ -21,7 +23,6 @@ const bipe = (contexto: ContextoDeSom, quando: number, hz: number, duracao = 0.0
   oscilador.frequency.value = hz; ganho.gain.setValueAtTime(volume, quando); ganho.gain.exponentialRampToValueAtTime(0.001, quando + duracao);
   oscilador.connect(ganho).connect(contexto.destination); oscilador.start(quando); oscilador.stop(quando + duracao + 0.02);
 };
-const relogio = (segundos: number) => `${Math.floor(segundos / 60)}:${String(Math.floor(segundos % 60)).padStart(2, '0')}`;
 
 /** Metrônomo: o som é agendado um pouco à frente do relógio, para não escorregar. */
 function Metronomo() {
@@ -100,24 +101,11 @@ function Afinador() {
   </div>;
 }
 
-/** Quanto tempo passou, parando e voltando sem perder a conta. */
-function useRelogio() {
-  const [segundos, setSegundos] = useState(0), [rodando, setRodando] = useState(false);
-  const base = useRef({ inicio: 0, antes: 0 });
-  useEffect(() => {
-    if (!rodando) return;
-    base.current.inicio = Date.now();
-    const passo = window.setInterval(() => setSegundos(base.current.antes + (Date.now() - base.current.inicio) / 1000), 250);
-    return () => { window.clearInterval(passo); base.current.antes += (Date.now() - base.current.inicio) / 1000; };
-  }, [rodando]);
-  const zerar = () => { setRodando(false); base.current = { inicio: 0, antes: 0 }; setSegundos(0); };
-  return { segundos, rodando, alternar: () => setRodando(!rodando), zerar };
-}
-
 /** Cronômetro de prática com blocos (aquecimento, técnica, repertório…). Ao fim, preenche a sessão do dia; quem paga é a sessão. */
 function Cronometro({ arte }: { arte: Arte }) {
   const [blocos, setBlocos] = useState<Bloco[]>([{ nome: 'Aquecimento', minutos: 10 }, { nome: 'Técnica', minutos: 15 }, { nome: 'Repertório', minutos: 20 }]);
-  const [tipo, setTipo] = useState<TipoDeSessao>('pratica'), [erro, setErro] = useState(''), [aviso, setAviso] = useState('');
+  const atividades = atividadesDe(arte.tipo);
+  const [atividade, setAtividade] = useState(atividades[0].id), [erro, setErro] = useState(''), [aviso, setAviso] = useState('');
   const { segundos, rodando, alternar, zerar } = useRelogio();
   const validos = blocosValidos(blocos), noBloco = blocoAtual(validos, segundos), minutos = minutosDaPratica(segundos);
   const avisado = useRef(-1);
@@ -127,7 +115,7 @@ function Cronometro({ arte }: { arte: Arte }) {
     avisado.current = noBloco.indice;
   }, [rodando, noBloco]);
   const registrar = () => {
-    const falha = tentar(() => useAppStore.getState().registrarSessao(arte.id, { dia: dailyDateKey(new Date()), tipo, minutos, foco: validos.map(bloco => bloco.nome).join(', ').slice(0, 200) || undefined }));
+    const falha = tentar(() => useAppStore.getState().registrarSessao(arte.id, { dia: dailyDateKey(new Date()), tipo: 'pratica', atividade, minutos, foco: validos.map(bloco => bloco.nome).join(', ').slice(0, 200) || undefined }));
     setErro(falha); if (!falha) { setAviso(`${minutos} min registrados como sessão.`); zerar(); avisado.current = -1; }
   };
   return <div className="liceu-form">
@@ -145,7 +133,7 @@ function Cronometro({ arte }: { arte: Arte }) {
       {segundos > 0 && !rodando && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { zerar(); avisado.current = -1; }}>Zerar</button>}
     </div>
     {segundos > 0 && !rodando && <div className="liceu-duas">
-      <label className="ds-campo"><span>Registrar como</span><Seletor rotulo="Registrar como" value={tipo} onChange={valor => setTipo(valor as TipoDeSessao)} opcoes={TIPOS_DE_SESSAO.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
+      <label className="ds-campo"><span>O que foi</span><Seletor rotulo="O que foi" value={atividade} onChange={setAtividade} opcoes={atividades.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
       <button type="button" className="ds-botao" data-tipo="secundario" disabled={minutos < 1} onClick={registrar}>Registrar {minutos} min</button>
     </div>}
     {aviso && <p className="liceu-nota" role="status">{aviso}</p>}

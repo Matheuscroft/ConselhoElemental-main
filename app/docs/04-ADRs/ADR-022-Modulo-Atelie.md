@@ -1,7 +1,7 @@
 ---
 title: "ADR-022: Módulo Ateliê (artes)"
 date: "2026-12-18"
-status: "Aceito — Matheus, 18/12/2026: ideia, as três regras para não pagar duas vezes, os pontos e as sugestões da seção 'Respostas'; nome Ateliê, com as musas dentro. SQL das tabelas e regra atelie-v1 aprovados por ele em 18/12/2026; fase 1 construída. Em 19/12/2026: área nova Terra › Técnica para a prática, divisão pela atividade e telas novas (fase 5, a construir)"
+status: "Aceito — Matheus, 18/12/2026: ideia, as três regras para não pagar duas vezes, os pontos e as sugestões da seção 'Respostas'; nome Ateliê, com as musas dentro. SQL das tabelas e regra atelie-v1 aprovados por ele em 18/12/2026; fase 1 construída. Em 19/12/2026: área nova Terra › Técnica para a prática, divisão pela atividade e telas novas (fase 5, construída no ramo feat/atelie-fase5)"
 ---
 
 # ADR-022: Módulo Ateliê (artes)
@@ -168,6 +168,17 @@ Matheus achou a tela inicial simples (só o botão de cadastrar) e a tela da art
   - **Nivelamento guiado:** ao carregar o mapa, cartões um por um ("Já sabe isso?": sei, mais ou menos, ainda não). O plano vira uma trilha com o próximo tópico em destaque, no espírito da torre do Idiomas.
 - **Desenho das musas:** sugestão de ilustrações próprias em SVG, no estilo dos glifos de área (leves e coloridas pelo elemento). Obras clássicas em domínio público só depois de conferir a licença de cada imagem, como no tarô de 1909. O visual passa por Fábio antes de construir.
 
+**Como ficou (fase 5, 19/12/2026):** sem SQL novo; a divisão muda só no destino da prática, como Matheus decidiu.
+
+- **Área Técnica:** `area-tecnica` (Terra, cor `#8D6E63`) entrou em `AREAS_WITH_SUBAREAS`, com as cinco subáreas e um glifo próprio (um esquadro com régua). Vale para toda conta, nova ou antiga, sem migração. O catálogo passou de 30 para 31 áreas e o teste dos glifos conta 31.
+- **Atividades:** `src/lib/atelie/atividades.ts` lista as atividades de cada tipo de arte (escalas, repertório, aquecimento vocal, coreografia, croqui, revisão de texto e outras); cada uma tem um tipo de sessão, e o tipo decide o destino: prática → Técnica, estudo → Estudos, criação → Emoções, ensaio → todo em Fogo. A sessão guarda `atividade` e `pratica: 'area-tecnica'`. O seletor de secundária saiu; uma `secundaria` enviada por código antigo é ignorada.
+- **Sessões antigas:** as gravadas antes guardam `pratica` (Saúde Física ou Casa) e, se houve troca, `secundaria`. O recálculo ao abrir e ao sincronizar respeita esses valores: nenhum ponto já dado muda de área. Teste próprio.
+- **Aparelho desatualizado:** não conhece `area-tecnica`, então calcula 100% Fogo para a prática nova e pode disputar a conclusão do dia com o aparelho novo até os dois atualizarem. Como na fase 1, os aparelhos precisam atualizar antes de usar o Ateliê.
+- **Meta com data:** encargo comum (`addMetaDaArte`), em Fogo › Arte na subárea da arte, com o esforço da arte, `sourceModule: 'modulo_atelie'` e `sourceRefId` igual ao id da arte (o evento aponta para o id do evento, por isso os dois não se confundem). Paga como qualquer encargo, inclusive a Clareza do Planejamento (+1 do ADR-009, por ser criada para um dia futuro), como o evento; tirar a arte leva as metas não feitas; meta feita não se tira.
+- **Telas:** `/atelie` ganhou o friso das musas (`Musas.tsx`), Hoje (com "Começar", que abre a folha com o cronômetro já correndo), Semana (minutos contra o que o ritmo pede e a sequência), Próximo palco, ideia rápida e Para revisar; os cartões das artes ficam no fim. A tela da arte tem cabeçalho com o medalhão da musa, nível, horas da semana e próximo palco; "Começar sessão" abre `FolhaDaSessao` (cronômetro, atividades em fichas, a divisão só de leitura com a barra dos elementos, obra, tópico, evento e foco opcionais); abas Hoje · Plano · Repertório · Palco · Evolução; cartão Ritmo (`Ritmo.tsx`: dias fixos, livre, metas). O cronômetro das ferramentas registra pela atividade.
+- **Nivelamento guiado:** `NivelamentoGuiado.tsx`, uma folha com um tópico por vez (sei → domino, mais ou menos → estudando, ainda não → fica). Abre sozinho ao carregar o primeiro mapa e pelo botão do plano; a marcação em caixas continua como "Marcar vários de uma vez". O próximo tópico (`proximoTopico`: em estudo, depois revisar, depois o primeiro não visto, do nível mais básico) aparece em destaque em Hoje e no Plano.
+- **Musas:** por enquanto um medalhão de latão com um símbolo por musa (lira, microfone, passos, máscara, riso, pergaminho, pena, martelo). As ilustrações próprias continuam esperando o visual de Fábio e entram no mesmo componente.
+
 ## Como entra no motor
 
 - **Um ciclo por arte** (Matheus, 18/12/2026), `sourceModule: 'modulo_atelie'`, `sourceRefId` com o id da arte, porque cada arte tem dias e minutos próprios.
@@ -217,7 +228,7 @@ Duas tabelas por registro (ADR-005), como `study_items` e `study_records`.
 2. **Plano de ensino:** rascunhos de mapa por tipo, estados, revisão espaçada, nivelamento, plano próprio.
 3. **Palco e ligações:** eventos como encargos, ensaios ligados, Grandes Obras, "arte ligada" no Liceu (aulas de hoje no Ateliê, sessão paga aqui, divisão invertida) e no Ofício (evento "foi trabalho").
 4. **Evolução e ferramentas:** fotos em espaço privado (SQL a aprovar), gravações por link lado a lado, metrônomo, afinador, cronômetro, timer de croqui; minutos de dança no "Corpo trabalhado" do Treinos.
-5. **Área Técnica e telas novas** (decididas em 19/12/2026): a área Terra › Técnica no catálogo universal, com glifo; a prática de todas as artes indo para ela; as atividades por tipo de arte e a divisão só de leitura; o painel de `/atelie`, a tela da arte com cabeçalho, botão de sessão, abas e Ritmo (com a meta com data como encargo); o nivelamento guiado e o desenho das musas, que passa por Fábio.
+5. **Área Técnica e telas novas** (decididas e construídas em 19/12/2026): a área Terra › Técnica no catálogo universal, com glifo; a prática de todas as artes indo para ela; as atividades por tipo de arte e a divisão só de leitura; o painel de `/atelie`, a tela da arte com cabeçalho, botão de sessão, abas e Ritmo (com a meta com data como encargo); o nivelamento guiado e o desenho das musas, que passa por Fábio.
 
 ## Respostas de Matheus (19/12/2026)
 

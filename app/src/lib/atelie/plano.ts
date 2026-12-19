@@ -40,3 +40,23 @@ export function progressoPorNivel(topicos: readonly Topico[]): { nivel: NivelDoT
     return { nivel, domino: doNivel.filter(item => item.estado === 'domino').length, total: doNivel.length };
   }).filter(linha => linha.total > 0);
 }
+
+const ORDEM_DO_NIVEL: Record<NivelDoTopico, number> = { base: 0, intermediario: 1, avancado: 2 };
+const naOrdem = (a: Topico, b: Topico) => ORDEM_DO_NIVEL[a.nivel] - ORDEM_DO_NIVEL[b.nivel] || a.ordem - b.ordem || a.id.localeCompare(b.id);
+
+/**
+ * O próximo tópico do plano (fase 5), como a torre do Idiomas: o que está em estudo, depois o que pede revisão, depois o
+ * primeiro que a pessoa ainda não viu, sempre do nível mais básico para cima. `null` com tudo dominado ou sem plano.
+ */
+export function proximoTopico(topicos: readonly Topico[]): Topico | null {
+  const visiveis = topicos.filter(item => !item.oculto).sort(naOrdem);
+  return visiveis.find(item => item.estado === 'estudando') ?? visiveis.find(item => item.estado === 'revisar') ?? visiveis.find(item => item.estado === 'nao-vi') ?? null;
+}
+
+/** O nível em que a pessoa está: o mais básico que ainda tem algo por dominar. `null` sem plano ou com tudo dominado. */
+export function nivelAtual(topicos: readonly Topico[]): { nivel: NivelDoTopico; domino: number; total: number } | null {
+  return progressoPorNivel(topicos).find(linha => linha.domino < linha.total) ?? null;
+}
+
+/** A fila do nivelamento guiado: os tópicos visíveis que a pessoa ainda não marcou, do mais básico para cima. */
+export const filaDoNivelamento = (topicos: readonly Topico[]): Topico[] => topicos.filter(item => !item.oculto && item.estado === 'nao-vi').sort(naOrdem);

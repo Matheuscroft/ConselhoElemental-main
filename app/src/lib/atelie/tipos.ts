@@ -6,6 +6,9 @@
  * Entram `arte`, `obra`, `ideia` e (fase 2) `topico`. Eventos e mídias (fases 3 e 4) já cabem na tabela.
  */
 export const AREA_ARTE = 'area-arte';
+/** Destino da prática técnica desde 19/12/2026 (Terra › Técnica). */
+export const AREA_TECNICA = 'area-tecnica';
+/** Destinos da prática até 19/12/2026: só as sessões antigas ainda os citam. */
 export const AREA_SAUDE_FISICA = 'area-saude-fisica';
 export const AREA_CASA = 'area-casa';
 export const AREA_EMOCOES = 'area-emocoes';
@@ -38,8 +41,6 @@ export interface TipoDeArte {
   id: string; nome: string; grupo: GrupoDeArte; subarea: string;
   /** A musa sugerida; `undefined` quando o ADR não nomeia uma. */
   musa?: string;
-  /** A secundária da prática técnica: Terra, Saúde Física ou Casa. */
-  pratica: typeof AREA_SAUDE_FISICA | typeof AREA_CASA;
   campos: readonly CampoDoTipo[];
 }
 
@@ -49,27 +50,26 @@ const CENICAS = [campo('personagens', 'Personagens'), campo('textos', 'Textos'),
 const VISUAIS = [campo('materiais', 'Materiais'), campo('tecnicas', 'Técnicas'), campo('series', 'Séries')] as const;
 const IMAGEM = [campo('equipamento', 'Equipamento'), campo('generos', 'Gêneros')] as const;
 const ESCRITA = [campo('generos', 'Gêneros'), campo('projetos', 'Projetos')] as const;
-const S = AREA_SAUDE_FISICA, C = AREA_CASA;
 
 /** O catálogo: o tipo sugere os campos, a subárea e a musa; tudo é editável na arte. */
 export const TIPOS: readonly TipoDeArte[] = [
-  { id: 'instrumento', nome: 'Instrumento', grupo: 'musica', subarea: 'sub-arte-musica', musa: 'euterpe', pratica: S, campos: MUSICA },
-  { id: 'canto', nome: 'Canto', grupo: 'musica', subarea: 'sub-arte-canto', musa: 'polimnia', pratica: S, campos: [...MUSICA, campo('extensao', 'Extensão vocal')] },
-  { id: 'teatro', nome: 'Teatro', grupo: 'cenicas', subarea: 'sub-arte-teatro', musa: 'melpomene', pratica: S, campos: CENICAS },
-  { id: 'danca', nome: 'Dança', grupo: 'cenicas', subarea: 'sub-arte-danca', musa: 'terpsicore', pratica: S, campos: CENICAS },
-  { id: 'circo', nome: 'Circo', grupo: 'cenicas', subarea: 'sub-arte-teatro', musa: 'talia', pratica: S, campos: CENICAS },
-  { id: 'stand-up', nome: 'Stand-up', grupo: 'cenicas', subarea: 'sub-arte-teatro', musa: 'talia', pratica: S, campos: CENICAS },
-  { id: 'desenho', nome: 'Desenho', grupo: 'visuais', subarea: 'sub-arte-pintura', musa: 'atena-ergane', pratica: S, campos: VISUAIS },
-  { id: 'pintura', nome: 'Pintura', grupo: 'visuais', subarea: 'sub-arte-pintura', musa: 'atena-ergane', pratica: S, campos: VISUAIS },
-  { id: 'escultura', nome: 'Escultura', grupo: 'visuais', subarea: 'sub-arte-artesanato', musa: 'atena-ergane', pratica: C, campos: VISUAIS },
-  { id: 'ceramica', nome: 'Cerâmica', grupo: 'visuais', subarea: 'sub-arte-artesanato', musa: 'atena-ergane', pratica: C, campos: VISUAIS },
-  { id: 'artesanato', nome: 'Artesanato', grupo: 'visuais', subarea: 'sub-arte-artesanato', musa: 'atena-ergane', pratica: C, campos: VISUAIS },
-  { id: 'fotografia', nome: 'Fotografia', grupo: 'imagem', subarea: 'sub-arte-fotografia', pratica: S, campos: IMAGEM },
-  { id: 'audiovisual', nome: 'Audiovisual', grupo: 'imagem', subarea: 'sub-arte-audiovisual', pratica: S, campos: IMAGEM },
-  { id: 'poesia', nome: 'Poesia', grupo: 'escrita', subarea: 'sub-arte-escrita', musa: 'erato', pratica: S, campos: ESCRITA },
-  { id: 'ficcao', nome: 'Ficção', grupo: 'escrita', subarea: 'sub-arte-escrita', musa: 'caliope', pratica: S, campos: ESCRITA },
-  { id: 'roteiro', nome: 'Roteiro', grupo: 'escrita', subarea: 'sub-arte-escrita', musa: 'caliope', pratica: S, campos: ESCRITA },
-  { id: 'letra', nome: 'Letra de música', grupo: 'escrita', subarea: 'sub-arte-escrita', musa: 'erato', pratica: S, campos: ESCRITA },
+  { id: 'instrumento', nome: 'Instrumento', grupo: 'musica', subarea: 'sub-arte-musica', musa: 'euterpe', campos: MUSICA },
+  { id: 'canto', nome: 'Canto', grupo: 'musica', subarea: 'sub-arte-canto', musa: 'polimnia', campos: [...MUSICA, campo('extensao', 'Extensão vocal')] },
+  { id: 'teatro', nome: 'Teatro', grupo: 'cenicas', subarea: 'sub-arte-teatro', musa: 'melpomene', campos: CENICAS },
+  { id: 'danca', nome: 'Dança', grupo: 'cenicas', subarea: 'sub-arte-danca', musa: 'terpsicore', campos: CENICAS },
+  { id: 'circo', nome: 'Circo', grupo: 'cenicas', subarea: 'sub-arte-teatro', musa: 'talia', campos: CENICAS },
+  { id: 'stand-up', nome: 'Stand-up', grupo: 'cenicas', subarea: 'sub-arte-teatro', musa: 'talia', campos: CENICAS },
+  { id: 'desenho', nome: 'Desenho', grupo: 'visuais', subarea: 'sub-arte-pintura', musa: 'atena-ergane', campos: VISUAIS },
+  { id: 'pintura', nome: 'Pintura', grupo: 'visuais', subarea: 'sub-arte-pintura', musa: 'atena-ergane', campos: VISUAIS },
+  { id: 'escultura', nome: 'Escultura', grupo: 'visuais', subarea: 'sub-arte-artesanato', musa: 'atena-ergane', campos: VISUAIS },
+  { id: 'ceramica', nome: 'Cerâmica', grupo: 'visuais', subarea: 'sub-arte-artesanato', musa: 'atena-ergane', campos: VISUAIS },
+  { id: 'artesanato', nome: 'Artesanato', grupo: 'visuais', subarea: 'sub-arte-artesanato', musa: 'atena-ergane', campos: VISUAIS },
+  { id: 'fotografia', nome: 'Fotografia', grupo: 'imagem', subarea: 'sub-arte-fotografia', campos: IMAGEM },
+  { id: 'audiovisual', nome: 'Audiovisual', grupo: 'imagem', subarea: 'sub-arte-audiovisual', campos: IMAGEM },
+  { id: 'poesia', nome: 'Poesia', grupo: 'escrita', subarea: 'sub-arte-escrita', musa: 'erato', campos: ESCRITA },
+  { id: 'ficcao', nome: 'Ficção', grupo: 'escrita', subarea: 'sub-arte-escrita', musa: 'caliope', campos: ESCRITA },
+  { id: 'roteiro', nome: 'Roteiro', grupo: 'escrita', subarea: 'sub-arte-escrita', musa: 'caliope', campos: ESCRITA },
+  { id: 'letra', nome: 'Letra de música', grupo: 'escrita', subarea: 'sub-arte-escrita', musa: 'erato', campos: ESCRITA },
 ];
 export const tipoDe = (id: string): TipoDeArte => TIPOS.find(tipo => tipo.id === id) ?? TIPOS[0];
 
@@ -144,18 +144,20 @@ export const TIPOS_DE_SESSAO: readonly { id: TipoDeSessao; nome: string; dica: s
   { id: 'criacao', nome: 'Criação', dica: 'Autoral, improviso, composição livre' },
   { id: 'ensaio', nome: 'Ensaio', dica: 'De grupo ou de preparação de um evento' },
 ];
-/** Onde cabe a parte de fora de Fogo (a secundária) quando a pessoa troca a sugestão. */
+/** Os destinos dos 30% de fora de Fogo, com o nome que a folha da sessão mostra. Saúde Física e Casa só nas sessões antigas. */
 export const SECUNDARIAS = [
-  { id: AREA_SAUDE_FISICA, nome: 'Saúde Física' }, { id: AREA_CASA, nome: 'Casa' }, { id: AREA_EMOCOES, nome: 'Emoções' }, { id: AREA_ESTUDOS_DO_ATELIE, nome: 'Estudos' },
+  { id: AREA_TECNICA, nome: 'Terra · Técnica' }, { id: AREA_EMOCOES, nome: 'Água · Emoções' }, { id: AREA_ESTUDOS_DO_ATELIE, nome: 'Ar · Estudos' },
+  { id: AREA_SAUDE_FISICA, nome: 'Terra · Saúde Física' }, { id: AREA_CASA, nome: 'Terra · Casa' },
 ] as const;
 
 /** Uma sessão de arte num dia. Subárea e sugestão ficam como na marcação: não se recalculam depois. */
 export interface RegistroDeSessao {
   id: string; kind: 'sessao'; paiId: string; dia: string; tipo: TipoDeSessao; minutos: number;
   obraId?: string; /** O tópico do plano trabalhado (opcional). */ topicoId?: string; /** O evento que o ensaio prepara (opcional). */ eventoId?: string; foco?: string;
-  /** A secundária escolhida; sem ela vale a sugestão do tipo de sessão e da arte. */ secundaria?: string;
+  /** A atividade escolhida na folha (`lib/atelie/atividades.ts`); ela diz o tipo. Sessões antigas não têm. */ atividade?: string;
+  /** A secundária escolhida à mão, só nas sessões de antes de 19/12/2026; as novas seguem o tipo. */ secundaria?: string;
   /** A subárea de Fogo da arte no momento do registro. */ subarea: string;
-  /** A sugestão da prática técnica da arte no momento do registro. */ pratica: typeof AREA_SAUDE_FISICA | typeof AREA_CASA;
+  /** O destino da prática técnica no momento do registro: Técnica desde 19/12/2026; Saúde Física ou Casa nas antigas. */ pratica: string;
 }
 export type RegistroDoAtelie = RegistroDeSessao;
 
