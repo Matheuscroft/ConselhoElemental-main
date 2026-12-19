@@ -3,17 +3,9 @@
  * astrolábio. O resto fica quieto: linhas finas e listas, sem cartões.
  */
 .astro { max-width: 640px; margin: 0 auto; padding: 4px 0 24px; --latao: rgb(var(--el-gold)); --fio: rgb(var(--el-muted) / .22); }
-/* O topo do padrão dos módulos: o caminho de volta, o nome em Cinzel e o filete. */
-.astro-topo { margin: 8px 0 0; }
-.astro-topo h1 { margin: 0 0 4px; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.15; letter-spacing: .08em; text-transform: uppercase; }
-.astro-topo p { margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
-/* As quatro leituras numa linha só, em latão, como as abas da Maré. */
-.astro .astro-abas { width: 100%; height: auto; display: flex; gap: 4px; padding: 4px; border-radius: 16px; border: 1px solid rgb(var(--el-gold) / .25); background: rgb(var(--el-canvas) / .6); }
-.astro .astro-abas [role="tab"] { flex: 1 1 auto; min-height: 44px; height: auto; padding: 4px 6px; border: 0; border-radius: 12px; line-height: 1.2; color: rgb(var(--el-muted)); font-family: var(--ds-font-body); font-size: var(--ds-text-small); font-weight: 600; box-shadow: none; }
-/* O tema pinta toda aba ativa com !important; aqui ela ganha o latão das abas da Maré. */
-.astro .astro-abas [role="tab"][data-state="active"] { color: rgb(var(--el-text)); background: linear-gradient(180deg, rgb(var(--el-gold) / .28), rgb(var(--el-gold) / .1)) !important; box-shadow: none; }
 .astro-aba { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 12px; }
 .astro h2 { font: 500 var(--ds-text-lead)/1.45 var(--ds-font-heading); margin: 0 0 10px; }
+.astro h2.ds-titulo-ornado { font: 600 var(--ds-text-small)/1.3 var(--ds-font-heading); margin: 0 0 14px; }
 .astro p { line-height: 1.65; margin: 0; }
 .astro-nota { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); max-width: 70ch; }
 .astro-aviso { font-size: var(--ds-text-small); padding: 12px 14px; border-left: 2px solid var(--latao); background: rgb(var(--el-gold) / .07); border-radius: 0 10px 10px 0; }
@@ -43,7 +35,23 @@
 /* A roda é a peça de destaque: um halo de latão por trás, como a lâmpada sobre o instrumento. */
 .astro-heroi { display: grid; justify-items: center; gap: 10px; padding-block: 4px; background: radial-gradient(closest-side, rgb(var(--el-gold) / .12), transparent); }
 .astro-heroi .astro-roda { inline-size: 100%; }
-.astro-roda svg { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
+.astro-roda-instrumento { position: relative; max-width: 520px; margin: 0 auto; }
+.astro-roda svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* Um astrolábio de latão: ao abrir, gira até o lugar e os astros acendem um a um; a rede segue girando devagar. */
+.astro-roda-trono-gema { fill: rgb(var(--el-canvas)); stroke: #f0dca8; stroke-width: .8; }
+.astro-roda-corpo { transform-box: fill-box; transform-origin: center; animation: astro-girar calc(var(--ds-duration-conjure) * 2) var(--ds-ease) both; }
+/* A rede cobre o círculo de dentro (raio 92 de 180, centro a 214 de 394 na altura). */
+.astro-roda .astro-roda-rete { position: absolute; left: 24.444%; top: 30.964%; width: 51.111%; height: auto; aspect-ratio: 1; pointer-events: none; will-change: transform; animation: astro-surgir calc(var(--ds-duration-conjure) * 2) var(--ds-ease) both, astro-rede calc(var(--ds-duration-conjure) * 250) linear infinite; }
+.astro-roda-rete-ecliptica { fill: none; stroke: rgb(var(--el-gold) / .22); stroke-width: .8; }
+.astro-roda-rete-ponteiro { fill: none; stroke: rgb(var(--el-gold) / .2); stroke-width: 1; stroke-linecap: round; }
+.astro-roda-rete-eixo { fill: rgb(var(--el-canvas)); stroke: rgb(var(--el-gold) / .6); stroke-width: 1.2; }
+.astro-roda [data-astro] { transform-box: fill-box; transform-origin: center; animation: astro-acender var(--ds-duration-settle) var(--ds-ease) both; animation-delay: calc(var(--ds-duration-conjure) + var(--i, 0) * var(--ds-duration-press) / 2); }
+.astro-roda[data-parada] :is(.astro-roda-corpo, .astro-roda-rete, [data-astro]) { animation-play-state: paused; }
+@keyframes astro-girar { from { rotate: -32deg; opacity: .3; } to { rotate: 0deg; opacity: 1; } }
+@keyframes astro-rede { to { rotate: 360deg; } }
+@keyframes astro-surgir { from { opacity: 0; } }
+@keyframes astro-acender { from { opacity: 0; scale: .5; } to { opacity: 1; scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .astro-roda-corpo, .astro-roda .astro-roda-rete, .astro-roda [data-astro] { animation: none; } }
 .astro-roda-disco { fill: rgb(var(--el-canvas) / .82); stroke: var(--latao); stroke-width: 1.5; }
 .astro-roda-signo { stroke: rgb(var(--el-gold) / .45); stroke-width: .8; fill: var(--element-fogo); fill-opacity: .13; }
 .astro-roda-signo[data-elemento="terra"] { fill: var(--element-terra); }
@@ -96,6 +104,14 @@
 .astro-casas button { width: 100%; min-height: 52px; display: grid; align-content: center; text-align: left; padding: 6px 4px; font-size: var(--ds-text-small); font-variant-numeric: tabular-nums; }
 .astro-casas button > span:first-child { color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
 .astro-casas button > span:last-child { display: inline-flex; align-items: center; gap: 6px; }
+/* Os astros como casas de inventário: o símbolo emoldurado, o nome em Cinzel e onde está. */
+.astro-casas-de-astro { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 18px 8px; }
+.astro-casas-de-astro button { inline-size: 100%; display: grid; justify-items: center; align-content: start; gap: 3px; padding: 8px 2px 6px; text-align: center; border-radius: 12px; }
+.astro-casas-de-astro .ds-slot { margin-block-end: 12px; transition: box-shadow var(--ds-duration-feedback) var(--ds-ease); }
+.astro-casas-de-astro button:hover .ds-slot, .astro-casas-de-astro button:focus-visible .ds-slot { box-shadow: inset 0 0 0 1px rgb(0 0 0 / .55), 0 0 0 1px #f0dca8, 0 0 0 3px rgb(var(--el-canvas)), 0 0 0 4px rgb(var(--el-gold) / .7), 0 0 18px rgb(var(--el-gold) / .35); }
+.astro-casa-nome { font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-small); line-height: 1.25; }
+.astro-casa-valor { display: block; font-size: var(--ds-text-micro); line-height: 1.35; color: var(--latao); font-variant-numeric: tabular-nums; }
+.astro-casas-de-astro small { font-size: var(--ds-text-micro); line-height: 1.35; color: rgb(var(--el-muted)); }
 .astro-mudancas li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 4px; font-size: var(--ds-text-small); }
 .astro-mudancas time { color: rgb(var(--el-muted)); text-align: right; white-space: nowrap; }
 
@@ -113,7 +129,14 @@
 
 /* ---------- Lua de hoje ---------- */
 .astro-lua { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 18px; }
-.astro-lua > svg { width: 96px; height: 96px; }
+/* O selo da Lua: o disco num aro de latão com halo frio, e o signo num selo redondo embaixo. */
+.astro-lua-selo { position: relative; inline-size: 96px; block-size: 96px; border-radius: 50%; box-shadow: 0 0 0 2px #9c7f45, 0 0 0 4px rgb(var(--el-canvas)), 0 0 0 5px rgb(var(--el-gold) / .4), 0 0 28px rgb(200 214 240 / .22); }
+.astro-lua-selo > svg { display: block; inline-size: 100%; block-size: 100%; border-radius: 50%; }
+/* Relevo da Lua: mares escuros, a curva da esfera e a luz que vem do lado aceso. Desenho próprio, só gradientes. */
+.astro-lua-selo::before { content: ""; position: absolute; inset: 1px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 36% 34%, rgb(40 44 60 / .22) 0 9%, transparent 10%), radial-gradient(circle at 58% 56%, rgb(40 44 60 / .18) 0 13%, transparent 14%), radial-gradient(circle at 44% 72%, rgb(40 44 60 / .16) 0 6%, transparent 7%), radial-gradient(circle at 70% 30%, rgb(40 44 60 / .14) 0 5%, transparent 6%), radial-gradient(circle at 28% 58%, rgb(40 44 60 / .12) 0 4%, transparent 5%);
+  box-shadow: inset -10px -12px 22px rgb(0 0 0 / .45), inset 5px 6px 12px rgb(255 250 235 / .14); }
+.astro-lua-selo .astro-lua-signo { bottom: -10px; min-inline-size: 24px; block-size: 24px; }
 .astro-lua h2 { margin-bottom: 4px; }
 .astro-lua p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--ds-text-small); }
 
@@ -176,12 +199,16 @@
 .astro input[maxlength] { width: 100%; }
 
 /* Dicas do dia */
-.astro-dicas { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.astro-dica { --astro-tom: rgb(var(--el-gold)); display: grid; gap: 2px; padding: 12px 14px; border-left: 2px solid var(--astro-tom); background: rgb(var(--el-gold) / .05); border-radius: 0 10px 10px 0; }
+/* As dicas como entradas do diário de missões: um losango na cor do tom, o título em Cinzel e um fio entre elas. */
+.astro-dicas { list-style: none; margin: 0; padding: 0; display: grid; }
+.astro-dica { --astro-tom: rgb(var(--el-gold)); position: relative; display: grid; gap: 2px; padding: 14px 0 14px 26px; }
+.astro-dica + .astro-dica { border-top: 1px solid var(--fio); }
+.astro-dica::before { content: ""; position: absolute; left: 3px; top: 21px; inline-size: 10px; block-size: 10px; rotate: 45deg; border: 1px solid var(--astro-tom); background: radial-gradient(circle, var(--astro-tom) 0 35%, transparent 40%); box-shadow: 0 0 10px var(--astro-tom); }
+.astro-dica strong { font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-body); line-height: 1.35; }
 .astro-dica[data-tom='cuidado'] { --astro-tom: var(--element-fogo); }
 .astro-dica[data-tom='fluxo'] { --astro-tom: var(--element-agua); }
 .astro-dica strong { color: var(--astro-tom); }
-.astro-dica small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.astro-dica small { font-size: var(--ds-text-micro); letter-spacing: .04em; color: rgb(var(--el-muted)); }
 .astro-dica p { margin: 4px 0 0; font-size: var(--ds-text-small); }
 .astro-ciclo { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 4px; text-align: left; background: none; border: 0; border-top: 1px solid var(--fio); border-bottom: 1px solid var(--fio); color: inherit; cursor: pointer; }
 .astro-ciclo span { display: grid; gap: 2px; }

@@ -3,39 +3,34 @@ import type { Posicao } from '@/lib/astrologia/astros';
 import type { PontoExtra } from '@/lib/astrologia/pontos';
 import { ASPECTOS, type Aspecto, type CorpoComAspecto, type TipoDeAspecto } from '@/lib/astrologia/aspectos';
 import { SIGNOS, textoDoGrau, grauNoSigno } from '@/lib/astrologia/zodiaco';
-import { GlifoAspecto, GlifoAstro, GlifoCorpo, GlifoPonto, GlifoSigno } from './Glifos';
+import { GlifoAspecto, GlifoAstro, GlifoCorpo, GlifoPonto } from './Glifos';
 import { itemDoAspecto, itemDoAstro, itemDoPontoExtra, textoDoOrbe, tituloDoAspecto, type Item } from './itens';
 
 export function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
   const id = useId();
-  return <section className="astro-secao" aria-labelledby={id}><h2 id={id}>{titulo}</h2>{children}</section>;
+  return <section className="astro-secao ds-moldura" aria-labelledby={id}><h2 id={id} className="ds-titulo-ornado">{titulo}</h2>{children}</section>;
 }
 
 type AstroDaLista = Posicao & { casa?: number | null; signosPossiveis?: [number, number] | null };
 
+/** Cada astro numa casa de inventário: o símbolo emoldurado, o nome e onde está. "R" no selo é retrógrado. */
+function Casa({ glifo, nome, longitude, retrogrado, detalhe, onClick }: { glifo: ReactNode; nome: string; longitude: number; retrogrado?: boolean; detalhe?: ReactNode; onClick: () => void }) {
+  const { nome: signoNome } = grauNoSigno(longitude);
+  return <li><button type="button" onClick={onClick}>
+    <span className="ds-slot" aria-hidden="true">{glifo}{retrogrado && <b className="ds-slot-selo">R</b>}</span>
+    <span className="astro-casa-nome">{nome}{retrogrado && <span className="sr-only">, retrógrado</span>}</span>
+    <span className="astro-casa-valor">{textoDoGrau(longitude)} {signoNome}</span>
+    {detalhe && <small>{detalhe}</small>}
+  </button></li>;
+}
+
 export function ListaDeAstros({ astros, pontos = [], itemDe = itemDoAstro, onAbrir }: { astros: readonly AstroDaLista[]; pontos?: readonly PontoExtra[]; itemDe?: typeof itemDoAstro; onAbrir: (item: Item) => void }) {
-  return <ul className="astro-lista">{astros.map(astro => {
-    const { signo, nome } = grauNoSigno(astro.longitude);
-    return <li key={astro.id}><button type="button" onClick={() => onAbrir(itemDe(astro))}>
-      <GlifoAstro astro={astro.id} />
-      <span className="astro-lista-nome">{astro.nome}{astro.retrogrado && <small>retrógrado</small>}</span>
-      <span className="astro-lista-valor">
-        <span><GlifoSigno signo={signo} size={15} />{textoDoGrau(astro.longitude)} {nome}</span>
-        {astro.signosPossiveis ? <small>mudou de signo nesse dia: {SIGNOS[astro.signosPossiveis[0]]} ou {SIGNOS[astro.signosPossiveis[1]]}</small>
-          : astro.casa ? <small>casa {astro.casa}</small> : null}
-      </span>
-    </button></li>;
-  })}{pontos.map(ponto => {
-    const { signo, nome } = grauNoSigno(ponto.longitude);
-    return <li key={ponto.id}><button type="button" onClick={() => onAbrir(itemDoPontoExtra(ponto))}>
-      <GlifoPonto ponto={ponto.id} />
-      <span className="astro-lista-nome">{ponto.nome}{ponto.retrogrado && <small>retrógrado</small>}</span>
-      <span className="astro-lista-valor">
-        <span><GlifoSigno signo={signo} size={15} />{textoDoGrau(ponto.longitude)} {nome}</span>
-        {ponto.casa ? <small>casa {ponto.casa}</small> : null}
-      </span>
-    </button></li>;
-  })}</ul>;
+  return <ul className="astro-casas-de-astro">{astros.map(astro => <Casa key={astro.id} glifo={<GlifoAstro astro={astro.id} size={26} />} nome={astro.nome}
+    longitude={astro.longitude} retrogrado={astro.retrogrado} onClick={() => onAbrir(itemDe(astro))}
+    detalhe={astro.signosPossiveis ? `mudou de signo nesse dia: ${SIGNOS[astro.signosPossiveis[0]]} ou ${SIGNOS[astro.signosPossiveis[1]]}` : astro.casa ? `casa ${astro.casa}` : undefined} />)}
+  {pontos.map(ponto => <Casa key={ponto.id} glifo={<GlifoPonto ponto={ponto.id} size={26} />} nome={ponto.nome}
+    longitude={ponto.longitude} retrogrado={ponto.retrogrado} onClick={() => onAbrir(itemDoPontoExtra(ponto))}
+    detalhe={ponto.casa ? `casa ${ponto.casa}` : undefined} />)}</ul>;
 }
 
 const GRUPOS_DE_ASPECTO: readonly { tipos: TipoDeAspecto[]; rotulo: string }[] = [

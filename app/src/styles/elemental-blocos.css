@@ -432,3 +432,41 @@
 .dica-de-uso > svg { flex: none; color: rgb(var(--el-gold)); }
 .dica-de-uso p { flex: 1; min-width: 0; margin: 0; }
 .dica-de-uso button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: rgb(var(--el-muted)); cursor: pointer; }
+
+/* ---------- Peças no estilo do guia de Hogwarts Legacy (19/12/2026) ----------
+ * Moldura: painel azul-noite com filete duplo de latão e um losango em cada canto, como os painéis de item.
+ * Título ornado: o nome da seção no centro, entre dois fios que terminam em losango.
+ * Casa (slot): o quadrado emoldurado do inventário, com um selo redondo de latão embaixo.
+ * Feitas para o Astrolábio e pensadas para os formulários e listas do resto do app. */
+:is(.ds-moldura, .ds-titulo-ornado, .ds-topo-guia) { --ds-losango: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0 10 5 5 10 0 5Z' fill='%23d9bb74'/%3E%3Cpath d='M5 3 7 5 5 7 3 5Z' fill='%23111a29'/%3E%3C/svg%3E"); }
+.ds-moldura {
+  position: relative; min-width: 0; padding: 20px 16px 18px; border: 1px solid rgb(var(--el-gold) / .5); border-radius: 0;
+  background: linear-gradient(180deg, rgb(24 34 54 / .86), rgb(12 18 31 / .92));
+  box-shadow: inset 0 0 0 3px rgb(var(--el-canvas) / .85), inset 0 0 0 4px rgb(var(--el-gold) / .2), 0 12px 28px rgb(0 0 0 / .32);
+}
+.ds-moldura::before, .ds-moldura::after { content: ""; position: absolute; inset-inline: -5px; block-size: 10px; pointer-events: none; background: var(--ds-losango) left center / 10px 10px no-repeat, var(--ds-losango) right center / 10px 10px no-repeat; }
+.ds-moldura::before { top: -5px; }
+.ds-moldura::after { bottom: -5px; }
+.ds-titulo-ornado { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-small); line-height: 1.3; letter-spacing: .14em; text-transform: uppercase; text-align: center; color: rgb(var(--el-gold)); }
+/* Os fios terminam num losango junto do nome. */
+:is(.ds-titulo-ornado, .ds-topo-guia h1)::before, :is(.ds-titulo-ornado, .ds-topo-guia h1)::after { content: ""; flex: 1; min-inline-size: 16px; block-size: 8px; background: var(--ds-losango) right center / 8px 8px no-repeat, linear-gradient(90deg, transparent, rgb(var(--el-gold) / .6)) left center / calc(100% - 10px) 1px no-repeat; }
+:is(.ds-titulo-ornado, .ds-topo-guia h1)::after { background: var(--ds-losango) left center / 8px 8px no-repeat, linear-gradient(270deg, transparent, rgb(var(--el-gold) / .6)) right center / calc(100% - 10px) 1px no-repeat; }
+/* Topo de guia: o nome do módulo no centro, entre fios com losango, e o subtítulo embaixo. */
+.ds-topo-guia { margin: 8px 0 18px; text-align: center; }
+.ds-topo-guia h1 { display: flex; align-items: center; gap: 14px; margin: 0 0 4px; font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-fluid-title); line-height: 1.15; letter-spacing: .1em; text-transform: uppercase; color: rgb(var(--el-text)); text-shadow: 0 0 18px rgb(var(--el-gold) / .25); }
+.ds-topo-guia p { margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+/* Abas de guia: os nomes em Cinzel entre losangos, a ativa em ouro sobre um fio de latão, como o índice do guia de campo.
+   O tema pinta toda aba ativa com !important, por isso o fundo e a sombra aqui também levam. */
+.ds-abas-guia { display: flex; align-items: stretch; inline-size: 100%; block-size: auto; padding: 0; border: 0; border-block: 1px solid rgb(var(--el-gold) / .35); border-radius: 0; background: linear-gradient(180deg, transparent, rgb(var(--el-canvas) / .75)); }
+.ds-abas-guia > [role="tab"] { position: relative; flex: 1 1 auto; min-inline-size: 0; min-block-size: 48px; block-size: auto; padding: 6px 8px; border: 0; border-radius: 0; background: transparent !important; box-shadow: none !important; font-family: var(--ds-font-heading); font-weight: 700; font-size: var(--ds-text-micro); line-height: 1.25; letter-spacing: .05em; white-space: nowrap; color: rgb(var(--el-muted)); }
+.ds-abas-guia > [role="tab"] + [role="tab"]::before { content: ""; position: absolute; left: -3px; top: 50%; inline-size: 6px; block-size: 6px; translate: 0 -50%; rotate: 45deg; background: rgb(var(--el-gold) / .45); }
+.ds-abas-guia > [role="tab"]:hover { color: rgb(var(--el-text)); }
+.ds-abas-guia > [role="tab"][data-state="active"] { color: rgb(var(--el-gold)) !important; background: radial-gradient(70% 100% at 50% 100%, rgb(var(--el-gold) / .2), transparent 70%) !important; }
+.ds-abas-guia > [role="tab"][data-state="active"]::after { content: ""; position: absolute; inset-inline: 16%; bottom: -1px; block-size: 2px; background: var(--mat-latao-grad); }
+.ds-abas-guia > [role="tab"]:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: -2px; }
+.ds-slot {
+  position: relative; inline-size: 56px; block-size: 56px; display: grid; place-items: center; flex: none; border-radius: 0; color: var(--mat-latao);
+  background: radial-gradient(circle at 50% 30%, rgb(70 92 130 / .55), transparent 70%), linear-gradient(160deg, rgb(34 48 74), rgb(14 21 34));
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .55), 0 0 0 1px var(--mat-latao), 0 0 0 3px rgb(var(--el-canvas)), 0 0 0 4px rgb(var(--el-gold) / .3), 0 8px 16px rgb(0 0 0 / .4);
+}
+.ds-slot-selo { position: absolute; left: 50%; bottom: -9px; translate: -50% 0; min-inline-size: 18px; block-size: 18px; padding: 0 4px; display: grid; place-items: center; border-radius: 50%; font-size: var(--ds-text-micro); font-weight: 700; line-height: 1; color: #1b1508; background: var(--mat-latao-grad); box-shadow: var(--mat-latao-bisel); }

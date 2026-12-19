@@ -29,13 +29,12 @@ function Workspace() {
   return <>
     <div className="elemental-system astro">
       <nav aria-label="Navegação do Astrolábio"><Link className="ds-elo" to={areaHref('agua', 'area-espiritualidade')}><ArrowLeft size={16} aria-hidden="true" />Espiritualidade</Link></nav>
-      <header className="astro-topo">
+      <header className="ds-topo-guia">
         <h1>Astrolábio</h1>
         <p>Seu mapa de nascimento e o céu de hoje.</p>
       </header>
-      <div className="ds-filete" aria-hidden="true" />
       <Tabs value={aba} onValueChange={valor => setParams({ aba: valor }, { replace: true })}>
-        <TabsList className="astro-abas" aria-label="Leituras do Astrolábio">
+        <TabsList className="ds-abas-guia" aria-label="Leituras do Astrolábio">
           <TabsTrigger value="mapa">Meu mapa</TabsTrigger>
           <TabsTrigger value="ceu">Céu de hoje</TabsTrigger>
           <TabsTrigger value="transitos">Trânsitos</TabsTrigger>

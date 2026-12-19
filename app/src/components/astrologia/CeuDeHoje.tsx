@@ -51,10 +51,14 @@ export function CeuDeHoje() {
 
   return <div className="astro-aba">
     <section className="astro-lua" aria-label="A Lua agora">
-      <MoonDisc phaseAngle={lua.phaseAngle} waxing={lua.waxing} south={hemisferio === 'south'} />
+      {/* O selo da Lua: o disco da fase num aro de latão, com o signo num selo embaixo, como a casa de um item. */}
+      <div className="astro-lua-selo">
+        <MoonDisc phaseAngle={lua.phaseAngle} waxing={lua.waxing} south={hemisferio === 'south'} />
+        <span className="ds-slot-selo astro-lua-signo"><GlifoSigno signo={signoDaLua.signo} size={13} /></span>
+      </div>
       <div>
         <h2>Lua em {signoDaLua.nome}</h2>
-        <p><GlifoSigno signo={signoDaLua.signo} size={16} />{lua.name}, {Math.round(lua.illuminated * 100)}% iluminada</p>
+        <p>{lua.name}, {Math.round(lua.illuminated * 100)}% iluminada</p>
         <p className="astro-nota">{fases[0].name} em {diaEHora(fases[0].at)}</p>
       </div>
     </section>
