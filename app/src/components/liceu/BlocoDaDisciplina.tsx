@@ -4,6 +4,7 @@ import { AREAS_WITH_SUBAREAS } from '@/constants/areas-with-subareas';
 import { SITUACOES_DA_DISCIPLINA, horariosDe, periodosDe, type Curso, type Disciplina, type Esforco, type Horario, type Licao, type SituacaoDaDisciplina } from '@/lib/liceu/tipos';
 import type { TipoDeEncargo } from '@/lib/liceu/registros';
 import { operationalDateKey } from '@/lib/temporal/recurrence';
+import { minutosDaSemana } from '@/components/atelie/CartaoDaArte';
 import { minutosNaSemana } from '@/stores/app/idiomas';
 import { useAppStore } from '@/stores/appStore';
 import { DIAS, dataCurta, tempo, tentar } from './comum';
@@ -32,6 +33,7 @@ export function BlocoDaDisciplina({ curso, disciplina }: { curso: Curso; discipl
   const idioma = idiomas.find(item => item.id === disciplina.idiomaId);
   const artes = useAppStore(state => state.atelieItens).filter(item => item.kind === 'arte');
   const arte = artes.find(item => item.id === disciplina.arteId);
+  const sessoesDaArte = useAppStore(state => state.atelieRegistros);
 
   return <div className="liceu-form">
     <div className="liceu-duas">
@@ -61,7 +63,7 @@ export function BlocoDaDisciplina({ curso, disciplina }: { curso: Curso; discipl
         {idiomas.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}
       </select></label>}
     </div>
-    {arte && <small>As aulas dessa disciplina pagam aqui, 70% em Fogo › {arte.nome} e 30% em Estudos. O estudo e a prática se registram em <Link className="ds-elo" to={`/atelie/${arte.id}`}>{arte.nome}</Link>, que paga uma vez só.</small>}
+    {arte && <small>As aulas dessa disciplina pagam aqui, 70% em Fogo › {arte.nome} e 30% em Estudos. O estudo e a prática se registram em <Link className="ds-elo" to={`/atelie/${arte.id}`}>{arte.nome}</Link>, que paga uma vez só. Nesta semana: {tempo(minutosDaSemana(sessoesDaArte, arte.id))}.</small>}
     {idioma && <small>O estudo de {idioma.nome} se registra em <Link className="ds-elo" to={`/idiomas/${idioma.id}`}>Idiomas</Link>, que paga uma vez só. Nesta semana: {tempo(minutosNaSemana(habits, idioma.id))}.</small>}
 
     <details open={horarios.length === 0 && !licoes.length}>

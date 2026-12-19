@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { RecurrenceEditor } from '@/components/cycles/RecurrenceEditor';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { tentar } from '@/components/liceu/comum';
-import { GRUPOS, MUSAS, SITUACOES_DA_ARTE, TIPOS, musaDe, tipoDe, type Arte, type SituacaoDaArte } from '@/lib/atelie/tipos';
+import { ESFORCOS } from '@/components/liceu/JanelaDoCurso';
+import { GRUPOS, MUSAS, SITUACOES_DA_ARTE, TIPOS, musaDe, tipoDe, type Arte, type Esforco, type SituacaoDaArte } from '@/lib/atelie/tipos';
 import { useAppStore } from '@/stores/appStore';
 import type { RecurrenceConfig, RecurrenceType } from '@/types';
 import '@/pages/liceu.css';
@@ -24,7 +25,7 @@ export function JanelaDaArte({ aberta, arte, aoFechar, aoSalvar }: { aberta: boo
 function Formulario({ arte, aoSalvar }: { arte?: Arte; aoSalvar: (id: string) => void }) {
   const [tipo, setTipo] = useState(arte?.tipo ?? 'instrumento'), [nome, setNome] = useState(arte?.nome ?? '');
   const [musa, setMusa] = useState(arte?.musa ?? tipoDe(arte?.tipo ?? 'instrumento').musa ?? '');
-  const [situacao, setSituacao] = useState<SituacaoDaArte>(arte?.situacao ?? 'praticando');
+  const [situacao, setSituacao] = useState<SituacaoDaArte>(arte?.situacao ?? 'praticando'), [esforco, setEsforco] = useState<Esforco>(arte?.esforco ?? 1);
   const [agenda, setAgenda] = useState<{ type: RecurrenceType; config: RecurrenceConfig } | null>(arte?.dias?.length ? { type: 'WEEKLY', config: { daysOfWeek: arte.dias } } : null);
   const [minutos, setMinutos] = useState(String(arte?.minutos ?? 30)), [grupo, setGrupo] = useState(arte?.grupo ?? '');
   const [resumo, setResumo] = useState(arte?.resumoAnterior ?? ''), [campos, setCampos] = useState<Record<string, string>>(arte?.campos ?? {}), [erro, setErro] = useState('');
@@ -33,7 +34,7 @@ function Formulario({ arte, aoSalvar }: { arte?: Arte; aoSalvar: (id: string) =>
   const trocarTipo = (id: string) => { setTipo(id); setMusa(tipoDe(id).musa ?? ''); };
   const salvar = () => {
     const entrada = {
-      nome, tipo, situacao, esforco: arte?.esforco ?? 1, musa: musa || undefined, grupo, resumoAnterior: resumo, campos,
+      nome, tipo, situacao, esforco, musa: musa || undefined, grupo, resumoAnterior: resumo, campos,
       dias: agenda?.type === 'WEEKLY' ? agenda.config.daysOfWeek : undefined, minutos: Number(minutos),
     };
     let id = arte?.id ?? '';
@@ -52,6 +53,8 @@ function Formulario({ arte, aoSalvar }: { arte?: Arte; aoSalvar: (id: string) =>
     </select></label>
     <label>Situação<select value={situacao} onChange={e => setSituacao(e.target.value as SituacaoDaArte)}>{SITUACOES_DA_ARTE.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</select>
       <small>Pausar não pune nem avisa atraso.</small></label>
+    <label>Esforço da arte<select value={esforco} onChange={e => setEsforco(Number(e.target.value) as Esforco)}>{ESFORCOS.map((rotulo, i) => <option key={rotulo} value={i + 1}>{rotulo}</option>)}</select>
+      <small>Vale para os eventos do Palco, que já nascem com ele. A sessão de prática não muda.</small></label>
     <fieldset><legend>Dias de prática (opcional)</legend>
       {agenda ? <RecurrenceEditor value={agenda} onChange={setAgenda} /> : <button type="button" className="ds-elo" onClick={() => setAgenda({ type: 'WEEKLY', config: { daysOfWeek: [1, 3, 5] } })}>Escolher os dias</button>}
       {agenda && <button type="button" className="ds-elo" onClick={() => setAgenda(null)}>Sem dias marcados</button>}

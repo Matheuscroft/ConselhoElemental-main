@@ -188,3 +188,27 @@ test('tirar a arte leva os eventos e os encargos; a cópia de segurança guarda 
   assert.equal(s().atelieItens.length, 0);
   assert.equal(s().tasks.some(t => t.sourceRefId === e.id), false);
 });
+
+test('o esforço da arte se edita: os próximos eventos nascem com ele e a sessão paga igual', () => {
+  const { s, arte: a } = arte(fixture(), { esforco: 1 });
+  s().registrarSessao(a.id, { dia: DIA, tipo: 'pratica', minutos: 30 });
+  const ciclo = () => s().habits.find(h => h.sourceModule === 'modulo_atelie' && h.sourceRefId === a.id).completions[0].xpAwarded;
+  const antes = ciclo();
+  s().updateArte(a.id, { nome: a.nome, tipo: a.tipo, situacao: a.situacao, esforco: 5 });
+  assert.equal(s().atelieItens.find(i => i.id === a.id).esforco, 5);
+  assert.equal(s().addEvento(a.id, evento()).esforco, 5);
+  assert.equal(ciclo(), antes, 'a sessão não usa o esforço da arte');
+});
+
+test('com dois ofícios, o "foi trabalho" é lançado no que a pessoa escolheu', () => {
+  const { s, arte: a } = arte();
+  const novoOficio = texto => s().addOficio({ vinculo: 'conta-propria', profissao: { texto }, modalidade: 'presencial', diasPresenciais: [], naturezas: ['acao'], entrada: null, encerramento: null,
+    semana: Array.from({ length: 7 }, () => []), regime: 'flexivel', metaSemanalMinutos: 600, esforco: 3 });
+  const primeiro = novoOficio('Músico(a)'), segundo = novoOficio('Professor(a) de música');
+  const e = s().addEvento(a.id, evento({ dia: HOJE, hora: '20:00', foiTrabalho: true, minutos: 60 }));
+  s().lancarEventoNoOficio(e.id, segundo.id);
+  const feito = s().atelieItens.find(i => i.id === e.id);
+  assert.equal(feito.oficioId, segundo.id);
+  assert.equal(s().workShifts.find(t => t.id === feito.turnoId).oficioId, segundo.id);
+  assert.equal(s().workShifts.some(t => t.oficioId === primeiro.id), false);
+});

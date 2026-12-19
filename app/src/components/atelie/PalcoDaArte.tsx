@@ -16,7 +16,7 @@ export function PalcoDaArte({ arte }: { arte: Arte }) {
   const registros = useAppStore(state => state.atelieRegistros), oficios = useAppStore(state => state.workJobs);
   const quests = useAppStore(state => state.quests), projetos = useAppStore(state => state.projects);
   const hoje = dailyDateKey(new Date());
-  const [erro, setErro] = useState(''), [editando, setEditando] = useState<string | null>(null);
+  const [erro, setErro] = useState(''), [editando, setEditando] = useState<string | null>(null), [oficioEscolhido, setOficioEscolhido] = useState('');
   const [titulo, setTitulo] = useState(''), [tipo, setTipo] = useState<TipoDeEvento>('apresentacao'), [dia, setDia] = useState(hoje), [hora, setHora] = useState('');
   const [local, setLocal] = useState(''), [papel, setPapel] = useState<PapelNoEvento>('solo'), [minutos, setMinutos] = useState('60'), [esforco, setEsforco] = useState(String(arte.esforco));
   const [obras, setObras] = useState<ReadonlySet<string>>(new Set()), [projetoId, setProjetoId] = useState(''), [foiTrabalho, setFoiTrabalho] = useState(false);
@@ -24,6 +24,8 @@ export function PalcoDaArte({ arte }: { arte: Arte }) {
   const eventos = eventosDe(itens, arte.id), minhasObras = obrasDe(itens, arte.id);
   const aulas = aulasDoDia(liceu, hoje).filter(aula => aula.disciplina.arteId === arte.id);
   const ativos = oficios.filter(oficio => !oficio.encerramento);
+  const oficioDoLancamento = ativos.find(oficio => oficio.id === oficioEscolhido) ?? ativos[0];
+  const pedeOficio = eventos.some(evento => evento.foiTrabalho && !evento.turnoId);
   const concluido = (evento: Evento) => !!evento.encargoId && !!tarefas.find(task => task.id === evento.encargoId)?.isCompleted;
   const ensaios = (id: string) => registros.filter(registro => registro.kind === 'sessao' && registro.eventoId === id).reduce((soma, registro) => soma + registro.minutos, 0);
 
@@ -47,6 +49,8 @@ export function PalcoDaArte({ arte }: { arte: Arte }) {
       <small>Paga no Liceu</small>
     </li>)}</ul>}
 
+    {pedeOficio && ativos.length > 1 && <label>Lançar no ofício<select value={oficioDoLancamento.id} onChange={e => setOficioEscolhido(e.target.value)}>
+      {ativos.map(oficio => <option key={oficio.id} value={oficio.id}>{oficio.profissao.texto}{oficio.empresa ? ` · ${oficio.empresa}` : ''}</option>)}</select></label>}
     {eventos.length === 0 && <p className="liceu-nota">Nenhum evento marcado. Um show, uma mostra ou um recital entra aqui como encargo, com a data.</p>}
     <ul className="liceu-lista">{eventos.map(item => {
       const feito = concluido(item), passou = item.dia < hoje, preparo = ensaios(item.id);
@@ -63,7 +67,7 @@ export function PalcoDaArte({ arte }: { arte: Arte }) {
         <div className="liceu-marcas">
           {!item.foiTrabalho && !feito && item.encargoId && <button type="button" onClick={() => setErro(tentar(() => loja.completeTask(item.encargoId!, item.minutos)))}>Concluir</button>}
           {!item.foiTrabalho && feito && item.encargoId && <button type="button" onClick={() => loja.uncompleteTask(item.encargoId!)}>Desfazer</button>}
-          {item.foiTrabalho && !noOficio && ativos.length > 0 && <button type="button" onClick={() => setErro(tentar(() => loja.lancarEventoNoOficio(item.id, ativos[0].id)))}>Lançar no Ofício</button>}
+          {item.foiTrabalho && !noOficio && ativos.length > 0 && <button type="button" onClick={() => setErro(tentar(() => loja.lancarEventoNoOficio(item.id, oficioDoLancamento.id)))}>Lançar no Ofício</button>}
           {!feito && !noOficio && <button type="button" onClick={() => editar(item)}>Editar</button>}
           <button type="button" aria-label={`Apagar ${item.titulo}`} onClick={() => { if (window.confirm(`Apagar "${item.titulo}"?`)) setErro(tentar(() => loja.removerEvento(item.id))); }}>Apagar</button>
         </div>
