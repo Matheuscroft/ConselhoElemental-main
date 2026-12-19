@@ -5,6 +5,7 @@ import { IA_LIGADA, enviarDescricao } from '@/lib/alimentacao/enviar';
 import { daDescricao, type ItemDescrito } from '@/lib/alimentacao/ia';
 import { AccountConnectionContext } from '@/lib/backup/account-connection-context';
 import { ConsentimentoDaIA } from './ConsentimentoDaIA';
+import { Seletor } from '@/components/ui/Seletor';
 
 type Fala = {
   lang: string; interimResults: boolean; continuous: boolean;
@@ -73,20 +74,18 @@ export function Descrever({ fontes, aoLancar }: { fontes: Alimento[]; aoLancar: 
       {ouvindo ? <Square size={16} aria-hidden="true" /> : <Mic size={16} aria-hidden="true" />}{ouvindo ? 'Parar' : 'Falar'}</button>}
     {Reconhecimento() && <p className="caldeirao-dica">Ao falar, quem transforma a voz em texto é o navegador, no serviço dele.</p>}
     <ConsentimentoDaIA oQue="a descrição" marcado={concordo} aoMudar={setConcordo} />
-    <button type="button" className="ds-botao" disabled={!concordo || ocupado || !texto.trim()} onClick={() => void separar()}>Separar os alimentos</button>
+    <button type="button" className="ds-botao" data-tipo="primario" disabled={!concordo || ocupado || !texto.trim()} onClick={() => void separar()}>Separar os alimentos</button>
     <p className="caldeirao-dica" role="status">{aviso}</p>
     {linhas.length > 0 && <>
       <ul className="caldeirao-descritos">{linhas.map((linha, indice) => <li key={indice}>
         <span>{linha.dito || linha.nome}</span>
         {linha.opcoes.length
-          ? <><select aria-label={`Alimento para ${linha.nome}`} value={linha.escolhida} onChange={event => mudar(indice, { escolhida: event.target.value })}>
-            {linha.opcoes.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}
-            <option value="">Não lançar</option>
-          </select>
+          ? <><Seletor rotulo={`Alimento para ${linha.nome}`} value={linha.escolhida} onChange={valor => mudar(indice, { escolhida: valor })}
+            opcoes={[...linha.opcoes.map(item => ({ valor: item.id, rotulo: item.nome })), { valor: '', rotulo: 'Não lançar' }]} />
           <input inputMode="decimal" aria-label={`Quantidade de ${linha.nome} em gramas ou ml`} placeholder="g" value={linha.quantos} onChange={event => mudar(indice, { quantos: event.target.value })} /></>
           : <small>Não achei “{linha.nome}”. Lance pela busca ou só as calorias.</small>}
       </li>)}</ul>
-      <button type="button" className="ds-botao" disabled={!prontas.length} onClick={() => aoLancar(prontas)}>Lançar {prontas.length} {prontas.length === 1 ? 'item' : 'itens'}</button>
+      <button type="button" className="ds-botao" data-tipo="primario" disabled={!prontas.length} onClick={() => aoLancar(prontas)}>Lançar {prontas.length} {prontas.length === 1 ? 'item' : 'itens'}</button>
     </>}
   </div>;
 }

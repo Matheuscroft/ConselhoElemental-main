@@ -5,6 +5,7 @@ import { cursosDe, disciplinasDe } from '@/lib/liceu/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { tempo, tentar } from './comum';
 import '@/pages/liceu.css';
+import { Seletor } from '@/components/ui/Seletor';
 
 /** Os minutos de estudo de um dia, por disciplina. O ciclo é um só: os pontos saem da soma do dia. */
 export function EstudoDoDia({ date }: { date: Date }) {
@@ -24,10 +25,8 @@ export function EstudoDoDia({ date }: { date: Date }) {
       <button type="button" className="ds-elo" aria-label={`Apagar ${tempo(item.minutos)} de estudo`} onClick={() => useAppStore.getState().removerEstudo(item.id)}>Apagar</button>
     </li>)}</ul>}
     <form className="liceu-duas" onSubmit={evento => { evento.preventDefault(); setErro(tentar(() => useAppStore.getState().registrarEstudoDoLiceu(dia, disciplina || null, Number(minutos)))); }}>
-      <label>Disciplina<select value={disciplina} onChange={evento => setDisciplina(evento.target.value)}>
-        <option value="">Sem disciplina</option>
-        {grupos.map(grupo => <optgroup key={grupo.curso.id} label={grupo.curso.nome}>{grupo.disciplinas.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</optgroup>)}
-      </select></label>
+      <label>Disciplina<Seletor rotulo="Disciplina" value={disciplina} onChange={setDisciplina}
+        opcoes={[{ valor: '', rotulo: 'Sem disciplina' }, ...grupos.flatMap(grupo => grupo.disciplinas.map(item => ({ valor: item.id, rotulo: item.nome, detalhe: grupo.curso.nome })))]} /></label>
       <label>Minutos<input type="number" inputMode="numeric" min={1} max={1440} value={minutos} onChange={evento => setMinutos(evento.target.value)} /></label>
       <button type="submit" className="ds-botao" data-tipo="secundario">Registrar estudo</button>
     </form>

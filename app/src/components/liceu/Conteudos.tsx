@@ -5,6 +5,7 @@ import type { Anotacao, Disciplina, EstadoDoConteudo } from '@/lib/liceu/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { Colar } from './BlocoDaDisciplina';
 import { dataCurta, tentar } from './comum';
+import { Seletor } from '@/components/ui/Seletor';
 
 /** Os tópicos da disciplina e em que pé está cada um. */
 export function Conteudos({ disciplina }: { disciplina: Disciplina }) {
@@ -17,9 +18,8 @@ export function Conteudos({ disciplina }: { disciplina: Disciplina }) {
       {lista.map(item => <div key={item.id} className="liceu-linha liceu-conteudo">
         <span>{item.titulo}{item.proxima ? <small> · revisão {dataCurta(item.proxima)}</small> : null}</span>
         <span className="liceu-acoes">
-          <select aria-label={`Estado de ${item.titulo}`} value={item.estado} onChange={e => loja.estadoDoConteudo(item.id, e.target.value as EstadoDoConteudo)}>
-            {ESTADOS_DO_CONTEUDO.map(estado => <option key={estado.id} value={estado.id}>{estado.nome}</option>)}
-          </select>
+          <Seletor className="seletor-compacto" rotulo={`Estado de ${item.titulo}`} value={item.estado} onChange={valor => loja.estadoDoConteudo(item.id, valor as EstadoDoConteudo)}
+            opcoes={ESTADOS_DO_CONTEUDO.map(estado => ({ valor: estado.id, rotulo: estado.nome }))} />
           <button type="button" className="ds-elo" aria-label={`Apagar ${item.titulo}`} onClick={() => loja.removerConteudo(item.id)}>Apagar</button>
         </span>
       </div>)}

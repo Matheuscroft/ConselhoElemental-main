@@ -10,6 +10,7 @@ import { carregarTabelas, nomeDaTabela } from '@/lib/alimentacao/taco';
 import { useAppStore } from '@/stores/appStore';
 import { Descrever } from './Descrever';
 import { FormularioDeAlimento } from './FormularioDeAlimento';
+import { Seletor } from '@/components/ui/Seletor';
 
 type Item = Alimento & { origem: 'despensa' | 'receita' | 'taco' };
 const daDespensa = (item: Alimento): Item => ({ ...item, origem: item.receita ? 'receita' : 'despensa' });
@@ -136,7 +137,7 @@ export function Adicionar({ refeicao, dia, meta, aoFechar }: { refeicao: Refeica
         <label>Proteína em g (opcional)<input name="proteina" inputMode="decimal" /></label>
         <label>Nome (opcional)<input name="nome" maxLength={80} placeholder="Almoço fora" /></label>
         {erro && <p className="caldeirao-erro" role="alert">{erro}</p>}
-        <button type="submit" className="ds-botao">Lançar</button>
+        <button type="submit" className="ds-botao" data-tipo="primario">Lançar</button>
       </form>}
       {modo === 'novo' && <>
         {rascunho && <p className="caldeirao-aviso" role="status">{rascunho.nota}</p>}
@@ -179,18 +180,15 @@ function Quanto({ item, favorito, anterior, aoVoltar, aoLancar }: {
     <h3>{item.nome}</h3>
     <div className="caldeirao-quanto">
       <label>Quantidade<input inputMode="decimal" value={quantidade} onChange={event => setQuantidade(event.target.value)} /></label>
-      <label>Medida<select value={medida ?? ''} onChange={event => {
-        const nova = event.target.value === '' ? undefined : Number(event.target.value);
+      <label>Medida<Seletor rotulo="Medida" value={medida === undefined ? '' : String(medida)} onChange={valor => {
+        const nova = valor === '' ? undefined : Number(valor);
         setMedida(nova); setQuantidade(nova === undefined ? '100' : '1');
-      }}>
-        <option value="">{item.base === 'g' ? 'gramas' : 'ml'}</option>
-        {item.medidas.map((opcao, i) => <option key={i} value={i}>{opcao.nome} ({n(opcao.quantidade)} {item.base})</option>)}
-      </select></label>
+      }} opcoes={[{ valor: '', rotulo: item.base === 'g' ? 'gramas' : 'ml' }, ...item.medidas.map((opcao, i) => ({ valor: String(i), rotulo: opcao.nome, detalhe: `${n(opcao.quantidade)} ${item.base}` }))]} /></label>
     </div>
     <p className="caldeirao-previa" role="status">{previa
       ? `${n(previa.kcal)} kcal · P ${n(previa.proteina)} g · C ${n(previa.carbo)} g · G ${n(previa.gordura)} g` : ''}</p>
     {medida === undefined && <p className="caldeirao-dica">Uma balança de cozinha deixa o registro mais certeiro.</p>}
     {erro && <p className="caldeirao-erro" role="alert">{erro}</p>}
-    <button type="submit" className="ds-botao">Adicionar</button>
+    <button type="submit" className="ds-botao" data-tipo="primario">Adicionar</button>
   </form>;
 }

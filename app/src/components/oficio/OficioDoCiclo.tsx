@@ -27,7 +27,7 @@ export function OficioDoCiclo({ habit, date }: { habit: Habit; date: Date }) {
   if (folga) return <div className="oficio oficio-ciclo oficio-folga">
     <p className="oficio-janela">{previsto.feriado ? `Feriado: ${previsto.feriado}. Folga.` : `${MOTIVOS[previsto.motivo ?? 'folga']}. Folga.`}</p>
     <p className="oficio-dica">Sem trabalho previsto: nada para marcar e nada conta como falta. Se for trabalhar, é só avisar.</p>
-    {previsto.motivo === 'feriado' && <button type="button" className="ds-botao" onClick={() => {
+    {previsto.motivo === 'feriado' && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => {
       try { useAppStore.getState().addExcecao(oficio.id, { tipo: 'feriado', de: dia, ate: dia, trabalha: true, ...(previsto.feriado ? { nome: previsto.feriado } : {}) }); } catch { /* o dia já tem a exceção */ }
     }}>Eu trabalho hoje</button>}
     <Link className="ds-elo" to={`/oficio?id=${oficio.id}`}>Abrir o Ofício<ArrowUpRight size={14} aria-hidden="true" /></Link>

@@ -33,7 +33,7 @@ export function LerRotulo({ aoLer }: { aoLer: (rascunho: RascunhoDeAlimento) => 
   return <div className="caldeirao-form">
     <ConsentimentoDaIA oQue="a foto do rótulo" marcado={concordo} aoMudar={setConcordo} />
     <div className="caldeirao-acoes">
-      <button type="button" className="ds-botao" disabled={!concordo || lendo} onClick={() => arquivo.current?.click()}>Fotografar a tabela</button>
+      <button type="button" className="ds-botao" data-tipo="secundario" disabled={!concordo || lendo} onClick={() => arquivo.current?.click()}>Fotografar a tabela</button>
       <button type="button" className="ds-elo" onClick={() => setAberto(false)}>Cancelar</button>
     </div>
     <p className="caldeirao-dica" role="status">{aviso}</p>

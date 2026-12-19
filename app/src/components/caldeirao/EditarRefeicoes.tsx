@@ -23,7 +23,7 @@ export function EditarRefeicoes({ refeicoes }: { refeicoes: Refeicao[] }) {
     <p className="caldeirao-dica" role="status">{mensagem}</p>
     <div className="caldeirao-acoes">
       {lista.length < LIMITES_DO_LANCAMENTO.refeicoes && <button type="button" className="ds-elo" onClick={() => setLista(atual => [...atual, { id: crypto.randomUUID(), nome: 'Nova refeição', principal: false }])}>Acrescentar</button>}
-      <button type="submit" className="ds-botao">Salvar refeições</button>
+      <button type="submit" className="ds-botao" data-tipo="primario">Salvar refeições</button>
     </div>
   </form>;
 }

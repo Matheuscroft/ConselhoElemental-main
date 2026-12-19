@@ -6,6 +6,8 @@ import { operationalDateKey } from '@/lib/temporal/recurrence';
 import { useAppStore } from '@/stores/appStore';
 import { dataCurta, nota, numero, tentar } from './comum';
 import { avaliacoesDe } from './Desempenho';
+import { Seletor } from '@/components/ui/Seletor';
+import { CampoDeData } from '@/components/ui/CampoDeData';
 
 const TIPOS_DE_DATA = [
   { id: 'recesso', nome: 'Recesso (sem aula)' }, { id: 'ferias', nome: 'Férias (sem aula)' }, { id: 'sem-aula', nome: 'Ponto facultativo ou sem aula' }, { id: 'evento', nome: 'Evento (tem aula)' },
@@ -14,7 +16,7 @@ const TIPOS_DE_DATA = [
 /** O calendário acadêmico: o que vem, o que passou e o cadastro de datas. */
 export function CalendarioDoCurso({ curso }: { curso: Curso }) {
   const itens = useAppStore(state => state.liceuItens), tarefas = useAppStore(state => state.tasks);
-  const [erro, setErro] = useState('');
+  const [erro, setErro] = useState(''), [rodada, setRodada] = useState(0);
   const encargos = tarefas.flatMap(task => {
     const dia = operationalDateKey(task.dueDate ?? null);
     return task.sourceModule === 'modulo_liceu' && dia ? [{ id: task.id, titulo: task.title, dia, disciplinaId: task.sourceRefId ?? '' }] : [];
@@ -34,16 +36,16 @@ export function CalendarioDoCurso({ curso }: { curso: Curso }) {
     <div className="liceu-form">
       {proximas.length ? <ul className="liceu-lista" style={{ gap: 0 }}>{proximas.map(linha)}</ul> : <p className="liceu-nota">Nenhuma data pela frente.</p>}
       {passadas.length > 0 && <details><summary>Já passaram ({passadas.length})</summary><ul className="liceu-lista" style={{ gap: 0 }}>{passadas.map(linha)}</ul></details>}
-      <form className="liceu-duas" onSubmit={evento => {
+      <form key={rodada} className="liceu-duas" onSubmit={evento => {
         evento.preventDefault();
-        const formulario = evento.currentTarget, dados = new FormData(formulario), de = String(dados.get('de'));
+        const dados = new FormData(evento.currentTarget), de = String(dados.get('de'));
         const falha = tentar(() => useAppStore.getState().addRecesso(curso.id, { nome: String(dados.get('nome')), de, ate: String(dados.get('ate')) || de, tipo: String(dados.get('tipo')) as Recesso['tipo'] }));
-        setErro(falha); if (!falha) formulario.reset();
+        setErro(falha); if (!falha) setRodada(atual => atual + 1);
       }}>
-        <label>O que é<select name="tipo" defaultValue="recesso">{TIPOS_DE_DATA.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</select></label>
+        <label>O que é<Seletor rotulo="O que é" name="tipo" defaultValue="recesso" opcoes={TIPOS_DE_DATA.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
         <label>Nome<input name="nome" maxLength={60} placeholder="Semana de provas…" /></label>
-        <label>De<input name="de" type="date" required /></label>
-        <label>Até<input name="ate" type="date" /></label>
+        <label>De<CampoDeData rotulo="De" name="de" required /></label>
+        <label>Até<CampoDeData rotulo="Até" name="ate" /></label>
         <button type="submit" className="ds-botao" data-tipo="secundario">Pôr no calendário</button>
       </form>
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}
@@ -68,9 +70,8 @@ export function RegrasDeAprovacao({ curso }: { curso: Curso }) {
         {campo('Nota máxima', 'notaMaxima')}
         {campo('Média para passar', 'mediaMinima')}
         {campo('Frequência mínima (%)', 'frequenciaMinima')}
-        <label>Recuperação<select value={regras.recuperacao} onChange={e => salvar({ recuperacao: e.target.value === 'substitui' ? 'substitui' : 'media' })}>
-          <option value="media">Faz média com a nota</option><option value="substitui">Substitui a média, se for maior</option>
-        </select></label>
+        <label>Recuperação<Seletor rotulo="Recuperação" value={regras.recuperacao} onChange={valor => salvar({ recuperacao: valor === 'substitui' ? 'substitui' : 'media' })}
+          opcoes={[{ valor: 'media', rotulo: 'Faz média com a nota' }, { valor: 'substitui', rotulo: 'Substitui a média, se for maior' }]} /></label>
         {regras.recuperacao === 'media' && campo('Média depois da recuperação', 'mediaAposRecuperacao')}
       </div>
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}

@@ -4,6 +4,8 @@ import { entradaEscrita, saidaDoEsquecido, saidaEscrita, sugerirEntrada, sugerir
 import { useAppStore } from '@/stores/appStore';
 import { continuarTurno } from './vigia-do-ponto';
 import '@/pages/oficio.css';
+import { CampoDeData } from '@/components/ui/CampoDeData';
+import { CarrosselDeHora } from '@/components/ui/CarrosselDeHora';
 
 const doisDigitos = (valor: number) => String(valor).padStart(2, '0');
 const relogio = (segundos: number) => `${doisDigitos(Math.floor(segundos / 3600))}:${doisDigitos(Math.floor(segundos % 3600 / 60))}:${doisDigitos(segundos % 60)}`;
@@ -15,15 +17,15 @@ type Pergunta = { acao: 'entrar' | 'sair'; previsto: Date; toque: Date; sentido:
 function Confirmacao({ pergunta, aoEscolher, aoEscrever, aoCancelar }: { pergunta: Pergunta; aoEscolher: (quando: Date) => void; aoEscrever: (texto: string) => void; aoCancelar: () => void }) {
   const id = useId(), [outro, setOutro] = useState('');
   const entrando = pergunta.acao === 'entrar';
-  const previsto = <button key="previsto" type="button" className={pergunta.sentido === 'tarde' ? 'ds-botao' : 'ds-elo'} onClick={() => aoEscolher(pergunta.previsto)}>{entrando ? 'Comecei' : 'Saí'} às {hora(pergunta.previsto)} (previsto)</button>;
-  const agora = <button key="agora" type="button" className={pergunta.sentido === 'cedo' ? 'ds-botao' : 'ds-elo'} onClick={() => aoEscolher(pergunta.toque)}>{entrando ? 'Comecei' : 'Saí'} agora ({hora(pergunta.toque)})</button>;
+  const previsto = <button key="previsto" type="button" className={pergunta.sentido === 'tarde' ? 'ds-botao' : 'ds-elo'} data-tipo={pergunta.sentido === 'tarde' ? 'primario' : undefined} onClick={() => aoEscolher(pergunta.previsto)}>{entrando ? 'Comecei' : 'Saí'} às {hora(pergunta.previsto)} (previsto)</button>;
+  const agora = <button key="agora" type="button" className={pergunta.sentido === 'cedo' ? 'ds-botao' : 'ds-elo'} data-tipo={pergunta.sentido === 'cedo' ? 'primario' : undefined} onClick={() => aoEscolher(pergunta.toque)}>{entrando ? 'Comecei' : 'Saí'} agora ({hora(pergunta.toque)})</button>;
   return <div className="oficio-confirmacao" role="group" aria-labelledby={`${id}-pergunta`}>
     <p id={`${id}-pergunta`} className="oficio-janela">{entrando ? 'Quando você começou?' : 'Quando você saiu?'}</p>
     {/* Quem saiu antes provavelmente saiu agora; quem tocou depois provavelmente esqueceu. */}
     <div className="oficio-ponto-botoes">{pergunta.sentido === 'cedo' ? [agora, previsto] : [previsto, agora]}</div>
-    <label>Outro horário<input type="time" value={outro} onChange={evento => setOutro(evento.target.value)} /></label>
+    <div className="oficio-campo"><span>Outro horário</span><CarrosselDeHora rotulo="Outro horário" value={outro} onChange={setOutro} /></div>
     <div className="oficio-ponto-botoes">
-      {outro && <button type="button" className="ds-botao" onClick={() => aoEscrever(outro)}>Usar {outro}</button>}
+      {outro && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoEscrever(outro)}>Usar {outro}</button>}
       <button type="button" className="ds-elo" onClick={aoCancelar}>Cancelar</button>
     </div>
   </div>;
@@ -35,18 +37,19 @@ const dataEHora = (data: string | Date) => new Date(data).toLocaleString('pt-BR'
 function TurnoEsquecido({ entrada, caso, aoSair, aoEscrever, aoContinuar, aoDescartar }: {
   entrada: string; caso: Esquecido; aoSair: (quando: Date) => void; aoEscrever: (texto: string) => void; aoContinuar: () => void; aoDescartar: () => void;
 }) {
-  const id = useId(), [outro, setOutro] = useState(''), [descartando, setDescartando] = useState(false);
+  const id = useId(), [dia, setDia] = useState(() => entrada.slice(0, 10)), [horario, setHorario] = useState(''), [descartando, setDescartando] = useState(false);
+  const outro = horario ? `${dia}T${horario}` : '';
   const previsto = caso.previsto;
   return <div className="oficio-confirmacao" role="group" aria-labelledby={`${id}-pergunta`}>
     <p id={`${id}-pergunta`} className="oficio-janela">Quando você saiu?</p>
     <p className="oficio-dica">O turno de {dataEHora(entrada)} ficou aberto. Nada é contado até você responder.</p>
     <div className="oficio-ponto-botoes">
-      {previsto && <button type="button" className="ds-botao" onClick={() => aoSair(previsto)}>Saí às {hora(previsto)} (previsto)</button>}
+      {previsto && <button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoSair(previsto)}>Saí às {hora(previsto)} (previsto)</button>}
       {caso.podeContinuar && <button type="button" className="ds-elo" onClick={aoContinuar}>Ainda estou trabalhando</button>}
     </div>
-    <label>Outro dia e hora<input type="datetime-local" value={outro} onChange={evento => setOutro(evento.target.value)} /></label>
+    <div className="oficio-campo"><span>Outro dia e hora</span><div className="oficio-dia-e-hora"><CampoDeData rotulo="Dia da saída" required value={dia} onChange={setDia} /><CarrosselDeHora rotulo="Hora da saída" value={horario} onChange={setHorario} /></div></div>
     <div className="oficio-ponto-botoes">
-      {outro && <button type="button" className="ds-botao" onClick={() => aoEscrever(outro)}>Usar esse horário</button>}
+      {outro && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoEscrever(outro)}>Usar esse horário</button>}
       <button type="button" className="ds-elo" onClick={() => descartando ? aoDescartar() : setDescartando(true)}>{descartando ? 'Confirmar: apagar o turno' : 'Descartar o turno'}</button>
     </div>
   </div>;
@@ -109,10 +112,10 @@ export function PontoDoOficio({ oficioId }: { oficioId: string }) {
     {pergunta
       ? <Confirmacao pergunta={pergunta} aoEscolher={quando => registrar(pergunta.acao, quando)} aoEscrever={escrever} aoCancelar={() => { setPergunta(null); setErro(''); }} />
       : <div className="oficio-ponto-botoes">
-        {!aberto && <button type="button" className="ds-botao" onClick={() => tocar('entrar')}><LogIn size={16} aria-hidden="true" />Entrar</button>}
-        {aberto && !pausado && <button type="button" className="ds-elo" onClick={() => agir(() => pausarPonto(oficioId))}><Pause size={16} aria-hidden="true" />Pausa</button>}
-        {aberto && pausado && <button type="button" className="ds-botao" onClick={() => agir(() => voltarAoPonto(oficioId))}><Play size={16} aria-hidden="true" />Voltar</button>}
-        {aberto && <button type="button" className="ds-elo" onClick={() => tocar('sair')}><LogOut size={16} aria-hidden="true" />Sair</button>}
+        {!aberto && <button type="button" className="ds-botao" data-tipo="primario" onClick={() => tocar('entrar')}><LogIn size={16} aria-hidden="true" />Entrar</button>}
+        {aberto && !pausado && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => agir(() => pausarPonto(oficioId))}><Pause size={16} aria-hidden="true" />Pausa</button>}
+        {aberto && pausado && <button type="button" className="ds-botao" data-tipo="primario" onClick={() => agir(() => voltarAoPonto(oficioId))}><Play size={16} aria-hidden="true" />Voltar</button>}
+        {aberto && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => tocar('sair')}><LogOut size={16} aria-hidden="true" />Sair</button>}
       </div>}
     {aviso && <p className="oficio-dica" role="status">{aviso}</p>}
     {aberto && <p className="oficio-dica">A pausa não desconta: o turno vale da entrada até a saída.</p>}

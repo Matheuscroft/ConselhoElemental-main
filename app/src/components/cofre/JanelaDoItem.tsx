@@ -7,6 +7,8 @@ import { hojeLocal, vencimentos } from '@/lib/cofre/saldo';
 import type { ItemDoCofre, Repeticao, TipoDeItem } from '@/lib/cofre/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { CampoDeValor, Formulario, Janela, exigirValor } from './Janelas';
+import { Seletor } from '@/components/ui/Seletor';
+import { CampoDeData } from '@/components/ui/CampoDeData';
 
 type TipoDaJanela = Exclude<TipoDeItem, 'goal'>;
 export const NOME_DO_TIPO: Record<TipoDaJanela, { novo: string; editar: string; exemplo: string }> = {
@@ -63,26 +65,24 @@ export function JanelaDoItem({ kind, item, aoFechar, aoApagar }: { kind: TipoDaJ
     <Formulario acao={item ? 'Salvar' : 'Adicionar'} aoSalvar={salvar} aoFechar={aoFechar}
       extra={item && <button type="button" className="ds-botao cofre-apagar" data-tipo="perigo" onClick={() => { aoFechar(); aoApagar(); }}>Apagar</button>}>
       <label className="ds-campo"><span>Nome</span><input maxLength={LIMITE_DO_NOME} placeholder={`Ex.: ${NOME_DO_TIPO[kind].exemplo}`} value={r.nome} onChange={event => mudar('nome', event.target.value)} /></label>
-      {kind === 'debt' && <fieldset className="cofre-opcoes"><legend>Como ela é</legend>
-        {([['parcelada', 'Parcelada'], ['saldo', 'Um saldo que vou pagando']] as const).map(([valor, nome]) => <label key={valor}>
-          <input type="radio" name="tipo" checked={r.tipo === valor} onChange={() => mudar('tipo', valor)} />{nome}</label>)}
-      </fieldset>}
+      {kind === 'debt' && <div className="ds-campo"><span>Como ela é</span>
+        <Seletor forma="trilho" rotulo="Como ela é" value={r.tipo} onChange={valor => mudar('tipo', valor as typeof r.tipo)}
+          opcoes={[{ valor: 'parcelada', rotulo: 'Parcelada' }, { valor: 'saldo', rotulo: 'Um saldo que vou pagando' }]} /></div>}
       {kind === 'debt' && r.tipo === 'saldo' && <CampoDeValor rotulo="Quanto você deve hoje (R$)" valor={r.saldo} aoMudar={valor => mudar('saldo', valor)} />}
       <CampoDeValor rotulo={kind === 'debt' ? (r.tipo === 'saldo' ? 'Quanto paga por mês (R$)' : 'Valor da parcela (R$)') : 'Valor (R$)'} valor={r.valor} aoMudar={valor => mudar('valor', valor)} />
       {kind === 'debt' && r.tipo === 'parcelada' && <label className="ds-campo"><span>Quantas parcelas faltam</span><input inputMode="numeric" value={r.restantes} onChange={event => mudar('restantes', event.target.value.replace(/\D/g, ''))} /></label>}
       {kind === 'debt' && <label className="ds-campo"><span>Juros ao mês, em % (opcional)</span><input inputMode="decimal" placeholder="Ex.: 2,5" value={r.juros} onChange={event => mudar('juros', event.target.value)} /></label>}
-      {kind !== 'debt' && <label className="ds-campo"><span>Repete</span><select value={r.repeticao} onChange={event => mudar('repeticao', event.target.value as Repeticao)}>
-        {REPETICOES.map(opcao => <option key={opcao.id} value={opcao.id}>{opcao.nome}</option>)}</select></label>}
-      <label className="ds-campo"><span>{rotuloDaData}</span><input type="date" value={r.primeira} onChange={event => mudar('primeira', event.target.value)} /></label>
+      {kind !== 'debt' && <label className="ds-campo"><span>Repete</span><Seletor rotulo="Repete" value={r.repeticao} onChange={valor => mudar('repeticao', valor as Repeticao)}
+        opcoes={REPETICOES.map(opcao => ({ valor: opcao.id, rotulo: opcao.nome }))} /></label>}
+      <label className="ds-campo"><span>{rotuloDaData}</span><CampoDeData rotulo={rotuloDaData} required value={r.primeira} onChange={valor => mudar('primeira', valor)} /></label>
       {kind === 'bill' && <label className="cofre-marcar"><input type="checkbox" checked={r.estimado} onChange={event => mudar('estimado', event.target.checked)} />O valor muda todo mês (como a luz)</label>}
-      {kind === 'subscription' && <label className="ds-campo"><span>Teste grátis até (opcional)</span><input type="date" value={r.testeAte}
-        onChange={event => setR(atual => ({ ...atual, testeAte: event.target.value, ...(event.target.value && !item ? { primeira: event.target.value } : {}) }))} /></label>}
+      {kind === 'subscription' && <label className="ds-campo"><span>Teste grátis até (opcional)</span><CampoDeData rotulo="Teste grátis até" value={r.testeAte}
+        onChange={valor => setR(atual => ({ ...atual, testeAte: valor, ...(valor && !item ? { primeira: valor } : {}) }))} /></label>}
       {(kind === 'subscription' || kind === 'bill') && <label className="ds-campo"><span>Categoria (opcional)</span><input maxLength={40} value={r.categoria} onChange={event => mudar('categoria', event.target.value)} /></label>}
-      {podeNaFatura && faturas.length > 0 && <label className="ds-campo"><span>Onde é cobrada</span><select value={r.cobradaEm} onChange={event => mudar('cobradaEm', event.target.value)}>
-        <option value="">Direto do meu saldo</option>
-        {faturas.map(fatura => <option key={fatura.id} value={fatura.id}>Na fatura: {fatura.nome}</option>)}</select></label>}
-      {kind === 'subscription' && item && <label className="ds-campo"><span>Situação</span><select value={r.estado} onChange={event => mudar('estado', event.target.value as Rascunho['estado'])}>
-        <option value="">Ativa</option><option value="pausada">Pausada</option><option value="cancelada">Cancelada</option></select></label>}
+      {podeNaFatura && faturas.length > 0 && <label className="ds-campo"><span>Onde é cobrada</span><Seletor rotulo="Onde é cobrada" value={r.cobradaEm} onChange={valor => mudar('cobradaEm', valor)}
+        opcoes={[{ valor: '', rotulo: 'Direto do meu saldo' }, ...faturas.map(fatura => ({ valor: fatura.id, rotulo: `Na fatura: ${fatura.nome}` }))]} /></label>}
+      {kind === 'subscription' && item && <label className="ds-campo"><span>Situação</span><Seletor forma="trilho" rotulo="Situação" value={r.estado} onChange={valor => mudar('estado', valor as Rascunho['estado'])}
+        opcoes={[{ valor: '', rotulo: 'Ativa' }, { valor: 'pausada', rotulo: 'Pausada' }, { valor: 'cancelada', rotulo: 'Cancelada' }]} /></label>}
     </Formulario>
   </Janela>;
 }

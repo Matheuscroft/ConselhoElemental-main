@@ -85,8 +85,10 @@ details.caldeirao-vidro[open] { padding-bottom: 16px; }
 
 .caldeirao-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 8px; }
 .caldeirao-form label { display: grid; gap: 6px; min-width: 0; font-size: var(--ds-text-small); }
-.caldeirao :is(input:not([type='checkbox']), select) { inline-size: 100%; box-sizing: border-box; min-block-size: 44px; padding: 8px 12px; font: inherit; color: inherit; color-scheme: dark;
-  background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .4); border-radius: 10px; }
+.caldeirao :is(input:not([type='checkbox']), select, textarea) { inline-size: 100%; box-sizing: border-box; min-block-size: 48px; padding: 10px 14px; font: inherit; font-size: var(--ds-text-body); color: inherit; color-scheme: dark;
+  background: var(--ds-surface-sunken, rgb(var(--el-canvas) / .55)); border: 1px solid rgb(var(--el-muted) / .22); border-radius: var(--ds-raio-controle, 12px); }
+.caldeirao :is(input:not([type='checkbox']), textarea):focus { border-color: rgb(var(--el-gold) / .6); }
+.caldeirao-form .caldeirao-campo { display: grid; gap: 6px; min-width: 0; font-size: var(--ds-text-small); }
 .caldeirao option { background: rgb(var(--el-canvas)); }
 .caldeirao-quanto { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
 .caldeirao-opcoes { display: flex; flex-wrap: wrap; gap: 16px; }
@@ -149,3 +151,8 @@ details.caldeirao-vidro[open] { padding-bottom: 16px; }
 .caldeirao-mes small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); min-block-size: 1em; }
 .caldeirao-mes i { inline-size: 6px; block-size: 6px; border-radius: 50%; }
 .caldeirao-mes i[data-feito] { background: var(--caldeirao); }
+details.caldeirao-vidro > summary { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); }
+.caldeirao-form .caldeirao-opcoes { gap: 8px; }
+.caldeirao-form .caldeirao-opcoes label { min-block-size: 44px; padding: 6px 14px; border: 1px solid rgb(var(--el-muted) / .28); border-radius: 999px; background: rgb(var(--el-canvas) / .35); cursor: pointer; }
+.caldeirao-form .caldeirao-opcoes label:has(input:checked) { border-color: rgb(var(--el-gold) / .6); background: rgb(var(--el-gold) / .12); }
+.caldeirao-form .caldeirao-opcoes input { inline-size: 18px; block-size: 18px; margin: 0; accent-color: rgb(var(--el-gold)); }

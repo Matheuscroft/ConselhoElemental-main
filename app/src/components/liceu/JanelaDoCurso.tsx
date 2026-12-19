@@ -5,6 +5,8 @@ import { MODALIDADES, SITUACOES_DO_CURSO, TIPOS, tipoDe, type Curso, type Esforc
 import { useAppStore } from '@/stores/appStore';
 import { tentar } from './comum';
 import '@/pages/liceu.css';
+import { Seletor } from '@/components/ui/Seletor';
+import { CampoDeData } from '@/components/ui/CampoDeData';
 
 export const ESFORCOS = ['1 · leve (×1)', '2 (×1,2)', '3 · médio (×1,5)', '4 · pesado (×2)', '5 · muito pesado (×2,8)'];
 
@@ -47,18 +49,18 @@ function Formulario({ curso, aoSalvar }: { curso?: Curso; aoSalvar: (id: string)
 
   return <form className="liceu-form" onSubmit={evento => { evento.preventDefault(); salvar(); }}>
     <label>Nome<input value={nome} onChange={e => setNome(e.target.value)} maxLength={120} required placeholder="Fisioterapia, ENEM, Violão…" /></label>
-    <label>Tipo<select value={tipo} onChange={e => setTipo(e.target.value as TipoDeCurso)}>{TIPOS.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</select>
+    <label>Tipo<Seletor rotulo="Tipo" value={tipo} onChange={valor => setTipo(valor as TipoDeCurso)} opcoes={TIPOS.map(item => ({ valor: item.id, rotulo: item.nome, detalhe: item.dica }))} />
       <small>{tipoDe(tipo).dica}</small></label>
     <label>Instituição (opcional)<input value={instituicao} onChange={e => setInstituicao(e.target.value)} maxLength={120} /></label>
     <div className="liceu-duas">
-      <label>Modalidade<select value={modalidade} onChange={e => setModalidade(e.target.value as Modalidade)}>{MODALIDADES.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</select></label>
-      <label>Situação<select value={situacao} onChange={e => setSituacao(e.target.value as SituacaoDoCurso)}>{situacoes.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</select></label>
+      <label>Modalidade<Seletor rotulo="Modalidade" value={modalidade} onChange={valor => setModalidade(valor as Modalidade)} opcoes={MODALIDADES.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
+      <label>Situação<Seletor rotulo="Situação" value={situacao} onChange={valor => setSituacao(valor as SituacaoDoCurso)} opcoes={situacoes.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
     </div>
-    <label>Esforço de uma aula<select value={esforco} onChange={e => setEsforco(Number(e.target.value) as Esforco)}>{ESFORCOS.map((rotulo, i) => <option key={rotulo} value={i + 1}>{rotulo}</option>)}</select>
+    <label>Esforço de uma aula<Seletor rotulo="Esforço de uma aula" value={String(esforco)} onChange={valor => setEsforco(Number(valor) as Esforco)} opcoes={ESFORCOS.map((rotulo, i) => ({ valor: String(i + 1), rotulo }))} />
       <small>Uma hora de aula vale 10 pontos vezes o esforço.</small></label>
     <div className="liceu-duas">
-      <label>Começo<input type="date" value={inicio} onChange={e => setInicio(e.target.value)} /></label>
-      <label>Previsão de término<input type="date" value={previsao} onChange={e => setPrevisao(e.target.value)} /></label>
+      <label>Começo<CampoDeData rotulo="Começo" value={inicio} onChange={setInicio} /></label>
+      <label>Previsão de término<CampoDeData rotulo="Previsão de término" value={previsao} onChange={setPrevisao} /></label>
     </div>
     <label>Cidade, para os feriados (opcional)
       <input value={busca} onChange={e => setBusca(e.target.value)} placeholder={cidade ? `${cidade.nome} · ${cidade.uf}. Escreva para trocar.` : 'Escreva e toque na sugestão'} /></label>

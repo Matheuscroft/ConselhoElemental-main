@@ -3,6 +3,7 @@ import { CAMPOS_DO_ROTULO, caloriasEstranhas, type Alimento, type Base, type Ent
 import type { RascunhoDeAlimento } from '@/lib/alimentacao/codigo';
 import { useAppStore } from '@/stores/appStore';
 import { LerRotulo } from './LerRotulo';
+import { Seletor } from '@/components/ui/Seletor';
 
 const numero = (texto: string): number | null => texto.trim() === '' ? null : Number(texto.replace(',', '.'));
 const texto = (valor: number | null | undefined) => valor === null || valor === undefined ? '' : String(valor).replace('.', ',');
@@ -50,7 +51,7 @@ export function FormularioDeAlimento({ editando, inicial, nomeInicial = '', aoSa
     <fieldset className="caldeirao-rotulo">
       <legend>Informação nutricional</legend>
       <div className="caldeirao-linha"><span>Os valores abaixo são por</span>
-        <select aria-label="Os valores são por 100 g ou 100 ml" value={base} onChange={event => setBase(event.target.value as Base)}><option value="g">100 g</option><option value="ml">100 ml</option></select></div>
+        <Seletor forma="trilho" rotulo="Os valores são por 100 g ou 100 ml" value={base} onChange={valor => setBase(valor as Base)} opcoes={[{ valor: 'g', rotulo: '100 g' }, { valor: 'ml', rotulo: '100 ml' }]} /></div>
       {CAMPOS_DO_ROTULO.map(campo => <label key={campo.id} className="caldeirao-linha" data-recuo={campo.recuo ? '' : undefined}>
         <span>{campo.nome} ({campo.unidade})</span>
         <input inputMode="decimal" value={valores[campo.id]} onChange={event => setValores(atual => ({ ...atual, [campo.id]: event.target.value }))} required={campo.id === 'kcal'} />
@@ -68,6 +69,6 @@ export function FormularioDeAlimento({ editando, inicial, nomeInicial = '', aoSa
     </fieldset>
 
     {erro && <p className="caldeirao-erro" role="alert">{erro}</p>}
-    <button type="submit" className="ds-botao">Salvar na despensa</button>
+    <button type="submit" className="ds-botao" data-tipo="primario">Salvar na despensa</button>
   </form>;
 }

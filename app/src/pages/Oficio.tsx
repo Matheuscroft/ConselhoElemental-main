@@ -19,11 +19,15 @@ import { pontosDoOficio } from '@/lib/oficio/pontos';
 import { findOficioHabit } from '@/stores/app/oficio';
 import { useAppStore } from '@/stores/appStore';
 import './oficio.css';
+import { Seletor } from '@/components/ui/Seletor';
+import { CampoDeData } from '@/components/ui/CampoDeData';
+import { CarrosselDeHora } from '@/components/ui/CarrosselDeHora';
 
 const horasEm = (minutos: number) => `${Math.floor(minutos / 60)}h${String(minutos % 60).padStart(2, '0')}`;
 const somarDias = (data: Date, dias: number) => new Date(data.getFullYear(), data.getMonth(), data.getDate() + dias, 12);
 const dataCurta = (chave: string) => dataDaChave(chave).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
-const rotuloDoDia = (chave: string) => dataDaChave(chave).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric' }).replace('.', '');
+/** "Sáb" em cima e "12" embaixo: cabe na coluna estreita da semana. */
+const rotuloDoDia = (chave: string) => { const data = dataDaChave(chave); return `${data.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}\n${data.getDate()}`; };
 const NIVEIS_FOCO = ['Enrolei bastante', 'Enrolei um pouco', 'Normal', 'Rendi bem', 'Rendi muito'];
 const NIVEIS_DESGASTE = ['Leve', 'Tranquilo', 'Normal', 'Cansativo', 'Exausto'];
 
@@ -52,20 +56,20 @@ function NovaExcecao({ oficioId, aoFechar }: { oficioId: string; aoFechar: () =>
     } catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não foi possível salvar.'); }
   };
   return <form className="oficio-form oficio-excecao" onSubmit={evento => { evento.preventDefault(); salvar(); }} aria-label="Nova exceção">
-    <label>Tipo<select value={tipo} onChange={evento => setTipo(evento.target.value as TipoDeExcecao)}>{TIPOS_DE_EXCECAO.map(([valor, rotulo]) => <option key={valor} value={valor}>{rotulo}</option>)}</select></label>
+    <label>Tipo<Seletor rotulo="Tipo" value={tipo} onChange={valor => setTipo(valor as TipoDeExcecao)} opcoes={TIPOS_DE_EXCECAO.map(([valor, rotulo]) => ({ valor, rotulo }))} /></label>
     <div className="oficio-par">
-      <label>{umDia ? 'Dia' : 'De'}<input type="date" value={de} onChange={evento => { setDe(evento.target.value); if (evento.target.value > ate) setAte(evento.target.value); }} /></label>
-      {!umDia && <label>Até<input type="date" value={ate} min={de} onChange={evento => setAte(evento.target.value)} /></label>}
+      <label>{umDia ? 'Dia' : 'De'}<CampoDeData rotulo={umDia ? 'Dia' : 'De'} required value={de} onChange={valor => { setDe(valor); if (valor > ate) setAte(valor); }} /></label>
+      {!umDia && <label>Até<CampoDeData rotulo="Até" required value={ate} min={de} onChange={setAte} /></label>}
     </div>
-    {umDia && <div className="oficio-par"><label>Entrada<input type="time" value={inicio} onChange={evento => setInicio(evento.target.value)} /></label><label>Saída<input type="time" value={fim} onChange={evento => setFim(evento.target.value)} /></label></div>}
+    {umDia && <div className="oficio-par"><div className="oficio-campo"><span>Entrada</span><CarrosselDeHora rotulo="Entrada" value={inicio} onChange={setInicio} /></div><div className="oficio-campo"><span>Saída</span><CarrosselDeHora rotulo="Saída" value={fim} onChange={setFim} /></div></div>}
     {tipo === 'feriado' && <>
       <label>Nome (opcional)<input value={nome} maxLength={80} onChange={evento => setNome(evento.target.value)} placeholder="Ex.: aniversário da cidade, ponte" /></label>
       <label className="oficio-marca"><input type="checkbox" checked={trabalha} onChange={evento => setTrabalha(evento.target.checked)} />Eu trabalho nesse dia</label></>}
-    {tipo === 'afastamento' && <label>Categoria<select value={categoria} onChange={evento => setCategoria(evento.target.value)}>{CATEGORIAS_DE_AFASTAMENTO.map(([valor, rotulo]) => <option key={valor} value={valor}>{rotulo}</option>)}</select>
+    {tipo === 'afastamento' && <label>Categoria<Seletor rotulo="Categoria" value={categoria} onChange={setCategoria} opcoes={CATEGORIAS_DE_AFASTAMENTO.map(([valor, rotulo]) => ({ valor, rotulo }))} />
       <small className="oficio-dica">Só a categoria fica guardada, nunca diagnóstico. Ela não vai para a IA nem para exportações sem você marcar.</small></label>}
     <p className="oficio-dica" id={`${id}-nota`}>Exceção nunca conta como falha: o ciclo não fica pendente e nada quebra. Também não pontua, porque não houve trabalho.</p>
     {erro && <p className="oficio-erro" role="alert">{erro}</p>}
-    <div className="oficio-acoes"><button type="submit" className="ds-botao">Adicionar</button><button type="button" className="ds-elo" onClick={aoFechar}>Cancelar</button></div>
+    <div className="oficio-acoes"><button type="submit" className="ds-botao" data-tipo="primario">Adicionar</button><button type="button" className="ds-elo" onClick={aoFechar}>Cancelar</button></div>
   </form>;
 }
 
@@ -153,7 +157,7 @@ export function PaginaOficio() {
       {!escolhido ? <section className="oficio-vazio" aria-labelledby={`${id}-vazio`}>
         <h2 id={`${id}-vazio`}>Sem ofício no momento</h2>
         <p>Tudo bem: aposentado, entre trabalhos ou estudando. Nada é cobrado. Quando houver um trabalho, cadastre para ver a jornada nos Ciclos e somar as horas.</p>
-        <button type="button" className="ds-botao" onClick={() => setCadastrando(true)}><Plus size={16} aria-hidden="true" />Cadastrar um ofício</button>
+        <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setCadastrando(true)}><Plus size={16} aria-hidden="true" />Cadastrar um ofício</button>
       </section> : <>
         {jobs.length > 1 && <nav className="oficio-abas" aria-label="Seus ofícios">{jobs.map(item => <button key={item.id} type="button" className="ds-elo" aria-pressed={item.id === escolhido.id} onClick={() => setParams({ id: item.id }, { replace: true })}>
           {item.profissao.texto}{item.empresa ? ` · ${item.empresa}` : ''}{item.encerramento ? ' (encerrado)' : ''}</button>)}</nav>}
@@ -181,7 +185,7 @@ export function PaginaOficio() {
 
         <section aria-labelledby={`${id}-excecoes`}>
           <div className="ds-secao"><h2 id={`${id}-excecoes`}>Exceções</h2>
-            {!excecaoAberta && <button type="button" className="ds-botao" onClick={() => setExcecaoAberta(true)}><Plus size={16} aria-hidden="true" />Adicionar</button>}</div>
+            {!excecaoAberta && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setExcecaoAberta(true)}><Plus size={16} aria-hidden="true" />Adicionar</button>}</div>
           {excecaoAberta && <NovaExcecao oficioId={escolhido.id} aoFechar={() => setExcecaoAberta(false)} />}
           {(() => {
             const dele = excecoes.filter(item => item.oficioId === escolhido.id).sort((a, b) => a.de < b.de ? 1 : -1);

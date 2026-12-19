@@ -45,14 +45,17 @@ function Fileira({ rotulo, itens, valor, aoEscolher }: { rotulo: string; itens: 
  * Hora do dia como ficha que sobe uma folha com o carrossel de hora e minuto (minutos de 5 em 5).
  * O minuto exato fica a um toque. `value` e `onChange` usam "HH:MM".
  */
-export function CarrosselDeHora({ value, onChange, rotulo }: { value: string; onChange: (value: string) => void; rotulo: string }) {
-  const [aberto, setAberto] = useState(false), [exato, setExato] = useState(false);
+export function CarrosselDeHora({ value: controlado, onChange: avisar, rotulo, name, defaultValue }: { value?: string; onChange?: (value: string) => void; rotulo: string; name?: string; defaultValue?: string }) {
+  const [aberto, setAberto] = useState(false), [exato, setExato] = useState(false), [interno, setInterno] = useState(defaultValue ?? '');
+  const value = controlado ?? interno;
+  const onChange = (hora: string) => { if (controlado === undefined) setInterno(hora); avisar?.(hora); };
   const [hora, minuto] = /^([01]\d|2[0-3]):([0-5]\d)$/.test(value) ? value.split(':') : ['', ''];
   const minutos = !minuto || DE_CINCO.includes(minuto) ? DE_CINCO : [...DE_CINCO, minuto].sort();
   return <>
     <button type="button" className="hora-ficha" aria-haspopup="dialog" aria-label={`${rotulo}: ${value || 'sem horário'}`} onClick={() => setAberto(true)}>
       <Clock size={16} aria-hidden="true" /><b>{value || '--:--'}</b><ChevronDown size={16} aria-hidden="true" />
     </button>
+    {name && <input type="hidden" name={name} value={value} />}
     <Sheet open={aberto} onOpenChange={setAberto}>
       <SheetContent side="bottom" className="elemental-system hora-folha">
         <SheetHeader><SheetTitle>{rotulo}</SheetTitle><SheetDescription>Arraste ou toque para escolher.</SheetDescription></SheetHeader>

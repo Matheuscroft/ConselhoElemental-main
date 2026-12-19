@@ -8,6 +8,7 @@ import { hojeLocal } from '@/lib/cofre/saldo';
 import type { ItemDoCofre } from '@/lib/cofre/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { CampoDeValor, Formulario, Janela, exigirValor } from './Janelas';
+import { CampoDeData } from '@/components/ui/CampoDeData';
 
 type Aberta = { tipo: 'meta'; meta?: ItemDoCofre; reserva: boolean } | { tipo: 'mover'; meta: ItemDoCofre; sentido: 'guardar' | 'retirar' } | null;
 
@@ -74,7 +75,7 @@ function JanelaDaMeta({ meta, reserva, fixo, oculto, aoFechar, aoApagar }: { met
         {[3, 6, 12].map(meses => <button key={meses} type="button" className="ds-elo" onClick={() => setAlvo(paraCampo(fixo * meses))}>{meses} meses</button>)}
       </div>}
       <CampoDeValor rotulo="Já guardado antes (R$, opcional)" valor={inicial} aoMudar={setInicial} />
-      <label className="ds-campo"><span>Até quando (opcional)</span><input type="date" value={prazo} onChange={event => setPrazo(event.target.value)} /></label>
+      <label className="ds-campo"><span>Até quando (opcional)</span><CampoDeData rotulo="Até quando" value={prazo} onChange={setPrazo} /></label>
     </Formulario>
   </Janela>;
 }

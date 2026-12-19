@@ -4,6 +4,7 @@ import { periodosDe, type Curso, type Disciplina } from '@/lib/liceu/tipos';
 import { useAppStore } from '@/stores/appStore';
 import type { Task } from '@/types';
 import { nota, numero, tentar } from './comum';
+import { Seletor } from '@/components/ui/Seletor';
 
 const SITUACOES: Record<Boletim['situacao'], string> = {
   'sem-nota': 'Sem nota ainda', 'em-curso': 'Em andamento', aprovada: 'Na média', recuperacao: 'Em recuperação', abaixo: 'Abaixo da média',
@@ -25,9 +26,8 @@ export function NotaDoEncargo({ task, comEtapa, aoErro }: { task: Task; comEtapa
   return <div className="liceu-duas liceu-nota-do-encargo" role="group" aria-label={`Nota de ${task.title}`}>
     <CampoNumerico rotulo="Nota" valor={dados.nota} aoSalvar={valor => salvar({ nota: valor })} />
     {dados.tipo !== 'recuperacao' && <CampoNumerico rotulo="Peso" valor={dados.peso} padrao={dados.tipo === 'tarefa' ? 'não conta' : '1'} aoSalvar={valor => salvar({ peso: valor })} />}
-    {comEtapa && dados.tipo !== 'recuperacao' && <label>Etapa<select value={dados.etapa ?? ''} onChange={e => salvar({ etapa: e.target.value ? Number(e.target.value) : undefined })}>
-      <option value="">—</option>{[1, 2, 3, 4].map(etapa => <option key={etapa} value={etapa}>{etapa}ª</option>)}
-    </select></label>}
+    {comEtapa && dados.tipo !== 'recuperacao' && <label>Etapa<Seletor rotulo="Etapa" value={dados.etapa ? String(dados.etapa) : ''} onChange={valor => salvar({ etapa: valor ? Number(valor) : undefined })}
+      opcoes={[{ valor: '', rotulo: '—' }, ...[1, 2, 3, 4].map(etapa => ({ valor: String(etapa), rotulo: `${etapa}ª` }))]} /></label>}
   </div>;
 }
 
@@ -65,13 +65,11 @@ export function Desempenho({ curso, disciplina }: { curso: Curso; disciplina: Di
       </div>
 
       {disciplina.situacao === 'reprovada' && <>
-        <label>Reprovou por<select value={disciplina.motivoDaReprovacao ?? ''} onChange={e => rodar(() => loja.updateDisciplina(disciplina.id, { motivoDaReprovacao: e.target.value === 'nota' || e.target.value === 'falta' ? e.target.value : undefined }))}>
-          <option value="">Não dizer</option><option value="nota">Nota</option><option value="falta">Falta</option>
-        </select></label>
+        <div className="liceu-campo"><span>Reprovou por</span><Seletor forma="trilho" rotulo="Reprovou por" value={disciplina.motivoDaReprovacao ?? ''} onChange={valor => rodar(() => loja.updateDisciplina(disciplina.id, { motivoDaReprovacao: valor === 'nota' || valor === 'falta' ? valor : undefined }))}
+          opcoes={[{ valor: '', rotulo: 'Não dizer' }, { valor: 'nota', rotulo: 'Nota' }, { valor: 'falta', rotulo: 'Falta' }]} /></div>
         {refeita ? <p className="liceu-nota">Já há uma nova tentativa desta disciplina.</p> : <div className="liceu-duas">
-          {periodos.length > 0 && <label>Refazer em<select value={periodo} onChange={e => setPeriodo(e.target.value)}>
-            <option value="">Sem período</option>{periodos.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}
-          </select></label>}
+          {periodos.length > 0 && <label>Refazer em<Seletor rotulo="Refazer em" value={periodo} onChange={setPeriodo}
+            opcoes={[{ valor: '', rotulo: 'Sem período' }, ...periodos.map(item => ({ valor: item.id, rotulo: item.nome }))]} /></label>}
           <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => rodar(() => loja.refazerDisciplina(disciplina.id, periodo || null))}>Refazer a disciplina</button>
         </div>}
       </>}

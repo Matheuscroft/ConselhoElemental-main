@@ -78,7 +78,7 @@ export function Caldeirao() {
         <div className="caldeirao-acoes">
           {ciclo
             ? <button type="button" className="ds-elo" onClick={() => agir(useAppStore.getState().takeCaldeiraoOutOfCycles, 'O Sustento do dia saiu dos Ciclos. Registrar continua funcionando, sem pontos.')}>Tirar dos Ciclos</button>
-            : <button type="button" className="ds-botao" onClick={() => agir(() => { useAppStore.getState().putCaldeiraoInCycles(); }, `O Sustento do dia entrou nos Ciclos. Cada dia registrado soma ${BASE_DO_CALDEIRAO} de Terra.`)}>Colocar nos Ciclos</button>}
+            : <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => agir(() => { useAppStore.getState().putCaldeiraoInCycles(); }, `O Sustento do dia entrou nos Ciclos. Cada dia registrado soma ${BASE_DO_CALDEIRAO} de Terra.`)}>Colocar nos Ciclos</button>}
         </div>
         {!ciclo && <p className="caldeirao-dica">Fora dos Ciclos o registro funciona, mas não soma pontos.</p>}
       </header>
@@ -110,7 +110,7 @@ export function Caldeirao() {
         <BarrasDoDia totais={totais} meta={meta} semBarras={!meta && Boolean(resultado.semMeta)} />
         {!meta && !resultado.semMeta && <>
           <p className="caldeirao-dica">Para calcular sua meta, falta: {resultado.falta?.join(', ')}.</p>
-          <button type="button" className="ds-botao" onClick={() => { const alvo = corpoEMetas.current; if (!alvo) return; alvo.open = true; alvo.scrollIntoView({ block: 'start' }); }}>Completar meus dados</button>
+          <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { const alvo = corpoEMetas.current; if (!alvo) return; alvo.open = true; alvo.scrollIntoView({ block: 'start' }); }}>Completar meus dados</button>
         </>}
         {registrado && <p className="caldeirao-dica">Dia registrado.</p>}
         <details><summary>Fibra, sódio e açúcares</summary>

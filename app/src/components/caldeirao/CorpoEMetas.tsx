@@ -1,5 +1,8 @@
 import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ChevronRight } from 'lucide-react';
+import { CampoDeData } from '@/components/ui/CampoDeData';
+import { Seletor } from '@/components/ui/Seletor';
 import { ATIVIDADES, LIMITES_DO_CORPO as L, OBJETIVOS, SODIO_DE_REFERENCIA_MG, faixaDoImc, imc, objetivosDisponiveis, type Atividade, type Objetivo, type Sexo } from '@/lib/alimentacao/metas';
 import { chaveDoDia } from '@/lib/repouso/noites';
 import { getBirthDatePreference } from '@/lib/sanctuary/zodiac';
@@ -82,24 +85,25 @@ export function CorpoEMetas() {
     <form className="caldeirao-form" onSubmit={salvar} noValidate>
       <div className="caldeirao-quanto">{campo('peso', 'Peso (kg)')}{campo('altura', 'Altura (cm)')}{campo('gordura', '% de gordura (opcional)')}{campo('cintura', 'Cintura em cm (opcional)')}</div>
       {pedeNascimento && <label htmlFor={`${id}-nascimento`}>Data de nascimento
-        <input id={`${id}-nascimento`} type="date" max={chaveDoDia(new Date())} value={nascimento} onChange={event => setNascimento(event.target.value)} /></label>}
-      <label htmlFor={`${id}-sexo`}>Sexo para a fórmula<select id={`${id}-sexo`} value={sexo} onChange={event => setSexo(event.target.value as Sexo)}>
-        <option value="nao_informar">Prefiro não informar</option><option value="feminino">Feminino</option><option value="masculino">Masculino</option></select></label>
-      <label htmlFor={`${id}-atividade`}>Nível de atividade<select id={`${id}-atividade`} value={atividade} onChange={event => setAtividade(event.target.value as Atividade)}>
-        <option value="">Escolha</option>{ATIVIDADES.map(item => <option key={item.id} value={item.id}>{item.nome}: {item.texto}</option>)}</select></label>
-      <label htmlFor={`${id}-objetivo`}>Objetivo<select id={`${id}-objetivo`} value={objetivo && disponiveis.includes(objetivo) ? objetivo : ''} onChange={event => setObjetivo(event.target.value as Objetivo)}>
-        <option value="">Escolha</option>{OBJETIVOS.filter(item => disponiveis.includes(item.id)).map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</select></label>
+        <CampoDeData id={`${id}-nascimento`} rotulo="Data de nascimento" max={chaveDoDia(new Date())} value={nascimento} onChange={setNascimento} /></label>}
+      <div className="caldeirao-campo"><span>Sexo para a fórmula</span>
+        <Seletor forma="trilho" rotulo="Sexo para a fórmula" value={sexo} onChange={valor => setSexo(valor as Sexo)}
+          opcoes={[{ valor: 'nao_informar', rotulo: 'Não informar' }, { valor: 'feminino', rotulo: 'Feminino' }, { valor: 'masculino', rotulo: 'Masculino' }]} /></div>
+      <label htmlFor={`${id}-atividade`}>Nível de atividade<Seletor id={`${id}-atividade`} rotulo="Nível de atividade" value={atividade} onChange={valor => setAtividade(valor as Atividade)}
+        opcoes={ATIVIDADES.map(item => ({ valor: item.id, rotulo: item.nome, detalhe: item.texto }))} /></label>
+      <label htmlFor={`${id}-objetivo`}>Objetivo<Seletor id={`${id}-objetivo`} rotulo="Objetivo" value={objetivo && disponiveis.includes(objetivo) ? objetivo : ''} onChange={valor => setObjetivo(valor as Objetivo)}
+        opcoes={OBJETIVOS.filter(item => disponiveis.includes(item.id)).map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
       <div className="caldeirao-opcoes">
         <label><input type="checkbox" checked={gestante} onChange={event => setGestante(event.target.checked)} />Gestação</label>
         <label><input type="checkbox" checked={lactante} onChange={event => setLactante(event.target.checked)} />Amamentação</label>
       </div>
-      <details><summary>Ajustar a meta à mão</summary>
+      <details className="ds-grupo"><summary>Ajustar a meta à mão<small>opcional</small><ChevronRight aria-hidden="true" /></summary>
         <div className="caldeirao-quanto">{campo('kcal', 'Calorias por dia', 'calculada')}{campo('proteina', 'Proteína em g por kg', 'pelo objetivo')}</div>
         <p className="caldeirao-dica">Em branco, vale a conta. A meta nunca fica abaixo do gasto basal.</p>
       </details>
       {erro && <p className="caldeirao-erro" role="alert">{erro}</p>}
       <p className="caldeirao-dica" role="status">{!salvo ? '' : resultado.meta ? 'Salvo. A meta vale de hoje em diante.' : resultado.falta ? `Salvo, mas a meta ainda não foi calculada. Falta: ${resultado.falta.join(', ')}.` : 'Salvo.'}</p>
-      <button type="submit" className="ds-botao">Salvar</button>
+      <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>
     </form>
     <Link className="ds-elo" to="/treinos/corpo">Ver a evolução das medidas no Treino</Link>
     <p className="caldeirao-dica">O Caldeirão organiza o que você registra e calcula estimativas. Não é dieta nem orientação de nutricionista.</p>

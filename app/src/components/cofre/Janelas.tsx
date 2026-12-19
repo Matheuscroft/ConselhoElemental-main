@@ -4,6 +4,7 @@ import { lerCentavos, paraCampo } from '@/lib/cofre/dinheiro';
 import { hojeLocal } from '@/lib/cofre/saldo';
 import { mensagemDe } from './avisos';
 import './cofre.css';
+import { CampoDeData } from '@/components/ui/CampoDeData';
 
 export function Janela({ titulo, descricao, aoFechar, children }: { titulo: string; descricao?: string; aoFechar: () => void; children: ReactNode }) {
   return <Dialog open onOpenChange={aberta => { if (!aberta) aoFechar(); }}>
@@ -56,7 +57,7 @@ export function JanelaValorEDia({ titulo, descricao, acao, valorInicial, diaInic
   return <Janela titulo={titulo} descricao={descricao} aoFechar={aoFechar}>
     <Formulario acao={acao} aoFechar={aoFechar} aoSalvar={() => aoSalvar(exigirValor(valor), dia)} extra={extra}>
       <CampoDeValor rotulo="Valor (R$)" valor={valor} aoMudar={setValor} />
-      <label className="ds-campo"><span>Dia</span><input type="date" value={dia} max={permiteFuturo ? undefined : hojeLocal()} onChange={event => setDia(event.target.value)} /></label>
+      <label className="ds-campo"><span>Dia</span><CampoDeData rotulo="Dia" required value={dia} max={permiteFuturo ? undefined : hojeLocal()} onChange={setDia} /></label>
     </Formulario>
   </Janela>;
 }

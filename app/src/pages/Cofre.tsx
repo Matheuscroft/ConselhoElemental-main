@@ -23,6 +23,8 @@ import { monthName } from '@/lib/temporal/periodo';
 import { cicloDoCofre, nosCiclos } from '@/stores/app/cofre';
 import { useAppStore } from '@/stores/appStore';
 import '@/components/cofre/cofre.css';
+import { Seletor } from '@/components/ui/Seletor';
+import { CampoDeData } from '@/components/ui/CampoDeData';
 
 const data = (chave: string, hoje: string) => `${chave.slice(8, 10)}/${chave.slice(5, 7)}${chave.slice(0, 4) === hoje.slice(0, 4) ? '' : `/${chave.slice(2, 4)}`}`;
 const mes = (chave: string) => `${monthName(Number(chave.slice(5, 7)))} de ${chave.slice(0, 4)}`;
@@ -300,7 +302,7 @@ function JanelaDeLancamento({ kind, aoFechar }: { kind: 'in' | 'out'; aoFechar: 
   return <Janela titulo={kind === 'in' ? 'Entrou' : 'Saiu'} descricao={kind === 'in' ? 'Pix recebido, venda, reembolso.' : 'Pix enviado ou compra à vista. Compra no cartão sai quando você paga a fatura.'} aoFechar={aoFechar}>
     <Formulario acao="Anotar" aoFechar={aoFechar} aoSalvar={() => { useAppStore.getState().anotarNoCofre({ kind, valor: exigirValor(valor), dia, descricao }); }}>
       <CampoDeValor rotulo="Valor (R$)" valor={valor} aoMudar={setValor} />
-      <label className="ds-campo"><span>Dia</span><input type="date" max={hojeLocal()} value={dia} onChange={event => setDia(event.target.value)} /></label>
+      <label className="ds-campo"><span>Dia</span><CampoDeData rotulo="Dia" required max={hojeLocal()} value={dia} onChange={setDia} /></label>
       <label className="ds-campo"><span>O que foi (opcional)</span><input maxLength={80} value={descricao} onChange={event => setDescricao(event.target.value)} /></label>
     </Formulario>
   </Janela>;
@@ -335,8 +337,7 @@ function JanelaDoCiclo({ conta, aoFechar }: { conta: ItemDoCofre; aoFechar: () =
         <div className="cofre-acoes"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => fazer(() => useAppStore.getState().colocarContaNosCiclos(conta.id))}>
           {cicloDoCofre(habits, conta.id) ? 'Voltar para os Ciclos' : 'Criar o ciclo'}</button></div>
         {livres.length > 0 && <>
-          <label className="ds-campo"><span>Ou ligar a um ciclo que você já tem</span><select value={escolhido} onChange={event => setEscolhido(event.target.value)}>
-            <option value="">Escolha</option>{livres.map(habit => <option key={habit.id} value={habit.id}>{habit.title}</option>)}</select></label>
+          <label className="ds-campo"><span>Ou ligar a um ciclo que você já tem</span><Seletor rotulo="Ligar a um ciclo" value={escolhido} onChange={setEscolhido} opcoes={livres.map(habit => ({ valor: habit.id, rotulo: habit.title }))} /></label>
           <div className="cofre-acoes"><button type="button" className="ds-botao" data-tipo="secundario" disabled={!escolhido} onClick={() => fazer(() => useAppStore.getState().ligarContaAoCiclo(conta.id, escolhido))}>Ligar</button></div>
         </>}
       </>}

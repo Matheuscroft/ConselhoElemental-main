@@ -19,7 +19,7 @@ export function SalvarRefeicao({ nome, ids, aoSalvar }: { nome: string; ids: str
     <label>Nome da refeição salva<input value={titulo} maxLength={40} onChange={event => setTitulo(event.target.value)} /></label>
     {erro && <p className="caldeirao-erro" role="alert">{erro}</p>}
     <div className="caldeirao-acoes">
-      <button type="submit" className="ds-botao">Salvar</button>
+      <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>
       <button type="button" className="ds-elo" onClick={() => setAberto(false)}>Cancelar</button>
     </div>
   </form>;

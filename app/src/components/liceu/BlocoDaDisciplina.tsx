@@ -10,6 +10,9 @@ import { DIAS, dataCurta, tempo, tentar } from './comum';
 import { ESFORCOS } from './JanelaDoCurso';
 import { Desempenho, NotaDoEncargo } from './Desempenho';
 import { Anotacoes, Conteudos } from './Conteudos';
+import { Seletor } from '@/components/ui/Seletor';
+import { CampoDeData } from '@/components/ui/CampoDeData';
+import { CarrosselDeHora } from '@/components/ui/CarrosselDeHora';
 
 const ELEMENTOS = { ar: 'Ar', terra: 'Terra', agua: 'Água', fogo: 'Fogo' } as const;
 
@@ -21,7 +24,7 @@ export function BlocoDaDisciplina({ curso, disciplina }: { curso: Curso; discipl
   const rodar = (acao: () => unknown) => setErro(tentar(acao));
   const loja = useAppStore.getState();
   const horarios = horariosDe(itens, disciplina.id), periodos = periodosDe(itens, curso.id);
-  const [editado, setEditado] = useState('');
+  const [editado, setEditado] = useState(''), [rodada, setRodada] = useState(0);
   const licoes = itens.filter((item): item is Licao => item.kind === 'licao' && item.paiId === disciplina.id).sort((a, b) => a.ordem - b.ordem);
   const quando = (task: (typeof tarefas)[number]) => operationalDateKey(task.dueDate ?? null) ?? '9999';
   // Por data; sem data, no fim.
@@ -32,27 +35,19 @@ export function BlocoDaDisciplina({ curso, disciplina }: { curso: Curso; discipl
 
   return <div className="liceu-form">
     <div className="liceu-duas">
-      {!disciplina.oculta && <label>Nome<input key={disciplina.nome} defaultValue={disciplina.nome} maxLength={120}
+      {!disciplina.oculta && <label className="liceu-inteira">Nome<input key={disciplina.nome} defaultValue={disciplina.nome} maxLength={120}
         onBlur={e => { const campo = e.target; if (campo.value.trim() === disciplina.nome) return; const falha = tentar(() => loja.updateDisciplina(disciplina.id, { nome: campo.value })); setErro(falha); if (falha) campo.value = disciplina.nome; }} /></label>}
-      {!disciplina.oculta && periodos.length > 0 && <label>Período<select value={periodos.some(item => item.id === disciplina.paiId) ? disciplina.paiId : curso.id}
-        onChange={e => rodar(() => loja.updateDisciplina(disciplina.id, { paiId: e.target.value }))}>
-        <option value={curso.id}>Sem período</option>
-        {periodos.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}
-      </select></label>}
-      <label>Área do tema<select value={disciplina.areaTema} onChange={e => rodar(() => loja.updateDisciplina(disciplina.id, { areaTema: e.target.value }))}>
-        {AREAS_WITH_SUBAREAS.filter(area => !area.parentId).map(area => <option key={area.id} value={area.id}>{area.name} ({ELEMENTOS[area.elementId]})</option>)}
-      </select></label>
-      <label>Situação<select value={disciplina.situacao} onChange={e => rodar(() => loja.updateDisciplina(disciplina.id, { situacao: e.target.value as SituacaoDaDisciplina }))}>
-        {SITUACOES_DA_DISCIPLINA.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}
-      </select></label>
-      <label>Esforço da aula<select value={disciplina.esforco ?? ''} onChange={e => rodar(() => loja.updateDisciplina(disciplina.id, { esforco: e.target.value ? Number(e.target.value) as Esforco : undefined }))}>
-        <option value="">O do curso</option>
-        {ESFORCOS.map((rotulo, i) => <option key={rotulo} value={i + 1}>{rotulo}</option>)}
-      </select></label>
-      {curso.tipo === 'idiomas' && idiomas.length > 0 && <label>Ligar a Idiomas<select value={disciplina.idiomaId ?? ''} onChange={e => rodar(() => loja.updateDisciplina(disciplina.id, { idiomaId: e.target.value || undefined }))}>
-        <option value="">Sem ligação</option>
-        {idiomas.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}
-      </select></label>}
+      {!disciplina.oculta && periodos.length > 0 && <label>Período<Seletor rotulo="Período" value={periodos.some(item => item.id === disciplina.paiId) ? disciplina.paiId : curso.id}
+        onChange={valor => rodar(() => loja.updateDisciplina(disciplina.id, { paiId: valor }))}
+        opcoes={[{ valor: curso.id, rotulo: 'Sem período' }, ...periodos.map(item => ({ valor: item.id, rotulo: item.nome }))]} /></label>}
+      <label className="liceu-inteira">Área do tema<Seletor rotulo="Área do tema" value={disciplina.areaTema} onChange={valor => rodar(() => loja.updateDisciplina(disciplina.id, { areaTema: valor }))}
+        opcoes={AREAS_WITH_SUBAREAS.filter(area => !area.parentId).map(area => ({ valor: area.id, rotulo: area.name, detalhe: ELEMENTOS[area.elementId] }))} /></label>
+      <label>Situação<Seletor rotulo="Situação" value={disciplina.situacao} onChange={valor => rodar(() => loja.updateDisciplina(disciplina.id, { situacao: valor as SituacaoDaDisciplina }))}
+        opcoes={SITUACOES_DA_DISCIPLINA.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
+      <label>Esforço da aula<Seletor rotulo="Esforço da aula" value={disciplina.esforco ? String(disciplina.esforco) : ''} onChange={valor => rodar(() => loja.updateDisciplina(disciplina.id, { esforco: valor ? Number(valor) as Esforco : undefined }))}
+        opcoes={[{ valor: '', rotulo: 'O do curso' }, ...ESFORCOS.map((rotulo, i) => ({ valor: String(i + 1), rotulo }))]} /></label>
+      {curso.tipo === 'idiomas' && idiomas.length > 0 && <label>Ligar a Idiomas<Seletor rotulo="Ligar a Idiomas" value={disciplina.idiomaId ?? ''} onChange={valor => rodar(() => loja.updateDisciplina(disciplina.id, { idiomaId: valor || undefined }))}
+        opcoes={[{ valor: '', rotulo: 'Sem ligação' }, ...idiomas.map(item => ({ valor: item.id, rotulo: item.nome }))]} /></label>}
     </div>
     {idioma && <small>O estudo de {idioma.nome} se registra em <Link className="ds-elo" to={`/idiomas/${idioma.id}`}>Idiomas</Link>, que paga uma vez só. Nesta semana: {tempo(minutosNaSemana(habits, idioma.id))}.</small>}
 
@@ -83,15 +78,16 @@ export function BlocoDaDisciplina({ curso, disciplina }: { curso: Curso; discipl
           </div>
           {task.liceu && <NotaDoEncargo task={task} comEtapa={curso.tipo === 'escola'} aoErro={setErro} />}
         </div>; })}
-        <form className="liceu-duas" onSubmit={evento => {
+        <form key={rodada} className="liceu-duas" onSubmit={evento => {
           evento.preventDefault();
-          const formulario = evento.currentTarget, dados = new FormData(formulario);
+          const dados = new FormData(evento.currentTarget);
           const falha = tentar(() => loja.addEncargoDoLiceu(disciplina.id, { tipo: String(dados.get('tipo')) as TipoDeEncargo, titulo: String(dados.get('titulo')), dia: String(dados.get('data')) || undefined }));
-          setErro(falha); if (!falha) formulario.reset();
+          setErro(falha); if (!falha) setRodada(atual => atual + 1);
         }}>
           <label>O quê<input name="titulo" required maxLength={120} placeholder="Prova 1, resumo do cap. 3…" /></label>
-          <label>Tipo<select name="tipo" defaultValue="prova"><option value="prova">Prova</option><option value="trabalho">Trabalho</option><option value="tarefa">Tarefa de casa</option><option value="recuperacao">Recuperação</option></select></label>
-          <label>Data<input name="data" type="date" /></label>
+          <label>Tipo<Seletor rotulo="Tipo" name="tipo" defaultValue="prova"
+            opcoes={[{ valor: 'prova', rotulo: 'Prova' }, { valor: 'trabalho', rotulo: 'Trabalho' }, { valor: 'tarefa', rotulo: 'Tarefa de casa' }, { valor: 'recuperacao', rotulo: 'Recuperação' }]} /></label>
+          <label>Data<CampoDeData rotulo="Data" name="data" /></label>
           <button type="submit" className="ds-botao" data-tipo="secundario">Criar encargo</button>
         </form>
       </div>
@@ -120,14 +116,19 @@ export function BlocoDaDisciplina({ curso, disciplina }: { curso: Curso; discipl
 function FormDeHorario({ inicial, botao, aoSalvar, aoCancelar }: {
   inicial?: Horario; botao: string; aoSalvar: (entrada: { diaDaSemana: number; inicio: string; fim: string; sala: string }) => void; aoCancelar?: () => void;
 }) {
+  const [falta, setFalta] = useState(false);
   return <form className="liceu-duas" onSubmit={evento => {
     evento.preventDefault();
     const dados = new FormData(evento.currentTarget);
-    aoSalvar({ diaDaSemana: Number(dados.get('dia')), inicio: String(dados.get('inicio')), fim: String(dados.get('fim')), sala: String(dados.get('sala')) });
+    const inicio = String(dados.get('inicio')), fim = String(dados.get('fim'));
+    setFalta(!inicio || !fim);
+    if (inicio && fim) aoSalvar({ diaDaSemana: Number(dados.get('dia')), inicio, fim, sala: String(dados.get('sala')) });
   }}>
-    <label>Dia<select name="dia" defaultValue={inicial?.diaDaSemana ?? 1}>{DIAS.map((dia, i) => <option key={dia} value={i}>{dia}</option>)}</select></label>
-    <label>Começa<input name="inicio" type="time" defaultValue={inicial?.inicio} required /></label>
-    <label>Termina<input name="fim" type="time" defaultValue={inicial?.fim} required /></label>
+    <div className="liceu-campo liceu-inteira"><span>Dia</span><Seletor forma="trilho" className="liceu-semana" rotulo="Dia da aula" name="dia" defaultValue={String(inicial?.diaDaSemana ?? 1)}
+      opcoes={DIAS.map((dia, i) => ({ valor: String(i), rotulo: dia.slice(0, 3), detalhe: dia }))} /></div>
+    <div className="liceu-campo"><span>Começa</span><CarrosselDeHora rotulo="Começa" name="inicio" defaultValue={inicial?.inicio} /></div>
+    <div className="liceu-campo"><span>Termina</span><CarrosselDeHora rotulo="Termina" name="fim" defaultValue={inicial?.fim} /></div>
+    {falta && <p className="liceu-erro" role="alert">Escolha a hora de começo e de fim.</p>}
     <label>Sala<input name="sala" defaultValue={inicial?.sala} maxLength={60} /></label>
     <button type="submit" className="ds-botao" data-tipo="secundario">{botao}</button>
     {aoCancelar && <button type="button" className="ds-elo" onClick={aoCancelar}>Cancelar</button>}

@@ -65,6 +65,6 @@ export function FormularioDeReceita({ editando, aoSalvar }: { editando?: Aliment
       ? `Por 100 g: ${n(total.kcal / pronto * 100)} kcal.${partes && partes > 0 ? ` Por porção: ${n(total.kcal / partes)} kcal.` : ''}` : ''}</p>
     <p className="caldeirao-dica">Sem o peso pronto, vale a soma dos ingredientes. Pesar a panela pronta corrige a água que evaporou ou entrou.</p>
     {erro && <p className="caldeirao-erro" role="alert">{erro}</p>}
-    <button type="submit" className="ds-botao">Salvar receita</button>
+    <button type="submit" className="ds-botao" data-tipo="primario">Salvar receita</button>
   </form>;
 }

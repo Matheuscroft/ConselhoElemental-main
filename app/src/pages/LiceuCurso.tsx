@@ -10,6 +10,7 @@ import { dataCurta, tentar } from '@/components/liceu/comum';
 import { SITUACOES_DA_DISCIPLINA, SITUACOES_DO_CURSO, cursosDe, disciplinasDe, periodosDe, progressoDoCurso, tipoDe, type Curso, type Disciplina, type Periodo } from '@/lib/liceu/tipos';
 import { useAppStore } from '@/stores/appStore';
 import './liceu.css';
+import { CampoDeData } from '@/components/ui/CampoDeData';
 
 /** A página de um curso: períodos, disciplinas, recessos e a conclusão. Níveis sem uso não aparecem. */
 export function LiceuCurso() {
@@ -113,8 +114,8 @@ function TituloDoPeriodo({ periodo }: { periodo: Periodo }) {
   <details>
     <summary>{periodo.inicio || periodo.fim ? `De ${periodo.inicio ? dataCurta(periodo.inicio) : '…'} a ${periodo.fim ? dataCurta(periodo.fim) : '…'}` : 'Datas do período'}</summary>
     <div className="liceu-duas">
-      <label className="liceu-form">Começa<input type="date" key={periodo.inicio} defaultValue={periodo.inicio} onBlur={e => { if (e.target.value !== (periodo.inicio ?? '')) datas(e.target.value, periodo.fim ?? ''); }} /></label>
-      <label className="liceu-form">Termina<input type="date" key={periodo.fim} defaultValue={periodo.fim} onBlur={e => { if (e.target.value !== (periodo.fim ?? '')) datas(periodo.inicio ?? '', e.target.value); }} /></label>
+      <label className="liceu-form">Começa<CampoDeData rotulo="Começa" value={periodo.inicio ?? ''} onChange={valor => { if (valor !== (periodo.inicio ?? '')) datas(valor, periodo.fim ?? ''); }} /></label>
+      <label className="liceu-form">Termina<CampoDeData rotulo="Termina" value={periodo.fim ?? ''} onChange={valor => { if (valor !== (periodo.fim ?? '')) datas(periodo.inicio ?? '', valor); }} /></label>
     </div>
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
   </details></>;
