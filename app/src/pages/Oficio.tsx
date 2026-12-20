@@ -5,6 +5,7 @@ import { AppLayout } from '@/components/layout';
 import { areaHref } from '@/components/elemental/navigation';
 import { CadastroDoOficio } from '@/components/oficio/CadastroDoOficio';
 import { PontoDoOficio } from '@/components/oficio/PontoDoOficio';
+import { SemanaEmCristas, type DiaDaSemana } from '@/components/oficio/SemanaEmCristas';
 import { BancoDeHorasDoOficio, JornadasDoOficio } from '@/components/oficio/BancoEJornadas';
 import { PadroesDoOficio } from '@/components/oficio/PadroesDoOficio';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
@@ -97,7 +98,7 @@ function DiaDoOficio({ oficio }: { oficio: Oficio }) {
     <p className="oficio-janela">{previsto.turnos.length ? `Previsto: ${janelaDosTurnos(previsto.turnos)} (${horasEm(previsto.minutos)})`
       : previsto.feriado ? `Feriado: ${previsto.feriado}. Sem trabalho previsto.` : previsto.motivo === 'sem-turno' ? 'Sem turno previsto hoje.' : previsto.motivo === 'ferias' ? 'Férias. Sem trabalho previsto.'
         : previsto.motivo === 'afastamento' ? 'Afastamento. Sem trabalho previsto.' : previsto.motivo === 'folga' ? 'Folga.' : 'Sem trabalho previsto.'}</p>
-    <PontoDoOficio oficioId={oficio.id} />
+    <PontoDoOficio oficioId={oficio.id} registradoHoje={registrado} previstoHoje={previsto.minutos} />
     <p className="oficio-dica">{feita?.oficio
       ? `Dia concluído: ${horasEm(feita.oficio.minutos)} ${feita.oficio.origem === 'ponto' ? 'pelo ponto' : 'pela jornada prevista'}, ${feita.xpAwarded ?? 0} pontos.`
       : registrado > 0 ? `Registrado até agora: ${horasEm(registrado)}.` : `Valor do dia previsto: ${pontosDoOficio(previsto.minutos, versaoEsforco(oficio))} pontos.`}</p>
@@ -117,10 +118,12 @@ function SemanaDoOficio({ oficio }: { oficio: Oficio }) {
   const turnos = useAppStore(state => state.workShifts), excecoes = useAppStore(state => state.workExceptions);
   const dias = useMemo(() => Array.from({ length: 7 }, (_, i) => chaveDoDia(somarDias(new Date(), i - 6))), []);
   const total = dias.reduce((soma, dia) => soma + minutosDoDia(turnos, oficio.id, dia), 0), previsto = dias.reduce((soma, dia) => soma + previstoDoDia(oficio, excecoes, dia).minutos, 0);
-  return <><ul className="oficio-semana-lista" aria-label="Últimos sete dias">{dias.map(dia => {
-    const feito = minutosDoDia(turnos, oficio.id, dia), prev = previstoDoDia(oficio, excecoes, dia);
-    return <li key={dia}><small>{rotuloDoDia(dia)}</small><strong>{feito ? horasEm(feito) : '–'}</strong><small>{prev.minutos ? `de ${horasEm(prev.minutos)}` : prev.motivo === 'ferias' ? 'férias' : prev.motivo === 'afastamento' ? 'afastado' : prev.motivo === 'feriado' ? 'feriado' : prev.motivo === 'folga' ? 'folga' : ''}</small></li>;
-  })}</ul>
+  const lista: DiaDaSemana[] = dias.map(dia => {
+    const prev = previstoDoDia(oficio, excecoes, dia), [nome, numero] = rotuloDoDia(dia).split('\n');
+    return { chave: dia, nome: nome.charAt(0).toUpperCase() + nome.slice(1), numero, feito: minutosDoDia(turnos, oficio.id, dia), previsto: prev.minutos, hoje: dia === dias[6],
+      motivo: prev.motivo === 'ferias' ? 'férias' : prev.motivo === 'afastamento' ? 'afastado' : prev.motivo === 'feriado' ? 'feriado' : prev.motivo === 'folga' ? 'folga' : '' };
+  });
+  return <><SemanaEmCristas dias={lista} />
     <p className="oficio-dica">{previsto > 0 ? `Na semana: ${horasEm(total)} trabalhadas de ${horasEm(previsto)} previstas.` : `Na semana: ${horasEm(total)} trabalhadas.`}{previsto > 0 && total > previsto ? ` Horas extras: ${horasEm(total - previsto)}, que valem na mesma proporção.` : ''}</p></>;
 }
 

@@ -5,6 +5,7 @@ import { Janelas } from '@/components/lacos/Janelas';
 import { ItemDeMomento, LinhaDoTempo, Rolou } from '@/components/lacos/Momentos';
 import { ParaLembrar, Ponto, Simbolo } from '@/components/lacos/Pecas';
 import { useAbrirJanela, useLacos } from '@/components/lacos/comum';
+import { LinhaEmAbas } from '@/components/lacos/Lembrancas';
 import { Festa } from '@/components/lacos/Festa';
 import { Encargos, Presentes, NoAstrolabio } from '@/components/lacos/DaPessoa';
 import { dataCurta, diaDaSemana, diaEMes, faz, proximaOcorrencia, quandoSera } from '@/lib/lacos/datas';
@@ -60,7 +61,7 @@ function DaPessoa({ pessoa }: { pessoa: Pessoa }) {
         <div><dt>Ritmo</dt><dd><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'ritmo', id: pessoa.id })}>{nomeDoRitmo(pessoa.ritmo)}<span className="sr-only">, mudar</span></button></dd></div>
       </dl>
     </section>
-    <section className="ds-moldura lacos-secao"><h2 className="ds-titulo-ornado">Linha do tempo</h2><LinhaDoTempo momentos={lacos.momentos.filter(m => m.pessoas.includes(pessoa.id))} /></section>
+    <section className="ds-moldura lacos-secao"><h2 className="ds-titulo-ornado">Linha do tempo</h2><LinhaEmAbas momentos={lacos.momentos.filter(m => m.pessoas.includes(pessoa.id))} /></section>
     <NoAstrolabio pessoa={pessoa} aoMudar={astrolabioId => guardar({ astrolabioId })} />
     <div className="lacos-duas">
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => guardar({ guardada: !pessoa.guardada })}>{pessoa.guardada ? 'Tirar do guardado' : 'Guardar'}</button>

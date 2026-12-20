@@ -1,5 +1,5 @@
-import { ArrowLeft, Cake, HeartHandshake, Sparkles, Star, Users } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowLeft, Cake, HeartHandshake, Star, Users } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { areaHref } from '@/components/elemental/navigation';
 import { AppLayout } from '@/components/layout';
@@ -7,6 +7,7 @@ import { Abas } from '@/components/ui/Abas';
 import { Ceu } from '@/components/lacos/Ceu';
 import { FazTempo } from '@/components/lacos/FazTempo';
 import { Janelas } from '@/components/lacos/Janelas';
+import { Leque } from '@/components/lacos/Leque';
 import { ItemDeMomento, Rolou } from '@/components/lacos/Momentos';
 import { Convite, Escolha, Ponto, Simbolo } from '@/components/lacos/Pecas';
 import { criarEncargoDoLacos, guardarNomesNoSantuario, lerNomesNoSantuario, useAbrirJanela, useLacos } from '@/components/lacos/comum';
@@ -58,10 +59,14 @@ function CicloSemanal() {
 
 function Inicio() {
   const lacos = useLacos(), abrir = useAbrirJanela();
+  // Em ordem alfabética de propósito: a ordem nunca sugere quem é mais próximo; guardadas ficam fora.
+  const doLeque = useMemo(() => pessoasDe(lacos.itens).filter(p => !p.guardada).sort((a, b) => a.apelido.localeCompare(b.apelido, 'pt-BR')), [lacos.itens]);
   const datas = proximasDatas(lacos, lacos.hoje), roles = proximosRoles(lacos, lacos.hoje);
   return <>
-    {/* Sem ninguém ainda, o convite fala sozinho: sem o céu vazio, sem o momento sem pessoa e sem as seções que dependem de pessoas. */}
-    {lacos.itens.length === 0 ? <Convite icone={<Sparkles size={22} />} texto="A água está quieta. Comece por alguém de quem você quer lembrar." acao="Nova pessoa" aoAgir={() => abrir({ tipo: 'pessoa' })} /> : <>
+    {/* Sem ninguém ainda, o baralho vazio guarda o convite; as seções que dependem de pessoas só aparecem com algo guardado. */}
+    <Leque pessoas={doLeque} />
+    {lacos.itens.length > 0 && <>
+      {doLeque.length > 0 && <button type="button" className="ds-botao lacos-principal" data-tipo="secundario" onClick={() => abrir({ tipo: 'pessoa' })}>Nova pessoa</button>}
       <button type="button" className="ds-botao lacos-principal" data-tipo="primario" onClick={() => abrir({ tipo: 'momento' })}>Registrar momento</button>
       <Ceu itens={lacos.itens} />
       <FazTempo />
