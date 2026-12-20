@@ -56,14 +56,14 @@ export function PlanoDia({ dia, templates, onOpenChange, onCiclo, onAgendar, onC
   const planejados = dia?.planejados ?? [];
   const feitos = dia?.feitos ?? [];
   return <Dialog open={!!dia} onOpenChange={(aberto) => { if (!aberto) setPlanejando(false); onOpenChange(aberto); }}>
-    <DialogContent ref={ligarLuz} data-luz="" data-element={principal ? elementoDaModalidade(principal) : 'fogo'} aria-labelledby={titleId} showCloseButton={false} overlayClassName="dialogo-veu" className="dialogo-treino dg-compacto ds-glass-float pl-folha">
+    <DialogContent ref={ligarLuz} data-luz="" data-element={principal ? elementoDaModalidade(principal) : 'fogo'} aria-labelledby={titleId} showCloseButton={false} overlayClassName="dialogo-veu" className="dialogo-treino dg-compacto ds-folha pl-folha">
       <DialogoCabeca icone={CalendarDays} sobretitulo="Plano da semana" fechar="Fechar plano do dia">
         <DialogTitle id={titleId} className="dg-titulo">{dia ? tituloDoDia(dia.data) : 'Plano do dia'}</DialogTitle>
         <DialogDescription className="dg-descricao">{dia ? DESCRICAO[dia.estado] : ''}</DialogDescription>
       </DialogoCabeca>
       <div className="dg-corpo">
         {planejados.length > 0 && <section className="dg-secao" aria-label="Planejado">
-          <div className="dg-secao-cab"><h3 className="dg-secao-titulo">Planejado</h3><span className="dg-secao-meta">{planejados.length} {planejados.length === 1 ? 'treino' : 'treinos'}</span></div>
+          <div className="dg-secao-cab"><h3 className="dg-secao-titulo ds-titulo-ornado">Planejado</h3><span className="dg-secao-meta">{planejados.length} {planejados.length === 1 ? 'treino' : 'treinos'}</span></div>
           <LembreteNoTreino templates={planejados.filter(p => !p.cumprido).flatMap(p => templates.filter(t => t.id === p.templateId))} />
           <ul className="pl-lista">
             {planejados.map((p) => {
@@ -85,7 +85,7 @@ export function PlanoDia({ dia, templates, onOpenChange, onCiclo, onAgendar, onC
           </ul>
         </section>}
         {feitos.length > 0 && <section className="dg-secao" aria-label="Feito">
-          <div className="dg-secao-cab"><h3 className="dg-secao-titulo">Feito</h3><span className="dg-secao-meta">{feitos.reduce((t, f) => t + f.minutos, 0)} min ativos</span></div>
+          <div className="dg-secao-cab"><h3 className="dg-secao-titulo ds-titulo-ornado">Feito</h3><span className="dg-secao-meta">{feitos.reduce((t, f) => t + f.minutos, 0)} min ativos</span></div>
           <ul className="pl-lista">
             {feitos.map((f) => <li key={f.sessaoId} className="pl-linha ds-pane" data-element="terra" data-cumprido="">
               <button type="button" className="pl-linha-botao" onClick={() => { fechar(); navigate(`/treinos/resumo/${f.sessaoId}`); }}>
@@ -98,7 +98,7 @@ export function PlanoDia({ dia, templates, onOpenChange, onCiclo, onAgendar, onC
         </section>}
         {!planejados.length && !feitos.length && !planejando && <p className="pl-vazio ds-pane">Este dia está livre. Escolha um treino para planejar, ou deixe como descanso.</p>}
         {planejando && <section className="dg-secao" aria-label="Planejar treinos">
-          <div className="dg-secao-cab"><h3 className="dg-secao-titulo">Planejar</h3></div>
+          <div className="dg-secao-cab"><h3 className="dg-secao-titulo ds-titulo-ornado">Planejar</h3></div>
           <p className="dg-nota">Para repetir na semana, torne o treino um Ciclo. Para um dia só, marque a data no próprio treino.</p>
           {templates.length === 0
             ? <div className="pl-vazio ds-pane"><p>Você ainda não tem treinos salvos. Crie um numa modalidade e volte aqui.</p><button type="button" className="dg-btn" data-tipo="secundario" onClick={() => { fechar(); onCriar(); }}>Explorar modalidades</button></div>
@@ -121,7 +121,7 @@ export function PlanoDia({ dia, templates, onOpenChange, onCiclo, onAgendar, onC
       <footer className="dg-pe">
         <div className="dg-pe-acoes">
           <button type="button" className="dg-btn" data-tipo="fantasma" onClick={() => { fechar(); navigate('/ciclos'); }}>Ver nos Ciclos</button>
-          <button type="button" className="dg-btn" data-tipo="primario" aria-pressed={planejando} onClick={() => setPlanejando((v) => !v)}>{planejando ? 'Ocultar planejamento' : 'Planejar'}</button>
+          <button type="button" className="dg-btn ds-botao" data-tipo="primario" aria-pressed={planejando} onClick={() => setPlanejando((v) => !v)}>{planejando ? 'Ocultar planejamento' : 'Planejar'}</button>
         </div>
       </footer>
     </DialogContent>

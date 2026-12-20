@@ -21,8 +21,9 @@ export function SemanaInteira({ days, commitments, events, today, onEscolher, re
 }) {
   const id = useId();
   const lacosItens = useAppStore(state => state.lacosItens), lacosMomentos = useAppStore(state => state.lacosMomentos);
-  return <section className="lista-periodo semana-inteira ds-glass-float" aria-labelledby={`${id}-titulo`}>
-    <header><h3 id={`${id}-titulo`}>A semana inteira</h3><span>toque no dia para abrir</span></header>
+  return <section className="lista-periodo semana-inteira ds-moldura" data-guia aria-labelledby={`${id}-titulo`}>
+    <h2 id={`${id}-titulo`} className="ds-titulo-ornado">A semana inteira</h2>
+    <p className="lista-periodo-periodo">toque no dia para abrir</p>
     <ol>{days.map((day, index) => {
       const previstos = commitments.filter(item => item.dayStamp === day.dayStamp);
       const doDiaFeito = events.filter(event => event.dayStamp === day.dayStamp);

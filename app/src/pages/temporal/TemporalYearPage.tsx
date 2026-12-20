@@ -209,9 +209,7 @@ export const TemporalYearPage: React.FC = () => {
       subtitle="Acompanhe seus meses e guarde as datas que importam."
       className="temporal-year"
     >
-      <div className="temporal-vidro">
-        <div className="temporal-vidro-luz" aria-hidden="true" />
-        <section className="temporal-ano-heroi ds-glass-float" data-luz aria-label={`Resumo de ${year}`}>
+      <section className="temporal-ano-heroi ds-moldura" aria-label={`Resumo de ${year}`}>
           <div className="temporal-year-selector">
             <button type="button" aria-label="Ano anterior" onClick={() => setYear(year - 1)} className="temporal-icon-button">
               <ChevronLeft size={20} aria-hidden="true" />
@@ -233,23 +231,23 @@ export const TemporalYearPage: React.FC = () => {
             <article className="temporal-stat"><p>Dias ativos</p><p><Contagem valor={yearMetrics.totals.activeDays} /></p></article>
             <article className="temporal-stat"><p>Média mensal</p><p><Contagem valor={Math.round(yearMetrics.totals.score / 12)} /></p></article>
           </div>
-        </section>
-      </div>
+      </section>
 
       <MapaDoAno ano={year} direcao={direcao} returnTo={returnTo} atual={year === now.getFullYear() ? now.getMonth() : null}
         meses={months.map(({ monthDate, metrics }) => ({ data: monthDate, concluidos: metrics.totals.totalCompleted, compromissos: metrics.totals.commitments, dias: metrics.days.map((day) => day.totalCompleted) }))} />
 
-      <div className="temporal-semana-planejada"><ListaDoPeriodo range={periodOf('year', anchorDate)} /></div>
+      <div className="temporal-semana-planejada"><ListaDoPeriodo range={periodOf('year', anchorDate)} guia /></div>
 
-      <section className="temporal-painel ds-pane">
-        <h3 className="temporal-section-title">Tarefas anuais e aniversários</h3>
+      <section className="temporal-painel ds-moldura" aria-labelledby="temporal-anuais-titulo">
+        <h2 id="temporal-anuais-titulo" className="ds-titulo-ornado">Tarefas anuais e aniversários</h2>
 
         <div className="temporal-painel-acoes">
           <DialogTrigger asChild><button
             type="button"
             onClick={openCreateModal}
             aria-label="Adicionar entrada anual"
-            className="temporal-action"
+            className="ds-botao"
+            data-tipo={annualTasks.length + annualAgenda.length > 0 ? 'primario' : 'secundario'}
           >
             Criar entrada anual
           </button></DialogTrigger>
@@ -272,14 +270,15 @@ export const TemporalYearPage: React.FC = () => {
         </ul>}
         <div className="temporal-lista-cartoes">
           {annualTasks.length === 0 && annualAgenda.length === 0 ? (
-            <div className="temporal-vazio temporal-vazio-largo">
-              <span className="temporal-vazio-selo" aria-hidden="true"><CalendarHeart size={22} /></span>
-              <p className="temporal-vazio-titulo">Nenhuma entrada anual cadastrada para {year}</p>
-              <p className="temporal-vazio-texto">Crie ciclos anuais e lembretes de aniversário para organizar o ano.</p>
+            <div className="ds-convite temporal-convite">
+              <span className="ds-convite-medalhao" aria-hidden="true"><CalendarHeart /></span>
+              <h3>Nenhuma entrada anual cadastrada para {year}</h3>
+              <p>Crie ciclos anuais e lembretes de aniversário para organizar o ano.</p>
               <button
                 type="button"
                 onClick={openCreateModal}
-                className="temporal-action"
+                className="ds-botao"
+                data-tipo="primario"
               >
                 Criar primeira entrada
               </button>
@@ -299,7 +298,7 @@ export const TemporalYearPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => (task.isCompleted ? uncompleteTask(task.id) : completeTask(task.id))}
-                      className="annual-entry-action temporal-botao-fantasma"
+                      className="annual-entry-action ds-botao"
                     >
                       {task.isCompleted ? 'Reabrir' : 'Concluir'}
                     </button>
@@ -325,14 +324,14 @@ export const TemporalYearPage: React.FC = () => {
         </div>
       </section>
 
-        <DialogContent className="temporal-entry-dialog" aria-labelledby="annual-form-title" aria-describedby="annual-form-description">
+        <DialogContent className="temporal-entry-dialog ds-folha" aria-labelledby="annual-form-title" aria-describedby="annual-form-description">
           <DialogTitle id="annual-form-title">Nova entrada anual</DialogTitle>
           <DialogDescription id="annual-form-description">Guarde uma data importante ou planeje um ciclo que se repete a cada ano.</DialogDescription>
           <AnnualEntryForm initialDate={new Date(year, now.getMonth(), Math.min(now.getDate(), new Date(year, now.getMonth() + 1, 0).getDate()))} onSave={handleCreateAnnualTask} onCancel={() => setIsCreateModalOpen(false)} />
         </DialogContent>
 
-      <section className="temporal-painel ds-pane">
-        <h3 className="temporal-section-title">O ritmo dos seus hábitos</h3>
+      <section className="temporal-painel ds-moldura" aria-labelledby="temporal-ritmo-titulo">
+        <h2 id="temporal-ritmo-titulo" className="ds-titulo-ornado">O ritmo dos seus hábitos</h2>
         <div className="temporal-ritmo">
           <div className="temporal-ritmo-item"><p>Anuais</p><p><Contagem valor={recurrenceGroups.yearly.length} /> atividades</p></div>
           <div className="temporal-ritmo-item"><p>Mensais</p><p><Contagem valor={recurrenceGroups.monthly.length} /> atividades</p></div>
@@ -340,8 +339,9 @@ export const TemporalYearPage: React.FC = () => {
         </div>
       </section>
 
-      <section className="temporal-section" aria-labelledby="year-months-title">
-        <div className="temporal-section-heading"><h3 id="year-months-title">Seus doze capítulos</h3><span>Abra um mês para explorar seus registros</span></div>
+      <section className="temporal-section ds-moldura" aria-labelledby="year-months-title">
+        <h2 id="year-months-title" className="ds-titulo-ornado">Seus doze capítulos</h2>
+        <p className="temporal-subtitulo">Abra um mês para explorar seus registros</p>
         <div className="temporal-month-grid" key={year} data-direcao={direcao}>
           {months.map(({ monthDate, metrics }) => <MonthShowcase returnTo={returnTo} key={`${year}-${monthDate.getMonth()}`} calor={calor(metrics.totals.totalCompleted, maiorMes)} ordem={monthDate.getMonth()} date={monthDate} completed={metrics.totals.totalCompleted} commitments={metrics.totals.commitments} score={metrics.totals.score} current={year === now.getFullYear() && monthDate.getMonth() === now.getMonth()} />)}
         </div>

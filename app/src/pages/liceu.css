@@ -79,16 +79,10 @@ a.liceu-cartao:hover { border-color: var(--liceu); }
 .liceu-rodape { position: sticky; bottom: -1px; display: flex; justify-content: space-between; gap: 10px; padding-block: 12px 2px; background: linear-gradient(180deg, transparent, var(--ds-surface-float, rgb(var(--el-canvas))) 30%); }
 .liceu-rodape .ds-botao { min-block-size: 48px; min-inline-size: 7rem; }
 
-/* Os tipos de curso: tijolos com ícone, nome e dica. */
-.liceu-tipos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(8rem, 100%), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.liceu-tipos button { inline-size: 100%; block-size: 100%; display: grid; justify-items: start; align-content: start; gap: 4px; padding: 12px; cursor: pointer; text-align: start; font: inherit; color: inherit;
-  background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-gold) / .24); border-radius: 0; box-shadow: inset 0 2px 6px rgb(0 0 0 / .3); }
-.liceu-tipos button > svg { color: rgb(var(--el-gold)); margin-block-end: 4px; }
+/* Os tipos de curso: fichas (ds-fichas) com ícone, nome e dica. */
+.liceu-tipos button > svg { margin-block-end: 4px; }
 .liceu-tipos strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); line-height: 1.25; }
 .liceu-tipos small { font-size: var(--ds-text-micro); line-height: 1.35; }
-.liceu-tipos button[aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: linear-gradient(180deg, rgb(var(--el-gold) / .16), rgb(var(--el-gold) / .04)); box-shadow: inset 0 0 0 3px rgb(var(--el-canvas)), inset 0 0 0 4px rgb(var(--el-gold) / .35), 0 0 14px rgb(var(--el-gold) / .18); }
-@media (hover: hover) { .liceu-tipos button:hover { border-color: rgb(var(--el-gold) / .55); } }
-.liceu-tipos button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .65); outline-offset: 2px; }
 .liceu-convite { padding-block-end: 8px; }
 
 /* Contador: menos, o número e mais. */

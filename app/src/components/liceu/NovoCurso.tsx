@@ -95,7 +95,7 @@ function Passos({ inicial, aoSalvar }: { inicial?: { tipo?: TipoDeCurso; situaca
     </ol>
 
     <form className="liceu-form" onSubmit={evento => { evento.preventDefault(); seguir(); }}>
-      {passo === 'tipo' && <ul className="liceu-tipos">{TIPOS.map(item => {
+      {passo === 'tipo' && <ul className="ds-fichas liceu-tipos">{TIPOS.map(item => {
         const Icone = ICONES_DO_TIPO[item.id];
         return <li key={item.id}><button type="button" aria-pressed={tipo === item.id} onClick={() => escolherTipo(item.id)}>
           <Icone size={22} aria-hidden="true" /><strong>{item.nome}</strong><small>{item.dica}</small>

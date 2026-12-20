@@ -5,9 +5,8 @@
  *  - a room lit by the element that leads the person's week (--semana-aura and
  *    --semana-acento, written by CenaCassino; gold until the week has a leader),
  *    which takes the colour of the chosen element the moment the wheel names one;
- *  - ONE real pane of glass (.ds-glass-float, so this sheet declares no blur of
- *    its own): the arena that holds the wheel, with that light behind it, a
- *    one-pixel rim that catches the finger and a light inside that follows it;
+ *  - the arena that holds the wheel is a guide frame (.ds-moldura, no glass),
+ *    with that light behind it;
  *  - the wheel: a marquee of lights around the rim that turns while it spins, a
  *    pointer that flicks against the pegs, a long deceleration that settles on
  *    a spring (the curve lives in tempos-cassino.ts), then the winning sector
@@ -52,7 +51,6 @@
   background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--semana-aura) 26%, transparent), rgb(var(--el-gold) / .05) 70%);
   box-shadow: var(--sombra-3), inset 0 1px 0 rgb(255 255 255 / .14);
 }
-.cas-cena .destiny-free { border-radius: var(--ds-raio-controle); border: 1px solid rgb(var(--el-gold) / .16); }
 
 /* ---------- The one pane of glass: recipe on the markup, dressing here ---------- */
 .cas-palco { position: relative; margin: 8px 0 var(--ds-ritmo-secao, 32px); }
@@ -69,48 +67,7 @@
   transition: opacity var(--ds-duration-settle) var(--ds-ease), scale var(--ds-duration-settle) var(--ds-ease);
 }
 .cas-palco[data-giro="true"] .cas-palco-luz, .cas-palco[data-revelado] .cas-palco-luz { opacity: 1; scale: 1.05; }
-.cas-cena .cas-painel {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  padding: 20px 16px 22px;
-  border: 1px solid rgb(255 255 255 / 10%);
-  border-radius: var(--ds-raio-runa);
-  background:
-    var(--cas-grao),
-    linear-gradient(180deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 2%) 36%, transparent),
-    rgb(var(--el-surface) / 96%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%), inset 0 -1px 0 rgb(0 0 0 / 32%), var(--ds-lift);
-}
-/* The rim: one pixel of light, brightest where the finger is; at rest it sits at the top edge. */
-.cas-painel::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  padding: 1px;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(190px circle at var(--luz-x, 50%) var(--luz-y, 0px), rgb(255 255 255 / .8), color-mix(in srgb, var(--semana-acento) 60%, transparent) 36%, transparent 72%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  opacity: .38;
-  transition: opacity var(--ds-duration-settle) var(--ds-ease);
-}
-/* The light inside the glass, under its content. */
-.cas-painel::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(280px circle at var(--luz-x, 50%) var(--luz-y, 0px), color-mix(in srgb, var(--semana-acento) 16%, transparent), transparent 70%);
-  opacity: 0;
-  transition: opacity var(--ds-duration-settle) var(--ds-ease);
-}
-.cas-painel[data-luz-acesa]::before, .cas-painel[data-luz-acesa]::after { opacity: 1; transition-duration: var(--ds-duration-feedback); }
+.cas-cena .cas-painel { isolation: isolate; padding: 20px 16px 22px; }
 
 /* ---------- The wheel ---------- */
 .cas-roda { position: relative; display: flow-root; margin: 4px 0 20px; }
@@ -249,11 +206,9 @@
 @keyframes cas-aparecer { from { opacity: 0; } }
 @keyframes cas-subir { from { opacity: 0; transform: translateY(14px); } }
 
-/* ---------- Settings: the same material, without the blur ---------- */
-.cas-cena .destiny-settings { border: var(--ds-edge); border-radius: var(--ds-raio-runa); background: var(--ds-surface-raised); box-shadow: var(--ds-rim); }
-.cas-cena .destiny-types span { transition: scale var(--ds-duration-settle) var(--ds-ease-conjure), background-color var(--ds-duration-feedback) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease), box-shadow var(--ds-duration-settle) var(--ds-ease); }
+/* ---------- Settings: a guide frame ---------- */
+.cas-cena .destiny-types span { transition: scale var(--ds-duration-settle) var(--ds-ease-conjure), color var(--ds-duration-feedback) var(--ds-ease); }
 .cas-cena .destiny-types label:active span { scale: .95; transition-duration: var(--ds-duration-press); }
-.cas-cena .destiny-types input:checked + span { box-shadow: 0 0 18px rgb(var(--el-gold) / .18), inset 0 1px 0 rgb(255 255 255 / .08); }
 .cas-cena .destiny-options { border-radius: var(--ds-raio-controle); }
 .cas-cena .destiny-options summary > svg { transition: transform var(--ds-duration-settle) var(--ds-ease-conjure); }
 .cas-cena .destiny-options[open] > ol { animation: cas-subir var(--ds-duration-settle) var(--ds-ease) backwards; }
@@ -297,14 +252,13 @@
 
 /* ---------- System preferences ---------- */
 @media (prefers-reduced-transparency: reduce) {
-  .cas-cena .cas-painel { background: rgb(var(--el-surface) / 96%); }
   .cas-palco-luz, .cas-luz { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cas-luz, .cas-palco-luz { translate: none; }
   .cas-cena *, .cas-cena *::before, .cas-cena *::after { animation: none !important; }
   .cas-faiscas { display: none; }
-  .cas-painel::before, .cas-painel::after, .cas-palco-luz, .destiny-slice,
+  .cas-palco-luz, .destiny-slice,
   .cas-cena .destiny-wheel-stage::before, .cas-cena .destiny-wheel-stage::after,
   .cas-cena .destiny-spin, .cas-cena .destiny-spin > svg, .cas-cena .destiny-skip,
   .cas-cena .destiny-open, .cas-cena .destiny-open > svg, .cas-cena .destiny-types span,

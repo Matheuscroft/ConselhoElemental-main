@@ -81,7 +81,7 @@ export function ConviteDoLiceu({ aoEscolher }: { aoEscolher: (tipo: TipoDeCurso)
       <h2 id="liceu-convite">Qual curso você está fazendo?</h2>
       <p>Escolha o tipo. Cada um já vem com o formato dele: semestres, anos, módulos ou aulas em vídeo.</p>
     </div>
-    <ul className="liceu-tipos">{TIPOS.map(item => {
+    <ul className="ds-fichas liceu-tipos">{TIPOS.map(item => {
       const Icone = ICONES_DO_TIPO[item.id];
       return <li key={item.id}><button type="button" onClick={() => aoEscolher(item.id)}><Icone size={22} aria-hidden="true" /><strong>{item.nome}</strong><small>{item.dica}</small></button></li>;
     })}</ul>

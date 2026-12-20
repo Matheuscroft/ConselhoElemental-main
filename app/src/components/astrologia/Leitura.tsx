@@ -6,7 +6,7 @@ import type { Item } from './itens';
 /** O texto de um item do mapa ou do céu. */
 export function Leitura({ item, doCeu = false, onClose, onVerOrbita }: { item: Item | null; doCeu?: boolean; onClose: () => void; onVerOrbita?: (astro: AstroId) => void }) {
   return <Dialog open={!!item} onOpenChange={aberto => { if (!aberto) onClose(); }}>
-    {item && <DialogContent className="elemental-system astro-leitura ds-glass-float" onOpenAutoFocus={event => event.preventDefault()}>
+    {item && <DialogContent className="elemental-system astro-leitura ds-folha" onOpenAutoFocus={event => event.preventDefault()}>
       <DialogHeader>
         <DialogTitle className="astro-leitura-titulo">{item.titulo}</DialogTitle>
         <DialogDescription>{item.resumo}</DialogDescription>

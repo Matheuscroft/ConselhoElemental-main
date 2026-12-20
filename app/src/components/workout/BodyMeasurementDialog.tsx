@@ -96,7 +96,7 @@ export const BodyMeasurementDialog: React.FC<BodyMeasurementDialogProps> = ({ op
             returnFocus.current.focus();
           }
         }}
-        aria-labelledby={titleId} aria-describedby={undefined} className="dialogo-treino dg-avaliacao ds-glass-float">
+        aria-labelledby={titleId} aria-describedby={undefined} className="dialogo-treino dg-avaliacao ds-folha">
         <DialogoCabeca icone={Scale} fechar="Fechar avaliação corporal" sobretitulo="Corpo">
           <DialogTitle id={titleId} className="dg-titulo">Registrar avaliação corporal</DialogTitle>
           <DialogDescription className="dg-descricao">Preencha só o que você mediu. Cada medida acende um ponto no corpo.</DialogDescription>
@@ -112,7 +112,7 @@ export const BodyMeasurementDialog: React.FC<BodyMeasurementDialogProps> = ({ op
               </div>
             </div>
             {BODY_MEASUREMENT_GROUPS.map((group, index) => <section key={group.title} className="dg-secao" role="group" aria-labelledby={`${titleId}-g${index}`}>
-              <div className="dg-secao-cab"><h3 id={`${titleId}-g${index}`} className="dg-secao-titulo">{group.title}</h3></div>
+              <div className="dg-secao-cab"><h3 id={`${titleId}-g${index}`} className="dg-secao-titulo ds-titulo-ornado">{group.title}</h3></div>
               <div className="dg-medidas">
                 {group.keys.map((key) => {
                   const field = BODY_MEASUREMENT_FIELDS.find((item) => item.key === key)!;
@@ -145,7 +145,7 @@ export const BodyMeasurementDialog: React.FC<BodyMeasurementDialogProps> = ({ op
             <p className="dg-resumo"><span className="sr-only">{filled.length} de {BODY_MEASUREMENT_FIELDS.length} medidas preenchidas</span><span aria-hidden="true"><Contagem valor={filled.length} formatar={(valor) => String(Math.round(valor))} className="dg-resumo-numero" /> de {BODY_MEASUREMENT_FIELDS.length} medidas preenchidas</span></p>
             <div className="dg-pe-acoes">
               <button type="button" className="dg-btn" data-tipo="fantasma" onClick={() => handleOpenChange(false)}>Cancelar</button>
-              <button type="submit" className="dg-btn" data-tipo="primario">Salvar</button>
+              <button type="submit" className="dg-btn ds-botao" data-tipo="primario">Salvar</button>
             </div>
           </footer>
         </form>

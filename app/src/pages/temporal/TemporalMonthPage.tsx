@@ -104,9 +104,9 @@ export const TemporalMonthPage = () => {
 
       <TemporalMonthPicker days={interval.days} weekStartsOn={weekStartsOn} selectedDayStamp={selectedDayStamp} onSelect={setSelectedDayStamp} elementos={elementos} chave={chaveDoMes} direcao={direcao} />
 
-      <div className="temporal-semana-planejada"><ListaDoPeriodo range={periodOf('month', anchorDate)} /></div>
+      <div className="temporal-semana-planejada"><ListaDoPeriodo range={periodOf('month', anchorDate)} guia /></div>
 
-      <details className="temporal-week-summary"><summary>Resumo do mês<ChevronDown size={18} aria-hidden="true" /></summary>
+      <details className="temporal-week-summary ds-moldura"><summary><h2 className="ds-titulo-ornado">Resumo do mês</h2><ChevronDown size={18} aria-hidden="true" /></summary>
         <dl>
           <div><dt>Concluído</dt><dd><Contagem valor={interval.totals.totalCompleted} /></dd></div>
           <div><dt>Compromissos</dt><dd><Contagem valor={interval.totals.commitments} /></dd></div>
@@ -115,23 +115,12 @@ export const TemporalMonthPage = () => {
         </dl>
       </details>
 
-      {bestDay && toDayStamp(bestDay.date) != null ? (
-        <section className="temporal-destaque" aria-labelledby="temporal-melhor-dia">
-          <span className="temporal-vazio-selo" aria-hidden="true"><Trophy size={20} /></span>
-          <div>
-            <h3 id="temporal-melhor-dia">Melhor dia do mês</h3>
-            <p>{bestDay.date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} com {bestDay.score} pontos.</p>
-          </div>
-        </section>
-      ) : (
-        <section className="temporal-destaque" data-vazio aria-labelledby="temporal-melhor-dia">
-          <span className="temporal-vazio-selo" aria-hidden="true"><Trophy size={20} /></span>
-          <div>
-            <h3 id="temporal-melhor-dia">Melhor dia do mês</h3>
-            <p>Ele aparece aqui quando você registrar a primeira conclusão deste mês.</p>
-          </div>
-        </section>
-      )}
+      <section className="temporal-destaque ds-moldura" aria-labelledby="temporal-melhor-dia">
+        <h2 id="temporal-melhor-dia" className="ds-titulo-ornado">Melhor dia do mês</h2>
+        {bestDay && toDayStamp(bestDay.date) != null
+          ? <p className="temporal-destaque-texto"><Trophy size={18} aria-hidden="true" />{bestDay.date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} com {bestDay.score} pontos.</p>
+          : <div className="ds-convite"><span className="ds-convite-medalhao" aria-hidden="true"><Trophy /></span><p>Ele aparece aqui quando você registrar a primeira conclusão deste mês.</p></div>}
+      </section>
 
       <DayDetailsDialog
         returnTo={returnTo}

@@ -47,7 +47,7 @@ export function TemporalDayAgenda({ date, events, commitments, returnTo }: {
         const href = temporalActivityHref(item);
         const contents = <><i className="temporal-agenda-marca" data-fonte={item.sourceType} aria-hidden="true" /><span><strong>{item.title}</strong><small>{labels[item.sourceType]}{!href ? ' · compromisso sem conclusão automática' : ''}</small></span>{href && <ArrowUpRight size={20} aria-hidden="true" />}</>;
         return <li key={item.id} data-luz style={{ '--i': Math.min(index, 8) } as CSSProperties}>{href ? <Link to={href} state={linkState} aria-label={`${item.sourceType === 'sequence' ? 'Ver rotina de' : 'Abrir'} ${item.title}`}>{contents}</Link> : <div>{contents}</div>}<TemporalReminderControl item={item} returnTo={returnTo} /></li>;
-      })}</ul> : <div className="temporal-vazio"><span className="temporal-vazio-selo" aria-hidden="true"><Sparkles size={22} /></span><p className="temporal-agenda-empty">Sem itens pendentes na agenda desta data. Você pode conferir os registros abaixo ou organizar outra atividade.</p></div>}
+      })}</ul> : <div className="ds-convite"><span className="ds-convite-medalhao" aria-hidden="true"><Sparkles /></span><p className="temporal-agenda-empty">Sem itens pendentes na agenda desta data. Você pode conferir os registros abaixo ou organizar outra atividade.</p></div>}
       <Link className="temporal-agenda-routine" to={`/ciclos?${new URLSearchParams({ data: dateToInput(date) })}`} state={linkState}>Abrir rotina deste dia<ArrowUpRight size={17} aria-hidden="true" /></Link>
     </section>
     {temAula && <section aria-labelledby={`${id}-aulas`}>

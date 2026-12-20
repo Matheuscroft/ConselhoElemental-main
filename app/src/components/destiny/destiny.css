@@ -4,7 +4,7 @@
 .destiny-heading h1 { font: 500 clamp(24px, 6vw, 36px)/1.3 var(--ds-font-heading); margin: 4px 0 8px; }
 .destiny-heading p { font-size: var(--ds-text-small); line-height: 1.6; color: rgb(var(--el-muted)); }
 .destiny-heading p:first-child { color: rgb(var(--el-gold)); font-size: var(--ds-text-micro); }
-.destiny-free { display: flex; gap: 10px; align-items: center; color: rgb(var(--el-gold)); font-size: var(--ds-text-micro); line-height: 1.6; padding: 12px 14px; border-radius: 12px; background: rgb(var(--el-gold) / .06); }
+.destiny-free { display: flex; gap: 10px; align-items: center; color: rgb(var(--el-gold)); font-size: var(--ds-text-micro); line-height: 1.6; justify-content: center; text-align: center; margin: 0 0 8px; }
 .destiny-free svg { flex-shrink: 0; }
 .destiny-arena { position: relative; padding: 24px 0 20px; text-align: center; }
 .destiny-wheel-stage { position: relative; width: min(100%, 360px); aspect-ratio: 1; margin: 12px auto 24px; padding: 12px; isolation: isolate; }
@@ -20,19 +20,19 @@
 .destiny-spin:disabled { opacity: .45; cursor: not-allowed; }
 .destiny-spin svg { flex-shrink: 0; }
 .destiny-note { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); line-height: 1.7; margin: 12px 0 0; }
-.destiny-settings { padding: 20px; border: 1px solid rgb(var(--el-muted) / .2); border-radius: 22px; background: rgb(var(--el-surface) / .6); margin-top: 12px; }
-.destiny-settings h2 { font: 500 18px/1.5 var(--ds-font-heading); margin-bottom: 18px; }
-.destiny-types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.destiny-types legend { margin-bottom: 10px; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.destiny-settings { margin-top: 12px; }
+.destiny-types { margin: 0; padding: 0; border: 0; min-width: 0; }
+.destiny-settings .abas-pagina { margin-block: 0; }
+.destiny-casas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.destiny-types span { display: grid; justify-items: center; gap: 10px; padding: 4px 0 2px; min-height: 48px; font-size: var(--ds-text-micro); line-height: 1.3; text-align: center; color: rgb(var(--el-muted)); }
+.destiny-types input:checked + span { color: rgb(var(--el-gold)); }
+.destiny-types input:checked + span .ds-slot { box-shadow: inset 0 0 0 1px rgb(0 0 0 / .55), 0 0 0 1px rgb(var(--el-gold)), 0 0 0 3px rgb(var(--el-canvas)), 0 0 0 4px rgb(var(--el-gold) / .6), 0 0 18px rgb(var(--el-gold) / .3); }
 .destiny-types label { position: relative; cursor: pointer; }
 .destiny-types input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.destiny-types span { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 8px; min-height: 48px; border: 1px solid rgb(var(--el-muted) / .2); border-radius: 12px; font-size: var(--ds-text-micro); }
-.destiny-types input:checked + span { color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .1); border-color: rgb(var(--el-gold) / .6); }
 .destiny-types input:focus-visible + span { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
 .destiny-settings fieldset:disabled { opacity: .6; }
 .destiny-selects { display: grid; gap: 14px; margin-top: 18px; }
 .destiny-selects :is(label, .destiny-campo) { display: grid; gap: 8px; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); min-width: 0; }
-.destiny-selects select { width: 100%; min-height: 48px; padding: 10px; font-size: var(--ds-text-body); color: rgb(var(--el-text)); background: rgb(var(--el-canvas)); border: 1px solid rgb(var(--el-muted) / .25); border-radius: 12px; }
 .destiny-result { border: 1px solid color-mix(in srgb, var(--destiny-accent) 55%, transparent); border-radius: 24px; overflow: hidden; padding: 20px; margin: 0 0 20px; background: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--destiny-accent) 12%, transparent), transparent 80%), rgb(var(--el-surface)); scroll-margin: 24px; }
 .destiny-result-cover { display: flex; align-items: center; gap: 12px; }
 .destiny-result-cover img { width: 80px; height: 80px; object-fit: contain; flex-shrink: 0; }

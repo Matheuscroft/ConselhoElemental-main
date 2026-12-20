@@ -106,7 +106,7 @@ test('forms expose visible labels, date fields, submit semantics and recurrence 
   const forms = loadComponent('src/components/temporal/TemporalEntryForms.tsx');
   for (const name of ['AnnualEntryForm', 'CommitmentForm']) {
     const output = renderToStaticMarkup(React.createElement(forms[name], { initialDate: new Date(2028, 1, 29), onSave() {}, onCancel() {} }));
-    assert.match(output, /<form/); assert.match(output, /type="submit"/); assert.match(output, /data-ficha/); assert.match(output, /<label for=/);
+    assert.match(output, /<form/); assert.match(output, /type="submit"/); assert.match(output, /data-ficha/); assert.match(output, /<label class="ds-campo" for=/);
     assert.doesNotMatch(output, /onPointer|touch-action/);
   }
 });

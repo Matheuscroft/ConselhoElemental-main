@@ -20,6 +20,7 @@ import '@/styles/elemental-design-system.css';
 import '@/components/destiny/destiny.css';
 import '@/components/cassino/cassino-uau.css';
 import { Seletor } from '@/components/ui/Seletor';
+import { Abas } from '@/components/ui/Abas';
 
 const rota = APP_ROUTES.find(r => r.id === 'cassino')!;
 
@@ -85,11 +86,11 @@ function DestinyWorkspace() {
   return <>
   <CapaDeAba capa="cassino" variante="difusa" titulo={rota.label} subtitulo="Um próximo passo para você" />
   <CenaCassino sorteado={result && !spinning ? result.element : null}>
-    <div className="destiny-free"><ArcaneIcon name="invocar" size={18} /><span>Sorteio gratuito. Você decide quando começar.</span></div>
-    {/* The one real pane of glass of the screen (.ds-glass-float, no blur of its own), lit from behind by the week's element and then by the chosen one. */}
+    {/* The wheel sits in a guide frame (.ds-moldura, no glass), lit from behind by the week's element and then by the chosen one. */}
     <div className="cas-palco" data-giro={spinning} data-revelado={result && !spinning ? '' : undefined}>
     <span className="cas-palco-luz" aria-hidden="true" />
-    <section className="destiny-arena cas-painel ds-glass-float" data-luz aria-label="Escolha aleatória de atividade">
+    <section className="destiny-arena cas-painel ds-moldura" data-luz aria-label="Escolha aleatória de atividade">
+      <div className="destiny-free"><ArcaneIcon name="invocar" size={18} /><span>Sorteio gratuito. Você decide quando começar.</span></div>
       <div className="cas-roda">
         <DestinyWheel options={displayedOptions} rotation={rotation} spinning={spinning} reduced={reduced || !spinning} vencedor={winnerIndex >= 0 ? winnerIndex : null} />
         {result && !spinning && <FaiscasSorteio key={result.key} elemento={result.element} />}
@@ -104,9 +105,9 @@ function DestinyWorkspace() {
       <div className="destiny-result-cover"><img src={`/sanctuary/elements/${result.element}-v1.webp`} width={100} height={100} alt="" /><div><p>{currentResult ? 'Seu próximo passo' : 'Opção indisponível agora'}</p><h2>{currentResult?.title ?? result.title}</h2><span>{DESTINY_LABELS[result.kind]} · {currentResult?.when ?? result.when}</span></div></div>
       {currentResult ? <><p className="destiny-result-description">{currentResult.description || 'Abra a atividade para ver seus detalhes e começar no seu ritmo.'}</p><Link className="destiny-open" to={currentResult.href}>Abrir {DESTINY_LABELS[result.kind].toLocaleLowerCase('pt-BR')}<ArrowUpRight size={20} aria-hidden="true" /></Link><small>XP e recompensas seguem as regras normais de conclusão.</small></> : <p className="destiny-result-description">A atividade foi alterada, concluída ou saiu dos filtros. Faça uma nova escolha.</p>}
     </div>}
-    <section className="destiny-settings" aria-labelledby="destiny-settings-title"><h2 id="destiny-settings-title">O que o destino pode escolher?</h2>
-      <fieldset disabled={spinning} className="destiny-types"><legend>Tipo de atividade</legend>{(['all', 'task', 'habit', 'quest'] as const).map(value => <label key={value}><input type="radio" name="destiny-kind" value={value} checked={kind === value} onChange={() => setKind(value)} /><span><ArcaneIcon name={value === 'task' ? 'ritual' : value === 'habit' ? 'ciclo' : value === 'quest' ? 'jornada' : 'explorar'} size={20} />{value === 'all' ? 'Todas' : value === 'task' ? 'Tarefas' : value === 'habit' ? 'Ciclos' : 'Jornadas'}</span></label>)}</fieldset>
-      <fieldset disabled={spinning} className="destiny-selects"><legend className="sr-only">Filtros do sorteio</legend><div className="destiny-campo"><span>Elemento</span><Seletor rotulo="Elemento" opcoes={[{ valor: 'all', rotulo: 'Todos os elementos' }, ...(['terra', 'fogo', 'agua', 'ar'] as const).map(id => ({ valor: id, rotulo: ELEMENTS[id].name }))]} value={element} onChange={valor => setElement(valor as ElementId | 'all')} /></div><div className="destiny-campo"><span>Recorrência dos ciclos</span><Seletor rotulo="Recorrência dos ciclos" forma="trilho" opcoes={[{ valor: '1', rotulo: 'Hoje' }, { valor: '7', rotulo: 'Próximos 7 dias' }]} value={String(days)} onChange={valor => setDays(Number(valor) as 1 | 7)} /></div></fieldset>
+    <section className="destiny-settings ds-moldura" aria-labelledby="destiny-settings-title"><h2 id="destiny-settings-title" className="ds-titulo-ornado">O que o destino pode escolher?</h2>
+      <fieldset disabled={spinning} className="destiny-types ds-campo"><legend>Tipo de atividade</legend><div className="destiny-casas">{(['all', 'task', 'habit', 'quest'] as const).map(value => <label key={value}><input type="radio" name="destiny-kind" value={value} checked={kind === value} onChange={() => setKind(value)} /><span><b className="ds-slot" aria-hidden="true"><ArcaneIcon name={value === 'task' ? 'ritual' : value === 'habit' ? 'ciclo' : value === 'quest' ? 'jornada' : 'explorar'} size={24} /></b>{value === 'all' ? 'Todas' : value === 'task' ? 'Tarefas' : value === 'habit' ? 'Ciclos' : 'Jornadas'}</span></label>)}</div></fieldset>
+      <fieldset disabled={spinning} className="destiny-selects"><legend className="sr-only">Filtros do sorteio</legend><div className="destiny-campo ds-campo"><span>Elemento</span><Seletor rotulo="Elemento" opcoes={[{ valor: 'all', rotulo: 'Todos os elementos' }, ...(['terra', 'fogo', 'agua', 'ar'] as const).map(id => ({ valor: id, rotulo: ELEMENTS[id].name }))]} value={element} onChange={valor => setElement(valor as ElementId | 'all')} /></div><div className="destiny-campo ds-campo"><span>Recorrência dos ciclos</span><Abas rotulo="Recorrência dos ciclos" base="destiny-dias" abas={[{ id: '1', rotulo: 'Hoje' }, { id: '7', rotulo: 'Próximos 7 dias' }]} ativa={String(days) as '1' | '7'} aoMudar={valor => setDays(Number(valor) as 1 | 7)} /></div></fieldset>
       <p className="destiny-note">Tarefas pendentes e jornadas em andamento. Ciclos seguem sua recorrência e entram uma vez, na primeira data disponível do período.</p>
     </section>
     {!options.length && <div className="destiny-empty cas-vazio"><RunasVaziasCassino /><h2>Nenhuma atividade nestes filtros</h2><p>Experimente outro tipo, elemento ou período. Você também pode criar uma nova atividade.</p><Link to="/invocar">Criar atividade<ArrowUpRight size={18} aria-hidden="true" /></Link></div>}

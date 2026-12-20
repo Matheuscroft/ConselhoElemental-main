@@ -38,3 +38,21 @@
 .semana-inteira ol > li ul li[data-feito] :is(a, span) { color: rgb(var(--el-muted)); border-color: rgb(var(--el-gold) / .35); }
 .semana-inteira-livre { margin: 0; padding-block: 12px; color: rgb(var(--el-muted) / .7); font: 400 var(--ds-text-small, .875rem)/1 Inter, system-ui, sans-serif; }
 .temporal-semana-planejada { display: grid; gap: 12px; margin-block: 12px; }
+
+/* No Temporal (estilo do guia): moldura e título ornado; as linhas se separam por um fio, sem cartões. */
+.lista-periodo[data-guia] { gap: 0; padding: 20px 16px 18px; border-radius: 0; }
+.lista-periodo-periodo { margin: -6px 0 8px; text-align: center; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); line-height: 1.5; }
+.lista-periodo[data-guia] ul { gap: 0; }
+.lista-periodo[data-guia] li { min-block-size: 56px; padding: 8px 0; border-radius: 0; background: none; }
+.lista-periodo[data-guia] li + li { border-top: 1px solid rgb(var(--el-muted) / .12); }
+.lista-periodo[data-guia] .ds-convite { padding-block: 12px 4px; background: none; }
+.lista-periodo[data-guia] > .ds-botao { align-self: start; justify-self: center; margin-top: 12px; }
+.lista-periodo[data-guia] .lista-periodo-nota { margin-top: 12px; }
+.semana-inteira[data-guia] ol { gap: 0; }
+.semana-inteira[data-guia] ol > li { padding: 8px 0; border-radius: 0; background: none; }
+.semana-inteira[data-guia] ol > li + li { border-top: 1px solid rgb(var(--el-muted) / .12); }
+.semana-inteira[data-guia] ol > li[data-hoje] { box-shadow: none; }
+.semana-inteira[data-guia] ol > li[data-hoje] .semana-inteira-dia strong { color: rgb(var(--el-gold)); }
+.semana-inteira[data-guia] ol > li ul { gap: 4px 16px; }
+.semana-inteira[data-guia] ol > li ul :is(a, span) { min-block-size: 32px; padding: 4px 0; border-radius: 0; border: 0; border-bottom: 1px solid rgb(var(--el-gold) / .35); }
+.semana-inteira[data-guia] ol > li ul li[data-feito] :is(a, span) { border-bottom-color: rgb(var(--el-muted) / .25); }

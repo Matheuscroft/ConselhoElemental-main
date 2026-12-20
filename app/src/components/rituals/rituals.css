@@ -186,8 +186,7 @@
 .rit-cena .ritual-showcase-actions > .ds-botao[data-tipo="primario"] { box-shadow: var(--sombra-2), inset 0 1px 0 rgb(255 255 255 / .5); }
 
 /* ---------- Guia recolhivel ---------- */
-.ritual-page .activity-guide { margin-top: 0; margin-bottom: var(--ds-ritmo-cabeca); border-top: 0; border-bottom: 1px solid var(--ds-fio); background: transparent; interpolate-size: allow-keywords; }
-.ritual-page .activity-guide[open] > summary { margin-bottom: 0; }
+.ritual-page .activity-guide { margin-top: 0; margin-bottom: var(--ds-ritmo-cabeca); interpolate-size: allow-keywords; }
 .ritual-page .activity-guide > summary > svg { transition: transform var(--ds-duration-reveal) var(--ds-ease-conjure); }
 .ritual-page .activity-guide > nav { padding-bottom: 8px; }
 .ritual-page .activity-guide[open] > nav { animation: ds-revelar var(--ds-duration-reveal) var(--ds-ease) both; }

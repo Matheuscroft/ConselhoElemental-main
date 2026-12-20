@@ -20,10 +20,9 @@ export function TemporalMonthPicker({ days, weekStartsOn, selectedDayStamp, onSe
   const offset = (days[0].date.getDay() - weekStartsOn + 7) % 7;
   const today = toDayStamp(new Date());
   const maximo = days.reduce((mais, day) => Math.max(mais, day.totalCompleted), 0);
-  return <div className="temporal-vidro">
-    <div className="temporal-vidro-luz" aria-hidden="true" />
-    <section className="temporal-month-picker ds-glass-float" data-luz aria-label="Resumo diário do mês">
+  return <section className="temporal-month-picker ds-moldura" aria-label="Resumo diário do mês">
       <p>Escolha um dia para abrir sua agenda e os registros de conclusão.</p>
+      <div className="temporal-rolagem">
       <div className="temporal-month-weekdays" aria-hidden="true">{Array.from({ length: 7 }, (_, index) => <span key={index}>{weekdays[(index + weekStartsOn) % 7]}</span>)}</div>
       <div className="temporal-month-days" key={chave} data-direcao={direcao} role="group" aria-label="Dias do mês">
         {Array.from({ length: offset }, (_, index) => <span key={`blank-${index}`} aria-hidden="true" />)}
@@ -42,7 +41,7 @@ export function TemporalMonthPicker({ days, weekStartsOn, selectedDayStamp, onSe
           </button>;
         })}
       </div>
+      </div>
       <p className="temporal-legenda"><i className="temporal-marca-agenda" aria-hidden="true" /> na agenda <i className="temporal-marca-elemento" data-element="fogo" aria-hidden="true" /><i className="temporal-marca-elemento" data-element="agua" aria-hidden="true" /><i className="temporal-marca-elemento" data-element="ar" aria-hidden="true" /><i className="temporal-marca-elemento" data-element="terra" aria-hidden="true" /> feito, na cor do elemento</p>
-    </section>
-  </div>;
+  </section>;
 }

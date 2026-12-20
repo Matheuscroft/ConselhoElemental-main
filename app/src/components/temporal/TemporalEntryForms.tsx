@@ -40,15 +40,15 @@ export function AnnualEntryForm({ initialDate, onSave, onCancel }: { initialDate
     <fieldset className="temporal-entry-types"><legend>O que deseja guardar?</legend>
       {(['task', 'birthday'] as const).map(value => <label key={value}><input type="radio" name={`${id}-category`} value={value} checked={category === value} onChange={() => setCategory(value)} /><span>{value === 'task' ? 'Ciclo anual' : 'Aniversário'}</span></label>)}
     </fieldset>
-    <label htmlFor={`${id}-title`}>{category === 'birthday' ? 'Nome da pessoa' : 'Nome do ciclo anual'}<input id={`${id}-title`} name="title" value={title} onChange={e => setTitle(e.target.value)} required autoComplete="off" placeholder={category === 'birthday' ? 'Quem você quer lembrar?' : 'Ex.: Revisar meus objetivos'} /></label>
-    <label htmlFor={`${id}-date`}>Primeira data<CampoDeData id={`${id}-date`} rotulo="Primeira data" name="date" required value={date} onChange={setDate} /></label>
+    <label className="ds-campo" htmlFor={`${id}-title`}><span>{category === 'birthday' ? 'Nome da pessoa' : 'Nome do ciclo anual'}</span><input id={`${id}-title`} name="title" value={title} onChange={e => setTitle(e.target.value)} required autoComplete="off" placeholder={category === 'birthday' ? 'Quem você quer lembrar?' : 'Ex.: Revisar meus objetivos'} /></label>
+    <label className="ds-campo" htmlFor={`${id}-date`}><span>Primeira data</span><CampoDeData id={`${id}-date`} rotulo="Primeira data" name="date" required value={date} onChange={setDate} /></label>
     <p id={`${id}-repeat`}>Repete uma vez por ano nesta data. Datas inexistentes, como 29 de fevereiro em anos comuns, não são antecipadas.</p>
     <label className="temporal-entry-check"><input type="checkbox" checked={limited} onChange={e => setLimited(e.target.checked)} aria-controls={`${id}-until-panel`} />Definir uma data final</label>
-    {limited && <label id={`${id}-until-panel`} htmlFor={`${id}-until`}>Repetir até (inclusive)<CampoDeData id={`${id}-until`} rotulo="Repetir até" name="until" required min={date || undefined} value={until} onChange={setUntil} /></label>}
-    <label htmlFor={`${id}-notes`}>Notas (opcional)<textarea id={`${id}-notes`} name="notes" rows={3} value={notes} onChange={e => setNotes(e.target.value)} placeholder="O que você quer lembrar nesta data?" /></label>
+    {limited && <label className="ds-campo" id={`${id}-until-panel`} htmlFor={`${id}-until`}><span>Repetir até (inclusive)</span><CampoDeData id={`${id}-until`} rotulo="Repetir até" name="until" required min={date || undefined} value={until} onChange={setUntil} /></label>}
+    <label className="ds-campo" htmlFor={`${id}-notes`}><span>Notas (opcional)</span><textarea id={`${id}-notes`} name="notes" rows={3} value={notes} onChange={e => setNotes(e.target.value)} placeholder="O que você quer lembrar nesta data?" /></label>
     <p>{category === 'birthday' ? 'Cria um lembrete na agenda, sem conclusão ou XP automático.' : 'Cria um Ciclo anual. A conclusão e as recompensas seguem o fluxo normal em Ciclos.'}</p>
     {error && <p role="alert" className="temporal-entry-error">{error}</p>}
-    <div className="temporal-entry-actions"><button type="button" onClick={onCancel}>Cancelar</button><button type="submit" className="temporal-action">Criar entrada anual</button></div>
+    <div className="temporal-entry-actions ds-folha-pe"><button type="button" className="ds-botao" onClick={onCancel}>Cancelar</button><button type="submit" className="ds-botao" data-tipo="primario">Criar entrada anual</button></div>
   </form>;
 }
 
@@ -68,12 +68,12 @@ export function CommitmentForm({ initial, initialDate, onSave, onCancel }: { ini
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Não foi possível salvar. Seus campos foram mantidos.'); }
   }
   return <form className="temporal-entry-form" onSubmit={submit}>
-    <label htmlFor={`${id}-title`}>Nome do compromisso<input id={`${id}-title`} name="title" required value={title} onChange={e => setTitle(e.target.value)} autoComplete="off" placeholder="Ex.: Consulta médica" /></label>
-    <label htmlFor={`${id}-date`}>Data inicial<CampoDeData id={`${id}-date`} rotulo="Data inicial" name="date" required value={date} onChange={setDate} /></label>
-    <label htmlFor={`${id}-recurrence`}>Repetição<Seletor id={`${id}-recurrence`} rotulo="Repetição" name="recurrence" opcoes={OPCOES_REPETICAO} value={recurrence} onChange={v => setRecurrence(v as CommitmentRecurrence)} /></label>
-    {recurrence !== 'ONCE' && <label htmlFor={`${id}-until`}>Repetir até (opcional)<CampoDeData id={`${id}-until`} rotulo="Repetir até" name="until" min={date || undefined} value={until} onChange={setUntil} /></label>}
+    <label className="ds-campo" htmlFor={`${id}-title`}><span>Nome do compromisso</span><input id={`${id}-title`} name="title" required value={title} onChange={e => setTitle(e.target.value)} autoComplete="off" placeholder="Ex.: Consulta médica" /></label>
+    <label className="ds-campo" htmlFor={`${id}-date`}><span>Data inicial</span><CampoDeData id={`${id}-date`} rotulo="Data inicial" name="date" required value={date} onChange={setDate} /></label>
+    <label className="ds-campo" htmlFor={`${id}-recurrence`}><span>Repetição</span><Seletor id={`${id}-recurrence`} rotulo="Repetição" name="recurrence" opcoes={OPCOES_REPETICAO} value={recurrence} onChange={v => setRecurrence(v as CommitmentRecurrence)} /></label>
+    {recurrence !== 'ONCE' && <label className="ds-campo" htmlFor={`${id}-until`}><span>Repetir até (opcional)</span><CampoDeData id={`${id}-until`} rotulo="Repetir até" name="until" min={date || undefined} value={until} onChange={setUntil} /></label>}
     <p>Este compromisso aparece na agenda. Ele não conclui atividades nem gera XP automaticamente.</p>
     {error && <p role="alert" className="temporal-entry-error">{error}</p>}
-    <div className="temporal-entry-actions"><button type="button" onClick={onCancel}>Cancelar</button><button type="submit" className="temporal-action">{initial ? 'Salvar alterações' : 'Adicionar compromisso'}</button></div>
+    <div className="temporal-entry-actions ds-folha-pe"><button type="button" className="ds-botao" onClick={onCancel}>Cancelar</button><button type="submit" className="ds-botao" data-tipo="primario">{initial ? 'Salvar alterações' : 'Adicionar compromisso'}</button></div>
   </form>;
 }

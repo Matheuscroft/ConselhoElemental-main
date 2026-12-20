@@ -32,7 +32,7 @@
 .caldeirao-barras dt { font-size: var(--ds-text-small); font-weight: 600; }
 .caldeirao-barras dd { margin: 0; text-align: end; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .caldeirao-barras strong { color: rgb(var(--el-text)); font-size: var(--ds-text-body); }
-.caldeirao-barras .caldeirao-barra { grid-column: 1 / -1; block-size: 12px; border-radius: 999px; }
+.caldeirao-barras .caldeirao-barra { grid-column: 1 / -1; block-size: 12px; border-radius: 12px; }
 .caldeirao-barras .caldeirao-barra i { border-radius: inherit; background: var(--nutriente, var(--caldeirao)); transition: inline-size .6s ease; }
 .caldeirao-barras .caldeirao-resta { grid-column: 1 / -1; font-size: var(--ds-text-micro); }
 .caldeirao-barras [data-nutriente='proteina'] { --nutriente: var(--element-agua); }
@@ -55,7 +55,7 @@
 .caldeirao-macros > div { display: grid; gap: 3px; align-content: start; }
 .caldeirao-macros dt { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 .caldeirao-macros dd { margin: 0; font-size: var(--ds-text-small); }
-.caldeirao-barra { display: block; block-size: 4px; border-radius: 4px; background: rgb(var(--el-muted) / .18); overflow: hidden; }
+.caldeirao-barra { display: block; block-size: 4px; border-radius: 12px; background: rgb(var(--el-muted) / .18); overflow: hidden; }
 .caldeirao-barra i { display: block; block-size: 100%; background: var(--caldeirao); }
 
 .caldeirao-refeicao { display: flex; align-items: center; gap: 10px; }
@@ -70,8 +70,8 @@
 
 .caldeirao-semana { display: flex; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
 .caldeirao-semana li { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 4px; }
-.caldeirao-semana span { position: relative; display: flex; align-items: flex-end; inline-size: 100%; max-inline-size: 28px; block-size: 96px; border-radius: 6px; background: rgb(var(--el-muted) / .12); }
-.caldeirao-semana i { inline-size: 100%; border-radius: 6px; background: var(--caldeirao); }
+.caldeirao-semana span { position: relative; display: flex; align-items: flex-end; inline-size: 100%; max-inline-size: 28px; block-size: 96px; border-radius: 12px; background: rgb(var(--el-muted) / .12); }
+.caldeirao-semana i { inline-size: 100%; border-radius: 12px; background: var(--caldeirao); }
 .caldeirao-semana u { position: absolute; inset-inline: 0; block-size: 2px; background: rgb(var(--el-gold)); }
 .caldeirao-semana small { text-transform: capitalize; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
 
@@ -99,10 +99,10 @@
 .caldeirao-config li > input { flex: 1; min-width: 0; }
 
 /* A folha de adicionar. */
-.caldeirao-folha { max-height: 88dvh; overflow-y: auto; padding: 18px 16px calc(env(safe-area-inset-bottom) + 18px); border-radius: 22px 22px 0 0; display: block; max-width: 640px; margin-inline: auto; background: rgb(var(--el-canvas)); }
+.caldeirao-folha { max-height: 88dvh; overflow-y: auto; padding: 18px 16px calc(env(safe-area-inset-bottom) + 18px); border-radius: 16px 16px 0 0; display: block; max-width: 640px; margin-inline: auto; background: rgb(var(--el-canvas)); }
 .caldeirao-folha section { margin-top: 12px; }
 .caldeirao-abas { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
-.caldeirao-abas button { min-block-size: 44px; padding: 6px 14px; cursor: pointer; color: inherit; font-family: inherit; font-size: var(--ds-text-small); background: transparent; border: 1px solid rgb(var(--el-muted) / .4); border-radius: 999px; }
+.caldeirao-abas button { min-block-size: 44px; padding: 6px 14px; cursor: pointer; color: inherit; font-family: inherit; font-size: var(--ds-text-small); background: transparent; border: 1px solid rgb(var(--el-muted) / .4); border-radius: 16px; }
 .caldeirao-abas button[aria-pressed='true'] { border-color: var(--caldeirao); background: color-mix(in srgb, var(--caldeirao) 22%, transparent); font-weight: 600; }
 .caldeirao-resultados { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 6px; }
 .caldeirao-resultados button { inline-size: 100%; display: grid; gap: 2px; text-align: start; padding: 10px 12px; min-block-size: 44px; cursor: pointer; color: inherit; font-family: inherit; font-size: var(--ds-text-small); background: transparent; border: 1px solid rgb(var(--el-muted) / .22); border-radius: 12px; }
@@ -120,7 +120,7 @@
 /* Em Ciclos e no Santuário. */
 .caldeirao-ciclo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .caldeirao-ciclo ul, .caldeirao-cartao-refeicoes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 140px; }
-.caldeirao-ciclo li, .caldeirao-cartao-refeicoes li { display: flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; border: 1px solid rgb(var(--el-muted) / .3); font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.caldeirao-ciclo li, .caldeirao-cartao-refeicoes li { display: flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 16px; border: 1px solid rgb(var(--el-muted) / .3); font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 .caldeirao :is(.caldeirao-ciclo, .caldeirao-cartao-refeicoes) li[data-feito], .caldeirao li[data-feita] { color: inherit; border-color: color-mix(in srgb, var(--caldeirao) 70%, transparent); }
 .caldeirao-cartao-corpo { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 12px; }
 .caldeirao-cartao-corpo .caldeirao-macros { flex: 1; grid-template-columns: minmax(0, 1fr); gap: 4px; }
@@ -134,7 +134,7 @@
 /* No painel o anel é pequeno: o número usa a fonte dos outros valores dos cartões, em tamanho que se lê. */
 .sp-caldeirao .caldeirao-kcal { dominant-baseline: middle; font-family: inherit; font-size: var(--ds-text-display); font-weight: 600; font-variant-numeric: tabular-nums; }
 .caldeirao-ingrediente { display: grid; grid-template-columns: minmax(0, 1fr) 6rem auto; align-items: center; gap: 8px; font-size: var(--ds-text-small); }
-.caldeirao textarea:not(.ds-campo *) { inline-size: 100%; box-sizing: border-box; padding: 8px 12px; font: inherit; color: inherit; background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .4); border-radius: 10px; resize: vertical; }
+.caldeirao textarea:not(.ds-campo *) { inline-size: 100%; box-sizing: border-box; padding: 8px 12px; font: inherit; color: inherit; background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .4); border-radius: 12px; resize: vertical; }
 .caldeirao-form .caldeirao-consentimento { display: flex; gap: 10px; align-items: flex-start; color: rgb(var(--el-muted)); line-height: 1.5; }
 .caldeirao-consentimento input { flex: none; inline-size: 20px; block-size: 20px; margin: 2px 0 0; }
 .caldeirao-descritos { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -143,7 +143,7 @@
 .caldeirao-mes-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .caldeirao-mes-topo h3::first-letter { text-transform: uppercase; }
 .caldeirao-mes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 8px 0; padding: 0; list-style: none; }
-.caldeirao-mes button { inline-size: 100%; min-block-size: 48px; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 4px 0; cursor: pointer; color: inherit; font-family: inherit; background: rgb(var(--el-muted) / .08); border: 0; border-radius: 10px; }
+.caldeirao-mes button { inline-size: 100%; min-block-size: 48px; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 4px 0; cursor: pointer; color: inherit; font-family: inherit; background: rgb(var(--el-muted) / .08); border: 0; border-radius: 12px; }
 .caldeirao-mes button:disabled { opacity: .35; cursor: default; }
 .caldeirao-mes small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); min-block-size: 1em; }
 .caldeirao-mes i { inline-size: 6px; block-size: 6px; border-radius: 50%; }
@@ -151,7 +151,7 @@
 details.ds-moldura { scroll-margin-top: 80px; }
 details.ds-moldura > summary { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); }
 .caldeirao-form .caldeirao-opcoes { gap: 8px; }
-.caldeirao-form .caldeirao-opcoes label { min-block-size: 44px; padding: 6px 14px; border: 1px solid rgb(var(--el-muted) / .28); border-radius: 999px; background: rgb(var(--el-canvas) / .35); cursor: pointer; }
+.caldeirao-form .caldeirao-opcoes label { min-block-size: 44px; padding: 6px 14px; border: 1px solid rgb(var(--el-muted) / .28); border-radius: 16px; background: rgb(var(--el-canvas) / .35); cursor: pointer; }
 .caldeirao-form .caldeirao-opcoes label:has(input:checked) { border-color: rgb(var(--el-gold) / .6); background: rgb(var(--el-gold) / .12); }
 .caldeirao-form .caldeirao-opcoes input { inline-size: 18px; block-size: 18px; margin: 0; accent-color: rgb(var(--el-gold)); }
 

@@ -151,85 +151,15 @@
 /* O botão e o seletor da mesma linha têm a mesma altura. */
 .temporal-week-options :is(.temporal-action, select) { min-block-size: 48px; box-sizing: border-box; }
 
-/* ---------- The one pane of glass of each screen ---------- */
+/* ---------- Painéis no estilo do guia: moldura de latão no lugar do vidro ---------- */
 .temporal-vidro { position: relative; }
-/* Light behind the pane, so the blur has something to bend. Every light ends inside the box. */
-.temporal-vidro-luz {
-  position: absolute;
-  inset: -40px 0 -24px;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 30% 34% at 26% 30%, color-mix(in srgb, var(--semana-aura) 36%, transparent), transparent 100%),
-    radial-gradient(ellipse 26% 30% at 76% 70%, rgb(var(--el-gold) / .22), transparent 100%),
-    radial-gradient(ellipse 34% 18% at 58% 12%, color-mix(in srgb, var(--semana-acento) 22%, transparent), transparent 100%);
-  translate: calc(var(--par-x, 0) * -8px) calc(var(--par-y, 0) * -6px);
-}
-:is(.temporal-month-picker, .temporal-selected-day, .temporal-ano-heroi) {
-  position: relative;
-  isolation: isolate;
-  margin: 0;
-  padding: 16px 12px;
-  border: 1px solid rgb(255 255 255 / 10%);
-  border-radius: 16px;
-  background:
-    var(--temporal-grao),
-    linear-gradient(180deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 2%) 36%, transparent),
-    rgb(var(--el-surface) / 96%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%), inset 0 -1px 0 rgb(0 0 0 / 32%), var(--ds-lift);
-}
-.temporal-selected-day, .temporal-ano-heroi { padding: 20px 16px; overflow: clip; }
-.temporal-month-picker { padding-inline: 8px; overflow-x: auto; scrollbar-width: none; }
-.temporal-month-picker::-webkit-scrollbar { display: none; }
+.temporal-vidro-luz { display: none; }
+/* A grade pode rolar de lado dentro da moldura; os losangos da moldura ficam do lado de fora. */
+.temporal-rolagem { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.temporal-rolagem::-webkit-scrollbar { display: none; }
+.temporal-semana-fios, .temporal-month-picker, .temporal-ano-heroi, .temporal-calendario, .temporal-selected-day { margin: 0; }
+.temporal-subtitulo { margin: -6px 0 14px; text-align: center; font-size: var(--ds-text-micro); line-height: 1.6; color: rgb(var(--el-muted)); }
 
-/*
- * The rim: one pixel of light around a pane, brightest where the finger is. At
- * rest it sits at the top edge, which is where a sheet of glass catches a lamp.
- * The mask keeps only the border of the gradient.
- */
-:is(.temporal-month-picker, .temporal-selected-day, .temporal-ano-heroi, .temporal-calendario)::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  padding: 1px;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(190px circle at var(--luz-x, 50%) var(--luz-y, 0px), rgb(255 255 255 / .8), color-mix(in srgb, var(--semana-acento) 60%, transparent) 36%, transparent 72%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  opacity: .38;
-  transition: opacity var(--ds-duration-settle) var(--ds-ease);
-}
-/* The light inside the pane, under its content. */
-:is(.temporal-month-picker, .temporal-selected-day, .temporal-ano-heroi, .temporal-calendario)::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(280px circle at var(--luz-x, 50%) var(--luz-y, 0px), color-mix(in srgb, var(--semana-acento) 16%, transparent), transparent 70%);
-  opacity: 0;
-  transition: opacity var(--ds-duration-settle) var(--ds-ease);
-}
-:is(.temporal-month-picker, .temporal-selected-day, .temporal-ano-heroi, .temporal-calendario)[data-luz-acesa]::before,
-:is(.temporal-month-picker, .temporal-selected-day, .temporal-ano-heroi, .temporal-calendario)[data-luz-acesa]::after { opacity: 1; transition-duration: var(--ds-duration-feedback); }
-
-/* The calendar's own panel is the same material without the blur: its glass is the day's dialog. */
-.temporal-calendario {
-  position: relative;
-  isolation: isolate;
-  padding: 12px 10px;
-  border-radius: 16px;
-  background:
-    var(--temporal-grao),
-    linear-gradient(180deg, rgb(255 255 255 / 6%), transparent 40%),
-    var(--ds-surface-raised);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.temporal-calendario::-webkit-scrollbar { display: none; }
 
 /* ---------- Semana: the loom. Each day is a thread; its height is what was done, its ink the day's element ---------- */
 .temporal-week-days { gap: 6px; padding-block: 4px; }
@@ -283,24 +213,22 @@
 .temporal-legenda { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-block: 12px 0; font-size: var(--ds-text-micro); line-height: 1.6; color: rgb(var(--el-muted)); }
 .temporal-month-picker > .temporal-legenda { margin-bottom: 0; }
 
-/* The day in focus, in glass. */
-.temporal-selected-day { border-top: 1px solid rgb(255 255 255 / 10%); }
-.temporal-selected-day > .temporal-troca > header { margin-bottom: 16px; }
-.temporal-selected-day > .temporal-troca > header p { letter-spacing: .08em; text-transform: uppercase; }
-.temporal-selected-day h3 { font-size: var(--ds-text-title); line-height: var(--ds-leading-snug); }
-.temporal-selected-day h3::first-letter { text-transform: uppercase; }
+/* O dia em foco, na moldura. */
+.temporal-selected-day > .temporal-troca > header { margin-bottom: 12px; }
+.temporal-selected-day > .temporal-troca > header .ds-titulo-ornado { margin-bottom: 4px; }
+.temporal-selected-day > .temporal-troca > header .ds-titulo-ornado::first-letter { text-transform: uppercase; }
+.temporal-selected-day > .temporal-troca > header p { margin: 0; text-align: center; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 .temporal-troca { animation: temporal-aparecer var(--ds-duration-reveal) var(--ds-ease) backwards; }
 
 /* The agenda: each line is a small pane that lights under the finger. */
-.temporal-agenda-list { display: grid; gap: 8px; }
+.temporal-agenda-list { display: grid; gap: 0; }
 .temporal-agenda-list > li {
   position: relative;
   isolation: isolate;
-  padding-inline: 12px;
-  border: 1px solid var(--ds-fio);
-  border-radius: 12px;
-  background: rgb(var(--el-canvas) / 38%);
-  box-shadow: var(--ds-rim);
+  padding-inline: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
   animation: temporal-aparecer var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-stagger) * var(--i, 0)) backwards;
 }
 .temporal-agenda-list > li + li { border-top: 1px solid var(--ds-fio); }
@@ -359,10 +287,14 @@
 .temporal-vazio .temporal-action { margin-top: 8px; }
 
 /* ---------- Resumos ---------- */
-.temporal-week-summary { padding: 0 16px; border: var(--ds-edge); border-radius: 16px; background: var(--ds-surface-raised); box-shadow: var(--ds-rim); }
-.temporal-week-summary > summary { min-height: 52px; }
+.temporal-week-summary { padding-block: 8px 12px; }
+.temporal-week-summary > summary { min-height: 44px; }
+.temporal-week-summary > summary > .ds-titulo-ornado { flex: 1; margin: 0; }
+.temporal-week-summary dl { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 12px 0 0; }
+.temporal-week-summary dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0; }
+.temporal-week-summary dl > div + div { border-top: 1px solid var(--ds-fio); }
+.temporal-week-summary dd { margin: 0; font-size: var(--ds-text-lead); }
 .temporal-week-summary > summary > svg { transition: transform var(--ds-duration-reveal) var(--ds-ease); }
-.temporal-week-summary dl { padding-bottom: 16px; }
 .temporal-week-summary dd { font-family: var(--ds-font-heading); font-variant-numeric: tabular-nums; color: rgb(var(--el-gold)); }
 
 /* ---------- Mês: a grid whose days carry light and element ---------- */
@@ -407,26 +339,19 @@
 .temporal-marca-elemento[data-element='terra'] { --marca: var(--element-terra); }
 .temporal-legenda .temporal-marca-agenda, .temporal-legenda .temporal-marca-elemento { margin-inline: 1px; }
 
-.temporal-destaque {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
-  border: var(--ds-edge);
-  border-radius: 16px;
-  background: radial-gradient(ellipse 90% 140% at 0 50%, color-mix(in srgb, var(--semana-aura) 12%, transparent), transparent 70%), var(--ds-surface-raised);
-  box-shadow: var(--ds-rim);
-}
-.temporal-destaque[data-vazio] { border-style: solid; border-color: rgb(var(--el-gold) / .3); }
-.temporal-destaque h3 { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; line-height: var(--ds-leading-snug); }
-.temporal-destaque p { margin: 4px 0 0; font-size: var(--ds-text-small); line-height: 1.6; color: rgb(var(--el-muted)); }
+.temporal-destaque .temporal-destaque-texto { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0; font-size: var(--ds-text-body); line-height: 1.6; color: rgb(var(--el-text)); }
+.temporal-destaque .temporal-destaque-texto > svg { color: rgb(var(--el-gold)); flex: none; }
+.temporal-destaque .ds-convite { padding-block: 8px 4px; }
 
 /* ---------- Ano: a hero in glass and a map of twelve lamps ---------- */
 .temporal-ano-heroi .temporal-year-selector { padding: 0 0 8px; }
 .temporal-year-number { font-size: var(--ds-text-hero); line-height: var(--ds-leading-tight); font-variant-numeric: tabular-nums; text-shadow: var(--sombra-1); }
 .temporal-year-today { border-radius: 12px; }
 .temporal-ano-heroi .temporal-entry-status { text-align: center; }
-.temporal-ano-heroi .temporal-year-stats { padding: 16px 0 0; border-block: 0; border-top: 1px solid var(--ds-fio); gap: 16px 12px; }
+.temporal-ano-heroi .temporal-year-stats { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 8px 0 0; border-block: 0; }
+.temporal-year-stats > .temporal-stat { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0; }
+.temporal-year-stats > .temporal-stat + .temporal-stat { border-top: 1px solid var(--ds-fio); }
+.temporal-year-stats > .temporal-stat > p { margin: 0; }
 .temporal-stat > p:last-child { font-family: var(--ds-font-heading); font-size: var(--ds-text-title); font-variant-numeric: tabular-nums; color: rgb(var(--el-gold)); }
 
 .temporal-mapa-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -441,8 +366,8 @@
   padding: 10px 6px;
   border: 1px solid color-mix(in srgb, rgb(var(--el-gold)) calc(var(--calor, 0) * 45% + 8%), transparent);
   border-radius: 12px;
-  background: var(--ds-surface-raised);
-  box-shadow: var(--ds-rim);
+  background: rgb(var(--el-canvas) / 38%);
+  box-shadow: none;
   color: rgb(var(--el-muted));
   text-align: center;
   transition: scale var(--ds-duration-settle) var(--ds-ease-conjure);
@@ -451,7 +376,7 @@
 .temporal-mapa-mes > span { font-size: var(--ds-text-micro); letter-spacing: .06em; text-transform: uppercase; }
 .temporal-mapa-mes > strong { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; font-variant-numeric: tabular-nums; color: rgb(var(--el-text)); }
 .temporal-mapa-mes[data-acesa='false'] > strong { color: rgb(var(--el-muted)); }
-.temporal-mapa-mes[data-current='true'] { border-color: rgb(var(--el-gold)); background: linear-gradient(180deg, rgb(var(--el-gold) / .2), rgb(var(--el-gold) / .06)), var(--ds-surface-raised); }
+.temporal-mapa-mes[data-current='true'] { border-color: rgb(var(--el-gold)); background: linear-gradient(180deg, rgb(var(--el-gold) / .2), rgb(var(--el-gold) / .06)); }
 .temporal-mapa-mes[data-current='true'] > span { color: rgb(var(--el-gold)); }
 /* The month in miniature: one square a day; its level is the day's share of the busiest day of the year. */
 .temporal-mini { display: grid; grid-template-columns: repeat(7, 9px); gap: 2px; margin-top: 6px; font-style: normal; }
@@ -462,7 +387,7 @@
 .temporal-mini > b[data-nivel='3'] { background: rgb(var(--el-gold) / .76); }
 .temporal-mini > b[data-nivel='4'] { background: rgb(var(--el-gold)); }
 
-.temporal-month-showcase { box-shadow: var(--ds-rim), 0 0 calc(var(--calor, 0) * 24px) rgb(var(--el-gold) / calc(var(--calor, 0) * .3)); border-radius: 16px; background: var(--ds-surface-raised); }
+.temporal-month-grid .temporal-month-showcase { border: 0; border-top: 1px solid var(--ds-fio); border-radius: 0; background: none; box-shadow: none; }
 .temporal-month-showcase .elemental-showcase-art { background: radial-gradient(circle, rgb(var(--el-gold) / calc(.12 + var(--calor, 0) * .5)), transparent 72%); border-radius: 50%; border: 0; }
 .temporal-month-showcase summary { min-height: 88px; }
 .temporal-month-showcase .elemental-showcase-art { flex-basis: 48px; height: 48px; }
@@ -473,18 +398,20 @@
 .temporal-month-open { border-radius: 12px; }
 
 /* ---------- Panels, cards, small controls (Ano and Calendário) ---------- */
-.temporal-painel { padding: 16px; border-radius: 16px; }
+.temporal-painel > .temporal-nota:first-of-type { margin-top: 0; }
 .temporal-painel-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.temporal-painel-topo > .temporal-nota { flex: 1 1 200px; margin: 0; }
 .temporal-painel-titulo { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; line-height: var(--ds-leading-snug); }
 .temporal-painel-acoes { display: flex; justify-content: flex-end; margin-top: 12px; }
-.temporal-lista-cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
-.temporal-cartao { padding: 12px 14px; border: 1px solid var(--ds-fio); border-radius: 12px; background: rgb(var(--el-canvas) / 38%); box-shadow: var(--ds-rim); }
+.temporal-lista-cartoes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 12px 0 0; padding: 0; list-style: none; }
+.temporal-lista-cartoes > .temporal-cartao + .temporal-cartao { border-top: 1px solid var(--ds-fio); }
+.temporal-cartao { padding: 12px 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .temporal-cartao-linha { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .temporal-cartao-titulo { margin: 0; font-size: var(--ds-text-body); line-height: 1.5; color: rgb(var(--el-text)); overflow-wrap: anywhere; }
 .temporal-cartao-titulo[data-feito='true'] { color: rgb(var(--el-muted)); text-decoration: line-through; }
 .temporal-nota { margin: 4px 0 0; font-size: var(--ds-text-micro); line-height: 1.6; color: rgb(var(--el-muted)); overflow-wrap: anywhere; }
 .temporal-nota-livre { white-space: pre-wrap; }
-.temporal-etiqueta { padding: 2px 10px; border: 1px solid rgb(var(--el-gold) / .35); border-radius: 12px; font-size: var(--ds-text-micro); text-transform: uppercase; letter-spacing: .08em; color: rgb(var(--el-gold)); }
+.temporal-etiqueta { padding: 2px 0; border: 0; border-radius: 0; font-size: var(--ds-text-micro); text-transform: uppercase; letter-spacing: .08em; color: rgb(var(--el-gold)); }
 .temporal-filtro { display: flex; align-items: center; gap: 8px; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 .temporal-filtro select { min-height: 44px; padding: 8px 12px; border: 1px solid rgb(var(--el-muted) / .3); border-radius: 12px; background: rgb(var(--el-canvas) / 60%); color: rgb(var(--el-text)); font-size: var(--ds-text-small); }
 .temporal-botao-fantasma { min-width: 44px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--ds-fio); border-radius: 12px; background: transparent; color: rgb(var(--el-text)); font-size: var(--ds-text-micro); transition: scale var(--ds-duration-settle) var(--ds-ease-conjure), border-color var(--ds-duration-feedback) var(--ds-ease); }
@@ -492,13 +419,16 @@
 .temporal-botao-fantasma:active { scale: .95; transition-duration: var(--ds-duration-press); }
 .temporal-botao-fantasma[data-perigo] { color: #fda4af; border-color: #fda4af55; }
 .temporal-link-ouro { display: inline-flex; align-items: center; min-height: 48px; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); text-decoration: underline; text-underline-offset: 3px; }
-.temporal-ritmo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-.temporal-ritmo-item { padding: 12px; border: 1px solid var(--ds-fio); border-radius: 12px; background: rgb(var(--el-canvas) / 38%); }
+.temporal-ritmo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 4px; }
+.temporal-ritmo-item { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0; }
+.temporal-ritmo-item + .temporal-ritmo-item { border-top: 1px solid var(--ds-fio); }
 .temporal-ritmo-item > p:first-child { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-text)); }
-.temporal-ritmo-item > p:last-child { margin: 4px 0 0; font-size: var(--ds-text-micro); line-height: 1.5; color: rgb(var(--el-muted)); }
-.temporal-gaveta { padding: 0 16px; border-radius: 16px; }
-.temporal-gaveta > summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; cursor: pointer; color: rgb(var(--el-gold)); font-size: var(--ds-text-small); }
-.temporal-gaveta[open] { padding-bottom: 16px; }
+.temporal-ritmo-item > p:last-child { margin: 0; font-size: var(--ds-text-micro); line-height: 1.5; color: rgb(var(--el-muted)); }
+.temporal-gaveta { padding-block: 8px 12px; }
+.temporal-gaveta > summary > .ds-titulo-ornado { flex: 1; margin: 0; }
+.temporal-gaveta > summary > svg { transition: transform var(--ds-duration-reveal) var(--ds-ease); }
+.temporal-gaveta[open] > summary > svg { transform: rotate(180deg); }
+.temporal-gaveta > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; cursor: pointer; color: rgb(var(--el-gold)); font-size: var(--ds-text-small); }
 
 /* ---------- Calendário: the month with moon, sign and meteors in each day ---------- */
 .temporal-cal-semana, .temporal-cal-linha { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; min-width: 322px; }
@@ -534,16 +464,8 @@
 .temporal-cal-ceu { display: flex; justify-content: center; gap: 2px; font-size: var(--ds-text-small); line-height: 1.2; }
 
 /* ---------- The day's dialog: the one glass of Calendário (and the day of Mês), lit by the week ---------- */
-.temporal-day-dialog {
-  border-radius: 16px;
-  border-color: rgb(255 255 255 / 12%);
-  background:
-    var(--temporal-grao),
-    radial-gradient(ellipse 90% 30% at 50% 0, color-mix(in srgb, var(--semana-aura, #d6b66f) 24%, transparent), transparent 100%),
-    linear-gradient(180deg, rgb(255 255 255 / 8%), transparent 30%),
-    var(--ds-surface-float);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%), inset 0 -1px 0 rgb(0 0 0 / 32%), var(--ds-lift);
-}
+/* A janela do dia é uma folha de latão, sem vidro. */
+.temporal-day-dialog { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
 .temporal-day-dialog [data-slot='dialog-title'] { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; line-height: var(--ds-leading-snug); }
 .temporal-day-dialog > button[data-slot='dialog-close'] { inline-size: 44px; block-size: 44px; display: grid; place-items: center; top: 4px; right: 4px; border-radius: 50%; }
 
@@ -603,8 +525,6 @@
 /* ---------- Small screens ---------- */
 @media (max-width: 700px) {
   .temporal-navigation { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .temporal-ritmo { grid-template-columns: minmax(0, 1fr); }
-  .temporal-ano-heroi .temporal-year-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 359px) {
   .temporal-navigation > a { font-size: var(--ds-text-micro); }
@@ -613,9 +533,6 @@
 
 /* ---------- Less transparency: a pane that is nearly solid, so the blur has nothing left to show ---------- */
 @media (prefers-reduced-transparency: reduce) {
-  :is(.temporal-month-picker, .temporal-selected-day, .temporal-ano-heroi) { background: rgb(var(--el-surface) / 96%); }
-  .temporal-day-dialog { background: rgb(var(--el-surface) / 98%); }
-  .temporal-vidro-luz { display: none; }
 }
 
 /* ---------- Less motion: everything lands where it belongs, with nothing travelling ---------- */
@@ -623,3 +540,22 @@
   .temporal-surface::before, .temporal-vidro-luz { translate: none; }
   .temporal-surface::before, .temporal-surface :is(*, [data-direcao]), .temporal-day-dialog * { animation: none !important; }
 }
+
+/* ---------- Estilo do guia: a semana na moldura, abas de início e filtros ---------- */
+.temporal-semana-fios > * + * { margin-top: 12px; }
+.temporal-semana-fios .temporal-week-options { align-items: center; justify-content: space-between; gap: 8px 16px; }
+.temporal-semana-fios .temporal-filtro { flex: 1 1 240px; flex-wrap: wrap; justify-content: space-between; }
+.temporal-semana-fios .temporal-filtro .abas-pagina { flex: 1 1 200px; margin-block: 0; }
+.temporal-semana-fios .temporal-legenda { margin-block: 0; }
+.temporal-gaveta .temporal-painel-topo { margin-top: 8px; }
+.temporal-gaveta .temporal-painel-titulo { font-size: var(--ds-text-body); }
+.temporal-commitment-actions .ds-botao { min-height: 44px; }
+.temporal-painel .temporal-convite { padding-block: 16px 8px; }
+.temporal-painel .temporal-convite h3 { margin: 0; font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-lead); line-height: 1.3; }
+.temporal-painel .temporal-convite p { margin: 0; }
+
+/* Dentro da moldura do guia, a grade cabe em 375 px sem rolar de lado. */
+.ds-moldura :is(.temporal-month-weekdays, .temporal-month-days, .temporal-cal-semana, .temporal-cal-linha) { min-width: 0; }
+/* details.ds-dobra já desenha a seta; o ícone do componente sai para não ficarem duas. */
+details.ds-dobra.temporal-gaveta > summary > svg { display: none; }
+details.ds-dobra.temporal-gaveta > summary > .ds-titulo-ornado { flex: 1 1 auto; min-inline-size: 0; margin: 0; }

@@ -199,7 +199,7 @@ export function NativeTemplateDialog({ catalog, modality, presetId, template, on
   };
 
   return <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-    <DialogContent ref={ligarLuz} data-luz="" data-element={elemento} aria-labelledby={titleId} showCloseButton={false} overlayClassName="dialogo-veu" className="dialogo-treino dg-montador ds-glass-float">
+    <DialogContent ref={ligarLuz} data-luz="" data-element={elemento} aria-labelledby={titleId} showCloseButton={false} overlayClassName="dialogo-veu" className="dialogo-treino dg-montador ds-folha">
       <DialogoCabeca icone={SigiloModalidade} fechar="Fechar criação de treino" sobretitulo={<><span className="sr-only">Modalidade: </span>{CATEGORY_LABELS[modality]}</>}>
         <DialogTitle id={titleId} className="dg-titulo">{editing ? 'Editar treino' : 'Criar treino'}</DialogTitle>
         <DialogDescription className="dg-descricao">Escolha os exercícios e configure cada série. O treino fica salvo na sua biblioteca.</DialogDescription>
@@ -215,12 +215,12 @@ export function NativeTemplateDialog({ catalog, modality, presetId, template, on
         onClose();
       }}>
         <section className="dg-secao dg-dados" aria-label="Dados do treino">
-          <label className="dg-campo"><span className="dg-rotulo">Nome do treino</span><input required value={name} onChange={(event) => setName(event.target.value)} className={field} placeholder="Ex.: Força e equilíbrio" maxLength={100} autoComplete="off" enterKeyHint="done" /></label>
+          <label className="dg-campo ds-campo"><span className="dg-rotulo">Nome do treino</span><input required value={name} onChange={(event) => setName(event.target.value)} className={field} placeholder="Ex.: Força e equilíbrio" maxLength={100} autoComplete="off" enterKeyHint="done" /></label>
           <div className="dg-campo"><span className="dg-rotulo">Data (opcional)</span><CampoDeData rotulo="Data (opcional)" value={scheduledDate} onChange={setScheduledDate} vazio="Sem data" /></div>
         </section>
 
         <section className="dg-secao" aria-labelledby={`${formId}-treino`}>
-          <div className="dg-secao-cab"><h3 id={`${formId}-treino`} className="dg-secao-titulo">Seu treino</h3><span className="dg-secao-meta">{plans.length} {plans.length === 1 ? 'exercício' : 'exercícios'} · {totalSeries} {totalSeries === 1 ? 'série' : 'séries'}</span></div>
+          <div className="dg-secao-cab"><h3 id={`${formId}-treino`} className="dg-secao-titulo ds-titulo-ornado">Seu treino</h3><span className="dg-secao-meta">{plans.length} {plans.length === 1 ? 'exercício' : 'exercícios'} · {totalSeries} {totalSeries === 1 ? 'série' : 'séries'}</span></div>
           {plans.length === 0 && <div className="dg-vazio">
             <span className="dg-vazio-sigilo" aria-hidden="true"><SeloElemental element={elemento} size="vazio" diametro={52} decorativo /></span>
             <p className="dg-vazio-titulo">Seu treino começa aqui</p>
@@ -300,12 +300,12 @@ export function NativeTemplateDialog({ catalog, modality, presetId, template, on
         </details>
 
         <section ref={catalogRef} className="dg-secao dg-catalogo-secao" aria-labelledby={`${formId}-catalogo`}>
-          <div className="dg-secao-cab"><h3 id={`${formId}-catalogo`} className="dg-secao-titulo">Adicionar do catálogo</h3><span className="dg-secao-meta">{matches.length} {matches.length === 1 ? 'opção' : 'opções'}</span></div>
+          <div className="dg-secao-cab"><h3 id={`${formId}-catalogo`} className="dg-secao-titulo ds-titulo-ornado">Adicionar do catálogo</h3><span className="dg-secao-meta">{matches.length} {matches.length === 1 ? 'opção' : 'opções'}</span></div>
           {catalog.some((exercise) => exercise.primaryMuscles?.length) && <div role="group" aria-label="Filtrar exercícios por região muscular" className="dg-chips">
             <button type="button" title="Todos os exercícios" aria-label="Todos os exercícios" aria-pressed={!muscleFilter} onClick={() => setMuscleFilter(null)} className="dg-chip"><Grid2X2 size={18} aria-hidden="true" /><span>Todos</span></button>
             {MUSCLE_REGIONS.map((region) => <button key={region.id} type="button" title={region.label} aria-label={`Filtrar por ${region.label}`} aria-pressed={muscleFilter === region.id} onClick={() => setMuscleFilter((current) => current === region.id ? null : region.id)} className="dg-chip"><FitnessGlyph name={region.icon} size={24} /><span>{region.label}</span></button>)}
           </div>}
-          <label className="dg-campo" data-tipo="busca"><span className="sr-only">Buscar exercícios</span><Search size={18} aria-hidden="true" /><input className={field} placeholder="Buscar exercício" value={search} onChange={(event) => setSearch(event.target.value)} enterKeyHint="search" autoComplete="off" /></label>
+          <label className="dg-campo ds-campo" data-tipo="busca"><span className="sr-only">Buscar exercícios</span><Search size={18} aria-hidden="true" /><input className={field} placeholder="Buscar exercício" value={search} onChange={(event) => setSearch(event.target.value)} enterKeyHint="search" autoComplete="off" /></label>
           <div className="dg-catalogo">{matches.map((exercise) => { const focus = getExercisePresentation(exercise.id, catalog); const added = plans.some((plan) => plan.exerciseId === exercise.id); return <button type="button" key={exercise.id} disabled={added} className="dg-item" data-adicionado={added || undefined} onClick={() => addExercise(exercise)}>
             <span className="dg-item-icone">{focus && <FitnessGlyph name={focus.icon} size={24} label={focus.label} />}</span>
             <span className="dg-item-nome">{exercise.name}</span>
@@ -319,7 +319,7 @@ export function NativeTemplateDialog({ catalog, modality, presetId, template, on
         <p className="dg-resumo"><span className="sr-only">{plans.length} {plans.length === 1 ? 'exercício' : 'exercícios'} · {safeMinutes} min planejados</span>
           <span aria-hidden="true"><Contagem valor={plans.length} formatar={(valor) => String(Math.round(valor))} className="dg-resumo-numero" /> {plans.length === 1 ? 'exercício' : 'exercícios'} · <Contagem valor={safeMinutes} formatar={(valor) => String(Math.round(valor))} className="dg-resumo-numero" /> min planejados</span></p>
         {dicaSalvar && <p id={`${formId}-dica`} className="dg-dica">{dicaSalvar}</p>}
-        <div className="dg-pe-acoes"><button type="button" className="dg-btn" data-tipo="fantasma" onClick={onClose}>Cancelar</button><button type="submit" form={formId} className="dg-btn" data-tipo="primario" disabled={!plans.length || !name.trim()} aria-describedby={dicaSalvar ? `${formId}-dica` : undefined}>Salvar treino</button></div>
+        <div className="dg-pe-acoes"><button type="button" className="dg-btn" data-tipo="fantasma" onClick={onClose}>Cancelar</button><button type="submit" form={formId} className="dg-btn ds-botao" data-tipo="primario" disabled={!plans.length || !name.trim()} aria-describedby={dicaSalvar ? `${formId}-dica` : undefined}>Salvar treino</button></div>
       </footer>
     </DialogContent>
   </Dialog>;

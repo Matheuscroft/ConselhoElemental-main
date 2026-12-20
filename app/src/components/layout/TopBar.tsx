@@ -176,7 +176,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       </>}
 
       <Dialog open={isAccountModalOpen} onOpenChange={setIsAccountModalOpen}>
-        <DialogContent className="account-hub-dialog ds-glass-float" onOpenAutoFocus={event => event.preventDefault()}>
+        <DialogContent className="account-hub-dialog ds-folha" onOpenAutoFocus={event => event.preventDefault()}>
           <DialogHeader>
             <DialogTitle>Minha conta</DialogTitle>
             <DialogDescription>

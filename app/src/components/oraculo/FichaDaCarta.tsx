@@ -48,7 +48,7 @@ function MinhaAnotacao({ carta, livro }: { carta: Carta; livro: Livro }) {
 /** A carta aberta a partir do baralho: os dois sentidos, sem precisar de uma leitura, e o livro da pessoa quando houver. */
 export function FichaDaCarta({ carta, onClose, livro }: { carta: Carta | null; onClose: () => void; livro?: Livro }) {
   return <Dialog open={!!carta} onOpenChange={aberta => { if (!aberta) onClose(); }}>
-    {carta && <DialogContent showCloseButton={false} className="elemental-system orac orac-ficha ds-glass-float" onOpenAutoFocus={event => event.preventDefault()}>
+    {carta && <DialogContent showCloseButton={false} className="elemental-system orac orac-ficha ds-folha" onOpenAutoFocus={event => event.preventDefault()}>
       <Conteudo key={carta.id} carta={carta} livro={livro} />
     </DialogContent>}
   </Dialog>;

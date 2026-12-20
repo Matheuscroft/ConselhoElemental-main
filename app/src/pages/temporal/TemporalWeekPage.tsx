@@ -1,5 +1,5 @@
 import { useMemo, type CSSProperties } from 'react';
-import { Seletor } from '@/components/ui/Seletor';
+import { Abas } from '@/components/ui/Abas';
 import { ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 import { useAppStore } from '@/stores/appStore';
 import { addDays, buildTemporalCommitments, buildTemporalEvents, endOfWeek, getWeekMetrics, startOfWeek, toDayStamp, useWeekStartsOnPreference } from '@/lib/temporal';
@@ -41,14 +41,15 @@ export const TemporalWeekPage = () => {
   const semana = useMemo(() => periodOf('week', addDays(interval.start, 3)), [interval.start]);
 
   return <TemporalLayout className="temporal-week-view" title="Temporal - Semana" subtitle="Escolha um dia e encontre seu próximo passo.">
+    <section className="temporal-semana-fios ds-moldura" aria-label="A semana">
     <div className="temporal-period-controls" aria-label="Escolher semana">
       <button type="button" aria-label="Semana anterior" onClick={() => setAnchorDate(addDays(anchorDate, -7))}><ChevronLeft size={20} aria-hidden="true" /></button>
       <div><strong>{formatDate(interval.start)} a {formatDate(interval.end)}</strong><span>{interval.start.getFullYear() === interval.end.getFullYear() ? interval.start.getFullYear() : `${interval.start.getFullYear()} / ${interval.end.getFullYear()}`}</span></div>
       <button type="button" aria-label="Próxima semana" onClick={() => setAnchorDate(addDays(anchorDate, 7))}><ChevronRight size={20} aria-hidden="true" /></button>
     </div>
     <div className="temporal-week-options">
-      <button type="button" className="temporal-action" onClick={() => setSelectedDayStamp(Date.now())}>Ir para hoje</button>
-      <div className="temporal-filtro"><span>Semana começa em</span><Seletor forma="trilho" rotulo="Semana começa em" opcoes={[{ valor: '0', rotulo: 'Domingo' }, { valor: '1', rotulo: 'Segunda' }]} value={String(weekStartsOn)} onChange={v => setWeekStartsOn(Number(v) as 0 | 1)} /></div>
+      <button type="button" className="ds-botao" onClick={() => setSelectedDayStamp(Date.now())}>Ir para hoje</button>
+      <div className="temporal-filtro"><span id="temporal-inicio-semana">Semana começa em</span><Abas rotulo="Semana começa em" base="temporal-inicio-semana" abas={[{ id: '0', rotulo: 'Domingo' }, { id: '1', rotulo: 'Segunda' }]} ativa={String(weekStartsOn)} aoMudar={v => setWeekStartsOn(Number(v) as 0 | 1)} /></div>
     </div>
     <div className="temporal-week-days" key={dateToInput(interval.start)} data-direcao={direcao} data-tear role="group" aria-label="Dias da semana">
       {interval.days.map((day, index) => {
@@ -67,21 +68,19 @@ export const TemporalWeekPage = () => {
       })}
     </div>
     <p className="temporal-legenda">A altura do fio mostra o que foi concluído do que estava na agenda; o número abaixo é a agenda do dia.</p>
+    </section>
     <div className="temporal-semana-planejada">
-      <ListaDoPeriodo range={semana} />
+      <ListaDoPeriodo range={semana} guia />
       <SemanaInteira days={interval.days.filter((day): day is typeof day & { dayStamp: number } => day.dayStamp != null)} commitments={weekCommitments} events={events}
         today={today} onEscolher={setSelectedDayStamp} returnTo={returnTo} />
     </div>
-    {selected && <div className="temporal-vidro">
-      <div className="temporal-vidro-luz" aria-hidden="true" />
-      <section id="temporal-selected-day" className="temporal-selected-day ds-glass-float" data-luz aria-labelledby="temporal-selected-heading">
-        <div className="temporal-troca" key={selected.dayStamp}>
-          <header><p>{selected.dayStamp === today ? 'Hoje' : 'Seu dia em foco'}</p><h3 id="temporal-selected-heading" aria-live="polite">{selected.date.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</h3></header>
-          <TemporalDayAgenda date={selected.date} events={dayEvents} commitments={dayCommitments} returnTo={returnTo} />
-        </div>
-      </section>
-    </div>}
-    <details className="temporal-week-summary"><summary>Resumo da semana<ChevronDown size={18} aria-hidden="true" /></summary>
+    {selected && <section id="temporal-selected-day" className="temporal-selected-day ds-moldura" aria-labelledby="temporal-selected-heading">
+      <div className="temporal-troca" key={selected.dayStamp}>
+        <header><h2 id="temporal-selected-heading" className="ds-titulo-ornado" aria-live="polite">{selected.date.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</h2><p>{selected.dayStamp === today ? 'Hoje' : 'Seu dia em foco'}</p></header>
+        <TemporalDayAgenda date={selected.date} events={dayEvents} commitments={dayCommitments} returnTo={returnTo} />
+      </div>
+    </section>}
+    <details className="temporal-week-summary ds-moldura"><summary><h2 className="ds-titulo-ornado">Resumo da semana</h2><ChevronDown size={18} aria-hidden="true" /></summary>
       <dl><div><dt>Encargos concluídos</dt><dd><Contagem valor={interval.totals.completedTasks} /></dd></div><div><dt>Ciclos concluídos</dt><dd><Contagem valor={interval.totals.completedHabits} /></dd></div><div><dt>Pontos registrados</dt><dd><Contagem valor={interval.totals.score} formatar={(valor) => valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} /></dd></div><div><dt>Constância do personagem</dt><dd><Contagem valor={streak} /></dd></div></dl>
     </details>
   </TemporalLayout>;

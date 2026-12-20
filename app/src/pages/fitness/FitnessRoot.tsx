@@ -1,10 +1,11 @@
 import { CapaDeAba } from '@/components/ui/CapaDeAba';
 import type { CapaChave } from '@/lib/design/capas';
+import { areaHref } from '@/components/elemental/navigation';
 import { APP_ROUTES } from '@/lib/app-routes';
 import { ElementalXpBadge } from '@/components/rewards/ElementalXpBadge';
 import { FITNESS_ICONS, FitnessGlyph } from '@/components/fitness-kit/FitnessGlyph';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, CalendarDays, Check, Eye, Plus, Play, Repeat2, Pencil, ChevronDown, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useWorkoutStore } from '@/stores/workoutStore';
@@ -12,7 +13,7 @@ import { useAppStore } from '@/stores/appStore';
 import { formatEarthXp } from '@/lib/workout/native-reward-preview';
 import { calculateEstimatedDuration } from '@/lib/workout/workout-duration';
 import { getWorkoutPresentation, getExercisePresentation } from '@/lib/workout/workout-focus';
-import { FitnessButton, FitnessCard, FitnessCategoryGrid, FitnessEmptyState, FitnessHeader, FitnessPageShell } from '@/components/fitness-kit';
+import { FitnessButton, FitnessCard, FitnessCategoryGrid, FitnessEmptyState, FitnessPageShell } from '@/components/fitness-kit';
 import { ModalidadeHeroi } from '@/components/fitness-kit/modalidade-heroi';
 import { elementoDaModalidade } from '@/components/fitness-kit/treinos-elementos';
 import type { ElementoId } from '@/lib/design/palette';
@@ -191,15 +192,17 @@ export function FitnessRoot() {
   return <FitnessPageShell focused withNav showPageMap={false} hudTitle={tituloHud}>
     <div className="mx-auto max-w-xl">
       {tab === 'workouts' && !modality && <div><CapaDeAba capa="treinos" variante="difusa" titulo={rotaTreinos.label} subtitulo="Cada caminho tem a luz de um elemento" /></div>}
-      {tab === 'workouts' && !modality && <FitnessHeader hud title={tituloHud} subtitle="Seu movimento, sua evolução" onBack={() => navigate('/pilares')} backLabel="Voltar aos Pilares" />}
+      {tab === 'workouts' && !modality && <>
+        <nav className="ds-trilha" aria-label="Caminho em Exercício Físico"><Link className="ds-elo" to={areaHref('terra', 'area-saude')}><ArrowLeft size={16} aria-hidden="true" />Exercício Físico</Link></nav>
+        <p className="tr-subtitulo text-center" data-hud>Seu movimento, sua evolução</p>
+      </>}
       {tab === 'workouts' && modality && <CapaDeAba capa="treinos_modalidade" variante="difusa" titulo={modality.label} subtitulo="Exercícios, treinos e sequências" acao={
         <FitnessButton size="md" variant="secondary" onClick={() => { const next = new URLSearchParams(params); next.delete('modalidade'); next.delete('source'); setParams(next); }}><ArrowLeft size={18} aria-hidden="true" />Modalidades</FitnessButton>
       } />}
       {tab !== 'workouts' && <CapaDeAba capa={CAPA_DA_ABA[tab]} variante="difusa" titulo={tituloHud} subtitulo={subtituloDaAba} />}
       <Tabs value={tab} onValueChange={selectTab} className="mt-6">
-        <TabsList aria-label="Seções de Exercício Físico" data-ativa={tab} className="fitness-elemental-tabs tr-abas ds-glass-float">
-          <span className="tr-abas-indicador" aria-hidden="true" />
-          {([['workouts', 'Treinos'], ['history', 'Histórico'], ['body', 'Corpo'], ['health', 'Saúde']] as const).map(([value, label]) => <TabsTrigger key={value} value={value} onClick={() => { if (value === 'workouts' && tab === 'workouts') selectTab(value); }} className="tr-aba">{label}</TabsTrigger>)}
+        <TabsList aria-label="Seções de Exercício Físico" data-ativa={tab} className="ds-abas-guia">
+          {([['workouts', 'Treinos'], ['history', 'Histórico'], ['body', 'Corpo'], ['health', 'Saúde']] as const).map(([value, label]) => <TabsTrigger key={value} value={value} onClick={() => { if (value === 'workouts' && tab === 'workouts') selectTab(value); }}>{label}</TabsTrigger>)}
         </TabsList>
         <TabsContent value="workouts" className="mt-6 space-y-8 pb-12">
             {active && <FitnessCard className="border border-fitness-primary/30 p-5"><div className="flex items-center gap-2 text-fitness-primary"><Play size={17} /><p className="font-medium">Sessão em andamento</p></div><p className="mt-2 break-words text-lg font-semibold">{active.nameSnapshot}</p><FitnessButton size="md" className="mt-4 w-full" onClick={() => navigate(`/fitness/ativo/${active.id}`)}>Retomar treino</FitnessButton></FitnessCard>}

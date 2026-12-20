@@ -494,3 +494,13 @@
 .ds-convite-medalhao > svg { inline-size: 26px; block-size: 26px; }
 /* Trilha: o caminho de volta à esquerda e, se houver, o botão de ajustes ou de privacidade à direita. */
 .ds-trilha { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-inline-size: 0; }
+/* Fichas de escolha: o contêiner em grade (2 colunas; 3 com data-colunas="3") e, dentro, botões quadrados com ícone opcional em cima e rótulo curto.
+   O escolhido leva linha dupla dourada. Serve a qualquer grupo de aria-pressed, aria-checked ou aria-selected; cada ficha pode vir solta ou dentro de um li. */
+.ds-fichas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; min-inline-size: 0; }
+.ds-fichas[data-colunas="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ds-fichas > li { display: grid; min-inline-size: 0; }
+.ds-fichas :is(.ds-fichas > button, .ds-fichas > li > button) { inline-size: 100%; block-size: 100%; min-block-size: 76px; display: grid; justify-items: center; align-content: center; gap: 6px; padding: 10px 6px; cursor: pointer; text-align: center; font-family: inherit; font-size: var(--ds-text-micro); line-height: 1.25; color: inherit; overflow-wrap: normal; word-break: keep-all; hyphens: manual; border: 1px solid rgb(var(--el-gold) / .24); border-radius: 12px; background: rgb(var(--el-canvas) / .55); box-shadow: inset 0 2px 6px rgb(0 0 0 / .3); }
+.ds-fichas :is(.ds-fichas > button, .ds-fichas > li > button) > svg { color: rgb(var(--el-gold)); }
+.ds-fichas :is(.ds-fichas > button, .ds-fichas > li > button):is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]) { border-color: rgb(var(--el-gold)); background: linear-gradient(180deg, rgb(var(--el-gold) / .16), rgb(var(--el-gold) / .04)); box-shadow: inset 0 0 0 3px rgb(var(--el-canvas)), inset 0 0 0 4px rgb(var(--el-gold) / .45), 0 0 14px rgb(var(--el-gold) / .18); }
+.ds-fichas :is(.ds-fichas > button, .ds-fichas > li > button):focus-visible { outline: 2px solid rgb(var(--el-gold) / .65); outline-offset: 2px; }
+@media (hover: hover) { .ds-fichas :is(.ds-fichas > button, .ds-fichas > li > button):hover { border-color: rgb(var(--el-gold) / .55); } }

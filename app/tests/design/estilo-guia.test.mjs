@@ -27,14 +27,12 @@ const FORA_DO_GUIA = new Set([
  * ao passar uma tela para o guia, tire-a daqui (o teste avisa).
  */
 const AINDA_NO_PADRAO_ANTIGO = new Set([
-  'Calistenia.tsx', 'CalisteniaExerciseDetail.tsx', 'CassinoArcano.tsx', 'Corpo.tsx',
+  'Calistenia.tsx', 'CalisteniaExerciseDetail.tsx', 'Corpo.tsx',
   'Yoga.tsx', 'YogaPoseDetail.tsx',
   // Subpastas, que o teste passou a ver em 19/12/2026.
   'fitness/ActiveFitnessSession.tsx', 'fitness/HealthDashboard.tsx', 'fitness/HealthInsights.tsx',
   'fitness/HealthWeeklySummary.tsx', 'fitness/NativeWorkoutPreview.tsx', 'fitness/WorkoutHistory.tsx',
   'fitness/WorkoutPreview.tsx', 'fitness/WorkoutSummary.tsx',
-  'temporal/TemporalCalendarPage.tsx', 'temporal/TemporalMonthPage.tsx', 'temporal/TemporalWeekPage.tsx',
-  'temporal/TemporalYearPage.tsx',
 ]);
 
 const temTopoDeGuia = (texto) => /ds-topo-guia|ds-moldura/.test(texto);

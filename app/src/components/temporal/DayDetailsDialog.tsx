@@ -27,7 +27,7 @@ export function DayDetailsDialog({ open, onOpenChange, date, aggregate, events, 
   useLuzDoToque(raizRef);
   const dateLabel = date?.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }) ?? 'Dia selecionado';
   return <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="temporal-day-dialog max-h-[85dvh] overflow-y-auto ds-glass-float text-white sm:max-w-xl" style={luz} data-luz ref={setRaiz}>
+    <DialogContent className="temporal-day-dialog ds-folha" style={luz} data-luz ref={setRaiz}>
       <DialogHeader><DialogTitle className="first-letter:uppercase">{dateLabel}</DialogTitle><DialogDescription>Abra uma atividade ou confira o que você fez nesta data.</DialogDescription></DialogHeader>
       {date && <MomentoDoDia data={date} />}
       {aggregate && <p className="temporal-day-reading">{aggregate.totalCompleted} registros de conclusão · {aggregate.score.toLocaleString('pt-BR')} pontos registrados</p>}

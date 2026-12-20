@@ -24,7 +24,7 @@ interface DialogoAlertaProps {
 export function DialogoAlerta({ open, onOpenChange, titulo, descricao, cancelar, confirmar, onConfirm, icone = Trash2, perigo = true }: DialogoAlertaProps) {
   const ligarLuz = useLuzDoDialogo();
   return <AlertDialog open={open} onOpenChange={onOpenChange}>
-    <AlertDialogContent ref={ligarLuz} data-luz="" data-element="fogo" data-perigo={perigo || undefined} className="dialogo-treino dg-alerta ds-glass-float">
+    <AlertDialogContent ref={ligarLuz} data-luz="" data-element="fogo" data-perigo={perigo || undefined} className="dialogo-treino dg-alerta ds-folha">
       <DialogoCabeca icone={icone}>
         <AlertDialogTitle className="dg-titulo">{titulo}</AlertDialogTitle>
         <AlertDialogDescription className="dg-descricao">{descricao}</AlertDialogDescription>

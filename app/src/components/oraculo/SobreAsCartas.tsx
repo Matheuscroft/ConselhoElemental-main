@@ -6,7 +6,7 @@ const CONJUNTO = 'https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_
 export function SobreAsCartas() {
   return <Dialog>
     <DialogTrigger asChild><button type="button" className="ds-elo orac-sobre">Sobre as cartas</button></DialogTrigger>
-    <DialogContent className="elemental-system orac orac-ficha ds-glass-float">
+    <DialogContent className="elemental-system orac orac-ficha ds-folha">
       <DialogHeader>
         <DialogTitle className="orac-ficha-titulo">Sobre as cartas</DialogTitle>
         <DialogDescription>A arte é da edição de 1909.</DialogDescription>

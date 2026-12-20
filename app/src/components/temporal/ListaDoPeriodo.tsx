@@ -64,8 +64,10 @@ export function linhasDoPeriodo(tasks: readonly Task[], habits: readonly Habit[]
  * current period, the unfinished ones of earlier periods) and the ciclos of 1× per period. Outside the
  * day's list and the Harmonia; checking here pays like anywhere else. Only the current period can be checked.
  */
-export function ListaDoPeriodo({ range, hoje = new Date(), compacta = false, soPendentes = false }: {
+export function ListaDoPeriodo({ range, hoje = new Date(), compacta = false, soPendentes = false, guia = false }: {
   range: PeriodRange; hoje?: Date; compacta?: boolean;
+  /** Corpo no estilo do guia (moldura e título ornado), para as telas do Temporal. */
+  guia?: boolean;
   /** Only what is still to do, and nothing when there is none (the Ciclos page). */
   soPendentes?: boolean;
 }) {
@@ -123,7 +125,7 @@ export function ListaDoPeriodo({ range, hoje = new Date(), compacta = false, soP
     avisarPagamento(conta.nome, feito.valor, () => navigate(enderecoDoPagamento(conta.id, periodo)));
   }
   return <>
-    <VistaDoPeriodo range={range} today={today} linhas={linhas} compacta={compacta} soPendentes={soPendentes} onAlternar={alternar} />
+    <VistaDoPeriodo range={range} today={today} linhas={linhas} compacta={compacta} soPendentes={soPendentes} guia={guia} onAlternar={alternar} />
     {aConfirmar && <JanelaValorEDia titulo={`Paguei ${aConfirmar.conta.nome}`} descricao="O valor muda todo mês: confirme quanto veio." acao="Paguei"
       valorInicial={aConfirmar.valor} diaInicial={today} aoFechar={() => setAConfirmar(null)}
       aoSalvar={(valor, dia) => pagarConta(aConfirmar.conta, aConfirmar.periodo, valor, dia)} />}
@@ -131,8 +133,8 @@ export function ListaDoPeriodo({ range, hoje = new Date(), compacta = false, soP
 }
 
 /** What the list draws, from its lines. Pure: the store stays with `ListaDoPeriodo`. */
-export function VistaDoPeriodo({ range, today, linhas, compacta = false, soPendentes = false, onAlternar }: {
-  range: PeriodRange; today: string; linhas: readonly Linha[]; compacta?: boolean; soPendentes?: boolean; onAlternar: (linha: Linha) => void;
+export function VistaDoPeriodo({ range, today, linhas, compacta = false, soPendentes = false, guia = false, onAlternar }: {
+  range: PeriodRange; today: string; linhas: readonly Linha[]; compacta?: boolean; soPendentes?: boolean; guia?: boolean; onAlternar: (linha: Linha) => void;
 }) {
   const id = useId();
   const atual = range.start <= today && today <= range.end;
@@ -141,11 +143,17 @@ export function VistaDoPeriodo({ range, today, linhas, compacta = false, soPende
   const mostradas = soPendentes ? linhas.filter(linha => !linha.feito && !(linha.tipo === 'habit' && linha.status.state === 'antes') && !(linha.tipo === 'after' && linha.after.state === 'antes')) : linhas;
   if (soPendentes && !mostradas.length) return null;
 
-  return <section className="lista-periodo ds-glass-float" data-compacta={compacta || undefined} aria-labelledby={`${id}-titulo`}>
-    <header>
-      <h3 id={`${id}-titulo`}>{atual ? TITULO[range.scope] : `Lista do ${SCOPE_LABEL[range.scope].nome}`}</h3>
-      <span>{periodLabel(range)}{linhas.length ? ` · ${pendentes} ${pendentes === 1 ? 'pendente' : 'pendentes'}` : ''}</span>
-    </header>
+  const titulo = atual ? TITULO[range.scope] : `Lista do ${SCOPE_LABEL[range.scope].nome}`;
+  const resumo = `${periodLabel(range)}${linhas.length ? ` · ${pendentes} ${pendentes === 1 ? 'pendente' : 'pendentes'}` : ''}`;
+  const planejar = atual && <Link className={guia ? 'ds-botao' : 'lista-periodo-novo'} to="/invocar"><Plus size={16} aria-hidden="true" />Planejar {range.scope === 'week' ? 'a semana' : range.scope === 'month' ? 'o mês' : 'o ano'}</Link>;
+  return <section className={guia ? 'lista-periodo ds-moldura' : 'lista-periodo ds-glass-float'} data-guia={guia || undefined} data-compacta={compacta || undefined} aria-labelledby={`${id}-titulo`}>
+    {guia ? <>
+      <h2 id={`${id}-titulo`} className="ds-titulo-ornado">{titulo}</h2>
+      <p className="lista-periodo-periodo">{resumo}</p>
+    </> : <header>
+      <h3 id={`${id}-titulo`}>{titulo}</h3>
+      <span>{resumo}</span>
+    </header>}
     {mostradas.length ? <ul>{mostradas.map((linha, index) => <li key={`${linha.tipo}:${linha.id}`} data-feito={linha.feito || undefined} style={{ '--i': Math.min(index, 8) } as CSSProperties}>
       <button type="button" className="lista-periodo-check" aria-pressed={linha.feito} disabled={!atual}
         data-parcial={!linha.feito && linha.tipo === 'habit' && linha.status.days.length > 0 || undefined}
@@ -153,8 +161,8 @@ export function VistaDoPeriodo({ range, today, linhas, compacta = false, soPende
         {linha.feito ? <Check size={16} aria-hidden="true" /> : linha.tipo === 'habit' && linha.status.days.length > 0 && <span aria-hidden="true">{linha.status.days.length}</span>}
       </button>
       <span><strong>{linha.titulo}</strong><small>{linha.meta}</small></span>
-    </li>)}</ul> : <p className="lista-periodo-vazia">{VAZIO[range.scope]}</p>}
-    {atual && <Link className="lista-periodo-novo" to="/invocar"><Plus size={16} aria-hidden="true" />Planejar {range.scope === 'week' ? 'a semana' : range.scope === 'month' ? 'o mês' : 'o ano'}</Link>}
+    </li>)}</ul> : guia ? <div className="ds-convite"><p className="lista-periodo-vazia">{VAZIO[range.scope]}</p></div> : <p className="lista-periodo-vazia">{VAZIO[range.scope]}</p>}
+    {planejar}
     {!compacta && <p className="lista-periodo-nota">Fora do dia impecável. Encargo planejado com antecedência rende Ar (Clareza do Planejamento).</p>}
   </section>;
 }

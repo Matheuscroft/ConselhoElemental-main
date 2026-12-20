@@ -4,7 +4,7 @@ import { useTemporalView } from '@/components/temporal/useTemporalView';
 import { CommitmentForm, type CommitmentFormInput } from '@/components/temporal/TemporalEntryForms';
 import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import React, { useEffect, useMemo, useState } from 'react';
-import { CalendarPlus, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarPlus, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { CalendarioDosDias } from '@/components/temporal/CalendarioDosDias';
 import { TituloDoPeriodo } from '@/components/temporal/TituloDoPeriodo';
 import { useAppStore } from '@/stores/appStore';
@@ -251,9 +251,8 @@ export const TemporalCalendarPage: React.FC = () => {
         </button>
       </div>
 
-      <div className="temporal-vidro">
-        <div className="temporal-vidro-luz" aria-hidden="true" />
-        <section className="temporal-calendario ds-pane" data-luz aria-label="Calendário do mês">
+      <section className="temporal-calendario ds-moldura" aria-label="Calendário do mês">
+        <div className="temporal-rolagem">
           <div className="temporal-cal-semana" aria-hidden="true">
             {Array.from({ length: 7 }, (_, index) => WEEKDAYS_SHORT[(index + weekStartsOn) % 7]).map((label) => (
               <p key={label}>{label}</p>
@@ -261,12 +260,12 @@ export const TemporalCalendarPage: React.FC = () => {
           </div>
 
           <CalendarioDosDias weeks={weeks} daysByStamp={daysByStamp} anchorDate={anchorDate} selectedDayStamp={selectedDayStamp} onSelect={setSelectedDayStamp} chave={chaveDoMes} />
-          <p className="temporal-legenda"><i className="temporal-marca-agenda" aria-hidden="true" /> compromissos <i className="temporal-marca-elemento" data-element="fogo" aria-hidden="true" /><i className="temporal-marca-elemento" data-element="agua" aria-hidden="true" /><i className="temporal-marca-elemento" data-element="ar" aria-hidden="true" /><i className="temporal-marca-elemento" data-element="terra" aria-hidden="true" /> feitos, na cor do elemento</p>
-        </section>
-      </div>
+        </div>
+        <p className="temporal-legenda"><i className="temporal-marca-agenda" aria-hidden="true" /> compromissos <i className="temporal-marca-elemento" data-element="fogo" aria-hidden="true" /><i className="temporal-marca-elemento" data-element="agua" aria-hidden="true" /><i className="temporal-marca-elemento" data-element="ar" aria-hidden="true" /><i className="temporal-marca-elemento" data-element="terra" aria-hidden="true" /> feitos, na cor do elemento</p>
+      </section>
 
-      <details className="temporal-section temporal-gaveta ds-pane ds-dobra">
-        <summary>Contexto celeste do mês</summary>
+      <details className="temporal-section temporal-gaveta ds-moldura ds-dobra">
+        <summary><h2 className="ds-titulo-ornado">Contexto celeste do mês</h2><ChevronDown size={18} aria-hidden="true" /></summary>
         <div className="temporal-painel-topo">
           <div>
             <h3 className="temporal-painel-titulo">Entradas de signo no mês</h3>
@@ -300,23 +299,22 @@ export const TemporalCalendarPage: React.FC = () => {
         </div>
       </details>
 
-      <section className="temporal-painel ds-pane">
+      <section className="temporal-painel ds-moldura" aria-labelledby="temporal-compromissos-titulo">
+        <h2 id="temporal-compromissos-titulo" className="ds-titulo-ornado">Compromissos do mês</h2>
         <div className="temporal-painel-topo">
-          <div>
-            <h3 className="temporal-painel-titulo">Compromissos do mês</h3>
-            <p className="temporal-nota">Compromissos independentes de treinos, hábitos e ciclos.</p>
-          </div>
+          <p className="temporal-nota">Compromissos independentes de treinos, hábitos e ciclos.</p>
           <DialogTrigger asChild><button
             type="button"
             onClick={() => { setEditingCommitmentId(null); setShowCommitmentForm(true); }}
-            className="temporal-action"
+            className="ds-botao"
+            data-tipo="primario"
           >
             <CalendarPlus size={18} aria-hidden="true" />Novo compromisso
           </button></DialogTrigger>
         </div>
 
         <p role="status" className="temporal-entry-status">{commitmentMessage}</p>
-        <DialogContent className="temporal-entry-dialog" aria-labelledby="commitment-form-title" aria-describedby="commitment-form-description">
+        <DialogContent className="temporal-entry-dialog ds-folha" aria-labelledby="commitment-form-title" aria-describedby="commitment-form-description">
           <DialogTitle id="commitment-form-title">{editingCommitmentId ? 'Editar compromisso' : 'Novo compromisso'}</DialogTitle>
           <DialogDescription id="commitment-form-description">Organize uma data importante. Compromissos recorrentes usam o mesmo cadastro.</DialogDescription>
           <CommitmentForm key={editingCommitmentId ?? 'new'} initial={commitments.find(item => item.id === editingCommitmentId)} initialDate={selectedDayStamp ? new Date(selectedDayStamp) : anchorDate} onSave={handleCommitmentSubmit} onCancel={() => setShowCommitmentForm(false)} />
@@ -324,7 +322,7 @@ export const TemporalCalendarPage: React.FC = () => {
 
         <div className="temporal-lista-cartoes">
           {ownMonthCommitments.length === 0 ? (
-            <div className="temporal-vazio temporal-vazio-largo"><span className="temporal-vazio-selo" aria-hidden="true"><CalendarPlus size={22} /></span><p className="temporal-vazio-texto">Nenhum compromisso próprio neste mês.</p></div>
+            <div className="ds-convite"><span className="ds-convite-medalhao" aria-hidden="true"><CalendarPlus /></span><p>Nenhum compromisso próprio neste mês.</p></div>
           ) : (
             ownMonthCommitments.map((item) => {
               const source = commitments.find((commitment) => commitment.id === item.sourceId);
@@ -340,14 +338,14 @@ export const TemporalCalendarPage: React.FC = () => {
                     </div>
                     {source ? (
                       <div className="temporal-commitment-actions">
-                        <button type="button" onClick={() => startEditingCommitment(source)} className="temporal-botao-fantasma">Editar</button>
-                        <button type="button" onClick={() => setPendingDeleteId(source.id)} className="temporal-botao-fantasma" data-perigo>Excluir</button>
+                        <button type="button" onClick={() => startEditingCommitment(source)} className="ds-botao">Editar</button>
+                        <button type="button" onClick={() => setPendingDeleteId(source.id)} className="ds-botao" data-tipo="perigo">Excluir</button>
                       </div>
                     ) : null}
                   </div>
                   {source && pendingDeleteId === source.id && <div className="temporal-delete-confirm" role="group" aria-label={`Excluir ${source.title}`}>
                     <p>Excluir “{source.title}”{source.recurrence === 'ONCE' ? '?' : ' e suas repetições na agenda?'} Esta ação não pode ser desfeita.</p>
-                    <div className="temporal-entry-actions"><button type="button" onClick={() => setPendingDeleteId(null)}>Manter compromisso</button><button type="button" onClick={() => confirmDelete(source.id)}>Confirmar exclusão</button></div>
+                    <div className="temporal-entry-actions"><button type="button" className="ds-botao" onClick={() => setPendingDeleteId(null)}>Manter compromisso</button><button type="button" className="ds-botao" data-tipo="perigo" onClick={() => confirmDelete(source.id)}>Confirmar exclusão</button></div>
                   </div>}
                 </article>
               );
@@ -356,8 +354,8 @@ export const TemporalCalendarPage: React.FC = () => {
         </div>
       </section>
 
-      <details className="temporal-section temporal-gaveta ds-pane ds-dobra">
-        <summary>Outros prazos e eventos do mês</summary>
+      <details className="temporal-section temporal-gaveta ds-moldura ds-dobra">
+        <summary><h2 className="ds-titulo-ornado">Outros prazos e eventos do mês</h2><ChevronDown size={18} aria-hidden="true" /></summary>
         <div className="temporal-lista-cartoes">
           {selectedMonthCommitments.filter(item => item.sourceType !== 'commitment').length === 0 ? (
             <p className="temporal-vazio-texto">Nenhum outro prazo encontrado para este mês.</p>

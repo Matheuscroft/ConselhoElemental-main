@@ -24,12 +24,12 @@ export function ElementoForaDasAreas({ elemento, entradas }: { elemento: Element
     .sort((a, b) => ORDEM.indexOf(a.source) - ORDEM.indexOf(b.source));
   if (linhas.length === 0) return null;
   const total = Math.round(linhas.reduce((soma, linha) => soma + linha.xp, 0) * 1000) / 1000;
-  return <section className="elemento-fora" aria-labelledby="ep-fora-title" data-element={elemento}>
-    <h2 id="ep-fora-title">Fora das áreas</h2>
+  return <section className="elemento-fora ds-moldura" aria-labelledby="ep-fora-title" data-element={elemento}>
+    <h2 id="ep-fora-title" className="ds-titulo-ornado">Fora das áreas</h2>
     <p className="ds-nota">Pontos que entram no elemento sem pertencer a uma área. Somados às áreas, fecham o total.</p>
     <ul className="elemento-fora-lista">
-      {linhas.map((linha) => <li key={linha.source}><span>{ORIGEM[linha.source]}</span><strong>{linha.xp.toLocaleString('pt-BR')}</strong></li>)}
-      <li className="elemento-fora-total"><span>Total fora das áreas</span><strong>{total.toLocaleString('pt-BR')}</strong></li>
+      {linhas.map((linha) => <li key={linha.source} className="ds-linha" data-densa><span>{ORIGEM[linha.source]}</span><strong className="ds-linha-valor">{linha.xp.toLocaleString('pt-BR')}</strong></li>)}
+      <li className="ds-linha elemento-fora-total" data-densa><span>Total fora das áreas</span><strong className="ds-linha-valor">{total.toLocaleString('pt-BR')}</strong></li>
     </ul>
   </section>;
 }

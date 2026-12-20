@@ -25,8 +25,9 @@ export function MapaDoAno({ ano, meses, atual, returnTo, direcao }: {
   const vazio = maximo === 0;
   const maiorDia = meses.reduce((mais, mes) => Math.max(mais, ...(mes.dias ?? [0])), 0);
   const nivel = (valor: number) => (valor <= 0 || maiorDia <= 0 ? 0 : Math.min(4, Math.max(1, Math.ceil((valor / maiorDia) * 4))));
-  return <section className="temporal-mapa" aria-labelledby="temporal-mapa-titulo">
-    <div className="temporal-section-heading"><h3 id="temporal-mapa-titulo">O mapa de {ano}</h3><span>{vazio ? 'Os meses acendem conforme você conclui' : 'Quanto mais claro, mais você concluiu'}</span></div>
+  return <section className="temporal-mapa ds-moldura" aria-labelledby="temporal-mapa-titulo">
+    <h2 id="temporal-mapa-titulo" className="ds-titulo-ornado">O mapa de {ano}</h2>
+    <p className="temporal-subtitulo">{vazio ? 'Os meses acendem conforme você conclui' : 'Quanto mais claro, mais você concluiu'}</p>
     <div className="temporal-mapa-grade" key={ano} data-direcao={direcao} data-vazio={vazio}>
       {meses.map((mes, indice) => {
         const nome = mes.data.toLocaleDateString('pt-BR', { month: 'long' });

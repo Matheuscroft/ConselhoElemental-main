@@ -194,7 +194,7 @@ export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, nota
       })}
     </div>
 
-    {!virtual && (leitura.baralho || baralhos.some(item => !item.guardado)) && <label className="orac-campo orac-qual-baralho">Com qual baralho
+    {!virtual && (leitura.baralho || baralhos.some(item => !item.guardado)) && <label className="orac-campo ds-campo orac-qual-baralho"><span>Com qual baralho</span>
       <Seletor rotulo="Com qual baralho" value={leitura.baralho?.id ?? ''} onChange={valor => { const novo = baralhos.find(item => item.id === valor); aoMudar(atual => trocarBaralho(atual, novo && baralhoUsado(novo))); setAviso(novo ? `Leitura com o baralho ${novo.nome}.` : 'Leitura sem dizer o baralho.'); }}
         opcoes={[...baralhos.filter(item => !item.guardado || item.id === leitura.baralho?.id).map(item => ({ valor: item.id, rotulo: item.nome })),
           ...(leitura.baralho && !baralhos.some(item => item.id === leitura.baralho!.id) ? [{ valor: leitura.baralho.id, rotulo: leitura.baralho.nome }] : []),
@@ -224,7 +224,7 @@ export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, nota
     </>}
 
     <Dialog open={!!registrando} onOpenChange={abrir => { if (!abrir) setRegistrando(null); }}>
-      {registrando && <DialogContent className="elemental-system orac orac-ficha ds-glass-float" onOpenAutoFocus={event => event.preventDefault()}>
+      {registrando && <DialogContent className="elemental-system orac orac-ficha ds-folha" onOpenAutoFocus={event => event.preventDefault()}>
         <DialogHeader>
           <DialogTitle className="orac-ficha-titulo">{registrando.nome}</DialogTitle>
           <DialogDescription>Qual carta saiu aqui? Se ela saiu invertida, marque depois, no texto dela.</DialogDescription>
