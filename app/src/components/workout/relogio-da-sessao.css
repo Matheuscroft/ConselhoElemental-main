@@ -1,0 +1,9 @@
+/* O relógio da sessão ativa: reaproveita o bolso do Ofício (.rel-*) e só ajusta o tamanho e o ponteiro dos segundos. */
+.trr-relogio { margin-block: 4px 0; }
+.trr-relogio .trr-botao { inline-size: min(168px, 46vw); touch-action: manipulation; }
+.trr-relogio .trr-botao:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 6px; }
+.trr-relogio .rel-ponteiro.trr-segundos { transition-timing-function: cubic-bezier(.3, 1.6, .5, 1); transition-duration: var(--ds-duration-feedback); }
+.trr-relogio .trr-segundos line { stroke: color-mix(in srgb, var(--element-fogo) 70%, rgb(var(--el-gold))); stroke-width: .9; stroke-linecap: round; }
+.trr-relogio .trr-segundos circle { fill: color-mix(in srgb, var(--element-fogo) 70%, rgb(var(--el-gold))); }
+.trr-relogio .trr-segundos[data-parado] { transition: none; }
+.trr-relogio[data-estado='pausa'] .rel-svg { opacity: .78; }

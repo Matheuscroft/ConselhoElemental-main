@@ -1,0 +1,25 @@
+/* Rolo de cartões da hora: duas colunas verticais com encaixe; a faixa dourada marca o valor. */
+.rolo-hora { position: relative; inline-size: min(100%, 15rem); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px; padding: 6px 10px 8px; box-sizing: border-box; border: 1px solid rgb(var(--el-gold) / .4); border-radius: var(--ds-radius-panel);
+  background: linear-gradient(180deg, rgb(var(--el-gold) / .1), rgb(var(--el-gold) / .02)); }
+.rolo-hora-coluna { position: relative; min-inline-size: 0; display: grid; justify-items: center; gap: 2px; }
+.rolo-hora-coluna small { color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); letter-spacing: .12em; text-transform: uppercase; }
+.rolo-hora-ponto { align-self: center; padding-block-start: 18px; color: rgb(var(--el-gold)); font-size: var(--ds-text-lead); }
+/* Três cartões à vista; o do meio fica na faixa. */
+.rolo-hora-trilho { position: relative; inline-size: 100%; block-size: 132px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-y; box-sizing: border-box; padding-block: 44px; cursor: grab;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent); }
+.rolo-hora-trilho::-webkit-scrollbar { display: none; }
+.rolo-hora-trilho[data-arrastando] { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+.rolo-hora-trilho:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; border-radius: 12px; }
+.rolo-hora-cartao { display: grid; place-items: center; block-size: 44px; box-sizing: border-box; margin-inline: 4px; scroll-snap-align: center; scroll-snap-stop: always; user-select: none; cursor: pointer; border-radius: 12px; border: 1px solid transparent;
+  font-size: var(--ds-text-lead); font-variant-numeric: tabular-nums; color: rgb(var(--el-muted)); }
+.rolo-hora-cartao[data-atual] { color: #1b1508; font-weight: 700; background: linear-gradient(180deg, #f3dc97, #c59a46); border-color: #f3dc97; box-shadow: 0 4px 12px -6px #000c; }
+/* Onde o navegador liga a animação à rolagem, os cartões giram como num tambor. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rolo-hora-cartao { animation: rolo-hora-gira linear both; animation-timeline: view(block); }
+  }
+}
+@keyframes rolo-hora-gira { 0% { opacity: .3; transform: perspective(220px) rotateX(55deg) scale(.82); } 50% { opacity: 1; transform: none; } 100% { opacity: .3; transform: perspective(220px) rotateX(-55deg) scale(.82); } }
+/* Faixa e trilhos do centro: onde o rolo encaixa. */
+.rolo-hora::before { content: ''; position: absolute; inset-inline: 6px; inset-block-start: calc(50% + 9px - 24px); block-size: 48px; border-block: 1px solid rgb(var(--el-gold) / .55); background: rgb(var(--el-gold) / .08); pointer-events: none; }
+.rolo-hora-coluna small { position: relative; }

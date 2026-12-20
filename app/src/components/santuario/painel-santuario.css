@@ -305,3 +305,25 @@
   background: linear-gradient(rgb(var(--el-gold)), rgb(var(--el-gold))) center / 12px 2px no-repeat, linear-gradient(rgb(var(--el-gold)), rgb(var(--el-gold))) center / 2px 12px no-repeat, rgb(var(--el-gold) / .08);
 }
 .sp-grade[data-editando] .sp-corpo[data-vazio]::after { display: none; }
+
+/* Miniaturas das peças vivas (leva 5): o objeto do módulo, pequeno e decorativo. Cada cartão escolhe o lugar pelo tamanho. */
+.sp-selo-mini { flex: none; display: grid; place-items: center; line-height: 0; --mini: 62px; }
+[data-tamanho='1x2'] > .sp-treino-topo > .sp-selo-mini { --mini: 72px; }
+[data-tamanho='2x2'] .sp-selo-mini { --mini: 112px; }
+[data-tamanho='2x2']:has(.sp-treino-semana, .sp-oficio-dias) .sp-selo-mini { --mini: 84px; }
+.sp-mini-canto { --mini: 50px; inset-inline-end: 8px; inset-block-end: 8px; opacity: .92; }
+/* Cartão vazio: o sinal de mais passa para o canto de baixo, à esquerda, e a miniatura fica com o da direita. */
+.sp-corpo[data-vazio]:has(> .sp-mini-canto)::after { right: auto; left: 12px; }
+.sp-mini-canto ~ .sp-valor { padding-inline-end: 12px; }
+.sp-mini-canto ~ .sp-valor small { padding-inline-end: 30px; }
+/* Caldeirão: o número fica escrito na barriga do caldeirão. */
+.sp-pote { position: relative; display: grid; place-items: center; line-height: 0; --mini: 76px; }
+[data-tamanho='1x1'] .sp-pote { --mini: 84px; }
+[data-tamanho='2x2'] .sp-pote { --mini: 130px; }
+.sp-pote-kcal { font-weight: 700; font-size: var(--ds-text-lead); line-height: 1.1; font-variant-numeric: tabular-nums; color: rgb(var(--el-text)); }
+.sp-grade[data-editando] .sp-mini * { animation: none !important; }
+/* Ofício alto: os sete dias cabem estreitos, sem cortar. */
+.sp-oficio-dias { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+[data-tamanho='1x2'] .sp-oficio-dias { font-size: var(--ds-text-micro); gap: 0; }
+[data-tamanho='1x2'] .sp-oficio-dias strong { font-size: var(--ds-text-micro); font-weight: 600; }
+[data-tamanho='1x2'] .sp-oficio-dias span { inline-size: 1ch; overflow: hidden; white-space: nowrap; justify-self: center; }

@@ -382,3 +382,29 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
 .bot-push .ds-secao { display: grid; justify-items: center; gap: 10px; margin: 0 0 8px; }
 .bot-push .ds-secao h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-small); letter-spacing: .14em; text-transform: uppercase; text-align: center; color: rgb(var(--el-gold)); }
 .bot-push .botica-limites { margin-block-start: 0; text-align: center; }
+
+/* Dose: o rolo de hora ocupa a linha, a dose vem ao lado. */
+.botica-horario .rolo-hora { grid-column: 1 / -1; justify-self: start; }
+.bot-tomei-as { grid-template-columns: minmax(0, 1fr); }
+.bot-tomei-as .ds-botao { justify-self: start; }
+
+/* Pergaminho: eixos de madeira e ouro nas pontas, papel envelhecido com fibras, desenrola ao abrir. */
+.bot-rolo { --bot-papel: #3a2c17; position: relative; margin-block-start: 4px; }
+.bot-rolo::before, .bot-rolo::after { content: none; }
+.bot-eixo { position: relative; z-index: 1; display: block; block-size: 16px; border-radius: 8px; margin-inline: -2px;
+  background: linear-gradient(180deg, #5c4720 0%, #d9b866 28%, #f3dc97 42%, #a47e34 68%, #3d2d12 100%); box-shadow: 0 4px 10px -4px #000d, inset 0 1px 0 #fff4; }
+.bot-eixo::before, .bot-eixo::after { content: ''; position: absolute; inset-block: -3px; inline-size: 12px; border-radius: 6px; background: radial-gradient(circle at 35% 30%, #f6e3a6, #8f6d34 62%, #3d2d12); box-shadow: 0 2px 5px -1px #000c; }
+.bot-eixo::before { inset-inline-start: -5px; }
+.bot-eixo::after { inset-inline-end: -5px; }
+.bot-rolo-folha { position: relative; margin-inline: 10px; min-block-size: 0; overflow: hidden;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .8 0 0 0 0 .5 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"),
+    linear-gradient(90deg, #0006, transparent 9%, transparent 91%, #0006),
+    linear-gradient(180deg, #4a381d, #3a2c17 40%, #44331a);
+  box-shadow: inset 0 10px 14px -8px #000b, inset 0 -10px 14px -8px #000b; border-inline: 1px solid rgb(var(--el-gold) / .25); }
+.bot-rolo-folha::after { content: ''; position: absolute; inset: 6px; pointer-events: none; border: 1px solid rgb(var(--el-gold) / .28); border-radius: 4px; }
+.bot-rolo-texto { padding: 18px 16px; }
+.bot-rolo .botica-agenda { font-family: var(--ds-font-heading); letter-spacing: .02em; }
+.bot-eixo:first-child { animation: bot-eixo-sobe .5s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes bot-eixo-sobe { from { transform: translateY(6px) scaleX(.94); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .bot-eixo:first-child { animation: none; } }

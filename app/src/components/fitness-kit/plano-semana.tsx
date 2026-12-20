@@ -9,6 +9,8 @@ import { elementoDaModalidade } from '@/components/fitness-kit/treinos-elementos
 import { NumeroQueConta } from '@/components/fitness-kit/treino-numero';
 import { PlanoDia } from '@/components/fitness-kit/plano-dia';
 import { dataDaChave, faixaDaSemana, rotuloDoDia } from '@/components/fitness-kit/plano-rotulos';
+import { SemanaEmCristas, type DiaDaSemana as DiaEmCrista } from '@/components/oficio/SemanaEmCristas';
+import '@/pages/oficio.css';
 import { MakeCycleModal } from '@/components/workout/MakeCycleModal';
 import { NativeTemplateDialog } from '@/components/workout/NativeTemplateDialog';
 import type { WorkoutTemplate } from '@/types/workout';
@@ -70,6 +72,13 @@ export function PlanoSemana({ onExplorar }: PlanoSemanaProps) {
   const abrir = (d: DiaDaSemana) => { setEscolhido(d.data); setAberto(true); };
   const planejar = () => { setEscolhido(chaveHoje ?? semana[0]?.data ?? null); setAberto(true); };
   const circ = 2 * Math.PI * 30;
+  // Os minutos ativos de cada dia viram a altura da crista; o que está planejado vira a legenda do dia.
+  const cristas = useMemo<DiaEmCrista[]>(() => semana.map((d) => {
+    const data = dataDaChave(d.data), nome = data.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+    const n = d.feitos.length, p = d.planejados.length;
+    return { chave: d.data, nome: nome.charAt(0).toUpperCase() + nome.slice(1), numero: String(data.getDate()), feito: d.feitos.reduce((t, f) => t + f.minutos, 0), previsto: 0,
+      motivo: n ? `${n} ${n === 1 ? 'treino' : 'treinos'}` : p ? `${p} ${p === 1 ? 'planejado' : 'planejados'}` : 'descanso', hoje: d.ehHoje };
+  }), [semana]);
 
   return <section aria-labelledby="plano-semana-titulo" className="pl-cartao ds-moldura" data-entrada={entrada ? 'plena' : 'breve'} data-sem-plano={semPlano ? '' : undefined}>
     <header className="pl-cab">
@@ -102,6 +111,7 @@ export function PlanoSemana({ onExplorar }: PlanoSemanaProps) {
 
     <div className="pl-faixa" style={{ '--pl-i': indice } as CSSProperties}>
       <span className="pl-indicador" aria-hidden="true" />
+      {resumo.feitos > 0 && <div className="pl-cristas"><SemanaEmCristas dias={cristas} formatar={(min) => `${Math.round(min)} min`} semRotulos rotulo="Minutos ativos de cada dia da semana" /></div>}
       <ul className="pl-dias" aria-label="Dias da semana">
         {semana.map((d, i) => {
           const principal = d.planejados[0]?.modalidade;

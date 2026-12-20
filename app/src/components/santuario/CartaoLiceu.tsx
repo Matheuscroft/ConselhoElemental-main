@@ -6,6 +6,7 @@ import { aulasDoDia, aulasRegistradas } from '@/lib/liceu/grade';
 import { cursosDe, progressoDoCurso } from '@/lib/liceu/tipos';
 import { useAppStore } from '@/stores/appStore';
 import type { TamanhoCartao } from '@/lib/santuario/painel';
+import { MiniEstante } from './miniaturas/Miniaturas';
 
 /** O atalho do Liceu no Santuário: a próxima aula de hoje, ou o progresso do curso. */
 export function CartaoLiceu({ tamanho }: { tamanho: TamanhoCartao }) {
@@ -28,9 +29,11 @@ export function CartaoLiceu({ tamanho }: { tamanho: TamanhoCartao }) {
   </header>;
   const texto = <div className="sp-treino-texto"><strong>{nome}</strong>{detalhe && <small>{detalhe}</small>}</div>;
 
+  const mini = <MiniEstante parte={progresso?.parte ?? null} />;
   if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho} data-vazio={vazio ? '' : undefined}>{cabeca}
+    <span className="sp-canto-baixo sp-mini-canto">{mini}</span>
     {proxima ? <p className="sp-valor"><strong>{proxima.horario.inicio}</strong><small>{proxima.disciplina.nome}</small></p>
       : <p className="sp-valor" data-texto><strong>{nome}</strong>{detalhe && <small>{detalhe}</small>}</p>}</div>;
   return <div className="sp-corpo" data-tamanho={tamanho} data-vazio={vazio ? '' : undefined}>{cabeca}
-    {texto}{tamanho !== '2x1' && detalhe && curso && progresso && <progress className="sp-leitura-progresso" aria-label={`Progresso de ${curso.nome}`} max={100} value={progresso.parte} />}</div>;
+    <div className={tamanho === '1x2' ? 'sp-treino-topo' : 'sp-linha-larga'}><span className="sp-selo-mini">{mini}</span>{texto}</div>{tamanho !== '2x1' && detalhe && curso && progresso && <progress className="sp-leitura-progresso" aria-label={`Progresso de ${curso.nome}`} max={100} value={progresso.parte} />}</div>;
 }

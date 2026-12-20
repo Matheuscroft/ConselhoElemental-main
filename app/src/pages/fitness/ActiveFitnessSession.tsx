@@ -22,6 +22,8 @@ import { coreLevelToDefaultPerceivedExertion } from '@/lib/core/native-workout-r
 import { resolveExerciseMedia } from '@/lib/workout/exercise-media';
 import type { ExecutedExercise, NativeWorkoutSession, WorkoutSet } from '@/types/workout';
 import { Seletor } from '@/components/ui/Seletor';
+import { RelogioDaSessao } from '@/components/workout/RelogioDaSessao';
+import { SegurarParaEncerrar } from '@/components/workout/SegurarParaEncerrar';
 
 const FATORES_DE_CARGA = [{ valor: '0.8', rotulo: 'Leve ×0,8', detalhe: 'Leve (×0,8)' }, { valor: '1', rotulo: 'Manutenção ×1', detalhe: 'Manutenção (×1,0)' }, { valor: '1.5', rotulo: 'PR ×1,5', detalhe: 'Progressão / PR (×1,5)' }] as const;
 
@@ -131,6 +133,7 @@ function SessionExecution({ onFinished }: { onFinished: (session: NativeWorkoutS
     <TreinoCena className="tg-tela">
     <FitnessHeader title={session.nameSnapshot} subtitle={`${formatClock(sessionClockSeconds(session, now))} ${session.pausedAt ? '· pausado' : 'decorridos'}`} onBack={() => navigate('/fitness')} backLabel="Voltar à biblioteca mantendo o treino"
       action={<button type="button" className="progressao-pausa" aria-pressed={!!session.pausedAt} aria-label={session.pausedAt ? 'Retomar relógio' : 'Pausar relógio'} aria-describedby="treino-pausa-ajuda" title={session.pausedAt ? 'Retomar relógio' : 'Pausar relógio'} onClick={togglePause}>{session.pausedAt ? <Play size={20} aria-hidden="true" /> : <Pause size={20} aria-hidden="true" />}</button>} />
+    <RelogioDaSessao segundos={sessionClockSeconds(session, now)} pausado={!!session.pausedAt} concluidas={completed} total={sets.length} aoAlternarPausa={togglePause} />
     <p id="treino-pausa-ajuda" className="progressao-sr">{session.pausedAt ? 'Interrupção pausada: este período não conta no treino.' : 'Descansos entre séries contam no tempo total. Pause apenas para interromper o treino.'}</p>
     <div className="progressao-linha treino-entra" role="progressbar" aria-label="Progresso da sessão" aria-valuemin={0} aria-valuemax={sets.length} aria-valuenow={completed}>
       <div className="progressao-linha-trilho"><span style={{ transform: `scaleX(${sets.length ? completed / sets.length : 0})` }} /></div>
@@ -160,7 +163,7 @@ function SessionExecution({ onFinished }: { onFinished: (session: NativeWorkoutS
     <TreinoBarraAcao onHeightChange={setActionHeight}>
       {descanso && <TreinoDescanso key={descanso.fim} descanso={descanso} onDispensar={dispensar} />}
       <div className="treino-barra-botoes">
-        <button type="button" className="treino-acao treino-acao--principal" disabled={finishing || confirm || confirmDiscard} onClick={() => pending ? setConfirm(true) : finish()}>{finishing ? 'Registrando…' : pending ? 'Finalizar treino' : 'Concluir treino'}</button>
+        <SegurarParaEncerrar disabled={finishing || confirm || confirmDiscard} aoCompletar={() => pending ? setConfirm(true) : finish()}>{finishing ? 'Registrando…' : pending ? 'Finalizar treino' : 'Concluir treino'}</SegurarParaEncerrar>
         <button type="button" className="treino-acao" disabled={finishing || confirm || confirmDiscard} onClick={() => setConfirmDiscard(true)}>Cancelar treino</button>
       </div>
     </TreinoBarraAcao>

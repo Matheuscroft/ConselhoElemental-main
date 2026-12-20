@@ -2,13 +2,12 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Check, Play } from 'lucide-react';
 import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
-import { FitnessGlyph } from '@/components/fitness-kit/FitnessGlyph';
 import { useAppStore } from '@/stores/appStore';
 import { useWorkoutStore } from '@/stores/workoutStore';
 import { useWeekStartsOnPreference } from '@/lib/temporal/preferences';
 import { semanaTreinada, treinoDoDia, ultimoTreino } from '@/lib/workout/cartao-treino';
-import { getWorkoutPresentation } from '@/lib/workout/workout-focus';
 import type { TamanhoCartao } from '@/lib/santuario/painel';
+import { MiniTreino } from './miniaturas/Miniaturas';
 
 const INICIAIS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 const exerciciosEm = (quantos: number) => `${quantos} ${quantos === 1 ? 'exercício' : 'exercícios'}`;
@@ -20,7 +19,7 @@ export function CartaoTreino({ tamanho }: { tamanho: TamanhoCartao }) {
   useAppStore(state => state.habits);
   useAppStore(state => state.cycleSequences);
   useAppStore(state => state.sequenceMemberships);
-  const templates = useWorkoutStore(state => state.templates), catalog = useWorkoutStore(state => state.nativeCatalog);
+  const templates = useWorkoutStore(state => state.templates);
   const ativa = useWorkoutStore(state => state.activeNativeSession), historico = useWorkoutStore(state => state.nativeHistory);
   const comecar = useWorkoutStore(state => state.beginHabitWorkout);
   const { weekStartsOn } = useWeekStartsOnPreference();
@@ -29,7 +28,6 @@ export function CartaoTreino({ tamanho }: { tamanho: TamanhoCartao }) {
   const agora = new Date();
   const { situacao, habit, templateId, outros } = treinoDoDia(useAppStore.getState().getHabitsForDate(agora), ativa, agora);
   const template = templates.find(item => item.id === templateId);
-  const foco = getWorkoutPresentation(template, catalog);
   const exercicios = situacao === 'andamento' ? ativa!.exerciseResults : template?.exercises ?? [];
   const resolvidos = situacao === 'andamento' ? ativa!.exerciseResults.filter(item => item.sets.length && item.sets.every(set => set.completed || set.skipped)).length : 0;
   const minutos = habit?.plannedTimeMinutes ?? template?.estimatedDurationMinutes;
@@ -52,10 +50,8 @@ export function CartaoTreino({ tamanho }: { tamanho: TamanhoCartao }) {
     aria-label={`${continuar ? 'Continuar' : 'Executar'} ${nome}`} onClick={() => continuar ? navigate(continuar) : executar()}>
     <Play size={14} aria-hidden="true" />{continuar ? 'Continuar' : 'Executar'}</button>;
 
-  const selo = <span className="sp-treino-selo" data-feito={situacao === 'feito' ? '' : undefined} aria-hidden="true">
-    {situacao === 'feito' ? <Check size={26} />
-      /* Sem um foco de verdade (nada escolhido, ou treino misto), vale o halter do próprio módulo. */
-      : template && foco.icon !== 'mixed' ? <FitnessGlyph name={foco.icon} size={32} /> : <ArcaneIcon name="treino" size={34} />}</span>;
+  // O relógio de dar corda sobre a fogueira; a chama baixa quando o treino do dia está feito.
+  const selo = <span className="sp-selo-mini" aria-hidden="true"><MiniTreino feito={situacao === 'feito'} /></span>;
   const cabeca = <header className="sp-cabeca"><ArcaneIcon name="treino" size={22} className="sp-sigilo" />
     {/* No menor não há botão: com uma sessão aberta, o cartão leva direto a ela. */}
     <h3><Link className="sp-esticado" to={tamanho === '1x1' && continuar ? continuar : '/fitness'} aria-label={`Treinos: ${nome}.${detalhe ? ` ${detalhe}.` : ''}`}>Treinos</Link></h3>
@@ -65,6 +61,7 @@ export function CartaoTreino({ tamanho }: { tamanho: TamanhoCartao }) {
   const falha = erro && <p className="sp-erro" role="alert">{erro}</p>;
 
   if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho} data-vazio={vazio ? '' : undefined}>{cabeca}
+    <span className="sp-canto-baixo sp-mini-canto"><MiniTreino feito={situacao === 'feito'} /></span>
     <p className="sp-valor" data-texto><strong>{nome}</strong>{(situacao === 'andamento' ? `${resolvidos} de ${exercicios.length}` : detalhe) && <small>{situacao === 'andamento' ? `Em andamento · ${resolvidos} de ${exercicios.length}` : detalhe}</small>}</p></div>;
 
   if (tamanho === '2x1') return <div className="sp-corpo" data-tamanho={tamanho} data-vazio={vazio ? '' : undefined}>{cabeca}

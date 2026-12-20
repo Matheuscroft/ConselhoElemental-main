@@ -106,3 +106,62 @@
 
 /* Fase 4: o interruptor do lembrete no Treinos */
 .enf-marcar small { display: block; margin-top: 2px; line-height: 1.4; }
+
+/* Peça viva: as receitas são pergaminhos que se desenrolam; o resumo para o médico sai num recibo. */
+.enf-pergaminhos { display: grid; gap: 14px; }
+.enf-pergaminho {
+  --perg: color-mix(in srgb, rgb(var(--el-text)) 84%, rgb(var(--el-gold)));
+  --tinta: rgb(var(--el-canvas));
+  --perg-fibra: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .12' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .1 0 0 0 .55 -.12'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23f)'/%3E%3C/svg%3E");
+  display: grid; padding-inline: 8px; color: var(--tinta); filter: drop-shadow(0 6px 8px rgb(0 0 0 / .28));
+}
+.enf-rolo { position: relative; display: block; block-size: 14px; border-radius: 12px; z-index: 1;
+  background: linear-gradient(rgb(var(--el-gold) / .95), rgb(var(--el-gold) / .5) 48%, rgb(var(--el-gold) / .85) 78%, rgb(var(--el-gold) / .6)); box-shadow: inset 0 -2px 3px rgb(0 0 0 / .3); }
+.enf-rolo::before, .enf-rolo::after { content: ''; position: absolute; inset-block: -2px; inline-size: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, rgb(var(--el-gold)), rgb(var(--el-gold) / .55)); box-shadow: 0 1px 2px rgb(0 0 0 / .4); }
+.enf-rolo::before { inset-inline-start: -7px; }
+.enf-rolo::after { inset-inline-end: -7px; }
+.enf-perg-cabeca { display: grid; inline-size: 100%; padding: 0; color: inherit; font: inherit; text-align: start; background: none; border: 0; border-radius: 12px; cursor: pointer; }
+.enf-perg-faixa, .enf-perg-papel { background: var(--perg-fibra), linear-gradient(90deg, rgb(120 80 30 / .26), transparent 9%, transparent 91%, rgb(120 80 30 / .26)), var(--perg); }
+.enf-perg-faixa { display: flex; align-items: center; gap: 12px; min-block-size: 56px; padding: 8px 16px; box-shadow: inset 0 6px 6px -4px rgb(80 50 10 / .35); }
+.enf-pergaminho:not([data-aberto]) .enf-perg-faixa { box-shadow: inset 0 6px 6px -4px rgb(80 50 10 / .35), inset 0 -6px 6px -4px rgb(80 50 10 / .35); }
+.enf-perg-selo { display: grid; place-items: center; flex: none; inline-size: 32px; block-size: 32px; border-radius: 50%; color: var(--tinta); border: 1px solid rgb(var(--el-canvas) / .4); }
+.enf-perg-titulo { flex: 1; min-inline-size: 0; display: grid; }
+.enf-perg-titulo strong { font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-small); }
+.enf-pergaminho small { color: rgb(var(--el-canvas) / .72); }
+.enf-perg-faixa em { flex: none; display: inline-flex; align-items: center; gap: 4px; font-style: normal; font-size: var(--ds-text-small); }
+.enf-perg-vao { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows var(--ds-duration-settle) var(--ds-ease), visibility var(--ds-duration-settle); }
+.enf-pergaminho[data-aberto] .enf-perg-vao { grid-template-rows: 1fr; visibility: visible; }
+.enf-perg-miolo { min-block-size: 0; overflow: hidden; }
+.enf-perg-papel { display: grid; gap: 10px; padding: 6px 16px 16px; opacity: 0; transform: translateY(-12px); transition: opacity var(--ds-duration-reveal) var(--ds-ease), transform var(--ds-duration-settle) var(--ds-ease); }
+.enf-pergaminho[data-aberto] .enf-perg-papel { opacity: 1; transform: none; }
+.enf-perg-dados { display: flex; flex-wrap: wrap; gap: 4px 20px; padding-block-end: 8px; border-block-end: 1px dashed rgb(var(--el-canvas) / .4); }
+.enf-perg-dados dt { font-size: var(--ds-text-micro); letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--el-canvas) / .65); }
+.enf-perg-dados dd { margin: 0; font-size: var(--ds-text-small); font-weight: 600; }
+.enf-perg-dados [data-vencida] dd { text-decoration: line-through; }
+.enf-perg-itens { display: grid; gap: 6px; }
+.enf-perg-itens li { display: flex; align-items: center; gap: 8px; font-size: var(--ds-text-small); }
+.enf-perg-vazio, .enf-perg-nota { font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-canvas) / .75); }
+.enf-perg-nota { white-space: pre-wrap; font-style: italic; }
+.enf-perg-abrir { justify-self: start; min-block-size: 44px; padding: 0 16px; font: inherit; font-size: var(--ds-text-small); font-weight: 600; color: rgb(var(--el-text)); background: rgb(var(--el-canvas) / .86); border: 0; border-radius: 12px; cursor: pointer; }
+.enf-pergaminho .enf-perg-abrir:focus-visible, .enf-pergaminho .enf-perg-cabeca:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }
+
+.enf-recibo { display: grid; justify-items: center; gap: 12px; inline-size: 100%; }
+.enf-recibo > .ds-botao { justify-self: center; }
+.enf-impressora { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; inline-size: 100%; block-size: 30px; border-radius: 12px; }
+.enf-impressora-fenda { inline-size: calc(100% - 64px); block-size: 6px; border-radius: 12px; background: rgb(var(--el-canvas) / .92); box-shadow: inset 0 2px 3px rgb(0 0 0 / .6); }
+.enf-impressora-luz { position: absolute; inset-inline-start: 14px; inline-size: 7px; block-size: 7px; border-radius: 50%; background: rgb(var(--el-gold)); box-shadow: 0 0 6px rgb(var(--el-gold) / .8); }
+.enf-recibo-saida { inline-size: calc(100% - 40px); margin-block-start: -15px; overflow: hidden; }
+.enf-recibo-papel { padding: 22px 14px 26px; color: rgb(var(--el-canvas)); background: rgb(var(--el-text) / .95);
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 7px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 7px repeat-x; }
+.enf-recibo-papel .enf-resumo { max-block-size: 50vh; padding: 0; color: inherit; font-family: ui-monospace, Menlo, Consolas, monospace; background: none; border: 0; border-radius: 0; }
+.enf-recibo-papel .enf-resumo:focus-visible { outline: 2px solid rgb(var(--el-canvas) / .7); outline-offset: 2px; }
+.enf-recibo-barras { display: block; block-size: 22px; margin-block-start: 12px; background: repeating-linear-gradient(90deg, rgb(var(--el-canvas)) 0 2px, transparent 2px 5px, rgb(var(--el-canvas)) 5px 6px, transparent 6px 9px, rgb(var(--el-canvas)) 9px 12px, transparent 12px 14px); opacity: .75; }
+@media (prefers-reduced-motion: no-preference) {
+  .enf-recibo-papel { animation: enf-imprime calc(var(--ds-duration-conjure) * 2) var(--ds-ease) both; }
+}
+@keyframes enf-imprime { from { transform: translateY(-100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .enf-recibo-papel { animation: none; }
+  .enf-perg-vao, .enf-perg-papel { transition: none; }
+}

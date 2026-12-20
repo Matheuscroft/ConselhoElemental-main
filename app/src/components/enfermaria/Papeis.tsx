@@ -4,7 +4,7 @@
  */
 import { CampoDeData } from '@/components/ui/CampoDeData';
 import { useContext, useMemo, useState } from 'react';
-import { ClipboardCopy, FileText, Image as ImagemIcone, Paperclip, Pill, Repeat2 } from 'lucide-react';
+import { FileText, Image as ImagemIcone, Paperclip, Pill, Repeat2 } from 'lucide-react';
 import { resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
 import { Link, useNavigate } from 'react-router-dom';
 import { AccountConnectionContext } from '@/lib/backup/account-connection-context';
@@ -24,6 +24,8 @@ import { useAppStore } from '@/stores/appStore';
 import { useAbrirJanela, useDescartarArquivos, useEnfermaria } from './comum';
 import { EscolherEspecialidade, EscolherProfissional, alternarEm } from './Formularios';
 import { Erro, Escolha, IconeDoTipo } from './Pecas';
+import { Pergaminho } from './Pergaminho';
+import { ReciboDoMedico } from './ReciboDoMedico';
 
 const loja = () => useAppStore.getState();
 const novoId = () => crypto.randomUUID();
@@ -171,13 +173,9 @@ export function FormDeResultado({ id, aoSalvar }: { id: string; aoSalvar: () => 
 function LinhaDeReceita({ receita }: { receita: Receita }) {
   const { itens, hoje } = useEnfermaria(), abrir = useAbrirJanela(), botica = useItensDaBotica();
   const quem = profissionaisDe(itens).find(p => p.id === receita.profissionalId)?.nome ?? especialidade(receita.especialidade)?.nome;
-  const validade = validadeDaReceita(receita, hoje);
-  const nomes = receita.itensDaBotica.map(item => botica.find(b => b.id === item)?.nome).filter(Boolean);
-  return <li><button type="button" className="enf-item" onClick={() => abrir({ tipo: 'receita', id: receita.id })}>
-    <span className="enf-icone-tipo" aria-hidden="true"><Pill size={18} /></span>
-    <span><strong>{quem ? `Receita · ${quem}` : 'Receita'}</strong><small>{[nomes.join(', '), validade?.texto].filter(Boolean).join(' · ') || 'Sem itens ligados'}</small></span>
-    <em>{quando(receita.dia, hoje)}{receita.arquivos?.length ? <small><Paperclip size={12} aria-label="com arquivo" /></small> : null}</em>
-  </button></li>;
+  const nomes = receita.itensDaBotica.map(item => botica.find(b => b.id === item)?.nome).filter((n): n is string => Boolean(n));
+  return <Pergaminho titulo={quem ? `Receita · ${quem}` : 'Receita'} quando={quando(receita.dia, hoje)} validade={validadeDaReceita(receita, hoje)}
+    nomes={nomes} anotacao={receita.texto?.trim() || undefined} arquivos={receita.arquivos?.length ?? 0} aoAbrir={() => abrir({ tipo: 'receita', id: receita.id })} />;
 }
 
 /** As receitas de um problema, para a página dele. */
@@ -186,7 +184,7 @@ export function ReceitasDoProblema({ problemaId }: { problemaId: string }) {
   const lista = receitasOrdenadas(registros).filter(r => r.problemas.includes(problemaId));
   return <section className="ds-moldura enf-secao">
     <h2 className="ds-titulo-ornado">Receitas</h2><div className="enf-acao"><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'receita', problemaId })}>Nova receita</button></div>
-    {lista.length ? <ul className="enf-lista">{lista.map(r => <LinhaDeReceita key={r.id} receita={r} />)}</ul>
+    {lista.length ? <ul className="enf-lista enf-pergaminhos">{lista.map(r => <LinhaDeReceita key={r.id} receita={r} />)}</ul>
       : <p className="enf-nota">Receitas deste problema, com os itens {DA_BOTICA} que nasceram delas.</p>}
   </section>;
 }
@@ -246,7 +244,7 @@ export function Papeis() {
   return <>
     <section className="ds-moldura enf-secao">
       <h2 className="ds-titulo-ornado">Receitas</h2><div className="enf-acao"><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'receita' })}>Nova receita</button></div>
-      {receitas.length ? <ul className="enf-lista">{receitas.map(r => <LinhaDeReceita key={r.id} receita={r} />)}</ul>
+      {receitas.length ? <ul className="enf-lista enf-pergaminhos">{receitas.map(r => <LinhaDeReceita key={r.id} receita={r} />)}</ul>
         : <p className="enf-nota">Guarde a receita com a foto ou o PDF e ligue os remédios que já estão {NA_BOTICA}.</p>}
     </section>
     <section className="ds-moldura enf-secao">
@@ -294,9 +292,7 @@ function ResumoParaMedico() {
         opcoes={[{ id: 'corpo', nome: 'Partes ausentes e órgãos' }, ...(temRemedios ? [{ id: 'remedios', nome: `Remédios ${DA_BOTICA}` }] : [])]}
         aoAlternar={id => id === 'corpo' ? setCorpo(!corpo) : setRemedios(!remedios)} />
       <p className="enf-nota">Texto montado neste aparelho. Nada é enviado: copie e cole onde quiser. As anotações ficam de fora.</p>
-      <pre className="enf-resumo" tabIndex={0} aria-label="Resumo para o médico">{texto}</pre>
-      <button type="button" className="ds-botao" data-tipo="secundario" onClick={copiar}><ClipboardCopy size={16} aria-hidden="true" />Copiar</button>
-      {aviso && <p className="enf-nota" role="status">{aviso}</p>}
+      <ReciboDoMedico texto={texto} impressao={`${meses}-${corpo}-${remedios}`} aviso={aviso} aoCopiar={copiar} />
     </div>}
   </section>;
 }

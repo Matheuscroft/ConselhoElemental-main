@@ -1,0 +1,144 @@
+/*
+ * As miniaturas do painel do Santuário: o mesmo objeto da peça de cada módulo, em desenho próprio e pequeno, sem botão.
+ * Decorativas. Só transform e opacity se movem, e só com a miniatura à vista (data-viva); com movimento reduzido ficam num quadro parado.
+ * Durações vêm dos tokens do guia; cores, das variáveis do tema.
+ */
+.sp-mini {
+  --ferro: color-mix(in srgb, rgb(var(--el-muted)) 34%, rgb(var(--el-canvas)));
+  --ferro-luz: color-mix(in srgb, rgb(var(--el-muted)) 62%, rgb(var(--el-canvas)));
+  --latao: color-mix(in srgb, rgb(var(--el-gold)) 86%, rgb(var(--el-canvas)));
+  --latao-fundo: color-mix(in srgb, rgb(var(--el-gold)) 46%, rgb(var(--el-canvas)));
+  --papel: color-mix(in srgb, rgb(var(--el-text)) 86%, rgb(var(--el-gold)) 14%);
+  --brasa: var(--element-fogo);
+  display: inline-block; flex: none; inline-size: var(--mini, 56px); line-height: 0; pointer-events: none;
+}
+.sp-mini > svg { display: block; inline-size: 100%; block-size: auto; overflow: visible; }
+
+/* ---- peças em comum */
+.sp-mini :is(.mi-ferro) { fill: var(--ferro); stroke: var(--ferro-luz); stroke-width: 1; }
+.sp-mini .mi-ferro-escuro { fill: color-mix(in srgb, var(--ferro) 60%, rgb(var(--el-canvas))); }
+.sp-mini .mi-ferro-aro { fill: none; stroke: var(--ferro-luz); stroke-width: 2.2; }
+.sp-mini .mi-latao { fill: var(--latao); }
+.sp-mini .mi-latao-escuro { fill: var(--latao-fundo); }
+.sp-mini .mi-latao-luz { fill: color-mix(in srgb, var(--latao) 70%, #fff); opacity: .7; }
+.sp-mini .mi-latao-luz-aro { fill: none; stroke: color-mix(in srgb, var(--latao) 55%, #fff); stroke-width: 1; opacity: .6; }
+.sp-mini .mi-mostrador { fill: color-mix(in srgb, rgb(var(--el-canvas)) 78%, rgb(var(--el-text)) 22%); }
+.sp-mini .mi-marcas { fill: none; stroke: color-mix(in srgb, rgb(var(--el-text)) 70%, transparent); stroke-width: 1.4; stroke-linecap: round; }
+.sp-mini .mi-pino { fill: var(--latao); stroke: rgb(var(--el-canvas)); stroke-width: .8; }
+.sp-mini .mi-brasa { fill: color-mix(in srgb, var(--brasa) 34%, transparent); }
+.sp-mini .mi-toras rect { fill: color-mix(in srgb, #5a3a22 70%, rgb(var(--el-canvas))); }
+.sp-mini .mi-chama { fill: color-mix(in srgb, var(--brasa) 88%, rgb(var(--el-gold))); transform-box: fill-box; transform-origin: 50% 100%; }
+.sp-mini .mi-miolo { fill: rgb(var(--el-gold)); opacity: .9; transform-box: fill-box; transform-origin: 50% 100%; }
+
+/* ---- Caldeirão: as mesmas cores da peça do módulo (ferro opaco, fogo em gradiente, caldo só na boca) */
+.mi-caldeirao svg { --caldo: var(--element-terra); }
+.mi-caldeirao svg[data-caldo='proteina'] { --caldo: var(--element-agua); }
+.mi-caldeirao svg[data-caldo='carbo'] { --caldo: rgb(var(--el-gold)); }
+.mi-caldeirao svg[data-caldo='gordura'] { --caldo: var(--element-ar); }
+.mc-f0 { stop-color: color-mix(in srgb, rgb(var(--el-muted)) 14%, rgb(var(--el-canvas))); }
+.mc-f1 { stop-color: color-mix(in srgb, rgb(var(--el-muted)) 38%, rgb(var(--el-canvas))); }
+.mc-f2 { stop-color: color-mix(in srgb, rgb(var(--el-muted)) 10%, rgb(var(--el-canvas))); }
+.mc-f3 { stop-color: color-mix(in srgb, black 40%, rgb(var(--el-canvas))); }
+.mc-g0 { stop-color: color-mix(in srgb, var(--element-fogo) 25%, #a81c08); }
+.mc-g1 { stop-color: color-mix(in srgb, var(--element-fogo) 45%, #f26a0a); }
+.mc-g2 { stop-color: rgb(var(--el-gold)); }
+.mc-b0 { stop-color: var(--element-fogo); stop-opacity: .5; }
+.mc-b1 { stop-color: var(--element-fogo); stop-opacity: 0; }
+.mc-e0 { stop-color: color-mix(in srgb, var(--caldo) 35%, rgb(var(--el-text))); }
+.mc-e1 { stop-color: var(--caldo); }
+.mc-miolo { fill: color-mix(in srgb, rgb(var(--el-gold)) 75%, #fff); opacity: .9; }
+.mc-chama { transform-box: fill-box; transform-origin: 50% 100%; opacity: .95; }
+.mc-corpo { stroke: rgb(var(--el-gold) / .3); stroke-width: 3; }
+.mc-reflexo { fill: none; stroke: rgb(var(--el-text) / .22); stroke-width: 9; stroke-linecap: round; }
+.mc-boca { fill: color-mix(in srgb, black 55%, rgb(var(--el-canvas))); }
+.mc-borda { fill: none; stroke: rgb(var(--el-gold)); stroke-width: 9; }
+.mc-borda-luz { fill: none; stroke: rgb(var(--el-text) / .6); stroke-width: 3; stroke-linecap: round; }
+.mc-asa { fill: none; stroke: color-mix(in srgb, rgb(var(--el-muted)) 30%, rgb(var(--el-canvas))); stroke-width: 9; }
+.mc-pe { fill: color-mix(in srgb, black 30%, rgb(var(--el-canvas))); stroke: rgb(var(--el-muted) / .4); stroke-width: 2; }
+.mc-toras rect { fill: color-mix(in srgb, rgb(var(--el-gold)) 18%, color-mix(in srgb, black 55%, rgb(var(--el-canvas)))); stroke: rgb(var(--el-gold) / .3); stroke-width: 2; }
+.mc-caldo { fill: var(--caldo); }
+.mc-brilho { fill: rgb(var(--el-text) / .45); }
+.mc-vapor { fill: none; stroke: rgb(var(--el-text)); stroke-width: 5; stroke-linecap: round; opacity: calc(var(--vapor, .5) * .5); }
+.mc-vapor path { transform-box: fill-box; transform-origin: 50% 100%; }
+
+/* ---- Cofre */
+.mi-visor { fill: color-mix(in srgb, rgb(var(--el-canvas)) 85%, var(--element-terra)); stroke: color-mix(in srgb, var(--element-terra) 70%, transparent); stroke-width: 1; }
+.mi-digitos rect { fill: color-mix(in srgb, var(--element-terra) 82%, #fff); }
+.mi-digitos[data-oculto] path { stroke: color-mix(in srgb, var(--element-terra) 82%, #fff); stroke-width: 2.4; stroke-linecap: round; }
+.mi-teclas circle { fill: color-mix(in srgb, var(--latao) 60%, rgb(var(--el-canvas))); stroke: color-mix(in srgb, var(--latao) 50%, #fff); stroke-width: .7; }
+.mi-gaveta { fill: var(--latao-fundo); stroke: color-mix(in srgb, var(--latao) 50%, transparent); stroke-width: .8; }
+.mi-gaveta-luz { fill: color-mix(in srgb, var(--latao) 60%, #fff); }
+
+/* ---- Relógios (Ofício e Treinos) */
+.mi-argola { fill: none; stroke: var(--latao); stroke-width: 2.6; }
+.mi-reserva { fill: none; stroke: var(--element-fogo); stroke-width: 3; stroke-linecap: round; opacity: .9; }
+.mi-hora, .mi-minuto path { fill: none; stroke: rgb(var(--el-text)); stroke-linecap: round; }
+.mi-hora { stroke-width: 2.4; }
+.mi-minuto path { stroke-width: 1.8; }
+.mi-relogio .mi-minuto { transform-origin: 36px 40px; transform: rotate(60deg); }
+.mi-relogio svg[data-aberto] .mi-minuto path { stroke: var(--element-fogo); }
+.mi-relogio .mi-hora { transform-origin: 36px 40px; transform: rotate(28deg); }
+.mi-treino .mi-hora { transform-origin: 36px 30px; transform: rotate(-24deg); }
+.mi-sino { fill: none; stroke: var(--latao); stroke-width: 3; stroke-linecap: round; }
+.mi-chave path { fill: none; stroke: var(--latao); stroke-width: 3; stroke-linecap: round; }
+.mi-chave { transform-origin: 61px 30px; }
+.mi-treino svg[data-feito] .mi-fogo { opacity: .55; }
+
+/* ---- Cartas: Laços e Ateliê */
+.mi-carta rect { fill: color-mix(in srgb, var(--cor) 26%, rgb(var(--el-surface))); stroke: color-mix(in srgb, var(--cor) 75%, transparent); stroke-width: 1.2; }
+.mi-carta[data-frente] rect { fill: color-mix(in srgb, var(--cor) 20%, rgb(var(--el-raised))); stroke-width: 1.6; }
+.mi-pessoa circle, .mi-pessoa path { fill: color-mix(in srgb, var(--cor) 80%, #fff); }
+.mi-pessoa-pequena { fill: color-mix(in srgb, var(--cor) 60%, transparent); }
+.mi-medalhao { fill: var(--cor); stroke: var(--cor2); stroke-width: 1.6; }
+.mi-medalhao-miolo { fill: color-mix(in srgb, var(--cor2) 40%, #fff); }
+.mi-pena { fill: none; stroke: color-mix(in srgb, var(--cor) 70%, #fff); stroke-width: 1.6; stroke-linecap: round; opacity: .8; }
+.mi-balanco { transform-origin: 36px 64px; }
+.mi-atelie .mi-carta { transform-box: view-box; }
+
+/* ---- Liceu */
+.mi-prateleira { fill: color-mix(in srgb, #6b4a2c 65%, rgb(var(--el-canvas))); }
+.mi-prateleira-luz { fill: #fff; opacity: .16; }
+.mi-lombada rect:first-child { fill: color-mix(in srgb, var(--cor) 72%, rgb(var(--el-canvas))); }
+.mi-lombada-luz { fill: #fff; opacity: .22; }
+.mi-lombada-faixa { fill: rgb(var(--el-gold)); opacity: .7; }
+.mi-fita { fill: rgb(var(--el-text)); opacity: .55; }
+
+/* ---- Enfermaria */
+.mi-papel { fill: var(--papel); }
+.mi-linhas { fill: none; stroke: color-mix(in srgb, rgb(var(--el-canvas)) 55%, var(--papel)); stroke-width: 1.6; stroke-linecap: round; }
+.mi-rolo { fill: color-mix(in srgb, var(--papel) 92%, rgb(var(--el-gold))); }
+.mi-rolo-sombra { fill: #000; opacity: .22; }
+.mi-rolo-ponta { fill: color-mix(in srgb, var(--papel) 70%, rgb(var(--el-gold))); stroke: color-mix(in srgb, rgb(var(--el-gold)) 40%, var(--papel)); stroke-width: 1; }
+.mi-fio { fill: none; stroke: var(--element-fogo); stroke-width: 1.4; stroke-linecap: round; opacity: .85; }
+.mi-selo circle:first-child { fill: color-mix(in srgb, var(--element-fogo) 80%, #5a0f0f); }
+.mi-selo-aro { fill: none; stroke: color-mix(in srgb, var(--element-fogo) 60%, #fff); stroke-width: .9; opacity: .7; }
+.mi-selo-cruz { fill: none; stroke: color-mix(in srgb, var(--element-fogo) 40%, #fff); stroke-width: 2; stroke-linecap: round; }
+
+/* ---- Movimento: só com a miniatura à vista (data-viva) e sem redução de movimento */
+@media (prefers-reduced-motion: no-preference) {
+  .sp-mini[data-viva] .mi-chama { animation: mi-bruxuleia calc(var(--ds-duration-vidro-brilho) * .13) ease-in-out infinite alternate; animation-delay: calc(var(--i, 0) * -.2s); }
+  .sp-mini[data-viva] .mi-miolo { animation: mi-bruxuleia calc(var(--ds-duration-vidro-brilho) * .1) ease-in-out infinite alternate; }
+  .sp-mini[data-viva] .mc-chama { animation: mi-bruxuleia calc(var(--ds-duration-vidro-brilho) * .13) ease-in-out infinite alternate; animation-delay: calc(var(--i, 0) * -.2s); }
+  .sp-mini[data-viva] .mc-vapor path { animation: mi-vapor calc(var(--ds-duration-vidro-brilho) * .5) ease-in-out infinite; }
+  .sp-mini[data-viva] .mc-vapor path:nth-child(2) { animation-delay: calc(var(--ds-duration-vidro-brilho) * -.17); }
+  .sp-mini[data-viva] .mc-vapor path:nth-child(3) { animation-delay: calc(var(--ds-duration-vidro-brilho) * -.33); }
+  .sp-mini[data-viva] .mi-vapor path { animation: mi-vapor calc(var(--ds-duration-vidro-brilho) * .5) ease-in-out infinite; }
+  .sp-mini[data-viva] .mi-vapor path:nth-child(2) { animation-delay: calc(var(--ds-duration-vidro-brilho) * -.17); }
+  .sp-mini[data-viva] .mi-vapor path:nth-child(3) { animation-delay: calc(var(--ds-duration-vidro-brilho) * -.33); }
+  .sp-mini[data-viva] .mi-onda { animation: mi-onda calc(var(--ds-duration-vidro-brilho) * .7) linear infinite; }
+  .mi-relogio[data-viva] svg[data-aberto] .mi-minuto { animation: mi-giro calc(var(--ds-duration-vidro-brilho) * 10) linear infinite; }
+  .sp-mini[data-viva] .mi-chave { animation: mi-corda calc(var(--ds-duration-vidro-deriva) * .6) ease-in-out infinite alternate; }
+  .sp-mini[data-viva] .mi-balanco { animation: mi-balanco var(--ds-duration-vidro-deriva) ease-in-out infinite alternate; }
+  .sp-mini[data-viva] .mi-lombada[data-puxada] { animation: mi-puxa var(--ds-duration-vidro-deriva) ease-in-out infinite alternate; }
+  .sp-mini[data-viva] .mi-cursor { animation: mi-pisca calc(var(--ds-duration-vidro-brilho) * .2) steps(1) infinite; }
+  .sp-mini[data-viva] .mi-selo { animation: mi-brilho var(--ds-duration-vidro-brilho) ease-in-out infinite; }
+}
+@keyframes mi-bruxuleia { from { transform: scale(.94, .88); } to { transform: scale(1.04, 1.1); } }
+@keyframes mi-vapor { 0%, 100% { transform: translateY(1px); opacity: .1; } 50% { transform: translateY(-3px); opacity: .5; } }
+@keyframes mi-onda { to { transform: translateX(36px); } }
+@keyframes mi-giro { from { transform: rotate(60deg); } to { transform: rotate(420deg); } }
+@keyframes mi-corda { from { transform: rotate(-30deg); } to { transform: rotate(60deg); } }
+@keyframes mi-balanco { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+@keyframes mi-puxa { 0%, 35% { transform: translateY(0); } 100% { transform: translateY(-4px); } }
+@keyframes mi-pisca { 50% { opacity: .15; } }
+@keyframes mi-brilho { 0%, 100% { opacity: 1; } 50% { opacity: .78; } }

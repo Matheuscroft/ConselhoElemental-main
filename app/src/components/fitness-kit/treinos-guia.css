@@ -153,3 +153,12 @@
 .tg-tela .dg-recibo { border: 0; border-radius: 0; background: none; border-top: 1px solid rgb(var(--el-gold) / .16); }
 .tg-tela .dg-recibo > summary { border-radius: 0; padding-inline: 2px; }
 .tg-tela .dg-recibo-midia, .tg-tela .dg-recibo-series { padding-inline: 2px; }
+
+/* As cristas ficam dentro da faixa, nas mesmas sete colunas dos dias: uma peca so. O indicador do dia passa por elas. */
+.tg .pl-cristas { position: relative; padding-bottom: 2px; }
+.tg .pl-cristas .of-coluna, .tg .pl-cristas .of-coluna[data-aberto] { flex-grow: 1; }
+.tg .pl-cristas .of-pico { block-size: 104px; }
+.tg .pl-cristas .of-leitura { inset-block-start: 2px; }
+.tg .pl-cristas .of-leitura small { display: none; }
+.tg .pl-cristas .of-dia:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: -2px; border-radius: 8px; }
+.tg .pl-cristas .of-leitura b { font-size: var(--ds-text-micro); letter-spacing: 0; font-variant-caps: normal; }

@@ -5,6 +5,7 @@ import { chaveDoDia, dataDaChave, minutosDoDia, previstoDoDia, versaoEm, type Of
 import { useCalendarioLocal } from '@/components/oficio/useCalendarioLocal';
 import { useAppStore } from '@/stores/appStore';
 import type { TamanhoCartao } from '@/lib/santuario/painel';
+import { MiniRelogio } from './miniaturas/Miniaturas';
 
 const horas = (minutos: number) => {
   const h = Math.floor(minutos / 60), m = minutos % 60;
@@ -36,6 +37,7 @@ export function CartaoOficio({ tamanho }: { tamanho: TamanhoCartao }) {
   </header>;
 
   if (!oficio) return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca('Cadastrar')}
+    <span className="sp-canto-baixo sp-mini-canto"><MiniRelogio aberto={false} fracao={null} /></span>
     <p className="sp-valor" data-texto><strong>Cadastrar</strong><small>{tamanho === '1x1' ? 'Seu trabalho' : 'Seu trabalho, a jornada e os turnos.'}</small></p></div>;
 
   const aberto = turnos.find(item => item.oficioId === oficio.id && !item.saida);
@@ -53,11 +55,14 @@ export function CartaoOficio({ tamanho }: { tamanho: TamanhoCartao }) {
   // O número do dia: o que já foi feito, senão o previsto; sem horário, uma palavra.
   const [valor, contexto] = aberto ? ['Em turno', feitoHoje > 0 ? `${horas(feitoHoje)} hoje` : 'agora'] : feitoHoje > 0 ? [horas(feitoHoje), 'feitas hoje']
     : previstoHoje > 0 ? [horas(previstoHoje), 'previstas hoje'] : flexivel ? ['Livre', 'sem horário fixo'] : ['Folga', 'sem turno hoje'];
+  const mini = <MiniRelogio aberto={!!aberto} fracao={previstoHoje > 0 ? feitoHoje / previstoHoje : null} />;
   if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho} data-estado={aberto ? 'aberto' : undefined}>{cabeca(rotulo)}
+    <span className="sp-canto-baixo sp-mini-canto">{mini}</span>
     <p className="sp-valor"><strong>{valor}</strong><small>{contexto}</small></p></div>;
 
   return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca(rotulo)}
-    <div className="sp-treino-texto"><strong>{oficio.profissao.texto}</strong><small>{situacao}</small></div>
+    <div className={tamanho === '1x2' ? 'sp-treino-topo' : 'sp-linha-larga'}><span className="sp-selo-mini">{mini}</span>
+      <div className="sp-treino-texto"><strong>{oficio.profissao.texto}</strong><small>{situacao}</small></div></div>
     {previstoSemana > 0 && <progress className="sp-leitura-progresso" aria-label={nomeSemana} max={previstoSemana} value={Math.min(feitoSemana, previstoSemana)} />}
     <p className="sp-treino-mais">{nomeSemana}{banco ? ` · Banco ${saldoEmHoras(banco.saldo)}` : ''}</p>
     {tamanho !== '2x1' && <ul className="sp-oficio-dias" aria-label="Horas por dia desta semana">

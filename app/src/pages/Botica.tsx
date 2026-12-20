@@ -3,7 +3,6 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { CalendarCheck, ChevronDown, X, ArrowLeft, Pill, Search, Archive, ArchiveRestore, Check, Clock, ClipboardCopy, FileText, Flame, MoreHorizontal, PauseCircle, PencilLine, Play, Plus, SkipForward, Undo2 } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
-import { CarrosselDeHora } from '@/components/ui/CarrosselDeHora';
 import { resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
 import { useAppStore } from '@/stores/appStore';
 import { findBoticaHabit } from '@/stores/app/botica';
@@ -15,6 +14,7 @@ import {
 import { entradaDe, movimentoDeEstoque, rascunhoDe, rascunhoNovo, type Rascunho } from '@/lib/botica/assistente';
 import { listaParaMedico } from '@/lib/botica/lista';
 import { PilulaIcone } from '@/components/botica/PilulaIcone';
+import { RoloDeHora } from '@/components/botica/RoloDeHora';
 import { AssistenteItem } from '@/components/botica/AssistenteItem';
 import { AvisosDePush } from '@/components/botica/AvisosDePush';
 import { useAvisosDoAparelho } from '@/components/botica/useAvisosDoAparelho';
@@ -197,7 +197,7 @@ export function Botica() {
             {outroHorario?.doseId === horario.id && <form className="botica-inline" onSubmit={event => {
               event.preventDefault();
               agir(() => { store.takeBoticaDose(item.id, horario.id, dia.data, quandoDe(outroHorario.hora)); setOutroHorario(null); }, `${item.nome} marcado às ${outroHorario.hora}.`);
-            }}><div className="bot-tomei-as"><span>{verboDe(item.forma).eu} às</span><CarrosselDeHora rotulo={`Hora da dose de ${item.nome}`} value={outroHorario.hora} onChange={hora => setOutroHorario({ ...outroHorario, hora })} /></div><button type="submit" className="ds-botao" data-tipo="secundario">Registrar</button></form>}
+            }}><div className="bot-tomei-as"><span>{verboDe(item.forma).eu} às</span><RoloDeHora rotulo={`Hora da dose de ${item.nome}`} value={outroHorario.hora} onChange={hora => setOutroHorario({ ...outroHorario, hora })} /></div><button type="submit" className="ds-botao" data-tipo="secundario">Registrar</button></form>}
           </li>;
         })}</ol>}
       </section>
@@ -261,7 +261,7 @@ export function Botica() {
                 <button type="button" className="ds-elo" onClick={() => agir(() => { store.useBoticaAsNeeded(item.id, 1, hoje); }, `Uso de ${item.nome} registrado.`)}><Plus size={16} aria-hidden="true" />Usei agora (1 {unidadeDe(item.forma, 1)})</button>
                 {usos.length > 0 && <small>{usos.length} {usos.length === 1 ? 'uso' : 'usos'} hoje · <button type="button" className="ds-elo" onClick={() => agir(() => store.undoBoticaUse(usos[usos.length - 1].id), 'Último uso desfeito.')}>Desfazer o último</button></small>}
               </div>}
-              {rolo === item.id && <div className="bot-rolo"><div className="bot-rolo-folha"><div className="bot-rolo-texto">
+              {rolo === item.id && <div className="bot-rolo"><span className="bot-eixo" aria-hidden="true" /><div className="bot-rolo-folha"><div className="bot-rolo-texto">
               <p className="botica-agenda">{item.necessario ? 'Quando necessário' : `${resumoDaAgenda({ type: item.recurrenceType, config: item.recurrenceConfig })} · ${item.horarios.map(h => `${h.hora} (${rotuloDose(item, h.dose)})`).join(', ')}`}</p>
               {item.instrucoes && <p className="botica-instrucoes">{item.instrucoes}</p>}
               {sit ? <div className="botica-estoque" data-aviso={sit.avisar || sit.acabou || undefined}>
@@ -301,7 +301,7 @@ export function Botica() {
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
-              </div></div></div>}
+              </div></div><span className="bot-eixo" aria-hidden="true" /></div>}
             </li>;
           })}</ul>}
       </section>

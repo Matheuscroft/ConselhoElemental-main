@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { CampoDeData } from '@/components/ui/CampoDeData';
 import { ArrowLeft, ArrowRight, Check, Palette, Plus, Sparkles } from 'lucide-react';
-import { CarrosselDeHora } from '@/components/ui/CarrosselDeHora';
+import { RoloDeHora } from '@/components/botica/RoloDeHora';
 import { RecurrenceEditor, resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
 import { PilulaIcone } from '@/components/botica/PilulaIcone';
 import { CampoConcentracao } from '@/components/botica/CampoConcentracao';
@@ -142,7 +142,7 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
 
   const telaHorarios = <fieldset className="botica-horarios"><legend>Horários e dose ({forma.plural})</legend>
     {r.horarios.map((h, index) => <div key={h.id ?? index} className="botica-horario">
-      <CarrosselDeHora rotulo={`Horário ${index + 1}`} value={h.hora} onChange={hora => aoMudar({ horarios: r.horarios.map((x, i) => i === index ? { ...x, hora } : x) })} />
+      <RoloDeHora rotulo={`Horário ${index + 1}`} value={h.hora} onChange={hora => aoMudar({ horarios: r.horarios.map((x, i) => i === index ? { ...x, hora } : x) })} />
       <input inputMode="decimal" aria-label={`Dose do horário ${index + 1}`} required value={h.dose} onChange={event => aoMudar({ horarios: r.horarios.map((x, i) => i === index ? { ...x, dose: event.target.value } : x) })} />
       {r.horarios.length > 1 && <button type="button" className="ds-elo" aria-label={`Remover horário ${index + 1}`} onClick={() => aoMudar({ horarios: r.horarios.filter((_, i) => i !== index) })}>Remover</button>}
     </div>)}
