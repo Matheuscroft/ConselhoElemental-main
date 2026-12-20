@@ -68,7 +68,7 @@ function PanoramaWorkspace() {
           {hasScores ? <>
             <RodaPanorama pontuacoes={elementScores} sol={sol} />
             <p className="ast-legenda"><span>Sol em <strong>{sol.name}</strong></span><span>{destaque ? <>Em destaque: <strong>{ELEMENTS[destaque.elementId].name}</strong></> : null}</span></p>
-          </> : <VazioPanorama className="panorama-empty ast-panorama-vazio" titulo="A roda acende com a primeira pontuação"><p>Conclua um encargo e os quatro elementos começam a ganhar luz aqui. Hoje o Sol está em {sol.name}.</p><Link to="/rituais" className="elemental-action elemental-action-secondary">Ver meus Encargos</Link></VazioPanorama>}
+          </> : <VazioPanorama className="panorama-empty ast-panorama-vazio" titulo="A roda acende com a primeira pontuação"><p>Conclua um encargo e os quatro elementos começam a ganhar luz aqui. Hoje o Sol está em {sol.name}.</p><Link to="/rituais" className="ds-botao" data-tipo="secundario">Ver meus Encargos</Link></VazioPanorama>}
           <dl>
             <div><dt><ArcaneIcon name="ritual" size={21} />Encargos</dt><dd><NumeroPanorama valor={tasks.length} /><small>{tasks.filter(t => t.isCompleted).length} concluídos</small></dd></div>
             <div><dt><ArcaneIcon name="conquista" size={21} />Pontuação</dt><dd><span className="ast-numero">{format(elementScores.reduce((sum, item) => sum + item.score, 0))}</span><small>pontos elementais</small></dd></div>
@@ -90,7 +90,7 @@ function PanoramaWorkspace() {
           {series.recordedCount > 0 ? <>
             <ArcoRitmoPanorama key={`${timeRange}:${historyData[0].stamp}`} dias={historyData} />
             <RecordedDaysTable days={historyData} />
-          </> : <VazioPanorama className="panorama-empty" titulo="Seu ritmo ainda vai aparecer aqui"><p>Não há pontuações com data registrada neste período. Consulte outro intervalo ou acompanhe suas atividades.</p><Link to="/rituais" className="elemental-action elemental-action-secondary">Ver meus Encargos</Link></VazioPanorama>}
+          </> : <VazioPanorama className="panorama-empty" titulo="Seu ritmo ainda vai aparecer aqui"><p>Não há pontuações com data registrada neste período. Consulte outro intervalo ou acompanhe suas atividades.</p><Link to="/rituais" className="ds-botao" data-tipo="secundario">Ver meus Encargos</Link></VazioPanorama>}
           <p className="panorama-note">O período filtra apenas esta evolução. O gráfico usa os registros disponíveis; não reconstrói pontuações antigas ausentes.</p>
         </section>
       </TabsContent>

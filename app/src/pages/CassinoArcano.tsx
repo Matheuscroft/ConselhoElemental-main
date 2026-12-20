@@ -96,7 +96,7 @@ function DestinyWorkspace() {
         {result && !spinning && <FaiscasSorteio key={result.key} elemento={result.element} />}
       </div>
       <p className="destiny-count" role="status">{spinning ? 'Escolhendo entre suas atividades…' : `${options.length} ${options.length === 1 ? 'opção participa' : 'opções participam'} do sorteio`}</p>
-      <button type="button" className="elemental-action elemental-press destiny-spin" onClick={spin} disabled={spinning || !options.length}><RotateCw size={20} aria-hidden="true" />{spinning ? 'Consultando o destino…' : result ? 'Escolher outra atividade' : 'Escolher minha próxima atividade'}</button>
+      <button type="button" className="ds-botao elemental-press destiny-spin" data-tipo="primario" onClick={spin} disabled={spinning || !options.length}><RotateCw size={20} aria-hidden="true" />{spinning ? 'Consultando o destino…' : result ? 'Escolher outra atividade' : 'Escolher minha próxima atividade'}</button>
       {spinning && <button type="button" className="destiny-skip elemental-press" onClick={reveal.finish}>Pular animação e ver atividade</button>}
       <p className="destiny-note">{displayedOptions.length > 12 ? 'O anel é simbólico. Todas as opções da lista participam com a mesma chance.' : 'Cada opção tem a mesma chance. Nenhuma atividade é iniciada automaticamente.'}</p>
     </section>

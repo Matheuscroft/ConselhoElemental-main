@@ -79,3 +79,9 @@
 
 /* Estilo do guia: o apelido no Santuário vive no fim de "Cultivar um laço", numa linha com fio. */
 .lacos-marcar.lacos-fio { padding-block-start: 12px; border-block-start: 1px solid var(--ds-fio); }
+
+/* Leva 5: pessoa. Ações em largura cheia e Convívio em casas com fio. */
+.lacos-duas.lacos-empilhado { grid-template-columns: minmax(0, 1fr); }
+.lacos-duas.lacos-empilhado > .ds-botao { white-space: nowrap; }
+.lacos-fatos { gap: 0; border-block-start: 1px solid var(--ds-fio); border-inline-start: 1px solid var(--ds-fio); }
+.lacos-fatos > div { display: grid; align-content: start; gap: 4px; padding: 10px 12px; border-block-end: 1px solid var(--ds-fio); border-inline-end: 1px solid var(--ds-fio); border-radius: 0; min-width: 0; }

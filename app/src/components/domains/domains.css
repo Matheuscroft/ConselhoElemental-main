@@ -65,9 +65,7 @@
 .domain-error { color: #f2a4aa; font-size: var(--ds-text-small); }
 .domain-form-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
 .domain-form-actions button { flex: 1 1 150px; min-block-size: 48px; }
-.domain-dialog .domain-form-actions .elemental-action-secondary.elemental-action-secondary { color: rgb(var(--el-text)); }
 .domain-removal-name { padding: 16px; border-radius: 12px; background: rgb(var(--el-canvas) / .4); overflow-wrap: anywhere; }
-.domain-dialog .domain-danger { background: #f2a4aa; color: #27090c; }
 .domains-workspace :is(a, button):focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: -3px; border-radius: 12px; }
 @media (min-width: 640px) {
   .domains-subarea-grid { grid-template-columns: minmax(0, 1fr); }

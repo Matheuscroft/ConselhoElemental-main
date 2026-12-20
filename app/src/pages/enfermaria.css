@@ -64,9 +64,7 @@
 
 /* O corpo */
 .enf-corpo { justify-items: center; }
-.enf-vistas { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid rgb(var(--el-muted) / .3); border-radius: 999px; }
-.enf-vistas button { min-width: 88px; min-height: 40px; padding: 0 14px; font: inherit; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); background: none; border: 0; border-radius: 999px; cursor: pointer; }
-.enf-vistas button[aria-pressed='true'] { color: rgb(var(--el-text)); background: color-mix(in srgb, var(--enf) 22%, transparent); }
+.enf-corpo > .ds-fichas { justify-content: center; }
 .enf-boneco { position: relative; width: min(100%, 300px); }
 .enf-boneco svg { display: block; width: 100%; height: auto; overflow: visible; }
 .enf-lados { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; font-size: var(--ds-text-micro, 11px); letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--el-muted)); pointer-events: none; }

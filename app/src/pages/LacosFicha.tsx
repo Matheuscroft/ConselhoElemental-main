@@ -44,14 +44,14 @@ function DaPessoa({ pessoa }: { pessoa: Pessoa }) {
     </header>
     <div className="lacos-acao ds-topo-acoes" data-centro=""><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'pessoa', id: pessoa.id })}>Editar</button></div>
     {grupos.length > 0 && <ul className="lacos-fichas" aria-label="Grupos">{grupos.map(g => <li key={g.id}><Link className="lacos-ficha" to={`/lacos/grupo/${g.id}`}>{g.nome}</Link></li>)}</ul>}
-    {pessoa.guardada ? <p className="lacos-nota lacos-caixa">Guardada: fora das sugestões e dos avisos. O histórico continua aqui.</p> : <div className="lacos-duas">
+    {pessoa.guardada ? <p className="lacos-nota lacos-caixa">Guardada: fora das sugestões e dos avisos. O histórico continua aqui.</p> : <div className="lacos-duas lacos-empilhado">
       <button type="button" className="ds-botao" data-tipo="primario" onClick={() => abrir({ tipo: 'momento', pessoas: [pessoa.id] })}>Registrar momento</button>
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'role', pessoas: [pessoa.id] })}>Combinar um rolê</button>
     </div>}
     <section className="ds-moldura lacos-secao"><h2 className="ds-titulo-ornado">Para lembrar</h2><ParaLembrar itens={pessoa.lembrar} exemplo="Ex.: não come camarão" aoMudar={lembrar => guardar({ lembrar })} /></section>
     <section className="ds-moldura lacos-secao"><h2 className="ds-titulo-ornado">Ideias de presente</h2><Presentes itens={pessoa.presentes ?? []} aoMudar={presentes => guardar({ presentes })} /></section>
     <Encargos pessoa={pessoa} />
-    <section className="ds-moldura lacos-secao" aria-label="Sobre">
+    <section className="ds-moldura lacos-secao"><h2 className="ds-titulo-ornado">Convívio</h2>
       <dl className="lacos-fatos">
         <div><dt>Vocês se viram</dt><dd>{faz(ultimaVezViu(lacos, pessoa.id), lacos.hoje)}</dd></div>
         <div><dt>Vocês se falaram</dt><dd>{faz(ultimaVezFalou(lacos, pessoa.id), lacos.hoje)}</dd></div>

@@ -36,7 +36,7 @@ export function FichaPassos({ titulo, icone, passos }: { titulo: string; icone: 
   const total = passos.length;
   return <section className="fitness-exercise-instructions mo-passos" data-completo={lidos === total ? '' : undefined}>
     <div className="mo-passos-cab">
-      <h3>{icone}{titulo}</h3>
+      <h3 className="ds-titulo-ornado">{icone}{titulo}</h3>
       <span className="mo-passos-contagem" aria-live="polite">{lidos} de {total}</span>
     </div>
     <div className="mo-passos-barra" role="progressbar" aria-label="Passos lidos" aria-valuemin={0} aria-valuemax={total} aria-valuenow={lidos}>

@@ -10,7 +10,6 @@ import { MuscleBars } from '@/components/fitness-kit/MuscleBars';
 import { FitnessButton } from '@/components/fitness-kit/FitnessButton';
 import { MidiaDoExercicio } from '@/components/fitness-kit/midia-exercicio';
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
-import { Badge } from '@/components/ui/badge';
 import { MuscleDistributionBars } from './MuscleDistributionBars';
 import {
   CATEGORY_ICONS,
@@ -39,7 +38,7 @@ function resumoDaFicha(description?: string, focus?: string) {
 const YogaProfileDetails: React.FC<{ exercise: WorkoutExercise; compact?: boolean }> = ({ exercise, compact = false }) => {
   const profile = exercise.yogaProfile;
   if (!profile) return null;
-  const sectionClass = compact ? '' : 'rounded-2xl border border-white/10 bg-black/20 p-4';
+  const sectionClass = compact ? '' : 'border-t border-white/10 pt-4';
   const categoryLabels: Record<string, string> = {
     standing: 'Em pé', seated: 'Sentada', supine: 'Deitada de costas', prone: 'De bruços',
     kneeling: 'Ajoelhada', balance: 'Equilíbrio', inversion: 'Invertida', restorative: 'Restaurativa', flow: 'Fluxo',
@@ -52,13 +51,13 @@ const YogaProfileDetails: React.FC<{ exercise: WorkoutExercise; compact?: boolea
 
   return (
     <section className={sectionClass}>
-      <h3 className={compact ? '' : 'font-mystic text-sm mb-3'}>Perfil detalhado da postura</h3>
+      <h3 className="ds-titulo-ornado">Perfil detalhado da postura</h3>
       <div className="space-y-3 text-sm text-fitness-muted">
         <p className="text-xs text-fitness-muted">Classificação e anatomia são referências descritivas; ativações musculares são estimativas provisórias, não medições.</p>
-        <div className="flex flex-wrap gap-1.5">
-          {profile.poseCategory && <Badge variant="outline">{categoryLabels[profile.poseCategory] ?? profile.poseCategory}</Badge>}
-          {profile.energyFocus && <Badge variant="outline">{energyLabels[profile.energyFocus] ?? profile.energyFocus}</Badge>}
-          {profile.dataConfidence && <Badge variant="outline">{profile.dataConfidence === 'provisional' ? 'Dados provisórios' : 'Curadoria'}</Badge>}
+        <div className="fitness-exercise-tags">
+          {profile.poseCategory && <span>{categoryLabels[profile.poseCategory] ?? profile.poseCategory}</span>}
+          {profile.energyFocus && <span>{energyLabels[profile.energyFocus] ?? profile.energyFocus}</span>}
+          {profile.dataConfidence && <span>{profile.dataConfidence === 'provisional' ? 'Dados provisórios' : 'Curadoria'}</span>}
         </div>
         {profile.pillars?.length ? <p><strong className="text-fitness-text">Focos:</strong> {profile.pillars.join(' · ')}</p> : null}
         {profile.jointsInvolved?.length ? <p><strong className="text-fitness-text">Articulações e regiões:</strong> {profile.jointsInvolved.join(' · ')}</p> : null}
@@ -90,12 +89,12 @@ const StrengthProfileDetails: React.FC<{ exercise: WorkoutExercise; compact?: bo
   };
   const areaNames = (ids: typeof exercise.primaryMuscles) => ids?.map((id) => MUSCLE_LABELS[id]).join(' · ');
   const content = <div className="space-y-3 text-sm text-fitness-muted">
-    <div className="flex flex-wrap gap-1.5">
-      <Badge variant="outline">{patternLabels[profile.movementPattern]}</Badge>
-      <Badge variant="outline">{profile.contraction === 'isometric' ? 'Isometria · tempo' : 'Dinâmico · repetições'}</Badge>
-      <Badge variant="outline">{profile.exerciseType === 'compound' ? 'Multiarticular' : 'Isolamento'}</Badge>
-      <Badge variant="outline">{profile.laterality === 'unilateral' ? 'Unilateral' : profile.laterality === 'alternating' ? 'Alternado' : 'Bilateral'}</Badge>
-      {profile.grip && <Badge variant="outline">Pegada: {profile.grip === 'varied' ? 'variável' : profile.grip === 'neutral' ? 'neutra' : profile.grip === 'supinated' ? 'supinada' : 'pronada'}</Badge>}
+    <div className="fitness-exercise-tags">
+      <span>{patternLabels[profile.movementPattern]}</span>
+      <span>{profile.contraction === 'isometric' ? 'Isometria · tempo' : 'Dinâmico · repetições'}</span>
+      <span>{profile.exerciseType === 'compound' ? 'Multiarticular' : 'Isolamento'}</span>
+      <span>{profile.laterality === 'unilateral' ? 'Unilateral' : profile.laterality === 'alternating' ? 'Alternado' : 'Bilateral'}</span>
+      {profile.grip && <span>Pegada: {profile.grip === 'varied' ? 'variável' : profile.grip === 'neutral' ? 'neutra' : profile.grip === 'supinated' ? 'supinada' : 'pronada'}</span>}
     </div>
     <p><strong className="text-fitness-text">Equipamento:</strong> {profile.equipmentIds.map((id) => STRENGTH_EQUIPMENT_LABELS[id]).join(' · ')}</p>
     {exercise.primaryMuscles?.length ? <p><strong className="text-fitness-text">Foco principal:</strong> {areaNames(exercise.primaryMuscles)}</p> : null}
@@ -107,7 +106,7 @@ const StrengthProfileDetails: React.FC<{ exercise: WorkoutExercise; compact?: bo
     {profile.sourceReferences?.length ? <p className="text-xs text-fitness-muted">Referência de nomenclatura: {profile.sourceReferences.map((source,index)=><React.Fragment key={`${source.label}-${index}`}>{index ? ' · ' : ''}<a className="underline underline-offset-2" href={source.url} target="_blank" rel="noreferrer">{source.label}</a></React.Fragment>)}</p> : null}
     <p className="text-xs text-fitness-muted">Fichas para descoberta e planejamento; ajuste cargas e execução às suas condições e orientação profissional quando necessária.</p>
   </div>;
-  return compact ? <section className="mt-4 border-t border-white/10 pt-3"><h3 className="mb-3 text-sm font-semibold">Ficha de musculação</h3>{content}</section> : <section className="rounded-2xl border border-white/10 bg-black/20 p-4"><h3 className="font-mystic mb-3 text-sm">Ficha de musculação</h3>{content}</section>;
+  return compact ? <section className="mt-4 border-t border-white/10 pt-3"><h3 className="ds-titulo-ornado">Ficha de musculação</h3>{content}</section> : <section className="border-t border-white/10 pt-4"><h3 className="ds-titulo-ornado">Ficha de musculação</h3>{content}</section>;
 };
 
 interface ExerciseDetailSheetProps {
@@ -144,13 +143,13 @@ export const ExerciseDetailSheet: React.FC<ExerciseDetailSheetProps> = ({exercis
         {foco && <p className="fitness-exercise-focus fu-foco"><Target size={14} aria-hidden="true" />Foco: {foco}</p>}
         <div className="fitness-exercise-tags"><span data-nivel={exercise.level}>{LEVEL_LABELS[exercise.level]}</span><span>{exercise.measureMode === 'duration' ? <Timer size={14} aria-hidden="true" /> : <Repeat2 size={14} aria-hidden="true" />}{exercise.measureMode === 'duration' ? 'Registro por tempo' : 'Registro por repetições'}</span>{equipamento && <span><Dumbbell size={14} aria-hidden="true" />{equipamento}</span>}{exercise.durationLabel && <span><Activity size={14} aria-hidden="true" />{exercise.durationLabel}</span>}</div>
         {exercise.instructions.length > 0 && <FichaPassos titulo={getInstructionsLabel(exercise.source)} icone={<ListChecks size={18} aria-hidden="true" />} passos={exercise.instructions} />}
-        {exercise.breathing && <section className="mo-respiracao"><h3><Wind size={18} aria-hidden="true" />Respiração</h3><p className="fitness-exercise-description">{exercise.breathing}</p></section>}
+        {exercise.breathing && <section className="mo-respiracao"><h3 className="ds-titulo-ornado"><Wind size={18} aria-hidden="true" />Respiração</h3><p className="fitness-exercise-description">{exercise.breathing}</p></section>}
         {exercise.benefits.length > 0 && <details><summary><Lightbulb size={17} aria-hidden="true" />Benefícios</summary><ul>{exercise.benefits.map((item,index)=><li key={`${index}-${item}`}>{item}</li>)}</ul></details>}
         {exercise.variations.length > 0 && <details><summary><Shuffle size={17} aria-hidden="true" />Variações</summary><ul>{exercise.variations.map((item,index)=><li key={`${index}-${item}`}>{item}</li>)}</ul></details>}
         {exercise.contraindications.length > 0 && <details className="fitness-exercise-cautions"><summary><AlertCircle size={17} aria-hidden="true" />Cuidados e contraindicações</summary><ul>{exercise.contraindications.map((item,index)=><li key={`${index}-${item}`}>{item}</li>)}</ul></details>}
         <YogaProfileDetails exercise={exercise} compact />
         <StrengthProfileDetails exercise={exercise} compact />
-        {!exercise.strengthProfile && <section className="fu-perfil"><h3>Perfil muscular estimado</h3><p className="fu-perfil-intro">Referência do cadastro; não mede a ativação muscular.</p>{variant === 'fitness' ? <MuscleBars distribution={exercise.muscleDistribution} elemento={elemento} emptyMessage="Sem perfil cadastrado." /> : <MuscleDistributionBars distribution={exercise.muscleDistribution} elemento={elemento} emptyMessage="Sem dados musculares cadastrados." />}</section>}
+        {!exercise.strengthProfile && <section className="fu-perfil"><h3 className="ds-titulo-ornado">Perfil muscular estimado</h3><p className="fu-perfil-intro">Referência do cadastro; não mede a ativação muscular.</p>{variant === 'fitness' ? <MuscleBars distribution={exercise.muscleDistribution} elemento={elemento} emptyMessage="Sem perfil cadastrado." /> : <MuscleDistributionBars distribution={exercise.muscleDistribution} elemento={elemento} emptyMessage="Sem dados musculares cadastrados." />}</section>}
         <HistoricoDoExercicio exerciseId={exercise.id} />
       </div>
       {onAddToWorkout && <footer className="fitness-exercise-detail-footer"><FitnessButton size="md" className="fitness-exercise-add" onClick={()=>onAddToWorkout(exercise)}><Plus size={18} aria-hidden="true" />Adicionar ao treino</FitnessButton></footer>}

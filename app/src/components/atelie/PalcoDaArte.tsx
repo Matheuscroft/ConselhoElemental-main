@@ -94,7 +94,7 @@ export function PalcoDaArte({ arte }: { arte: Arte }) {
       </div>
       {minhasObras.length > 0 && <fieldset><legend>Obras apresentadas</legend>{minhasObras.map(obra =>
         <label key={obra.id}><input type="checkbox" checked={obras.has(obra.id)} onChange={() => alternar(obra.id)} /> {obra.titulo}</label>)}</fieldset>}
-      <label><input type="checkbox" checked={foiTrabalho} onChange={e => setFoiTrabalho(e.target.checked)} /> Foi trabalho (show pago, aula dada, encomenda): paga no Ofício, não aqui</label>
+      <label className="liceu-linha atelie-trabalho"><input type="checkbox" checked={foiTrabalho} onChange={e => setFoiTrabalho(e.target.checked)} /><span>Foi trabalho (show pago, aula dada, encomenda): paga no Ofício, não aqui</span></label>
       {!foiTrabalho && (quests.length > 0 || projetos.length > 0) && <label className="ds-campo"><span>Dentro de uma Grande Obra ou Jornada (opcional)</span><Seletor rotulo="Dentro de uma Grande Obra ou Jornada (opcional)" value={projetoId} onChange={setProjetoId}
         opcoes={[{ valor: '', rotulo: 'Nenhuma' }, ...projetos.map(p => ({ valor: p.id, rotulo: `Grande Obra · ${p.title}` })), ...quests.map(q => ({ valor: q.id, rotulo: `Jornada · ${q.title}` }))]} /></label>}
       {foiTrabalho && ativos.length === 0 && <p className="liceu-nota">Cadastre um ofício para lançar esse evento como trabalho.</p>}

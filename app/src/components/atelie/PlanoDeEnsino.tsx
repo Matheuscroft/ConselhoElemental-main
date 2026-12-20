@@ -43,7 +43,7 @@ export function PlanoDeEnsino({ arte }: { arte: Arte }) {
 
   return <div className="liceu atelie liceu-form">
     {mapa?.situacao === 'rascunho' && <p className="liceu-nota">O mapa de {mapa.nome} é um rascunho, em revisão: ainda pede a conferência de alguém da área.</p>}
-    {mapas.length > 0 && <div className="liceu-acoes">
+    {mapas.length > 0 && <div className="liceu-acoes atelie-mapas">
       {mapas.map(item => <button key={item.id} type="button" className="ds-botao" data-tipo="secundario"
         onClick={() => {
           const primeiraVez = todos.length === 0;

@@ -28,7 +28,7 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({ title, subtitle, sta
     <div
       data-state={state}
       className={cn(
-        'treino-exercicio fitness-elemental-card relative overflow-hidden rounded-fit-sm motion-safe:transition-colors motion-safe:duration-200',
+        'treino-exercicio fitness-elemental-card relative overflow-hidden motion-safe:transition-colors motion-safe:duration-200',
         completed ? 'bg-fitness-canvas' : 'bg-fitness-surface'
       )}
     >

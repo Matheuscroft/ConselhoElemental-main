@@ -74,7 +74,7 @@ function Amostra({ nivel, cor }: { nivel: NivelDoMusculo; cor: string }) {
   const prefixo = useId().replace(/:/g, '');
   return <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" className="ct-amostra">
     <Padroes prefixo={prefixo} cor={cor} />
-    <rect x="2" y="2" width="16" height="16" rx="5" {...pintura(prefixo, nivel, cor)} />
+    <rect x="2" y="2" width="16" height="16" rx="0" {...pintura(prefixo, nivel, cor)} />
   </svg>;
 }
 
@@ -182,7 +182,7 @@ export function CorpoTrabalhado({ order = 3 }: { order?: number }) {
           <p className="ct-nota ct-nota-legenda">Os níveis são relativos ao músculo mais trabalhado {noPeriodo}: até um terço dele é pouco, acima de dois terços é muito. Não é meta.</p>
 
           {escolhidoLeitura && <section className="ct-detalhe" aria-live="polite" aria-label={`Exercícios que contaram para ${MUSCLE_LABELS[escolhidoLeitura.musculo]}`}>
-            <h3>{MUSCLE_LABELS[escolhidoLeitura.musculo]}</h3>
+            <h3 className="ds-titulo-ornado">{MUSCLE_LABELS[escolhidoLeitura.musculo]}</h3>
             <p className="ct-nota">{descricao(escolhidoLeitura)}</p>
             {exerciciosDoEscolhido.length > 0 && <ul>
               {exerciciosDoEscolhido.map(([nome, valor]) => <li key={nome}><span>{nome}</span><span>{quantidade(valor, aba)}</span></li>)}
@@ -191,7 +191,7 @@ export function CorpoTrabalhado({ order = 3 }: { order?: number }) {
 
           <div className="ct-listas">
             <section aria-label="Mais trabalhados">
-              <h3>Mais trabalhados</h3>
+              <h3 className="ds-titulo-ornado">Mais trabalhados</h3>
               {mais.length ? <ol>{mais.map((l) => <li key={l.musculo}>
                 <button type="button" onClick={() => tocar(l.musculo)} aria-pressed={escolhido === l.musculo}>
                   <span>{MUSCLE_LABELS[l.musculo]}</span><span>{quantidade(l.valor, aba)} · {Math.round(l.fatia)}%</span>
@@ -199,7 +199,7 @@ export function CorpoTrabalhado({ order = 3 }: { order?: number }) {
               </li>)}</ol> : <p className="ct-nota">Nada {noPeriodo} ainda.</p>}
             </section>
             <section aria-label="Pouco ou nada">
-              <h3>Pouco ou nada</h3>
+              <h3 className="ds-titulo-ornado">Pouco ou nada</h3>
               {poucos.length ? <ul>{poucos.map((l) => <li key={l.musculo}>
                 <button type="button" onClick={() => tocar(l.musculo)} aria-pressed={escolhido === l.musculo}>
                   <span>{MUSCLE_LABELS[l.musculo]}</span><span>{l.valor > 0 ? quantidade(l.valor, aba) : l.ultima == null ? SEM_ULTIMA_VEZ.toLowerCase() : `última vez ${quando(l.ultima, hoje)}`}</span>

@@ -10,7 +10,7 @@
 .liceu-nota, .liceu small { margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
 .liceu-erro { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
 .liceu-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.liceu-cartao { display: grid; gap: 8px; min-width: 0; padding: 14px; border: 1px solid color-mix(in srgb, var(--liceu) 30%, transparent); border-radius: var(--ds-raio-runa, 16px); background: var(--ds-surface-raised); color: inherit; text-decoration: none; }
+.liceu-cartao { display: grid; gap: 8px; min-width: 0; padding: 14px; border: 1px solid color-mix(in srgb, var(--liceu) 30%, transparent); border-radius: 0; background: var(--ds-surface-raised); color: inherit; text-decoration: none; }
 a.liceu-cartao:hover { border-color: var(--liceu); }
 .liceu-cartao strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); }
 .liceu-barra { display: block; height: 6px; border-radius: 12px; background: rgb(var(--el-muted) / .22); overflow: hidden; }
@@ -140,6 +140,8 @@ a.liceu-selo:hover { border-color: rgb(var(--el-gold) / .75); }
 
 /* Estilo do guia (19/12/2026): o cartão do curso dentro da moldura é uma casa quadrada de latão, sem pedra arredondada. */
 .liceu-cartao { border-radius: 0; border-color: rgb(var(--el-gold) / .24); }
+/* Os tipos de curso são casas retas, como o cartão do curso. */
+.ds-fichas.liceu-tipos.liceu-tipos > li > button { border-radius: 0; }
 /* Na folha, a coluna fica estreita: nomes longos (Especialização) cabem sem quebrar no meio da palavra. */
 .ds-folha .liceu-tipos button { padding: 10px; }
 .ds-folha .liceu-tipos strong { font-size: var(--ds-text-small); overflow-wrap: normal; hyphens: manual; }

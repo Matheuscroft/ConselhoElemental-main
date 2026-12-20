@@ -14,13 +14,15 @@ export function CartaoAtelie({ tamanho }: { tamanho: TamanhoCartao }) {
   const nome = doTempo ? doTempo.arte.nome : 'Nenhuma arte ainda';
   const detalhe = doTempo ? [doTempo.minutos ? `${tempo(doTempo.minutos)} nesta semana` : 'Nada nesta semana', musaDe(doTempo.arte.musa)?.nome].filter(Boolean).join(' · ') : '';
 
+  /** Sem nenhuma arte, o cartão vira um convite: texto quieto e um sinal de mais. */
+  const vazio = !doTempo;
+
   const cabeca = <header className="sp-cabeca"><ArcaneIcon name="atelie" size={22} className="sp-sigilo" />
     <h3><Link className="sp-esticado" to="/atelie" aria-label={`Ateliê: ${[nome, detalhe].filter(Boolean).join('. ')}.`}>Ateliê</Link></h3>
   </header>;
-  const selo = <span className="sp-treino-selo" aria-hidden="true"><ArcaneIcon name="atelie" size={26} /></span>;
   const texto = <div className="sp-treino-texto"><strong>{nome}</strong>{detalhe && <small>{detalhe}</small>}</div>;
 
-  if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}{selo}<p className="sp-treino-legenda">{nome}</p></div>;
-  return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
-    <div className={tamanho === '1x2' ? 'sp-treino-topo' : 'sp-linha-larga'}>{selo}{texto}</div></div>;
+  if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho} data-vazio={vazio ? '' : undefined}>{cabeca}
+    <p className="sp-valor" data-texto><strong>{nome}</strong>{detalhe && <small>{detalhe}</small>}</p></div>;
+  return <div className="sp-corpo" data-tamanho={tamanho} data-vazio={vazio ? '' : undefined}>{cabeca}{texto}</div>;
 }

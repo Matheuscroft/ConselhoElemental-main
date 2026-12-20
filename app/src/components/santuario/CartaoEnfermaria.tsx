@@ -18,13 +18,15 @@ export function CartaoEnfermaria({ tamanho }: { tamanho: TamanhoCartao }) {
     : perguntas ? 'Uma pergunta esperando' : retornos ? `${retornos} para marcar` : estado.itens.length || estado.registros.length ? 'Nada marcado' : 'Comece pelo corpo';
   const detalhe = [abertos ? `${abertos} em aberto` : '', proximo && retornos ? `${retornos} para marcar` : ''].filter(Boolean).join(' · ');
 
+  /** Sem nada cadastrado nem marcado, o cartão vira um convite: texto quieto e um sinal de mais. */
+  const vazio = !proximo && !perguntas && !retornos && !estado.itens.length && !estado.registros.length;
+
   const cabeca = <header className="sp-cabeca"><ArcaneIcon name="enfermaria" size={22} className="sp-sigilo" />
     <h3><Link className="sp-esticado" to="/enfermaria" aria-label={`Enfermaria: ${[nome, detalhe].filter(Boolean).join('. ')}.`}>Enfermaria</Link></h3>
   </header>;
-  const selo = <span className="sp-treino-selo" aria-hidden="true"><ArcaneIcon name="enfermaria" size={26} /></span>;
   const texto = <div className="sp-treino-texto"><strong>{nome}</strong>{detalhe && <small>{detalhe}</small>}</div>;
 
-  if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}{selo}<p className="sp-treino-legenda">{nome}</p></div>;
-  return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
-    <div className={tamanho === '1x2' ? 'sp-treino-topo' : 'sp-linha-larga'}>{selo}{texto}</div></div>;
+  if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho} data-vazio={vazio ? '' : undefined}>{cabeca}
+    <p className="sp-valor" data-texto><strong>{nome}</strong>{detalhe && <small>{detalhe}</small>}</p></div>;
+  return <div className="sp-corpo" data-tamanho={tamanho} data-vazio={vazio ? '' : undefined}>{cabeca}{texto}</div>;
 }

@@ -79,7 +79,7 @@ export function Boneco({ problemas, aoTocar, ausentes = new Map() }: { problemas
   };
   const semPonto = PARTES.filter(p => p.grupo === 'geral');
   return <section className="ds-moldura enf-secao enf-corpo" aria-label="Mapa do corpo">
-    <div className="enf-vistas" role="group" aria-label="Ver o corpo">
+    <div className="ds-fichas ds-fichas--linha" role="group" aria-label="Ver o corpo">
       {(['frente', 'costas'] as Vista[]).map(v => <button key={v} type="button" aria-pressed={vista === v} onClick={() => setVista(v)}>{v === 'frente' ? 'Frente' : 'Costas'}</button>)}
     </div>
     <figure className="enf-boneco">
@@ -99,9 +99,9 @@ export function Boneco({ problemas, aoTocar, ausentes = new Map() }: { problemas
       </svg>
       <figcaption className="sr-only">De frente, a sua direita fica à esquerda da tela; de costas, à direita.</figcaption>
     </figure>
-    <div className="enf-fichas" data-centro>{semPonto.map(p => {
+    <div className="ds-fichas ds-fichas--linha enf-fichas-corpo">{semPonto.map(p => {
       const local = { parte: p.id }, s = situacaoDaParte(problemas, local);
-      return <button key={p.id} type="button" className="enf-ficha" data-situacao={s.situacao} onClick={() => aoTocar(local)} aria-label={descricao(local, s)}>
+      return <button key={p.id} type="button" data-situacao={s.situacao} onClick={() => aoTocar(local)} aria-label={descricao(local, s)}>
         {s.situacao && <Amostra situacao={s.situacao} />}{p.nome}
       </button>;
     })}</div>

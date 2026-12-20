@@ -15,7 +15,7 @@
 .ct-legenda li { display: inline-flex; align-items: center; gap: 6px; }
 .ct-nota-legenda { text-align: center; }
 .ct-detalhe { display: grid; gap: 6px; padding: 12px 0; border-block: 1px solid var(--ds-fio); }
-.ct-detalhe h3, .ct-listas h3 { margin: 0; color: rgb(var(--el-text)); font-family: var(--ds-font-heading); font-size: var(--ds-text-small); font-weight: 600; line-height: 1.3; }
+.ct-detalhe h3, .ct-listas h3 { margin: 0 0 6px; }
 .ct-detalhe ul, .ct-listas ol, .ct-listas ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .ct-detalhe li { display: flex; justify-content: space-between; gap: 12px; font-size: var(--ds-text-small); color: rgb(var(--el-text)); }
 .ct-detalhe li span:last-child, .ct-listas button span:last-child { color: rgb(var(--el-muted)); font-variant-numeric: tabular-nums; text-align: right; }
@@ -25,3 +25,12 @@
 .ct-listas button:hover, .ct-listas button[aria-pressed='true'] { background: rgb(255 255 255 / 7%); }
 .ct-listas button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .8); outline-offset: 1px; }
 @media (prefers-reduced-motion: no-preference) { .ct-regiao path { transition: stroke-width var(--ds-duration-quick, .15s) ease; } }
+
+/* Perfil do exercício: linhas com fio, rótulo à esquerda e músculos à direita. */
+.pe-perfil { display: grid; gap: 6px; }
+.pe-perfil .ds-titulo-ornado { margin: 0 0 4px; }
+.pe-linhas { display: grid; margin: 0; padding: 0; }
+.pe-linha { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 10px 0; font-size: var(--ds-text-small); line-height: 1.4; }
+.pe-linha + .pe-linha { border-top: 1px solid var(--ds-fio); }
+.pe-linha dt { margin: 0; color: rgb(var(--el-text)); font-weight: 500; }
+.pe-linha dd { margin: 0; color: rgb(var(--el-muted)); overflow-wrap: anywhere; }

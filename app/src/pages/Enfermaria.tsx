@@ -80,12 +80,12 @@ function Agenda() {
     {vem.length ? <section className="ds-moldura enf-secao">
       <h2 className="ds-titulo-ornado">Próximos</h2>
       <ul className="enf-lista">{vem.map(c => <ItemDeAtendimento key={c.atendimento.id} atendimento={c.atendimento} dia={c.dia} hora={c.hora} />)}</ul>
-    </section> : <Convite icone={<CalendarPlus size={22} />} texto="Nada marcado. Consultas, exames e sessões que você marcar aparecem aqui e no Temporal." acao="Marcar atendimento" aoAgir={() => abrir({ tipo: 'atendimento' })} />}
+    </section> : <section className="ds-moldura enf-secao"><h2 className="ds-titulo-ornado">Atendimentos</h2><Convite icone={<CalendarPlus size={22} />} texto="Nada marcado. Consultas, exames e sessões que você marcar aparecem aqui e no Temporal." acao="Marcar atendimento" aoAgir={() => abrir({ tipo: 'atendimento' })} /></section>}
     {marcar.length > 0 && <section className="ds-moldura enf-secao"><h2 className="ds-titulo-ornado">Para marcar</h2><ListaAMarcar lista={marcar} /></section>}
     {passado.length > 0 && <details className="ds-moldura enf-secao"><summary>Histórico ({passado.length})</summary>
       <ol className="enf-lista">{passado.map(p => <ItemDeAtendimento key={`${p.atendimento.id}:${p.dia}`} atendimento={p.atendimento} dia={p.dia} situacao={p.situacao} />)}</ol>
     </details>}
-    {profissionais.length === 0 ? <Convite icone={<UserRound size={22} />} texto="Quem cuida de você: médicos, fisioterapeutas, dentistas, clínicas." acao="Novo profissional" aoAgir={() => abrir({ tipo: 'profissional' })} />
+    {profissionais.length === 0 ? <section className="ds-moldura enf-secao"><h2 className="ds-titulo-ornado">Profissionais</h2><Convite icone={<UserRound size={22} />} texto="Quem cuida de você: médicos, fisioterapeutas, dentistas, clínicas." acao="Novo profissional" aoAgir={() => abrir({ tipo: 'profissional' })} /></section>
     : <section className="ds-moldura enf-secao">
       <h2 className="ds-titulo-ornado">Profissionais</h2><div className="enf-acao"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'profissional' })}>Novo</button></div>
       {profissionais.length ? <ul className="enf-lista">{profissionais.map(p => <li key={p.id}><button type="button" className="enf-item" onClick={() => abrir({ tipo: 'profissional', id: p.id })}>

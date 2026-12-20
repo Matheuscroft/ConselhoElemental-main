@@ -5,9 +5,10 @@
 /* The card is the system's pane: raised surface, one-pixel edge, no blur. Zero specificity, so a card that asks for its own colour still gets it. */
 :where(.fitness-elemental-card) {
   background-color: var(--ds-surface-raised);
-  border: var(--ds-edge);
+  border: 1px solid rgb(var(--el-gold) / .24);
+  border-radius: 0;
   background-image: linear-gradient(135deg, rgb(var(--el-text) / .025), transparent 60%);
-  box-shadow: var(--ds-rim), 0 8px 24px rgb(0 0 0 / .12);
+  box-shadow: var(--ds-rim);
 }
 .fitness-elemental-card[data-muted="true"] { background-color: rgb(var(--el-canvas)); }
 @media (hover: hover) {
@@ -29,7 +30,7 @@
   color: var(--elem-acento);
 }
 .fitness-glyph { flex-shrink: 0; }
-.fitness-elemental-row { border-radius: var(--ds-raio-runa, 16px); }
+.fitness-elemental-row { border-radius: 0; }
 .fitness-row-title,
 .fitness-row-subtitle {
   display: -webkit-box;

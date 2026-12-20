@@ -3,13 +3,7 @@ import { cn } from '@/lib/utils';
 
 type CardRadius = 'sm' | 'md' | 'lg' | 'xl';
 
-// The app has two radii for surfaces: 12px for small things, 16px for cards.
-const RADIUS_CLASSES: Record<CardRadius, string> = {
-  sm: 'rounded-xl',
-  md: 'rounded-2xl',
-  lg: 'rounded-2xl',
-  xl: 'rounded-2xl',
-};
+// Estilo do guia: o cartão é uma casa reta de latão, então o raio pedido não arredonda mais.
 
 interface FitnessCardProps extends React.HTMLAttributes<HTMLDivElement> {
   radius?: CardRadius;
@@ -26,11 +20,11 @@ export const FitnessCard = React.forwardRef<HTMLDivElement, FitnessCardProps>(
   ({ radius = 'md', interactive = false, muted = false, luz = false, className, ...props }, ref) => (
     <div
       ref={ref}
+      data-radius={radius}
       data-muted={muted ? 'true' : undefined}
       data-luz={luz ? '' : undefined}
       className={cn(
         'fitness-elemental-card',
-        RADIUS_CLASSES[radius],
         interactive && 'tr-cartao-vivo',
         className
       )}

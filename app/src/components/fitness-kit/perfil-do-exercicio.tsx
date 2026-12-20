@@ -5,6 +5,7 @@
 import { perfilDoExercicio, type ExercicioComMusculos, type InstanciaComMusculos } from '@/lib/workout/exercise-muscles';
 import { MUSCLE_LABELS } from '@/lib/workout/workout-labels';
 import type { MuscleGroupId } from '@/types/workout';
+import './corpo-trabalhado.css';
 
 const EM_MINUTOS = new Set(['running', 'cycling', 'swimming', 'martial_arts', 'conditioning']);
 const nomes = (ids: readonly MuscleGroupId[]) => ids.map((id) => MUSCLE_LABELS[id]).join(', ');
@@ -22,15 +23,15 @@ export function PerfilDoExercicio({ definicao, instancia, modalidade }: {
     ['Alonga também', perfil.alonga.filter((m) => m.peso < 1).map((m) => m.musculo)],
   ];
   const comMusculos = linhas.filter(([, ids]) => ids.length);
-  if (!comMusculos.length) return <p className="text-sm text-fitness-muted">Perfil muscular não informado.</p>;
-  return <div>
-    <h4 className="font-sans text-base font-semibold">Músculos</h4>
-    <dl className="mt-2 space-y-1.5 text-sm leading-relaxed">
-      {comMusculos.map(([rotulo, ids]) => <div key={rotulo}>
-        <dt className="inline font-medium text-fitness-text-soft">{rotulo}: </dt>
-        <dd className="inline text-fitness-muted">{nomes(ids)}</dd>
+  if (!comMusculos.length) return <p className="ct-nota">Perfil muscular não informado.</p>;
+  return <div className="pe-perfil">
+    <h4 className="ds-titulo-ornado">Músculos</h4>
+    <dl className="pe-linhas">
+      {comMusculos.map(([rotulo, ids]) => <div key={rotulo} className="pe-linha">
+        <dt>{rotulo}:</dt>
+        <dd>{nomes(ids)}</dd>
       </div>)}
     </dl>
-    {perfil.origem === 'ajuste' && <p className="mt-1.5 text-sm text-fitness-muted">Pelo ajuste que você fez neste treino.</p>}
+    {perfil.origem === 'ajuste' && <p className="ct-nota">Pelo ajuste que você fez neste treino.</p>}
   </div>;
 }

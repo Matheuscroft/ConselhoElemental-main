@@ -55,8 +55,8 @@ function Formulario({ arte, tipoInicial, aoSalvar }: { arte?: Arte; tipoInicial?
       <small>Pausar não pune nem avisa atraso.</small></label>
     <label className="ds-campo"><span>Esforço da arte</span><Seletor rotulo="Esforço da arte" value={String(esforco)} onChange={valor => setEsforco(Number(valor) as Esforco)} opcoes={ESFORCOS.map((rotulo, i) => ({ valor: String(i + 1), rotulo }))} />
       <small>Vale para os eventos do Palco, que já nascem com ele. A sessão de prática não muda.</small></label>
-    <fieldset><legend>Dias de prática (opcional)</legend>
-      {agenda ? <RecurrenceEditor value={agenda} onChange={setAgenda} /> : <button type="button" className="ds-elo" onClick={() => setAgenda({ type: 'WEEKLY', config: { daysOfWeek: [1, 3, 5] } })}>Escolher os dias</button>}
+    <fieldset className="ds-campo atelie-dias"><legend>Dias de prática (opcional)</legend>
+      {agenda ? <RecurrenceEditor value={agenda} onChange={setAgenda} /> : <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setAgenda({ type: 'WEEKLY', config: { daysOfWeek: [1, 3, 5] } })}>Escolher os dias</button>}
       {agenda && <button type="button" className="ds-elo" onClick={() => setAgenda(null)}>Sem dias marcados</button>}
     </fieldset>
     {agenda && <label className="ds-campo"><span>Minutos por dia</span><input type="number" inputMode="numeric" min={1} max={600} value={minutos} onChange={e => setMinutos(e.target.value)} /></label>}
