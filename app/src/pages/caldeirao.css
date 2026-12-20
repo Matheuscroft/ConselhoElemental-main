@@ -106,9 +106,27 @@
 /* A folha de adicionar. */
 .caldeirao-folha { max-height: 88dvh; overflow-y: auto; padding: 18px 16px calc(env(safe-area-inset-bottom) + 18px); border-radius: 16px 16px 0 0; display: block; max-width: 640px; margin-inline: auto; background: rgb(var(--el-canvas)); }
 .caldeirao-folha section { margin-top: 12px; }
-.caldeirao-abas { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
-.caldeirao-abas button { min-block-size: 44px; padding: 6px 14px; cursor: pointer; color: inherit; font-family: inherit; font-size: var(--ds-text-small); background: transparent; border: 1px solid rgb(var(--el-muted) / .4); border-radius: 16px; }
-.caldeirao-abas button[aria-pressed='true'] { border-color: var(--caldeirao); background: color-mix(in srgb, var(--caldeirao) 22%, transparent); font-weight: 600; }
+.caldeirao-campo-busca { position: relative; display: flex; align-items: center; margin-block: 12px 8px; }
+.caldeirao-campo-lupa { position: absolute; inset-inline-start: 14px; color: rgb(var(--el-muted)); pointer-events: none; }
+.caldeirao-folha.elemental-system .caldeirao-campo-busca .caldeirao-busca { flex: 1; min-width: 0; inline-size: 100%; min-block-size: 52px; padding: 0 52px 0 44px; font-family: inherit; font-size: var(--ds-text-body); color: inherit; background: rgb(var(--el-muted) / .08); border: 1px solid rgb(var(--el-muted) / .4); border-radius: 16px; }
+.caldeirao-campo-busca .caldeirao-busca:focus-visible { outline: 2px solid var(--caldeirao); outline-offset: 2px; }
+.caldeirao-codigo { position: absolute; inset-inline-end: 4px; display: grid; place-items: center; inline-size: 44px; block-size: 44px; cursor: pointer; color: inherit; background: transparent; border: 0; border-radius: 12px; }
+.caldeirao-codigo[aria-pressed='true'] { background: color-mix(in srgb, var(--caldeirao) 22%, transparent); }
+.caldeirao-codigo:focus-visible, .caldeirao-outras button:focus-visible, .caldeirao-ontem:focus-visible, .caldeirao-de-novo:focus-visible { outline: 2px solid var(--caldeirao); outline-offset: 2px; }
+.caldeirao-outras { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin-top: 16px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.caldeirao-outras > span { flex-basis: 100%; }
+.caldeirao-outras button { min-block-size: 44px; padding: 0 16px 0 0; cursor: pointer; color: inherit; font-family: inherit; font-size: inherit; text-decoration: underline; text-underline-offset: 4px; background: transparent; border: 0; }
+.caldeirao-credito { margin: 6px 0 0; font-size: var(--ds-text-micro); line-height: 1.5; color: rgb(var(--el-muted) / .8); }
+.caldeirao-ontem { inline-size: 100%; min-block-size: 56px; display: flex; align-items: center; gap: 12px; padding: 10px 14px; text-align: start; cursor: pointer; color: inherit; font-family: inherit; font-size: var(--ds-text-small); border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--caldeirao) 55%, transparent); background: color-mix(in srgb, var(--caldeirao) 12%, transparent); }
+.caldeirao-ontem span { flex: 1; min-width: 0; display: grid; gap: 2px; font-weight: 600; overflow-wrap: anywhere; }
+.caldeirao-ontem small { font-weight: 400; color: rgb(var(--el-muted)); }
+.caldeirao-resultados .caldeirao-tecnico { font-size: var(--ds-text-micro); opacity: .85; }
+.caldeirao-resultados .caldeirao-ultima { color: var(--caldeirao); }
+.caldeirao-resultados .caldeirao-com-atalho { display: flex; gap: 6px; }
+.caldeirao-resultados .caldeirao-com-atalho > button:first-child { flex: 1; min-width: 0; }
+.caldeirao-resultados .caldeirao-com-atalho > .caldeirao-de-novo { inline-size: auto; flex: none; max-inline-size: 38%; align-self: center; min-block-size: 56px; place-items: center; align-content: center; padding-inline: 12px; font-weight: 600; text-align: center; overflow-wrap: anywhere;
+  border-color: color-mix(in srgb, var(--caldeirao) 60%, transparent); background: color-mix(in srgb, var(--caldeirao) 16%, transparent); }
 .caldeirao-resultados { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 6px; }
 .caldeirao-resultados button { inline-size: 100%; display: grid; gap: 2px; text-align: start; padding: 10px 12px; min-block-size: 44px; cursor: pointer; color: inherit; font-family: inherit; font-size: var(--ds-text-small); background: transparent; border: 1px solid rgb(var(--el-muted) / .22); border-radius: 12px; }
 .caldeirao-resultados small { color: rgb(var(--el-muted)); }

@@ -1,22 +1,33 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ScanBarcode, Plus, Star, Trash2 } from 'lucide-react';
+import { ArrowLeft, ScanBarcode, Plus, Repeat2, Search, Star, Trash2 } from 'lucide-react';
 import { LeitorDeCodigo, type Alvo } from '@/components/leitura/LeitorDeCodigo';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { buscarAlimentos, porQuantidade, type Alimento } from '@/lib/alimentacao/alimentos';
+import { buscarNoCaldeirao, comNomeAmigavel, type Exibido } from '@/lib/alimentacao/busca';
+import { COMUNS, nomeAmigavel } from '@/lib/alimentacao/comuns';
 import { codigoDeProduto, consultarCodigo, type RascunhoDeAlimento } from '@/lib/alimentacao/codigo';
-import { gramasDe, lerAlimentacao, recentes, somar, type Lancamento, type Quantidade, type Refeicao } from '@/lib/alimentacao/dia';
+import { ehAlimento, gramasDe, lerAlimentacao, recentes, somar, type Lancamento, type Quantidade, type Refeicao } from '@/lib/alimentacao/dia';
 import type { Meta } from '@/lib/alimentacao/metas';
-import { carregarTabelas, nomeDaTabela } from '@/lib/alimentacao/taco';
+import { carregarTabelas } from '@/lib/alimentacao/taco';
+import { chaveDoDia, dataDaChave, diasAntes } from '@/lib/repouso/noites';
 import { useAppStore } from '@/stores/appStore';
 import { Descrever } from './Descrever';
 import { FormularioDeAlimento } from './FormularioDeAlimento';
 import { Seletor } from '@/components/ui/Seletor';
 
-type Item = Alimento & { origem: 'despensa' | 'receita' | 'taco' };
+type Item = Exibido<Alimento> & { origem: 'despensa' | 'receita' | 'taco' };
+type Modo = 'buscar' | 'descrever' | 'rapido' | 'novo';
+const TITULOS: Record<Exclude<Modo, 'buscar'>, string> = { descrever: 'Descrever o que comeu', rapido: 'Só as calorias', novo: 'Novo alimento pelo rótulo' };
 const daDespensa = (item: Alimento): Item => ({ ...item, origem: item.receita ? 'receita' : 'despensa' });
 const PRODUTO: Alvo = { interpretar: codigoDeProduto, formatos: ['ean_13', 'ean_8', 'upc_a'], digitar: 'os números na busca', objeto: 'o produto' };
 const n = (valor: number | null) => valor === null ? '–' : valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 const numero = (texto: string): number => Number(texto.replace(',', '.'));
+/** "150 g", "2 × 1 fatia": o que a pessoa lançou, do jeito que lançou. */
+const quantoFoi = (lancamento: Pick<Lancamento, 'quantidade' | 'unidade'>): string => {
+  if (lancamento.quantidade === null || !lancamento.unidade) return '';
+  if (lancamento.unidade === 'g' || lancamento.unidade === 'ml') return `${n(lancamento.quantidade)} ${lancamento.unidade}`;
+  return lancamento.quantidade === 1 ? lancamento.unidade : `${n(lancamento.quantidade)} × ${lancamento.unidade}`;
+};
 const falhou = (falha: unknown) => falha instanceof Error ? falha.message : 'Não foi possível lançar.';
 
 /** A folha de adicionar: uma busca em todas as fontes, a quantidade, o lançamento rápido e o cadastro pelo rótulo. */
@@ -29,7 +40,7 @@ export function Adicionar({ refeicao, dia, meta, aoFechar }: { refeicao: Refeica
   const [rascunho, setRascunho] = useState<{ alimento: RascunhoDeAlimento; nota: string } | null>(null);
   const [aviso, setAviso] = useState('');
   const [taco, setTaco] = useState<Alimento[] | null>(null);
-  const [modo, setModo] = useState<'buscar' | 'descrever' | 'rapido' | 'novo'>('buscar');
+  const [modo, setModo] = useState<Modo>('buscar');
   const [busca, setBusca] = useState('');
   const [escolhido, setEscolhido] = useState<Item | null>(null);
   const [erro, setErro] = useState('');
@@ -43,15 +54,43 @@ export function Adicionar({ refeicao, dia, meta, aoFechar }: { refeicao: Refeica
   const destino = { dia, refeicaoId: refeicao.id, meta };
   const usados = recentes(lancamentos, 200);
 
-  const grupos: Array<[string, Item[]]> = busca.trim()
-    ? [['Despensa', buscarAlimentos(todos.filter(item => item.origem !== 'taco'), busca)], ['Tabelas TACO e IBGE', buscarAlimentos(todos.filter(item => item.origem === 'taco'), busca)]]
+  const ultimas = new Map(usados.map(item => [item.alimentoId!, item]));
+  /** Ao lançar, vale o nome de gente; o `id` segue o da tabela (recentes e favoritos continuam valendo). */
+  const exibir = (item: Item): Item => comNomeAmigavel(item);
+  const buscando = !!busca.trim();
+
+  const grupos: Array<[string, Item[]]> = buscando
+    ? [['Despensa', buscarAlimentos(todos.filter(item => item.origem !== 'taco'), busca)], ['Alimentos (TACO e IBGE)', buscarNoCaldeirao(todos.filter(item => item.origem === 'taco'), busca)]]
     : (() => {
-      const favs = (favoritos ?? []).flatMap(id => porId.get(id) ?? []);
+      const favs = (favoritos ?? []).flatMap(id => porId.get(id) ?? []).map(exibir);
       const ja = new Set(favs.map(item => item.id));
-      const rec = usados.slice(0, 12).flatMap(item => porId.get(item.alimentoId!) ?? []).filter(item => !ja.has(item.id));
+      const rec = usados.slice(0, 12).flatMap(item => porId.get(item.alimentoId!) ?? []).filter(item => !ja.has(item.id)).map(exibir);
       rec.forEach(item => ja.add(item.id));
-      return [['Favoritos', favs], ['Recentes', rec], ['Despensa', todos.filter(item => item.origem !== 'taco' && !ja.has(item.id))]];
+      const despensaLista = todos.filter(item => item.origem !== 'taco' && !ja.has(item.id));
+      despensaLista.forEach(item => ja.add(item.id));
+      // Sem história nenhuma, os mais comuns já ficam à mão.
+      const comuns = favs.length || rec.length ? [] : COMUNS.slice(0, 12).flatMap(comum => porId.get(comum.id) ?? []).map(exibir);
+      return [['Favoritos', favs], ['Recentes', rec], ['Despensa', despensaLista], ['Mais comuns', comuns]];
     })();
+
+  // A mesma refeição de ontem (o dia antes do que está aberto), para lançar de novo num toque.
+  const ontem = chaveDoDia(diasAntes(dataDaChave(dia), 1));
+  const deOntem = lancamentos.filter(item => item.dia === ontem && item.refeicaoId === refeicao.id && ehAlimento(item));
+  const repetirOntem = () => {
+    try {
+      const feitos = useAppStore.getState().repeatFoods(deOntem.map(item => item.id), { dia, refeicaoId: refeicao.id, meta });
+      aoFechar(`${feitos} ${feitos === 1 ? 'item' : 'itens'} de ontem ${feitos === 1 ? 'entrou' : 'entraram'} em ${refeicao.nome.toLowerCase()}.`);
+    } catch (falha) { setAviso(falhou(falha)); }
+  };
+  /** Um toque: a última quantidade (ou medida) que a pessoa usou naquele alimento. */
+  const lancarDeNovo = (item: Item, ultimo: Lancamento) => {
+    const medida = ultimo.unidade === item.base ? undefined : item.medidas.findIndex(opcao => opcao.nome === ultimo.unidade);
+    if (ultimo.quantidade === null || medida === -1) { setEscolhido(item); return; }
+    try {
+      useAppStore.getState().addFood(destino, item, item.origem, { quantidade: ultimo.quantidade, medida });
+      aoFechar(`${item.nome} entrou em ${refeicao.nome.toLowerCase()}.`);
+    } catch (falha) { setAviso(falhou(falha)); }
+  };
   const vazio = grupos.every(([, itens]) => !itens.length);
 
   /** Primeiro a despensa (já cadastrado); depois a base aberta; sem nada, o cadastro já com o código. */
@@ -90,18 +129,28 @@ export function Adicionar({ refeicao, dia, meta, aoFechar }: { refeicao: Refeica
       aoVoltar={() => setEscolhido(null)}
       aoLancar={quanto => { useAppStore.getState().addFood(destino, escolhido, escolhido.origem, quanto); aoFechar(`${escolhido.nome} entrou em ${refeicao.nome.toLowerCase()}.`); }} />
     : <>
-      <div className="caldeirao-abas" role="group" aria-label="Como adicionar">
-        {([['buscar', 'Buscar'], ['descrever', 'Descrever'], ['rapido', 'Só calorias'], ['novo', 'Novo pelo rótulo']] as const).map(([id, nome]) =>
-          <button key={id} type="button" aria-pressed={modo === id} onClick={() => { setModo(id); setErro(''); setRascunho(null); setCamera(false); }}>{nome}</button>)}
-      </div>
+      {modo !== 'buscar' && <div className="caldeirao-acoes">
+        <button type="button" className="ds-elo" onClick={() => { setModo('buscar'); setErro(''); setRascunho(null); }}><ArrowLeft size={16} aria-hidden="true" />Voltar à busca</button>
+      </div>}
+      {modo !== 'buscar' && <h3>{TITULOS[modo]}</h3>}
       {modo === 'buscar' && <>
-        <input type="search" className="caldeirao-busca" aria-label="Buscar alimento" placeholder="Arroz, banana, iogurte…" value={busca} onChange={event => setBusca(event.target.value)} />
-        {camera
-          ? <LeitorDeCodigo alvo={PRODUTO} aoLer={codigo => void porCodigo(codigo)} aoFechar={() => setCamera(false)} />
-          : <button type="button" className="ds-elo" onClick={() => setCamera(true)}><ScanBarcode size={16} aria-hidden="true" />Ler código de barras</button>}
+        <div className="caldeirao-campo-busca">
+          <Search size={18} aria-hidden="true" className="caldeirao-campo-lupa" />
+          <input type="search" className="caldeirao-busca" aria-label="Buscar alimento" placeholder="Pão, arroz, banana…" autoComplete="off" enterKeyHint="search"
+            value={busca} onChange={event => setBusca(event.target.value)} />
+          <button type="button" className="caldeirao-codigo" aria-label="Ler código de barras" aria-pressed={camera} onClick={() => setCamera(aberta => !aberta)}><ScanBarcode size={20} aria-hidden="true" /></button>
+        </div>
+        {camera && <LeitorDeCodigo alvo={PRODUTO} aoLer={codigo => void porCodigo(codigo)} aoFechar={() => setCamera(false)} />}
         {codigoDigitado && <button type="button" className="ds-elo" onClick={() => void porCodigo(codigoDigitado)}>Procurar o código {codigoDigitado}</button>}
         <p className="caldeirao-dica" role="status">{aviso}</p>
-        {!busca.trim() && salvas.length > 0 && <section>
+        {!buscando && deOntem.length > 0 && <section>
+          <button type="button" className="caldeirao-ontem" onClick={repetirOntem}>
+            <Repeat2 size={18} aria-hidden="true" />
+            <span>Repetir {refeicao.nome.toLowerCase()} de ontem
+              <small>{deOntem.length} {deOntem.length === 1 ? 'item' : 'itens'} · {n(somar(deOntem).kcal)} kcal · {deOntem.slice(0, 3).map(item => (item.alimentoId && nomeAmigavel(item.alimentoId)) || item.nome).join(', ')}{deOntem.length > 3 ? '…' : ''}</small></span>
+          </button>
+        </section>}
+        {!buscando && salvas.length > 0 && <section>
           <h3>Refeições salvas</h3>
           <ul className="caldeirao-resultados">{salvas.map(item => <li key={item.id} className="caldeirao-salva">
             <button type="button" onClick={() => salva(item.id, item.nome)}>
@@ -113,16 +162,32 @@ export function Adicionar({ refeicao, dia, meta, aoFechar }: { refeicao: Refeica
         </section>}
         {grupos.map(([titulo, itens]) => itens.length > 0 && <section key={titulo}>
           <h3>{titulo}</h3>
-          <ul className="caldeirao-resultados">{itens.map(item => <li key={item.id}><button type="button" onClick={() => setEscolhido(item)}>
-            <span>{item.nome}{item.marca ? <small> · {item.marca}</small> : null}</span>
-            <small>{n(item.kcal)} kcal por 100 {item.base} · {item.origem === 'taco' ? nomeDaTabela(item.id) : item.origem}</small>
-          </button></li>)}</ul>
+          <ul className="caldeirao-resultados">{itens.map(item => {
+            const ultimo = ultimas.get(item.id);
+            const jaFoi = ultimo ? quantoFoi(ultimo) : '';
+            const repete = !buscando && ultimo && jaFoi && (ultimo.unidade === item.base || item.medidas.some(opcao => opcao.nome === ultimo.unidade));
+            return <li key={item.id} className={repete ? 'caldeirao-com-atalho' : undefined}>
+              <button type="button" onClick={() => setEscolhido(item)}>
+                <span>{item.nome}{item.marca ? <small> · {item.marca}</small> : null}</span>
+                {item.tecnico && <small className="caldeirao-tecnico">{item.tecnico}</small>}
+                <small>{n(item.kcal)} kcal · proteína {n(item.proteina)} g · por 100 {item.base}{item.origem === 'taco' ? '' : ` · ${item.origem}`}</small>
+                {jaFoi && <small className="caldeirao-ultima">última vez: {jaFoi}</small>}
+              </button>
+              {repete && ultimo && <button type="button" className="caldeirao-de-novo" aria-label={`Lançar ${jaFoi} de ${item.nome} em ${refeicao.nome.toLowerCase()}`} onClick={() => lancarDeNovo(item, ultimo)}>+ {jaFoi}</button>}
+            </li>;
+          })}</ul>
         </section>)}
-        {vazio && <p className="caldeirao-dica">{busca.trim() ? 'Nada encontrado.' : 'Digite para buscar, ou cadastre o primeiro alimento pelo rótulo.'}</p>}
-        {busca.trim() && <button type="button" className="ds-elo" onClick={() => setModo('novo')}><Plus size={16} aria-hidden="true" />Cadastrar “{busca.trim()}” pelo rótulo</button>}
+        {vazio && <p className="caldeirao-dica">{buscando ? 'Nada encontrado.' : 'Digite para buscar, ou cadastre o primeiro alimento pelo rótulo.'}</p>}
+        {buscando && <button type="button" className="ds-elo" onClick={() => setModo('novo')}><Plus size={16} aria-hidden="true" />Cadastrar “{busca.trim()}” pelo rótulo</button>}
+        <nav className="caldeirao-outras" aria-label="Outras formas de adicionar">
+          <span>Outras formas:</span>
+          <button type="button" onClick={() => { setModo('descrever'); setErro(''); setCamera(false); }}>Descrever</button>
+          <button type="button" onClick={() => { setModo('rapido'); setErro(''); setCamera(false); }}>Só calorias</button>
+          <button type="button" onClick={() => { setModo('novo'); setErro(''); setCamera(false); }}>Pelo rótulo</button>
+        </nav>
         {taco?.length === 0 && <p className="caldeirao-dica">As tabelas de alimentos ainda não estão neste aparelho.</p>}
-        {!!taco?.length && <p className="caldeirao-dica">TACO: Tabela Brasileira de Composição de Alimentos, NEPA/Unicamp, 4ª edição. IBGE: Tabelas de Composição Nutricional dos Alimentos Consumidos no Brasil, 2011.</p>}
-        <p className="caldeirao-dica">Código de barras: Open Food Facts (licença ODbL). Só o número do código sai do aparelho.</p>
+        {!!taco?.length && <p className="caldeirao-credito">TACO: Tabela Brasileira de Composição de Alimentos, NEPA/Unicamp, 4ª edição. IBGE: Tabelas de Composição Nutricional dos Alimentos Consumidos no Brasil, 2011.</p>}
+        <p className="caldeirao-credito">Código de barras: Open Food Facts (licença ODbL). Só o número do código sai do aparelho.</p>
       </>}
       {modo === 'descrever' && <Descrever fontes={todos} aoLancar={itens => {
         try {
