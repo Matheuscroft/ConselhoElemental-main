@@ -22,6 +22,13 @@ const daDespensa = (item: Alimento): Item => ({ ...item, origem: item.receita ? 
 const PRODUTO: Alvo = { interpretar: codigoDeProduto, formatos: ['ean_13', 'ean_8', 'upc_a'], digitar: 'os números na busca', objeto: 'o produto' };
 const n = (valor: number | null) => valor === null ? '–' : valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 const numero = (texto: string): number => Number(texto.replace(',', '.'));
+/** A porção de uma linha da lista: "1 unidade (50 g) · 150 kcal", ou, sem medida caseira, o valor por 100 g. */
+const porcaoDe = (item: Alimento): string => {
+  const medida = item.medidas[0];
+  if (!medida) return `${n(item.kcal)} kcal · proteína ${n(item.proteina)} g · por 100 ${item.base}`;
+  const valores = porQuantidade(item, medida.quantidade);
+  return `1 ${medida.nome} (${n(medida.quantidade)} ${item.base}) · ${n(Math.round(valores.kcal))} kcal · proteína ${n(valores.proteina)} g`;
+};
 /** "150 g", "2 × 1 fatia": o que a pessoa lançou, do jeito que lançou. */
 const quantoFoi = (lancamento: Pick<Lancamento, 'quantidade' | 'unidade'>): string => {
   if (lancamento.quantidade === null || !lancamento.unidade) return '';
@@ -60,7 +67,7 @@ export function Adicionar({ refeicao, dia, meta, aoFechar }: { refeicao: Refeica
   const buscando = !!busca.trim();
 
   const grupos: Array<[string, Item[]]> = buscando
-    ? [['Despensa', buscarAlimentos(todos.filter(item => item.origem !== 'taco'), busca)], ['Alimentos (TACO e IBGE)', buscarNoCaldeirao(todos.filter(item => item.origem === 'taco'), busca)]]
+    ? [['Despensa', buscarAlimentos(todos.filter(item => item.origem !== 'taco'), busca)], ['Alimentos', buscarNoCaldeirao(todos.filter(item => item.origem === 'taco'), busca)]]
     : (() => {
       const favs = (favoritos ?? []).flatMap(id => porId.get(id) ?? []).map(exibir);
       const ja = new Set(favs.map(item => item.id));
@@ -170,7 +177,7 @@ export function Adicionar({ refeicao, dia, meta, aoFechar }: { refeicao: Refeica
               <button type="button" onClick={() => setEscolhido(item)}>
                 <span>{item.nome}{item.marca ? <small> · {item.marca}</small> : null}</span>
                 {item.tecnico && <small className="caldeirao-tecnico">{item.tecnico}</small>}
-                <small>{n(item.kcal)} kcal · proteína {n(item.proteina)} g · por 100 {item.base}{item.origem === 'taco' ? '' : ` · ${item.origem}`}</small>
+                <small>{porcaoDe(item)}{item.origem === 'taco' ? '' : ` · ${item.origem}`}</small>
                 {jaFoi && <small className="caldeirao-ultima">última vez: {jaFoi}</small>}
               </button>
               {repete && ultimo && <button type="button" className="caldeirao-de-novo" aria-label={`Lançar ${jaFoi} de ${item.nome} em ${refeicao.nome.toLowerCase()}`} onClick={() => lancarDeNovo(item, ultimo)}>+ {jaFoi}</button>}
@@ -186,7 +193,7 @@ export function Adicionar({ refeicao, dia, meta, aoFechar }: { refeicao: Refeica
           <button type="button" onClick={() => { setModo('novo'); setErro(''); setCamera(false); }}>Pelo rótulo</button>
         </nav>
         {taco?.length === 0 && <p className="caldeirao-dica">As tabelas de alimentos ainda não estão neste aparelho.</p>}
-        {!!taco?.length && <p className="caldeirao-credito">TACO: Tabela Brasileira de Composição de Alimentos, NEPA/Unicamp, 4ª edição. IBGE: Tabelas de Composição Nutricional dos Alimentos Consumidos no Brasil, 2011.</p>}
+        {!!taco?.length && <p className="caldeirao-credito">TACO: Tabela Brasileira de Composição de Alimentos, NEPA/Unicamp, 4ª edição. IBGE: Tabelas de Composição Nutricional dos Alimentos Consumidos no Brasil, 2011. USDA FoodData Central (domínio público). Medidas caseiras: IBGE, POF 2008-2009.</p>}
         <p className="caldeirao-credito">Código de barras: Open Food Facts (licença ODbL). Só o número do código sai do aparelho.</p>
       </>}
       {modo === 'descrever' && <Descrever fontes={todos} aoLancar={itens => {
@@ -230,7 +237,9 @@ function Quanto({ item, favorito, anterior, aoVoltar, aoLancar }: {
   const [medida, setMedida] = useState<number | undefined>(anterior ? (indiceAnterior >= 0 ? indiceAnterior : undefined) : item.medidas.length ? 0 : undefined);
   const [quantidade, setQuantidade] = useState(String(anterior?.quantidade ?? (item.medidas.length ? 1 : 100)).replace('.', ','));
   const [erro, setErro] = useState('');
-  const previa = (() => { try { return porQuantidade(item, gramasDe(item, { quantidade: numero(quantidade), medida }).gramas); } catch { return null; } })();
+  const gramas = (() => { try { return gramasDe(item, { quantidade: numero(quantidade), medida }).gramas; } catch { return null; } })();
+  const previa = gramas === null ? null : porQuantidade(item, gramas);
+  const escolhida = medida === undefined ? undefined : item.medidas[medida];
 
   return <form className="caldeirao-form" noValidate onSubmit={event => {
     event.preventDefault();
@@ -250,8 +259,10 @@ function Quanto({ item, favorito, anterior, aoVoltar, aoLancar }: {
         setMedida(nova); setQuantidade(nova === undefined ? '100' : '1');
       }} opcoes={[{ valor: '', rotulo: item.base === 'g' ? 'gramas' : 'ml' }, ...item.medidas.map((opcao, i) => ({ valor: String(i), rotulo: opcao.nome, detalhe: `${n(opcao.quantidade)} ${item.base}` }))]} /></label>
     </div>
-    <p className="caldeirao-previa" role="status">{previa
-      ? `${n(previa.kcal)} kcal · P ${n(previa.proteina)} g · C ${n(previa.carbo)} g · G ${n(previa.gordura)} g` : ''}</p>
+    <p className="caldeirao-previa" role="status">
+      {escolhida && gramas !== null && <>{numero(quantidade) === 1 ? `1 ${escolhida.nome}` : `${n(numero(quantidade))} × ${escolhida.nome}`} · {n(gramas)} {item.base}<br /></>}
+      {previa ? `${n(previa.kcal)} kcal · P ${n(previa.proteina)} g · C ${n(previa.carbo)} g · G ${n(previa.gordura)} g` : ''}
+    </p>
     {medida === undefined && <p className="caldeirao-dica">Uma balança de cozinha deixa o registro mais certeiro.</p>}
     {erro && <p className="caldeirao-erro" role="alert">{erro}</p>}
     <button type="submit" className="ds-botao" data-tipo="primario">Adicionar</button>

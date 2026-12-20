@@ -11,11 +11,11 @@ const empacotar = async conteudo => {
   new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
   return mod.exports;
 };
-const { COMUNS, buscarNoCaldeirao, buscarAlimentos, daTaco, daIbge } = await empacotar(`
+const { COMUNS, buscarNoCaldeirao, buscarAlimentos, daTaco, daIbge, daUsda } = await empacotar(`
   export * from './src/lib/alimentacao/comuns'; export * from './src/lib/alimentacao/busca';
-  export { buscarAlimentos } from './src/lib/alimentacao/alimentos'; export { daTaco, daIbge } from './src/lib/alimentacao/taco';`);
+  export { buscarAlimentos } from './src/lib/alimentacao/alimentos'; export { daTaco, daIbge, daUsda } from './src/lib/alimentacao/taco';`);
 const ler = arquivo => JSON.parse(readFileSync(`public/dados/${arquivo}.json`, 'utf8')).alimentos;
-const tabela = [...ler('taco').map(daTaco), ...ler('ibge').map(daIbge)];
+const tabela = [...ler('taco').map(daTaco), ...ler('ibge').map(daIbge), ...ler('usda').map(daUsda)];
 const porId = new Map(tabela.map(item => [item.id, item]));
 const nomes = (busca, quantos = 5) => buscarNoCaldeirao(tabela, busca).slice(0, quantos).map(item => item.nome);
 

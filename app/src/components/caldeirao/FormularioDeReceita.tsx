@@ -54,7 +54,7 @@ export function FormularioDeReceita({ editando, aoSalvar }: { editando?: Aliment
       </div>)}
       <input type="search" aria-label="Buscar ingrediente" placeholder="Buscar ingrediente…" value={busca} onChange={event => setBusca(event.target.value)} />
       {achados.length > 0 && <ul className="caldeirao-resultados">{achados.map(item => <li key={item.id}><button type="button" onClick={() => juntar(item)}>
-        <span>{item.nome}</span><small>{n(porQuantidade(item, 100).kcal)} kcal por 100 {item.base}{/^(taco|ibge):/.test(item.id) ? ` · ${nomeDaTabela(item.id)}` : ''}</small>
+        <span>{item.nome}</span><small>{n(porQuantidade(item, 100).kcal)} kcal por 100 {item.base}{/^(taco|ibge|usda):/.test(item.id) ? ` · ${nomeDaTabela(item.id)}` : ''}</small>
       </button></li>)}</ul>}
     </fieldset>
     <div className="caldeirao-quanto">
