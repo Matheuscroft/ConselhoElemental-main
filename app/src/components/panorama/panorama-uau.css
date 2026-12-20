@@ -122,7 +122,7 @@
   opacity: var(--brilho, .3);
   text-shadow: 0 0 calc(var(--brilho, .3) * 16px) var(--cor);
 }
-.ast-signo[data-sol] { opacity: 1; scale: 1.2; text-shadow: var(--sombra-1), 0 0 4px var(--cor); }
+.ast-signo[data-sol] { opacity: 1; scale: 1.2; color: color-mix(in srgb, var(--cor) 30%, rgb(var(--el-text))); -webkit-text-stroke: .4px currentColor; text-shadow: var(--sombra-1), 0 0 4px var(--cor); }
 .ast-signo[data-sol]::before { content: ''; position: absolute; inset: 6%; border-radius: 50%; border: 1px solid var(--cor); animation: ast-pulso calc(var(--ds-duration-conjure) * 3) ease-in-out infinite alternate; }
 .ast-centro {
   position: absolute;
@@ -135,7 +135,8 @@
   translate: -50% -50%;
   border-radius: 50%;
   border: 1px solid color-mix(in srgb, var(--cor) 60%, transparent);
-  background: radial-gradient(circle, color-mix(in srgb, var(--cor) 38%, transparent), color-mix(in srgb, var(--cor) 8%, transparent) 70%, transparent);
+  /* Fundo fechado: o glifo do Sol precisa de contraste em qualquer signo, inclusive os escuros. */
+  background: radial-gradient(circle, rgb(var(--el-surface)) 46%, color-mix(in srgb, var(--cor) 45%, rgb(var(--el-surface))));
   box-shadow: var(--sombra-3), inset 0 1px 0 rgb(255 255 255 / .25);
   pointer-events: none;
 }
@@ -148,7 +149,7 @@
   mask-image: radial-gradient(circle closest-side, transparent 56%, #000 64%, transparent 100%);
   animation: ast-girar calc(var(--ds-duration-conjure) * 60) linear infinite reverse;
 }
-.ast-centro-glifo { position: relative; font-size: var(--ds-text-display); line-height: 1; font-variant-emoji: text; color: var(--cor); text-shadow: 0 0 14px var(--cor); }
+.ast-centro-glifo { position: relative; font-size: var(--ds-text-display); line-height: 1; font-variant-emoji: text; color: color-mix(in srgb, var(--cor) 22%, rgb(var(--el-text))); -webkit-text-stroke: 1px currentColor; text-shadow: 0 0 10px var(--cor); }
 @keyframes ast-girar { to { transform: rotate(1turn); } }
 @keyframes ast-respirar { from { scale: .96; opacity: .8; } to { scale: 1.04; opacity: 1; } }
 @keyframes ast-pulso { from { opacity: .16; } to { opacity: .5; } }
