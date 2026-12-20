@@ -64,12 +64,12 @@ export function LiceuCurso() {
       {unica ? <section className="ds-moldura" aria-labelledby="liceu-aulas-e-tarefas"><h2 id="liceu-aulas-e-tarefas" className="ds-titulo-ornado">Aulas e tarefas</h2><BlocoDaDisciplina curso={curso} disciplina={unica} /></section> : <>
         {periodos.map(periodo => <section key={periodo.id} className="ds-moldura" aria-labelledby={`liceu-periodo-${periodo.id}`}>
           <TituloDoPeriodo periodo={periodo} />
-          <ul className="liceu-lista">{disciplinas.filter(item => item.paiId === periodo.id).map(bloco)}</ul>
+          <ul className="liceu-lista liceu-fios">{disciplinas.filter(item => item.paiId === periodo.id).map(bloco)}</ul>
           <details><summary>Adicionar disciplinas</summary>{colar(periodo.id)}</details>
         </section>)}
         {(soltas.length > 0 || !periodos.length) && <section className="ds-moldura" aria-labelledby="liceu-soltas">
           <h2 id="liceu-soltas" className="ds-titulo-ornado">{periodos.length ? 'Sem período' : 'Disciplinas'}</h2>
-          <ul className="liceu-lista">{soltas.map(bloco)}</ul>
+          <ul className="liceu-lista liceu-fios">{soltas.map(bloco)}</ul>
           <details open={!disciplinas.length}><summary>Adicionar disciplinas</summary>{colar(null)}</details>
         </section>}
       </>}
@@ -81,10 +81,13 @@ export function LiceuCurso() {
       {!unica && <Aproveitar curso={curso} />}
       {!unica && !divisao && disciplinas.length === 0 && <p className="liceu-nota">Adicione ao menos uma disciplina para montar a grade.</p>}
 
-      <CalendarioDoCurso curso={curso} />
-      <RegrasDeAprovacao curso={curso} />
-      <Historico curso={curso} />
-      <Formacao curso={curso} />
+      <section className="ds-moldura liceu-fios" aria-labelledby="liceu-do-curso">
+        <h2 id="liceu-do-curso" className="ds-titulo-ornado">Do curso</h2>
+        <CalendarioDoCurso curso={curso} />
+        <RegrasDeAprovacao curso={curso} />
+        <Historico curso={curso} />
+        <Formacao curso={curso} />
+      </section>
 
       <button type="button" className="ds-elo" onClick={() => {
         if (!window.confirm(`Apagar ${curso.nome}, as disciplinas e a grade? Os pontos já ganhos ficam e os encargos continuam na lista.`)) return;

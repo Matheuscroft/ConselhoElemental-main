@@ -84,7 +84,6 @@ export const WorkoutHistory: React.FC = () => {
           tituloNaCapa={embedded}
           level={embedded ? 'section' : 'page'}
           title="Histórico de treinos"
-          subtitle={periodLabel}
           actionLabel={actionLabel}
           onAction={() => day ? clearDay() : setShowAll((current) => !current)}
         />

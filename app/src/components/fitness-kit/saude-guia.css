@@ -91,10 +91,6 @@
 .saude-cena .saude-alternador.abas-guia-radio > button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: -2px; }
 .saude-cena .saude-volume-nota { font-size: var(--ds-text-small); }
 
-/* ---------- Sub-navegação Hoje/Evolução/Semana (markup em FitnessRoot) como abas de índice ---------- */
-.fitness-elemental .tr-abas.tr-abas-tres.tr-abas-tres { display: flex; align-items: stretch; padding: 0; border: 0 !important; border-block: 1px solid rgb(var(--el-gold) / .35) !important; border-radius: 0; background: linear-gradient(180deg, transparent, rgb(var(--el-canvas) / .75)) !important; box-shadow: none !important; }
-.fitness-elemental .tr-abas-tres > .tr-abas-indicador { display: none; }
-.fitness-elemental .tr-abas.tr-abas-tres > .tr-aba.tr-aba { position: relative; flex: 1 1 auto; min-inline-size: 0; min-block-size: 48px; padding: 6px 8px; border-radius: 0; font-family: var(--ds-font-heading); font-weight: 700; font-size: var(--ds-text-micro); line-height: 1.25; letter-spacing: .05em; color: rgb(var(--el-muted)); }
-.fitness-elemental .tr-abas.tr-abas-tres > .tr-aba.tr-aba + .tr-aba::before { content: ""; position: absolute; left: -3px; top: 50%; inline-size: 6px; block-size: 6px; translate: 0 -50%; rotate: 45deg; background: rgb(var(--el-gold) / .45); }
-.fitness-elemental .tr-abas.tr-abas-tres > .tr-aba.tr-aba[aria-current="page"] { color: rgb(var(--el-gold)); background: radial-gradient(70% 100% at 50% 100%, rgb(var(--el-gold) / .2), transparent 70%); }
-.fitness-elemental .tr-abas.tr-abas-tres > .tr-aba.tr-aba[aria-current="page"]::after { content: ""; position: absolute; inset-inline: 16%; bottom: -1px; block-size: 2px; background: var(--mat-latao-grad); }
+/* ---------- Sub-navegação Hoje/Evolução/Semana: as abas de índice do guia (.abas-pagina), com aria-current no lugar de aria-selected ---------- */
+.saude-visoes > button[aria-current="page"] { color: rgb(var(--el-gold)); background: radial-gradient(70% 100% at 50% 100%, rgb(var(--el-gold) / .2), transparent 70%); }
+.saude-visoes > button[aria-current="page"]::after { content: ""; position: absolute; inset-inline: 16%; bottom: -1px; block-size: 2px; background: var(--mat-latao-grad); }

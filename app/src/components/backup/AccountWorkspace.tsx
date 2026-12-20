@@ -12,7 +12,7 @@ import { takeOAuthReturn, type AccountReturnNotice, type AccountOAuthReturn } fr
 import { ACCOUNT_OAUTH_LABELS, completeAccountOAuth, oauthPkceOptions, oauthReturnFailure, startAccountOAuth, type AccountOAuthProvider } from '@/lib/backup/account-oauth';
 import type { LiveAccountSession } from '@/lib/backup/account-live-sync';
 import { ACCOUNT_BINDING_KEY, inspectAccountBinding } from '@/lib/backup/account-binding';
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, Eye, EyeOff, LoaderCircle, MailCheck } from 'lucide-react';
 import { readWorkspaceBaseline } from '@/lib/backup/workspace-preview';
 import { STORE_KEYS, type ProgressSnapshot } from '@/lib/backup/progress-backup';
@@ -49,19 +49,6 @@ function summarizeLocalJourney(snapshot: ProgressSnapshot | null | undefined) {
 type Step = 'entrada' | 'abrindo' | 'ajuste';
 const signedInNotice=(address?:string|null)=>address&&address.trim()?`Você entrou como ${address.trim()}.`:'Você entrou na sua conta.';
 const GoogleIcon=()=><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.45a5.5 5.5 0 0 1-2.39 3.62v3h3.87c2.27-2.09 3.57-5.17 3.57-8.81z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-3c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.28a7.2 7.2 0 0 1 0-4.56v-3.1H1.27a12 12 0 0 0 0 10.76l4-3.1z"/><path fill="#EA4335" d="M12 4.77c1.77 0 3.35.61 4.6 1.8l3.43-3.43C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.62l4 3.1C6.22 6.88 8.87 4.77 12 4.77z"/></svg>;
-/**
- * Presentation only: where the finger is on a glass card, written to `--luz-x` and
- * `--luz-y` so the stylesheet can follow it. Nothing here reads or writes data.
- */
-function acenderLuz(event: ReactPointerEvent<HTMLElement>) {
-  const card = event.currentTarget, box = card.getBoundingClientRect();
-  card.style.setProperty('--luz-x', `${Math.round(event.clientX - box.left)}px`);
-  card.style.setProperty('--luz-y', `${Math.round(event.clientY - box.top)}px`);
-  card.setAttribute('data-luz-acesa', '');
-}
-function apagarLuz(event: ReactPointerEvent<HTMLElement>) { event.currentTarget.removeAttribute('data-luz-acesa'); }
-function soltarLuz(event: ReactPointerEvent<HTMLElement>) { if (event.pointerType !== 'mouse') apagarLuz(event); }
-const luzDoDedo = { 'data-luz': '', onPointerDown: acenderLuz, onPointerMove: acenderLuz, onPointerUp: soltarLuz, onPointerLeave: apagarLuz, onPointerCancel: apagarLuz };
 
 
 export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (session: LiveAccountSession) => void; notice?: AccountReturnNotice } = {}) {
@@ -362,7 +349,7 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
     <main className="restore-workspace account-workspace entry-main" aria-labelledby="account-workspace-title">
     <header className="ds-topo-guia"><h1 id="account-workspace-title" ref={heading} tabIndex={-1}>{signedView ? signedView.title : entryTitle}</h1>
     <p>{signedView ? signedView.lead : entryLead}</p></header>
-    <section className="entry-access-card ds-moldura acesso-cartao" {...luzDoDedo} aria-label="Acesso à conta" hidden={!!userId}>
+    <section className="entry-access-card ds-moldura acesso-cartao" aria-label="Acesso à conta" hidden={!!userId}>
       {authFeedback&&<p className="entry-auth-feedback" role="status" aria-live="polite"><MailCheck size={19} aria-hidden="true" /><span>{authFeedback}</span></p>}
       <div className="account-entry" hidden={!!userId}>
         <div className="account-oauth" role="group" aria-label="Entrar com Google">
@@ -392,7 +379,7 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
         {accessMode==='login'?<p className="account-switch">Não tem conta? <button type="button" className="account-link-button" disabled={!ready||busy} onClick={()=>switchMode('signup')}>Criar conta com e-mail</button></p>:<p className="account-switch">Já tem conta? <button type="button" className="account-link-button" disabled={!ready||busy} onClick={()=>switchMode('login')}>Entrar</button></p>}
       </div>
     </section>
-    {view && <section key={step} className="account-step ds-moldura acesso-cartao" {...luzDoDedo} data-step={step} aria-labelledby={userId ? undefined : 'account-step-title'} aria-label={userId ? view.title : undefined}>
+    {view && <section key={step} className="account-step ds-moldura acesso-cartao" data-step={step} aria-labelledby={userId ? undefined : 'account-step-title'} aria-label={userId ? view.title : undefined}>
       {!userId && <h2 id="account-step-title" className="ds-titulo-ornado">{view.title}</h2>}
       {view.body}
       {userId && <div className="account-step-footer">

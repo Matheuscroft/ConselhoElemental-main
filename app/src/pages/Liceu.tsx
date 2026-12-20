@@ -62,11 +62,11 @@ export function Liceu() {
       </section>}
 
       {ativos && <section className="ds-moldura" aria-labelledby="liceu-cursos"><h2 id="liceu-cursos" className="ds-titulo-ornado">Seus cursos</h2>
-        {emAndamento.length ? <ul className="liceu-lista">{emAndamento.map(curso => <li key={curso.id}><CartaoDeCurso curso={curso} /></li>)}</ul>
+        {emAndamento.length ? <ul className="liceu-lista liceu-fios">{emAndamento.map(curso => <li key={curso.id}><CartaoDeCurso curso={curso} /></li>)}</ul>
           : <p className="liceu-nota">Nenhum curso em andamento.</p>}
         {parados.length > 0 && <details>
           <summary>Trancados e interrompidos ({parados.length})</summary>
-          <ul className="liceu-lista">{parados.map(curso => <li key={curso.id}><CartaoDeCurso curso={curso} /></li>)}</ul>
+          <ul className="liceu-lista liceu-fios">{parados.map(curso => <li key={curso.id}><CartaoDeCurso curso={curso} /></li>)}</ul>
         </details>}
       </section>}
       <Titulos aoCadastrarFeito={() => setNovo({ situacao: 'concluido' })} />

@@ -24,7 +24,7 @@ export function EstudoDoDia({ date }: { date: Date }) {
       <span>{item.paiId ? nomes.get(item.paiId) ?? 'Disciplina removida' : 'Sem disciplina'} · {tempo(item.minutos)}</span>
       <button type="button" className="ds-elo" aria-label={`Apagar ${tempo(item.minutos)} de estudo`} onClick={() => useAppStore.getState().removerEstudo(item.id)}>Apagar</button>
     </li>)}</ul>}
-    <form className="liceu-duas" onSubmit={evento => { evento.preventDefault(); setErro(tentar(() => useAppStore.getState().registrarEstudoDoLiceu(dia, disciplina || null, Number(minutos)))); }}>
+    <form className="liceu-duas liceu-estudo-form" onSubmit={evento => { evento.preventDefault(); setErro(tentar(() => useAppStore.getState().registrarEstudoDoLiceu(dia, disciplina || null, Number(minutos)))); }}>
       <label className="ds-campo"><span>Disciplina</span><Seletor rotulo="Disciplina" value={disciplina} onChange={setDisciplina}
         opcoes={[{ valor: '', rotulo: 'Sem disciplina' }, ...grupos.flatMap(grupo => grupo.disciplinas.map(item => ({ valor: item.id, rotulo: item.nome, detalhe: grupo.curso.nome })))]} /></label>
       <label className="ds-campo"><span>Minutos</span><input type="number" inputMode="numeric" min={1} max={1440} value={minutos} onChange={evento => setMinutos(evento.target.value)} /></label>

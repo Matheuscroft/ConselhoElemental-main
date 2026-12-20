@@ -250,9 +250,8 @@ export function FitnessRoot() {
           <TabsContent value="history" className="mt-6"><WorkoutHistory /></TabsContent>
           <TabsContent value="body" className="mt-6"><Corpo embedded /></TabsContent>
           <TabsContent value="health" className="mt-6">
-            <nav aria-label="Visões de saúde" data-ativa={visaoSaude} className="fitness-elemental-tabs tr-abas tr-abas-tres ds-pane mb-6">
-              <span className="tr-abas-indicador" aria-hidden="true" />
-              {([['overview', 'Hoje'], ['insights', 'Evolução'], ['week', 'Semana']] as const).map(([value, label]) => <button key={value} type="button" aria-current={visaoSaude === value ? 'page' : undefined} onClick={() => updateParam('view', value)} className="tr-aba">{label}</button>)}
+            <nav aria-label="Visões de saúde" data-ativa={visaoSaude} className="abas-pagina saude-visoes mb-6">
+              {([['overview', 'Hoje'], ['insights', 'Evolução'], ['week', 'Semana']] as const).map(([value, label]) => <button key={value} type="button" aria-current={visaoSaude === value ? 'page' : undefined} onClick={() => updateParam('view', value)}>{label}</button>)}
             </nav>
             {params.get('view') === 'week' ? <HealthWeeklySummary /> : params.get('view') === 'insights' ? <HealthInsights /> : <HealthDashboard />}
           </TabsContent>

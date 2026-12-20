@@ -169,7 +169,7 @@ const TITULOS = { metronomo: 'Metrônomo', afinador: 'Afinador', cronometro: 'Cr
 /** As ferramentas que servem ao tipo da arte. Rodam no próprio aparelho e não pagam: só a sessão registrada paga. */
 export function Ferramentas({ arte }: { arte: Arte }) {
   const lista = ferramentasDoTipo(arte.tipo);
-  return <div className="liceu atelie liceu-form">{lista.map(qual => <details key={qual}>
+  return <div className="liceu atelie liceu-form liceu-fios">{lista.map(qual => <details key={qual}>
     <summary>{TITULOS[qual]}</summary>
     {qual === 'metronomo' && <Metronomo />}{qual === 'afinador' && <Afinador />}{qual === 'cronometro' && <Cronometro arte={arte} />}{qual === 'croqui' && <Croqui />}
   </details>)}</div>;

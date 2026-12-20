@@ -143,3 +143,26 @@ a.liceu-selo:hover { border-color: rgb(var(--el-gold) / .75); }
 /* Na folha, a coluna fica estreita: nomes longos (Especialização) cabem sem quebrar no meio da palavra. */
 .ds-folha .liceu-tipos button { padding: 10px; }
 .ds-folha .liceu-tipos strong { font-size: var(--ds-text-small); overflow-wrap: normal; hyphens: manual; }
+
+/* Estilo do guia (20/12/2026): linhas com fio no lugar de caixas dentro da moldura. */
+.liceu .ds-moldura.liceu-fios { gap: 0; }
+.liceu .ds-moldura.liceu-fios > .ds-titulo-ornado { margin-block-end: 8px; }
+.liceu-fios > details { border-block-start: 1px solid var(--ds-fio); }
+.liceu-fios > .ds-titulo-ornado + details { border-block-start: 0; }
+.liceu-fios > details > summary { font-size: var(--ds-text-body); }
+.liceu-fios > details[open] { padding-block-end: 10px; }
+.liceu-fios > details[open] > summary { margin-block-end: 8px; }
+.liceu-lista.liceu-fios { gap: 0; }
+.liceu-lista.liceu-fios > li + li { border-block-start: 1px solid var(--ds-fio); }
+/* Disciplina: nome em versalete, a situação e a seta à direita. */
+.liceu-fios details.liceu-cartao { padding: 0; border: 0; border-radius: 0; background: none; gap: 0; }
+.liceu-fios details.liceu-cartao > summary { flex-wrap: nowrap; min-block-size: 52px; }
+.liceu-fios details.liceu-cartao > summary > strong { flex: 1; min-inline-size: 0; font-variant-caps: small-caps; letter-spacing: .04em; }
+.liceu-fios details.liceu-cartao[open] { padding-block-end: 10px; }
+/* Curso na lista: ícone, nome, tipo e barra fina, sem a caixa. */
+.liceu-fios a.liceu-cartao { padding: 12px 0; border: 0; border-radius: 0; background: none; }
+@media (hover: hover) { .liceu-fios a.liceu-cartao:hover { background: rgb(var(--el-muted) / .04); } }
+/* Sessão de estudo: disciplina em largura cheia; minutos e botão na linha de baixo. */
+.liceu-estudo-form { grid-template-columns: minmax(5.5rem, 7rem) minmax(0, 1fr); }
+.liceu-estudo-form > label:first-child { grid-column: 1 / -1; }
+.liceu-estudo-form > .ds-botao { white-space: nowrap; min-block-size: 48px; }
