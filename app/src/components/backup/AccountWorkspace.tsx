@@ -360,13 +360,13 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
     <div className="entry-layout">
     <EntryArtwork elements={false} />
     <main className="restore-workspace account-workspace entry-main" aria-labelledby="account-workspace-title">
-    <header><h1 id="account-workspace-title" ref={heading} tabIndex={-1}>{signedView ? signedView.title : entryTitle}</h1></header>
-    <p>{signedView ? signedView.lead : entryLead}</p>
-    <section className="entry-access-card ds-glass-float acesso-cartao" {...luzDoDedo} aria-label="Acesso à conta" hidden={!!userId}>
+    <header className="ds-topo-guia"><h1 id="account-workspace-title" ref={heading} tabIndex={-1}>{signedView ? signedView.title : entryTitle}</h1>
+    <p>{signedView ? signedView.lead : entryLead}</p></header>
+    <section className="entry-access-card ds-moldura acesso-cartao" {...luzDoDedo} aria-label="Acesso à conta" hidden={!!userId}>
       {authFeedback&&<p className="entry-auth-feedback" role="status" aria-live="polite"><MailCheck size={19} aria-hidden="true" /><span>{authFeedback}</span></p>}
       <div className="account-entry" hidden={!!userId}>
         <div className="account-oauth" role="group" aria-label="Entrar com Google">
-          <button type="button" className="restore-workspace-secondary account-oauth-button" disabled={!ready||busy||!!userId} onClick={()=>startOAuth('google')}><GoogleIcon/>{ACCOUNT_OAUTH_LABELS.google}</button>
+          <button type="button" className="restore-workspace-secondary account-oauth-button ds-botao" disabled={!ready||busy||!!userId} onClick={()=>startOAuth('google')}><GoogleIcon/>{ACCOUNT_OAUTH_LABELS.google}</button>
         </div>
         {authSource!=='email'&&authErrorBlock}
         <div className="account-keep">
@@ -374,26 +374,26 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
           <small className="account-keep-connected-note">Desmarque se o aparelho não for seu.</small>
         </div>
         <p className="account-oauth-divider"><span>ou</span></p>
-        <button type="button" className="restore-workspace-secondary account-email-toggle" aria-expanded={emailOpen} aria-controls="account-email-panel" disabled={busy||!!userId} onClick={toggleEmail}>Entrar com e-mail</button>
+        <button type="button" className="restore-workspace-secondary account-email-toggle ds-botao" data-tipo="secundario" aria-expanded={emailOpen} aria-controls="account-email-panel" disabled={busy||!!userId} onClick={toggleEmail}>Entrar com e-mail</button>
         <div id="account-email-panel" className="account-reveal" data-open={emailOpen}><div className="account-reveal-inner"><div>
           <form aria-busy={busy} onSubmit={event=>{event.preventDefault();authenticate(accessMode);}}>
-        <label htmlFor="entry-email">E-mail<input id="entry-email" ref={emailField} enterKeyHint="next" type="email" name="account-email" inputMode="email" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="voce@exemplo.com" required value={email} aria-describedby={authError ? 'entry-auth-error' : undefined} disabled={!ready||busy||!!userId} onChange={event=>setEmail(event.target.value)}/></label>
-        <div><label htmlFor="entry-password">Senha</label><div className="entry-password"><input id="entry-password" enterKeyHint={accessMode==='signup'?'next':'go'} autoCapitalize="none" autoCorrect="off" spellCheck={false} type={showPassword ? 'text' : 'password'} name="account-password" autoComplete={accessMode==='signup'?'new-password':'current-password'} required minLength={accessMode==='signup'?8:undefined} value={password} aria-describedby={accessMode==='signup'?'entry-password-help':undefined} disabled={!ready||busy||!!userId} onChange={event=>setPassword(event.target.value)}/><button type="button" aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'} disabled={busy} onClick={()=>setShowPassword(!showPassword)}>{showPassword ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}</button></div></div>
+        <label htmlFor="entry-email" className="ds-campo"><span>E-mail</span><input id="entry-email" ref={emailField} enterKeyHint="next" type="email" name="account-email" inputMode="email" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="voce@exemplo.com" required value={email} aria-describedby={authError ? 'entry-auth-error' : undefined} disabled={!ready||busy||!!userId} onChange={event=>setEmail(event.target.value)}/></label>
+        <div className="ds-campo"><label htmlFor="entry-password">Senha</label><div className="entry-password"><input id="entry-password" enterKeyHint={accessMode==='signup'?'next':'go'} autoCapitalize="none" autoCorrect="off" spellCheck={false} type={showPassword ? 'text' : 'password'} name="account-password" autoComplete={accessMode==='signup'?'new-password':'current-password'} required minLength={accessMode==='signup'?8:undefined} value={password} aria-describedby={accessMode==='signup'?'entry-password-help':undefined} disabled={!ready||busy||!!userId} onChange={event=>setPassword(event.target.value)}/><button type="button" aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'} disabled={busy} onClick={()=>setShowPassword(!showPassword)}>{showPassword ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}</button></div></div>
         {accessMode==='signup'&&<>
-          <div><label htmlFor="entry-confirmation">Confirme a senha</label><div className="entry-password"><input id="entry-confirmation" enterKeyHint="done" autoCapitalize="none" autoCorrect="off" spellCheck={false} type={showConfirmation ? 'text' : 'password'} name="account-password-confirmation" autoComplete="new-password" required minLength={8} value={confirmation} disabled={!ready||busy} onChange={event=>setConfirmation(event.target.value)}/><button type="button" aria-label={showConfirmation ? 'Ocultar confirmação de senha' : 'Mostrar confirmação de senha'} disabled={busy} onClick={()=>setShowConfirmation(!showConfirmation)}>{showConfirmation ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}</button></div></div>
+          <div className="ds-campo"><label htmlFor="entry-confirmation">Confirme a senha</label><div className="entry-password"><input id="entry-confirmation" enterKeyHint="done" autoCapitalize="none" autoCorrect="off" spellCheck={false} type={showConfirmation ? 'text' : 'password'} name="account-password-confirmation" autoComplete="new-password" required minLength={8} value={confirmation} disabled={!ready||busy} onChange={event=>setConfirmation(event.target.value)}/><button type="button" aria-label={showConfirmation ? 'Ocultar confirmação de senha' : 'Mostrar confirmação de senha'} disabled={busy} onClick={()=>setShowConfirmation(!showConfirmation)}>{showConfirmation ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}</button></div></div>
           <small id="entry-password-help">Use pelo menos 8 caracteres. Você pode colar uma senha do seu gerenciador.</small>{confirmation&&confirmation!==password&&<small role="status">As senhas ainda não coincidem.</small>}
         </>}
         {accessMode==='login'&&<a className="restore-workspace-back entry-recovery-link" href="/?progresso=recuperar">Esqueci minha senha</a>}
-        <button type="submit" disabled={!ready||busy||!!userId||!validAccountAccess(accessMode,email,password,confirmation)}>{busy&&<LoaderCircle className="entry-spinner" size={18} aria-hidden="true" />}{!ready ? 'Preparando acesso…' : busy ? 'Aguarde…' : accessMode==='signup'?'Criar minha conta':'Entrar'}</button>
+        <button type="submit" className="ds-botao" data-tipo="primario" disabled={!ready||busy||!!userId||!validAccountAccess(accessMode,email,password,confirmation)}>{busy&&<LoaderCircle className="entry-spinner" size={18} aria-hidden="true" />}{!ready ? 'Preparando acesso…' : busy ? 'Aguarde…' : accessMode==='signup'?'Criar minha conta':'Entrar'}</button>
       </form>
-          {showResend&&<div className="account-resend"><button type="button" className="restore-workspace-secondary" disabled={!ready||busy||!!userId||!validAccountEmail(email)} onClick={resend}>Reenviar confirmação de e-mail</button><small>Confira também a caixa de spam.</small></div>}
+          {showResend&&<div className="account-resend"><button type="button" className="restore-workspace-secondary ds-botao" data-tipo="secundario" disabled={!ready||busy||!!userId||!validAccountEmail(email)} onClick={resend}>Reenviar confirmação de e-mail</button><small>Confira também a caixa de spam.</small></div>}
           {authSource==='email'&&authErrorBlock}
         </div></div></div>
         {accessMode==='login'?<p className="account-switch">Não tem conta? <button type="button" className="account-link-button" disabled={!ready||busy} onClick={()=>switchMode('signup')}>Criar conta com e-mail</button></p>:<p className="account-switch">Já tem conta? <button type="button" className="account-link-button" disabled={!ready||busy} onClick={()=>switchMode('login')}>Entrar</button></p>}
       </div>
     </section>
-    {view && <section key={step} className="account-step ds-pane acesso-cartao" {...luzDoDedo} data-step={step} aria-labelledby={userId ? undefined : 'account-step-title'} aria-label={userId ? view.title : undefined}>
-      {!userId && <h2 id="account-step-title">{view.title}</h2>}
+    {view && <section key={step} className="account-step ds-moldura acesso-cartao" {...luzDoDedo} data-step={step} aria-labelledby={userId ? undefined : 'account-step-title'} aria-label={userId ? view.title : undefined}>
+      {!userId && <h2 id="account-step-title" className="ds-titulo-ornado">{view.title}</h2>}
       {view.body}
       {userId && <div className="account-step-footer">
         <button type="button" className="account-link-button" disabled={!ready||busy} onClick={()=>closeAccess()}>Sair desta conta</button>
