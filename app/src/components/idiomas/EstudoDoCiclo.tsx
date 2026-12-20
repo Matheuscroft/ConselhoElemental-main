@@ -10,7 +10,6 @@ import { proximoTopico } from '@/lib/idiomas/torre';
 import { useMapas } from '@/lib/idiomas/useMapas';
 import { sequenciaDe } from '@/stores/app/idiomas';
 import { useAppStore } from '@/stores/appStore';
-import '@/pages/repouso.css';
 import '@/pages/idiomas.css';
 
 /** Em Ciclos, o ciclo de estudo mostra o idioma da vez e o próximo tópico, deixa trocar e, depois da sessão, pergunta o que foi estudado. */

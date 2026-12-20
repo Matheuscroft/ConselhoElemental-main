@@ -13,12 +13,13 @@ import { useAppStore } from '@/stores/appStore';
 import { formatEarthXp } from '@/lib/workout/native-reward-preview';
 import { calculateEstimatedDuration } from '@/lib/workout/workout-duration';
 import { getWorkoutPresentation, getExercisePresentation } from '@/lib/workout/workout-focus';
-import { FitnessButton, FitnessCard, FitnessCategoryGrid, FitnessEmptyState, FitnessPageShell } from '@/components/fitness-kit';
+import { FitnessButton, FitnessCategoryGrid, FitnessPageShell } from '@/components/fitness-kit';
 import { ModalidadeHeroi } from '@/components/fitness-kit/modalidade-heroi';
 import { elementoDaModalidade } from '@/components/fitness-kit/treinos-elementos';
 import type { ElementoId } from '@/lib/design/palette';
 import '@/components/fitness-kit/treino-cartao-uau.css';
 import '@/components/fitness-kit/plano-uau.css';
+import '@/components/fitness-kit/treinos-guia.css';
 import { PlanoSemana } from '@/components/fitness-kit/plano-semana';
 import { FitnessEmbeddedContext } from '@/components/fitness-kit/FitnessEmbeddedContext';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -77,7 +78,7 @@ function TemplateCard({ template, catalog, element, index = 0 }: { template: Wor
   const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
   const totalMinutos = calculateEstimatedDuration(template.exercises);
   const acao = (rotulo: string, icone: ReactNode, onClick: () => void, extra: { destrutiva?: boolean; ativa?: boolean; desabilitada?: boolean } = {}) => <button type="button" className="tc-acao" data-destrutiva={extra.destrutiva ? '' : undefined} data-ativa={extra.ativa ? '' : undefined} disabled={extra.desabilitada} onClick={onClick}>{icone}<span>{rotulo}</span></button>;
-  return <FitnessCard luz data-element={element} style={{ '--i': index + 3 } as CSSProperties} className="mo-cartao tc-cartao space-y-4 p-5">
+  return <article data-element={element} style={{ '--i': index + 3 } as CSSProperties} className="mo-cartao tc-cartao tg-linha space-y-4">
     <h3 className="font-sans"><button type="button" aria-expanded={expanded} aria-controls={`template-content-${template.id}`} onClick={() => setExpanded((value) => !value)} className="tc-cabeca"><span className="tc-icone"><FitnessGlyph name={focus.icon} size={28} label={focus.label} /></span><span className="tc-titulo"><span className="tc-nome">{template.name}</span><span className="tc-chips"><span className="tc-chip">{plural(template.exercises.length, 'exercício', 'exercícios')}</span><span className="tc-chip">{plural(series, 'série', 'séries')}</span><span className="tc-chip">~{totalMinutos} min</span>{template.scheduledAt && <span className="tc-chip" data-destaque="">Planejado {new Date(template.scheduledAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</span>}</span></span><ChevronDown size={20} aria-hidden="true" className="tc-seta" data-aberto={expanded ? '' : undefined} /></button></h3>
     {reward && <div className="tc-recompensa"><ElementalXpBadge value={formatEarthXp(reward.earthXp)} element="terra" /><span className="tc-recompensa-nota">estimativa por sessão</span></div>}
     <LembreteNoTreino templates={[template]} />
@@ -113,7 +114,7 @@ function TemplateCard({ template, catalog, element, index = 0 }: { template: Wor
     <DialogoAlerta open={confirmDelete} onOpenChange={setConfirmDelete} titulo="Excluir este treino?" descricao={`“${template.name}” será removido da biblioteca e das sequências que o utilizam. Sessões em andamento e o histórico de treinos realizados serão preservados.`} cancelar="Manter treino" confirmar="Excluir treino" onConfirm={() => { deleteTemplate(template.id); toast.success('Treino excluído da biblioteca.'); }} />
     {editing && <NativeTemplateDialog template={template} catalog={catalog} modality={template.modality} onClose={() => setEditing(false)} />}
     {cycleOpen && <MakeCycleModal template={template} onClose={() => setCycleOpen(false)} />}
-  </FitnessCard>;
+  </article>;
 }
 
 export function FitnessRoot() {
@@ -204,8 +205,8 @@ export function FitnessRoot() {
         <TabsList aria-label="Seções de Exercício Físico" data-ativa={tab} className="ds-abas-guia">
           {([['workouts', 'Treinos'], ['history', 'Histórico'], ['body', 'Corpo'], ['health', 'Saúde']] as const).map(([value, label]) => <TabsTrigger key={value} value={value} onClick={() => { if (value === 'workouts' && tab === 'workouts') selectTab(value); }}>{label}</TabsTrigger>)}
         </TabsList>
-        <TabsContent value="workouts" className="mt-6 space-y-8 pb-12">
-            {active && <FitnessCard className="border border-fitness-primary/30 p-5"><div className="flex items-center gap-2 text-fitness-primary"><Play size={17} /><p className="font-medium">Sessão em andamento</p></div><p className="mt-2 break-words text-lg font-semibold">{active.nameSnapshot}</p><FitnessButton size="md" className="mt-4 w-full" onClick={() => navigate(`/fitness/ativo/${active.id}`)}>Retomar treino</FitnessButton></FitnessCard>}
+        <TabsContent value="workouts" className="tg mt-6 space-y-8 pb-12">
+            {active && <section aria-labelledby="fitness-sessao-ativa" className="ds-moldura"><h2 id="fitness-sessao-ativa" className="ds-titulo-ornado">Sessão em andamento</h2><p className="tg-nome-ativo">{active.nameSnapshot}</p><FitnessButton size="md" className="mt-4 w-full" onClick={() => navigate(`/fitness/ativo/${active.id}`)}><Play size={17} aria-hidden="true" />Retomar treino</FitnessButton></section>}
           {!modality && <>
             <PlanoSemana onExplorar={() => {
               modalitiesHeadingRef.current?.focus({ preventScroll: true });
@@ -215,34 +216,30 @@ export function FitnessRoot() {
               modalitiesHeadingRef.current?.focus({ preventScroll: true });
               modalitiesHeadingRef.current?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
             }} />
-            <section aria-labelledby="fitness-modalities-heading" className="space-y-4">
-              <div>
-                <h2 id="fitness-modalities-heading" ref={modalitiesHeadingRef} tabIndex={-1} className="tr-secao-titulo scroll-mt-6 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-fitness-primary">Explorar modalidades</h2>
-                <p className="tr-secao-subtitulo">Cada caminho tem a luz de um elemento. Escolha o seu.</p>
-              </div>
+            <section aria-labelledby="fitness-modalities-heading" className="ds-moldura">
+              <h2 id="fitness-modalities-heading" ref={modalitiesHeadingRef} tabIndex={-1} className="ds-titulo-ornado scroll-mt-6 outline-none focus-visible:ring-2 focus-visible:ring-fitness-primary">Explorar modalidades</h2>
+              <p className="tg-subtitulo">Cada caminho tem a luz de um elemento. Escolha o seu.</p>
               <FitnessCategoryGrid options={availableModalities} selectedId={null} ariaLabel="Modalidades de exercício físico" onSelect={(id) => updateParam('modalidade', id)} />
             </section>
           </>}
           {modality && <ModalidadeHeroi ref={createButtonRef} id={modality.id} label={modality.label} icon={modality.icon} exercicios={selectedCatalog.length} treinos={selectedTemplates.length} onCriar={() => { setPresetId(undefined); setCreateOpen(true); }} />}
           {modality && <>
-            <section aria-labelledby="fitness-modality-templates" className="mo-secao space-y-4" style={{ '--i': 2 } as CSSProperties}>
-              <div className="tr-meus-cab"><h2 id="fitness-modality-templates" className="tr-secao-titulo">Meus treinos <span className="tr-meus-contagem">{selectedTemplates.length}</span></h2></div>
+            <section aria-labelledby="fitness-modality-templates" className="mo-secao ds-moldura" style={{ '--i': 2 } as CSSProperties}>
+              <h2 id="fitness-modality-templates" className="ds-titulo-ornado">Meus treinos <span className="tr-meus-contagem">{selectedTemplates.length}</span></h2>
               {selectedTemplates.map((template, index) => <TemplateCard key={template.id} template={template} catalog={selectedCatalog} element={elementoDaModalidade(modality.id)} index={index} />)}
-              {!selectedTemplates.length && <FitnessEmptyState
-                element={elementoDaModalidade(modality.id)}
-                title={`Seu primeiro treino de ${modality.label}`}
-                message="Escolha exercícios desta modalidade e monte um treino só seu. Cada série que você fizer fica selada para você."
-                action={<FitnessButton size="md" variant="secondary" className="w-full max-w-xs" onClick={() => {
+              {!selectedTemplates.length && <div className="ds-convite" role="group" aria-label={`Seu primeiro treino de ${modality.label}`} data-element={elementoDaModalidade(modality.id)}>
+                <span className="ds-convite-medalhao" aria-hidden="true"><modality.icon /></span>
+                <h3>{`Seu primeiro treino de ${modality.label}`}</h3>
+                <p>Escolha exercícios desta modalidade e monte um treino só seu. Cada série que você fizer fica selada para você.</p>
+                <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => {
                   catalogHeadingRef.current?.focus({ preventScroll: true });
                   catalogHeadingRef.current?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-                }}>Explorar o catálogo</FitnessButton>}
-              />}
+                }}>Explorar o catálogo</button>
+              </div>}
             </section>
-            <section aria-labelledby="fitness-modality-catalog" className="mo-secao space-y-4" style={{ '--i': 2 } as CSSProperties}>
-              <div>
-                <h2 id="fitness-modality-catalog" ref={catalogHeadingRef} tabIndex={-1} className="tr-secao-titulo scroll-mt-6 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-fitness-primary">Catálogo</h2>
-                <p className="tr-secao-subtitulo">Exercícios de {modality.label}</p>
-              </div>
+            <section aria-labelledby="fitness-modality-catalog" className="mo-secao ds-moldura" style={{ '--i': 2 } as CSSProperties}>
+              <h2 id="fitness-modality-catalog" ref={catalogHeadingRef} tabIndex={-1} className="ds-titulo-ornado scroll-mt-6 outline-none focus-visible:ring-2 focus-visible:ring-fitness-primary">Catálogo</h2>
+              <p className="tg-subtitulo">Exercícios de {modality.label}</p>
               <MuscleExerciseCatalog key={modality.id} icon={CATEGORY_ICONS[modality.id]} element={elementoDaModalidade(modality.id)} exercises={selectedCatalog} onSelect={setDetail} />
             </section>
           </>}

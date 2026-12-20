@@ -78,10 +78,6 @@
 .atelie-folha-corpo { padding: 0 16px 20px; }
 .atelie-relogio { display: grid; justify-items: center; gap: 8px; }
 .atelie-relogio [role="timer"] { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-gigante); line-height: 1; font-variant-numeric: tabular-nums; }
-.atelie-atividades { display: flex; flex-wrap: wrap; gap: 8px; }
-.atelie-atividade { min-height: 40px; padding: 6px 14px; border: 1px solid rgb(var(--el-muted) / .35); border-radius: 999px; background: none; color: inherit; font-size: var(--ds-text-small); cursor: pointer; }
-.atelie-atividade[aria-checked="true"] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .14); color: rgb(var(--el-gold)); }
-.atelie-atividade:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 fieldset.ds-campo { margin: 0; padding: 0; border: 0; }
 fieldset.ds-campo > legend { margin-bottom: 8px; font-size: var(--ds-text-small); }
 .atelie-opcional > summary { cursor: pointer; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }

@@ -2,7 +2,6 @@ import React, { useId, useMemo, useState } from 'react';
 import { BODY_MEASUREMENT_FIELDS } from '@/components/workout';
 import { medidaPadrao, medidasComDados, serieDaMedida, variacao, type ChaveMedida } from '@/lib/fitness/corpo-evolucao';
 import type { BodyMeasurement } from '@/types/workout';
-import { FitnessButton } from './FitnessButton';
 import { SaudePainel, SaudeNumeroVivo } from './saude-painel';
 import { SaudeVazio } from './saude-vazio';
 import { TrendAreaChart } from './TrendAreaChart';
@@ -56,7 +55,7 @@ export const CorpoEvolucao: React.FC<CorpoEvolucaoProps> = ({ history, color, or
             element="terra"
             title={`A curva de ${nome.toLowerCase()} começa aqui`}
             text={`Registre pelo menos duas avaliações com ${nome.toLowerCase()} para acompanhar sua evolução.`}
-            action={<FitnessButton size="md" variant="secondary" onClick={onRecord}>Registrar avaliação</FitnessButton>}
+            action={<button type="button" className="ds-botao" onClick={onRecord}>Registrar avaliação</button>}
           />
         </>
       )}

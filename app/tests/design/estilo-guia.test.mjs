@@ -18,6 +18,10 @@ const FORA_DO_GUIA = new Set([
   'Chakras.tsx', 'Oraculo.tsx', // topo próprio, aprovado em 19/12/2026
   'temporal/TemporalLayout.tsx', 'fitness/FitnessRoot.tsx', // moldura de rotas, o conteúdo vem das páginas filhas
   'Lua.tsx', // capa de aba; as molduras do guia vêm de LuaPalco (components/cycles/ceu)
+  'YogaPoseDetail.tsx', 'CalisteniaExerciseDetail.tsx', 'fitness/WorkoutPreview.tsx', // só redirecionam para os Treinos
+  'Yoga.tsx', 'Calistenia.tsx', // páginas antigas sem rota; as modalidades vivem em /treinos
+  'fitness/WorkoutSummary.tsx', // as molduras vêm de WorkoutSummaryView (components/fitness-kit)
+  'fitness/HealthInsights.tsx', // as molduras vêm dos painéis da Saúde (saude-painel, corpo-trabalhado)
   'Invocar.tsx', // assistente em folha; o guia vem do escopo .invocar-pagina em invocation.css
   'CriarPersonagem.tsx', 'ElementalPreview.tsx', 'Onboarding.tsx', 'Orbitas.tsx', // cenas, não módulos
 ]);
@@ -26,14 +30,7 @@ const FORA_DO_GUIA = new Set([
  * Ainda no padrão antigo, na fila do redesenho. Esta lista só encolhe:
  * ao passar uma tela para o guia, tire-a daqui (o teste avisa).
  */
-const AINDA_NO_PADRAO_ANTIGO = new Set([
-  'Calistenia.tsx', 'CalisteniaExerciseDetail.tsx', 'Corpo.tsx',
-  'Yoga.tsx', 'YogaPoseDetail.tsx',
-  // Subpastas, que o teste passou a ver em 19/12/2026.
-  'fitness/ActiveFitnessSession.tsx', 'fitness/HealthDashboard.tsx', 'fitness/HealthInsights.tsx',
-  'fitness/HealthWeeklySummary.tsx', 'fitness/NativeWorkoutPreview.tsx', 'fitness/WorkoutHistory.tsx',
-  'fitness/WorkoutPreview.tsx', 'fitness/WorkoutSummary.tsx',
-]);
+const AINDA_NO_PADRAO_ANTIGO = new Set([]);
 
 const temTopoDeGuia = (texto) => /ds-topo-guia|ds-moldura/.test(texto);
 

@@ -24,7 +24,7 @@ export const SaudeMetrica: React.FC<SaudeMetricaProps> = ({ title, value, emptyT
   const arrived = useChegadaSaude(ref, arrivalKey);
 
   return (
-    <article ref={ref} data-luz="" data-chegou={arrived} className="saude-metrica ds-pane saude-entra" style={{ '--ordem': order } as CSSProperties}>
+    <article ref={ref} data-chegou={arrived} className="saude-metrica saude-entra" style={{ '--ordem': order } as CSSProperties}>
       {value && !emptyText && <strong className="saude-metrica-valor"><SaudeNumeroVivo number={value} arrived={arrived} /></strong>}
       <h3 className="saude-metrica-titulo">{title}</h3>
       {emptyText ? (

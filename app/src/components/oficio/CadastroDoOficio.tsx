@@ -155,17 +155,17 @@ export function CadastroDoOficio({ editando, aoSalvar, aoCancelar }: { editando?
     <div className="oficio-campo ds-campo"><span>Modalidade</span>
       <Seletor forma="trilho" rotulo="Modalidade" value={modalidade} onChange={valor => setModalidade(valor as Modalidade)} opcoes={MODALIDADES.map(([valor, nome]) => ({ valor, rotulo: nome }))} /></div>
     {modalidade === 'hibrido' && <fieldset className="oficio-dias"><legend>Dias presenciais</legend>
-      {DIAS.map((nome, dia) => <button key={nome} type="button" className="ds-elo" aria-label={nome} aria-pressed={presenciais.includes(dia)} onClick={() => setPresenciais(atual => atual.includes(dia) ? atual.filter(item => item !== dia) : [...atual, dia])}>{nome.slice(0, 3)}</button>)}
+      <div className="ds-fichas ds-fichas--linha">{DIAS.map((nome, dia) => <button key={nome} type="button" aria-label={nome} aria-pressed={presenciais.includes(dia)} onClick={() => setPresenciais(atual => atual.includes(dia) ? atual.filter(item => item !== dia) : [...atual, dia])}>{nome.slice(0, 3)}</button>)}</div>
     </fieldset>}
 
     <fieldset className="oficio-dias"><legend>Natureza do trabalho (uma ou duas)</legend>
-      {NATUREZAS.map(natureza => <button key={natureza.id} type="button" className="ds-elo" aria-pressed={naturezas.includes(natureza.id)} onClick={() => alternarNatureza(natureza.id)}>{natureza.nome}</button>)}
+      <div className="ds-fichas ds-fichas--linha">{NATUREZAS.map(natureza => <button key={natureza.id} type="button" aria-pressed={naturezas.includes(natureza.id)} onClick={() => alternarNatureza(natureza.id)}>{natureza.nome}</button>)}</div>
       <small className="oficio-dica">A natureza só divide os pontos entre as áreas (70/30 com uma, 60/25/15 com duas). Não soma pontos.</small>
     </fieldset>
 
     <fieldset className="oficio-dias"><legend>Esforço do ofício</legend>
-      {ESFORCOS.map((nome, indice) => <button key={nome} type="button" className="ds-elo" aria-pressed={esforco === indice + 1} onClick={() => setEsforco(indice + 1)}>
-        {nome}<small> · {Math.round(PONTOS_POR_HORA * EFFORT_MULTIPLIERS[indice + 1] * 10) / 10} pts/h</small></button>)}
+      <div className="ds-fichas ds-fichas--linha">{ESFORCOS.map((nome, indice) => <button key={nome} type="button" aria-pressed={esforco === indice + 1} onClick={() => setEsforco(indice + 1)}>
+        {nome}<small> · {Math.round(PONTOS_POR_HORA * EFFORT_MULTIPLIERS[indice + 1] * 10) / 10} pts/h</small></button>)}</div>
       <small className="oficio-dica">O catálogo sugere, você muda. Vale a partir de agora e não se escolhe a cada dia.</small>
     </fieldset>
 

@@ -45,7 +45,6 @@
 
 /* ---------- Recordes na aba Historico ---------- */
 .hr-secao { display: grid; gap: 10px; min-inline-size: 0; }
-.hr-secao > h2 { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; color: rgb(var(--el-text)); }
 .hr-trilho {
   display: grid; grid-auto-flow: column; grid-auto-columns: min(82%, 19rem); gap: 12px;
   margin: 0; padding: 2px 2px 6px; list-style: none;
@@ -56,8 +55,8 @@
 .hr-trilho > li { scroll-snap-align: start; min-inline-size: 0; }
 .hr-trilho:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; }
 .hr-cartao {
-  position: relative; display: grid; gap: 10px; block-size: 100%; padding: 14px; overflow: hidden;
-  border-radius: var(--ds-raio-runa);
+  position: relative; display: grid; gap: 10px; block-size: 100%; padding: 4px 0 4px 14px; overflow: hidden;
+  border-radius: 0; border-inline-start: 1px solid color-mix(in srgb, var(--elem-acento, rgb(var(--el-gold))) 45%, transparent);
 }
 .hr-cabeca h3 { min-inline-size: 0; }
 .hr-cabeca { flex-wrap: wrap; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-block-size: 44px; }
@@ -70,9 +69,7 @@
 .hr-numeros dd { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-title); line-height: 1.1; font-variant-numeric: tabular-nums; color: rgb(var(--el-text)); }
 .hr-numeros dd small { font-family: var(--ds-font-body); font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 .hr-rodape { margin: 0; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
-.hr-vazio { display: flex; align-items: center; gap: 12px; min-block-size: 44px; padding: 14px; border-radius: var(--ds-raio-runa); }
-.hr-vazio > svg { flex: none; color: rgb(var(--el-gold)); }
-.hr-vazio p { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.hr-vazio { min-block-size: 44px; padding: 8px 0 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .hr-trilho { scroll-behavior: auto; }
@@ -102,7 +99,7 @@
 /* ---------- Padrao atual: uma luz por cartao, sem caixas dentro da caixa, linha de fatos ---------- */
 /* One record card takes the whole row; several keep the snapping rail. */
 .hr-trilho:has(> li:only-child) { grid-auto-columns: 100%; }
-.hr-cartao { padding: 16px; }
+.hr-cartao { padding: 4px 0 4px 14px; }
 .hr-cabeca h3 { font-variant-caps: small-caps; letter-spacing: .02em; }
 .hr-rodape { padding-block-start: 10px; border-block-start: 1px solid rgb(255 255 255 / .09); }
 /* The history block in the exercise sheet: figures sit on the section, not in boxes of their own. */

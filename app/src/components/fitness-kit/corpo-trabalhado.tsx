@@ -159,10 +159,10 @@ export function CorpoTrabalhado({ order = 3 }: { order?: number }) {
       {() => (
         <div className="ct" style={{ '--ct-cor': luz.acento } as CSSProperties}>
           <div className="ct-controles">
-            <div className="saude-alternador" role="radiogroup" aria-label="Período">
+            <div className="saude-alternador abas-guia-radio" role="radiogroup" aria-label="Período">
               {(['week', 'month'] as const).map((opcao) => <button key={opcao} type="button" role="radio" aria-checked={periodo === opcao} onClick={() => setPeriodo(opcao)}>{opcao === 'week' ? 'Semana' : 'Mês'}</button>)}
             </div>
-            <div className="saude-alternador" role="radiogroup" aria-label="Tipo de treino">
+            <div className="saude-alternador abas-guia-radio" role="radiogroup" aria-label="Tipo de treino">
               {ABAS_DO_CORPO.map((opcao) => <button key={opcao} type="button" role="radio" aria-checked={aba === opcao} onClick={() => { setAba(opcao); setEscolhido(null); }}>{NOME_DA_ABA[opcao]}</button>)}
             </div>
           </div>
@@ -182,7 +182,7 @@ export function CorpoTrabalhado({ order = 3 }: { order?: number }) {
           <p className="ct-nota ct-nota-legenda">Os níveis são relativos ao músculo mais trabalhado {noPeriodo}: até um terço dele é pouco, acima de dois terços é muito. Não é meta.</p>
 
           {escolhidoLeitura && <section className="ct-detalhe" aria-live="polite" aria-label={`Exercícios que contaram para ${MUSCLE_LABELS[escolhidoLeitura.musculo]}`}>
-            <h4>{MUSCLE_LABELS[escolhidoLeitura.musculo]}</h4>
+            <h3>{MUSCLE_LABELS[escolhidoLeitura.musculo]}</h3>
             <p className="ct-nota">{descricao(escolhidoLeitura)}</p>
             {exerciciosDoEscolhido.length > 0 && <ul>
               {exerciciosDoEscolhido.map(([nome, valor]) => <li key={nome}><span>{nome}</span><span>{quantidade(valor, aba)}</span></li>)}
@@ -191,7 +191,7 @@ export function CorpoTrabalhado({ order = 3 }: { order?: number }) {
 
           <div className="ct-listas">
             <section aria-label="Mais trabalhados">
-              <h4>Mais trabalhados</h4>
+              <h3>Mais trabalhados</h3>
               {mais.length ? <ol>{mais.map((l) => <li key={l.musculo}>
                 <button type="button" onClick={() => tocar(l.musculo)} aria-pressed={escolhido === l.musculo}>
                   <span>{MUSCLE_LABELS[l.musculo]}</span><span>{quantidade(l.valor, aba)} · {Math.round(l.fatia)}%</span>
@@ -199,7 +199,7 @@ export function CorpoTrabalhado({ order = 3 }: { order?: number }) {
               </li>)}</ol> : <p className="ct-nota">Nada {noPeriodo} ainda.</p>}
             </section>
             <section aria-label="Pouco ou nada">
-              <h4>Pouco ou nada</h4>
+              <h3>Pouco ou nada</h3>
               {poucos.length ? <ul>{poucos.map((l) => <li key={l.musculo}>
                 <button type="button" onClick={() => tocar(l.musculo)} aria-pressed={escolhido === l.musculo}>
                   <span>{MUSCLE_LABELS[l.musculo]}</span><span>{l.valor > 0 ? quantidade(l.valor, aba) : l.ultima == null ? SEM_ULTIMA_VEZ.toLowerCase() : `última vez ${quando(l.ultima, hoje)}`}</span>

@@ -17,9 +17,9 @@ interface SaudeVazioProps {
 export const SaudeVazio: React.FC<SaudeVazioProps> = ({ element, title, text, action, compact = false }) => {
   const id = useId();
   return (
-    <div className="saude-vazio" data-compacto={compact || undefined} role="group" aria-labelledby={id}>
-      <span className="saude-vazio-sigilo" aria-hidden="true">
-        <SeloElemental element={element} size="vazio" diametro={compact ? 44 : 56} decorativo />
+    <div className="saude-vazio ds-convite" data-compacto={compact || undefined} role="group" aria-labelledby={id}>
+      <span className="saude-vazio-sigilo ds-convite-medalhao" aria-hidden="true">
+        <SeloElemental element={element} size="vazio" diametro={40} decorativo />
       </span>
       <h3 id={id}>{title}</h3>
       <p>{text}</p>

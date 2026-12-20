@@ -20,7 +20,8 @@
 
 .oficio-avaliacao { display: grid; gap: 8px; margin-top: 12px; padding: 12px; border-radius: 12px; border: 1px dashed rgb(var(--el-muted) / .45); }
 .oficio-avaliacao h3 { margin: 0; font-size: var(--ds-text-lead); }
-.oficio-avaliacao fieldset, .oficio-dias { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+.oficio-avaliacao fieldset { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+.oficio-dias { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; min-inline-size: 0; }
 .oficio-avaliacao legend, .oficio-dias legend { padding: 0; margin-bottom: 6px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 
 .oficio-form { display: grid; gap: 12px; max-inline-size: 640px; }
@@ -32,13 +33,9 @@
 .oficio-campo { display: grid; gap: 4px; min-inline-size: 0; font-size: var(--ds-text-small); }
 .oficio-campo > .hora-ficha, .oficio-form label > .hora-ficha { justify-self: start; }
 .oficio-dia-e-hora { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
-/* Escolhas que se marcam (natureza, esforço, dias presenciais): fichas, a marcada em latão. */
-.oficio-dias .ds-elo, .oficio-atalhos .ds-elo, .oficio-sugestoes .ds-elo { min-block-size: 40px; padding: 6px 14px; border: 1px solid rgb(var(--el-muted) / .28); border-radius: 12px;
+/* Natureza, esforço e dias presenciais usam ds-fichas--linha (elemental-blocos.css). Atalhos e sugestões seguem como elos em casa. */
+.oficio-atalhos .ds-elo, .oficio-sugestoes .ds-elo { min-block-size: 40px; padding: 6px 14px; border: 1px solid rgb(var(--el-muted) / .28); border-radius: 12px;
   color: rgb(var(--el-text)); font-size: var(--ds-text-small); background: rgb(var(--el-canvas) / .35); }
-.oficio-dias .ds-elo small { color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
-.oficio-form .oficio-dias .ds-elo[aria-pressed='true'] { color: #1b1508; font-weight: 600; background: linear-gradient(180deg, #f3dc97, #c59a46); border-color: #f3dc97; }
-.oficio-form .oficio-dias .ds-elo[aria-pressed='true'] small { color: rgb(27 21 8 / .7); }
-.oficio-dias .oficio-dica { flex-basis: 100%; }
 .oficio-par { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
 .oficio-marca { display: inline-flex !important; grid-auto-flow: column; align-items: center; gap: 10px !important; min-block-size: 44px; }
 .oficio-marca input { inline-size: 18px !important; block-size: 18px; min-block-size: 0 !important; padding: 0; }

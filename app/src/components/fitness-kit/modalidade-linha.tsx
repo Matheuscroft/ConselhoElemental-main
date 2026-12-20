@@ -23,10 +23,8 @@ interface ModalidadeLinhaProps {
  * element comes from the catalogue around it (`data-element` on an ancestor).
  */
 export function ModalidadeLinha({ icon: Icon, title, subtitle, nivel, ariaLabel, onClick, index = 0 }: ModalidadeLinhaProps) {
-  return <button type="button" onClick={onClick} aria-label={ariaLabel} data-luz="" style={{ '--i': Math.min(index, 8) } as CSSProperties} className="mo-linha ds-pane">
-    <span className="mo-luz-brilho" aria-hidden="true" />
-    <span className="mo-luz-borda" aria-hidden="true" />
-    <span className="mo-linha-icone" aria-hidden="true"><Icon size={26} strokeWidth={1.6} /></span>
+  return <button type="button" onClick={onClick} aria-label={ariaLabel} style={{ '--i': Math.min(index, 8) } as CSSProperties} className="mo-linha">
+    <span className="mo-linha-icone ds-slot" aria-hidden="true"><Icon size={26} strokeWidth={1.6} /></span>
     <span className="mo-linha-texto">
       <span title={title} className="mo-linha-nome">{title}</span>
       {(nivel || subtitle) && <span className="mo-linha-meta">

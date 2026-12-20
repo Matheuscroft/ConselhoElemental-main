@@ -5,6 +5,8 @@ import { conclusoesDoApp, elementoDaSemana } from '@/lib/momentos/elemento-da-se
 import { useAppStore } from '@/stores/appStore';
 import { vidroVivo } from '@/lib/design/vidro-vivo';
 import { LUZ_PADRAO, SaudeLuzContext, type SaudeLuz } from './saude-luz';
+import './saude-uau.css';
+import './saude-guia.css';
 
 /** Which Health views were already staged, per opening of the app. */
 const vistas = new Set<string>();

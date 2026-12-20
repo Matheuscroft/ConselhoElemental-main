@@ -60,11 +60,11 @@ const BodyContent: React.FC<{ embedded: boolean }> = ({ embedded }) => {
     <>
       {!embedded && <FitnessHeader title="Meu corpo" onBack={() => navigate('/treinos/insights')} backLabel="Voltar para Saúde" />}
       <div className={embedded ? 'saude-pilha' : 'saude-pilha saude-pilha-pagina'}>
-        <BodyMetricsCard glass metrics={metrics} measuredAt={latest?.measuredAt} extraIds={extraFields.map((field) => String(field.key))} onRecord={() => setDialogOpen(true)} />
+        <BodyMetricsCard metrics={metrics} measuredAt={latest?.measuredAt} extraIds={extraFields.map((field) => String(field.key))} onRecord={() => setDialogOpen(true)} />
 
         {extraFields.length > 0 && (
-          <section className="saude-extras ds-pane saude-entra" style={ordem(2)} aria-label="Outras medidas">
-            <h2 className="saude-secao">Outras medidas</h2>
+          <section className="saude-extras ds-moldura saude-entra" style={ordem(2)} aria-label="Outras medidas">
+            <h2 className="ds-titulo-ornado">Outras medidas</h2>
             <dl>
               {extraFields.map((field) => <div key={field.key} className="saude-extra">
                 <dt>{field.label}</dt>
@@ -77,13 +77,11 @@ const BodyContent: React.FC<{ embedded: boolean }> = ({ embedded }) => {
 
         <CorpoEvolucao order={3} history={history} color={luz.acento} onRecord={() => setDialogOpen(true)} />
 
-        <section aria-label="Histórico de avaliações">
-          <div className="saude-secao-linha saude-entra" style={ordem(4)}>
-            <h2 className="saude-secao">Avaliações</h2>
-            <small>{history.length} {history.length === 1 ? 'registro' : 'registros'}</small>
-          </div>
+        <section className="ds-moldura saude-entra" style={ordem(4)} aria-label="Histórico de avaliações">
+          <h2 className="ds-titulo-ornado">Avaliações</h2>
+          <p className="saude-contagem">{history.length} {history.length === 1 ? 'registro' : 'registros'}</p>
           {history.length === 0 ? (
-            <div className="ds-pane saude-vazio-painel saude-entra" style={ordem(5)}>
+            <div className="saude-vazio-painel">
               <SaudeVazio compact element="terra" title="Nenhuma avaliação ainda" text="Sua primeira avaliação, feita no cartão acima, vira a primeira runa desta lista." />
             </div>
           ) : (
@@ -91,7 +89,7 @@ const BodyContent: React.FC<{ embedded: boolean }> = ({ embedded }) => {
               {[...history].reverse().map((measurement, index) => {
                 const date = new Date(measurement.measuredAt);
                 return (
-                  <li key={measurement.id} className="saude-avaliacao ds-pane saude-entra" data-luz="" style={ordem(index + 5)}>
+                  <li key={measurement.id} className="saude-avaliacao" style={ordem(index + 5)}>
                     <div className="saude-avaliacao-cabeca">
                       <span className="saude-avaliacao-data" aria-hidden="true">
                         <b>{date.toLocaleDateString('pt-BR', { day: '2-digit' })}</b>
@@ -116,19 +114,17 @@ const BodyContent: React.FC<{ embedded: boolean }> = ({ embedded }) => {
           )}
         </section>
 
-        <details className="saude-detalhes ds-pane saude-entra" style={ordem(6)}>
-          <summary>Atividade de treino<ChevronDown aria-hidden="true" /></summary>
+        <details className="saude-detalhes ds-moldura saude-entra" style={ordem(6)}>
+          <summary><span className="ds-titulo-ornado">Atividade de treino</span><ChevronDown aria-hidden="true" /></summary>
           <RingsOverview variant="painel" metrics={rings} ariaLabel="Tempo de treino hoje e número de treinos nos últimos sete dias" arrivalKey="corpo-aneis" />
           <p className="saude-nota">Referências visuais: 60 minutos por dia e 3 treinos em 7 dias.</p>
         </details>
 
-        <section aria-label="Treinos recentes">
-          <div className="saude-secao-linha saude-entra" style={ordem(7)}>
-            <h2 className="saude-secao">Treinos recentes</h2>
-            <button type="button" className="saude-link" onClick={() => navigate('/treinos/historico')}>Ver histórico</button>
-          </div>
+        <section className="ds-moldura saude-entra" style={ordem(7)} aria-label="Treinos recentes">
+          <h2 className="ds-titulo-ornado">Treinos recentes</h2>
+          <button type="button" className="saude-link saude-link-moldura" onClick={() => navigate('/treinos/historico')}>Ver histórico</button>
           {recent.length === 0 ? (
-            <div className="ds-pane saude-vazio-painel saude-entra" style={ordem(8)}>
+            <div className="saude-vazio-painel">
               <SaudeVazio compact element="fogo" title="Nenhum treino concluído" text="Seus treinos concluídos aparecem aqui." />
             </div>
           ) : (

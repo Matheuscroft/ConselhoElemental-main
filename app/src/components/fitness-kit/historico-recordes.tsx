@@ -33,7 +33,7 @@ const Cartao: React.FC<{ modalidade: WorkoutExerciseCategory; r: RecordesDaModal
   if (r.maisSeries) itens.push(['Mais séries', <>{num(r.maisSeries.valor)}<small> séries</small></>]);
   itens.push(['Melhor sequência', <>{r.melhorSequenciaDeSemanas}<small> {r.melhorSequenciaDeSemanas === 1 ? 'semana' : 'semanas'}</small></>]);
   return (
-    <article className="hr-cartao ds-pane" data-element={elementoDaModalidade(modalidade)} aria-label={`Recordes de ${CATEGORY_LABELS[modalidade]}`}>
+    <article className="hr-cartao" data-element={elementoDaModalidade(modalidade)} aria-label={`Recordes de ${CATEGORY_LABELS[modalidade]}`}>
       <div className="hr-cabeca">
         <h3><Icone size={18} aria-hidden="true" />{CATEGORY_LABELS[modalidade]}</h3>
       </div>
@@ -54,11 +54,11 @@ export const RecordesDaAba: React.FC<Props> = ({ sessions, templates }) => {
     .sort((a, b) => b.r.treinos - a.r.treinos), [sessions, templates]);
 
   return (
-    <section className="hr-secao saude-entra" aria-labelledby="hr-titulo" style={{ '--ordem': 2 } as CSSProperties}>
-      <h2 id="hr-titulo">Recordes</h2>
+    <section className="hr-secao saude-entra ds-moldura" aria-labelledby="hr-titulo" style={{ '--ordem': 2 } as CSSProperties}>
+      <h2 id="hr-titulo" className="ds-titulo-ornado">Recordes</h2>
       {cartoes.length === 0 ? (
-        <div className="hr-vazio ds-pane">
-          <Trophy size={22} aria-hidden="true" />
+        <div className="hr-vazio ds-convite">
+          <span className="ds-convite-medalhao" aria-hidden="true"><Trophy /></span>
           <p>Conclua um treino para abrir seus recordes por modalidade.</p>
         </div>
       ) : (

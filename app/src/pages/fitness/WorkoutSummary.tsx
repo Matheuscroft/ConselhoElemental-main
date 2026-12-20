@@ -2,7 +2,7 @@ import { NativeSessionDetails } from '@/components/workout/NativeSessionDetails'
 import React, { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { FitnessButton, FitnessEmptyState, FitnessPageShell, WorkoutSummaryView } from '@/components/fitness-kit';
+import { FitnessPageShell, WorkoutSummaryView } from '@/components/fitness-kit';
 import { formatLongClock, formatTimeRange } from '@/lib/fitness-kit/format';
 import { CATEGORY_ICONS } from '@/lib/workout';
 import { useWorkoutStore } from '@/stores/workoutStore';
@@ -47,11 +47,10 @@ export const WorkoutSummary: React.FC = () => {
   if (!session) {
     return (
       <FitnessPageShell>
-        <FitnessEmptyState
-          className="mt-24"
-          message="Esta sessão não existe mais."
-          action={<FitnessButton size="md" onClick={() => navigate('/treinos')}>Voltar para Treinos</FitnessButton>}
-        />
+        <div className="ds-convite mt-24">
+          <p>Esta sessão não existe mais.</p>
+          <button type="button" className="ds-botao" data-tipo="primario" onClick={() => navigate('/treinos')}>Voltar para Treinos</button>
+        </div>
       </FitnessPageShell>
     );
   }

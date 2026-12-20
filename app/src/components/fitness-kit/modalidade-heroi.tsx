@@ -59,12 +59,10 @@ export const ModalidadeHeroi = forwardRef<HTMLButtonElement, ModalidadeHeroiProp
   const capa = capaDaModalidade(id);
   const [capaFalhou, setCapaFalhou] = useState(false);
   const comCapa = Boolean(capa) && !capaFalhou;
-  return <section aria-label={`Modalidade ${label}`} className="mo-heroi ds-pane" data-element={elemento} data-luz="" data-capa={comCapa ? '' : undefined} style={{ '--i': 0 } as CSSProperties}>
+  return <section aria-label={`Modalidade ${label}`} className="mo-heroi ds-moldura" data-element={elemento} data-capa={comCapa ? '' : undefined} style={{ '--i': 0 } as CSSProperties}>
     {comCapa && <span className="mo-heroi-capa" aria-hidden="true">
       <img src={capa} alt="" aria-hidden="true" width={1152} height={648} loading="eager" decoding="async" onError={() => setCapaFalhou(true)} />
     </span>}
-    <span className="mo-luz-brilho" aria-hidden="true" />
-    <span className="mo-luz-borda" aria-hidden="true" />
     <div className="mo-heroi-topo">
       <span className="mo-heroi-sigilo" aria-hidden="true">
         <svg className="mo-heroi-anel" viewBox="0 0 100 100" focusable="false">
@@ -74,7 +72,7 @@ export const ModalidadeHeroi = forwardRef<HTMLButtonElement, ModalidadeHeroiProp
         <Icon className="mo-heroi-icone" strokeWidth={1.55} />
       </span>
       <div className="mo-heroi-texto">
-        <p className="mo-heroi-caminho">{CAMINHO[elemento]}</p>
+        <h2 className="mo-heroi-caminho ds-titulo-ornado">{CAMINHO[elemento]}</h2>
         <p className="mo-heroi-descricao">{descricao}</p>
       </div>
     </div>

@@ -3,7 +3,7 @@ import React, { useContext, useMemo, useRef, useState, type CSSProperties } from
 import { History as HistoryIcon } from 'lucide-react';
 import { FitnessEmbeddedContext } from '@/components/fitness-kit/FitnessEmbeddedContext';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { FitnessButton, FitnessTopTabs, FitnessPageShell, WorkoutHistoryCard } from '@/components/fitness-kit';
+import { FitnessTopTabs, FitnessPageShell, WorkoutHistoryCard } from '@/components/fitness-kit';
 import '@/components/fitness-kit/saude-uau.css';
 import { SaudeCena } from '@/components/fitness-kit/saude-cena';
 import { useChegadaSaude } from '@/components/fitness-kit/saude-chegada';
@@ -24,7 +24,7 @@ const ResumoHistorico: React.FC<{ total: number; periodLabel: string }> = ({ tot
   const ref = useRef<HTMLElement>(null);
   const arrived = useChegadaSaude(ref, 'historico-resumo');
   return (
-    <section ref={ref} className="saude-resumo saude-vidro ds-pane material-vidro saude-entra" data-luz="" style={{ '--ordem': 1 } as CSSProperties} aria-label="Resumo do período">
+    <section ref={ref} className="saude-resumo" aria-label="Resumo do período">
       <span className="saude-resumo-sigilo" aria-hidden="true"><HistoryIcon strokeWidth={1.75} /></span>
       <div>
         <strong><SaudeNumeroVivo number={{ value: total, format: (value) => String(Math.round(value)) }} arrived={arrived} /></strong>
@@ -90,31 +90,31 @@ export const WorkoutHistory: React.FC = () => {
         />
 
         <div className="saude-pilha">
+         <section className="ds-moldura saude-entra" style={{ '--ordem': 1 } as CSSProperties} aria-label="Treinos do período">
+          <h2 className="ds-titulo-ornado">{periodLabel}</h2>
           {!hasAnyCompleted ? (
-            <div className="saude-vazio-painel saude-vidro ds-pane material-vidro saude-entra" style={{ '--ordem': 1 } as CSSProperties}>
+            <div className="saude-vazio-painel">
               <SaudeVazio
                 element="fogo"
                 title="Seu histórico começa no primeiro treino"
                 text={FITNESS_COPY.empty.history}
-                action={<FitnessButton variant="primary" onClick={() => navigate(startPath)}>Iniciar treino</FitnessButton>}
+                action={<button type="button" data-tipo="primario" className="ds-botao" onClick={() => navigate(startPath)}>Iniciar treino</button>}
               />
             </div>
           ) : (
             <ResumoHistorico total={items.length} periodLabel={periodLabel} />
           )}
 
-          {hasAnyCompleted && <RecordesDaAba sessions={nativeHistory} templates={templates} />}
-
           {items.length === 0 ? (hasAnyCompleted && (
-            <div className="ds-pane saude-vazio-painel saude-entra" style={{ '--ordem': 2 } as CSSProperties}>
+            <div className="saude-vazio-painel">
               <SaudeVazio
                 element="agua"
                 title={isMonthEmpty ? 'Este mês ainda está em branco' : 'Nada por aqui'}
                 text="Nenhum treino registrado neste período."
                 action={isMonthEmpty ? (
-                  <FitnessButton variant="primary" onClick={() => setShowAll(true)}>
+                  <button type="button" data-tipo="primario" className="ds-botao" onClick={() => setShowAll(true)}>
                     Ver todo o histórico
-                  </FitnessButton>
+                  </button>
                 ) : undefined}
               />
             </div>
@@ -137,6 +137,9 @@ export const WorkoutHistory: React.FC = () => {
               ))}
             </div>
           )}
+         </section>
+
+          {hasAnyCompleted && <RecordesDaAba sessions={nativeHistory} templates={templates} />}
         </div>
       </SaudeCena>
     </FitnessPageShell>

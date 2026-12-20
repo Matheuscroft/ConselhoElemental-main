@@ -52,13 +52,13 @@ export function NativeSessionDetails({ session, history, stars, onRate }: {
   const totalSets = session.exerciseResults.reduce((sum, exercise) => sum + exercise.sets.length, 0);
   const oneDecimal = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
   return <>
-    <section className="dg-bloco dg-avalia ds-pane" data-element={elemento} data-avaliado={stars ? '' : undefined} style={ordem(0)} aria-labelledby="dg-avalia-titulo">
-      <h3 id="dg-avalia-titulo" className="dg-bloco-titulo">Como foi este treino?</h3>
+    <section className="dg-bloco dg-avalia ds-moldura" data-element={elemento} data-avaliado={stars ? '' : undefined} style={ordem(0)} aria-labelledby="dg-avalia-titulo">
+      <h3 id="dg-avalia-titulo" className="dg-bloco-titulo ds-titulo-ornado">Como foi este treino?</h3>
       <div className="dg-estrelas"><StarRating variant="fitness" size={40} value={stars} onRate={onRate} /></div>
       <p className="dg-nota" role="status">{stars ? `${APOIO_ESTRELAS[stars]} · ${stars} de 5, salva.` : 'Toque nas estrelas: sua nota ajuda a calibrar os próximos treinos.'}</p>
     </section>
-    <section className="dg-bloco dg-realizou ds-pane" data-element={elemento} style={ordem(1)} aria-labelledby="dg-realizou-titulo">
-      <h3 id="dg-realizou-titulo" className="dg-bloco-titulo">O que você realizou</h3>
+    <section className="dg-bloco dg-realizou ds-moldura" data-element={elemento} style={ordem(1)} aria-labelledby="dg-realizou-titulo">
+      <h3 id="dg-realizou-titulo" className="dg-bloco-titulo ds-titulo-ornado">O que você realizou</h3>
       <dl className="dg-cifras" data-sem-carga={volume > 0 ? undefined : ''}>
         <div className="dg-cifra"><dt>Séries feitas</dt><dd><NumeroQueConta texto={String(sets.length)} atraso={120} /><small> de {totalSets}</small></dd></div>
         <div className="dg-cifra"><dt>Esforço médio</dt><dd>{active ? <><NumeroQueConta texto={oneDecimal(rpe)} atraso={180} /><small>/10</small></> : '—'}</dd></div>
@@ -98,8 +98,8 @@ export function NativeSessionDetails({ session, history, stars, onRate }: {
         </details></li>;
       })}</ol>
     </section>
-    <section className="dg-bloco ds-pane" data-element={elemento} style={ordem(2)} aria-labelledby="dg-musculos-titulo">
-      <h3 id="dg-musculos-titulo" className="dg-bloco-titulo">Perfil muscular estimado</h3>
+    <section className="dg-bloco ds-moldura" data-element={elemento} style={ordem(2)} aria-labelledby="dg-musculos-titulo">
+      <h3 id="dg-musculos-titulo" className="dg-bloco-titulo ds-titulo-ornado">Perfil muscular estimado</h3>
       <p className="dg-nota">Cada exercício soma série inteira nos músculos que treina diretamente e meia série nos que treina de forma indireta. Força conta as séries com esforço {ESFORCO_QUE_CONTA}/10 ou mais; cardio e alongamento contam os minutos. É uma estimativa, não uma medição do corpo.</p>
       {abas.map(({ aba, conta }) => {
         const valor = (n: number) => `${oneDecimal(n)} ${UNIDADE_DA_ABA[aba]}`;
@@ -112,8 +112,8 @@ export function NativeSessionDetails({ session, history, stars, onRate }: {
       {!abas.length && <p className="dg-nota">{forcaSemSerie ? `Nenhuma série com esforço ${ESFORCO_QUE_CONTA}/10 ou mais, e nenhum minuto de cardio ou alongamento.` : 'Este treino não tem perfil muscular informado.'}</p>}
       {corpo.relaxamentoMinutos > 0 && <p className="dg-nota">{oneDecimal(corpo.relaxamentoMinutos)} minutos de relaxamento.</p>}
     </section>
-    <section className="dg-bloco dg-evolucao ds-pane" data-element={elemento} style={ordem(3)} aria-labelledby="dg-evolucao-titulo">
-      <h3 id="dg-evolucao-titulo" className="dg-bloco-titulo">Evolução deste treino</h3>
+    <section className="dg-bloco dg-evolucao ds-moldura" data-element={elemento} style={ordem(3)} aria-labelledby="dg-evolucao-titulo">
+      <h3 id="dg-evolucao-titulo" className="dg-bloco-titulo ds-titulo-ornado">Evolução deste treino</h3>
       {trend.length > 1 ? <><p className="dg-nota">Tempo ativo registrado nas últimas sessões deste plano, em minutos. Inclui estimativas de repetições.</p><TrendAreaChart data={trend} height={180} unit="min" /></> : <div className="dg-convite"><span className="dg-convite-selo" aria-hidden="true"><Sparkles size={22} strokeWidth={1.75} /></span><p className="dg-convite-texto"><strong>Este é o seu ponto de partida.</strong> Repita o plano e a curva se desenha aqui.</p></div>}
     </section>
   </>;

@@ -81,9 +81,9 @@ function FormularioDoRitmo({ arte, aoFechar }: { arte: Arte; aoFechar: () => voi
     if (falha) setErro(falha); else aoFechar();
   };
   return <form className="liceu-form atelie-folha-corpo" onSubmit={evento => { evento.preventDefault(); salvar(); }}>
-    <div className="atelie-atividades" role="radiogroup" aria-label="Ritmo">
-      <button type="button" role="radio" aria-checked={modo === 'fixo'} className="atelie-atividade" onClick={() => setModo('fixo')}>Dias fixos</button>
-      <button type="button" role="radio" aria-checked={modo === 'livre'} className="atelie-atividade" onClick={() => setModo('livre')}>Livre</button>
+    <div className="ds-fichas ds-fichas--linha" role="radiogroup" aria-label="Ritmo">
+      <button type="button" role="radio" aria-checked={modo === 'fixo'} onClick={() => setModo('fixo')}>Dias fixos</button>
+      <button type="button" role="radio" aria-checked={modo === 'livre'} onClick={() => setModo('livre')}>Livre</button>
     </div>
     {modo === 'fixo' ? <>
       <RecurrenceEditor value={agenda} onChange={setAgenda} />

@@ -89,8 +89,8 @@ function Conteudo({ arte, dia, rodarAoAbrir, aoFeito }: { arte: Arte; dia: strin
 
     <fieldset className="ds-campo">
       <legend>O que você está fazendo</legend>
-      <div className="atelie-atividades" role="radiogroup" aria-label="Atividade">
-        {atividades.map(item => <button key={item.id} type="button" role="radio" aria-checked={item.id === atividade.id} className="atelie-atividade" onClick={() => setAtividadeId(item.id)}>{item.nome}</button>)}
+      <div className="ds-fichas ds-fichas--linha" role="radiogroup" aria-label="Atividade">
+        {atividades.map(item => <button key={item.id} type="button" role="radio" aria-checked={item.id === atividade.id} onClick={() => setAtividadeId(item.id)}>{item.nome}</button>)}
       </div>
     </fieldset>
     <DivisaoDaSessao arte={arte} atividade={atividade} />

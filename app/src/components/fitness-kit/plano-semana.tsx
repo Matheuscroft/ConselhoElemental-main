@@ -7,7 +7,6 @@ import { useWeekStartsOnPreference } from '@/lib/temporal/preferences';
 import { semanaDoPlano, resumoDaSemana, type DiaDaSemana, type EstadoDoDia } from '@/lib/workout/progressao';
 import { elementoDaModalidade } from '@/components/fitness-kit/treinos-elementos';
 import { NumeroQueConta } from '@/components/fitness-kit/treino-numero';
-import { vidroRef } from '@/lib/design/vidro-cartao';
 import { PlanoDia } from '@/components/fitness-kit/plano-dia';
 import { dataDaChave, faixaDaSemana, rotuloDoDia } from '@/components/fitness-kit/plano-rotulos';
 import { MakeCycleModal } from '@/components/workout/MakeCycleModal';
@@ -72,19 +71,18 @@ export function PlanoSemana({ onExplorar }: PlanoSemanaProps) {
   const planejar = () => { setEscolhido(chaveHoje ?? semana[0]?.data ?? null); setAberto(true); };
   const circ = 2 * Math.PI * 30;
 
-  return <section aria-labelledby="plano-semana-titulo" ref={vidroRef} className="pl-cartao ds-pane material-vidro" data-entrada={entrada ? 'plena' : 'breve'} data-sem-plano={semPlano ? '' : undefined}>
+  return <section aria-labelledby="plano-semana-titulo" className="pl-cartao ds-moldura" data-entrada={entrada ? 'plena' : 'breve'} data-sem-plano={semPlano ? '' : undefined}>
     <header className="pl-cab">
-      <div>
-        <h2 id="plano-semana-titulo" className="tr-secao-titulo">Sua semana</h2>
-        <p className="tr-secao-subtitulo">{faixaDaSemana(semana)}</p>
-      </div>
+      <h2 id="plano-semana-titulo" className="ds-titulo-ornado">Sua semana</h2>
+      <p className="tg-subtitulo">{faixaDaSemana(semana)}</p>
     </header>
 
     {semPlano && resumo.feitos === 0
-      ? <div className="pl-convite" style={{ '--i': 1 } as CSSProperties}>
-        <p className="pl-convite-titulo">Monte sua semana</p>
+      ? <div className="pl-convite ds-convite" style={{ '--i': 1 } as CSSProperties}>
+        <span className="ds-convite-medalhao" aria-hidden="true"><CalendarPlus /></span>
+        <h3 className="pl-convite-titulo">Monte sua semana</h3>
         <p className="pl-convite-texto">Escolha dias para cada treino e acompanhe aqui o que você cumpriu.</p>
-        <button type="button" className="pl-acao" onClick={templates.length ? planejar : onExplorar}><CalendarPlus size={18} aria-hidden="true" /><span>{templates.length ? 'Escolher dias' : 'Criar meu primeiro treino'}</span></button>
+        <button type="button" className="pl-acao ds-botao" data-tipo="primario" onClick={templates.length ? planejar : onExplorar}><CalendarPlus size={18} aria-hidden="true" /><span>{templates.length ? 'Escolher dias' : 'Criar meu primeiro treino'}</span></button>
       </div>
       : <div className="pl-resumo" style={{ '--i': 1 } as CSSProperties}>
         <div className="pl-anel" role="progressbar" aria-label="Aderência ao plano da semana" aria-valuemin={0} aria-valuemax={100} aria-valuenow={aderencia} aria-valuetext={semPlano ? 'Sem plano nesta semana' : `${resumo.cumpridos} de ${resumo.planejados} treinos planejados cumpridos`}>

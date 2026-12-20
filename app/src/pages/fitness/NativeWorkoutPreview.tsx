@@ -36,7 +36,7 @@ export function NativeWorkoutPreview({ template }: { template: WorkoutTemplate }
   const sameSession = active?.templateId === template.id;
   const totalSets = rows.reduce((sum, row) => sum + row.exercise.sets.length, 0);
   return <FitnessPageShell focused withFixedAction fixedActionHeight={actionHeight} showPageMap={false} flushTop bleed>
-    <TreinoCena>
+    <TreinoCena className="tg-tela">
     <WorkoutPreviewHero
       title={template.name}
       heroImage={rows.find(row => row.media.poster)?.media.poster}
@@ -52,9 +52,10 @@ export function NativeWorkoutPreview({ template }: { template: WorkoutTemplate }
       {template.scheduledAt && <p className="treino-corpo-nota treino-entra" style={indice(2)}>Planejado para {new Date(template.scheduledAt).toLocaleDateString('pt-BR')}</p>}
       {reward && <p className="treino-corpo-nota treino-entra" style={indice(2)}>Estimativa das séries planejadas. Sua recompensa usa apenas o que você concluir.</p>}
       <LembreteNoTreino templates={[template]} className="treino-entra" />
-      <h2 className="treino-secao treino-entra" style={indice(3)}>Seu programa</h2>
-      <p className="treino-corpo-nota treino-entra" style={indice(3)}>Abra um exercício para ver os detalhes.</p>
-      <div className="treino-lista">{rows.map(({ exercise, definition, media }, index) => <details key={exercise.id} className="treino-runa ds-pane treino-entra" style={indice(index + 3)} open={rows.length === 1}>
+      <section aria-labelledby="treino-programa" className="ds-moldura treino-entra mt-6" style={indice(3)}>
+      <h2 id="treino-programa" className="ds-titulo-ornado">Seu programa</h2>
+      <p className="treino-corpo-nota text-center">Abra um exercício para ver os detalhes.</p>
+      <div className="treino-lista">{rows.map(({ exercise, definition, media }, index) => <details key={exercise.id} className="treino-runa treino-entra" style={indice(index + 3)} open={rows.length === 1}>
           <summary>
             <span className="treino-runa-num" aria-hidden="true">{index + 1}</span>
             <span className="treino-runa-texto">
@@ -70,6 +71,7 @@ export function NativeWorkoutPreview({ template }: { template: WorkoutTemplate }
             <PerfilDoExercicio definicao={definition} instancia={exercise} modalidade={exercise.modality ?? definition?.modality ?? template.modality} />
           </div>
         </details>)}</div>
+      </section>
       {active && !sameSession && <FitnessButton variant="secondary" className="mt-5 w-full" onClick={() => navigate(`/fitness/ativo/${active.id}`)}>Retomar treino em andamento</FitnessButton>}
     </div>
     </TreinoCena>

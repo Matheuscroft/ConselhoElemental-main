@@ -23,6 +23,7 @@ import { gravarHoraDaMare, lerHoraDaMare } from '@/lib/push/mare';
 import { mareNosCiclos } from '@/stores/app/mare';
 import { useAppStore } from '@/stores/appStore';
 import './repouso.css';
+import '@/styles/folha-de-ajustes.css';
 import './mare.css';
 
 type Aba = 'dia' | 'calendario' | 'padroes';

@@ -2,7 +2,6 @@ import { useId, useState, type CSSProperties } from 'react';
 import { ChevronDown, List, Search, X, RotateCcw, SlidersHorizontal, type LucideIcon } from 'lucide-react';
 import type { Exercise, MuscleGroupId, StrengthEquipmentId } from '@/types/workout';
 import type { ElementoId } from '@/lib/design/palette';
-import { FitnessEmptyState } from '@/components/fitness-kit/FitnessEmptyState';
 import { ModalidadeLinha } from '@/components/fitness-kit/modalidade-linha';
 import { ModalidadeAnel } from '@/components/fitness-kit/modalidade-anel';
 import { FITNESS_ICONS, FitnessGlyph, type FitnessGlyphName } from '@/components/fitness-kit/FitnessGlyph';
@@ -25,6 +24,11 @@ const muscleLabels: Record<MuscleGroupId, string> = {
   upper_chest: 'Peito superior', sternal_chest: 'Peito médio e inferior', front_delts: 'Deltoide anterior',
   side_delts: 'Deltoide lateral', rear_delts: 'Deltoide posterior', hip_flexors: 'Flexores do quadril',
 };
+
+/** Vazio do catálogo: convite sem caixa. */
+function VazioDoCatalogo({ message }: { message: string }) {
+  return <div className="ds-convite"><p>{message}</p></div>;
+}
 
 /** Filters only the existing catalogue; neither exercises nor muscle assignments are rewritten. */
 export function MuscleExerciseCatalog({ exercises, onSelect, icon = FITNESS_ICONS.strength, element = 'terra' }: {
@@ -70,16 +74,17 @@ export function MuscleExerciseCatalog({ exercises, onSelect, icon = FITNESS_ICON
   }
   return <div className="fitness-catalog mo-catalogo space-y-3" data-element={element}>
     <div className="mo-busca-palco" style={{ '--i': 1 } as CSSProperties}>
-      <div className="mo-busca ds-glass-float" data-luz="">
-        <Search size={19} aria-hidden="true" />
-        <input type="search" aria-label="Buscar no catálogo de exercícios" placeholder="Buscar exercício ou músculo" value={query} onChange={event => { setQuery(event.target.value); setLimit(12); }} />
-        {query && <button type="button" aria-label="Limpar busca" onClick={() => { setQuery(''); setLimit(12); }}><X size={18} aria-hidden="true" /></button>}
-      </div>
+      <label className="ds-campo mo-busca" data-tipo="busca">
+        <span>Buscar exercício ou músculo</span>
+        <Search aria-hidden="true" />
+        <input type="search" aria-label="Buscar no catálogo de exercícios" placeholder="Exercício ou músculo" value={query} onChange={event => { setQuery(event.target.value); setLimit(12); }} />
+        {query && <button type="button" aria-label="Limpar busca" className="mo-busca-limpar" onClick={() => { setQuery(''); setLimit(12); }}><X size={18} aria-hidden="true" /></button>}
+      </label>
     </div>
-    {(hasTags || availableEquipment.length > 0 || availableTargets.length > 0) && <details className="mo-refinar ds-pane" style={{ '--i': 2 } as CSSProperties}>
+    {(hasTags || availableEquipment.length > 0 || availableTargets.length > 0) && <details className="mo-refinar" style={{ '--i': 2 } as CSSProperties}>
       <summary>
-        <span className="mo-refinar-sigilo" aria-hidden="true"><SlidersHorizontal size={18} /></span>
-        <span className="mo-refinar-texto"><span className="mo-refinar-titulo">Refinar exercícios</span><span className="mo-refinar-dica">{activeFilters ? `${activeFilters} ${activeFilters === 1 ? 'filtro ativo' : 'filtros ativos'}` : 'Músculos e equipamentos'}</span></span>
+        <span className="mo-refinar-sigilo ds-slot" aria-hidden="true"><SlidersHorizontal size={18} /></span>
+        <span className="mo-refinar-texto"><span className="mo-refinar-titulo ds-titulo-ornado">Refinar exercícios</span><span className="mo-refinar-dica">{activeFilters ? `${activeFilters} ${activeFilters === 1 ? 'filtro ativo' : 'filtros ativos'}` : 'Músculos e equipamentos'}</span></span>
         {activeFilters > 0 && <span className="mo-refinar-ativos" aria-hidden="true">{activeFilters}</span>}
         <ChevronDown className="mo-refinar-seta" size={18} aria-hidden="true" />
       </summary>
@@ -116,11 +121,9 @@ export function MuscleExerciseCatalog({ exercises, onSelect, icon = FITNESS_ICON
         {groups.map((group, groupIndex) => {
           const open = expandedGroup === group.id;
           const targetNames = MUSCLE_TARGETS.filter(target => group.exercises.some(exercise => exercise.primaryMuscles?.includes(target.id))).map(target => target.label);
-          return <section key={group.id} className="mo-grupo ds-pane" data-expanded={open} data-luz="" style={{ '--i': groupIndex + 3 } as CSSProperties}>
-            <span className="mo-luz-brilho" aria-hidden="true" />
-            <span className="mo-luz-borda" aria-hidden="true" />
+          return <section key={group.id} className="mo-grupo" data-expanded={open} style={{ '--i': groupIndex + 3 } as CSSProperties}>
             <h3><button type="button" className="mo-grupo-toggle" id={`${panelId}-${group.id}-toggle`} aria-expanded={open} aria-controls={`${panelId}-${group.id}`} onClick={() => { setExpandedGroup(current => current === group.id ? null : group.id); setLimit(8); }}>
-              <span className="mo-grupo-sigilo" aria-hidden="true"><FitnessGlyph name={group.icon} size={34} /></span>
+              <span className="mo-grupo-sigilo ds-slot" aria-hidden="true"><FitnessGlyph name={group.icon} size={34} /></span>
               <span className="mo-grupo-texto"><span className="mo-grupo-nome">{group.label}</span><span className="mo-grupo-alvos">{targetNames.slice(0,3).join(' · ') || 'Sem região principal definida'}</span></span>
               <ModalidadeAnel fracao={group.exercises.length / biggest}>{group.exercises.length}</ModalidadeAnel>
               <span className="sr-only">{group.exercises.length} {group.exercises.length === 1 ? 'exercício' : 'exercícios'}</span>
@@ -138,6 +141,6 @@ export function MuscleExerciseCatalog({ exercises, onSelect, icon = FITNESS_ICON
     </> : <div className="mo-lista">{visible.slice(0,limit).map(exerciseRow)}
       {limit < visible.length && <button type="button" className="mo-mais" onClick={() => setLimit(value => value + 12)}>Ver mais {Math.min(12,visible.length-limit)} exercícios · {Math.min(limit,visible.length)} de {visible.length}</button>}
     </div>}
-    {!visible.length && <FitnessEmptyState compact element="terra" message={exercises.length ? 'Nenhum exercício encontrado. Tente outro termo ou limpe os filtros.' : 'Esta modalidade ainda não tem exercícios no catálogo.'} />}
+    {!visible.length && <VazioDoCatalogo message={exercises.length ? 'Nenhum exercício encontrado. Tente outro termo ou limpe os filtros.' : 'Esta modalidade ainda não tem exercícios no catálogo.'} />}
   </div>;
 }

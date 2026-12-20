@@ -25,6 +25,7 @@ import { useZodiacPreference } from '@/lib/sanctuary/zodiac';
 import { repousoNosCiclos } from '@/stores/app/repouso';
 import { useAppStore } from '@/stores/appStore';
 import './repouso.css';
+import '@/styles/folha-de-ajustes.css';
 
 const CHAVE_DO_SONO_CURTO = 'ce:repouso:sono-curto';
 const CHAVE_DO_APOIO = 'ce:repouso:apoio';

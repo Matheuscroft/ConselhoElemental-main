@@ -128,7 +128,7 @@ function SessionExecution({ onFinished }: { onFinished: (session: NativeWorkoutS
     catch (error) { toast.error(error instanceof Error ? error.message : 'Não foi possível registrar o treino. Tente novamente.'); setFinishing(false); }
   };
   return <FitnessPageShell focused withFixedAction fixedActionHeight={actionHeight} showPageMap={false}>
-    <TreinoCena>
+    <TreinoCena className="tg-tela">
     <FitnessHeader title={session.nameSnapshot} subtitle={`${formatClock(sessionClockSeconds(session, now))} ${session.pausedAt ? '· pausado' : 'decorridos'}`} onBack={() => navigate('/fitness')} backLabel="Voltar à biblioteca mantendo o treino"
       action={<button type="button" className="progressao-pausa" aria-pressed={!!session.pausedAt} aria-label={session.pausedAt ? 'Retomar relógio' : 'Pausar relógio'} aria-describedby="treino-pausa-ajuda" title={session.pausedAt ? 'Retomar relógio' : 'Pausar relógio'} onClick={togglePause}>{session.pausedAt ? <Play size={20} aria-hidden="true" /> : <Pause size={20} aria-hidden="true" />}</button>} />
     <p id="treino-pausa-ajuda" className="progressao-sr">{session.pausedAt ? 'Interrupção pausada: este período não conta no treino.' : 'Descansos entre séries contam no tempo total. Pause apenas para interromper o treino.'}</p>
@@ -136,7 +136,7 @@ function SessionExecution({ onFinished }: { onFinished: (session: NativeWorkoutS
       <div className="progressao-linha-trilho"><span style={{ transform: `scaleX(${sets.length ? completed / sets.length : 0})` }} /></div>
       <p className="progressao-linha-texto" aria-live="polite">{completed} de {sets.length} séries concluídas{session.pausedAt ? ' · relógio pausado, este período não conta' : ''}</p>
     </div>
-    <div className="mt-3 space-y-4">{session.exerciseResults.slice().sort((a, b) => a.order - b.order).map((exercise) => {
+    <section aria-labelledby="treino-exercicios" className="ds-moldura mt-4"><h2 id="treino-exercicios" className="ds-titulo-ornado">Exercícios</h2><div className="space-y-4">{session.exerciseResults.slice().sort((a, b) => a.order - b.order).map((exercise) => {
       const done = exercise.sets.filter((series) => series.completed && !series.skipped).length;
       const definition = catalog.find((item) => item.id === exercise.exerciseId);
       const legacy = definition?.legacyId ? useWorkoutStore.getState().getExerciseById(definition.legacyId) : undefined;
@@ -149,11 +149,11 @@ function SessionExecution({ onFinished }: { onFinished: (session: NativeWorkoutS
       const sugestao = sugestaoDeProgressao(historico, { repsMax: repsPlanejadas || undefined, segundos: segundosPlanejados || undefined });
       const seriePendente = exercise.sets.find((series) => !series.completed && !series.skipped);
       return <ExerciseCard key={exercise.id} title={exercise.exerciseNameSnapshot} subtitle={`${done} de ${exercise.sets.length} séries`} state={done === exercise.sets.length ? 'completed' : expanded === exercise.id ? 'active' : 'pending'} progress={exercise.sets.length ? done / exercise.sets.length * 100 : 0} expanded={expanded === exercise.id} onToggle={() => setExpanded(expanded === exercise.id ? null : exercise.id)}>{midiaReal && <MidiaDoExercicio title={exercise.exerciseNameSnapshot} {...media} exercicio={exercicioMidia} />}{exercise.sets.map((series) => <NativeSetRow key={series.id} exercise={exercise} series={series} defaultEffortLevel={session.effortLevel ?? 1} progressao={series.id === seriePendente?.id ? { historico, sugestao } : undefined} demo={series.id === seriePendente?.id && !midiaReal ? { exercicio: exercicioMidia, aberta: !!demosAbertas[exercise.id], onAlternar: () => setDemosAbertas((atual) => ({ ...atual, [exercise.id]: !atual[exercise.id] })) } : undefined} />)}</ExerciseCard>;
-    })}</div>
-    {doneSets.length > 0 && <TreinoEstatisticas denso metrics={[
+    })}</div></section>
+    {doneSets.length > 0 && <section aria-labelledby="treino-registrado" className="ds-moldura mt-4"><h2 id="treino-registrado" className="ds-titulo-ornado">Registrado até agora</h2><TreinoEstatisticas denso metrics={[
       { id: 'ativo', label: 'Tempo ativo registrado', value: activeMinutes.toLocaleString('pt-BR', { maximumFractionDigits: 1 }), unit: 'min' },
       { id: 'distancia', label: 'Distância informada', value: distanceMeters > 0 ? (distanceMeters / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) : '—', unit: distanceMeters > 0 ? 'km' : undefined },
-    ]} />}
+    ]} /></section>}
     </TreinoCena>
     <AlertDialog open={confirm} onOpenChange={setConfirm}><AlertDialogContent className="fitness-dialog border-white/10 bg-fitness-canvas text-fitness-text"><AlertDialogHeader><AlertDialogTitle>Finalizar com séries pendentes?</AlertDialogTitle><AlertDialogDescription>Somente as séries marcadas como concluídas entram no volume do treino.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Continuar treino</AlertDialogCancel><AlertDialogAction disabled={finishing} className="bg-[rgb(var(--el-gold))] text-[rgb(var(--el-canvas))]" onClick={(event) => { event.preventDefault(); finish(); }}>Confirmar finalização</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
     <AlertDialog open={confirmDiscard} onOpenChange={setConfirmDiscard}><AlertDialogContent className="fitness-dialog border-white/10 bg-fitness-canvas text-fitness-text"><AlertDialogHeader><AlertDialogTitle>Cancelar este treino?</AlertDialogTitle><AlertDialogDescription>A sessão será descartada sem salvar no histórico e sem gerar XP ou alterar Prana. Seu template continuará na biblioteca.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Continuar treino</AlertDialogCancel><AlertDialogAction className="bg-red-600 text-white hover:bg-red-700" onClick={() => { if (discardNativeSession(session.id)) { navigate('/fitness', { replace: true }); toast.success('Treino cancelado sem salvar.'); } else toast.error('Não foi possível cancelar esta sessão.'); }}>Descartar treino</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>

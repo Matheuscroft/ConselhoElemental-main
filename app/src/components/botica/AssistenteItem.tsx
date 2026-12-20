@@ -64,7 +64,7 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
       const formas = grupo.titulo === 'Outros' ? [...grupo.formas, ...legado] : grupo.formas;
       return <section key={grupo.titulo} className="bot-grupo" aria-label={grupo.titulo}>
         <h4 className="bot-grupo-titulo">{grupo.titulo}</h4>
-        <div className="botica-tipos">
+        <div className="botica-tipos ds-fichas" data-colunas="3">
           {formas.filter(valor => ORDEM_DAS_FORMAS.includes(valor) || legado.includes(valor)).map(valor => {
             const f = formaDe(valor);
             return <button key={valor} type="button" role="radio" aria-checked={r.forma === valor} className="botica-tipo"

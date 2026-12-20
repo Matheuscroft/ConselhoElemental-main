@@ -176,40 +176,5 @@
 
 /* O Salvar fica à mão: preso acima da barra de navegação enquanto o formulário rola. */
 .repouso-registro > button[type='submit'] { position: sticky; inset-block-end: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 2; }
-.repouso-sem-ciclo { margin-block-start: 12px; }
-.repouso-folha { z-index: 60; max-block-size: 88dvh; overflow-y: auto; gap: 12px; padding: 0 16px calc(20px + env(safe-area-inset-bottom)); border-block-start: 1px solid rgb(var(--el-gold) / .4); border-radius: 16px 16px 0 0; background: rgb(var(--el-surface)); }
-
-/* Cartões dos ajustes: título na fonte do texto, um assunto por cartão. */
-.repouso-folha::before { content: ''; flex: none; align-self: center; inline-size: 40px; block-size: 4px; margin-block-start: 10px; border-radius: 16px; background: rgb(var(--el-muted) / .35); }
-.repouso-folha [data-slot='sheet-header'] { padding: 4px 48px 4px 0; }
-.repouso-folha [data-slot='sheet-title'] { font-family: var(--ds-font-heading); font-size: var(--ds-text-title); font-weight: 500; }
-.ajuste { flex: none; display: grid; gap: 12px; padding: 16px; border-radius: 16px; border: 1px solid rgb(var(--el-gold) / .18); background: rgb(var(--el-canvas) / .55); }
-.ajuste h3 { margin: 0; font-family: var(--ds-font-body); font-size: var(--ds-text-body); font-weight: 600; line-height: 1.3; }
-.ajuste > h3 { text-align: center; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
-.ajuste-linha { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
-.ajuste-linha > svg { color: rgb(var(--el-gold)); }
-.ajuste-linha p, .ajuste-nota { margin: 0; font-size: var(--ds-text-small); line-height: 1.45; color: rgb(var(--el-muted)); }
-.ajuste-faixa .repouso-trilho { margin: 0; }
-.ajuste-limites { display: flex; justify-content: space-between; gap: 8px; margin: -6px 0 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); font-variant-numeric: tabular-nums; }
-.ajuste > .ajuste-nota { text-align: center; }
-.ajuste-fontes summary { display: flex; align-items: center; justify-content: center; gap: 6px; min-block-size: 44px; margin-block-end: -8px; cursor: pointer; list-style: none; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
-.ajuste-fontes summary::-webkit-details-marker { display: none; }
-.ajuste-fontes[open] summary svg { rotate: 180deg; }
-.ajuste-fontes ul { margin: 8px 0; padding: 0; list-style: none; }
-.ajuste-fontes a { display: flex; align-items: center; min-block-size: 44px; font-size: var(--ds-text-small); color: rgb(var(--el-text)); text-decoration: underline; }
-.ajuste-chave { position: relative; inline-size: 52px; block-size: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
-.ajuste-chave::before { content: ''; position: absolute; inset: 7px 0; border-radius: 16px; border: 1px solid rgb(var(--el-muted) / .4); background: rgb(var(--el-muted) / .16); }
-.ajuste-chave > span { position: absolute; inset-block-start: 11px; inset-inline-start: 4px; inline-size: 22px; block-size: 22px; border-radius: 50%; background: rgb(var(--el-muted)); transition: translate var(--ds-dur-1, 160ms) ease; }
-.ajuste-chave[aria-checked='true']::before { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .35); }
-.ajuste-chave[aria-checked='true'] > span { translate: 22px 0; background: #f3dc97; }
-.ajuste-chave:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; border-radius: 16px; }
-.ajuste .hora-ficha { justify-self: center; }
-.ajuste .botica-push { display: grid; gap: 4px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
-.ajuste .botica-push .ds-secao { flex-wrap: wrap; margin: 0; }
-.ajuste .botica-push .ds-secao h2 { font-family: var(--ds-font-body); font-size: var(--ds-text-small); font-weight: 600; }
-.ajuste .botica-push p { margin: 0; font-size: var(--ds-text-small); }
-.ajuste-dados { display: grid; justify-items: center; gap: 4px; padding-block: 4px; text-align: center; }
-.ajuste-dados p { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
-.ajuste-dados button { min-block-size: 44px; color: #e8a0a0; }
-@media (prefers-reduced-motion: reduce) { .ajuste-chave > span { transition: none; } }
 .repouso-registro .repouso-relogio[data-controle] { inline-size: min(100%, 264px); }
+.repouso-sem-ciclo { margin-block-start: 12px; }

@@ -1,0 +1,100 @@
+/*
+ * Saúde, Corpo e Histórico no estilo do guia de campo (19/12/2026).
+ * Cada bloco é uma `ds-moldura` com `ds-titulo-ornado`; números e listas viram linhas com fio,
+ * vazios viram `ds-convite`, alternadores viram abas de índice. Sem desfoque, sem cartão
+ * arredondado dentro da moldura. Entra depois de saude-uau.css (saude-cena.tsx importa os dois, nessa ordem).
+ * Os gráficos, a silhueta, o mapa de músculos e as barras ficam como são.
+ */
+.saude-cena { --elem-acento: rgb(var(--el-gold)); }
+.saude-cena .saude-lista, .saude-cena .saude-dias { gap: 0; }
+.saude-cena .saude-pilha { gap: 24px; }
+
+/* ---------- Painéis de gráfico ---------- */
+.saude-cena .saude-painel { padding: 20px 16px 18px; border-radius: 0; }
+.saude-cena .saude-painel-cabeca { align-items: baseline; margin-block-end: 14px; padding-block-end: 10px; border-block-end: 1px solid var(--ds-fio); }
+.saude-cena .saude-painel-cabeca p { margin: 0; min-inline-size: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.saude-cena .saude-painel-destaque { margin-inline-start: auto; font-size: var(--ds-text-lead); }
+
+/* ---------- Vazios como convite ---------- */
+.saude-cena .saude-vazio.ds-convite { gap: 12px; padding: 8px 0 4px; }
+.saude-cena .saude-vazio.ds-convite h3 { margin: 0; font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-lead); line-height: 1.3; }
+.saude-cena .saude-vazio.ds-convite[data-compacto] { padding: 4px 0 0; }
+.saude-cena .saude-vazio .saude-vazio-sigilo.ds-convite-medalhao { inline-size: 64px; block-size: 64px; border-radius: 50%; }
+.saude-cena .saude-vazio.ds-convite[data-compacto] .saude-vazio-sigilo.ds-convite-medalhao { inline-size: 56px; block-size: 56px; }
+
+/* ---------- Hoje: as três pedras em linhas com fio ---------- */
+.saude-cena .saude-pedras { border-radius: 0; }
+.saude-cena .saude-pedras.ds-moldura { padding: 20px 16px 8px; }
+.saude-cena .saude-pedras:not(.saude-pedras-painel) .saude-pedras-lista { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.saude-cena .saude-pedras:not(.saude-pedras-painel) .saude-pedra { grid-template-columns: 56px minmax(0, 1fr) auto; grid-template-areas: 'losango rotulo valor'; align-items: center; justify-items: start; gap: 0 12px; padding-block: 8px; border-block-end: 1px solid var(--ds-fio); text-align: start; }
+.saude-cena .saude-pedras:not(.saude-pedras-painel) .saude-pedra:last-child { border-block-end: 0; }
+.saude-cena .saude-pedras:not(.saude-pedras-painel) .saude-pedra-losango { grid-area: losango; inline-size: 56px; block-size: 56px; margin: 0; }
+.saude-cena .saude-pedras:not(.saude-pedras-painel) .saude-pedra p { grid-area: rotulo; font-size: var(--ds-text-small); }
+.saude-cena .saude-pedras:not(.saude-pedras-painel) .saude-pedra strong { grid-area: valor; }
+.saude-cena .saude-pedras-painel { background: none; }
+
+/* ---------- Hoje: Nesta semana, duas colunas separadas por um fio ---------- */
+.saude-cena .saude-metricas { gap: 0; }
+.saude-cena .saude-metrica { padding: 0 0 0 14px; border-radius: 0; border: 0; border-inline-start: 1px solid var(--ds-fio); background: none; box-shadow: none; }
+.saude-cena .saude-metrica:first-child { padding-inline-start: 0; border-inline-start: 0; }
+.saude-cena .saude-metrica:last-child { padding-inline-end: 0; }
+.saude-cena .saude-atalhos { gap: 12px; margin-block-start: 0; }
+.saude-cena .saude-atalho.ds-botao { min-block-size: 52px; border: 1px solid rgb(var(--el-gold) / .35); border-radius: var(--ds-raio-controle); background: rgb(var(--el-canvas) / .4); }
+@media (hover: hover) { .saude-cena .saude-atalho.ds-botao:hover { border-color: rgb(var(--el-gold) / .6); } }
+.saude-cena .saude-acao-final { margin-block-start: 8px; }
+.saude-cena .saude-acao-final .ds-botao { inline-size: 100%; }
+
+/* ---------- Semana: seta, "Esta semana" e os dias ---------- */
+.saude-cena .saude-semana-passo { border: 1px solid rgb(var(--el-gold) / .35); border-radius: var(--ds-raio-controle); background: rgb(var(--el-canvas) / .4); }
+.saude-cena .saude-semana-atual[data-fora] { border-radius: var(--ds-raio-controle); }
+.saude-cena .saude-dia { min-block-size: 64px; padding: 10px 0; border: 0; border-block-end: 1px solid var(--ds-fio); border-radius: 0; background: none; box-shadow: none; }
+.saude-cena .saude-dia:last-child { border-block-end: 0; }
+.saude-cena .saude-dia[data-hoje] { box-shadow: none; border-block-end-color: var(--ds-fio); }
+.saude-cena .saude-dia-data, .saude-cena .saude-avaliacao-data { border-radius: 0; }
+.saude-cena .saude-dia-texto em { border-radius: var(--ds-raio-controle); }
+
+/* ---------- Corpo: avaliações e outras medidas em linhas ---------- */
+.saude-cena .saude-contagem { margin: -6px 0 10px; text-align: center; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.saude-cena .saude-link-moldura { display: block; margin: -8px auto 6px; }
+.saude-cena .saude-corpo, .saude-cena .saude-extras, .saude-cena .saude-detalhes { border-radius: 0; }
+.saude-cena .saude-corpo { padding: 20px 16px 16px; }
+.saude-cena .saude-corpo-cabeca { justify-content: center; text-align: center; }
+.saude-cena .saude-corpo-cabeca .saude-link { margin-inline: 0; }
+.saude-cena .saude-corpo-acao { inline-size: 100%; }
+.saude-cena .saude-extras { padding: 20px 16px 10px; }
+.saude-cena .saude-extras dl { grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; }
+.saude-cena .saude-extra { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 12px; padding: 10px 0; border: 0; border-block-end: 1px solid var(--ds-fio); border-radius: 0; background: none; }
+.saude-cena .saude-extra:last-child { border-block-end: 0; }
+.saude-cena .saude-extra dd { margin: 0; }
+.saude-cena .saude-extra .saude-extra-variacao { grid-column: 1 / -1; }
+.saude-cena .saude-avaliacao { gap: 8px; padding: 12px 0; border: 0; border-block-end: 1px solid var(--ds-fio); border-radius: 0; background: none; box-shadow: none; }
+.saude-cena .saude-avaliacao:last-child { border-block-end: 0; }
+.saude-cena .saude-avaliacao-medidas { padding-inline-end: 0; }
+.saude-cena .saude-detalhes { padding: 0 16px 16px; }
+.saude-cena .saude-detalhes > summary { gap: 10px; min-block-size: 56px; }
+.saude-cena .saude-detalhes > summary > .ds-titulo-ornado { flex: 1; margin: 0; }
+
+/* ---------- Histórico: o total do período e as sessões em linhas ---------- */
+.saude-cena .saude-resumo { margin-block-end: 4px; padding: 0 0 14px; border-block-end: 1px solid var(--ds-fio); border-radius: 0; }
+.saude-cena .saude-resumo-sigilo { border-radius: 0; box-shadow: none; }
+.saude-cena .saude-runa { padding: 12px 4px 12px 0; border: 0; border-block-end: 1px solid var(--ds-fio); border-radius: 0; background: none; box-shadow: none; }
+.saude-cena .saude-lista > .saude-runa:last-child { border-block-end: 0; }
+.saude-cena .saude-runa-sigilo { border-radius: 0; box-shadow: none; }
+
+/* ---------- Alternadores como abas de índice ---------- */
+.saude-cena .saude-alternador.abas-guia-radio { display: flex; align-items: stretch; inline-size: 100%; padding: 0; gap: 0; border-block: 1px solid rgb(var(--el-gold) / .35); border-radius: 0; background: linear-gradient(180deg, transparent, rgb(var(--el-canvas) / .75)); }
+.saude-cena .saude-alternador.abas-guia-radio > button { position: relative; flex: 1 1 auto; min-inline-size: 0; min-block-size: 48px; padding: 6px 8px; border: 0; border-radius: 0; background: transparent; color: rgb(var(--el-muted)); font-family: var(--ds-font-heading); font-weight: 700; font-size: var(--ds-text-micro); line-height: 1.25; letter-spacing: .05em; }
+.saude-cena .saude-alternador.abas-guia-radio > button + button::before { content: ""; position: absolute; left: -3px; top: 50%; inline-size: 6px; block-size: 6px; translate: 0 -50%; rotate: 45deg; background: rgb(var(--el-gold) / .45); }
+.saude-cena .saude-alternador.abas-guia-radio > button:hover { color: rgb(var(--el-text)); }
+.saude-cena .saude-alternador.abas-guia-radio > button[aria-checked='true'] { color: rgb(var(--el-gold)); background: radial-gradient(70% 100% at 50% 100%, rgb(var(--el-gold) / .2), transparent 70%); }
+.saude-cena .saude-alternador.abas-guia-radio > button[aria-checked='true']::after { content: ""; position: absolute; inset-inline: 16%; bottom: -1px; block-size: 2px; background: var(--mat-latao-grad); }
+.saude-cena .saude-alternador.abas-guia-radio > button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: -2px; }
+.saude-cena .saude-volume-nota { font-size: var(--ds-text-small); }
+
+/* ---------- Sub-navegação Hoje/Evolução/Semana (markup em FitnessRoot) como abas de índice ---------- */
+.fitness-elemental .tr-abas.tr-abas-tres.tr-abas-tres { display: flex; align-items: stretch; padding: 0; border: 0 !important; border-block: 1px solid rgb(var(--el-gold) / .35) !important; border-radius: 0; background: linear-gradient(180deg, transparent, rgb(var(--el-canvas) / .75)) !important; box-shadow: none !important; }
+.fitness-elemental .tr-abas-tres > .tr-abas-indicador { display: none; }
+.fitness-elemental .tr-abas.tr-abas-tres > .tr-aba.tr-aba { position: relative; flex: 1 1 auto; min-inline-size: 0; min-block-size: 48px; padding: 6px 8px; border-radius: 0; font-family: var(--ds-font-heading); font-weight: 700; font-size: var(--ds-text-micro); line-height: 1.25; letter-spacing: .05em; color: rgb(var(--el-muted)); }
+.fitness-elemental .tr-abas.tr-abas-tres > .tr-aba.tr-aba + .tr-aba::before { content: ""; position: absolute; left: -3px; top: 50%; inline-size: 6px; block-size: 6px; translate: 0 -50%; rotate: 45deg; background: rgb(var(--el-gold) / .45); }
+.fitness-elemental .tr-abas.tr-abas-tres > .tr-aba.tr-aba[aria-current="page"] { color: rgb(var(--el-gold)); background: radial-gradient(70% 100% at 50% 100%, rgb(var(--el-gold) / .2), transparent 70%); }
+.fitness-elemental .tr-abas.tr-abas-tres > .tr-aba.tr-aba[aria-current="page"]::after { content: ""; position: absolute; inset-inline: 16%; bottom: -1px; block-size: 2px; background: var(--mat-latao-grad); }

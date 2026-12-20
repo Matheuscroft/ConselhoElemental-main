@@ -34,7 +34,6 @@ export const WorkoutHistoryCard: React.FC<WorkoutHistoryCardProps> = ({ name, da
   const shared = {
     className: 'saude-runa saude-entra',
     'data-element': element,
-    'data-luz': '',
     style: { '--ordem': order } as CSSProperties,
   };
 

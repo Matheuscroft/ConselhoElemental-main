@@ -31,7 +31,7 @@ export function Escolha({ legenda, opcoes, marcadas, aoAlternar, varias, semLege
 }) {
   return <fieldset className="lacos-escolha">
     <legend className={semLegenda ? 'sr-only' : undefined}>{legenda}</legend>
-    <div>{opcoes.map(opcao => {
+    <div className="ds-fichas ds-fichas--linha">{opcoes.map(opcao => {
       const marcada = marcadas.includes(opcao.id);
       return <label key={opcao.id} data-marcada={marcada || undefined}>
         <input type={varias ? 'checkbox' : 'radio'} checked={marcada} onChange={() => aoAlternar(opcao.id)} />

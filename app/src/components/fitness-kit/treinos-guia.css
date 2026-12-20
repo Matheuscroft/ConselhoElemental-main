@@ -1,0 +1,155 @@
+/* ==========================================================================
+   Treinos no estilo do guia (19/12/2026): o corpo da aba Treinos, o catalogo
+   da modalidade e as telas de treino (previa, sessao, resumo).
+   Tudo escopado em .tg (aba Treinos) e .tg-tela (telas de treino), para nao
+   tocar as abas Historico, Corpo e Saude, que usam as mesmas classes tr-*.
+   Secao = .ds-moldura; lista = linhas com fio; icone = .ds-slot; vazio = .ds-convite.
+   Sem desfoque proprio; tamanhos e duracoes so por token.
+   ========================================================================== */
+
+/* ---------- Pecas comuns ---------- */
+.tg .tg-subtitulo { margin: -6px 0 14px; text-align: center; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); text-wrap: pretty; }
+.tg .tg-nome-ativo { margin: 0; text-align: center; font-size: var(--ds-text-lead); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.tg .tr-meus-contagem { margin-inline-start: 4px; font-family: var(--ds-font-body); font-size: var(--ds-text-small); font-variant-numeric: tabular-nums; letter-spacing: 0; color: rgb(var(--el-muted)); }
+.tg .ds-titulo-ornado > .tr-meus-contagem { text-transform: none; }
+.tg .tg-acoes-secao { display: flex; justify-content: center; }
+.tg .tg-contagem { margin: 0; font-size: var(--ds-text-micro); line-height: 1.4; color: rgb(var(--el-muted)); font-variant-numeric: tabular-nums; }
+.tg .tr-meus { display: grid; gap: 12px; align-content: start; }
+.tg .tr-meus > .ds-titulo-ornado { margin-bottom: 2px; }
+
+/* Linha com fio: lista de treinos salvos. */
+.tg .tg-lista { display: grid; margin: 0; padding: 0; list-style: none; }
+.tg .tg-lista > li + li { border-top: 1px solid rgb(var(--el-gold) / .16); }
+.tg .tg-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 10px 2px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; transition: background-color var(--ds-duration-feedback) var(--ds-ease); }
+.tg .tg-item:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: -2px; }
+.tg .tg-item:active { background: rgb(var(--el-gold) / .06); }
+.tg .tg-item-texto { display: grid; gap: 2px; min-width: 0; }
+.tg .tg-item-nome { font-size: var(--ds-text-body); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.tg .tg-item-sub { font-size: var(--ds-text-micro); line-height: 1.45; color: rgb(var(--el-muted)); overflow-wrap: anywhere; }
+.tg .tg-item-seta { color: rgb(var(--el-muted)); transition: transform var(--ds-duration-feedback) var(--ds-ease), color var(--ds-duration-feedback) var(--ds-ease); }
+@media (hover: hover) { .tg .tg-item:hover .tg-item-seta { transform: translateX(3px); color: rgb(var(--el-gold)); } }
+
+/* Item de lista que e um bloco (treino da modalidade, sequencia): so o fio em cima. */
+.tg .tg-linha { padding-block: 16px 4px; padding-inline: 2px; border-top: 1px solid rgb(var(--el-gold) / .16); }
+.tg .tc-icone.ds-slot { width: 56px; height: 56px; border: 0; border-radius: 0; color: var(--mat-latao); background: radial-gradient(circle at 50% 30%, rgb(70 92 130 / .55), transparent 70%), linear-gradient(160deg, rgb(34 48 74), rgb(14 21 34)); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .55), 0 0 0 1px var(--mat-latao), 0 0 0 3px rgb(var(--el-canvas)), 0 0 0 4px rgb(var(--el-gold) / .3); }
+.tg .tc-lista { gap: 0; padding: 0; border-left: 0; }
+.tg .tc-item { padding: 10px 0; }
+.tg .tc-item + .tc-item { border-top: 1px solid rgb(var(--el-gold) / .12); }
+.tg .tc-acao { border-color: rgb(var(--el-gold) / .22); }
+
+/* ---------- Sua semana ---------- */
+.tg .pl-cartao { padding: 20px 16px 16px; border-radius: 0; }
+.tg .pl-cab { padding-inline: 0; }
+.tg .pl-numeros { gap: 0; }
+.tg .pl-numeros > div { padding-block: 8px; align-items: baseline; }
+.tg .pl-numeros > div + div { border-top: 1px solid rgb(var(--el-gold) / .16); }
+.tg .pl-convite { padding: 12px 8px 8px; border: 0; border-radius: 0; background: radial-gradient(60% 55% at 50% 22%, rgb(var(--el-gold) / .1), transparent 72%); justify-items: center; }
+.tg .pl-convite .pl-convite-titulo { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 600; text-align: center; }
+.tg .pl-convite .pl-convite-texto { margin: 0; text-align: center; }
+.tg .pl-acao.ds-botao { border-radius: var(--ds-raio-controle); }
+.tg .pl-acao.ds-botao[data-tipo="primario"] { border-color: transparent; background: var(--mat-latao-grad), rgb(var(--el-gold)); color: rgb(var(--el-canvas)); }
+.tg .pl-faixa { padding-top: 10px; border-top: 1px solid rgb(var(--el-gold) / .16); }
+.tg .pl-indicador, .tg .pl-dia { border-radius: 0; }
+
+/* ---------- Explorar modalidades: a grade com arte fica, sem luz de vidro ---------- */
+.tg .tr-grade > .tr-runa.ds-runa { border-radius: var(--ds-raio-controle); border: 1px solid rgb(var(--el-gold) / .3); box-shadow: none; }
+.tg .tr-grade > .tr-runa.ds-runa[aria-pressed="true"] { border-color: var(--elem-acento); box-shadow: none; }
+.tg .tr-runa > :is(.tr-runa-brilho, .tr-runa-borda) { display: none; }
+
+/* ---------- Heroi da modalidade ---------- */
+.tg .mo-heroi.ds-moldura { display: grid; gap: 14px; isolation: isolate; padding: 20px 16px 16px; }
+.tg .mo-heroi .mo-heroi-capa { inset: 5px; }
+.tg .mo-heroi-topo { padding-left: 0; }
+.tg .mo-heroi-texto { display: grid; gap: 4px; }
+.tg .mo-heroi-caminho.ds-titulo-ornado { margin: 0; justify-content: flex-start; text-align: left; color: var(--elem-acento); font-size: var(--ds-text-small); }
+.tg .mo-heroi-caminho.ds-titulo-ornado::before, .tg .mo-heroi-caminho.ds-titulo-ornado::after { display: none; }
+.tg .mo-heroi-descricao { margin: 0; }
+.tg .mo-heroi-numeros { gap: 0; }
+.tg .mo-heroi-numeros > div { padding: 8px 6px; border: 0; border-radius: 0; background: none; }
+.tg .mo-heroi-numeros > div + div { border-inline-start: 1px solid rgb(var(--el-gold) / .22); padding-inline-start: 16px; }
+.tg .mo-heroi-numeros { border-block: 1px solid rgb(var(--el-gold) / .22); }
+
+/* ---------- Catalogo: busca, refinar, grupos e linhas ---------- */
+.tg .mo-busca-palco::before { display: none; }
+.tg .mo-busca.ds-campo { display: grid; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; border-radius: 0; }
+.tg .mo-busca.ds-campo::before { display: none; }
+.tg .mo-busca.ds-campo > svg { position: absolute; left: 14px; bottom: 15px; width: 18px; height: 18px; flex: none; color: rgb(var(--el-muted)); pointer-events: none; }
+.tg .mo-busca.ds-campo > input { padding-left: 42px; padding-right: 48px; }
+.tg .mo-busca .mo-busca-limpar { position: absolute; right: 0; bottom: 0; width: 48px; height: 48px; }
+.tg .mo-busca.ds-campo:focus-within { color: inherit; }
+
+.tg .mo-refinar { border-block: 1px solid rgb(var(--el-gold) / .22); border-radius: 0; }
+.tg .mo-refinar[open] { border-color: rgb(var(--el-gold) / .22); }
+.tg .mo-refinar > summary { border-radius: 0; padding-inline: 2px; }
+.tg .mo-refinar-sigilo.ds-slot { width: 44px; height: 44px; border: 0; border-radius: 0; color: var(--mat-latao); background: radial-gradient(circle at 50% 30%, rgb(70 92 130 / .55), transparent 70%), linear-gradient(160deg, rgb(34 48 74), rgb(14 21 34)); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .55), 0 0 0 1px var(--mat-latao), 0 0 0 3px rgb(var(--el-canvas)); }
+.tg .mo-refinar-titulo.ds-titulo-ornado { margin: 0; justify-content: flex-start; text-align: left; font-size: var(--ds-text-small); }
+.tg .mo-refinar-titulo.ds-titulo-ornado::before, .tg .mo-refinar-titulo.ds-titulo-ornado::after { display: none; }
+.tg .mo-refinar-corpo { padding-inline: 2px; }
+.tg .mo-chip { border-color: rgb(var(--el-gold) / .24); border-radius: var(--ds-raio-controle); }
+.tg .mo-chip[aria-pressed="true"] { border-color: rgb(var(--el-gold) / .8); background: rgb(var(--el-gold) / .1); color: rgb(var(--el-gold)); box-shadow: inset 0 0 0 1px rgb(var(--el-gold) / .35); }
+.tg .mo-refinar legend { font-family: var(--ds-font-heading); color: rgb(var(--el-gold) / .85); }
+
+.tg .mo-grupos { gap: 0; }
+.tg .mo-grupo { border: 0; border-radius: 0; background: none; box-shadow: none; }
+.tg .mo-grupo + .mo-grupo { border-top: 1px solid rgb(var(--el-gold) / .16); }
+.tg .mo-grupo[data-expanded="true"] { border-color: rgb(var(--el-gold) / .16); box-shadow: none; }
+.tg .mo-grupo-toggle { min-height: 84px; padding-inline: 2px; }
+.tg .mo-grupo-sigilo.ds-slot { width: 56px; height: 56px; border: 0; border-radius: 0; color: var(--mat-latao); background: radial-gradient(circle at 50% 30%, rgb(70 92 130 / .55), transparent 70%), linear-gradient(160deg, rgb(34 48 74), rgb(14 21 34)); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .55), 0 0 0 1px var(--mat-latao), 0 0 0 3px rgb(var(--el-canvas)), 0 0 0 4px rgb(var(--el-gold) / .3); transform: none; }
+.tg .mo-grupo[data-expanded="true"] .mo-grupo-sigilo { transform: none; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .55), 0 0 0 1px var(--mat-latao), 0 0 0 3px rgb(var(--el-canvas)), 0 0 0 4px rgb(var(--el-gold) / .3); }
+.tg .mo-grupo-conteudo { padding: 4px 0 8px; background: none; border-top: 0; gap: 0; }
+.tg .mo-grupo-conteudo > .mo-linha + .mo-linha { border-top: 1px solid rgb(var(--el-gold) / .12); }
+
+.tg .mo-lista { gap: 0; }
+.tg .mo-lista > .mo-linha + .mo-linha { border-top: 1px solid rgb(var(--el-gold) / .12); }
+.tg .mo-linha { display: grid; grid-template-columns: 56px minmax(0, 1fr) 18px; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 10px 2px; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: left; color: rgb(var(--el-text)); cursor: pointer; }
+.tg .mo-linha:active { transform: none; background: rgb(var(--el-gold) / .06); }
+.tg .mo-linha:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: -2px; }
+@media (hover: hover) { .tg .mo-linha:hover { border-color: transparent; background: rgb(var(--el-gold) / .04); } }
+.tg .mo-linha-icone.ds-slot { width: 56px; height: 56px; border: 0; border-radius: 0; color: var(--mat-latao); }
+.tg .mo-mais { border-color: rgb(var(--el-gold) / .4); background: none; color: rgb(var(--el-gold)); }
+@media (max-width: 380px) { .tg .mo-linha { gap: 10px; padding: 10px 2px; grid-template-columns: 56px minmax(0, 1fr) 18px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tg .tg-item, .tg .tg-item-seta { transition: none; }
+  .tg .tg-item:hover .tg-item-seta { transform: none; }
+}
+
+/* ==========================================================================
+   Telas de treino: previa, sessao ativa e resumo (.tg-tela, em TreinoCena).
+   Ficam como estao: o heroi da previa, o anel de progresso, o cronometro e a
+   barra de acao. O resto vai para moldura, linha com fio e casa quadrada.
+   ========================================================================== */
+.tg-tela .ds-moldura { margin-top: 20px; }
+.tg-tela .treino-corpo > .ds-moldura:first-of-type { margin-top: 20px; }
+.tg-tela .treino-corpo-nota.text-center { margin: -6px 0 12px; }
+
+/* Programa da previa: exercicios em linhas com fio. */
+.tg-tela .treino-lista { gap: 0; margin: 0; }
+.tg-tela .treino-runa { border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+.tg-tela .treino-lista > .treino-runa + .treino-runa { border-top: 1px solid rgb(var(--el-gold) / .16); }
+.tg-tela details.treino-runa > summary { padding-inline: 2px; }
+.tg-tela details.treino-runa > .treino-runa-detalhe { padding-inline: 2px; }
+.tg-tela .treino-runa-num { width: 44px; height: 44px; border: 0; border-radius: 0; color: var(--mat-latao); background: radial-gradient(circle at 50% 30%, rgb(70 92 130 / .55), transparent 70%), linear-gradient(160deg, rgb(34 48 74), rgb(14 21 34)); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .55), 0 0 0 1px var(--mat-latao), 0 0 0 3px rgb(var(--el-canvas)); }
+
+/* Sessao ativa: exercicios como linhas; a serie, so um fio. */
+.tg-tela .treino-exercicio.fitness-elemental-card { border: 0; border-radius: 0; background: none; box-shadow: none; }
+.tg-tela .treino-exercicio + .treino-exercicio { border-top: 1px solid rgb(var(--el-gold) / .16); }
+.tg-tela .treino-exercicio[data-state="active"] { box-shadow: none; }
+.tg-tela .treino-exercicio-cabeca { padding-inline: 2px; }
+.tg-tela .treino-exercicio-selo { border-radius: 0; }
+.tg-tela .treino-exercicio-corpo { padding-inline: 2px; }
+.tg-tela .treino-serie { padding: 14px 0 0; border: 0; border-top: 1px solid rgb(var(--el-gold) / .16); border-radius: 0; background: none; }
+.tg-tela .treino-exercicio-barra > div { border-radius: 0; }
+
+/* Numeros da sessao: linhas com fio, sem cartoes. */
+.tg-tela .treino-stats { gap: 0 20px; margin: 0; }
+.tg-tela .treino-stat { padding: 12px 2px; border: 0; border-radius: 0; background: none; box-shadow: none; border-top: 1px solid rgb(var(--el-gold) / .16); }
+.tg-tela .treino-stat:nth-child(-n+2) { border-top: 0; }
+
+/* Resumo: blocos do NativeSessionDetails em moldura. */
+.tg-tela .dg-bloco.ds-moldura { padding: 20px 16px 18px; border-radius: 0; }
+.tg-tela .dg-bloco-titulo.ds-titulo-ornado { margin: 0; font-size: var(--ds-text-small); }
+.tg-tela .dg-cifra { padding: 10px 2px; border: 0; border-radius: 0; background: none; border-top: 1px solid rgb(var(--el-gold) / .16); }
+.tg-tela .dg-recibo { border: 0; border-radius: 0; background: none; border-top: 1px solid rgb(var(--el-gold) / .16); }
+.tg-tela .dg-recibo > summary { border-radius: 0; padding-inline: 2px; }
+.tg-tela .dg-recibo-midia, .tg-tela .dg-recibo-series { padding-inline: 2px; }

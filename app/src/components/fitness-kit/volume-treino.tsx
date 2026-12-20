@@ -33,7 +33,6 @@ export function VolumeDeTreino({ order = 2 }: { order?: number }) {
 
   return (
     <SaudePainel
-      glass
       order={order}
       arrivalKey={`volume-${granularity}`}
       title="Volume ao longo do tempo"
@@ -42,7 +41,7 @@ export function VolumeDeTreino({ order = 2 }: { order?: number }) {
     >
       {(arrived) => (
         <div className="saude-volume">
-          <div className="saude-alternador" role="radiogroup" aria-label="Agrupar por">
+          <div className="saude-alternador abas-guia-radio" role="radiogroup" aria-label="Agrupar por">
             {(['week', 'month'] as const).map((opcao) => (
               <button key={opcao} type="button" role="radio" aria-checked={granularity === opcao} onClick={() => setGranularity(opcao)}>{opcao === 'week' ? 'Semanas' : 'Meses'}</button>
             ))}

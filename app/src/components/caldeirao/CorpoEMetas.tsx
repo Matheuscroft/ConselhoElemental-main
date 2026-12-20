@@ -93,7 +93,7 @@ export function CorpoEMetas() {
         opcoes={ATIVIDADES.map(item => ({ valor: item.id, rotulo: item.nome, detalhe: item.texto }))} /></label>
       <label className="ds-campo" htmlFor={`${id}-objetivo`}><span>Objetivo</span><Seletor id={`${id}-objetivo`} rotulo="Objetivo" value={objetivo && disponiveis.includes(objetivo) ? objetivo : ''} onChange={valor => setObjetivo(valor as Objetivo)}
         opcoes={OBJETIVOS.filter(item => disponiveis.includes(item.id)).map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
-      <div className="caldeirao-opcoes">
+      <div className="ds-fichas ds-fichas--linha">
         <label><input type="checkbox" checked={gestante} onChange={event => setGestante(event.target.checked)} />Gestação</label>
         <label><input type="checkbox" checked={lactante} onChange={event => setLactante(event.target.checked)} />Amamentação</label>
       </div>

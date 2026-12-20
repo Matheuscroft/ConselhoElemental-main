@@ -22,7 +22,7 @@ import { niveisDe, type Idioma } from '@/lib/idiomas/idiomas';
 import { temNivelamento } from '@/lib/idiomas/nivelamento';
 import { useMapas } from '@/lib/idiomas/useMapas';
 import { useAppStore } from '@/stores/appStore';
-import './repouso.css';
+import '@/styles/folha-de-ajustes.css';
 import './idiomas.css';
 
 type Aba = 'torre' | 'palavras' | 'nivel';

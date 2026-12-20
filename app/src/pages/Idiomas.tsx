@@ -21,7 +21,7 @@ import { andarAtual, andaresDe, proximoTopico, semanaDeEstudo } from '@/lib/idio
 import { useMapas } from '@/lib/idiomas/useMapas';
 import { minutosNaSemana } from '@/stores/app/idiomas';
 import { useAppStore } from '@/stores/appStore';
-import './repouso.css';
+import '@/styles/folha-de-ajustes.css';
 import './idiomas.css';
 
 const SEM_JANELAS = [[], [], [], [], [], []] as const;

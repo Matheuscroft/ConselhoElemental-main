@@ -42,7 +42,7 @@ interface SaudePainelProps {
   subtitle?: string;
   /** O número que resume o gráfico, contado na chegada. */
   highlight?: SaudeNumero;
-  /** Marca a única peça de vidro real da aba; as demais são placas sem desfoque. */
+  /** Mantido por compatibilidade: no estilo do guia nenhum painel é de vidro. */
   glass?: boolean;
   /** Resumo textual do gráfico para tecnologias assistivas. */
   summary?: string;
@@ -56,25 +56,24 @@ interface SaudePainelProps {
 }
 
 /** Painel de gráfico: título, número que conta e o desenho, que só começa quando o painel é visto. */
-export const SaudePainel: React.FC<SaudePainelProps> = ({ title, subtitle, highlight, glass = false, summary, empty, arrivalKey, order = 1, className, children }) => {
+export const SaudePainel: React.FC<SaudePainelProps> = ({ title, subtitle, highlight, summary, empty, arrivalKey, order = 1, className, children }) => {
   const ref = useRef<HTMLElement>(null);
   const arrived = useChegadaSaude(ref, arrivalKey);
 
   return (
     <section
       ref={ref}
-      data-luz=""
       data-chegou={arrived}
-      className={cn('saude-painel saude-entra', glass ? 'saude-vidro ds-pane material-vidro' : 'ds-pane', className)}
+      className={cn('saude-painel saude-entra ds-moldura', className)}
       style={{ '--ordem': order } as CSSProperties}
     >
-      <header className="saude-painel-cabeca">
-        <div>
-          <h3>{title}</h3>
+      <h2 className="ds-titulo-ornado">{title}</h2>
+      {(subtitle || (highlight && !empty)) && (
+        <div className="saude-painel-cabeca">
           {subtitle && <p>{subtitle}</p>}
+          {highlight && !empty && <strong className="saude-painel-destaque"><SaudeNumeroVivo number={highlight} arrived={arrived} /></strong>}
         </div>
-        {highlight && !empty && <strong className="saude-painel-destaque"><SaudeNumeroVivo number={highlight} arrived={arrived} /></strong>}
-      </header>
+      )}
       {empty ?? (
         <div role={summary ? 'img' : undefined} aria-label={summary} className="saude-painel-corpo">
           {children(arrived)}

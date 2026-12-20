@@ -131,12 +131,7 @@
 .botica-avancar { margin-inline-start: auto; }
 .botica-assistente .botica-form-acoes { justify-content: space-between; }
 
-.botica-tipos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(96px, 100%), 1fr)); gap: 8px; }
-.botica-tipo { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 88px; padding: 8px 4px; cursor: pointer; color: inherit; font: inherit; font-size: var(--ds-text-small); text-align: center;
-  background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control); }
-.botica-tipo .botica-pilula { margin: 0; }
-.botica-tipo[aria-checked='true'] { border-color: var(--botica); background: color-mix(in srgb, var(--botica) 18%, transparent); }
-.botica-assistente :is(.botica-tipo, .botica-cor, .botica-formatos button):focus-visible { outline: 2px solid rgb(var(--el-gold) / .8); outline-offset: 2px; }
+.botica-assistente :is(.botica-cor, .botica-formatos button):focus-visible { outline: 2px solid rgb(var(--el-gold) / .8); outline-offset: 2px; }
 
 .botica-revisao-topo { display: flex; align-items: center; gap: 12px; }
 .botica-revisao-topo .botica-pilula { margin: 0; }
@@ -221,8 +216,6 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
 /* O assistente de cadastro segue o mesmo ouro: título, progresso e escolha. */
 .botica-passo-titulo { color: var(--bot-ouro-claro); letter-spacing: .04em; }
 .botica-progresso span[data-feito] { background: linear-gradient(90deg, var(--bot-ouro-escuro), var(--bot-ouro)); }
-.botica-tipo { border-radius: 12px; }
-.botica-tipo[aria-checked='true'] { border-color: var(--bot-ouro); background: linear-gradient(180deg, rgb(var(--el-gold) / .22), rgb(var(--el-gold) / .06)); }
 
 /* Segunda mão: o frasco maior, com a sombra do desenho, e o acabamento do que sobrava simples. */
 .bot-frasco { inline-size: 62px; block-size: 62px; background: radial-gradient(circle at 35% 28%, #2a6a52, #0b1a15 75%); box-shadow: 0 0 0 2px rgb(var(--el-canvas)), 0 0 0 3px rgb(var(--el-gold) / .3), 0 6px 12px -4px #000c, inset 0 1px 0 #ffffff26; }
@@ -250,9 +243,6 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
 .botica-revisao-topo strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); color: var(--bot-ouro-claro); }
 .botica-revisao dt { letter-spacing: .08em; text-transform: uppercase; font-size: var(--ds-text-micro); color: var(--bot-ouro); }
 .botica-revisao > div { border-block-start-color: rgb(var(--el-gold) / .2); }
-.botica-tipos { gap: 10px; }
-.botica-tipo { min-block-size: 96px; background: linear-gradient(180deg, rgb(var(--el-gold) / .07), transparent), rgb(var(--el-canvas) / .6); border-color: rgb(var(--el-gold) / .28); }
-.botica-tipo .botica-pilula { filter: drop-shadow(0 2px 2px #000a); }
 .botica-cor { border-color: rgb(var(--el-gold) / .35); box-shadow: inset 0 -3px 5px #0005, 0 2px 6px -2px #000a; }
 .botica-cor[aria-checked='true'] { border-color: var(--bot-ouro); box-shadow: 0 0 0 2px rgb(var(--el-canvas)), 0 0 0 4px var(--bot-ouro); }
 .botica-formatos .ds-elo, .botica-formatos [role='radio'] { border-radius: 16px; border: 1px solid rgb(var(--el-gold) / .3); }
@@ -275,17 +265,12 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
 .bot-grupo { display: grid; gap: 10px; min-width: 0; }
 .bot-grupo-titulo { display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--bot-ouro); }
 .bot-grupo-titulo::after { content: ''; flex: 1; block-size: 1px; background: linear-gradient(90deg, rgb(var(--el-gold) / .4), transparent); }
-.botica-tipos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.botica-tipo { position: relative; min-block-size: 112px; padding: 12px 6px 10px; gap: 4px; border-radius: 16px; transition: transform .15s ease, border-color .15s ease; }
-.botica-tipo:active { transform: scale(.97); }
 .bot-tipo-frasco { display: grid; place-items: center; inline-size: 70px; block-size: 70px; margin-block-end: 2px; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #2a6a52, #0b1a15 75%); border: 2px solid var(--bot-ouro-escuro); box-shadow: 0 0 0 2px rgb(var(--el-canvas)), 0 6px 12px -4px #000c, inset 0 1px 0 #ffffff26; }
 .bot-tipo-frasco .botica-pilula { margin: 0; vertical-align: 0; }
 .bot-tipo-nome { font-weight: 500; line-height: 1.2; }
-.botica-tipo small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); line-height: 1.2; }
 .botica-tipo[aria-checked='true'] .bot-tipo-frasco { border-color: var(--bot-ouro); box-shadow: 0 0 0 2px rgb(var(--el-canvas)), 0 0 0 3px var(--bot-ouro), 0 0 18px rgb(var(--el-gold) / .5); }
 .botica-tipo[aria-checked='true'] .bot-tipo-nome { color: var(--bot-ouro-claro); }
 .bot-tipo-marca { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; display: grid; padding: 3px; inline-size: 20px; block-size: 20px; border-radius: 50%; color: #1b1405; background: var(--bot-ouro); }
-@media (prefers-reduced-motion: reduce) { .botica-tipo { transition: none; } .botica-tipo:active { transform: none; } }
 
 /* Cor livre: um disco em arco-íris que abre o seletor de cor do aparelho. */
 .botica-cor-livre { position: relative; display: grid; place-items: center; overflow: hidden; color: #1b1405; background: conic-gradient(#ff5d5d, #ffd54a, #6be585, #4ad0ff, #8d7bff, #ff6ed0, #ff5d5d); }

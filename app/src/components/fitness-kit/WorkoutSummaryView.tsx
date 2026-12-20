@@ -48,7 +48,7 @@ export const WorkoutSummaryView: React.FC<WorkoutSummaryViewProps> = ({
   const [alturaBarra, setAlturaBarra] = useState<number>();
   return (
   <FitnessPageShell focused showPageMap={false} withFixedAction fixedActionHeight={alturaBarra}>
-    <TreinoCena>
+    <TreinoCena className="tg-tela">
     <FitnessHeader
       title={FITNESS_COPY.summary}
       onBack={onBack}
@@ -72,7 +72,7 @@ export const WorkoutSummaryView: React.FC<WorkoutSummaryViewProps> = ({
       </div>
     </div>
 
-    <TreinoEstatisticas metrics={metrics} />
+    <section aria-labelledby="treino-numeros" className="ds-moldura mt-6"><h2 id="treino-numeros" className="ds-titulo-ornado">Números da sessão</h2><TreinoEstatisticas className="!mt-0" metrics={metrics} /></section>
 
     {heartRate && heartRate.data.length > 0 && (
       <div className="mt-6">

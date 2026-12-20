@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom';
 import { CalendarDays, UserRound } from 'lucide-react';
 import {
   FitnessTopTabs,
-  FitnessButton,
   FitnessPageShell,
   MiniBars,
   MiniSparkline,
@@ -91,9 +90,11 @@ const HealthToday: React.FC = () => {
         metrics={rings}
         ariaLabel="Treinos da semana, exercício de hoje e Prana"
         arrivalKey="hoje-aneis"
+        title={FITNESS_COPY.today}
       />
 
-      <h2 className="saude-secao saude-entra" style={ordem(2)}>Nesta semana</h2>
+      <section className="saude-semana-bloco ds-moldura saude-entra" style={ordem(2)} aria-labelledby="hoje-nesta-semana">
+      <h2 id="hoje-nesta-semana" className="ds-titulo-ornado">Nesta semana</h2>
       <div className="saude-metricas">
         <SaudeMetrica
           title={measuredLoad ? 'Carga percebida' : 'Tempo ativo'}
@@ -123,12 +124,13 @@ const HealthToday: React.FC = () => {
           )}
         </SaudeMetrica>
       </div>
+      </section>
 
       <nav aria-label="Explorar saúde e tempo" className="saude-atalhos saude-entra" style={ordem(5)}>
-        <button type="button" className="saude-atalho ds-pane" onClick={() => navigate('/treinos/corpo')}>
+        <button type="button" className="saude-atalho ds-botao" onClick={() => navigate('/treinos/corpo')}>
           <UserRound aria-hidden="true" />Meu corpo
         </button>
-        <button type="button" className="saude-atalho ds-pane" onClick={() => navigate('/treinos/semana')}>
+        <button type="button" className="saude-atalho ds-botao" onClick={() => navigate('/treinos/semana')}>
           <CalendarDays aria-hidden="true" />Esta semana
         </button>
       </nav>
@@ -138,9 +140,9 @@ const HealthToday: React.FC = () => {
       </p>
 
       <div className="saude-acao-final saude-entra" style={ordem(6)}>
-        <FitnessButton className="w-full" onClick={() => navigate(NEW_WORKOUT_PATH)}>
+        <button type="button" data-tipo="primario" className="ds-botao w-full" onClick={() => navigate(NEW_WORKOUT_PATH)}>
           {FITNESS_COPY.newWorkout}
-        </FitnessButton>
+        </button>
       </div>
     </>
   );

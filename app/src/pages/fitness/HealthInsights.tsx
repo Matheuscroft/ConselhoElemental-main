@@ -3,7 +3,6 @@ import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   BodyMetricsCard,
-  FitnessButton,
   FitnessTopTabs,
   FitnessPageShell,
   TrendAreaChart,
@@ -53,7 +52,6 @@ const HealthEvolution: React.FC = () => {
 
       <div className="saude-pilha">
         <SaudePainel
-          glass
           order={1}
           arrivalKey="evolucao-tendencia"
           title={FITNESS_COPY.trending}
@@ -65,7 +63,7 @@ const HealthEvolution: React.FC = () => {
               element="agua"
               title="A linha da semana espera o primeiro treino"
               text={FITNESS_COPY.empty.trend}
-              action={<FitnessButton size="md" onClick={() => navigate('/treinos')}>Iniciar treino</FitnessButton>}
+              action={<button type="button" data-tipo="primario" className="ds-botao" onClick={() => navigate('/treinos')}>Iniciar treino</button>}
             />
           )}
         >

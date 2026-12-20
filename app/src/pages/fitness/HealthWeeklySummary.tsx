@@ -4,7 +4,6 @@ import { addWeeks, format } from 'date-fns';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import {
-  FitnessButton,
   FitnessTopTabs,
   FitnessPageShell,
   MiniSparkline,
@@ -48,15 +47,14 @@ const HealthWeek: React.FC = () => {
       />
 
       <div className="saude-semana-nav saude-entra" style={{ '--ordem': 1 } as CSSProperties} role="group" aria-label="Escolher semana">
-        <button type="button" aria-label="Semana anterior" className="saude-semana-passo ds-pane" onClick={() => setOffset(value => value - 1)}><ChevronLeft aria-hidden="true" /></button>
+        <button type="button" aria-label="Semana anterior" className="saude-semana-passo" onClick={() => setOffset(value => value - 1)}><ChevronLeft aria-hidden="true" /></button>
         <button type="button" className="saude-semana-atual" data-fora={offset !== 0 || undefined} onClick={() => setOffset(0)}>Esta semana</button>
-        <button type="button" aria-label="Próxima semana" disabled={offset === 0} className="saude-semana-passo ds-pane" onClick={() => setOffset(value => Math.min(0, value + 1))}><ChevronRight aria-hidden="true" /></button>
+        <button type="button" aria-label="Próxima semana" disabled={offset === 0} className="saude-semana-passo" onClick={() => setOffset(value => Math.min(0, value + 1))}><ChevronRight aria-hidden="true" /></button>
       </div>
       <p className="saude-nota saude-entra" style={{ '--ordem': 1 } as CSSProperties}>Tempo ativo registrado; séries por repetição usam tempo estimado. Registros antigos sem essa informação usam a duração da sessão.</p>
 
       <div className="saude-pilha">
         <SaudePainel
-          glass
           order={2}
           arrivalKey="semana-minutos"
           title="Minutos de exercício"
@@ -66,7 +64,7 @@ const HealthWeek: React.FC = () => {
               element="fogo"
               title={offset === 0 ? 'Uma semana inteira pela frente' : 'Semana sem treinos'}
               text={FITNESS_COPY.empty.weekly}
-              action={offset === 0 ? <FitnessButton size="md" onClick={() => navigate('/treinos')}>Iniciar treino</FitnessButton> : undefined}
+              action={offset === 0 ? <button type="button" data-tipo="primario" className="ds-botao" onClick={() => navigate('/treinos')}>Iniciar treino</button> : undefined}
             />
           )}
         >
@@ -81,9 +79,11 @@ const HealthWeek: React.FC = () => {
           )}
         </SaudePainel>
 
-        <ul className="saude-dias" aria-label="Dias da semana">
-          {visibleDays.map((day, index) => (
-            <li key={day.key} className="saude-dia ds-pane saude-entra" data-hoje={isToday(day) || undefined} data-vazio={day.sessionCount === 0} data-luz="" style={{ '--ordem': Math.min(index + 3, 9) } as CSSProperties}>
+        <section className="ds-moldura saude-entra" style={{ '--ordem': 3 } as CSSProperties} aria-labelledby="semana-dias">
+        <h2 id="semana-dias" className="ds-titulo-ornado">Dias da semana</h2>
+        <ul className="saude-dias">
+          {visibleDays.map((day) => (
+            <li key={day.key} className="saude-dia" data-hoje={isToday(day) || undefined} data-vazio={day.sessionCount === 0}>
               <span className="saude-dia-data" aria-hidden="true"><small>{day.shortLabel}</small><b>{format(day.date, 'dd')}</b></span>
               <div className="saude-dia-texto">
                 <p>{day.fullLabel}{isToday(day) && <em>Hoje</em>}</p>
@@ -98,6 +98,7 @@ const HealthWeek: React.FC = () => {
             </li>
           ))}
         </ul>
+        </section>
       </div>
     </>
   );
