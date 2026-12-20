@@ -284,3 +284,27 @@ details.ds-moldura > summary { font-family: var(--ds-font-heading); font-size: v
   .caldeirao-peca, .caldeirao-peca-nivel, .caldeirao-peca-ondula, .caldeirao-peca-fio, .caldeirao-peca-fio rect, .caldeirao-peca-anel-onda, .caldeirao-recibo-papel { animation: none; transition: none; }
   .caldeirao-peca-fio, .caldeirao-peca-anel-onda, .caldeirao-peca-bolha, .caldeirao-peca-vapor { display: none; }
 }
+
+/* Leva C (20/12/2026): página mais clara. */
+.caldeirao-ciclo-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 12px; margin: 0; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); text-align: center; }
+.caldeirao-ciclo-linha .ds-elo { font-size: var(--ds-text-small); }
+.caldeirao-nota { margin: 6px 0 0; font-size: var(--ds-text-micro); line-height: 1.5; color: rgb(var(--el-muted)); text-align: center; }
+.caldeirao-notas { padding-inline: 8px; }
+.caldeirao-notas .caldeirao-nota { margin: 0; }
+.caldeirao-resumo-refeicao { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin: 2px 0 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); font-variant-numeric: tabular-nums; }
+.caldeirao-refeicoes .caldeirao-itens { margin-block: 8px 4px; }
+.caldeirao-itens li > span > small { font-size: var(--ds-text-small); }
+.caldeirao-refeicoes .caldeirao-acoes { margin-top: 2px; }
+
+/* A folha "Calcular minha meta". */
+.caldeirao-passos { display: flex; gap: 6px; margin: 8px 0 4px; padding: 0; list-style: none; }
+.caldeirao-passos li { flex: 1; block-size: 4px; border-radius: 4px; background: rgb(var(--el-muted) / .22); }
+.caldeirao-passos li[data-feito], .caldeirao-passos li[data-atual] { background: var(--caldeirao); }
+.caldeirao-passo-conta { margin: 4px 0 0; font-size: var(--ds-text-micro); text-transform: uppercase; letter-spacing: .08em; color: rgb(var(--el-muted)); }
+.caldeirao-passo-titulo { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 400; }
+.caldeirao-passo-titulo:focus { outline: none; }
+.caldeirao-passo-titulo:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 4px; }
+.caldeirao-meta-grande { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.caldeirao-meta-grande strong { font-family: var(--ds-font-heading); font-size: var(--ds-fluid-title); font-weight: 400; color: rgb(var(--el-text)); }
+.caldeirao-folha-acoes { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; }
+.caldeirao-folha-acoes .ds-botao { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
