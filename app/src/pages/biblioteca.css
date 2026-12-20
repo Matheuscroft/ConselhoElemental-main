@@ -32,33 +32,9 @@
 .biblioteca-capa[data-sem-imagem][data-tom='2'] { background: linear-gradient(160deg, #23483f, #10241f); }
 .biblioteca-capa[data-sem-imagem][data-tom='3'] { background: linear-gradient(160deg, #3b2f55, #1b1530); }
 
-/* ---------- a estante ---------- */
-.estante { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 26px; }
-.estante > li { min-width: 0; }
-.estante-livro { display: grid; justify-items: stretch; gap: 6px; inline-size: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-/* cada capa pousa numa prateleira que se emenda com a do vizinho */
-.estante-prateleira { position: relative; display: block; padding: 0 clamp(8px, 3.4vw, 16px) 0; margin-block-end: 4px; }
-.estante-prateleira::after { content: ''; position: absolute; inset-inline: 0; inset-block-end: -11px; block-size: 11px; background: linear-gradient(180deg, rgb(var(--el-gold) / .62) 0, rgb(var(--el-gold) / .2) 2px, #18222d 3px, #0b1118 100%); box-shadow: 0 8px 10px -4px #000b; }
-.estante > li:first-child .estante-prateleira::after, .estante > li:nth-child(3n + 1) .estante-prateleira::after { border-start-start-radius: 3px; }
-.estante-livro:active .biblioteca-capa { transform: translateY(-3px) rotate(-1deg); }
-.biblioteca-capa { transition: transform var(--ds-duration-quick, .18s) var(--ds-ease, ease); }
-.estante-livro[data-estado='abandonado'] .biblioteca-capa { filter: grayscale(.85) brightness(.75); }
-.estante-livro[data-estado='quero-ler'] .biblioteca-capa { filter: saturate(.8); }
-.estante-livro strong { margin-block-start: 6px; font-size: var(--ds-text-small); font-weight: 500; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-.estante-livro small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
-.estante-andamento { display: block; block-size: 3px; margin-block-start: 14px; margin-inline: clamp(8px, 3.4vw, 16px); border-radius: 0; background: rgb(var(--el-gold) / .18); overflow: hidden; }
-.estante-andamento i { display: block; block-size: 100%; background: linear-gradient(90deg, var(--bib-ouro-escuro), var(--bib-ouro-claro)); }
-.estante-andamento:empty { background: none; }
-.estante-livro { position: relative; }
-.estante-marcador { position: absolute; inset-block-start: -5px; inset-inline-end: calc(clamp(8px, 3.4vw, 16px) + 10px); inline-size: 13px; block-size: 34px; background: linear-gradient(180deg, #a3332a, #6b1b14); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%); filter: drop-shadow(0 2px 2px #0008); }
-.estante-selo { position: absolute; inset-block-end: 8px; inset-inline-end: calc(clamp(8px, 3.4vw, 16px) + 6px); display: grid; place-items: center; inline-size: 20px; block-size: 20px; border-radius: 50%; color: #1a1408; background: linear-gradient(180deg, var(--bib-ouro-claro), var(--bib-ouro-escuro)); box-shadow: 0 2px 4px #000a; }
-
-
 /* ---------- livro da vez ---------- */
-.biblioteca-da-vez { position: relative; display: grid; grid-template-columns: minmax(96px, 30%) minmax(0, 1fr); gap: 4px 16px; padding: 20px 16px 16px; border: 1px solid rgb(var(--el-gold) / .5); border-radius: var(--ds-radius-panel);
+.biblioteca-da-vez { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 16px; padding: 20px 16px 16px; border: 1px solid rgb(var(--el-gold) / .5); border-radius: var(--ds-radius-panel);
   background: radial-gradient(120% 90% at 0 0, rgb(var(--el-gold) / .16), transparent 62%), linear-gradient(180deg, #12202e, #0c141d); box-shadow: inset 0 0 0 3px #0c141d, inset 0 0 0 4px rgb(var(--el-gold) / .2); }
-.vez-capa { position: relative; align-self: start; }
-.vez-capa .estante-marcador { inset-inline-end: 10px; }
 .biblioteca-dados { display: grid; align-content: start; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
 .biblioteca-dados small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
 .vez-titulo { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead, var(--ds-text-body)); line-height: 1.2; }

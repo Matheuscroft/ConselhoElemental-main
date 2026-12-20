@@ -183,3 +183,38 @@
 
 /* Dica do guia: uma linha entre fios, o ícone à esquerda, sem caixa tracejada. */
 .repouso .dica-de-uso { margin-block: 0; padding: 2px 0; border: 0; border-radius: 0; border-block: 1px solid var(--ds-fio); }
+
+/* Dar corda para dormir: o anel enche em volta do botão enquanto a coroa gira. */
+.repouso-corda { display: grid; justify-items: center; gap: 4px; }
+.repouso-corda > small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); letter-spacing: .02em; }
+.repouso-corda-botao { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; inline-size: 176px; block-size: 56px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+  color: rgb(var(--el-text)); font: inherit; font-size: var(--ds-text-body); font-weight: 600; background: radial-gradient(120% 140% at 30% 0, rgb(var(--el-gold) / .16), rgb(var(--el-gold) / .04) 70%);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; transition: transform var(--ds-duration-press) var(--ds-ease); }
+.repouso-corda-botao[data-segura] { transform: scale(.97); }
+.repouso-corda-anel { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; pointer-events: none; }
+.repouso-corda-trilho { fill: none; stroke: rgb(var(--el-gold) / .3); stroke-width: 1.5; }
+.repouso-corda-fio { fill: none; stroke: rgb(var(--el-gold)); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--ds-duration-settle) var(--ds-ease); }
+.repouso-corda-botao[data-segura] .repouso-corda-fio { stroke-dashoffset: 0; transition: stroke-dashoffset var(--segurar) linear; filter: none; }
+.repouso-corda-coroa { inline-size: 26px; block-size: 14px; transform-origin: center; transition: transform var(--ds-duration-settle) var(--ds-ease); }
+.repouso-corda-botao[data-segura] .repouso-corda-coroa { transform: rotate(720deg); transition: transform var(--segurar) linear; }
+.repouso-corda-latao { fill: rgb(var(--el-gold) / .85); }
+.repouso-corda-coroa line { stroke: rgb(0 0 0 / .45); stroke-width: 1; }
+.repouso-corda-botao:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 4px; }
+
+/* O pavio aceso no relógio: só transform e opacity animam; a faísca pausa fora da tela e com a aba oculta. */
+.repouso-relogio[data-pavio] .repouso-relogio-arco { opacity: .1; }
+.repouso-relogio[data-pavio] [data-pega] { opacity: .3; }
+.repouso-relogio[data-pavio] [data-pega] { pointer-events: none; }
+.repouso-pavio-inteiro { stroke: #e3cf9f; stroke-width: 7; stroke-linecap: butt; stroke-dasharray: 3 2.4; }
+.repouso-pavio-cinza { stroke: #5a524a; stroke-width: 7; }
+.repouso-pavio-brasa { stroke: #ff9a3c; stroke-width: 7; opacity: .75; }
+.repouso-faisca { transform-box: fill-box; transform-origin: center; }
+.repouso-faisca-halo { fill: #ffb44d; opacity: .4; }
+.repouso-faisca-raio { stroke: #ffe3a3; stroke-width: 2.2; stroke-linecap: round; opacity: .95; }
+.repouso-faisca-nucleo { fill: #fff1c9; }
+.repouso-relogio[data-pavio='fim'] .repouso-faisca { opacity: .5; }
+@media (prefers-reduced-motion: no-preference) {
+  .repouso-relogio[data-viva][data-pavio='aceso'] .repouso-faisca { animation: repouso-faisca var(--ds-duration-conjure) ease-in-out infinite alternate; }
+}
+@keyframes repouso-faisca { from { opacity: .55; transform: scale(.8); } to { opacity: 1; transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .repouso-corda-fio, .repouso-corda-coroa, .repouso-corda-botao { transition: none; } }

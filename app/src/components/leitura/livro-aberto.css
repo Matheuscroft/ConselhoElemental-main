@@ -1,0 +1,75 @@
+/* O livro da vez em 3D leve. Prefixo lv-. Só transform e opacity animam; sem WebGL, sem filtro em loop. */
+.lv-cena {
+  --lv-w: min(190px, 44cqi); --lv-h: calc(var(--lv-w) * 1.45); --lv-papel: #eadcb9; --lv-papel-sombra: #cdb98c; --lv-tinta: #2b2014;
+  container-type: inline-size; display: grid; justify-items: center; padding: 18px 0 26px;
+  background: radial-gradient(60% 55% at 50% 38%, rgb(var(--el-gold) / .2), transparent 72%);
+}
+.lv-toque { display: block; inline-size: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; perspective: 900px; perspective-origin: 50% 30%; -webkit-tap-highlight-color: transparent; }
+.lv-livro {
+  position: relative; display: block; margin-inline: auto; inline-size: var(--lv-w); block-size: var(--lv-h);
+  transform-style: preserve-3d; transform: rotateX(6deg) rotateY(-24deg); transform-origin: 0 60%;
+  transition: transform var(--ds-duration-conjure) var(--ds-ease);
+}
+.lv-toque:focus-visible { outline: 2px solid rgb(var(--el-gold) / .9); outline-offset: 14px; }
+/* Aberto: o miolo desliza para o centro (a dobradiça fica no meio da cena). */
+.lv-toque[data-aberto] .lv-livro { transform: translateX(calc(var(--lv-w) / 2)) rotateX(10deg) rotateY(-8deg); }
+
+/* A página da direita: papel, número grande e a fita que desce até o ponto do progresso. */
+.lv-direita {
+  position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 2px; text-align: center; color: var(--lv-tinta); overflow: hidden;
+  background: linear-gradient(90deg, rgb(0 0 0 / .26), rgb(0 0 0 / 0) 9%), repeating-linear-gradient(0deg, rgb(120 90 40 / 0) 0 5px, rgb(120 90 40 / .05) 5px 6px), linear-gradient(180deg, var(--lv-papel), var(--lv-papel-sombra));
+  border-radius: 0 3px 3px 0; box-shadow: 0 14px 18px -10px rgb(0 0 0 / .8);
+}
+.lv-direita b { font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-display); line-height: 1; font-variant-numeric: tabular-nums; }
+.lv-direita small { font-size: var(--ds-text-micro); letter-spacing: .12em; text-transform: uppercase; opacity: .72; }
+.lv-fita {
+  position: absolute; inset-block-start: -2px; inset-inline-end: 18%; inline-size: 12px; block-size: calc(max(.12, var(--lv-fita)) * (100% - 8px));
+  background: linear-gradient(90deg, #b9372e, #e0574a 50%, #a22d27); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 5px), 0 100%); box-shadow: 0 2px 3px rgb(0 0 0 / .5);
+}
+
+/* A borda das páginas que faltam: grossa no começo, fina no fim. */
+.lv-pilha {
+  position: absolute; inset-block: 1px; inset-inline-start: 100%; inline-size: calc(6px + 26px * var(--lv-falta)); transform-origin: 0 50%; transform: rotateY(72deg);
+  background: repeating-linear-gradient(90deg, #f4e8c8 0 1px, #a8935f 1px 2px); border-radius: 0 2px 2px 0; box-shadow: 0 10px 14px -8px rgb(0 0 0 / .8);
+}
+
+/* As folhas que viram em sequência. */
+.lv-folha {
+  position: absolute; inset: 0; transform-origin: 0 50%; border-radius: 0 3px 3px 0; transform: translateZ(calc(1px + var(--i, 0) * .6px)); opacity: 1; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgb(120 90 40 / 0) 0 5px, rgb(120 90 40 / .05) 5px 6px), linear-gradient(90deg, #cdb98c, var(--lv-papel) 12%, #e3d3ac);
+  box-shadow: 0 0 0 .5px rgb(90 65 30 / .5);
+  transition: transform var(--ds-duration-settle) var(--ds-ease), opacity var(--ds-duration-feedback) linear;
+}
+.lv-toque[data-aberto] .lv-folha { transform: translateZ(calc(1px + var(--i) * .6px)) rotateY(-178deg); opacity: 0; transition-delay: calc(var(--ds-duration-feedback) + var(--i) * var(--ds-duration-press)), calc(var(--ds-duration-feedback) + var(--ds-duration-settle) + var(--i) * var(--ds-duration-press) - var(--ds-duration-press)); }
+.lv-folha-extra { transition: none; opacity: 0; transform: translateZ(2px); }
+
+/* A capa: dobradiça à esquerda; por dentro, o título e o autor em letra de livro (a página da esquerda). */
+.lv-capa { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 0 50%; transform: translateZ(3px); transition: transform var(--ds-duration-conjure) var(--ds-ease); pointer-events: none; }
+.lv-toque[data-aberto] .lv-capa { transform: translateZ(3px) rotateY(-180deg); }
+.lv-frente, .lv-costas { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.lv-frente { transform: rotateY(0deg); border-radius: 0 3px 3px 0; box-shadow: 0 14px 18px -10px rgb(0 0 0 / .85); }
+.lv-frente .biblioteca-capa-couro i { white-space: normal; }
+.lv-frente .biblioteca-capa { inline-size: 100%; block-size: 100%; aspect-ratio: auto; border-radius: 0 3px 3px 0; box-shadow: none; }
+/* a lombada: faixa escura e vinco dourado na borda da dobradiça */
+.lv-frente::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 9%; z-index: 1; background: linear-gradient(90deg, rgb(0 0 0 / .55), rgb(0 0 0 / .1) 60%, rgb(255 255 255 / .22) 78%, rgb(0 0 0 / .3)); }
+.lv-costas {
+  transform: rotateY(180deg); display: grid; align-content: center; justify-items: center; gap: 8px; padding: 10% 12%; text-align: center; color: var(--lv-tinta); border-radius: 3px 0 0 3px;
+  background: linear-gradient(270deg, rgb(0 0 0 / .26), rgb(0 0 0 / 0) 9%), repeating-linear-gradient(0deg, rgb(120 90 40 / 0) 0 5px, rgb(120 90 40 / .05) 5px 6px), linear-gradient(180deg, var(--lv-papel), var(--lv-papel-sombra));
+}
+.lv-costas strong { font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-small); line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
+.lv-costas em { font-family: var(--ds-font-heading); font-style: italic; font-size: var(--ds-text-micro); opacity: .75; overflow-wrap: anywhere; }
+
+/* Reforço do backface-visibility: cada face só aparece no lado certo da virada; a troca cai quando a capa passa de 90 graus (com a curva do guia, cerca de 13% do tempo). */
+.lv-frente, .lv-costas { transition: opacity calc(var(--ds-duration-conjure) * .13) steps(1, jump-end); }
+.lv-costas { opacity: 0; }
+.lv-toque[data-aberto] .lv-frente { opacity: 0; }
+.lv-toque[data-aberto] .lv-costas { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lv-folha-extra { animation: lv-vira var(--ds-duration-settle) var(--ds-ease) both; }
+}
+@keyframes lv-vira { 0% { opacity: 1; transform: translateZ(2px); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateZ(2px) rotateY(-178deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .lv-livro, .lv-capa, .lv-folha, .lv-frente, .lv-costas { transition: none; }
+}
+

@@ -1,0 +1,71 @@
+/* A estante da Biblioteca: madeira escura e lombadas em pé, irmã da estante do Liceu (lz-). Prefixo bb-. */
+.bb-estante {
+  --bb-madeira: #2a1a10; --bb-madeira-clara: #4a2f1c; --bb-fundo: #170e09;
+  display: grid; min-inline-size: 0; padding: 8px 8px 6px;
+  background: linear-gradient(180deg, #3a2416, var(--bb-madeira));
+  border: 1px solid rgb(var(--el-gold) / .22); border-radius: 6px;
+  box-shadow: inset 0 0 0 2px rgb(0 0 0 / .35), 0 14px 24px -14px rgb(0 0 0 / .8);
+}
+.bb-nicho { display: grid; min-inline-size: 0; }
+.bb-nicho + .bb-nicho { margin-block-start: 6px; }
+.bb-fileira {
+  position: relative; display: flex; align-items: flex-end; gap: 6px; min-block-size: 200px; margin: 0; padding: 22px 12px 0; list-style: none; min-inline-size: 0;
+  background:
+    radial-gradient(ellipse 80% 70% at 50% -8%, rgb(255 196 120 / .3), transparent 72%),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0) 0 9px, rgb(0 0 0 / .14) 9px 10px, rgb(255 220 170 / .03) 10px 13px),
+    linear-gradient(180deg, #24160d, var(--bb-fundo));
+  box-shadow: inset 0 10px 16px -8px rgb(0 0 0 / .75), inset 0 -10px 14px -8px rgb(0 0 0 / .55);
+}
+.bb-fileira > li { flex: none; display: flex; align-items: flex-end; }
+.bb-tabua {
+  block-size: 14px; position: relative; z-index: 1;
+  background:
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0) 0 23px, rgb(0 0 0 / .18) 23px 24px, rgb(0 0 0 / 0) 24px 61px),
+    linear-gradient(180deg, #7a5233, var(--bb-madeira-clara) 45%, #2e1c10);
+  border-block-start: 1px solid rgb(255 214 160 / .45); box-shadow: 0 9px 10px -4px rgb(0 0 0 / .7);
+}
+
+.bb-lombada {
+  --bb-cor: #3b2f55;
+  position: relative; display: block; box-sizing: border-box; padding: 0; margin: 0; cursor: pointer; color: rgb(var(--el-gold));
+  inline-size: var(--bb-w); block-size: var(--bb-h); border: 0; border-radius: 3px 3px 0 0; transform-origin: 100% 100%;
+  background: linear-gradient(90deg, rgb(0 0 0 / .42), rgb(255 255 255 / .06) 16%, rgb(0 0 0 / 0) 42%, rgb(0 0 0 / .18) 80%, rgb(0 0 0 / .45)), var(--bb-cor);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 3px 0 6px -2px rgb(0 0 0 / .6);
+  transition: transform var(--ds-duration-settle) var(--ds-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.bb-lombada[data-cor='0'] { --bb-cor: #24435e; }
+.bb-lombada[data-cor='1'] { --bb-cor: #6b2433; }
+.bb-lombada[data-cor='2'] { --bb-cor: #2e5642; }
+.bb-lombada[data-cor='3'] { --bb-cor: #3b2f55; }
+.bb-lombada::before, .bb-lombada::after { content: ''; position: absolute; inset-inline: 0; block-size: 5px; pointer-events: none; border-block: 1px solid rgb(var(--el-gold) / .75); }
+.bb-lombada::before { inset-block-start: 9px; }
+.bb-lombada::after { inset-block-end: 9px; }
+.bb-titulo { position: absolute; inset-block: 24px 30px; inset-inline: 0 10px; display: flex; justify-content: center; align-items: stretch; overflow: hidden; }
+.bb-titulo b {
+  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; writing-mode: vertical-rl;
+  font-family: var(--ds-font-heading); font-size: var(--ds-text-small); font-weight: 500; letter-spacing: .03em; line-height: 1.2; color: #f3dc97; text-shadow: 0 1px 1px rgb(0 0 0 / .8);
+}
+.bb-titulo[data-longo] b { font-size: var(--ds-text-micro); letter-spacing: 0; }
+.bb-lombada[data-estado='abandonado'] { filter: grayscale(.85) brightness(.75); }
+.bb-lombada[data-estado='quero-ler'] { filter: saturate(.75) brightness(.92); }
+
+/* A fita marcadora: desce até onde a leitura chegou, com a ponta em V. */
+.bb-fita {
+  position: absolute; inset-block-start: -2px; inset-inline-end: 6px; inline-size: 7px; pointer-events: none; z-index: 1;
+  block-size: max(12px, calc((var(--bb-h) - 14px) * var(--bb-pct)));
+  background: linear-gradient(90deg, #b9372e, #e0574a 50%, #a22d27);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 4px), 0 100%); box-shadow: 0 2px 3px rgb(0 0 0 / .5);
+}
+/* Livro lido: selo dourado discreto no pé da lombada. */
+.bb-selo { position: absolute; inset-block-end: 14px; inset-inline: 0; margin-inline: auto; display: grid; place-items: center; inline-size: 18px; block-size: 18px; border-radius: 50%; color: #1a1408; background: linear-gradient(180deg, #f0dca8, #8f6d34); box-shadow: 0 1px 3px rgb(0 0 0 / .7); }
+/* O livro da vez: um fio de ouro no topo da lombada. */
+.bb-lombada[data-da-vez] { box-shadow: inset 0 3px 0 rgb(var(--el-gold) / .95), inset 0 1px 0 rgb(255 255 255 / .12), 3px 0 6px -2px rgb(0 0 0 / .6), 0 0 14px -2px rgb(var(--el-gold) / .5); }
+/* E-book e audiolivro: um pequeno traço no pé, para diferenciar do papel. */
+.bb-formato { position: absolute; inset-block-end: 3px; inset-inline: 30% 30%; block-size: 2px; background: rgb(var(--el-gold) / .55); }
+
+@media (hover: hover) { .bb-lombada:hover { transform: translateY(-5px); } }
+.bb-lombada:active { transform: translateY(-10px) rotate(-3deg); }
+.bb-lombada:focus-visible { outline: 2px solid rgb(var(--el-gold) / .9); outline-offset: 3px; z-index: 3; }
+@media (prefers-reduced-motion: reduce) { .bb-lombada { transition: none; } }
+.bb-titulo[data-longo] { inset-block: 16px 22px; }

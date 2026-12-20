@@ -5,6 +5,7 @@ import { AppLayout } from '@/components/layout';
 import { areaHref } from '@/components/elemental/navigation';
 import { Lua } from '@/components/repouso/Lua';
 import { LuasDoMes } from '@/components/repouso/LuasDoMes';
+import { CordaDeDormir } from '@/components/repouso/CordaDeDormir';
 import { RelogioDaNoite } from '@/components/repouso/RelogioDaNoite';
 import { RegistroDeSono } from '@/components/repouso/RegistroDeSono';
 import { SonoCurto } from '@/components/repouso/SonoCurto';
@@ -188,7 +189,7 @@ export function Repouso() {
           inicio={previa ? minutoDoDia(previa.inicio) : noite ? minutoDoDia(new Date(noite.inicio)) : null}
           fim={previa ? minutoDoDia(previa.fim) : noite ? minutoDoDia(new Date(noite.fim)) : null}
           rotulo={rotuloDoDia(selecionado, hoje)} legenda={noite ? `Dormiu ${duracao(noite.minutos)}, das ${horaLocal(noite.inicio)} às ${horaLocal(noite.fim)}` : 'Sem registro'}
-          costume={costume} aoAjustar={noite || podeRegistrar ? (dormiu, acordou) => { setRascunho({ dia: selecionado, dormiu, acordou }); setMensagem(''); } : undefined} />
+          costume={costume} pavio={deitouEm && selecionado === hoje ? { inicio: minutoDoDia(deitouEm), minutos: meta, queimado } : null} aoAjustar={noite || podeRegistrar ? (dormiu, acordou) => { setRascunho({ dia: selecionado, dormiu, acordou }); setMensagem(''); } : undefined} />
         {previa && <div className="repouso-rascunho">
           <button type="button" className="ds-botao" data-tipo="primario" onClick={salvarRascunho}><Check size={16} aria-hidden="true" />{noite ? 'Salvar correção' : 'Salvar a noite'}</button>
           <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setRascunho(null)}>Cancelar</button>
@@ -202,7 +203,7 @@ export function Repouso() {
           : !previa && <p className="repouso-situacao" data-meta={noite ? (bateuAMeta(noite) ? 'sim' : 'nao') : undefined}>{situacao}</p>}
         {podeRegistrar
           ? <div className="ds-topo-acoes repouso-acoes">
-            {selecionado === hoje && !deitouEm && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { deitar(); setDeitouEm(new Date()); setMensagem(''); }}><Moon size={16} aria-hidden="true" />Vou dormir</button>}
+            {selecionado === hoje && !deitouEm && <CordaDeDormir aoCompletar={() => { deitar(); setDeitouEm(new Date()); setMensagem(''); }} />}
             <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setForm({ tipo: 'cochilo' })}><Plus size={16} aria-hidden="true" />Cochilo</button>
           </div>
           : <p className="repouso-dica">Dá para registrar até {DIAS_PARA_TRAS} dias atrás.</p>}
