@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Check, Lightbulb, Palette, Play, Plus } from 'lucide-react';
+import { ArrowLeft, Check, Lightbulb, Play } from 'lucide-react';
 import { areaHref } from '@/components/elemental/navigation';
 import { AppLayout } from '@/components/layout';
+import { LequeDeArtes } from '@/components/atelie/LequeDeArtes';
 import { CartaoDaArte, minutosDaSemana } from '@/components/atelie/CartaoDaArte';
 import { FolhaDaSessao } from '@/components/atelie/FolhaDaSessao';
 import { JanelaDaArte } from '@/components/atelie/JanelaDaArte';
@@ -27,6 +28,7 @@ const quando = (dias: number) => dias === 0 ? 'hoje' : dias === 1 ? 'amanhã' : 
  */
 export function Atelie() {
   const itens = useAppStore(state => state.atelieItens), registros = useAppStore(state => state.atelieRegistros), habits = useAppStore(state => state.habits);
+  const [musaEmFoco, setMusaEmFoco] = useState<string | null>(null);
   const [nova, setNova] = useState<{ tipo?: string } | null>(null), [sessao, setSessao] = useState<Arte | null>(null);
   const navigate = useNavigate();
   const artes = artesDe(itens), hoje = dailyDateKey(new Date()), semana = new Date().getDay();
@@ -44,14 +46,10 @@ export function Atelie() {
         <h1>Ateliê</h1>
         <p>As suas artes, cada uma sob uma musa: prática, estudo, criação e ensaio.</p>
       </header>
-      <FrisoDasMusas artes={artes} aoAbrir={arte => navigate(`/atelie/${arte.id}`)} aoComecar={comecarPelaMusa} />
+      <FrisoDasMusas artes={artes} aoAbrir={arte => navigate(`/atelie/${arte.id}`)} aoComecar={comecarPelaMusa} aoMirar={setMusaEmFoco} />
+      <LequeDeArtes artes={artes} registros={registros} sequenciaDe={arte => cicloDaArte(habits, arte.id)?.streak ?? 0} musaEmFoco={musaEmFoco} aoNova={() => setNova({})} />
 
-      {!artes.length ? <div className="ds-convite">
-        <span className="ds-convite-medalhao" aria-hidden="true"><Palette size={22} /></span>
-        <h2>Escolha a primeira arte</h2>
-        <p>Toque numa musa acima, ou comece pelo tipo: violão, canto, desenho, dança, escrita.</p>
-        <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setNova({})}>Nova arte</button>
-      </div> : <>
+      {artes.length > 0 && <>
         <section className="ds-moldura" aria-labelledby="atelie-hoje">
           <h2 id="atelie-hoje" className="ds-titulo-ornado">Hoje</h2>
           {deHoje.length ? <ul className="atelie-hoje">{deHoje.map(arte => {
@@ -74,11 +72,10 @@ export function Atelie() {
 
         <ParaRevisarNoAtelie artes={artes} />
 
-        <section className="ds-moldura" aria-labelledby="atelie-artes">
-          <h2 id="atelie-artes" className="ds-titulo-ornado">Suas artes</h2>
-          <ul className="liceu-lista">{artes.map(arte => <li key={arte.id}><CartaoDaArte arte={arte} itens={itens} registros={registros} sequencia={cicloDaArte(habits, arte.id)?.streak ?? 0} /></li>)}</ul>
-          <div className="ds-topo-acoes"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setNova({})}><Plus size={16} aria-hidden="true" />Nova arte</button></div>
-        </section>
+        {artes.length > 7 && <section className="ds-moldura" aria-labelledby="atelie-artes">
+          <h2 id="atelie-artes" className="ds-titulo-ornado">Mais artes</h2>
+          <ul className="liceu-lista">{artes.slice(0, -7).map(arte => <li key={arte.id}><CartaoDaArte arte={arte} itens={itens} registros={registros} sequencia={cicloDaArte(habits, arte.id)?.streak ?? 0} /></li>)}</ul>
+        </section>}
       </>}
     </div>
     <JanelaDaArte aberta={!!nova} tipoInicial={nova?.tipo} aoFechar={() => setNova(null)} aoSalvar={id => { setNova(null); navigate(`/atelie/${id}`); }} />

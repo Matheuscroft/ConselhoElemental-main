@@ -6,7 +6,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { RecurrenceEditor, resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
 import { AppLayout } from '@/components/layout';
 import { AulasDoDia } from '@/components/liceu/AulasDoDia';
-import { CartaoDeCurso } from '@/components/liceu/CartaoDeCurso';
+import { Estante } from '@/components/liceu/Estante';
+import { SemanaDeEstudo } from '@/components/liceu/SemanaDeEstudo';
 import { EstudoDoDia } from '@/components/liceu/EstudoDoDia';
 import { ParaRevisar } from '@/components/liceu/Conteudos';
 import { NovoCurso } from '@/components/liceu/NovoCurso';
@@ -45,6 +46,10 @@ export function Liceu() {
       </header>
       {ativos && <div className="liceu-acoes liceu-acoes-centro ds-topo-acoes"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setNovo({})}><Plus size={16} aria-hidden="true" />Novo curso</button></div>}
 
+      <section className="ds-moldura" aria-labelledby="liceu-cursos"><h2 id="liceu-cursos" className="ds-titulo-ornado">Seus cursos</h2>
+        <Estante cursos={[...emAndamento, ...parados]} aoNovo={() => setNovo({})} />
+      </section>
+
       {!ativos && <ConviteDoLiceu aoEscolher={tipo => setNovo({ tipo })} />}
       {cursando && <section className="ds-moldura" aria-labelledby="liceu-aulas"><h2 id="liceu-aulas" className="ds-titulo-ornado">Aulas de hoje</h2>
         <CabecaDoDia />
@@ -54,6 +59,7 @@ export function Liceu() {
       <ParaRevisar disciplinas={cursos.filter(curso => curso.situacao === 'cursando').flatMap(curso => disciplinasDe(itens, curso.id))} />
       {cursando && <section className="ds-moldura" aria-labelledby="liceu-estudo"><h2 id="liceu-estudo" className="ds-titulo-ornado">Sessão de estudo</h2>
         <EstudoDoDia date={hoje} />
+        <SemanaDeEstudo />
         <div className="liceu-acoes">
           <small>{noPlano ? `${resumoDaAgenda({ type: estudo.recurrenceType, config: estudo.recurrenceConfig })} · ${estudo.plannedTimeMinutes} min` : 'Sem dias marcados: o estudo não é cobrado em nenhum dia.'}</small>
           <button type="button" className="ds-elo" onClick={() => setPlano(true)}>{noPlano ? 'Mudar os dias' : 'Escolher os dias de estudo'}</button>
@@ -61,14 +67,6 @@ export function Liceu() {
         </div>
       </section>}
 
-      {ativos && <section className="ds-moldura" aria-labelledby="liceu-cursos"><h2 id="liceu-cursos" className="ds-titulo-ornado">Seus cursos</h2>
-        {emAndamento.length ? <ul className="liceu-lista liceu-fios">{emAndamento.map(curso => <li key={curso.id}><CartaoDeCurso curso={curso} /></li>)}</ul>
-          : <p className="liceu-nota">Nenhum curso em andamento.</p>}
-        {parados.length > 0 && <details>
-          <summary>Trancados e interrompidos ({parados.length})</summary>
-          <ul className="liceu-lista liceu-fios">{parados.map(curso => <li key={curso.id}><CartaoDeCurso curso={curso} /></li>)}</ul>
-        </details>}
-      </section>}
       <Titulos aoCadastrarFeito={() => setNovo({ situacao: 'concluido' })} />
     </div>
 

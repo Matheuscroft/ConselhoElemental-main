@@ -1,0 +1,96 @@
+/* A estante do Liceu (peça viva): madeira escura, luz quente de cima, lombadas em pé e o cartão do livro puxado. Prefixo lz-. */
+.lz-estante {
+  --lz-madeira: #2a1a10; --lz-madeira-clara: #4a2f1c; --lz-fundo: #170e09;
+  display: grid; gap: 0; min-inline-size: 0; padding: 8px 8px 6px;
+  background: linear-gradient(180deg, #3a2416, var(--lz-madeira));
+  border: 1px solid rgb(var(--el-gold) / .22); border-radius: 6px;
+  box-shadow: inset 0 0 0 2px rgb(0 0 0 / .35), 0 14px 24px -14px rgb(0 0 0 / .8);
+}
+.lz-nicho { position: relative; display: grid; min-inline-size: 0; }
+.lz-nicho + .lz-nicho { margin-block-start: 6px; }
+
+/* O fundo do nicho: tábua escura com veio e a luz quente caindo do alto. */
+.lz-fileira {
+  position: relative; display: flex; align-items: flex-end; gap: 7px; min-block-size: 190px; padding: 22px 12px 0; min-inline-size: 0;
+  background:
+    radial-gradient(ellipse 80% 70% at 50% -8%, rgb(255 196 120 / .3), transparent 72%),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0) 0 9px, rgb(0 0 0 / .14) 9px 10px, rgb(255 220 170 / .03) 10px 13px),
+    linear-gradient(180deg, #24160d, var(--lz-fundo));
+  box-shadow: inset 0 10px 16px -8px rgb(0 0 0 / .75), inset 0 -10px 14px -8px rgb(0 0 0 / .55);
+}
+
+/* A prateleira: a tábua de frente, com o fio de luz em cima e a sombra caindo embaixo. */
+.lz-tabua {
+  block-size: 14px; position: relative; z-index: 1;
+  background:
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0) 0 23px, rgb(0 0 0 / .18) 23px 24px, rgb(0 0 0 / 0) 24px 61px),
+    linear-gradient(180deg, #7a5233, var(--lz-madeira-clara) 45%, #2e1c10);
+  border-block-start: 1px solid rgb(255 214 160 / .45); box-shadow: 0 9px 10px -4px rgb(0 0 0 / .7);
+}
+
+/* A lombada: couro com sombra nas bordas, dois filetes dourados em cima e embaixo e o título em pé. */
+.lz-lombada {
+  --lz-cor: #6b2433;
+  position: relative; flex: none; box-sizing: border-box; display: block; padding: 0; margin: 0; cursor: pointer; color: rgb(var(--el-gold));
+  inline-size: max(44px, var(--lz-w)); block-size: var(--lz-h); border: 0; border-radius: 3px 3px 0 0; transform-origin: 100% 100%;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / .42), rgb(255 255 255 / .06) 16%, rgb(0 0 0 / 0) 42%, rgb(0 0 0 / .18) 80%, rgb(0 0 0 / .45)),
+    var(--lz-cor);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 3px 0 6px -2px rgb(0 0 0 / .6);
+  transition: transform var(--ds-duration-settle) var(--ds-ease), box-shadow var(--ds-duration-settle) var(--ds-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.lz-lombada[data-cor='0'] { --lz-cor: #6b2433; }
+.lz-lombada[data-cor='1'] { --lz-cor: #2e5642; }
+.lz-lombada[data-cor='2'] { --lz-cor: #24365e; }
+.lz-lombada[data-cor='3'] { --lz-cor: #7d5421; }
+.lz-lombada::before, .lz-lombada::after {
+  content: ''; position: absolute; inset-inline: 0; block-size: 5px; pointer-events: none;
+  border-block: 1px solid rgb(var(--el-gold) / .75);
+}
+.lz-lombada::before { inset-block-start: 9px; }
+.lz-lombada::after { inset-block-end: 9px; }
+.lz-titulo { position: absolute; inset-block: 24px; inset-inline: 0 10px; display: flex; justify-content: center; align-items: stretch; overflow: hidden; }
+.lz-titulo b {
+  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; writing-mode: vertical-rl;
+  font-family: var(--ds-font-heading); font-size: var(--ds-text-small); font-weight: 500; letter-spacing: .03em; line-height: 1.2; color: #f3dc97; text-shadow: 0 1px 1px rgb(0 0 0 / .8);
+}
+.lz-lombada[data-situacao='trancado'], .lz-lombada[data-situacao='interrompido'] { filter: saturate(.55) brightness(.8); }
+
+/* A fita marcadora: desce pela borda da lombada até onde o curso chegou, com a ponta em V. */
+.lz-fita {
+  position: absolute; inset-block-start: -2px; inset-inline-end: 6px; inline-size: 7px; pointer-events: none; z-index: 1;
+  block-size: max(12px, calc((var(--lz-h) - 14px) * var(--lz-pct)));
+  background: linear-gradient(90deg, #b9372e, #e0574a 50%, #a22d27);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 4px), 0 100%); box-shadow: 0 2px 3px rgb(0 0 0 / .5);
+}
+
+/* Livro puxado: inclina, sai um pouco da fila e ganha sombra. */
+.lz-lombada[data-puxado] { transform: translateY(-14px) rotate(-6deg); z-index: 2; box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), 8px 6px 14px -2px rgb(0 0 0 / .75); }
+@media (hover: hover) { .lz-lombada:not([data-puxado]):hover { transform: translateY(-5px); } }
+.lz-lombada:focus-visible { outline: 2px solid rgb(var(--el-gold) / .9); outline-offset: 3px; z-index: 3; }
+
+/* A lombada fantasma: o lugar do próximo livro. */
+.lz-fantasma {
+  display: grid; place-items: center; margin-inline-start: 4px; color: rgb(var(--el-gold) / .8); box-shadow: none; background: rgb(255 255 255 / .02);
+  border: 1.5px dashed rgb(var(--el-gold) / .5); border-block-end: 0; block-size: 120px; inline-size: 44px; transform-origin: 50% 100%;
+}
+.lz-fantasma::before, .lz-fantasma::after { display: none; }
+@media (hover: hover) { .lz-fantasma:hover { background: rgb(var(--el-gold) / .1); border-color: rgb(var(--el-gold) / .85); transform: none; } }
+.lz-estante[data-vazia] .lz-fileira { justify-content: center; min-block-size: 170px; }
+
+/* O cartão do livro: abre embaixo da prateleira, com uma ponta para a lombada puxada. */
+.lz-cartao { display: grid; gap: 6px; margin-block: 14px 6px; padding: 14px 16px; border-radius: 4px; min-inline-size: 0; }
+.lz-cartao-nome { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.25; }
+.lz-cartao-barra { display: block; block-size: 6px; border-radius: 6px; background: rgb(var(--el-muted) / .22); overflow: hidden; }
+.lz-cartao-barra i { display: block; block-size: 100%; background: linear-gradient(90deg, #b9372e, #e0574a); }
+.lz-cartao-pct { font-size: var(--ds-text-small); font-variant-numeric: tabular-nums; }
+.lz-cartao .ds-botao { justify-self: start; margin-block-start: 4px; min-block-size: 44px; }
+@media (prefers-reduced-motion: no-preference) {
+  .lz-cartao { animation: lz-sai var(--ds-duration-settle) var(--ds-ease) both; }
+}
+@keyframes lz-sai { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lz-lombada { transition: none; } }
+/* Título longo: letra menor na lombada, para caber inteiro; só nomes muito longos ainda terminam em "…". */
+.lz-titulo[data-longo] b { font-size: var(--ds-text-micro); letter-spacing: 0; }
+.lz-titulo[data-longo] { inset-block: 16px; }

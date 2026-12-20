@@ -127,3 +127,37 @@ fieldset.ds-campo > legend { margin-bottom: 6px; padding: 0; font-size: var(--ds
 label.liceu-linha.atelie-trabalho { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; padding-block: 8px; border-block: 1px solid var(--ds-fio); cursor: pointer; }
 .atelie-trabalho > input { flex: none; inline-size: 22px; block-size: 22px; margin: 0; accent-color: rgb(var(--el-gold)); }
 .atelie-trabalho > span { flex: 1; min-inline-size: 0; font-size: var(--ds-text-small); line-height: 1.4; }
+
+/* ---------- Peças vivas: o leque de artes. Cartas presas numa dobradiça abaixo, abertas em arco; a escolhida sobe. ---------- */
+.atelie-leque { display: grid; gap: 10px; min-width: 0; }
+.atelie-leque-roda { --passo: 12deg; position: relative; block-size: 19.5rem; min-width: 0; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; border-radius: 16px; outline: none; contain: layout paint; }
+.atelie-leque-carta.ds-pane { --d: 0; position: absolute; inset-block-end: 3rem; inset-inline: 0; margin-inline: auto; inline-size: min(42%, 9rem); block-size: 14rem; box-sizing: border-box; padding: 22px 10px; display: grid; align-content: start; justify-items: center; gap: 8px; text-align: center; color: rgb(var(--el-text)); cursor: pointer; overflow: hidden; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--c1) 70%, rgb(0 0 0));
+  background: radial-gradient(70% 38% at 50% 18%, color-mix(in srgb, var(--c1) 55%, transparent), transparent 75%), linear-gradient(170deg, color-mix(in srgb, var(--c1) 58%, rgb(0 0 0)), color-mix(in srgb, var(--c2) 30%, rgb(0 0 0)) 85%);
+  box-shadow: 0 8px 18px rgb(0 0 0 / .5); filter: brightness(.78); transform-origin: 50% calc(100% + 1.2rem);
+  transform: rotate(calc(var(--d) * var(--passo) + var(--puxao, 0deg))); transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), opacity var(--ds-duration-settle) var(--ds-ease); }
+.atelie-leque-roda[data-puxando] .atelie-leque-carta.ds-pane { transition: none; }
+.atelie-leque-carta.ds-pane[data-frente] { transform: rotate(calc(var(--puxao, 0deg) * 0)) translateY(-.8rem) scale(1.04); filter: brightness(1.05) saturate(1.15); box-shadow: 0 16px 30px rgb(0 0 0 / .5), 0 0 28px color-mix(in srgb, var(--c1) 50%, transparent), inset 0 1px 0 rgb(255 255 255 / .3); }
+.atelie-leque-carta:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; }
+.atelie-leque-carta[data-apagada] { opacity: .35; }
+.atelie-leque-carta[data-destaque]:not([data-frente]) { filter: brightness(1.25); box-shadow: 0 8px 18px rgb(0 0 0 / .4), 0 0 18px color-mix(in srgb, var(--c1) 70%, transparent), inset 0 1px 0 rgb(255 255 255 / .3); }
+.atelie-leque-carta[data-destaque] .atelie-leque-nome { text-decoration: underline; text-decoration-color: rgb(var(--el-gold)); text-underline-offset: 4px; }
+.atelie-leque-brilho { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(55% 30% at 50% 17%, color-mix(in srgb, var(--c1) 45%, transparent), transparent 75%), linear-gradient(transparent 30%, rgb(0 0 0 / .4) 62%); }
+.atelie-leque-carta > :not(.atelie-leque-brilho) { position: relative; }
+.atelie-leque-nome { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.15; overflow-wrap: anywhere; text-shadow: 0 1px 6px rgb(0 0 0 / .5); }
+.atelie-leque-musa { font-size: var(--ds-text-micro); font-variant: small-caps; letter-spacing: .08em; color: rgb(var(--el-text)); text-shadow: 0 1px 4px rgb(0 0 0 / .7); }
+.atelie-leque-faixa { position: absolute; inset-block-end: 0; inset-inline: 0; padding: 6px 6px; font-size: var(--ds-text-micro); background: rgb(var(--el-canvas) / .55); border-block-start: 1px solid rgb(255 255 255 / .18); }
+.atelie-leque-controle { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.atelie-leque-pontos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
+.atelie-leque-pontos i { inline-size: 6px; block-size: 6px; border-radius: 50%; background: rgb(var(--el-muted) / .45); }
+.atelie-leque-pontos i[data-atual] { background: rgb(var(--el-gold)); }
+.atelie-leque-pontos small { flex-basis: 100%; font-size: var(--ds-text-micro); }
+.atelie-leque-vazio { position: relative; padding-block: 18px; }
+.atelie-leque-convite { position: relative; z-index: 2; margin: 0; }
+.atelie-leque-sombra { position: absolute; inset-block: 6px 6px; inset-inline: 14%; border: 2px dashed rgb(var(--el-gold) / .3); border-radius: 16px; transform-origin: 50% 100%; }
+.atelie-leque-sombra[data-lado='-1'] { transform: rotate(-9deg); }
+.atelie-leque-sombra[data-lado='1'] { transform: rotate(9deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .atelie-leque-roda[data-viva] .atelie-leque-carta[data-frente] .atelie-leque-brilho { animation: atelie-leque-pulsa calc(var(--ds-duration-conjure) * 5) ease-in-out infinite alternate; }
+}
+@media (prefers-reduced-motion: reduce) { .atelie-leque-carta.ds-pane { transition: none; } }
+@keyframes atelie-leque-pulsa { from { opacity: .45; } to { opacity: 1; } }
