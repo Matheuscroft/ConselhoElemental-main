@@ -65,7 +65,8 @@ No Santuário (`src/pages/ElementalPreview.tsx`), entre o pé do altar ("Todos o
   - **festa:** uma conquista;
   - **novidade:** um módulo que a pessoa não conhece ou um cadastro pela metade.
 - **Ordem:** pelo tipo, na ordem da lista acima. Dentro do mesmo tipo, vence o que está mais perto de vencer.
-- **Limite:** no máximo **5** recados à vista por dia.
+- **Limite:** no máximo **5** recados na pilha ao mesmo tempo. Quando um sai, o próximo da fila entra.
+- **Só para quem usa:** cada módulo só manda recado para quem já usa o módulo (tem ao menos uma meta, um registro, um item ou o ciclo dele). Convidar quem nunca abriu é recado de novidade, da fase 2.
 - **Agrupar:** recados iguais de um mesmo módulo viram um cartão só. "3 encargos atrasados" é um cartão, não três.
 - **Janela do dia:** cada recado diz quando faz sentido. "Faz 3 h sem beber" só entre acordar e dormir; "fechar o dia" e a Maré do dia só à noite.
 
@@ -86,7 +87,7 @@ No Santuário (`src/pages/ElementalPreview.tsx`), entre o pé do altar ("Todos o
 
 ### Preferências
 
-Em Configurações, uma linha **Recados**:
+O app não tem uma tela de Configurações geral: cada módulo tem a sua folha de ajustes. Os recados seguem o padrão, com um botão **Ajustar** ao lado do contador, que abre a folha de ajustes (a mesma da Maré e do Repouso):
 
 - **Uma chave por módulo**, para ligar ou desligar os recados dele.
 - **Os recados de cuidado começam ligados**, sempre com texto genérico: Maré baixa, Enfermaria, Chakras, o limite do Caldeirão e os cruzamentos. Saem com a chave do módulo.
@@ -126,13 +127,14 @@ export type FonteDeRecados = (estado: EstadoDosRecados, agora: Date, opcoes: { n
 ```
 
 - **Uma fonte por módulo:** `src/lib/recados/fontes/<modulo>.ts`. Cada fonte só chama as funções que o módulo já tem.
-- **`src/lib/recados/juntar.ts`:** roda as fontes, tira os desligados e os dispensados ainda no prazo, aplica a janela do dia, agrupa, ordena e corta no limite.
+- **`src/lib/recados/juntar.ts`:** tira os desligados e os dispensados ainda no prazo, aplica a janela do dia, ordena e corta no limite. As fontes rodam em `fontes/index.ts`, e uma que falha não derruba as outras; agrupar é trabalho de cada fonte.
 - **`src/components/santuario/Recados.tsx`:** desenha a pilha e grava as dispensas por `updateUser`.
 - **Cálculo:** na abertura do Santuário e a cada minuto enquanto ele está aberto, como o relógio que já existe (`useLiveDate`).
+- **O dia de um encargo:** a regra que diz o dia de um encargo (sem dia para os de semana, mês e ano, ADR-009) saiu do componente da lista do dia e foi para `src/lib/temporal/dia-do-encargo.ts`. A lista dos Ciclos e os recados usam a mesma.
 
 ### Sincronização
 
-`user` vai no registro `profile` e é juntado campo a campo pelo `mergeValues`. Um mapa de id → volta deixa dois aparelhos dispensarem recados diferentes sem que um apague o outro; isso precisa de um teste com dois aparelhos simulados, como em `tests/backup/account-live-sync.test.mjs`. **Sem SQL:** nenhuma tabela nova.
+`user` vai no registro `profile` e é juntado campo a campo pelo `mergeValues`. Um mapa de id → volta deixa dois aparelhos dispensarem recados diferentes sem que um apague o outro; o teste com dois aparelhos está em `tests/recados/recados.test.mjs`.
 
 ## Pontuação
 

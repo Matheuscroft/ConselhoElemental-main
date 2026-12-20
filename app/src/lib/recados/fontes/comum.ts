@@ -1,0 +1,47 @@
+/** O que as fontes de recados leem (ADR-023): um recorte do estado do app, já carregado. Puro. */
+import type { ItemDoCofre, Lancamento } from '@/lib/cofre/tipos';
+import type { ItemDoLacos, Momento } from '@/lib/lacos/tipos';
+import type { RegistroMare } from '@/lib/mare/registros';
+import type { MetaDoCeu } from '@/lib/metas-do-ceu/metas';
+import type { Habit, Task, User } from '@/types';
+import type { Recado } from '../tipos';
+
+export interface EstadoDosRecados {
+  tasks: readonly Task[];
+  habits: readonly Habit[];
+  user: Pick<User, 'botica' | 'hydration'>;
+  metasDoCeu: readonly MetaDoCeu[];
+  mares: readonly RegistroMare[];
+  cofreItens: readonly ItemDoCofre[];
+  cofreLancamentos: readonly Lancamento[];
+  lacosItens: readonly ItemDoLacos[];
+  lacosMomentos: readonly Momento[];
+}
+
+export interface OpcoesDosRecados {
+  /** Nomes nos recados (pessoa, item, conta). Desligada, o texto fica genérico. */
+  nomes: boolean;
+  /** Para dar o nome da estação. */
+  hemisferio: 'north' | 'south';
+  /** O destaque de "Faz tempo" que a pessoa escolheu hoje no Laços (fica no aparelho). */
+  destaqueDoLacos?: { dia: string; chave: string };
+}
+
+export type FonteDeRecados = (estado: EstadoDosRecados, agora: Date, opcoes: OpcoesDosRecados) => Recado[];
+
+const pad = (n: number) => String(n).padStart(2, '0');
+/** O dia local `AAAA-MM-DD`, o mesmo de todos os módulos. */
+export const chaveDoDia = (data: Date) => `${data.getFullYear()}-${pad(data.getMonth() + 1)}-${pad(data.getDate())}`;
+const utc = (chave: string) => { const [a, m, d] = chave.split('-').map(Number); return Date.UTC(a, m - 1, d); };
+export const diasEntre = (de: string, ate: string) => Math.round((utc(ate) - utc(de)) / 86_400_000);
+export const somarDias = (chave: string, dias: number) => new Date(utc(chave) + dias * 86_400_000).toISOString().slice(0, 10);
+export const curto = (chave: string) => `${chave.slice(8, 10)}/${chave.slice(5, 7)}`;
+export const numero = (valor: number) => valor.toLocaleString('pt-BR');
+/** "hoje", "amanhã" ou "em 3 dias". */
+export const quando = (dias: number) => dias <= 0 ? 'hoje' : dias === 1 ? 'amanhã' : `em ${dias} dias`;
+/** Uma lista de nomes curta: "Ana, Bia e mais 2". */
+export function nomesCurtos(nomes: readonly string[], ate = 2): string {
+  if (nomes.length <= ate) return new Intl.ListFormat('pt-BR').format(nomes);
+  const resto = nomes.length - ate;
+  return `${nomes.slice(0, ate).join(', ')} e mais ${resto}`;
+}
