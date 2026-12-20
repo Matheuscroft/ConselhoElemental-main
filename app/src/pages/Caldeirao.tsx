@@ -2,8 +2,9 @@ import { useId, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ChevronLeft, ChevronRight, Package, Plus, Trash2 } from 'lucide-react';
 import { Adicionar } from '@/components/caldeirao/Adicionar';
-import { Anel } from '@/components/caldeirao/Anel';
-import { BarrasDaRefeicao, BarrasDoDia, quantoFalta } from '@/components/caldeirao/Barras';
+import { PecaCaldeirao, refeicaoDoMomento } from '@/components/caldeirao/PecaCaldeirao';
+import { Recibo } from '@/components/caldeirao/Recibo';
+import { BarrasDaRefeicao, quantoFalta } from '@/components/caldeirao/Barras';
 import { CorpoEMetas } from '@/components/caldeirao/CorpoEMetas';
 import { EditarRefeicoes } from '@/components/caldeirao/EditarRefeicoes';
 import { FormularioDeAlimento } from '@/components/caldeirao/FormularioDeAlimento';
@@ -106,17 +107,15 @@ export function Caldeirao() {
 
       <section className="ds-moldura caldeirao-resumo" aria-labelledby={`${id}-resumo`}>
         <h2 id={`${id}-resumo`} className="ds-titulo-ornado">{rotuloDoDia(selecionado, hoje)}</h2>
-        <Anel totais={totais} meta={meta} tamanho={184} />
+        <PecaCaldeirao totais={totais} meta={meta} dia={selecionado} refeicao={refeicaoDoMomento(refeicoes, agora)} bloqueado={!podeRegistrar}
+          onLancar={() => { const alvo = refeicaoDoMomento(refeicoes, new Date()); if (alvo) setAdicionando(alvo); }} />
         {meta && <p className="caldeirao-dica">{quantoFalta(meta.kcal - totais.kcal, 'kcal')}</p>}
-        <BarrasDoDia totais={totais} meta={meta} semBarras={!meta && Boolean(resultado.semMeta)} />
+        <Recibo totais={totais} meta={meta} semBarras={!meta && Boolean(resultado.semMeta)} />
         {!meta && !resultado.semMeta && <>
           <p className="caldeirao-dica">Para calcular sua meta, falta: {resultado.falta?.join(', ')}.</p>
           <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { const alvo = corpoEMetas.current; if (!alvo) return; alvo.open = true; alvo.scrollIntoView({ block: 'start' }); }}>Completar meus dados</button>
         </>}
         {registrado && <p className="caldeirao-dica">Dia registrado.</p>}
-        <details><summary>Fibra, sódio e açúcares</summary>
-          <p className="caldeirao-dica">Fibra {n(totais.fibra)} g · Sódio {n(totais.sodio)} mg · Açúcares {n(totais.acucares)} g</p>
-        </details>
         {totais.incompleto && <p className="caldeirao-dica">Alguns lançamentos não têm todos os macros, então a soma deles fica abaixo do real.</p>}
       </section>
 

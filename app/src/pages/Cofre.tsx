@@ -7,6 +7,7 @@ import { areaHref } from '@/components/elemental/navigation';
 import { avisarPagamento, mensagemDe } from '@/components/cofre/avisos';
 import { CampoDeValor, Formulario, Janela, JanelaValorEDia, exigirValor } from '@/components/cofre/Janelas';
 import { JanelaDoItem } from '@/components/cofre/JanelaDoItem';
+import { CaixaRegistradora } from '@/components/cofre/CaixaRegistradora';
 import { Revisao } from '@/components/cofre/Revisao';
 import { Metas } from '@/components/cofre/Metas';
 import { Importar } from '@/components/cofre/Importar';
@@ -128,23 +129,10 @@ export function Cofre() {
         <p>Quanto há, o que ainda entra e sai, e o que está combinado.</p>
       </header>
 
-      <section className="ds-moldura cofre-conta" aria-label="A conta do mês">
-        <dl>
-          <div><dt>Saldo de hoje</dt><dd>{visao.saldo === null ? <button type="button" className="ds-elo" onClick={() => setAberta({ tipo: 'saldo' })}>Informar</button> : reais(visao.saldo)}</dd></div>
-          <div data-sinal="+"><dt>Ainda entra</dt><dd>{reais(visao.aindaEntra)}</dd></div>
-          <div data-sinal="−"><dt>Ainda sai</dt><dd>{reais(visao.aindaSai)}</dd></div>
-          <div className="cofre-sobra" data-negativo={visao.sobra !== null && visao.sobra < 0 && !oculto || undefined}>
-            <dt>Sobra no fim de {monthName(Number(hoje.slice(5, 7)))}</dt><dd>{visao.sobra === null ? '—' : reais(visao.sobra)}</dd></div>
-        </dl>
-        {visao.saldo === null && <p className="cofre-nota">Diga quanto você tem hoje para o Cofre acompanhar o saldo. É a soma do que há para usar, sem separar por banco.</p>}
-        <p className="cofre-nota">Neste mês já entraram {reais(visao.entrou)} e saíram {reais(visao.saiu)}.</p>
-      </section>
-
-      <div className="cofre-atalhos">
-        <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setAberta({ tipo: 'lancar', kind: 'in' })}>Entrou</button>
-        <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setAberta({ tipo: 'lancar', kind: 'out' })}>Saiu</button>
-        <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setAberta({ tipo: 'saldo' })}>Acertar saldo</button>
-      </div>
+      <CaixaRegistradora saldo={visao.saldo} aindaEntra={visao.aindaEntra} aindaSai={visao.aindaSai} sobra={visao.sobra} entrou={visao.entrou} saiu={visao.saiu}
+        mesNome={monthName(Number(hoje.slice(5, 7)))} oculto={oculto} reais={reais}
+        aoEntrar={() => setAberta({ tipo: 'lancar', kind: 'in' })} aoSair={() => setAberta({ tipo: 'lancar', kind: 'out' })}
+        aoAcertar={() => setAberta({ tipo: 'saldo' })} aoInformar={() => setAberta({ tipo: 'saldo' })} />
       <button type="button" className="ds-elo" onClick={() => setAberta({ tipo: 'importar' })}>Importar extrato do banco</button>
       {erro && <p className="cofre-erro" role="alert">{erro}</p>}
 

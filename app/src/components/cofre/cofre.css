@@ -6,22 +6,7 @@
 .cofre-erro { margin: 0; font-size: var(--ds-text-small); color: var(--ds-perigo); }
 .cofre b, .cofre dd, .cofre td { font-variant-numeric: tabular-nums; }
 
-.cofre-conta { display: grid; gap: 10px; }
-.cofre-conta dl { margin: 0; }
-.cofre-conta dl > div { display: grid; grid-template-columns: 1.2ch minmax(0, 1fr) auto; align-items: baseline; gap: 0 8px; padding-block: 4px; }
-.cofre-conta dl > div::before { content: attr(data-sinal); grid-column: 1; color: rgb(var(--el-muted)); }
-.cofre-conta dt { grid-column: 2; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
-.cofre-conta dd { grid-column: 3; margin: 0; text-align: end; font-size: var(--ds-text-lead); white-space: nowrap; }
-.cofre-conta dd .ds-elo { min-height: 32px; }
-.cofre-conta .cofre-sobra { margin-top: 6px; padding-top: 10px; border-top: 3px double color-mix(in srgb, var(--element-terra) 70%, transparent); }
-.cofre-sobra::before { content: '=' !important; }
-.cofre-sobra dt { color: rgb(var(--el-text)); }
-.cofre-sobra dd { font-family: var(--ds-font-heading); font-size: var(--ds-fluid-display); line-height: 1.1; }
-.cofre-sobra[data-negativo] dd { color: var(--ds-perigo); }
 
-.cofre-atalhos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-.cofre-atalhos .ds-botao { padding-inline: 8px; white-space: nowrap; }
-.cofre-atalhos .ds-botao:last-child { grid-column: 1 / -1; }
 
 .cofre-linhas { list-style: none; margin: 0; padding: 0; }
 .cofre-linhas li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding-block: 8px; border-bottom: 1px solid var(--ds-fio); }
@@ -89,3 +74,52 @@ section > .cofre-apagar { margin-inline-start: 0; }
 /* Vazio: um convite com medalhão de latão, como no Astrolábio. */
 .cofre > * + * { margin-top: var(--ds-ritmo-secao, 16px); }
 .cofre > .ds-topo-guia { margin-top: 8px; }
+
+/* A caixa registradora: o aparelho de latão e ferro, o visor, as teclas e o recibo que sai da boca. */
+.cofre-caixa { display: grid; gap: 0; justify-items: center; }
+.cofre-aparelho { --latao: color-mix(in srgb, rgb(var(--el-gold)) 70%, rgb(var(--el-raised))); position: relative; inline-size: 100%; display: grid; gap: 10px; padding: 18px 18px 26px; border-radius: 16px 16px 10px 10px;
+  transform: perspective(900px) rotateX(3deg); transform-origin: 50% 100%;
+  background: linear-gradient(180deg, color-mix(in srgb, rgb(var(--el-gold)) 14%, rgb(var(--el-raised))), rgb(var(--el-raised)) 40%, rgb(var(--el-canvas)));
+  border: 3px solid transparent; border-top-color: color-mix(in srgb, var(--latao) 100%, white 25%); border-inline-color: var(--latao); border-bottom-color: color-mix(in srgb, var(--latao) 35%, black);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), inset 0 -3px 6px rgb(0 0 0 / .5), 0 10px 18px rgb(0 0 0 / .45); }
+.cofre-parafuso { position: absolute; inline-size: 9px; block-size: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--latao) 100%, white 40%), color-mix(in srgb, var(--latao) 60%, black)); box-shadow: 0 1px 1px rgb(0 0 0 / .6); }
+.cofre-parafuso::after { content: ''; position: absolute; inset: 4px 1px auto; block-size: 1px; background: rgb(0 0 0 / .6); transform: rotate(35deg); }
+.cofre-parafuso[data-canto='a'] { inset: 5px auto auto 5px; }
+.cofre-parafuso[data-canto='b'] { inset: 5px 5px auto auto; }
+.cofre-visor { display: grid; gap: 2px; padding: 8px 14px 10px; border-radius: 8px; text-align: end; background: #050505; box-shadow: inset 0 3px 10px rgb(0 0 0 / .9), inset 0 0 0 1px rgb(0 0 0), 0 1px 0 rgb(255 255 255 / .12), 0 0 0 2px color-mix(in srgb, var(--latao) 80%, black); }
+.cofre-visor small { font-size: var(--ds-text-micro); font-variant-caps: all-small-caps; letter-spacing: .14em; text-transform: lowercase; color: rgb(var(--el-gold) / .7); text-align: start; }
+.cofre-digitos { font-family: var(--ds-font-heading); font-size: var(--ds-fluid-display); line-height: 1.15; color: rgb(var(--el-gold)); font-variant-numeric: tabular-nums slashed-zero; letter-spacing: .08em; white-space: nowrap; text-shadow: 0 0 6px rgb(var(--el-gold) / .7), 0 0 16px rgb(var(--el-gold) / .35); }
+.cofre-ajuda { margin: -2px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: var(--ds-text-micro); line-height: 1.4; color: rgb(var(--el-muted)); }
+.cofre-ajuda .ds-elo { min-height: 24px; font-size: var(--ds-text-micro); }
+.cofre-teclas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 4px; }
+.cofre-tecla { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding-inline: 8px; white-space: nowrap; cursor: pointer; font-family: var(--ds-font-heading); font-size: var(--ds-text-body); color: rgb(var(--el-text)); border-radius: 10px; border: 0;
+  background: linear-gradient(180deg, color-mix(in srgb, rgb(var(--el-gold)) 30%, rgb(var(--el-surface))), color-mix(in srgb, rgb(var(--el-gold)) 8%, rgb(var(--el-surface))));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .25), 0 6px 0 color-mix(in srgb, var(--latao) 45%, black), 0 8px 10px rgb(0 0 0 / .45);
+  transition: transform var(--ds-duration-press), box-shadow var(--ds-duration-press); }
+.cofre-tecla i { font-style: normal; font-size: var(--ds-text-lead); line-height: 1; color: rgb(var(--el-gold)); text-shadow: 0 0 6px rgb(var(--el-gold) / .5); }
+.cofre-tecla:last-child { grid-column: 1 / -1; }
+.cofre-tecla:active { transform: translateY(5px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), 0 1px 0 color-mix(in srgb, var(--latao) 45%, black), 0 2px 3px rgb(0 0 0 / .45); }
+.cofre-boca { position: absolute; inset-inline: 10%; inset-block-end: 7px; block-size: 6px; border-radius: 3px; background: #000; box-shadow: inset 0 1px 2px rgb(0 0 0), 0 1px 0 rgb(var(--el-gold) / .35); }
+
+.cofre-papel { inline-size: 70%; overflow: hidden; padding-block-end: 12px; margin-block-start: 0; position: relative; z-index: 0; }
+.cofre-papel::before { content: ""; position: absolute; inset: 0 0 auto; block-size: 10px; z-index: 1; pointer-events: none; background: linear-gradient(rgb(0 0 0 / .5), transparent); }
+.cofre-recibo { --papel: color-mix(in srgb, rgb(var(--el-text)) 88%, rgb(var(--el-gold))); --tinta: rgb(var(--el-canvas)); list-style: none; margin: 0; padding: 10px 14px 6px; position: relative; color: var(--tinta); background: var(--papel); font-variant-numeric: tabular-nums; }
+.cofre-recibo::after { content: ''; position: absolute; inset-inline: 0; inset-block-start: 100%; block-size: 8px; background: conic-gradient(from -45deg at bottom, #0000, var(--papel) 1deg 90deg, #0000 91deg) 50% / 12px 100%; }
+.cofre-recibo-linha { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-block: 4px; font-size: var(--ds-text-body); }
+.cofre-recibo-linha b { font-weight: 600; white-space: nowrap; }
+.cofre-recibo .cofre-sobra { margin-top: 4px; padding-top: 8px; border-top: 3px double color-mix(in srgb, var(--tinta) 55%, transparent); }
+.cofre-recibo .cofre-sobra b { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); }
+.cofre-recibo b[data-negativo] { color: var(--ds-perigo); }
+.cofre-recibo-nota { padding-block: 6px 4px; font-size: var(--ds-text-micro); line-height: 1.5; opacity: .75; }
+
+/* A impressão: de cima para baixo ao abrir; a linha que muda sai de novo, com o papel avançando um pouco. */
+.cofre-recibo-linha, .cofre-recibo-nota { animation: cofre-imprime var(--ds-duration-reveal) both; }
+.cofre-recibo [data-impressao='inicial'] { animation-delay: calc(var(--ordem) * var(--ds-duration-feedback)); }
+.cofre-recibo [data-impressao='de-novo'] { animation-name: cofre-reimprime; animation-duration: var(--ds-duration-settle); }
+@keyframes cofre-imprime { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes cofre-reimprime { from { transform: translateY(-40%); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .cofre-recibo-linha, .cofre-recibo-nota { animation: none; }
+  .cofre-tecla { transition: none; }
+  .cofre-tecla:active { transform: none; box-shadow: inset 0 1px 0 rgb(255 255 255 / .25), 0 6px 0 color-mix(in srgb, var(--latao) 45%, black), 0 8px 10px rgb(0 0 0 / .45); }
+}

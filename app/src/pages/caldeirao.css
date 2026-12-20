@@ -162,3 +162,107 @@ details.ds-moldura > summary { font-family: var(--ds-font-heading); font-size: v
 .caldeirao-consultas > details.ds-dobra { scroll-margin-top: 80px; }
 .caldeirao-consultas > details.ds-dobra + details.ds-dobra { border-block-start: 1px solid var(--ds-fio); }
 .caldeirao-consultas > details.ds-dobra > summary { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); }
+
+/* A peça viva (20/12/2026): o caldeirão de ferro é o controle; só transform e opacity se movem. */
+.caldeirao-peca { --caldo: var(--caldeirao); display: grid; justify-items: center; gap: 2px; inline-size: min(100%, 300px); margin: 0 auto; padding: 0; cursor: pointer; color: inherit; background: none; border: 0; border-radius: 16px;
+  transition: transform var(--ds-duration-press) var(--ds-ease); -webkit-tap-highlight-color: transparent; }
+.caldeirao-peca:active:not(:disabled) { transform: scale(.98); }
+.caldeirao-peca:disabled { cursor: default; }
+.caldeirao-peca[data-caldo='proteina'] { --caldo: var(--element-agua); }
+.caldeirao-peca[data-caldo='carbo'] { --caldo: rgb(var(--el-gold)); }
+.caldeirao-peca[data-caldo='gordura'] { --caldo: var(--element-ar); }
+.caldeirao-peca svg { display: block; inline-size: 100%; block-size: auto; overflow: visible; }
+.caldeirao-peca-f0 { stop-color: color-mix(in srgb, rgb(var(--el-muted)) 14%, rgb(var(--el-canvas))); }
+.caldeirao-peca-f1 { stop-color: color-mix(in srgb, rgb(var(--el-muted)) 38%, rgb(var(--el-canvas))); }
+.caldeirao-peca-f2 { stop-color: color-mix(in srgb, rgb(var(--el-muted)) 10%, rgb(var(--el-canvas))); }
+.caldeirao-peca-f3 { stop-color: color-mix(in srgb, black 40%, rgb(var(--el-canvas))); }
+.caldeirao-peca-g0 { stop-color: var(--element-fogo); }
+.caldeirao-peca-g1 { stop-color: rgb(var(--el-gold)); }
+.caldeirao-peca-q0 { stop-color: var(--element-fogo); stop-opacity: 0; }
+.caldeirao-peca-q1 { stop-color: var(--element-fogo); stop-opacity: .6; }
+.caldeirao-peca-e0 { stop-color: color-mix(in srgb, var(--caldo) 35%, rgb(var(--el-text))); }
+.caldeirao-peca-e1 { stop-color: var(--caldo); }
+.caldeirao-peca-h0 { stop-color: var(--caldo); stop-opacity: .55; }
+.caldeirao-peca-h1 { stop-color: var(--caldo); stop-opacity: 0; }
+.caldeirao-peca-miolo { fill: color-mix(in srgb, rgb(var(--el-gold)) 40%, rgb(var(--el-text))); opacity: .9; }
+.caldeirao-peca-quente, .caldeirao-peca-halo { pointer-events: none; }
+.caldeirao-peca-halo { transform-box: fill-box; transform-origin: 50% 70%; }
+.caldeirao-peca-b0 { stop-color: var(--element-fogo); stop-opacity: .5; }
+.caldeirao-peca-b1 { stop-color: var(--element-fogo); stop-opacity: 0; }
+.caldeirao-peca-corpo { stroke: rgb(var(--el-gold) / .22); stroke-width: 1.5; }
+.caldeirao-peca-reflexo { fill: none; stroke: rgb(var(--el-text) / .2); stroke-width: 5; stroke-linecap: round; }
+.caldeirao-peca-boca { fill: color-mix(in srgb, black 55%, rgb(var(--el-canvas))); }
+.caldeirao-peca-borda { fill: none; stroke: rgb(var(--el-gold)); stroke-width: 7; }
+.caldeirao-peca-borda-luz { fill: none; stroke: rgb(var(--el-text) / .6); stroke-width: 1.6; stroke-linecap: round; }
+.caldeirao-peca-asa { fill: none; stroke: color-mix(in srgb, rgb(var(--el-muted)) 22%, rgb(var(--el-canvas))); stroke-width: 6; }
+.caldeirao-peca-pe { fill: color-mix(in srgb, black 30%, rgb(var(--el-canvas))); stroke: rgb(var(--el-muted) / .3); stroke-width: 1; }
+.caldeirao-peca-toras rect { fill: color-mix(in srgb, rgb(var(--el-gold)) 18%, color-mix(in srgb, black 55%, rgb(var(--el-canvas)))); stroke: rgb(var(--el-gold) / .25); stroke-width: 1; }
+.caldeirao-peca-chama { transform-box: fill-box; transform-origin: 50% 100%; opacity: .95; }
+.caldeirao-peca-nivel { transition: transform calc(var(--ds-duration-conjure) * 1.6) var(--ds-ease-conjure); }
+.caldeirao-peca-caldo { fill: var(--caldo); }
+.caldeirao-peca-brilho { fill: rgb(var(--el-text) / .45); }
+.caldeirao-peca-anel-onda { fill: none; stroke: rgb(var(--el-text) / .7); stroke-width: 1.2; opacity: 0; }
+.caldeirao-peca-bolha { fill: rgb(var(--el-text) / .55); opacity: 0; }
+.caldeirao-peca-escorre path { fill: var(--caldo); transform-box: fill-box; transform-origin: 50% 0; }
+.caldeirao-peca-fio { fill: var(--caldo); opacity: 0; pointer-events: none; }
+.caldeirao-peca-fio rect { transform-box: fill-box; transform-origin: 50% 0; }
+.caldeirao-peca-vapor { fill: none; stroke: rgb(var(--el-text) / .35); stroke-width: 2.4; stroke-linecap: round; opacity: 0; }
+.caldeirao-peca-vapor path { transform-box: fill-box; transform-origin: 50% 100%; }
+.caldeirao-peca-num { display: grid; justify-items: center; gap: 0; margin-block-start: 4px; }
+.caldeirao-peca-num b { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-gigante); line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: rgb(var(--el-text)); }
+.caldeirao-peca-num small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .caldeirao-peca[data-viva] .caldeirao-peca-chama { animation: caldeirao-chama calc(var(--ds-duration-conjure) * 1.3) ease-in-out infinite alternate; }
+  .caldeirao-peca[data-viva] .caldeirao-peca-chama:nth-child(2n) { animation-delay: var(--ds-duration-settle); }
+  .caldeirao-peca[data-viva] .caldeirao-peca-chama:nth-child(3n) { animation-delay: var(--ds-duration-reveal); }
+  .caldeirao-peca[data-viva] .caldeirao-peca-halo { animation: caldeirao-halo calc(var(--ds-duration-conjure) * 4) ease-in-out infinite alternate; }
+  .caldeirao-peca[data-viva] .caldeirao-peca-brasa { animation: caldeirao-brasa calc(var(--ds-duration-conjure) * 3) ease-in-out infinite alternate; }
+  .caldeirao-peca[data-viva] .caldeirao-peca-brilho { animation: caldeirao-brilho calc(var(--ds-duration-conjure) * 8) ease-in-out infinite alternate; }
+  .caldeirao-peca[data-viva] .caldeirao-peca-bolha { animation: caldeirao-bolha calc(var(--ds-duration-conjure) * 5) ease-in infinite; animation-delay: calc(var(--atraso) * var(--ds-duration-conjure)); }
+  .caldeirao-peca[data-viva] .caldeirao-peca-vapor { opacity: 1; }
+  .caldeirao-peca[data-viva] .caldeirao-peca-vapor path { animation: caldeirao-vapor calc(var(--ds-duration-conjure) * 5) ease-out infinite; }
+  .caldeirao-peca[data-viva] .caldeirao-peca-vapor path:nth-child(2) { animation-delay: calc(var(--ds-duration-conjure) * 1.7); }
+  .caldeirao-peca[data-viva] .caldeirao-peca-vapor path:nth-child(3) { animation-delay: calc(var(--ds-duration-conjure) * 3.2); }
+  .caldeirao-peca[data-transborda][data-viva] .caldeirao-peca-escorre path { animation: caldeirao-escorre calc(var(--ds-duration-conjure) * 5) ease-in-out infinite alternate; }
+  .caldeirao-peca-ondula { animation: caldeirao-ondula calc(var(--ds-duration-conjure) * 1.8) ease-out both; }
+  .caldeirao-peca-anel-onda { animation: caldeirao-anel calc(var(--ds-duration-conjure) * 2) ease-out both; transform-box: fill-box; transform-origin: 50% 50%; }
+  .caldeirao-peca-fio { animation: caldeirao-fio calc(var(--ds-duration-conjure) * 1.4) ease-in both; }
+  .caldeirao-peca-fio rect { animation: caldeirao-fio-cai calc(var(--ds-duration-conjure) * .8) ease-in both; }
+}
+@keyframes caldeirao-chama { from { transform: scale(.85, .8); opacity: .75; } to { transform: scale(1.05, 1.15); opacity: 1; } }
+@keyframes caldeirao-halo { from { transform: translateY(2px) scale(.94); opacity: .6; } to { transform: translateY(-5px) scale(1.06); opacity: 1; } }
+@keyframes caldeirao-brasa { from { opacity: .6; } to { opacity: 1; } }
+@keyframes caldeirao-brilho { from { transform: translateX(-10px); } to { transform: translateX(28px); } }
+@keyframes caldeirao-bolha { 0% { transform: translateY(7px); opacity: 0; } 20% { opacity: .8; } 80% { opacity: .6; } 100% { transform: translateY(-3px); opacity: 0; } }
+@keyframes caldeirao-vapor { 0% { transform: translateY(8px) scaleY(.7); opacity: 0; } 30% { opacity: .9; } 100% { transform: translateY(-14px) scaleY(1.1); opacity: 0; } }
+@keyframes caldeirao-escorre { from { transform: scaleY(.7); } to { transform: scaleY(1.15); } }
+@keyframes caldeirao-ondula { 0% { transform: translateY(0); } 25% { transform: translateY(2px); } 55% { transform: translateY(-1.5px); } 100% { transform: translateY(0); } }
+@keyframes caldeirao-anel { 0% { transform: scale(.4); opacity: .9; } 100% { transform: scale(2); opacity: 0; } }
+@keyframes caldeirao-fio { 0% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes caldeirao-fio-cai { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* O recibo: papel claro de borda serrilhada que sai da fenda, de cima para baixo, uma vez. */
+.caldeirao-recibo { display: grid; justify-items: center; inline-size: 100%; }
+.caldeirao-recibo-fenda { inline-size: 100%; block-size: 6px; border-radius: 12px; background: rgb(var(--el-muted) / .35); position: relative; z-index: 1; }
+.caldeirao-recibo-saida { inline-size: calc(100% - 20px); overflow: hidden; margin-block-start: -3px; }
+.caldeirao-recibo-papel { padding: 16px 16px 22px; text-align: start; color: rgb(var(--el-canvas)); background: rgb(var(--el-text) / .94);
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 7px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 7px repeat-x; }
+@media (prefers-reduced-motion: no-preference) {
+  .caldeirao-recibo-papel { animation: caldeirao-imprime calc(var(--ds-duration-conjure) * 2) var(--ds-ease) both; }
+}
+@keyframes caldeirao-imprime { from { transform: translateY(-100%); } to { transform: none; } }
+.caldeirao-recibo-papel .caldeirao-barras { gap: 8px; font-variant-numeric: tabular-nums; }
+.caldeirao-recibo-papel .caldeirao-barras strong { color: inherit; }
+.caldeirao-recibo-papel .caldeirao-barras dd { color: rgb(var(--el-canvas) / .7); }
+.caldeirao-recibo-papel .caldeirao-barras > div { gap: 1px 10px; }
+.caldeirao-recibo-papel .caldeirao-barras .caldeirao-barra { block-size: 6px; background: rgb(var(--el-canvas) / .14); }
+.caldeirao-recibo-papel { padding-block: 12px 18px; }
+.caldeirao-recibo-extras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 0; padding-block-start: 8px; border-block-start: 1px dashed rgb(var(--el-canvas) / .4); }
+.caldeirao-recibo-extras dt { font-size: var(--ds-text-micro); color: rgb(var(--el-canvas) / .7); }
+.caldeirao-recibo-extras dd { margin: 0; font-size: var(--ds-text-small); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  .caldeirao-peca, .caldeirao-peca-nivel, .caldeirao-peca-ondula, .caldeirao-peca-fio, .caldeirao-peca-fio rect, .caldeirao-peca-anel-onda, .caldeirao-recibo-papel { animation: none; transition: none; }
+  .caldeirao-peca-fio, .caldeirao-peca-anel-onda, .caldeirao-peca-bolha, .caldeirao-peca-vapor { display: none; }
+}
