@@ -79,7 +79,7 @@ export function Caldeirao() {
         <div className="caldeirao-acoes caldeirao-acoes-topo ds-topo-acoes">
           {ciclo
             ? <button type="button" className="ds-elo" onClick={() => agir(useAppStore.getState().takeCaldeiraoOutOfCycles, 'O Sustento do dia saiu dos Ciclos. Registrar continua funcionando, sem pontos.')}>Tirar dos Ciclos</button>
-            : <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => agir(() => { useAppStore.getState().putCaldeiraoInCycles(); }, `O Sustento do dia entrou nos Ciclos. Cada dia registrado soma ${BASE_DO_CALDEIRAO} de Terra.`)}>Colocar nos Ciclos</button>}
+            : <button type="button" className="ds-elo" onClick={() => agir(() => { useAppStore.getState().putCaldeiraoInCycles(); }, `O Sustento do dia entrou nos Ciclos. Cada dia registrado soma ${BASE_DO_CALDEIRAO} de Terra.`)}>Colocar nos Ciclos</button>}
         </div>
         {!ciclo && <p className="caldeirao-dica">Fora dos Ciclos o registro funciona, mas não soma pontos.</p>}
       </header>
@@ -124,11 +124,13 @@ export function Caldeirao() {
       {!podeRegistrar && <p className="caldeirao-dica">Dá para registrar até {DIAS_PARA_TRAS} dias atrás.</p>}
       {podeRegistrar && !itens.length && deOntem.length > 0 && <button type="button" className="ds-elo" onClick={() => repetir(deOntem)}>Copiar o dia anterior</button>}
 
+      <section className="ds-moldura caldeirao-refeicoes" aria-labelledby={`${id}-refeicoes`}>
+      <h2 id={`${id}-refeicoes`} className="ds-titulo-ornado">Refeições do dia</h2>
       {grupos.map(refeicao => {
         const daRefeicao = itens.filter(item => refeicao.id ? item.refeicaoId === refeicao.id : !refeicoes.some(r => r.id === item.refeicaoId));
         const comidas = daRefeicao.filter(ehAlimento), pulou = daRefeicao.length > 0 && !comidas.length;
         const anterior = deOntem.filter(item => item.refeicaoId === refeicao.id);
-        return <section key={refeicao.id || 'outros'} className="ds-moldura" aria-label={refeicao.nome}>
+        return <section key={refeicao.id || 'outros'} className="caldeirao-bloco" aria-label={refeicao.nome}>
           <header className="caldeirao-refeicao">
             <h3>{refeicao.nome}</h3>
             <small>{pulou ? 'Não comi' : !comidas.length && refeicao.principal ? 'principal' : ''}</small>
@@ -146,6 +148,7 @@ export function Caldeirao() {
           </div>}
         </section>;
       })}
+      </section>
 
       <section className="ds-moldura" aria-labelledby={`${id}-semana`}>
         <h2 id={`${id}-semana`} className="ds-titulo-ornado">Semana</h2>
@@ -157,22 +160,24 @@ export function Caldeirao() {
         <p className="caldeirao-dica">{comRegistro.length ? `Média dos dias com registro: ${n(media('kcal'))} kcal e ${n(media('proteina'))} g de proteína.` : 'Sem registros nos últimos 7 dias.'}{metaAtual ? ' A linha é a meta.' : ''}</p>
       </section>
 
-      <details className="ds-moldura">
+      <section className="ds-moldura caldeirao-consultas" aria-labelledby={`${id}-consultas`}>
+        <h2 id={`${id}-consultas`} className="ds-titulo-ornado">Mais do Caldeirão</h2>
+      <details className="ds-dobra">
         <summary>Mês</summary>
         <Mes lancamentos={lancamentos} refeicoes={refeicoes} aoEscolher={dia => { setFimDaFaixa(dataDaChave(dia)); escolher(dia); window.scrollTo({ top: 0 }); }} />
       </details>
 
-      <details className="ds-moldura">
+      <details className="ds-dobra">
         <summary>Padrões</summary>
         <Padroes lancamentos={lancamentos} refeicoes={refeicoes} />
       </details>
 
-      <details ref={corpoEMetas} className="ds-moldura" open={!resultado.meta && !resultado.semMeta && !lancamentos.length}>
+      <details ref={corpoEMetas} className="ds-dobra" open={!resultado.meta && !resultado.semMeta && !lancamentos.length}>
         <summary>Corpo e metas</summary>
         <CorpoEMetas />
       </details>
 
-      <details className="ds-moldura">
+      <details className="ds-dobra">
         <summary>Despensa e receitas</summary>
         {editando
           ? <><button type="button" className="ds-elo" onClick={() => setEditando(null)}><ArrowLeft size={16} aria-hidden="true" />Voltar</button>
@@ -195,10 +200,11 @@ export function Caldeirao() {
           </>}
       </details>
 
-      <details className="ds-moldura">
+      <details className="ds-dobra">
         <summary>Refeições</summary>
         <EditarRefeicoes key={refeicoes.map(item => item.id).join()} refeicoes={refeicoes} />
       </details>
+      </section>
 
       {(lancamentos.length > 0 || despensa.length > 0) && <section className="ds-moldura" aria-labelledby={`${id}-dados`}>
         <h2 id={`${id}-dados`} className="ds-titulo-ornado">Seus dados</h2>

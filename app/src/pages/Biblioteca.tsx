@@ -184,7 +184,7 @@ export function Biblioteca() {
         <h2 id={`${id}-estante`} className="ds-titulo-ornado">Estante</h2>
         {books.length > 0 && <MetaDoAno />}
         <p className="biblioteca-mensagem" role="status">{mensagem}</p>
-        {books.length > 0 && <div className="biblioteca-filtros" role="group" aria-label="Mostrar">
+        {books.length > 0 && <div className="biblioteca-filtros ds-fichas ds-fichas--linha" role="group" aria-label="Mostrar">
           {[{ id: 'todos' as const, nome: 'Todos' }, ...ESTADOS].map(estado => <button key={estado.id} type="button" aria-pressed={filtro === estado.id} onClick={() => setFiltro(estado.id)}>
             {estado.nome} <small>{estado.id === 'todos' ? books.length : books.filter(livro => livro.estado === estado.id).length}</small>
           </button>)}

@@ -40,6 +40,7 @@ function Presente({ pessoa, quando }: { pessoa: Pessoa; quando: string }) {
 /** Opcional e é o único caminho dos pontos do módulo. */
 function CicloSemanal() {
   const noCiclo = useAppStore(state => Boolean(lacosNosCiclos(state.habits)));
+  const [nomes, setNomes] = useState(lerNomesNoSantuario);
   return <section className="ds-moldura lacos-secao">
     <h2 className="ds-titulo-ornado">Cultivar um laço</h2>
     <p className="lacos-nota">{noCiclo ? 'Está nos seus Ciclos. O primeiro momento registrado na semana o conclui.'
@@ -48,13 +49,16 @@ function CicloSemanal() {
       const loja = useAppStore.getState();
       if (noCiclo) loja.tirarLacosDosCiclos(); else loja.colocarLacosNosCiclos();
     }}>{noCiclo ? 'Tirar dos Ciclos' : 'Colocar nos Ciclos'}</button>
+    <label className="lacos-marcar lacos-fio">
+      <input type="checkbox" checked={nomes} onChange={e => { setNomes(e.target.checked); guardarNomesNoSantuario(e.target.checked); }} />
+      <span>Mostrar apelidos no cartão do Santuário (neste aparelho)</span>
+    </label>
   </section>;
 }
 
 function Inicio() {
   const lacos = useLacos(), abrir = useAbrirJanela();
   const datas = proximasDatas(lacos, lacos.hoje), roles = proximosRoles(lacos, lacos.hoje);
-  const [nomes, setNomes] = useState(lerNomesNoSantuario);
   return <>
     {/* Sem ninguém ainda, o convite fala sozinho: sem o céu vazio, sem o momento sem pessoa e sem as seções que dependem de pessoas. */}
     {lacos.itens.length === 0 ? <Convite icone={<Sparkles size={22} />} texto="A água está quieta. Comece por alguém de quem você quer lembrar." acao="Nova pessoa" aoAgir={() => abrir({ tipo: 'pessoa' })} /> : <>
@@ -80,10 +84,6 @@ function Inicio() {
     </section>
     </>}
     <CicloSemanal />
-    <label className="lacos-marcar">
-      <input type="checkbox" checked={nomes} onChange={e => { setNomes(e.target.checked); guardarNomesNoSantuario(e.target.checked); }} />
-      <span>Mostrar apelidos no cartão do Santuário (neste aparelho)</span>
-    </label>
   </>;
 }
 

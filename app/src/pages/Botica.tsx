@@ -204,8 +204,8 @@ export function Botica() {
 
       <section className="ds-moldura" aria-labelledby={`${id}-dias`}>
         <h2 id={`${id}-dias`} className="ds-titulo-ornado">Dias</h2>
-        <div className="ds-topo-acoes bot-periodo" role="group" aria-label="Período">
-          {([7, 30] as const).map(dias => <button key={dias} type="button" className="ds-botao" data-tipo="secundario" aria-pressed={janela === dias} onClick={() => setJanela(dias)}>{dias} dias</button>)}
+        <div className="bot-periodo ds-fichas ds-fichas--linha" role="group" aria-label="Período">
+          {([7, 30] as const).map(dias => <button key={dias} type="button" aria-pressed={janela === dias} onClick={() => setJanela(dias)}>{dias} dias</button>)}
         </div>
         <div className="botica-tira" ref={tira}>
           {[...historico].reverse().map(d => {

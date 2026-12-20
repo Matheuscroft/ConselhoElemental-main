@@ -18,7 +18,7 @@
 
 .caldeirao-faixa { display: flex; align-items: center; gap: 4px; }
 .caldeirao-faixa ol { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
-.caldeirao-faixa ol button { inline-size: 100%; min-block-size: 60px; display: grid; justify-items: center; align-content: center; gap: 3px; padding: 6px 0; cursor: pointer; color: inherit; font-family: inherit; background: transparent; border: 1px solid transparent; border-radius: 12px; }
+.caldeirao-faixa ol button { inline-size: 100%; min-block-size: 60px; display: grid; justify-items: center; align-content: center; gap: 3px; padding: 6px 0; cursor: pointer; color: inherit; font-family: inherit; background: transparent; border: 1px solid transparent; border-radius: 0; }
 .caldeirao-faixa small { text-transform: capitalize; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
 .caldeirao-faixa i { inline-size: 6px; block-size: 6px; border-radius: 50%; }
 .caldeirao-faixa i[data-feito] { background: var(--caldeirao); }
@@ -58,6 +58,12 @@
 .caldeirao-barra { display: block; block-size: 4px; border-radius: 12px; background: rgb(var(--el-muted) / .18); overflow: hidden; }
 .caldeirao-barra i { display: block; block-size: 100%; background: var(--caldeirao); }
 
+/* Estilo do guia (20/12/2026): as refeições são blocos com fio dentro de uma só moldura. */
+.caldeirao-bloco { padding-block: 12px; border-block-start: 1px solid var(--ds-fio); }
+.caldeirao-refeicoes > .ds-titulo-ornado + .caldeirao-bloco { border-block-start: 0; padding-block-start: 4px; }
+.caldeirao-refeicoes > .caldeirao-bloco:last-child { padding-block-end: 0; }
+.caldeirao-refeicao h3 { font-variant-caps: small-caps; letter-spacing: .04em; }
+.caldeirao-acoes-topo + .caldeirao-dica { font-size: var(--ds-text-micro); }
 .caldeirao-refeicao { display: flex; align-items: center; gap: 10px; }
 .caldeirao-refeicao h3 { flex: 1; min-width: 0; }
 .caldeirao-refeicao small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
@@ -70,8 +76,8 @@
 
 .caldeirao-semana { display: flex; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
 .caldeirao-semana li { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 4px; }
-.caldeirao-semana span { position: relative; display: flex; align-items: flex-end; inline-size: 100%; max-inline-size: 28px; block-size: 96px; border-radius: 12px; background: rgb(var(--el-muted) / .12); }
-.caldeirao-semana i { inline-size: 100%; border-radius: 12px; background: var(--caldeirao); }
+.caldeirao-semana span { position: relative; display: flex; align-items: flex-end; inline-size: 100%; max-inline-size: 28px; block-size: 96px; border-radius: 0; background: rgb(var(--el-muted) / .12); }
+.caldeirao-semana i { inline-size: 100%; border-radius: 0; background: var(--caldeirao); }
 .caldeirao-semana u { position: absolute; inset-inline: 0; block-size: 2px; background: rgb(var(--el-gold)); }
 .caldeirao-semana small { text-transform: capitalize; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
 
@@ -151,3 +157,8 @@ details.ds-moldura { scroll-margin-top: 80px; }
 details.ds-moldura > summary { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); }
 
 /* Vazio: um convite com medalhão de latão, como no Astrolábio. */
+
+/* As consultas (Mês, Padrões, Corpo e metas, Despensa e receitas, Refeições) ficam numa moldura só, uma dobra por linha, com fio entre elas. */
+.caldeirao-consultas > details.ds-dobra { scroll-margin-top: 80px; }
+.caldeirao-consultas > details.ds-dobra + details.ds-dobra { border-block-start: 1px solid var(--ds-fio); }
+.caldeirao-consultas > details.ds-dobra > summary { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); }

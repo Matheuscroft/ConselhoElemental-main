@@ -208,7 +208,10 @@ export function Repouso() {
           : <p className="repouso-dica">Dá para registrar até {DIAS_PARA_TRAS} dias atrás.</p>}
       </section>
 
-      {(noite || cochilos.length > 0) && <ul className="repouso-lista">{noite && linha(noite)}{cochilos.map(linha)}</ul>}
+      {(noite || cochilos.length > 0) && <section aria-labelledby={`${id}-noites`} className="ds-moldura">
+        <h2 id={`${id}-noites`} className="ds-titulo-ornado">Noites</h2>
+        <ul className="repouso-lista">{noite && linha(noite)}{cochilos.map(linha)}</ul>
+      </section>}
 
       {apoio && <aside className="repouso-aviso" aria-label="Um cuidado">
         <p><strong>Faz um tempo que as noites não têm sido boas.</strong> Se isso se repete ou atrapalha o seu dia, vale conversar com um profissional de saúde.</p>

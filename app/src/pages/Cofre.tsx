@@ -155,13 +155,13 @@ export function Cofre() {
           <b>{reais(p.valor)}</b></li>)}</ul> : <p className="cofre-nota">Nada vence até {data(somarDias(hoje, 7), hoje)}.</p>}
       </section>
 
-      <Tabs value={aba} onValueChange={setAba} className="cofre-abas ds-moldura">
+      <Tabs value={aba} onValueChange={setAba} className="cofre-abas">
         <TabsList className="ds-abas-guia" aria-label="O que está combinado">
           <TabsTrigger value="contas">Contas</TabsTrigger><TabsTrigger value="assinaturas">Assinaturas</TabsTrigger>
           <TabsTrigger value="dividas">Dívidas</TabsTrigger><TabsTrigger value="entradas">Entradas</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="contas">
+        <TabsContent value="contas" className="ds-moldura">
           {!contas.length && vazio(Wallet, 'Aluguel, luz, internet, fatura do cartão: o que você paga e marca.', 'bill', 'Nova conta')}
           {contas.map(conta => {
             const ciclo = nosCiclos(habits, conta.id), dentro = naFatura(conta);
@@ -175,7 +175,7 @@ export function Cofre() {
           {contas.length > 0 && novo('bill', 'Nova conta')}
         </TabsContent>
 
-        <TabsContent value="assinaturas">
+        <TabsContent value="assinaturas" className="ds-moldura">
           {assinaturas.length > 0 ? <p className="cofre-totais"><strong>{reais(totais.mes)}</strong> por mês{totais.temMedia ? ', em média' : ''}<br /><strong>{reais(totais.ano)}</strong> por ano</p>
             : vazio(Repeat, 'O que é cobrado sozinho: streaming, aplicativos, débito automático.', 'subscription', 'Nova assinatura')}
           {assinaturas.map(item => {
@@ -190,7 +190,7 @@ export function Cofre() {
           {assinaturas.length > 0 && novo('subscription', 'Nova assinatura')}
         </TabsContent>
 
-        <TabsContent value="dividas">
+        <TabsContent value="dividas" className="ds-moldura">
           {!dividas.length && vazio(CreditCard, 'Parcelas e saldos devedores, com quanto falta e quando acaba.', 'debt', 'Nova dívida')}
           {dividas.map(divida => {
             const s = situacaoDaDivida(divida, lancamentos, hoje), fatura = itens.find(entry => entry.id === divida.cobradaEm);
@@ -204,7 +204,7 @@ export function Cofre() {
           {paraSimular(itens, lancamentos, hoje).length > 0 && <Simulador itens={itens} lancamentos={lancamentos} hoje={hoje} oculto={oculto} />}
         </TabsContent>
 
-        <TabsContent value="entradas">
+        <TabsContent value="entradas" className="ds-moldura">
           {!rendas.length && vazio(Landmark, 'Salário e outras rendas que se repetem. No dia, o valor soma sozinho.', 'income', 'Nova entrada')}
           {rendas.map(item => { const proxima = proximaData(item, hoje); return <article className="cofre-item" key={item.id}>
             {cabecaDoItem(item, `${reais(item.valor)}, ${repete(item)}${proxima ? `, próxima em ${data(proxima, hoje)}` : ''}`)}

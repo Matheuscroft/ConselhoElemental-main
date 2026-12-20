@@ -12,8 +12,10 @@
 .oficio-form button[aria-pressed='true'], .oficio-avaliacao button[aria-pressed='true'] { border-color: var(--oficio); background: color-mix(in srgb, var(--oficio) 16%, transparent); }
 
 .oficio-janela { margin: 0 0 8px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.oficio-ponto { display: grid; gap: 8px; padding: 12px; border: 1px solid color-mix(in srgb, var(--oficio) 35%, transparent); border-radius: 12px; }
-.oficio-ponto-estado { margin: 0; }
+.oficio-ponto { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding-block: 6px; border-block-start: 1px solid var(--ds-fio); }
+.oficio-ponto > * { flex: 1 1 100%; min-inline-size: 0; }
+.oficio-ponto > .oficio-ponto-estado { flex: 1 1 auto; margin: 0; }
+.oficio-ponto > .oficio-ponto-botoes { flex: none; justify-content: flex-end; flex-wrap: nowrap; }
 .oficio-ponto-botoes, .oficio-acoes, .oficio-atalhos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .oficio-relogio { margin-inline-start: 8px; font-variant-numeric: tabular-nums; color: var(--oficio); }
 .oficio-ciclo { display: grid; gap: 8px; padding-block: 8px; }
@@ -55,7 +57,7 @@
 .oficio-turno .ds-elo { inline-size: 40px; justify-content: center; color: rgb(var(--el-muted)); }
 
 .oficio-semana-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
-.oficio-semana-lista li { display: grid; gap: 2px; padding: 6px 2px; border-radius: 12px; border: 1px solid rgb(var(--el-muted) / .2); }
+.oficio-semana-lista li { display: grid; gap: 2px; padding: 6px 2px; border-radius: 0; border: 1px solid rgb(var(--el-muted) / .2); }
 .oficio-semana-lista small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); text-transform: capitalize; }
 .oficio-lista { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
 .oficio-lista li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgb(var(--el-muted) / .25); }
@@ -80,3 +82,9 @@
 
 /* O topo encosta no caminho de volta, como nos outros módulos: a grade da página não separa os dois. */
 .oficio > nav + .ds-topo-guia { margin-block-start: calc(8px - var(--ds-ritmo-secao)); }
+
+/* Jornada e banco de horas: linhas com fio, sem caixa (rótulo à esquerda, valor à direita). */
+.oficio-lista.oficio-fios { margin: 0; gap: 0; }
+.oficio-lista.oficio-fios > li { padding: 10px 0; border: 0; border-radius: 0; background: none; }
+.oficio-lista.oficio-fios > li + li { border-block-start: 1px solid var(--ds-fio); }
+.oficio-lista.oficio-fios > li > strong { font-variant-numeric: tabular-nums; white-space: nowrap; }

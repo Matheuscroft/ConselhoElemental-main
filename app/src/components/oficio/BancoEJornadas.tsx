@@ -25,7 +25,7 @@ export function JornadasDoOficio({ oficio }: { oficio: Oficio }) {
   const vigente = versoes.find(item => item.valeDesde <= hoje);
   return <section className="ds-moldura" aria-labelledby={`${id}-jornadas`}>
     <h2 id={`${id}-jornadas`} className="ds-titulo-ornado">Jornada</h2>
-    <ul className="oficio-lista">{versoes.map(versao => <li key={versao.valeDesde}>
+    <ul className="oficio-lista oficio-fios">{versoes.map(versao => <li key={versao.valeDesde}>
       <span>{versao.valeDesde <= oficio.cadastro ? 'Desde o cadastro' : `A partir de ${dataCurta(versao.valeDesde)}`}: {descreverVersao(versao)}
         {versao === vigente ? ' (vigente)' : versao.valeDesde > hoje ? ' (ainda não começou)' : ''}</span>
       {versao.valeDesde > hoje && <button type="button" className="ds-elo" aria-label={`Retirar a jornada que vale a partir de ${dataCurta(versao.valeDesde)}`}
@@ -45,7 +45,7 @@ export function BancoDeHorasDoOficio({ oficio }: { oficio: Oficio }) {
     <p className="oficio-banco"><strong aria-label={`Saldo: ${saldoEmHoras(banco.saldo)}`}>{saldoEmHoras(banco.saldo)}</strong>
       <span>{banco.saldo > 0 ? 'a mais que o previsto' : banco.saldo < 0 ? 'a menos que o previsto' : 'em dia com o previsto'}</span></p>
     {banco.extras > 0 && <p className="oficio-dica">Horas extras no total: {horas(banco.extras)}, que valem na mesma proporção das outras.</p>}
-    {banco.semanas.length > 0 && <ul className="oficio-lista" aria-label="Últimas semanas">{banco.semanas.map(semana => <li key={semana.inicio}>
+    {banco.semanas.length > 0 && <ul className="oficio-lista oficio-fios" aria-label="Últimas semanas">{banco.semanas.map(semana => <li key={semana.inicio}>
       <span>Semana de {dataCurta(semana.inicio)}: {horas(semana.feito)} de {horas(semana.previsto)}{semana.aberta ? ' (em andamento)' : ''}</span>
       <strong>{saldoEmHoras(semana.saldo)}</strong></li>)}</ul>}
     <p className="oficio-dica">Só um relatório: o saldo não muda os pontos. Férias, folgas e feriados saem da conta. No regime flexível a semana entra quando fecha, contra a meta dela.</p>

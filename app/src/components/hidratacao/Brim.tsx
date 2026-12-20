@@ -97,7 +97,7 @@ export function Brim({ recipientes, total, alvo, inicial, alcancada, onFechar, o
     <div className="brim-topo">
       <button type="button" className="brim-redondo" aria-label="Registros, recipientes e meta" onClick={onAjustes}><SlidersHorizontal size={17} aria-hidden="true" /></button>
       <h1 className="sr-only">Hidratação</h1>
-      <div className="brim-modos" role="radiogroup" aria-label="Temperatura">
+      <div className="brim-modos brim-fichas ds-fichas ds-fichas--linha" role="radiogroup" aria-label="Temperatura">
         {bebida.modos.map(item => <button key={item} type="button" role="radio" aria-checked={item === modo}
           onClick={() => setModos(atual => ({ ...atual, [bebida.id]: item }))}>{rotuloDoModo(item, bebida)}</button>)}
       </div>
@@ -115,12 +115,12 @@ export function Brim({ recipientes, total, alvo, inicial, alcancada, onFechar, o
     </div>
     <p className="brim-meta" aria-live="polite">{alcancada}</p>
     <p className="brim-nome" key={bebida.id}>{bebida.nome}</p>
-    {agua && recipientes.length > 0 && <div className="brim-vasos" ref={prateleira} role="radiogroup" aria-label="Recipiente">
+    {agua && recipientes.length > 0 && <div className="brim-vasos brim-fichas ds-fichas ds-fichas--linha" ref={prateleira} role="radiogroup" aria-label="Recipiente">
       {recipientes.map(item => <button key={item.id} type="button" role="radio" aria-checked={item.id === vaso.id}
         aria-label={`${item.nome}, ${numero(item.volumeMl)} ml`} onClick={() => setVasoId(item.id)}>{item.nome}</button>)}
     </div>}
 
-    {irmas.length > 0 && <div className="brim-vasos" role="radiogroup" aria-label="Sabor">
+    {irmas.length > 0 && <div className="brim-vasos brim-fichas ds-fichas ds-fichas--linha" role="radiogroup" aria-label="Sabor">
       {irmas.map(item => <button key={item.id} type="button" role="radio" aria-checked={item.id === bebida.id} onClick={() => escolherSabor(item.id)}>{item.sabor}</button>)}
     </div>}
 
@@ -135,7 +135,7 @@ export function Brim({ recipientes, total, alvo, inicial, alcancada, onFechar, o
       </p>
     </Palco>
 
-    <div className="brim-atalhos" role="group" aria-label="Volume">
+    <div className="brim-atalhos brim-fichas ds-fichas ds-fichas--linha" role="group" aria-label="Volume">
       {digitando && <Digitar capacidade={capacidade} onUsar={valor => { setVolume(valor); setDigitando(false); }} />}
       {volumes.map(valor => <button key={valor} type="button" aria-pressed={volume === valor} onClick={() => { setVolume(valor); setDigitando(false); }}>{numero(valor)} ml</button>)}
       <button type="button" aria-pressed={livre} aria-expanded={digitando} onClick={() => setDigitando(aberto => !aberto)}>
@@ -151,7 +151,7 @@ export function Brim({ recipientes, total, alvo, inicial, alcancada, onFechar, o
       </button>)}
     </div>
 
-    <button type="button" className="brim-adicionar" onClick={adicionar} disabled={bebendo}>
+    <button type="button" className="brim-adicionar ds-botao" data-tipo="primario" onClick={adicionar} disabled={bebendo}>
       {bebendo ? <><Check size={18} aria-hidden="true" />Registrado</> : `Adicionar ${numero(volume)} ml`}
     </button>
 

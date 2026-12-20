@@ -76,3 +76,6 @@
 .lacos .lacos-estrela small { position: absolute; left: 50%; top: 28px; max-width: 4.5rem; transform: translateX(-50%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ds-text-micro); }
 .lacos-ideia { display: grid; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--ds-fio); }
 .lacos-dado > span { text-decoration: line-through; color: rgb(var(--el-muted)); }
+
+/* Estilo do guia: o apelido no Santuário vive no fim de "Cultivar um laço", numa linha com fio. */
+.lacos-marcar.lacos-fio { padding-block-start: 12px; border-block-start: 1px solid var(--ds-fio); }

@@ -73,15 +73,17 @@
 .repouso-ciclos { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-block: 16px var(--ds-ritmo-secao); padding: 12px 16px; border-radius: 16px; border: 1px solid rgb(var(--el-gold) / .18); }
 .repouso-ciclos p { flex: 1 1 180px; margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
 
-.repouso-lista { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
-.repouso-lista > li { display: grid; gap: 8px; padding: 8px 6px 10px 14px; border: 1px solid rgb(var(--el-gold) / .2); border-radius: 16px; background: linear-gradient(180deg, rgb(var(--el-gold) / .06), transparent); overflow-wrap: anywhere; }
+.repouso-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.repouso-lista > li { display: grid; gap: 8px; padding: 8px 0 10px; overflow-wrap: anywhere; }
+.repouso-lista > li + li { border-block-start: 1px solid var(--ds-fio); }
+.repouso .ds-moldura > .repouso-lista { margin-block-start: 4px; }
 .repouso-registro-cabeca { display: flex; align-items: center; gap: 10px; }
 .repouso-registro-cabeca > svg { flex: none; color: rgb(var(--el-gold)); }
 .repouso-registro-cabeca p { flex: 1; min-width: 0; display: grid; gap: 2px; margin: 0; }
 .repouso-registro-cabeca small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
 .repouso-registro-cabeca button { flex: none; inline-size: 44px; block-size: 44px; justify-content: center; }
 .repouso-fichas { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
-.repouso-fichas span { padding: 4px 10px; border-radius: 999px; background: rgb(var(--el-muted) / .12); font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.repouso-fichas span { padding: 4px 10px; border-radius: 0; background: rgb(var(--el-muted) / .12); font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 .repouso-nota { margin: 0; white-space: pre-wrap; font-style: italic; font-size: var(--ds-text-small); }
 
 .repouso-barras { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -178,3 +180,6 @@
 .repouso-registro > button[type='submit'] { position: sticky; inset-block-end: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 2; }
 .repouso-registro .repouso-relogio[data-controle] { inline-size: min(100%, 264px); }
 .repouso-sem-ciclo { margin-block-start: 12px; }
+
+/* Dica do guia: uma linha entre fios, o ícone à esquerda, sem caixa tracejada. */
+.repouso .dica-de-uso { margin-block: 0; padding: 2px 0; border: 0; border-radius: 0; border-block: 1px solid var(--ds-fio); }
