@@ -4,9 +4,12 @@ import { dataCurta, numero, tentar } from '@/components/liceu/comum';
 import { Seletor } from '@/components/ui/Seletor';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
-import { diasDoCiclo, historicoDoCuidado, relogioDoCuidado } from '@/lib/morada/cuidados';
+import { contextoDeUso, diasDoCiclo, historicoDoCuidado, relogioDoCuidado, type ContextoDeUso } from '@/lib/morada/cuidados';
+import type { Pedalada } from '@/lib/morada/pedaladas';
+import { CustoDoBem, DocumentosDoBem, PedaladasSemBike } from './Garagem';
+import { usePedaladas } from './usePedaladas';
 import { ehVeiculo, TIPOS_DE_BEM, tipoDeBem, type Bem, type Cuidado, type QuemFez, type TipoDeBem, type UnidadeDeUso } from '@/lib/morada/tipos';
-import { leiturasDoBem, leituraAtual } from '@/lib/morada/uso';
+import { leiturasDoBem, usoAtualDoBem } from '@/lib/morada/uso';
 import { useAppStore } from '@/stores/appStore';
 import '@/pages/liceu.css';
 import '@/pages/morada.css';
@@ -15,14 +18,15 @@ const reais = (centavos: number) => (centavos / 100).toLocaleString('pt-BR', { s
 
 /** A aba Bens (ou a Garagem, com `garagem`): o que a pessoa tem, com os cuidados, o relógio "da última vez" e o histórico. */
 export function Bens({ garagem = false }: { garagem?: boolean }) {
-  const itens = useAppStore(state => state.moradaItens);
+  const itens = useAppStore(state => state.moradaItens), pedaladas = usePedaladas();
   const bens = useMemo(() => itens.filter((item): item is Bem => item.kind === 'bem' && ehVeiculo(item.tipo) === garagem), [itens, garagem]);
   const [editando, setEditando] = useState<Bem | 'novo' | null>(null), [mostrarArquivados, setMostrarArquivados] = useState(false);
   const ativos = bens.filter(bem => !bem.arquivado), arquivados = bens.filter(bem => bem.arquivado);
   return <>
+    {garagem && <PedaladasSemBike pedaladas={pedaladas} />}
     <section className="ds-moldura" aria-labelledby="morada-bens">
       <h2 id="morada-bens" className="ds-titulo-ornado">{garagem ? 'Garagem' : 'Bens e cuidados'}</h2>
-      {ativos.length ? <ul className="liceu-lista">{ativos.map(bem => <li key={bem.id}><CartaoDoBem bem={bem} aoEditar={() => setEditando(bem)} /></li>)}</ul>
+      {ativos.length ? <ul className="liceu-lista">{ativos.map(bem => <li key={bem.id}><CartaoDoBem bem={bem} garagem={garagem} pedaladas={pedaladas} aoEditar={() => setEditando(bem)} /></li>)}</ul>
         : <div className="ds-convite"><p>{garagem ? 'Nenhum veículo ainda. Cadastre o carro, a moto ou a bike, anote o km de vez em quando e a Morada avisa dos cuidados.' : 'Nenhum bem ainda. Cadastre o ar-condicionado, a caixa d’água ou o filtro, e a Morada lembra de cuidar.'}</p></div>}
       <div className="liceu-acoes">
         <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setEditando('novo')}><Plus size={16} aria-hidden="true" />{garagem ? 'Novo veículo' : 'Novo bem'}</button>
@@ -37,30 +41,33 @@ export function Bens({ garagem = false }: { garagem?: boolean }) {
   </>;
 }
 
-function CartaoDoBem({ bem, aoEditar }: { bem: Bem; aoEditar: () => void }) {
+function CartaoDoBem({ bem, garagem, pedaladas, aoEditar }: { bem: Bem; garagem: boolean; pedaladas: readonly Pedalada[]; aoEditar: () => void }) {
   const itens = useAppStore(state => state.moradaItens);
   const cuidados = itens.filter((item): item is Cuidado => item.kind === 'cuidado' && item.paiId === bem.id && !item.arquivado);
   const registros = useAppStore(state => state.moradaRegistros), [novo, setNovo] = useState(false), [lendo, setLendo] = useState(false);
-  const leitura = bem.unidade ? leituraAtual(registros, bem.id, dailyDateKey(new Date())) : null;
+  const contexto = contextoDeUso(bem, itens, registros, pedaladas);
+  const leitura = bem.unidade ? usoAtualDoBem(registros, bem.id, dailyDateKey(new Date()), contexto.pedaladas) : null;
   return <article className="morada-bem">
     <header>
       <div><strong>{bem.nome}</strong><small>{[tipoDeBem(bem.tipo).nome, bem.comodo, [bem.marca, bem.modelo].filter(Boolean).join(' ')].filter(Boolean).join(' · ')}</small></div>
       <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Editar ${bem.nome}`} onClick={aoEditar}><Pencil size={16} aria-hidden="true" /></button>
     </header>
-    {bem.unidade && <p className="morada-leitura"><span>{leitura ? `${leitura.valor.toLocaleString('pt-BR')} ${bem.unidade} · ${dataCurta(leitura.dia)}` : `Sem leitura de ${bem.unidade} ainda`}</span>
+    {bem.unidade && <p className="morada-leitura"><span>{leitura ? `${leitura.valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} ${bem.unidade} · ${dataCurta(leitura.dia)}${contexto.pedaladas?.length ? ' · com as pedaladas do Treinos' : ''}` : `Sem leitura de ${bem.unidade} ainda`}</span>
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setLendo(true)}><Gauge size={16} aria-hidden="true" />Anotar {bem.unidade}</button></p>}
-    {cuidados.length ? <ul className="liceu-lista liceu-fios">{cuidados.map(cuidado => <li key={cuidado.id}><LinhaDoCuidado cuidado={cuidado} bem={bem} /></li>)}</ul> : <p className="liceu-nota">Sem cuidados ainda.</p>}
+    {cuidados.length ? <ul className="liceu-lista liceu-fios">{cuidados.map(cuidado => <li key={cuidado.id}><LinhaDoCuidado cuidado={cuidado} bem={bem} contexto={contexto} /></li>)}</ul> : <p className="liceu-nota">Sem cuidados ainda.</p>}
     <div className="liceu-acoes"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setNovo(true)}><Plus size={16} aria-hidden="true" />Cuidado</button></div>
+    {garagem && <DocumentosDoBem bem={bem} />}
+    {garagem && <CustoDoBem bem={bem} pedaladas={pedaladas} />}
     {novo && <FolhaDoCuidado bemId={bem.id} unidade={bem.unidade} aoFechar={() => setNovo(false)} />}
     {lendo && bem.unidade && <FolhaDaLeitura bem={bem} aoFechar={() => setLendo(false)} />}
   </article>;
 }
 
 /** Um cuidado com o relógio, o "Fiz" (que pede quem fez, valor e nota) e o histórico. */
-function LinhaDoCuidado({ cuidado, bem }: { cuidado: Cuidado; bem: Bem }) {
+function LinhaDoCuidado({ cuidado, bem, contexto }: { cuidado: Cuidado; bem: Bem; contexto: ContextoDeUso }) {
   const habits = useAppStore(state => state.habits), registros = useAppStore(state => state.moradaRegistros);
   const [fazendo, setFazendo] = useState(false), [historico, setHistorico] = useState(false), [editando, setEditando] = useState(false);
-  const hoje = dailyDateKey(new Date()), doCiclo = diasDoCiclo(habits, cuidado.id), relogio = relogioDoCuidado(cuidado, doCiclo, hoje, { bem, registros });
+  const hoje = dailyDateKey(new Date()), doCiclo = diasDoCiclo(habits, cuidado.id), relogio = relogioDoCuidado(cuidado, doCiclo, hoje, contexto);
   const linhas = historicoDoCuidado(cuidado, doCiclo, registros);
   return <div className="morada-cuidado" data-estado={relogio.estado}>
     <div>
@@ -78,17 +85,19 @@ function LinhaDoCuidado({ cuidado, bem }: { cuidado: Cuidado; bem: Bem }) {
       <span>{dataCurta(linha.dia)}</span>
       <span>{linha.quem === 'profissional' ? ['Profissional', linha.onde].filter(Boolean).join(' · ') : 'Eu'}{linha.valor ? ` · ${reais(linha.valor)}` : ''}</span>
       {linha.nota && <small>{linha.nota}</small>}
+      {linha.valor && linha.registroId && !linha.noCofre && <button type="button" className="ds-elo" onClick={() => useAppStore.getState().lancarNoCofre(linha.registroId!)}>Lançar no Cofre</button>}
+      {linha.noCofre && <small>No Cofre</small>}
       {doCiclo.includes(linha.dia) && <button type="button" className="ds-elo" onClick={() => useAppStore.getState().desfazerCuidado(cuidado.id, linha.dia)}>Desfazer</button>}
     </li>)}</ul>}
-    {fazendo && <FolhaDoFeito cuidado={cuidado} bem={bem} aoFechar={() => setFazendo(false)} />}
+    {fazendo && <FolhaDoFeito cuidado={cuidado} bem={bem} contexto={contexto} aoFechar={() => setFazendo(false)} />}
     {editando && <FolhaDoCuidado cuidado={cuidado} bemId={cuidado.paiId} unidade={bem.unidade} aoFechar={() => setEditando(false)} />}
   </div>;
 }
 
 /** "Fiz": a data, quem fez (eu ou profissional, com lugar e valor) e uma nota. Um por dia; o ciclo paga a base 5. */
-function FolhaDoFeito({ cuidado, bem, aoFechar }: { cuidado: Cuidado; bem: Bem; aoFechar: () => void }) {
-  const registros = useAppStore(state => state.moradaRegistros), atual = bem.unidade ? leituraAtual(registros, bem.id, dailyDateKey(new Date())) : null;
-  const [uso, setUso] = useState(atual ? String(atual.valor) : '');
+function FolhaDoFeito({ cuidado, bem, contexto, aoFechar }: { cuidado: Cuidado; bem: Bem; contexto: ContextoDeUso; aoFechar: () => void }) {
+  const registros = useAppStore(state => state.moradaRegistros), atual = bem.unidade ? usoAtualDoBem(registros, bem.id, dailyDateKey(new Date()), contexto.pedaladas) : null;
+  const [uso, setUso] = useState(atual ? String(Math.round(atual.valor * 10) / 10) : '');
   const [quem, setQuem] = useState<QuemFez>('eu'), [dia, setDia] = useState(dailyDateKey(new Date())), [onde, setOnde] = useState(''), [valor, setValor] = useState(''), [nota, setNota] = useState(''), [erro, setErro] = useState('');
   const salvar = () => {
     const reaisDigitados = quem === 'profissional' ? numero(valor) : undefined;

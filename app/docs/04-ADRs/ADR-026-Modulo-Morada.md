@@ -158,9 +158,12 @@ O app guarda em duas listas (`moradaItens` e `moradaRegistros`), como o Ateliê 
 |---|---|---|
 | `home_items` | `bem` | Bem: tipo, nome, cômodo, marca, modelo, nota, arquivado |
 | `home_items` | `cuidado` | Cuidado: bem (`parent_id`), título, intervalo em dias, última vez informada; o ciclo é o `morada-cuidado-<id>` |
+| `home_items` | `documento` | Documento do veículo (fase 3b): bem (`parent_id`), título e o encargo (`tarefaId`) |
 | `home_items` | `lista` | Lista: título, cômodo, subárea, esforço, itens (título e id), ritmo opcional; o ciclo é o `morada-lista-<id>` |
 | `home_records` | `historico` | Detalhe de um cuidado feito: dia, quem fez, lugar, valor em centavos, nota (id `<cuidado>:<dia>`) |
 | `home_records` | `faxina` | Faxina: lista, dia, minutos do cronômetro (0 = sem), itens marcados |
+| `home_records` | `gasto` | Gasto do veículo (fase 3b): bem, dia, valor em centavos, título, documento pago, lançamento do Cofre |
+| `home_records` | `pedalada` | Pedalada do Treinos atribuída a uma bike (fase 3b, só com mais de uma): bike, dia, referência `<sessão>:<exercício>` |
 | `home_records` | `leitura` | Leitura de uso (fase 3a): bem (`parent_id`), dia, valor em km ou horas (id `<bem>:<dia>`) |
 
 O SQL está em `supabase/migrations/20261221120000_sync_morada.sql` (duas tabelas, as mesmas colunas e proteções das outras, e a lista de `progress_sync.tables()` ampliada sem tirar nenhuma). Foi rodado num banco local nos testes de `tests/morada/`; **só vai ao servidor depois do sim de Matheus**.
@@ -193,12 +196,24 @@ O ciclo de uma lista tem a conclusão do dia **calculada a partir das faxinas** 
 - **Relógio, Santuário e recados** usam o mesmo `relogioDoCuidado`, agora com as duas frases e a ocorrência no id do recado (`@uso:<limite>`): "Trocar o óleo · Carro: faltam 300 km".
 - **Fica para a 3b:** o vencimento por uso ainda **não** vira encargo na lista do dia (o ciclo segue pelo tempo), porque isso pede um desenho com o motor dos Ciclos; avisa pelo cartão, pelo "Próximo cuidado" e pelos recados.
 
+## O que a fase 3b entrega
+
+Decisões de Matheus em 21/12/2026: a bike é escolhida na Morada, os documentos são encargos com renovação, o custo vem dos valores da Morada com "Lançar no Cofre", e o uso perto do limite entra na Lista Diária.
+
+- **Km da bike vindo do Treinos** (`lib/morada/pedaladas.ts`): só entra pedalada **ao ar livre**, de sessão concluída, com a distância informada nas séries feitas; bicicleta ergométrica e spinning ficam de fora. Com **uma bike**, os km depois do cadastro entram sozinhos; com **mais de uma**, a Garagem mostra "Pedaladas sem bike" e a pessoa escolhe (`RegistroDePedalada`, `home_records`). O Treinos continua pagando a pedalada; a Morada só lê, e o Treinos não muda.
+- **Uso atual da bike** = a última leitura mais os km das pedaladas depois dela. Sem nenhuma leitura, o hodômetro da bike começa em zero no cadastro (o cuidado conta desde então). O ritmo de uso da bike vem dos km dos últimos 60 dias.
+- **Lista Diária:** o ciclo do cuidado ganha `recurrenceConfig.dueBy`, o dia em que a Morada reparou que o uso chegou perto do limite (faltam menos de 10% do intervalo, ou cerca de 7 dias pelo ritmo) ou passou dele. O motor dos Ciclos (`afterHabitStatus`) usa `dueBy` só para trazer o dia para perto e só depois da última vez; passou a conclusão, volta o prazo de N dias. Fazer o cuidado com a leitura zera a contagem. "Fiz" sem leitura **não** reabre o ciclo por uso, porque o uso não foi zerado. O acerto roda ao abrir a Morada e o Santuário e não paga nada.
+- **Documentos** (`documento` em `home_items`): IPVA, licenciamento, seguro e financiamento (sugestões por tipo). Cada um cria um **encargo** na área Veículos › Documentos, que paga como qualquer encargo (já aprovado). Pago, a Garagem oferece "Renovar" (sugere um ano depois) e "Registrar o valor" (um gasto). Tirar o bem leva os documentos e o encargo aberto; o encargo já pago e seus pontos ficam.
+- **Custo** (`lib/morada/custo.ts`): soma o valor dos cuidados feitos por profissional e dos **gastos** (`gasto` em `home_records`), por mês e por km (da primeira à última leitura, ou os km do Treinos na bike sem leitura). Não paga pontos. **"Lançar no Cofre"** cria a saída no Cofre, marcada no gasto (`noCofre`) para não repetir; o Cofre não ganha campo novo.
+- **Recados:** documento aberto que vence em até 7 dias (ou venceu) avisa, agrupado e com texto genérico sem "Nomes nos recados"; o aviso por km da bike usa as pedaladas do Treinos.
+- Nenhuma regra de pontos nova.
+
 ## Fases
 
 0. **Decisões** — tomadas por Matheus em 21/12/2026, salvo a área de Veículos e o nome Estábulo (fase 3).
 1. **Base (construída; publica depois do sim do SQL)** — listas de limpeza com cronômetro e a conta B, modelos por cômodo, bens com cuidados por tempo e histórico, cartão no Santuário.
 2. **Faxina por cômodo (construída)** — ritmo por item, rodízio por limite, faxina rápida de 15 minutos.
-3. **Garagem e uso** — **3a (construída):** área Veículos, Garagem, leituras e prazo por km ou horas. **3b:** km vindos do Treinos, documentos (IPVA, seguro) como encargos, custo com o Cofre e o vencimento por uso na lista do dia.
+3. **Garagem e uso** — **3a (publicada):** área Veículos, Garagem, leituras e prazo por km ou horas. **3b (construída):** km vindos do Treinos, documentos (IPVA, seguro) como encargos, custo com "Lançar no Cofre" e o vencimento por uso na lista do dia.
 4. **Inventário** — foto da nota fiscal, garantia com data, manual por link.
 
 ## Decisões em aberto (Matheus)

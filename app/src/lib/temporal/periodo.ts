@@ -228,7 +228,10 @@ export function afterHabitStatus(habit: PeriodHabitLike, today: string): AfterHa
   const done = (habit.completions ?? []).map(completionKey).filter((key): key is string => !!key && key <= today).sort();
   const last = done.at(-1) ?? null;
   const reference = toKey(habit.recurrenceConfig?.anchor) ?? toKey(habit.startDate ?? habit.createdAt) ?? today;
-  const due = last ? plusDays(last, every) : reference;
+  let due = last ? plusDays(last, every) : reference;
+  // Um prazo antecipado (o cuidado da Morada que venceu pelo uso) vale só depois da última vez e só traz o dia para perto.
+  const forced = toKey(habit.recurrenceConfig?.dueBy);
+  if (forced && (!last || forced > last) && forced < due) due = forced;
   if (typeof until === 'string' && KEY.test(until) && due > until) return null;
   return { due, last, every, state: today < due ? 'antes' : today === due ? 'vence-hoje' : 'atrasado' };
 }

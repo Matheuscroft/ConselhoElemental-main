@@ -401,6 +401,14 @@ export interface AppState {
   registrarFaxina: (listaId: string, entrada: import('./morada').EntradaDeFaxina) => import('@/lib/morada/tipos').RegistroDeFaxina;
   registrarUsoDoBem: (bemId: string, entrada: import('./morada').EntradaDeLeitura) => import('@/lib/morada/tipos').RegistroDeLeitura;
   removerUsoDoBem: (id: string) => void;
+  addDocumentoDoBem: (bemId: string, entrada: import('./morada').EntradaDeDocumento) => import('@/lib/morada/tipos').Documento;
+  renovarDocumentoDoBem: (id: string, vence: string) => import('@/lib/morada/tipos').Documento;
+  removerDocumentoDoBem: (id: string) => void;
+  registrarGasto: (bemId: string, entrada: import('./morada').EntradaDeGasto) => import('@/lib/morada/tipos').RegistroDeGasto;
+  removerGasto: (id: string) => void;
+  lancarNoCofre: (registroId: string) => string;
+  atribuirPedalada: (ref: string, dia: string, bemId: string | null) => void;
+  acertarUsoDaMorada: (pedaladas?: readonly import('@/lib/morada/pedaladas').Pedalada[]) => void;
   registrarFaxinaRapida: (entrada: import('./morada').EntradaDeRapida) => import('@/lib/morada/tipos').RegistroDeFaxina[];
   removerFaxina: (id: string) => void;
   concluirCicloDaMorada: (habit: Habit, date: Date) => number;

@@ -3,6 +3,7 @@
  * 10.000 km ou 12 meses, o que vier primeiro". Leitura não paga nada; só alimenta o relógio. Puro.
  */
 import { diasEntre } from '../temporal/ultima-vez';
+import { kmPorDiaDaBike, type PedaladaDaBike } from './pedaladas';
 import type { Bem, Cuidado, RegistroDaMorada, RegistroDeCuidado, RegistroDeLeitura } from './tipos';
 
 /** Perto do vencimento por uso: falta menos que esta fração do intervalo (10%) ou o ritmo diz que vence em até 7 dias. */
@@ -51,16 +52,30 @@ export function usoDaUltimaVez(cuidado: Pick<Cuidado, 'id' | 'usoNaUltimaVez'>, 
   return feito?.uso ?? cuidado.usoNaUltimaVez ?? null;
 }
 
-export function vencimentoPorUso(cuidado: Pick<Cuidado, 'id' | 'cadaUso' | 'usoNaUltimaVez'>, bem: Pick<Bem, 'id' | 'unidade'>, registros: readonly RegistroDaMorada[], hoje: string): VencimentoPorUso {
+/**
+ * O uso de agora: a última leitura mais os km das pedaladas do Treinos depois dela (bike). Sem leitura nenhuma, o hodômetro da
+ * bike começa em zero no cadastro e só conta as pedaladas. `null` sem leitura e sem pedalada.
+ */
+export function usoAtualDoBem(registros: readonly RegistroDaMorada[], bemId: string, hoje: string, pedaladas: readonly PedaladaDaBike[] = []): { valor: number; dia: string; virtual: boolean } | null {
+  const leitura = leituraAtual(registros, bemId, hoje);
+  const depois = pedaladas.filter(pedalada => pedalada.dia <= hoje && (!leitura || pedalada.dia > leitura.dia)).sort((a, b) => a.dia < b.dia ? -1 : 1);
+  if (!leitura && !depois.length) return null;
+  const km = depois.reduce((soma, pedalada) => soma + pedalada.km, 0);
+  return { valor: Math.round(((leitura?.valor ?? 0) + km) * 1000) / 1000, dia: depois.at(-1)?.dia ?? leitura!.dia, virtual: !leitura };
+}
+
+export function vencimentoPorUso(cuidado: Pick<Cuidado, 'id' | 'cadaUso' | 'usoNaUltimaVez'>, bem: Pick<Bem, 'id' | 'unidade'>, registros: readonly RegistroDaMorada[], hoje: string, pedaladas: readonly PedaladaDaBike[] = []): VencimentoPorUso {
   const unidade = bem.unidade ?? 'km', intervalo = cuidado.cadaUso ?? 0;
-  const base = usoDaUltimaVez(cuidado, registros, hoje), leitura = leituraAtual(registros, bem.id, hoje);
+  const leitura = usoAtualDoBem(registros, bem.id, hoje, pedaladas);
+  // O hodômetro da bike que só tem pedalada começa em zero: o cuidado conta desde o cadastro.
+  const base = usoDaUltimaVez(cuidado, registros, hoje) ?? (leitura?.virtual ? 0 : null);
   const vazio = (texto: string): VencimentoPorUso => ({ base, limite: base === null ? null : base + intervalo, atual: leitura?.valor ?? null, restante: null, emDias: null, estado: 'sem-leitura', texto });
   if (!(intervalo > 0)) return vazio('');
   if (base === null) return vazio(`Informe o ${unidade} da última vez`);
   if (!leitura) return vazio(`A cada ${formatar(intervalo)} ${unidade} · anote a leitura`);
   const limite = base + intervalo, restante = limite - leitura.valor;
   if (restante <= 0) return { base, limite, atual: leitura.valor, restante, emDias: -1, estado: 'atrasado', texto: `Passou ${formatar(-restante)} ${unidade}` };
-  const taxa = usoPorDia(registros, bem.id, hoje), emDias = taxa ? Math.max(1, Math.ceil(restante / taxa)) : null;
+  const taxa = kmPorDiaDaBike(pedaladas, hoje) ?? usoPorDia(registros, bem.id, hoje), emDias = taxa ? Math.max(1, Math.ceil(restante / taxa)) : null;
   const perto = restante <= intervalo * FRACAO_PERTO_DO_USO || (emDias !== null && emDias <= DIAS_PERTO_DO_USO);
   return { base, limite, atual: leitura.valor, restante, emDias, estado: perto ? 'perto' : 'em-dia', texto: `Faltam ${formatar(restante)} ${unidade}${emDias !== null ? ` · por volta de ${emDias} ${emDias === 1 ? 'dia' : 'dias'}` : ''}` };
 }

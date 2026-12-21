@@ -46,13 +46,24 @@ export type RitmoDaLista = { tipo: 'semana'; dias: number[] } | { tipo: 'cada'; 
 export interface Lista {
   id: string; kind: 'lista'; titulo: string; comodo?: string; subarea: string; esforco: Esforco; itens: ItemDaLista[]; ritmo?: RitmoDaLista; arquivado?: boolean; cadastro: string;
 }
-export type ItemDaMorada = Bem | Cuidado | Lista;
+/**
+ * Um documento do veículo (IPVA, licenciamento, seguro, financiamento): vive como um encargo com data (`tarefaId`) e paga como
+ * qualquer encargo. Ao pagar, a Garagem oferece renová-lo para o próximo vencimento, que cria o encargo seguinte.
+ */
+export interface Documento { id: string; kind: 'documento'; paiId: string; titulo: string; tarefaId?: string; arquivado?: boolean; cadastro: string }
+export type ItemDaMorada = Bem | Cuidado | Lista | Documento;
+export const DOCUMENTOS_DO_VEICULO: Readonly<Record<string, readonly string[]>> = {
+  carro: ['IPVA', 'Licenciamento', 'Seguro', 'Financiamento'], moto: ['IPVA', 'Licenciamento', 'Seguro', 'Financiamento'], bike: ['Seguro'], patinete: ['Seguro'],
+};
+export const SUBAREA_DOCUMENTOS = 'sub-veiculos-documentos';
 
 /** Uma conclusão de cuidado: quando, quem fez, quanto custou (em centavos) e a nota. O dia também fica no ciclo; aqui ficam os detalhes. */
 export interface RegistroDeCuidado {
   id: string; kind: 'historico'; paiId: string; dia: string; quem: QuemFez; onde?: string; valor?: number; nota?: string;
   /** A leitura do bem (km ou horas) quando foi feito: zera a contagem por uso. */
   uso?: number;
+  /** Id do lançamento do Cofre, se a pessoa mandou o valor para lá (não repete). */
+  noCofre?: string;
 }
 /** Uma leitura de uso do bem (hodômetro, horas): um por dia (`<bem>:<dia>`). Não paga nada. */
 export interface RegistroDeLeitura { id: string; kind: 'leitura'; paiId: string; dia: string; valor: number }
@@ -60,7 +71,11 @@ export interface RegistroDeLeitura { id: string; kind: 'leitura'; paiId: string;
 export interface RegistroDeFaxina {
   id: string; kind: 'faxina'; paiId: string; dia: string; minutos: number; marcados: string[]; total: number;
 }
-export type RegistroDaMorada = RegistroDeCuidado | RegistroDeFaxina | RegistroDeLeitura;
+/** Um gasto do veículo que não é um cuidado (o pagamento de um documento, uma multa, o estacionamento): valor em centavos. */
+export interface RegistroDeGasto { id: string; kind: 'gasto'; paiId: string; dia: string; valor: number; titulo: string; documentoId?: string; noCofre?: string }
+/** A pedalada do Treinos atribuída a uma bike (só quando há mais de uma). `ref` é `<sessão>:<exercício>` no Treinos. */
+export interface RegistroDePedalada { id: string; kind: 'pedalada'; paiId: string; dia: string; ref: string }
+export type RegistroDaMorada = RegistroDeCuidado | RegistroDeFaxina | RegistroDeLeitura | RegistroDeGasto | RegistroDePedalada;
 
 export const TIPOS_DE_BEM: readonly { id: TipoDeBem; nome: string; cuidados: readonly { titulo: string; cadaDias: number; cadaUso?: number }[] }[] = [
   { id: 'ar-condicionado', nome: 'Ar-condicionado', cuidados: [{ titulo: 'Limpar o filtro', cadaDias: 90 }, { titulo: 'Manutenção', cadaDias: 365 }] },

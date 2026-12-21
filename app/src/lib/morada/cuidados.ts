@@ -5,10 +5,11 @@
  */
 import { relogioDaUltimaVez, somarDias, type RelogioDaUltimaVez } from '../temporal/ultima-vez';
 import type { Habit } from '@/types';
+import { bikesDe, pedaladasDaBike, type Pedalada, type PedaladaDaBike } from './pedaladas';
 import { vencimentoPorUso, type VencimentoPorUso } from './uso';
 import { idDoCicloDoCuidado, type Bem, type Cuidado, type QuemFez, type RegistroDaMorada, type RegistroDeCuidado } from './tipos';
 
-export interface LinhaDoHistorico { dia: string; quem: QuemFez; onde?: string; valor?: number; nota?: string; /** A pessoa contou os detalhes. */ detalhado: boolean }
+export interface LinhaDoHistorico { dia: string; quem: QuemFez; onde?: string; valor?: number; nota?: string; /** A pessoa contou os detalhes. */ detalhado: boolean; /** O registro do detalhe e, se o valor foi ao Cofre, o lançamento. */ registroId?: string; noCofre?: string }
 
 /** Os dias em que o cuidado foi concluído no ciclo dele (`habit.completions`); a "última vez" informada entra no relógio, não aqui. */
 export const diasDoCiclo = (habits: readonly Pick<Habit, 'id' | 'completions'>[], cuidadoId: string): string[] =>
@@ -30,7 +31,12 @@ export interface RelogioDoCuidado extends RelogioDaUltimaVez {
   /** Identifica a ocorrência (a data que vence, ou a leitura em que vence): para o id do recado. */
   chave: string | null;
 }
-export interface ContextoDeUso { bem: Pick<Bem, 'id' | 'unidade'>; registros: readonly RegistroDaMorada[] }
+export interface ContextoDeUso { bem: Pick<Bem, 'id' | 'unidade'>; registros: readonly RegistroDaMorada[]; /** Os km da bike vindos do Treinos. */ pedaladas?: readonly PedaladaDaBike[] }
+
+/** O contexto de uso de um bem: as leituras e, na bike, os km do Treinos que valem para ela. */
+export function contextoDeUso(bem: Bem, itens: readonly { kind: string }[], registros: readonly RegistroDaMorada[], pedaladas: readonly Pedalada[] = []): ContextoDeUso {
+  return { bem, registros, pedaladas: bem.tipo === 'bike' ? pedaladasDaBike(pedaladas, registros, bikesDe(itens), bem) : [] };
+}
 
 /**
  * Sem o `contexto` (ou sem prazo por uso) é o relógio de sempre. Com ele, o uso entra: vence o que vier primeiro, e o texto traz
@@ -38,7 +44,7 @@ export interface ContextoDeUso { bem: Pick<Bem, 'id' | 'unidade'>; registros: re
  */
 export function relogioDoCuidado(cuidado: Cuidado, doCiclo: readonly string[], hoje: string, contexto?: ContextoDeUso): RelogioDoCuidado {
   const base = relogioDaUltimaVez(diasDoCuidado(cuidado, doCiclo), cuidado.cadaDias, hoje, primeiraDoCuidado(cuidado));
-  const uso = cuidado.cadaUso && contexto ? vencimentoPorUso(cuidado, contexto.bem, contexto.registros, hoje) : null;
+  const uso = cuidado.cadaUso && contexto ? vencimentoPorUso(cuidado, contexto.bem, contexto.registros, hoje, contexto.pedaladas) : null;
   if (!uso || uso.estado === 'sem-leitura') return { ...base, uso, vencePor: 'tempo', chave: base.proximo, texto: uso?.texto ? `${base.texto} · ${uso.texto}` : base.texto };
   const usoManda = (uso.emDias !== null && (base.emDias === null || uso.emDias < base.emDias)) || (uso.estado === 'perto' && uso.emDias === null && (base.emDias === null || base.emDias > 7));
   const texto = `${base.texto} · ${uso.texto}`;
@@ -52,7 +58,7 @@ export function historicoDoCuidado(cuidado: Pick<Cuidado, 'id'>, doCiclo: readon
   const detalhes = new Map(registros.filter((item): item is RegistroDeCuidado => item.kind === 'historico' && item.paiId === cuidado.id).map(item => [item.dia, item]));
   const linhas: LinhaDoHistorico[] = [...new Set([...doCiclo, ...detalhes.keys()])].map(dia => {
     const detalhe = detalhes.get(dia);
-    return detalhe ? { dia, quem: detalhe.quem, onde: detalhe.onde, valor: detalhe.valor, nota: detalhe.nota, detalhado: true } : { dia, quem: 'eu' as const, detalhado: false };
+    return detalhe ? { dia, quem: detalhe.quem, onde: detalhe.onde, valor: detalhe.valor, nota: detalhe.nota, detalhado: true, registroId: detalhe.id, noCofre: detalhe.noCofre } : { dia, quem: 'eu' as const, detalhado: false };
   });
   return linhas.sort((a, b) => a.dia < b.dia ? 1 : -1);
 }

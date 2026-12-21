@@ -7,7 +7,8 @@ import { Bens } from '@/components/morada/Bens';
 import { Faxina } from '@/components/morada/Faxina';
 import { Abas } from '@/components/ui/Abas';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
-import { diasDoCiclo, proximoCuidado, relogioDoCuidado } from '@/lib/morada/cuidados';
+import { contextoDeUso, diasDoCiclo, proximoCuidado, relogioDoCuidado } from '@/lib/morada/cuidados';
+import { usePedaladas } from '@/components/morada/usePedaladas';
 import { AREA_CASA, type Bem, type Cuidado } from '@/lib/morada/tipos';
 import { useAppStore } from '@/stores/appStore';
 import './liceu.css';
@@ -24,13 +25,13 @@ export function Morada() {
   const [params] = useSearchParams();
   const listaPedida = params.get('lista') ?? undefined;
   const [aba, setAba] = useState<AbaDaMorada>('faxina');
-  const itens = useAppStore(state => state.moradaItens), habits = useAppStore(state => state.habits), registros = useAppStore(state => state.moradaRegistros);
+  const itens = useAppStore(state => state.moradaItens), habits = useAppStore(state => state.habits), registros = useAppStore(state => state.moradaRegistros), pedaladas = usePedaladas(true);
   const hoje = dailyDateKey(new Date());
   const proximo = useMemo(() => {
     const bens = new Map(itens.filter((item): item is Bem => item.kind === 'bem').map(bem => [bem.id, bem]));
     return proximoCuidado(itens.filter((item): item is Cuidado => item.kind === 'cuidado' && bens.has(item.paiId))
-      .map(cuidado => ({ cuidado, bem: bens.get(cuidado.paiId)!, relogio: relogioDoCuidado(cuidado, diasDoCiclo(habits, cuidado.id), hoje, { bem: bens.get(cuidado.paiId)!, registros }) })));
-  }, [itens, habits, registros, hoje]);
+      .map(cuidado => ({ cuidado, bem: bens.get(cuidado.paiId)!, relogio: relogioDoCuidado(cuidado, diasDoCiclo(habits, cuidado.id), hoje, contextoDeUso(bens.get(cuidado.paiId)!, itens, registros, pedaladas)) })));
+  }, [itens, habits, registros, pedaladas, hoje]);
 
   return <AppLayout>
     <div className="elemental-system liceu morada">

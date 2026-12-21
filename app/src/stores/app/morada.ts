@@ -11,10 +11,12 @@ import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { fireSparkOf } from '@/lib/domain/ledger';
 import { BASE_DO_CUIDADO, REGRA_DA_MORADA } from '@/lib/morada/pontos';
 import { diaDeLista, faxinasDoDia } from '@/lib/morada/registros';
+import { bikesDe, pedaladasDaBike, type Pedalada } from '@/lib/morada/pedaladas';
 import { repartirMinutos } from '@/lib/morada/ritmo';
+import { vencimentoPorUso } from '@/lib/morada/uso';
 import {
-  AREA_CASA, AREA_VEICULOS, SUBAREA_VEICULOS, ehVeiculo, MODELOS_DE_LISTA, MODULO_DA_MORADA, SUBAREAS_DA_LISTA, SUBAREA_LIMPEZA, SUBAREA_MANUTENCAO, TIPOS_DE_BEM, idDoCicloDaLista, idDoCicloDoCuidado, tipoDeBem,
-  type Bem, type Cuidado, type Esforco, type ItemDaMorada, type Lista, type QuemFez, type RegistroDaMorada, type RegistroDeCuidado, type RegistroDeFaxina, type RegistroDeLeitura, type RitmoDaLista, type TipoDeBem, type UnidadeDeUso,
+  AREA_CASA, AREA_VEICULOS, SUBAREA_DOCUMENTOS, SUBAREA_VEICULOS, ehVeiculo, MODELOS_DE_LISTA, MODULO_DA_MORADA, SUBAREAS_DA_LISTA, SUBAREA_LIMPEZA, SUBAREA_MANUTENCAO, TIPOS_DE_BEM, idDoCicloDaLista, idDoCicloDoCuidado, tipoDeBem,
+  type Bem, type Cuidado, type Documento, type Esforco, type ItemDaMorada, type Lista, type QuemFez, type RegistroDaMorada, type RegistroDeCuidado, type RegistroDeFaxina, type RegistroDeGasto, type RegistroDeLeitura, type RegistroDePedalada, type RitmoDaLista, type TipoDeBem, type UnidadeDeUso,
 } from '@/lib/morada/tipos';
 import { somarDias } from '@/lib/temporal/ultima-vez';
 import type { Habit, HabitCompletion, RecurrenceType } from '@/types';
@@ -38,6 +40,9 @@ export interface EntradaDeBem {
 export interface EntradaDeCuidado { titulo: string; cadaDias: number; ultimaVez?: string; /** Prazo por uso (km ou horas), junto do tempo. */ cadaUso?: number | null; usoNaUltimaVez?: number | null }
 export interface EntradaDeFeito { dia?: string; quem: QuemFez; onde?: string; valor?: number; nota?: string; /** A leitura do bem agora (km ou horas): zera a contagem por uso e vira uma leitura do dia. */ uso?: number }
 export interface EntradaDeLeitura { dia?: string; valor: number }
+export interface EntradaDeDocumento { titulo: string; vence: string }
+/** Um gasto do veículo (centavos); `documentoId` liga ao documento que foi pago. */
+export interface EntradaDeGasto { dia?: string; valor: number; titulo: string; documentoId?: string }
 const LIMITE_DO_USO = 99_999_999;
 const usoValido = (valor: unknown): valor is number => typeof valor === 'number' && Number.isFinite(valor) && valor >= 0 && valor <= LIMITE_DO_USO;
 /** Um item para gravar: o texto e, se tiver, o ritmo próprio (2 a 365 dias). `id` mantém o item que já existia. */
@@ -102,7 +107,8 @@ export function createMoradaSlice(set: StoreSet, get: StoreGet) {
       return;
     }
     if (!ativo) { encerrar(habit); return; }
-    const { until, ...atual } = habit.recurrenceConfig;
+    const { until } = habit.recurrenceConfig, atual = { ...habit.recurrenceConfig };
+    delete atual.until; delete atual.dueBy;
     const mudou = habit.title !== tituloDoCuidado(cuidado) || JSON.stringify(atual) !== JSON.stringify(agenda.recurrenceConfig) || !!until || habit.areaId !== areaId || habit.subareaId !== subareaId;
     if (mudou) get().updateHabit(habit.id, { ...agenda, title: tituloDoCuidado(cuidado), areaId, subareaId });
   };
@@ -238,7 +244,9 @@ export function createMoradaSlice(set: StoreSet, get: StoreGet) {
     removerBem: (id: string) => {
       const filhos = get().moradaItens.filter((item): item is Cuidado => item.kind === 'cuidado' && item.paiId === id);
       filhos.forEach(filho => encerrar(cicloDoCuidado(get().habits, filho.id)));
-      const ids = new Set([id, ...filhos.map(filho => filho.id)]);
+      const documentos = get().moradaItens.filter((item): item is Documento => item.kind === 'documento' && item.paiId === id);
+      documentos.forEach(documento => { const tarefa = get().tasks.find(outra => outra.id === documento.tarefaId); if (tarefa && !tarefa.isCompleted) get().deleteTask(tarefa.id); });
+      const ids = new Set([id, ...filhos.map(filho => filho.id), ...documentos.map(documento => documento.id)]);
       set(state => ({ moradaItens: state.moradaItens.filter(item => !ids.has(item.id)) }));
       trocarRegistros(registro => ids.has(registro.paiId));
     },
@@ -315,6 +323,101 @@ export function createMoradaSlice(set: StoreSet, get: StoreGet) {
     },
 
     removerUsoDoBem: (id: string) => trocarRegistros(registro => registro.id === id && registro.kind === 'leitura'),
+
+    /** Um documento do veículo: vira um encargo com data (paga como qualquer encargo, na área Veículos › Documentos). */
+    addDocumentoDoBem: (bemId: string, entrada: EntradaDeDocumento): Documento => {
+      const bem = achar<Bem>(bemId, 'bem', 'Bem não encontrado.'), titulo = texto(entrada.titulo);
+      if (!titulo) throw new Error('Dê um nome ao documento.');
+      if (!chaveValida(entrada.vence)) throw new Error('Informe o vencimento.');
+      const tarefa = get().addTask({ title: `${titulo} · ${bem.nome}`, dueDate: entrada.vence, areaId: AREA_VEICULOS, subareaId: SUBAREA_DOCUMENTOS, elementId: 'terra' });
+      const novo: Documento = { id: crypto.randomUUID(), kind: 'documento', paiId: bemId, titulo, tarefaId: tarefa.id, cadastro: hoje() };
+      guardar(novo);
+      return novo;
+    },
+
+    /** Depois de pago, o próximo vencimento: cria o encargo seguinte e liga o documento a ele. */
+    renovarDocumentoDoBem: (id: string, vence: string): Documento => {
+      const documento = achar<Documento>(id, 'documento', 'Documento não encontrado.'), bem = achar<Bem>(documento.paiId, 'bem', 'Bem não encontrado.');
+      if (!chaveValida(vence)) throw new Error('Informe o vencimento.');
+      const atual = get().tasks.find(tarefa => tarefa.id === documento.tarefaId);
+      if (atual && !atual.isCompleted) throw new Error('O encargo deste documento ainda está aberto.');
+      const tarefa = get().addTask({ title: `${documento.titulo} · ${bem.nome}`, dueDate: vence, areaId: AREA_VEICULOS, subareaId: SUBAREA_DOCUMENTOS, elementId: 'terra' });
+      const novo = { ...documento, tarefaId: tarefa.id };
+      trocar(novo);
+      return novo;
+    },
+
+    removerDocumentoDoBem: (id: string) => {
+      const documento = achar<Documento>(id, 'documento', 'Documento não encontrado.');
+      const tarefa = get().tasks.find(outra => outra.id === documento.tarefaId);
+      if (tarefa && !tarefa.isCompleted) get().deleteTask(tarefa.id);
+      set(state => ({ moradaItens: state.moradaItens.filter(item => item.id !== id) }));
+    },
+
+    /** Um gasto do veículo (o pagamento de um documento, uma multa): só soma no custo; não paga ponto. */
+    registrarGasto: (bemId: string, entrada: EntradaDeGasto): RegistroDeGasto => {
+      achar<Bem>(bemId, 'bem', 'Bem não encontrado.');
+      const dia = entrada.dia ?? hoje(), titulo = texto(entrada.titulo);
+      if (!titulo) throw new Error('Diga o que foi.');
+      if (!chaveValida(dia) || dia > hoje()) throw new Error('A data não pode ser no futuro.');
+      if (!(Number.isInteger(entrada.valor) && entrada.valor > 0 && entrada.valor <= 99_999_999)) throw new Error('Informe um valor válido.');
+      if (entrada.documentoId) achar<Documento>(entrada.documentoId, 'documento', 'Documento não encontrado.');
+      const gasto = limpo<RegistroDeGasto>({ id: crypto.randomUUID(), kind: 'gasto', paiId: bemId, dia, valor: entrada.valor, titulo, documentoId: entrada.documentoId });
+      trocarRegistros(() => false, [gasto]);
+      return gasto;
+    },
+
+    removerGasto: (id: string) => trocarRegistros(registro => registro.id === id && registro.kind === 'gasto'),
+
+    /** Manda o valor de um gasto ou de um cuidado feito por profissional ao Cofre, uma vez só (fica marcado). Não paga ponto. */
+    lancarNoCofre: (registroId: string): string => {
+      const registro = get().moradaRegistros.find((item): item is RegistroDeGasto | RegistroDeCuidado => item.id === registroId && (item.kind === 'gasto' || item.kind === 'historico'));
+      if (!registro) throw new Error('Gasto não encontrado.');
+      const valor = registro.valor ?? 0;
+      if (!(valor > 0)) throw new Error('Este registro não tem valor.');
+      if (registro.noCofre) throw new Error('Este valor já está no Cofre.');
+      const bemId = registro.kind === 'gasto' ? registro.paiId : achar<Cuidado>(registro.paiId, 'cuidado', 'Cuidado não encontrado.').paiId;
+      const bem = achar<Bem>(bemId, 'bem', 'Bem não encontrado.');
+      const titulo = registro.kind === 'gasto' ? registro.titulo : achar<Cuidado>(registro.paiId, 'cuidado', 'Cuidado não encontrado.').titulo;
+      const lancamento = get().anotarNoCofre({ kind: 'out', valor, dia: registro.dia, descricao: `${titulo} · ${bem.nome}` });
+      trocarRegistros(item => item.id === registroId, [{ ...registro, noCofre: lancamento.id }]);
+      return lancamento.id;
+    },
+
+    /** Escolhe a bike de uma pedalada do Treinos (quando há mais de uma). `null` desfaz a escolha. */
+    atribuirPedalada: (ref: string, dia: string, bemId: string | null): void => {
+      if (!ref || !chaveValida(dia)) throw new Error('Pedalada inválida.');
+      const id = `pedalada:${ref}`;
+      if (bemId === null) { trocarRegistros(registro => registro.id === id && registro.kind === 'pedalada'); return; }
+      const bem = achar<Bem>(bemId, 'bem', 'Bem não encontrado.');
+      if (bem.tipo !== 'bike') throw new Error('Só uma bike recebe pedaladas.');
+      const feita: RegistroDePedalada = { id, kind: 'pedalada', paiId: bemId, dia, ref };
+      trocarRegistros(registro => registro.id === id && registro.kind === 'pedalada', [feita]);
+    },
+
+    /**
+     * Cuidado que venceu pelo uso entra na Lista Diária: quando o uso chega perto do limite (ou passa), o ciclo ganha `dueBy` (o dia
+     * em que a Morada reparou) e aparece como o de tempo. Fazer o cuidado limpa. Chamada ao abrir a Morada e o Santuário, com as
+     * pedaladas do Treinos; não paga nada.
+     */
+    acertarUsoDaMorada: (pedaladas: readonly Pedalada[] = []) => {
+      const itens = get().moradaItens, registros = get().moradaRegistros, dia = hoje(), bikes = bikesDe(itens);
+      for (const cuidado of itens) {
+        if (cuidado.kind !== 'cuidado' || cuidado.arquivado || !cuidado.cadaUso) continue;
+        const bem = itens.find((item): item is Bem => item.kind === 'bem' && item.id === cuidado.paiId && !item.arquivado), habit = cicloDoCuidado(get().habits, cuidado.id);
+        if (!bem || !habit || habit.recurrenceConfig.until) continue;
+        const feitas = habit.completions.flatMap(feita => feita.dateKey && feita.dateKey <= dia ? [feita.dateKey] : []).sort(), ultima = feitas.at(-1) ?? null;
+        const contou = !ultima || registros.some(registro => registro.kind === 'historico' && registro.paiId === cuidado.id && registro.dia === ultima && registro.uso !== undefined);
+        const venc = vencimentoPorUso(cuidado, bem, registros, dia, bem.tipo === 'bike' ? pedaladasDaBike(pedaladas, registros, bikes, bem) : []);
+        const perto = contou && (venc.estado === 'perto' || venc.estado === 'atrasado');
+        const atual = habit.recurrenceConfig.dueBy, vale = !!atual && (!ultima || atual > ultima);
+        const proximo = perto ? (vale && atual! <= dia ? atual : dia) : undefined;
+        if (proximo === atual || (!perto && !vale && atual === undefined)) continue;
+        const configuracao = { ...habit.recurrenceConfig };
+        delete configuracao.dueBy;
+        get().updateHabit(habit.id, { recurrenceConfig: proximo ? { ...configuracao, dueBy: proximo } : configuracao });
+      }
+    },
 
     addLista: (entrada: EntradaDeLista): Lista => {
       const { titulo, subarea, itens, ritmo } = validarLista(entrada);
