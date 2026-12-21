@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Archive, Check, Gauge, History, Pencil, Plus, Trash2 } from 'lucide-react';
-import { dataCurta, numero, tentar } from '@/components/liceu/comum';
+import { dataCurta, tentar } from '@/components/liceu/comum';
+import { lerNumero } from '@/lib/morada/numeros';
 import { Seletor } from '@/components/ui/Seletor';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
@@ -100,9 +101,9 @@ function FolhaDoFeito({ cuidado, bem, contexto, aoFechar }: { cuidado: Cuidado; 
   const [uso, setUso] = useState(atual ? String(Math.round(atual.valor * 10) / 10) : '');
   const [quem, setQuem] = useState<QuemFez>('eu'), [dia, setDia] = useState(dailyDateKey(new Date())), [onde, setOnde] = useState(''), [valor, setValor] = useState(''), [nota, setNota] = useState(''), [erro, setErro] = useState('');
   const salvar = () => {
-    const reaisDigitados = quem === 'profissional' ? numero(valor) : undefined;
+    const reaisDigitados = quem === 'profissional' ? lerNumero(valor) : undefined;
     if (reaisDigitados !== undefined && !(reaisDigitados >= 0)) { setErro('Informe um valor válido.'); return; }
-    const leitura = bem.unidade ? numero(uso) : undefined;
+    const leitura = bem.unidade ? lerNumero(uso) : undefined;
     if (leitura !== undefined && !(leitura >= 0)) { setErro('Informe uma leitura válida.'); return; }
     const falha = tentar(() => useAppStore.getState().fazerCuidado(cuidado.id, { dia, quem, onde, valor: reaisDigitados ? Math.round(reaisDigitados * 100) : undefined, nota, uso: leitura }));
     setErro(falha);
@@ -137,7 +138,7 @@ function FolhaDoCuidado({ bemId, cuidado, unidade, aoFechar }: { bemId: string; 
   const [cadaUso, setCadaUso] = useState(cuidado?.cadaUso ? String(cuidado.cadaUso) : ''), [usoUltima, setUsoUltima] = useState(cuidado?.usoNaUltimaVez !== undefined ? String(cuidado.usoNaUltimaVez) : '');
   const salvar = () => {
     const falha = tentar(() => {
-      const prazoDeUso = unidade && cadaUso.trim() ? numero(cadaUso) : undefined, leituraDaVez = unidade && usoUltima.trim() ? numero(usoUltima) : undefined;
+      const prazoDeUso = unidade && cadaUso.trim() ? lerNumero(cadaUso) : undefined, leituraDaVez = unidade && usoUltima.trim() ? lerNumero(usoUltima) : undefined;
       if (prazoDeUso !== undefined && !(prazoDeUso > 0)) throw new Error('O prazo por uso precisa ser maior que zero.');
       if (leituraDaVez !== undefined && !(leituraDaVez >= 0)) throw new Error('Informe uma leitura válida.');
       const entrada = { titulo, cadaDias: Number(cada), ultimaVez: ultima || undefined, cadaUso: prazoDeUso ?? null, usoNaUltimaVez: leituraDaVez ?? null };
@@ -223,7 +224,7 @@ function FolhaDaLeitura({ bem, aoFechar }: { bem: Bem; aoFechar: () => void }) {
   const [dia, setDia] = useState(hoje), [valor, setValor] = useState(''), [erro, setErro] = useState('');
   const recentes = leiturasDoBem(registros, bem.id).slice(-5).reverse();
   const salvar = () => {
-    const numeroDigitado = numero(valor);
+    const numeroDigitado = lerNumero(valor);
     if (numeroDigitado === undefined || !(numeroDigitado >= 0)) { setErro('Informe uma leitura válida.'); return; }
     const falha = tentar(() => useAppStore.getState().registrarUsoDoBem(bem.id, { dia, valor: numeroDigitado }));
     setErro(falha);
