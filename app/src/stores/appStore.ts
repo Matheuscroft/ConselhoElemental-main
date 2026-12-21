@@ -34,6 +34,7 @@ import { createAstrologiaSlice } from './app/astrologia';
 import { createCofreSlice } from './app/cofre';
 import { createLiceuSlice } from './app/liceu';
 import { createAtelieSlice } from './app/atelie';
+import { createMoradaSlice } from './app/morada';
 import { createChakrasSlice } from './app/chakras';
 import { createLacosSlice } from './app/lacos';
 import { createEnfermariaSlice } from './app/enfermaria';
@@ -89,6 +90,7 @@ export const useAppStore = create<AppState>()(
       ...createCofreSlice(set, get),
       ...createLiceuSlice(set, get),
       ...createAtelieSlice(set, get),
+      ...createMoradaSlice(set, get),
       ...createChakrasSlice(set),
       ...createLacosSlice(set, get),
       ...createEnfermariaSlice(set, get),
@@ -109,6 +111,7 @@ export const useAppStore = create<AppState>()(
         state.renomearCicloDoCaldeirao();
         state.acertarLiceu();
         state.acertarAtelie();
+        state.acertarMorada();
       },
       partialize: (state) => ({
         executionLogs: state.executionLogs,
@@ -154,6 +157,8 @@ export const useAppStore = create<AppState>()(
         saudeRegistros: state.saudeRegistros,
         atelieItens: state.atelieItens,
         atelieRegistros: state.atelieRegistros,
+        moradaItens: state.moradaItens,
+        moradaRegistros: state.moradaRegistros,
       }),
     }
   )

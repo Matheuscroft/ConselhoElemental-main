@@ -173,6 +173,8 @@ A conclusão do Liceu (`liceu-v1`) junta as aulas ou o estudo do dia e pode regi
 
 A conclusão do Ateliê (`atelie-v1`) junta as sessões do dia de uma arte e registra de **uma a cinco** partes (Fogo mais até quatro destinos; uma só no ensaio). As demais regras seguem de duas a três. Aparelho desatualizado trata a conclusão como incompatível: os aparelhos precisam atualizar antes de usar o Ateliê (ADR-022).
 
+A conclusão da Morada (`morada-v1`) é o dia de uma lista de limpeza e leva **uma só parte**, 100% na subárea da lista (Terra › Casa & Ambiente). A conta (`lib/morada/pontos.ts`, fora de `calculateTaskScore`) é `itens × 1 + 5 × régua de tempo (§2.2) × multiplicador de esforço (§2.1)`; sem cronômetro só os itens pagam; uma faxina paga por dia por lista, com cada item pagando uma vez no dia e a régua aplicada uma vez sobre os minutos do dia; com cronômetro, no máximo 1 item pago a cada 2 minutos cronometrados; o total respeita o teto da §2.4. O cuidado de um bem ("a cada N dias, da última vez") não tem regra própria: é um ciclo comum, base 5, igual para quem fez em casa e para o profissional (ADR-026).
+
 ### 3.4 Sem área: pontos guardados (Matheus, 10/12/2026)
 
 Regra em `src/lib/areas/sem-area.ts` e `src/lib/domain/ledger.ts`.
