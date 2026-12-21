@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { useAppStore } from '@/stores/appStore';
 import type { Task } from '@/types';
-import { operationalDateKey } from '@/lib/temporal/recurrence';
+import { diaDoEncargo as diaDe } from '@/lib/temporal/dia-do-encargo';
 import { keyOf } from '@/lib/temporal/periodo';
 import './lista-do-periodo.css';
 
@@ -11,11 +11,6 @@ import './lista-do-periodo.css';
 export const MAX_ATRASADOS = 5;
 
 const curto = (key: string) => `${key.slice(8, 10)}/${key.slice(5, 7)}`;
-const diaDe = (task: Pick<Task, 'dueDate' | 'dueScope'>): string | null => {
-  // An encargo of a week, month or year has no day (ADR-009): it is in the period lists.
-  if (task.dueScope === 'week' || task.dueScope === 'month' || task.dueScope === 'year') return null;
-  try { return operationalDateKey(task.dueDate as Date | string | null | undefined); } catch { return null; }
-};
 
 export interface LinhaDoDia { id: string; titulo: string; feito: boolean; dia: string; atrasado: boolean }
 

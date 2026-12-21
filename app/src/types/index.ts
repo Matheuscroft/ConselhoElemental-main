@@ -492,6 +492,8 @@ export interface User {
   alimentacao?: import('@/lib/alimentacao/dia').AlimentacaoSettings;
   /** Painel do Santuário: quais cartões aparecem, em que ordem e de que tamanho. */
   painelSantuario?: import('@/lib/santuario/painel').PainelSantuario;
+  /** Recados do Santuário (ADR-023): o que foi dispensado e até quando, os módulos desligados e se os nomes aparecem. Leia com lerRecados. */
+  recados?: import('@/lib/recados/tipos').RecadosGravados;
   /** Quantos livros a pessoa quer terminar por ano (módulo de Leitura). */
   metaDeLivros?: number;
   id: string;
