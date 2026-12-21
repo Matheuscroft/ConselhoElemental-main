@@ -1,0 +1,12 @@
+/* Cabeçalho de passos (mesma aparência da folha "Calcular minha meta"). A cor vem de --passos-cor. */
+.ds-passos-conta { margin: 4px 0 0; font-size: var(--ds-text-micro); text-transform: uppercase; letter-spacing: .08em; color: rgb(var(--el-muted)); }
+.ds-passos { display: flex; gap: 6px; margin: 8px 0 4px; padding: 0; list-style: none; }
+.ds-passos li { flex: 1; position: relative; block-size: 4px; border-radius: 4px; background: rgb(var(--el-muted) / .22); }
+.ds-passos li[data-feito], .ds-passos li[data-atual] { background: var(--passos-cor, rgb(var(--el-gold))); }
+/* Navegável: o toque tem 44 px de altura, a barra continua fininha. */
+.ds-passos[data-navegavel] li button { position: absolute; inset-inline: 0; inset-block: -20px; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 8px; }
+.ds-passos[data-navegavel] li button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: -4px; }
+.ds-passos[data-navegavel] li[data-atual] { block-size: 6px; margin-block: -1px; }
+.ds-passo-titulo { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 400; }
+.ds-passo-titulo:focus { outline: none; }
+.ds-passo-titulo:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 4px; }
