@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { CAMPOS_DO_ROTULO, caloriasEstranhas, type Alimento, type Base, type EntradaDeAlimento, type Nutrientes } from '@/lib/alimentacao/alimentos';
 import type { RascunhoDeAlimento } from '@/lib/alimentacao/codigo';
@@ -22,6 +22,24 @@ const ATALHOS = [
 ] as const;
 /** "1 fatia" digitado vira "fatia", para não aparecer "1 1 fatia" depois. */
 const semUm = (nome: string) => nome.trim().replace(/^1\s+/, '');
+/** As mesmas faixas que a despensa confere ao salvar, por 100 g ou ml: até 900 kcal, 100 g de cada nutriente e 100 000 mg de sódio. */
+const teto = (id: string) => id === 'kcal' ? 900 : id === 'sodio' ? 100_000 : 100;
+/** O motivo mais comum de um número fora da faixa é a vírgula: 680 no lugar de 6,8. */
+const avisoDaFaixa = (campo: typeof CAMPOS_DO_ROTULO[number], digitado: string, base: Base) => {
+  const valor = numero(digitado);
+  if (valor === null || !Number.isFinite(valor)) return 'Use só números, com vírgula para os decimais: 6,8.';
+  if (valor < 0) return 'Não vale número negativo.';
+  return `Mais de ${teto(campo.id).toLocaleString('pt-BR')}\u00a0${campo.unidade} em 100\u00a0${base} não existe. Confira a vírgula.`;
+};
+/** Onde mostrar o erro que a despensa devolveu: junto do campo, para não ficar escondido no fim da folha. */
+const ondeDoErro = (mensagem: string): string | null => {
+  const texto = mensagem.toLowerCase();
+  if (/porção|medida|informe quantos/.test(texto)) return 'medidas';
+  if (texto.includes('calorias')) return 'kcal';
+  if (texto.includes('nome')) return 'nome';
+  if (texto.includes('marca')) return 'marca';
+  return CAMPOS_DO_ROTULO.find(campo => texto.includes(campo.nome.toLowerCase()))?.id ?? null;
+};
 
 /** O cadastro imita a tabela nutricional do rótulo, na coluna "por 100 g" ou "por 100 ml", para copiar linha por linha.
  *  Enquanto a pessoa digita, o resumo e a conta de cada medida mostram o que vai ficar salvo. */
@@ -36,6 +54,8 @@ export function FormularioDeAlimento({ editando, inicial, nomeInicial = '', aoSa
   const [valores, setValores] = useState<Record<string, string>>(() => Object.fromEntries(CAMPOS_DO_ROTULO.map(campo => [campo.id, texto(fonte?.[campo.id])])));
   const [medidas, setMedidas] = useState(() => (fonte?.medidas?.length ? fonte.medidas : [{ nome: '', quantidade: 0 }]).map(item => ({ nome: item.nome, quantidade: texto(item.quantidade || null) })));
   const [erro, setErro] = useState('');
+  const [ondeErro, setOndeErro] = useState<string | null>(null);
+  const campos = useRef<Record<string, HTMLInputElement | null>>({});
   const [lidoDaFoto, setLidoDaFoto] = useState(false);
   const quantidades = useRef<Array<HTMLInputElement | null>>([]);
   const focarDepois = useRef<number | null>(null);
@@ -44,6 +64,8 @@ export function FormularioDeAlimento({ editando, inicial, nomeInicial = '', aoSa
   const estranhas = numero(valores.kcal) === null ? null : caloriasEstranhas(nutrientes);
   const mudarMedida = (indice: number, patch: { nome?: string; quantidade?: string }) => setMedidas(atual => atual.map((item, i) => i === indice ? { ...item, ...patch } : item));
   const kcal = numero(valores.kcal);
+  const foraDaFaixa = CAMPOS_DO_ROTULO.filter(campo => { const valor = numero(valores[campo.id]); return valor !== null && (!Number.isFinite(valor) || valor < 0 || valor > teto(campo.id)); });
+  const invalido = (id: string) => foraDaFaixa.some(campo => campo.id === id) || ondeErro === id || undefined;
 
   /** "por 100 ml: 45 kcal · P 1 g · C 7 g · G 1,5 g", só com o que já foi preenchido. */
   const resumo = valido(kcal) ? [
@@ -77,7 +99,14 @@ export function FormularioDeAlimento({ editando, inicial, nomeInicial = '', aoSa
     evento.preventDefault();
     const entrada: EntradaDeAlimento = { ...nutrientes, nome, marca, base, codigo: fonte?.codigo, medidas: medidas.map(item => ({ nome: semUm(item.nome), quantidade: numero(item.quantidade) ?? 0 })) };
     try { aoSalvar(useAppStore.getState().savePantryFood(entrada, editando?.id)); }
-    catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não foi possível salvar.'); }
+    catch (falha) {
+      const mensagem = falha instanceof Error ? falha.message : 'Não foi possível salvar.';
+      const onde = ondeDoErro(mensagem);
+      setErro(mensagem);
+      setOndeErro(onde);
+      // Leva a pessoa até o campo: na folha, o botão de salvar fica longe do topo.
+      requestAnimationFrame(() => (onde === 'medidas' ? quantidades.current.find(Boolean) : onde ? campos.current[onde] : null)?.focus());
+    }
   };
 
   /** O que a foto leu entra nos campos; nome e marca já digitados ficam. */
@@ -89,14 +118,20 @@ export function FormularioDeAlimento({ editando, inicial, nomeInicial = '', aoSa
     setLidoDaFoto(true);
   };
 
-  return <form className="caldeirao-form rotulo-vivo" onSubmit={salvar} noValidate>
+  const lugar = ondeErro === 'nome' || ondeErro === 'marca' ? 'o-que' : ondeErro === 'medidas' ? 'medidas' : ondeErro ? 'tabela' : 'fim';
+  const avisoDeErro = (aqui: string) => erro && lugar === aqui ? <p className="caldeirao-erro" role="alert">{erro}</p> : null;
+  const primeiraFora = foraDaFaixa[0];
+
+  // Qualquer mudança apaga o erro antigo; os números fora da faixa continuam marcados ao vivo.
+  return <form className="caldeirao-form rotulo-vivo" onSubmit={salvar} onChange={() => { if (erro) { setErro(''); setOndeErro(null); } }} noValidate>
     <LerRotulo aoLer={preencher} />
     {lidoDaFoto && <p className="caldeirao-aviso" role="status">Preenchido pela foto. Confira número por número com o rótulo antes de salvar.</p>}
 
     <section className="rotulo-bloco" aria-labelledby="rotulo-o-que">
       <h3 id="rotulo-o-que" className="rotulo-titulo">O que é</h3>
-      <label className="ds-campo"><span>Nome</span><input value={nome} onChange={event => setNome(event.target.value)} maxLength={80} required /></label>
-      <label className="ds-campo"><span>Marca (opcional)</span><input value={marca} onChange={event => setMarca(event.target.value)} maxLength={60} /></label>
+      <label className="ds-campo"><span>Nome</span><input ref={elemento => { campos.current.nome = elemento; }} value={nome} onChange={event => setNome(event.target.value)} maxLength={80} required aria-invalid={invalido('nome')} /></label>
+      <label className="ds-campo"><span>Marca (opcional)</span><input ref={elemento => { campos.current.marca = elemento; }} value={marca} onChange={event => setMarca(event.target.value)} maxLength={60} aria-invalid={invalido('marca')} /></label>
+      {avisoDeErro('o-que')}
     </section>
 
     <fieldset className="rotulo-tabela">
@@ -107,14 +142,18 @@ export function FormularioDeAlimento({ editando, inicial, nomeInicial = '', aoSa
         <Seletor forma="trilho" rotulo="Os valores são por 100 g ou 100 ml" value={base} onChange={valor => setBase(valor as Base)} opcoes={[{ valor: 'g', rotulo: '100 g' }, { valor: 'ml', rotulo: '100 ml' }]} />
       </div>
       <div className="rotulo-linhas">
-        {CAMPOS_DO_ROTULO.map(campo => <label key={campo.id} className="rotulo-linha" data-recuo={campo.recuo ? '' : undefined}>
+        {CAMPOS_DO_ROTULO.map(campo => <Fragment key={campo.id}><label className="rotulo-linha" data-recuo={campo.recuo ? '' : undefined} data-erro={invalido(campo.id) ? '' : undefined}>
           <span className="rotulo-nome">{campo.nome}{campo.id === 'kcal' && <em className="rotulo-obrigatorio">obrigatório</em>}</span>
           <span className="rotulo-valor">
-            <input inputMode="decimal" value={valores[campo.id]} aria-label={`${campo.nome} em ${campo.unidade}`} aria-required={campo.id === 'kcal' || undefined}
+            <input ref={elemento => { campos.current[campo.id] = elemento; }} inputMode="decimal" value={valores[campo.id]} aria-invalid={invalido(campo.id)} aria-label={`${campo.nome} em ${campo.unidade}`} aria-required={campo.id === 'kcal' || undefined}
               onChange={event => setValores(atual => ({ ...atual, [campo.id]: event.target.value }))} />
             <span className="rotulo-unidade" aria-hidden="true">{campo.unidade}</span>
           </span>
-        </label>)}
+        </label>
+        {/* O aviso fica logo abaixo da linha com problema, onde o olho já está. */}
+        {primeiraFora?.id === campo.id && <p className="rotulo-faixa" role="status">{avisoDaFaixa(campo, valores[campo.id], base)}</p>}
+        {ondeErro === campo.id && primeiraFora?.id !== campo.id && avisoDeErro('tabela')}
+        </Fragment>)}
       </div>
       <p className="rotulo-resumo" aria-live="polite" data-vazio={resumo ? undefined : ''}>
         {resumo ? <><span>Por 100 {base}</span><strong>{resumo}</strong></> : 'Preencha ao menos as calorias para ver o resumo.'}
@@ -145,9 +184,14 @@ export function FormularioDeAlimento({ editando, inicial, nomeInicial = '', aoSa
         })}
       </ul>
       {cabeOutra && <button type="button" className="ds-elo" onClick={() => setMedidas(atual => [...atual, { nome: '', quantidade: '' }])}>Outra medida</button>}
+      {avisoDeErro('medidas')}
     </fieldset>
 
-    {erro && <p className="caldeirao-erro" role="alert">{erro}</p>}
-    <button type="submit" className="ds-botao" data-tipo="primario">Salvar na despensa</button>
+    {/* Na folha, o rodapé fica preso embaixo: dá para salvar de qualquer ponto da tabela. */}
+    <div className="rotulo-rodape">
+      {avisoDeErro('fim')}
+      {valido(kcal) && <p className="rotulo-rodape-resumo">{nome.trim() || 'Este alimento'}: {mostrar(kcal)} kcal por 100 {base}</p>}
+      <button type="submit" className="ds-botao" data-tipo="primario">{editando ? 'Salvar mudanças' : 'Salvar na despensa'}</button>
+    </div>
   </form>;
 }
