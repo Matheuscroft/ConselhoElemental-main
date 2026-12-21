@@ -114,6 +114,8 @@ const LINHAS: ReadonlyArray<readonly [string, string, string]> = [
   ['taco:284', 'Camarão cozido', 'camarão, camarao, camarão grande'],
   ['taco:280', 'Bacalhau refogado', 'bacalhau, bacalhoada, bacalhau cozido'],
 
+  ['taco:356', 'Fígado bovino grelhado', 'fígado, bife de fígado, fígado de boi, figado'],
+  ['ibge:7801301-2', 'Fígado de frango', 'fígado de galinha, figadinho'],
   // Frutas
   ['taco:182', 'Banana-prata', 'banana, banana prata, banana comum, banana madura'],
   ['taco:179', 'Banana-nanica', 'banana d\'água, banana nanica, banana-d\'água, banana caturra'],
@@ -144,10 +146,10 @@ const LINHAS: ReadonlyArray<readonly [string, string, string]> = [
 
   // Verduras, legumes e saladas
   ['taco:79', 'Alface', 'alface lisa, alface crespa, salada verde, folha de alface'],
-  ['taco:157', 'Tomate', 'tomate cru, tomate salada, tomate italiano, tomatinho'],
+  ['taco:157', 'Tomate', 'tomate cru, tomate salada, tomate italiano, tomatinho, tomate cereja, tomate grape'],
   ['taco:110', 'Cenoura crua', 'cenoura, cenoura ralada, cenoura fatiada'],
   ['taco:109', 'Cenoura cozida', 'cenoura refogada, cenoura no vapor'],
-  ['taco:142', 'Pepino', 'pepino cru, pepino de salada'],
+  ['taco:142', 'Pepino', 'pepino cru, pepino de salada, pepino japonês, pepino comum'],
   ['taco:107', 'Cebola', 'cebola crua, cebola roxa, cebola branca'],
   ['taco:82', 'Alho', 'alho cru, dente de alho'],
   ['taco:100', 'Brócolis cozido', 'brócolis, brócoli, brocolis, brócolis no vapor'],
@@ -169,6 +171,7 @@ const LINHAS: ReadonlyArray<readonly [string, string, string]> = [
   ['taco:126', 'Inhame cru', 'inhame'],
   ['taco:138', 'Palmito em conserva', 'palmito, palmito pupunha, palmito de vidro'],
 
+  ['taco:127', 'Jiló', 'jilo, jiló cru'],
   // Leite, queijos e derivados
   ['ibge:7900101', 'Leite integral', 'leite, leite de vaca, leite de caixinha, leite comum, copo de leite'],
   ['ibge:7903601', 'Leite desnatado', 'leite desnatado, leite magro, leite light'],
@@ -213,6 +216,9 @@ const LINHAS: ReadonlyArray<readonly [string, string, string]> = [
   ['taco:159', 'Molho de tomate', 'molho de tomate industrializado, molho vermelho, sugo, molho pronto'],
   ['taco:518', 'Molho shoyu', 'shoyu, molho de soja'],
 
+  ['ibge:6902601', 'Pudim', 'pudim de leite, pudim de leite condensado, flã'],
+  ['ibge:6914002', 'Adoçante em pó', 'adoçante, adocante, edulcorante'],
+  ['taco:523', 'Leite de coco', 'leite de côco'],
   // Oleaginosas e castanhas
   ['taco:557', 'Amendoim', 'amendoim cru, amendoim com casca, amendoim torrado'],
   ['taco:588', 'Castanha-de-caju', 'castanha de caju, castanha, castanhas'],
@@ -239,6 +245,8 @@ const LINHAS: ReadonlyArray<readonly [string, string, string]> = [
   ['ibge:8302415', 'Vinho', 'vinho tinto, vinho branco, taça de vinho, vinho de mesa'],
   ['taco:470', 'Isotônico', 'bebida isotônica, gatorade, powerade, repositor'],
 
+  ['ibge:8501305', 'Cappuccino', 'capuccino, capuchino, capucino'],
+  ['ibge:8205901', 'Energético', 'bebida energética, energetico, red bull, monster'],
   // Lanches e comida de rua
   ['taco:386', 'Coxinha de frango', 'coxinha, salgado de festa, coxinha frita'],
   ['taco:58', 'Pastel de queijo frito', 'pastel, pastel de feira, pastel frito, pastel de queijo'],
@@ -255,6 +263,14 @@ const LINHAS: ReadonlyArray<readonly [string, string, string]> = [
   ['ibge:8500201', 'Salgadinho de pacote', 'salgadinho, cheetos, doritos, ruffles, snack'],
   ['ibge:8500501', 'Vitamina de frutas', 'vitamina, batida de frutas, shake de frutas'],
 
+  ['ibge:8500223', 'Esfiha de carne', 'esfiha, esfirra, sfiha, esfiha aberta'],
+  ['ibge:8500224', 'Esfiha de queijo', 'esfirra de queijo, sfiha de queijo'],
+  ['ibge:8504201', 'Sushi', 'niguiri, uramaki, hossomaki, sushi de salmão'],
+  ['ibge:8006101', 'Crepe', 'crepe salgado, crepe doce'],
+  ['ibge:8000237', 'Bisnaguinha', 'pão bisnaguinha, bisnaga'],
+  ['ibge:8504501', 'Sopa de legumes', 'sopa, sopa de carne com legumes, sopão'],
+  ['ibge:7801407', 'Canja', 'canja de galinha, sopa de galinha'],
+  ['ibge:8507301', 'Caldo verde', 'sopa de couve, caldo de batata com couve'],
   // Do USDA FoodData Central: o que as tabelas brasileiras não têm
   ['usda:173177', 'Whey protein', 'whey, whey protein, proteína do soro do leite, proteína em pó, suplemento de proteína, whey isolado, proteina do soro'],
   ['usda:170894', 'Iogurte grego natural', 'iogurte grego, grego, yogurt grego, iogurte grego desnatado, iogurte grego zero'],

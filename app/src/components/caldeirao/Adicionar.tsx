@@ -184,7 +184,7 @@ export function Adicionar({ refeicao, dia, meta, aoFechar }: { refeicao: Refeica
             </li>;
           })}</ul>
         </section>)}
-        {vazio && <p className="caldeirao-dica">{buscando ? 'Nada encontrado.' : 'Digite para buscar, ou cadastre o primeiro alimento pelo rótulo.'}</p>}
+        {vazio && <p className="caldeirao-dica">{buscando ? 'Não está nas tabelas. Se for de pacote (leite de aveia, barra de proteína), cadastre pelo rótulo uma vez: ele vai para a sua despensa e passa a aparecer aqui.' : 'Digite para buscar, ou cadastre o primeiro alimento pelo rótulo.'}</p>}
         {buscando && <button type="button" className="ds-elo" onClick={() => setModo('novo')}><Plus size={16} aria-hidden="true" />Cadastrar “{busca.trim()}” pelo rótulo</button>}
         <nav className="caldeirao-outras" aria-label="Outras formas de adicionar">
           <span>Outras formas:</span>

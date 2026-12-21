@@ -65,3 +65,14 @@ test('buscarAlimentos segue como antes (a IA e a despensa usam)', () => {
   assert.equal(buscarAlimentos(tabela, 'pão')[0].nome.startsWith('Pão'), true);
   assert.equal(buscarAlimentos(tabela, 'pão').some(item => item.tecnico !== undefined), false);
 });
+
+test('buscas que voltavam vazias ou técnicas agora acham o alimento de gente', () => {
+  const primeiro = busca => nomes(busca, 1)[0];
+  assert.equal(primeiro('esfirra'), 'Esfiha de carne');
+  assert.equal(primeiro('pepino japonês'), 'Pepino');
+  assert.equal(primeiro('tomate cereja'), 'Tomate');
+  assert.equal(primeiro('red bull'), 'Energético');
+  assert.equal(primeiro('capuccino'), 'Cappuccino');
+  assert.equal(primeiro('canja'), 'Canja');
+  assert.equal(primeiro('fígado'), 'Fígado bovino grelhado');
+});
