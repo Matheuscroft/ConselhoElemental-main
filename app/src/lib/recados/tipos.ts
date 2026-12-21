@@ -7,15 +7,28 @@
 export const TIPOS_DE_RECADO = ['atencao', 'cuidado', 'convite', 'festa', 'novidade'] as const;
 export type TipoDeRecado = typeof TIPOS_DE_RECADO[number];
 
-/** Os módulos que mandam recados na fase 1. Os ids são os mesmos dos cartões do painel, mais o núcleo (encargos e ofensiva). */
+/** Os módulos que mandam recados. Os ids são os mesmos dos cartões do painel, mais o núcleo (encargos, ciclos e ofensiva) e as datas. */
 export const MODULOS_DE_RECADO = [
-  { id: 'nucleo', nome: 'Encargos e ofensiva' },
+  { id: 'nucleo', nome: 'Encargos, ciclos e ofensiva' },
   { id: 'metas', nome: 'Metas' },
   { id: 'mare', nome: 'Maré' },
+  { id: 'repouso', nome: 'Repouso' },
   { id: 'hidratacao', nome: 'Hidratação' },
+  { id: 'alimentacao', nome: 'Caldeirão' },
+  { id: 'treino', nome: 'Treinos' },
   { id: 'botica', nome: 'Elixires' },
   { id: 'cofre', nome: 'Cofre' },
   { id: 'lacos', nome: 'Laços' },
+  { id: 'oficio', nome: 'Ofício' },
+  { id: 'liceu', nome: 'Liceu' },
+  { id: 'idiomas', nome: 'Idiomas' },
+  { id: 'leitura', nome: 'Biblioteca' },
+  { id: 'atelie', nome: 'Ateliê' },
+  { id: 'enfermaria', nome: 'Enfermaria' },
+  { id: 'astrolabio', nome: 'Astrolábio' },
+  { id: 'oraculo', nome: 'Oráculo' },
+  { id: 'chakras', nome: 'Chakras' },
+  { id: 'datas', nome: 'Datas: o mês, o ano e o aniversário' },
 ] as const;
 export type ModuloDeRecado = typeof MODULOS_DE_RECADO[number]['id'];
 

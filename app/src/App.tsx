@@ -144,7 +144,7 @@ function App() {
           {/* Main Routes */}
           <Route element={<ProtectedRoute />}>
             <Route path="/onboarding" element={<Onboarding />} />
-            <Route path="/criar-personagem" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando o Espelho…</p>}><CriarPersonagem /></Suspense>} />
+            <Route path="/criar-personagem" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando o Camarim…</p>}><CriarPersonagem /></Suspense>} />
             <Route path="/santuario/classico" element={<Navigate to="/santuario" replace />} />
             <Route path="/santuario" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando Santuário…</p>}><ElementalPreview /></Suspense>} />
             <Route path="/rituais" element={<Rituais />} />

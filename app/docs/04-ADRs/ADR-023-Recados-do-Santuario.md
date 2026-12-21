@@ -396,6 +396,36 @@ O destaque de "Faz tempo" segue as regras do Laços: um por dia, e "Já nos fala
    - dois aparelhos dispensando recados diferentes;
    - XP e Prana sem mudança.
 2. **Todos os módulos:** os recados de fase 2, os de cuidado (ligados, com texto genérico) e os de festa e de novidade.
+
+   A fase 2 vai em três levas:
+   - **Leva A (21/12/2026):** o resto de Núcleo, Metas, Maré, Hidratação, Elixires, Cofre e Laços, mais Repouso e Caldeirão, que entram como módulos novos dos recados (ids `repouso` e `alimentacao`, os mesmos do painel). Os recados de cuidado da Maré (dias que pesaram, energia baixa) e do Caldeirão (dias bem abaixo do gasto basal) usam as regras de apoio que os módulos já tinham, com texto genérico.
+     Ficaram de fora desta leva:
+     - "Faltam 120 XP para o nível 8": o app não tem uma regra única de nível para ler, e mexer na exibição de pontos é decisão de Matheus.
+     - "Fogo subiu de grau": precisa saber quando o grau subiu, e isso não fica guardado.
+     - Jornada e grande obra paradas, capítulo do Diário e sincronização: dados ainda não conferidos (\*).
+     - O mês pronto da Maré e do Caldeirão, a revisão do Cofre no dia 1º e a retrospectiva de 31/12: vão juntos no cartão do dia 1º e na virada do ano, com os transversais.
+     - A fatura do Cofre (\*).
+   - **Leva B (21/12/2026):** Treinos, Ofício, Liceu, Idiomas, Biblioteca e Ateliê, seis módulos novos dos recados (ids do painel: `treino`, `oficio`, `liceu`, `idiomas`, `leitura`, `atelie`). Os nomes de disciplina, avaliação, livro e arte seguem "Nomes nos recados"; a nota nunca aparece. Escolhas desta leva:
+     - "Dá para subir a carga" só quando a última série teve o esforço anotado: sem ele a sugestão é um palpite e o recado viraria rotina.
+     - O banco de horas é o mesmo saldo da tela do Ofício e só aparece, como "ontem sem registro", para quem bateu ponto nos últimos 14 dias.
+     - A média parcial (ainda há avaliação sem nota) abaixo do mínimo também avisa, dizendo que é parcial.
+     - A Biblioteca festeja os marcos de 25%, 50% e 75%; o de 100% é o livro terminado.
+     Ficaram de fora desta leva:
+     - "Uma tarefa vence amanhã": já vem dos encargos do Núcleo.
+     - "Aprovado em uma disciplina": não se guarda quando a nota foi lançada, então não há dia para a festa.
+     - "Próxima janela da torre": estaria sempre na pilha; a tela dos Idiomas já mostra o próximo tópico.
+   - **Leva C (21/12/2026):** Enfermaria, Astrolábio, Oráculo, Chakras e um módulo novo nos ajustes, **Datas** (o mês, o ano e o aniversário), mais a novidade da Hidratação. Escolhas desta leva:
+     - Enfermaria sempre genérica: o tipo só aparece para consulta, retorno, exame e sessão; procedimento, cirurgia e pronto atendimento viram "um atendimento". Nunca o título, o local, a especialidade, o profissional nem o problema.
+     - O céu (Lua cheia e nova, solstícios e equinócios pelo hemisfério escolhido, Mercúrio retrógrado) vale para todos, mesmo sem nada cadastrado; quem não quiser desliga o Astrolábio nos ajustes dos recados. Revolução solar, retorno de Saturno e trânsito só com o mapa pronto, com texto genérico (o Santuário fica à vista); o trânsito só dos astros lentos, porque os rápidos passam toda semana. As contas do mapa ficam guardadas por dia.
+     - Oráculo: a carta do dia só para quem tirou em 3 dos últimos 7 dias; o cuidado do baralho só para quem já registrou um cuidado e leu nos últimos 14 dias. O ADR-014 não cria lembrete nem ciclo; o recado só lê o que existe.
+     - Chakras: recado de cuidado, sem o chakra nem a prática.
+     - Datas: o mês que fechou num cartão só, só com os módulos que tiveram registro nele (Maré, Caldeirão, Cofre); a retrospectiva em 30 e 31/12 e o tema do ano de 1 a 3/1; o aniversário como festa e só sem o mapa pronto (com ele, quem fala é a revolução solar).
+     - Hidratação: "Sua meta de água ainda é a padrão" quando nem o perfil nem o ciclo escolheram a meta.
+     Ficaram de fora:
+     - Os de fase 3 (retorno a marcar, receita vencendo, releitura do Oráculo, cruzamentos da Maré).
+     - "Você ainda não conhece o Ateliê": o app não guarda quais módulos a pessoa abriu.
+     - "Jornada do Ofício sem horário": o cadastro já não aceita jornada sem horário.
+     - O que ficou de fora nas levas A e B continua de fora pelos mesmos motivos.
 3. **Fora do app:** os recados de atenção pelo Web Push (H.3), mais os marcados com fase 3.
 
 ## Decisões de Matheus (20/12/2026)

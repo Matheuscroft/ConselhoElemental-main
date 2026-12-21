@@ -17,7 +17,8 @@ new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.e
 const lib = mod.exports;
 
 const NOITE = new Date(2026, 11, 20, 20, 0); // 20/12/2026, 20h, hora local
-const vazio = () => ({ tasks: [], habits: [], user: {}, metasDoCeu: [], mares: [], cofreItens: [], cofreLancamentos: [], lacosItens: [], lacosMomentos: [] });
+// O perfil da Hidratação com peso: sem ele, a meta padrão vira um recado de novidade (leva C), testado à parte.
+const vazio = () => ({ tasks: [], habits: [], user: { hydration: { recipientes: [], perfil: { pesoKg: 70, clima: 'ameno' } } }, metasDoCeu: [], mares: [], cofreItens: [], cofreLancamentos: [], lacosItens: [], lacosMomentos: [] });
 const opcoes = (extra = {}) => ({ nomes: true, hemisferio: 'south', ...extra });
 const gravado = (extra = {}) => ({ ...lib.recadosPadrao(), ...extra });
 const recado = (id, extra = {}) => ({ id, modulo: 'nucleo', tipo: 'convite', peso: 0, titulo: id, acao: { rotulo: 'Abrir', rota: '/' }, dispensar: { dias: 1 }, maisTarde: { horas: 1 }, ...extra });
@@ -168,5 +169,6 @@ test('as fontes só leem: o estado congelado passa sem mudança, e uma fonte que
   const lista = lib.recadosDe(estado, NOITE, opcoes(), [quebrada, lib.recadosDoNucleo]);
   assert.equal(lista[0].id, 'nucleo:atrasados');
   assert.equal(JSON.stringify(estado), antes, 'XP, Prana e o resto do estado sem mudança');
-  assert.ok(lib.recadosDe(vazio(), NOITE, opcoes()).length === 0, 'sem nada cadastrado, nenhum recado');
+  // O céu do Astrolábio e as datas valem para todos (leva C); o resto só fala com o que foi cadastrado.
+  assert.ok(lib.recadosDe(vazio(), NOITE, opcoes()).filter(r => !['astrolabio', 'datas'].includes(r.modulo)).length === 0, 'sem nada cadastrado, nenhum recado');
 });

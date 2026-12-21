@@ -23,7 +23,9 @@
   transition: transform 220ms cubic-bezier(.2, .8, .2, 1), opacity 220ms ease;
 }
 .rc-cartao:is([data-modulo='botica'], [data-modulo='cofre']) { --rc-acento: var(--element-terra); }
-.rc-cartao:is([data-modulo='hidratacao'], [data-modulo='mare'], [data-modulo='lacos']) { --rc-acento: var(--element-agua); }
+.rc-cartao:is([data-modulo='hidratacao'], [data-modulo='mare'], [data-modulo='lacos'], [data-modulo='astrolabio'], [data-modulo='oraculo']) { --rc-acento: var(--element-agua); }
+.rc-cartao:is([data-modulo='repouso'], [data-modulo='leitura'], [data-modulo='idiomas'], [data-modulo='chakras']) { --rc-acento: var(--element-ar); }
+.rc-cartao:is([data-modulo='alimentacao'], [data-modulo='oficio'], [data-modulo='atelie']) { --rc-acento: var(--element-fogo); }
 /* A borda de baixo de cada cartão de trás aparece 8 px abaixo do da frente. */
 .rc-cartao[data-camada='1'] { z-index: 1; transform-origin: 50% 100%; transform: translateY(8px) scale(.95); opacity: .75; cursor: default; }
 .rc-cartao[data-camada='2'] { z-index: 0; transform-origin: 50% 100%; transform: translateY(16px) scale(.9); opacity: .5; cursor: default; }

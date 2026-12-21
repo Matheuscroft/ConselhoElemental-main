@@ -96,6 +96,6 @@ export const PROVAS: readonly DefinicaoDeProva[] = [
   { id: 'trilha.caminho', capitulo: 'trilha', titulo: 'O Caminho em Passos', objetivo: 'Criar uma trilha com 3 etapas', visita: false, cumprida: (e) => e.trilhas.some((t) => !t.archived && t.total >= 3) },
   { id: 'trilha.primeiro-passo', capitulo: 'trilha', titulo: 'O Primeiro Passo', objetivo: 'Concluir uma etapa da trilha', visita: false, cumprida: (e) => e.trilhas.some((t) => t.done >= 1) },
   { id: 'trilha.ideia-guardada', capitulo: 'trilha', titulo: 'A Ideia Guardada', objetivo: 'Guardar uma ideia na Forja', visita: false, cumprida: (e) => e.rascunhos >= 1 },
-  { id: 'grimorio.espelho', capitulo: 'grimorio', titulo: 'O Espelho', objetivo: 'Abrir um elemento por dentro', visita: true, cumprida: (e) => Boolean(e.visitas.elemento) },
+  { id: 'grimorio.espelho', capitulo: 'grimorio', titulo: 'O Coração do Elemento', objetivo: 'Abrir um elemento por dentro', visita: true, cumprida: (e) => Boolean(e.visitas.elemento) },
   { id: 'grimorio.ceu', capitulo: 'grimorio', titulo: 'O Céu Que Te Acompanha', objetivo: 'Abrir a Lua ou o Astrolábio', visita: true, cumprida: (e) => Boolean(e.visitas.lua || e.visitas.astrolabio) },
 ];

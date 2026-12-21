@@ -78,7 +78,7 @@ export default function CriarPersonagem() {
         <section className="cp-carta" aria-labelledby="cp-titulo">
           <p className="cp-remetente">Uma carta do Conselho</p>
           <h1 id="cp-titulo">O Conselho te chama</h1>
-          <p>Antes de entrar no Santuário, mostre quem você é: linhagem, adornos e nome. Tudo pode mudar depois, no Espelho.</p>
+          <p>Antes de entrar no Santuário, mostre quem você é: linhagem, adornos e nome. Tudo pode mudar depois, no Camarim.</p>
           <button type="button" className="cp-fita" onClick={() => setEtapa(0)}>Abrir o chamado</button>
         </section>
       ) : (
@@ -136,13 +136,13 @@ export default function CriarPersonagem() {
                 <input className="cp-nome" aria-label="Nome" aria-describedby={nome.trim() ? undefined : 'cp-aviso'} value={nome} maxLength={40} autoComplete="off" enterKeyHint="done" placeholder="Nome" onChange={(e) => setNome(e.target.value)} />
                 {!nome.trim() && <p id="cp-aviso" className="cp-aviso">Dê um nome ao seu mago para continuar.</p>}
               </fieldset>
-              <p className="cp-resumo">{escolhas.forma === 'feminino' ? 'Maga' : 'Mago'} {deDo(escolhas.elemento)}. Tudo pode mudar depois, no Espelho.</p>
+              <p className="cp-resumo">{escolhas.forma === 'feminino' ? 'Maga' : 'Mago'} {deDo(escolhas.elemento)}. Tudo pode mudar depois, no Camarim.</p>
             </>}
           </div>
 
           {proxima
             ? <button key="proximo" type="button" className="cp-proximo" onClick={() => setEtapa(etapa + 1)}>Próximo · {proxima.nome}</button>
-            : <button key="fita" type="submit" className="cp-fita" disabled={!nome.trim()}>{salvo ? 'Guardar no Espelho' : 'Entrar no Santuário'}</button>}
+            : <button key="fita" type="submit" className="cp-fita" disabled={!nome.trim()}>{salvo ? 'Guardar no Camarim' : 'Entrar no Santuário'}</button>}
         </form>
       )}
     </main>

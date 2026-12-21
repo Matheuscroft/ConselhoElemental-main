@@ -102,7 +102,11 @@ test('a tabela fica fechada, com RLS, entra na lista em vigor sem derrubar as ou
 test('respostas, estados e notas ficam fora de notificação, Santuário e IA', () => {
   const usos = readdirSync('src', { recursive: true }).map(nome => nome.replaceAll('\\', '/')).filter(nome => /\.tsx?$/.test(nome) && /leiturasDosChakras|lib\/chakras/.test(readFileSync(`src/${nome}`, 'utf8')));
   assert.ok(usos.includes('pages/Chakras.tsx'));
-  // O cartão do Santuário (fase 3) é a única exceção, e só recebe o texto pronto de `noSantuario`.
-  assert.deepEqual(usos.filter(nome => /santuario|sanctuary|reminder|push|assistant|forja|notific/i.test(nome)).sort(), ['components/santuario/CartaoChakras.tsx']);
-  assert.doesNotMatch(readFileSync('src/components/santuario/CartaoChakras.tsx', 'utf8'), /\.(estados|respostas|nota|foco)\b|lib\/chakras\/(leitura|chakras|frases)/);
+  // O cartão do Santuário (fase 3) só recebe o texto pronto de `noSantuario`; os recados (ADR-023), só o dia da última prática.
+  assert.deepEqual(usos.filter(nome => /santuario|sanctuary|reminder|push|assistant|forja|notific/i.test(nome)).sort(), ['components/santuario/CartaoChakras.tsx', 'components/santuario/Recados.tsx']);
+  for (const arquivo of ['src/components/santuario/CartaoChakras.tsx', 'src/components/santuario/Recados.tsx']) {
+    assert.doesNotMatch(readFileSync(arquivo, 'utf8'), /\.(estados|respostas|nota|foco)\b|lib\/chakras\/(leitura|chakras|frases|praticas)/, arquivo);
+  }
+  assert.match(readFileSync('src/components/santuario/Recados.tsx', 'utf8'), /diaDaUltimaPratica\(s\.leiturasDosChakras\)/);
+  assert.doesNotMatch(readFileSync('src/lib/recados/fontes/chakras.ts', 'utf8'), /lib\/chakras/, 'a fonte dos recados não lê o módulo');
 });
