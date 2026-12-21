@@ -14,7 +14,8 @@ export function LerRotulo({ aoLer }: { aoLer: (rascunho: RascunhoDeAlimento) => 
   const [aviso, setAviso] = useState('');
   const [lendo, setLendo] = useState(false);
   const conta = useContext(AccountConnectionContext)?.account;
-  if (!IA_LIGADA) return <p className="caldeirao-dica">Ler o rótulo por foto é uma função que vem depois.</p>;
+  // Sem a leitura por IA ligada, nada aparece: a promessa de uma função futura só atrapalhava o cadastro.
+  if (!IA_LIGADA) return null;
   if (!conta) return null;
 
   const ler = async (foto: File | undefined) => {
