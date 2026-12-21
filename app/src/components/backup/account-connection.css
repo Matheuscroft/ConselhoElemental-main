@@ -24,8 +24,8 @@
 /* ---------- Minha conta: identidade, destaque, secoes e atalho ---------- */
 .account-hub-dialog [data-slot="dialog-title"] { font-size: var(--ds-text-lead); text-align: center; }
 .account-hub-dialog > * { animation: acc-entrar var(--ds-duration-settle) var(--ds-ease) backwards; }
-.account-hub-dialog > :nth-child(4) { animation-delay: calc(var(--ds-stagger) * 2); }
-.account-hub-dialog > :nth-child(5) { animation-delay: calc(var(--ds-stagger) * 4); }
+.account-hub-dialog > :nth-child(2) { animation-delay: calc(var(--ds-stagger) * 2); }
+.account-hub-dialog > :nth-child(3) { animation-delay: calc(var(--ds-stagger) * 4); }
 @keyframes acc-entrar { from { opacity: 0; translate: 0 12px; } }
 .acc-identidade { display: flex; align-items: center; gap: .85rem; }
 .acc-identidade-texto { flex: 1 1 auto; min-width: 0; display: grid; gap: .1rem; }
