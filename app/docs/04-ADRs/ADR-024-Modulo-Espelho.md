@@ -1,7 +1,7 @@
 ---
 title: "ADR-024: Módulo Espelho (aparência e cuidado pessoal)"
 date: "2026-12-20"
-status: "Aceito — Matheus, 20/12/2026: nome Espelho, área nova Terra › Cuidado pessoal, pontuação proposta, fase 1 com manutenções e rotinas, Lua desligada por padrão, guarda-roupa dentro do módulo. Sem SQL e sem código; o SQL da fase 1 ainda passa por ele"
+status: "Aceito — Matheus, 20/12/2026: nome Espelho (o editor do mago passa a ser Camarim, 21/12/2026), área nova Terra › Cuidado pessoal, pontuação proposta, fase 1 com manutenções e rotinas, Lua desligada por padrão, guarda-roupa dentro do módulo. Sem SQL e sem código; o SQL da fase 1 ainda passa por ele"
 ---
 
 # ADR-024: Módulo Espelho (aparência e cuidado pessoal)
@@ -211,7 +211,7 @@ Fotos num espaço privado `espelho`, em outra migração, como o `saude` da Enfe
 
 ## Decisões de Matheus (20/12/2026)
 
-1. **Nome: Espelho.** O texto "Preparando o Espelho…" da criação de personagem fica como está; os dois convivem.
+1. **Nome: Espelho.** O editor do mago, que se chamava Espelho (pedido de Fábio, 14/12/2026), passa a se chamar **Camarim**: "Camarim · editar mago" no Grimório e "Tudo pode mudar depois, no Camarim" na criação de personagem. Assim, Espelho fica só para este módulo. A prova "O Espelho" do Diário do Aprendiz (abrir um elemento por dentro) passa a se chamar **"O Coração do Elemento"** (Matheus, 21/12/2026); o id interno `grimorio.espelho` fica, para não perder o progresso.
 2. **Área nova Terra › Cuidado pessoal** (`area-cuidado-pessoal`), no catálogo universal, com as oito subáreas da seção "Área". O glifo novo passa por Fábio.
 3. **Pontuação como proposta:** rotina pela régua dos Ciclos; manutenção em casa e serviço com profissional a base 5, o serviço só no "Fui"; serviço único e costureira como encargo; produto, peça, look, foto, uso e compra não pagam; sem Prana.
 4. **Fase 1:** manutenções e rotinas, sem fotos. Serviços e fotos ficam na fase 2, com o SQL do espaço privado.
