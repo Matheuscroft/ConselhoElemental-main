@@ -21,14 +21,14 @@ export function Carteirinha({ nome, tipo, instituicao, modalidade, situacao, tit
     <strong data-vazio={grau || curso ? undefined : ''}>{grau || curso || 'Nome do curso'}</strong>
     <span className="diploma-corpo">{grau && curso ? curso : tipoDe(tipo).nome}</span>
     <small>{conclusao ? `Concluído em ${dataCurta(conclusao)}` : 'Curso concluído'}</small>
-    <i className="diploma-lacre"><Icone size={18} /></i>
+    <i className="diploma-lacre"><Icone size={22} /></i>
   </div>;
 
   const rodape = posicao ? (posicao.atual ? `${posicao.atual}º de ${posicao.total} ${posicao.plural}` : `${posicao.total} ${posicao.plural}`)
     : previsao ? `Até ${dataCurta(previsao)}` : null;
   return <div key="carteira" className="carteirinha" data-situacao={situacao} aria-hidden="true">
     <span className="carteirinha-topo"><span>Carteira de estudante</span><em>{SITUACOES_DO_CURSO.find(item => item.id === situacao)?.nome}</em></span>
-    <i className="carteirinha-retrato"><Icone size={30} /></i>
+    <i className="carteirinha-retrato"><Icone size={34} /></i>
     <span className="carteirinha-dados">
       <small data-vazio={escola ? undefined : ''}>{escola || 'Instituição'}</small>
       <strong data-vazio={curso ? undefined : ''}>{curso || 'Nome do curso'}</strong>

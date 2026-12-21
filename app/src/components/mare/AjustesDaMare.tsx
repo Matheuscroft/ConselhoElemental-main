@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Bell, Download, Orbit, Sparkles, Trash2 } from 'lucide-react';
+import { Bell, Download, Orbit, Trash2 } from 'lucide-react';
+import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { AvisosDePush } from '@/components/botica/AvisosDePush';
 import { CarrosselDeHora } from '@/components/ui/CarrosselDeHora';
@@ -50,7 +51,7 @@ export function AjustesDaMare({ aberta, aoFechar, registros, hoje, lembrete, aoM
         {aviso && <p className="ajuste-nota" role="status">{aviso}</p>}
       </section>}
       {!IA_DISPONIVEL && <section className="ajuste" aria-labelledby="mare-ia"><div className="ajuste-linha">
-        <Sparkles size={20} aria-hidden="true" /><div><h3 id="mare-ia">Refletir com IA</h3><p>{MENSAGEM_IA_INDISPONIVEL}</p></div></div></section>}
+        <ArcaneIcon name="espelho" size={22} /><div><h3 id="mare-ia">Refletir com IA</h3><p>{MENSAGEM_IA_INDISPONIVEL}</p></div></div></section>}
       {registros.length > 0 && <footer className="ajuste-dados"><p>Os registros são seus, e as notas nunca aparecem em aviso.</p>
         <button type="button" className="ds-elo" onClick={aoApagarTudo}><Trash2 size={16} aria-hidden="true" />Apagar todos os registros</button></footer>}
     </SheetContent>

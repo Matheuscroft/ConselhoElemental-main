@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { BedDouble, BookOpen, Briefcase, CalendarHeart, CookingPot, Flower2, House, Orbit, Stethoscope, WandSparkles, Droplet, Dumbbell, GraduationCap, HeartHandshake, Languages, MoonStar, Palette, ScrollText, Settings2, Sparkles, Vault, Waves, X, type LucideIcon } from 'lucide-react';
+import { BedDouble, BookOpen, Briefcase, CalendarHeart, CookingPot, Flower2, House, Orbit, Stethoscope, WandSparkles, Droplet, Dumbbell, GraduationCap, HeartHandshake, Languages, MoonStar, Palette, ScrollText, Settings2, Vault, Waves, X, type LucideIcon } from 'lucide-react';
+import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { SigiloBotica } from '@/components/botica/SigiloBotica';
 import { useAstrologia } from '@/components/astrologia/useAstrologia';
@@ -101,7 +102,7 @@ export function Recados() {
     </div>
     <p className="rc-anuncio" role="status" aria-live="polite">{anuncio}</p>
     {pilha.length === 0
-      ? <p className="rc-vazio"><Sparkles size={16} aria-hidden="true" />Tudo em dia</p>
+      ? <p className="rc-vazio"><ArcaneIcon name="pergaminhoLacrado" size={22} />Tudo em dia</p>
       : <Pilha recados={pilha} aoTirar={tirar} />}
     <AjustesDosRecados aberta={ajustes} aoFechar={() => setAjustes(false)} gravado={gravado} aoMudar={proximo => gravar(limpar(proximo, new Date()))} />
   </section>;

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { CampoDeData } from '@/components/ui/CampoDeData';
-import { ArrowLeft, ArrowRight, Check, Palette, Plus, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Palette, Plus } from 'lucide-react';
+import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import { RoloDeHora } from '@/components/botica/RoloDeHora';
 import { RecurrenceEditor, resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
 import { PilulaIcone } from '@/components/botica/PilulaIcone';
@@ -204,7 +205,7 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
     <div className="botica-passo">{tela}</div>
     {erro && <p className="botica-mensagem" role="alert" data-erro>{erro}</p>}
     <div className="botica-form-acoes">
-      {rapido && ultima && <button type="button" className="ds-elo bot-personalizar" onClick={() => { setRapido(false); ir('aparencia'); }}><Sparkles size={16} aria-hidden="true" />Personalizar cor, frequência e estoque</button>}
+      {rapido && ultima && <button type="button" className="ds-elo bot-personalizar" onClick={() => { setRapido(false); ir('aparencia'); }}><ArcaneIcon name="tintura" size={20} />Personalizar cor, frequência e estoque</button>}
       {indice > 0 ? <button type="button" className="ds-elo" onClick={voltar}><ArrowLeft size={16} aria-hidden="true" />Voltar</button> : <button type="button" className="ds-elo" onClick={aoCancelar}>Cancelar</button>}
       <button type="submit" className="ds-botao botica-avancar" data-tipo="primario">{ultima ? <><Check size={16} aria-hidden="true" />Salvar item</> : <>Continuar<ArrowRight size={16} aria-hidden="true" /></>}</button>
     </div>

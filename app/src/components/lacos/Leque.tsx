@@ -1,4 +1,4 @@
-import { Sparkles } from 'lucide-react';
+import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMotionPreference } from '@/components/motion/useMotionPreference';
@@ -48,7 +48,7 @@ export function Leque({ pessoas }: { pessoas: Pessoa[] }) {
 
   if (total === 0) return <div className="leque leque-vazio" aria-label="Pessoas: nenhuma ainda">
     <span className="leque-sombra" aria-hidden="true" data-lado="-1" /><span className="leque-sombra" aria-hidden="true" data-lado="1" />
-    <div className="leque-carta-vazia"><Convite icone={<Sparkles size={22} />} texto="A água está quieta. Comece por alguém de quem você quer lembrar." acao="Nova pessoa" aoAgir={() => abrir({ tipo: 'pessoa' })} /></div>
+    <div className="leque-carta-vazia"><Convite icone={<ArcaneIcon name="aguaQuieta" size={26} />} texto="A água está quieta. Comece por alguém de quem você quer lembrar." acao="Nova pessoa" aoAgir={() => abrir({ tipo: 'pessoa' })} /></div>
   </div>;
 
   const ir = (passo: number) => setAtual((posicao + passo + total) % total);

@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
-import { ArrowLeft, ChevronRight, Minus, Moon, Plus, Sparkles, Sun } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Minus, Moon, Plus, Sun } from 'lucide-react';
+import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import { DIAS_PARA_TRAS, LIMITES, QUALIDADES, chaveDoDia, dataDaChave, diasAntes, duracao, horaLocal, periodo, type RegistroDeSono as Registro, type TipoDeSono } from '@/lib/repouso/noites';
 import { RelogioDaNoite } from '@/components/repouso/RelogioDaNoite';
 import { CarrosselDeHora } from '@/components/ui/CarrosselDeHora';
@@ -67,7 +68,7 @@ export function RegistroDeSono({ tipo, dia: diaInicial, editando, inicial, aoFec
     {!ehNoite && <p className="repouso-dica">O cochilo fica guardado à parte e não soma para a meta da noite.</p>}
 
     {inicial && !ehNoite && <p className="repouso-dica" role="note">A noite de hoje já está registrada, então esta vela fica como cochilo.</p>}
-    {costume && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { setDormiu(costume.dorme); setAcordou(costume.acorda); }}><Sparkles size={16} aria-hidden="true" />Meu costume: {costume.dorme} às {costume.acorda}</button>}
+    {costume && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { setDormiu(costume.dorme); setAcordou(costume.acorda); }}><ArcaneIcon name="costumeDaNoite" size={20} />Meu costume: {costume.dorme} às {costume.acorda}</button>}
     <RelogioDaNoite semHoras inicio={quando ? minutoDoDia(quando.inicio) : null} fim={quando ? minutoDoDia(quando.fim) : null} minutos={total !== null && total > 0 ? total : 0} meta={ehNoite ? meta ?? null : null}
       rotulo={ehNoite ? 'Horários da noite' : 'Horários do cochilo'} legenda="" costume={ehNoite ? costume : { dorme: '14:00', acorda: '14:30' }}
       aoAjustar={(dorme, acorda) => { setDormiu(dorme); setAcordou(acorda); setErro(''); }} />

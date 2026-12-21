@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
-import { Check, ChevronDown, SkipForward, Sparkles } from 'lucide-react';
+import { Check, ChevronDown, SkipForward } from 'lucide-react';
+import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import { MuscleBars, TrendAreaChart } from '@/components/fitness-kit';
 import { MidiaDoExercicio } from '@/components/fitness-kit/midia-exercicio';
 import { NumeroQueConta } from '@/components/fitness-kit/treino-numero';
@@ -114,7 +115,7 @@ export function NativeSessionDetails({ session, history, stars, onRate }: {
     </section>
     <section className="dg-bloco dg-evolucao ds-moldura" data-element={elemento} style={ordem(3)} aria-labelledby="dg-evolucao-titulo">
       <h3 id="dg-evolucao-titulo" className="dg-bloco-titulo ds-titulo-ornado">Evolução deste treino</h3>
-      {trend.length > 1 ? <><p className="dg-nota">Tempo ativo registrado nas últimas sessões deste plano, em minutos. Inclui estimativas de repetições.</p><TrendAreaChart data={trend} height={180} unit="min" /></> : <div className="dg-convite"><span className="dg-convite-selo" aria-hidden="true"><Sparkles size={22} strokeWidth={1.75} /></span><p className="dg-convite-texto"><strong>Este é o seu ponto de partida.</strong> Repita o plano e a curva se desenha aqui.</p></div>}
+      {trend.length > 1 ? <><p className="dg-nota">Tempo ativo registrado nas últimas sessões deste plano, em minutos. Inclui estimativas de repetições.</p><TrendAreaChart data={trend} height={180} unit="min" /></> : <div className="dg-convite"><span className="dg-convite-selo" aria-hidden="true"><ArcaneIcon name="estandarte" size={24} /></span><p className="dg-convite-texto"><strong>Este é o seu ponto de partida.</strong> Repita o plano e a curva se desenha aqui.</p></div>}
     </section>
   </>;
 }

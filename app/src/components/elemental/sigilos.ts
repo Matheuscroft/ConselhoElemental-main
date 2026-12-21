@@ -411,4 +411,52 @@ export const SIGILOS: Record<string, Sigilo> = {
     nucleo: 'M12 2.2l1.7 2.5-1.7 2.5-1.7-2.5Z',
     ornamento: 'M6 9.6A10 10 0 0 1 9.8 13 M6.6 13.6A8 8 0 0 1 9.8 16.2 M18 9.6A10 10 0 0 0 14.2 13 M17.4 13.6A8 8 0 0 0 14.2 16.2',
   },
+  // Dica: a lanterna acesa.
+  lanterna: {
+    traco: 'M10.2 4.2a1.8 1.8 0 1 1 3.6 0 M6.5 9 10 5.5h4L17.5 9Z M7.8 9v9 M16.2 9v9 M6 18h12v3H6Z M12 10.8 14 13.8A2.1 2.1 0 1 1 10 13.8Z',
+    nucleo: 'M12 10.8 14 13.8A2.1 2.1 0 1 1 10 13.8Z',
+    ornamento: 'M3 13.5h1.8 M19.2 13.5H21 M4 8.6 5 9.4 M20 8.6 19 9.4',
+  },
+  // Tudo em dia: o pergaminho enrolado e lacrado.
+  pergaminhoLacrado: {
+    traco: 'M5.5 7.5h13 M5.5 16.5h13 M5.5 7.5a1.8 4.5 0 1 0 0 9 1.8 4.5 0 1 0 0-9Z M18.5 7.5a1.8 4.5 0 0 1 0 9 M12 9l2.2 3-2.2 3-2.2-3Z M11 7.5v2.6 M13 7.5v2.6 M11 14v2.5 M13 14v2.5',
+    nucleo: 'M12 9l2.2 3-2.2 3-2.2-3Z',
+    ornamento: 'M8 4.4h.01 M12 3.4h.01 M16 4.4h.01 M8 19.6h.01 M12 20.6h.01 M16 19.6h.01',
+  },
+  // Nada pendente no dia: a ampulheta deitada, com a areia em repouso.
+  ampulhetaDeitada: {
+    traco: 'M3.5 5.5v11 M20.5 5.5v11 M4.6 6.5A8.5 5.4 0 0 1 11.2 11 8.5 5.4 0 0 1 4.6 15.5Z M19.4 6.5A8.5 5.4 0 0 0 12.8 11 8.5 5.4 0 0 0 19.4 15.5Z M2.5 20h19',
+    nucleo: 'M4.6 13H10A8.5 5.4 0 0 1 4.6 15.5Z M19.4 13H14A8.5 5.4 0 0 0 19.4 15.5Z',
+    ornamento: 'M4.6 13H10 M19.4 13H14 M8 22h8',
+  },
+  // Personalizar a aparência: o pote de tintura e o pincel.
+  tintura: {
+    traco: 'M4 13.5h10.5v4.5a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3Z M3 13.5h12.5 M9 13.5 14.4 8.1 M14.4 8.1A6 6 0 0 1 21 2.8 6 6 0 0 1 16.2 9.9Z',
+    nucleo: 'M14.4 8.1A6 6 0 0 1 21 2.8 6 6 0 0 1 16.2 9.9Z',
+    ornamento: 'M5.8 17h6.9 M19 14l1.1 1.6-1.1 1.6-1.1-1.6Z M7 6h.01 M10 4h.01',
+  },
+  // Laços sem ninguém ainda: a primeira gota na água quieta.
+  aguaQuieta: {
+    traco: 'M12 2 14.6 6.7A3 3 0 1 1 9.4 6.7Z M2.8 17.8a9.2 3.7 0 1 0 18.4 0 9.2 3.7 0 1 0-18.4 0Z M7.6 17.8a4.4 1.5 0 1 0 8.8 0 4.4 1.5 0 1 0-8.8 0Z',
+    nucleo: 'M12 2 14.6 6.7A3 3 0 1 1 9.4 6.7Z',
+    ornamento: 'M4.5 11.5h.01 M19.5 11.5h.01',
+  },
+  // Reflexão: o espelho com a lua dentro.
+  espelho: {
+    traco: 'M12 2.3a6.2 7 0 1 0 0 14 6.2 7 0 1 0 0-14Z M12 16.3v3.2 M12 19.3l1.2 1.3-1.2 1.3-1.2-1.3Z M13.2 5.8A3.8 3.8 0 1 0 15 11.8 4.6 4.6 0 0 1 13.2 5.8Z',
+    nucleo: 'M13.2 5.8A3.8 3.8 0 1 0 15 11.8 4.6 4.6 0 0 1 13.2 5.8Z',
+    ornamento: 'M9 17.8h6 M3.6 5h.01 M20.4 5h.01 M3.6 13.6h.01 M20.4 13.6h.01',
+  },
+  // O costume de sono: a lua que volta todo dia.
+  costumeDaNoite: {
+    traco: 'M20.4 10.2A8.6 8.6 0 1 1 17 5.1 M17.4 1.9V5.4H13.9 M12.8 7.6A4.7 4.7 0 1 0 16.2 14.3 5.6 5.6 0 0 1 12.8 7.6Z',
+    nucleo: 'M12.8 7.6A4.7 4.7 0 1 0 16.2 14.3 5.6 5.6 0 0 1 12.8 7.6Z',
+    ornamento: 'M16.4 10h.01',
+  },
+  // Ponto de partida: o estandarte fincado e o caminho à frente.
+  estandarte: {
+    traco: 'M6.5 2.5v18.5 M3.5 21h6 M6.5 4H20L16.8 8.6 20 13.2H6.5 M11.4 5.9l1.8 2.7-1.8 2.7-1.8-2.7Z',
+    nucleo: 'M11.4 5.9l1.8 2.7-1.8 2.7-1.8-2.7Z',
+    ornamento: 'M12.5 21h2 M17 21h1 M20.3 21h.01 M3.4 4h.01 M3.4 13.2h.01',
+  },
 };
