@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { Droplet, HeartHandshake, MoonStar, ScrollText, Settings2, Sparkles, Vault, Waves, X, type LucideIcon } from 'lucide-react';
+import { BedDouble, CookingPot, Droplet, HeartHandshake, MoonStar, ScrollText, Settings2, Sparkles, Vault, Waves, X, type LucideIcon } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { SigiloBotica } from '@/components/botica/SigiloBotica';
+import { useCaldeirao } from '@/components/caldeirao/useCaldeirao';
 import { lerDestaque } from '@/components/lacos/comum';
 import { savedHemisphere } from '@/components/temporal/celestial/useHemisphereView';
 import { useLiveDate } from '@/components/temporal/celestial/useLiveDate';
@@ -19,7 +20,7 @@ const LIMIAR_PX = 90;
 const VOO_MS = 220;
 
 const ICONES: Record<Exclude<ModuloDeRecado, 'botica'>, LucideIcon> = {
-  nucleo: ScrollText, metas: MoonStar, mare: Waves, hidratacao: Droplet, cofre: Vault, lacos: HeartHandshake,
+  nucleo: ScrollText, metas: MoonStar, mare: Waves, repouso: BedDouble, hidratacao: Droplet, alimentacao: CookingPot, cofre: Vault, lacos: HeartHandshake,
 };
 const nomeDo = (modulo: ModuloDeRecado) => MODULOS_DE_RECADO.find(item => item.id === modulo)?.nome ?? '';
 
@@ -42,16 +43,29 @@ export function Recados() {
   const metasDoCeu = useAppStore(s => s.metasDoCeu), mares = useAppStore(s => s.mares);
   const cofreItens = useAppStore(s => s.cofreItens), cofreLancamentos = useAppStore(s => s.cofreLancamentos);
   const lacosItens = useAppStore(s => s.lacosItens), lacosMomentos = useAppStore(s => s.lacosMomentos);
+  const cycleSequences = useAppStore(s => s.cycleSequences), sequenceMemberships = useAppStore(s => s.sequenceMemberships);
+  const workJobs = useAppStore(s => s.workJobs), workExceptions = useAppStore(s => s.workExceptions), liceuItens = useAppStore(s => s.liceuItens);
+  const sleepEntries = useAppStore(s => s.sleepEntries), foodEntries = useAppStore(s => s.foodEntries);
+  const { refeicoes, metaAtual, resultado } = useCaldeirao();
+  const basal = resultado.meta?.basal ?? null;
+  const chaveDoCaldeirao = JSON.stringify([refeicoes, metaAtual]);
   const updateUser = useAppStore(s => s.updateUser);
   const gravado = useMemo(() => lerRecados(user.recados), [user.recados]);
   const [ajustes, setAjustes] = useState(false);
   const [anuncio, setAnuncio] = useState('');
 
   const pilha = useMemo(() => {
-    const estado = { tasks, habits, user, metasDoCeu, mares, cofreItens, cofreLancamentos, lacosItens, lacosMomentos };
+    const estado = {
+      tasks, habits, user, metasDoCeu, mares, cofreItens, cofreLancamentos, lacosItens, lacosMomentos,
+      cycleSequences, sequenceMemberships, workJobs, workExceptions, liceuItens, sleepEntries, foodEntries,
+      caldeirao: { refeicoes, meta: metaAtual, basal },
+    };
     const opcoes = { nomes: gravado.nomes, hemisferio: savedHemisphere(), destaqueDoLacos: lerDestaque() };
     return juntarRecados(recadosDe(estado, now, opcoes), gravado, now);
-  }, [tasks, habits, user, metasDoCeu, mares, cofreItens, cofreLancamentos, lacosItens, lacosMomentos, gravado, now]);
+    // `refeicoes` e `metaAtual` saem novos a cada render do Caldeirão: a chave deles é o conteúdo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tasks, habits, user, metasDoCeu, mares, cofreItens, cofreLancamentos, lacosItens, lacosMomentos, cycleSequences, sequenceMemberships,
+    workJobs, workExceptions, liceuItens, sleepEntries, foodEntries, chaveDoCaldeirao, basal, gravado, now]);
 
   const gravar = (proximo: RecadosGravados) => updateUser({ recados: proximo });
   const tirar = (recado: Recado, como: 'dispensar' | 'maisTarde') => {

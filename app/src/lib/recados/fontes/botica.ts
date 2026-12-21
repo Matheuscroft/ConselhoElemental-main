@@ -1,14 +1,16 @@
 /**
- * Recados da Botica (ADR-023): o que está acabando (estoque contado ou frasco previsto), a validade e a dose de hoje que
- * passou da hora sem marcar. Agrupados por assunto. Só lê as regras do módulo; não marca dose nem pontua. Puro.
+ * Recados da Botica (ADR-023): o que está acabando (estoque contado ou frasco previsto), a validade, a dose de hoje que passou
+ * da hora sem marcar e as de ontem sem resposta; o tratamento e a pausa que terminam; e as festas da semana com todas as doses e
+ * do tratamento concluído. Agrupados por assunto. Só lê as regras do módulo; não marca dose nem pontua. Puro.
  */
 import {
-  estoqueDe, momentoDaDose, previsaoDoFrasco, readBoticaSettings, situacaoDaValidade, situacaoDoEstoque, type EntradaDose,
+  adesaoDosDias, estoqueDe, momentoDaDose, previsaoDoFrasco, readBoticaSettings, resumoDeAdesao, situacaoDaValidade, situacaoDoEstoque,
+  type EntradaDose,
 } from '@/lib/botica/itens';
 import { NOME_DA_BOTICA } from '@/lib/botica/nome';
 import { resumoDaBotica } from '@/lib/botica/resumo';
 import type { Recado } from '../tipos';
-import { chaveDoDia, nomesCurtos, quando, type FonteDeRecados } from './comum';
+import { chaveDoDia, diasEntre, nomesCurtos, quando, segundaDe, somarDias, type FonteDeRecados } from './comum';
 
 /** Uma dose aparece aqui depois de passar uma hora do horário. */
 export const DOSE_ATRASADA_MIN = 60;
@@ -72,5 +74,48 @@ export const recadosDaBotica: FonteDeRecados = (estado, agora, { nomes }) => {
       acao: { rotulo: 'Marcar', rota: BOTICA }, dispensar: { dias: 1 }, maisTarde: { horas: 1 },
     });
   }
+  const dias = adesaoDosDias(settings, entradas, agora, 8);
+  const ontem = dias.find(dia => !dia.ehHoje);
+  if (ontem && ontem.esquecidas > 0) {
+    const sem = ontem.doses.filter(dose => dose.estado === 'esquecida'), uma = sem.length === 1;
+    recados.push({
+      id: `botica:ontem:${ontem.dateKey}`, modulo: 'botica', tipo: 'atencao', peso: 35,
+      titulo: uma ? (nomes ? `${sem[0].item.nome}: a dose de ontem ficou sem resposta` : 'Uma dose de ontem ficou sem resposta') : `${sem.length} doses de ontem ficaram sem resposta`,
+      apoio: 'Tomei, pulei ou não lembro', acao: { rotulo: 'Responder', rota: BOTICA }, dispensar: { dias: 1 }, maisTarde: { horas: 3 },
+    });
+  }
+
+  // O tratamento: termina nos próximos 3 dias (convite) ou terminou nos últimos 3 (festa).
+  for (const item of ativos) {
+    if (!item.fim) continue;
+    const faltam = diasEntre(hoje, item.fim), nome = nomes ? item.nome : null;
+    if (faltam >= 0 && faltam <= 3) recados.push({
+      id: `botica:fim:${item.id}:${item.fim}`, modulo: 'botica', tipo: 'convite', peso: 15 - faltam,
+      titulo: `${nome ? `O tratamento com ${nome}` : 'Um tratamento'} termina ${quando(faltam)}`, apoio: 'Precisa de receita nova ou de repor?',
+      acao: { rotulo: `Abrir ${NOME_DA_BOTICA}`, rota: BOTICA }, dispensar: { ate: somarDias(item.fim, 1) }, maisTarde: { dias: 1 },
+    });
+    else if (faltam < 0 && faltam >= -3) recados.push({
+      id: `botica:concluido:${item.id}:${item.fim}`, modulo: 'botica', tipo: 'festa', peso: 10,
+      titulo: nome ? `Tratamento com ${nome} concluído` : 'Tratamento concluído', acao: { rotulo: `Abrir ${NOME_DA_BOTICA}`, rota: BOTICA },
+      dispensar: { ate: somarDias(item.fim, 4) }, maisTarde: { dias: 1 },
+    });
+  }
+  // A pausa que termina amanhã.
+  for (const item of ativos) {
+    const pausa = (item.pausas ?? []).find(p => p.ate === somarDias(hoje, 1));
+    if (pausa) recados.push({
+      id: `botica:pausa:${item.id}:${pausa.ate}`, modulo: 'botica', tipo: 'convite', peso: 12,
+      titulo: nomes ? `A pausa de ${item.nome} termina amanhã` : `Uma pausa de ${NOME_DA_BOTICA} termina amanhã`, apoio: 'As doses voltam depois de amanhã',
+      acao: { rotulo: `Abrir ${NOME_DA_BOTICA}`, rota: BOTICA }, dispensar: { ate: somarDias(hoje, 2) }, maisTarde: { dias: 1 },
+    });
+  }
+
+  // Festa: os 7 dias até ontem com todas as doses tomadas. Uma vez por semana.
+  const semana = resumoDeAdesao(dias.filter(dia => !dia.ehHoje).slice(0, 7));
+  if (semana.vencidas > 0 && semana.tomadas === semana.vencidas) recados.push({
+    id: `botica:adesao:${segundaDe(hoje)}`, modulo: 'botica', tipo: 'festa', peso: 10,
+    titulo: 'Todas as doses dos últimos 7 dias tomadas', acao: { rotulo: `Abrir ${NOME_DA_BOTICA}`, rota: BOTICA },
+    dispensar: { dias: 7 }, maisTarde: { dias: 1 },
+  });
   return recados;
 };

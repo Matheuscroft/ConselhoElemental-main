@@ -1,21 +1,34 @@
 /** O que as fontes de recados leem (ADR-023): um recorte do estado do app, já carregado. Puro. */
+import type { Lancamento as LancamentoDoCaldeirao, Refeicao } from '@/lib/alimentacao/dia';
+import type { Meta } from '@/lib/alimentacao/metas';
 import type { ItemDoCofre, Lancamento } from '@/lib/cofre/tipos';
 import type { ItemDoLacos, Momento } from '@/lib/lacos/tipos';
 import type { RegistroMare } from '@/lib/mare/registros';
 import type { MetaDoCeu } from '@/lib/metas-do-ceu/metas';
+import type { RegistroDeSono } from '@/lib/repouso/noites';
 import type { Habit, Task, User } from '@/types';
 import type { Recado } from '../tipos';
 
 export interface EstadoDosRecados {
   tasks: readonly Task[];
   habits: readonly Habit[];
-  user: Pick<User, 'botica' | 'hydration'>;
+  user: Pick<User, 'botica' | 'hydration'> & Partial<Pick<User, 'dayCloses'>>;
   metasDoCeu: readonly MetaDoCeu[];
   mares: readonly RegistroMare[];
   cofreItens: readonly ItemDoCofre[];
   cofreLancamentos: readonly Lancamento[];
   lacosItens: readonly ItemDoLacos[];
   lacosMomentos: readonly Momento[];
+  /** Para saber o que vence no dia (a mesma lista do fechamento do dia). */
+  cycleSequences?: readonly unknown[];
+  sequenceMemberships?: readonly unknown[];
+  workJobs?: readonly unknown[];
+  workExceptions?: readonly unknown[];
+  liceuItens?: readonly unknown[];
+  sleepEntries?: readonly RegistroDeSono[];
+  foodEntries?: readonly LancamentoDoCaldeirao[];
+  /** A meta de hoje do Caldeirão, já calculada pelo módulo (o gasto basal vem das medidas dos Treinos). */
+  caldeirao?: { refeicoes: readonly Refeicao[]; meta: Meta | null; basal: number | null };
 }
 
 export interface OpcoesDosRecados {
@@ -37,6 +50,14 @@ export const diasEntre = (de: string, ate: string) => Math.round((utc(ate) - utc
 export const somarDias = (chave: string, dias: number) => new Date(utc(chave) + dias * 86_400_000).toISOString().slice(0, 10);
 export const curto = (chave: string) => `${chave.slice(8, 10)}/${chave.slice(5, 7)}`;
 export const numero = (valor: number) => valor.toLocaleString('pt-BR');
+/** A segunda-feira da semana de um dia: chave de recados que valem uma vez por semana. */
+export const segundaDe = (chave: string) => { const dia = new Date(utc(chave)).getUTCDay(); return somarDias(chave, -((dia + 6) % 7)); };
+/** Quantos dias seguidos, terminando em `ate`, cumprem a condição. */
+export function seguidosAte(ate: string, cumpre: (dia: string) => boolean, limite = 400): number {
+  let total = 0;
+  while (total < limite && cumpre(somarDias(ate, -total))) total += 1;
+  return total;
+}
 /** "hoje", "amanhã" ou "em 3 dias". */
 export const quando = (dias: number) => dias <= 0 ? 'hoje' : dias === 1 ? 'amanhã' : `em ${dias} dias`;
 /** Uma lista de nomes curta: "Ana, Bia e mais 2". */

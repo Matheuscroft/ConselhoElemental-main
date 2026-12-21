@@ -396,6 +396,17 @@ O destaque de "Faz tempo" segue as regras do Laços: um por dia, e "Já nos fala
    - dois aparelhos dispensando recados diferentes;
    - XP e Prana sem mudança.
 2. **Todos os módulos:** os recados de fase 2, os de cuidado (ligados, com texto genérico) e os de festa e de novidade.
+
+   A fase 2 vai em três levas:
+   - **Leva A (21/12/2026):** o resto de Núcleo, Metas, Maré, Hidratação, Elixires, Cofre e Laços, mais Repouso e Caldeirão, que entram como módulos novos dos recados (ids `repouso` e `alimentacao`, os mesmos do painel). Os recados de cuidado da Maré (dias que pesaram, energia baixa) e do Caldeirão (dias bem abaixo do gasto basal) usam as regras de apoio que os módulos já tinham, com texto genérico.
+     Ficaram de fora desta leva:
+     - "Faltam 120 XP para o nível 8": o app não tem uma regra única de nível para ler, e mexer na exibição de pontos é decisão de Matheus.
+     - "Fogo subiu de grau": precisa saber quando o grau subiu, e isso não fica guardado.
+     - Jornada e grande obra paradas, capítulo do Diário e sincronização: dados ainda não conferidos (\*).
+     - O mês pronto da Maré e do Caldeirão, a revisão do Cofre no dia 1º e a retrospectiva de 31/12: vão juntos no cartão do dia 1º e na virada do ano, com os transversais.
+     - A fatura do Cofre (\*).
+   - **Leva B:** Treinos, Ofício, Liceu, Idiomas, Biblioteca e Ateliê.
+   - **Leva C:** Enfermaria, Astrolábio, Oráculo, Chakras, os transversais e os recados de novidade.
 3. **Fora do app:** os recados de atenção pelo Web Push (H.3), mais os marcados com fase 3.
 
 ## Decisões de Matheus (20/12/2026)

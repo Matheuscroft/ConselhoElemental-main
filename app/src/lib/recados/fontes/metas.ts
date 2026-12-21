@@ -4,7 +4,7 @@
  */
 import { SIGNOS } from '@/lib/astrologia/zodiaco';
 import { metaDe, paraFechar } from '@/lib/metas-do-ceu/metas';
-import { nomeDaEstacao, periodoEm, type Periodo } from '@/lib/metas-do-ceu/periodos';
+import { nomeDaEstacao, periodoEm, periodoSeguinte, signosDaEstacao, type Periodo } from '@/lib/metas-do-ceu/periodos';
 import type { Recado } from '../tipos';
 import { chaveDoDia, diasEntre, somarDias, type FonteDeRecados } from './comum';
 
@@ -50,6 +50,34 @@ export const recadosDasMetas: FonteDeRecados = (estado, agora, { hemisferio }) =
     acao: { rotulo: 'Ver a Lua', rota: '/estacoes' }, dispensar: { ate: somarDias(lua.fim, 1) }, maisTarde: { dias: 1 },
   });
 
+  // A próxima etapa: nos 3 dias antes de o Sol mudar de signo, se ela ainda não tem meta.
+  const proxima = periodoSeguinte(signo), faltam = diasEntre(hoje, proxima.inicio);
+  if (faltam >= 1 && faltam <= 3 && semMeta(proxima)) recados.push({
+    id: `metas:proxima:${proxima.id}`, modulo: 'metas', tipo: 'convite', peso: 15,
+    titulo: `${faltam === 1 ? 'Falta 1 dia' : `Faltam ${faltam} dias`} para a etapa de ${SIGNOS[proxima.signo ?? 0]}`, apoio: 'Dá para deixar a meta pronta',
+    acao: METAS, dispensar: { ate: proxima.inicio }, maisTarde: { dias: 1 },
+  });
+
+  // A estação com meta e ainda aberta, na última semana.
+  const metaDaEstacao = metaDe(metas, estacao), restam = diasEntre(hoje, estacao.fim);
+  if (metaDaEstacao && !metaDaEstacao.fechamento && restam >= 0 && restam <= 7) recados.push({
+    id: `metas:fim:${estacao.id}`, modulo: 'metas', tipo: 'convite', peso: 15,
+    titulo: restam === 0 ? `${nomeDaEstacao(estacao.inicio, hemisferio)} acaba hoje: como foi?` : `${nomeDaEstacao(estacao.inicio, hemisferio)} acaba em ${restam} ${restam === 1 ? 'dia' : 'dias'}: como foi?`,
+    acao: { rotulo: 'Ver a estação', rota: '/estacoes' }, dispensar: { ate: somarDias(estacao.fim, 1) }, maisTarde: { dias: 1 },
+  });
+
+  // Festa: na primeira semana de uma estação, as etapas cumpridas na que acabou.
+  if (noComeco(estacao, 7)) {
+    const anterior = periodoEm('season', somarDias(estacao.inicio, -1));
+    const etapas = signosDaEstacao(anterior).map(periodo => metaDe(metas, periodo)).filter(meta => meta !== undefined);
+    const cumpridas = etapas.filter(meta => meta.fechamento?.como === 'cumpri').length;
+    if (cumpridas > 0) recados.push({
+      id: `metas:etapas:${anterior.id}`, modulo: 'metas', tipo: 'festa', peso: 10,
+      titulo: `Você cumpriu ${cumpridas} de ${etapas.length} ${etapas.length === 1 ? 'etapa' : 'etapas'} ${preposicao(nomeDaEstacao(anterior.inicio, hemisferio))}`,
+      acao: { rotulo: 'Ver as metas', rota: '/estacoes' }, dispensar: { ate: somarDias(estacao.inicio, 7) }, maisTarde: { dias: 1 },
+    });
+  }
+
   const fechar = paraFechar(metas, hoje);
   if (fechar.length) recados.push({
     id: `metas:fechar:${fechar.map(meta => meta.id).join(',')}`, modulo: 'metas', tipo: 'atencao', peso: 25,
@@ -58,3 +86,6 @@ export const recadosDasMetas: FonteDeRecados = (estado, agora, { hemisferio }) =
   });
   return recados;
 };
+
+/** "do Outono", "da Primavera". */
+const preposicao = (nome: string) => `${/a$/i.test(nome) ? 'da' : 'do'} ${nome}`;
