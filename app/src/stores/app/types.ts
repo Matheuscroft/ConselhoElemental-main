@@ -388,7 +388,10 @@ export interface AppState {
   addBem: (entrada: import('./morada').EntradaDeBem) => import('@/lib/morada/tipos').Bem;
   updateBem: (id: string, entrada: Omit<import('./morada').EntradaDeBem, 'cuidados'>) => void;
   arquivarBem: (id: string, arquivado: boolean) => void;
-  removerBem: (id: string) => void;
+  /** Devolve os arquivos de nota fiscal do bem, para quem chama apagar do servidor. */
+  removerBem: (id: string) => string[];
+  guardarFichaDoBem: (bemId: string, entrada: import('@/lib/morada/ficha').EntradaDaFicha) => void;
+  arquivosDaNotaDoBem: (bemId: string, arquivos: string[]) => void;
   addCuidado: (bemId: string, entrada: import('./morada').EntradaDeCuidado) => import('@/lib/morada/tipos').Cuidado;
   updateCuidado: (id: string, entrada: import('./morada').EntradaDeCuidado) => void;
   removerCuidado: (id: string) => void;

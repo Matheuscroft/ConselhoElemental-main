@@ -12,6 +12,7 @@ import { fireSparkOf } from '@/lib/domain/ledger';
 import { BASE_DO_CUIDADO, REGRA_DA_MORADA } from '@/lib/morada/pontos';
 import { diaDeLista, faxinasDoDia } from '@/lib/morada/registros';
 import { bikesDe, pedaladasDaBike, type Pedalada } from '@/lib/morada/pedaladas';
+import { conferirFicha, NOTAS_MAX, type EntradaDaFicha } from '@/lib/morada/ficha';
 import { repartirMinutos } from '@/lib/morada/ritmo';
 import { vencimentoPorUso } from '@/lib/morada/uso';
 import {
@@ -241,7 +242,8 @@ export function createMoradaSlice(set: StoreSet, get: StoreGet) {
     },
 
     /** Tira o bem, os cuidados e o detalhe do histórico. Os pontos já pagos ficam; o ciclo sai dos Ciclos. */
-    removerBem: (id: string) => {
+    removerBem: (id: string): string[] => {
+      const notas = [...(get().moradaItens.find((item): item is Bem => item.kind === 'bem' && item.id === id)?.ficha?.notas ?? [])];
       const filhos = get().moradaItens.filter((item): item is Cuidado => item.kind === 'cuidado' && item.paiId === id);
       filhos.forEach(filho => encerrar(cicloDoCuidado(get().habits, filho.id)));
       const documentos = get().moradaItens.filter((item): item is Documento => item.kind === 'documento' && item.paiId === id);
@@ -249,6 +251,26 @@ export function createMoradaSlice(set: StoreSet, get: StoreGet) {
       const ids = new Set([id, ...filhos.map(filho => filho.id), ...documentos.map(documento => documento.id)]);
       set(state => ({ moradaItens: state.moradaItens.filter(item => !ids.has(item.id)) }));
       trocarRegistros(registro => ids.has(registro.paiId));
+      return notas;
+    },
+
+    /** A ficha da compra. Não paga nada. As fotos da nota ficam como estão. */
+    guardarFichaDoBem: (bemId: string, entrada: EntradaDaFicha) => {
+      const atual = achar<Bem>(bemId, 'bem', 'Bem não encontrado.');
+      const ficha = limpo({ ...conferirFicha(entrada, hoje()), notas: atual.ficha?.notas?.length ? atual.ficha.notas : undefined });
+      const novo = { ...atual } as Bem;
+      if (Object.keys(ficha).length) novo.ficha = ficha; else delete novo.ficha;
+      trocar(novo);
+    },
+
+    /** Troca a lista de fotos e PDF da nota. Quem chama apaga do servidor o que saiu. */
+    arquivosDaNotaDoBem: (bemId: string, arquivos: string[]) => {
+      const atual = achar<Bem>(bemId, 'bem', 'Bem não encontrado.');
+      if (arquivos.length > NOTAS_MAX) throw new Error(`Junte até ${NOTAS_MAX} arquivos.`);
+      const ficha = limpo({ ...atual.ficha, notas: arquivos.length ? arquivos : undefined });
+      const novo = { ...atual } as Bem;
+      if (Object.keys(ficha).length) novo.ficha = ficha; else delete novo.ficha;
+      trocar(novo);
     },
 
     addCuidado: (bemId: string, entrada: EntradaDeCuidado): Cuidado => {

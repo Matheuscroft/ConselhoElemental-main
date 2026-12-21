@@ -8,6 +8,7 @@ import { deleteAccountOnServer } from './account-delete';
 import { apagarDocumentosDaConta } from '../liceu/foto';
 import { apagarFotosDoAtelieDaConta } from '../atelie/foto';
 import { apagarArquivosDaSaudeDaConta } from '../enfermaria/arquivos';
+import { apagarNotasDaMoradaDaConta } from '../morada/arquivos';
 import { apagarCapasDaConta, type ClienteDeArquivos } from '../leitura/capa-foto';
 import { changeAccountPassword, type PasswordClient } from './account-password';
 import { createRecordSync, type BaseStore, type SyncTransport } from '@/lib/sync/record-sync';
@@ -212,13 +213,14 @@ export function createLiveAccountSync(options: Options) {
     try {
       const token = ++generation; cancelRetry?.(); cancelRetry = undefined;
       const live = await connected(token);
-      // As fotos das capas, dos certificados e da Enfermaria não saem junto com a conta: saem antes.
+      // As fotos das capas, dos certificados, da Enfermaria e das notas da Morada não saem junto com a conta: saem antes.
       const arquivos = live.client as unknown as Partial<ClienteDeArquivos>;
       if (arquivos.storage) {
         await apagarCapasDaConta(arquivos as ClienteDeArquivos, userId);
         await apagarDocumentosDaConta(arquivos as ClienteDeArquivos, userId);
         await apagarFotosDoAtelieDaConta(arquivos as ClienteDeArquivos, userId);
         await apagarArquivosDaSaudeDaConta(arquivos as ClienteDeArquivos, userId);
+        await apagarNotasDaMoradaDaConta(arquivos as ClienteDeArquivos, userId);
       }
       await deleteAccountOnServer(live.client, userId);
     } catch (error) {

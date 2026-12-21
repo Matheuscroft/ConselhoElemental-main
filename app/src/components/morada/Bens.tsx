@@ -7,6 +7,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { contextoDeUso, diasDoCiclo, historicoDoCuidado, relogioDoCuidado, type ContextoDeUso } from '@/lib/morada/cuidados';
 import type { Pedalada } from '@/lib/morada/pedaladas';
+import { FichaDoBem, useDescartarNotas } from './Ficha';
 import { CustoDoBem, DocumentosDoBem, PedaladasSemBike } from './Garagem';
 import { usePedaladas } from './usePedaladas';
 import { ehVeiculo, TIPOS_DE_BEM, tipoDeBem, type Bem, type Cuidado, type QuemFez, type TipoDeBem, type UnidadeDeUso } from '@/lib/morada/tipos';
@@ -57,6 +58,7 @@ function CartaoDoBem({ bem, garagem, pedaladas, aoEditar }: { bem: Bem; garagem:
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setLendo(true)}><Gauge size={16} aria-hidden="true" />Anotar {bem.unidade}</button></p>}
     {cuidados.length ? <ul className="liceu-lista liceu-fios">{cuidados.map(cuidado => <li key={cuidado.id}><LinhaDoCuidado cuidado={cuidado} bem={bem} contexto={contexto} /></li>)}</ul> : <p className="liceu-nota">Sem cuidados ainda.</p>}
     <div className="liceu-acoes"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setNovo(true)}><Plus size={16} aria-hidden="true" />Cuidado</button></div>
+    <FichaDoBem bem={bem} />
     {garagem && <DocumentosDoBem bem={bem} />}
     {garagem && <CustoDoBem bem={bem} pedaladas={pedaladas} />}
     {novo && <FolhaDoCuidado bemId={bem.id} unidade={bem.unidade} aoFechar={() => setNovo(false)} />}
@@ -170,6 +172,7 @@ function FolhaDoCuidado({ bemId, cuidado, unidade, aoFechar }: { bemId: string; 
 
 /** Novo bem (com os cuidados que o modelo do tipo sugere) ou ajuste de um que existe. */
 function FolhaDoBem({ bem, garagem, aoFechar }: { bem: Bem | null; garagem: boolean; aoFechar: () => void }) {
+  const descartarNotas = useDescartarNotas();
   const [nome, setNome] = useState(bem?.nome ?? ''), [tipo, setTipo] = useState<TipoDeBem>(bem?.tipo ?? (garagem ? 'carro' : 'ar-condicionado')), [comodo, setComodo] = useState(bem?.comodo ?? '');
   // Veículo mede km sozinho; outro bem só mede se a pessoa quiser (horas de uso, por exemplo).
   const [medida, setMedida] = useState<UnidadeDeUso | 'nenhuma'>(bem?.unidade ?? 'nenhuma');
@@ -211,7 +214,7 @@ function FolhaDoBem({ bem, garagem, aoFechar }: { bem: Bem | null; garagem: bool
         <div className="liceu-acoes">
           <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>
           {bem && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { useAppStore.getState().arquivarBem(bem.id, true); aoFechar(); }}><Archive size={16} aria-hidden="true" />Arquivar</button>}
-          {bem && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { useAppStore.getState().removerBem(bem.id); aoFechar(); }}><Trash2 size={16} aria-hidden="true" />Tirar o bem</button>}
+          {bem && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { descartarNotas(useAppStore.getState().removerBem(bem.id)); aoFechar(); }}><Trash2 size={16} aria-hidden="true" />Tirar o bem</button>}
         </div>
       </form>
     </SheetContent>
