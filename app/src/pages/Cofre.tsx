@@ -5,7 +5,8 @@ import type { LucideIcon } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
 import { areaHref } from '@/components/elemental/navigation';
 import { avisarPagamento, mensagemDe } from '@/components/cofre/avisos';
-import { CampoDeValor, Formulario, Janela, JanelaValorEDia, exigirValor } from '@/components/cofre/Janelas';
+import { exigirValor } from '@/components/cofre/erro-de-campo';
+import { CampoDeTexto, CampoDeValor, CampoDoDia, Formulario, Janela, JanelaValorEDia } from '@/components/cofre/Janelas';
 import { JanelaDoItem } from '@/components/cofre/JanelaDoItem';
 import { CaixaRegistradora } from '@/components/cofre/CaixaRegistradora';
 import { Revisao } from '@/components/cofre/Revisao';
@@ -26,7 +27,6 @@ import { cicloDoCofre, nosCiclos } from '@/stores/app/cofre';
 import { useAppStore } from '@/stores/appStore';
 import '@/components/cofre/cofre.css';
 import { Seletor } from '@/components/ui/Seletor';
-import { CampoDeData } from '@/components/ui/CampoDeData';
 
 const data = (chave: string, hoje: string) => `${chave.slice(8, 10)}/${chave.slice(5, 7)}${chave.slice(0, 4) === hoje.slice(0, 4) ? '' : `/${chave.slice(2, 4)}`}`;
 const mes = (chave: string) => `${monthName(Number(chave.slice(5, 7)))} de ${chave.slice(0, 4)}`;
@@ -298,9 +298,9 @@ function JanelaDeLancamento({ kind, aoFechar }: { kind: 'in' | 'out'; aoFechar: 
   const [valor, setValor] = useState(''), [dia, setDia] = useState(hojeLocal()), [descricao, setDescricao] = useState('');
   return <Janela titulo={kind === 'in' ? 'Entrou' : 'Saiu'} descricao={kind === 'in' ? 'Pix recebido, venda, reembolso.' : 'Pix enviado ou compra à vista. Compra no cartão sai quando você paga a fatura.'} aoFechar={aoFechar}>
     <Formulario acao="Anotar" aoFechar={aoFechar} aoSalvar={() => { useAppStore.getState().anotarNoCofre({ kind, valor: exigirValor(valor), dia, descricao }); }}>
-      <CampoDeValor rotulo="Valor (R$)" valor={valor} aoMudar={setValor} />
-      <label className="ds-campo"><span>Dia</span><CampoDeData rotulo="Dia" required max={hojeLocal()} value={dia} onChange={setDia} /></label>
-      <label className="ds-campo"><span>O que foi (opcional)</span><input maxLength={80} value={descricao} onChange={event => setDescricao(event.target.value)} /></label>
+      <CampoDeValor destaque rotulo="Valor" valor={valor} aoMudar={setValor} />
+      <CampoDoDia dia={dia} aoMudar={setDia} />
+      <CampoDeTexto nome="descricao" rotulo="O que foi (opcional)" maxLength={80} value={descricao} aoMudar={setDescricao} />
     </Formulario>
   </Janela>;
 }
@@ -310,7 +310,7 @@ function JanelaDeSaldo({ atual, oculto, aoFechar }: { atual: number | null; ocul
   return <Janela titulo={atual === null ? 'Quanto você tem hoje' : 'Acertar saldo'} aoFechar={aoFechar}
     descricao={atual === null ? 'A soma do que você tem para usar, em todos os bancos e na carteira.' : 'Digite quanto há de verdade. A diferença fica como "não anotado".'}>
     <Formulario aoFechar={aoFechar} aoSalvar={() => { useAppStore.getState().acertarSaldo(exigirValor(valor)); }}>
-      <CampoDeValor rotulo="Saldo (R$)" valor={valor} aoMudar={setValor} />
+      <CampoDeValor destaque rotulo="Saldo" valor={valor} aoMudar={setValor} />
     </Formulario>
   </Janela>;
 }
@@ -352,7 +352,7 @@ function Simulador({ itens, lancamentos, hoje, oculto }: { itens: ItemDoCofre[];
   const linhas: [string, Simulacao | null][] = ORDENS.map(([nome, comExtra, ordem]) => [nome, simular(dividas, comExtra ? extra : 0, ordem)]);
   return <section className="cofre-simulador" aria-label="Simulador de dívidas">
     <h3>E se você pagar a mais por mês?</h3>
-    <CampoDeValor rotulo="A mais por mês (R$)" valor={texto} aoMudar={setTexto} />
+    <CampoDeValor rotulo="A mais por mês" valor={texto} aoMudar={setTexto} />
     {extra > 0 && <table>
       <thead><tr><th scope="col">Ordem</th><th scope="col">Tudo quitado</th><th scope="col">Juros</th><th scope="col">Primeira</th></tr></thead>
       <tbody>{linhas.map(([nome, s]) => <tr key={nome}><th scope="row">{nome}</th>

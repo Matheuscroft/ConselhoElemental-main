@@ -53,7 +53,7 @@ export function Revisao({ aoFechar }: { aoFechar: () => void }) {
       {passo === 2 && <>
         <h3>Quanto você tem hoje</h3>
         <p className="cofre-nota">{saldo === null ? 'O Cofre ainda não sabe o seu saldo.' : `O Cofre tem ${emReais(saldo, oculto)}.`}</p>
-        <CampoDeValor rotulo="Saldo de verdade (R$)" valor={valor} aoMudar={setValor} />
+        <CampoDeValor destaque rotulo="Saldo de verdade" valor={valor} aoMudar={setValor} />
         {erro && <p className="cofre-erro" role="alert">{erro}</p>}
         <div className="cofre-acoes"><button type="button" className="ds-botao" data-tipo="primario" onClick={acertar}>Continuar</button></div>
       </>}

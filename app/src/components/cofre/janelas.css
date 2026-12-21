@@ -1,0 +1,33 @@
+/* Cofre vivo (21/12/2026): o valor em destaque, o erro no campo e o rodapé preso com a frase e os botões. */
+/* O limite de largura das páginas do Cofre vencia o das janelas: no computador elas abriam de ponta a ponta. */
+.cofre.cofre-janela { gap: 14px; max-width: 560px; }
+/* A folga entre as seções da página não vale aqui dentro: ela abria um vão em volta do título. */
+.cofre-janela > * + * { margin-top: 0; }
+.cofre-janela [data-slot='dialog-header'] { gap: 6px; padding-inline-end: 40px; text-align: start; }
+.cofre-janela [data-slot='dialog-title'] { overflow-wrap: anywhere; }
+.cofre-janela > [data-slot='dialog-close'] { inset-block-start: 10px; inset-inline-end: 10px; display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 12px; }
+.cofre-janela:has(.cofre-pe) { padding-block-end: 0; }
+
+.cofre-campo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-inline-size: 0; scroll-margin-block: 20px 150px; }
+.cofre-dinheiro-caixa { display: flex; align-items: center; gap: 8px; min-block-size: 48px; padding-inline: 14px; border: 1px solid rgb(var(--el-muted) / .18); border-radius: var(--ds-raio-controle); background-color: var(--ds-surface-sunken); }
+.cofre-dinheiro-caixa > span { flex: none; font-size: var(--ds-text-body); color: rgb(var(--el-muted)); }
+.cofre .cofre-dinheiro .cofre-dinheiro-caixa > input { flex: 1; inline-size: 100%; min-inline-size: 0; min-block-size: 46px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; outline: none; font-variant-numeric: tabular-nums; }
+.cofre-dinheiro .cofre-dinheiro-caixa > input:is(:focus, :focus-visible) { outline: 0; border: 0; box-shadow: none; background: none; }
+.cofre-dinheiro-caixa:focus-within { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; border-color: rgb(var(--el-gold) / .6); }
+.cofre-dinheiro-caixa:has([aria-invalid='true']) { border-color: var(--ds-perigo); }
+.cofre-dinheiro[data-destaque] .cofre-dinheiro-caixa { min-block-size: 64px; }
+.cofre-dinheiro[data-destaque] .cofre-dinheiro-caixa > span { font-size: var(--ds-text-lead); color: rgb(var(--el-gold)); }
+.cofre .cofre-dinheiro[data-destaque] .cofre-dinheiro-caixa > input { min-block-size: 62px; font-size: var(--ds-text-title); font-weight: 600; }
+
+.cofre-janela .seletor-trilho button { white-space: nowrap; }
+.cofre-mais > summary { font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
+.cofre-mais > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding-block: 6px 4px; }
+.cofre-extra { display: grid; justify-items: start; }
+.cofre-extra .cofre-apagar { margin-inline-start: 0; }
+
+/* O rodapé cobre a linha interna da moldura; o próprio fundo a redesenha no mesmo lugar. */
+.cofre-janela .cofre-pe { inset-block-end: 0; padding-block: 12px max(16px, env(safe-area-inset-bottom));
+  background: linear-gradient(rgb(var(--el-gold) / .18) 0 0) 0 calc(100% - 3px) / 100% 1px no-repeat, rgb(var(--el-canvas)); }
+.cofre-pe > :is(.cofre-frase, .cofre-erro) { grid-column: 1 / -1; }
+.cofre-frase { margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-text)); font-variant-numeric: tabular-nums; text-wrap: pretty; }
+.cofre-frase:empty { display: none; }

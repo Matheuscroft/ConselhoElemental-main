@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { PencilLine, Plus } from 'lucide-react';
 import { dataDe } from '@/lib/cofre/datas';
 import { emReais, paraCampo } from '@/lib/cofre/dinheiro';
-import { LIMITE_DO_NOME, type EntradaDeItem } from '@/lib/cofre/itens';
+import { LIMITE_DO_NOME, validarItem, type EntradaDeItem } from '@/lib/cofre/itens';
 import { gastoFixoPorMes, situacaoDaMeta } from '@/lib/cofre/metas';
 import { hojeLocal } from '@/lib/cofre/saldo';
 import type { ItemDoCofre } from '@/lib/cofre/tipos';
 import { useAppStore } from '@/stores/appStore';
-import { CampoDeValor, Formulario, Janela, exigirValor } from './Janelas';
+import { fraseDoItem } from '@/lib/cofre/frase';
+import { exigirPositivo, exigirValor } from './erro-de-campo';
+import { CampoDeTexto, CampoDeValor, Formulario, Janela } from './Janelas';
 import { CampoDeData } from '@/components/ui/CampoDeData';
 
 type Aberta = { tipo: 'meta'; meta?: ItemDoCofre; reserva: boolean } | { tipo: 'mover'; meta: ItemDoCofre; sentido: 'guardar' | 'retirar' } | null;
@@ -59,22 +61,27 @@ function JanelaDaMeta({ meta, reserva, fixo, oculto, aoFechar, aoApagar }: { met
   const [alvo, setAlvo] = useState(meta ? paraCampo(meta.valor) : '');
   const [inicial, setInicial] = useState(meta?.inicial ? paraCampo(meta.inicial) : '');
   const [prazo, setPrazo] = useState(meta?.prazo ?? '');
+  const lancamentos = useAppStore(state => state.cofreLancamentos);
+  const montar = (): EntradaDeItem => ({ kind: 'goal', nome, valor: exigirPositivo(alvo), repeticao: 'mensal', primeira: meta?.primeira ?? hojeLocal(),
+    inicial: inicial.trim() ? exigirValor(inicial, 'inicial') : undefined, prazo: prazo || undefined, reserva });
+  const frase = (() => {
+    try { return fraseDoItem(validarItem({ ...montar(), nome: 'meta' }, meta?.id ?? 'nova', ''), lancamentos, hojeLocal(), valor => emReais(valor, oculto)); } catch { return null; }
+  })();
   const salvar = () => {
-    const entrada: EntradaDeItem = { kind: 'goal', nome, valor: exigirValor(alvo), repeticao: 'mensal', primeira: meta?.primeira ?? hojeLocal(),
-      inicial: inicial.trim() ? exigirValor(inicial) : undefined, prazo: prazo || undefined, reserva };
+    const entrada = montar();
     const { addItemDoCofre, updateItemDoCofre } = useAppStore.getState();
     if (meta) updateItemDoCofre(meta.id, entrada); else addItemDoCofre(entrada);
   };
   return <Janela titulo={meta ? `Editar ${meta.nome}` : reserva ? 'Reserva de emergência' : 'Nova meta'} aoFechar={aoFechar}>
-    <Formulario acao={meta ? 'Salvar' : 'Criar'} aoFechar={aoFechar} aoSalvar={salvar}
+    <Formulario frase={frase} acao={meta ? 'Salvar' : 'Criar'} aoFechar={aoFechar} aoSalvar={salvar}
       extra={meta && <button type="button" className="ds-botao cofre-apagar" data-tipo="perigo" onClick={() => { aoFechar(); aoApagar(meta); }}>Apagar</button>}>
-      <label className="ds-campo"><span>Nome</span><input maxLength={LIMITE_DO_NOME} placeholder="Ex.: Viagem" value={nome} onChange={event => setNome(event.target.value)} /></label>
-      <CampoDeValor rotulo="Quanto quer juntar (R$)" valor={alvo} aoMudar={setAlvo} />
+      <CampoDeValor destaque rotulo="Quanto quer juntar" valor={alvo} aoMudar={setAlvo} />
       {reserva && fixo > 0 && <div className="cofre-acoes" role="group" aria-label="Preencher pelos gastos fixos">
         <span className="cofre-nota">Seus gastos fixos são cerca de {emReais(fixo, oculto)} por mês. Preencher com:</span>
         {[3, 6, 12].map(meses => <button key={meses} type="button" className="ds-elo" onClick={() => setAlvo(paraCampo(fixo * meses))}>{meses} meses</button>)}
       </div>}
-      <CampoDeValor rotulo="Já guardado antes (R$, opcional)" valor={inicial} aoMudar={setInicial} />
+      <CampoDeTexto nome="nome" rotulo="Nome" maxLength={LIMITE_DO_NOME} placeholder="Ex.: Viagem" value={nome} aoMudar={setNome} />
+      <CampoDeValor nome="inicial" rotulo="Já guardado antes (opcional)" valor={inicial} aoMudar={setInicial} />
       <label className="ds-campo"><span>Até quando (opcional)</span><CampoDeData rotulo="Até quando" value={prazo} onChange={setPrazo} /></label>
     </Formulario>
   </Janela>;
@@ -85,7 +92,7 @@ function JanelaDeMover({ meta, sentido, aoFechar }: { meta: ItemDoCofre; sentido
   return <Janela titulo={`${sentido === 'guardar' ? 'Guardar em' : 'Retirar de'} ${meta.nome}`} aoFechar={aoFechar}
     descricao={sentido === 'guardar' ? 'Sai do saldo disponível e entra no guardado.' : 'Volta para o saldo disponível.'}>
     <Formulario acao={sentido === 'guardar' ? 'Guardar' : 'Retirar'} aoFechar={aoFechar} aoSalvar={() => { useAppStore.getState().moverNaMeta(meta.id, exigirValor(valor), sentido); }}>
-      <CampoDeValor rotulo="Valor (R$)" valor={valor} aoMudar={setValor} />
+      <CampoDeValor destaque rotulo="Valor" valor={valor} aoMudar={setValor} />
     </Formulario>
   </Janela>;
 }
