@@ -391,3 +391,13 @@ Módulo de Terra para cabelo, barba, pele, unhas, roupas e outros cuidados: roti
 3. [ ] **Fase 3, prateleira** — produtos, validade depois de aberto, quando acaba, lista de compras, recados.
 4. [ ] **Fase 4, guarda-roupa** — peças, "usei hoje", paradas, looks, diário do que vesti, ligação com o Laços.
 5. [ ] **Fase 5, fotos de progresso** — moldura guiada e comparação lado a lado.
+
+## AD. Morada: casa, bens e veículos (Matheus, 20/12/2026)
+
+Módulo de Terra para a casa e o que a pessoa tem: bens com cuidados "a cada N, da última vez" e histórico (quando, quem fez, quanto), prazo por uso (km ou horas, o que vier primeiro), listas de limpeza com cronômetro e o Estábulo dos veículos (carro, moto, bike), com documentos e custo no Cofre. Pedalar paga no Treinos; cuidar da bike paga aqui. Rascunho em [ADR-026](04-ADRs/ADR-026-Modulo-Morada.md).
+
+0. [ ] **Decisões de Matheus** — aprovados em 20/12/2026: listas de limpeza com a conta B (1 por item + 5 × régua dos ciclos × esforço) e a criação de Veículos; em 21/12/2026, o nome Morada. Faltam: nome da seção dos veículos (Estábulo), Veículos como subárea de Logística ou área própria, uma conclusão por dia por lista, trava de 1 item a cada 2 minutos, teto por esforço, pontos dos cuidados (base 5) e o tamanho da fase 1. SQL das coleções a mostrar.
+1. [ ] **Fase 1, base** — listas de limpeza com cronômetro e a conta B, modelos por cômodo, bens com cuidados por tempo e histórico, cartão no Santuário.
+2. [ ] **Fase 2, faxina por cômodo** — ritmo por item, rodízio, faxina rápida de 15 minutos.
+3. [ ] **Fase 3, Estábulo e uso** — subárea Veículos, prazo por km e horas, leituras, km vindos do Treinos, documentos e custo com o Cofre.
+4. [ ] **Fase 4, inventário** — nota fiscal, garantia com data, manual por link.
