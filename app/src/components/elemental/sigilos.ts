@@ -404,4 +404,11 @@ export const SIGILOS: Record<string, Sigilo> = {
     nucleo: 'M16 13.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5Z',
     ornamento: 'M19 4h.01 M21 8.5h.01 M5 20.5h.01 M2.5 17h.01',
   },
+
+  // Estudo livre: as páginas do livro aberto são asas, com a gema no alto.
+  livroAlado: {
+    traco: 'M12 20.5A9.5 9.5 0 0 0 5 17.8A3 3 0 0 1 3.6 13.6A3 3 0 0 1 2.7 9.4A3 3 0 0 1 2.2 5A13.5 13.5 0 0 1 12 11.5A13.5 13.5 0 0 1 21.8 5A3 3 0 0 1 21.3 9.4A3 3 0 0 1 20.4 13.6A3 3 0 0 1 19 17.8A9.5 9.5 0 0 0 12 20.5Z M12 11.5v9 M12 2.2l1.7 2.5-1.7 2.5-1.7-2.5Z',
+    nucleo: 'M12 2.2l1.7 2.5-1.7 2.5-1.7-2.5Z',
+    ornamento: 'M6 9.6A10 10 0 0 1 9.8 13 M6.6 13.6A8 8 0 0 1 9.8 16.2 M18 9.6A10 10 0 0 0 14.2 13 M17.4 13.6A8 8 0 0 0 14.2 16.2',
+  },
 };

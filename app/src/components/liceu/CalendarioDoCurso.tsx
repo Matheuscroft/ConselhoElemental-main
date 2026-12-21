@@ -5,6 +5,7 @@ import { disciplinasDe, periodosDe, type Curso, type Recesso } from '@/lib/liceu
 import { operationalDateKey } from '@/lib/temporal/recurrence';
 import { useAppStore } from '@/stores/appStore';
 import { dataCurta, nota, numero, tentar } from './comum';
+import { Adicionar } from './Adicionar';
 import { avaliacoesDe } from './Desempenho';
 import { Seletor } from '@/components/ui/Seletor';
 import { CampoDeData } from '@/components/ui/CampoDeData';
@@ -16,7 +17,7 @@ const TIPOS_DE_DATA = [
 /** O calendário acadêmico: o que vem, o que passou e o cadastro de datas. */
 export function CalendarioDoCurso({ curso }: { curso: Curso }) {
   const itens = useAppStore(state => state.liceuItens), tarefas = useAppStore(state => state.tasks);
-  const [erro, setErro] = useState(''), [rodada, setRodada] = useState(0);
+  const [erro, setErro] = useState('');
   const encargos = tarefas.flatMap(task => {
     const dia = operationalDateKey(task.dueDate ?? null);
     return task.sourceModule === 'modulo_liceu' && dia ? [{ id: task.id, titulo: task.title, dia, disciplinaId: task.sourceRefId ?? '' }] : [];
@@ -36,18 +37,18 @@ export function CalendarioDoCurso({ curso }: { curso: Curso }) {
     <div className="liceu-form">
       {proximas.length ? <ul className="liceu-lista" style={{ gap: 0 }}>{proximas.map(linha)}</ul> : <p className="liceu-nota">Nenhuma data pela frente.</p>}
       {passadas.length > 0 && <details><summary>Já passaram ({passadas.length})</summary><ul className="liceu-lista" style={{ gap: 0 }}>{passadas.map(linha)}</ul></details>}
-      <form key={rodada} className="liceu-duas" onSubmit={evento => {
+      <Adicionar rotulo="Adicionar data">{fechar => <form className="liceu-duas" onSubmit={evento => {
         evento.preventDefault();
         const dados = new FormData(evento.currentTarget), de = String(dados.get('de'));
         const falha = tentar(() => useAppStore.getState().addRecesso(curso.id, { nome: String(dados.get('nome')), de, ate: String(dados.get('ate')) || de, tipo: String(dados.get('tipo')) as Recesso['tipo'] }));
-        setErro(falha); if (!falha) setRodada(atual => atual + 1);
+        setErro(falha); if (!falha) fechar();
       }}>
         <label className="ds-campo"><span>O que é</span><Seletor rotulo="O que é" name="tipo" defaultValue="recesso" opcoes={TIPOS_DE_DATA.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
         <label className="ds-campo"><span>Nome</span><input name="nome" maxLength={60} placeholder="Semana de provas…" /></label>
         <label className="ds-campo"><span>De</span><CampoDeData rotulo="De" name="de" required /></label>
         <label className="ds-campo"><span>Até</span><CampoDeData rotulo="Até" name="ate" /></label>
-        <button type="submit" className="ds-botao" data-tipo="secundario">Pôr no calendário</button>
-      </form>
+        <button type="submit" className="ds-botao liceu-inteira" data-tipo="primario">Pôr no calendário</button>
+      </form>}</Adicionar>
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}
     </div>
   </details>;

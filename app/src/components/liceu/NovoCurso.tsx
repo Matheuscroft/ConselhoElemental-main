@@ -1,18 +1,18 @@
-import { useMemo, useState } from 'react';
-import { Award, BookOpenCheck, GraduationCap, Languages, MonitorPlay, School, Sparkles, Target, Wrench, Minus, Plus, type LucideIcon } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Minus, Plus } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { CampoDeData } from '@/components/ui/CampoDeData';
-import { DIVISOES, PERIODOS_DO_TIPO, lerMatriz, pluralDaDivisao, titulosSugeridos, totalDaMatriz, type Grau } from '@/lib/liceu/estrutura';
+import { PassosDoGuia } from '@/components/ui/PassosDoGuia';
+import { DIVISOES, PERIODOS_DO_TIPO, grauDe, lerMatriz, pluralDaDivisao, titulosSugeridos, totalDaMatriz, type Grau } from '@/lib/liceu/estrutura';
 import { MODALIDADES, TIPOS, tipoDe, type Modalidade, type SituacaoDoCurso, type TipoDeCurso } from '@/lib/liceu/tipos';
 import { useAppStore } from '@/stores/appStore';
-import { tentar } from './comum';
+import { Campo, type Falha } from './Campo';
+import { Carteirinha } from './Carteirinha';
+import { dataCurta, tentar } from './comum';
+import { ICONES_DO_TIPO } from './icones';
 import { CampoDeTitulo, Fichas } from './Titulo';
 import '@/pages/liceu.css';
 
-export const ICONES_DO_TIPO: Record<TipoDeCurso, LucideIcon> = {
-  escola: School, tecnico: Wrench, graduacao: GraduationCap, especializacao: Award, mestrado: BookOpenCheck,
-  livre: Sparkles, video: MonitorPlay, idiomas: Languages, preparatorio: Target,
-};
 const EXEMPLOS: Record<TipoDeCurso, string> = {
   escola: 'Ensino médio', tecnico: 'Técnico em Enfermagem', graduacao: 'Geografia', especializacao: 'Gestão de projetos', mestrado: 'Mestrado em Educação',
   livre: 'Fotografia', video: 'Excel do zero', idiomas: 'Inglês', preparatorio: 'ENEM 2027',
@@ -22,15 +22,22 @@ const SITUACOES: { id: SituacaoDoCurso; nome: string }[] = [
   { id: 'trancado', nome: 'Tranquei' }, { id: 'interrompido', nome: 'Parei' },
 ];
 
-type Passo = 'tipo' | 'sobre' | 'titulo' | 'estrutura' | 'disciplinas';
-const NOMES_DOS_PASSOS: Record<Passo, string> = { tipo: 'Tipo', sobre: 'O curso', titulo: 'Título', estrutura: 'Estrutura', disciplinas: 'Disciplinas' };
+type Passo = 'tipo' | 'sobre' | 'titulo' | 'estrutura' | 'disciplinas' | 'conferir';
+const NOMES_DOS_PASSOS: Record<Passo, string> = { tipo: 'Tipo', sobre: 'O curso', titulo: 'Título', estrutura: 'Períodos', disciplinas: 'Disciplinas', conferir: 'Conferir' };
+const PERGUNTAS: Record<Passo, string> = {
+  tipo: 'Que tipo de curso é?', sobre: 'Qual é o curso?', titulo: 'Que título ele vai te dar?', estrutura: 'Como o curso se divide?', disciplinas: 'Quais são as disciplinas?', conferir: 'Tudo certo?',
+};
+/** Em que passo e em que campo aparece um erro que só surge ao criar. */
+const LUGAR_DO_ERRO: [RegExp, Passo, string][] = [
+  [/período atual/i, 'estrutura', 'datas'], [/nome ao curso/i, 'sobre', 'nome'], [/conclusão/i, 'sobre', 'conclusao'], [/grau/i, 'titulo', 'titulo'], [/matriz|períodos/i, 'disciplinas', 'matriz'],
+];
 
 /** O cadastro de um curso em passos: tipo, o curso, o título e, quando ele tem períodos, a estrutura e as disciplinas. */
 export function NovoCurso({ aberta, inicial, aoFechar, aoSalvar }: {
   aberta: boolean; inicial?: { tipo?: TipoDeCurso; situacao?: SituacaoDoCurso }; aoFechar: () => void; aoSalvar: (id: string) => void;
 }) {
   return <Dialog open={aberta} onOpenChange={esta => { if (!esta) aoFechar(); }}>
-    <DialogContent className="elemental-system liceu liceu-janela liceu-passos-janela ds-folha">
+    <DialogContent className="elemental-system liceu liceu-janela liceu-viva ds-folha">
       {aberta && <Passos inicial={inicial} aoSalvar={aoSalvar} />}
     </DialogContent>
   </Dialog>;
@@ -41,36 +48,63 @@ function Passos({ inicial, aoSalvar }: { inicial?: { tipo?: TipoDeCurso; situaca
   const [situacao, setSituacao] = useState<SituacaoDoCurso>(inicial?.situacao ?? 'cursando');
   const [nome, setNome] = useState(''), [instituicao, setInstituicao] = useState(''), [modalidade, setModalidade] = useState<Modalidade>('presencial');
   const [conclusao, setConclusao] = useState(''), [inicio, setInicio] = useState(''), [previsao, setPrevisao] = useState('');
-  const [grau, setGrau] = useState<Grau | undefined>(), [titulo, setTitulo] = useState('');
+  const [grau, setGrau] = useState<Grau | undefined>(), [titulo, setTitulo] = useState(''), [tituloVisto, setTituloVisto] = useState(false);
   const [divisao, setDivisao] = useState(''), [total, setTotal] = useState(0), [atual, setAtual] = useState(1);
   const [inicioDoAtual, setInicioDoAtual] = useState(''), [fimDoAtual, setFimDoAtual] = useState('');
-  const [matriz, setMatriz] = useState(''), [erro, setErro] = useState('');
+  const [matriz, setMatriz] = useState(''), [falha, setFalha] = useState<Falha | null>(null);
   const [passo, setPasso] = useState<Passo>(inicial?.tipo ? 'sobre' : 'tipo');
+  /** Veio da conferência para mudar uma coisa só: o botão volta para lá. */
+  const [revendo, setRevendo] = useState(false);
+  const raiz = useRef<HTMLFormElement>(null), pergunta = useRef<HTMLHeadingElement>(null), primeira = useRef(true);
 
   const info = tipo ? tipoDe(tipo) : undefined;
-  const passos: Passo[] = ['tipo', 'sobre', 'titulo', ...(info?.periodo ? ['estrutura', 'disciplinas'] as Passo[] : [])];
-  const indice = passos.indexOf(passo), ultimo = indice === passos.length - 1;
+  const passos: Passo[] = ['tipo', 'sobre', 'titulo', ...(!info || info.periodo ? ['estrutura', 'disciplinas'] as Passo[] : []), 'conferir'];
+  const indice = passos.indexOf(passo);
   const nomeDaDivisao = divisao || info?.periodo || 'Semestre';
   const quantos = total || (tipo && PERIODOS_DO_TIPO[tipo]) || 4;
   const lida = useMemo(() => matriz.trim() ? lerMatriz(matriz) : null, [matriz]);
   const comPeriodoAtual = situacao !== 'concluido' && situacao !== 'pretendo';
+  /** Uma matriz mais longa aumenta o curso, como em `montarCurso`. */
+  const totalFinal = Math.max(quantos, ...(lida?.periodos.map(periodo => periodo.numero) ?? []));
+  const mesesDaDivisao = DIVISOES.find(item => item.id === nomeDaDivisao)?.meses ?? 6;
 
-  const escolherTipo = (novo: TipoDeCurso) => { setTipo(novo); setDivisao(''); setTotal(0); setAtual(1); setGrau(undefined); setTitulo(''); setPasso('sobre'); };
+  // A cada passo, o foco vai para a pergunta e a folha volta ao topo; um erro leva ao campo dele.
+  useEffect(() => {
+    if (primeira.current) { primeira.current = false; return; }
+    pergunta.current?.focus({ preventScroll: true });
+    raiz.current?.closest('[role="dialog"]')?.scrollTo({ top: 0 });
+  }, [passo]);
+  useEffect(() => {
+    const lugar = falha && raiz.current?.querySelector<HTMLElement>(`[data-campo="${falha.campo}"]`);
+    if (!lugar) return;
+    lugar.querySelector<HTMLElement>('input, textarea, button')?.focus({ preventScroll: true });
+    lugar.scrollIntoView({ block: 'nearest' });
+  }, [falha]);
+
+  const ir = (novo: Passo) => { setFalha(null); setPasso(novo); };
+  const escolherTipo = (novo: TipoDeCurso) => {
+    if (novo !== tipo) { setTipo(novo); setDivisao(''); setTotal(0); setAtual(1); setGrau(undefined); setTitulo(''); setTituloVisto(false); setRevendo(false); }
+    ir(revendo && novo === tipo ? 'conferir' : 'sobre');
+    if (novo === tipo) setRevendo(false);
+  };
   const seguir = () => {
-    setErro('');
-    if (passo === 'sobre' && !nome.trim()) return setErro('Dê um nome ao curso.');
-    if (passo === 'sobre' && tipo && grau === undefined && !titulo && GRAUS_PADRAO[tipo]) {
+    setFalha(null);
+    if (passo === 'conferir') return criar();
+    if (passo === 'sobre' && !nome.trim()) return setFalha({ campo: 'nome', mensagem: 'Dê um nome ao curso.' });
+    if (passo === 'estrutura' && inicioDoAtual && fimDoAtual && fimDoAtual < inicioDoAtual) return setFalha({ campo: 'datas', mensagem: 'O fim vem antes do começo.' });
+    if (passo === 'sobre' && tipo && grau === undefined && !titulo && !tituloVisto && GRAUS_PADRAO[tipo]) {
       // O tipo que só costuma dar um grau já chega com ele; a forma única já vem escrita.
       const padrao = GRAUS_PADRAO[tipo]!, formas = titulosSugeridos(padrao, nome);
       setGrau(padrao); setTitulo(formas.length === 1 ? formas[0] : '');
     }
-    if (ultimo) return criar();
-    setPasso(passos[indice + 1]);
+    if (passo === 'titulo') setTituloVisto(true);
+    setPasso(revendo ? 'conferir' : passos[indice + 1]);
+    setRevendo(false);
   };
   const criar = () => {
     if (!tipo) return;
     let id = '';
-    const falha = tentar(() => {
+    const erro = tentar(() => {
       id = useAppStore.getState().montarCurso({
         nome, tipo, instituicao, modalidade, situacao, esforco: 1, grau, titulo,
         conclusao: situacao === 'concluido' ? conclusao || undefined : undefined,
@@ -82,19 +116,40 @@ function Passos({ inicial, aoSalvar }: { inicial?: { tipo?: TipoDeCurso; situaca
         matriz: lida ?? undefined,
       } : undefined).id;
     });
-    if (falha) setErro(falha); else aoSalvar(id);
+    if (!erro) return aoSalvar(id);
+    const lugar = LUGAR_DO_ERRO.find(([assunto, onde]) => assunto.test(erro) && passos.includes(onde));
+    if (lugar) { setPasso(lugar[1]); setRevendo(true); }
+    setFalha({ campo: lugar?.[2] ?? '', mensagem: erro });
   };
+
+  const semTituloAinda = !grau && !titulo.trim();
+  const posicao = info?.periodo && passos.indexOf(passo) >= passos.indexOf('estrutura') ? { atual: comPeriodoAtual ? Math.min(atual, quantos) : null, total: totalFinal, plural: pluralDaDivisao(nomeDaDivisao) } : null;
+  const mudar = (rotulo: string, onde: Passo) => <button type="button" className="ds-elo" aria-label={`Mudar ${rotulo.toLowerCase()}`} onClick={() => { setRevendo(true); ir(onde); }}>Mudar</button>;
+  const totalDeDisciplinas = lida ? totalDaMatriz(lida) - (situacao === 'concluido' ? lida.optativas.length : 0) : 0;
+  const linhas: [string, string, Passo][] = passo !== 'conferir' || !tipo ? [] : [
+    ['Tipo', tipoDe(tipo).nome, 'tipo'],
+    ['Curso', [nome.trim(), instituicao.trim(), MODALIDADES.find(item => item.id === modalidade)?.nome].filter(Boolean).join(' · '), 'sobre'],
+    ['Situação', [SITUACOES.find(item => item.id === situacao)?.nome, situacao === 'concluido' && conclusao ? dataCurta(conclusao) : null,
+      !info?.periodo && situacao !== 'concluido' && inicio ? `começo em ${dataCurta(inicio)}` : null, !info?.periodo && situacao !== 'concluido' && previsao ? `até ${dataCurta(previsao)}` : null].filter(Boolean).join(' · '), 'sobre'],
+    ['Título', titulo.trim() || grauDe(grau)?.nome || 'Sem título', 'titulo'],
+    ...(info?.periodo ? [
+      ['Períodos', `${totalFinal} ${pluralDaDivisao(nomeDaDivisao)}${comPeriodoAtual ? `, ${situacao === 'cursando' ? 'você está no' : 'parou no'} ${Math.min(atual, quantos)}º` : ''}`, 'estrutura'],
+      ['Disciplinas', totalDeDisciplinas ? `${totalDeDisciplinas} da matriz` : 'Você adiciona depois', 'disciplinas'],
+    ] as [string, string, Passo][] : []),
+  ];
 
   return <>
     <DialogHeader>
-      <DialogTitle>{situacao === 'concluido' ? 'Curso que você já fez' : 'Novo curso'}</DialogTitle>
-      <DialogDescription>{passo === 'tipo' ? 'Escolha o tipo. Ele sugere o formato, e tudo pode mudar depois.' : `Passo ${indice + 1} de ${passos.length}: ${NOMES_DOS_PASSOS[passo].toLowerCase()}`}</DialogDescription>
+      <DialogTitle>{situacao === 'concluido' ? 'Curso concluído' : 'Novo curso'}</DialogTitle>
+      <DialogDescription className={passo === 'tipo' ? undefined : 'sr-only'}>O tipo sugere o formato, e tudo pode mudar depois.</DialogDescription>
     </DialogHeader>
-    <ol className="liceu-passos" aria-label="Passos do cadastro">
-      {passos.map((item, i) => <li key={item} data-estado={i < indice ? 'feito' : i === indice ? 'atual' : 'futuro'} aria-current={i === indice ? 'step' : undefined}>{NOMES_DOS_PASSOS[item]}</li>)}
-    </ol>
+    <PassosDoGuia titulos={passos.map(item => NOMES_DOS_PASSOS[item])} atual={indice} />
+    {tipo && passo !== 'tipo' && <Carteirinha nome={nome} tipo={tipo} instituicao={instituicao} modalidade={modalidade} situacao={situacao} titulo={titulo}
+      conclusao={conclusao} previsao={info?.periodo ? undefined : previsao} posicao={posicao} />}
 
-    <form className="liceu-form" onSubmit={evento => { evento.preventDefault(); seguir(); }}>
+    <form ref={raiz} className="liceu-form" noValidate onSubmit={evento => { evento.preventDefault(); seguir(); }}>
+      <h3 ref={pergunta} tabIndex={-1} className="ds-passo-titulo">{passo === 'titulo' ? (situacao === 'concluido' ? 'Que título esse curso te deu?' : situacao === 'interrompido' ? 'Que título ele daria?' : PERGUNTAS.titulo) : PERGUNTAS[passo]}</h3>
+
       {passo === 'tipo' && <ul className="ds-fichas liceu-tipos">{TIPOS.map(item => {
         const Icone = ICONES_DO_TIPO[item.id];
         return <li key={item.id}><button type="button" aria-pressed={tipo === item.id} onClick={() => escolherTipo(item.id)}>
@@ -103,50 +158,47 @@ function Passos({ inicial, aoSalvar }: { inicial?: { tipo?: TipoDeCurso; situaca
       })}</ul>}
 
       {passo === 'sobre' && <>
-        <div className="ds-campo"><span>Onde você está nesse curso?</span><Fichas rotulo="Situação" valor={situacao} aoEscolher={setSituacao} opcoes={SITUACOES} /></div>
-        <label className="ds-campo"><span>Nome do curso</span><input value={nome} onChange={e => setNome(e.target.value)} maxLength={120} required autoFocus placeholder={tipo ? EXEMPLOS[tipo] : ''} /></label>
-        <label className="ds-campo"><span>Instituição (opcional)</span><input value={instituicao} onChange={e => setInstituicao(e.target.value)} maxLength={120} placeholder="UFMG, Senac, Cultura Inglesa…" /></label>
-        {situacao === 'concluido' && <label className="ds-campo"><span>Quando concluiu (opcional)</span><CampoDeData rotulo="Quando concluiu" value={conclusao} onChange={setConclusao} /></label>}
+        <Campo nome="nome" falha={falha}>{marca => <label className="ds-campo"><span>Nome do curso</span><input value={nome} onChange={e => { setNome(e.target.value); setFalha(null); }} maxLength={120} autoComplete="off" placeholder={tipo ? `Ex.: ${EXEMPLOS[tipo]}` : ''} {...marca} /></label>}</Campo>
+        <label className="ds-campo"><span>Instituição (opcional)</span><input value={instituicao} onChange={e => setInstituicao(e.target.value)} maxLength={120} autoComplete="off" placeholder="UFMG, Senac, Cultura Inglesa…" /></label>
+        <div className="ds-campo"><span>Onde você está nele?</span><Fichas rotulo="Situação" valor={situacao} aoEscolher={setSituacao} opcoes={SITUACOES} /></div>
+        {situacao === 'concluido' && <Campo nome="conclusao" falha={falha}>{() => <label className="ds-campo"><span>Quando concluiu (opcional)</span><CampoDeData rotulo="Quando concluiu" value={conclusao} onChange={setConclusao} /></label>}</Campo>}
         <div className="ds-campo"><span>Modalidade</span><Fichas rotulo="Modalidade" valor={modalidade} aoEscolher={setModalidade} opcoes={MODALIDADES} /></div>
         {!info?.periodo && situacao !== 'concluido' && <div className="liceu-duas">
-          <label className="ds-campo"><span>Começo</span><CampoDeData rotulo="Começo" value={inicio} onChange={setInicio} /></label>
-          <label className="ds-campo"><span>Previsão de término</span><CampoDeData rotulo="Previsão de término" value={previsao} onChange={setPrevisao} /></label>
+          <label className="ds-campo"><span>Começo (opcional)</span><CampoDeData rotulo="Começo" value={inicio} onChange={setInicio} /></label>
+          <label className="ds-campo"><span>Término (opcional)</span><CampoDeData rotulo="Previsão de término" value={previsao} onChange={setPrevisao} /></label>
         </div>}
       </>}
 
-      {passo === 'titulo' && tipo && <>
-        <p className="liceu-pergunta">{situacao === 'concluido' ? 'Que título esse curso te deu?' : situacao === 'interrompido' ? 'Que título ele daria?' : 'Que título ele vai te dar?'}</p>
-        <CampoDeTitulo tipo={tipo} nomeDoCurso={nome} grau={grau} titulo={titulo} aoMudar={(novoGrau, novoTitulo) => { setGrau(novoGrau); setTitulo(novoTitulo); }} />
-        {titulo.trim() && <div className="liceu-selo" aria-hidden="true"><span>{titulo.trim()}</span><small>{[instituicao.trim(), situacao === 'concluido' ? conclusao.slice(0, 4) : 'a caminho'].filter(Boolean).join(', ')}</small></div>}
-      </>}
+      {passo === 'titulo' && tipo && <Campo nome="titulo" falha={falha}>{() =>
+        <CampoDeTitulo tipo={tipo} nomeDoCurso={nome} grau={grau} titulo={titulo} neutro={!tituloVisto} aoMudar={(novoGrau, novoTitulo) => { setGrau(novoGrau); setTitulo(novoTitulo); setTituloVisto(true); }} />}</Campo>}
 
       {passo === 'estrutura' && info?.periodo && <>
-        <div className="ds-campo"><span>Como o curso se divide?</span>
-          <Fichas rotulo="Divisão" valor={nomeDaDivisao} aoEscolher={valor => setDivisao(valor)} opcoes={DIVISOES.map(item => ({ id: item.id, nome: `${item.plural[0].toUpperCase()}${item.plural.slice(1)}` }))} /></div>
-        <Contador rotulo={`Quantos ${pluralDaDivisao(nomeDaDivisao)} tem?`} valor={quantos} min={1} max={30} aoMudar={valor => { setTotal(valor); setAtual(Math.min(atual, valor)); }} />
-        {comPeriodoAtual && <Contador rotulo={situacao === 'cursando' ? 'Em qual você está?' : 'Em qual parou?'} valor={Math.min(atual, quantos)} min={1} max={quantos} sufixo="º" aoMudar={setAtual} />}
-        <ol className="liceu-trilha" aria-label="Como os períodos vão ficar">{Array.from({ length: quantos }, (_, i) => {
-          const numero = i + 1, estado = situacao === 'concluido' ? 'feito' : situacao === 'pretendo' ? 'futuro' : numero < atual ? 'feito' : numero === atual ? 'atual' : 'futuro';
-          return <li key={numero} data-estado={estado}>{numero}º<span className="sr-only">{estado === 'feito' ? ', concluído' : estado === 'atual' ? ', em curso' : ', a cursar'}</span></li>;
-        })}</ol>
-        {situacao === 'cursando' && <div className="liceu-duas">
-          <label className="ds-campo"><span>Começo do {Math.min(atual, quantos)}º (opcional)</span><CampoDeData rotulo="Começo do período atual" value={inicioDoAtual} onChange={setInicioDoAtual} /></label>
-          <label className="ds-campo"><span>Fim do {Math.min(atual, quantos)}º (opcional)</span><CampoDeData rotulo="Fim do período atual" value={fimDoAtual} onChange={setFimDoAtual} /></label>
-        </div>}
+        <Fichas rotulo="Divisão" valor={nomeDaDivisao} aoEscolher={valor => setDivisao(valor)} opcoes={DIVISOES.map(item => ({ id: item.id, nome: `${item.plural[0].toUpperCase()}${item.plural.slice(1)}` }))} />
+        <div>
+          <Contador rotulo={`Quantos ${pluralDaDivisao(nomeDaDivisao)} tem?`} valor={quantos} min={1} max={30} aoMudar={valor => { setTotal(valor); setAtual(Math.min(atual, valor)); }} />
+          {comPeriodoAtual && <Contador rotulo={situacao === 'cursando' ? 'Em qual você está?' : 'Em qual parou?'} valor={Math.min(atual, quantos)} min={1} max={quantos} sufixo="º" aoMudar={setAtual} />}
+        </div>
+        {situacao === 'cursando' && <Campo nome="datas" falha={falha}>{() => <div className="liceu-duas">
+          <label className="ds-campo"><span>Começo do {Math.min(atual, quantos)}º (opcional)</span><CampoDeData rotulo="Começo do período atual" value={inicioDoAtual} onChange={valor => { setInicioDoAtual(valor); setFalha(null); }} /></label>
+          <label className="ds-campo"><span>Fim do {Math.min(atual, quantos)}º (opcional)</span><CampoDeData rotulo="Fim do período atual" value={fimDoAtual} onChange={valor => { setFimDoAtual(valor); setFalha(null); }} /></label>
+        </div>}</Campo>}
         <p className="liceu-nota">{situacao === 'concluido' ? 'Todos entram como concluídos.' : situacao === 'pretendo' ? 'Todos entram como a cursar.'
-          : `${atual > 1 ? `Do 1º ao ${atual - 1}º entram como concluídos, sem pontos. ` : ''}${situacao === 'cursando' && inicioDoAtual ? `Os outros seguem de ${DIVISOES.find(item => item.id === nomeDaDivisao)?.meses ?? 6} em ${DIVISOES.find(item => item.id === nomeDaDivisao)?.meses ?? 6} meses; dá para mudar depois.` : ''}`}</p>
+          : `${atual > 1 ? `Do 1º ao ${atual - 1}º entram como concluídos, sem pontos. ` : ''}${situacao === 'cursando' && inicioDoAtual ? `Os outros seguem de ${mesesDaDivisao} em ${mesesDaDivisao} meses; dá para mudar depois.` : ''}`}</p>
       </>}
 
       {passo === 'disciplinas' && <>
-        <label className="ds-campo"><span>Cole a matriz curricular, ou escreva uma disciplina por linha</span><textarea value={matriz} onChange={e => setMatriz(e.target.value)} rows={8} placeholder={`1º ${nomeDaDivisao.toLowerCase()}\nAnatomia I · 90h\nBiologia celular · 60h\n2º ${nomeDaDivisao.toLowerCase()}\nFisiologia · 90h`} /></label>
+        <Campo nome="matriz" falha={falha}>{marca => <label className="ds-campo"><span>Cole a matriz curricular, ou escreva uma por linha</span><textarea value={matriz} onChange={e => { setMatriz(e.target.value); setFalha(null); }} rows={7} placeholder={`1º ${nomeDaDivisao.toLowerCase()}\nAnatomia I · 90h\nBiologia celular · 60h\n2º ${nomeDaDivisao.toLowerCase()}\nFisiologia · 90h`} {...marca} /></label>}</Campo>
         <ResumoDaMatriz lida={lida} quantos={quantos} divisao={nomeDaDivisao} atual={comPeriodoAtual ? Math.min(atual, quantos) : null} concluido={situacao === 'concluido'} />
         <p className="liceu-nota">A matriz costuma estar no site do curso ou no PPC. Dá para pular e adicionar as disciplinas depois.</p>
       </>}
 
-      {erro && <p className="liceu-erro" role="alert">{erro}</p>}
-      {passo !== 'tipo' && <div className="liceu-rodape">
-        <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { setErro(''); setPasso(passos[Math.max(0, indice - 1)]); }}>Voltar</button>
-        <button type="submit" className="ds-botao" data-tipo="primario">{ultimo ? 'Criar curso' : (passo === 'disciplinas' || passo === 'titulo') && !matriz.trim() && !titulo.trim() ? 'Pular' : 'Continuar'}</button>
+      {passo === 'conferir' && <ul className="liceu-resumo">{linhas.map(([rotulo, valor, onde]) =>
+        <li key={rotulo}><span><small>{rotulo}</small>{valor}</span>{mudar(rotulo, onde)}</li>)}</ul>}
+
+      {passo !== 'tipo' && <div className="ds-folha-pe liceu-pe">
+        {falha && !falha.campo && <p className="liceu-erro" role="alert">{falha.mensagem}</p>}
+        <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { ir(passos[Math.max(0, indice - 1)]); setRevendo(false); }}>Voltar</button>
+        <button type="submit" className="ds-botao" data-tipo="primario">{passo === 'conferir' ? 'Criar curso' : revendo ? 'Pronto' : (passo === 'disciplinas' && !matriz.trim()) || (passo === 'titulo' && semTituloAinda) ? 'Pular' : 'Continuar'}</button>
       </div>}
     </form>
   </>;

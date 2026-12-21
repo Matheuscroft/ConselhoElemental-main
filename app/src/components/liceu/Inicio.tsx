@@ -6,7 +6,7 @@ import { TIPOS, cursosDe, tipoDe, type Curso, type Disciplina, type TipoDeCurso 
 import { operationalDateKey } from '@/lib/temporal/recurrence';
 import { useAppStore } from '@/stores/appStore';
 import { dataCurta, tempo } from './comum';
-import { ICONES_DO_TIPO } from './NovoCurso';
+import { ICONES_DO_TIPO } from './icones';
 import '@/pages/liceu.css';
 
 const TIPOS_DE_ENCARGO: Record<string, string> = { prova: 'Prova', trabalho: 'Trabalho', tarefa: 'Tarefa', recuperacao: 'Recuperação' };

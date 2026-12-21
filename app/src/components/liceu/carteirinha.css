@@ -1,0 +1,88 @@
+/* Carteirinha viva (21/12/2026): a carteira de estudante que se preenche no cadastro e vira diploma no curso concluído. */
+.carteirinha { position: relative; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 14px; padding: 0 14px 12px; border: 1px solid rgb(var(--el-gold) / .5); border-radius: 12px; color: rgb(var(--el-text));
+  background:
+    repeating-radial-gradient(circle at 100% 110%, transparent 0 7px, rgb(var(--el-gold) / .05) 7px 8px),
+    repeating-radial-gradient(circle at 0 -10%, transparent 0 9px, rgb(var(--el-muted) / .045) 9px 10px),
+    linear-gradient(150deg, rgb(38 52 84), rgb(17 25 44) 62%);
+  box-shadow: 0 10px 22px rgb(0 0 0 / .4), inset 0 1px 0 rgb(255 255 255 / .1); animation: carteirinha-chega var(--ds-duration-settle) var(--ds-ease) both; }
+.carteirinha-topo { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-inline: -14px; padding: 7px 14px; font-size: var(--ds-text-micro); color: rgb(var(--el-gold));
+  background: rgb(0 0 0 / .24); border-block-end: 1px solid rgb(var(--el-gold) / .3); }
+.carteirinha-topo > span { font-family: var(--ds-font-heading); font-weight: 600; letter-spacing: .06em; }
+.carteirinha-topo em { font-style: normal; color: rgb(var(--el-text)); }
+/* O lugar da foto traz o emblema do tipo de curso. */
+.carteirinha-retrato { align-self: start; display: grid; place-items: center; inline-size: 54px; block-size: 66px; color: rgb(var(--el-gold)); border: 1px solid rgb(var(--el-gold) / .45); border-radius: 0;
+  background: radial-gradient(circle at 50% 35%, rgb(62 80 120), rgb(14 21 38) 75%); box-shadow: inset 0 0 0 3px rgb(var(--el-canvas) / .55); }
+.carteirinha-dados { display: grid; align-content: center; gap: 2px; min-inline-size: 0; font-size: var(--ds-text-small); overflow-wrap: anywhere; }
+.liceu .carteirinha-dados small { font-size: var(--ds-text-micro); color: rgb(var(--el-gold)); }
+.carteirinha-dados strong { font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-lead); line-height: 1.25; }
+.carteirinha-dados > span { color: rgb(var(--el-text) / .82); }
+.carteirinha-dados > .carteirinha-titulo { font-style: italic; }
+.carteirinha [data-vazio], .diploma [data-vazio] { opacity: .5; }
+.carteirinha-pe { grid-column: 1 / -1; display: grid; gap: 6px; font-size: var(--ds-text-micro); color: rgb(var(--el-text) / .82); }
+.carteirinha-fita { display: flex; gap: 3px; }
+.carteirinha-fita i { flex: 1; block-size: 5px; border-radius: 12px; background: rgb(var(--el-muted) / .28); }
+.carteirinha-fita i[data-estado='feito'] { background: rgb(120 178 120); }
+.carteirinha-fita i[data-estado='atual'] { background: rgb(var(--el-gold)); }
+.carteirinha[data-situacao='trancado'], .carteirinha[data-situacao='interrompido'] { filter: saturate(.45); }
+
+/* O diploma: papel de marfim com filete duplo e o lacre de cera. */
+.diploma { position: relative; display: grid; justify-items: center; gap: 4px; padding: 20px 56px 18px 20px; text-align: center; color: #2b2213; overflow-wrap: anywhere; border-radius: 0;
+  background: radial-gradient(circle at 50% 0, #f6eed8, #e0d1a9);
+  box-shadow: 0 10px 22px rgb(0 0 0 / .4), inset 0 0 0 5px #efe4c6, inset 0 0 0 6px #a98a45, inset 0 0 0 9px #efe4c6, inset 0 0 0 10px rgb(169 138 69 / .5);
+  animation: carteirinha-chega var(--ds-duration-settle) var(--ds-ease) both; }
+.diploma-topo { font-size: var(--ds-text-micro); font-weight: 600; color: #5c4b2a; }
+.diploma strong { font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-lead); line-height: 1.25; }
+.diploma-corpo { font-size: var(--ds-text-small); }
+.liceu .diploma small { font-size: var(--ds-text-micro); color: #5c4b2a; }
+.diploma-lacre { position: absolute; inset-inline-end: 16px; inset-block-end: 16px; display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 50%; color: #f3d9c9;
+  background: radial-gradient(circle at 38% 32%, #c9574a, #7c2a22 72%); box-shadow: 0 2px 6px rgb(60 20 10 / .5), inset 0 0 0 4px rgb(0 0 0 / .16); }
+@keyframes carteirinha-chega { from { opacity: 0; transform: perspective(700px) rotateX(-18deg) translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .carteirinha, .diploma { animation: none; } }
+
+/* ---------- As janelas do Liceu ---------- */
+/* O limite de largura das páginas vencia o das janelas: no computador elas abriam de ponta a ponta. */
+.liceu.liceu-janela { max-width: 560px; }
+.liceu.liceu-viva { gap: 12px; padding-block-end: 0; }
+.liceu-viva [data-slot='dialog-header'] { gap: 4px; padding-inline-end: 40px; text-align: start; }
+.liceu-viva > [data-slot='dialog-close'] { inset-block-start: 10px; inset-inline-end: 10px; display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 12px; }
+.liceu-viva .liceu-form { gap: 14px; }
+.liceu-viva .liceu-form .liceu-form { gap: 10px; }
+.liceu-viva .ds-passos-conta { margin: 0; }
+/* Nas janelas do Liceu o nome do passo aparece ao lado da conta. */
+.liceu-viva .ds-passos-conta > .sr-only { position: static; inline-size: auto; block-size: auto; margin: 0; overflow: visible; clip: auto; clip-path: none; white-space: normal; color: rgb(var(--el-gold)); }
+.liceu-viva .ds-passos { margin-block: -4px 0; }
+/* O rodapé cobre a linha interna da moldura; o próprio fundo a redesenha no mesmo lugar. */
+.liceu-viva .liceu-pe { inset-block-end: 0; padding-block: 12px max(16px, env(safe-area-inset-bottom));
+  background: linear-gradient(rgb(var(--el-gold) / .18) 0 0) 0 calc(100% - 3px) / 100% 1px no-repeat, rgb(var(--el-canvas)); }
+.liceu-pe > .liceu-erro { grid-column: 1 / -1; }
+.liceu .liceu-erro { color: var(--ds-perigo); }
+.liceu-comerro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-inline-size: 0; scroll-margin-block: 20px 110px; }
+.liceu-comerro [aria-invalid='true'] { border-color: var(--ds-perigo); }
+
+/* Os nove tipos cabem numa tela: o emblema ao lado do nome. */
+.ds-folha .ds-fichas.liceu-tipos.liceu-tipos > li > button { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-content: center; column-gap: 7px; row-gap: 3px; min-block-size: 68px; padding: 8px; text-align: start; }
+.ds-folha .liceu-tipos button > svg { inline-size: 18px; block-size: 18px; margin: 0; }
+.ds-folha .liceu-tipos button > strong { align-self: center; line-height: 1.2; letter-spacing: -.02em; }
+.ds-folha .liceu-tipos button > small { grid-column: 1 / -1; }
+.ds-folha .liceu-tipos > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* A conferência antes de criar. */
+.liceu-resumo { display: grid; margin: 0; padding: 0; list-style: none; }
+.liceu-resumo li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding-block: 2px; border-block-end: 1px solid var(--ds-fio); }
+.liceu-resumo small { font-size: var(--ds-text-micro); }
+.liceu-resumo span { display: grid; gap: 1px; min-inline-size: 0; }
+
+.liceu-partes { inline-size: 100%; margin: 0; }
+.liceu-parte { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+
+/* ---------- Dentro da disciplina ---------- */
+/* Os dias da aula: marca quantos quiser. */
+.liceu-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.liceu-dias button { min-block-size: 44px; padding: 0; cursor: pointer; font: inherit; font-size: var(--ds-text-micro); font-weight: 600; color: rgb(var(--el-muted)); background: rgb(var(--el-canvas) / .45); border: 1px solid rgb(var(--el-gold) / .24); border-radius: 12px; }
+.liceu-dias button[aria-pressed='true'] { color: #1b1508; background: linear-gradient(180deg, #f3dc97, #c59a46); border-color: #f3dc97; }
+.liceu-horas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.liceu-horas .hora-ficha { inline-size: 100%; justify-content: space-between; }
+.liceu-adicionar { justify-self: start; }
+.liceu-novo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 0; background: rgb(var(--el-canvas) / .4); }
+.liceu-novo:focus { outline: none; }
+.liceu-novo .ds-elo { justify-self: start; }

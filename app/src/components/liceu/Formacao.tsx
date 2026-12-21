@@ -9,6 +9,7 @@ import { exportarCurso, historicoEmCsv, horasFeitas, marcosSugeridos } from '@/l
 import type { Curso, Disciplina } from '@/lib/liceu/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { dataCurta, nota, numero, tentar } from './comum';
+import { Adicionar } from './Adicionar';
 import { Documentos } from './Documentos';
 
 /** Baixa um texto como arquivo, no próprio aparelho. */
@@ -22,14 +23,14 @@ function baixar(nome: string, conteudo: string, tipo: string) {
 
 /** Marcos, horas complementares, certificados, ligações com o Cofre e o Ofício e a exportação. Nada dá pontos. */
 export function Formacao({ curso }: { curso: Curso }) {
-  const [erro, setErro] = useState(''), [remontar, setRemontar] = useState(0);
+  const [erro, setErro] = useState('');
   const contas = useAppStore(state => state.cofreItens), trabalhos = useAppStore(state => state.workJobs);
   const loja = useAppStore.getState();
   const rodar = (acao: () => unknown) => { const falha = tentar(acao); setErro(falha); return !falha; };
-  const enviar = (acao: (dados: FormData) => unknown) => (evento: React.FormEvent<HTMLFormElement>) => {
+  const enviar = (fechar: () => void, acao: (dados: FormData) => unknown) => (evento: React.FormEvent<HTMLFormElement>) => {
     evento.preventDefault();
-    const formulario = evento.currentTarget;
-    if (rodar(() => acao(new FormData(formulario)))) { formulario.reset(); setRemontar(n => n + 1); }
+    const dados = new FormData(evento.currentTarget);
+    if (rodar(() => acao(dados))) fechar();
   };
   const campo = (dados: FormData, nome: string) => String(dados.get(nome) ?? '');
 
@@ -58,12 +59,12 @@ export function Formacao({ curso }: { curso: Curso }) {
             <span>{marco.nome}{marco.data ? ` · ${dataCurta(marco.data)}` : ''}</span></label>
           <button type="button" className="ds-elo" aria-label={`Apagar ${marco.nome}`} onClick={() => rodar(() => loja.removerDaFormacao(curso.id, 'marcos', marco.id))}>Apagar</button>
         </div>)}
-        <form className="liceu-duas" onSubmit={enviar(dados => loja.addMarco(curso.id, campo(dados, 'nome'), campo(dados, 'data') || undefined))}>
+        <Adicionar rotulo="Adicionar marco">{fechar => <form className="liceu-duas" onSubmit={enviar(fechar, dados => loja.addMarco(curso.id, campo(dados, 'nome'), campo(dados, 'data') || undefined))}>
           <label className="ds-campo"><span>Marco</span><input name="nome" required maxLength={120} list={`marcos-${curso.id}`} placeholder="TCC, defesa…" /></label>
           <datalist id={`marcos-${curso.id}`}>{sugeridos.map(nome => <option key={nome} value={nome} />)}</datalist>
-          <label className="ds-campo"><span>Data</span><CampoDeData key={remontar} rotulo="Data" name="data" /></label>
-          <button type="submit" className="ds-botao" data-tipo="secundario">Adicionar marco</button>
-        </form>
+          <label className="ds-campo"><span>Data</span><CampoDeData rotulo="Data" name="data" /></label>
+          <button type="submit" className="ds-botao liceu-inteira" data-tipo="primario">Adicionar</button>
+        </form>}</Adicionar>
       </div>
     </details>
 
@@ -76,12 +77,12 @@ export function Formacao({ curso }: { curso: Curso }) {
           <span>{dataCurta(item.dia)} · {item.nome} · {nota(item.horas)} h</span>
           <button type="button" className="ds-elo" aria-label={`Apagar ${item.nome}`} onClick={() => rodar(() => loja.removerDaFormacao(curso.id, 'horas', item.id))}>Apagar</button>
         </div>)}
-        <form className="liceu-duas" onSubmit={enviar(dados => loja.addHoraComplementar(curso.id, { nome: campo(dados, 'nome'), horas: numero(campo(dados, 'horas')) ?? NaN, dia: campo(dados, 'dia') || dailyDateKey(new Date()) }))}>
+        <Adicionar rotulo="Lançar horas">{fechar => <form className="liceu-duas" onSubmit={enviar(fechar, dados => loja.addHoraComplementar(curso.id, { nome: campo(dados, 'nome'), horas: numero(campo(dados, 'horas')) ?? NaN, dia: campo(dados, 'dia') || dailyDateKey(new Date()) }))}>
           <label className="ds-campo"><span>Atividade</span><input name="nome" required maxLength={120} /></label>
           <label className="ds-campo"><span>Horas</span><input name="horas" required inputMode="decimal" /></label>
-          <label className="ds-campo"><span>Dia</span><CampoDeData key={remontar} rotulo="Dia" name="dia" /></label>
-          <button type="submit" className="ds-botao" data-tipo="secundario">Lançar horas</button>
-        </form>
+          <label className="ds-campo"><span>Dia</span><CampoDeData rotulo="Dia" name="dia" /></label>
+          <button type="submit" className="ds-botao liceu-inteira" data-tipo="primario">Lançar</button>
+        </form>}</Adicionar>
       </div>
     </details>
 

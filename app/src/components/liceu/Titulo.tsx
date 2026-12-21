@@ -13,8 +13,8 @@ export function Fichas<T extends string>({ rotulo, opcoes, valor, aoEscolher }: 
  * O título que o curso dá: o grau (os do tipo primeiro) e o texto, que o app sugere e a pessoa escolhe ou reescreve.
  * Quando o título muda com o gênero, as duas formas aparecem e nenhuma vem marcada.
  */
-export function CampoDeTitulo({ tipo, nomeDoCurso, grau, titulo, aoMudar }: {
-  tipo: TipoDeCurso; nomeDoCurso: string; grau?: Grau; titulo: string; aoMudar: (grau: Grau | undefined, titulo: string) => void;
+export function CampoDeTitulo({ tipo, nomeDoCurso, grau, titulo, neutro, aoMudar }: {
+  tipo: TipoDeCurso; nomeDoCurso: string; grau?: Grau; titulo: string; /** Ninguém escolheu ainda: "Sem título" não vem marcado. */ neutro?: boolean; aoMudar: (grau: Grau | undefined, titulo: string) => void;
 }) {
   const doTipo = GRAUS_DO_TIPO[tipo];
   const outros = GRAUS.filter(item => !doTipo.includes(item.id));
@@ -25,7 +25,7 @@ export function CampoDeTitulo({ tipo, nomeDoCurso, grau, titulo, aoMudar }: {
     aoMudar(novo, opcoes.length === 1 ? opcoes[0] : '');
   };
   return <div className="liceu-form">
-    <Fichas rotulo="Grau" valor={grau ?? (titulo ? undefined : 'nenhum')} aoEscolher={escolher}
+    <Fichas rotulo="Grau" valor={grau ?? (titulo || neutro ? undefined : 'nenhum')} aoEscolher={escolher}
       opcoes={[...GRAUS.filter(item => doTipo.includes(item.id)), ...(mostrarOutros ? GRAUS.filter(item => item.id === grau) : []), { id: 'nenhum' as const, nome: 'Sem título' }]} />
     <details>
       <summary>Outro grau</summary>

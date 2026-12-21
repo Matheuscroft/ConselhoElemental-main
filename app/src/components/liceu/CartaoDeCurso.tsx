@@ -4,7 +4,7 @@ import { pluralDaDivisao, trilhaDoCurso } from '@/lib/liceu/estrutura';
 import { SITUACOES_DO_CURSO, periodoDoCurso, progressoDoCurso, tipoDe, type Curso } from '@/lib/liceu/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { dataCurta } from './comum';
-import { ICONES_DO_TIPO } from './NovoCurso';
+import { ICONES_DO_TIPO } from './icones';
 import '@/pages/liceu.css';
 
 /**

@@ -3,6 +3,7 @@ import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { ESTADOS_DO_CONTEUDO, anotacoesDe, conteudosDe, paraRevisar } from '@/lib/liceu/conteudos';
 import type { Anotacao, Disciplina, EstadoDoConteudo } from '@/lib/liceu/tipos';
 import { useAppStore } from '@/stores/appStore';
+import { Adicionar } from './Adicionar';
 import { Colar } from './BlocoDaDisciplina';
 import { dataCurta, tentar } from './comum';
 import { Seletor } from '@/components/ui/Seletor';
@@ -23,7 +24,7 @@ export function Conteudos({ disciplina }: { disciplina: Disciplina }) {
           <button type="button" className="ds-elo" aria-label={`Apagar ${item.titulo}`} onClick={() => loja.removerConteudo(item.id)}>Apagar</button>
         </span>
       </div>)}
-      <Colar rotulo="Conteúdos, um por linha" botao="Adicionar conteúdos" aoColar={linhas => loja.addConteudos(disciplina.id, linhas)} />
+      <Adicionar rotulo="Adicionar conteúdos">{fechar => <Colar rotulo="Conteúdos, um por linha" botao="Adicionar conteúdos" aoColar={linhas => { loja.addConteudos(disciplina.id, linhas); fechar(); }} />}</Adicionar>
     </div>
   </details>;
 }
@@ -38,15 +39,14 @@ export function Anotacoes({ disciplina }: { disciplina: Disciplina }) {
   return <details>
     <summary>Anotações ({lista.length})</summary>
     <div className="liceu-form">
-      <form className="liceu-form" onSubmit={evento => {
+      <Adicionar rotulo="Adicionar anotação">{fechar => <form className="liceu-form" onSubmit={evento => {
         evento.preventDefault();
-        const formulario = evento.currentTarget;
-        const falha = tentar(() => loja.addAnotacao(disciplina.id, String(new FormData(formulario).get('texto'))));
-        setErro(falha); if (!falha) formulario.reset();
+        const falha = tentar(() => loja.addAnotacao(disciplina.id, String(new FormData(evento.currentTarget).get('texto'))));
+        setErro(falha); if (!falha) fechar();
       }}>
         <label className="ds-campo"><span>Nova anotação</span><textarea name="texto" maxLength={10000} required /></label>
-        <button type="submit" className="ds-botao" data-tipo="secundario">Guardar anotação</button>
-      </form>
+        <button type="submit" className="ds-botao" data-tipo="primario">Guardar anotação</button>
+      </form>}</Adicionar>
       {lista.map(item => <details key={item.id}>
         <summary>{dataCurta(item.dia)}{item.horarioId ? ' · aula' : ''} · {item.texto.length > 40 ? `${item.texto.slice(0, 40)}…` : item.texto}</summary>
         <div className="liceu-form">
