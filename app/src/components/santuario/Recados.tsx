@@ -6,6 +6,7 @@ import { SigiloBotica } from '@/components/botica/SigiloBotica';
 import { useAstrologia } from '@/components/astrologia/useAstrologia';
 import { useCaldeirao } from '@/components/caldeirao/useCaldeirao';
 import { lerDestaque } from '@/components/lacos/comum';
+import { diaDaUltimaPratica } from '@/lib/chakras/santuario';
 import { savedHemisphere } from '@/components/temporal/celestial/useHemisphereView';
 import { useLiveDate } from '@/components/temporal/celestial/useLiveDate';
 import { guardarDispensa, lerRecados, limpar, mudarModulo } from '@/lib/recados/dispensas';
@@ -58,7 +59,7 @@ export function Recados() {
   const { weekStartsOn } = useWeekStartsOnPreference();
   const saudeItens = useAppStore(s => s.saudeItens), saudeRegistros = useAppStore(s => s.saudeRegistros);
   const leiturasDoOraculo = useAppStore(s => s.leiturasDoOraculo), cuidadosDoBaralho = useAppStore(s => s.cuidadosDoBaralho);
-  const leiturasDosChakras = useAppStore(s => s.leiturasDosChakras);
+  const ultimaPraticaDosChakras = useAppStore(s => diaDaUltimaPratica(s.leiturasDosChakras));
   const { dados: dadosDoMapa, nascimento } = useAstrologia();
   const { refeicoes, metaAtual, resultado } = useCaldeirao();
   const basal = resultado.meta?.basal ?? null;
@@ -73,7 +74,7 @@ export function Recados() {
       tasks, habits, user, metasDoCeu, mares, cofreItens, cofreLancamentos, lacosItens, lacosMomentos,
       cycleSequences, sequenceMemberships, workJobs, workExceptions, workShifts, liceuItens, liceuRegistros, sleepEntries, foodEntries,
       idiomas, books, atelieItens, atelieRegistros, treinos: { sessoes, templates, medidas, catalogo },
-      saudeItens, saudeRegistros, leiturasDoOraculo, cuidadosDoBaralho, leiturasDosChakras, astrologia: { dados: dadosDoMapa, nascimento },
+      saudeItens, saudeRegistros, leiturasDoOraculo, cuidadosDoBaralho, ultimaPraticaDosChakras, astrologia: { dados: dadosDoMapa, nascimento },
       caldeirao: { refeicoes, meta: metaAtual, basal },
     };
     const opcoes = { nomes: gravado.nomes, hemisferio: savedHemisphere(), destaqueDoLacos: lerDestaque(), comecoDaSemana: weekStartsOn };
@@ -82,7 +83,7 @@ export function Recados() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tasks, habits, user, metasDoCeu, mares, cofreItens, cofreLancamentos, lacosItens, lacosMomentos, cycleSequences, sequenceMemberships,
     workJobs, workExceptions, workShifts, liceuItens, liceuRegistros, sleepEntries, foodEntries, idiomas, books, atelieItens, atelieRegistros,
-    sessoes, templates, medidas, catalogo, weekStartsOn, saudeItens, saudeRegistros, leiturasDoOraculo, cuidadosDoBaralho, leiturasDosChakras,
+    sessoes, templates, medidas, catalogo, weekStartsOn, saudeItens, saudeRegistros, leiturasDoOraculo, cuidadosDoBaralho, ultimaPraticaDosChakras,
     dadosDoMapa, nascimento, chaveDoCaldeirao, basal, gravado, now]);
 
   const gravar = (proximo: RecadosGravados) => updateUser({ recados: proximo });

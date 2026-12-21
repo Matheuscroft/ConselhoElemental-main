@@ -49,8 +49,8 @@ export interface EstadoDosRecados {
   saudeRegistros?: readonly RegistroDaEnfermaria[];
   leiturasDoOraculo?: readonly Leitura[];
   cuidadosDoBaralho?: readonly CuidadoDoBaralho[];
-  /** Leituras e práticas dos Chakras na mesma lista; as fontes leem só as práticas. */
-  leiturasDosChakras?: readonly unknown[];
+  /** Dos Chakras, só o dia da última prática (ADR-017: nada do chakra nem do estado sai do módulo). */
+  ultimaPraticaDosChakras?: string | null;
   /** Os dados do mapa e a data de nascimento (de onde o app já a tiver: preferência, mapa, Repouso ou Caldeirão). */
   astrologia?: { dados: AstrologiaSettings; nascimento: string | null };
   /** A meta de hoje do Caldeirão, já calculada pelo módulo (o gasto basal vem das medidas dos Treinos). */

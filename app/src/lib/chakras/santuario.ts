@@ -4,6 +4,7 @@
  */
 import { GESTOS } from './chakras';
 import { gestosDoEstado, lerLeiturasDosChakras } from './leitura';
+import { lerPraticasDosChakras } from './praticas';
 
 export interface NoSantuario { titulo: string; detalhe: string }
 
@@ -15,3 +16,6 @@ export function noSantuario(guardado: unknown): NoSantuario {
   // Com dois gestos possíveis, escolher fica para dentro do módulo.
   return gestos.length === 1 ? { titulo: 'Gesto do foco', detalhe: GESTOS[ultima.foco][gestos[0]] } : { titulo: 'Seu foco', detalhe: 'Há um gesto para escolher.' };
 }
+
+/** Para os recados do Santuário (ADR-023): só o dia da última prática, nada do chakra nem do estado. */
+export const diaDaUltimaPratica = (guardado: unknown): string | null => lerPraticasDosChakras(guardado)[0]?.dia ?? null;

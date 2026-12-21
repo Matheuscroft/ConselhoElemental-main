@@ -8,7 +8,7 @@ const out = await build({ stdin: { contents: `export * from './src/lib/recados/t
   export { recadosDaEnfermaria } from './src/lib/recados/fontes/enfermaria'; export { recadosDoAstrolabio } from './src/lib/recados/fontes/astrolabio';
   export { recadosDoOraculo } from './src/lib/recados/fontes/oraculo'; export { recadosDosChakras } from './src/lib/recados/fontes/chakras';
   export { recadosDasDatas } from './src/lib/recados/fontes/datas'; export { recadosDaHidratacao } from './src/lib/recados/fontes/hidratacao';
-  export { somarDias, chaveDoDia } from './src/lib/recados/fontes/comum'; export { retrogradoDaVez } from './src/lib/astrologia/orbitas';
+  export { somarDias, chaveDoDia } from './src/lib/recados/fontes/comum'; export { retrogradoDaVez } from './src/lib/astrologia/orbitas'; export { diaDaUltimaPratica } from './src/lib/chakras/santuario';
   export { SearchMoonPhase } from 'astronomy-engine';`,
   resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
@@ -121,13 +121,15 @@ test('oráculo: a tiragem da Lua nos dias dela e o baralho sem cuidado', () => {
 // ---------- Chakras ----------
 test('chakras: o convite neutro depois de uma semana sem prática', () => {
   const pratica = dia => ({ id: `p-${dia}`, tipo: 'pratica', dia, feitaEm: `${dia}T08:00:00.000Z`, chakra: 'cardiaco', pratica: 'respiracao', minutos: 3 });
-  const lista = lib.recadosDosChakras({ ...vazio(), leiturasDosChakras: [pratica(antes(8))] }, em(HOJE), opcoes());
+  const ultima = (...praticas) => lib.diaDaUltimaPratica(praticas);
+  assert.equal(ultima(pratica(antes(20)), pratica(antes(8))), antes(8));
+  const lista = lib.recadosDosChakras({ ...vazio(), ultimaPraticaDosChakras: ultima(pratica(antes(8))) }, em(HOJE), opcoes());
   assert.equal(lista.length, 1);
   assert.equal(lista[0].tipo, 'cuidado');
   assert.equal(lista[0].titulo, 'Uma pausa para respirar?');
   assert.ok(!/card|respira[cç][aã]o|chakra/i.test(lista[0].apoio));
-  assert.deepEqual(lib.recadosDosChakras({ ...vazio(), leiturasDosChakras: [pratica(antes(3))] }, em(HOJE), opcoes()), []);
-  assert.deepEqual(lib.recadosDosChakras({ ...vazio(), leiturasDosChakras: [] }, em(HOJE), opcoes()), []);
+  assert.deepEqual(lib.recadosDosChakras({ ...vazio(), ultimaPraticaDosChakras: ultima(pratica(antes(3))) }, em(HOJE), opcoes()), []);
+  assert.deepEqual(lib.recadosDosChakras({ ...vazio(), ultimaPraticaDosChakras: ultima() }, em(HOJE), opcoes()), []);
 });
 
 // ---------- Datas ----------
