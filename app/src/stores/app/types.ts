@@ -399,6 +399,8 @@ export interface AppState {
   updateLista: (id: string, entrada: Omit<import('./morada').EntradaDeLista, 'itens'> & { itens: { id?: string; titulo: string }[] }) => void;
   removerLista: (id: string) => void;
   registrarFaxina: (listaId: string, entrada: import('./morada').EntradaDeFaxina) => import('@/lib/morada/tipos').RegistroDeFaxina;
+  registrarUsoDoBem: (bemId: string, entrada: import('./morada').EntradaDeLeitura) => import('@/lib/morada/tipos').RegistroDeLeitura;
+  removerUsoDoBem: (id: string) => void;
   registrarFaxinaRapida: (entrada: import('./morada').EntradaDeRapida) => import('@/lib/morada/tipos').RegistroDeFaxina[];
   removerFaxina: (id: string) => void;
   concluirCicloDaMorada: (habit: Habit, date: Date) => number;

@@ -14,7 +14,7 @@ export function CartaoMorada({ tamanho }: { tamanho: TamanhoCartao }) {
   const hoje = dailyDateKey(new Date());
   const bens = new Map(itens.filter((item): item is Bem => item.kind === 'bem').map(bem => [bem.id, bem]));
   const proximo = proximoCuidado(itens.filter((item): item is Cuidado => item.kind === 'cuidado' && bens.has(item.paiId))
-    .map(cuidado => ({ cuidado, bem: bens.get(cuidado.paiId)!, relogio: relogioDoCuidado(cuidado, diasDoCiclo(habits, cuidado.id), hoje) })));
+    .map(cuidado => ({ cuidado, bem: bens.get(cuidado.paiId)!, relogio: relogioDoCuidado(cuidado, diasDoCiclo(habits, cuidado.id), hoje, { bem: bens.get(cuidado.paiId)!, registros }) })));
   // A faxina do dia: uma lista com ritmo que ainda não foi feita hoje e já passou da hora, ou a mais parada.
   const listas = itens.filter((item): item is Lista => item.kind === 'lista' && !item.arquivado);
   const faxina = listas.map(lista => ({ lista, dias: diasDesdeAFaxina(registros, lista.id, hoje) })).filter(item => item.dias !== 0).sort((a, b) => (b.dias ?? 9999) - (a.dias ?? 9999))[0];

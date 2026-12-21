@@ -3,7 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { diasDoCiclo, relogioDoCuidado } from '@/lib/morada/cuidados';
 import { diasDesdeAFaxina } from '@/lib/morada/registros';
-import type { Cuidado } from '@/lib/morada/tipos';
+import type { Bem, Cuidado } from '@/lib/morada/tipos';
 import { ehCicloDeLista } from '@/stores/app/morada';
 import { useAppStore } from '@/stores/appStore';
 import type { Habit } from '@/types';
@@ -25,8 +25,9 @@ export function MoradaDoCiclo({ habit, date }: { habit: Habit; date: Date }) {
   }
   const cuidado = itens.find((item): item is Cuidado => item.kind === 'cuidado' && item.id === habit.sourceRefId);
   if (!cuidado) return null;
+  const bem = itens.find((item): item is Bem => item.kind === 'bem' && item.id === cuidado.paiId);
   return <div className="morada morada-ciclo">
-    <p>{relogioDoCuidado(cuidado, diasDoCiclo(habits, cuidado.id), hoje).texto}</p>
+    <p>{relogioDoCuidado(cuidado, diasDoCiclo(habits, cuidado.id), hoje, bem ? { bem, registros } : undefined).texto}</p>
     <Link className="ds-elo" to="/morada">Abrir a Morada<ArrowUpRight size={14} aria-hidden="true" /></Link>
   </div>;
 }

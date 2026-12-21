@@ -25,6 +25,7 @@ export const GLIFOS_AREA: Record<string, GlifoAreaDados> = {
   // Disciplina & Rotina
   'area-rotina': { traco: 'M8.5 3.5h7l3.5 17h-14Z M6.3 14.5h11.4 M12 14.5 14.8 6 M14 7.3 14.9 8.3 14 9.3 13.1 8.3Z', nucleo: 'M14 7.3 14.9 8.3 14 9.3 13.1 8.3Z', ornamento: 'M3 20.5h.01 M21 20.5h.01 M12 1.6h.01' },
   // Logística
+  'area-veiculos': { traco: 'M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0-16Z M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5Z M12 4v5.5 M12 14.5V20 M4 12h5.5 M14.5 12H20', nucleo: 'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5Z' },
   'area-logistica': { traco: 'M4 11V9a8 4 0 0 1 16 0v2Z M4 11h16v9H4Z M8 11v9 M16 11v9 M10.8 9.8h2.4v3h-2.4Z', nucleo: 'M10.8 9.8h2.4v3h-2.4Z', ornamento: 'M2.5 22h19' },
   // Mobilidade
   'area-mobilidade': { traco: 'M12 9a2 2 0 1 0 0 4 2 2 0 1 0 0-4Z M12 9V3.5 M10.6 12.4 5 18 M16.9 6.1A7 7 0 0 1 16.9 15.9', nucleo: 'M12 9a2 2 0 1 0 0 4 2 2 0 1 0 0-4Z', ornamento: 'M16.9 15.9h.01 M3 21h.01 M21 21h.01' },

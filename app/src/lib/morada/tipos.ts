@@ -6,6 +6,9 @@
 export const AREA_CASA = 'area-casa';
 export const SUBAREA_LIMPEZA = 'sub-casa-limpeza';
 export const SUBAREA_MANUTENCAO = 'sub-casa-manutencao';
+/** A Garagem (veículos) paga numa área própria de Terra (decisão de Matheus, 21/12/2026). */
+export const AREA_VEICULOS = 'area-veiculos';
+export const SUBAREA_VEICULOS = 'sub-veiculos-manutencao';
 export type Esforco = 1 | 2 | 3 | 4 | 5;
 
 /** Onde a lista de limpeza pode pagar: Limpeza por padrão; Organização ou Jardinagem, se a pessoa quiser. */
@@ -13,18 +16,28 @@ export const SUBAREAS_DA_LISTA = [
   { id: SUBAREA_LIMPEZA, nome: 'Limpeza' }, { id: 'sub-casa-organizacao', nome: 'Organização' }, { id: 'sub-casa-jardinagem', nome: 'Jardinagem' },
 ] as const;
 
-export type TipoDeBem = 'eletrodomestico' | 'ar-condicionado' | 'caixa-dagua' | 'filtro' | 'planta' | 'casa' | 'extintor' | 'outro';
+export type TipoDeBem = 'eletrodomestico' | 'ar-condicionado' | 'caixa-dagua' | 'filtro' | 'planta' | 'casa' | 'extintor' | 'carro' | 'moto' | 'bike' | 'patinete' | 'outro';
+/** O que se mede no bem que anda ou trabalha: quilômetros ou horas de uso. */
+export type UnidadeDeUso = 'km' | 'horas';
+export const TIPOS_DE_VEICULO: readonly TipoDeBem[] = ['carro', 'moto', 'bike', 'patinete'];
+export const ehVeiculo = (tipo: string): boolean => (TIPOS_DE_VEICULO as readonly string[]).includes(tipo);
 export type QuemFez = 'eu' | 'profissional';
 
 /** Um bem: algo que a pessoa tem e cuida. Veículos entram como tipo de bem na fase 3. */
 export interface Bem {
   id: string; kind: 'bem'; nome: string; tipo: TipoDeBem; comodo?: string; marca?: string; modelo?: string; nota?: string; arquivado?: boolean; cadastro: string;
+  /** Se o bem tem prazo por uso: o que se mede. Veículo usa km por padrão. */
+  unidade?: UnidadeDeUso;
 }
 /** Um cuidado: um ciclo "a cada N dias, da última vez" ligado ao bem (`paiId`). */
 export interface Cuidado {
   id: string; kind: 'cuidado'; paiId: string; titulo: string; cadaDias: number;
   /** Quando foi feito pela última vez, antes de usar o app: só alimenta o relógio e a primeira data, não paga nada. */
   ultimaVez?: string; arquivado?: boolean; cadastro: string;
+  /** Prazo por uso: "a cada 10.000 km". Vence pelo que vier primeiro, o tempo (`cadaDias`) ou o uso. */
+  cadaUso?: number;
+  /** A leitura (km ou horas) na última vez, antes de usar o app: só alimenta o relógio. */
+  usoNaUltimaVez?: number;
 }
 /** Um item da lista. `cadaDias` é o ritmo próprio ("vidros a cada 30 dias"); sem ele, o item segue a lista. */
 export interface ItemDaLista { id: string; titulo: string; cadaDias?: number }
@@ -38,14 +51,18 @@ export type ItemDaMorada = Bem | Cuidado | Lista;
 /** Uma conclusão de cuidado: quando, quem fez, quanto custou (em centavos) e a nota. O dia também fica no ciclo; aqui ficam os detalhes. */
 export interface RegistroDeCuidado {
   id: string; kind: 'historico'; paiId: string; dia: string; quem: QuemFez; onde?: string; valor?: number; nota?: string;
+  /** A leitura do bem (km ou horas) quando foi feito: zera a contagem por uso. */
+  uso?: number;
 }
+/** Uma leitura de uso do bem (hodômetro, horas): um por dia (`<bem>:<dia>`). Não paga nada. */
+export interface RegistroDeLeitura { id: string; kind: 'leitura'; paiId: string; dia: string; valor: number }
 /** Uma faxina: o que foi marcado numa lista num dia. `minutos` é o do cronômetro; 0 é "sem cronômetro". `total` é quantos itens a lista tinha. */
 export interface RegistroDeFaxina {
   id: string; kind: 'faxina'; paiId: string; dia: string; minutos: number; marcados: string[]; total: number;
 }
-export type RegistroDaMorada = RegistroDeCuidado | RegistroDeFaxina;
+export type RegistroDaMorada = RegistroDeCuidado | RegistroDeFaxina | RegistroDeLeitura;
 
-export const TIPOS_DE_BEM: readonly { id: TipoDeBem; nome: string; cuidados: readonly { titulo: string; cadaDias: number }[] }[] = [
+export const TIPOS_DE_BEM: readonly { id: TipoDeBem; nome: string; cuidados: readonly { titulo: string; cadaDias: number; cadaUso?: number }[] }[] = [
   { id: 'ar-condicionado', nome: 'Ar-condicionado', cuidados: [{ titulo: 'Limpar o filtro', cadaDias: 90 }, { titulo: 'Manutenção', cadaDias: 365 }] },
   { id: 'caixa-dagua', nome: 'Caixa d’água', cuidados: [{ titulo: 'Limpar a caixa d’água', cadaDias: 180 }] },
   { id: 'filtro', nome: 'Filtro de água', cuidados: [{ titulo: 'Trocar o refil', cadaDias: 180 }] },
@@ -53,6 +70,10 @@ export const TIPOS_DE_BEM: readonly { id: TipoDeBem; nome: string; cuidados: rea
   { id: 'eletrodomestico', nome: 'Eletrodoméstico', cuidados: [{ titulo: 'Limpeza e conferência', cadaDias: 180 }] },
   { id: 'planta', nome: 'Planta', cuidados: [{ titulo: 'Adubar', cadaDias: 60 }] },
   { id: 'casa', nome: 'Casa', cuidados: [{ titulo: 'Revisão geral', cadaDias: 365 }] },
+  { id: 'carro', nome: 'Carro', cuidados: [{ titulo: 'Trocar o óleo', cadaDias: 365, cadaUso: 10000 }, { titulo: 'Rodízio e calibragem dos pneus', cadaDias: 180, cadaUso: 10000 }, { titulo: 'Revisão', cadaDias: 365, cadaUso: 10000 }, { titulo: 'Conferir os freios', cadaDias: 365, cadaUso: 20000 }] },
+  { id: 'moto', nome: 'Moto', cuidados: [{ titulo: 'Trocar o óleo', cadaDias: 180, cadaUso: 3000 }, { titulo: 'Lubrificar a corrente', cadaDias: 30, cadaUso: 1000 }, { titulo: 'Revisão', cadaDias: 365, cadaUso: 10000 }] },
+  { id: 'bike', nome: 'Bike', cuidados: [{ titulo: 'Lubrificar a corrente', cadaDias: 60, cadaUso: 300 }, { titulo: 'Calibrar os pneus', cadaDias: 14 }, { titulo: 'Revisão geral', cadaDias: 365 }] },
+  { id: 'patinete', nome: 'Patinete', cuidados: [{ titulo: 'Calibrar os pneus', cadaDias: 30 }, { titulo: 'Revisão', cadaDias: 180 }] },
   { id: 'outro', nome: 'Outro', cuidados: [] },
 ];
 export const tipoDeBem = (id: string) => TIPOS_DE_BEM.find(tipo => tipo.id === id) ?? TIPOS_DE_BEM[TIPOS_DE_BEM.length - 1];

@@ -22,15 +22,19 @@ export const recadosDaMorada: FonteDeRecados = (estado, agora, { nomes }) => {
 
   const vencendo = itens.flatMap(item => {
     if (item.kind !== 'cuidado' || item.arquivado || !bens.has((item as Cuidado).paiId)) return [];
-    const cuidado = item as Cuidado, relogio = relogioDoCuidado(cuidado, diasDoCiclo(estado.habits, cuidado.id), hoje);
-    return relogio.emDias !== null && relogio.proximo && relogio.emDias <= CUIDADO_AVISA_EM_DIAS ? [{ cuidado, bem: bens.get(cuidado.paiId)!, emDias: relogio.emDias, proximo: relogio.proximo }] : [];
+    const cuidado = item as Cuidado, bem = bens.get(cuidado.paiId)!, relogio = relogioDoCuidado(cuidado, diasDoCiclo(estado.habits, cuidado.id), hoje, { bem, registros });
+    // Vence pelo tempo (até 7 dias) ou pelo uso (perto do limite ou já passou): o que vier primeiro.
+    const pelaData = relogio.emDias !== null && relogio.emDias <= CUIDADO_AVISA_EM_DIAS, peloUso = relogio.uso?.estado === 'perto' || relogio.uso?.estado === 'atrasado';
+    if (!relogio.chave || !(pelaData || peloUso)) return [];
+    const frase = relogio.vencePor === 'uso' && relogio.uso ? relogio.uso.texto.split(' · ')[0].toLowerCase() : null;
+    return [{ cuidado, bem, emDias: relogio.emDias ?? CUIDADO_AVISA_EM_DIAS, proximo: relogio.chave, frase }];
   }).sort((a, b) => a.emDias - b.emDias);
   if (vencendo.length) {
     const [primeiro] = vencendo, um = vencendo.length === 1, atrasado = primeiro.emDias < 0;
     recados.push({
       id: `morada:cuidados:${vencendo.map(({ cuidado, proximo }) => `${cuidado.id}@${proximo}`).join(',')}`, modulo: 'morada', tipo: 'atencao', peso: 30 - Math.min(Math.max(primeiro.emDias, -10), 20),
       titulo: um
-        ? (nomes ? `${primeiro.cuidado.titulo} · ${primeiro.bem.nome}: ${atrasado ? 'passou do ponto' : `vence ${quando(primeiro.emDias)}`}` : `Um cuidado da casa ${atrasado ? 'passou do ponto' : `vence ${quando(primeiro.emDias)}`}`)
+        ? (nomes ? `${primeiro.cuidado.titulo} · ${primeiro.bem.nome}: ${primeiro.frase ?? (atrasado ? 'passou do ponto' : `vence ${quando(primeiro.emDias)}`)}` : `Um cuidado da casa ${atrasado ? 'passou do ponto' : primeiro.frase ? 'está perto de vencer' : `vence ${quando(primeiro.emDias)}`}`)
         : (nomes ? `${vencendo.length} cuidados da casa para fazer` : 'Cuidados da casa vencem em breve'),
       apoio: um ? 'Fez? Conte como foi' : nomes ? nomesCurtos(vencendo.map(({ cuidado }) => cuidado.titulo)) : undefined,
       acao: { rotulo: 'Ver cuidados', rota: '/morada' }, dispensar: { dias: 2 }, maisTarde: { dias: 1 },

@@ -23,6 +23,9 @@ O catálogo já tem a área **Terra › Casa & Ambiente** (`area-casa`), com as 
 5. **Regras das listas** (21/12/2026): uma faxina paga por dia por lista, com a régua aplicada uma vez sobre os minutos do dia e cada item pagando no máximo uma vez no dia; trava de no máximo 1 item pago a cada 2 minutos cronometrados; teto por esforço do capítulo 02 §2.4 sobre o total.
 6. **Cuidados dos bens** (21/12/2026): base 5, igual para "eu" e "profissional".
 7. **Fase 1** (21/12/2026): listas e bens juntos. Veículos como subárea de Logística ou área própria, e o nome Estábulo, só na fase 3.
+8. **Faxina rápida e rodízio** (21/12/2026, fase 2): a rápida vira uma faxina em cada lista, com os minutos repartidos pelos itens; o rodízio é um limite de 2 itens longos por faxina.
+9. **Garagem e Veículos** (21/12/2026, fase 3): a seção dos veículos se chama **Garagem** (não Estábulo) e os veículos pagam numa **área própria**, Terra › Veículos (`area-veiculos`), com as subáreas Manutenção e Documentos. A leitura anterior (Logística › Veículos) e o nome Estábulo ficam descartados.
+10. **Fase 3 em duas entregas** (21/12/2026): **3a** (Garagem, leituras de uso e prazo por km ou horas, "o que vier primeiro") e **3b** (km do Treinos para a bike, documentos como encargos e custo com o Cofre).
 
 ## Princípios
 
@@ -158,7 +161,7 @@ O app guarda em duas listas (`moradaItens` e `moradaRegistros`), como o Ateliê 
 | `home_items` | `lista` | Lista: título, cômodo, subárea, esforço, itens (título e id), ritmo opcional; o ciclo é o `morada-lista-<id>` |
 | `home_records` | `historico` | Detalhe de um cuidado feito: dia, quem fez, lugar, valor em centavos, nota (id `<cuidado>:<dia>`) |
 | `home_records` | `faxina` | Faxina: lista, dia, minutos do cronômetro (0 = sem), itens marcados |
-| (fase 3) | `leitura` | Leitura de uso: bem, data, valor (km ou horas) |
+| `home_records` | `leitura` | Leitura de uso (fase 3a): bem (`parent_id`), dia, valor em km ou horas (id `<bem>:<dia>`) |
 
 O SQL está em `supabase/migrations/20261221120000_sync_morada.sql` (duas tabelas, as mesmas colunas e proteções das outras, e a lista de `progress_sync.tables()` ampliada sem tirar nenhuma). Foi rodado num banco local nos testes de `tests/morada/`; **só vai ao servidor depois do sim de Matheus**.
 
@@ -181,21 +184,28 @@ O ciclo de uma lista tem a conclusão do dia **calculada a partir das faxinas** 
 - **Pontos:** nada muda. O ritmo só diz o que aparece; quem paga é a conta B, como na fase 1. A rápida grava uma faxina por lista (`registrarFaxinaRapida`), e o que a lista já pagou no dia não paga de novo.
 - **Tela:** "Tenho 15 minutos" na aba Faxina, com um cronômetro só; a rápida em andamento também fica no aparelho.
 
+## O que a fase 3a entrega
+
+- **Garagem:** aba da Morada com os veículos (carro, moto, bike, patinete), que medem **km** por padrão. Modelos de cuidados por tipo, com tempo e uso (óleo do carro: 365 dias ou 10.000 km; corrente da bike: 60 dias ou 300 km). Qualquer outro bem pode medir **horas** (ou km) se a pessoa quiser.
+- **Área:** o cuidado de veículo paga na subárea Veículos › Manutenção; o da casa segue em Casa & Ambiente › Manutenção. Mudar o tipo do bem muda a área dali para frente. A base é a mesma, 5, e nenhuma regra de pontos mudou.
+- **Leitura de uso** (`leitura`, uma por dia, a última vale): "Anotar km" no bem, ou o campo de leitura no "Fiz". Leitura não paga nada. O uso por dia vem das últimas 6 leituras (precisa de duas, em dias diferentes, com uso que cresce).
+- **Prazo por uso:** o cuidado ganha `cadaUso` e vence **pelo que vier primeiro**, o tempo ou o uso. A contagem parte da leitura da última vez: a do último "Fiz" que a trouxe ou a que a pessoa informou no cuidado (`usoNaUltimaVez`); sem ela, o app pede o km. "Perto" é faltar menos de 10% do intervalo ou ~7 dias pelo ritmo de uso.
+- **Relógio, Santuário e recados** usam o mesmo `relogioDoCuidado`, agora com as duas frases e a ocorrência no id do recado (`@uso:<limite>`): "Trocar o óleo · Carro: faltam 300 km".
+- **Fica para a 3b:** o vencimento por uso ainda **não** vira encargo na lista do dia (o ciclo segue pelo tempo), porque isso pede um desenho com o motor dos Ciclos; avisa pelo cartão, pelo "Próximo cuidado" e pelos recados.
+
 ## Fases
 
 0. **Decisões** — tomadas por Matheus em 21/12/2026, salvo a área de Veículos e o nome Estábulo (fase 3).
 1. **Base (construída; publica depois do sim do SQL)** — listas de limpeza com cronômetro e a conta B, modelos por cômodo, bens com cuidados por tempo e histórico, cartão no Santuário.
 2. **Faxina por cômodo (construída)** — ritmo por item, rodízio por limite, faxina rápida de 15 minutos.
-3. **Estábulo e uso** — subárea Veículos, prazo por km e horas, leituras, km vindos do Treinos, documentos e custo com o Cofre.
+3. **Garagem e uso** — **3a (construída):** área Veículos, Garagem, leituras e prazo por km ou horas. **3b:** km vindos do Treinos, documentos (IPVA, seguro) como encargos, custo com o Cofre e o vencimento por uso na lista do dia.
 4. **Inventário** — foto da nota fiscal, garantia com data, manual por link.
 
 ## Decisões em aberto (Matheus)
 
-Decididos em 21/12/2026: as regras das listas, a base 5 dos cuidados e a fase 1 (decisões 5 a 7). Faltam, para a fase 3:
+Decididos em 21/12/2026: as regras das listas, a base 5 dos cuidados, a fase 1 e a fase 2 (decisões 5 a 8), o nome Garagem e a área própria de Veículos (decisão 9). Falta:
 
-1. **Nome da seção dos veículos:** Estábulo (sugestão). O módulo já se chama Morada (decisão 4).
-2. **Área de Veículos:** subárea Terra › Logística › Veículos (leitura deste ADR) ou área própria.
-3. **Cronômetro sem item pago:** confirmar a leitura do código descrita em "Pontuação" (a parte do tempo só vale com ao menos um item pago).
+1. **Cronômetro sem item pago:** confirmar a leitura do código descrita em "Pontuação" (a parte do tempo só vale com ao menos um item pago).
 
 ## Fora do escopo
 

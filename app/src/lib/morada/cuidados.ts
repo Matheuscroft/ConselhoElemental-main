@@ -5,6 +5,7 @@
  */
 import { relogioDaUltimaVez, somarDias, type RelogioDaUltimaVez } from '../temporal/ultima-vez';
 import type { Habit } from '@/types';
+import { vencimentoPorUso, type VencimentoPorUso } from './uso';
 import { idDoCicloDoCuidado, type Bem, type Cuidado, type QuemFez, type RegistroDaMorada, type RegistroDeCuidado } from './tipos';
 
 export interface LinhaDoHistorico { dia: string; quem: QuemFez; onde?: string; valor?: number; nota?: string; /** A pessoa contou os detalhes. */ detalhado: boolean }
@@ -21,8 +22,29 @@ export const diasDoCuidado = (cuidado: Pick<Cuidado, 'ultimaVez'>, doCiclo: read
 export const primeiraDoCuidado = (cuidado: Pick<Cuidado, 'ultimaVez' | 'cadaDias' | 'cadastro'>): string =>
   cuidado.ultimaVez ? somarDias(cuidado.ultimaVez, cuidado.cadaDias) : cuidado.cadastro;
 
-export function relogioDoCuidado(cuidado: Cuidado, doCiclo: readonly string[], hoje: string): RelogioDaUltimaVez {
-  return relogioDaUltimaVez(diasDoCuidado(cuidado, doCiclo), cuidado.cadaDias, hoje, primeiraDoCuidado(cuidado));
+/** O relógio do cuidado: o do tempo e, se o cuidado tem prazo por uso, o do uso; vale o que vier primeiro. */
+export interface RelogioDoCuidado extends RelogioDaUltimaVez {
+  uso: VencimentoPorUso | null;
+  /** O que está mandando agora: o prazo do tempo ou o do uso. */
+  vencePor: 'tempo' | 'uso';
+  /** Identifica a ocorrência (a data que vence, ou a leitura em que vence): para o id do recado. */
+  chave: string | null;
+}
+export interface ContextoDeUso { bem: Pick<Bem, 'id' | 'unidade'>; registros: readonly RegistroDaMorada[] }
+
+/**
+ * Sem o `contexto` (ou sem prazo por uso) é o relógio de sempre. Com ele, o uso entra: vence o que vier primeiro, e o texto traz
+ * as duas frases ("Último há 84 dias · próximo por volta do dia 26 · Faltam 1.200 km").
+ */
+export function relogioDoCuidado(cuidado: Cuidado, doCiclo: readonly string[], hoje: string, contexto?: ContextoDeUso): RelogioDoCuidado {
+  const base = relogioDaUltimaVez(diasDoCuidado(cuidado, doCiclo), cuidado.cadaDias, hoje, primeiraDoCuidado(cuidado));
+  const uso = cuidado.cadaUso && contexto ? vencimentoPorUso(cuidado, contexto.bem, contexto.registros, hoje) : null;
+  if (!uso || uso.estado === 'sem-leitura') return { ...base, uso, vencePor: 'tempo', chave: base.proximo, texto: uso?.texto ? `${base.texto} · ${uso.texto}` : base.texto };
+  const usoManda = (uso.emDias !== null && (base.emDias === null || uso.emDias < base.emDias)) || (uso.estado === 'perto' && uso.emDias === null && (base.emDias === null || base.emDias > 7));
+  const texto = `${base.texto} · ${uso.texto}`;
+  if (!usoManda) return { ...base, uso, vencePor: 'tempo', chave: base.proximo, texto };
+  const emDias = uso.emDias, estado = uso.estado === 'atrasado' ? 'atrasado' as const : emDias === 0 ? 'hoje' as const : 'em-dia' as const;
+  return { ...base, estado, emDias, atraso: emDias !== null && emDias < 0 ? -emDias : 0, uso, vencePor: 'uso', chave: `uso:${uso.limite}`, texto };
 }
 
 /** O histórico do cuidado, do mais novo para o mais antigo. A conclusão sem detalhes entra como "eu". */
@@ -35,7 +57,7 @@ export function historicoDoCuidado(cuidado: Pick<Cuidado, 'id'>, doCiclo: readon
   return linhas.sort((a, b) => a.dia < b.dia ? 1 : -1);
 }
 
-export interface CuidadoComRelogio { cuidado: Cuidado; bem: Bem; relogio: RelogioDaUltimaVez }
+export interface CuidadoComRelogio { cuidado: Cuidado; bem: Bem; relogio: RelogioDaUltimaVez | RelogioDoCuidado }
 
 /** O cuidado que vence primeiro (o mais atrasado, depois o mais perto), entre os não arquivados. */
 export function proximoCuidado(lista: readonly CuidadoComRelogio[]): CuidadoComRelogio | null {
