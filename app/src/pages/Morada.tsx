@@ -7,37 +7,38 @@ import { Bens } from '@/components/morada/Bens';
 import { Faxina } from '@/components/morada/Faxina';
 import { Abas } from '@/components/ui/Abas';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
-import { diasDoCiclo, proximoCuidado, relogioDoCuidado } from '@/lib/morada/cuidados';
+import { contextoDeUso, diasDoCiclo, proximoCuidado, relogioDoCuidado } from '@/lib/morada/cuidados';
+import { usePedaladas } from '@/components/morada/usePedaladas';
 import { AREA_CASA, type Bem, type Cuidado } from '@/lib/morada/tipos';
 import { useAppStore } from '@/stores/appStore';
 import './liceu.css';
 import './morada.css';
 
-type AbaDaMorada = 'faxina' | 'bens';
-const ABAS: ReadonlyArray<{ id: AbaDaMorada; rotulo: string }> = [{ id: 'faxina', rotulo: 'Faxina' }, { id: 'bens', rotulo: 'Bens' }];
+type AbaDaMorada = 'faxina' | 'bens' | 'garagem';
+const ABAS: ReadonlyArray<{ id: AbaDaMorada; rotulo: string }> = [{ id: 'faxina', rotulo: 'Faxina' }, { id: 'bens', rotulo: 'Bens' }, { id: 'garagem', rotulo: 'Garagem' }];
 
 /**
- * A Morada (ADR-026, fase 1): a casa e o que a pessoa tem. Faxina por padrão (listas de limpeza com cronômetro) e Bens, com os
- * cuidados "a cada N dias, da última vez" e o histórico. Veículos entram como tipo de bem na fase 3.
+ * A Morada (ADR-026): a casa e o que a pessoa tem. Faxina por padrão (listas de limpeza com cronômetro), Bens, com os cuidados
+ * "a cada N dias, da última vez" e o histórico, e a Garagem, com os veículos, as leituras de km e o prazo por uso.
  */
 export function Morada() {
   const [params] = useSearchParams();
   const listaPedida = params.get('lista') ?? undefined;
   const [aba, setAba] = useState<AbaDaMorada>('faxina');
-  const itens = useAppStore(state => state.moradaItens), habits = useAppStore(state => state.habits);
+  const itens = useAppStore(state => state.moradaItens), habits = useAppStore(state => state.habits), registros = useAppStore(state => state.moradaRegistros), pedaladas = usePedaladas(true);
   const hoje = dailyDateKey(new Date());
   const proximo = useMemo(() => {
     const bens = new Map(itens.filter((item): item is Bem => item.kind === 'bem').map(bem => [bem.id, bem]));
     return proximoCuidado(itens.filter((item): item is Cuidado => item.kind === 'cuidado' && bens.has(item.paiId))
-      .map(cuidado => ({ cuidado, bem: bens.get(cuidado.paiId)!, relogio: relogioDoCuidado(cuidado, diasDoCiclo(habits, cuidado.id), hoje) })));
-  }, [itens, habits, hoje]);
+      .map(cuidado => ({ cuidado, bem: bens.get(cuidado.paiId)!, relogio: relogioDoCuidado(cuidado, diasDoCiclo(habits, cuidado.id), hoje, contextoDeUso(bens.get(cuidado.paiId)!, itens, registros, pedaladas)) })));
+  }, [itens, habits, registros, pedaladas, hoje]);
 
   return <AppLayout>
     <div className="elemental-system liceu morada">
       <nav className="ds-trilha" aria-label="Navegação da Morada"><Link className="ds-elo" to={areaHref('terra', AREA_CASA)}><ArrowLeft size={16} aria-hidden="true" />Casa &amp; Ambiente</Link></nav>
       <header className="ds-topo-guia">
         <h1>Morada</h1>
-        <p>A casa e o que você tem: faxina, bens e cuidados.</p>
+        <p>A casa e o que você tem: faxina, bens, cuidados e a garagem.</p>
       </header>
       {proximo && <section className="ds-moldura" aria-labelledby="morada-proximo">
         <h2 id="morada-proximo" className="ds-titulo-ornado">Próximo cuidado</h2>
@@ -45,7 +46,7 @@ export function Morada() {
       </section>}
       <Abas abas={ABAS} ativa={aba} aoMudar={setAba} rotulo="Seções da Morada" base="morada" />
       <div role="tabpanel" id="morada-painel" aria-labelledby={`morada-aba-${aba}`}>
-        {aba === 'faxina' ? <Faxina aberta={listaPedida} /> : <Bens />}
+        {aba === 'faxina' ? <Faxina aberta={listaPedida} /> : <Bens garagem={aba === 'garagem'} />}
       </div>
     </div>
   </AppLayout>;

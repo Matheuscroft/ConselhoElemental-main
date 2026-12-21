@@ -3,7 +3,9 @@
  * faxina que está parada há semanas (convite). O nome do bem e da lista segue "Nomes nos recados". Só lê o módulo; não conclui
  * nada nem pontua. Puro.
  */
-import { diasDoCiclo, relogioDoCuidado } from '@/lib/morada/cuidados';
+import { contextoDeUso, diasDoCiclo, relogioDoCuidado } from '@/lib/morada/cuidados';
+import { pedaladasDoTreino } from '@/lib/morada/pedaladas';
+import { situacaoDoDocumento } from '@/lib/morada/documentos';
 import { diasDesdeAFaxina } from '@/lib/morada/registros';
 import type { Bem, Cuidado, Lista } from '@/lib/morada/tipos';
 import type { Recado } from '../tipos';
@@ -18,22 +20,45 @@ export const recadosDaMorada: FonteDeRecados = (estado, agora, { nomes }) => {
   const itens = estado.moradaItens ?? [], registros = estado.moradaRegistros ?? [];
   if (!itens.length) return [];
   const hoje = chaveDoDia(agora), recados: Recado[] = [];
+  const pedaladas = pedaladasDoTreino(estado.treinos?.sessoes);
   const bens = new Map(itens.filter((item): item is Bem => item.kind === 'bem' && !item.arquivado).map(bem => [bem.id, bem]));
 
   const vencendo = itens.flatMap(item => {
     if (item.kind !== 'cuidado' || item.arquivado || !bens.has((item as Cuidado).paiId)) return [];
-    const cuidado = item as Cuidado, relogio = relogioDoCuidado(cuidado, diasDoCiclo(estado.habits, cuidado.id), hoje);
-    return relogio.emDias !== null && relogio.proximo && relogio.emDias <= CUIDADO_AVISA_EM_DIAS ? [{ cuidado, bem: bens.get(cuidado.paiId)!, emDias: relogio.emDias, proximo: relogio.proximo }] : [];
+    const cuidado = item as Cuidado, bem = bens.get(cuidado.paiId)!, relogio = relogioDoCuidado(cuidado, diasDoCiclo(estado.habits, cuidado.id), hoje, contextoDeUso(bem, itens, registros, pedaladas));
+    // Vence pelo tempo (até 7 dias) ou pelo uso (perto do limite ou já passou): o que vier primeiro.
+    const pelaData = relogio.emDias !== null && relogio.emDias <= CUIDADO_AVISA_EM_DIAS, peloUso = relogio.uso?.estado === 'perto' || relogio.uso?.estado === 'atrasado';
+    if (!relogio.chave || !(pelaData || peloUso)) return [];
+    const frase = relogio.vencePor === 'uso' && relogio.uso ? relogio.uso.texto.split(' · ')[0].toLowerCase() : null;
+    return [{ cuidado, bem, emDias: relogio.emDias ?? CUIDADO_AVISA_EM_DIAS, proximo: relogio.chave, frase }];
   }).sort((a, b) => a.emDias - b.emDias);
   if (vencendo.length) {
     const [primeiro] = vencendo, um = vencendo.length === 1, atrasado = primeiro.emDias < 0;
     recados.push({
       id: `morada:cuidados:${vencendo.map(({ cuidado, proximo }) => `${cuidado.id}@${proximo}`).join(',')}`, modulo: 'morada', tipo: 'atencao', peso: 30 - Math.min(Math.max(primeiro.emDias, -10), 20),
       titulo: um
-        ? (nomes ? `${primeiro.cuidado.titulo} · ${primeiro.bem.nome}: ${atrasado ? 'passou do ponto' : `vence ${quando(primeiro.emDias)}`}` : `Um cuidado da casa ${atrasado ? 'passou do ponto' : `vence ${quando(primeiro.emDias)}`}`)
+        ? (nomes ? `${primeiro.cuidado.titulo} · ${primeiro.bem.nome}: ${primeiro.frase ?? (atrasado ? 'passou do ponto' : `vence ${quando(primeiro.emDias)}`)}` : `Um cuidado da casa ${atrasado ? 'passou do ponto' : primeiro.frase ? 'está perto de vencer' : `vence ${quando(primeiro.emDias)}`}`)
         : (nomes ? `${vencendo.length} cuidados da casa para fazer` : 'Cuidados da casa vencem em breve'),
       apoio: um ? 'Fez? Conte como foi' : nomes ? nomesCurtos(vencendo.map(({ cuidado }) => cuidado.titulo)) : undefined,
       acao: { rotulo: 'Ver cuidados', rota: '/morada' }, dispensar: { dias: 2 }, maisTarde: { dias: 1 },
+    });
+  }
+
+  // Os documentos do veículo (IPVA, seguro...): o encargo aberto que vence em até 7 dias ou já passou. O Encargos cuida do dia; isto avisa antes.
+  const docs = itens.flatMap(item => {
+    if (item.kind !== 'documento' || item.arquivado || !bens.has(item.paiId)) return [];
+    const situacao = situacaoDoDocumento(item, estado.tasks ?? [], hoje);
+    return situacao.estado === 'aberto' && situacao.emDias !== null && situacao.vence && situacao.emDias <= CUIDADO_AVISA_EM_DIAS ? [{ documento: item, bem: bens.get(item.paiId)!, emDias: situacao.emDias, vence: situacao.vence }] : [];
+  }).sort((a, b) => a.emDias - b.emDias);
+  if (docs.length) {
+    const [primeiro] = docs, um = docs.length === 1, atrasado = primeiro.emDias < 0;
+    recados.push({
+      id: `morada:documentos:${docs.map(({ documento, vence }) => `${documento.id}@${vence}`).join(',')}`, modulo: 'morada', tipo: 'atencao', peso: 32 - Math.min(Math.max(primeiro.emDias, -10), 20),
+      titulo: um
+        ? (nomes ? `${primeiro.documento.titulo} · ${primeiro.bem.nome}: ${atrasado ? 'venceu' : `vence ${quando(primeiro.emDias)}`}` : `Um documento ${atrasado ? 'venceu' : `vence ${quando(primeiro.emDias)}`}`)
+        : (nomes ? `${docs.length} documentos para pagar` : 'Documentos vencem em breve'),
+      apoio: !um && nomes ? nomesCurtos(docs.map(({ documento }) => documento.titulo)) : undefined,
+      acao: { rotulo: 'Ver a Garagem', rota: '/morada' }, dispensar: { dias: 2 }, maisTarde: { dias: 1 },
     });
   }
 

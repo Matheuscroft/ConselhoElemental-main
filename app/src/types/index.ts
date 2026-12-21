@@ -105,6 +105,11 @@ export interface RecurrenceConfig {
    * creatina that lasts 30 days). Never "of a day": it waits in the list until done, outside the Harmonia.
    */
   fromLast?: boolean;
+  /**
+   * Só com `fromLast`: um dia em que o ciclo já deve aparecer, mesmo antes de "última vez + N" (Morada: o cuidado que venceu
+   * pelo uso, em km ou horas). Vale só depois da última conclusão; passou a conclusão, o prazo volta a ser o de N dias.
+   */
+  dueBy?: string;
 }
 export type DayPeriod = 'madrugada' | 'manha' | 'tarde' | 'noite';
 

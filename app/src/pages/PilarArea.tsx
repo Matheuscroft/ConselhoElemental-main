@@ -131,7 +131,7 @@ function DomainWorkspace({ elementId, areaId }: { elementId?: string; areaId?: s
         // Ateliê (ADR-022): as artes do ateliê; Produção de conteúdo fica fora.
         const isAtelieSubarea = subarea.id.startsWith('sub-arte-') && subarea.id !== 'sub-arte-conteudo';
         // Morada (ADR-026): a limpeza e a manutenção da casa; Organização, Reforma, Decoração e Jardinagem seguem só como áreas.
-        const isMoradaSubarea = subarea.id === 'sub-casa-limpeza' || subarea.id === 'sub-casa-manutencao';
+        const isMoradaSubarea = subarea.id === 'sub-casa-limpeza' || subarea.id === 'sub-casa-manutencao' || subarea.id === 'sub-veiculos-manutencao';
         const dedicatedPath = isMoradaSubarea ? '/morada' : isEnfermariaSubarea ? '/enfermaria' : isLacosSubarea ? '/lacos' : isAtelieSubarea ? '/atelie' : isOraculoSubarea ? '/oraculo' : isChakrasSubarea ? '/chakras' : isCaldeiraoSubarea ? '/caldeirao' : isRepousoSubarea ? '/repouso' : isOficioSubarea ? '/oficio' : isMareSubarea ? '/mare' : isLivrosSubarea ? '/biblioteca' : isIdiomasSubarea ? '/idiomas' : isBoticaSubarea ? '/botica' : isYogaSubarea ? '/dominios/yoga' : isCalisteniaSubarea ? '/dominios/calistenia' : isHidratacaoSubarea ? '/hidratacao' : null;
         const linkedTaskCount = tasks.filter((task) =>
           task.subareaId === subarea.id ||

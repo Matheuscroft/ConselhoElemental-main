@@ -116,6 +116,20 @@ export const AREAS_WITH_SUBAREAS: Area[] = [
     isCustom: false,
   },
   {
+    id: 'area-veiculos',
+    name: 'Veículos',
+    description: 'Carro, moto, bike e patinete: cuidados, revisões e uso',
+    elementId: 'terra',
+    color: '#4F7F7A',
+    parentId: null,
+    subareas: [
+      { id: 'sub-veiculos-manutencao', name: 'Manutenção', description: '', elementId: 'terra', color: '#4F7F7A', parentId: 'area-veiculos', subareas: [], isUserSelected: false, isCustom: false },
+      { id: 'sub-veiculos-documentos', name: 'Documentos', description: '', elementId: 'terra', color: '#4F7F7A', parentId: 'area-veiculos', subareas: [], isUserSelected: false, isCustom: false },
+    ],
+    isUserSelected: false,
+    isCustom: false,
+  },
+  {
     id: 'area-rotina',
     name: 'Disciplina & Rotina',
     description: 'Hábitos diários e estrutura de tempo',
