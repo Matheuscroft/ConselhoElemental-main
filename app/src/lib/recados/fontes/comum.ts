@@ -11,6 +11,10 @@ import type { Livro } from '@/lib/leitura/livros';
 import type { ItemDoLiceu, RegistroDoLiceu } from '@/lib/liceu/tipos';
 import type { Excecao, Oficio, TurnoRegistrado } from '@/lib/oficio/jornada';
 import type { RegistroDeSono } from '@/lib/repouso/noites';
+import type { AstrologiaSettings } from '@/lib/astrologia/nascimento';
+import type { ItemDaEnfermaria, RegistroDaEnfermaria } from '@/lib/enfermaria/tipos';
+import type { CuidadoDoBaralho } from '@/lib/oraculo/cuidado';
+import type { Leitura } from '@/lib/oraculo/leitura';
 import type { Habit, Task, User } from '@/types';
 import type { BodyMeasurement, Exercise, NativeWorkoutSession, WorkoutTemplate } from '@/types/workout';
 import type { Recado } from '../tipos';
@@ -41,6 +45,14 @@ export interface EstadoDosRecados {
   treinos?: { sessoes: readonly NativeWorkoutSession[]; templates: readonly WorkoutTemplate[]; medidas: readonly BodyMeasurement[]; catalogo: readonly Exercise[] };
   sleepEntries?: readonly RegistroDeSono[];
   foodEntries?: readonly LancamentoDoCaldeirao[];
+  saudeItens?: readonly ItemDaEnfermaria[];
+  saudeRegistros?: readonly RegistroDaEnfermaria[];
+  leiturasDoOraculo?: readonly Leitura[];
+  cuidadosDoBaralho?: readonly CuidadoDoBaralho[];
+  /** Leituras e práticas dos Chakras na mesma lista; as fontes leem só as práticas. */
+  leiturasDosChakras?: readonly unknown[];
+  /** Os dados do mapa e a data de nascimento (de onde o app já a tiver: preferência, mapa, Repouso ou Caldeirão). */
+  astrologia?: { dados: AstrologiaSettings; nascimento: string | null };
   /** A meta de hoje do Caldeirão, já calculada pelo módulo (o gasto basal vem das medidas dos Treinos). */
   caldeirao?: { refeicoes: readonly Refeicao[]; meta: Meta | null; basal: number | null };
 }

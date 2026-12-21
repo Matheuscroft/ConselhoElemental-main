@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { BedDouble, BookOpen, Briefcase, CookingPot, Droplet, Dumbbell, GraduationCap, HeartHandshake, Languages, MoonStar, Palette, ScrollText, Settings2, Sparkles, Vault, Waves, X, type LucideIcon } from 'lucide-react';
+import { BedDouble, BookOpen, Briefcase, CalendarHeart, CookingPot, Flower2, Orbit, Stethoscope, WandSparkles, Droplet, Dumbbell, GraduationCap, HeartHandshake, Languages, MoonStar, Palette, ScrollText, Settings2, Sparkles, Vault, Waves, X, type LucideIcon } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { SigiloBotica } from '@/components/botica/SigiloBotica';
+import { useAstrologia } from '@/components/astrologia/useAstrologia';
 import { useCaldeirao } from '@/components/caldeirao/useCaldeirao';
 import { lerDestaque } from '@/components/lacos/comum';
 import { savedHemisphere } from '@/components/temporal/celestial/useHemisphereView';
@@ -24,6 +25,7 @@ const VOO_MS = 220;
 const ICONES: Record<Exclude<ModuloDeRecado, 'botica'>, LucideIcon> = {
   nucleo: ScrollText, metas: MoonStar, mare: Waves, repouso: BedDouble, hidratacao: Droplet, alimentacao: CookingPot, cofre: Vault, lacos: HeartHandshake,
   treino: Dumbbell, oficio: Briefcase, liceu: GraduationCap, idiomas: Languages, leitura: BookOpen, atelie: Palette,
+  enfermaria: Stethoscope, astrolabio: Orbit, oraculo: WandSparkles, chakras: Flower2, datas: CalendarHeart,
 };
 const nomeDo = (modulo: ModuloDeRecado) => MODULOS_DE_RECADO.find(item => item.id === modulo)?.nome ?? '';
 
@@ -54,6 +56,10 @@ export function Recados() {
   const sessoes = useWorkoutStore(s => s.nativeHistory), templates = useWorkoutStore(s => s.templates);
   const medidas = useWorkoutStore(s => s.bodyMeasurements), catalogo = useWorkoutStore(s => s.nativeCatalog);
   const { weekStartsOn } = useWeekStartsOnPreference();
+  const saudeItens = useAppStore(s => s.saudeItens), saudeRegistros = useAppStore(s => s.saudeRegistros);
+  const leiturasDoOraculo = useAppStore(s => s.leiturasDoOraculo), cuidadosDoBaralho = useAppStore(s => s.cuidadosDoBaralho);
+  const leiturasDosChakras = useAppStore(s => s.leiturasDosChakras);
+  const { dados: dadosDoMapa, nascimento } = useAstrologia();
   const { refeicoes, metaAtual, resultado } = useCaldeirao();
   const basal = resultado.meta?.basal ?? null;
   const chaveDoCaldeirao = JSON.stringify([refeicoes, metaAtual]);
@@ -67,6 +73,7 @@ export function Recados() {
       tasks, habits, user, metasDoCeu, mares, cofreItens, cofreLancamentos, lacosItens, lacosMomentos,
       cycleSequences, sequenceMemberships, workJobs, workExceptions, workShifts, liceuItens, liceuRegistros, sleepEntries, foodEntries,
       idiomas, books, atelieItens, atelieRegistros, treinos: { sessoes, templates, medidas, catalogo },
+      saudeItens, saudeRegistros, leiturasDoOraculo, cuidadosDoBaralho, leiturasDosChakras, astrologia: { dados: dadosDoMapa, nascimento },
       caldeirao: { refeicoes, meta: metaAtual, basal },
     };
     const opcoes = { nomes: gravado.nomes, hemisferio: savedHemisphere(), destaqueDoLacos: lerDestaque(), comecoDaSemana: weekStartsOn };
@@ -75,7 +82,8 @@ export function Recados() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tasks, habits, user, metasDoCeu, mares, cofreItens, cofreLancamentos, lacosItens, lacosMomentos, cycleSequences, sequenceMemberships,
     workJobs, workExceptions, workShifts, liceuItens, liceuRegistros, sleepEntries, foodEntries, idiomas, books, atelieItens, atelieRegistros,
-    sessoes, templates, medidas, catalogo, weekStartsOn, chaveDoCaldeirao, basal, gravado, now]);
+    sessoes, templates, medidas, catalogo, weekStartsOn, saudeItens, saudeRegistros, leiturasDoOraculo, cuidadosDoBaralho, leiturasDosChakras,
+    dadosDoMapa, nascimento, chaveDoCaldeirao, basal, gravado, now]);
 
   const gravar = (proximo: RecadosGravados) => updateUser({ recados: proximo });
   const tirar = (recado: Recado, como: 'dispensar' | 'maisTarde') => {

@@ -19,7 +19,8 @@ const lib = mod.exports;
 
 const em = (dia, hora = 12, minuto = 0) => { const [a, m, d] = dia.split('-').map(Number); return new Date(a, m - 1, d, hora, minuto); };
 const HOJE = '2026-12-20'; // um domingo
-const vazio = () => ({ tasks: [], habits: [], user: {}, metasDoCeu: [], mares: [], cofreItens: [], cofreLancamentos: [], lacosItens: [], lacosMomentos: [] });
+// O perfil da Hidratação com peso: sem ele, a meta padrão vira um recado de novidade (leva C), testado à parte.
+const vazio = () => ({ tasks: [], habits: [], user: { hydration: { recipientes: [], perfil: { pesoKg: 70, clima: 'ameno' } } }, metasDoCeu: [], mares: [], cofreItens: [], cofreLancamentos: [], lacosItens: [], lacosMomentos: [] });
 const opcoes = (extra = {}) => ({ nomes: true, hemisferio: 'south', ...extra });
 const antes = (n, dia = HOJE) => lib.somarDias(dia, -n);
 const ids = lista => lista.map(r => r.id);

@@ -414,7 +414,18 @@ O destaque de "Faz tempo" segue as regras do Laços: um por dia, e "Já nos fala
      - "Uma tarefa vence amanhã": já vem dos encargos do Núcleo.
      - "Aprovado em uma disciplina": não se guarda quando a nota foi lançada, então não há dia para a festa.
      - "Próxima janela da torre": estaria sempre na pilha; a tela dos Idiomas já mostra o próximo tópico.
-   - **Leva C:** Enfermaria, Astrolábio, Oráculo, Chakras, os transversais e os recados de novidade.
+   - **Leva C (21/12/2026):** Enfermaria, Astrolábio, Oráculo, Chakras e um módulo novo nos ajustes, **Datas** (o mês, o ano e o aniversário), mais a novidade da Hidratação. Escolhas desta leva:
+     - Enfermaria sempre genérica: o tipo só aparece para consulta, retorno, exame e sessão; procedimento, cirurgia e pronto atendimento viram "um atendimento". Nunca o título, o local, a especialidade, o profissional nem o problema.
+     - O céu (Lua cheia e nova, solstícios e equinócios pelo hemisfério escolhido, Mercúrio retrógrado) vale para todos, mesmo sem nada cadastrado; quem não quiser desliga o Astrolábio nos ajustes dos recados. Revolução solar, retorno de Saturno e trânsito só com o mapa pronto, com texto genérico (o Santuário fica à vista); o trânsito só dos astros lentos, porque os rápidos passam toda semana. As contas do mapa ficam guardadas por dia.
+     - Oráculo: a carta do dia só para quem tirou em 3 dos últimos 7 dias; o cuidado do baralho só para quem já registrou um cuidado e leu nos últimos 14 dias. O ADR-014 não cria lembrete nem ciclo; o recado só lê o que existe.
+     - Chakras: recado de cuidado, sem o chakra nem a prática.
+     - Datas: o mês que fechou num cartão só, só com os módulos que tiveram registro nele (Maré, Caldeirão, Cofre); a retrospectiva em 30 e 31/12 e o tema do ano de 1 a 3/1; o aniversário como festa e só sem o mapa pronto (com ele, quem fala é a revolução solar).
+     - Hidratação: "Sua meta de água ainda é a padrão" quando nem o perfil nem o ciclo escolheram a meta.
+     Ficaram de fora:
+     - Os de fase 3 (retorno a marcar, receita vencendo, releitura do Oráculo, cruzamentos da Maré).
+     - "Você ainda não conhece o Ateliê": o app não guarda quais módulos a pessoa abriu.
+     - "Jornada do Ofício sem horário": o cadastro já não aceita jornada sem horário.
+     - O que ficou de fora nas levas A e B continua de fora pelos mesmos motivos.
 3. **Fora do app:** os recados de atenção pelo Web Push (H.3), mais os marcados com fase 3.
 
 ## Decisões de Matheus (20/12/2026)

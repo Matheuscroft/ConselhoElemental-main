@@ -24,9 +24,17 @@ const meioDia = (chave: string) => { const [a, m, d] = chave.split('-').map(Numb
 export const recadosDaHidratacao: FonteDeRecados = (estado, agora) => {
   const habit = estado.habits.find(item => item.sourceModule === 'modulo_hidratacao' && !item.parentId);
   if (!habit) return [];
-  const alvo = habit.dailyTracking?.target ?? calcularMetaDiaria(readHydrationSettings(estado.user.hydration).perfil).metaMl;
+  const { perfil } = readHydrationSettings(estado.user.hydration);
+  const alvo = habit.dailyTracking?.target ?? calcularMetaDiaria(perfil).metaMl;
   if (!alvo) return [];
   const hoje = chaveDoDia(agora), entradas = habit.dailyEntries ?? [], recados: Recado[] = [];
+
+  // A novidade: a meta ainda é a padrão, sem o peso nem uma meta escolhida (nem no perfil, nem no ciclo).
+  if (!perfil.pesoKg && perfil.metaManualMl === undefined && alvo === calcularMetaDiaria(perfil).metaMl) recados.push({
+    id: 'hidratacao:perfil', modulo: 'hidratacao', tipo: 'novidade', peso: 3,
+    titulo: 'Sua meta de água ainda é a padrão', apoio: 'Com seu peso, ela fica do seu tamanho',
+    acao: { rotulo: 'Ajustar a meta', rota: '/hidratacao' }, dispensar: { dias: 30 }, maisTarde: { dias: 3 },
+  });
   const bebido = (dia: string) => dailyQuantity(entradas, meioDia(dia), UNIDADE_AGUA).total;
   const { items, total } = dailyQuantity(entradas, agora, UNIDADE_AGUA);
 

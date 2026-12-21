@@ -27,8 +27,8 @@ const achar = (lista, prefixo) => lista.find(r => r.id.startsWith(prefixo));
 test('leva B: os seis módulos entram na lista de ajustes e na lista de fontes', () => {
   const modulos = lib.MODULOS_DE_RECADO.map(item => item.id);
   for (const id of ['treino', 'oficio', 'liceu', 'idiomas', 'leitura', 'atelie']) assert.ok(modulos.includes(id), id);
-  assert.equal(lib.FONTES.length, 15);
-  assert.deepEqual(lib.recadosDe(vazio(), em(HOJE), opcoes()), [], 'sem dados, nenhum recado');
+  assert.ok(lib.FONTES.length >= 15);
+  assert.deepEqual(lib.recadosDe(vazio(), em(HOJE), opcoes()).filter(r => !['astrolabio', 'datas'].includes(r.modulo)), [], 'sem dados, nenhum recado (o céu vale para todos)');
 });
 
 // ---------- Treinos ----------
