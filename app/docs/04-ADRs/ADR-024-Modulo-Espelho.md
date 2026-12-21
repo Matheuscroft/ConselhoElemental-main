@@ -1,0 +1,226 @@
+---
+title: "ADR-024: Módulo Espelho (aparência e cuidado pessoal)"
+date: "2026-12-20"
+status: "Aceito — Matheus, 20/12/2026: nome Espelho, área nova Terra › Cuidado pessoal, pontuação proposta, fase 1 com manutenções e rotinas, Lua desligada por padrão, guarda-roupa dentro do módulo. Sem SQL e sem código; o SQL da fase 1 ainda passa por ele"
+---
+
+# ADR-024: Módulo Espelho (aparência e cuidado pessoal)
+
+## Contexto
+
+Matheus quer um módulo para aparência e cuidado pessoal: cortar o cabelo, aparar a barba, roupas, skincare e outros cuidados.
+
+O que mais atrapalha nesse assunto é esquecer: quando foi o último corte, há quanto tempo a barba não é aparada, quando o protetor solar acaba, qual corte deu certo e com quem. Hoje cada coisa vira um ciclo solto, a foto do corte fica perdida na galeria e o produto aberto vence no armário.
+
+O módulo junta tudo em volta de um caminho:
+
+**rotina → manutenção → registro → lembrete**
+
+Celular primeiro, sem IA (funcionalidade futura no app inteiro).
+
+**XP e pontuação só mudam com aprovação de Matheus.** A seção "Pontuação" abaixo foi aprovada por ele em 20/12/2026, como estava proposta.
+
+## Princípios
+
+1. **Registra, não julga.** Nada de nota de beleza, porcentagem de pele boa, "antes ruim, depois bom" ou comparação com outras pessoas.
+2. **Para qualquer pessoa.** Barba, maquiagem, depilação e unhas são opcionais e se ligam na primeira abertura, sem perguntar o gênero. Quem não liga a barba nunca vê a barba.
+3. **Não diagnostica.** O app guarda o que a pessoa ou o profissional disse. Não indica produto, não diz se dois ativos combinam e não interpreta foto.
+4. **Não duplicar.** Problema clínico (acne, queda de cabelo, dermatite, micose de unha) fica na Enfermaria. Remédio (minoxidil, isotretinoína, antifúngico) fica na Botica. Gasto fica no Cofre. O Espelho aponta para eles.
+5. **Cuidado, não consumo.** O app não premia comprar produto ou roupa.
+
+## O que já existe e serve
+
+Boa parte do módulo já tem peça pronta no app. Nada aqui pede regra nova de recorrência.
+
+| Precisa | Já existe |
+|---|---|
+| "Corto o cabelo a cada ~30 dias, contando do último corte" | Ciclo "A cada N dias" com **"Contar da última vez que fiz"** (`recurrenceConfig.fromLast`, [ADR-009](ADR-009-Tarefas-de-Periodo.md) §8). Vence N dias depois da última conclusão e espera na lista, fora da Harmonia |
+| Skincare de manhã com passos | Ciclo com passos |
+| Rotina encadeada (limpar → tratar → hidratar → protetor) como um conjunto | **Ritual**, reservado em [00-Entidades](../01-Domain-Core/00-Entidades.md) para conjuntos de ciclos feitos juntos, ainda não construído |
+| Produto que acaba | Estoque e estimativa da Botica (`situacaoDoEstoque`) como modelo; o item não vira item da Botica |
+| Fotos privadas | Espaços privados do Liceu, da Enfermaria e do Ateliê: foto redesenhada no aparelho, sem o local, nome sorteado |
+| Gasto com corte e produtos | Cofre |
+| "Faz tempo que…" | Recados do Santuário ([ADR-023](ADR-023-Recados-do-Santuario.md)) |
+| Lua para cortar o cabelo | Astrologia (fase da Lua já calculada) |
+
+## Desenho
+
+### Primeira abertura
+
+Uma tela com interruptores: **Cabelo, Barba, Pele, Unhas, Sobrancelha e pelos, Maquiagem, Roupas, Perfume.** Liga o que usa. Dá para mudar depois. Nada mais é perguntado.
+
+### 1. Rotinas
+
+- Skincare da manhã e da noite, banho, cuidado com o cabelo (hidratação, máscara), barba diária.
+- Cada rotina é **um ciclo com passos**, criado pelo Espelho com `sourceModule: 'modulo_espelho'`, com modelos prontos para começar ("Pele, manhã: limpar, hidratar, protetor").
+- Um passo pode apontar para um produto da prateleira ("Hidratante X"). Concluir o passo não mexe no estoque: o produto é estimado por tempo, não por uso (ver "Prateleira").
+- Se o Ritual for construído, as rotinas podem virar rituais depois. O Espelho não espera por ele.
+
+### 2. Manutenções por intervalo
+
+É o coração do módulo.
+
+- **Catálogo inicial:** corte de cabelo, aparar a barba, desenhar a barba, sobrancelha, unha da mão, unha do pé, raiz ou tintura, hidratação profunda, depilação, troca da lâmina, troca da escova de dentes, lavar os pincéis de maquiagem.
+- Cada manutenção é um **ciclo "A cada N dias", contando da última vez**. O app sugere o N (corte 30, barba 7, lâmina 14, escova 90) e a pessoa troca.
+- **O relógio:** cada manutenção mostra "último corte há 24 dias · próximo por volta do dia 26". Com três registros ou mais, o app mostra a média real ("você costuma cortar a cada 34 dias") e oferece ajustar o N; nunca ajusta sozinho.
+- **Em casa ou com profissional:** a manutenção diz qual dos dois. Com profissional, o registro abre o "Serviço" (abaixo).
+- **Lua (desligada por padrão, Matheus, 20/12/2026):** uma linha "Lua crescente: na tradição popular, bom para o cabelo crescer". Sempre como tradição, nunca como conselho, e nunca muda o prazo.
+
+### 3. Profissionais e serviços
+
+- **Profissional:** nome, lugar, contato, o que faz (barbeiro, cabeleireiro, manicure, esteticista, depiladora, maquiador), preço de referência.
+- **Serviço:** data, profissional, o que foi feito, **o que você pediu** (texto livre: "máquina 2 dos lados, tesoura em cima"), preço, nota curta de como ficou.
+- **Foto de referência e foto do resultado.** O uso principal é abrir na cadeira e mostrar "esse aqui, igual da última vez". O serviço marcado com estrela vira **"o corte que deu certo"** e fica no topo.
+- O preço pode ir para o Cofre como gasto, se a pessoa quiser. O Espelho não guarda soma de gastos própria.
+
+### 4. Prateleira (produtos)
+
+- **Produto:** nome, tipo (limpador, hidratante, protetor, sérum, shampoo, condicionador, pomada, óleo de barba, perfume, maquiagem…), ativo principal em texto livre, para que parte é.
+- **Validade depois de aberto:** a pessoa digita o que está no potinho da embalagem (6M, 12M, 24M) e a data em que abriu. O app avisa quando passar.
+- **Quando acaba:** a pessoa diz quanto costuma durar ("uns 2 meses"). O app estima, avisa perto do fim e oferece pôr na lista de compras. Com dois ou mais potes registrados, usa a duração real.
+- **Funcionou?** Sim, mais ou menos, não, com nota. Quem marcou "não" vê o produto riscado na próxima compra.
+- O app **não** diz se dois ativos combinam (princípio 3). Se a pessoa quiser lembrar disso, escreve na nota do produto.
+
+### 5. Guarda-roupa
+
+Fica dentro do Espelho, na subárea Roupas e estilo, e não vira módulo próprio (Matheus, 20/12/2026).
+
+
+- **Peça:** foto, categoria (camisa, calça, sapato, acessório…), cor, estação, ocasião (dia a dia, trabalho, festa, treino), onde comprou, data.
+- **Usei hoje:** um toque marca a peça ou o look. Daí saem "última vez que usei" e **"peças paradas há 6 meses"**, para decidir o que doar, vender ou consertar.
+- **Looks:** combinações salvas, com foto opcional.
+- **Diário do que vesti:** o look de um dia, com a ocasião. Ligado a um rolê do Laços, responde "o que eu usei no aniversário dela no ano passado?".
+- **Cuidados:** costureira (ajuste, barra), lavanderia, sapateiro. Viram encargos comuns com a peça anotada.
+- **Lista de desejos:** peça que quer, com link e preço. Comprar não paga.
+
+### 6. Fotos de progresso (fase futura)
+
+- Rosto, cabelo, barba crescendo, pele: fotos guiadas com a mesma moldura e um lembrete de luz e ângulo.
+- Comparação lado a lado por data, sem nota e sem legenda automática.
+- Só aparecem dentro do Espelho, nunca no painel nem em recado.
+
+### Peça viva e painel
+
+- **Cartão no Santuário:** a próxima manutenção ("Corte em 6 dias") e o produto mais perto de acabar.
+- **Peça viva** (na linha das peças vivas dos Treinos e da Enfermaria): um espelho de mão cuja moldura se completa até a próxima manutenção, ou um frasco que esvazia. Visual com Fábio.
+
+### Recados (entram no catálogo do ADR-023, fase 2 dele)
+
+| Recado | Tipo |
+|---|---|
+| "Faz 34 dias do último corte" (passou do N) | convite |
+| "O protetor solar acaba por volta de sexta" | atenção |
+| "O sérum aberto em junho passou da validade" | atenção |
+| "6 peças paradas há meio ano" (no máximo 1× por mês) | convite |
+
+O texto não leva nome de profissional nem de produto quando "Nomes nos recados" estiver desligado.
+
+## Área
+
+Nenhuma área atual serve bem:
+
+- **Saúde Física › Saúde da pele** é clínica e continua sendo da Enfermaria.
+- **Emoções › Autocuidado** é emocional.
+- **Marca Pessoal** (Fogo) é posicionamento e redes sociais.
+- **Casa** é o espaço, não a pessoa.
+
+No Ateliê, Matheus preferiu área nova a subárea forçada (Terra › Técnica, 19/12/2026). Aqui seguiu o mesmo caminho (Matheus, 20/12/2026):
+
+**Terra › Cuidado pessoal** (`area-cuidado-pessoal`), no catálogo universal, com glifo novo, e subáreas:
+
+| Subárea | Exemplos |
+|---|---|
+| Cabelo | corte, hidratação, tintura |
+| Barba e pelos | barba, sobrancelha, depilação |
+| Pele | skincare, protetor solar |
+| Unhas | mão, pé |
+| Higiene | banho, escova, lâmina |
+| Maquiagem | rotina, pincéis |
+| Roupas e estilo | guarda-roupa, costureira, lavanderia |
+| Perfume | — |
+
+Terra porque é cuidado concreto e repetido com o corpo e as coisas, como Saúde Física e Casa.
+
+## Sem pagar duas vezes
+
+1. **Problema de pele, cabelo ou unha que pede médico** é registro da Enfermaria (dermatologista). O Espelho mostra um atalho "Registrar na Enfermaria", e não guarda o problema.
+2. **Remédio** é item da Botica, mesmo que se passe na pele. O passo da rotina pode apontar para o item da Botica, mas a dose paga pela regra da Botica.
+3. **Procedimento estético com médico** (peeling médico, laser, toxina) é atendimento da Enfermaria. Com esteticista, é serviço do Espelho.
+4. **Gasto** é do Cofre; o Espelho só envia.
+
+## Pontuação (aprovada por Matheus, 20/12/2026)
+
+Nenhuma fórmula nova: só regras que já existem.
+
+| O quê | Como entra | Paga |
+|---|---|---|
+| Rotina (skincare, banho, cabelo) | Ciclo com passos | Pela régua dos Ciclos, com o tempo previsto da rotina |
+| Manutenção em casa (barba, lâmina, unha) | Ciclo "a cada N, da última vez" | Como um ciclo comum, base 5, sem tempo previsto, como as contas do Cofre |
+| Serviço com profissional (corte, manicure) | Ciclo "a cada N, da última vez" | Base 5, só no "Fui", como a consulta da Enfermaria |
+| Serviço único (corte para um casamento) | Encargo | Como qualquer encargo |
+| Costureira, lavanderia, sapateiro | Encargo | Como qualquer encargo |
+| Produto, peça, look, foto, "usei hoje", lista de desejos, compra | Só registro | Não paga |
+
+- **Área:** Terra › Cuidado pessoal, na subárea da rotina ou da manutenção. Sem divisão por padrão.
+- **Harmonia do dia:** rotina com dias fixos entra como ciclo comum. Manutenção "da última vez" fica de fora (já é a regra do ADR-009).
+- **Prana:** nada.
+- Faísca de Fogo, marcos e equilíbrio elemental como em qualquer ciclo.
+
+## Privacidade
+
+Aparência não é dado de saúde, mas foto do rosto e do corpo é sensível para a pessoa.
+
+- Fotos num **espaço privado** próprio, nas mesmas regras do Liceu, da Enfermaria e do Ateliê: cada conta só vê a própria pasta, foto redesenhada no aparelho (sem local), nome sorteado, endereço temporário.
+- Foto não vai para recado, notificação, URL nem log. As fotos de progresso nunca aparecem fora do Espelho.
+- Nada vai para IA nem para serviço externo.
+- Dá para apagar tudo do módulo, inclusive as fotos, e exportar em JSON. Fotos fora da cópia de segurança, como no Liceu.
+- Excluir a conta apaga as fotos antes.
+
+## Ligações com outros módulos
+
+- **Ciclos e encargos:** `sourceModule: 'modulo_espelho'`; a manutenção e a rotina guardam o ciclo de que fazem parte.
+- **Enfermaria:** atalho de ida; nenhuma leitura automática.
+- **Botica:** o passo da rotina pode apontar para um item; a Botica não muda.
+- **Cofre:** "Lançar no Cofre" no serviço e na compra de produto.
+- **Laços:** o look do dia pode apontar para um rolê.
+- **Astrologia:** fase da Lua, só leitura, desligada por padrão.
+- **Recados:** catálogo acima.
+
+## Dados (proposta, sem SQL)
+
+Registros novos no modelo por registro ([ADR-005](ADR-005-Sincronizacao-Por-Registro.md)), numa migração `sync_espelho` a mostrar a Matheus antes:
+
+- **ajustes** do módulo (interruptores, lua);
+- **manutenção** (tipo, em casa ou profissional, ciclo ligado, profissional preferido);
+- **profissional**;
+- **serviço** (data, profissional, manutenção, pedido, preço, nota, estrela, fotos);
+- **produto** (tipo, ativo, aberto em, validade depois de aberto, duração, situação, nota);
+- **peça**, **look** e **uso** (peça ou look, data, rolê do Laços);
+- **foto de progresso** (fase 5).
+
+Fotos num espaço privado `espelho`, em outra migração, como o `saude` da Enfermaria.
+
+## Fases
+
+0. **Decisões** — tomadas por Matheus em 20/12/2026 (abaixo).
+1. **Base** — primeira abertura, área nova, manutenções com o relógio, rotinas com modelos, cartão no Santuário. Sem fotos.
+2. **Profissionais e serviços** — com fotos de referência e resultado, estrela, "Lançar no Cofre".
+3. **Prateleira** — produtos, validade depois de aberto, quando acaba, lista de compras, recados.
+4. **Guarda-roupa** — peças, "usei hoje", paradas, looks, diário, ligação com o Laços.
+5. **Fotos de progresso** — moldura guiada e lado a lado.
+
+## Decisões de Matheus (20/12/2026)
+
+1. **Nome: Espelho.** O texto "Preparando o Espelho…" da criação de personagem fica como está; os dois convivem.
+2. **Área nova Terra › Cuidado pessoal** (`area-cuidado-pessoal`), no catálogo universal, com as oito subáreas da seção "Área". O glifo novo passa por Fábio.
+3. **Pontuação como proposta:** rotina pela régua dos Ciclos; manutenção em casa e serviço com profissional a base 5, o serviço só no "Fui"; serviço único e costureira como encargo; produto, peça, look, foto, uso e compra não pagam; sem Prana.
+4. **Fase 1:** manutenções e rotinas, sem fotos. Serviços e fotos ficam na fase 2, com o SQL do espaço privado.
+5. **Lua para cortar o cabelo:** entra, desligada por padrão, só como tradição e sem mudar prazo.
+6. **Guarda-roupa dentro do Espelho**, como fase 4.
+
+## Fora do escopo
+
+- Indicar produto, rotina ou corte; dizer se ativos combinam; analisar foto.
+- Provador virtual, simulação de corte, reconhecimento da peça pela foto (IA, futura).
+- Loja, preço comparado, cupom.
+- Cálculo de gasto próprio (é do Cofre).

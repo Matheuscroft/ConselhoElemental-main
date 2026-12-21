@@ -380,3 +380,14 @@ Recados rápidos dos módulos numa pilha acima do painel do Santuário: um cart�
 1. [x] **Fase 1, base** — tipos, fontes e `juntar.ts`; pilha com gestos, teclado e movimento reduzido; dispensar e mais tarde sincronizados em `user.recados`; chaves por módulo e "Nomes nos recados"; recados de Núcleo, Metas, Maré (sem registro), Hidratação, Botica, Cofre e Laços. **Construída em 20/12/2026 na branch `feat/recados`** (13 testes em `tests/recados/`, vista no navegador em tela de celular): os ajustes ficaram num botão Ajustar da própria seção (o app não tem Configurações geral). Publicada em 21/12/2026 (`880ca38`). Falta conferir o gesto num aparelho real.
 2. [ ] **Fase 2, todos os módulos** — o resto do catálogo, os recados de cuidado, festa e novidade.
 3. [ ] **Fase 3, fora do app** — recados de atenção pelo Web Push (depende de H.3).
+
+## AB. Espelho: aparência e cuidado pessoal (Matheus, 20/12/2026)
+
+Módulo de Terra para cabelo, barba, pele, unhas, roupas e outros cuidados: rotinas como ciclos com passos, manutenções "a cada N dias, contando da última vez" com o relógio do próximo corte, profissionais e serviços com foto do resultado, prateleira de produtos (validade depois de aberto, quando acaba), guarda-roupa com peças paradas e fotos de progresso. Registra, não julga nem diagnostica; problema clínico fica na Enfermaria, remédio na Botica, gasto no Cofre. Desenho, pontos e decisões em [ADR-024](04-ADRs/ADR-024-Modulo-Espelho.md).
+
+0. [x] **Aprovação do desenho** — Matheus, 20/12/2026: nome Espelho, área nova Terra › Cuidado pessoal (oito subáreas, glifo com Fábio), pontuação como proposta (rotina pela régua dos Ciclos, manutenção e serviço a base 5, o serviço só no "Fui", compra, produto e peça sem pontos, sem Prana), fase 1 com manutenções e rotinas, Lua desligada por padrão, guarda-roupa dentro do módulo. SQL da fase 1 ainda a mostrar.
+1. [ ] **Fase 1, base** — primeira abertura, área nova, manutenções com o relógio, rotinas com modelos, cartão no Santuário.
+2. [ ] **Fase 2, profissionais e serviços** — fotos de referência e resultado, "o corte que deu certo", lançar no Cofre (SQL das fotos a aprovar).
+3. [ ] **Fase 3, prateleira** — produtos, validade depois de aberto, quando acaba, lista de compras, recados.
+4. [ ] **Fase 4, guarda-roupa** — peças, "usei hoje", paradas, looks, diário do que vesti, ligação com o Laços.
+5. [ ] **Fase 5, fotos de progresso** — moldura guiada e comparação lado a lado.
