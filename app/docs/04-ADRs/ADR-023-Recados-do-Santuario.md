@@ -405,7 +405,15 @@ O destaque de "Faz tempo" segue as regras do Laços: um por dia, e "Já nos fala
      - Jornada e grande obra paradas, capítulo do Diário e sincronização: dados ainda não conferidos (\*).
      - O mês pronto da Maré e do Caldeirão, a revisão do Cofre no dia 1º e a retrospectiva de 31/12: vão juntos no cartão do dia 1º e na virada do ano, com os transversais.
      - A fatura do Cofre (\*).
-   - **Leva B:** Treinos, Ofício, Liceu, Idiomas, Biblioteca e Ateliê.
+   - **Leva B (21/12/2026):** Treinos, Ofício, Liceu, Idiomas, Biblioteca e Ateliê, seis módulos novos dos recados (ids do painel: `treino`, `oficio`, `liceu`, `idiomas`, `leitura`, `atelie`). Os nomes de disciplina, avaliação, livro e arte seguem "Nomes nos recados"; a nota nunca aparece. Escolhas desta leva:
+     - "Dá para subir a carga" só quando a última série teve o esforço anotado: sem ele a sugestão é um palpite e o recado viraria rotina.
+     - O banco de horas é o mesmo saldo da tela do Ofício e só aparece, como "ontem sem registro", para quem bateu ponto nos últimos 14 dias.
+     - A média parcial (ainda há avaliação sem nota) abaixo do mínimo também avisa, dizendo que é parcial.
+     - A Biblioteca festeja os marcos de 25%, 50% e 75%; o de 100% é o livro terminado.
+     Ficaram de fora desta leva:
+     - "Uma tarefa vence amanhã": já vem dos encargos do Núcleo.
+     - "Aprovado em uma disciplina": não se guarda quando a nota foi lançada, então não há dia para a festa.
+     - "Próxima janela da torre": estaria sempre na pilha; a tela dos Idiomas já mostra o próximo tópico.
    - **Leva C:** Enfermaria, Astrolábio, Oráculo, Chakras, os transversais e os recados de novidade.
 3. **Fora do app:** os recados de atenção pelo Web Push (H.3), mais os marcados com fase 3.
 

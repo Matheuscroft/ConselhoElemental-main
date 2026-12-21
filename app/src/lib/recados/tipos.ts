@@ -15,9 +15,15 @@ export const MODULOS_DE_RECADO = [
   { id: 'repouso', nome: 'Repouso' },
   { id: 'hidratacao', nome: 'Hidratação' },
   { id: 'alimentacao', nome: 'Caldeirão' },
+  { id: 'treino', nome: 'Treinos' },
   { id: 'botica', nome: 'Elixires' },
   { id: 'cofre', nome: 'Cofre' },
   { id: 'lacos', nome: 'Laços' },
+  { id: 'oficio', nome: 'Ofício' },
+  { id: 'liceu', nome: 'Liceu' },
+  { id: 'idiomas', nome: 'Idiomas' },
+  { id: 'leitura', nome: 'Biblioteca' },
+  { id: 'atelie', nome: 'Ateliê' },
 ] as const;
 export type ModuloDeRecado = typeof MODULOS_DE_RECADO[number]['id'];
 
