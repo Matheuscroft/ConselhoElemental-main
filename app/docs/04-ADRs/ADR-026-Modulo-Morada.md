@@ -1,7 +1,7 @@
 ---
 title: "ADR-026: Módulo Morada (casa, bens e veículos)"
 date: "2026-12-20"
-status: "Rascunho — Matheus aprovou em 20/12/2026 as listas de limpeza com a conta B (itens + tempo) e a criação de Veículos, e em 21/12/2026 o nome Morada. Área de Veículos, regras das listas, pontos dos cuidados e fase 1 a decidir. Sem SQL"
+status: "Aceito para a fase 1 — Matheus aprovou em 20/12/2026 as listas de limpeza com a conta B (itens + tempo) e a criação de Veículos, e em 21/12/2026 o nome Morada, as travas das listas, o teto, a base 5 dos cuidados e a fase 1 com listas e bens juntos. Área de Veículos e nome Estábulo ficam para a fase 3. Fase 1 construída na branch feat/morada; o SQL (20261221120000_sync_morada.sql) espera o sim de Matheus para ser aplicado"
 ---
 
 # ADR-026: Módulo Morada (casa, bens e veículos)
@@ -20,6 +20,9 @@ O catálogo já tem a área **Terra › Casa & Ambiente** (`area-casa`), com as 
 2. **Conta B** para as listas: itens e tempo somados (seção "Pontuação").
 3. **Veículos entram**, como tipo de bem, e com uma subárea própria. A leitura deste ADR é **Terra › Logística › Veículos**; confirmar (decisões em aberto).
 4. **Nome: Morada** (21/12/2026), rota `/morada`.
+5. **Regras das listas** (21/12/2026): uma faxina paga por dia por lista, com a régua aplicada uma vez sobre os minutos do dia e cada item pagando no máximo uma vez no dia; trava de no máximo 1 item pago a cada 2 minutos cronometrados; teto por esforço do capítulo 02 §2.4 sobre o total.
+6. **Cuidados dos bens** (21/12/2026): base 5, igual para "eu" e "profissional".
+7. **Fase 1** (21/12/2026): listas e bens juntos. Veículos como subárea de Logística ou área própria, e o nome Estábulo, só na fase 3.
 
 ## Princípios
 
@@ -105,15 +108,16 @@ pontos = itens marcados × 1
 
   Referência de Matheus: um treino de peito de menos de 1 h rende 40 a 50 pontos.
 
-- **Proposta (a aprovar):**
+- **Aprovado por Matheus em 21/12/2026:**
   - **uma conclusão por dia por lista**, com a régua aplicada uma vez sobre os minutos do dia, como no Ateliê; cada item paga no máximo uma vez por dia;
   - **trava contra lista inflada:** os itens pagam no máximo 1 a cada 2 minutos cronometrados (sem cronômetro, a trava não se aplica, e a parte do tempo já é zero);
-  - **teto:** o teto por esforço do capítulo 02 §2.4 sobre o total, ou sem teto. Nos exemplos acima nenhum bate no teto (esforço 2 = 25, 3 = 50, 4 = 100);
+  - **teto:** o teto por esforço do capítulo 02 §2.4 sobre o total (esforço 1 = 10, 2 = 25, 3 = 50, 4 = 100, 5 = 200). Nos exemplos acima nenhum bate no teto;
   - **área:** 100% na subárea da lista (Casa & Ambiente › Limpeza por padrão);
   - a Prana não muda e a Faísca de Fogo paga normal, como nos outros módulos;
-  - o cálculo fica numa função própria (`lib/morada/pontos.ts`), fora de `calculateTaskScore`, como no Ofício.
+  - o cálculo fica numa função própria (`lib/morada/pontos.ts`), fora de `calculateTaskScore`, como no Ofício;
+  - **leitura do código, a confirmar com Matheus:** cronômetro ligado sem nenhum item pago (por exemplo, menos de 2 minutos, ou nada marcado) não rende a parte do tempo. O texto aprovado não dizia; o código escolheu o caminho que não deixa ligar o cronômetro e sair com pontos.
 
-### Cuidados dos bens (proposta)
+### Cuidados dos bens (aprovado por Matheus em 21/12/2026)
 
 | O quê | Como entra | Valor |
 |---|---|---|
@@ -124,7 +128,7 @@ pontos = itens marcados × 1
 
 Cuidado "da última vez" fica fora da Harmonia do dia (regra do ADR-009).
 
-## Sem pagar duas vezes (proposta)
+## Sem pagar duas vezes
 
 - **Pedalar** paga no Treinos; a Morada só lê os km.
 - **Pagar** a oficina, o IPVA ou o seguro só mexe no saldo do Cofre. Se o mesmo pagamento for um cuidado aqui e uma conta lá, paga uma vez só: o cuidado da Morada.
@@ -143,34 +147,48 @@ Cuidado "da última vez" fica fora da Harmonia do dia (regra do ADR-009).
 - **Cofre (ADR-016):** "Lançar no Cofre" no cuidado feito por profissional e nos documentos.
 - **Recados (ADR-023):** catálogo acima.
 
-## Dados (proposta, sem SQL)
+## Dados
 
-| Coleção | O que guarda |
-|---|---|
-| `morada_bens` | Bem: tipo, nome, cômodo, marca, modelo, nota, arquivado |
-| `morada_leituras` | Leitura de uso: bem, data, valor (km ou horas) |
-| `morada_cuidados` | Cuidado: bem, título, intervalo em dias e/ou em uso, `actionId` do ciclo |
-| `morada_historico` | Conclusão de cuidado: data, quem fez, valor, leitura, nota |
-| `morada_listas` | Lista: título, cômodo, subárea, esforço, itens (título, ordem, ritmo próprio na fase 2) |
-| `morada_faxinas` | Sessão: lista, data, minutos, itens marcados |
+O app guarda em duas listas (`moradaItens` e `moradaRegistros`), como o Ateliê e o Liceu, e a sincronização por registro (ADR-005) leva cada uma a uma tabela. A coluna `kind` diz o que cada linha é:
 
-A sincronização segue o padrão por registro (ADR-005). O SQL é mostrado a Matheus antes de qualquer migração.
+| Tabela do servidor | `kind` | O que guarda |
+|---|---|---|
+| `home_items` | `bem` | Bem: tipo, nome, cômodo, marca, modelo, nota, arquivado |
+| `home_items` | `cuidado` | Cuidado: bem (`parent_id`), título, intervalo em dias, última vez informada; o ciclo é o `morada-cuidado-<id>` |
+| `home_items` | `lista` | Lista: título, cômodo, subárea, esforço, itens (título e id), ritmo opcional; o ciclo é o `morada-lista-<id>` |
+| `home_records` | `historico` | Detalhe de um cuidado feito: dia, quem fez, lugar, valor em centavos, nota (id `<cuidado>:<dia>`) |
+| `home_records` | `faxina` | Faxina: lista, dia, minutos do cronômetro (0 = sem), itens marcados |
+| (fase 3) | `leitura` | Leitura de uso: bem, data, valor (km ou horas) |
+
+O SQL está em `supabase/migrations/20261221120000_sync_morada.sql` (duas tabelas, as mesmas colunas e proteções das outras, e a lista de `progress_sync.tables()` ampliada sem tirar nenhuma). Foi rodado num banco local nos testes de `tests/morada/`; **só vai ao servidor depois do sim de Matheus**.
+
+O ciclo de uma lista tem a conclusão do dia **calculada a partir das faxinas** (como o Ateliê calcula a das sessões): dois aparelhos chegam ao mesmo valor, e marcar o ciclo em Ciclos não paga. O ciclo de um cuidado passa pelo motor comum dos Ciclos; o detalhe (`historico`) é só registro.
+
+## O que a fase 1 entrega
+
+- **Rota `/morada`** com as abas Faxina (padrão) e Bens; volta para Casa & Ambiente. A área Casa & Ambiente tem "Abrir Morada" em Limpeza e Manutenção.
+- **Listas de limpeza:** modelos por cômodo, edição, ritmo opcional (dias da semana ou "a cada N dias, da última vez", como ciclo de período), "Começar faxina" com cronômetro (a faxina em andamento fica no aparelho), "Só marcar os itens" sem cronômetro, lista pela metade pagando o feito e os itens que ficaram aparecendo primeiro na próxima vez.
+- **Bens e cuidados:** modelos por tipo, cuidado "a cada N dias, da última vez" com a última vez informada opcional (acerta o relógio sem pagar), "Fiz" com quem fez, lugar, valor e nota, histórico, desfazer, arquivar. A média real (com três registros ou mais) é oferecida, nunca aplicada sozinha.
+- **O relógio** "último há X dias · próximo por volta do dia Y" é uma peça só, `src/lib/temporal/ultima-vez.ts`, para a Morada e o Espelho.
+- **Cartão no Santuário** (próximo cuidado e faxina parada, sem valores nem notas) e cartão em Ciclos para os ciclos da Morada.
+- **Recados** (módulo `morada`, ADR-023): atenção para o cuidado que vence em até 7 dias ou passou do ponto (agrupado, com id da ocorrência, texto genérico sem "Nomes nos recados") e convite para a faxina parada há 3 semanas, só de lista já feita alguma vez.
+- **Sigilo provisório** da Morada (uma casa); o desenho final é de Fábio.
 
 ## Fases
 
-0. **Decisões** — área de Veículos, a proposta de pontuação das listas (uma por dia, trava, teto), pontos dos cuidados, tamanho da fase 1.
-1. **Base** — listas de limpeza com cronômetro e a conta B, modelos por cômodo, bens com cuidados por tempo e histórico, cartão no Santuário.
+0. **Decisões** — tomadas por Matheus em 21/12/2026, salvo a área de Veículos e o nome Estábulo (fase 3).
+1. **Base (construída; publica depois do sim do SQL)** — listas de limpeza com cronômetro e a conta B, modelos por cômodo, bens com cuidados por tempo e histórico, cartão no Santuário.
 2. **Faxina por cômodo** — ritmo por item, rodízio, faxina rápida de 15 minutos.
 3. **Estábulo e uso** — subárea Veículos, prazo por km e horas, leituras, km vindos do Treinos, documentos e custo com o Cofre.
 4. **Inventário** — foto da nota fiscal, garantia com data, manual por link.
 
 ## Decisões em aberto (Matheus)
 
+Decididos em 21/12/2026: as regras das listas, a base 5 dos cuidados e a fase 1 (decisões 5 a 7). Faltam, para a fase 3:
+
 1. **Nome da seção dos veículos:** Estábulo (sugestão). O módulo já se chama Morada (decisão 4).
 2. **Área de Veículos:** subárea Terra › Logística › Veículos (leitura deste ADR) ou área própria.
-3. **Listas:** uma conclusão por dia por lista, a trava de 1 item a cada 2 minutos e o teto por esforço.
-4. **Cuidados:** base 5, igual para "eu" e "profissional".
-5. **Fase 1:** listas e bens juntos, ou só as listas primeiro.
+3. **Cronômetro sem item pago:** confirmar a leitura do código descrita em "Pontuação" (a parte do tempo só vale com ao menos um item pago).
 
 ## Fora do escopo
 

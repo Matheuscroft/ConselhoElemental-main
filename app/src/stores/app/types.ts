@@ -382,6 +382,27 @@ export interface AppState {
   desfazerCicloDoLiceu: (habit: Habit, date: Date) => void;
   acertarLiceu: () => void;
   addEncargoDoLiceu: (disciplinaId: string, entrada: import('./liceu').EntradaDeEncargo) => Task;
+  // Morada (ADR-026).
+  moradaItens: import('@/lib/morada/tipos').ItemDaMorada[];
+  moradaRegistros: import('@/lib/morada/tipos').RegistroDaMorada[];
+  addBem: (entrada: import('./morada').EntradaDeBem) => import('@/lib/morada/tipos').Bem;
+  updateBem: (id: string, entrada: Omit<import('./morada').EntradaDeBem, 'cuidados'>) => void;
+  arquivarBem: (id: string, arquivado: boolean) => void;
+  removerBem: (id: string) => void;
+  addCuidado: (bemId: string, entrada: import('./morada').EntradaDeCuidado) => import('@/lib/morada/tipos').Cuidado;
+  updateCuidado: (id: string, entrada: import('./morada').EntradaDeCuidado) => void;
+  removerCuidado: (id: string) => void;
+  fazerCuidado: (id: string, entrada: import('./morada').EntradaDeFeito) => number;
+  desfazerCuidado: (id: string, dia: string) => void;
+  addLista: (entrada: import('./morada').EntradaDeLista) => import('@/lib/morada/tipos').Lista;
+  addListaDeModelo: (modeloId: string) => import('@/lib/morada/tipos').Lista;
+  updateLista: (id: string, entrada: Omit<import('./morada').EntradaDeLista, 'itens'> & { itens: { id?: string; titulo: string }[] }) => void;
+  removerLista: (id: string) => void;
+  registrarFaxina: (listaId: string, entrada: import('./morada').EntradaDeFaxina) => import('@/lib/morada/tipos').RegistroDeFaxina;
+  removerFaxina: (id: string) => void;
+  concluirCicloDaMorada: (habit: Habit, date: Date) => number;
+  desfazerCicloDaMorada: (habit: Habit, date: Date) => void;
+  acertarMorada: () => void;
   // Ateliê (ADR-022).
   atelieItens: import('@/lib/atelie/tipos').ItemDoAtelie[];
   atelieRegistros: import('@/lib/atelie/tipos').RegistroDoAtelie[];

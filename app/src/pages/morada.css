@@ -1,0 +1,26 @@
+/* Morada (ADR-026): só o que o guia (liceu.css, elemental-blocos.css) não traz. Cores e medidas vêm dos tokens. */
+.morada-lista, .morada-bem header, .morada-cuidado { display: grid; gap: 8px; min-width: 0; }
+.morada-lista { grid-template-columns: minmax(0, 1fr); padding-block: 10px; }
+.morada-lista > div:first-child, .morada-bem header > div, .morada-cuidado > div:first-child { display: grid; gap: 2px; min-width: 0; }
+.morada-lista small, .morada-cuidado small, .morada-bem small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); line-height: 1.5; }
+.morada-bem { display: grid; gap: 10px; }
+.morada-bem header { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.morada-cuidado { padding-block: 10px; }
+.morada-cuidado[data-estado='atrasado'] > div:first-child strong { color: rgb(var(--el-gold)); }
+.morada-historico { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.morada-historico li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; border-block-start: 1px solid var(--ds-fio); padding-block-start: 6px; }
+.morada-proximo { margin: 0; display: grid; gap: 2px; }
+.morada-proximo small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
+
+.morada-folha-corpo { display: grid; gap: 12px; max-height: 70dvh; overflow-y: auto; padding-block-end: 8px; }
+.morada-cronometro { margin: 0; text-align: center; font-size: var(--ds-text-title, 1.5rem); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+.morada-itens { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.morada-itens li + li { border-block-start: 1px solid var(--ds-fio); }
+.morada-item { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
+.morada-item input { width: 22px; height: 22px; accent-color: rgb(var(--el-gold)); flex: none; }
+.morada-item input:checked + span { color: rgb(var(--el-muted)); text-decoration: line-through; text-decoration-thickness: 1px; }
+.morada-item input:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+
+/* Em Ciclos: a linha do relógio sob o cartão do ciclo da Morada. */
+.morada-ciclo { display: grid; gap: 6px; }
+.morada-ciclo p { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }

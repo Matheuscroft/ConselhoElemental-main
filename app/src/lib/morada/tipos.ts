@@ -1,0 +1,74 @@
+/**
+ * Módulo Morada (ADR-026): a casa, o que a pessoa tem e a faxina. `moradaItens` guarda o que se cadastra (bens, cuidados e listas
+ * de limpeza, uma linha cada, `home_items`); `moradaRegistros`, o que acontece (o histórico dos cuidados e as faxinas, que
+ * crescem com o tempo, `home_records`). Puro: sem loja, armazenamento ou rede.
+ */
+export const AREA_CASA = 'area-casa';
+export const SUBAREA_LIMPEZA = 'sub-casa-limpeza';
+export const SUBAREA_MANUTENCAO = 'sub-casa-manutencao';
+export type Esforco = 1 | 2 | 3 | 4 | 5;
+
+/** Onde a lista de limpeza pode pagar: Limpeza por padrão; Organização ou Jardinagem, se a pessoa quiser. */
+export const SUBAREAS_DA_LISTA = [
+  { id: SUBAREA_LIMPEZA, nome: 'Limpeza' }, { id: 'sub-casa-organizacao', nome: 'Organização' }, { id: 'sub-casa-jardinagem', nome: 'Jardinagem' },
+] as const;
+
+export type TipoDeBem = 'eletrodomestico' | 'ar-condicionado' | 'caixa-dagua' | 'filtro' | 'planta' | 'casa' | 'extintor' | 'outro';
+export type QuemFez = 'eu' | 'profissional';
+
+/** Um bem: algo que a pessoa tem e cuida. Veículos entram como tipo de bem na fase 3. */
+export interface Bem {
+  id: string; kind: 'bem'; nome: string; tipo: TipoDeBem; comodo?: string; marca?: string; modelo?: string; nota?: string; arquivado?: boolean; cadastro: string;
+}
+/** Um cuidado: um ciclo "a cada N dias, da última vez" ligado ao bem (`paiId`). */
+export interface Cuidado {
+  id: string; kind: 'cuidado'; paiId: string; titulo: string; cadaDias: number;
+  /** Quando foi feito pela última vez, antes de usar o app: só alimenta o relógio e a primeira data, não paga nada. */
+  ultimaVez?: string; arquivado?: boolean; cadastro: string;
+}
+export interface ItemDaLista { id: string; titulo: string }
+/** O ritmo opcional de uma lista: dias da semana (0 = domingo) ou "a cada N dias, da última vez". */
+export type RitmoDaLista = { tipo: 'semana'; dias: number[] } | { tipo: 'cada'; cadaDias: number };
+export interface Lista {
+  id: string; kind: 'lista'; titulo: string; comodo?: string; subarea: string; esforco: Esforco; itens: ItemDaLista[]; ritmo?: RitmoDaLista; arquivado?: boolean; cadastro: string;
+}
+export type ItemDaMorada = Bem | Cuidado | Lista;
+
+/** Uma conclusão de cuidado: quando, quem fez, quanto custou (em centavos) e a nota. O dia também fica no ciclo; aqui ficam os detalhes. */
+export interface RegistroDeCuidado {
+  id: string; kind: 'historico'; paiId: string; dia: string; quem: QuemFez; onde?: string; valor?: number; nota?: string;
+}
+/** Uma faxina: o que foi marcado numa lista num dia. `minutos` é o do cronômetro; 0 é "sem cronômetro". `total` é quantos itens a lista tinha. */
+export interface RegistroDeFaxina {
+  id: string; kind: 'faxina'; paiId: string; dia: string; minutos: number; marcados: string[]; total: number;
+}
+export type RegistroDaMorada = RegistroDeCuidado | RegistroDeFaxina;
+
+export const TIPOS_DE_BEM: readonly { id: TipoDeBem; nome: string; cuidados: readonly { titulo: string; cadaDias: number }[] }[] = [
+  { id: 'ar-condicionado', nome: 'Ar-condicionado', cuidados: [{ titulo: 'Limpar o filtro', cadaDias: 90 }, { titulo: 'Manutenção', cadaDias: 365 }] },
+  { id: 'caixa-dagua', nome: 'Caixa d’água', cuidados: [{ titulo: 'Limpar a caixa d’água', cadaDias: 180 }] },
+  { id: 'filtro', nome: 'Filtro de água', cuidados: [{ titulo: 'Trocar o refil', cadaDias: 180 }] },
+  { id: 'extintor', nome: 'Extintor', cuidados: [{ titulo: 'Recarga', cadaDias: 365 }] },
+  { id: 'eletrodomestico', nome: 'Eletrodoméstico', cuidados: [{ titulo: 'Limpeza e conferência', cadaDias: 180 }] },
+  { id: 'planta', nome: 'Planta', cuidados: [{ titulo: 'Adubar', cadaDias: 60 }] },
+  { id: 'casa', nome: 'Casa', cuidados: [{ titulo: 'Revisão geral', cadaDias: 365 }] },
+  { id: 'outro', nome: 'Outro', cuidados: [] },
+];
+export const tipoDeBem = (id: string) => TIPOS_DE_BEM.find(tipo => tipo.id === id) ?? TIPOS_DE_BEM[TIPOS_DE_BEM.length - 1];
+
+/** Listas prontas por cômodo para começar; a pessoa edita ou monta as suas. O esforço é só a sugestão. */
+export const MODELOS_DE_LISTA: readonly { id: string; titulo: string; comodo: string; esforco: Esforco; itens: readonly string[] }[] = [
+  { id: 'banheiro', titulo: 'Faxina do banheiro', comodo: 'Banheiro', esforco: 2, itens: ['Esfregar o box', 'Lavar o vaso', 'Limpar a pia', 'Limpar o espelho', 'Passar pano no chão', 'Trocar as toalhas'] },
+  { id: 'cozinha', titulo: 'Faxina da cozinha', comodo: 'Cozinha', esforco: 3, itens: ['Lavar a louça', 'Limpar o fogão', 'Limpar a pia', 'Limpar a bancada', 'Limpar o micro-ondas', 'Esvaziar o lixo', 'Passar pano no chão', 'Limpar por fora da geladeira'] },
+  { id: 'quarto', titulo: 'Faxina do quarto', comodo: 'Quarto', esforco: 2, itens: ['Trocar a roupa de cama', 'Tirar o pó', 'Varrer ou aspirar', 'Passar pano no chão', 'Arrumar o guarda-roupa'] },
+  { id: 'sala', titulo: 'Faxina da sala', comodo: 'Sala', esforco: 2, itens: ['Tirar o pó', 'Aspirar o sofá', 'Varrer ou aspirar', 'Passar pano no chão', 'Limpar as superfícies'] },
+  { id: 'area-de-servico', titulo: 'Área de serviço', comodo: 'Área de serviço', esforco: 2, itens: ['Lavar o tanque', 'Limpar a máquina de lavar', 'Varrer', 'Passar pano no chão'] },
+];
+
+export const ESFORCOS: readonly { id: Esforco; nome: string }[] = [
+  { id: 1, nome: 'Automático' }, { id: 2, nome: 'Leve' }, { id: 3, nome: 'Moderado' }, { id: 4, nome: 'Forte' }, { id: 5, nome: 'Muito alto' },
+];
+
+export const MODULO_DA_MORADA = 'modulo_morada' as const;
+export const idDoCicloDaLista = (listaId: string) => `morada-lista-${listaId}`;
+export const idDoCicloDoCuidado = (cuidadoId: string) => `morada-cuidado-${cuidadoId}`;

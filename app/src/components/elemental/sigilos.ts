@@ -203,6 +203,12 @@ export const SIGILOS: Record<string, Sigilo> = {
     nucleo: 'M5.5 11v3a6.5 6.5 0 0 0 13 0v-3Z',
     ornamento: 'M9 3.5L8 5.5L10 7L9 8.5 M15 3.5L14 5.5L16 7L15 8.5 M12 2h.01',
   },
+  // A morada: o telhado e a porta, com a faísca da casa em ordem (traço provisório; o desenho final passa por Fábio).
+  morada: {
+    traco: 'M3 11.5 12 4l9 7.5 M5.5 10v10h13V10 M10 20v-5.5h4V20',
+    nucleo: 'M10 20v-5.5h4V20Z',
+    ornamento: 'M17.5 5.5h.01 M20 3h.01 M4 4h.01',
+  },
   // O ateliê: o pincel com a ponta molhada e as faíscas da criação.
   atelie: {
     traco: 'M20.5 3.5 11 13 M9 11.5C6.5 11.5 5 13.3 5 15.5 5 16.8 4.3 18 3.2 18.8 7.2 19.7 11.5 18 11.5 14.5A3 3 0 0 0 9 11.5Z',

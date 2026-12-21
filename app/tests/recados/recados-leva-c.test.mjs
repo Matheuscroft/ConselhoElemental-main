@@ -28,7 +28,7 @@ const texto = r => `${r.titulo} ${r.apoio ?? ''} ${r.acao.rotulo}`;
 test('leva C: os cinco módulos novos entram nos ajustes e nas fontes', () => {
   const modulos = lib.MODULOS_DE_RECADO.map(item => item.id);
   for (const id of ['enfermaria', 'astrolabio', 'oraculo', 'chakras', 'datas']) assert.ok(modulos.includes(id), id);
-  assert.equal(lib.FONTES.length, 20);
+  assert.equal(lib.FONTES.length, 21);
 });
 
 // ---------- Enfermaria ----------

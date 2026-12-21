@@ -1,0 +1,353 @@
+/**
+ * Módulo Morada, fase 1 (ADR-026). `moradaItens` é o que a pessoa cadastra (bens, cuidados, listas de limpeza); `moradaRegistros`,
+ * o que acontece (o detalhe de cada cuidado feito e as faxinas). Dois tipos de ciclo `modulo_morada`:
+ * - **cuidado**: um ciclo "a cada N dias, da última vez" por cuidado (id fixo `morada-cuidado-<id>`), base 5, que o motor dos
+ *   Ciclos conclui como qualquer outro. O detalhe (quem, onde, valor, nota) é um registro à parte.
+ * - **lista**: um ciclo por lista (id fixo `morada-lista-<id>`), com uma conclusão por dia **calculada a partir das faxinas**
+ *   (`lib/morada/registros.ts`): dois aparelhos chegam ao mesmo valor. Só a faxina conclui; marcar o ciclo nos Ciclos não paga.
+ */
+import { applyCycleXpDelta } from '@/lib/cycles/reward-ledger';
+import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { fireSparkOf } from '@/lib/domain/ledger';
+import { BASE_DO_CUIDADO, REGRA_DA_MORADA } from '@/lib/morada/pontos';
+import { diaDeLista, faxinasDoDia } from '@/lib/morada/registros';
+import {
+  AREA_CASA, MODELOS_DE_LISTA, MODULO_DA_MORADA, SUBAREAS_DA_LISTA, SUBAREA_LIMPEZA, SUBAREA_MANUTENCAO, TIPOS_DE_BEM, idDoCicloDaLista, idDoCicloDoCuidado, tipoDeBem,
+  type Bem, type Cuidado, type Esforco, type ItemDaMorada, type Lista, type QuemFez, type RegistroDaMorada, type RegistroDeCuidado, type RegistroDeFaxina, type RitmoDaLista, type TipoDeBem,
+} from '@/lib/morada/tipos';
+import { somarDias } from '@/lib/temporal/ultima-vez';
+import type { Habit, HabitCompletion, RecurrenceType } from '@/types';
+import { getScheduledStreak } from './helpers';
+import type { StoreGet, StoreSet } from './types';
+
+export const cicloDaLista = (habits: readonly Habit[], listaId: string): Habit | undefined =>
+  habits.find(habit => habit.sourceModule === MODULO_DA_MORADA && habit.sourceRefId === listaId && habit.id === idDoCicloDaLista(listaId));
+export const cicloDoCuidado = (habits: readonly Habit[], cuidadoId: string): Habit | undefined =>
+  habits.find(habit => habit.sourceModule === MODULO_DA_MORADA && habit.sourceRefId === cuidadoId && habit.id === idDoCicloDoCuidado(cuidadoId));
+/** O ciclo `modulo_morada` é de uma lista (a conclusão vem das faxinas) ou de um cuidado (o motor dos Ciclos)? */
+export const ehCicloDeLista = (itens: readonly ItemDaMorada[], habit: Habit): boolean =>
+  habit.sourceModule === MODULO_DA_MORADA && itens.some(item => item.kind === 'lista' && item.id === habit.sourceRefId);
+
+export interface EntradaDeBem { nome: string; tipo: TipoDeBem; comodo?: string; marca?: string; modelo?: string; nota?: string; /** Os cuidados que o modelo do tipo sugere (marcados na tela). */ cuidados?: { titulo: string; cadaDias: number; ultimaVez?: string }[] }
+export interface EntradaDeCuidado { titulo: string; cadaDias: number; ultimaVez?: string }
+export interface EntradaDeFeito { dia?: string; quem: QuemFez; onde?: string; valor?: number; nota?: string }
+export interface EntradaDeLista { titulo: string; comodo?: string; subarea?: string; esforco: Esforco; itens: string[]; ritmo?: RitmoDaLista | null }
+export interface EntradaDeFaxina { dia: string; minutos: number; marcados: string[] }
+
+const chaveValida = (dia: string) => /^\d{4}-\d{2}-\d{2}$/.test(dia);
+const texto = (valor: string | undefined, limite = 120) => valor?.trim().slice(0, limite) || undefined;
+const hoje = () => dailyDateKey(new Date());
+const meioDia = (dia: string) => new Date(`${dia}T12:00:00`);
+/** Tira os campos vazios: o registro salvo não leva `undefined`. */
+const limpo = <T extends object>(item: T): T => Object.fromEntries(Object.entries(item).filter(([, valor]) => valor !== undefined && valor !== '')) as T;
+const diasValidos = (dias: readonly number[] | undefined) => [...new Set((dias ?? []).filter(dia => Number.isInteger(dia) && dia >= 0 && dia <= 6))].sort();
+
+export function createMoradaSlice(set: StoreSet, get: StoreGet) {
+  const achar = <T extends ItemDaMorada>(id: string, kind: T['kind'], erro: string): T => {
+    const achado = get().moradaItens.find((outro): outro is T => outro.id === id && outro.kind === kind);
+    if (!achado) throw new Error(erro);
+    return achado;
+  };
+  const guardar = (...novos: ItemDaMorada[]) => set(state => ({ moradaItens: [...state.moradaItens, ...novos] }));
+  const trocar = (novo: ItemDaMorada) => set(state => ({ moradaItens: state.moradaItens.map(outro => outro.id === novo.id ? novo : outro) }));
+  const trocarRegistros = (tirar: (registro: RegistroDaMorada) => boolean, novos: RegistroDaMorada[] = []) =>
+    set(state => ({ moradaRegistros: [...state.moradaRegistros.filter(registro => !tirar(registro)), ...novos] }));
+
+  /** Sai dos Ciclos sem apagar o histórico nem os pontos: a agenda termina ontem. */
+  const encerrar = (habit: Habit | undefined) => {
+    if (!habit || habit.recurrenceConfig.until) return;
+    get().updateHabit(habit.id, { recurrenceConfig: { ...habit.recurrenceConfig, until: somarDias(hoje(), -1) } });
+  };
+  const criarComIdFixo = (dados: Partial<Habit>, id: string): Habit => {
+    const criado = get().addHabit(dados);
+    set(state => ({ habits: state.habits.map(outro => outro.id === criado.id ? { ...outro, id } : outro) }));
+    return get().habits.find(outro => outro.id === id)!;
+  };
+
+  // ── cuidados ──────────────────────────────────────────────────────────────────────────────────
+  const agendaDoCuidado = (cuidado: Cuidado) => ({
+    recurrenceType: 'INTERVAL' as RecurrenceType,
+    recurrenceConfig: { everyDays: cuidado.cadaDias, fromLast: true, anchor: cuidado.ultimaVez ? somarDias(cuidado.ultimaVez, cuidado.cadaDias) : cuidado.cadastro },
+  });
+  const tituloDoCuidado = (cuidado: Cuidado) => {
+    const bem = get().moradaItens.find((outro): outro is Bem => outro.id === cuidado.paiId && outro.kind === 'bem');
+    return bem ? `${cuidado.titulo} · ${bem.nome}` : cuidado.titulo;
+  };
+  /** O ciclo do cuidado acompanha o cadastro: título, intervalo e, sem nenhuma conclusão, a primeira data. */
+  const acertarCicloDoCuidado = (cuidado: Cuidado) => {
+    const ativo = !cuidado.arquivado && !get().moradaItens.find(outro => outro.id === cuidado.paiId && outro.kind === 'bem' && outro.arquivado);
+    const habit = cicloDoCuidado(get().habits, cuidado.id), agenda = agendaDoCuidado(cuidado);
+    if (!habit) {
+      if (!ativo) return;
+      criarComIdFixo({
+        ...agenda, title: tituloDoCuidado(cuidado), description: 'Cuidado da casa.', sourceModule: MODULO_DA_MORADA, sourceRefId: cuidado.id, elementId: 'terra',
+        areaId: AREA_CASA, subareaId: SUBAREA_MANUTENCAO, areaSecondaryId1: null, subareaSecondaryId1: null, areaTertiaryId1: null, subareaTertiaryId1: null,
+        baseValue: BASE_DO_CUIDADO, plannedPoints: BASE_DO_CUIDADO, plannedTimeMinutes: 0, effortLevel: 1, startDate: meioDia(cuidado.cadastro),
+      }, idDoCicloDoCuidado(cuidado.id));
+      return;
+    }
+    if (!ativo) { encerrar(habit); return; }
+    const { until, ...atual } = habit.recurrenceConfig;
+    const mudou = habit.title !== tituloDoCuidado(cuidado) || JSON.stringify(atual) !== JSON.stringify(agenda.recurrenceConfig) || !!until;
+    if (mudou) get().updateHabit(habit.id, { ...agenda, title: tituloDoCuidado(cuidado) });
+  };
+
+  // ── listas ────────────────────────────────────────────────────────────────────────────────────
+  /** Só uma lista com ritmo aparece na rotina; sem ritmo o ciclo fica encerrado (o histórico e os pontos ficam). */
+  const acertarCicloDaLista = (lista: Lista) => {
+    const habit = cicloDaLista(get().habits, lista.id), ativo = !lista.arquivado && !!lista.ritmo;
+    const parado = { recurrenceType: 'WEEKLY' as RecurrenceType, recurrenceConfig: { daysOfWeek: habit?.recurrenceConfig.daysOfWeek ?? [], until: somarDias(hoje(), -1) } };
+    const agenda = !ativo ? parado : lista.ritmo!.tipo === 'semana'
+      ? { recurrenceType: 'WEEKLY' as RecurrenceType, recurrenceConfig: { daysOfWeek: lista.ritmo!.dias } }
+      : { recurrenceType: 'INTERVAL' as RecurrenceType, recurrenceConfig: { everyDays: lista.ritmo!.cadaDias, fromLast: true, anchor: lista.cadastro } };
+    const dados = { title: lista.titulo, subareaId: lista.subarea, plannedTimeMinutes: 0 };
+    if (!habit) {
+      criarComIdFixo({
+        ...agenda, ...dados, description: `Faxina: ${lista.titulo}.`, sourceModule: MODULO_DA_MORADA, sourceRefId: lista.id, elementId: 'terra', areaId: AREA_CASA,
+        areaSecondaryId1: null, subareaSecondaryId1: null, areaTertiaryId1: null, subareaTertiaryId1: null,
+        // A faxina é a conta B (`lib/morada/pontos.ts`); o ciclo só guarda a conclusão do dia.
+        baseValue: BASE_DO_CUIDADO, plannedPoints: BASE_DO_CUIDADO, effortLevel: 1, startDate: meioDia(lista.cadastro),
+      }, idDoCicloDaLista(lista.id));
+      return;
+    }
+    const mudou = habit.title !== lista.titulo || habit.subareaId !== lista.subarea || JSON.stringify(habit.recurrenceConfig) !== JSON.stringify(agenda.recurrenceConfig) || habit.recurrenceType !== agenda.recurrenceType;
+    if (mudou) get().updateHabit(habit.id, { ...agenda, ...dados });
+  };
+
+  /** Deixa a conclusão do dia igual ao que as faxinas dizem: cria, troca ou tira. O XP acompanha a diferença. */
+  const acertarDia = (listaId: string, dia: string, quando?: Date) => {
+    const habit = cicloDaLista(get().habits, listaId), lista = get().moradaItens.find((outro): outro is Lista => outro.id === listaId && outro.kind === 'lista');
+    if (!habit) return;
+    const calculado = lista ? diaDeLista(get().moradaRegistros, lista, dia) : null;
+    const doDia = habit.completions.filter(feita => feita.dateKey === dia), atual = doDia[0];
+    if (!calculado && !atual) return;
+    if (calculado && doDia.length === 1 && atual.id === `${habit.id}:${dia}` && atual.xpAwarded === calculado.pontos && atual.timeSpentMinutes === calculado.minutos
+      && JSON.stringify(atual.xpShares) === JSON.stringify(calculado.parcelas) && JSON.stringify(atual.morada) === JSON.stringify(calculado.conclusao)) return;
+    const nova: HabitCompletion | null = calculado ? {
+      id: `${habit.id}:${dia}`, habitId: habit.id, dateKey: dia,
+      completionDate: atual?.completionDate ?? quando ?? (dia === hoje() ? new Date() : meioDia(dia)),
+      timeSpentMinutes: calculado.minutos, scoreEarned: calculado.pontos, executedScore: calculado.pontos, plannedScoreAtCompletion: calculado.pontos,
+      xpAwarded: calculado.pontos, xpElementId: 'terra', xpRuleset: REGRA_DA_MORADA, formulaVersion: REGRA_DA_MORADA,
+      xpShares: calculado.parcelas, morada: calculado.conclusao,
+      ...(calculado.pontos > 0 ? { fireSpark: fireSparkOf(calculado.pontos) } : {}),
+    } : null;
+    set(state => {
+      const habits = state.habits.map(outro => {
+        if (outro.id !== habit.id) return outro;
+        const completions = [...outro.completions.filter(feita => feita.dateKey !== dia), ...(nova ? [nova] : [])];
+        return { ...outro, completions, ...getScheduledStreak(state, outro, completions) };
+      });
+      return { habits, user: applyCycleXpDelta(state.user, state.habits, habits) };
+    });
+    get().recomputeUserProgress();
+  };
+
+  const validarLista = (entrada: EntradaDeLista) => {
+    const titulo = texto(entrada.titulo);
+    if (!titulo) throw new Error('Dê um nome à lista.');
+    if (![1, 2, 3, 4, 5].includes(entrada.esforco)) throw new Error('Esforço inválido.');
+    const subarea = entrada.subarea ?? SUBAREA_LIMPEZA;
+    if (!SUBAREAS_DA_LISTA.some(opcao => opcao.id === subarea)) throw new Error('Escolha onde a lista paga.');
+    const itens = entrada.itens.map(item => texto(item, 160)).filter((item): item is string => !!item);
+    if (!itens.length) throw new Error('Ponha ao menos um item na lista.');
+    const ritmo = entrada.ritmo ?? undefined;
+    if (ritmo?.tipo === 'semana' && !diasValidos(ritmo.dias).length) throw new Error('Escolha os dias da semana do ritmo.');
+    if (ritmo?.tipo === 'cada' && !(Number.isInteger(ritmo.cadaDias) && ritmo.cadaDias >= 2 && ritmo.cadaDias <= 365)) throw new Error('O ritmo vai de 2 a 365 dias.');
+    return { titulo, subarea, itens, ritmo: ritmo ? (ritmo.tipo === 'semana' ? { tipo: 'semana' as const, dias: diasValidos(ritmo.dias) } : { tipo: 'cada' as const, cadaDias: ritmo.cadaDias }) : undefined };
+  };
+  const validarCuidado = (entrada: EntradaDeCuidado) => {
+    const titulo = texto(entrada.titulo);
+    if (!titulo) throw new Error('Dê um nome ao cuidado.');
+    if (!Number.isInteger(entrada.cadaDias) || entrada.cadaDias < 2 || entrada.cadaDias > 365) throw new Error('O intervalo vai de 2 a 365 dias.');
+    if (entrada.ultimaVez && (!chaveValida(entrada.ultimaVez) || entrada.ultimaVez > hoje())) throw new Error('A última vez não pode ser no futuro.');
+    return titulo;
+  };
+  const novoCuidado = (bemId: string, entrada: EntradaDeCuidado): Cuidado => {
+    const titulo = validarCuidado(entrada);
+    return limpo<Cuidado>({ id: crypto.randomUUID(), kind: 'cuidado', paiId: bemId, titulo, cadaDias: entrada.cadaDias, ultimaVez: entrada.ultimaVez, cadastro: hoje() });
+  };
+
+  return {
+    moradaItens: [] as ItemDaMorada[],
+    moradaRegistros: [] as RegistroDaMorada[],
+
+    addBem: (entrada: EntradaDeBem): Bem => {
+      const nome = texto(entrada.nome);
+      if (!nome) throw new Error('Dê um nome ao bem.');
+      if (!TIPOS_DE_BEM.some(tipo => tipo.id === entrada.tipo)) throw new Error('Escolha o tipo do bem.');
+      const cuidados = (entrada.cuidados ?? []).map(cuidado => ({ cuidado, titulo: validarCuidado(cuidado) }));
+      const novo: Bem = limpo<Bem>({ id: crypto.randomUUID(), kind: 'bem', nome, tipo: tipoDeBem(entrada.tipo).id, comodo: texto(entrada.comodo, 60), marca: texto(entrada.marca, 60), modelo: texto(entrada.modelo, 60), nota: texto(entrada.nota, 1000), cadastro: hoje() });
+      const filhos = cuidados.map(({ cuidado }) => novoCuidado(novo.id, cuidado));
+      guardar(novo, ...filhos);
+      filhos.forEach(acertarCicloDoCuidado);
+      return novo;
+    },
+
+    updateBem: (id: string, entrada: Omit<EntradaDeBem, 'cuidados'>) => {
+      const atual = achar<Bem>(id, 'bem', 'Bem não encontrado.'), nome = texto(entrada.nome);
+      if (!nome) throw new Error('Dê um nome ao bem.');
+      const novo = limpo<Bem>({ ...atual, nome, tipo: tipoDeBem(entrada.tipo).id, comodo: texto(entrada.comodo, 60), marca: texto(entrada.marca, 60), modelo: texto(entrada.modelo, 60), nota: texto(entrada.nota, 1000) });
+      trocar(novo);
+      get().moradaItens.filter((item): item is Cuidado => item.kind === 'cuidado' && item.paiId === id).forEach(acertarCicloDoCuidado);
+    },
+
+    /** Arquivar tira os cuidados dos Ciclos e guarda o histórico; voltar a usar desarquiva. */
+    arquivarBem: (id: string, arquivado: boolean) => {
+      const atual = achar<Bem>(id, 'bem', 'Bem não encontrado.');
+      const novo = { ...atual, arquivado: arquivado || undefined } as Bem;
+      if (!arquivado) delete novo.arquivado;
+      trocar(novo);
+      get().moradaItens.filter((item): item is Cuidado => item.kind === 'cuidado' && item.paiId === id).forEach(acertarCicloDoCuidado);
+    },
+
+    /** Tira o bem, os cuidados e o detalhe do histórico. Os pontos já pagos ficam; o ciclo sai dos Ciclos. */
+    removerBem: (id: string) => {
+      const filhos = get().moradaItens.filter((item): item is Cuidado => item.kind === 'cuidado' && item.paiId === id);
+      filhos.forEach(filho => encerrar(cicloDoCuidado(get().habits, filho.id)));
+      const ids = new Set([id, ...filhos.map(filho => filho.id)]);
+      set(state => ({ moradaItens: state.moradaItens.filter(item => !ids.has(item.id)) }));
+      trocarRegistros(registro => ids.has(registro.paiId));
+    },
+
+    addCuidado: (bemId: string, entrada: EntradaDeCuidado): Cuidado => {
+      achar<Bem>(bemId, 'bem', 'Bem não encontrado.');
+      const novo = novoCuidado(bemId, entrada);
+      guardar(novo);
+      acertarCicloDoCuidado(novo);
+      return novo;
+    },
+
+    updateCuidado: (id: string, entrada: EntradaDeCuidado) => {
+      const atual = achar<Cuidado>(id, 'cuidado', 'Cuidado não encontrado.'), titulo = validarCuidado(entrada);
+      const novo = limpo<Cuidado>({ ...atual, titulo, cadaDias: entrada.cadaDias, ultimaVez: entrada.ultimaVez });
+      if (!entrada.ultimaVez) delete novo.ultimaVez;
+      trocar(novo);
+      acertarCicloDoCuidado(novo);
+    },
+
+    removerCuidado: (id: string) => {
+      achar<Cuidado>(id, 'cuidado', 'Cuidado não encontrado.');
+      encerrar(cicloDoCuidado(get().habits, id));
+      set(state => ({ moradaItens: state.moradaItens.filter(item => item.id !== id) }));
+      trocarRegistros(registro => registro.paiId === id);
+    },
+
+    /**
+     * "Fiz": conclui o ciclo do cuidado pelo motor dos Ciclos (base 5, um por dia) e guarda o detalhe. Devolve os pontos.
+     * "Profissional" pode levar nome ou lugar e valor (em centavos); "eu" não leva os dois.
+     */
+    fazerCuidado: (id: string, entrada: EntradaDeFeito): number => {
+      const cuidado = achar<Cuidado>(id, 'cuidado', 'Cuidado não encontrado.'), dia = entrada.dia ?? hoje();
+      if (!chaveValida(dia) || dia > hoje()) throw new Error('A data não pode ser no futuro.');
+      if (entrada.quem !== 'eu' && entrada.quem !== 'profissional') throw new Error('Diga quem fez.');
+      if (entrada.valor !== undefined && !(Number.isInteger(entrada.valor) && entrada.valor >= 0 && entrada.valor <= 99_999_999)) throw new Error('Informe um valor válido.');
+      if (!cicloDoCuidado(get().habits, id)) acertarCicloDoCuidado(cuidado);
+      const habit = cicloDoCuidado(get().habits, id);
+      if (!habit) throw new Error('Este cuidado está arquivado.');
+      const pontos = get().completeHabitChild(habit.id, 0, meioDia(dia));
+      const detalhe = limpo<RegistroDeCuidado>({
+        id: `${id}:${dia}`, kind: 'historico', paiId: id, dia, quem: entrada.quem, onde: entrada.quem === 'profissional' ? texto(entrada.onde, 120) : undefined,
+        valor: entrada.quem === 'profissional' && entrada.valor ? entrada.valor : undefined, nota: texto(entrada.nota, 1000),
+      });
+      // Um segundo "fiz" no mesmo dia não paga e não apaga o que a pessoa já contou: só completa os campos que vieram.
+      const anterior = get().moradaRegistros.find((registro): registro is RegistroDeCuidado => registro.id === detalhe.id);
+      const conta = anterior && pontos === 0 ? limpo<RegistroDeCuidado>({ ...anterior, ...detalhe, ...(detalhe.quem === 'eu' && anterior.quem === 'profissional' && !detalhe.nota ? { quem: anterior.quem, onde: anterior.onde, valor: anterior.valor } : {}), nota: detalhe.nota ?? anterior.nota }) : detalhe;
+      trocarRegistros(registro => registro.id === detalhe.id, [conta]);
+      return pontos;
+    },
+
+    /** Desfaz o "fiz" daquele dia: o ciclo e o detalhe saem, e o relógio volta à vez anterior. */
+    desfazerCuidado: (id: string, dia: string) => {
+      const habit = cicloDoCuidado(get().habits, id);
+      if (habit) get().uncompleteHabitChild(habit.id, meioDia(dia));
+      trocarRegistros(registro => registro.kind === 'historico' && registro.paiId === id && registro.dia === dia);
+    },
+
+    addLista: (entrada: EntradaDeLista): Lista => {
+      const { titulo, subarea, itens, ritmo } = validarLista(entrada);
+      const nova = limpo<Lista>({
+        id: crypto.randomUUID(), kind: 'lista', titulo, comodo: texto(entrada.comodo, 60), subarea, esforco: entrada.esforco,
+        itens: itens.map(item => ({ id: crypto.randomUUID(), titulo: item })), ritmo, cadastro: hoje(),
+      });
+      guardar(nova);
+      acertarCicloDaLista(nova);
+      return nova;
+    },
+
+    /** Uma lista pronta por cômodo, para a pessoa ajustar depois. */
+    addListaDeModelo: (modeloId: string): Lista => {
+      const modelo = MODELOS_DE_LISTA.find(item => item.id === modeloId);
+      if (!modelo) throw new Error('Modelo não encontrado.');
+      return get().addLista({ titulo: modelo.titulo, comodo: modelo.comodo, esforco: modelo.esforco, itens: [...modelo.itens] });
+    },
+
+    /** `itens` volta inteira: os que já existiam mantêm o id (e o que foi marcado), os novos ganham um. */
+    updateLista: (id: string, entrada: Omit<EntradaDeLista, 'itens'> & { itens: { id?: string; titulo: string }[] }) => {
+      const atual = achar<Lista>(id, 'lista', 'Lista não encontrada.');
+      const { titulo, subarea, ritmo } = validarLista({ ...entrada, itens: entrada.itens.length ? entrada.itens.map(item => item.titulo) : [''] });
+      const existentes = new Set(atual.itens.map(item => item.id));
+      const itens = entrada.itens.map(item => ({ id: item.id && existentes.has(item.id) ? item.id : crypto.randomUUID(), titulo: texto(item.titulo, 160) ?? '' })).filter(item => item.titulo);
+      const nova = limpo<Lista>({ ...atual, titulo, comodo: texto(entrada.comodo, 60), subarea, esforco: entrada.esforco, itens, ritmo });
+      if (!ritmo) delete nova.ritmo;
+      if (!entrada.comodo?.trim()) delete nova.comodo;
+      trocar(nova);
+      acertarCicloDaLista(nova);
+      // O esforço e os itens valem dali para frente: os dias que já passaram acertam com a lista como ela está agora.
+      new Set(get().moradaRegistros.filter(registro => registro.kind === 'faxina' && registro.paiId === id).map(registro => registro.dia)).forEach(dia => { if (dia === hoje()) acertarDia(id, dia); });
+    },
+
+    /** Tira a lista e as faxinas do dia a dia; as faxinas já pagas continuam pagas (o ciclo sai dos Ciclos e o histórico fica). */
+    removerLista: (id: string) => {
+      const lista = achar<Lista>(id, 'lista', 'Lista não encontrada.');
+      acertarCicloDaLista({ ...lista, arquivado: true });
+      set(state => ({ moradaItens: state.moradaItens.filter(item => item.id !== id) }));
+    },
+
+    /** Uma faxina: o que foi marcado num dia. Uma por dia por lista paga; as outras do mesmo dia se juntam a ela. */
+    registrarFaxina: (listaId: string, entrada: EntradaDeFaxina): RegistroDeFaxina => {
+      const lista = achar<Lista>(listaId, 'lista', 'Lista não encontrada.');
+      if (!chaveValida(entrada.dia) || entrada.dia > hoje() || entrada.dia < lista.cadastro) throw new Error('Informe um dia entre o cadastro da lista e hoje.');
+      const existentes = new Set(lista.itens.map(item => item.id));
+      const marcados = [...new Set(entrada.marcados)].filter(id => existentes.has(id));
+      if (!marcados.length) throw new Error('Marque ao menos um item.');
+      const minutos = Number.isFinite(entrada.minutos) && entrada.minutos > 0 ? Math.min(1440, Math.round(entrada.minutos)) : 0;
+      const faxina: RegistroDeFaxina = { id: crypto.randomUUID(), kind: 'faxina', paiId: listaId, dia: entrada.dia, minutos, marcados, total: lista.itens.length };
+      trocarRegistros(() => false, [faxina]);
+      acertarDia(listaId, entrada.dia);
+      return faxina;
+    },
+
+    removerFaxina: (id: string) => {
+      const faxina = get().moradaRegistros.find((registro): registro is RegistroDeFaxina => registro.id === id && registro.kind === 'faxina');
+      if (!faxina) return;
+      trocarRegistros(registro => registro.id === id);
+      acertarDia(faxina.paiId, faxina.dia);
+    },
+
+    /** Marcar o ciclo da lista nos Ciclos não paga: só a faxina conclui. Devolve o que o dia já pagou, se houver faxina. */
+    concluirCicloDaMorada: (habit: Habit, date: Date): number => {
+      const dia = dailyDateKey(date), antes = get().user.totalScore;
+      if (faxinasDoDia(get().moradaRegistros, habit.sourceRefId ?? '', dia).length) acertarDia(habit.sourceRefId!, dia, date);
+      return Math.max(0, get().user.totalScore - antes);
+    },
+
+    /** Desmarcar o ciclo da lista tira as faxinas do dia. */
+    desfazerCicloDaMorada: (habit: Habit, date: Date) => {
+      const dia = dailyDateKey(date), listaId = habit.sourceRefId ?? '';
+      trocarRegistros(registro => registro.kind === 'faxina' && registro.paiId === listaId && registro.dia === dia);
+      acertarDia(listaId, dia);
+    },
+
+    /** Depois de abrir ou de sincronizar: cada dia volta a valer o que a união das faxinas diz (dois aparelhos). */
+    acertarMorada: () => {
+      const faxinas = get().moradaRegistros.filter((registro): registro is RegistroDeFaxina => registro.kind === 'faxina');
+      if (!faxinas.length) return;
+      for (const listaId of new Set(faxinas.map(faxina => faxina.paiId))) {
+        const habit = cicloDaLista(get().habits, listaId);
+        if (!habit) continue;
+        const dias = new Set([...faxinas.filter(faxina => faxina.paiId === listaId).map(faxina => faxina.dia), ...habit.completions.flatMap(feita => feita.dateKey ? [feita.dateKey] : [])]);
+        dias.forEach(dia => acertarDia(listaId, dia));
+      }
+    },
+  };
+}

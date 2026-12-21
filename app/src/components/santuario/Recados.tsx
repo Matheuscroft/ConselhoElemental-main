@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { BedDouble, BookOpen, Briefcase, CalendarHeart, CookingPot, Flower2, Orbit, Stethoscope, WandSparkles, Droplet, Dumbbell, GraduationCap, HeartHandshake, Languages, MoonStar, Palette, ScrollText, Settings2, Sparkles, Vault, Waves, X, type LucideIcon } from 'lucide-react';
+import { BedDouble, BookOpen, Briefcase, CalendarHeart, CookingPot, Flower2, House, Orbit, Stethoscope, WandSparkles, Droplet, Dumbbell, GraduationCap, HeartHandshake, Languages, MoonStar, Palette, ScrollText, Settings2, Sparkles, Vault, Waves, X, type LucideIcon } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { SigiloBotica } from '@/components/botica/SigiloBotica';
 import { useAstrologia } from '@/components/astrologia/useAstrologia';
@@ -25,7 +25,7 @@ const VOO_MS = 220;
 
 const ICONES: Record<Exclude<ModuloDeRecado, 'botica'>, LucideIcon> = {
   nucleo: ScrollText, metas: MoonStar, mare: Waves, repouso: BedDouble, hidratacao: Droplet, alimentacao: CookingPot, cofre: Vault, lacos: HeartHandshake,
-  treino: Dumbbell, oficio: Briefcase, liceu: GraduationCap, idiomas: Languages, leitura: BookOpen, atelie: Palette,
+  treino: Dumbbell, oficio: Briefcase, liceu: GraduationCap, idiomas: Languages, leitura: BookOpen, atelie: Palette, morada: House,
   enfermaria: Stethoscope, astrolabio: Orbit, oraculo: WandSparkles, chakras: Flower2, datas: CalendarHeart,
 };
 const nomeDo = (modulo: ModuloDeRecado) => MODULOS_DE_RECADO.find(item => item.id === modulo)?.nome ?? '';
@@ -54,6 +54,7 @@ export function Recados() {
   const sleepEntries = useAppStore(s => s.sleepEntries), foodEntries = useAppStore(s => s.foodEntries);
   const workShifts = useAppStore(s => s.workShifts), liceuRegistros = useAppStore(s => s.liceuRegistros), idiomas = useAppStore(s => s.idiomas);
   const books = useAppStore(s => s.books), atelieItens = useAppStore(s => s.atelieItens), atelieRegistros = useAppStore(s => s.atelieRegistros);
+  const moradaItens = useAppStore(s => s.moradaItens), moradaRegistros = useAppStore(s => s.moradaRegistros);
   const sessoes = useWorkoutStore(s => s.nativeHistory), templates = useWorkoutStore(s => s.templates);
   const medidas = useWorkoutStore(s => s.bodyMeasurements), catalogo = useWorkoutStore(s => s.nativeCatalog);
   const { weekStartsOn } = useWeekStartsOnPreference();
@@ -73,7 +74,7 @@ export function Recados() {
     const estado = {
       tasks, habits, user, metasDoCeu, mares, cofreItens, cofreLancamentos, lacosItens, lacosMomentos,
       cycleSequences, sequenceMemberships, workJobs, workExceptions, workShifts, liceuItens, liceuRegistros, sleepEntries, foodEntries,
-      idiomas, books, atelieItens, atelieRegistros, treinos: { sessoes, templates, medidas, catalogo },
+      idiomas, books, atelieItens, atelieRegistros, moradaItens, moradaRegistros, treinos: { sessoes, templates, medidas, catalogo },
       saudeItens, saudeRegistros, leiturasDoOraculo, cuidadosDoBaralho, ultimaPraticaDosChakras, astrologia: { dados: dadosDoMapa, nascimento },
       caldeirao: { refeicoes, meta: metaAtual, basal },
     };
@@ -82,7 +83,7 @@ export function Recados() {
     // `refeicoes` e `metaAtual` saem novos a cada render do Caldeirão: a chave deles é o conteúdo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tasks, habits, user, metasDoCeu, mares, cofreItens, cofreLancamentos, lacosItens, lacosMomentos, cycleSequences, sequenceMemberships,
-    workJobs, workExceptions, workShifts, liceuItens, liceuRegistros, sleepEntries, foodEntries, idiomas, books, atelieItens, atelieRegistros,
+    workJobs, workExceptions, workShifts, liceuItens, liceuRegistros, sleepEntries, foodEntries, idiomas, books, atelieItens, atelieRegistros, moradaItens, moradaRegistros,
     sessoes, templates, medidas, catalogo, weekStartsOn, saudeItens, saudeRegistros, leiturasDoOraculo, cuidadosDoBaralho, ultimaPraticaDosChakras,
     dadosDoMapa, nascimento, chaveDoCaldeirao, basal, gravado, now]);
 

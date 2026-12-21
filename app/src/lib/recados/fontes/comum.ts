@@ -6,6 +6,7 @@ import type { ItemDoLacos, Momento } from '@/lib/lacos/tipos';
 import type { RegistroMare } from '@/lib/mare/registros';
 import type { MetaDoCeu } from '@/lib/metas-do-ceu/metas';
 import type { ItemDoAtelie, RegistroDoAtelie } from '@/lib/atelie/tipos';
+import type { ItemDaMorada, RegistroDaMorada } from '@/lib/morada/tipos';
 import type { Idioma } from '@/lib/idiomas/idiomas';
 import type { Livro } from '@/lib/leitura/livros';
 import type { ItemDoLiceu, RegistroDoLiceu } from '@/lib/liceu/tipos';
@@ -41,6 +42,8 @@ export interface EstadoDosRecados {
   books?: readonly Livro[];
   atelieItens?: readonly ItemDoAtelie[];
   atelieRegistros?: readonly RegistroDoAtelie[];
+  moradaItens?: readonly ItemDaMorada[];
+  moradaRegistros?: readonly RegistroDaMorada[];
   /** Os Treinos moram num armazenamento à parte: as sessões, os treinos montados, as medidas e o catálogo de exercícios. */
   treinos?: { sessoes: readonly NativeWorkoutSession[]; templates: readonly WorkoutTemplate[]; medidas: readonly BodyMeasurement[]; catalogo: readonly Exercise[] };
   sleepEntries?: readonly RegistroDeSono[];
