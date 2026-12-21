@@ -11,6 +11,7 @@ import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { fireSparkOf } from '@/lib/domain/ledger';
 import { BASE_DO_CUIDADO, REGRA_DA_MORADA } from '@/lib/morada/pontos';
 import { diaDeLista, faxinasDoDia } from '@/lib/morada/registros';
+import { repartirMinutos } from '@/lib/morada/ritmo';
 import {
   AREA_CASA, MODELOS_DE_LISTA, MODULO_DA_MORADA, SUBAREAS_DA_LISTA, SUBAREA_LIMPEZA, SUBAREA_MANUTENCAO, TIPOS_DE_BEM, idDoCicloDaLista, idDoCicloDoCuidado, tipoDeBem,
   type Bem, type Cuidado, type Esforco, type ItemDaMorada, type Lista, type QuemFez, type RegistroDaMorada, type RegistroDeCuidado, type RegistroDeFaxina, type RitmoDaLista, type TipoDeBem,
@@ -31,7 +32,11 @@ export const ehCicloDeLista = (itens: readonly ItemDaMorada[], habit: Habit): bo
 export interface EntradaDeBem { nome: string; tipo: TipoDeBem; comodo?: string; marca?: string; modelo?: string; nota?: string; /** Os cuidados que o modelo do tipo sugere (marcados na tela). */ cuidados?: { titulo: string; cadaDias: number; ultimaVez?: string }[] }
 export interface EntradaDeCuidado { titulo: string; cadaDias: number; ultimaVez?: string }
 export interface EntradaDeFeito { dia?: string; quem: QuemFez; onde?: string; valor?: number; nota?: string }
-export interface EntradaDeLista { titulo: string; comodo?: string; subarea?: string; esforco: Esforco; itens: string[]; ritmo?: RitmoDaLista | null }
+/** Um item para gravar: o texto e, se tiver, o ritmo próprio (2 a 365 dias). `id` mantém o item que já existia. */
+export interface EntradaDeItem { id?: string; titulo: string; cadaDias?: number | null }
+export interface EntradaDeLista { titulo: string; comodo?: string; subarea?: string; esforco: Esforco; itens: (string | EntradaDeItem)[]; ritmo?: RitmoDaLista | null }
+/** A faxina rápida: o que foi marcado em várias listas de uma vez, com o tempo do cronômetro inteiro. */
+export interface EntradaDeRapida { dia: string; minutos: number; marcados: { listaId: string; itemId: string }[] }
 export interface EntradaDeFaxina { dia: string; minutos: number; marcados: string[] }
 
 const chaveValida = (dia: string) => /^\d{4}-\d{2}-\d{2}$/.test(dia);
@@ -148,7 +153,13 @@ export function createMoradaSlice(set: StoreSet, get: StoreGet) {
     if (![1, 2, 3, 4, 5].includes(entrada.esforco)) throw new Error('Esforço inválido.');
     const subarea = entrada.subarea ?? SUBAREA_LIMPEZA;
     if (!SUBAREAS_DA_LISTA.some(opcao => opcao.id === subarea)) throw new Error('Escolha onde a lista paga.');
-    const itens = entrada.itens.map(item => texto(item, 160)).filter((item): item is string => !!item);
+    const itens = entrada.itens.flatMap(bruto => {
+      const item = typeof bruto === 'string' ? { titulo: bruto } as EntradaDeItem : bruto, titulo = texto(item.titulo, 160);
+      if (!titulo) return [];
+      const cadaDias = item.cadaDias ?? undefined;
+      if (cadaDias !== undefined && !(Number.isInteger(cadaDias) && cadaDias >= 2 && cadaDias <= 365)) throw new Error(`O ritmo de "${titulo}" vai de 2 a 365 dias.`);
+      return [{ id: item.id, titulo, cadaDias }];
+    });
     if (!itens.length) throw new Error('Ponha ao menos um item na lista.');
     const ritmo = entrada.ritmo ?? undefined;
     if (ritmo?.tipo === 'semana' && !diasValidos(ritmo.dias).length) throw new Error('Escolha os dias da semana do ritmo.');
@@ -267,7 +278,7 @@ export function createMoradaSlice(set: StoreSet, get: StoreGet) {
       const { titulo, subarea, itens, ritmo } = validarLista(entrada);
       const nova = limpo<Lista>({
         id: crypto.randomUUID(), kind: 'lista', titulo, comodo: texto(entrada.comodo, 60), subarea, esforco: entrada.esforco,
-        itens: itens.map(item => ({ id: crypto.randomUUID(), titulo: item })), ritmo, cadastro: hoje(),
+        itens: itens.map(item => limpo({ id: crypto.randomUUID(), titulo: item.titulo, cadaDias: item.cadaDias })), ritmo, cadastro: hoje(),
       });
       guardar(nova);
       acertarCicloDaLista(nova);
@@ -282,11 +293,11 @@ export function createMoradaSlice(set: StoreSet, get: StoreGet) {
     },
 
     /** `itens` volta inteira: os que já existiam mantêm o id (e o que foi marcado), os novos ganham um. */
-    updateLista: (id: string, entrada: Omit<EntradaDeLista, 'itens'> & { itens: { id?: string; titulo: string }[] }) => {
+    updateLista: (id: string, entrada: Omit<EntradaDeLista, 'itens'> & { itens: EntradaDeItem[] }) => {
       const atual = achar<Lista>(id, 'lista', 'Lista não encontrada.');
-      const { titulo, subarea, ritmo } = validarLista({ ...entrada, itens: entrada.itens.length ? entrada.itens.map(item => item.titulo) : [''] });
+      const { titulo, subarea, ritmo, itens: validos } = validarLista(entrada);
       const existentes = new Set(atual.itens.map(item => item.id));
-      const itens = entrada.itens.map(item => ({ id: item.id && existentes.has(item.id) ? item.id : crypto.randomUUID(), titulo: texto(item.titulo, 160) ?? '' })).filter(item => item.titulo);
+      const itens = validos.map(item => limpo({ id: item.id && existentes.has(item.id) ? item.id : crypto.randomUUID(), titulo: item.titulo, cadaDias: item.cadaDias }));
       const nova = limpo<Lista>({ ...atual, titulo, comodo: texto(entrada.comodo, 60), subarea, esforco: entrada.esforco, itens, ritmo });
       if (!ritmo) delete nova.ritmo;
       if (!entrada.comodo?.trim()) delete nova.comodo;
@@ -315,6 +326,24 @@ export function createMoradaSlice(set: StoreSet, get: StoreGet) {
       trocarRegistros(() => false, [faxina]);
       acertarDia(listaId, entrada.dia);
       return faxina;
+    },
+
+    /**
+     * A faxina rápida: marcou itens de várias listas numa vez só. Vira uma faxina em cada lista envolvida, com os minutos repartidos
+     * pelos itens marcados de cada uma; a conta B, as travas e o teto valem lista a lista, sem regra nova (ADR-026, fase 2).
+     */
+    registrarFaxinaRapida: (entrada: EntradaDeRapida): RegistroDeFaxina[] => {
+      if (!chaveValida(entrada.dia) || entrada.dia > hoje()) throw new Error('Informe um dia que já chegou.');
+      const porLista = new Map<string, string[]>();
+      for (const { listaId, itemId } of entrada.marcados) {
+        const lista = get().moradaItens.find((item): item is Lista => item.id === listaId && item.kind === 'lista' && !item.arquivado);
+        if (!lista || !lista.itens.some(item => item.id === itemId) || entrada.dia < lista.cadastro) continue;
+        porLista.set(listaId, [...new Set([...(porLista.get(listaId) ?? []), itemId])]);
+      }
+      if (!porLista.size) throw new Error('Marque ao menos um item.');
+      const minutos = Number.isFinite(entrada.minutos) && entrada.minutos > 0 ? Math.min(1440, Math.round(entrada.minutos)) : 0;
+      const ids = [...porLista.keys()], partes = repartirMinutos(minutos, ids.map(id => porLista.get(id)!.length));
+      return ids.map((listaId, indice) => get().registrarFaxina(listaId, { dia: entrada.dia, minutos: partes[indice], marcados: porLista.get(listaId)! }));
     },
 
     removerFaxina: (id: string) => {

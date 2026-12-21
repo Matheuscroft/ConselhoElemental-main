@@ -26,7 +26,8 @@ export interface Cuidado {
   /** Quando foi feito pela última vez, antes de usar o app: só alimenta o relógio e a primeira data, não paga nada. */
   ultimaVez?: string; arquivado?: boolean; cadastro: string;
 }
-export interface ItemDaLista { id: string; titulo: string }
+/** Um item da lista. `cadaDias` é o ritmo próprio ("vidros a cada 30 dias"); sem ele, o item segue a lista. */
+export interface ItemDaLista { id: string; titulo: string; cadaDias?: number }
 /** O ritmo opcional de uma lista: dias da semana (0 = domingo) ou "a cada N dias, da última vez". */
 export type RitmoDaLista = { tipo: 'semana'; dias: number[] } | { tipo: 'cada'; cadaDias: number };
 export interface Lista {

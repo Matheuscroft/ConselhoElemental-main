@@ -24,3 +24,6 @@
 /* Em Ciclos: a linha do relógio sob o cartão do ciclo da Morada. */
 .morada-ciclo { display: grid; gap: 6px; }
 .morada-ciclo p { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+
+.morada-guardados { display: grid; gap: 0.25rem; margin-block-start: 0.5rem; }
+.morada-guardados small { color: var(--ds-texto-suave, inherit); opacity: 0.8; }

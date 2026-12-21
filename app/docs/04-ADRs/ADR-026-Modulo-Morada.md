@@ -68,12 +68,12 @@ Os veículos ficam numa seção própria do módulo, o **Estábulo**, com as "mo
 - **Ritmo opcional:** "todo sábado" ou "a cada 7 dias, da última vez". Com ritmo, a lista aparece na Lista Diária como os ciclos de período; sem ritmo, é usada quando a pessoa quiser.
 - **"Começar faxina"** abre a lista com o cronômetro correndo. A pessoa marca os itens e encerra. Sem cronômetro, dá para só marcar os itens.
 - **Lista pela metade** paga o que foi feito. Os itens que ficaram aparecem primeiro na próxima vez.
-- **Faxina rápida (fase 2):** "tenho 15 minutos" monta uma lista com os itens mais atrasados de todos os cômodos.
+- **Faxina rápida (fase 2):** "tenho 15 minutos" monta uma lista com os itens mais atrasados de todos os cômodos. Ao encerrar, vira uma faxina em cada lista envolvida, com os minutos do cronômetro repartidos pelos itens marcados de cada uma (decisão de Matheus, 21/12/2026): a conta B, a trava de 1 item a cada 2 minutos, o teto por esforço e a faxina paga por dia por lista valem lista a lista, sem regra nova. Cabem `floor(15 / 2) = 7` itens.
 
 ### 5. Faxina por cômodo, em rodízio (fase 2)
 
 - Cada item de lista pode ter seu próprio ritmo dentro do cômodo: banheiro toda semana, vidros todo mês, atrás da geladeira a cada 6 meses.
-- O rodízio espalha os itens longos pelas semanas para não acumular tudo num dia. Reaproveita o rodízio dos ciclos (`HabitRotation`).
+- O rodízio espalha os itens longos para não acumular tudo num dia. **Decidido por Matheus em 21/12/2026: limite por faxina**, sem agenda nova e sem `HabitRotation`. Item longo (ritmo de 30 dias ou mais) vencido entra até 2 por faxina, os mais atrasados primeiro; os outros esperam a próxima. Item com ritmo próprio fora do prazo fica de fora, e a tela oferece "mostrar também" com o relógio de cada um. Item sem ritmo próprio aparece sempre.
 
 ### Peça viva e painel
 
@@ -174,11 +174,18 @@ O ciclo de uma lista tem a conclusão do dia **calculada a partir das faxinas** 
 - **Recados** (módulo `morada`, ADR-023): atenção para o cuidado que vence em até 7 dias ou passou do ponto (agrupado, com id da ocorrência, texto genérico sem "Nomes nos recados") e convite para a faxina parada há 3 semanas, só de lista já feita alguma vez.
 - **Sigilo provisório** da Morada (uma casa); o desenho final é de Fábio.
 
+## O que a fase 2 entrega
+
+- **Ritmo por item** (`ItemDaLista.cadaDias`, 2 a 365 dias, dentro do JSON da lista: sem SQL novo). Na edição, uma linha por item, e "Vidros | 30" dá o ritmo próprio. O prazo conta da última vez em que o item foi marcado, em qualquer faxina da lista; item nunca marcado vence desde o cadastro. Usa o relógio compartilhado `ultima-vez.ts`.
+- **Rodízio por limite** e **faxina rápida** em `src/lib/morada/ritmo.ts` (puro): `itensDaFaxina`, `montarRapida`, `repartirMinutos` (maior resto, sem perder nem criar minuto). Na rápida, o item sem ritmo próprio segue o "a cada N dias" da lista ou, sem ele, uma semana.
+- **Pontos:** nada muda. O ritmo só diz o que aparece; quem paga é a conta B, como na fase 1. A rápida grava uma faxina por lista (`registrarFaxinaRapida`), e o que a lista já pagou no dia não paga de novo.
+- **Tela:** "Tenho 15 minutos" na aba Faxina, com um cronômetro só; a rápida em andamento também fica no aparelho.
+
 ## Fases
 
 0. **Decisões** — tomadas por Matheus em 21/12/2026, salvo a área de Veículos e o nome Estábulo (fase 3).
 1. **Base (construída; publica depois do sim do SQL)** — listas de limpeza com cronômetro e a conta B, modelos por cômodo, bens com cuidados por tempo e histórico, cartão no Santuário.
-2. **Faxina por cômodo** — ritmo por item, rodízio, faxina rápida de 15 minutos.
+2. **Faxina por cômodo (construída)** — ritmo por item, rodízio por limite, faxina rápida de 15 minutos.
 3. **Estábulo e uso** — subárea Veículos, prazo por km e horas, leituras, km vindos do Treinos, documentos e custo com o Cofre.
 4. **Inventário** — foto da nota fiscal, garantia com data, manual por link.
 
