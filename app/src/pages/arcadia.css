@@ -46,3 +46,8 @@
 .arcadia-momento { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; align-items: start; }
 .arcadia-momento > svg { margin-top: 2px; color: var(--arcadia); }
 .arcadia-acoes { display: flex; flex-wrap: wrap; gap: 0 18px; }
+
+/* O cronômetro em andamento, no alto de qualquer aba. */
+.arcadia-relogio { text-align: center; font-family: var(--ds-font-heading); font-size: 2.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--arcadia); }
+.arcadia-relogio[data-pausado] { color: rgb(var(--el-muted)); }
+.arcadia-descartar { justify-self: center; }

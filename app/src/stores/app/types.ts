@@ -319,6 +319,8 @@ export interface AppState {
   apagarLazer: (id: string) => void;
   guardarNaFila: (entrada: import('./arcadia').EntradaDaFila) => import('@/lib/arcadia/tipos').ItemDaFila;
   apagarDaFila: (id: string) => void;
+  guardarTeto: (entrada: import('./arcadia').EntradaDoTeto) => import('@/lib/arcadia/tipos').TetoDoDia;
+  apagarTeto: (id: string) => void;
   apagarTudoDaArcadia: () => void;
   colocarArcadiaNosCiclos: () => void;
   tirarArcadiaDosCiclos: () => void;

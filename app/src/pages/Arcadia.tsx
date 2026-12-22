@@ -2,9 +2,12 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, TreePalm } from 'lucide-react';
 import { toast } from 'sonner';
+import { EmAndamento } from '@/components/arcadia/EmAndamento';
 import { Fila, FormDaFila } from '@/components/arcadia/Fila';
+import { FormDoLimite, Limites } from '@/components/arcadia/Limites';
 import { ICONES, Registrar } from '@/components/arcadia/Registrar';
 import { SemanaDeLazer } from '@/components/arcadia/Semana';
+import { comecarCronometro, largarCronometro, useCronometro } from '@/components/arcadia/cronometro';
 import type { Abrir, PedidoDeJanela } from '@/components/arcadia/janela';
 import { areaHref } from '@/components/elemental/navigation';
 import { AppLayout } from '@/components/layout';
@@ -51,16 +54,17 @@ function CicloSemanal() {
   </section>;
 }
 
-function Inicio() {
+function Inicio({ abrir, correndo }: { abrir: Abrir; correndo: boolean }) {
   // Depois de guardar, o formulário volta limpo.
   const [vez, setVez] = useState(0);
   return <>
     <section className="ds-moldura arcadia-secao" aria-labelledby="arcadia-registrar">
       <h2 id="arcadia-registrar" className="ds-titulo-ornado">Tirei um tempo</h2>
-      <Registrar key={vez} aoSalvar={(momento, itemAntes) => { avisar(momento, itemAntes); setVez(vez + 1); }} />
+      <Registrar key={vez} aoComecar={correndo ? undefined : (subarea, filaId) => { comecarCronometro(subarea, filaId); setVez(vez + 1); scrollTo({ top: 0 }); }} aoSalvar={(momento, itemAntes) => { avisar(momento, itemAntes); setVez(vez + 1); }} />
       <p className="arcadia-nota arcadia-centro">Foi com alguém? <Link to="/lacos">Registre no Laços</Link>.</p>
     </section>
     <SemanaDeLazer />
+    <Limites abrir={abrir} />
     <CicloSemanal />
   </>;
 }
@@ -70,8 +74,8 @@ function Momentos({ abrir }: { abrir: Abrir }) {
   const [quantos, setQuantos] = useState(POR_VEZ);
   const lista = porMaisNovo(registros);
   const apagarTudo = () => abrir({
-    tipo: 'confirmar', titulo: 'Apagar tudo da Arcádia?', rotulo: 'Apagar tudo', texto: 'A fila e os momentos saem de todos os seus aparelhos. Não dá para desfazer.',
-    aoConfirmar: () => useAppStore.getState().apagarTudoDaArcadia(),
+    tipo: 'confirmar', titulo: 'Apagar tudo da Arcádia?', rotulo: 'Apagar tudo', texto: 'A fila, os limites e os momentos saem de todos os seus aparelhos. Não dá para desfazer.',
+    aoConfirmar: () => { useAppStore.getState().apagarTudoDaArcadia(); largarCronometro(); },
   });
   return <>
     {lista.length === 0 ? <div className="ds-convite">
@@ -107,29 +111,34 @@ function Momentos({ abrir }: { abrir: Abrir }) {
 function tituloDa(pedido: PedidoDeJanela): string {
   if (pedido.tipo === 'confirmar') return pedido.titulo;
   if (pedido.tipo === 'registrar') return 'Registrar momento';
+  if (pedido.tipo === 'parar') return 'Quanto durou';
+  if (pedido.tipo === 'limite') return pedido.teto ? `Limite de ${nomeDaSubarea(pedido.teto.subarea).toLocaleLowerCase('pt-BR')}` : 'Criar limite';
   return pedido.tipo === 'momento' ? 'Editar momento' : pedido.item ? 'Editar item da fila' : 'Guardar na fila';
 }
 
 /** O lazer sem objetivo (ADR-025): registrar em dois toques, a fila do que se quer fazer e a semana ao lado do trabalho. */
 export function Arcadia() {
   const [busca] = useSearchParams(), navigate = useNavigate();
-  const [pedido, setPedido] = useState<PedidoDeJanela | null>(null), fechar = () => setPedido(null);
+  const [pedido, setPedido] = useState<PedidoDeJanela | null>(null), fechar = () => setPedido(null), cronometro = useCronometro();
   const aba = ABAS.find(item => item.id === busca.get('aba'))?.id ?? 'inicio';
   return <AppLayout>
     <div className="elemental-system arcadia">
       <nav className="ds-trilha" aria-label="Navegação da Arcádia"><Link className="ds-elo" to={areaHref('agua', AREA_LAZER)}><ArrowLeft size={16} aria-hidden="true" />Lazer</Link></nav>
       <header className="ds-topo-guia"><h1>Arcádia</h1><p>Lazer, descanso e hobbies, sem meta e sem pressa.</p></header>
+      {cronometro && <EmAndamento cronometro={cronometro} abrir={setPedido} />}
       <Abas rotulo="Partes da Arcádia" base="arcadia" ativa={aba} abas={ABAS} aoMudar={id => navigate(id === 'inicio' ? '/arcadia' : `/arcadia?aba=${id}`, { replace: true })} />
       <div role="tabpanel" aria-labelledby={`arcadia-aba-${aba}`} className="arcadia-painel">
-        {aba === 'fila' ? <Fila abrir={setPedido} /> : aba === 'momentos' ? <Momentos abrir={setPedido} /> : <Inicio />}
+        {aba === 'fila' ? <Fila abrir={setPedido} /> : aba === 'momentos' ? <Momentos abrir={setPedido} /> : <Inicio abrir={setPedido} correndo={cronometro !== null} />}
       </div>
     </div>
     <Dialog open={pedido !== null} onOpenChange={aberta => { if (!aberta) fechar(); }}>
       {pedido && <DialogContent className="elemental-system arcadia arcadia-janela ds-folha">
         <DialogHeader><DialogTitle>{tituloDa(pedido)}</DialogTitle>
           <DialogDescription className={pedido.tipo === 'confirmar' ? undefined : 'sr-only'}>{pedido.tipo === 'confirmar' ? pedido.texto : tituloDa(pedido)}</DialogDescription></DialogHeader>
-        {pedido.tipo === 'registrar' ? <Registrar daFila={pedido.item} aoSalvar={(momento, itemAntes) => { avisar(momento, itemAntes); fechar(); }} />
+        {pedido.tipo === 'registrar' ? <Registrar daFila={pedido.item} aoComecar={cronometro ? undefined : (subarea, filaId) => { comecarCronometro(subarea, filaId); fechar(); scrollTo({ top: 0 }); }} aoSalvar={(momento, itemAntes) => { avisar(momento, itemAntes); fechar(); }} />
           : pedido.tipo === 'momento' ? <Registrar momento={pedido.momento} aoSalvar={fechar} />
+          : pedido.tipo === 'parar' ? <Registrar cronometro={pedido.cronometro} aoSalvar={(momento, itemAntes) => { largarCronometro(); avisar(momento, itemAntes); fechar(); }} />
+          : pedido.tipo === 'limite' ? <FormDoLimite teto={pedido.teto} aoSalvar={fechar} />
           : pedido.tipo === 'fila' ? <FormDaFila item={pedido.item} aoSalvar={fechar} />
           : <div className="arcadia-duas">
             <button type="button" className="ds-botao" data-tipo="secundario" onClick={fechar}>Manter</button>
