@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, Pencil, Play } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AppLayout } from '@/components/layout';
 import { JanelaDaArte } from '@/components/atelie/JanelaDaArte';
 import { Evolucao, useDescartarFotosDoAtelie } from '@/components/atelie/Evolucao';
 import { Ferramentas } from '@/components/atelie/Ferramentas';
+import { useNaTela } from '@/components/foco/na-tela';
 import { FolhaDaSessao } from '@/components/atelie/FolhaDaSessao';
 import { MedalhaoDaMusa, fraseDaMusa } from '@/components/atelie/Musas';
 import { PalcoDaArte } from '@/components/atelie/PalcoDaArte';
@@ -42,9 +43,16 @@ export function AtelieArte() {
   const { arteId = '' } = useParams();
   const descartar = useDescartarFotosDoAtelie();
   const itens = useAppStore(state => state.atelieItens), registros = useAppStore(state => state.atelieRegistros);
-  const [editar, setEditar] = useState(false), [sessao, setSessao] = useState(false), [aba, setAba] = useState<Aba>('hoje');
+  const [editar, setEditar] = useState(false), [aba, setAba] = useState<Aba>('hoje');
   const [titulo, setTitulo] = useState(''), [ideia, setIdeia] = useState(''), [erro, setErro] = useState('');
   const navigate = useNavigate(), aberto = useRelogios()[chaveDoRelogio('sessao', arteId)], emAberto = !!aberto && (aberto.desde !== null || aberto.antes > 0);
+  // Vindo da barra de foco: abre a sessão (se ela ainda existe) ou leva até as ferramentas. Cada toque tem a sua chave.
+  const [params, setParams] = useSearchParams(), { key } = useLocation(), pedido = params.get('andamento'), aAbrir = pedido ? key : null;
+  const [sessao, setSessao] = useState(pedido === 'sessao' && emAberto), [vista, setVista] = useState(aAbrir);
+  if (aAbrir !== vista) { setVista(aAbrir); if (pedido === 'sessao' && emAberto) setSessao(true); if (pedido === 'blocos') setAba('hoje'); }
+  useEffect(() => { if (aAbrir && pedido === 'blocos') document.getElementById('atelie-ferramentas')?.scrollIntoView({ block: 'start' }); }, [aAbrir, pedido]);
+  useNaTela(sessao ? chaveDoRelogio('sessao', arteId) : null);
+  const fecharSessao = () => { setSessao(false); if (!pedido) return; const resto = new URLSearchParams(params); resto.delete('andamento'); setParams(resto, { replace: true, preventScrollReset: true }); };
   const arte = itens.find(item => item.id === arteId && item.kind === 'arte');
   if (!arte || arte.kind !== 'arte') return <Navigate to="/atelie" replace />;
   const info = tipoDe(arte.tipo), obras = obrasDe(itens, arte.id), ideias = ideiasDe(itens, arte.id), hoje = dailyDateKey(new Date());
@@ -133,7 +141,7 @@ export function AtelieArte() {
       </div>
     </div>
     <JanelaDaArte aberta={editar} arte={arte} aoFechar={() => setEditar(false)} aoSalvar={() => setEditar(false)} />
-    {sessao && <FolhaDaSessao arte={arte} aberta rodarAoAbrir={!emAberto} aoFechar={() => setSessao(false)} />}
+    {sessao && <FolhaDaSessao arte={arte} aberta rodarAoAbrir={!emAberto} aoFechar={fecharSessao} />}
   </AppLayout>;
 }
 

@@ -13,6 +13,7 @@ import { chaveDoRelogio } from '@/lib/atelie/relogios';
 import { camadasDosBlocos, pigmento, type Tinta } from '@/lib/atelie/tintas';
 import { ClepsidraViva } from './ClepsidraViva';
 import { useSino } from '@/components/foco/useSino';
+import { useNaTela } from '@/components/foco/na-tela';
 import { relogio, useRelogio, useRelogios } from './relogio';
 import { useAppStore } from '@/stores/appStore';
 import { Seletor } from '@/components/ui/Seletor';
@@ -124,6 +125,7 @@ function TintaNaFerramenta({ marco, rodando, comecou, segundos, legenda, coisa, 
 /** Cronômetro de prática com blocos (aquecimento, técnica, repertório…): cada bloco é uma camada de tinta. Ao fim, preenche a sessão do dia; quem paga é a sessão. */
 function Cronometro({ arte }: { arte: Arte }) {
   const { segundos, rodando, guardado, ligar, pausar, recomecar, anotar } = useRelogio(chaveDoRelogio('blocos', arte.id)), { preparar, tocar } = useSino();
+  useNaTela(chaveDoRelogio('blocos', arte.id));
   const blocos = guardado?.blocos ?? BLOCOS_INICIAIS, atividades = atividadesDe(arte.tipo);
   const mudar = (novos: Bloco[]) => anotar({ blocos: novos });
   const [atividade, setAtividade] = useState(atividades[0].id), [erro, setErro] = useState(''), [aviso, setAviso] = useState('');

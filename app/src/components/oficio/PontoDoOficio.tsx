@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { LogIn, LogOut, Pause, Play } from 'lucide-react';
 import { entradaEscrita, saidaDoEsquecido, saidaEscrita, sugerirEntrada, sugerirSaida, turnoEsquecido, type Esquecido, type Sugestao } from '@/lib/oficio/ponto';
+import { useNaTela } from '@/components/foco/na-tela';
 import { useAppStore } from '@/stores/appStore';
 import { continuarTurno } from './vigia-do-ponto';
 import '@/pages/oficio.css';
@@ -66,6 +67,9 @@ export function PontoDoOficio({ oficioId, registradoHoje = 0, previstoHoje = 0, 
   const trabalho = useAppStore(state => state.workJobs.find(item => item.id === oficioId)), excecoes = useAppStore(state => state.workExceptions);
   const aberto = turnos.find(item => item.oficioId === oficioId && !item.saida);
   const pausa = aberto?.pausas.find(item => !item.ate), pausado = !!pausa;
+  // Com o relógio 3D na tela, a pausa é a dele: a barra de foco do mesmo turno sai de cima.
+  const noCronometro = useAppStore(state => state.habits.find(item => item.id === state.timer.entityId)?.sourceRefId === oficioId);
+  useNaTela(vivo && aberto && noCronometro ? 'foco' : null);
   const [agora, setAgora] = useState(() => Date.now()), [erro, setErro] = useState(''), [aviso, setAviso] = useState('');
   const [pergunta, setPergunta] = useState<Pergunta | null>(null);
   useEffect(() => {

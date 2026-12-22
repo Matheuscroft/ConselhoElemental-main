@@ -2,45 +2,56 @@ import './elemental-timer.css';
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import { Pause, Play, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, Pause, Play, X } from 'lucide-react';
 import { useAppStore } from '@/stores/appStore';
-import { attachTimerRuntime, timerActivity } from '@/lib/timer/runtime';
+import { attachTimerRuntime } from '@/lib/timer/runtime';
 import { formatTime } from '@/constants';
-import { AmpulhetaSimples } from '@/components/foco/AmpulhetaSimples';
-import { fracaoDoPlano, marcoAlcancado } from '@/components/foco/foco-tempo';
-import { alternarCronometro } from '@/components/oficio/vigia-do-ponto';
-import { fracaoDaAmpulheta } from '@/lib/foco/ampulheta';
+import { useAbertosNaTela } from '@/components/foco/na-tela';
+import { proximaFila, tirarDaFila, type NaFila } from '@/lib/foco/em-andamento';
+import { useTempos, type TempoEmAndamento } from './tempos';
 
 /**
- * The focus screen, minimised: a floating mini-player in the app's glass.
- * Tapping it opens the focus screen again; the round button pauses and resumes.
- * The clock itself is owned by the timer runtime, exactly as before.
+ * Every running clock, minimised: a floating mini-player in the app's glass. Tapping it opens the clock's own screen
+ * again; the round button pauses and resumes. The focus timer, the cleaning session and the Ateliê sessions each keep
+ * their own clock, exactly as before; this only shows them. One stays in front, the others open from the tab above it.
  */
 export function ActiveTimerBar() {
-  const state = useAppStore();
-  const [storageUnavailable, setStorageUnavailable] = useState(false);
+  const [storageUnavailable, setStorageUnavailable] = useState(false), [aberta, setAberta] = useState(false), [fila, setFila] = useState<readonly NaFila[]>([]);
   useEffect(() => attachTimerRuntime(useAppStore, window, () => setStorageUnavailable(true)), []);
-  const activity = timerActivity(state), timer = state.timer;
-  if (!activity || !timer.entityId) return null;
-  const params = new URLSearchParams({ atividade: timer.entityId, cronometro: '1' });
-  if (timer.entityType === 'TASK') params.set('view', 'lista');
-  if (timer.activityDate) params.set('data', timer.activityDate);
-  const href = `${timer.entityType === 'TASK' ? '/rituais' : '/ciclos'}?${params}`;
-  const name = activity.title;
-  const plannedMinutes = 'plannedTimeMinutes' in activity ? activity.plannedTimeMinutes : undefined;
-  const planned = plannedMinutes && plannedMinutes > 0 ? plannedMinutes * 60 : undefined;
-  const met = !!planned && marcoAlcancado(fracaoDoPlano(timer.elapsedSeconds, planned)) >= 4;
-  return <aside className="active-timer-bar foco-mini ds-glass-float" aria-label="Cronômetro da atividade" data-running={timer.isRunning} data-plano={!!planned} data-meta={met}
-    style={{ '--foco-cor': `var(--element-${activity.elementId})` } as CSSProperties}>
-    <Link className="foco-mini-abrir" to={href} aria-label={`Abrir cronômetro de ${name}`}>
-      <span className="foco-mini-selo"><AmpulhetaSimples fracao={fracaoDaAmpulheta(timer.elapsedSeconds, planned)} correndo={timer.isRunning} /></span>
+  const tempos = useTempos(), naTela = useAbertosNaTela();
+  const proxima = proximaFila(fila, tempos);
+  if (proxima !== fila) setFila(proxima);
+  const visiveis = proxima.flatMap(item => naTela.includes(item.chave) ? [] : tempos.filter(tempo => tempo.chave === item.chave));
+  if (!visiveis.length) return null;
+  const [frente, ...outros] = visiveis, tirar = (chave: string) => setFila(tirarDaFila(proxima, chave));
+  return <>
+    {outros.length > 0 && <section className="foco-pilha" aria-label="Outros tempos em andamento">
+      <button type="button" className="foco-pilha-aba" aria-expanded={aberta} aria-controls={aberta ? 'foco-pilha-lista' : undefined} onClick={() => setAberta(!aberta)}>
+        {aberta ? 'Recolher' : `Mais ${outros.length} em andamento`}{aberta ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronUp size={16} aria-hidden="true" />}
+      </button>
+      {aberta && <div id="foco-pilha-lista" className="foco-pilha-lista">{outros.map(tempo => <div key={tempo.chave} className="foco-mini foco-mini--outro ds-glass-float" {...dados(tempo)}><Conteudo tempo={tempo} aoTirar={tirar} aoAbrir={() => setAberta(false)} /></div>)}</div>}
+    </section>}
+    <aside className="active-timer-bar foco-mini ds-glass-float" aria-label="Cronômetro da atividade" {...dados(frente)}>
+      <Conteudo tempo={frente} aoTirar={tirar} aoAbrir={() => setAberta(false)} />
+      {storageUnavailable && <small role="status">Mantenha o app aberto. Não foi possível guardar o cronômetro para recarga.</small>}
+    </aside>
+  </>;
+}
+
+const dados = (tempo: TempoEmAndamento) => ({ 'data-tempo': tempo.tipo, 'data-running': tempo.correndo, 'data-plano': !!tempo.plano, 'data-meta': !!tempo.cumprido, style: { '--foco-cor': `var(--element-${tempo.elemento})` } as CSSProperties });
+
+function Conteudo({ tempo, aoTirar, aoAbrir }: { tempo: TempoEmAndamento; aoTirar: (chave: string) => void; aoAbrir: () => void }) {
+  const { nome, correndo, sempre } = tempo, deFoco = tempo.tipo === 'foco';
+  return <>
+    <Link className="foco-mini-abrir" to={tempo.href} onClick={aoAbrir} aria-label={`Abrir cronômetro de ${nome}`}>
+      <span className="foco-mini-selo">{tempo.selo}</span>
       <span className="foco-mini-texto">
-        <strong>{name}</strong>
-        <span className="foco-mini-tempo"><i className="foco-mini-ponto" aria-hidden="true" />{timer.isRunning ? 'Em foco' : 'Pausado'} · {formatTime(timer.elapsedSeconds)}</span>
+        <strong>{nome}</strong>
+        <span className="foco-mini-tempo"><i className="foco-mini-ponto" aria-hidden="true" />{tempo.estado} · {formatTime(tempo.segundos)}</span>
       </span>
-      <ChevronUp className="foco-mini-expandir" size={20} aria-hidden="true" />
+      {(correndo || sempre) && <ChevronUp className="foco-mini-expandir" size={20} aria-hidden="true" />}
     </Link>
-    <button type="button" className="foco-mini-pausar" aria-label={timer.isRunning ? 'Pausar cronômetro atual' : 'Retomar cronômetro atual'} onClick={alternarCronometro}>{timer.isRunning ? <Pause size={22} fill="currentColor" strokeWidth={0} aria-hidden="true" /> : <Play size={22} fill="currentColor" strokeWidth={0} aria-hidden="true" />}</button>
-    {storageUnavailable && <small role="status">Mantenha o app aberto. Não foi possível guardar o cronômetro para recarga.</small>}
-  </aside>;
+    {!correndo && !sempre && <button type="button" className="foco-mini-tirar" aria-label={`Tirar ${nome} da barra; o tempo fica guardado`} onClick={() => aoTirar(tempo.chave)}><X size={18} aria-hidden="true" /></button>}
+    <button type="button" className="foco-mini-pausar" aria-label={`${correndo ? 'Pausar' : 'Retomar'} ${deFoco ? 'cronômetro atual' : nome}`} onClick={tempo.alternar}>{correndo ? <Pause size={22} fill="currentColor" strokeWidth={0} aria-hidden="true" /> : <Play size={22} fill="currentColor" strokeWidth={0} aria-hidden="true" />}</button>
+  </>;
 }

@@ -15,6 +15,7 @@
 /* A creation sheet owns the bottom of the screen (its Continue and Invocar buttons sit where the mini-player floats):
    while one is open the mini-player steps aside; the clock keeps running and it comes back when the sheet closes. */
 body:has(.cr-folha) .active-timer-bar.foco-mini { display: none; }
+body:has(.cr-folha) .foco-pilha { display: none; }
 .foco-mini-abrir {
   display: flex; align-items: center; flex: 1; gap: 12px; min-width: 0; min-height: 52px; border-radius: 12px; color: inherit; text-decoration: none;
   -webkit-tap-highlight-color: transparent; transition: transform var(--ds-duration-press) var(--ds-ease);
@@ -22,6 +23,7 @@ body:has(.cr-folha) .active-timer-bar.foco-mini { display: none; }
 .foco-mini-abrir:active { transform: scale(.98); }
 .foco-mini-selo { position: relative; flex: none; display: grid; place-items: center; width: 48px; height: 48px; }
 .foco-mini-selo .foco-ampulheta-simples { block-size: 42px; }
+.foco-mini-selo .tp-simples { position: static; block-size: 44px; translate: none; }
 .foco-mini[data-meta="true"] .foco-as-areia { fill: rgb(var(--el-gold)); }
 .foco-mini[data-running="false"] .foco-as-areia { opacity: .6; }
 .foco-mini-texto { display: grid; gap: 2px; min-width: 0; }
@@ -35,15 +37,32 @@ body:has(.cr-folha) .active-timer-bar.foco-mini { display: none; }
   border: 1.5px solid color-mix(in srgb, var(--foco-cor) 75%, transparent); background: color-mix(in srgb, var(--foco-cor) 20%, transparent);
   transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), background-color var(--ds-duration-feedback) var(--ds-ease), color var(--ds-duration-feedback) var(--ds-ease);
 }
+/* A paused session can leave the bar; its time stays saved in the module. */
+.foco-mini-tirar { flex: none; display: grid; place-items: center; width: 44px; height: 48px; padding: 0; border: 0; border-radius: 12px; background: none; color: rgb(var(--el-text) / 70%); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.foco-mini-tirar:active { background: rgb(var(--el-text) / 10%); }
 .foco-mini-pausar:active { transform: scale(.9); transition-duration: var(--ds-duration-press); transition-timing-function: var(--ds-ease); }
 .foco-mini[data-running="false"] .foco-mini-pausar { background: var(--foco-cor); color: rgb(var(--el-canvas)); }
 .foco-mini-pausar svg { animation: foco-mini-icone var(--ds-duration-settle) var(--ds-ease-conjure) both; }
 .foco-mini small { position: absolute; bottom: calc(100% + 6px); left: 0; right: 0; padding: 8px 12px; border: 1px solid rgb(var(--el-gold) / 38%); border-radius: 12px; background: rgb(var(--el-surface)); font-size: var(--ds-text-micro); line-height: 1.4; }
 .foco-mini :is(a, button):focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }
+
+/* ---- More than one clock: the others wait behind a tab on top of the bar ---- */
+.foco-pilha { position: fixed; z-index: 39; left: 12px; right: 12px; bottom: calc(4.5rem + 66px + env(safe-area-inset-bottom)); display: grid; justify-items: center; max-width: 560px; margin-inline: auto; pointer-events: none; }
+.foco-pilha > * { pointer-events: auto; }
+.foco-pilha-lista { display: grid; gap: 8px; width: 100%; margin-block-end: 8px; }
+.foco-mini--outro {
+  display: flex; align-items: center; gap: 6px; box-sizing: border-box; min-width: 0; padding: 6px 6px 6px 8px; border-radius: 16px; color: rgb(var(--el-text));
+  background-image: linear-gradient(100deg, color-mix(in srgb, var(--foco-cor) 20%, transparent), transparent 58%);
+  animation: foco-mini-entra var(--ds-duration-settle) var(--ds-ease-conjure) both;
+}
+.foco-pilha-aba { position: relative; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 14px 14px 0; border: 0; background: none; color: rgb(var(--el-text)); font-family: inherit; font-size: var(--ds-text-micro); font-weight: 600; line-height: 1.3; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.foco-pilha-aba::before { content: ''; position: absolute; z-index: -1; inset: 14px 0 0; border: var(--ds-edge); border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--ds-surface-solid); }
+.foco-pilha-aba:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: -2px; border-radius: 12px; }
 body:has(.active-timer-bar) #main-content { padding-bottom: calc(11rem + env(safe-area-inset-bottom)); }
-@media(min-width:768px) { .active-timer-bar.foco-mini { left: 300px; bottom: 24px; } }
+body:has(.foco-pilha) #main-content { padding-bottom: calc(14rem + env(safe-area-inset-bottom)); }
+@media(min-width:768px) { .active-timer-bar.foco-mini { left: 300px; bottom: 24px; } .foco-pilha { left: 300px; bottom: 90px; } }
 @media(prefers-reduced-transparency:reduce) { .active-timer-bar.foco-mini { --ds-surface-float: rgb(var(--el-surface)); } }
 @keyframes foco-mini-entra { from { opacity: 0; transform: translateY(18px) scale(.96); } to { opacity: 1; transform: none; } }
 @keyframes foco-mini-ponto { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
 @keyframes foco-mini-icone { from { opacity: 0; transform: scale(.4) rotate(-40deg); } to { opacity: 1; transform: none; } }
-@media(prefers-reduced-motion:reduce) { .foco-mini, .foco-mini *, .foco-mini-pausar svg { animation: none !important; } }
+@media(prefers-reduced-motion:reduce) { .foco-mini, .foco-mini *, .foco-mini-pausar svg, .foco-pilha * { animation: none !important; } }

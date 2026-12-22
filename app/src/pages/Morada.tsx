@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { areaHref } from '@/components/elemental/navigation';
 import { AppLayout } from '@/components/layout';
@@ -22,9 +22,13 @@ const ABAS: ReadonlyArray<{ id: AbaDaMorada; rotulo: string }> = [{ id: 'faxina'
  * "a cada N dias, da última vez" e o histórico, e a Garagem, com os veículos, as leituras de km e o prazo por uso.
  */
 export function Morada() {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams(), { key } = useLocation();
   const listaPedida = params.get('lista') ?? undefined;
   const [aba, setAba] = useState<AbaDaMorada>('faxina');
+  // Vindo da barra de foco: volta para a faxina em andamento, mesmo se a pessoa já estava aqui, em outra aba.
+  const aAbrir = params.has('andamento') ? key : undefined, [vista, setVista] = useState(aAbrir);
+  if (aAbrir !== vista) { setVista(aAbrir); if (aAbrir) setAba('faxina'); }
+  const aoFechar = () => { if (!params.has('andamento')) return; const resto = new URLSearchParams(params); resto.delete('andamento'); setParams(resto, { replace: true, preventScrollReset: true }); };
   const itens = useAppStore(state => state.moradaItens), habits = useAppStore(state => state.habits), registros = useAppStore(state => state.moradaRegistros), pedaladas = usePedaladas(true);
   const hoje = dailyDateKey(new Date());
   const proximo = useMemo(() => {
@@ -48,7 +52,7 @@ export function Morada() {
       {aba !== 'faxina' && cuidado}
       <Abas abas={ABAS} ativa={aba} aoMudar={setAba} rotulo="Seções da Morada" base="morada" />
       <div role="tabpanel" id="morada-painel" className="morada-painel" aria-labelledby={`morada-aba-${aba}`}>
-        {aba === 'faxina' ? <><Faxina aberta={listaPedida} />{cuidado}</> : <Bens garagem={aba === 'garagem'} />}
+        {aba === 'faxina' ? <><Faxina aberta={listaPedida} aAbrir={aAbrir} aoFechar={aoFechar} />{cuidado}</> : <Bens garagem={aba === 'garagem'} />}
       </div>
     </div>
   </AppLayout>;

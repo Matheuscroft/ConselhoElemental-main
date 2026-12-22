@@ -125,8 +125,6 @@ button.rel-botao:active { transform: scale(.97); }
 @keyframes rel-corda { from { transform: translateY(0); } to { transform: translateY(-2.2px); } }
 @keyframes rel-enche { 0% { stroke: rgb(var(--el-gold) / .3); } 60% { stroke: var(--rel-ouro); } 100% { stroke: rgb(var(--el-gold) / .5); } }
 
-/* Com o relógio 3D na tela, a pausa é a dele: a barra de foco do mesmo turno sai de cima. */
-body:has(.oficio-ponto[data-vivo][data-em-turno]) .active-timer-bar { display: none; }
 .oficio-ponto[data-vivo] { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 12px; padding-block-start: 0; border-block-start: 0; }
 .oficio-ponto[data-vivo] .tp-palco[data-embutido] { block-size: clamp(260px, 38dvh, 330px); }
 .oficio-ponto[data-vivo] .tp-palco[data-embutido] .tp-lugar { inset: 8px 0; }
