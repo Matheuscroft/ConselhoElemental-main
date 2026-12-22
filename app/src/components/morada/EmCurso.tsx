@@ -1,17 +1,23 @@
-import { useMemo, useState } from 'react';
-import { Check, RotateCcw, Trash2 } from 'lucide-react';
+import { useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Check, Pause, Play, RotateCcw, Trash2 } from 'lucide-react';
 import { relogio } from '@/components/atelie/relogio';
+import { Digitos } from '@/components/foco/Digitos';
+import { useGiro } from '@/components/foco/PecaViva';
+import { useTelaAcesa } from '@/components/foco/useTelaAcesa';
 import { tentar } from '@/components/liceu/comum';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
-import { luzDoComodo, tipoDoComodo } from '@/lib/morada/casa';
+import { formatTime } from '@/constants';
+import { horaDoFim } from '@/lib/foco/ampulheta';
+import { luzDoComodo, minutosDaUltima, tipoDoComodo } from '@/lib/morada/casa';
 import { MINUTOS_POR_ITEM, pontosDaFaxina } from '@/lib/morada/pontos';
 import { diaDeLista } from '@/lib/morada/registros';
-import { itensDaFaxina, type ItemGuardado } from '@/lib/morada/ritmo';
+import { MINUTOS_DA_RAPIDA, itensDaFaxina, type ItemGuardado } from '@/lib/morada/ritmo';
 import type { ItemDaLista, Lista } from '@/lib/morada/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { Cena } from './Cena';
-import { listasDaAtiva, useDecorridos, type Ativa } from './faxina-ativa';
+import { listasDaAtiva, pausarOuVoltar, useDecorridos, type Ativa } from './faxina-ativa';
+import { LampiaoVivo } from './LampiaoVivo';
 import { useConfirmar } from './useConfirmar';
 import '@/pages/liceu.css';
 import '@/pages/morada.css';
@@ -21,6 +27,8 @@ import './casa-viva.css';
 /** O que ficou de uma faxina encerrada, para o resumo e para reabrir de onde parou. */
 export interface Resumo { titulo: string; listas: Lista[]; faxinaIds: string[]; itens: number; minutos: number; pontos: number; travados: number; faltaram: string[]; antes: Ativa }
 
+/** Sem uma faxina anterior para comparar, uma vela dura isto e outra é acesa. */
+const VELA_LIVRE = 1800;
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 const pontosDoDia = (listas: readonly Lista[], dia: string) => listas.reduce((soma, lista) => soma + (diaDeLista(useAppStore.getState().moradaRegistros, lista, dia)?.pontos ?? 0), 0);
 
@@ -51,7 +59,7 @@ function NaFaxina({ ativa, listas, aoMudar, aoEncerrar }: { ativa: Ativa; listas
     return { lista, itens: lista.itens.filter(item => pedidos.includes(item.id)), guardados: [] };
   }), [envolvidas, ativa.rapida, registros, hoje]);
   const guardados = grupos.flatMap(grupo => grupo.guardados), cronometrada = ativa.inicio !== null;
-  const segundos = useDecorridos(ativa.inicio), minutos = cronometrada ? Math.max(1, Math.round(segundos / 60)) : 0;
+  const segundos = useDecorridos(ativa), minutos = cronometrada ? Math.max(1, Math.round(segundos / 60)) : 0;
   // Um item já marcado continua à vista, mesmo que tenha vindo dos guardados.
   const visiveis = grupos.map(grupo => ({ lista: grupo.lista, itens: [...grupo.itens, ...grupo.guardados.filter(guardado => mostrarTudo || ativa.marcados.includes(guardado.item.id)).map(guardado => guardado.item)] }));
   const total = visiveis.reduce((soma, grupo) => soma + grupo.itens.length, 0), feitos = ativa.marcados.length;
@@ -80,12 +88,9 @@ function NaFaxina({ ativa, listas, aoMudar, aoEncerrar }: { ativa: Ativa; listas
   };
 
   return <>
-    <Cenas listas={envolvidas} marcados={ativa.marcados} />
-    <DialogHeader>
-      <DialogTitle>{titulo}</DialogTitle>
-      <DialogDescription>{cronometrada ? 'Marque o que fizer. Fechar guarda a faxina, e o tempo continua.' : 'Marque o que fez. Sem cronômetro, só os itens pagam.'}</DialogDescription>
-    </DialogHeader>
-    {cronometrada && <p className="mv-relogio" role="timer" aria-live="off">{relogio(segundos)}</p>}
+    {cronometrada
+      ? <Lampiao ativa={ativa} listas={envolvidas} titulo={titulo} segundos={segundos} feito={total ? feitos / total : 0} minutosPrevistos={ativa.rapida ? MINUTOS_DA_RAPIDA : minutosDaUltima(envolvidas[0].id, registros)} aoAlternar={() => aoMudar(pausarOuVoltar(ativa))} />
+      : <><Cenas listas={envolvidas} marcados={ativa.marcados} /><DialogHeader><DialogTitle>{titulo}</DialogTitle><DialogDescription>Marque o que fez. Sem cronômetro, só os itens pagam.</DialogDescription></DialogHeader></>}
     <div className="mv-progresso">
       <span aria-hidden="true"><i style={{ inlineSize: `${total ? feitos / total * 100 : 0}%` }} /></span>
       <p aria-live="polite">{feitos} de {total}{previa && previa.total > 0 ? `, cerca de ${plural(Math.round(previa.total), 'ponto', 'pontos')}` : ''}</p>
@@ -107,6 +112,34 @@ function NaFaxina({ ativa, listas, aoMudar, aoEncerrar }: { ativa: Ativa; listas
       <button type="button" className="ds-botao" data-tipo="primario" onClick={encerrar} disabled={!feitos}><Check size={18} aria-hidden="true" />Encerrar</button>
     </div>
     {confirmacao}
+  </>;
+}
+
+/** O lampião no cômodo: a vela é o tempo, a chama é o que já foi feito. O relógio e a pausa ficam presos no alto enquanto a lista rola. */
+function Lampiao({ ativa, listas, titulo, segundos, feito, minutosPrevistos, aoAlternar }: {
+  ativa: Ativa; listas: Lista[]; titulo: string; segundos: number; feito: number; minutosPrevistos?: number; aoAlternar: () => void;
+}) {
+  const palco = useRef<HTMLDivElement>(null), correndo = ativa.pausadaEm === undefined, previsto = minutosPrevistos ? minutosPrevistos * 60 : undefined;
+  const [rajada, setRajada] = useState({ n: 0, forca: 1 }), marcados = ativa.marcados.length, [vistos, setVistos] = useState(marcados);
+  const estourar = (forca: number) => setRajada(anterior => ({ n: anterior.n + 1, forca }));
+  // Cada item marcado atiça a chama; desmarcar não faz festa.
+  if (marcados !== vistos) { setVistos(marcados); if (marcados > vistos) estourar(.9); }
+  useTelaAcesa(correndo);
+  const { giro, maos } = useGiro(() => estourar(.6)), [acabouDeComecar] = useState(segundos <= 4);
+  const fracao = previsto ? Math.min(1, segundos / previsto) : segundos % VELA_LIVRE / VELA_LIVRE, passou = !!previsto && segundos >= previsto;
+  const referencia = ativa.rapida ? `De ${minutosPrevistos} min` : `Da última vez, ${minutosPrevistos} min`;
+  const legenda = !correndo ? 'Em pausa' : !previsto ? 'Sem pressa' : passou ? `${referencia}\u00a0· +${formatTime(segundos - previsto)}` : `${referencia}\u00a0· até ${horaDoFim(segundos, previsto, new Date())}`;
+  return <>
+    <div className="mv-palco" data-parado={!correndo || undefined} style={{ '--mv-feito': feito } as CSSProperties}>
+      <Cenas listas={listas} marcados={ativa.marcados} />
+      <div className="mv-lampiao"><LampiaoVivo elemento="terra" fracao={fracao} correndo={correndo} cumprido={passou} forca={feito} palco={palco} giro={giro} rajada={rajada} viradas={previsto ? 0 : Math.floor(segundos / VELA_LIVRE)} entraVirando={acabouDeComecar} /></div>
+      <div ref={palco} className="mv-lugar"><button type="button" tabIndex={-1} aria-label="Mexer no lampião" {...maos} /></div>
+      <DialogHeader><DialogTitle>{titulo}</DialogTitle><DialogDescription className="sr-only">Marque o que fizer. Fechar guarda a faxina, e o tempo continua até você pausar.</DialogDescription></DialogHeader>
+    </div>
+    <div className="mv-tempo">
+      <div><p className="mv-digitos" role="timer" aria-label={`Tempo de faxina: ${formatTime(segundos)}`} aria-live="off"><Digitos time={formatTime(segundos)} /></p><small>{legenda}</small></div>
+      <button type="button" className="mv-pausar" data-parado={!correndo || undefined} onClick={aoAlternar} aria-label={correndo ? 'Pausar a faxina' : 'Continuar a faxina'}>{correndo ? <Pause size={24} fill="currentColor" strokeWidth={0} aria-hidden="true" /> : <Play size={24} fill="currentColor" strokeWidth={0} aria-hidden="true" />}</button>
+    </div>
   </>;
 }
 

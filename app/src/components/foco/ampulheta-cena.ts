@@ -9,19 +9,8 @@ import {
 import { AURA } from '@/lib/design/palette';
 import { AREIA, BOJO, areiaDeBaixo, areiaDeCima, raioDaAreia, raioDoVidro, volumeAte, type Trecho } from '@/lib/foco/ampulheta';
 import type { ElementId } from '@/types';
-import { Bancada, aro, bola, criarMateriais, criarReflexo, fio, pedraLapidada, soltar, torno, tornoMacio, sorte, type P2 } from '@/components/reliquias/oficina';
-
-export interface EstadoDaAmpulheta { fracao: number; correndo: boolean; cumprido: boolean; /** Quanto do gesto de concluir já foi segurado, 0 a 1. */ segurar: number }
-export interface Palco { x: number; y: number; largura: number; altura: number }
-export interface AmpulhetaEmCena {
-  /** O canvas ocupa a tela; `palco` diz onde, dentro dele, a ampulheta fica. */
-  medir(largura: number, altura: number, densidade: number, palco: Palco): void;
-  virar(aoChegar?: () => void): void;
-  rajada(forca: number): void;
-  /** Avança `dt` segundos. Com 0, só desenha o estado pedido, sem movimento. */
-  desenhar(dt: number, giro: number, estado: EstadoDaAmpulheta): void;
-  soltar(): void;
-}
+import { Bancada, aro, bola, criarMateriais, criarReflexo, fio, pedraLapidada, soltar, torno, tornoMacio, type P2 } from '@/components/reliquias/oficina';
+import { FAISCA_V, LUZ_F, LUZ_V, POEIRA_V, PONTO_F, RUIDO, sorteados, suave, type AmpulhetaEmCena } from './cena-comum';
 
 const ALTURA = 4.15, LARGURA = 3.15, VIRADA = 1.25;
 const MATERIA: Record<ElementId, { cores: readonly [string, string, string, string]; n: number; queda: number; espalha: number; gira: number; nucleo: number }> = {
@@ -31,11 +20,6 @@ const MATERIA: Record<ElementId, { cores: readonly [string, string, string, stri
   terra: { cores: ['#3a2708', '#a8761f', '#f2cf6c', '#fffbe2'], n: 3, queda: 1.8, espalha: .045, gira: 0, nucleo: .62 },
 };
 const LADOS = 56, PONTA = 12, PAREDE = 26, LINHAS = PONTA * 2 + PAREDE;
-
-const RUIDO = `float h31(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
-float ruido(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f);
- return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+1.),f.x),f.y),f.z); }
-float nuvem(vec3 p){ return ruido(p)*.55+ruido(p*2.1+7.)*.3+ruido(p*4.3+3.)*.15; }`;
 
 const AREIA_V = `attribute float aTopo; uniform float uT; uniform float uAnda; varying vec3 vP; varying vec3 vN; varying vec3 vV; varying float vTopo;
 void main(){ vec3 p=position; vTopo=aTopo;
@@ -79,23 +63,11 @@ void main(){ float t=fract(aG.x+uQ*(.85+.3*aG.w)); float y=-.03+(uChao+.05)*pow(
  r+=uPausa*aG.z*.12*(.25+t); r=min(r,.028+.62*-y); vec3 p=vec3(cos(a)*r,y+uPausa*sin(uT*1.1+aG.y*7.)*.022,sin(a)*r);
  float chega=smoothstep(.93,1.,t); p.xz*=1.+chega*2.6; p.y+=chega*(1.-chega)*.34*aG.w;
  vec4 m=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; vF=uFluxo*(1.-chega)*(.5+.5*aG.w)*(1.+uPausa*(.5*sin(uT*2.1+aG.y*9.))); vC=aG.w; gl_PointSize=uPx*(.018+.024*aG.w)*(1.+uPausa*.35)/-m.z; }`;
-const PONTO_F = `uniform vec3 uC,uD; varying float vF; varying float vC; void main(){ float d=length(gl_PointCoord-.5)*2.; float a=exp(-d*d*3.4)*(1.-smoothstep(.8,1.,d)); gl_FragColor=vec4(mix(uC,uD,vC*vC*.6)*.85,a*vF);
- #include <colorspace_fragment>
-}`;
 const FIO_V = `varying vec2 vU; varying vec3 vN; void main(){ vU=uv; vN=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
 const FIO_F = `uniform vec3 uB,uC,uD; uniform float uQ,uPausa,uFluxo; varying vec2 vU; varying vec3 vN; ${RUIDO}
 void main(){ float n=ruido(vec3(vU.x*9.,vU.y*26.+uQ*34.,0.)); float a=uFluxo*(1.-uPausa)*NUCLEO*(.55+.6*n)*smoothstep(0.,.5,abs(vN.z)); gl_FragColor=vec4(mix(uB,uC,.35+n*.6),a);
  #include <colorspace_fragment>
 }`;
-const POEIRA_V = `attribute vec4 aG; uniform float uT,uPx,uOuro,uEnergia; varying float vF; varying float vC;
-void main(){ float s=.5+aG.w; vec3 p=vec3(cos(aG.y+uT*.05*s)*(1.5+aG.z*2.4),mod(aG.x*7.+uT*.09*s*uEnergia,7.)-3.5,sin(aG.y+uT*.05*s)*(1.2+aG.z*1.2)); p.x+=sin(uT*.4*s+aG.x*30.)*.12;
- vec4 m=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; vC=aG.w; vF=(.12+.5*aG.w)*(.55+.45*sin(uT*(.7+aG.w)+aG.y*12.))*smoothstep(3.5,2.2,abs(p.y))*(1.+uOuro*.8); gl_PointSize=uPx*(.02+.05*aG.w*aG.w)/-m.z; }`;
-const FAISCA_V = `attribute vec4 aG; uniform float uIdade,uForca,uPx; varying float vF; varying float vC;
-void main(){ float i=clamp(uIdade/(.8+aG.w*.9),0.,1.); float s=aG.z*2.-1., q=sqrt(1.-s*s); vec3 d=vec3(cos(aG.y)*q,s,sin(aG.y)*q); vec3 p=d*(.5+(1.-pow(1.-i,3.))*1.9*uForca*(.5+aG.x)); p.y-=i*i*.5;
- vec4 m=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; vC=aG.w; vF=(1.-i)*smoothstep(0.,.06,i); gl_PointSize=uPx*(.03+.05*aG.w)*(1.-i*.6)/-m.z; }`;
-const LUZ_V = `varying vec2 vP; void main(){ vP=position.xy*2.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
-const LUZ_F = `uniform vec3 uC; uniform float uEnergia; varying vec2 vP; void main(){ float d=length(vP); gl_FragColor=vec4(uC,exp(-d*d*4.)*(1.-smoothstep(.7,1.,d))*.2*uEnergia); }`;
-
 /** Um corpo de areia que muda de forma: superfície, parede e superfície, num torno só. */
 class Corpo {
   readonly forma = new BufferGeometry();
@@ -149,8 +121,6 @@ function armacao(materiais: ReturnType<typeof criarMateriais>): Group {
   return b.montar(materiais);
 }
 
-const sorteados = (quantos: number, semente: number) => { const dados = new Float32Array(quantos * 4); for (let i = 0; i < quantos; i++) { dados[i * 4] = sorte(i + semente); dados[i * 4 + 1] = sorte(i + semente + 911) * Math.PI * 2; dados[i * 4 + 2] = sorte(i + semente + 1777); dados[i * 4 + 3] = sorte(i + semente + 2551); } return dados; };
-const suave = (t: number) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
 const ateVolume = (alvo: number) => { let de = 0, ate = BOJO; for (let i = 0; i < 22; i++) { const m = (de + ate) / 2; if (volumeAte(m) < alvo) de = m; else ate = m; } return (de + ate) / 2; };
 
 /** Nulo quando o aparelho não tem WebGL: quem chama mostra o desenho simples. */

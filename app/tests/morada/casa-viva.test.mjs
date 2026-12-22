@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 
 // A casa viva: que cômodo é cada lista e quanta luz ele tem. Só desenho: nada aqui paga ou grava.
-const out = await build({ stdin: { contents: `export * from './src/lib/morada/casa'; export * from './src/lib/morada/tipos';`, resolveDir: process.cwd(), loader: 'ts' },
+const out = await build({ stdin: { contents: `export * from './src/lib/morada/casa'; export * from './src/lib/morada/tipos'; export { pausarOuVoltar, segundosDaAtiva } from './src/components/morada/faxina-ativa';`, resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
@@ -57,4 +57,23 @@ test('todo cômodo sugere itens sem repetir, com ritmo aceito pela loja', () => 
     assert.equal(new Set(todos.map(item => item.titulo)).size, todos.length, comodo.id);
     for (const item of todos) assert.ok(item.cadaDias === undefined || (item.cadaDias >= 2 && item.cadaDias <= 365));
   }
+});
+
+test('pausar para o relógio, e voltar não conta o tempo parado', () => {
+  const inicio = 1_000_000, nova = { listaId: 'l', inicio, marcados: ['a'] };
+  const parada = lib.pausarOuVoltar(nova, inicio + 60_000);
+  assert.equal(lib.segundosDaAtiva(parada, inicio + 600_000), 60);
+  const devolta = lib.pausarOuVoltar(parada, inicio + 600_000);
+  assert.equal('pausadaEm' in devolta, false);
+  assert.deepEqual(devolta.marcados, ['a']);
+  assert.equal(lib.segundosDaAtiva(devolta, inicio + 630_000), 90);
+  const semRelogio = { listaId: 'l', inicio: null, marcados: [] };
+  assert.equal(lib.pausarOuVoltar(semRelogio, 5), semRelogio);
+  assert.equal(lib.segundosDaAtiva(semRelogio, 5), 0);
+});
+
+test('a referência da vela é a última faxina cronometrada, sem as curtas demais', () => {
+  const com = (dia, minutos, paiId = 'l') => ({ id: dia + minutos, kind: 'faxina', paiId, dia, minutos, marcados: [], total: 3 });
+  assert.equal(lib.minutosDaUltima('l', []), undefined);
+  assert.equal(lib.minutosDaUltima('l', [com('2026-03-01', 25), com('2026-03-08', 0), com('2026-03-09', 1), com('2026-03-05', 40), com('2026-03-09', 90, 'outra')]), 40);
 });

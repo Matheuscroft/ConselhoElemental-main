@@ -72,9 +72,9 @@ export function Faxina({ aberta }: { aberta?: string }) {
 
 /** Com a janela fechada, a faxina continua aqui: o tempo, o que já foi marcado e a volta. */
 function FaixaEmAndamento({ ativa, listas, aoVoltar }: { ativa: Ativa; listas: Lista[]; aoVoltar: () => void }) {
-  const segundos = useDecorridos(ativa.inicio), nome = ativa.rapida ? 'Faxina rápida' : listasDaAtiva(ativa, listas)[0].titulo;
+  const segundos = useDecorridos(ativa), nome = ativa.rapida ? 'Faxina rápida' : listasDaAtiva(ativa, listas)[0].titulo;
   return <button type="button" className="mv-faixa" onClick={aoVoltar}>
-    <span><strong>{nome}</strong><small>{ativa.marcados.length === 1 ? '1 item marcado' : `${ativa.marcados.length} itens marcados`}</small></span>
+    <span><strong>{nome}</strong><small>{ativa.marcados.length === 1 ? '1 item marcado' : `${ativa.marcados.length} itens marcados`}{ativa.pausadaEm !== undefined && ', em pausa'}</small></span>
     {ativa.inicio !== null && <b role="timer" aria-live="off">{relogio(segundos)}</b>}
     <em>Voltar</em>
   </button>;

@@ -9,9 +9,12 @@ import { lerPreferencias } from '@/lib/audio/preferencias';
 import { falta, fracaoDaAmpulheta, horaDoFim } from '@/lib/foco/ampulheta';
 import { DURATION } from '@/lib/motion/motion';
 import type { ElementId } from '@/types';
-import { AmpulhetaViva, useGiro } from './AmpulhetaViva';
+import { AmpulhetaViva } from './AmpulhetaViva';
+import { Digitos } from './Digitos';
 import { celebrarFoco } from './FocoCelebracao';
 import { alemDaMeta, anuncioDoMarco, fracaoDoPlano, marcoAlcancado, segundosDoRelogio, segundosDoRotulo } from './foco-tempo';
+import { useGiro } from './PecaViva';
+import { useTelaAcesa } from './useTelaAcesa';
 
 /** Um ciclo com etapas, uma por vez, na mesma tela. */
 export interface EtapasDoFoco {
@@ -56,18 +59,6 @@ function vibrar(padrao: number[]) {
   try { if (lerPreferencias().haptico) dispararHaptico(padrao); } catch { /* no haptics here */ }
 }
 
-/** Um algarismo: o novo sobe, o antigo sai por cima. Só o que muda se mexe. */
-function Digito({ valor }: { valor: string }) {
-  const [par, setPar] = useState<{ valor: string; antes: string | null }>({ valor, antes: null });
-  if (par.valor !== valor) setPar({ valor, antes: par.valor });
-  return <span className="foco-digito"><span key={valor} className="foco-digito-entra" data-parado={par.antes === null || undefined}>{valor}</span>{par.antes !== null && <span key={`-${par.antes}`} className="foco-digito-sai">{par.antes}</span>}</span>;
-}
-function Digitos({ time }: { time: string }) {
-  const simbolos = time.split('');
-  // Keyed from the right, so an hour appearing does not remount the minutes.
-  return <span className="foco-digitos" aria-hidden="true">{simbolos.map((simbolo, i) => simbolo === ':' ? <span key={simbolos.length - i} className="foco-doispontos">:</span> : <Digito key={simbolos.length - i} valor={simbolo} />)}</span>;
-}
-
 /**
  * A tela de foco: a ampulheta do elemento é o tempo que se vê, e o relógio embaixo é o tempo que se lê. It is
  * presentation only. Time, pause, completion and reward stay with the owner and arrive as props.
@@ -108,26 +99,7 @@ export function FocoTimer({
   // Focus lands on the main control, and the dialog gives it back to whatever opened the screen.
   useEffect(() => { botaoPausar.current?.focus({ preventScroll: true }); }, []);
 
-  // Keep the screen awake while a session runs. Best effort: a refusal is not an error.
-  useEffect(() => {
-    if (!running || typeof navigator === 'undefined' || !('wakeLock' in navigator)) return;
-    let sentinela: WakeLockSentinel | null = null;
-    let ativo = true;
-    const pedir = async () => {
-      try {
-        const obtida = await navigator.wakeLock.request('screen');
-        if (ativo) sentinela = obtida; else void obtida.release().catch(() => undefined);
-      } catch { /* the device or the battery said no */ }
-    };
-    const aoVoltar = () => { if (document.visibilityState === 'visible' && (!sentinela || sentinela.released)) void pedir(); };
-    void pedir();
-    document.addEventListener('visibilitychange', aoVoltar);
-    return () => {
-      ativo = false;
-      document.removeEventListener('visibilitychange', aoVoltar);
-      void sentinela?.release().catch(() => undefined);
-    };
-  }, [running]);
+  useTelaAcesa(running);
 
   const gesto = useRef({ ativo: false, inicio: 0, quadro: 0, feito: false });
   useEffect(() => () => cancelAnimationFrame(gesto.current.quadro), []);

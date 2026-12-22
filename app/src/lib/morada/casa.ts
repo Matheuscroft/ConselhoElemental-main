@@ -66,3 +66,10 @@ export function luzDoComodo(lista: Pick<Lista, 'id' | 'itens' | 'ritmo'>, regist
 /** Quantos itens da lista ainda estão dentro do ritmo. Item nunca feito não conta como em dia. */
 export const itensEmDia = (lista: Lista, registros: readonly RegistroDaMorada[], hoje: string): number =>
   lista.itens.filter(item => { const { relogio, devido } = situacaoDoItem(lista, item, registros, hoje); return !devido && relogio.ultimo !== null; }).length;
+
+/** Quanto durou a última faxina cronometrada desta lista; é a referência da vela, e não uma meta. Menos de 5 minutos não serve de medida. */
+export function minutosDaUltima(listaId: string, registros: readonly RegistroDaMorada[]): number | undefined {
+  let achada: { dia: string; minutos: number } | undefined;
+  for (const item of registros) if (item.kind === 'faxina' && item.paiId === listaId && item.minutos >= 5 && (!achada || item.dia >= achada.dia)) achada = item;
+  return achada?.minutos;
+}

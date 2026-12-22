@@ -1,0 +1,34 @@
+/** O que as peças do tempo (a ampulheta, o lampião) têm em comum: o contrato com a tela, o ruído, os pontos de luz e a poeira. */
+import { sorte } from '@/components/reliquias/oficina';
+
+export interface EstadoDaAmpulheta { fracao: number; correndo: boolean; cumprido: boolean; /** Quanto do gesto de concluir já foi segurado, 0 a 1. */ segurar: number; /** Quanto do trabalho já foi feito, 0 a 1, para as peças que mostram isso. */ forca?: number }
+export interface Palco { x: number; y: number; largura: number; altura: number }
+export interface AmpulhetaEmCena {
+  /** O canvas ocupa a tela; `palco` diz onde, dentro dele, a ampulheta fica. */
+  medir(largura: number, altura: number, densidade: number, palco: Palco): void;
+  virar(aoChegar?: () => void): void;
+  rajada(forca: number): void;
+  /** Avança `dt` segundos. Com 0, só desenha o estado pedido, sem movimento. */
+  desenhar(dt: number, giro: number, estado: EstadoDaAmpulheta): void;
+  soltar(): void;
+}
+
+export const RUIDO = `float h31(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float ruido(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f);
+ return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+1.),f.x),f.y),f.z); }
+float nuvem(vec3 p){ return ruido(p)*.55+ruido(p*2.1+7.)*.3+ruido(p*4.3+3.)*.15; }`;
+
+export const PONTO_F = `uniform vec3 uC,uD; varying float vF; varying float vC; void main(){ float d=length(gl_PointCoord-.5)*2.; float a=exp(-d*d*3.4)*(1.-smoothstep(.8,1.,d)); gl_FragColor=vec4(mix(uC,uD,vC*vC*.6)*.85,a*vF);
+ #include <colorspace_fragment>
+}`;
+export const POEIRA_V = `attribute vec4 aG; uniform float uT,uPx,uOuro,uEnergia; varying float vF; varying float vC;
+void main(){ float s=.5+aG.w; vec3 p=vec3(cos(aG.y+uT*.05*s)*(1.5+aG.z*2.4),mod(aG.x*7.+uT*.09*s*uEnergia,7.)-3.5,sin(aG.y+uT*.05*s)*(1.2+aG.z*1.2)); p.x+=sin(uT*.4*s+aG.x*30.)*.12;
+ vec4 m=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; vC=aG.w; vF=(.12+.5*aG.w)*(.55+.45*sin(uT*(.7+aG.w)+aG.y*12.))*smoothstep(3.5,2.2,abs(p.y))*(1.+uOuro*.8); gl_PointSize=uPx*(.02+.05*aG.w*aG.w)/-m.z; }`;
+export const FAISCA_V = `attribute vec4 aG; uniform float uIdade,uForca,uPx; varying float vF; varying float vC;
+void main(){ float i=clamp(uIdade/(.8+aG.w*.9),0.,1.); float s=aG.z*2.-1., q=sqrt(1.-s*s); vec3 d=vec3(cos(aG.y)*q,s,sin(aG.y)*q); vec3 p=d*(.5+(1.-pow(1.-i,3.))*1.9*uForca*(.5+aG.x)); p.y-=i*i*.5;
+ vec4 m=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; vC=aG.w; vF=(1.-i)*smoothstep(0.,.06,i); gl_PointSize=uPx*(.03+.05*aG.w)*(1.-i*.6)/-m.z; }`;
+export const LUZ_V = `varying vec2 vP; void main(){ vP=position.xy*2.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
+export const LUZ_F = `uniform vec3 uC; uniform float uEnergia; varying vec2 vP; void main(){ float d=length(vP); gl_FragColor=vec4(uC,exp(-d*d*4.)*(1.-smoothstep(.7,1.,d))*.2*uEnergia); }`;
+
+export const sorteados = (quantos: number, semente: number) => { const dados = new Float32Array(quantos * 4); for (let i = 0; i < quantos; i++) { dados[i * 4] = sorte(i + semente); dados[i * 4 + 1] = sorte(i + semente + 911) * Math.PI * 2; dados[i * 4 + 2] = sorte(i + semente + 1777); dados[i * 4 + 3] = sorte(i + semente + 2551); } return dados; };
+export const suave = (t: number) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
