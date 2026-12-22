@@ -2,24 +2,17 @@
  * Módulo Laços, fase 1 (ADR-019; Matheus, 17/12/2026). Pessoas e grupos em `lacosItens`, momentos e rolês em
  * `lacosMomentos`. Nenhuma ação daqui dá pontos, mexe em Prana ou toca nos ciclos.
  */
-import { aconteceramNaSemana, adiarPorUmaSemana, descansaAoFalar, semGrupo, semPessoa, semanaDe, type Alvo } from '@/lib/lacos/regras';
+import { aconteceramNaSemana, adiarPorUmaSemana, descansaAoFalar, semGrupo, semPessoa, type Alvo } from '@/lib/lacos/regras';
 import type { ItemDoLacos, Momento } from '@/lib/lacos/tipos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import type { Habit } from '@/types';
-import { completionDay } from '@/lib/cycles/completion-day';
+import { BASE_DO_CICLO_SEMANAL, cicloAtivo, cicloDoModulo, cicloSemanal, conclusoesDaSemana } from './ciclo-semanal';
 import type { StoreGet, StoreSet } from './types';
 
-export const BASE_DE_LACOS = 5;
-export const findLacosHabit = (habits: readonly Habit[]) => habits.find(habit => habit.sourceModule === 'modulo_lacos' && !habit.parentId);
+export const BASE_DE_LACOS = BASE_DO_CICLO_SEMANAL;
+export const findLacosHabit = (habits: readonly Habit[]) => cicloDoModulo(habits, 'modulo_lacos');
 /** O ciclo existe e não foi encerrado. */
-export const lacosNosCiclos = (habits: readonly Habit[], hoje = new Date()) => {
-  const habit = findLacosHabit(habits);
-  return habit && !(habit.recurrenceConfig.until && habit.recurrenceConfig.until < dailyDateKey(hoje)) ? habit : undefined;
-};
-const conclusoesDaSemana = (habit: Habit, dia: string) => {
-  const { de, ate } = semanaDe(dia);
-  return habit.completions.map(completionDay).filter(data => dailyDateKey(data) >= de && dailyDateKey(data) <= ate);
-};
+export const lacosNosCiclos = (habits: readonly Habit[], hoje = new Date()) => cicloAtivo(habits, 'modulo_lacos', hoje);
 /** O ciclo só se marca numa semana com momento, e uma vez por semana. */
 export const podeConcluirLacos = (habit: Habit, momentos: readonly Momento[], dia: string) =>
   aconteceramNaSemana(momentos, dia).length > 0 && conclusoesDaSemana(habit, dia).length === 0;
@@ -31,21 +24,15 @@ export function createLacosSlice(set: StoreSet, get: StoreGet) {
   const limpo = <T extends object>(item: T): T => Object.fromEntries(Object.entries(item).filter(([, valor]) => valor !== undefined && valor !== '')) as T;
 
   const guardarItemDoLacos = (item: ItemDoLacos) => set(state => ({ lacosItens: trocar(state.lacosItens, limpo(item)) }));
-  /** A conclusão acompanha os momentos da semana: o primeiro conclui; sem nenhum, desfaz. Sem o ciclo, nada acontece. */
-  const acertarSemana = (dia: string) => {
-    const habit = findLacosHabit(get().habits);
-    if (!habit) return;
-    const feitas = conclusoesDaSemana(habit, dia), momentos = aconteceramNaSemana(get().lacosMomentos, dia);
-    if (!momentos.length) return feitas.forEach(data => get().uncompleteHabit(habit.id, data));
-    if (feitas.length || !lacosNosCiclos(get().habits)) return;
-    // Semanas anteriores à entrada do ciclo não contam; na semana de entrada, vale o dia em que ele entrou.
-    const inicio = dailyDateKey(new Date(habit.startDate ?? habit.createdAt));
-    if (semanaDe(dia).ate < inicio) return;
-    const quando = momentos[0].dia > inicio ? momentos[0].dia : inicio;
-    const [a, m, d] = quando.split('-').map(Number);
-    get().completeHabit(habit.id, 0, new Date(a, m - 1, d, 12));
-  };
-  const acertarSemanas = (dias: string[]) => [...new Set(dias.map(dia => semanaDe(dia).de))].forEach(acertarSemana);
+  const ciclo = cicloSemanal(get, {
+    modulo: 'modulo_lacos',
+    novo: {
+      title: 'Cultivar um laço', description: 'Um momento na semana com alguém. Os momentos ficam no módulo Laços.',
+      areaId: 'area-relacionamentos', subareaId: 'sub-relacionamentos-vida-social', elementId: 'agua',
+    },
+    naSemana: dia => aconteceramNaSemana(get().lacosMomentos, dia),
+  });
+  const { acertarSemanas } = ciclo;
   const guardarMomentoDoLacos = (momento: Momento) => {
     const antes = get().lacosMomentos.find(m => m.id === momento.id);
     set(state => ({ lacosMomentos: trocar(state.lacosMomentos, limpo(momento)) }));
@@ -95,26 +82,7 @@ export function createLacosSlice(set: StoreSet, get: StoreGet) {
       acertarSemanas(dias);
     },
 
-    colocarLacosNosCiclos: () => {
-      const habit = findLacosHabit(get().habits);
-      if (!habit) get().addHabit({
-        title: 'Cultivar um laço', description: 'Um momento na semana com alguém. Os momentos ficam no módulo Laços.',
-        areaId: 'area-relacionamentos', subareaId: 'sub-relacionamentos-vida-social', elementId: 'agua', recurrenceType: 'PERIOD', recurrenceConfig: { per: 'week' },
-        sourceModule: 'modulo_lacos', effortLevel: 1, baseValue: BASE_DE_LACOS, plannedPoints: BASE_DE_LACOS, plannedTimeMinutes: 0, startDate: new Date(),
-      });
-      else if (habit.recurrenceConfig.until) {
-        const config = { ...habit.recurrenceConfig };
-        delete config.until;
-        get().updateHabit(habit.id, { recurrenceConfig: config });
-      }
-      acertarSemana(dailyDateKey(new Date()));
-    },
-    /** A agenda termina ontem; o histórico e os pontos já ganhos ficam. */
-    tirarLacosDosCiclos: () => {
-      const habit = lacosNosCiclos(get().habits);
-      if (!habit) return;
-      const ontem = new Date(); ontem.setDate(ontem.getDate() - 1);
-      get().updateHabit(habit.id, { recurrenceConfig: { ...habit.recurrenceConfig, until: dailyDateKey(ontem) } });
-    },
+    colocarLacosNosCiclos: ciclo.colocar,
+    tirarLacosDosCiclos: ciclo.tirar,
   };
 }

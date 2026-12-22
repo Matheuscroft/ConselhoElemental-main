@@ -227,6 +227,12 @@ export const SIGILOS: Record<string, Sigilo> = {
     nucleo: 'M12 8a5 5 0 0 1 0 5 5 5 0 0 1 0-5Z',
     ornamento: 'M12 2.5h.01 M2.5 20h.01 M21.5 20h.01',
   },
+  // A Arcádia: a flauta de Pã, com as notas saindo (traço provisório; o desenho final é do Fábio).
+  arcadia: {
+    traco: 'M4 5h3.2v14H4Z M7.2 5h3.2v11.5H7.2Z M10.4 5h3.2v9h-3.2Z M13.6 5h3.2v6.5h-3.2Z M16.8 5H20v4h-3.2Z',
+    nucleo: 'M4 7.2h16v1.6H4Z',
+    ornamento: 'M12 2h.01 M16.5 15.5h.01 M19.5 18.5h.01',
+  },
   // O liceu: o capelo com a borla.
   liceu: {
     traco: 'M2.5 9 12 4.5 21.5 9 12 13.5Z M6.5 11V16.5C9.5 19.1 14.5 19.1 17.5 16.5V11 M21.5 9v6.5',

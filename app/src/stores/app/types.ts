@@ -312,6 +312,16 @@ export interface AppState {
   apagarTudoDoLacos: () => void;
   colocarLacosNosCiclos: () => void;
   tirarLacosDosCiclos: () => void;
+  // Arcádia (ADR-025).
+  arcadiaItens: import('@/lib/arcadia/tipos').ItemDaArcadia[];
+  arcadiaRegistros: import('@/lib/arcadia/tipos').MomentoDeLazer[];
+  guardarLazer: (entrada: import('./arcadia').EntradaDeMomento, situacao?: import('@/lib/arcadia/tipos').SituacaoDaFila) => import('@/lib/arcadia/tipos').MomentoDeLazer;
+  apagarLazer: (id: string) => void;
+  guardarNaFila: (entrada: import('./arcadia').EntradaDaFila) => import('@/lib/arcadia/tipos').ItemDaFila;
+  apagarDaFila: (id: string) => void;
+  apagarTudoDaArcadia: () => void;
+  colocarArcadiaNosCiclos: () => void;
+  tirarArcadiaDosCiclos: () => void;
   // Enfermaria (ADR-020).
   saudeItens: import('@/lib/enfermaria/tipos').ItemDaEnfermaria[];
   saudeRegistros: import('@/lib/enfermaria/tipos').RegistroDaEnfermaria[];
@@ -451,6 +461,15 @@ export interface AppState {
   estrelarServico: (id: string, estrela: boolean) => void;
   removerServico: (id: string) => string[];
   lancarServicoNoCofre: (id: string) => string;
+  addProduto: (entrada: import('./espelho').EntradaDeProduto) => import('@/lib/espelho/tipos').Produto;
+  updateProduto: (id: string, entrada: import('./espelho').EntradaDeProduto) => void;
+  abrirPote: (id: string, dia?: string, preco?: number | null) => import('@/lib/espelho/tipos').Pote;
+  acabarPote: (id: string, dia?: string) => void;
+  removerPote: (id: string, poteId: string) => void;
+  lancarPoteNoCofre: (id: string, poteId: string) => string;
+  porNaListaDeCompras: (id: string, naLista: boolean) => void;
+  arquivarProduto: (id: string, arquivado: boolean) => void;
+  removerProduto: (id: string) => void;
   // Ateliê (ADR-022).
   atelieItens: import('@/lib/atelie/tipos').ItemDoAtelie[];
   atelieRegistros: import('@/lib/atelie/tipos').RegistroDoAtelie[];

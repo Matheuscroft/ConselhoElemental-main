@@ -338,6 +338,13 @@ O aviso "Atualizar" do app continua onde está: não vira recado.
 
 O destaque de "Faz tempo" segue as regras do Laços: um por dia, e "Já nos falamos" descansa 7 dias. Dispensar o recado não mexe no módulo.
 
+### Arcádia
+
+| Recado | Tipo | De onde vem | Fase |
+|---|---|---|---|
+| "Faz 2 semanas sem um tempo de lazer registrado" | C | `arcadiaRegistros` e os rolês do Laços | Arcádia 1 (ADR-025) |
+| Semana puxada; mais lazer que trabalho | C | banco de horas do Ofício e `arcadiaRegistros` | Arcádia 2 (ADR-025) |
+
 ### Astrolábio
 
 | Recado | Tipo | De onde vem | Fase |
