@@ -111,7 +111,11 @@ export function createEnfermariaSlice(set: StoreSet, get: StoreGet) {
     saudeItens: [] as ItemDaEnfermaria[],
     saudeRegistros: [] as RegistroDaEnfermaria[],
 
-    guardarItemDaEnfermaria: (item: ItemDaEnfermaria) => set(state => ({ saudeItens: trocar(state.saudeItens, limpo(item)) })),
+    /**
+     * O que não veio fica como estava: cada formulário manda só os campos dele, e o tratamento (remédios e ciclos) de um problema
+     * não aparece no formulário do nome. Um campo que veio vazio (`undefined`) sai.
+     */
+    guardarItemDaEnfermaria: (item: ItemDaEnfermaria) => set(state => ({ saudeItens: trocar(state.saudeItens, limpo({ ...state.saudeItens.find(antigo => antigo.id === item.id), ...item } as ItemDaEnfermaria)) })),
 
     /** Fase 3: falta, prótese, órgãos retirados e nota de uma parte. Sem nada disso, o registro sai. Não paga. */
     guardarParteDoCorpo: (local: Local, dados: DadosDaParteDoCorpo) => {
@@ -121,6 +125,8 @@ export function createEnfermariaSlice(set: StoreSet, get: StoreGet) {
 
     /** Cria ou edita, e põe nos Ciclos ou nos Encargos quando paga. */
     guardarAtendimento: (a: Atendimento, agenda?: AgendaDoAtendimento, ligarA?: string): Atendimento => {
+      // O formulário não mostra o resultado, os arquivos nem de quem é o encargo: o que não veio fica como estava.
+      a = { ...atendimento(a.id), ...a };
       // Sem pagar duas vezes: um encargo que a pessoa já tinha naquele dia passa a ser o deste atendimento.
       const daPessoa = ligarA && !a.encargoId && !a.repete ? get().tasks.find(t => t.id === ligarA && !t.sourceModule) : undefined;
       if (daPessoa) {
