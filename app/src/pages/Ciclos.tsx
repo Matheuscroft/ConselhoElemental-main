@@ -134,6 +134,7 @@ import { MareDoCiclo } from '@/components/mare/MareDoCiclo';
 import { RepousoDoCiclo } from '@/components/repouso/RepousoDoCiclo';
 import { CaldeiraoDoCiclo } from '@/components/caldeirao/CaldeiraoDoCiclo';
 import { OficioDoCiclo } from '@/components/oficio/OficioDoCiclo';
+import { alternarCronometro } from '@/components/oficio/vigia-do-ponto';
 import { ListaDoPeriodo } from '@/components/temporal/ListaDoPeriodo';
 import { periodOf } from '@/lib/temporal/periodo';
 import { EncargosDoDia } from '@/components/temporal/EncargosDoDia';
@@ -2432,7 +2433,7 @@ export const Ciclos: React.FC = () => {
               plannedLabel={activeHabitData.plannedTimeMinutes > 0 ? formatDuration(activeHabitData.plannedTimeMinutes) : undefined}
               elapsedSeconds={timer.elapsedSeconds}
               plannedMinutes={activeHabitData.plannedTimeMinutes > 0 ? activeHabitData.plannedTimeMinutes : undefined}
-              onToggle={() => timer.isRunning ? useAppStore.getState().pauseTimer() : useAppStore.getState().resumeTimer()}
+              onToggle={alternarCronometro}
               onComplete={handleStopAndComplete}
               onMinimize={() => handleTimerModalChange(false)}
             />}

@@ -26,6 +26,8 @@ function useViva(alvo: React.RefObject<Element | null>) {
 type Props = {
   /** Segundos do turno aberto; null quando está fora de turno. */
   decorrido: number | null;
+  /** A hora que os ponteiros mostram em turno, em ms: agora ou, na pausa, quando ela começou. */
+  instante?: number;
   /** Texto de "há 1h20" para o leitor de tela, só em turno. */
   decorridoFalado?: string;
   pausado?: boolean;
@@ -37,10 +39,10 @@ type Props = {
 };
 
 /**
- * O relógio de bolso do turno: parado fora de turno (tocar dá corda e entra), com o ponteiro dos minutos andando em turno.
+ * O relógio de bolso do turno: parado fora de turno (tocar dá corda e entra), com os ponteiros na hora de verdade em turno.
  * O arco de reserva mostra horas de hoje ÷ previstas. O volante só oscila em turno ou enquanto se dá corda.
  */
-export function RelogioDeBolso({ decorrido, decorridoFalado, pausado = false, trabalhados, previstos, aoEntrar }: Props) {
+export function RelogioDeBolso({ decorrido, instante, decorridoFalado, pausado = false, trabalhados, previstos, aoEntrar }: Props) {
   const gid = useId().replace(/\W/g, '');
   const raiz = useRef<HTMLDivElement>(null);
   const reduzido = useMotionPreference();
@@ -52,8 +54,9 @@ export function RelogioDeBolso({ decorrido, decorridoFalado, pausado = false, tr
   const emTurno = decorrido !== null;
   const razao = previstos > 0 ? Math.min(1, trabalhados / previstos) : 0;
   const acesos = Math.round(razao * SEGMENTOS);
-  const segundos = decorrido ?? 0;
-  const minutoGrau = (60 + segundos / 10) % 360, horaGrau = (305 + segundos / 120) % 360;
+  // Graus desde a meia-noite, sem voltar a zero a cada volta: assim o ponteiro nunca anda para trás. Fora de turno, 10h10.
+  const hora = emTurno && instante !== undefined ? new Date(instante) : null, minutos = hora ? hora.getHours() * 60 + hora.getMinutes() + hora.getSeconds() / 60 : 610;
+  const minutoGrau = minutos * 6, horaGrau = minutos / 2;
   const oscila = viva && ((emTurno && !pausado) || corda);
 
   const darCorda = () => {

@@ -8,6 +8,7 @@ import { attachTimerRuntime, timerActivity } from '@/lib/timer/runtime';
 import { formatTime } from '@/constants';
 import { AmpulhetaSimples } from '@/components/foco/AmpulhetaSimples';
 import { fracaoDoPlano, marcoAlcancado } from '@/components/foco/foco-tempo';
+import { alternarCronometro } from '@/components/oficio/vigia-do-ponto';
 import { fracaoDaAmpulheta } from '@/lib/foco/ampulheta';
 
 /**
@@ -39,7 +40,7 @@ export function ActiveTimerBar() {
       </span>
       <ChevronUp className="foco-mini-expandir" size={20} aria-hidden="true" />
     </Link>
-    <button type="button" className="foco-mini-pausar" aria-label={timer.isRunning ? 'Pausar cronômetro atual' : 'Retomar cronômetro atual'} onClick={() => timer.isRunning ? state.pauseTimer() : state.resumeTimer()}>{timer.isRunning ? <Pause size={22} fill="currentColor" strokeWidth={0} aria-hidden="true" /> : <Play size={22} fill="currentColor" strokeWidth={0} aria-hidden="true" />}</button>
+    <button type="button" className="foco-mini-pausar" aria-label={timer.isRunning ? 'Pausar cronômetro atual' : 'Retomar cronômetro atual'} onClick={alternarCronometro}>{timer.isRunning ? <Pause size={22} fill="currentColor" strokeWidth={0} aria-hidden="true" /> : <Play size={22} fill="currentColor" strokeWidth={0} aria-hidden="true" />}</button>
     {storageUnavailable && <small role="status">Mantenha o app aberto. Não foi possível guardar o cronômetro para recarga.</small>}
   </aside>;
 }

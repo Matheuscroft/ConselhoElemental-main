@@ -33,13 +33,13 @@ export type Montar = (canvas: HTMLCanvasElement, elemento: ElementId) => Ampulhe
  * Uma peça do tempo em 3D, num canvas do tamanho da tela: `palco` diz onde ela fica. Para com a aba escondida; com movimento
  * reduzido desenha só quando algo muda; sem WebGL, mostra `simples`. `carregar` precisa ser sempre a mesma função.
  */
-export function PecaViva({ carregar, simples, forca: feito = 0, elemento, fracao, correndo, cumprido = false, palco, segurar, giro, rajada, viradas = 0, entraVirando = false, tintas, veio }: {
+export function PecaViva({ carregar, simples, forca: feito = 0, elemento, fracao, correndo, cumprido = false, palco, segurar, giro, rajada, viradas = 0, entraVirando = false, tintas, veio, hora }: {
   carregar: () => Promise<Montar>; simples: ReactNode; /** Quanto do trabalho já foi feito, 0 a 1. */ forca?: number; elemento: ElementId; fracao: number; correndo: boolean; cumprido?: boolean; palco: RefObject<HTMLElement | null>; segurar?: RefObject<number>; giro?: RefObject<Giro>;
-  rajada?: { n: number; forca: number }; /** Mudou o número, ela vira. */ viradas?: number; entraVirando?: boolean; /** Guardadas em memória por quem chama: mudou a lista, a tinta muda. */ tintas?: readonly Tinta[]; veio?: Veio;
+  rajada?: { n: number; forca: number }; /** Mudou o número, ela vira. */ viradas?: number; entraVirando?: boolean; /** Guardadas em memória por quem chama: mudou a lista, a tinta muda. */ tintas?: readonly Tinta[]; veio?: Veio; /** O instante que os ponteiros mostram na pausa. */ hora?: number;
 }) {
   const lugar = useRef<HTMLDivElement>(null), cena = useRef<AmpulhetaEmCena | null>(null), pedir = useRef<() => void>(() => {}), [semWebgl, setSemWebgl] = useState(false);
-  const estado = useRef<EstadoDaAmpulheta>({ fracao, correndo, cumprido, segurar: 0, forca: feito, tintas, veio }), entrada = useRef(entraVirando);
-  useEffect(() => { estado.current = { ...estado.current, fracao, correndo, cumprido, forca: feito, tintas, veio }; pedir.current(); }, [fracao, correndo, cumprido, feito, tintas, veio]);
+  const estado = useRef<EstadoDaAmpulheta>({ fracao, correndo, cumprido, segurar: 0, forca: feito, tintas, veio, hora }), entrada = useRef(entraVirando);
+  useEffect(() => { estado.current = { ...estado.current, fracao, correndo, cumprido, forca: feito, tintas, veio, hora }; pedir.current(); }, [fracao, correndo, cumprido, feito, tintas, veio, hora]);
   const { n = 0, forca = 1 } = rajada ?? {};
   useEffect(() => { if (n && !reduzido()) cena.current?.rajada(forca); }, [n, forca]);
   const viradasVistas = useRef(viradas);

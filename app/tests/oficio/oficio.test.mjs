@@ -181,6 +181,26 @@ test('o ponto: entrar, pausa e voltar não descontam; sair conclui o dia; sair e
   assert.throws(() => s().registrarAutoavaliacao(o.id, chaveDoDia(base), { foco: 9 }), /1 a 5/);
 });
 
+test('pausar de qualquer lugar do app pausa também o ponto; sem turno, mexe só no cronômetro', async () => {
+  const out = await build({ entryPoints: ['src/components/oficio/vigia-do-ponto.ts'], bundle: true, platform: 'node', format: 'cjs', write: false, logLevel: 'silent', external: ['react'], alias: { '@': `${process.cwd()}/src` },
+    plugins: [{ name: 'loja', setup(b) { b.onResolve({ filter: /stores\/appStore$/ }, () => ({ path: 'loja', external: true })); } }] });
+  const f = fixture(), s = () => f.core.getState(), mod = { exports: {} };
+  new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, id => id === 'loja' ? { useAppStore: f.core } : {});
+  const { alternarCronometro } = mod.exports;
+  const o = s().addOficio(entrada()), turno = () => s().workShifts.find(item => item.oficioId === o.id && !item.saida);
+  s().entrarNoPonto(o.id, new Date());
+  alternarCronometro();
+  assert.deepEqual([s().timer.isRunning, turno().pausas.length, turno().pausas[0].ate], [false, 1, null], 'a pausa chega ao turno');
+  alternarCronometro();
+  assert.deepEqual([s().timer.isRunning, turno().pausas.length, !!turno().pausas[0].ate], [true, 1, true], 'voltar fecha a mesma pausa');
+  // Um cronômetro parado à parte (de antes desta regra) também se acerta.
+  s().pauseTimer(); alternarCronometro();
+  assert.deepEqual([s().timer.isRunning, turno().pausas.length], [true, 1]);
+  s().sairDoPonto(o.id, new Date());
+  const outro = s().habits.find(item => item.sourceModule !== 'modulo_oficio');
+  if (outro) { const antes = plain(s().workShifts); s().startTimer(outro.id, 'HABIT'); alternarCronometro(); assert.equal(s().timer.isRunning, false); assert.deepEqual(plain(s().workShifts), antes); }
+});
+
 test('a conclusão por ponto vale mais que o previsto; o previsto sai quando se bate o ponto', () => {
   const f = fixture(), s = () => f.core.getState();
   const o = s().addOficio(entrada({ semana: toda([dia('08:00', '16:00')]) }));

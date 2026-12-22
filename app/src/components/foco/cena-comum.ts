@@ -5,7 +5,7 @@ import type { Tinta } from '@/lib/atelie/tintas';
 /** Uma segunda cor misturada na primeira, e quanto dela. */
 export interface Veio { cor: string; parte: number }
 
-export interface EstadoDaAmpulheta { fracao: number; correndo: boolean; cumprido: boolean; /** Quanto do gesto de concluir já foi segurado, 0 a 1. */ segurar: number; /** Quanto do trabalho já foi feito, 0 a 1, para as peças que mostram isso. */ forca?: number; /** As camadas de tinta, de baixo para cima, para o relógio do Ateliê. */ tintas?: readonly Tinta[]; veio?: Veio }
+export interface EstadoDaAmpulheta { fracao: number; correndo: boolean; cumprido: boolean; /** Quanto do gesto de concluir já foi segurado, 0 a 1. */ segurar: number; /** Quanto do trabalho já foi feito, 0 a 1, para as peças que mostram isso. */ forca?: number; /** As camadas de tinta, de baixo para cima, para o relógio do Ateliê. */ tintas?: readonly Tinta[]; veio?: Veio; /** O instante que os ponteiros mostram na pausa, em ms, para o relógio do Ofício. */ hora?: number }
 export interface Palco { x: number; y: number; largura: number; altura: number }
 export interface AmpulhetaEmCena {
   /** O canvas ocupa a tela; `palco` diz onde, dentro dele, a ampulheta fica. */

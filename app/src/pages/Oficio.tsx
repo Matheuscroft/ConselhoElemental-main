@@ -98,7 +98,7 @@ function DiaDoOficio({ oficio }: { oficio: Oficio }) {
     <p className="oficio-janela">{previsto.turnos.length ? `Previsto: ${janelaDosTurnos(previsto.turnos)} (${horasEm(previsto.minutos)})`
       : previsto.feriado ? `Feriado: ${previsto.feriado}. Sem trabalho previsto.` : previsto.motivo === 'sem-turno' ? 'Sem turno previsto hoje.' : previsto.motivo === 'ferias' ? 'Férias. Sem trabalho previsto.'
         : previsto.motivo === 'afastamento' ? 'Afastamento. Sem trabalho previsto.' : previsto.motivo === 'folga' ? 'Folga.' : 'Sem trabalho previsto.'}</p>
-    <PontoDoOficio oficioId={oficio.id} registradoHoje={registrado} previstoHoje={previsto.minutos} />
+    <PontoDoOficio vivo oficioId={oficio.id} registradoHoje={registrado} previstoHoje={previsto.minutos} />
     <p className="oficio-dica">{feita?.oficio
       ? `Dia concluído: ${horasEm(feita.oficio.minutos)} ${feita.oficio.origem === 'ponto' ? 'pelo ponto' : 'pela jornada prevista'}, ${feita.xpAwarded ?? 0} pontos.`
       : registrado > 0 ? `Registrado até agora: ${horasEm(registrado)}.` : `Valor do dia previsto: ${pontosDoOficio(previsto.minutos, versaoEsforco(oficio))} pontos.`}</p>

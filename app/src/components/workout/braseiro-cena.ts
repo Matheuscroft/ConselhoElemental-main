@@ -5,9 +5,9 @@
  */
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, Color, CustomBlending, DirectionalLight, DoubleSide, Group, IcosahedronGeometry, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, OneFactor,
-  OneMinusSrcAlphaFactor, PerspectiveCamera, PlaneGeometry, PointLight, Points, Quaternion, Scene, ShaderMaterial, Shape, ShapeGeometry, Vector3, WebGLRenderer, type IUniform,
+  OneMinusSrcAlphaFactor, PerspectiveCamera, PlaneGeometry, PointLight, Points, Quaternion, Scene, ShaderMaterial, ShapeGeometry, Vector3, WebGLRenderer, type IUniform,
 } from 'three';
-import { Bancada, aro, bola, criarMateriais, criarReflexo, fio, soltar, sorte, torno, tornoMacio } from '@/components/reliquias/oficina';
+import { Bancada, aro, bola, criarMateriais, criarReflexo, fio, formaDeChama, soltar, sorte, torno, tornoMacio } from '@/components/reliquias/oficina';
 import { FAISCA_V, LUZ_F, LUZ_V, POEIRA_V, PONTO_F, RUIDO, sorteados, suave, type AmpulhetaEmCena } from '@/components/foco/cena-comum';
 import type { ElementId } from '@/types';
 
@@ -56,8 +56,6 @@ const FAIXA_F = `uniform float uT,uFeito,uPausa; varying float vA,vL; void main(
 const FAGULHA_V = `attribute vec4 aG; uniform float uT,uPx,uBrilho,uPausa,uAlto,uPe; varying float vF; varying float vC;
 void main(){ float t=fract(aG.x+uT*(.13+.17*aG.w)); float r=(.15+.6*aG.z)*(1.-t*.35), a=aG.y+t*3.+sin(uT*.7+aG.y)*.5; vec3 p=vec3(cos(a)*r+sin(uT*1.3+aG.x*30.)*.12*t,uPe+t*(uAlto+1.1),sin(a)*r);
  vec4 m=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; vC=aG.w; vF=smoothstep(0.,.12,t)*pow(1.-t,1.3)*uBrilho*(1.-uPausa)*(.4+.6*aG.w); gl_PointSize=uPx*(.022+.034*aG.w)/-m.z; }`;
-
-const formaDeChama = (t: number) => { const s = new Shape(); s.moveTo(0, .5 * t); s.bezierCurveTo(.06 * t, .22 * t, .27 * t, .1 * t, .24 * t, -.16 * t); s.bezierCurveTo(.21 * t, -.36 * t, .1 * t, -.42 * t, 0, -.42 * t); s.bezierCurveTo(-.1 * t, -.42 * t, -.23 * t, -.34 * t, -.24 * t, -.14 * t); s.bezierCurveTo(-.25 * t, .06 * t, -.08 * t, .16 * t, 0, .5 * t); return s; };
 
 /** Raio da cuia, por fora, em cada altura: as janelas se apoiam nele. */
 const CUIA: readonly (readonly [number, number])[] = [[0, -1.18], [.42, -1.16], [.78, -1.02], [1.05, -.78], [1.22, -.46], [1.3, -.12]];

@@ -7,6 +7,7 @@ import '@/pages/oficio.css';
 import { CampoDeData } from '@/components/ui/CampoDeData';
 import { CarrosselDeHora } from '@/components/ui/CarrosselDeHora';
 import { RelogioDeBolso } from './RelogioDeBolso';
+import { BolsoVivo } from './BolsoVivo';
 
 const doisDigitos = (valor: number) => String(valor).padStart(2, '0');
 const relogio = (segundos: number) => `${doisDigitos(Math.floor(segundos / 3600))}:${doisDigitos(Math.floor(segundos % 3600 / 60))}:${doisDigitos(segundos % 60)}`;
@@ -60,11 +61,11 @@ function TurnoEsquecido({ entrada, caso, aoSair, aoEscrever, aoContinuar, aoDesc
  * O ponto: Entrar, Pausa, Voltar, Sair (ADR-008). Usa o cronômetro dos Ciclos. A pausa não desconta: o turno vale da entrada à saída.
  * Um turno que passa da meia-noite conta no dia em que começou. Até 15 minutos do previsto vale o previsto; além disso, o app pergunta.
  */
-export function PontoDoOficio({ oficioId, registradoHoje = 0, previstoHoje = 0 }: { oficioId: string; /** Minutos já fechados hoje e minutos previstos, para o arco de reserva do relógio. */ registradoHoje?: number; previstoHoje?: number }) {
+export function PontoDoOficio({ oficioId, registradoHoje = 0, previstoHoje = 0, vivo = false }: { oficioId: string; /** Na tela do Ofício, o relógio é o 3D e a barra de foco sai de cima dele. */ vivo?: boolean; /** Minutos já fechados hoje e minutos previstos, para o arco de reserva do relógio. */ registradoHoje?: number; previstoHoje?: number }) {
   const turnos = useAppStore(state => state.workShifts);
   const trabalho = useAppStore(state => state.workJobs.find(item => item.id === oficioId)), excecoes = useAppStore(state => state.workExceptions);
   const aberto = turnos.find(item => item.oficioId === oficioId && !item.saida);
-  const pausado = !!aberto?.pausas.some(item => !item.ate);
+  const pausa = aberto?.pausas.find(item => !item.ate), pausado = !!pausa;
   const [agora, setAgora] = useState(() => Date.now()), [erro, setErro] = useState(''), [aviso, setAviso] = useState('');
   const [pergunta, setPergunta] = useState<Pergunta | null>(null);
   useEffect(() => {
@@ -107,18 +108,28 @@ export function PontoDoOficio({ oficioId, registradoHoje = 0, previstoHoje = 0 }
 
   const decorrido = aberto ? Math.max(0, Math.floor((agora - new Date(aberto.entrada).getTime()) / 1000)) : 0;
   const horasFaladas = `${Math.floor(decorrido / 3600)}h${doisDigitos(Math.floor(decorrido % 3600 / 60))}`;
-  return <div className="oficio-ponto">
-    <RelogioDeBolso decorrido={aberto ? decorrido : null} decorridoFalado={horasFaladas} pausado={pausado} trabalhados={registradoHoje + (aberto ? decorrido / 60 : 0)} previstos={previstoHoje}
+  const alternar = () => agir(() => pausado ? voltarAoPonto(oficioId) : pausarPonto(oficioId));
+  const pausadoEm = pausa ? new Date(pausa.de).getTime() : null;
+  const trabalhados = registradoHoje + (aberto ? decorrido / 60 : 0);
+  return <div className="oficio-ponto" data-vivo={vivo || undefined} data-em-turno={!!aberto || undefined}>
+    {vivo ? <>
+      <BolsoVivo emTurno={!!aberto} segundos={aberto ? decorrido : registradoHoje * 60} agora={agora} pausadoEm={pausadoEm} trabalhados={trabalhados} previstos={previstoHoje}
+        legenda={aberto ? `${pausado ? 'Em pausa' : 'Em turno'} desde ${hora(pausa?.de ?? aberto.entrada)}` : registradoHoje > 0 ? 'Feito hoje · fora de turno' : 'Fora de turno'}
+        aoAlternar={alternar} aoEntrar={!aberto && !pergunta ? () => tocar('entrar') : undefined} />
+      <p className="sr-only" role="status">{aberto ? pausado ? 'Turno em pausa.' : 'Em turno.' : 'Fora de turno.'}</p>
+    </> : <>
+    <RelogioDeBolso instante={pausadoEm ?? agora} decorrido={aberto ? decorrido : null} decorridoFalado={horasFaladas} pausado={pausado} trabalhados={trabalhados} previstos={previstoHoje}
       aoEntrar={!aberto && !pergunta ? () => tocar('entrar') : undefined} />
     {aberto
       ? <p className="oficio-ponto-estado" role="status"><span className="oficio-relogio" aria-label="Tempo decorrido">{relogio(decorrido)}</span><span><strong>{pausado ? 'Em pausa' : 'Em turno'}</strong> desde {hora(aberto.entrada)}</span></p>
       : <p className="oficio-ponto-estado"><span className="oficio-relogio">Fora de turno.</span></p>}
+    </>}
     {pergunta
       ? <Confirmacao pergunta={pergunta} aoEscolher={quando => registrar(pergunta.acao, quando)} aoEscrever={escrever} aoCancelar={() => { setPergunta(null); setErro(''); }} />
       : <div className="oficio-ponto-botoes">
         {!aberto && <button type="button" className="ds-botao" data-tipo="primario" onClick={() => tocar('entrar')}><LogIn size={16} aria-hidden="true" />Entrar</button>}
-        {aberto && !pausado && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => agir(() => pausarPonto(oficioId))}><Pause size={16} aria-hidden="true" />Pausa</button>}
-        {aberto && pausado && <button type="button" className="ds-botao" data-tipo="primario" onClick={() => agir(() => voltarAoPonto(oficioId))}><Play size={16} aria-hidden="true" />Voltar</button>}
+        {aberto && !vivo && !pausado && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={alternar}><Pause size={16} aria-hidden="true" />Pausa</button>}
+        {aberto && !vivo && pausado && <button type="button" className="ds-botao" data-tipo="primario" onClick={alternar}><Play size={16} aria-hidden="true" />Voltar</button>}
         {aberto && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => tocar('sair')}><LogOut size={16} aria-hidden="true" />Sair</button>}
       </div>}
     {aviso && <p className="oficio-dica" role="status">{aviso}</p>}

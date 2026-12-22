@@ -191,6 +191,8 @@ export function placaDe(forma: Shape, grossura: number, chanfro = grossura * 0.2
   g.translate(0, 0, -(grossura - chanfro * 2) / 2);
   return g;
 }
+/** The flame of the app as an outline, `t` tall, centred near its belly. */
+export const formaDeChama = (t: number) => { const s = new Shape(); s.moveTo(0, .5 * t); s.bezierCurveTo(.06 * t, .22 * t, .27 * t, .1 * t, .24 * t, -.16 * t); s.bezierCurveTo(.21 * t, -.36 * t, .1 * t, -.42 * t, 0, -.42 * t); s.bezierCurveTo(-.1 * t, -.42 * t, -.23 * t, -.34 * t, -.24 * t, -.14 * t); s.bezierCurveTo(-.25 * t, .06 * t, -.08 * t, .16 * t, 0, .5 * t); return s; };
 /** A block with bevelled edges. */
 export function bloco(w: number, h: number, d: number, chanfro = 0.02) {
   const s = new Shape(), x = w / 2 - chanfro, y = h / 2 - chanfro;

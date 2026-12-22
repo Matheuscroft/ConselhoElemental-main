@@ -25,6 +25,19 @@ export function continuarTurno(turnoId: string) {
   useAppStore.setState(state => ({ timer: { ...state.timer, isRunning: true, startedAt: inicio, elapsedSeconds: Math.floor((agora - inicio.getTime()) / 1000) } }));
 }
 
+/**
+ * Pausa ou retoma o cronômetro em andamento, de qualquer lugar do app. Quando ele é o de um turno aberto, a pausa vai também
+ * para o ponto: antes, pausar pela barra de foco parava o cronômetro e o Ofício seguia "Em turno".
+ */
+export function alternarCronometro() {
+  const estado = useAppStore.getState(), corria = estado.timer.isRunning;
+  const habit = estado.habits.find(item => item.id === estado.timer.entityId && item.sourceModule === 'modulo_oficio');
+  const turno = habit && estado.workShifts.find(item => item.oficioId === habit.sourceRefId && !item.saida);
+  if (turno) { if (corria) estado.pausarPonto(turno.oficioId); else estado.voltarAoPonto(turno.oficioId); }
+  // O ponto já estava nesse estado, ou não há turno: resta o cronômetro.
+  if (useAppStore.getState().timer.isRunning === corria) { if (corria) estado.pauseTimer(); else estado.resumeTimer(); }
+}
+
 /** Confere os turnos abertos ao abrir o app e a cada minuto. */
 export function useVigiaDoPonto() {
   useEffect(() => {
