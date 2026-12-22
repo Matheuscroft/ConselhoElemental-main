@@ -21,7 +21,7 @@ const record = (value: unknown): value is Data => !!value && typeof value === 'o
 export const SYNC_TABLES = ['profile', 'actions', 'goals', 'goal_items', 'sequences', 'sequence_items', 'events', 'drafts',
   'custom_areas', 'workout_exercises', 'workout_templates', 'workout_sessions', 'body_measurements', 'workout_ratings', 'books', 'mood_entries',
   'work_jobs', 'work_exceptions', 'work_shifts', 'sleep_entries', 'food_entries', 'pantry_foods', 'languages', 'oracle_entries', 'period_goals', 'astro_entries',
-  'finance_items', 'finance_entries', 'chakra_entries', 'study_items', 'study_records', 'bond_items', 'bond_records', 'health_items', 'health_records', 'art_items', 'art_records', 'home_items', 'home_records', 'self_care_items'] as const;
+  'finance_items', 'finance_entries', 'chakra_entries', 'study_items', 'study_records', 'bond_items', 'bond_records', 'health_items', 'health_records', 'art_items', 'art_records', 'home_items', 'home_records', 'self_care_items', 'leisure_items', 'leisure_records'] as const;
 export type SyncTable = typeof SYNC_TABLES[number];
 
 export interface SyncRow {
@@ -189,6 +189,9 @@ export function toRecords(states: SavedStates): SyncRow[] {
   items(core.moradaRegistros ?? [], 'moradaRegistros').forEach((item, index) => add('home_records', idOf(item, 'moradaRegistros'), idOf(item, 'moradaRegistros', 'kind'), typeof item.paiId === 'string' ? item.paiId : null, index, item));
   // Espelho (ADR-024): settings, maintenances and routines in one table (phase 1 has no records of its own).
   items(core.espelhoItens ?? [], 'espelhoItens').forEach((item, index) => add('self_care_items', idOf(item, 'espelhoItens'), idOf(item, 'espelhoItens', 'kind'), null, index, item));
+  // Arcádia (ADR-025): the wish list (and, later, the person's own limits) in one table; leisure moments in the other.
+  items(core.arcadiaItens ?? [], 'arcadiaItens').forEach((item, index) => add('leisure_items', idOf(item, 'arcadiaItens'), idOf(item, 'arcadiaItens', 'kind'), null, index, item));
+  items(core.arcadiaRegistros ?? [], 'arcadiaRegistros').forEach((item, index) => add('leisure_records', idOf(item, 'arcadiaRegistros'), idOf(item, 'arcadiaRegistros', 'kind'), null, index, item));
   // Laços (ADR-019): people and groups in one table, moments in another.
   items(core.lacosItens ?? [], 'lacosItens').forEach((item, index) => add('bond_items', idOf(item, 'lacosItens'), idOf(item, 'lacosItens', 'kind'), null, index, item));
   items(core.lacosMomentos ?? [], 'lacosMomentos').forEach((item, index) => add('bond_records', idOf(item, 'lacosMomentos'), idOf(item, 'lacosMomentos', 'kind'), null, index, item));
@@ -303,6 +306,8 @@ export function fromRecords(rows: readonly SyncRow[]): SavedStates {
     ...(of('home_items').length ? { moradaItens: datas('home_items') } : {}),
     ...(of('home_records').length ? { moradaRegistros: datas('home_records') } : {}),
     ...(of('self_care_items').length ? { espelhoItens: datas('self_care_items') } : {}),
+    ...(of('leisure_items').length ? { arcadiaItens: datas('leisure_items') } : {}),
+    ...(of('leisure_records').length ? { arcadiaRegistros: datas('leisure_records') } : {}),
     user: profile.user,
     onboarding: profile.onboarding,
     customSubareas: subareas,

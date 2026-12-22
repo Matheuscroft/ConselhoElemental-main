@@ -125,6 +125,7 @@ function DomainWorkspace({ elementId, areaId }: { elementId?: string; areaId?: s
         const isOficioSubarea = subarea.id === 'sub-profissao-oficio';
         const isRepousoSubarea = subarea.id === 'sub-sono-rotina';
         const isCaldeiraoSubarea = subarea.id === 'sub-nutricao-alimentacao-saudavel';
+        const isArcadiaSubarea = subarea.id.startsWith('sub-lazer-');
         const isLacosSubarea = subarea.id.startsWith('sub-relacionamentos-') || subarea.id.startsWith('sub-familia-');
         // Enfermaria (ADR-020): check-ups, exames, saúde bucal, visão, coluna e hormonal. A Botica segue com remédios e pele.
         const isEnfermariaSubarea = ['sub-saude-fisica-checkup', 'sub-saude-fisica-exames', 'sub-saude-fisica-bucal', 'sub-saude-fisica-visao', 'sub-saude-fisica-coluna', 'sub-saude-fisica-hormonal'].includes(subarea.id);
@@ -134,7 +135,7 @@ function DomainWorkspace({ elementId, areaId }: { elementId?: string; areaId?: s
         const isMoradaSubarea = subarea.id === 'sub-casa-limpeza' || subarea.id === 'sub-casa-manutencao' || subarea.id === 'sub-veiculos-manutencao';
         // Espelho (ADR-024): o cuidado pessoal; Roupas e estilo e Perfume só ganham tela nas fases 3 e 4.
         const isEspelhoSubarea = subarea.parentId === 'area-cuidado-pessoal' && subarea.id !== 'sub-cuidado-roupas-estilo' && subarea.id !== 'sub-cuidado-perfume';
-        const dedicatedPath = isEspelhoSubarea ? '/espelho' : isMoradaSubarea ? '/morada' : isEnfermariaSubarea ? '/enfermaria' : isLacosSubarea ? '/lacos' : isAtelieSubarea ? '/atelie' : isOraculoSubarea ? '/oraculo' : isChakrasSubarea ? '/chakras' : isCaldeiraoSubarea ? '/caldeirao' : isRepousoSubarea ? '/repouso' : isOficioSubarea ? '/oficio' : isMareSubarea ? '/mare' : isLivrosSubarea ? '/biblioteca' : isIdiomasSubarea ? '/idiomas' : isBoticaSubarea ? '/botica' : isYogaSubarea ? '/dominios/yoga' : isCalisteniaSubarea ? '/dominios/calistenia' : isHidratacaoSubarea ? '/hidratacao' : null;
+        const dedicatedPath = isArcadiaSubarea ? '/arcadia' : isEspelhoSubarea ? '/espelho' : isMoradaSubarea ? '/morada' : isEnfermariaSubarea ? '/enfermaria' : isLacosSubarea ? '/lacos' : isAtelieSubarea ? '/atelie' : isOraculoSubarea ? '/oraculo' : isChakrasSubarea ? '/chakras' : isCaldeiraoSubarea ? '/caldeirao' : isRepousoSubarea ? '/repouso' : isOficioSubarea ? '/oficio' : isMareSubarea ? '/mare' : isLivrosSubarea ? '/biblioteca' : isIdiomasSubarea ? '/idiomas' : isBoticaSubarea ? '/botica' : isYogaSubarea ? '/dominios/yoga' : isCalisteniaSubarea ? '/dominios/calistenia' : isHidratacaoSubarea ? '/hidratacao' : null;
         const linkedTaskCount = tasks.filter((task) =>
           task.subareaId === subarea.id ||
           task.subareaSecondaryId1 === subarea.id ||
@@ -143,7 +144,7 @@ function DomainWorkspace({ elementId, areaId }: { elementId?: string; areaId?: s
         const linkedHabitCount = habits.filter((habit) => habit.subareaId === subarea.id).length;
         return <article className="domain-subarea" key={subarea.id} data-ativa="" data-modulo={dedicatedPath ? '' : undefined} data-element={area.elementId} style={{ '--i': position } as CSSProperties}><div className="domain-subarea-heading"><SigiloSubarea elemento={area.elementId} nome={subarea.name} ativo /><div><h3>{subarea.name}</h3><small>{subarea.isCustom ? 'Subárea personalizada' : element.name}</small></div></div>
           <dl><div><dt>Encargos</dt><dd>{linkedTaskCount}</dd></div><div><dt>Ciclos</dt><dd>{linkedHabitCount}</dd></div></dl>
-          {dedicatedPath && <Link className="domain-module-link" to={dedicatedPath}>Abrir {isEspelhoSubarea ? 'Espelho' : isMoradaSubarea ? 'Morada' : isEnfermariaSubarea ? 'Enfermaria' : isLacosSubarea ? 'Laços' : isAtelieSubarea ? 'Ateliê' : isOraculoSubarea ? 'Oráculo' : isChakrasSubarea ? 'Chakras' : isCaldeiraoSubarea ? 'Caldeirão' : isRepousoSubarea ? 'Repouso' : isOficioSubarea ? 'Ofício' : isMareSubarea ? 'Maré' : isLivrosSubarea ? 'Biblioteca' : isIdiomasSubarea ? 'Idiomas' : isBoticaSubarea ? NOME_DA_BOTICA : isYogaSubarea ? 'Yoga' : isCalisteniaSubarea ? 'Calistenia' : 'Hidratação'}<ArrowUpRight size={18} aria-hidden="true" /></Link>}
+          {dedicatedPath && <Link className="domain-module-link" to={dedicatedPath}>Abrir {isArcadiaSubarea ? 'Arcádia' : isEspelhoSubarea ? 'Espelho' : isMoradaSubarea ? 'Morada' : isEnfermariaSubarea ? 'Enfermaria' : isLacosSubarea ? 'Laços' : isAtelieSubarea ? 'Ateliê' : isOraculoSubarea ? 'Oráculo' : isChakrasSubarea ? 'Chakras' : isCaldeiraoSubarea ? 'Caldeirão' : isRepousoSubarea ? 'Repouso' : isOficioSubarea ? 'Ofício' : isMareSubarea ? 'Maré' : isLivrosSubarea ? 'Biblioteca' : isIdiomasSubarea ? 'Idiomas' : isBoticaSubarea ? NOME_DA_BOTICA : isYogaSubarea ? 'Yoga' : isCalisteniaSubarea ? 'Calistenia' : 'Hidratação'}<ArrowUpRight size={18} aria-hidden="true" /></Link>}
           {subarea.isCustom && <div className="domain-subarea-actions"><button type="button" className="domain-delete" aria-label={`Remover ${subarea.name}`} onClick={() => setRemoveId(subarea.id)}><Trash2 size={18} aria-hidden="true" /></button></div>}
         </article>;
       })}</div>

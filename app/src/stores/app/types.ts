@@ -312,6 +312,16 @@ export interface AppState {
   apagarTudoDoLacos: () => void;
   colocarLacosNosCiclos: () => void;
   tirarLacosDosCiclos: () => void;
+  // Arcádia (ADR-025).
+  arcadiaItens: import('@/lib/arcadia/tipos').ItemDaArcadia[];
+  arcadiaRegistros: import('@/lib/arcadia/tipos').MomentoDeLazer[];
+  guardarLazer: (entrada: import('./arcadia').EntradaDeMomento, situacao?: import('@/lib/arcadia/tipos').SituacaoDaFila) => import('@/lib/arcadia/tipos').MomentoDeLazer;
+  apagarLazer: (id: string) => void;
+  guardarNaFila: (entrada: import('./arcadia').EntradaDaFila) => import('@/lib/arcadia/tipos').ItemDaFila;
+  apagarDaFila: (id: string) => void;
+  apagarTudoDaArcadia: () => void;
+  colocarArcadiaNosCiclos: () => void;
+  tirarArcadiaDosCiclos: () => void;
   // Enfermaria (ADR-020).
   saudeItens: import('@/lib/enfermaria/tipos').ItemDaEnfermaria[];
   saudeRegistros: import('@/lib/enfermaria/tipos').RegistroDaEnfermaria[];

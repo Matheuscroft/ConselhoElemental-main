@@ -1,5 +1,6 @@
 /** Todas as fontes de recados (ADR-023). Uma fonte que falha não derruba as outras nem o Santuário. Puro. */
 import type { Recado } from '../tipos';
+import { recadosDaArcadia } from './arcadia';
 import { recadosDoAstrolabio } from './astrolabio';
 import { recadosDoAtelie } from './atelie';
 import { recadosDaBotica } from './botica';
@@ -27,7 +28,7 @@ export type { EstadoDosRecados, OpcoesDosRecados } from './comum';
 
 export const FONTES: readonly FonteDeRecados[] = [
   recadosDoNucleo, recadosDasMetas, recadosDaMare, recadosDoRepouso, recadosDaHidratacao, recadosDoCaldeirao, recadosDaBotica, recadosDoCofre, recadosDoLacos,
-  recadosDosTreinos, recadosDoOficio, recadosDoLiceu, recadosDosIdiomas, recadosDaLeitura, recadosDoAtelie, recadosDaMorada,
+  recadosDosTreinos, recadosDoOficio, recadosDoLiceu, recadosDosIdiomas, recadosDaLeitura, recadosDoAtelie, recadosDaMorada, recadosDaArcadia,
   recadosDaEnfermaria, recadosDoAstrolabio, recadosDoOraculo, recadosDosChakras, recadosDasDatas,
 ];
 

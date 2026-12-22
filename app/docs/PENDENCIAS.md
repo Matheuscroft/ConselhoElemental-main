@@ -393,6 +393,15 @@ Módulo de Terra para cabelo, barba, pele, unhas, roupas e outros cuidados: roti
 4. [ ] **Fase 4, guarda-roupa** — peças, "usei hoje", paradas, looks, diário do que vesti, ligação com o Laços.
 5. [ ] **Fase 5, fotos de progresso** — moldura guiada e comparação lado a lado.
 
+## AC. Arcádia: lazer (Matheus, 20/12/2026)
+
+Área nova Água › Lazer (Jogos, Filmes e séries, Passeios e natureza, Viagens, Hobbies, Ócio) e um módulo para o lazer sem objetivo: registro rápido com duração opcional, fila do que quer ver, jogar ou ir, e a semana com trabalho e lazer lado a lado. Registrar não paga; só o ciclo opcional "Tirar um tempo pra mim", 1× por semana. O excesso nunca tira ponto: há teto opcional da própria pessoa e recados de equilíbrio com o Ofício. Com gente fica no Laços. Desenho em [ADR-025](04-ADRs/ADR-025-Modulo-Lazer.md).
+
+0. [x] **Decisões de Matheus** — 20/12/2026: área nova em Água, registrar sem pagar, ciclo de período opcional, teto sem penalidade e recados de equilíbrio. 22/12/2026: nome Arcádia, 1× por semana, 14 dias para o "faz tempo" e recados ligados por padrão. SQL (`sync_arcadia`) aprovado e aplicado em 22/12/2026.
+1. [ ] **Fase 1, base** — área e glifo, registro rápido, fila, ciclo, a semana, cartão no Santuário, sincronização e o recado "faz 2 semanas sem lazer". Construída em 22/12/2026 no ramo `feat/arcadia`; falta o ok de Matheus para publicar e o desenho do glifo e do sigilo por Fábio.
+2. [ ] **Fase 2, equilíbrio** — recados de semana puxada e de mais lazer que trabalho (sem férias e feriados), teto pessoal, cronômetro.
+3. [ ] **Fase 3, cruzamentos** — lazer com Maré e sono, sem afirmar causa; Prana junto com o item D.5.
+
 ## AD. Morada: casa, bens e veículos (Matheus, 20/12/2026)
 
 Módulo de Terra para a casa e o que a pessoa tem: bens com cuidados "a cada N, da última vez" e histórico (quando, quem fez, quanto), prazo por uso (km ou horas, o que vier primeiro), listas de limpeza com cronômetro e o Estábulo dos veículos (carro, moto, bike), com documentos e custo no Cofre. Pedalar paga no Treinos; cuidar da bike paga aqui. Rascunho em [ADR-026](04-ADRs/ADR-026-Modulo-Morada.md).
