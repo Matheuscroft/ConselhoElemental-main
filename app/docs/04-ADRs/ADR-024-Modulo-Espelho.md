@@ -1,7 +1,7 @@
 ---
 title: "ADR-024: Módulo Espelho (aparência e cuidado pessoal)"
 date: "2026-12-20"
-status: "Aceito — Matheus, 20/12/2026: nome Espelho (o editor do mago passa a ser Camarim, 21/12/2026), área nova Terra › Cuidado pessoal, pontuação proposta, fase 1 com manutenções e rotinas, Lua desligada por padrão, guarda-roupa dentro do módulo. Fase 1 publicada em 22/12/2026 (ver "Fase 1, como foi construída"); SQL sync_espelho aprovado por ele e aplicado em 22/12/2026."
+status: "Aceito — Matheus, 20/12/2026: nome Espelho (o editor do mago passa a ser Camarim, 21/12/2026), área nova Terra › Cuidado pessoal, pontuação proposta, fase 1 com manutenções e rotinas, Lua desligada por padrão, guarda-roupa dentro do módulo. Fases 1, 2 e 3 publicadas em 22/12/2026 (ver "como foi construída" de cada uma); SQL sync_espelho, sync_espelho_servicos, fotos_do_espelho e sync_espelho_produtos aprovados por ele e aplicados em 22/12/2026."
 ---
 
 # ADR-024: Módulo Espelho (aparência e cuidado pessoal)
@@ -213,6 +213,33 @@ O que o código fez diferente ou além do texto acima; onde divergiu, vale o có
 - **Cartão no Santuário:** a próxima manutenção; o produto mais perto de acabar entra com a prateleira (fase 3). Em Ciclos, a manutenção mostra o relógio.
 - **Glifo:** provisório (espelho de mão); o desenho final é do Fábio. O sigilo `espelho` já existia na `main` (desenho definitivo) e foi mantido.
 - **Ficou para depois:** recados do Espelho (catálogo do [ADR-023](ADR-023-Recados-do-Santuario.md)), serviços e fotos, prateleira, guarda-roupa e fotos de progresso.
+
+## Fase 2, como foi construída (22/12/2026)
+
+Profissionais e serviços, com as fotos num espaço privado novo. Nenhuma regra de pontos nova: o que paga é o ciclo da manutenção, como na fase 1.
+
+- **Mesma tabela:** profissional e serviço entram em `progress_sync.self_care_items` (`kind` passa a aceitar `profissional` e `servico`; migração `sync_espelho_servicos`). A manutenção ganha `profissionalId` (o de sempre).
+- **O "Fui":** numa manutenção com profissional o botão vira "Fui" e abre a folha do serviço (dia, com quem, o que foi feito, **o que você pediu**, fotos, preço, como ficou). Registrar conclui o ciclo (base 5, um por dia). Um segundo serviço no mesmo dia registra e não paga de novo. "Outro dia" some nesses cuidados: o dia é um campo da folha.
+- **Só com manutenção:** o serviço sempre pertence a uma manutenção com profissional. Serviço único (corte para um casamento) é encargo e fica fora, como já dizia a tabela de pontos.
+- **O corte que deu certo:** uma estrela por cuidado (marcar outro tira a anterior); o serviço com estrela fica no topo, com as fotos, para abrir na cadeira.
+- **Fotos:** até 3 de referência e 3 de resultado por serviço, no balde privado `espelho` (migração `fotos_do_espelho`, 1 MB, só JPEG, pasta da própria conta, mesmas regras do Ateliê). Redesenhadas no aparelho, nome sorteado, endereço temporário; só com conta. Apagar o serviço, tirar a foto ou tirar o cuidado apaga os arquivos; excluir a conta apaga a pasta inteira antes. Fora da cópia de segurança.
+- **Lançar no Cofre:** o preço do serviço vira gasto, uma vez só (fica marcado), como na Morada. Depois de lançado, o valor do serviço trava; o Espelho não guarda soma própria.
+- **Apagar o serviço não desfaz o "Fui":** os pontos ficam; para desfazer o dia, o Histórico do cuidado.
+- **Profissionais:** nome, o que faz, lugar, contato e preço de referência (só lembrança). Arquivar guarda o histórico; tirar solta o nome dos serviços e do cuidado, sem apagá-los.
+- **Fica para depois:** serviço único como encargo, recados do Espelho (ADR-023), "Registrar na Enfermaria" e a ligação do passo da rotina com a Botica.
+
+## Fase 3, como foi construída (22/12/2026)
+
+A prateleira, numa aba do Espelho. Nada paga. Publicada em 22/12/2026; SQL aprovado por Matheus e aplicado no mesmo dia.
+
+- **Mesma tabela:** produto entra em `progress_sync.self_care_items` (`kind` passa a aceitar `produto`; migração `sync_espelho_produtos`). Os potes moram dentro do produto.
+- **Produto:** nome, tipo (13 tipos, cada um preso a um interruptor; higiene e "outro" sempre aparecem), ativo em texto livre, validade do potinho (3 a 36 meses), duração que a pessoa estima, "Funcionou?" e nota. Perfume ganhou tela aqui.
+- **Potes:** "Abri um" (data e preço opcional) e "Acabou". Abrir outro fecha o anterior. Com dois potes acabados, a previsão usa a média real. "Perto de acabar" começa 7 dias antes.
+- **Lista de compras:** fica na própria prateleira (o app não tem uma lista geral). Sai da lista ao abrir um pote novo. Quem marcou "não" aparece riscado.
+- **Cofre:** o preço do pote pode ser lançado uma vez.
+- **Santuário:** o cartão mostra o produto perto de acabar; sem próxima manutenção, ele vira a frase principal.
+- **Recados (ADR-023), módulo `espelho`:** manutenção que passou do prazo (convite), produto perto de acabar e produto vencido depois de aberto (atenção). Nomes de produto e de cuidado seguem "Nomes nos recados"; nome de profissional nunca aparece.
+- **Fica para depois:** serviço único como encargo, "Registrar na Enfermaria" e a ligação do passo da rotina com a Botica.
 
 ## Fases
 

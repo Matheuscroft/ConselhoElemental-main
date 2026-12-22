@@ -518,3 +518,30 @@ test('dois aparelhos: problemas, atendimentos, dias do ciclo e notas vão e volt
   await note.sync(); await celular.sync();
   assert.deepEqual([celular.s().saudeItens.length, celular.s().saudeRegistros.length], [0, 0]);
 });
+
+test('editar pelo formulário não apaga o que ele não mostra: tratamento do problema, resultado do exame e o encargo da pessoa', () => {
+  const f = fixture(), s = () => f.core.getState();
+  // O formulário manda só os campos dele; o que falta na lista continua, e o que vem vazio (`undefined`) sai.
+  s().guardarItemDaEnfermaria(problema('dor', { parte: 'ombro', lado: 'direito' }, { itensDaBotica: ['remedio'], ciclos: ['alongar'], desde: '2025' }));
+  s().guardarItemDaEnfermaria({ ...problema('dor', { parte: 'ombro', lado: 'direito' }), nome: 'Dor no ombro', desde: undefined });
+  const depois = s().saudeItens.find(p => p.id === 'dor');
+  assert.equal(depois.nome, 'Dor no ombro');
+  assert.deepEqual([depois.itensDaBotica, depois.ciclos], [['remedio'], ['alongar']], 'o tratamento fica');
+  assert.equal('desde' in depois, false, 'o que a pessoa esvaziou sai');
+  s().guardarItemDaEnfermaria({ ...depois, itensDaBotica: undefined });
+  assert.equal('itensDaBotica' in s().saudeItens.find(p => p.id === 'dor'), false, 'desligar o remédio continua valendo');
+
+  const dia = diaDeHoje();
+  const exame = s().guardarAtendimento(atendimento('sangue', { tipo: 'exame', situacao: 'aconteceu', dia, exame: 'Sangue' }));
+  s().guardarResultadoDoExame('sangue', { resultado: 'Tudo anotado', resultadoEm: dia });
+  s().arquivosDoRegistro('sangue', ['arquivo:c/1.jpg']);
+  s().guardarAtendimento(atendimento('sangue', { tipo: 'exame', situacao: 'aconteceu', dia, exame: 'Sangue e ferro', encargoId: exame.encargoId }));
+  const editado = s().saudeRegistros.find(r => r.id === 'sangue');
+  assert.deepEqual([editado.exame, editado.resultado, editado.resultadoEm, editado.arquivos], ['Sangue e ferro', 'Tudo anotado', dia, ['arquivo:c/1.jpg']]);
+
+  const meu = s().addTask({ title: 'Dentista', dueDate: dia, areaId: 'area-saude-fisica' });
+  s().guardarAtendimento(atendimento('ida', { dia }), undefined, meu.id);
+  s().guardarAtendimento(atendimento('ida', { dia, dito: 'voltar em março', encargoId: meu.id }));
+  s().apagarAtendimentoDaEnfermaria('ida');
+  assert.ok(s().tasks.some(t => t.id === meu.id), 'o encargo era da pessoa: editar o atendimento não o torna do app');
+});

@@ -1,0 +1,48 @@
+/* Arcádia (ADR-025): só o que o guia (elemental-blocos.css) não traz. Acento: água. Celular primeiro. */
+.arcadia { --arcadia: #8BCEE3; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; padding-bottom: 16px; color: rgb(var(--el-text)); overflow-wrap: break-word; }
+.arcadia:not(.arcadia-janela) { width: 100%; max-width: 46rem; margin-inline: auto; }
+.arcadia.arcadia-janela { max-width: min(32rem, calc(100% - 1rem)); max-height: 90dvh; overflow-y: auto; }
+.arcadia :is(a, button, input, textarea, summary):focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+.arcadia :is(p, ul, ol, dl, dd) { margin: 0; }
+.arcadia :is(ul, ol) { padding: 0; list-style: none; }
+.arcadia small { display: block; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+.arcadia-painel, .arcadia-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+.arcadia-secao { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
+.arcadia-secao > .ds-titulo-ornado { margin-bottom: 4px; }
+.arcadia-nota { font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+.arcadia-nota a { color: rgb(var(--el-gold)); text-underline-offset: 3px; }
+.arcadia-centro { text-align: center; }
+.arcadia-erro { font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
+.arcadia-texto { white-space: pre-wrap; }
+.arcadia-principal { justify-self: center; min-inline-size: min(100%, 220px); }
+.arcadia-duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: end; min-width: 0; }
+.arcadia-rodape { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; }
+.arcadia summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: rgb(var(--el-gold)); font-size: var(--ds-text-small); }
+.arcadia .ds-moldura > summary { justify-content: center; font-family: var(--ds-font-heading); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+
+.arcadia-grupo { margin: 0; padding: 0; border: 0; min-width: 0; }
+.arcadia-grupo legend { margin-bottom: 8px; padding: 0; font-family: var(--ds-font-heading); font-weight: 700; font-size: var(--ds-text-micro); letter-spacing: .06em; color: rgb(var(--el-gold) / .85); }
+.arcadia-marcar { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: var(--ds-text-small); cursor: pointer; }
+.arcadia-marcar input { flex: none; width: 22px; height: 22px; accent-color: var(--arcadia); }
+
+/* Os sete dias: uma gota acesa em cada dia com lazer. Nada marca o dia sem registro como falta. */
+.arcadia-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.arcadia-dias li { position: relative; display: grid; justify-items: center; gap: 6px; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.arcadia-dias i { width: 14px; height: 14px; border: 1px solid rgb(var(--el-muted) / .5); border-radius: 999px; }
+.arcadia-dias [data-futuro] { opacity: .5; }
+.arcadia-dias [data-lazer] { color: var(--arcadia); }
+.arcadia-dias [data-lazer] i { background: var(--arcadia); border-color: var(--arcadia); box-shadow: 0 0 10px rgb(139 206 227 / .5); }
+.arcadia-numeros { display: grid; gap: 0; }
+.arcadia-numeros > div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: baseline; padding-block: 8px; border-top: 1px solid var(--ds-fio); }
+.arcadia-numeros dt { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.arcadia-numeros dd { text-align: right; font-variant-numeric: tabular-nums; }
+.arcadia-barra { grid-column: 1 / -1; display: block; width: var(--parte); height: 4px; border-radius: 999px; background: rgb(var(--el-gold) / .6); }
+[data-qual='lazer'] > .arcadia-barra { background: var(--arcadia); }
+
+.arcadia-lista { display: grid; grid-template-columns: minmax(0, 1fr); }
+.arcadia-item { display: grid; gap: 2px; min-width: 0; padding-block: 10px 4px; }
+.arcadia-item + .arcadia-item { border-top: 1px solid var(--ds-fio); }
+.arcadia-item strong { font-weight: 500; }
+.arcadia-momento { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; align-items: start; }
+.arcadia-momento > svg { margin-top: 2px; color: var(--arcadia); }
+.arcadia-acoes { display: flex; flex-wrap: wrap; gap: 0 18px; }

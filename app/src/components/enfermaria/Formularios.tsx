@@ -11,6 +11,7 @@ import {
   COMUNS, ESPECIALIDADES, ESTRUTURAS, TODOS_OS_LOCAIS, chaveDoLocal, mesmoLocal, nomeDoLocal, quemCuida, vizinhasDe,
   type EspecialidadeId, type EstruturaId, type Local,
 } from '@/lib/enfermaria/corpo';
+import { idaSoDeRegistro, type FeitoNaIda } from '@/lib/enfermaria/dentes';
 import {
   atendimentosSoDoProblema, cicloDoAtendimento, conferirAtendimento, conferirProblema, encargosParaLigar, lerExames, meioDia, problemasDoLocal, separarExames, situacaoDe,
 } from '@/lib/enfermaria/regras';
@@ -24,6 +25,7 @@ import { useAppStore } from '@/stores/appStore';
 import { enderecoDoProblema, esquecerAviso, exportarEnfermaria, useAbrirJanela, useDescartarArquivos, useEnfermaria, type PedidoDeJanela } from './comum';
 import { opcoesDeLocais } from './Boneco';
 import { CorpoNaParte } from './CorpoDeCadaUm';
+import { EscolherDentes, FeitosPorDente } from './Dentes';
 import { InterruptorDoTemporal } from './EnfermariaDoDia';
 import { InterruptorDoTreinos } from './LembreteNoTreino';
 import { Erro, Escolha, IconeDoTipo, Selo, opcoesDeSituacao } from './Pecas';
@@ -68,12 +70,13 @@ export function DaParte({ local }: { local: Local }) {
   const aqui = problemasDoLocal(problemasDe(itens), local), [todas, setTodas] = useState(false);
   const quem = quemCuida(local.parte), mostradas = todas ? quem : quem.slice(0, 3), problemaId = aqui.length === 1 ? aqui[0].id : undefined;
   return <div className="enf-form">
+    {local.parte === 'boca-dentes' && <Link className="ds-botao" data-tipo="primario" to="/enfermaria/boca">Abrir a Boca: dentes e rotina</Link>}
     {aqui.length > 0 && <ul className="enf-lista">{aqui.map(p => <li key={p.id}><Link className="enf-item" to={enderecoDoProblema(p.id)}>
       <span><strong>{p.nome}</strong><small>{mesmoLocal(p.local, local) ? 'Aqui' : `Começa em: ${nomeDoLocal(p.local).toLowerCase()}`}</small></span>
       <Selo situacao={p.situacao} />
     </Link></li>)}</ul>}
     <div className="enf-duas">
-      <button type="button" className="ds-botao" data-tipo="primario" aria-label="Registrar problema" onClick={() => abrir({ tipo: 'problema', local })}><HeartPulse size={18} aria-hidden="true" />Registrar</button>
+      <button type="button" className="ds-botao" data-tipo={local.parte === 'boca-dentes' ? 'secundario' : 'primario'} aria-label="Registrar problema" onClick={() => abrir({ tipo: 'problema', local })}><HeartPulse size={18} aria-hidden="true" />Registrar</button>
       <button type="button" className="ds-botao" data-tipo="secundario" aria-label="Marcar atendimento" onClick={() => abrir({ tipo: 'atendimento', problemaId })}><CalendarPlus size={18} aria-hidden="true" />Marcar</button>
     </div>
     <section aria-labelledby="enf-quem-cuida">
@@ -101,12 +104,14 @@ export function FormDeProblema({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJ
   const [afeta, setAfeta] = useState<Local[]>(antigo?.afeta ?? []), [especialidade, setEspecialidade] = useState(antigo?.especialidade ?? pedido.especialidade);
   const [profissionalId, setProfissionalId] = useState(antigo?.profissionalId), [erro, setErro] = useState('');
   const [estrutura, setEstrutura] = useState<EstruturaId | undefined>(antigo?.estrutura);
+  const [dentes, setDentes] = useState<number[]>(antigo?.dentes ?? pedido.dentes ?? []), naBoca = local?.parte === 'boca-dentes';
   const comuns = local ? COMUNS[local.parte] ?? [] : [];
   const salvar = () => {
     if (!local) return setErro('Escolha onde fica.');
     const problema: Problema = {
       id: antigo?.id ?? novoId(), kind: 'problema', nome: nome.trim(), local, situacao, desde: desde || undefined,
       afeta: afeta.filter(a => !mesmoLocal(a, local)), especialidade, profissionalId, criadoEm: antigo?.criadoEm ?? hoje, estrutura,
+      dentes: naBoca && dentes.length ? dentes : undefined,
     };
     const problemaDoForm = conferirProblema(problema);
     if (problemaDoForm) return setErro(problemaDoForm);
@@ -121,6 +126,7 @@ export function FormDeProblema({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJ
       <div className="enf-fichas">{comuns.map(c => <button key={c} type="button" className="enf-ficha" onClick={() => { setNome(c); setErro(''); }}>{c}</button>)}</div>
     </div>}
     <EscolherLocal rotulo="Onde fica" valor={local} aoMudar={setLocal} vazio={local ? undefined : 'Escolha uma parte'} />
+    {naBoca && <EscolherDentes dentes={dentes} aoMudar={setDentes} />}
     <Escolha legenda="Situação" marcadas={[situacao]} opcoes={opcoesDeSituacao()} aoAlternar={id => setSituacao(id as SituacaoDoProblema)} />
     <p className="enf-nota">{SITUACOES.find(s => s.id === situacao)!.explica}</p>
     <details open={afeta.length > 0 || Boolean(antigo?.desde || antigo?.especialidade || antigo?.estrutura)}><summary>Mais detalhes</summary><div className="enf-form">
@@ -181,6 +187,7 @@ export function FormDeAtendimento({ pedido, aoSalvar }: { pedido: Extract<Pedido
   const [problemas, setProblemas] = useState<string[]>(antigo?.problemas ?? (pedido.problemaId ? [pedido.problemaId] : []));
   const [perguntas, setPerguntas] = useState(antigo?.perguntas ?? ''), [dito, setDito] = useState(antigo?.dito ?? ''), [erro, setErro] = useState('');
   const [exames, setExames] = useState(antigo?.exame ?? ''), [ligarA, setLigarA] = useState('novo');
+  const [dentes, setDentes] = useState<number[]>(antigo?.dentes ?? pedido.dentes ?? problemasDe(estado.itens).find(p => p.id === pedido.problemaId)?.dentes ?? []), [feitos, setFeitos] = useState<Record<number, FeitoNaIda[]>>({});
   const tarefas = useAppStore(state => state.tasks);
   // Quem já disse o que é (um retorno) começa pelo dia; um exame novo ainda precisa do nome, no primeiro passo; quem abre um que já passou quer anotar o que foi dito.
   const [passo, setPasso] = useState(situacaoAntiga === 'aconteceu' ? 2 : antigo || (pedido.tipoDeAtendimento && pedido.tipoDeAtendimento !== 'exame') ? 1 : 0), pergunta = useRef<HTMLHeadingElement>(null), primeira = useRef(true);
@@ -193,9 +200,13 @@ export function FormDeAtendimento({ pedido, aoSalvar }: { pedido: Extract<Pedido
   const variosExames = tipo === 'exame' && !antigo && !(repete && podeRepetir), listaDeExames = lerExames(exames);
   const lista = problemasDe(estado.itens).filter(p => p.situacao !== 'resolvido' || problemas.includes(p.id));
   const parte = problemasDe(estado.itens).find(p => p.id === problemas[0])?.local;
+  const naBoca = especialidade === 'odontologia' || parte?.parte === 'boca-dentes' || dentes.length > 0, soRegistro = idaSoDeRegistro({ especialidade, dentes, situacao: quando, dia }, hoje, antigo);
   const umSo = !variosExames || listaDeExames.length <= 1;
-  const paraLigar = !antigo && paga && umSo && !(repete && podeRepetir) && (quando === 'marcado' || quando === 'aconteceu') ? encargosParaLigar(tarefas, dia) : [];
+  const paraLigar = !antigo && paga && !soRegistro && umSo && !(repete && podeRepetir) && (quando === 'marcado' || quando === 'aconteceu') ? encargosParaLigar(tarefas, dia) : [];
   const ligarEm = paraLigar.some(t => t.id === ligarA) ? ligarA : undefined;
+
+  // Numa ida nova que já aconteceu, o que fizeram entra junto; a que estava marcada pergunta no "Fui".
+  const perguntarFeitos = !antigo && quando === 'aconteceu' && naBoca && dentes.length > 0 && umSo;
 
   const salvar = () => {
     const vaiRepetir = repete && podeRepetir;
@@ -205,12 +216,14 @@ export function FormDeAtendimento({ pedido, aoSalvar }: { pedido: Extract<Pedido
       prazo: quando === 'a_marcar' ? prazo || undefined : undefined, especialidade, profissionalId, local: lugar.trim() || undefined, problemas,
       perguntas: perguntas.trim() || undefined, dito: dito.trim() || undefined, encargoId: antigo?.encargoId, repete: vaiRepetir || undefined,
       retornoDe: antigo?.retornoDe ?? pedido.retornoDe, ida: antigo?.ida,
+      dentes: naBoca && dentes.length ? dentes : undefined, soRegistro: soRegistro || undefined,
       exame: tipo === 'exame' && antigo ? exames.trim() || undefined : undefined,
     };
     const todos = variosExames ? separarExames(atendimento, listaDeExames, novoId) : [atendimento];
     const problema = todos.map(a => conferirAtendimento(a, hoje)).find(Boolean);
     if (problema) { if (passo !== 1) setPasso(1); return setErro(problema); }
     try { for (const a of todos) loja().guardarAtendimento(a, vaiRepetir ? agenda : undefined, todos.length === 1 ? ligarEm : undefined); } catch (e) { return setErro(e instanceof Error ? e.message : 'Não deu para guardar.'); }
+    if (perguntarFeitos) for (const d of dentes) loja().anotarFeitosDaIda([d], feitos[d] ?? [], dia, atendimento.id);
     aoSalvar();
   };
   const apagar = () => abrir({
@@ -218,7 +231,8 @@ export function FormDeAtendimento({ pedido, aoSalvar }: { pedido: Extract<Pedido
     texto: antigo?.repete ? 'A agenda sai dos Ciclos a partir de hoje. As idas já marcadas e os pontos ficam.' : 'O encargo aberto sai junto. Um encargo já concluído e os pontos dele ficam.',
     aoConfirmar: () => descartar(loja().apagarAtendimentoDaEnfermaria(antigo!.id)),
   });
-  const pontos = !paga ? 'Fica só no registro: procedimento, cirurgia e pronto atendimento não valem pontos.'
+  const pontos = soRegistro ? 'Fica só no histórico: uma ida que já tinha passado não vale pontos.'
+    : paga && naBoca && !antigo && quando === 'aconteceu' && !dia ? 'A ida de hoje vale pontos, como qualquer encargo. A que já tinha passado fica só no histórico.' : !paga ? 'Fica só no registro: procedimento, cirurgia e pronto atendimento não valem pontos.'
     : repete && podeRepetir ? 'Vira um ciclo nos seus Ciclos. Cada ida conta como um ciclo comum; dia cancelado pela clínica não quebra a sequência.'
       : 'Vira um encargo com o dia. Vale pontos quando você for, como qualquer encargo.';
 
@@ -261,6 +275,9 @@ export function FormDeAtendimento({ pedido, aoSalvar }: { pedido: Extract<Pedido
     {passo === 2 && <>
     {lista.length > 0 && <Escolha legenda="Por causa de" varias marcadas={problemas} opcoes={lista.map(p => ({ id: p.id, nome: p.nome }))} aoAlternar={id => setProblemas(alternarEm(problemas, id))} />}
     <EscolherEspecialidade valor={especialidade} aoMudar={setEspecialidade} parte={parte} />
+    {naBoca && <EscolherDentes dentes={dentes} aoMudar={setDentes} />}
+    {perguntarFeitos && <FeitosPorDente dentes={dentes} feitos={feitos} aoMudar={setFeitos} />}
+    {soRegistro && <p className="enf-nota" data-pontos>{pontos}</p>}
     <details open={Boolean(antigo?.titulo || antigo?.local || antigo?.perguntas || antigo?.dito || quando === 'aconteceu')}><summary>Mais detalhes</summary><div className="enf-form">
       <label className="ds-campo"><span>Título nos Encargos, Ciclos e Temporal</span><input value={titulo} maxLength={60} placeholder={TIPOS_DE_ATENDIMENTO[tipo]} onChange={e => setTitulo(e.target.value)} />
         <small>Aparece fora da Enfermaria. Sem título, aparece só “{TIPOS_DE_ATENDIMENTO[tipo]}”.</small></label>

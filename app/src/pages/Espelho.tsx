@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Settings2 } from 'lucide-react';
 import { areaHref } from '@/components/elemental/navigation';
 import { FolhaDeAjustes, PrimeiraAbertura } from '@/components/espelho/Ajustes';
 import { Manutencoes } from '@/components/espelho/Manutencoes';
+import { Prateleira } from '@/components/espelho/Prateleira';
+import { Profissionais } from '@/components/espelho/Profissionais';
 import { Rotinas } from '@/components/espelho/Rotinas';
 import { AppLayout } from '@/components/layout';
 import { Abas } from '@/components/ui/Abas';
@@ -15,8 +17,8 @@ import { useAppStore } from '@/stores/appStore';
 import './liceu.css';
 import './espelho.css';
 
-type AbaDoEspelho = 'manutencoes' | 'rotinas';
-const ABAS: ReadonlyArray<{ id: AbaDoEspelho; rotulo: string }> = [{ id: 'manutencoes', rotulo: 'Manutenções' }, { id: 'rotinas', rotulo: 'Rotinas' }];
+type AbaDoEspelho = 'manutencoes' | 'rotinas' | 'prateleira' | 'profissionais';
+const ABAS: ReadonlyArray<{ id: AbaDoEspelho; rotulo: string }> = [{ id: 'manutencoes', rotulo: 'Manutenções' }, { id: 'rotinas', rotulo: 'Rotinas' }, { id: 'prateleira', rotulo: 'Prateleira' }, { id: 'profissionais', rotulo: 'Profissionais' }];
 
 /**
  * O Espelho (ADR-024): aparência e cuidado pessoal. Registra, não julga, não diagnostica e serve a qualquer pessoa: a primeira
@@ -24,7 +26,8 @@ const ABAS: ReadonlyArray<{ id: AbaDoEspelho; rotulo: string }> = [{ id: 'manute
  */
 export function Espelho() {
   const itens = useAppStore(state => state.espelhoItens), habits = useAppStore(state => state.habits);
-  const [aba, setAba] = useState<AbaDoEspelho>('manutencoes'), [ajustando, setAjustando] = useState(false);
+  const [params] = useSearchParams(), pedida = params.get('aba');
+  const [aba, setAba] = useState<AbaDoEspelho>(ABAS.some(item => item.id === pedida) ? pedida as AbaDoEspelho : 'manutencoes'), [ajustando, setAjustando] = useState(false);
   const ajustes = ajustesDoEspelho(itens), hoje = dailyDateKey(new Date());
   const proxima = useMemo(() => proximaManutencao(itens.filter((item): item is Manutencao => item.kind === 'manutencao')
     .map(manutencao => ({ manutencao, relogio: relogioDaManutencao(manutencao, diasDoCiclo(habits, manutencao.id), hoje) }))), [itens, habits, hoje]);
@@ -44,7 +47,7 @@ export function Espelho() {
         </section>}
         <Abas abas={ABAS} ativa={aba} aoMudar={setAba} rotulo="Seções do Espelho" base="espelho" />
         <div role="tabpanel" id="espelho-painel" aria-labelledby={`espelho-aba-${aba}`}>
-          {aba === 'manutencoes' ? <Manutencoes ajustes={ajustes} /> : <Rotinas ajustes={ajustes} />}
+          {aba === 'manutencoes' ? <Manutencoes ajustes={ajustes} /> : aba === 'rotinas' ? <Rotinas ajustes={ajustes} /> : aba === 'prateleira' ? <Prateleira ajustes={ajustes} /> : <Profissionais />}
         </div>
         {ajustando && <FolhaDeAjustes ajustes={ajustes} aoFechar={() => setAjustando(false)} />}
       </>}

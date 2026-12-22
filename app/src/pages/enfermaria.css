@@ -219,3 +219,7 @@
   .enf-recibo-papel { animation: none; }
   .enf-perg-vao, .enf-perg-papel { transition: none; }
 }
+
+/* A porta para a Boca (ADR-027). */
+.enf .enf-boca-porta { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: inherit; text-decoration: none; }
+.enf-boca-porta strong { font-family: var(--ds-font-heading); font-weight: 600; }

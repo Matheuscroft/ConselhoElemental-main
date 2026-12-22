@@ -39,6 +39,8 @@ export interface Problema {
   estrutura?: EstruturaId;
   /** Tratamento: itens da Botica ligados direto ao problema (além dos que vêm das receitas dele). */
   itensDaBotica?: string[];
+  /** Boca (ADR-027): os dentes em que ele está, pelo número. Sem nenhum, é da boca toda. */
+  dentes?: number[];
   /** Tratamento: ciclos da pessoa ligados ao problema (o exercício em casa, o alongamento). Pagam como sempre. */
   ciclos?: string[];
 }
@@ -69,7 +71,27 @@ export interface ParteDoCorpo {
   nota?: string;
 }
 
-export type ItemDaEnfermaria = Problema | Profissional | ParteDoCorpo;
+/** Sem presença, o dente está na boca e não há nada a dizer sobre isso. */
+export type PresencaDoDente = 'incluso' | 'leite' | 'ausente';
+export type NoLugarDoDente = 'implante' | 'ponte' | 'removivel';
+export type MotivoDaFalta = 'extraido' | 'caiu' | 'nunca';
+export type TrabalhoNoDente = 'restauracao' | 'canal' | 'coroa' | 'faceta' | 'selante' | 'pino';
+export interface FeitoNoDente { tipo: TrabalhoNoDente; /** AAAA, AAAA-MM ou AAAA-MM-DD */ desde?: string; /** A ida em que foi feito. */ atendimentoId?: string }
+/** Um dente (ADR-027), com id `dente:<número>`. É um registro `parte` para caber na tabela de hoje; só existe se há algo a dizer. */
+export interface Dente {
+  id: string;
+  kind: 'parte';
+  parte: 'boca-dentes';
+  dente: number;
+  presenca?: PresencaDoDente;
+  noLugar?: NoLugarDoDente;
+  motivo?: MotivoDaFalta;
+  desde?: string;
+  feitos?: FeitoNoDente[];
+  nota?: string;
+}
+
+export type ItemDaEnfermaria = Problema | Profissional | ParteDoCorpo | Dente;
 
 export type TipoDeAtendimento = 'consulta' | 'retorno' | 'exame' | 'sessao' | 'procedimento' | 'pronto_atendimento';
 export const TIPOS_DE_ATENDIMENTO: Record<TipoDeAtendimento, string> = {
@@ -105,6 +127,10 @@ export interface Atendimento {
   local?: string;
   /** Ids dos problemas ligados. */
   problemas: string[];
+  /** Boca (ADR-027): os dentes de que esta ida trata. */
+  dentes?: number[];
+  /** Uma ida ao dentista que já tinha passado quando foi anotada: só histórico, sem encargo nem pontos (Matheus, 22/12/2026). */
+  soRegistro?: true;
   /** O que perguntar. */
   perguntas?: string;
   /** O que foi dito. */
@@ -178,7 +204,8 @@ export type RegistroDaEnfermaria = Atendimento | DiaDoCiclo | Nota | Receita;
 
 export const problemasDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Problema => item.kind === 'problema');
 export const profissionaisDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Profissional => item.kind === 'profissional');
-export const partesDoCorpoDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is ParteDoCorpo => item.kind === 'parte');
+export const partesDoCorpoDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is ParteDoCorpo => item.kind === 'parte' && !('dente' in item));
+export const dentesDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Dente => item.kind === 'parte' && 'dente' in item);
 export const ehDiaDoCiclo = (registro: RegistroDaEnfermaria): registro is DiaDoCiclo => registro.kind === 'atendimento' && 'de' in registro;
 export const atendimentosDe = (registros: readonly RegistroDaEnfermaria[]) =>
   registros.filter((item): item is Atendimento => item.kind === 'atendimento' && !('de' in item));

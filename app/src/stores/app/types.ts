@@ -312,6 +312,16 @@ export interface AppState {
   apagarTudoDoLacos: () => void;
   colocarLacosNosCiclos: () => void;
   tirarLacosDosCiclos: () => void;
+  // Arcádia (ADR-025).
+  arcadiaItens: import('@/lib/arcadia/tipos').ItemDaArcadia[];
+  arcadiaRegistros: import('@/lib/arcadia/tipos').MomentoDeLazer[];
+  guardarLazer: (entrada: import('./arcadia').EntradaDeMomento, situacao?: import('@/lib/arcadia/tipos').SituacaoDaFila) => import('@/lib/arcadia/tipos').MomentoDeLazer;
+  apagarLazer: (id: string) => void;
+  guardarNaFila: (entrada: import('./arcadia').EntradaDaFila) => import('@/lib/arcadia/tipos').ItemDaFila;
+  apagarDaFila: (id: string) => void;
+  apagarTudoDaArcadia: () => void;
+  colocarArcadiaNosCiclos: () => void;
+  tirarArcadiaDosCiclos: () => void;
   // Enfermaria (ADR-020).
   saudeItens: import('@/lib/enfermaria/tipos').ItemDaEnfermaria[];
   saudeRegistros: import('@/lib/enfermaria/tipos').RegistroDaEnfermaria[];
@@ -332,6 +342,15 @@ export interface AppState {
   apagarProblemaDaEnfermaria: (id: string, levarAtendimentos: boolean) => string[];
   apagarProfissionalDaEnfermaria: (id: string) => void;
   apagarTudoDaEnfermaria: () => string[];
+  // A boca na Enfermaria (ADR-027).
+  ligarCuidadoDaBoca: (id: import('@/lib/enfermaria/rotina-da-boca').CuidadoDaBocaId, meta: number) => void;
+  desligarCuidadoDaBoca: (id: import('@/lib/enfermaria/rotina-da-boca').CuidadoDaBocaId) => void;
+  marcarCuidadoDaBoca: (id: import('@/lib/enfermaria/rotina-da-boca').CuidadoDaBocaId, dia?: Date) => void;
+  desmarcarCuidadoDaBoca: (id: import('@/lib/enfermaria/rotina-da-boca').CuidadoDaBocaId, dia?: Date) => void;
+  concluirCicloDaBoca: (habitId: string, dia: Date, minutos: number, medido?: { timedSeconds?: number }) => void;
+  desfazerCicloDaBoca: (habitId: string, dia: Date) => void;
+  guardarDente: (numero: number, dados: import('@/lib/enfermaria/dentes').DadosDoDente) => void;
+  anotarFeitosDaIda: (dentes: readonly number[], feitos: readonly import('@/lib/enfermaria/dentes').FeitoNaIda[], dia: string, atendimentoId: string) => void;
   liceuItens: import('@/lib/liceu/tipos').ItemDoLiceu[];
   liceuRegistros: import('@/lib/liceu/tipos').RegistroDoLiceu[];
   addCurso: (entrada: import('./liceu').EntradaDeCurso) => import('@/lib/liceu/tipos').Curso;
@@ -424,7 +443,7 @@ export interface AppState {
   addManutencaoDoCatalogo: (catalogoId: string, ultimaVez?: string | null) => import('@/lib/espelho/tipos').Manutencao;
   updateManutencao: (id: string, entrada: import('./espelho').EntradaDeManutencao) => void;
   arquivarManutencao: (id: string, arquivado: boolean) => void;
-  removerManutencao: (id: string) => void;
+  removerManutencao: (id: string) => string[];
   fazerManutencao: (id: string, dia?: string) => number;
   desfazerManutencao: (id: string, dia: string) => void;
   addRotina: (entrada: import('./espelho').EntradaDeRotina) => import('@/lib/espelho/tipos').Rotina;
@@ -432,6 +451,25 @@ export interface AppState {
   updateRotina: (id: string, entrada: Pick<import('./espelho').EntradaDeRotina, 'titulo' | 'subarea' | 'agenda' | 'periodo'>) => void;
   arquivarRotina: (id: string, arquivado: boolean) => void;
   removerRotina: (id: string) => void;
+  addProfissional: (entrada: import('./espelho').EntradaDeProfissional) => import('@/lib/espelho/tipos').Profissional;
+  updateProfissional: (id: string, entrada: import('./espelho').EntradaDeProfissional) => void;
+  arquivarProfissional: (id: string, arquivado: boolean) => void;
+  removerProfissional: (id: string) => void;
+  definirProfissionalDaManutencao: (manutencaoId: string, profissionalId: string | null) => void;
+  registrarServico: (entrada: import('./espelho').EntradaDeServico) => { servico: import('@/lib/espelho/tipos').Servico; pontos: number };
+  updateServico: (id: string, mudanca: import('./espelho').MudancaDeServico) => string[];
+  estrelarServico: (id: string, estrela: boolean) => void;
+  removerServico: (id: string) => string[];
+  lancarServicoNoCofre: (id: string) => string;
+  addProduto: (entrada: import('./espelho').EntradaDeProduto) => import('@/lib/espelho/tipos').Produto;
+  updateProduto: (id: string, entrada: import('./espelho').EntradaDeProduto) => void;
+  abrirPote: (id: string, dia?: string, preco?: number | null) => import('@/lib/espelho/tipos').Pote;
+  acabarPote: (id: string, dia?: string) => void;
+  removerPote: (id: string, poteId: string) => void;
+  lancarPoteNoCofre: (id: string, poteId: string) => string;
+  porNaListaDeCompras: (id: string, naLista: boolean) => void;
+  arquivarProduto: (id: string, arquivado: boolean) => void;
+  removerProduto: (id: string) => void;
   // Ateliê (ADR-022).
   atelieItens: import('@/lib/atelie/tipos').ItemDoAtelie[];
   atelieRegistros: import('@/lib/atelie/tipos').RegistroDoAtelie[];

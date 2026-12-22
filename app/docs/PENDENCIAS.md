@@ -388,10 +388,19 @@ Módulo de Terra para cabelo, barba, pele, unhas, roupas e outros cuidados: roti
 
 0. [x] **Aprovação do desenho** — Matheus, 20/12/2026: nome Espelho, área nova Terra › Cuidado pessoal (oito subáreas, glifo com Fábio), pontuação como proposta (rotina pela régua dos Ciclos, manutenção e serviço a base 5, o serviço só no "Fui", compra, produto e peça sem pontos, sem Prana), fase 1 com manutenções e rotinas, Lua desligada por padrão, guarda-roupa dentro do módulo. SQL da fase 1 ainda a mostrar.
 1. [x] **Fase 1, base** — publicada em 22/12/2026 (`b637a3d`): primeira abertura com interruptores, área nova Terra › Cuidado pessoal, manutenções "a cada N dias" da última vez com relógio e média real, Lua para o corte (desligada), rotinas com modelos e cartão no Santuário; manutenção base 5 sem Prana, rotina pela régua dos Ciclos; SQL `sync_espelho` aplicado em 22/12/2026; testes em `tests/espelho/`. Falta o desenho final do glifo (Fábio) e teste em aparelho real.
-2. [ ] **Fase 2, profissionais e serviços** — fotos de referência e resultado, "o corte que deu certo", lançar no Cofre (SQL das fotos a aprovar).
-3. [ ] **Fase 3, prateleira** — produtos, validade depois de aberto, quando acaba, lista de compras, recados.
+2. [x] **Fase 2, profissionais e serviços** — publicada em 22/12/2026 (`ffa1d2f`): profissionais, o "Fui" que registra o serviço e paga a base 5 do ciclo, o que foi pedido, fotos de referência e de resultado (balde `espelho`), "o corte que deu certo" e "Lançar no Cofre"; sem regra de pontos nova; SQL `sync_espelho_servicos` e `fotos_do_espelho` aplicados em 22/12/2026. Falta teste em aparelho real, com foto de verdade.
+3. [x] **Fase 3, prateleira** — publicada em 22/12/2026 (`3ee5ce2`): produtos, validade depois de aberto, potes e previsão de quando acaba, lista de compras, "Lançar no Cofre", cartão e recados; nada paga; SQL `sync_espelho_produtos` aplicado em 22/12/2026. Falta teste em aparelho real.
 4. [ ] **Fase 4, guarda-roupa** — peças, "usei hoje", paradas, looks, diário do que vesti, ligação com o Laços.
 5. [ ] **Fase 5, fotos de progresso** — moldura guiada e comparação lado a lado.
+
+## AC. Arcádia: lazer (Matheus, 20/12/2026)
+
+Área nova Água › Lazer (Jogos, Filmes e séries, Passeios e natureza, Viagens, Hobbies, Ócio) e um módulo para o lazer sem objetivo: registro rápido com duração opcional, fila do que quer ver, jogar ou ir, e a semana com trabalho e lazer lado a lado. Registrar não paga; só o ciclo opcional "Tirar um tempo pra mim", 1× por semana. O excesso nunca tira ponto: há teto opcional da própria pessoa e recados de equilíbrio com o Ofício. Com gente fica no Laços. Desenho em [ADR-025](04-ADRs/ADR-025-Modulo-Lazer.md).
+
+0. [x] **Decisões de Matheus** — 20/12/2026: área nova em Água, registrar sem pagar, ciclo de período opcional, teto sem penalidade e recados de equilíbrio. 22/12/2026: nome Arcádia, 1× por semana, 14 dias para o "faz tempo" e recados ligados por padrão. SQL (`sync_arcadia`) aprovado e aplicado em 22/12/2026.
+1. [x] **Fase 1, base** — publicada em 22/12/2026 (`55a8172`): área e glifo, registro rápido, fila, ciclo, a semana, cartão no Santuário, sincronização e o recado "faz 2 semanas sem lazer". Falta o desenho final do glifo e do sigilo por Fábio.
+2. [ ] **Fase 2, equilíbrio** — recados de semana puxada e de mais lazer que trabalho (sem férias e feriados), teto pessoal, cronômetro.
+3. [ ] **Fase 3, cruzamentos** — lazer com Maré e sono, sem afirmar causa; Prana junto com o item D.5.
 
 ## AD. Morada: casa, bens e veículos (Matheus, 20/12/2026)
 
@@ -402,3 +411,13 @@ Módulo de Terra para a casa e o que a pessoa tem: bens com cuidados "a cada N, 
 2. [x] **Fase 2, faxina por cômodo** — publicada em 21/12/2026 (`d68e899`) com as decisões de Matheus (rápida repartida por lista, rodízio por limite de 2 itens longos por faxina): ritmo por item ("Vidros | 30"), rodízio e "Tenho 15 minutos", sem SQL e sem regra de pontos nova; testes em `tests/morada/morada-fase2.test.mjs`. Falta olhar a tela em aparelho.
 3. [ ] **Fase 3a, Garagem e uso** — publicada em 21/12/2026 (`406a12e`) com as decisões de Matheus (nome Garagem, área própria Terra › Veículos, fase 3 em duas entregas): veículos como bem, leituras de km ou horas e cuidado que vence pelo que vier primeiro; sem regra de pontos nova. SQL `sync_morada_leituras` (aceitar `leitura` em `home_records`) aplicado em 21/12/2026 com o sim de Matheus. Testes em `tests/morada/morada-fase3.test.mjs`. **Fase 3b, Treinos, documentos e Cofre** — publicada em 21/12/2026 (`5909235`) com as decisões de Matheus (bike escolhida na Morada, documentos como encargos com renovação, custo dos valores da Morada com "Lançar no Cofre", uso perto do limite na Lista Diária): km da pedalada ao ar livre do Treinos na bike, `dueBy` no motor dos Ciclos, documentos, gastos e custo por mês e por km; sem regra de pontos nova. SQL `20261223120000_sync_morada_garagem.sql` aplicado em 21/12/2026. Testes em `tests/morada/morada-fase3b.test.mjs`.
 4. [x] **Fase 4, inventário** — publicada em 21/12/2026 (`52cb6b1`) com as decisões de Matheus (nota fiscal no espaço privado novo do servidor, garantia com recado 30 dias antes, ficha em todos os bens): compra, valor, loja, garantia, manual por link e até 3 arquivos de nota; sem regra de pontos nova. SQL `20261224120000_arquivos_da_morada.sql` (balde privado `morada`) aplicado em 21/12/2026. Testes em `tests/morada/morada-fase4.test.mjs`.
+
+## AE. Boca na Enfermaria: dentes e rotina (Matheus, 20/12/2026)
+
+Tela própria dentro da Enfermaria: mapa dos dentes, o que já foi feito em cada um, dentista e a rotina de escovar e passar fio. Desenho, pontos e fases em [ADR-027](04-ADRs/ADR-027-Boca-na-Enfermaria.md).
+
+0. [x] **Decisões de Matheus** — 22/12/2026: fica na Enfermaria, com tela própria; só vale pontos o que for feito de agora em diante, e o que já foi feito é só registro; a escovação se marca na Boca ou nos Ciclos e conclui ao chegar à meta da pessoa; a primeira versão das arcadas é nossa e Fábio revisa depois.
+1. [x] **Fase 1, dentes e rotina** — publicada em 22/12/2026 (`939e08a`), sem SQL e sem regra de pontos nova; testes em `tests/enfermaria/boca.test.mjs`. Falta o olhar de Fábio nas arcadas e conferir num celular de verdade.
+2. [ ] **Fase 2, aparelho e planos** — aparelho, contenção, implante e outros planos por etapas.
+3. [ ] **Fase 3, fotos** — fotos do sorriso, com comparação.
+4. [ ] **Troca da escova** — hoje é um registro só, visível na Boca e no Espelho. Matheus decide se sai do catálogo do Espelho.

@@ -37,12 +37,12 @@ export function linhasDoPeriodo(tasks: readonly Task[], habits: readonly Habit[]
       meta: `Encargo${status?.when === 'anterior' && !task.isCompleted ? ` · veio de ${periodLabel(status.period)}` : ''}` });
   }
   for (const habit of habits) {
-    if (!isPeriodHabit(habit) || habit.recurrenceConfig.per !== range.scope || (habit.sourceModule && habit.sourceModule !== MODULO_DO_COFRE && habit.sourceModule !== 'modulo_lacos')) continue;
+    if (!isPeriodHabit(habit) || habit.recurrenceConfig.per !== range.scope || (habit.sourceModule && habit.sourceModule !== MODULO_DO_COFRE && habit.sourceModule !== 'modulo_lacos' && habit.sourceModule !== 'modulo_arcadia')) continue;
     const status = periodHabitStatus(habit, today, range.start);
     if (!status) continue;
     const conta = status.times > 1 ? ` · ${Math.min(status.days.length, status.times)} de ${status.times}` : '';
     out.push({ tipo: 'habit', id: habit.id, titulo: habit.title, feito: !!status.doneOn, habit, status,
-      meta: `${habit.sourceModule === MODULO_DO_COFRE ? 'Cofre' : habit.sourceModule === 'modulo_lacos' ? 'Laços' : 'Ciclo'} · ${status.times > 1 ? `${status.times}× · ` : ''}${windowLabel(habit.recurrenceConfig)}${conta}${status.doneOn ? ` · feito em ${curto(status.doneOn)}` : atual ? ` · ${ESTADO[status.state]}` : ''}` });
+      meta: `${habit.sourceModule === MODULO_DO_COFRE ? 'Cofre' : habit.sourceModule === 'modulo_lacos' ? 'Laços' : habit.sourceModule === 'modulo_arcadia' ? 'Arcádia' : 'Ciclo'} · ${status.times > 1 ? `${status.times}× · ` : ''}${windowLabel(habit.recurrenceConfig)}${conta}${status.doneOn ? ` · feito em ${curto(status.doneOn)}` : atual ? ` · ${ESTADO[status.state]}` : ''}` });
   }
   if (range.scope === 'week') for (const habit of habits) {
     if (!isAfterHabit(habit) || habit.sourceModule) continue;
@@ -113,9 +113,10 @@ export function ListaDoPeriodo({ range, hoje = new Date(), compacta = false, soP
     if (days.includes(today)) uncompleteHabit(linha.id, dateOf(today));
     else if (!doneOn) {
       completeHabit(linha.id, linha.habit.plannedTimeMinutes ?? 0, hoje);
-      // Laços: the week only counts with a recorded moment.
-      if (linha.habit.sourceModule === 'modulo_lacos' && !useAppStore.getState().habits.find(item => item.id === linha.id)?.completions.some(item => keyOf(completionDay(item)) === today)) {
-        toast('Registre um momento no Laços para concluir.', { action: { label: 'Abrir', onClick: () => navigate('/lacos') } });
+      // Laços and Arcádia: the week only counts with a recorded moment.
+      const [nome, rota] = linha.habit.sourceModule === 'modulo_lacos' ? ['no Laços', '/lacos'] : linha.habit.sourceModule === 'modulo_arcadia' ? ['na Arcádia', '/arcadia'] : [];
+      if (rota && !useAppStore.getState().habits.find(item => item.id === linha.id)?.completions.some(item => keyOf(completionDay(item)) === today)) {
+        toast(`Registre um momento ${nome} para concluir.`, { action: { label: 'Abrir', onClick: () => navigate(rota) } });
       }
     }
     else uncompleteHabit(linha.id, dateOf(days.at(-1)!));
