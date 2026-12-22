@@ -1,7 +1,7 @@
 ---
 title: "ADR-028: Módulo Listas (mercado, desejos e outras)"
 date: "2026-12-22"
-status: "Rascunho com as decisões tomadas — Matheus, 22/12/2026: nome Listas, só o encargo da compra paga, as três listas juntas na fase 1 e as roupas no Espelho, repetidas em Desejos. Fase 1 construída no ramo feat/listas; falta o sim do SQL e publicar"
+status: "Aceito — Matheus, 22/12/2026: nome Listas, só o encargo da compra paga, as três listas juntas na fase 1 e as roupas no Espelho, repetidas em Desejos. SQL aprovado e aplicado em 22/12/2026. Fase 1 publicada em 22/12/2026"
 ---
 
 # ADR-028: Módulo Listas (mercado, desejos e outras)
@@ -170,14 +170,14 @@ Uma tabela nova por registro ([ADR-005](ADR-005-Sincronizacao-Por-Registro.md)),
 
 ## Fases
 
-0. **Decisões** — tomadas em 22/12/2026; falta mostrar o SQL.
+0. **Decisões** — tomadas em 22/12/2026; SQL `sync_listas` aplicado no mesmo dia.
 1. **Base** — mercado com corredores, "os de sempre" e o dia da compra nos Ciclos, desejos, lista livre, cartão no Santuário, sincronização e testes.
 2. **Ligações** — itens do Espelho, do Caldeirão, da Botica e da Morada; roupas do Espelho em Desejos; "Juntar para isso" e total da compra no Cofre. Em seguida, na mesma fase, o "Em casa" do Caldeirão e a visão "Para vencer".
 3. **Mala e emprestados** — modelos de mala, emprestados com o Laços e o recado de devolução.
 
 ## Decisões em aberto (Matheus)
 
-1. **SQL** da tabela da fase 1 e, na fase 2, o do "Em casa", a mostrar antes de aplicar.
+1. **SQL** do "Em casa", na fase 2, a mostrar antes de aplicar.
 
 O sigilo do módulo e o desenho das telas são com Fábio, seguindo o [estilo do guia](../02-Platform-Architecture/11-Estilo-do-Guia.md).
 
