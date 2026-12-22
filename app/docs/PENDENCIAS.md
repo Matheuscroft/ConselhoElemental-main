@@ -408,7 +408,7 @@ Módulo de Terra para a casa e o que a pessoa tem: bens com cuidados "a cada N, 
 Tela própria dentro da Enfermaria: mapa dos dentes, o que já foi feito em cada um, dentista e a rotina de escovar e passar fio. Desenho, pontos e fases em [ADR-027](04-ADRs/ADR-027-Boca-na-Enfermaria.md).
 
 0. [x] **Decisões de Matheus** — 22/12/2026: fica na Enfermaria, com tela própria; só vale pontos o que for feito de agora em diante, e o que já foi feito é só registro; a escovação se marca na Boca ou nos Ciclos e conclui ao chegar à meta da pessoa; a primeira versão das arcadas é nossa e Fábio revisa depois.
-1. [ ] **Fase 1, dentes e rotina** — construída na branch `feat/boca`, sem SQL e sem regra de pontos nova; testes em `tests/enfermaria/boca.test.mjs`. Falta o ok de Matheus para publicar e o olhar de Fábio nas arcadas.
+1. [x] **Fase 1, dentes e rotina** — publicada em 22/12/2026 (`939e08a`), sem SQL e sem regra de pontos nova; testes em `tests/enfermaria/boca.test.mjs`. Falta o olhar de Fábio nas arcadas e conferir num celular de verdade.
 2. [ ] **Fase 2, aparelho e planos** — aparelho, contenção, implante e outros planos por etapas.
 3. [ ] **Fase 3, fotos** — fotos do sorriso, com comparação.
 4. [ ] **Troca da escova** — hoje é um registro só, visível na Boca e no Espelho. Matheus decide se sai do catálogo do Espelho.

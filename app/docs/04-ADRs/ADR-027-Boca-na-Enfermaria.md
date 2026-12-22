@@ -1,7 +1,7 @@
 ---
 title: "ADR-027: Boca na Enfermaria (mapa dos dentes)"
 date: "2026-12-20"
-status: "Aceito — desenho e pontos aprovados por Matheus em 22/12/2026. Fase 1 (dentes e rotina da boca) construída na branch feat/boca, sem SQL; falta publicar"
+status: "Aceito — desenho e pontos aprovados por Matheus em 22/12/2026. Fase 1 (dentes e rotina da boca) publicada em 22/12/2026, sem SQL"
 ---
 
 # ADR-027: Boca na Enfermaria (mapa dos dentes)
