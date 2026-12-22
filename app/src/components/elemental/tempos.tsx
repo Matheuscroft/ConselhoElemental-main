@@ -1,0 +1,71 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { useAppStore } from '@/stores/appStore';
+import { timerActivity } from '@/lib/timer/runtime';
+import { AmpulhetaSimples } from '@/components/foco/AmpulhetaSimples';
+import { fracaoDoPlano, marcoAlcancado } from '@/components/foco/foco-tempo';
+import { fracaoDaAmpulheta } from '@/lib/foco/ampulheta';
+import { alternarCronometro } from '@/components/oficio/vigia-do-ponto';
+import { alternarFaxina, listasDaAtiva, segundosDaAtiva, useAtiva } from '@/components/morada/faxina-ativa';
+import { LampiaoSimples } from '@/components/morada/LampiaoVivo';
+import { minutosDaUltima } from '@/lib/morada/casa';
+import { MINUTOS_DA_RAPIDA } from '@/lib/morada/ritmo';
+import type { Lista } from '@/lib/morada/tipos';
+import { ClepsidraSimples } from '@/components/atelie/ClepsidraViva';
+import { alternarRelogio, useRelogios } from '@/components/atelie/relogio';
+import { blocosValidos, totalDosBlocos } from '@/lib/atelie/ferramentas';
+import { chaveDoRelogio, segundosDoRelogio } from '@/lib/atelie/relogios';
+import { TINTA_DO_ELEMENTO, type Tinta } from '@/lib/atelie/tintas';
+import type { Arte } from '@/lib/atelie/tipos';
+import type { Candidato } from '@/lib/foco/em-andamento';
+
+/** Um tempo em andamento, pronto para a barra: o nome, o relógio, a peça do módulo e como voltar para ele. */
+export interface TempoEmAndamento extends Candidato {
+  tipo: 'foco' | 'faxina' | 'sessao' | 'blocos';
+  nome: string; estado: string; segundos: number; elemento: string; href: string; selo: ReactNode; alternar: () => void;
+  plano?: boolean; cumprido?: boolean;
+}
+
+const TINTAS: readonly Tinta[] = [{ cor: TINTA_DO_ELEMENTO.fogo, ate: 1 }];
+
+/** O cronômetro dos Ciclos, dos Rituais e do Ofício. Quem bate os segundos é o próprio cronômetro. */
+function useFoco(): TempoEmAndamento | null {
+  const state = useAppStore(), activity = timerActivity(state), timer = state.timer;
+  if (!activity || !timer.entityId) return null;
+  const params = new URLSearchParams({ atividade: timer.entityId, cronometro: '1' });
+  if (timer.entityType === 'TASK') params.set('view', 'lista');
+  if (timer.activityDate) params.set('data', timer.activityDate);
+  const previstos = 'plannedTimeMinutes' in activity ? activity.plannedTimeMinutes : undefined, previsto = previstos && previstos > 0 ? previstos * 60 : undefined;
+  return {
+    chave: 'foco', tipo: 'foco', sempre: true, correndo: timer.isRunning, nome: activity.title, estado: timer.isRunning ? 'Em foco' : 'Pausado', segundos: timer.elapsedSeconds, elemento: activity.elementId,
+    href: `${timer.entityType === 'TASK' ? '/rituais' : '/ciclos'}?${params}`, alternar: alternarCronometro,
+    plano: !!previsto, cumprido: !!previsto && marcoAlcancado(fracaoDoPlano(timer.elapsedSeconds, previsto)) >= 4,
+    selo: <AmpulhetaSimples fracao={fracaoDaAmpulheta(timer.elapsedSeconds, previsto)} correndo={timer.isRunning} />,
+  };
+}
+
+/** Tudo o que está contando tempo no app, corra ou não: o foco, a faxina e os relógios do Ateliê que viram sessão. */
+export function useTempos(): TempoEmAndamento[] {
+  const foco = useFoco(), ativa = useAtiva(), relogios = useRelogios();
+  const moradaItens = useAppStore(state => state.moradaItens), registros = useAppStore(state => state.moradaRegistros), atelieItens = useAppStore(state => state.atelieItens);
+  const correm = (!!ativa && ativa.inicio !== null && ativa.pausadaEm === undefined) || Object.values(relogios).some(relogio => relogio.desde !== null);
+  const [agora, setAgora] = useState(Date.now);
+  useEffect(() => { if (!correm) return; const passo = window.setInterval(() => setAgora(Date.now()), 500); return () => window.clearInterval(passo); }, [correm]);
+
+  const tempos: TempoEmAndamento[] = foco ? [foco] : [];
+  // Sem cronômetro ("Só marcar") não há tempo para mostrar; e uma faxina cuja lista foi tirada perdeu o sentido.
+  const listas = ativa && ativa.inicio !== null ? listasDaAtiva(ativa, moradaItens.filter((item): item is Lista => item.kind === 'lista' && !item.arquivado)) : [];
+  if (ativa && listas.length) {
+    const correndo = ativa.pausadaEm === undefined, segundos = segundosDaAtiva(ativa, agora);
+    const previsto = (ativa.rapida ? MINUTOS_DA_RAPIDA : minutosDaUltima(listas[0].id, registros) ?? 30) * 60;
+    tempos.push({ chave: 'faxina', tipo: 'faxina', correndo, nome: ativa.rapida ? 'Faxina rápida' : listas[0].titulo, estado: correndo ? 'Faxina' : 'Em pausa', segundos, elemento: 'terra', href: '/morada?andamento=1', alternar: alternarFaxina,
+      selo: <LampiaoSimples fracao={segundos / previsto} correndo={correndo} /> });
+  }
+  for (const arte of atelieItens.filter((item): item is Arte => item.kind === 'arte')) for (const tipo of ['sessao', 'blocos'] as const) {
+    const chave = chaveDoRelogio(tipo, arte.id), guardado = relogios[chave], segundos = segundosDoRelogio(guardado, agora), correndo = guardado?.desde != null;
+    if (!guardado || (!correndo && segundos <= 0)) continue;
+    const previsto = (tipo === 'blocos' && guardado.blocos ? totalDosBlocos(blocosValidos(guardado.blocos)) : arte.minutos ?? 30) * 60;
+    tempos.push({ chave, tipo, correndo, nome: arte.nome, estado: !correndo ? 'Em pausa' : tipo === 'sessao' ? 'Sessão' : 'Prática', segundos: Math.floor(segundos), elemento: 'fogo', href: `/atelie/${encodeURIComponent(arte.id)}?andamento=${tipo}`, alternar: () => alternarRelogio(chave),
+      selo: <ClepsidraSimples fracao={previsto ? segundos / previsto : 0} tintas={TINTAS} /> });
+  }
+  return tempos;
+}
