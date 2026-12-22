@@ -417,6 +417,21 @@ export interface AppState {
   concluirCicloDaMorada: (habit: Habit, date: Date) => number;
   desfazerCicloDaMorada: (habit: Habit, date: Date) => void;
   acertarMorada: () => void;
+  // Espelho (ADR-024).
+  espelhoItens: import('@/lib/espelho/tipos').ItemDoEspelho[];
+  salvarAjustesDoEspelho: (entrada: import('./espelho').EntradaDeAjustes) => import('@/lib/espelho/tipos').AjustesDoEspelho;
+  addManutencao: (entrada: import('./espelho').EntradaDeManutencao) => import('@/lib/espelho/tipos').Manutencao;
+  addManutencaoDoCatalogo: (catalogoId: string, ultimaVez?: string | null) => import('@/lib/espelho/tipos').Manutencao;
+  updateManutencao: (id: string, entrada: import('./espelho').EntradaDeManutencao) => void;
+  arquivarManutencao: (id: string, arquivado: boolean) => void;
+  removerManutencao: (id: string) => void;
+  fazerManutencao: (id: string, dia?: string) => number;
+  desfazerManutencao: (id: string, dia: string) => void;
+  addRotina: (entrada: import('./espelho').EntradaDeRotina) => import('@/lib/espelho/tipos').Rotina;
+  addRotinaDeModelo: (modeloId: string) => import('@/lib/espelho/tipos').Rotina;
+  updateRotina: (id: string, entrada: Pick<import('./espelho').EntradaDeRotina, 'titulo' | 'subarea' | 'agenda' | 'periodo'>) => void;
+  arquivarRotina: (id: string, arquivado: boolean) => void;
+  removerRotina: (id: string) => void;
   // Ateliê (ADR-022).
   atelieItens: import('@/lib/atelie/tipos').ItemDoAtelie[];
   atelieRegistros: import('@/lib/atelie/tipos').RegistroDoAtelie[];

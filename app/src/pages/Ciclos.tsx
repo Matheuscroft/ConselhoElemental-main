@@ -130,6 +130,7 @@ import { EstudoDoCiclo } from '@/components/idiomas/EstudoDoCiclo';
 import { LiceuDoCiclo } from '@/components/liceu/LiceuDoCiclo';
 import { AtelieDoCiclo } from '@/components/atelie/AtelieDoCiclo';
 import { MoradaDoCiclo } from '@/components/morada/MoradaDoCiclo';
+import { EspelhoDoCiclo } from '@/components/espelho/EspelhoDoCiclo';
 import { MareDoCiclo } from '@/components/mare/MareDoCiclo';
 import { RepousoDoCiclo } from '@/components/repouso/RepousoDoCiclo';
 import { CaldeiraoDoCiclo } from '@/components/caldeirao/CaldeiraoDoCiclo';
@@ -2038,6 +2039,7 @@ export const Ciclos: React.FC = () => {
                       : habit.sourceModule === 'modulo_liceu' ? <LiceuDoCiclo habit={habit} date={selectedDate} />
                       : habit.sourceModule === 'modulo_atelie' ? <AtelieDoCiclo habit={habit} date={selectedDate} />
                       : habit.sourceModule === 'modulo_morada' ? <MoradaDoCiclo habit={habit} date={selectedDate} />
+                      : habit.sourceModule === 'modulo_espelho' && habit.childHabits.length === 0 ? <EspelhoDoCiclo habit={habit} />
                       : habit.sourceModule === 'modulo_mare' ? <MareDoCiclo date={selectedDate} />
                       : habit.sourceModule === 'modulo_sono' ? <RepousoDoCiclo date={selectedDate} />
                       : habit.sourceModule === 'modulo_alimentacao' ? <CaldeiraoDoCiclo date={selectedDate} />

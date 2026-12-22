@@ -35,6 +35,7 @@ import { createCofreSlice } from './app/cofre';
 import { createLiceuSlice } from './app/liceu';
 import { createAtelieSlice } from './app/atelie';
 import { createMoradaSlice } from './app/morada';
+import { createEspelhoSlice } from './app/espelho';
 import { createChakrasSlice } from './app/chakras';
 import { createLacosSlice } from './app/lacos';
 import { createEnfermariaSlice } from './app/enfermaria';
@@ -91,6 +92,7 @@ export const useAppStore = create<AppState>()(
       ...createLiceuSlice(set, get),
       ...createAtelieSlice(set, get),
       ...createMoradaSlice(set, get),
+      ...createEspelhoSlice(set, get),
       ...createChakrasSlice(set),
       ...createLacosSlice(set, get),
       ...createEnfermariaSlice(set, get),
@@ -159,6 +161,7 @@ export const useAppStore = create<AppState>()(
         atelieRegistros: state.atelieRegistros,
         moradaItens: state.moradaItens,
         moradaRegistros: state.moradaRegistros,
+        espelhoItens: state.espelhoItens,
       }),
     }
   )
