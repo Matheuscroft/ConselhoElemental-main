@@ -1,0 +1,240 @@
+/**
+ * Módulo Espelho, fase 1 (ADR-024). `espelhoItens` é o que a pessoa configura: os ajustes (interruptores e Lua), as manutenções e as
+ * rotinas. Dois tipos de ciclo `modulo_espelho`, os dois pelo motor dos Ciclos, sem regra de pontos própria:
+ * - **manutenção**: um ciclo "a cada N dias, da última vez" (`fromLast`, ADR-009 §8), id fixo `espelho-manutencao-<id>`, base 5,
+ *   sem tempo previsto, como os cuidados da Morada. Fora da Harmonia, como todo ciclo "da última vez".
+ * - **rotina**: um ciclo com passos (`childHabits`), id fixo `espelho-rotina-<id>`, pela régua dos Ciclos com o tempo previsto.
+ * Sem Prana. O dia em que cada cuidado foi feito vive só nas conclusões do ciclo.
+ */
+import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { BASE_DA_MANUTENCAO } from '@/lib/espelho/pontos';
+import { itemDoCatalogo, modeloDeRotina, tempoDaRotina } from '@/lib/espelho/catalogo';
+import {
+  AREA_CUIDADO, ID_DOS_AJUSTES, MAX_DIAS, MIN_DIAS, MODULO_DO_ESPELHO, SEM_INTERRUPTORES, SUBAREAS_DO_ESPELHO, idDoCicloDaManutencao, idDoCicloDaRotina,
+  type AgendaDaRotina, type AjustesDoEspelho, type InterruptorId, type Interruptores, type ItemDoEspelho, type Manutencao, type PassoDaRotina, type PeriodoDaRotina, type QuemFaz, type Rotina,
+} from '@/lib/espelho/tipos';
+import { somarDias } from '@/lib/temporal/ultima-vez';
+import type { Habit, RecurrenceType } from '@/types';
+import type { StoreGet, StoreSet } from './types';
+
+export const cicloDaManutencao = (habits: readonly Habit[], manutencaoId: string): Habit | undefined =>
+  habits.find(habit => habit.sourceModule === MODULO_DO_ESPELHO && habit.sourceRefId === manutencaoId && habit.id === idDoCicloDaManutencao(manutencaoId));
+export const cicloDaRotina = (habits: readonly Habit[], rotinaId: string): Habit | undefined =>
+  habits.find(habit => habit.sourceModule === MODULO_DO_ESPELHO && habit.sourceRefId === rotinaId && habit.id === idDoCicloDaRotina(rotinaId));
+export const ajustesDoEspelho = (itens: readonly ItemDoEspelho[]): AjustesDoEspelho | undefined => itens.find((item): item is AjustesDoEspelho => item.kind === 'ajustes');
+
+export interface EntradaDeAjustes { interruptores: Partial<Interruptores>; lua?: boolean }
+export interface EntradaDeManutencao { titulo: string; cadaDias: number; subarea: string; quem: QuemFaz; ultimaVez?: string | null; tipo?: string }
+export interface EntradaDeRotina { titulo: string; subarea: string; agenda: AgendaDaRotina; periodo?: PeriodoDaRotina | null; passos: PassoDaRotina[]; modelo?: string }
+
+const chaveValida = (dia: string) => /^\d{4}-\d{2}-\d{2}$/.test(dia);
+const texto = (valor: string | undefined, limite = 120) => valor?.trim().slice(0, limite) || undefined;
+const hoje = () => dailyDateKey(new Date());
+const meioDia = (dia: string) => new Date(`${dia}T12:00:00`);
+const limpo = <T extends object>(item: T): T => Object.fromEntries(Object.entries(item).filter(([, valor]) => valor !== undefined && valor !== '')) as T;
+const IDS_DE_INTERRUPTOR = Object.keys(SEM_INTERRUPTORES) as InterruptorId[];
+const MAX_PASSOS = 20;
+
+export function createEspelhoSlice(set: StoreSet, get: StoreGet) {
+  const achar = <T extends ItemDoEspelho>(id: string, kind: T['kind'], erro: string): T => {
+    const achado = get().espelhoItens.find((outro): outro is T => outro.id === id && outro.kind === kind);
+    if (!achado) throw new Error(erro);
+    return achado;
+  };
+  const guardar = (novo: ItemDoEspelho) => set(state => ({ espelhoItens: [...state.espelhoItens, novo] }));
+  const trocar = (novo: ItemDoEspelho) => set(state => ({ espelhoItens: state.espelhoItens.map(outro => outro.id === novo.id ? novo : outro) }));
+  /** Sai dos Ciclos sem apagar o histórico nem os pontos: a agenda termina ontem. */
+  const encerrar = (habit: Habit | undefined) => {
+    if (!habit || habit.recurrenceConfig.until) return;
+    get().updateHabit(habit.id, { recurrenceConfig: { ...habit.recurrenceConfig, until: somarDias(hoje(), -1) } });
+  };
+  const criarComIdFixo = (dados: Partial<Habit>, id: string): Habit => {
+    const criado = get().addHabit(dados);
+    set(state => ({ habits: state.habits.map(outro => outro.id === criado.id ? { ...outro, id } : outro) }));
+    return get().habits.find(outro => outro.id === id)!;
+  };
+  const subareaValida = (id: string) => {
+    if (!SUBAREAS_DO_ESPELHO.some(item => item.id === id)) throw new Error('Escolha onde o cuidado fica.');
+    return id;
+  };
+
+  // ── manutenções ───────────────────────────────────────────────────────────────────────────────
+  const agendaDaManutencao = (manutencao: Manutencao) => ({
+    recurrenceType: 'INTERVAL' as RecurrenceType,
+    recurrenceConfig: { everyDays: manutencao.cadaDias, fromLast: true, anchor: manutencao.ultimaVez ? somarDias(manutencao.ultimaVez, manutencao.cadaDias) : manutencao.cadastro },
+  });
+  /** O ciclo acompanha o cadastro: título, intervalo, subárea e, sem nenhuma conclusão, a primeira data. */
+  const acertarCicloDaManutencao = (manutencao: Manutencao) => {
+    const habit = cicloDaManutencao(get().habits, manutencao.id), agenda = agendaDaManutencao(manutencao), ativo = !manutencao.arquivado;
+    if (!habit) {
+      if (!ativo) return;
+      criarComIdFixo({
+        ...agenda, title: manutencao.titulo, description: 'Cuidado pessoal.', sourceModule: MODULO_DO_ESPELHO, sourceRefId: manutencao.id, elementId: 'terra',
+        areaId: AREA_CUIDADO, subareaId: manutencao.subarea, areaSecondaryId1: null, subareaSecondaryId1: null, areaTertiaryId1: null, subareaTertiaryId1: null,
+        baseValue: BASE_DA_MANUTENCAO, plannedPoints: BASE_DA_MANUTENCAO, plannedTimeMinutes: 0, effortLevel: 1, startDate: meioDia(manutencao.cadastro),
+      }, idDoCicloDaManutencao(manutencao.id));
+      return;
+    }
+    if (!ativo) { encerrar(habit); return; }
+    const { until } = habit.recurrenceConfig, atual = { ...habit.recurrenceConfig };
+    delete atual.until; delete atual.dueBy;
+    const mudou = habit.title !== manutencao.titulo || JSON.stringify(atual) !== JSON.stringify(agenda.recurrenceConfig) || !!until || habit.subareaId !== manutencao.subarea;
+    if (mudou) get().updateHabit(habit.id, { ...agenda, title: manutencao.titulo, subareaId: manutencao.subarea });
+  };
+  const validarManutencao = (entrada: EntradaDeManutencao) => {
+    const titulo = texto(entrada.titulo, 80);
+    if (!titulo) throw new Error('Dê um nome ao cuidado.');
+    if (!Number.isInteger(entrada.cadaDias) || entrada.cadaDias < MIN_DIAS || entrada.cadaDias > MAX_DIAS) throw new Error(`O intervalo vai de ${MIN_DIAS} a ${MAX_DIAS} dias.`);
+    if (entrada.quem !== 'casa' && entrada.quem !== 'profissional') throw new Error('Diga se é em casa ou com profissional.');
+    if (entrada.ultimaVez && (!chaveValida(entrada.ultimaVez) || entrada.ultimaVez > hoje())) throw new Error('A última vez não pode ser no futuro.');
+    return { titulo, subarea: subareaValida(entrada.subarea) };
+  };
+
+  // ── rotinas ───────────────────────────────────────────────────────────────────────────────────
+  const diasValidos = (dias: readonly number[]) => [...new Set(dias.filter(dia => Number.isInteger(dia) && dia >= 0 && dia <= 6))].sort();
+  const agendaLimpa = (agenda: AgendaDaRotina): AgendaDaRotina => {
+    if (agenda.tipo === 'diaria') return { tipo: 'diaria' };
+    const dias = diasValidos(agenda.dias ?? []);
+    if (!dias.length) throw new Error('Escolha os dias da semana da rotina.');
+    return { tipo: 'semana', dias };
+  };
+  const agendaDoCiclo = (rotina: Pick<Rotina, 'agenda' | 'periodo'>) => ({
+    recurrenceType: (rotina.agenda.tipo === 'semana' ? 'WEEKLY' : 'DAILY') as RecurrenceType,
+    recurrenceConfig: { ...(rotina.agenda.tipo === 'semana' ? { daysOfWeek: rotina.agenda.dias } : {}), ...(rotina.periodo ? { period: rotina.periodo } : {}) },
+  });
+  const acertarCicloDaRotina = (rotina: Rotina) => {
+    const habit = cicloDaRotina(get().habits, rotina.id), ativo = !rotina.arquivado, agenda = agendaDoCiclo(rotina);
+    if (!habit) return;
+    if (!ativo) { encerrar(habit); return; }
+    // A subárea de um ciclo com passos mora nos passos (o motor dos Ciclos a tira do pai).
+    for (const passo of habit.childHabits) if (passo.subareaId !== rotina.subarea) get().updateHabitChild(passo.id, { areaId: AREA_CUIDADO, subareaId: rotina.subarea });
+    const mudou = habit.title !== rotina.titulo || habit.recurrenceType !== agenda.recurrenceType
+      || JSON.stringify({ ...habit.recurrenceConfig, until: undefined }) !== JSON.stringify({ ...agenda.recurrenceConfig, until: undefined }) || !!habit.recurrenceConfig.until;
+    if (mudou) get().updateHabit(habit.id, { ...agenda, title: rotina.titulo });
+  };
+  const validarRotina = (entrada: EntradaDeRotina) => {
+    const titulo = texto(entrada.titulo, 80);
+    if (!titulo) throw new Error('Dê um nome à rotina.');
+    const passos = entrada.passos.flatMap(passo => {
+      const nome = texto(passo.titulo, 120);
+      if (!nome) return [];
+      if (passo.minutos !== undefined && !(Number.isInteger(passo.minutos) && passo.minutos >= 0 && passo.minutos <= 240)) throw new Error(`O tempo de "${nome}" vai de 0 a 240 minutos.`);
+      return [limpo<PassoDaRotina>({ titulo: nome, minutos: passo.minutos || undefined })];
+    });
+    if (!passos.length) throw new Error('Ponha ao menos um passo na rotina.');
+    if (passos.length > MAX_PASSOS) throw new Error(`Uma rotina leva até ${MAX_PASSOS} passos.`);
+    return { titulo, subarea: subareaValida(entrada.subarea), agenda: agendaLimpa(entrada.agenda), passos, periodo: entrada.periodo === 'manha' || entrada.periodo === 'noite' ? entrada.periodo : undefined };
+  };
+
+  return {
+    espelhoItens: [] as ItemDoEspelho[],
+
+    /** A primeira abertura e a troca depois: o que a pessoa liga. Nada é apagado ao desligar; só deixa de ser sugerido. */
+    salvarAjustesDoEspelho: (entrada: EntradaDeAjustes): AjustesDoEspelho => {
+      const atual = ajustesDoEspelho(get().espelhoItens);
+      const interruptores = { ...SEM_INTERRUPTORES, ...atual?.interruptores };
+      for (const id of IDS_DE_INTERRUPTOR) if (typeof entrada.interruptores[id] === 'boolean') interruptores[id] = entrada.interruptores[id]!;
+      const novo: AjustesDoEspelho = { id: ID_DOS_AJUSTES, kind: 'ajustes', interruptores, lua: entrada.lua ?? atual?.lua ?? false, cadastro: atual?.cadastro ?? hoje() };
+      if (atual) trocar(novo); else guardar(novo);
+      return novo;
+    },
+
+    addManutencao: (entrada: EntradaDeManutencao): Manutencao => {
+      const { titulo, subarea } = validarManutencao(entrada);
+      const novo = limpo<Manutencao>({ id: crypto.randomUUID(), kind: 'manutencao', tipo: entrada.tipo && itemDoCatalogo(entrada.tipo) ? entrada.tipo : 'outra', titulo, subarea, cadaDias: entrada.cadaDias, ultimaVez: entrada.ultimaVez ?? undefined, quem: entrada.quem, cadastro: hoje() });
+      guardar(novo);
+      acertarCicloDaManutencao(novo);
+      return novo;
+    },
+
+    /** A manutenção do catálogo com o N sugerido; a pessoa troca depois. */
+    addManutencaoDoCatalogo: (catalogoId: string, ultimaVez?: string | null): Manutencao => {
+      const item = itemDoCatalogo(catalogoId);
+      if (!item) throw new Error('Cuidado não encontrado no catálogo.');
+      return get().addManutencao({ titulo: item.titulo, cadaDias: item.cadaDias, subarea: item.subarea, quem: item.quem, tipo: item.id, ultimaVez });
+    },
+
+    updateManutencao: (id: string, entrada: EntradaDeManutencao) => {
+      const atual = achar<Manutencao>(id, 'manutencao', 'Cuidado não encontrado.'), { titulo, subarea } = validarManutencao(entrada);
+      const novo = limpo<Manutencao>({ ...atual, titulo, subarea, cadaDias: entrada.cadaDias, quem: entrada.quem, ultimaVez: entrada.ultimaVez ?? undefined });
+      if (!entrada.ultimaVez) delete novo.ultimaVez;
+      trocar(novo);
+      acertarCicloDaManutencao(novo);
+    },
+
+    /** Arquivar tira do dia a dia e guarda o histórico; voltar a usar desarquiva. */
+    arquivarManutencao: (id: string, arquivado: boolean) => {
+      const atual = achar<Manutencao>(id, 'manutencao', 'Cuidado não encontrado.'), novo = { ...atual, arquivado: arquivado || undefined } as Manutencao;
+      if (!arquivado) delete novo.arquivado;
+      trocar(novo);
+      acertarCicloDaManutencao(novo);
+    },
+
+    /** Tira a manutenção. Os pontos já pagos ficam; o ciclo sai dos Ciclos. */
+    removerManutencao: (id: string) => {
+      achar<Manutencao>(id, 'manutencao', 'Cuidado não encontrado.');
+      encerrar(cicloDaManutencao(get().habits, id));
+      set(state => ({ espelhoItens: state.espelhoItens.filter(item => item.id !== id) }));
+    },
+
+    /** "Fiz": conclui o ciclo pelo motor dos Ciclos (base 5, um por dia). Devolve os pontos; fazer de novo no mesmo dia não paga. */
+    fazerManutencao: (id: string, dia: string = hoje()): number => {
+      const manutencao = achar<Manutencao>(id, 'manutencao', 'Cuidado não encontrado.');
+      if (!chaveValida(dia) || dia > hoje()) throw new Error('A data não pode ser no futuro.');
+      if (!cicloDaManutencao(get().habits, id)) acertarCicloDaManutencao(manutencao);
+      const habit = cicloDaManutencao(get().habits, id);
+      if (!habit) throw new Error('Este cuidado está arquivado.');
+      return get().completeHabitChild(habit.id, 0, meioDia(dia));
+    },
+
+    /** Desfaz o "fiz" daquele dia: o relógio volta à vez anterior. */
+    desfazerManutencao: (id: string, dia: string) => {
+      const habit = cicloDaManutencao(get().habits, id);
+      if (habit) get().uncompleteHabitChild(habit.id, meioDia(dia));
+    },
+
+    addRotina: (entrada: EntradaDeRotina): Rotina => {
+      const { titulo, subarea, agenda, passos, periodo } = validarRotina(entrada);
+      const nova = limpo<Rotina>({ id: crypto.randomUUID(), kind: 'rotina', titulo, subarea, modelo: entrada.modelo && modeloDeRotina(entrada.modelo) ? entrada.modelo : undefined, agenda, periodo, cadastro: hoje() });
+      const ciclo = agendaDoCiclo(nova), tempo = tempoDaRotina(passos);
+      guardar(nova);
+      const habit = criarComIdFixo({
+        ...ciclo, title: titulo, description: 'Rotina de cuidado pessoal.', sourceModule: MODULO_DO_ESPELHO, sourceRefId: nova.id, elementId: 'terra',
+        areaId: AREA_CUIDADO, subareaId: subarea, areaSecondaryId1: null, subareaSecondaryId1: null, areaTertiaryId1: null, subareaTertiaryId1: null,
+        plannedTimeMinutes: tempo, startDate: meioDia(nova.cadastro),
+      }, idDoCicloDaRotina(nova.id));
+      // Os passos são os de um ciclo comum (1 ponto cada, com o tempo previsto): a régua dos Ciclos paga a rotina.
+      for (const passo of passos) get().addHabitChild(habit.id, { title: passo.titulo, semanticType: 'VALUABLE', plannedPoints: 1, plannedTimeMinutes: passo.minutos, areaId: AREA_CUIDADO, subareaId: subarea });
+      return nova;
+    },
+
+    addRotinaDeModelo: (modeloId: string): Rotina => {
+      const modelo = modeloDeRotina(modeloId);
+      if (!modelo) throw new Error('Modelo não encontrado.');
+      return get().addRotina({ titulo: modelo.titulo, subarea: modelo.subarea, agenda: modelo.agenda, periodo: modelo.periodo, passos: [...modelo.passos], modelo: modelo.id });
+    },
+
+    /** Nome, subárea, dias e parte do dia. Os passos se ajustam nos Ciclos, onde a rotina também aparece. */
+    updateRotina: (id: string, entrada: Pick<EntradaDeRotina, 'titulo' | 'subarea' | 'agenda' | 'periodo'>) => {
+      const atual = achar<Rotina>(id, 'rotina', 'Rotina não encontrada.'), titulo = texto(entrada.titulo, 80);
+      if (!titulo) throw new Error('Dê um nome à rotina.');
+      const novo = limpo<Rotina>({ ...atual, titulo, subarea: subareaValida(entrada.subarea), agenda: agendaLimpa(entrada.agenda), periodo: entrada.periodo === 'manha' || entrada.periodo === 'noite' ? entrada.periodo : undefined });
+      if (!entrada.periodo) delete novo.periodo;
+      trocar(novo);
+      acertarCicloDaRotina(novo);
+    },
+
+    arquivarRotina: (id: string, arquivado: boolean) => {
+      const atual = achar<Rotina>(id, 'rotina', 'Rotina não encontrada.'), novo = { ...atual, arquivado: arquivado || undefined } as Rotina;
+      if (!arquivado) delete novo.arquivado;
+      trocar(novo);
+      acertarCicloDaRotina(novo);
+    },
+
+    removerRotina: (id: string) => {
+      achar<Rotina>(id, 'rotina', 'Rotina não encontrada.');
+      encerrar(cicloDaRotina(get().habits, id));
+      set(state => ({ espelhoItens: state.espelhoItens.filter(item => item.id !== id) }));
+    },
+  };
+}

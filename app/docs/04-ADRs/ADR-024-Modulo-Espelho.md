@@ -1,7 +1,7 @@
 ---
 title: "ADR-024: Módulo Espelho (aparência e cuidado pessoal)"
 date: "2026-12-20"
-status: "Aceito — Matheus, 20/12/2026: nome Espelho (o editor do mago passa a ser Camarim, 21/12/2026), área nova Terra › Cuidado pessoal, pontuação proposta, fase 1 com manutenções e rotinas, Lua desligada por padrão, guarda-roupa dentro do módulo. Sem SQL e sem código; o SQL da fase 1 ainda passa por ele"
+status: "Aceito — Matheus, 20/12/2026: nome Espelho (o editor do mago passa a ser Camarim, 21/12/2026), área nova Terra › Cuidado pessoal, pontuação proposta, fase 1 com manutenções e rotinas, Lua desligada por padrão, guarda-roupa dentro do módulo. Fase 1 publicada em 22/12/2026 (ver "Fase 1, como foi construída"); SQL sync_espelho aprovado por ele e aplicado em 22/12/2026."
 ---
 
 # ADR-024: Módulo Espelho (aparência e cuidado pessoal)
@@ -186,9 +186,9 @@ Aparência não é dado de saúde, mas foto do rosto e do corpo é sensível par
 - **Astrologia:** fase da Lua, só leitura, desligada por padrão.
 - **Recados:** catálogo acima.
 
-## Dados (proposta, sem SQL)
+## Dados
 
-Registros novos no modelo por registro ([ADR-005](ADR-005-Sincronizacao-Por-Registro.md)), numa migração `sync_espelho` a mostrar a Matheus antes:
+Registros novos no modelo por registro ([ADR-005](ADR-005-Sincronizacao-Por-Registro.md)), numa migração `sync_espelho` a mostrar a Matheus antes. A fase 1 usa uma tabela só, `self_care_items`, com os tipos `ajustes`, `manutencao` e `rotina`; as fases seguintes ampliam os tipos e criam a tabela de registros. O desenho completo:
 
 - **ajustes** do módulo (interruptores, lua);
 - **manutenção** (tipo, em casa ou profissional, ciclo ligado, profissional preferido);
@@ -199,6 +199,20 @@ Registros novos no modelo por registro ([ADR-005](ADR-005-Sincronizacao-Por-Regi
 - **foto de progresso** (fase 5).
 
 Fotos num espaço privado `espelho`, em outra migração, como o `saude` da Enfermaria.
+
+## Fase 1, como foi construída (21/12/2026)
+
+O que o código fez diferente ou além do texto acima; onde divergiu, vale o código.
+
+- **Dados:** uma tabela `self_care_items` (SQL `20261225120000_sync_espelho.sql`) com os tipos `ajustes` (um registro: interruptores e Lua), `manutencao` e `rotina`. Não há tabela de registros: quando cada cuidado foi feito vive só nas conclusões do ciclo, como na Morada.
+- **Manutenção:** ciclo `espelho-manutencao-<id>`, `INTERVAL` com `fromLast`, base 5, sem tempo previsto, `sourceModule: 'modulo_espelho'`. "Em casa ou com profissional" é só um rótulo na fase 1 (paga igual); o serviço, com data, preço e foto, é da fase 2. O relógio é o de `lib/temporal/ultima-vez.ts`, o mesmo da Morada.
+- **N sugeridos:** do ADR, corte 30, barba 7, lâmina 14 e escova 90; propostos pelo módulo, para Matheus conferir: raiz ou tintura 45, hidratação profunda 15, desenhar a barba 14, sobrancelha 21, depilação 28, unha da mão 14, unha do pé 21, pincéis 14. A lâmina aparece com Barba ou com Sobrancelha e pelos; a escova de dentes aparece sempre.
+- **Interruptores:** os oito são guardados, mas Roupas e Perfume ainda não têm tela (fases 4 e 3). Desligar um item só deixa de sugeri-lo: o que já foi cadastrado fica.
+- **Rotina:** ciclo `espelho-rotina-<id>` com passos (`childHabits`, 1 ponto cada, com o tempo previsto), pela régua dos Ciclos, sem regra de pontos própria. Como em qualquer ciclo com passos, a subárea mora nos passos (o pai fica sem subárea) e o tempo do pai é a soma dos passos. Os passos se ajustam em Ciclos; o Espelho edita nome, subárea, dias e parte do dia. Modelos: Pele manhã, Pele noite, Banho, Cabelo da semana (domingo) e Barba de todo dia; textos propostos para Matheus conferir.
+- **Lua:** ajuste desligado por padrão; liga uma linha de tradição popular no corte de cabelo (quatro quartos, pela longitude da Lua que a Astrologia calcula). Nunca entra no relógio nem no ciclo.
+- **Cartão no Santuário:** a próxima manutenção; o produto mais perto de acabar entra com a prateleira (fase 3). Em Ciclos, a manutenção mostra o relógio.
+- **Glifo:** provisório (espelho de mão); o desenho final é do Fábio. O sigilo `espelho` já existia na `main` (desenho definitivo) e foi mantido.
+- **Ficou para depois:** recados do Espelho (catálogo do [ADR-023](ADR-023-Recados-do-Santuario.md)), serviços e fotos, prateleira, guarda-roupa e fotos de progresso.
 
 ## Fases
 
