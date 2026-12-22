@@ -1,7 +1,7 @@
 ---
 title: "ADR-024: Módulo Espelho (aparência e cuidado pessoal)"
 date: "2026-12-20"
-status: "Aceito — Matheus, 20/12/2026: nome Espelho (o editor do mago passa a ser Camarim, 21/12/2026), área nova Terra › Cuidado pessoal, pontuação proposta, fase 1 com manutenções e rotinas, Lua desligada por padrão, guarda-roupa dentro do módulo. Fases 1, 2 e 3 publicadas em 22/12/2026 (ver "como foi construída" de cada uma); SQL sync_espelho, sync_espelho_servicos, fotos_do_espelho e sync_espelho_produtos aprovados por ele e aplicados em 22/12/2026."
+status: "Aceito — Matheus, 20/12/2026: nome Espelho (o editor do mago passa a ser Camarim, 21/12/2026), área nova Terra › Cuidado pessoal, pontuação proposta, fase 1 com manutenções e rotinas, Lua desligada por padrão, guarda-roupa dentro do módulo. Fases 1 a 4 publicadas em 22/12/2026 (ver "como foi construída" de cada uma); SQL sync_espelho, sync_espelho_servicos, fotos_do_espelho, sync_espelho_produtos e sync_espelho_guarda_roupa aprovados por ele e aplicados em 22/12/2026."
 ---
 
 # ADR-024: Módulo Espelho (aparência e cuidado pessoal)
@@ -243,7 +243,7 @@ A prateleira, numa aba do Espelho. Nada paga. Publicada em 22/12/2026; SQL aprov
 
 ## Fase 4, como foi construída (22/12/2026)
 
-O guarda-roupa, numa aba do Espelho que só aparece com o interruptor Roupas ligado. Construída e testada; **publicação e SQL aguardam o ok de Matheus**.
+O guarda-roupa, numa aba do Espelho que só aparece com o interruptor Roupas ligado. Publicada em 22/12/2026; SQL aprovado por Matheus e aplicado no mesmo dia.
 
 - **Mesma tabela:** `kind` passa a aceitar `peca`, `look`, `uso` e `desejo` (migração `sync_espelho_guarda_roupa`). As fotos usam o balde `espelho` que já existe (uma por peça e uma por look).
 - **Peça:** nome e categoria obrigatórios; cor, ocasião, estação, onde e quando comprou, foto. "Doei", "Vendi" e "Guardei longe" tiram do armário e guardam o histórico; apagar tira também dos looks e do diário.
