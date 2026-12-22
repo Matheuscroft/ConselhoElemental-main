@@ -55,7 +55,7 @@
   .progressao-chip, .progressao-discreta, .progressao-recordes, .progressao-recorde { animation: none; }
   .progressao-selo i, .progressao-selo .rec-anel { display: none; }
   .progressao-selo > svg { animation: none; }
-  .progressao-demo-painel, .progressao-ver svg, .progressao-esforco-botao svg, .progressao-linha-trilho > span, .progressao-passo { transition: none; }
+  .progressao-demo-painel, .progressao-ver svg, .progressao-esforco-botao svg, .progressao-passo { transition: none; }
 }
 
 /* ---------- Active set: compact demonstration, steppers, effort chips ---------- */
@@ -97,11 +97,4 @@
 .progressao-esforco-chip[data-ativo="true"] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .18); color: rgb(var(--el-gold)); }
 
 /* Thin session progress line, replacing the ring. */
-.progressao-linha { display: grid; gap: 4px; margin-top: 8px; }
-.progressao-linha-trilho { height: 4px; overflow: hidden; border-radius: 50%/100%; background: rgb(var(--el-muted) / .25); }
-.progressao-linha-trilho > span { display: block; height: 100%; width: 100%; transform-origin: left; background: rgb(var(--el-gold)); transition: transform var(--ds-duration-reveal) var(--ds-ease); }
-.progressao-linha-texto { margin: 0; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
-.progressao-pausa { display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; border: 1px solid rgb(var(--el-muted) / .35); border-radius: 50%; background: rgb(var(--el-surface) / .9); color: rgb(var(--el-text)); }
-.progressao-pausa[aria-pressed="true"] { border-color: rgb(var(--el-gold)); color: rgb(var(--el-gold)); }
-.progressao-pausa:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
 .progressao-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

@@ -259,7 +259,7 @@ details.treino-runa > .treino-runa-detalhe { display: grid; gap: 16px; padding: 
   animation: treino-surgir var(--ds-duration-reveal) var(--ds-ease) backwards;
 }
 .treino-descanso-texto { min-width: 0; flex: 1; display: grid; gap: 1px; }
-.treino-descanso-rotulo { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.treino-descanso-rotulo { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.25; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 .treino-descanso-tempo { font-size: var(--ds-text-title); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; color: rgb(var(--el-text)); }
 .treino-descanso[data-pronto="true"] { border-color: var(--semana-acento); box-shadow: var(--sombra-2); }
 .treino-descanso[data-pronto="true"] .treino-descanso-tempo { color: var(--semana-acento); font-size: var(--ds-text-lead); }

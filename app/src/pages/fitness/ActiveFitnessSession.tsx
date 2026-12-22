@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { sessionClockSeconds } from '@/lib/workout/session-clock';
-import { Check, Pause, Play } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { toast } from 'sonner';
 import { ExerciseCard, FitnessHeader, FitnessPageShell } from '@/components/fitness-kit';
 import { MidiaDoExercicio } from '@/components/fitness-kit/midia-exercicio';
@@ -17,12 +16,14 @@ import { historicoDoExercicio, sugestaoDeProgressao, type EntradaDeHistorico, ty
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { useWorkoutStore } from '@/stores/workoutStore';
 import { FitnessDurationField } from '@/components/workout/FitnessDurationField';
-import { formatClock, formatDuracaoFalada } from '@/lib/fitness-kit/format';
+import { formatDuracaoFalada } from '@/lib/fitness-kit/format';
 import { coreLevelToDefaultPerceivedExertion } from '@/lib/core/native-workout-reward';
 import { resolveExerciseMedia } from '@/lib/workout/exercise-media';
 import type { ExecutedExercise, NativeWorkoutSession, WorkoutSet } from '@/types/workout';
 import { Seletor } from '@/components/ui/Seletor';
-import { RelogioDaSessao } from '@/components/workout/RelogioDaSessao';
+import { BraseiroDaSessao } from '@/components/workout/BraseiroVivo';
+import { useSino } from '@/components/foco/useSino';
+import { guardarSinoDoDescanso, sinoDoDescanso } from '@/lib/workout/descanso';
 import { SegurarParaEncerrar } from '@/components/workout/SegurarParaEncerrar';
 
 const FATORES_DE_CARGA = [{ valor: '0.8', rotulo: 'Leve ×0,8', detalhe: 'Leve (×0,8)' }, { valor: '1', rotulo: 'Manutenção ×1', detalhe: 'Manutenção (×1,0)' }, { valor: '1.5', rotulo: 'PR ×1,5', detalhe: 'Progressão / PR (×1,5)' }] as const;
@@ -97,7 +98,6 @@ function SessionExecution({ onFinished }: { onFinished: (session: NativeWorkoutS
   const [expanded, setExpanded] = useState<string | null>(session.exerciseResults[0]?.id ?? null);
   // Which exercises have their full demonstration open; kept for this session only, never persisted.
   const [demosAbertas, setDemosAbertas] = useState<Record<string, boolean>>({});
-  const [now, setNow] = useState(Date.now);
   const [confirm, setConfirm] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [actionHeight, setActionHeight] = useState<number>();
@@ -111,8 +111,18 @@ function SessionExecution({ onFinished }: { onFinished: (session: NativeWorkoutS
     [resultados],
   );
   const haSeriePendente = (resultados ?? []).some((exercise) => exercise.sets.some((series) => !series.completed && !series.skipped));
-  const { descanso, dispensar } = useDescanso(setsConcluidas, haSeriePendente);
-  useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, []);
+  const { descanso, dispensar, esticar } = useDescanso(session, setsConcluidas, haSeriePendente);
+  const { preparar, tocar } = useSino(), [sino, setSino] = useState(sinoDoDescanso), [fimDeDescanso, setFimDeDescanso] = useState(0);
+  // Cada série feita joga fagulhas; o fim do descanso também, mais baixo. Desmarcar uma série não joga.
+  const [feitas, setFeitas] = useState({ agora: setsConcluidas.length, rajadas: 0 });
+  if (feitas.agora !== setsConcluidas.length) {
+    setFeitas({ agora: setsConcluidas.length, rajadas: feitas.rajadas + (setsConcluidas.length > feitas.agora ? 1 : 0) });
+    // Fechou as séries do exercício aberto: abre o próximo que ainda tem série por fazer.
+    const falta = (exercise: ExecutedExercise) => exercise.sets.some((series) => !series.completed && !series.skipped), aberto = (resultados ?? []).find((exercise) => exercise.id === expanded);
+    if (setsConcluidas.length > feitas.agora && aberto && !falta(aberto)) { const proximo = (resultados ?? []).slice().sort((a, b) => a.order - b.order).find(falta); if (proximo) setExpanded(proximo.id); }
+  }
+  // O iPhone só abre o som num toque: qualquer toque na tela do treino serve, para o sino poder tocar no fim do descanso.
+  const abrirSom = () => { if (sino) preparar(); };
   // A conclusão pode remover a sessão antes da navegação ser processada.
   if (!session) return <Navigate to="/fitness?tab=history" replace />;
   const sets = session.exerciseResults.flatMap((exercise) => exercise.sets);
@@ -120,6 +130,7 @@ function SessionExecution({ onFinished }: { onFinished: (session: NativeWorkoutS
   const doneSets = sets.filter(series => series.completed && !series.skipped);
   const activeMinutes = doneSets.reduce((sum, series) => sum + (series.measureMode === 'reps' ? (series.reps ?? 0) * 4 : series.durationSeconds ?? 0), 0) / 60;
   const distanceMeters = doneSets.reduce((sum, series) => sum + (series.distanceMeters ?? 0), 0);
+  const emOrdem = session.exerciseResults.slice().sort((a, b) => a.order - b.order), daVez = emOrdem.find((exercise) => exercise.id === expanded && exercise.sets.some((series) => !series.completed && !series.skipped)) ?? emOrdem.find((exercise) => exercise.sets.some((series) => !series.completed && !series.skipped));
   const pending = sets.some((series) => !series.completed && !series.skipped);
   const finish = () => {
     setFinishing(true);
@@ -130,16 +141,12 @@ function SessionExecution({ onFinished }: { onFinished: (session: NativeWorkoutS
     catch (error) { toast.error(error instanceof Error ? error.message : 'Não foi possível registrar o treino. Tente novamente.'); setFinishing(false); }
   };
   return <FitnessPageShell focused withFixedAction fixedActionHeight={actionHeight} showPageMap={false}>
-    <TreinoCena className="tg-tela">
-    <FitnessHeader title={session.nameSnapshot} subtitle={`${formatClock(sessionClockSeconds(session, now))} ${session.pausedAt ? '· pausado' : 'decorridos'}`} onBack={() => navigate('/fitness')} backLabel="Voltar à biblioteca mantendo o treino"
-      action={<button type="button" className="progressao-pausa" aria-pressed={!!session.pausedAt} aria-label={session.pausedAt ? 'Retomar relógio' : 'Pausar relógio'} aria-describedby="treino-pausa-ajuda" title={session.pausedAt ? 'Retomar relógio' : 'Pausar relógio'} onClick={togglePause}>{session.pausedAt ? <Play size={20} aria-hidden="true" /> : <Pause size={20} aria-hidden="true" />}</button>} />
-    <RelogioDaSessao segundos={sessionClockSeconds(session, now)} pausado={!!session.pausedAt} concluidas={completed} total={sets.length} aoAlternarPausa={togglePause} />
-    <p id="treino-pausa-ajuda" className="progressao-sr">{session.pausedAt ? 'Interrupção pausada: este período não conta no treino.' : 'Descansos entre séries contam no tempo total. Pause apenas para interromper o treino.'}</p>
-    <div className="progressao-linha treino-entra" role="progressbar" aria-label="Progresso da sessão" aria-valuemin={0} aria-valuemax={sets.length} aria-valuenow={completed}>
-      <div className="progressao-linha-trilho"><span style={{ transform: `scaleX(${sets.length ? completed / sets.length : 0})` }} /></div>
-      <p className="progressao-linha-texto" aria-live="polite">{completed} de {sets.length} séries concluídas{session.pausedAt ? ' · relógio pausado, este período não conta' : ''}</p>
-    </div>
-    <section aria-labelledby="treino-exercicios" className="ds-moldura mt-4"><h2 id="treino-exercicios" className="ds-titulo-ornado">Exercícios</h2><div className="space-y-4">{session.exerciseResults.slice().sort((a, b) => a.order - b.order).map((exercise) => {
+    <TreinoCena className="tg-tela"><div onClickCapture={abrirSom}>
+    <FitnessHeader title={session.nameSnapshot} onBack={() => navigate('/fitness')} backLabel="Voltar à biblioteca mantendo o treino" />
+    <BraseiroDaSessao sessao={session} descanso={descanso} concluidas={completed} total={sets.length} rajada={{ n: feitas.rajadas + fimDeDescanso, forca: descanso ? 1 : .6 }} sino={sino}
+      aoTrocarSino={() => { guardarSinoDoDescanso(!sino); setSino(!sino); if (!sino) preparar(); }} aoAlternar={togglePause} />
+    <p className="progressao-sr" role="status">{completed} de {sets.length} séries concluídas. {session.pausedAt ? 'Treino em pausa: este período não conta.' : 'Os descansos contam no tempo total; a pausa é só para interromper o treino.'}</p>
+    <section aria-labelledby="treino-exercicios" className="ds-moldura mt-4"><h2 id="treino-exercicios" className="ds-titulo-ornado">Exercícios</h2><div className="space-y-4">{emOrdem.map((exercise) => {
       const done = exercise.sets.filter((series) => series.completed && !series.skipped).length;
       const definition = catalog.find((item) => item.id === exercise.exerciseId);
       const legacy = definition?.legacyId ? useWorkoutStore.getState().getExerciseById(definition.legacyId) : undefined;
@@ -157,11 +164,11 @@ function SessionExecution({ onFinished }: { onFinished: (session: NativeWorkoutS
       { id: 'ativo', label: 'Tempo ativo registrado', value: activeMinutes.toLocaleString('pt-BR', { maximumFractionDigits: 1 }), unit: 'min' },
       { id: 'distancia', label: 'Distância informada', value: distanceMeters > 0 ? (distanceMeters / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) : '—', unit: distanceMeters > 0 ? 'km' : undefined },
     ]} /></section>}
-    </TreinoCena>
+    </div></TreinoCena>
     <AlertDialog open={confirm} onOpenChange={setConfirm}><AlertDialogContent className="fitness-dialog border-white/10 bg-fitness-canvas text-fitness-text"><AlertDialogHeader><AlertDialogTitle>Finalizar com séries pendentes?</AlertDialogTitle><AlertDialogDescription>Somente as séries marcadas como concluídas entram no volume do treino.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Continuar treino</AlertDialogCancel><AlertDialogAction disabled={finishing} className="bg-[rgb(var(--el-gold))] text-[rgb(var(--el-canvas))]" onClick={(event) => { event.preventDefault(); finish(); }}>Confirmar finalização</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
     <AlertDialog open={confirmDiscard} onOpenChange={setConfirmDiscard}><AlertDialogContent className="fitness-dialog border-white/10 bg-fitness-canvas text-fitness-text"><AlertDialogHeader><AlertDialogTitle>Cancelar este treino?</AlertDialogTitle><AlertDialogDescription>A sessão será descartada sem salvar no histórico e sem gerar XP ou alterar Prana. Seu template continuará na biblioteca.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Continuar treino</AlertDialogCancel><AlertDialogAction className="bg-red-600 text-white hover:bg-red-700" onClick={() => { if (discardNativeSession(session.id)) { navigate('/fitness', { replace: true }); toast.success('Treino cancelado sem salvar.'); } else toast.error('Não foi possível cancelar esta sessão.'); }}>Descartar treino</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
     <TreinoBarraAcao onHeightChange={setActionHeight}>
-      {descanso && <TreinoDescanso key={descanso.fim} descanso={descanso} onDispensar={dispensar} />}
+      {descanso && <TreinoDescanso key={descanso.serie} sessao={session} descanso={descanso} aSeguir={daVez?.exerciseNameSnapshot} onAcabar={() => { setFimDeDescanso((antes) => antes + 1); if (sino) tocar(523, 2.2, .28); navigator.vibrate?.(180); }} onEsticar={esticar} onDispensar={dispensar} />}
       <div className="treino-barra-botoes">
         <SegurarParaEncerrar disabled={finishing || confirm || confirmDiscard} aoCompletar={() => pending ? setConfirm(true) : finish()}>{finishing ? 'Registrando…' : pending ? 'Finalizar treino' : 'Concluir treino'}</SegurarParaEncerrar>
         <button type="button" className="treino-acao" disabled={finishing || confirm || confirmDiscard} onClick={() => setConfirmDiscard(true)}>Cancelar treino</button>

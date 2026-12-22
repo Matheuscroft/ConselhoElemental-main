@@ -1,0 +1,9 @@
+/* O braseiro no alto da sessão de treino: mais baixo que os outros palcos, para a série da vez aparecer sem rolar. */
+.treino-braseiro { display: grid; gap: 10px; margin-block-start: 12px; }
+.treino-braseiro .tp-palco[data-embutido] { block-size: clamp(220px, 33dvh, 300px); }
+.treino-braseiro .tp-palco[data-embutido] .tp-lugar { inset: 6px 0 4px; }
+.treino-braseiro .tp-digitos { font-weight: 400; }
+.treino-braseiro[data-descansando] .tp-digitos { color: rgb(var(--el-gold)); }
+.treino-braseiro-sino { position: absolute; z-index: 1; inset-block-start: 6px; inset-inline-end: 6px; display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 12px; color: rgb(var(--el-muted)); background: none; cursor: pointer; }
+.treino-braseiro-sino[aria-pressed='true'] { color: rgb(var(--el-gold)); }
+.treino-braseiro-sino:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: -2px; }
