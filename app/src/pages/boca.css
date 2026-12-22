@@ -1,0 +1,48 @@
+/* A boca na Enfermaria (ADR-027). Vem depois de enfermaria.css; as vezes do dia aparecem também no cartão dos Ciclos. */
+.boca-mapa { justify-items: center; }
+.boca-mapa > .ds-titulo-ornado { inline-size: 100%; }
+.boca-arcadas { display: block; inline-size: min(100%, 400px); block-size: auto; margin-inline: auto; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.boca-numero { font-family: var(--ds-font-body); font-size: var(--ds-text-micro); text-anchor: middle; dominant-baseline: central; fill: rgb(var(--el-muted)); }
+.boca-numero[data-escolhido] { fill: rgb(var(--el-gold)); font-weight: 700; }
+.boca-escolhido { fill: rgb(var(--el-gold) / .22); stroke: rgb(var(--el-gold)); stroke-width: 3; }
+.boca-arcada-nome, .boca-lado { font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); fill: rgb(var(--el-muted)); text-anchor: middle; }
+.boca-lado { text-anchor: start; }
+.boca-lado[data-fim] { text-anchor: end; }
+
+.boca-ficha { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; inline-size: 100%; min-block-size: 124px; padding: 8px; border: 1px solid var(--ds-fio); border-radius: 12px; text-align: center; }
+.boca-ficha[data-vazia] { grid-template-columns: minmax(0, 1fr); border-style: dashed; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
+.boca-ficha strong { font-weight: 600; }
+.enf .boca-ficha .boca-abrir { grid-column: 1 / -1; justify-self: center; min-inline-size: min(100%, 200px); }
+.boca-legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.boca-legenda li { display: inline-flex; align-items: center; gap: 6px; }
+.boca-lista { inline-size: 100%; }
+.boca-lista section { margin-block-start: 12px; }
+
+.boca-estado { display: flex; align-items: center; gap: 12px; min-inline-size: 0; }
+.boca-estado > p { flex: 1; min-inline-size: 0; }
+.boca-feitos { display: grid; gap: 10px; }
+.boca-feitos li { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: end; gap: 8px; }
+.boca-escolher .boca-arcadas { inline-size: min(100%, 320px); margin-block: 8px; }
+.enf .boca-numeros > div { display: grid; gap: 4px; }
+.boca-numeros > div > div { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+.boca-numeros button { min-block-size: 44px; padding: 0; color: inherit; font: inherit; font-size: var(--ds-text-small); background: none; border: 1px solid rgb(var(--el-muted) / .35); border-radius: 8px; cursor: pointer; }
+.boca-numeros button[aria-pressed='true'] { color: rgb(var(--el-gold)); font-weight: 700; border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .14); }
+
+.boca-habitos { display: grid; }
+.boca-habito { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-block-size: 56px; padding-block: 6px; border-block-end: 1px solid var(--ds-fio); }
+.boca-habito:last-child, .boca-ajuste:last-child { border-block-end: 0; }
+.boca-habito strong, .boca-ajuste strong { font-weight: 500; color: rgb(var(--el-text)); }
+.boca-ajuste { display: grid; gap: 4px; padding-block: 8px; border-block-end: 1px solid var(--ds-fio); }
+.boca-passo { display: flex; align-items: center; gap: 12px; margin-inline-start: 32px; }
+.boca-passo output { min-inline-size: 9.5rem; text-align: center; font-size: var(--ds-text-small); }
+
+.boca-vezes { display: flex; flex-wrap: wrap; }
+.boca-vezes button { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; background: none; border: 0; border-radius: 12px; cursor: pointer; }
+.boca-vezes button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: -2px; }
+.boca-vezes path { fill: none; stroke: rgb(var(--el-muted)); stroke-width: 1.5; stroke-linejoin: round; transition: fill var(--ds-duration-fast, 140ms) ease; }
+.boca-vezes button[aria-pressed='true'] path { fill: #F6EDD9; stroke: rgb(var(--el-gold)); }
+.boca-no-ciclo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+@media (prefers-reduced-motion: reduce) { .boca-vezes path { transition: none; } }
+
+/* Na folha, os pontos da história não passam da borda. */
+.enf-janela .enf-linha-do-tempo { margin-inline-start: 8px; }

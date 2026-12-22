@@ -39,6 +39,7 @@ import { createEspelhoSlice } from './app/espelho';
 import { createChakrasSlice } from './app/chakras';
 import { createLacosSlice } from './app/lacos';
 import { createEnfermariaSlice } from './app/enfermaria';
+import { createBocaSlice } from './app/boca';
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -96,6 +97,7 @@ export const useAppStore = create<AppState>()(
       ...createChakrasSlice(set),
       ...createLacosSlice(set, get),
       ...createEnfermariaSlice(set, get),
+      ...createBocaSlice(set, get),
     });
     },
     {

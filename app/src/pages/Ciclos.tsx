@@ -42,6 +42,8 @@ import { RecurrenceEditor, resumoDaAgenda, type RecurrenceEditorValue } from '@/
 import { validateRecurrence, dateToInput } from '@/lib/temporal/recurrence';
 import { advanceDailyView } from '@/lib/cycles/daily-view';
 import { HydrationCycleLink } from '@/components/hidratacao/HydrationCycleLink';
+import { BocaDoCiclo } from '@/components/enfermaria/BocaDoCiclo';
+import { cuidadoDoCiclo } from '@/lib/enfermaria/rotina-da-boca';
 import { AguaDoCiclo, FundoDeAgua } from '@/components/hidratacao/AguaDoCiclo';
 import { findHydrationHabit, goalOf as metaDaAgua } from '@/stores/app/hydration';
 import { dailyQuantity } from '@/lib/cycles/daily-tracking';
@@ -986,6 +988,7 @@ export const Ciclos: React.FC = () => {
     withCompletionLock(habit.id, () => {
     const { minutos, medido } = tempoAoMarcar(habit);
     if (ehCicloDaAgua(habit)) useAppStore.getState().completeHydrationDay(selectedDate, minutos, medido);
+    else if (cuidadoDoCiclo(habit)) useAppStore.getState().concluirCicloDaBoca(habit.id, selectedDate, minutos, medido);
     else if (itemDaBotica(habit)) marcarDoses(habit, true);
     else if (habit.childHabits.length > 0) completeHabitChild(habit.id, minutos, selectedDate, medido);
     else completeHabit(habit.id, minutos, selectedDate, medido);
@@ -999,6 +1002,7 @@ export const Ciclos: React.FC = () => {
     if (habit.sourceModule === 'modulo_alimentacao') { toast('A conclusão acompanha o diário: apague um lançamento no Caldeirão para desfazer.'); navigate(`/caldeirao?dia=${chaveDoDia(selectedDate)}`); return; }
     withCompletionLock(habit.id, () => {
       if (itemDaBotica(habit)) { marcarDoses(habit, false); return; }
+      if (cuidadoDoCiclo(habit)) { useAppStore.getState().desfazerCicloDaBoca(habit.id, selectedDate); return; }
       if (!ehCicloDaAgua(habit)) { uncompleteHabit(habit.id, selectedDate); return; }
       const { items } = dailyQuantity(habit.dailyEntries ?? [], selectedDate, UNIDADE_AGUA);
       const { mlBebidos } = registrosAoDesmarcar(items, metaDaAgua(habit, selectedDate));
@@ -1888,7 +1892,9 @@ export const Ciclos: React.FC = () => {
   // O "+passo" da Linha compacta da Hidratação: um copo, pelo módulo.
   const somarAoDia = (habit: Habit) => {
     try {
-      drinkWaterAmount(habit.dailyTracking?.step ?? 250, selectedDate);
+      const boca = cuidadoDoCiclo(habit);
+      if (boca) useAppStore.getState().marcarCuidadoDaBoca(boca.id, selectedDate);
+      else drinkWaterAmount(habit.dailyTracking?.step ?? 250, selectedDate);
     } catch (error) { toast.error(error instanceof Error ? error.message : 'Não foi possível registrar.'); }
   };
   // "Selados": completed cards are shown after the pending ones; the stored order is untouched. A card that was
@@ -2023,8 +2029,8 @@ export const Ciclos: React.FC = () => {
                     onMarcar: concluirPeloSelo,
                     onDesmarcar: () => (treino ? treino.desmarcar() : handleQuickUncompleteHabit(habit)),
                     // Água e dose não se cronometram: o cartão delas registra em vez de executar. O treino tem o próprio Executar no placar.
-                    onIniciar: agua || botica || treino || habit.sourceModule === 'modulo_mare' ? undefined : habit.sourceModule === 'modulo_oficio' || habit.sourceModule === 'modulo_sono' || habit.sourceModule === 'modulo_alimentacao' || (habit.sourceModule === 'modulo_liceu' && habit.sourceRefId === 'aulas') ? undefined : () => handleStartHabit(habit.id),
-                    onSomar: modelo.origem === 'hidratacao' ? () => somarAoDia(habit) : undefined,
+                    onIniciar: agua || botica || treino || modelo.origem === 'boca' || habit.sourceModule === 'modulo_mare' ? undefined : habit.sourceModule === 'modulo_oficio' || habit.sourceModule === 'modulo_sono' || habit.sourceModule === 'modulo_alimentacao' || (habit.sourceModule === 'modulo_liceu' && habit.sourceRefId === 'aulas') ? undefined : () => handleStartHabit(habit.id),
+                    onSomar: modelo.origem === 'hidratacao' || (modelo.origem === 'boca' && !completed) ? () => somarAoDia(habit) : undefined,
                     onPular: o.onPular,
                     onAlternarSubitens: () => toggleHabitChildExpansion(habit.id),
                   };
@@ -2035,6 +2041,7 @@ export const Ciclos: React.FC = () => {
                       : agua ? <AguaDoCiclo habit={habit} date={selectedDate} />
                       : habit.sourceModule === 'modulo_hidratacao' ? <HydrationCycleLink habit={habit} date={selectedDate} />
                       : habit.sourceModule === 'modulo_botica' ? <DosesDoCiclo habit={habit} date={selectedDate} />
+                      : modelo.origem === 'boca' ? <BocaDoCiclo habit={habit} date={selectedDate} />
                       : habit.sourceModule === 'modulo_leitura' ? <LeituraDoCiclo habit={habit} date={selectedDate} />
                       : habit.sourceModule === 'modulo_idiomas' ? <EstudoDoCiclo habit={habit} date={selectedDate} />
                       : habit.sourceModule === 'modulo_liceu' ? <LiceuDoCiclo habit={habit} date={selectedDate} />

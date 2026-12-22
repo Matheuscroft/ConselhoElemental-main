@@ -92,7 +92,7 @@ export function FoiAoAtendimento({ compromisso, aoIr }: { compromisso: Compromis
   const pergunta = a.tipo === 'exame' ? 'Fez o exame?' : a.tipo === 'sessao' ? 'Foi à sessão?' : 'Foi à consulta?';
   const fui = () => {
     loja().responderAtendimento(a.id, 'fui', doCiclo ? dia : undefined);
-    if (!doCiclo && (a.tipo === 'consulta' || a.tipo === 'retorno')) aoIr?.(a);
+    if (!doCiclo && (a.tipo === 'consulta' || a.tipo === 'retorno' || a.dentes?.length)) aoIr?.(a);
   };
   return <section className="ds-moldura enf-secao enf-pergunta" aria-label={`${pergunta} ${tituloDoAtendimento(a)}`}>
     <p><strong>{pergunta}</strong> <span>{tituloDoAtendimento(a)}, {quando(dia, hoje, compromisso.hora)}</span>{detalhe && <small>{detalhe}</small>}</p>

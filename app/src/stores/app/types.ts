@@ -332,6 +332,15 @@ export interface AppState {
   apagarProblemaDaEnfermaria: (id: string, levarAtendimentos: boolean) => string[];
   apagarProfissionalDaEnfermaria: (id: string) => void;
   apagarTudoDaEnfermaria: () => string[];
+  // A boca na Enfermaria (ADR-027).
+  ligarCuidadoDaBoca: (id: import('@/lib/enfermaria/rotina-da-boca').CuidadoDaBocaId, meta: number) => void;
+  desligarCuidadoDaBoca: (id: import('@/lib/enfermaria/rotina-da-boca').CuidadoDaBocaId) => void;
+  marcarCuidadoDaBoca: (id: import('@/lib/enfermaria/rotina-da-boca').CuidadoDaBocaId, dia?: Date) => void;
+  desmarcarCuidadoDaBoca: (id: import('@/lib/enfermaria/rotina-da-boca').CuidadoDaBocaId, dia?: Date) => void;
+  concluirCicloDaBoca: (habitId: string, dia: Date, minutos: number, medido?: { timedSeconds?: number }) => void;
+  desfazerCicloDaBoca: (habitId: string, dia: Date) => void;
+  guardarDente: (numero: number, dados: import('@/lib/enfermaria/dentes').DadosDoDente) => void;
+  anotarFeitosDaIda: (dentes: readonly number[], feitos: readonly import('@/lib/enfermaria/dentes').FeitoNaIda[], dia: string, atendimentoId: string) => void;
   liceuItens: import('@/lib/liceu/tipos').ItemDoLiceu[];
   liceuRegistros: import('@/lib/liceu/tipos').RegistroDoLiceu[];
   addCurso: (entrada: import('./liceu').EntradaDeCurso) => import('@/lib/liceu/tipos').Curso;
