@@ -1,7 +1,7 @@
 ---
 title: "ADR-024: Módulo Espelho (aparência e cuidado pessoal)"
 date: "2026-12-20"
-status: "Aceito — Matheus, 20/12/2026: nome Espelho (o editor do mago passa a ser Camarim, 21/12/2026), área nova Terra › Cuidado pessoal, pontuação proposta, fase 1 com manutenções e rotinas, Lua desligada por padrão, guarda-roupa dentro do módulo. Fases 1 e 2 publicadas em 22/12/2026 (ver "Fase 1, como foi construída" e "Fase 2, como foi construída"); SQL sync_espelho, sync_espelho_servicos e fotos_do_espelho aprovados por ele e aplicados em 22/12/2026."
+status: "Aceito — Matheus, 20/12/2026: nome Espelho (o editor do mago passa a ser Camarim, 21/12/2026), área nova Terra › Cuidado pessoal, pontuação proposta, fase 1 com manutenções e rotinas, Lua desligada por padrão, guarda-roupa dentro do módulo. Fases 1, 2 e 3 publicadas em 22/12/2026 (ver "como foi construída" de cada uma); SQL sync_espelho, sync_espelho_servicos, fotos_do_espelho e sync_espelho_produtos aprovados por ele e aplicados em 22/12/2026."
 ---
 
 # ADR-024: Módulo Espelho (aparência e cuidado pessoal)
@@ -230,7 +230,7 @@ Profissionais e serviços, com as fotos num espaço privado novo. Nenhuma regra 
 
 ## Fase 3, como foi construída (22/12/2026)
 
-A prateleira, numa aba do Espelho. Nada paga. Construída e testada; **publicação e SQL aguardam o ok de Matheus**.
+A prateleira, numa aba do Espelho. Nada paga. Publicada em 22/12/2026; SQL aprovado por Matheus e aplicado no mesmo dia.
 
 - **Mesma tabela:** produto entra em `progress_sync.self_care_items` (`kind` passa a aceitar `produto`; migração `sync_espelho_produtos`). Os potes moram dentro do produto.
 - **Produto:** nome, tipo (13 tipos, cada um preso a um interruptor; higiene e "outro" sempre aparecem), ativo em texto livre, validade do potinho (3 a 36 meses), duração que a pessoa estima, "Funcionou?" e nota. Perfume ganhou tela aqui.
