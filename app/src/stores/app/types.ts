@@ -470,6 +470,18 @@ export interface AppState {
   porNaListaDeCompras: (id: string, naLista: boolean) => void;
   arquivarProduto: (id: string, arquivado: boolean) => void;
   removerProduto: (id: string) => void;
+  addPeca: (entrada: import('./guarda-roupa').EntradaDePeca) => import('@/lib/espelho/tipos').Peca;
+  updatePeca: (id: string, entrada: import('./guarda-roupa').EntradaDePeca) => string[];
+  darSaidaNaPeca: (id: string, saida: import('@/lib/espelho/guarda-roupa').SaidaDaPeca | null) => void;
+  removerPeca: (id: string) => string[];
+  pedirCuidadoDaPeca: (id: string, cuidado: import('@/lib/espelho/guarda-roupa').CuidadoDaPeca, dia: string) => void;
+  usei: (pecaIds: string[], dia?: string) => void;
+  salvarUso: (entrada: import('./guarda-roupa').EntradaDeUso) => void;
+  salvarLook: (entrada: import('./guarda-roupa').EntradaDeLook, id?: string) => string[];
+  removerLook: (id: string) => string[];
+  addDesejo: (entrada: import('./guarda-roupa').EntradaDeDesejo) => import('@/lib/espelho/tipos').Desejo;
+  removerDesejo: (id: string) => void;
+  comprarDesejo: (id: string) => import('@/lib/espelho/tipos').Peca;
   // Ateliê (ADR-022).
   atelieItens: import('@/lib/atelie/tipos').ItemDoAtelie[];
   atelieRegistros: import('@/lib/atelie/tipos').RegistroDoAtelie[];

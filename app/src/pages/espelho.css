@@ -32,6 +32,11 @@
 .espelho-riscado { text-decoration: line-through; text-decoration-thickness: 1px; }
 /* Quatro abas não cabem numa linha do celular sem partir palavra: viram duas linhas de duas. */
 @media (max-width: 30rem) {
-  .espelho .abas-pagina { display: grid; grid-template-columns: 1fr 1fr; }
-  .espelho .abas-pagina > button:nth-child(odd)::before { display: none; }
+  .espelho > .abas-pagina { display: grid; grid-template-columns: 1fr 1fr; }
+  .espelho > .abas-pagina > button:nth-child(odd)::before { display: none; }
 }
+/* Guarda-roupa (fase 4): com cinco abas, a que sobra ocupa a linha; as peças marcáveis e as miniaturas. */
+@media (max-width: 30rem) { .espelho > .abas-pagina > button:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+.espelho-mini { flex: 0 0 auto; inline-size: 64px; }
+.espelho-mini .espelho-foto { inline-size: 64px; block-size: 64px; object-fit: cover; }
+.espelho-pecas { display: flex; flex-wrap: wrap; gap: 8px; }

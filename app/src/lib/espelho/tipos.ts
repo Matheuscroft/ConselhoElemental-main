@@ -30,7 +30,7 @@ export const INTERRUPTORES: readonly { id: InterruptorId; nome: string; dica: st
   { id: 'unhas', nome: 'Unhas', dica: 'Mãos e pés' },
   { id: 'pelos', nome: 'Sobrancelha e pelos', dica: 'Sobrancelha, depilação' },
   { id: 'maquiagem', nome: 'Maquiagem', dica: 'Rotina e pincéis' },
-  { id: 'roupas', nome: 'Roupas', dica: 'Chega numa próxima etapa' },
+  { id: 'roupas', nome: 'Roupas', dica: 'Guarda-roupa e looks' },
   { id: 'perfume', nome: 'Perfume', dica: 'Na prateleira' },
 ];
 export type Interruptores = Record<InterruptorId, boolean>;
@@ -92,7 +92,17 @@ export interface Produto {
   /** Quanto a pessoa diz que um pote dura, em dias. */ duracaoDias?: number; potes: Pote[]; funcionou?: Funcionou; nota?: string;
   /** Está na lista de compras. */ naLista?: boolean; arquivado?: boolean; cadastro: string;
 }
-export type ItemDoEspelho = AjustesDoEspelho | Manutencao | Rotina | Profissional | Servico | Produto;
+/** Uma peça do guarda-roupa (fase 4). Só registro, não paga. */
+export interface Peca {
+  id: string; kind: 'peca'; nome: string; categoria: string; cor?: string; estacao?: string; ocasiao?: string; onde?: string; compradaEm?: string; foto?: string;
+  /** Doada, vendida ou guardada: fora das listas, o histórico fica. */ saida?: 'doada' | 'vendida' | 'guardada';
+  /** O último encargo de costureira, lavanderia ou sapateiro. */ encargoId?: string; cadastro: string;
+}
+export interface Look { id: string; kind: 'look'; nome: string; pecaIds: string[]; foto?: string; cadastro: string }
+/** O que vesti num dia (um registro por dia), com o rolê do Laços se a pessoa ligar. */
+export interface Uso { id: string; kind: 'uso'; dia: string; pecaIds: string[]; ocasiao?: string; momentoId?: string; nota?: string }
+export interface Desejo { id: string; kind: 'desejo'; nome: string; categoria: string; link?: string; /** Centavos. */ preco?: number; cadastro: string }
+export type ItemDoEspelho = AjustesDoEspelho | Manutencao | Rotina | Profissional | Servico | Produto | Peca | Look | Uso | Desejo;
 export const produtosDe = (itens: readonly ItemDoEspelho[]): Produto[] => itens.filter((item): item is Produto => item.kind === 'produto');
 export const servicosDe = (itens: readonly ItemDoEspelho[], manutencaoId?: string): Servico[] =>
   itens.filter((item): item is Servico => item.kind === 'servico' && (manutencaoId === undefined || item.manutencaoId === manutencaoId))
