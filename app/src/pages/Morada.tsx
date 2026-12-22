@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { areaHref } from '@/components/elemental/navigation';
 import { AppLayout } from '@/components/layout';
 import { Bens } from '@/components/morada/Bens';
@@ -9,7 +9,7 @@ import { Abas } from '@/components/ui/Abas';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { contextoDeUso, diasDoCiclo, proximoCuidado, relogioDoCuidado } from '@/lib/morada/cuidados';
 import { usePedaladas } from '@/components/morada/usePedaladas';
-import { AREA_CASA, type Bem, type Cuidado } from '@/lib/morada/tipos';
+import { AREA_CASA, ehVeiculo, type Bem, type Cuidado } from '@/lib/morada/tipos';
 import { useAppStore } from '@/stores/appStore';
 import './liceu.css';
 import './morada.css';
@@ -33,6 +33,11 @@ export function Morada() {
       .map(cuidado => ({ cuidado, bem: bens.get(cuidado.paiId)!, relogio: relogioDoCuidado(cuidado, diasDoCiclo(habits, cuidado.id), hoje, contextoDeUso(bens.get(cuidado.paiId)!, itens, registros, pedaladas)) })));
   }, [itens, habits, registros, pedaladas, hoje]);
 
+  // Na Faxina, a casa vem primeiro e o cuidado fica no fim; nas outras abas, ele abre a tela.
+  const cuidado = proximo && <button type="button" className="morada-proximo" onClick={() => setAba(ehVeiculo(proximo.bem.tipo) ? 'garagem' : 'bens')}>
+    <span><small>Próximo cuidado</small><strong>{proximo.cuidado.titulo}, {proximo.bem.nome}</strong><small>{proximo.relogio.texto}</small></span><ChevronRight size={20} aria-hidden="true" />
+  </button>;
+
   return <AppLayout>
     <div className="elemental-system liceu morada">
       <nav className="ds-trilha" aria-label="Navegação da Morada"><Link className="ds-elo" to={areaHref('terra', AREA_CASA)}><ArrowLeft size={16} aria-hidden="true" />Casa &amp; Ambiente</Link></nav>
@@ -40,13 +45,10 @@ export function Morada() {
         <h1>Morada</h1>
         <p>A casa e o que você tem: faxina, bens, cuidados e a garagem.</p>
       </header>
-      {proximo && <section className="ds-moldura" aria-labelledby="morada-proximo">
-        <h2 id="morada-proximo" className="ds-titulo-ornado">Próximo cuidado</h2>
-        <p className="morada-proximo"><strong>{proximo.cuidado.titulo} · {proximo.bem.nome}</strong><small>{proximo.relogio.texto}</small></p>
-      </section>}
+      {aba !== 'faxina' && cuidado}
       <Abas abas={ABAS} ativa={aba} aoMudar={setAba} rotulo="Seções da Morada" base="morada" />
-      <div role="tabpanel" id="morada-painel" aria-labelledby={`morada-aba-${aba}`}>
-        {aba === 'faxina' ? <Faxina aberta={listaPedida} /> : <Bens garagem={aba === 'garagem'} />}
+      <div role="tabpanel" id="morada-painel" className="morada-painel" aria-labelledby={`morada-aba-${aba}`}>
+        {aba === 'faxina' ? <><Faxina aberta={listaPedida} />{cuidado}</> : <Bens garagem={aba === 'garagem'} />}
       </div>
     </div>
   </AppLayout>;

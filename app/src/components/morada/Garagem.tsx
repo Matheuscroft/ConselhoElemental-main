@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Landmark, Plus, Receipt, RefreshCw, Trash2 } from 'lucide-react';
 import { dataCurta, tentar } from '@/components/liceu/comum';
 import { lerNumero } from '@/lib/morada/numeros';
+import { CampoDeData } from '@/components/ui/CampoDeData';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { custoDoBem } from '@/lib/morada/custo';
@@ -9,6 +10,7 @@ import { documentosDoBem, situacaoDoDocumento } from '@/lib/morada/documentos';
 import { bikesDe, pedaladasDaBike, pedaladasSemBike, type Pedalada } from '@/lib/morada/pedaladas';
 import { DOCUMENTOS_DO_VEICULO, type Bem, type Documento } from '@/lib/morada/tipos';
 import { useAppStore } from '@/stores/appStore';
+import { useConfirmar } from './useConfirmar';
 import '@/pages/liceu.css';
 import '@/pages/morada.css';
 
@@ -36,6 +38,7 @@ export function PedaladasSemBike({ pedaladas }: { pedaladas: readonly Pedalada[]
 
 /** Os documentos do veículo: cada um é um encargo com data; depois de pago, dá para registrar o gasto e renovar. */
 export function DocumentosDoBem({ bem }: { bem: Bem }) {
+  const [pedir, confirmacao] = useConfirmar();
   const itens = useAppStore(state => state.moradaItens), tarefas = useAppStore(state => state.tasks);
   const [novo, setNovo] = useState(false), [renovando, setRenovando] = useState<Documento | null>(null), [pagando, setPagando] = useState<Documento | null>(null);
   const hoje = dailyDateKey(new Date()), documentos = documentosDoBem(itens, bem.id);
@@ -48,11 +51,12 @@ export function DocumentosDoBem({ bem }: { bem: Bem }) {
         <div className="liceu-acoes">
           {situacao.estado === 'pago' && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setPagando(documento)}><Receipt size={16} aria-hidden="true" />Registrar o valor</button>}
           {situacao.estado !== 'aberto' && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setRenovando(documento)}><RefreshCw size={16} aria-hidden="true" />Renovar</button>}
-          <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Tirar ${documento.titulo}`} onClick={() => useAppStore.getState().removerDocumentoDoBem(documento.id)}><Trash2 size={16} aria-hidden="true" /></button>
+          <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Tirar ${documento.titulo}`} onClick={() => pedir({ titulo: `Tirar "${documento.titulo}"?`, texto: 'O documento sai da Garagem, e o encargo ainda aberto dele também. Não dá para desfazer.', acao: 'Tirar', aoConfirmar: () => useAppStore.getState().removerDocumentoDoBem(documento.id) })}><Trash2 size={16} aria-hidden="true" /></button>
         </div>
       </li>;
     })}</ul> : <p className="liceu-nota">Nenhum documento. IPVA, licenciamento e seguro viram encargos com data.</p>}
     <div className="liceu-acoes"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setNovo(true)}><Plus size={16} aria-hidden="true" />Documento</button></div>
+    {confirmacao}
     {novo && <FolhaDoDocumento bem={bem} aoFechar={() => setNovo(false)} />}
     {renovando && <FolhaDeRenovar documento={renovando} aoFechar={() => setRenovando(null)} />}
     {pagando && <FolhaDoGasto bem={bem} documento={pagando} aoFechar={() => setPagando(null)} />}
@@ -75,7 +79,7 @@ function FolhaDoDocumento({ bem, aoFechar }: { bem: Bem; aoFechar: () => void })
           {sugestoes.map(nome => <button key={nome} type="button" aria-pressed={titulo === nome} onClick={() => setTitulo(nome)}>{nome}</button>)}
         </div>}
         <label className="ds-campo"><span>Documento</span><input value={titulo} onChange={e => setTitulo(e.target.value)} maxLength={120} placeholder="IPVA" /></label>
-        <label className="ds-campo"><span>Vence em</span><input type="date" value={vence} onChange={e => setVence(e.target.value)} /></label>
+        <label className="ds-campo"><span>Vence em</span><CampoDeData rotulo="Vence em" value={vence} vazio="Escolher o dia" onChange={setVence} required /></label>
         {erro && <p className="liceu-erro" role="alert">{erro}</p>}
         <button type="submit" className="ds-botao" data-tipo="primario">Criar o encargo</button>
       </form>
@@ -95,7 +99,7 @@ function FolhaDeRenovar({ documento, aoFechar }: { documento: Documento; aoFecha
     <SheetContent side="bottom" className="elemental-system liceu morada ds-folha morada-folha">
       <SheetHeader><SheetTitle>Renovar {documento.titulo}</SheetTitle><SheetDescription>Cria o encargo do próximo vencimento. Sugerimos um ano depois; você troca a data.</SheetDescription></SheetHeader>
       <form className="liceu-form morada-folha-corpo" onSubmit={evento => { evento.preventDefault(); salvar(); }}>
-        <label className="ds-campo"><span>Próximo vencimento</span><input type="date" value={vence} onChange={e => setVence(e.target.value)} /></label>
+        <label className="ds-campo"><span>Próximo vencimento</span><CampoDeData rotulo="Próximo vencimento" value={vence} onChange={setVence} required /></label>
         {erro && <p className="liceu-erro" role="alert">{erro}</p>}
         <button type="submit" className="ds-botao" data-tipo="primario">Renovar</button>
       </form>
@@ -120,7 +124,7 @@ function FolhaDoGasto({ bem, documento, aoFechar }: { bem: Bem; documento?: Docu
       <form className="liceu-form morada-folha-corpo" onSubmit={evento => { evento.preventDefault(); salvar(); }}>
         <label className="ds-campo"><span>O que foi</span><input value={titulo} onChange={e => setTitulo(e.target.value)} maxLength={120} placeholder="IPVA 2027" /></label>
         <label className="ds-campo"><span>Valor</span><input inputMode="decimal" value={valor} onChange={e => setValor(e.target.value)} placeholder="1.280,00" /></label>
-        <label className="ds-campo"><span>Quando</span><input type="date" value={dia} max={hoje} onChange={e => setDia(e.target.value)} /></label>
+        <label className="ds-campo"><span>Quando</span><CampoDeData rotulo="Quando" value={dia} max={hoje} onChange={setDia} required /></label>
         {erro && <p className="liceu-erro" role="alert">{erro}</p>}
         <button type="submit" className="ds-botao" data-tipo="primario">Anotar</button>
       </form>
@@ -130,6 +134,7 @@ function FolhaDoGasto({ bem, documento, aoFechar }: { bem: Bem; documento?: Docu
 
 /** O custo do veículo: total, por mês e por km, os gastos e "Lançar no Cofre" (uma vez por gasto). */
 export function CustoDoBem({ bem, pedaladas }: { bem: Bem; pedaladas: readonly Pedalada[] }) {
+  const [pedir, confirmacao] = useConfirmar();
   const itens = useAppStore(state => state.moradaItens), registros = useAppStore(state => state.moradaRegistros);
   const [gasto, setGasto] = useState(false), [erro, setErro] = useState('');
   const hoje = dailyDateKey(new Date());
@@ -143,11 +148,12 @@ export function CustoDoBem({ bem, pedaladas }: { bem: Bem; pedaladas: readonly P
       <ul className="morada-historico" aria-label="Gastos">{custo.gastos.slice(0, 6).map(linha => <li key={linha.id}>
         <span>{dataCurta(linha.dia)}</span><span>{linha.titulo} · {reais(linha.valor)}</span>
         {linha.noCofre ? <small>No Cofre</small> : <button type="button" className="ds-elo" onClick={() => mandar(linha.id)}><Landmark size={14} aria-hidden="true" />Lançar no Cofre</button>}
-        {linha.origem === 'gasto' && !linha.noCofre && <button type="button" className="ds-elo" onClick={() => useAppStore.getState().removerGasto(linha.id)}>Tirar</button>}
+        {linha.origem === 'gasto' && !linha.noCofre && <button type="button" className="ds-elo" onClick={() => pedir({ titulo: 'Tirar este gasto?', texto: `${linha.titulo}, ${reais(linha.valor)}, sai do custo do veículo. Não dá para desfazer.`, acao: 'Tirar', aoConfirmar: () => useAppStore.getState().removerGasto(linha.id) })}>Tirar</button>}
       </li>)}</ul>
     </> : <p className="liceu-nota">Sem gastos ainda. O valor dos cuidados feitos por profissional e os gastos que você anotar somam aqui.</p>}
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
     <div className="liceu-acoes"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setGasto(true)}><Plus size={16} aria-hidden="true" />Gasto</button></div>
+    {confirmacao}
     {gasto && <FolhaDoGasto bem={bem} aoFechar={() => setGasto(false)} />}
   </div>;
 }

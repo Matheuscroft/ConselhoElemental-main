@@ -9,24 +9,16 @@
 .morada-cuidado[data-estado='atrasado'] > div:first-child strong { color: rgb(var(--el-gold)); }
 .morada-historico { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .morada-historico li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; border-block-start: 1px solid var(--ds-fio); padding-block-start: 6px; }
-.morada-proximo { margin: 0; display: grid; gap: 2px; }
-.morada-proximo small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
+.morada-painel { display: grid; gap: 16px; min-width: 0; }
+.morada-proximo { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 64px; padding: 10px 14px; cursor: pointer; text-align: start; font-family: inherit; color: rgb(var(--el-text)); background: var(--ds-surface-raised); border: 1px solid rgb(var(--el-gold) / .3); border-radius: 12px; }
+.morada-proximo > span { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.morada-proximo > svg { flex: none; color: rgb(var(--el-gold)); }
+.morada-proximo small:first-child { color: rgb(var(--el-gold)); font-size: var(--ds-text-micro); }
 
 .morada-folha-corpo { display: grid; gap: 12px; max-height: 70dvh; overflow-y: auto; padding-block-end: 8px; }
-.morada-cronometro { margin: 0; text-align: center; font-size: var(--ds-text-title, 1.5rem); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
-.morada-itens { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
-.morada-itens li + li { border-block-start: 1px solid var(--ds-fio); }
-.morada-item { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
-.morada-item input { width: 22px; height: 22px; accent-color: rgb(var(--el-gold)); flex: none; }
-.morada-item input:checked + span { color: rgb(var(--el-muted)); text-decoration: line-through; text-decoration-thickness: 1px; }
-.morada-item input:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
-
 /* Em Ciclos: a linha do relógio sob o cartão do ciclo da Morada. */
 .morada-ciclo { display: grid; gap: 6px; }
 .morada-ciclo p { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
-
-.morada-guardados { display: grid; gap: 0.25rem; margin-block-start: 0.5rem; }
-.morada-guardados small { color: var(--ds-texto-suave, inherit); opacity: 0.8; }
 
 .morada-leitura { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; margin: 0.25rem 0; }
 
@@ -37,3 +29,4 @@
 .morada-notas { display: grid; gap: 0.5rem; border: 0; padding: 0; margin: 0.75rem 0 0; }
 .morada-nota-foto { max-width: 100%; border-radius: 0.5rem; }
 .morada-duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: end; min-width: 0; }
+.morada-confirma { border-color: rgb(var(--el-gold) / .5); overflow-wrap: anywhere; }

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Archive, Check, Gauge, History, Pencil, Plus, Trash2 } from 'lucide-react';
 import { dataCurta, tentar } from '@/components/liceu/comum';
 import { lerNumero } from '@/lib/morada/numeros';
+import { CampoDeData } from '@/components/ui/CampoDeData';
 import { Seletor } from '@/components/ui/Seletor';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
@@ -9,6 +10,7 @@ import { contextoDeUso, diasDoCiclo, historicoDoCuidado, relogioDoCuidado, type 
 import type { Pedalada } from '@/lib/morada/pedaladas';
 import { FichaDoBem, useDescartarNotas } from './Ficha';
 import { CustoDoBem, DocumentosDoBem, PedaladasSemBike } from './Garagem';
+import { useConfirmar } from './useConfirmar';
 import { usePedaladas } from './usePedaladas';
 import { ehVeiculo, TIPOS_DE_BEM, tipoDeBem, type Bem, type Cuidado, type QuemFez, type TipoDeBem, type UnidadeDeUso } from '@/lib/morada/tipos';
 import { leiturasDoBem, usoAtualDoBem } from '@/lib/morada/uso';
@@ -115,7 +117,7 @@ function FolhaDoFeito({ cuidado, bem, contexto, aoFechar }: { cuidado: Cuidado; 
     <SheetContent side="bottom" className="elemental-system liceu morada ds-folha morada-folha">
       <SheetHeader><SheetTitle>{cuidado.titulo}</SheetTitle><SheetDescription>Conte como foi. Só a data é obrigatória.</SheetDescription></SheetHeader>
       <form className="liceu-form morada-folha-corpo" onSubmit={evento => { evento.preventDefault(); salvar(); }}>
-        <label className="ds-campo"><span>Quando</span><input type="date" value={dia} max={dailyDateKey(new Date())} onChange={e => setDia(e.target.value)} /></label>
+        <label className="ds-campo"><span>Quando</span><CampoDeData rotulo="Quando" value={dia} max={dailyDateKey(new Date())} onChange={setDia} required /></label>
         <fieldset className="ds-campo"><legend>Quem fez</legend>
           <div className="ds-fichas ds-fichas--linha" role="radiogroup" aria-label="Quem fez">
             <button type="button" role="radio" aria-checked={quem === 'eu'} onClick={() => setQuem('eu')}>Eu</button>
@@ -136,6 +138,7 @@ function FolhaDoFeito({ cuidado, bem, contexto, aoFechar }: { cuidado: Cuidado; 
 
 /** Novo cuidado, ou o ajuste de um que existe: nome, "a cada N dias" e, se já foi feito antes do app, a última vez. */
 function FolhaDoCuidado({ bemId, cuidado, unidade, aoFechar }: { bemId: string; cuidado?: Cuidado; unidade?: UnidadeDeUso; aoFechar: () => void }) {
+  const [pedir, confirmacao] = useConfirmar();
   const [titulo, setTitulo] = useState(cuidado?.titulo ?? ''), [cada, setCada] = useState(String(cuidado?.cadaDias ?? 90)), [ultima, setUltima] = useState(cuidado?.ultimaVez ?? ''), [erro, setErro] = useState('');
   const [cadaUso, setCadaUso] = useState(cuidado?.cadaUso ? String(cuidado.cadaUso) : ''), [usoUltima, setUsoUltima] = useState(cuidado?.usoNaUltimaVez !== undefined ? String(cuidado.usoNaUltimaVez) : '');
   const salvar = () => {
@@ -155,7 +158,7 @@ function FolhaDoCuidado({ bemId, cuidado, unidade, aoFechar }: { bemId: string; 
       <form className="liceu-form morada-folha-corpo" onSubmit={evento => { evento.preventDefault(); salvar(); }}>
         <label className="ds-campo"><span>Cuidado</span><input value={titulo} onChange={e => setTitulo(e.target.value)} maxLength={120} placeholder="Limpar o filtro" /></label>
         <label className="ds-campo"><span>A cada quantos dias</span><input type="number" inputMode="numeric" min={2} max={365} value={cada} onChange={e => setCada(e.target.value)} /></label>
-        <label className="ds-campo"><span>Última vez (opcional)</span><input type="date" value={ultima} max={dailyDateKey(new Date())} onChange={e => setUltima(e.target.value)} /><small>Se já fez antes de usar o app. Não paga pontos; só acerta o relógio.</small></label>
+        <label className="ds-campo"><span>Última vez (opcional)</span><CampoDeData rotulo="Última vez" value={ultima} max={dailyDateKey(new Date())} onChange={setUltima} /><small>Se já fez antes de usar o app. Não paga pontos; só acerta o relógio.</small></label>
         {unidade && <>
           <label className="ds-campo"><span>Ou a cada quantos {unidade} (opcional)</span><input inputMode="decimal" value={cadaUso} onChange={e => setCadaUso(e.target.value)} placeholder={unidade === 'km' ? '10000' : '100'} /><small>Vence o que vier primeiro, o tempo ou o uso.</small></label>
           {cadaUso.trim() && <label className="ds-campo"><span>Leitura na última vez (opcional)</span><input inputMode="decimal" value={usoUltima} onChange={e => setUsoUltima(e.target.value)} /><small>O {unidade} de quando fez. Sem isso, o uso só conta depois do primeiro "Fiz".</small></label>}
@@ -163,15 +166,17 @@ function FolhaDoCuidado({ bemId, cuidado, unidade, aoFechar }: { bemId: string; 
         {erro && <p className="liceu-erro" role="alert">{erro}</p>}
         <div className="liceu-acoes">
           <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>
-          {cuidado && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { useAppStore.getState().removerCuidado(cuidado.id); aoFechar(); }}><Trash2 size={16} aria-hidden="true" />Tirar o cuidado</button>}
+          {cuidado && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => pedir({ titulo: `Tirar "${cuidado.titulo}"?`, texto: 'O histórico deste cuidado sai junto e não dá para desfazer. Os pontos já ganhos ficam.', acao: 'Tirar o cuidado', aoConfirmar: () => { useAppStore.getState().removerCuidado(cuidado.id); aoFechar(); } })}><Trash2 size={16} aria-hidden="true" />Tirar o cuidado</button>}
         </div>
       </form>
+      {confirmacao}
     </SheetContent>
   </Sheet>;
 }
 
 /** Novo bem (com os cuidados que o modelo do tipo sugere) ou ajuste de um que existe. */
 function FolhaDoBem({ bem, garagem, aoFechar }: { bem: Bem | null; garagem: boolean; aoFechar: () => void }) {
+  const [pedir, confirmacao] = useConfirmar();
   const descartarNotas = useDescartarNotas();
   const [nome, setNome] = useState(bem?.nome ?? ''), [tipo, setTipo] = useState<TipoDeBem>(bem?.tipo ?? (garagem ? 'carro' : 'ar-condicionado')), [comodo, setComodo] = useState(bem?.comodo ?? '');
   // Veículo mede km sozinho; outro bem só mede se a pessoa quiser (horas de uso, por exemplo).
@@ -214,15 +219,17 @@ function FolhaDoBem({ bem, garagem, aoFechar }: { bem: Bem | null; garagem: bool
         <div className="liceu-acoes">
           <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>
           {bem && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { useAppStore.getState().arquivarBem(bem.id, true); aoFechar(); }}><Archive size={16} aria-hidden="true" />Arquivar</button>}
-          {bem && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { descartarNotas(useAppStore.getState().removerBem(bem.id)); aoFechar(); }}><Trash2 size={16} aria-hidden="true" />Tirar o bem</button>}
+          {bem && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => pedir({ titulo: `Tirar "${bem.nome}"?`, texto: 'Saem junto os cuidados, o histórico, a ficha com as notas fiscais, os documentos e os gastos. Não dá para desfazer. Os pontos já ganhos ficam.', acao: 'Tirar o bem', aoConfirmar: () => { descartarNotas(useAppStore.getState().removerBem(bem.id)); aoFechar(); } })}><Trash2 size={16} aria-hidden="true" />Tirar o bem</button>}
         </div>
       </form>
+      {confirmacao}
     </SheetContent>
   </Sheet>;
 }
 
 /** Anota o hodômetro (ou as horas): uma por dia, a última do dia vale. Não paga nada; só alimenta o prazo por uso. */
 function FolhaDaLeitura({ bem, aoFechar }: { bem: Bem; aoFechar: () => void }) {
+  const [pedir, confirmacao] = useConfirmar();
   const registros = useAppStore(state => state.moradaRegistros), hoje = dailyDateKey(new Date());
   const [dia, setDia] = useState(hoje), [valor, setValor] = useState(''), [erro, setErro] = useState('');
   const recentes = leiturasDoBem(registros, bem.id).slice(-5).reverse();
@@ -237,16 +244,17 @@ function FolhaDaLeitura({ bem, aoFechar }: { bem: Bem; aoFechar: () => void }) {
     <SheetContent side="bottom" className="elemental-system liceu morada ds-folha morada-folha">
       <SheetHeader><SheetTitle>{bem.nome}</SheetTitle><SheetDescription>Anote o {bem.unidade} de vez em quando. Com duas leituras, o app estima quando o cuidado vence. Leitura não paga pontos.</SheetDescription></SheetHeader>
       <form className="liceu-form morada-folha-corpo" onSubmit={evento => { evento.preventDefault(); salvar(); }}>
-        <label className="ds-campo"><span>Quando</span><input type="date" value={dia} max={hoje} onChange={e => setDia(e.target.value)} /></label>
+        <label className="ds-campo"><span>Quando</span><CampoDeData rotulo="Quando" value={dia} max={hoje} onChange={setDia} required /></label>
         <label className="ds-campo"><span>Leitura ({bem.unidade})</span><input inputMode="decimal" value={valor} onChange={e => setValor(e.target.value)} placeholder={bem.unidade === 'km' ? '41200' : '320'} /></label>
         {erro && <p className="liceu-erro" role="alert">{erro}</p>}
         <button type="submit" className="ds-botao" data-tipo="primario">Anotar</button>
         {recentes.length > 0 && <ul className="morada-historico" aria-label="Últimas leituras">{recentes.map(leitura => <li key={leitura.id}>
           <span>{dataCurta(leitura.dia)}</span><span>{leitura.valor.toLocaleString('pt-BR')} {bem.unidade}</span>
-          <button type="button" className="ds-elo" onClick={() => useAppStore.getState().removerUsoDoBem(leitura.id)}>Tirar</button>
+          <button type="button" className="ds-elo" onClick={() => pedir({ titulo: 'Tirar esta leitura?', texto: `A leitura de ${dataCurta(leitura.dia)} sai, e a estimativa dos prazos é refeita sem ela.`, acao: 'Tirar', aoConfirmar: () => useAppStore.getState().removerUsoDoBem(leitura.id) })}>Tirar</button>
         </li>)}</ul>}
         <button type="button" className="ds-botao" data-tipo="fantasma" onClick={aoFechar}>Fechar</button>
       </form>
+      {confirmacao}
     </SheetContent>
   </Sheet>;
 }
