@@ -421,3 +421,12 @@ Tela própria dentro da Enfermaria: mapa dos dentes, o que já foi feito em cada
 2. [ ] **Fase 2, aparelho e planos** — aparelho, contenção, implante e outros planos por etapas.
 3. [ ] **Fase 3, fotos** — fotos do sorriso, com comparação.
 4. [ ] **Troca da escova** — hoje é um registro só, visível na Boca e no Espelho. Matheus decide se sai do catálogo do Espelho.
+
+## AF. Listas: mercado, desejos e outras (Matheus, 22/12/2026)
+
+Página própria (`/listas`), fora das áreas, para as listas de lembrar: mercado por corredor, desejos e lista livre; depois, mala de viagem e emprestados. O que os módulos pedem para comprar (Espelho, Caldeirão, Botica, Morada) aparece na mesma lista de mercado, sem cópia. A faxina continua na Morada. Só paga o encargo "Fazer compras", criado ao escolher o dia na lista e mostrado nos Ciclos; sem regra de pontos nova. Rascunho em [ADR-028](04-ADRs/ADR-028-Modulo-Listas.md).
+
+0. [ ] **Decisões de Matheus** — tomadas em 22/12/2026: nome Listas, só o encargo da compra paga, as três listas juntas na fase 1, roupas no Espelho repetidas em Desejos. Falta mostrar o SQL e receber o sim.
+1. [ ] **Fase 1, base** (construída no ramo `feat/listas` em 22/12/2026; falta o sim do SQL e publicar) — mercado com corredores, "os de sempre" e o dia da compra nos Ciclos, desejos, lista livre, cartão no Santuário, sincronização e testes.
+2. [ ] **Fase 2, ligações** — itens vindos do Espelho, do Caldeirão, da Botica e da Morada; roupas do Espelho em Desejos; meta e total da compra no Cofre. Depois, o "Em casa" do Caldeirão (alimentos com validade, [ADR-011](04-ADRs/ADR-011-Modulo-Alimentacao.md)) e a visão "Para vencer", que junta Caldeirão, Botica e Espelho. SQL do "Em casa" a mostrar.
+3. [ ] **Fase 3, mala e emprestados** — modelos de mala, emprestados com o Laços e recado de devolução.

@@ -1,0 +1,189 @@
+---
+title: "ADR-028: Módulo Listas (mercado, desejos e outras)"
+date: "2026-12-22"
+status: "Rascunho com as decisões tomadas — Matheus, 22/12/2026: nome Listas, só o encargo da compra paga, as três listas juntas na fase 1 e as roupas no Espelho, repetidas em Desejos. Fase 1 construída no ramo feat/listas; falta o sim do SQL e publicar"
+---
+
+# ADR-028: Módulo Listas (mercado, desejos e outras)
+
+## Contexto
+
+Matheus quer listas no app: a de mercado, a de desejos ("coisas que quero comprar algum dia") e outras que façam sentido. Ele perguntou em que módulo a de mercado entra.
+
+Hoje ela não tem dono. O [ADR-026](ADR-026-Modulo-Morada.md) (Morada) deixou "estoque de produtos de limpeza e lista de compras" fora do escopo. O [ADR-024](ADR-024-Modulo-Espelho.md) (Espelho) prevê uma lista de compras na Prateleira, só dos produtos dele. O catálogo já tem **Terra › Logística › Compras** (`sub-logistica-compras`), sem nenhuma tela.
+
+## Decisões de Matheus (22/12/2026)
+
+1. **Nome: Listas**, rota `/listas`, em página própria.
+2. **Só o encargo paga.** A pessoa põe na lista o dia em que vai fazer compras, e isso cria um encargo que aparece nos Ciclos naquele dia. As listas não pagam nada.
+3. **Fase 1 com as três juntas:** mercado, desejos e lista livre.
+4. **Roupas que quero** ficam no Espelho e se repetem em Desejos.
+
+## Em uma frase
+
+Uma página própria para as listas que servem **para lembrar**, que também recebe o que os outros módulos pedem para comprar.
+
+**A página não pertence a nenhuma área.** Matheus perguntou por que ela entraria em Logística: não precisa, porque desejos e mala não são logística. Só o **encargo** de fazer compras precisa de uma área, para o app saber qual elemento recebe os pontos, e o catálogo já tem Terra › Logística › Compras para isso.
+
+**Por que não dentro da Morada:** a compra junta comida, limpeza, higiene e remédio, de módulos diferentes, e desejos e mala de viagem não são assunto de casa. A lista de faxina continua na Morada: ela é uma tarefa, com cronômetro e pontos.
+
+## Princípios
+
+1. **Lembrar, não cobrar.** Item parado não vira atraso nem recado de cobrança.
+2. **Uma lista só no mercado.** O que os módulos pedem aparece junto; a pessoa não consulta duas telas na loja.
+3. **Cada coisa tem um dono.** O que já mora em outro módulo não é copiado para cá (tabela em "O que fica onde está").
+4. **Rápido e com uma mão só.** Acrescentar é escrever e confirmar; marcar é um toque numa área grande. Funciona sem internet.
+5. **Comprar não paga.** O app não premia gasto.
+
+## O desenho
+
+### 1. Mercado (fase 1)
+
+- **Acrescentar:** um campo no alto. "Leite", "2 leite" ou "1 kg de tomate" viram nome e quantidade. Colar várias linhas cria vários itens.
+- **Item:** nome, quantidade (opcional), corredor e nota curta (marca, tamanho). Só o nome é obrigatório.
+- **Corredores:** hortifrúti, padaria, carnes e frios, laticínios, mercearia, congelados, bebidas, limpeza, higiene, pet e outros. O app sugere o corredor pelo nome, com uma lista local de palavras; a pessoa troca, e a escolha vale para as próximas vezes. A ordem dos corredores pode ser mudada para a do mercado dela.
+- **Na loja:** itens agrupados por corredor. O marcado desce para "No carrinho", e um toque desfaz.
+- **Dia da compra:** "Vou fazer compras em…" escolhe um dia e cria o encargo "Fazer compras · Mercado", que aparece nos Ciclos entre os encargos daquele dia (`EncargosDoDia`) e abre a lista. É opcional e há um encargo aberto por lista. Trocar o dia muda o prazo; tirar o dia remove o encargo ainda não feito.
+- **"Terminei as compras":** tira os marcados, guarda a data e conclui o encargo da compra, se houver. Pede ao menos um item marcado.
+- **Não comprei tudo:** ter ido conta, e o encargo é concluído do mesmo jeito, com os mesmos pontos. O que faltou **fica pendente na lista**, sem cor de atraso. Ao terminar, a tela mostra "Faltaram 3 itens" com os nomes e três saídas: deixar para a próxima (padrão, sem tocar em nada), escolher outro dia, que cria um encargo novo, ou tirar da lista.
+- **Comprei menos do que queria:** a quantidade pode ser ajustada ao marcar ("1 de 2"), e o resto continua pendente.
+- **Os de sempre:** o app lembra o que já foi comprado. "Repetir os de sempre" mostra os mais frequentes, e a pessoa escolhe quais voltam ou manda esquecer. Nada volta sozinho.
+- **Mais de uma lista:** Farmácia, Pet e Material de construção são modelos da mesma lista, sem corredores, cada uma com o próprio dia de compra.
+
+### 2. Desejos (fase 1)
+
+- **Item:** nome, link, preço, o quanto quer (muito, médio, um dia) e nota. Só o nome é obrigatório.
+- **Há quanto tempo está aqui:** "na lista há 3 meses", sem julgamento. Ajuda a separar vontade de impulso.
+- **Ordem:** pelo quanto quer, pelo preço ou pela data.
+- **Saídas:** "Comprei", "Ganhei" ou "Não quero mais". Os três tiram da lista e ficam no histórico.
+- **Juntar para isso (fase 2):** cria uma meta no Cofre com o nome e o preço. O dinheiro guardado mora no Cofre; aqui aparece só o andamento.
+- **Link:** só `http` ou `https`, como o manual da Morada. O app não abre, não lê e não acompanha preço.
+
+### 3. Lista livre (fase 1)
+
+Título e itens de marcar, para o que não couber nas outras. "Limpar marcados" e "Desmarcar tudo" permitem reusar a mesma lista.
+
+Um item que precisa de dia ou lembrete pode **virar encargo**. A lista não ganha prazo próprio, para não criar um segundo sistema de tarefas.
+
+### 4. Mala de viagem (fase 3)
+
+- **Modelos:** praia, trabalho, fim de semana, frio. A pessoa edita e cria os seus.
+- "Fazer a mala" abre uma cópia para aquela viagem; o modelo não muda.
+- **Na volta:** a mesma lista, desmarcada, para não esquecer nada no hotel.
+
+### 5. Emprestados (fase 3)
+
+- O que é, para quem ou de quem, desde quando e, se quiser, até quando.
+- Vale para os dois lados: "emprestei" e "peguei emprestado".
+- A pessoa pode ser alguém do Laços ou só um nome.
+- **Dinheiro emprestado não entra aqui:** é assunto do Cofre.
+
+## O que fica onde está
+
+| Lista | Onde mora |
+|---|---|
+| Faxina | Morada |
+| Ideias de presente e de rolê | Laços |
+| Livros que quero ler | Biblioteca |
+| Filmes, séries, jogos e lugares | Lazer (ADR-025, fila) |
+| Roupas que quero | Espelho (guarda-roupa); repetidas em Desejos, com o selo do Espelho, quando o guarda-roupa existir |
+| Contas a pagar | Cofre |
+
+No pé da página, "Outras listas" leva a cada uma delas, para a pessoa achar tudo a partir daqui.
+
+## Itens que vêm dos módulos (fase 2)
+
+**Só o que foi marcado como comprado mexe no módulo de origem**, na quantidade comprada. O que faltou não aumenta estoque nenhum e continua pedido.
+
+O item **continua no módulo de origem**; a lista de mercado o mostra com um selo de onde veio. Assim não há duas cópias para desencontrar.
+
+| Origem | Como entra | Ao marcar "comprei" |
+|---|---|---|
+| Espelho | Produto com "Pôr na lista" (`naLista`, na Prateleira em construção) | Sai da lista. Abrir o pote continua sendo gesto do Espelho |
+| Caldeirão | "Pôr na lista" num alimento da despensa ou nos ingredientes de uma receita | Sai da lista e oferece a validade, para entrar no "Em casa" |
+| Botica | "Pôr na lista" num item perto de acabar, só se a pessoa tocar | Oferece registrar a compra no estoque, com a quantidade |
+| Morada | "Pôr na lista" para produto de limpeza ou peça de um bem | Sai da lista |
+
+A lista de compras da Prateleira do Espelho não precisa ser refeita: ela segue mostrando só os produtos dela, e a de mercado lê a mesma marca.
+
+## Para vencer (fase 2)
+
+Matheus pediu em 22/12/2026 uma lista do que está para vencer. É uma visão da página de Listas que junta três módulos, em ordem de data (vencidos, esta semana, depois). Só lê: cada item mora no seu módulo, e tocar nele abre a tela de origem.
+
+| Origem | O que aparece |
+|---|---|
+| Caldeirão | Alimentos do "Em casa" ([ADR-011](ADR-011-Modulo-Alimentacao.md)), que nasce nesta fase |
+| Botica | A validade da embalagem, que já existe |
+| Espelho | A validade depois de aberto dos produtos da Prateleira |
+
+- Os remédios ficam num grupo fechado, só com a quantidade, até a pessoa abrir.
+- "Terminei as compras" mostra os alimentos trazidos e oferece a validade de cada um. Pular é o padrão.
+
+## Pontuação (decidida por Matheus em 22/12/2026)
+
+Só o encargo paga, pelas regras que já existem. Nenhuma regra nova:
+
+| O quê | Valor |
+|---|---|
+| Acrescentar ou marcar item | Não paga |
+| Desejo comprado, ganho ou descartado | Não paga |
+| Validade anotada, "Usei", "Abri", "Joguei fora" | Não paga |
+| Mala feita, coisa devolvida | Não paga |
+| Encargo "Fazer compras", com o dia escolhido na lista | Paga como qualquer encargo, em Terra › Logística › Compras |
+| Terminar as compras sem dia escolhido | Não paga: não há encargo |
+
+**Sem pagar duas vezes:** é o mesmo encargo na lista e nos Ciclos; concluir em um conclui no outro. O encargo marcado para um dia à frente rende o ponto de Ar de planejamento que todo encargo com antecedência já rende, e tirar o dia devolve esse ponto. Concluir pelos Ciclos não apaga os itens da lista. Um item que virou encargo paga no encargo, e a lista só mostra que foi feito.
+
+## Cofre
+
+- "Terminei as compras" pode perguntar o total e lançar uma saída no Cofre. É opcional e vem desligado.
+- **Compra no cartão não é lançada:** no Cofre ela só sai do saldo quando a fatura é paga ([ADR-016](ADR-016-Modulo-Financas.md)). A pergunta diz isso.
+- A lista não guarda soma de gastos própria.
+
+## Privacidade
+
+- Remédio só entra na lista se a pessoa tocar, porque a tela costuma ser aberta em público. O nome mostrado pode ser trocado por outro.
+- O cartão do Santuário mostra só quantidades ("Mercado: 8 itens"), nunca nomes, desejos ou preços.
+- Preços seguem a escolha "valores no Santuário" do Cofre.
+
+## Santuário e recados
+
+- **Cartão:** a lista de mercado em aberto, com um toque para abrir.
+- **Recados** ([ADR-023](ADR-023-Recados-do-Santuario.md)), devolução combinada chegando (fase 3). Mercado e desejos não geram recado. O de alimentos vencendo é do Caldeirão.
+
+## Dados
+
+Uma tabela nova por registro ([ADR-005](ADR-005-Sincronizacao-Por-Registro.md)), `progress_sync.list_items` (`20261229120000_sync_listas.sql`), e o campo `listasItens` no progresso local:
+
+| `kind` | O que guarda |
+|---|---|
+| `lista` | Tipo (compras ou livre), título, ordem dos corredores, o encargo do dia da compra (`tarefaId`) e a última compra. O dia mora só no encargo |
+| `item` | Lista (`parent_id`), nome, quantidade, unidade, corredor, nota, marcado, quanto trouxe e, na lista livre, o encargo que ele virou |
+| `desejo` | Nome, o quanto quer, link, preço em centavos, nota e a saída com o dia |
+| `sempre` | Item já comprado: nome, corredor escolhido, número de vezes e última compra |
+| `emprestado` | (fase 3) O que é, pessoa, sentido, desde, até, devolvido |
+
+- **Cada item é um registro**, e não uma lista dentro da lista: dois aparelhos podem marcar itens diferentes sem um apagar o outro.
+- O item que vem de outro módulo não é gravado aqui.
+- O SQL é mostrado a Matheus e só é aplicado depois do "sim". Ao recriar `progress_sync.tables()`, partir da versão em vigor no dia.
+- Entra na exportação e na cópia de segurança como os outros módulos.
+
+## Fases
+
+0. **Decisões** — tomadas em 22/12/2026; falta mostrar o SQL.
+1. **Base** — mercado com corredores, "os de sempre" e o dia da compra nos Ciclos, desejos, lista livre, cartão no Santuário, sincronização e testes.
+2. **Ligações** — itens do Espelho, do Caldeirão, da Botica e da Morada; roupas do Espelho em Desejos; "Juntar para isso" e total da compra no Cofre. Em seguida, na mesma fase, o "Em casa" do Caldeirão e a visão "Para vencer".
+3. **Mala e emprestados** — modelos de mala, emprestados com o Laços e o recado de devolução.
+
+## Decisões em aberto (Matheus)
+
+1. **SQL** da tabela da fase 1 e, na fase 2, o do "Em casa", a mostrar antes de aplicar.
+
+O sigilo do módulo e o desenho das telas são com Fábio, seguindo o [estilo do guia](../02-Platform-Architecture/11-Estilo-do-Guia.md).
+
+## Fora do escopo
+
+- **Lista dividida com outra pessoa** (casal, quem mora junto). Seria muito útil no mercado, mas hoje cada conta só acessa o próprio progresso; pede um desenho próprio de permissão.
+- Inventário completo da casa, com desconto automático pelo que se come ou usa. Só entra o que tem validade ("Para vencer").
+- Comparar ou acompanhar preços e comprar pelo app.
+- IA: funcionalidade futura do app todo.

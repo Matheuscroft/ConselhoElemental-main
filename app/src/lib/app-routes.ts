@@ -1,7 +1,7 @@
 import {
   Sparkles, CheckSquare, Flame, Dumbbell, Swords, Mountain, Calendar, Library,
   Orbit, GalleryHorizontalEnd, Dice6, Bot, Shield, Moon, Leaf, Plus, Map as MapIcon, BarChart3, History, Activity,
-  CalendarDays, CalendarRange, CalendarClock, FlaskConical, GlassWater, BookMarked, GraduationCap, HeartHandshake, Stethoscope, Languages, Waves, Briefcase, BedDouble, CookingPot, Vault, Flower, Palette, House, ScanFace, TreePalm, type LucideIcon,
+  CalendarDays, CalendarRange, CalendarClock, FlaskConical, GlassWater, BookMarked, GraduationCap, HeartHandshake, Stethoscope, Languages, Waves, Briefcase, BedDouble, CookingPot, Vault, Flower, Palette, House, ScanFace, TreePalm, ListChecks, type LucideIcon,
 } from 'lucide-react';
 
 export type RouteGroup = 'Núcleo' | 'Tempo e ciclos' | 'Treino' | 'Domínios';
@@ -49,6 +49,7 @@ export const APP_ROUTES: AppRoute[] = [
   { id: 'atelie', label: 'Ateliê', path: '/atelie', group: 'Domínios', icon: Palette, description: 'Artes, musas e prática', mobile: 'more' },
   { id: 'morada', label: 'Morada', path: '/morada', group: 'Domínios', icon: House, description: 'Casa, bens e faxina', mobile: 'more' },
   { id: 'espelho', label: 'Espelho', path: '/espelho', group: 'Domínios', icon: ScanFace, description: 'Cabelo, barba, pele e rotinas', mobile: 'more' },
+  { id: 'listas', label: 'Listas', path: '/listas', group: 'Domínios', icon: ListChecks, description: 'Mercado, desejos e o que lembrar', mobile: 'more' },
   { id: 'lacos', label: 'Laços', path: '/lacos', group: 'Domínios', icon: HeartHandshake, description: 'Família, amigos e rolês', mobile: 'more' },
   { id: 'arcadia', label: 'Arcádia', path: '/arcadia', group: 'Domínios', icon: TreePalm, description: 'Lazer, descanso e hobbies', mobile: 'more' },
   { id: 'liceu', label: 'Liceu', path: '/liceu', group: 'Domínios', icon: GraduationCap, description: 'Cursos e estudos', mobile: 'more' },

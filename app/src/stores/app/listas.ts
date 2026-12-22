@@ -1,0 +1,224 @@
+/**
+ * Módulo Listas, fase 1 (ADR-028): mercado, outras listas de compras, lista livre e desejos, tudo em `listasItens`.
+ *
+ * Pontos (Matheus, 22/12/2026): as listas não pagam nada. Só paga o encargo "Fazer compras", um encargo comum criado quando a
+ * pessoa escolhe o dia na lista e concluído por `completeTask`, como qualquer outro. Ele é um só na lista e nos Ciclos.
+ */
+import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { chaveDoNome } from '@/lib/listas/corredores';
+import { corredorDe, diaDaCompra, idDeSempre, lerItens, podeTrazerParte } from '@/lib/listas/regras';
+import {
+  AREA_DAS_COMPRAS, ID_DO_MERCADO, LIMITES, MERCADO_PADRAO, MODULO_DAS_LISTAS, QUERERES, SAIDAS, SUBAREA_DAS_COMPRAS, ehCorredor, itensDaLista, listaPorId,
+  type CorredorId, type DeSempre, type Desejo, type ItemDeLista, type Lista, type Querer, type RegistroDasListas, type SaidaDoDesejo, type TipoDeLista,
+} from '@/lib/listas/tipos';
+import { linkValido } from '@/lib/morada/ficha';
+import type { Task } from '@/types';
+import type { StoreGet, StoreSet } from './types';
+
+export interface EntradaDeItemDaLista { nome: string; quantidade?: number | null; unidade?: string; corredor?: CorredorId; nota?: string }
+export interface EntradaDeDesejo { nome: string; querer: Querer; link?: string; preco?: number | null; nota?: string }
+export interface CompraTerminada { comprados: number; faltaram: Array<{ id: string; nome: string }>; pontos: number; /** Concluiu agora o encargo do dia. */ concluiu: boolean }
+
+const hoje = () => dailyDateKey(new Date());
+const texto = (valor: string | undefined, limite: number) => valor?.replace(/\s+/g, ' ').trim().slice(0, limite) || undefined;
+const limpo = <T extends object>(item: T): T => Object.fromEntries(Object.entries(item).filter(([, valor]) => valor !== undefined && valor !== '')) as T;
+const chaveValida = (dia: string) => /^\d{4}-\d{2}-\d{2}$/.test(dia) && !Number.isNaN(Date.parse(`${dia}T12:00:00Z`));
+
+export function createListasSlice(set: StoreSet, get: StoreGet) {
+  const guardar = (...novos: RegistroDasListas[]) => set(state => ({ listasItens: [...state.listasItens, ...novos] }));
+  const trocar = (novo: RegistroDasListas) => set(state => ({ listasItens: state.listasItens.map(outro => outro.id === novo.id ? novo : outro) }));
+  const tirar = (fora: (item: RegistroDasListas) => boolean) => set(state => ({ listasItens: state.listasItens.filter(item => !fora(item)) }));
+  const achar = <T extends RegistroDasListas>(id: string, kind: T['kind'], erro: string): T => {
+    const achado = get().listasItens.find((item): item is T => item.id === id && item.kind === kind);
+    if (!achado) throw new Error(erro);
+    return achado;
+  };
+  /** A lista gravada; o mercado é criado aqui no primeiro uso. */
+  const listaGravada = (id: string): Lista => {
+    const lista = listaPorId(get().listasItens, id);
+    if (!lista) throw new Error('Lista não encontrada.');
+    if (lista.cadastro) return lista;
+    const mercado: Lista = { ...MERCADO_PADRAO, cadastro: hoje() };
+    guardar(mercado);
+    return mercado;
+  };
+  const item = (id: string) => achar<ItemDeLista>(id, 'item', 'Item não encontrado.');
+  /** Guarda a escolha de corredor ou soma uma compra em "os de sempre". */
+  const lembrar = (listaId: string, nome: string, mudanca: { corredor?: CorredorId; comprou?: string }) => {
+    const id = idDeSempre(listaId, nome), atual = get().listasItens.find((outro): outro is DeSempre => outro.kind === 'sempre' && outro.id === id);
+    const novo = limpo<DeSempre>({
+      id, kind: 'sempre', paiId: listaId, nome, corredor: mudanca.corredor ?? atual?.corredor,
+      vezes: (atual?.vezes ?? 0) + (mudanca.comprou ? 1 : 0), ultima: mudanca.comprou ?? atual?.ultima,
+    });
+    if (atual) trocar(novo); else guardar(novo);
+  };
+  const semMarca = (atual: ItemDeLista): ItemDeLista => limpo({ ...atual, marcado: undefined, trouxe: undefined });
+  const feito = (atual: ItemDeLista) => !!atual.marcado || !!get().tasks.find(task => task.id === atual.tarefaId)?.isCompleted;
+  const validarDesejo = (entrada: EntradaDeDesejo) => {
+    const nome = texto(entrada.nome, LIMITES.nome), digitado = entrada.link?.trim();
+    if (!nome) throw new Error('Diga o que você quer.');
+    if (!QUERERES.some(opcao => opcao.id === entrada.querer)) throw new Error('Diga o quanto quer.');
+    const link = digitado ? linkValido(digitado) : undefined;
+    if (digitado && !link) throw new Error('O link precisa começar com http ou https e ter um endereço completo.');
+    const preco = entrada.preco ?? undefined;
+    if (preco !== undefined && !(Number.isInteger(preco) && preco > 0 && preco <= LIMITES.preco)) throw new Error('Informe um preço válido.');
+    return { nome, querer: entrada.querer, link: link ?? undefined, preco, nota: texto(entrada.nota, LIMITES.nota) };
+  };
+
+  return {
+    listasItens: [] as RegistroDasListas[],
+
+    // ── listas ────────────────────────────────────────────────────────────────────────────────────
+    criarListaPessoal: (entrada: { titulo: string; tipo: TipoDeLista }): Lista => {
+      const titulo = texto(entrada.titulo, LIMITES.titulo);
+      if (!titulo) throw new Error('Dê um nome à lista.');
+      if (entrada.tipo !== 'compras' && entrada.tipo !== 'livre') throw new Error('Escolha o tipo da lista.');
+      const nova: Lista = { id: crypto.randomUUID(), kind: 'lista', tipo: entrada.tipo, titulo, cadastro: hoje() };
+      guardar(nova);
+      return nova;
+    },
+    renomearListaPessoal: (id: string, nome: string) => {
+      const titulo = texto(nome, LIMITES.titulo);
+      if (id === ID_DO_MERCADO) throw new Error('O mercado não muda de nome.');
+      if (!titulo) throw new Error('Dê um nome à lista.');
+      trocar({ ...achar<Lista>(id, 'lista', 'Lista não encontrada.'), titulo });
+    },
+    /** Tira a lista com os itens. O encargo da compra ainda aberto sai junto; o já feito e os pontos dele ficam. */
+    removerListaPessoal: (id: string) => {
+      if (id === ID_DO_MERCADO) throw new Error('O mercado não pode ser tirado.');
+      const lista = achar<Lista>(id, 'lista', 'Lista não encontrada.'), compra = diaDaCompra(lista, get().tasks);
+      if (compra && !compra.feito) get().deleteTask(compra.tarefaId);
+      tirar(outro => outro.id === id || ((outro.kind === 'item' || outro.kind === 'sempre') && outro.paiId === id));
+    },
+    ordenarCorredores: (listaId: string, ordem: readonly CorredorId[]) => {
+      trocar({ ...listaGravada(listaId), corredores: [...new Set(ordem.filter(ehCorredor))] });
+    },
+
+    // ── itens ─────────────────────────────────────────────────────────────────────────────────────
+    /** Uma linha por item ("2 leite", "1 kg de tomate"). O que já está na lista não entra de novo. */
+    addItensNaLista: (listaId: string, digitado: string): { novos: ItemDeLista[]; repetidos: string[] } => {
+      const lidos = lerItens(digitado);
+      if (!lidos.length) throw new Error('Escreva o que falta.');
+      const lista = listaGravada(listaId), registros = get().listasItens;
+      const presentes = new Set(itensDaLista(registros, listaId).map(outro => chaveDoNome(outro.nome)));
+      const novos: ItemDeLista[] = [], repetidos: string[] = [];
+      for (const lido of lidos) {
+        const chave = chaveDoNome(lido.nome) || lido.nome;
+        if (presentes.has(chave)) { repetidos.push(lido.nome); continue; }
+        presentes.add(chave);
+        novos.push(limpo<ItemDeLista>({
+          id: crypto.randomUUID(), kind: 'item', paiId: listaId, nome: lido.nome, quantidade: lido.quantidade, unidade: lido.unidade,
+          corredor: lista.porCorredor ? corredorDe(registros, listaId, lido.nome) : undefined, cadastro: hoje(),
+        }));
+      }
+      if (novos.length) guardar(...novos);
+      return { novos, repetidos };
+    },
+    updateItemDaLista: (id: string, entrada: EntradaDeItemDaLista) => {
+      const atual = item(id), nome = texto(entrada.nome, LIMITES.nome), quantidade = entrada.quantidade ?? undefined;
+      if (!nome) throw new Error('Dê um nome ao item.');
+      if (quantidade !== undefined && !(quantidade > 0 && quantidade <= LIMITES.quantidade)) throw new Error('Informe uma quantidade válida.');
+      const corredor = ehCorredor(entrada.corredor) ? entrada.corredor : atual.corredor;
+      const novo = limpo<ItemDeLista>({
+        ...atual, nome, quantidade, unidade: quantidade === undefined ? undefined : texto(entrada.unidade, LIMITES.unidade), corredor, nota: texto(entrada.nota, LIMITES.nota),
+        trouxe: quantidade === atual.quantidade ? atual.trouxe : undefined,
+      });
+      trocar(novo);
+      if (corredor && corredor !== atual.corredor) lembrar(atual.paiId, nome, { corredor });
+    },
+    marcarItemDaLista: (id: string, marcado: boolean) => {
+      const atual = item(id);
+      if (atual.tarefaId && get().tasks.some(task => task.id === atual.tarefaId)) throw new Error('Este item virou encargo; conclua por lá.');
+      trocar(marcado ? { ...atual, marcado: true } : semMarca(atual));
+    },
+    /** "Trouxe 1 de 2": o resto continua na lista quando a compra terminar. */
+    quantoTrouxe: (id: string, quanto: number) => {
+      const atual = item(id);
+      if (!atual.marcado || !podeTrazerParte(atual)) throw new Error('Este item não tem quantidade para dividir.');
+      if (!Number.isInteger(quanto) || quanto < 1 || quanto > atual.quantidade!) throw new Error('Informe uma quantidade válida.');
+      trocar(limpo({ ...atual, trouxe: quanto === atual.quantidade ? undefined : quanto }));
+    },
+    removerItemDaLista: (id: string) => { item(id); tirar(outro => outro.id === id); },
+    limparMarcados: (listaId: string) => tirar(outro => outro.kind === 'item' && outro.paiId === listaId && feito(outro)),
+    desmarcarTudo: (listaId: string) => set(state => ({
+      listasItens: state.listasItens.map(outro => outro.kind === 'item' && outro.paiId === listaId && outro.marcado ? semMarca(outro) : outro),
+    })),
+    /** Um item da lista livre que precisa de dia vira um encargo comum. A lista só mostra se ele foi feito. */
+    itemViraEncargo: (id: string, dia?: string | null): Task => {
+      const atual = item(id);
+      if (listaPorId(get().listasItens, atual.paiId)?.tipo !== 'livre') throw new Error('Só os itens da lista livre viram encargo.');
+      if (atual.tarefaId && get().tasks.some(task => task.id === atual.tarefaId)) throw new Error('Este item já virou encargo.');
+      if (dia && (!chaveValida(dia) || dia < hoje())) throw new Error('Escolha hoje ou um dia que ainda vem.');
+      const tarefa = get().addTask({ title: atual.nome, ...(dia ? { dueDate: dia } : {}), ...(atual.nota ? { description: atual.nota } : {}) });
+      trocar({ ...semMarca(atual), tarefaId: tarefa.id });
+      return tarefa;
+    },
+
+    // ── os de sempre ──────────────────────────────────────────────────────────────────────────────
+    voltarOsDeSempre: (listaId: string, ids: readonly string[]): number => {
+      const nomes = [...new Set(ids)].flatMap(id => get().listasItens.find((outro): outro is DeSempre => outro.kind === 'sempre' && outro.paiId === listaId && outro.id === id)?.nome ?? []);
+      const lista = listaGravada(listaId), registros = get().listasItens, presentes = new Set(itensDaLista(registros, listaId).map(outro => chaveDoNome(outro.nome)));
+      const novos = nomes.filter(nome => !presentes.has(chaveDoNome(nome))).map(nome => limpo<ItemDeLista>({
+        id: crypto.randomUUID(), kind: 'item', paiId: listaId, nome, corredor: lista.porCorredor ? corredorDe(registros, listaId, nome) : undefined, cadastro: hoje(),
+      }));
+      if (novos.length) guardar(...novos);
+      return novos.length;
+    },
+    esquecerDeSempre: (id: string) => tirar(outro => outro.kind === 'sempre' && outro.id === id),
+
+    // ── o dia da compra ───────────────────────────────────────────────────────────────────────────
+    /** Cria, muda ou (com `null`) tira o encargo "Fazer compras" da lista. Um aberto por lista. */
+    escolherDiaDaCompra: (listaId: string, dia: string | null) => {
+      const lista = listaGravada(listaId), compra = diaDaCompra(lista, get().tasks), aberta = compra && !compra.feito ? compra : null;
+      if (lista.tipo !== 'compras') throw new Error('Só as listas de compras têm dia.');
+      if (dia === null) {
+        if (aberta) get().deleteTask(aberta.tarefaId);
+        trocar(limpo({ ...lista, tarefaId: undefined }));
+        return;
+      }
+      if (!chaveValida(dia) || dia < hoje()) throw new Error('Escolha hoje ou um dia que ainda vem.');
+      if (aberta) { get().updateTask(aberta.tarefaId, { dueDate: dia, dueScope: null }); return; }
+      const tarefa = get().addTask({ title: `Fazer compras · ${lista.titulo}`, dueDate: dia, areaId: AREA_DAS_COMPRAS, subareaId: SUBAREA_DAS_COMPRAS, elementId: 'terra' });
+      get().updateTask(tarefa.id, { sourceModule: MODULO_DAS_LISTAS, sourceRefId: listaId });
+      trocar({ ...lista, tarefaId: tarefa.id });
+    },
+    /**
+     * "Terminei as compras": o que veio sai e entra em "os de sempre"; o que faltou fica, sem cobrança. Ter ido conta: o encargo
+     * aberto é concluído mesmo faltando item. Sem encargo aberto (nenhum dia escolhido, ou já concluído nos Ciclos), não paga nada.
+     */
+    terminarCompras: (listaId: string): CompraTerminada => {
+      const lista = listaGravada(listaId), itens = itensDaLista(get().listasItens, listaId), comprados = itens.filter(outro => outro.marcado);
+      if (lista.tipo !== 'compras') throw new Error('Esta lista não é de compras.');
+      if (!comprados.length) throw new Error('Marque ao menos um item que você trouxe.');
+      const dia = hoje(), compra = diaDaCompra(lista, get().tasks);
+      for (const comprado of comprados) lembrar(listaId, comprado.nome, { comprou: dia });
+      const ids = new Set(comprados.map(outro => outro.id));
+      set(state => ({
+        listasItens: state.listasItens.flatMap((outro): RegistroDasListas[] => {
+          if (outro.kind === 'lista' && outro.id === listaId) return [limpo<Lista>({ ...outro, tarefaId: undefined, ultimaCompra: dia })];
+          if (outro.kind !== 'item' || !ids.has(outro.id)) return [outro];
+          return outro.trouxe && outro.quantidade && outro.trouxe < outro.quantidade ? [{ ...semMarca(outro), quantidade: outro.quantidade - outro.trouxe }] : [];
+        }),
+      }));
+      const concluiu = !!compra && !compra.feito, pontos = concluiu ? get().completeTask(compra.tarefaId) : 0;
+      return { comprados: comprados.length, faltaram: itensDaLista(get().listasItens, listaId).map(outro => ({ id: outro.id, nome: outro.nome })), pontos, concluiu };
+    },
+
+    // ── desejos ───────────────────────────────────────────────────────────────────────────────────
+    addDesejoDaLista: (entrada: EntradaDeDesejo): Desejo => {
+      const novo = limpo<Desejo>({ id: crypto.randomUUID(), kind: 'desejo', ...validarDesejo(entrada), cadastro: hoje() });
+      guardar(novo);
+      return novo;
+    },
+    updateDesejoDaLista: (id: string, entrada: EntradaDeDesejo) => {
+      trocar(limpo<Desejo>({ ...achar<Desejo>(id, 'desejo', 'Desejo não encontrado.'), ...validarDesejo(entrada) }));
+    },
+    /** "Comprei", "Ganhei" ou "Não quero mais": sai da lista e fica no histórico. Nenhum paga. */
+    encerrarDesejoDaLista: (id: string, como: SaidaDoDesejo) => {
+      if (!SAIDAS.some(saida => saida.id === como)) throw new Error('Diga o que aconteceu.');
+      trocar({ ...achar<Desejo>(id, 'desejo', 'Desejo não encontrado.'), saida: { como, dia: hoje() } });
+    },
+    reabrirDesejoDaLista: (id: string) => { trocar(limpo<Desejo>({ ...achar<Desejo>(id, 'desejo', 'Desejo não encontrado.'), saida: undefined })); },
+    removerDesejoDaLista: (id: string) => { achar<Desejo>(id, 'desejo', 'Desejo não encontrado.'); tirar(outro => outro.id === id); },
+  };
+}
