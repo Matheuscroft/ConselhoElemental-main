@@ -34,8 +34,8 @@ export function FotoDoEspelho({ foto, alt }: { foto: string; alt: string }) {
 }
 
 /** As fotos de um grupo (referência ou resultado): ver, juntar e tirar. Enviar manda ao servidor na hora; quem guarda a lista é a folha. */
-export function CampoDeFotos({ rotulo, fotos, aoMudar, aoEnviar }: {
-  rotulo: string; fotos: readonly string[]; aoMudar: (fotos: string[]) => void; aoEnviar: (foto: string) => void;
+export function CampoDeFotos({ rotulo, fotos, aoMudar, aoEnviar, max = MAX_FOTOS }: {
+  max?: number; rotulo: string; fotos: readonly string[]; aoMudar: (fotos: string[]) => void; aoEnviar: (foto: string) => void;
 }) {
   const conta = useContext(AccountConnectionContext);
   const [ocupado, setOcupado] = useState(false), [erro, setErro] = useState('');
@@ -56,7 +56,7 @@ export function CampoDeFotos({ rotulo, fotos, aoMudar, aoEnviar }: {
       <button type="button" className="ds-elo" aria-label={`Tirar ${rotulo.toLowerCase()} ${indice + 1}`} onClick={() => aoMudar(fotos.filter(outra => outra !== foto))}><X size={14} aria-hidden="true" />Tirar</button>
     </li>)}</ul>}
     {!conta ? <small>Para guardar fotos, entre na sua conta.</small>
-      : fotos.length >= MAX_FOTOS ? <small>Até {MAX_FOTOS} fotos.</small>
+      : fotos.length >= max ? <small>{max === 1 ? 'Uma foto. Tire esta para trocar.' : `Até ${max} fotos.`}</small>
         : <label className="ds-elo liceu-arquivo"><Camera size={16} aria-hidden="true" />{ocupado ? 'Enviando…' : 'Juntar foto'}
           <input type="file" accept="image/*" className="sr-only" disabled={ocupado} aria-label={`Juntar foto: ${rotulo}`}
             onChange={e => { const arquivo = e.target.files?.[0]; e.target.value = ''; void juntar(arquivo); }} /></label>}

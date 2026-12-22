@@ -241,6 +241,18 @@ A prateleira, numa aba do Espelho. Nada paga. Publicada em 22/12/2026; SQL aprov
 - **Recados (ADR-023), módulo `espelho`:** manutenção que passou do prazo (convite), produto perto de acabar e produto vencido depois de aberto (atenção). Nomes de produto e de cuidado seguem "Nomes nos recados"; nome de profissional nunca aparece.
 - **Fica para depois:** serviço único como encargo, "Registrar na Enfermaria" e a ligação do passo da rotina com a Botica.
 
+## Fase 4, como foi construída (22/12/2026)
+
+O guarda-roupa, numa aba do Espelho que só aparece com o interruptor Roupas ligado. Construída e testada; **publicação e SQL aguardam o ok de Matheus**.
+
+- **Mesma tabela:** `kind` passa a aceitar `peca`, `look`, `uso` e `desejo` (migração `sync_espelho_guarda_roupa`). As fotos usam o balde `espelho` que já existe (uma por peça e uma por look).
+- **Peça:** nome e categoria obrigatórios; cor, ocasião, estação, onde e quando comprou, foto. "Doei", "Vendi" e "Guardei longe" tiram do armário e guardam o histórico; apagar tira também dos looks e do diário.
+- **Diário:** um registro por dia; "Usei hoje" (na peça ou no look) junta as peças nele. Pode levar ocasião, nota e o rolê do Laços daquele dia.
+- **Paradas:** 182 dias sem uso anotado; peça nunca usada conta do cadastro. Recado no máximo um por mês, sem nome de peça.
+- **Costureira, lavanderia, sapateiro:** encargo comum com data e o nome da peça, um aberto por peça. Paga como qualquer encargo.
+- **Desejos:** nome, categoria, link e preço. "Comprei" vira peça; não paga e não vai ao Cofre.
+- **Fica para depois:** a peça viva (visual com Fábio).
+
 ## Fases
 
 0. **Decisões** — tomadas por Matheus em 20/12/2026 (abaixo).

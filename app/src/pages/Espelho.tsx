@@ -4,6 +4,7 @@ import { ArrowLeft, Settings2 } from 'lucide-react';
 import { areaHref } from '@/components/elemental/navigation';
 import { FolhaDeAjustes, PrimeiraAbertura } from '@/components/espelho/Ajustes';
 import { Manutencoes } from '@/components/espelho/Manutencoes';
+import { GuardaRoupa } from '@/components/espelho/GuardaRoupa';
 import { Prateleira } from '@/components/espelho/Prateleira';
 import { Profissionais } from '@/components/espelho/Profissionais';
 import { Rotinas } from '@/components/espelho/Rotinas';
@@ -17,8 +18,8 @@ import { useAppStore } from '@/stores/appStore';
 import './liceu.css';
 import './espelho.css';
 
-type AbaDoEspelho = 'manutencoes' | 'rotinas' | 'prateleira' | 'profissionais';
-const ABAS: ReadonlyArray<{ id: AbaDoEspelho; rotulo: string }> = [{ id: 'manutencoes', rotulo: 'Manutenções' }, { id: 'rotinas', rotulo: 'Rotinas' }, { id: 'prateleira', rotulo: 'Prateleira' }, { id: 'profissionais', rotulo: 'Profissionais' }];
+type AbaDoEspelho = 'manutencoes' | 'rotinas' | 'prateleira' | 'guarda-roupa' | 'profissionais';
+const ABAS: ReadonlyArray<{ id: AbaDoEspelho; rotulo: string }> = [{ id: 'manutencoes', rotulo: 'Manutenções' }, { id: 'rotinas', rotulo: 'Rotinas' }, { id: 'prateleira', rotulo: 'Prateleira' }, { id: 'guarda-roupa', rotulo: 'Guarda-roupa' }, { id: 'profissionais', rotulo: 'Profissionais' }];
 
 /**
  * O Espelho (ADR-024): aparência e cuidado pessoal. Registra, não julga, não diagnostica e serve a qualquer pessoa: a primeira
@@ -45,9 +46,9 @@ export function Espelho() {
           <h2 id="espelho-proximo" className="ds-titulo-ornado">Próxima manutenção</h2>
           <p className="espelho-proximo"><strong>{proxima.manutencao.titulo}</strong><small>{proxima.relogio.texto}</small></p>
         </section>}
-        <Abas abas={ABAS} ativa={aba} aoMudar={setAba} rotulo="Seções do Espelho" base="espelho" />
+        <Abas abas={ABAS.filter(item => item.id !== 'guarda-roupa' || ajustes.interruptores.roupas)} ativa={aba} aoMudar={setAba} rotulo="Seções do Espelho" base="espelho" />
         <div role="tabpanel" id="espelho-painel" aria-labelledby={`espelho-aba-${aba}`}>
-          {aba === 'manutencoes' ? <Manutencoes ajustes={ajustes} /> : aba === 'rotinas' ? <Rotinas ajustes={ajustes} /> : aba === 'prateleira' ? <Prateleira ajustes={ajustes} /> : <Profissionais />}
+          {aba === 'manutencoes' ? <Manutencoes ajustes={ajustes} /> : aba === 'rotinas' ? <Rotinas ajustes={ajustes} /> : aba === 'prateleira' ? <Prateleira ajustes={ajustes} /> : aba === 'guarda-roupa' && ajustes.interruptores.roupas ? <GuardaRoupa /> : <Profissionais />}
         </div>
         {ajustando && <FolhaDeAjustes ajustes={ajustes} aoFechar={() => setAjustando(false)} />}
       </>}
