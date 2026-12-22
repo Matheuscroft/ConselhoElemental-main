@@ -424,7 +424,7 @@ export interface AppState {
   addManutencaoDoCatalogo: (catalogoId: string, ultimaVez?: string | null) => import('@/lib/espelho/tipos').Manutencao;
   updateManutencao: (id: string, entrada: import('./espelho').EntradaDeManutencao) => void;
   arquivarManutencao: (id: string, arquivado: boolean) => void;
-  removerManutencao: (id: string) => void;
+  removerManutencao: (id: string) => string[];
   fazerManutencao: (id: string, dia?: string) => number;
   desfazerManutencao: (id: string, dia: string) => void;
   addRotina: (entrada: import('./espelho').EntradaDeRotina) => import('@/lib/espelho/tipos').Rotina;
@@ -432,6 +432,16 @@ export interface AppState {
   updateRotina: (id: string, entrada: Pick<import('./espelho').EntradaDeRotina, 'titulo' | 'subarea' | 'agenda' | 'periodo'>) => void;
   arquivarRotina: (id: string, arquivado: boolean) => void;
   removerRotina: (id: string) => void;
+  addProfissional: (entrada: import('./espelho').EntradaDeProfissional) => import('@/lib/espelho/tipos').Profissional;
+  updateProfissional: (id: string, entrada: import('./espelho').EntradaDeProfissional) => void;
+  arquivarProfissional: (id: string, arquivado: boolean) => void;
+  removerProfissional: (id: string) => void;
+  definirProfissionalDaManutencao: (manutencaoId: string, profissionalId: string | null) => void;
+  registrarServico: (entrada: import('./espelho').EntradaDeServico) => { servico: import('@/lib/espelho/tipos').Servico; pontos: number };
+  updateServico: (id: string, mudanca: import('./espelho').MudancaDeServico) => string[];
+  estrelarServico: (id: string, estrela: boolean) => void;
+  removerServico: (id: string) => string[];
+  lancarServicoNoCofre: (id: string) => string;
   // Ateliê (ADR-022).
   atelieItens: import('@/lib/atelie/tipos').ItemDoAtelie[];
   atelieRegistros: import('@/lib/atelie/tipos').RegistroDoAtelie[];

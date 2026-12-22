@@ -4,6 +4,7 @@ import { ArrowLeft, Settings2 } from 'lucide-react';
 import { areaHref } from '@/components/elemental/navigation';
 import { FolhaDeAjustes, PrimeiraAbertura } from '@/components/espelho/Ajustes';
 import { Manutencoes } from '@/components/espelho/Manutencoes';
+import { Profissionais } from '@/components/espelho/Profissionais';
 import { Rotinas } from '@/components/espelho/Rotinas';
 import { AppLayout } from '@/components/layout';
 import { Abas } from '@/components/ui/Abas';
@@ -15,8 +16,8 @@ import { useAppStore } from '@/stores/appStore';
 import './liceu.css';
 import './espelho.css';
 
-type AbaDoEspelho = 'manutencoes' | 'rotinas';
-const ABAS: ReadonlyArray<{ id: AbaDoEspelho; rotulo: string }> = [{ id: 'manutencoes', rotulo: 'Manutenções' }, { id: 'rotinas', rotulo: 'Rotinas' }];
+type AbaDoEspelho = 'manutencoes' | 'rotinas' | 'profissionais';
+const ABAS: ReadonlyArray<{ id: AbaDoEspelho; rotulo: string }> = [{ id: 'manutencoes', rotulo: 'Manutenções' }, { id: 'rotinas', rotulo: 'Rotinas' }, { id: 'profissionais', rotulo: 'Profissionais' }];
 
 /**
  * O Espelho (ADR-024): aparência e cuidado pessoal. Registra, não julga, não diagnostica e serve a qualquer pessoa: a primeira
@@ -44,7 +45,7 @@ export function Espelho() {
         </section>}
         <Abas abas={ABAS} ativa={aba} aoMudar={setAba} rotulo="Seções do Espelho" base="espelho" />
         <div role="tabpanel" id="espelho-painel" aria-labelledby={`espelho-aba-${aba}`}>
-          {aba === 'manutencoes' ? <Manutencoes ajustes={ajustes} /> : <Rotinas ajustes={ajustes} />}
+          {aba === 'manutencoes' ? <Manutencoes ajustes={ajustes} /> : aba === 'rotinas' ? <Rotinas ajustes={ajustes} /> : <Profissionais />}
         </div>
         {ajustando && <FolhaDeAjustes ajustes={ajustes} aoFechar={() => setAjustando(false)} />}
       </>}

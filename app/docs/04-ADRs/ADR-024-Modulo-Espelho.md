@@ -214,6 +214,20 @@ O que o código fez diferente ou além do texto acima; onde divergiu, vale o có
 - **Glifo:** provisório (espelho de mão); o desenho final é do Fábio. O sigilo `espelho` já existia na `main` (desenho definitivo) e foi mantido.
 - **Ficou para depois:** recados do Espelho (catálogo do [ADR-023](ADR-023-Recados-do-Santuario.md)), serviços e fotos, prateleira, guarda-roupa e fotos de progresso.
 
+## Fase 2, como foi construída (22/12/2026)
+
+Profissionais e serviços, com as fotos num espaço privado novo. Nenhuma regra de pontos nova: o que paga é o ciclo da manutenção, como na fase 1.
+
+- **Mesma tabela:** profissional e serviço entram em `progress_sync.self_care_items` (`kind` passa a aceitar `profissional` e `servico`; migração `sync_espelho_servicos`). A manutenção ganha `profissionalId` (o de sempre).
+- **O "Fui":** numa manutenção com profissional o botão vira "Fui" e abre a folha do serviço (dia, com quem, o que foi feito, **o que você pediu**, fotos, preço, como ficou). Registrar conclui o ciclo (base 5, um por dia). Um segundo serviço no mesmo dia registra e não paga de novo. "Outro dia" some nesses cuidados: o dia é um campo da folha.
+- **Só com manutenção:** o serviço sempre pertence a uma manutenção com profissional. Serviço único (corte para um casamento) é encargo e fica fora, como já dizia a tabela de pontos.
+- **O corte que deu certo:** uma estrela por cuidado (marcar outro tira a anterior); o serviço com estrela fica no topo, com as fotos, para abrir na cadeira.
+- **Fotos:** até 3 de referência e 3 de resultado por serviço, no balde privado `espelho` (migração `fotos_do_espelho`, 1 MB, só JPEG, pasta da própria conta, mesmas regras do Ateliê). Redesenhadas no aparelho, nome sorteado, endereço temporário; só com conta. Apagar o serviço, tirar a foto ou tirar o cuidado apaga os arquivos; excluir a conta apaga a pasta inteira antes. Fora da cópia de segurança.
+- **Lançar no Cofre:** o preço do serviço vira gasto, uma vez só (fica marcado), como na Morada. Depois de lançado, o valor do serviço trava; o Espelho não guarda soma própria.
+- **Apagar o serviço não desfaz o "Fui":** os pontos ficam; para desfazer o dia, o Histórico do cuidado.
+- **Profissionais:** nome, o que faz, lugar, contato e preço de referência (só lembrança). Arquivar guarda o histórico; tirar solta o nome dos serviços e do cuidado, sem apagá-los.
+- **Fica para depois:** serviço único como encargo, recados do Espelho (ADR-023), "Registrar na Enfermaria" e a ligação do passo da rotina com a Botica.
+
 ## Fases
 
 0. **Decisões** — tomadas por Matheus em 20/12/2026 (abaixo).

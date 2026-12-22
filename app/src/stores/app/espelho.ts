@@ -5,13 +5,17 @@
  *   sem tempo previsto, como os cuidados da Morada. Fora da Harmonia, como todo ciclo "da última vez".
  * - **rotina**: um ciclo com passos (`childHabits`), id fixo `espelho-rotina-<id>`, pela régua dos Ciclos com o tempo previsto.
  * Sem Prana. O dia em que cada cuidado foi feito vive só nas conclusões do ciclo.
+ *
+ * Fase 2: profissionais e serviços. O serviço nasce no "Fui" de uma manutenção com profissional e o que paga é o ciclo da
+ * manutenção (base 5, um por dia); profissional, serviço, foto, estrela e "Lançar no Cofre" não pagam nada.
  */
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { BASE_DA_MANUTENCAO } from '@/lib/espelho/pontos';
 import { itemDoCatalogo, modeloDeRotina, tempoDaRotina } from '@/lib/espelho/catalogo';
 import {
-  AREA_CUIDADO, ID_DOS_AJUSTES, MAX_DIAS, MIN_DIAS, MODULO_DO_ESPELHO, SEM_INTERRUPTORES, SUBAREAS_DO_ESPELHO, idDoCicloDaManutencao, idDoCicloDaRotina,
-  type AgendaDaRotina, type AjustesDoEspelho, type InterruptorId, type Interruptores, type ItemDoEspelho, type Manutencao, type PassoDaRotina, type PeriodoDaRotina, type QuemFaz, type Rotina,
+  AREA_CUIDADO, FUNCOES, ID_DOS_AJUSTES, MAX_DIAS, MAX_FOTOS, MIN_DIAS, MODULO_DO_ESPELHO, SEM_INTERRUPTORES, SUBAREAS_DO_ESPELHO, fotosDoServico, idDoCicloDaManutencao, idDoCicloDaRotina,
+  type AgendaDaRotina, type AjustesDoEspelho, type FuncaoDoProfissional, type InterruptorId, type Interruptores, type ItemDoEspelho, type Manutencao, type PassoDaRotina, type PeriodoDaRotina,
+  type Profissional, type QuemFaz, type Rotina, type Servico,
 } from '@/lib/espelho/tipos';
 import { somarDias } from '@/lib/temporal/ultima-vez';
 import type { Habit, RecurrenceType } from '@/types';
@@ -25,6 +29,12 @@ export const ajustesDoEspelho = (itens: readonly ItemDoEspelho[]): AjustesDoEspe
 
 export interface EntradaDeAjustes { interruptores: Partial<Interruptores>; lua?: boolean }
 export interface EntradaDeManutencao { titulo: string; cadaDias: number; subarea: string; quem: QuemFaz; ultimaVez?: string | null; tipo?: string }
+export interface EntradaDeProfissional { nome: string; funcao: FuncaoDoProfissional; lugar?: string; contato?: string; preco?: number | null }
+export interface EntradaDeServico {
+  manutencaoId: string; dia?: string; profissionalId?: string | null; titulo?: string; pedido?: string; preco?: number | null; nota?: string; referencia?: string[]; resultado?: string[];
+}
+export type MudancaDeServico = Partial<Omit<EntradaDeServico, 'manutencaoId'>>;
+const CENTAVOS_MAX = 99_999_999;
 export interface EntradaDeRotina { titulo: string; subarea: string; agenda: AgendaDaRotina; periodo?: PeriodoDaRotina | null; passos: PassoDaRotina[]; modelo?: string }
 
 const chaveValida = (dia: string) => /^\d{4}-\d{2}-\d{2}$/.test(dia);
@@ -126,6 +136,32 @@ export function createEspelhoSlice(set: StoreSet, get: StoreGet) {
     return { titulo, subarea: subareaValida(entrada.subarea), agenda: agendaLimpa(entrada.agenda), passos, periodo: entrada.periodo === 'manha' || entrada.periodo === 'noite' ? entrada.periodo : undefined };
   };
 
+  // ── profissionais e serviços ──────────────────────────────────────────────────────
+  const centavos = (valor: number | null | undefined, erro: string) => {
+    if (valor === null || valor === undefined) return undefined;
+    if (!(Number.isInteger(valor) && valor > 0 && valor <= CENTAVOS_MAX)) throw new Error(erro);
+    return valor;
+  };
+  const dadosDoProfissional = (entrada: EntradaDeProfissional) => {
+    const nome = texto(entrada.nome, 80);
+    if (!nome) throw new Error('Dê um nome ao profissional.');
+    if (!FUNCOES.some(item => item.id === entrada.funcao)) throw new Error('Escolha o que o profissional faz.');
+    return { nome, funcao: entrada.funcao, lugar: texto(entrada.lugar), contato: texto(entrada.contato), preco: centavos(entrada.preco, 'Informe um valor válido.') };
+  };
+  const fotosValidas = (fotos: readonly string[] | undefined, nome: string) => {
+    const lista = [...new Set(fotos ?? [])];
+    if (lista.length > MAX_FOTOS) throw new Error(`Até ${MAX_FOTOS} fotos de ${nome}.`);
+    if (lista.some(foto => typeof foto !== 'string' || !foto.startsWith('foto:'))) throw new Error('Foto inválida.');
+    return lista.length ? lista : undefined;
+  };
+  const dadosDoServico = (entrada: EntradaDeServico, tituloPadrao: string) => {
+    if (entrada.profissionalId) achar<Profissional>(entrada.profissionalId, 'profissional', 'Profissional não encontrado.');
+    return {
+      profissionalId: entrada.profissionalId || undefined, titulo: texto(entrada.titulo, 80) ?? tituloPadrao, pedido: texto(entrada.pedido, 400), nota: texto(entrada.nota, 200),
+      preco: centavos(entrada.preco, 'Informe um valor válido.'), referencia: fotosValidas(entrada.referencia, 'referência'), resultado: fotosValidas(entrada.resultado, 'resultado'),
+    };
+  };
+
   return {
     espelhoItens: [] as ItemDoEspelho[],
 
@@ -170,11 +206,13 @@ export function createEspelhoSlice(set: StoreSet, get: StoreGet) {
       acertarCicloDaManutencao(novo);
     },
 
-    /** Tira a manutenção. Os pontos já pagos ficam; o ciclo sai dos Ciclos. */
-    removerManutencao: (id: string) => {
+    /** Tira a manutenção e os serviços dela. Os pontos já pagos ficam; o ciclo sai dos Ciclos. Devolve as fotos para o aparelho apagar do servidor. */
+    removerManutencao: (id: string): string[] => {
       achar<Manutencao>(id, 'manutencao', 'Cuidado não encontrado.');
       encerrar(cicloDaManutencao(get().habits, id));
-      set(state => ({ espelhoItens: state.espelhoItens.filter(item => item.id !== id) }));
+      const servicos = get().espelhoItens.filter((item): item is Servico => item.kind === 'servico' && item.manutencaoId === id);
+      set(state => ({ espelhoItens: state.espelhoItens.filter(item => item.id !== id && !(item.kind === 'servico' && item.manutencaoId === id)) }));
+      return servicos.flatMap(fotosDoServico);
     },
 
     /** "Fiz": conclui o ciclo pelo motor dos Ciclos (base 5, um por dia). Devolve os pontos; fazer de novo no mesmo dia não paga. */
@@ -236,5 +274,105 @@ export function createEspelhoSlice(set: StoreSet, get: StoreGet) {
       encerrar(cicloDaRotina(get().habits, id));
       set(state => ({ espelhoItens: state.espelhoItens.filter(item => item.id !== id) }));
     },
+
+    // ── profissionais e serviços (fase 2) ─────────────────────────────────────────────
+    addProfissional: (entrada: EntradaDeProfissional): Profissional => {
+      const novo = limpo<Profissional>({ id: crypto.randomUUID(), kind: 'profissional', ...dadosDoProfissional(entrada), cadastro: hoje() });
+      guardar(novo);
+      return novo;
+    },
+
+    updateProfissional: (id: string, entrada: EntradaDeProfissional) => {
+      const atual = achar<Profissional>(id, 'profissional', 'Profissional não encontrado.');
+      trocar(limpo<Profissional>({ id, kind: 'profissional', ...dadosDoProfissional(entrada), arquivado: atual.arquivado, cadastro: atual.cadastro }));
+    },
+
+    arquivarProfissional: (id: string, arquivado: boolean) => {
+      const atual = achar<Profissional>(id, 'profissional', 'Profissional não encontrado.'), novo = { ...atual, arquivado: arquivado || undefined } as Profissional;
+      if (!arquivado) delete novo.arquivado;
+      trocar(novo);
+    },
+
+    /** Tira o profissional. Os serviços e os cuidados que apontavam para ele ficam, só sem o nome. */
+    removerProfissional: (id: string) => {
+      achar<Profissional>(id, 'profissional', 'Profissional não encontrado.');
+      set(state => ({ espelhoItens: state.espelhoItens.filter(item => item.id !== id).map(item => {
+        if ((item.kind !== 'manutencao' && item.kind !== 'servico') || item.profissionalId !== id) return item;
+        const resto = { ...item } as Partial<typeof item>; delete resto.profissionalId;
+        return resto as ItemDoEspelho;
+      }) }));
+    },
+
+    /** O profissional de sempre de um cuidado; o "Fui" já o sugere. `null` tira. */
+    definirProfissionalDaManutencao: (manutencaoId: string, profissionalId: string | null) => {
+      const atual = achar<Manutencao>(manutencaoId, 'manutencao', 'Cuidado não encontrado.');
+      if (profissionalId) achar<Profissional>(profissionalId, 'profissional', 'Profissional não encontrado.');
+      const novo = { ...atual, profissionalId: profissionalId ?? undefined } as Manutencao;
+      if (!profissionalId) delete novo.profissionalId;
+      trocar(novo);
+    },
+
+    /**
+     * O "Fui": registra o serviço de uma manutenção com profissional e conclui o ciclo dela pelo motor dos Ciclos (base 5, um por dia;
+     * um segundo serviço no mesmo dia registra e não paga de novo). Devolve o serviço e os pontos. O que foi pedido, o preço, a nota e
+     * as fotos não pagam nada.
+     */
+    registrarServico: (entrada: EntradaDeServico): { servico: Servico; pontos: number } => {
+      const manutencao = achar<Manutencao>(entrada.manutencaoId, 'manutencao', 'Cuidado não encontrado.');
+      if (manutencao.quem !== 'profissional') throw new Error('Este cuidado é feito em casa: use o "Fiz".');
+      const dia = entrada.dia ?? hoje();
+      if (!chaveValida(dia) || dia > hoje()) throw new Error('A data não pode ser no futuro.');
+      const dados = dadosDoServico(entrada, manutencao.titulo);
+      const servico = limpo<Servico>({ id: crypto.randomUUID(), kind: 'servico', manutencaoId: manutencao.id, dia, ...dados, cadastro: hoje() });
+      const pontos = get().fazerManutencao(manutencao.id, dia);
+      guardar(servico);
+      return { servico, pontos };
+    },
+
+    /** Acerta o que foi pedido, o preço, a nota ou as fotos. Devolve as fotos que saíram, para o aparelho apagar do servidor. Não paga nem muda o ciclo. */
+    updateServico: (id: string, mudanca: MudancaDeServico): string[] => {
+      const atual = achar<Servico>(id, 'servico', 'Serviço não encontrado.');
+      if (mudanca.preco !== undefined && (mudanca.preco ?? undefined) !== atual.preco && atual.noCofre) throw new Error('O valor já está no Cofre; acerte lá.');
+      const dados = dadosDoServico({
+        manutencaoId: atual.manutencaoId ?? '', profissionalId: atual.profissionalId ?? null, titulo: atual.titulo, pedido: atual.pedido, preco: atual.preco ?? null,
+        nota: atual.nota, referencia: atual.referencia, resultado: atual.resultado, ...mudanca,
+      }, atual.titulo);
+      const novo = limpo<Servico>({ ...atual, ...dados });
+      trocar(novo);
+      const ficam = new Set(fotosDoServico(novo));
+      return fotosDoServico(atual).filter(foto => !ficam.has(foto));
+    },
+
+    /** "O corte que deu certo": um por cuidado; marcar outro tira a estrela do anterior. */
+    estrelarServico: (id: string, estrela: boolean) => {
+      const atual = achar<Servico>(id, 'servico', 'Serviço não encontrado.');
+      set(state => ({ espelhoItens: state.espelhoItens.map(item => {
+        if (item.kind !== 'servico' || item.manutencaoId !== atual.manutencaoId) return item;
+        if (item.id === id) { const novo = { ...item, estrela: estrela || undefined } as Servico; if (!estrela) delete novo.estrela; return novo; }
+        if (!estrela || !item.estrela) return item;
+        const resto = { ...item } as Partial<Servico>; delete resto.estrela;
+        return resto as Servico;
+      }) }));
+    },
+
+    /** Apaga o serviço. Os pontos do "Fui" ficam (para desfazer o dia, use o histórico do cuidado). Devolve as fotos para apagar do servidor. */
+    removerServico: (id: string): string[] => {
+      const atual = achar<Servico>(id, 'servico', 'Serviço não encontrado.');
+      set(state => ({ espelhoItens: state.espelhoItens.filter(item => item.id !== id) }));
+      return fotosDoServico(atual);
+    },
+
+    /** Manda o preço do serviço ao Cofre como gasto, uma vez só (fica marcado). O Espelho não guarda soma própria. Não paga ponto. */
+    lancarServicoNoCofre: (id: string): string => {
+      const servico = achar<Servico>(id, 'servico', 'Serviço não encontrado.');
+      const valor = servico.preco ?? 0;
+      if (!(valor > 0)) throw new Error('Este serviço não tem valor.');
+      if (servico.noCofre) throw new Error('Este valor já está no Cofre.');
+      const profissional = servico.profissionalId ? get().espelhoItens.find((item): item is Profissional => item.id === servico.profissionalId && item.kind === 'profissional') : undefined;
+      const lancamento = get().anotarNoCofre({ kind: 'out', valor, dia: servico.dia, descricao: profissional ? `${servico.titulo} · ${profissional.nome}` : servico.titulo });
+      trocar({ ...servico, noCofre: lancamento.id });
+      return lancamento.id;
+    },
+
   };
 }

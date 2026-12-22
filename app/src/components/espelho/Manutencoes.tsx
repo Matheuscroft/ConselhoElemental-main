@@ -8,8 +8,10 @@ import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { catalogoVisivel, itemDoCatalogo } from '@/lib/espelho/catalogo';
 import { linhaDaLua } from '@/lib/espelho/lua';
 import { diasDaManutencao, diasDoCiclo, ofertaDeAjuste, relogioDaManutencao } from '@/lib/espelho/relogio';
-import { MAX_DIAS, MIN_DIAS, nomeDaSubarea, SUBAREAS_DO_ESPELHO, SUBAREA_CABELO, type AjustesDoEspelho, type Manutencao, type QuemFaz } from '@/lib/espelho/tipos';
+import { MAX_DIAS, MIN_DIAS, nomeDaSubarea, profissionaisDe, SUBAREAS_DO_ESPELHO, SUBAREA_CABELO, type AjustesDoEspelho, type Manutencao, type QuemFaz } from '@/lib/espelho/tipos';
 import { useAppStore } from '@/stores/appStore';
+import { useDescartarFotosDoEspelho } from './Fotos';
+import { FolhaDoServico, ServicosDaManutencao } from './Servicos';
 import '@/pages/liceu.css';
 import '@/pages/espelho.css';
 
@@ -39,7 +41,8 @@ export function Manutencoes({ ajustes }: { ajustes: AjustesDoEspelho }) {
 
 function LinhaDaManutencao({ manutencao, lua, aoEditar }: { manutencao: Manutencao; lua: boolean; aoEditar: () => void }) {
   const habits = useAppStore(state => state.habits);
-  const [outroDia, setOutroDia] = useState(false), [historico, setHistorico] = useState(false), [erro, setErro] = useState('');
+  const [outroDia, setOutroDia] = useState(false), [historico, setHistorico] = useState(false), [servico, setServico] = useState(false), [erro, setErro] = useState('');
+  const comProfissional = manutencao.quem === 'profissional';
   const hoje = dailyDateKey(new Date()), doCiclo = diasDoCiclo(habits, manutencao.id), relogio = relogioDaManutencao(manutencao, doCiclo, hoje);
   const oferta = ofertaDeAjuste(manutencao, relogio), dias = diasDaManutencao(manutencao, doCiclo).reverse();
   const daLua = manutencao.tipo === 'corte-de-cabelo' ? linhaDaLua(lua, new Date()) : null;
@@ -54,17 +57,19 @@ function LinhaDaManutencao({ manutencao, lua, aoEditar }: { manutencao: Manutenc
     </div>
     <div className="liceu-acoes">
       <button type="button" className="ds-botao" data-tipo={relogio.estado === 'atrasado' || relogio.estado === 'hoje' ? 'primario' : 'secundario'}
-        onClick={() => setErro(tentar(() => useAppStore.getState().fazerManutencao(manutencao.id)))}><Check size={16} aria-hidden="true" />Fiz hoje</button>
-      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setOutroDia(true)}>Outro dia</button>
+        onClick={() => { if (comProfissional) setServico(true); else setErro(tentar(() => useAppStore.getState().fazerManutencao(manutencao.id))); }}><Check size={16} aria-hidden="true" />{comProfissional ? 'Fui' : 'Fiz hoje'}</button>
+      {!comProfissional && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setOutroDia(true)}>Outro dia</button>}
       {dias.length > 0 && <button type="button" className="ds-botao" data-tipo="fantasma" aria-expanded={historico} onClick={() => setHistorico(!historico)}><History size={16} aria-hidden="true" />Histórico</button>}
       <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Ajustar ${manutencao.titulo}`} onClick={aoEditar}><Pencil size={16} aria-hidden="true" /></button>
     </div>
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
+    {comProfissional && <ServicosDaManutencao manutencao={manutencao} />}
     {historico && <ul className="espelho-historico" aria-label={`Histórico de ${manutencao.titulo}`}>{dias.slice(0, 12).map(dia => <li key={dia}>
       <span>{dataCurta(dia)}</span>
       {doCiclo.includes(dia) ? <button type="button" className="ds-elo" onClick={() => useAppStore.getState().desfazerManutencao(manutencao.id, dia)}>Desfazer</button> : <small>Antes do app</small>}
     </li>)}</ul>}
     {outroDia && <FolhaDeOutroDia manutencao={manutencao} aoFechar={() => setOutroDia(false)} />}
+    {servico && <FolhaDoServico manutencao={manutencao} aoFechar={() => setServico(false)} />}
   </div>;
 }
 
@@ -87,13 +92,15 @@ const QUEM: ReadonlyArray<{ id: QuemFaz; rotulo: string }> = [{ id: 'casa', rotu
 
 /** Novo cuidado (do catálogo ou da pessoa) ou o ajuste de um que existe: nome, "a cada N dias", quem faz e a última vez. */
 function FolhaDaManutencao({ manutencao, ajustes, aoFechar }: { manutencao: Manutencao | null; ajustes: AjustesDoEspelho; aoFechar: () => void }) {
-  const itens = useAppStore(state => state.espelhoItens);
+  const itens = useAppStore(state => state.espelhoItens), descartar = useDescartarFotosDoEspelho();
   const jaTem = new Set(itens.filter((item): item is Manutencao => item.kind === 'manutencao' && !item.arquivado).map(item => item.tipo));
   const sugestoes = catalogoVisivel(ajustes.interruptores).filter(item => !jaTem.has(item.id));
   const [tipo, setTipo] = useState(manutencao?.tipo ?? (sugestoes[0]?.id ?? 'outra'));
   const inicial = manutencao ?? (itemDoCatalogo(tipo) ? { titulo: itemDoCatalogo(tipo)!.titulo, cadaDias: itemDoCatalogo(tipo)!.cadaDias, subarea: itemDoCatalogo(tipo)!.subarea, quem: itemDoCatalogo(tipo)!.quem, ultimaVez: undefined } : null);
   const [titulo, setTitulo] = useState(inicial?.titulo ?? ''), [cada, setCada] = useState(String(inicial?.cadaDias ?? 30)), [subarea, setSubarea] = useState(inicial?.subarea ?? SUBAREA_CABELO);
   const [quem, setQuem] = useState<QuemFaz>(inicial?.quem ?? 'casa'), [ultima, setUltima] = useState(manutencao?.ultimaVez ?? ''), [erro, setErro] = useState('');
+  const [profissional, setProfissional] = useState(manutencao?.profissionalId ?? 'nenhum');
+  const profissionais = profissionaisDe(itens).filter(item => !item.arquivado || item.id === manutencao?.profissionalId);
   const escolher = (id: string) => {
     const item = itemDoCatalogo(id);
     setTipo(id);
@@ -102,7 +109,9 @@ function FolhaDaManutencao({ manutencao, ajustes, aoFechar }: { manutencao: Manu
   const salvar = () => {
     const falha = tentar(() => {
       const entrada = { titulo, cadaDias: Number(cada), subarea, quem, ultimaVez: ultima || null, tipo: manutencao?.tipo ?? tipo };
-      if (manutencao) useAppStore.getState().updateManutencao(manutencao.id, entrada); else useAppStore.getState().addManutencao(entrada);
+      const salva = manutencao ? (useAppStore.getState().updateManutencao(manutencao.id, entrada), manutencao) : useAppStore.getState().addManutencao(entrada);
+      const escolhido = quem === 'profissional' && profissional !== 'nenhum' ? profissional : null;
+      if (escolhido !== (salva.profissionalId ?? null)) useAppStore.getState().definirProfissionalDaManutencao(salva.id, escolhido);
     });
     setErro(falha);
     if (!falha) aoFechar();
@@ -122,13 +131,18 @@ function FolhaDaManutencao({ manutencao, ajustes, aoFechar }: { manutencao: Manu
           <div className="ds-fichas ds-fichas--linha" role="radiogroup" aria-label="Quem faz">
             {QUEM.map(opcao => <button key={opcao.id} type="button" role="radio" aria-checked={quem === opcao.id} onClick={() => setQuem(opcao.id)}>{opcao.rotulo}</button>)}
           </div></fieldset>
+        {quem === 'profissional' && <label className="ds-campo"><span>Profissional de sempre</span><Seletor rotulo="Profissional de sempre" value={profissional} onChange={setProfissional}
+          opcoes={[{ valor: 'nenhum', rotulo: 'Nenhum por enquanto' }, ...profissionais.map(item => ({ valor: item.id, rotulo: item.nome }))]} /><small>Cadastre na aba Profissionais. O "Fui" já sugere este.</small></label>}
         {(manutencao ? manutencao.tipo === 'outra' : tipo === 'outra') && <label className="ds-campo"><span>Onde fica</span><Seletor rotulo="Onde fica" value={subarea} onChange={setSubarea} opcoes={SUBAREAS_DO_ESPELHO.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>}
         <label className="ds-campo"><span>Última vez (opcional)</span><CampoDeData rotulo="Última vez" value={ultima} max={dailyDateKey(new Date())} vazio="Não sei" onChange={setUltima} /><small>Se já fez antes de usar o app. Não paga pontos; só acerta o relógio.</small></label>
         {erro && <p className="liceu-erro" role="alert">{erro}</p>}
         <div className="liceu-acoes">
           <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>
           {manutencao && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { useAppStore.getState().arquivarManutencao(manutencao.id, true); aoFechar(); }}><Archive size={16} aria-hidden="true" />Arquivar</button>}
-          {manutencao && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { useAppStore.getState().removerManutencao(manutencao.id); aoFechar(); }}><Trash2 size={16} aria-hidden="true" />Tirar o cuidado</button>}
+          {manutencao && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => {
+            if (!window.confirm('Tirar este cuidado e os serviços dele, com as fotos? Os pontos já pagos ficam.')) return;
+            descartar(useAppStore.getState().removerManutencao(manutencao.id)); aoFechar();
+          }}><Trash2 size={16} aria-hidden="true" />Tirar o cuidado</button>}
         </div>
       </form>
     </SheetContent>
