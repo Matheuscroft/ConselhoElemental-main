@@ -124,12 +124,59 @@ Uma meta de horas por noite (decisão 8). A faixa permitida vem da idade, pela d
 - A meta e a escolha de estar nos Ciclos ficam na configuração do módulo no progresso, como a Botica em `user.botica`.
 - Dado sensível (saúde, pela LGPD): apagar todos os registros, exportar em CSV ou JSON só por ação da pessoa, a nota nunca aparece em notificação.
 
+## Sonhos (fase 2, construída em 22/12/2026)
+
+Matheus (22/12/2026): o sonho faz parte do sono e é místico, então tem de estar **evidente** no módulo, com recados, como parte do lado místico do app. Entra como a **fase 2**, antes da importação do Samsung Health. Pontos decididos por Matheus em 22/12/2026. Construída na branch `feat/sonhos`, ainda sem publicar; o que saiu diferente do rascunho está em "Como ficou", abaixo.
+
+### Desenho
+
+- **Terceira aba** da tela `/repouso`, ao lado de Noite e Histórico: **Sonhos**. O atalho nos Pilares e no Mais passa a dizer "Sono e sonhos".
+- **Ao salvar a noite**, a tela pergunta "Sonhou com algo?" e abre a anotação, quando o sonho ainda está fresco.
+- **Registro:** texto livre, etiquetas (lugar, quem apareceu, tom: bom, estranho, pesadelo) e dois selos opcionais, **lúcido** e **recorrente**. O app não interpreta nem diagnostica.
+- **Sonho sem noite** (acordou de madrugada e anotou): vale como registro avulso naquele dia.
+- **Dados:** o mesmo `sleep_entries`, com `tipo: 'sonho'`; sem tabela nova e sem migração. O sonho se liga à noite do mesmo dia.
+- **Luas do mês:** o dia com sonho anotado ganha uma marca, com a fase da lua da noite.
+- **Cruzamentos** (Maré, noites curtas e pesadelos) só com o mínimo de 3 dias de cada lado e a ressalva de coincidência.
+- **Privacidade:** o texto do sonho nunca sai do módulo (nem em cartão do Santuário, nem em recado, nem em notificação); entra em "Apagar todos os registros" e só vai para o arquivo exportado se a pessoa marcar.
+
+### Como ficou
+
+- **Marca nas luas do mês:** uma estrela no dia com sonho anotado e um círculo no dia em que a pessoa tentou lembrar. **A fase da lua da noite não entrou** (o app não tem esse cálculo para o Repouso; fica para a fase 3, junto dos padrões).
+- **Cruzamentos** com Maré e noites curtas **não entraram**: ficam para a fase 3, com o mínimo de 3 dias de cada lado.
+- **Sonho avulso:** o registro tem o dia em que a pessoa acordou, com ou sem noite registrada; vários sonhos no mesmo dia valem um só ponto.
+- **Tentativa ("não lembro"):** uma por dia, guardada como `sonho.lembrou: false`; some sozinha quando um sonho com texto entra no mesmo dia. Dá para marcá-la na aba Sonhos e na pergunta que aparece ao guardar a noite.
+- **Ciclo:** "Anotar o sonho" (Espiritualidade › Autoconhecimento, Água, +5), ligado e desligado nos ajustes do Repouso e nos Ciclos, fora da Harmonia do dia. Só um sonho com texto, do próprio dia, conclui o ciclo, venha o pedido de onde vier.
+- **Dados:** a mesma tabela `sleep_entries`, sem migração. Nenhuma parte do módulo que lê noites e cochilos passou a ver o sonho.
+
+### Recados (ADR-023)
+
+Calculados e em tom de convite, com texto sempre genérico, que nunca cita o sonho:
+
+1. De manhã, havendo noite registrada ou vela apagada e nenhum sonho anotado: "Anotou o sonho? Ele escapa rápido."
+2. À noite, na hora de dormir: convite a acender a vela (usa o lembrete de dormir que já existe).
+3. "O diário de sonhos está quieto": **só para quem já guardou 3 sonhos e parou há 14 dias**, e dispensar esconde por 30 dias. Isso troca o "desligado por padrão" do rascunho: o recado só chega a quem já usa o diário, então não vira cobrança para quem nunca o abriu.
+
+O segundo recado (à noite) **não foi feito**: o lembrete de dormir do Repouso já cobre a hora de acender a vela, e um recado diário de noite viraria cobrança. O "Não lembro" do recado da manhã fica na aba que o recado abre.
+
+### Pontos (decisão de Matheus, 22/12/2026)
+
+Salvar um sonho **vale 5 de Água**, e "não lembro" **não pontua**, mas fica marcado como tentativa.
+
+- **Ciclo opcional "Anotar o sonho"**, de base comum **5 de Água**, uma vez por dia, que se conclui sozinho ao salvar o primeiro sonho do dia. Fora da Harmonia do dia (como o Sono da noite), com marcos e Faísca de Fogo comuns, sem Prana; sem o ciclo nos Ciclos, não há pontos.
+- **Área e elemento:** o elemento vem da área do ciclo. Escolha minha, a conferir: **Espiritualidade › Autoconhecimento**, que já é Água. A área Sono & Recuperação é Terra e daria Terra.
+- **"Não lembro do sonho":** um toque, sem texto, marca o dia com `lembrou: false`. Não conclui o ciclo e não paga. Aparece no histórico e nas luas do mês com uma marca própria ("tentou lembrar"), e conta como tentativa nos padrões, nunca como sonho.
+- **O que conta como sonho:** o registro precisa de **texto** (só etiqueta não basta), para o ponto não virar um toque vazio. Escolha minha, a conferir.
+- **Dia com os dois:** se houver "não lembro" e depois um sonho com texto no mesmo dia, vale o sonho e o ciclo se conclui. Editar um sonho para tirar o texto, ou apagá-lo, desfaz a conclusão.
+- **Recado da manhã** ("Anotou o sonho?") oferece também "Não lembro", que registra a tentativa.
+- **Risco a pesar:** pontuar pode estimular sonho que não houve. O limite de uma vez por dia e o texto obrigatório reduzem isso; o "não lembro" sem pontos ajuda a manter o hábito honesto.
+
 ## Fases
 
 1. **Base, manual:** tabela, registro da noite e do cochilo, meta, ciclo "Sono da noite" com os pontos de Terra ao bater a meta, tela `/sono` com faixa de dias, semana, noites abaixo da meta e o cartão explicativo, cartão no Santuário e nos Ciclos, testes.
-2. **Importação e padrões:** importação do Samsung Health; mês; regularidade (variação da hora de dormir e de acordar); cruzamentos com Maré, Treino, Ofício (fecha o L.4) e Hidratação, com o mínimo de 3 dias de cada lado e a ressalva de coincidência, como nos outros módulos; exportar.
-3. **Em aberto, sem data:** app nativo com leitura automática do Health Connect e do Apple Saúde. Decisão de produto à parte.
-4. **Depois, com o Prana (D.5):** recuperação do Prana pelo sono, regra de Matheus.
+2. **Sonhos:** a aba, o registro, o "não lembro", os recados e o ciclo de Água com 5 pontos (seção Sonhos acima).
+3. **Importação e padrões:** importação do Samsung Health; mês; regularidade (variação da hora de dormir e de acordar); cruzamentos com Maré, Treino, Ofício (fecha o L.4) e Hidratação, com o mínimo de 3 dias de cada lado e a ressalva de coincidência, como nos outros módulos; exportar.
+4. **Em aberto, sem data:** app nativo com leitura automática do Health Connect e do Apple Saúde. Decisão de produto à parte.
+5. **Depois, com o Prana (D.5):** recuperação do Prana pelo sono, regra de Matheus.
 
 ## Perguntas em aberto para Matheus
 

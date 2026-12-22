@@ -25,6 +25,7 @@ import type { Ligacao } from '@/lib/metas-do-ceu/contagem';
 import type { EntradaLivro, FocoDaLeitura, Livro, PlanoDeLeitura } from '@/lib/leitura/livros';
 import type { EntradaMare, RegistroMare } from '@/lib/mare/registros';
 import type { EntradaDeSono, RegistroDeSono, RepousoSettings } from '@/lib/repouso/noites';
+import type { EntradaDeSonho } from '@/lib/repouso/sonhos';
 import type { Alimento, EntradaDeAlimento } from '@/lib/alimentacao/alimentos';
 import type { AlimentacaoSettings, Lancamento, Quantidade, Refeicao } from '@/lib/alimentacao/dia';
 import type { EntradaDeReceita } from '@/lib/alimentacao/receitas';
@@ -629,6 +630,11 @@ export interface AppState {
   setMetaDoSono: (minutos: number) => void;
   putRepousoInCycles: () => Habit;
   takeRepousoOutOfCycles: () => void;
+  addSonho: (entrada: EntradaDeSonho) => RegistroDeSono;
+  updateSonho: (id: string, entrada: Omit<EntradaDeSonho, 'dia'>) => RegistroDeSono;
+  marcarNaoLembro: (dia: string) => RegistroDeSono | null;
+  putSonhosInCycles: () => Habit;
+  takeSonhosOutOfCycles: () => void;
 
   // ========== MARÉ (src/stores/app/mare.ts) ==========
   mares: RegistroMare[];
