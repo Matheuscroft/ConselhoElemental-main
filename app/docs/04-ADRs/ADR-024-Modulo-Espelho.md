@@ -1,7 +1,7 @@
 ---
 title: "ADR-024: Módulo Espelho (aparência e cuidado pessoal)"
 date: "2026-12-20"
-status: "Aceito — Matheus, 20/12/2026: nome Espelho (o editor do mago passa a ser Camarim, 21/12/2026), área nova Terra › Cuidado pessoal, pontuação proposta, fase 1 com manutenções e rotinas, Lua desligada por padrão, guarda-roupa dentro do módulo. Fase 1 construída na branch feat/espelho em 21/12/2026 (ver "Fase 1, como foi construída"); o SQL da fase 1 ainda passa por ele"
+status: "Aceito — Matheus, 20/12/2026: nome Espelho (o editor do mago passa a ser Camarim, 21/12/2026), área nova Terra › Cuidado pessoal, pontuação proposta, fase 1 com manutenções e rotinas, Lua desligada por padrão, guarda-roupa dentro do módulo. Fase 1 publicada em 22/12/2026 (ver "Fase 1, como foi construída"); SQL sync_espelho aprovado por ele e aplicado em 22/12/2026."
 ---
 
 # ADR-024: Módulo Espelho (aparência e cuidado pessoal)
@@ -211,7 +211,7 @@ O que o código fez diferente ou além do texto acima; onde divergiu, vale o có
 - **Rotina:** ciclo `espelho-rotina-<id>` com passos (`childHabits`, 1 ponto cada, com o tempo previsto), pela régua dos Ciclos, sem regra de pontos própria. Como em qualquer ciclo com passos, a subárea mora nos passos (o pai fica sem subárea) e o tempo do pai é a soma dos passos. Os passos se ajustam em Ciclos; o Espelho edita nome, subárea, dias e parte do dia. Modelos: Pele manhã, Pele noite, Banho, Cabelo da semana (domingo) e Barba de todo dia; textos propostos para Matheus conferir.
 - **Lua:** ajuste desligado por padrão; liga uma linha de tradição popular no corte de cabelo (quatro quartos, pela longitude da Lua que a Astrologia calcula). Nunca entra no relógio nem no ciclo.
 - **Cartão no Santuário:** a próxima manutenção; o produto mais perto de acabar entra com a prateleira (fase 3). Em Ciclos, a manutenção mostra o relógio.
-- **Glifo e sigilo:** provisórios (espelho de mão); o desenho final é do Fábio.
+- **Glifo:** provisório (espelho de mão); o desenho final é do Fábio. O sigilo `espelho` já existia na `main` (desenho definitivo) e foi mantido.
 - **Ficou para depois:** recados do Espelho (catálogo do [ADR-023](ADR-023-Recados-do-Santuario.md)), serviços e fotos, prateleira, guarda-roupa e fotos de progresso.
 
 ## Fases
