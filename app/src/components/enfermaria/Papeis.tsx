@@ -23,7 +23,7 @@ import type { Habit } from '@/types';
 import { useAppStore } from '@/stores/appStore';
 import { useAbrirJanela, useDescartarArquivos, useEnfermaria } from './comum';
 import { EscolherEspecialidade, EscolherProfissional, alternarEm } from './Formularios';
-import { Erro, Escolha, IconeDoTipo } from './Pecas';
+import { Erro, Escolha, IconeDoTipo, Secao } from './Pecas';
 import { Pergaminho } from './Pergaminho';
 import { ReciboDoMedico } from './ReciboDoMedico';
 
@@ -182,11 +182,9 @@ function LinhaDeReceita({ receita }: { receita: Receita }) {
 export function ReceitasDoProblema({ problemaId }: { problemaId: string }) {
   const { registros } = useEnfermaria(), abrir = useAbrirJanela();
   const lista = receitasOrdenadas(registros).filter(r => r.problemas.includes(problemaId));
-  return <section className="ds-moldura enf-secao">
-    <h2 className="ds-titulo-ornado">Receitas</h2><div className="enf-acao"><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'receita', problemaId })}>Nova receita</button></div>
-    {lista.length ? <ul className="enf-lista enf-pergaminhos">{lista.map(r => <LinhaDeReceita key={r.id} receita={r} />)}</ul>
-      : <p className="enf-nota">Receitas deste problema, com os itens {DA_BOTICA} que nasceram delas.</p>}
-  </section>;
+  return <Secao titulo="Receitas" acao="Nova receita" aoAgir={() => abrir({ tipo: 'receita', problemaId })} vazio={!lista.length && <>Receitas deste problema, com os itens {DA_BOTICA} que nasceram delas.</>}>
+    <ul className="enf-lista enf-pergaminhos">{lista.map(r => <LinhaDeReceita key={r.id} receita={r} />)}</ul>
+  </Secao>;
 }
 
 /**
@@ -198,9 +196,9 @@ export function TratamentoDoProblema({ problemaId }: { problemaId: string }) {
   const problema = problemasDe(itens).find(p => p.id === problemaId);
   if (!problema) return null;
   const { elixires, ciclos } = tratamentoDoProblema(problema, registros, botica, habits as unknown as Habit[], hoje);
-  return <section className="ds-moldura enf-secao">
-    <h2 className="ds-titulo-ornado">Tratamento</h2><div className="enf-acao"><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'tratamento', problemaId })}>Ligar</button></div>
-    {elixires.length + ciclos.length === 0 ? <p className="enf-nota">Ligue os remédios {DA_BOTICA} e os ciclos que fazem parte do cuidado, como o exercício em casa. Cada um continua valendo como sempre.</p> : <ul className="enf-lista">
+  return <Secao titulo="Tratamento" acao="Ligar remédio ou ciclo" aoAgir={() => abrir({ tipo: 'tratamento', problemaId })}
+    vazio={elixires.length + ciclos.length === 0 && <>Os remédios {DA_BOTICA} e os ciclos que fazem parte do cuidado, como o exercício em casa. Cada um continua valendo como sempre.</>}>
+    <ul className="enf-lista">
       {elixires.map(e => <li key={`e:${e.id}`}><Link className="enf-item" to="/botica">
         <span className="enf-icone-tipo" aria-hidden="true"><Pill size={18} /></span>
         <span><strong>{e.nome}</strong><small>{e.receita ? `Da receita de ${quando(e.receita, hoje)}` : 'Ligado ao problema'}</small></span>
@@ -209,8 +207,8 @@ export function TratamentoDoProblema({ problemaId }: { problemaId: string }) {
         <span className="enf-icone-tipo" aria-hidden="true"><Repeat2 size={18} /></span>
         <span><strong>{c.titulo}</strong><small>Ciclo</small></span>
       </Link></li>)}
-    </ul>}
-  </section>;
+    </ul>
+  </Secao>;
 }
 
 /** Ligar e soltar itens dos Elixires e ciclos de um problema. Os itens que vêm de receitas se mudam na receita. */
@@ -242,21 +240,18 @@ export function Papeis() {
   const estado = useEnfermaria(), abrir = useAbrirJanela();
   const receitas = receitasOrdenadas(estado.registros), exames = examesNosPapeis(estado);
   return <>
-    <section className="ds-moldura enf-secao">
-      <h2 className="ds-titulo-ornado">Receitas</h2><div className="enf-acao"><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'receita' })}>Nova receita</button></div>
-      {receitas.length ? <ul className="enf-lista enf-pergaminhos">{receitas.map(r => <LinhaDeReceita key={r.id} receita={r} />)}</ul>
-        : <p className="enf-nota">Guarde a receita com a foto ou o PDF e ligue os remédios que já estão {NA_BOTICA}.</p>}
-    </section>
-    <section className="ds-moldura enf-secao">
-      <h2 className="ds-titulo-ornado">Exames</h2><div className="enf-acao"><button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'atendimento', tipoDeAtendimento: 'exame' })}>Novo exame</button></div>
-      {exames.length ? <ul className="enf-lista">{exames.map(({ exame, situacao }) => <li key={exame.id}>
+    <Secao titulo="Receitas" acao="Nova receita" aoAgir={() => abrir({ tipo: 'receita' })} vazio={!receitas.length && <>Guarde a receita com a foto ou o PDF e ligue os remédios que já estão {NA_BOTICA}.</>}>
+      <ul className="enf-lista enf-pergaminhos">{receitas.map(r => <LinhaDeReceita key={r.id} receita={r} />)}</ul>
+    </Secao>
+    <Secao titulo="Exames" acao="Novo exame" aoAgir={() => abrir({ tipo: 'atendimento', tipoDeAtendimento: 'exame' })} vazio={!exames.length && 'Os exames marcados na Agenda aparecem aqui. Depois de feitos, guarde o resultado em texto, foto ou PDF.'}>
+      <ul className="enf-lista">{exames.map(({ exame, situacao }) => <li key={exame.id}>
         <button type="button" className="enf-item" onClick={() => abrir(situacao === 'feito' || situacao === 'com_resultado' ? { tipo: 'resultado', id: exame.id } : { tipo: 'atendimento', id: exame.id })}>
           <IconeDoTipo tipo="exame" />
-          <span><strong>{exame.exame ?? tituloDoAtendimento(exame)}</strong><small>{NOMES_DO_EXAME[situacao]}{situacao === 'feito' ? ' · tocar para guardar' : ''}</small></span>
-          <em>{exame.dia ? quando(exame.dia, estado.hoje) : ''}{exame.arquivos?.length ? <small><Paperclip size={12} aria-label="com arquivo" /></small> : null}</em>
+          <span><strong>{exame.exame ?? tituloDoAtendimento(exame)}</strong>{exame.dia && <small className="enf-quando">{quando(exame.dia, estado.hoje)}</small>}<small>{NOMES_DO_EXAME[situacao]}{situacao === 'feito' ? ' · tocar para guardar o resultado' : ''}</small></span>
+          {exame.arquivos?.length ? <em><Paperclip size={16} aria-label="com arquivo" /></em> : null}
         </button>
-      </li>)}</ul> : <p className="enf-nota">Os exames marcados na Agenda aparecem aqui. Depois de feitos, guarde o resultado em texto, foto ou PDF.</p>}
-    </section>
+      </li>)}</ul>
+    </Secao>
     <ResumoParaMedico />
   </>;
 }

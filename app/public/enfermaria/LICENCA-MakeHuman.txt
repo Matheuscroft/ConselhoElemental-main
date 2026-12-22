@@ -1,0 +1,6 @@
+O corpo humano da Enfermaria (malha.bin, neutro.bin, feminino.bin e masculino.bin) foi gerado por scripts/gerar-corpo.mjs a partir
+da malha-base hm08, das formas e dos pesos do projeto MakeHuman, liberados em CC0 1.0 (domínio público) em setembro de 2020.
+
+Titulares na data da liberação: Data Collection AB, Joel Palmius e Jonas Hauquier.
+Projeto: http://www.makehumancommunity.org
+Licença: https://creativecommons.org/publicdomain/zero/1.0/

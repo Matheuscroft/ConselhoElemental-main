@@ -1,5 +1,5 @@
-import { ArrowLeft, CalendarPlus, HeartPulse, UserRound } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowLeft, CalendarPlus, HeartPulse, UserRound, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { areaHref } from '@/components/elemental/navigation';
 import { AppLayout } from '@/components/layout';
@@ -9,7 +9,7 @@ import { SeuCorpo } from '@/components/enfermaria/CorpoDeCadaUm';
 import { TextoDePrivacidade } from '@/components/enfermaria/Formularios';
 import { Janelas } from '@/components/enfermaria/Janelas';
 import { Papeis } from '@/components/enfermaria/Papeis';
-import { Convite, FoiAoAtendimento, IconeDoTipo, ItemDeAtendimento, Selo, TemRetorno } from '@/components/enfermaria/Pecas';
+import { Convite, FoiAoAtendimento, IconeDoTipo, ItemDeAtendimento, Secao, Selo, TemRetorno } from '@/components/enfermaria/Pecas';
 import { enderecoDoProblema, marcarAvisoLido, useAbrirJanela, useAvisoLido, useEnfermaria } from '@/components/enfermaria/comum';
 import { especialidade, nomeDoLocal } from '@/lib/enfermaria/corpo';
 import { ausencias } from '@/lib/enfermaria/corpo-de-cada-um';
@@ -36,11 +36,11 @@ function ListaAMarcar({ lista }: { lista: AMarcar[] }) {
     texto: 'Ele sai da lista para marcar. Não dá para desfazer.',
     aoConfirmar: () => useAppStore.getState().apagarAtendimentoDaEnfermaria(id),
   });
-  return <ul className="enf-lista">{lista.map(({ atendimento: a, emDias }) => <li key={a.id} className="enf-linha">
+  return <ul className="enf-lista">{lista.map(({ atendimento: a, emDias }) => <li key={a.id} className="enf-linha enf-a-marcar">
     <IconeDoTipo tipo={a.tipo} />
-    <span>{tituloDoAtendimento(a)}<small>{[especialidade(a.especialidade)?.nome, emDias === undefined ? 'sem prazo' : emDias < 0 ? 'o prazo passou' : emDias === 0 ? 'prazo hoje' : `prazo em ${emDias} ${emDias === 1 ? 'dia' : 'dias'}`].filter(Boolean).join(' · ')}</small></span>
-    <button type="button" className="ds-elo" aria-label={`Marcar o dia: ${tituloDoAtendimento(a)}`} onClick={() => abrir({ tipo: 'atendimento', id: a.id })}>Marcar</button>
-    <button type="button" className="ds-elo" aria-label={`Dispensar: ${tituloDoAtendimento(a)}`} onClick={() => dispensar(a.id, tituloDoAtendimento(a))}>Dispensar</button>
+    <span>{tituloDoAtendimento(a)}<small className="enf-quando">{emDias === undefined ? 'Sem prazo' : emDias < 0 ? 'O prazo passou' : emDias === 0 ? 'Prazo hoje' : `Prazo em ${emDias} ${emDias === 1 ? 'dia' : 'dias'}`}</small>{a.especialidade && <small>{especialidade(a.especialidade)?.nome}</small>}</span>
+    <button type="button" className="ds-botao enf-curto" data-tipo="secundario" aria-label={`Marcar o dia: ${tituloDoAtendimento(a)}`} onClick={() => abrir({ tipo: 'atendimento', id: a.id })}>Marcar</button>
+    <button type="button" className="ds-botao" data-tipo="fantasma" data-icone="" aria-label={`Dispensar: ${tituloDoAtendimento(a)}`} onClick={() => dispensar(a.id, tituloDoAtendimento(a))}><X size={18} aria-hidden="true" /></button>
   </li>)}</ul>;
 }
 
@@ -53,17 +53,19 @@ function LinhaDeProblema({ problema }: { problema: Problema }) {
 
 function Corpo() {
   const estado = useEnfermaria(), abrir = useAbrirJanela();
-  const problemas = problemasDe(estado.itens), abertos = emAberto(problemas), resolvidos = problemas.filter(p => p.situacao === 'resolvido');
-  const retornos = aMarcarPerto(estado, estado.hoje);
+  const problemas = useMemo(() => problemasDe(estado.itens), [estado.itens]), ausentes = useMemo(() => ausencias(estado.itens), [estado.itens]), abertos = emAberto(problemas), resolvidos = problemas.filter(p => p.situacao === 'resolvido');
+  const retornos = aMarcarPerto(estado, estado.hoje), proximo = proximos(estado, estado.hoje)[0];
   return <>
     <Perguntas />
-    {retornos.length > 0 && <section className="ds-moldura enf-secao"><h2 className="ds-titulo-ornado">Para marcar</h2><ListaAMarcar lista={retornos} /></section>}
-    <Boneco problemas={problemas} ausentes={ausencias(estado.itens)} aoTocar={local => abrir({ tipo: 'parte', local })} />
-    <SeuCorpo />
-    {abertos.length ? <section className="ds-moldura enf-secao">
-      <h2 className="ds-titulo-ornado">Em aberto</h2><div className="enf-acao"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'problema' })}>Novo problema</button></div>
+    <Boneco problemas={problemas} ausentes={ausentes} aoAbrir={local => abrir({ tipo: 'parte', local })} aoRegistrar={local => abrir({ tipo: 'problema', local })} />
+    {(proximo || retornos.length > 0) && <section className="ds-moldura enf-secao"><h2 className="ds-titulo-ornado">A seguir</h2>
+      {proximo && <ul className="enf-lista"><ItemDeAtendimento atendimento={proximo.atendimento} dia={proximo.dia} hora={proximo.hora} /></ul>}
+      {retornos.length > 0 && <ListaAMarcar lista={retornos} />}
+    </section>}
+    {abertos.length ? <Secao titulo="Em aberto" acao="Novo problema" aoAgir={() => abrir({ tipo: 'problema' })}>
       <ul className="enf-lista">{abertos.map(p => <LinhaDeProblema key={p.id} problema={p} />)}</ul>
-    </section> : <Convite icone={<HeartPulse size={22} />} texto="Nada em aberto. Toque numa parte do boneco para registrar uma dor, uma lesão ou algo em tratamento." acao="Novo problema" aoAgir={() => abrir({ tipo: 'problema' })} />}
+    </Secao> : <Convite icone={<HeartPulse size={22} />} texto="Nada em aberto. Toque numa parte do corpo para registrar uma dor, uma lesão ou algo em tratamento." acao="Novo problema" aoAgir={() => abrir({ tipo: 'problema' })} />}
+    <SeuCorpo />
     {resolvidos.length > 0 && <details className="ds-moldura enf-secao"><summary>Resolvidos ({resolvidos.length})</summary>
       <ul className="enf-lista">{resolvidos.map(p => <LinhaDeProblema key={p.id} problema={p} />)}</ul>
     </details>}
@@ -86,12 +88,11 @@ function Agenda() {
       <ol className="enf-lista">{passado.map(p => <ItemDeAtendimento key={`${p.atendimento.id}:${p.dia}`} atendimento={p.atendimento} dia={p.dia} situacao={p.situacao} />)}</ol>
     </details>}
     {profissionais.length === 0 ? <section className="ds-moldura enf-secao"><h2 className="ds-titulo-ornado">Profissionais</h2><Convite icone={<UserRound size={22} />} texto="Quem cuida de você: médicos, fisioterapeutas, dentistas, clínicas." acao="Novo profissional" aoAgir={() => abrir({ tipo: 'profissional' })} /></section>
-    : <section className="ds-moldura enf-secao">
-      <h2 className="ds-titulo-ornado">Profissionais</h2><div className="enf-acao"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'profissional' })}>Novo</button></div>
-      {profissionais.length ? <ul className="enf-lista">{profissionais.map(p => <li key={p.id}><button type="button" className="enf-item" onClick={() => abrir({ tipo: 'profissional', id: p.id })}>
+    : <Secao titulo="Profissionais" acao="Novo profissional" aoAgir={() => abrir({ tipo: 'profissional' })}>
+      <ul className="enf-lista">{profissionais.map(p => <li key={p.id}><button type="button" className="enf-item" onClick={() => abrir({ tipo: 'profissional', id: p.id })}>
         <span><strong>{p.nome}</strong><small>{[especialidade(p.especialidade)?.nome, p.local, p.telefone].filter(Boolean).join(' · ')}</small></span>
-      </button></li>)}</ul> : null}
-    </section>}
+      </button></li>)}</ul>
+    </Secao>}
   </>;
 }
 

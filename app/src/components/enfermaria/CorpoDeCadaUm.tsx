@@ -56,7 +56,7 @@ export function FormDoCorpo({ local, aoSalvar }: { local: Local; aoSalvar: () =>
     <p className="enf-nota">Cada corpo é de um jeito. O app não pergunta o motivo, e nada disto vira ponto.</p>
     {podeFaltar && <>
       <Escolha legenda={nomeDoLocal(local)} marcadas={[como]} opcoes={COMO.map(c => ({ id: c.id, nome: c.nome }))} aoAlternar={id => setComo(id as typeof como)} />
-      {como !== 'tem' && <p className="enf-nota">Vale para {nomeDaAusencia({ comeca: local }).toLowerCase()}. {como === 'sem' ? 'O boneco deixa de desenhar essa parte.' : 'O boneco mostra a prótese.'}</p>}
+      {como !== 'tem' && <p className="enf-nota">Vale para {nomeDaAusencia({ comeca: local }).toLowerCase()}. {como === 'sem' ? 'O corpo deixa de desenhar essa parte.' : 'O corpo mostra a prótese.'}</p>}
       {como !== 'tem' && <label className="ds-campo"><span>Desde (mês e ano, se quiser)</span><CampoDeMes rotulo="Desde (mês e ano, se quiser)" max={hoje.slice(0, 7)} value={desde.length === 7 ? desde : ''} onChange={setDesde} /></label>}
     </>}
     {orgaos.length > 0 && <Escolha legenda="Órgãos retirados" varias marcadas={retirados.map(o => o.id)} opcoes={orgaos.map(o => ({ id: o.id, nome: o.nome }))} aoAlternar={id => alternar(id as OrgaoId)} />}
@@ -68,7 +68,7 @@ export function FormDoCorpo({ local, aoSalvar }: { local: Local; aoSalvar: () =>
   </form>;
 }
 
-/** Abaixo do boneco: as partes ausentes, as próteses e os órgãos retirados. */
+/** Abaixo do corpo: as partes ausentes, as próteses e os órgãos retirados. */
 export function SeuCorpo() {
   const { itens } = useEnfermaria(), abrir = useAbrirJanela();
   const linhas = resumoDoCorpo(itens);

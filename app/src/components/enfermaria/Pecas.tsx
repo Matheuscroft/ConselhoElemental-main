@@ -1,8 +1,8 @@
-import { Check, Stethoscope, Syringe, Activity, Siren, ClipboardList, Undo2 } from 'lucide-react';
+import { Check, Plus, Stethoscope, Syringe, Activity, Siren, ClipboardList, Undo2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { especialidade } from '@/lib/enfermaria/corpo';
 import { quando, tituloDoAtendimento, type Compromisso } from '@/lib/enfermaria/regras';
-import { TIPOS_DE_ATENDIMENTO, nomeDaSituacao, profissionaisDe, type Atendimento, type SituacaoDoAtendimento, type SituacaoDoProblema, type TipoDeAtendimento } from '@/lib/enfermaria/tipos';
+import { SITUACOES, TIPOS_DE_ATENDIMENTO, nomeDaSituacao, profissionaisDe, type Atendimento, type SituacaoDoAtendimento, type SituacaoDoProblema, type TipoDeAtendimento } from '@/lib/enfermaria/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { Amostra } from './Boneco';
 import { useAbrirJanela, useEnfermaria } from './comum';
@@ -36,6 +36,18 @@ export function Convite({ icone, texto, acao, aoAgir }: { icone: ReactNode; text
   </div>;
 }
 
+/** Uma parte da tela: o título, o que há nela e, no fim, o botão que soma mais um. Vazia, uma frase diz para que serve. */
+export function Secao({ titulo, acao, aoAgir, vazio, children }: { titulo: string; acao: string; aoAgir: () => void; /** Quando ainda não há nada. */ vazio?: ReactNode; children?: ReactNode }) {
+  return <section className="ds-moldura enf-secao">
+    <h2 className="ds-titulo-ornado">{titulo}</h2>
+    {vazio ? <p className="enf-nota enf-vazio-curto">{vazio}</p> : children}
+    <button type="button" className="ds-botao enf-somar" data-tipo="secundario" onClick={aoAgir}><Plus size={16} aria-hidden="true" />{acao}</button>
+  </section>;
+}
+
+/** As situações como opções, cada uma com a forma que tem no corpo. */
+export const opcoesDeSituacao = (): OpcaoDeEscolha[] => SITUACOES.map(s => ({ id: s.id, nome: s.nome, icone: s.id === 'resolvido' ? undefined : <Amostra situacao={s.id} /> }));
+
 export function Selo({ situacao }: { situacao: SituacaoDoProblema }) {
   return <span className="enf-selo-situacao">{situacao !== 'resolvido' && <Amostra situacao={situacao} />}{nomeDaSituacao(situacao)}</span>;
 }
@@ -64,8 +76,8 @@ export function ItemDeAtendimento({ atendimento, dia, hora, situacao }: { atendi
   const resposta = situacao && RESPOSTAS[situacao];
   return <li><button type="button" className="enf-item" onClick={() => abrir({ tipo: 'atendimento', id: atendimento.id })}>
     <IconeDoTipo tipo={atendimento.tipo} />
-    <span><strong>{tituloDoAtendimento(atendimento)}</strong>{detalhe && <small>{detalhe}</small>}</span>
-    <em>{dia ? quando(dia, hoje, hora) : ''}{resposta && <small>{resposta}</small>}</em>
+    <span><strong>{tituloDoAtendimento(atendimento)}</strong>{dia && <small className="enf-quando">{quando(dia, hoje, hora)}</small>}{detalhe && <small>{detalhe}</small>}</span>
+    {resposta && <em>{resposta}</em>}
   </button></li>;
 }
 

@@ -70,7 +70,7 @@ export function useAvisoLido(): boolean {
 
 /** Cor de cada situação no boneco e nos selos. A forma (cheio, pontos, listras, contorno) também diz, além da cor. */
 export const COR_DA_SITUACAO: Record<SituacaoDoProblema, string> = {
-  ativo: '#F5AD83', investigando: '#DFCEF6', recuperacao: '#A3CE9B', acompanhando: '#8BCEE3', resolvido: '#AAB4C4',
+  ativo: '#F2704F', investigando: '#DFCEF6', recuperacao: '#A3CE9B', acompanhando: '#8BCEE3', resolvido: '#AAB4C4',
 };
 
 export const Hoje = () => dailyDateKey(new Date());
