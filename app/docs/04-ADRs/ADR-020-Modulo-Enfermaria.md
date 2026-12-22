@@ -347,6 +347,8 @@ Um modelo em 3D pode ser avaliado depois da fase 3. Os ids das partes servem par
 
 **Boneco 3D (Matheus, 18/12/2026):** fica fora do módulo e não é pendência. Só será feito depois do mapa de músculos do Treinos ([ADR-021](ADR-021-Corpo-Trabalhado-no-Treinos.md)), e como um boneco único para os dois módulos, separado em músculos: a Enfermaria monta as partes juntando regiões e o Treinos pinta grupo por grupo. Até lá vale o desenho de frente e de costas, que o mapa de músculos também usa. O 3D, se vier, não substitui o texto e o toque por região, que continuam o caminho principal.
 
+**Corpo 3D (Fábio, 22/12/2026):** a pedido de Fábio, que decide o design, a figura realista entrou na Enfermaria antes da ordem acima. Os ids das partes, o texto, a lista e o toque por região não mudaram, e o corpo neutro é o padrão. O desenho antigo continua para aparelhos sem WebGL e no mapa de músculos do Treinos. A figura única para os dois módulos segue em aberto, para decidir com Matheus. A malha sai de `scripts/gerar-corpo.mjs` (MakeHuman, CC0).
+
 ## Decisões de Matheus (17/12/2026)
 
 1. **Nome:** Enfermaria, no lugar de Vitrúvio.
