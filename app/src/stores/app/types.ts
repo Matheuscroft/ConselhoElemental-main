@@ -442,6 +442,15 @@ export interface AppState {
   estrelarServico: (id: string, estrela: boolean) => void;
   removerServico: (id: string) => string[];
   lancarServicoNoCofre: (id: string) => string;
+  addProduto: (entrada: import('./espelho').EntradaDeProduto) => import('@/lib/espelho/tipos').Produto;
+  updateProduto: (id: string, entrada: import('./espelho').EntradaDeProduto) => void;
+  abrirPote: (id: string, dia?: string, preco?: number | null) => import('@/lib/espelho/tipos').Pote;
+  acabarPote: (id: string, dia?: string) => void;
+  removerPote: (id: string, poteId: string) => void;
+  lancarPoteNoCofre: (id: string, poteId: string) => string;
+  porNaListaDeCompras: (id: string, naLista: boolean) => void;
+  arquivarProduto: (id: string, arquivado: boolean) => void;
+  removerProduto: (id: string) => void;
   // Ateliê (ADR-022).
   atelieItens: import('@/lib/atelie/tipos').ItemDoAtelie[];
   atelieRegistros: import('@/lib/atelie/tipos').RegistroDoAtelie[];

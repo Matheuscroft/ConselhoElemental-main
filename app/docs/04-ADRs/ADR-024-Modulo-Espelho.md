@@ -228,6 +228,19 @@ Profissionais e serviços, com as fotos num espaço privado novo. Nenhuma regra 
 - **Profissionais:** nome, o que faz, lugar, contato e preço de referência (só lembrança). Arquivar guarda o histórico; tirar solta o nome dos serviços e do cuidado, sem apagá-los.
 - **Fica para depois:** serviço único como encargo, recados do Espelho (ADR-023), "Registrar na Enfermaria" e a ligação do passo da rotina com a Botica.
 
+## Fase 3, como foi construída (22/12/2026)
+
+A prateleira, numa aba do Espelho. Nada paga. Construída e testada; **publicação e SQL aguardam o ok de Matheus**.
+
+- **Mesma tabela:** produto entra em `progress_sync.self_care_items` (`kind` passa a aceitar `produto`; migração `sync_espelho_produtos`). Os potes moram dentro do produto.
+- **Produto:** nome, tipo (13 tipos, cada um preso a um interruptor; higiene e "outro" sempre aparecem), ativo em texto livre, validade do potinho (3 a 36 meses), duração que a pessoa estima, "Funcionou?" e nota. Perfume ganhou tela aqui.
+- **Potes:** "Abri um" (data e preço opcional) e "Acabou". Abrir outro fecha o anterior. Com dois potes acabados, a previsão usa a média real. "Perto de acabar" começa 7 dias antes.
+- **Lista de compras:** fica na própria prateleira (o app não tem uma lista geral). Sai da lista ao abrir um pote novo. Quem marcou "não" aparece riscado.
+- **Cofre:** o preço do pote pode ser lançado uma vez.
+- **Santuário:** o cartão mostra o produto perto de acabar; sem próxima manutenção, ele vira a frase principal.
+- **Recados (ADR-023), módulo `espelho`:** manutenção que passou do prazo (convite), produto perto de acabar e produto vencido depois de aberto (atenção). Nomes de produto e de cuidado seguem "Nomes nos recados"; nome de profissional nunca aparece.
+- **Fica para depois:** serviço único como encargo, "Registrar na Enfermaria" e a ligação do passo da rotina com a Botica.
+
 ## Fases
 
 0. **Decisões** — tomadas por Matheus em 20/12/2026 (abaixo).

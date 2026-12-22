@@ -28,3 +28,10 @@
 .espelho-fotos-lista { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
 .espelho-fotos-lista > li { display: grid; gap: 4px; justify-items: start; }
 .espelho-foto { width: 100%; max-height: 220px; object-fit: cover; }
+/* Prateleira (fase 3): o produto que não funcionou vem riscado na lista de compras. */
+.espelho-riscado { text-decoration: line-through; text-decoration-thickness: 1px; }
+/* Quatro abas não cabem numa linha do celular sem partir palavra: viram duas linhas de duas. */
+@media (max-width: 30rem) {
+  .espelho .abas-pagina { display: grid; grid-template-columns: 1fr 1fr; }
+  .espelho .abas-pagina > button:nth-child(odd)::before { display: none; }
+}

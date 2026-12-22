@@ -132,8 +132,8 @@ function DomainWorkspace({ elementId, areaId }: { elementId?: string; areaId?: s
         const isAtelieSubarea = subarea.id.startsWith('sub-arte-') && subarea.id !== 'sub-arte-conteudo';
         // Morada (ADR-026): a limpeza e a manutenção da casa; Organização, Reforma, Decoração e Jardinagem seguem só como áreas.
         const isMoradaSubarea = subarea.id === 'sub-casa-limpeza' || subarea.id === 'sub-casa-manutencao' || subarea.id === 'sub-veiculos-manutencao';
-        // Espelho (ADR-024): o cuidado pessoal; Roupas e estilo e Perfume só ganham tela nas fases 3 e 4.
-        const isEspelhoSubarea = subarea.parentId === 'area-cuidado-pessoal' && subarea.id !== 'sub-cuidado-roupas-estilo' && subarea.id !== 'sub-cuidado-perfume';
+        // Espelho (ADR-024): o cuidado pessoal; Roupas e estilo só ganha tela na fase 4.
+        const isEspelhoSubarea = subarea.parentId === 'area-cuidado-pessoal' && subarea.id !== 'sub-cuidado-roupas-estilo';
         const dedicatedPath = isEspelhoSubarea ? '/espelho' : isMoradaSubarea ? '/morada' : isEnfermariaSubarea ? '/enfermaria' : isLacosSubarea ? '/lacos' : isAtelieSubarea ? '/atelie' : isOraculoSubarea ? '/oraculo' : isChakrasSubarea ? '/chakras' : isCaldeiraoSubarea ? '/caldeirao' : isRepousoSubarea ? '/repouso' : isOficioSubarea ? '/oficio' : isMareSubarea ? '/mare' : isLivrosSubarea ? '/biblioteca' : isIdiomasSubarea ? '/idiomas' : isBoticaSubarea ? '/botica' : isYogaSubarea ? '/dominios/yoga' : isCalisteniaSubarea ? '/dominios/calistenia' : isHidratacaoSubarea ? '/hidratacao' : null;
         const linkedTaskCount = tasks.filter((task) =>
           task.subareaId === subarea.id ||
