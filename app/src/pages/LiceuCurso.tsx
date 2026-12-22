@@ -33,7 +33,7 @@ export function LiceuCurso() {
   const soltas = disciplinas.filter(item => !periodos.some(periodo => periodo.id === item.paiId));
 
   const bloco = (disciplina: Disciplina) => <li key={disciplina.id}><details className="liceu-cartao">
-    <summary><strong>{disciplina.nome}</strong><small>{SITUACOES_DA_DISCIPLINA.find(item => item.id === disciplina.situacao)?.nome}</small></summary>
+    <summary><strong>{disciplina.nome}</strong><small>{[disciplina.cargaHoraria ? `${disciplina.cargaHoraria} h` : null, SITUACOES_DA_DISCIPLINA.find(item => item.id === disciplina.situacao)?.nome].filter(Boolean).join(' · ')}</small></summary>
     <BlocoDaDisciplina curso={curso} disciplina={disciplina} />
   </details></li>;
   const colar = (periodoId: string | null) => <Colar rotulo="Disciplinas, uma por linha" botao="Adicionar disciplinas" aoColar={linhas => loja.addDisciplinas(curso.id, periodoId, linhas)} />;

@@ -120,6 +120,16 @@ export function numeroDoPeriodo(linha: string): number | null {
 const OPTATIVAS = /^(disciplinas?\s+)?(optativas?|eletivas?|complementares?)(\s+.*)?$/i;
 const IGNORAR = /^(total|carga\s+hor[aá]ria|ch\s+total|c[oó]digo|disciplina|componente|nome|cr[eé]ditos?|pr[eé]-?requisito)/i;
 
+const HORAS_NO_FIM = /[\s(,\-–—·|]*(\d{2,4})\s*(h|hs|horas?|h\/a)\.?\)?\s*$/i;
+const cargaPlausivel = (horas: number) => horas >= 10 && horas <= 2000;
+
+/** "Cartografia · 60h" vira nome e carga horária. Só mexe quando sobra nome e a carga é plausível; no resto, o nome fica como veio. */
+export function separarHoras(linha: string): DisciplinaLida {
+  const achado = linha.match(HORAS_NO_FIM);
+  const nome = achado ? linha.slice(0, achado.index).trim() : '';
+  return achado && /\p{L}/u.test(nome) && cargaPlausivel(Number(achado[1])) ? { nome, cargaHoraria: Number(achado[1]) } : { nome: linha.trim() };
+}
+
 /** Uma linha de disciplina: sem marcador, sem código no começo e com a carga horária separada. `null` se não sobra nome. */
 export function lerDisciplina(linha: string): DisciplinaLida | null {
   let texto = linha.replace(/\s+$/, '');
@@ -128,7 +138,7 @@ export function lerDisciplina(linha: string): DisciplinaLida | null {
   const colunas = texto.split(/\t|;|\s{3,}/).map(coluna => coluna.trim()).filter(Boolean);
   if (colunas.length > 1) {
     const numeros = colunas.map(coluna => coluna.match(/^(\d{2,4})\s*(h|hs|horas?|h\/a)?$/i)).filter(Boolean) as RegExpMatchArray[];
-    const horas = numeros.map(achado => Number(achado[1])).filter(valor => valor >= 10 && valor <= 2000);
+    const horas = numeros.map(achado => Number(achado[1])).filter(cargaPlausivel);
     if (horas.length) cargaHoraria = Math.max(...horas);
     const letras = (valor: string) => (valor.match(/\p{L}/gu) ?? []).length;
     texto = colunas.reduce((melhor, coluna) => letras(coluna) > letras(melhor) ? coluna : melhor, '');
@@ -136,11 +146,11 @@ export function lerDisciplina(linha: string): DisciplinaLida | null {
   texto = texto.replace(/^\s*([-–—•·*▪◦]|\d{1,3}[.)])\s+/, '');
   // Código da disciplina no começo: "GEO101 - Cartografia", "MAT 1023 Cálculo".
   texto = texto.replace(/^[A-Z]{2,6}\s?\d{2,5}[A-Z]?\s*[-–—:]?\s+/, '');
-  const horas = texto.match(/[\s(,\-–—·|]*(\d{2,4})\s*(h|hs|horas?|h\/a)\.?\)?\s*$/i);
+  const horas = texto.match(HORAS_NO_FIM);
   if (horas) { cargaHoraria ??= Number(horas[1]); texto = texto.slice(0, horas.index).trim(); }
   texto = texto.replace(/[\s(,\-–—·|]*\d{1,2}\s*(cr|cr[eé]ditos?)\.?\)?\s*$/i, '').replace(/[\s\-–—:,·|]+$/, '').trim();
   if (!/\p{L}/u.test(texto) || IGNORAR.test(texto)) return null;
-  return { nome: texto.slice(0, 120), ...(cargaHoraria && cargaHoraria >= 10 && cargaHoraria <= 2000 ? { cargaHoraria } : {}) };
+  return { nome: texto.slice(0, 120), ...(cargaHoraria && cargaPlausivel(cargaHoraria) ? { cargaHoraria } : {}) };
 }
 
 /**

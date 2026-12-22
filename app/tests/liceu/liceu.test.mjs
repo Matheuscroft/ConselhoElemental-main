@@ -226,3 +226,16 @@ test('dois aparelhos: o curso viaja inteiro e cada um marca uma aula do mesmo di
   assert.equal(ar(celular.s), ar(note.s));
   assert.equal(terra(celular.s), terra(note.s));
 });
+
+test('adicionar disciplinas separa a carga horária do nome e não perde o que não reconhece', () => {
+  const f = fixture(), s = () => f.core.getState();
+  const c = s().addCurso({ nome: 'Geografia', tipo: 'graduacao', modalidade: 'presencial', situacao: 'cursando', esforco: 1 });
+  const antes = [ar(s), terra(s)];
+  const linhas = ['Cartografia · 60h', 'Geologia (90 horas)', ' Climatologia ', 'Nomenclatura botânica', 'ENEM 2026 Redação', 'Oficina 5h', 'Estágio 3000h', '60h', '', `${'a'.repeat(120)} 45h`];
+  assert.equal(s().addDisciplinas(c.id, null, linhas), 9);
+  const lidas = lib.disciplinasDe(s().liceuItens, c.id).map(d => [d.nome, 'cargaHoraria' in d ? d.cargaHoraria : 'sem']);
+  assert.deepEqual(plain(lidas), [['Cartografia', 60], ['Geologia', 90], ['Climatologia', 'sem'], ['Nomenclatura botânica', 'sem'],
+    ['ENEM 2026 Redação', 'sem'], ['Oficina 5h', 'sem'], ['Estágio 3000h', 'sem'], ['60h', 'sem'], ['a'.repeat(120), 45]]);
+  assert.deepEqual([ar(s), terra(s)], antes);
+  assert.throws(() => s().addDisciplinas(c.id, null, ['', '  ']), /ao menos uma disciplina/);
+});

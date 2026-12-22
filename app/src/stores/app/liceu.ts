@@ -9,7 +9,7 @@ import {
   type Anotacao, type Conteudo, type Curso, type Disciplina, type EstadoDoConteudo, type Horario, type ItemDoLiceu, type Licao, type Marca, type Periodo, type Recesso, type RegistroDeAula, type RegistroDeEstudo, type RegistroDoLiceu,
 } from '@/lib/liceu/tipos';
 import { aulasDoDia, diasComAula, horaValida, idDaAula, minutosDoHorario } from '@/lib/liceu/grade';
-import { grauDe, planejarPeriodos, type MatrizLida } from '@/lib/liceu/estrutura';
+import { grauDe, planejarPeriodos, separarHoras, type MatrizLida } from '@/lib/liceu/estrutura';
 import { diaDeAulas, diaDeEstudo, estudosDoDia, type TipoDeEncargo } from '@/lib/liceu/registros';
 import { regrasDe, type Regras } from '@/lib/liceu/notas';
 import type { HoraComplementar } from '@/lib/liceu/formacao';
@@ -342,7 +342,8 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
     /** Uma por linha: serve para digitar uma ou colar a lista inteira. */
     addDisciplinas: (cursoId: string, periodoId: string | null, nomes: readonly string[]): number => {
       const dono = curso(cursoId);
-      const novas = linhas(nomes).map(nome => novaDisciplina(dono, nome, periodoId));
+      const lidas = nomes.map(separarHoras).flatMap(lida => { const nome = texto(lida.nome); return nome ? [{ nome, cargaHoraria: lida.cargaHoraria }] : []; }).slice(0, 200);
+      const novas = lidas.map(({ nome, cargaHoraria }) => novaDisciplina(dono, nome, periodoId, limpo({ cargaHoraria })));
       if (!novas.length) throw new Error('Escreva ao menos uma disciplina.');
       guardar(...novas);
       return novas.length;
