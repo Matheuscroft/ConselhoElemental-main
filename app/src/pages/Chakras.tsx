@@ -4,7 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
 import { areaHref } from '@/components/elemental/navigation';
 import { Questionario } from '@/components/chakras/Leitura';
-import { Praticas } from '@/components/chakras/Praticas';
+import { PraticaAberta, Praticas } from '@/components/chakras/Praticas';
 import { OsSete } from '@/components/chakras/OsSete';
 import { Apoio, Historico, HistoricoDePraticas, Mudancas, Sobre } from '@/components/chakras/Paineis';
 import { Retrato } from '@/components/chakras/Retrato';
@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { chakraPorId, type ChakraId } from '@/lib/chakras/chakras';
 import { lerLeiturasDosChakras, type LeituraDosChakras } from '@/lib/chakras/leitura';
 import { lerPraticasDosChakras } from '@/lib/chakras/praticas';
+import { guardarSessao, lerSessao, type SessaoDePratica } from '@/lib/chakras/sessao';
 import { apagarRascunho, lerRascunho } from '@/lib/chakras/rascunho';
 import { chaveDoDia } from '@/lib/mare/registros';
 import { periodoEm } from '@/lib/metas-do-ceu/periodos';
@@ -47,6 +48,9 @@ export default function Chakras() {
   const aberto = params.get('chakra') ?? undefined;
   const [rascunho, setRascunho] = useState(() => !!lerRascunho(dono));
 
+  const [sessao, setSessao] = useState(() => lerSessao(dono));
+  const mudarSessao = (nova: SessaoDePratica | null) => { guardarSessao(dono, nova); setSessao(nova); };
+
   const irPara = (destino: Aba) => setParams(destino === 'agora' ? {} : { aba: destino }, { replace: true });
   const ler = () => { setParams({ leitura: 'nova' }); window.scrollTo({ top: 0 }); };
   const abrirFicha = (chakra: string) => { setParams({ aba: 'sete', chakra }); window.scrollTo({ top: 0 }); };
@@ -67,7 +71,7 @@ export default function Chakras() {
 
   if (fazendo) return moldura(<Questionario dono={dono} aoConcluir={concluir} aoSair={() => { setRascunho(!!lerRascunho(dono)); irPara('agora'); }} />);
 
-  if (praticando) return moldura(<><Praticas key={praticando} chakra={praticando} aoVoltar={() => irPara('agora')} /><Apoio /></>);
+  if (praticando) return moldura(<><Praticas key={praticando} chakra={praticando} sessao={sessao} aoMudar={mudarSessao} aoVoltar={() => irPara('agora')} /><Apoio /></>);
 
   if (sobre) return moldura(<>
     <button type="button" className="ds-elo chak-voltar" onClick={() => irPara('agora')}><ArrowLeft size={16} aria-hidden="true" />Chakras</button>
@@ -105,6 +109,7 @@ export default function Chakras() {
       </TabsList>
 
       <TabsContent value="agora">
+        {sessao && <PraticaAberta sessao={sessao} aoVoltar={() => praticar(sessao.chakra)} />}
         <Retrato leitura={ultima} comecar={botaoDeLer} aoTrocar={foco => ultima && definirFocoDosChakras(ultima.id, foco)} aoPraticar={praticar} aoConhecer={abrirFicha} />
         <div className="chak-pe">
           {ultima && <p className="chak-nota">{convidar ? 'Há uma lunação nova desde a sua última leitura. Se quiser, é um bom momento para outra.' : `Retrato das suas respostas de ${dataPorExtenso(ultima.dia)}.`}</p>}

@@ -235,19 +235,34 @@
 .chak-escolha span { display: grid; place-items: center; min-height: 48px; padding: 4px 14px; border: 1px solid rgb(var(--el-muted) / .28); border-radius: 12px; background: rgb(var(--el-surface) / .55); font-size: var(--ds-text-small); }
 .chak-escolha input:checked + span { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .16); color: rgb(var(--el-gold)); }
 .chak-escolha input:focus-visible + span { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
-/* Durante a prática só existe a flor, a palavra e o botão de parar. */
-.chak-pratica[data-andando] { justify-items: center; align-content: center; min-height: min(700px, calc(100dvh - 190px)); text-align: center; }
-.chak-flor { position: relative; width: min(300px, 78vw); aspect-ratio: 1; margin-block: 12px; }
+/* Durante a prática só existe a peça, a palavra e a pausa. */
+.chak-em-pratica { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.liceu-viva.chak-janela-pratica .tp-palco { block-size: clamp(280px, 54dvh, 520px); }
+.liceu-viva.chak-janela-pratica .tp-peca { display: grid; place-items: center; padding-top: calc(38px + env(safe-area-inset-top)); }
+.chak-voz { flex: 1; display: grid; place-content: center; justify-items: center; padding: 14px 4px; text-align: center; }
+.chak-em-pratica > .tp-tempo { order: 1; margin-top: 0; }
+.chak-em-pratica .tp-digitos { font-size: var(--ds-text-display); }
+.chak-em-pratica > .ds-folha-pe { order: 2; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.chak-em-pratica > .ds-folha-pe .ds-botao { inline-size: 100%; }
+.chak-em-pratica[data-fim] > .tp-tempo { display: none; }
+.chak [data-slot="tabs-content"] > .chak-aberta-agora { margin-top: 14px; }
+.chak-aberta-agora { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 72px; padding: 10px 16px 10px 12px; border: 1px solid color-mix(in srgb, var(--chak-cor) 55%, transparent); border-radius: 16px; background: color-mix(in srgb, var(--chak-cor) 10%, rgb(var(--el-surface))); color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.chak-aberta-agora strong { display: block; font-weight: 600; }
+.chak-aberta-agora small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); font-variant-numeric: tabular-nums; }
+.chak-aberta-agora > b { font-size: var(--ds-text-small); font-weight: 600; color: rgb(var(--el-gold)); }
+.chak-flor { position: relative; width: min(270px, 66vw, 40dvh); aspect-ratio: 1; }
 .chak-flor > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 .chak-flor > i { inset: -14%; width: auto; height: auto; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--chak-cor) 46%, transparent), transparent); }
-.chak-flor > span { width: auto; height: auto; }
 .chak-flor > b { inset: 37%; width: auto; height: auto; border: 3px solid #b8985a; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #fffdf2 0 16%, color-mix(in srgb, var(--chak-cor) 70%, #fffdf2) 34%, color-mix(in srgb, var(--chak-cor) 72%, #0a1020) 78%); box-shadow: 0 0 0 2px #04060b, inset 0 0 0 2px #04060b; }
-.chak-flor[data-tempo] path { opacity: 0; transition: opacity var(--ds-duration-conjure) var(--ds-ease); }
-.chak-flor[data-tempo] path[data-acesa] { opacity: 1; }
+.chak-flor > .chak-aro-do-tempo { inset: -13%; width: 126%; height: 126%; overflow: visible; }
+.chak-aro-do-tempo circle { fill: none; stroke: rgb(var(--el-muted) / .26); stroke-width: 1.2; }
+.chak-aro-do-tempo [data-feito] { stroke: color-mix(in srgb, var(--chak-cor) 75%, #fffdf2); stroke-width: 1.6; }
+.chak-aro-do-tempo [data-halo] { fill: rgb(255 130 50 / .34); stroke: none; }
+.chak-aro-do-tempo [data-brasa] { fill: #ffd9a0; stroke: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .chak-flor > :is(i, svg) { will-change: transform, opacity; }
-  .chak-flor[data-fase="inspirar"] > :is(i, svg) { animation: chak-abre var(--chak-passo) ease-in-out both; }
-  .chak-flor[data-fase="soltar"] > :is(i, svg) { animation: chak-fecha var(--chak-passo) ease-in-out both; }
+  .chak-flor > :is(i, i + svg) { will-change: transform, opacity; }
+  .chak-flor[data-fase="inspirar"] > :is(i, i + svg) { animation: chak-abre var(--chak-passo) ease-in-out both; }
+  .chak-flor[data-fase="soltar"] > :is(i, i + svg) { animation: chak-fecha var(--chak-passo) ease-in-out both; }
   .chak-guia[data-linha] { animation: chak-acende var(--ds-duration-conjure) var(--ds-ease) both; }
 }
 @keyframes chak-abre { from { transform: scale(.5) rotate(-24deg); opacity: .5; } to { transform: none; opacity: 1; } }
@@ -255,11 +270,9 @@
 .chak .chak-guia { min-height: 3em; font-size: var(--ds-text-title); line-height: 1.4; text-wrap: balance; }
 .chak-guia strong { font-family: var(--ds-font-heading); font-weight: 500; }
 .chak-guia span { display: inline-block; min-width: 1.2ch; color: rgb(var(--el-muted)); font-variant-numeric: tabular-nums; }
-.chak-conta { font-variant-numeric: tabular-nums; }
 .chak-poses a { display: grid; align-content: center; min-height: 64px; border-bottom: 1px solid rgb(var(--el-muted) / .14); }
 .chak-nos-ciclos { display: grid; justify-items: start; gap: 8px; margin-top: 8px; }
 .chak-elo-texto { text-decoration: underline; }
-.chak .chak-conta { justify-self: center; }
 .chak h2:focus { outline: none; }
 
 /* ---------- Paralelos ---------- */

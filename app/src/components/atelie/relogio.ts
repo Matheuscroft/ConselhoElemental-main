@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { formatTime } from '@/constants';
 import { apagarRelogio, chaveDoRelogio, lerRelogios, ligarRelogio, pausarRelogio, segundosDoRelogio, type Relogio, type Relogios } from '@/lib/atelie/relogios';
 
@@ -45,24 +45,4 @@ export function useRelogio(chave: string) {
     /** Volta a zero e guarda os blocos ou as poses para a próxima. */ recomecar: () => { const antes = agoraTodos()[chave]; if (antes) trocar({ ...agoraTodos(), [chave]: { ...antes, antes: 0, desde: null } }); },
     /** Guarda junto o que foi escolhido (atividade, blocos, poses). */ anotar: (extra: Partial<Omit<Relogio, 'antes' | 'desde'>>) => trocar({ ...agoraTodos(), [chave]: { ...(agoraTodos()[chave] ?? { antes: 0, desde: null }), ...extra } }),
   };
-}
-
-/** O sino das trocas. O iPhone só deixa tocar o que foi aberto por um toque: `preparar` vai no botão de começar. */
-export function useSino() {
-  const contexto = useRef<AudioContext | null>(null);
-  useEffect(() => () => { void contexto.current?.close(); contexto.current = null; }, []);
-  const preparar = () => {
-    const Classe = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!contexto.current && Classe) contexto.current = new Classe();
-    if (contexto.current?.state === 'suspended') void contexto.current.resume();
-  };
-  const tocar = (hz: number, duracao = .9) => {
-    const som = contexto.current; if (!som || som.state !== 'running') return;
-    for (const [vezes, volume] of [[1, .3], [2.76, .1]] as const) {
-      const oscilador = som.createOscillator(), ganho = som.createGain(), quando = som.currentTime;
-      oscilador.frequency.value = hz * vezes; ganho.gain.setValueAtTime(volume, quando); ganho.gain.exponentialRampToValueAtTime(.001, quando + duracao);
-      oscilador.connect(ganho).connect(som.destination); oscilador.start(quando); oscilador.stop(quando + duracao + .02);
-    }
-  };
-  return { preparar, tocar };
 }
