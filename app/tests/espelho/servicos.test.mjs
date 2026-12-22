@@ -261,7 +261,7 @@ test('o servidor: a tabela aceita profissional e serviço, recusa o que não con
   for (const kind of ['ajustes', 'manutencao', 'rotina', 'profissional', 'servico']) {
     await db.query(`insert into progress_sync.self_care_items(user_id, id, kind, rev, data) values($1, $2, $3, 1, '{}'::jsonb)`, [userId, `${kind}-1`, kind]);
   }
-  await assert.rejects(() => db.query(`insert into progress_sync.self_care_items(user_id, id, kind, rev, data) values($1, 'x', 'produto', 1, '{}'::jsonb)`, [userId]));
+  await assert.rejects(() => db.query(`insert into progress_sync.self_care_items(user_id, id, kind, rev, data) values($1, 'x', 'peca', 1, '{}'::jsonb)`, [userId]));
   const balde = await db.query(`select public, file_size_limit, allowed_mime_types from storage.buckets where id = 'espelho'`);
   assert.equal(balde.rows.length, 1);
   assert.equal(balde.rows[0].public, false);

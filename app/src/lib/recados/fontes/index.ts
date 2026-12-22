@@ -10,6 +10,7 @@ import { recadosDoCofre } from './cofre';
 import type { EstadoDosRecados, FonteDeRecados, OpcoesDosRecados } from './comum';
 import { recadosDasDatas } from './datas';
 import { recadosDaEnfermaria } from './enfermaria';
+import { recadosDoEspelho } from './espelho';
 import { recadosDaHidratacao } from './hidratacao';
 import { recadosDosIdiomas } from './idiomas';
 import { recadosDoLacos } from './lacos';
@@ -28,7 +29,7 @@ export type { EstadoDosRecados, OpcoesDosRecados } from './comum';
 
 export const FONTES: readonly FonteDeRecados[] = [
   recadosDoNucleo, recadosDasMetas, recadosDaMare, recadosDoRepouso, recadosDaHidratacao, recadosDoCaldeirao, recadosDaBotica, recadosDoCofre, recadosDoLacos,
-  recadosDosTreinos, recadosDoOficio, recadosDoLiceu, recadosDosIdiomas, recadosDaLeitura, recadosDoAtelie, recadosDaMorada, recadosDaArcadia,
+  recadosDosTreinos, recadosDoOficio, recadosDoLiceu, recadosDosIdiomas, recadosDaLeitura, recadosDoAtelie, recadosDaMorada, recadosDoEspelho, recadosDaArcadia,
   recadosDaEnfermaria, recadosDoAstrolabio, recadosDoOraculo, recadosDosChakras, recadosDasDatas,
 ];
 

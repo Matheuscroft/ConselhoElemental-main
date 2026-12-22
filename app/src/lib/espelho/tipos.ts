@@ -31,7 +31,7 @@ export const INTERRUPTORES: readonly { id: InterruptorId; nome: string; dica: st
   { id: 'pelos', nome: 'Sobrancelha e pelos', dica: 'Sobrancelha, depilação' },
   { id: 'maquiagem', nome: 'Maquiagem', dica: 'Rotina e pincéis' },
   { id: 'roupas', nome: 'Roupas', dica: 'Chega numa próxima etapa' },
-  { id: 'perfume', nome: 'Perfume', dica: 'Chega numa próxima etapa' },
+  { id: 'perfume', nome: 'Perfume', dica: 'Na prateleira' },
 ];
 export type Interruptores = Record<InterruptorId, boolean>;
 export const SEM_INTERRUPTORES: Interruptores = { cabelo: false, barba: false, pele: false, unhas: false, pelos: false, maquiagem: false, roupas: false, perfume: false };
@@ -82,7 +82,18 @@ export interface Servico {
   id: string; kind: 'servico'; manutencaoId?: string; profissionalId?: string; dia: string; titulo: string; pedido?: string; /** Centavos. */ preco?: number; nota?: string;
   /** "O corte que deu certo": um por cuidado, fica no topo. */ estrela?: boolean; referencia?: string[]; resultado?: string[]; noCofre?: string; cadastro: string;
 }
-export type ItemDoEspelho = AjustesDoEspelho | Manutencao | Rotina | Profissional | Servico;
+/** Um pote de um produto: quando foi aberto, quando acabou e, se a pessoa quiser, quanto custou. */
+export interface Pote { id: string; aberto: string; acabou?: string; /** Centavos. */ preco?: number; noCofre?: string }
+export type Funcionou = 'sim' | 'mais_ou_menos' | 'nao';
+export const FUNCIONOU: ReadonlyArray<{ id: Funcionou; rotulo: string }> = [{ id: 'sim', rotulo: 'Sim' }, { id: 'mais_ou_menos', rotulo: 'Mais ou menos' }, { id: 'nao', rotulo: 'Não' }];
+/** Um produto da prateleira (fase 3). Os potes moram nele: a duração real sai deles. Só registro, não paga. */
+export interface Produto {
+  id: string; kind: 'produto'; nome: string; tipo: string; /** Ativo principal, em texto livre. */ ativo?: string; validadeMeses?: number;
+  /** Quanto a pessoa diz que um pote dura, em dias. */ duracaoDias?: number; potes: Pote[]; funcionou?: Funcionou; nota?: string;
+  /** Está na lista de compras. */ naLista?: boolean; arquivado?: boolean; cadastro: string;
+}
+export type ItemDoEspelho = AjustesDoEspelho | Manutencao | Rotina | Profissional | Servico | Produto;
+export const produtosDe = (itens: readonly ItemDoEspelho[]): Produto[] => itens.filter((item): item is Produto => item.kind === 'produto');
 export const servicosDe = (itens: readonly ItemDoEspelho[], manutencaoId?: string): Servico[] =>
   itens.filter((item): item is Servico => item.kind === 'servico' && (manutencaoId === undefined || item.manutencaoId === manutencaoId))
     .sort((a, b) => Number(!!b.estrela) - Number(!!a.estrela) || b.dia.localeCompare(a.dia) || b.cadastro.localeCompare(a.cadastro));
