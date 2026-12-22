@@ -1,7 +1,7 @@
 ---
 title: "ADR-025: Módulo Arcádia (lazer, descanso e hobbies)"
 date: "2026-12-20"
-status: "Aceito — Matheus, 20/12/2026: área nova Água › Lazer, registrar não paga, ciclo de período opcional, teto sem penalidade e recados de equilíbrio; 22/12/2026: nome Arcádia, ciclo 1× por semana, 14 dias para o faz tempo e recados ligados por padrão. SQL aprovado e aplicado em 22/12/2026. Fase 1 construída no ramo `feat/arcadia`, sem publicar"
+status: "Aceito — Matheus, 20/12/2026: área nova Água › Lazer, registrar não paga, ciclo de período opcional, teto sem penalidade e recados de equilíbrio; 22/12/2026: nome Arcádia, ciclo 1× por semana, 14 dias para o faz tempo e recados ligados por padrão. SQL aprovado e aplicado em 22/12/2026. Fase 1 publicada em 22/12/2026"
 ---
 
 # ADR-025: Módulo Arcádia (lazer, descanso e hobbies)
