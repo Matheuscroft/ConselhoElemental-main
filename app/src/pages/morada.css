@@ -32,3 +32,8 @@
 
 .morada-documentos, .morada-custo { display: grid; gap: 0.5rem; margin-block-start: 0.75rem; }
 .morada-documentos h3, .morada-custo h3 { font-size: inherit; margin: 0; }
+.morada-ficha { display: grid; gap: 0.5rem; margin-block-start: 0.75rem; }
+.morada-ficha h3 { font-size: inherit; margin: 0; }
+.morada-notas { display: grid; gap: 0.5rem; border: 0; padding: 0; margin: 0.75rem 0 0; }
+.morada-nota-foto { max-width: 100%; border-radius: 0.5rem; }
+.morada-duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: end; min-width: 0; }

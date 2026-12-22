@@ -24,8 +24,11 @@ export const ehVeiculo = (tipo: string): boolean => (TIPOS_DE_VEICULO as readonl
 export type QuemFez = 'eu' | 'profissional';
 
 /** Um bem: algo que a pessoa tem e cuida. Veículos entram como tipo de bem na fase 3. */
+/** O que se sabe da compra (fase 4). Tudo opcional; `notas` são fotos ou PDF da nota fiscal no espaço privado da conta. */
+export interface FichaDoBem { compra?: string; /** Centavos. */ valor?: number; loja?: string; garantiaAte?: string; manual?: string; notas?: string[] }
 export interface Bem {
   id: string; kind: 'bem'; nome: string; tipo: TipoDeBem; comodo?: string; marca?: string; modelo?: string; nota?: string; arquivado?: boolean; cadastro: string;
+  ficha?: FichaDoBem;
   /** Se o bem tem prazo por uso: o que se mede. Veículo usa km por padrão. */
   unidade?: UnidadeDeUso;
 }

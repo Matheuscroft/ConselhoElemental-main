@@ -6,6 +6,7 @@
 import { contextoDeUso, diasDoCiclo, relogioDoCuidado } from '@/lib/morada/cuidados';
 import { pedaladasDoTreino } from '@/lib/morada/pedaladas';
 import { situacaoDoDocumento } from '@/lib/morada/documentos';
+import { garantiasPerto } from '@/lib/morada/ficha';
 import { diasDesdeAFaxina } from '@/lib/morada/registros';
 import type { Bem, Cuidado, Lista } from '@/lib/morada/tipos';
 import type { Recado } from '../tipos';
@@ -59,6 +60,20 @@ export const recadosDaMorada: FonteDeRecados = (estado, agora, { nomes }) => {
         : (nomes ? `${docs.length} documentos para pagar` : 'Documentos vencem em breve'),
       apoio: !um && nomes ? nomesCurtos(docs.map(({ documento }) => documento.titulo)) : undefined,
       acao: { rotulo: 'Ver a Garagem', rota: '/morada' }, dispensar: { dias: 2 }, maisTarde: { dias: 1 },
+    });
+  }
+
+  // A garantia que acaba em até 30 dias: um aviso por vez de lembrar (não é encargo, não paga ponto). Depois de vencer, o recado some.
+  const garantias = garantiasPerto(itens, hoje);
+  if (garantias.length) {
+    const [primeiro] = garantias, um = garantias.length === 1;
+    recados.push({
+      id: `morada:garantias:${garantias.map(({ bem, vence }) => `${bem.id}@${vence}`).join(',')}`, modulo: 'morada', tipo: 'atencao', peso: 20 - Math.min(primeiro.emDias, 30) / 3,
+      titulo: um
+        ? (nomes ? `A garantia de ${primeiro.bem.nome} acaba ${quando(primeiro.emDias)}` : `Uma garantia acaba ${quando(primeiro.emDias)}`)
+        : (nomes ? `${garantias.length} garantias acabando` : 'Garantias acabando em breve'),
+      apoio: um ? 'Se algo não vai bem, é a hora de usar' : nomes ? nomesCurtos(garantias.map(({ bem }) => bem.nome)) : undefined,
+      acao: { rotulo: 'Ver a Morada', rota: '/morada' }, dispensar: { dias: 7 }, maisTarde: { dias: 3 },
     });
   }
 

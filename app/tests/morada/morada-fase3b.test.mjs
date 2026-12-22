@@ -7,7 +7,7 @@ import { createAccountDatabase } from '../backup/load-account-db.mjs';
 
 // Morada (ADR-026), fase 3b: o km da bike vindo do Treinos, o vencimento por uso na Lista Diária, os documentos como encargos e o custo.
 const out = await build({ stdin: { contents: `export * from './src/lib/morada/tipos'; export * from './src/lib/morada/cuidados'; export * from './src/lib/morada/uso'; export * from './src/lib/morada/pedaladas';
-  export * from './src/lib/morada/custo'; export * from './src/lib/morada/documentos'; export { recadosDaMorada } from './src/lib/recados/fontes/morada';
+  export * from './src/lib/morada/custo'; export * from './src/lib/morada/numeros'; export * from './src/lib/morada/documentos'; export { recadosDaMorada } from './src/lib/recados/fontes/morada';
   export { afterHabitStatus } from './src/lib/temporal/periodo'; export { dailyDateKey } from './src/lib/cycles/daily-tracking';`,
   resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
 const mod = { exports: {} };
@@ -272,3 +272,11 @@ test('o servidor aceita documento, gasto e pedalada, e continua recusando tipo d
   await assert.rejects(() => inserir('home_items', 'qualquer'), /check/i);
   await assert.rejects(() => inserir('home_records', 'qualquer'), /check/i);
 });
+
+test('lerNumero entende o jeito brasileiro de escrever: milhar com ponto, decimal com vírgula', () => {
+  const casos = [['1.280,50', 1280.5], ['49.500', 49500], ['10.000', 10000], ['12,5', 12.5], ['12.5', 12.5], ['300', 300], ['1.500.000', 1500000], [' 7 ', 7], ['0,99', 0.99]];
+  for (const [texto, esperado] of casos) assert.equal(lib.lerNumero(texto), esperado, texto);
+  assert.equal(lib.lerNumero('  '), undefined);
+  assert.ok(Number.isNaN(lib.lerNumero('abc')));
+});
+

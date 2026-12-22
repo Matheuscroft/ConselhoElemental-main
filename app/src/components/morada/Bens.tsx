@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Archive, Check, Gauge, History, Pencil, Plus, Trash2 } from 'lucide-react';
-import { dataCurta, numero, tentar } from '@/components/liceu/comum';
+import { dataCurta, tentar } from '@/components/liceu/comum';
+import { lerNumero } from '@/lib/morada/numeros';
 import { Seletor } from '@/components/ui/Seletor';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { contextoDeUso, diasDoCiclo, historicoDoCuidado, relogioDoCuidado, type ContextoDeUso } from '@/lib/morada/cuidados';
 import type { Pedalada } from '@/lib/morada/pedaladas';
+import { FichaDoBem, useDescartarNotas } from './Ficha';
 import { CustoDoBem, DocumentosDoBem, PedaladasSemBike } from './Garagem';
 import { usePedaladas } from './usePedaladas';
 import { ehVeiculo, TIPOS_DE_BEM, tipoDeBem, type Bem, type Cuidado, type QuemFez, type TipoDeBem, type UnidadeDeUso } from '@/lib/morada/tipos';
@@ -56,6 +58,7 @@ function CartaoDoBem({ bem, garagem, pedaladas, aoEditar }: { bem: Bem; garagem:
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setLendo(true)}><Gauge size={16} aria-hidden="true" />Anotar {bem.unidade}</button></p>}
     {cuidados.length ? <ul className="liceu-lista liceu-fios">{cuidados.map(cuidado => <li key={cuidado.id}><LinhaDoCuidado cuidado={cuidado} bem={bem} contexto={contexto} /></li>)}</ul> : <p className="liceu-nota">Sem cuidados ainda.</p>}
     <div className="liceu-acoes"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setNovo(true)}><Plus size={16} aria-hidden="true" />Cuidado</button></div>
+    <FichaDoBem bem={bem} />
     {garagem && <DocumentosDoBem bem={bem} />}
     {garagem && <CustoDoBem bem={bem} pedaladas={pedaladas} />}
     {novo && <FolhaDoCuidado bemId={bem.id} unidade={bem.unidade} aoFechar={() => setNovo(false)} />}
@@ -100,9 +103,9 @@ function FolhaDoFeito({ cuidado, bem, contexto, aoFechar }: { cuidado: Cuidado; 
   const [uso, setUso] = useState(atual ? String(Math.round(atual.valor * 10) / 10) : '');
   const [quem, setQuem] = useState<QuemFez>('eu'), [dia, setDia] = useState(dailyDateKey(new Date())), [onde, setOnde] = useState(''), [valor, setValor] = useState(''), [nota, setNota] = useState(''), [erro, setErro] = useState('');
   const salvar = () => {
-    const reaisDigitados = quem === 'profissional' ? numero(valor) : undefined;
+    const reaisDigitados = quem === 'profissional' ? lerNumero(valor) : undefined;
     if (reaisDigitados !== undefined && !(reaisDigitados >= 0)) { setErro('Informe um valor válido.'); return; }
-    const leitura = bem.unidade ? numero(uso) : undefined;
+    const leitura = bem.unidade ? lerNumero(uso) : undefined;
     if (leitura !== undefined && !(leitura >= 0)) { setErro('Informe uma leitura válida.'); return; }
     const falha = tentar(() => useAppStore.getState().fazerCuidado(cuidado.id, { dia, quem, onde, valor: reaisDigitados ? Math.round(reaisDigitados * 100) : undefined, nota, uso: leitura }));
     setErro(falha);
@@ -137,7 +140,7 @@ function FolhaDoCuidado({ bemId, cuidado, unidade, aoFechar }: { bemId: string; 
   const [cadaUso, setCadaUso] = useState(cuidado?.cadaUso ? String(cuidado.cadaUso) : ''), [usoUltima, setUsoUltima] = useState(cuidado?.usoNaUltimaVez !== undefined ? String(cuidado.usoNaUltimaVez) : '');
   const salvar = () => {
     const falha = tentar(() => {
-      const prazoDeUso = unidade && cadaUso.trim() ? numero(cadaUso) : undefined, leituraDaVez = unidade && usoUltima.trim() ? numero(usoUltima) : undefined;
+      const prazoDeUso = unidade && cadaUso.trim() ? lerNumero(cadaUso) : undefined, leituraDaVez = unidade && usoUltima.trim() ? lerNumero(usoUltima) : undefined;
       if (prazoDeUso !== undefined && !(prazoDeUso > 0)) throw new Error('O prazo por uso precisa ser maior que zero.');
       if (leituraDaVez !== undefined && !(leituraDaVez >= 0)) throw new Error('Informe uma leitura válida.');
       const entrada = { titulo, cadaDias: Number(cada), ultimaVez: ultima || undefined, cadaUso: prazoDeUso ?? null, usoNaUltimaVez: leituraDaVez ?? null };
@@ -169,6 +172,7 @@ function FolhaDoCuidado({ bemId, cuidado, unidade, aoFechar }: { bemId: string; 
 
 /** Novo bem (com os cuidados que o modelo do tipo sugere) ou ajuste de um que existe. */
 function FolhaDoBem({ bem, garagem, aoFechar }: { bem: Bem | null; garagem: boolean; aoFechar: () => void }) {
+  const descartarNotas = useDescartarNotas();
   const [nome, setNome] = useState(bem?.nome ?? ''), [tipo, setTipo] = useState<TipoDeBem>(bem?.tipo ?? (garagem ? 'carro' : 'ar-condicionado')), [comodo, setComodo] = useState(bem?.comodo ?? '');
   // Veículo mede km sozinho; outro bem só mede se a pessoa quiser (horas de uso, por exemplo).
   const [medida, setMedida] = useState<UnidadeDeUso | 'nenhuma'>(bem?.unidade ?? 'nenhuma');
@@ -210,7 +214,7 @@ function FolhaDoBem({ bem, garagem, aoFechar }: { bem: Bem | null; garagem: bool
         <div className="liceu-acoes">
           <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>
           {bem && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { useAppStore.getState().arquivarBem(bem.id, true); aoFechar(); }}><Archive size={16} aria-hidden="true" />Arquivar</button>}
-          {bem && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { useAppStore.getState().removerBem(bem.id); aoFechar(); }}><Trash2 size={16} aria-hidden="true" />Tirar o bem</button>}
+          {bem && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { descartarNotas(useAppStore.getState().removerBem(bem.id)); aoFechar(); }}><Trash2 size={16} aria-hidden="true" />Tirar o bem</button>}
         </div>
       </form>
     </SheetContent>
@@ -223,7 +227,7 @@ function FolhaDaLeitura({ bem, aoFechar }: { bem: Bem; aoFechar: () => void }) {
   const [dia, setDia] = useState(hoje), [valor, setValor] = useState(''), [erro, setErro] = useState('');
   const recentes = leiturasDoBem(registros, bem.id).slice(-5).reverse();
   const salvar = () => {
-    const numeroDigitado = numero(valor);
+    const numeroDigitado = lerNumero(valor);
     if (numeroDigitado === undefined || !(numeroDigitado >= 0)) { setErro('Informe uma leitura válida.'); return; }
     const falha = tentar(() => useAppStore.getState().registrarUsoDoBem(bem.id, { dia, valor: numeroDigitado }));
     setErro(falha);

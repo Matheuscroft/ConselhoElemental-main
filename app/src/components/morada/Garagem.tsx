@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Landmark, Plus, Receipt, RefreshCw, Trash2 } from 'lucide-react';
-import { dataCurta, numero, tentar } from '@/components/liceu/comum';
+import { dataCurta, tentar } from '@/components/liceu/comum';
+import { lerNumero } from '@/lib/morada/numeros';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { custoDoBem } from '@/lib/morada/custo';
@@ -107,7 +108,7 @@ function FolhaDoGasto({ bem, documento, aoFechar }: { bem: Bem; documento?: Docu
   const hoje = dailyDateKey(new Date());
   const [titulo, setTitulo] = useState(documento?.titulo ?? ''), [valor, setValor] = useState(''), [dia, setDia] = useState(hoje), [erro, setErro] = useState('');
   const salvar = () => {
-    const digitado = numero(valor);
+    const digitado = lerNumero(valor);
     if (digitado === undefined || !(digitado > 0)) { setErro('Informe um valor válido.'); return; }
     const falha = tentar(() => useAppStore.getState().registrarGasto(bem.id, { dia, titulo, valor: Math.round(digitado * 100), documentoId: documento?.id }));
     setErro(falha);
