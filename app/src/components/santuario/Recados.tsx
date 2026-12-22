@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { BedDouble, BookOpen, Briefcase, CalendarHeart, CookingPot, Flower2, House, Orbit, Stethoscope, WandSparkles, Droplet, Dumbbell, GraduationCap, HeartHandshake, Languages, MoonStar, Palette, ScrollText, Settings2, Vault, Waves, X, type LucideIcon } from 'lucide-react';
+import { BedDouble, BookOpen, Briefcase, CalendarHeart, CookingPot, Flower2, House, Orbit, Stethoscope, Droplet, Dumbbell, GraduationCap, HeartHandshake, Languages, MoonStar, Palette, ScrollText, Settings2, Vault, Waves, X, type LucideIcon } from 'lucide-react';
 import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { SigiloBotica } from '@/components/botica/SigiloBotica';
@@ -24,15 +24,16 @@ import './recados.css';
 const LIMIAR_PX = 90;
 const VOO_MS = 220;
 
-const ICONES: Record<Exclude<ModuloDeRecado, 'botica'>, LucideIcon> = {
+const ICONES: Record<Exclude<ModuloDeRecado, 'botica' | 'oraculo'>, LucideIcon> = {
   nucleo: ScrollText, metas: MoonStar, mare: Waves, repouso: BedDouble, hidratacao: Droplet, alimentacao: CookingPot, cofre: Vault, lacos: HeartHandshake,
   treino: Dumbbell, oficio: Briefcase, liceu: GraduationCap, idiomas: Languages, leitura: BookOpen, atelie: Palette, morada: House,
-  enfermaria: Stethoscope, astrolabio: Orbit, oraculo: WandSparkles, chakras: Flower2, datas: CalendarHeart,
+  enfermaria: Stethoscope, astrolabio: Orbit, chakras: Flower2, datas: CalendarHeart,
 };
 const nomeDo = (modulo: ModuloDeRecado) => MODULOS_DE_RECADO.find(item => item.id === modulo)?.nome ?? '';
 
 function Sigilo({ modulo }: { modulo: ModuloDeRecado }) {
   if (modulo === 'botica') return <SigiloBotica size={16} />;
+  if (modulo === 'oraculo') return <ArcaneIcon name="oraculo" size={18} />;
   const Icone = ICONES[modulo];
   return <Icone size={16} aria-hidden="true" />;
 }
