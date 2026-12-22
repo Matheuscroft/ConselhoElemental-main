@@ -10,7 +10,7 @@ import { AURA } from '@/lib/design/palette';
 import { AREIA, BOJO, areiaDeBaixo, areiaDeCima, raioDaAreia, raioDoVidro, volumeAte, type Trecho } from '@/lib/foco/ampulheta';
 import type { ElementId } from '@/types';
 import { Bancada, aro, bola, criarMateriais, criarReflexo, fio, pedraLapidada, soltar, torno, tornoMacio, type P2 } from '@/components/reliquias/oficina';
-import { FAISCA_V, LUZ_F, LUZ_V, POEIRA_V, PONTO_F, RUIDO, sorteados, suave, type AmpulhetaEmCena } from './cena-comum';
+import { FAISCA_V, LUZ_F, LUZ_V, POEIRA_V, PONTO_F, RUIDO, VIDRO_F, VIDRO_V, sorteados, suave, type AmpulhetaEmCena } from './cena-comum';
 
 const ALTURA = 4.15, LARGURA = 3.15, VIRADA = 1.25;
 const MATERIA: Record<ElementId, { cores: readonly [string, string, string, string]; n: number; queda: number; espalha: number; gira: number; nucleo: number }> = {
@@ -44,17 +44,6 @@ void main(){ vec3 n=normalize(vN); float l=clamp(dot(n,normalize(vec3(-.55,.7,.5
  vec3 gr=vP*44., cel=floor(gr); float h=h31(cel); float ponto=smoothstep(.42,.08,length(fract(gr)-.5)); c+=uD*step(.962,h)*ponto*brilho*pow(.5+.5*sin(uT*(1.4+h*40.-38.)+h*900.),5.);
  c*=.9+.2*h31(floor(vP*95.)); c=mix(c,vec3(1.,.62,.2)*(.07+dot(c,vec3(.3,.45,.25))*1.5)+c*.12,uOuro*.85);
  gl_FragColor=vec4(c,1.);
- #include <colorspace_fragment>
-}`;
-
-const VIDRO_V = `varying vec3 vN; varying vec3 vV; varying float vH; void main(){ vec4 m=modelViewMatrix*vec4(position,1.); vN=normalize(normalMatrix*normal); vV=normalize(-m.xyz); vH=position.y; gl_Position=projectionMatrix*m; }`;
-const VIDRO_F = `uniform vec3 uCor; uniform float uForca; varying vec3 vN; varying vec3 vV; varying float vH;
-float caixa(float x,float m,float b){ return smoothstep(b,0.,abs(x)-m); }
-void main(){ vec3 n=normalize(vN); n*=sign(dot(n,vV)+1e-4); float f=pow(1.-clamp(dot(n,vV),0.,1.),2.4); vec3 r=reflect(-vV,n);
- float janela=caixa(r.x+.6,.17,.04)*caixa(r.y-.42,.26,.05); janela*=1.-.75*caixa(r.x+.6,.008,.02); janela*=1.-.75*caixa(r.y-.42,.008,.02);
- float fita=caixa(n.x-.8,.02,.07)*caixa(n.y,.3,.4)*uForca; float borda=smoothstep(.55,1.,f);
- vec3 c=mix(vec3(.62,.75,1.),uCor,.4)*(f*.5+borda*.5)+vec3(1.,.95,.86)*janela*.62+vec3(.7,.82,1.)*fita*.34; c*=uForca;
- float a=clamp(f*.26+janela*.4+fita*.16,0.,.9)*uForca; gl_FragColor=vec4(c,a);
  #include <colorspace_fragment>
 }`;
 

@@ -92,30 +92,14 @@
 .mv-rapida:focus-visible, .mv-faixa:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; }
 
 /* ---------- A janela da faxina ---------- */
-.liceu.liceu-viva.mv-janela { inline-size: 100%; block-size: 100dvh; max-block-size: 100dvh; display: flex; flex-direction: column; gap: 14px; padding: 0 20px; border: 0; border-radius: 0; box-shadow: none; }
-.mv-janela > [data-slot='dialog-close'] { z-index: 3; inset-block-start: calc(10px + env(safe-area-inset-top)); color: #fff; opacity: 1; background: rgb(7 13 32 / .72); }
 .mv-cenas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; margin-inline: -20px; padding-block-start: env(safe-area-inset-top); background: #0a1230; border-block-end: 2px solid #8a6a35; }
 .mv-cenas .mv-cena { block-size: clamp(120px, 23dvh, 200px); }
-.mv-palco { position: relative; margin-inline: -20px; block-size: clamp(270px, 45dvh, 440px); overflow: hidden; background: #070d20; border-block-end: 2px solid #8a6a35; isolation: isolate; }
-.mv-palco > .mv-cenas { position: absolute; inset: 0; z-index: -2; margin: 0; padding: 0; border: 0; opacity: .5; transition: opacity var(--ds-duration-conjure) var(--ds-ease); }
-.mv-palco > .mv-cenas .mv-cena { block-size: 100%; }
-.mv-palco::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(74% 62% at 50% 58%, rgb(255 160 70 / calc(.2 + .26 * var(--mv-feito, 0))), transparent 74%), linear-gradient(180deg, rgb(7 13 32 / .86), rgb(7 13 32 / .3) 34%, rgb(7 13 32 / .5)); }
-.mv-palco[data-parado] > .mv-cenas { opacity: .22; }
-.mv-palco[data-parado]::before { background: radial-gradient(60% 50% at 50% 58%, rgb(90 140 255 / .14), transparent 72%), linear-gradient(180deg, rgb(7 13 32 / .86), rgb(7 13 32 / .5)); }
-.mv-lampiao { position: absolute; inset: 0; pointer-events: none; }
-.mv-lampiao-simples { position: absolute; inset-inline-start: 50%; inset-block-end: 6%; block-size: 74%; translate: -50% 0; }
 
-.mv-lugar { position: absolute; inset: calc(52px + env(safe-area-inset-top)) 0 16px; display: grid; justify-items: center; }
-.mv-lugar button { inline-size: min(64%, 260px); block-size: 100%; padding: 0; border: 0; border-radius: 16px; background: none; cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
-.liceu-viva.mv-janela .mv-palco > [data-slot='dialog-header'] { position: absolute; inset-block-start: calc(16px + env(safe-area-inset-top)); inset-inline: 58px; display: block; inline-size: auto; max-inline-size: none; margin: 0; padding: 0; text-align: center; pointer-events: none; }
-.liceu.mv-janela.ds-folha .mv-palco > [data-slot='dialog-header'] h2:first-of-type { font-size: var(--ds-text-lead, 1.125rem); line-height: 1.25; margin: 0; padding: 0; max-inline-size: none; text-align: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.mv-tempo { position: sticky; inset-block-start: 0; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: -14px -20px 0; padding: 12px 20px 8px; background: rgb(var(--el-canvas)); }
-.mv-tempo > div { display: grid; gap: 4px; }
-.mv-tempo small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); font-variant-numeric: tabular-nums; }
-.mv-digitos { margin: 0; font-size: var(--ds-text-hero); line-height: 1; font-weight: 300; font-variant-numeric: tabular-nums; }
-.mv-pausar { display: grid; place-items: center; inline-size: 60px; block-size: 60px; padding: 0; border: 0; border-radius: 50%; color: rgb(var(--el-canvas)); background: rgb(var(--el-text)); cursor: pointer; transition: scale var(--ds-duration-press) var(--ds-ease), background-color var(--ds-duration-settle) var(--ds-ease); }
-.mv-pausar[data-parado] { background: rgb(var(--el-gold)); }
-.mv-pausar:active { scale: .92; }
+/* O cômodo atrás do lampião. */
+.mv-janela .tp-fundo { opacity: .5; }
+.mv-janela .tp-palco[data-parado] > .tp-fundo { opacity: .22; }
+.tp-fundo .mv-cenas { block-size: 100%; margin: 0; padding: 0; border: 0; }
+.tp-fundo .mv-cenas .mv-cena { block-size: 100%; }
 .mv-progresso { display: grid; gap: 6px; }
 .mv-progresso > span { block-size: 6px; background: rgb(var(--el-muted) / .24); overflow: hidden; }
 .mv-progresso i { display: block; block-size: 100%; background: linear-gradient(90deg, #d6a64c, #ffe9b0); transition: inline-size var(--ds-duration-settle) var(--ds-ease); }

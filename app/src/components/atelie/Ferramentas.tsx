@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { PalcoDoTempo } from '@/components/foco/PalcoDoTempo';
+import { useGiro } from '@/components/foco/PecaViva';
 import { tentar } from '@/components/liceu/comum';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import {
@@ -7,7 +9,10 @@ import {
 } from '@/lib/atelie/ferramentas';
 import { type Arte } from '@/lib/atelie/tipos';
 import { atividadesDe } from '@/lib/atelie/atividades';
-import { relogio, useRelogio } from './relogio';
+import { chaveDoRelogio } from '@/lib/atelie/relogios';
+import { camadasDosBlocos, pigmento, type Tinta } from '@/lib/atelie/tintas';
+import { ClepsidraViva } from './ClepsidraViva';
+import { relogio, useRelogio, useRelogios, useSino } from './relogio';
 import { useAppStore } from '@/stores/appStore';
 import { Seletor } from '@/components/ui/Seletor';
 import '@/pages/liceu.css';
@@ -101,76 +106,93 @@ function Afinador() {
   </div>;
 }
 
-/** Cronômetro de prática com blocos (aquecimento, técnica, repertório…). Ao fim, preenche a sessão do dia; quem paga é a sessão. */
+const BLOCOS_INICIAIS: Bloco[] = [{ nome: 'Aquecimento', minutos: 10 }, { nome: 'Técnica', minutos: 15 }, { nome: 'Repertório', minutos: 20 }];
+
+/** O palco do relógio de tinta dentro das ferramentas. Mudou `marco` (o bloco, a pose), a tinta espirra. */
+function TintaNaFerramenta({ marco, rodando, comecou, segundos, legenda, coisa, aoAlternar, ...peca }: {
+  marco: number; rodando: boolean; comecou: boolean; segundos: number; legenda: ReactNode; coisa: string; aoAlternar: () => void; tintas: readonly Tinta[]; fracao: number; cumprido?: boolean; viradas?: number;
+}) {
+  const palco = useRef<HTMLDivElement>(null), [visto, setVisto] = useState(marco), [rajada, setRajada] = useState({ n: 0, forca: 1 });
+  const espirrar = (forca: number) => setRajada(antes => ({ n: antes.n + 1, forca })), { giro, maos } = useGiro(() => espirrar(.6));
+  if (marco !== visto) { setVisto(marco); if (rodando) espirrar(.9); }
+  return <PalcoDoTempo embutido palco={palco} nomeDaPeca="o relógio de tinta" coisa={coisa} maos={maos} segundos={segundos} legenda={legenda} correndo={rodando} comecou={comecou} aoAlternar={aoAlternar} estilo={{ '--tp-luz': '228 81 42' } as CSSProperties}>
+    <ClepsidraViva elemento="fogo" {...peca} correndo={rodando} palco={palco} giro={giro} rajada={rajada} />
+  </PalcoDoTempo>;
+}
+
+/** Cronômetro de prática com blocos (aquecimento, técnica, repertório…): cada bloco é uma camada de tinta. Ao fim, preenche a sessão do dia; quem paga é a sessão. */
 function Cronometro({ arte }: { arte: Arte }) {
-  const [blocos, setBlocos] = useState<Bloco[]>([{ nome: 'Aquecimento', minutos: 10 }, { nome: 'Técnica', minutos: 15 }, { nome: 'Repertório', minutos: 20 }]);
-  const atividades = atividadesDe(arte.tipo);
+  const { segundos, rodando, guardado, ligar, pausar, recomecar, anotar } = useRelogio(chaveDoRelogio('blocos', arte.id)), { preparar, tocar } = useSino();
+  const blocos = guardado?.blocos ?? BLOCOS_INICIAIS, atividades = atividadesDe(arte.tipo);
+  const mudar = (novos: Bloco[]) => anotar({ blocos: novos });
   const [atividade, setAtividade] = useState(atividades[0].id), [erro, setErro] = useState(''), [aviso, setAviso] = useState('');
-  const { segundos, rodando, alternar, zerar } = useRelogio();
-  const validos = blocosValidos(blocos), noBloco = blocoAtual(validos, segundos), minutos = minutosDaPratica(segundos);
-  const avisado = useRef(-1);
-  useEffect(() => {
-    if (!rodando || !noBloco || avisado.current === noBloco.indice) return;
-    if (avisado.current >= 0) { const contexto = novoContexto(); if (contexto) { bipe(contexto, contexto.currentTime, 660, 0.3); window.setTimeout(() => void contexto.close(), 600); } }
-    avisado.current = noBloco.indice;
-  }, [rodando, noBloco]);
+  const validos = blocosValidos(blocos), tintas = camadasDosBlocos(validos);
+  const noBloco = blocoAtual(validos, segundos), minutos = minutosDaPratica(segundos), total = totalDosBlocos(validos) * 60, comecou = rodando || segundos > 0, indice = noBloco?.indice ?? validos.length;
+  const avisado = useRef(indice);
+  useEffect(() => { if (rodando && indice > avisado.current) tocar(indice === validos.length ? 523 : 660); avisado.current = indice; }); // cada troca de bloco toca uma vez
   const registrar = () => {
     const falha = tentar(() => useAppStore.getState().registrarSessao(arte.id, { dia: dailyDateKey(new Date()), tipo: 'pratica', atividade, minutos, foco: validos.map(bloco => bloco.nome).join(', ').slice(0, 200) || undefined }));
-    setErro(falha); if (!falha) { setAviso(`${minutos} min registrados como sessão.`); zerar(); avisado.current = -1; }
+    setErro(falha); if (!falha) { setAviso(`${minutos} min registrados como sessão.`); recomecar(); }
   };
+  const legenda = !validos.length ? 'Dê minutos a um bloco' : !comecou ? `${validos.length === 1 ? '1 bloco' : `${validos.length} blocos`}, ${total / 60} min` : noBloco ? `${validos[noBloco.indice].nome} · faltam ${relogio(Math.ceil(noBloco.faltam))}` : `Blocos concluídos · +${relogio(segundos - total)}`;
   return <div className="liceu-form">
-    {blocos.map((bloco, i) => <div key={i} className="liceu-duas">
-      <label className="ds-campo"><span>Bloco {i + 1}</span><input value={bloco.nome} maxLength={60} onChange={e => setBlocos(antes => antes.map((outro, j) => j === i ? { ...outro, nome: e.target.value } : outro))} /></label>
-      <label className="ds-campo"><span>Minutos</span><input inputMode="numeric" value={bloco.minutos || ''} onChange={e => setBlocos(antes => antes.map((outro, j) => j === i ? { ...outro, minutos: Number(e.target.value) || 0 } : outro))} /></label>
-    </div>)}
-    <div className="liceu-acoes">
-      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setBlocos(antes => [...antes, { nome: '', minutos: 10 }])} disabled={blocos.length >= 10}>Mais um bloco</button>
-      {blocos.length > 1 && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setBlocos(antes => antes.slice(0, -1))}>Tirar o último</button>}
-    </div>
-    <p className="atelie-afinador" role="timer">{relogio(segundos)}{noBloco ? <small> · {validos[noBloco.indice].nome}, faltam {relogio(noBloco.faltam)}</small> : validos.length && segundos > 0 ? <small> · blocos concluídos ({totalDosBlocos(validos)} min)</small> : null}</p>
-    <div className="liceu-acoes">
-      <button type="button" className="ds-botao" data-tipo="primario" onClick={alternar}>{rodando ? 'Pausar' : segundos > 0 ? 'Continuar' : 'Começar'}</button>
-      {segundos > 0 && !rodando && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { zerar(); avisado.current = -1; }}>Zerar</button>}
-    </div>
-    {segundos > 0 && !rodando && <div className="liceu-duas">
+    <TintaNaFerramenta marco={indice} rodando={rodando} comecou={comecou} segundos={segundos} legenda={legenda} coisa="a prática" tintas={tintas} fracao={total ? Math.min(1, segundos / total) : 0} cumprido={comecou && !noBloco}
+      aoAlternar={() => { if (rodando) return pausar(); setAviso(''); preparar(); ligar(); }} />
+    {comecou ? <ol className="atelie-camadas">{validos.map((bloco, i) => <li key={i} data-agora={i === indice || undefined} data-feito={i < indice || undefined}><i aria-hidden="true" style={{ background: pigmento(i) }} /><span>{bloco.nome}</span><small>{i < indice ? 'feito' : `${bloco.minutos} min`}</small></li>)}</ol> : <>
+      {blocos.map((bloco, i) => <div key={i} className="atelie-bloco">
+        <i aria-hidden="true" style={{ background: pigmento(i) }} />
+        <input aria-label={`Nome do bloco ${i + 1}`} value={bloco.nome} maxLength={60} placeholder={`Bloco ${i + 1}`} onChange={e => mudar(blocos.map((outro, j) => j === i ? { ...outro, nome: e.target.value } : outro))} />
+        <label><input inputMode="numeric" aria-label={`Minutos do bloco ${i + 1}`} value={bloco.minutos || ''} onChange={e => mudar(blocos.map((outro, j) => j === i ? { ...outro, minutos: Math.max(0, Number(e.target.value) || 0) } : outro))} /><span aria-hidden="true">min</span></label>
+      </div>)}
+      <div className="liceu-acoes">
+        <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => mudar([...blocos, { nome: '', minutos: 10 }])} disabled={blocos.length >= 10}>Mais um bloco</button>
+        {blocos.length > 1 && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => mudar(blocos.slice(0, -1))}>Tirar o último</button>}
+      </div>
+    </>}
+    {segundos > 0 && !rodando && <>
       <label className="ds-campo"><span>O que foi</span><Seletor rotulo="O que foi" value={atividade} onChange={setAtividade} opcoes={atividades.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
-      <button type="button" className="ds-botao" data-tipo="secundario" disabled={minutos < 1} onClick={registrar}>Registrar {minutos} min</button>
-    </div>}
+      <div className="liceu-duas">
+        <button type="button" className="ds-botao" data-tipo="fantasma" onClick={recomecar}>Zerar</button>
+        <button type="button" className="ds-botao" data-tipo="secundario" disabled={minutos < 1} onClick={registrar}>Registrar {minutos} min</button>
+      </div>
+    </>}
     {aviso && <p className="liceu-nota" role="status">{aviso}</p>}
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
   </div>;
 }
 
-/** Croqui rápido: poses de 30 s, 1 min ou 5 min, uma depois da outra. */
-function Croqui() {
-  const [pose, setPose] = useState<PoseDoCroqui>(60), [quantidade, setQuantidade] = useState(10);
-  const plano = planoDoCroqui(pose, quantidade), { segundos, rodando, alternar, zerar } = useRelogio();
-  const agora = poseAtual(plano, segundos), anterior = useRef(1);
-  useEffect(() => {
-    if (!rodando) return;
-    if (agora.acabou) { alternar(); return; }
-    if (agora.numero !== anterior.current) { anterior.current = agora.numero; const contexto = novoContexto(); if (contexto) { bipe(contexto, contexto.currentTime, 880, 0.25); window.setTimeout(() => void contexto.close(), 500); } }
-  }, [rodando, agora.acabou, agora.numero]); // eslint-disable-line react-hooks/exhaustive-deps
+/** Croqui rápido: poses de 30 s, 1 min ou 5 min, uma depois da outra. Cada pose enche o vidro uma vez, numa cor. */
+function Croqui({ arte }: { arte: Arte }) {
+  const { segundos, rodando, guardado, ligar, pausar, recomecar, anotar } = useRelogio(chaveDoRelogio('croqui', arte.id)), { preparar, tocar } = useSino();
+  const pose = guardado?.pose ?? 60, quantidade = guardado?.quantidade ?? 10, plano = planoDoCroqui(pose, quantidade), agora = poseAtual(plano, segundos), comecou = rodando || segundos > 0, fim = agora.acabou && comecou;
+  const tintas: Tinta[] = [{ cor: pigmento(agora.numero - 1), ate: 1 }];
+  const passo = fim ? plano.poses + 1 : agora.numero, avisado = useRef(passo);
+  useEffect(() => { if (rodando && passo > avisado.current) tocar(fim ? 523 : 880); avisado.current = passo; if (rodando && fim) pausar(); }); // cada pose toca uma vez, e o fim para o relógio
   return <div className="liceu-form">
-    <div className="liceu-duas">
-      <label className="ds-campo"><span>Tempo de cada pose</span><Seletor rotulo="Tempo de cada pose" value={String(pose)} disabled={rodando} onChange={valor => setPose(Number(valor) as PoseDoCroqui)} opcoes={POSES_DO_CROQUI.map(valor => ({ valor: String(valor), rotulo: valor < 60 ? `${valor} s` : `${valor / 60} min` }))} /></label>
-      <label className="ds-campo"><span>Poses</span><input inputMode="numeric" value={quantidade} disabled={rodando} onChange={e => setQuantidade(Number(e.target.value) || 1)} /></label>
-    </div>
-    <p className="atelie-afinador" role="timer">{agora.acabou && segundos > 0 ? 'Sessão de croqui concluída' : <>Pose {agora.numero} de {plano.poses}<small> · faltam {relogio(agora.faltam)} · total {relogio(plano.totalSegundos)}</small></>}</p>
-    <div className="liceu-acoes">
-      <button type="button" className="ds-botao" data-tipo="primario" onClick={() => { if (agora.acabou) { zerar(); anterior.current = 1; } else alternar(); }}>{rodando ? 'Pausar' : agora.acabou && segundos > 0 ? 'Recomeçar' : segundos > 0 ? 'Continuar' : 'Começar'}</button>
-      {segundos > 0 && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { zerar(); anterior.current = 1; }}>Zerar</button>}
-    </div>
+    <TintaNaFerramenta marco={passo} rodando={rodando} comecou={comecou && !fim} segundos={fim ? plano.totalSegundos : Math.ceil(agora.faltam)} coisa="o croqui" tintas={tintas} fracao={fim ? 1 : 1 - agora.faltam / plano.segundosPorPose} cumprido={fim} viradas={agora.numero}
+      legenda={fim ? `${plano.poses === 1 ? 'Pose concluída' : `${plano.poses} poses concluídas`}` : `Pose ${agora.numero} de ${plano.poses} · total ${relogio(plano.totalSegundos)}`}
+      aoAlternar={() => { if (rodando) return pausar(); preparar(); if (fim) recomecar(); ligar(); }} />
+    {!comecou && <div className="liceu-duas">
+      <label className="ds-campo"><span>Tempo de cada pose</span><Seletor rotulo="Tempo de cada pose" value={String(pose)} onChange={valor => anotar({ pose: Number(valor) as PoseDoCroqui })} opcoes={POSES_DO_CROQUI.map(valor => ({ valor: String(valor), rotulo: valor < 60 ? `${valor} s` : `${valor / 60} min` }))} /></label>
+      <label className="ds-campo"><span>Poses</span><input inputMode="numeric" value={quantidade || ''} onChange={e => anotar({ quantidade: Math.max(0, Math.min(60, Number(e.target.value) || 0)) })} /></label>
+    </div>}
+    {comecou && !rodando && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={recomecar}>{fim ? 'Mudar as poses' : 'Zerar'}</button>}
   </div>;
 }
 
 const TITULOS = { metronomo: 'Metrônomo', afinador: 'Afinador', cronometro: 'Cronômetro de prática', croqui: 'Croqui rápido' } as const;
 
+/** Uma ferramenta: só monta quando aberta, e abre sozinha se o relógio dela ficou andando. */
+function Ferramenta({ qual, arte }: { qual: keyof typeof TITULOS; arte: Arte }) {
+  const relogios = useRelogios(), guardado = qual === 'cronometro' ? relogios[chaveDoRelogio('blocos', arte.id)] : qual === 'croqui' ? relogios[chaveDoRelogio('croqui', arte.id)] : undefined;
+  const [aberta, setAberta] = useState(guardado?.desde != null);
+  return <details open={aberta} onToggle={evento => setAberta(evento.currentTarget.open)}>
+    <summary>{TITULOS[qual]}</summary>
+    {aberta && (qual === 'metronomo' ? <Metronomo /> : qual === 'afinador' ? <Afinador /> : qual === 'cronometro' ? <Cronometro arte={arte} /> : <Croqui arte={arte} />)}
+  </details>;
+}
+
 /** As ferramentas que servem ao tipo da arte. Rodam no próprio aparelho e não pagam: só a sessão registrada paga. */
 export function Ferramentas({ arte }: { arte: Arte }) {
-  const lista = ferramentasDoTipo(arte.tipo);
-  return <div className="liceu atelie liceu-form liceu-fios">{lista.map(qual => <details key={qual}>
-    <summary>{TITULOS[qual]}</summary>
-    {qual === 'metronomo' && <Metronomo />}{qual === 'afinador' && <Afinador />}{qual === 'cronometro' && <Cronometro arte={arte} />}{qual === 'croqui' && <Croqui />}
-  </details>)}</div>;
+  return <div className="liceu atelie liceu-form liceu-fios">{ferramentasDoTipo(arte.tipo).map(qual => <Ferramenta key={qual} qual={qual} arte={arte} />)}</div>;
 }

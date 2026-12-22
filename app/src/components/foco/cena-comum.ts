@@ -1,7 +1,11 @@
 /** O que as peças do tempo (a ampulheta, o lampião) têm em comum: o contrato com a tela, o ruído, os pontos de luz e a poeira. */
 import { sorte } from '@/components/reliquias/oficina';
+import type { Tinta } from '@/lib/atelie/tintas';
 
-export interface EstadoDaAmpulheta { fracao: number; correndo: boolean; cumprido: boolean; /** Quanto do gesto de concluir já foi segurado, 0 a 1. */ segurar: number; /** Quanto do trabalho já foi feito, 0 a 1, para as peças que mostram isso. */ forca?: number }
+/** Uma segunda cor misturada na primeira, e quanto dela. */
+export interface Veio { cor: string; parte: number }
+
+export interface EstadoDaAmpulheta { fracao: number; correndo: boolean; cumprido: boolean; /** Quanto do gesto de concluir já foi segurado, 0 a 1. */ segurar: number; /** Quanto do trabalho já foi feito, 0 a 1, para as peças que mostram isso. */ forca?: number; /** As camadas de tinta, de baixo para cima, para o relógio do Ateliê. */ tintas?: readonly Tinta[]; veio?: Veio }
 export interface Palco { x: number; y: number; largura: number; altura: number }
 export interface AmpulhetaEmCena {
   /** O canvas ocupa a tela; `palco` diz onde, dentro dele, a ampulheta fica. */
@@ -29,6 +33,18 @@ void main(){ float i=clamp(uIdade/(.8+aG.w*.9),0.,1.); float s=aG.z*2.-1., q=sqr
  vec4 m=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; vC=aG.w; vF=(1.-i)*smoothstep(0.,.06,i); gl_PointSize=uPx*(.03+.05*aG.w)*(1.-i*.6)/-m.z; }`;
 export const LUZ_V = `varying vec2 vP; void main(){ vP=position.xy*2.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
 export const LUZ_F = `uniform vec3 uC; uniform float uEnergia; varying vec2 vP; void main(){ float d=length(vP); gl_FragColor=vec4(uC,exp(-d*d*4.)*(1.-smoothstep(.7,1.,d))*.2*uEnergia); }`;
+
+/** O vidro soprado: borda acesa, a janela refletida e uma fita de luz do lado. */
+export const VIDRO_V = `varying vec3 vN; varying vec3 vV; varying float vH; void main(){ vec4 m=modelViewMatrix*vec4(position,1.); vN=normalize(normalMatrix*normal); vV=normalize(-m.xyz); vH=position.y; gl_Position=projectionMatrix*m; }`;
+export const VIDRO_F = `uniform vec3 uCor; uniform float uForca; varying vec3 vN; varying vec3 vV; varying float vH;
+float caixa(float x,float m,float b){ return smoothstep(b,0.,abs(x)-m); }
+void main(){ vec3 n=normalize(vN); n*=sign(dot(n,vV)+1e-4); float f=pow(1.-clamp(dot(n,vV),0.,1.),2.4); vec3 r=reflect(-vV,n);
+ float janela=caixa(r.x+.6,.17,.04)*caixa(r.y-.42,.26,.05); janela*=1.-.75*caixa(r.x+.6,.008,.02); janela*=1.-.75*caixa(r.y-.42,.008,.02);
+ float fita=caixa(n.x-.8,.02,.07)*caixa(n.y,.3,.4)*uForca; float borda=smoothstep(.55,1.,f);
+ vec3 c=mix(vec3(.62,.75,1.),uCor,.4)*(f*.5+borda*.5)+vec3(1.,.95,.86)*janela*.62+vec3(.7,.82,1.)*fita*.34; c*=uForca;
+ float a=clamp(f*.26+janela*.4+fita*.16,0.,.9)*uForca; gl_FragColor=vec4(c,a);
+ #include <colorspace_fragment>
+}`;
 
 export const sorteados = (quantos: number, semente: number) => { const dados = new Float32Array(quantos * 4); for (let i = 0; i < quantos; i++) { dados[i * 4] = sorte(i + semente); dados[i * 4 + 1] = sorte(i + semente + 911) * Math.PI * 2; dados[i * 4 + 2] = sorte(i + semente + 1777); dados[i * 4 + 3] = sorte(i + semente + 2551); } return dados; };
 export const suave = (t: number) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };

@@ -11,6 +11,9 @@ import { MedalhaoDaMusa, fraseDaMusa } from '@/components/atelie/Musas';
 import { PalcoDaArte } from '@/components/atelie/PalcoDaArte';
 import { PlanoDeEnsino, ParaRevisarNoAtelie, ProximoDoPlano } from '@/components/atelie/PlanoDeEnsino';
 import { Ritmo } from '@/components/atelie/Ritmo';
+import { SessaoAberta } from '@/components/atelie/SessaoAberta';
+import { esquecerRelogios, useRelogios } from '@/components/atelie/relogio';
+import { chaveDoRelogio } from '@/lib/atelie/relogios';
 import { SessoesDoDia, nomeDaSessao } from '@/components/atelie/SessoesDoDia';
 import { minutosDaSemana } from '@/components/atelie/CartaoDaArte';
 import { dataCurta, tempo, tentar } from '@/components/liceu/comum';
@@ -41,7 +44,7 @@ export function AtelieArte() {
   const itens = useAppStore(state => state.atelieItens), registros = useAppStore(state => state.atelieRegistros);
   const [editar, setEditar] = useState(false), [sessao, setSessao] = useState(false), [aba, setAba] = useState<Aba>('hoje');
   const [titulo, setTitulo] = useState(''), [ideia, setIdeia] = useState(''), [erro, setErro] = useState('');
-  const navigate = useNavigate();
+  const navigate = useNavigate(), aberto = useRelogios()[chaveDoRelogio('sessao', arteId)], emAberto = !!aberto && (aberto.desde !== null || aberto.antes > 0);
   const arte = itens.find(item => item.id === arteId && item.kind === 'arte');
   if (!arte || arte.kind !== 'arte') return <Navigate to="/atelie" replace />;
   const info = tipoDe(arte.tipo), obras = obrasDe(itens, arte.id), ideias = ideiasDe(itens, arte.id), hoje = dailyDateKey(new Date());
@@ -66,7 +69,7 @@ export function AtelieArte() {
         </div>
       </header>
       <div className="ds-topo-acoes atelie-acoes-da-arte">
-        <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setSessao(true)}><Play size={16} aria-hidden="true" />Começar sessão</button>
+        {emAberto ? <SessaoAberta arte={arte} aoVoltar={() => setSessao(true)} /> : <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setSessao(true)}><Play size={16} aria-hidden="true" />Começar sessão</button>}
         <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setEditar(true)}><Pencil size={16} aria-hidden="true" />Editar</button>
       </div>
 
@@ -125,12 +128,12 @@ export function AtelieArte() {
 
       <div className="atelie-rodape">
         <button type="button" className="ds-elo" onClick={() => {
-          if (window.confirm(`Tirar "${arte.nome}"? As sessões já feitas continuam valendo.`)) { descartar([...midiasDe(itens, arte.id), ...obras.flatMap(obra => midiasDe(itens, obra.id))]); useAppStore.getState().removerArte(arte.id); navigate('/atelie'); }
+          if (window.confirm(`Tirar "${arte.nome}"? As sessões já feitas continuam valendo.`)) { descartar([...midiasDe(itens, arte.id), ...obras.flatMap(obra => midiasDe(itens, obra.id))]); esquecerRelogios(arte.id); useAppStore.getState().removerArte(arte.id); navigate('/atelie'); }
         }}>Tirar do Ateliê</button>
       </div>
     </div>
     <JanelaDaArte aberta={editar} arte={arte} aoFechar={() => setEditar(false)} aoSalvar={() => setEditar(false)} />
-    {sessao && <FolhaDaSessao arte={arte} aberta aoFechar={() => setSessao(false)} />}
+    {sessao && <FolhaDaSessao arte={arte} aberta rodarAoAbrir={!emAberto} aoFechar={() => setSessao(false)} />}
   </AppLayout>;
 }
 

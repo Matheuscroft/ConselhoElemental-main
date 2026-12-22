@@ -76,14 +76,35 @@
 /* Folhas de baixo (sessão, ritmo, meta, nivelamento): altura limitada e rolagem própria. */
 .atelie-folha { max-block-size: 92dvh; overflow-y: auto; }
 .atelie-folha-corpo { padding: 0 16px 20px; }
-.atelie-relogio { display: grid; justify-items: center; gap: 8px; }
-.atelie-relogio [role="timer"] { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-gigante); line-height: 1; font-variant-numeric: tabular-nums; }
 fieldset.ds-campo { margin: 0; padding: 0; border: 0; }
 fieldset.ds-campo > legend { margin-bottom: 6px; padding: 0; font-size: var(--ds-text-micro); }
 .atelie-dias { display: grid; gap: 8px; }
 .atelie-dias > .ds-elo { justify-self: start; }
 .atelie-opcional > summary { cursor: pointer; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .atelie-opcional[open] { display: grid; gap: 12px; }
+
+/* A sessão em tela cheia: o emblema da musa apagado atrás do relógio de tinta. */
+.atelie-sessao { display: contents; }
+.tp-fundo > .atelie-medalhao[data-tamanho="grande"] { position: absolute; inset-block-start: 50%; inset-inline-start: 50%; inline-size: min(108%, 420px); block-size: auto; aspect-ratio: 1; translate: -50% -46%; color: rgb(var(--el-gold)); background: none; box-shadow: inset 0 0 0 1px rgb(var(--el-gold) / .5), inset 0 0 0 14px transparent, inset 0 0 0 15px rgb(var(--el-gold) / .3); opacity: .13; }
+.tp-fundo > .atelie-medalhao > svg { inline-size: 74%; block-size: 74%; stroke-width: .8; }
+.atelie-vale { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.atelie-aberta { display: grid; justify-items: center; align-content: center; min-block-size: 48px; min-inline-size: 96px; padding: 4px 16px; cursor: pointer; font-family: inherit; color: rgb(var(--el-text)); background: linear-gradient(180deg, rgb(var(--el-gold) / .22), rgb(var(--el-gold) / .08)); border: 1px solid rgb(var(--el-gold)); border-radius: 12px; }
+.atelie-aberta b { font-size: var(--ds-text-lead); font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.atelie-aberta small { font-size: var(--ds-text-micro); font-weight: 600; color: rgb(var(--el-gold)); }
+.atelie-aberta[data-parada] { border-color: rgb(var(--el-gold) / .4); }
+.atelie-aberta:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; }
+
+/* Os blocos da prática: a mesma cor na linha e na camada do vidro. */
+.atelie-bloco { display: grid; grid-template-columns: 12px minmax(0, 1fr) 92px; align-items: center; gap: 12px; }
+.atelie-bloco > i, .atelie-camadas i { inline-size: 12px; block-size: 28px; border-radius: 12px; }
+.atelie-bloco label { position: relative; display: block; }
+.atelie-bloco label span { position: absolute; inset-inline-end: 12px; inset-block-start: 50%; translate: 0 -50%; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); pointer-events: none; }
+.liceu .atelie-bloco input { inline-size: 100%; min-block-size: 48px; }
+.atelie-camadas { display: grid; margin: 0; padding: 0; list-style: none; }
+.atelie-camadas > li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-block-size: 44px; border-block-end: 1px solid var(--ds-fio); }
+.atelie-camadas small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.atelie-camadas > li[data-agora] span { font-weight: 600; }
+.atelie-camadas > li[data-feito] { opacity: .6; }
 
 /* A divisão da sessão, só de leitura: a barra com as cores dos elementos e as duas linhas. */
 .atelie-divisao { display: grid; gap: 4px; font-size: var(--ds-text-small); }

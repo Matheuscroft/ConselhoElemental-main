@@ -8,9 +8,12 @@ import { CartaoDaArte, minutosDaSemana } from '@/components/atelie/CartaoDaArte'
 import { FolhaDaSessao } from '@/components/atelie/FolhaDaSessao';
 import { JanelaDaArte } from '@/components/atelie/JanelaDaArte';
 import { FrisoDasMusas, MedalhaoDaMusa } from '@/components/atelie/Musas';
+import { SessaoAberta } from '@/components/atelie/SessaoAberta';
+import { useRelogios } from '@/components/atelie/relogio';
 import { ParaRevisarNoAtelie } from '@/components/atelie/PlanoDeEnsino';
 import { tempo, tentar } from '@/components/liceu/comum';
 import { Seletor } from '@/components/ui/Seletor';
+import { chaveDoRelogio } from '@/lib/atelie/relogios';
 import { sessoesDoDia } from '@/lib/atelie/registros';
 import { TIPOS, artesDe, eventosDe, type Arte, type Evento } from '@/lib/atelie/tipos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
@@ -31,9 +34,10 @@ export function Atelie() {
   const [musaEmFoco, setMusaEmFoco] = useState<string | null>(null);
   const [nova, setNova] = useState<{ tipo?: string } | null>(null), [sessao, setSessao] = useState<Arte | null>(null);
   const navigate = useNavigate();
+  const relogios = useRelogios(), segundosDe = (id: string) => { const guardado = relogios[chaveDoRelogio('sessao', id)]; return guardado?.desde != null ? 1 : guardado?.antes ?? 0; };
   const artes = artesDe(itens), hoje = dailyDateKey(new Date()), semana = new Date().getDay();
   const minutosHoje = (arte: Arte) => sessoesDoDia(registros, arte.id, hoje).reduce((soma, item) => soma + item.minutos, 0);
-  const deHoje = artes.filter(arte => (arte.situacao === 'praticando' && arte.dias?.includes(semana)) || minutosHoje(arte) > 0);
+  const deHoje = artes.filter(arte => (arte.situacao === 'praticando' && arte.dias?.includes(semana)) || minutosHoje(arte) > 0 || segundosDe(arte.id) > 0);
   const ativas = artes.filter(arte => arte.situacao === 'praticando' || minutosDaSemana(registros, arte.id) > 0);
   const proximo = artes.flatMap(arte => eventosDe(itens, arte.id).filter(evento => evento.dia >= hoje).map(evento => ({ arte, evento })))
     .sort((a, b) => a.evento.dia.localeCompare(b.evento.dia) || (a.evento.hora ?? '').localeCompare(b.evento.hora ?? ''))[0];
@@ -57,7 +61,7 @@ export function Atelie() {
             return <li key={arte.id}>
               <MedalhaoDaMusa musa={arte.musa} tamanho="pequeno" />
               <Link to={`/atelie/${arte.id}`}><strong>{arte.nome}</strong><small>{feitos ? `${tempo(feitos)} de ${tempo(previstos)}` : `${tempo(previstos)} previstos`}</small></Link>
-              {cumprido ? <button type="button" className="ds-elo" onClick={() => setSessao(arte)}><Check size={14} aria-hidden="true" />Feito · mais uma</button>
+              {segundosDe(arte.id) > 0 ? <SessaoAberta arte={arte} aoVoltar={() => setSessao(arte)} /> : cumprido ? <button type="button" className="ds-elo" onClick={() => setSessao(arte)}><Check size={14} aria-hidden="true" />Feito · mais uma</button>
                 : <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setSessao(arte)}><Play size={16} aria-hidden="true" />Começar</button>}
             </li>;
           })}</ul> : <p className="liceu-nota">Nenhuma arte marcada para hoje. Qualquer sessão registrada paga do mesmo jeito.</p>}
@@ -79,7 +83,7 @@ export function Atelie() {
       </>}
     </div>
     <JanelaDaArte aberta={!!nova} tipoInicial={nova?.tipo} aoFechar={() => setNova(null)} aoSalvar={id => { setNova(null); navigate(`/atelie/${id}`); }} />
-    {sessao && <FolhaDaSessao arte={sessao} aberta rodarAoAbrir aoFechar={() => setSessao(null)} />}
+    {sessao && <FolhaDaSessao arte={sessao} aberta rodarAoAbrir={!segundosDe(sessao.id)} aoFechar={() => setSessao(null)} />}
   </AppLayout>;
 }
 

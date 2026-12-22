@@ -1,9 +1,8 @@
 import { useMemo, useRef, useState, type CSSProperties } from 'react';
-import { Check, Pause, Play, RotateCcw, Trash2 } from 'lucide-react';
+import { Check, RotateCcw, Trash2 } from 'lucide-react';
 import { relogio } from '@/components/atelie/relogio';
-import { Digitos } from '@/components/foco/Digitos';
+import { PalcoDoTempo } from '@/components/foco/PalcoDoTempo';
 import { useGiro } from '@/components/foco/PecaViva';
-import { useTelaAcesa } from '@/components/foco/useTelaAcesa';
 import { tentar } from '@/components/liceu/comum';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
@@ -37,7 +36,7 @@ export function EmCurso({ ativa, resumo, listas, aoMudar, aoGuardar, aoEncerrar,
   ativa: Ativa | null; resumo: Resumo | null; listas: Lista[]; aoMudar: (ativa: Ativa | null) => void; aoGuardar: () => void; aoEncerrar: (resumo: Resumo) => void; aoReabrir: (resumo: Resumo) => void;
 }) {
   return <Dialog open onOpenChange={aberta => { if (!aberta) aoGuardar(); }}>
-    <DialogContent className="elemental-system liceu liceu-janela liceu-viva morada ds-folha mv-janela" data-resumo={resumo ? '' : undefined}>
+    <DialogContent className="elemental-system liceu liceu-janela liceu-viva morada ds-folha tp-janela mv-janela" data-resumo={resumo ? '' : undefined}>
       {resumo ? <NoFim resumo={resumo} aoFechar={aoGuardar} aoReabrir={() => aoReabrir(resumo)} />
         : ativa && <NaFaxina ativa={ativa} listas={listas} aoMudar={aoMudar} aoEncerrar={aoEncerrar} />}
     </DialogContent>
@@ -124,23 +123,14 @@ function Lampiao({ ativa, listas, titulo, segundos, feito, minutosPrevistos, aoA
   const estourar = (forca: number) => setRajada(anterior => ({ n: anterior.n + 1, forca }));
   // Cada item marcado atiça a chama; desmarcar não faz festa.
   if (marcados !== vistos) { setVistos(marcados); if (marcados > vistos) estourar(.9); }
-  useTelaAcesa(correndo);
   const { giro, maos } = useGiro(() => estourar(.6)), [acabouDeComecar] = useState(segundos <= 4);
   const fracao = previsto ? Math.min(1, segundos / previsto) : segundos % VELA_LIVRE / VELA_LIVRE, passou = !!previsto && segundos >= previsto;
   const referencia = ativa.rapida ? `De ${minutosPrevistos} min` : `Da última vez, ${minutosPrevistos} min`;
   const legenda = !correndo ? 'Em pausa' : !previsto ? 'Sem pressa' : passou ? `${referencia}\u00a0· +${formatTime(segundos - previsto)}` : `${referencia}\u00a0· até ${horaDoFim(segundos, previsto, new Date())}`;
-  return <>
-    <div className="mv-palco" data-parado={!correndo || undefined} style={{ '--mv-feito': feito } as CSSProperties}>
-      <Cenas listas={listas} marcados={ativa.marcados} />
-      <div className="mv-lampiao"><LampiaoVivo elemento="terra" fracao={fracao} correndo={correndo} cumprido={passou} forca={feito} palco={palco} giro={giro} rajada={rajada} viradas={previsto ? 0 : Math.floor(segundos / VELA_LIVRE)} entraVirando={acabouDeComecar} /></div>
-      <div ref={palco} className="mv-lugar"><button type="button" tabIndex={-1} aria-label="Mexer no lampião" {...maos} /></div>
-      <DialogHeader><DialogTitle>{titulo}</DialogTitle><DialogDescription className="sr-only">Marque o que fizer. Fechar guarda a faxina, e o tempo continua até você pausar.</DialogDescription></DialogHeader>
-    </div>
-    <div className="mv-tempo">
-      <div><p className="mv-digitos" role="timer" aria-label={`Tempo de faxina: ${formatTime(segundos)}`} aria-live="off"><Digitos time={formatTime(segundos)} /></p><small>{legenda}</small></div>
-      <button type="button" className="mv-pausar" data-parado={!correndo || undefined} onClick={aoAlternar} aria-label={correndo ? 'Pausar a faxina' : 'Continuar a faxina'}>{correndo ? <Pause size={24} fill="currentColor" strokeWidth={0} aria-hidden="true" /> : <Play size={24} fill="currentColor" strokeWidth={0} aria-hidden="true" />}</button>
-    </div>
-  </>;
+  return <PalcoDoTempo palco={palco} fundo={<Cenas listas={listas} marcados={ativa.marcados} />} nomeDaPeca="o lampião" coisa="a faxina" maos={maos} segundos={segundos} legenda={legenda} correndo={correndo} aoAlternar={aoAlternar} estilo={{ '--tp-feito': feito } as CSSProperties}
+    titulo={<DialogHeader><DialogTitle>{titulo}</DialogTitle><DialogDescription className="sr-only">Marque o que fizer. Fechar guarda a faxina, e o tempo continua até você pausar.</DialogDescription></DialogHeader>}>
+    <LampiaoVivo elemento="terra" fracao={fracao} correndo={correndo} cumprido={passou} forca={feito} palco={palco} giro={giro} rajada={rajada} viradas={previsto ? 0 : Math.floor(segundos / VELA_LIVRE)} entraVirando={acabouDeComecar} />
+  </PalcoDoTempo>;
 }
 
 function NoFim({ resumo, aoFechar, aoReabrir }: { resumo: Resumo; aoFechar: () => void; aoReabrir: () => void }) {
