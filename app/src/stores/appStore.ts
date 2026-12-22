@@ -40,6 +40,7 @@ import { createChakrasSlice } from './app/chakras';
 import { createLacosSlice } from './app/lacos';
 import { createArcadiaSlice } from './app/arcadia';
 import { createEnfermariaSlice } from './app/enfermaria';
+import { createBocaSlice } from './app/boca';
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -98,6 +99,7 @@ export const useAppStore = create<AppState>()(
       ...createLacosSlice(set, get),
       ...createArcadiaSlice(set, get),
       ...createEnfermariaSlice(set, get),
+      ...createBocaSlice(set, get),
     });
     },
     {

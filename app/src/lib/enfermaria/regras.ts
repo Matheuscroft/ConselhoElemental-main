@@ -78,7 +78,7 @@ export const emAberto = (problemas: readonly Problema[]) => problemas.filter(p =
 
 // ---------- Atendimentos ----------
 
-export const pagaComPontos = (atendimento: Pick<Atendimento, 'tipo'>) => TIPOS_QUE_PAGAM.has(atendimento.tipo);
+export const pagaComPontos = (atendimento: Pick<Atendimento, 'tipo' | 'soRegistro'>) => TIPOS_QUE_PAGAM.has(atendimento.tipo) && !atendimento.soRegistro;
 export const tituloDoAtendimento = (atendimento: Pick<Atendimento, 'tipo' | 'titulo'>) => atendimento.titulo?.trim() || TIPOS_DE_ATENDIMENTO[atendimento.tipo];
 
 export const cicloDoAtendimento = (habits: readonly CicloLido[], atendimentoId: string) =>

@@ -44,7 +44,7 @@ export function Amostra({ situacao }: { situacao: SituacaoDoProblema }) {
   </svg>;
 }
 
-function Padroes({ prefixo }: { prefixo: string }) {
+export function Padroes({ prefixo }: { prefixo: string }) {
   return <defs>
     <pattern id={`${prefixo}-pontos`} width="6" height="6" patternUnits="userSpaceOnUse">
       <rect width="6" height="6" fill={`${COR_DA_SITUACAO.investigando}33`} /><circle cx="3" cy="3" r="1.4" fill={COR_DA_SITUACAO.investigando} />
@@ -55,7 +55,7 @@ function Padroes({ prefixo }: { prefixo: string }) {
   </defs>;
 }
 
-function pintura(prefixo: string, s: SituacaoDaParte): { fill: string; stroke: string; strokeWidth: number; opacity: number } {
+export function pintura(prefixo: string, s: SituacaoDaParte): { fill: string; stroke: string; strokeWidth: number; opacity: number } {
   const base = { stroke: 'rgb(var(--el-canvas))', strokeWidth: 1.5, opacity: s.afetada ? 0.55 : 1 };
   switch (s.situacao) {
     case 'ativo': return { ...base, fill: COR_DA_SITUACAO.ativo };

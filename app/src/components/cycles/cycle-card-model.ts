@@ -4,6 +4,7 @@ import { dailyDateKey, dailyQuantity } from '@/lib/cycles/daily-tracking';
 import { metaDoDia } from '@/lib/hidratacao/meta';
 import { tempoMedioMin } from '@/lib/cycles/tempo-da-conclusao';
 import { areaParts } from '@/lib/cycles/area-split';
+import { cuidadoDoCiclo, metaDaBoca } from '@/lib/enfermaria/rotina-da-boca';
 import { cycleTimeLabel } from './cycle-time';
 import { subitemKind, summarizeSubitems } from './subitem-semantics';
 
@@ -52,7 +53,7 @@ export interface ModeloDoCartao {
   estado: EstadoDaMarca;
   subitens: { total: number; acionaveis: number; feitos: number; notas: number };
   contador: ContadorDoCartao | null;
-  origem: 'hidratacao' | 'botica' | 'treino' | 'mare' | 'repouso' | 'caldeirao' | null;
+  origem: 'hidratacao' | 'botica' | 'treino' | 'mare' | 'repouso' | 'caldeirao' | 'boca' | null;
   sequencia: SequenciaDoCartao | null;
   /** O único dado da Linha compacta, com o texto para leitor de tela. */
   dado: { texto: string; rotulo: string } | null;
@@ -115,7 +116,9 @@ const ORIGEM: Record<string, ModeloDoCartao['origem']> = { modulo_hidratacao: 'h
 function contadorDo(habit: Habit, data: Date, origem: ModeloDoCartao['origem']): ContadorDoCartao | null {
   const config = habit.dailyTracking;
   // O contador dos ciclos comuns saiu (07/12/2026); só os módulos com meta própria mostram quantidade.
-  if (!config || (origem !== 'hidratacao' && origem !== 'botica')) return null;
+  if (!config || (origem !== 'hidratacao' && origem !== 'botica' && origem !== 'boca')) return null;
+  // Uma vez por dia não precisa de conta: a caixinha já diz.
+  if (origem === 'boca' && metaDaBoca(habit, data) <= 1) return null;
   if (origem === 'botica') {
     // As doses são registros sem quantidade somável: cada uma conta um.
     const tomadas = dailyQuantity(habit.dailyEntries ?? [], data, config.unit).items.length;
@@ -180,7 +183,7 @@ export function modeloDoCartao(
     elementosDosPontos = semCategoria ? [] : [...new Set([elemento, ...partes.slice(1).map((parte) => ctx.areaDe(parte.areaId)!.elementId)])];
   }
 
-  const origem = habit.sourceModule ? ORIGEM[habit.sourceModule] ?? null : null;
+  const origem = cuidadoDoCiclo(habit) ? 'boca' : habit.sourceModule ? ORIGEM[habit.sourceModule] ?? null : null;
   const concluido = ctx.concluido(habit);
   // Na Botica os horários estão na própria cartela.
   const horario = origem === 'botica' ? null : cycleTimeLabel(entrada.horarioDe ?? habit.recurrenceConfig);
@@ -206,7 +209,7 @@ export function modeloDoCartao(
     ofensiva: habit.streak || 0,
     concluido,
     // Água bebida ou dose marcada, dia ainda não completo: o checkbox fica no meio.
-    estado: !concluido && (origem === 'hidratacao' || origem === 'botica') && (contador?.total ?? 0) > 0 ? 'parcial' : estadoDaMarca(habit, ctx.concluido),
+    estado: !concluido && (origem === 'hidratacao' || origem === 'botica' || origem === 'boca') && (contador?.total ?? 0) > 0 ? 'parcial' : estadoDaMarca(habit, ctx.concluido),
     subitens,
     contador,
     origem,

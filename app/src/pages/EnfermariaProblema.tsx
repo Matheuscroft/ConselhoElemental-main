@@ -9,6 +9,7 @@ import { Escolha, ItemDeAtendimento, Secao, opcoesDeSituacao } from '@/component
 import { ausencias } from '@/lib/enfermaria/corpo-de-cada-um';
 import { useAbrirJanela, useEnfermaria } from '@/components/enfermaria/comum';
 import { especialidade, nomeDaEstrutura, nomeDoLocal, quemCuida } from '@/lib/enfermaria/corpo';
+import { dentesPorExtenso } from '@/lib/enfermaria/dentes';
 import { linhaDoTempo } from '@/lib/enfermaria/resumo';
 import { cicloDoAtendimento, proximoDiaDoCiclo, quando, situacaoDe } from '@/lib/enfermaria/regras';
 import { atendimentosDe, notasDe, problemasDe, profissionaisDe, type SituacaoDoProblema } from '@/lib/enfermaria/tipos';
@@ -38,7 +39,7 @@ function Conteudo() {
     <nav aria-label="Navegação da Enfermaria"><Link className="ds-elo" to="/enfermaria"><ArrowLeft size={16} aria-hidden="true" />Enfermaria</Link></nav>
     <header className="ds-topo-guia">
       <h1>{problema.nome}</h1>
-        <p>{[nomeDoLocal(problema.local) + (problema.estrutura && problema.estrutura !== 'nao_sei' ? `, ${nomeDaEstrutura(problema.estrutura)!.toLowerCase()}` : ''), ...problema.afeta.map(a => `afeta ${nomeDoLocal(a).toLowerCase()}`)].join(' · ')}</p>
+        <p>{[nomeDoLocal(problema.local) + (problema.estrutura && problema.estrutura !== 'nao_sei' ? `, ${nomeDaEstrutura(problema.estrutura)!.toLowerCase()}` : ''), dentesPorExtenso(problema.dentes ?? []), ...problema.afeta.map(a => `afeta ${nomeDoLocal(a).toLowerCase()}`)].filter(Boolean).join(' · ')}</p>
         <p>{[problema.desde && `desde ${mes(problema.desde)}`, especialidade(problema.especialidade)?.nome, quem?.nome].filter(Boolean).join(' · ')}</p>
     </header>
     <section className="ds-moldura enf-secao enf-como-esta" aria-label="Como está">

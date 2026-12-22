@@ -8,6 +8,7 @@ import { completionDay } from '../cycles/completion-day';
 import { dailyDateKey } from '../cycles/daily-tracking';
 import { especialidade, nomeDaEstrutura, nomeDoLocal } from './corpo';
 import { resumoDoCorpo } from './corpo-de-cada-um';
+import { dentesPorExtenso, resumoDaBoca } from './dentes';
 import { cicloDoAtendimento, meioDia, situacaoDe, somarDias, tituloDoAtendimento, validadeDaReceita, type EstadoDaEnfermaria } from './regras';
 import { atendimentosDe, nomeDaSituacao, notasDe, problemasDe, profissionaisDe, receitasDe, type Atendimento } from './tipos';
 
@@ -87,12 +88,13 @@ export function resumoParaMedico(estado: EstadoDaEnfermaria, hoje: string, opcoe
   const abertos = problemasDe(estado.itens).filter(p => p.situacao !== 'resolvido')
     .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   secao('PROBLEMAS EM ABERTO', abertos.map(p => {
-    const onde = [nomeDoLocal(p.local), nomeDaEstrutura(p.estrutura) && p.estrutura !== 'nao_sei' ? nomeDaEstrutura(p.estrutura)!.toLowerCase() : undefined].filter(Boolean).join(', ');
+    const onde = [nomeDoLocal(p.local), p.dentes?.length ? dentesPorExtenso(p.dentes) : undefined, nomeDaEstrutura(p.estrutura) && p.estrutura !== 'nao_sei' ? nomeDaEstrutura(p.estrutura)!.toLowerCase() : undefined].filter(Boolean).join(', ');
     const afeta = p.afeta.length ? `; afeta ${p.afeta.map(a => nomeDoLocal(a).toLowerCase()).join(', ')}` : '';
     return `- ${p.nome} (${onde}${afeta}) · ${nomeDaSituacao(p.situacao).toLowerCase()}${p.desde ? ` · desde ${mes(p.desde)}` : ''}`;
   }));
 
   if (opcoes.corpo) secao('CORPO', resumoDoCorpo(estado.itens).map(l => `- ${l.texto}${l.desde ? ` (${mes(l.desde)})` : ''}`));
+  if (opcoes.corpo) secao('BOCA', resumoDaBoca(estado.itens));
 
   const nomesDos = (ids: readonly string[]) => ids.map(id => problemasDe(estado.itens).find(p => p.id === id)?.nome).filter(Boolean).join(', ');
   const atendimentos = atendimentosDe(estado.registros);

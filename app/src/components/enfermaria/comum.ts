@@ -12,8 +12,11 @@ import { useAppStore } from '@/stores/appStore';
 export type PedidoDeJanela =
   | { tipo: 'parte'; local: Local }
   | { tipo: 'corpo'; local: Local }
-  | { tipo: 'problema'; id?: string; local?: Local; especialidade?: EspecialidadeId }
-  | { tipo: 'atendimento'; id?: string; problemaId?: string; tipoDeAtendimento?: TipoDeAtendimento; especialidade?: EspecialidadeId; retornoDe?: string; profissionalId?: string }
+  | { tipo: 'problema'; id?: string; local?: Local; especialidade?: EspecialidadeId; dentes?: number[] }
+  | { tipo: 'dente'; numero: number }
+  | { tipo: 'dente-editar'; numero: number }
+  | { tipo: 'rotina-da-boca' }
+  | { tipo: 'atendimento'; id?: string; problemaId?: string; tipoDeAtendimento?: TipoDeAtendimento; especialidade?: EspecialidadeId; retornoDe?: string; profissionalId?: string; dentes?: number[] }
   | { tipo: 'profissional'; id?: string }
   | { tipo: 'nota'; problemaId: string; id?: string }
   | { tipo: 'remarcar'; id: string }
