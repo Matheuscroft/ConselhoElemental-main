@@ -21,7 +21,7 @@ export interface Malha {
   locais: readonly Local[];
   labio: Uint8Array<ArrayBuffer>; unha: Uint8Array<ArrayBuffer>; calcao: Uint8Array<ArrayBuffer>; faixa: Uint8Array<ArrayBuffer>; cabelo: Uint8Array<ArrayBuffer>;
 }
-export interface CorpoDaMalha { posicoes: Float32Array<ArrayBuffer>; sombra: Uint8Array<ArrayBuffer>; olhos: readonly [readonly [number, number, number], readonly [number, number, number]] }
+export interface CorpoDaMalha { posicoes: Float32Array<ArrayBuffer>; sombra: Uint8Array<ArrayBuffer>; /** Fundo (0) a saltado (255): dá o relevo dos músculos e das dobras. */ relevo: Uint8Array<ArrayBuffer>; olhos: readonly [readonly [number, number, number], readonly [number, number, number]] }
 
 const LADO: Record<number, Lado | undefined> = { 0: undefined, 1: 'esquerdo', 2: 'direito' };
 
@@ -42,8 +42,8 @@ export function lerMalha(bytes: ArrayBuffer): Malha {
 export function lerCorpo(bytes: ArrayBuffer, vertices: number): CorpoDaMalha {
   const vista = new DataView(bytes), posicoes = new Float32Array(vertices * 3);
   for (let i = 0; i < posicoes.length; i++) posicoes[i] = vista.getInt16(i * 2, true) / 3200 + (i % 3 === 1 ? 8 : 0);
-  const n = (k: number) => vista.getFloat32(vertices * 7 + k * 4, true);
-  return { posicoes, sombra: new Uint8Array(bytes.slice(vertices * 6, vertices * 7)), olhos: [[n(0), n(1), n(2)], [n(3), n(4), n(5)]] };
+  const n = (k: number) => vista.getFloat32(vertices * 8 + k * 4, true);
+  return { posicoes, sombra: new Uint8Array(bytes.slice(vertices * 6, vertices * 7)), relevo: new Uint8Array(bytes.slice(vertices * 7, vertices * 8)), olhos: [[n(0), n(1), n(2)], [n(3), n(4), n(5)]] };
 }
 
 /** Quanto cada vértice pertence às partes escolhidas, de 0 a 1, com a borda suave. */

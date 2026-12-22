@@ -13,7 +13,7 @@ import { Convite, FoiAoAtendimento, IconeDoTipo, ItemDeAtendimento, Secao, Selo,
 import { enderecoDoProblema, marcarAvisoLido, useAbrirJanela, useAvisoLido, useEnfermaria } from '@/components/enfermaria/comum';
 import { especialidade, nomeDoLocal } from '@/lib/enfermaria/corpo';
 import { ausencias } from '@/lib/enfermaria/corpo-de-cada-um';
-import { aMarcar, aMarcarPerto, emAberto, esperandoResposta, historico, proximos, tituloDoAtendimento, type AMarcar } from '@/lib/enfermaria/regras';
+import { aMarcar, aMarcarPerto, emAberto, esperandoResposta, historico, proximos, quando, tituloDoAtendimento, type AMarcar } from '@/lib/enfermaria/regras';
 import { problemasDe, profissionaisDe, type Atendimento, type Problema } from '@/lib/enfermaria/tipos';
 import { useAppStore } from '@/stores/appStore';
 import './enfermaria.css';
@@ -44,9 +44,9 @@ function ListaAMarcar({ lista }: { lista: AMarcar[] }) {
   </li>)}</ul>;
 }
 
-function LinhaDeProblema({ problema }: { problema: Problema }) {
+function LinhaDeProblema({ problema, ida }: { problema: Problema; /** A próxima ida marcada por causa dele. */ ida?: string }) {
   return <li><Link className="enf-item" to={enderecoDoProblema(problema.id)}>
-    <span><strong>{problema.nome}</strong><small>{[nomeDoLocal(problema.local), ...problema.afeta.map(nomeDoLocal)].join(', ')}</small></span>
+    <span><strong>{problema.nome}</strong><small>{[nomeDoLocal(problema.local), ...problema.afeta.map(nomeDoLocal)].join(', ')}</small>{ida && <small className="enf-quando">{ida}</small>}</span>
     <Selo situacao={problema.situacao} />
   </Link></li>;
 }
@@ -54,7 +54,8 @@ function LinhaDeProblema({ problema }: { problema: Problema }) {
 function Corpo() {
   const estado = useEnfermaria(), abrir = useAbrirJanela();
   const problemas = useMemo(() => problemasDe(estado.itens), [estado.itens]), ausentes = useMemo(() => ausencias(estado.itens), [estado.itens]), abertos = emAberto(problemas), resolvidos = problemas.filter(p => p.situacao === 'resolvido');
-  const retornos = aMarcarPerto(estado, estado.hoje), proximo = proximos(estado, estado.hoje)[0];
+  const retornos = aMarcarPerto(estado, estado.hoje), marcados = proximos(estado, estado.hoje), proximo = marcados[0];
+  const idaDe = (id: string) => { const c = marcados.find(m => m.atendimento.problemas.includes(id)); return c && `${tituloDoAtendimento(c.atendimento)}: ${quando(c.dia, estado.hoje, c.hora)}`; };
   return <>
     <Perguntas />
     <Boneco problemas={problemas} ausentes={ausentes} aoAbrir={local => abrir({ tipo: 'parte', local })} aoRegistrar={local => abrir({ tipo: 'problema', local })} />
@@ -63,7 +64,7 @@ function Corpo() {
       {retornos.length > 0 && <ListaAMarcar lista={retornos} />}
     </section>}
     {abertos.length ? <Secao titulo="Em aberto" acao="Novo problema" aoAgir={() => abrir({ tipo: 'problema' })}>
-      <ul className="enf-lista">{abertos.map(p => <LinhaDeProblema key={p.id} problema={p} />)}</ul>
+      <ul className="enf-lista">{abertos.map(p => <LinhaDeProblema key={p.id} problema={p} ida={idaDe(p.id)} />)}</ul>
     </Secao> : <Convite icone={<HeartPulse size={22} />} texto="Nada em aberto. Toque numa parte do corpo para registrar uma dor, uma lesão ou algo em tratamento." acao="Novo problema" aoAgir={() => abrir({ tipo: 'problema' })} />}
     <SeuCorpo />
     {resolvidos.length > 0 && <details className="ds-moldura enf-secao"><summary>Resolvidos ({resolvidos.length})</summary>

@@ -46,7 +46,7 @@ test('pertence: vale 1 dentro da parte, 0 longe dela, e nada quando não há par
 });
 
 test('a aparência: neutra por padrão, e texto estranho no aparelho não quebra nada', () => {
-  assert.deepEqual(lib.abrirAparencia(null), { corpo: 'neutro', tom: 'media' });
-  assert.deepEqual(lib.abrirAparencia('{"corpo":"feminino","tom":"escura"}'), { corpo: 'feminino', tom: 'escura' });
-  for (const ruim of ['{', '3', '"x"', '[]', '{"corpo":"robo","tom":7}']) assert.deepEqual(lib.abrirAparencia(ruim), lib.APARENCIA_INICIAL);
+  assert.deepEqual(lib.abrirAparencia(null), { corpo: 'neutro', tom: 'media', cabelo: 'curto' });
+  assert.deepEqual(lib.abrirAparencia('{"corpo":"feminino","tom":"escura","cabelo":"crespo"}'), { corpo: 'feminino', tom: 'escura', cabelo: 'crespo' });
+  for (const ruim of ['{', '3', '"x"', '[]', '{"corpo":"robo","tom":7,"cabelo":[]}']) assert.deepEqual(lib.abrirAparencia(ruim), lib.APARENCIA_INICIAL);
 });

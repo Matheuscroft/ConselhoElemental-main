@@ -27,7 +27,7 @@ export function CorpoVivo({ marcas, escolhidas, pedido, aparencia, aoTocar, aoVi
   useEffect(() => { cena.current?.marcar(marcas); pedir.current(); }, [marcas]);
   useEffect(() => { cena.current?.focar(foco); pedir.current(); }, [foco]);
   useEffect(() => { cena.current?.escolher(escolhidas); pedir.current(); }, [escolhidas]);
-  useEffect(() => { void cena.current?.vestir(aparencia.corpo, TONS.find(t => t.id === aparencia.tom)!.cor).then(() => pedir.current(), () => {}); }, [aparencia]);
+  useEffect(() => { void cena.current?.vestir(aparencia.corpo, TONS.find(t => t.id === aparencia.tom)!.cor, aparencia.cabelo).then(() => pedir.current(), () => {}); }, [aparencia]);
   useEffect(() => {
     const p = pose.current, destino = pedido.vista === 'costas' ? Math.PI : 0;
     // Vai pelo caminho mais curto, de onde estiver.
@@ -37,10 +37,12 @@ export function CorpoVivo({ marcas, escolhidas, pedido, aparencia, aoTocar, aoVi
   useEffect(() => {
     const no = lugar.current; if (!no || falhou) return;
     const parada = reduzido(), canvas = document.createElement('canvas');
-    let vivo = true, quadro = 0, antes = 0, naTela = true, visto: string = 'frente';
+    let vivo = true, quadro = 0, antes = 0, nitidez = 2, lentos = 0, naTela = true, visto: string = 'frente';
     const parar = () => { cancelAnimationFrame(quadro); quadro = 0; antes = 0; };
     const laco = (instante: number) => {
       quadro = 0; if (!cena.current) return;
+      // Aparelho que não acompanha: menos pontos na tela, e o movimento volta a correr.
+      if (antes) { lentos = Math.max(0, lentos + (instante - antes > 24 ? 1 : -.5)); if (lentos > 40 && nitidez > 1) { nitidez -= .5; lentos = 0; medir(); } }
       const dt = Math.min(.05, antes ? (instante - antes) / 1000 : .016), p = pose.current; antes = instante;
       p.agora = parada ? p.alvo : p.agora + (p.alvo - p.agora) * (1 - Math.exp(-dt * (p.puxando ? 20 : 5)));
       const lado = ladoVisto(p.agora); if (lado !== visto) { visto = lado; atual.current.aoVirar(lado); }
@@ -48,15 +50,15 @@ export function CorpoVivo({ marcas, escolhidas, pedido, aparencia, aoTocar, aoVi
       if (!parada) seguir();
     };
     const seguir = () => { if (document.hidden || !naTela) parar(); else if (!quadro && cena.current) quadro = requestAnimationFrame(laco); };
-    const medir = () => { if (!cena.current || !no.clientWidth || !no.clientHeight) return; cena.current.medir(no.clientWidth, no.clientHeight, Math.min(2, window.devicePixelRatio || 1)); seguir(); };
+    const medir = () => { if (!cena.current || !no.clientWidth || !no.clientHeight) return; cena.current.medir(no.clientWidth, no.clientHeight, Math.min(nitidez, window.devicePixelRatio || 1)); seguir(); };
     const falhar = () => { parar(); canvas.remove(); cena.current = null; if (vivo) atual.current.aoFalhar(); };
     pedir.current = seguir;
-    const { corpo, tom } = atual.current.aparencia;
-    void import('./corpo-cena').then(m => vivo ? m.montarCorpo(canvas, corpo, TONS.find(t => t.id === tom)!.cor, parada) : null).then(montada => {
+    const { corpo, tom, cabelo } = atual.current.aparencia;
+    void import('./corpo-cena').then(m => vivo ? m.montarCorpo(canvas, corpo, TONS.find(t => t.id === tom)!.cor, cabelo, parada) : null).then(montada => {
       if (!vivo) { montada?.soltar(); return; }
       if (!montada) { falhar(); return; }
       const agora = atual.current; cena.current = montada; montada.marcar(agora.marcas); montada.focar(agora.foco); montada.escolher(agora.escolhidas);
-      if (agora.aparencia.corpo !== corpo || agora.aparencia.tom !== tom) void montada.vestir(agora.aparencia.corpo, TONS.find(t => t.id === agora.aparencia.tom)!.cor).then(seguir, () => {});
+      if (agora.aparencia.corpo !== corpo || agora.aparencia.tom !== tom || agora.aparencia.cabelo !== cabelo) void montada.vestir(agora.aparencia.corpo, TONS.find(t => t.id === agora.aparencia.tom)!.cor, agora.aparencia.cabelo).then(seguir, () => {});
       canvas.addEventListener('webglcontextlost', () => { if (vivo) falhar(); }, { once: true });
       no.append(canvas); medir(); setPronto(true);
     }, falhar);

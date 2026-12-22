@@ -41,7 +41,7 @@ function Conteudo() {
         <p>{[nomeDoLocal(problema.local) + (problema.estrutura && problema.estrutura !== 'nao_sei' ? `, ${nomeDaEstrutura(problema.estrutura)!.toLowerCase()}` : ''), ...problema.afeta.map(a => `afeta ${nomeDoLocal(a).toLowerCase()}`)].join(' · ')}</p>
         <p>{[problema.desde && `desde ${mes(problema.desde)}`, especialidade(problema.especialidade)?.nome, quem?.nome].filter(Boolean).join(' · ')}</p>
     </header>
-    <section className="ds-moldura enf-secao" aria-label="Como está">
+    <section className="ds-moldura enf-secao enf-como-esta" aria-label="Como está">
       <CorpoDoProblema problema={problema} ausentes={ausentes} />
       <Escolha legenda="Situação" marcadas={[problema.situacao]} opcoes={opcoesDeSituacao()} aoAlternar={id => mudar(id as SituacaoDoProblema)} />
       <button type="button" className="ds-botao enf-somar" data-tipo="secundario" onClick={() => abrir({ tipo: 'problema', id })}><Pencil size={16} aria-hidden="true" />Editar</button>
