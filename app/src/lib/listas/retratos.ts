@@ -48,6 +48,8 @@ const PALAVRAS: Partial<Record<Retrato, string>> = {
   remedio: 'remédio, vitamina, comprimido, dipirona, paracetamol, ibuprofeno, xarope, antialérgico, curativo, termômetro, soro, colírio, antipulga',
   ferramenta: 'martelo, prego, parafuso, chave, furadeira, serrote, pincel, rolo, lixa, broca, bucha de parede, tijolo, cano, fita isolante, lâmpada, pilha, tomada',
 };
+/** Tudo o que o app sabe desenhar, para completar o que a pessoa escreve. */
+export const CONHECIDOS: readonly string[] = Object.values(PALAVRAS).flatMap(lista => lista.split(',').map(frase => frase.trim()));
 const FRASES = (Object.entries(PALAVRAS) as Array<[Retrato, string]>).flatMap(([retrato, lista]) => lista.split(',').map(frase => ({ retrato, chave: ` ${chaveDoNome(frase)} ` })))
   .sort((a, b) => b.chave.length - a.chave.length);
 

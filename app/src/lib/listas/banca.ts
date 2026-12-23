@@ -1,7 +1,7 @@
 /** O que a banca mostra: os caixotes, na ordem dos corredores da pessoa, e o que a lousa diz. Puro. */
 import { diaFalado, gruposDaLista, ordemDosCorredores, type DiaDaCompra, type GrupoDaLista } from './regras';
-import { retratoDoItem, type Retrato } from './retratos';
-import type { ItemDeLista, Lista } from './tipos';
+import { retratoDaLista, retratoDoItem, type Retrato } from './retratos';
+import { ID_DO_MERCADO, type ItemDeLista, type Lista } from './tipos';
 
 export interface Caixote { id: string; itens: { id: string; retrato: Retrato; naCesta: boolean }[] }
 /** Os itens por corredor com os marcados no lugar deles: marcar risca, e nenhuma linha pula debaixo do dedo. */
@@ -10,12 +10,25 @@ export function corredoresDaLista(lista: Lista, itens: readonly ItemDeLista[]): 
   return gruposDaLista(lista, itens.map(item => ({ ...item, marcado: undefined }))).map(grupo => ({ ...grupo, itens: grupo.itens.map(item => deVerdade.get(item.id)!) }));
 }
 
-/** Para quem abre o Mercado pela primeira vez, sem nada "de sempre" ainda. */
-export const O_BASICO = ['arroz', 'leite', 'ovos', 'pão', 'café', 'banana', 'tomate', 'papel higiênico'] as const;
+/** Para quem abre a lista pela primeira vez, sem nada "de sempre" ainda: o básico de cada tipo, cada um com a sua figura. */
+export const O_BASICO: Readonly<Record<string, readonly string[]>> = {
+  mercado: ['arroz', 'leite', 'ovos', 'pão', 'café', 'banana', 'tomate', 'papel higiênico'],
+  remedio: ['curativo', 'algodão', 'protetor solar', 'sabonete'],
+  osso: ['ração', 'petisco', 'xampu', 'antipulga'],
+  ferramenta: ['tinta', 'cimento', 'parafuso', 'fita crepe'],
+};
+/** O básico do tipo da lista; vazio quando o nome dela não diz o que é. */
+export const basicoDaLista = (lista: Pick<Lista, 'id' | 'titulo'>): readonly string[] => O_BASICO[lista.id === ID_DO_MERCADO ? 'mercado' : retratoDaLista(lista)] ?? [];
+/** O exemplo dentro do campo, com coisas daquela lista. */
+export function exemploDaLista(lista: Pick<Lista, 'id' | 'titulo'>): string {
+  if (lista.id === ID_DO_MERCADO) return 'arroz, 2 leites, pão…';
+  const basico = basicoDaLista(lista);
+  return basico.length ? `${basico[0]}, ${basico[1]}…` : 'O que comprar';
+}
 /** O básico que ainda dá para sugerir: some quando a pessoa escreve algo dela. */
-export function basicoQueFalta(itens: readonly Pick<ItemDeLista, 'nome'>[]): string[] {
-  const nomes = new Set(itens.map(item => item.nome));
-  return [...nomes].every(nome => (O_BASICO as readonly string[]).includes(nome)) ? O_BASICO.filter(nome => !nomes.has(nome)) : [];
+export function basicoQueFalta(lista: Pick<Lista, 'id' | 'titulo'>, itens: readonly Pick<ItemDeLista, 'nome'>[]): readonly string[] {
+  const basico = basicoDaLista(lista), nomes = new Set(itens.map(item => item.nome));
+  return [...nomes].every(nome => basico.includes(nome)) ? basico.filter(nome => !nomes.has(nome)) : [];
 }
 
 /** Numa lista sem corredores, quantos itens dividem um caixote e quantos caixotes cabem. */

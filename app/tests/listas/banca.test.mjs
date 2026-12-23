@@ -62,8 +62,12 @@ test('o corredor guarda o marcado no lugar dele: marcar não tira nem reordena n
 });
 
 test('o básico sugere só o que falta, some com um item da pessoa e cada um tem a sua figura', () => {
-  assert.equal(lib.basicoQueFalta([]).length, lib.O_BASICO.length);
-  assert.ok(!lib.basicoQueFalta([{ nome: 'leite' }]).includes('leite'));
-  assert.deepEqual(lib.basicoQueFalta([{ nome: 'leite' }, { nome: 'pilha' }]), []);
-  assert.equal(new Set(lib.O_BASICO.map(figura)).size, lib.O_BASICO.length);
+  const mercado = { id: 'mercado', titulo: 'Mercado' }, tudo = lib.O_BASICO.mercado;
+  assert.equal(lib.basicoQueFalta(mercado, []).length, tudo.length);
+  assert.ok(!lib.basicoQueFalta(mercado, [{ nome: 'leite' }]).includes('leite'));
+  assert.deepEqual(lib.basicoQueFalta(mercado, [{ nome: 'leite' }, { nome: 'pilha' }]), []);
+  for (const titulo of ['Farmácia', 'Pet', 'Material de construção']) assert.equal(lib.basicoQueFalta({ id: 'x', titulo }, []).length, 4, titulo);
+  assert.equal(lib.exemploDaLista({ id: 'x', titulo: 'Farmácia' }), 'curativo, algodão…');
+  assert.deepEqual(lib.basicoQueFalta({ id: 'x', titulo: 'Qualquer' }, []), []);
+  for (const [tipo, nomes] of Object.entries(lib.O_BASICO)) assert.equal(new Set(nomes.map(figura)).size, nomes.length, tipo);
 });

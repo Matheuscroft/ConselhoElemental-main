@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import { ChevronRight, ExternalLink, Gift, Leaf, Pencil, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { dataCurta } from '@/components/liceu/comum';
 import { useConfirmar } from '@/components/morada/useConfirmar';
@@ -15,6 +16,7 @@ import { EstrelaDoQuerer } from './Retrato';
 
 const nomeDoQuerer = (desejo: Desejo) => QUERERES.find(item => item.id === desejo.querer)!.nome;
 const ICONES = { comprei: ShoppingBag, ganhei: Gift, desisti: Leaf } as const;
+const FOI = { comprei: (nome: string) => `${nome} agora é seu.`, ganhei: (nome: string) => `${nome} chegou de presente.`, desisti: (nome: string) => `${nome} voltou para o céu.` } as const;
 /** No trilho, "Quanto quero" quebrava em duas linhas. */
 const CURTO: Partial<Record<OrdemDosDesejos, string>> = { querer: 'Querer' };
 
@@ -27,9 +29,10 @@ export function Desejos() {
   const encerrados = useMemo(() => desejosDe(registros).filter(desejo => desejo.saida).sort((a, b) => b.saida!.dia.localeCompare(a.saida!.dia)), [registros]);
   const [aberto, setAberto] = useState(''), [editando, setEditando] = useState<Desejo | 'novo' | null>(null), [rajadas, setRajadas] = useState(0), hoje = dailyDateKey(new Date()), loja = useAppStore.getState;
   const [confirmar, janela] = useConfirmar(), escolhido = abertos.find(desejo => desejo.id === aberto);
-  const encerrar = (id: string, como: SaidaDoDesejo) => { loja().encerrarDesejoDaLista(id, como); setAberto(''); if (como !== 'desisti') setRajadas(n => n + 1); };
+  const encerrar = (id: string, como: SaidaDoDesejo) => { loja().encerrarDesejoDaLista(id, como); setAberto(''); if (como !== 'desisti') setRajadas(n => n + 1);
+    toast(FOI[como](desejosDe(loja().listasItens).find(desejo => desejo.id === id)!.nome), { action: { label: 'Desfazer', onClick: () => loja().reabrirDesejoDaLista(id) } }); };
   return <>
-    <PoteVivo desejos={noPote} escolhido={escolhido?.id} aoEscolher={setAberto} rajadas={rajadas} />
+    <PoteVivo desejos={noPote} escolhido={escolhido?.id} aoEscolher={setAberto} aoCriar={() => setEditando('novo')} rajadas={rajadas} />
     <section className="ds-moldura" aria-labelledby="listas-desejos">
       <h2 id="listas-desejos" className="ds-titulo-ornado">Desejos</h2>
       {abertos.length > 1 && <Seletor forma="trilho" rotulo="Ordem" value={ordem} onChange={valor => setOrdem(valor as OrdemDosDesejos)} opcoes={ORDENS.map(item => ({ valor: item.id, rotulo: CURTO[item.id] ?? item.nome, detalhe: item.nome }))} />}
@@ -38,7 +41,7 @@ export function Desejos() {
         <span className="listas-nome"><strong>{desejo.nome}</strong><small><span className="sr-only">Quanto quer: </span>{nomeDoQuerer(desejo)} · {tempoNaLista(desejo.cadastro, hoje).replace('Na lista ', '')}</small></span>
         {desejo.preco && <span className="li-quanto">{emReais(desejo.preco)}</span>}
         <ChevronRight size={18} aria-hidden="true" /></button></li>)}</ul>
-        : <div className="ds-convite"><p>Nenhum desejo aberto. Guarde aqui o que você quer comprar algum dia.</p></div>}
+        : <div className="ds-convite"><p>O pote está vazio. Cada coisa que você quer algum dia vira uma estrela lá dentro.</p></div>}
       <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo={abertos.length ? 'secundario' : 'primario'} onClick={() => setEditando('novo')}><Plus size={16} aria-hidden="true" />Novo desejo</button></div>
       {encerrados.length > 0 && <details><summary>Histórico ({encerrados.length})</summary>
         <ul className="liceu-lista liceu-fios">{encerrados.map(desejo => { const Icone = ICONES[desejo.saida!.como]; return <li key={desejo.id} className="li-historico">

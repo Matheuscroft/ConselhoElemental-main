@@ -1,24 +1,28 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, History, ListOrdered, Minus, Plus, ShoppingBasket, Trash2, Undo2 } from 'lucide-react';
+import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { ArrowDown, ArrowUp, History, ListOrdered, Minus, Plus, Share, ShoppingBasket, Trash2, Undo2 } from 'lucide-react';
 import { numero, tentar } from '@/components/liceu/comum';
 import { CampoDeData } from '@/components/ui/CampoDeData';
 import { Seletor } from '@/components/ui/Seletor';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
-import { basicoQueFalta, lousaDaLista } from '@/lib/listas/banca';
+import { basicoQueFalta, exemploDaLista, lousaDaLista } from '@/lib/listas/banca';
 import { corredorSugerido } from '@/lib/listas/corredores';
 import { diaDaCompra, diaFalado, ordemDosCorredores, osDeSempre } from '@/lib/listas/regras';
 import { retratoDoCorredor, retratoDoItem } from '@/lib/listas/retratos';
-import { CORREDORES, ID_DO_MERCADO, LIMITES, itensDaLista, type CorredorId, type ItemDeLista, type Lista } from '@/lib/listas/tipos';
+import { CORREDORES, LIMITES, itensDaLista, type CorredorId, type ItemDeLista, type Lista } from '@/lib/listas/tipos';
 import type { CompraTerminada } from '@/stores/app/listas';
 import { useAppStore } from '@/stores/appStore';
+import { tirarComVolta } from './desfazer';
 import { FeiraViva } from './FeiraViva';
 import { Corredores, PeDaCesta } from './LinhaDoItem';
+import { mandarLista } from './mandar';
 import { ModoDeCompras } from './ModoDeCompras';
 import { Acrescentar, Folha, LinhaDeMarcar } from './pecas';
 import { Retrato } from './Retrato';
 
 const nomeDoCorredor = (id: CorredorId) => CORREDORES.find(corredor => corredor.id === id)!.nome;
 const UNIDADES = ['kg', 'g', 'L', 'pacote', 'caixa', 'dúzia'];
+
+interface CompraNaMao extends CompraTerminada { vieram: readonly ItemDeLista[] }
 
 /** Uma lista de compras (o mercado, a farmácia…): a banca, o dia da compra, o que falta, a cesta e "Terminei as compras". */
 export function ListaDeCompras({ lista }: { lista: Lista }) {
@@ -27,36 +31,44 @@ export function ListaDeCompras({ lista }: { lista: Lista }) {
   const trouxe = itens.filter(item => item.marcado).length, [novos, setNovos] = useState<string[]>([]);
   const sempre = useMemo(() => osDeSempre(registros, lista.id), [registros, lista.id]);
   const [editando, setEditando] = useState<ItemDeLista | null>(null), [folha, setFolha] = useState<'sempre' | 'ordem' | null>(null), [comprando, setComprando] = useState(false);
-  const [terminada, setTerminada] = useState<CompraTerminada | null>(null), [erro, setErro] = useState(''), [rajadas, setRajadas] = useState(0), raiz = useRef<HTMLDivElement>(null);
+  const [terminada, setTerminada] = useState<CompraNaMao | null>(null), [erro, setErro] = useState(''), [rajadas, setRajadas] = useState(0), raiz = useRef<HTMLDivElement>(null);
   const loja = useAppStore.getState, placa = lousaDaLista(lista, diaDaCompra(lista, tasks), hoje);
-  const terminar = () => { const falha = tentar(() => setTerminada(loja().terminarCompras(lista.id))); setErro(falha); if (!falha) { setComprando(false); setRajadas(n => n + 1); } };
+  // O que veio é guardado antes de sair da lista, para a folha mostrar.
+  const terminar = () => { const vieram = itens.filter(item => item.marcado), falha = tentar(() => setTerminada({ ...loja().terminarCompras(lista.id), vieram })); setErro(falha); if (!falha) { setComprando(false); setRajadas(n => n + 1); } };
   const irAte = (onde: string) => {
-    if (onde === 'cesta') return itens.length ? setComprando(true) : undefined;
+    if (!itens.length) return raiz.current?.querySelector<HTMLElement>('.listas-acrescentar input')?.focus();
+    if (onde === 'cesta') return setComprando(true);
     if (onde === 'placa') return raiz.current?.querySelector<HTMLElement>('.li-dia button')?.click();
     const alvo = raiz.current?.querySelector<HTMLElement>(`[data-lugar="${onde.startsWith('caixote-') ? 'todos' : onde}"]`);
     alvo?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
-  const basico = lista.id === ID_DO_MERCADO && !sempre.length ? basicoQueFalta(itens) : [];
+  const basico = sempre.length ? [] : basicoQueFalta(lista, itens), temDia = !!diaDaCompra(lista, tasks);
   const por = (nome: string) => setNovos(loja().addItensNaLista(lista.id, nome).novos.map(item => item.id));
 
   return <div ref={raiz} className="li-lista">
     {/* No modo de compras a banca de trás descansa: uma cena viva por vez. */}
     {comprando ? <div className="tp-palco li-palco" data-embutido="" /> : <FeiraViva lista={lista} itens={itens} placa={placa} rajadas={rajadas} aoTocar={irAte} />}
-    <DiaDaCompra lista={lista}>
-      {itens.length > 0 && <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setComprando(true)}><ShoppingBasket size={18} aria-hidden="true" />Ir às compras</button>}
-    </DiaDaCompra>
-    <section className="ds-moldura" aria-labelledby="listas-compras">
-      <h2 id="listas-compras" className="ds-titulo-ornado">{lista.titulo}</h2>
-      <Acrescentar listaId={lista.id} exemplo="2 leite, 1 kg de tomate…" comRetrato aoEntrar={setNovos} />
+    {/* Escrever vem primeiro, logo abaixo da banca: é o que mais se faz aqui, e a peça cai no caixote à vista. */}
+    <Acrescentar lista={lista} exemplo={exemploDaLista(lista)} sempre={sempre.map(item => item.nome)} aoEntrar={setNovos}>
       {sempre.length > 0 && <div className="li-sempre">
-        <ul aria-label="Os de sempre: toque para pôr na lista">{sempre.slice(0, 8).map(item => <li key={item.id}><button type="button" aria-label={`Pôr ${item.nome} na lista`} onClick={() => loja().voltarOsDeSempre(lista.id, [item.id])}>
+        <ul aria-label="Os de sempre: toque para pôr na lista">{sempre.slice(0, 8).map(item => <li key={item.id}><button type="button" aria-label={`Pôr ${item.nome} na lista`} onClick={() => por(item.nome)}>
           <Retrato qual={retratoDoItem({ nome: item.nome, corredor: item.corredor ?? corredorSugerido(item.nome) })} />{item.nome}</button></li>)}
           <li><button type="button" className="li-todos" onClick={() => setFolha('sempre')}><History size={18} aria-hidden="true" />Os de sempre</button></li></ul>
       </div>}
-      {!itens.length && <div className="ds-convite"><p>Nada na lista. Escreva o que falta em casa ou cole uma lista pronta, uma linha por item.</p></div>}
+    </Acrescentar>
+    {/* Sem nada para comprar, o dia só atrapalharia. */}
+    {(itens.length > 0 || temDia) && <DiaDaCompra lista={lista}>
+      {itens.length > 0 && <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setComprando(true)}><ShoppingBasket size={18} aria-hidden="true" />Ir às compras</button>}
+    </DiaDaCompra>}
+    <section className="ds-moldura" aria-labelledby="listas-compras">
+      <h2 id="listas-compras" className="ds-titulo-ornado">{lista.titulo}</h2>
+      {!itens.length && <div className="ds-convite"><p>{basico.length ? 'Toque no que falta ou escreva tudo de uma vez, separando por vírgulas.' : 'Nada na lista. Escreva tudo de uma vez, separando por vírgulas.'}</p></div>}
       {basico.length > 0 && <ul className="li-basico" aria-label="O básico: toque para pôr na lista">{basico.map(nome => <li key={nome}><button type="button" aria-label={`Pôr ${nome} na lista`} onClick={() => por(nome)}><Retrato qual={retratoDoItem({ nome, corredor: corredorSugerido(nome) })} />{nome}</button></li>)}</ul>}
       <Corredores lista={lista} itens={itens} novos={novos} aoAjustar={setEditando} aoFechar={() => setRajadas(n => n + 1)} />
-      {lista.porCorredor && itens.length > 0 && <button type="button" className="ds-elo li-ordem" onClick={() => setFolha('ordem')}><ListOrdered size={16} aria-hidden="true" />Ordem dos corredores</button>}
+      {itens.length > 0 && <div className="li-elos">
+        {trouxe < itens.length && <button type="button" className="ds-elo li-ordem" onClick={() => void mandarLista(lista, itens)}><Share size={16} aria-hidden="true" />Mandar a lista</button>}
+        {lista.porCorredor && <button type="button" className="ds-elo li-ordem" onClick={() => setFolha('ordem')}><ListOrdered size={16} aria-hidden="true" />Ordenar corredores</button>}
+      </div>}
     </section>
     {trouxe > 0 && !comprando && <PeDaCesta trouxe={trouxe} total={itens.length} erro={erro} aoTerminar={terminar} />}
     {comprando && <ModoDeCompras lista={lista} itens={itens} placa={placa} erro={erro} aoAjustar={setEditando} aoTerminar={terminar} aoFechar={() => { setComprando(false); setErro(''); }} />}
@@ -110,7 +122,7 @@ function FolhaDoItem({ item, comCorredor, aoFechar }: { item: ItemDeLista; comCo
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}
       <div className="liceu-acoes">
         <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>
-        <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { useAppStore.getState().removerItemDaLista(item.id); aoFechar(); }}><Trash2 size={16} aria-hidden="true" />Tirar da lista</button>
+        <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { tirarComVolta([item]); aoFechar(); }}><Trash2 size={16} aria-hidden="true" />Tirar da lista</button>
       </div>
     </form>
   </Folha>;
@@ -151,14 +163,15 @@ function FolhaDaOrdem({ lista, aoFechar }: { lista: Lista; aoFechar: () => void 
 }
 
 /** Depois de "Terminei as compras": o que faltou, e três saídas. Fechar já deixa para a próxima. */
-function FolhaDaCompra({ lista, compra, aoFechar }: { lista: Lista; compra: CompraTerminada; aoFechar: () => void }) {
+function FolhaDaCompra({ lista, compra, aoFechar }: { lista: Lista; compra: CompraNaMao; aoFechar: () => void }) {
   const [erro, setErro] = useState(''), hoje = dailyDateKey(new Date()), { faltaram } = compra;
   const tirar = () => {
-    const daLista = new Set(itensDaLista(useAppStore.getState().listasItens, lista.id).map(item => item.id));
-    for (const item of faltaram) if (daLista.has(item.id)) useAppStore.getState().removerItemDaLista(item.id);
+    const ids = new Set(faltaram.map(item => item.id));
+    tirarComVolta(itensDaLista(useAppStore.getState().listasItens, lista.id).filter(item => ids.has(item.id)));
     aoFechar();
   };
-  return <Folha titulo="Compras feitas" descricao={`${compra.comprados} ${compra.comprados === 1 ? 'item comprado' : 'itens comprados'}.${compra.concluiu ? ' O encargo do dia foi concluído.' : ''}`} aoFechar={aoFechar}>
+  return <Folha titulo="Compras feitas" descricao={`${compra.comprados} ${compra.comprados === 1 ? 'item comprado' : 'itens comprados'}.${faltaram.length ? '' : ' Veio tudo.'}${compra.concluiu ? ' O encargo do dia foi concluído.' : ''}`} aoFechar={aoFechar}>
+    <div className="li-vieram" aria-hidden="true">{compra.vieram.slice(0, 7).map((item, i) => <span key={item.id} style={{ '--i': i } as CSSProperties}><Retrato qual={retratoDoItem(item)} /></span>)}{compra.vieram.length > 7 && <b>+{compra.vieram.length - 7}</b>}</div>
     {faltaram.length === 0 ? <button type="button" className="ds-botao" data-tipo="primario" onClick={aoFechar}>Fechar</button> : <>
       <h3 className="listas-faltaram">{faltaram.length === 1 ? 'Faltou 1 item' : `Faltaram ${faltaram.length} itens`}</h3>
       <ul className="li-faltou">{faltaram.map(item => <li key={item.id}><Retrato qual={retratoDoItem({ nome: item.nome, corredor: corredorSugerido(item.nome) })} />{item.nome}</li>)}</ul>

@@ -39,6 +39,12 @@
 .li-sempre button:active { scale: .96; }
 .li-sempre .li-retrato { --li: 32px; }
 .li-sempre .li-todos { padding-inline: 14px; border-style: dashed; color: rgb(var(--el-gold)); }
+/* As sugestões tomam o lugar dos de sempre enquanto se escreve. */
+.listas-acrescentar > .li-sempre { grid-column: 1 / -1; }
+.li-sempre[data-sugestoes] li { animation: li-brota var(--ds-duration-reveal) var(--ds-ease); }
+/* Fora da moldura, o campo fica colado à banca. */
+.li-lista > .listas-acrescentar { margin-block-start: -8px; }
+.li-corredores > .listas-acrescentar { margin-block-start: 16px; }
 
 /* Os corredores e as linhas. */
 .li-lista .ds-moldura { gap: 8px; }
@@ -58,12 +64,14 @@ button.li-quanto:has(> svg)::before { content: none; }
 .li-filtro[aria-pressed='true'] { color: rgb(var(--el-gold)); }
 .li-filtro[aria-pressed='true']::before { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .1); }
 .li-basico { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.li-basico[data-colunas='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .li-basico button { inline-size: 100%; min-block-size: 88px; display: grid; justify-items: center; align-content: center; gap: 4px; padding: 6px 2px; border: 1px solid rgb(var(--el-gold) / .25); border-radius: 12px; background: rgb(var(--el-gold) / .05); color: inherit; font: inherit; font-size: var(--ds-text-small); line-height: 1.2; cursor: pointer; transition: scale var(--ds-duration-press) var(--ds-ease); }
 .li-basico button:active { scale: .95; }
 .li-basico .li-retrato { --li: 44px; }
 .listas-marcar .li-retrato { transition: translate var(--ds-duration-settle) var(--ds-ease), opacity var(--ds-duration-reveal); }
 .listas-marcar:active .li-retrato { translate: 0 -4px; }
-.li-ordem { justify-self: center; display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; border: 0; background: none; font: inherit; cursor: pointer; }
+.li-elos { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; }
+.li-ordem { display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; border: 0; background: none; font: inherit; cursor: pointer; }
 .li-conta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-block: -6px; }
 .li-conta > p { margin: 0; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); font-variant-numeric: tabular-nums; }
 .li-conta[data-tudo] { justify-content: center; }
@@ -94,6 +102,7 @@ button.li-quanto:has(> svg)::before { content: none; }
 .li-corredores .listas-grupo > h3 { position: sticky; inset-block-start: -10px; z-index: 1; margin: 0; padding-block: 8px 0; background: rgb(var(--el-canvas)); }
 .li-corredores .listas-marcar { min-block-size: 64px; }
 .li-corredores .li-retrato { --li: 48px; }
+.li-corredores .listas-acrescentar .li-retrato { --li: 36px; }
 .li-corredores .listas-nome strong { font-size: var(--ds-text-lead); }
 .li-corredores .listas-linha { grid-template-columns: minmax(0, 1fr) auto 36px; }
 .li-corredores .listas-caixa { inline-size: 36px; block-size: 36px; }
@@ -119,6 +128,12 @@ button.li-quanto:has(> svg)::before { content: none; }
 .li-quereres .li-estrela[data-querer='medio'] { padding: 7px; }
 .li-quereres .li-estrela[data-querer='um-dia'] { padding: 13px; }
 
+/* Compras feitas: o que veio pula para dentro da folha, um atrás do outro. */
+.li-vieram { display: flex; align-items: center; padding-inline-start: 10px; min-block-size: 56px; }
+.li-vieram > span { margin-inline-start: -10px; animation: li-pula var(--ds-duration-settle) var(--ds-ease) backwards; animation-delay: calc(var(--i) * 60ms); }
+.li-vieram .li-retrato { --li: 48px; filter: drop-shadow(0 4px 6px rgb(3 7 20 / .5)); }
+.li-vieram > b { margin-inline-start: 8px; color: rgb(var(--el-gold)); font-size: var(--ds-text-body); font-weight: 600; }
+@keyframes li-pula { from { opacity: 0; transform: translateY(-28px) scale(.6) rotate(-14deg); } }
 /* Compras feitas: o que faltou. */
 .li-faltou { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .li-faltou li { display: flex; align-items: center; gap: 4px; padding: 2px 12px 2px 4px; border: 1px solid rgb(var(--el-gold) / .25); border-radius: 999px; font-size: var(--ds-text-small); }
@@ -138,7 +153,7 @@ button.li-quanto:has(> svg)::before { content: none; }
 .li-papel { display: grid; grid-template-rows: 1fr; animation: li-desenrola var(--ds-duration-conjure) var(--ds-ease); }
 .li-papel > div { min-block-size: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px; padding: 22px 16px 24px; border-inline: 1px solid rgb(var(--el-gold) / .3); background: linear-gradient(180deg, rgb(3 7 20 / .55), transparent 22px calc(100% - 22px), rgb(3 7 20 / .5)), linear-gradient(90deg, rgb(3 7 20 / .35), transparent 8% 92%, rgb(3 7 20 / .35)), #101d42; }
 @keyframes li-desenrola { from { grid-template-rows: 0fr; } }
-@media (prefers-reduced-motion: reduce) { .li-escrevendo, .li-pe, .li-papel, .li-pe[data-cheia] .ds-botao { animation: none; } .li-retrato, .listas-marcar .li-retrato, .li-pe > i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .li-escrevendo, .li-pe, .li-papel, .li-pe[data-cheia] .ds-botao, .li-vieram > span, .li-sempre[data-sugestoes] li { animation: none; } .li-retrato, .listas-marcar .li-retrato, .li-pe > i { transition: none; } }
 
 /* Esquecer é raro: fica discreto ao lado da marca. */
 .listas-acao > .ds-botao[data-icone] { opacity: .6; }
