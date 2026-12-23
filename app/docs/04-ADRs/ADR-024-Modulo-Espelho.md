@@ -1,7 +1,7 @@
 ---
 title: "ADR-024: Módulo Espelho (aparência e cuidado pessoal)"
 date: "2026-12-20"
-status: "Aceito — Matheus, 20/12/2026: nome Espelho (o editor do mago passa a ser Camarim, 21/12/2026), área nova Terra › Cuidado pessoal, pontuação proposta, fase 1 com manutenções e rotinas, Lua desligada por padrão, guarda-roupa dentro do módulo. Fases 1 a 5 publicadas em 22/12/2026 (ver "como foi construída" de cada uma); SQL sync_espelho, sync_espelho_servicos, fotos_do_espelho, sync_espelho_produtos, sync_espelho_guarda_roupa e sync_espelho_progresso aprovados por ele e aplicados em 22/12/2026."
+status: "Aceito — Matheus, 20/12/2026: nome Espelho (o editor do mago passa a ser Camarim, 21/12/2026), área nova Terra › Cuidado pessoal, pontuação proposta, fase 1 com manutenções e rotinas, Lua desligada por padrão, guarda-roupa dentro do módulo. Fases 1 a 5 publicadas em 22/12/2026 (ver "como foi construída" de cada uma); SQL sync_espelho, sync_espelho_servicos, fotos_do_espelho, sync_espelho_produtos, sync_espelho_guarda_roupa e sync_espelho_progresso aprovados por ele e aplicados em 22/12/2026. Apagar tudo, visita única, atalho da Enfermaria e passo ligado à Botica publicados em 23/12/2026."
 ---
 
 # ADR-024: Módulo Espelho (aparência e cuidado pessoal)
