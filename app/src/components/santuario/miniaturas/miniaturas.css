@@ -114,6 +114,16 @@
 .mi-selo-aro { fill: none; stroke: color-mix(in srgb, var(--element-fogo) 60%, #fff); stroke-width: .9; opacity: .7; }
 .mi-selo-cruz { fill: none; stroke: color-mix(in srgb, var(--element-fogo) 40%, #fff); stroke-width: 2; stroke-linecap: round; }
 
+/* ---- Espelho: a moldura é foto do 3D do módulo; o vidro fica atrás dela, com as medidas do mesmo oval */
+.me-corpo { position: relative; display: block; transform-origin: 53% 96%; }
+.me-corpo > img { position: relative; display: block; inline-size: 100%; block-size: auto; }
+.me-corpo > .me-luz { position: absolute; inset: 0; mask-image: conic-gradient(from 180deg at 53.6% 38.5%, #000 calc(var(--fracao) * 360deg), transparent calc(var(--fracao) * 360deg + 6deg)); }
+.me-vidro { position: absolute; inset-inline-start: 26.4%; inset-block-start: 17.2%; inline-size: 54.6%; block-size: 42.6%; rotate: 2.6deg; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--element-agua) 34%, rgb(var(--el-canvas))), rgb(var(--el-canvas)) 95%); }
+.me-vidro > img { inline-size: 88%; block-size: auto; filter: blur(calc(var(--fracao) * .7px)); }
+.me-vidro::before { content: ''; position: absolute; inset: 0; z-index: 1; opacity: calc(var(--fracao) * .42); background: radial-gradient(circle at 50% 30%, rgb(176 200 240 / .5), rgb(176 200 240 / .95) 90%); }
+.me-vidro > i { position: absolute; z-index: 2; inset-block: -20%; inset-inline-start: -60%; inline-size: 42%; rotate: 18deg; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .34), transparent); }
+
 /* ---- Movimento: só com a miniatura à vista (data-viva) e sem redução de movimento */
 @media (prefers-reduced-motion: no-preference) {
   .sp-mini[data-viva] .mi-chama { animation: mi-bruxuleia calc(var(--ds-duration-vidro-brilho) * .13) ease-in-out infinite alternate; animation-delay: calc(var(--i, 0) * -.2s); }
@@ -128,12 +138,15 @@
   .sp-mini[data-viva] .mi-onda { animation: mi-onda calc(var(--ds-duration-vidro-brilho) * .7) linear infinite; }
   .mi-relogio[data-viva] svg[data-aberto] .mi-minuto { animation: mi-giro calc(var(--ds-duration-vidro-brilho) * 10) linear infinite; }
   .sp-mini[data-viva] .mi-chave { animation: mi-corda calc(var(--ds-duration-vidro-deriva) * .6) ease-in-out infinite alternate; }
+  .mi-espelho[data-viva] .me-corpo { animation: mi-balanco var(--ds-duration-vidro-deriva) ease-in-out infinite alternate; }
+  .mi-espelho[data-viva] .me-vidro > i { animation: me-reflexo var(--ds-duration-vidro-deriva) ease-in-out infinite; }
   .sp-mini[data-viva] .mi-balanco { animation: mi-balanco var(--ds-duration-vidro-deriva) ease-in-out infinite alternate; }
   .sp-mini[data-viva] .mi-lombada[data-puxada] { animation: mi-puxa var(--ds-duration-vidro-deriva) ease-in-out infinite alternate; }
   .sp-mini[data-viva] .mi-cursor { animation: mi-pisca calc(var(--ds-duration-vidro-brilho) * .2) steps(1) infinite; }
   .sp-mini[data-viva] .mi-selo { animation: mi-brilho var(--ds-duration-vidro-brilho) ease-in-out infinite; }
 }
 @keyframes mi-bruxuleia { from { transform: scale(.94, .88); } to { transform: scale(1.04, 1.1); } }
+@keyframes me-reflexo { 0%, 55% { transform: translateX(0); } 85%, 100% { transform: translateX(560%); } }
 @keyframes mi-vapor { 0%, 100% { transform: translateY(1px); opacity: .1; } 50% { transform: translateY(-3px); opacity: .5; } }
 @keyframes mi-onda { to { transform: translateX(36px); } }
 @keyframes mi-giro { from { transform: rotate(60deg); } to { transform: rotate(420deg); } }
